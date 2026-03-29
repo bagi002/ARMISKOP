@@ -2,7 +2,258 @@
 # Ovaj fajl sadrži high-level requirements koje pišu ljudi.
 
 - id: REQ-001
-  name: Osnovno postavljanje aplikacije
-  status: Draft
+  name: Tehnologije u aplikaciji
+  status: draft
   description: >
-    Postaviti osnovnu strukturu projekta sa izabranim komponentama.
+    Web aplikacija ce koristiti sledeće tehnologije:
+    - Frontend: React.js
+    - Backend: Node.js sa Express frameworkom
+    - Baza podataka: LiteSQL
+    - Autentifikacija: JWT (JSON Web Tokens)
+    - Hosting: Localno okruženje (localhost)
+
+- id: REQ-002
+  name: Stil i dizajn
+  status: draft
+  description: >
+    Aplikacija treba da ima moderan i oxzbiljan vojnicki dizajn prikagodjen PCu ne treba biti prilagodjena mobilnim uredjajima.
+    - Boje trebaju biti tamne, sa akcentima u zelenoj i sivoj boji.
+    - Fontovi trebaju biti čitljivi i profesionalni, poput "Roboto" ili "Open Sans".
+    - Interfejs treba biti jednostavan i intuitivan sa vojnim idejama
+
+- id: REQ-003
+  name: Funkcionalnosti
+  status: draft
+  description: >
+    Aplikacija treba da sluzi za simuliranje virtuelnog vojno politickog svijeta
+    - Korisnik u okviru simulacije simulira svijet i palalelno vise drzava i njihovih vojski 
+    - Svakak drzava posjeduje budzet i teritorije kao i svoje vojske 
+    - Korisnik na kreiranju simulacije bira broj drzava i njihov budzet i teritorije
+    - Korisnik moze da simulira i ratove i bitke izmedju drzava i njihovih vojski
+    - Svakka vojska ima svoju strukturu i organizaciju
+    - Svakak drzava i vojska posjeduje naoruzanje i vojnu opremu
+
+- id: REQ-004
+  name: Pocetna stranica
+  status: draft
+  description: >
+    Pocetna stranica treba da sadrzi:
+    - Naslov aplikacije
+    - Kratak opis aplikacije
+    - Dugme za kreiranje nove simulacije
+    - Dugme za pregled postojećih simulacija
+
+- id: REQ-005
+  name: Kreiranje nove simulacije
+  status: draft
+  description: >
+    Na stranici za kreiranje nove simulacije, korisnik treba da moze da:
+    - Unese naziv simulacije
+    - Dada odgovarajuce drzave i to za svaku unosi
+      - Naziv drzave
+      - POcetni Budzet drzave
+      - Teritorije drzave
+    - Bira pocetnu godinu simulacije
+    - Klikne na dugme "Kreiraj Simulaciju" da bi se simulacija kreirala i sacuvala u bazi podataka
+
+- id: REQ-006
+  name: Pocetna stranica simulacije
+  status: draft
+  description: >
+    Na pocetnoj stranici simulacije, korisnik treba da moze da vidi:
+    - Naziv simulacije
+    - Broj drzava u simulaciji
+    - Top tri drzave u sledecim segmentima
+      - Najveci budzet
+      - Najvece teritorije
+      - Njavise poena
+    Pored toga te akrtice tada u meniju trea da se vide kartice
+    - Drzave u simulaciji
+    - Vojske
+    - Ratovi i bitke
+    - Vojni market
+    - UN
+    - Savezi
+    Na ovoj pocetnoj stranici prvoj kartici treba da se nalzi i dugme sledeci potez
+
+- id: REQ-007
+  name: Sledeci potez
+  status: draft
+  description: >
+    Kada korisnik klikne na dugme "Sledeci potez", aplikacija treba da izvrsi sledece radnje:
+    - Uveca budzet svake drzave za 10 * broj teritorija koje drzava posjeduje 
+    - Izracuna poene za svaku drzavu i vojnu jedinicu koji definisu snagu drzave odnosno jedinice
+    - Za svaku jedinicu naoruzanja i vojne opremem u jedinicamma smanji performanse za 10%
+    - Za svaki tip naoruzanja u prodaji smanji performanse za 5% smanjuje se i cena za 5%
+    - Uvecava se godina simulacije za 3 mjeseca
+
+- id: REQ-008
+  name: Kategorije nazoruzanja
+  status: draft
+  description: >
+    Svo naoruzanje u igri podjeljeno je u 6 kategorija:
+    - Oklopna vozila
+    - Artiljerija
+    - Tenkovi
+    - PVO
+    - Helikopteri
+    - Avioni
+    Svaku vrstu naoruzanja kojoj god kategoriji da pripadala karakterise:
+    - Naziv naoruzanja
+    - Kategorija naoruzanja
+    - ATK (napadacka snaga)
+    - DEF (odbrambena snaga)
+    - HELTH (izdrzljivost)
+    - CENA (cena na vojnom marketu)
+
+- id: REQ-009
+  name: Naruzanje 
+  status: draft
+  description: >
+    Svako naoruzanje pripada jednoj aktegoriji i zadovoljava sve definicije iz REQ-008
+    Kada se naoruzanje kupi u vojnu jedinicu
+    Ono se posmatra nezavisno od vrste naoruzanj akupljene na vojnom marketu
+    i to nezavisno od njegove izvorne vrste na markaetu mu se degradiraju performanse
+    BIljezi se godina kupovine
+    Svako naoruzanje starije od 10 godina krece da gubi 20% performansi svake godine starosti preko 10 godina
+    Svako naoruzanje starije od 20 godina gubi 50% performansi svake godine starosti preko 20 godina
+
+    Naoruzanje na marketu degradira se 5% svake godine starosti do 10 godina 
+    a nakon toga se degradira 10% svake godine starosti preko 10 do 20 godina
+    a nakon toga se degradira 20% svake godine starosti preko 20 godina
+
+- id: REQ-010
+  name: Stranica "Drzave u simulaciji"
+  status: draft
+  description: >
+    Na kartici "Drzave u simulaciji", korisnik treba da moze da vidi listu svih drzava u simulaciji sa sledecim informacijama:
+    - Naziv drzave
+    - Budzet drzave
+    - Broj teritorija koje drzava posjeduje
+    - Broj poena koje drzava ima
+
+    Za svaku drzavu se takojde prikazuje i broj :
+    - Oklopnih vozila
+    - Artiljerija
+    - Tenkova
+    - PVO
+    - Helikoptera
+    - Aviona
+
+    Moguce je tu sortirati drzave po svakoj od tih kategorija
+    Defaultno drzave su sortirane  po broju poena koje imaju  
+
+    Na toj stranici treba da se nalalzi i opcija Dodaj drzavu
+    Prilikom dodavanje nove drzave u toku simulacije ona default ima 0 teritorija i 0 poena i budzet 0
+
+    Treba na odgovarajuci nacin prikazati konfedracije i saveze drzava
+    Kod saveza drzava to istaci oznakom saveza kao zasebno polje aza svaku drzavu
+    Moguce je takodje na ovoj straniic kreirati novu konfederaciju i dodati drzave u nju
+    Kod konfederacija jasno nznaciti konfederaciju a zatim an neki naciin za sve drzave koje su clanice konfederacije da su one clanice toga skupa
+
+- id: REQ-011
+  name: Drzava konfederacija
+  status: draft
+  description: >
+    Drzava konfederacija je drzava koja se sastoji od vise drzava koje su clanice konfederacije
+    Drzava konfederacija ima svoj budzet 
+    Svaka drzava konfederacija definise koliko joj svaki potez svaka od clanica drzava daje budzeta koji je dobial u tom potezu
+    Treba d aje moguce definisati procenat budzeta za svaku clanicu posebno
+    Drzava konfederacija ima teritorije koje su zbir teritorija svih njenih clanica ali ne dobija budzet na te teritorije
+    vec dobija budzet samo na teritorije koje su njene clanice drzave ona je samo holding
+    Drzava konfederacija ima poene koji su zbir poena svih njenih clanica plus poenne koje drzava konfederacija dobija na osnovu vojksi koje direktno posjeduje
+    Drzava konfederacija moze iamti svoje vosjke isto kaos sto i njenne clanice mogu iamti svoje vojske 
+    Pri kreiranju drzave konfederacije korisnik bira koje drzave ce biti clanice konfederacije
+    Kreiranje konfederacije moze se raditi na kreiranju simulacije i tokom simulacije na stranici "Drzave u simulaciji"
+
+- id: REQ-012
+  name: Stranica "Vojske"
+  status: draft
+  description: >
+    Na kartici "Vojske", korisnik treba da moze da vidi listu svih vojki u simulaciji sa sledecim informacijama:
+    - Naziv vojske
+    - Drzava kojoj vojska pripada
+    - Broj poena koje vojska ima
+    - Broj naoruzanja za svaku kategoriju naoruzanja koje vojska posjeduje
+    Moguce je tu sortirati vojske po svakoj od tih kategorija
+    Defaultno vojske su sortirane  po broju poena koje imaju
+
+    NA toj stranici treba omoguciti i dodavanje nove vojske
+    Prilikom dodavanja nove vojske korisnik bira drzavu kojoj vojska pripada i njeno ime
+
+    Klikom na odredjenu vojsku ide se na stranicu te vojske 
+
+
+- id: REQ-013
+  name: Stranica konkretne vojske
+  status: draft
+  description: >
+    Na stranici konkretne vojske igrac treba iamti mogucnost da viid organizaciju te vojske i njenu strukturu
+    Vojska se satoji od jedinica koje mogu biti grupisane a grupe dodatno grupiane 
+    To se radi na nacin da je vojsak podjeljena u grupe a svkak moze biti holding grupa
+    Svaka holding grupa moze u sebii imati 0 ili vise holding grupa i 0 ili vise grupa(jedinica)
+    Svakka ejdinica mzoe posjedovati veci broj naoruzanja svih vrsta i aktegorija
+    Holding grupa ima brojeve naoruzanja i naourzanje kao zbir svih  jedinica u njemu 
+    Jedinice i grupe treeba pregledno prikazati strukturu i broejve naoruzanja
+
+    Treba prikazati i broj upunki svih tipova naoruzanja
+
+    za svako naoruzanje treba omoguciti povlacenje iz upotrevbe sto ga brie iz vosjke 
+    Svakka vosjka kada se kreira treba da ima jednu pocetnu default grupu pod nazivomr ezerva naoruzanje akda s ekupi 
+    se default rasporedjuje u tu grupu
+    Svakoj grupi se trbea moci mjenjati ime 
+    Treba omoguciti lako prebsacivanje naoruzanja izmedju grupa
+
+- id: REQ-014
+  name: Prebacivanje oruzija i grupa izmedju vojski
+  status: draft
+  description: >
+    Treba omoguciti lako prebacivanje oruzija i grupa izmedju vojski
+    Kada se prebacuje grupa izmedju vojski ona se prebacuje sa svim svojim naoruzanjem i jedinicama koje su u njoj ako je holding grupa prebacice sve grupe i holding grupe koje su u njoj takodje 
+    moguce je prebacivati i naoruzanje bez da se prebaci grupa gdje se bira koje naoruznaje i iz  koje grupe se prebacuje
+
+- id: REQ-015
+  name: Stranica "Vojni market"
+  status: draft
+  description: >
+    Na kartici "Vojni market", korisnik treba da moze da vidi listu svih dostpnih naoruzanja 
+    treba omoguciti pretragu i sortiranje i to sortiranje po kategorijamma i svim akrakteristikama
+    Na tojs tranici treba omoguciti i kreiranje novog naoruzanja
+    Svako naooruzanje 
+
+- id: REQ-016
+  name: Kreiranje novog naoruzanja
+  status: draft
+  description: >
+    Na stranici za kreiranje novog naoruzanja, korisnik treba da moze da:
+    - Unese naziv naoruzanja
+    - Odabere kategoriju naoruzanja
+    - Unese ATK (napadacka snaga)
+    - Unese DEF (odbrambena snaga)
+    - Unese HELTH (izdrzljivost)
+    - Unese CENA (cena na vojnom marketu)
+    PArametri icena moraju biti pozitivni brojevi i u zavisnosti od aktegorije podlezu nekim ogranicenjima
+    - Oklopna vozila: ATK 15-45, DEF 30-75, HELTH 50-120, CENA 1200-4800
+    - Artiljerija: ATK 35-85, DEF 10-35, HELTH 25-70, CENA 1800-6500
+    - Tenkovi: ATK 45-95, DEF 45-95, HELTH 70-150, CENA 4500-13000
+    - PVO: ATK 25-65, DEF 30-70, HELTH 30-85, CENA 2800-9000
+    - Helikopteri: ATK 35-80, DEF 20-50, HELTH 35-95, CENA 3500-11000
+    - Avioni: ATK 50-110, DEF 25-65, HELTH 30-90, CENA 7000-18000
+
+- id: REQ-017
+  name: Modernizacija naoruzanja
+  status: draft
+  description: >
+    Svako naoruzanje koje je vec  kupljeno u vojsku moze se modernizovati do 3 puta
+    Svaka modernizacija povecava performanse naoruzanja za 20% a placa se po jedinici modernizacije i to 30% od originalne cijene naoruzanja
+
+- id : REQ-018
+  name: Racunanje poena jedinica i drzava
+  status: draft
+  description: >
+    Poeni vosjek se racunaju kao zbir poena svog naoruzanja u njoj
+    Poeni naoruzanja se racunaju kao zbir ATK i DEF i HELTH podeljeno sa 3
+    Poeni drzave se racunaju kao zbir poena svih vojki koje drzava posjeduje
+
+
+
