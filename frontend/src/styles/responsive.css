@@ -6,18 +6,44 @@
   .form-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+
+  .simulation-list-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .app-main-layout,
+  .simulation-home-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .simulation-sidebar {
+    position: static;
+  }
+
+  .top-tables-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 640px) {
   .header-content,
-  .main-nav,
   .hero-actions,
   .states-section-header {
     flex-direction: column;
     align-items: flex-start;
   }
 
+  .brand-frame {
+    width: 100%;
+    justify-content: center;
+  }
+
   .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .summary-stat-grid,
+  .top-tables-grid {
     grid-template-columns: 1fr;
   }
 }

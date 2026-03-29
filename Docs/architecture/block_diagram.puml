@@ -1,11 +1,16 @@
 @startuml Block Diagram
-title ARMISKOP - Block Diagram
+title ARMISKOP - Block Diagram (Simulation Overview Flow)
 
 actor User
 
 node "Frontend (React SPA)" as Frontend {
+  component "Brand Header\n(ime igre)" as Header
+  component "Wide Content Container" as WideContainer
   component "Routing Layer" as Routing
-  component "UI Pages" as Pages
+  component "UI Pages\n(Home, Create, List, Simulation Home)" as Pages
+  component "Context Sidebar\n(global ili simulacija + izlaz)" as Sidebar
+  component "Hero Action Button State\n(nije implementirano)" as HeroState
+  component "Ranking Widgets\n(3 tabele u redu)" as RankingWidgets
   component "API Client" as ApiClient
 }
 
@@ -14,17 +19,25 @@ node "Backend (Node.js + Express)" as Backend {
   component "Simulation Routes" as Routes
   component "Simulation Service" as Service
   component "Simulation Repository" as Repository
+  component "Simulation Row Mapper\n(stateCount + points)" as Mapper
 }
 
 database "SQLite" as DB
 
 User --> Frontend : Koriscenje aplikacije
+Header --> Pages : Brendirano zaglavlje bez top menija
+WideContainer --> Pages : Smanjeni bocni prazni prostor
 Routing --> Pages : Navigacija
+Pages --> Sidebar : Levi meni simulacije
+Pages --> HeroState : Vizuelno stanje akcije "Sledeci potez"
+Pages --> RankingWidgets : Prikaz top rangiranja
 Pages --> ApiClient : HTTP zahtevi
 ApiClient --> Routes : /api/simulations
 ApiClient --> CorsPolicy : OPTIONS/POST origin check
 Routes --> Service : Ulazna validacija
 Service --> Repository : Poslovna logika (EUR + km^2)
+Repository --> Mapper : Normalizacija simulacije/drzava
+Mapper --> Repository : Objektni model za UI
 Repository --> DB : Cuvanje i citanje podataka
 
 @enduml

@@ -33,3 +33,25 @@ export async function createSimulation(payload) {
 
   return responseBody.data;
 }
+
+export async function fetchSimulations() {
+  const response = await fetch(`${API_BASE_URL}/simulations`);
+  const responseBody = await response.json();
+
+  if (!response.ok) {
+    throw new Error(responseBody.message ?? 'Lista simulacija trenutno nije dostupna.');
+  }
+
+  return responseBody.data;
+}
+
+export async function fetchSimulationById(simulationId) {
+  const response = await fetch(`${API_BASE_URL}/simulations/${simulationId}`);
+  const responseBody = await response.json();
+
+  if (!response.ok) {
+    throw new Error(responseBody.message ?? 'Trazeni podaci simulacije nisu dostupni.');
+  }
+
+  return responseBody.data;
+}

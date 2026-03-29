@@ -1,8 +1,10 @@
-function PageHero({ title, description, actions }) {
+function PageHero({ title, description, actions, titleAction }) {
   return (
     <section className="hero-card">
-      <p className="hero-kicker">Strategic Simulation Platform</p>
-      <h1>{title}</h1>
+      <div className="hero-title-row">
+        <h1>{title}</h1>
+        {titleAction ? <div className="hero-title-action">{titleAction}</div> : null}
+      </div>
       <p className="hero-description">{description}</p>
       {actions ? <div className="hero-actions">{actions}</div> : null}
     </section>

@@ -12,9 +12,9 @@ function HomePage() {
             <Link to="/simulations/new" className="button primary">
               Kreiraj novu simulaciju
             </Link>
-            <button type="button" className="button ghost" disabled>
-              Pregled postojecih simulacija (uskoro)
-            </button>
+            <Link to="/simulations" className="button ghost">
+              Pregled postojecih simulacija
+            </Link>
           </>
         }
       />

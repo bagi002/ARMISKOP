@@ -1,10 +1,12 @@
 @startuml Runtime Diagram
-title ARMISKOP - Runtime Flow (Pocetna + Kreiranje Simulacije)
+title ARMISKOP - Runtime Flow (Pocetna, Pregled i Pocetna Stranica Simulacije)
 
 actor User
 participant "Frontend Router" as Router
 participant "Home Page" as HomePage
 participant "Create Simulation Page" as CreatePage
+participant "Simulations List Page" as ListPage
+participant "Simulation Home Page" as SimulationPage
 participant "Simulations API Client" as ApiClient
 participant "Backend API" as Backend
 participant "Simulation Service" as Service
@@ -12,19 +14,31 @@ participant "SQLite DB" as DB
 
 User -> Router: Otvara /
 Router -> HomePage: Render pocetne stranice
-HomePage --> User: Naslov + opis + CTA dugmad
+HomePage --> User: Levi meni (global) + naslov + opis + CTA dugmad
+
+User -> HomePage: Klik na "Pregled postojecih simulacija"
+HomePage -> Router: Navigacija ka /simulations
+Router -> ListPage: Render liste simulacija
+ListPage -> ApiClient: fetchSimulations()
+ApiClient -> Backend: GET /api/simulations
+Backend -> Service: listSimulationRecords()
+Service -> DB: SELECT simulations + COUNT(states)
+DB --> Service: Lista simulacija
+Service --> Backend: Simulacije sa stateCount
+Backend --> ApiClient: 200 OK + data
+ApiClient --> ListPage: Rezultat
+ListPage --> User: Prikaz liste i dugme "Otvori simulaciju"
 
 User -> HomePage: Klik na "Kreiraj novu simulaciju"
 HomePage -> Router: Navigacija ka /simulations/new
 Router -> CreatePage: Render forme
-
 User -> CreatePage: Unosi naziv, godinu i drzave
 User -> CreatePage: Klik na "Kreiraj simulaciju"
 CreatePage -> ApiClient: createSimulation(payload)
 ApiClient -> Backend: OPTIONS /api/simulations (CORS preflight)
 Backend --> ApiClient: Access-Control-Allow-Origin
 ApiClient -> Backend: POST /api/simulations
-Backend -> Service: Validacija payload-a
+Backend -> Service: createSimulationRecord(payload)
 note right of Service
   startingBudgetEur = EUR
   territoryKm2 = km^2
@@ -33,8 +47,25 @@ end note
 Service -> DB: INSERT simulations + simulation_states
 DB --> Service: Potvrda cuvanja
 Service --> Backend: Kreirana simulacija
-Backend --> ApiClient: 201 Created + data
-ApiClient --> CreatePage: Rezultat
-CreatePage --> User: Poruka o uspesnom cuvanju
+Backend --> ApiClient: 201 Created + data(id)
+ApiClient --> CreatePage: Kreirana simulacija
+CreatePage -> Router: Navigacija ka /simulations/{id}
+Router -> SimulationPage: Render pocetne stranice simulacije
+SimulationPage -> ApiClient: fetchSimulationById(id)
+ApiClient -> Backend: GET /api/simulations/{id}
+Backend -> Service: getSimulationRecordById(id)
+Service -> DB: SELECT simulation + states
+DB --> Service: Podaci simulacije i drzava
+Service --> Backend: Simulacija + izracunati poeni + trenutni datum igre
+Backend --> ApiClient: 200 OK + data
+ApiClient --> SimulationPage: Rezultat
+SimulationPage --> User: Levi side meni (jednolinijske stavke) + top tabele + "Sledeci potez" desno uz naziv (oznacen kao neimplementiran)
+User -> SimulationPage: Klik na "Napusti simulaciju"
+SimulationPage -> Router: Navigacija ka /
+Router -> HomePage: Render pocetne stranice
+
+User -> ListPage: Klik na "Otvori simulaciju"
+ListPage -> Router: Navigacija ka /simulations/{id}
+Router -> SimulationPage: Render pocetne stranice simulacije
 
 @enduml

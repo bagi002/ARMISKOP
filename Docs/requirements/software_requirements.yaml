@@ -3,7 +3,7 @@
 
 - id: REQ-SW-001
   name: Kostur React i Express aplikacije
-  status: In Review
+  status: Finished
   refines: REQ-001
   description: >
     Implementirati pocetni kostur aplikacije sa odvojenim frontend i backend modulima,
@@ -11,7 +11,7 @@
 
 - id: REQ-SW-002
   name: Vojni vizuelni identitet korisnickog interfejsa
-  status: In Review
+  status: Finished
   refines: REQ-002
   description: >
     Implementirati bazni UI stil (tamna tema sa zelenim i sivim akcentima),
@@ -19,15 +19,15 @@
 
 - id: REQ-SW-003
   name: Pocetna stranica sa akcijama
-  status: In Review
+  status: Finished
   refines: REQ-004
   description: >
     Implementirati pocetnu stranicu sa naslovom aplikacije, opisom,
-    dugmetom za kreiranje nove simulacije i dugmetom za pregled postojecih simulacija.
+    dugmetom za kreiranje nove simulacije i aktivnim dugmetom za pregled postojecih simulacija.
 
 - id: REQ-SW-004
   name: Stranica za kreiranje simulacije
-  status: In Review
+  status: Finished
   refines: REQ-005
   description: >
     Implementirati stranicu za kreiranje simulacije sa unosom naziva,
@@ -37,7 +37,7 @@
 
 - id: REQ-SW-005
   name: API i cuvanje simulacije u SQLite bazi
-  status: In Review
+  status: Finished
   refines: REQ-005
   description: >
     Implementirati backend rute, servis i repozitorijum za validaciju i cuvanje
@@ -46,9 +46,54 @@
 
 - id: REQ-SW-006
   name: CORS podrska za lokalnu mrezu
-  status: In Review
+  status: Finished
   refines: REQ-001
   description: >
     Implementirati CORS konfiguraciju backend-a koja dozvoljava razvojni frontend
     sa localhost i LAN adresa (npr. 172.16.x.x) kako bi POST/OPTIONS zahtevi
     ka /api/simulations radili bez CORS blokade.
+
+- id: REQ-SW-007
+  name: Preusmeravanje nakon kreiranja simulacije
+  status: Finished
+  refines: REQ-005
+  description: >
+    Nakon uspesnog POST kreiranja simulacije, frontend mora automatski da
+    preusmeri korisnika na pocetnu stranicu novokreirane simulacije
+    (/simulations/:simulationId).
+
+- id: REQ-SW-008
+  name: Pregled postojecih simulacija
+  status: Finished
+  refines: REQ-004
+  description: >
+    Implementirati stranicu pregleda postojecih simulacija sa listom sacuvanih
+    zapisa, brojem drzava i akcijom za otvaranje pocetne stranice izabrane simulacije.
+
+- id: REQ-SW-009
+  name: API detalja simulacije za pocetnu tablu
+  status: Finished
+  refines: REQ-006
+  description: >
+    Implementirati backend endpoint GET /api/simulations/:simulationId koji vraca
+    detalje simulacije i sve drzave sa vrednostima budzeta, teritorije i izracunatim
+    pocetnim poenima, kao i podatke o trenutnoj godini i mesecu u igri potrebne
+    za prikaz na pocetnoj stranici simulacije.
+
+- id: REQ-SW-010
+  name: Pocetna stranica simulacije sa top pregledima i menijem
+  status: Finished
+  refines: REQ-006
+  description: >
+    Implementirati frontend pocetnu stranicu simulacije koja prikazuje naziv,
+    trenutnu godinu i mesec u igri, broj drzava, tri top tabele po budzetu,
+    teritoriji i poenima prikazane jednu pored druge, kontekstualni meni gde
+    se van simulacije vidi globalna navigacija a u simulaciji samo meni modula
+    (Drzave u simulaciji, Vojske, Ratovi i bitke, Vojni market, UN, Savezi),
+    akciju "Napusti simulaciju" koja vraca na pocetnu stranicu, vizuelno
+    istaknute neimplementirane stavke sa banerom "Uskoro", zaglavlje sa
+    samo nazivom igre, jednovrstni prikaz teksta stavki menija i dugme
+    "Sledeci potez" kao vece vizuelno istaknuto dugme uz naziv simulacije
+    sa jasnom oznakom da jos nije
+    implementirano, prikazom km² u superscript formatu i poenima drzava
+    trenutno postavljenim na 0 dok logika izracuna ne bude implementirana.

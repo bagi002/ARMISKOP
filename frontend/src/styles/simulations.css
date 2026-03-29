@@ -1,0 +1,43 @@
+.muted-text {
+  color: var(--text-secondary);
+}
+
+.simulation-list-section h2 {
+  margin-top: 0;
+}
+
+.empty-state {
+  display: grid;
+  gap: 0.8rem;
+  justify-items: start;
+}
+
+.simulation-list-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem;
+}
+
+.simulation-list-card {
+  border: 1px solid var(--border);
+  border-radius: 0.65rem;
+  padding: 1rem;
+  background: rgba(18, 25, 23, 0.6);
+  display: grid;
+  gap: 0.2rem;
+}
+
+.simulation-list-card h3 {
+  margin: 0 0 0.2rem;
+}
+
+.simulation-list-card p {
+  margin: 0;
+}
+
+.simulation-list-actions,
+.summary-actions {
+  margin-top: 0.8rem;
+  display: flex;
+  justify-content: flex-end;
+}

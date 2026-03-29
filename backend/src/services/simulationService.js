@@ -1,4 +1,4 @@
-import { createSimulation, listSimulations } from '../repositories/simulationRepository.js';
+import { createSimulation, findSimulationById, listSimulations } from '../repositories/simulationRepository.js';
 
 function resolveBudgetValue(stateDraft) {
   if (stateDraft.startingBudgetEur !== undefined) {
@@ -73,8 +73,29 @@ async function createSimulationRecord(payload) {
   return createSimulation(normalizedPayload);
 }
 
+function parseSimulationId(value) {
+  const simulationId = Number(value);
+
+  if (!Number.isInteger(simulationId) || simulationId <= 0) {
+    throw new Error('ID simulacije mora biti pozitivan ceo broj.');
+  }
+
+  return simulationId;
+}
+
 async function listSimulationRecords() {
   return listSimulations();
 }
 
-export { createSimulationRecord, listSimulationRecords };
+async function getSimulationRecordById(simulationIdValue) {
+  const simulationId = parseSimulationId(simulationIdValue);
+  const simulation = await findSimulationById(simulationId);
+
+  if (!simulation) {
+    throw new Error('Simulacija nije pronadjena.');
+  }
+
+  return simulation;
+}
+
+export { createSimulationRecord, getSimulationRecordById, listSimulationRecords };

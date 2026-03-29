@@ -61,16 +61,27 @@ async function getSimulationById(simulationId) {
   return normalizeSimulationRow(simulationRow, states);
 }
 
+async function findSimulationById(simulationId) {
+  return getSimulationById(simulationId);
+}
+
 async function listSimulations() {
   const simulationRows = await all(
     `
-      SELECT id, name, start_year, created_at
-      FROM simulations
-      ORDER BY created_at DESC;
+      SELECT
+        s.id,
+        s.name,
+        s.start_year,
+        s.created_at,
+        COUNT(ss.id) AS state_count
+      FROM simulations s
+      LEFT JOIN simulation_states ss ON ss.simulation_id = s.id
+      GROUP BY s.id
+      ORDER BY s.created_at DESC, s.id DESC;
     `
   );
 
   return simulationRows.map((row) => normalizeSimulationRow(row, []));
 }
 
-export { createSimulation, listSimulations };
+export { createSimulation, findSimulationById, listSimulations };

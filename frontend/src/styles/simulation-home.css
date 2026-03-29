@@ -1,0 +1,123 @@
+.simulation-home-layout {
+  display: grid;
+  grid-template-columns: minmax(220px, 280px) minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+.simulation-main-content {
+  display: grid;
+  gap: 1rem;
+}
+
+.next-turn-button.button.primary {
+  min-height: 52px;
+  padding: 0.82rem 1.35rem;
+  border: 1px dashed #9c8244;
+  background: linear-gradient(145deg, rgba(94, 78, 35, 0.74), rgba(68, 56, 22, 0.7));
+  color: #f2e3b9;
+  text-transform: uppercase;
+  letter-spacing: 0.04rem;
+}
+
+.next-turn-button.button.primary:disabled {
+  opacity: 1;
+  cursor: not-allowed;
+}
+
+.simulation-overview-grid {
+  display: grid;
+  gap: 1rem;
+}
+
+.summary-panel h2 {
+  margin-top: 0;
+}
+
+.summary-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.8rem;
+}
+
+.summary-stat {
+  border: 1px solid #466c59;
+  border-radius: 0.6rem;
+  background: rgba(39, 70, 54, 0.2);
+  padding: 0.75rem;
+  display: grid;
+  gap: 0.3rem;
+}
+
+.summary-stat span {
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+}
+
+.summary-stat strong {
+  font-size: 1.02rem;
+}
+
+.top-tables-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+
+.top-states-panel {
+  padding: 1rem;
+}
+
+.top-states-panel h2 {
+  margin: 0 0 0.65rem;
+  font-size: 1rem;
+}
+
+.ranking-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.ranking-table th,
+.ranking-table td {
+  border-bottom: 1px solid rgba(82, 117, 97, 0.45);
+  padding: 0.5rem 0.45rem;
+  font-size: 0.9rem;
+}
+
+.ranking-table th {
+  color: var(--text-secondary);
+  font-weight: 600;
+  text-align: left;
+}
+
+.ranking-table td {
+  color: var(--text-primary);
+}
+
+.ranking-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.ranking-table th:first-child,
+.ranking-table td:first-child {
+  width: 40px;
+}
+
+.ranking-table sup,
+.value-inline sup {
+  font-size: 0.68em;
+  line-height: 0;
+  position: relative;
+  top: -0.42em;
+}
+
+.ranking-table td:last-child {
+  white-space: nowrap;
+}
+
+.value-inline {
+  display: inline;
+  white-space: nowrap;
+}

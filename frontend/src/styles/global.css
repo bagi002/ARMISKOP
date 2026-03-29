@@ -1,4 +1,7 @@
 @import './base.css';
 @import './layout.css';
 @import './forms.css';
+@import './simulations.css';
+@import './simulation-sidebar.css';
+@import './simulation-home.css';
 @import './responsive.css';

@@ -1,25 +1,33 @@
-import { Link, NavLink, Outlet } from 'react-router-dom';
+import { Link, Outlet, useLocation } from 'react-router-dom';
+import SimulationSidebar from '../components/SimulationSidebar';
 
 function AppLayout() {
+  const { pathname } = useLocation();
+  const isSimulationRoute = /^\/simulations\/\d+$/.test(pathname);
+
   return (
     <div className="app-shell">
       <header className="app-header">
         <div className="container header-content">
-          <Link to="/" className="brand-mark">
-            ARMISKOP
-          </Link>
-          <nav className="main-nav" aria-label="Main Navigation">
-            <NavLink to="/" end className="nav-link">
-              Pocetna
-            </NavLink>
-            <NavLink to="/simulations/new" className="nav-link">
-              Nova simulacija
-            </NavLink>
-          </nav>
+          <div className="brand-frame">
+            <span className="brand-dot" aria-hidden="true" />
+            <Link to="/" className="brand-mark">
+              ARMISKOP
+            </Link>
+          </div>
         </div>
       </header>
       <main className="container page-content">
-        <Outlet />
+        {isSimulationRoute ? (
+          <Outlet />
+        ) : (
+          <div className="app-main-layout">
+            <SimulationSidebar mode="global" />
+            <div className="app-main-content">
+              <Outlet />
+            </div>
+          </div>
+        )}
       </main>
     </div>
   );

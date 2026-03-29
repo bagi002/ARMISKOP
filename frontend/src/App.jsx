@@ -2,13 +2,17 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import AppLayout from './layout/AppLayout';
 import HomePage from './pages/HomePage';
 import CreateSimulationPage from './pages/CreateSimulationPage';
+import SimulationsListPage from './pages/SimulationsListPage';
+import SimulationHomePage from './pages/SimulationHomePage';
 
 function App() {
   return (
     <Routes>
       <Route element={<AppLayout />}>
         <Route path="/" element={<HomePage />} />
+        <Route path="/simulations" element={<SimulationsListPage />} />
         <Route path="/simulations/new" element={<CreateSimulationPage />} />
+        <Route path="/simulations/:simulationId" element={<SimulationHomePage />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import PageHero from '../components/PageHero';
 import StateFieldset from '../components/StateFieldset';
 import { createSimulation } from '../api/simulationsApi';
@@ -12,6 +13,7 @@ function createEmptyStateDraft() {
 }
 
 function CreateSimulationPage() {
+  const navigate = useNavigate();
   const [simulationName, setSimulationName] = useState('');
   const [startYear, setStartYear] = useState('2026');
   const [states, setStates] = useState([createEmptyStateDraft()]);
@@ -51,12 +53,6 @@ function CreateSimulationPage() {
     });
   };
 
-  const resetForm = () => {
-    setSimulationName('');
-    setStartYear('2026');
-    setStates([createEmptyStateDraft()]);
-  };
-
   const handleSubmit = async (event) => {
     event.preventDefault();
     setMessage({ type: '', text: '' });
@@ -70,11 +66,7 @@ function CreateSimulationPage() {
     try {
       setIsSaving(true);
       const response = await createSimulation(payload);
-      setMessage({
-        type: 'success',
-        text: `Simulacija "${response.name}" je kreirana sa ${response.states.length} drzava.`
-      });
-      resetForm();
+      navigate(`/simulations/${response.id}`);
     } catch (error) {
       setMessage({
         type: 'error',
