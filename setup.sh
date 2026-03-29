@@ -1,17 +1,23 @@
 #!/bin/bash
+set -e
 
-echo "Setting up project environment..."
+echo "[ARMISKOP] Setup pokrenut"
 
-# Create virtual environment if requested
-# python3 -m venv venv
+if ! command -v npm >/dev/null 2>&1; then
+  echo "[ARMISKOP] Greska: npm nije instaliran."
+  exit 1
+fi
 
-# Activate virtual environment
-# source venv/bin/activate
+echo "[ARMISKOP] Instalacija backend dependencies..."
+(
+  cd backend
+  npm install
+)
 
-# Install Python dependencies
-# pip install -r requirements.txt
+echo "[ARMISKOP] Instalacija frontend dependencies..."
+(
+  cd frontend
+  npm install
+)
 
-# Install Node.js dependencies
-# npm install
-
-echo "Setup complete!"
+echo "[ARMISKOP] Setup zavrsen."

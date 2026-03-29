@@ -1,3 +1,30 @@
 @startuml Block Diagram
-'TODO: Add block diagram
+title ARMISKOP - Block Diagram
+
+actor User
+
+node "Frontend (React SPA)" as Frontend {
+  component "Routing Layer" as Routing
+  component "UI Pages" as Pages
+  component "API Client" as ApiClient
+}
+
+node "Backend (Node.js + Express)" as Backend {
+  component "CORS Policy" as CorsPolicy
+  component "Simulation Routes" as Routes
+  component "Simulation Service" as Service
+  component "Simulation Repository" as Repository
+}
+
+database "SQLite" as DB
+
+User --> Frontend : Koriscenje aplikacije
+Routing --> Pages : Navigacija
+Pages --> ApiClient : HTTP zahtevi
+ApiClient --> Routes : /api/simulations
+ApiClient --> CorsPolicy : OPTIONS/POST origin check
+Routes --> Service : Ulazna validacija
+Service --> Repository : Poslovna logika (EUR + km^2)
+Repository --> DB : Cuvanje i citanje podataka
+
 @enduml

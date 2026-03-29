@@ -1,28 +1,73 @@
 # ARMISKOP
 
-Kostur README-a — popuniti čim projekat dobije konkretne specifikacije.
+ARMISKOP je web aplikacija za simulaciju virtuelnog vojno-politickog sveta.
+U ovoj fazi implementiran je osnovni kostur sistema sa:
+- React frontend aplikacijom
+- Node.js + Express backend API-jem
+- SQLite skladistenjem podataka za simulacije
 
-## Prvo popuni
-- Opis problema / ciljeve
-- Tehnologije i verzije (po komponenti)
-- Komande za lokalno i CI/CD pokretanje
-- Kontakti (owner, reviewer, ops)
+## Trenutno implementirano
+- Pocetna stranica sa naslovom, opisom i akcijama
+- Stranica za kreiranje simulacije
+  - naziv simulacije
+  - pocetna godina
+  - dinamicno dodavanje drzava
+  - unos budzeta po drzavi u EUR
+  - unos teritorije po drzavi u km^2 (1 km^2 = 1 jedinica)
+- API endpoint za cuvanje simulacije i drzava u SQLite bazu
+- CORS podrska za localhost i LAN razvojne adrese (npr. `172.16.x.x`)
 
-## Mapa repozitorijuma
-- `Automation/` — alati i `docs_builder.py` (workflow u `Automation/README.md`)
-- `Docs/` — requirements i arhitektura (YAML + PUML + HTML)
-- Komponente: backend, frontend (ovde ide stvarni kod/servisi)
-- `.vscode/` — editorska podešavanja i isticanje statusa requirements
+## Struktura repozitorijuma
+- `frontend/` - React SPA (Vite)
+- `backend/` - Express API + SQLite sloj
+- `Docs/requirements/` - high-level i softverski requirements
+- `Docs/architecture/` - block, runtime i class dijagrami (PUML)
+- `Automation/` - alati za dokumentaciju (AI ne menja)
 
-## Brzi start (primer)
-0) Posle `git clone`: `cd Automation && ./bootstrap_envs.sh` (rekreira root `venv/` i `docs_venv/`)
-1) `./setup.sh`
-2) `cd Automation && source docs_venv/bin/activate && python3 docs_builder.py`
-3) Otvori `Docs/build/index.html`
+## Setup
+1. Pokreni setup skriptu iz root foldera:
+   `./setup.sh`
+2. Skripta instalira dependencies za `frontend/` i `backend/`.
 
-## Status dokumentacije
-- High-level: `Docs/requirements/high_level_requirements.yaml`
-- Softverski: `Docs/requirements/software_requirements.yaml` (svaki ima `refines`)
-- Dijagrami: `Docs/architecture/*.puml`
+## Pokretanje
+1. Pokreni aplikaciju iz root foldera:
+   `./start.sh`
+2. `start.sh` startuje backend na `http://localhost:3001` i frontend na `http://localhost:5173`.
 
-Napomena: ovaj README je kostur — zameni ga stvarnim detaljima projekta.
+## Direktno pokretanje po komponenti
+- Backend:
+  - `cd backend`
+  - `npm run dev`
+- Frontend:
+  - `cd frontend`
+  - `npm run dev`
+
+## API (inicijalni)
+- `GET /api/health` - provera statusa backend-a
+- `GET /api/simulations` - lista simulacija
+- `POST /api/simulations` - kreiranje simulacije
+
+Primer payload-a za `POST /api/simulations`:
+
+```json
+{
+  "name": "Balkanski balans 2030",
+  "startYear": 2030,
+  "states": [
+    {
+      "name": "Drzava A",
+      "startingBudgetEur": 120000,
+      "territoryKm2": 14
+    },
+    {
+      "name": "Drzava B",
+      "startingBudgetEur": 95000,
+      "territoryKm2": 11
+    }
+  ]
+}
+```
+
+## Napomena
+- Status relevantnih requirements je azuriran na `In Review`.
+- Potreban je ljudski pregled high-level i softverskih requirements implementacije.

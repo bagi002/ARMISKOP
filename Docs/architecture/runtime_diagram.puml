@@ -1,16 +1,40 @@
 @startuml Runtime Diagram
-title Runtime Diagram
+title ARMISKOP - Runtime Flow (Pocetna + Kreiranje Simulacije)
 
 actor User
-participant Frontend
-participant Backend
-participant Database
+participant "Frontend Router" as Router
+participant "Home Page" as HomePage
+participant "Create Simulation Page" as CreatePage
+participant "Simulations API Client" as ApiClient
+participant "Backend API" as Backend
+participant "Simulation Service" as Service
+participant "SQLite DB" as DB
 
-User -> Frontend: Request
-Frontend -> Backend: API Call
-Backend -> Database: Query
-Database --> Backend: Response
-Backend --> Frontend: Data
-Frontend --> User: Display
+User -> Router: Otvara /
+Router -> HomePage: Render pocetne stranice
+HomePage --> User: Naslov + opis + CTA dugmad
+
+User -> HomePage: Klik na "Kreiraj novu simulaciju"
+HomePage -> Router: Navigacija ka /simulations/new
+Router -> CreatePage: Render forme
+
+User -> CreatePage: Unosi naziv, godinu i drzave
+User -> CreatePage: Klik na "Kreiraj simulaciju"
+CreatePage -> ApiClient: createSimulation(payload)
+ApiClient -> Backend: OPTIONS /api/simulations (CORS preflight)
+Backend --> ApiClient: Access-Control-Allow-Origin
+ApiClient -> Backend: POST /api/simulations
+Backend -> Service: Validacija payload-a
+note right of Service
+  startingBudgetEur = EUR
+  territoryKm2 = km^2
+  1 km^2 = 1 jedinica teritorije
+end note
+Service -> DB: INSERT simulations + simulation_states
+DB --> Service: Potvrda cuvanja
+Service --> Backend: Kreirana simulacija
+Backend --> ApiClient: 201 Created + data
+ApiClient --> CreatePage: Rezultat
+CreatePage --> User: Poruka o uspesnom cuvanju
 
 @enduml

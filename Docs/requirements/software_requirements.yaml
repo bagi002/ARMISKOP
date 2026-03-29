@@ -2,8 +2,53 @@
 # Ovaj fajl sadrži softverske requirements koje piše AI agent.
 
 - id: REQ-SW-001
-  name: Osnovne funkcionalnosti komponenti
-  status: Draft
+  name: Kostur React i Express aplikacije
+  status: In Review
   refines: REQ-001
   description: >
-    Implementirati osnovnu funkcionalnost za izabrane komponente (npr. API-je, servise).
+    Implementirati pocetni kostur aplikacije sa odvojenim frontend i backend modulima,
+    osnovnim paketima, folder strukturom i skriptama za lokalni razvoj.
+
+- id: REQ-SW-002
+  name: Vojni vizuelni identitet korisnickog interfejsa
+  status: In Review
+  refines: REQ-002
+  description: >
+    Implementirati bazni UI stil (tamna tema sa zelenim i sivim akcentima),
+    layout sa zaglavljem i konzistentnim komponentama dugmica, panela i formi.
+
+- id: REQ-SW-003
+  name: Pocetna stranica sa akcijama
+  status: In Review
+  refines: REQ-004
+  description: >
+    Implementirati pocetnu stranicu sa naslovom aplikacije, opisom,
+    dugmetom za kreiranje nove simulacije i dugmetom za pregled postojecih simulacija.
+
+- id: REQ-SW-004
+  name: Stranica za kreiranje simulacije
+  status: In Review
+  refines: REQ-005
+  description: >
+    Implementirati stranicu za kreiranje simulacije sa unosom naziva,
+    pocetne godine i dinamicnim unosom drzava (naziv, budzet u EUR, teritorija u km^2),
+    gde je 1 km^2 jedna jedinica teritorije,
+    kao i slanje podataka prema backend API-ju.
+
+- id: REQ-SW-005
+  name: API i cuvanje simulacije u SQLite bazi
+  status: In Review
+  refines: REQ-005
+  description: >
+    Implementirati backend rute, servis i repozitorijum za validaciju i cuvanje
+    simulacije i njenih drzava u SQLite bazu podataka uz semantiku:
+    budzet u evrima i teritorija u km^2.
+
+- id: REQ-SW-006
+  name: CORS podrska za lokalnu mrezu
+  status: In Review
+  refines: REQ-001
+  description: >
+    Implementirati CORS konfiguraciju backend-a koja dozvoljava razvojni frontend
+    sa localhost i LAN adresa (npr. 172.16.x.x) kako bi POST/OPTIONS zahtevi
+    ka /api/simulations radili bez CORS blokade.

@@ -239,3 +239,9 @@ temp/
 Thumbs.db
 ehthumbs.db
 Desktop.ini
+
+# ARMISKOP SQLite runtime files
+backend/data/*.sqlite
+backend/data/*.sqlite-journal
+backend/data/*.sqlite-shm
+backend/data/*.sqlite-wal

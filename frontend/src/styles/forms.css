@@ -1,0 +1,120 @@
+.simulation-form,
+.states-section {
+  display: grid;
+  gap: 1rem;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.8rem;
+}
+
+label {
+  display: grid;
+  gap: 0.45rem;
+  font-weight: 600;
+}
+
+input {
+  border: 1px solid #476957;
+  border-radius: 0.5rem;
+  padding: 0.62rem 0.72rem;
+  background-color: var(--bg-tertiary);
+  color: var(--text-primary);
+}
+
+input:focus {
+  outline: 2px solid rgba(91, 171, 119, 0.5);
+  outline-offset: 1px;
+}
+
+.button {
+  border: 1px solid transparent;
+  border-radius: 0.5rem;
+  padding: 0.62rem 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: none;
+  transition: all 0.2s ease;
+}
+
+.button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.button.primary {
+  color: #0d140f;
+  background-color: var(--accent);
+}
+
+.button.primary:hover:not(:disabled) {
+  background-color: var(--accent-hover);
+}
+
+.button.secondary {
+  color: var(--text-primary);
+  background-color: #2d5340;
+}
+
+.button.secondary:hover:not(:disabled) {
+  background-color: #37684f;
+}
+
+.button.ghost {
+  color: var(--text-secondary);
+  border-color: var(--border);
+  background-color: transparent;
+}
+
+.button.ghost:hover:not(:disabled) {
+  color: var(--text-primary);
+  background-color: rgba(75, 112, 92, 0.2);
+}
+
+.states-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+}
+
+.state-fieldset {
+  border: 1px solid #496b59;
+  border-radius: 0.65rem;
+  padding: 0.85rem;
+  margin: 0;
+  display: grid;
+  gap: 0.9rem;
+}
+
+.state-fieldset legend {
+  padding: 0 0.35rem;
+  color: var(--text-secondary);
+}
+
+.fieldset-actions,
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.form-message {
+  margin: 0;
+  border-radius: 0.5rem;
+  padding: 0.72rem 0.8rem;
+  border: 1px solid transparent;
+}
+
+.form-message.success {
+  border-color: #356447;
+  background-color: rgba(46, 103, 66, 0.2);
+  color: var(--success);
+}
+
+.form-message.error {
+  border-color: #764343;
+  background-color: rgba(118, 67, 67, 0.16);
+  color: #dca6a6;
+}

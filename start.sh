@@ -1,11 +1,24 @@
 #!/bin/bash
+set -e
 
-echo "Starting project..."
+echo "[ARMISKOP] Pokretanje backend i frontend servisa..."
 
-# Start backend
-# python app.py
+(
+  cd backend
+  npm run dev
+) &
+BACKEND_PID=$!
 
-# Start frontend
-# npm start
+(
+  cd frontend
+  npm run dev
+) &
+FRONTEND_PID=$!
 
-echo "Project started!"
+cleanup() {
+  echo "[ARMISKOP] Gasenje servisa..."
+  kill "$BACKEND_PID" "$FRONTEND_PID" >/dev/null 2>&1 || true
+}
+
+trap cleanup EXIT INT TERM
+wait

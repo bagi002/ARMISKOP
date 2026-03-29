@@ -3,7 +3,7 @@
 
 - id: REQ-001
   name: Tehnologije u aplikaciji
-  status: draft
+  status: In Review
   description: >
     Web aplikacija ce koristiti sledeće tehnologije:
     - Frontend: React.js
@@ -14,7 +14,7 @@
 
 - id: REQ-002
   name: Stil i dizajn
-  status: draft
+  status: In Review
   description: >
     Aplikacija treba da ima moderan i oxzbiljan vojnicki dizajn prikagodjen PCu ne treba biti prilagodjena mobilnim uredjajima.
     - Boje trebaju biti tamne, sa akcentima u zelenoj i sivoj boji.
@@ -35,7 +35,7 @@
 
 - id: REQ-004
   name: Pocetna stranica
-  status: draft
+  status: In Review
   description: >
     Pocetna stranica treba da sadrzi:
     - Naslov aplikacije
@@ -45,7 +45,7 @@
 
 - id: REQ-005
   name: Kreiranje nove simulacije
-  status: draft
+  status: In Review
   description: >
     Na stranici za kreiranje nove simulacije, korisnik treba da moze da:
     - Unese naziv simulacije
@@ -254,6 +254,5 @@
     Poeni vosjek se racunaju kao zbir poena svog naoruzanja u njoj
     Poeni naoruzanja se racunaju kao zbir ATK i DEF i HELTH podeljeno sa 3
     Poeni drzave se racunaju kao zbir poena svih vojki koje drzava posjeduje
-
 
 

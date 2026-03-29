@@ -1,3 +1,72 @@
 @startuml Class Diagram
-'TODO: Add class diagram
+title ARMISKOP - Class Diagram (Initial Scope)
+
+class AppLayout {
+  +renderNavigation()
+}
+
+class HomePage {
+  +render()
+}
+
+class CreateSimulationPage {
+  -simulationName: string
+  -startYear: number
+  -states: StateDraft[]
+  -startingBudgetEur: number
+  -territoryKm2: integer
+  +handleSubmit()
+  +handleAddState()
+  +handleDeleteState()
+}
+
+class StateFieldset {
+  +renderStateInputs()
+  +renderBudgetInEur()
+  +renderTerritoryInKm2()
+}
+
+class SimulationsApi {
+  +createSimulation(payload)
+}
+
+class SimulationController {
+  +createSimulation(req, res)
+  +listSimulations(req, res)
+}
+
+class SimulationService {
+  +createSimulationRecord(payload)
+  +listSimulationRecords()
+  -normalizeCreateSimulationPayload(payload)
+  -resolveBudgetValue(stateDraft)
+  -resolveTerritoryValue(stateDraft)
+}
+
+class SimulationRepository {
+  +createSimulation(payload)
+  +listSimulations()
+  -getSimulationById(id)
+}
+
+class Database {
+  +initializeDatabase()
+  +run(query, params)
+  +all(query, params)
+}
+
+class CorsPolicy {
+  +isAllowedOrigin(origin)
+}
+
+HomePage --> AppLayout
+CreateSimulationPage --> AppLayout
+CreateSimulationPage --> StateFieldset
+CreateSimulationPage --> SimulationsApi
+SimulationsApi --> SimulationController
+SimulationController --> SimulationService
+SimulationController --> CorsPolicy
+SimulationService --> SimulationRepository
+SimulationRepository --> Database
+
 @enduml
