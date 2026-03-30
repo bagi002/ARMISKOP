@@ -1,5 +1,5 @@
 @startuml Class Diagram
-title ARMISKOP - Class Diagram (Simulacije + Drzave/Konfederacije)
+title ARMISKOP - Class Diagram (Simulacije + Drzave/Konfederacije + Vojni Market)
 
 class AppLayout {
   +renderBrandHeader()
@@ -42,10 +42,29 @@ class SimulationStatesPage {
   +handleEditSubmit(draft)
 }
 
+class SimulationMarketPage {
+  -simulationId: number
+  -searchTerm: string
+  -categoryFilter: string
+  -sortConfig: MarketSortConfig
+  -isCreateModalOpen: boolean
+  +loadSimulation()
+  +handleSearchChange(value)
+  +handleCategoryFilterChange(value)
+  +handleSortChange(columnKey)
+  +handleCreateSubmit(draft)
+}
+
 class SimulationStatesView {
   +renderStatesTable()
   +renderCreateModal()
   +renderEditModal()
+}
+
+class SimulationMarketView {
+  +renderMarketTable()
+  +renderCategoryFilter()
+  +renderCreateModal()
 }
 
 class SimulationStatesTable {
@@ -55,10 +74,23 @@ class SimulationStatesTable {
   +renderConfederationHighlight()
 }
 
+class SimulationMarketTable {
+  +renderSortableHeaders()
+  +renderWeaponRows()
+  +renderSoldCopiesColumn()
+}
+
 class StateEditorModal {
   +renderStateTypeSelector()
   +renderConfederationMembersEditor()
   +submitStateDraft()
+}
+
+class MarketWeaponModal {
+  +renderCategorySelector()
+  +renderAttributesForm()
+  +handleFillRecommendedValues()
+  +submitWeaponDraft()
 }
 
 class SimulationSidebar {
@@ -80,6 +112,7 @@ class SimulationsApi {
   +fetchSimulationById(simulationId)
   +createSimulationState(simulationId, payload)
   +updateSimulationState(simulationId, stateId, payload)
+  +createSimulationMarketWeapon(simulationId, payload)
 }
 
 class SimulationController {
@@ -91,6 +124,11 @@ class SimulationController {
 class SimulationStateController {
   +createState(req, res)
   +updateState(req, res)
+  -resolveStatusCode(message)
+}
+
+class SimulationMarketController {
+  +createMarketWeapon(req, res)
   -resolveStatusCode(message)
 }
 
@@ -108,6 +146,11 @@ class SimulationStateService {
   -normalizeMemberBudgets(memberBudgets)
 }
 
+class SimulationMarketService {
+  +createSimulationMarketWeaponRecord(simulationIdValue, payload)
+  -normalizeWeaponPayload(payload)
+}
+
 class SimulationRepository {
   +createSimulation(payload)
   +listSimulations()
@@ -122,11 +165,21 @@ class SimulationStateRepository {
   -replaceConfederationMembers(simulationId, confederationStateId, memberBudgets)
 }
 
+class SimulationMarketRepository {
+  +createSimulationMarketWeapon(simulationId, payload)
+  -ensureSimulationExists(simulationId)
+}
+
 class SimulationModel {
-  +normalizeSimulationRow(row, states)
+  +normalizeSimulationRow(row, states, marketWeapons)
   +normalizeStateRow(row)
   +enrichStatesWithConfederations(states, membershipRows)
   +calculateStatePoints(budgetEur, territoryKm2)
+}
+
+class MarketWeaponModel {
+  +normalizeMarketWeaponRow(row)
+  +resolveCategoryConstraints(category)
 }
 
 class SimulationStatesUiUtils {
@@ -135,10 +188,17 @@ class SimulationStatesUiUtils {
   +createEditStateDraft(state)
 }
 
+class SimulationMarketUiUtils {
+  +resolveMarketSortableValue(weapon, key)
+  +validateMarketWeaponDraft(draft)
+  +createEmptyMarketWeaponDraft()
+}
+
 class Database {
   +initializeDatabase()
   +ensureSimulationStateSchema()
   +ensureConfederationMembershipSchema()
+  +ensureMarketWeaponSchema()
   +run(query, params)
   +all(query, params)
 }
@@ -152,28 +212,41 @@ SimulationsListPage --> AppLayout
 CreateSimulationPage --> AppLayout
 SimulationHomePage --> AppLayout
 SimulationStatesPage --> AppLayout
+SimulationMarketPage --> AppLayout
 SimulationHomePage --> SimulationSidebar
 SimulationStatesPage --> SimulationStatesView
+SimulationMarketPage --> SimulationMarketView
 SimulationStatesView --> SimulationSidebar
+SimulationMarketView --> SimulationSidebar
 SimulationStatesView --> SimulationStatesTable
+SimulationMarketView --> SimulationMarketTable
 SimulationStatesView --> StateEditorModal
+SimulationMarketView --> MarketWeaponModal
 SimulationHomePage --> TopStatesPanel
 CreateSimulationPage --> StateFieldset
 SimulationStatesPage --> SimulationStatesUiUtils
+SimulationMarketPage --> SimulationMarketUiUtils
 CreateSimulationPage --> SimulationsApi
 SimulationsListPage --> SimulationsApi
 SimulationHomePage --> SimulationsApi
 SimulationStatesPage --> SimulationsApi
+SimulationMarketPage --> SimulationsApi
 SimulationsApi --> SimulationController
 SimulationsApi --> SimulationStateController
+SimulationsApi --> SimulationMarketController
 SimulationController --> SimulationService
 SimulationStateController --> SimulationStateService
+SimulationMarketController --> SimulationMarketService
 SimulationController --> CorsPolicy
 SimulationStateService --> SimulationStateRepository
 SimulationService --> SimulationRepository
+SimulationMarketService --> SimulationMarketRepository
 SimulationRepository --> SimulationModel
+SimulationRepository --> MarketWeaponModel
 SimulationRepository --> Database
 SimulationStateRepository --> SimulationRepository
+SimulationMarketRepository --> SimulationRepository
 SimulationStateRepository --> Database
+SimulationMarketRepository --> Database
 
 @enduml

@@ -1,5 +1,5 @@
 @startuml Block Diagram
-title ARMISKOP - Block Diagram (Simulacije + Drzave/Konfederacije)
+title ARMISKOP - Block Diagram (Simulacije + Drzave/Konfederacije + Vojni Market)
 
 actor User
 
@@ -10,8 +10,11 @@ node "Frontend (React SPA)" as Frontend {
   component "Simulation Home Page" as SimulationHome
   component "States Page\n(sortabilna tabela + vojne kategorije)" as StatesPage
   component "State Modal\n(kreiranje/uredjivanje)" as StateModal
-  component "Simulation Sidebar\n(pocetna + drzave)" as Sidebar
+  component "Market Page\n(katalog + pretraga + filter + sortiranje)" as MarketPage
+  component "Market Weapon Modal\n(sekcije forme + slider unosi)" as MarketModal
+  component "Simulation Sidebar\n(pocetna + drzave + market)" as Sidebar
   component "UI Utilities\n(sort + draft validacija)" as UiUtils
+  component "Market UI Utilities\n(search + category filter + sort + slider validacija)" as MarketUiUtils
   component "API Client" as ApiClient
 }
 
@@ -20,9 +23,11 @@ node "Backend (Node.js + Express)" as Backend {
   component "Simulation Routes" as Routes
   component "Simulation Service" as SimulationService
   component "Simulation State Service" as StateService
+  component "Simulation Market Service" as MarketService
   component "Simulation Repository" as SimulationRepository
   component "Simulation State Repository" as StateRepository
-  component "Simulation Mapper\n(confederation enrichment)" as Mapper
+  component "Simulation Market Repository" as MarketRepository
+  component "Simulation Mapper\n(confederation + market enrichment)" as Mapper
 }
 
 database "SQLite" as DB
@@ -31,24 +36,34 @@ User --> Frontend : Koriscenje aplikacije
 Header --> Routing : Ulazna navigacija
 WideContainer --> SimulationHome : Prosiren glavni prostor
 WideContainer --> StatesPage : Prosiren glavni prostor
+WideContainer --> MarketPage : Prosiren glavni prostor
 Routing --> SimulationHome : /simulations/:id
 Routing --> StatesPage : /simulations/:id/states
+Routing --> MarketPage : /simulations/:id/market
 SimulationHome --> Sidebar : Aktivna stavka "Pocetna simulacije"
 StatesPage --> Sidebar : Aktivna stavka "Drzave u simulaciji"
+MarketPage --> Sidebar : Aktivna stavka "Vojni market"
 StatesPage --> StateModal : Kreiranje i uredjivanje drzava
 StatesPage --> UiUtils : Sortiranje i validacija drafta
+MarketPage --> MarketModal : Kreiranje naoruzanja
+MarketPage --> MarketUiUtils : Pretraga + filter kategorije + sortiranje
 SimulationHome --> ApiClient : GET simulation
 StatesPage --> ApiClient : GET + POST + PATCH states
+MarketPage --> ApiClient : GET simulation + POST market weapons
 ApiClient --> CorsPolicy : OPTIONS origin check
 ApiClient --> Routes : /api/simulations/*
 Routes --> SimulationService : Citanje simulacija
 Routes --> StateService : Kreiranje/izmena drzava
+Routes --> MarketService : Kreiranje naoruzanja + validacija opsega
 SimulationService --> SimulationRepository : Citanje simulacije
 StateService --> StateRepository : Upis + validacije clanstva
+MarketService --> MarketRepository : Upis + validacije parametara
 StateRepository --> SimulationRepository : Povrat azurirane simulacije
-SimulationRepository --> Mapper : Obogacenje konfederacija i clanica
+MarketRepository --> SimulationRepository : Povrat azurirane simulacije
+SimulationRepository --> Mapper : Obogacenje konfederacija i market oruzja
 Mapper --> SimulationRepository : JSON model za UI
-SimulationRepository --> DB : simulations + states + confederation_members
+SimulationRepository --> DB : simulations + states + confederation_members + market_weapons(sold_copies)
 StateRepository --> DB : INSERT/UPDATE states + clanice konfederacije
+MarketRepository --> DB : INSERT market_weapons (sold_copies default 0)
 
 @enduml

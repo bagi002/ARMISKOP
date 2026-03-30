@@ -42,6 +42,16 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   - uredjivanjem naziva svake drzave
   - za konfederacije: dodavanje/uklanjanje clanica i procenat budzeta po potezu za svaku clanicu
   - pravilom da jedna drzava ne moze biti clanica dve konfederacije
+- Stranica "Vojni market" (`/simulations/:simulationId/market`) sa:
+  - katalogom naoruzanja u tabelarnom prikazu
+  - pretragom po nazivu i kategoriji
+  - dodatnim filterom po kategoriji
+  - sortiranjem po svim kolonama (naziv, kategorija, ATK, DEF, HELTH, CENA, broj prodatih primeraka i datum postavljanja)
+  - dugmetom "Kreiraj naoruzanje" koje otvara iskacuci prozor
+  - refaktorisanim modalom sa sekcijama forme i klizacima za ATK/DEF/HELTH/CENA
+  - modalnim unosom novog naoruzanja (naziv, kategorija, ATK, DEF, HELTH, CENA)
+  - backend validacijom opsega parametara po kategoriji iz REQ-016
+  - cuvanjem i prikazom datuma postavljanja i broja prodatih primeraka svake stavke na market (broj prodatih primeraka se vodi automatski kroz kupovinu)
 - Prosiren sadrzajni kontejner (manji levi/desni prazni prostor u odnosu na prethodno stanje)
 - Zaglavlje aplikacije sa samo imenom igre (blago redizajnirano)
 - API endpoint za cuvanje simulacije i drzava u SQLite bazu
@@ -82,6 +92,7 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
 - `POST /api/simulations` - kreiranje simulacije
 - `POST /api/simulations/:simulationId/states` - dodavanje nove drzave (obicna ili konfederacija)
 - `PATCH /api/simulations/:simulationId/states/:stateId` - izmena postojece drzave
+- `POST /api/simulations/:simulationId/market-weapons` - dodavanje novog naoruzanja na vojni market simulacije
 
 Primer payload-a za `POST /api/simulations`:
 
@@ -126,6 +137,19 @@ Primer payload-a za `PATCH /api/simulations/:simulationId/states/:stateId`:
     { "stateId": 4, "contributionPercent": 20 },
     { "stateId": 7, "contributionPercent": 15 }
   ]
+}
+```
+
+Primer payload-a za `POST /api/simulations/:simulationId/market-weapons`:
+
+```json
+{
+  "name": "M-84A",
+  "category": "tanks",
+  "attack": 72,
+  "defense": 68,
+  "health": 118,
+  "price": 9800
 }
 ```
 

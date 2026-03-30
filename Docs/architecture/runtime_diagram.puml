@@ -1,5 +1,5 @@
 @startuml Runtime Diagram
-title ARMISKOP - Runtime Flow (Pocetna, Simulacije i Drzave/Konfederacije)
+title ARMISKOP - Runtime Flow (Pocetna, Simulacije, Drzave/Konfederacije i Vojni Market)
 
 actor User
 participant "Frontend Router" as Router
@@ -9,10 +9,13 @@ participant "Simulations List Page" as ListPage
 participant "Simulation Home Page" as SimulationPage
 participant "Simulation States Page" as StatesPage
 participant "State Modal" as StateModal
+participant "Simulation Market Page" as MarketPage
+participant "Market Weapon Modal" as MarketModal
 participant "Simulations API Client" as ApiClient
 participant "Backend API" as Backend
 participant "Simulation Service" as SimulationService
 participant "Simulation State Service" as StateService
+participant "Simulation Market Service" as MarketService
 participant "SQLite DB" as DB
 
 User -> Router: Otvara /
@@ -102,6 +105,38 @@ DB --> StateService: Azurirano stanje simulacije
 StateService --> Backend: Azurirana simulacija
 Backend --> ApiClient: 200 OK + data
 ApiClient --> StatesPage: Azurirana tabela
+
+User -> SimulationPage: Klik na "Vojni market"
+SimulationPage -> Router: Navigacija ka /simulations/{id}/market
+Router -> MarketPage: Render kataloga naoruzanja
+MarketPage -> ApiClient: fetchSimulationById(id)
+ApiClient -> Backend: GET /api/simulations/{id}
+Backend -> SimulationService: getSimulationRecordById(id)
+SimulationService -> DB: SELECT simulation + states + confederation members + market weapons
+DB --> SimulationService: Podaci simulacije i marketa
+SimulationService --> Backend: Simulacija + katalog naoruzanja
+Backend --> ApiClient: 200 OK + data
+ApiClient --> MarketPage: Lista naoruzanja
+MarketPage --> User: Tabela kataloga + pretraga + filter kategorije + sortiranje + datum + prodati primerci
+
+User -> MarketPage: Menja filter kategorije
+MarketPage --> User: Prikaz filtriranih stavki za izabranu kategoriju
+
+User -> MarketPage: Klik na "Kreiraj naoruzanje"
+MarketPage -> MarketModal: Otvaranje modala
+User -> MarketModal: Unosi naziv, kategoriju, ATK, DEF, HELTH i CENU
+MarketModal --> User: Sekcije forme + slider polja sa min/max ogranicenjima po kategoriji
+MarketModal -> MarketPage: Potvrda unosa
+MarketPage -> ApiClient: createSimulationMarketWeapon(id, payload)
+ApiClient -> Backend: POST /api/simulations/{id}/market-weapons
+Backend -> MarketService: createSimulationMarketWeaponRecord(simulationId, payload)
+MarketService -> DB: INSERT simulation_market_weapons (sa listed_at + sold_copies=0)
+DB --> MarketService: Potvrda upisa
+MarketService -> DB: SELECT simulation + states + confederation members + market weapons
+DB --> MarketService: Azurirano stanje simulacije i marketa
+MarketService --> Backend: Azurirana simulacija
+Backend --> ApiClient: 201 Created + data
+ApiClient --> MarketPage: Azuriran katalog
 
 User -> SimulationPage: Klik na "Napusti simulaciju"
 SimulationPage -> Router: Navigacija ka /

@@ -106,3 +106,27 @@ export async function updateSimulationState(simulationId, stateId, payload) {
       'Endpoint za izmenu drzave nije dostupan (404). Proveri da li je backend restartovan na najnovijoj verziji.'
   });
 }
+
+export async function createSimulationMarketWeapon(simulationId, payload) {
+  const normalizedPayload = {
+    name: payload.name?.trim(),
+    category: payload.category,
+    attack: Number(payload.attack),
+    defense: Number(payload.defense),
+    health: Number(payload.health),
+    price: Number(payload.price)
+  };
+
+  const response = await fetch(`${API_BASE_URL}/simulations/${simulationId}/market-weapons`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify(normalizedPayload)
+  });
+
+  return parseApiResponse(response, 'Doslo je do greske prilikom kreiranja naoruzanja.', {
+    missingEndpointHint:
+      'Endpoint za vojni market nije dostupan (404). Proveri da li je backend restartovan na najnovijoj verziji.'
+  });
+}

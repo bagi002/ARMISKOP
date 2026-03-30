@@ -98,7 +98,7 @@ function enrichStatesWithConfederations(states, membershipRows = []) {
   });
 }
 
-function normalizeSimulationRow(row, states = []) {
+function normalizeSimulationRow(row, states = [], marketWeapons = []) {
   const stateCount = row.state_count !== undefined ? Number(row.state_count) : states.length;
   const armyCount = Number(row.army_count ?? 0);
   const normalizedArmyCount = Number.isInteger(armyCount) && armyCount >= 0 ? armyCount : 0;
@@ -116,7 +116,8 @@ function normalizeSimulationRow(row, states = []) {
     armyCount: normalizedArmyCount,
     createdAt: row.created_at,
     stateCount,
-    states
+    states,
+    marketWeapons
   };
 }
 

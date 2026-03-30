@@ -1,0 +1,152 @@
+.market-overview-card {
+  display: grid;
+  gap: 1rem;
+}
+
+.market-toolbar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.9rem;
+  flex-wrap: wrap;
+}
+
+.market-search-label {
+  width: min(440px, 100%);
+}
+
+.market-filter-label {
+  width: min(240px, 100%);
+}
+
+.market-result-count {
+  margin: 0;
+}
+
+.market-table-wrap {
+  overflow: auto;
+}
+
+.market-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 1040px;
+}
+
+.market-table th,
+.market-table td {
+  border-bottom: 1px solid rgba(88, 123, 101, 0.45);
+  padding: 0.62rem 0.55rem;
+  text-align: left;
+  vertical-align: middle;
+}
+
+.market-table th {
+  color: var(--text-secondary);
+  font-size: 0.88rem;
+}
+
+.market-table td {
+  font-size: 0.92rem;
+}
+
+.market-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.market-table th:first-child,
+.market-table td:first-child {
+  width: 24%;
+}
+
+.market-table th:nth-child(2),
+.market-table td:nth-child(2) {
+  width: 15%;
+}
+
+.market-table th:nth-child(7),
+.market-table td:nth-child(7) {
+  width: 11%;
+}
+
+.market-table th:last-child,
+.market-table td:last-child {
+  white-space: nowrap;
+  width: 14%;
+}
+
+.market-modal-card {
+  width: min(980px, calc(100% - 1rem));
+}
+
+.market-form {
+  gap: 1.1rem;
+}
+
+.market-form-section {
+  border: 1px solid rgba(75, 108, 89, 0.7);
+  border-radius: 0.7rem;
+  background: rgba(25, 37, 33, 0.58);
+  padding: 0.85rem;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.market-form-section h3 {
+  margin: 0;
+}
+
+.market-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+}
+
+.market-form-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.market-form-grid label:first-child,
+.market-form-grid label:nth-child(2) {
+  grid-column: span 2;
+}
+
+.market-ranges-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.7rem;
+}
+
+.market-range-field {
+  border: 1px solid rgba(75, 108, 89, 0.75);
+  border-radius: 0.6rem;
+  background: rgba(22, 33, 29, 0.72);
+  padding: 0.65rem;
+  display: grid;
+  gap: 0.4rem;
+}
+
+.market-range-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.market-range-current {
+  color: #d7e8de;
+}
+
+.market-range-field input[type='range'] {
+  width: 100%;
+  accent-color: #5aa479;
+}
+
+.market-range-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}

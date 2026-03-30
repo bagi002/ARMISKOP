@@ -124,3 +124,31 @@
     izmenu clanica konfederacije kroz API, uz validaciju da jedna drzava ne moze
     biti clanica dve konfederacije istovremeno i da konfederacija ne moze biti
     clanica druge konfederacije.
+
+- id: REQ-SW-013
+  name: Stranica "Vojni market" kao katalog naoruzanja
+  status: In Review
+  refines: REQ-015
+  description: >
+    Implementirati stranicu /simulations/:simulationId/market sa tabelarnim
+    prikazom dostupnog naoruzanja u okviru simulacije, pretragom po nazivu,
+    dodatnim filterom po kategoriji i sortiranjem po svim kolonama (naziv,
+    kategorija, ATK, DEF, HELTH, CENA, broj prodatih primeraka i datum
+    postavljanja). Katalog mora prikazivati datum postavljanja i broj prodatih
+    primeraka za svaku stavku, pri cemu je broj prodatih primeraka sistemski
+    podatak koji se automatski prati kroz tokove kupovine, a ne rucno unosi
+    prilikom kreiranja tipa naoruzanja.
+
+- id: REQ-SW-014
+  name: Modalno kreiranje novog naoruzanja sa validacijama kategorije
+  status: In Review
+  refines: REQ-016
+  description: >
+    Implementirati dugme "Kreiraj naoruzanje" koje otvara modal na stranici
+    vojnog marketa i omogucava unos naziva, kategorije, ATK, DEF, HELTH i CENE.
+    Modal treba da ima unapredjen UX kroz sekcije forme i klizace za numericke
+    parametre, sa ogranicenjima opsega direktno na samim poljima (min/max/step)
+    prema izabranoj kategoriji, bez oslanjanja na opisna ogranicenja u tekstu.
+    Backend mora validirati opsege i sacuvati novi zapis sa datumom postavljanja
+    na market, dok se broj prodatih primeraka inicijalno postavlja na 0 i vodi
+    automatski kroz kupovinu.

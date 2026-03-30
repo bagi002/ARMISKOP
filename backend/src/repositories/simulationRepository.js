@@ -1,4 +1,5 @@
 import { all, run } from '../config/database.js';
+import { normalizeMarketWeaponRow } from '../models/marketWeaponModel.js';
 import { enrichStatesWithConfederations, normalizeSimulationRow, normalizeStateRow } from '../models/simulationModel.js';
 
 async function createSimulation(payload) {
@@ -75,8 +76,18 @@ async function getSimulationById(simulationId) {
 
   const normalizedStates = stateRows.map(normalizeStateRow);
   const states = enrichStatesWithConfederations(normalizedStates, membershipRows);
+  const marketWeaponRows = await all(
+    `
+      SELECT id, simulation_id, name, category, attack, defense, health, price, sold_copies, listed_at
+      FROM simulation_market_weapons
+      WHERE simulation_id = ?
+      ORDER BY datetime(listed_at) DESC, id DESC;
+    `,
+    [simulationId]
+  );
+  const marketWeapons = marketWeaponRows.map(normalizeMarketWeaponRow);
 
-  return normalizeSimulationRow(simulationRow, states);
+  return normalizeSimulationRow(simulationRow, states, marketWeapons);
 }
 
 async function findSimulationById(simulationId) {
@@ -99,7 +110,7 @@ async function listSimulations() {
     `
   );
 
-  return simulationRows.map((row) => normalizeSimulationRow(row, []));
+  return simulationRows.map((row) => normalizeSimulationRow(row, [], []));
 }
 
 export { createSimulation, findSimulationById, listSimulations };
