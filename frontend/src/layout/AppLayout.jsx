@@ -3,7 +3,7 @@ import SimulationSidebar from '../components/SimulationSidebar';
 
 function AppLayout() {
   const { pathname } = useLocation();
-  const isSimulationRoute = /^\/simulations\/\d+$/.test(pathname);
+  const isSimulationRoute = /^\/simulations\/\d+(?:\/.*)?$/.test(pathname);
 
   return (
     <div className="app-shell">

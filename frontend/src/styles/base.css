@@ -23,6 +23,7 @@ body {
   font-family: var(--font-main);
   color: var(--text-primary);
   background: radial-gradient(circle at top right, #1d2a24 0%, #0f1312 46%, #090b0a 100%);
+  overflow-x: hidden;
 }
 
 a {
@@ -30,6 +31,6 @@ a {
 }
 
 .container {
-  width: min(1320px, calc(100% - 1.4rem));
+  width: min(1640px, calc(100% - 0.7rem));
   margin: 0 auto;
 }

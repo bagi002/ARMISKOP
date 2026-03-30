@@ -1,43 +1,54 @@
 @startuml Block Diagram
-title ARMISKOP - Block Diagram (Simulation Overview Flow)
+title ARMISKOP - Block Diagram (Simulacije + Drzave/Konfederacije)
 
 actor User
 
 node "Frontend (React SPA)" as Frontend {
   component "Brand Header\n(ime igre)" as Header
-  component "Wide Content Container" as WideContainer
+  component "Wide Content Container\n(manji bocni prazni prostor)" as WideContainer
   component "Routing Layer" as Routing
-  component "UI Pages\n(Home, Create, List, Simulation Home)" as Pages
-  component "Context Sidebar\n(global ili simulacija + izlaz)" as Sidebar
-  component "Hero Action Button State\n(nije implementirano)" as HeroState
-  component "Ranking Widgets\n(3 tabele u redu)" as RankingWidgets
+  component "Simulation Home Page" as SimulationHome
+  component "States Page\n(sortabilna tabela + vojne kategorije)" as StatesPage
+  component "State Modal\n(kreiranje/uredjivanje)" as StateModal
+  component "Simulation Sidebar\n(pocetna + drzave)" as Sidebar
+  component "UI Utilities\n(sort + draft validacija)" as UiUtils
   component "API Client" as ApiClient
 }
 
 node "Backend (Node.js + Express)" as Backend {
   component "CORS Policy" as CorsPolicy
   component "Simulation Routes" as Routes
-  component "Simulation Service" as Service
-  component "Simulation Repository" as Repository
-  component "Simulation Row Mapper\n(stateCount + points)" as Mapper
+  component "Simulation Service" as SimulationService
+  component "Simulation State Service" as StateService
+  component "Simulation Repository" as SimulationRepository
+  component "Simulation State Repository" as StateRepository
+  component "Simulation Mapper\n(confederation enrichment)" as Mapper
 }
 
 database "SQLite" as DB
 
 User --> Frontend : Koriscenje aplikacije
-Header --> Pages : Brendirano zaglavlje bez top menija
-WideContainer --> Pages : Smanjeni bocni prazni prostor
-Routing --> Pages : Navigacija
-Pages --> Sidebar : Levi meni simulacije
-Pages --> HeroState : Vizuelno stanje akcije "Sledeci potez"
-Pages --> RankingWidgets : Prikaz top rangiranja
-Pages --> ApiClient : HTTP zahtevi
-ApiClient --> Routes : /api/simulations
-ApiClient --> CorsPolicy : OPTIONS/POST origin check
-Routes --> Service : Ulazna validacija
-Service --> Repository : Poslovna logika (EUR + km^2)
-Repository --> Mapper : Normalizacija simulacije/drzava
-Mapper --> Repository : Objektni model za UI
-Repository --> DB : Cuvanje i citanje podataka
+Header --> Routing : Ulazna navigacija
+WideContainer --> SimulationHome : Prosiren glavni prostor
+WideContainer --> StatesPage : Prosiren glavni prostor
+Routing --> SimulationHome : /simulations/:id
+Routing --> StatesPage : /simulations/:id/states
+SimulationHome --> Sidebar : Aktivna stavka "Pocetna simulacije"
+StatesPage --> Sidebar : Aktivna stavka "Drzave u simulaciji"
+StatesPage --> StateModal : Kreiranje i uredjivanje drzava
+StatesPage --> UiUtils : Sortiranje i validacija drafta
+SimulationHome --> ApiClient : GET simulation
+StatesPage --> ApiClient : GET + POST + PATCH states
+ApiClient --> CorsPolicy : OPTIONS origin check
+ApiClient --> Routes : /api/simulations/*
+Routes --> SimulationService : Citanje simulacija
+Routes --> StateService : Kreiranje/izmena drzava
+SimulationService --> SimulationRepository : Citanje simulacije
+StateService --> StateRepository : Upis + validacije clanstva
+StateRepository --> SimulationRepository : Povrat azurirane simulacije
+SimulationRepository --> Mapper : Obogacenje konfederacija i clanica
+Mapper --> SimulationRepository : JSON model za UI
+SimulationRepository --> DB : simulations + states + confederation_members
+StateRepository --> DB : INSERT/UPDATE states + clanice konfederacije
 
 @enduml

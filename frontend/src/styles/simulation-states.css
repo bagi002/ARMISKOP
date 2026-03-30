@@ -1,0 +1,201 @@
+.states-overview-card {
+  display: grid;
+  gap: 1rem;
+}
+
+.states-legend {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+}
+
+.state-badge {
+  border: 1px solid transparent;
+  border-radius: 999px;
+  padding: 0.2rem 0.55rem;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03rem;
+}
+
+.state-badge.confederation {
+  border-color: #688fc0;
+  background: rgba(85, 128, 183, 0.2);
+  color: #cfe0ff;
+}
+
+.state-badge.member {
+  border-color: #7d6a2f;
+  background: rgba(111, 92, 40, 0.2);
+  color: #ebdcae;
+}
+
+.states-table-wrap {
+  overflow: visible;
+}
+
+.states-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 0;
+  table-layout: fixed;
+}
+
+.states-table th,
+.states-table td {
+  border-bottom: 1px solid rgba(88, 123, 101, 0.45);
+  padding: 0.62rem 0.55rem;
+  text-align: left;
+  vertical-align: middle;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.states-table th {
+  color: var(--text-secondary);
+  font-size: 0.88rem;
+}
+
+.states-table td {
+  font-size: 0.92rem;
+}
+
+.states-table th:first-child,
+.states-table td:first-child {
+  width: 20%;
+}
+
+.states-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.states-table-sort {
+  width: 100%;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem;
+  cursor: pointer;
+  padding: 0;
+}
+
+.sort-arrow {
+  color: #8a9c90;
+  font-size: 0.75rem;
+}
+
+.state-row {
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.state-row:hover {
+  background: rgba(58, 86, 70, 0.3);
+}
+
+.confederation-row {
+  background: rgba(44, 66, 95, 0.22);
+}
+
+.member-state-row {
+  background: rgba(84, 70, 28, 0.18);
+}
+
+.state-name-cell {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.members-inline-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.member-pill {
+  border: 1px solid rgba(111, 146, 206, 0.6);
+  border-radius: 999px;
+  padding: 0.15rem 0.45rem;
+  background: rgba(57, 90, 137, 0.25);
+  color: #d4e5ff;
+  white-space: nowrap;
+  font-size: 0.78rem;
+}
+
+.member-of-note {
+  color: #eccf85;
+}
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(3, 6, 5, 0.72);
+  backdrop-filter: blur(3px);
+  display: grid;
+  place-items: center;
+  z-index: 12;
+  padding: 1rem;
+}
+
+.modal-card {
+  width: min(980px, calc(100% - 1rem));
+  max-height: calc(100vh - 2rem);
+  overflow: auto;
+  display: grid;
+  gap: 1rem;
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+}
+
+.modal-header h2 {
+  margin: 0;
+}
+
+.modal-form-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.members-editor-section {
+  display: grid;
+  gap: 0.7rem;
+}
+
+.members-editor-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.7rem;
+}
+
+.members-editor-header h3 {
+  margin: 0;
+}
+
+.member-budget-row {
+  border: 1px solid #4b6e5c;
+  border-radius: 0.6rem;
+  background: rgba(24, 35, 31, 0.55);
+  padding: 0.7rem;
+  display: grid;
+  grid-template-columns: minmax(220px, 1.2fr) minmax(220px, 1fr) auto;
+  gap: 0.7rem;
+  align-items: end;
+}
+
+.member-delete-button {
+  align-self: end;
+}

@@ -1,8 +1,9 @@
 @startuml Class Diagram
-title ARMISKOP - Class Diagram (Simulation Navigation Scope)
+title ARMISKOP - Class Diagram (Simulacije + Drzave/Konfederacije)
 
 class AppLayout {
   +renderBrandHeader()
+  +resolveSimulationRouteContext()
 }
 
 class HomePage {
@@ -18,8 +19,6 @@ class CreateSimulationPage {
   -simulationName: string
   -startYear: number
   -states: StateDraft[]
-  -startingBudgetEur: number
-  -territoryKm2: integer
   +handleSubmit()
   +handleAddState()
   +handleDeleteState()
@@ -27,36 +26,60 @@ class CreateSimulationPage {
 
 class SimulationHomePage {
   -simulationId: number
-  +resolveCurrentInGameDate()
   +loadSimulation()
-  +renderHeroActions()
+  +resolveCurrentInGameDate()
   +renderTopRankings()
-  +renderLeftSideMenu()
-  +renderArmyCount()
-  +renderPendingNextTurnButtonState()
+}
+
+class SimulationStatesPage {
+  -simulationId: number
+  -sortConfig: SortConfig
+  -isCreateModalOpen: boolean
+  -stateToEdit: State
+  +loadSimulation()
+  +handleSortChange(columnKey)
+  +handleCreateSubmit(draft)
+  +handleEditSubmit(draft)
+}
+
+class SimulationStatesView {
+  +renderStatesTable()
+  +renderCreateModal()
+  +renderEditModal()
+}
+
+class SimulationStatesTable {
+  +renderSortableHeaders()
+  +renderStateRows()
+  +renderMilitaryCategoryColumns()
+  +renderConfederationHighlight()
+}
+
+class StateEditorModal {
+  +renderStateTypeSelector()
+  +renderConfederationMembersEditor()
+  +submitStateDraft()
+}
+
+class SimulationSidebar {
+  +renderGlobalNavigationMenu()
+  +renderSimulationMenu(simulationId, activeItem)
 }
 
 class TopStatesPanel {
   +renderRankingTable(title, states)
 }
 
-class SimulationSidebar {
-  +renderGlobalNavigationMenu()
-  +renderSimulationOnlyMenu()
-  +renderSingleLineMenuItems()
-  +renderExitSimulationAction()
-}
-
 class StateFieldset {
   +renderStateInputs()
-  +renderBudgetInEur()
-  +renderTerritoryInKm2()
 }
 
 class SimulationsApi {
   +createSimulation(payload)
   +fetchSimulations()
   +fetchSimulationById(simulationId)
+  +createSimulationState(simulationId, payload)
+  +updateSimulationState(simulationId, stateId, payload)
 }
 
 class SimulationController {
@@ -65,14 +88,24 @@ class SimulationController {
   +getSimulation(req, res)
 }
 
+class SimulationStateController {
+  +createState(req, res)
+  +updateState(req, res)
+  -resolveStatusCode(message)
+}
+
 class SimulationService {
   +createSimulationRecord(payload)
   +listSimulationRecords()
   +getSimulationRecordById(simulationIdValue)
   -normalizeCreateSimulationPayload(payload)
-  -parseSimulationId(value)
-  -resolveBudgetValue(stateDraft)
-  -resolveTerritoryValue(stateDraft)
+}
+
+class SimulationStateService {
+  +createSimulationStateRecord(simulationIdValue, payload)
+  +updateSimulationStateRecord(simulationIdValue, stateIdValue, payload)
+  -normalizeStatePayload(payload)
+  -normalizeMemberBudgets(memberBudgets)
 }
 
 class SimulationRepository {
@@ -82,15 +115,30 @@ class SimulationRepository {
   -getSimulationById(id)
 }
 
+class SimulationStateRepository {
+  +createSimulationState(simulationId, payload)
+  +updateSimulationState(simulationId, stateId, payload)
+  -validateConfederationMembers(simulationId, confederationStateId, memberBudgets)
+  -replaceConfederationMembers(simulationId, confederationStateId, memberBudgets)
+}
+
 class SimulationModel {
   +normalizeSimulationRow(row, states)
   +normalizeStateRow(row)
+  +enrichStatesWithConfederations(states, membershipRows)
   +calculateStatePoints(budgetEur, territoryKm2)
-  +resolvePlaceholderPoints()
+}
+
+class SimulationStatesUiUtils {
+  +resolveStatesSortableValue(state, key)
+  +validateStateDraft(draft, options)
+  +createEditStateDraft(state)
 }
 
 class Database {
   +initializeDatabase()
+  +ensureSimulationStateSchema()
+  +ensureConfederationMembershipSchema()
   +run(query, params)
   +all(query, params)
 }
@@ -103,18 +151,29 @@ HomePage --> AppLayout
 SimulationsListPage --> AppLayout
 CreateSimulationPage --> AppLayout
 SimulationHomePage --> AppLayout
-AppLayout --> SimulationSidebar
-CreateSimulationPage --> StateFieldset
-SimulationHomePage --> TopStatesPanel
+SimulationStatesPage --> AppLayout
 SimulationHomePage --> SimulationSidebar
+SimulationStatesPage --> SimulationStatesView
+SimulationStatesView --> SimulationSidebar
+SimulationStatesView --> SimulationStatesTable
+SimulationStatesView --> StateEditorModal
+SimulationHomePage --> TopStatesPanel
+CreateSimulationPage --> StateFieldset
+SimulationStatesPage --> SimulationStatesUiUtils
 CreateSimulationPage --> SimulationsApi
 SimulationsListPage --> SimulationsApi
 SimulationHomePage --> SimulationsApi
+SimulationStatesPage --> SimulationsApi
 SimulationsApi --> SimulationController
+SimulationsApi --> SimulationStateController
 SimulationController --> SimulationService
+SimulationStateController --> SimulationStateService
 SimulationController --> CorsPolicy
+SimulationStateService --> SimulationStateRepository
 SimulationService --> SimulationRepository
-SimulationRepository --> Database
 SimulationRepository --> SimulationModel
+SimulationRepository --> Database
+SimulationStateRepository --> SimulationRepository
+SimulationStateRepository --> Database
 
 @enduml

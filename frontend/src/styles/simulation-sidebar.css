@@ -73,6 +73,12 @@
   font-weight: 700;
 }
 
+.sidebar-menu-link.active-link {
+  border-color: #5a9c75;
+  background: rgba(56, 99, 75, 0.8);
+  font-weight: 700;
+}
+
 .sidebar-menu-item.upcoming {
   border-color: #7f6a2f;
   background: rgba(86, 69, 29, 0.52);

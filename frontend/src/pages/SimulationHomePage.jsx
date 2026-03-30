@@ -95,7 +95,7 @@ function SimulationHomePage() {
 
   return (
     <div className="simulation-home-layout">
-      <SimulationSidebar mode="simulation" />
+      <SimulationSidebar mode="simulation" simulationId={simulationId} activeItem="home" />
 
       <div className="simulation-main-content">
         <PageHero

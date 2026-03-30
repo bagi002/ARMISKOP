@@ -31,10 +31,23 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   - vecim i vizuelno istaknutim dugmetom "Sledeci potez" desno uz naziv simulacije (jos nije implementirano)
   - prikazom teritorije kao km² (superscript)
   - poenima drzava trenutno prikazanim kao 0 dok logika izracuna nije implementirana
+- Stranica "Drzave u simulaciji" (`/simulations/:simulationId/states`) sa:
+  - dugmetom "Kreiraj drzavu" i iskacucim prozorom
+  - izborom tipa drzave (obicna drzava ili konfederacija)
+  - tabelarnim prikazom svih drzava i konfederacija
+  - sortiranjem po svim kolonama tabele
+  - kolonama za kategorije naoruzanja (oklopna vozila, artiljerija, tenkovi, PVO, helikopteri, avioni), trenutno sa vrednostima 0 dok modul vojski nije implementiran
+  - vizuelnim isticanjem konfederacija i drzava clanica konfederacije
+  - klikom na red za uredjivanje podataka drzave kroz modal
+  - uredjivanjem naziva svake drzave
+  - za konfederacije: dodavanje/uklanjanje clanica i procenat budzeta po potezu za svaku clanicu
+  - pravilom da jedna drzava ne moze biti clanica dve konfederacije
+- Prosiren sadrzajni kontejner (manji levi/desni prazni prostor u odnosu na prethodno stanje)
 - Zaglavlje aplikacije sa samo imenom igre (blago redizajnirano)
-- Prosiren glavni sadrzajni kontejner radi manjeg praznog prostora levo/desno
 - API endpoint za cuvanje simulacije i drzava u SQLite bazu
 - API endpoint za detalje simulacije po ID-u
+- API endpoint za dodavanje drzave ili konfederacije u postojecu simulaciju
+- API endpoint za izmenu naziva drzave i clanica konfederacije
 - CORS podrska za localhost i LAN razvojne adrese (npr. `172.16.x.x`)
 
 ## Struktura repozitorijuma
@@ -67,6 +80,8 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
 - `GET /api/simulations` - lista simulacija
 - `GET /api/simulations/:simulationId` - detalji simulacije i drzava
 - `POST /api/simulations` - kreiranje simulacije
+- `POST /api/simulations/:simulationId/states` - dodavanje nove drzave (obicna ili konfederacija)
+- `PATCH /api/simulations/:simulationId/states/:stateId` - izmena postojece drzave
 
 Primer payload-a za `POST /api/simulations`:
 
@@ -85,6 +100,31 @@ Primer payload-a za `POST /api/simulations`:
       "startingBudgetEur": 95000,
       "territoryKm2": 11
     }
+  ]
+}
+```
+
+Primer payload-a za `POST /api/simulations/:simulationId/states` (konfederacija):
+
+```json
+{
+  "name": "Konfederacija Sever",
+  "type": "confederation",
+  "memberBudgets": [
+    { "stateId": 4, "contributionPercent": 18.5 },
+    { "stateId": 7, "contributionPercent": 12 }
+  ]
+}
+```
+
+Primer payload-a za `PATCH /api/simulations/:simulationId/states/:stateId`:
+
+```json
+{
+  "name": "Konfederacija Sever - Revizija",
+  "memberBudgets": [
+    { "stateId": 4, "contributionPercent": 20 },
+    { "stateId": 7, "contributionPercent": 15 }
   ]
 }
 ```

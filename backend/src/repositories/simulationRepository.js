@@ -1,5 +1,5 @@
 import { all, run } from '../config/database.js';
-import { normalizeSimulationRow, normalizeStateRow } from '../models/simulationModel.js';
+import { enrichStatesWithConfederations, normalizeSimulationRow, normalizeStateRow } from '../models/simulationModel.js';
 
 async function createSimulation(payload) {
   await run('BEGIN TRANSACTION;');
@@ -18,8 +18,8 @@ async function createSimulation(payload) {
     for (const state of payload.states) {
       await run(
         `
-          INSERT INTO simulation_states (simulation_id, name, starting_budget, territories)
-          VALUES (?, ?, ?, ?);
+          INSERT INTO simulation_states (simulation_id, name, starting_budget, territories, is_confederation)
+          VALUES (?, ?, ?, ?, 0);
         `,
         [simulationId, state.name, state.startingBudgetEur, state.territoryKm2]
       );
@@ -49,7 +49,7 @@ async function getSimulationById(simulationId) {
 
   const stateRows = await all(
     `
-      SELECT id, simulation_id, name, starting_budget, territories
+      SELECT id, simulation_id, name, starting_budget, territories, is_confederation
       FROM simulation_states
       WHERE simulation_id = ?
       ORDER BY id ASC;
@@ -57,7 +57,25 @@ async function getSimulationById(simulationId) {
     [simulationId]
   );
 
-  const states = stateRows.map(normalizeStateRow);
+  const membershipRows = await all(
+    `
+      SELECT
+        scm.confederation_state_id,
+        scm.member_state_id,
+        scm.contribution_percent,
+        member_state.name AS member_name
+      FROM simulation_confederation_members scm
+      INNER JOIN simulation_states AS member_state
+        ON member_state.id = scm.member_state_id
+      WHERE scm.simulation_id = ?
+      ORDER BY scm.confederation_state_id ASC, member_state.name ASC;
+    `,
+    [simulationId]
+  );
+
+  const normalizedStates = stateRows.map(normalizeStateRow);
+  const states = enrichStatesWithConfederations(normalizedStates, membershipRows);
+
   return normalizeSimulationRow(simulationRow, states);
 }
 

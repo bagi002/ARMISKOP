@@ -24,7 +24,20 @@ input {
   color: var(--text-primary);
 }
 
+select {
+  border: 1px solid #476957;
+  border-radius: 0.5rem;
+  padding: 0.62rem 0.72rem;
+  background-color: var(--bg-tertiary);
+  color: var(--text-primary);
+}
+
 input:focus {
+  outline: 2px solid rgba(91, 171, 119, 0.5);
+  outline-offset: 1px;
+}
+
+select:focus {
   outline: 2px solid rgba(91, 171, 119, 0.5);
   outline-offset: 1px;
 }

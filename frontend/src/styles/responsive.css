@@ -16,19 +16,30 @@
     grid-template-columns: 1fr;
   }
 
-  .simulation-sidebar {
-    position: static;
-  }
-
   .top-tables-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .modal-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .member-budget-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .member-delete-button {
+    grid-column: 1 / -1;
+    justify-self: end;
   }
 }
 
 @media (max-width: 640px) {
   .header-content,
   .hero-actions,
-  .states-section-header {
+  .states-section-header,
+  .members-editor-header,
+  .states-legend {
     flex-direction: column;
     align-items: flex-start;
   }
@@ -44,6 +55,10 @@
 
   .summary-stat-grid,
   .top-tables-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .member-budget-row {
     grid-template-columns: 1fr;
   }
 }

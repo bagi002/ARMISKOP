@@ -2,11 +2,39 @@ const runtimeHost = globalThis.location?.hostname ?? 'localhost';
 const runtimeApiUrl = `http://${runtimeHost}:3001/api`;
 const API_BASE_URL = import.meta.env.VITE_API_URL ?? runtimeApiUrl;
 
+async function parseApiResponse(response, fallbackMessage, options = {}) {
+  const responseText = await response.text();
+  let responseBody = null;
+
+  try {
+    responseBody = responseText ? JSON.parse(responseText) : null;
+  } catch (_error) {
+    responseBody = null;
+  }
+
+  if (!response.ok) {
+    if (response.status === 404 && options.missingEndpointHint) {
+      throw new Error(options.missingEndpointHint);
+    }
+
+    throw new Error(responseBody?.message ?? `${fallbackMessage} (HTTP ${response.status})`);
+  }
+
+  return responseBody?.data;
+}
+
 function normalizeStatePayload(stateDraft) {
   return {
     name: stateDraft.name?.trim(),
     startingBudgetEur: Number(stateDraft.startingBudgetEur),
     territoryKm2: Number(stateDraft.territoryKm2)
+  };
+}
+
+function normalizeConfederationMemberPayload(memberDraft) {
+  return {
+    stateId: Number(memberDraft.stateId),
+    contributionPercent: Number(memberDraft.contributionPercent)
   };
 }
 
@@ -25,33 +53,56 @@ export async function createSimulation(payload) {
     body: JSON.stringify(normalizedPayload)
   });
 
-  const responseBody = await response.json();
-
-  if (!response.ok) {
-    throw new Error(responseBody.message ?? 'Doslo je do greske prilikom cuvanja simulacije.');
-  }
-
-  return responseBody.data;
+  return parseApiResponse(response, 'Doslo je do greske prilikom cuvanja simulacije.');
 }
 
 export async function fetchSimulations() {
   const response = await fetch(`${API_BASE_URL}/simulations`);
-  const responseBody = await response.json();
-
-  if (!response.ok) {
-    throw new Error(responseBody.message ?? 'Lista simulacija trenutno nije dostupna.');
-  }
-
-  return responseBody.data;
+  return parseApiResponse(response, 'Lista simulacija trenutno nije dostupna.');
 }
 
 export async function fetchSimulationById(simulationId) {
   const response = await fetch(`${API_BASE_URL}/simulations/${simulationId}`);
-  const responseBody = await response.json();
+  return parseApiResponse(response, 'Trazeni podaci simulacije nisu dostupni.');
+}
 
-  if (!response.ok) {
-    throw new Error(responseBody.message ?? 'Trazeni podaci simulacije nisu dostupni.');
-  }
+export async function createSimulationState(simulationId, payload) {
+  const normalizedPayload = {
+    name: payload.name?.trim(),
+    type: payload.type,
+    memberBudgets: (payload.memberBudgets ?? []).map(normalizeConfederationMemberPayload)
+  };
 
-  return responseBody.data;
+  const response = await fetch(`${API_BASE_URL}/simulations/${simulationId}/states`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify(normalizedPayload)
+  });
+
+  return parseApiResponse(response, 'Doslo je do greske prilikom kreiranja drzave.', {
+    missingEndpointHint:
+      'Endpoint za kreiranje drzave nije dostupan (404). Proveri da li je backend restartovan na najnovijoj verziji.'
+  });
+}
+
+export async function updateSimulationState(simulationId, stateId, payload) {
+  const normalizedPayload = {
+    name: payload.name?.trim(),
+    memberBudgets: (payload.memberBudgets ?? []).map(normalizeConfederationMemberPayload)
+  };
+
+  const response = await fetch(`${API_BASE_URL}/simulations/${simulationId}/states/${stateId}`, {
+    method: 'PATCH',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify(normalizedPayload)
+  });
+
+  return parseApiResponse(response, 'Doslo je do greske prilikom izmene drzave.', {
+    missingEndpointHint:
+      'Endpoint za izmenu drzave nije dostupan (404). Proveri da li je backend restartovan na najnovijoj verziji.'
+  });
 }

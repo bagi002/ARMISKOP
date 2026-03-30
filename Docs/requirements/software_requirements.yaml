@@ -97,3 +97,30 @@
     sa jasnom oznakom da jos nije
     implementirano, prikazom km² u superscript formatu i poenima drzava
     trenutno postavljenim na 0 dok logika izracuna ne bude implementirana.
+
+- id: REQ-SW-011
+  name: Stranica "Drzave u simulaciji" sa tabelom i modalnim uredjivanjem
+  status: In Review
+  refines: REQ-010
+  description: >
+    Implementirati stranicu /simulations/:simulationId/states sa dugmetom
+    "Kreiraj drzavu", modalnim unosom tipa drzave (obicna ili konfederacija),
+    tabelarnim prikazom svih drzava i konfederacija, sortiranjem po svim
+    prikazanim kolonama, prikazom kolona vojnih kategorija (oklopna vozila,
+    artiljerija, tenkovi, PVO, helikopteri i avioni), vizuelnim oznakama za
+    konfederacije i clanice, kao i klik-za-uredjivanje kroz modal gde je za
+    svaku drzavu moguce menjati naziv. Dodavanje nove obicne drzave tokom
+    simulacije kreira zapis sa podrazumevanim vrednostima budzeta 0,
+    teritorije 0 km^2 i poena 0.
+
+- id: REQ-SW-012
+  name: Konfederacije i pravila clanstva drzava
+  status: In Review
+  refines: REQ-011
+  description: >
+    Prosiriti backend model simulacije tako da podrzi konfederacije i njihove
+    clanice: cuvanje tipa drzave, listu clanica konfederacije i procenat budzeta
+    koji svaka clanica daje konfederaciji po potezu. Omoguciti kreiranje i
+    izmenu clanica konfederacije kroz API, uz validaciju da jedna drzava ne moze
+    biti clanica dve konfederacije istovremeno i da konfederacija ne moze biti
+    clanica druge konfederacije.

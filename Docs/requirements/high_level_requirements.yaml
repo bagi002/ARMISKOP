@@ -124,7 +124,7 @@
 
 - id: REQ-010
   name: Stranica "Drzave u simulaciji"
-  status: draft
+  status: In Review
   description: >
     Na kartici "Drzave u simulaciji", korisnik treba da moze da vidi listu svih drzava u simulaciji sa sledecim informacijama:
     - Naziv drzave
@@ -153,7 +153,7 @@
 
 - id: REQ-011
   name: Drzava konfederacija
-  status: draft
+  status: In Review
   description: >
     Drzava konfederacija je drzava koja se sastoji od vise drzava koje su clanice konfederacije
     Drzava konfederacija ima svoj budzet 
@@ -254,4 +254,3 @@
     Poeni vosjek se racunaju kao zbir poena svog naoruzanja u njoj
     Poeni naoruzanja se racunaju kao zbir ATK i DEF i HELTH podeljeno sa 3
     Poeni drzave se racunaju kao zbir poena svih vojki koje drzava posjeduje
-

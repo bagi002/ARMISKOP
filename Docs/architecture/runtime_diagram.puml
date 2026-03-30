@@ -1,5 +1,5 @@
 @startuml Runtime Diagram
-title ARMISKOP - Runtime Flow (Pocetna, Pregled i Pocetna Stranica Simulacije)
+title ARMISKOP - Runtime Flow (Pocetna, Simulacije i Drzave/Konfederacije)
 
 actor User
 participant "Frontend Router" as Router
@@ -7,24 +7,27 @@ participant "Home Page" as HomePage
 participant "Create Simulation Page" as CreatePage
 participant "Simulations List Page" as ListPage
 participant "Simulation Home Page" as SimulationPage
+participant "Simulation States Page" as StatesPage
+participant "State Modal" as StateModal
 participant "Simulations API Client" as ApiClient
 participant "Backend API" as Backend
-participant "Simulation Service" as Service
+participant "Simulation Service" as SimulationService
+participant "Simulation State Service" as StateService
 participant "SQLite DB" as DB
 
 User -> Router: Otvara /
 Router -> HomePage: Render pocetne stranice
-HomePage --> User: Levi meni (global) + naslov + opis + CTA dugmad
+HomePage --> User: Levi meni (global) + naslov + CTA dugmad
 
 User -> HomePage: Klik na "Pregled postojecih simulacija"
 HomePage -> Router: Navigacija ka /simulations
 Router -> ListPage: Render liste simulacija
 ListPage -> ApiClient: fetchSimulations()
 ApiClient -> Backend: GET /api/simulations
-Backend -> Service: listSimulationRecords()
-Service -> DB: SELECT simulations + COUNT(states)
-DB --> Service: Lista simulacija
-Service --> Backend: Simulacije sa stateCount
+Backend -> SimulationService: listSimulationRecords()
+SimulationService -> DB: SELECT simulations + COUNT(states)
+DB --> SimulationService: Lista simulacija
+SimulationService --> Backend: Simulacije sa stateCount
 Backend --> ApiClient: 200 OK + data
 ApiClient --> ListPage: Rezultat
 ListPage --> User: Prikaz liste i dugme "Otvori simulaciju"
@@ -38,34 +41,70 @@ CreatePage -> ApiClient: createSimulation(payload)
 ApiClient -> Backend: OPTIONS /api/simulations (CORS preflight)
 Backend --> ApiClient: Access-Control-Allow-Origin
 ApiClient -> Backend: POST /api/simulations
-Backend -> Service: createSimulationRecord(payload)
-note right of Service
-  startingBudgetEur = EUR
-  territoryKm2 = km^2
-  1 km^2 = 1 jedinica teritorije
-end note
-Service -> DB: INSERT simulations + simulation_states
-DB --> Service: Potvrda cuvanja
-Service --> Backend: Kreirana simulacija
+Backend -> SimulationService: createSimulationRecord(payload)
+SimulationService -> DB: INSERT simulations + simulation_states
+DB --> SimulationService: Potvrda cuvanja
+SimulationService --> Backend: Kreirana simulacija
 Backend --> ApiClient: 201 Created + data(id)
 ApiClient --> CreatePage: Kreirana simulacija
 CreatePage -> Router: Navigacija ka /simulations/{id}
+
 Router -> SimulationPage: Render pocetne stranice simulacije
 SimulationPage -> ApiClient: fetchSimulationById(id)
 ApiClient -> Backend: GET /api/simulations/{id}
-Backend -> Service: getSimulationRecordById(id)
-Service -> DB: SELECT simulation + states
-DB --> Service: Podaci simulacije i drzava
-Service --> Backend: Simulacija + izracunati poeni + trenutni datum igre
+Backend -> SimulationService: getSimulationRecordById(id)
+SimulationService -> DB: SELECT simulation + states + confederation members
+DB --> SimulationService: Podaci simulacije i drzava
+SimulationService --> Backend: Simulacija + obogacene drzave
 Backend --> ApiClient: 200 OK + data
 ApiClient --> SimulationPage: Rezultat
-SimulationPage --> User: Levi side meni (jednolinijske stavke) + top tabele + "Sledeci potez" desno uz naziv (oznacen kao neimplementiran)
+SimulationPage --> User: Levi meni simulacije + top pregled + "Sledeci potez"
+
+User -> SimulationPage: Klik na "Drzave u simulaciji"
+SimulationPage -> Router: Navigacija ka /simulations/{id}/states
+Router -> StatesPage: Render tabele drzava
+StatesPage -> ApiClient: fetchSimulationById(id)
+ApiClient -> Backend: GET /api/simulations/{id}
+Backend -> SimulationService: getSimulationRecordById(id)
+SimulationService -> DB: SELECT simulation + states + confederation members
+DB --> SimulationService: Podaci simulacije i drzava
+SimulationService --> Backend: Simulacija + obogacene drzave
+Backend --> ApiClient: 200 OK + data
+ApiClient --> StatesPage: Lista drzava/konfederacija
+StatesPage --> User: Sortabilna tabela (ukljucujuci vojne kategorije) i istaknute konfederacije/clanice
+
+User -> StatesPage: Klik na "Kreiraj drzavu"
+StatesPage -> StateModal: Otvaranje modala za unos tipa drzave
+User -> StateModal: Bira obicna drzava/konfederacija i unosi podatke
+StateModal -> StatesPage: Potvrda unosa
+StatesPage -> ApiClient: createSimulationState(id, payload)
+ApiClient -> Backend: POST /api/simulations/{id}/states
+Backend -> StateService: createSimulationStateRecord(simulationId, payload)
+StateService -> DB: INSERT simulation_states (+ clanice konfederacije)
+DB --> StateService: Potvrda upisa
+StateService -> DB: SELECT simulation + states + confederation members
+DB --> StateService: Azurirano stanje simulacije
+StateService --> Backend: Azurirana simulacija
+Backend --> ApiClient: 201 Created + data
+ApiClient --> StatesPage: Azurirana tabela
+
+User -> StatesPage: Klik na red drzave
+StatesPage -> StateModal: Otvaranje modala za uredjivanje
+User -> StateModal: Menja naziv i (za konfederaciju) clanice/procente
+StateModal -> StatesPage: Potvrda izmene
+StatesPage -> ApiClient: updateSimulationState(id, stateId, payload)
+ApiClient -> Backend: PATCH /api/simulations/{id}/states/{stateId}
+Backend -> StateService: updateSimulationStateRecord(simulationId, stateId, payload)
+StateService -> DB: UPDATE simulation_states + replace clanice konfederacije
+DB --> StateService: Potvrda izmene
+StateService -> DB: SELECT simulation + states + confederation members
+DB --> StateService: Azurirano stanje simulacije
+StateService --> Backend: Azurirana simulacija
+Backend --> ApiClient: 200 OK + data
+ApiClient --> StatesPage: Azurirana tabela
+
 User -> SimulationPage: Klik na "Napusti simulaciju"
 SimulationPage -> Router: Navigacija ka /
 Router -> HomePage: Render pocetne stranice
-
-User -> ListPage: Klik na "Otvori simulaciju"
-ListPage -> Router: Navigacija ka /simulations/{id}
-Router -> SimulationPage: Render pocetne stranice simulacije
 
 @enduml

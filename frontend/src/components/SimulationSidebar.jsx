@@ -7,31 +7,38 @@ const globalNavigationItems = [
 ];
 
 const simulationMenuItems = [
-  { label: 'Pocetna simulacije', implemented: true },
-  { label: 'Drzave u simulaciji', implemented: false },
-  { label: 'Vojske', implemented: false },
-  { label: 'Ratovi i bitke', implemented: false },
-  { label: 'Vojni market', implemented: false },
-  { label: 'UN', implemented: false },
-  { label: 'Savezi', implemented: false }
+  { key: 'home', label: 'Pocetna simulacije', implemented: true, routeSuffix: '' },
+  { key: 'states', label: 'Drzave u simulaciji', implemented: true, routeSuffix: '/states' },
+  { key: 'armies', label: 'Vojske', implemented: false },
+  { key: 'wars', label: 'Ratovi i bitke', implemented: false },
+  { key: 'market', label: 'Vojni market', implemented: false },
+  { key: 'un', label: 'UN', implemented: false },
+  { key: 'alliances', label: 'Savezi', implemented: false }
 ];
 
-function SimulationSidebar({ mode = 'global' }) {
+function SimulationSidebar({ mode = 'global', simulationId = null, activeItem = 'home' }) {
   if (mode === 'simulation') {
+    const simulationRootPath = simulationId ? `/simulations/${simulationId}` : null;
+
     return (
       <aside className="panel-card simulation-sidebar">
         <h2>Meni</h2>
         <ul className="sidebar-menu-list">
-          {simulationMenuItems.map((item, index) => (
+          {simulationMenuItems.map((item) => (
             <li key={item.label}>
-              <button
-                type="button"
-                className={`sidebar-menu-item ${index === 0 ? 'active' : ''} ${item.implemented ? 'implemented' : 'upcoming'}`}
-                disabled
-              >
-                <span>{item.label}</span>
-                {!item.implemented ? <span className="sidebar-badge">Uskoro</span> : null}
-              </button>
+              {item.implemented && simulationRootPath ? (
+                <Link
+                  to={`${simulationRootPath}${item.routeSuffix}`}
+                  className={`sidebar-link sidebar-menu-link ${activeItem === item.key ? 'active-link' : ''}`}
+                >
+                  <span>{item.label}</span>
+                </Link>
+              ) : (
+                <button type="button" className="sidebar-menu-item upcoming" disabled>
+                  <span>{item.label}</span>
+                  <span className="sidebar-badge">Uskoro</span>
+                </button>
+              )}
             </li>
           ))}
           <li>
