@@ -9,10 +9,10 @@ async function createSimulation(payload) {
   try {
     const simulationInsert = await run(
       `
-        INSERT INTO simulations (name, start_year)
-        VALUES (?, ?);
+        INSERT INTO simulations (name, start_year, current_year, current_month)
+        VALUES (?, ?, ?, 1);
       `,
-      [payload.name, payload.startYear]
+      [payload.name, payload.startYear, payload.startYear]
     );
 
     const simulationId = simulationInsert.lastID;
@@ -38,7 +38,7 @@ async function createSimulation(payload) {
 async function getSimulationById(simulationId) {
   const [simulationRow] = await all(
     `
-      SELECT id, name, start_year, created_at
+      SELECT id, name, start_year, current_year, current_month, created_at
       FROM simulations
       WHERE id = ?;
     `,
@@ -76,7 +76,6 @@ async function getSimulationById(simulationId) {
   );
 
   const normalizedStates = stateRows.map(normalizeStateRow);
-  const statesWithConfederations = enrichStatesWithConfederations(normalizedStates, membershipRows);
   const marketWeaponRows = await all(
     `
       SELECT id, simulation_id, name, category, attack, defense, health, price, sold_copies, listed_at
@@ -110,7 +109,7 @@ async function getSimulationById(simulationId) {
         SELECT
           simulation_id,
           army_id,
-          SUM(((attack + defense + health) / 3.0) * (1 + (modernization_level * 0.2)) * quantity) AS points,
+          SUM(((attack + defense + health) / 3.0) * quantity) AS points,
           SUM(CASE WHEN category = 'armored_vehicles' THEN quantity ELSE 0 END) AS armored_vehicle_count,
           SUM(CASE WHEN category = 'artillery' THEN quantity ELSE 0 END) AS artillery_count,
           SUM(CASE WHEN category = 'tanks' THEN quantity ELSE 0 END) AS tank_count,
@@ -128,7 +127,8 @@ async function getSimulationById(simulationId) {
     [simulationId]
   );
   const armies = armyRows.map(normalizeArmyRow);
-  const states = enrichStatesWithArmyStats(statesWithConfederations, armies);
+  const statesWithArmyStats = enrichStatesWithArmyStats(normalizedStates, armies);
+  const states = enrichStatesWithConfederations(statesWithArmyStats, membershipRows);
 
   return normalizeSimulationRow(simulationRow, states, marketWeapons, armies);
 }

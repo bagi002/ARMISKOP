@@ -1,5 +1,5 @@
 @startuml Class Diagram
-title ARMISKOP - Class Diagram (Simulacije + Drzave/Konfederacije + Vojske + Struktura vojske + Vojni Market)
+title ARMISKOP - Class Diagram (Simulacije + Sledeci potez + Drzave/Konfederacije + Vojske + Struktura vojske + Vojni Market)
 
 class AppLayout {
   +renderBrandHeader()
@@ -27,6 +27,7 @@ class CreateSimulationPage {
 class SimulationHomePage {
   -simulationId: number
   +loadSimulation()
+  +handleExecuteNextTurn()
   +resolveCurrentInGameDate()
   +renderTopRankings()
 }
@@ -206,6 +207,7 @@ class SimulationsApi {
   +createSimulation(payload)
   +fetchSimulations()
   +fetchSimulationById(simulationId)
+  +executeSimulationNextTurn(simulationId)
   +createSimulationState(simulationId, payload)
   +updateSimulationState(simulationId, stateId, payload)
   +createSimulationArmy(simulationId, payload)
@@ -225,6 +227,7 @@ class ArmyStructureApi {
 class SimulationController {
   +createSimulation(req, res)
   +listSimulations(req, res)
+  +executeNextTurn(req, res)
   +getSimulation(req, res)
 }
 
@@ -254,8 +257,15 @@ class SimulationMarketController {
 class SimulationService {
   +createSimulationRecord(payload)
   +listSimulationRecords()
+  +executeSimulationNextTurnRecord(simulationIdValue)
   +getSimulationRecordById(simulationIdValue)
   -normalizeCreateSimulationPayload(payload)
+}
+
+class SimulationTurnRepository {
+  +executeSimulationNextTurn(simulationId)
+  -findSimulationTimelineRow(simulationId)
+  -resolveNextDate(currentYear, currentMonth)
 }
 
 class SimulationStateService {
@@ -408,6 +418,7 @@ class SimulationArmyDetailsUiUtils {
 
 class Database {
   +initializeDatabase()
+  +ensureSimulationTimelineSchema()
   +ensureSimulationStateSchema()
   +ensureConfederationMembershipSchema()
   +ensureMarketWeaponSchema()
@@ -485,13 +496,16 @@ SimulationArmyStructureService --> SimulationArmyStructureReadRepository
 SimulationArmyStructureService --> SimulationArmyStructureGroupRepository
 SimulationArmyStructureService --> SimulationArmyStructureWeaponRepository
 SimulationService --> SimulationRepository
+SimulationService --> SimulationTurnRepository
 SimulationMarketService --> SimulationMarketRepository
 SimulationRepository --> SimulationModel
 SimulationRepository --> ArmyModel
 SimulationRepository --> MarketWeaponModel
+SimulationTurnRepository --> SimulationRepository
 SimulationArmyStructureReadRepository --> ArmyStructureModel
 SimulationArmyStructureReadRepository --> ArmyWeaponStackModel
 SimulationRepository --> Database
+SimulationTurnRepository --> Database
 SimulationStateRepository --> SimulationRepository
 SimulationArmyRepository --> SimulationRepository
 SimulationArmyStructureGroupRepository --> SimulationArmyStructureSharedRepository

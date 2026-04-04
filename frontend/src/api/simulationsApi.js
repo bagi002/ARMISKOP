@@ -73,6 +73,17 @@ export async function fetchSimulationById(simulationId) {
   return parseApiResponse(response, 'Trazeni podaci simulacije nisu dostupni.');
 }
 
+export async function executeSimulationNextTurn(simulationId) {
+  const response = await fetch(`${API_BASE_URL}/simulations/${simulationId}/next-turn`, {
+    method: 'POST'
+  });
+
+  return parseApiResponse(response, 'Doslo je do greske prilikom izvrsavanja sledeceg poteza.', {
+    missingEndpointHint:
+      'Endpoint za sledeci potez nije dostupan (404). Proveri da li je backend restartovan na najnovijoj verziji.'
+  });
+}
+
 export async function createSimulationState(simulationId, payload) {
   const normalizedPayload = {
     name: payload.name?.trim(),

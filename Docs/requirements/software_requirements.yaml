@@ -82,7 +82,7 @@
 
 - id: REQ-SW-010
   name: Pocetna stranica simulacije sa top pregledima i menijem
-  status: Finished
+  status: In Review
   refines: REQ-006
   description: >
     Implementirati frontend pocetnu stranicu simulacije koja prikazuje naziv,
@@ -94,9 +94,7 @@
     istaknute neimplementirane stavke sa banerom "Uskoro", zaglavlje sa
     samo nazivom igre, jednovrstni prikaz teksta stavki menija i dugme
     "Sledeci potez" kao vece vizuelno istaknuto dugme uz naziv simulacije
-    sa jasnom oznakom da jos nije
-    implementirano, prikazom km² u superscript formatu i poenima drzava
-    trenutno postavljenim na 0 dok logika izracuna ne bude implementirana.
+    sa prikazom km² u superscript formatu i pregledom poena drzava.
 
 - id: REQ-SW-011
   name: Stranica "Drzave u simulaciji" sa tabelom i modalnim uredjivanjem
@@ -180,7 +178,7 @@
 
 - id: REQ-SW-017
   name: Kompletna struktura vojske sa grupama, stackovima i transferima unutar vojske
-  status: In Review
+  status: Finished
   refines: REQ-013
   description: >
     Prosiriti model vojske tabelom stackova naoruzanja, API operacijama i UI
@@ -206,7 +204,7 @@
 
 - id: REQ-SW-018
   name: Raspodela naoruzanja pri kupovini i transferu ka holding grupama
-  status: In Review
+  status: Finished
   refines: REQ-013
   description: >
     Holding grupe ne smeju dobijati direktne stackove kroz kupovinu i transfer.
@@ -219,7 +217,7 @@
 
 - id: REQ-SW-019
   name: Komandni slot za transfer izmedju vojski i modal transfera unutar vojske
-  status: In Review
+  status: Finished
   refines: REQ-014
   description: >
     Na stranici detalja vojske klik na akciju "Prebaci" u prikazu konkretnog
@@ -227,3 +225,26 @@
     drugu grupu iste vojske. U zaglavlju akcija treba prikazati poseban,
     trenutno neaktivan komandni slot "Prebaci u drugu vojsku (Uskoro)" kao
     pripremu za punu implementaciju transfera izmedju vojski iz REQ-014.
+
+- id: REQ-SW-020
+  name: Sledeci potez simulacije kroz API i UI akciju
+  status: Finished
+  refines: REQ-007
+  description: >
+    Implementirati backend endpoint POST /api/simulations/:simulationId/next-turn
+    i frontend akciju dugmeta "Sledeci potez" na pocetnoj stranici simulacije.
+    Svaki potez mora da: uveca budzet drzava za 10 * broj njihovih teritorija,
+    degradira performanse kupljenog naoruzanja u vojskama za 10% (ATK/DEF/HELTH),
+    degradira market naoruzanje i cenu za 5% (ATK/DEF/HELTH/CENA), kao i da
+    pomeri datum simulacije unapred za 3 meseca uz pravilno prelivanje godine.
+
+- id: REQ-SW-021
+  name: Racunanje poena za naoruzanje, vojske i drzave
+  status: Finished
+  refines: REQ-018
+  description: >
+    Implementirati jedinstvenu semantiku poena gde se poeni jedinice naoruzanja
+    racunaju kao (ATK + DEF + HELTH) / 3, poeni vojske kao zbir poena svih
+    stackova naoruzanja koje vojska poseduje, a poeni drzave kao zbir poena
+    svih vojski te drzave. Izracunate vrednosti moraju biti dostupne kroz
+    endpoint detalja simulacije i prikaze strukture vojske.

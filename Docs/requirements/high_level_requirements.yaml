@@ -78,7 +78,7 @@
 
 - id: REQ-007
   name: Sledeci potez
-  status: draft
+  status: Finished
   description: >
     Kada korisnik klikne na dugme "Sledeci potez", aplikacija treba da izvrsi sledece radnje:
     - Uveca budzet svake drzave za 10 * broj teritorija koje drzava posjeduje 
@@ -186,7 +186,7 @@
 
 - id: REQ-013
   name: Stranica konkretne vojske
-  status: In Review
+  status: In Progress
   description: >
     Na stranici konkretne vojske igrac treba iamti mogucnost da viid organizaciju te vojske i njenu strukturu
     Vojska se satoji od jedinica koje mogu biti grupisane a grupe dodatno grupiane 
@@ -249,7 +249,7 @@
 
 - id : REQ-018
   name: Racunanje poena jedinica i drzava
-  status: draft
+  status: Finished
   description: >
     Poeni vosjek se racunaju kao zbir poena svog naoruzanja u njoj
     Poeni naoruzanja se racunaju kao zbir ATK i DEF i HELTH podeljeno sa 3

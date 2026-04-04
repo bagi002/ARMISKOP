@@ -49,10 +49,8 @@ function normalizePositiveNumber(value) {
   return parsed;
 }
 
-function normalizeArmyWeaponUnitPoints({ attack, defense, health, modernizationLevel }) {
-  const basePoints = (attack + defense + health) / 3;
-  const multiplier = 1 + modernizationLevel * 0.2;
-  return basePoints * multiplier;
+function normalizeArmyWeaponUnitPoints({ attack, defense, health }) {
+  return (attack + defense + health) / 3;
 }
 
 function normalizeArmyWeaponStackRow(row) {
@@ -62,7 +60,7 @@ function normalizeArmyWeaponStackRow(row) {
   const defense = normalizePositiveNumber(row.defense);
   const health = normalizePositiveNumber(row.health);
   const price = normalizePositiveNumber(row.price);
-  const unitPoints = normalizeArmyWeaponUnitPoints({ attack, defense, health, modernizationLevel });
+  const unitPoints = normalizeArmyWeaponUnitPoints({ attack, defense, health });
 
   return {
     id: row.id,

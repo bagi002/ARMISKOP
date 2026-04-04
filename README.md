@@ -28,9 +28,18 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
     - u simulaciji: meni modula + akcija "Napusti simulaciju"
   - jednolinijskim prikazom teksta stavki menija (bez prelamanja)
   - vizuelno istaknute stavke modula koje su jos uvek "Uskoro"
-  - vecim i vizuelno istaknutim dugmetom "Sledeci potez" desno uz naziv simulacije (jos nije implementirano)
+  - vecim i vizuelno istaknutim dugmetom "Sledeci potez" desno uz naziv simulacije
   - prikazom teritorije kao km² (superscript)
-  - poenima drzava trenutno prikazanim kao 0 dok logika izracuna nije implementirana
+  - poenima drzava izracunatim kao zbir poena svih njihovih vojski
+  - klikom na "Sledeci potez" koji:
+    - uvecava budzet svake drzave za 10 * broj teritorija
+    - degradira performanse svih kupljenih stackova naoruzanja za 10% (ATK/DEF/HELTH)
+    - degradira performanse i cenu market naoruzanja za 5%
+    - pomera datum simulacije za 3 meseca unapred
+- Racunanje poena (REQ-018):
+  - poeni jedinice naoruzanja: `(ATK + DEF + HELTH) / 3`
+  - poeni vojske: zbir poena svih stackova naoruzanja u toj vojsci
+  - poeni drzave: zbir poena svih vojski te drzave
 - Stranica "Drzave u simulaciji" (`/simulations/:simulationId/states`) sa:
   - dugmetom "Kreiraj drzavu" i iskacucim prozorom
   - izborom tipa drzave (obicna drzava ili konfederacija)
@@ -118,6 +127,7 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
 - `GET /api/health` - provera statusa backend-a
 - `GET /api/simulations` - lista simulacija
 - `GET /api/simulations/:simulationId` - detalji simulacije (drzave, vojske i market)
+- `POST /api/simulations/:simulationId/next-turn` - izvrsavanje sledeceg poteza (budzet, degradacija i datum)
 - `POST /api/simulations` - kreiranje simulacije
 - `POST /api/simulations/:simulationId/states` - dodavanje nove drzave (obicna ili konfederacija)
 - `PATCH /api/simulations/:simulationId/states/:stateId` - izmena postojece drzave

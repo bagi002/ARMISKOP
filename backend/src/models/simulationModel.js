@@ -106,6 +106,7 @@ function enrichStatesWithArmyStats(states, armies = []) {
 
     if (!armyStatsByStateId.has(stateId)) {
       armyStatsByStateId.set(stateId, {
+        points: 0,
         armoredVehicleCount: 0,
         artilleryCount: 0,
         tankCount: 0,
@@ -116,6 +117,7 @@ function enrichStatesWithArmyStats(states, armies = []) {
     }
 
     const stateStats = armyStatsByStateId.get(stateId);
+    stateStats.points += Number(army.points ?? 0);
     stateStats.armoredVehicleCount += Number(army.armoredVehicleCount ?? 0);
     stateStats.artilleryCount += Number(army.artilleryCount ?? 0);
     stateStats.tankCount += Number(army.tankCount ?? 0);
@@ -133,6 +135,7 @@ function enrichStatesWithArmyStats(states, armies = []) {
 
     return {
       ...state,
+      points: stateStats.points,
       armoredVehicleCount: stateStats.armoredVehicleCount,
       artilleryCount: stateStats.artilleryCount,
       tankCount: stateStats.tankCount,

@@ -1,4 +1,5 @@
 import { createSimulation, findSimulationById, listSimulations } from '../repositories/simulationRepository.js';
+import { executeSimulationNextTurn } from '../repositories/simulationTurnRepository.js';
 
 function resolveBudgetValue(stateDraft) {
   if (stateDraft.startingBudgetEur !== undefined) {
@@ -98,4 +99,9 @@ async function getSimulationRecordById(simulationIdValue) {
   return simulation;
 }
 
-export { createSimulationRecord, getSimulationRecordById, listSimulationRecords };
+async function executeSimulationNextTurnRecord(simulationIdValue) {
+  const simulationId = parseSimulationId(simulationIdValue);
+  return executeSimulationNextTurn(simulationId);
+}
+
+export { createSimulationRecord, executeSimulationNextTurnRecord, getSimulationRecordById, listSimulationRecords };

@@ -1,5 +1,5 @@
 @startuml Block Diagram
-title ARMISKOP - Block Diagram (Simulacije + Drzave/Konfederacije + Vojske + Struktura vojske + Vojni Market)
+title ARMISKOP - Block Diagram (Simulacije + Sledeci potez + Drzave/Konfederacije + Vojske + Struktura vojske + Vojni Market)
 
 actor User
 
@@ -8,6 +8,7 @@ node "Frontend (React SPA)" as Frontend {
   component "Wide Content Container\n(manji bocni prazni prostor)" as WideContainer
   component "Routing Layer" as Routing
   component "Simulation Home Page" as SimulationHome
+  component "Next Turn Action\n(POST + loading/error)" as NextTurnAction
   component "States Page\n(sortabilna tabela + vojne kategorije)" as StatesPage
   component "State Modal\n(kreiranje/uredjivanje)" as StateModal
   component "Armies Page\n(sortabilna tabela + kreiranje vojske)" as ArmiesPage
@@ -31,6 +32,7 @@ node "Backend (Node.js + Express)" as Backend {
   component "CORS Policy" as CorsPolicy
   component "Simulation Routes" as Routes
   component "Simulation Service" as SimulationService
+  component "Simulation Turn Repository" as TurnRepository
   component "Simulation State Service" as StateService
   component "Simulation Army Service" as ArmyService
   component "Simulation Army Structure Service" as ArmyStructureService
@@ -66,6 +68,8 @@ Routing --> ArmiesPage : /simulations/:id/armies
 Routing --> ArmyDetailsPage : /simulations/:id/armies/:armyId
 Routing --> MarketPage : /simulations/:id/market
 SimulationHome --> Sidebar : Aktivna stavka "Pocetna simulacije"
+SimulationHome --> NextTurnAction : Klik "Sledeci potez"
+NextTurnAction --> ApiClient : POST /simulations/:id/next-turn
 StatesPage --> Sidebar : Aktivna stavka "Drzave u simulaciji"
 ArmiesPage --> Sidebar : Aktivna stavka "Vojske"
 ArmyDetailsPage --> Sidebar : Aktivna stavka "Vojske"
@@ -88,12 +92,13 @@ ArmyDetailsPage --> ApiClient : GET simulation + GET army details + create/updat
 MarketPage --> ApiClient : GET simulation + POST market weapons
 ApiClient --> CorsPolicy : OPTIONS origin check
 ApiClient --> Routes : /api/simulations/*
-Routes --> SimulationService : Citanje simulacija
+Routes --> SimulationService : Citanje simulacija + sledeci potez
 Routes --> StateService : Kreiranje/izmena drzava
 Routes --> ArmyService : Kreiranje vojske + detalji vojske
 Routes --> ArmyStructureService : Grupe + stackovi + transfer/retire
 Routes --> MarketService : Kreiranje naoruzanja + validacija opsega
 SimulationService --> SimulationRepository : Citanje simulacije
+SimulationService --> TurnRepository : Izvrsavanje sledeceg poteza
 StateService --> StateRepository : Upis + validacije clanstva
 ArmyService --> ArmyRepository : Upis vojske + citanje strukture
 ArmyStructureService --> ArmyStructureReadRepository : Ucitavanje hijerarhije vojske
@@ -115,6 +120,7 @@ ArmyStructureWeaponMovementRepository --> ArmyStructureDistributionRepository : 
 ArmyStructureDistributionRepository --> ArmyStructureSharedRepository : Citanje stabla grupa
 ArmyStructureDistributionRepository --> DB : Upsert stackova po jedinicama (preko helper sloja)
 MarketRepository --> SimulationRepository : Povrat azurirane simulacije
+TurnRepository --> SimulationRepository : Povrat azurirane simulacije
 SimulationRepository --> Mapper : Obogacenje konfederacija + market + vojske
 Mapper --> SimulationRepository : JSON model za UI
 ArmyRepository --> ArmyMapper : JSON detalja vojske i grupa
@@ -124,6 +130,7 @@ ArmyMapper --> ArmyStructureReadRepository : Normalizovan prikaz detalja vojske
 ArmyStructureReadRepository --> ArmyWeaponMapper : Normalizacija stackova + poena
 ArmyWeaponMapper --> ArmyStructureReadRepository : Normalizovani stackovi
 SimulationRepository --> DB : simulations + states + confederation_members + market_weapons + armies + army_weapon_stacks
+TurnRepository --> DB : UPDATE states budget + degrade army stacks + degrade market + update simulations(current_year/current_month)
 StateRepository --> DB : INSERT/UPDATE states + clanice konfederacije
 ArmyRepository --> DB : INSERT armies + INSERT default unit group "Rezerva" + SELECT army groups
 ArmyStructureSharedRepository --> DB : SELECT simulacija/vojska/grupa/stack/market

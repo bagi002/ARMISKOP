@@ -3,14 +3,16 @@ import { Link, useParams } from 'react-router-dom';
 import PageHero from '../components/PageHero';
 import SimulationSidebar from '../components/SimulationSidebar';
 import TopStatesPanel from '../components/TopStatesPanel';
-import { fetchSimulationById } from '../api/simulationsApi';
+import { executeSimulationNextTurn, fetchSimulationById } from '../api/simulationsApi';
 import { resolveCurrentMonthName, resolveCurrentYear } from '../utils/simulationDate';
 
 function SimulationHomePage() {
   const { simulationId } = useParams();
   const [simulation, setSimulation] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [isAdvancingTurn, setIsAdvancingTurn] = useState(false);
   const [error, setError] = useState('');
+  const [nextTurnError, setNextTurnError] = useState('');
 
   useEffect(() => {
     let isActive = true;
@@ -24,6 +26,7 @@ function SimulationHomePage() {
         }
 
         setSimulation(response);
+        setError('');
       } catch (loadError) {
         if (!isActive) {
           return;
@@ -73,6 +76,20 @@ function SimulationHomePage() {
   const currentMonthName = simulation ? resolveCurrentMonthName(simulation.currentMonth) : 'Januar';
   const currentYear = simulation ? resolveCurrentYear(simulation) : null;
 
+  async function handleExecuteNextTurn() {
+    setIsAdvancingTurn(true);
+    setNextTurnError('');
+
+    try {
+      const updatedSimulation = await executeSimulationNextTurn(simulationId);
+      setSimulation(updatedSimulation);
+    } catch (nextTurnRequestError) {
+      setNextTurnError(nextTurnRequestError.message);
+    } finally {
+      setIsAdvancingTurn(false);
+    }
+  }
+
   if (isLoading) {
     return (
       <section className="panel-card">
@@ -102,11 +119,13 @@ function SimulationHomePage() {
           title={simulation.name}
           description={`${currentMonthName} ${currentYear}.`}
           titleAction={
-            <button type="button" className="button primary next-turn-button" disabled>
-              Sledeci potez
+            <button type="button" className="button primary next-turn-button" onClick={handleExecuteNextTurn} disabled={isAdvancingTurn}>
+              {isAdvancingTurn ? 'Obrada poteza...' : 'Sledeci potez'}
             </button>
           }
         />
+
+        {nextTurnError ? <p className="form-message error">{nextTurnError}</p> : null}
 
         <section className="simulation-overview-grid">
           <article className="panel-card summary-panel">

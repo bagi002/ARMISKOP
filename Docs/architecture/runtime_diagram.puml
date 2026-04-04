@@ -1,5 +1,5 @@
 @startuml Runtime Diagram
-title ARMISKOP - Runtime Flow (Pocetna, Simulacije, Drzave/Konfederacije, Vojske, Struktura vojske i Vojni Market)
+title ARMISKOP - Runtime Flow (Pocetna, Simulacije, Sledeci potez, Drzave/Konfederacije, Vojske, Struktura vojske i Vojni Market)
 
 actor User
 participant "Frontend Router" as Router
@@ -21,6 +21,7 @@ participant "Market Weapon Modal" as MarketModal
 participant "Simulations API Client" as ApiClient
 participant "Backend API" as Backend
 participant "Simulation Service" as SimulationService
+participant "Simulation Turn Repository" as TurnRepository
 participant "Simulation State Service" as StateService
 participant "Simulation Army Service" as ArmyService
 participant "Simulation Army Structure Service" as ArmyStructureService
@@ -71,6 +72,20 @@ SimulationService --> Backend: Simulacija + obogaceni moduli
 Backend --> ApiClient: 200 OK + data
 ApiClient --> SimulationPage: Rezultat
 SimulationPage --> User: Levi meni simulacije + top pregled + "Sledeci potez"
+
+User -> SimulationPage: Klik na "Sledeci potez"
+SimulationPage -> ApiClient: executeSimulationNextTurn(id)
+ApiClient -> Backend: POST /api/simulations/{id}/next-turn
+Backend -> SimulationService: executeSimulationNextTurnRecord(simulationId)
+SimulationService -> TurnRepository: executeSimulationNextTurn(simulationId)
+TurnRepository -> DB: BEGIN + UPDATE budzeta + degradacija vojske (10%) + degradacija marketa i cene (5%) + pomeranje datuma (+3 meseca)
+DB --> TurnRepository: Potvrda transakcije
+TurnRepository -> DB: SELECT simulation + states + confederation members + armies + market weapons
+DB --> TurnRepository: Azurirano stanje simulacije
+TurnRepository --> SimulationService: Azurirana simulacija
+SimulationService --> Backend: Azurirana simulacija
+Backend --> ApiClient: 200 OK + data
+ApiClient --> SimulationPage: Azuriran datum + poeni + top prikazi
 
 User -> SimulationPage: Klik na "Drzave u simulaciji"
 SimulationPage -> Router: Navigacija ka /simulations/{id}/states

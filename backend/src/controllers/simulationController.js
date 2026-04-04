@@ -1,8 +1,17 @@
 import {
   createSimulationRecord,
+  executeSimulationNextTurnRecord,
   getSimulationRecordById,
   listSimulationRecords
 } from '../services/simulationService.js';
+
+function resolveSimulationStatusCode(message) {
+  if (message === 'Simulacija nije pronadjena.') {
+    return 404;
+  }
+
+  return 400;
+}
 
 async function createSimulation(request, response) {
   try {
@@ -35,11 +44,23 @@ async function getSimulation(request, response) {
       data: simulation
     });
   } catch (error) {
-    const statusCode = error.message === 'Simulacija nije pronadjena.' ? 404 : 400;
-    response.status(statusCode).json({
+    response.status(resolveSimulationStatusCode(error.message)).json({
       message: error.message
     });
   }
 }
 
-export { createSimulation, getSimulation, listSimulations };
+async function executeNextTurn(request, response) {
+  try {
+    const simulation = await executeSimulationNextTurnRecord(request.params.simulationId);
+    response.status(200).json({
+      data: simulation
+    });
+  } catch (error) {
+    response.status(resolveSimulationStatusCode(error.message)).json({
+      message: error.message
+    });
+  }
+}
+
+export { createSimulation, executeNextTurn, getSimulation, listSimulations };

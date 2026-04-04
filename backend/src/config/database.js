@@ -52,6 +52,36 @@ async function ensureSimulationStateSchema() {
   }
 }
 
+async function ensureSimulationTimelineSchema() {
+  const simulationColumns = await all('PRAGMA table_info(simulations);');
+  const hasCurrentYear = simulationColumns.some((column) => column.name === 'current_year');
+  const hasCurrentMonth = simulationColumns.some((column) => column.name === 'current_month');
+
+  if (!hasCurrentYear) {
+    await run(`
+      ALTER TABLE simulations
+      ADD COLUMN current_year INTEGER;
+    `);
+  }
+
+  if (!hasCurrentMonth) {
+    await run(`
+      ALTER TABLE simulations
+      ADD COLUMN current_month INTEGER;
+    `);
+  }
+
+  await run(`
+    UPDATE simulations
+    SET
+      current_year = COALESCE(current_year, start_year),
+      current_month = CASE
+        WHEN current_month IS NULL OR current_month < 1 OR current_month > 12 THEN 1
+        ELSE current_month
+      END;
+  `);
+}
+
 async function ensureConfederationMembershipSchema() {
   await run(`
     CREATE TABLE IF NOT EXISTS simulation_confederation_members (
@@ -140,9 +170,13 @@ async function initializeDatabase() {
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       name TEXT NOT NULL,
       start_year INTEGER NOT NULL,
+      current_year INTEGER,
+      current_month INTEGER,
       created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
     );
   `);
+
+  await ensureSimulationTimelineSchema();
 
   await run(`
     CREATE TABLE IF NOT EXISTS simulation_states (
