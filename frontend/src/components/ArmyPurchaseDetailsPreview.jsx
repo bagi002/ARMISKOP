@@ -1,0 +1,61 @@
+import ArmyHoldingDistributionPreview from './ArmyHoldingDistributionPreview';
+
+function ArmyPurchaseDetailsPreview({
+  selectedMarketWeapon,
+  selectedStateName,
+  availableBudget,
+  totalPurchaseCost,
+  remainingBudget,
+  hasEnoughBudget,
+  selectedGroup,
+  holdingDistribution
+}) {
+  if (!selectedMarketWeapon) {
+    return <span>Izaberi stavku sa marketa da vidis parametre kupovine.</span>;
+  }
+
+  return (
+    <>
+      <strong>{selectedMarketWeapon.name}</strong>
+      <span>
+        ATK {selectedMarketWeapon.attack} | DEF {selectedMarketWeapon.defense} | HELTH {selectedMarketWeapon.health} | CENA{' '}
+        {Math.round(selectedMarketWeapon.price).toLocaleString('sr-RS')} EUR
+      </span>
+      <span>Godina kupovine se postavlja automatski prema simulaciji. Izvor je uvek vojni market.</span>
+      <div className="army-purchase-budget-card">
+        <p className="army-budget-owner">
+          Budzet kupovine: <strong>{selectedStateName}</strong>
+        </p>
+        <div className="army-budget-metrics">
+          <p>
+            Raspolozivo: <strong>{Math.round(availableBudget).toLocaleString('sr-RS')} EUR</strong>
+          </p>
+          <p>
+            Ukupna cena kupovine: <strong>{Math.round(totalPurchaseCost).toLocaleString('sr-RS')} EUR</strong>
+          </p>
+        </div>
+        <p className={hasEnoughBudget ? 'army-budget-remaining ok' : 'army-budget-remaining low'}>
+          Preostalo nakon kupovine: <strong>{Math.round(remainingBudget).toLocaleString('sr-RS')} EUR</strong>
+        </p>
+      </div>
+
+      {selectedGroup ? (
+        <div className="army-target-group-card">
+          <p>
+            Ciljna grupa: <strong>{selectedGroup.name}</strong> ({selectedGroup.type === 'holding' ? 'Holding' : 'Jedinica'})
+          </p>
+          {selectedGroup.type === 'holding' ? (
+            <ArmyHoldingDistributionPreview
+              unitGroups={holdingDistribution.unitGroups}
+              distributionPlan={holdingDistribution.plan}
+              introMessage={`Kupovina za holding se automatski raspodeljuje ravnomerno kroz ${holdingDistribution.unitGroups.length} jedinica u podstablu.`}
+              emptyMessage="Izabrani holding nema nijednu jedinicu u podstablu. Kreiraj jedinice ili izaberi drugu ciljnu grupu."
+            />
+          ) : null}
+        </div>
+      ) : null}
+    </>
+  );
+}
+
+export default ArmyPurchaseDetailsPreview;

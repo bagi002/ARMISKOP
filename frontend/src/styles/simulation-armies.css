@@ -4,23 +4,112 @@
   gap: 1rem;
 }
 
+.army-details-card h2 {
+  margin-bottom: 0;
+}
+
+.army-summary-panel {
+  gap: 0.85rem;
+}
+
+.army-summary-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr);
+  gap: 0.85rem;
+}
+
+.army-summary-main {
+  border: 1px solid rgba(82, 123, 100, 0.46);
+  border-radius: 0.7rem;
+  background: linear-gradient(150deg, rgba(24, 40, 34, 0.86), rgba(17, 27, 24, 0.82));
+  padding: 0.72rem;
+  display: grid;
+  gap: 0.7rem;
+}
+
+.army-summary-header {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.army-summary-header p {
+  margin: 0;
+}
+
+.army-summary-kpis {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.55rem;
+}
+
+.army-summary-kpi {
+  border: 1px solid rgba(86, 127, 103, 0.44);
+  border-radius: 0.6rem;
+  background: rgba(24, 39, 33, 0.6);
+  padding: 0.58rem 0.62rem;
+  display: grid;
+  gap: 0.24rem;
+}
+
+.army-summary-kpi span {
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+}
+
+.army-summary-kpi strong {
+  font-size: 1.05rem;
+}
+
+.army-summary-kpi.strong {
+  border-color: rgba(114, 166, 134, 0.58);
+  background: linear-gradient(145deg, rgba(40, 68, 54, 0.62), rgba(21, 34, 29, 0.78));
+}
+
+.army-summary-categories {
+  border: 1px solid rgba(82, 123, 100, 0.46);
+  border-radius: 0.7rem;
+  background: linear-gradient(150deg, rgba(21, 34, 30, 0.84), rgba(14, 22, 20, 0.8));
+  padding: 0.56rem;
+  display: grid;
+  gap: 0.38rem;
+}
+
+.army-summary-category-row {
+  border: 1px solid rgba(82, 122, 99, 0.36);
+  border-radius: 0.52rem;
+  background: rgba(25, 41, 35, 0.58);
+  padding: 0.45rem 0.55rem;
+  display: flex;
+  justify-content: space-between;
+  gap: 0.6rem;
+  align-items: baseline;
+}
+
+.army-summary-category-row span {
+  color: var(--text-secondary);
+  font-size: 0.84rem;
+}
+
+.army-summary-category-row strong {
+  font-size: 0.98rem;
+}
+
 .armies-toolbar {
   display: flex;
   justify-content: flex-end;
 }
 
-.armies-toolbar-note {
-  margin: 0;
-}
-
 .armies-table-wrap {
   overflow: auto;
+  border-radius: 0.7rem;
+  border: 1px solid rgba(86, 129, 105, 0.35);
 }
 
 .armies-table {
   width: 100%;
   border-collapse: collapse;
   min-width: 960px;
+  background: linear-gradient(180deg, rgba(20, 30, 27, 0.7), rgba(11, 17, 15, 0.8));
 }
 
 .armies-table th,
@@ -33,7 +122,9 @@
 
 .armies-table th {
   color: var(--text-secondary);
-  font-size: 0.88rem;
+  font-size: 0.86rem;
+  letter-spacing: 0.03rem;
+  text-transform: uppercase;
 }
 
 .armies-table td {
@@ -42,16 +133,6 @@
 
 .armies-table tbody tr:last-child td {
   border-bottom: none;
-}
-
-.armies-table th:first-child,
-.armies-table td:first-child {
-  width: 24%;
-}
-
-.armies-table th:nth-child(2),
-.armies-table td:nth-child(2) {
-  width: 17%;
 }
 
 .army-row {
@@ -64,45 +145,98 @@
 }
 
 .army-modal-card {
-  width: min(880px, calc(100% - 1rem));
+  width: min(860px, calc(100% - 1rem));
 }
 
 .army-modal-grid {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
-.army-stats-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.8rem;
-}
-
-.army-category-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.75rem;
-}
-
-.army-category-card {
-  border: 1px solid #466c59;
+.army-weapon-preview {
+  border: 1px dashed rgba(111, 154, 131, 0.45);
   border-radius: 0.6rem;
-  background: rgba(39, 70, 54, 0.2);
   padding: 0.65rem;
   display: grid;
-  gap: 0.2rem;
+  gap: 0.35rem;
+  align-self: end;
 }
 
-.army-category-card span {
-  color: var(--text-secondary);
-  font-size: 0.86rem;
+.army-purchase-budget-card {
+  border: 1px solid rgba(106, 150, 125, 0.42);
+  border-radius: 0.58rem;
+  background: rgba(21, 36, 30, 0.72);
+  padding: 0.55rem 0.6rem;
+  display: grid;
+  gap: 0.22rem;
 }
 
-.army-group-name {
+.army-purchase-budget-card p {
+  margin: 0;
+}
+
+.army-budget-owner {
+  color: #b9e0ca;
+}
+
+.army-budget-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.42rem;
+}
+
+.army-budget-remaining.ok {
+  color: #9ad6b3;
+}
+
+.army-budget-remaining.low {
+  color: #e6a2a2;
+}
+
+.army-distribution-preview {
+  border: 1px solid rgba(97, 141, 116, 0.38);
+  border-radius: 0.58rem;
+  background: rgba(15, 27, 22, 0.75);
+  padding: 0.52rem 0.58rem;
+  display: grid;
+  gap: 0.32rem;
+}
+
+.army-distribution-preview p {
+  margin: 0;
+}
+
+.army-distribution-preview ul {
+  margin: 0;
+  padding-left: 1rem;
+  display: grid;
+  gap: 0.16rem;
+}
+
+.army-target-group-card {
+  border: 1px solid rgba(97, 141, 116, 0.32);
+  border-radius: 0.58rem;
+  background: rgba(14, 24, 21, 0.72);
+  padding: 0.5rem 0.56rem;
+  display: grid;
+  gap: 0.35rem;
+}
+
+.army-target-group-card p {
+  margin: 0;
+}
+
+.army-future-transfer-slot {
+  border: 1px dashed rgba(123, 161, 139, 0.42);
+  border-radius: 0.58rem;
+  background: rgba(16, 26, 22, 0.72);
+  padding: 0.44rem 0.52rem;
   display: flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: 0.55rem;
+  margin-left: auto;
 }
 
-.army-groups-table {
-  min-width: 780px;
+.army-future-transfer-slot span {
+  color: var(--text-secondary);
+  font-size: 0.84rem;
 }

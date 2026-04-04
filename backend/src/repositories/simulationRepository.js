@@ -94,18 +94,34 @@ async function getSimulationById(simulationId) {
         sa.simulation_id,
         sa.state_id,
         sa.name,
-        sa.points,
-        sa.armored_vehicle_count,
-        sa.artillery_count,
-        sa.tank_count,
-        sa.pvo_count,
-        sa.helicopter_count,
-        sa.airplane_count,
+        COALESCE(aws.points, 0) AS points,
+        COALESCE(aws.armored_vehicle_count, 0) AS armored_vehicle_count,
+        COALESCE(aws.artillery_count, 0) AS artillery_count,
+        COALESCE(aws.tank_count, 0) AS tank_count,
+        COALESCE(aws.pvo_count, 0) AS pvo_count,
+        COALESCE(aws.helicopter_count, 0) AS helicopter_count,
+        COALESCE(aws.airplane_count, 0) AS airplane_count,
         sa.created_at,
         owner_state.name AS state_name
       FROM simulation_armies sa
       INNER JOIN simulation_states owner_state
         ON owner_state.id = sa.state_id
+      LEFT JOIN (
+        SELECT
+          simulation_id,
+          army_id,
+          SUM(((attack + defense + health) / 3.0) * (1 + (modernization_level * 0.2)) * quantity) AS points,
+          SUM(CASE WHEN category = 'armored_vehicles' THEN quantity ELSE 0 END) AS armored_vehicle_count,
+          SUM(CASE WHEN category = 'artillery' THEN quantity ELSE 0 END) AS artillery_count,
+          SUM(CASE WHEN category = 'tanks' THEN quantity ELSE 0 END) AS tank_count,
+          SUM(CASE WHEN category = 'pvo' THEN quantity ELSE 0 END) AS pvo_count,
+          SUM(CASE WHEN category = 'helicopters' THEN quantity ELSE 0 END) AS helicopter_count,
+          SUM(CASE WHEN category = 'aircraft' THEN quantity ELSE 0 END) AS airplane_count
+        FROM simulation_army_weapon_stacks
+        GROUP BY simulation_id, army_id
+      ) aws
+        ON aws.simulation_id = sa.simulation_id
+        AND aws.army_id = sa.id
       WHERE sa.simulation_id = ?
       ORDER BY sa.id ASC;
     `,

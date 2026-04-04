@@ -1,5 +1,5 @@
 @startuml Runtime Diagram
-title ARMISKOP - Runtime Flow (Pocetna, Simulacije, Drzave/Konfederacije, Vojske i Vojni Market)
+title ARMISKOP - Runtime Flow (Pocetna, Simulacije, Drzave/Konfederacije, Vojske, Struktura vojske i Vojni Market)
 
 actor User
 participant "Frontend Router" as Router
@@ -12,6 +12,10 @@ participant "State Modal" as StateModal
 participant "Simulation Armies Page" as ArmiesPage
 participant "Army Modal" as ArmyModal
 participant "Army Details Page" as ArmyDetailsPage
+participant "Army Group Modal" as ArmyGroupModal
+participant "Army Weapon Modal" as ArmyWeaponModal
+participant "Army Transfer Modal" as ArmyTransferModal
+participant "Army Retire Modal" as ArmyRetireModal
 participant "Simulation Market Page" as MarketPage
 participant "Market Weapon Modal" as MarketModal
 participant "Simulations API Client" as ApiClient
@@ -19,6 +23,7 @@ participant "Backend API" as Backend
 participant "Simulation Service" as SimulationService
 participant "Simulation State Service" as StateService
 participant "Simulation Army Service" as ArmyService
+participant "Simulation Army Structure Service" as ArmyStructureService
 participant "Simulation Market Service" as MarketService
 participant "SQLite DB" as DB
 
@@ -116,7 +121,7 @@ ArmiesPage -> ApiClient: createSimulationArmy(id, payload)
 ApiClient -> Backend: POST /api/simulations/{id}/armies
 Backend -> ArmyService: createSimulationArmyRecord(simulationId, payload)
 ArmyService -> DB: INSERT simulation_armies
-ArmyService -> DB: INSERT simulation_army_groups (default "Rezerva")
+ArmyService -> DB: INSERT simulation_army_groups (default "Rezerva" kao jedinica)
 DB --> ArmyService: Potvrda upisa
 ArmyService -> DB: SELECT simulation + states + armies + market weapons
 DB --> ArmyService: Azurirano stanje simulacije
@@ -133,11 +138,104 @@ ApiClient -> Backend: GET /api/simulations/{id}/armies/{armyId}
 Backend -> ArmyService: getSimulationArmyRecordById(simulationId, armyId)
 ArmyService -> DB: SELECT simulation_armies + owner state
 ArmyService -> DB: SELECT simulation_army_groups
+ArmyService -> DB: SELECT simulation_army_weapon_stacks
 DB --> ArmyService: Podaci vojske i grupa
-ArmyService --> Backend: Detalji vojske + struktura grupa
+ArmyService --> Backend: Detalji vojske + hijerarhija grupa + stackovi
 Backend --> ApiClient: 200 OK + data
 ApiClient --> ArmyDetailsPage: Rezultat
-ArmyDetailsPage --> User: Osnovni podaci + struktura grupa (podloga REQ-013)
+ArmyDetailsPage --> User: Komandni centar + stablo strukture + stablo naoruzanja po kategorijama
+ArmyDetailsPage --> User: Akcioni vrh sadrzi slot "Prebaci u drugu vojsku (Uskoro)" bez poziva API-ja
+
+User -> ArmyDetailsPage: Klik na red grupe/jedinice u tabeli naoruzanja
+ArmyDetailsPage --> User: Lokalno otvaranje/zatvaranje detalja stackova bez dodatnog API poziva
+
+User -> ArmyDetailsPage: Klik na "Nova grupa/jedinica"
+ArmyDetailsPage -> ArmyGroupModal: Otvaranje modala
+User -> ArmyGroupModal: Unos naziva, tipa i roditelja
+ArmyGroupModal -> ArmyDetailsPage: Potvrda unosa
+ArmyDetailsPage -> ApiClient: createSimulationArmyGroup(simulationId, armyId, payload)
+ApiClient -> Backend: POST /api/simulations/{id}/armies/{armyId}/groups
+Backend -> ArmyStructureService: createSimulationArmyGroupRecord(...)
+ArmyStructureService -> DB: INSERT simulation_army_groups
+ArmyStructureService -> DB: SELECT army + groups + weapon stacks
+DB --> ArmyStructureService: Azurirana struktura vojske
+ArmyStructureService --> Backend: Detalji vojske
+Backend --> ApiClient: 201 Created + data
+ApiClient --> ArmyDetailsPage: Azuriran prikaz
+
+User -> ArmyDetailsPage: Klik na "Izmeni" grupu/jedinicu
+ArmyDetailsPage -> ArmyGroupModal: Otvaranje edit modala
+ArmyGroupModal -> ArmyDetailsPage: Potvrda naziva + parent holding grupe
+ArmyDetailsPage -> ApiClient: updateSimulationArmyGroup(...)
+ApiClient -> Backend: PATCH /api/simulations/{id}/armies/{armyId}/groups/{groupId}
+Backend -> ArmyStructureService: updateSimulationArmyGroupRecord(...)
+ArmyStructureService -> DB: UPDATE simulation_army_groups SET name + parent_group_id
+ArmyStructureService -> DB: SELECT army + groups + weapon stacks
+DB --> ArmyStructureService: Azurirana struktura vojske
+ArmyStructureService --> Backend: Detalji vojske
+Backend --> ApiClient: 200 OK + data
+ApiClient --> ArmyDetailsPage: Azuriran prikaz
+
+User -> ArmyDetailsPage: Klik na "Obrisi" grupu/jedinicu
+ArmyDetailsPage -> ApiClient: deleteSimulationArmyGroup(...)
+ApiClient -> Backend: DELETE /api/simulations/{id}/armies/{armyId}/groups/{groupId}
+Backend -> ArmyStructureService: deleteSimulationArmyGroupRecord(...)
+ArmyStructureService -> DB: VALIDACIJA pravila brisanja (holding bez podgrupa, jedinica bez naoruzanja)
+ArmyStructureService -> DB: DELETE simulation_army_groups
+ArmyStructureService -> DB: SELECT army + groups + weapon stacks
+DB --> ArmyStructureService: Azurirana struktura vojske
+ArmyStructureService --> Backend: Detalji vojske
+Backend --> ApiClient: 200 OK + data
+ApiClient --> ArmyDetailsPage: Azuriran prikaz
+
+User -> ArmyDetailsPage: Klik na "Kupi naoruzanje"
+ArmyDetailsPage -> ArmyWeaponModal: Otvaranje modala
+ArmyWeaponModal --> User: Prikaz raspolozivog budzeta drzave + ukupne cene + preostalog budzeta + preview raspodele za holding cilj
+User -> ArmyWeaponModal: Bira naoruzanje sa marketa + grupu + kolicinu
+ArmyWeaponModal -> ArmyDetailsPage: Potvrda unosa
+ArmyDetailsPage -> ApiClient: createSimulationArmyWeaponStack(...)
+ApiClient -> Backend: POST /api/simulations/{id}/armies/{armyId}/weapon-stacks
+Backend -> ArmyStructureService: createSimulationArmyWeaponStackRecord(...)
+ArmyStructureService -> DB: VALIDACIJA budzeta drzave vojske
+ArmyStructureService -> DB: Ako je cilj jedinica: INSERT/UPDATE stack u ciljnoj grupi
+ArmyStructureService -> DB: Ako je cilj holding: ravnomerna raspodela kroz sve jedinice u podstablu
+ArmyStructureService -> DB: UPDATE simulation_market_weapons.sold_copies
+ArmyStructureService -> DB: UPDATE simulation_states.starting_budget (umanjenje za cenu kupovine)
+ArmyStructureService -> DB: SELECT army + groups + weapon stacks
+DB --> ArmyStructureService: Azurirana struktura vojske
+ArmyStructureService --> Backend: Detalji vojske
+Backend --> ApiClient: 201 Created + data
+ApiClient --> ArmyDetailsPage: Azuriran prikaz + osvezen budzet drzave
+
+User -> ArmyDetailsPage: Klik na "Prebaci" u detalju stacka
+ArmyDetailsPage -> ArmyTransferModal: Otvaranje transfer modala
+User -> ArmyTransferModal: Bira ciljnu grupu i kolicinu (uz preview raspodele ako je cilj holding)
+ArmyTransferModal -> ArmyDetailsPage: Potvrda transfera
+ArmyDetailsPage -> ApiClient: transferSimulationArmyWeaponStack(...)
+ApiClient -> Backend: POST /api/simulations/{id}/armies/{armyId}/weapon-stacks/{stackId}/transfer
+Backend -> ArmyStructureService: transferSimulationArmyWeaponStackRecord(...)
+ArmyStructureService -> DB: UPDATE/DELETE source stack
+ArmyStructureService -> DB: Ako je cilj jedinica: INSERT/UPDATE target stack
+ArmyStructureService -> DB: Ako je cilj holding: ravnomerna raspodela kroz sve jedinice u podstablu
+ArmyStructureService -> DB: SELECT army + groups + weapon stacks
+DB --> ArmyStructureService: Azurirana struktura vojske
+ArmyStructureService --> Backend: Detalji vojske
+Backend --> ApiClient: 200 OK + data
+ApiClient --> ArmyDetailsPage: Azuriran prikaz
+
+User -> ArmyDetailsPage: Klik na "Povuci" za stack
+ArmyDetailsPage -> ArmyRetireModal: Otvaranje retire modala
+User -> ArmyRetireModal: Bira kolicinu za povlacenje
+ArmyRetireModal -> ArmyDetailsPage: Potvrda povlacenja
+ArmyDetailsPage -> ApiClient: retireSimulationArmyWeaponStack(...)
+ApiClient -> Backend: POST /api/simulations/{id}/armies/{armyId}/weapon-stacks/{stackId}/retire
+Backend -> ArmyStructureService: retireSimulationArmyWeaponStackRecord(...)
+ArmyStructureService -> DB: UPDATE/DELETE simulation_army_weapon_stacks
+ArmyStructureService -> DB: SELECT army + groups + weapon stacks
+DB --> ArmyStructureService: Azurirana struktura vojske
+ArmyStructureService --> Backend: Detalji vojske
+Backend --> ApiClient: 200 OK + data
+ApiClient --> ArmyDetailsPage: Azuriran prikaz
 
 User -> SimulationPage: Klik na "Vojni market"
 SimulationPage -> Router: Navigacija ka /simulations/{id}/market

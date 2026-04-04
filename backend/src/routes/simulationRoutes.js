@@ -1,6 +1,15 @@
 import { Router } from 'express';
 import { createSimulation, getSimulation, listSimulations } from '../controllers/simulationController.js';
-import { createArmy, getArmy } from '../controllers/simulationArmyController.js';
+import {
+  createArmy,
+  createArmyGroup,
+  createArmyWeaponStack,
+  deleteArmyGroup,
+  getArmy,
+  retireArmyWeaponStack,
+  transferArmyWeaponStack,
+  updateArmyGroup
+} from '../controllers/simulationArmyController.js';
 import { createMarketWeapon } from '../controllers/simulationMarketController.js';
 import { createState, updateState } from '../controllers/simulationStateController.js';
 
@@ -12,6 +21,12 @@ simulationRoutes.post('/:simulationId/states', createState);
 simulationRoutes.patch('/:simulationId/states/:stateId', updateState);
 simulationRoutes.post('/:simulationId/armies', createArmy);
 simulationRoutes.get('/:simulationId/armies/:armyId', getArmy);
+simulationRoutes.post('/:simulationId/armies/:armyId/groups', createArmyGroup);
+simulationRoutes.patch('/:simulationId/armies/:armyId/groups/:groupId', updateArmyGroup);
+simulationRoutes.delete('/:simulationId/armies/:armyId/groups/:groupId', deleteArmyGroup);
+simulationRoutes.post('/:simulationId/armies/:armyId/weapon-stacks', createArmyWeaponStack);
+simulationRoutes.post('/:simulationId/armies/:armyId/weapon-stacks/:stackId/transfer', transferArmyWeaponStack);
+simulationRoutes.post('/:simulationId/armies/:armyId/weapon-stacks/:stackId/retire', retireArmyWeaponStack);
 simulationRoutes.post('/:simulationId/market-weapons', createMarketWeapon);
 simulationRoutes.get('/:simulationId', getSimulation);
 

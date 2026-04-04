@@ -1,3 +1,5 @@
+import { ensureSimulationArmyWeaponStackSchema } from './armyWeaponStackSchema.js';
+
 async function ensureSimulationArmySchema(run, all) {
   await run(`
     CREATE TABLE IF NOT EXISTS simulation_armies (
@@ -186,6 +188,7 @@ async function ensureSimulationArmyGroupSchema(run, all) {
 async function ensureArmySchema(run, all) {
   await ensureSimulationArmySchema(run, all);
   await ensureSimulationArmyGroupSchema(run, all);
+  await ensureSimulationArmyWeaponStackSchema(run, all);
 }
 
 export { ensureArmySchema };

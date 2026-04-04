@@ -1,6 +1,6 @@
 import { all, run } from '../config/database.js';
-import { normalizeArmyDetails } from '../models/armyModel.js';
 import { findSimulationById } from './simulationRepository.js';
+import { findSimulationArmyStructureById } from './simulationArmyStructureReadRepository.js';
 
 async function ensureSimulationExists(simulationId) {
   const [simulationRow] = await all(
@@ -77,7 +77,7 @@ async function createSimulationArmy(simulationId, payload) {
           helicopter_count,
           airplane_count
         )
-        VALUES (?, ?, NULL, 'holding', 'Rezerva', 1, 0, 0, 0, 0, 0, 0, 0);
+        VALUES (?, ?, NULL, 'unit', 'Rezerva', 1, 0, 0, 0, 0, 0, 0, 0);
       `,
       [simulationId, insertArmyResult.lastID]
     );
@@ -92,62 +92,7 @@ async function createSimulationArmy(simulationId, payload) {
 }
 
 async function findSimulationArmyById(simulationId, armyId) {
-  await ensureSimulationExists(simulationId);
-
-  const [armyRow] = await all(
-    `
-      SELECT
-        sa.id,
-        sa.simulation_id,
-        sa.state_id,
-        sa.name,
-        sa.points,
-        sa.armored_vehicle_count,
-        sa.artillery_count,
-        sa.tank_count,
-        sa.pvo_count,
-        sa.helicopter_count,
-        sa.airplane_count,
-        sa.created_at,
-        owner_state.name AS state_name
-      FROM simulation_armies sa
-      INNER JOIN simulation_states owner_state
-        ON owner_state.id = sa.state_id
-      WHERE sa.simulation_id = ? AND sa.id = ?;
-    `,
-    [simulationId, armyId]
-  );
-
-  if (!armyRow) {
-    return null;
-  }
-
-  const groupRows = await all(
-    `
-      SELECT
-        id,
-        simulation_id,
-        army_id,
-        parent_group_id,
-        group_type,
-        name,
-        is_default,
-        points,
-        armored_vehicle_count,
-        artillery_count,
-        tank_count,
-        pvo_count,
-        helicopter_count,
-        airplane_count,
-        created_at
-      FROM simulation_army_groups
-      WHERE simulation_id = ? AND army_id = ?
-      ORDER BY id ASC;
-    `,
-    [simulationId, armyId]
-  );
-
-  return normalizeArmyDetails(armyRow, groupRows);
+  return findSimulationArmyStructureById(simulationId, armyId);
 }
 
 export { createSimulationArmy, findSimulationArmyById };

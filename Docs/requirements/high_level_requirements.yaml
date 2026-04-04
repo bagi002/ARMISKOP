@@ -89,7 +89,7 @@
 
 - id: REQ-008
   name: Kategorije nazoruzanja
-  status: draft
+  status: In Progress
   description: >
     Svo naoruzanje u igri podjeljeno je u 6 kategorija:
     - Oklopna vozila
@@ -108,7 +108,7 @@
 
 - id: REQ-009
   name: Naruzanje 
-  status: draft
+  status: In Progress
   description: >
     Svako naoruzanje pripada jednoj aktegoriji i zadovoljava sve definicije iz REQ-008
     Kada se naoruzanje kupi u vojnu jedinicu
@@ -186,7 +186,7 @@
 
 - id: REQ-013
   name: Stranica konkretne vojske
-  status: draft
+  status: In Review
   description: >
     Na stranici konkretne vojske igrac treba iamti mogucnost da viid organizaciju te vojske i njenu strukturu
     Vojska se satoji od jedinica koje mogu biti grupisane a grupe dodatno grupiane 
@@ -254,3 +254,19 @@
     Poeni vosjek se racunaju kao zbir poena svog naoruzanja u njoj
     Poeni naoruzanja se racunaju kao zbir ATK i DEF i HELTH podeljeno sa 3
     Poeni drzave se racunaju kao zbir poena svih vojki koje drzava posjeduje
+
+- id: REQ-019
+  name: Stranica "Ratovi i bitke"
+  status: draft
+  description: >
+    Na stranici treba da budu prikazani svi aktivni i zavrseni ratovi
+    Klikom na odredjeni rat treba da se omoguci prikaz svih bitakka vodjenih do sada u tom ratu
+    Klikom na bitku prikzace se detaljnije informacije o samoj bitci i njenom ishodu
+    Na vrhu stranicie treba da bude i opcija z akreiranje novog rata
+    Tu s ebira koje drzave ucestvuju u ratu
+    MOguce je editovati i ipostojece ratove ali da bih neka drzava izasla iz rata da vis ene ucestvuje ativno
+    treba da se desi neki mirovni  sporqazum 
+    Mirovni sporazum nakon koga sve drzave izladju aktivno iz rata zavrsice i sam rat
+    Takodje treba biti opcija za ivrsavanje bitke u nekom ratu
+
+    

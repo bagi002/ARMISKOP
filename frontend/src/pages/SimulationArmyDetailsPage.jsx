@@ -1,60 +1,37 @@
-import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { fetchSimulationArmyById, fetchSimulationById } from '../api/simulationsApi';
-import PageHero from '../components/PageHero';
-import SimulationSidebar from '../components/SimulationSidebar';
-
-const categoryLabels = [
-  { key: 'armoredVehicleCount', label: 'Oklopna vozila' },
-  { key: 'artilleryCount', label: 'Artiljerija' },
-  { key: 'tankCount', label: 'Tenkovi' },
-  { key: 'pvoCount', label: 'PVO' },
-  { key: 'helicopterCount', label: 'Helikopteri' },
-  { key: 'airplaneCount', label: 'Avioni' }
-];
+import SimulationArmyDetailsView from '../components/SimulationArmyDetailsView';
+import { createEmptyArmyGroupDraft } from '../utils/simulationArmyDetailsUi';
+import useSimulationArmyDetails from '../hooks/useSimulationArmyDetails';
 
 function SimulationArmyDetailsPage() {
   const { simulationId, armyId } = useParams();
-  const [simulation, setSimulation] = useState(null);
-  const [army, setArmy] = useState(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState('');
 
-  useEffect(() => {
-    let isActive = true;
-
-    async function loadArmyDetails() {
-      try {
-        const [simulationResponse, armyResponse] = await Promise.all([
-          fetchSimulationById(simulationId),
-          fetchSimulationArmyById(simulationId, armyId)
-        ]);
-
-        if (!isActive) {
-          return;
-        }
-
-        setSimulation(simulationResponse);
-        setArmy(armyResponse);
-      } catch (loadError) {
-        if (!isActive) {
-          return;
-        }
-
-        setError(loadError.message);
-      } finally {
-        if (isActive) {
-          setIsLoading(false);
-        }
-      }
-    }
-
-    loadArmyDetails();
-
-    return () => {
-      isActive = false;
-    };
-  }, [armyId, simulationId]);
+  const {
+    actionError,
+    army,
+    closeAllModals,
+    deleteGroup,
+    error,
+    groupModal,
+    groupNameById,
+    isLoading,
+    isSaving,
+    isWeaponModalOpen,
+    modalError,
+    parentGroupOptions,
+    retireStack,
+    setGroupModal,
+    setIsWeaponModalOpen,
+    setModalError,
+    setRetireStack,
+    setTransferStack,
+    simulation,
+    submitGroup,
+    submitRetire,
+    submitTransfer,
+    submitWeaponStack,
+    transferStack
+  } = useSimulationArmyDetails(simulationId, armyId);
 
   if (isLoading) {
     return (
@@ -77,88 +54,72 @@ function SimulationArmyDetailsPage() {
   }
 
   return (
-    <div className="simulation-home-layout">
-      <SimulationSidebar mode="simulation" simulationId={simulationId} activeItem="armies" />
-
-      <div className="simulation-main-content">
-        <PageHero
-          title={`${army.name} - Struktura vojske`}
-          description={`Pripadnost: ${army.stateName}. Ova stranica predstavlja osnovu za punu hijerarhiju iz REQ-013.`}
-          actions={
-            <Link to={`/simulations/${simulationId}/armies`} className="button secondary">
-              Nazad na vojske
-            </Link>
+    <SimulationArmyDetailsView
+      army={army}
+      simulation={simulation}
+      simulationId={simulationId}
+      actionError={actionError}
+      groupNameById={groupNameById}
+      parentGroupOptions={parentGroupOptions}
+      groupModal={groupModal}
+      isWeaponModalOpen={isWeaponModalOpen}
+      transferStack={transferStack}
+      retireStack={retireStack}
+      modalError={modalError}
+      isSaving={isSaving}
+      onOpenCreateGroup={() => {
+        setModalError('');
+        setGroupModal({ isOpen: true, mode: 'create', targetGroup: null, initialDraft: createEmptyArmyGroupDraft() });
+      }}
+      onOpenAddWeapon={() => {
+        setModalError('');
+        setIsWeaponModalOpen(true);
+      }}
+      onOpenEditGroup={(group) => {
+        setModalError('');
+        setGroupModal({
+          isOpen: true,
+          mode: 'edit',
+          targetGroup: group,
+          initialDraft: {
+            name: group.name,
+            type: group.type,
+            parentGroupId: group.parentGroupId
           }
-        />
+        });
+      }}
+      onOpenCreateChild={(group) => {
+        setModalError('');
+        setGroupModal({
+          isOpen: true,
+          mode: 'create',
+          targetGroup: group,
+          initialDraft: createEmptyArmyGroupDraft(group.id)
+        });
+      }}
+      onDeleteGroup={async (group) => {
+        const confirmationMessage = `Obrisati grupu/jedinicu "${group.name}"?`;
 
-        <section className="panel-card army-details-card">
-          <h2>Osnovni podaci</h2>
-          <div className="army-stats-grid">
-            <div className="summary-stat">
-              <span>Poeni vojske</span>
-              <strong>{(army.points ?? 0).toLocaleString('sr-RS')}</strong>
-            </div>
-            <div className="summary-stat">
-              <span>Ukupno naoruzanja</span>
-              <strong>{(army.totalWeaponCount ?? 0).toLocaleString('sr-RS')}</strong>
-            </div>
-          </div>
+        if (!window.confirm(confirmationMessage)) {
+          return;
+        }
 
-          <div className="army-category-grid">
-            {categoryLabels.map((category) => (
-              <article key={category.key} className="army-category-card">
-                <span>{category.label}</span>
-                <strong>{(army[category.key] ?? 0).toLocaleString('sr-RS')}</strong>
-              </article>
-            ))}
-          </div>
-        </section>
-
-        <section className="panel-card army-details-card">
-          <h2>Struktura grupa (podloga za REQ-013)</h2>
-          <p className="muted-text">
-            Svaka novokreirana vojska automatski dobija default grupu <strong>Rezerva</strong>. U sledecem koraku ovde
-            uvodimo punu hijerarhiju holding grupa, jedinica i prebacivanje naoruzanja.
-          </p>
-
-          <div className="armies-table-wrap">
-            <table className="armies-table army-groups-table">
-              <thead>
-                <tr>
-                  <th scope="col">Grupa</th>
-                  <th scope="col">Tip</th>
-                  <th scope="col">Poeni</th>
-                  <th scope="col">Ukupno naoruzanja</th>
-                </tr>
-              </thead>
-              <tbody>
-                {army.groups.length === 0 ? (
-                  <tr>
-                    <td colSpan={4} className="muted-text">
-                      Vojska trenutno nema grupa.
-                    </td>
-                  </tr>
-                ) : (
-                  army.groups.map((group) => (
-                    <tr key={group.id}>
-                      <td>
-                        <div className="army-group-name" style={{ paddingLeft: `${group.depth * 16}px` }}>
-                          <strong>{group.name}</strong>
-                          {group.isDefault ? <span className="state-badge member">Default</span> : null}
-                        </div>
-                      </td>
-                      <td>{group.type === 'holding' ? 'Holding grupa' : 'Jedinica'}</td>
-                      <td>{(group.points ?? 0).toLocaleString('sr-RS')}</td>
-                      <td>{(group.totalWeaponCount ?? 0).toLocaleString('sr-RS')}</td>
-                    </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </div>
-        </section>
-      </div>
-    </div>
+        await deleteGroup(group.id);
+      }}
+      onOpenTransfer={(stack) => {
+        setModalError('');
+        setTransferStack(stack);
+      }}
+      onOpenRetire={(stack) => {
+        setModalError('');
+        setRetireStack(stack);
+      }}
+      onCloseModals={closeAllModals}
+      onGroupSubmit={submitGroup}
+      onAddWeaponSubmit={submitWeaponStack}
+      onTransferSubmit={submitTransfer}
+      onRetireSubmit={submitRetire}
+    />
   );
 }
 

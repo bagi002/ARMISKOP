@@ -49,11 +49,26 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   - dugmetom "Kreiraj vojsku" koje otvara modal
   - modalnim unosom nove vojske (naziv + izbor drzave kojoj vojska pripada)
   - klikom na red vojske za prelazak na stranicu konkretne vojske
-- Stranica konkretne vojske (`/simulations/:simulationId/armies/:armyId`) - podloga za REQ-013:
-  - prikaz osnovnih podataka vojske
-  - prikaz broja naoruzanja po kategorijama
-  - pocetni prikaz strukture grupa
-  - automatsko kreiranje default grupe "Rezerva" pri kreiranju svake vojske
+- Stranica konkretne vojske (`/simulations/:simulationId/armies/:armyId`) - REQ-013:
+  - refaktorisan komandni sazetak vojske (poeni, ukupna kolicina, broj grupa i kategorije)
+  - prikaz strukture vojske u formi stabla (holding grupe i jedinice)
+  - kreiranje novih grupa/jedinica, izmena naziva i promjena holding grupe kojoj pripadaju
+  - brisanje grupe/jedinice uz pravila validacije (holding bez podgrupa, jedinica bez naoruzanja)
+  - odeljak naoruzanja kao stablo strukture sa kolicinama po kategorijama za svaki cvor
+  - otvaranje detalja konkretnog naoruzanja klikom na red cvora (bez posebnog dugmeta)
+  - tabela naoruzanja fokusirana na kategorije bez dodatnih kolona za ukupno i poene
+  - kupovina naoruzanja iskljucivo sa vojnog marketa (bez rucnog unosa)
+  - budzet za kupovinu naoruzanja je budzet drzave kojoj vojska pripada
+  - pri kupovini backend automatski skida cenu kupovine sa budzeta te drzave
+  - modal kupovine prikazuje raspoloziv budzet drzave, ukupnu cenu i preostali novac
+  - ako je cilj kupovine holding grupa, naoruzanje se ravnomerno rasporedjuje na sve jedinice u njenom podstablu
+  - godina kupovine se postavlja automatski na backend-u
+  - prebacivanje naoruzanja izmedju grupa iste vojske (za holding cilj ide ravnomerna raspodela po jedinicama podstabla)
+  - klik na akciju "Prebaci" u tabeli konkretnog naoruzanja otvara modal za prebacivanje u drugu grupu iste vojske
+  - u akcijama na vrhu postoji rezervisan slot "Prebaci u drugu vojsku (Uskoro)" kao podloga za REQ-014
+  - povlacenje naoruzanja iz upotrebe (delimicno ili potpuno)
+  - automatsko kreiranje default grupe "Rezerva" tipa jedinica pri kreiranju svake vojske
+  - backend model stackova pripremljen za REQ-014, REQ-017 i REQ-018
 - Stranica "Vojni market" (`/simulations/:simulationId/market`) sa:
   - katalogom naoruzanja u tabelarnom prikazu
   - pretragom po nazivu i kategoriji
@@ -107,7 +122,13 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
 - `POST /api/simulations/:simulationId/states` - dodavanje nove drzave (obicna ili konfederacija)
 - `PATCH /api/simulations/:simulationId/states/:stateId` - izmena postojece drzave
 - `POST /api/simulations/:simulationId/armies` - dodavanje nove vojske
-- `GET /api/simulations/:simulationId/armies/:armyId` - detalji konkretne vojske i grupa
+- `GET /api/simulations/:simulationId/armies/:armyId` - detalji konkretne vojske, grupa i stackova
+- `POST /api/simulations/:simulationId/armies/:armyId/groups` - kreiranje grupe/jedinice u vojsci
+- `PATCH /api/simulations/:simulationId/armies/:armyId/groups/:groupId` - izmena grupe (naziv + parent holding grupa)
+- `DELETE /api/simulations/:simulationId/armies/:armyId/groups/:groupId` - brisanje grupe/jedinice uz pravila validacije
+- `POST /api/simulations/:simulationId/armies/:armyId/weapon-stacks` - kupovina naoruzanja sa marketa u vojsku (uz skidanje novca sa budzeta drzave vojske)
+- `POST /api/simulations/:simulationId/armies/:armyId/weapon-stacks/:stackId/transfer` - prebacivanje stacka u drugu grupu
+- `POST /api/simulations/:simulationId/armies/:armyId/weapon-stacks/:stackId/retire` - povlacenje stacka iz upotrebe
 - `POST /api/simulations/:simulationId/market-weapons` - dodavanje novog naoruzanja na vojni market simulacije
 
 Primer payload-a za `POST /api/simulations`:
@@ -162,6 +183,47 @@ Primer payload-a za `POST /api/simulations/:simulationId/armies`:
 {
   "name": "1. Kopnena brigada",
   "stateId": 4
+}
+```
+
+Primer payload-a za `POST /api/simulations/:simulationId/armies/:armyId/groups`:
+
+```json
+{
+  "name": "Severni korpus",
+  "type": "holding",
+  "parentGroupId": null
+}
+```
+
+Primer payload-a za `PATCH /api/simulations/:simulationId/armies/:armyId/groups/:groupId`:
+
+```json
+{
+  "name": "Severni korpus - I",
+  "parentGroupId": 5
+}
+```
+
+Primer payload-a za `POST /api/simulations/:simulationId/armies/:armyId/weapon-stacks` (kupovina sa marketa):
+
+```json
+{
+  "groupId": 12,
+  "marketWeaponId": 31,
+  "quantity": 8
+}
+```
+
+Napomena: `purchaseYear` i izvor kupovine se ne unose rucno, vec se postavljaju automatski.
+Napomena: kupovina ce biti odbijena ako drzava nema dovoljno budzeta.
+
+Primer payload-a za `POST /api/simulations/:simulationId/armies/:armyId/weapon-stacks/:stackId/transfer`:
+
+```json
+{
+  "targetGroupId": 19,
+  "quantity": 3
 }
 ```
 

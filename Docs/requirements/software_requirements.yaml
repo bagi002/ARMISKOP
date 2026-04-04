@@ -167,13 +167,63 @@
 
 - id: REQ-SW-016
   name: Podloga za stranicu konkretne vojske
-  status: Finished
+  status: In Review
   refines: REQ-013
   description: >
     Uvesti osnovni model za organizaciju vojske kroz tabelu grupa i endpoint
     detalja vojske GET /api/simulations/:simulationId/armies/:armyId. Pri
-    kreiranju vojske backend mora automatski kreirati default holding grupu
+    kreiranju vojske backend mora automatski kreirati default grupu tipa jedinica
     "Rezerva" kao inicijalnu tacku za kasnije rasporedjivanje naoruzanja.
     Frontend stranica /simulations/:simulationId/armies/:armyId treba da prikaze
     osnovne podatke vojske i pocetni prikaz strukture grupa kao bazu za punu
     implementaciju REQ-013 hijerarhije, jedinica i transfera naoruzanja.
+
+- id: REQ-SW-017
+  name: Kompletna struktura vojske sa grupama, stackovima i transferima unutar vojske
+  status: In Review
+  refines: REQ-013
+  description: >
+    Prosiriti model vojske tabelom stackova naoruzanja, API operacijama i UI
+    komandnim prikazom za /simulations/:simulationId/armies/:armyId tako da
+    korisnik moze da kreira holding grupe i jedinice, menja ime grupe i
+    nadredjenu holding grupu, brise grupu uz pravila (holding bez podgrupa i
+    jedinica, jedinica bez naoruzanja), kupuje naoruzanje iskljucivo sa marketa
+    uz automatsko postavljanje godine kupovine i izvor "market". Budzet za
+    kupovinu naoruzanja vojske/jedinice je budzet drzave kojoj ta vojska pripada,
+    pa backend mora validirati raspoloziv iznos i pri uspesnoj kupovini umanjiti
+    budzet te drzave za ukupnu cenu kupovine. UI modala kupovine mora istaci
+    raspoloziv novac drzave, ukupnu cenu kupovine i preostali budzet nakon
+    kupovine. Prebacuje naoruzanje izmedju grupa iste vojske i povlaci
+    naoruzanje iz upotrebe.
+    Struktura vojske i odeljak naoruzanja moraju biti prikazani u formi stabla,
+    pri cemu odeljak naoruzanja po svakom cvoru prikazuje kolicine po svim
+    kategorijama bez posebnih kolona za ukupno/poene i omogucava otvaranje
+    detalja konkretnog naoruzanja klikom na red cvora, sa stackovima
+    grupisanim po kategorijama. Backend treba da vraca hijerarhiju grupa sa agregiranim
+    brojevima naoruzanja i poenima po grupi/vojsci, a model stacka mora imati
+    polja koja olaksavaju kasniju realizaciju REQ-014 (transfer izmedju vojski),
+    REQ-017 (modernizacija) i REQ-018 (racunanje poena).
+
+- id: REQ-SW-018
+  name: Raspodela naoruzanja pri kupovini i transferu ka holding grupama
+  status: In Review
+  refines: REQ-013
+  description: >
+    Holding grupe ne smeju dobijati direktne stackove kroz kupovinu i transfer.
+    Kada je cilj kupovine ili prebacivanja holding grupa, backend mora
+    rekurzivno pronaci sve jedinice u podstablu te holding grupe i raspodeliti
+    kolicinu ravnomerno (razlika izmedju jedinica moze biti najvise 1), a
+    operaciju odbiti ako u podstablu nema nijedne jedinice. UI kupovine i
+    transfera mora jasno prikazati da se naoruzanje raspodeljuje po jedinicama
+    holding podstabla, zajedno sa pregledom raspodele za unesenu kolicinu.
+
+- id: REQ-SW-019
+  name: Komandni slot za transfer izmedju vojski i modal transfera unutar vojske
+  status: In Review
+  refines: REQ-014
+  description: >
+    Na stranici detalja vojske klik na akciju "Prebaci" u prikazu konkretnog
+    naoruzanja mora otvoriti iskacuci modal za prebacivanje tog naoruzanja u
+    drugu grupu iste vojske. U zaglavlju akcija treba prikazati poseban,
+    trenutno neaktivan komandni slot "Prebaci u drugu vojsku (Uskoro)" kao
+    pripremu za punu implementaciju transfera izmedju vojski iz REQ-014.
