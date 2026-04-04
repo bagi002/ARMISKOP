@@ -124,7 +124,7 @@
 
 - id: REQ-010
   name: Stranica "Drzave u simulaciji"
-  status: In Review
+  status: Finished
   description: >
     Na kartici "Drzave u simulaciji", korisnik treba da moze da vidi listu svih drzava u simulaciji sa sledecim informacijama:
     - Naziv drzave
@@ -153,7 +153,7 @@
 
 - id: REQ-011
   name: Drzava konfederacija
-  status: In Review
+  status: In Progress
   description: >
     Drzava konfederacija je drzava koja se sastoji od vise drzava koje su clanice konfederacije
     Drzava konfederacija ima svoj budzet 
@@ -214,7 +214,7 @@
 
 - id: REQ-015
   name: Stranica "Vojni market"
-  status: In Review
+  status: Finished
   description: >
     Na kartici "Vojni market", korisnik treba da moze da vidi listu svih dostpnih naoruzanja 
     treba omoguciti pretragu i sortiranje i to sortiranje po kategorijamma i svim akrakteristikama
@@ -223,7 +223,7 @@
 
 - id: REQ-016
   name: Kreiranje novog naoruzanja
-  status: In Review
+  status: Finished
   description: >
     Na stranici za kreiranje novog naoruzanja, korisnik treba da moze da:
     - Unese naziv naoruzanja

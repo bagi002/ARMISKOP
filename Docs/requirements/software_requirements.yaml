@@ -100,7 +100,7 @@
 
 - id: REQ-SW-011
   name: Stranica "Drzave u simulaciji" sa tabelom i modalnim uredjivanjem
-  status: In Review
+  status: Finished
   refines: REQ-010
   description: >
     Implementirati stranicu /simulations/:simulationId/states sa dugmetom
@@ -115,7 +115,7 @@
 
 - id: REQ-SW-012
   name: Konfederacije i pravila clanstva drzava
-  status: In Review
+  status: Finished
   refines: REQ-011
   description: >
     Prosiriti backend model simulacije tako da podrzi konfederacije i njihove
@@ -127,7 +127,7 @@
 
 - id: REQ-SW-013
   name: Stranica "Vojni market" kao katalog naoruzanja
-  status: In Review
+  status: Finished
   refines: REQ-015
   description: >
     Implementirati stranicu /simulations/:simulationId/market sa tabelarnim
@@ -141,7 +141,7 @@
 
 - id: REQ-SW-014
   name: Modalno kreiranje novog naoruzanja sa validacijama kategorije
-  status: In Review
+  status: Finished
   refines: REQ-016
   description: >
     Implementirati dugme "Kreiraj naoruzanje" koje otvara modal na stranici
