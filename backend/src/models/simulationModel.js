@@ -146,7 +146,7 @@ function enrichStatesWithArmyStats(states, armies = []) {
   });
 }
 
-function normalizeSimulationRow(row, states = [], marketWeapons = [], armies = []) {
+function normalizeSimulationRow(row, states = [], marketWeapons = [], armies = [], stateBudgetTransfers = []) {
   const stateCount = row.state_count !== undefined ? Number(row.state_count) : states.length;
   const armyCount = row.army_count !== undefined ? Number(row.army_count) : armies.length;
   const normalizedArmyCount = Number.isInteger(armyCount) && armyCount >= 0 ? armyCount : 0;
@@ -166,8 +166,15 @@ function normalizeSimulationRow(row, states = [], marketWeapons = [], armies = [
     stateCount,
     states,
     marketWeapons,
-    armies
+    armies,
+    stateBudgetTransfers
   };
 }
 
-export { calculateStatePoints, enrichStatesWithArmyStats, enrichStatesWithConfederations, normalizeSimulationRow, normalizeStateRow };
+export {
+  calculateStatePoints,
+  enrichStatesWithArmyStats,
+  enrichStatesWithConfederations,
+  normalizeSimulationRow,
+  normalizeStateRow
+};

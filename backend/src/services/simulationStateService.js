@@ -1,4 +1,4 @@
-import { createSimulationState, updateSimulationState } from '../repositories/simulationStateRepository.js';
+import { createSimulationState, deleteSimulationState, updateSimulationState } from '../repositories/simulationStateRepository.js';
 
 function parsePositiveInteger(value, fieldLabel) {
   const parsed = Number(value);
@@ -93,4 +93,11 @@ async function updateSimulationStateRecord(simulationIdValue, stateIdValue, payl
   return updateSimulationState(simulationId, stateId, normalizedPayload);
 }
 
-export { createSimulationStateRecord, updateSimulationStateRecord };
+async function deleteSimulationStateRecord(simulationIdValue, stateIdValue) {
+  const simulationId = parsePositiveInteger(simulationIdValue, 'ID simulacije');
+  const stateId = parsePositiveInteger(stateIdValue, 'ID drzave');
+
+  return deleteSimulationState(simulationId, stateId);
+}
+
+export { createSimulationStateRecord, deleteSimulationStateRecord, updateSimulationStateRecord };

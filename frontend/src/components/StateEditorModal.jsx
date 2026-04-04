@@ -7,9 +7,11 @@ function StateEditorModal({
   initialDraft,
   availableMemberStates,
   isSaving,
+  isDeleting = false,
   errorMessage,
   onClose,
-  onSubmit
+  onSubmit,
+  onDelete
 }) {
   const [name, setName] = useState(initialDraft.name ?? '');
   const [type, setType] = useState(initialDraft.type ?? 'standard');
@@ -20,7 +22,6 @@ function StateEditorModal({
     if (!isOpen) {
       return;
     }
-
     setName(initialDraft.name ?? '');
     setType(initialDraft.type ?? 'standard');
     setMemberBudgets(resolveInitialMemberBudgets(initialDraft));
@@ -30,25 +31,16 @@ function StateEditorModal({
     if (mode === 'edit') {
       return initialDraft.type === 'confederation';
     }
-
     return type === 'confederation';
   }, [initialDraft.type, mode, type]);
 
   const submitLabel = mode === 'create' ? 'Kreiraj drzavu' : 'Sacuvaj izmene';
   const modalTitle = mode === 'create' ? 'Kreiraj drzavu' : 'Uredi drzavu';
+  const isBusy = isSaving || isDeleting;
 
   const handleMemberChange = (index, field, value) => {
     setMemberBudgets((previous) =>
-      previous.map((entry, currentIndex) => {
-        if (currentIndex !== index) {
-          return entry;
-        }
-
-        return {
-          ...entry,
-          [field]: value
-        };
-      })
+      previous.map((entry, currentIndex) => (currentIndex !== index ? entry : { ...entry, [field]: value }))
     );
   };
 
@@ -62,7 +54,6 @@ function StateEditorModal({
 
   const handleSubmit = (event) => {
     event.preventDefault();
-
     const normalizedMembers = memberBudgets
       .filter((entry) => entry.stateId !== '')
       .map((entry) => ({
@@ -92,7 +83,7 @@ function StateEditorModal({
       >
         <div className="modal-header">
           <h2>{modalTitle}</h2>
-          <button type="button" className="button ghost" onClick={onClose} disabled={isSaving}>
+          <button type="button" className="button ghost" onClick={onClose} disabled={isBusy}>
             Zatvori
           </button>
         </div>
@@ -130,14 +121,12 @@ function StateEditorModal({
             <div className="members-editor-section">
               <div className="members-editor-header">
                 <h3>Clanice konfederacije i procenat budzeta po potezu</h3>
-                <button type="button" className="button secondary" onClick={handleAddMember} disabled={isSaving}>
+                <button type="button" className="button secondary" onClick={handleAddMember} disabled={isBusy}>
                   Dodaj clanicu
                 </button>
               </div>
 
-              {memberBudgets.length === 0 ? (
-                <p className="muted-text">Konfederacija trenutno nema clanice.</p>
-              ) : null}
+              {memberBudgets.length === 0 ? <p className="muted-text">Konfederacija trenutno nema clanice.</p> : null}
 
               {memberBudgets.map((memberDraft, index) => (
                 <div className="member-budget-row" key={`member-${index}`}>
@@ -173,7 +162,7 @@ function StateEditorModal({
                     type="button"
                     className="button ghost member-delete-button"
                     onClick={() => handleDeleteMember(index)}
-                    disabled={isSaving}
+                    disabled={isBusy}
                   >
                     Ukloni
                   </button>
@@ -184,8 +173,14 @@ function StateEditorModal({
 
           {errorMessage ? <p className="form-message error">{errorMessage}</p> : null}
 
-          <div className="form-actions">
-            <button type="submit" className="button primary" disabled={isSaving}>
+          <div className={`form-actions ${mode === 'edit' ? 'state-form-actions' : ''}`}>
+            {mode === 'edit' && typeof onDelete === 'function' ? (
+              <button type="button" className="button danger" onClick={onDelete} disabled={isBusy}>
+                {isDeleting ? 'Brisanje...' : 'Obrisi drzavu'}
+              </button>
+            ) : null}
+
+            <button type="submit" className="button primary" disabled={isBusy}>
               {isSaving ? 'Cuvanje...' : submitLabel}
             </button>
           </div>

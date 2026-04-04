@@ -1,7 +1,12 @@
+import { useState } from 'react';
+import { createSimulationStateBudgetTransfer } from '../api/simulationsApi';
 import PageHero from './PageHero';
 import SimulationSidebar from './SimulationSidebar';
+import StateBudgetTransferModal from './StateBudgetTransferModal';
+import StateBudgetTransfersPanel from './StateBudgetTransfersPanel';
 import SimulationStatesTable from './SimulationStatesTable';
 import StateEditorModal from './StateEditorModal';
+import { validateStateBudgetTransferDraft } from '../utils/stateBudgetTransfersUi';
 import { createEditStateDraft, createEmptyStateDraft } from '../utils/simulationStatesUi';
 
 function SimulationStatesView({
@@ -14,14 +19,44 @@ function SimulationStatesView({
   createMemberOptions,
   editMemberOptions,
   isSaving,
+  isDeleting,
   modalError,
   onSortChange,
   onOpenCreate,
   onCloseModals,
   onStateSelect,
   onCreateSubmit,
-  onEditSubmit
+  onEditSubmit,
+  onDeleteSubmit,
+  onSimulationChange
 }) {
+  const [isTransferModalOpen, setIsTransferModalOpen] = useState(false);
+  const [isTransferSubmitting, setIsTransferSubmitting] = useState(false);
+  const [transferError, setTransferError] = useState('');
+  const confederationCount = sortedStates.filter((state) => state.isConfederation).length;
+  const memberStatesCount = sortedStates.filter((state) => !state.isConfederation && Boolean(state.confederationId)).length;
+
+  const handleTransferSubmit = async (transferDraft) => {
+    const validationError = validateStateBudgetTransferDraft(transferDraft);
+
+    if (validationError) {
+      setTransferError(validationError);
+      return;
+    }
+
+    try {
+      setIsTransferSubmitting(true);
+      const simulationResponse = await createSimulationStateBudgetTransfer(simulationId, transferDraft);
+      onSimulationChange(simulationResponse);
+      setIsTransferModalOpen(false);
+      setTransferError('');
+    } catch (error) {
+      setTransferError(error.message);
+    } finally {
+      setIsTransferSubmitting(false);
+    }
+  };
+
   return (
     <div className="simulation-home-layout">
       <SimulationSidebar mode="simulation" simulationId={simulationId} activeItem="states" />
@@ -31,16 +66,40 @@ function SimulationStatesView({
           title={`${simulation.name} - Drzave u simulaciji`}
           description="Pregled svih drzava i konfederacija. Klik na red otvara uredjivanje."
           titleAction={
-            <button type="button" className="button primary" onClick={onOpenCreate}>
-              Kreiraj drzavu
-            </button>
+            <div className="states-hero-actions">
+              <button
+                type="button"
+                className="button secondary"
+                onClick={() => {
+                  setTransferError('');
+                  setIsTransferModalOpen(true);
+                }}
+              >
+                Transfer budzeta
+              </button>
+              <button type="button" className="button primary" onClick={onOpenCreate}>
+                Kreiraj drzavu
+              </button>
+            </div>
           }
         />
 
         <section className="panel-card states-overview-card">
+          <div className="states-toolbar">
+            <p className="muted-text">
+              Ukupno drzava: <strong>{sortedStates.length}</strong>
+            </p>
+            <p className="muted-text">
+              Konfederacija: <strong>{confederationCount}</strong>
+            </p>
+            <p className="muted-text">
+              Clanica konfederacija: <strong>{memberStatesCount}</strong>
+            </p>
+          </div>
+
           <div className="states-legend">
-            <span className="state-badge confederation">Konfederacija</span>
-            <span className="state-badge member">Clanica konfederacije</span>
+            <span className="state-badge confederation-affiliation">Konfederacija</span>
+            <p className="muted-text">Tag konfederacije i njenih clanica je iste boje za tu konfederaciju.</p>
           </div>
 
           <SimulationStatesTable
@@ -50,6 +109,8 @@ function SimulationStatesView({
             onStateSelect={onStateSelect}
           />
         </section>
+
+        <StateBudgetTransfersPanel transfers={simulation.stateBudgetTransfers ?? []} />
       </div>
 
       <StateEditorModal
@@ -69,9 +130,23 @@ function SimulationStatesView({
         initialDraft={stateToEdit ? createEditStateDraft(stateToEdit) : createEmptyStateDraft()}
         availableMemberStates={editMemberOptions}
         isSaving={isSaving}
+        isDeleting={isDeleting}
         errorMessage={modalError}
         onClose={onCloseModals}
         onSubmit={onEditSubmit}
+        onDelete={onDeleteSubmit}
+      />
+
+      <StateBudgetTransferModal
+        isOpen={isTransferModalOpen}
+        states={sortedStates}
+        isSubmitting={isTransferSubmitting}
+        errorMessage={transferError}
+        onClose={() => {
+          setIsTransferModalOpen(false);
+          setTransferError('');
+        }}
+        onSubmit={handleTransferSubmit}
       />
     </div>
   );

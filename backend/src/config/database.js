@@ -2,6 +2,8 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import sqlite3 from 'sqlite3';
 import { ensureArmySchema } from './schemas/armySchema.js';
+import { ensureMarketWeaponSchema } from './schemas/marketWeaponSchema.js';
+import { ensureStateBudgetTransferSchema } from './schemas/stateBudgetTransferSchema.js';
 
 sqlite3.verbose();
 
@@ -105,63 +107,6 @@ async function ensureConfederationMembershipSchema() {
   `);
 }
 
-async function ensureMarketWeaponSchema() {
-  await run(`
-    CREATE TABLE IF NOT EXISTS simulation_market_weapons (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      simulation_id INTEGER NOT NULL,
-      name TEXT NOT NULL,
-      category TEXT NOT NULL,
-      attack REAL NOT NULL CHECK (attack > 0),
-      defense REAL NOT NULL CHECK (defense > 0),
-      health REAL NOT NULL CHECK (health > 0),
-      price REAL NOT NULL CHECK (price > 0),
-      sold_copies INTEGER NOT NULL DEFAULT 0 CHECK (sold_copies >= 0),
-      listed_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-      created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-      FOREIGN KEY (simulation_id) REFERENCES simulations(id) ON DELETE CASCADE
-    );
-  `);
-
-  const marketWeaponColumns = await all('PRAGMA table_info(simulation_market_weapons);');
-  const hasListedAtColumn = marketWeaponColumns.some((column) => column.name === 'listed_at');
-  const hasCreatedAtColumn = marketWeaponColumns.some((column) => column.name === 'created_at');
-  const hasSoldCopiesColumn = marketWeaponColumns.some((column) => column.name === 'sold_copies');
-
-  if (!hasSoldCopiesColumn) {
-    await run(`
-      ALTER TABLE simulation_market_weapons
-      ADD COLUMN sold_copies INTEGER NOT NULL DEFAULT 0;
-    `);
-  }
-
-  if (!hasListedAtColumn) {
-    await run(`
-      ALTER TABLE simulation_market_weapons
-      ADD COLUMN listed_at TEXT;
-    `);
-
-    if (hasCreatedAtColumn) {
-      await run(`
-        UPDATE simulation_market_weapons
-        SET listed_at = COALESCE(created_at, CURRENT_TIMESTAMP)
-        WHERE listed_at IS NULL;
-      `);
-    } else {
-      await run(`
-        UPDATE simulation_market_weapons
-        SET listed_at = CURRENT_TIMESTAMP
-        WHERE listed_at IS NULL;
-      `);
-    }
-  }
-
-  await run(`
-    CREATE INDEX IF NOT EXISTS idx_market_weapons_simulation
-    ON simulation_market_weapons(simulation_id, listed_at DESC, id DESC);
-  `);
-}
-
 async function initializeDatabase() {
   await run('PRAGMA foreign_keys = ON;');
 
@@ -193,7 +138,8 @@ async function initializeDatabase() {
 
   await ensureSimulationStateSchema();
   await ensureConfederationMembershipSchema();
-  await ensureMarketWeaponSchema();
+  await ensureStateBudgetTransferSchema(run);
+  await ensureMarketWeaponSchema(run, all);
   await ensureArmySchema(run, all);
 }
 

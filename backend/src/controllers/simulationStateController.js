@@ -1,8 +1,16 @@
-import { createSimulationStateRecord, updateSimulationStateRecord } from '../services/simulationStateService.js';
+import {
+  createSimulationStateRecord,
+  deleteSimulationStateRecord,
+  updateSimulationStateRecord
+} from '../services/simulationStateService.js';
 
 function resolveStatusCode(message) {
   if (message === 'Simulacija nije pronadjena.' || message === 'Drzava nije pronadjena u ovoj simulaciji.') {
     return 404;
+  }
+
+  if (message.includes('ne moze biti obrisana')) {
+    return 409;
   }
 
   return 400;
@@ -39,4 +47,18 @@ async function updateState(request, response) {
   }
 }
 
-export { createState, updateState };
+async function deleteState(request, response) {
+  try {
+    const simulation = await deleteSimulationStateRecord(request.params.simulationId, request.params.stateId);
+
+    response.status(200).json({
+      data: simulation
+    });
+  } catch (error) {
+    response.status(resolveStatusCode(error.message)).json({
+      message: error.message
+    });
+  }
+}
+
+export { createState, deleteState, updateState };

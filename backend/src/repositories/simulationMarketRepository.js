@@ -4,7 +4,7 @@ import { findSimulationById } from './simulationRepository.js';
 async function ensureSimulationExists(simulationId) {
   const [simulationRow] = await all(
     `
-      SELECT id
+      SELECT id, start_year, current_year
       FROM simulations
       WHERE id = ?;
     `,
@@ -14,10 +14,13 @@ async function ensureSimulationExists(simulationId) {
   if (!simulationRow) {
     throw new Error('Simulacija nije pronadjena.');
   }
+
+  return simulationRow;
 }
 
 async function createSimulationMarketWeapon(simulationId, payload) {
-  await ensureSimulationExists(simulationId);
+  const simulationRow = await ensureSimulationExists(simulationId);
+  const listedYear = Number(simulationRow.current_year ?? simulationRow.start_year);
   await run('BEGIN TRANSACTION;');
 
   try {
@@ -31,9 +34,10 @@ async function createSimulationMarketWeapon(simulationId, payload) {
           defense,
           health,
           price,
+          listed_year,
           sold_copies
         )
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?);
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);
       `,
       [
         simulationId,
@@ -43,6 +47,7 @@ async function createSimulationMarketWeapon(simulationId, payload) {
         payload.defense,
         payload.health,
         payload.price,
+        listedYear,
         payload.soldCopies
       ]
     );

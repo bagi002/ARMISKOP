@@ -1,12 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { createSimulationState, fetchSimulationById, updateSimulationState } from '../api/simulationsApi';
+import { createSimulationState, deleteSimulationState, fetchSimulationById, updateSimulationState } from '../api/simulationsApi';
 import SimulationStatesView from '../components/SimulationStatesView';
-import {
-  initialStatesSortConfig,
-  resolveStatesSortableValue,
-  validateStateDraft
-} from '../utils/simulationStatesUi';
+import { initialStatesSortConfig, resolveStatesSortableValue, validateStateDraft } from '../utils/simulationStatesUi';
 function SimulationStatesPage() {
   const { simulationId } = useParams();
   const [simulation, setSimulation] = useState(null);
@@ -16,8 +12,8 @@ function SimulationStatesPage() {
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [stateToEdit, setStateToEdit] = useState(null);
   const [isSaving, setIsSaving] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
   const [modalError, setModalError] = useState('');
-
   useEffect(() => {
     let isActive = true;
     async function loadSimulation() {
@@ -41,7 +37,6 @@ function SimulationStatesPage() {
       isActive = false;
     };
   }, [simulationId]);
-
   const sortedStates = useMemo(() => {
     if (!simulation?.states) {
       return [];
@@ -58,12 +53,10 @@ function SimulationStatesPage() {
     });
   }, [simulation, sortConfig]);
 
-  const createMemberOptions = useMemo(() => {
-    if (!simulation?.states) {
-      return [];
-    }
-    return simulation.states.filter((state) => !state.isConfederation && !state.confederationId);
-  }, [simulation]);
+  const createMemberOptions = useMemo(
+    () => (simulation?.states ? simulation.states.filter((state) => !state.isConfederation && !state.confederationId) : []),
+    [simulation]
+  );
 
   const editMemberOptions = useMemo(() => {
     if (!simulation?.states || !stateToEdit?.isConfederation) {
@@ -77,15 +70,9 @@ function SimulationStatesPage() {
   const handleSortChange = (columnKey) => {
     setSortConfig((previous) => {
       if (previous.key === columnKey) {
-        return {
-          key: columnKey,
-          direction: previous.direction === 'asc' ? 'desc' : 'asc'
-        };
+        return { key: columnKey, direction: previous.direction === 'asc' ? 'desc' : 'asc' };
       }
-      return {
-        key: columnKey,
-        direction: 'asc'
-      };
+      return { key: columnKey, direction: 'asc' };
     });
   };
 
@@ -93,18 +80,7 @@ function SimulationStatesPage() {
     setIsCreateModalOpen(false);
     setStateToEdit(null);
     setModalError('');
-  };
-
-  const handleOpenCreate = () => {
-    setModalError('');
-    setStateToEdit(null);
-    setIsCreateModalOpen(true);
-  };
-
-  const handleStateSelect = (state) => {
-    setModalError('');
-    setIsCreateModalOpen(false);
-    setStateToEdit(state);
+    setIsDeleting(false);
   };
 
   const handleCreateSubmit = async (draft) => {
@@ -146,6 +122,28 @@ function SimulationStatesPage() {
     }
   };
 
+  const handleDeleteSubmit = async () => {
+    if (!stateToEdit) {
+      return;
+    }
+    const isConfirmed = globalThis.confirm(
+      `Obrisi drzavu "${stateToEdit.name}"?\n\nDozvoljeno je samo ako drzava nema vojske i nema teritorije.`
+    );
+    if (!isConfirmed) {
+      return;
+    }
+    try {
+      setIsDeleting(true);
+      const response = await deleteSimulationState(simulationId, stateToEdit.id);
+      setSimulation(response);
+      closeAllModals();
+    } catch (deleteError) {
+      setModalError(deleteError.message);
+    } finally {
+      setIsDeleting(false);
+    }
+  };
+
   if (isLoading) {
     return (
       <section className="panel-card">
@@ -177,13 +175,24 @@ function SimulationStatesPage() {
       createMemberOptions={createMemberOptions}
       editMemberOptions={editMemberOptions}
       isSaving={isSaving}
+      isDeleting={isDeleting}
       modalError={modalError}
       onSortChange={handleSortChange}
-      onOpenCreate={handleOpenCreate}
+      onOpenCreate={() => {
+        setModalError('');
+        setStateToEdit(null);
+        setIsCreateModalOpen(true);
+      }}
       onCloseModals={closeAllModals}
-      onStateSelect={handleStateSelect}
+      onStateSelect={(state) => {
+        setModalError('');
+        setIsCreateModalOpen(false);
+        setStateToEdit(state);
+      }}
       onCreateSubmit={handleCreateSubmit}
       onEditSubmit={handleEditSubmit}
+      onDeleteSubmit={handleDeleteSubmit}
+      onSimulationChange={setSimulation}
     />
   );
 }

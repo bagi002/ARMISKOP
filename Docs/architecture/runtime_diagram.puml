@@ -24,6 +24,8 @@ participant "Backend API" as Backend
 participant "Simulation Service" as SimulationService
 participant "Simulation Turn Repository" as TurnRepository
 participant "Simulation State Service" as StateService
+participant "State Budget Transfer Service" as StateBudgetTransferService
+participant "State Budget Transfer Repository" as StateBudgetTransferRepository
 participant "Simulation Army Service" as ArmyService
 participant "Simulation Army Structure Service" as ArmyStructureService
 participant "Simulation Market Service" as MarketService
@@ -79,9 +81,9 @@ SimulationPage -> ApiClient: executeSimulationNextTurn(id)
 ApiClient -> Backend: POST /api/simulations/{id}/next-turn
 Backend -> SimulationService: executeSimulationNextTurnRecord(simulationId)
 SimulationService -> TurnRepository: executeSimulationNextTurn(simulationId)
-TurnRepository -> DB: BEGIN + UPDATE budzeta + degradacija vojske (10%) + degradacija marketa i cene (5%) + pomeranje datuma (+3 meseca)
+TurnRepository -> DB: BEGIN + budzet (2*teritorije) + transfer clanica ka konfederaciji + obrada kreditnih rata + degradacija vojske (5%) + degradacija market performansi (5%) + degradacija market cene (2.5%) + godisnja starosna degradacija + pomeranje datuma (+3 meseca)
 DB --> TurnRepository: Potvrda transakcije
-TurnRepository -> DB: SELECT simulation + states + confederation members + armies + market weapons
+TurnRepository -> DB: SELECT simulation + states + confederation members + state budget transfers + armies + market weapons
 DB --> TurnRepository: Azurirano stanje simulacije
 TurnRepository --> SimulationService: Azurirana simulacija
 SimulationService --> Backend: Azurirana simulacija
@@ -94,12 +96,13 @@ Router -> StatesPage: Render tabele drzava
 StatesPage -> ApiClient: fetchSimulationById(id)
 ApiClient -> Backend: GET /api/simulations/{id}
 Backend -> SimulationService: getSimulationRecordById(id)
-SimulationService -> DB: SELECT simulation + states + confederation members + armies
+SimulationService -> DB: SELECT simulation + states + confederation members + state budget transfers + armies
 DB --> SimulationService: Podaci simulacije i drzava
 SimulationService --> Backend: Simulacija + obogacene drzave
 Backend --> ApiClient: 200 OK + data
 ApiClient --> StatesPage: Lista drzava/konfederacija
-StatesPage --> User: Sortabilna tabela drzava sa vojnim kolonama
+StatesPage --> User: Toolbar metrika + sortabilna tabela drzava sa vojnim kolonama (stil uskladjen sa stranicom vojski)
+StatesPage --> User: Kod konfederacije tag prikazuje "Konfederacija", a kod clanica naziv konfederacije; oba taga koriste istu boju te konfederacije
 
 User -> StatesPage: Klik na "Kreiraj drzavu"
 StatesPage -> StateModal: Otvaranje modala za unos tipa drzave
@@ -114,6 +117,32 @@ StateService -> DB: SELECT simulation + states + confederation members + armies
 DB --> StateService: Azurirano stanje simulacije
 StateService --> Backend: Azurirana simulacija
 Backend --> ApiClient: 201 Created + data
+ApiClient --> StatesPage: Azurirana tabela
+
+User -> StatesPage: Klik na "Transfer budzeta"
+StatesPage -> StateModal: Otvaranje modala transfera (bespovratno/kredit)
+User -> StateModal: Bira posiljaoca/primaoca, iznos, rezim, kamatu i broj rata
+StateModal -> StatesPage: Potvrda transfera
+StatesPage -> ApiClient: createSimulationStateBudgetTransfer(id, payload)
+ApiClient -> Backend: POST /api/simulations/{id}/state-budget-transfers
+Backend -> StateBudgetTransferService: createSimulationStateBudgetTransferRecord(simulationId, payload)
+StateBudgetTransferService -> StateBudgetTransferRepository: createSimulationStateBudgetTransfer(simulationId, payload)
+StateBudgetTransferRepository -> DB: Provera drzava + prenos glavnice + INSERT transfer/kredit
+DB --> StateBudgetTransferRepository: Potvrda transakcije
+StateBudgetTransferRepository --> StateBudgetTransferService: Azurirana simulacija
+StateBudgetTransferService --> Backend: Azurirana simulacija
+Backend --> ApiClient: 201 Created + data
+ApiClient --> StatesPage: Azurirana tabela i lista transfera
+
+User -> StatesPage: Klik na drzavu za uredjivanje, pa "Obrisi drzavu"
+StatesPage -> StateModal: Potvrda brisanja u edit modalu
+StatesPage -> ApiClient: deleteSimulationState(id, stateId)
+ApiClient -> Backend: DELETE /api/simulations/{id}/states/{stateId}
+Backend -> StateService: deleteSimulationStateRecord(simulationId, stateId)
+StateService -> DB: Provera (nema vojske, nema teritorije) + DELETE simulation_states
+DB --> StateService: Potvrda brisanja ili greska pravila
+StateService --> Backend: Azurirana simulacija
+Backend --> ApiClient: 200 OK + data
 ApiClient --> StatesPage: Azurirana tabela
 
 User -> SimulationPage: Klik na "Vojske"
@@ -284,7 +313,7 @@ MarketPage --> User: Tabela kataloga + pretraga + filter kategorije + sortiranje
 
 User -> MarketPage: Klik na "Kreiraj naoruzanje"
 MarketPage -> MarketModal: Otvaranje modala
-User -> MarketModal: Unosi naziv, kategoriju, ATK, DEF, HELTH i CENU
+User -> MarketModal: Unosi naziv, kategoriju, ATK, DEF i HELTH; CENA se racuna automatski u realnom vremenu uz rucnu korekciju
 MarketModal -> MarketPage: Potvrda unosa
 MarketPage -> ApiClient: createSimulationMarketWeapon(id, payload)
 ApiClient -> Backend: POST /api/simulations/{id}/market-weapons

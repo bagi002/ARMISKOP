@@ -11,7 +11,7 @@ import {
   findArmyDefaultGroupId,
   findMarketWeaponInSimulation,
   findStateBudgetInSimulation,
-  findSimulationStartYear
+  findSimulationCurrentYear
 } from './simulationArmyStructureShared.js';
 import { resolveStackMergeSignature, upsertWeaponStackInGroup } from './simulationArmyStructureWriteHelpers.js';
 
@@ -63,7 +63,7 @@ async function createSimulationArmyWeaponStack(simulationId, armyId, payload) {
       ? await findRequiredUnitTargetsForHolding(simulationId, armyId, Number(targetGroupRow.id))
       : null;
 
-  const purchaseYear = await findSimulationStartYear(simulationId);
+  const purchaseYear = await findSimulationCurrentYear(simulationId);
   const stackSignature = resolveWeaponStackSignature(marketWeaponRow, purchaseYear, payload.modernizationLevel);
   const mergeSignature = resolveStackMergeSignature(stackSignature);
 

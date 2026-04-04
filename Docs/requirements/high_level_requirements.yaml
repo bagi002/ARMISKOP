@@ -78,13 +78,13 @@
 
 - id: REQ-007
   name: Sledeci potez
-  status: Finished
+  status: In Review
   description: >
     Kada korisnik klikne na dugme "Sledeci potez", aplikacija treba da izvrsi sledece radnje:
-    - Uveca budzet svake drzave za 10 * broj teritorija koje drzava posjeduje 
+    - Uveca budzet svake drzave za 2 * broj teritorija koje drzava posjeduje 
     - Izracuna poene za svaku drzavu i vojnu jedinicu koji definisu snagu drzave odnosno jedinice
-    - Za svaku jedinicu naoruzanja i vojne opremem u jedinicamma smanji performanse za 10%
-    - Za svaki tip naoruzanja u prodaji smanji performanse za 5% smanjuje se i cena za 5%
+    - Za svaku jedinicu naoruzanja i vojne opremem u jedinicamma smanji performanse za 5%
+    - Za svaki tip naoruzanja u prodaji smanji performanse za 5% smanjuje se i cena za 2.5%
     - Uvecava se godina simulacije za 3 mjeseca
 
 - id: REQ-008
@@ -115,16 +115,16 @@
     Ono se posmatra nezavisno od vrste naoruzanj akupljene na vojnom marketu
     i to nezavisno od njegove izvorne vrste na markaetu mu se degradiraju performanse
     BIljezi se godina kupovine
-    Svako naoruzanje starije od 10 godina krece da gubi 20% performansi svake godine starosti preko 10 godina
-    Svako naoruzanje starije od 20 godina gubi 50% performansi svake godine starosti preko 20 godina
+    Svako naoruzanje starije od 10 godina krece da gubi 10% performansi svake godine starosti preko 10 godina
+    Svako naoruzanje starije od 20 godina gubi 25% performansi svake godine starosti preko 20 godina
 
     Naoruzanje na marketu degradira se 5% svake godine starosti do 10 godina 
-    a nakon toga se degradira 10% svake godine starosti preko 10 do 20 godina
-    a nakon toga se degradira 20% svake godine starosti preko 20 godina
+    a nakon toga se degradira 5% svake godine starosti preko 10 do 20 godina
+    a nakon toga se degradira 10% svake godine starosti preko 20 godina
 
 - id: REQ-010
   name: Stranica "Drzave u simulaciji"
-  status: Finished
+  status: In Review
   description: >
     Na kartici "Drzave u simulaciji", korisnik treba da moze da vidi listu svih drzava u simulaciji sa sledecim informacijama:
     - Naziv drzave
@@ -223,7 +223,7 @@
 
 - id: REQ-016
   name: Kreiranje novog naoruzanja
-  status: Finished
+  status: In Review
   description: >
     Na stranici za kreiranje novog naoruzanja, korisnik treba da moze da:
     - Unese naziv naoruzanja

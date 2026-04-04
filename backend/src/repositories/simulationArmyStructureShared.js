@@ -114,17 +114,21 @@ async function findArmyDefaultGroupId(simulationId, armyId) {
 
   return defaultGroupRow ? Number(defaultGroupRow.id) : null;
 }
-async function findSimulationStartYear(simulationId) {
+async function findSimulationCurrentYear(simulationId) {
   const [simulationRow] = await all(
     `
-      SELECT start_year
+      SELECT current_year, start_year
       FROM simulations
       WHERE id = ?;
     `,
     [simulationId]
   );
 
-  return simulationRow ? Number(simulationRow.start_year) : null;
+  if (!simulationRow) {
+    return null;
+  }
+
+  return Number(simulationRow.current_year ?? simulationRow.start_year);
 }
 async function findStateBudgetInSimulation(simulationId, stateId) {
   const [stateRow] = await all(
@@ -186,7 +190,7 @@ export {
   findArmyWeaponStackRow,
   findMarketWeaponInSimulation,
   findStateBudgetInSimulation,
-  findSimulationStartYear,
+  findSimulationCurrentYear,
   listArmyGroupRows,
   listArmyWeaponStackRows
 };

@@ -28,6 +28,10 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  .transfer-form-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .market-form-grid label:first-child,
   .market-form-grid label:nth-child(2) {
     grid-column: span 1;
@@ -81,7 +85,10 @@
 @media (max-width: 640px) {
   .header-content,
   .hero-actions,
+  .states-hero-actions,
   .states-section-header,
+  .states-toolbar,
+  .states-transfers-header,
   .members-editor-header,
   .states-legend,
   .market-toolbar,
@@ -111,6 +118,16 @@
 
   .market-form-grid {
     grid-template-columns: 1fr;
+  }
+
+  .transfer-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .state-form-actions {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.55rem;
   }
 
   .army-summary-kpis {

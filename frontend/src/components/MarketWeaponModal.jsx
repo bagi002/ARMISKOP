@@ -1,28 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import MarketRangeField from './MarketRangeField';
 import { marketWeaponCategoryByValue, marketWeaponCategoryOptions } from '../utils/simulationMarketUi';
-
-function resolveAverageValue(min, max) {
-  return Math.round((min + max) / 2);
-}
-
-function resolveNormalizedRangeValue(rawValue, range) {
-  const numericValue = Number(rawValue);
-
-  if (!Number.isFinite(numericValue)) {
-    return resolveAverageValue(range.min, range.max);
-  }
-
-  if (numericValue < range.min) {
-    return range.min;
-  }
-
-  if (numericValue > range.max) {
-    return range.max;
-  }
-
-  return Math.round(numericValue);
-}
+import { resolveAutoMarketWeaponPrice, resolveAverageValue, resolveNormalizedRangeValue } from '../utils/marketWeaponModalUi';
 
 function MarketWeaponModal({ isOpen, initialDraft, isSaving, errorMessage, onClose, onSubmit }) {
   const [name, setName] = useState(initialDraft.name ?? '');
@@ -31,18 +10,19 @@ function MarketWeaponModal({ isOpen, initialDraft, isSaving, errorMessage, onClo
   const [defense, setDefense] = useState(initialDraft.defense ?? '');
   const [health, setHealth] = useState(initialDraft.health ?? '');
   const [price, setPrice] = useState(initialDraft.price ?? '');
+  const [manualPriceOffset, setManualPriceOffset] = useState(0);
 
   useEffect(() => {
     if (!isOpen) {
       return;
     }
-
     setName(initialDraft.name ?? '');
     setCategory(initialDraft.category ?? 'armored_vehicles');
     setAttack(initialDraft.attack ?? '');
     setDefense(initialDraft.defense ?? '');
     setHealth(initialDraft.health ?? '');
     setPrice(initialDraft.price ?? '');
+    setManualPriceOffset(0);
   }, [initialDraft.attack, initialDraft.category, initialDraft.defense, initialDraft.health, initialDraft.name, initialDraft.price, isOpen]);
 
   const selectedCategory = useMemo(() => {
@@ -53,27 +33,51 @@ function MarketWeaponModal({ isOpen, initialDraft, isSaving, errorMessage, onClo
     if (!isOpen || !selectedCategory) {
       return;
     }
-
     setAttack((previous) => resolveNormalizedRangeValue(previous, selectedCategory.limits.attack));
     setDefense((previous) => resolveNormalizedRangeValue(previous, selectedCategory.limits.defense));
     setHealth((previous) => resolveNormalizedRangeValue(previous, selectedCategory.limits.health));
-    setPrice((previous) => resolveNormalizedRangeValue(previous, selectedCategory.limits.price));
+    setManualPriceOffset(0);
   }, [isOpen, selectedCategory]);
+
+  const autoPriceBase = useMemo(() => resolveAutoMarketWeaponPrice({ attack, defense, health }, selectedCategory?.limits), [
+    attack,
+    defense,
+    health,
+    selectedCategory
+  ]);
+
+  useEffect(() => {
+    if (!isOpen || !selectedCategory) {
+      return;
+    }
+    const resolvedPrice = resolveNormalizedRangeValue(autoPriceBase + manualPriceOffset, selectedCategory.limits.price);
+    setPrice((previous) => {
+      const normalizedPrevious = resolveNormalizedRangeValue(previous, selectedCategory.limits.price);
+      return normalizedPrevious === resolvedPrice ? normalizedPrevious : resolvedPrice;
+    });
+  }, [autoPriceBase, isOpen, manualPriceOffset, selectedCategory]);
 
   const handleFillRecommendedValues = () => {
     if (!selectedCategory) {
       return;
     }
-
     setAttack(resolveAverageValue(selectedCategory.limits.attack.min, selectedCategory.limits.attack.max));
     setDefense(resolveAverageValue(selectedCategory.limits.defense.min, selectedCategory.limits.defense.max));
     setHealth(resolveAverageValue(selectedCategory.limits.health.min, selectedCategory.limits.health.max));
-    setPrice(resolveAverageValue(selectedCategory.limits.price.min, selectedCategory.limits.price.max));
+    setManualPriceOffset(0);
+  };
+
+  const handlePriceChange = (nextPriceValue) => {
+    if (!selectedCategory) {
+      return;
+    }
+    const normalizedPrice = resolveNormalizedRangeValue(nextPriceValue, selectedCategory.limits.price);
+    setPrice(normalizedPrice);
+    setManualPriceOffset(normalizedPrice - autoPriceBase);
   };
 
   const handleSubmit = (event) => {
     event.preventDefault();
-
     onSubmit({
       name: name.trim(),
       category,
@@ -103,7 +107,6 @@ function MarketWeaponModal({ isOpen, initialDraft, isSaving, errorMessage, onClo
             Zatvori
           </button>
         </div>
-
         <form className="simulation-form market-form" onSubmit={handleSubmit}>
           <section className="market-form-section">
             <h3>Osnovni podaci</h3>
@@ -118,7 +121,6 @@ function MarketWeaponModal({ isOpen, initialDraft, isSaving, errorMessage, onClo
                   required
                 />
               </label>
-
               <label>
                 Kategorija
                 <select value={category} onChange={(event) => setCategory(event.target.value)}>
@@ -131,7 +133,6 @@ function MarketWeaponModal({ isOpen, initialDraft, isSaving, errorMessage, onClo
               </label>
             </div>
           </section>
-
           <section className="market-form-section">
             <div className="market-section-header">
               <h3>Parametri</h3>
@@ -139,7 +140,6 @@ function MarketWeaponModal({ isOpen, initialDraft, isSaving, errorMessage, onClo
                 Popuni srednje vrednosti
               </button>
             </div>
-
             <div className="market-ranges-grid">
               <MarketRangeField
                 label="ATK"
@@ -168,16 +168,21 @@ function MarketWeaponModal({ isOpen, initialDraft, isSaving, errorMessage, onClo
               <MarketRangeField
                 label="CENA (EUR)"
                 value={price}
-                onChange={setPrice}
+                onChange={handlePriceChange}
                 min={selectedCategory.limits.price.min}
                 max={selectedCategory.limits.price.max}
                 step={100}
               />
             </div>
+            <p className="muted-text market-price-hint">
+              Auto cena: <strong>{Number(autoPriceBase).toLocaleString('sr-RS')} EUR</strong>. Rucna korekcija:{' '}
+              <strong>
+                {manualPriceOffset >= 0 ? '+' : ''}
+                {Number(manualPriceOffset).toLocaleString('sr-RS')} EUR
+              </strong>.
+            </p>
           </section>
-
           {errorMessage ? <p className="form-message error">{errorMessage}</p> : null}
-
           <div className="form-actions">
             <button type="submit" className="button primary" disabled={isSaving}>
               {isSaving ? 'Cuvanje...' : 'Kreiraj naoruzanje'}

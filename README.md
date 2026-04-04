@@ -32,9 +32,12 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   - prikazom teritorije kao km² (superscript)
   - poenima drzava izracunatim kao zbir poena svih njihovih vojski
   - klikom na "Sledeci potez" koji:
-    - uvecava budzet svake drzave za 10 * broj teritorija
-    - degradira performanse svih kupljenih stackova naoruzanja za 10% (ATK/DEF/HELTH)
-    - degradira performanse i cenu market naoruzanja za 5%
+    - uvecava budzet svake drzave za 2 * broj teritorija
+    - primenjuje doprinos clanica ka konfederaciji prema procentu (na budzet dobijen u tom potezu)
+    - naplacuje po jednu aktivnu kreditnu ratu (duznik -> poverilac) za svaki otvoren kredit
+    - degradira performanse svih kupljenih stackova naoruzanja za 5% (ATK/DEF/HELTH)
+    - degradira performanse market naoruzanja za 5% (ATK/DEF/HELTH) i cenu za 2.5%
+    - pri prelazu godine primenjuje i godisnju starosnu degradaciju po pravilima REQ-009
     - pomera datum simulacije za 3 meseca unapred
 - Racunanje poena (REQ-018):
   - poeni jedinice naoruzanja: `(ATK + DEF + HELTH) / 3`
@@ -42,13 +45,24 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   - poeni drzave: zbir poena svih vojski te drzave
 - Stranica "Drzave u simulaciji" (`/simulations/:simulationId/states`) sa:
   - dugmetom "Kreiraj drzavu" i iskacucim prozorom
+  - toolbar metrikama (ukupno drzava, broj konfederacija, broj clanica)
   - izborom tipa drzave (obicna drzava ili konfederacija)
   - tabelarnim prikazom svih drzava i konfederacija
+  - stilom kartice i tabele uskladjenim sa stranicom "Vojske"
   - sortiranjem po svim kolonama tabele
   - kolonama za kategorije naoruzanja (oklopna vozila, artiljerija, tenkovi, PVO, helikopteri, avioni)
-  - vizuelnim isticanjem konfederacija i drzava clanica konfederacije
+  - vizuelnim tagovima konfederacija i drzava clanica konfederacije
+  - kod konfederacije, tag prikazuje tekst "Konfederacija"
+  - kod clanica, tag prikazuje naziv konfederacije kojoj drzava pripada
+  - svaka konfederacija ima svoju boju taga, a istu boju koriste i tagovi svih njenih clanica
+  - istim stilom bojenja redova za obicne drzave, konfederacije i clanice
+  - modalom za transfer budzeta izmedju drzava (bespovratno ili kredit)
+  - kreditnim transferima sa kamatom i brojem rata koji se automatski vracaju kroz naredne poteze
+  - panelom za pregled aktivnih i zatvorenih transfera/kredita
   - klikom na red za uredjivanje podataka drzave kroz modal
   - uredjivanjem naziva svake drzave
+  - opcijom "Obrisi drzavu" u edit modalu
+  - brisanjem dozvoljenim samo ako drzava nema vojske i nema teritorije
   - za konfederacije: dodavanje/uklanjanje clanica i procenat budzeta po potezu za svaku clanicu
   - pravilom da jedna drzava ne moze biti clanica dve konfederacije
 - Stranica "Vojske" (`/simulations/:simulationId/armies`) sa:
@@ -91,6 +105,8 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   - sortiranjem po svim kolonama (naziv, kategorija, ATK, DEF, HELTH, CENA, broj prodatih primeraka i datum postavljanja)
   - dugmetom "Kreiraj naoruzanje" koje otvara iskacuci prozor
   - refaktorisanim modalom sa sekcijama forme i klizacima za ATK/DEF/HELTH/CENA
+  - automatskim izracunavanjem cene u realnom vremenu pri promeni ATK/DEF/HELTH
+  - mogucnoscu rucne korekcije cene preko auto-izracunate vrednosti
   - modalnim unosom novog naoruzanja (naziv, kategorija, ATK, DEF, HELTH, CENA)
   - backend validacijom opsega parametara po kategoriji iz REQ-016
   - cuvanjem i prikazom datuma postavljanja i broja prodatih primeraka svake stavke na market (broj prodatih primeraka se vodi automatski kroz kupovinu)
@@ -137,6 +153,8 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
 - `POST /api/simulations` - kreiranje simulacije
 - `POST /api/simulations/:simulationId/states` - dodavanje nove drzave (obicna ili konfederacija)
 - `PATCH /api/simulations/:simulationId/states/:stateId` - izmena postojece drzave
+- `DELETE /api/simulations/:simulationId/states/:stateId` - brisanje drzave (samo bez vojski i bez teritorije)
+- `POST /api/simulations/:simulationId/state-budget-transfers` - transfer budzeta izmedju drzava (grant ili kredit)
 - `POST /api/simulations/:simulationId/armies` - dodavanje nove vojske
 - `GET /api/simulations/:simulationId/armies/:armyId` - detalji konkretne vojske, grupa i stackova
 - `POST /api/simulations/:simulationId/armies/:armyId/groups` - kreiranje grupe/jedinice u vojsci

@@ -98,7 +98,7 @@
 
 - id: REQ-SW-011
   name: Stranica "Drzave u simulaciji" sa tabelom i modalnim uredjivanjem
-  status: Finished
+  status: In Review
   refines: REQ-010
   description: >
     Implementirati stranicu /simulations/:simulationId/states sa dugmetom
@@ -107,13 +107,21 @@
     prikazanim kolonama, prikazom kolona vojnih kategorija (oklopna vozila,
     artiljerija, tenkovi, PVO, helikopteri i avioni), vizuelnim oznakama za
     konfederacije i clanice, kao i klik-za-uredjivanje kroz modal gde je za
-    svaku drzavu moguce menjati naziv. Dodavanje nove obicne drzave tokom
-    simulacije kreira zapis sa podrazumevanim vrednostima budzeta 0,
-    teritorije 0 km^2 i poena 0.
+    svaku drzavu moguce menjati naziv. Kod clanica konfederacije umesto
+    generickog taga "Clanica" prikazivati naziv konfederacije kojoj pripadaju,
+    dok kod same konfederacije tag treba da prikazuje tekst "Konfederacija".
+    Svaka konfederacija mora imati sopstvenu boju taga, a isti taj ton treba
+    koristiti i za tagove svih njenih clanica. U edit modalu drzave mora
+    postojati opcija za brisanje drzave, uz backend pravilo da je brisanje
+    dozvoljeno samo ako drzava nema nijednu vojsku i nema teritorije.
+    Vizuelni raspored stranice drzava treba da bude uskladjen sa stranicom
+    vojski (toolbar metrika + tabela istog stila). Dodavanje nove obicne
+    drzave tokom simulacije kreira zapis sa podrazumevanim vrednostima
+    budzeta 0, teritorije 0 km^2 i poena 0.
 
 - id: REQ-SW-012
   name: Konfederacije i pravila clanstva drzava
-  status: Finished
+  status: In Review
   refines: REQ-011
   description: >
     Prosiriti backend model simulacije tako da podrzi konfederacije i njihove
@@ -121,7 +129,9 @@
     koji svaka clanica daje konfederaciji po potezu. Omoguciti kreiranje i
     izmenu clanica konfederacije kroz API, uz validaciju da jedna drzava ne moze
     biti clanica dve konfederacije istovremeno i da konfederacija ne moze biti
-    clanica druge konfederacije.
+    clanica druge konfederacije. Tokom obrade sledeceg poteza konfederacija mora
+    dobiti od svake clanice tacno procenat budzeta koji je ta clanica dobila u
+    tom potezu na osnovu teritorija (ne procenat ukupnog budzeta clanice).
 
 - id: REQ-SW-013
   name: Stranica "Vojni market" kao katalog naoruzanja
@@ -139,7 +149,7 @@
 
 - id: REQ-SW-014
   name: Modalno kreiranje novog naoruzanja sa validacijama kategorije
-  status: Finished
+  status: In Review
   refines: REQ-016
   description: >
     Implementirati dugme "Kreiraj naoruzanje" koje otvara modal na stranici
@@ -147,6 +157,9 @@
     Modal treba da ima unapredjen UX kroz sekcije forme i klizace za numericke
     parametre, sa ogranicenjima opsega direktno na samim poljima (min/max/step)
     prema izabranoj kategoriji, bez oslanjanja na opisna ogranicenja u tekstu.
+    CENA mora da se automatski preracunava u realnom vremenu pri promeni
+    klizaca ATK/DEF/HELTH, uz mogucnost rucne korekcije cene koja se cuva kao
+    korekcioni pomak preko automatski izracunate vrednosti.
     Backend mora validirati opsege i sacuvati novi zapis sa datumom postavljanja
     na market, dok se broj prodatih primeraka inicijalno postavlja na 0 i vodi
     automatski kroz kupovinu.
@@ -228,15 +241,18 @@
 
 - id: REQ-SW-020
   name: Sledeci potez simulacije kroz API i UI akciju
-  status: Finished
+  status: In Review
   refines: REQ-007
   description: >
     Implementirati backend endpoint POST /api/simulations/:simulationId/next-turn
     i frontend akciju dugmeta "Sledeci potez" na pocetnoj stranici simulacije.
-    Svaki potez mora da: uveca budzet drzava za 10 * broj njihovih teritorija,
-    degradira performanse kupljenog naoruzanja u vojskama za 10% (ATK/DEF/HELTH),
-    degradira market naoruzanje i cenu za 5% (ATK/DEF/HELTH/CENA), kao i da
-    pomeri datum simulacije unapred za 3 meseca uz pravilno prelivanje godine.
+    Svaki potez mora da: uveca budzet drzava za 2 * broj njihovih teritorija,
+    primeni transfer budzeta clanica ka konfederaciji prema procentima
+    clanstva (na deo budzeta dobijen u tom potezu), degradira performanse
+    kupljenog naoruzanja u vojskama za 5% (ATK/DEF/HELTH), degradira market
+    naoruzanje za 5% (ATK/DEF/HELTH) i cenu market naoruzanja za 2.5% (CENA),
+    obradi aktivne kreditne rate medjudrzavnih zajmova i da pomeri datum
+    simulacije unapred za 3 meseca uz pravilno prelivanje godine.
 
 - id: REQ-SW-021
   name: Racunanje poena za naoruzanje, vojske i drzave
@@ -274,3 +290,30 @@
     kupovine za svaki stack, koristeci vrednost purchaseYear iz backend modela.
     Ako godina nije dostupna, UI treba da prikaze oznaku "N/A" umesto praznog
     polja.
+
+- id: REQ-SW-024
+  name: Godisnja starosna degradacija naoruzanja
+  status: In Review
+  refines: REQ-009
+  description: >
+    Sledeci potez mora da primeni i godisnju starosnu degradaciju pri prelazu
+    godine u simulaciji: za kupljeno naoruzanje u vojskama, starije od 10 godina
+    umanjenje performansi 10% godisnje, a starije od 20 godina 25% godisnje.
+    Za naoruzanje na marketu godisnja degradacija performansi je 5% do 20 godina
+    starosti i 10% za starost preko 20 godina. Godina kupovine stacka mora biti
+    preuzeta iz trenutne godine simulacije u trenutku kupovine, a ne iz pocetne
+    godine simulacije.
+
+- id: REQ-SW-025
+  name: Medjudrzavni transfer budzeta (bespovratno i kredit)
+  status: In Review
+  refines: REQ-010
+  description: >
+    Na stranici /simulations/:simulationId/states omoguciti transfer budzeta
+    izmedju drzava kroz dva rezima: bespovratni transfer i kreditni transfer.
+    Za bespovratni rezim odmah prebaciti iznos sa budzeta posiljaoca na budzet
+    primaoca. Za kreditni rezim odmah prebaciti glavnicu, sacuvati kredit sa
+    kamatom i definisanim brojem rata, a zatim u svakom narednom potezu
+    automatski naplatiti po jednu ratu sa budzeta duznika ka poveriocu dok se
+    kredit ne zatvori. UI mora omoguciti unos transfera i pregled statusa
+    aktivnih/zatvorenih kredita.

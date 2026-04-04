@@ -1,0 +1,75 @@
+.states-hero-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.state-transfer-modal-card {
+  width: min(1040px, calc(100% - 1rem));
+}
+
+.transfer-form-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.transfer-credit-preview {
+  border: 1px solid #466753;
+  border-radius: 0.6rem;
+  background: rgba(21, 33, 27, 0.5);
+  padding: 0.75rem 0.8rem;
+  display: grid;
+  gap: 0.35rem;
+}
+
+.transfer-credit-preview p {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+.states-transfers-card {
+  display: grid;
+  gap: 0.8rem;
+}
+
+.states-transfers-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.7rem;
+}
+
+.states-transfers-header h3,
+.states-transfers-header p {
+  margin: 0;
+}
+
+.states-transfers-table-wrap {
+  overflow: auto;
+  border-radius: 0.65rem;
+  border: 1px solid rgba(79, 120, 95, 0.42);
+}
+
+.states-transfers-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 900px;
+}
+
+.states-transfers-table th,
+.states-transfers-table td {
+  border-bottom: 1px solid rgba(74, 108, 89, 0.45);
+  padding: 0.54rem 0.5rem;
+  text-align: left;
+  font-size: 0.86rem;
+  white-space: nowrap;
+}
+
+.states-transfers-table th {
+  text-transform: uppercase;
+  letter-spacing: 0.03rem;
+  color: var(--text-secondary);
+}
+
+.states-transfers-table tbody tr:last-child td {
+  border-bottom: none;
+}

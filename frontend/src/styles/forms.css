@@ -75,6 +75,16 @@ select:focus {
   background-color: #37684f;
 }
 
+.button.danger {
+  color: #fbe7e7;
+  background-color: #7a3b3b;
+  border-color: #9a4c4c;
+}
+
+.button.danger:hover:not(:disabled) {
+  background-color: #8c4747;
+}
+
 .button.ghost {
   color: var(--text-secondary);
   border-color: var(--border);
@@ -111,6 +121,10 @@ select:focus {
 .form-actions {
   display: flex;
   justify-content: flex-end;
+}
+
+.state-form-actions {
+  justify-content: space-between;
 }
 
 .form-message {

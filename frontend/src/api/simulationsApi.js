@@ -1,7 +1,6 @@
 const runtimeHost = globalThis.location?.hostname ?? 'localhost';
 const runtimeApiUrl = `http://${runtimeHost}:3001/api`;
 const API_BASE_URL = import.meta.env.VITE_API_URL ?? runtimeApiUrl;
-
 async function parseApiResponse(response, fallbackMessage, options = {}) {
   const responseText = await response.text();
   let responseBody = null;
@@ -13,16 +12,14 @@ async function parseApiResponse(response, fallbackMessage, options = {}) {
   }
 
   if (!response.ok) {
-    if (response.status === 404 && options.missingEndpointHint) {
+    if (response.status === 404 && options.missingEndpointHint && !responseBody?.message) {
       throw new Error(options.missingEndpointHint);
     }
 
     throw new Error(responseBody?.message ?? `${fallbackMessage} (HTTP ${response.status})`);
   }
-
   return responseBody?.data;
 }
-
 function normalizeStatePayload(stateDraft) {
   return {
     name: stateDraft.name?.trim(),
@@ -30,28 +27,34 @@ function normalizeStatePayload(stateDraft) {
     territoryKm2: Number(stateDraft.territoryKm2)
   };
 }
-
 function normalizeConfederationMemberPayload(memberDraft) {
   return {
     stateId: Number(memberDraft.stateId),
     contributionPercent: Number(memberDraft.contributionPercent)
   };
 }
-
 function normalizeArmyPayload(armyDraft) {
   return {
     name: armyDraft.name?.trim(),
     stateId: Number(armyDraft.stateId)
   };
 }
-
+function normalizeStateBudgetTransferPayload(transferDraft) {
+  return {
+    fromStateId: Number(transferDraft.fromStateId),
+    toStateId: Number(transferDraft.toStateId),
+    mode: transferDraft.mode,
+    amount: Number(transferDraft.amount),
+    interestPercent: Number(transferDraft.interestPercent),
+    installmentCount: Number(transferDraft.installmentCount)
+  };
+}
 export async function createSimulation(payload) {
   const normalizedPayload = {
     name: payload.name?.trim(),
     startYear: Number(payload.startYear),
     states: payload.states.map(normalizeStatePayload)
   };
-
   const response = await fetch(`${API_BASE_URL}/simulations`, {
     method: 'POST',
     headers: {
@@ -62,17 +65,14 @@ export async function createSimulation(payload) {
 
   return parseApiResponse(response, 'Doslo je do greske prilikom cuvanja simulacije.');
 }
-
 export async function fetchSimulations() {
   const response = await fetch(`${API_BASE_URL}/simulations`);
   return parseApiResponse(response, 'Lista simulacija trenutno nije dostupna.');
 }
-
 export async function fetchSimulationById(simulationId) {
   const response = await fetch(`${API_BASE_URL}/simulations/${simulationId}`);
   return parseApiResponse(response, 'Trazeni podaci simulacije nisu dostupni.');
 }
-
 export async function executeSimulationNextTurn(simulationId) {
   const response = await fetch(`${API_BASE_URL}/simulations/${simulationId}/next-turn`, {
     method: 'POST'
@@ -83,7 +83,6 @@ export async function executeSimulationNextTurn(simulationId) {
       'Endpoint za sledeci potez nije dostupan (404). Proveri da li je backend restartovan na najnovijoj verziji.'
   });
 }
-
 export async function createSimulationState(simulationId, payload) {
   const normalizedPayload = {
     name: payload.name?.trim(),
@@ -104,7 +103,6 @@ export async function createSimulationState(simulationId, payload) {
       'Endpoint za kreiranje drzave nije dostupan (404). Proveri da li je backend restartovan na najnovijoj verziji.'
   });
 }
-
 export async function updateSimulationState(simulationId, stateId, payload) {
   const normalizedPayload = {
     name: payload.name?.trim(),
@@ -124,7 +122,30 @@ export async function updateSimulationState(simulationId, stateId, payload) {
       'Endpoint za izmenu drzave nije dostupan (404). Proveri da li je backend restartovan na najnovijoj verziji.'
   });
 }
+export async function deleteSimulationState(simulationId, stateId) {
+  const response = await fetch(`${API_BASE_URL}/simulations/${simulationId}/states/${stateId}`, {
+    method: 'DELETE'
+  });
 
+  return parseApiResponse(response, 'Doslo je do greske prilikom brisanja drzave.', {
+    missingEndpointHint:
+      'Endpoint za brisanje drzave nije dostupan (404). Proveri da li je backend restartovan na najnovijoj verziji.'
+  });
+}
+export async function createSimulationStateBudgetTransfer(simulationId, payload) {
+  const response = await fetch(`${API_BASE_URL}/simulations/${simulationId}/state-budget-transfers`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify(normalizeStateBudgetTransferPayload(payload))
+  });
+
+  return parseApiResponse(response, 'Doslo je do greske prilikom transfera budzeta izmedju drzava.', {
+    missingEndpointHint:
+      'Endpoint za transfere budzeta nije dostupan (404). Proveri da li je backend restartovan na najnovijoj verziji.'
+  });
+}
 export async function createSimulationMarketWeapon(simulationId, payload) {
   const normalizedPayload = {
     name: payload.name?.trim(),
@@ -148,7 +169,6 @@ export async function createSimulationMarketWeapon(simulationId, payload) {
       'Endpoint za vojni market nije dostupan (404). Proveri da li je backend restartovan na najnovijoj verziji.'
   });
 }
-
 export async function createSimulationArmy(simulationId, payload) {
   const response = await fetch(`${API_BASE_URL}/simulations/${simulationId}/armies`, {
     method: 'POST',
@@ -160,9 +180,7 @@ export async function createSimulationArmy(simulationId, payload) {
 
   return parseApiResponse(response, 'Doslo je do greske prilikom kreiranja vojske.');
 }
-
 export async function fetchSimulationArmyById(simulationId, armyId) {
   const response = await fetch(`${API_BASE_URL}/simulations/${simulationId}/armies/${armyId}`);
-
   return parseApiResponse(response, 'Trazeni podaci vojske nisu dostupni.');
 }

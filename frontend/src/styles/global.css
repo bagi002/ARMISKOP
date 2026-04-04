@@ -6,6 +6,7 @@
 @import './simulation-sidebar.css';
 @import './simulation-home.css';
 @import './simulation-states.css';
+@import './simulation-state-transfers.css';
 @import './simulation-armies.css';
 @import './simulation-army-tree.css';
 @import './simulation-market.css';

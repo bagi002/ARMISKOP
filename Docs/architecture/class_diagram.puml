@@ -41,6 +41,7 @@ class SimulationStatesPage {
   +handleSortChange(columnKey)
   +handleCreateSubmit(draft)
   +handleEditSubmit(draft)
+  +handleDeleteSubmit()
 }
 
 class SimulationArmiesPage {
@@ -150,6 +151,7 @@ class SimulationMarketPage {
 }
 
 class SimulationStatesView {
+  +renderMembershipToolbar()
   +renderStatesTable()
   +renderCreateModal()
   +renderEditModal()
@@ -170,7 +172,8 @@ class SimulationStatesTable {
   +renderSortableHeaders()
   +renderStateRows()
   +renderMilitaryCategoryColumns()
-  +renderConfederationHighlight()
+  +buildConfederationTagStyleMap(states)
+  +resolveConfederationTagStyle(state)
 }
 
 class SimulationArmiesTable {
@@ -188,6 +191,18 @@ class StateEditorModal {
   +renderStateTypeSelector()
   +renderConfederationMembersEditor()
   +submitStateDraft()
+  +submitStateDelete()
+}
+
+class StateBudgetTransferModal {
+  +renderTransferForm()
+  +renderCreditPreview()
+  +submitTransferDraft()
+}
+
+class StateBudgetTransfersPanel {
+  +renderTransfersTable()
+  +resolveCreditStatusLabel(transfer)
 }
 
 class ArmyEditorModal {
@@ -198,6 +213,8 @@ class ArmyEditorModal {
 class MarketWeaponModal {
   +renderCategorySelector()
   +renderAttributesForm()
+  +resolveAutoPriceBase(attack, defense, health)
+  +handlePriceChange(value)
   +handleFillRecommendedValues()
   +submitWeaponDraft()
 }
@@ -222,6 +239,8 @@ class SimulationsApi {
   +executeSimulationNextTurn(simulationId)
   +createSimulationState(simulationId, payload)
   +updateSimulationState(simulationId, stateId, payload)
+  +deleteSimulationState(simulationId, stateId)
+  +createSimulationStateBudgetTransfer(simulationId, payload)
   +createSimulationArmy(simulationId, payload)
   +fetchSimulationArmyById(simulationId, armyId)
   +createSimulationMarketWeapon(simulationId, payload)
@@ -247,6 +266,12 @@ class SimulationController {
 class SimulationStateController {
   +createState(req, res)
   +updateState(req, res)
+  +deleteState(req, res)
+  -resolveStatusCode(message)
+}
+
+class SimulationStateBudgetTransferController {
+  +createStateBudgetTransfer(req, res)
   -resolveStatusCode(message)
 }
 
@@ -280,13 +305,33 @@ class SimulationTurnRepository {
   +executeSimulationNextTurn(simulationId)
   -findSimulationTimelineRow(simulationId)
   -resolveNextDate(currentYear, currentMonth)
+  -updateSimulationTimeline(simulationId, nextYear, nextMonth)
+}
+
+class SimulationTurnMutationsRepository {
+  +applyTurnStateBudgetMutations(simulationId)
+  +applyTurnDegradationMutations(simulationId)
+}
+
+class SimulationTurnCreditMutationsRepository {
+  +applyCreditInstallmentRepayments(simulationId)
+}
+
+class SimulationTurnAgingMutationsRepository {
+  +applyYearlyAgingDegradationMutations(simulationId, nextYear)
 }
 
 class SimulationStateService {
   +createSimulationStateRecord(simulationIdValue, payload)
   +updateSimulationStateRecord(simulationIdValue, stateIdValue, payload)
+  +deleteSimulationStateRecord(simulationIdValue, stateIdValue)
   -normalizeStatePayload(payload)
   -normalizeMemberBudgets(memberBudgets)
+}
+
+class SimulationStateBudgetTransferService {
+  +createSimulationStateBudgetTransferRecord(simulationIdValue, payload)
+  -normalizeTransferPayload(payload)
 }
 
 class SimulationArmyService {
@@ -320,8 +365,24 @@ class SimulationRepository {
 class SimulationStateRepository {
   +createSimulationState(simulationId, payload)
   +updateSimulationState(simulationId, stateId, payload)
-  -validateConfederationMembers(simulationId, confederationStateId, memberBudgets)
-  -replaceConfederationMembers(simulationId, confederationStateId, memberBudgets)
+  +deleteSimulationState(simulationId, stateId)
+}
+
+class SimulationStateBudgetTransferRepository {
+  +createSimulationStateBudgetTransfer(simulationId, payload)
+  -applyTransferBudgets(simulationId, fromStateId, toStateId, amount)
+  -resolveCreditRepaymentPlan(amount, interestPercent, installmentCount)
+}
+
+class SimulationStateBudgetTransferReadRepository {
+  +listSimulationStateBudgetTransferRows(simulationId)
+}
+
+class SimulationStateSharedRepository {
+  +ensureSimulationExists(simulationId)
+  +getStateInSimulation(simulationId, stateId)
+  +getStateDeletionSnapshot(simulationId, stateId)
+  +replaceConfederationMembers(simulationId, confederationStateId, memberBudgets)
 }
 
 class SimulationArmyRepository {
@@ -373,6 +434,7 @@ class SimulationArmyStructureSharedRepository {
   +ensureArmyInSimulation(simulationId, armyId)
   +ensureArmyGroupInSimulation(simulationId, armyId, groupId)
   +findArmyWeaponStackRow(simulationId, armyId, stackId)
+  +findSimulationCurrentYear(simulationId)
 }
 
 class SimulationArmyStructureWriteHelpers {
@@ -386,11 +448,15 @@ class SimulationMarketRepository {
 }
 
 class SimulationModel {
-  +normalizeSimulationRow(row, states, marketWeapons, armies)
+  +normalizeSimulationRow(row, states, marketWeapons, armies, stateBudgetTransfers)
   +normalizeStateRow(row)
   +enrichStatesWithConfederations(states, membershipRows)
   +enrichStatesWithArmyStats(states, armies)
   +calculateStatePoints(budgetEur, territoryKm2)
+}
+
+class StateBudgetTransferModel {
+  +normalizeStateBudgetTransferRow(row)
 }
 
 class ArmyModel {
@@ -417,6 +483,11 @@ class SimulationStatesUiUtils {
   +createEditStateDraft(state)
 }
 
+class StateBudgetTransfersUiUtils {
+  +createEmptyStateBudgetTransferDraft(states)
+  +validateStateBudgetTransferDraft(draft)
+}
+
 class SimulationArmiesUiUtils {
   +resolveArmiesSortableValue(army, key)
   +validateArmyDraft(draft)
@@ -427,6 +498,12 @@ class SimulationMarketUiUtils {
   +resolveMarketSortableValue(weapon, key)
   +validateMarketWeaponDraft(draft)
   +createEmptyMarketWeaponDraft()
+}
+
+class MarketWeaponModalUi {
+  +resolveAverageValue(min, max)
+  +resolveNormalizedRangeValue(rawValue, range)
+  +resolveAutoMarketWeaponPrice(stats, limits)
 }
 
 class SimulationArmyDetailsUiUtils {
@@ -485,11 +562,15 @@ SimulationStatesView --> SimulationStatesTable
 SimulationArmiesView --> SimulationArmiesTable
 SimulationMarketView --> SimulationMarketTable
 SimulationStatesView --> StateEditorModal
+SimulationStatesView --> StateBudgetTransferModal
+SimulationStatesView --> StateBudgetTransfersPanel
 SimulationArmiesView --> ArmyEditorModal
 SimulationMarketView --> MarketWeaponModal
+MarketWeaponModal --> MarketWeaponModalUi
 SimulationHomePage --> TopStatesPanel
 CreateSimulationPage --> StateFieldset
 SimulationStatesPage --> SimulationStatesUiUtils
+SimulationStatesView --> StateBudgetTransfersUiUtils
 SimulationArmiesPage --> SimulationArmiesUiUtils
 SimulationMarketPage --> SimulationMarketUiUtils
 SimulationArmyDetailsView --> SimulationArmyDetailsUiUtils
@@ -498,30 +579,39 @@ CreateSimulationPage --> SimulationsApi
 SimulationsListPage --> SimulationsApi
 SimulationHomePage --> SimulationsApi
 SimulationStatesPage --> SimulationsApi
+SimulationStatesView --> SimulationsApi
 SimulationArmiesPage --> SimulationsApi
 SimulationArmyDetailsPage --> SimulationsApi
 SimulationArmyMutationHandlers --> ArmyStructureApi
 SimulationMarketPage --> SimulationsApi
 SimulationsApi --> SimulationController
 SimulationsApi --> SimulationStateController
+SimulationsApi --> SimulationStateBudgetTransferController
 SimulationsApi --> SimulationArmyController
 SimulationsApi --> SimulationMarketController
 ArmyStructureApi --> SimulationArmyController
 SimulationController --> SimulationService
 SimulationStateController --> SimulationStateService
+SimulationStateBudgetTransferController --> SimulationStateBudgetTransferService
 SimulationArmyController --> SimulationArmyService
 SimulationArmyController --> SimulationArmyStructureService
 SimulationMarketController --> SimulationMarketService
 SimulationController --> CorsPolicy
 SimulationStateService --> SimulationStateRepository
+SimulationStateBudgetTransferService --> SimulationStateBudgetTransferRepository
 SimulationArmyService --> SimulationArmyRepository
 SimulationArmyStructureService --> SimulationArmyStructureReadRepository
 SimulationArmyStructureService --> SimulationArmyStructureGroupRepository
 SimulationArmyStructureService --> SimulationArmyStructureWeaponRepository
 SimulationService --> SimulationRepository
 SimulationService --> SimulationTurnRepository
+SimulationTurnRepository --> SimulationTurnMutationsRepository
+SimulationTurnMutationsRepository --> SimulationTurnCreditMutationsRepository
+SimulationTurnRepository --> SimulationTurnAgingMutationsRepository
 SimulationMarketService --> SimulationMarketRepository
 SimulationRepository --> SimulationModel
+SimulationRepository --> StateBudgetTransferModel
+SimulationRepository --> SimulationStateBudgetTransferReadRepository
 SimulationRepository --> ArmyModel
 SimulationRepository --> MarketWeaponModel
 SimulationTurnRepository --> SimulationRepository
@@ -529,7 +619,14 @@ SimulationArmyStructureReadRepository --> ArmyStructureModel
 SimulationArmyStructureReadRepository --> ArmyWeaponStackModel
 SimulationRepository --> Database
 SimulationTurnRepository --> Database
+SimulationTurnMutationsRepository --> Database
+SimulationTurnCreditMutationsRepository --> Database
+SimulationTurnAgingMutationsRepository --> Database
 SimulationStateRepository --> SimulationRepository
+SimulationStateRepository --> SimulationStateSharedRepository
+SimulationStateBudgetTransferRepository --> SimulationStateSharedRepository
+SimulationStateBudgetTransferRepository --> SimulationRepository
+SimulationStateBudgetTransferReadRepository --> Database
 SimulationArmyRepository --> SimulationRepository
 SimulationArmyStructureGroupRepository --> SimulationArmyStructureSharedRepository
 SimulationArmyStructureWeaponRepository --> SimulationArmyStructureWeaponPurchaseRepository
@@ -551,6 +648,8 @@ SimulationArmyStructureDistributionRepository --> SimulationArmyStructureSharedR
 SimulationArmyStructureDistributionRepository --> SimulationArmyStructureWriteHelpers
 SimulationMarketRepository --> SimulationRepository
 SimulationStateRepository --> Database
+SimulationStateBudgetTransferRepository --> Database
+SimulationStateSharedRepository --> Database
 SimulationArmyRepository --> Database
 SimulationArmyStructureSharedRepository --> Database
 SimulationArmyStructureGroupRepository --> Database

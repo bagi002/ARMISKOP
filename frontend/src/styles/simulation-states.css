@@ -10,6 +10,21 @@
   flex-wrap: wrap;
 }
 
+.states-legend p {
+  margin: 0;
+}
+
+.states-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.85rem;
+  flex-wrap: wrap;
+}
+
+.states-toolbar p {
+  margin: 0;
+}
+
 .state-badge {
   border: 1px solid transparent;
   border-radius: 999px;
@@ -25,6 +40,12 @@
   color: #cfe0ff;
 }
 
+.state-badge.confederation-affiliation {
+  border-color: var(--state-badge-border, #688fc0);
+  background: var(--state-badge-bg, rgba(85, 128, 183, 0.2));
+  color: var(--state-badge-text, #cfe0ff);
+}
+
 .state-badge.member {
   border-color: #7d6a2f;
   background: rgba(111, 92, 40, 0.2);
@@ -32,14 +53,16 @@
 }
 
 .states-table-wrap {
-  overflow: visible;
+  overflow: auto;
+  border-radius: 0.7rem;
+  border: 1px solid rgba(86, 129, 105, 0.35);
 }
 
 .states-table {
   width: 100%;
   border-collapse: collapse;
-  min-width: 0;
-  table-layout: fixed;
+  min-width: 1180px;
+  background: linear-gradient(180deg, rgba(20, 30, 27, 0.7), rgba(11, 17, 15, 0.8));
 }
 
 .states-table th,
@@ -55,7 +78,9 @@
 
 .states-table th {
   color: var(--text-secondary);
-  font-size: 0.88rem;
+  font-size: 0.86rem;
+  letter-spacing: 0.03rem;
+  text-transform: uppercase;
 }
 
 .states-table td {
@@ -100,39 +125,16 @@
   background: rgba(58, 86, 70, 0.3);
 }
 
-.confederation-row {
-  background: rgba(44, 66, 95, 0.22);
-}
-
-.member-state-row {
-  background: rgba(84, 70, 28, 0.18);
-}
-
 .state-name-cell {
+  display: grid;
+  gap: 0.34rem;
+}
+
+.state-name-main {
   display: flex;
   align-items: center;
   gap: 0.4rem;
   flex-wrap: wrap;
-}
-
-.members-inline-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem;
-}
-
-.member-pill {
-  border: 1px solid rgba(111, 146, 206, 0.6);
-  border-radius: 999px;
-  padding: 0.15rem 0.45rem;
-  background: rgba(57, 90, 137, 0.25);
-  color: #d4e5ff;
-  white-space: nowrap;
-  font-size: 0.78rem;
-}
-
-.member-of-note {
-  color: #eccf85;
 }
 
 .modal-form-grid {

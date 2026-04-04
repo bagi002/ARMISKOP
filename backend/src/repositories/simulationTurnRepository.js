@@ -1,10 +1,11 @@
 import { all, run } from '../config/database.js';
 import { findSimulationById } from './simulationRepository.js';
-
-const BUDGET_GAIN_PER_TERRITORY = 10;
-const ARMY_STACK_DEGRADATION_FACTOR = 0.9;
-const MARKET_WEAPON_DEGRADATION_FACTOR = 0.95;
-const NEXT_TURN_MONTH_INCREMENT = 3;
+import {
+  applyTurnDegradationMutations,
+  applyTurnStateBudgetMutations,
+  NEXT_TURN_MONTH_INCREMENT
+} from './simulationTurnMutationsRepository.js';
+import { applyYearlyAgingDegradationMutations } from './simulationTurnAgingMutationsRepository.js';
 
 function normalizeYear(value, fallbackValue) {
   const parsedYear = Number(value);
@@ -50,6 +51,17 @@ async function findSimulationTimelineRow(simulationId) {
   return simulationRow ?? null;
 }
 
+async function updateSimulationTimeline(simulationId, nextYear, nextMonth) {
+  await run(
+    `
+      UPDATE simulations
+      SET current_year = ?, current_month = ?
+      WHERE id = ?;
+    `,
+    [nextYear, nextMonth, simulationId]
+  );
+}
+
 async function executeSimulationNextTurn(simulationId) {
   await run('BEGIN TRANSACTION;');
 
@@ -63,55 +75,16 @@ async function executeSimulationNextTurn(simulationId) {
     const currentYear = normalizeYear(simulationRow.current_year, simulationRow.start_year);
     const currentMonth = normalizeMonth(simulationRow.current_month);
     const { nextYear, nextMonth } = resolveNextDate(currentYear, currentMonth);
+    const yearChanged = nextYear > currentYear;
 
-    await run(
-      `
-        UPDATE simulation_states
-        SET starting_budget = starting_budget + (? * territories)
-        WHERE simulation_id = ?;
-      `,
-      [BUDGET_GAIN_PER_TERRITORY, simulationId]
-    );
+    await applyTurnStateBudgetMutations(simulationId);
+    await applyTurnDegradationMutations(simulationId);
 
-    await run(
-      `
-        UPDATE simulation_army_weapon_stacks
-        SET
-          attack = attack * ?,
-          defense = defense * ?,
-          health = health * ?
-        WHERE simulation_id = ?;
-      `,
-      [ARMY_STACK_DEGRADATION_FACTOR, ARMY_STACK_DEGRADATION_FACTOR, ARMY_STACK_DEGRADATION_FACTOR, simulationId]
-    );
+    if (yearChanged) {
+      await applyYearlyAgingDegradationMutations(simulationId, nextYear);
+    }
 
-    await run(
-      `
-        UPDATE simulation_market_weapons
-        SET
-          attack = attack * ?,
-          defense = defense * ?,
-          health = health * ?,
-          price = price * ?
-        WHERE simulation_id = ?;
-      `,
-      [
-        MARKET_WEAPON_DEGRADATION_FACTOR,
-        MARKET_WEAPON_DEGRADATION_FACTOR,
-        MARKET_WEAPON_DEGRADATION_FACTOR,
-        MARKET_WEAPON_DEGRADATION_FACTOR,
-        simulationId
-      ]
-    );
-
-    await run(
-      `
-        UPDATE simulations
-        SET current_year = ?, current_month = ?
-        WHERE id = ?;
-      `,
-      [nextYear, nextMonth, simulationId]
-    );
+    await updateSimulationTimeline(simulationId, nextYear, nextMonth);
 
     await run('COMMIT;');
   } catch (error) {

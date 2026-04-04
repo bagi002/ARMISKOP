@@ -61,6 +61,7 @@ function normalizeMarketWeaponRow(row) {
     health: Number(row.health),
     price: Number(row.price),
     soldCopies: Number(row.sold_copies ?? 0),
+    listedYear: row.listed_year === null || row.listed_year === undefined ? null : Number(row.listed_year),
     listedAt: row.listed_at
   };
 }

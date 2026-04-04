@@ -1,7 +1,14 @@
 import { all, run } from '../config/database.js';
 import { normalizeArmyRow } from '../models/armyModel.js';
 import { normalizeMarketWeaponRow } from '../models/marketWeaponModel.js';
-import { enrichStatesWithArmyStats, enrichStatesWithConfederations, normalizeSimulationRow, normalizeStateRow } from '../models/simulationModel.js';
+import { normalizeStateBudgetTransferRow } from '../models/stateBudgetTransferModel.js';
+import { listSimulationStateBudgetTransferRows } from './simulationStateBudgetTransferReadRepository.js';
+import {
+  enrichStatesWithArmyStats,
+  enrichStatesWithConfederations,
+  normalizeSimulationRow,
+  normalizeStateRow
+} from '../models/simulationModel.js';
 
 async function createSimulation(payload) {
   await run('BEGIN TRANSACTION;');
@@ -75,10 +82,13 @@ async function getSimulationById(simulationId) {
     [simulationId]
   );
 
+  const stateBudgetTransferRows = await listSimulationStateBudgetTransferRows(simulationId);
+
   const normalizedStates = stateRows.map(normalizeStateRow);
+  const stateBudgetTransfers = stateBudgetTransferRows.map(normalizeStateBudgetTransferRow);
   const marketWeaponRows = await all(
     `
-      SELECT id, simulation_id, name, category, attack, defense, health, price, sold_copies, listed_at
+      SELECT id, simulation_id, name, category, attack, defense, health, price, sold_copies, listed_at, listed_year
       FROM simulation_market_weapons
       WHERE simulation_id = ?
       ORDER BY datetime(listed_at) DESC, id DESC;
@@ -130,7 +140,7 @@ async function getSimulationById(simulationId) {
   const statesWithArmyStats = enrichStatesWithArmyStats(normalizedStates, armies);
   const states = enrichStatesWithConfederations(statesWithArmyStats, membershipRows);
 
-  return normalizeSimulationRow(simulationRow, states, marketWeapons, armies);
+  return normalizeSimulationRow(simulationRow, states, marketWeapons, armies, stateBudgetTransfers);
 }
 
 async function findSimulationById(simulationId) {

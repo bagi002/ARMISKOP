@@ -12,7 +12,8 @@ import {
   updateArmyGroup
 } from '../controllers/simulationArmyController.js';
 import { createMarketWeapon } from '../controllers/simulationMarketController.js';
-import { createState, updateState } from '../controllers/simulationStateController.js';
+import { createStateBudgetTransfer } from '../controllers/simulationStateBudgetTransferController.js';
+import { createState, deleteState, updateState } from '../controllers/simulationStateController.js';
 
 const simulationRoutes = Router();
 
@@ -21,6 +22,8 @@ simulationRoutes.post('/', createSimulation);
 simulationRoutes.post('/:simulationId/next-turn', executeNextTurn);
 simulationRoutes.post('/:simulationId/states', createState);
 simulationRoutes.patch('/:simulationId/states/:stateId', updateState);
+simulationRoutes.delete('/:simulationId/states/:stateId', deleteState);
+simulationRoutes.post('/:simulationId/state-budget-transfers', createStateBudgetTransfer);
 simulationRoutes.post('/:simulationId/armies', createArmy);
 simulationRoutes.get('/:simulationId/armies/:armyId', getArmy);
 simulationRoutes.post('/:simulationId/armies/:armyId/groups', createArmyGroup);
