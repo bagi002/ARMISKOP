@@ -1,5 +1,5 @@
 @startuml Class Diagram
-title ARMISKOP - Class Diagram (Simulacije + Sledeci potez + Drzave/Konfederacije + Vojske + Struktura vojske + Vojni Market)
+title ARMISKOP - Class Diagram (Simulacije + Sledeci potez + Drzave/Konfederacije + Vojske + Struktura vojske + Modernizacija + Vojni Market)
 
 class AppLayout {
   +renderBrandHeader()
@@ -73,10 +73,15 @@ class SimulationArmyDetailsView {
 class UseSimulationArmyDetailsHook {
   +loadSimulationAndArmy()
   +closeAllModals()
+  +resolveArmyMutationHandlers()
+}
+
+class SimulationArmyMutationHandlers {
   +submitGroup(draft)
   +deleteGroup(groupId)
   +submitWeaponStack(draft)
   +submitTransfer(draft)
+  +submitModernize(draft)
   +submitRetire(draft)
 }
 
@@ -96,6 +101,12 @@ class ArmyWeaponStackModal {
 class ArmyWeaponTransferModal {
   +renderTransferForm()
   +submitTransferDraft()
+}
+
+class ArmyWeaponModernizeModal {
+  +renderModernizeForm()
+  +renderModernizedWeaponNameField()
+  +submitModernizeDraft()
 }
 
 class ArmyPurchaseDetailsPreview {
@@ -120,6 +131,7 @@ class ArmyStructureTable {
 class ArmyWeaponStacksTable {
   +renderWeaponTreeRows()
   +renderCategoryColumns()
+  +renderPurchaseYearColumn()
   +toggleRowDetailsOnClick()
   +openTransferModalOnActionClick(stack)
 }
@@ -221,6 +233,7 @@ class ArmyStructureApi {
   +deleteSimulationArmyGroup(simulationId, armyId, groupId)
   +createSimulationArmyWeaponStack(simulationId, armyId, payload)
   +transferSimulationArmyWeaponStack(simulationId, armyId, stackId, payload)
+  +modernizeSimulationArmyWeaponStack(simulationId, armyId, stackId, payload)
   +retireSimulationArmyWeaponStack(simulationId, armyId, stackId, payload)
 }
 
@@ -245,6 +258,7 @@ class SimulationArmyController {
   +deleteArmyGroup(req, res)
   +createArmyWeaponStack(req, res)
   +transferArmyWeaponStack(req, res)
+  +modernizeArmyWeaponStack(req, res)
   +retireArmyWeaponStack(req, res)
   -resolveStatusCode(message)
 }
@@ -287,6 +301,7 @@ class SimulationArmyStructureService {
   +deleteSimulationArmyGroupRecord(simulationIdValue, armyIdValue, groupIdValue)
   +createSimulationArmyWeaponStackRecord(simulationIdValue, armyIdValue, payload)
   +transferSimulationArmyWeaponStackRecord(simulationIdValue, armyIdValue, stackIdValue, payload)
+  +modernizeSimulationArmyWeaponStackRecord(simulationIdValue, armyIdValue, stackIdValue, payload)
   +retireSimulationArmyWeaponStackRecord(simulationIdValue, armyIdValue, stackIdValue, payload)
 }
 
@@ -329,6 +344,7 @@ class SimulationArmyStructureGroupRepository {
 class SimulationArmyStructureWeaponRepository {
   +createSimulationArmyWeaponStack(simulationId, armyId, payload)
   +transferSimulationArmyWeaponStack(simulationId, armyId, stackId, payload)
+  +modernizeSimulationArmyWeaponStack(simulationId, armyId, stackId, payload)
   +retireSimulationArmyWeaponStack(simulationId, armyId, stackId, payload)
 }
 
@@ -340,6 +356,10 @@ class SimulationArmyStructureWeaponPurchaseRepository {
 class SimulationArmyStructureWeaponMovementRepository {
   +transferSimulationArmyWeaponStack(simulationId, armyId, stackId, payload)
   +retireSimulationArmyWeaponStack(simulationId, armyId, stackId, payload)
+}
+
+class SimulationArmyStructureWeaponModernizationRepository {
+  +modernizeSimulationArmyWeaponStack(simulationId, armyId, stackId, payload)
 }
 
 class SimulationArmyStructureDistributionRepository {
@@ -413,6 +433,7 @@ class SimulationArmyDetailsUiUtils {
   +validateArmyGroupDraft(draft)
   +validateArmyWeaponStackDraft(draft, simulation)
   +validateTransferDraft(draft)
+  +validateModernizeDraft(draft)
   +validateRetireDraft(draft)
 }
 
@@ -443,6 +464,7 @@ SimulationHomePage --> SimulationSidebar
 SimulationStatesPage --> SimulationStatesView
 SimulationArmiesPage --> SimulationArmiesView
 SimulationArmyDetailsPage --> UseSimulationArmyDetailsHook
+UseSimulationArmyDetailsHook --> SimulationArmyMutationHandlers
 SimulationArmyDetailsPage --> SimulationArmyDetailsView
 SimulationMarketPage --> SimulationMarketView
 SimulationArmyDetailsView --> SimulationSidebar
@@ -451,6 +473,7 @@ SimulationArmyDetailsView --> ArmyWeaponStacksTable
 SimulationArmyDetailsView --> ArmyGroupEditorModal
 SimulationArmyDetailsView --> ArmyWeaponStackModal
 SimulationArmyDetailsView --> ArmyWeaponTransferModal
+SimulationArmyDetailsView --> ArmyWeaponModernizeModal
 SimulationArmyDetailsView --> ArmyWeaponRetireModal
 ArmyWeaponStackModal --> ArmyPurchaseDetailsPreview
 ArmyPurchaseDetailsPreview --> ArmyHoldingDistributionPreview
@@ -469,15 +492,15 @@ CreateSimulationPage --> StateFieldset
 SimulationStatesPage --> SimulationStatesUiUtils
 SimulationArmiesPage --> SimulationArmiesUiUtils
 SimulationMarketPage --> SimulationMarketUiUtils
-SimulationArmyDetailsPage --> SimulationArmyDetailsUiUtils
 SimulationArmyDetailsView --> SimulationArmyDetailsUiUtils
+SimulationArmyMutationHandlers --> SimulationArmyDetailsUiUtils
 CreateSimulationPage --> SimulationsApi
 SimulationsListPage --> SimulationsApi
 SimulationHomePage --> SimulationsApi
 SimulationStatesPage --> SimulationsApi
 SimulationArmiesPage --> SimulationsApi
 SimulationArmyDetailsPage --> SimulationsApi
-SimulationArmyDetailsPage --> ArmyStructureApi
+SimulationArmyMutationHandlers --> ArmyStructureApi
 SimulationMarketPage --> SimulationsApi
 SimulationsApi --> SimulationController
 SimulationsApi --> SimulationStateController
@@ -511,6 +534,7 @@ SimulationArmyRepository --> SimulationRepository
 SimulationArmyStructureGroupRepository --> SimulationArmyStructureSharedRepository
 SimulationArmyStructureWeaponRepository --> SimulationArmyStructureWeaponPurchaseRepository
 SimulationArmyStructureWeaponRepository --> SimulationArmyStructureWeaponMovementRepository
+SimulationArmyStructureWeaponRepository --> SimulationArmyStructureWeaponModernizationRepository
 SimulationArmyStructureWeaponPurchaseRepository --> SimulationArmyStructureDistributionRepository
 SimulationArmyStructureWeaponPurchaseRepository --> SimulationArmyStructureSharedRepository
 SimulationArmyStructureWeaponPurchaseRepository --> SimulationArmyStructureWriteHelpers
@@ -520,6 +544,9 @@ SimulationArmyStructureWeaponMovementRepository --> SimulationArmyStructureDistr
 SimulationArmyStructureWeaponMovementRepository --> SimulationArmyStructureSharedRepository
 SimulationArmyStructureWeaponMovementRepository --> SimulationArmyStructureWriteHelpers
 SimulationArmyStructureWeaponMovementRepository --> SimulationArmyStructureReadRepository
+SimulationArmyStructureWeaponModernizationRepository --> SimulationArmyStructureSharedRepository
+SimulationArmyStructureWeaponModernizationRepository --> SimulationArmyStructureWriteHelpers
+SimulationArmyStructureWeaponModernizationRepository --> SimulationArmyStructureReadRepository
 SimulationArmyStructureDistributionRepository --> SimulationArmyStructureSharedRepository
 SimulationArmyStructureDistributionRepository --> SimulationArmyStructureWriteHelpers
 SimulationMarketRepository --> SimulationRepository
@@ -529,6 +556,7 @@ SimulationArmyStructureSharedRepository --> Database
 SimulationArmyStructureGroupRepository --> Database
 SimulationArmyStructureWeaponPurchaseRepository --> Database
 SimulationArmyStructureWeaponMovementRepository --> Database
+SimulationArmyStructureWeaponModernizationRepository --> Database
 SimulationMarketRepository --> Database
 
 @enduml

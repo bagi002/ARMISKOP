@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { armyCategoryLabels, createArmyWeaponStackDraft } from '../utils/simulationArmyDetailsUi';
 import ArmyGroupEditorModal from './ArmyGroupEditorModal';
+import ArmyWeaponModernizeModal from './ArmyWeaponModernizeModal';
 import ArmyStructureTable from './ArmyStructureTable';
 import ArmyWeaponRetireModal from './ArmyWeaponRetireModal';
 import ArmyWeaponStackModal from './ArmyWeaponStackModal';
@@ -19,6 +20,7 @@ function SimulationArmyDetailsView({
   groupModal,
   isWeaponModalOpen,
   transferStack,
+  modernizeStack,
   retireStack,
   modalError,
   isSaving,
@@ -28,11 +30,13 @@ function SimulationArmyDetailsView({
   onOpenCreateChild,
   onDeleteGroup,
   onOpenTransfer,
+  onOpenModernize,
   onOpenRetire,
   onCloseModals,
   onGroupSubmit,
   onAddWeaponSubmit,
   onTransferSubmit,
+  onModernizeSubmit,
   onRetireSubmit
 }) {
   const groupCount = Number(army?.groups?.length ?? 0);
@@ -129,6 +133,7 @@ function SimulationArmyDetailsView({
             stacks={army.weaponStacks}
             groupNameById={groupNameById}
             onTransfer={onOpenTransfer}
+            onModernize={onOpenModernize}
             onRetire={onOpenRetire}
           />
         </section>
@@ -165,6 +170,17 @@ function SimulationArmyDetailsView({
         errorMessage={modalError}
         onClose={onCloseModals}
         onSubmit={onTransferSubmit}
+      />
+
+      <ArmyWeaponModernizeModal
+        isOpen={Boolean(modernizeStack)}
+        stack={modernizeStack}
+        simulation={simulation}
+        army={army}
+        isSaving={isSaving}
+        errorMessage={modalError}
+        onClose={onCloseModals}
+        onSubmit={onModernizeSubmit}
       />
 
       <ArmyWeaponRetireModal

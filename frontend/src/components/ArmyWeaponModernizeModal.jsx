@@ -1,0 +1,150 @@
+import { useEffect, useMemo, useState } from 'react';
+
+const MAX_MODERNIZATION_LEVEL = 3;
+const MODERNIZATION_PRICE_FACTOR = 0.3;
+
+function ArmyWeaponModernizeModal({ isOpen, stack, simulation, army, isSaving, errorMessage, onClose, onSubmit }) {
+  const [quantity, setQuantity] = useState(1);
+  const [name, setName] = useState('');
+
+  useEffect(() => {
+    if (!isOpen || !stack) {
+      return;
+    }
+
+    setQuantity(stack.quantity ?? 1);
+    setName(stack.name ?? '');
+  }, [isOpen, stack]);
+
+  const selectedState = useMemo(() => {
+    const armyStateId = Number(army?.stateId);
+
+    if (!Number.isInteger(armyStateId) || armyStateId <= 0) {
+      return null;
+    }
+
+    return simulation?.states?.find((state) => Number(state.id) === armyStateId) ?? null;
+  }, [army?.stateId, simulation?.states]);
+
+  const availableBudget = useMemo(() => {
+    if (!selectedState) {
+      return 0;
+    }
+
+    const value = Number(selectedState.startingBudgetEur ?? selectedState.startingBudget ?? 0);
+    return Number.isFinite(value) ? value : 0;
+  }, [selectedState]);
+
+  const normalizedQuantity = useMemo(() => {
+    const parsed = Number(quantity);
+    return Number.isInteger(parsed) && parsed > 0 ? parsed : 0;
+  }, [quantity]);
+
+  if (!isOpen || !stack) {
+    return null;
+  }
+
+  const modernizationLevel = Number(stack.modernizationLevel ?? 0);
+  const isMaxModernized = modernizationLevel >= MAX_MODERNIZATION_LEVEL;
+  const modernizationCost = Number(stack.price ?? 0) * MODERNIZATION_PRICE_FACTOR * normalizedQuantity;
+  const remainingBudget = availableBudget - modernizationCost;
+  const hasEnoughBudget = remainingBudget >= 0;
+  const normalizedName = name.trim();
+  const canSubmit =
+    !isMaxModernized &&
+    normalizedQuantity > 0 &&
+    normalizedQuantity <= Number(stack.quantity ?? 0) &&
+    hasEnoughBudget &&
+    Boolean(normalizedName);
+
+  const handleSubmit = (event) => {
+    event.preventDefault();
+    onSubmit({ quantity: normalizedQuantity, name: normalizedName });
+  };
+
+  return (
+    <div className="modal-overlay" role="presentation" onClick={onClose}>
+      <section
+        className="panel-card modal-card army-modal-card"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Modernizacija naoruzanja"
+        onClick={(event) => event.stopPropagation()}
+      >
+        <div className="modal-header">
+          <h2>Modernizuj naoruzanje</h2>
+          <button type="button" className="button ghost" onClick={onClose} disabled={isSaving}>
+            Zatvori
+          </button>
+        </div>
+
+        <form className="simulation-form" onSubmit={handleSubmit}>
+          <p className="muted-text">
+            {stack.name} ({stack.categoryLabel}) - dostupno: <strong>{(stack.quantity ?? 0).toLocaleString('sr-RS')}</strong>
+          </p>
+          <p className="muted-text">
+            Nivo modernizacije: <strong>{modernizationLevel}/3</strong>
+            {isMaxModernized ? ' (maksimum dostignut)' : ` -> nakon akcije: ${modernizationLevel + 1}/3`}
+          </p>
+
+          <div className="form-grid army-modal-grid">
+            <label>
+              Novi naziv naoruzanja
+              <input
+                type="text"
+                value={name}
+                onChange={(event) => setName(event.target.value)}
+                placeholder="Unesi naziv modernizovanog naoruzanja"
+                disabled={isMaxModernized}
+              />
+            </label>
+
+            <label>
+              Kolicina za modernizaciju
+              <input
+                type="number"
+                min={1}
+                max={stack.quantity}
+                step={1}
+                value={quantity}
+                onChange={(event) => setQuantity(event.target.value)}
+                disabled={isMaxModernized}
+              />
+            </label>
+          </div>
+
+          <div className="army-weapon-preview muted-text">
+            <p>
+              Cena modernizacije po jedinici: <strong>{(Number(stack.price ?? 0) * MODERNIZATION_PRICE_FACTOR).toLocaleString('sr-RS')}</strong>
+            </p>
+            <p>
+              Ukupna cena: <strong>{modernizationCost.toLocaleString('sr-RS')}</strong>
+            </p>
+            <p>
+              Budzet drzave ({selectedState?.name ?? army?.stateName ?? 'Drzava vojske'}):{' '}
+              <strong>{availableBudget.toLocaleString('sr-RS')}</strong>
+            </p>
+            <p className={hasEnoughBudget ? 'form-message success' : 'form-message error'}>
+              Preostali budzet nakon modernizacije: {remainingBudget.toLocaleString('sr-RS')}
+            </p>
+            {!isMaxModernized ? (
+              <p>
+                Efekat modernizacije: <strong>+20%</strong> na ATK / DEF / HELTH.
+              </p>
+            ) : null}
+          </div>
+
+          {errorMessage ? <p className="form-message error">{errorMessage}</p> : null}
+
+          <div className="form-actions">
+            <button type="submit" className="button primary" disabled={isSaving || !canSubmit}>
+              {isSaving ? 'Cuvanje...' : 'Potvrdi modernizaciju'}
+            </button>
+          </div>
+        </form>
+      </section>
+    </div>
+  );
+}
+
+export default ArmyWeaponModernizeModal;

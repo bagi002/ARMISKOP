@@ -108,7 +108,7 @@
 
 - id: REQ-009
   name: Naruzanje 
-  status: In Progress
+  status: In Review
   description: >
     Svako naoruzanje pripada jednoj aktegoriji i zadovoljava sve definicije iz REQ-008
     Kada se naoruzanje kupi u vojnu jedinicu
@@ -242,7 +242,7 @@
 
 - id: REQ-017
   name: Modernizacija naoruzanja
-  status: draft
+  status: In Review
   description: >
     Svako naoruzanje koje je vec  kupljeno u vojsku moze se modernizovati do 3 puta
     Svaka modernizacija povecava performanse naoruzanja za 20% a placa se po jedinici modernizacije i to 30% od originalne cijene naoruzanja

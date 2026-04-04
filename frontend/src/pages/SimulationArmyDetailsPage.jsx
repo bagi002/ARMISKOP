@@ -18,15 +18,18 @@ function SimulationArmyDetailsPage() {
     isSaving,
     isWeaponModalOpen,
     modalError,
+    modernizeStack,
     parentGroupOptions,
     retireStack,
     setGroupModal,
     setIsWeaponModalOpen,
     setModalError,
+    setModernizeStack,
     setRetireStack,
     setTransferStack,
     simulation,
     submitGroup,
+    submitModernize,
     submitRetire,
     submitTransfer,
     submitWeaponStack,
@@ -64,6 +67,7 @@ function SimulationArmyDetailsPage() {
       groupModal={groupModal}
       isWeaponModalOpen={isWeaponModalOpen}
       transferStack={transferStack}
+      modernizeStack={modernizeStack}
       retireStack={retireStack}
       modalError={modalError}
       isSaving={isSaving}
@@ -110,6 +114,10 @@ function SimulationArmyDetailsPage() {
         setModalError('');
         setTransferStack(stack);
       }}
+      onOpenModernize={(stack) => {
+        setModalError('');
+        setModernizeStack(stack);
+      }}
       onOpenRetire={(stack) => {
         setModalError('');
         setRetireStack(stack);
@@ -118,6 +126,7 @@ function SimulationArmyDetailsPage() {
       onGroupSubmit={submitGroup}
       onAddWeaponSubmit={submitWeaponStack}
       onTransferSubmit={submitTransfer}
+      onModernizeSubmit={submitModernize}
       onRetireSubmit={submitRetire}
     />
   );

@@ -1,20 +1,14 @@
 import { Fragment, useEffect, useMemo, useState } from 'react';
 import { armyCategoryLabels } from '../utils/simulationArmyDetailsUi';
-import {
-  buildChildrenByParent,
-  groupStacksByCategory,
-  resolveSubtreeGroupIds,
-  resolveVisibleGroups
-} from '../utils/armyWeaponTreeUi';
+import { buildChildrenByParent, groupStacksByCategory, resolveSubtreeGroupIds, resolveVisibleGroups } from '../utils/armyWeaponTreeUi';
 
-function ArmyWeaponStacksTable({ groups, stacks, groupNameById, onTransfer, onRetire }) {
+function ArmyWeaponStacksTable({ groups, stacks, groupNameById, onTransfer, onModernize, onRetire }) {
   const [expandedTreeIds, setExpandedTreeIds] = useState(new Set());
   const [expandedDetailIds, setExpandedDetailIds] = useState(new Set());
   const childrenByParent = useMemo(() => buildChildrenByParent(groups), [groups]);
 
   useEffect(() => {
-    const defaultExpanded = new Set((childrenByParent.get(null) ?? []).map((group) => Number(group.id)));
-    setExpandedTreeIds(defaultExpanded);
+    setExpandedTreeIds(new Set((childrenByParent.get(null) ?? []).map((group) => Number(group.id))));
     setExpandedDetailIds(new Set());
   }, [childrenByParent]);
 
@@ -23,32 +17,34 @@ function ArmyWeaponStacksTable({ groups, stacks, groupNameById, onTransfer, onRe
     [groups, childrenByParent, expandedTreeIds]
   );
 
-  const toggleTree = (groupId) => {
+  const toggleTree = (groupId) =>
     setExpandedTreeIds((previous) => {
       const next = new Set(previous);
-
       if (next.has(Number(groupId))) {
         next.delete(Number(groupId));
       } else {
         next.add(Number(groupId));
       }
-
       return next;
     });
-  };
 
-  const toggleDetails = (groupId) => {
+  const toggleDetails = (groupId) =>
     setExpandedDetailIds((previous) => {
       const next = new Set(previous);
-
       if (next.has(Number(groupId))) {
         next.delete(Number(groupId));
       } else {
         next.add(Number(groupId));
       }
-
       return next;
     });
+
+  const resolvePurchaseYearLabel = (purchaseYear) => {
+    const numericYear = Number(purchaseYear);
+    if (Number.isInteger(numericYear) && numericYear > 0) {
+      return numericYear.toLocaleString('sr-RS');
+    }
+    return 'N/A';
   };
 
   return (
@@ -110,7 +106,6 @@ function ArmyWeaponStacksTable({ groups, stacks, groupNameById, onTransfer, onRe
                         </div>
                       </div>
                     </td>
-
                     {armyCategoryLabels.map((category) => (
                       <td key={`${group.id}-${category.key}`} className="army-stack-count-cell">
                         <strong>{(group[category.key] ?? 0).toLocaleString('sr-RS')}</strong>
@@ -138,44 +133,50 @@ function ArmyWeaponStacksTable({ groups, stacks, groupNameById, onTransfer, onRe
                                         <th scope="col">Lokacija</th>
                                         <th scope="col">Kolicina</th>
                                         <th scope="col">ATK / DEF / HELTH</th>
+                                        <th scope="col">Godina kupovine</th>
                                         <th scope="col">Akcije</th>
                                       </tr>
                                     </thead>
                                     <tbody>
-                                      {categoryStacks.map((stack) => (
-                                        <tr key={stack.id}>
-                                          <td>{stack.name}</td>
-                                          <td>{groupNameById.get(stack.groupId) ?? `Grupa #${stack.groupId}`}</td>
-                                          <td>{(stack.quantity ?? 0).toLocaleString('sr-RS')}</td>
-                                          <td>
-                                            {Math.round(stack.attack ?? 0)} / {Math.round(stack.defense ?? 0)} / {Math.round(stack.health ?? 0)}
-                                          </td>
-                                          <td>
-                                            <div className="army-table-actions">
-                                              <button
-                                                type="button"
-                                                className="button ghost"
-                                                onClick={(event) => {
-                                                  event.stopPropagation();
-                                                  onTransfer(stack);
-                                                }}
-                                              >
-                                                Prebaci
-                                              </button>
-                                              <button
-                                                type="button"
-                                                className="button secondary"
-                                                onClick={(event) => {
-                                                  event.stopPropagation();
-                                                  onRetire(stack);
-                                                }}
-                                              >
-                                                Povuci
-                                              </button>
-                                            </div>
-                                          </td>
-                                        </tr>
-                                      ))}
+                                      {categoryStacks.map((stack) => {
+                                        const isModernizeDisabled = Number(stack.modernizationLevel ?? 0) >= 3;
+                                        return (
+                                          <tr key={stack.id}>
+                                            <td>
+                                              <strong>{stack.name}</strong>
+                                              <div className="muted-text">Modernizacija: {Number(stack.modernizationLevel ?? 0)}/3</div>
+                                            </td>
+                                            <td>{groupNameById.get(stack.groupId) ?? `Grupa #${stack.groupId}`}</td>
+                                            <td>{(stack.quantity ?? 0).toLocaleString('sr-RS')}</td>
+                                            <td>
+                                              {Math.round(stack.attack ?? 0)} / {Math.round(stack.defense ?? 0)} / {Math.round(stack.health ?? 0)}
+                                            </td>
+                                            <td>{resolvePurchaseYearLabel(stack.purchaseYear)}</td>
+                                            <td>
+                                              <div className="army-table-actions">
+                                                <button type="button" className="button ghost" onClick={(event) => { event.stopPropagation(); onTransfer(stack); }}>
+                                                  Prebaci
+                                                </button>
+                                                <button
+                                                  type="button"
+                                                  className="button primary"
+                                                  disabled={isModernizeDisabled}
+                                                  title={isModernizeDisabled ? 'Maksimalni nivo modernizacije je dostignut.' : ''}
+                                                  onClick={(event) => {
+                                                    event.stopPropagation();
+                                                    onModernize(stack);
+                                                  }}
+                                                >
+                                                  Modernizuj
+                                                </button>
+                                                <button type="button" className="button secondary" onClick={(event) => { event.stopPropagation(); onRetire(stack); }}>
+                                                  Povuci
+                                                </button>
+                                              </div>
+                                            </td>
+                                          </tr>
+                                        );
+                                      })}
                                     </tbody>
                                   </table>
                                 </div>

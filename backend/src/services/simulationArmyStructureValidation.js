@@ -102,9 +102,27 @@ function normalizeRetireWeaponStackPayload(payload) {
   };
 }
 
+function normalizeModernizeWeaponStackPayload(payload) {
+  if (!payload || typeof payload !== 'object') {
+    throw new Error('Podaci za modernizaciju naoruzanja su neispravni.');
+  }
+
+  const name = payload.name?.trim();
+
+  if (!name) {
+    throw new Error('Novi naziv modernizovanog naoruzanja je obavezan.');
+  }
+
+  return {
+    quantity: parsePositiveInteger(payload.quantity, 'Kolicina za modernizaciju'),
+    name
+  };
+}
+
 export {
   normalizeCreateArmyGroupPayload,
   normalizeCreateWeaponStackPayload,
+  normalizeModernizeWeaponStackPayload,
   normalizeRetireWeaponStackPayload,
   normalizeTransferWeaponStackPayload,
   normalizeUpdateArmyGroupPayload,

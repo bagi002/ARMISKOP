@@ -101,6 +101,20 @@ function validateRetireDraft(draft) {
   return '';
 }
 
+function validateModernizeDraft(draft) {
+  const quantity = Number(draft.quantity);
+
+  if (!Number.isInteger(quantity) || quantity <= 0) {
+    return 'Kolicina za modernizaciju mora biti pozitivan ceo broj.';
+  }
+
+  if (!draft.name?.trim()) {
+    return 'Novi naziv modernizovanog naoruzanja je obavezan.';
+  }
+
+  return '';
+}
+
 export {
   armyCategoryLabels,
   armyGroupTypeOptions,
@@ -109,6 +123,7 @@ export {
   resolveMarketWeaponById,
   validateArmyGroupDraft,
   validateArmyWeaponStackDraft,
+  validateModernizeDraft,
   validateRetireDraft,
   validateTransferDraft
 };

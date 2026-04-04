@@ -1,5 +1,5 @@
 @startuml Runtime Diagram
-title ARMISKOP - Runtime Flow (Pocetna, Simulacije, Sledeci potez, Drzave/Konfederacije, Vojske, Struktura vojske i Vojni Market)
+title ARMISKOP - Runtime Flow (Pocetna, Simulacije, Sledeci potez, Drzave/Konfederacije, Vojske, Struktura vojske, Modernizacija i Vojni Market)
 
 actor User
 participant "Frontend Router" as Router
@@ -15,6 +15,7 @@ participant "Army Details Page" as ArmyDetailsPage
 participant "Army Group Modal" as ArmyGroupModal
 participant "Army Weapon Modal" as ArmyWeaponModal
 participant "Army Transfer Modal" as ArmyTransferModal
+participant "Army Modernize Modal" as ArmyModernizeModal
 participant "Army Retire Modal" as ArmyRetireModal
 participant "Simulation Market Page" as MarketPage
 participant "Market Weapon Modal" as MarketModal
@@ -158,7 +159,7 @@ DB --> ArmyService: Podaci vojske i grupa
 ArmyService --> Backend: Detalji vojske + hijerarhija grupa + stackovi
 Backend --> ApiClient: 200 OK + data
 ApiClient --> ArmyDetailsPage: Rezultat
-ArmyDetailsPage --> User: Komandni centar + stablo strukture + stablo naoruzanja po kategorijama
+ArmyDetailsPage --> User: Komandni centar + stablo strukture + stablo naoruzanja po kategorijama i godinom kupovine po stacku
 ArmyDetailsPage --> User: Akcioni vrh sadrzi slot "Prebaci u drugu vojsku (Uskoro)" bez poziva API-ja
 
 User -> ArmyDetailsPage: Klik na red grupe/jedinice u tabeli naoruzanja
@@ -237,6 +238,22 @@ DB --> ArmyStructureService: Azurirana struktura vojske
 ArmyStructureService --> Backend: Detalji vojske
 Backend --> ApiClient: 200 OK + data
 ApiClient --> ArmyDetailsPage: Azuriran prikaz
+
+User -> ArmyDetailsPage: Klik na "Modernizuj" za stack
+ArmyDetailsPage -> ArmyModernizeModal: Otvaranje modala za modernizaciju
+User -> ArmyModernizeModal: Unosi novi naziv (default stari) i bira kolicinu za modernizaciju (do nivoa 3)
+ArmyModernizeModal -> ArmyDetailsPage: Potvrda modernizacije
+ArmyDetailsPage -> ApiClient: modernizeSimulationArmyWeaponStack(...)
+ApiClient -> Backend: POST /api/simulations/{id}/armies/{armyId}/weapon-stacks/{stackId}/modernize
+Backend -> ArmyStructureService: modernizeSimulationArmyWeaponStackRecord(...)
+ArmyStructureService -> DB: VALIDACIJA nivoa modernizacije stacka i budzeta drzave
+ArmyStructureService -> DB: UPDATE stacka ili SPLIT stacka + upsert modernizovanog dela (novo ime +20% ATK/DEF/HELTH)
+ArmyStructureService -> DB: UPDATE simulation_states.starting_budget (umanjenje 30% originalne cene po modernizovanoj jedinici)
+ArmyStructureService -> DB: SELECT army + groups + weapon stacks
+DB --> ArmyStructureService: Azurirana struktura vojske
+ArmyStructureService --> Backend: Detalji vojske
+Backend --> ApiClient: 200 OK + data
+ApiClient --> ArmyDetailsPage: Azuriran prikaz + osvezen budzet drzave
 
 User -> ArmyDetailsPage: Klik na "Povuci" za stack
 ArmyDetailsPage -> ArmyRetireModal: Otvaranje retire modala

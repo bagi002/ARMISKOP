@@ -1,5 +1,5 @@
 @startuml Block Diagram
-title ARMISKOP - Block Diagram (Simulacije + Sledeci potez + Drzave/Konfederacije + Vojske + Struktura vojske + Vojni Market)
+title ARMISKOP - Block Diagram (Simulacije + Sledeci potez + Drzave/Konfederacije + Vojske + Struktura vojske + Modernizacija + Vojni Market)
 
 actor User
 
@@ -13,17 +13,18 @@ node "Frontend (React SPA)" as Frontend {
   component "State Modal\n(kreiranje/uredjivanje)" as StateModal
   component "Armies Page\n(sortabilna tabela + kreiranje vojske)" as ArmiesPage
   component "Army Modal\n(ime + izbor drzave)" as ArmyModal
-  component "Army Details Page\n(komandni centar + tree struktura + naoruzanje po kategorijama + klik reda za detalje + slot transfera izmedju vojski (uskoro))" as ArmyDetailsPage
+  component "Army Details Page\n(komandni centar + tree struktura + naoruzanje po kategorijama + godina kupovine + klik reda za detalje + slot transfera izmedju vojski (uskoro))" as ArmyDetailsPage
   component "Army Group Modal\n(create + edit parent + brisanje pravila)" as ArmyGroupModal
   component "Army Weapon Modal\n(kupovina sa marketa + auto godina + prikaz budzeta drzave + preview raspodele za holding)" as ArmyWeaponModal
   component "Army Transfer Modal\n(prebacivanje stacka + preview raspodele za holding)" as ArmyTransferModal
+  component "Army Modernize Modal\n(modernizacija stacka + novo ime + nivo 0-3 + cena 30%)" as ArmyModernizeModal
   component "Army Retire Modal\n(povlacenje stacka)" as ArmyRetireModal
   component "Market Page\n(katalog + pretraga + filter + sortiranje)" as MarketPage
   component "Market Weapon Modal\n(sekcije forme + slider unosi)" as MarketModal
   component "Simulation Sidebar\n(pocetna + drzave + vojske + market)" as Sidebar
   component "UI Utilities\n(states sort + draft validacija)" as StatesUiUtils
   component "Army UI Utilities\n(army sort + draft validacija)" as ArmiesUiUtils
-  component "Army Details UI Utilities\n(group/stack draft validacija)" as ArmyDetailsUiUtils
+  component "Army Details UI Utilities\n(group/stack/transfer/modernize draft validacija)" as ArmyDetailsUiUtils
   component "Market UI Utilities\n(search + category filter + sort + slider validacija)" as MarketUiUtils
   component "API Client" as ApiClient
 }
@@ -45,6 +46,7 @@ node "Backend (Node.js + Express)" as Backend {
   component "Simulation Army Structure Weapon Repository" as ArmyStructureWeaponRepository
   component "Simulation Army Structure Weapon Purchase Repository" as ArmyStructureWeaponPurchaseRepository
   component "Simulation Army Structure Weapon Movement Repository" as ArmyStructureWeaponMovementRepository
+  component "Simulation Army Structure Weapon Modernization Repository" as ArmyStructureWeaponModernizationRepository
   component "Simulation Army Structure Distribution Repository" as ArmyStructureDistributionRepository
   component "Simulation Army Structure Shared Repository" as ArmyStructureSharedRepository
   component "Simulation Market Repository" as MarketRepository
@@ -81,21 +83,22 @@ ArmiesPage --> ArmiesUiUtils : Sortiranje i validacija drafta
 ArmyDetailsPage --> ArmyGroupModal : Kreiranje/izmena grupa + promena parenta
 ArmyDetailsPage --> ArmyWeaponModal : Kupovina naoruzanja sa marketa + pregled budzeta
 ArmyDetailsPage --> ArmyTransferModal : Transfer stacka izmedju grupa u okviru iste vojske
+ArmyDetailsPage --> ArmyModernizeModal : Modernizacija stacka (do nivoa 3)
 ArmyDetailsPage --> ArmyRetireModal : Povlacenje stacka iz upotrebe
-ArmyDetailsPage --> ArmyDetailsUiUtils : Validacija group/stack/transfer drafta
+ArmyDetailsPage --> ArmyDetailsUiUtils : Validacija group/stack/transfer/modernize drafta
 MarketPage --> MarketModal : Kreiranje naoruzanja
 MarketPage --> MarketUiUtils : Pretraga + filter kategorije + sortiranje
 SimulationHome --> ApiClient : GET simulation
 StatesPage --> ApiClient : GET + POST + PATCH states
 ArmiesPage --> ApiClient : GET simulation + POST armies
-ArmyDetailsPage --> ApiClient : GET simulation + GET army details + create/update/delete grupa + buy/transfer/retire stacka
+ArmyDetailsPage --> ApiClient : GET simulation + GET army details + create/update/delete grupa + buy/transfer/modernize/retire stacka
 MarketPage --> ApiClient : GET simulation + POST market weapons
 ApiClient --> CorsPolicy : OPTIONS origin check
 ApiClient --> Routes : /api/simulations/*
 Routes --> SimulationService : Citanje simulacija + sledeci potez
 Routes --> StateService : Kreiranje/izmena drzava
 Routes --> ArmyService : Kreiranje vojske + detalji vojske
-Routes --> ArmyStructureService : Grupe + stackovi + transfer/retire
+Routes --> ArmyStructureService : Grupe + stackovi + transfer/modernize/retire
 Routes --> MarketService : Kreiranje naoruzanja + validacija opsega
 SimulationService --> SimulationRepository : Citanje simulacije
 SimulationService --> TurnRepository : Izvrsavanje sledeceg poteza
@@ -103,22 +106,26 @@ StateService --> StateRepository : Upis + validacije clanstva
 ArmyService --> ArmyRepository : Upis vojske + citanje strukture
 ArmyStructureService --> ArmyStructureReadRepository : Ucitavanje hijerarhije vojske
 ArmyStructureService --> ArmyStructureGroupRepository : Kreiranje/izmena/brisanje grupa
-ArmyStructureService --> ArmyStructureWeaponRepository : Kupovina + transfer + retire stackova
+ArmyStructureService --> ArmyStructureWeaponRepository : Kupovina + transfer + modernizacija + retire stackova
 ArmyStructureWeaponRepository --> ArmyStructureWeaponPurchaseRepository : Delegiranje kupovine
 ArmyStructureWeaponRepository --> ArmyStructureWeaponMovementRepository : Delegiranje transfer/retire toka
+ArmyStructureWeaponRepository --> ArmyStructureWeaponModernizationRepository : Delegiranje modernizacije stacka
 MarketService --> MarketRepository : Upis + validacije parametara
 StateRepository --> SimulationRepository : Povrat azurirane simulacije
 ArmyRepository --> SimulationRepository : Povrat azurirane simulacije
 ArmyStructureGroupRepository --> ArmyStructureReadRepository : Povrat azuriranih detalja vojske
 ArmyStructureWeaponPurchaseRepository --> ArmyStructureReadRepository : Povrat azuriranih detalja vojske
 ArmyStructureWeaponMovementRepository --> ArmyStructureReadRepository : Povrat azuriranih detalja vojske
+ArmyStructureWeaponModernizationRepository --> ArmyStructureReadRepository : Povrat azuriranih detalja vojske
 ArmyStructureGroupRepository --> ArmyStructureSharedRepository : Validacija simulacije/vojske/grupe
 ArmyStructureWeaponPurchaseRepository --> ArmyStructureSharedRepository : Validacija simulacije/vojske/grupe/marketa/budzeta
 ArmyStructureWeaponMovementRepository --> ArmyStructureSharedRepository : Validacija simulacije/vojske/grupe/stacka
+ArmyStructureWeaponModernizationRepository --> ArmyStructureSharedRepository : Validacija simulacije/vojske/stacka/budzeta
 ArmyStructureWeaponPurchaseRepository --> ArmyStructureDistributionRepository : Raspodela za holding cilj
 ArmyStructureWeaponMovementRepository --> ArmyStructureDistributionRepository : Raspodela za holding cilj
 ArmyStructureDistributionRepository --> ArmyStructureSharedRepository : Citanje stabla grupa
 ArmyStructureDistributionRepository --> DB : Upsert stackova po jedinicama (preko helper sloja)
+ArmyStructureWeaponModernizationRepository --> DB : UPDATE/UPSERT modernizovanih stackova (novo ime + statovi + nivo) + UPDATE budget drzave + SELECT army details
 MarketRepository --> SimulationRepository : Povrat azurirane simulacije
 TurnRepository --> SimulationRepository : Povrat azurirane simulacije
 SimulationRepository --> Mapper : Obogacenje konfederacija + market + vojske

@@ -248,3 +248,29 @@
     stackova naoruzanja koje vojska poseduje, a poeni drzave kao zbir poena
     svih vojski te drzave. Izracunate vrednosti moraju biti dostupne kroz
     endpoint detalja simulacije i prikaze strukture vojske.
+
+- id: REQ-SW-022
+  name: Modernizacija kupljenog naoruzanja u strukturi vojske
+  status: In Review
+  refines: REQ-017
+  description: >
+    Implementirati modernizaciju postojeceg stacka kupljenog naoruzanja kroz
+    endpoint POST /api/simulations/:simulationId/armies/:armyId/weapon-stacks/:stackId/modernize
+    i modalnu UI akciju "Modernizuj" na stranici detalja vojske, gde korisnik
+    unosi novi naziv naoruzanja sa podrazumevano popunjenim starim nazivom.
+    Svaka
+    modernizacija mora podici ATK/DEF/HELTH za 20%, povecati nivo modernizacije
+    stacka za 1 (maksimalno 3), naplatiti 30% originalne cene stacka po
+    modernizovanoj jedinici sa budzeta drzave vlasnika vojske i podrzati
+    delimicnu modernizaciju kroz razdvajanje stacka na modernizovani i
+    nemodernizovani deo uz osvezavanje prikaza budzeta i strukture vojske.
+
+- id: REQ-SW-023
+  name: Prikaz godine kupovine za stackove naoruzanja
+  status: In Review
+  refines: REQ-009
+  description: >
+    Na stranici detalja vojske u tabeli konkretnog naoruzanja prikazati godinu
+    kupovine za svaki stack, koristeci vrednost purchaseYear iz backend modela.
+    Ako godina nije dostupna, UI treba da prikaze oznaku "N/A" umesto praznog
+    polja.

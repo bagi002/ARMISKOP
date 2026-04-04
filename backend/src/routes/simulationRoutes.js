@@ -6,6 +6,7 @@ import {
   createArmyWeaponStack,
   deleteArmyGroup,
   getArmy,
+  modernizeArmyWeaponStack,
   retireArmyWeaponStack,
   transferArmyWeaponStack,
   updateArmyGroup
@@ -26,6 +27,7 @@ simulationRoutes.post('/:simulationId/armies/:armyId/groups', createArmyGroup);
 simulationRoutes.patch('/:simulationId/armies/:armyId/groups/:groupId', updateArmyGroup);
 simulationRoutes.delete('/:simulationId/armies/:armyId/groups/:groupId', deleteArmyGroup);
 simulationRoutes.post('/:simulationId/armies/:armyId/weapon-stacks', createArmyWeaponStack);
+simulationRoutes.post('/:simulationId/armies/:armyId/weapon-stacks/:stackId/modernize', modernizeArmyWeaponStack);
 simulationRoutes.post('/:simulationId/armies/:armyId/weapon-stacks/:stackId/transfer', transferArmyWeaponStack);
 simulationRoutes.post('/:simulationId/armies/:armyId/weapon-stacks/:stackId/retire', retireArmyWeaponStack);
 simulationRoutes.post('/:simulationId/market-weapons', createMarketWeapon);

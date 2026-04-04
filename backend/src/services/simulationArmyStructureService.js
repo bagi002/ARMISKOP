@@ -5,12 +5,14 @@ import {
 } from '../repositories/simulationArmyStructureGroupRepository.js';
 import {
   createSimulationArmyWeaponStack,
+  modernizeSimulationArmyWeaponStack,
   retireSimulationArmyWeaponStack,
   transferSimulationArmyWeaponStack
 } from '../repositories/simulationArmyStructureWeaponRepository.js';
 import {
   normalizeCreateArmyGroupPayload,
   normalizeCreateWeaponStackPayload,
+  normalizeModernizeWeaponStackPayload,
   normalizeRetireWeaponStackPayload,
   normalizeTransferWeaponStackPayload,
   normalizeUpdateArmyGroupPayload,
@@ -68,10 +70,20 @@ async function retireSimulationArmyWeaponStackRecord(simulationIdValue, armyIdVa
   return retireSimulationArmyWeaponStack(simulationId, armyId, stackId, normalizedPayload);
 }
 
+async function modernizeSimulationArmyWeaponStackRecord(simulationIdValue, armyIdValue, stackIdValue, payload) {
+  const simulationId = parsePositiveInteger(simulationIdValue, 'ID simulacije');
+  const armyId = parsePositiveInteger(armyIdValue, 'ID vojske');
+  const stackId = parsePositiveInteger(stackIdValue, 'ID stack-a');
+  const normalizedPayload = normalizeModernizeWeaponStackPayload(payload);
+
+  return modernizeSimulationArmyWeaponStack(simulationId, armyId, stackId, normalizedPayload);
+}
+
 export {
   createSimulationArmyGroupRecord,
   createSimulationArmyWeaponStackRecord,
   deleteSimulationArmyGroupRecord,
+  modernizeSimulationArmyWeaponStackRecord,
   retireSimulationArmyWeaponStackRecord,
   transferSimulationArmyWeaponStackRecord,
   updateSimulationArmyGroupRecord

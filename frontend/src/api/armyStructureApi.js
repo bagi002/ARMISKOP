@@ -102,6 +102,21 @@ export async function transferSimulationArmyWeaponStack(simulationId, armyId, st
   return parseApiResponse(response, 'Doslo je do greske prilikom prebacivanja naoruzanja.');
 }
 
+export async function modernizeSimulationArmyWeaponStack(simulationId, armyId, stackId, payload) {
+  const response = await fetch(`${API_BASE_URL}/simulations/${simulationId}/armies/${armyId}/weapon-stacks/${stackId}/modernize`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({
+      quantity: Number(payload.quantity),
+      name: payload.name?.trim()
+    })
+  });
+
+  return parseApiResponse(response, 'Doslo je do greske prilikom modernizacije naoruzanja.');
+}
+
 export async function retireSimulationArmyWeaponStack(simulationId, armyId, stackId, payload) {
   const response = await fetch(`${API_BASE_URL}/simulations/${simulationId}/armies/${armyId}/weapon-stacks/${stackId}/retire`, {
     method: 'POST',

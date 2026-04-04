@@ -1,21 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
-import {
-  createSimulationArmyGroup,
-  createSimulationArmyWeaponStack,
-  deleteSimulationArmyGroup,
-  retireSimulationArmyWeaponStack,
-  transferSimulationArmyWeaponStack,
-  updateSimulationArmyGroup
-} from '../api/armyStructureApi';
 import { fetchSimulationArmyById, fetchSimulationById } from '../api/simulationsApi';
-import {
-  createEmptyArmyGroupDraft,
-  validateArmyGroupDraft,
-  validateArmyWeaponStackDraft,
-  validateRetireDraft,
-  validateTransferDraft
-} from '../utils/simulationArmyDetailsUi';
+import { createEmptyArmyGroupDraft } from '../utils/simulationArmyDetailsUi';
 import { resolveParentGroupOptions } from './simulationArmyDetailsHelpers';
+import { resolveArmyMutationHandlers } from './simulationArmyMutationHandlers';
 
 function useSimulationArmyDetails(simulationId, armyId) {
   const [simulation, setSimulation] = useState(null);
@@ -25,10 +12,17 @@ function useSimulationArmyDetails(simulationId, armyId) {
   const [isSaving, setIsSaving] = useState(false);
   const [modalError, setModalError] = useState('');
   const [actionError, setActionError] = useState('');
-  const [groupModal, setGroupModal] = useState({ isOpen: false, mode: 'create', targetGroup: null, initialDraft: createEmptyArmyGroupDraft() });
+  const [groupModal, setGroupModal] = useState({
+    isOpen: false,
+    mode: 'create',
+    targetGroup: null,
+    initialDraft: createEmptyArmyGroupDraft()
+  });
   const [isWeaponModalOpen, setIsWeaponModalOpen] = useState(false);
   const [transferStack, setTransferStack] = useState(null);
+  const [modernizeStack, setModernizeStack] = useState(null);
   const [retireStack, setRetireStack] = useState(null);
+
   useEffect(() => {
     let isActive = true;
     setIsLoading(true);
@@ -40,9 +34,11 @@ function useSimulationArmyDetails(simulationId, armyId) {
           fetchSimulationById(simulationId),
           fetchSimulationArmyById(simulationId, armyId)
         ]);
+
         if (!isActive) {
           return;
         }
+
         setSimulation(simulationResponse);
         setArmy(armyResponse);
         setError('');
@@ -56,26 +52,32 @@ function useSimulationArmyDetails(simulationId, armyId) {
         }
       }
     }
+
     loadArmyDetails();
     return () => {
       isActive = false;
     };
   }, [armyId, simulationId]);
+
   const groupNameById = useMemo(() => new Map((army?.groups ?? []).map((group) => [group.id, group.name])), [army?.groups]);
   const parentGroupOptions = useMemo(() => {
     const groups = army?.groups ?? [];
     const targetGroup = groupModal.mode === 'edit' ? groupModal.targetGroup : null;
     return resolveParentGroupOptions(groups, targetGroup);
   }, [army?.groups, groupModal.mode, groupModal.targetGroup]);
+
   const closeAllModals = () => {
     setGroupModal({ isOpen: false, mode: 'create', targetGroup: null, initialDraft: createEmptyArmyGroupDraft() });
     setIsWeaponModalOpen(false);
     setTransferStack(null);
+    setModernizeStack(null);
     setRetireStack(null);
     setModalError('');
   };
+
   const runArmyMutation = async (runner, options = {}) => {
     const { closeModals = true, useModalError = true, refreshSimulation = false } = options;
+
     try {
       setIsSaving(true);
       setActionError('');
@@ -87,7 +89,7 @@ function useSimulationArmyDetails(simulationId, armyId) {
           const refreshedSimulation = await fetchSimulationById(simulationId);
           setSimulation(refreshedSimulation);
         } catch (_refreshError) {
-          // Kupovina je uspesno sacuvana; zadrzavamo postojece stanje simulacije ako osvezenje ne uspe.
+          // Operacija je uspesna; prikaz budzeta ostaje na poslednjem poznatom stanju ako osvezavanje ne uspe.
         }
       }
 
@@ -104,63 +106,19 @@ function useSimulationArmyDetails(simulationId, armyId) {
       setIsSaving(false);
     }
   };
-  const submitGroup = async (draft) => {
-    const validationError = validateArmyGroupDraft(draft);
-    if (validationError) {
-      setModalError(validationError);
-      return;
-    }
-    if (groupModal.mode === 'edit' && groupModal.targetGroup) {
-      await runArmyMutation(() =>
-        updateSimulationArmyGroup(simulationId, armyId, groupModal.targetGroup.id, {
-          name: draft.name,
-          parentGroupId: draft.parentGroupId
-        })
-      );
-      return;
-    }
-    await runArmyMutation(() => createSimulationArmyGroup(simulationId, armyId, draft));
-  };
-  const deleteGroup = async (groupId) => {
-    await runArmyMutation(() => deleteSimulationArmyGroup(simulationId, armyId, groupId), {
-      closeModals: false,
-      useModalError: false
-    });
-  };
-  const submitWeaponStack = async (draft) => {
-    const validationError = validateArmyWeaponStackDraft(draft, simulation);
-    if (validationError) {
-      setModalError(validationError);
-      return;
-    }
-    await runArmyMutation(() => createSimulationArmyWeaponStack(simulationId, armyId, draft), {
-      refreshSimulation: true
-    });
-  };
-  const submitTransfer = async (draft) => {
-    const validationError = validateTransferDraft(draft);
-    if (validationError) {
-      setModalError(validationError);
-      return;
-    }
-    if (!transferStack || Number(draft.quantity) > Number(transferStack.quantity)) {
-      setModalError('Kolicina za prebacivanje je veca od dostupne kolicine u stack-u.');
-      return;
-    }
-    await runArmyMutation(() => transferSimulationArmyWeaponStack(simulationId, armyId, transferStack.id, draft));
-  };
-  const submitRetire = async (draft) => {
-    const validationError = validateRetireDraft(draft);
-    if (validationError) {
-      setModalError(validationError);
-      return;
-    }
-    if (!retireStack || Number(draft.quantity) > Number(retireStack.quantity)) {
-      setModalError('Kolicina za povlacenje je veca od dostupne kolicine u stack-u.');
-      return;
-    }
-    await runArmyMutation(() => retireSimulationArmyWeaponStack(simulationId, armyId, retireStack.id, draft));
-  };
+
+  const { deleteGroup, submitGroup, submitModernize, submitRetire, submitTransfer, submitWeaponStack } = resolveArmyMutationHandlers({
+    simulationId,
+    armyId,
+    simulation,
+    groupModal,
+    transferStack,
+    modernizeStack,
+    retireStack,
+    setModalError,
+    runArmyMutation
+  });
+
   return {
     actionError,
     army,
@@ -173,15 +131,18 @@ function useSimulationArmyDetails(simulationId, armyId) {
     isSaving,
     isWeaponModalOpen,
     modalError,
+    modernizeStack,
     parentGroupOptions,
     retireStack,
     setGroupModal,
     setIsWeaponModalOpen,
     setModalError,
+    setModernizeStack,
     setRetireStack,
     setTransferStack,
     simulation,
     submitGroup,
+    submitModernize,
     submitRetire,
     submitTransfer,
     submitWeaponStack,
