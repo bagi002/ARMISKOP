@@ -98,9 +98,54 @@ function enrichStatesWithConfederations(states, membershipRows = []) {
   });
 }
 
-function normalizeSimulationRow(row, states = [], marketWeapons = []) {
+function enrichStatesWithArmyStats(states, armies = []) {
+  const armyStatsByStateId = new Map();
+
+  for (const army of armies) {
+    const stateId = Number(army.stateId);
+
+    if (!armyStatsByStateId.has(stateId)) {
+      armyStatsByStateId.set(stateId, {
+        armoredVehicleCount: 0,
+        artilleryCount: 0,
+        tankCount: 0,
+        pvoCount: 0,
+        helicopterCount: 0,
+        airplaneCount: 0
+      });
+    }
+
+    const stateStats = armyStatsByStateId.get(stateId);
+    stateStats.armoredVehicleCount += Number(army.armoredVehicleCount ?? 0);
+    stateStats.artilleryCount += Number(army.artilleryCount ?? 0);
+    stateStats.tankCount += Number(army.tankCount ?? 0);
+    stateStats.pvoCount += Number(army.pvoCount ?? 0);
+    stateStats.helicopterCount += Number(army.helicopterCount ?? 0);
+    stateStats.airplaneCount += Number(army.airplaneCount ?? 0);
+  }
+
+  return states.map((state) => {
+    const stateStats = armyStatsByStateId.get(state.id);
+
+    if (!stateStats) {
+      return state;
+    }
+
+    return {
+      ...state,
+      armoredVehicleCount: stateStats.armoredVehicleCount,
+      artilleryCount: stateStats.artilleryCount,
+      tankCount: stateStats.tankCount,
+      pvoCount: stateStats.pvoCount,
+      helicopterCount: stateStats.helicopterCount,
+      airplaneCount: stateStats.airplaneCount
+    };
+  });
+}
+
+function normalizeSimulationRow(row, states = [], marketWeapons = [], armies = []) {
   const stateCount = row.state_count !== undefined ? Number(row.state_count) : states.length;
-  const armyCount = Number(row.army_count ?? 0);
+  const armyCount = row.army_count !== undefined ? Number(row.army_count) : armies.length;
   const normalizedArmyCount = Number.isInteger(armyCount) && armyCount >= 0 ? armyCount : 0;
   const currentYear = Number(row.current_year ?? row.start_year);
   const normalizedCurrentYear = Number.isInteger(currentYear) ? currentYear : Number(row.start_year);
@@ -117,8 +162,9 @@ function normalizeSimulationRow(row, states = [], marketWeapons = []) {
     createdAt: row.created_at,
     stateCount,
     states,
-    marketWeapons
+    marketWeapons,
+    armies
   };
 }
 
-export { calculateStatePoints, enrichStatesWithConfederations, normalizeSimulationRow, normalizeStateRow };
+export { calculateStatePoints, enrichStatesWithArmyStats, enrichStatesWithConfederations, normalizeSimulationRow, normalizeStateRow };

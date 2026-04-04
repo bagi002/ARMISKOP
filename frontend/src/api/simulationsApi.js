@@ -38,6 +38,13 @@ function normalizeConfederationMemberPayload(memberDraft) {
   };
 }
 
+function normalizeArmyPayload(armyDraft) {
+  return {
+    name: armyDraft.name?.trim(),
+    stateId: Number(armyDraft.stateId)
+  };
+}
+
 export async function createSimulation(payload) {
   const normalizedPayload = {
     name: payload.name?.trim(),
@@ -129,4 +136,22 @@ export async function createSimulationMarketWeapon(simulationId, payload) {
     missingEndpointHint:
       'Endpoint za vojni market nije dostupan (404). Proveri da li je backend restartovan na najnovijoj verziji.'
   });
+}
+
+export async function createSimulationArmy(simulationId, payload) {
+  const response = await fetch(`${API_BASE_URL}/simulations/${simulationId}/armies`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify(normalizeArmyPayload(payload))
+  });
+
+  return parseApiResponse(response, 'Doslo je do greske prilikom kreiranja vojske.');
+}
+
+export async function fetchSimulationArmyById(simulationId, armyId) {
+  const response = await fetch(`${API_BASE_URL}/simulations/${simulationId}/armies/${armyId}`);
+
+  return parseApiResponse(response, 'Trazeni podaci vojske nisu dostupni.');
 }

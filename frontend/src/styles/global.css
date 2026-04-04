@@ -1,9 +1,11 @@
 @import './base.css';
 @import './layout.css';
 @import './forms.css';
+@import './modals.css';
 @import './simulations.css';
 @import './simulation-sidebar.css';
 @import './simulation-home.css';
 @import './simulation-states.css';
+@import './simulation-armies.css';
 @import './simulation-market.css';
 @import './responsive.css';

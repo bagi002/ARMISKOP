@@ -41,6 +41,15 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  .army-modal-grid,
+  .army-stats-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .army-category-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .member-delete-button {
     grid-column: 1 / -1;
     justify-self: end;
@@ -54,7 +63,8 @@
   .members-editor-header,
   .states-legend,
   .market-toolbar,
-  .market-section-header {
+  .market-section-header,
+  .armies-toolbar {
     flex-direction: column;
     align-items: flex-start;
   }
@@ -78,6 +88,10 @@
   }
 
   .market-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .army-category-grid {
     grid-template-columns: 1fr;
   }
 

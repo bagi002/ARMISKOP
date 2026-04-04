@@ -1,5 +1,5 @@
 @startuml Runtime Diagram
-title ARMISKOP - Runtime Flow (Pocetna, Simulacije, Drzave/Konfederacije i Vojni Market)
+title ARMISKOP - Runtime Flow (Pocetna, Simulacije, Drzave/Konfederacije, Vojske i Vojni Market)
 
 actor User
 participant "Frontend Router" as Router
@@ -9,12 +9,16 @@ participant "Simulations List Page" as ListPage
 participant "Simulation Home Page" as SimulationPage
 participant "Simulation States Page" as StatesPage
 participant "State Modal" as StateModal
+participant "Simulation Armies Page" as ArmiesPage
+participant "Army Modal" as ArmyModal
+participant "Army Details Page" as ArmyDetailsPage
 participant "Simulation Market Page" as MarketPage
 participant "Market Weapon Modal" as MarketModal
 participant "Simulations API Client" as ApiClient
 participant "Backend API" as Backend
 participant "Simulation Service" as SimulationService
 participant "Simulation State Service" as StateService
+participant "Simulation Army Service" as ArmyService
 participant "Simulation Market Service" as MarketService
 participant "SQLite DB" as DB
 
@@ -28,9 +32,9 @@ Router -> ListPage: Render liste simulacija
 ListPage -> ApiClient: fetchSimulations()
 ApiClient -> Backend: GET /api/simulations
 Backend -> SimulationService: listSimulationRecords()
-SimulationService -> DB: SELECT simulations + COUNT(states)
+SimulationService -> DB: SELECT simulations + COUNT(states) + COUNT(armies)
 DB --> SimulationService: Lista simulacija
-SimulationService --> Backend: Simulacije sa stateCount
+SimulationService --> Backend: Simulacije sa stateCount + armyCount
 Backend --> ApiClient: 200 OK + data
 ApiClient --> ListPage: Rezultat
 ListPage --> User: Prikaz liste i dugme "Otvori simulaciju"
@@ -56,9 +60,9 @@ Router -> SimulationPage: Render pocetne stranice simulacije
 SimulationPage -> ApiClient: fetchSimulationById(id)
 ApiClient -> Backend: GET /api/simulations/{id}
 Backend -> SimulationService: getSimulationRecordById(id)
-SimulationService -> DB: SELECT simulation + states + confederation members
-DB --> SimulationService: Podaci simulacije i drzava
-SimulationService --> Backend: Simulacija + obogacene drzave
+SimulationService -> DB: SELECT simulation + states + confederation members + armies + market weapons
+DB --> SimulationService: Podaci simulacije
+SimulationService --> Backend: Simulacija + obogaceni moduli
 Backend --> ApiClient: 200 OK + data
 ApiClient --> SimulationPage: Rezultat
 SimulationPage --> User: Levi meni simulacije + top pregled + "Sledeci potez"
@@ -69,12 +73,12 @@ Router -> StatesPage: Render tabele drzava
 StatesPage -> ApiClient: fetchSimulationById(id)
 ApiClient -> Backend: GET /api/simulations/{id}
 Backend -> SimulationService: getSimulationRecordById(id)
-SimulationService -> DB: SELECT simulation + states + confederation members
+SimulationService -> DB: SELECT simulation + states + confederation members + armies
 DB --> SimulationService: Podaci simulacije i drzava
 SimulationService --> Backend: Simulacija + obogacene drzave
 Backend --> ApiClient: 200 OK + data
 ApiClient --> StatesPage: Lista drzava/konfederacija
-StatesPage --> User: Sortabilna tabela (ukljucujuci vojne kategorije) i istaknute konfederacije/clanice
+StatesPage --> User: Sortabilna tabela drzava sa vojnim kolonama
 
 User -> StatesPage: Klik na "Kreiraj drzavu"
 StatesPage -> StateModal: Otvaranje modala za unos tipa drzave
@@ -85,26 +89,55 @@ ApiClient -> Backend: POST /api/simulations/{id}/states
 Backend -> StateService: createSimulationStateRecord(simulationId, payload)
 StateService -> DB: INSERT simulation_states (+ clanice konfederacije)
 DB --> StateService: Potvrda upisa
-StateService -> DB: SELECT simulation + states + confederation members
+StateService -> DB: SELECT simulation + states + confederation members + armies
 DB --> StateService: Azurirano stanje simulacije
 StateService --> Backend: Azurirana simulacija
 Backend --> ApiClient: 201 Created + data
 ApiClient --> StatesPage: Azurirana tabela
 
-User -> StatesPage: Klik na red drzave
-StatesPage -> StateModal: Otvaranje modala za uredjivanje
-User -> StateModal: Menja naziv i (za konfederaciju) clanice/procente
-StateModal -> StatesPage: Potvrda izmene
-StatesPage -> ApiClient: updateSimulationState(id, stateId, payload)
-ApiClient -> Backend: PATCH /api/simulations/{id}/states/{stateId}
-Backend -> StateService: updateSimulationStateRecord(simulationId, stateId, payload)
-StateService -> DB: UPDATE simulation_states + replace clanice konfederacije
-DB --> StateService: Potvrda izmene
-StateService -> DB: SELECT simulation + states + confederation members
-DB --> StateService: Azurirano stanje simulacije
-StateService --> Backend: Azurirana simulacija
+User -> SimulationPage: Klik na "Vojske"
+SimulationPage -> Router: Navigacija ka /simulations/{id}/armies
+Router -> ArmiesPage: Render tabele vojski
+ArmiesPage -> ApiClient: fetchSimulationById(id)
+ApiClient -> Backend: GET /api/simulations/{id}
+Backend -> SimulationService: getSimulationRecordById(id)
+SimulationService -> DB: SELECT simulation + states + armies
+DB --> SimulationService: Podaci simulacije i vojski
+SimulationService --> Backend: Simulacija + liste vojski
 Backend --> ApiClient: 200 OK + data
-ApiClient --> StatesPage: Azurirana tabela
+ApiClient --> ArmiesPage: Lista vojski
+ArmiesPage --> User: Sortabilna tabela vojski
+
+User -> ArmiesPage: Klik na "Kreiraj vojsku"
+ArmiesPage -> ArmyModal: Otvaranje modala
+User -> ArmyModal: Unosi naziv vojske i bira drzavu
+ArmyModal -> ArmiesPage: Potvrda unosa
+ArmiesPage -> ApiClient: createSimulationArmy(id, payload)
+ApiClient -> Backend: POST /api/simulations/{id}/armies
+Backend -> ArmyService: createSimulationArmyRecord(simulationId, payload)
+ArmyService -> DB: INSERT simulation_armies
+ArmyService -> DB: INSERT simulation_army_groups (default "Rezerva")
+DB --> ArmyService: Potvrda upisa
+ArmyService -> DB: SELECT simulation + states + armies + market weapons
+DB --> ArmyService: Azurirano stanje simulacije
+ArmyService --> Backend: Azurirana simulacija
+Backend --> ApiClient: 201 Created + data
+ApiClient --> ArmiesPage: Azurirana tabela vojski
+
+User -> ArmiesPage: Klik na red vojske
+ArmiesPage -> Router: Navigacija ka /simulations/{id}/armies/{armyId}
+Router -> ArmyDetailsPage: Render stranice konkretne vojske
+ArmyDetailsPage -> ApiClient: fetchSimulationById(id)
+ArmyDetailsPage -> ApiClient: fetchSimulationArmyById(id, armyId)
+ApiClient -> Backend: GET /api/simulations/{id}/armies/{armyId}
+Backend -> ArmyService: getSimulationArmyRecordById(simulationId, armyId)
+ArmyService -> DB: SELECT simulation_armies + owner state
+ArmyService -> DB: SELECT simulation_army_groups
+DB --> ArmyService: Podaci vojske i grupa
+ArmyService --> Backend: Detalji vojske + struktura grupa
+Backend --> ApiClient: 200 OK + data
+ApiClient --> ArmyDetailsPage: Rezultat
+ArmyDetailsPage --> User: Osnovni podaci + struktura grupa (podloga REQ-013)
 
 User -> SimulationPage: Klik na "Vojni market"
 SimulationPage -> Router: Navigacija ka /simulations/{id}/market
@@ -119,13 +152,9 @@ Backend --> ApiClient: 200 OK + data
 ApiClient --> MarketPage: Lista naoruzanja
 MarketPage --> User: Tabela kataloga + pretraga + filter kategorije + sortiranje + datum + prodati primerci
 
-User -> MarketPage: Menja filter kategorije
-MarketPage --> User: Prikaz filtriranih stavki za izabranu kategoriju
-
 User -> MarketPage: Klik na "Kreiraj naoruzanje"
 MarketPage -> MarketModal: Otvaranje modala
 User -> MarketModal: Unosi naziv, kategoriju, ATK, DEF, HELTH i CENU
-MarketModal --> User: Sekcije forme + slider polja sa min/max ogranicenjima po kategoriji
 MarketModal -> MarketPage: Potvrda unosa
 MarketPage -> ApiClient: createSimulationMarketWeapon(id, payload)
 ApiClient -> Backend: POST /api/simulations/{id}/market-weapons

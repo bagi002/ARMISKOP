@@ -1,6 +1,7 @@
 import { all, run } from '../config/database.js';
+import { normalizeArmyRow } from '../models/armyModel.js';
 import { normalizeMarketWeaponRow } from '../models/marketWeaponModel.js';
-import { enrichStatesWithConfederations, normalizeSimulationRow, normalizeStateRow } from '../models/simulationModel.js';
+import { enrichStatesWithArmyStats, enrichStatesWithConfederations, normalizeSimulationRow, normalizeStateRow } from '../models/simulationModel.js';
 
 async function createSimulation(payload) {
   await run('BEGIN TRANSACTION;');
@@ -75,7 +76,7 @@ async function getSimulationById(simulationId) {
   );
 
   const normalizedStates = stateRows.map(normalizeStateRow);
-  const states = enrichStatesWithConfederations(normalizedStates, membershipRows);
+  const statesWithConfederations = enrichStatesWithConfederations(normalizedStates, membershipRows);
   const marketWeaponRows = await all(
     `
       SELECT id, simulation_id, name, category, attack, defense, health, price, sold_copies, listed_at
@@ -86,8 +87,34 @@ async function getSimulationById(simulationId) {
     [simulationId]
   );
   const marketWeapons = marketWeaponRows.map(normalizeMarketWeaponRow);
+  const armyRows = await all(
+    `
+      SELECT
+        sa.id,
+        sa.simulation_id,
+        sa.state_id,
+        sa.name,
+        sa.points,
+        sa.armored_vehicle_count,
+        sa.artillery_count,
+        sa.tank_count,
+        sa.pvo_count,
+        sa.helicopter_count,
+        sa.airplane_count,
+        sa.created_at,
+        owner_state.name AS state_name
+      FROM simulation_armies sa
+      INNER JOIN simulation_states owner_state
+        ON owner_state.id = sa.state_id
+      WHERE sa.simulation_id = ?
+      ORDER BY sa.id ASC;
+    `,
+    [simulationId]
+  );
+  const armies = armyRows.map(normalizeArmyRow);
+  const states = enrichStatesWithArmyStats(statesWithConfederations, armies);
 
-  return normalizeSimulationRow(simulationRow, states, marketWeapons);
+  return normalizeSimulationRow(simulationRow, states, marketWeapons, armies);
 }
 
 async function findSimulationById(simulationId) {
@@ -102,15 +129,22 @@ async function listSimulations() {
         s.name,
         s.start_year,
         s.created_at,
-        COUNT(ss.id) AS state_count
+        (
+          SELECT COUNT(*)
+          FROM simulation_states ss
+          WHERE ss.simulation_id = s.id
+        ) AS state_count,
+        (
+          SELECT COUNT(*)
+          FROM simulation_armies sa
+          WHERE sa.simulation_id = s.id
+        ) AS army_count
       FROM simulations s
-      LEFT JOIN simulation_states ss ON ss.simulation_id = s.id
-      GROUP BY s.id
       ORDER BY s.created_at DESC, s.id DESC;
     `
   );
 
-  return simulationRows.map((row) => normalizeSimulationRow(row, [], []));
+  return simulationRows.map((row) => normalizeSimulationRow(row, [], [], []));
 }
 
 export { createSimulation, findSimulationById, listSimulations };

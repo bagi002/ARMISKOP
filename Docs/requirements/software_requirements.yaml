@@ -152,3 +152,28 @@
     Backend mora validirati opsege i sacuvati novi zapis sa datumom postavljanja
     na market, dok se broj prodatih primeraka inicijalno postavlja na 0 i vodi
     automatski kroz kupovinu.
+
+- id: REQ-SW-015
+  name: Stranica "Vojske" sa listom, sortiranjem i kreiranjem vojske
+  status: Finished
+  refines: REQ-012
+  description: >
+    Implementirati stranicu /simulations/:simulationId/armies sa tabelarnim
+    prikazom svih vojski u simulaciji (naziv vojske, drzava, poeni i broj
+    naoruzanja po kategorijama), sortiranjem po svim prikazanim kolonama i
+    podrazumevanim sortiranjem po poenima opadajuce. Omoguciti kreiranje nove
+    vojske kroz modal (ime + pripadajuca drzava) i osvezavanje prikaza odmah po
+    uspesnom cuvanju. Klik na red vojske mora voditi na stranicu konkretne vojske.
+
+- id: REQ-SW-016
+  name: Podloga za stranicu konkretne vojske
+  status: Finished
+  refines: REQ-013
+  description: >
+    Uvesti osnovni model za organizaciju vojske kroz tabelu grupa i endpoint
+    detalja vojske GET /api/simulations/:simulationId/armies/:armyId. Pri
+    kreiranju vojske backend mora automatski kreirati default holding grupu
+    "Rezerva" kao inicijalnu tacku za kasnije rasporedjivanje naoruzanja.
+    Frontend stranica /simulations/:simulationId/armies/:armyId treba da prikaze
+    osnovne podatke vojske i pocetni prikaz strukture grupa kao bazu za punu
+    implementaciju REQ-013 hijerarhije, jedinica i transfera naoruzanja.

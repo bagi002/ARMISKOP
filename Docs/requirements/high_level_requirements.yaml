@@ -168,7 +168,7 @@
 
 - id: REQ-012
   name: Stranica "Vojske"
-  status: draft
+  status: Finished
   description: >
     Na kartici "Vojske", korisnik treba da moze da vidi listu svih vojki u simulaciji sa sledecim informacijama:
     - Naziv vojske

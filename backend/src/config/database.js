@@ -1,6 +1,7 @@
 import path from 'path';
 import { fileURLToPath } from 'url';
 import sqlite3 from 'sqlite3';
+import { ensureArmySchema } from './schemas/armySchema.js';
 
 sqlite3.verbose();
 
@@ -159,6 +160,7 @@ async function initializeDatabase() {
   await ensureSimulationStateSchema();
   await ensureConfederationMembershipSchema();
   await ensureMarketWeaponSchema();
+  await ensureArmySchema(run, all);
 }
 
 export { all, initializeDatabase, run };
