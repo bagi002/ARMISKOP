@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { createSimulationStateBudgetTransfer } from '../api/simulationsApi';
 import PageHero from './PageHero';
 import SimulationSidebar from './SimulationSidebar';
@@ -6,6 +6,7 @@ import StateBudgetTransferModal from './StateBudgetTransferModal';
 import StateBudgetTransfersPanel from './StateBudgetTransfersPanel';
 import SimulationStatesTable from './SimulationStatesTable';
 import StateEditorModal from './StateEditorModal';
+import { buildStateDebtSummaries, findStateDebtSummaryByStateId } from '../utils/stateDebtUi';
 import { validateStateBudgetTransferDraft } from '../utils/stateBudgetTransfersUi';
 import { createEditStateDraft, createEmptyStateDraft } from '../utils/simulationStatesUi';
 
@@ -35,6 +36,12 @@ function SimulationStatesView({
   const [transferError, setTransferError] = useState('');
   const confederationCount = sortedStates.filter((state) => state.isConfederation).length;
   const memberStatesCount = sortedStates.filter((state) => !state.isConfederation && Boolean(state.confederationId)).length;
+  const transferRows = simulation.stateBudgetTransfers ?? [];
+  const stateDebtSummaries = useMemo(() => buildStateDebtSummaries(sortedStates, transferRows), [sortedStates, transferRows]);
+  const selectedStateDebtSummary = useMemo(
+    () => findStateDebtSummaryByStateId(stateDebtSummaries, stateToEdit?.id),
+    [stateDebtSummaries, stateToEdit?.id]
+  );
 
   const handleTransferSubmit = async (transferDraft) => {
     const validationError = validateStateBudgetTransferDraft(transferDraft);
@@ -110,7 +117,17 @@ function SimulationStatesView({
           />
         </section>
 
-        <StateBudgetTransfersPanel transfers={simulation.stateBudgetTransfers ?? []} />
+        <StateBudgetTransfersPanel
+          transfers={transferRows}
+          debtSummaries={stateDebtSummaries}
+          onDebtStateSelect={(stateId) => {
+            const selectedState = sortedStates.find((state) => Number(state.id) === Number(stateId));
+
+            if (selectedState) {
+              onStateSelect(selectedState);
+            }
+          }}
+        />
       </div>
 
       <StateEditorModal
@@ -131,6 +148,7 @@ function SimulationStatesView({
         availableMemberStates={editMemberOptions}
         isSaving={isSaving}
         isDeleting={isDeleting}
+        debtSummary={selectedStateDebtSummary}
         errorMessage={modalError}
         onClose={onCloseModals}
         onSubmit={onEditSubmit}

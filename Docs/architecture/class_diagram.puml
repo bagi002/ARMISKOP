@@ -191,6 +191,7 @@ class SimulationMarketPage {
 class SimulationStatesView {
   +renderMembershipToolbar()
   +renderStatesTable()
+  +resolveStateDebtSummaries()
   +renderCreateModal()
   +renderEditModal()
 }
@@ -241,6 +242,10 @@ class StateEditorModal {
   +submitStateDelete()
 }
 
+class StateDebtSnapshot {
+  +renderDebtByCreditorTable()
+}
+
 class StateBudgetTransferModal {
   +renderTransferForm()
   +renderCreditPreview()
@@ -248,6 +253,7 @@ class StateBudgetTransferModal {
 }
 
 class StateBudgetTransfersPanel {
+  +renderDebtSummaryTable()
   +renderTransfersTable()
   +resolveCreditStatusLabel(transfer)
 }
@@ -542,6 +548,11 @@ class StateBudgetTransfersUiUtils {
   +validateStateBudgetTransferDraft(draft)
 }
 
+class StateDebtUiUtils {
+  +buildStateDebtSummaries(states, transfers)
+  +findStateDebtSummaryByStateId(summaries, stateId)
+}
+
 class SimulationArmiesUiUtils {
   +resolveArmiesSortableValue(army, key)
   +validateArmyDraft(draft)
@@ -619,6 +630,7 @@ SimulationArmiesView --> SimulationArmiesTable
 SimulationMarketView --> SimulationMarketTable
 SimulationMarketView --> SimulationMarketWithdrawnTable
 SimulationStatesView --> StateEditorModal
+StateEditorModal --> StateDebtSnapshot
 SimulationStatesView --> StateBudgetTransferModal
 SimulationStatesView --> StateBudgetTransfersPanel
 SimulationArmiesView --> ArmyEditorModal
@@ -628,6 +640,7 @@ SimulationHomePage --> TopStatesPanel
 CreateSimulationPage --> StateFieldset
 SimulationStatesPage --> SimulationStatesUiUtils
 SimulationStatesView --> StateBudgetTransfersUiUtils
+SimulationStatesView --> StateDebtUiUtils
 SimulationArmiesPage --> SimulationArmiesUiUtils
 SimulationMarketPage --> SimulationMarketUiUtils
 SimulationArmyDetailsView --> SimulationArmyDetailsUiUtils

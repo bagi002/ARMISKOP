@@ -102,6 +102,7 @@ SimulationService --> Backend: Simulacija + obogacene drzave
 Backend --> ApiClient: 200 OK + data
 ApiClient --> StatesPage: Lista drzava/konfederacija
 StatesPage --> User: Toolbar metrika + sortabilna tabela drzava sa vojnim kolonama (stil uskladjen sa stranicom vojski)
+StatesPage --> User: Na dnu stranice prikazuje tabelu zaduzenja po drzavama (ukupan dug + broj aktivnih kredita + poverioci)
 StatesPage --> User: Kod konfederacije tag prikazuje "Konfederacija", a kod clanica naziv konfederacije; oba taga koriste istu boju te konfederacije
 
 User -> StatesPage: Klik na "Kreiraj drzavu"
@@ -132,7 +133,7 @@ DB --> StateBudgetTransferRepository: Potvrda transakcije
 StateBudgetTransferRepository --> StateBudgetTransferService: Azurirana simulacija
 StateBudgetTransferService --> Backend: Azurirana simulacija
 Backend --> ApiClient: 201 Created + data
-ApiClient --> StatesPage: Azurirana tabela i lista transfera
+ApiClient --> StatesPage: Azurirana tabela drzava + tabela zaduzenja + lista transfera
 
 User -> StatesPage: Klik na drzavu za uredjivanje, pa "Obrisi drzavu"
 StatesPage -> StateModal: Potvrda brisanja u edit modalu
@@ -144,6 +145,7 @@ DB --> StateService: Potvrda brisanja ili greska pravila
 StateService --> Backend: Azurirana simulacija
 Backend --> ApiClient: 200 OK + data
 ApiClient --> StatesPage: Azurirana tabela
+StatesPage --> User: U edit prikazu drzave vidi se ukupan dug drzave i lista poverilaca (prema kome je zaduzena)
 
 User -> SimulationPage: Klik na "Vojske"
 SimulationPage -> Router: Navigacija ka /simulations/{id}/armies

@@ -9,8 +9,8 @@ node "Frontend (React SPA)" as Frontend {
   component "Routing Layer" as Routing
   component "Simulation Home Page" as SimulationHome
   component "Next Turn Action\n(POST + loading/error)" as NextTurnAction
-  component "States Page\n(toolbar metrika + sortabilna tabela + vojne kategorije + tag 'Konfederacija' + tag imena konfederacije kod clanica u istoj boji)" as StatesPage
-  component "State Modal\n(kreiranje/uredjivanje/brisanje)" as StateModal
+  component "States Page\n(toolbar metrika + sortabilna tabela + vojne kategorije + tag 'Konfederacija' + tag imena konfederacije kod clanica u istoj boji + tabela zaduzenja po drzavama)" as StatesPage
+  component "State Modal\n(kreiranje/uredjivanje/brisanje + pregled zaduzenja drzave i poverilaca)" as StateModal
   component "State Budget Transfer Modal\n(bespovratno + kredit)" as StateBudgetTransferModal
   component "State Budget Transfers Panel\n(pregled aktivnih i zatvorenih kredita)" as StateBudgetTransfersPanel
   component "Armies Page\n(sortabilna tabela + kreiranje vojske)" as ArmiesPage
@@ -25,7 +25,7 @@ node "Frontend (React SPA)" as Frontend {
   component "Market Withdrawn History Table\n(povucena naoruzanja: prodati primerci + in-game datumi postavljanja/povlacenja)" as MarketWithdrawnHistoryTable
   component "Market Weapon Modal\n(sekcije forme + slider unosi + auto cena iz ATK/DEF/HELTH u realnom vremenu + rucna korekcija cene)" as MarketModal
   component "Simulation Sidebar\n(pocetna + drzave + vojske + market)" as Sidebar
-  component "UI Utilities\n(states sort + draft validacija)" as StatesUiUtils
+  component "UI Utilities\n(states sort + draft validacija + debt summary po drzavi)" as StatesUiUtils
   component "Army UI Utilities\n(army sort + draft validacija)" as ArmiesUiUtils
   component "Army Details UI Utilities\n(group/stack/transfer/modernize draft validacija + kontrola zbira rucne raspodele + agregacija holding detalja + budget precheck za holding modernizaciju)" as ArmyDetailsUiUtils
   component "Holding Aggregated Stack Actions Utility\n(split plan source stackova + chunk raspodela + obracun po source ceni)" as HoldingAggregatedStackActionsUi
@@ -90,7 +90,7 @@ ArmyDetailsPage --> Sidebar : Aktivna stavka "Vojske"
 MarketPage --> Sidebar : Aktivna stavka "Vojni market"
 StatesPage --> StateModal : Kreiranje, uredjivanje i brisanje drzava
 StatesPage --> StateBudgetTransferModal : Kreiranje transfera budzeta (grant/kredit)
-StatesPage --> StateBudgetTransfersPanel : Pregled transfera i kredita
+StatesPage --> StateBudgetTransfersPanel : Pregled transfera/kredita + zbir zaduzenja po drzavama
 StatesPage --> StatesUiUtils : Sortiranje i validacija drafta
 ArmiesPage --> ArmyModal : Kreiranje vojske
 ArmiesPage --> ArmiesUiUtils : Sortiranje i validacija drafta

@@ -43,6 +43,10 @@
   margin: 0;
 }
 
+.states-transfers-subtitle {
+  margin: 0;
+}
+
 .states-transfers-table-wrap {
   overflow: auto;
   border-radius: 0.65rem;
@@ -71,5 +75,78 @@
 }
 
 .states-transfers-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.states-debt-summary-table {
+  min-width: 780px;
+}
+
+.states-debt-state-button {
+  border: none;
+  background: transparent;
+  color: #c7ddcd;
+  font: inherit;
+  cursor: pointer;
+  padding: 0;
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-color: rgba(153, 190, 167, 0.6);
+}
+
+.states-debt-state-button:hover {
+  color: #e0f2e6;
+}
+
+.state-debt-snapshot {
+  border: 1px solid rgba(79, 120, 95, 0.42);
+  border-radius: 0.65rem;
+  padding: 0.75rem 0.8rem;
+  background: rgba(18, 28, 23, 0.56);
+  display: grid;
+  gap: 0.65rem;
+}
+
+.state-debt-snapshot-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.state-debt-snapshot-header h3,
+.state-debt-snapshot-header p {
+  margin: 0;
+}
+
+.state-debt-details-wrap {
+  overflow: auto;
+  border-radius: 0.6rem;
+  border: 1px solid rgba(79, 120, 95, 0.38);
+}
+
+.state-debt-details-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 440px;
+}
+
+.state-debt-details-table th,
+.state-debt-details-table td {
+  border-bottom: 1px solid rgba(74, 108, 89, 0.45);
+  padding: 0.52rem 0.48rem;
+  text-align: left;
+  font-size: 0.84rem;
+  white-space: nowrap;
+}
+
+.state-debt-details-table th {
+  text-transform: uppercase;
+  letter-spacing: 0.03rem;
+  color: var(--text-secondary);
+}
+
+.state-debt-details-table tbody tr:last-child td {
   border-bottom: none;
 }

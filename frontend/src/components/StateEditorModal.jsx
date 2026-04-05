@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { createEmptyMemberBudgetDraft, resolveInitialMemberBudgets } from '../utils/simulationStatesUi';
+import StateDebtSnapshot from './StateDebtSnapshot';
 
 function StateEditorModal({
   isOpen,
@@ -8,6 +9,7 @@ function StateEditorModal({
   availableMemberStates,
   isSaving,
   isDeleting = false,
+  debtSummary = null,
   errorMessage,
   onClose,
   onSubmit,
@@ -116,6 +118,8 @@ function StateEditorModal({
               </label>
             )}
           </div>
+
+          {mode === 'edit' ? <StateDebtSnapshot debtSummary={debtSummary} /> : null}
 
           {isConfederation ? (
             <div className="members-editor-section">

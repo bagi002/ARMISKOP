@@ -339,4 +339,8 @@
     kamatom i definisanim brojem rata, a zatim u svakom narednom potezu
     automatski naplatiti po jednu ratu sa budzeta duznika ka poveriocu dok se
     kredit ne zatvori. UI mora omoguciti unos transfera i pregled statusa
-    aktivnih/zatvorenih kredita.
+    aktivnih/zatvorenih kredita. Na dnu stranice drzava mora postojati
+    refaktorisana tabela zaduzenja po drzavama koja prikazuje ukupni dug svake
+    drzave, broj aktivnih kredita i pregled poverilaca. Klik na drzavu (u
+    tabeli drzava ili u tabeli zaduzenja) mora otvoriti detalj gde se vidi
+    koliko je ta drzava trenutno zaduzena i prema kojim drzavama (poveriocima).
