@@ -7,6 +7,7 @@ function normalizeStateRow(row) {
   const territoryKm2 = Number(row.territories);
   const points = calculateStatePoints(budgetEur, territoryKm2);
   const isConfederation = Boolean(Number(row.is_confederation ?? 0));
+  const isUnEntity = Boolean(Number(row.is_un_entity ?? 0));
 
   return {
     id: row.id,
@@ -17,6 +18,7 @@ function normalizeStateRow(row) {
     startingBudget: budgetEur,
     territories: territoryKm2,
     isConfederation,
+    isUnEntity,
     type: isConfederation ? 'confederation' : 'standard',
     confederationId: null,
     confederationName: null,
@@ -152,7 +154,8 @@ function normalizeSimulationRow(
   marketWeapons = [],
   armies = [],
   stateBudgetTransfers = [],
-  withdrawnMarketWeapons = []
+  withdrawnMarketWeapons = [],
+  unOrganization = null
 ) {
   const stateCount = row.state_count !== undefined ? Number(row.state_count) : states.length;
   const armyCount = row.army_count !== undefined ? Number(row.army_count) : armies.length;
@@ -175,7 +178,8 @@ function normalizeSimulationRow(
     marketWeapons,
     withdrawnMarketWeapons,
     armies,
-    stateBudgetTransfers
+    stateBudgetTransfers,
+    unOrganization
   };
 }
 

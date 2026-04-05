@@ -1,5 +1,5 @@
 @startuml Class Diagram
-title ARMISKOP - Class Diagram (Simulacije + Sledeci potez + Drzave/Konfederacije + Vojske + Struktura vojske + Modernizacija + Vojni Market)
+title ARMISKOP - Class Diagram (Simulacije + Sledeci potez + Drzave/Konfederacije + Vojske + Struktura vojske + Modernizacija + Vojni Market + UN)
 
 class AppLayout {
   +renderBrandHeader()
@@ -188,6 +188,61 @@ class SimulationMarketPage {
   +handleWithdraw(weapon)
 }
 
+class SimulationUnPage {
+  -simulationId: number
+  -resolutionDraft: UnResolutionDraft
+  +loadSimulation()
+  +handleCreateMembershipRequest(stateId)
+  +handleVoteMembershipRequest(requestId, voterStateId, vote)
+  +handleCreateResolution()
+  +handleVoteResolution(resolutionId, voterStateId, vote)
+  +handleCreateTransfer(draft)
+  +handleCreateArmy(draft)
+}
+
+class SimulationUnView {
+  +renderAssemblyHall()
+  +renderMembershipPanel()
+  +renderResolutionForm()
+  +renderResolutionsPanel()
+  +renderUnBudgetAndArmyPanel()
+}
+
+class UnAssemblyHall {
+  +renderSeatLayout()
+  +resolveSeatStyle(index, totalMembers)
+  +renderSeatTypeBadge(isConfederation)
+}
+
+class UnMembershipPanel {
+  +renderMembershipRequestForm()
+  +renderActiveMemberRoster()
+  +formatEntityOptionLabel(stateOption)
+  +renderPendingMembershipRequests()
+  +submitMembershipVote(requestId, voterStateId, vote)
+}
+
+class UnResolutionForm {
+  +renderResolutionDraftFields()
+  +renderRestrictionEditors()
+  +submitResolutionDraft()
+}
+
+class UnResolutionsPanel {
+  +renderPendingResolutions()
+  +renderDecidedResolutions()
+  +formatEntityOptionLabel(stateOption)
+  +submitResolutionVote(resolutionId, voterStateId, vote)
+}
+
+class UnBudgetAndArmyPanel {
+  +renderTreasurySummary()
+  +renderTransferForm()
+  +renderTransferHistory()
+  +formatEntityOptionLabel(stateOption)
+  +renderUnArmyForm()
+}
+
 class SimulationStatesView {
   +renderMembershipToolbar()
   +renderStatesTable()
@@ -300,6 +355,15 @@ class SimulationsApi {
   +withdrawSimulationMarketWeapon(simulationId, marketWeaponId)
 }
 
+class SimulationUnApi {
+  +createSimulationUnMembershipRequest(simulationId, payload)
+  +voteSimulationUnMembershipRequest(simulationId, requestId, payload)
+  +createSimulationUnResolution(simulationId, payload)
+  +voteSimulationUnResolution(simulationId, resolutionId, payload)
+  +createSimulationUnTransfer(simulationId, payload)
+  +createSimulationUnArmy(simulationId, payload)
+}
+
 class ArmyStructureApi {
   +createSimulationArmyGroup(simulationId, armyId, payload)
   +updateSimulationArmyGroup(simulationId, armyId, groupId, payload)
@@ -346,6 +410,16 @@ class SimulationMarketController {
   +createMarketWeapon(req, res)
   +withdrawMarketWeapon(req, res)
   -resolveStatusCode(message)
+}
+
+class SimulationUnController {
+  +createUnMembershipRequestController(req, res)
+  +voteUnMembershipRequestController(req, res)
+  +createUnResolutionController(req, res)
+  +voteUnResolutionController(req, res)
+  +createUnBudgetTransferController(req, res)
+  +createUnArmyController(req, res)
+  -resolveUnStatusCode(message)
 }
 
 class SimulationService {
@@ -410,6 +484,15 @@ class SimulationMarketService {
   +createSimulationMarketWeaponRecord(simulationIdValue, payload)
   +withdrawSimulationMarketWeaponRecord(simulationIdValue, marketWeaponIdValue)
   -normalizeWeaponPayload(payload)
+}
+
+class SimulationUnService {
+  +createUnMembershipRequestRecord(simulationIdValue, payload)
+  +voteUnMembershipRequestRecord(simulationIdValue, requestIdValue, payload)
+  +createUnResolutionRecord(simulationIdValue, payload)
+  +voteUnResolutionRecord(simulationIdValue, resolutionIdValue, payload)
+  +createUnBudgetTransferRecord(simulationIdValue, payload)
+  +createUnArmyRecord(simulationIdValue, payload)
 }
 
 class SimulationRepository {
@@ -507,8 +590,37 @@ class SimulationMarketRepository {
   -findMarketWeaponInSimulation(simulationId, marketWeaponId)
 }
 
+class SimulationUnReadRepository {
+  +getSimulationUnSnapshot(simulationId)
+  +mapEntityTypeFlags(snapshot)
+}
+
+class SimulationUnMembershipRepository {
+  +createUnMembershipRequest(simulationId, payload)
+  +voteUnMembershipRequest(simulationId, requestId, payload)
+}
+
+class SimulationUnResolutionRepository {
+  +createUnResolution(simulationId, payload)
+  +voteUnResolution(simulationId, resolutionId, payload)
+}
+
+class SimulationUnBudgetRepository {
+  +createUnBudgetTransfer(simulationId, payload)
+  +createUnArmy(simulationId, payload)
+}
+
+class SimulationUnPolicyReadRepository {
+  +resolveUnPolicyForMemberState(simulationId, stateId)
+  +resolveUnPurchaseRestrictionForState(simulationId, stateId, marketCategory)
+}
+
+class SimulationUnTaxRepository {
+  +applyUnMemberTaxContributions(simulationId)
+}
+
 class SimulationModel {
-  +normalizeSimulationRow(row, states, marketWeapons, armies, stateBudgetTransfers, withdrawnMarketWeapons)
+  +normalizeSimulationRow(row, states, marketWeapons, armies, stateBudgetTransfers, withdrawnMarketWeapons, unOrganization)
   +normalizeStateRow(row)
   +enrichStatesWithConfederations(states, membershipRows)
   +enrichStatesWithArmyStats(states, armies)
@@ -572,6 +684,16 @@ class MarketWeaponModalUi {
   +resolveAutoMarketWeaponPrice(stats, limits)
 }
 
+class SimulationUnUiUtils {
+  +createDefaultResolutionDraft()
+  +validateResolutionDraft(draft)
+  +validateUnTransferDraft(draft)
+  +validateUnArmyDraft(draft)
+  +formatUnInGameDate(year, month)
+  +resolveUnEntityTypeLabel(isConfederation)
+  +formatUnEntityOptionLabel(stateOption)
+}
+
 class SimulationArmyDetailsUiUtils {
   +validateArmyGroupDraft(draft)
   +validateArmyWeaponStackDraft(draft, simulation)
@@ -587,6 +709,7 @@ class Database {
   +ensureConfederationMembershipSchema()
   +ensureMarketWeaponSchema()
   +ensureArmySchema()
+  +ensureUnSchema()
   +run(query, params)
   +all(query, params)
 }
@@ -603,6 +726,7 @@ SimulationStatesPage --> AppLayout
 SimulationArmiesPage --> AppLayout
 SimulationArmyDetailsPage --> AppLayout
 SimulationMarketPage --> AppLayout
+SimulationUnPage --> AppLayout
 SimulationHomePage --> SimulationSidebar
 SimulationStatesPage --> SimulationStatesView
 SimulationArmiesPage --> SimulationArmiesView
@@ -610,6 +734,7 @@ SimulationArmyDetailsPage --> UseSimulationArmyDetailsHook
 UseSimulationArmyDetailsHook --> SimulationArmyMutationHandlers
 SimulationArmyDetailsPage --> SimulationArmyDetailsView
 SimulationMarketPage --> SimulationMarketView
+SimulationUnPage --> SimulationUnView
 SimulationArmyDetailsView --> SimulationSidebar
 SimulationArmyDetailsView --> ArmyStructureTable
 SimulationArmyDetailsView --> ArmyWeaponStacksTable
@@ -625,10 +750,16 @@ ArmyWeaponModernizeModal --> HoldingAggregatedStackActions
 SimulationStatesView --> SimulationSidebar
 SimulationArmiesView --> SimulationSidebar
 SimulationMarketView --> SimulationSidebar
+SimulationUnView --> SimulationSidebar
 SimulationStatesView --> SimulationStatesTable
 SimulationArmiesView --> SimulationArmiesTable
 SimulationMarketView --> SimulationMarketTable
 SimulationMarketView --> SimulationMarketWithdrawnTable
+SimulationUnView --> UnAssemblyHall
+SimulationUnView --> UnMembershipPanel
+SimulationUnView --> UnResolutionForm
+SimulationUnView --> UnResolutionsPanel
+SimulationUnView --> UnBudgetAndArmyPanel
 SimulationStatesView --> StateEditorModal
 StateEditorModal --> StateDebtSnapshot
 SimulationStatesView --> StateBudgetTransferModal
@@ -643,6 +774,7 @@ SimulationStatesView --> StateBudgetTransfersUiUtils
 SimulationStatesView --> StateDebtUiUtils
 SimulationArmiesPage --> SimulationArmiesUiUtils
 SimulationMarketPage --> SimulationMarketUiUtils
+SimulationUnPage --> SimulationUnUiUtils
 SimulationArmyDetailsView --> SimulationArmyDetailsUiUtils
 SimulationArmyMutationHandlers --> SimulationArmyDetailsUiUtils
 SimulationArmyMutationHandlers --> HoldingAggregatedStackActions
@@ -655,11 +787,13 @@ SimulationArmiesPage --> SimulationsApi
 SimulationArmyDetailsPage --> SimulationsApi
 SimulationArmyMutationHandlers --> ArmyStructureApi
 SimulationMarketPage --> SimulationsApi
+SimulationUnPage --> SimulationUnApi
 SimulationsApi --> SimulationController
 SimulationsApi --> SimulationStateController
 SimulationsApi --> SimulationStateBudgetTransferController
 SimulationsApi --> SimulationArmyController
 SimulationsApi --> SimulationMarketController
+SimulationUnApi --> SimulationUnController
 ArmyStructureApi --> SimulationArmyController
 SimulationController --> SimulationService
 SimulationStateController --> SimulationStateService
@@ -667,6 +801,7 @@ SimulationStateBudgetTransferController --> SimulationStateBudgetTransferService
 SimulationArmyController --> SimulationArmyService
 SimulationArmyController --> SimulationArmyStructureService
 SimulationMarketController --> SimulationMarketService
+SimulationUnController --> SimulationUnService
 SimulationController --> CorsPolicy
 SimulationStateService --> SimulationStateRepository
 SimulationStateBudgetTransferService --> SimulationStateBudgetTransferRepository
@@ -674,16 +809,21 @@ SimulationArmyService --> SimulationArmyRepository
 SimulationArmyStructureService --> SimulationArmyStructureReadRepository
 SimulationArmyStructureService --> SimulationArmyStructureGroupRepository
 SimulationArmyStructureService --> SimulationArmyStructureWeaponRepository
+SimulationUnService --> SimulationUnMembershipRepository
+SimulationUnService --> SimulationUnResolutionRepository
+SimulationUnService --> SimulationUnBudgetRepository
 SimulationService --> SimulationRepository
 SimulationService --> SimulationTurnRepository
 SimulationTurnRepository --> SimulationTurnMutationsRepository
 SimulationTurnMutationsRepository --> SimulationTurnCreditMutationsRepository
+SimulationTurnMutationsRepository --> SimulationUnTaxRepository
 SimulationTurnRepository --> SimulationTurnAgingMutationsRepository
 SimulationTurnRepository --> SimulationMarketRepository
 SimulationMarketService --> SimulationMarketRepository
 SimulationRepository --> SimulationModel
 SimulationRepository --> StateBudgetTransferModel
 SimulationRepository --> SimulationStateBudgetTransferReadRepository
+SimulationRepository --> SimulationUnReadRepository
 SimulationRepository --> ArmyModel
 SimulationRepository --> MarketWeaponModel
 SimulationTurnRepository --> SimulationRepository
@@ -706,6 +846,7 @@ SimulationArmyStructureWeaponRepository --> SimulationArmyStructureWeaponMovemen
 SimulationArmyStructureWeaponRepository --> SimulationArmyStructureWeaponModernizationRepository
 SimulationArmyStructureWeaponPurchaseRepository --> SimulationArmyStructureDistributionRepository
 SimulationArmyStructureWeaponPurchaseRepository --> SimulationArmyStructureSharedRepository
+SimulationArmyStructureWeaponPurchaseRepository --> SimulationUnPolicyReadRepository
 SimulationArmyStructureWeaponPurchaseRepository --> SimulationArmyStructureWriteHelpers
 SimulationArmyStructureGroupRepository --> SimulationArmyStructureReadRepository
 SimulationArmyStructureWeaponPurchaseRepository --> SimulationArmyStructureReadRepository
@@ -716,6 +857,8 @@ SimulationArmyStructureWeaponMovementRepository --> SimulationArmyStructureReadR
 SimulationArmyStructureWeaponModernizationRepository --> SimulationArmyStructureSharedRepository
 SimulationArmyStructureWeaponModernizationRepository --> SimulationArmyStructureWriteHelpers
 SimulationArmyStructureWeaponModernizationRepository --> SimulationArmyStructureReadRepository
+SimulationUnTaxRepository --> SimulationUnPolicyReadRepository
+SimulationUnBudgetRepository --> SimulationArmyRepository
 SimulationArmyStructureDistributionRepository --> SimulationArmyStructureSharedRepository
 SimulationArmyStructureDistributionRepository --> SimulationArmyStructureWriteHelpers
 SimulationMarketRepository --> SimulationRepository
@@ -729,5 +872,11 @@ SimulationArmyStructureWeaponPurchaseRepository --> Database
 SimulationArmyStructureWeaponMovementRepository --> Database
 SimulationArmyStructureWeaponModernizationRepository --> Database
 SimulationMarketRepository --> Database
+SimulationUnReadRepository --> Database
+SimulationUnMembershipRepository --> Database
+SimulationUnResolutionRepository --> Database
+SimulationUnBudgetRepository --> Database
+SimulationUnPolicyReadRepository --> Database
+SimulationUnTaxRepository --> Database
 
 @enduml

@@ -13,6 +13,7 @@ import {
   findStateBudgetInSimulation,
   findSimulationCurrentYear
 } from './simulationArmyStructureShared.js';
+import { resolveUnPurchaseRestrictionForState } from './simulationUnPolicyReadRepository.js';
 import { resolveStackMergeSignature, upsertWeaponStackInGroup } from './simulationArmyStructureWriteHelpers.js';
 
 function resolveWeaponStackSignature(marketWeaponRow, purchaseYear, modernizationLevel) {
@@ -50,6 +51,16 @@ async function createSimulationArmyWeaponStack(simulationId, armyId, payload) {
 
   if (!stateBudgetRow) {
     throw new Error('Drzava ove vojske nije pronadjena u simulaciji.');
+  }
+
+  const unPurchaseRestriction = await resolveUnPurchaseRestrictionForState(
+    simulationId,
+    Number(armyRow.state_id),
+    marketWeaponRow.category
+  );
+
+  if (unPurchaseRestriction.isBlocked) {
+    throw new Error(unPurchaseRestriction.message);
   }
 
   const stateBudget = Number(stateBudgetRow.starting_budget ?? 0);

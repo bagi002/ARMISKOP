@@ -1,5 +1,5 @@
 @startuml Block Diagram
-title ARMISKOP - Block Diagram (Simulacije + Sledeci potez + Drzave/Konfederacije + Vojske + Struktura vojske + Modernizacija + Vojni Market)
+title ARMISKOP - Block Diagram (Simulacije + Sledeci potez + Drzave/Konfederacije + Vojske + Struktura vojske + Modernizacija + Vojni Market + UN)
 
 actor User
 
@@ -22,15 +22,22 @@ node "Frontend (React SPA)" as Frontend {
   component "Army Modernize Modal\n(modernizacija stacka + novo ime + nivo 0-3 + cena 30% + holding zbirna cena po source stackovima)" as ArmyModernizeModal
   component "Army Retire Modal\n(povlacenje stacka)" as ArmyRetireModal
   component "Market Page\n(aktivni katalog + pretraga + filter + sortiranje + rucno povlacenje + istorija povucenih)" as MarketPage
+  component "UN Page\n(skupstina clanica + clanstvo (drzave i konfederacije) + rezolucije + budzet + UN vojske)" as UnPage
+  component "UN Assembly Hall\n(polukruzni raspored delegacija + oznaka tipa clanice)" as UnAssemblyHall
+  component "UN Membership Panel\n(zahtevi za prijem drzava/konfederacija + glasanje 50%+1)" as UnMembershipPanel
+  component "UN Resolution Form\n(kreiranje rezolucija i pravila)" as UnResolutionForm
+  component "UN Resolutions Panel\n(pending/adopted/rejected + glasanje)" as UnResolutionsPanel
+  component "UN Budget & Army Panel\n(transferi ka UN + istorija + kreiranje UN vojske)" as UnBudgetArmyPanel
   component "Market Withdrawn History Table\n(povucena naoruzanja: prodati primerci + in-game datumi postavljanja/povlacenja)" as MarketWithdrawnHistoryTable
   component "Market Weapon Modal\n(sekcije forme + slider unosi + auto cena iz ATK/DEF/HELTH u realnom vremenu + rucna korekcija cene)" as MarketModal
-  component "Simulation Sidebar\n(pocetna + drzave + vojske + market)" as Sidebar
+  component "Simulation Sidebar\n(pocetna + drzave + vojske + market + UN)" as Sidebar
   component "UI Utilities\n(states sort + draft validacija + debt summary po drzavi)" as StatesUiUtils
   component "Army UI Utilities\n(army sort + draft validacija)" as ArmiesUiUtils
   component "Army Details UI Utilities\n(group/stack/transfer/modernize draft validacija + kontrola zbira rucne raspodele + agregacija holding detalja + budget precheck za holding modernizaciju)" as ArmyDetailsUiUtils
   component "Holding Aggregated Stack Actions Utility\n(split plan source stackova + chunk raspodela + obracun po source ceni)" as HoldingAggregatedStackActionsUi
   component "Market UI Utilities\n(search + category filter + sort + withdrawal reason label + slider validacija)" as MarketUiUtils
   component "Market Modal Pricing UI Utility\n(auto cena + normalizacija opsega)" as MarketModalPricingUiUtils
+  component "UN UI Utilities\n(validacija rezolucija + format uslova + datumi skupstine)" as UnUiUtils
   component "API Client" as ApiClient
 }
 
@@ -47,6 +54,7 @@ node "Backend (Node.js + Express)" as Backend {
   component "Simulation Army Service" as ArmyService
   component "Simulation Army Structure Service" as ArmyStructureService
   component "Simulation Market Service" as MarketService
+  component "Simulation UN Service" as UnService
   component "Simulation Repository" as SimulationRepository
   component "Simulation State Repository" as StateRepository
   component "Simulation State Budget Transfer Repository" as StateBudgetTransferRepository
@@ -62,6 +70,12 @@ node "Backend (Node.js + Express)" as Backend {
   component "Simulation Army Structure Distribution Repository" as ArmyStructureDistributionRepository
   component "Simulation Army Structure Shared Repository" as ArmyStructureSharedRepository
   component "Simulation Market Repository" as MarketRepository
+  component "Simulation UN Read Repository" as UnReadRepository
+  component "Simulation UN Membership Repository" as UnMembershipRepository
+  component "Simulation UN Resolution Repository" as UnResolutionRepository
+  component "Simulation UN Budget Repository" as UnBudgetRepository
+  component "Simulation UN Policy Repository" as UnPolicyRepository
+  component "Simulation UN Tax Repository" as UnTaxRepository
   component "Simulation Mapper\n(confederation + market + army enrichment)" as Mapper
   component "Army Structure Mapper\n(groups + stack tree normalize)" as ArmyMapper
   component "Army Weapon Stack Mapper\n(category/points normalize)" as ArmyWeaponMapper
@@ -76,11 +90,13 @@ WideContainer --> StatesPage : Prosiren glavni prostor
 WideContainer --> ArmiesPage : Prosiren glavni prostor
 WideContainer --> ArmyDetailsPage : Prosiren glavni prostor
 WideContainer --> MarketPage : Prosiren glavni prostor
+WideContainer --> UnPage : Prosiren glavni prostor
 Routing --> SimulationHome : /simulations/:id
 Routing --> StatesPage : /simulations/:id/states
 Routing --> ArmiesPage : /simulations/:id/armies
 Routing --> ArmyDetailsPage : /simulations/:id/armies/:armyId
 Routing --> MarketPage : /simulations/:id/market
+Routing --> UnPage : /simulations/:id/un
 SimulationHome --> Sidebar : Aktivna stavka "Pocetna simulacije"
 SimulationHome --> NextTurnAction : Klik "Sledeci potez"
 NextTurnAction --> ApiClient : POST /simulations/:id/next-turn
@@ -88,6 +104,7 @@ StatesPage --> Sidebar : Aktivna stavka "Drzave u simulaciji"
 ArmiesPage --> Sidebar : Aktivna stavka "Vojske"
 ArmyDetailsPage --> Sidebar : Aktivna stavka "Vojske"
 MarketPage --> Sidebar : Aktivna stavka "Vojni market"
+UnPage --> Sidebar : Aktivna stavka "UN"
 StatesPage --> StateModal : Kreiranje, uredjivanje i brisanje drzava
 StatesPage --> StateBudgetTransferModal : Kreiranje transfera budzeta (grant/kredit)
 StatesPage --> StateBudgetTransfersPanel : Pregled transfera/kredita + zbir zaduzenja po drzavama
@@ -105,12 +122,19 @@ ArmyModernizeModal --> HoldingAggregatedStackActionsUi : Objedinjeni obracun cen
 MarketPage --> MarketModal : Kreiranje naoruzanja
 MarketPage --> MarketWithdrawnHistoryTable : Prikaz istorije povucenih stavki
 MarketPage --> MarketUiUtils : Pretraga + filter kategorije + sortiranje
+UnPage --> UnAssemblyHall : Vizuelni prikaz clanica + tip (drzava/konfederacija)
+UnPage --> UnMembershipPanel : Prijem novih clanica + glasanje
+UnPage --> UnResolutionForm : Predlog UN rezolucije
+UnPage --> UnResolutionsPanel : Glasanje i istorija rezolucija
+UnPage --> UnBudgetArmyPanel : Transferi ka UN + UN vojske
+UnPage --> UnUiUtils : Validacija nacrta i prikaz uslova
 MarketModal --> MarketModalPricingUiUtils : Auto-racunanje cene + rucna korekcija
 SimulationHome --> ApiClient : GET simulation
 StatesPage --> ApiClient : GET + POST + PATCH + DELETE states + POST state-budget-transfers
 ArmiesPage --> ApiClient : GET simulation + POST armies
 ArmyDetailsPage --> ApiClient : GET simulation + GET army details + create/update/delete grupa + buy/transfer/modernize/retire stacka
 MarketPage --> ApiClient : GET simulation + POST market weapons + PATCH withdraw market weapon
+UnPage --> ApiClient : GET simulation + POST membership request + POST membership vote + POST resolution + POST resolution vote + POST transfer + POST UN army
 ApiClient --> CorsPolicy : OPTIONS origin check
 ApiClient --> Routes : /api/simulations/*
 Routes --> SimulationService : Citanje simulacija + sledeci potez
@@ -119,6 +143,7 @@ Routes --> StateBudgetTransferService : Transfer budzeta izmedju drzava
 Routes --> ArmyService : Kreiranje vojske + detalji vojske
 Routes --> ArmyStructureService : Grupe + stackovi + transfer/modernize/retire
 Routes --> MarketService : Kreiranje naoruzanja + rucno povlacenje + validacija opsega
+Routes --> UnService : UN clanstvo + rezolucije + transferi + UN vojske
 SimulationService --> SimulationRepository : Citanje simulacije
 SimulationService --> TurnRepository : Izvrsavanje sledeceg poteza
 TurnRepository --> TurnMutationsRepository : Primena mutacija poteza (budzet + degradacije)
@@ -136,7 +161,11 @@ ArmyStructureService --> ArmyStructureWeaponRepository : Kupovina + transfer + m
 ArmyStructureWeaponRepository --> ArmyStructureWeaponPurchaseRepository : Delegiranje kupovine
 ArmyStructureWeaponRepository --> ArmyStructureWeaponMovementRepository : Delegiranje transfer/retire toka
 ArmyStructureWeaponRepository --> ArmyStructureWeaponModernizationRepository : Delegiranje modernizacije stacka
+ArmyStructureWeaponPurchaseRepository --> UnPolicyRepository : Provera zabrana kupovine po usvojenim UN rezolucijama
 MarketService --> MarketRepository : Upis + rucno povlacenje + validacije parametara
+UnService --> UnMembershipRepository : Zahtevi za ulazak (drzave/konfederacije) + glasanje clanica
+UnService --> UnResolutionRepository : Kreiranje rezolucija + glasanje
+UnService --> UnBudgetRepository : Transferi ka UN + kreiranje UN vojske
 StateRepository --> SimulationRepository : Povrat azurirane simulacije
 StateBudgetTransferRepository --> SimulationRepository : Povrat azurirane simulacije
 SimulationRepository --> StateBudgetTransferReadRepository : Citanje transfera i kredita
@@ -156,7 +185,9 @@ ArmyStructureDistributionRepository --> DB : Upsert stackova po jedinicama (prek
 ArmyStructureWeaponModernizationRepository --> DB : UPDATE/UPSERT modernizovanih stackova (novo ime + statovi + nivo) + UPDATE budget drzave + SELECT army details
 MarketRepository --> SimulationRepository : Povrat azurirane simulacije
 TurnRepository --> SimulationRepository : Povrat azurirane simulacije
+TurnMutationsRepository --> UnTaxRepository : Automatski UN porez po usvojenim rezolucijama
 SimulationRepository --> Mapper : Obogacenje konfederacija + market + vojske
+SimulationRepository --> UnReadRepository : Snapshot UN modula (clanice + rezolucije + transferi)
 Mapper --> SimulationRepository : JSON model za UI
 ArmyRepository --> ArmyMapper : JSON detalja vojske i grupa
 ArmyMapper --> ArmyRepository : Normalizovan prikaz strukture
@@ -164,8 +195,8 @@ ArmyStructureReadRepository --> ArmyMapper : Tree grupa + agregacije
 ArmyMapper --> ArmyStructureReadRepository : Normalizovan prikaz detalja vojske
 ArmyStructureReadRepository --> ArmyWeaponMapper : Normalizacija stackova + poena
 ArmyWeaponMapper --> ArmyStructureReadRepository : Normalizovani stackovi
-SimulationRepository --> DB : simulations + states + confederation_members + state_budget_transfers + market_weapons + armies + army_weapon_stacks
-TurnMutationsRepository --> DB : UPDATE states budget (2*teritorije) + transfer ka konfederaciji + obrada kreditnih rata + turn degradacije
+SimulationRepository --> DB : simulations + states + confederation_members + state_budget_transfers + market_weapons + armies + army_weapon_stacks + UN tabele
+TurnMutationsRepository --> DB : UPDATE states budget (2*teritorije) + transfer ka konfederaciji + obrada kreditnih rata + UN porez + turn degradacije
 TurnCreditMutationsRepository --> DB : SELECT aktivnih kredita + UPDATE budzeta duznika/poverioca + azuriranje statusa kredita
 TurnAgingMutationsRepository --> DB : Godisnja starosna degradacija stackova i market performansi
 TurnRepository --> DB : UPDATE simulations(current_year/current_month)
@@ -180,5 +211,11 @@ ArmyStructureWeaponPurchaseRepository --> DB : INSERT/UPDATE stackova (ili raspo
 ArmyStructureWeaponMovementRepository --> DB : UPDATE/DELETE source stack + INSERT/UPDATE target stack ili raspodela po jedinicama + validacija rucne raspodele + SELECT army details
 MarketRepository --> DB : INSERT market_weapons (listed_year/listed_month + sold_copies default 0)
 MarketRepository --> DB : UPDATE market_weapons (is_withdrawn + withdrawn_year/month + withdrawal_reason)
+UnReadRepository --> DB : SELECT un_organization + members (drzave/konfederacije) + membership_requests + resolutions + votes + budget_transfers
+UnMembershipRepository --> DB : INSERT membership request (drzava/konfederacija) + INSERT vote + UPDATE status + INSERT membership
+UnResolutionRepository --> DB : INSERT resolution + auto broj + INSERT vote + UPDATE status
+UnBudgetRepository --> DB : UPDATE state budget -> UN treasury + INSERT transfer + INSERT UN army
+UnPolicyRepository --> DB : SELECT adopted resolutions + uslovne metrike drzave
+UnTaxRepository --> DB : UPDATE clanice budzet + INSERT tax transfer + UPDATE UN treasury
 
 @enduml

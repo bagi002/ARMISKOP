@@ -35,6 +35,7 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
     - uvecava budzet svake drzave za 2 * broj teritorija
     - primenjuje doprinos clanica ka konfederaciji prema procentu (na budzet dobijen u tom potezu)
     - naplacuje po jednu aktivnu kreditnu ratu (duznik -> poverilac) za svaki otvoren kredit
+    - naplacuje UN procenat budzeta clanicama prema usvojenim UN rezolucijama i uvecava UN trezor
     - degradira performanse svih kupljenih stackova naoruzanja za 5% (ATK/DEF/HELTH)
     - degradira performanse market naoruzanja za 5% (ATK/DEF/HELTH) i cenu za 2.5%
     - pri prelazu godine primenjuje i godisnju starosnu degradaciju po pravilima REQ-009
@@ -113,6 +114,22 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   - modalnim unosom novog naoruzanja (naziv, kategorija, ATK, DEF, HELTH, CENA)
   - backend validacijom opsega parametara po kategoriji iz REQ-016
   - cuvanjem i prikazom datuma postavljanja i broja prodatih primeraka svake stavke na market (broj prodatih primeraka se vodi automatski kroz kupovinu)
+- Stranica "UN" (`/simulations/:simulationId/un`) sa:
+  - vizuelnim prikazom skupstine clanica kroz polukruzni raspored delegacija i kartice delegacija
+  - dodatnim UN sazetkom (broj clanica, broj konfederacija, aktivne rezolucije i trezor)
+  - jasnim oznakama tipa clanice (drzava ili konfederacija) u skupstini, listama i izborima
+  - podnosenjem zahteva za prijem u UN za drzave i konfederacije
+  - pravilom da se prijem automatski odobrava dok UN ima najvise 2 clanice
+  - glasanjem clanica o prijemu novih kandidata kada UN ima vise od 2 clanice (50% + 1 glas)
+  - kreiranjem UN rezolucija sa automatskim brojem rezolucije (od 1000, +1 po novoj rezoluciji)
+  - glasanjem o rezolucijama (pending/adopted/rejected) sa pravilom 50% + 1 glas
+  - rezolucijama koje podrzavaju:
+    - osnovna ogranicenja (uvek aktivna): zabrana kupovine na marketu, zabrane kategorija, procenat budzeta ka UN
+    - opcioni uslov (poeni vojske, kolicina po kategoriji, teritorija)
+    - dodatna ogranicenja koja se aktiviraju kada je uslov ispunjen
+  - sprovedbom usvojenih rezolucija pri kupovini naoruzanja (blokada kupovine globalno ili po kategoriji)
+  - UN trezorom, rucnim transferima clanica ka UN i istorijom transfera
+  - kreiranjem UN vojski i prikazom aktivnih UN vojski
 - Prosiren sadrzajni kontejner (manji levi/desni prazni prostor u odnosu na prethodno stanje)
 - Zaglavlje aplikacije sa samo imenom igre (blago redizajnirano)
 - API endpoint za cuvanje simulacije i drzava u SQLite bazu
@@ -121,6 +138,7 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
 - API endpoint za izmenu naziva drzave i clanica konfederacije
 - API endpoint za dodavanje vojske u postojecu simulaciju
 - API endpoint za detalje konkretne vojske
+- API endpoint-i za UN clanstvo, UN rezolucije, transfere ka UN i kreiranje UN vojske
 - CORS podrska za localhost i LAN razvojne adrese (npr. `172.16.x.x`)
 
 ## Struktura repozitorijuma
@@ -168,6 +186,12 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
 - `POST /api/simulations/:simulationId/armies/:armyId/weapon-stacks/:stackId/modernize` - modernizacija stacka (+20% performanse, novo ime, max nivo 3, cena 30% originalne cene po jedinici)
 - `POST /api/simulations/:simulationId/armies/:armyId/weapon-stacks/:stackId/retire` - povlacenje stacka iz upotrebe
 - `POST /api/simulations/:simulationId/market-weapons` - dodavanje novog naoruzanja na vojni market simulacije
+- `POST /api/simulations/:simulationId/un/membership-requests` - zahtev drzave ili konfederacije za prijem u UN
+- `POST /api/simulations/:simulationId/un/membership-requests/:requestId/votes` - glas clanice o prijemu kandidata
+- `POST /api/simulations/:simulationId/un/resolutions` - kreiranje nove UN rezolucije
+- `POST /api/simulations/:simulationId/un/resolutions/:resolutionId/votes` - glas clanice o UN rezoluciji
+- `POST /api/simulations/:simulationId/un/transfers` - transfer budzeta clanice ka UN trezoru
+- `POST /api/simulations/:simulationId/un/armies` - kreiranje UN vojske
 
 Primer payload-a za `POST /api/simulations`:
 
@@ -295,6 +319,41 @@ Primer payload-a za `POST /api/simulations/:simulationId/market-weapons`:
   "defense": 68,
   "health": 118,
   "price": 9800
+}
+```
+
+Primer payload-a za `POST /api/simulations/:simulationId/un/membership-requests`:
+
+```json
+{
+  "stateId": 4
+}
+```
+
+Primer payload-a za `POST /api/simulations/:simulationId/un/resolutions`:
+
+```json
+{
+  "title": "Kontrola nabavke teskog naoruzanja",
+  "description": "Uvesti ogranicenja kupovine na marketu i UN procenat budzeta.",
+  "proposerStateId": 4,
+  "targetScope": "global",
+  "targetStateId": null,
+  "baseRestrictions": {
+    "marketPurchaseBan": false,
+    "blockedCategories": ["tanks"],
+    "unTaxPercent": 6
+  },
+  "condition": {
+    "type": "army_points_max",
+    "category": null,
+    "threshold": 5000
+  },
+  "conditionalRestrictions": {
+    "marketPurchaseBan": true,
+    "blockedCategories": ["aircraft", "helicopters"],
+    "unTaxPercent": 10
+  }
 }
 ```
 

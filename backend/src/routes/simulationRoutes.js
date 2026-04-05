@@ -14,6 +14,14 @@ import {
 import { createMarketWeapon, withdrawMarketWeapon } from '../controllers/simulationMarketController.js';
 import { createStateBudgetTransfer } from '../controllers/simulationStateBudgetTransferController.js';
 import { createState, deleteState, updateState } from '../controllers/simulationStateController.js';
+import {
+  createUnArmyController,
+  createUnBudgetTransferController,
+  createUnMembershipRequestController,
+  createUnResolutionController,
+  voteUnMembershipRequestController,
+  voteUnResolutionController
+} from '../controllers/simulationUnController.js';
 
 const simulationRoutes = Router();
 
@@ -35,6 +43,12 @@ simulationRoutes.post('/:simulationId/armies/:armyId/weapon-stacks/:stackId/tran
 simulationRoutes.post('/:simulationId/armies/:armyId/weapon-stacks/:stackId/retire', retireArmyWeaponStack);
 simulationRoutes.post('/:simulationId/market-weapons', createMarketWeapon);
 simulationRoutes.patch('/:simulationId/market-weapons/:marketWeaponId/withdraw', withdrawMarketWeapon);
+simulationRoutes.post('/:simulationId/un/membership-requests', createUnMembershipRequestController);
+simulationRoutes.post('/:simulationId/un/membership-requests/:requestId/votes', voteUnMembershipRequestController);
+simulationRoutes.post('/:simulationId/un/resolutions', createUnResolutionController);
+simulationRoutes.post('/:simulationId/un/resolutions/:resolutionId/votes', voteUnResolutionController);
+simulationRoutes.post('/:simulationId/un/transfers', createUnBudgetTransferController);
+simulationRoutes.post('/:simulationId/un/armies', createUnArmyController);
 simulationRoutes.get('/:simulationId', getSimulation);
 
 export default simulationRoutes;

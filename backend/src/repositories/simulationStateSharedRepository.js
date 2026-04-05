@@ -24,7 +24,7 @@ async function getStateInSimulation(simulationId, stateId) {
     `
       SELECT id, simulation_id, name, is_confederation
       FROM simulation_states
-      WHERE simulation_id = ? AND id = ?;
+      WHERE simulation_id = ? AND id = ? AND is_un_entity = 0;
     `,
     [simulationId, stateId]
   );
@@ -57,7 +57,7 @@ async function getStateDeletionSnapshot(simulationId, stateId) {
           ELSE COALESCE(ss.territories, 0)
         END AS total_territories
       FROM simulation_states ss
-      WHERE ss.simulation_id = ? AND ss.id = ?;
+      WHERE ss.simulation_id = ? AND ss.id = ? AND ss.is_un_entity = 0;
     `,
     [simulationId, stateId]
   );
@@ -87,7 +87,7 @@ async function validateConfederationMembers(simulationId, confederationStateId, 
     `
       SELECT id, name, is_confederation
       FROM simulation_states
-      WHERE simulation_id = ? AND id IN (${inClause});
+      WHERE simulation_id = ? AND id IN (${inClause}) AND is_un_entity = 0;
     `,
     [simulationId, ...memberIds]
   );

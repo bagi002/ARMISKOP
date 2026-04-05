@@ -1,0 +1,208 @@
+.un-page-content {
+  display: grid;
+  gap: 1rem;
+}
+
+.un-hero-metrics {
+  display: flex;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+}
+
+.un-hero-metrics span {
+  border: 1px solid rgba(88, 136, 188, 0.58);
+  background: linear-gradient(150deg, rgba(48, 75, 108, 0.56), rgba(31, 49, 75, 0.36));
+  color: #d8e8fb;
+  border-radius: 999px;
+  padding: 0.28rem 0.7rem;
+  font-size: 0.79rem;
+  letter-spacing: 0.01rem;
+}
+
+.un-summary-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.un-summary-card {
+  border: 1px solid rgba(84, 127, 176, 0.42);
+  border-radius: 0.9rem;
+  background:
+    radial-gradient(circle at 90% 0%, rgba(127, 170, 216, 0.18), transparent 46%),
+    linear-gradient(145deg, rgba(18, 35, 56, 0.95), rgba(15, 25, 41, 0.92));
+  padding: 0.75rem 0.82rem;
+  display: grid;
+  gap: 0.3rem;
+}
+
+.un-summary-card span {
+  color: #b8cee7;
+  font-size: 0.79rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03rem;
+}
+
+.un-summary-card strong {
+  color: #e5f0fb;
+  font-size: 1.15rem;
+}
+
+.un-assembly-card {
+  display: grid;
+  gap: 0.82rem;
+}
+
+.un-assembly-header h2 {
+  margin: 0;
+}
+
+.un-assembly-header p {
+  margin: 0.2rem 0 0;
+}
+
+.un-assembly-kpis {
+  margin-top: 0.48rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.48rem;
+}
+
+.un-assembly-kpis span {
+  border: 1px solid rgba(102, 145, 192, 0.45);
+  border-radius: 999px;
+  background: rgba(27, 44, 66, 0.55);
+  color: #cadcf2;
+  font-size: 0.75rem;
+  padding: 0.2rem 0.56rem;
+}
+
+.un-assembly-hall {
+  position: relative;
+  min-height: 396px;
+  border: 1px solid rgba(95, 140, 187, 0.38);
+  border-radius: 1rem;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 50% 108%, rgba(24, 49, 78, 0.9) 0%, rgba(16, 28, 46, 0.52) 58%, rgba(11, 19, 31, 0) 76%),
+    radial-gradient(circle at 16% 16%, rgba(71, 120, 176, 0.2), transparent 45%),
+    radial-gradient(circle at 86% 18%, rgba(72, 157, 149, 0.18), transparent 52%),
+    linear-gradient(180deg, rgba(14, 25, 39, 0.98), rgba(8, 14, 24, 0.98));
+}
+
+.un-assembly-ring {
+  position: absolute;
+  left: 50%;
+  border-radius: 50%;
+  transform: translateX(-50%);
+}
+
+.un-assembly-ring.outer {
+  bottom: -248px;
+  width: 820px;
+  height: 820px;
+  border: 2px solid rgba(127, 177, 229, 0.22);
+}
+
+.un-assembly-ring.mid {
+  bottom: -223px;
+  width: 760px;
+  height: 760px;
+  border: 2px solid rgba(121, 166, 212, 0.17);
+}
+
+.un-assembly-ring.inner {
+  bottom: -193px;
+  width: 680px;
+  height: 680px;
+  border: 2px solid rgba(94, 139, 189, 0.18);
+  box-shadow: inset 0 0 0 58px rgba(58, 93, 132, 0.08);
+}
+
+.un-assembly-podium {
+  position: absolute;
+  left: 50%;
+  bottom: 30px;
+  transform: translateX(-50%);
+  width: min(320px, calc(100% - 2rem));
+  border-radius: 0.85rem;
+  border: 1px solid rgba(123, 180, 234, 0.58);
+  background: linear-gradient(180deg, rgba(58, 93, 136, 0.62), rgba(27, 47, 75, 0.82));
+  display: grid;
+  justify-items: center;
+  padding: 0.68rem 0.8rem;
+  box-shadow: 0 8px 22px rgba(4, 10, 18, 0.55);
+}
+
+.un-assembly-podium strong {
+  letter-spacing: 0.12rem;
+  font-size: 1rem;
+}
+
+.un-assembly-podium span {
+  color: #c6d9ee;
+  font-size: 0.82rem;
+}
+
+.un-seat {
+  position: absolute;
+  left: 50%;
+  top: 87%;
+  transform-origin: center center;
+  min-width: 112px;
+  max-width: 160px;
+  border: 1px solid;
+  border-radius: 0.8rem;
+  background: linear-gradient(140deg, rgba(17, 35, 56, 0.86), rgba(15, 25, 41, 0.84));
+  color: #e3eef9;
+  padding: 0.3rem 0.52rem;
+  display: grid;
+  justify-items: center;
+  gap: 0.2rem;
+  box-shadow: 0 6px 14px rgba(4, 10, 19, 0.48);
+}
+
+.un-seat.is-confederation {
+  background: linear-gradient(140deg, rgba(25, 49, 74, 0.9), rgba(22, 36, 54, 0.87));
+}
+
+.un-seat-name {
+  font-size: 0.74rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  width: 100%;
+  text-align: center;
+}
+
+.un-seat-kind {
+  border-radius: 999px;
+  border: 1px solid rgba(116, 163, 211, 0.46);
+  background: rgba(39, 62, 89, 0.62);
+  padding: 0.08rem 0.48rem;
+  font-size: 0.64rem;
+  color: #d5e6fa;
+}
+
+.un-seat.is-confederation .un-seat-kind {
+  border-color: rgba(161, 125, 219, 0.5);
+  background: rgba(76, 58, 111, 0.46);
+  color: #eadfff;
+}
+
+.un-assembly-empty {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  width: min(420px, calc(100% - 2rem));
+}
+
+.un-main-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.95rem;
+  align-items: start;
+}

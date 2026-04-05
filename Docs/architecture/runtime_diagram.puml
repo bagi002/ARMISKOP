@@ -1,5 +1,5 @@
 @startuml Runtime Diagram
-title ARMISKOP - Runtime Flow (Pocetna, Simulacije, Sledeci potez, Drzave/Konfederacije, Vojske, Struktura vojske, Modernizacija i Vojni Market)
+title ARMISKOP - Runtime Flow (Pocetna, Simulacije, Sledeci potez, Drzave/Konfederacije, Vojske, Struktura vojske, Modernizacija, Vojni Market i UN)
 
 actor User
 participant "Frontend Router" as Router
@@ -19,6 +19,7 @@ participant "Army Modernize Modal" as ArmyModernizeModal
 participant "Army Retire Modal" as ArmyRetireModal
 participant "Simulation Market Page" as MarketPage
 participant "Market Weapon Modal" as MarketModal
+participant "Simulation UN Page" as UnPage
 participant "Simulations API Client" as ApiClient
 participant "Backend API" as Backend
 participant "Simulation Service" as SimulationService
@@ -29,6 +30,7 @@ participant "State Budget Transfer Repository" as StateBudgetTransferRepository
 participant "Simulation Army Service" as ArmyService
 participant "Simulation Army Structure Service" as ArmyStructureService
 participant "Simulation Market Service" as MarketService
+participant "Simulation UN Service" as UnService
 participant "SQLite DB" as DB
 
 User -> Router: Otvara /
@@ -81,7 +83,7 @@ SimulationPage -> ApiClient: executeSimulationNextTurn(id)
 ApiClient -> Backend: POST /api/simulations/{id}/next-turn
 Backend -> SimulationService: executeSimulationNextTurnRecord(simulationId)
 SimulationService -> TurnRepository: executeSimulationNextTurn(simulationId)
-TurnRepository -> DB: BEGIN + budzet (2*teritorije) + transfer clanica ka konfederaciji + obrada kreditnih rata + degradacija vojske (5%) + degradacija market performansi (5%) + degradacija market cene (2.5%) + godisnja starosna degradacija + automatsko povlacenje zastarelih market stavki + pomeranje datuma (+3 meseca)
+TurnRepository -> DB: BEGIN + budzet (2*teritorije) + transfer clanica ka konfederaciji + obrada kreditnih rata + UN porez po usvojenim rezolucijama + degradacija vojske (5%) + degradacija market performansi (5%) + degradacija market cene (2.5%) + godisnja starosna degradacija + automatsko povlacenje zastarelih market stavki + pomeranje datuma (+3 meseca)
 DB --> TurnRepository: Potvrda transakcije
 TurnRepository -> DB: SELECT simulation + states + confederation members + state budget transfers + armies + market weapons
 DB --> TurnRepository: Azurirano stanje simulacije
@@ -246,7 +248,7 @@ ArmyWeaponModal -> ArmyDetailsPage: Potvrda unosa
 ArmyDetailsPage -> ApiClient: createSimulationArmyWeaponStack(...)
 ApiClient -> Backend: POST /api/simulations/{id}/armies/{armyId}/weapon-stacks
 Backend -> ArmyStructureService: createSimulationArmyWeaponStackRecord(...)
-ArmyStructureService -> DB: VALIDACIJA budzeta drzave vojske
+ArmyStructureService -> DB: VALIDACIJA budzeta drzave vojske + provera UN zabrana kupovine (globalno/kategorija)
 ArmyStructureService -> DB: Ako je cilj jedinica: INSERT/UPDATE stack u ciljnoj grupi
 ArmyStructureService -> DB: Ako je cilj holding: podrazumevana ravnomerna raspodela ili korisnicki uneta raspodela po jedinicama
 ArmyStructureService -> DB: UPDATE simulation_market_weapons.sold_copies
@@ -345,6 +347,78 @@ DB --> MarketService: Azurirano stanje simulacije i marketa
 MarketService --> Backend: Azurirana simulacija
 Backend --> ApiClient: 200 OK + data
 ApiClient --> MarketPage: Stavka uklonjena iz aktivnog kataloga i prebacena u istoriju povucenih
+
+User -> SimulationPage: Klik na "UN"
+SimulationPage -> Router: Navigacija ka /simulations/{id}/un
+Router -> UnPage: Render UN modula
+UnPage -> ApiClient: fetchSimulationById(id)
+ApiClient -> Backend: GET /api/simulations/{id}
+Backend -> SimulationService: getSimulationRecordById(id)
+SimulationService -> DB: SELECT simulation + UN organization + clanice + zahtevi + rezolucije + glasovi + transferi + vojske
+DB --> SimulationService: Podaci simulacije i UN modula
+SimulationService --> Backend: Simulacija + obogaceni UN podaci
+Backend --> ApiClient: 200 OK + data
+ApiClient --> UnPage: Prikaz skupstine clanica + oznake tipa (drzava/konfederacija) + UN trezora + rezolucija
+
+User -> UnPage: Podnosi zahtev za ulazak drzave ili konfederacije u UN
+UnPage -> ApiClient: createSimulationUnMembershipRequest(simulationId, payload)
+ApiClient -> Backend: POST /api/simulations/{id}/un/membership-requests
+Backend -> UnService: createUnMembershipRequestRecord(simulationId, payload)
+UnService -> DB: INSERT membership request za drzavu/konfederaciju (auto-approved ako UN ima <=2 clanice)
+DB --> UnService: Potvrda upisa/promene clanstva
+UnService --> Backend: Azurirana simulacija
+Backend --> ApiClient: 201 Created + data
+ApiClient --> UnPage: Azurirane clanice i zahtevi
+
+User -> UnPage: Clanica glasa o prijemu kandidata
+UnPage -> ApiClient: voteSimulationUnMembershipRequest(simulationId, requestId, payload)
+ApiClient -> Backend: POST /api/simulations/{id}/un/membership-requests/{requestId}/votes
+Backend -> UnService: voteUnMembershipRequestRecord(simulationId, requestId, payload)
+UnService -> DB: INSERT membership vote + UPDATE request status (approved/rejected po 50%+1)
+DB --> UnService: Potvrda glasanja
+UnService --> Backend: Azurirana simulacija
+Backend --> ApiClient: 200 OK + data
+ApiClient --> UnPage: Azuriran status prijema
+
+User -> UnPage: Kreira novu UN rezoluciju
+UnPage -> ApiClient: createSimulationUnResolution(simulationId, payload)
+ApiClient -> Backend: POST /api/simulations/{id}/un/resolutions
+Backend -> UnService: createUnResolutionRecord(simulationId, payload)
+UnService -> DB: INSERT resolution + auto resolution_number + upis inicijalnog glasa predlagaca
+DB --> UnService: Potvrda upisa rezolucije
+UnService --> Backend: Azurirana simulacija
+Backend --> ApiClient: 201 Created + data
+ApiClient --> UnPage: Rezolucija prikazana kao pending
+
+User -> UnPage: Clanica glasa o rezoluciji
+UnPage -> ApiClient: voteSimulationUnResolution(simulationId, resolutionId, payload)
+ApiClient -> Backend: POST /api/simulations/{id}/un/resolutions/{resolutionId}/votes
+Backend -> UnService: voteUnResolutionRecord(simulationId, resolutionId, payload)
+UnService -> DB: INSERT vote + UPDATE resolution status (adopted/rejected po 50%+1)
+DB --> UnService: Potvrda glasanja
+UnService --> Backend: Azurirana simulacija
+Backend --> ApiClient: 200 OK + data
+ApiClient --> UnPage: Rezolucija prelazi u usvojene ili odbijene
+
+User -> UnPage: Clanica salje budzet ka UN
+UnPage -> ApiClient: createSimulationUnTransfer(simulationId, payload)
+ApiClient -> Backend: POST /api/simulations/{id}/un/transfers
+Backend -> UnService: createUnBudgetTransferRecord(simulationId, payload)
+UnService -> DB: UPDATE budzeta clanice i UN trezora + INSERT transfer history
+DB --> UnService: Potvrda transfera
+UnService --> Backend: Azurirana simulacija
+Backend --> ApiClient: 201 Created + data
+ApiClient --> UnPage: Osvezen UN trezor i istorija transfera
+
+User -> UnPage: Kreira UN vojsku
+UnPage -> ApiClient: createSimulationUnArmy(simulationId, payload)
+ApiClient -> Backend: POST /api/simulations/{id}/un/armies
+Backend -> UnService: createUnArmyRecord(simulationId, payload)
+UnService -> DB: INSERT simulation_armies (owner = UN state) + INSERT default group "Rezerva"
+DB --> UnService: Potvrda upisa
+UnService --> Backend: Azurirana simulacija
+Backend --> ApiClient: 201 Created + data
+ApiClient --> UnPage: UN vojska prikazana u modulu
 
 User -> SimulationPage: Klik na "Napusti simulaciju"
 SimulationPage -> Router: Navigacija ka /

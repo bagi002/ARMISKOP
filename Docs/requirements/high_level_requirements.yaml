@@ -271,7 +271,7 @@
 
 - id: REQ-020
   name: Stranica "UN"
-  status: draft
+  status: In Review
   description: >
     UN predstavljaju centralno medjunarodno tijelo 
     U startu kada nema clanica u UN drzava koja zatrazi automatski postaje clanica UN
@@ -286,7 +286,7 @@
 
 - id: REQ-021
   name: Rezolucije UN
-  status: draft
+  status: In Review
   description: >
     Svaka rezolucija Sadrzi naziv rezolucije i opis rezoolucije
     Sadrzi i broj rezolucije koji se automatski generise i povecava za 1 sa svakom novom rezolucijom krece od 1000
@@ -305,4 +305,3 @@
         - Povrsina teritorija koju drzava smije imati
     Svakka rezolucija ima ogranicanja koja uvjek vaze ali i ako je neki uslov ispunjen mogu vaziti i 
     dodatna ogranicenja
-

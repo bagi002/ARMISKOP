@@ -344,3 +344,39 @@
     drzave, broj aktivnih kredita i pregled poverilaca. Klik na drzavu (u
     tabeli drzava ili u tabeli zaduzenja) mora otvoriti detalj gde se vidi
     koliko je ta drzava trenutno zaduzena i prema kojim drzavama (poveriocima).
+
+- id: REQ-SW-026
+  name: UN modul clanstva, budzeta i vojske
+  status: In Review
+  refines: REQ-020
+  description: >
+    Implementirati UN modul na ruti /simulations/:simulationId/un sa
+    vizuelnim prikazom skupstine clanica (polukruzni raspored delegacija) i
+    jasno oznacenim tipom clanice (drzava ili konfederacija), API operacijama
+    za podnosenje zahteva za ulazak u UN i glasanje clanica o prijemu, pri
+    cemu i drzave i konfederacije mogu biti kandidati/aktivne clanice.
+    Prvi prijem (dok nema vise od dve clanice) usvaja se automatski, a nakon
+    toga prijem zahteva 50% + 1 glas aktivnih clanica.
+    Uvesti UN budzet (trezor) koji je odvojen od budzeta drzava i podrzava:
+    rucne transfere clanica ka UN, automatske poreske prilive po usvojenim
+    rezolucijama u svakom sledecem potezu i prikaz istorije transfera. UN mora
+    imati mogucnost kreiranja sopstvenih vojski kroz poseban endpoint i prikaz
+    tih vojski u UN modulu.
+
+- id: REQ-SW-027
+  name: UN rezolucije sa pravilima i sprovedbom ogranicenja
+  status: In Review
+  refines: REQ-021
+  description: >
+    Implementirati kreiranje i glasanje o UN rezolucijama sa automatskom
+    numeracijom koja pocinje od 1000 i uvecava se za 1 po rezoluciji.
+    Rezolucije moraju imati status pending/adopted/rejected i biti usvojene sa
+    50% + 1 glas aktivnih clanica. Model rezolucije mora podrzati: osnovna
+    ogranicenja (uvek aktivna), opcioni uslov (army points, quantity po
+    kategoriji ili teritorija) i dodatna ogranicenja koja se aktiviraju kada je
+    uslov ispunjen, sa ciljanjem globalno ili po konkretnoj clanici.
+    Sprovedba rezolucija mora obuhvatiti blokadu kupovine naoruzanja na marketu
+    (globalna ili po kategoriji) za clanice na koje se pravilo odnosi, kao i
+    primenu procenta budzetskog izdvajanja ka UN tokom obrade sledeceg poteza.
+    Pravila i glasanje moraju imati istu semantiku za drzave i konfederacije
+    koje su aktivne clanice UN.

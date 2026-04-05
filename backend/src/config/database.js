@@ -4,6 +4,7 @@ import sqlite3 from 'sqlite3';
 import { ensureArmySchema } from './schemas/armySchema.js';
 import { ensureMarketWeaponSchema } from './schemas/marketWeaponSchema.js';
 import { ensureStateBudgetTransferSchema } from './schemas/stateBudgetTransferSchema.js';
+import { ensureUnSchema } from './schemas/unSchema.js';
 
 sqlite3.verbose();
 
@@ -45,11 +46,19 @@ function all(query, params = []) {
 async function ensureSimulationStateSchema() {
   const stateColumns = await all('PRAGMA table_info(simulation_states);');
   const hasConfederationFlag = stateColumns.some((column) => column.name === 'is_confederation');
+  const hasUnEntityFlag = stateColumns.some((column) => column.name === 'is_un_entity');
 
   if (!hasConfederationFlag) {
     await run(`
       ALTER TABLE simulation_states
       ADD COLUMN is_confederation INTEGER NOT NULL DEFAULT 0;
+    `);
+  }
+
+  if (!hasUnEntityFlag) {
+    await run(`
+      ALTER TABLE simulation_states
+      ADD COLUMN is_un_entity INTEGER NOT NULL DEFAULT 0;
     `);
   }
 }
@@ -131,6 +140,7 @@ async function initializeDatabase() {
       starting_budget REAL NOT NULL,
       territories INTEGER NOT NULL,
       is_confederation INTEGER NOT NULL DEFAULT 0,
+      is_un_entity INTEGER NOT NULL DEFAULT 0,
       created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
       FOREIGN KEY (simulation_id) REFERENCES simulations(id) ON DELETE CASCADE
     );
@@ -141,6 +151,7 @@ async function initializeDatabase() {
   await ensureStateBudgetTransferSchema(run);
   await ensureMarketWeaponSchema(run, all);
   await ensureArmySchema(run, all);
+  await ensureUnSchema(run, all);
 }
 
 export { all, initializeDatabase, run };
