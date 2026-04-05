@@ -35,11 +35,19 @@ function normalizeUpdateGroupPayload(payload) {
 }
 
 function normalizeWeaponStackPayload(payload) {
+  const holdingDistribution = Array.isArray(payload.holdingDistribution)
+    ? payload.holdingDistribution.map((item) => ({
+        groupId: Number(item.groupId),
+        quantity: Number(item.quantity)
+      }))
+    : undefined;
+
   return {
     groupId: payload.groupId ? Number(payload.groupId) : null,
     quantity: Number(payload.quantity),
     modernizationLevel: Number(payload.modernizationLevel ?? 0),
-    marketWeaponId: Number(payload.marketWeaponId)
+    marketWeaponId: Number(payload.marketWeaponId),
+    ...(holdingDistribution ? { holdingDistribution } : {})
   };
 }
 
@@ -88,6 +96,13 @@ export async function createSimulationArmyWeaponStack(simulationId, armyId, payl
 }
 
 export async function transferSimulationArmyWeaponStack(simulationId, armyId, stackId, payload) {
+  const holdingDistribution = Array.isArray(payload.holdingDistribution)
+    ? payload.holdingDistribution.map((item) => ({
+        groupId: Number(item.groupId),
+        quantity: Number(item.quantity)
+      }))
+    : undefined;
+
   const response = await fetch(`${API_BASE_URL}/simulations/${simulationId}/armies/${armyId}/weapon-stacks/${stackId}/transfer`, {
     method: 'POST',
     headers: {
@@ -95,7 +110,8 @@ export async function transferSimulationArmyWeaponStack(simulationId, armyId, st
     },
     body: JSON.stringify({
       targetGroupId: Number(payload.targetGroupId),
-      quantity: Number(payload.quantity)
+      quantity: Number(payload.quantity),
+      ...(holdingDistribution ? { holdingDistribution } : {})
     })
   });
 

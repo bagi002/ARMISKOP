@@ -91,8 +91,61 @@ function resolveEvenDistributionPlan(totalQuantity, unitGroupIds) {
   return plan;
 }
 
-async function distributeWeaponStackAcrossUnits(simulationId, armyId, unitGroupIds, stackSignature, totalQuantity) {
-  const distributionPlan = resolveEvenDistributionPlan(totalQuantity, unitGroupIds);
+function resolveManualDistributionPlan(totalQuantity, unitGroupIds, requestedDistribution) {
+  const normalizedTotal = Number(totalQuantity);
+  const allowedUnitIds = new Set(unitGroupIds.map((groupId) => Number(groupId)));
+  const seenUnitIds = new Set();
+  const plan = [];
+  let assignedTotal = 0;
+
+  for (const item of requestedDistribution) {
+    const groupId = Number(item.groupId);
+    const quantity = Number(item.quantity);
+
+    if (!allowedUnitIds.has(groupId)) {
+      throw new Error('Rucna raspodela sadrzi jedinicu van ciljnog holding podstabla.');
+    }
+
+    if (seenUnitIds.has(groupId)) {
+      throw new Error('Rucna raspodela ne sme imati duplikate jedinica.');
+    }
+
+    seenUnitIds.add(groupId);
+    assignedTotal += quantity;
+
+    if (quantity > 0) {
+      plan.push({ groupId, quantity });
+    }
+  }
+
+  if (plan.length === 0) {
+    throw new Error('Rucna raspodela mora imati bar jednu jedinicu sa kolicinom.');
+  }
+
+  if (assignedTotal !== normalizedTotal) {
+    throw new Error('Zbir rucne raspodele mora biti jednak ukupnoj kolicini.');
+  }
+
+  return plan;
+}
+
+function resolveDistributionPlan(totalQuantity, unitGroupIds, requestedDistribution) {
+  if (Array.isArray(requestedDistribution) && requestedDistribution.length > 0) {
+    return resolveManualDistributionPlan(totalQuantity, unitGroupIds, requestedDistribution);
+  }
+
+  return resolveEvenDistributionPlan(totalQuantity, unitGroupIds);
+}
+
+async function distributeWeaponStackAcrossUnits(
+  simulationId,
+  armyId,
+  unitGroupIds,
+  stackSignature,
+  totalQuantity,
+  requestedDistribution = null
+) {
+  const distributionPlan = resolveDistributionPlan(totalQuantity, unitGroupIds, requestedDistribution);
 
   for (const item of distributionPlan) {
     await upsertWeaponStackInGroup(simulationId, armyId, item.groupId, stackSignature, item.quantity);

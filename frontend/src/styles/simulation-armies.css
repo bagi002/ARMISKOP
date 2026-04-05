@@ -205,11 +205,45 @@
   margin: 0;
 }
 
-.army-distribution-preview ul {
+.army-distribution-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.45rem;
+}
+
+.army-distribution-list {
   margin: 0;
-  padding-left: 1rem;
+  padding-left: 0;
+  list-style: none;
   display: grid;
   gap: 0.16rem;
+}
+
+.army-distribution-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem;
+}
+
+.army-distribution-list.editable .army-distribution-item {
+  border: 1px solid rgba(99, 142, 119, 0.3);
+  border-radius: 0.45rem;
+  padding: 0.26rem 0.38rem;
+}
+
+.army-distribution-quantity-input {
+  width: 6.25rem;
+  margin: 0;
+}
+
+.army-distribution-total.ok {
+  color: #9ad6b3;
+}
+
+.army-distribution-total.low {
+  color: #e6a2a2;
 }
 
 .army-target-group-card {

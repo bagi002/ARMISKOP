@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { createEmptyStateBudgetTransferDraft } from '../utils/stateBudgetTransfersUi';
+import { formatRoundedCurrency } from '../utils/displayNumber';
 
 function StateBudgetTransferModal({ isOpen, states, isSubmitting, errorMessage, onClose, onSubmit }) {
   const [draft, setDraft] = useState(() => createEmptyStateBudgetTransferDraft(states));
@@ -152,10 +153,10 @@ function StateBudgetTransferModal({ isOpen, states, isSubmitting, errorMessage, 
           {isCreditMode ? (
             <div className="transfer-credit-preview">
               <p>
-                Ukupno za vracanje: <strong>{Number(totalRepaymentAmount || 0).toLocaleString('sr-RS')} EUR</strong>
+                Ukupno za vracanje: <strong>{formatRoundedCurrency(totalRepaymentAmount || 0)}</strong>
               </p>
               <p>
-                Priblizna rata po potezu: <strong>{Number(installmentAmount || 0).toLocaleString('sr-RS')} EUR</strong>
+                Priblizna rata po potezu: <strong>{formatRoundedCurrency(installmentAmount || 0)}</strong>
               </p>
             </div>
           ) : null}

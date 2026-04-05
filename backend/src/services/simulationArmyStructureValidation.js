@@ -18,6 +18,31 @@ function parseOptionalPositiveInteger(value, fieldLabel) {
   return parsePositiveInteger(value, fieldLabel);
 }
 
+function normalizeHoldingDistributionPayload(holdingDistribution, fieldLabel) {
+  if (holdingDistribution === undefined || holdingDistribution === null) {
+    return null;
+  }
+
+  if (!Array.isArray(holdingDistribution)) {
+    throw new Error(`${fieldLabel} mora biti lista stavki.`);
+  }
+
+  if (holdingDistribution.length === 0) {
+    throw new Error(`${fieldLabel} mora sadrzati bar jednu stavku.`);
+  }
+
+  return holdingDistribution.map((item, index) => {
+    if (!item || typeof item !== 'object') {
+      throw new Error(`Stavka raspodele #${index + 1} nije ispravna.`);
+    }
+
+    return {
+      groupId: parsePositiveInteger(item.groupId, `ID jedinice raspodele #${index + 1}`),
+      quantity: parsePositiveInteger(item.quantity, `Kolicina raspodele #${index + 1}`)
+    };
+  });
+}
+
 function normalizeCreateArmyGroupPayload(payload) {
   if (!payload || typeof payload !== 'object') {
     throw new Error('Podaci grupe su neispravni.');
@@ -77,7 +102,11 @@ function normalizeCreateWeaponStackPayload(payload) {
     marketWeaponId,
     quantity,
     groupId,
-    modernizationLevel
+    modernizationLevel,
+    holdingDistribution: normalizeHoldingDistributionPayload(
+      payload.holdingDistribution,
+      'Rucna raspodela za holding'
+    )
   };
 }
 
@@ -88,7 +117,11 @@ function normalizeTransferWeaponStackPayload(payload) {
 
   return {
     targetGroupId: parsePositiveInteger(payload.targetGroupId, 'Ciljna grupa'),
-    quantity: parsePositiveInteger(payload.quantity, 'Kolicina za prebacivanje')
+    quantity: parsePositiveInteger(payload.quantity, 'Kolicina za prebacivanje'),
+    holdingDistribution: normalizeHoldingDistributionPayload(
+      payload.holdingDistribution,
+      'Rucna raspodela za holding'
+    )
   };
 }
 

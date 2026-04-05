@@ -77,6 +77,13 @@ class UseSimulationArmyDetailsHook {
   +resolveArmyMutationHandlers()
 }
 
+class UseHoldingDistributionDraftHook {
+  +resolveDefaultEvenDistribution()
+  +updateUnitQuantity(groupId, quantity)
+  +resetEvenDistribution()
+  +buildPayloadDistribution()
+}
+
 class SimulationArmyMutationHandlers {
   +submitGroup(draft)
   +deleteGroup(groupId)
@@ -84,6 +91,7 @@ class SimulationArmyMutationHandlers {
   +submitTransfer(draft)
   +submitModernize(draft)
   +submitRetire(draft)
+  +resolveArmyOwnerBudget()
 }
 
 class ArmyGroupEditorModal {
@@ -96,27 +104,32 @@ class ArmyWeaponStackModal {
   +renderMarketPurchaseForm()
   +renderAutoPurchaseYearInfo()
   +renderStateBudgetPurchaseSummary()
+  +renderHoldingDistributionEditor()
   +submitWeaponStackDraft()
 }
 
 class ArmyWeaponTransferModal {
   +renderTransferForm()
+  +renderHoldingDistributionEditor()
   +submitTransferDraft()
 }
 
 class ArmyWeaponModernizeModal {
   +renderModernizeForm()
   +renderModernizedWeaponNameField()
+  +resolveModernizationCostFromSplitPlan()
   +submitModernizeDraft()
 }
 
 class ArmyPurchaseDetailsPreview {
   +renderStateBudgetPurchaseSummary()
   +renderTargetGroupSummary()
+  +renderHoldingDistributionEditor()
 }
 
 class ArmyHoldingDistributionPreview {
   +renderDistributionPlan()
+  +renderEditableDistributionPlan()
 }
 
 class ArmyWeaponRetireModal {
@@ -133,8 +146,27 @@ class ArmyWeaponStacksTable {
   +renderWeaponTreeRows()
   +renderCategoryColumns()
   +renderPurchaseYearColumn()
+  +aggregateHoldingStacksByType()
+  +closeOtherExpandedDetailsOnToggle()
   +toggleRowDetailsOnClick()
   +openTransferModalOnActionClick(stack)
+}
+
+class ArmyWeaponDetailsCategoryTable {
+  +renderCategoryStackRows()
+  +resolveHoldingLocationLabel()
+  +renderConditionalActions()
+}
+
+class HoldingWeaponDetailsUi {
+  +resolveHoldingDetailStacks(stacks)
+  +resolveHoldingStackAggregationKey(stack)
+}
+
+class HoldingAggregatedStackActions {
+  +normalizeSourceStacks(sourceStacks)
+  +resolveStackSplitPlan(sourceStacks, requestedQuantity, excludedGroupIds)
+  +createHoldingDistributionAllocator(holdingDistribution)
 }
 
 class SimulationMarketPage {
@@ -555,6 +587,7 @@ SimulationArmyDetailsView --> ArmyWeaponRetireModal
 ArmyWeaponStackModal --> ArmyPurchaseDetailsPreview
 ArmyPurchaseDetailsPreview --> ArmyHoldingDistributionPreview
 ArmyWeaponTransferModal --> ArmyHoldingDistributionPreview
+ArmyWeaponModernizeModal --> HoldingAggregatedStackActions
 SimulationStatesView --> SimulationSidebar
 SimulationArmiesView --> SimulationSidebar
 SimulationMarketView --> SimulationSidebar
@@ -575,6 +608,7 @@ SimulationArmiesPage --> SimulationArmiesUiUtils
 SimulationMarketPage --> SimulationMarketUiUtils
 SimulationArmyDetailsView --> SimulationArmyDetailsUiUtils
 SimulationArmyMutationHandlers --> SimulationArmyDetailsUiUtils
+SimulationArmyMutationHandlers --> HoldingAggregatedStackActions
 CreateSimulationPage --> SimulationsApi
 SimulationsListPage --> SimulationsApi
 SimulationHomePage --> SimulationsApi

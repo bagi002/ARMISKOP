@@ -5,6 +5,7 @@ import SimulationSidebar from '../components/SimulationSidebar';
 import TopStatesPanel from '../components/TopStatesPanel';
 import { executeSimulationNextTurn, fetchSimulationById } from '../api/simulationsApi';
 import { resolveCurrentMonthName, resolveCurrentYear } from '../utils/simulationDate';
+import { formatRoundedCurrency } from '../utils/displayNumber';
 
 function SimulationHomePage() {
   const { simulationId } = useParams();
@@ -157,7 +158,7 @@ function SimulationHomePage() {
               title="Top 3 drzave po budzetu"
               valueLabel="Budzet"
               states={sortedByBudget}
-              valueFormatter={(state) => <span className="value-inline">{state.startingBudgetEur.toLocaleString('sr-RS')} EUR</span>}
+              valueFormatter={(state) => <span className="value-inline">{formatRoundedCurrency(state.startingBudgetEur)}</span>}
             />
             <TopStatesPanel
               title="Top 3 drzave po teritoriji"

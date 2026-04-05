@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { resolveDescendantUnitGroups, resolveEvenDistributionPlan } from '../utils/armyWeaponTreeUi';
+import useHoldingDistributionDraft from '../hooks/useHoldingDistributionDraft';
 import ArmyPurchaseDetailsPreview from './ArmyPurchaseDetailsPreview';
 
 function ArmyWeaponStackModal({ isOpen, initialDraft, simulation, army, groups, isSaving, errorMessage, onClose, onSubmit }) {
@@ -68,24 +68,12 @@ function ArmyWeaponStackModal({ isOpen, initialDraft, simulation, army, groups, 
     return groups.find((group) => Number(group.id) === groupId) ?? null;
   }, [draft.groupId, groups]);
 
-  const holdingDistribution = useMemo(() => {
-    if (!selectedGroup || selectedGroup.type !== 'holding') {
-      return {
-        unitGroups: [],
-        plan: []
-      };
-    }
-
-    const unitGroups = resolveDescendantUnitGroups(groups, selectedGroup.id);
-    const plan = resolveEvenDistributionPlan(normalizedQuantity, unitGroups);
-
-    return {
-      unitGroups,
-      plan
-    };
-  }, [groups, normalizedQuantity, selectedGroup]);
-
-  const hasValidHoldingTarget = selectedGroup?.type === 'holding' ? holdingDistribution.unitGroups.length > 0 : true;
+  const holdingDistributionDraft = useHoldingDistributionDraft(
+    groups,
+    selectedGroup?.type === 'holding' ? selectedGroup.id : null,
+    normalizedQuantity
+  );
+  const hasValidHoldingTarget = selectedGroup?.type === 'holding' ? holdingDistributionDraft.isValid : true;
   const canSubmit =
     Boolean(selectedMarketWeapon) &&
     normalizedQuantity > 0 &&
@@ -106,7 +94,12 @@ function ArmyWeaponStackModal({ isOpen, initialDraft, simulation, army, groups, 
 
   const handleSubmit = (event) => {
     event.preventDefault();
-    onSubmit(draft);
+
+    onSubmit({
+      ...draft,
+      holdingDistribution:
+        selectedGroup?.type === 'holding' ? holdingDistributionDraft.payloadDistribution : undefined
+    });
   };
 
   return (
@@ -172,7 +165,14 @@ function ArmyWeaponStackModal({ isOpen, initialDraft, simulation, army, groups, 
               remainingBudget={remainingBudget}
               hasEnoughBudget={hasEnoughBudget}
               selectedGroup={selectedGroup}
-              holdingDistribution={holdingDistribution}
+              holdingDistribution={{
+                unitGroups: holdingDistributionDraft.unitGroups,
+                plan: holdingDistributionDraft.distributionPlan,
+                onQuantityChange: holdingDistributionDraft.updateUnitQuantity,
+                onResetEvenDistribution: holdingDistributionDraft.resetEvenDistribution,
+                totalAssignedQuantity: holdingDistributionDraft.totalAssignedQuantity,
+                totalQuantity: normalizedQuantity
+              }}
             />
           </div>
 

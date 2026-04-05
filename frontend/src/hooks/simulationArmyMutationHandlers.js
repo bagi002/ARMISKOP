@@ -14,10 +14,14 @@ import {
   validateRetireDraft,
   validateTransferDraft
 } from '../utils/simulationArmyDetailsUi';
+import { createHoldingDistributionAllocator, resolveStackSplitPlan } from '../utils/holdingAggregatedStackActions';
+
+const MODERNIZATION_PRICE_FACTOR = 0.3;
 
 function resolveArmyMutationHandlers({
   simulationId,
   armyId,
+  army,
   simulation,
   groupModal,
   transferStack,
@@ -26,6 +30,37 @@ function resolveArmyMutationHandlers({
   setModalError,
   runArmyMutation
 }) {
+  const isHoldingAggregateStack = (stack) =>
+    Boolean(stack?.isHoldingAggregated) && Array.isArray(stack?.sourceStacks) && stack.sourceStacks.length > 0;
+
+  const resolveArmyOwnerBudget = () => {
+    const armyStateId = Number(army?.stateId);
+
+    if (!Number.isInteger(armyStateId) || armyStateId <= 0) {
+      return 0;
+    }
+
+    const ownerState = simulation?.states?.find((state) => Number(state.id) === armyStateId) ?? null;
+
+    if (!ownerState) {
+      return 0;
+    }
+
+    const value = Number(ownerState.startingBudgetEur ?? ownerState.startingBudget ?? 0);
+    return Number.isFinite(value) ? value : 0;
+  };
+
+  const runAggregatedMutation = async (stack, quantity, runnerByChunk) => {
+    const splitPlan = resolveStackSplitPlan(stack.sourceStacks, quantity);
+    let updatedArmy = null;
+
+    for (const chunk of splitPlan) {
+      updatedArmy = await runnerByChunk(chunk);
+    }
+
+    return updatedArmy;
+  };
+
   const submitGroup = async (draft) => {
     const validationError = validateArmyGroupDraft(draft);
     if (validationError) {
@@ -73,6 +108,29 @@ function resolveArmyMutationHandlers({
       return;
     }
 
+    if (isHoldingAggregateStack(transferStack)) {
+      const excludedGroupIds = new Set([Number(draft.targetGroupId)]);
+      const transferPlan = resolveStackSplitPlan(transferStack.sourceStacks, Number(draft.quantity), excludedGroupIds);
+      const allocateHoldingDistribution = createHoldingDistributionAllocator(draft.holdingDistribution);
+
+      await runArmyMutation(async () => {
+        let updatedArmy = null;
+
+        for (const chunk of transferPlan) {
+          const chunkHoldingDistribution = allocateHoldingDistribution(chunk.quantity);
+
+          updatedArmy = await transferSimulationArmyWeaponStack(simulationId, armyId, chunk.stackId, {
+            ...draft,
+            quantity: chunk.quantity,
+            holdingDistribution: chunkHoldingDistribution
+          });
+        }
+
+        return updatedArmy;
+      });
+      return;
+    }
+
     await runArmyMutation(() => transferSimulationArmyWeaponStack(simulationId, armyId, transferStack.id, draft));
   };
 
@@ -91,6 +149,47 @@ function resolveArmyMutationHandlers({
       return;
     }
 
+    if (isHoldingAggregateStack(modernizeStack)) {
+      let splitPlan = [];
+
+      try {
+        splitPlan = resolveStackSplitPlan(modernizeStack.sourceStacks, Number(draft.quantity));
+      } catch (splitError) {
+        setModalError(splitError.message);
+        return;
+      }
+
+      const modernizationCost = splitPlan.reduce(
+        (sum, chunk) => sum + Number(chunk.unitPrice ?? 0) * MODERNIZATION_PRICE_FACTOR * Number(chunk.quantity ?? 0),
+        0
+      );
+      const availableBudget = resolveArmyOwnerBudget();
+
+      if (modernizationCost > availableBudget) {
+        setModalError('Drzava nema dovoljno budzeta za modernizaciju ovog naoruzanja.');
+        return;
+      }
+
+      await runArmyMutation(
+        async () => {
+          let updatedArmy = null;
+
+          for (const chunk of splitPlan) {
+            updatedArmy = await modernizeSimulationArmyWeaponStack(simulationId, armyId, chunk.stackId, {
+              ...draft,
+              quantity: chunk.quantity
+            });
+          }
+
+          return updatedArmy;
+        },
+        {
+          refreshSimulation: true
+        }
+      );
+      return;
+    }
+
     await runArmyMutation(() => modernizeSimulationArmyWeaponStack(simulationId, armyId, modernizeStack.id, draft), {
       refreshSimulation: true
     });
@@ -104,6 +203,17 @@ function resolveArmyMutationHandlers({
     }
     if (!retireStack || Number(draft.quantity) > Number(retireStack.quantity)) {
       setModalError('Kolicina za povlacenje je veca od dostupne kolicine u stack-u.');
+      return;
+    }
+
+    if (isHoldingAggregateStack(retireStack)) {
+      await runArmyMutation(() =>
+        runAggregatedMutation(retireStack, Number(draft.quantity), (chunk) =>
+          retireSimulationArmyWeaponStack(simulationId, armyId, chunk.stackId, {
+            quantity: chunk.quantity
+          })
+        )
+      );
       return;
     }
 

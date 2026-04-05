@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
+import { resolveStackSplitPlan } from '../utils/holdingAggregatedStackActions';
+import { formatRoundedNumber } from '../utils/displayNumber';
 
 const MAX_MODERNIZATION_LEVEL = 3;
 const MODERNIZATION_PRICE_FACTOR = 0.3;
@@ -44,9 +46,22 @@ function ArmyWeaponModernizeModal({ isOpen, stack, simulation, army, isSaving, e
     return null;
   }
 
+  const resolveModernizationCost = () => {
+    if (!stack.isHoldingAggregated) {
+      return Number(stack.price ?? 0) * MODERNIZATION_PRICE_FACTOR * normalizedQuantity;
+    }
+
+    try {
+      const splitPlan = resolveStackSplitPlan(stack.sourceStacks, normalizedQuantity);
+      return splitPlan.reduce((sum, item) => sum + Number(item.unitPrice ?? 0) * MODERNIZATION_PRICE_FACTOR * Number(item.quantity ?? 0), 0);
+    } catch (_error) {
+      return 0;
+    }
+  };
+
   const modernizationLevel = Number(stack.modernizationLevel ?? 0);
   const isMaxModernized = modernizationLevel >= MAX_MODERNIZATION_LEVEL;
-  const modernizationCost = Number(stack.price ?? 0) * MODERNIZATION_PRICE_FACTOR * normalizedQuantity;
+  const modernizationCost = resolveModernizationCost();
   const remainingBudget = availableBudget - modernizationCost;
   const hasEnoughBudget = remainingBudget >= 0;
   const normalizedName = name.trim();
@@ -114,18 +129,23 @@ function ArmyWeaponModernizeModal({ isOpen, stack, simulation, army, isSaving, e
           </div>
 
           <div className="army-weapon-preview muted-text">
+            {!stack.isHoldingAggregated ? (
+              <p>
+                Cena modernizacije po jedinici:{' '}
+                <strong>{formatRoundedNumber(Number(stack.price ?? 0) * MODERNIZATION_PRICE_FACTOR)}</strong>
+              </p>
+            ) : (
+              <p>Cena modernizacije po jedinici zavisi od izvornog stacka u holding podstablu.</p>
+            )}
             <p>
-              Cena modernizacije po jedinici: <strong>{(Number(stack.price ?? 0) * MODERNIZATION_PRICE_FACTOR).toLocaleString('sr-RS')}</strong>
-            </p>
-            <p>
-              Ukupna cena: <strong>{modernizationCost.toLocaleString('sr-RS')}</strong>
+              Ukupna cena: <strong>{formatRoundedNumber(modernizationCost)}</strong>
             </p>
             <p>
               Budzet drzave ({selectedState?.name ?? army?.stateName ?? 'Drzava vojske'}):{' '}
-              <strong>{availableBudget.toLocaleString('sr-RS')}</strong>
+              <strong>{formatRoundedNumber(availableBudget)}</strong>
             </p>
             <p className={hasEnoughBudget ? 'form-message success' : 'form-message error'}>
-              Preostali budzet nakon modernizacije: {remainingBudget.toLocaleString('sr-RS')}
+              Preostali budzet nakon modernizacije: {formatRoundedNumber(remainingBudget)}
             </p>
             {!isMaxModernized ? (
               <p>

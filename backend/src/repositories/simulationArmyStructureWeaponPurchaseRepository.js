@@ -58,6 +58,10 @@ async function createSimulationArmyWeaponStack(simulationId, armyId, payload) {
     throw new Error('Drzava nema dovoljno budzeta za ovu kupovinu naoruzanja.');
   }
 
+  if (targetGroupRow.group_type !== 'holding' && Array.isArray(payload.holdingDistribution)) {
+    throw new Error('Rucna raspodela je dozvoljena samo kada je cilj holding grupa.');
+  }
+
   const holdingUnitTargets =
     targetGroupRow.group_type === 'holding'
       ? await findRequiredUnitTargetsForHolding(simulationId, armyId, Number(targetGroupRow.id))
@@ -71,7 +75,14 @@ async function createSimulationArmyWeaponStack(simulationId, armyId, payload) {
 
   try {
     if (targetGroupRow.group_type === 'holding') {
-      await distributeWeaponStackAcrossUnits(simulationId, armyId, holdingUnitTargets, mergeSignature, payload.quantity);
+      await distributeWeaponStackAcrossUnits(
+        simulationId,
+        armyId,
+        holdingUnitTargets,
+        mergeSignature,
+        payload.quantity,
+        payload.holdingDistribution
+      );
     } else {
       await upsertWeaponStackInGroup(simulationId, armyId, targetGroupId, mergeSignature, payload.quantity);
     }

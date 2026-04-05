@@ -192,7 +192,9 @@ ArmyDetailsPage --> User: Komandni centar + stablo strukture + stablo naoruzanja
 ArmyDetailsPage --> User: Akcioni vrh sadrzi slot "Prebaci u drugu vojsku (Uskoro)" bez poziva API-ja
 
 User -> ArmyDetailsPage: Klik na red grupe/jedinice u tabeli naoruzanja
-ArmyDetailsPage --> User: Lokalno otvaranje/zatvaranje detalja stackova bez dodatnog API poziva
+ArmyDetailsPage --> User: Lokalno otvaranje/zatvaranje detalja stackova bez dodatnog API poziva (otvaranje jednog cvora zatvara prethodno otvoren detalj drugog cvora)
+ArmyDetailsPage --> User: Za holding cvorove isti tip naoruzanja iz vise jedinica prikazuje se kao jedan zbirni red
+ArmyDetailsPage --> User: Akcije (Prebaci/Modernizuj/Povuci) ostaju dostupne i na holding zbirnom redu
 
 User -> ArmyDetailsPage: Klik na "Nova grupa/jedinica"
 ArmyDetailsPage -> ArmyGroupModal: Otvaranje modala
@@ -235,15 +237,15 @@ ApiClient --> ArmyDetailsPage: Azuriran prikaz
 
 User -> ArmyDetailsPage: Klik na "Kupi naoruzanje"
 ArmyDetailsPage -> ArmyWeaponModal: Otvaranje modala
-ArmyWeaponModal --> User: Prikaz raspolozivog budzeta drzave + ukupne cene + preostalog budzeta + preview raspodele za holding cilj
-User -> ArmyWeaponModal: Bira naoruzanje sa marketa + grupu + kolicinu
+ArmyWeaponModal --> User: Prikaz raspolozivog budzeta drzave + ukupne cene + preostalog budzeta + default ravnomerne raspodele za holding cilj
+User -> ArmyWeaponModal: Bira naoruzanje sa marketa + grupu + kolicinu i po potrebi rucno koriguje raspodelu po jedinicama holding podstabla
 ArmyWeaponModal -> ArmyDetailsPage: Potvrda unosa
 ArmyDetailsPage -> ApiClient: createSimulationArmyWeaponStack(...)
 ApiClient -> Backend: POST /api/simulations/{id}/armies/{armyId}/weapon-stacks
 Backend -> ArmyStructureService: createSimulationArmyWeaponStackRecord(...)
 ArmyStructureService -> DB: VALIDACIJA budzeta drzave vojske
 ArmyStructureService -> DB: Ako je cilj jedinica: INSERT/UPDATE stack u ciljnoj grupi
-ArmyStructureService -> DB: Ako je cilj holding: ravnomerna raspodela kroz sve jedinice u podstablu
+ArmyStructureService -> DB: Ako je cilj holding: podrazumevana ravnomerna raspodela ili korisnicki uneta raspodela po jedinicama
 ArmyStructureService -> DB: UPDATE simulation_market_weapons.sold_copies
 ArmyStructureService -> DB: UPDATE simulation_states.starting_budget (umanjenje za cenu kupovine)
 ArmyStructureService -> DB: SELECT army + groups + weapon stacks
@@ -254,14 +256,14 @@ ApiClient --> ArmyDetailsPage: Azuriran prikaz + osvezen budzet drzave
 
 User -> ArmyDetailsPage: Klik na "Prebaci" u detalju stacka
 ArmyDetailsPage -> ArmyTransferModal: Otvaranje transfer modala
-User -> ArmyTransferModal: Bira ciljnu grupu i kolicinu (uz preview raspodele ako je cilj holding)
+User -> ArmyTransferModal: Bira ciljnu grupu i kolicinu; za holding cilj dobija podrazumevanu ravnomernu raspodelu i moze rucno korigovati jedinice
 ArmyTransferModal -> ArmyDetailsPage: Potvrda transfera
 ArmyDetailsPage -> ApiClient: transferSimulationArmyWeaponStack(...)
 ApiClient -> Backend: POST /api/simulations/{id}/armies/{armyId}/weapon-stacks/{stackId}/transfer
 Backend -> ArmyStructureService: transferSimulationArmyWeaponStackRecord(...)
 ArmyStructureService -> DB: UPDATE/DELETE source stack
 ArmyStructureService -> DB: Ako je cilj jedinica: INSERT/UPDATE target stack
-ArmyStructureService -> DB: Ako je cilj holding: ravnomerna raspodela kroz sve jedinice u podstablu
+ArmyStructureService -> DB: Ako je cilj holding: podrazumevana ravnomerna raspodela ili korisnicki uneta raspodela po jedinicama
 ArmyStructureService -> DB: SELECT army + groups + weapon stacks
 DB --> ArmyStructureService: Azurirana struktura vojske
 ArmyStructureService --> Backend: Detalji vojske
@@ -271,9 +273,11 @@ ApiClient --> ArmyDetailsPage: Azuriran prikaz
 User -> ArmyDetailsPage: Klik na "Modernizuj" za stack
 ArmyDetailsPage -> ArmyModernizeModal: Otvaranje modala za modernizaciju
 User -> ArmyModernizeModal: Unosi novi naziv (default stari) i bira kolicinu za modernizaciju (do nivoa 3)
+ArmyModernizeModal --> User: Za holding agregat ukupna cena se racuna kao zbir po izvornim source stackovima
 ArmyModernizeModal -> ArmyDetailsPage: Potvrda modernizacije
-ArmyDetailsPage -> ApiClient: modernizeSimulationArmyWeaponStack(...)
-ApiClient -> Backend: POST /api/simulations/{id}/armies/{armyId}/weapon-stacks/{stackId}/modernize
+ArmyDetailsPage -> ArmyDetailsPage: Pre slanja validira ukupan trosak modernizacije u odnosu na budzet drzave
+ArmyDetailsPage -> ApiClient: modernizeSimulationArmyWeaponStack(...) (jedan stack) ili serija poziva po split planu za holding agregat
+ApiClient -> Backend: POST /api/simulations/{id}/armies/{armyId}/weapon-stacks/{stackId}/modernize (jedan ili vise poziva)
 Backend -> ArmyStructureService: modernizeSimulationArmyWeaponStackRecord(...)
 ArmyStructureService -> DB: VALIDACIJA nivoa modernizacije stacka i budzeta drzave
 ArmyStructureService -> DB: UPDATE stacka ili SPLIT stacka + upsert modernizovanog dela (novo ime +20% ATK/DEF/HELTH)

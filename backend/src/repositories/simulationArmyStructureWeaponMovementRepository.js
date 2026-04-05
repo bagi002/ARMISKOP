@@ -33,6 +33,11 @@ async function transferSimulationArmyWeaponStack(simulationId, armyId, stackId, 
   }
 
   const targetGroupRow = await ensureArmyGroupInSimulation(simulationId, armyId, payload.targetGroupId);
+
+  if (targetGroupRow.group_type !== 'holding' && Array.isArray(payload.holdingDistribution)) {
+    throw new Error('Rucna raspodela je dozvoljena samo kada je cilj holding grupa.');
+  }
+
   const holdingUnitTargets =
     targetGroupRow.group_type === 'holding'
       ? await findRequiredUnitTargetsForHolding(simulationId, armyId, Number(targetGroupRow.id))
@@ -42,25 +47,34 @@ async function transferSimulationArmyWeaponStack(simulationId, armyId, stackId, 
   await run('BEGIN TRANSACTION;');
 
   try {
-    await run(
-      `
-        UPDATE simulation_army_weapon_stacks
-        SET quantity = quantity - ?
-        WHERE id = ?;
-      `,
-      [payload.quantity, stackId]
-    );
-
-    await run(
-      `
-        DELETE FROM simulation_army_weapon_stacks
-        WHERE id = ? AND quantity <= 0;
-      `,
-      [stackId]
-    );
+    if (payload.quantity >= sourceQuantity) {
+      await run(
+        `
+          DELETE FROM simulation_army_weapon_stacks
+          WHERE id = ?;
+        `,
+        [stackId]
+      );
+    } else {
+      await run(
+        `
+          UPDATE simulation_army_weapon_stacks
+          SET quantity = quantity - ?
+          WHERE id = ?;
+        `,
+        [payload.quantity, stackId]
+      );
+    }
 
     if (targetGroupRow.group_type === 'holding') {
-      await distributeWeaponStackAcrossUnits(simulationId, armyId, holdingUnitTargets, sourceSignature, payload.quantity);
+      await distributeWeaponStackAcrossUnits(
+        simulationId,
+        armyId,
+        holdingUnitTargets,
+        sourceSignature,
+        payload.quantity,
+        payload.holdingDistribution
+      );
     } else {
       await upsertWeaponStackInGroup(simulationId, armyId, payload.targetGroupId, sourceSignature, payload.quantity);
     }

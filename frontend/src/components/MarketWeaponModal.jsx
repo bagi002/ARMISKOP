@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import MarketRangeField from './MarketRangeField';
 import { marketWeaponCategoryByValue, marketWeaponCategoryOptions } from '../utils/simulationMarketUi';
 import { resolveAutoMarketWeaponPrice, resolveAverageValue, resolveNormalizedRangeValue } from '../utils/marketWeaponModalUi';
+import { formatRoundedCurrency } from '../utils/displayNumber';
 
 function MarketWeaponModal({ isOpen, initialDraft, isSaving, errorMessage, onClose, onSubmit }) {
   const [name, setName] = useState(initialDraft.name ?? '');
@@ -175,10 +176,10 @@ function MarketWeaponModal({ isOpen, initialDraft, isSaving, errorMessage, onClo
               />
             </div>
             <p className="muted-text market-price-hint">
-              Auto cena: <strong>{Number(autoPriceBase).toLocaleString('sr-RS')} EUR</strong>. Rucna korekcija:{' '}
+              Auto cena: <strong>{formatRoundedCurrency(autoPriceBase)}</strong>. Rucna korekcija:{' '}
               <strong>
                 {manualPriceOffset >= 0 ? '+' : ''}
-                {Number(manualPriceOffset).toLocaleString('sr-RS')} EUR
+                {formatRoundedCurrency(manualPriceOffset)}
               </strong>.
             </p>
           </section>

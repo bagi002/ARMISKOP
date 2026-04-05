@@ -1,4 +1,5 @@
 import ArmyHoldingDistributionPreview from './ArmyHoldingDistributionPreview';
+import { formatRoundedCurrency, formatRoundedNumber } from '../utils/displayNumber';
 
 function ArmyPurchaseDetailsPreview({
   selectedMarketWeapon,
@@ -18,8 +19,8 @@ function ArmyPurchaseDetailsPreview({
     <>
       <strong>{selectedMarketWeapon.name}</strong>
       <span>
-        ATK {selectedMarketWeapon.attack} | DEF {selectedMarketWeapon.defense} | HELTH {selectedMarketWeapon.health} | CENA{' '}
-        {Math.round(selectedMarketWeapon.price).toLocaleString('sr-RS')} EUR
+        ATK {formatRoundedNumber(selectedMarketWeapon.attack)} | DEF {formatRoundedNumber(selectedMarketWeapon.defense)} | HELTH{' '}
+        {formatRoundedNumber(selectedMarketWeapon.health)} | CENA {formatRoundedCurrency(selectedMarketWeapon.price)}
       </span>
       <span>Godina kupovine se postavlja automatski prema simulaciji. Izvor je uvek vojni market.</span>
       <div className="army-purchase-budget-card">
@@ -28,14 +29,14 @@ function ArmyPurchaseDetailsPreview({
         </p>
         <div className="army-budget-metrics">
           <p>
-            Raspolozivo: <strong>{Math.round(availableBudget).toLocaleString('sr-RS')} EUR</strong>
+            Raspolozivo: <strong>{formatRoundedCurrency(availableBudget)}</strong>
           </p>
           <p>
-            Ukupna cena kupovine: <strong>{Math.round(totalPurchaseCost).toLocaleString('sr-RS')} EUR</strong>
+            Ukupna cena kupovine: <strong>{formatRoundedCurrency(totalPurchaseCost)}</strong>
           </p>
         </div>
         <p className={hasEnoughBudget ? 'army-budget-remaining ok' : 'army-budget-remaining low'}>
-          Preostalo nakon kupovine: <strong>{Math.round(remainingBudget).toLocaleString('sr-RS')} EUR</strong>
+          Preostalo nakon kupovine: <strong>{formatRoundedCurrency(remainingBudget)}</strong>
         </p>
       </div>
 
@@ -48,7 +49,12 @@ function ArmyPurchaseDetailsPreview({
             <ArmyHoldingDistributionPreview
               unitGroups={holdingDistribution.unitGroups}
               distributionPlan={holdingDistribution.plan}
-              introMessage={`Kupovina za holding se automatski raspodeljuje ravnomerno kroz ${holdingDistribution.unitGroups.length} jedinica u podstablu.`}
+              editable
+              onQuantityChange={holdingDistribution.onQuantityChange}
+              onResetEvenDistribution={holdingDistribution.onResetEvenDistribution}
+              totalAssignedQuantity={holdingDistribution.totalAssignedQuantity}
+              totalQuantity={holdingDistribution.totalQuantity}
+              introMessage={`Kupovina za holding podrazumevano ide ravnomerno kroz ${holdingDistribution.unitGroups.length} jedinica u podstablu. Po potrebi izmeni kolicine po jedinicama:`}
               emptyMessage="Izabrani holding nema nijednu jedinicu u podstablu. Kreiraj jedinice ili izaberi drugu ciljnu grupu."
             />
           ) : null}

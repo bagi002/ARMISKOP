@@ -79,15 +79,18 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   - brisanje grupe/jedinice uz pravila validacije (holding bez podgrupa, jedinica bez naoruzanja)
   - odeljak naoruzanja kao stablo strukture sa kolicinama po kategorijama za svaki cvor
   - otvaranje detalja konkretnog naoruzanja klikom na red cvora (bez posebnog dugmeta)
+  - detaljni pregled naoruzanja radi kao accordion: otvaranje jedne grupe automatski zatvara prethodno otvoreni detalj druge grupe
   - tabela naoruzanja fokusirana na kategorije bez dodatnih kolona za ukupno i poene
   - u detaljima svakog stack-a prikazuje se i godina kupovine (ako nije dostupna: "N/A")
+  - pri otvaranju detalja holding grupe, isti tip naoruzanja iz vise jedinica prikazuje se kao jedan objedinjeni red sa zbirnom kolicinom
+  - akcije Prebaci/Modernizuj/Povuci su dostupne i na tim objedinjenim holding redovima
   - kupovina naoruzanja iskljucivo sa vojnog marketa (bez rucnog unosa)
   - budzet za kupovinu naoruzanja je budzet drzave kojoj vojska pripada
   - pri kupovini backend automatski skida cenu kupovine sa budzeta te drzave
   - modal kupovine prikazuje raspoloziv budzet drzave, ukupnu cenu i preostali novac
-  - ako je cilj kupovine holding grupa, naoruzanje se ravnomerno rasporedjuje na sve jedinice u njenom podstablu
+  - ako je cilj kupovine holding grupa, podrazumevana raspodela je ravnomerna, ali se kolicina moze rucno podesavati po svakoj jedinici
   - godina kupovine se postavlja automatski na backend-u
-  - prebacivanje naoruzanja izmedju grupa iste vojske (za holding cilj ide ravnomerna raspodela po jedinicama podstabla)
+  - prebacivanje naoruzanja izmedju grupa iste vojske (za holding cilj podrazumevano ide ravnomerna raspodela uz mogucnost rucne korekcije po jedinicama)
   - klik na akciju "Prebaci" u tabeli konkretnog naoruzanja otvara modal za prebacivanje u drugu grupu iste vojske
   - klik na akciju "Modernizuj" u tabeli konkretnog naoruzanja otvara modal za modernizaciju stack-a
   - u modalu modernizacije korisnik unosi novi naziv (polje je default popunjeno starim nazivom), pa moze dodati sufiks ili potpuno promeniti ime
@@ -246,21 +249,32 @@ Primer payload-a za `POST /api/simulations/:simulationId/armies/:armyId/weapon-s
 {
   "groupId": 12,
   "marketWeaponId": 31,
-  "quantity": 8
+  "quantity": 8,
+  "holdingDistribution": [
+    { "groupId": 21, "quantity": 3 },
+    { "groupId": 22, "quantity": 5 }
+  ]
 }
 ```
 
 Napomena: `purchaseYear` i izvor kupovine se ne unose rucno, vec se postavljaju automatski.
 Napomena: kupovina ce biti odbijena ako drzava nema dovoljno budzeta.
+Napomena: `holdingDistribution` je opciono i koristi se samo kada je ciljna grupa tipa `holding`; bez njega backend koristi podrazumevanu ravnomernu raspodelu.
 
 Primer payload-a za `POST /api/simulations/:simulationId/armies/:armyId/weapon-stacks/:stackId/transfer`:
 
 ```json
 {
   "targetGroupId": 19,
-  "quantity": 3
+  "quantity": 3,
+  "holdingDistribution": [
+    { "groupId": 21, "quantity": 1 },
+    { "groupId": 22, "quantity": 2 }
+  ]
 }
 ```
+
+Napomena: kod transfera je `holdingDistribution` takodje opcion i vazi samo za holding cilj; zbir svih stavki mora biti jednak polju `quantity`.
 
 Primer payload-a za `POST /api/simulations/:simulationId/armies/:armyId/weapon-stacks/:stackId/modernize`:
 

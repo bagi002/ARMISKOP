@@ -1,6 +1,8 @@
 import { Fragment, useEffect, useMemo, useState } from 'react';
 import { armyCategoryLabels } from '../utils/simulationArmyDetailsUi';
 import { buildChildrenByParent, groupStacksByCategory, resolveSubtreeGroupIds, resolveVisibleGroups } from '../utils/armyWeaponTreeUi';
+import { resolveHoldingDetailStacks } from '../utils/holdingWeaponDetailsUi';
+import ArmyWeaponDetailsCategoryTable from './ArmyWeaponDetailsCategoryTable';
 
 function ArmyWeaponStacksTable({ groups, stacks, groupNameById, onTransfer, onModernize, onRetire }) {
   const [expandedTreeIds, setExpandedTreeIds] = useState(new Set());
@@ -30,13 +32,13 @@ function ArmyWeaponStacksTable({ groups, stacks, groupNameById, onTransfer, onMo
 
   const toggleDetails = (groupId) =>
     setExpandedDetailIds((previous) => {
-      const next = new Set(previous);
-      if (next.has(Number(groupId))) {
-        next.delete(Number(groupId));
-      } else {
-        next.add(Number(groupId));
+      const normalizedGroupId = Number(groupId);
+
+      if (previous.has(normalizedGroupId)) {
+        return new Set();
       }
-      return next;
+
+      return new Set([normalizedGroupId]);
     });
 
   const resolvePurchaseYearLabel = (purchaseYear) => {
@@ -75,7 +77,8 @@ function ArmyWeaponStacksTable({ groups, stacks, groupNameById, onTransfer, onMo
               const isDetailsExpanded = expandedDetailIds.has(Number(group.id));
               const subtreeGroupIds = resolveSubtreeGroupIds(childrenByParent, group.id);
               const subtreeStacks = stacks.filter((stack) => subtreeGroupIds.has(Number(stack.groupId)));
-              const categoryGroups = groupStacksByCategory(subtreeStacks);
+              const detailStacks = group.type === 'holding' ? resolveHoldingDetailStacks(subtreeStacks) : subtreeStacks;
+              const categoryGroups = groupStacksByCategory(detailStacks);
 
               return (
                 <Fragment key={group.id}>
@@ -125,61 +128,14 @@ function ArmyWeaponStacksTable({ groups, stacks, groupNameById, onTransfer, onMo
                                 <h3>
                                   {categoryLabel} ({categoryStacks.reduce((sum, stack) => sum + Number(stack.quantity ?? 0), 0).toLocaleString('sr-RS')})
                                 </h3>
-                                <div className="armies-table-wrap">
-                                  <table className="armies-table army-stack-details-table">
-                                    <thead>
-                                      <tr>
-                                        <th scope="col">Naoruzanje</th>
-                                        <th scope="col">Lokacija</th>
-                                        <th scope="col">Kolicina</th>
-                                        <th scope="col">ATK / DEF / HELTH</th>
-                                        <th scope="col">Godina kupovine</th>
-                                        <th scope="col">Akcije</th>
-                                      </tr>
-                                    </thead>
-                                    <tbody>
-                                      {categoryStacks.map((stack) => {
-                                        const isModernizeDisabled = Number(stack.modernizationLevel ?? 0) >= 3;
-                                        return (
-                                          <tr key={stack.id}>
-                                            <td>
-                                              <strong>{stack.name}</strong>
-                                              <div className="muted-text">Modernizacija: {Number(stack.modernizationLevel ?? 0)}/3</div>
-                                            </td>
-                                            <td>{groupNameById.get(stack.groupId) ?? `Grupa #${stack.groupId}`}</td>
-                                            <td>{(stack.quantity ?? 0).toLocaleString('sr-RS')}</td>
-                                            <td>
-                                              {Math.round(stack.attack ?? 0)} / {Math.round(stack.defense ?? 0)} / {Math.round(stack.health ?? 0)}
-                                            </td>
-                                            <td>{resolvePurchaseYearLabel(stack.purchaseYear)}</td>
-                                            <td>
-                                              <div className="army-table-actions">
-                                                <button type="button" className="button ghost" onClick={(event) => { event.stopPropagation(); onTransfer(stack); }}>
-                                                  Prebaci
-                                                </button>
-                                                <button
-                                                  type="button"
-                                                  className="button primary"
-                                                  disabled={isModernizeDisabled}
-                                                  title={isModernizeDisabled ? 'Maksimalni nivo modernizacije je dostignut.' : ''}
-                                                  onClick={(event) => {
-                                                    event.stopPropagation();
-                                                    onModernize(stack);
-                                                  }}
-                                                >
-                                                  Modernizuj
-                                                </button>
-                                                <button type="button" className="button secondary" onClick={(event) => { event.stopPropagation(); onRetire(stack); }}>
-                                                  Povuci
-                                                </button>
-                                              </div>
-                                            </td>
-                                          </tr>
-                                        );
-                                      })}
-                                    </tbody>
-                                  </table>
-                                </div>
+                                <ArmyWeaponDetailsCategoryTable
+                                  categoryStacks={categoryStacks}
+                                  groupNameById={groupNameById}
+                                  onTransfer={onTransfer}
+                                  onModernize={onModernize}
+                                  onRetire={onRetire}
+                                  resolvePurchaseYearLabel={resolvePurchaseYearLabel}
+                                />
                               </section>
                             ))}
                           </div>

@@ -1,7 +1,8 @@
 import { useMemo } from 'react';
+import { formatRoundedCurrency } from '../utils/displayNumber';
 
 function formatBudget(value) {
-  return `${Number(value ?? 0).toLocaleString('sr-RS')} EUR`;
+  return formatRoundedCurrency(value);
 }
 
 function formatTerritory(value) {

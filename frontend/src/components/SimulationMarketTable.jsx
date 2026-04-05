@@ -1,4 +1,5 @@
 import { formatMarketListedDate } from '../utils/simulationMarketUi';
+import { formatRoundedNumber } from '../utils/displayNumber';
 
 const marketColumns = [
   { key: 'name', label: 'Naziv' },
@@ -49,10 +50,10 @@ function SimulationMarketTable({ weapons, sortConfig, onSortChange }) {
               <tr key={weapon.id}>
                 <td>{weapon.name}</td>
                 <td>{weapon.categoryLabel}</td>
-                <td>{weapon.attack.toLocaleString('sr-RS')}</td>
-                <td>{weapon.defense.toLocaleString('sr-RS')}</td>
-                <td>{weapon.health.toLocaleString('sr-RS')}</td>
-                <td>{weapon.price.toLocaleString('sr-RS')}</td>
+                <td>{formatRoundedNumber(weapon.attack)}</td>
+                <td>{formatRoundedNumber(weapon.defense)}</td>
+                <td>{formatRoundedNumber(weapon.health)}</td>
+                <td>{formatRoundedNumber(weapon.price)}</td>
                 <td>{(weapon.soldCopies ?? 0).toLocaleString('sr-RS')}</td>
                 <td>{formatMarketListedDate(weapon.listedAt)}</td>
               </tr>

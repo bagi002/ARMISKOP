@@ -186,7 +186,7 @@
 
 - id: REQ-013
   name: Stranica konkretne vojske
-  status: In Progress
+  status: In Review
   description: >
     Na stranici konkretne vojske igrac treba iamti mogucnost da viid organizaciju te vojske i njenu strukturu
     Vojska se satoji od jedinica koje mogu biti grupisane a grupe dodatno grupiane 
@@ -269,4 +269,20 @@
     Mirovni sporazum nakon koga sve drzave izladju aktivno iz rata zavrsice i sam rat
     Takodje treba biti opcija za ivrsavanje bitke u nekom ratu
 
-    
+- id: REQ-020
+  name: Stranica "UN"
+  status: draft
+  description: >
+    UN predstavljaju centralno medjunarodno tijelo 
+    U startu kada nema clanica u UN drzava koja zatrazi automatski postaje clanica UN
+    Kada UN ima vise od 2 clanice za ulazak nakon sto neka drzava podnse zahtjev za ulazak u UN 
+    Drzave glasaju i trebau donjeti rezoliuciju o prijemu nove drzave u UN sa 50% + 1 glasova
+    Drzave clanice u obavezi su da se pridrzavaju rezolucija UN
+    Svakka clanica moze da podnese rezoluciju UN i da se glasa o njoj
+    Rezolucija se usvaja ako dobije 50% + 1 glas
+
+- id: REQ-021
+  name: Rezolucije UN
+  status: draft
+  description: >
+    Svaka rezolucija 

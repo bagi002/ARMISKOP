@@ -1,6 +1,20 @@
 import { useEffect, useMemo, useState } from 'react';
-import { resolveDescendantUnitGroups, resolveEvenDistributionPlan } from '../utils/armyWeaponTreeUi';
+import useHoldingDistributionDraft from '../hooks/useHoldingDistributionDraft';
 import ArmyHoldingDistributionPreview from './ArmyHoldingDistributionPreview';
+
+function resolveAvailableTargetGroups(groups, stack) {
+  if (!stack) {
+    return [];
+  }
+
+  if (!stack.isHoldingAggregated) {
+    const sourceGroupId = Number(stack.groupId);
+    return groups.filter((group) => Number(group.id) !== sourceGroupId);
+  }
+
+  const sourceGroupIds = new Set((stack.sourceStacks ?? []).map((sourceStack) => Number(sourceStack.groupId)));
+  return groups.filter((group) => !sourceGroupIds.has(Number(group.id)));
+}
 
 function ArmyWeaponTransferModal({ isOpen, stack, groups, isSaving, errorMessage, onClose, onSubmit }) {
   const [targetGroupId, setTargetGroupId] = useState('');
@@ -11,14 +25,22 @@ function ArmyWeaponTransferModal({ isOpen, stack, groups, isSaving, errorMessage
       return;
     }
 
-    const availableGroup = groups.find((group) => group.id !== stack.groupId);
+    const availableGroups = resolveAvailableTargetGroups(groups, stack);
+    const availableGroup = availableGroups[0] ?? null;
     setTargetGroupId(availableGroup ? String(availableGroup.id) : '');
     setQuantity(stack.quantity ?? 1);
   }, [groups, isOpen, stack]);
 
   const sourceGroupId = Number(stack?.groupId ?? 0);
-  const availableGroups = useMemo(() => groups.filter((group) => Number(group.id) !== sourceGroupId), [groups, sourceGroupId]);
+  const availableGroups = useMemo(() => resolveAvailableTargetGroups(groups, stack), [groups, stack]);
   const sourceGroup = useMemo(() => groups.find((group) => Number(group.id) === sourceGroupId) ?? null, [groups, sourceGroupId]);
+  const sourceGroupCount = useMemo(() => {
+    if (!stack?.isHoldingAggregated) {
+      return 0;
+    }
+
+    return new Set((stack.sourceStacks ?? []).map((sourceStack) => Number(sourceStack.groupId))).size;
+  }, [stack]);
   const selectedTargetGroup = useMemo(
     () => groups.find((group) => Number(group.id) === Number(targetGroupId)) ?? null,
     [groups, targetGroupId]
@@ -27,23 +49,12 @@ function ArmyWeaponTransferModal({ isOpen, stack, groups, isSaving, errorMessage
     const parsedQuantity = Number(quantity);
     return Number.isInteger(parsedQuantity) && parsedQuantity > 0 ? parsedQuantity : 0;
   }, [quantity]);
-  const targetDistribution = useMemo(() => {
-    if (!selectedTargetGroup || selectedTargetGroup.type !== 'holding') {
-      return {
-        unitGroups: [],
-        plan: []
-      };
-    }
-
-    const unitGroups = resolveDescendantUnitGroups(groups, selectedTargetGroup.id);
-    const plan = resolveEvenDistributionPlan(normalizedQuantity, unitGroups);
-
-    return {
-      unitGroups,
-      plan
-    };
-  }, [groups, normalizedQuantity, selectedTargetGroup]);
-  const hasValidHoldingTarget = selectedTargetGroup?.type === 'holding' ? targetDistribution.unitGroups.length > 0 : true;
+  const holdingDistributionDraft = useHoldingDistributionDraft(
+    groups,
+    selectedTargetGroup?.type === 'holding' ? selectedTargetGroup.id : null,
+    normalizedQuantity
+  );
+  const hasValidHoldingTarget = selectedTargetGroup?.type === 'holding' ? holdingDistributionDraft.isValid : true;
 
   if (!isOpen || !stack) {
     return null;
@@ -53,7 +64,9 @@ function ArmyWeaponTransferModal({ isOpen, stack, groups, isSaving, errorMessage
     event.preventDefault();
     onSubmit({
       targetGroupId: Number(targetGroupId),
-      quantity: Number(quantity)
+      quantity: Number(quantity),
+      holdingDistribution:
+        selectedTargetGroup?.type === 'holding' ? holdingDistributionDraft.payloadDistribution : undefined
     });
   };
 
@@ -74,10 +87,17 @@ function ArmyWeaponTransferModal({ isOpen, stack, groups, isSaving, errorMessage
         </div>
 
         <form className="simulation-form" onSubmit={handleSubmit}>
-          <p className="muted-text">
-            {stack.name} ({stack.categoryLabel}) trenutno se nalazi u grupi{' '}
-            <strong>{sourceGroup?.name ?? `#${stack.groupId}`}</strong>.
-          </p>
+          {stack.isHoldingAggregated ? (
+            <p className="muted-text">
+              {stack.name} ({stack.categoryLabel}) je objedinjeni prikaz i trenutno je rasporedjen kroz{' '}
+              <strong>{sourceGroupCount.toLocaleString('sr-RS')} jedinica</strong> holding podstabla.
+            </p>
+          ) : (
+            <p className="muted-text">
+              {stack.name} ({stack.categoryLabel}) trenutno se nalazi u grupi{' '}
+              <strong>{sourceGroup?.name ?? `#${stack.groupId}`}</strong>.
+            </p>
+          )}
 
           <div className="form-grid army-modal-grid">
             <label>
@@ -100,9 +120,14 @@ function ArmyWeaponTransferModal({ isOpen, stack, groups, isSaving, errorMessage
 
           {selectedTargetGroup?.type === 'holding' ? (
             <ArmyHoldingDistributionPreview
-              unitGroups={targetDistribution.unitGroups}
-              distributionPlan={targetDistribution.plan}
-              introMessage={`Prebacivanje u holding se ravnomerno rasporedjuje kroz ${targetDistribution.unitGroups.length} jedinica u njegovom podstablu:`}
+              unitGroups={holdingDistributionDraft.unitGroups}
+              distributionPlan={holdingDistributionDraft.distributionPlan}
+              editable
+              onQuantityChange={holdingDistributionDraft.updateUnitQuantity}
+              onResetEvenDistribution={holdingDistributionDraft.resetEvenDistribution}
+              totalAssignedQuantity={holdingDistributionDraft.totalAssignedQuantity}
+              totalQuantity={normalizedQuantity}
+              introMessage={`Prebacivanje u holding podrazumevano se rasporedjuje ravnomerno kroz ${holdingDistributionDraft.unitGroups.length} jedinica u njegovom podstablu. Po potrebi izmeni kolicine po jedinicama:`}
               emptyMessage="Izabrani holding nema nijednu jedinicu u podstablu. Izaberi jedinicu ili holding koji ima jedinice."
             />
           ) : null}

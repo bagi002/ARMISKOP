@@ -70,6 +70,16 @@
     grid-template-columns: 1fr;
   }
 
+  .army-distribution-header,
+  .army-distribution-item {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .army-distribution-quantity-input {
+    width: 100%;
+  }
+
   .army-future-transfer-slot {
     width: 100%;
     margin-left: 0;

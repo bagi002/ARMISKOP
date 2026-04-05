@@ -1,5 +1,7 @@
+import { formatRoundedCurrency } from '../utils/displayNumber';
+
 function formatMoney(value) {
-  return `${Number(value ?? 0).toLocaleString('sr-RS')} EUR`;
+  return formatRoundedCurrency(value);
 }
 
 function formatTransferDate(value) {

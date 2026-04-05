@@ -110,6 +110,7 @@ function useSimulationArmyDetails(simulationId, armyId) {
   const { deleteGroup, submitGroup, submitModernize, submitRetire, submitTransfer, submitWeaponStack } = resolveArmyMutationHandlers({
     simulationId,
     armyId,
+    army,
     simulation,
     groupModal,
     transferStack,

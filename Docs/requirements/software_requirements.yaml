@@ -191,7 +191,7 @@
 
 - id: REQ-SW-017
   name: Kompletna struktura vojske sa grupama, stackovima i transferima unutar vojske
-  status: Finished
+  status: In Review
   refines: REQ-013
   description: >
     Prosiriti model vojske tabelom stackova naoruzanja, API operacijama i UI
@@ -209,24 +209,33 @@
     Struktura vojske i odeljak naoruzanja moraju biti prikazani u formi stabla,
     pri cemu odeljak naoruzanja po svakom cvoru prikazuje kolicine po svim
     kategorijama bez posebnih kolona za ukupno/poene i omogucava otvaranje
-    detalja konkretnog naoruzanja klikom na red cvora, sa stackovima
-    grupisanim po kategorijama. Backend treba da vraca hijerarhiju grupa sa agregiranim
+    detalja konkretnog naoruzanja klikom na red cvora, pri cemu u jednom trenutku
+    moze biti otvoren detaljni prikaz samo jednog cvora (accordion ponasanje), sa stackovima
+    grupisanim po kategorijama. Za holding cvorove, u detaljima naoruzanja isti
+    tip stacka koji postoji u vise jedinica istog podstabla treba prikazati kao
+    jedan objedinjeni red sa zbirnom kolicinom, umesto vise odvojenih redova po
+    jedinicama, pri cemu akcije prebacivanja/modernizacije/povlacenja ostaju
+    dostupne i za te objedinjene redove na nivou holding prikaza. Backend treba
+    da vraca hijerarhiju grupa sa agregiranim
     brojevima naoruzanja i poenima po grupi/vojsci, a model stacka mora imati
     polja koja olaksavaju kasniju realizaciju REQ-014 (transfer izmedju vojski),
     REQ-017 (modernizacija) i REQ-018 (racunanje poena).
 
 - id: REQ-SW-018
   name: Raspodela naoruzanja pri kupovini i transferu ka holding grupama
-  status: Finished
+  status: In Review
   refines: REQ-013
   description: >
     Holding grupe ne smeju dobijati direktne stackove kroz kupovinu i transfer.
     Kada je cilj kupovine ili prebacivanja holding grupa, backend mora
-    rekurzivno pronaci sve jedinice u podstablu te holding grupe i raspodeliti
-    kolicinu ravnomerno (razlika izmedju jedinica moze biti najvise 1), a
-    operaciju odbiti ako u podstablu nema nijedne jedinice. UI kupovine i
-    transfera mora jasno prikazati da se naoruzanje raspodeljuje po jedinicama
-    holding podstabla, zajedno sa pregledom raspodele za unesenu kolicinu.
+    rekurzivno pronaci sve jedinice u podstablu te holding grupe i, ako korisnik
+    ne unese rucnu raspodelu, primeniti ravnomernu raspodelu (razlika izmedju
+    jedinica moze biti najvise 1). UI kupovine i transfera mora prikazati
+    podrazumevanu ravnomernu raspodelu i omoguciti lako rucno podesavanje
+    kolicine po svakoj jedinici, uz validaciju da zbir raspodele bude jednak
+    ukupnoj kolicini. Backend mora odbiti operaciju ako holding nema nijednu
+    jedinicu, ako rucna raspodela sadrzi jedinice van holding podstabla ili ako
+    zbir rucne raspodele ne odgovara ukupnoj kolicini.
 
 - id: REQ-SW-019
   name: Komandni slot za transfer izmedju vojski i modal transfera unutar vojske
@@ -280,6 +289,11 @@
     modernizovanoj jedinici sa budzeta drzave vlasnika vojske i podrzati
     delimicnu modernizaciju kroz razdvajanje stacka na modernizovani i
     nemodernizovani deo uz osvezavanje prikaza budzeta i strukture vojske.
+    Kada se modernizacija pokrece sa holding agregiranog reda (objedinjeni
+    prikaz vise source stackova), UI mora izracunati ukupnu cenu modernizacije
+    kao zbir 30% cene po jedinici svakog izvornog stacka iz plana podele
+    kolicine, prikazati taj zbir korisniku i blokirati slanje zahteva ako
+    budzet drzave nije dovoljan za ukupni iznos.
 
 - id: REQ-SW-023
   name: Prikaz godine kupovine za stackove naoruzanja

@@ -15,18 +15,19 @@ node "Frontend (React SPA)" as Frontend {
   component "State Budget Transfers Panel\n(pregled aktivnih i zatvorenih kredita)" as StateBudgetTransfersPanel
   component "Armies Page\n(sortabilna tabela + kreiranje vojske)" as ArmiesPage
   component "Army Modal\n(ime + izbor drzave)" as ArmyModal
-  component "Army Details Page\n(komandni centar + tree struktura + naoruzanje po kategorijama + godina kupovine + klik reda za detalje + slot transfera izmedju vojski (uskoro))" as ArmyDetailsPage
+  component "Army Details Page\n(komandni centar + tree struktura + naoruzanje po kategorijama + godina kupovine + klik reda za detalje (accordion: jedan otvoren detalj) + holding detalji objedinjeni po tipu + slot transfera izmedju vojski (uskoro))" as ArmyDetailsPage
   component "Army Group Modal\n(create + edit parent + brisanje pravila)" as ArmyGroupModal
-  component "Army Weapon Modal\n(kupovina sa marketa + auto godina + prikaz budzeta drzave + preview raspodele za holding)" as ArmyWeaponModal
-  component "Army Transfer Modal\n(prebacivanje stacka + preview raspodele za holding)" as ArmyTransferModal
-  component "Army Modernize Modal\n(modernizacija stacka + novo ime + nivo 0-3 + cena 30%)" as ArmyModernizeModal
+  component "Army Weapon Modal\n(kupovina sa marketa + auto godina + prikaz budzeta drzave + default ravnomerna raspodela + rucna raspodela za holding)" as ArmyWeaponModal
+  component "Army Transfer Modal\n(prebacivanje stacka + default ravnomerna raspodela + rucna raspodela za holding)" as ArmyTransferModal
+  component "Army Modernize Modal\n(modernizacija stacka + novo ime + nivo 0-3 + cena 30% + holding zbirna cena po source stackovima)" as ArmyModernizeModal
   component "Army Retire Modal\n(povlacenje stacka)" as ArmyRetireModal
   component "Market Page\n(katalog + pretraga + filter + sortiranje)" as MarketPage
   component "Market Weapon Modal\n(sekcije forme + slider unosi + auto cena iz ATK/DEF/HELTH u realnom vremenu + rucna korekcija cene)" as MarketModal
   component "Simulation Sidebar\n(pocetna + drzave + vojske + market)" as Sidebar
   component "UI Utilities\n(states sort + draft validacija)" as StatesUiUtils
   component "Army UI Utilities\n(army sort + draft validacija)" as ArmiesUiUtils
-  component "Army Details UI Utilities\n(group/stack/transfer/modernize draft validacija)" as ArmyDetailsUiUtils
+  component "Army Details UI Utilities\n(group/stack/transfer/modernize draft validacija + kontrola zbira rucne raspodele + agregacija holding detalja + budget precheck za holding modernizaciju)" as ArmyDetailsUiUtils
+  component "Holding Aggregated Stack Actions Utility\n(split plan source stackova + chunk raspodela + obracun po source ceni)" as HoldingAggregatedStackActionsUi
   component "Market UI Utilities\n(search + category filter + sort + slider validacija)" as MarketUiUtils
   component "Market Modal Pricing UI Utility\n(auto cena + normalizacija opsega)" as MarketModalPricingUiUtils
   component "API Client" as ApiClient
@@ -98,6 +99,8 @@ ArmyDetailsPage --> ArmyTransferModal : Transfer stacka izmedju grupa u okviru i
 ArmyDetailsPage --> ArmyModernizeModal : Modernizacija stacka (do nivoa 3)
 ArmyDetailsPage --> ArmyRetireModal : Povlacenje stacka iz upotrebe
 ArmyDetailsPage --> ArmyDetailsUiUtils : Validacija group/stack/transfer/modernize drafta
+ArmyDetailsPage --> HoldingAggregatedStackActionsUi : Split plan za holding akcije (transfer/modernize/retire)
+ArmyModernizeModal --> HoldingAggregatedStackActionsUi : Objedinjeni obracun cene modernizacije za holding agregat
 MarketPage --> MarketModal : Kreiranje naoruzanja
 MarketPage --> MarketUiUtils : Pretraga + filter kategorije + sortiranje
 MarketModal --> MarketModalPricingUiUtils : Auto-racunanje cene + rucna korekcija
@@ -143,8 +146,8 @@ ArmyStructureGroupRepository --> ArmyStructureSharedRepository : Validacija simu
 ArmyStructureWeaponPurchaseRepository --> ArmyStructureSharedRepository : Validacija simulacije/vojske/grupe/marketa/budzeta
 ArmyStructureWeaponMovementRepository --> ArmyStructureSharedRepository : Validacija simulacije/vojske/grupe/stacka
 ArmyStructureWeaponModernizationRepository --> ArmyStructureSharedRepository : Validacija simulacije/vojske/stacka/budzeta
-ArmyStructureWeaponPurchaseRepository --> ArmyStructureDistributionRepository : Raspodela za holding cilj
-ArmyStructureWeaponMovementRepository --> ArmyStructureDistributionRepository : Raspodela za holding cilj
+ArmyStructureWeaponPurchaseRepository --> ArmyStructureDistributionRepository : Raspodela za holding cilj (default ravnomerno ili rucno)
+ArmyStructureWeaponMovementRepository --> ArmyStructureDistributionRepository : Raspodela za holding cilj (default ravnomerno ili rucno)
 ArmyStructureDistributionRepository --> ArmyStructureSharedRepository : Citanje stabla grupa
 ArmyStructureDistributionRepository --> DB : Upsert stackova po jedinicama (preko helper sloja)
 ArmyStructureWeaponModernizationRepository --> DB : UPDATE/UPSERT modernizovanih stackova (novo ime + statovi + nivo) + UPDATE budget drzave + SELECT army details
@@ -170,8 +173,8 @@ StateSharedRepository --> DB : SELECT simulacija/drzava/clanica + provere vojski
 ArmyRepository --> DB : INSERT armies + INSERT default unit group "Rezerva" + SELECT army groups
 ArmyStructureSharedRepository --> DB : SELECT simulacija/vojska/grupa/stack/market
 ArmyStructureGroupRepository --> DB : INSERT/UPDATE army_groups + SELECT army details
-ArmyStructureWeaponPurchaseRepository --> DB : INSERT/UPDATE stackova (ili raspodela po jedinicama) + UPDATE state budget + market sold_copies + SELECT army details
-ArmyStructureWeaponMovementRepository --> DB : UPDATE/DELETE source stack + INSERT/UPDATE target stack ili raspodela po jedinicama + SELECT army details
+ArmyStructureWeaponPurchaseRepository --> DB : INSERT/UPDATE stackova (ili raspodela po jedinicama) + validacija rucne raspodele + UPDATE state budget + market sold_copies + SELECT army details
+ArmyStructureWeaponMovementRepository --> DB : UPDATE/DELETE source stack + INSERT/UPDATE target stack ili raspodela po jedinicama + validacija rucne raspodele + SELECT army details
 MarketRepository --> DB : INSERT market_weapons (sold_copies default 0)
 
 @enduml
