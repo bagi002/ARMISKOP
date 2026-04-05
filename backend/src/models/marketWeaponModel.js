@@ -62,6 +62,11 @@ function normalizeMarketWeaponRow(row) {
     price: Number(row.price),
     soldCopies: Number(row.sold_copies ?? 0),
     listedYear: row.listed_year === null || row.listed_year === undefined ? null : Number(row.listed_year),
+    listedMonth: row.listed_month === null || row.listed_month === undefined ? null : Number(row.listed_month),
+    isWithdrawn: Boolean(Number(row.is_withdrawn ?? 0)),
+    withdrawnYear: row.withdrawn_year === null || row.withdrawn_year === undefined ? null : Number(row.withdrawn_year),
+    withdrawnMonth: row.withdrawn_month === null || row.withdrawn_month === undefined ? null : Number(row.withdrawn_month),
+    withdrawalReason: row.withdrawal_reason ?? null,
     listedAt: row.listed_at
   };
 }

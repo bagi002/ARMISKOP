@@ -147,7 +147,7 @@ async function findMarketWeaponInSimulation(simulationId, marketWeaponId) {
     `
       SELECT id, name, category, attack, defense, health, price
       FROM simulation_market_weapons
-      WHERE simulation_id = ? AND id = ?;
+      WHERE simulation_id = ? AND id = ? AND is_withdrawn = 0;
     `,
     [simulationId, marketWeaponId]
   );

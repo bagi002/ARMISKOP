@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { createSimulationMarketWeapon, fetchSimulationById } from '../api/simulationsApi';
+import { createSimulationMarketWeapon, fetchSimulationById, withdrawSimulationMarketWeapon } from '../api/simulationsApi';
 import SimulationMarketView from '../components/SimulationMarketView';
 import { initialMarketSortConfig, resolveMarketSortableValue, validateMarketWeaponDraft } from '../utils/simulationMarketUi';
 
@@ -15,6 +15,9 @@ function SimulationMarketPage() {
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [modalError, setModalError] = useState('');
+  const [withdrawingWeaponId, setWithdrawingWeaponId] = useState(null);
+  const [withdrawError, setWithdrawError] = useState('');
+  const [withdrawMessage, setWithdrawMessage] = useState('');
 
   useEffect(() => {
     let isActive = true;
@@ -105,6 +108,7 @@ function SimulationMarketPage() {
 
     try {
       setIsSaving(true);
+      setWithdrawError('');
       const response = await createSimulationMarketWeapon(simulationId, draft);
       setSimulation(response);
       closeCreateModal();
@@ -112,6 +116,31 @@ function SimulationMarketPage() {
       setModalError(saveError.message);
     } finally {
       setIsSaving(false);
+    }
+  };
+
+  const handleWithdraw = async (weapon) => {
+    if (!weapon?.id) {
+      return;
+    }
+
+    const isConfirmed = globalThis.confirm(`Povuci "${weapon.name}" iz prodaje na vojnom marketu?`);
+
+    if (!isConfirmed) {
+      return;
+    }
+
+    try {
+      setWithdrawingWeaponId(weapon.id);
+      setWithdrawError('');
+      setWithdrawMessage('');
+      const response = await withdrawSimulationMarketWeapon(simulationId, weapon.id);
+      setSimulation(response);
+      setWithdrawMessage(`Naoruzanje "${weapon.name}" je povuceno iz prodaje.`);
+    } catch (withdrawRequestError) {
+      setWithdrawError(withdrawRequestError.message);
+    } finally {
+      setWithdrawingWeaponId(null);
     }
   };
 
@@ -140,13 +169,18 @@ function SimulationMarketPage() {
       simulation={simulation}
       simulationId={simulationId}
       weapons={visibleWeapons}
+      withdrawnWeapons={simulation.withdrawnMarketWeapons ?? []}
       totalWeaponCount={simulation.marketWeapons?.length ?? 0}
+      totalWithdrawnCount={simulation.withdrawnMarketWeapons?.length ?? 0}
       searchTerm={searchTerm}
       categoryFilter={categoryFilter}
       sortConfig={sortConfig}
       isCreateModalOpen={isCreateModalOpen}
       isSaving={isSaving}
       modalError={modalError}
+      withdrawingWeaponId={withdrawingWeaponId}
+      withdrawError={withdrawError}
+      withdrawMessage={withdrawMessage}
       onSearchChange={setSearchTerm}
       onCategoryFilterChange={setCategoryFilter}
       onSortChange={handleSortChange}
@@ -156,6 +190,7 @@ function SimulationMarketPage() {
       }}
       onCloseCreate={closeCreateModal}
       onCreateSubmit={handleCreateSubmit}
+      onWithdraw={handleWithdraw}
     />
   );
 }

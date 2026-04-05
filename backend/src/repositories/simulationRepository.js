@@ -86,16 +86,58 @@ async function getSimulationById(simulationId) {
 
   const normalizedStates = stateRows.map(normalizeStateRow);
   const stateBudgetTransfers = stateBudgetTransferRows.map(normalizeStateBudgetTransferRow);
-  const marketWeaponRows = await all(
+  const activeMarketWeaponRows = await all(
     `
-      SELECT id, simulation_id, name, category, attack, defense, health, price, sold_copies, listed_at, listed_year
+      SELECT
+        id,
+        simulation_id,
+        name,
+        category,
+        attack,
+        defense,
+        health,
+        price,
+        sold_copies,
+        listed_at,
+        listed_year,
+        listed_month,
+        is_withdrawn,
+        withdrawn_year,
+        withdrawn_month,
+        withdrawal_reason
       FROM simulation_market_weapons
-      WHERE simulation_id = ?
-      ORDER BY datetime(listed_at) DESC, id DESC;
+      WHERE simulation_id = ? AND is_withdrawn = 0
+      ORDER BY listed_year DESC, listed_month DESC, id DESC;
     `,
     [simulationId]
   );
-  const marketWeapons = marketWeaponRows.map(normalizeMarketWeaponRow);
+  const withdrawnMarketWeaponRows = await all(
+    `
+      SELECT
+        id,
+        simulation_id,
+        name,
+        category,
+        attack,
+        defense,
+        health,
+        price,
+        sold_copies,
+        listed_at,
+        listed_year,
+        listed_month,
+        is_withdrawn,
+        withdrawn_year,
+        withdrawn_month,
+        withdrawal_reason
+      FROM simulation_market_weapons
+      WHERE simulation_id = ? AND is_withdrawn = 1
+      ORDER BY withdrawn_year DESC, withdrawn_month DESC, id DESC;
+    `,
+    [simulationId]
+  );
+  const marketWeapons = activeMarketWeaponRows.map(normalizeMarketWeaponRow);
+  const withdrawnMarketWeapons = withdrawnMarketWeaponRows.map(normalizeMarketWeaponRow);
   const armyRows = await all(
     `
       SELECT
@@ -140,7 +182,7 @@ async function getSimulationById(simulationId) {
   const statesWithArmyStats = enrichStatesWithArmyStats(normalizedStates, armies);
   const states = enrichStatesWithConfederations(statesWithArmyStats, membershipRows);
 
-  return normalizeSimulationRow(simulationRow, states, marketWeapons, armies, stateBudgetTransfers);
+  return normalizeSimulationRow(simulationRow, states, marketWeapons, armies, stateBudgetTransfers, withdrawnMarketWeapons);
 }
 
 async function findSimulationById(simulationId) {

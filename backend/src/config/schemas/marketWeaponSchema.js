@@ -11,6 +11,11 @@ async function ensureMarketWeaponSchema(run, all) {
       price REAL NOT NULL CHECK (price > 0),
       sold_copies INTEGER NOT NULL DEFAULT 0 CHECK (sold_copies >= 0),
       listed_year INTEGER,
+      listed_month INTEGER,
+      is_withdrawn INTEGER NOT NULL DEFAULT 0,
+      withdrawn_year INTEGER,
+      withdrawn_month INTEGER,
+      withdrawal_reason TEXT,
       listed_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
       created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
       FOREIGN KEY (simulation_id) REFERENCES simulations(id) ON DELETE CASCADE
@@ -20,8 +25,13 @@ async function ensureMarketWeaponSchema(run, all) {
   const marketWeaponColumns = await all('PRAGMA table_info(simulation_market_weapons);');
   const hasListedAtColumn = marketWeaponColumns.some((column) => column.name === 'listed_at');
   const hasListedYearColumn = marketWeaponColumns.some((column) => column.name === 'listed_year');
+  const hasListedMonthColumn = marketWeaponColumns.some((column) => column.name === 'listed_month');
   const hasCreatedAtColumn = marketWeaponColumns.some((column) => column.name === 'created_at');
   const hasSoldCopiesColumn = marketWeaponColumns.some((column) => column.name === 'sold_copies');
+  const hasWithdrawnFlagColumn = marketWeaponColumns.some((column) => column.name === 'is_withdrawn');
+  const hasWithdrawnYearColumn = marketWeaponColumns.some((column) => column.name === 'withdrawn_year');
+  const hasWithdrawnMonthColumn = marketWeaponColumns.some((column) => column.name === 'withdrawn_month');
+  const hasWithdrawalReasonColumn = marketWeaponColumns.some((column) => column.name === 'withdrawal_reason');
 
   if (!hasSoldCopiesColumn) {
     await run(`
@@ -58,6 +68,41 @@ async function ensureMarketWeaponSchema(run, all) {
     `);
   }
 
+  if (!hasListedMonthColumn) {
+    await run(`
+      ALTER TABLE simulation_market_weapons
+      ADD COLUMN listed_month INTEGER;
+    `);
+  }
+
+  if (!hasWithdrawnFlagColumn) {
+    await run(`
+      ALTER TABLE simulation_market_weapons
+      ADD COLUMN is_withdrawn INTEGER NOT NULL DEFAULT 0;
+    `);
+  }
+
+  if (!hasWithdrawnYearColumn) {
+    await run(`
+      ALTER TABLE simulation_market_weapons
+      ADD COLUMN withdrawn_year INTEGER;
+    `);
+  }
+
+  if (!hasWithdrawnMonthColumn) {
+    await run(`
+      ALTER TABLE simulation_market_weapons
+      ADD COLUMN withdrawn_month INTEGER;
+    `);
+  }
+
+  if (!hasWithdrawalReasonColumn) {
+    await run(`
+      ALTER TABLE simulation_market_weapons
+      ADD COLUMN withdrawal_reason TEXT;
+    `);
+  }
+
   await run(`
     UPDATE simulation_market_weapons
     SET listed_year = COALESCE(
@@ -72,8 +117,35 @@ async function ensureMarketWeaponSchema(run, all) {
   `);
 
   await run(`
+    UPDATE simulation_market_weapons
+    SET listed_month = COALESCE(
+      listed_month,
+      (
+        SELECT
+          CASE
+            WHEN s.current_month IS NULL OR s.current_month < 1 OR s.current_month > 12 THEN 1
+            ELSE s.current_month
+          END
+        FROM simulations s
+        WHERE s.id = simulation_market_weapons.simulation_id
+      )
+    )
+    WHERE listed_month IS NULL;
+  `);
+
+  await run(`
     CREATE INDEX IF NOT EXISTS idx_market_weapons_simulation
     ON simulation_market_weapons(simulation_id, listed_at DESC, id DESC);
+  `);
+
+  await run(`
+    CREATE INDEX IF NOT EXISTS idx_market_weapons_active
+    ON simulation_market_weapons(simulation_id, is_withdrawn, listed_year DESC, listed_month DESC, id DESC);
+  `);
+
+  await run(`
+    CREATE INDEX IF NOT EXISTS idx_market_weapons_withdrawn_history
+    ON simulation_market_weapons(simulation_id, is_withdrawn, withdrawn_year DESC, withdrawn_month DESC, id DESC);
   `);
 }
 

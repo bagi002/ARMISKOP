@@ -1,5 +1,6 @@
 import { all, run } from '../config/database.js';
 import { findSimulationById } from './simulationRepository.js';
+import { withdrawObsoleteMarketWeapons } from './simulationMarketRepository.js';
 import {
   applyTurnDegradationMutations,
   applyTurnStateBudgetMutations,
@@ -84,6 +85,7 @@ async function executeSimulationNextTurn(simulationId) {
       await applyYearlyAgingDegradationMutations(simulationId, nextYear);
     }
 
+    await withdrawObsoleteMarketWeapons(simulationId, nextYear, nextMonth);
     await updateSimulationTimeline(simulationId, nextYear, nextMonth);
 
     await run('COMMIT;');

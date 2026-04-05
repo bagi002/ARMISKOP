@@ -9,10 +9,15 @@ const marketColumns = [
   { key: 'health', label: 'HELTH' },
   { key: 'price', label: 'CENA (EUR)' },
   { key: 'soldCopies', label: 'Prodati primerci' },
-  { key: 'listedAt', label: 'Datum postavljanja' }
+  { key: 'listedAt', label: 'Datum postavljanja' },
+  { key: 'actions', label: 'Akcije' }
 ];
 
 function resolveSortIndicator(sortConfig, columnKey) {
+  if (columnKey === 'actions') {
+    return '';
+  }
+
   if (sortConfig.key !== columnKey) {
     return '↕';
   }
@@ -20,7 +25,7 @@ function resolveSortIndicator(sortConfig, columnKey) {
   return sortConfig.direction === 'asc' ? '↑' : '↓';
 }
 
-function SimulationMarketTable({ weapons, sortConfig, onSortChange }) {
+function SimulationMarketTable({ weapons, sortConfig, onSortChange, onWithdraw, withdrawingWeaponId }) {
   return (
     <div className="market-table-wrap">
       <table className="market-table">
@@ -28,12 +33,16 @@ function SimulationMarketTable({ weapons, sortConfig, onSortChange }) {
           <tr>
             {marketColumns.map((column) => (
               <th key={column.key} scope="col">
-                <button type="button" className="states-table-sort" onClick={() => onSortChange(column.key)}>
+                {column.key === 'actions' ? (
                   <span>{column.label}</span>
-                  <span className="sort-arrow" aria-hidden="true">
-                    {resolveSortIndicator(sortConfig, column.key)}
-                  </span>
-                </button>
+                ) : (
+                  <button type="button" className="states-table-sort" onClick={() => onSortChange(column.key)}>
+                    <span>{column.label}</span>
+                    <span className="sort-arrow" aria-hidden="true">
+                      {resolveSortIndicator(sortConfig, column.key)}
+                    </span>
+                  </button>
+                )}
               </th>
             ))}
           </tr>
@@ -55,7 +64,17 @@ function SimulationMarketTable({ weapons, sortConfig, onSortChange }) {
                 <td>{formatRoundedNumber(weapon.health)}</td>
                 <td>{formatRoundedNumber(weapon.price)}</td>
                 <td>{(weapon.soldCopies ?? 0).toLocaleString('sr-RS')}</td>
-                <td>{formatMarketListedDate(weapon.listedAt)}</td>
+                <td>{formatMarketListedDate(weapon.listedYear, weapon.listedMonth)}</td>
+                <td className="market-actions-cell">
+                  <button
+                    type="button"
+                    className="button ghost"
+                    onClick={() => onWithdraw?.(weapon)}
+                    disabled={!onWithdraw || Number(withdrawingWeaponId) === Number(weapon.id)}
+                  >
+                    {Number(withdrawingWeaponId) === Number(weapon.id) ? 'Povlacenje...' : 'Povuci iz prodaje'}
+                  </button>
+                </td>
               </tr>
             ))
           )}

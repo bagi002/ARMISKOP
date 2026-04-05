@@ -161,6 +161,38 @@
   align-self: end;
 }
 
+.army-weapon-filter-results {
+  border: 1px solid rgba(88, 133, 110, 0.4);
+  border-radius: 0.6rem;
+  background: rgba(14, 25, 21, 0.72);
+  padding: 0.45rem 0.5rem;
+  display: grid;
+  gap: 0.35rem;
+}
+
+.army-weapon-filter-meta {
+  margin: 0;
+}
+
+.army-filter-weapons-table th,
+.army-filter-weapons-table td {
+  white-space: nowrap;
+}
+
+.army-filter-weapons-table td:first-child {
+  white-space: normal;
+  min-width: 14rem;
+}
+
+.army-filter-weapons-table .button {
+  padding: 0.28rem 0.5rem;
+  min-height: auto;
+}
+
+.army-filter-weapon-selected td {
+  background: rgba(84, 129, 106, 0.24);
+}
+
 .army-purchase-budget-card {
   border: 1px solid rgba(106, 150, 125, 0.42);
   border-radius: 0.58rem;

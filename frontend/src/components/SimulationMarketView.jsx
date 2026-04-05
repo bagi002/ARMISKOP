@@ -1,6 +1,7 @@
 import MarketWeaponModal from './MarketWeaponModal';
 import PageHero from './PageHero';
 import SimulationMarketTable from './SimulationMarketTable';
+import SimulationMarketWithdrawnTable from './SimulationMarketWithdrawnTable';
 import SimulationSidebar from './SimulationSidebar';
 import { createEmptyMarketWeaponDraft, marketWeaponCategoryOptions } from '../utils/simulationMarketUi';
 
@@ -8,19 +9,25 @@ function SimulationMarketView({
   simulation,
   simulationId,
   weapons,
+  withdrawnWeapons,
   totalWeaponCount,
+  totalWithdrawnCount,
   searchTerm,
   categoryFilter,
   sortConfig,
   isCreateModalOpen,
   isSaving,
   modalError,
+  withdrawingWeaponId,
+  withdrawError,
+  withdrawMessage,
   onSearchChange,
   onCategoryFilterChange,
   onSortChange,
   onOpenCreate,
   onCloseCreate,
-  onCreateSubmit
+  onCreateSubmit,
+  onWithdraw
 }) {
   return (
     <div className="simulation-home-layout">
@@ -29,7 +36,7 @@ function SimulationMarketView({
       <div className="simulation-main-content">
         <PageHero
           title={`${simulation.name} - Vojni market`}
-          description="Katalog dostupnog naoruzanja sa datumom postavljanja i parametrima."
+          description="Katalog aktivnog i povucenog naoruzanja sa in-game datumima (mesec/godina)."
           titleAction={
             <button type="button" className="button primary" onClick={onOpenCreate}>
               Kreiraj naoruzanje
@@ -64,7 +71,25 @@ function SimulationMarketView({
             </p>
           </div>
 
-          <SimulationMarketTable weapons={weapons} sortConfig={sortConfig} onSortChange={onSortChange} />
+          {withdrawError ? <p className="form-message error">{withdrawError}</p> : null}
+          {withdrawMessage ? <p className="form-message success">{withdrawMessage}</p> : null}
+
+          <SimulationMarketTable
+            weapons={weapons}
+            sortConfig={sortConfig}
+            onSortChange={onSortChange}
+            onWithdraw={onWithdraw}
+            withdrawingWeaponId={withdrawingWeaponId}
+          />
+        </section>
+
+        <section className="panel-card market-history-card">
+          <div className="market-history-header">
+            <h2>Istorija povucenog naoruzanja</h2>
+            <p className="muted-text">Ukupno povuceno: {totalWithdrawnCount}</p>
+          </div>
+
+          <SimulationMarketWithdrawnTable weapons={withdrawnWeapons} />
         </section>
       </div>
 

@@ -214,7 +214,7 @@
 
 - id: REQ-015
   name: Stranica "Vojni market"
-  status: Finished
+  status: In Review
   description: >
     Na kartici "Vojni market", korisnik treba da moze da vidi listu svih dostpnih naoruzanja 
     treba omoguciti pretragu i sortiranje i to sortiranje po kategorijamma i svim akrakteristikama
@@ -280,9 +280,29 @@
     Drzave clanice u obavezi su da se pridrzavaju rezolucija UN
     Svakka clanica moze da podnese rezoluciju UN i da se glasa o njoj
     Rezolucija se usvaja ako dobije 50% + 1 glas
+    UN ima svoj budzet i moze imati svoje vojske kao i drzave
+    UN budzet dobija puttem transfera drzava ka UNu i taksom koju drzave placaju UNu
+    Svaka drzava daje odredjeni procenat budzeta UNu to se definise rezolucijamma default nakon pristupanja je 0
 
 - id: REQ-021
   name: Rezolucije UN
   status: draft
   description: >
-    Svaka rezolucija 
+    Svaka rezolucija Sadrzi naziv rezolucije i opis rezoolucije
+    Sadrzi i broj rezolucije koji se automatski generise i povecava za 1 sa svakom novom rezolucijom krece od 1000
+    Rezolucija moze biti usvojena ili odbijena
+    Rezolucija moze biti usvojena ako dobije 50% + 1 glasova od svih clanica UN
+    Rezolucija sadrzi fiksna pravila koja je definisu biraju se jedno vise ili sva i bira se za svako koje je vezano
+    za specificnu drzavu i njenne vosjke ili  vazi globlano
+    Tipovi pravila su:
+      - Ogranicenja:
+        - zabrana kupovine naoruzanja sa vojnog marketa
+        - zabrana kupovine naoruzanja od odredjenih kategorija sa vojnog marketa
+        - Nivo budzeta koji drzava clanica daje UNu
+      - Uslovi:
+        - Ogranicavanje snage vojske u poenima
+        - Broj naoruzanja koje drzava smije imatu u nekoj kategoriji
+        - Povrsina teritorija koju drzava smije imati
+    Svakka rezolucija ima ogranicanja koja uvjek vaze ali i ako je neki uslov ispunjen mogu vaziti i 
+    dodatna ogranicenja
+

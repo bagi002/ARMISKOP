@@ -69,7 +69,7 @@ Router -> SimulationPage: Render pocetne stranice simulacije
 SimulationPage -> ApiClient: fetchSimulationById(id)
 ApiClient -> Backend: GET /api/simulations/{id}
 Backend -> SimulationService: getSimulationRecordById(id)
-SimulationService -> DB: SELECT simulation + states + confederation members + armies + market weapons
+SimulationService -> DB: SELECT simulation + states + confederation members + armies + market weapons (aktivna + povucena istorija)
 DB --> SimulationService: Podaci simulacije
 SimulationService --> Backend: Simulacija + obogaceni moduli
 Backend --> ApiClient: 200 OK + data
@@ -81,7 +81,7 @@ SimulationPage -> ApiClient: executeSimulationNextTurn(id)
 ApiClient -> Backend: POST /api/simulations/{id}/next-turn
 Backend -> SimulationService: executeSimulationNextTurnRecord(simulationId)
 SimulationService -> TurnRepository: executeSimulationNextTurn(simulationId)
-TurnRepository -> DB: BEGIN + budzet (2*teritorije) + transfer clanica ka konfederaciji + obrada kreditnih rata + degradacija vojske (5%) + degradacija market performansi (5%) + degradacija market cene (2.5%) + godisnja starosna degradacija + pomeranje datuma (+3 meseca)
+TurnRepository -> DB: BEGIN + budzet (2*teritorije) + transfer clanica ka konfederaciji + obrada kreditnih rata + degradacija vojske (5%) + degradacija market performansi (5%) + degradacija market cene (2.5%) + godisnja starosna degradacija + automatsko povlacenje zastarelih market stavki + pomeranje datuma (+3 meseca)
 DB --> TurnRepository: Potvrda transakcije
 TurnRepository -> DB: SELECT simulation + states + confederation members + state budget transfers + armies + market weapons
 DB --> TurnRepository: Azurirano stanje simulacije
@@ -238,7 +238,8 @@ ApiClient --> ArmyDetailsPage: Azuriran prikaz
 User -> ArmyDetailsPage: Klik na "Kupi naoruzanje"
 ArmyDetailsPage -> ArmyWeaponModal: Otvaranje modala
 ArmyWeaponModal --> User: Prikaz raspolozivog budzeta drzave + ukupne cene + preostalog budzeta + default ravnomerne raspodele za holding cilj
-User -> ArmyWeaponModal: Bira naoruzanje sa marketa + grupu + kolicinu i po potrebi rucno koriguje raspodelu po jedinicama holding podstabla
+ArmyWeaponModal --> User: Prikazuje i tabelarni pregled filtrirane liste naoruzanja (naziv/cena/ATK/DEF/HELTH/godina) sa akcijom izbora
+User -> ArmyWeaponModal: Bira kategoriju, zatim sortiranje (default cena), pa naoruzanje iz filtrirane liste (dropdown ili tabela) + grupu + kolicinu i po potrebi rucno koriguje raspodelu po jedinicama holding podstabla
 ArmyWeaponModal -> ArmyDetailsPage: Potvrda unosa
 ArmyDetailsPage -> ApiClient: createSimulationArmyWeaponStack(...)
 ApiClient -> Backend: POST /api/simulations/{id}/armies/{armyId}/weapon-stacks
@@ -308,12 +309,13 @@ Router -> MarketPage: Render kataloga naoruzanja
 MarketPage -> ApiClient: fetchSimulationById(id)
 ApiClient -> Backend: GET /api/simulations/{id}
 Backend -> SimulationService: getSimulationRecordById(id)
-SimulationService -> DB: SELECT simulation + states + confederation members + market weapons
+SimulationService -> DB: SELECT simulation + states + confederation members + market weapons (aktivna + povucena istorija)
 DB --> SimulationService: Podaci simulacije i marketa
 SimulationService --> Backend: Simulacija + katalog naoruzanja
 Backend --> ApiClient: 200 OK + data
 ApiClient --> MarketPage: Lista naoruzanja
-MarketPage --> User: Tabela kataloga + pretraga + filter kategorije + sortiranje + datum + prodati primerci
+MarketPage --> User: Tabela aktivnog kataloga + pretraga + filter kategorije + sortiranje + in-game datum (mesec/godina) + prodati primerci
+MarketPage --> User: Posebna tabela istorije povucenih stavki sa datumom postavljanja i datumom povlacenja u igri
 
 User -> MarketPage: Klik na "Kreiraj naoruzanje"
 MarketPage -> MarketModal: Otvaranje modala
@@ -322,13 +324,25 @@ MarketModal -> MarketPage: Potvrda unosa
 MarketPage -> ApiClient: createSimulationMarketWeapon(id, payload)
 ApiClient -> Backend: POST /api/simulations/{id}/market-weapons
 Backend -> MarketService: createSimulationMarketWeaponRecord(simulationId, payload)
-MarketService -> DB: INSERT simulation_market_weapons (sa listed_at + sold_copies=0)
+MarketService -> DB: INSERT simulation_market_weapons (sa listed_year/listed_month + sold_copies=0)
 DB --> MarketService: Potvrda upisa
 MarketService -> DB: SELECT simulation + states + confederation members + market weapons
 DB --> MarketService: Azurirano stanje simulacije i marketa
 MarketService --> Backend: Azurirana simulacija
 Backend --> ApiClient: 201 Created + data
 ApiClient --> MarketPage: Azuriran katalog
+
+User -> MarketPage: Klik na "Povuci iz prodaje" za stavku
+MarketPage -> ApiClient: withdrawSimulationMarketWeapon(simulationId, marketWeaponId)
+ApiClient -> Backend: PATCH /api/simulations/{id}/market-weapons/{marketWeaponId}/withdraw
+Backend -> MarketService: withdrawSimulationMarketWeaponRecord(simulationId, marketWeaponId)
+MarketService -> DB: UPDATE simulation_market_weapons SET is_withdrawn=1 + withdrawn_year/withdrawn_month + withdrawal_reason='manual'
+DB --> MarketService: Potvrda povlacenja
+MarketService -> DB: SELECT simulation + states + confederation members + market weapons (aktivna + povucena istorija)
+DB --> MarketService: Azurirano stanje simulacije i marketa
+MarketService --> Backend: Azurirana simulacija
+Backend --> ApiClient: 200 OK + data
+ApiClient --> MarketPage: Stavka uklonjena iz aktivnog kataloga i prebacena u istoriju povucenih
 
 User -> SimulationPage: Klik na "Napusti simulaciju"
 SimulationPage -> Router: Navigacija ka /

@@ -1,5 +1,5 @@
 import { marketWeaponCategoryConstraints, resolveCategoryConstraints } from '../models/marketWeaponModel.js';
-import { createSimulationMarketWeapon } from '../repositories/simulationMarketRepository.js';
+import { createSimulationMarketWeapon, withdrawSimulationMarketWeapon } from '../repositories/simulationMarketRepository.js';
 
 function parsePositiveInteger(value, fieldLabel) {
   const parsed = Number(value);
@@ -86,4 +86,10 @@ async function createSimulationMarketWeaponRecord(simulationIdValue, payload) {
   return createSimulationMarketWeapon(simulationId, normalizedPayload);
 }
 
-export { createSimulationMarketWeaponRecord };
+async function withdrawSimulationMarketWeaponRecord(simulationIdValue, marketWeaponIdValue) {
+  const simulationId = parsePositiveInteger(simulationIdValue, 'ID simulacije');
+  const marketWeaponId = parsePositiveInteger(marketWeaponIdValue, 'ID naoruzanja na marketu');
+  return withdrawSimulationMarketWeapon(simulationId, marketWeaponId, 'manual');
+}
+
+export { createSimulationMarketWeaponRecord, withdrawSimulationMarketWeaponRecord };

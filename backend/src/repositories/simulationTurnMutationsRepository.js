@@ -108,7 +108,7 @@ async function applyMarketTurnDegradation(simulationId) {
         defense = defense * ?,
         health = health * ?,
         price = price * ?
-      WHERE simulation_id = ?;
+      WHERE simulation_id = ? AND is_withdrawn = 0;
     `,
     [
       MARKET_WEAPON_TURN_DEGRADATION_FACTOR,

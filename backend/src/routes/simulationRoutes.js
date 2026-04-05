@@ -11,7 +11,7 @@ import {
   transferArmyWeaponStack,
   updateArmyGroup
 } from '../controllers/simulationArmyController.js';
-import { createMarketWeapon } from '../controllers/simulationMarketController.js';
+import { createMarketWeapon, withdrawMarketWeapon } from '../controllers/simulationMarketController.js';
 import { createStateBudgetTransfer } from '../controllers/simulationStateBudgetTransferController.js';
 import { createState, deleteState, updateState } from '../controllers/simulationStateController.js';
 
@@ -34,6 +34,7 @@ simulationRoutes.post('/:simulationId/armies/:armyId/weapon-stacks/:stackId/mode
 simulationRoutes.post('/:simulationId/armies/:armyId/weapon-stacks/:stackId/transfer', transferArmyWeaponStack);
 simulationRoutes.post('/:simulationId/armies/:armyId/weapon-stacks/:stackId/retire', retireArmyWeaponStack);
 simulationRoutes.post('/:simulationId/market-weapons', createMarketWeapon);
+simulationRoutes.patch('/:simulationId/market-weapons/:marketWeaponId/withdraw', withdrawMarketWeapon);
 simulationRoutes.get('/:simulationId', getSimulation);
 
 export default simulationRoutes;

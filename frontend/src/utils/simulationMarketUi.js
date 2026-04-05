@@ -1,3 +1,5 @@
+import { resolveCurrentMonthName } from './simulationDate';
+
 const marketWeaponCategoryOptions = [
   {
     value: 'armored_vehicles',
@@ -87,6 +89,13 @@ function resolveMarketSortableValue(weapon, key) {
   }
 
   if (key === 'listedAt') {
+    const listedYear = Number(weapon.listedYear ?? 0);
+    const listedMonth = Number(weapon.listedMonth ?? 0);
+
+    if (Number.isInteger(listedYear) && listedYear > 0 && Number.isInteger(listedMonth) && listedMonth >= 1 && listedMonth <= 12) {
+      return listedYear * 100 + listedMonth;
+    }
+
     return Date.parse(weapon.listedAt ?? '') || 0;
   }
 
@@ -146,30 +155,49 @@ function validateMarketWeaponDraft(draft) {
   return '';
 }
 
-function formatMarketListedDate(listedAt) {
-  if (!listedAt) {
+function formatMarketInGameDate(year, month) {
+  const normalizedYear = Number(year);
+  const normalizedMonth = Number(month);
+
+  if (!Number.isInteger(normalizedYear) || normalizedYear <= 0) {
     return '-';
   }
 
-  const dateValue = new Date(listedAt);
-
-  if (Number.isNaN(dateValue.getTime())) {
-    return '-';
+  if (!Number.isInteger(normalizedMonth) || normalizedMonth < 1 || normalizedMonth > 12) {
+    return String(normalizedYear);
   }
 
-  return new Intl.DateTimeFormat('sr-RS', {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric'
-  }).format(dateValue);
+  return `${resolveCurrentMonthName(normalizedMonth)} ${normalizedYear}.`;
+}
+
+function formatMarketListedDate(listedYear, listedMonth) {
+  return formatMarketInGameDate(listedYear, listedMonth);
+}
+
+function formatMarketWithdrawnDate(withdrawnYear, withdrawnMonth) {
+  return formatMarketInGameDate(withdrawnYear, withdrawnMonth);
+}
+
+function resolveMarketWithdrawalReasonLabel(reason) {
+  if (reason === 'manual') {
+    return 'Rucno povuceno';
+  }
+
+  if (reason === 'automatic') {
+    return 'Automatski povuceno';
+  }
+
+  return 'Povuceno';
 }
 
 export {
   createEmptyMarketWeaponDraft,
   formatMarketListedDate,
+  formatMarketWithdrawnDate,
   initialMarketSortConfig,
   marketWeaponCategoryByValue,
   marketWeaponCategoryOptions,
+  resolveMarketWithdrawalReasonLabel,
   resolveMarketSortableValue,
   validateMarketWeaponDraft
 };

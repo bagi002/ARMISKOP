@@ -102,6 +102,10 @@ class ArmyGroupEditorModal {
 
 class ArmyWeaponStackModal {
   +renderMarketPurchaseForm()
+  +renderMarketCategorySelector()
+  +renderMarketSortSelector()
+  +renderFilteredMarketWeaponSelector()
+  +renderFilteredMarketWeaponPreviewTable()
   +renderAutoPurchaseYearInfo()
   +renderStateBudgetPurchaseSummary()
   +renderHoldingDistributionEditor()
@@ -175,11 +179,13 @@ class SimulationMarketPage {
   -categoryFilter: string
   -sortConfig: MarketSortConfig
   -isCreateModalOpen: boolean
+  -withdrawingWeaponId: number
   +loadSimulation()
   +handleSearchChange(value)
   +handleCategoryFilterChange(value)
   +handleSortChange(columnKey)
   +handleCreateSubmit(draft)
+  +handleWithdraw(weapon)
 }
 
 class SimulationStatesView {
@@ -196,6 +202,7 @@ class SimulationArmiesView {
 
 class SimulationMarketView {
   +renderMarketTable()
+  +renderWithdrawnHistoryTable()
   +renderCategoryFilter()
   +renderCreateModal()
 }
@@ -217,6 +224,14 @@ class SimulationMarketTable {
   +renderSortableHeaders()
   +renderWeaponRows()
   +renderSoldCopiesColumn()
+  +renderWithdrawAction()
+}
+
+class SimulationMarketWithdrawnTable {
+  +renderWithdrawnRows()
+  +renderListedDateColumn()
+  +renderWithdrawnDateColumn()
+  +renderWithdrawalReason()
 }
 
 class StateEditorModal {
@@ -276,6 +291,7 @@ class SimulationsApi {
   +createSimulationArmy(simulationId, payload)
   +fetchSimulationArmyById(simulationId, armyId)
   +createSimulationMarketWeapon(simulationId, payload)
+  +withdrawSimulationMarketWeapon(simulationId, marketWeaponId)
 }
 
 class ArmyStructureApi {
@@ -322,6 +338,7 @@ class SimulationArmyController {
 
 class SimulationMarketController {
   +createMarketWeapon(req, res)
+  +withdrawMarketWeapon(req, res)
   -resolveStatusCode(message)
 }
 
@@ -337,6 +354,7 @@ class SimulationTurnRepository {
   +executeSimulationNextTurn(simulationId)
   -findSimulationTimelineRow(simulationId)
   -resolveNextDate(currentYear, currentMonth)
+  -withdrawObsoleteMarketWeapons(simulationId, nextYear, nextMonth)
   -updateSimulationTimeline(simulationId, nextYear, nextMonth)
 }
 
@@ -384,6 +402,7 @@ class SimulationArmyStructureService {
 
 class SimulationMarketService {
   +createSimulationMarketWeaponRecord(simulationIdValue, payload)
+  +withdrawSimulationMarketWeaponRecord(simulationIdValue, marketWeaponIdValue)
   -normalizeWeaponPayload(payload)
 }
 
@@ -476,11 +495,14 @@ class SimulationArmyStructureWriteHelpers {
 
 class SimulationMarketRepository {
   +createSimulationMarketWeapon(simulationId, payload)
+  +withdrawSimulationMarketWeapon(simulationId, marketWeaponId, reason)
+  +withdrawObsoleteMarketWeapons(simulationId, withdrawalYear, withdrawalMonth)
   -ensureSimulationExists(simulationId)
+  -findMarketWeaponInSimulation(simulationId, marketWeaponId)
 }
 
 class SimulationModel {
-  +normalizeSimulationRow(row, states, marketWeapons, armies, stateBudgetTransfers)
+  +normalizeSimulationRow(row, states, marketWeapons, armies, stateBudgetTransfers, withdrawnMarketWeapons)
   +normalizeStateRow(row)
   +enrichStatesWithConfederations(states, membershipRows)
   +enrichStatesWithArmyStats(states, armies)
@@ -528,6 +550,7 @@ class SimulationArmiesUiUtils {
 
 class SimulationMarketUiUtils {
   +resolveMarketSortableValue(weapon, key)
+  +resolveMarketWithdrawalReasonLabel(reason)
   +validateMarketWeaponDraft(draft)
   +createEmptyMarketWeaponDraft()
 }
@@ -594,6 +617,7 @@ SimulationMarketView --> SimulationSidebar
 SimulationStatesView --> SimulationStatesTable
 SimulationArmiesView --> SimulationArmiesTable
 SimulationMarketView --> SimulationMarketTable
+SimulationMarketView --> SimulationMarketWithdrawnTable
 SimulationStatesView --> StateEditorModal
 SimulationStatesView --> StateBudgetTransferModal
 SimulationStatesView --> StateBudgetTransfersPanel
@@ -642,6 +666,7 @@ SimulationService --> SimulationTurnRepository
 SimulationTurnRepository --> SimulationTurnMutationsRepository
 SimulationTurnMutationsRepository --> SimulationTurnCreditMutationsRepository
 SimulationTurnRepository --> SimulationTurnAgingMutationsRepository
+SimulationTurnRepository --> SimulationMarketRepository
 SimulationMarketService --> SimulationMarketRepository
 SimulationRepository --> SimulationModel
 SimulationRepository --> StateBudgetTransferModel

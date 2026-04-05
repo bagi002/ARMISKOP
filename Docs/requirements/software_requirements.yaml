@@ -135,17 +135,20 @@
 
 - id: REQ-SW-013
   name: Stranica "Vojni market" kao katalog naoruzanja
-  status: Finished
+  status: In Review
   refines: REQ-015
   description: >
     Implementirati stranicu /simulations/:simulationId/market sa tabelarnim
     prikazom dostupnog naoruzanja u okviru simulacije, pretragom po nazivu,
     dodatnim filterom po kategoriji i sortiranjem po svim kolonama (naziv,
     kategorija, ATK, DEF, HELTH, CENA, broj prodatih primeraka i datum
-    postavljanja). Katalog mora prikazivati datum postavljanja i broj prodatih
-    primeraka za svaku stavku, pri cemu je broj prodatih primeraka sistemski
-    podatak koji se automatski prati kroz tokove kupovine, a ne rucno unosi
-    prilikom kreiranja tipa naoruzanja.
+    postavljanja). Datum postavljanja mora biti datum u igri (mesec i godina),
+    a ne realni timestamp sistema. Za aktivne stavke mora postojati rucna akcija
+    "Povuci iz prodaje" koja oznacava naoruzanje kao povuceno bez brisanja
+    istorije. Sistem mora voditi odvojenu sekciju istorije povucenih stavki,
+    ukljucujuci i automatski povucene zapise (npr. nakon degradacije), i za svaki
+    zapis sacuvati broj prodatih primeraka, datum postavljanja u igri i datum
+    povlacenja u igri.
 
 - id: REQ-SW-014
   name: Modalno kreiranje novog naoruzanja sa validacijama kategorije
@@ -204,7 +207,13 @@
     pa backend mora validirati raspoloziv iznos i pri uspesnoj kupovini umanjiti
     budzet te drzave za ukupnu cenu kupovine. UI modala kupovine mora istaci
     raspoloziv novac drzave, ukupnu cenu kupovine i preostali budzet nakon
-    kupovine. Prebacuje naoruzanje izmedju grupa iste vojske i povlaci
+    kupovine. Izbor naoruzanja u modalu kupovine mora ici kroz tri koraka:
+    izbor kategorije, zatim izbor nacina sortiranja (podrazumevano po ceni, uz
+    opcije godina/ATK/DEF/HELTH), pa tek onda izbor konkretnog naoruzanja iz
+    filtrirane liste. Da bi izbor bio pregledan, UI mora ispod treceg izbora
+    prikazati tabelarni pregled filtriranih rezultata (naziv, cena, ATK, DEF,
+    HELTH, godina) sa jasnom akcijom za odabir stavke. Prebacuje naoruzanje
+    izmedju grupa iste vojske i povlaci
     naoruzanje iz upotrebe.
     Struktura vojske i odeljak naoruzanja moraju biti prikazani u formi stabla,
     pri cemu odeljak naoruzanja po svakom cvoru prikazuje kolicine po svim

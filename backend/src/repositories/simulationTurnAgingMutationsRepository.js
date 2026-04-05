@@ -80,7 +80,7 @@ async function applyMarketWeaponYearlyAgeDegradation(simulationId, nextYear) {
             ELSE ?
           END
         )
-      WHERE simulation_id = ?;
+      WHERE simulation_id = ? AND is_withdrawn = 0;
     `,
     [
       nextYear,
