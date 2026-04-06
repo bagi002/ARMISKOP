@@ -1,4 +1,9 @@
-import { marketWeaponCategoryConstraints, resolveCategoryConstraints } from '../models/marketWeaponModel.js';
+import {
+  marketWeaponCategoryConstraints,
+  resolveCategoryConstraints,
+  resolvePricePerPoint,
+  resolveWeaponPoints
+} from '../models/marketWeaponModel.js';
 import { createSimulationMarketWeapon, withdrawSimulationMarketWeapon } from '../repositories/simulationMarketRepository.js';
 
 function parsePositiveInteger(value, fieldLabel) {
@@ -30,6 +35,23 @@ function resolvePositiveNumber(payload, keys, label) {
 function validateCategoryRange(value, range, fieldLabel, categoryLabel) {
   if (value < range.min || value > range.max) {
     throw new Error(`${fieldLabel} za kategoriju "${categoryLabel}" mora biti u opsegu ${range.min}-${range.max}.`);
+  }
+}
+
+function validateCategoryPricePerPoint(attack, defense, health, price, categoryConstraints) {
+  const points = resolveWeaponPoints(attack, defense, health);
+  const pricePerPoint = resolvePricePerPoint(price, points);
+  const ratioRange = categoryConstraints.pricePerPoint;
+
+  if (!ratioRange) {
+    return;
+  }
+
+  if (pricePerPoint < ratioRange.min || pricePerPoint > ratioRange.max) {
+    const roundedRatio = Number(pricePerPoint.toFixed(2));
+    throw new Error(
+      `CENA po poenu za kategoriju "${categoryConstraints.label}" mora biti u opsegu ${ratioRange.min}-${ratioRange.max} EUR/poen (trenutno: ${roundedRatio} EUR/poen).`
+    );
   }
 }
 
@@ -68,6 +90,7 @@ function normalizeWeaponPayload(payload) {
   validateCategoryRange(defense, categoryConstraints.defense, 'DEF', categoryConstraints.label);
   validateCategoryRange(health, categoryConstraints.health, 'HELTH', categoryConstraints.label);
   validateCategoryRange(price, categoryConstraints.price, 'CENA', categoryConstraints.label);
+  validateCategoryPricePerPoint(attack, defense, health, price, categoryConstraints);
 
   return {
     name: normalizedName,

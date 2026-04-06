@@ -36,9 +36,14 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
     - primenjuje doprinos clanica ka konfederaciji prema procentu (na budzet dobijen u tom potezu)
     - naplacuje po jednu aktivnu kreditnu ratu (duznik -> poverilac) za svaki otvoren kredit
     - naplacuje UN procenat budzeta clanicama prema usvojenim UN rezolucijama i uvecava UN trezor
-    - degradira performanse svih kupljenih stackova naoruzanja za 5% (ATK/DEF/HELTH)
-    - degradira performanse market naoruzanja za 5% (ATK/DEF/HELTH) i cenu za 2.5%
-    - pri prelazu godine primenjuje i godisnju starosnu degradaciju po pravilima REQ-009
+    - degradira kupljeno naoruzanje u vojskama po potezu (ATK/DEF/HELTH):
+      - starost do 10 godina: -5%
+      - starost preko 10 do 20 godina: -10%
+      - starost preko 20 godina: -25%
+    - degradira naoruzanje na marketu po potezu:
+      - starost do 10 godina: -2.5% (performanse + cena)
+      - starost preko 10 do 20 godina: -5% (performanse + cena)
+      - starost preko 20 godina: -10% (performanse + cena)
     - pomera datum simulacije za 3 meseca unapred
 - Racunanje poena (REQ-018):
   - poeni jedinice naoruzanja: `(ATK + DEF + HELTH) / 3`
@@ -51,6 +56,7 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   - tabelarnim prikazom svih drzava i konfederacija
   - stilom kartice i tabele uskladjenim sa stranicom "Vojske"
   - sortiranjem po svim kolonama tabele
+  - kolonom poena sa prikazom zaokruzenim na ceo broj
   - kolonama za kategorije naoruzanja (oklopna vozila, artiljerija, tenkovi, PVO, helikopteri, avioni)
   - vizuelnim tagovima konfederacija i drzava clanica konfederacije
   - kod konfederacije, tag prikazuje tekst "Konfederacija"
@@ -69,6 +75,7 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
 - Stranica "Vojske" (`/simulations/:simulationId/armies`) sa:
   - tabelarnim prikazom svih vojski u simulaciji
   - kolonama: naziv vojske, drzava, poeni i broj naoruzanja po kategorijama
+  - kolonom poena sa prikazom zaokruzenim na ceo broj
   - sortiranjem po svim kolonama (podrazumevano po poenima opadajuce)
   - dugmetom "Kreiraj vojsku" koje otvara modal
   - modalnim unosom nove vojske (naziv + izbor drzave kojoj vojska pripada)
@@ -81,7 +88,7 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   - odeljak naoruzanja kao stablo strukture sa kolicinama po kategorijama za svaki cvor
   - otvaranje detalja konkretnog naoruzanja klikom na red cvora (bez posebnog dugmeta)
   - detaljni pregled naoruzanja radi kao accordion: otvaranje jedne grupe automatski zatvara prethodno otvoreni detalj druge grupe
-  - tabela naoruzanja fokusirana na kategorije bez dodatnih kolona za ukupno i poene
+  - tabela detalja naoruzanja prikazuje ATK/DEF/HELTH, poene po jedinici i ukupne poene po tipu u posmatranoj grupi (poeni su zaokruzeni na ceo broj)
   - u detaljima svakog stack-a prikazuje se i godina kupovine (ako nije dostupna: "N/A")
   - pri otvaranju detalja holding grupe, isti tip naoruzanja iz vise jedinica prikazuje se kao jedan objedinjeni red sa zbirnom kolicinom
   - akcije Prebaci/Modernizuj/Povuci su dostupne i na tim objedinjenim holding redovima
@@ -109,19 +116,38 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   - sortiranjem po svim kolonama (naziv, kategorija, ATK, DEF, HELTH, CENA, broj prodatih primeraka i datum postavljanja)
   - dugmetom "Kreiraj naoruzanje" koje otvara iskacuci prozor
   - refaktorisanim modalom sa sekcijama forme i klizacima za ATK/DEF/HELTH/CENA
-  - automatskim izracunavanjem cene u realnom vremenu pri promeni ATK/DEF/HELTH
+  - automatskim izracunavanjem cene u realnom vremenu iz poena `(ATK + DEF + HELTH) / 3`
   - mogucnoscu rucne korekcije cene preko auto-izracunate vrednosti
   - modalnim unosom novog naoruzanja (naziv, kategorija, ATK, DEF, HELTH, CENA)
-  - backend validacijom opsega parametara po kategoriji iz REQ-016
+  - backend validacijom opsega parametara po kategoriji iz REQ-016 i validacijom odnosa `CENA/poeni`
   - cuvanjem i prikazom datuma postavljanja i broja prodatih primeraka svake stavke na market (broj prodatih primeraka se vodi automatski kroz kupovinu)
+  - kalibrisanim skalama po kategorijama (REQ-SW-030) tako da je cena po poenu ujednacena kroz sve kategorije (cilj ~95 EUR/poen, dozvoljeno 85-105 EUR/poen)
+
+Kalibrisane skale kategorija naoruzanja:
+
+| Kategorija | ATK | DEF | HELTH | CENA (EUR) |
+| --- | --- | --- | --- | --- |
+| Oklopna vozila | 10-40 | 12-50 | 16-62 | 1200-4800 |
+| Artiljerija | 25-95 | 7-30 | 25-80 | 1800-6500 |
+| Tenkovi | 35-110 | 45-120 | 62-180 | 4500-13000 |
+| PVO | 20-85 | 35-115 | 34-84 | 2800-9000 |
+| Helikopteri | 40-125 | 20-72 | 50-150 | 3500-11000 |
+| Avioni | 65-210 | 30-98 | 126-261 | 7000-18000 |
 - Stranica "UN" (`/simulations/:simulationId/un`) sa:
-  - vizuelnim prikazom skupstine clanica kroz polukruzni raspored delegacija i kartice delegacija
-  - dodatnim UN sazetkom (broj clanica, broj konfederacija, aktivne rezolucije i trezor)
+  - potpuno refaktorisanim "UN Situation Room" izgledom sa jasnim operativnim tokom
+  - header metrikama (clanice, prag vecine, aktivni zahtevi, aktivne rezolucije i trezor)
+  - levim "Assembly Hall" panelom (kompaktni floor delegacija + roster + metrike clanstva)
+  - desnim "Operations Board" panelom sa tabovima:
+    - Clanstvo
+    - Rezolucije
+    - Operacije
   - jasnim oznakama tipa clanice (drzava ili konfederacija) u skupstini, listama i izborima
   - podnosenjem zahteva za prijem u UN za drzave i konfederacije
   - pravilom da se prijem automatski odobrava dok UN ima najvise 2 clanice
   - glasanjem clanica o prijemu novih kandidata kada UN ima vise od 2 clanice (50% + 1 glas)
+  - progress prikazom toka glasanja za svaki aktivni zahtev i rezoluciju
   - kreiranjem UN rezolucija sa automatskim brojem rezolucije (od 1000, +1 po novoj rezoluciji)
+  - fokusiranim unosom rezolucije sa pravilima, uslovima i preview sekcijom pre slanja
   - glasanjem o rezolucijama (pending/adopted/rejected) sa pravilom 50% + 1 glas
   - rezolucijama koje podrzavaju:
     - osnovna ogranicenja (uvek aktivna): zabrana kupovine na marketu, zabrane kategorija, procenat budzeta ka UN
@@ -129,7 +155,7 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
     - dodatna ogranicenja koja se aktiviraju kada je uslov ispunjen
   - sprovedbom usvojenih rezolucija pri kupovini naoruzanja (blokada kupovine globalno ili po kategoriji)
   - UN trezorom, rucnim transferima clanica ka UN i istorijom transfera
-  - kreiranjem UN vojski i prikazom aktivnih UN vojski
+  - kreiranjem UN vojski, prikazom aktivnih UN vojski i brzim linkom ka detalju svake vojske
 - Prosiren sadrzajni kontejner (manji levi/desni prazni prostor u odnosu na prethodno stanje)
 - Zaglavlje aplikacije sa samo imenom igre (blago redizajnirano)
 - API endpoint za cuvanje simulacije i drzava u SQLite bazu

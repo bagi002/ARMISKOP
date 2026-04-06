@@ -91,21 +91,19 @@
     justify-self: end;
   }
 
-  .un-main-grid,
-  .un-resolution-form-grid {
+  .unv2-shell,
+  .unv2-form-grid {
     grid-template-columns: 1fr;
   }
 
-  .un-summary-strip {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .unv2-assembly-board,
+  .unv2-category-grid {
+    grid-template-columns: 1fr;
   }
 
-  .un-resolution-description {
-    grid-column: span 1;
-  }
-
-  .un-transfer-item {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .unv2-tabbar {
+    width: 100%;
+    justify-content: space-between;
   }
 }
 
@@ -122,13 +120,12 @@
   .market-toolbar,
   .market-section-header,
   .armies-toolbar,
-  .un-inline-form,
-  .un-request-main,
-  .un-request-title,
-  .un-request-actions,
-  .un-resolution-header,
-  .un-resolution-actions,
-  .un-transfer-origin {
+  .unv2-header-metrics,
+  .unv2-action-row,
+  .unv2-vote-row,
+  .unv2-compact-item,
+  .unv2-card-head,
+  .unv2-roster-metrics {
     flex-direction: column;
     align-items: flex-start;
   }
@@ -169,27 +166,21 @@
     grid-template-columns: 1fr;
   }
 
-  .un-hero-metrics {
-    flex-direction: column;
-    align-items: flex-start;
+  .unv2-tabbar {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+    border-radius: 0.75rem;
   }
 
-  .un-summary-strip {
-    grid-template-columns: 1fr;
+  .unv2-tab {
+    width: 100%;
+    text-align: center;
   }
 
-  .un-assembly-kpis {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-
-  .un-seat {
-    min-width: 94px;
-    max-width: 126px;
-  }
-
-  .un-transfer-item {
-    grid-template-columns: 1fr;
+  .unv2-vote-row select {
+    min-width: 0;
+    width: 100%;
   }
 
   .army-structure-tree ul {

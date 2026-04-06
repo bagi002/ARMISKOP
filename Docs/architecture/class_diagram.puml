@@ -159,12 +159,17 @@ class ArmyWeaponStacksTable {
 class ArmyWeaponDetailsCategoryTable {
   +renderCategoryStackRows()
   +resolveHoldingLocationLabel()
+  +resolveUnitPoints(stack)
+  +resolveTotalPoints(stack)
+  +formatRoundedPoints(value)
   +renderConditionalActions()
 }
 
 class HoldingWeaponDetailsUi {
   +resolveHoldingDetailStacks(stacks)
   +resolveHoldingStackAggregationKey(stack)
+  +resolveFiniteNumber(value)
+  +buildHoldingDisplayStack(bucket, key)
 }
 
 class HoldingAggregatedStackActions {
@@ -201,46 +206,47 @@ class SimulationUnPage {
 }
 
 class SimulationUnView {
-  +renderAssemblyHall()
-  +renderMembershipPanel()
-  +renderResolutionForm()
-  +renderResolutionsPanel()
-  +renderUnBudgetAndArmyPanel()
+  +renderSituationHeader()
+  +renderOperationTabs()
+  +renderActiveTabContent()
 }
 
 class UnAssemblyHall {
-  +renderSeatLayout()
-  +resolveSeatStyle(index, totalMembers)
-  +renderSeatTypeBadge(isConfederation)
+  +renderAssemblyBoard()
+  +resolveMemberTone(stateName)
+  +renderRosterMetrics()
 }
 
 class UnMembershipPanel {
-  +renderMembershipRequestForm()
-  +renderActiveMemberRoster()
-  +formatEntityOptionLabel(stateOption)
-  +renderPendingMembershipRequests()
-  +submitMembershipVote(requestId, voterStateId, vote)
+  +renderCandidateAction()
+  +renderPendingMembershipVotes()
+  +renderMembershipDecisionFeed()
 }
 
 class UnResolutionForm {
-  +renderResolutionDraftFields()
-  +renderRestrictionEditors()
+  +renderResolutionBaseFields()
+  +renderConditionBlock()
+  +renderRestrictionPreview()
   +submitResolutionDraft()
 }
 
+class UnRestrictionEditor {
+  +renderRestrictionCheckboxes()
+  +renderCategoryToggles()
+  +renderUnTaxInput()
+}
+
 class UnResolutionsPanel {
-  +renderPendingResolutions()
-  +renderDecidedResolutions()
-  +formatEntityOptionLabel(stateOption)
+  +renderResolutionVoteCards()
+  +renderResolutionDecisionFeed()
   +submitResolutionVote(resolutionId, voterStateId, vote)
 }
 
 class UnBudgetAndArmyPanel {
-  +renderTreasurySummary()
-  +renderTransferForm()
-  +renderTransferHistory()
-  +formatEntityOptionLabel(stateOption)
-  +renderUnArmyForm()
+  +renderTreasuryOverview()
+  +renderTransferOperation()
+  +renderUnArmyOperation()
+  +renderOperationalFeeds()
 }
 
 class SimulationStatesView {
@@ -266,6 +272,7 @@ class SimulationMarketView {
 class SimulationStatesTable {
   +renderSortableHeaders()
   +renderStateRows()
+  +formatRoundedPoints(value)
   +renderMilitaryCategoryColumns()
   +buildConfederationTagStyleMap(states)
   +resolveConfederationTagStyle(state)
@@ -274,6 +281,7 @@ class SimulationStatesTable {
 class SimulationArmiesTable {
   +renderSortableHeaders()
   +renderArmyRows()
+  +formatRoundedPoints(value)
 }
 
 class SimulationMarketTable {
@@ -440,15 +448,17 @@ class SimulationTurnRepository {
 
 class SimulationTurnMutationsRepository {
   +applyTurnStateBudgetMutations(simulationId)
-  +applyTurnDegradationMutations(simulationId)
+  +applyTurnDegradationMutations(simulationId, referenceYear)
+}
+
+class SimulationTurnDegradationRepository {
+  +applyArmyStackTurnDegradation(simulationId, referenceYear)
+  +applyMarketTurnDegradation(simulationId, referenceYear)
+  +applyTurnDegradationMutations(simulationId, referenceYear)
 }
 
 class SimulationTurnCreditMutationsRepository {
   +applyCreditInstallmentRepayments(simulationId)
-}
-
-class SimulationTurnAgingMutationsRepository {
-  +applyYearlyAgingDegradationMutations(simulationId, nextYear)
 }
 
 class SimulationStateService {
@@ -647,6 +657,8 @@ class ArmyWeaponStackModel {
 class MarketWeaponModel {
   +normalizeMarketWeaponRow(row)
   +resolveCategoryConstraints(category)
+  +resolveWeaponPoints(attack, defense, health)
+  +resolvePricePerPoint(price, points)
 }
 
 class SimulationStatesUiUtils {
@@ -674,6 +686,8 @@ class SimulationArmiesUiUtils {
 class SimulationMarketUiUtils {
   +resolveMarketSortableValue(weapon, key)
   +resolveMarketWithdrawalReasonLabel(reason)
+  +resolveWeaponPoints(stats)
+  +resolvePricePerPoint(price, points)
   +validateMarketWeaponDraft(draft)
   +createEmptyMarketWeaponDraft()
 }
@@ -681,7 +695,7 @@ class SimulationMarketUiUtils {
 class MarketWeaponModalUi {
   +resolveAverageValue(min, max)
   +resolveNormalizedRangeValue(rawValue, range)
-  +resolveAutoMarketWeaponPrice(stats, limits)
+  +resolveAutoMarketWeaponPrice(stats, categoryConfig)
 }
 
 class SimulationUnUiUtils {
@@ -689,9 +703,14 @@ class SimulationUnUiUtils {
   +validateResolutionDraft(draft)
   +validateUnTransferDraft(draft)
   +validateUnArmyDraft(draft)
+  +resolveUnMajorityVoteThreshold(memberCount)
   +formatUnInGameDate(year, month)
   +resolveUnEntityTypeLabel(isConfederation)
   +formatUnEntityOptionLabel(stateOption)
+  +formatUnRestrictionSummary(restrictions)
+  +formatUnConditionSummary(condition)
+  +resolveUnResolutionStatusLabel(status)
+  +resolveUnMembershipStatusLabel(status)
 }
 
 class SimulationArmyDetailsUiUtils {
@@ -760,6 +779,7 @@ SimulationUnView --> UnMembershipPanel
 SimulationUnView --> UnResolutionForm
 SimulationUnView --> UnResolutionsPanel
 SimulationUnView --> UnBudgetAndArmyPanel
+UnResolutionForm --> UnRestrictionEditor
 SimulationStatesView --> StateEditorModal
 StateEditorModal --> StateDebtSnapshot
 SimulationStatesView --> StateBudgetTransferModal
@@ -815,9 +835,9 @@ SimulationUnService --> SimulationUnBudgetRepository
 SimulationService --> SimulationRepository
 SimulationService --> SimulationTurnRepository
 SimulationTurnRepository --> SimulationTurnMutationsRepository
+SimulationTurnMutationsRepository --> SimulationTurnDegradationRepository
 SimulationTurnMutationsRepository --> SimulationTurnCreditMutationsRepository
 SimulationTurnMutationsRepository --> SimulationUnTaxRepository
-SimulationTurnRepository --> SimulationTurnAgingMutationsRepository
 SimulationTurnRepository --> SimulationMarketRepository
 SimulationMarketService --> SimulationMarketRepository
 SimulationRepository --> SimulationModel
@@ -832,8 +852,8 @@ SimulationArmyStructureReadRepository --> ArmyWeaponStackModel
 SimulationRepository --> Database
 SimulationTurnRepository --> Database
 SimulationTurnMutationsRepository --> Database
+SimulationTurnDegradationRepository --> Database
 SimulationTurnCreditMutationsRepository --> Database
-SimulationTurnAgingMutationsRepository --> Database
 SimulationStateRepository --> SimulationRepository
 SimulationStateRepository --> SimulationStateSharedRepository
 SimulationStateBudgetTransferRepository --> SimulationStateSharedRepository

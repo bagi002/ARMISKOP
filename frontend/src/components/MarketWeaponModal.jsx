@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import MarketRangeField from './MarketRangeField';
-import { marketWeaponCategoryByValue, marketWeaponCategoryOptions } from '../utils/simulationMarketUi';
+import { marketWeaponCategoryByValue, marketWeaponCategoryOptions, resolvePricePerPoint, resolveWeaponPoints } from '../utils/simulationMarketUi';
 import { resolveAutoMarketWeaponPrice, resolveAverageValue, resolveNormalizedRangeValue } from '../utils/marketWeaponModalUi';
 import { formatRoundedCurrency } from '../utils/displayNumber';
 
@@ -40,12 +40,15 @@ function MarketWeaponModal({ isOpen, initialDraft, isSaving, errorMessage, onClo
     setManualPriceOffset(0);
   }, [isOpen, selectedCategory]);
 
-  const autoPriceBase = useMemo(() => resolveAutoMarketWeaponPrice({ attack, defense, health }, selectedCategory?.limits), [
+  const autoPriceBase = useMemo(() => resolveAutoMarketWeaponPrice({ attack, defense, health }, selectedCategory), [
     attack,
     defense,
     health,
     selectedCategory
   ]);
+
+  const currentPoints = useMemo(() => resolveWeaponPoints({ attack, defense, health }), [attack, defense, health]);
+  const currentPricePerPoint = useMemo(() => resolvePricePerPoint(price, currentPoints), [price, currentPoints]);
 
   useEffect(() => {
     if (!isOpen || !selectedCategory) {
@@ -176,6 +179,9 @@ function MarketWeaponModal({ isOpen, initialDraft, isSaving, errorMessage, onClo
               />
             </div>
             <p className="muted-text market-price-hint">
+              Poeni: <strong>{Number.isFinite(currentPoints) ? currentPoints.toFixed(2) : 'N/A'}</strong>. Cena/poen:{' '}
+              <strong>{Number.isFinite(currentPricePerPoint) ? `${currentPricePerPoint.toFixed(2)} EUR` : 'N/A'}</strong> (cilj{' '}
+              {selectedCategory.pricePerPoint.target}, opseg {selectedCategory.pricePerPoint.min}-{selectedCategory.pricePerPoint.max}).{' '}
               Auto cena: <strong>{formatRoundedCurrency(autoPriceBase)}</strong>. Rucna korekcija:{' '}
               <strong>
                 {manualPriceOffset >= 0 ? '+' : ''}

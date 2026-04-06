@@ -146,7 +146,7 @@
 }
 
 .army-stack-details-table {
-  min-width: 0;
+  min-width: 980px;
   table-layout: fixed;
 }
 

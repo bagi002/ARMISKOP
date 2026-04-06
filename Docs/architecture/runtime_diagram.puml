@@ -83,7 +83,7 @@ SimulationPage -> ApiClient: executeSimulationNextTurn(id)
 ApiClient -> Backend: POST /api/simulations/{id}/next-turn
 Backend -> SimulationService: executeSimulationNextTurnRecord(simulationId)
 SimulationService -> TurnRepository: executeSimulationNextTurn(simulationId)
-TurnRepository -> DB: BEGIN + budzet (2*teritorije) + transfer clanica ka konfederaciji + obrada kreditnih rata + UN porez po usvojenim rezolucijama + degradacija vojske (5%) + degradacija market performansi (5%) + degradacija market cene (2.5%) + godisnja starosna degradacija + automatsko povlacenje zastarelih market stavki + pomeranje datuma (+3 meseca)
+TurnRepository -> DB: BEGIN + budzet (2*teritorije) + transfer clanica ka konfederaciji + obrada kreditnih rata + UN porez po usvojenim rezolucijama + starosna degradacija po potezu (jedinice: 5%/<=10g, 10%/>10-20g, 25%/>20g) + market degradacija po potezu (performanse i cena: 2.5%/<=10g, 5%/>10-20g, 10%/>20g) + automatsko povlacenje zastarelih market stavki + pomeranje datuma (+3 meseca)
 DB --> TurnRepository: Potvrda transakcije
 TurnRepository -> DB: SELECT simulation + states + confederation members + state budget transfers + armies + market weapons
 DB --> TurnRepository: Azurirano stanje simulacije
@@ -103,7 +103,7 @@ DB --> SimulationService: Podaci simulacije i drzava
 SimulationService --> Backend: Simulacija + obogacene drzave
 Backend --> ApiClient: 200 OK + data
 ApiClient --> StatesPage: Lista drzava/konfederacija
-StatesPage --> User: Toolbar metrika + sortabilna tabela drzava sa vojnim kolonama (stil uskladjen sa stranicom vojski)
+StatesPage --> User: Toolbar metrika + sortabilna tabela drzava sa vojnim kolonama (stil uskladjen sa stranicom vojski; poeni prikazani zaokruzeno na ceo broj)
 StatesPage --> User: Na dnu stranice prikazuje tabelu zaduzenja po drzavama (ukupan dug + broj aktivnih kredita + poverioci)
 StatesPage --> User: Kod konfederacije tag prikazuje "Konfederacija", a kod clanica naziv konfederacije; oba taga koriste istu boju te konfederacije
 
@@ -160,7 +160,7 @@ DB --> SimulationService: Podaci simulacije i vojski
 SimulationService --> Backend: Simulacija + liste vojski
 Backend --> ApiClient: 200 OK + data
 ApiClient --> ArmiesPage: Lista vojski
-ArmiesPage --> User: Sortabilna tabela vojski
+ArmiesPage --> User: Sortabilna tabela vojski (poeni prikazani zaokruzeno na ceo broj)
 
 User -> ArmiesPage: Klik na "Kreiraj vojsku"
 ArmiesPage -> ArmyModal: Otvaranje modala
@@ -192,12 +192,13 @@ DB --> ArmyService: Podaci vojske i grupa
 ArmyService --> Backend: Detalji vojske + hijerarhija grupa + stackovi
 Backend --> ApiClient: 200 OK + data
 ApiClient --> ArmyDetailsPage: Rezultat
-ArmyDetailsPage --> User: Komandni centar + stablo strukture + stablo naoruzanja po kategorijama i godinom kupovine po stacku
+ArmyDetailsPage --> User: Komandni centar + stablo strukture + stablo naoruzanja po kategorijama, godinom kupovine, poenima po jedinici i ukupnim poenima po tipu
 ArmyDetailsPage --> User: Akcioni vrh sadrzi slot "Prebaci u drugu vojsku (Uskoro)" bez poziva API-ja
 
 User -> ArmyDetailsPage: Klik na red grupe/jedinice u tabeli naoruzanja
 ArmyDetailsPage --> User: Lokalno otvaranje/zatvaranje detalja stackova bez dodatnog API poziva (otvaranje jednog cvora zatvara prethodno otvoren detalj drugog cvora)
 ArmyDetailsPage --> User: Za holding cvorove isti tip naoruzanja iz vise jedinica prikazuje se kao jedan zbirni red
+ArmyDetailsPage --> User: U detaljnom redu tipa prikazuju se poeni po jednoj jedinici i zbir poena tog tipa za celu posmatranu grupu (obe vrednosti zaokruzene na ceo broj)
 ArmyDetailsPage --> User: Akcije (Prebaci/Modernizuj/Povuci) ostaju dostupne i na holding zbirnom redu
 
 User -> ArmyDetailsPage: Klik na "Nova grupa/jedinica"
@@ -323,11 +324,12 @@ MarketPage --> User: Posebna tabela istorije povucenih stavki sa datumom postavl
 
 User -> MarketPage: Klik na "Kreiraj naoruzanje"
 MarketPage -> MarketModal: Otvaranje modala
-User -> MarketModal: Unosi naziv, kategoriju, ATK, DEF i HELTH; CENA se racuna automatski u realnom vremenu uz rucnu korekciju
+User -> MarketModal: Unosi naziv, kategoriju, ATK, DEF i HELTH; CENA se racuna automatski iz poena (ATK+DEF+HELTH)/3 uz prikaz EUR/poen i rucnu korekciju
 MarketModal -> MarketPage: Potvrda unosa
 MarketPage -> ApiClient: createSimulationMarketWeapon(id, payload)
 ApiClient -> Backend: POST /api/simulations/{id}/market-weapons
 Backend -> MarketService: createSimulationMarketWeaponRecord(simulationId, payload)
+MarketService -> MarketService: Validacija opsega po kategoriji + validacija odnosa CENA/poeni
 MarketService -> DB: INSERT simulation_market_weapons (sa listed_year/listed_month + sold_copies=0)
 DB --> MarketService: Potvrda upisa
 MarketService -> DB: SELECT simulation + states + confederation members + market weapons
@@ -350,7 +352,7 @@ ApiClient --> MarketPage: Stavka uklonjena iz aktivnog kataloga i prebacena u is
 
 User -> SimulationPage: Klik na "UN"
 SimulationPage -> Router: Navigacija ka /simulations/{id}/un
-Router -> UnPage: Render UN modula
+Router -> UnPage: Render refaktorisanog UN komandnog centra
 UnPage -> ApiClient: fetchSimulationById(id)
 ApiClient -> Backend: GET /api/simulations/{id}
 Backend -> SimulationService: getSimulationRecordById(id)
@@ -358,9 +360,9 @@ SimulationService -> DB: SELECT simulation + UN organization + clanice + zahtevi
 DB --> SimulationService: Podaci simulacije i UN modula
 SimulationService --> Backend: Simulacija + obogaceni UN podaci
 Backend --> ApiClient: 200 OK + data
-ApiClient --> UnPage: Prikaz skupstine clanica + oznake tipa (drzava/konfederacija) + UN trezora + rezolucija
+ApiClient --> UnPage: Prikaz novog "UN Situation Room" izgleda (header metrike + assembly floor + tabovi operacija)
 
-User -> UnPage: Podnosi zahtev za ulazak drzave ili konfederacije u UN
+User -> UnPage: U tabu "Clanstvo" podnosi zahtev za ulazak drzave ili konfederacije u UN
 UnPage -> ApiClient: createSimulationUnMembershipRequest(simulationId, payload)
 ApiClient -> Backend: POST /api/simulations/{id}/un/membership-requests
 Backend -> UnService: createUnMembershipRequestRecord(simulationId, payload)
@@ -368,9 +370,9 @@ UnService -> DB: INSERT membership request za drzavu/konfederaciju (auto-approve
 DB --> UnService: Potvrda upisa/promene clanstva
 UnService --> Backend: Azurirana simulacija
 Backend --> ApiClient: 201 Created + data
-ApiClient --> UnPage: Azurirane clanice i zahtevi
+ApiClient --> UnPage: Azurirane clanice + kartice aktivnih glasanja sa progress trakom
 
-User -> UnPage: Clanica glasa o prijemu kandidata
+User -> UnPage: U kartici aktivnog zahteva bira clanicu glasaca i glasa o prijemu kandidata
 UnPage -> ApiClient: voteSimulationUnMembershipRequest(simulationId, requestId, payload)
 ApiClient -> Backend: POST /api/simulations/{id}/un/membership-requests/{requestId}/votes
 Backend -> UnService: voteUnMembershipRequestRecord(simulationId, requestId, payload)
@@ -378,9 +380,9 @@ UnService -> DB: INSERT membership vote + UPDATE request status (approved/reject
 DB --> UnService: Potvrda glasanja
 UnService --> Backend: Azurirana simulacija
 Backend --> ApiClient: 200 OK + data
-ApiClient --> UnPage: Azuriran status prijema
+ApiClient --> UnPage: Azuriran status prijema + novi unos u feed nedavnih odluka
 
-User -> UnPage: Kreira novu UN rezoluciju
+User -> UnPage: Prelazi na tab "Rezolucije" i kroz fokusiranu formu kreira UN rezoluciju
 UnPage -> ApiClient: createSimulationUnResolution(simulationId, payload)
 ApiClient -> Backend: POST /api/simulations/{id}/un/resolutions
 Backend -> UnService: createUnResolutionRecord(simulationId, payload)
@@ -388,9 +390,9 @@ UnService -> DB: INSERT resolution + auto resolution_number + upis inicijalnog g
 DB --> UnService: Potvrda upisa rezolucije
 UnService --> Backend: Azurirana simulacija
 Backend --> ApiClient: 201 Created + data
-ApiClient --> UnPage: Rezolucija prikazana kao pending
+ApiClient --> UnPage: Rezolucija prikazana u kartici aktivnih glasanja sa pregledom pravila
 
-User -> UnPage: Clanica glasa o rezoluciji
+User -> UnPage: U kartici rezolucije glasa ZA/PROTIV
 UnPage -> ApiClient: voteSimulationUnResolution(simulationId, resolutionId, payload)
 ApiClient -> Backend: POST /api/simulations/{id}/un/resolutions/{resolutionId}/votes
 Backend -> UnService: voteUnResolutionRecord(simulationId, resolutionId, payload)
@@ -398,9 +400,9 @@ UnService -> DB: INSERT vote + UPDATE resolution status (adopted/rejected po 50%
 DB --> UnService: Potvrda glasanja
 UnService --> Backend: Azurirana simulacija
 Backend --> ApiClient: 200 OK + data
-ApiClient --> UnPage: Rezolucija prelazi u usvojene ili odbijene
+ApiClient --> UnPage: Rezolucija prelazi u feed zavrsenih (usvojena/odbijena)
 
-User -> UnPage: Clanica salje budzet ka UN
+User -> UnPage: Prelazi na tab "Operacije" i salje transfer ka UN
 UnPage -> ApiClient: createSimulationUnTransfer(simulationId, payload)
 ApiClient -> Backend: POST /api/simulations/{id}/un/transfers
 Backend -> UnService: createUnBudgetTransferRecord(simulationId, payload)
@@ -408,9 +410,9 @@ UnService -> DB: UPDATE budzeta clanice i UN trezora + INSERT transfer history
 DB --> UnService: Potvrda transfera
 UnService --> Backend: Azurirana simulacija
 Backend --> ApiClient: 201 Created + data
-ApiClient --> UnPage: Osvezen UN trezor i istorija transfera
+ApiClient --> UnPage: Osvezen UN trezor i operativni feed transfera
 
-User -> UnPage: Kreira UN vojsku
+User -> UnPage: U istom tabu kreira novu UN vojsku
 UnPage -> ApiClient: createSimulationUnArmy(simulationId, payload)
 ApiClient -> Backend: POST /api/simulations/{id}/un/armies
 Backend -> UnService: createUnArmyRecord(simulationId, payload)
@@ -418,7 +420,7 @@ UnService -> DB: INSERT simulation_armies (owner = UN state) + INSERT default gr
 DB --> UnService: Potvrda upisa
 UnService --> Backend: Azurirana simulacija
 Backend --> ApiClient: 201 Created + data
-ApiClient --> UnPage: UN vojska prikazana u modulu
+ApiClient --> UnPage: UN vojska prikazana u operativnom feed-u sa brzim pristupom detalju vojske
 
 User -> SimulationPage: Klik na "Napusti simulaciju"
 SimulationPage -> Router: Navigacija ka /

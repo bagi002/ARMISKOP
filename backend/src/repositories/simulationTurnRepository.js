@@ -6,7 +6,6 @@ import {
   applyTurnStateBudgetMutations,
   NEXT_TURN_MONTH_INCREMENT
 } from './simulationTurnMutationsRepository.js';
-import { applyYearlyAgingDegradationMutations } from './simulationTurnAgingMutationsRepository.js';
 
 function normalizeYear(value, fallbackValue) {
   const parsedYear = Number(value);
@@ -76,14 +75,8 @@ async function executeSimulationNextTurn(simulationId) {
     const currentYear = normalizeYear(simulationRow.current_year, simulationRow.start_year);
     const currentMonth = normalizeMonth(simulationRow.current_month);
     const { nextYear, nextMonth } = resolveNextDate(currentYear, currentMonth);
-    const yearChanged = nextYear > currentYear;
-
     await applyTurnStateBudgetMutations(simulationId);
-    await applyTurnDegradationMutations(simulationId);
-
-    if (yearChanged) {
-      await applyYearlyAgingDegradationMutations(simulationId, nextYear);
-    }
+    await applyTurnDegradationMutations(simulationId, nextYear);
 
     await withdrawObsoleteMarketWeapons(simulationId, nextYear, nextMonth);
     await updateSimulationTimeline(simulationId, nextYear, nextMonth);

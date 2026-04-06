@@ -1,11 +1,9 @@
 import { run } from '../config/database.js';
 import { applyCreditInstallmentRepayments } from './simulationTurnCreditMutationsRepository.js';
+import { applyTurnDegradationMutations } from './simulationTurnDegradationRepository.js';
 import { applyUnMemberTaxContributions } from './simulationUnTaxRepository.js';
 
 const BUDGET_GAIN_PER_TERRITORY = 2;
-const ARMY_STACK_TURN_DEGRADATION_FACTOR = 0.95;
-const MARKET_WEAPON_TURN_DEGRADATION_FACTOR = 0.95;
-const MARKET_WEAPON_TURN_PRICE_DEGRADATION_FACTOR = 0.975;
 const NEXT_TURN_MONTH_INCREMENT = 3;
 
 async function applyTerritoryBudgetGain(simulationId) {
@@ -80,51 +78,6 @@ async function applyTurnStateBudgetMutations(simulationId) {
   await applyConfederationTurnContributions(simulationId);
   await applyCreditInstallmentRepayments(simulationId);
   await applyUnMemberTaxContributions(simulationId);
-}
-
-async function applyArmyStackTurnDegradation(simulationId) {
-  await run(
-    `
-      UPDATE simulation_army_weapon_stacks
-      SET
-        attack = attack * ?,
-        defense = defense * ?,
-        health = health * ?
-      WHERE simulation_id = ?;
-    `,
-    [
-      ARMY_STACK_TURN_DEGRADATION_FACTOR,
-      ARMY_STACK_TURN_DEGRADATION_FACTOR,
-      ARMY_STACK_TURN_DEGRADATION_FACTOR,
-      simulationId
-    ]
-  );
-}
-
-async function applyMarketTurnDegradation(simulationId) {
-  await run(
-    `
-      UPDATE simulation_market_weapons
-      SET
-        attack = attack * ?,
-        defense = defense * ?,
-        health = health * ?,
-        price = price * ?
-      WHERE simulation_id = ? AND is_withdrawn = 0;
-    `,
-    [
-      MARKET_WEAPON_TURN_DEGRADATION_FACTOR,
-      MARKET_WEAPON_TURN_DEGRADATION_FACTOR,
-      MARKET_WEAPON_TURN_DEGRADATION_FACTOR,
-      MARKET_WEAPON_TURN_PRICE_DEGRADATION_FACTOR,
-      simulationId
-    ]
-  );
-}
-
-async function applyTurnDegradationMutations(simulationId) {
-  await applyArmyStackTurnDegradation(simulationId);
-  await applyMarketTurnDegradation(simulationId);
 }
 
 export {

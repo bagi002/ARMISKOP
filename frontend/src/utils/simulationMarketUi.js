@@ -5,61 +5,67 @@ const marketWeaponCategoryOptions = [
     value: 'armored_vehicles',
     label: 'Oklopna vozila',
     limits: {
-      attack: { min: 15, max: 45 },
-      defense: { min: 30, max: 75 },
-      health: { min: 50, max: 120 },
+      attack: { min: 10, max: 40 },
+      defense: { min: 12, max: 50 },
+      health: { min: 16, max: 62 },
       price: { min: 1200, max: 4800 }
-    }
+    },
+    pricePerPoint: { min: 85, max: 105, target: 95 }
   },
   {
     value: 'artillery',
     label: 'Artiljerija',
     limits: {
-      attack: { min: 35, max: 85 },
-      defense: { min: 10, max: 35 },
-      health: { min: 25, max: 70 },
+      attack: { min: 25, max: 95 },
+      defense: { min: 7, max: 30 },
+      health: { min: 25, max: 80 },
       price: { min: 1800, max: 6500 }
-    }
+    },
+    pricePerPoint: { min: 85, max: 105, target: 95 }
   },
   {
     value: 'tanks',
     label: 'Tenkovi',
     limits: {
-      attack: { min: 45, max: 95 },
-      defense: { min: 45, max: 95 },
-      health: { min: 70, max: 150 },
+      attack: { min: 35, max: 110 },
+      defense: { min: 45, max: 120 },
+      health: { min: 62, max: 180 },
       price: { min: 4500, max: 13000 }
-    }
+    },
+    pricePerPoint: { min: 85, max: 105, target: 95 }
   },
   {
     value: 'pvo',
     label: 'PVO',
     limits: {
-      attack: { min: 25, max: 65 },
-      defense: { min: 30, max: 70 },
-      health: { min: 30, max: 85 },
+      attack: { min: 20, max: 85 },
+      defense: { min: 35, max: 115 },
+      health: { min: 34, max: 84 },
       price: { min: 2800, max: 9000 }
-    }
+    },
+    pricePerPoint: { min: 85, max: 105, target: 95 }
   },
   {
     value: 'helicopters',
     label: 'Helikopteri',
     limits: {
-      attack: { min: 35, max: 80 },
-      defense: { min: 20, max: 50 },
-      health: { min: 35, max: 95 },
+      attack: { min: 40, max: 125 },
+      defense: { min: 20, max: 72 },
+      health: { min: 50, max: 150 },
       price: { min: 3500, max: 11000 }
-    }
+    },
+    pricePerPoint: { min: 85, max: 105, target: 95 }
   },
   {
     value: 'aircraft',
     label: 'Avioni',
     limits: {
-      attack: { min: 50, max: 110 },
-      defense: { min: 25, max: 65 },
-      health: { min: 30, max: 90 },
+      attack: { min: 65, max: 210 },
+      defense: { min: 30, max: 98 },
+      health: { min: 126, max: 261 },
       price: { min: 7000, max: 18000 }
-    }
+    },
+    pricePerPoint: { min: 85, max: 105, target: 95 }
   }
 ];
 
@@ -120,6 +126,29 @@ function validateRange(value, min, max, label) {
   return '';
 }
 
+function resolveWeaponPoints(stats) {
+  const attack = Number(stats?.attack);
+  const defense = Number(stats?.defense);
+  const health = Number(stats?.health);
+
+  if (!Number.isFinite(attack) || !Number.isFinite(defense) || !Number.isFinite(health)) {
+    return Number.NaN;
+  }
+
+  return (attack + defense + health) / 3;
+}
+
+function resolvePricePerPoint(price, points) {
+  const normalizedPrice = Number(price);
+  const normalizedPoints = Number(points);
+
+  if (!Number.isFinite(normalizedPrice) || !Number.isFinite(normalizedPoints) || normalizedPoints <= 0) {
+    return Number.NaN;
+  }
+
+  return normalizedPrice / normalizedPoints;
+}
+
 function validateMarketWeaponDraft(draft) {
   if (!draft.name?.trim()) {
     return 'Naziv naoruzanja je obavezan.';
@@ -150,6 +179,18 @@ function validateMarketWeaponDraft(draft) {
     if (rangeValidationError) {
       return `${rangeValidationError} (${selectedCategory.label})`;
     }
+  }
+
+  const points = resolveWeaponPoints({
+    attack: draft.attack,
+    defense: draft.defense,
+    health: draft.health
+  });
+  const pricePerPoint = resolvePricePerPoint(draft.price, points);
+  const ratioRange = selectedCategory.pricePerPoint;
+
+  if (ratioRange && (pricePerPoint < ratioRange.min || pricePerPoint > ratioRange.max)) {
+    return `CENA po poenu mora biti u opsegu ${ratioRange.min}-${ratioRange.max} EUR/poen (${selectedCategory.label}). Trenutno: ${pricePerPoint.toFixed(2)} EUR/poen.`;
   }
 
   return '';
@@ -197,7 +238,9 @@ export {
   initialMarketSortConfig,
   marketWeaponCategoryByValue,
   marketWeaponCategoryOptions,
+  resolvePricePerPoint,
   resolveMarketWithdrawalReasonLabel,
   resolveMarketSortableValue,
+  resolveWeaponPoints,
   validateMarketWeaponDraft
 };

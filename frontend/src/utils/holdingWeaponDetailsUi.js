@@ -6,6 +6,16 @@ function resolveAggregationPart(value) {
   return String(value);
 }
 
+function resolveFiniteNumber(value) {
+  const numericValue = Number(value);
+
+  if (!Number.isFinite(numericValue)) {
+    return 0;
+  }
+
+  return numericValue;
+}
+
 function resolveHoldingStackAggregationKey(stack) {
   return [
     resolveAggregationPart(stack.name),
@@ -22,6 +32,22 @@ function buildHoldingDisplayStack(bucket, key) {
   const sourceGroupCount = bucket.sourceGroupIds.size;
   const isHoldingAggregated = bucket.sourceStacks.length > 1 || sourceGroupCount > 1;
   const representativeStack = bucket.sourceStacks[0];
+  const representativeAttack = resolveFiniteNumber(representativeStack.attack);
+  const representativeDefense = resolveFiniteNumber(representativeStack.defense);
+  const representativeHealth = resolveFiniteNumber(representativeStack.health);
+  const representativeUnitPoints =
+    resolveFiniteNumber(representativeStack.unitPoints) || (representativeAttack + representativeDefense + representativeHealth) / 3;
+  const representativeTotalPoints =
+    resolveFiniteNumber(representativeStack.totalPoints) ||
+    representativeUnitPoints * resolveFiniteNumber(representativeStack.quantity);
+  const normalizedRepresentativeStack = {
+    ...representativeStack,
+    attack: representativeAttack,
+    defense: representativeDefense,
+    health: representativeHealth,
+    unitPoints: representativeUnitPoints,
+    totalPoints: representativeTotalPoints
+  };
   const normalizedSourceStacks = bucket.sourceStacks.map((stack) => ({
     id: Number(stack.id),
     groupId: Number(stack.groupId),
@@ -31,27 +57,41 @@ function buildHoldingDisplayStack(bucket, key) {
 
   if (!isHoldingAggregated) {
     return {
-      ...representativeStack,
-      actionStack: representativeStack,
+      ...normalizedRepresentativeStack,
+      actionStack: normalizedRepresentativeStack,
       isHoldingAggregated: false,
       sourceGroupCount: 1,
       sourceStacks: normalizedSourceStacks
     };
   }
 
+  const aggregatedTotalPoints = bucket.sourceStacks.reduce((sum, stack) => {
+    const stackTotalPoints = resolveFiniteNumber(stack.totalPoints);
+
+    if (stackTotalPoints > 0) {
+      return sum + stackTotalPoints;
+    }
+
+    const stackQuantity = resolveFiniteNumber(stack.quantity);
+    const stackUnitPoints = resolveFiniteNumber(stack.unitPoints);
+    return sum + stackUnitPoints * stackQuantity;
+  }, 0);
+
   return {
     id: `holding-aggregate-${key}`,
-    name: representativeStack.name,
-    category: representativeStack.category,
-    categoryLabel: representativeStack.categoryLabel,
+    name: normalizedRepresentativeStack.name,
+    category: normalizedRepresentativeStack.category,
+    categoryLabel: normalizedRepresentativeStack.categoryLabel,
     quantity: bucket.quantity,
-    attack: representativeStack.attack,
-    defense: representativeStack.defense,
-    health: representativeStack.health,
-    price: representativeStack.price,
-    purchaseYear: representativeStack.purchaseYear,
-    modernizationLevel: representativeStack.modernizationLevel,
-    groupId: representativeStack.groupId,
+    attack: normalizedRepresentativeStack.attack,
+    defense: normalizedRepresentativeStack.defense,
+    health: normalizedRepresentativeStack.health,
+    price: normalizedRepresentativeStack.price,
+    purchaseYear: normalizedRepresentativeStack.purchaseYear,
+    modernizationLevel: normalizedRepresentativeStack.modernizationLevel,
+    unitPoints: normalizedRepresentativeStack.unitPoints,
+    totalPoints: aggregatedTotalPoints || normalizedRepresentativeStack.unitPoints * bucket.quantity,
+    groupId: normalizedRepresentativeStack.groupId,
     actionStack: null,
     isHoldingAggregated: true,
     sourceGroupCount,

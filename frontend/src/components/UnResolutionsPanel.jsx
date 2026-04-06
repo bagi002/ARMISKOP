@@ -1,49 +1,23 @@
 import { useMemo, useState } from 'react';
-import { categoryLabelByValue, formatUnEntityOptionLabel, formatUnInGameDate, resolveUnEntityTypeLabel } from '../utils/simulationUnUi';
+import {
+  formatUnEntityOptionLabel,
+  formatUnInGameDate,
+  resolveUnResolutionStatusLabel
+} from '../utils/simulationUnUi';
 
-function formatRestrictionSummary(restrictions) {
-  const items = [];
-
-  if (restrictions.marketPurchaseBan) {
-    items.push('zabrana kupovine sa marketa');
+function resolveVoteProgressPercent(yesVotes, requiredMajorityVotes) {
+  if (requiredMajorityVotes <= 0) {
+    return 0;
   }
 
-  if ((restrictions.blockedCategories ?? []).length > 0) {
-    const categoryLabels = restrictions.blockedCategories.map((categoryValue) => categoryLabelByValue[categoryValue] ?? categoryValue);
-    items.push(`zabrana kategorija: ${categoryLabels.join(', ')}`);
-  }
-
-  if (restrictions.unTaxPercent !== null && restrictions.unTaxPercent !== undefined) {
-    items.push(`UN procenat: ${Number(restrictions.unTaxPercent).toLocaleString('sr-RS')}%`);
-  }
-
-  return items.length > 0 ? items.join(' | ') : 'Nema dodatnih ogranicenja.';
-}
-
-function formatCondition(condition) {
-  if (!condition?.type) {
-    return 'Bez uslova';
-  }
-
-  if (condition.type === 'army_points_max') {
-    return `Ako poeni vojske predju ${Number(condition.threshold).toLocaleString('sr-RS')}`;
-  }
-
-  if (condition.type === 'territory_max') {
-    return `Ako teritorija predje ${Number(condition.threshold).toLocaleString('sr-RS')} km^2`;
-  }
-
-  if (condition.type === 'category_quantity_max') {
-    const categoryLabel = categoryLabelByValue[condition.category] ?? condition.category;
-    return `Ako kolicina u kategoriji "${categoryLabel}" predje ${Number(condition.threshold).toLocaleString('sr-RS')}`;
-  }
-
-  return 'Uslov nije definisan.';
+  const percentage = Math.round((Number(yesVotes ?? 0) / requiredMajorityVotes) * 100);
+  return Math.max(0, Math.min(100, percentage));
 }
 
 function UnResolutionsPanel({
   resolutions,
   memberStates,
+  requiredMajorityVotes,
   isSubmittingResolutionAction,
   resolutionError,
   resolutionMessage,
@@ -55,115 +29,106 @@ function UnResolutionsPanel({
     [resolutions]
   );
   const decidedResolutions = useMemo(
-    () => (resolutions ?? []).filter((resolution) => resolution.status !== 'pending').slice(0, 12),
+    () => (resolutions ?? []).filter((resolution) => resolution.status !== 'pending').slice(0, 10),
     [resolutions]
   );
   const resolveEntityLabel = (stateOption) => formatUnEntityOptionLabel(stateOption) || stateOption.stateName;
 
   return (
-    <section className="panel-card un-resolutions-card">
-      <div className="un-panel-header">
-        <h2>Glasanje o rezolucijama</h2>
-        <p className="muted-text">Rezolucije su obavezujuce za clanice UN kada budu usvojene.</p>
-      </div>
+    <section className="unv2-board-panel">
+      <header className="unv2-section-head">
+        <h3>Glasanje i istorija rezolucija</h3>
+      </header>
 
       {resolutionError ? <p className="form-message error">{resolutionError}</p> : null}
       {resolutionMessage ? <p className="form-message success">{resolutionMessage}</p> : null}
 
-      <div className="un-resolution-list">
-        <h3>Rezolucije na glasanju</h3>
+      <section className="unv2-data-block">
+        <h4>Aktivna glasanja</h4>
         {pendingResolutions.length > 0 ? (
-          pendingResolutions.map((resolution) => (
-            <article key={resolution.id} className="un-resolution-item">
-              <div className="un-resolution-header">
-                <strong>
-                  #{resolution.resolutionNumber} - {resolution.title}
-                </strong>
-                <span className="muted-text">
-                  Za: {resolution.yesVotes} | Protiv: {resolution.noVotes}
-                </span>
-              </div>
-              <p>{resolution.description}</p>
-              <div className="un-resolution-tags">
-                <span className={`un-type-badge ${resolution.proposerIsConfederation ? 'confederation' : 'state'}`}>
-                  Predlagac: {resolveUnEntityTypeLabel(resolution.proposerIsConfederation)}
-                </span>
-                <span className="un-status-badge pending">
-                  Opseg: {resolution.targetScope === 'global' ? 'Globalno' : 'Specificna clanica'}
-                </span>
-              </div>
-              <p className="muted-text">Predlagac: {resolution.proposerStateName}</p>
-              {resolution.targetScope === 'state' && resolution.targetStateName ? (
-                <p className="muted-text">
-                  Ciljna clanica: {resolution.targetStateName}{' '}
-                  <span className={`un-type-badge ${resolution.targetStateIsConfederation ? 'confederation' : 'state'}`}>
-                    {resolveUnEntityTypeLabel(resolution.targetStateIsConfederation)}
-                  </span>
-                </p>
-              ) : null}
-              <p className="muted-text">Osnovna pravila: {formatRestrictionSummary(resolution.baseRestrictions)}</p>
-              <p className="muted-text">Uslov: {formatCondition(resolution.condition)}</p>
-              <p className="muted-text">Dodatna pravila: {formatRestrictionSummary(resolution.conditionalRestrictions)}</p>
-              <div className="un-resolution-actions">
-                <select
-                  value={voterByResolutionId[resolution.id] ?? ''}
-                  onChange={(event) =>
-                    setVoterByResolutionId((previous) => ({
-                      ...previous,
-                      [resolution.id]: event.target.value
-                    }))
-                  }
-                >
-                  <option value="">Glasaj kao...</option>
-                  {memberStates.map((memberState) => (
-                    <option key={memberState.stateId} value={memberState.stateId}>
-                      {resolveEntityLabel(memberState)}
-                    </option>
-                  ))}
-                </select>
-                <button
-                  type="button"
-                  className="button secondary"
-                  disabled={isSubmittingResolutionAction || !voterByResolutionId[resolution.id]}
-                  onClick={() => onVoteResolution(resolution.id, Number(voterByResolutionId[resolution.id]), 'yes')}
-                >
-                  Glas ZA
-                </button>
-                <button
-                  type="button"
-                  className="button ghost"
-                  disabled={isSubmittingResolutionAction || !voterByResolutionId[resolution.id]}
-                  onClick={() => onVoteResolution(resolution.id, Number(voterByResolutionId[resolution.id]), 'no')}
-                >
-                  Glas PROTIV
-                </button>
-              </div>
-            </article>
-          ))
+          <div className="unv2-card-list">
+            {pendingResolutions.map((resolution) => {
+              const selectedVoterStateId = voterByResolutionId[resolution.id] ?? '';
+              const progressWidth = `${resolveVoteProgressPercent(resolution.yesVotes, requiredMajorityVotes)}%`;
+
+              return (
+                <article key={resolution.id} className="unv2-card">
+                  <div className="unv2-card-head">
+                    <strong>
+                      #{resolution.resolutionNumber} · {resolution.title}
+                    </strong>
+                    <span className="un-status-badge pending">Na glasanju</span>
+                  </div>
+                  <p>{resolution.description}</p>
+                  <p className="muted-text">
+                    Za: {resolution.yesVotes} | Protiv: {resolution.noVotes}
+                  </p>
+                  <div className="un-progress-track">
+                    <span className="un-progress-fill" style={{ width: progressWidth }} />
+                  </div>
+                  <div className="unv2-vote-row">
+                    <select
+                      value={selectedVoterStateId}
+                      onChange={(event) =>
+                        setVoterByResolutionId((previous) => ({
+                          ...previous,
+                          [resolution.id]: event.target.value
+                        }))
+                      }
+                    >
+                      <option value="">Glasaj kao...</option>
+                      {memberStates.map((memberState) => (
+                        <option key={memberState.stateId} value={memberState.stateId}>
+                          {resolveEntityLabel(memberState)}
+                        </option>
+                      ))}
+                    </select>
+                    <button
+                      type="button"
+                      className="button secondary"
+                      disabled={!selectedVoterStateId || isSubmittingResolutionAction}
+                      onClick={() => onVoteResolution(resolution.id, Number(selectedVoterStateId), 'yes')}
+                    >
+                      ZA
+                    </button>
+                    <button
+                      type="button"
+                      className="button ghost"
+                      disabled={!selectedVoterStateId || isSubmittingResolutionAction}
+                      onClick={() => onVoteResolution(resolution.id, Number(selectedVoterStateId), 'no')}
+                    >
+                      PROTIV
+                    </button>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
         ) : (
           <p className="muted-text">Nema aktivnih rezolucija na glasanju.</p>
         )}
-      </div>
+      </section>
 
-      <div className="un-resolution-list">
-        <h3>Nedavno zavrsene rezolucije</h3>
+      <section className="unv2-data-block">
+        <h4>Zavrsene rezolucije</h4>
         {decidedResolutions.length > 0 ? (
-          decidedResolutions.map((resolution) => (
-            <article key={resolution.id} className="un-resolution-item decided">
-              <div className="un-resolution-header">
-                <strong>
-                  #{resolution.resolutionNumber} - {resolution.title}
-                </strong>
-                <span className={`un-status-badge ${resolution.status}`}>{resolution.status === 'adopted' ? 'Usvojena' : 'Odbijena'}</span>
-              </div>
-              <p className="muted-text">Predlagac: {resolution.proposerStateName}</p>
-              <p className="muted-text">Razresena: {formatUnInGameDate(resolution.decidedYear, resolution.decidedMonth)}</p>
-            </article>
-          ))
+          <div className="unv2-compact-list">
+            {decidedResolutions.map((resolution) => (
+              <article key={resolution.id} className="unv2-compact-item">
+                <div>
+                  <strong>
+                    #{resolution.resolutionNumber} · {resolution.title}
+                  </strong>
+                  <p className="muted-text">Razresena: {formatUnInGameDate(resolution.decidedYear, resolution.decidedMonth)}</p>
+                </div>
+                <span className={`un-status-badge ${resolution.status}`}>{resolveUnResolutionStatusLabel(resolution.status)}</span>
+              </article>
+            ))}
+          </div>
         ) : (
           <p className="muted-text">Nema zavrsenih rezolucija.</p>
         )}
-      </div>
+      </section>
     </section>
   );
 }

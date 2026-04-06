@@ -9,34 +9,34 @@ node "Frontend (React SPA)" as Frontend {
   component "Routing Layer" as Routing
   component "Simulation Home Page" as SimulationHome
   component "Next Turn Action\n(POST + loading/error)" as NextTurnAction
-  component "States Page\n(toolbar metrika + sortabilna tabela + vojne kategorije + tag 'Konfederacija' + tag imena konfederacije kod clanica u istoj boji + tabela zaduzenja po drzavama)" as StatesPage
+  component "States Page\n(toolbar metrika + sortabilna tabela + poeni zaokruzeni na ceo broj + vojne kategorije + tag 'Konfederacija' + tag imena konfederacije kod clanica u istoj boji + tabela zaduzenja po drzavama)" as StatesPage
   component "State Modal\n(kreiranje/uredjivanje/brisanje + pregled zaduzenja drzave i poverilaca)" as StateModal
   component "State Budget Transfer Modal\n(bespovratno + kredit)" as StateBudgetTransferModal
   component "State Budget Transfers Panel\n(pregled aktivnih i zatvorenih kredita)" as StateBudgetTransfersPanel
-  component "Armies Page\n(sortabilna tabela + kreiranje vojske)" as ArmiesPage
+  component "Armies Page\n(sortabilna tabela + poeni zaokruzeni na ceo broj + kreiranje vojske)" as ArmiesPage
   component "Army Modal\n(ime + izbor drzave)" as ArmyModal
-  component "Army Details Page\n(komandni centar + tree struktura + naoruzanje po kategorijama + godina kupovine + klik reda za detalje (accordion: jedan otvoren detalj) + holding detalji objedinjeni po tipu + slot transfera izmedju vojski (uskoro))" as ArmyDetailsPage
+  component "Army Details Page\n(komandni centar + tree struktura + naoruzanje po kategorijama + godina kupovine + poeni po jedinici (zaokruzeni) + ukupni poeni po tipu (zaokruzeni) + klik reda za detalje (accordion: jedan otvoren detalj) + holding detalji objedinjeni po tipu + slot transfera izmedju vojski (uskoro))" as ArmyDetailsPage
   component "Army Group Modal\n(create + edit parent + brisanje pravila)" as ArmyGroupModal
   component "Army Weapon Modal\n(kupovina sa marketa + izbor kategorije + izbor sortiranja + filtrirana lista naoruzanja + pregled rezultata u tabeli + auto godina + prikaz budzeta drzave + default ravnomerna raspodela + rucna raspodela za holding)" as ArmyWeaponModal
   component "Army Transfer Modal\n(prebacivanje stacka + default ravnomerna raspodela + rucna raspodela za holding)" as ArmyTransferModal
   component "Army Modernize Modal\n(modernizacija stacka + novo ime + nivo 0-3 + cena 30% + holding zbirna cena po source stackovima)" as ArmyModernizeModal
   component "Army Retire Modal\n(povlacenje stacka)" as ArmyRetireModal
   component "Market Page\n(aktivni katalog + pretraga + filter + sortiranje + rucno povlacenje + istorija povucenih)" as MarketPage
-  component "UN Page\n(skupstina clanica + clanstvo (drzave i konfederacije) + rezolucije + budzet + UN vojske)" as UnPage
-  component "UN Assembly Hall\n(polukruzni raspored delegacija + oznaka tipa clanice)" as UnAssemblyHall
-  component "UN Membership Panel\n(zahtevi za prijem drzava/konfederacija + glasanje 50%+1)" as UnMembershipPanel
-  component "UN Resolution Form\n(kreiranje rezolucija i pravila)" as UnResolutionForm
-  component "UN Resolutions Panel\n(pending/adopted/rejected + glasanje)" as UnResolutionsPanel
-  component "UN Budget & Army Panel\n(transferi ka UN + istorija + kreiranje UN vojske)" as UnBudgetArmyPanel
+  component "UN Page\n(UN Situation Room: novi tabovski Operations Board sa tokovima Clanstvo / Rezolucije / Operacije)" as UnPage
+  component "UN Assembly Hall\n(kompaktni floor prikaz delegacija + roster + prag vecine)" as UnAssemblyHall
+  component "UN Membership Panel\n(kreiranje kandidata + kartice aktivnih glasanja + feed odluka)" as UnMembershipPanel
+  component "UN Resolution Form\n(fokusiran unos rezolucije sa pravilima i live preview)" as UnResolutionForm
+  component "UN Resolutions Panel\n(kartice aktivnih rezolucija + glasanje + feed zavrsenih)" as UnResolutionsPanel
+  component "UN Budget & Army Panel\n(operativni trezor + transfer akcije + kreiranje vojske + UN feeds)" as UnBudgetArmyPanel
   component "Market Withdrawn History Table\n(povucena naoruzanja: prodati primerci + in-game datumi postavljanja/povlacenja)" as MarketWithdrawnHistoryTable
-  component "Market Weapon Modal\n(sekcije forme + slider unosi + auto cena iz ATK/DEF/HELTH u realnom vremenu + rucna korekcija cene)" as MarketModal
+  component "Market Weapon Modal\n(sekcije forme + slider unosi + auto cena iz poena (ATK+DEF+HELTH)/3 + prikaz cena/poen + rucna korekcija cene)" as MarketModal
   component "Simulation Sidebar\n(pocetna + drzave + vojske + market + UN)" as Sidebar
   component "UI Utilities\n(states sort + draft validacija + debt summary po drzavi)" as StatesUiUtils
   component "Army UI Utilities\n(army sort + draft validacija)" as ArmiesUiUtils
   component "Army Details UI Utilities\n(group/stack/transfer/modernize draft validacija + kontrola zbira rucne raspodele + agregacija holding detalja + budget precheck za holding modernizaciju)" as ArmyDetailsUiUtils
   component "Holding Aggregated Stack Actions Utility\n(split plan source stackova + chunk raspodela + obracun po source ceni)" as HoldingAggregatedStackActionsUi
-  component "Market UI Utilities\n(search + category filter + sort + withdrawal reason label + slider validacija)" as MarketUiUtils
-  component "Market Modal Pricing UI Utility\n(auto cena + normalizacija opsega)" as MarketModalPricingUiUtils
+  component "Market UI Utilities\n(search + category filter + sort + withdrawal reason label + slider validacija + validacija cena/poen)" as MarketUiUtils
+  component "Market Modal Pricing UI Utility\n(auto cena iz poena + ciljni EUR/poen + normalizacija opsega)" as MarketModalPricingUiUtils
   component "UN UI Utilities\n(validacija rezolucija + format uslova + datumi skupstine)" as UnUiUtils
   component "API Client" as ApiClient
 }
@@ -47,8 +47,8 @@ node "Backend (Node.js + Express)" as Backend {
   component "Simulation Service" as SimulationService
   component "Simulation Turn Repository" as TurnRepository
   component "Simulation Turn Mutations Repository" as TurnMutationsRepository
+  component "Simulation Turn Degradation Repository" as TurnDegradationRepository
   component "Simulation Turn Credit Mutations Repository" as TurnCreditMutationsRepository
-  component "Simulation Turn Aging Mutations Repository" as TurnAgingMutationsRepository
   component "Simulation State Service" as StateService
   component "Simulation State Budget Transfer Service" as StateBudgetTransferService
   component "Simulation Army Service" as ArmyService
@@ -122,13 +122,13 @@ ArmyModernizeModal --> HoldingAggregatedStackActionsUi : Objedinjeni obracun cen
 MarketPage --> MarketModal : Kreiranje naoruzanja
 MarketPage --> MarketWithdrawnHistoryTable : Prikaz istorije povucenih stavki
 MarketPage --> MarketUiUtils : Pretraga + filter kategorije + sortiranje
-UnPage --> UnAssemblyHall : Vizuelni prikaz clanica + tip (drzava/konfederacija)
-UnPage --> UnMembershipPanel : Prijem novih clanica + glasanje
-UnPage --> UnResolutionForm : Predlog UN rezolucije
-UnPage --> UnResolutionsPanel : Glasanje i istorija rezolucija
-UnPage --> UnBudgetArmyPanel : Transferi ka UN + UN vojske
-UnPage --> UnUiUtils : Validacija nacrta i prikaz uslova
-MarketModal --> MarketModalPricingUiUtils : Auto-racunanje cene + rucna korekcija
+UnPage --> UnAssemblyHall : Levi stub: floor delegacija + roster
+UnPage --> UnMembershipPanel : Tab "Clanstvo"
+UnPage --> UnResolutionForm : Tab "Rezolucije" (forma)
+UnPage --> UnResolutionsPanel : Tab "Rezolucije" (glasanje + istorija)
+UnPage --> UnBudgetArmyPanel : Tab "Operacije" (trezor + vojske)
+UnPage --> UnUiUtils : Validacija nacrta + formatiranje statusa i progresa
+MarketModal --> MarketModalPricingUiUtils : Auto-racunanje cene iz poena + rucna korekcija
 SimulationHome --> ApiClient : GET simulation
 StatesPage --> ApiClient : GET + POST + PATCH + DELETE states + POST state-budget-transfers
 ArmiesPage --> ApiClient : GET simulation + POST armies
@@ -142,13 +142,13 @@ Routes --> StateService : Kreiranje/izmena/brisanje drzava
 Routes --> StateBudgetTransferService : Transfer budzeta izmedju drzava
 Routes --> ArmyService : Kreiranje vojske + detalji vojske
 Routes --> ArmyStructureService : Grupe + stackovi + transfer/modernize/retire
-Routes --> MarketService : Kreiranje naoruzanja + rucno povlacenje + validacija opsega
+Routes --> MarketService : Kreiranje naoruzanja + rucno povlacenje + validacija opsega + validacija cena/poen
 Routes --> UnService : UN clanstvo + rezolucije + transferi + UN vojske
 SimulationService --> SimulationRepository : Citanje simulacije
 SimulationService --> TurnRepository : Izvrsavanje sledeceg poteza
 TurnRepository --> TurnMutationsRepository : Primena mutacija poteza (budzet + degradacije)
+TurnMutationsRepository --> TurnDegradationRepository : Starosna degradacija naoruzanja po potezu
 TurnMutationsRepository --> TurnCreditMutationsRepository : Obrada kreditnih rata
-TurnRepository --> TurnAgingMutationsRepository : Primena godisnje starosne degradacije
 TurnRepository --> MarketRepository : Automatsko povlacenje market stavki koje su degradirane ispod praga
 StateService --> StateRepository : Upis/brisanje + validacije clanstva + validacije uslova brisanja
 StateBudgetTransferService --> StateBudgetTransferRepository : Transfer budzeta + kreditni plan rata
@@ -196,9 +196,9 @@ ArmyMapper --> ArmyStructureReadRepository : Normalizovan prikaz detalja vojske
 ArmyStructureReadRepository --> ArmyWeaponMapper : Normalizacija stackova + poena
 ArmyWeaponMapper --> ArmyStructureReadRepository : Normalizovani stackovi
 SimulationRepository --> DB : simulations + states + confederation_members + state_budget_transfers + market_weapons + armies + army_weapon_stacks + UN tabele
-TurnMutationsRepository --> DB : UPDATE states budget (2*teritorije) + transfer ka konfederaciji + obrada kreditnih rata + UN porez + turn degradacije
+TurnMutationsRepository --> DB : UPDATE states budget (2*teritorije) + transfer ka konfederaciji + obrada kreditnih rata + UN porez
+TurnDegradationRepository --> DB : UPDATE army stackova i market (performanse + cena) po starosnim opsezima na svakom potezu
 TurnCreditMutationsRepository --> DB : SELECT aktivnih kredita + UPDATE budzeta duznika/poverioca + azuriranje statusa kredita
-TurnAgingMutationsRepository --> DB : Godisnja starosna degradacija stackova i market performansi
 TurnRepository --> DB : UPDATE simulations(current_year/current_month)
 StateRepository --> DB : INSERT/UPDATE/DELETE states + clanice konfederacije
 StateBudgetTransferRepository --> DB : INSERT transfer/kredit + UPDATE budzeta posiljaoca/primaoca

@@ -117,7 +117,8 @@
     Vizuelni raspored stranice drzava treba da bude uskladjen sa stranicom
     vojski (toolbar metrika + tabela istog stila). Dodavanje nove obicne
     drzave tokom simulacije kreira zapis sa podrazumevanim vrednostima
-    budzeta 0, teritorije 0 km^2 i poena 0.
+    budzeta 0, teritorije 0 km^2 i poena 0. Kolona poena u tabeli drzava treba
+    da prikazuje vrednost zaokruzenu na ceo broj.
 
 - id: REQ-SW-012
   name: Konfederacije i pravila clanstva drzava
@@ -169,7 +170,7 @@
 
 - id: REQ-SW-015
   name: Stranica "Vojske" sa listom, sortiranjem i kreiranjem vojske
-  status: Finished
+  status: In Review
   refines: REQ-012
   description: >
     Implementirati stranicu /simulations/:simulationId/armies sa tabelarnim
@@ -177,7 +178,9 @@
     naoruzanja po kategorijama), sortiranjem po svim prikazanim kolonama i
     podrazumevanim sortiranjem po poenima opadajuce. Omoguciti kreiranje nove
     vojske kroz modal (ime + pripadajuca drzava) i osvezavanje prikaza odmah po
-    uspesnom cuvanju. Klik na red vojske mora voditi na stranicu konkretne vojske.
+    uspesnom cuvanju. Klik na red vojske mora voditi na stranicu konkretne
+    vojske. Kolona poena u tabeli vojski treba da prikazuje vrednost
+    zaokruzenu na ceo broj.
 
 - id: REQ-SW-016
   name: Podloga za stranicu konkretne vojske
@@ -266,10 +269,9 @@
     i frontend akciju dugmeta "Sledeci potez" na pocetnoj stranici simulacije.
     Svaki potez mora da: uveca budzet drzava za 2 * broj njihovih teritorija,
     primeni transfer budzeta clanica ka konfederaciji prema procentima
-    clanstva (na deo budzeta dobijen u tom potezu), degradira performanse
-    kupljenog naoruzanja u vojskama za 5% (ATK/DEF/HELTH), degradira market
-    naoruzanje za 5% (ATK/DEF/HELTH) i cenu market naoruzanja za 2.5% (CENA),
-    obradi aktivne kreditne rate medjudrzavnih zajmova i da pomeri datum
+    clanstva (na deo budzeta dobijen u tom potezu), primeni starosno uslovljenu
+    degradaciju performansi i cene po pravilima REQ-SW-024, obradi aktivne
+    kreditne rate medjudrzavnih zajmova i da pomeri datum
     simulacije unapred za 3 meseca uz pravilno prelivanje godine.
 
 - id: REQ-SW-021
@@ -315,17 +317,18 @@
     polja.
 
 - id: REQ-SW-024
-  name: Godisnja starosna degradacija naoruzanja
+  name: Starosna degradacija naoruzanja po potezu
   status: In Review
   refines: REQ-009
   description: >
-    Sledeci potez mora da primeni i godisnju starosnu degradaciju pri prelazu
-    godine u simulaciji: za kupljeno naoruzanje u vojskama, starije od 10 godina
-    umanjenje performansi 10% godisnje, a starije od 20 godina 25% godisnje.
-    Za naoruzanje na marketu godisnja degradacija performansi je 5% do 20 godina
-    starosti i 10% za starost preko 20 godina. Godina kupovine stacka mora biti
-    preuzeta iz trenutne godine simulacije u trenutku kupovine, a ne iz pocetne
-    godine simulacije.
+    Sledeci potez mora da primeni starosno uslovljenu degradaciju po potezu.
+    Za kupljeno naoruzanje u vojskama: starost do 10 godina umanjenje
+    performansi 5% po potezu, starost preko 10 do 20 godina umanjenje 10% po
+    potezu, a starost preko 20 godina umanjenje 25% po potezu.
+    Za naoruzanje na marketu: starost do 10 godina umanjenje performansi 2.5%
+    po potezu, starost preko 10 do 20 godina umanjenje 5% po potezu, a starost
+    preko 20 godina umanjenje 10% po potezu. Za market ista stopa degradacije
+    po potezu mora da se primeni i na cenu.
 
 - id: REQ-SW-025
   name: Medjudrzavni transfer budzeta (bespovratno i kredit)
@@ -351,7 +354,7 @@
   refines: REQ-020
   description: >
     Implementirati UN modul na ruti /simulations/:simulationId/un sa
-    vizuelnim prikazom skupstine clanica (polukruzni raspored delegacija) i
+    vizuelnim prikazom skupstine clanica (Assembly Hall floor + roster) i
     jasno oznacenim tipom clanice (drzava ili konfederacija), API operacijama
     za podnosenje zahteva za ulazak u UN i glasanje clanica o prijemu, pri
     cemu i drzave i konfederacije mogu biti kandidati/aktivne clanice.
@@ -380,3 +383,43 @@
     primenu procenta budzetskog izdvajanja ka UN tokom obrade sledeceg poteza.
     Pravila i glasanje moraju imati istu semantiku za drzave i konfederacije
     koje su aktivne clanice UN.
+
+- id: REQ-SW-028
+  name: Prikaz poena po jedinici i ukupno po tipu naoruzanja u detalju grupe
+  status: In Review
+  refines: REQ-013
+  description: >
+    Na stranici detalja vojske, u tabeli konkretnog naoruzanja za posmatranu
+    jedinicu ili holding podstablo, za svaki prikazani tip naoruzanja prikazati
+    dve vrednosti: poene po jednoj jedinici naoruzanja i ukupan broj poena za
+    taj tip u trenutno posmatranoj grupi. Za holding objedinjene redove ukupan
+    broj poena mora biti zbir poena svih izvornih stackova koji cine taj red.
+    Obe prikazane vrednosti poena u UI moraju biti zaokruzene na ceo broj.
+
+- id: REQ-SW-029
+  name: Refaktorisani UN komandni centar i tok rada
+  status: In Review
+  refines: REQ-020
+  description: >
+    Potpuno refaktorisati stranicu /simulations/:simulationId/un kao komandni
+    centar sa jasnim operativnim tokom (skupstina, clanstvo, rezolucije,
+    budzet i UN vojske), tako da korisnik brze i intuitivnije izvrsi sve
+    kljucne UN akcije. Novi UI mora da obezbedi:
+    1) "UN Situation Room" raspored sa metrikama i aktivnim pragom vecine,
+    2) Assembly Hall panel (floor delegacija + roster + metrike clanstva),
+    3) tabovski Operations Board sa odvojenim tokovima Clanstvo/Rezolucije/Operacije,
+    4) fokusiran unos rezolucija sa pravilima, uslovima i preview validacijom,
+    5) objedinjene budzetske i vojne akcije UN sa brzim pristupom UN vojskama.
+    Refaktor mora biti modularan kroz manje komponente i razdvojene stil fajlove.
+
+- id: REQ-SW-030
+  name: Kalibracija kategorija naoruzanja prema ceni po poenu
+  status: In Review
+  refines: REQ-008
+  description: >
+    Uvesti nove skale ATK/DEF/HELTH/CENA za svih 6 kategorija naoruzanja tako
+    da cena po poenu ostane ujednacena nezavisno od kategorije, uz minimalna
+    odstupanja od postojecih cenovnih opsega. Auto-proracun cene u market
+    modalu mora da koristi poene formule (ATK + DEF + HELTH) / 3 i ciljani
+    odnos EUR/poen po kategoriji, dok backend mora da validira da je odnos
+    CENA/poeni unutar dozvoljenog opsega pre cuvanja novog tipa naoruzanja.

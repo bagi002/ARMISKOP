@@ -83,13 +83,11 @@
     Kada korisnik klikne na dugme "Sledeci potez", aplikacija treba da izvrsi sledece radnje:
     - Uveca budzet svake drzave za 2 * broj teritorija koje drzava posjeduje 
     - Izracuna poene za svaku drzavu i vojnu jedinicu koji definisu snagu drzave odnosno jedinice
-    - Za svaku jedinicu naoruzanja i vojne opremem u jedinicamma smanji performanse za 5%
-    - Za svaki tip naoruzanja u prodaji smanji performanse za 5% smanjuje se i cena za 2.5%
     - Uvecava se godina simulacije za 3 mjeseca
 
 - id: REQ-008
   name: Kategorije nazoruzanja
-  status: In Progress
+  status: In Review
   description: >
     Svo naoruzanje u igri podjeljeno je u 6 kategorija:
     - Oklopna vozila
@@ -107,7 +105,7 @@
     - CENA (cena na vojnom marketu)
 
 - id: REQ-009
-  name: Naruzanje 
+  name: Naoruzanje 
   status: In Review
   description: >
     Svako naoruzanje pripada jednoj aktegoriji i zadovoljava sve definicije iz REQ-008
@@ -115,12 +113,16 @@
     Ono se posmatra nezavisno od vrste naoruzanj akupljene na vojnom marketu
     i to nezavisno od njegove izvorne vrste na markaetu mu se degradiraju performanse
     BIljezi se godina kupovine
-    Svako naoruzanje starije od 10 godina krece da gubi 10% performansi svake godine starosti preko 10 godina
-    Svako naoruzanje starije od 20 godina gubi 25% performansi svake godine starosti preko 20 godina
+    Degradacija vec kupljenog oruzija u vojskama po potezu:
+      Svako naoruzanje mladje od 10 godina gubi 5% performansi svake godine starosti
+      Svako naoruzanje starije od 10 do 20 godina krece da gubi 10% performansi
+      Svako naoruzanje starije od 20 godina gubi 25% performansi
 
-    Naoruzanje na marketu degradira se 5% svake godine starosti do 10 godina 
-    a nakon toga se degradira 5% svake godine starosti preko 10 do 20 godina
-    a nakon toga se degradira 10% svake godine starosti preko 20 godina
+    Degradacija naoruzanja koje je na vojnom marketu po potezu:
+      Naoruzanje na marketu degradira se 2.5% do 10 godina 
+      a nakon toga se degradira 5% od 10 do 20 godina
+      a nakon toga se degradira 10% preko 20 godina
+    Ovo se odnosi i na cijenu cijena degradiraj jednakim psototkom kao i performanse
 
 - id: REQ-010
   name: Stranica "Drzave u simulaciji"
@@ -168,7 +170,7 @@
 
 - id: REQ-012
   name: Stranica "Vojske"
-  status: Finished
+  status: In Review
   description: >
     Na kartici "Vojske", korisnik treba da moze da vidi listu svih vojki u simulaciji sa sledecim informacijama:
     - Naziv vojske
@@ -233,12 +235,6 @@
     - Unese HELTH (izdrzljivost)
     - Unese CENA (cena na vojnom marketu)
     PArametri icena moraju biti pozitivni brojevi i u zavisnosti od aktegorije podlezu nekim ogranicenjima
-    - Oklopna vozila: ATK 15-45, DEF 30-75, HELTH 50-120, CENA 1200-4800
-    - Artiljerija: ATK 35-85, DEF 10-35, HELTH 25-70, CENA 1800-6500
-    - Tenkovi: ATK 45-95, DEF 45-95, HELTH 70-150, CENA 4500-13000
-    - PVO: ATK 25-65, DEF 30-70, HELTH 30-85, CENA 2800-9000
-    - Helikopteri: ATK 35-80, DEF 20-50, HELTH 35-95, CENA 3500-11000
-    - Avioni: ATK 50-110, DEF 25-65, HELTH 30-90, CENA 7000-18000
 
 - id: REQ-017
   name: Modernizacija naoruzanja

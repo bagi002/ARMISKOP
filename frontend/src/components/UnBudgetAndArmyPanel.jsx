@@ -1,16 +1,14 @@
 import { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { formatRoundedCurrency } from '../utils/displayNumber';
-import { formatUnEntityOptionLabel, formatUnInGameDate, resolveUnEntityTypeLabel } from '../utils/simulationUnUi';
+import { formatUnEntityOptionLabel, formatUnInGameDate } from '../utils/simulationUnUi';
 
 function resolveTransferTypeLabel(transferType) {
-  if (transferType === 'tax') {
-    return 'UN porez';
-  }
-
-  return 'Rucni transfer';
+  return transferType === 'tax' ? 'UN porez' : 'Rucni transfer';
 }
 
 function UnBudgetAndArmyPanel({
+  simulationId,
   unOrganization,
   armies,
   transferError,
@@ -33,16 +31,14 @@ function UnBudgetAndArmyPanel({
     () => (armies ?? []).filter((army) => Number(army.stateId) === Number(unOrganization?.armyStateId)),
     [armies, unOrganization]
   );
+
   const resolveEntityLabel = (stateOption) => formatUnEntityOptionLabel(stateOption) || stateOption.stateName;
 
   const handleTransferSubmit = async () => {
     const isSuccess = await onCreateTransfer(transferDraft);
 
     if (isSuccess) {
-      setTransferDraft({
-        fromStateId: '',
-        amount: ''
-      });
+      setTransferDraft({ fromStateId: '', amount: '' });
     }
   };
 
@@ -50,114 +46,125 @@ function UnBudgetAndArmyPanel({
     const isSuccess = await onCreateArmy(armyDraft);
 
     if (isSuccess) {
-      setArmyDraft({
-        name: ''
-      });
+      setArmyDraft({ name: '' });
     }
   };
 
   return (
-    <section className="panel-card un-budget-card">
-      <div className="un-panel-header">
-        <h2>UN budzet i vojska</h2>
-        <p className="muted-text">UN moze primati transfere clanica i formirati sopstvene vojske.</p>
-      </div>
+    <section className="unv2-board-panel">
+      <header className="unv2-section-head">
+        <h3>Trezor i izvrsne operacije</h3>
+      </header>
 
-      <div className="un-budget-hero">
-        <span>UN trezor</span>
+      <div className="unv2-treasury">
+        <span>Raspoloziv UN trezor</span>
         <strong>{formatRoundedCurrency(unOrganization?.treasuryBudget ?? 0)}</strong>
       </div>
 
       {transferError ? <p className="form-message error">{transferError}</p> : null}
       {transferMessage ? <p className="form-message success">{transferMessage}</p> : null}
 
-      <div className="un-inline-form">
-        <label>
-          Clanica posiljalac
-          <select
-            value={transferDraft.fromStateId}
-            onChange={(event) => setTransferDraft((previous) => ({ ...previous, fromStateId: event.target.value }))}
+      <section className="unv2-data-block">
+        <h4>Transfer ka UN</h4>
+        <div className="unv2-action-row">
+          <label>
+            Clanica posiljalac
+            <select
+              value={transferDraft.fromStateId}
+              onChange={(event) => setTransferDraft((previous) => ({ ...previous, fromStateId: event.target.value }))}
+            >
+              <option value="">Izaberi clanicu</option>
+              {(unOrganization?.memberStates ?? []).map((stateOption) => (
+                <option key={stateOption.stateId} value={stateOption.stateId}>
+                  {resolveEntityLabel(stateOption)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Iznos
+            <input
+              type="number"
+              min="0"
+              step="1"
+              value={transferDraft.amount}
+              onChange={(event) => setTransferDraft((previous) => ({ ...previous, amount: event.target.value }))}
+              placeholder="15000"
+            />
+          </label>
+          <button
+            type="button"
+            className="button secondary"
+            disabled={!transferDraft.fromStateId || !transferDraft.amount || isSubmittingTransfer}
+            onClick={handleTransferSubmit}
           >
-            <option value="">Izaberi clanicu</option>
-            {(unOrganization?.memberStates ?? []).map((stateOption) => (
-              <option key={stateOption.stateId} value={stateOption.stateId}>
-                {resolveEntityLabel(stateOption)}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Iznos transfera
-          <input
-            type="number"
-            min="0"
-            step="1"
-            value={transferDraft.amount}
-            onChange={(event) => setTransferDraft((previous) => ({ ...previous, amount: event.target.value }))}
-            placeholder="15000"
-          />
-        </label>
-        <button type="button" className="button secondary" disabled={isSubmittingTransfer} onClick={handleTransferSubmit}>
-          Transfer ka UN
-        </button>
-      </div>
+            Potvrdi transfer
+          </button>
+        </div>
+      </section>
 
-      <div className="un-transfer-history">
-        <h3>Nedavni transferi ka UN</h3>
+      {armyError ? <p className="form-message error">{armyError}</p> : null}
+      {armyMessage ? <p className="form-message success">{armyMessage}</p> : null}
+
+      <section className="unv2-data-block">
+        <h4>Kreiranje UN vojske</h4>
+        <div className="unv2-action-row">
+          <label>
+            Naziv vojske
+            <input
+              type="text"
+              value={armyDraft.name}
+              onChange={(event) => setArmyDraft({ name: event.target.value })}
+              placeholder="UN Rapid Response"
+            />
+          </label>
+          <button type="button" className="button primary" disabled={!armyDraft.name.trim() || isSubmittingArmy} onClick={handleArmySubmit}>
+            Kreiraj vojsku
+          </button>
+        </div>
+      </section>
+
+      <section className="unv2-data-block">
+        <h4>Nedavni transferi</h4>
         {(unOrganization?.recentBudgetTransfers ?? []).length > 0 ? (
-          <div className="un-transfer-list">
+          <div className="unv2-compact-list">
             {(unOrganization?.recentBudgetTransfers ?? []).map((transfer) => (
-              <article key={transfer.id} className="un-transfer-item">
-                <div className="un-transfer-origin">
+              <article key={transfer.id} className="unv2-compact-item">
+                <div>
                   <strong>{transfer.fromStateName}</strong>
-                  <span className={`un-type-badge ${transfer.fromStateIsConfederation ? 'confederation' : 'state'}`}>
-                    {resolveUnEntityTypeLabel(transfer.fromStateIsConfederation)}
-                  </span>
+                  <p className="muted-text">
+                    {resolveTransferTypeLabel(transfer.transferType)} · {formatUnInGameDate(transfer.transferYear, transfer.transferMonth)}
+                  </p>
                 </div>
-                <span>{resolveTransferTypeLabel(transfer.transferType)}</span>
                 <span>{formatRoundedCurrency(transfer.amount)}</span>
-                <span className="muted-text">{formatUnInGameDate(transfer.transferYear, transfer.transferMonth)}</span>
               </article>
             ))}
           </div>
         ) : (
           <p className="muted-text">Nema zabelezenih transfera.</p>
         )}
-      </div>
+      </section>
 
-      {armyError ? <p className="form-message error">{armyError}</p> : null}
-      {armyMessage ? <p className="form-message success">{armyMessage}</p> : null}
-
-      <div className="un-inline-form">
-        <label>
-          Nova UN vojska
-          <input
-            type="text"
-            value={armyDraft.name}
-            onChange={(event) => setArmyDraft({ name: event.target.value })}
-            placeholder="UN Peacekeeping Force"
-          />
-        </label>
-        <button type="button" className="button primary" disabled={isSubmittingArmy} onClick={handleArmySubmit}>
-          Kreiraj UN vojsku
-        </button>
-      </div>
-
-      <div className="un-transfer-history">
-        <h3>Aktivne UN vojske</h3>
+      <section className="unv2-data-block">
+        <h4>UN vojske</h4>
         {unArmies.length > 0 ? (
-          <div className="un-army-list">
+          <div className="unv2-compact-list">
             {unArmies.map((army) => (
-              <article key={army.id} className="un-army-item">
-                <strong>{army.name}</strong>
-                <span className="muted-text">Poeni: {Number(army.points ?? 0).toLocaleString('sr-RS')}</span>
+              <article key={army.id} className="unv2-compact-item">
+                <div>
+                  <strong>{army.name}</strong>
+                  <p className="muted-text">Poeni: {Number(army.points ?? 0).toLocaleString('sr-RS')}</p>
+                </div>
+                <Link to={`/simulations/${simulationId}/armies/${army.id}`} className="button ghost">
+                  Otvori
+                </Link>
               </article>
             ))}
           </div>
         ) : (
-          <p className="muted-text">UN trenutno nema kreiranih vojski.</p>
+          <p className="muted-text">UN trenutno nema aktivnih vojski.</p>
         )}
-      </div>
+      </section>
     </section>
   );
 }

@@ -1,21 +1,21 @@
-import { resolveCurrentMonthName } from './simulationDate';
+import {
+  categoryLabelByValue,
+  categoryOptions,
+  formatUnConditionSummary,
+  formatUnEntityOptionLabel,
+  formatUnInGameDate,
+  formatUnRestrictionSummary,
+  resolveUnEntityTypeLabel,
+  resolveUnMajorityVoteThreshold,
+  resolveUnMembershipStatusLabel,
+  resolveUnResolutionStatusLabel
+} from './simulationUnPresentationUi';
 
 const unConditionOptions = [
   { value: 'army_points_max', label: 'Maksimalna snaga vojske (poeni)' },
   { value: 'category_quantity_max', label: 'Maksimalan broj naoruzanja po kategoriji' },
   { value: 'territory_max', label: 'Maksimalna teritorija drzave' }
 ];
-
-const categoryLabelByValue = {
-  armored_vehicles: 'Oklopna vozila',
-  artillery: 'Artiljerija',
-  tanks: 'Tenkovi',
-  pvo: 'PVO',
-  helicopters: 'Helikopteri',
-  aircraft: 'Avioni'
-};
-
-const categoryOptions = Object.entries(categoryLabelByValue).map(([value, label]) => ({ value, label }));
 
 function createDefaultRestrictionDraft() {
   return {
@@ -42,19 +42,30 @@ function createDefaultResolutionDraft() {
   };
 }
 
-function formatUnInGameDate(year, month) {
-  const normalizedYear = Number(year);
-  const normalizedMonth = Number(month);
+function hasAnyRestrictions(restrictions) {
+  const blockedCategories = Array.isArray(restrictions?.blockedCategories) ? restrictions.blockedCategories : [];
 
-  if (!Number.isInteger(normalizedYear) || normalizedYear <= 0) {
-    return '-';
+  return (
+    Boolean(restrictions?.marketPurchaseBan) ||
+    blockedCategories.length > 0 ||
+    restrictions?.unTaxPercent === 0 ||
+    restrictions?.unTaxPercent === '0' ||
+    (restrictions?.unTaxPercent !== '' && restrictions?.unTaxPercent !== null && restrictions?.unTaxPercent !== undefined)
+  );
+}
+
+function validateUnTaxPercent(value, errorLabel) {
+  if (value === '' || value === null || value === undefined) {
+    return '';
   }
 
-  if (!Number.isInteger(normalizedMonth) || normalizedMonth < 1 || normalizedMonth > 12) {
-    return `${normalizedYear}.`;
+  const normalized = Number(value);
+
+  if (!Number.isFinite(normalized) || normalized < 0 || normalized > 100) {
+    return `${errorLabel} mora biti broj izmedju 0 i 100.`;
   }
 
-  return `${resolveCurrentMonthName(normalizedMonth)} ${normalizedYear}.`;
+  return '';
 }
 
 function validateResolutionDraft(draft) {
@@ -71,7 +82,11 @@ function validateResolutionDraft(draft) {
   }
 
   if (draft.targetScope === 'state' && !draft.targetStateId) {
-    return 'Ciljna drzava je obavezna za state-target rezoluciju.';
+    return 'Ciljna clanica je obavezna za rezoluciju specificnu za jednu clanicu.';
+  }
+
+  if (!hasAnyRestrictions(draft.baseRestrictions)) {
+    return 'Rezolucija mora imati makar jedno osnovno ogranicenje.';
   }
 
   const conditionType = draft.condition?.type ?? '';
@@ -87,25 +102,22 @@ function validateResolutionDraft(draft) {
     if (conditionType === 'category_quantity_max' && !draft.condition?.category) {
       return 'Za uslov po kategoriji mora biti izabrana kategorija.';
     }
-  }
 
-  const baseTaxPercent = draft.baseRestrictions?.unTaxPercent;
-  const conditionalTaxPercent = draft.conditionalRestrictions?.unTaxPercent;
-
-  if (baseTaxPercent !== '' && baseTaxPercent !== null && baseTaxPercent !== undefined) {
-    const normalizedBaseTax = Number(baseTaxPercent);
-
-    if (!Number.isFinite(normalizedBaseTax) || normalizedBaseTax < 0 || normalizedBaseTax > 100) {
-      return 'Osnovni UN procenat mora biti broj izmedju 0 i 100.';
+    if (!hasAnyRestrictions(draft.conditionalRestrictions)) {
+      return 'Ako je uslov definisan, potrebno je bar jedno dodatno ogranicenje.';
     }
   }
 
-  if (conditionType && conditionalTaxPercent !== '' && conditionalTaxPercent !== null && conditionalTaxPercent !== undefined) {
-    const normalizedConditionalTax = Number(conditionalTaxPercent);
+  const baseTaxError = validateUnTaxPercent(draft.baseRestrictions?.unTaxPercent, 'Osnovni UN procenat');
 
-    if (!Number.isFinite(normalizedConditionalTax) || normalizedConditionalTax < 0 || normalizedConditionalTax > 100) {
-      return 'Dodatni UN procenat mora biti broj izmedju 0 i 100.';
-    }
+  if (baseTaxError) {
+    return baseTaxError;
+  }
+
+  const conditionalTaxError = validateUnTaxPercent(draft.conditionalRestrictions?.unTaxPercent, 'Dodatni UN procenat');
+
+  if (conditionalTaxError) {
+    return conditionalTaxError;
   }
 
   return '';
@@ -133,28 +145,19 @@ function validateUnArmyDraft(draft) {
   return '';
 }
 
-function resolveUnEntityTypeLabel(isConfederation) {
-  return Boolean(isConfederation) ? 'Konfederacija' : 'Drzava';
-}
-
-function formatUnEntityOptionLabel(entity) {
-  const stateName = String(entity?.stateName ?? '').trim();
-
-  if (!stateName) {
-    return '';
-  }
-
-  return `${stateName} (${resolveUnEntityTypeLabel(entity?.isConfederation)})`;
-}
-
 export {
   categoryLabelByValue,
   categoryOptions,
   createDefaultResolutionDraft,
   createDefaultRestrictionDraft,
+  formatUnConditionSummary,
   formatUnEntityOptionLabel,
   formatUnInGameDate,
+  formatUnRestrictionSummary,
   resolveUnEntityTypeLabel,
+  resolveUnMajorityVoteThreshold,
+  resolveUnMembershipStatusLabel,
+  resolveUnResolutionStatusLabel,
   unConditionOptions,
   validateResolutionDraft,
   validateUnArmyDraft,

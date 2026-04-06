@@ -1,3 +1,5 @@
+import { formatRoundedNumber } from '../utils/displayNumber';
+
 const sortableArmyColumns = [
   { key: 'name', label: 'Naziv vojske' },
   { key: 'stateName', label: 'Drzava' },
@@ -16,6 +18,10 @@ function resolveSortIndicator(sortConfig, columnKey) {
   }
 
   return sortConfig.direction === 'asc' ? '^' : 'v';
+}
+
+function formatPoints(value) {
+  return formatRoundedNumber(value);
 }
 
 function SimulationArmiesTable({ armies, sortConfig, onSortChange, onArmySelect }) {
@@ -48,7 +54,7 @@ function SimulationArmiesTable({ armies, sortConfig, onSortChange, onArmySelect 
               <tr key={army.id} className="army-row" onClick={() => onArmySelect(army)}>
                 <td>{army.name}</td>
                 <td>{army.stateName}</td>
-                <td>{(army.points ?? 0).toLocaleString('sr-RS')}</td>
+                <td>{formatPoints(army.points)}</td>
                 <td>{(army.armoredVehicleCount ?? 0).toLocaleString('sr-RS')}</td>
                 <td>{(army.artilleryCount ?? 0).toLocaleString('sr-RS')}</td>
                 <td>{(army.tankCount ?? 0).toLocaleString('sr-RS')}</td>

@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { formatRoundedCurrency } from '../utils/displayNumber';
+import { formatRoundedCurrency, formatRoundedNumber } from '../utils/displayNumber';
 
 function formatBudget(value) {
   return formatRoundedCurrency(value);
@@ -10,7 +10,7 @@ function formatTerritory(value) {
 }
 
 function formatPoints(value) {
-  return Number(value ?? 0).toLocaleString('sr-RS');
+  return formatRoundedNumber(value);
 }
 
 const sortableColumns = [

@@ -1,14 +1,4 @@
-function clampNumber(value, min, max) {
-  if (value < min) {
-    return min;
-  }
-
-  if (value > max) {
-    return max;
-  }
-
-  return value;
-}
+import { resolveWeaponPoints } from './simulationMarketUi';
 
 function resolveAverageValue(min, max) {
   return Math.round((min + max) / 2);
@@ -32,30 +22,24 @@ function resolveNormalizedRangeValue(rawValue, range) {
   return Math.round(numericValue);
 }
 
-function resolveRangeScore(rawValue, range) {
-  const numericValue = Number(rawValue);
+function resolveAutoMarketWeaponPrice(stats, categoryConfig) {
+  const limits = categoryConfig?.limits;
 
-  if (!Number.isFinite(numericValue)) {
-    return 0.5;
-  }
-
-  if (range.max <= range.min) {
-    return 1;
-  }
-
-  return clampNumber((numericValue - range.min) / (range.max - range.min), 0, 1);
-}
-
-function resolveAutoMarketWeaponPrice(stats, limits) {
   if (!limits) {
     return 0;
   }
 
-  const attackScore = resolveRangeScore(stats.attack, limits.attack);
-  const defenseScore = resolveRangeScore(stats.defense, limits.defense);
-  const healthScore = resolveRangeScore(stats.health, limits.health);
-  const averageScore = (attackScore + defenseScore + healthScore) / 3;
-  const rawPrice = limits.price.min + averageScore * (limits.price.max - limits.price.min);
+  const normalizedAttack = resolveNormalizedRangeValue(stats.attack, limits.attack);
+  const normalizedDefense = resolveNormalizedRangeValue(stats.defense, limits.defense);
+  const normalizedHealth = resolveNormalizedRangeValue(stats.health, limits.health);
+  const points = resolveWeaponPoints({
+    attack: normalizedAttack,
+    defense: normalizedDefense,
+    health: normalizedHealth
+  });
+  const targetPricePerPoint = Number(categoryConfig?.pricePerPoint?.target);
+  const safeTargetPricePerPoint = Number.isFinite(targetPricePerPoint) && targetPricePerPoint > 0 ? targetPricePerPoint : 95;
+  const rawPrice = points * safeTargetPricePerPoint;
   const roundedPrice = Math.round(rawPrice / 100) * 100;
 
   return resolveNormalizedRangeValue(roundedPrice, limits.price);

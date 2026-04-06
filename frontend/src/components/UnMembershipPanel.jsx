@@ -1,18 +1,36 @@
 import { useMemo, useState } from 'react';
-import { formatUnEntityOptionLabel, formatUnInGameDate, resolveUnEntityTypeLabel } from '../utils/simulationUnUi';
+import {
+  formatUnEntityOptionLabel,
+  formatUnInGameDate,
+  resolveUnEntityTypeLabel,
+  resolveUnMembershipStatusLabel
+} from '../utils/simulationUnUi';
+
+function resolveVoteProgressPercent(yesVotes, requiredMajorityVotes) {
+  if (requiredMajorityVotes <= 0) {
+    return 0;
+  }
+
+  const percentage = Math.round((Number(yesVotes ?? 0) / requiredMajorityVotes) * 100);
+  return Math.max(0, Math.min(100, percentage));
+}
 
 function UnMembershipPanel({
   unOrganization,
-  membershipMessage,
   membershipError,
+  membershipMessage,
   isSubmittingMembershipAction,
+  requiredMajorityVotes,
   onCreateMembershipRequest,
   onVoteMembershipRequest
 }) {
   const [candidateStateId, setCandidateStateId] = useState('');
   const [voterByRequestId, setVoterByRequestId] = useState({});
   const memberStates = unOrganization?.memberStates ?? [];
-  const nonMemberStates = unOrganization?.nonMemberStates ?? [];
+  const nonMemberStates = useMemo(
+    () => [...(unOrganization?.nonMemberStates ?? [])].sort((leftOption, rightOption) => leftOption.stateName.localeCompare(rightOption.stateName)),
+    [unOrganization]
+  );
   const pendingRequests = useMemo(
     () => (unOrganization?.membershipRequests ?? []).filter((request) => request.status === 'pending'),
     [unOrganization]
@@ -21,7 +39,6 @@ function UnMembershipPanel({
     () => (unOrganization?.membershipRequests ?? []).filter((request) => request.status !== 'pending').slice(0, 6),
     [unOrganization]
   );
-  const activeMembersPreview = useMemo(() => memberStates.slice(0, 16), [memberStates]);
 
   const resolveEntityLabel = (stateOption) => formatUnEntityOptionLabel(stateOption) || stateOption.stateName;
 
@@ -38,36 +55,18 @@ function UnMembershipPanel({
   };
 
   return (
-    <section className="panel-card un-membership-card">
-      <div className="un-panel-header">
-        <h2>Clanstvo Ujedinjenih Nacija</h2>
-        <p className="muted-text">Prijem novih clanica i glasanje 50% + 1 glas svih aktivnih clanica.</p>
-      </div>
+    <section className="unv2-board-panel">
+      <header className="unv2-section-head">
+        <h3>Prijem novih clanica</h3>
+        <p className="muted-text">Novi kandidat ulazi u glasacku proceduru odmah po podnosenju zahteva.</p>
+      </header>
 
       {membershipError ? <p className="form-message error">{membershipError}</p> : null}
       {membershipMessage ? <p className="form-message success">{membershipMessage}</p> : null}
 
-      <section className="un-card-section">
-        <h3>Aktivne clanice</h3>
-        {memberStates.length > 0 ? (
-          <div className="un-chip-list">
-            {activeMembersPreview.map((member) => (
-              <span key={member.stateId} className="un-chip">
-                <span>{member.stateName}</span>
-                <span className={`un-type-badge ${member.isConfederation ? 'confederation' : 'state'}`}>
-                  {resolveUnEntityTypeLabel(member.isConfederation)}
-                </span>
-              </span>
-            ))}
-          </div>
-        ) : (
-          <p className="muted-text">UN jos nema aktivnih clanica.</p>
-        )}
-      </section>
-
-      <div className="un-inline-form">
+      <div className="unv2-action-row">
         <label>
-          Kandidat za UN
+          Kandidat
           <select value={candidateStateId} onChange={(event) => setCandidateStateId(event.target.value)}>
             <option value="">Izaberi drzavu ili konfederaciju</option>
             {nonMemberStates.map((stateOption) => (
@@ -77,88 +76,92 @@ function UnMembershipPanel({
             ))}
           </select>
         </label>
-        <button type="button" className="button primary" onClick={handleCreateRequest} disabled={isSubmittingMembershipAction}>
-          Podnesi zahtev
+        <button type="button" className="button primary" disabled={!candidateStateId || isSubmittingMembershipAction} onClick={handleCreateRequest}>
+          Pokreni prijem
         </button>
       </div>
 
-      <section className="un-request-list">
-        <h3>Aktivni zahtevi</h3>
+      <section className="unv2-data-block">
+        <h4>Aktivna glasanja</h4>
         {pendingRequests.length > 0 ? (
-          pendingRequests.map((request) => (
-            <article key={request.id} className="un-request-item">
-              <div className="un-request-main">
-                <div className="un-request-title">
-                  <strong>{request.stateName}</strong>
-                  <span className={`un-type-badge ${request.stateIsConfederation ? 'confederation' : 'state'}`}>
-                    {resolveUnEntityTypeLabel(request.stateIsConfederation)}
-                  </span>
-                </div>
-                <span className="muted-text">
-                  Trazenje: {formatUnInGameDate(request.requestedYear, request.requestedMonth)} | Za: {request.yesVotes} | Protiv:{' '}
-                  {request.noVotes}
-                </span>
-              </div>
-              <div className="un-request-actions">
-                <select
-                  value={voterByRequestId[request.id] ?? ''}
-                  onChange={(event) =>
-                    setVoterByRequestId((previous) => ({
-                      ...previous,
-                      [request.id]: event.target.value
-                    }))
-                  }
-                >
-                  <option value="">Glasaj kao...</option>
-                  {memberStates.map((memberOption) => (
-                    <option key={memberOption.stateId} value={memberOption.stateId}>
-                      {resolveEntityLabel(memberOption)}
-                    </option>
-                  ))}
-                </select>
-                <button
-                  type="button"
-                  className="button secondary"
-                  disabled={isSubmittingMembershipAction || !voterByRequestId[request.id]}
-                  onClick={() => onVoteMembershipRequest(request.id, Number(voterByRequestId[request.id]), 'yes')}
-                >
-                  Glas ZA
-                </button>
-                <button
-                  type="button"
-                  className="button ghost"
-                  disabled={isSubmittingMembershipAction || !voterByRequestId[request.id]}
-                  onClick={() => onVoteMembershipRequest(request.id, Number(voterByRequestId[request.id]), 'no')}
-                >
-                  Glas PROTIV
-                </button>
-              </div>
-            </article>
-          ))
+          <div className="unv2-card-list">
+            {pendingRequests.map((request) => {
+              const yesVotes = Number(request.yesVotes ?? 0);
+              const selectedVoterStateId = voterByRequestId[request.id] ?? '';
+
+              return (
+                <article key={request.id} className="unv2-card">
+                  <div className="unv2-card-head">
+                    <strong>{request.stateName}</strong>
+                    <span className={`un-type-badge ${request.stateIsConfederation ? 'confederation' : 'state'}`}>
+                      {resolveUnEntityTypeLabel(request.stateIsConfederation)}
+                    </span>
+                  </div>
+
+                  <p className="muted-text">
+                    Podneto: {formatUnInGameDate(request.requestedYear, request.requestedMonth)} | Za: {request.yesVotes} | Protiv: {request.noVotes}
+                  </p>
+
+                  <div className="un-progress-track">
+                    <span className="un-progress-fill" style={{ width: `${resolveVoteProgressPercent(yesVotes, requiredMajorityVotes)}%` }} />
+                  </div>
+
+                  <div className="unv2-vote-row">
+                    <select
+                      value={selectedVoterStateId}
+                      onChange={(event) =>
+                        setVoterByRequestId((previous) => ({
+                          ...previous,
+                          [request.id]: event.target.value
+                        }))
+                      }
+                    >
+                      <option value="">Glasaj kao...</option>
+                      {memberStates.map((memberOption) => (
+                        <option key={memberOption.stateId} value={memberOption.stateId}>
+                          {resolveEntityLabel(memberOption)}
+                        </option>
+                      ))}
+                    </select>
+                    <button
+                      type="button"
+                      className="button secondary"
+                      disabled={!selectedVoterStateId || isSubmittingMembershipAction}
+                      onClick={() => onVoteMembershipRequest(request.id, Number(selectedVoterStateId), 'yes')}
+                    >
+                      ZA
+                    </button>
+                    <button
+                      type="button"
+                      className="button ghost"
+                      disabled={!selectedVoterStateId || isSubmittingMembershipAction}
+                      onClick={() => onVoteMembershipRequest(request.id, Number(selectedVoterStateId), 'no')}
+                    >
+                      PROTIV
+                    </button>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
         ) : (
           <p className="muted-text">Nema aktivnih zahteva za prijem.</p>
         )}
       </section>
 
-      <section className="un-request-list">
-        <h3>Nedavne odluke</h3>
+      <section className="unv2-data-block">
+        <h4>Nedavne odluke</h4>
         {decidedRequests.length > 0 ? (
-          decidedRequests.map((request) => (
-            <article key={request.id} className="un-request-item decided">
-              <div className="un-request-main">
-                <div className="un-request-title">
-                  <strong>{request.stateName}</strong>
-                  <span className={`un-type-badge ${request.stateIsConfederation ? 'confederation' : 'state'}`}>
-                    {resolveUnEntityTypeLabel(request.stateIsConfederation)}
-                  </span>
-                </div>
-                <span className={`un-status-badge ${request.status}`}>{request.status === 'approved' ? 'Usvojeno' : 'Odbijeno'}</span>
-              </div>
-              <span className="muted-text">Razreseno: {formatUnInGameDate(request.resolvedYear, request.resolvedMonth)}</span>
-            </article>
-          ))
+          <div className="unv2-compact-list">
+            {decidedRequests.map((request) => (
+              <article key={request.id} className="unv2-compact-item">
+                <strong>{request.stateName}</strong>
+                <span className={`un-status-badge ${request.status}`}>{resolveUnMembershipStatusLabel(request.status)}</span>
+              </article>
+            ))}
+          </div>
         ) : (
-          <p className="muted-text">Nema zavrsenih zahteva.</p>
+          <p className="muted-text">Nema zavrsenih odluka.</p>
         )}
       </section>
     </section>
