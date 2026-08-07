@@ -1,4 +1,4 @@
-import { formatMarketListedDate } from '../utils/simulationMarketUi';
+import { formatMarketListedDate } from '../utils/simulationMarketHistoryUi';
 import { formatRoundedNumber } from '../utils/displayNumber';
 
 const marketColumns = [

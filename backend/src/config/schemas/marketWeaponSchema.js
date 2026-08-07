@@ -10,6 +10,9 @@ async function ensureMarketWeaponSchema(run, all) {
       health REAL NOT NULL CHECK (health > 0),
       price REAL NOT NULL CHECK (price > 0),
       sold_copies INTEGER NOT NULL DEFAULT 0 CHECK (sold_copies >= 0),
+      listing_source TEXT NOT NULL DEFAULT 'manual',
+      bot_family_key TEXT,
+      bot_version_index INTEGER,
       listed_year INTEGER,
       listed_month INTEGER,
       is_withdrawn INTEGER NOT NULL DEFAULT 0,
@@ -32,6 +35,9 @@ async function ensureMarketWeaponSchema(run, all) {
   const hasWithdrawnYearColumn = marketWeaponColumns.some((column) => column.name === 'withdrawn_year');
   const hasWithdrawnMonthColumn = marketWeaponColumns.some((column) => column.name === 'withdrawn_month');
   const hasWithdrawalReasonColumn = marketWeaponColumns.some((column) => column.name === 'withdrawal_reason');
+  const hasListingSourceColumn = marketWeaponColumns.some((column) => column.name === 'listing_source');
+  const hasBotFamilyKeyColumn = marketWeaponColumns.some((column) => column.name === 'bot_family_key');
+  const hasBotVersionIndexColumn = marketWeaponColumns.some((column) => column.name === 'bot_version_index');
 
   if (!hasSoldCopiesColumn) {
     await run(`
@@ -103,6 +109,27 @@ async function ensureMarketWeaponSchema(run, all) {
     `);
   }
 
+  if (!hasListingSourceColumn) {
+    await run(`
+      ALTER TABLE simulation_market_weapons
+      ADD COLUMN listing_source TEXT NOT NULL DEFAULT 'manual';
+    `);
+  }
+
+  if (!hasBotFamilyKeyColumn) {
+    await run(`
+      ALTER TABLE simulation_market_weapons
+      ADD COLUMN bot_family_key TEXT;
+    `);
+  }
+
+  if (!hasBotVersionIndexColumn) {
+    await run(`
+      ALTER TABLE simulation_market_weapons
+      ADD COLUMN bot_version_index INTEGER;
+    `);
+  }
+
   await run(`
     UPDATE simulation_market_weapons
     SET listed_year = COALESCE(
@@ -146,6 +173,11 @@ async function ensureMarketWeaponSchema(run, all) {
   await run(`
     CREATE INDEX IF NOT EXISTS idx_market_weapons_withdrawn_history
     ON simulation_market_weapons(simulation_id, is_withdrawn, withdrawn_year DESC, withdrawn_month DESC, id DESC);
+  `);
+
+  await run(`
+    CREATE INDEX IF NOT EXISTS idx_market_weapons_bot_family
+    ON simulation_market_weapons(simulation_id, listing_source, bot_family_key, bot_version_index);
   `);
 }
 

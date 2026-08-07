@@ -1,4 +1,4 @@
-import { resolveWeaponPoints } from './simulationMarketUi';
+import { resolveWeaponPoints } from './marketWeaponMetricsUi';
 
 function resolveAverageValue(min, max) {
   return Math.round((min + max) / 2);

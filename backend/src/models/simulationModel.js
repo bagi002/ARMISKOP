@@ -155,7 +155,8 @@ function normalizeSimulationRow(
   armies = [],
   stateBudgetTransfers = [],
   withdrawnMarketWeapons = [],
-  unOrganization = null
+  unOrganization = null,
+  marketBot = null
 ) {
   const stateCount = row.state_count !== undefined ? Number(row.state_count) : states.length;
   const armyCount = row.army_count !== undefined ? Number(row.army_count) : armies.length;
@@ -179,7 +180,8 @@ function normalizeSimulationRow(
     withdrawnMarketWeapons,
     armies,
     stateBudgetTransfers,
-    unOrganization
+    unOrganization,
+    marketBot
   };
 }
 

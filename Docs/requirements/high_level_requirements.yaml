@@ -45,7 +45,7 @@
 
 - id: REQ-005
   name: Kreiranje nove simulacije
-  status: In Review
+  status: Finished
   description: >
     Na stranici za kreiranje nove simulacije, korisnik treba da moze da:
     - Unese naziv simulacije
@@ -303,9 +303,9 @@
     dodatna ogranicenja
 
 
-  - id: REQ-022
+- id: REQ-022
   name: AI bot za upravljanje marketom naoruzanja
-  status: draft
+  status: In Review
   description: >
     AI bot treba da moze da se ukljuci i iskljuci na stranici markeeta naoruzanja
     AI bot trebad a upravlja naoruzanjem na maarketu i da u odgovarajucem vremenu automatski 
@@ -314,4 +314,3 @@
     naoruzanje razlicitih nivoa kvaliteta i razlicitih kategorija odrzavajuci market stabilnim i raznovrsnim
     Treba da psojeduje urezanu bazu imena i verzija za sve tipove an osnovu cega ce davati imena naoruzanju koje dodaje na market
 
-    

@@ -2,7 +2,7 @@ import {
   formatMarketListedDate,
   formatMarketWithdrawnDate,
   resolveMarketWithdrawalReasonLabel
-} from '../utils/simulationMarketUi';
+} from '../utils/simulationMarketHistoryUi';
 import { formatRoundedNumber } from '../utils/displayNumber';
 
 function SimulationMarketWithdrawnTable({ weapons }) {

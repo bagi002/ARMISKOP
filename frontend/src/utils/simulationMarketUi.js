@@ -1,4 +1,4 @@
-import { resolveCurrentMonthName } from './simulationDate';
+import { resolvePricePerPoint, resolveWeaponPoints } from './marketWeaponMetricsUi';
 
 const marketWeaponCategoryOptions = [
   {
@@ -89,25 +89,6 @@ function createEmptyMarketWeaponDraft() {
   };
 }
 
-function resolveMarketSortableValue(weapon, key) {
-  if (key === 'category') {
-    return weapon.categoryLabel ?? weapon.category;
-  }
-
-  if (key === 'listedAt') {
-    const listedYear = Number(weapon.listedYear ?? 0);
-    const listedMonth = Number(weapon.listedMonth ?? 0);
-
-    if (Number.isInteger(listedYear) && listedYear > 0 && Number.isInteger(listedMonth) && listedMonth >= 1 && listedMonth <= 12) {
-      return listedYear * 100 + listedMonth;
-    }
-
-    return Date.parse(weapon.listedAt ?? '') || 0;
-  }
-
-  return weapon[key];
-}
-
 function resolvePositiveNumber(value, label) {
   const numericValue = Number(value);
 
@@ -124,29 +105,6 @@ function validateRange(value, min, max, label) {
   }
 
   return '';
-}
-
-function resolveWeaponPoints(stats) {
-  const attack = Number(stats?.attack);
-  const defense = Number(stats?.defense);
-  const health = Number(stats?.health);
-
-  if (!Number.isFinite(attack) || !Number.isFinite(defense) || !Number.isFinite(health)) {
-    return Number.NaN;
-  }
-
-  return (attack + defense + health) / 3;
-}
-
-function resolvePricePerPoint(price, points) {
-  const normalizedPrice = Number(price);
-  const normalizedPoints = Number(points);
-
-  if (!Number.isFinite(normalizedPrice) || !Number.isFinite(normalizedPoints) || normalizedPoints <= 0) {
-    return Number.NaN;
-  }
-
-  return normalizedPrice / normalizedPoints;
 }
 
 function validateMarketWeaponDraft(draft) {
@@ -196,51 +154,12 @@ function validateMarketWeaponDraft(draft) {
   return '';
 }
 
-function formatMarketInGameDate(year, month) {
-  const normalizedYear = Number(year);
-  const normalizedMonth = Number(month);
-
-  if (!Number.isInteger(normalizedYear) || normalizedYear <= 0) {
-    return '-';
-  }
-
-  if (!Number.isInteger(normalizedMonth) || normalizedMonth < 1 || normalizedMonth > 12) {
-    return String(normalizedYear);
-  }
-
-  return `${resolveCurrentMonthName(normalizedMonth)} ${normalizedYear}.`;
-}
-
-function formatMarketListedDate(listedYear, listedMonth) {
-  return formatMarketInGameDate(listedYear, listedMonth);
-}
-
-function formatMarketWithdrawnDate(withdrawnYear, withdrawnMonth) {
-  return formatMarketInGameDate(withdrawnYear, withdrawnMonth);
-}
-
-function resolveMarketWithdrawalReasonLabel(reason) {
-  if (reason === 'manual') {
-    return 'Rucno povuceno';
-  }
-
-  if (reason === 'automatic') {
-    return 'Automatski povuceno';
-  }
-
-  return 'Povuceno';
-}
-
 export {
   createEmptyMarketWeaponDraft,
-  formatMarketListedDate,
-  formatMarketWithdrawnDate,
   initialMarketSortConfig,
   marketWeaponCategoryByValue,
   marketWeaponCategoryOptions,
   resolvePricePerPoint,
-  resolveMarketWithdrawalReasonLabel,
-  resolveMarketSortableValue,
   resolveWeaponPoints,
   validateMarketWeaponDraft
 };

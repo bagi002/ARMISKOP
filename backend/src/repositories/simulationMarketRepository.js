@@ -1,5 +1,6 @@
 import { all, run } from '../config/database.js';
 import { findSimulationById } from './simulationRepository.js';
+import { rememberManualMarketWeapon } from './simulationMarketBotLearningRepository.js';
 
 const MARKET_AUTO_WITHDRAW_THRESHOLD = 1;
 
@@ -37,7 +38,7 @@ async function createSimulationMarketWeapon(simulationId, payload) {
   await run('BEGIN TRANSACTION;');
 
   try {
-    await run(
+    const insertResult = await run(
       `
         INSERT INTO simulation_market_weapons (
           simulation_id,
@@ -65,6 +66,14 @@ async function createSimulationMarketWeapon(simulationId, payload) {
         listedMonth,
         payload.soldCopies
       ]
+    );
+
+    await rememberManualMarketWeapon(
+      simulationId,
+      Number(insertResult.lastID),
+      payload,
+      listedYear,
+      listedMonth
     );
 
     await run('COMMIT;');

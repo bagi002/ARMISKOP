@@ -1,6 +1,5 @@
 import { all } from '../config/database.js';
 import { normalizeArmyRow } from '../models/armyModel.js';
-import { normalizeMarketWeaponRow } from '../models/marketWeaponModel.js';
 import { normalizeStateBudgetTransferRow } from '../models/stateBudgetTransferModel.js';
 import {
   enrichStatesWithArmyStats,
@@ -9,6 +8,8 @@ import {
   normalizeStateRow
 } from '../models/simulationModel.js';
 import { getSimulationUnSnapshot } from './simulationUnReadRepository.js';
+import { getSimulationMarketBotSnapshot } from './simulationMarketBotRepository.js';
+import { listSimulationMarketWeaponSnapshots } from './simulationMarketReadRepository.js';
 import { listSimulationStateBudgetTransferRows } from './simulationStateBudgetTransferReadRepository.js';
 
 async function getSimulationById(simulationId) {
@@ -54,58 +55,7 @@ async function getSimulationById(simulationId) {
   const stateBudgetTransferRows = await listSimulationStateBudgetTransferRows(simulationId);
   const normalizedStates = stateRows.map(normalizeStateRow);
   const stateBudgetTransfers = stateBudgetTransferRows.map(normalizeStateBudgetTransferRow);
-  const activeMarketWeaponRows = await all(
-    `
-      SELECT
-        id,
-        simulation_id,
-        name,
-        category,
-        attack,
-        defense,
-        health,
-        price,
-        sold_copies,
-        listed_at,
-        listed_year,
-        listed_month,
-        is_withdrawn,
-        withdrawn_year,
-        withdrawn_month,
-        withdrawal_reason
-      FROM simulation_market_weapons
-      WHERE simulation_id = ? AND is_withdrawn = 0
-      ORDER BY listed_year DESC, listed_month DESC, id DESC;
-    `,
-    [simulationId]
-  );
-  const withdrawnMarketWeaponRows = await all(
-    `
-      SELECT
-        id,
-        simulation_id,
-        name,
-        category,
-        attack,
-        defense,
-        health,
-        price,
-        sold_copies,
-        listed_at,
-        listed_year,
-        listed_month,
-        is_withdrawn,
-        withdrawn_year,
-        withdrawn_month,
-        withdrawal_reason
-      FROM simulation_market_weapons
-      WHERE simulation_id = ? AND is_withdrawn = 1
-      ORDER BY withdrawn_year DESC, withdrawn_month DESC, id DESC;
-    `,
-    [simulationId]
-  );
-  const marketWeapons = activeMarketWeaponRows.map(normalizeMarketWeaponRow);
-  const withdrawnMarketWeapons = withdrawnMarketWeaponRows.map(normalizeMarketWeaponRow);
+  const { marketWeapons, withdrawnMarketWeapons } = await listSimulationMarketWeaponSnapshots(simulationId);
   const armyRows = await all(
     `
       SELECT
@@ -150,8 +100,18 @@ async function getSimulationById(simulationId) {
   const statesWithArmyStats = enrichStatesWithArmyStats(normalizedStates, armies);
   const states = enrichStatesWithConfederations(statesWithArmyStats, membershipRows);
   const unOrganization = await getSimulationUnSnapshot(simulationId);
+  const marketBot = await getSimulationMarketBotSnapshot(simulationId);
 
-  return normalizeSimulationRow(simulationRow, states, marketWeapons, armies, stateBudgetTransfers, withdrawnMarketWeapons, unOrganization);
+  return normalizeSimulationRow(
+    simulationRow,
+    states,
+    marketWeapons,
+    armies,
+    stateBudgetTransfers,
+    withdrawnMarketWeapons,
+    unOrganization,
+    marketBot
+  );
 }
 
 async function findSimulationById(simulationId) {

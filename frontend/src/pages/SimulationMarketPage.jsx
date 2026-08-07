@@ -1,8 +1,14 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { createSimulationMarketWeapon, fetchSimulationById, withdrawSimulationMarketWeapon } from '../api/simulationsApi';
+import {
+  createSimulationMarketWeapon,
+  fetchSimulationById,
+  withdrawSimulationMarketWeapon
+} from '../api/simulationsApi';
 import SimulationMarketView from '../components/SimulationMarketView';
-import { initialMarketSortConfig, resolveMarketSortableValue, validateMarketWeaponDraft } from '../utils/simulationMarketUi';
+import useSimulationMarketBot from '../hooks/useSimulationMarketBot';
+import { filterAndSortMarketWeapons } from '../utils/simulationMarketCatalogUi';
+import { initialMarketSortConfig, validateMarketWeaponDraft } from '../utils/simulationMarketUi';
 
 function SimulationMarketPage() {
   const { simulationId } = useParams();
@@ -18,6 +24,8 @@ function SimulationMarketPage() {
   const [withdrawingWeaponId, setWithdrawingWeaponId] = useState(null);
   const [withdrawError, setWithdrawError] = useState('');
   const [withdrawMessage, setWithdrawMessage] = useState('');
+  const { handleMarketBotToggle, isUpdatingMarketBot, marketBotError, marketBotMessage } =
+    useSimulationMarketBot(simulationId, simulation, setSimulation);
 
   useEffect(() => {
     let isActive = true;
@@ -48,33 +56,7 @@ function SimulationMarketPage() {
   }, [simulationId]);
 
   const visibleWeapons = useMemo(() => {
-    const marketWeapons = simulation?.marketWeapons ?? [];
-    const normalizedSearchTerm = searchTerm.trim().toLowerCase();
-
-    const searchFilteredWeapons = normalizedSearchTerm
-      ? marketWeapons.filter((weapon) => {
-          const searchableText = `${weapon.name} ${weapon.categoryLabel ?? weapon.category}`.toLowerCase();
-          return searchableText.includes(normalizedSearchTerm);
-        })
-      : marketWeapons;
-
-    const categoryFilteredWeapons =
-      categoryFilter === 'all'
-        ? searchFilteredWeapons
-        : searchFilteredWeapons.filter((weapon) => weapon.category === categoryFilter);
-
-    return [...categoryFilteredWeapons].sort((left, right) => {
-      const leftValue = resolveMarketSortableValue(left, sortConfig.key);
-      const rightValue = resolveMarketSortableValue(right, sortConfig.key);
-
-      if (typeof leftValue === 'string' || typeof rightValue === 'string') {
-        const comparison = String(leftValue ?? '').localeCompare(String(rightValue ?? ''), 'sr', { sensitivity: 'base' });
-        return sortConfig.direction === 'asc' ? comparison : -comparison;
-      }
-
-      const comparison = Number(leftValue ?? 0) - Number(rightValue ?? 0);
-      return sortConfig.direction === 'asc' ? comparison : -comparison;
-    });
+    return filterAndSortMarketWeapons(simulation?.marketWeapons ?? [], searchTerm, categoryFilter, sortConfig);
   }, [categoryFilter, searchTerm, simulation, sortConfig]);
 
   const handleSortChange = (columnKey) => {
@@ -181,6 +163,9 @@ function SimulationMarketPage() {
       withdrawingWeaponId={withdrawingWeaponId}
       withdrawError={withdrawError}
       withdrawMessage={withdrawMessage}
+      isUpdatingMarketBot={isUpdatingMarketBot}
+      marketBotError={marketBotError}
+      marketBotMessage={marketBotMessage}
       onSearchChange={setSearchTerm}
       onCategoryFilterChange={setCategoryFilter}
       onSortChange={handleSortChange}
@@ -190,6 +175,7 @@ function SimulationMarketPage() {
       }}
       onCloseCreate={closeCreateModal}
       onCreateSubmit={handleCreateSubmit}
+      onMarketBotToggle={handleMarketBotToggle}
       onWithdraw={handleWithdraw}
     />
   );

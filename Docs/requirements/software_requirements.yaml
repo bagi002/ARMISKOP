@@ -456,3 +456,69 @@
     UN trezor do zatvaranja kredita. UI na tabu Operacije mora omoguciti
     odobravanje MMF kredita, pregled aktivnih/zatvorenih kredita i istoriju
     nedavnih otplata.
+
+- id: REQ-SW-032
+  name: Kontrola i trajno stanje AI bota vojnog marketa
+  status: Finished
+  refines: REQ-022
+  description: >
+    Na stranici /simulations/:simulationId/market prikazati poseban panel za
+    AI bota sa jasnim statusom, datumom poslednjeg izvrsavanja i brojem poslednje
+    dodatih i povucenih stavki. Korisnik mora moci da ukljuci ili iskljuci bota
+    preko PATCH /api/simulations/:simulationId/market-bot. Izbor se trajno cuva
+    odvojeno za svaku simulaciju, podrazumevana vrednost je iskljuceno, a detalj
+    simulacije vraca trenutno stanje bota potrebno korisnickom interfejsu.
+
+- id: REQ-SW-033
+  name: Automatsko stabilizovanje i osvezavanje vojnog marketa
+  status: Finished
+  refines: REQ-022
+  description: >
+    Ako je AI bot ukljucen, u istoj transakciji svakog sledeceg poteza, nakon
+    degradacije marketa, automatski obraditi aktivni katalog. Bot mora povuci
+    naoruzanje staro najmanje 20 godina i odrzavati izmedju 2 i 5 aktivnih
+    stavki u svakoj od sest kategorija. Inicijalno popunjavanje do minimuma
+    izvrsava se odmah, dok redovno izdanje sme da se doda tek kada je od
+    prethodnog izdanja proslo najmanje 6 in-game meseci. Bot pri izboru daje
+    prednost dospelim naslednicima modela naucenih iz rucnih korisnickih unosa,
+    zatim dospelim porodicnim nadogradnjama, pa kategorijama i porodicama koje
+    su trenutno najmanje zastupljene. Kada kategorija dostigne maksimum, bot
+    povlaci odgovarajucu stariju bot stavku pre dodavanja novog izdanja.
+
+- id: REQ-SW-034
+  name: Realistican katalog porodica i vremensko verzionisanje naoruzanja
+  status: Finished
+  refines: REQ-022
+  description: >
+    AI market bot mora koristiti sirok, modularan i ugradjen katalog porodica
+    naoruzanja inspirisan stvarnim svetskim modelima za svih sest kategorija,
+    ukljucujuci porodice kao sto su F-16, MiG, Fantom, Abrams, Leopard,
+    Patriot i Apac. Prikazni nazivi moraju koristiti srpsku transkripciju ili
+    prevod kada postoji prirodan srpski oblik, uz zadrzavanje zvanicnih
+    alfanumerickih oznaka (na primer BM-13 Kacusa i F-4 Fantom II). Svaka
+    porodica mora imati uredjen niz prepoznatljivih
+    verzija i sopstveni profil performansi. Bot pri prvom pojavljivanju bira
+    pocetnu verziju, a sledecu verziju iste porodice moze objaviti tek nakon
+    najmanje 24 in-game meseca; naslednik mora imati naprednije parametre i
+    moze zameniti prethodnu aktivnu verziju. Bot-generisane stavke moraju u
+    bazi cuvati izvor, kljuc porodice i indeks verzije kako bi se nadogradnje,
+    povlacenja i buduce ciscenje mogli pouzdano razlikovati od rucnih stavki,
+    ali interfejs ne sme dodavati oznaku "AI izdanje" uz naziv naoruzanja.
+
+- id: REQ-SW-035
+  name: Ucenje market bota iz rucno dodatog naoruzanja
+  status: Finished
+  refines: REQ-022
+  description: >
+    Svako naoruzanje koje korisnik rucno doda na market mora se trajno sacuvati
+    kao izvor znanja odvojeno za konkretnu simulaciju, zajedno sa nazivom,
+    kategorijom, parametrima, cenom i in-game datumom ucenja. Ponovni rucni
+    unos istog normalizovanog naziva treba da osvezi postojece znanje umesto
+    stvaranja duplikata. Ukljuceni bot mora pri redovnom osvezavanju marketa
+    davati prednost dospelim naslednicima naucenih modela: prvu novu verziju
+    sme objaviti nakon najmanje 24 in-game meseca, a svaku narednu nakon jos
+    najmanje 24 meseca. Naslednik mora dobiti prepoznatljivo verzionisan naziv,
+    unapredjene ali kategorijski validne parametre i cenu zasnovanu na odnosu
+    cena/poen izvornog modela. Broj naucenih modela mora biti vidljiv u panelu
+    bota, dok izvor znanja i istorija njegove upotrebe moraju ostati trajno
+    sacuvani i nakon povlacenja market stavke.

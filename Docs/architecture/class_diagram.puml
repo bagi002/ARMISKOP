@@ -1,5 +1,5 @@
 @startuml Class Diagram
-title ARMISKOP - Class Diagram (Simulacije + Sledeci potez + Drzave/Konfederacije + Vojske + Struktura vojske + Modernizacija + Vojni Market + UN)
+title ARMISKOP - Class Diagram (Simulacije + Sledeci potez + Drzave/Konfederacije + Vojske + Struktura vojske + Modernizacija + Vojni Market + AI Market Bot + UN)
 
 class AppLayout {
   +renderBrandHeader()
@@ -195,6 +195,13 @@ class SimulationMarketPage {
   +handleWithdraw(weapon)
 }
 
+class UseSimulationMarketBotHook {
+  -isUpdatingMarketBot: boolean
+  -marketBotError: string
+  -marketBotMessage: string
+  +handleMarketBotToggle()
+}
+
 class SimulationUnPage {
   -simulationId: number
   -resolutionDraft: UnResolutionDraft
@@ -274,10 +281,18 @@ class SimulationArmiesView {
 }
 
 class SimulationMarketView {
+  +renderMarketBotPanel()
   +renderMarketTable()
   +renderWithdrawnHistoryTable()
   +renderCategoryFilter()
   +renderCreateModal()
+}
+
+class SimulationMarketBotPanel {
+  +renderStatus()
+  +renderLastRunSummary()
+  +renderLearnedWeaponCount()
+  +handleToggle()
 }
 
 class SimulationStatesTable {
@@ -387,6 +402,7 @@ class SimulationsApi {
   +fetchSimulationArmyById(simulationId, armyId)
   +createSimulationMarketWeapon(simulationId, payload)
   +withdrawSimulationMarketWeapon(simulationId, marketWeaponId)
+  +updateSimulationMarketBot(simulationId, payload)
 }
 
 class SimulationPayloads {
@@ -450,6 +466,7 @@ class SimulationArmyController {
 class SimulationMarketController {
   +createMarketWeapon(req, res)
   +withdrawMarketWeapon(req, res)
+  +updateMarketBot(req, res)
   -resolveStatusCode(message)
 }
 
@@ -541,6 +558,11 @@ class SimulationMarketService {
   +createSimulationMarketWeaponRecord(simulationIdValue, payload)
   +withdrawSimulationMarketWeaponRecord(simulationIdValue, marketWeaponIdValue)
   -normalizeWeaponPayload(payload)
+}
+
+class SimulationMarketBotService {
+  +updateSimulationMarketBotRecord(simulationIdValue, payload)
+  -normalizeEnabledFlag(payload)
 }
 
 class SimulationUnService {
@@ -655,6 +677,63 @@ class SimulationMarketRepository {
   -findMarketWeaponInSimulation(simulationId, marketWeaponId)
 }
 
+class SimulationMarketReadRepository {
+  +listSimulationMarketWeaponSnapshots(simulationId)
+}
+
+class SimulationMarketBotRepository {
+  +getSimulationMarketBotSnapshot(simulationId)
+  +updateSimulationMarketBotSetting(simulationId, isEnabled)
+  +saveSimulationMarketBotRun(simulationId, summary)
+}
+
+class SimulationMarketBotLearningRepository {
+  +rememberManualMarketWeapon(simulationId, marketWeaponId, payload, year, month)
+  +listLearnedMarketWeapons(simulationId)
+  +markLearnedMarketWeaponUsed(templateId, year, month)
+  +normalizeLearnedWeaponName(name)
+}
+
+class SimulationMarketBotMaintenanceRepository {
+  +runSimulationMarketBot(simulationId, currentYear, currentMonth)
+  -fillCategoryMinimums(context)
+  -resolveRegularRelease(context)
+  -isReleaseDue(lastRelease, currentDate)
+}
+
+class SimulationMarketBotReleasePlanner {
+  +buildLatestFamilyHistory(history)
+  +findDueLearnedRelease(context)
+  +findDueUpgrade(context)
+  +findNewFamilyRelease(context)
+  +isRegularReleaseDue(settings, year, month)
+  +selectNewFamily(context, category)
+}
+
+class SimulationMarketBotWeaponRepository {
+  +withdrawStaleWeapons(simulationId, year, month)
+  +listActiveMarketBotWeapons(simulationId)
+  +listMarketBotFamilyHistory(simulationId)
+  +withdrawMarketBotWeapon(simulationId, weaponId, year, month, reason)
+  +insertGeneratedMarketBotWeapon(simulationId, release, year, month)
+}
+
+class MarketBotCatalogModel {
+  +marketBotCategoryKeys: string[]
+  +listEligibleFamilies(category, year)
+  +createInitialFamilyRelease(category, familyKey, year)
+  +createFamilyUpgrade(category, familyKey, currentVersionIndex, year)
+  +createMarketBotWeapon(category, familyKey, versionIndex)
+  -resolveVersionPerformance(family, versionIndex)
+}
+
+class MarketBotLearningModel {
+  +createLearnedWeaponSuccessor(template)
+  +resolveSuccessorName(name, useCount)
+  +resolveImprovedStats(template, versionIndex)
+  +resolvePriceFromPointsRatio(template, stats)
+}
+
 class SimulationUnReadRepository {
   +getSimulationUnSnapshot(simulationId)
   +mapEntityTypeFlags(snapshot)
@@ -692,7 +771,7 @@ class SimulationUnTaxRepository {
 }
 
 class SimulationModel {
-  +normalizeSimulationRow(row, states, marketWeapons, armies, stateBudgetTransfers, withdrawnMarketWeapons, unOrganization)
+  +normalizeSimulationRow(row, states, marketWeapons, armies, stateBudgetTransfers, withdrawnMarketWeapons, unOrganization, marketBot)
   +normalizeStateRow(row)
   +enrichStatesWithConfederations(states, membershipRows)
   +enrichStatesWithArmyStats(states, armies)
@@ -759,12 +838,24 @@ class SimulationArmiesUiUtils {
 }
 
 class SimulationMarketUiUtils {
-  +resolveMarketSortableValue(weapon, key)
-  +resolveMarketWithdrawalReasonLabel(reason)
-  +resolveWeaponPoints(stats)
-  +resolvePricePerPoint(price, points)
   +validateMarketWeaponDraft(draft)
   +createEmptyMarketWeaponDraft()
+}
+
+class SimulationMarketCatalogUi {
+  +filterAndSortMarketWeapons(weapons, searchTerm, categoryFilter, sortConfig)
+  +resolveMarketSortableValue(weapon, key)
+}
+
+class SimulationMarketHistoryUi {
+  +formatMarketListedDate(year, month)
+  +formatMarketWithdrawnDate(year, month)
+  +resolveMarketWithdrawalReasonLabel(reason)
+}
+
+class MarketWeaponMetricsUi {
+  +resolveWeaponPoints(stats)
+  +resolvePricePerPoint(price, points)
 }
 
 class MarketWeaponModalUi {
@@ -803,6 +894,9 @@ class Database {
   +ensureSimulationStateSchema()
   +ensureConfederationMembershipSchema()
   +ensureMarketWeaponSchema()
+  +ensureMarketBotSchema()
+  +ensureMarketBotLearningSchema()
+  +synchronizeMarketBotCatalogNames()
   +ensureArmySchema()
   +ensureUnSchema()
   +run(query, params)
@@ -829,6 +923,7 @@ SimulationArmyDetailsPage --> UseSimulationArmyDetailsHook
 UseSimulationArmyDetailsHook --> SimulationArmyMutationHandlers
 SimulationArmyDetailsPage --> SimulationArmyDetailsView
 SimulationMarketPage --> SimulationMarketView
+SimulationMarketPage --> UseSimulationMarketBotHook
 SimulationUnPage --> SimulationUnView
 SimulationArmyDetailsView --> SimulationSidebar
 SimulationArmyDetailsView --> ArmyStructureTable
@@ -850,6 +945,7 @@ SimulationStatesView --> SimulationStatesTable
 SimulationArmiesView --> SimulationArmiesTable
 SimulationMarketView --> SimulationMarketTable
 SimulationMarketView --> SimulationMarketWithdrawnTable
+SimulationMarketView --> SimulationMarketBotPanel
 SimulationUnView --> UnAssemblyHall
 SimulationUnView --> UnMembershipPanel
 SimulationUnView --> UnResolutionForm
@@ -864,6 +960,7 @@ SimulationStatesView --> StateBudgetTransfersPanel
 SimulationArmiesView --> ArmyEditorModal
 SimulationMarketView --> MarketWeaponModal
 MarketWeaponModal --> MarketWeaponModalUi
+MarketWeaponModal --> MarketWeaponMetricsUi
 SimulationHomePage --> TopStatesPanel
 CreateSimulationPage --> StateFieldset
 StateFieldset --> ConfederationGeneratedMembersEditor
@@ -878,6 +975,11 @@ SimulationStatesView --> StateBudgetTransfersUiUtils
 SimulationStatesView --> StateDebtUiUtils
 SimulationArmiesPage --> SimulationArmiesUiUtils
 SimulationMarketPage --> SimulationMarketUiUtils
+SimulationMarketPage --> SimulationMarketCatalogUi
+SimulationMarketUiUtils --> MarketWeaponMetricsUi
+SimulationMarketTable --> SimulationMarketHistoryUi
+SimulationMarketWithdrawnTable --> SimulationMarketHistoryUi
+SimulationMarketBotPanel --> SimulationMarketHistoryUi
 SimulationUnPage --> SimulationUnUiUtils
 SimulationArmyDetailsView --> SimulationArmyDetailsUiUtils
 SimulationArmyMutationHandlers --> SimulationArmyDetailsUiUtils
@@ -891,6 +993,7 @@ SimulationArmiesPage --> SimulationsApi
 SimulationArmyDetailsPage --> SimulationsApi
 SimulationArmyMutationHandlers --> ArmyStructureApi
 SimulationMarketPage --> SimulationsApi
+UseSimulationMarketBotHook --> SimulationsApi
 SimulationUnPage --> SimulationUnApi
 SimulationsApi --> SimulationController
 SimulationsApi --> SimulationPayloads
@@ -906,6 +1009,7 @@ SimulationStateBudgetTransferController --> SimulationStateBudgetTransferService
 SimulationArmyController --> SimulationArmyService
 SimulationArmyController --> SimulationArmyStructureService
 SimulationMarketController --> SimulationMarketService
+SimulationMarketController --> SimulationMarketBotService
 SimulationUnController --> SimulationUnService
 SimulationController --> CorsPolicy
 SimulationService --> SimulationStatePayloadNormalizer
@@ -928,11 +1032,23 @@ SimulationTurnMutationsRepository --> SimulationTurnCreditMutationsRepository
 SimulationTurnMutationsRepository --> SimulationTurnUnImfLoanMutationsRepository
 SimulationTurnMutationsRepository --> SimulationUnTaxRepository
 SimulationTurnRepository --> SimulationMarketRepository
+SimulationTurnRepository --> SimulationMarketBotMaintenanceRepository
 SimulationMarketService --> SimulationMarketRepository
+SimulationMarketBotService --> SimulationMarketBotRepository
+SimulationMarketBotMaintenanceRepository --> SimulationMarketBotRepository
+SimulationMarketRepository --> SimulationMarketBotLearningRepository
+SimulationMarketBotMaintenanceRepository --> SimulationMarketBotLearningRepository
+SimulationMarketBotMaintenanceRepository --> MarketBotCatalogModel
+SimulationMarketBotMaintenanceRepository --> SimulationMarketBotWeaponRepository
+SimulationMarketBotMaintenanceRepository --> SimulationMarketBotReleasePlanner
+SimulationMarketBotReleasePlanner --> MarketBotCatalogModel
+SimulationMarketBotReleasePlanner --> MarketBotLearningModel
 SimulationRepository --> SimulationModel
 SimulationRepository --> StateBudgetTransferModel
 SimulationRepository --> SimulationStateBudgetTransferReadRepository
 SimulationRepository --> SimulationUnReadRepository
+SimulationRepository --> SimulationMarketBotRepository
+SimulationRepository --> SimulationMarketReadRepository
 SimulationRepository --> ArmyModel
 SimulationRepository --> MarketWeaponModel
 SimulationTurnRepository --> SimulationRepository
@@ -984,6 +1100,10 @@ SimulationArmyStructureWeaponPurchaseRepository --> Database
 SimulationArmyStructureWeaponMovementRepository --> Database
 SimulationArmyStructureWeaponModernizationRepository --> Database
 SimulationMarketRepository --> Database
+SimulationMarketBotRepository --> Database
+SimulationMarketBotLearningRepository --> Database
+SimulationMarketBotWeaponRepository --> Database
+SimulationMarketReadRepository --> Database
 SimulationUnReadRepository --> Database
 SimulationUnMembershipRepository --> Database
 SimulationUnResolutionRepository --> Database

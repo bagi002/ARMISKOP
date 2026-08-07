@@ -45,6 +45,8 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
       - starost do 10 godina: -2.5% (performanse + cena)
       - starost preko 10 do 20 godina: -5% (performanse + cena)
       - starost preko 20 godina: -10% (performanse + cena)
+    - kada je AI market bot ukljucen, povlaci zastarele stavke, balansira broj
+      aktivnih stavki po kategoriji i obradjuje vremenski plan novih izdanja
     - pomera datum simulacije za 3 meseca unapred
 - Racunanje poena (REQ-018):
   - poeni jedinice naoruzanja: `(ATK + DEF + HELTH) / 3`
@@ -112,6 +114,28 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   - automatsko kreiranje default grupe "Rezerva" tipa jedinica pri kreiranju svake vojske
   - backend model stackova podrzava REQ-014, REQ-017 i REQ-018
 - Stranica "Vojni market" (`/simulations/:simulationId/market`) sa:
+  - per-simulation AI market bot panelom za ukljucivanje/iskljucivanje i pregled
+    poslednjeg izvrsavanja, broja dodatih/povucenih stavki i broja modela
+    naucenih iz rucnih korisnickih unosa
+  - AI botom koji je podrazumevano iskljucen i, kada je ukljucen, radi pri
+    svakom sledecem potezu
+  - automatskim povlacenjem stavki starih najmanje 20 in-game godina
+  - stabilnim granicama od 2 do 5 aktivnih stavki u svakoj kategoriji, uz
+    trenutno inicijalno popunjavanje samo kada kategorija padne ispod minimuma
+  - redovnim novim izdanjem najranije nakon 6 in-game meseci
+  - naslednikom iste porodice najranije nakon 24 in-game meseca, uz povlacenje
+    prethodne aktivne verzije i naprednije parametre naslednika
+  - trajnim ucenjem iz svakog rucno dodatog naoruzanja u okviru konkretne
+    simulacije; ponovljeni naziv osvezava nauceni model, a bot nakon najmanje
+    24 in-game meseca moze objaviti njegovog verzionisanog i unapredjenog
+    naslednika uz zadrzan odnos cena/poen
+  - modularnim katalogom od 64 realno inspirisane porodice i vise od 250
+    verzija za svih sest kategorija (F-16, MiG, Fantom, Abrams, Leopard,
+    Patriot, Apac i druge), sa srpskim transkripcijama i prevodima prikaznih
+    naziva gde god postoji prirodan oblik (npr. BM-13 Kacusa)
+  - izborom porodica i verzija koje su dostupne u trenutnoj in-game godini,
+    kao i prioritetom najmanje zastupljenih kategorija
+  - trajnim source/family/version metapodacima bez dodatne oznake uz prikazni naziv
   - katalogom naoruzanja u tabelarnom prikazu
   - pretragom po nazivu i kategoriji
   - dodatnim filterom po kategoriji
@@ -221,6 +245,8 @@ Kalibrisane skale kategorija naoruzanja:
 - `POST /api/simulations/:simulationId/armies/:armyId/weapon-stacks/:stackId/modernize` - modernizacija stacka (+20% performanse, novo ime, max nivo 3, cena 30% originalne cene po jedinici)
 - `POST /api/simulations/:simulationId/armies/:armyId/weapon-stacks/:stackId/retire` - povlacenje stacka iz upotrebe
 - `POST /api/simulations/:simulationId/market-weapons` - dodavanje novog naoruzanja na vojni market simulacije
+- `PATCH /api/simulations/:simulationId/market-weapons/:marketWeaponId/withdraw` - rucno povlacenje stavke sa marketa
+- `PATCH /api/simulations/:simulationId/market-bot` - ukljucivanje ili iskljucivanje AI market bota za simulaciju
 - `POST /api/simulations/:simulationId/un/membership-requests` - zahtev drzave ili konfederacije za prijem u UN
 - `POST /api/simulations/:simulationId/un/membership-requests/:requestId/votes` - glas clanice o prijemu kandidata
 - `POST /api/simulations/:simulationId/un/resolutions` - kreiranje nove UN rezolucije
@@ -399,6 +425,14 @@ Primer payload-a za `POST /api/simulations/:simulationId/market-weapons`:
   "defense": 68,
   "health": 118,
   "price": 9800
+}
+```
+
+Primer payload-a za `PATCH /api/simulations/:simulationId/market-bot`:
+
+```json
+{
+  "isEnabled": true
 }
 ```
 

@@ -90,6 +90,11 @@ function normalizeMarketWeaponRow(row) {
     health: Number(row.health),
     price: Number(row.price),
     soldCopies: Number(row.sold_copies ?? 0),
+    listingSource: row.listing_source ?? 'manual',
+    botFamilyKey: row.bot_family_key ?? null,
+    botVersionIndex: row.bot_version_index === null || row.bot_version_index === undefined
+      ? null
+      : Number(row.bot_version_index),
     listedYear: row.listed_year === null || row.listed_year === undefined ? null : Number(row.listed_year),
     listedMonth: row.listed_month === null || row.listed_month === undefined ? null : Number(row.listed_month),
     isWithdrawn: Boolean(Number(row.is_withdrawn ?? 0)),

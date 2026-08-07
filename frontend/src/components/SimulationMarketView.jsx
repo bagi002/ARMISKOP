@@ -1,5 +1,6 @@
 import MarketWeaponModal from './MarketWeaponModal';
 import PageHero from './PageHero';
+import SimulationMarketBotPanel from './SimulationMarketBotPanel';
 import SimulationMarketTable from './SimulationMarketTable';
 import SimulationMarketWithdrawnTable from './SimulationMarketWithdrawnTable';
 import SimulationSidebar from './SimulationSidebar';
@@ -21,12 +22,16 @@ function SimulationMarketView({
   withdrawingWeaponId,
   withdrawError,
   withdrawMessage,
+  isUpdatingMarketBot,
+  marketBotError,
+  marketBotMessage,
   onSearchChange,
   onCategoryFilterChange,
   onSortChange,
   onOpenCreate,
   onCloseCreate,
   onCreateSubmit,
+  onMarketBotToggle,
   onWithdraw
 }) {
   return (
@@ -42,6 +47,14 @@ function SimulationMarketView({
               Kreiraj naoruzanje
             </button>
           }
+        />
+
+        <SimulationMarketBotPanel
+          marketBot={simulation.marketBot}
+          isUpdating={isUpdatingMarketBot}
+          errorMessage={marketBotError}
+          successMessage={marketBotMessage}
+          onToggle={onMarketBotToggle}
         />
 
         <section className="panel-card market-overview-card">

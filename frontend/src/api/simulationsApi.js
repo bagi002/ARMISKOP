@@ -149,6 +149,20 @@ export async function withdrawSimulationMarketWeapon(simulationId, marketWeaponI
       'Endpoint za povlacenje naoruzanja sa marketa nije dostupan (404). Proveri da li je backend restartovan na najnovijoj verziji.'
   });
 }
+export async function updateSimulationMarketBot(simulationId, isEnabled) {
+  const response = await fetch(`${API_BASE_URL}/simulations/${simulationId}/market-bot`, {
+    method: 'PATCH',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({ isEnabled })
+  });
+
+  return parseApiResponse(response, 'Doslo je do greske prilikom promene stanja AI market bota.', {
+    missingEndpointHint:
+      'Endpoint za AI market bot nije dostupan (404). Proveri da li je backend restartovan na najnovijoj verziji.'
+  });
+}
 export async function createSimulationArmy(simulationId, payload) {
   const response = await fetch(`${API_BASE_URL}/simulations/${simulationId}/armies`, {
     method: 'POST',

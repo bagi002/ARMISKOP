@@ -2,6 +2,11 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import sqlite3 from 'sqlite3';
 import { ensureArmySchema } from './schemas/armySchema.js';
+import {
+  ensureMarketBotLearningSchema,
+  ensureMarketBotSchema,
+  synchronizeMarketBotCatalogNames
+} from './schemas/marketBotSchema.js';
 import { ensureMarketWeaponSchema } from './schemas/marketWeaponSchema.js';
 import { ensureStateBudgetTransferSchema } from './schemas/stateBudgetTransferSchema.js';
 import { ensureUnSchema } from './schemas/unSchema.js';
@@ -150,6 +155,9 @@ async function initializeDatabase() {
   await ensureConfederationMembershipSchema();
   await ensureStateBudgetTransferSchema(run);
   await ensureMarketWeaponSchema(run, all);
+  await ensureMarketBotSchema(run, all);
+  await ensureMarketBotLearningSchema(run);
+  await synchronizeMarketBotCatalogNames(run, all);
   await ensureArmySchema(run, all);
   await ensureUnSchema(run, all);
 }

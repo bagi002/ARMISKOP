@@ -10,6 +10,7 @@
 @import './simulation-armies.css';
 @import './simulation-army-tree.css';
 @import './simulation-market.css';
+@import './simulation-market-bot.css';
 @import './simulation-un.css';
 @import './simulation-un-assembly.css';
 @import './simulation-un-panels.css';
