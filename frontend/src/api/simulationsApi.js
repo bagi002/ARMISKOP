@@ -1,6 +1,16 @@
+import {
+  normalizeArmyPayload,
+  normalizeCreateSimulationPayload,
+  normalizeMarketWeaponPayload,
+  normalizeSimulationStatePayload,
+  normalizeSimulationStateUpdatePayload,
+  normalizeStateBudgetTransferPayload
+} from './simulationPayloads';
+
 const runtimeHost = globalThis.location?.hostname ?? 'localhost';
 const runtimeApiUrl = `http://${runtimeHost}:3001/api`;
 const API_BASE_URL = import.meta.env.VITE_API_URL ?? runtimeApiUrl;
+
 async function parseApiResponse(response, fallbackMessage, options = {}) {
   const responseText = await response.text();
   let responseBody = null;
@@ -20,55 +30,35 @@ async function parseApiResponse(response, fallbackMessage, options = {}) {
   }
   return responseBody?.data;
 }
-function normalizeStatePayload(stateDraft) {
-  return {
-    name: stateDraft.name?.trim(),
-    startingBudgetEur: Number(stateDraft.startingBudgetEur),
-    territoryKm2: Number(stateDraft.territoryKm2)
-  };
-}
-function normalizeConfederationMemberPayload(memberDraft) {
-  return {
-    stateId: Number(memberDraft.stateId),
-    contributionPercent: Number(memberDraft.contributionPercent)
-  };
-}
-function normalizeArmyPayload(armyDraft) {
-  return {
-    name: armyDraft.name?.trim(),
-    stateId: Number(armyDraft.stateId)
-  };
-}
-function normalizeStateBudgetTransferPayload(transferDraft) {
-  return {
-    fromStateId: Number(transferDraft.fromStateId),
-    toStateId: Number(transferDraft.toStateId),
-    mode: transferDraft.mode,
-    amount: Number(transferDraft.amount),
-    interestPercent: Number(transferDraft.interestPercent),
-    installmentCount: Number(transferDraft.installmentCount)
-  };
-}
+
 export async function createSimulation(payload) {
-  const normalizedPayload = {
-    name: payload.name?.trim(),
-    startYear: Number(payload.startYear),
-    states: payload.states.map(normalizeStatePayload)
-  };
   const response = await fetch(`${API_BASE_URL}/simulations`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json'
     },
-    body: JSON.stringify(normalizedPayload)
+    body: JSON.stringify(normalizeCreateSimulationPayload(payload))
   });
 
   return parseApiResponse(response, 'Doslo je do greske prilikom cuvanja simulacije.');
 }
+
 export async function fetchSimulations() {
   const response = await fetch(`${API_BASE_URL}/simulations`);
   return parseApiResponse(response, 'Lista simulacija trenutno nije dostupna.');
 }
+
+export async function deleteSimulation(simulationId) {
+  const response = await fetch(`${API_BASE_URL}/simulations/${simulationId}`, {
+    method: 'DELETE'
+  });
+
+  return parseApiResponse(response, 'Doslo je do greske prilikom brisanja simulacije.', {
+    missingEndpointHint:
+      'Endpoint za brisanje simulacije nije dostupan (404). Proveri da li je backend restartovan na najnovijoj verziji.'
+  });
+}
+
 export async function fetchSimulationById(simulationId) {
   const response = await fetch(`${API_BASE_URL}/simulations/${simulationId}`);
   return parseApiResponse(response, 'Trazeni podaci simulacije nisu dostupni.');
@@ -84,18 +74,12 @@ export async function executeSimulationNextTurn(simulationId) {
   });
 }
 export async function createSimulationState(simulationId, payload) {
-  const normalizedPayload = {
-    name: payload.name?.trim(),
-    type: payload.type,
-    memberBudgets: (payload.memberBudgets ?? []).map(normalizeConfederationMemberPayload)
-  };
-
   const response = await fetch(`${API_BASE_URL}/simulations/${simulationId}/states`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json'
     },
-    body: JSON.stringify(normalizedPayload)
+    body: JSON.stringify(normalizeSimulationStatePayload(payload))
   });
 
   return parseApiResponse(response, 'Doslo je do greske prilikom kreiranja drzave.', {
@@ -104,17 +88,12 @@ export async function createSimulationState(simulationId, payload) {
   });
 }
 export async function updateSimulationState(simulationId, stateId, payload) {
-  const normalizedPayload = {
-    name: payload.name?.trim(),
-    memberBudgets: (payload.memberBudgets ?? []).map(normalizeConfederationMemberPayload)
-  };
-
   const response = await fetch(`${API_BASE_URL}/simulations/${simulationId}/states/${stateId}`, {
     method: 'PATCH',
     headers: {
       'Content-Type': 'application/json'
     },
-    body: JSON.stringify(normalizedPayload)
+    body: JSON.stringify(normalizeSimulationStateUpdatePayload(payload))
   });
 
   return parseApiResponse(response, 'Doslo je do greske prilikom izmene drzave.', {
@@ -147,21 +126,12 @@ export async function createSimulationStateBudgetTransfer(simulationId, payload)
   });
 }
 export async function createSimulationMarketWeapon(simulationId, payload) {
-  const normalizedPayload = {
-    name: payload.name?.trim(),
-    category: payload.category,
-    attack: Number(payload.attack),
-    defense: Number(payload.defense),
-    health: Number(payload.health),
-    price: Number(payload.price)
-  };
-
   const response = await fetch(`${API_BASE_URL}/simulations/${simulationId}/market-weapons`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json'
     },
-    body: JSON.stringify(normalizedPayload)
+    body: JSON.stringify(normalizeMarketWeaponPayload(payload))
   });
 
   return parseApiResponse(response, 'Doslo je do greske prilikom kreiranja naoruzanja.', {

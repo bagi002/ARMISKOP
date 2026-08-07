@@ -1,5 +1,6 @@
 import {
   createSimulationRecord,
+  deleteSimulationRecord,
   executeSimulationNextTurnRecord,
   getSimulationRecordById,
   listSimulationRecords
@@ -63,4 +64,17 @@ async function executeNextTurn(request, response) {
   }
 }
 
-export { createSimulation, executeNextTurn, getSimulation, listSimulations };
+async function deleteSimulation(request, response) {
+  try {
+    const deletedSimulation = await deleteSimulationRecord(request.params.simulationId);
+    response.status(200).json({
+      data: deletedSimulation
+    });
+  } catch (error) {
+    response.status(resolveSimulationStatusCode(error.message)).json({
+      message: error.message
+    });
+  }
+}
+
+export { createSimulation, deleteSimulation, executeNextTurn, getSimulation, listSimulations };

@@ -7,10 +7,12 @@ node "Frontend (React SPA)" as Frontend {
   component "Brand Header\n(ime igre)" as Header
   component "Wide Content Container\n(manji bocni prazni prostor)" as WideContainer
   component "Routing Layer" as Routing
+  component "Simulations List Page\n(lista sacuvanih simulacija + otvaranje + brisanje uz potvrdu)" as SimulationsListPage
+  component "Create Simulation Page\n(auto polja drzava bez dugmeta Dodaj + inicijalne konfederacije sa novim clanicama)" as CreateSimulationPage
   component "Simulation Home Page" as SimulationHome
   component "Next Turn Action\n(POST + loading/error)" as NextTurnAction
-  component "States Page\n(toolbar metrika + sortabilna tabela + poeni zaokruzeni na ceo broj + vojne kategorije + tag 'Konfederacija' + tag imena konfederacije kod clanica u istoj boji + tabela zaduzenja po drzavama)" as StatesPage
-  component "State Modal\n(kreiranje/uredjivanje/brisanje + pregled zaduzenja drzave i poverilaca)" as StateModal
+  component "States Page\n(toolbar metrika + sortabilna tabela + poeni zaokruzeni na ceo broj + vojne kategorije + tag 'Konfederacija' + tag imena konfederacije kod clanica u istoj boji + tabela zaduzenja po drzavama + konverzija drzave u konfederaciju)" as StatesPage
+  component "State Modal\n(kreiranje/uredjivanje/brisanje + pregled zaduzenja + podela teritorije obicne drzave u clanice konfederacije)" as StateModal
   component "State Budget Transfer Modal\n(bespovratno + kredit)" as StateBudgetTransferModal
   component "State Budget Transfers Panel\n(pregled aktivnih i zatvorenih kredita)" as StateBudgetTransfersPanel
   component "Armies Page\n(sortabilna tabela + poeni zaokruzeni na ceo broj + kreiranje vojske)" as ArmiesPage
@@ -51,12 +53,14 @@ node "Backend (Node.js + Express)" as Backend {
   component "Simulation Turn Credit Mutations Repository" as TurnCreditMutationsRepository
   component "Simulation Turn UN IMF Loan Mutations Repository" as TurnUnImfLoanMutationsRepository
   component "Simulation State Service" as StateService
+  component "Simulation State Payload Normalizer" as StatePayloadNormalizer
   component "Simulation State Budget Transfer Service" as StateBudgetTransferService
   component "Simulation Army Service" as ArmyService
   component "Simulation Army Structure Service" as ArmyStructureService
   component "Simulation Market Service" as MarketService
   component "Simulation UN Service" as UnService
   component "Simulation Repository" as SimulationRepository
+  component "Simulation Confederation Member Repository" as ConfederationMemberRepository
   component "Simulation State Repository" as StateRepository
   component "Simulation State Budget Transfer Repository" as StateBudgetTransferRepository
   component "Simulation State Budget Transfer Read Repository" as StateBudgetTransferReadRepository
@@ -94,6 +98,8 @@ WideContainer --> ArmyDetailsPage : Prosiren glavni prostor
 WideContainer --> MarketPage : Prosiren glavni prostor
 WideContainer --> UnPage : Prosiren glavni prostor
 Routing --> SimulationHome : /simulations/:id
+Routing --> SimulationsListPage : /simulations
+Routing --> CreateSimulationPage : /simulations/new
 Routing --> StatesPage : /simulations/:id/states
 Routing --> ArmiesPage : /simulations/:id/armies
 Routing --> ArmyDetailsPage : /simulations/:id/armies/:armyId
@@ -108,6 +114,7 @@ ArmyDetailsPage --> Sidebar : Aktivna stavka "Vojske"
 MarketPage --> Sidebar : Aktivna stavka "Vojni market"
 UnPage --> Sidebar : Aktivna stavka "UN"
 StatesPage --> StateModal : Kreiranje, uredjivanje i brisanje drzava
+StateModal --> StatesPage : Konverzija obicne drzave u konfederaciju sa novim clanicama
 StatesPage --> StateBudgetTransferModal : Kreiranje transfera budzeta (grant/kredit)
 StatesPage --> StateBudgetTransfersPanel : Pregled transfera/kredita + zbir zaduzenja po drzavama
 StatesPage --> StatesUiUtils : Sortiranje i validacija drafta
@@ -131,6 +138,8 @@ UnPage --> UnResolutionsPanel : Tab "Rezolucije" (glasanje + istorija)
 UnPage --> UnBudgetArmyPanel : Tab "Operacije" (trezor + vojske)
 UnPage --> UnUiUtils : Validacija nacrta + formatiranje statusa i progresa
 MarketModal --> MarketModalPricingUiUtils : Auto-racunanje cene iz poena + rucna korekcija
+SimulationsListPage --> ApiClient : GET simulations + DELETE simulation
+CreateSimulationPage --> ApiClient : POST simulation sa standardnim drzavama i inicijalnim konfederacijama
 SimulationHome --> ApiClient : GET simulation
 StatesPage --> ApiClient : GET + POST + PATCH + DELETE states + POST state-budget-transfers
 ArmiesPage --> ApiClient : GET simulation + POST armies
@@ -139,14 +148,15 @@ MarketPage --> ApiClient : GET simulation + POST market weapons + PATCH withdraw
 UnPage --> ApiClient : GET simulation + POST membership request + POST membership vote + POST resolution + POST resolution vote + POST transfer + POST UN army + POST IMF loan
 ApiClient --> CorsPolicy : OPTIONS origin check
 ApiClient --> Routes : /api/simulations/*
-Routes --> SimulationService : Citanje simulacija + sledeci potez
-Routes --> StateService : Kreiranje/izmena/brisanje drzava
+Routes --> SimulationService : Citanje/kreiranje/brisanje simulacija + sledeci potez
+Routes --> StateService : Kreiranje/izmena/brisanje drzava + konverzija u konfederaciju
 Routes --> StateBudgetTransferService : Transfer budzeta izmedju drzava
 Routes --> ArmyService : Kreiranje vojske + detalji vojske
 Routes --> ArmyStructureService : Grupe + stackovi + transfer/modernize/retire
 Routes --> MarketService : Kreiranje naoruzanja + rucno povlacenje + validacija opsega + validacija cena/poen
 Routes --> UnService : UN clanstvo + rezolucije + transferi + MMF krediti + UN vojske
-SimulationService --> SimulationRepository : Citanje simulacije
+SimulationService --> SimulationRepository : Citanje/kreiranje/brisanje simulacije
+SimulationService --> StatePayloadNormalizer : Normalizacija inicijalnih drzava i konfederacija
 SimulationService --> TurnRepository : Izvrsavanje sledeceg poteza
 TurnRepository --> TurnMutationsRepository : Primena mutacija poteza (budzet + degradacije)
 TurnMutationsRepository --> TurnDegradationRepository : Starosna degradacija naoruzanja po potezu
@@ -154,9 +164,12 @@ TurnMutationsRepository --> TurnCreditMutationsRepository : Obrada kreditnih rat
 TurnMutationsRepository --> TurnUnImfLoanMutationsRepository : Obrada MMF kreditnih rata ka UN trezoru
 TurnRepository --> MarketRepository : Automatsko povlacenje market stavki koje su degradirane ispod praga
 StateService --> StateRepository : Upis/brisanje + validacije clanstva + validacije uslova brisanja
+StateService --> StatePayloadNormalizer : Normalizacija clanica i konverzionih draftova
 StateBudgetTransferService --> StateBudgetTransferRepository : Transfer budzeta + kreditni plan rata
 StateBudgetTransferRepository --> StateSharedRepository : Provere simulacije i drzava transfera
-StateRepository --> StateSharedRepository : Provere simulacije/drzave + validacija clanica + uslovi brisanja
+StateRepository --> StateSharedRepository : Provere simulacije/drzave + validacija clanica + konverzija u konfederaciju + uslovi brisanja
+SimulationRepository --> ConfederationMemberRepository : Upis novokreiranih clanica inicijalne konfederacije
+StateRepository --> ConfederationMemberRepository : Provera i upis novih clanica pri konverziji
 ArmyService --> ArmyRepository : Upis vojske + citanje strukture
 ArmyStructureService --> ArmyStructureReadRepository : Ucitavanje hijerarhije vojske
 ArmyStructureService --> ArmyStructureGroupRepository : Kreiranje/izmena/brisanje grupa
@@ -199,13 +212,13 @@ ArmyStructureReadRepository --> ArmyMapper : Tree grupa + agregacije
 ArmyMapper --> ArmyStructureReadRepository : Normalizovan prikaz detalja vojske
 ArmyStructureReadRepository --> ArmyWeaponMapper : Normalizacija stackova + poena
 ArmyWeaponMapper --> ArmyStructureReadRepository : Normalizovani stackovi
-SimulationRepository --> DB : simulations + states + confederation_members + state_budget_transfers + market_weapons + armies + army_weapon_stacks + UN tabele + UN IMF tabele
+SimulationRepository --> DB : INSERT/DELETE simulations + states + confederation_members + state_budget_transfers + market_weapons + armies + army_weapon_stacks + UN tabele + UN IMF tabele
 TurnMutationsRepository --> DB : UPDATE states budget (2*teritorije) + transfer ka konfederaciji + obrada kreditnih rata + UN porez + MMF otplate
 TurnDegradationRepository --> DB : UPDATE army stackova i market (performanse + cena) po starosnim opsezima na svakom potezu
 TurnCreditMutationsRepository --> DB : SELECT aktivnih kredita + UPDATE budzeta duznika/poverioca + azuriranje statusa kredita
 TurnUnImfLoanMutationsRepository --> DB : SELECT aktivnih MMF kredita + UPDATE budzeta duznika + UPDATE UN treasury + INSERT rate + azuriranje statusa
 TurnRepository --> DB : UPDATE simulations(current_year/current_month)
-StateRepository --> DB : INSERT/UPDATE/DELETE states + clanice konfederacije
+StateRepository --> DB : INSERT/UPDATE/DELETE states + clanice konfederacije + nove clanice pri konverziji
 StateBudgetTransferRepository --> DB : INSERT transfer/kredit + UPDATE budzeta posiljaoca/primaoca
 StateBudgetTransferReadRepository --> DB : SELECT transfera i kreditnih stanja
 StateSharedRepository --> DB : SELECT simulacija/drzava/clanica + provere vojski i teritorija

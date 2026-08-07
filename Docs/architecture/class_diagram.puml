@@ -12,6 +12,7 @@ class HomePage {
 
 class SimulationsListPage {
   +loadSimulations()
+  +handleDeleteSimulation(simulation)
   +renderSimulationList()
 }
 
@@ -20,8 +21,9 @@ class CreateSimulationPage {
   -startYear: number
   -states: StateDraft[]
   +handleSubmit()
-  +handleAddState()
   +handleDeleteState()
+  +ensureTrailingStateDraft()
+  +renderAutomaticStateDrafts()
 }
 
 class SimulationHomePage {
@@ -310,8 +312,20 @@ class SimulationMarketWithdrawnTable {
 class StateEditorModal {
   +renderStateTypeSelector()
   +renderConfederationMembersEditor()
+  +renderConfederationConversionEditor()
   +submitStateDraft()
   +submitStateDelete()
+}
+
+class ConfederationGeneratedMembersEditor {
+  +renderGeneratedMemberRows()
+  +renderTerritoryTotalPreview()
+  +ensureTrailingMemberDraft()
+}
+
+class ConfederationMembersEditor {
+  +renderExistingMemberRows()
+  +addExistingMemberDraft()
 }
 
 class StateDebtSnapshot {
@@ -355,10 +369,13 @@ class TopStatesPanel {
 
 class StateFieldset {
   +renderStateInputs()
+  +renderStateTypeSelector()
+  +renderConfederationMemberDrafts()
 }
 
 class SimulationsApi {
   +createSimulation(payload)
+  +deleteSimulation(simulationId)
   +fetchSimulations()
   +fetchSimulationById(simulationId)
   +executeSimulationNextTurn(simulationId)
@@ -370,6 +387,12 @@ class SimulationsApi {
   +fetchSimulationArmyById(simulationId, armyId)
   +createSimulationMarketWeapon(simulationId, payload)
   +withdrawSimulationMarketWeapon(simulationId, marketWeaponId)
+}
+
+class SimulationPayloads {
+  +normalizeCreateSimulationPayload(payload)
+  +normalizeSimulationStateUpdatePayload(stateDraft)
+  +normalizeGeneratedMemberPayload(memberDraft)
 }
 
 class SimulationUnApi {
@@ -443,6 +466,7 @@ class SimulationUnController {
 
 class SimulationService {
   +createSimulationRecord(payload)
+  +deleteSimulationRecord(simulationIdValue)
   +listSimulationRecords()
   +executeSimulationNextTurnRecord(simulationIdValue)
   +getSimulationRecordById(simulationIdValue)
@@ -485,6 +509,13 @@ class SimulationStateService {
   -normalizeMemberBudgets(memberBudgets)
 }
 
+class SimulationStatePayloadNormalizer {
+  +normalizeCreateSimulationStateDraft(stateDraft, index)
+  +normalizeMemberBudgets(memberBudgets)
+  +normalizeNewConfederationMemberDrafts(memberDrafts, options)
+  +parsePositiveInteger(value, fieldLabel)
+}
+
 class SimulationStateBudgetTransferService {
   +createSimulationStateBudgetTransferRecord(simulationIdValue, payload)
   -normalizeTransferPayload(payload)
@@ -524,6 +555,7 @@ class SimulationUnService {
 
 class SimulationRepository {
   +createSimulation(payload)
+  +deleteSimulation(simulationId)
   +listSimulations()
   +findSimulationById(simulationId)
   -getSimulationById(id)
@@ -532,7 +564,13 @@ class SimulationRepository {
 class SimulationStateRepository {
   +createSimulationState(simulationId, payload)
   +updateSimulationState(simulationId, stateId, payload)
+  +convertStateToConfederation(simulationId, stateId, payload)
   +deleteSimulationState(simulationId, stateId)
+}
+
+class SimulationConfederationMemberRepository {
+  +ensureStateCanBecomeConfederation(simulationId, stateId)
+  +insertGeneratedConfederationMemberStates(simulationId, confederationStateId, memberStates)
 }
 
 class SimulationStateBudgetTransferRepository {
@@ -689,6 +727,19 @@ class SimulationStatesUiUtils {
   +resolveStatesSortableValue(state, key)
   +validateStateDraft(draft, options)
   +createEditStateDraft(state)
+  +validateStateConversionDraft(draft, editedState)
+}
+
+class SimulationCreationUiUtils {
+  +createEmptyCreationStateDraft()
+  +ensureTrailingCreationStateDraft(stateDrafts)
+  +resolveCreationStateDraftsForSubmit(stateDrafts)
+}
+
+class GeneratedConfederationMembersUiUtils {
+  +createEmptyGeneratedMemberDraft()
+  +ensureTrailingGeneratedMemberDraft(memberDrafts)
+  +filterGeneratedMemberDrafts(memberDrafts)
 }
 
 class StateBudgetTransfersUiUtils {
@@ -815,6 +866,13 @@ SimulationMarketView --> MarketWeaponModal
 MarketWeaponModal --> MarketWeaponModalUi
 SimulationHomePage --> TopStatesPanel
 CreateSimulationPage --> StateFieldset
+StateFieldset --> ConfederationGeneratedMembersEditor
+StateEditorModal --> ConfederationMembersEditor
+StateEditorModal --> ConfederationGeneratedMembersEditor
+ConfederationGeneratedMembersEditor --> GeneratedConfederationMembersUiUtils
+CreateSimulationPage --> SimulationCreationUiUtils
+SimulationCreationUiUtils --> GeneratedConfederationMembersUiUtils
+SimulationStatesUiUtils --> GeneratedConfederationMembersUiUtils
 SimulationStatesPage --> SimulationStatesUiUtils
 SimulationStatesView --> StateBudgetTransfersUiUtils
 SimulationStatesView --> StateDebtUiUtils
@@ -835,6 +893,7 @@ SimulationArmyMutationHandlers --> ArmyStructureApi
 SimulationMarketPage --> SimulationsApi
 SimulationUnPage --> SimulationUnApi
 SimulationsApi --> SimulationController
+SimulationsApi --> SimulationPayloads
 SimulationsApi --> SimulationStateController
 SimulationsApi --> SimulationStateBudgetTransferController
 SimulationsApi --> SimulationArmyController
@@ -849,6 +908,8 @@ SimulationArmyController --> SimulationArmyStructureService
 SimulationMarketController --> SimulationMarketService
 SimulationUnController --> SimulationUnService
 SimulationController --> CorsPolicy
+SimulationService --> SimulationStatePayloadNormalizer
+SimulationStateService --> SimulationStatePayloadNormalizer
 SimulationStateService --> SimulationStateRepository
 SimulationStateBudgetTransferService --> SimulationStateBudgetTransferRepository
 SimulationArmyService --> SimulationArmyRepository
@@ -885,6 +946,8 @@ SimulationTurnCreditMutationsRepository --> Database
 SimulationTurnUnImfLoanMutationsRepository --> Database
 SimulationStateRepository --> SimulationRepository
 SimulationStateRepository --> SimulationStateSharedRepository
+SimulationRepository --> SimulationConfederationMemberRepository
+SimulationStateRepository --> SimulationConfederationMemberRepository
 SimulationStateBudgetTransferRepository --> SimulationStateSharedRepository
 SimulationStateBudgetTransferRepository --> SimulationRepository
 SimulationStateBudgetTransferReadRepository --> Database

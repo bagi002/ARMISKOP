@@ -35,7 +35,7 @@
 
 - id: REQ-004
   name: Pocetna stranica
-  status: Finished
+  status: In Review
   description: >
     Pocetna stranica treba da sadrzi:
     - Naslov aplikacije
@@ -45,7 +45,7 @@
 
 - id: REQ-005
   name: Kreiranje nove simulacije
-  status: Finished
+  status: In Review
   description: >
     Na stranici za kreiranje nove simulacije, korisnik treba da moze da:
     - Unese naziv simulacije
@@ -126,7 +126,7 @@
 
 - id: REQ-010
   name: Stranica "Drzave u simulaciji"
-  status: In Review
+  status: In Progress
   description: >
     Na kartici "Drzave u simulaciji", korisnik treba da moze da vidi listu svih drzava u simulaciji sa sledecim informacijama:
     - Naziv drzave
@@ -155,7 +155,7 @@
 
 - id: REQ-011
   name: Drzava konfederacija
-  status: In Progress
+  status: In Review
   description: >
     Drzava konfederacija je drzava koja se sastoji od vise drzava koje su clanice konfederacije
     Drzava konfederacija ima svoj budzet 
@@ -282,7 +282,7 @@
 
 - id: REQ-021
   name: Rezolucije UN
-  status: In Review
+  status: In Progress
   description: >
     Svaka rezolucija Sadrzi naziv rezolucije i opis rezoolucije
     Sadrzi i broj rezolucije koji se automatski generise i povecava za 1 sa svakom novom rezolucijom krece od 1000
@@ -301,3 +301,17 @@
         - Povrsina teritorija koju drzava smije imati
     Svakka rezolucija ima ogranicanja koja uvjek vaze ali i ako je neki uslov ispunjen mogu vaziti i 
     dodatna ogranicenja
+
+
+  - id: REQ-022
+  name: AI bot za upravljanje marketom naoruzanja
+  status: draft
+  description: >
+    AI bot treba da moze da se ukljuci i iskljuci na stranici markeeta naoruzanja
+    AI bot trebad a upravlja naoruzanjem na maarketu i da u odgovarajucem vremenu automatski 
+    dodaje naoruzanje na market i uklanja ga sa marketa
+    Treba da vodi racuna o tome da naoruzanje koje je na marketu ne bude previse zastarjelo i da periodicno dodaje novo 
+    naoruzanje razlicitih nivoa kvaliteta i razlicitih kategorija odrzavajuci market stabilnim i raznovrsnim
+    Treba da psojeduje urezanu bazu imena i verzija za sve tipove an osnovu cega ce davati imena naoruzanju koje dodaje na market
+
+    

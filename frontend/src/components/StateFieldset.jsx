@@ -1,7 +1,11 @@
+import ConfederationGeneratedMembersEditor from './ConfederationGeneratedMembersEditor';
+
 function StateFieldset({ index, stateDraft, onChange, onDelete, canDelete }) {
   const updateField = (field, value) => {
     onChange(index, field, value);
   };
+
+  const isConfederation = stateDraft.type === 'confederation';
 
   return (
     <fieldset className="state-fieldset">
@@ -14,12 +18,19 @@ function StateFieldset({ index, stateDraft, onChange, onDelete, canDelete }) {
             value={stateDraft.name}
             onChange={(event) => updateField('name', event.target.value)}
             placeholder="npr. Federacija Sever"
-            required
           />
         </label>
 
         <label>
-          Pocetni budzet (EUR)
+          Tip drzave
+          <select value={stateDraft.type ?? 'standard'} onChange={(event) => updateField('type', event.target.value)}>
+            <option value="standard">Obicna drzava</option>
+            <option value="confederation">Konfederacija</option>
+          </select>
+        </label>
+
+        <label>
+          {isConfederation ? 'Pocetni budzet konfederacije (EUR)' : 'Pocetni budzet (EUR)'}
           <input
             type="number"
             min="0"
@@ -27,23 +38,33 @@ function StateFieldset({ index, stateDraft, onChange, onDelete, canDelete }) {
             value={stateDraft.startingBudgetEur}
             onChange={(event) => updateField('startingBudgetEur', event.target.value)}
             placeholder="npr. 150000.00"
-            required
           />
         </label>
 
-        <label>
-          Teritorija (km^2)
-          <input
-            type="number"
-            min="0"
-            step="1"
-            value={stateDraft.territoryKm2}
-            onChange={(event) => updateField('territoryKm2', event.target.value)}
-            placeholder="npr. 25000"
-            required
-          />
-        </label>
+        {!isConfederation ? (
+          <label>
+            Teritorija (km^2)
+            <input
+              type="number"
+              min="0"
+              step="1"
+              value={stateDraft.territoryKm2}
+              onChange={(event) => updateField('territoryKm2', event.target.value)}
+              placeholder="npr. 25000"
+            />
+          </label>
+        ) : null}
       </div>
+
+      {isConfederation ? (
+        <ConfederationGeneratedMembersEditor
+          memberDrafts={stateDraft.memberStates ?? []}
+          title="Clanice nove konfederacije"
+          description="Konfederacija je holding: njena teritorija se racuna kao zbir teritorija clanica."
+          onChange={(memberStates) => updateField('memberStates', memberStates)}
+        />
+      ) : null}
+
       <div className="fieldset-actions">
         <button type="button" className="button ghost" onClick={() => onDelete(index)} disabled={!canDelete}>
           Obrisi drzavu

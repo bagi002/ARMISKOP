@@ -39,5 +39,6 @@
 .summary-actions {
   margin-top: 0.8rem;
   display: flex;
+  gap: 0.55rem;
   justify-content: flex-end;
 }

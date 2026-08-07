@@ -1,0 +1,119 @@
+import {
+  calculateGeneratedMemberTerritoryTotal,
+  ensureTrailingGeneratedMemberDraft
+} from '../utils/generatedConfederationMembersUi';
+
+function ConfederationGeneratedMembersEditor({
+  memberDrafts,
+  title,
+  description,
+  territoryTarget = null,
+  onChange
+}) {
+  const rows = ensureTrailingGeneratedMemberDraft(memberDrafts ?? []);
+  const territoryTotal = calculateGeneratedMemberTerritoryTotal(rows);
+  const hasTerritoryTarget = Number.isFinite(Number(territoryTarget));
+  const territoryDifference = hasTerritoryTarget ? Number(territoryTarget) - territoryTotal : null;
+
+  const handleMemberChange = (index, field, value) => {
+    const updatedRows = rows.map((memberDraft, currentIndex) =>
+      currentIndex === index ? { ...memberDraft, [field]: value } : memberDraft
+    );
+
+    onChange(ensureTrailingGeneratedMemberDraft(updatedRows));
+  };
+
+  const handleDeleteMember = (index) => {
+    const updatedRows = rows.filter((_, currentIndex) => currentIndex !== index);
+    onChange(ensureTrailingGeneratedMemberDraft(updatedRows));
+  };
+
+  return (
+    <div className="generated-members-section">
+      <div className="generated-members-header">
+        <h3>{title}</h3>
+        <p className="muted-text">{description}</p>
+      </div>
+
+      {hasTerritoryTarget ? (
+        <div className="territory-split-preview">
+          <span>
+            Rasporedjeno: <strong>{territoryTotal.toLocaleString('sr-RS')} km^2</strong>
+          </span>
+          <span>
+            Cilj: <strong>{Number(territoryTarget).toLocaleString('sr-RS')} km^2</strong>
+          </span>
+          <span className={territoryDifference === 0 ? 'territory-balanced' : 'territory-unbalanced'}>
+            Razlika: <strong>{territoryDifference.toLocaleString('sr-RS')} km^2</strong>
+          </span>
+        </div>
+      ) : (
+        <p className="muted-text">
+          Ukupna teritorija clanica: <strong>{territoryTotal.toLocaleString('sr-RS')} km^2</strong>
+        </p>
+      )}
+
+      {rows.map((memberDraft, index) => (
+        <div className="generated-member-row" key={`generated-member-${index}`}>
+          <label>
+            Naziv clanice
+            <input
+              type="text"
+              value={memberDraft.name}
+              onChange={(event) => handleMemberChange(index, 'name', event.target.value)}
+              placeholder="npr. Severna oblast"
+            />
+          </label>
+
+          <label>
+            Pocetni budzet clanice (EUR)
+            <input
+              type="number"
+              min="0"
+              step="0.01"
+              value={memberDraft.startingBudgetEur}
+              onChange={(event) => handleMemberChange(index, 'startingBudgetEur', event.target.value)}
+              placeholder="npr. 50000"
+            />
+          </label>
+
+          <label>
+            Teritorija clanice (km^2)
+            <input
+              type="number"
+              min="0"
+              step="1"
+              value={memberDraft.territoryKm2}
+              onChange={(event) => handleMemberChange(index, 'territoryKm2', event.target.value)}
+              placeholder="npr. 12000"
+            />
+          </label>
+
+          <label>
+            Budzet ka konfederaciji (%)
+            <input
+              type="number"
+              min="0"
+              max="100"
+              step="0.01"
+              value={memberDraft.contributionPercent}
+              onChange={(event) => handleMemberChange(index, 'contributionPercent', event.target.value)}
+              placeholder="npr. 15"
+            />
+          </label>
+
+          <button
+            type="button"
+            className="button ghost member-delete-button"
+            onClick={() => handleDeleteMember(index)}
+            disabled={rows.length === 1}
+          >
+            Ukloni
+          </button>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export default ConfederationGeneratedMembersEditor;

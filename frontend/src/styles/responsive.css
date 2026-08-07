@@ -45,6 +45,10 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  .generated-member-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .army-modal-grid {
     grid-template-columns: 1fr;
   }

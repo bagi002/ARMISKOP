@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import PageHero from '../components/PageHero';
-import { fetchSimulations } from '../api/simulationsApi';
+import { deleteSimulation, fetchSimulations } from '../api/simulationsApi';
 
 function formatCreatedAt(createdAt) {
   if (!createdAt) {
@@ -21,6 +21,8 @@ function SimulationsListPage() {
   const [simulations, setSimulations] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
+  const [deleteError, setDeleteError] = useState('');
+  const [deletingSimulationId, setDeletingSimulationId] = useState(null);
 
   useEffect(() => {
     let isActive = true;
@@ -54,11 +56,32 @@ function SimulationsListPage() {
     };
   }, []);
 
+  const handleDeleteSimulation = async (simulation) => {
+    const isConfirmed = globalThis.confirm(
+      `Obrisi simulaciju "${simulation.name}"?\n\nOva akcija brise i sve povezane drzave, vojske, market i UN podatke.`
+    );
+
+    if (!isConfirmed) {
+      return;
+    }
+
+    try {
+      setDeleteError('');
+      setDeletingSimulationId(simulation.id);
+      await deleteSimulation(simulation.id);
+      setSimulations((previous) => previous.filter((entry) => entry.id !== simulation.id));
+    } catch (error) {
+      setDeleteError(error.message);
+    } finally {
+      setDeletingSimulationId(null);
+    }
+  };
+
   return (
     <>
       <PageHero
         title="Pregled postojecih simulacija"
-        description="Izaberi simulaciju i nastavi rad sa njenom pocetnom stranicom."
+        description="Izaberi simulaciju za nastavak rada ili obrisi stare zapise uz potvrdu."
       />
 
       <section className="simulation-list-section panel-card">
@@ -67,6 +90,7 @@ function SimulationsListPage() {
         {isLoading ? <p className="muted-text">Ucitavanje simulacija...</p> : null}
 
         {!isLoading && error ? <p className="form-message error">{error}</p> : null}
+        {!isLoading && deleteError ? <p className="form-message error">{deleteError}</p> : null}
 
         {!isLoading && !error && simulations.length === 0 ? (
           <div className="empty-state">
@@ -86,6 +110,14 @@ function SimulationsListPage() {
                 <p className="muted-text">Broj drzava: {simulation.stateCount ?? 0}</p>
                 <p className="muted-text">Kreirano: {formatCreatedAt(simulation.createdAt)}</p>
                 <div className="simulation-list-actions">
+                  <button
+                    type="button"
+                    className="button danger"
+                    onClick={() => handleDeleteSimulation(simulation)}
+                    disabled={deletingSimulationId === simulation.id}
+                  >
+                    {deletingSimulationId === simulation.id ? 'Brisanje...' : 'Obrisi'}
+                  </button>
                   <Link to={`/simulations/${simulation.id}`} className="button primary">
                     Otvori simulaciju
                   </Link>

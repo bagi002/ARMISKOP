@@ -1,5 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
-import { createEmptyMemberBudgetDraft, resolveInitialMemberBudgets } from '../utils/simulationStatesUi';
+import { filterGeneratedMemberDrafts } from '../utils/generatedConfederationMembersUi';
+import { resolveInitialConversionMembers, resolveInitialMemberBudgets } from '../utils/simulationStatesUi';
+import ConfederationGeneratedMembersEditor from './ConfederationGeneratedMembersEditor';
+import ConfederationMembersEditor from './ConfederationMembersEditor';
 import StateDebtSnapshot from './StateDebtSnapshot';
 
 function StateEditorModal({
@@ -18,7 +21,9 @@ function StateEditorModal({
   const [name, setName] = useState(initialDraft.name ?? '');
   const [type, setType] = useState(initialDraft.type ?? 'standard');
   const [memberBudgets, setMemberBudgets] = useState(() => resolveInitialMemberBudgets(initialDraft));
+  const [conversionMembers, setConversionMembers] = useState(() => resolveInitialConversionMembers(initialDraft));
   const serializedMemberBudgets = JSON.stringify(initialDraft.memberBudgets ?? []);
+  const serializedConversionMembers = JSON.stringify(initialDraft.conversionMembers ?? []);
 
   useEffect(() => {
     if (!isOpen) {
@@ -27,32 +32,20 @@ function StateEditorModal({
     setName(initialDraft.name ?? '');
     setType(initialDraft.type ?? 'standard');
     setMemberBudgets(resolveInitialMemberBudgets(initialDraft));
-  }, [initialDraft.name, initialDraft.type, isOpen, serializedMemberBudgets]);
+    setConversionMembers(resolveInitialConversionMembers(initialDraft));
+  }, [initialDraft.name, initialDraft.type, isOpen, serializedMemberBudgets, serializedConversionMembers]);
 
-  const isConfederation = useMemo(() => {
-    if (mode === 'edit') {
-      return initialDraft.type === 'confederation';
-    }
-    return type === 'confederation';
-  }, [initialDraft.type, mode, type]);
+  const isExistingConfederation = useMemo(
+    () => mode === 'edit' && initialDraft.type === 'confederation',
+    [initialDraft.type, mode]
+  );
+  const canConvertToConfederation = mode === 'edit' && initialDraft.type === 'standard';
+  const usesExistingMembersEditor = (mode === 'create' && type === 'confederation') || isExistingConfederation;
+  const usesConversionEditor = canConvertToConfederation && type === 'confederation';
 
   const submitLabel = mode === 'create' ? 'Kreiraj drzavu' : 'Sacuvaj izmene';
   const modalTitle = mode === 'create' ? 'Kreiraj drzavu' : 'Uredi drzavu';
   const isBusy = isSaving || isDeleting;
-
-  const handleMemberChange = (index, field, value) => {
-    setMemberBudgets((previous) =>
-      previous.map((entry, currentIndex) => (currentIndex !== index ? entry : { ...entry, [field]: value }))
-    );
-  };
-
-  const handleAddMember = () => {
-    setMemberBudgets((previous) => [...previous, createEmptyMemberBudgetDraft()]);
-  };
-
-  const handleDeleteMember = (index) => {
-    setMemberBudgets((previous) => previous.filter((_, currentIndex) => currentIndex !== index));
-  };
 
   const handleSubmit = (event) => {
     event.preventDefault();
@@ -62,11 +55,18 @@ function StateEditorModal({
         stateId: Number(entry.stateId),
         contributionPercent: Number(entry.contributionPercent)
       }));
+    const normalizedConversionMembers = filterGeneratedMemberDrafts(conversionMembers).map((entry) => ({
+      name: entry.name.trim(),
+      startingBudgetEur: Number(entry.startingBudgetEur),
+      territoryKm2: Number(entry.territoryKm2),
+      contributionPercent: Number(entry.contributionPercent)
+    }));
 
     onSubmit({
       name: name.trim(),
       type,
-      memberBudgets: normalizedMembers
+      memberBudgets: usesExistingMembersEditor ? normalizedMembers : [],
+      conversionMembers: usesConversionEditor ? normalizedConversionMembers : []
     });
   };
 
@@ -103,76 +103,43 @@ function StateEditorModal({
               />
             </label>
 
-            {mode === 'create' ? (
+            {mode === 'create' || canConvertToConfederation ? (
               <label>
                 Tip drzave
                 <select value={type} onChange={(event) => setType(event.target.value)}>
                   <option value="standard">Obicna drzava</option>
-                  <option value="confederation">Konfederacija</option>
+                  <option value="confederation">
+                    {canConvertToConfederation ? 'Pretvori u konfederaciju' : 'Konfederacija'}
+                  </option>
                 </select>
               </label>
             ) : (
               <label>
                 Tip drzave
-                <input type="text" value={isConfederation ? 'Konfederacija' : 'Obicna drzava'} readOnly />
+                <input type="text" value={isExistingConfederation ? 'Konfederacija' : 'Obicna drzava'} readOnly />
               </label>
             )}
           </div>
 
           {mode === 'edit' ? <StateDebtSnapshot debtSummary={debtSummary} /> : null}
 
-          {isConfederation ? (
-            <div className="members-editor-section">
-              <div className="members-editor-header">
-                <h3>Clanice konfederacije i procenat budzeta po potezu</h3>
-                <button type="button" className="button secondary" onClick={handleAddMember} disabled={isBusy}>
-                  Dodaj clanicu
-                </button>
-              </div>
+          {usesExistingMembersEditor ? (
+            <ConfederationMembersEditor
+              memberBudgets={memberBudgets}
+              availableMemberStates={availableMemberStates}
+              isBusy={isBusy}
+              onChange={setMemberBudgets}
+            />
+          ) : null}
 
-              {memberBudgets.length === 0 ? <p className="muted-text">Konfederacija trenutno nema clanice.</p> : null}
-
-              {memberBudgets.map((memberDraft, index) => (
-                <div className="member-budget-row" key={`member-${index}`}>
-                  <label>
-                    Drzava clanica
-                    <select
-                      value={memberDraft.stateId}
-                      onChange={(event) => handleMemberChange(index, 'stateId', event.target.value)}
-                    >
-                      <option value="">Izaberi drzavu</option>
-                      {availableMemberStates.map((state) => (
-                        <option key={state.id} value={state.id}>
-                          {state.name}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-
-                  <label>
-                    Budzet ka konfederaciji po potezu (%)
-                    <input
-                      type="number"
-                      min="0"
-                      max="100"
-                      step="0.01"
-                      value={memberDraft.contributionPercent}
-                      onChange={(event) => handleMemberChange(index, 'contributionPercent', event.target.value)}
-                      required
-                    />
-                  </label>
-
-                  <button
-                    type="button"
-                    className="button ghost member-delete-button"
-                    onClick={() => handleDeleteMember(index)}
-                    disabled={isBusy}
-                  >
-                    Ukloni
-                  </button>
-                </div>
-              ))}
-            </div>
+          {usesConversionEditor ? (
+            <ConfederationGeneratedMembersEditor
+              memberDrafts={conversionMembers}
+              title="Podela teritorije na clanice konfederacije"
+              description="Unesi clanice nove konfederacije. Cim popunis jednu clanicu, pojavice se sledeci prazan red."
+              territoryTarget={initialDraft.territoryKm2 ?? 0}
+              onChange={setConversionMembers}
+            />
           ) : null}
 
           {errorMessage ? <p className="form-message error">{errorMessage}</p> : null}

@@ -23,6 +23,7 @@ participant "Simulation UN Page" as UnPage
 participant "Simulations API Client" as ApiClient
 participant "Backend API" as Backend
 participant "Simulation Service" as SimulationService
+participant "Simulation Repository" as SimulationRepository
 participant "Simulation Turn Repository" as TurnRepository
 participant "Simulation State Service" as StateService
 participant "State Budget Transfer Service" as StateBudgetTransferService
@@ -48,20 +49,36 @@ DB --> SimulationService: Lista simulacija
 SimulationService --> Backend: Simulacije sa stateCount + armyCount
 Backend --> ApiClient: 200 OK + data
 ApiClient --> ListPage: Rezultat
-ListPage --> User: Prikaz liste i dugme "Otvori simulaciju"
+ListPage --> User: Prikaz liste sa dugmadima "Otvori simulaciju" i "Obrisi"
+
+User -> ListPage: Klik na "Obrisi" i potvrda brisanja
+ListPage -> ApiClient: deleteSimulation(id)
+ApiClient -> Backend: DELETE /api/simulations/{id}
+Backend -> SimulationService: deleteSimulationRecord(simulationId)
+SimulationService -> SimulationRepository: deleteSimulation(simulationId)
+SimulationRepository -> DB: DELETE simulations + cascade povezanih podataka
+DB --> SimulationRepository: Potvrda brisanja
+SimulationRepository --> SimulationService: Obrisani ID simulacije
+SimulationService --> Backend: Obrisana simulacija
+Backend --> ApiClient: 200 OK + data(id)
+ApiClient --> ListPage: Potvrda brisanja
+ListPage --> User: Lista bez obrisane simulacije
 
 User -> HomePage: Klik na "Kreiraj novu simulaciju"
 HomePage -> Router: Navigacija ka /simulations/new
 Router -> CreatePage: Render forme
-User -> CreatePage: Unosi naziv, godinu i drzave
+User -> CreatePage: Unosi naziv, godinu i drzave; novo polje se automatski pojavljuje kada je prethodno popunjeno
+User -> CreatePage: Opcionalno bira tip "Konfederacija" i unosi novokreirane clanice sa teritorijama i procentima
 User -> CreatePage: Klik na "Kreiraj simulaciju"
 CreatePage -> ApiClient: createSimulation(payload)
 ApiClient -> Backend: OPTIONS /api/simulations (CORS preflight)
 Backend --> ApiClient: Access-Control-Allow-Origin
 ApiClient -> Backend: POST /api/simulations
 Backend -> SimulationService: createSimulationRecord(payload)
-SimulationService -> DB: INSERT simulations + simulation_states
-DB --> SimulationService: Potvrda cuvanja
+SimulationService -> SimulationRepository: createSimulation(payload)
+SimulationRepository -> DB: INSERT simulations + standard states + confederation holding states + generated members
+DB --> SimulationRepository: Potvrda cuvanja
+SimulationRepository --> SimulationService: Kreirana simulacija
 SimulationService --> Backend: Kreirana simulacija
 Backend --> ApiClient: 201 Created + data(id)
 ApiClient --> CreatePage: Kreirana simulacija
@@ -121,6 +138,20 @@ DB --> StateService: Azurirano stanje simulacije
 StateService --> Backend: Azurirana simulacija
 Backend --> ApiClient: 201 Created + data
 ApiClient --> StatesPage: Azurirana tabela
+
+User -> StatesPage: Klik na obicnu drzavu i bira "Pretvori u konfederaciju"
+StatesPage -> StateModal: Otvaranje menija podele teritorije
+User -> StateModal: Unosi nove clanice, njihove teritorije i procente budzeta
+StateModal -> StatesPage: Potvrda konverzije
+StatesPage -> ApiClient: updateSimulationState(id, stateId, conversionPayload)
+ApiClient -> Backend: PATCH /api/simulations/{id}/states/{stateId}
+Backend -> StateService: updateSimulationStateRecord(simulationId, stateId, payload)
+StateService -> DB: Validacija da drzava nije clanica druge konfederacije + zbir teritorija clanica
+StateService -> DB: UPDATE state u konfederaciju + INSERT novokreirane clanice + INSERT clanstva
+DB --> StateService: Potvrda konverzije
+StateService --> Backend: Azurirana simulacija
+Backend --> ApiClient: 200 OK + data
+ApiClient --> StatesPage: Azurirana tabela sa novom konfederacijom i clanicama
 
 User -> StatesPage: Klik na "Transfer budzeta"
 StatesPage -> StateModal: Otvaranje modala transfera (bespovratno/kredit)

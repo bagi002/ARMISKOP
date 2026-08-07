@@ -1,39 +1,11 @@
-import { createSimulation, findSimulationById, listSimulations } from '../repositories/simulationRepository.js';
+import {
+  createSimulation,
+  deleteSimulation,
+  findSimulationById,
+  listSimulations
+} from '../repositories/simulationRepository.js';
 import { executeSimulationNextTurn } from '../repositories/simulationTurnRepository.js';
-
-function resolveBudgetValue(stateDraft) {
-  if (stateDraft.startingBudgetEur !== undefined) {
-    return Number(stateDraft.startingBudgetEur);
-  }
-
-  return Number(stateDraft.startingBudget);
-}
-
-function resolveTerritoryValue(stateDraft) {
-  if (stateDraft.territoryKm2 !== undefined) {
-    return Number(stateDraft.territoryKm2);
-  }
-
-  return Number(stateDraft.territories);
-}
-
-function validateStateDraft(stateDraft, index) {
-  const stateNumber = index + 1;
-  const budgetEur = resolveBudgetValue(stateDraft);
-  const territoryKm2 = resolveTerritoryValue(stateDraft);
-
-  if (!stateDraft.name || stateDraft.name.trim() === '') {
-    throw new Error(`Drzava #${stateNumber} mora imati naziv.`);
-  }
-
-  if (!Number.isFinite(budgetEur) || budgetEur < 0) {
-    throw new Error(`Drzava #${stateNumber} ima neispravan pocetni budzet u EUR.`);
-  }
-
-  if (!Number.isInteger(territoryKm2) || territoryKm2 < 0) {
-    throw new Error(`Drzava #${stateNumber} ima neispravnu teritoriju u km^2.`);
-  }
-}
+import { normalizeCreateSimulationStateDraft, parsePositiveInteger } from './simulationStatePayload.js';
 
 function normalizeCreateSimulationPayload(payload) {
   if (!payload || typeof payload !== 'object') {
@@ -52,15 +24,7 @@ function normalizeCreateSimulationPayload(payload) {
     throw new Error('Potrebno je uneti bar jednu drzavu.');
   }
 
-  const normalizedStates = payload.states.map((stateDraft, index) => {
-    validateStateDraft(stateDraft, index);
-
-    return {
-      name: stateDraft.name.trim(),
-      startingBudgetEur: resolveBudgetValue(stateDraft),
-      territoryKm2: resolveTerritoryValue(stateDraft)
-    };
-  });
+  const normalizedStates = payload.states.map(normalizeCreateSimulationStateDraft);
 
   return {
     name: payload.name.trim(),
@@ -75,17 +39,20 @@ async function createSimulationRecord(payload) {
 }
 
 function parseSimulationId(value) {
-  const simulationId = Number(value);
-
-  if (!Number.isInteger(simulationId) || simulationId <= 0) {
-    throw new Error('ID simulacije mora biti pozitivan ceo broj.');
-  }
-
-  return simulationId;
+  return parsePositiveInteger(value, 'ID simulacije');
 }
 
 async function listSimulationRecords() {
   return listSimulations();
+}
+
+async function deleteSimulationRecord(simulationIdValue) {
+  const simulationId = parseSimulationId(simulationIdValue);
+  await deleteSimulation(simulationId);
+
+  return {
+    id: simulationId
+  };
 }
 
 async function getSimulationRecordById(simulationIdValue) {
@@ -104,4 +71,10 @@ async function executeSimulationNextTurnRecord(simulationIdValue) {
   return executeSimulationNextTurn(simulationId);
 }
 
-export { createSimulationRecord, executeSimulationNextTurnRecord, getSimulationRecordById, listSimulationRecords };
+export {
+  createSimulationRecord,
+  deleteSimulationRecord,
+  executeSimulationNextTurnRecord,
+  getSimulationRecordById,
+  listSimulationRecords
+};

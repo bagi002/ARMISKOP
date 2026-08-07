@@ -1,4 +1,8 @@
 import { run } from '../config/database.js';
+import {
+  ensureStateCanBecomeConfederation,
+  insertGeneratedConfederationMemberStates
+} from './simulationConfederationMemberRepository.js';
 import { findSimulationById } from './simulationRepository.js';
 import {
   ensureSimulationExists,
@@ -6,6 +10,41 @@ import {
   getStateInSimulation,
   replaceConfederationMembers
 } from './simulationStateSharedRepository.js';
+
+function resolveStateType(stateRow) {
+  return Boolean(Number(stateRow.is_confederation)) ? 'confederation' : 'standard';
+}
+
+function validateTerritorySplit(stateRow, conversionMembers) {
+  const sourceTerritory = Number(stateRow.territories ?? 0);
+  const memberTerritoryTotal = conversionMembers.reduce((total, member) => total + member.territoryKm2, 0);
+
+  if (memberTerritoryTotal !== sourceTerritory) {
+    throw new Error(
+      `Zbir teritorija clanica (${memberTerritoryTotal} km^2) mora biti jednak teritoriji drzave "${stateRow.name}" (${sourceTerritory} km^2).`
+    );
+  }
+}
+
+async function convertStateToConfederation(simulationId, stateRow, payload) {
+  if (payload.conversionMembers.length === 0) {
+    throw new Error('Za pretvaranje drzave u konfederaciju mora biti uneta najmanje jedna nova clanica.');
+  }
+
+  await ensureStateCanBecomeConfederation(simulationId, stateRow.id);
+  validateTerritorySplit(stateRow, payload.conversionMembers);
+
+  await run(
+    `
+      UPDATE simulation_states
+      SET name = ?, is_confederation = 1, territories = 0
+      WHERE simulation_id = ? AND id = ?;
+    `,
+    [payload.name, simulationId, stateRow.id]
+  );
+
+  await insertGeneratedConfederationMemberStates(simulationId, stateRow.id, payload.conversionMembers);
+}
 
 async function createSimulationState(simulationId, payload) {
   await ensureSimulationExists(simulationId);
@@ -45,18 +84,31 @@ async function updateSimulationState(simulationId, stateId, payload) {
       throw new Error('Drzava nije pronadjena u ovoj simulaciji.');
     }
 
-    await run(
-      `
-        UPDATE simulation_states
-        SET name = ?
-        WHERE simulation_id = ? AND id = ?;
-      `,
-      [payload.name, simulationId, stateId]
-    );
+    const currentType = resolveStateType(stateRow);
+    const requestedType = payload.type ?? currentType;
 
-    const isConfederation = Boolean(Number(stateRow.is_confederation));
+    if (currentType === 'confederation' && requestedType === 'standard') {
+      throw new Error('Konfederacija ne moze biti vracena u obicnu drzavu.');
+    }
 
-    if (isConfederation) {
+    if (currentType === 'standard' && requestedType === 'confederation') {
+      await convertStateToConfederation(simulationId, stateRow, payload);
+    } else {
+      if (payload.conversionMembers.length > 0) {
+        throw new Error('Nove clanice se mogu kreirati samo pri pretvaranju obicne drzave u konfederaciju.');
+      }
+
+      await run(
+        `
+          UPDATE simulation_states
+          SET name = ?
+          WHERE simulation_id = ? AND id = ?;
+        `,
+        [payload.name, simulationId, stateId]
+      );
+    }
+
+    if (currentType === 'confederation') {
       await replaceConfederationMembers(simulationId, stateId, payload.memberBudgets);
     } else if (payload.memberBudgets.length > 0) {
       throw new Error('Obicna drzava ne moze imati clanice konfederacije.');

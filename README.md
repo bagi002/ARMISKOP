@@ -12,11 +12,11 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
 - Stranica za kreiranje simulacije
   - naziv simulacije
   - pocetna godina
-  - dinamicno dodavanje drzava
-  - unos budzeta po drzavi u EUR
-  - unos teritorije po drzavi u km^2 (1 km^2 = 1 jedinica)
+  - automatsko dodavanje narednog polja za drzavu cim je prethodna drzava popunjena
+  - unos obicne drzave sa budzetom u EUR i teritorijom u km^2 (1 km^2 = 1 jedinica)
+  - unos konfederacije vec pri kreiranju simulacije, sa novokreiranim clanicama, njihovim budzetima, teritorijama i procentom budzeta ka konfederaciji
 - Automatsko preusmeravanje posle kreiranja na pocetnu stranicu nove simulacije
-- Stranica pregleda sacuvanih simulacija sa otvaranjem konkretne simulacije
+- Stranica pregleda sacuvanih simulacija sa otvaranjem i brisanjem konkretne simulacije uz potvrdu
 - Pocetna stranica simulacije sa:
   - nazivom simulacije
   - trenutnim mesecom i godinom u igri
@@ -72,6 +72,7 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   - opcijom "Obrisi drzavu" u edit modalu
   - brisanjem dozvoljenim samo ako drzava nema vojske i nema teritorije
   - za konfederacije: dodavanje/uklanjanje clanica i procenat budzeta po potezu za svaku clanicu
+  - pretvaranjem postojece obicne drzave u konfederaciju kroz podelu njene teritorije na novokreirane clanice
   - pravilom da jedna drzava ne moze biti clanica dve konfederacije
 - Stranica "Vojske" (`/simulations/:simulationId/armies`) sa:
   - tabelarnim prikazom svih vojski u simulaciji
@@ -165,9 +166,10 @@ Kalibrisane skale kategorija naoruzanja:
 - Prosiren sadrzajni kontejner (manji levi/desni prazni prostor u odnosu na prethodno stanje)
 - Zaglavlje aplikacije sa samo imenom igre (blago redizajnirano)
 - API endpoint za cuvanje simulacije i drzava u SQLite bazu
+- API endpoint za brisanje cele simulacije sa povezanim podacima
 - API endpoint za detalje simulacije po ID-u
 - API endpoint za dodavanje drzave ili konfederacije u postojecu simulaciju
-- API endpoint za izmenu naziva drzave i clanica konfederacije
+- API endpoint za izmenu naziva drzave, clanica konfederacije i konverziju obicne drzave u konfederaciju
 - API endpoint za dodavanje vojske u postojecu simulaciju
 - API endpoint za detalje konkretne vojske
 - API endpoint-i za UN clanstvo, UN rezolucije, transfere ka UN, MMF kredite i kreiranje UN vojske
@@ -204,8 +206,9 @@ Kalibrisane skale kategorija naoruzanja:
 - `GET /api/simulations/:simulationId` - detalji simulacije (drzave, vojske i market)
 - `POST /api/simulations/:simulationId/next-turn` - izvrsavanje sledeceg poteza (budzet, degradacija i datum)
 - `POST /api/simulations` - kreiranje simulacije
+- `DELETE /api/simulations/:simulationId` - brisanje simulacije i povezanih podataka
 - `POST /api/simulations/:simulationId/states` - dodavanje nove drzave (obicna ili konfederacija)
-- `PATCH /api/simulations/:simulationId/states/:stateId` - izmena postojece drzave
+- `PATCH /api/simulations/:simulationId/states/:stateId` - izmena postojece drzave ili konverzija obicne drzave u konfederaciju
 - `DELETE /api/simulations/:simulationId/states/:stateId` - brisanje drzave (samo bez vojski i bez teritorije)
 - `POST /api/simulations/:simulationId/state-budget-transfers` - transfer budzeta izmedju drzava (grant ili kredit)
 - `POST /api/simulations/:simulationId/armies` - dodavanje nove vojske
@@ -242,6 +245,25 @@ Primer payload-a za `POST /api/simulations`:
       "name": "Drzava B",
       "startingBudgetEur": 95000,
       "territoryKm2": 11
+    },
+    {
+      "name": "Konfederacija C",
+      "type": "confederation",
+      "startingBudgetEur": 200000,
+      "memberStates": [
+        {
+          "name": "Clanica C1",
+          "startingBudgetEur": 60000,
+          "territoryKm2": 7,
+          "contributionPercent": 12
+        },
+        {
+          "name": "Clanica C2",
+          "startingBudgetEur": 70000,
+          "territoryKm2": 9,
+          "contributionPercent": 15
+        }
+      ]
     }
   ]
 }
@@ -271,6 +293,31 @@ Primer payload-a za `PATCH /api/simulations/:simulationId/states/:stateId`:
   ]
 }
 ```
+
+Primer payload-a za `PATCH /api/simulations/:simulationId/states/:stateId` (pretvaranje obicne drzave u konfederaciju):
+
+```json
+{
+  "name": "Savezna Drzava A",
+  "type": "confederation",
+  "conversionMembers": [
+    {
+      "name": "Clanica A1",
+      "startingBudgetEur": 0,
+      "territoryKm2": 6,
+      "contributionPercent": 10
+    },
+    {
+      "name": "Clanica A2",
+      "startingBudgetEur": 0,
+      "territoryKm2": 8,
+      "contributionPercent": 15
+    }
+  ]
+}
+```
+
+Napomena: kod konverzije zbir `territoryKm2` svih `conversionMembers` mora biti jednak teritoriji drzave pre konverzije.
 
 Primer payload-a za `POST /api/simulations/:simulationId/armies`:
 
@@ -403,5 +450,6 @@ Primer payload-a za `POST /api/simulations/:simulationId/un/imf-loans`:
 ```
 
 ## Napomena
-- Status relevantnih requirements je azuriran na `In Review`.
-- Potreban je ljudski pregled high-level i softverskih requirements implementacije.
+- Izvrsen je staticki review requirements implementacije bez pokretanja build-a ili aplikacije.
+- Potpuno implementirani SW requirements su postavljeni na `Finished`; `REQ-SW-027` ostaje `In Review` zbog nepotpune semantike UN uslova za konfederacije.
+- Nepotpuni HL requirements `REQ-010` i `REQ-021` vraceni su na `In Progress`; ostali pregledani HL requirements ostaju `In Review`.

@@ -1,5 +1,11 @@
 import { Router } from 'express';
-import { createSimulation, executeNextTurn, getSimulation, listSimulations } from '../controllers/simulationController.js';
+import {
+  createSimulation,
+  deleteSimulation,
+  executeNextTurn,
+  getSimulation,
+  listSimulations
+} from '../controllers/simulationController.js';
 import {
   createArmy,
   createArmyGroup,
@@ -28,6 +34,7 @@ const simulationRoutes = Router();
 
 simulationRoutes.get('/', listSimulations);
 simulationRoutes.post('/', createSimulation);
+simulationRoutes.delete('/:simulationId', deleteSimulation);
 simulationRoutes.post('/:simulationId/next-turn', executeNextTurn);
 simulationRoutes.post('/:simulationId/states', createState);
 simulationRoutes.patch('/:simulationId/states/:stateId', updateState);

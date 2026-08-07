@@ -31,9 +31,14 @@
   refines: REQ-005
   description: >
     Implementirati stranicu za kreiranje simulacije sa unosom naziva,
-    pocetne godine i dinamicnim unosom drzava (naziv, budzet u EUR, teritorija u km^2),
-    gde je 1 km^2 jedna jedinica teritorije,
-    kao i slanje podataka prema backend API-ju.
+    pocetne godine i automatskim dinamicnim unosom drzava bez posebnog dugmeta
+    "Dodaj drzavu": cim je tekuca drzava kompletno popunjena, UI prikazuje
+    naredno prazno polje. Obicna drzava ima naziv, budzet u EUR i teritoriju
+    u km^2, gde je 1 km^2 jedna jedinica teritorije. Konfederaciju je moguce
+    definisati vec pri kreiranju simulacije unosom naziva i budzeta holding
+    drzave, kao i clanica konfederacije sa njihovim nazivom, pocetnim budzetom,
+    teritorijom i procentom budzeta koji daju konfederaciji po potezu.
+    Slanje podataka ide prema backend API-ju bez praznih nacrta drzava.
 
 - id: REQ-SW-005
   name: API i cuvanje simulacije u SQLite bazi
@@ -42,7 +47,10 @@
   description: >
     Implementirati backend rute, servis i repozitorijum za validaciju i cuvanje
     simulacije i njenih drzava u SQLite bazu podataka uz semantiku:
-    budzet u evrima i teritorija u km^2.
+    budzet u evrima i teritorija u km^2. API mora podrzati i inicijalno
+    kreiranje konfederacije sa novokreiranim clanicama, pri cemu je
+    konfederacija holding drzava bez sopstvene teritorije, a teritorija se
+    dobija kao zbir teritorija njenih clanica.
 
 - id: REQ-SW-006
   name: CORS podrska za lokalnu mrezu
@@ -68,7 +76,10 @@
   refines: REQ-004
   description: >
     Implementirati stranicu pregleda postojecih simulacija sa listom sacuvanih
-    zapisa, brojem drzava i akcijom za otvaranje pocetne stranice izabrane simulacije.
+    zapisa, brojem drzava, akcijom za otvaranje pocetne stranice izabrane
+    simulacije i akcijom za brisanje postojece simulacije uz potvrdu korisnika.
+    Backend mora obezbediti DELETE /api/simulations/:simulationId i obrisati
+    povezane podatke simulacije preko relacija u bazi.
 
 - id: REQ-SW-009
   name: API detalja simulacije za pocetnu tablu
@@ -82,7 +93,7 @@
 
 - id: REQ-SW-010
   name: Pocetna stranica simulacije sa top pregledima i menijem
-  status: In Review
+  status: Finished
   refines: REQ-006
   description: >
     Implementirati frontend pocetnu stranicu simulacije koja prikazuje naziv,
@@ -98,7 +109,7 @@
 
 - id: REQ-SW-011
   name: Stranica "Drzave u simulaciji" sa tabelom i modalnim uredjivanjem
-  status: In Review
+  status: Finished
   refines: REQ-010
   description: >
     Implementirati stranicu /simulations/:simulationId/states sa dugmetom
@@ -118,11 +129,13 @@
     vojski (toolbar metrika + tabela istog stila). Dodavanje nove obicne
     drzave tokom simulacije kreira zapis sa podrazumevanim vrednostima
     budzeta 0, teritorije 0 km^2 i poena 0. Kolona poena u tabeli drzava treba
-    da prikazuje vrednost zaokruzenu na ceo broj.
+    da prikazuje vrednost zaokruzenu na ceo broj. Postojeca obicna drzava u
+    edit modalu mora imati posebnu opciju "Pretvori u konfederaciju", koja
+    otvara meni za podelu njene postojece teritorije na novokreirane clanice.
 
 - id: REQ-SW-012
   name: Konfederacije i pravila clanstva drzava
-  status: In Review
+  status: Finished
   refines: REQ-011
   description: >
     Prosiriti backend model simulacije tako da podrzi konfederacije i njihove
@@ -133,10 +146,15 @@
     clanica druge konfederacije. Tokom obrade sledeceg poteza konfederacija mora
     dobiti od svake clanice tacno procenat budzeta koji je ta clanica dobila u
     tom potezu na osnovu teritorija (ne procenat ukupnog budzeta clanice).
+    Postojeca obicna drzava moze se pretvoriti u konfederaciju samo ako nije
+    clanica druge konfederacije; backend tada zadrzava njen budzet i vojske na
+    holding konfederaciji, postavlja njenu sopstvenu teritoriju na 0 i kreira
+    nove obicne drzave clanice ciji zbir teritorija mora tacno odgovarati
+    teritoriji drzave pre konverzije.
 
 - id: REQ-SW-013
   name: Stranica "Vojni market" kao katalog naoruzanja
-  status: In Review
+  status: Finished
   refines: REQ-015
   description: >
     Implementirati stranicu /simulations/:simulationId/market sa tabelarnim
@@ -153,7 +171,7 @@
 
 - id: REQ-SW-014
   name: Modalno kreiranje novog naoruzanja sa validacijama kategorije
-  status: In Review
+  status: Finished
   refines: REQ-016
   description: >
     Implementirati dugme "Kreiraj naoruzanje" koje otvara modal na stranici
@@ -170,7 +188,7 @@
 
 - id: REQ-SW-015
   name: Stranica "Vojske" sa listom, sortiranjem i kreiranjem vojske
-  status: In Review
+  status: Finished
   refines: REQ-012
   description: >
     Implementirati stranicu /simulations/:simulationId/armies sa tabelarnim
@@ -184,7 +202,7 @@
 
 - id: REQ-SW-016
   name: Podloga za stranicu konkretne vojske
-  status: In Review
+  status: Finished
   refines: REQ-013
   description: >
     Uvesti osnovni model za organizaciju vojske kroz tabelu grupa i endpoint
@@ -197,7 +215,7 @@
 
 - id: REQ-SW-017
   name: Kompletna struktura vojske sa grupama, stackovima i transferima unutar vojske
-  status: In Review
+  status: Finished
   refines: REQ-013
   description: >
     Prosiriti model vojske tabelom stackova naoruzanja, API operacijama i UI
@@ -235,7 +253,7 @@
 
 - id: REQ-SW-018
   name: Raspodela naoruzanja pri kupovini i transferu ka holding grupama
-  status: In Review
+  status: Finished
   refines: REQ-013
   description: >
     Holding grupe ne smeju dobijati direktne stackove kroz kupovinu i transfer.
@@ -262,7 +280,7 @@
 
 - id: REQ-SW-020
   name: Sledeci potez simulacije kroz API i UI akciju
-  status: In Review
+  status: Finished
   refines: REQ-007
   description: >
     Implementirati backend endpoint POST /api/simulations/:simulationId/next-turn
@@ -287,7 +305,7 @@
 
 - id: REQ-SW-022
   name: Modernizacija kupljenog naoruzanja u strukturi vojske
-  status: In Review
+  status: Finished
   refines: REQ-017
   description: >
     Implementirati modernizaciju postojeceg stacka kupljenog naoruzanja kroz
@@ -308,7 +326,7 @@
 
 - id: REQ-SW-023
   name: Prikaz godine kupovine za stackove naoruzanja
-  status: In Review
+  status: Finished
   refines: REQ-009
   description: >
     Na stranici detalja vojske u tabeli konkretnog naoruzanja prikazati godinu
@@ -318,7 +336,7 @@
 
 - id: REQ-SW-024
   name: Starosna degradacija naoruzanja po potezu
-  status: In Review
+  status: Finished
   refines: REQ-009
   description: >
     Sledeci potez mora da primeni starosno uslovljenu degradaciju po potezu.
@@ -332,7 +350,7 @@
 
 - id: REQ-SW-025
   name: Medjudrzavni transfer budzeta (bespovratno i kredit)
-  status: In Review
+  status: Finished
   refines: REQ-010
   description: >
     Na stranici /simulations/:simulationId/states omoguciti transfer budzeta
@@ -350,7 +368,7 @@
 
 - id: REQ-SW-026
   name: UN modul clanstva, budzeta i vojske
-  status: In Review
+  status: Finished
   refines: REQ-020
   description: >
     Implementirati UN modul na ruti /simulations/:simulationId/un sa
@@ -386,7 +404,7 @@
 
 - id: REQ-SW-028
   name: Prikaz poena po jedinici i ukupno po tipu naoruzanja u detalju grupe
-  status: In Review
+  status: Finished
   refines: REQ-013
   description: >
     Na stranici detalja vojske, u tabeli konkretnog naoruzanja za posmatranu
@@ -398,7 +416,7 @@
 
 - id: REQ-SW-029
   name: Refaktorisani UN komandni centar i tok rada
-  status: In Review
+  status: Finished
   refines: REQ-020
   description: >
     Potpuno refaktorisati stranicu /simulations/:simulationId/un kao komandni
@@ -414,7 +432,7 @@
 
 - id: REQ-SW-030
   name: Kalibracija kategorija naoruzanja prema ceni po poenu
-  status: In Review
+  status: Finished
   refines: REQ-008
   description: >
     Uvesti nove skale ATK/DEF/HELTH/CENA za svih 6 kategorija naoruzanja tako
@@ -426,7 +444,7 @@
 
 - id: REQ-SW-031
   name: MMF kreditni mehanizam u okviru UN modula
-  status: In Review
+  status: Finished
   refines: REQ-020
   description: >
     Uvesti MMF (medjunarodni monetarni fond) kao operativni podsistem UN

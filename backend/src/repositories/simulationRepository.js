@@ -1,4 +1,5 @@
 import { run } from '../config/database.js';
+import { insertGeneratedConfederationMemberStates } from './simulationConfederationMemberRepository.js';
 import { findSimulationById, listSimulations } from './simulationReadRepository.js';
 
 async function createSimulation(payload) {
@@ -16,13 +17,18 @@ async function createSimulation(payload) {
     const simulationId = simulationInsert.lastID;
 
     for (const state of payload.states) {
-      await run(
+      const isConfederation = state.type === 'confederation' ? 1 : 0;
+      const stateInsert = await run(
         `
           INSERT INTO simulation_states (simulation_id, name, starting_budget, territories, is_confederation)
-          VALUES (?, ?, ?, ?, 0);
+          VALUES (?, ?, ?, ?, ?);
         `,
-        [simulationId, state.name, state.startingBudgetEur, state.territoryKm2]
+        [simulationId, state.name, state.startingBudgetEur, state.territoryKm2, isConfederation]
       );
+
+      if (state.type === 'confederation') {
+        await insertGeneratedConfederationMemberStates(simulationId, stateInsert.lastID, state.memberStates);
+      }
     }
 
     const unStateInsertResult = await run(
@@ -61,4 +67,18 @@ async function createSimulation(payload) {
   }
 }
 
-export { createSimulation, findSimulationById, listSimulations };
+async function deleteSimulation(simulationId) {
+  const deleteResult = await run(
+    `
+      DELETE FROM simulations
+      WHERE id = ?;
+    `,
+    [simulationId]
+  );
+
+  if (deleteResult.changes === 0) {
+    throw new Error('Simulacija nije pronadjena.');
+  }
+}
+
+export { createSimulation, deleteSimulation, findSimulationById, listSimulations };
