@@ -17,6 +17,7 @@ import { createState, deleteState, updateState } from '../controllers/simulation
 import {
   createUnArmyController,
   createUnBudgetTransferController,
+  createUnImfLoanController,
   createUnMembershipRequestController,
   createUnResolutionController,
   voteUnMembershipRequestController,
@@ -49,6 +50,7 @@ simulationRoutes.post('/:simulationId/un/resolutions', createUnResolutionControl
 simulationRoutes.post('/:simulationId/un/resolutions/:resolutionId/votes', voteUnResolutionController);
 simulationRoutes.post('/:simulationId/un/transfers', createUnBudgetTransferController);
 simulationRoutes.post('/:simulationId/un/armies', createUnArmyController);
+simulationRoutes.post('/:simulationId/un/imf-loans', createUnImfLoanController);
 simulationRoutes.get('/:simulationId', getSimulation);
 
 export default simulationRoutes;

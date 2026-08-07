@@ -70,11 +70,14 @@ function SimulationUnPage() {
       resolutionMessage={unActions.resolutionMessage}
       transferError={unActions.transferError}
       transferMessage={unActions.transferMessage}
+      imfLoanError={unActions.imfLoanError}
+      imfLoanMessage={unActions.imfLoanMessage}
       armyError={unActions.armyError}
       armyMessage={unActions.armyMessage}
       isSubmittingMembershipAction={unActions.isSubmittingMembershipAction}
       isSubmittingResolutionAction={unActions.isSubmittingResolutionAction}
       isSubmittingTransfer={unActions.isSubmittingTransfer}
+      isSubmittingImfLoan={unActions.isSubmittingImfLoan}
       isSubmittingArmy={unActions.isSubmittingArmy}
       onResolutionDraftChange={unActions.setResolutionDraft}
       onCreateMembershipRequest={unActions.handleCreateMembershipRequest}
@@ -82,6 +85,7 @@ function SimulationUnPage() {
       onCreateResolution={unActions.handleCreateResolution}
       onVoteResolution={unActions.handleVoteResolution}
       onCreateTransfer={unActions.handleCreateTransfer}
+      onCreateImfLoan={unActions.handleCreateImfLoan}
       onCreateArmy={unActions.handleCreateArmy}
     />
   );

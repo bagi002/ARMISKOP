@@ -1,13 +1,6 @@
 import { useState } from 'react';
-import {
-  createSimulationUnArmy,
-  createSimulationUnMembershipRequest,
-  createSimulationUnResolution,
-  createSimulationUnTransfer,
-  voteSimulationUnMembershipRequest,
-  voteSimulationUnResolution
-} from '../api/simulationUnApi';
-import { createDefaultResolutionDraft, validateResolutionDraft, validateUnArmyDraft, validateUnTransferDraft } from '../utils/simulationUnUi';
+import { createSimulationUnArmy, createSimulationUnImfLoan, createSimulationUnMembershipRequest, createSimulationUnResolution, createSimulationUnTransfer, voteSimulationUnMembershipRequest, voteSimulationUnResolution } from '../api/simulationUnApi';
+import { createDefaultResolutionDraft, validateResolutionDraft, validateUnArmyDraft, validateUnImfLoanDraft, validateUnTransferDraft } from '../utils/simulationUnUi';
 
 function useSimulationUnActions(simulationId, setSimulation) {
   const [resolutionDraft, setResolutionDraft] = useState(createDefaultResolutionDraft());
@@ -17,11 +10,14 @@ function useSimulationUnActions(simulationId, setSimulation) {
   const [resolutionMessage, setResolutionMessage] = useState('');
   const [transferError, setTransferError] = useState('');
   const [transferMessage, setTransferMessage] = useState('');
+  const [imfLoanError, setImfLoanError] = useState('');
+  const [imfLoanMessage, setImfLoanMessage] = useState('');
   const [armyError, setArmyError] = useState('');
   const [armyMessage, setArmyMessage] = useState('');
   const [isSubmittingMembershipAction, setIsSubmittingMembershipAction] = useState(false);
   const [isSubmittingResolutionAction, setIsSubmittingResolutionAction] = useState(false);
   const [isSubmittingTransfer, setIsSubmittingTransfer] = useState(false);
+  const [isSubmittingImfLoan, setIsSubmittingImfLoan] = useState(false);
   const [isSubmittingArmy, setIsSubmittingArmy] = useState(false);
 
   const handleCreateMembershipRequest = async (stateId) => {
@@ -60,12 +56,10 @@ function useSimulationUnActions(simulationId, setSimulation) {
 
   const handleCreateResolution = async () => {
     const validationError = validateResolutionDraft(resolutionDraft);
-
     if (validationError) {
       setResolutionError(validationError);
       return false;
     }
-
     try {
       setIsSubmittingResolutionAction(true);
       setResolutionError('');
@@ -102,12 +96,10 @@ function useSimulationUnActions(simulationId, setSimulation) {
 
   const handleCreateTransfer = async (transferDraft) => {
     const validationError = validateUnTransferDraft(transferDraft);
-
     if (validationError) {
       setTransferError(validationError);
       return false;
     }
-
     try {
       setIsSubmittingTransfer(true);
       setTransferError('');
@@ -126,12 +118,10 @@ function useSimulationUnActions(simulationId, setSimulation) {
 
   const handleCreateArmy = async (armyDraft) => {
     const validationError = validateUnArmyDraft(armyDraft);
-
     if (validationError) {
       setArmyError(validationError);
       return false;
     }
-
     try {
       setIsSubmittingArmy(true);
       setArmyError('');
@@ -148,6 +138,28 @@ function useSimulationUnActions(simulationId, setSimulation) {
     }
   };
 
+  const handleCreateImfLoan = async (imfLoanDraft) => {
+    const validationError = validateUnImfLoanDraft(imfLoanDraft);
+    if (validationError) {
+      setImfLoanError(validationError);
+      return false;
+    }
+    try {
+      setIsSubmittingImfLoan(true);
+      setImfLoanError('');
+      setImfLoanMessage('');
+      const response = await createSimulationUnImfLoan(simulationId, imfLoanDraft);
+      setSimulation(response);
+      setImfLoanMessage('MMF kredit je odobren i sredstva su isplacena iz UN trezora.');
+      return true;
+    } catch (createError) {
+      setImfLoanError(createError.message);
+      return false;
+    } finally {
+      setIsSubmittingImfLoan(false);
+    }
+  };
+
   return {
     resolutionDraft,
     membershipError,
@@ -156,11 +168,14 @@ function useSimulationUnActions(simulationId, setSimulation) {
     resolutionMessage,
     transferError,
     transferMessage,
+    imfLoanError,
+    imfLoanMessage,
     armyError,
     armyMessage,
     isSubmittingMembershipAction,
     isSubmittingResolutionAction,
     isSubmittingTransfer,
+    isSubmittingImfLoan,
     isSubmittingArmy,
     setResolutionDraft,
     handleCreateMembershipRequest,
@@ -168,6 +183,7 @@ function useSimulationUnActions(simulationId, setSimulation) {
     handleCreateResolution,
     handleVoteResolution,
     handleCreateTransfer,
+    handleCreateImfLoan,
     handleCreateArmy
   };
 }

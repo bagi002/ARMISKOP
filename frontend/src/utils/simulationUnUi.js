@@ -145,6 +145,36 @@ function validateUnArmyDraft(draft) {
   return '';
 }
 
+function validateUnImfLoanDraft(draft) {
+  if (!draft.toStateId) {
+    return 'Ciljna clanica za MMF kredit je obavezna.';
+  }
+
+  if (!draft.resolutionId) {
+    return 'Usvojena rezolucija za MMF kredit je obavezna.';
+  }
+
+  const principalAmount = Number(draft.principalAmount);
+
+  if (!Number.isFinite(principalAmount) || principalAmount <= 0) {
+    return 'Glavnica MMF kredita mora biti pozitivan broj.';
+  }
+
+  const interestPercent = Number(draft.interestPercent);
+
+  if (!Number.isFinite(interestPercent) || interestPercent < 0) {
+    return 'Kamatna stopa MMF kredita mora biti broj veci ili jednak 0.';
+  }
+
+  const installmentCount = Number(draft.installmentCount);
+
+  if (!Number.isInteger(installmentCount) || installmentCount <= 0) {
+    return 'Broj rata MMF kredita mora biti pozitivan ceo broj.';
+  }
+
+  return '';
+}
+
 export {
   categoryLabelByValue,
   categoryOptions,
@@ -161,5 +191,6 @@ export {
   unConditionOptions,
   validateResolutionDraft,
   validateUnArmyDraft,
+  validateUnImfLoanDraft,
   validateUnTransferDraft
 };

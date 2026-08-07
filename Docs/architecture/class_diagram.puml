@@ -202,6 +202,7 @@ class SimulationUnPage {
   +handleCreateResolution()
   +handleVoteResolution(resolutionId, voterStateId, vote)
   +handleCreateTransfer(draft)
+  +handleCreateImfLoan(draft)
   +handleCreateArmy(draft)
 }
 
@@ -245,8 +246,16 @@ class UnResolutionsPanel {
 class UnBudgetAndArmyPanel {
   +renderTreasuryOverview()
   +renderTransferOperation()
+  +renderImfLoanOperation()
   +renderUnArmyOperation()
   +renderOperationalFeeds()
+}
+
+class UnImfLoansPanel {
+  +renderImfLoanForm()
+  +resolveAdoptedResolutionOptions(targetStateId)
+  +renderImfLoanCards()
+  +renderRecentInstallments()
 }
 
 class SimulationStatesView {
@@ -369,6 +378,7 @@ class SimulationUnApi {
   +createSimulationUnResolution(simulationId, payload)
   +voteSimulationUnResolution(simulationId, resolutionId, payload)
   +createSimulationUnTransfer(simulationId, payload)
+  +createSimulationUnImfLoan(simulationId, payload)
   +createSimulationUnArmy(simulationId, payload)
 }
 
@@ -426,6 +436,7 @@ class SimulationUnController {
   +createUnResolutionController(req, res)
   +voteUnResolutionController(req, res)
   +createUnBudgetTransferController(req, res)
+  +createUnImfLoanController(req, res)
   +createUnArmyController(req, res)
   -resolveUnStatusCode(message)
 }
@@ -459,6 +470,11 @@ class SimulationTurnDegradationRepository {
 
 class SimulationTurnCreditMutationsRepository {
   +applyCreditInstallmentRepayments(simulationId)
+}
+
+class SimulationTurnUnImfLoanMutationsRepository {
+  +applyUnImfLoanRepayments(simulationId)
+  +resolveImfInstallmentDue(loanRow)
 }
 
 class SimulationStateService {
@@ -502,6 +518,7 @@ class SimulationUnService {
   +createUnResolutionRecord(simulationIdValue, payload)
   +voteUnResolutionRecord(simulationIdValue, resolutionIdValue, payload)
   +createUnBudgetTransferRecord(simulationIdValue, payload)
+  +createUnImfLoanRecord(simulationIdValue, payload)
   +createUnArmyRecord(simulationIdValue, payload)
 }
 
@@ -620,6 +637,13 @@ class SimulationUnBudgetRepository {
   +createUnArmy(simulationId, payload)
 }
 
+class SimulationUnImfLoanRepository {
+  +createUnImfLoan(simulationId, payload)
+  +ensureAdoptedResolutionApproval(simulationId, resolutionId, targetStateId)
+  +ensureStateInCrisis(simulationId, stateId)
+  +resolveImfRepaymentPlan(principalAmount, interestPercent, installmentCount)
+}
+
 class SimulationUnPolicyReadRepository {
   +resolveUnPolicyForMemberState(simulationId, stateId)
   +resolveUnPurchaseRestrictionForState(simulationId, stateId, marketCategory)
@@ -702,6 +726,7 @@ class SimulationUnUiUtils {
   +createDefaultResolutionDraft()
   +validateResolutionDraft(draft)
   +validateUnTransferDraft(draft)
+  +validateUnImfLoanDraft(draft)
   +validateUnArmyDraft(draft)
   +resolveUnMajorityVoteThreshold(memberCount)
   +formatUnInGameDate(year, month)
@@ -779,6 +804,7 @@ SimulationUnView --> UnMembershipPanel
 SimulationUnView --> UnResolutionForm
 SimulationUnView --> UnResolutionsPanel
 SimulationUnView --> UnBudgetAndArmyPanel
+UnBudgetAndArmyPanel --> UnImfLoansPanel
 UnResolutionForm --> UnRestrictionEditor
 SimulationStatesView --> StateEditorModal
 StateEditorModal --> StateDebtSnapshot
@@ -832,11 +858,13 @@ SimulationArmyStructureService --> SimulationArmyStructureWeaponRepository
 SimulationUnService --> SimulationUnMembershipRepository
 SimulationUnService --> SimulationUnResolutionRepository
 SimulationUnService --> SimulationUnBudgetRepository
+SimulationUnService --> SimulationUnImfLoanRepository
 SimulationService --> SimulationRepository
 SimulationService --> SimulationTurnRepository
 SimulationTurnRepository --> SimulationTurnMutationsRepository
 SimulationTurnMutationsRepository --> SimulationTurnDegradationRepository
 SimulationTurnMutationsRepository --> SimulationTurnCreditMutationsRepository
+SimulationTurnMutationsRepository --> SimulationTurnUnImfLoanMutationsRepository
 SimulationTurnMutationsRepository --> SimulationUnTaxRepository
 SimulationTurnRepository --> SimulationMarketRepository
 SimulationMarketService --> SimulationMarketRepository
@@ -854,6 +882,7 @@ SimulationTurnRepository --> Database
 SimulationTurnMutationsRepository --> Database
 SimulationTurnDegradationRepository --> Database
 SimulationTurnCreditMutationsRepository --> Database
+SimulationTurnUnImfLoanMutationsRepository --> Database
 SimulationStateRepository --> SimulationRepository
 SimulationStateRepository --> SimulationStateSharedRepository
 SimulationStateBudgetTransferRepository --> SimulationStateSharedRepository
@@ -896,6 +925,7 @@ SimulationUnReadRepository --> Database
 SimulationUnMembershipRepository --> Database
 SimulationUnResolutionRepository --> Database
 SimulationUnBudgetRepository --> Database
+SimulationUnImfLoanRepository --> Database
 SimulationUnPolicyReadRepository --> Database
 SimulationUnTaxRepository --> Database
 

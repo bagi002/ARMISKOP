@@ -186,6 +186,60 @@ async function ensureUnBudgetTransferSchema(run) {
   `);
 }
 
+async function ensureUnImfLoanSchema(run) {
+  await run(`
+    CREATE TABLE IF NOT EXISTS simulation_un_imf_loans (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      simulation_id INTEGER NOT NULL,
+      resolution_id INTEGER NOT NULL,
+      to_state_id INTEGER NOT NULL,
+      principal_amount REAL NOT NULL CHECK (principal_amount > 0),
+      interest_percent REAL NOT NULL DEFAULT 0 CHECK (interest_percent >= 0),
+      installment_count INTEGER NOT NULL CHECK (installment_count > 0),
+      installment_amount REAL NOT NULL CHECK (installment_amount > 0),
+      remaining_amount REAL NOT NULL CHECK (remaining_amount >= 0),
+      paid_installments INTEGER NOT NULL DEFAULT 0 CHECK (paid_installments >= 0),
+      status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'completed')),
+      approved_year INTEGER,
+      approved_month INTEGER,
+      created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      FOREIGN KEY (simulation_id) REFERENCES simulations(id) ON DELETE CASCADE,
+      FOREIGN KEY (resolution_id) REFERENCES simulation_un_resolutions(id) ON DELETE CASCADE,
+      FOREIGN KEY (to_state_id) REFERENCES simulation_states(id) ON DELETE CASCADE,
+      UNIQUE (simulation_id, resolution_id)
+    );
+  `);
+
+  await run(`
+    CREATE INDEX IF NOT EXISTS idx_un_imf_loans_simulation
+    ON simulation_un_imf_loans(simulation_id, status, id DESC);
+  `);
+
+  await run(`
+    CREATE INDEX IF NOT EXISTS idx_un_imf_loans_state
+    ON simulation_un_imf_loans(simulation_id, to_state_id, status, id DESC);
+  `);
+
+  await run(`
+    CREATE TABLE IF NOT EXISTS simulation_un_imf_loan_installments (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      simulation_id INTEGER NOT NULL,
+      loan_id INTEGER NOT NULL,
+      amount REAL NOT NULL CHECK (amount > 0),
+      payment_year INTEGER,
+      payment_month INTEGER,
+      created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      FOREIGN KEY (simulation_id) REFERENCES simulations(id) ON DELETE CASCADE,
+      FOREIGN KEY (loan_id) REFERENCES simulation_un_imf_loans(id) ON DELETE CASCADE
+    );
+  `);
+
+  await run(`
+    CREATE INDEX IF NOT EXISTS idx_un_imf_loan_installments_simulation
+    ON simulation_un_imf_loan_installments(simulation_id, payment_year DESC, payment_month DESC, id DESC);
+  `);
+}
+
 async function ensureUnTables(run, all) {
   await ensureStateUnEntityFlagSchema(run, all);
   await ensureUnOrganizationSchema(run);
@@ -193,6 +247,7 @@ async function ensureUnTables(run, all) {
   await ensureUnMembershipRequestSchema(run);
   await ensureUnResolutionSchema(run);
   await ensureUnBudgetTransferSchema(run);
+  await ensureUnImfLoanSchema(run);
 }
 
 export { ensureUnTables };

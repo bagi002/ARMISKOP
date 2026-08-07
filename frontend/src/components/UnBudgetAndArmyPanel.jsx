@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import UnImfLoansPanel from './UnImfLoansPanel';
 import { formatRoundedCurrency } from '../utils/displayNumber';
 import { formatUnEntityOptionLabel, formatUnInGameDate } from '../utils/simulationUnUi';
 
@@ -13,11 +14,15 @@ function UnBudgetAndArmyPanel({
   armies,
   transferError,
   transferMessage,
+  imfLoanError,
+  imfLoanMessage,
   armyError,
   armyMessage,
   isSubmittingTransfer,
+  isSubmittingImfLoan,
   isSubmittingArmy,
   onCreateTransfer,
+  onCreateImfLoan,
   onCreateArmy
 }) {
   const [transferDraft, setTransferDraft] = useState({
@@ -123,6 +128,14 @@ function UnBudgetAndArmyPanel({
           </button>
         </div>
       </section>
+
+      <UnImfLoansPanel
+        unOrganization={unOrganization}
+        imfLoanError={imfLoanError}
+        imfLoanMessage={imfLoanMessage}
+        isSubmittingImfLoan={isSubmittingImfLoan}
+        onCreateImfLoan={onCreateImfLoan}
+      />
 
       <section className="unv2-data-block">
         <h4>Nedavni transferi</h4>

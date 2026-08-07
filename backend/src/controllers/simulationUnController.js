@@ -1,6 +1,7 @@
 import {
   createUnArmyRecord,
   createUnBudgetTransferRecord,
+  createUnImfLoanRecord,
   createUnMembershipRequestRecord,
   createUnResolutionRecord,
   voteUnMembershipRequestRecord,
@@ -81,9 +82,19 @@ async function createUnArmyController(request, response) {
   }
 }
 
+async function createUnImfLoanController(request, response) {
+  try {
+    const simulation = await createUnImfLoanRecord(request.params.simulationId, request.body);
+    response.status(201).json({ data: simulation });
+  } catch (error) {
+    response.status(resolveUnStatusCode(error.message)).json({ message: error.message });
+  }
+}
+
 export {
   createUnArmyController,
   createUnBudgetTransferController,
+  createUnImfLoanController,
   createUnMembershipRequestController,
   createUnResolutionController,
   voteUnMembershipRequestController,

@@ -423,3 +423,18 @@
     modalu mora da koristi poene formule (ATK + DEF + HELTH) / 3 i ciljani
     odnos EUR/poen po kategoriji, dok backend mora da validira da je odnos
     CENA/poeni unutar dozvoljenog opsega pre cuvanja novog tipa naoruzanja.
+
+- id: REQ-SW-031
+  name: MMF kreditni mehanizam u okviru UN modula
+  status: In Review
+  refines: REQ-020
+  description: >
+    Uvesti MMF (medjunarodni monetarni fond) kao operativni podsistem UN
+    povezan direktno sa UN trezorom. UN mora moci da odobri kredit samo
+    clanici u krizi (budzet <= 0 ili aktivna zaduzenja), i to iskljucivo uz
+    prethodno usvojenu UN rezoluciju ciljanu na tu clanicu. Isplata glavnice
+    mora umanjiti UN trezor i uvecati budzet ciljne clanice, a otplata rata
+    mora se automatski obracunavati svakim sledecim potezom tako da povecava
+    UN trezor do zatvaranja kredita. UI na tabu Operacije mora omoguciti
+    odobravanje MMF kredita, pregled aktivnih/zatvorenih kredita i istoriju
+    nedavnih otplata.

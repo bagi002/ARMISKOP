@@ -25,11 +25,14 @@ function SimulationUnView({
   resolutionMessage,
   transferError,
   transferMessage,
+  imfLoanError,
+  imfLoanMessage,
   armyError,
   armyMessage,
   isSubmittingMembershipAction,
   isSubmittingResolutionAction,
   isSubmittingTransfer,
+  isSubmittingImfLoan,
   isSubmittingArmy,
   onResolutionDraftChange,
   onCreateMembershipRequest,
@@ -37,6 +40,7 @@ function SimulationUnView({
   onCreateResolution,
   onVoteResolution,
   onCreateTransfer,
+  onCreateImfLoan,
   onCreateArmy
 }) {
   const [activeTab, setActiveTab] = useState('membership');
@@ -132,11 +136,15 @@ function SimulationUnView({
                 armies={simulation.armies}
                 transferError={transferError}
                 transferMessage={transferMessage}
+                imfLoanError={imfLoanError}
+                imfLoanMessage={imfLoanMessage}
                 armyError={armyError}
                 armyMessage={armyMessage}
                 isSubmittingTransfer={isSubmittingTransfer}
+                isSubmittingImfLoan={isSubmittingImfLoan}
                 isSubmittingArmy={isSubmittingArmy}
                 onCreateTransfer={onCreateTransfer}
+                onCreateImfLoan={onCreateImfLoan}
                 onCreateArmy={onCreateArmy}
               />
             ) : null}

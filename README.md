@@ -36,6 +36,7 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
     - primenjuje doprinos clanica ka konfederaciji prema procentu (na budzet dobijen u tom potezu)
     - naplacuje po jednu aktivnu kreditnu ratu (duznik -> poverilac) za svaki otvoren kredit
     - naplacuje UN procenat budzeta clanicama prema usvojenim UN rezolucijama i uvecava UN trezor
+    - naplacuje po jednu aktivnu MMF ratu clanicama koje imaju otvoren MMF kredit i vraca sredstva u UN trezor
     - degradira kupljeno naoruzanje u vojskama po potezu (ATK/DEF/HELTH):
       - starost do 10 godina: -5%
       - starost preko 10 do 20 godina: -10%
@@ -155,6 +156,11 @@ Kalibrisane skale kategorija naoruzanja:
     - dodatna ogranicenja koja se aktiviraju kada je uslov ispunjen
   - sprovedbom usvojenih rezolucija pri kupovini naoruzanja (blokada kupovine globalno ili po kategoriji)
   - UN trezorom, rucnim transferima clanica ka UN i istorijom transfera
+  - MMF mehanizmom u okviru UN operacija:
+    - odobravanje kredita samo clanici u krizi (budzet <= 0 ili aktivna zaduzenja)
+    - obavezna usvojena ciljana rezolucija za odobrenje MMF kredita
+    - isplata glavnice direktno iz UN trezora
+    - automatska otplata rata po potezu nazad ka UN trezoru
   - kreiranjem UN vojski, prikazom aktivnih UN vojski i brzim linkom ka detalju svake vojske
 - Prosiren sadrzajni kontejner (manji levi/desni prazni prostor u odnosu na prethodno stanje)
 - Zaglavlje aplikacije sa samo imenom igre (blago redizajnirano)
@@ -164,7 +170,7 @@ Kalibrisane skale kategorija naoruzanja:
 - API endpoint za izmenu naziva drzave i clanica konfederacije
 - API endpoint za dodavanje vojske u postojecu simulaciju
 - API endpoint za detalje konkretne vojske
-- API endpoint-i za UN clanstvo, UN rezolucije, transfere ka UN i kreiranje UN vojske
+- API endpoint-i za UN clanstvo, UN rezolucije, transfere ka UN, MMF kredite i kreiranje UN vojske
 - CORS podrska za localhost i LAN razvojne adrese (npr. `172.16.x.x`)
 
 ## Struktura repozitorijuma
@@ -218,6 +224,7 @@ Kalibrisane skale kategorija naoruzanja:
 - `POST /api/simulations/:simulationId/un/resolutions/:resolutionId/votes` - glas clanice o UN rezoluciji
 - `POST /api/simulations/:simulationId/un/transfers` - transfer budzeta clanice ka UN trezoru
 - `POST /api/simulations/:simulationId/un/armies` - kreiranje UN vojske
+- `POST /api/simulations/:simulationId/un/imf-loans` - odobravanje MMF kredita iz UN trezora (uz usvojenu ciljanu rezoluciju)
 
 Primer payload-a za `POST /api/simulations`:
 
@@ -380,6 +387,18 @@ Primer payload-a za `POST /api/simulations/:simulationId/un/resolutions`:
     "blockedCategories": ["aircraft", "helicopters"],
     "unTaxPercent": 10
   }
+}
+```
+
+Primer payload-a za `POST /api/simulations/:simulationId/un/imf-loans`:
+
+```json
+{
+  "toStateId": 4,
+  "resolutionId": 1012,
+  "principalAmount": 50000,
+  "interestPercent": 3,
+  "installmentCount": 8
 }
 ```
 

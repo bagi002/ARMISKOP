@@ -83,7 +83,7 @@ SimulationPage -> ApiClient: executeSimulationNextTurn(id)
 ApiClient -> Backend: POST /api/simulations/{id}/next-turn
 Backend -> SimulationService: executeSimulationNextTurnRecord(simulationId)
 SimulationService -> TurnRepository: executeSimulationNextTurn(simulationId)
-TurnRepository -> DB: BEGIN + budzet (2*teritorije) + transfer clanica ka konfederaciji + obrada kreditnih rata + UN porez po usvojenim rezolucijama + starosna degradacija po potezu (jedinice: 5%/<=10g, 10%/>10-20g, 25%/>20g) + market degradacija po potezu (performanse i cena: 2.5%/<=10g, 5%/>10-20g, 10%/>20g) + automatsko povlacenje zastarelih market stavki + pomeranje datuma (+3 meseca)
+TurnRepository -> DB: BEGIN + budzet (2*teritorije) + transfer clanica ka konfederaciji + obrada kreditnih rata + UN porez po usvojenim rezolucijama + MMF otplate rata ka UN trezoru + starosna degradacija po potezu (jedinice: 5%/<=10g, 10%/>10-20g, 25%/>20g) + market degradacija po potezu (performanse i cena: 2.5%/<=10g, 5%/>10-20g, 10%/>20g) + automatsko povlacenje zastarelih market stavki + pomeranje datuma (+3 meseca)
 DB --> TurnRepository: Potvrda transakcije
 TurnRepository -> DB: SELECT simulation + states + confederation members + state budget transfers + armies + market weapons
 DB --> TurnRepository: Azurirano stanje simulacije
@@ -356,7 +356,7 @@ Router -> UnPage: Render refaktorisanog UN komandnog centra
 UnPage -> ApiClient: fetchSimulationById(id)
 ApiClient -> Backend: GET /api/simulations/{id}
 Backend -> SimulationService: getSimulationRecordById(id)
-SimulationService -> DB: SELECT simulation + UN organization + clanice + zahtevi + rezolucije + glasovi + transferi + vojske
+SimulationService -> DB: SELECT simulation + UN organization + clanice + zahtevi + rezolucije + glasovi + transferi + MMF krediti + MMF otplate + vojske
 DB --> SimulationService: Podaci simulacije i UN modula
 SimulationService --> Backend: Simulacija + obogaceni UN podaci
 Backend --> ApiClient: 200 OK + data
@@ -421,6 +421,16 @@ DB --> UnService: Potvrda upisa
 UnService --> Backend: Azurirana simulacija
 Backend --> ApiClient: 201 Created + data
 ApiClient --> UnPage: UN vojska prikazana u operativnom feed-u sa brzim pristupom detalju vojske
+
+User -> UnPage: U tabu "Operacije" odobrava MMF kredit drzavi u krizi (uz usvojenu ciljanu rezoluciju)
+UnPage -> ApiClient: createSimulationUnImfLoan(simulationId, payload)
+ApiClient -> Backend: POST /api/simulations/{id}/un/imf-loans
+Backend -> UnService: createUnImfLoanRecord(simulationId, payload)
+UnService -> DB: VALIDACIJA clanstva + stanja krize + usvojene ciljane rezolucije + UPDATE UN trezora + INSERT MMF kredita + UPDATE budzeta ciljne drzave
+DB --> UnService: Potvrda odobrenja MMF kredita
+UnService --> Backend: Azurirana simulacija
+Backend --> ApiClient: 201 Created + data
+ApiClient --> UnPage: Osvezen MMF panel (aktivni/zatvoreni krediti + istorija otplate)
 
 User -> SimulationPage: Klik na "Napusti simulaciju"
 SimulationPage -> Router: Navigacija ka /

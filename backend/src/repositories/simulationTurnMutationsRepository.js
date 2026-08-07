@@ -1,6 +1,7 @@
 import { run } from '../config/database.js';
 import { applyCreditInstallmentRepayments } from './simulationTurnCreditMutationsRepository.js';
 import { applyTurnDegradationMutations } from './simulationTurnDegradationRepository.js';
+import { applyUnImfLoanRepayments } from './simulationTurnUnImfLoanMutationsRepository.js';
 import { applyUnMemberTaxContributions } from './simulationUnTaxRepository.js';
 
 const BUDGET_GAIN_PER_TERRITORY = 2;
@@ -78,6 +79,7 @@ async function applyTurnStateBudgetMutations(simulationId) {
   await applyConfederationTurnContributions(simulationId);
   await applyCreditInstallmentRepayments(simulationId);
   await applyUnMemberTaxContributions(simulationId);
+  await applyUnImfLoanRepayments(simulationId);
 }
 
 export {

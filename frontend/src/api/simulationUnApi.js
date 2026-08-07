@@ -129,3 +129,19 @@ export async function createSimulationUnArmy(simulationId, payload) {
 
   return parseApiResponse(response, 'Doslo je do greske prilikom kreiranja UN vojske.');
 }
+
+export async function createSimulationUnImfLoan(simulationId, payload) {
+  const response = await fetch(`${API_BASE_URL}/simulations/${simulationId}/un/imf-loans`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      toStateId: Number(payload.toStateId),
+      resolutionId: Number(payload.resolutionId),
+      principalAmount: Number(payload.principalAmount),
+      interestPercent: Number(payload.interestPercent),
+      installmentCount: Number(payload.installmentCount)
+    })
+  });
+
+  return parseApiResponse(response, 'Doslo je do greske prilikom odobravanja MMF kredita.');
+}
