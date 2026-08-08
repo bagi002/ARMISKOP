@@ -51,6 +51,30 @@ export async function transferSimulationArmyWeaponStackToArmy(simulationId, army
   return parseApiResponse(response, 'Doslo je do greske prilikom prebacivanja naoruzanja u drugu vojsku.');
 }
 
+export async function transferSimulationArmyWeaponStacksToArmy(simulationId, armyId, payload) {
+  const holdingDistribution = normalizeHoldingDistribution(payload.holdingDistribution);
+  const response = await fetch(
+    `${API_BASE_URL}/simulations/${simulationId}/armies/${armyId}/weapon-stacks/transfer-to-army`,
+    {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        targetArmyId: Number(payload.targetArmyId),
+        targetGroupId: Number(payload.targetGroupId),
+        transfers: payload.transfers.map((transfer) => ({
+          stackId: Number(transfer.stackId),
+          quantity: Number(transfer.quantity)
+        })),
+        ...(holdingDistribution ? { holdingDistribution } : {})
+      })
+    }
+  );
+
+  return parseApiResponse(response, 'Doslo je do greske prilikom batch prebacivanja naoruzanja u drugu vojsku.');
+}
+
 export async function transferSimulationArmyGroupToArmy(simulationId, armyId, groupId, payload) {
   const response = await fetch(
     `${API_BASE_URL}/simulations/${simulationId}/armies/${armyId}/groups/${groupId}/transfer-to-army`,

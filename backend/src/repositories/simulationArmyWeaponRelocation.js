@@ -1,7 +1,8 @@
 import { run } from '../config/database.js';
 import {
   distributeWeaponStackAcrossUnits,
-  findRequiredUnitTargetsForHolding
+  findRequiredUnitTargetsForHolding,
+  resolveDistributionPlan
 } from './simulationArmyStructureDistributionRepository.js';
 import { ensureArmyGroupInSimulation } from './simulationArmyStructureShared.js';
 import { resolveStackMergeSignature, upsertWeaponStackInGroup } from './simulationArmyStructureWriteHelpers.js';
@@ -48,26 +49,87 @@ async function reduceSourceWeaponStack(sourceStack, quantity) {
   );
 }
 
-async function relocateWeaponStackQuantity(simulationId, sourceStack, target, quantity, holdingDistribution = null) {
+function createHoldingDistributionAllocator(distributionPlan) {
+  if (!Array.isArray(distributionPlan)) {
+    return () => null;
+  }
+
+  const remainingDistribution = distributionPlan.map((item) => ({
+    groupId: Number(item.groupId),
+    quantity: Number(item.quantity)
+  }));
+
+  return (requiredQuantity) => {
+    const chunkDistribution = [];
+    let remainingQuantity = Number(requiredQuantity);
+
+    for (const item of remainingDistribution) {
+      const takeQuantity = Math.min(item.quantity, remainingQuantity);
+
+      if (takeQuantity > 0) {
+        chunkDistribution.push({ groupId: item.groupId, quantity: takeQuantity });
+        item.quantity -= takeQuantity;
+        remainingQuantity -= takeQuantity;
+      }
+
+      if (remainingQuantity === 0) {
+        break;
+      }
+    }
+
+    if (remainingQuantity > 0) {
+      throw new Error('Raspodela ne pokriva celu kolicinu batch transfera.');
+    }
+
+    return chunkDistribution;
+  };
+}
+
+function resolveBatchHoldingDistribution(target, totalQuantity, requestedDistribution) {
+  if (target.groupRow.group_type !== 'holding') {
+    return null;
+  }
+
+  return resolveDistributionPlan(totalQuantity, target.holdingUnitTargets, requestedDistribution);
+}
+
+async function relocateWeaponStackQuantityInTransaction(
+  simulationId,
+  sourceStack,
+  target,
+  quantity,
+  holdingDistribution = null
+) {
   const stackSignature = resolveStackMergeSignature(sourceStack);
 
+  await reduceSourceWeaponStack(sourceStack, quantity);
+
+  if (target.groupRow.group_type === 'holding') {
+    await distributeWeaponStackAcrossUnits(
+      simulationId,
+      target.armyId,
+      target.holdingUnitTargets,
+      stackSignature,
+      quantity,
+      holdingDistribution
+    );
+    return;
+  }
+
+  await upsertWeaponStackInGroup(simulationId, target.armyId, Number(target.groupRow.id), stackSignature, quantity);
+}
+
+async function relocateWeaponStackQuantity(simulationId, sourceStack, target, quantity, holdingDistribution = null) {
   await run('BEGIN TRANSACTION;');
 
   try {
-    await reduceSourceWeaponStack(sourceStack, quantity);
-
-    if (target.groupRow.group_type === 'holding') {
-      await distributeWeaponStackAcrossUnits(
-        simulationId,
-        target.armyId,
-        target.holdingUnitTargets,
-        stackSignature,
-        quantity,
-        holdingDistribution
-      );
-    } else {
-      await upsertWeaponStackInGroup(simulationId, target.armyId, Number(target.groupRow.id), stackSignature, quantity);
-    }
+    await relocateWeaponStackQuantityInTransaction(
+      simulationId,
+      sourceStack,
+      target,
+      quantity,
+      holdingDistribution
+    );
 
     await run('COMMIT;');
   } catch (error) {
@@ -76,4 +138,10 @@ async function relocateWeaponStackQuantity(simulationId, sourceStack, target, qu
   }
 }
 
-export { relocateWeaponStackQuantity, resolveWeaponRelocationTarget };
+export {
+  createHoldingDistributionAllocator,
+  relocateWeaponStackQuantity,
+  relocateWeaponStackQuantityInTransaction,
+  resolveBatchHoldingDistribution,
+  resolveWeaponRelocationTarget
+};

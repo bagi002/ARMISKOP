@@ -22,7 +22,9 @@ function ArmyNodeDetailHeader({
   const { breadcrumb, childGroups, selectNode, selectedNode } = commandCenter;
   const isHoldingScope = selectedNode.isArmyRoot || selectedNode.type === 'holding';
   const deleteError = selectedNode.isArmyRoot ? '' : resolveGroupDeleteError(selectedNode, childGroups.length);
-  const groupTransferBlockReason = selectedNode.isArmyRoot ? '' : resolveGroupTransferBlockReason(selectedNode);
+  const groupTransferBlockReason = selectedNode.isArmyRoot
+    ? ''
+    : resolveGroupTransferBlockReason(selectedNode, commandCenter.index.groups);
 
   const nodeStats = [
     { key: 'total', label: 'Ukupno naoruzanja', value: formatRoundedNumber(selectedNode.totalWeaponCount ?? 0) },

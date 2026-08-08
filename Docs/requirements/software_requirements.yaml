@@ -269,7 +269,7 @@
 
 - id: REQ-SW-019
   name: Komandni slot za transfer izmedju vojski i modal transfera unutar vojske
-  status: In Review
+  status: Finished
   refines: REQ-014
   description: >
     Na stranici detalja vojske klik na akciju "Prebaci" u prikazu konkretnog
@@ -408,7 +408,7 @@
     broj mera. Svaka mera ima vrstu i tip:
     1) Mere koje vaze odmah (restriction): embargo na market, zabrana kupovine
        po kategoriji (posebna mera za svaku kategoriju) i UN taksa u procentu
-       budzeta po potezu.
+       bruto teritorijalnog prihoda po potezu, prema REQ-SW-048.
     2) Obaveze clanice (limit): najvise poena vojske, najvise teritorija i
        najvise komada po kategoriji, pri cemu se maksimum unosi zasebno za
        svaku kategoriju naoruzanja, umesto ranijeg jednog uslova sa jednom
@@ -440,7 +440,7 @@
 
 - id: REQ-SW-029
   name: Reimplementirana UN stranica u vizuelnom jeziku aplikacije
-  status: In Review
+  status: Finished
   refines: REQ-020
   description: >
     Stranicu /simulations/:simulationId/un reimplementirati od nule tako da
@@ -474,7 +474,7 @@
 
 - id: REQ-SW-031
   name: MMF kreditni mehanizam u okviru UN modula
-  status: In Review
+  status: Finished
   refines: REQ-020
   description: >
     Uvesti MMF (medjunarodni monetarni fond) kao operativni podsistem UN
@@ -704,7 +704,7 @@
 
 - id: REQ-SW-040
   name: Skupstinsko glasanje UN kroz jedinstveni glasacki listic
-  status: In Review
+  status: Finished
   refines: REQ-020
   description: >
     Glasanje o prijemu clanica i o rezolucijama mora se obavljati kroz
@@ -733,7 +733,9 @@
     izracunava i prikazuje stvarno dejstvo svih usvojenih i vazecih rezolucija:
     da li vazi potpuna zabrana kupovine sa marketa, koje kategorije naoruzanja
     su zabranjene, koji je efektivni procenat takse ka UN i koliko iznosi
-    procenjena taksa u sledecem potezu.
+    procenjena taksa u sledecem potezu. Procena mora koristiti bruto prihod
+    tekuceg poteza od teritorija kao osnovicu, nezavisno od trenutnog budzeta i
+    svih drugih prihoda ili rashoda.
     Za svaku obavezu iz rezolucija (najvise poena vojske, najvise komada po
     pojedinacnoj kategoriji naoruzanja, najvise teritorija) tabla mora prikazati
     trenutnu vrednost clanice, dozvoljeni maksimum i status uskladjenosti, a
@@ -757,7 +759,9 @@
     modul koji u istoj transakciji azurira i budzet UN entiteta i evidenciju
     trezora, a citanje stanja trezora mora se vrsiti iz budzeta UN entiteta,
     tako da se kupovina naoruzanja za UN vojske ispravno odbija od trezora i
-    ostaje odbijena.
+    ostaje odbijena. Svaka direktna promena budzeta UN entiteta, ukljucujuci
+    kupovinu i modernizaciju naoruzanja, mora u istoj transakciji automatski
+    sinhronizovati ogledalo trezora.
 
 - id: REQ-SW-043
   name: Sankcije i novcane kazne za krsenje UN obaveza
@@ -770,11 +774,14 @@
     fiksan iznos koji se svakog sledeceg poteza naplacuje sa budzeta clanice u
     prekrsaju i uplacuje u UN trezor, uz evidenciju u istoriji priliva sa
     oznakom da je rec o kazni. Naplata se vrsi u istoj transakciji kao i UN
-    taksa, pri cemu se sa clanice nikada ne skida vise nego sto ima na budzetu.
+    taksa. Dodatna taksa iz sankcije mora se sabirati sa redovnim procentima UN
+    takse, a ne zameniti ih ili uzeti samo najveci procenat. Ogranicenje
+    raspolozivim budzetom odnosi se samo na fiksnu novcanu kaznu;
+    procentualna taksa se naplacuje i kada je budzet clanice nula ili negativan.
 
 - id: REQ-SW-044
   name: Potvrda opasnih UN akcija u korisnickom interfejsu
-  status: In Review
+  status: Finished
   refines: REQ-020
   description: >
     Akcije koje se ne mogu lako poništiti (stavljanje rezolucije van snage,
@@ -785,7 +792,7 @@
 
 - id: REQ-SW-045
   name: Prebacivanje naoruzanja izmedju vojski
-  status: In Review
+  status: Finished
   refines: REQ-014
   description: >
     Implementirati endpoint
@@ -820,8 +827,9 @@
     korenska grupa ciljne vojske. Backend mora validirati da ciljna vojska
     postoji u istoj simulaciji i da nije ista kao izvorna, da je izabrana
     nadredjena grupa tipa holding i da pripada ciljnoj vojsci, kao i da se
-    default grupa "Rezerva" ne moze prebaciti, kako izvorna vojska ne bi ostala
-    bez podrazumevanog odredista za kupovinu. Prebacene grupe u ciljnoj vojsci
+    default grupa "Rezerva", niti bilo koji roditelj cije je ona potomak, ne
+    moze prebaciti, kako izvorna vojska ne bi ostala bez podrazumevanog
+    odredista za kupovinu. Prebacene grupe u ciljnoj vojsci
     nikada ne nose oznaku default grupe. Cela operacija se izvrsava u jednoj
     transakciji nad grupama i stackovima podstabla, cime se poeni i brojevi
     naoruzanja automatski prenose sa izvorne na ciljnu vojsku. Odgovor
@@ -841,9 +849,29 @@
     strukturu grupa i nude izbor konkretne ciljne grupe. Modal transfera
     naoruzanja dodatno nudi izbor kolicine i, kada je cilj holding grupa,
     pregled i rucno podesavanje ravnomerne raspodele po jedinicama ciljne
-    vojske. Modal transfera grupe nudi izbor nadredjene holding grupe ciljne
+    vojske. Kada objedinjeni red obuhvata vise izvornih stackova, frontend mora
+    ceo plan poslati jednim batch zahtevom, a backend ga validirati i izvrsiti
+    u jednoj transakciji, tako da greska ne moze ostaviti delimican transfer.
+    Modal transfera grupe nudi izbor nadredjene holding grupe ciljne
     vojske ili opciju da grupa postane korenska, uz pregled onoga sto se
     prebacuje (broj podgrupa, ukupno naoruzanje i poeni). Objedinjeni holding
     redovi naoruzanja moraju i za transfer ka drugoj vojsci raditi nad svim
     svojim izvornim stackovima. Po uspesnom transferu prikaz izvorne vojske se
     odmah osvezava.
+
+- id: REQ-SW-048
+  name: Osnovica procentualnih doprinosa iz bruto teritorijalnog prihoda
+  status: In Review
+  refines: REQ-020
+  description: >
+    Procentualni doprinos drzave UN mora se pri prelasku na sledeci potez
+    racunati iskljucivo na bruto prihod tekuceg poteza koji ta drzava ostvaruje
+    direktno od svojih teritorija, odnosno na vrednost 2 puta broj teritorija,
+    a ne na trenutno ili ukupno stanje njenog budzeta. Osnovica se utvrdjuje
+    pre otplate kredita, MMF rata, kazni, konfederacijskih doprinosa i svih
+    drugih prihoda ili rashoda, pa ti tokovi ne umanjuju niti uvecavaju
+    procentualni doprinos. Doprinos se naplacuje i kada je stanje budzeta nula
+    ili negativno i tada budzet moze postati jos negativniji. Pravilo izracuna
+    osnovice i procentualnog iznosa mora biti izdvojeno kao zajednicka logika
+    koja se moze ponovo koristiti za buduce saveze, bez uvodjenja saveza pre
+    nego sto za njih budu definisani posebni requirements.

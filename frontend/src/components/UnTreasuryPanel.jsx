@@ -3,7 +3,15 @@ import { formatRoundedCurrency } from '../utils/displayNumber';
 import { formatUnEntityOptionLabel, formatUnInGameDate } from '../utils/simulationUnUi';
 
 function resolveTransferTypeLabel(transferType) {
-  return transferType === 'tax' ? 'Taksa po rezoluciji' : 'Rucni transfer';
+  if (transferType === 'tax') {
+    return 'Taksa po rezoluciji';
+  }
+
+  if (transferType === 'fine') {
+    return 'Novcana kazna';
+  }
+
+  return 'Rucni transfer';
 }
 
 function UnTreasuryPanel({ unOrganization, isBusy, onCreateTransfer }) {

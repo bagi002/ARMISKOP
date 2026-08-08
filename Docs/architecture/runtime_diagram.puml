@@ -29,6 +29,8 @@ participant "Backend API" as Backend
 participant "Simulation Service" as SimulationService
 participant "Simulation Repository" as SimulationRepository
 participant "Simulation Turn Repository" as TurnRepository
+participant "Simulation Turn Mutations Repository" as TurnMutationsRepository
+participant "Territory Income Policy" as TerritoryIncomePolicy
 participant "Simulation State Service" as StateService
 participant "State Budget Transfer Service" as StateBudgetTransferService
 participant "State Budget Transfer Repository" as StateBudgetTransferRepository
@@ -51,6 +53,7 @@ participant "Market Bot Learning Model" as MarketBotLearningModel
 participant "Simulation UN Service" as UnService
 participant "Simulation UN Read Repository" as UnReadRepository
 participant "Simulation UN Compliance Repository" as UnComplianceRepository
+participant "Simulation UN Tax Repository" as UnTaxRepository
 participant "Simulation UN Vote Tally Repository" as UnVoteTallyRepository
 participant "Simulation UN Pending Vote Refresh" as UnPendingVoteRefresh
 participant "Simulation UN Treasury Repository" as UnTreasuryRepository
@@ -123,7 +126,15 @@ SimulationPage -> ApiClient: executeSimulationNextTurn(id)
 ApiClient -> Backend: POST /api/simulations/{id}/next-turn
 Backend -> SimulationService: executeSimulationNextTurnRecord(simulationId)
 SimulationService -> TurnRepository: executeSimulationNextTurn(simulationId)
-TurnRepository -> DB: BEGIN + budzet + kreditne/UN mutacije + starosna degradacija vojski i marketa + povlacenje stavki ispod praga
+TurnRepository -> DB: BEGIN transakcije poteza
+TurnRepository -> TurnMutationsRepository: applyTurnStateBudgetMutations(simulationId)
+TurnMutationsRepository -> TerritoryIncomePolicy: Osnovica po clanici = 2 * broj teritorija
+TerritoryIncomePolicy --> TurnMutationsRepository: Bruto teritorijalni prihod nezavisan od salda i drugih tokova
+TurnMutationsRepository -> DB: Dodavanje bruto prihoda + konfederacijski doprinosi + kreditne rate
+TurnMutationsRepository -> UnTaxRepository: Naplati zbir redovnih i aktivnih sankcijskih UN procenata
+UnTaxRepository -> TerritoryIncomePolicy: contribution = bruto teritorijalni prihod * procenat / 100
+UnTaxRepository -> DB: Umanji budzet i kada je nula/negativan + evidentiraj tax; fiksnu fine kaznu ogranici raspolozivim saldom
+TurnMutationsRepository -> DB: MMF otplate + starosna degradacija vojski i marketa + povlacenje stavki ispod praga
 TurnRepository -> MarketBotMaintenanceRepository: runSimulationMarketBot(simulationId, nextYear, nextMonth)
 MarketBotMaintenanceRepository -> MarketBotRepository: getSimulationMarketBotSnapshot(simulationId)
 MarketBotRepository -> DB: SELECT market_bot_settings
@@ -362,6 +373,7 @@ ArmyStructureService -> DB: Ako je cilj jedinica: INSERT/UPDATE stack u ciljnoj 
 ArmyStructureService -> DB: Ako je cilj holding: podrazumevana ravnomerna raspodela ili korisnicki uneta raspodela po jedinicama
 ArmyStructureService -> DB: UPDATE simulation_market_weapons.sold_copies
 ArmyStructureService -> DB: UPDATE simulation_states.starting_budget (umanjenje za cenu kupovine)
+DB -> DB: Ako je vlasnik UN entitet, trigger odmah poravnava treasury_budget sa novim stanjem
 ArmyStructureService -> DB: SELECT army + groups + weapon stacks
 DB --> ArmyStructureService: Azurirana struktura vojske
 ArmyStructureService --> Backend: Detalji vojske
@@ -395,13 +407,20 @@ Backend --> ApiClient: 200 OK + struktura ciljne vojske
 ApiClient --> ArmyWeaponCrossTransferModal: Grupe ciljne vojske za izbor odredista
 User -> ArmyWeaponCrossTransferModal: Bira ciljnu grupu i kolicinu; za holding cilj dobija ravnomernu raspodelu po jedinicama ciljne vojske i moze je rucno korigovati
 ArmyWeaponCrossTransferModal -> ArmyDetailsPage: Potvrda transfera
-ArmyDetailsPage -> ApiClient: transferSimulationArmyWeaponStackToArmy(...) (za objedinjeni red po svakom izvornom stacku)
-ApiClient -> Backend: POST /api/simulations/{id}/armies/{armyId}/weapon-stacks/{stackId}/transfer-to-army
-Backend -> ArmyCrossTransferService: transferSimulationArmyWeaponStackToArmyRecord(...)
-ArmyCrossTransferService -> DB: Provera izvornog stacka, ciljne vojske (ista simulacija, razlicita od izvorne) i ciljne grupe
-ArmyCrossTransferService -> DB: UPDATE/DELETE source stack u izvornoj vojsci
-ArmyCrossTransferService -> DB: Ako je cilj jedinica: INSERT/UPDATE stack u ciljnoj vojsci (spajanje identicnog stacka)
-ArmyCrossTransferService -> DB: Ako je cilj holding: raspodela po jedinicama podstabla ciljne vojske
+alt Objedinjeni red ima vise izvornih stackova
+  ArmyDetailsPage -> ApiClient: transferSimulationArmyWeaponStacksToArmy(transfers, cilj, zbirna raspodela)
+  ApiClient -> Backend: POST /api/simulations/{id}/armies/{armyId}/weapon-stacks/transfer-to-army
+  Backend -> ArmyCrossTransferService: transferSimulationArmyWeaponStacksToArmyRecord(...)
+  ArmyCrossTransferService -> DB: Validacija svih source stackova, cilja i zbirne raspodele pre upisa
+  ArmyCrossTransferService -> DB: BEGIN + UPDATE/DELETE svih source stackova + UPSERT svih ciljnih stackova + COMMIT
+  note right of DB: Bilo koja greska izaziva ROLLBACK celog batch plana; delimican transfer nije moguc
+else Konkretan pojedinacni stack
+  ArmyDetailsPage -> ApiClient: transferSimulationArmyWeaponStackToArmy(...)
+  ApiClient -> Backend: POST /api/simulations/{id}/armies/{armyId}/weapon-stacks/{stackId}/transfer-to-army
+  Backend -> ArmyCrossTransferService: transferSimulationArmyWeaponStackToArmyRecord(...)
+  ArmyCrossTransferService -> DB: Jedna transakcija: provera + UPDATE/DELETE izvora + UPSERT cilja
+end
+ArmyCrossTransferService -> DB: Ako je cilj holding: raspodela zbirne kolicine po jedinicama podstabla ciljne vojske
 ArmyCrossTransferService -> DB: SELECT army + groups + weapon stacks izvorne vojske
 DB --> ArmyCrossTransferService: Azurirana struktura izvorne vojske
 ArmyCrossTransferService --> Backend: Detalji izvorne vojske
@@ -423,8 +442,8 @@ ArmyGroupCrossTransferModal -> ArmyDetailsPage: Potvrda transfera
 ArmyDetailsPage -> ApiClient: transferSimulationArmyGroupToArmy(...)
 ApiClient -> Backend: POST /api/simulations/{id}/armies/{armyId}/groups/{groupId}/transfer-to-army
 Backend -> ArmyCrossTransferService: transferSimulationArmyGroupToArmyRecord(...)
-ArmyCrossTransferService -> DB: Provera grupe (default "Rezerva" se ne sme prebaciti), ciljne vojske i nadredjene holding grupe
 ArmyCrossTransferService -> DB: SELECT grupa izvorne vojske + razresavanje celog podstabla
+ArmyCrossTransferService -> DB: Provera da ni koren ni bilo koji potomak podstabla nije default "Rezerva" + provera cilja
 ArmyCrossTransferService -> DB: UPDATE army_id svih stackova podstabla (jedna transakcija)
 ArmyCrossTransferService -> DB: UPDATE army_id i is_default = 0 svih grupa podstabla
 ArmyCrossTransferService -> DB: UPDATE parent_group_id prebacene grupe na izabrani holding ili NULL
@@ -436,7 +455,11 @@ ApiClient --> ArmyDetailsPage: Org-chart bez prebacene grupe; poeni i brojevi na
 
 User -> ArmyDetailsPage: Klik na "Pretvori u holding" na izabranoj jedinici
 ArmyDetailsPage -> ArmyGroupConvertModal: Otvaranje modala za promenu tipa cvora
-User -> ArmyGroupConvertModal: Definise nove jedinice i rasporedjuje naoruzanje (ravnomerno ili rucno)
+alt Izvorna jedinica ima naoruzanje
+  User -> ArmyGroupConvertModal: Definise najmanje jednu novu jedinicu i rasporedjuje sve naoruzanje
+else Izvorna jedinica nema naoruzanje
+  User -> ArmyGroupConvertModal: Moze ukloniti sve nove jedinice i potvrditi praznu holding grupu
+end
 ArmyGroupConvertModal -> ArmyGroupConvertModal: Blokira slanje dok svako naoruzanje nije rasporedjeno u celosti i nazivi nisu jedinstveni
 ArmyGroupConvertModal -> ApiClient: convertSimulationArmyGroupType(targetType: holding, units)
 ApiClient -> Backend: POST /api/simulations/{id}/armies/{armyId}/groups/{groupId}/convert
@@ -480,6 +503,7 @@ Backend -> ArmyStructureService: modernizeSimulationArmyWeaponStackRecord(...)
 ArmyStructureService -> DB: VALIDACIJA nivoa modernizacije stacka i budzeta drzave
 ArmyStructureService -> DB: UPDATE stacka ili SPLIT stacka + upsert modernizovanog dela (novo ime +20% ATK/DEF/HELTH)
 ArmyStructureService -> DB: UPDATE simulation_states.starting_budget (umanjenje 30% originalne cene po modernizovanoj jedinici)
+DB -> DB: Ako je vlasnik UN entitet, trigger odmah poravnava treasury_budget sa novim stanjem
 ArmyStructureService -> DB: UPSERT simulation_weapon_modernization_presets (izvorni naziv + nivo -> novi naziv, uvecanje brojaca upotrebe)
 ArmyStructureService -> DB: SELECT army + groups + weapon stacks
 DB --> ArmyStructureService: Azurirana struktura vojske
@@ -569,10 +593,11 @@ UnPage -> ApiClient: fetchSimulationById(id)
 ApiClient -> Backend: GET /api/simulations/{id}
 Backend -> SimulationService: getSimulationRecordById(id)
 SimulationService -> UnReadRepository: getSimulationUnSnapshot(simulationId)
-UnReadRepository -> DB: SELECT UN organizacija + clanice + hronologija clanstva + zahtevi + rezolucije + glasovi + transferi + MMF krediti
+UnReadRepository -> DB: SELECT UN organizacija + clanice + kompletna hronologija clanstva bez LIMIT-a + zahtevi + rezolucije + glasovi + transferi + MMF krediti
 UnReadRepository -> UnComplianceRepository: buildUnComplianceBoard(simulationId, clanice)
 UnComplianceRepository -> DB: SELECT vazece rezolucije (adopted + is_revoked = 0) + metrike clanica (teritorije, poeni vojski, kolicine po kategoriji)
-UnComplianceRepository --> UnReadRepository: Efektivna ogranicenja, takse, pragovi i prekrsaji po clanici
+UnComplianceRepository -> TerritoryIncomePolicy: Bruto osnovica = 2 * teritorije; procena = osnovica * zbirni procenat / 100
+UnComplianceRepository --> UnReadRepository: Efektivna ogranicenja, zbir redovnih/dodatnih taksi, bruto osnovica, pragovi i prekrsaji sa nazivom rezolucije
 UnReadRepository --> SimulationService: UN snapshot (trezor iz budzeta UN entiteta + prag vecine + tabla nadzora)
 SimulationService --> Backend: Simulacija + UN podaci
 Backend --> ApiClient: 200 OK + data
@@ -649,8 +674,8 @@ Backend --> ApiClient: 200 OK + data
 ApiClient --> UnPage: Rezolucija oznacena kao "Van snage" i vise se ne sprovodi
 
 User -> UnPage: Otvara tab "Nadzor"
-UnPage --> User: Po clanici: zabrane kupovine, zabranjene kategorije, efektivna taksa, obaveze sa prekrsajima i aktivne sankcije
-note right of UnPage: Svakog poteza clanica u prekrsaju placa i novcanu kaznu u UN trezor
+UnPage --> User: Po clanici: zabrane, zbirna taksa i iznos iz bruto teritorijalnog prihoda, obaveze i prekrsaji sa brojem/nazivom rezolucije
+note right of UnPage: Procentualna taksa se naplacuje i iz negativnog salda; fiksna kazna je oznacena kao "Novcana kazna"
 
 User -> UnPage: U tabu "Trezor" salje transfer clanice ka UN
 UnPage -> ApiClient: createSimulationUnTransfer(simulationId, payload)
@@ -658,6 +683,7 @@ ApiClient -> Backend: POST /api/simulations/{id}/un/transfers
 Backend -> UnService: createUnBudgetTransferRecord(simulationId, payload)
 UnService -> UnTreasuryRepository: applyUnTreasuryDelta(simulationId, unStateId, iznos)
 UnTreasuryRepository -> DB: UPDATE budzeta UN entiteta + poravnanje evidencije trezora u istoj transakciji
+DB -> DB: Trigger garantuje isto poravnanje za svaku direktnu promenu budzeta UN entiteta
 UnService -> DB: UPDATE budzeta clanice + INSERT istorije transfera
 DB --> UnService: Potvrda transfera
 UnService --> Backend: Azurirana simulacija

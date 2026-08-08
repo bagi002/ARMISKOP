@@ -20,7 +20,9 @@ function ArmyGroupConvertModal({ isOpen, group, conversionContext, isSaving, err
       return;
     }
 
-    setUnits(applyEvenConversionDistribution(createGroupConversionDraft(group.name).units, conversionContext?.directStacks ?? []));
+    const directStacks = conversionContext?.directStacks ?? [];
+    const initialUnits = directStacks.length > 0 ? createGroupConversionDraft(group.name).units : [];
+    setUnits(applyEvenConversionDistribution(initialUnits, directStacks));
   }, [conversionContext?.directStacks, group, isOpen]);
 
   const distributionSummary = useMemo(() => resolveConversionDistributionSummary(units, stacks), [stacks, units]);

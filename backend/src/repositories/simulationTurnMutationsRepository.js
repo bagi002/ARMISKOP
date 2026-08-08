@@ -3,8 +3,8 @@ import { applyCreditInstallmentRepayments } from './simulationTurnCreditMutation
 import { applyTurnDegradationMutations } from './simulationTurnDegradationRepository.js';
 import { applyUnImfLoanRepayments } from './simulationTurnUnImfLoanMutationsRepository.js';
 import { applyUnMemberTaxContributions } from './simulationUnTaxRepository.js';
+import { TERRITORY_INCOME_PER_UNIT } from '../services/territoryIncomePolicy.js';
 
-const BUDGET_GAIN_PER_TERRITORY = 2;
 const NEXT_TURN_MONTH_INCREMENT = 3;
 
 async function applyTerritoryBudgetGain(simulationId) {
@@ -14,7 +14,7 @@ async function applyTerritoryBudgetGain(simulationId) {
       SET starting_budget = starting_budget + (? * territories)
       WHERE simulation_id = ? AND is_confederation = 0 AND is_un_entity = 0;
     `,
-    [BUDGET_GAIN_PER_TERRITORY, simulationId]
+    [TERRITORY_INCOME_PER_UNIT, simulationId]
   );
 }
 
@@ -43,7 +43,7 @@ async function applyConfederationTurnContributions(simulationId) {
       )
       WHERE simulation_id = ?;
     `,
-    [BUDGET_GAIN_PER_TERRITORY, simulationId, simulationId]
+    [TERRITORY_INCOME_PER_UNIT, simulationId, simulationId]
   );
 
   await run(
@@ -70,7 +70,7 @@ async function applyConfederationTurnContributions(simulationId) {
       )
       WHERE simulation_id = ?;
     `,
-    [BUDGET_GAIN_PER_TERRITORY, simulationId, simulationId]
+    [TERRITORY_INCOME_PER_UNIT, simulationId, simulationId]
   );
 }
 

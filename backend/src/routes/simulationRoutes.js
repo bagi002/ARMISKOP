@@ -22,6 +22,7 @@ import {
 } from '../controllers/simulationArmyGroupController.js';
 import {
   transferArmyGroupToArmy,
+  transferArmyWeaponStacksToArmy,
   transferArmyWeaponStackToArmy
 } from '../controllers/simulationArmyCrossTransferController.js';
 import {
@@ -66,6 +67,10 @@ simulationRoutes.delete('/:simulationId/armies/:armyId/groups/:groupId', deleteA
 simulationRoutes.post('/:simulationId/armies/:armyId/weapon-stacks', createArmyWeaponStack);
 simulationRoutes.post('/:simulationId/armies/:armyId/weapon-stacks/:stackId/modernize', modernizeArmyWeaponStack);
 simulationRoutes.post('/:simulationId/armies/:armyId/weapon-stacks/:stackId/transfer', transferArmyWeaponStack);
+simulationRoutes.post(
+  '/:simulationId/armies/:armyId/weapon-stacks/transfer-to-army',
+  transferArmyWeaponStacksToArmy
+);
 simulationRoutes.post(
   '/:simulationId/armies/:armyId/weapon-stacks/:stackId/transfer-to-army',
   transferArmyWeaponStackToArmy

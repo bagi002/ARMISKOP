@@ -117,7 +117,7 @@ function describeUnRule(rule) {
   }
 
   if (rule.type === 'un_tax') {
-    return `UN taksa ${Number(rule.amount ?? 0).toLocaleString('sr-RS')}% budzeta po potezu`;
+    return `UN taksa ${Number(rule.amount ?? 0).toLocaleString('sr-RS')}% bruto teritorijalnog prihoda po potezu`;
   }
 
   if (rule.type === 'budget_fine') {

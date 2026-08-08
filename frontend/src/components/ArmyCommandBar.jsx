@@ -21,7 +21,7 @@ function ArmyCommandBar({
     { key: 'default', label: 'Default grupa', value: defaultGroupName }
   ];
 
-  const groupTransferBlockReason = resolveGroupTransferBlockReason(selectedNode);
+  const groupTransferBlockReason = resolveGroupTransferBlockReason(selectedNode, army.groups);
 
   return (
     <section className="panel-card armyv3-commandbar">

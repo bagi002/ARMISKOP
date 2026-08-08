@@ -1,8 +1,9 @@
 import {
   transferSimulationArmyGroupToArmy,
+  transferSimulationArmyWeaponStacksToArmy,
   transferSimulationArmyWeaponStackToArmy
 } from '../api/armyCrossTransferApi';
-import { createHoldingDistributionAllocator, isAggregatedStack, resolveStackSplitPlan } from '../utils/holdingAggregatedStackActions';
+import { isAggregatedStack, resolveStackSplitPlan } from '../utils/holdingAggregatedStackActions';
 import { validateArmyWeaponArmyTransferDraft } from '../utils/simulationArmyDetailsUi';
 
 function resolveArmyCrossTransferHandlers({
@@ -36,21 +37,15 @@ function resolveArmyCrossTransferHandlers({
         return;
       }
 
-      const allocateHoldingDistribution = createHoldingDistributionAllocator(draft.holdingDistribution);
-
-      await runArmyMutation(async () => {
-        let updatedArmy = null;
-
-        for (const chunk of transferPlan) {
-          updatedArmy = await transferSimulationArmyWeaponStackToArmy(simulationId, armyId, chunk.stackId, {
-            ...draft,
-            quantity: chunk.quantity,
-            holdingDistribution: allocateHoldingDistribution(chunk.quantity)
-          });
-        }
-
-        return updatedArmy;
-      });
+      await runArmyMutation(() =>
+        transferSimulationArmyWeaponStacksToArmy(simulationId, armyId, {
+          ...draft,
+          transfers: transferPlan.map((chunk) => ({
+            stackId: chunk.stackId,
+            quantity: chunk.quantity
+          }))
+        })
+      );
       return;
     }
 

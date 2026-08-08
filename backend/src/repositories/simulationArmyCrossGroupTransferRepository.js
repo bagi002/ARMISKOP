@@ -13,11 +13,20 @@ function resolveMovedGroupIds(groupRows, groupId) {
   return [Number(groupId), ...resolveDescendantGroupIds(groupRows, groupId)];
 }
 
-async function ensureGroupCanLeaveArmy(simulationId, armyId, groupId) {
-  const groupRow = await ensureArmyGroupInSimulation(simulationId, armyId, groupId);
+function findMovedDefaultGroup(groupRows, movedGroupIds) {
+  const movedGroupIdSet = new Set(movedGroupIds.map(Number));
 
-  if (Boolean(Number(groupRow.is_default ?? 0))) {
-    throw new Error('Default grupa "Rezerva" ne moze biti prebacena u drugu vojsku.');
+  return groupRows.find(
+    (row) => movedGroupIdSet.has(Number(row.id)) && Boolean(Number(row.is_default ?? 0))
+  ) ?? null;
+}
+
+async function ensureGroupCanLeaveArmy(simulationId, armyId, groupId, groupRows, movedGroupIds) {
+  const groupRow = await ensureArmyGroupInSimulation(simulationId, armyId, groupId);
+  const movedDefaultGroup = findMovedDefaultGroup(groupRows, movedGroupIds);
+
+  if (movedDefaultGroup) {
+    throw new Error('Podstablo koje sadrzi default grupu "Rezerva" ne moze biti prebaceno u drugu vojsku.');
   }
 
   return groupRow;
@@ -66,12 +75,11 @@ async function moveGroupSubtreeToArmy(simulationId, movedGroupIds, targetArmyId,
 async function transferSimulationArmyGroupToArmy(simulationId, armyId, groupId, payload) {
   await ensureSimulationExists(simulationId);
   await ensureArmyInSimulation(simulationId, armyId);
-  await ensureGroupCanLeaveArmy(simulationId, armyId, groupId);
-  await ensureTargetArmyForTransfer(simulationId, armyId, payload.targetArmyId);
-  await ensureTargetHoldingGroupForTransfer(simulationId, payload.targetArmyId, payload.targetParentGroupId);
-
   const groupRows = await listArmyGroupRows(simulationId, armyId);
   const movedGroupIds = resolveMovedGroupIds(groupRows, groupId);
+  await ensureGroupCanLeaveArmy(simulationId, armyId, groupId, groupRows, movedGroupIds);
+  await ensureTargetArmyForTransfer(simulationId, armyId, payload.targetArmyId);
+  await ensureTargetHoldingGroupForTransfer(simulationId, payload.targetArmyId, payload.targetParentGroupId);
 
   await moveGroupSubtreeToArmy(
     simulationId,
@@ -84,4 +92,4 @@ async function transferSimulationArmyGroupToArmy(simulationId, armyId, groupId, 
   return findSimulationArmyStructureById(simulationId, armyId);
 }
 
-export { transferSimulationArmyGroupToArmy };
+export { findMovedDefaultGroup, resolveMovedGroupIds, transferSimulationArmyGroupToArmy };

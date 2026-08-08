@@ -133,7 +133,7 @@ class ArmyCrossTransferMutationHandlers {
   +submitArmyWeaponTransfer(draft)
   +submitGroupArmyTransfer(draft)
   -resolveAggregatedTransferPlan(stack, quantity)
-  -allocateHoldingDistributionPerChunk(quantity)
+  -submitAggregatedPlanAsSingleBatch(transfers, distribution)
 }
 
 class UseArmyTransferTargetsHook {
@@ -180,14 +180,30 @@ class ArmyGroupConversionUiUtils {
 
 class ArmyWeaponStackModal {
   +renderMarketPurchaseForm()
-  +renderMarketCategorySelector()
-  +renderMarketSortSelector()
-  +renderFilteredMarketWeaponSelector()
-  +renderFilteredMarketWeaponPreviewTable()
-  +renderAutoPurchaseYearInfo()
-  +renderStateBudgetPurchaseSummary()
-  +renderHoldingDistributionEditor()
   +submitWeaponStackDraft()
+}
+
+class UseArmyWeaponPurchaseDraftHook {
+  +resolveSelectedWeaponAndOwnerState()
+  +resolveBudgetAndPurchaseCost()
+  +resolveTargetAndHoldingDistribution()
+  +resolveCanSubmit()
+}
+
+class ArmyWeaponMarketPicker {
+  +renderCategoryAndSortSelectors()
+  +renderWeaponAndGroupSelectors()
+  +renderFilteredMarketWeaponTable()
+}
+
+class ArmyWeaponPurchaseSummary {
+  +renderPurchasePreview()
+  +renderErrorAndSubmitAction()
+}
+
+class ArmyWeaponPurchaseCatalogUi {
+  +resolveSortedMarketWeapons(weapons, sortKey)
+  +resolveWeaponListedYearLabel(weapon)
 }
 
 class ArmyWeaponTransferModal {
@@ -258,7 +274,7 @@ class ArmyCommandBar {
 class ArmyCrossTransferUi {
   +resolveGroupTransferSummary(groups, group)
   +resolveHoldingGroupOptions(groups)
-  +resolveGroupTransferBlockReason(group)
+  +resolveGroupTransferBlockReason(group, groups)
 }
 
 class ArmyOrgChart {
@@ -459,8 +475,8 @@ class UnComplianceTab {
 
 class UnComplianceCard {
   +renderEffectiveRestrictions()
-  +renderEstimatedTax()
-  +renderLimitsAndViolations()
+  +renderEstimatedTaxFromGrossTerritoryIncome()
+  +renderLimitsAndViolationsWithResolutionTitle()
 }
 
 class UnTreasuryTab {
@@ -474,6 +490,7 @@ class UnTreasuryPanel {
   +renderTreasuryStats()
   +renderTransferForm()
   +renderRecentTransfers()
+  +resolveTransferTypeLabel(transferType)
 }
 
 class UnImfLoansPanel {
@@ -604,6 +621,11 @@ class MarketWeaponModal {
   +submitWeaponDraft()
 }
 
+class MarketWeaponPriceHint {
+  +renderPointsAndPriceRatios()
+  +renderAutoPriceAndManualOffset()
+}
+
 class SimulationSidebar {
   +renderGlobalNavigationMenu()
   +renderSimulationMenu(simulationId, activeItem)
@@ -670,6 +692,7 @@ class ArmyStructureApi {
 
 class ArmyCrossTransferApi {
   +transferSimulationArmyWeaponStackToArmy(simulationId, armyId, stackId, payload)
+  +transferSimulationArmyWeaponStacksToArmy(simulationId, armyId, payload)
   +transferSimulationArmyGroupToArmy(simulationId, armyId, groupId, payload)
   -normalizeHoldingDistribution(holdingDistribution)
 }
@@ -704,6 +727,7 @@ class SimulationArmyController {
 
 class SimulationArmyCrossTransferController {
   +transferArmyWeaponStackToArmy(req, res)
+  +transferArmyWeaponStacksToArmy(req, res)
   +transferArmyGroupToArmy(req, res)
 }
 
@@ -786,6 +810,12 @@ class SimulationTurnMutationsRepository {
   +applyTurnDegradationMutations(simulationId, referenceYear)
 }
 
+class TerritoryIncomePolicy {
+  +TERRITORY_INCOME_PER_UNIT: number = 2
+  +resolveGrossTerritoryIncome(territoryCount)
+  +resolvePercentageContribution(grossTerritoryIncome, contributionPercent)
+}
+
 class SimulationTurnDegradationRepository {
   +applyArmyStackTurnDegradation(simulationId, referenceYear)
   +applyMarketTurnDegradation(simulationId, referenceYear)
@@ -840,11 +870,13 @@ class SimulationArmyStructureService {
 
 class SimulationArmyCrossTransferService {
   +transferSimulationArmyWeaponStackToArmyRecord(simulationIdValue, armyIdValue, stackIdValue, payload)
+  +transferSimulationArmyWeaponStacksToArmyRecord(simulationIdValue, armyIdValue, payload)
   +transferSimulationArmyGroupToArmyRecord(simulationIdValue, armyIdValue, groupIdValue, payload)
 }
 
 class SimulationArmyCrossTransferValidation {
   +normalizeCrossArmyWeaponTransferPayload(payload)
+  +normalizeCrossArmyWeaponBatchTransferPayload(payload)
   +normalizeCrossArmyGroupTransferPayload(payload)
 }
 
@@ -967,17 +999,22 @@ class SimulationArmyStructureWeaponMovementRepository {
 class SimulationArmyWeaponRelocation {
   +resolveWeaponRelocationTarget(simulationId, targetArmyId, targetGroupId, holdingDistribution)
   +relocateWeaponStackQuantity(simulationId, sourceStack, target, quantity, holdingDistribution)
+  +relocateWeaponStackQuantityInTransaction(simulationId, sourceStack, target, quantity, distribution)
+  +resolveBatchHoldingDistribution(target, totalQuantity, requestedDistribution)
+  +createHoldingDistributionAllocator(distributionPlan)
   -reduceSourceWeaponStack(sourceStack, quantity)
 }
 
 class SimulationArmyCrossWeaponTransferRepository {
   +transferSimulationArmyWeaponStackToArmy(simulationId, armyId, stackId, payload)
+  +transferSimulationArmyWeaponStacksToArmy(simulationId, armyId, payload)
 }
 
 class SimulationArmyCrossGroupTransferRepository {
   +transferSimulationArmyGroupToArmy(simulationId, armyId, groupId, payload)
-  -ensureGroupCanLeaveArmy(simulationId, armyId, groupId)
-  -resolveMovedGroupIds(groupRows, groupId)
+  +findMovedDefaultGroup(groupRows, movedGroupIds)
+  +resolveMovedGroupIds(groupRows, groupId)
+  -ensureGroupCanLeaveArmy(simulationId, armyId, groupId, groupRows, movedGroupIds)
   -moveGroupSubtreeToArmy(simulationId, movedGroupIds, targetArmyId, movedRootGroupId, targetParentGroupId)
 }
 
@@ -999,6 +1036,7 @@ class SimulationWeaponModernizationPresetRepository {
 class SimulationArmyStructureDistributionRepository {
   +findRequiredUnitTargetsForHolding(simulationId, armyId, holdingGroupId)
   +resolveEvenDistributionPlan(quantity, unitGroups)
+  +resolveDistributionPlan(quantity, unitGroups, requestedDistribution)
   +distributeWeaponStackAcrossUnits(simulationId, armyId, unitGroups, stackSignature, quantity)
 }
 
@@ -1211,7 +1249,7 @@ class SimulationUnResolutionRuleRepository {
 
 class SimulationUnComplianceRepository {
   +buildUnComplianceBoard(simulationId, memberRows)
-  -buildComplianceRow(memberRow, metrics, resolutionRows)
+  -buildComplianceRow(memberRow, metrics, resolutionRows): grossTerritoryIncome + estimatedTaxAmount
 }
 
 class SimulationUnPolicyReadRepository {
@@ -1427,6 +1465,7 @@ class Database {
   +synchronizeMarketBotCatalogNames()
   +ensureArmySchema()
   +ensureUnSchema()
+  +ensureUnTreasurySynchronizationSchema()
   +run(query, params)
   +all(query, params)
 }
@@ -1481,6 +1520,11 @@ ArmyGroupConvertModal --> ArmyGroupConvertUnitsEditor
 ArmyGroupConvertModal --> ArmyGroupConversionUiUtils
 SimulationArmyDetailsView --> ArmyGroupConversionUiUtils
 SimulationArmyDetailsView --> ArmyWeaponStackModal
+ArmyWeaponStackModal --> UseArmyWeaponPurchaseDraftHook
+ArmyWeaponStackModal --> ArmyWeaponMarketPicker
+ArmyWeaponStackModal --> ArmyWeaponPurchaseSummary
+ArmyWeaponMarketPicker --> ArmyWeaponPurchaseCatalogUi
+ArmyWeaponPurchaseSummary --> ArmyPurchaseDetailsPreview
 SimulationArmyDetailsView --> ArmyWeaponTransferModal
 SimulationArmyDetailsView --> ArmyWeaponModernizeModal
 SimulationArmyDetailsView --> ArmyWeaponRetireModal
@@ -1577,6 +1621,7 @@ SimulationArmiesView --> ArmyEditorModal
 SimulationMarketView --> MarketWeaponModal
 MarketWeaponModal --> MarketWeaponModalUi
 MarketWeaponModal --> MarketWeaponMetricsUi
+MarketWeaponModal --> MarketWeaponPriceHint
 SimulationHomePage --> TopStatesPanel
 CreateSimulationPage --> StateFieldset
 StateFieldset --> ConfederationGeneratedMembersEditor
@@ -1672,6 +1717,7 @@ SimulationTurnUnImfLoanMutationsRepository --> SimulationUnTreasuryRepository
 SimulationUnTaxRepository --> SimulationUnTreasuryRepository
 SimulationUnTaxRepository --> SimulationUnComplianceRepository
 SimulationUnComplianceRepository --> SimulationUnPolicyRules
+SimulationUnComplianceRepository --> TerritoryIncomePolicy
 SimulationUnComplianceRepository --> SimulationUnMemberMetricsRepository
 SimulationUnComplianceRepository --> SimulationUnPolicyReadRepository
 SimulationUnPolicyReadRepository --> SimulationUnPolicyRules
@@ -1694,6 +1740,8 @@ SimulationTurnMutationsRepository --> SimulationTurnDegradationRepository
 SimulationTurnMutationsRepository --> SimulationTurnCreditMutationsRepository
 SimulationTurnMutationsRepository --> SimulationTurnUnImfLoanMutationsRepository
 SimulationTurnMutationsRepository --> SimulationUnTaxRepository
+SimulationTurnMutationsRepository --> TerritoryIncomePolicy
+SimulationUnTaxRepository --> TerritoryIncomePolicy
 SimulationTurnRepository --> SimulationMarketRepository
 SimulationTurnRepository --> SimulationMarketBotMaintenanceRepository
 SimulationMarketService --> SimulationMarketRepository
@@ -1784,6 +1832,7 @@ SimulationUnMembershipReadRepository --> Database
 SimulationUnResolutionReadRepository --> Database
 SimulationUnTreasuryReadRepository --> Database
 SimulationUnTreasuryRepository --> Database
+Database --> SimulationUnTreasuryRepository : trigger sinhronizuje ogledalo posle direktne promene UN budzeta
 SimulationUnVoteTallyRepository --> Database
 SimulationUnMemberMetricsRepository --> Database
 

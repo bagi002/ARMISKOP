@@ -22,6 +22,52 @@ async function ensureUnBudgetTransferSchema(run) {
   `);
 }
 
+async function ensureUnTreasurySynchronizationSchema(run) {
+  await run(`
+    CREATE TRIGGER IF NOT EXISTS sync_un_treasury_after_state_budget_update
+    AFTER UPDATE OF starting_budget ON simulation_states
+    BEGIN
+      UPDATE simulation_un_organizations
+      SET treasury_budget = MAX(NEW.starting_budget, 0)
+      WHERE simulation_id = NEW.simulation_id AND un_state_id = NEW.id;
+    END;
+  `);
+
+  await run(`
+    CREATE TRIGGER IF NOT EXISTS sync_un_treasury_after_organization_insert
+    AFTER INSERT ON simulation_un_organizations
+    BEGIN
+      UPDATE simulation_un_organizations
+      SET treasury_budget = COALESCE(
+        (
+          SELECT MAX(starting_budget, 0)
+          FROM simulation_states
+          WHERE simulation_id = NEW.simulation_id AND id = NEW.un_state_id
+        ),
+        0
+      )
+      WHERE simulation_id = NEW.simulation_id;
+    END;
+  `);
+
+  await run(`
+    CREATE TRIGGER IF NOT EXISTS sync_un_treasury_after_organization_state_change
+    AFTER UPDATE OF un_state_id ON simulation_un_organizations
+    BEGIN
+      UPDATE simulation_un_organizations
+      SET treasury_budget = COALESCE(
+        (
+          SELECT MAX(starting_budget, 0)
+          FROM simulation_states
+          WHERE simulation_id = NEW.simulation_id AND id = NEW.un_state_id
+        ),
+        0
+      )
+      WHERE simulation_id = NEW.simulation_id;
+    END;
+  `);
+}
+
 // Postojece baze imaju CHECK bez tipa 'fine', pa se tabela prepisuje uz
 // ocuvanje svih zabelezenih transfera.
 async function ensureUnBudgetTransferFineSupport(run, all) {
@@ -120,4 +166,9 @@ async function ensureUnImfLoanSchema(run) {
   `);
 }
 
-export { ensureUnBudgetTransferFineSupport, ensureUnBudgetTransferSchema, ensureUnImfLoanSchema };
+export {
+  ensureUnBudgetTransferFineSupport,
+  ensureUnBudgetTransferSchema,
+  ensureUnImfLoanSchema,
+  ensureUnTreasurySynchronizationSchema
+};

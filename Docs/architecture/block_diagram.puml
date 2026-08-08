@@ -26,7 +26,7 @@ node "Frontend (React SPA)" as Frontend {
   component "Army Weapon Stack Table\n(sortabilna tabela tipova naoruzanja sa sticky zaglavljem i desno poravnatim brojcanim kolonama)" as ArmyWeaponStackTable
   component "Army Weapon Stack Row\n(naziv + MOD pips + lokacija + kolicina sa indikatorom udela + ATK/DEF/HELTH + poeni po jedinici (zaokruzeni) + ukupni poeni (zaokruzeni) + godina + akcije prebaci/u drugu vojsku/modernizuj/povuci)" as ArmyWeaponStackRow
   component "Army Group Modal\n(create + edit parent + brisanje pravila)" as ArmyGroupModal
-  component "Army Group Convert Modal\n(jedinica -> holding: nove jedinice + raspodela naoruzanja; holding -> jedinica: upijanje podstabla uz potvrdu)" as ArmyGroupConvertModal
+  component "Army Group Convert Modal\n(jedinica -> holding: nove jedinice + raspodela naoruzanja, ili bez jedinica kada nema stackova; holding -> jedinica: upijanje podstabla uz potvrdu)" as ArmyGroupConvertModal
   component "Army Group Conversion UI Utility\n(nacrt novih jedinica + ravnomerna raspodela + kontrola nerasporedjene kolicine + payload konverzije)" as ArmyGroupConversionUiUtils
   component "Army Weapon Modal\n(kupovina sa marketa + izbor kategorije + izbor sortiranja + filtrirana lista naoruzanja + pregled rezultata u tabeli + auto godina + prikaz budzeta drzave + default ravnomerna raspodela + rucna raspodela za holding)" as ArmyWeaponModal
   component "Army Transfer Modal\n(prebacivanje stacka + default ravnomerna raspodela + rucna raspodela za holding)" as ArmyTransferModal
@@ -44,8 +44,8 @@ node "Frontend (React SPA)" as Frontend {
   component "UN Resolutions Tab\n(sastavljanje rezolucije od mera + glasanja u toku + arhiva sa stavljanjem van snage)" as UnResolutionsTab
   component "UN Resolution Composer\n(mere koje vaze odmah / obaveze clanice / sankcije; limit kolicine zasebno po kategoriji)" as UnResolutionComposer
   component "UN Confirm Action\n(dvostepena potvrda u interfejsu umesto sistemskog confirm dijaloga)" as UnConfirmAction
-  component "UN Compliance Tab\n(tabla nadzora: efektivna ogranicenja, takse, pragovi i prekrsaji po clanici)" as UnComplianceTab
-  component "UN Treasury Tab\n(stanje trezora + transferi + MMF krediti + UN vojske)" as UnTreasuryTab
+  component "UN Compliance Tab\n(tabla nadzora: efektivna ogranicenja, taksa na bruto teritorijalni prihod, pragovi i prekrsaji sa nazivom rezolucije)" as UnComplianceTab
+  component "UN Treasury Tab\n(stanje trezora + pravilno oznacene takse/kazne/transferi + MMF krediti + UN vojske)" as UnTreasuryTab
   component "Market Withdrawn History Table\n(povucena naoruzanja: prodati primerci + in-game datumi postavljanja/povlacenja)" as MarketWithdrawnHistoryTable
   component "Market Weapon Modal\n(sekcije forme + slider unosi + auto cena iz poena (ATK+DEF+HELTH)/3 + prikaz cena/poen + rucna korekcija cene)" as MarketModal
   component "Simulation Sidebar\n(pocetna + drzave + vojske + market + UN)" as Sidebar
@@ -60,7 +60,7 @@ node "Frontend (React SPA)" as Frontend {
   component "Army Stack Table View Hook\n(pretraga + filter kategorije + sortiranje kolona + sazimanje kategorija)" as ArmyStackTableViewHook
   component "Drag Scroll Hook\n(pomeranje sadrzaja prevlacenjem misa uz potiskivanje klika posle prevlacenja)" as DragScrollHook
   component "Aggregated Stack Actions Utility\n(split plan source stackova + chunk raspodela + obracun po source ceni; radi i za identicne stackove u istoj jedinici)" as HoldingAggregatedStackActionsUi
-  component "Army Cross-Transfer UI Utility\n(sazetak podstabla za transfer + holding opcije ciljne vojske + zabrana transfera default grupe)" as ArmyCrossTransferUiUtils
+  component "Army Cross-Transfer UI Utility\n(sazetak podstabla za transfer + holding opcije ciljne vojske + zabrana transfera svakog podstabla koje sadrzi default grupu)" as ArmyCrossTransferUiUtils
   component "Army Transfer Targets Hook\n(lista ostalih vojski simulacije + ucitavanje strukture izabrane ciljne vojske)" as ArmyTransferTargetsHook
   component "Market UI Utilities\n(search + category filter + sort + withdrawal reason label + slider validacija + validacija cena/poen)" as MarketUiUtils
   component "Market Modal Pricing UI Utility\n(auto cena iz poena + ciljni EUR/poen + normalizacija opsega)" as MarketModalPricingUiUtils
@@ -77,6 +77,7 @@ node "Backend (Node.js + Express)" as Backend {
   component "Simulation Turn Degradation Repository" as TurnDegradationRepository
   component "Simulation Turn Credit Mutations Repository" as TurnCreditMutationsRepository
   component "Simulation Turn UN IMF Loan Mutations Repository" as TurnUnImfLoanMutationsRepository
+  component "Territory Income Policy\n(bruto prihod = 2 * teritorije; procentualni doprinos bez obzira na saldo i druge tokove)" as TerritoryIncomePolicy
   component "Simulation State Service" as StateService
   component "Simulation State Payload Normalizer" as StatePayloadNormalizer
   component "Simulation State Budget Transfer Service" as StateBudgetTransferService
@@ -102,7 +103,7 @@ node "Backend (Node.js + Express)" as Backend {
   component "Simulation Army Structure Weapon Movement Repository" as ArmyStructureWeaponMovementRepository
   component "Simulation Army Weapon Relocation Utility\n(zajednicko jezgro premestanja stacka: skidanje sa izvora + upis u ciljnu grupu/holding u jednoj transakciji)" as ArmyWeaponRelocation
   component "Simulation Army Cross Transfer Service" as ArmyCrossTransferService
-  component "Simulation Army Cross Weapon Transfer Repository\n(naoruzanje iz jedne vojske u grupu druge vojske)" as ArmyCrossWeaponTransferRepository
+  component "Simulation Army Cross Weapon Transfer Repository\n(jedan stack ili atomski batch vise izvornih stackova u grupu druge vojske)" as ArmyCrossWeaponTransferRepository
   component "Simulation Army Cross Group Transfer Repository\n(grupa sa celim podstablom i naoruzanjem u drugu vojsku)" as ArmyCrossGroupTransferRepository
   component "Simulation Army Cross Transfer Shared\n(provera ciljne vojske + ciljne holding grupe)" as ArmyCrossTransferShared
   component "Simulation Army Structure Weapon Modernization Repository" as ArmyStructureWeaponModernizationRepository
@@ -132,6 +133,7 @@ node "Backend (Node.js + Express)" as Backend {
   component "Simulation UN Resolution Rule Repository\n(mere rezolucije kao pojedinacni redovi)" as UnResolutionRuleRepository
   component "Simulation UN Vote Tally Repository\n(upis/izmena/brisanje glasa + prebrojavanje i ishod)" as UnVoteTallyRepository
   component "Simulation UN Treasury Repository\n(jedinstveno stanje trezora = budzet UN entiteta)" as UnTreasuryRepository
+  component "UN Treasury Synchronization Schema\n(SQLite triggeri: svaka promena budzeta UN entiteta odmah osvezava ogledalo trezora)" as UnTreasurySyncSchema
   component "Simulation UN Tax Repository" as UnTaxRepository
   component "Simulation Mapper\n(confederation + market + army enrichment)" as Mapper
   component "Army Structure Mapper\n(groups + stack tree normalize)" as ArmyMapper
@@ -226,7 +228,7 @@ CreateSimulationPage --> ApiClient : POST simulation sa standardnim drzavama i i
 SimulationHome --> ApiClient : GET simulation
 StatesPage --> ApiClient : GET + POST + PATCH + DELETE states + POST state-budget-transfers
 ArmiesPage --> ApiClient : GET simulation + POST armies
-ArmyDetailsPage --> ApiClient : GET simulation + GET army details + create/update/delete grupa + buy/transfer/modernize/retire stacka + transfer naoruzanja/grupe u drugu vojsku
+ArmyDetailsPage --> ApiClient : GET simulation + GET army details + create/update/delete grupa + buy/transfer/modernize/retire stacka + single/batch transfer naoruzanja i transfer grupe u drugu vojsku
 MarketPage --> ApiClient : GET simulation + POST market weapons + PATCH withdraw market weapon + PATCH market-bot
 UnPage --> ApiClient : GET simulation + POST/CLOSE membership request + DELETE clanstva + POST/CLOSE/REVOKE rezolucije + POST transfer + POST UN army + POST IMF loan
 ApiClient --> CorsPolicy : OPTIONS origin check
@@ -248,6 +250,7 @@ TurnRepository --> TurnMutationsRepository : Primena mutacija poteza (budzet + d
 TurnMutationsRepository --> TurnDegradationRepository : Starosna degradacija naoruzanja po potezu
 TurnMutationsRepository --> TurnCreditMutationsRepository : Obrada kreditnih rata
 TurnMutationsRepository --> TurnUnImfLoanMutationsRepository : Obrada MMF kreditnih rata ka UN trezoru
+TurnMutationsRepository --> TerritoryIncomePolicy : Zajednicka konstanta bruto teritorijalnog prihoda
 TurnRepository --> MarketRepository : Automatsko povlacenje market stavki koje su degradirane ispod praga
 TurnRepository --> MarketBotMaintenanceRepository : Ako je ukljucen, ucinkom vodjeno povlacenje + granice po kategoriji + release/upgrade ritam
 StateService --> StateRepository : Upis/brisanje + validacije clanstva + validacije uslova brisanja
@@ -287,6 +290,8 @@ UnBudgetRepository --> UnTreasuryRepository : Promena stanja trezora u istoj tra
 UnImfLoanRepository --> UnTreasuryRepository : Isplata glavnice iz trezora
 TurnUnImfLoanMutationsRepository --> UnTreasuryRepository : Priliv rata u trezor
 UnTaxRepository --> UnComplianceRepository : Efektivna taksa po clanici
+UnComplianceRepository --> TerritoryIncomePolicy : Osnovica i procena takse iz 2 * teritorije
+UnTaxRepository --> TerritoryIncomePolicy : Procentualni iznos bez ogranicenja stanjem budzeta
 UnComplianceRepository --> UnPolicyRepository : Vazece rezolucije (adopted + nisu van snage)
 UnComplianceRepository --> UnResolutionRuleRepository : Mere po rezoluciji
 UnResolutionRepository --> UnResolutionRuleRepository : Upis mera nove rezolucije
@@ -313,7 +318,7 @@ ArmyWeaponRelocation --> ArmyStructureSharedRepository : Provera ciljne grupe
 ArmyCrossTransferService --> ArmyCrossWeaponTransferRepository : Transfer naoruzanja u drugu vojsku
 ArmyCrossTransferService --> ArmyCrossGroupTransferRepository : Transfer grupe sa podstablom u drugu vojsku
 ArmyCrossWeaponTransferRepository --> ArmyCrossTransferShared : Provera ciljne vojske
-ArmyCrossWeaponTransferRepository --> ArmyWeaponRelocation : Skidanje sa izvora + upis u ciljnu vojsku
+ArmyCrossWeaponTransferRepository --> ArmyWeaponRelocation : Skidanje sa svih izvora + upis u ciljnu vojsku pod jednom batch transakcijom
 ArmyCrossWeaponTransferRepository --> ArmyStructureWeaponMovementRepository : Nalazenje i provera izvornog stacka
 ArmyCrossWeaponTransferRepository --> ArmyStructureReadRepository : Povrat azuriranih detalja izvorne vojske
 ArmyCrossGroupTransferRepository --> ArmyCrossTransferShared : Provera ciljne vojske i nadredjene holding grupe
@@ -347,7 +352,7 @@ ArmyMapper --> ArmyStructureReadRepository : Normalizovan prikaz detalja vojske
 ArmyStructureReadRepository --> ArmyWeaponMapper : Normalizacija stackova + poena
 ArmyWeaponMapper --> ArmyStructureReadRepository : Normalizovani stackovi
 SimulationRepository --> DB : INSERT/DELETE simulations + states + confederation_members + state_budget_transfers + market_weapons (source/family/version) + market_bot_settings (last release) + market_bot_learned_weapons + armies + army_weapon_stacks + UN tabele + UN IMF tabele
-TurnMutationsRepository --> DB : UPDATE states budget (2*teritorije) + transfer ka konfederaciji + obrada kreditnih rata + UN porez + MMF otplate
+TurnMutationsRepository --> DB : UPDATE bruto prihoda (2*teritorije) + transfer ka konfederaciji + obrada kreditnih rata + UN doprinos nad izvornom bruto osnovicom + MMF otplate
 TurnDegradationRepository --> DB : UPDATE army stackova i market (performanse + cena) po starosnim opsezima na svakom potezu
 TurnCreditMutationsRepository --> DB : SELECT aktivnih kredita + UPDATE budzeta duznika/poverioca + azuriranje statusa kredita
 TurnUnImfLoanMutationsRepository --> DB : SELECT aktivnih MMF kredita + UPDATE budzeta duznika + UPDATE UN treasury + INSERT rate + azuriranje statusa
@@ -374,5 +379,7 @@ UnBudgetRepository --> DB : UPDATE state budget -> UN treasury + INSERT transfer
 UnImfLoanRepository --> DB : VALIDACIJA usvojene ciljane rezolucije + VALIDACIJA stanja krize + UPDATE UN treasury + INSERT IMF loan + UPDATE ciljna clanica
 UnPolicyRepository --> DB : SELECT adopted resolutions + uslovne metrike drzave
 UnTaxRepository --> DB : UPDATE clanice budzet + INSERT tax transfer + UPDATE UN treasury
+UnTreasurySyncSchema --> DB : CREATE TRIGGER za sinhronizaciju treasury_budget posle svake promene budzeta UN entiteta
+DB --> UnTreasuryRepository : Budzet UN entiteta ostaje merodavan i nakon kupovine/modernizacije UN vojske
 
 @enduml

@@ -156,5 +156,6 @@ export {
   distributeWeaponStackAcrossUnits,
   findDescendantUnitGroupIds,
   findRequiredUnitTargetsForHolding,
+  resolveDistributionPlan,
   resolveEvenDistributionPlan
 };

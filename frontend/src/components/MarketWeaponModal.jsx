@@ -1,9 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import MarketRangeField from './MarketRangeField';
+import MarketWeaponPriceHint from './MarketWeaponPriceHint';
 import { marketWeaponCategoryByValue, marketWeaponCategoryOptions, resolvePricePerPoint, resolveWeaponPoints } from '../utils/simulationMarketUi';
 import { resolveAutoMarketWeaponPrice, resolveAverageValue, resolveNormalizedRangeValue } from '../utils/marketWeaponModalUi';
-import { formatRoundedCurrency } from '../utils/displayNumber';
-
 function MarketWeaponModal({ isOpen, initialDraft, isSaving, errorMessage, onClose, onSubmit }) {
   const [name, setName] = useState(initialDraft.name ?? '');
   const [category, setCategory] = useState(initialDraft.category ?? 'armored_vehicles');
@@ -178,16 +177,13 @@ function MarketWeaponModal({ isOpen, initialDraft, isSaving, errorMessage, onClo
                 step={100}
               />
             </div>
-            <p className="muted-text market-price-hint">
-              Poeni: <strong>{Number.isFinite(currentPoints) ? currentPoints.toFixed(2) : 'N/A'}</strong>. Cena/poen:{' '}
-              <strong>{Number.isFinite(currentPricePerPoint) ? `${currentPricePerPoint.toFixed(2)} EUR` : 'N/A'}</strong> (cilj{' '}
-              {selectedCategory.pricePerPoint.target}, opseg {selectedCategory.pricePerPoint.min}-{selectedCategory.pricePerPoint.max}).{' '}
-              Auto cena: <strong>{formatRoundedCurrency(autoPriceBase)}</strong>. Rucna korekcija:{' '}
-              <strong>
-                {manualPriceOffset >= 0 ? '+' : ''}
-                {formatRoundedCurrency(manualPriceOffset)}
-              </strong>.
-            </p>
+            <MarketWeaponPriceHint
+              points={currentPoints}
+              pricePerPoint={currentPricePerPoint}
+              selectedCategory={selectedCategory}
+              autoPriceBase={autoPriceBase}
+              manualPriceOffset={manualPriceOffset}
+            />
           </section>
           {errorMessage ? <p className="form-message error">{errorMessage}</p> : null}
           <div className="form-actions">

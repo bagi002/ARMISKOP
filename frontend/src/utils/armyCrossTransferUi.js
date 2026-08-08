@@ -24,13 +24,19 @@ function resolveHoldingGroupOptions(groups) {
   return groups.filter((group) => group.type === 'holding');
 }
 
-function resolveGroupTransferBlockReason(group) {
+function resolveGroupTransferBlockReason(group, groups = []) {
   if (!group || group.isArmyRoot) {
     return 'Izaberi grupu ili jedinicu u strukturi vojske da bi je prebacio u drugu vojsku.';
   }
 
-  if (group.isDefault) {
-    return 'Default grupa "Rezerva" ne moze biti prebacena u drugu vojsku.';
+  const childrenByParent = buildChildrenByParent(groups);
+  const subtreeGroupIds = resolveSubtreeGroupIds(childrenByParent, group.id);
+  const containsDefaultGroup = groups.some(
+    (item) => subtreeGroupIds.has(Number(item.id)) && Boolean(Number(item.isDefault ?? 0))
+  );
+
+  if (group.isDefault || containsDefaultGroup) {
+    return 'Podstablo koje sadrzi default grupu "Rezerva" ne moze biti prebaceno u drugu vojsku.';
   }
 
   return '';

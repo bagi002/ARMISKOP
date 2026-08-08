@@ -36,7 +36,8 @@ function UnComplianceCard({ complianceRow }) {
           <dt>UN taksa</dt>
           <dd>
             {Number(complianceRow.unTaxPercent ?? 0).toLocaleString('sr-RS')}% ·{' '}
-            {formatRoundedCurrency(complianceRow.estimatedTaxAmount)} u sledecem potezu
+            {formatRoundedCurrency(complianceRow.estimatedTaxAmount)} od bruto teritorijalnog prihoda{' '}
+            {formatRoundedCurrency(complianceRow.grossTerritoryIncome)} u sledecem potezu
           </dd>
         </div>
         {Number(complianceRow.budgetFine ?? 0) > 0 ? (
@@ -52,7 +53,7 @@ function UnComplianceCard({ complianceRow }) {
           {complianceRow.limits.map((limit) => (
             <li key={`${limit.resolutionId}-${limit.limitType}-${limit.category ?? 'all'}`} className={limit.isViolated ? 'is-violated' : ''}>
               <span className="un-limit-rule">
-                #{limit.resolutionNumber} · {formatUnLimitLabel(limit)}
+                #{limit.resolutionNumber} · {limit.resolutionTitle} · {formatUnLimitLabel(limit)}
               </span>
               <span className="un-limit-value">
                 Trenutno: {Math.round(limit.currentValue).toLocaleString('sr-RS')} / {Number(limit.threshold).toLocaleString('sr-RS')}

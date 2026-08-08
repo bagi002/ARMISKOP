@@ -36,7 +36,7 @@ function applyRuleToPolicyDraft(policyDraft, rule) {
   }
 
   if (rule.type === 'un_tax') {
-    policyDraft.unTaxPercent = Math.max(policyDraft.unTaxPercent, Number(rule.amount ?? 0));
+    policyDraft.unTaxPercent += Math.max(0, Number(rule.amount ?? 0));
     return;
   }
 

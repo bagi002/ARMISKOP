@@ -77,8 +77,7 @@ async function readUnMembershipEvents(simulationId) {
       INNER JOIN simulation_states member_state
         ON member_state.id = evt.state_id
       WHERE evt.simulation_id = ?
-      ORDER BY evt.id DESC
-      LIMIT 40;
+      ORDER BY evt.id DESC;
     `,
     [simulationId]
   );

@@ -1,6 +1,8 @@
 import { formatRoundedNumber } from '../utils/displayNumber';
 
 function ArmyGroupConvertUnitsEditor({ units, stacks, distributionSummary, isSaving, onUnitNameChange, onQuantityChange, onAddUnit, onRemoveUnit, onEvenDistribution }) {
+  const mustKeepOneUnit = stacks.length > 0 && units.length <= 1;
+
   return (
     <div className="army-conversion-editor">
       <div className="army-conversion-toolbar">
@@ -29,8 +31,8 @@ function ArmyGroupConvertUnitsEditor({ units, stacks, distributionSummary, isSav
               type="button"
               className="button secondary"
               onClick={() => onRemoveUnit(unitIndex)}
-              disabled={isSaving || units.length <= 1}
-              title={units.length <= 1 ? 'Mora postojati bar jedna nova jedinica.' : 'Ukloni jedinicu iz nacrta'}
+              disabled={isSaving || mustKeepOneUnit}
+              title={mustKeepOneUnit ? 'Naoruzanje mora imati bar jednu ciljnu jedinicu.' : 'Ukloni jedinicu iz nacrta'}
             >
               Ukloni
             </button>

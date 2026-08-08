@@ -2,6 +2,10 @@ import { createEmptyMemberMetrics, loadUnMemberMetrics } from './simulationUnMem
 import { filterResolutionRowsForState, listEnforceableUnResolutionRows } from './simulationUnPolicyReadRepository.js';
 import { buildUnPolicyForMember } from './simulationUnPolicyRules.js';
 import { mapUnResolutionRulesByResolutionId } from './simulationUnResolutionRuleRepository.js';
+import {
+  resolveGrossTerritoryIncome,
+  resolvePercentageContribution
+} from '../services/territoryIncomePolicy.js';
 
 function buildComplianceRow(memberRow, metrics, resolutionRows, rulesByResolutionId) {
   const stateId = Number(memberRow.state_id);
@@ -12,6 +16,7 @@ function buildComplianceRow(memberRow, metrics, resolutionRows, rulesByResolutio
   );
   const violations = limits.filter((limit) => limit.isViolated);
   const budget = Number(memberRow.state_budget ?? 0);
+  const grossTerritoryIncome = resolveGrossTerritoryIncome(metrics.territory);
 
   return {
     stateId,
@@ -23,7 +28,8 @@ function buildComplianceRow(memberRow, metrics, resolutionRows, rulesByResolutio
     marketPurchaseBan: policy.marketPurchaseBan,
     blockedCategories: policy.blockedCategories,
     unTaxPercent: policy.unTaxPercent,
-    estimatedTaxAmount: Math.max(0, (budget * policy.unTaxPercent) / 100),
+    grossTerritoryIncome,
+    estimatedTaxAmount: resolvePercentageContribution(grossTerritoryIncome, policy.unTaxPercent),
     budgetFine: policy.budgetFine,
     limits,
     violations,

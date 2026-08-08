@@ -1,7 +1,11 @@
 import { transferSimulationArmyGroupToArmy } from '../repositories/simulationArmyCrossGroupTransferRepository.js';
-import { transferSimulationArmyWeaponStackToArmy } from '../repositories/simulationArmyCrossWeaponTransferRepository.js';
+import {
+  transferSimulationArmyWeaponStacksToArmy,
+  transferSimulationArmyWeaponStackToArmy
+} from '../repositories/simulationArmyCrossWeaponTransferRepository.js';
 import {
   normalizeCrossArmyGroupTransferPayload,
+  normalizeCrossArmyWeaponBatchTransferPayload,
   normalizeCrossArmyWeaponTransferPayload
 } from './simulationArmyCrossTransferValidation.js';
 import { parsePositiveInteger } from './simulationArmyStructureValidation.js';
@@ -15,6 +19,14 @@ async function transferSimulationArmyWeaponStackToArmyRecord(simulationIdValue, 
   return transferSimulationArmyWeaponStackToArmy(simulationId, armyId, stackId, normalizedPayload);
 }
 
+async function transferSimulationArmyWeaponStacksToArmyRecord(simulationIdValue, armyIdValue, payload) {
+  const simulationId = parsePositiveInteger(simulationIdValue, 'ID simulacije');
+  const armyId = parsePositiveInteger(armyIdValue, 'ID vojske');
+  const normalizedPayload = normalizeCrossArmyWeaponBatchTransferPayload(payload);
+
+  return transferSimulationArmyWeaponStacksToArmy(simulationId, armyId, normalizedPayload);
+}
+
 async function transferSimulationArmyGroupToArmyRecord(simulationIdValue, armyIdValue, groupIdValue, payload) {
   const simulationId = parsePositiveInteger(simulationIdValue, 'ID simulacije');
   const armyId = parsePositiveInteger(armyIdValue, 'ID vojske');
@@ -24,4 +36,8 @@ async function transferSimulationArmyGroupToArmyRecord(simulationIdValue, armyId
   return transferSimulationArmyGroupToArmy(simulationId, armyId, groupId, normalizedPayload);
 }
 
-export { transferSimulationArmyGroupToArmyRecord, transferSimulationArmyWeaponStackToArmyRecord };
+export {
+  transferSimulationArmyGroupToArmyRecord,
+  transferSimulationArmyWeaponStacksToArmyRecord,
+  transferSimulationArmyWeaponStackToArmyRecord
+};

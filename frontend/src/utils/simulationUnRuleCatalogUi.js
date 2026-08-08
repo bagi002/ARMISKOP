@@ -11,7 +11,7 @@ const unRuleTypeCatalog = {
   },
   un_tax: {
     label: 'UN taksa',
-    hint: 'Procenat budzeta koji clanica izdvaja UN svakog poteza.',
+    hint: 'Procenat bruto prihoda od teritorija koji clanica izdvaja UN svakog poteza, bez obzira na saldo.',
     editor: 'amount',
     unit: '%',
     minAmount: 0,

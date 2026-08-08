@@ -6,15 +6,13 @@ import {
   listActiveUnMembershipRows
 } from './simulationUnSharedRepository.js';
 import { applyUnTreasuryDelta } from './simulationUnTreasuryRepository.js';
+import { resolvePercentageContribution } from '../services/territoryIncomePolicy.js';
 
-function resolveTaxAmount(availableBudget, complianceRow) {
-  const unTaxPercent = Number(complianceRow.unTaxPercent ?? 0);
-
-  if (availableBudget <= 0 || !Number.isFinite(unTaxPercent) || unTaxPercent <= 0) {
-    return 0;
-  }
-
-  return Math.min(availableBudget, (availableBudget * unTaxPercent) / 100);
+function resolveTaxAmount(complianceRow) {
+  return resolvePercentageContribution(
+    complianceRow.grossTerritoryIncome,
+    complianceRow.unTaxPercent
+  );
 }
 
 function resolveFineAmount(availableBudget, complianceRow) {
@@ -69,7 +67,7 @@ async function applyUnMemberTaxContributions(simulationId) {
 
   for (const complianceRow of complianceRows) {
     let availableBudget = Number(complianceRow.budget ?? 0);
-    const taxAmount = resolveTaxAmount(availableBudget, complianceRow);
+    const taxAmount = resolveTaxAmount(complianceRow);
 
     if (taxAmount > 0) {
       await chargeUnMemberAmount(simulationId, timelineRow, complianceRow.stateId, taxAmount, 'tax');
