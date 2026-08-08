@@ -125,6 +125,7 @@ function useSimulationArmyDetails(simulationId, armyId) {
 
   const {
     deleteGroup,
+    moveGroup,
     submitArmyWeaponTransfer,
     submitGroup,
     submitGroupArmyTransfer,
@@ -165,6 +166,7 @@ function useSimulationArmyDetails(simulationId, armyId) {
     isSaving,
     isWeaponModalOpen,
     modalError,
+    moveGroup,
     modernizationPresets,
     modernizeStack,
     parentGroupOptions,

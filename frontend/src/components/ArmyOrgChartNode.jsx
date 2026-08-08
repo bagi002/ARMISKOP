@@ -2,7 +2,7 @@ import { armyCategoryLabels } from '../utils/simulationArmyDetailsUi';
 import { resolveChildGroups } from '../utils/armyCommandCenterUi';
 import { formatRoundedNumber } from '../utils/displayNumber';
 
-function resolveNodeClassName({ isSelected, isMatched, isHolding }) {
+function resolveNodeClassName({ isDragged, isHolding, isMatched, isSelected, dropTargetState }) {
   const classNames = ['armyv3-node', isHolding ? 'is-holding' : 'is-unit'];
 
   if (isSelected) {
@@ -13,10 +13,18 @@ function resolveNodeClassName({ isSelected, isMatched, isHolding }) {
     classNames.push('is-matched');
   }
 
+  if (isDragged) {
+    classNames.push('is-node-dragging');
+  }
+
+  if (dropTargetState !== 'idle') {
+    classNames.push(`is-drop-${dropTargetState}`);
+  }
+
   return classNames.join(' ');
 }
 
-function ArmyOrgChartNode({ group, commandCenter }) {
+function ArmyOrgChartNode({ group, commandCenter, dragAndDrop }) {
   const { expandedGroupIds, index, matchedGroupIds, selectNode, selectedNodeId, toggleGroup } = commandCenter;
 
   const groupId = Number(group.id);
@@ -25,11 +33,23 @@ function ArmyOrgChartNode({ group, commandCenter }) {
   const isSelected = Number(selectedNodeId) === groupId;
   const isMatched = Boolean(matchedGroupIds && matchedGroupIds.has(groupId));
   const isHolding = group.type === 'holding';
+  const isDragged = dragAndDrop.draggedGroupId === groupId;
+  const dropTargetState = dragAndDrop.resolveDropTargetState(groupId);
 
   return (
     <li>
-      <article className={resolveNodeClassName({ isHolding, isMatched, isSelected })}>
-        <button type="button" className="armyv3-node-select" aria-pressed={isSelected} onClick={() => selectNode(groupId)}>
+      <article
+        className={resolveNodeClassName({ dropTargetState, isDragged, isHolding, isMatched, isSelected })}
+        {...dragAndDrop.getDropTargetProps(groupId)}
+      >
+        <button
+          type="button"
+          className="armyv3-node-select"
+          aria-pressed={isSelected}
+          title="Klikni za izbor ili prevuci za premestanje"
+          onClick={() => selectNode(groupId)}
+          {...dragAndDrop.getDragSourceProps(groupId)}
+        >
           <span className="armyv3-node-title">
             <strong>{group.name}</strong>
             <span className={`state-badge ${isHolding ? 'confederation' : 'member'}`}>{isHolding ? 'Holding' : 'Jedinica'}</span>
@@ -62,6 +82,8 @@ function ArmyOrgChartNode({ group, commandCenter }) {
           </span>
         </button>
 
+        <span className="armyv3-node-drag-handle" aria-hidden="true">⠿</span>
+
         {childGroups.length > 0 ? (
           <button
             type="button"
@@ -77,7 +99,12 @@ function ArmyOrgChartNode({ group, commandCenter }) {
       {childGroups.length > 0 && isExpanded ? (
         <ul className="armyv3-chart-level">
           {childGroups.map((childGroup) => (
-            <ArmyOrgChartNode key={childGroup.id} group={childGroup} commandCenter={commandCenter} />
+            <ArmyOrgChartNode
+              key={childGroup.id}
+              group={childGroup}
+              commandCenter={commandCenter}
+              dragAndDrop={dragAndDrop}
+            />
           ))}
         </ul>
       ) : null}

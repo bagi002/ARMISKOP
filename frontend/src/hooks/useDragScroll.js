@@ -10,8 +10,9 @@ function useDragScroll() {
 
   const handlePointerDown = (event) => {
     const container = scrollRef.current;
+    const isArmyNodeDragSource = Boolean(event.target?.closest?.('[data-army-drag-source="true"]'));
 
-    if (!container || event.pointerType !== 'mouse' || event.button !== 0) {
+    if (!container || isArmyNodeDragSource || event.pointerType !== 'mouse' || event.button !== 0) {
       return;
     }
 

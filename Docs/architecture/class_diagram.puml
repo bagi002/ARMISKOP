@@ -108,6 +108,17 @@ class UseDragScrollHook {
   +handlePointerMove(event)
   +stopDragging(event)
   +suppressClickAfterDrag(event)
+  +ignoreNodeDragSource(event)
+}
+
+class UseArmyTreeDragAndDropHook {
+  -draggedGroupId: number
+  -dropTargetId: number | string
+  +getDragSourceProps(groupId)
+  +getDropTargetProps(targetNodeId)
+  +resolveDropTargetState(targetNodeId)
+  +handleDrop(targetNodeId)
+  +clearDragState()
 }
 
 class UseHoldingDistributionDraftHook {
@@ -119,6 +130,7 @@ class UseHoldingDistributionDraftHook {
 
 class SimulationArmyMutationHandlers {
   +submitGroup(draft)
+  +moveGroup(groupId, targetParentGroupId)
   +submitGroupConversion(payload)
   +deleteGroup(groupId)
   +submitWeaponStack(draft)
@@ -283,12 +295,16 @@ class ArmyOrgChart {
   +renderArmyRootCard()
   +renderRootGroupNodes()
   +enableDragToPan()
+  +enableNodeDragAndDrop()
+  +renderRootDropTarget()
 }
 
 class ArmyOrgChartNode {
   +renderNodeCard()
   +renderNodeMetrics()
   +renderCategoryPopoverOnHover()
+  +renderDragSourceState()
+  +renderDropTargetState()
   +toggleChildGroups()
   +renderChildNodes()
 }
@@ -326,6 +342,7 @@ class ArmyWeaponStackRow {
 class HoldingWeaponDetailsUi {
   +resolveAggregatedDetailStacks(stacks)
   +resolveHoldingStackAggregationKey(stack)
+  +resolveComparableStackNumber(value)
   +resolveFiniteNumber(value)
   +buildHoldingDisplayStack(bucket, key)
 }
@@ -1050,6 +1067,9 @@ class SimulationArmyStructureSharedRepository {
 
 class SimulationArmyStructureWriteHelpers {
   +resolveStackMergeSignature(stack)
+  +normalizeStackMergeNumber(value)
+  +normalizeStackMergeSignature(stackSignature)
+  -findMergeableWeaponStack(simulationId, armyId, groupId, stackSignature)
   +upsertWeaponStackInGroup(simulationId, armyId, groupId, stackSignature, quantity)
 }
 
@@ -1433,6 +1453,7 @@ class ArmyCommandCenterUiUtils {
   +resolveExpandableGroupIds(index)
   +resolveStructureSearchResult(index, searchTerm)
   +resolveNodeStackScope(index, stacks, node)
+  +resolveArmyTreeDropError(index, sourceGroupId, targetParentGroupId)
 }
 
 class ArmyWeaponStackPresentationUiUtils {
@@ -1503,6 +1524,7 @@ SimulationArmyDetailsView --> ArmyOrgChart
 SimulationArmyDetailsView --> ArmyNodeDetailPanel
 ArmyOrgChart --> ArmyOrgChartNode
 ArmyOrgChart --> UseDragScrollHook
+ArmyOrgChart --> UseArmyTreeDragAndDropHook
 ArmyOrgChartNode --> ArmyOrgChartNode
 ArmyNodeDetailPanel --> ArmyNodeDetailHeader
 ArmyNodeDetailPanel --> UseArmyStackTableViewHook
@@ -1512,6 +1534,7 @@ UseArmyCommandCenterHook --> ArmyCommandCenterUiUtils
 UseArmyCommandCenterHook --> ArmyWeaponStackPresentationUiUtils
 UseArmyCommandCenterHook --> HoldingWeaponDetailsUi
 ArmyOrgChartNode --> ArmyCommandCenterUiUtils
+UseArmyTreeDragAndDropHook --> ArmyCommandCenterUiUtils
 ArmyNodeDetailHeader --> ArmyCommandCenterUiUtils
 UseArmyStackTableViewHook --> ArmyWeaponStackPresentationUiUtils
 ArmyWeaponStackRow --> ArmyWeaponStackPresentationUiUtils

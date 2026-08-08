@@ -1,0 +1,68 @@
+.armyv3-node-drag-handle {
+  position: absolute;
+  top: 0.22rem;
+  right: 0.28rem;
+  z-index: 2;
+  color: rgba(169, 200, 182, 0.65);
+  font-size: 0.78rem;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.armyv3-node-select[draggable='true'] {
+  cursor: grab;
+}
+
+.armyv3-node-select[draggable='true']:active {
+  cursor: grabbing;
+}
+
+.armyv3-chart-scroll.is-node-dragging {
+  cursor: default;
+}
+
+.armyv3-chart-scroll.is-node-dragging .armyv3-node {
+  transition: border-color 0.12s ease, box-shadow 0.12s ease, opacity 0.12s ease, transform 0.12s ease;
+}
+
+.armyv3-chart-scroll.is-node-dragging .armyv3-node.is-node-dragging {
+  border-color: rgba(214, 187, 116, 0.9);
+  box-shadow: 0 0 0 2px rgba(214, 187, 116, 0.28), 0 8px 18px rgba(4, 8, 6, 0.42);
+  opacity: 0.5;
+}
+
+.armyv3-chart-scroll.is-node-dragging .armyv3-node.is-drop-available {
+  border-color: rgba(111, 190, 143, 0.9);
+  box-shadow: 0 0 0 2px rgba(111, 190, 143, 0.25), 0 8px 18px rgba(4, 8, 6, 0.38);
+}
+
+.armyv3-chart-scroll.is-node-dragging .armyv3-node.is-drop-blocked:not(.is-node-dragging) {
+  filter: saturate(0.45);
+  opacity: 0.48;
+}
+
+.armyv3-chart-scroll.is-node-dragging .armyv3-node.is-drop-active {
+  z-index: 8;
+  border-color: rgba(151, 226, 181, 1);
+  box-shadow: 0 0 0 4px rgba(111, 190, 143, 0.38), 0 12px 24px rgba(4, 8, 6, 0.5);
+  transform: translateY(-3px);
+}
+
+.armyv3-chart-scroll.is-node-dragging .armyv3-node.is-drop-active::after {
+  content: 'Premesti ovde';
+  position: absolute;
+  bottom: calc(100% + 0.32rem);
+  left: 50%;
+  z-index: 9;
+  transform: translateX(-50%);
+  border: 1px solid rgba(151, 226, 181, 0.8);
+  border-radius: 0.3rem;
+  background: rgba(11, 25, 18, 0.98);
+  color: #d9f2e3;
+  padding: 0.18rem 0.36rem;
+  font-size: 0.62rem;
+  font-weight: 700;
+  line-height: 1.1;
+  white-space: nowrap;
+  pointer-events: none;
+}

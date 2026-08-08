@@ -310,15 +310,36 @@ User -> ArmyDetailsPage: Klik na karticu cvora u org-chart dijagramu
 ArmyDetailsPage --> User: Lokalna promena panela naoruzanja bez dodatnog API poziva (u jednom trenutku je prikazan detalj samo jednog cvora)
 ArmyDetailsPage --> User: Breadcrumb putanja, statistika cvora (ukupno/direktno/poeni/podcvorovi) i akcije nad izabranim cvorom
 ArmyDetailsPage --> User: Za holding i korenski cvor isti tip naoruzanja iz vise jedinica prikazuje se kao jedan zbirni red tabele
-ArmyDetailsPage --> User: I u cvoru tipa jedinica stackovi sa identicnim nazivom, karakteristikama, godinom i nivoom modernizacije prikazuju se kao jedan zbirni red
+ArmyDetailsPage -> ArmyDetailsPage: Agregacioni kljuc kanonizuje ATK/DEF/HELTH na 9 decimala i uklanja nevidljive floating-point ostatke
+ArmyDetailsPage --> User: I u cvoru tipa jedinica semanticki identicni stackovi sa istim nazivom, karakteristikama, godinom i nivoom modernizacije prikazuju se kao jedan zbirni red
 ArmyDetailsPage --> User: U redu tipa prikazuju se poeni po jednoj jedinici i zbir poena tog tipa za posmatrani cvor (obe vrednosti zaokruzene na ceo broj)
 ArmyDetailsPage --> User: Akcije (Prebaci/U drugu vojsku/Modernizuj/Povuci) ostaju dostupne i na zbirnom redu (holding podstablo ili identicni stackovi iste jedinice)
+
+note over ArmyStructureService, DB
+  Svi upsert tokovi stackova porede ATK/DEF/HELTH/cenu na 9 decimala,
+  pa floating-point ostaci ne stvaraju nove fizicke duplikate u istoj grupi.
+end note
 
 User -> ArmyDetailsPage: Hover ili fokus kartice cvora u dijagramu
 ArmyDetailsPage --> User: Lokalni prikaz kolicina po 6 kategorija za taj cvor bez opterecenja glavnog prikaza
 
 User -> ArmyDetailsPage: Prevlacenje misem po dijagramu (drzi levi klik i vuci)
 ArmyDetailsPage --> User: Lokalno pomeranje dijagrama po obe ose; klik posle prevlacenja se ne racuna kao izbor cvora
+
+User -> ArmyDetailsPage: Prevlacenje kartice grupe/jedinice na drugu karticu
+ArmyDetailsPage --> User: Izvor, dozvoljene holding/korenska meta i aktivna meta dobijaju razlicite vizuelne indikatore
+ArmyDetailsPage -> ArmyDetailsPage: Lokalno odbijanje unit, self, descendant i current-parent meta; drag kartice ne aktivira drag-to-pan
+User -> ArmyDetailsPage: Spustanje na dozvoljenu holding grupu ili koren "Cela vojska"
+ArmyDetailsPage -> ApiClient: updateSimulationArmyGroup(simulationId, armyId, groupId, { name, parentGroupId })
+ApiClient -> Backend: PATCH /api/simulations/{id}/armies/{armyId}/groups/{groupId}
+Backend -> ArmyStructureService: updateSimulationArmyGroupRecord(...)
+ArmyStructureService -> DB: VALIDACIJA ciljne holding grupe i zabrane ciklusa
+ArmyStructureService -> DB: UPDATE simulation_army_groups SET name + parent_group_id
+ArmyStructureService -> DB: SELECT army + groups + weapon stacks
+DB --> ArmyStructureService: Azurirana struktura vojske
+ArmyStructureService --> Backend: Detalji vojske
+Backend --> ApiClient: 200 OK + data ili validaciona greska
+ApiClient --> ArmyDetailsPage: Osvezeno stablo sa zadrzanim izborom cvora ili prikaz greske bez lokalne promene
 
 User -> ArmyDetailsPage: Unos u pretragu strukture ili naoruzanja
 ArmyDetailsPage --> User: Lokalno oznacavanje pogodjenih cvorova uz sirenje nadredjenih, odnosno filtriranje tabele naoruzanja, bez API poziva

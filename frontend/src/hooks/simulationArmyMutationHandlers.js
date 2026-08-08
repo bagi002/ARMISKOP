@@ -10,7 +10,7 @@ import { resolveArmyCrossTransferHandlers } from './armyCrossTransferMutationHan
 import { resolveArmyWeaponMutationHandlers } from './armyWeaponMutationHandlers';
 
 function resolveArmyMutationHandlers(context) {
-  const { simulationId, armyId, simulation, groupModal, conversionGroup, setModalError, runArmyMutation } = context;
+  const { simulationId, armyId, army, simulation, groupModal, conversionGroup, setModalError, runArmyMutation } = context;
 
   const submitGroup = async (draft) => {
     const validationError = validateArmyGroupDraft(draft);
@@ -41,6 +41,23 @@ function resolveArmyMutationHandlers(context) {
     await runArmyMutation(() => convertSimulationArmyGroupType(simulationId, armyId, conversionGroup.id, payload));
   };
 
+  const moveGroup = async (groupId, targetParentGroupId) =>
+    runArmyMutation(
+      async () => {
+        const sourceGroup = army?.groups?.find((group) => Number(group.id) === Number(groupId));
+
+        if (!sourceGroup) {
+          throw new Error('Grupa ili jedinica za premestanje nije pronadjena.');
+        }
+
+        return updateSimulationArmyGroup(simulationId, armyId, sourceGroup.id, {
+          name: sourceGroup.name,
+          parentGroupId: targetParentGroupId
+        });
+      },
+      { closeModals: false, useModalError: false }
+    );
+
   const deleteGroup = async (groupId) =>
     runArmyMutation(() => deleteSimulationArmyGroup(simulationId, armyId, groupId), {
       closeModals: false,
@@ -62,6 +79,7 @@ function resolveArmyMutationHandlers(context) {
 
   return {
     deleteGroup,
+    moveGroup,
     submitArmyWeaponTransfer,
     submitGroup,
     submitGroupArmyTransfer,

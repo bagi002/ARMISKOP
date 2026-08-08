@@ -93,6 +93,9 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   - org-chart dijagram prikazuje celu organizaciju: koren "cela vojska" i kartice grupa/jedinica povezane linijama hijerarhije
   - kartica cvora prikazuje naziv, tip, ukupnu i direktnu kolicinu naoruzanja i poene, a kolicine po 6 kategorija se prikazuju na hover kartice
   - dijagram je u povrsini fiksne visine i pomera se prevlacenjem misa (drzi levi klik i vuci levo/desno/gore/dole)
+  - kartica holding grupe ili jedinice moze se prevuci na drugu holding grupu radi vizuelnog premestanja celog cvora sa podstablom; spustanje na "Cela vojska" premesta cvor na korenski nivo
+  - tokom prevlacenja posebno su oznaceni izvor, dozvoljene mete i aktivna meta; jedinice, sopstveno podstablo i trenutni roditelj ne prihvataju spustanje
+  - prevlacenje kartice premesta cvor, dok prevlacenje prazne povrsine i dalje pomera dijagram
   - svaka kartica sazima ili siri svoje podredjene cvorove, uz akcije "Rasiri sve" i "Skupi sve"
   - pretraga strukture oznacava pogodjene cvorove i automatski siri njihove nadredjene cvorove
   - kreiranje novih grupa/jedinica, izmena naziva i promjena holding grupe kojoj pripadaju
@@ -105,6 +108,7 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   - u svakom redu prikazuje se i godina kupovine (ako nije dostupna: "N/A") i nivo modernizacije (MOD 0-3)
   - za holding i korenski cvor, isti tip naoruzanja iz vise jedinica prikazuje se kao jedan objedinjeni red sa zbirnom kolicinom
   - i u cvoru tipa jedinica stackovi sa identicnim nazivom, karakteristikama, godinom kupovine i nivoom modernizacije prikazuju se kao jedan objedinjeni red
+  - nevidljivi floating-point ostaci u ATK/DEF/HELTH vrednostima kanonizuju se na 9 decimala, pa semanticki identicni stackovi vise ne formiraju odvojene redove; isti kriterij backend koristi pri buducim upsert operacijama
   - akcije Prebaci/U drugu vojsku/Modernizuj/Povuci su dostupne i na tim objedinjenim redovima (primenjuju se na sve izvorne stackove)
   - svaki cvor ima akciju za promenu tipa: jedinica se moze pretvoriti u holding grupu, a holding grupa u jedinicu
   - pri pretvaranju jedinice u holding grupu otvara se modal u kome se definisu nove jedinice ispod tog cvora i rasporedjuje celokupno naoruzanje izvorne jedinice u njih (uz akciju "Ravnomerno rasporedi" i prikaz nerasporedjene kolicine); ako izvorna jedinica nema naoruzanje, moze se potvrditi i bez novih jedinica
@@ -591,7 +595,7 @@ Primer payload-a za `POST /api/simulations/:simulationId/un/imf-loans`:
 ## Napomena
 - Izvrsen je staticki review requirements implementacije bez pokretanja build-a ili aplikacije.
 - Covek je vec postavio `REQ-SW-019`, `REQ-SW-029`, `REQ-SW-031`, `REQ-SW-040`, `REQ-SW-044` i `REQ-SW-045` na `Finished`; te odluke nisu menjane.
-- Nakon korekcija, `REQ-SW-026`, `REQ-SW-027`, `REQ-SW-039`, `REQ-SW-041`, `REQ-SW-042`, `REQ-SW-043`, `REQ-SW-046`, `REQ-SW-047` i novi `REQ-SW-048` ostaju `In Review` dok ih covek ne pregleda i postavi na `Finished`.
+- Nakon korekcija, `REQ-SW-017`, `REQ-SW-026`, `REQ-SW-027`, `REQ-SW-036`, `REQ-SW-038`, `REQ-SW-039`, `REQ-SW-041`, `REQ-SW-042`, `REQ-SW-043`, `REQ-SW-046`, `REQ-SW-047`, `REQ-SW-048` i `REQ-SW-049` ostaju `In Review` dok ih covek ne pregleda i postavi na `Finished`.
 - Mere postojecih rezolucija se pri prvom pokretanju backend-a automatski prevode iz starog modela
   (osnovna ogranicenja + jedan uslov + dodatna ogranicenja) u novi model pojedinacnih mera.
 - Zbog jedinstvenog stanja trezora (`REQ-SW-042`), pri prvom pokretanju backend-a stanje UN trezora se poravnava prema budzetu UN entiteta, a zatim ga trigger odrzava uskladjenim pri svim promenama.

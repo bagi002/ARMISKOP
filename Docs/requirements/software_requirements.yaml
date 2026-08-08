@@ -215,7 +215,7 @@
 
 - id: REQ-SW-017
   name: Kompletna struktura vojske sa grupama, stackovima i transferima unutar vojske
-  status: Finished
+  status: In Review
   refines: REQ-013
   description: >
     Prosiriti model vojske tabelom stackova naoruzanja, API operacijama i UI
@@ -579,7 +579,7 @@
 
 - id: REQ-SW-036
   name: Refaktorisan komandni centar stranice konkretne vojske
-  status: Finished
+  status: In Review
   refines: REQ-013
   description: >
     Potpuno refaktorisati stranicu /simulations/:simulationId/armies/:armyId u
@@ -664,7 +664,7 @@
 
 - id: REQ-SW-038
   name: Objedinjen prikaz identicnih stackova naoruzanja u cvoru vojske
-  status: Finished
+  status: In Review
   refines: REQ-013
   description: >
     U panelu naoruzanja izabranog cvora na stranici konkretne vojske, stackovi
@@ -677,7 +677,15 @@
     izvrsavaju nad svim izvornim stackovima po planu podele kolicine, prikazati
     naziv jedinice kao lokaciju kada svi izvori pripadaju istoj jedinici (a
     oznaku holding podstabla samo kada izvori dolaze iz vise jedinica) i
-    napomenom naznaciti da je red objedinjen.
+    napomenom naznaciti da je red objedinjen. Ostaci floating-point racunanja
+    u ATK/DEF/HELTH vrednostima ne smeju razdvojiti semanticki identicne
+    stackove u vise redova. Frontend mora zato graditi agregacioni kljuc iz
+    numerickih karakteristika kanonizovanih na devet decimala, a zajednicki
+    backend upsert za kupovinu, prebacivanje,
+    konverziju i modernizaciju mora istom preciznoscu porediti
+    ATK/DEF/HELTH/cenu, kako se novi fizicki duplikati ne bi stvarali u istoj
+    grupi. Objedinjeni prikaz i dalje mora cuvati svaki izvorni stack i njegovu
+    cenu radi tacnog izvrsavanja svih akcija.
 
 - id: REQ-SW-039
   name: Pretvaranje jedinice u holding grupu i holding grupe u jedinicu
@@ -879,3 +887,23 @@
     osnovice i procentualnog iznosa mora biti izdvojeno kao zajednicka logika
     koja se moze ponovo koristiti za buduce saveze, bez uvodjenja saveza pre
     nego sto za njih budu definisani posebni requirements.
+
+- id: REQ-SW-049
+  name: Vizuelno premestanje grupa i jedinica u stablu vojske
+  status: In Review
+  refines: REQ-013
+  description: >
+    U org-chart stablu stranice konkretne vojske korisnik mora moci da prevuce
+    karticu postojece holding grupe ili jedinice na drugu holding grupu i time
+    promeni njenu nadredjenu grupu. Spustanje kartice na korenski cvor "Cela
+    vojska" mora premestiti cvor na korenski nivo. Tokom prevlacenja izvorni
+    cvor, dozvoljene mete i aktivna meta moraju imati razlicite vizuelne
+    indikatore, dok jedinice, sam izvorni cvor, njegovo podstablo i trenutni
+    roditelj ne smeju prihvatiti spustanje. Prevlacenje kartice cvora mora biti
+    odvojeno od postojeceg drag-to-pan pomeranja prazne povrsine dijagrama.
+    Uspesno spustanje mora koristiti postojeci PATCH endpoint za izmenu grupe,
+    sacuvati naziv i tip premestenog cvora, osveziti celu strukturu iz odgovora
+    i zadrzati izbor premestenog cvora. Backend ostaje odgovoran za proveru da
+    je cilj holding grupa iz iste vojske i da promena ne stvara ciklus, a
+    eventualna greska mora biti prikazana u stranici bez promene lokalnog
+    stabla.

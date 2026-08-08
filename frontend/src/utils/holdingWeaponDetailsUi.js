@@ -16,13 +16,19 @@ function resolveFiniteNumber(value) {
   return numericValue;
 }
 
+const STACK_COMPARISON_DECIMAL_PLACES = 9;
+
+function resolveComparableStackNumber(value) {
+  return resolveFiniteNumber(value).toFixed(STACK_COMPARISON_DECIMAL_PLACES);
+}
+
 function resolveHoldingStackAggregationKey(stack) {
   return [
     resolveAggregationPart(stack.name),
     resolveAggregationPart(stack.category),
-    resolveAggregationPart(stack.attack),
-    resolveAggregationPart(stack.defense),
-    resolveAggregationPart(stack.health),
+    resolveComparableStackNumber(stack.attack),
+    resolveComparableStackNumber(stack.defense),
+    resolveComparableStackNumber(stack.health),
     resolveAggregationPart(stack.purchaseYear),
     resolveAggregationPart(stack.modernizationLevel)
   ].join('::');
@@ -122,4 +128,4 @@ function resolveAggregatedDetailStacks(stacks) {
   return [...bucketsByKey.entries()].map(([key, bucket]) => buildHoldingDisplayStack(bucket, key));
 }
 
-export { resolveAggregatedDetailStacks };
+export { resolveAggregatedDetailStacks, resolveComparableStackNumber, resolveHoldingStackAggregationKey };

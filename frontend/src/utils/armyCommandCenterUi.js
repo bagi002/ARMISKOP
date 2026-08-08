@@ -129,6 +129,43 @@ function resolveStructureSearchResult(index, searchTerm) {
   return { ancestorIds, matchedIds };
 }
 
+function resolveArmyTreeDropError(index, sourceGroupId, targetParentGroupId) {
+  const sourceGroup = index.groupsById.get(Number(sourceGroupId));
+
+  if (!sourceGroup) {
+    return 'Grupa ili jedinica za premestanje nije pronadjena.';
+  }
+
+  const currentParentId = sourceGroup.parentGroupId === null ? null : Number(sourceGroup.parentGroupId);
+  const normalizedTargetId = targetParentGroupId === null ? null : Number(targetParentGroupId);
+
+  if (currentParentId === normalizedTargetId) {
+    return 'Cvor se vec nalazi na izabranom mestu.';
+  }
+
+  if (normalizedTargetId === null) {
+    return '';
+  }
+
+  const targetGroup = index.groupsById.get(normalizedTargetId);
+
+  if (!targetGroup) {
+    return 'Ciljna grupa nije pronadjena.';
+  }
+
+  const sourceSubtreeIds = resolveSubtreeGroupIds(index.childrenByParent, sourceGroup.id);
+
+  if (sourceSubtreeIds.has(normalizedTargetId)) {
+    return 'Cvor se ne moze premestiti u sopstveno podstablo.';
+  }
+
+  if (targetGroup.type !== 'holding') {
+    return 'Ciljna grupa mora biti holding.';
+  }
+
+  return '';
+}
+
 function resolveNodeStackScope(index, stacks, node) {
   const safeStacks = Array.isArray(stacks) ? stacks : [];
 
@@ -145,6 +182,7 @@ export {
   buildArmyStructureIndex,
   normalizeSearchTerm,
   resolveArmyRootNode,
+  resolveArmyTreeDropError,
   resolveChildGroups,
   resolveExpandableGroupIds,
   resolveGroupDeleteError,

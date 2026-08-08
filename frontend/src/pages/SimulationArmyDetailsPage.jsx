@@ -21,6 +21,7 @@ function SimulationArmyDetailsPage() {
     isSaving,
     isWeaponModalOpen,
     modalError,
+    moveGroup,
     modernizationPresets,
     modernizeStack,
     parentGroupOptions,
@@ -89,6 +90,7 @@ function SimulationArmyDetailsPage() {
         setModalError('');
         setGroupModal({ isOpen: true, mode: 'create', targetGroup: null, initialDraft: createEmptyArmyGroupDraft() });
       }}
+      onMoveGroup={moveGroup}
       onOpenAddWeapon={() => {
         setModalError('');
         setIsWeaponModalOpen(true);

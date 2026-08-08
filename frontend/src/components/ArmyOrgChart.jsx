@@ -1,10 +1,25 @@
 import ArmyOrgChartNode from './ArmyOrgChartNode';
 import useDragScroll from '../hooks/useDragScroll';
+import useArmyTreeDragAndDrop from '../hooks/useArmyTreeDragAndDrop';
 import { ARMY_ROOT_NODE_ID } from '../utils/armyCommandCenterUi';
 import { armyCategoryLabels } from '../utils/simulationArmyDetailsUi';
 import { formatRoundedNumber } from '../utils/displayNumber';
 
-function ArmyOrgChart({ commandCenter, onCreateRootGroup }) {
+function resolveArmyRootClassName(isSelected, dropTargetState) {
+  const classNames = ['armyv3-node', 'is-army'];
+
+  if (isSelected) {
+    classNames.push('is-selected');
+  }
+
+  if (dropTargetState !== 'idle') {
+    classNames.push(`is-drop-${dropTargetState}`);
+  }
+
+  return classNames.join(' ');
+}
+
+function ArmyOrgChart({ commandCenter, isSaving, onCreateRootGroup, onMoveGroup }) {
   const {
     collapseAll,
     expandAll,
@@ -18,7 +33,9 @@ function ArmyOrgChart({ commandCenter, onCreateRootGroup }) {
   } = commandCenter;
 
   const { dragHandlers, isDragging, scrollRef } = useDragScroll();
+  const dragAndDrop = useArmyTreeDragAndDrop({ disabled: isSaving, index, onMoveGroup });
   const isRootSelected = selectedNodeId === ARMY_ROOT_NODE_ID;
+  const rootDropTargetState = dragAndDrop.resolveDropTargetState(ARMY_ROOT_NODE_ID);
 
   return (
     <section className="panel-card armyv3-chart-card">
@@ -54,18 +71,21 @@ function ArmyOrgChart({ commandCenter, onCreateRootGroup }) {
       <p className="muted-text armyv3-chart-hint">
         {matchedGroupIds
           ? `Pogodaka u strukturi: ${formatRoundedNumber(matchedGroupIds.size)} (oznaceni su u dijagramu)`
-          : 'Dijagram se pomera prevlacenjem misa (drzi levi klik i vuci levo/desno/gore/dole).'}
+          : 'Prevuci karticu na holding grupu ili "Cela vojska" za premestanje; praznu povrsinu prevuci za pomeranje dijagrama.'}
       </p>
 
       <div
         ref={scrollRef}
-        className={`armyv3-chart-scroll${isDragging ? ' is-dragging' : ''}`}
+        className={`armyv3-chart-scroll${isDragging ? ' is-dragging' : ''}${dragAndDrop.draggedGroupId !== null ? ' is-node-dragging' : ''}`}
         {...dragHandlers}
       >
         <div className="armyv3-chart">
           <ul className="armyv3-chart-level armyv3-chart-top">
             <li>
-              <article className={`armyv3-node is-army${isRootSelected ? ' is-selected' : ''}`}>
+              <article
+                className={resolveArmyRootClassName(isRootSelected, rootDropTargetState)}
+                {...dragAndDrop.getDropTargetProps(ARMY_ROOT_NODE_ID)}
+              >
                 <button
                   type="button"
                   className="armyv3-node-select"
@@ -107,7 +127,12 @@ function ArmyOrgChart({ commandCenter, onCreateRootGroup }) {
               {index.rootGroups.length > 0 ? (
                 <ul className="armyv3-chart-level">
                   {index.rootGroups.map((group) => (
-                    <ArmyOrgChartNode key={group.id} group={group} commandCenter={commandCenter} />
+                    <ArmyOrgChartNode
+                      key={group.id}
+                      group={group}
+                      commandCenter={commandCenter}
+                      dragAndDrop={dragAndDrop}
+                    />
                   ))}
                 </ul>
               ) : null}

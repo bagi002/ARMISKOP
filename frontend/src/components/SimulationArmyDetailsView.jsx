@@ -34,6 +34,7 @@ function SimulationArmyDetailsView({
   modalError,
   isSaving,
   onOpenCreateGroup,
+  onMoveGroup,
   onOpenAddWeapon,
   onOpenEditGroup,
   onOpenCreateChild,
@@ -83,8 +84,12 @@ function SimulationArmyDetailsView({
 
         {actionError ? <p className="form-message error">{actionError}</p> : null}
 
-        <ArmyOrgChart commandCenter={commandCenter} onCreateRootGroup={onOpenCreateGroup} />
-
+        <ArmyOrgChart
+          commandCenter={commandCenter}
+          isSaving={isSaving}
+          onCreateRootGroup={onOpenCreateGroup}
+          onMoveGroup={onMoveGroup}
+        />
         <ArmyNodeDetailPanel
           commandCenter={commandCenter}
           groupNameById={groupNameById}
