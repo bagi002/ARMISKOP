@@ -16,7 +16,7 @@ function resolveQuantityShare(quantity, maxQuantity) {
   return Math.max(4, Math.round((quantity / maxQuantity) * 100));
 }
 
-function ArmyWeaponStackRow({ stack, groupNameById, maxQuantity, onTransfer, onModernize, onRetire }) {
+function ArmyWeaponStackRow({ stack, groupNameById, maxQuantity, onTransfer, onArmyTransfer, onModernize, onRetire }) {
   const actionStack = stack.actionStack ?? stack;
   const isActionable = Boolean(actionStack);
   const modernizationLevel = Number(stack.modernizationLevel ?? 0);
@@ -67,6 +67,14 @@ function ArmyWeaponStackRow({ stack, groupNameById, maxQuantity, onTransfer, onM
           <div className="army-table-actions armyv3-row-actions">
             <button type="button" className="button ghost" title="Prebaci u drugu grupu" onClick={() => onTransfer(actionStack)}>
               Prebaci
+            </button>
+            <button
+              type="button"
+              className="button ghost"
+              title="Prebaci u grupu druge vojske"
+              onClick={() => onArmyTransfer(actionStack)}
+            >
+              U drugu vojsku
             </button>
             <button
               type="button"

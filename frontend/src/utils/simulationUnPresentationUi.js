@@ -11,6 +11,13 @@ const categoryLabelByValue = {
 
 const categoryOptions = Object.entries(categoryLabelByValue).map(([value, label]) => ({ value, label }));
 
+const membershipEventLabelByType = {
+  joined: 'Primljena u UN',
+  admission_rejected: 'Odbijen prijem',
+  withdrawal: 'Istupila iz UN',
+  expulsion: 'Iskljucena iz UN'
+};
+
 function resolveUnMajorityVoteThreshold(memberCount) {
   const normalizedMemberCount = Number(memberCount);
 
@@ -37,7 +44,7 @@ function formatUnInGameDate(year, month) {
 }
 
 function resolveUnEntityTypeLabel(isConfederation) {
-  return Boolean(isConfederation) ? 'Konfederacija' : 'Drzava';
+  return isConfederation ? 'Konfederacija' : 'Drzava';
 }
 
 function formatUnEntityOptionLabel(entity) {
@@ -50,79 +57,75 @@ function formatUnEntityOptionLabel(entity) {
   return `${stateName} (${resolveUnEntityTypeLabel(entity?.isConfederation)})`;
 }
 
-function formatUnRestrictionSummary(restrictions = {}) {
-  const summaryItems = [];
+function formatUnLimitLabel(limit) {
+  const categoryLabel = limit?.category ? categoryLabelByValue[limit.category] ?? limit.category : '';
+  const threshold = Number(limit?.threshold ?? 0).toLocaleString('sr-RS');
 
-  if (restrictions.marketPurchaseBan) {
-    summaryItems.push('zabrana kupovine sa marketa');
+  if (limit?.limitType === 'army_points_limit') {
+    return `Najvise ${threshold} poena vojske`;
   }
 
-  if ((restrictions.blockedCategories ?? []).length > 0) {
-    const categoryLabels = restrictions.blockedCategories.map((categoryValue) => categoryLabelByValue[categoryValue] ?? categoryValue);
-    summaryItems.push(`zabrana kategorija: ${categoryLabels.join(', ')}`);
+  if (limit?.limitType === 'territory_limit') {
+    return `Najvise ${threshold} teritorija`;
   }
 
-  if (restrictions.unTaxPercent !== '' && restrictions.unTaxPercent !== null && restrictions.unTaxPercent !== undefined) {
-    summaryItems.push(`UN procenat: ${Number(restrictions.unTaxPercent).toLocaleString('sr-RS')}%`);
+  if (limit?.limitType === 'category_quantity_limit') {
+    return `${categoryLabel}: najvise ${threshold} komada`;
   }
 
-  return summaryItems.length > 0 ? summaryItems.join(' | ') : 'Bez dodatnih ogranicenja';
+  return 'Nepoznata obaveza';
 }
 
-function formatUnConditionSummary(condition) {
-  if (!condition?.type) {
-    return 'Bez uslova';
+function resolveUnResolutionStatusLabel(resolution) {
+  if (resolution?.isRevoked) {
+    return 'Van snage';
   }
 
-  if (condition.type === 'army_points_max') {
-    return `Ako poeni vojske predju ${Number(condition.threshold).toLocaleString('sr-RS')}`;
+  if (resolution?.status === 'adopted') {
+    return 'Na snazi';
   }
 
-  if (condition.type === 'territory_max') {
-    return `Ako teritorija predje ${Number(condition.threshold).toLocaleString('sr-RS')} km^2`;
-  }
-
-  if (condition.type === 'category_quantity_max') {
-    const categoryLabel = categoryLabelByValue[condition.category] ?? condition.category;
-    return `Ako kategorija "${categoryLabel}" predje ${Number(condition.threshold).toLocaleString('sr-RS')}`;
-  }
-
-  return 'Uslov nije definisan';
-}
-
-function resolveUnResolutionStatusLabel(status) {
-  if (status === 'adopted') {
-    return 'Usvojena';
-  }
-
-  if (status === 'rejected') {
+  if (resolution?.status === 'rejected') {
     return 'Odbijena';
   }
 
   return 'Na glasanju';
 }
 
+function resolveUnResolutionStatusTone(resolution) {
+  if (resolution?.isRevoked) {
+    return 'revoked';
+  }
+
+  return resolution?.status ?? 'pending';
+}
+
 function resolveUnMembershipStatusLabel(status) {
   if (status === 'approved') {
-    return 'Usvojen prijem';
+    return 'Prijem usvojen';
   }
 
   if (status === 'rejected') {
-    return 'Odbijen prijem';
+    return 'Prijem odbijen';
   }
 
   return 'Na glasanju';
 }
 
+function resolveUnMembershipEventLabel(eventType) {
+  return membershipEventLabelByType[eventType] ?? eventType;
+}
+
 export {
   categoryLabelByValue,
   categoryOptions,
-  formatUnConditionSummary,
   formatUnEntityOptionLabel,
   formatUnInGameDate,
-  formatUnRestrictionSummary,
+  formatUnLimitLabel,
   resolveUnEntityTypeLabel,
   resolveUnMajorityVoteThreshold,
+  resolveUnMembershipEventLabel,
   resolveUnMembershipStatusLabel,
-  resolveUnResolutionStatusLabel
+  resolveUnResolutionStatusLabel,
+  resolveUnResolutionStatusTone
 };

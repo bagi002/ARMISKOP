@@ -1,4 +1,5 @@
 import { createUnResolution } from './simulationUnResolutionCreateRepository.js';
-import { voteUnResolution } from './simulationUnResolutionVoteRepository.js';
+import { revokeUnResolution } from './simulationUnResolutionRevokeRepository.js';
+import { closeUnResolutionVoting, voteUnResolution } from './simulationUnResolutionVoteRepository.js';
 
-export { createUnResolution, voteUnResolution };
+export { closeUnResolutionVoting, createUnResolution, revokeUnResolution, voteUnResolution };

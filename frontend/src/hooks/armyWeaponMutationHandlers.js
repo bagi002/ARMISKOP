@@ -4,13 +4,9 @@ import {
   transferSimulationArmyWeaponStack
 } from '../api/armyStructureApi';
 import { validateModernizeDraft, validateRetireDraft, validateTransferDraft } from '../utils/simulationArmyDetailsUi';
-import { createHoldingDistributionAllocator, resolveStackSplitPlan } from '../utils/holdingAggregatedStackActions';
+import { createHoldingDistributionAllocator, isAggregatedStack, resolveStackSplitPlan } from '../utils/holdingAggregatedStackActions';
 
 const MODERNIZATION_PRICE_FACTOR = 0.3;
-
-function isAggregatedStack(stack) {
-  return Boolean(stack?.isHoldingAggregated) && Array.isArray(stack?.sourceStacks) && stack.sourceStacks.length > 0;
-}
 
 function resolveArmyOwnerBudget(army, simulation) {
   const armyStateId = Number(army?.stateId);

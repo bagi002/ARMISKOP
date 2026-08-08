@@ -21,6 +21,8 @@ function useSimulationArmyDetails(simulationId, armyId) {
   });
   const [isWeaponModalOpen, setIsWeaponModalOpen] = useState(false);
   const [transferStack, setTransferStack] = useState(null);
+  const [armyTransferStack, setArmyTransferStack] = useState(null);
+  const [groupArmyTransferGroup, setGroupArmyTransferGroup] = useState(null);
   const [modernizeStack, setModernizeStack] = useState(null);
   const [retireStack, setRetireStack] = useState(null);
   const [conversionGroup, setConversionGroup] = useState(null);
@@ -81,6 +83,8 @@ function useSimulationArmyDetails(simulationId, armyId) {
     setGroupModal({ isOpen: false, mode: 'create', targetGroup: null, initialDraft: createEmptyArmyGroupDraft() });
     setIsWeaponModalOpen(false);
     setTransferStack(null);
+    setArmyTransferStack(null);
+    setGroupArmyTransferGroup(null);
     setModernizeStack(null);
     setRetireStack(null);
     setConversionGroup(null);
@@ -121,7 +125,9 @@ function useSimulationArmyDetails(simulationId, armyId) {
 
   const {
     deleteGroup,
+    submitArmyWeaponTransfer,
     submitGroup,
+    submitGroupArmyTransfer,
     submitGroupConversion,
     submitModernize,
     submitRetire,
@@ -135,6 +141,8 @@ function useSimulationArmyDetails(simulationId, armyId) {
     groupModal,
     conversionGroup,
     transferStack,
+    armyTransferStack,
+    groupArmyTransferGroup,
     modernizeStack,
     retireStack,
     setModalError,
@@ -145,10 +153,12 @@ function useSimulationArmyDetails(simulationId, armyId) {
   return {
     actionError,
     army,
+    armyTransferStack,
     closeAllModals,
     conversionGroup,
     deleteGroup,
     error,
+    groupArmyTransferGroup,
     groupModal,
     groupNameById,
     isLoading,
@@ -159,6 +169,8 @@ function useSimulationArmyDetails(simulationId, armyId) {
     modernizeStack,
     parentGroupOptions,
     retireStack,
+    setArmyTransferStack,
+    setGroupArmyTransferGroup,
     setGroupModal,
     setIsWeaponModalOpen,
     setModalError,
@@ -167,7 +179,9 @@ function useSimulationArmyDetails(simulationId, armyId) {
     setRetireStack,
     setTransferStack,
     simulation,
+    submitArmyWeaponTransfer,
     submitGroup,
+    submitGroupArmyTransfer,
     submitGroupConversion,
     submitModernize,
     submitRetire,

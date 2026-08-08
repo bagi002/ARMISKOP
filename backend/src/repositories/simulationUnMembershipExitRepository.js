@@ -1,0 +1,114 @@
+import { all, run } from '../config/database.js';
+import { findSimulationById } from './simulationRepository.js';
+import { refreshPendingUnVotes } from './simulationUnPendingVoteRefreshRepository.js';
+import {
+  ensureActiveUnMember,
+  ensureSimulationExists,
+  findSimulationTimeline,
+  getStateInSimulation,
+  logUnMembershipEvent
+} from './simulationUnSharedRepository.js';
+
+const MEMBERSHIP_EXIT_MODES = ['withdrawal', 'expulsion'];
+
+function normalizeMembershipExitMode(mode) {
+  const normalizedMode = String(mode ?? 'withdrawal').trim();
+
+  if (!MEMBERSHIP_EXIT_MODES.includes(normalizedMode)) {
+    throw new Error('Nacin prestanka clanstva mora biti "withdrawal" ili "expulsion".');
+  }
+
+  return normalizedMode;
+}
+
+async function ensureExpulsionResolutionExists(simulationId, stateId) {
+  const [resolutionRow] = await all(
+    `
+      SELECT id
+      FROM simulation_un_resolutions
+      WHERE simulation_id = ?
+        AND status = 'adopted'
+        AND is_revoked = 0
+        AND target_scope = 'state'
+        AND target_state_id = ?
+      LIMIT 1;
+    `,
+    [simulationId, stateId]
+  );
+
+  if (!resolutionRow) {
+    throw new Error('Iskljucenje clanice je moguce samo uz usvojenu i vazecu rezoluciju ciljanu na tu clanicu.');
+  }
+}
+
+async function clearPendingUnVotesOfState(simulationId, stateId) {
+  await run(
+    `
+      DELETE FROM simulation_un_membership_request_votes
+      WHERE simulation_id = ?
+        AND voter_state_id = ?
+        AND request_id IN (
+          SELECT id
+          FROM simulation_un_membership_requests
+          WHERE simulation_id = ? AND status = 'pending'
+        );
+    `,
+    [simulationId, stateId, simulationId]
+  );
+
+  await run(
+    `
+      DELETE FROM simulation_un_resolution_votes
+      WHERE simulation_id = ?
+        AND voter_state_id = ?
+        AND resolution_id IN (
+          SELECT id
+          FROM simulation_un_resolutions
+          WHERE simulation_id = ? AND status = 'pending'
+        );
+    `,
+    [simulationId, stateId, simulationId]
+  );
+}
+
+async function endUnMembership(simulationId, stateId, payload) {
+  await ensureSimulationExists(simulationId);
+  const exitMode = normalizeMembershipExitMode(payload?.mode);
+  const memberStateRow = await getStateInSimulation(simulationId, stateId);
+
+  if (!memberStateRow) {
+    throw new Error('Clanica UN nije pronadjena u ovoj simulaciji.');
+  }
+
+  await ensureActiveUnMember(simulationId, stateId, 'Izabrana drzava nije aktivna clanica UN.');
+
+  if (exitMode === 'expulsion') {
+    await ensureExpulsionResolutionExists(simulationId, stateId);
+  }
+
+  const timelineRow = await findSimulationTimeline(simulationId);
+
+  await run('BEGIN TRANSACTION;');
+
+  try {
+    await run(
+      `
+        DELETE FROM simulation_un_memberships
+        WHERE simulation_id = ? AND state_id = ?;
+      `,
+      [simulationId, stateId]
+    );
+
+    await clearPendingUnVotesOfState(simulationId, stateId);
+    await logUnMembershipEvent(simulationId, stateId, exitMode, timelineRow);
+    await refreshPendingUnVotes(simulationId, timelineRow);
+    await run('COMMIT;');
+  } catch (error) {
+    await run('ROLLBACK;');
+    throw error;
+  }
+
+  return findSimulationById(simulationId);
+}
+
+export { MEMBERSHIP_EXIT_MODES, endUnMembership };

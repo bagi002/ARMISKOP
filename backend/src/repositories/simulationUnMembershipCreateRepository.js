@@ -1,11 +1,16 @@
 import { all, run } from '../config/database.js';
 import { findSimulationById } from './simulationRepository.js';
+import { admitUnMember } from './simulationUnMembershipDecisionRepository.js';
+import { refreshPendingUnVotes } from './simulationUnPendingVoteRefreshRepository.js';
 import {
   ensureSimulationExists,
+  findActiveUnMembership,
   findSimulationTimeline,
   getStateInSimulation,
   listActiveUnMembershipRows
 } from './simulationUnSharedRepository.js';
+
+const AUTOMATIC_ADMISSION_MEMBER_LIMIT = 2;
 
 async function createUnMembershipRequest(simulationId, payload) {
   await ensureSimulationExists(simulationId);
@@ -15,16 +20,7 @@ async function createUnMembershipRequest(simulationId, payload) {
     throw new Error('Kandidat za UN nije pronadjen u ovoj simulaciji.');
   }
 
-  const [membershipRow] = await all(
-    `
-      SELECT id
-      FROM simulation_un_memberships
-      WHERE simulation_id = ? AND state_id = ?;
-    `,
-    [simulationId, payload.stateId]
-  );
-
-  if (membershipRow) {
+  if (await findActiveUnMembership(simulationId, payload.stateId)) {
     throw new Error('Izabrani kandidat je vec clanica UN.');
   }
 
@@ -44,7 +40,9 @@ async function createUnMembershipRequest(simulationId, payload) {
 
   const timelineRow = await findSimulationTimeline(simulationId);
   const memberRows = await listActiveUnMembershipRows(simulationId);
-  const shouldAutoApprove = memberRows.length <= 2;
+  const shouldAutoApprove = memberRows.length <= AUTOMATIC_ADMISSION_MEMBER_LIMIT;
+  const requestedYear = timelineRow?.current_year === undefined ? null : Number(timelineRow.current_year);
+  const requestedMonth = timelineRow?.current_month === undefined ? null : Number(timelineRow.current_month);
 
   await run('BEGIN TRANSACTION;');
 
@@ -66,31 +64,16 @@ async function createUnMembershipRequest(simulationId, payload) {
         simulationId,
         payload.stateId,
         shouldAutoApprove ? 'approved' : 'pending',
-        Number(timelineRow?.current_year ?? null),
-        Number(timelineRow?.current_month ?? null),
-        shouldAutoApprove ? Number(timelineRow?.current_year ?? null) : null,
-        shouldAutoApprove ? Number(timelineRow?.current_month ?? null) : null
+        requestedYear,
+        requestedMonth,
+        shouldAutoApprove ? requestedYear : null,
+        shouldAutoApprove ? requestedMonth : null
       ]
     );
 
     if (shouldAutoApprove) {
-      await run(
-        `
-          INSERT INTO simulation_un_memberships (
-            simulation_id,
-            state_id,
-            joined_year,
-            joined_month
-          )
-          VALUES (?, ?, ?, ?);
-        `,
-        [
-          simulationId,
-          payload.stateId,
-          Number(timelineRow?.current_year ?? null),
-          Number(timelineRow?.current_month ?? null)
-        ]
-      );
+      await admitUnMember(simulationId, payload.stateId, timelineRow);
+      await refreshPendingUnVotes(simulationId, timelineRow);
     }
 
     await run('COMMIT;');
@@ -102,4 +85,4 @@ async function createUnMembershipRequest(simulationId, payload) {
   return findSimulationById(simulationId);
 }
 
-export { createUnMembershipRequest };
+export { AUTOMATIC_ADMISSION_MEMBER_LIMIT, createUnMembershipRequest };

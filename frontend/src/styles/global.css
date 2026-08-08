@@ -16,10 +16,13 @@
 @import './simulation-army-weapons.css';
 @import './simulation-army-stack-table.css';
 @import './simulation-army-conversion.css';
+@import './simulation-army-cross-transfer.css';
 @import './simulation-market.css';
 @import './simulation-market-bot.css';
 @import './simulation-un.css';
 @import './simulation-un-assembly.css';
+@import './simulation-un-ballot.css';
 @import './simulation-un-panels.css';
+@import './simulation-un-composer.css';
 @import './simulation-un-lists.css';
 @import './responsive.css';

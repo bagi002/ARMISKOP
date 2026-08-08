@@ -1,7 +1,60 @@
-import { all, run } from '../config/database.js';
-import { resolveUnPolicyForMemberState } from './simulationUnPolicyReadRepository.js';
-import { findSimulationTimeline, getUnOrganizationInSimulation } from './simulationUnSharedRepository.js';
+import { run } from '../config/database.js';
+import { buildUnComplianceBoard } from './simulationUnComplianceRepository.js';
+import {
+  findSimulationTimeline,
+  getUnOrganizationInSimulation,
+  listActiveUnMembershipRows
+} from './simulationUnSharedRepository.js';
+import { applyUnTreasuryDelta } from './simulationUnTreasuryRepository.js';
 
+function resolveTaxAmount(availableBudget, complianceRow) {
+  const unTaxPercent = Number(complianceRow.unTaxPercent ?? 0);
+
+  if (availableBudget <= 0 || !Number.isFinite(unTaxPercent) || unTaxPercent <= 0) {
+    return 0;
+  }
+
+  return Math.min(availableBudget, (availableBudget * unTaxPercent) / 100);
+}
+
+function resolveFineAmount(availableBudget, complianceRow) {
+  const budgetFine = Number(complianceRow.budgetFine ?? 0);
+
+  if (availableBudget <= 0 || !Number.isFinite(budgetFine) || budgetFine <= 0) {
+    return 0;
+  }
+
+  return Math.min(availableBudget, budgetFine);
+}
+
+async function chargeUnMemberAmount(simulationId, timelineRow, stateId, amount, transferType) {
+  await run(
+    `
+      UPDATE simulation_states
+      SET starting_budget = starting_budget - ?
+      WHERE simulation_id = ? AND id = ?;
+    `,
+    [amount, simulationId, stateId]
+  );
+
+  await run(
+    `
+      INSERT INTO simulation_un_budget_transfers (
+        simulation_id,
+        from_state_id,
+        amount,
+        transfer_type,
+        transfer_year,
+        transfer_month
+      )
+      VALUES (?, ?, ?, ?, ?, ?);
+    `,
+    [simulationId, stateId, amount, transferType, Number(timelineRow.current_year), Number(timelineRow.current_month)]
+  );
+}
+
+// Svakog poteza clanice placaju UN taksu po vazecim rezolucijama, a clanice
+// koje krse obaveze iz rezolucije placaju i novcanu kaznu u UN trezor.
 async function applyUnMemberTaxContributions(simulationId) {
   const organizationRow = await getUnOrganizationInSimulation(simulationId);
   const timelineRow = await findSimulationTimeline(simulationId);
@@ -10,100 +63,33 @@ async function applyUnMemberTaxContributions(simulationId) {
     return;
   }
 
-  const memberRows = await all(
-    `
-      SELECT state_id
-      FROM simulation_un_memberships
-      WHERE simulation_id = ?
-      ORDER BY id ASC;
-    `,
-    [simulationId]
-  );
-
+  const memberRows = await listActiveUnMembershipRows(simulationId);
+  const complianceRows = await buildUnComplianceBoard(simulationId, memberRows);
   let totalContribution = 0;
 
-  for (const memberRow of memberRows) {
-    const stateId = Number(memberRow.state_id);
-    const [stateBudgetRow] = await all(
-      `
-        SELECT starting_budget
-        FROM simulation_states
-        WHERE simulation_id = ? AND id = ?;
-      `,
-      [simulationId, stateId]
-    );
+  for (const complianceRow of complianceRows) {
+    let availableBudget = Number(complianceRow.budget ?? 0);
+    const taxAmount = resolveTaxAmount(availableBudget, complianceRow);
 
-    const currentBudget = Number(stateBudgetRow?.starting_budget ?? 0);
-
-    if (currentBudget <= 0) {
-      continue;
+    if (taxAmount > 0) {
+      await chargeUnMemberAmount(simulationId, timelineRow, complianceRow.stateId, taxAmount, 'tax');
+      availableBudget -= taxAmount;
+      totalContribution += taxAmount;
     }
 
-    const memberPolicy = await resolveUnPolicyForMemberState(simulationId, stateId);
-    const unTaxPercent = Number(memberPolicy.unTaxPercent ?? 0);
+    const fineAmount = resolveFineAmount(availableBudget, complianceRow);
 
-    if (!Number.isFinite(unTaxPercent) || unTaxPercent <= 0) {
-      continue;
+    if (fineAmount > 0) {
+      await chargeUnMemberAmount(simulationId, timelineRow, complianceRow.stateId, fineAmount, 'fine');
+      totalContribution += fineAmount;
     }
-
-    const taxAmount = Math.max(0, (currentBudget * unTaxPercent) / 100);
-
-    if (taxAmount <= 0) {
-      continue;
-    }
-
-    await run(
-      `
-        UPDATE simulation_states
-        SET starting_budget = starting_budget - ?
-        WHERE simulation_id = ? AND id = ?;
-      `,
-      [taxAmount, simulationId, stateId]
-    );
-
-    await run(
-      `
-        INSERT INTO simulation_un_budget_transfers (
-          simulation_id,
-          from_state_id,
-          amount,
-          transfer_type,
-          transfer_year,
-          transfer_month
-        )
-        VALUES (?, ?, ?, 'tax', ?, ?);
-      `,
-      [simulationId, stateId, taxAmount, Number(timelineRow.current_year), Number(timelineRow.current_month)]
-    );
-
-    totalContribution += taxAmount;
   }
 
   if (totalContribution <= 0) {
     return;
   }
 
-  await run(
-    `
-      UPDATE simulation_un_organizations
-      SET treasury_budget = treasury_budget + ?
-      WHERE simulation_id = ?;
-    `,
-    [totalContribution, simulationId]
-  );
-
-  await run(
-    `
-      UPDATE simulation_states
-      SET starting_budget = (
-        SELECT treasury_budget
-        FROM simulation_un_organizations
-        WHERE simulation_id = ?
-      )
-      WHERE simulation_id = ? AND id = ?;
-    `,
-    [simulationId, simulationId, Number(organizationRow.un_state_id)]
-  );
+  await applyUnTreasuryDelta(simulationId, Number(organizationRow.un_state_id), totalContribution);
 }
 
 export { applyUnMemberTaxContributions };

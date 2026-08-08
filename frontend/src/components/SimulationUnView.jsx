@@ -1,154 +1,102 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import PageHero from './PageHero';
 import SimulationSidebar from './SimulationSidebar';
-import UnAssemblyHall from './UnAssemblyHall';
-import UnBudgetAndArmyPanel from './UnBudgetAndArmyPanel';
-import UnMembershipPanel from './UnMembershipPanel';
-import UnResolutionForm from './UnResolutionForm';
-import UnResolutionsPanel from './UnResolutionsPanel';
-import { formatRoundedCurrency } from '../utils/displayNumber';
-import { resolveUnMajorityVoteThreshold } from '../utils/simulationUnUi';
+import UnAssemblyTab from './UnAssemblyTab';
+import UnComplianceTab from './UnComplianceTab';
+import UnMetricsBar from './UnMetricsBar';
+import UnResolutionsTab from './UnResolutionsTab';
+import UnTreasuryTab from './UnTreasuryTab';
 
-const viewTabs = [
-  { key: 'membership', label: 'Clanstvo' },
+const unTabs = [
+  { key: 'assembly', label: 'Skupstina' },
   { key: 'resolutions', label: 'Rezolucije' },
-  { key: 'operations', label: 'Operacije' }
+  { key: 'compliance', label: 'Nadzor' },
+  { key: 'treasury', label: 'Trezor' }
 ];
 
-function SimulationUnView({
-  simulation,
-  simulationId,
-  resolutionDraft,
-  membershipError,
-  membershipMessage,
-  resolutionError,
-  resolutionMessage,
-  transferError,
-  transferMessage,
-  imfLoanError,
-  imfLoanMessage,
-  armyError,
-  armyMessage,
-  isSubmittingMembershipAction,
-  isSubmittingResolutionAction,
-  isSubmittingTransfer,
-  isSubmittingImfLoan,
-  isSubmittingArmy,
-  onResolutionDraftChange,
-  onCreateMembershipRequest,
-  onVoteMembershipRequest,
-  onCreateResolution,
-  onVoteResolution,
-  onCreateTransfer,
-  onCreateImfLoan,
-  onCreateArmy
-}) {
-  const [activeTab, setActiveTab] = useState('membership');
+function countOpenVotes(unOrganization) {
+  const openRequests = unOrganization.membershipRequests.filter((request) => request.status === 'pending').length;
+  const openResolutions = unOrganization.resolutions.filter((resolution) => resolution.status === 'pending').length;
+
+  return openRequests + openResolutions;
+}
+
+function SimulationUnView({ simulation, simulationId, unActions }) {
+  const [activeTab, setActiveTab] = useState('assembly');
   const unOrganization = simulation.unOrganization;
-  const memberCount = unOrganization.memberStates.length;
-  const pendingMembershipRequests = unOrganization.membershipRequests.filter((request) => request.status === 'pending').length;
-  const pendingResolutions = unOrganization.resolutions.filter((resolution) => resolution.status === 'pending').length;
-  const requiredMajorityVotes = resolveUnMajorityVoteThreshold(memberCount);
+  const complianceByStateId = useMemo(
+    () => new Map((unOrganization.complianceBoard ?? []).map((row) => [Number(row.stateId), row])),
+    [unOrganization.complianceBoard]
+  );
+  const metrics = {
+    memberCount: unOrganization.memberStates.length,
+    majorityThreshold: unOrganization.majorityThreshold,
+    treasuryBudget: unOrganization.treasuryBudget ?? 0,
+    openVoteCount: countOpenVotes(unOrganization),
+    enforcedResolutionCount: unOrganization.resolutions.filter((resolution) => resolution.isEnforced).length,
+    violationCount: unOrganization.totalViolationCount ?? 0
+  };
 
   return (
     <div className="simulation-home-layout">
       <SimulationSidebar mode="simulation" simulationId={simulationId} activeItem="un" />
 
-      <div className="simulation-main-content unv2-page">
+      <div className="simulation-main-content">
         <PageHero
-          title={`${simulation.name} · UN Situation Room`}
-          description="UN modul je potpuno redizajniran: jedna operativna tabla, jasni tabovi i direktan tok od odluke do izvrsenja."
-          actions={
-            <div className="unv2-header-metrics">
-              <span>Clanice: {memberCount}</span>
-              <span>Vecina: {requiredMajorityVotes}</span>
-              <span>Zahtevi: {pendingMembershipRequests}</span>
-              <span>Rezolucije: {pendingResolutions}</span>
-              <span>Trezor: {formatRoundedCurrency(unOrganization.treasuryBudget ?? 0)}</span>
-            </div>
-          }
+          title={`${simulation.name} - UN`}
+          description="Skupstina, rezolucije, nadzor nad njihovim sprovodjenjem i trezor medjunarodne organizacije."
+          actions={<UnMetricsBar metrics={metrics} />}
         />
 
-        <section className="unv2-shell">
-          <UnAssemblyHall members={unOrganization.memberStates} requiredMajorityVotes={requiredMajorityVotes} />
+        {unActions.feedback.message ? (
+          <p className={`form-message ${unActions.feedback.tone === 'error' ? 'error' : 'success'}`}>
+            {unActions.feedback.message}
+          </p>
+        ) : null}
 
-          <section className="panel-card unv2-workboard">
-            <header className="unv2-workboard-head">
-              <h2>UN Operations Board</h2>
-              <p className="muted-text">Izaberi oblast rada i zavrsi akcije bez pretrpavanja jedne stranice.</p>
-            </header>
+        <section className="panel-card un-board">
+          <div className="un-tabbar" role="tablist" aria-label="UN oblasti rada">
+            {unTabs.map((tab) => (
+              <button
+                key={tab.key}
+                type="button"
+                role="tab"
+                aria-selected={activeTab === tab.key}
+                className={`un-tab${activeTab === tab.key ? ' is-active' : ''}`}
+                onClick={() => {
+                  setActiveTab(tab.key);
+                  unActions.clearFeedback();
+                }}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
 
-            <div className="unv2-tabbar" role="tablist" aria-label="UN akcioni tabovi">
-              {viewTabs.map((tab) => (
-                <button
-                  key={tab.key}
-                  type="button"
-                  role="tab"
-                  aria-selected={activeTab === tab.key}
-                  className={`unv2-tab${activeTab === tab.key ? ' is-active' : ''}`}
-                  onClick={() => setActiveTab(tab.key)}
-                >
-                  {tab.label}
-                </button>
-              ))}
-            </div>
+          {activeTab === 'assembly' ? (
+            <UnAssemblyTab
+              unOrganization={unOrganization}
+              complianceByStateId={complianceByStateId}
+              isBusy={unActions.isBusy}
+              actions={unActions}
+            />
+          ) : null}
 
-            {activeTab === 'membership' ? (
-              <UnMembershipPanel
-                unOrganization={unOrganization}
-                membershipError={membershipError}
-                membershipMessage={membershipMessage}
-                isSubmittingMembershipAction={isSubmittingMembershipAction}
-                requiredMajorityVotes={requiredMajorityVotes}
-                onCreateMembershipRequest={onCreateMembershipRequest}
-                onVoteMembershipRequest={onVoteMembershipRequest}
-              />
-            ) : null}
+          {activeTab === 'resolutions' ? (
+            <UnResolutionsTab unOrganization={unOrganization} isBusy={unActions.isBusy} actions={unActions} />
+          ) : null}
 
-            {activeTab === 'resolutions' ? (
-              <div className="unv2-resolution-stack">
-                <UnResolutionForm
-                  draft={resolutionDraft}
-                  memberStates={unOrganization.memberStates}
-                  requiredMajorityVotes={requiredMajorityVotes}
-                  isSubmitting={isSubmittingResolutionAction}
-                  errorMessage={resolutionError}
-                  onDraftChange={onResolutionDraftChange}
-                  onSubmit={onCreateResolution}
-                />
+          {activeTab === 'compliance' ? <UnComplianceTab unOrganization={unOrganization} /> : null}
 
-                <UnResolutionsPanel
-                  resolutions={unOrganization.resolutions}
-                  memberStates={unOrganization.memberStates}
-                  requiredMajorityVotes={requiredMajorityVotes}
-                  isSubmittingResolutionAction={isSubmittingResolutionAction}
-                  resolutionError={resolutionError}
-                  resolutionMessage={resolutionMessage}
-                  onVoteResolution={onVoteResolution}
-                />
-              </div>
-            ) : null}
-
-            {activeTab === 'operations' ? (
-              <UnBudgetAndArmyPanel
-                simulationId={simulationId}
-                unOrganization={unOrganization}
-                armies={simulation.armies}
-                transferError={transferError}
-                transferMessage={transferMessage}
-                imfLoanError={imfLoanError}
-                imfLoanMessage={imfLoanMessage}
-                armyError={armyError}
-                armyMessage={armyMessage}
-                isSubmittingTransfer={isSubmittingTransfer}
-                isSubmittingImfLoan={isSubmittingImfLoan}
-                isSubmittingArmy={isSubmittingArmy}
-                onCreateTransfer={onCreateTransfer}
-                onCreateImfLoan={onCreateImfLoan}
-                onCreateArmy={onCreateArmy}
-              />
-            ) : null}
-          </section>
+          {activeTab === 'treasury' ? (
+            <UnTreasuryTab
+              simulationId={simulationId}
+              unOrganization={unOrganization}
+              armies={simulation.armies}
+              isBusy={unActions.isBusy}
+              actions={unActions}
+            />
+          ) : null}
         </section>
       </div>
     </div>

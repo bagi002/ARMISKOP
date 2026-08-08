@@ -1,9 +1,11 @@
 import { useMemo } from 'react';
 import ArmyCommandBar from './ArmyCommandBar';
+import ArmyGroupArmyTransferModal from './ArmyGroupArmyTransferModal';
 import ArmyGroupConvertModal from './ArmyGroupConvertModal';
 import ArmyGroupEditorModal from './ArmyGroupEditorModal';
 import ArmyNodeDetailPanel from './ArmyNodeDetailPanel';
 import ArmyOrgChart from './ArmyOrgChart';
+import ArmyWeaponArmyTransferModal from './ArmyWeaponArmyTransferModal';
 import ArmyWeaponModernizeModal from './ArmyWeaponModernizeModal';
 import ArmyWeaponRetireModal from './ArmyWeaponRetireModal';
 import ArmyWeaponStackModal from './ArmyWeaponStackModal';
@@ -23,6 +25,8 @@ function SimulationArmyDetailsView({
   groupModal,
   isWeaponModalOpen,
   transferStack,
+  armyTransferStack,
+  groupArmyTransferGroup,
   modernizeStack,
   modernizationPresets,
   conversionGroup,
@@ -35,6 +39,8 @@ function SimulationArmyDetailsView({
   onOpenCreateChild,
   onDeleteGroup,
   onOpenTransfer,
+  onOpenArmyTransfer,
+  onOpenGroupArmyTransfer,
   onOpenConvertGroup,
   onOpenModernize,
   onOpenRetire,
@@ -42,6 +48,8 @@ function SimulationArmyDetailsView({
   onGroupSubmit,
   onAddWeaponSubmit,
   onTransferSubmit,
+  onArmyTransferSubmit,
+  onGroupArmyTransferSubmit,
   onGroupConversionSubmit,
   onModernizeSubmit,
   onRetireSubmit
@@ -67,8 +75,10 @@ function SimulationArmyDetailsView({
           holdingCount={holdingCount}
           unitCount={unitCount}
           defaultGroupName={defaultGroupName}
+          selectedNode={commandCenter.selectedNode}
           onOpenCreateGroup={onOpenCreateGroup}
           onOpenAddWeapon={onOpenAddWeapon}
+          onOpenGroupArmyTransfer={onOpenGroupArmyTransfer}
         />
 
         {actionError ? <p className="form-message error">{actionError}</p> : null}
@@ -84,6 +94,8 @@ function SimulationArmyDetailsView({
           onConvertGroup={onOpenConvertGroup}
           onDeleteGroup={onDeleteGroup}
           onTransfer={onOpenTransfer}
+          onArmyTransfer={onOpenArmyTransfer}
+          onGroupArmyTransfer={onOpenGroupArmyTransfer}
           onModernize={onOpenModernize}
           onRetire={onOpenRetire}
         />
@@ -130,6 +142,30 @@ function SimulationArmyDetailsView({
         errorMessage={modalError}
         onClose={onCloseModals}
         onSubmit={onTransferSubmit}
+      />
+
+      <ArmyWeaponArmyTransferModal
+        isOpen={Boolean(armyTransferStack)}
+        stack={armyTransferStack}
+        simulation={simulation}
+        simulationId={simulationId}
+        sourceArmy={army}
+        isSaving={isSaving}
+        errorMessage={modalError}
+        onClose={onCloseModals}
+        onSubmit={onArmyTransferSubmit}
+      />
+
+      <ArmyGroupArmyTransferModal
+        isOpen={Boolean(groupArmyTransferGroup)}
+        group={groupArmyTransferGroup}
+        simulation={simulation}
+        simulationId={simulationId}
+        sourceArmy={army}
+        isSaving={isSaving}
+        errorMessage={modalError}
+        onClose={onCloseModals}
+        onSubmit={onGroupArmyTransferSubmit}
       />
 
       <ArmyWeaponModernizeModal

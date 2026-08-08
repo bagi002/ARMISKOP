@@ -9,10 +9,12 @@ function SimulationArmyDetailsPage() {
   const {
     actionError,
     army,
+    armyTransferStack,
     closeAllModals,
     conversionGroup,
     deleteGroup,
     error,
+    groupArmyTransferGroup,
     groupModal,
     groupNameById,
     isLoading,
@@ -23,7 +25,9 @@ function SimulationArmyDetailsPage() {
     modernizeStack,
     parentGroupOptions,
     retireStack,
+    setArmyTransferStack,
     setConversionGroup,
+    setGroupArmyTransferGroup,
     setGroupModal,
     setIsWeaponModalOpen,
     setModalError,
@@ -31,7 +35,9 @@ function SimulationArmyDetailsPage() {
     setRetireStack,
     setTransferStack,
     simulation,
+    submitArmyWeaponTransfer,
     submitGroup,
+    submitGroupArmyTransfer,
     submitGroupConversion,
     submitModernize,
     submitRetire,
@@ -71,6 +77,8 @@ function SimulationArmyDetailsPage() {
       groupModal={groupModal}
       isWeaponModalOpen={isWeaponModalOpen}
       transferStack={transferStack}
+      armyTransferStack={armyTransferStack}
+      groupArmyTransferGroup={groupArmyTransferGroup}
       modernizeStack={modernizeStack}
       modernizationPresets={modernizationPresets}
       conversionGroup={conversionGroup}
@@ -124,6 +132,14 @@ function SimulationArmyDetailsPage() {
         setModalError('');
         setTransferStack(stack);
       }}
+      onOpenArmyTransfer={(stack) => {
+        setModalError('');
+        setArmyTransferStack(stack);
+      }}
+      onOpenGroupArmyTransfer={(group) => {
+        setModalError('');
+        setGroupArmyTransferGroup(group);
+      }}
       onOpenModernize={(stack) => {
         setModalError('');
         setModernizeStack(stack);
@@ -136,6 +152,8 @@ function SimulationArmyDetailsPage() {
       onGroupSubmit={submitGroup}
       onAddWeaponSubmit={submitWeaponStack}
       onTransferSubmit={submitTransfer}
+      onArmyTransferSubmit={submitArmyWeaponTransfer}
+      onGroupArmyTransferSubmit={submitGroupArmyTransfer}
       onGroupConversionSubmit={submitGroupConversion}
       onModernizeSubmit={submitModernize}
       onRetireSubmit={submitRetire}

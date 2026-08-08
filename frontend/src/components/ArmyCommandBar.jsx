@@ -1,7 +1,18 @@
 import { Link } from 'react-router-dom';
+import { resolveGroupTransferBlockReason } from '../utils/armyCrossTransferUi';
 import { formatRoundedNumber } from '../utils/displayNumber';
 
-function ArmyCommandBar({ army, simulationId, holdingCount, unitCount, defaultGroupName, onOpenCreateGroup, onOpenAddWeapon }) {
+function ArmyCommandBar({
+  army,
+  simulationId,
+  holdingCount,
+  unitCount,
+  defaultGroupName,
+  selectedNode,
+  onOpenCreateGroup,
+  onOpenAddWeapon,
+  onOpenGroupArmyTransfer
+}) {
   const metrics = [
     { key: 'points', label: 'Poeni', value: formatRoundedNumber(army.points ?? 0) },
     { key: 'weapons', label: 'Naoruzanje', value: formatRoundedNumber(army.totalWeaponCount ?? 0) },
@@ -9,6 +20,8 @@ function ArmyCommandBar({ army, simulationId, holdingCount, unitCount, defaultGr
     { key: 'units', label: 'Jedinice', value: formatRoundedNumber(unitCount) },
     { key: 'default', label: 'Default grupa', value: defaultGroupName }
   ];
+
+  const groupTransferBlockReason = resolveGroupTransferBlockReason(selectedNode);
 
   return (
     <section className="panel-card armyv3-commandbar">
@@ -38,11 +51,12 @@ function ArmyCommandBar({ army, simulationId, holdingCount, unitCount, defaultGr
         </button>
         <button
           type="button"
-          className="button ghost armyv3-future-slot"
-          disabled
-          title="Prebacivanje izmedju vojski je u pripremi za REQ-014"
+          className="button ghost"
+          disabled={Boolean(groupTransferBlockReason)}
+          title={groupTransferBlockReason || `Prebaci "${selectedNode?.name}" sa celim podstablom u drugu vojsku`}
+          onClick={() => onOpenGroupArmyTransfer(selectedNode)}
         >
-          Prebaci u drugu vojsku (Uskoro)
+          Prebaci u drugu vojsku
         </button>
         <Link to={`/simulations/${simulationId}/armies`} className="button ghost">
           Nazad na vojske

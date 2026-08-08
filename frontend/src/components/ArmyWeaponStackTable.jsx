@@ -22,7 +22,16 @@ function resolveSortIndicator(sortConfig, columnKey) {
   return sortConfig.direction === 'asc' ? '↑' : '↓';
 }
 
-function ArmyWeaponStackTable({ categoryStacks, groupNameById, sortConfig, onSortChange, onTransfer, onModernize, onRetire }) {
+function ArmyWeaponStackTable({
+  categoryStacks,
+  groupNameById,
+  sortConfig,
+  onSortChange,
+  onTransfer,
+  onArmyTransfer,
+  onModernize,
+  onRetire
+}) {
   const maxQuantity = resolveMaxStackQuantity(categoryStacks);
 
   return (
@@ -54,6 +63,7 @@ function ArmyWeaponStackTable({ categoryStacks, groupNameById, sortConfig, onSor
               groupNameById={groupNameById}
               maxQuantity={maxQuantity}
               onTransfer={onTransfer}
+              onArmyTransfer={onArmyTransfer}
               onModernize={onModernize}
               onRetire={onRetire}
             />

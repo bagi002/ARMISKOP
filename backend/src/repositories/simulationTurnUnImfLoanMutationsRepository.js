@@ -1,5 +1,6 @@
 import { all, run } from '../config/database.js';
 import { findSimulationTimeline, getUnOrganizationInSimulation } from './simulationUnSharedRepository.js';
+import { applyUnTreasuryDelta } from './simulationUnTreasuryRepository.js';
 
 const IMF_LOAN_COMPLETION_EPSILON = 0.000001;
 
@@ -57,14 +58,7 @@ async function applyUnImfLoanRepayments(simulationId) {
       [dueAmount, simulationId, loanRow.to_state_id]
     );
 
-    await run(
-      `
-        UPDATE simulation_un_organizations
-        SET treasury_budget = treasury_budget + ?
-        WHERE simulation_id = ?;
-      `,
-      [dueAmount, simulationId]
-    );
+    await applyUnTreasuryDelta(simulationId, Number(unOrganizationRow.un_state_id), dueAmount);
 
     await run(
       `
@@ -103,19 +97,6 @@ async function applyUnImfLoanRepayments(simulationId) {
       [isCompleted ? 0 : nextRemainingAmount, nextPaidInstallments, isCompleted ? 'completed' : 'active', simulationId, loanRow.id]
     );
   }
-
-  await run(
-    `
-      UPDATE simulation_states
-      SET starting_budget = (
-        SELECT treasury_budget
-        FROM simulation_un_organizations
-        WHERE simulation_id = ?
-      )
-      WHERE simulation_id = ? AND id = ?;
-    `,
-    [simulationId, simulationId, Number(unOrganizationRow.un_state_id)]
-  );
 }
 
 export { applyUnImfLoanRepayments };

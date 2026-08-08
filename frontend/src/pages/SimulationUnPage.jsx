@@ -59,36 +59,7 @@ function SimulationUnPage() {
     );
   }
 
-  return (
-    <SimulationUnView
-      simulation={simulation}
-      simulationId={simulationId}
-      resolutionDraft={unActions.resolutionDraft}
-      membershipError={unActions.membershipError}
-      membershipMessage={unActions.membershipMessage}
-      resolutionError={unActions.resolutionError}
-      resolutionMessage={unActions.resolutionMessage}
-      transferError={unActions.transferError}
-      transferMessage={unActions.transferMessage}
-      imfLoanError={unActions.imfLoanError}
-      imfLoanMessage={unActions.imfLoanMessage}
-      armyError={unActions.armyError}
-      armyMessage={unActions.armyMessage}
-      isSubmittingMembershipAction={unActions.isSubmittingMembershipAction}
-      isSubmittingResolutionAction={unActions.isSubmittingResolutionAction}
-      isSubmittingTransfer={unActions.isSubmittingTransfer}
-      isSubmittingImfLoan={unActions.isSubmittingImfLoan}
-      isSubmittingArmy={unActions.isSubmittingArmy}
-      onResolutionDraftChange={unActions.setResolutionDraft}
-      onCreateMembershipRequest={unActions.handleCreateMembershipRequest}
-      onVoteMembershipRequest={unActions.handleVoteMembershipRequest}
-      onCreateResolution={unActions.handleCreateResolution}
-      onVoteResolution={unActions.handleVoteResolution}
-      onCreateTransfer={unActions.handleCreateTransfer}
-      onCreateImfLoan={unActions.handleCreateImfLoan}
-      onCreateArmy={unActions.handleCreateArmy}
-    />
-  );
+  return <SimulationUnView simulation={simulation} simulationId={simulationId} unActions={unActions} />;
 }
 
 export default SimulationUnPage;

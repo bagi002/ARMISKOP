@@ -1,0 +1,12 @@
+.army-modal-card .armyv3-detail-stats {
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+}
+
+.army-modal-card .armyv3-detail-stat strong {
+  font-size: 0.92rem;
+}
+
+.armyv3-row-actions {
+  flex-wrap: wrap;
+  row-gap: 0.28rem;
+}

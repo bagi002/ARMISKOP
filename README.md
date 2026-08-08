@@ -35,7 +35,8 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
     - uvecava budzet svake drzave za 2 * broj teritorija
     - primenjuje doprinos clanica ka konfederaciji prema procentu (na budzet dobijen u tom potezu)
     - naplacuje po jednu aktivnu kreditnu ratu (duznik -> poverilac) za svaki otvoren kredit
-    - naplacuje UN procenat budzeta clanicama prema usvojenim UN rezolucijama i uvecava UN trezor
+    - naplacuje UN taksu clanicama prema rezolucijama koje su usvojene i nisu stavljene van snage, i uvecava UN trezor
+    - naplacuje novcanu kaznu clanicama koje krse obaveze iz vazecih UN rezolucija
     - naplacuje po jednu aktivnu MMF ratu clanicama koje imaju otvoren MMF kredit i vraca sredstva u UN trezor
     - degradira kupljeno naoruzanje u vojskama po potezu (ATK/DEF/HELTH):
       - starost do 10 godina: -5%
@@ -102,7 +103,7 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   - u svakom redu prikazuje se i godina kupovine (ako nije dostupna: "N/A") i nivo modernizacije (MOD 0-3)
   - za holding i korenski cvor, isti tip naoruzanja iz vise jedinica prikazuje se kao jedan objedinjeni red sa zbirnom kolicinom
   - i u cvoru tipa jedinica stackovi sa identicnim nazivom, karakteristikama, godinom kupovine i nivoom modernizacije prikazuju se kao jedan objedinjeni red
-  - akcije Prebaci/Modernizuj/Povuci su dostupne i na tim objedinjenim redovima (primenjuju se na sve izvorne stackove)
+  - akcije Prebaci/U drugu vojsku/Modernizuj/Povuci su dostupne i na tim objedinjenim redovima (primenjuju se na sve izvorne stackove)
   - svaki cvor ima akciju za promenu tipa: jedinica se moze pretvoriti u holding grupu, a holding grupa u jedinicu
   - pri pretvaranju jedinice u holding grupu otvara se modal u kome se definisu nove jedinice ispod tog cvora i rasporedjuje celokupno naoruzanje izvorne jedinice u njih (uz akciju "Ravnomerno rasporedi" i prikaz nerasporedjene kolicine)
   - pri pretvaranju holding grupe u jedinicu, celo naoruzanje iz podstabla se upija u tu jedinicu, a svi podcvorovi se brisu (modal prikazuje posledice pre potvrde)
@@ -123,7 +124,18 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   - modernizacija naplacuje 30% originalne cene stack-a po jedinici i skida se sa budzeta drzave vlasnika vojske
   - podrzana je delimicna modernizacija kolicine iz stack-a (stack se po potrebi razdvaja)
   - modernizovana kolicina se uvek spaja sa postojecim stackom identicnih karakteristika u istoj grupi, pa se ne stvaraju dupli redovi istog naoruzanja
-  - u komandnoj traci postoji rezervisan slot "Prebaci u drugu vojsku (Uskoro)" kao podloga za REQ-014
+  - prebacivanje naoruzanja u drugu vojsku kroz akciju "U drugu vojsku" u redu konkretnog naoruzanja
+    - u modalu se bira ciljna vojska (prikazuju se sve ostale vojske simulacije sa drzavom kojoj pripadaju), zatim ciljna grupa te vojske i kolicina
+    - struktura ciljne vojske se ucitava dinamicki nakon izbora vojske
+    - ako je ciljna grupa holding, vazi ista pravila raspodele kao unutar vojske (podrazumevano ravnomerno po jedinicama ciljne vojske, uz rucnu korekciju)
+    - naoruzanje zadrzava karakteristike, godinu kupovine i nivo modernizacije, a u ciljnoj grupi se spaja sa identicnim stackom
+    - transfer je besplatan i ne dira budzete drzava
+  - prebacivanje cele grupe/jedinice u drugu vojsku kroz akciju "Prebaci u drugu vojsku" (u komandnoj traci i u zaglavlju detalja izabranog cvora)
+    - grupa se prebacuje sa celim podstablom: svim podgrupama, holding grupama, jedinicama i njihovim naoruzanjem
+    - bira se ciljna vojska i nadredjena holding grupa u njoj, ili se grupa ostavlja kao korenska grupa ciljne vojske
+    - modal prikazuje sta se tacno prebacuje (broj podcvorova, holdinga, jedinica, ukupno naoruzanje i poeni)
+    - default grupa "Rezerva" ne moze biti prebacena, kako izvorna vojska ne bi ostala bez podrazumevanog odredista za kupovinu
+    - poeni i brojevi naoruzanja se transferom automatski prenose sa izvorne na ciljnu vojsku
   - povlacenje naoruzanja iz upotrebe (delimicno ili potpuno)
   - automatsko kreiranje default grupe "Rezerva" tipa jedinica pri kreiranju svake vojske
   - backend model stackova podrzava REQ-014, REQ-017 i REQ-018
@@ -183,34 +195,41 @@ Kalibrisane skale kategorija naoruzanja:
 | PVO | 20-85 | 35-115 | 34-84 | 2800-9000 |
 | Helikopteri | 40-125 | 20-72 | 50-150 | 3500-11000 |
 | Avioni | 65-210 | 30-98 | 126-261 | 7000-18000 |
-- Stranica "UN" (`/simulations/:simulationId/un`) sa:
-  - potpuno refaktorisanim "UN Situation Room" izgledom sa jasnim operativnim tokom
-  - header metrikama (clanice, prag vecine, aktivni zahtevi, aktivne rezolucije i trezor)
-  - levim "Assembly Hall" panelom (kompaktni floor delegacija + roster + metrike clanstva)
-  - desnim "Operations Board" panelom sa tabovima:
-    - Clanstvo
-    - Rezolucije
-    - Operacije
-  - jasnim oznakama tipa clanice (drzava ili konfederacija) u skupstini, listama i izborima
-  - podnosenjem zahteva za prijem u UN za drzave i konfederacije
-  - pravilom da se prijem automatski odobrava dok UN ima najvise 2 clanice
-  - glasanjem clanica o prijemu novih kandidata kada UN ima vise od 2 clanice (50% + 1 glas)
-  - progress prikazom toka glasanja za svaki aktivni zahtev i rezoluciju
-  - kreiranjem UN rezolucija sa automatskim brojem rezolucije (od 1000, +1 po novoj rezoluciji)
-  - fokusiranim unosom rezolucije sa pravilima, uslovima i preview sekcijom pre slanja
-  - glasanjem o rezolucijama (pending/adopted/rejected) sa pravilom 50% + 1 glas
-  - rezolucijama koje podrzavaju:
-    - osnovna ogranicenja (uvek aktivna): zabrana kupovine na marketu, zabrane kategorija, procenat budzeta ka UN
-    - opcioni uslov (poeni vojske, kolicina po kategoriji, teritorija)
-    - dodatna ogranicenja koja se aktiviraju kada je uslov ispunjen
-  - sprovedbom usvojenih rezolucija pri kupovini naoruzanja (blokada kupovine globalno ili po kategoriji)
-  - UN trezorom, rucnim transferima clanica ka UN i istorijom transfera
-  - MMF mehanizmom u okviru UN operacija:
-    - odobravanje kredita samo clanici u krizi (budzet <= 0 ili aktivna zaduzenja)
-    - obavezna usvojena ciljana rezolucija za odobrenje MMF kredita
-    - isplata glavnice direktno iz UN trezora
-    - automatska otplata rata po potezu nazad ka UN trezoru
-  - kreiranjem UN vojski, prikazom aktivnih UN vojski i brzim linkom ka detalju svake vojske
+- Stranica "UN" (`/simulations/:simulationId/un`) je reimplementirana i sada sadrzi:
+  - izgled uskladjen sa ostatkom aplikacije (tamna zeleno-siva paleta, panel-card povrsine, tabele u stilu stranice drzava)
+  - hero zaglavlje sa UN metrikama: clanice, prag vecine, trezor, otvorena glasanja, rezolucije na snazi i broj prekrsaja
+  - cetiri taba: Skupstina, Rezolucije, Nadzor i Trezor
+  - tab "Skupstina":
+    - tabelu aktivnih clanica sa budzetom, teritorijama, poenima vojski, efektivnom UN taksom, ogranicenjima i statusom uskladjenosti
+    - podnosenje zahteva za prijem drzave ili konfederacije (automatski prijem dok UN ima najvise 2 clanice)
+    - glasacki listic na kome svaka clanica glasa jednim klikom (ZA / PROTIV / BEZ GLASA), sa mogucnoscu izmene glasa
+    - zivi rezultat glasanja (ZA, PROTIV, bez glasa, prag vecine i napredak) i rucno zatvaranje glasanja
+    - istupanje clanice iz UN i iskljucenje clanice (iskljucenje samo uz vazecu rezoluciju ciljanu na tu clanicu)
+    - hronologiju clanstva sa svim prijemima, odbijanjima, istupanjima i iskljucenjima
+  - tab "Rezolucije":
+    - rezolucija se sastavlja od pojedinacnih mera: dodaje se samo ono sto je potrebno, jednim klikom po meri
+    - mere koje vaze odmah: embargo na market, zabrana kupovine po kategoriji, UN taksa u procentu budzeta
+    - obaveze clanice: najvise poena vojske, najvise teritorija i najvise komada po kategoriji,
+      gde se maksimum unosi zasebno za svaku kategoriju naoruzanja
+    - sankcije koje se aktiviraju dok clanica krsi obavezu: embargo, zabrana kategorija, dodatna taksa i novcana kazna
+    - citljiv pregled svih mera pre slanja predloga
+    - automatski broj rezolucije (od 1000, +1 po novoj) i automatski glas ZA predlagaca
+    - glasanje kroz isti listic kao i za prijem clanica, sa rucnim zatvaranjem glasanja
+    - arhivu rezolucija sa statusima "Na snazi", "Odbijena" i "Van snage" i akcijom stavljanja van snage
+  - tab "Nadzor":
+    - tablu sprovedbe koja za svaku clanicu prikazuje efektivne zabrane, zabranjene kategorije, procenat i iznos UN takse
+    - sve obaveze iz rezolucija sa trenutnom vrednoscu clanice i jasno oznacenim prekrsajima
+    - aktivnu novcanu kaznu za clanice u prekrsaju
+  - tab "Trezor":
+    - stanje trezora, ocekivanu taksu u sledecem potezu i broj aktivnih MMF kredita
+    - rucne transfere clanica ka UN i istoriju priliva
+    - MMF mehanizam: kredit samo clanici u krizi (budzet <= 0 ili aktivna zaduzenja), obavezna vazeca ciljana rezolucija,
+      isplata glavnice iz trezora i automatska otplata rata po potezu nazad u trezor
+    - kreiranje UN vojski i brzi link ka detalju svake vojske
+  - jedinstveno stanje trezora: trezor i budzet UN entiteta su uvek ista vrednost, pa kupovina naoruzanja za UN vojske
+    trajno umanjuje trezor
+  - sprovedbu rezolucija pri kupovini naoruzanja (blokada kupovine globalno ili po kategoriji za pogodjene clanice)
+  - dvostepenu potvrdu u samom interfejsu za opasne akcije (stavljanje van snage, istupanje, iskljucenje)
 - Prosiren sadrzajni kontejner (manji levi/desni prazni prostor u odnosu na prethodno stanje)
 - Zaglavlje aplikacije sa samo imenom igre (blago redizajnirano)
 - API endpoint za cuvanje simulacije i drzava u SQLite bazu
@@ -268,8 +287,10 @@ Kalibrisane skale kategorija naoruzanja:
 - `PATCH /api/simulations/:simulationId/armies/:armyId/groups/:groupId` - izmena grupe (naziv + parent holding grupa)
 - `DELETE /api/simulations/:simulationId/armies/:armyId/groups/:groupId` - brisanje grupe/jedinice uz pravila validacije
 - `POST /api/simulations/:simulationId/armies/:armyId/groups/:groupId/convert` - promena tipa cvora (jedinica <-> holding grupa) uz raspodelu ili upijanje naoruzanja
+- `POST /api/simulations/:simulationId/armies/:armyId/groups/:groupId/transfer-to-army` - prebacivanje grupe sa celim podstablom i naoruzanjem u drugu vojsku
 - `POST /api/simulations/:simulationId/armies/:armyId/weapon-stacks` - kupovina naoruzanja sa marketa u vojsku (uz skidanje novca sa budzeta drzave vojske)
 - `POST /api/simulations/:simulationId/armies/:armyId/weapon-stacks/:stackId/transfer` - prebacivanje stacka u drugu grupu
+- `POST /api/simulations/:simulationId/armies/:armyId/weapon-stacks/:stackId/transfer-to-army` - prebacivanje stacka u grupu druge vojske
 - `POST /api/simulations/:simulationId/armies/:armyId/weapon-stacks/:stackId/modernize` - modernizacija stacka (+20% performanse, novo ime, max nivo 3, cena 30% originalne cene po jedinici)
 - `POST /api/simulations/:simulationId/armies/:armyId/weapon-stacks/:stackId/retire` - povlacenje stacka iz upotrebe
 - `GET /api/simulations/:simulationId/weapon-modernization-presets` - zapamcene i izvedene veze "izvorno naoruzanje -> modernizovano naoruzanje" za simulaciju (opcioni filteri `sourceName` i `modernizationLevel`)
@@ -277,9 +298,13 @@ Kalibrisane skale kategorija naoruzanja:
 - `PATCH /api/simulations/:simulationId/market-weapons/:marketWeaponId/withdraw` - rucno povlacenje stavke sa marketa
 - `PATCH /api/simulations/:simulationId/market-bot` - ukljucivanje ili iskljucivanje AI market bota za simulaciju
 - `POST /api/simulations/:simulationId/un/membership-requests` - zahtev drzave ili konfederacije za prijem u UN
-- `POST /api/simulations/:simulationId/un/membership-requests/:requestId/votes` - glas clanice o prijemu kandidata
+- `POST /api/simulations/:simulationId/un/membership-requests/:requestId/votes` - glas clanice o prijemu kandidata (`vote`: `yes`, `no` ili `none` za povlacenje glasa)
+- `POST /api/simulations/:simulationId/un/membership-requests/:requestId/close` - rucno zatvaranje glasanja o prijemu po tekucem rezultatu
+- `DELETE /api/simulations/:simulationId/un/members/:stateId` - prestanak clanstva (`mode`: `withdrawal` ili `expulsion`)
 - `POST /api/simulations/:simulationId/un/resolutions` - kreiranje nove UN rezolucije
-- `POST /api/simulations/:simulationId/un/resolutions/:resolutionId/votes` - glas clanice o UN rezoluciji
+- `POST /api/simulations/:simulationId/un/resolutions/:resolutionId/votes` - glas clanice o UN rezoluciji (`vote`: `yes`, `no` ili `none`)
+- `POST /api/simulations/:simulationId/un/resolutions/:resolutionId/close` - rucno zatvaranje glasanja o rezoluciji
+- `POST /api/simulations/:simulationId/un/resolutions/:resolutionId/revoke` - stavljanje usvojene rezolucije van snage
 - `POST /api/simulations/:simulationId/un/transfers` - transfer budzeta clanice ka UN trezoru
 - `POST /api/simulations/:simulationId/un/armies` - kreiranje UN vojske
 - `POST /api/simulations/:simulationId/un/imf-loans` - odobravanje MMF kredita iz UN trezora (uz usvojenu ciljanu rezoluciju)
@@ -435,6 +460,33 @@ Primer payload-a za `POST /api/simulations/:simulationId/armies/:armyId/weapon-s
 
 Napomena: kod transfera je `holdingDistribution` takodje opcion i vazi samo za holding cilj; zbir svih stavki mora biti jednak polju `quantity`.
 
+Primer payload-a za `POST /api/simulations/:simulationId/armies/:armyId/weapon-stacks/:stackId/transfer-to-army`:
+
+```json
+{
+  "targetArmyId": 7,
+  "targetGroupId": 34,
+  "quantity": 3,
+  "holdingDistribution": [
+    { "groupId": 36, "quantity": 1 },
+    { "groupId": 37, "quantity": 2 }
+  ]
+}
+```
+
+Napomena: `targetArmyId` mora biti druga vojska iste simulacije, a `targetGroupId` grupa koja pripada toj vojsci; `holdingDistribution` vazi samo kada je ciljna grupa holding i odnosi se na jedinice ciljne vojske.
+
+Primer payload-a za `POST /api/simulations/:simulationId/armies/:armyId/groups/:groupId/transfer-to-army`:
+
+```json
+{
+  "targetArmyId": 7,
+  "targetParentGroupId": 30
+}
+```
+
+Napomena: `targetParentGroupId` je opcion; ako je `null`, prebacena grupa postaje korenska grupa ciljne vojske. Nadredjena grupa mora biti tipa `holding` i pripadati ciljnoj vojsci, a default grupa "Rezerva" ne moze biti prebacena.
+
 Primer payload-a za `POST /api/simulations/:simulationId/armies/:armyId/weapon-stacks/:stackId/modernize`:
 
 ```json
@@ -478,27 +530,26 @@ Primer payload-a za `POST /api/simulations/:simulationId/un/resolutions`:
 ```json
 {
   "title": "Kontrola nabavke teskog naoruzanja",
-  "description": "Uvesti ogranicenja kupovine na marketu i UN procenat budzeta.",
+  "description": "Ogranicava se arsenal clanica i uvodi izdvajanje za UN.",
   "proposerStateId": 4,
   "targetScope": "global",
   "targetStateId": null,
-  "baseRestrictions": {
-    "marketPurchaseBan": false,
-    "blockedCategories": ["tanks"],
-    "unTaxPercent": 6
-  },
-  "condition": {
-    "type": "army_points_max",
-    "category": null,
-    "threshold": 5000
-  },
-  "conditionalRestrictions": {
-    "marketPurchaseBan": true,
-    "blockedCategories": ["aircraft", "helicopters"],
-    "unTaxPercent": 10
-  }
+  "rules": [
+    { "kind": "restriction", "type": "un_tax", "category": null, "amount": 6 },
+    { "kind": "restriction", "type": "category_embargo", "category": "tanks", "amount": null },
+    { "kind": "limit", "type": "army_points_limit", "category": null, "amount": 5000 },
+    { "kind": "limit", "type": "category_quantity_limit", "category": "aircraft", "amount": 12 },
+    { "kind": "limit", "type": "category_quantity_limit", "category": "helicopters", "amount": 20 },
+    { "kind": "sanction", "type": "market_embargo", "category": null, "amount": null },
+    { "kind": "sanction", "type": "budget_fine", "category": null, "amount": 2500 }
+  ]
 }
 ```
+
+Vrste mera (`kind`): `restriction` (vazi odmah), `limit` (obaveza clanice) i `sanction`
+(aktivira se dok clanica krsi bilo koju obavezu iste rezolucije; zahteva bar jedan `limit`).
+Tipovi mera (`type`): `market_embargo`, `category_embargo`, `un_tax`, `budget_fine`,
+`army_points_limit`, `territory_limit` i `category_quantity_limit`.
 
 Primer payload-a za `POST /api/simulations/:simulationId/un/imf-loans`:
 
@@ -515,4 +566,10 @@ Primer payload-a za `POST /api/simulations/:simulationId/un/imf-loans`:
 ## Napomena
 - Izvrsen je staticki review requirements implementacije bez pokretanja build-a ili aplikacije.
 - Korekcije za `REQ-SW-033` i `REQ-SW-034` ostaju u statusu `In Review` dok ih covek ne pregleda i postavi na `Finished`.
-- `REQ-SW-027` ostaje `In Review` zbog nepotpune semantike UN uslova za konfederacije.
+- Reimplementacija UN modula obuhvata `REQ-SW-026`, `REQ-SW-027`, `REQ-SW-029`, `REQ-SW-031`, `REQ-SW-040`,
+  `REQ-SW-041`, `REQ-SW-042`, `REQ-SW-043` i `REQ-SW-044`; svi su u statusu `In Review` dok ih covek ne pregleda
+  i postavi na `Finished`.
+- Mere postojecih rezolucija se pri prvom pokretanju backend-a automatski prevode iz starog modela
+  (osnovna ogranicenja + jedan uslov + dodatna ogranicenja) u novi model pojedinacnih mera.
+- Zbog uvodjenja jedinstvenog stanja trezora (`REQ-SW-042`), pri prvom pokretanju backend-a stanje UN trezora
+  se poravnava prema budzetu UN entiteta u tabeli drzava.

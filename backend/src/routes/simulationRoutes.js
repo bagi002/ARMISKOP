@@ -21,6 +21,10 @@ import {
   updateArmyGroup
 } from '../controllers/simulationArmyGroupController.js';
 import {
+  transferArmyGroupToArmy,
+  transferArmyWeaponStackToArmy
+} from '../controllers/simulationArmyCrossTransferController.js';
+import {
   createMarketWeapon,
   updateMarketBot,
   withdrawMarketWeapon
@@ -29,11 +33,15 @@ import { listWeaponModernizationPresets } from '../controllers/simulationWeaponM
 import { createStateBudgetTransfer } from '../controllers/simulationStateBudgetTransferController.js';
 import { createState, deleteState, updateState } from '../controllers/simulationStateController.js';
 import {
+  closeUnMembershipRequestController,
+  closeUnResolutionController,
   createUnArmyController,
   createUnBudgetTransferController,
   createUnImfLoanController,
   createUnMembershipRequestController,
   createUnResolutionController,
+  endUnMembershipController,
+  revokeUnResolutionController,
   voteUnMembershipRequestController,
   voteUnResolutionController
 } from '../controllers/simulationUnController.js';
@@ -53,10 +61,15 @@ simulationRoutes.get('/:simulationId/armies/:armyId', getArmy);
 simulationRoutes.post('/:simulationId/armies/:armyId/groups', createArmyGroup);
 simulationRoutes.patch('/:simulationId/armies/:armyId/groups/:groupId', updateArmyGroup);
 simulationRoutes.post('/:simulationId/armies/:armyId/groups/:groupId/convert', convertArmyGroupType);
+simulationRoutes.post('/:simulationId/armies/:armyId/groups/:groupId/transfer-to-army', transferArmyGroupToArmy);
 simulationRoutes.delete('/:simulationId/armies/:armyId/groups/:groupId', deleteArmyGroup);
 simulationRoutes.post('/:simulationId/armies/:armyId/weapon-stacks', createArmyWeaponStack);
 simulationRoutes.post('/:simulationId/armies/:armyId/weapon-stacks/:stackId/modernize', modernizeArmyWeaponStack);
 simulationRoutes.post('/:simulationId/armies/:armyId/weapon-stacks/:stackId/transfer', transferArmyWeaponStack);
+simulationRoutes.post(
+  '/:simulationId/armies/:armyId/weapon-stacks/:stackId/transfer-to-army',
+  transferArmyWeaponStackToArmy
+);
 simulationRoutes.post('/:simulationId/armies/:armyId/weapon-stacks/:stackId/retire', retireArmyWeaponStack);
 simulationRoutes.get('/:simulationId/weapon-modernization-presets', listWeaponModernizationPresets);
 simulationRoutes.post('/:simulationId/market-weapons', createMarketWeapon);
@@ -64,8 +77,12 @@ simulationRoutes.patch('/:simulationId/market-weapons/:marketWeaponId/withdraw',
 simulationRoutes.patch('/:simulationId/market-bot', updateMarketBot);
 simulationRoutes.post('/:simulationId/un/membership-requests', createUnMembershipRequestController);
 simulationRoutes.post('/:simulationId/un/membership-requests/:requestId/votes', voteUnMembershipRequestController);
+simulationRoutes.post('/:simulationId/un/membership-requests/:requestId/close', closeUnMembershipRequestController);
+simulationRoutes.delete('/:simulationId/un/members/:stateId', endUnMembershipController);
 simulationRoutes.post('/:simulationId/un/resolutions', createUnResolutionController);
 simulationRoutes.post('/:simulationId/un/resolutions/:resolutionId/votes', voteUnResolutionController);
+simulationRoutes.post('/:simulationId/un/resolutions/:resolutionId/close', closeUnResolutionController);
+simulationRoutes.post('/:simulationId/un/resolutions/:resolutionId/revoke', revokeUnResolutionController);
 simulationRoutes.post('/:simulationId/un/transfers', createUnBudgetTransferController);
 simulationRoutes.post('/:simulationId/un/armies', createUnArmyController);
 simulationRoutes.post('/:simulationId/un/imf-loans', createUnImfLoanController);

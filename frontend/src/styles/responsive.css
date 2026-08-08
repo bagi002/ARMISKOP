@@ -91,21 +91,6 @@
     grid-column: 1 / -1;
     justify-self: end;
   }
-
-  .unv2-shell,
-  .unv2-form-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .unv2-assembly-board,
-  .unv2-category-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .unv2-tabbar {
-    width: 100%;
-    justify-content: space-between;
-  }
 }
 
 @media (max-width: 640px) {
@@ -120,13 +105,7 @@
   .states-legend,
   .market-toolbar,
   .market-section-header,
-  .armies-toolbar,
-  .unv2-header-metrics,
-  .unv2-action-row,
-  .unv2-vote-row,
-  .unv2-compact-item,
-  .unv2-card-head,
-  .unv2-roster-metrics {
+  .armies-toolbar {
     flex-direction: column;
     align-items: flex-start;
   }
@@ -165,23 +144,6 @@
 
   .armyv3-detail-stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .unv2-tabbar {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    width: 100%;
-    border-radius: 0.75rem;
-  }
-
-  .unv2-tab {
-    width: 100%;
-    text-align: center;
-  }
-
-  .unv2-vote-row select {
-    min-width: 0;
-    width: 100%;
   }
 
   .armyv3-chart-tools,

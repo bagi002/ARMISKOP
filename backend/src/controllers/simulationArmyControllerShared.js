@@ -1,6 +1,7 @@
 const notFoundMessages = new Set([
   'Simulacija nije pronadjena.',
   'Vojska nije pronadjena u ovoj simulaciji.',
+  'Ciljna vojska nije pronadjena u ovoj simulaciji.',
   'Drzava ove vojske nije pronadjena u simulaciji.',
   'Grupa nije pronadjena u izabranoj vojsci.',
   'Stack naoruzanja nije pronadjen u izabranoj vojsci.',

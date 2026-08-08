@@ -1,0 +1,125 @@
+.un-ballot {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.35rem;
+}
+
+.un-ballot-row {
+  border: 1px solid rgba(75, 110, 92, 0.4);
+  border-left: 3px solid rgba(75, 110, 92, 0.45);
+  border-radius: 0.55rem;
+  background: rgba(16, 24, 21, 0.55);
+  padding: 0.4rem 0.55rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.un-ballot-row.vote-yes {
+  border-left-color: var(--success);
+}
+
+.un-ballot-row.vote-no {
+  border-left-color: var(--danger);
+}
+
+.un-ballot-member {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.un-ballot-choices {
+  display: flex;
+  gap: 0.3rem;
+}
+
+.un-choice {
+  border: 1px solid var(--border);
+  border-radius: 0.4rem;
+  background: transparent;
+  color: var(--text-secondary);
+  padding: 0.28rem 0.6rem;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.un-choice:hover:not(:disabled) {
+  color: var(--text-primary);
+  background: rgba(75, 112, 92, 0.22);
+}
+
+.un-choice:disabled {
+  cursor: default;
+}
+
+.un-choice.yes.is-selected {
+  border-color: rgba(112, 192, 143, 0.65);
+  background: rgba(62, 127, 88, 0.55);
+  color: #e2f6e9;
+  opacity: 1;
+}
+
+.un-choice.no.is-selected {
+  border-color: rgba(184, 95, 95, 0.65);
+  background: rgba(122, 59, 59, 0.55);
+  color: #f6e2e2;
+  opacity: 1;
+}
+
+.un-choice.none.is-selected {
+  border-color: rgba(140, 156, 148, 0.55);
+  background: rgba(58, 72, 66, 0.55);
+  color: var(--text-primary);
+  opacity: 1;
+}
+
+.un-timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.32rem;
+}
+
+.un-timeline-item {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  border-left: 3px solid rgba(86, 129, 105, 0.5);
+  border-radius: 0 0.5rem 0.5rem 0;
+  background: rgba(16, 24, 21, 0.5);
+  padding: 0.4rem 0.6rem;
+}
+
+.un-timeline-item.joined {
+  border-left-color: var(--success);
+}
+
+.un-timeline-item.withdrawal {
+  border-left-color: #b8a05f;
+}
+
+.un-timeline-item.expulsion,
+.un-timeline-item.admission_rejected {
+  border-left-color: var(--danger);
+}
+
+.un-timeline-date {
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+  min-width: 120px;
+}
+
+.un-timeline-label {
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+}

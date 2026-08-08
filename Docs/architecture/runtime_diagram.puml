@@ -1,5 +1,5 @@
 @startuml Runtime Diagram
-title ARMISKOP - Runtime Flow (Pocetna, Simulacije, Sledeci potez, Drzave/Konfederacije, Vojske, Struktura vojske, Modernizacija, Vojni Market, AI Market Bot i UN)
+title ARMISKOP - Runtime Flow (Pocetna, Simulacije, Sledeci potez, Drzave/Konfederacije, Vojske, Struktura vojske, Transfer izmedju vojski, Modernizacija, Vojni Market, AI Market Bot i reimplementirani UN)
 
 actor User
 participant "Frontend Router" as Router
@@ -15,6 +15,8 @@ participant "Army Details Page" as ArmyDetailsPage
 participant "Army Group Modal" as ArmyGroupModal
 participant "Army Weapon Modal" as ArmyWeaponModal
 participant "Army Transfer Modal" as ArmyTransferModal
+participant "Army Weapon Cross-Army Transfer Modal" as ArmyWeaponCrossTransferModal
+participant "Army Group Cross-Army Transfer Modal" as ArmyGroupCrossTransferModal
 participant "Army Modernize Modal" as ArmyModernizeModal
 participant "Army Group Convert Modal" as ArmyGroupConvertModal
 participant "Weapon Modernization Preset Service" as ModernizationPresetService
@@ -32,6 +34,7 @@ participant "State Budget Transfer Service" as StateBudgetTransferService
 participant "State Budget Transfer Repository" as StateBudgetTransferRepository
 participant "Simulation Army Service" as ArmyService
 participant "Simulation Army Structure Service" as ArmyStructureService
+participant "Simulation Army Cross Transfer Service" as ArmyCrossTransferService
 participant "Simulation Market Service" as MarketService
 participant "Simulation Market Repository" as MarketRepository
 participant "Simulation Market Bot Service" as MarketBotService
@@ -46,6 +49,12 @@ participant "Market Bot Weapon Repository" as MarketBotWeaponRepository
 participant "Market Bot Catalog Registry" as MarketBotCatalog
 participant "Market Bot Learning Model" as MarketBotLearningModel
 participant "Simulation UN Service" as UnService
+participant "Simulation UN Read Repository" as UnReadRepository
+participant "Simulation UN Compliance Repository" as UnComplianceRepository
+participant "Simulation UN Vote Tally Repository" as UnVoteTallyRepository
+participant "Simulation UN Pending Vote Refresh" as UnPendingVoteRefresh
+participant "Simulation UN Treasury Repository" as UnTreasuryRepository
+participant "Simulation UN Rule Catalog" as UnRuleCatalog
 participant "SQLite DB" as DB
 
 User -> Router: Otvara /
@@ -275,7 +284,7 @@ Backend --> ApiClient: 200 OK + data
 ApiClient --> ArmyDetailsPage: Rezultat
 ArmyDetailsPage --> User: Komandna traka vojske (metrike + akcije) + org-chart cele vojske + panel naoruzanja izabranog cvora ispod dijagrama
 ArmyDetailsPage --> User: Podrazumevano je izabran koren "cela vojska"; panel prikazuje naoruzanje cele vojske
-ArmyDetailsPage --> User: Komandna traka sadrzi slot "Prebaci u drugu vojsku (Uskoro)" bez poziva API-ja
+ArmyDetailsPage --> User: Komandna traka sadrzi akciju "Prebaci u drugu vojsku" za izabrani cvor (onemogucena za koren i default grupu "Rezerva")
 
 User -> ArmyDetailsPage: Klik na karticu cvora u org-chart dijagramu
 ArmyDetailsPage --> User: Lokalna promena panela naoruzanja bez dodatnog API poziva (u jednom trenutku je prikazan detalj samo jednog cvora)
@@ -283,7 +292,7 @@ ArmyDetailsPage --> User: Breadcrumb putanja, statistika cvora (ukupno/direktno/
 ArmyDetailsPage --> User: Za holding i korenski cvor isti tip naoruzanja iz vise jedinica prikazuje se kao jedan zbirni red tabele
 ArmyDetailsPage --> User: I u cvoru tipa jedinica stackovi sa identicnim nazivom, karakteristikama, godinom i nivoom modernizacije prikazuju se kao jedan zbirni red
 ArmyDetailsPage --> User: U redu tipa prikazuju se poeni po jednoj jedinici i zbir poena tog tipa za posmatrani cvor (obe vrednosti zaokruzene na ceo broj)
-ArmyDetailsPage --> User: Akcije (Prebaci/Modernizuj/Povuci) ostaju dostupne i na zbirnom redu (holding podstablo ili identicni stackovi iste jedinice)
+ArmyDetailsPage --> User: Akcije (Prebaci/U drugu vojsku/Modernizuj/Povuci) ostaju dostupne i na zbirnom redu (holding podstablo ili identicni stackovi iste jedinice)
 
 User -> ArmyDetailsPage: Hover ili fokus kartice cvora u dijagramu
 ArmyDetailsPage --> User: Lokalni prikaz kolicina po 6 kategorija za taj cvor bez opterecenja glavnog prikaza
@@ -374,6 +383,56 @@ DB --> ArmyStructureService: Azurirana struktura vojske
 ArmyStructureService --> Backend: Detalji vojske
 Backend --> ApiClient: 200 OK + data
 ApiClient --> ArmyDetailsPage: Azuriran prikaz
+
+== REQ-014: Prebacivanje naoruzanja izmedju vojski ==
+
+User -> ArmyDetailsPage: Klik na "U drugu vojsku" u redu tabele naoruzanja
+ArmyDetailsPage -> ArmyWeaponCrossTransferModal: Otvaranje modala transfera ka drugoj vojsci
+User -> ArmyWeaponCrossTransferModal: Bira ciljnu vojsku iz liste ostalih vojski simulacije
+ArmyWeaponCrossTransferModal -> ApiClient: fetchSimulationArmyById(simulationId, targetArmyId)
+ApiClient -> Backend: GET /api/simulations/{id}/armies/{targetArmyId}
+Backend --> ApiClient: 200 OK + struktura ciljne vojske
+ApiClient --> ArmyWeaponCrossTransferModal: Grupe ciljne vojske za izbor odredista
+User -> ArmyWeaponCrossTransferModal: Bira ciljnu grupu i kolicinu; za holding cilj dobija ravnomernu raspodelu po jedinicama ciljne vojske i moze je rucno korigovati
+ArmyWeaponCrossTransferModal -> ArmyDetailsPage: Potvrda transfera
+ArmyDetailsPage -> ApiClient: transferSimulationArmyWeaponStackToArmy(...) (za objedinjeni red po svakom izvornom stacku)
+ApiClient -> Backend: POST /api/simulations/{id}/armies/{armyId}/weapon-stacks/{stackId}/transfer-to-army
+Backend -> ArmyCrossTransferService: transferSimulationArmyWeaponStackToArmyRecord(...)
+ArmyCrossTransferService -> DB: Provera izvornog stacka, ciljne vojske (ista simulacija, razlicita od izvorne) i ciljne grupe
+ArmyCrossTransferService -> DB: UPDATE/DELETE source stack u izvornoj vojsci
+ArmyCrossTransferService -> DB: Ako je cilj jedinica: INSERT/UPDATE stack u ciljnoj vojsci (spajanje identicnog stacka)
+ArmyCrossTransferService -> DB: Ako je cilj holding: raspodela po jedinicama podstabla ciljne vojske
+ArmyCrossTransferService -> DB: SELECT army + groups + weapon stacks izvorne vojske
+DB --> ArmyCrossTransferService: Azurirana struktura izvorne vojske
+ArmyCrossTransferService --> Backend: Detalji izvorne vojske
+Backend --> ApiClient: 200 OK + data
+ApiClient --> ArmyDetailsPage: Azuriran prikaz izvorne vojske bez prebacene kolicine
+
+== REQ-014: Prebacivanje grupe sa podstablom izmedju vojski ==
+
+User -> ArmyDetailsPage: Klik na "Prebaci u drugu vojsku" u komandnoj traci ili zaglavlju detalja izabranog cvora
+ArmyDetailsPage -> ArmyGroupCrossTransferModal: Otvaranje modala transfera grupe
+ArmyGroupCrossTransferModal --> User: Pregled podstabla koje se prebacuje (podcvorovi, holdinzi, jedinice, ukupno naoruzanje i poeni)
+User -> ArmyGroupCrossTransferModal: Bira ciljnu vojsku
+ArmyGroupCrossTransferModal -> ApiClient: fetchSimulationArmyById(simulationId, targetArmyId)
+ApiClient -> Backend: GET /api/simulations/{id}/armies/{targetArmyId}
+Backend --> ApiClient: 200 OK + struktura ciljne vojske
+ApiClient --> ArmyGroupCrossTransferModal: Holding grupe ciljne vojske za izbor nadredjenog cvora
+User -> ArmyGroupCrossTransferModal: Bira nadredjenu holding grupu ili ostavlja grupu kao korensku u ciljnoj vojsci
+ArmyGroupCrossTransferModal -> ArmyDetailsPage: Potvrda transfera
+ArmyDetailsPage -> ApiClient: transferSimulationArmyGroupToArmy(...)
+ApiClient -> Backend: POST /api/simulations/{id}/armies/{armyId}/groups/{groupId}/transfer-to-army
+Backend -> ArmyCrossTransferService: transferSimulationArmyGroupToArmyRecord(...)
+ArmyCrossTransferService -> DB: Provera grupe (default "Rezerva" se ne sme prebaciti), ciljne vojske i nadredjene holding grupe
+ArmyCrossTransferService -> DB: SELECT grupa izvorne vojske + razresavanje celog podstabla
+ArmyCrossTransferService -> DB: UPDATE army_id svih stackova podstabla (jedna transakcija)
+ArmyCrossTransferService -> DB: UPDATE army_id i is_default = 0 svih grupa podstabla
+ArmyCrossTransferService -> DB: UPDATE parent_group_id prebacene grupe na izabrani holding ili NULL
+ArmyCrossTransferService -> DB: SELECT army + groups + weapon stacks izvorne vojske
+DB --> ArmyCrossTransferService: Azurirana struktura izvorne vojske
+ArmyCrossTransferService --> Backend: Detalji izvorne vojske
+Backend --> ApiClient: 200 OK + data
+ApiClient --> ArmyDetailsPage: Org-chart bez prebacene grupe; poeni i brojevi naoruzanja preneti na ciljnu vojsku
 
 User -> ArmyDetailsPage: Klik na "Pretvori u holding" na izabranoj jedinici
 ArmyDetailsPage -> ArmyGroupConvertModal: Otvaranje modala za promenu tipa cvora
@@ -505,85 +564,116 @@ ApiClient --> MarketPage: Stavka uklonjena iz aktivnog kataloga i prebacena u is
 
 User -> SimulationPage: Klik na "UN"
 SimulationPage -> Router: Navigacija ka /simulations/{id}/un
-Router -> UnPage: Render refaktorisanog UN komandnog centra
+Router -> UnPage: Render reimplementirane UN stranice u paleti aplikacije
 UnPage -> ApiClient: fetchSimulationById(id)
 ApiClient -> Backend: GET /api/simulations/{id}
 Backend -> SimulationService: getSimulationRecordById(id)
-SimulationService -> DB: SELECT simulation + UN organization + clanice + zahtevi + rezolucije + glasovi + transferi + MMF krediti + MMF otplate + vojske
-DB --> SimulationService: Podaci simulacije i UN modula
-SimulationService --> Backend: Simulacija + obogaceni UN podaci
+SimulationService -> UnReadRepository: getSimulationUnSnapshot(simulationId)
+UnReadRepository -> DB: SELECT UN organizacija + clanice + hronologija clanstva + zahtevi + rezolucije + glasovi + transferi + MMF krediti
+UnReadRepository -> UnComplianceRepository: buildUnComplianceBoard(simulationId, clanice)
+UnComplianceRepository -> DB: SELECT vazece rezolucije (adopted + is_revoked = 0) + metrike clanica (teritorije, poeni vojski, kolicine po kategoriji)
+UnComplianceRepository --> UnReadRepository: Efektivna ogranicenja, takse, pragovi i prekrsaji po clanici
+UnReadRepository --> SimulationService: UN snapshot (trezor iz budzeta UN entiteta + prag vecine + tabla nadzora)
+SimulationService --> Backend: Simulacija + UN podaci
 Backend --> ApiClient: 200 OK + data
-ApiClient --> UnPage: Prikaz novog "UN Situation Room" izgleda (header metrike + assembly floor + tabovi operacija)
+ApiClient --> UnPage: Hero metrike + tabovi Skupstina / Rezolucije / Nadzor / Trezor
 
-User -> UnPage: U tabu "Clanstvo" podnosi zahtev za ulazak drzave ili konfederacije u UN
+User -> UnPage: U tabu "Skupstina" podnosi zahtev za prijem drzave ili konfederacije
 UnPage -> ApiClient: createSimulationUnMembershipRequest(simulationId, payload)
 ApiClient -> Backend: POST /api/simulations/{id}/un/membership-requests
 Backend -> UnService: createUnMembershipRequestRecord(simulationId, payload)
-UnService -> DB: INSERT membership request za drzavu/konfederaciju (auto-approved ako UN ima <=2 clanice)
-DB --> UnService: Potvrda upisa/promene clanstva
-UnService --> Backend: Azurirana simulacija
-Backend --> ApiClient: 201 Created + data
-ApiClient --> UnPage: Azurirane clanice + kartice aktivnih glasanja sa progress trakom
-
-User -> UnPage: U kartici aktivnog zahteva bira clanicu glasaca i glasa o prijemu kandidata
-UnPage -> ApiClient: voteSimulationUnMembershipRequest(simulationId, requestId, payload)
-ApiClient -> Backend: POST /api/simulations/{id}/un/membership-requests/{requestId}/votes
-Backend -> UnService: voteUnMembershipRequestRecord(simulationId, requestId, payload)
-UnService -> DB: INSERT membership vote + UPDATE request status (approved/rejected po 50%+1)
-DB --> UnService: Potvrda glasanja
-UnService --> Backend: Azurirana simulacija
-Backend --> ApiClient: 200 OK + data
-ApiClient --> UnPage: Azuriran status prijema + novi unos u feed nedavnih odluka
-
-User -> UnPage: Prelazi na tab "Rezolucije" i kroz fokusiranu formu kreira UN rezoluciju
-UnPage -> ApiClient: createSimulationUnResolution(simulationId, payload)
-ApiClient -> Backend: POST /api/simulations/{id}/un/resolutions
-Backend -> UnService: createUnResolutionRecord(simulationId, payload)
-UnService -> DB: INSERT resolution + auto resolution_number + upis inicijalnog glasa predlagaca
-DB --> UnService: Potvrda upisa rezolucije
-UnService --> Backend: Azurirana simulacija
-Backend --> ApiClient: 201 Created + data
-ApiClient --> UnPage: Rezolucija prikazana u kartici aktivnih glasanja sa pregledom pravila
-
-User -> UnPage: U kartici rezolucije glasa ZA/PROTIV
-UnPage -> ApiClient: voteSimulationUnResolution(simulationId, resolutionId, payload)
-ApiClient -> Backend: POST /api/simulations/{id}/un/resolutions/{resolutionId}/votes
-Backend -> UnService: voteUnResolutionRecord(simulationId, resolutionId, payload)
-UnService -> DB: INSERT vote + UPDATE resolution status (adopted/rejected po 50%+1)
-DB --> UnService: Potvrda glasanja
-UnService --> Backend: Azurirana simulacija
-Backend --> ApiClient: 200 OK + data
-ApiClient --> UnPage: Rezolucija prelazi u feed zavrsenih (usvojena/odbijena)
-
-User -> UnPage: Prelazi na tab "Operacije" i salje transfer ka UN
-UnPage -> ApiClient: createSimulationUnTransfer(simulationId, payload)
-ApiClient -> Backend: POST /api/simulations/{id}/un/transfers
-Backend -> UnService: createUnBudgetTransferRecord(simulationId, payload)
-UnService -> DB: UPDATE budzeta clanice i UN trezora + INSERT transfer history
-DB --> UnService: Potvrda transfera
-UnService --> Backend: Azurirana simulacija
-Backend --> ApiClient: 201 Created + data
-ApiClient --> UnPage: Osvezen UN trezor i operativni feed transfera
-
-User -> UnPage: U istom tabu kreira novu UN vojsku
-UnPage -> ApiClient: createSimulationUnArmy(simulationId, payload)
-ApiClient -> Backend: POST /api/simulations/{id}/un/armies
-Backend -> UnService: createUnArmyRecord(simulationId, payload)
-UnService -> DB: INSERT simulation_armies (owner = UN state) + INSERT default group "Rezerva"
+UnService -> DB: INSERT zahteva (auto-prijem dok UN ima <= 2 clanice) + INSERT dogadjaja clanstva
 DB --> UnService: Potvrda upisa
 UnService --> Backend: Azurirana simulacija
 Backend --> ApiClient: 201 Created + data
-ApiClient --> UnPage: UN vojska prikazana u operativnom feed-u sa brzim pristupom detalju vojske
+ApiClient --> UnPage: Nova clanica u tabeli ili otvoreno glasanje sa listicem
 
-User -> UnPage: U tabu "Operacije" odobrava MMF kredit drzavi u krizi (uz usvojenu ciljanu rezoluciju)
-UnPage -> ApiClient: createSimulationUnImfLoan(simulationId, payload)
-ApiClient -> Backend: POST /api/simulations/{id}/un/imf-loans
-Backend -> UnService: createUnImfLoanRecord(simulationId, payload)
-UnService -> DB: VALIDACIJA clanstva + stanja krize + usvojene ciljane rezolucije + UPDATE UN trezora + INSERT MMF kredita + UPDATE budzeta ciljne drzave
-DB --> UnService: Potvrda odobrenja MMF kredita
+User -> UnPage: Na glasackom listicu jednim klikom daje glas clanice (ZA / PROTIV / BEZ GLASA)
+UnPage -> ApiClient: voteSimulationUnMembershipRequest(simulationId, requestId, payload)
+ApiClient -> Backend: POST /api/simulations/{id}/un/membership-requests/{requestId}/votes
+Backend -> UnService: voteUnMembershipRequestRecord(simulationId, requestId, payload)
+UnService -> UnVoteTallyRepository: writeUnVote (upis, izmena ili brisanje glasa) + readUnVoteTally
+UnVoteTallyRepository -> DB: UPSERT/DELETE glasa + prebrojavanje glasova aktivnih clanica
+UnVoteTallyRepository --> UnService: Rezultat (ZA, PROTIV, bez glasa, prag vecine)
+UnService -> DB: Ako je vecina postignuta ili nemoguca: UPDATE statusa + INSERT clanstva i dogadjaja
+DB --> UnService: Potvrda odluke
+UnService --> Backend: Azurirana simulacija
+Backend --> ApiClient: 200 OK + data
+ApiClient --> UnPage: Azuriran zivi rezultat glasanja i hronologija clanstva
+
+User -> UnPage: Zatvara glasanje rucno ili pokrece prestanak clanstva
+UnPage -> ApiClient: closeSimulationUnMembershipRequest / endSimulationUnMembership(mode)
+ApiClient -> Backend: POST .../membership-requests/{requestId}/close ili DELETE .../un/members/{stateId}
+Backend -> UnService: closeUnMembershipRequestRecord / endUnMembershipRecord
+UnService -> DB: Odluka po tekucem rezultatu ili DELETE clanstva + INSERT dogadjaja (withdrawal/expulsion)
+UnService -> UnPendingVoteRefresh: refreshPendingUnVotes(simulationId)
+UnPendingVoteRefresh -> DB: Ponovna procena otvorenih glasanja po novom sastavu skupstine
+DB --> UnService: Potvrda promene
+UnService --> Backend: Azurirana simulacija
+Backend --> ApiClient: 200 OK + data
+ApiClient --> UnPage: Azurirana tabela clanica i hronologija
+
+User -> UnPage: U tabu "Rezolucije" sastavlja rezoluciju od mera (odmah / obaveze / sankcije)
+UnPage --> User: Limit kolicine se unosi zasebno za svaku kategoriju naoruzanja
+UnPage -> ApiClient: createSimulationUnResolution(simulationId, payload sa listom mera)
+ApiClient -> Backend: POST /api/simulations/{id}/un/resolutions
+Backend -> UnService: createUnResolutionRecord(simulationId, payload)
+UnService -> UnRuleCatalog: normalizeUnRules(rules)
+UnRuleCatalog --> UnService: Validirane mere (restriction / limit / sanction)
+UnService -> DB: INSERT rezolucije + auto broj (od 1000) + INSERT mera + glas ZA predlagaca + eventualno automatsko usvajanje
+DB --> UnService: Potvrda upisa
 UnService --> Backend: Azurirana simulacija
 Backend --> ApiClient: 201 Created + data
-ApiClient --> UnPage: Osvezen MMF panel (aktivni/zatvoreni krediti + istorija otplate)
+ApiClient --> UnPage: Rezolucija otvorena za glasanje na listicu
+
+User -> UnPage: Glasa o rezoluciji ili zatvara glasanje
+UnPage -> ApiClient: voteSimulationUnResolution / closeSimulationUnResolution
+ApiClient -> Backend: POST .../resolutions/{resolutionId}/votes ili .../close
+Backend -> UnService: voteUnResolutionRecord / closeUnResolutionRecord
+UnService -> UnVoteTallyRepository: writeUnVote + readUnVoteTally
+UnService -> DB: UPDATE statusa rezolucije (adopted/rejected) sa datumom odluke
+DB --> UnService: Potvrda odluke
+UnService --> Backend: Azurirana simulacija
+Backend --> ApiClient: 200 OK + data
+ApiClient --> UnPage: Rezolucija prelazi u arhivu sa oznakom "Na snazi" ili "Odbijena"
+
+User -> UnPage: U arhivi stavlja usvojenu rezoluciju van snage
+UnPage -> ApiClient: revokeSimulationUnResolution(simulationId, resolutionId)
+ApiClient -> Backend: POST /api/simulations/{id}/un/resolutions/{resolutionId}/revoke
+Backend -> UnService: revokeUnResolutionRecord(simulationId, resolutionId)
+UnService -> DB: VALIDACIJA (usvojena, nije vec van snage, nema aktivan MMF kredit) + UPDATE is_revoked = 1
+note right of UnPage: Potvrda akcije se trazi dvostepeno u samom UI-u
+DB --> UnService: Potvrda
+UnService --> Backend: Azurirana simulacija
+Backend --> ApiClient: 200 OK + data
+ApiClient --> UnPage: Rezolucija oznacena kao "Van snage" i vise se ne sprovodi
+
+User -> UnPage: Otvara tab "Nadzor"
+UnPage --> User: Po clanici: zabrane kupovine, zabranjene kategorije, efektivna taksa, obaveze sa prekrsajima i aktivne sankcije
+note right of UnPage: Svakog poteza clanica u prekrsaju placa i novcanu kaznu u UN trezor
+
+User -> UnPage: U tabu "Trezor" salje transfer clanice ka UN
+UnPage -> ApiClient: createSimulationUnTransfer(simulationId, payload)
+ApiClient -> Backend: POST /api/simulations/{id}/un/transfers
+Backend -> UnService: createUnBudgetTransferRecord(simulationId, payload)
+UnService -> UnTreasuryRepository: applyUnTreasuryDelta(simulationId, unStateId, iznos)
+UnTreasuryRepository -> DB: UPDATE budzeta UN entiteta + poravnanje evidencije trezora u istoj transakciji
+UnService -> DB: UPDATE budzeta clanice + INSERT istorije transfera
+DB --> UnService: Potvrda transfera
+UnService --> Backend: Azurirana simulacija
+Backend --> ApiClient: 201 Created + data
+ApiClient --> UnPage: Osvezeno stanje trezora i lista priliva
+
+User -> UnPage: U istom tabu kreira UN vojsku i odobrava MMF kredit
+UnPage -> ApiClient: createSimulationUnArmy / createSimulationUnImfLoan
+ApiClient -> Backend: POST /api/simulations/{id}/un/armies ili /un/imf-loans
+Backend -> UnService: createUnArmyRecord / createUnImfLoanRecord
+UnService -> DB: INSERT vojske (vlasnik = UN entitet) ili VALIDACIJA krize i vazece ciljane rezolucije
+UnService -> UnTreasuryRepository: applyUnTreasuryDelta(-glavnica) pri isplati MMF kredita
+DB --> UnService: Potvrda
+UnService --> Backend: Azurirana simulacija
+Backend --> ApiClient: 201 Created + data
+ApiClient --> UnPage: Osvezene UN vojske i MMF panel
 
 User -> SimulationPage: Klik na "Napusti simulaciju"
 SimulationPage -> Router: Navigacija ka /

@@ -208,10 +208,11 @@
 
 - id: REQ-014
   name: Prebacivanje oruzija i grupa izmedju vojski
-  status: draft
+  status: In Review
   description: >
     Treba omoguciti lako prebacivanje oruzija i grupa izmedju vojski
-    Kada se prebacuje grupa izmedju vojski ona se prebacuje sa svim svojim naoruzanjem i jedinicama koje su u njoj ako je holding grupa prebacice sve grupe i holding grupe koje su u njoj takodje 
+    Kada se prebacuje grupa izmedju vojski ona se prebacuje sa svim svojim naoruzanjem i jedinicama koje su u njoj
+    ako je holding grupa prebacice sve grupe i holding grupe koje su u njoj takodje 
     moguce je prebacivati i naoruzanje bez da se prebaci grupa gdje se bira koje naoruznaje i iz  koje grupe se prebacuje
 
 - id: REQ-015
@@ -282,7 +283,7 @@
 
 - id: REQ-021
   name: Rezolucije UN
-  status: In Progress
+  status: In Review
   description: >
     Svaka rezolucija Sadrzi naziv rezolucije i opis rezoolucije
     Sadrzi i broj rezolucije koji se automatski generise i povecava za 1 sa svakom novom rezolucijom krece od 1000
@@ -314,3 +315,26 @@
     naoruzanje razlicitih nivoa kvaliteta i razlicitih kategorija odrzavajuci market stabilnim i raznovrsnim
     Treba da psojeduje urezanu bazu imena i verzija za sve tipove an osnovu cega ce davati imena naoruzanju koje dodaje na market
 
+- id: REQ-023
+  name: Savez
+  status: draft
+  description: >
+    Savez je skup drzava koje su se udruzile i koje imaju zajednicke ciljeve i interese
+    Savez ima svoj naziv i svoj budzet i svoje teritorije koje su zbir teritorija svih drzava clanica saveza
+    Budzet saveza se odredjuje takos to savez definise za svaku calnicu pojedinacno koliko prhihoda procentualno svaki potez daje savezu
+    Takodje savez moze slati i primati novac kako kroz jednokrate transe tako i kroz kredite
+    Savez mzoe iamti direkto podredjene vosjke sebi 
+    Ako je saveznik u ratu savezna vosjka koja je direktno pod savezom moze ucestvovati u ratu i bitkama saveza
+    Dok vosjke clanica saveza nemogu direktno bez da i one udju u rat
+
+- id: REQ-024
+  name: Stranica saveza
+  status: draft
+  description: >
+    Postoji stranica saveza
+
+- id: REQ-025
+  name: Vojska saveza
+  status: draft
+  description: >
+    Vojska saveza

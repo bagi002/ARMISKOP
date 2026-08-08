@@ -155,9 +155,11 @@ function normalizeModernizeWeaponStackPayload(payload) {
 export {
   normalizeCreateArmyGroupPayload,
   normalizeCreateWeaponStackPayload,
+  normalizeHoldingDistributionPayload,
   normalizeModernizeWeaponStackPayload,
   normalizeRetireWeaponStackPayload,
   normalizeTransferWeaponStackPayload,
   normalizeUpdateArmyGroupPayload,
+  parseOptionalPositiveInteger,
   parsePositiveInteger
 };

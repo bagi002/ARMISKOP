@@ -91,6 +91,14 @@ function validateTransferDraft(draft) {
   return '';
 }
 
+function validateArmyWeaponArmyTransferDraft(draft) {
+  if (!draft.targetArmyId) {
+    return 'Izaberite ciljnu vojsku.';
+  }
+
+  return validateTransferDraft(draft);
+}
+
 function validateRetireDraft(draft) {
   const quantity = Number(draft.quantity);
 
@@ -122,6 +130,7 @@ export {
   createEmptyArmyGroupDraft,
   resolveMarketWeaponById,
   validateArmyGroupDraft,
+  validateArmyWeaponArmyTransferDraft,
   validateArmyWeaponStackDraft,
   validateModernizeDraft,
   validateRetireDraft,

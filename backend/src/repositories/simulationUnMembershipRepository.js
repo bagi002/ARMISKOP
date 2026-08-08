@@ -1,4 +1,5 @@
 import { createUnMembershipRequest } from './simulationUnMembershipCreateRepository.js';
-import { voteUnMembershipRequest } from './simulationUnMembershipVoteRepository.js';
+import { endUnMembership } from './simulationUnMembershipExitRepository.js';
+import { closeUnMembershipRequestVoting, voteUnMembershipRequest } from './simulationUnMembershipVoteRepository.js';
 
-export { createUnMembershipRequest, voteUnMembershipRequest };
+export { closeUnMembershipRequestVoting, createUnMembershipRequest, endUnMembership, voteUnMembershipRequest };

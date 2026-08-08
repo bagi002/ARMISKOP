@@ -13,6 +13,8 @@ function ArmyNodeDetailPanel({
   onConvertGroup,
   onDeleteGroup,
   onTransfer,
+  onArmyTransfer,
+  onGroupArmyTransfer,
   onModernize,
   onRetire
 }) {
@@ -29,6 +31,7 @@ function ArmyNodeDetailPanel({
         onCreateChild={onCreateChild}
         onConvertGroup={onConvertGroup}
         onDeleteGroup={onDeleteGroup}
+        onGroupArmyTransfer={onGroupArmyTransfer}
       />
 
       <div className="armyv3-detail-toolbar">
@@ -112,6 +115,7 @@ function ArmyNodeDetailPanel({
                     sortConfig={tableView.sortConfig}
                     onSortChange={tableView.toggleSort}
                     onTransfer={onTransfer}
+                    onArmyTransfer={onArmyTransfer}
                     onModernize={onModernize}
                     onRetire={onRetire}
                   />

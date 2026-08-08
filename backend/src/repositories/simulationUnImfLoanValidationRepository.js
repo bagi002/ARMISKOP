@@ -1,5 +1,5 @@
 import { all } from '../config/database.js';
-import { getStateInSimulation } from './simulationUnSharedRepository.js';
+import { ensureActiveUnMember, getStateInSimulation } from './simulationUnSharedRepository.js';
 
 function resolveImfRepaymentPlan(principalAmount, interestPercent, installmentCount) {
   const totalRepayment = principalAmount * (1 + interestPercent / 100);
@@ -11,25 +11,14 @@ function resolveImfRepaymentPlan(principalAmount, interestPercent, installmentCo
   };
 }
 
-async function ensureActiveUnMember(simulationId, stateId) {
-  const [membershipRow] = await all(
-    `
-      SELECT id
-      FROM simulation_un_memberships
-      WHERE simulation_id = ? AND state_id = ?;
-    `,
-    [simulationId, stateId]
-  );
-
-  if (!membershipRow) {
-    throw new Error('MMF kredit moze biti odobren samo aktivnoj clanici UN.');
-  }
+async function ensureImfLoanRecipient(simulationId, stateId) {
+  await ensureActiveUnMember(simulationId, stateId, 'MMF kredit moze biti odobren samo aktivnoj clanici UN.');
 }
 
 async function ensureAdoptedResolutionApproval(simulationId, resolutionId, targetStateId) {
   const [resolutionRow] = await all(
     `
-      SELECT id, status, target_scope, target_state_id
+      SELECT id, status, is_revoked, target_scope, target_state_id
       FROM simulation_un_resolutions
       WHERE simulation_id = ? AND id = ?;
     `,
@@ -42,6 +31,10 @@ async function ensureAdoptedResolutionApproval(simulationId, resolutionId, targe
 
   if (resolutionRow.status !== 'adopted') {
     throw new Error('MMF kredit moze biti odobren samo usvojenom UN rezolucijom.');
+  }
+
+  if (Number(resolutionRow.is_revoked ?? 0) === 1) {
+    throw new Error('Rezolucija je stavljena van snage i ne moze odobriti MMF kredit.');
   }
 
   if (resolutionRow.target_scope !== 'state' || Number(resolutionRow.target_state_id) !== Number(targetStateId)) {
@@ -106,8 +99,8 @@ async function ensureStateInCrisis(simulationId, stateId) {
 }
 
 export {
-  ensureActiveUnMember,
   ensureAdoptedResolutionApproval,
+  ensureImfLoanRecipient,
   ensureResolutionNotUsedForImfLoan,
   ensureStateInCrisis,
   resolveImfRepaymentPlan

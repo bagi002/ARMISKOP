@@ -1,115 +1,19 @@
 import { createUnArmy, createUnBudgetTransfer } from '../repositories/simulationUnBudgetRepository.js';
 import { createUnImfLoan } from '../repositories/simulationUnImfLoanRepository.js';
-import { createUnMembershipRequest, voteUnMembershipRequest } from '../repositories/simulationUnMembershipRepository.js';
-import { createUnResolution, voteUnResolution } from '../repositories/simulationUnResolutionRepository.js';
-import { MARKET_CATEGORY_VALUES, normalizeBlockedCategories, normalizeConditionType, normalizeVoteValue } from '../repositories/simulationUnSharedRepository.js';
-
-function parsePositiveInteger(value, label) {
-  const normalizedValue = Number(value);
-
-  if (!Number.isInteger(normalizedValue) || normalizedValue <= 0) {
-    throw new Error(`${label} mora biti pozitivan ceo broj.`);
-  }
-
-  return normalizedValue;
-}
-
-function normalizeUnTaxPercent(value, label) {
-  if (value === null || value === undefined || value === '') {
-    return null;
-  }
-
-  const normalizedValue = Number(value);
-
-  if (!Number.isFinite(normalizedValue) || normalizedValue < 0 || normalizedValue > 100) {
-    throw new Error(`${label} mora biti broj u opsegu 0-100.`);
-  }
-
-  return normalizedValue;
-}
-
-function normalizeResolutionRestrictions(rawRestrictions, label) {
-  const restrictions = rawRestrictions ?? {};
-
-  return {
-    marketPurchaseBan: Boolean(restrictions.marketPurchaseBan),
-    blockedCategories: normalizeBlockedCategories(restrictions.blockedCategories),
-    unTaxPercent: normalizeUnTaxPercent(restrictions.unTaxPercent, `${label} UN procenat`)
-  };
-}
-
-function normalizeResolutionCondition(rawCondition) {
-  const condition = rawCondition ?? {};
-  const normalizedType = normalizeConditionType(condition.type);
-
-  if (!normalizedType) {
-    return {
-      type: null,
-      category: null,
-      threshold: null
-    };
-  }
-
-  const threshold = Number(condition.threshold);
-
-  if (!Number.isFinite(threshold) || threshold < 0) {
-    throw new Error('Uslov rezolucije mora imati validan prag (>= 0).');
-  }
-
-  if (normalizedType === 'category_quantity_max') {
-    const normalizedCategory = String(condition.category ?? '').trim();
-
-    if (!MARKET_CATEGORY_VALUES.includes(normalizedCategory)) {
-      throw new Error('Uslov po kategoriji zahteva validnu kategoriju naoruzanja.');
-    }
-
-    return {
-      type: normalizedType,
-      category: normalizedCategory,
-      threshold
-    };
-  }
-
-  return {
-    type: normalizedType,
-    category: null,
-    threshold
-  };
-}
-
-function normalizeResolutionPayload(payload) {
-  if (!payload || typeof payload !== 'object') {
-    throw new Error('Podaci UN rezolucije su neispravni.');
-  }
-
-  const title = payload.title?.trim();
-  const description = payload.description?.trim();
-
-  if (!title) {
-    throw new Error('Naziv rezolucije je obavezan.');
-  }
-
-  if (!description) {
-    throw new Error('Opis rezolucije je obavezan.');
-  }
-
-  const targetScope = payload.targetScope === 'state' ? 'state' : 'global';
-  const targetStateId = targetScope === 'state' ? parsePositiveInteger(payload.targetStateId, 'Ciljna drzava') : null;
-  const condition = normalizeResolutionCondition(payload.condition);
-
-  return {
-    title,
-    description,
-    proposerStateId: parsePositiveInteger(payload.proposerStateId, 'Predlagac rezolucije'),
-    targetScope,
-    targetStateId,
-    baseRestrictions: normalizeResolutionRestrictions(payload.baseRestrictions, 'Osnovni'),
-    condition,
-    conditionalRestrictions: condition.type
-      ? normalizeResolutionRestrictions(payload.conditionalRestrictions, 'Dodatni')
-      : { marketPurchaseBan: false, blockedCategories: [], unTaxPercent: null }
-  };
-}
+import {
+  closeUnMembershipRequestVoting,
+  createUnMembershipRequest,
+  endUnMembership,
+  voteUnMembershipRequest
+} from '../repositories/simulationUnMembershipRepository.js';
+import {
+  closeUnResolutionVoting,
+  createUnResolution,
+  revokeUnResolution,
+  voteUnResolution
+} from '../repositories/simulationUnResolutionRepository.js';
+import { normalizeVoteValue } from '../repositories/simulationUnSharedRepository.js';
+import { normalizeResolutionPayload, parsePositiveInteger } from './simulationUnResolutionValidation.js';
 
 function normalizeVotePayload(payload) {
   if (!payload || typeof payload !== 'object') {
@@ -134,6 +38,18 @@ async function voteUnMembershipRequestRecord(simulationIdValue, requestIdValue, 
   return voteUnMembershipRequest(simulationId, requestId, normalizeVotePayload(payload));
 }
 
+async function closeUnMembershipRequestRecord(simulationIdValue, requestIdValue) {
+  const simulationId = parsePositiveInteger(simulationIdValue, 'ID simulacije');
+  const requestId = parsePositiveInteger(requestIdValue, 'ID UN zahteva');
+  return closeUnMembershipRequestVoting(simulationId, requestId);
+}
+
+async function endUnMembershipRecord(simulationIdValue, stateIdValue, payload) {
+  const simulationId = parsePositiveInteger(simulationIdValue, 'ID simulacije');
+  const stateId = parsePositiveInteger(stateIdValue, 'ID clanice');
+  return endUnMembership(simulationId, stateId, { mode: payload?.mode });
+}
+
 async function createUnResolutionRecord(simulationIdValue, payload) {
   const simulationId = parsePositiveInteger(simulationIdValue, 'ID simulacije');
   return createUnResolution(simulationId, normalizeResolutionPayload(payload));
@@ -143,6 +59,18 @@ async function voteUnResolutionRecord(simulationIdValue, resolutionIdValue, payl
   const simulationId = parsePositiveInteger(simulationIdValue, 'ID simulacije');
   const resolutionId = parsePositiveInteger(resolutionIdValue, 'ID UN rezolucije');
   return voteUnResolution(simulationId, resolutionId, normalizeVotePayload(payload));
+}
+
+async function closeUnResolutionRecord(simulationIdValue, resolutionIdValue) {
+  const simulationId = parsePositiveInteger(simulationIdValue, 'ID simulacije');
+  const resolutionId = parsePositiveInteger(resolutionIdValue, 'ID UN rezolucije');
+  return closeUnResolutionVoting(simulationId, resolutionId);
+}
+
+async function revokeUnResolutionRecord(simulationIdValue, resolutionIdValue) {
+  const simulationId = parsePositiveInteger(simulationIdValue, 'ID simulacije');
+  const resolutionId = parsePositiveInteger(resolutionIdValue, 'ID UN rezolucije');
+  return revokeUnResolution(simulationId, resolutionId);
 }
 
 async function createUnBudgetTransferRecord(simulationIdValue, payload) {
@@ -194,11 +122,15 @@ async function createUnImfLoanRecord(simulationIdValue, payload) {
 }
 
 export {
+  closeUnMembershipRequestRecord,
+  closeUnResolutionRecord,
   createUnArmyRecord,
   createUnBudgetTransferRecord,
   createUnImfLoanRecord,
   createUnMembershipRequestRecord,
   createUnResolutionRecord,
+  endUnMembershipRecord,
+  revokeUnResolutionRecord,
   voteUnMembershipRequestRecord,
   voteUnResolutionRecord
 };

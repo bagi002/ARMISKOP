@@ -1,27 +1,14 @@
-import { all, run } from '../config/database.js';
+import { run } from '../config/database.js';
 import { createSimulationArmy } from './simulationArmyRepository.js';
 import { findSimulationById } from './simulationRepository.js';
 import {
+  ensureActiveUnMember,
   ensureSimulationExists,
   findSimulationTimeline,
   getStateInSimulation,
   getUnOrganizationInSimulation
 } from './simulationUnSharedRepository.js';
-
-async function ensureActiveUnMember(simulationId, stateId) {
-  const [membershipRow] = await all(
-    `
-      SELECT id
-      FROM simulation_un_memberships
-      WHERE simulation_id = ? AND state_id = ?;
-    `,
-    [simulationId, stateId]
-  );
-
-  if (!membershipRow) {
-    throw new Error('Samo aktivna clanica UN moze izvrsiti transfer ka UN budzetu.');
-  }
-}
+import { applyUnTreasuryDelta } from './simulationUnTreasuryRepository.js';
 
 async function createUnBudgetTransfer(simulationId, payload) {
   await ensureSimulationExists(simulationId);
@@ -31,7 +18,11 @@ async function createUnBudgetTransfer(simulationId, payload) {
     throw new Error('Clanica za transfer ka UN nije pronadjena.');
   }
 
-  await ensureActiveUnMember(simulationId, payload.fromStateId);
+  await ensureActiveUnMember(
+    simulationId,
+    payload.fromStateId,
+    'Samo aktivna clanica UN moze izvrsiti transfer ka UN budzetu.'
+  );
 
   const availableBudget = Number(fromStateRow.starting_budget ?? 0);
 
@@ -45,36 +36,20 @@ async function createUnBudgetTransfer(simulationId, payload) {
   await run('BEGIN TRANSACTION;');
 
   try {
-    await run(
+    const budgetUpdateResult = await run(
       `
         UPDATE simulation_states
         SET starting_budget = starting_budget - ?
-        WHERE simulation_id = ? AND id = ?;
+        WHERE simulation_id = ? AND id = ? AND starting_budget >= ?;
       `,
-      [payload.amount, simulationId, payload.fromStateId]
+      [payload.amount, simulationId, payload.fromStateId, payload.amount]
     );
 
-    await run(
-      `
-        UPDATE simulation_un_organizations
-        SET treasury_budget = treasury_budget + ?
-        WHERE simulation_id = ?;
-      `,
-      [payload.amount, simulationId]
-    );
+    if (Number(budgetUpdateResult.changes ?? 0) !== 1) {
+      throw new Error('Clanica nema dovoljno budzeta za transfer ka UN.');
+    }
 
-    await run(
-      `
-        UPDATE simulation_states
-        SET starting_budget = (
-          SELECT treasury_budget
-          FROM simulation_un_organizations
-          WHERE simulation_id = ?
-        )
-        WHERE simulation_id = ? AND id = ?;
-      `,
-      [simulationId, simulationId, Number(unOrganizationRow.un_state_id)]
-    );
+    await applyUnTreasuryDelta(simulationId, Number(unOrganizationRow.un_state_id), payload.amount);
 
     await run(
       `
@@ -92,8 +67,8 @@ async function createUnBudgetTransfer(simulationId, payload) {
         simulationId,
         payload.fromStateId,
         payload.amount,
-        Number(timelineRow?.current_year ?? null),
-        Number(timelineRow?.current_month ?? null)
+        timelineRow?.current_year === undefined ? null : Number(timelineRow.current_year),
+        timelineRow?.current_month === undefined ? null : Number(timelineRow.current_month)
       ]
     );
 

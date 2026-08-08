@@ -1,16 +1,3 @@
-import { parseBlockedCategories } from './simulationUnSharedRepository.js';
-
-function normalizeRestrictionSet(row, options) {
-  return {
-    marketPurchaseBan: Number(row[options.marketPurchaseBanKey] ?? 0) === 1,
-    blockedCategories: parseBlockedCategories(row[options.blockedCategoriesKey]),
-    unTaxPercent:
-      row[options.unTaxPercentKey] === null || row[options.unTaxPercentKey] === undefined
-        ? null
-        : Number(row[options.unTaxPercentKey])
-  };
-}
-
 function mapVotesByKey(voteRows, keyField) {
   const votesByKey = new Map();
 
@@ -40,4 +27,4 @@ function countNoVotes(votes = []) {
   return votes.reduce((total, vote) => total + (vote.vote === 'no' ? 1 : 0), 0);
 }
 
-export { countNoVotes, countYesVotes, mapVotesByKey, normalizeRestrictionSet };
+export { countNoVotes, countYesVotes, mapVotesByKey };

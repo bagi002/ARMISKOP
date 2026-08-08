@@ -1,9 +1,13 @@
 import {
+  closeUnMembershipRequestRecord,
+  closeUnResolutionRecord,
   createUnArmyRecord,
   createUnBudgetTransferRecord,
   createUnImfLoanRecord,
   createUnMembershipRequestRecord,
   createUnResolutionRecord,
+  endUnMembershipRecord,
+  revokeUnResolutionRecord,
   voteUnMembershipRequestRecord,
   voteUnResolutionRecord
 } from '../services/simulationUnService.js';
@@ -20,83 +24,82 @@ function resolveUnStatusCode(message) {
   return 400;
 }
 
-async function createUnMembershipRequestController(request, response) {
-  try {
-    const simulation = await createUnMembershipRequestRecord(request.params.simulationId, request.body);
-    response.status(201).json({ data: simulation });
-  } catch (error) {
-    response.status(resolveUnStatusCode(error.message)).json({ message: error.message });
-  }
+function createUnRequestHandler(runUnOperation, successStatusCode) {
+  return async function handleUnRequest(request, response) {
+    try {
+      const simulation = await runUnOperation(request);
+      response.status(successStatusCode).json({ data: simulation });
+    } catch (error) {
+      response.status(resolveUnStatusCode(error.message)).json({ message: error.message });
+    }
+  };
 }
 
-async function voteUnMembershipRequestController(request, response) {
-  try {
-    const simulation = await voteUnMembershipRequestRecord(
-      request.params.simulationId,
-      request.params.requestId,
-      request.body
-    );
-    response.status(200).json({ data: simulation });
-  } catch (error) {
-    response.status(resolveUnStatusCode(error.message)).json({ message: error.message });
-  }
-}
+const createUnMembershipRequestController = createUnRequestHandler(
+  (request) => createUnMembershipRequestRecord(request.params.simulationId, request.body),
+  201
+);
 
-async function createUnResolutionController(request, response) {
-  try {
-    const simulation = await createUnResolutionRecord(request.params.simulationId, request.body);
-    response.status(201).json({ data: simulation });
-  } catch (error) {
-    response.status(resolveUnStatusCode(error.message)).json({ message: error.message });
-  }
-}
+const voteUnMembershipRequestController = createUnRequestHandler(
+  (request) => voteUnMembershipRequestRecord(request.params.simulationId, request.params.requestId, request.body),
+  200
+);
 
-async function voteUnResolutionController(request, response) {
-  try {
-    const simulation = await voteUnResolutionRecord(
-      request.params.simulationId,
-      request.params.resolutionId,
-      request.body
-    );
-    response.status(200).json({ data: simulation });
-  } catch (error) {
-    response.status(resolveUnStatusCode(error.message)).json({ message: error.message });
-  }
-}
+const closeUnMembershipRequestController = createUnRequestHandler(
+  (request) => closeUnMembershipRequestRecord(request.params.simulationId, request.params.requestId),
+  200
+);
 
-async function createUnBudgetTransferController(request, response) {
-  try {
-    const simulation = await createUnBudgetTransferRecord(request.params.simulationId, request.body);
-    response.status(201).json({ data: simulation });
-  } catch (error) {
-    response.status(resolveUnStatusCode(error.message)).json({ message: error.message });
-  }
-}
+const endUnMembershipController = createUnRequestHandler(
+  (request) => endUnMembershipRecord(request.params.simulationId, request.params.stateId, request.body),
+  200
+);
 
-async function createUnArmyController(request, response) {
-  try {
-    const simulation = await createUnArmyRecord(request.params.simulationId, request.body);
-    response.status(201).json({ data: simulation });
-  } catch (error) {
-    response.status(resolveUnStatusCode(error.message)).json({ message: error.message });
-  }
-}
+const createUnResolutionController = createUnRequestHandler(
+  (request) => createUnResolutionRecord(request.params.simulationId, request.body),
+  201
+);
 
-async function createUnImfLoanController(request, response) {
-  try {
-    const simulation = await createUnImfLoanRecord(request.params.simulationId, request.body);
-    response.status(201).json({ data: simulation });
-  } catch (error) {
-    response.status(resolveUnStatusCode(error.message)).json({ message: error.message });
-  }
-}
+const voteUnResolutionController = createUnRequestHandler(
+  (request) => voteUnResolutionRecord(request.params.simulationId, request.params.resolutionId, request.body),
+  200
+);
+
+const closeUnResolutionController = createUnRequestHandler(
+  (request) => closeUnResolutionRecord(request.params.simulationId, request.params.resolutionId),
+  200
+);
+
+const revokeUnResolutionController = createUnRequestHandler(
+  (request) => revokeUnResolutionRecord(request.params.simulationId, request.params.resolutionId),
+  200
+);
+
+const createUnBudgetTransferController = createUnRequestHandler(
+  (request) => createUnBudgetTransferRecord(request.params.simulationId, request.body),
+  201
+);
+
+const createUnArmyController = createUnRequestHandler(
+  (request) => createUnArmyRecord(request.params.simulationId, request.body),
+  201
+);
+
+const createUnImfLoanController = createUnRequestHandler(
+  (request) => createUnImfLoanRecord(request.params.simulationId, request.body),
+  201
+);
 
 export {
+  closeUnMembershipRequestController,
+  closeUnResolutionController,
   createUnArmyController,
   createUnBudgetTransferController,
   createUnImfLoanController,
   createUnMembershipRequestController,
   createUnResolutionController,
+  endUnMembershipController,
+  revokeUnResolutionController,
   voteUnMembershipRequestController,
   voteUnResolutionController
 };

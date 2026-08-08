@@ -1,127 +1,26 @@
+import { validateResolutionDraft } from './simulationUnDraftValidation';
 import {
   categoryLabelByValue,
   categoryOptions,
-  formatUnConditionSummary,
   formatUnEntityOptionLabel,
   formatUnInGameDate,
-  formatUnRestrictionSummary,
+  formatUnLimitLabel,
   resolveUnEntityTypeLabel,
   resolveUnMajorityVoteThreshold,
+  resolveUnMembershipEventLabel,
   resolveUnMembershipStatusLabel,
-  resolveUnResolutionStatusLabel
+  resolveUnResolutionStatusLabel,
+  resolveUnResolutionStatusTone
 } from './simulationUnPresentationUi';
-
-const unConditionOptions = [
-  { value: 'army_points_max', label: 'Maksimalna snaga vojske (poeni)' },
-  { value: 'category_quantity_max', label: 'Maksimalan broj naoruzanja po kategoriji' },
-  { value: 'territory_max', label: 'Maksimalna teritorija drzave' }
-];
-
-function createDefaultRestrictionDraft() {
-  return {
-    marketPurchaseBan: false,
-    blockedCategories: [],
-    unTaxPercent: ''
-  };
-}
-
-function createDefaultResolutionDraft() {
-  return {
-    title: '',
-    description: '',
-    proposerStateId: '',
-    targetScope: 'global',
-    targetStateId: '',
-    baseRestrictions: createDefaultRestrictionDraft(),
-    condition: {
-      type: '',
-      category: '',
-      threshold: ''
-    },
-    conditionalRestrictions: createDefaultRestrictionDraft()
-  };
-}
-
-function hasAnyRestrictions(restrictions) {
-  const blockedCategories = Array.isArray(restrictions?.blockedCategories) ? restrictions.blockedCategories : [];
-
-  return (
-    Boolean(restrictions?.marketPurchaseBan) ||
-    blockedCategories.length > 0 ||
-    restrictions?.unTaxPercent === 0 ||
-    restrictions?.unTaxPercent === '0' ||
-    (restrictions?.unTaxPercent !== '' && restrictions?.unTaxPercent !== null && restrictions?.unTaxPercent !== undefined)
-  );
-}
-
-function validateUnTaxPercent(value, errorLabel) {
-  if (value === '' || value === null || value === undefined) {
-    return '';
-  }
-
-  const normalized = Number(value);
-
-  if (!Number.isFinite(normalized) || normalized < 0 || normalized > 100) {
-    return `${errorLabel} mora biti broj izmedju 0 i 100.`;
-  }
-
-  return '';
-}
-
-function validateResolutionDraft(draft) {
-  if (!draft.title?.trim()) {
-    return 'Naziv rezolucije je obavezan.';
-  }
-
-  if (!draft.description?.trim()) {
-    return 'Opis rezolucije je obavezan.';
-  }
-
-  if (!draft.proposerStateId) {
-    return 'Predlagac rezolucije je obavezan.';
-  }
-
-  if (draft.targetScope === 'state' && !draft.targetStateId) {
-    return 'Ciljna clanica je obavezna za rezoluciju specificnu za jednu clanicu.';
-  }
-
-  if (!hasAnyRestrictions(draft.baseRestrictions)) {
-    return 'Rezolucija mora imati makar jedno osnovno ogranicenje.';
-  }
-
-  const conditionType = draft.condition?.type ?? '';
-  const conditionThresholdValue = draft.condition?.threshold;
-
-  if (conditionType) {
-    const threshold = Number(conditionThresholdValue);
-
-    if (!Number.isFinite(threshold) || threshold < 0) {
-      return 'Prag uslova mora biti broj veci ili jednak 0.';
-    }
-
-    if (conditionType === 'category_quantity_max' && !draft.condition?.category) {
-      return 'Za uslov po kategoriji mora biti izabrana kategorija.';
-    }
-
-    if (!hasAnyRestrictions(draft.conditionalRestrictions)) {
-      return 'Ako je uslov definisan, potrebno je bar jedno dodatno ogranicenje.';
-    }
-  }
-
-  const baseTaxError = validateUnTaxPercent(draft.baseRestrictions?.unTaxPercent, 'Osnovni UN procenat');
-
-  if (baseTaxError) {
-    return baseTaxError;
-  }
-
-  const conditionalTaxError = validateUnTaxPercent(draft.conditionalRestrictions?.unTaxPercent, 'Dodatni UN procenat');
-
-  if (conditionalTaxError) {
-    return conditionalTaxError;
-  }
-
-  return '';
-}
+import {
+  buildResolutionRulesPayload,
+  createDefaultResolutionDraft,
+  describeUnRule,
+  setClauseValue,
+  toggleClauseType,
+  unClauseGroups,
+  unRuleTypeCatalog
+} from './simulationUnRuleUi';
 
 function validateUnTransferDraft(draft) {
   if (!draft.fromStateId) {
@@ -176,19 +75,24 @@ function validateUnImfLoanDraft(draft) {
 }
 
 export {
+  buildResolutionRulesPayload,
   categoryLabelByValue,
   categoryOptions,
   createDefaultResolutionDraft,
-  createDefaultRestrictionDraft,
-  formatUnConditionSummary,
+  describeUnRule,
   formatUnEntityOptionLabel,
   formatUnInGameDate,
-  formatUnRestrictionSummary,
+  formatUnLimitLabel,
   resolveUnEntityTypeLabel,
   resolveUnMajorityVoteThreshold,
+  resolveUnMembershipEventLabel,
   resolveUnMembershipStatusLabel,
   resolveUnResolutionStatusLabel,
-  unConditionOptions,
+  resolveUnResolutionStatusTone,
+  setClauseValue,
+  toggleClauseType,
+  unClauseGroups,
+  unRuleTypeCatalog,
   validateResolutionDraft,
   validateUnArmyDraft,
   validateUnImfLoanDraft,

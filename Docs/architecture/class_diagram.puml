@@ -1,5 +1,5 @@
 @startuml Class Diagram
-title ARMISKOP - Class Diagram (Simulacije + Sledeci potez + Drzave/Konfederacije + Vojske + Struktura vojske + Modernizacija + Vojni Market + AI Market Bot + UN)
+title ARMISKOP - Class Diagram (Simulacije + Sledeci potez + Drzave/Konfederacije + Vojske + Struktura vojske + Transfer izmedju vojski + Modernizacija + Vojni Market + AI Market Bot + reimplementirani UN)
 
 class AppLayout {
   +renderBrandHeader()
@@ -129,6 +129,20 @@ class SimulationArmyMutationHandlers {
   -refreshModernizationPresets()
 }
 
+class ArmyCrossTransferMutationHandlers {
+  +submitArmyWeaponTransfer(draft)
+  +submitGroupArmyTransfer(draft)
+  -resolveAggregatedTransferPlan(stack, quantity)
+  -allocateHoldingDistributionPerChunk(quantity)
+}
+
+class UseArmyTransferTargetsHook {
+  +resolveTargetArmyOptions(simulation, sourceArmyId)
+  +setTargetArmyId(targetArmyId)
+  +loadTargetArmyStructure(simulationId, targetArmyId)
+  +resetOnClose()
+}
+
 class UseWeaponModernizationPresetsHook {
   +loadModernizationPresets()
   +refreshModernizationPresets()
@@ -182,6 +196,26 @@ class ArmyWeaponTransferModal {
   +submitTransferDraft()
 }
 
+class ArmyWeaponArmyTransferModal {
+  +renderSourceStackSummary()
+  +renderTargetArmyAndGroupPicker()
+  +renderHoldingDistributionEditor()
+  +submitArmyTransferDraft()
+}
+
+class ArmyGroupArmyTransferModal {
+  +renderSubtreeTransferSummary()
+  +renderTargetArmyAndParentPicker()
+  +submitGroupArmyTransferDraft()
+}
+
+class ArmyTransferTargetPicker {
+  +renderTargetArmySelect()
+  +renderTargetGroupSelect()
+  +renderTargetLoadingAndErrors()
+  -resolveGroupOptionLabel(group)
+}
+
 class ArmyWeaponModernizeModal {
   +renderModernizeForm()
   +renderModernizedWeaponNameField()
@@ -217,7 +251,14 @@ class ArmyCommandBar {
   +renderArmyIdentity()
   +renderKeyMetrics()
   +renderArmyActions()
-  +renderInterArmyTransferSlot()
+  +renderInterArmyTransferAction()
+  +resolveGroupTransferBlockReason(selectedNode)
+}
+
+class ArmyCrossTransferUi {
+  +resolveGroupTransferSummary(groups, group)
+  +resolveHoldingGroupOptions(groups)
+  +resolveGroupTransferBlockReason(group)
 }
 
 class ArmyOrgChart {
@@ -303,67 +344,158 @@ class UseSimulationMarketBotHook {
 
 class SimulationUnPage {
   -simulationId: number
-  -resolutionDraft: UnResolutionDraft
+  -simulation: Simulation
   +loadSimulation()
-  +handleCreateMembershipRequest(stateId)
-  +handleVoteMembershipRequest(requestId, voterStateId, vote)
-  +handleCreateResolution()
-  +handleVoteResolution(resolutionId, voterStateId, vote)
-  +handleCreateTransfer(draft)
-  +handleCreateImfLoan(draft)
-  +handleCreateArmy(draft)
+  +renderUnView(unActions)
 }
 
 class SimulationUnView {
-  +renderSituationHeader()
-  +renderOperationTabs()
-  +renderActiveTabContent()
+  -activeTab: string
+  +renderHeroMetrics()
+  +renderTabBar()
+  +renderActiveTab()
+  +buildComplianceIndex()
 }
 
-class UnAssemblyHall {
-  +renderAssemblyBoard()
-  +resolveMemberTone(stateName)
-  +renderRosterMetrics()
+class UnMetricsBar {
+  +renderMemberMetrics()
+  +renderTreasuryMetric()
+  +renderViolationMetric()
 }
 
-class UnMembershipPanel {
-  +renderCandidateAction()
-  +renderPendingMembershipVotes()
-  +renderMembershipDecisionFeed()
+class UnAssemblyTab {
+  +renderMembersTable()
+  +renderAdmissionPanel()
+  +renderMembershipTimeline()
+  +confirmMembershipExit(member, mode)
 }
 
-class UnResolutionForm {
-  +renderResolutionBaseFields()
-  +renderConditionBlock()
-  +renderRestrictionPreview()
+class UnMembersTable {
+  +renderMemberRows()
+  +resolveRestrictionSummary(complianceRow)
+  +renderMembershipActions(member)
+}
+
+class UnAdmissionPanel {
+  -candidateStateId: string
+  +renderCandidateForm()
+  +renderPendingAdmissionVotes()
+}
+
+class UnMembershipTimeline {
+  +renderMembershipEvents()
+}
+
+class UnBallot {
+  +renderMemberVoteRows()
+  +buildVoteByStateId(votes)
+  +submitVote(stateId, vote)
+}
+
+class UnVoteProgress {
+  +renderVoteCounts()
+  +resolveProgressPercent(yesVotes, majorityThreshold)
+}
+
+class UnResolutionsTab {
+  +renderComposer()
+  +renderOpenVotes()
+  +renderArchive()
+}
+
+class UnResolutionComposer {
+  -draft: UnResolutionDraft
+  +renderBasics()
+  +renderClauseBoard()
+  +renderRulePreview()
   +submitResolutionDraft()
 }
 
-class UnRestrictionEditor {
-  +renderRestrictionCheckboxes()
-  +renderCategoryToggles()
-  +renderUnTaxInput()
+class UnResolutionBasics {
+  +renderTitleAndProposer()
+  +renderTargetScope()
+  +renderDescription()
 }
 
-class UnResolutionsPanel {
-  +renderResolutionVoteCards()
-  +renderResolutionDecisionFeed()
-  +submitResolutionVote(resolutionId, voterStateId, vote)
+class UnClauseGroup {
+  +renderClauseChips()
+  +renderEnabledClauseEditors()
+  +toggleClauseType(ruleType)
 }
 
-class UnBudgetAndArmyPanel {
-  +renderTreasuryOverview()
-  +renderTransferOperation()
-  +renderImfLoanOperation()
-  +renderUnArmyOperation()
-  +renderOperationalFeeds()
+class UnCategorySelectGrid {
+  +renderCategoryPills()
+}
+
+class UnCategoryAmountGrid {
+  +renderCategoryMaxInputs()
+  +updateCategoryAmount(category, value)
+}
+
+class UnRuleList {
+  +renderRuleItems()
+}
+
+class UnConfirmAction {
+  -isConfirming: boolean
+  +renderTrigger()
+  +renderInlineConfirmation()
+}
+
+class UnResolutionSummary {
+  +renderTargetScope()
+  +renderRuleList()
+}
+
+class UnResolutionArchive {
+  +renderDecidedResolutions()
+  +confirmRevocation(resolution)
+}
+
+class UnComplianceTab {
+  +renderComplianceMetrics()
+  +renderComplianceCards()
+}
+
+class UnComplianceCard {
+  +renderEffectiveRestrictions()
+  +renderEstimatedTax()
+  +renderLimitsAndViolations()
+}
+
+class UnTreasuryTab {
+  +renderTreasuryPanel()
+  +renderImfPanel()
+  +renderUnArmiesPanel()
+}
+
+class UnTreasuryPanel {
+  -transferDraft: UnTransferDraft
+  +renderTreasuryStats()
+  +renderTransferForm()
+  +renderRecentTransfers()
 }
 
 class UnImfLoansPanel {
-  +renderImfLoanForm()
-  +resolveAdoptedResolutionOptions(targetStateId)
-  +renderImfLoanCards()
+  -draft: UnImfLoanDraft
+  +resolveAvailableResolutions(targetStateId)
+  +renderLoanTable()
   +renderRecentInstallments()
+}
+
+class UnImfLoanForm {
+  +renderLoanFields()
+  +submitLoanDraft()
+}
+
+class UnArmiesPanel {
+  -armyName: string
+  +renderArmyForm()
+  +renderUnArmyList()
+}
+
+class UnEntityBadge {
+  +renderEntityType(isConfederation)
 }
 
 class SimulationStatesView {
@@ -513,11 +645,16 @@ class SimulationPayloads {
 class SimulationUnApi {
   +createSimulationUnMembershipRequest(simulationId, payload)
   +voteSimulationUnMembershipRequest(simulationId, requestId, payload)
+  +closeSimulationUnMembershipRequest(simulationId, requestId)
+  +endSimulationUnMembership(simulationId, stateId, payload)
   +createSimulationUnResolution(simulationId, payload)
   +voteSimulationUnResolution(simulationId, resolutionId, payload)
+  +closeSimulationUnResolution(simulationId, resolutionId)
+  +revokeSimulationUnResolution(simulationId, resolutionId)
   +createSimulationUnTransfer(simulationId, payload)
   +createSimulationUnImfLoan(simulationId, payload)
   +createSimulationUnArmy(simulationId, payload)
+  -requestUnApi(simulationId, path, options)
 }
 
 class ArmyStructureApi {
@@ -529,6 +666,12 @@ class ArmyStructureApi {
   +modernizeSimulationArmyWeaponStack(simulationId, armyId, stackId, payload)
   +retireSimulationArmyWeaponStack(simulationId, armyId, stackId, payload)
   +fetchSimulationWeaponModernizationPresets(simulationId)
+}
+
+class ArmyCrossTransferApi {
+  +transferSimulationArmyWeaponStackToArmy(simulationId, armyId, stackId, payload)
+  +transferSimulationArmyGroupToArmy(simulationId, armyId, groupId, payload)
+  -normalizeHoldingDistribution(holdingDistribution)
 }
 
 class SimulationController {
@@ -559,6 +702,11 @@ class SimulationArmyController {
   +retireArmyWeaponStack(req, res)
 }
 
+class SimulationArmyCrossTransferController {
+  +transferArmyWeaponStackToArmy(req, res)
+  +transferArmyGroupToArmy(req, res)
+}
+
 class SimulationArmyGroupController {
   +createArmyGroup(req, res)
   +updateArmyGroup(req, res)
@@ -576,6 +724,18 @@ class SimulationArmyGroupConversionValidation {
   -normalizeUnitStackAllocations(stacks, unitLabel)
 }
 
+class SimulationArmyStructureValidation {
+  +normalizeCreateArmyGroupPayload(payload)
+  +normalizeUpdateArmyGroupPayload(payload)
+  +normalizeCreateWeaponStackPayload(payload)
+  +normalizeTransferWeaponStackPayload(payload)
+  +normalizeRetireWeaponStackPayload(payload)
+  +normalizeModernizeWeaponStackPayload(payload)
+  +normalizeHoldingDistributionPayload(holdingDistribution, fieldLabel)
+  +parsePositiveInteger(value, fieldLabel)
+  +parseOptionalPositiveInteger(value, fieldLabel)
+}
+
 class SimulationWeaponModernizationPresetController {
   +listWeaponModernizationPresets(req, res)
   -resolveStatusCode(message)
@@ -591,11 +751,16 @@ class SimulationMarketController {
 class SimulationUnController {
   +createUnMembershipRequestController(req, res)
   +voteUnMembershipRequestController(req, res)
+  +closeUnMembershipRequestController(req, res)
+  +endUnMembershipController(req, res)
   +createUnResolutionController(req, res)
   +voteUnResolutionController(req, res)
+  +closeUnResolutionController(req, res)
+  +revokeUnResolutionController(req, res)
   +createUnBudgetTransferController(req, res)
   +createUnImfLoanController(req, res)
   +createUnArmyController(req, res)
+  -createUnRequestHandler(runUnOperation, statusCode)
   -resolveUnStatusCode(message)
 }
 
@@ -673,6 +838,16 @@ class SimulationArmyStructureService {
   +retireSimulationArmyWeaponStackRecord(simulationIdValue, armyIdValue, stackIdValue, payload)
 }
 
+class SimulationArmyCrossTransferService {
+  +transferSimulationArmyWeaponStackToArmyRecord(simulationIdValue, armyIdValue, stackIdValue, payload)
+  +transferSimulationArmyGroupToArmyRecord(simulationIdValue, armyIdValue, groupIdValue, payload)
+}
+
+class SimulationArmyCrossTransferValidation {
+  +normalizeCrossArmyWeaponTransferPayload(payload)
+  +normalizeCrossArmyGroupTransferPayload(payload)
+}
+
 class SimulationWeaponModernizationPresetService {
   +listWeaponModernizationPresetRecords(simulationIdValue, query)
   -normalizeSourceNameFilter(value)
@@ -693,11 +868,16 @@ class SimulationMarketBotService {
 class SimulationUnService {
   +createUnMembershipRequestRecord(simulationIdValue, payload)
   +voteUnMembershipRequestRecord(simulationIdValue, requestIdValue, payload)
+  +closeUnMembershipRequestRecord(simulationIdValue, requestIdValue)
+  +endUnMembershipRecord(simulationIdValue, stateIdValue, payload)
   +createUnResolutionRecord(simulationIdValue, payload)
   +voteUnResolutionRecord(simulationIdValue, resolutionIdValue, payload)
+  +closeUnResolutionRecord(simulationIdValue, resolutionIdValue)
+  +revokeUnResolutionRecord(simulationIdValue, resolutionIdValue)
   +createUnBudgetTransferRecord(simulationIdValue, payload)
   +createUnImfLoanRecord(simulationIdValue, payload)
   +createUnArmyRecord(simulationIdValue, payload)
+  -normalizeVotePayload(payload)
 }
 
 class SimulationRepository {
@@ -781,6 +961,29 @@ class SimulationArmyStructureWeaponPurchaseRepository {
 class SimulationArmyStructureWeaponMovementRepository {
   +transferSimulationArmyWeaponStack(simulationId, armyId, stackId, payload)
   +retireSimulationArmyWeaponStack(simulationId, armyId, stackId, payload)
+  +findTransferableWeaponStack(simulationId, armyId, stackId, quantity, actionLabel)
+}
+
+class SimulationArmyWeaponRelocation {
+  +resolveWeaponRelocationTarget(simulationId, targetArmyId, targetGroupId, holdingDistribution)
+  +relocateWeaponStackQuantity(simulationId, sourceStack, target, quantity, holdingDistribution)
+  -reduceSourceWeaponStack(sourceStack, quantity)
+}
+
+class SimulationArmyCrossWeaponTransferRepository {
+  +transferSimulationArmyWeaponStackToArmy(simulationId, armyId, stackId, payload)
+}
+
+class SimulationArmyCrossGroupTransferRepository {
+  +transferSimulationArmyGroupToArmy(simulationId, armyId, groupId, payload)
+  -ensureGroupCanLeaveArmy(simulationId, armyId, groupId)
+  -resolveMovedGroupIds(groupRows, groupId)
+  -moveGroupSubtreeToArmy(simulationId, movedGroupIds, targetArmyId, movedRootGroupId, targetParentGroupId)
+}
+
+class SimulationArmyCrossTransferShared {
+  +ensureTargetArmyForTransfer(simulationId, sourceArmyId, targetArmyId)
+  +ensureTargetHoldingGroupForTransfer(simulationId, targetArmyId, targetParentGroupId)
 }
 
 class SimulationArmyStructureWeaponModernizationRepository {
@@ -903,22 +1106,77 @@ class MarketBotLearningModel {
 
 class SimulationUnReadRepository {
   +getSimulationUnSnapshot(simulationId)
-  +mapEntityTypeFlags(snapshot)
+  -mapMemberState(memberRow)
+}
+
+class SimulationUnMembershipReadRepository {
+  +readUnMembershipRequests(simulationId, activeMemberStateIds)
+  +readUnMembershipEvents(simulationId)
+}
+
+class SimulationUnResolutionReadRepository {
+  +readUnResolutions(simulationId, activeMemberStateIds)
+}
+
+class SimulationUnTreasuryReadRepository {
+  +readUnBudgetTransfers(simulationId)
+  +readUnImfLoans(simulationId)
+  +readUnImfInstallments(simulationId)
 }
 
 class SimulationUnMembershipRepository {
   +createUnMembershipRequest(simulationId, payload)
   +voteUnMembershipRequest(simulationId, requestId, payload)
+  +closeUnMembershipRequestVoting(simulationId, requestId)
+  +endUnMembership(simulationId, stateId, payload)
+}
+
+class SimulationUnMembershipDecisionRepository {
+  +findUnMembershipRequest(simulationId, requestId)
+  +ensurePendingUnMembershipRequest(requestRow)
+  +finalizeUnMembershipRequest(simulationId, requestRow, outcome, timelineRow)
+  +admitUnMember(simulationId, stateId, timelineRow)
+}
+
+class SimulationUnMembershipExitRepository {
+  +endUnMembership(simulationId, stateId, payload)
+  -ensureExpulsionResolutionExists(simulationId, stateId)
+  -clearPendingUnVotesOfState(simulationId, stateId)
+}
+
+class SimulationUnVoteTallyRepository {
+  +writeUnVote(voteTarget, simulationId, recordId, voterStateId, vote)
+  +readUnVoteTally(voteTarget, simulationId, recordId)
+  +resolveAutomaticVoteOutcome(tally)
+  +resolveForcedVoteOutcome(tally)
+}
+
+class SimulationUnPendingVoteRefreshRepository {
+  +refreshPendingUnVotes(simulationId, timelineRow)
 }
 
 class SimulationUnResolutionRepository {
   +createUnResolution(simulationId, payload)
   +voteUnResolution(simulationId, resolutionId, payload)
+  +closeUnResolutionVoting(simulationId, resolutionId)
+  +revokeUnResolution(simulationId, resolutionId)
+}
+
+class SimulationUnResolutionDecisionRepository {
+  +findUnResolution(simulationId, resolutionId)
+  +ensurePendingUnResolution(resolutionRow)
+  +finalizeUnResolution(simulationId, resolutionId, outcome, timelineRow)
 }
 
 class SimulationUnBudgetRepository {
   +createUnBudgetTransfer(simulationId, payload)
   +createUnArmy(simulationId, payload)
+}
+
+class SimulationUnTreasuryRepository {
+  +readUnTreasuryBudget(simulationId, unStateId)
+  +applyUnTreasuryDelta(simulationId, unStateId, deltaAmount)
+  +syncUnTreasuryMirror(simulationId, unStateId)
 }
 
 class SimulationUnImfLoanRepository {
@@ -928,13 +1186,44 @@ class SimulationUnImfLoanRepository {
   +resolveImfRepaymentPlan(principalAmount, interestPercent, installmentCount)
 }
 
+class SimulationUnMemberMetricsRepository {
+  +loadUnMemberMetrics(simulationId, stateId)
+  +loadUnMemberMetricsForState(simulationId, stateId)
+  +resolveMetricValueForCondition(metrics, conditionType, conditionCategory)
+}
+
+class SimulationUnPolicyRules {
+  +buildUnPolicyForMember(resolutionRows, rulesByResolutionId, metrics)
+  +createDefaultUnPolicy()
+  -applyRuleToPolicyDraft(policyDraft, rule)
+  -buildResolutionLimit(resolutionRow, rule, metrics)
+}
+
+class SimulationUnRuleCatalog {
+  +UN_RULE_DEFINITIONS
+  +normalizeUnRules(rawRules)
+}
+
+class SimulationUnResolutionRuleRepository {
+  +insertUnResolutionRules(simulationId, resolutionId, rules)
+  +mapUnResolutionRulesByResolutionId(simulationId)
+}
+
+class SimulationUnComplianceRepository {
+  +buildUnComplianceBoard(simulationId, memberRows)
+  -buildComplianceRow(memberRow, metrics, resolutionRows)
+}
+
 class SimulationUnPolicyReadRepository {
+  +listEnforceableUnResolutionRows(simulationId)
+  +filterResolutionRowsForState(resolutionRows, stateId)
   +resolveUnPolicyForMemberState(simulationId, stateId)
   +resolveUnPurchaseRestrictionForState(simulationId, stateId, marketCategory)
 }
 
 class SimulationUnTaxRepository {
   +applyUnMemberTaxContributions(simulationId)
+  -resolveTaxAmount(complianceRow)
 }
 
 class SimulationModel {
@@ -1031,20 +1320,60 @@ class MarketWeaponModalUi {
   +resolveAutoMarketWeaponPrice(stats, categoryConfig)
 }
 
-class SimulationUnUiUtils {
+class SimulationUnRuleUi {
   +createDefaultResolutionDraft()
+  +toggleClauseType(draft, kind, ruleType)
+  +setClauseValue(draft, kind, ruleType, value)
+  +buildResolutionRulesPayload(draft)
+  +describeUnRule(rule)
+}
+
+class SimulationUnRuleCatalogUi {
+  +unRuleTypeCatalog
+  +unClauseGroups
+}
+
+class SimulationUnDraftValidation {
+  +validateResolutionDraft(draft)
+  +validateClauseValue(ruleType, value)
+}
+
+class SimulationUnUiUtils {
   +validateResolutionDraft(draft)
   +validateUnTransferDraft(draft)
   +validateUnImfLoanDraft(draft)
   +validateUnArmyDraft(draft)
+}
+
+class SimulationUnPresentationUi {
   +resolveUnMajorityVoteThreshold(memberCount)
   +formatUnInGameDate(year, month)
   +resolveUnEntityTypeLabel(isConfederation)
   +formatUnEntityOptionLabel(stateOption)
   +formatUnRestrictionSummary(restrictions)
   +formatUnConditionSummary(condition)
-  +resolveUnResolutionStatusLabel(status)
+  +formatUnLimitLabel(limit)
+  +resolveUnResolutionStatusLabel(resolution)
+  +resolveUnResolutionStatusTone(resolution)
   +resolveUnMembershipStatusLabel(status)
+  +resolveUnMembershipEventLabel(eventType)
+}
+
+class UseSimulationUnActions {
+  -feedback: UnFeedback
+  -isBusy: boolean
+  +runUnAction(executeAction, successMessage, validationError)
+  +requestMembership(stateId)
+  +voteMembership(requestId, voterStateId, vote)
+  +closeMembershipVote(requestId)
+  +endMembership(stateId, mode)
+  +createResolution(draft)
+  +voteResolution(resolutionId, voterStateId, vote)
+  +closeResolutionVote(resolutionId)
+  +revokeResolution(resolutionId)
+  +createTransfer(draft)
+  +createArmy(draft)
+  +createImfLoan(draft)
 }
 
 class SimulationArmyDetailsUiUtils {
@@ -1077,6 +1406,14 @@ class ArmyWeaponStackPresentationUiUtils {
   +sortStacks(stacks, sortConfig)
   +resolveMaxStackQuantity(stacks)
   +resolveCategoryTotals(categoryStacks)
+}
+
+class ArmyWeaponTreeUiUtils {
+  +buildChildrenByParent(groups)
+  +resolveSubtreeGroupIds(childrenByParent, rootGroupId)
+  +resolveDescendantUnitGroups(groups, holdingGroupId)
+  +resolveEvenDistributionPlan(quantity, unitGroups)
+  +groupStacksByCategory(stacks)
 }
 
 class Database {
@@ -1150,6 +1487,44 @@ SimulationArmyDetailsView --> ArmyWeaponRetireModal
 ArmyWeaponStackModal --> ArmyPurchaseDetailsPreview
 ArmyPurchaseDetailsPreview --> ArmyHoldingDistributionPreview
 ArmyWeaponTransferModal --> ArmyHoldingDistributionPreview
+SimulationArmyDetailsView --> ArmyWeaponArmyTransferModal
+SimulationArmyDetailsView --> ArmyGroupArmyTransferModal
+ArmyWeaponArmyTransferModal --> ArmyTransferTargetPicker
+ArmyWeaponArmyTransferModal --> ArmyHoldingDistributionPreview
+ArmyWeaponArmyTransferModal --> UseArmyTransferTargetsHook
+ArmyWeaponArmyTransferModal --> UseHoldingDistributionDraftHook
+ArmyGroupArmyTransferModal --> ArmyTransferTargetPicker
+ArmyGroupArmyTransferModal --> UseArmyTransferTargetsHook
+ArmyGroupArmyTransferModal --> ArmyCrossTransferUi
+ArmyCommandBar --> ArmyCrossTransferUi
+ArmyNodeDetailHeader --> ArmyCrossTransferUi
+ArmyCrossTransferUi --> ArmyWeaponTreeUiUtils
+UseArmyTransferTargetsHook --> SimulationsApi
+SimulationArmyMutationHandlers --> ArmyCrossTransferMutationHandlers
+ArmyCrossTransferMutationHandlers --> ArmyCrossTransferApi
+ArmyCrossTransferMutationHandlers --> HoldingAggregatedStackActions
+ArmyCrossTransferMutationHandlers --> SimulationArmyDetailsUiUtils
+ArmyCrossTransferApi --> SimulationArmyCrossTransferController
+SimulationArmyCrossTransferController --> SimulationArmyCrossTransferService
+SimulationArmyCrossTransferController --> SimulationArmyControllerShared
+SimulationArmyCrossTransferService --> SimulationArmyCrossTransferValidation
+SimulationArmyCrossTransferService --> SimulationArmyStructureValidation
+SimulationArmyCrossTransferService --> SimulationArmyCrossWeaponTransferRepository
+SimulationArmyCrossTransferService --> SimulationArmyCrossGroupTransferRepository
+SimulationArmyCrossWeaponTransferRepository --> SimulationArmyCrossTransferShared
+SimulationArmyCrossWeaponTransferRepository --> SimulationArmyWeaponRelocation
+SimulationArmyCrossWeaponTransferRepository --> SimulationArmyStructureWeaponMovementRepository
+SimulationArmyCrossWeaponTransferRepository --> SimulationArmyStructureReadRepository
+SimulationArmyCrossGroupTransferRepository --> SimulationArmyCrossTransferShared
+SimulationArmyCrossGroupTransferRepository --> SimulationArmyStructureGroupTree
+SimulationArmyCrossGroupTransferRepository --> SimulationArmyStructureSharedRepository
+SimulationArmyCrossGroupTransferRepository --> SimulationArmyStructureReadRepository
+SimulationArmyCrossGroupTransferRepository --> Database
+SimulationArmyWeaponRelocation --> SimulationArmyStructureDistributionRepository
+SimulationArmyWeaponRelocation --> SimulationArmyStructureWriteHelpers
+SimulationArmyWeaponRelocation --> SimulationArmyStructureSharedRepository
+SimulationArmyWeaponRelocation --> Database
+SimulationArmyStructureWeaponMovementRepository --> SimulationArmyWeaponRelocation
 ArmyWeaponModernizeModal --> HoldingAggregatedStackActions
 ArmyWeaponModernizeModal --> ArmyWeaponModernizeNameField
 ArmyWeaponModernizeModal --> WeaponModernizationPresetUiUtils
@@ -1162,13 +1537,38 @@ SimulationArmiesView --> SimulationArmiesTable
 SimulationMarketView --> SimulationMarketTable
 SimulationMarketView --> SimulationMarketWithdrawnTable
 SimulationMarketView --> SimulationMarketBotPanel
-SimulationUnView --> UnAssemblyHall
-SimulationUnView --> UnMembershipPanel
-SimulationUnView --> UnResolutionForm
-SimulationUnView --> UnResolutionsPanel
-SimulationUnView --> UnBudgetAndArmyPanel
-UnBudgetAndArmyPanel --> UnImfLoansPanel
-UnResolutionForm --> UnRestrictionEditor
+SimulationUnView --> UnMetricsBar
+SimulationUnView --> UnAssemblyTab
+SimulationUnView --> UnResolutionsTab
+SimulationUnView --> UnComplianceTab
+SimulationUnView --> UnTreasuryTab
+UnAssemblyTab --> UnMembersTable
+UnAssemblyTab --> UnAdmissionPanel
+UnAssemblyTab --> UnMembershipTimeline
+UnAdmissionPanel --> UnBallot
+UnAdmissionPanel --> UnVoteProgress
+UnResolutionsTab --> UnResolutionComposer
+UnResolutionsTab --> UnResolutionArchive
+UnResolutionsTab --> UnBallot
+UnResolutionsTab --> UnVoteProgress
+UnResolutionsTab --> UnResolutionSummary
+UnResolutionComposer --> UnResolutionBasics
+UnResolutionComposer --> UnClauseGroup
+UnResolutionComposer --> UnRuleList
+UnClauseGroup --> UnCategorySelectGrid
+UnClauseGroup --> UnCategoryAmountGrid
+UnResolutionSummary --> UnRuleList
+UnResolutionArchive --> UnConfirmAction
+UnMembersTable --> UnConfirmAction
+UnResolutionArchive --> UnResolutionSummary
+UnComplianceTab --> UnComplianceCard
+UnTreasuryTab --> UnTreasuryPanel
+UnTreasuryTab --> UnImfLoansPanel
+UnTreasuryTab --> UnArmiesPanel
+UnImfLoansPanel --> UnImfLoanForm
+UnMembersTable --> UnEntityBadge
+UnBallot --> UnEntityBadge
+UnComplianceCard --> UnEntityBadge
 SimulationStatesView --> StateEditorModal
 StateEditorModal --> StateDebtSnapshot
 SimulationStatesView --> StateBudgetTransferModal
@@ -1196,7 +1596,13 @@ SimulationMarketUiUtils --> MarketWeaponMetricsUi
 SimulationMarketTable --> SimulationMarketHistoryUi
 SimulationMarketWithdrawnTable --> SimulationMarketHistoryUi
 SimulationMarketBotPanel --> SimulationMarketHistoryUi
-SimulationUnPage --> SimulationUnUiUtils
+SimulationUnPage --> UseSimulationUnActions
+UseSimulationUnActions --> SimulationUnUiUtils
+SimulationUnUiUtils --> SimulationUnPresentationUi
+SimulationUnUiUtils --> SimulationUnRuleUi
+SimulationUnUiUtils --> SimulationUnDraftValidation
+SimulationUnRuleUi --> SimulationUnRuleCatalogUi
+SimulationUnDraftValidation --> SimulationUnRuleCatalogUi
 SimulationArmyDetailsView --> SimulationArmyDetailsUiUtils
 SimulationArmyMutationHandlers --> SimulationArmyDetailsUiUtils
 SimulationArmyMutationHandlers --> HoldingAggregatedStackActions
@@ -1210,7 +1616,7 @@ SimulationArmyDetailsPage --> SimulationsApi
 SimulationArmyMutationHandlers --> ArmyStructureApi
 SimulationMarketPage --> SimulationsApi
 UseSimulationMarketBotHook --> SimulationsApi
-SimulationUnPage --> SimulationUnApi
+UseSimulationUnActions --> SimulationUnApi
 SimulationsApi --> SimulationController
 SimulationsApi --> SimulationPayloads
 SimulationsApi --> SimulationStateController
@@ -1253,6 +1659,34 @@ SimulationUnService --> SimulationUnMembershipRepository
 SimulationUnService --> SimulationUnResolutionRepository
 SimulationUnService --> SimulationUnBudgetRepository
 SimulationUnService --> SimulationUnImfLoanRepository
+SimulationUnMembershipRepository --> SimulationUnMembershipDecisionRepository
+SimulationUnMembershipRepository --> SimulationUnMembershipExitRepository
+SimulationUnMembershipRepository --> SimulationUnVoteTallyRepository
+SimulationUnMembershipExitRepository --> SimulationUnPendingVoteRefreshRepository
+SimulationUnResolutionRepository --> SimulationUnResolutionDecisionRepository
+SimulationUnResolutionRepository --> SimulationUnVoteTallyRepository
+SimulationUnPendingVoteRefreshRepository --> SimulationUnVoteTallyRepository
+SimulationUnBudgetRepository --> SimulationUnTreasuryRepository
+SimulationUnImfLoanRepository --> SimulationUnTreasuryRepository
+SimulationTurnUnImfLoanMutationsRepository --> SimulationUnTreasuryRepository
+SimulationUnTaxRepository --> SimulationUnTreasuryRepository
+SimulationUnTaxRepository --> SimulationUnComplianceRepository
+SimulationUnComplianceRepository --> SimulationUnPolicyRules
+SimulationUnComplianceRepository --> SimulationUnMemberMetricsRepository
+SimulationUnComplianceRepository --> SimulationUnPolicyReadRepository
+SimulationUnPolicyReadRepository --> SimulationUnPolicyRules
+SimulationUnPolicyReadRepository --> SimulationUnMemberMetricsRepository
+SimulationUnPolicyReadRepository --> SimulationUnResolutionRuleRepository
+SimulationUnComplianceRepository --> SimulationUnResolutionRuleRepository
+SimulationUnResolutionRepository --> SimulationUnResolutionRuleRepository
+SimulationUnResolutionReadRepository --> SimulationUnResolutionRuleRepository
+SimulationUnService --> SimulationUnRuleCatalog
+SimulationUnResolutionRuleRepository --> Database
+SimulationUnReadRepository --> SimulationUnMembershipReadRepository
+SimulationUnReadRepository --> SimulationUnResolutionReadRepository
+SimulationUnReadRepository --> SimulationUnTreasuryReadRepository
+SimulationUnReadRepository --> SimulationUnComplianceRepository
+SimulationUnReadRepository --> SimulationUnTreasuryRepository
 SimulationService --> SimulationRepository
 SimulationService --> SimulationTurnRepository
 SimulationTurnRepository --> SimulationTurnMutationsRepository
@@ -1321,7 +1755,6 @@ SimulationArmyStructureWeaponModernizationRepository --> SimulationWeaponModerni
 SimulationWeaponModernizationPresetRepository --> WeaponModernizationPresetModel
 SimulationWeaponModernizationPresetRepository --> Database
 SimulationArmyStructureWeaponModernizationRepository --> SimulationArmyStructureReadRepository
-SimulationUnTaxRepository --> SimulationUnPolicyReadRepository
 SimulationUnBudgetRepository --> SimulationArmyRepository
 SimulationArmyStructureDistributionRepository --> SimulationArmyStructureSharedRepository
 SimulationArmyStructureDistributionRepository --> SimulationArmyStructureWriteHelpers
@@ -1347,5 +1780,11 @@ SimulationUnBudgetRepository --> Database
 SimulationUnImfLoanRepository --> Database
 SimulationUnPolicyReadRepository --> Database
 SimulationUnTaxRepository --> Database
+SimulationUnMembershipReadRepository --> Database
+SimulationUnResolutionReadRepository --> Database
+SimulationUnTreasuryReadRepository --> Database
+SimulationUnTreasuryRepository --> Database
+SimulationUnVoteTallyRepository --> Database
+SimulationUnMemberMetricsRepository --> Database
 
 @enduml

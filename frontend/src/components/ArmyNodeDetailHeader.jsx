@@ -1,4 +1,5 @@
 import { resolveGroupDeleteError } from '../utils/armyCommandCenterUi';
+import { resolveGroupTransferBlockReason } from '../utils/armyCrossTransferUi';
 import { formatRoundedNumber } from '../utils/displayNumber';
 
 function resolveNodeTypeLabel(node) {
@@ -9,10 +10,19 @@ function resolveNodeTypeLabel(node) {
   return node.type === 'holding' ? 'Holding grupa' : 'Jedinica';
 }
 
-function ArmyNodeDetailHeader({ commandCenter, onBuyWeapon, onEditGroup, onCreateChild, onConvertGroup, onDeleteGroup }) {
+function ArmyNodeDetailHeader({
+  commandCenter,
+  onBuyWeapon,
+  onEditGroup,
+  onCreateChild,
+  onConvertGroup,
+  onDeleteGroup,
+  onGroupArmyTransfer
+}) {
   const { breadcrumb, childGroups, selectNode, selectedNode } = commandCenter;
   const isHoldingScope = selectedNode.isArmyRoot || selectedNode.type === 'holding';
   const deleteError = selectedNode.isArmyRoot ? '' : resolveGroupDeleteError(selectedNode, childGroups.length);
+  const groupTransferBlockReason = selectedNode.isArmyRoot ? '' : resolveGroupTransferBlockReason(selectedNode);
 
   const nodeStats = [
     { key: 'total', label: 'Ukupno naoruzanja', value: formatRoundedNumber(selectedNode.totalWeaponCount ?? 0) },
@@ -71,6 +81,15 @@ function ArmyNodeDetailHeader({ commandCenter, onBuyWeapon, onEditGroup, onCreat
                 onClick={() => onConvertGroup(selectedNode)}
               >
                 {selectedNode.type === 'holding' ? 'Pretvori u jedinicu' : 'Pretvori u holding'}
+              </button>
+              <button
+                type="button"
+                className="button ghost"
+                disabled={Boolean(groupTransferBlockReason)}
+                title={groupTransferBlockReason || 'Prebaci ovaj cvor sa celim podstablom u drugu vojsku'}
+                onClick={() => onGroupArmyTransfer(selectedNode)}
+              >
+                Prebaci u drugu vojsku
               </button>
               <button
                 type="button"

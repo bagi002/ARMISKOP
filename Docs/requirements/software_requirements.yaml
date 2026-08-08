@@ -269,14 +269,16 @@
 
 - id: REQ-SW-019
   name: Komandni slot za transfer izmedju vojski i modal transfera unutar vojske
-  status: Finished
+  status: In Review
   refines: REQ-014
   description: >
     Na stranici detalja vojske klik na akciju "Prebaci" u prikazu konkretnog
     naoruzanja mora otvoriti iskacuci modal za prebacivanje tog naoruzanja u
-    drugu grupu iste vojske. U zaglavlju akcija treba prikazati poseban,
-    trenutno neaktivan komandni slot "Prebaci u drugu vojsku (Uskoro)" kao
-    pripremu za punu implementaciju transfera izmedju vojski iz REQ-014.
+    drugu grupu iste vojske. U zaglavlju akcija komandni slot
+    "Prebaci u drugu vojsku" mora biti aktivan i otvarati modal transfera
+    grupe/jedinice u drugu vojsku iz REQ-SW-046, dok se transfer naoruzanja u
+    drugu vojsku iz REQ-SW-045 pokrece akcijom "U drugu vojsku" u redu
+    konkretnog naoruzanja.
 
 - id: REQ-SW-020
   name: Sledeci potez simulacije kroz API i UI akciju
@@ -373,40 +375,56 @@
     koliko je ta drzava trenutno zaduzena i prema kojim drzavama (poveriocima).
 
 - id: REQ-SW-026
-  name: UN modul clanstva, budzeta i vojske
-  status: Finished
+  name: Zivotni ciklus clanstva u UN
+  status: In Review
   refines: REQ-020
   description: >
-    Implementirati UN modul na ruti /simulations/:simulationId/un sa
-    vizuelnim prikazom skupstine clanica (Assembly Hall floor + roster) i
-    jasno oznacenim tipom clanice (drzava ili konfederacija), API operacijama
-    za podnosenje zahteva za ulazak u UN i glasanje clanica o prijemu, pri
-    cemu i drzave i konfederacije mogu biti kandidati/aktivne clanice.
-    Prvi prijem (dok nema vise od dve clanice) usvaja se automatski, a nakon
-    toga prijem zahteva 50% + 1 glas aktivnih clanica.
-    Uvesti UN budzet (trezor) koji je odvojen od budzeta drzava i podrzava:
-    rucne transfere clanica ka UN, automatske poreske prilive po usvojenim
-    rezolucijama u svakom sledecem potezu i prikaz istorije transfera. UN mora
-    imati mogucnost kreiranja sopstvenih vojski kroz poseban endpoint i prikaz
-    tih vojski u UN modulu.
+    Implementirati kompletan zivotni ciklus clanstva u UN na ruti
+    /simulations/:simulationId/un, pri cemu i drzave i konfederacije mogu biti
+    kandidati i aktivne clanice.
+    1) Prijem: podnosenje zahteva za ulazak otvara glasanje; dok UN ima manje
+       od tri aktivne clanice zahtev se usvaja automatski, a nakon toga je
+       potrebno 50% + 1 glas aktivnih clanica.
+    2) Istupanje i iskljucenje: aktivna clanica mora moci da istupi iz UN
+       (dobrovoljno) ili da bude iskljucena, kroz endpoint
+       DELETE /api/simulations/:simulationId/un/members/:stateId sa poljem
+       mode ("withdrawal" ili "expulsion"). Iskljucenje je dozvoljeno samo ako
+       postoji usvojena i vazeca rezolucija ciljana na tu clanicu.
+    3) Hronologija: svaka promena clanstva (prijem, odbijen prijem, istupanje,
+       iskljucenje) mora se trajno beleziti sa godinom i mesecom simulacije i
+       prikazivati kao hronologija clanstva u UI.
+    Drzava koja je istupila ili bila iskljucena mora ponovo moci da podnese
+    zahtev za prijem, a sve UN obaveze (takse, ogranicenja) prestaju da vaze za
+    nju od trenutka prestanka clanstva.
 
 - id: REQ-SW-027
-  name: UN rezolucije sa pravilima i sprovedbom ogranicenja
+  name: UN rezolucije sastavljene od pojedinacnih mera
   status: In Review
   refines: REQ-021
   description: >
-    Implementirati kreiranje i glasanje o UN rezolucijama sa automatskom
-    numeracijom koja pocinje od 1000 i uvecava se za 1 po rezoluciji.
-    Rezolucije moraju imati status pending/adopted/rejected i biti usvojene sa
-    50% + 1 glas aktivnih clanica. Model rezolucije mora podrzati: osnovna
-    ogranicenja (uvek aktivna), opcioni uslov (army points, quantity po
-    kategoriji ili teritorija) i dodatna ogranicenja koja se aktiviraju kada je
-    uslov ispunjen, sa ciljanjem globalno ili po konkretnoj clanici.
-    Sprovedba rezolucija mora obuhvatiti blokadu kupovine naoruzanja na marketu
-    (globalna ili po kategoriji) za clanice na koje se pravilo odnosi, kao i
-    primenu procenta budzetskog izdvajanja ka UN tokom obrade sledeceg poteza.
-    Pravila i glasanje moraju imati istu semantiku za drzave i konfederacije
-    koje su aktivne clanice UN.
+    Rezolucija se vise ne definise kroz fiksni skup polja (osnovna ogranicenja +
+    jedan uslov + dodatna ogranicenja), nego kao lista pojedinacnih mera koje se
+    cuvaju u zasebnoj tabeli, tako da jedna rezolucija moze imati proizvoljan
+    broj mera. Svaka mera ima vrstu i tip:
+    1) Mere koje vaze odmah (restriction): embargo na market, zabrana kupovine
+       po kategoriji (posebna mera za svaku kategoriju) i UN taksa u procentu
+       budzeta po potezu.
+    2) Obaveze clanice (limit): najvise poena vojske, najvise teritorija i
+       najvise komada po kategoriji, pri cemu se maksimum unosi zasebno za
+       svaku kategoriju naoruzanja, umesto ranijeg jednog uslova sa jednom
+       kategorijom i jednim pragom.
+    3) Sankcije (sanction): embargo na market, zabrana po kategoriji, dodatna
+       UN taksa i novcana kazna; primenjuju se automatski dok clanica krsi bilo
+       koju obavezu iz iste rezolucije i mogu se definisati samo uz bar jednu
+       obavezu.
+    Rezolucija se numerise automatski od 1000, usvaja se sa 50% + 1 glas i moze
+    se staviti van snage, cime prestaje svako njeno dejstvo.
+    Rezolucije napravljene po starom modelu moraju se pri pokretanju backend-a
+    automatski prevesti u novi model mera bez gubitka podataka.
+    Unos rezolucije u UI mora biti sastavljanje mera: korisnik bira samo mere
+    koje su mu potrebne (dodavanje i uklanjanje mere jednim klikom), svaka
+    izabrana mera otvara sopstveni editor, a pre slanja se prikazuje citljiv
+    spisak svih mera koje rezolucija sadrzi.
 
 - id: REQ-SW-028
   name: Prikaz poena po jedinici i ukupno po tipu naoruzanja u detalju grupe
@@ -421,20 +439,26 @@
     Obe prikazane vrednosti poena u UI moraju biti zaokruzene na ceo broj.
 
 - id: REQ-SW-029
-  name: Refaktorisani UN komandni centar i tok rada
-  status: Finished
+  name: Reimplementirana UN stranica u vizuelnom jeziku aplikacije
+  status: In Review
   refines: REQ-020
   description: >
-    Potpuno refaktorisati stranicu /simulations/:simulationId/un kao komandni
-    centar sa jasnim operativnim tokom (skupstina, clanstvo, rezolucije,
-    budzet i UN vojske), tako da korisnik brze i intuitivnije izvrsi sve
-    kljucne UN akcije. Novi UI mora da obezbedi:
-    1) "UN Situation Room" raspored sa metrikama i aktivnim pragom vecine,
-    2) Assembly Hall panel (floor delegacija + roster + metrike clanstva),
-    3) tabovski Operations Board sa odvojenim tokovima Clanstvo/Rezolucije/Operacije,
-    4) fokusiran unos rezolucija sa pravilima, uslovima i preview validacijom,
-    5) objedinjene budzetske i vojne akcije UN sa brzim pristupom UN vojskama.
-    Refaktor mora biti modularan kroz manje komponente i razdvojene stil fajlove.
+    Stranicu /simulations/:simulationId/un reimplementirati od nule tako da
+    koristi isti vizuelni jezik kao ostatak aplikacije (tamna zeleno-siva
+    paleta iz base.css, panel-card povrsine, tabele u stilu stranice drzava),
+    bez zlatno-braon i plavo-sivih povrsina koje su odudarale od aplikacije.
+    Raspored stranice mora biti:
+    1) hero zaglavlje sa nazivom simulacije i trakom UN metrika
+       (clanice, prag vecine, trezor, otvorena glasanja, prekrsaji),
+    2) segmentirani tabovi Skupstina / Rezolucije / Nadzor / Trezor,
+    3) tab Skupstina: tabela aktivnih clanica sa akcijama, forma za prijem
+       nove clanice, otvorena glasanja o prijemu i hronologija clanstva,
+    4) tab Rezolucije: forma za predlog rezolucije sa pravilima i uslovima,
+       glasanja u toku i arhiva sa akcijom stavljanja van snage,
+    5) tab Nadzor: tabla sprovedbe rezolucija po clanicama,
+    6) tab Trezor: stanje trezora, transferi, MMF krediti i UN vojske.
+    Implementacija mora biti modularna (svaka komponenta ispod 200 linija) i
+    stilovi razdvojeni u zasebne UN stil fajlove.
 
 - id: REQ-SW-030
   name: Kalibracija kategorija naoruzanja prema ceni po poenu
@@ -450,7 +474,7 @@
 
 - id: REQ-SW-031
   name: MMF kreditni mehanizam u okviru UN modula
-  status: Finished
+  status: In Review
   refines: REQ-020
   description: >
     Uvesti MMF (medjunarodni monetarni fond) kao operativni podsistem UN
@@ -459,9 +483,10 @@
     prethodno usvojenu UN rezoluciju ciljanu na tu clanicu. Isplata glavnice
     mora umanjiti UN trezor i uvecati budzet ciljne clanice, a otplata rata
     mora se automatski obracunavati svakim sledecim potezom tako da povecava
-    UN trezor do zatvaranja kredita. UI na tabu Operacije mora omoguciti
-    odobravanje MMF kredita, pregled aktivnih/zatvorenih kredita i istoriju
-    nedavnih otplata.
+    UN trezor do zatvaranja kredita. Sve promene trezora u okviru MMF-a moraju
+    ici kroz zajednicki modul trezora iz REQ-SW-042. UI na tabu Trezor mora
+    omoguciti odobravanje MMF kredita, pregled aktivnih/zatvorenih kredita i
+    istoriju nedavnih otplata.
 
 - id: REQ-SW-032
   name: Kontrola i trajno stanje AI bota vojnog marketa
@@ -676,3 +701,149 @@
     mora u jednoj transakciji preneti celokupno naoruzanje iz podstabla u taj
     cvor uz spajanje identicnih stackova, obrisati sve podcvorove i promeniti
     tip cvora u jedinicu.
+
+- id: REQ-SW-040
+  name: Skupstinsko glasanje UN kroz jedinstveni glasacki listic
+  status: In Review
+  refines: REQ-020
+  description: >
+    Glasanje o prijemu clanica i o rezolucijama mora se obavljati kroz
+    jedinstveni glasacki listic na kome su prikazane sve aktivne clanice UN,
+    tako da se glas svake clanice daje jednim klikom (ZA / PROTIV / BEZ GLASA)
+    bez biranja glasaca iz padajuce liste.
+    Glas clanice mora se moci promeniti ili ukloniti dok je glasanje otvoreno,
+    sto se na backendu realizuje kao upis, izmena ili brisanje glasa te clanice
+    (endpoint za glasanje prima vote "yes", "no" ili "none").
+    Glasanje se zatvara automatski kada broj glasova ZA dostigne 50% + 1
+    aktivnih clanica, kada broj glasova PROTIV onemoguci vecinu ili kada su sve
+    aktivne clanice glasale. Pored toga, korisnik mora imati akciju za rucno
+    zatvaranje glasanja
+    (POST .../membership-requests/:requestId/close i
+    POST .../resolutions/:resolutionId/close), pri cemu se odluka donosi po
+    tekucem rezultatu, a clanice bez glasa se racunaju kao uzdrzane.
+    Listic mora prikazivati zivi rezultat: broj glasova ZA i PROTIV, broj
+    clanica bez glasa, potreban prag i napredak ka pragu.
+
+- id: REQ-SW-041
+  name: UN tabla nadzora sprovedbe rezolucija
+  status: In Review
+  refines: REQ-021
+  description: >
+    UN modul mora prikazati tablu nadzora koja za svaku aktivnu clanicu
+    izracunava i prikazuje stvarno dejstvo svih usvojenih i vazecih rezolucija:
+    da li vazi potpuna zabrana kupovine sa marketa, koje kategorije naoruzanja
+    su zabranjene, koji je efektivni procenat takse ka UN i koliko iznosi
+    procenjena taksa u sledecem potezu.
+    Za svaku obavezu iz rezolucija (najvise poena vojske, najvise komada po
+    pojedinacnoj kategoriji naoruzanja, najvise teritorija) tabla mora prikazati
+    trenutnu vrednost clanice, dozvoljeni maksimum i status uskladjenosti, a
+    prekoracen maksimum mora biti oznacen kao prekrsaj sa nazivom i brojem
+    rezolucije koja je prekrsena. Za clanice u prekrsaju mora se prikazati i
+    aktivna novcana kazna. Ukupan broj prekrsaja mora biti prikazan u
+    metrikama UN zaglavlja. Backend snapshot UN modula mora vracati ove
+    izracunate podatke kako UI ne bi ponavljao logiku sprovedbe.
+
+- id: REQ-SW-042
+  name: Integritet UN trezora
+  status: In Review
+  refines: REQ-020
+  description: >
+    UN trezor i budzet UN entiteta u tabeli drzava moraju uvek biti ista
+    vrednost. Do sada je stanje trezora cuvano nezavisno, pa je svaka naredna
+    UN transakcija prepisivala budzet UN entiteta i time ponistavala potrosnju
+    UN vojski na vojnom marketu.
+    Sve UN operacije (rucni transfer clanice ka UN, automatska taksa u potezu,
+    isplata i otplata MMF kredita) moraju menjati stanje trezora kroz zajednicki
+    modul koji u istoj transakciji azurira i budzet UN entiteta i evidenciju
+    trezora, a citanje stanja trezora mora se vrsiti iz budzeta UN entiteta,
+    tako da se kupovina naoruzanja za UN vojske ispravno odbija od trezora i
+    ostaje odbijena.
+
+- id: REQ-SW-043
+  name: Sankcije i novcane kazne za krsenje UN obaveza
+  status: In Review
+  refines: REQ-020
+  description: >
+    Clanstvo u UN mora imati posledice: dok clanica krsi bilo koju obavezu iz
+    usvojene i vazece rezolucije, automatski se primenjuju sankcije te iste
+    rezolucije. Pored embarga i dodatne takse, uvodi se i novcana kazna kao
+    fiksan iznos koji se svakog sledeceg poteza naplacuje sa budzeta clanice u
+    prekrsaju i uplacuje u UN trezor, uz evidenciju u istoriji priliva sa
+    oznakom da je rec o kazni. Naplata se vrsi u istoj transakciji kao i UN
+    taksa, pri cemu se sa clanice nikada ne skida vise nego sto ima na budzetu.
+
+- id: REQ-SW-044
+  name: Potvrda opasnih UN akcija u korisnickom interfejsu
+  status: In Review
+  refines: REQ-020
+  description: >
+    Akcije koje se ne mogu lako poništiti (stavljanje rezolucije van snage,
+    istupanje i iskljucenje clanice) moraju traziti potvrdu u samom interfejsu
+    stranice, kroz dvostepenu potvrdu uz jasno pitanje i akcije
+    "Potvrdi"/"Odustani". Sistemski confirm dijalog se ne sme koristiti, jer u
+    ugradjenim pregledacima moze biti blokiran, pa akcija tiho izostane.
+
+- id: REQ-SW-045
+  name: Prebacivanje naoruzanja izmedju vojski
+  status: In Review
+  refines: REQ-014
+  description: >
+    Implementirati endpoint
+    POST /api/simulations/:simulationId/armies/:armyId/weapon-stacks/:stackId/transfer-to-army
+    koji prebacuje izabranu kolicinu jednog stacka naoruzanja iz izvorne vojske
+    u izabranu grupu ciljne vojske, bez prebacivanja grupe. Backend mora
+    validirati da ciljna vojska postoji u istoj simulaciji i da nije ista kao
+    izvorna, da ciljna grupa pripada ciljnoj vojsci i da trazena kolicina nije
+    veca od raspolozive u stacku. Naoruzanje zadrzava sve svoje karakteristike
+    (naziv, kategorija, ATK/DEF/HELTH, cena, godina kupovine i nivo
+    modernizacije) i u ciljnoj grupi se spaja sa identicnim stackom ako on vec
+    postoji. Ako je ciljna grupa holding, primenjuju se pravila raspodele iz
+    REQ-SW-018 nad jedinicama podstabla ciljne vojske (podrazumevano ravnomerno,
+    uz mogucnost rucne raspodele). Cela operacija se izvrsava u jednoj
+    transakciji: kolicina se najpre skida sa izvornog stacka (stack se brise ako
+    se prebacuje ceo), a zatim upisuje u ciljnu vojsku, tako da ukupan broj
+    primeraka naoruzanja u simulaciji ostaje nepromenjen. Transfer je
+    besplatan i ne dira budzete drzava. Odgovor endpointa je azurirana
+    struktura izvorne vojske.
+
+- id: REQ-SW-046
+  name: Prebacivanje grupe sa celim podstablom izmedju vojski
+  status: In Review
+  refines: REQ-014
+  description: >
+    Implementirati endpoint
+    POST /api/simulations/:simulationId/armies/:armyId/groups/:groupId/transfer-to-army
+    koji prebacuje izabranu grupu iz izvorne u ciljnu vojsku zajedno sa celim
+    podstablom: svim podgrupama i holding grupama u njoj i svim naoruzanjem svih
+    jedinica tog podstabla. Korisnik bira ciljnu vojsku i opciono ciljnu
+    nadredjenu holding grupu; ako nadredjena grupa nije izabrana, grupa postaje
+    korenska grupa ciljne vojske. Backend mora validirati da ciljna vojska
+    postoji u istoj simulaciji i da nije ista kao izvorna, da je izabrana
+    nadredjena grupa tipa holding i da pripada ciljnoj vojsci, kao i da se
+    default grupa "Rezerva" ne moze prebaciti, kako izvorna vojska ne bi ostala
+    bez podrazumevanog odredista za kupovinu. Prebacene grupe u ciljnoj vojsci
+    nikada ne nose oznaku default grupe. Cela operacija se izvrsava u jednoj
+    transakciji nad grupama i stackovima podstabla, cime se poeni i brojevi
+    naoruzanja automatski prenose sa izvorne na ciljnu vojsku. Odgovor
+    endpointa je azurirana struktura izvorne vojske.
+
+- id: REQ-SW-047
+  name: Korisnicki interfejs transfera naoruzanja i grupa izmedju vojski
+  status: In Review
+  refines: REQ-014
+  description: >
+    Na stranici konkretne vojske korisnik mora imati dva ulaza za transfer ka
+    drugoj vojsci: akciju "U drugu vojsku" u redu konkretnog naoruzanja i
+    komandnu akciju "Prebaci u drugu vojsku" za izabranu grupu/jedinicu
+    (dostupna i u komandnoj traci i u zaglavlju detalja cvora). Oba modala
+    prikazuju listu ostalih vojski u simulaciji sa nazivom vojske i drzavom
+    kojoj pripada, a nakon izbora ciljne vojske dinamicki ucitavaju njenu
+    strukturu grupa i nude izbor konkretne ciljne grupe. Modal transfera
+    naoruzanja dodatno nudi izbor kolicine i, kada je cilj holding grupa,
+    pregled i rucno podesavanje ravnomerne raspodele po jedinicama ciljne
+    vojske. Modal transfera grupe nudi izbor nadredjene holding grupe ciljne
+    vojske ili opciju da grupa postane korenska, uz pregled onoga sto se
+    prebacuje (broj podgrupa, ukupno naoruzanje i poeni). Objedinjeni holding
+    redovi naoruzanja moraju i za transfer ka drugoj vojsci raditi nad svim
+    svojim izvornim stackovima. Po uspesnom transferu prikaz izvorne vojske se
+    odmah osvezava.

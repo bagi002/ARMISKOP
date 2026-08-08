@@ -1,50 +1,5 @@
-import { all } from '../config/database.js';
-
-const MARKET_CATEGORY_VALUES = ['armored_vehicles', 'artillery', 'tanks', 'pvo', 'helicopters', 'aircraft'];
-const UN_CONDITION_VALUES = ['army_points_max', 'category_quantity_max', 'territory_max'];
-
-function normalizeBlockedCategories(rawCategories) {
-  if (!Array.isArray(rawCategories)) {
-    return [];
-  }
-
-  const normalizedSet = new Set();
-
-  for (const categoryValue of rawCategories) {
-    const normalizedCategoryValue = String(categoryValue ?? '').trim();
-
-    if (!MARKET_CATEGORY_VALUES.includes(normalizedCategoryValue)) {
-      continue;
-    }
-
-    normalizedSet.add(normalizedCategoryValue);
-  }
-
-  return [...normalizedSet];
-}
-
-function parseBlockedCategories(rawJson) {
-  if (typeof rawJson !== 'string' || rawJson.trim() === '') {
-    return [];
-  }
-
-  try {
-    const parsedValue = JSON.parse(rawJson);
-    return normalizeBlockedCategories(parsedValue);
-  } catch (_error) {
-    return [];
-  }
-}
-
-function stringifyBlockedCategories(categories) {
-  return JSON.stringify(normalizeBlockedCategories(categories));
-}
-
-function resolveMajorityThreshold(memberCount) {
-  const normalizedMemberCount = Number(memberCount);
-  const safeMemberCount = Number.isInteger(normalizedMemberCount) && normalizedMemberCount > 0 ? normalizedMemberCount : 1;
-  return Math.floor(safeMemberCount / 2) + 1;
-}
+import { all, run } from '../config/database.js';
+import { MARKET_CATEGORY_VALUES, normalizeVoteValue, resolveMajorityThreshold } from './simulationUnRuleValues.js';
 
 async function ensureSimulationExists(simulationId) {
   const [simulationRow] = await all(
@@ -153,7 +108,9 @@ async function listActiveUnMembershipRows(simulationId) {
         sum.joined_year,
         sum.joined_month,
         member_state.name AS state_name,
-        member_state.is_confederation AS is_confederation
+        member_state.is_confederation AS is_confederation,
+        member_state.starting_budget AS state_budget,
+        member_state.territories AS state_territories
       FROM simulation_un_memberships sum
       INNER JOIN simulation_states member_state
         ON member_state.id = sum.state_id
@@ -164,38 +121,62 @@ async function listActiveUnMembershipRows(simulationId) {
   );
 }
 
-function normalizeVoteValue(vote) {
-  if (vote !== 'yes' && vote !== 'no') {
-    throw new Error('Glas mora biti "yes" ili "no".');
-  }
+async function findActiveUnMembership(simulationId, stateId) {
+  const [membershipRow] = await all(
+    `
+      SELECT id, state_id, joined_year, joined_month
+      FROM simulation_un_memberships
+      WHERE simulation_id = ? AND state_id = ?;
+    `,
+    [simulationId, stateId]
+  );
 
-  return vote;
+  return membershipRow ?? null;
 }
 
-function normalizeConditionType(value) {
-  if (value === null || value === undefined || value === '') {
-    return null;
+async function ensureActiveUnMember(simulationId, stateId, errorMessage) {
+  const membershipRow = await findActiveUnMembership(simulationId, stateId);
+
+  if (!membershipRow) {
+    throw new Error(errorMessage);
   }
 
-  if (!UN_CONDITION_VALUES.includes(value)) {
-    throw new Error('Tip uslova rezolucije nije podrzan.');
-  }
+  return membershipRow;
+}
 
-  return value;
+async function logUnMembershipEvent(simulationId, stateId, eventType, timelineRow) {
+  await run(
+    `
+      INSERT INTO simulation_un_membership_events (
+        simulation_id,
+        state_id,
+        event_type,
+        event_year,
+        event_month
+      )
+      VALUES (?, ?, ?, ?, ?);
+    `,
+    [
+      simulationId,
+      stateId,
+      eventType,
+      timelineRow?.current_year === undefined ? null : Number(timelineRow.current_year),
+      timelineRow?.current_month === undefined ? null : Number(timelineRow.current_month)
+    ]
+  );
 }
 
 export {
   MARKET_CATEGORY_VALUES,
+  ensureActiveUnMember,
   ensureSimulationExists,
+  findActiveUnMembership,
   findSimulationTimeline,
   getStateInSimulation,
   getUnOrganizationInSimulation,
   listActiveUnMembershipRows,
   listStandardStateRows,
-  normalizeBlockedCategories,
-  normalizeConditionType,
+  logUnMembershipEvent,
   normalizeVoteValue,
-  parseBlockedCategories,
-  resolveMajorityThreshold,
-  stringifyBlockedCategories
+  resolveMajorityThreshold
 };

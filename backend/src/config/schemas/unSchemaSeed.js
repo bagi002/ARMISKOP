@@ -72,22 +72,19 @@ async function ensureUnSeedData(run, all) {
       );
     }
 
-    const [syncedOrganizationRow] = await all(
-      `
-        SELECT treasury_budget
-        FROM simulation_un_organizations
-        WHERE simulation_id = ?;
-      `,
-      [simulationId]
-    );
-
+    // Budzet UN entiteta je merodavno stanje trezora (REQ-SW-042), pa se
+    // evidencija trezora poravnava prema njemu, a ne obrnuto.
     await run(
       `
-        UPDATE simulation_states
-        SET starting_budget = ?
-        WHERE simulation_id = ? AND id = ?;
+        UPDATE simulation_un_organizations
+        SET treasury_budget = (
+          SELECT MAX(starting_budget, 0)
+          FROM simulation_states
+          WHERE simulation_id = ? AND id = ?
+        )
+        WHERE simulation_id = ?;
       `,
-      [Number(syncedOrganizationRow?.treasury_budget ?? 0), simulationId, unStateId]
+      [simulationId, unStateId, simulationId]
     );
   }
 }

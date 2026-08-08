@@ -1,190 +1,120 @@
-import { useState } from 'react';
-import { createSimulationUnArmy, createSimulationUnImfLoan, createSimulationUnMembershipRequest, createSimulationUnResolution, createSimulationUnTransfer, voteSimulationUnMembershipRequest, voteSimulationUnResolution } from '../api/simulationUnApi';
-import { createDefaultResolutionDraft, validateResolutionDraft, validateUnArmyDraft, validateUnImfLoanDraft, validateUnTransferDraft } from '../utils/simulationUnUi';
+import { useCallback, useState } from 'react';
+import {
+  closeSimulationUnMembershipRequest,
+  createSimulationUnMembershipRequest,
+  endSimulationUnMembership,
+  voteSimulationUnMembershipRequest
+} from '../api/simulationUnMembershipApi';
+import {
+  closeSimulationUnResolution,
+  createSimulationUnResolution,
+  revokeSimulationUnResolution,
+  voteSimulationUnResolution
+} from '../api/simulationUnResolutionApi';
+import {
+  createSimulationUnArmy,
+  createSimulationUnImfLoan,
+  createSimulationUnTransfer
+} from '../api/simulationUnTreasuryApi';
+import {
+  buildResolutionRulesPayload,
+  validateResolutionDraft,
+  validateUnArmyDraft,
+  validateUnImfLoanDraft,
+  validateUnTransferDraft
+} from '../utils/simulationUnUi';
+
+const emptyFeedback = { tone: '', message: '' };
 
 function useSimulationUnActions(simulationId, setSimulation) {
-  const [resolutionDraft, setResolutionDraft] = useState(createDefaultResolutionDraft());
-  const [membershipError, setMembershipError] = useState('');
-  const [membershipMessage, setMembershipMessage] = useState('');
-  const [resolutionError, setResolutionError] = useState('');
-  const [resolutionMessage, setResolutionMessage] = useState('');
-  const [transferError, setTransferError] = useState('');
-  const [transferMessage, setTransferMessage] = useState('');
-  const [imfLoanError, setImfLoanError] = useState('');
-  const [imfLoanMessage, setImfLoanMessage] = useState('');
-  const [armyError, setArmyError] = useState('');
-  const [armyMessage, setArmyMessage] = useState('');
-  const [isSubmittingMembershipAction, setIsSubmittingMembershipAction] = useState(false);
-  const [isSubmittingResolutionAction, setIsSubmittingResolutionAction] = useState(false);
-  const [isSubmittingTransfer, setIsSubmittingTransfer] = useState(false);
-  const [isSubmittingImfLoan, setIsSubmittingImfLoan] = useState(false);
-  const [isSubmittingArmy, setIsSubmittingArmy] = useState(false);
+  const [feedback, setFeedback] = useState(emptyFeedback);
+  const [isBusy, setIsBusy] = useState(false);
 
-  const handleCreateMembershipRequest = async (stateId) => {
-    try {
-      setIsSubmittingMembershipAction(true);
-      setMembershipError('');
-      setMembershipMessage('');
-      const response = await createSimulationUnMembershipRequest(simulationId, { stateId });
-      setSimulation(response);
-      setMembershipMessage('UN zahtev za clanstvo je evidentiran.');
-      return true;
-    } catch (requestError) {
-      setMembershipError(requestError.message);
-      return false;
-    } finally {
-      setIsSubmittingMembershipAction(false);
-    }
-  };
+  const clearFeedback = useCallback(() => setFeedback(emptyFeedback), []);
 
-  const handleVoteMembershipRequest = async (requestId, voterStateId, vote) => {
-    try {
-      setIsSubmittingMembershipAction(true);
-      setMembershipError('');
-      setMembershipMessage('');
-      const response = await voteSimulationUnMembershipRequest(simulationId, requestId, { voterStateId, vote });
-      setSimulation(response);
-      setMembershipMessage('Glas o zahtevu za clanstvo je upisan.');
-      return true;
-    } catch (voteError) {
-      setMembershipError(voteError.message);
-      return false;
-    } finally {
-      setIsSubmittingMembershipAction(false);
-    }
-  };
+  const runUnAction = useCallback(
+    async (executeAction, successMessage, validationError = '') => {
+      if (validationError) {
+        setFeedback({ tone: 'error', message: validationError });
+        return false;
+      }
 
-  const handleCreateResolution = async () => {
-    const validationError = validateResolutionDraft(resolutionDraft);
-    if (validationError) {
-      setResolutionError(validationError);
-      return false;
-    }
-    try {
-      setIsSubmittingResolutionAction(true);
-      setResolutionError('');
-      setResolutionMessage('');
-      const response = await createSimulationUnResolution(simulationId, resolutionDraft);
-      setSimulation(response);
-      setResolutionDraft(createDefaultResolutionDraft());
-      setResolutionMessage('UN rezolucija je kreirana i poslata na glasanje.');
-      return true;
-    } catch (createError) {
-      setResolutionError(createError.message);
-      return false;
-    } finally {
-      setIsSubmittingResolutionAction(false);
-    }
-  };
-
-  const handleVoteResolution = async (resolutionId, voterStateId, vote) => {
-    try {
-      setIsSubmittingResolutionAction(true);
-      setResolutionError('');
-      setResolutionMessage('');
-      const response = await voteSimulationUnResolution(simulationId, resolutionId, { voterStateId, vote });
-      setSimulation(response);
-      setResolutionMessage('Glas o UN rezoluciji je upisan.');
-      return true;
-    } catch (voteError) {
-      setResolutionError(voteError.message);
-      return false;
-    } finally {
-      setIsSubmittingResolutionAction(false);
-    }
-  };
-
-  const handleCreateTransfer = async (transferDraft) => {
-    const validationError = validateUnTransferDraft(transferDraft);
-    if (validationError) {
-      setTransferError(validationError);
-      return false;
-    }
-    try {
-      setIsSubmittingTransfer(true);
-      setTransferError('');
-      setTransferMessage('');
-      const response = await createSimulationUnTransfer(simulationId, transferDraft);
-      setSimulation(response);
-      setTransferMessage('Transfer budzeta ka UN je uspesno izvrsen.');
-      return true;
-    } catch (createError) {
-      setTransferError(createError.message);
-      return false;
-    } finally {
-      setIsSubmittingTransfer(false);
-    }
-  };
-
-  const handleCreateArmy = async (armyDraft) => {
-    const validationError = validateUnArmyDraft(armyDraft);
-    if (validationError) {
-      setArmyError(validationError);
-      return false;
-    }
-    try {
-      setIsSubmittingArmy(true);
-      setArmyError('');
-      setArmyMessage('');
-      const response = await createSimulationUnArmy(simulationId, armyDraft);
-      setSimulation(response);
-      setArmyMessage('UN vojska je uspesno kreirana.');
-      return true;
-    } catch (createError) {
-      setArmyError(createError.message);
-      return false;
-    } finally {
-      setIsSubmittingArmy(false);
-    }
-  };
-
-  const handleCreateImfLoan = async (imfLoanDraft) => {
-    const validationError = validateUnImfLoanDraft(imfLoanDraft);
-    if (validationError) {
-      setImfLoanError(validationError);
-      return false;
-    }
-    try {
-      setIsSubmittingImfLoan(true);
-      setImfLoanError('');
-      setImfLoanMessage('');
-      const response = await createSimulationUnImfLoan(simulationId, imfLoanDraft);
-      setSimulation(response);
-      setImfLoanMessage('MMF kredit je odobren i sredstva su isplacena iz UN trezora.');
-      return true;
-    } catch (createError) {
-      setImfLoanError(createError.message);
-      return false;
-    } finally {
-      setIsSubmittingImfLoan(false);
-    }
-  };
+      try {
+        setIsBusy(true);
+        setFeedback(emptyFeedback);
+        const simulation = await executeAction();
+        setSimulation(simulation);
+        setFeedback({ tone: 'success', message: successMessage });
+        return true;
+      } catch (actionError) {
+        setFeedback({ tone: 'error', message: actionError.message });
+        return false;
+      } finally {
+        setIsBusy(false);
+      }
+    },
+    [setSimulation]
+  );
 
   return {
-    resolutionDraft,
-    membershipError,
-    membershipMessage,
-    resolutionError,
-    resolutionMessage,
-    transferError,
-    transferMessage,
-    imfLoanError,
-    imfLoanMessage,
-    armyError,
-    armyMessage,
-    isSubmittingMembershipAction,
-    isSubmittingResolutionAction,
-    isSubmittingTransfer,
-    isSubmittingImfLoan,
-    isSubmittingArmy,
-    setResolutionDraft,
-    handleCreateMembershipRequest,
-    handleVoteMembershipRequest,
-    handleCreateResolution,
-    handleVoteResolution,
-    handleCreateTransfer,
-    handleCreateImfLoan,
-    handleCreateArmy
+    feedback,
+    isBusy,
+    clearFeedback,
+    requestMembership: (stateId) =>
+      runUnAction(
+        () => createSimulationUnMembershipRequest(simulationId, { stateId }),
+        'Zahtev za prijem u UN je evidentiran.'
+      ),
+    voteMembership: (requestId, voterStateId, vote) =>
+      runUnAction(
+        () => voteSimulationUnMembershipRequest(simulationId, requestId, { voterStateId, vote }),
+        'Glas o prijemu je upisan.'
+      ),
+    closeMembershipVote: (requestId) =>
+      runUnAction(
+        () => closeSimulationUnMembershipRequest(simulationId, requestId),
+        'Glasanje o prijemu je zatvoreno.'
+      ),
+    endMembership: (stateId, mode) =>
+      runUnAction(
+        () => endSimulationUnMembership(simulationId, stateId, { mode }),
+        mode === 'expulsion' ? 'Clanica je iskljucena iz UN.' : 'Clanica je istupila iz UN.'
+      ),
+    createResolution: (draft) =>
+      runUnAction(
+        () => createSimulationUnResolution(simulationId, { ...draft, rules: buildResolutionRulesPayload(draft) }),
+        'Rezolucija je predlozena i poslata na glasanje.',
+        validateResolutionDraft(draft)
+      ),
+    voteResolution: (resolutionId, voterStateId, vote) =>
+      runUnAction(
+        () => voteSimulationUnResolution(simulationId, resolutionId, { voterStateId, vote }),
+        'Glas o rezoluciji je upisan.'
+      ),
+    closeResolutionVote: (resolutionId) =>
+      runUnAction(
+        () => closeSimulationUnResolution(simulationId, resolutionId),
+        'Glasanje o rezoluciji je zatvoreno.'
+      ),
+    revokeResolution: (resolutionId) =>
+      runUnAction(
+        () => revokeSimulationUnResolution(simulationId, resolutionId),
+        'Rezolucija je stavljena van snage.'
+      ),
+    createTransfer: (draft) =>
+      runUnAction(
+        () => createSimulationUnTransfer(simulationId, draft),
+        'Transfer ka UN trezoru je izvrsen.',
+        validateUnTransferDraft(draft)
+      ),
+    createArmy: (draft) =>
+      runUnAction(() => createSimulationUnArmy(simulationId, draft), 'UN vojska je kreirana.', validateUnArmyDraft(draft)),
+    createImfLoan: (draft) =>
+      runUnAction(
+        () => createSimulationUnImfLoan(simulationId, draft),
+        'MMF kredit je odobren iz UN trezora.',
+        validateUnImfLoanDraft(draft)
+      )
   };
 }
 

@@ -1,68 +1,99 @@
-.un-type-badge {
+.un-tag {
   display: inline-flex;
   align-items: center;
   border-radius: 999px;
-  border: 1px solid rgba(118, 146, 172, 0.56);
-  background: rgba(45, 64, 83, 0.46);
-  color: #d9eafa;
-  padding: 0.1rem 0.44rem;
+  border: 1px solid rgba(86, 129, 105, 0.5);
+  background: rgba(39, 70, 54, 0.28);
+  color: var(--text-secondary);
+  padding: 0.1rem 0.46rem;
   font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03rem;
 }
 
-.un-type-badge.state {
-  border-color: rgba(108, 145, 171, 0.56);
+.un-tag.confederation {
+  border-color: #688fc0;
+  background: rgba(85, 128, 183, 0.2);
+  color: #cfe0ff;
 }
 
-.un-type-badge.confederation {
-  border-color: rgba(192, 158, 82, 0.58);
-  background: rgba(82, 66, 33, 0.52);
-  color: #f0e3c6;
-}
-
-.un-status-badge {
+.un-status {
+  display: inline-flex;
+  align-items: center;
   border-radius: 999px;
-  padding: 0.16rem 0.5rem;
-  font-size: 0.72rem;
   border: 1px solid transparent;
+  padding: 0.16rem 0.52rem;
+  font-size: 0.74rem;
+  font-weight: 700;
+  white-space: nowrap;
 }
 
-.un-status-badge.pending {
-  background: rgba(74, 106, 129, 0.35);
-  border-color: rgba(120, 158, 182, 0.52);
-  color: #d4e8f7;
+.un-status.pending {
+  border-color: rgba(120, 158, 182, 0.5);
+  background: rgba(58, 86, 106, 0.3);
+  color: #cfe0ff;
 }
 
-.un-status-badge.approved,
-.un-status-badge.adopted {
-  background: rgba(66, 124, 78, 0.34);
-  border-color: rgba(103, 172, 121, 0.58);
-  color: #d9f4df;
+.un-status.adopted,
+.un-status.compliant,
+.un-status.completed {
+  border-color: rgba(103, 172, 121, 0.55);
+  background: rgba(46, 103, 66, 0.26);
+  color: var(--success);
 }
 
-.un-status-badge.active {
-  background: rgba(61, 98, 130, 0.35);
-  border-color: rgba(103, 149, 186, 0.56);
-  color: #d7ebfb;
+.un-status.active {
+  border-color: rgba(91, 171, 119, 0.5);
+  background: rgba(39, 70, 54, 0.3);
+  color: var(--text-primary);
 }
 
-.un-status-badge.completed {
-  background: rgba(66, 124, 78, 0.34);
-  border-color: rgba(103, 172, 121, 0.58);
-  color: #d9f4df;
+.un-status.rejected,
+.un-status.violation {
+  border-color: rgba(176, 97, 97, 0.55);
+  background: rgba(118, 67, 67, 0.24);
+  color: #dca6a6;
 }
 
-.un-status-badge.rejected {
-  background: rgba(122, 63, 63, 0.35);
-  border-color: rgba(176, 97, 97, 0.58);
-  color: #f4d2d2;
+.un-status.revoked {
+  border-color: rgba(140, 156, 148, 0.5);
+  background: rgba(58, 72, 66, 0.4);
+  color: var(--text-secondary);
+}
+
+.un-tally {
+  display: grid;
+  gap: 0.32rem;
+}
+
+.un-tally-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  font-size: 0.82rem;
+}
+
+.un-tally-yes {
+  color: var(--success);
+  font-weight: 700;
+}
+
+.un-tally-no {
+  color: #dca6a6;
+  font-weight: 700;
+}
+
+.un-tally-idle,
+.un-tally-target {
+  color: var(--text-secondary);
 }
 
 .un-progress-track {
   width: 100%;
   height: 7px;
   border-radius: 999px;
-  background: rgba(37, 49, 60, 0.75);
-  border: 1px solid rgba(92, 124, 145, 0.46);
+  background: rgba(20, 30, 27, 0.85);
+  border: 1px solid rgba(86, 129, 105, 0.45);
   overflow: hidden;
 }
 
@@ -70,5 +101,81 @@
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, rgba(103, 157, 189, 0.94), rgba(145, 191, 219, 0.9));
+  background: linear-gradient(90deg, var(--accent), var(--accent-hover));
+}
+
+.un-compliance-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.7rem;
+}
+
+.un-compliance-card {
+  border: 1px solid rgba(86, 129, 105, 0.4);
+  border-radius: 0.7rem;
+  background: rgba(24, 35, 31, 0.6);
+  padding: 0.8rem;
+  display: grid;
+  gap: 0.55rem;
+  align-content: start;
+}
+
+.un-compliance-card.is-violation {
+  border-color: rgba(176, 97, 97, 0.5);
+  background: rgba(43, 27, 27, 0.45);
+}
+
+.un-compliance-facts {
+  margin: 0;
+  display: grid;
+  gap: 0.3rem;
+}
+
+.un-compliance-facts div {
+  display: grid;
+  grid-template-columns: minmax(140px, 40%) minmax(0, 1fr);
+  gap: 0.5rem;
+}
+
+.un-compliance-facts dt {
+  color: var(--text-secondary);
+  font-size: 0.84rem;
+}
+
+.un-compliance-facts dd {
+  margin: 0;
+  font-size: 0.88rem;
+  overflow-wrap: anywhere;
+}
+
+.un-limit-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.3rem;
+}
+
+.un-limit-list li {
+  border: 1px solid rgba(86, 129, 105, 0.35);
+  border-left: 3px solid rgba(112, 192, 143, 0.55);
+  border-radius: 0 0.5rem 0.5rem 0;
+  background: rgba(16, 24, 21, 0.5);
+  padding: 0.4rem 0.55rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  font-size: 0.85rem;
+}
+
+.un-limit-list li.is-violated {
+  border-left-color: var(--danger);
+  background: rgba(58, 30, 30, 0.45);
+}
+
+.un-limit-value {
+  color: var(--text-secondary);
+  white-space: nowrap;
 }

@@ -1,3 +1,7 @@
+function isAggregatedStack(stack) {
+  return Boolean(stack?.isHoldingAggregated) && Array.isArray(stack?.sourceStacks) && stack.sourceStacks.length > 0;
+}
+
 function normalizeSourceStacks(sourceStacks) {
   if (!Array.isArray(sourceStacks)) {
     return [];
@@ -111,4 +115,4 @@ function createHoldingDistributionAllocator(holdingDistribution) {
   };
 }
 
-export { createHoldingDistributionAllocator, resolveStackSplitPlan };
+export { createHoldingDistributionAllocator, isAggregatedStack, resolveStackSplitPlan };

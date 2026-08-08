@@ -6,6 +6,7 @@ import {
   updateSimulationArmyGroup
 } from '../api/armyStructureApi';
 import { validateArmyGroupDraft, validateArmyWeaponStackDraft } from '../utils/simulationArmyDetailsUi';
+import { resolveArmyCrossTransferHandlers } from './armyCrossTransferMutationHandlers';
 import { resolveArmyWeaponMutationHandlers } from './armyWeaponMutationHandlers';
 
 function resolveArmyMutationHandlers(context) {
@@ -57,10 +58,13 @@ function resolveArmyMutationHandlers(context) {
   };
 
   const { submitModernize, submitRetire, submitTransfer } = resolveArmyWeaponMutationHandlers(context);
+  const { submitArmyWeaponTransfer, submitGroupArmyTransfer } = resolveArmyCrossTransferHandlers(context);
 
   return {
     deleteGroup,
+    submitArmyWeaponTransfer,
     submitGroup,
+    submitGroupArmyTransfer,
     submitGroupConversion,
     submitModernize,
     submitRetire,
