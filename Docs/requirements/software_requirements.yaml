@@ -305,19 +305,25 @@
 
 - id: REQ-SW-022
   name: Modernizacija kupljenog naoruzanja u strukturi vojske
-  status: Finished
+  status: In Review
   refines: REQ-017
   description: >
     Implementirati modernizaciju postojeceg stacka kupljenog naoruzanja kroz
     endpoint POST /api/simulations/:simulationId/armies/:armyId/weapon-stacks/:stackId/modernize
     i modalnu UI akciju "Modernizuj" na stranici detalja vojske, gde korisnik
-    unosi novi naziv naoruzanja sa podrazumevano popunjenim starim nazivom.
+    unosi novi naziv naoruzanja koji je podrazumevano popunjen po pravilima
+    REQ-SW-037 (poslednja zapamcena modernizacija istog naoruzanja, a ako je
+    nema onda stari naziv).
     Svaka
     modernizacija mora podici ATK/DEF/HELTH za 20%, povecati nivo modernizacije
     stacka za 1 (maksimalno 3), naplatiti 30% originalne cene stacka po
     modernizovanoj jedinici sa budzeta drzave vlasnika vojske i podrzati
     delimicnu modernizaciju kroz razdvajanje stacka na modernizovani i
     nemodernizovani deo uz osvezavanje prikaza budzeta i strukture vojske.
+    Modernizovana kolicina se uvek mora upisati kroz spajanje sa postojecim
+    stackom identicnih karakteristika u istoj grupi (ukljucujuci i modernizaciju
+    cele kolicine stacka), tako da se u bazi ne stvaraju dva odvojena stacka sa
+    istim nazivom i istim karakteristikama.
     Kada se modernizacija pokrece sa holding agregiranog reda (objedinjeni
     prikaz vise source stackova), UI mora izracunati ukupnu cenu modernizacije
     kao zbir 30% cene po jedinici svakog izvornog stacka iz plana podele
@@ -471,27 +477,41 @@
 
 - id: REQ-SW-033
   name: Automatsko stabilizovanje i osvezavanje vojnog marketa
-  status: Finished
+  status: In Review
   refines: REQ-022
   description: >
     Ako je AI bot ukljucen, u istoj transakciji svakog sledeceg poteza, nakon
-    degradacije marketa, automatski obraditi aktivni katalog. Bot mora povuci
-    naoruzanje staro najmanje 20 godina i odrzavati izmedju 2 i 5 aktivnih
-    stavki u svakoj od sest kategorija. Inicijalno popunjavanje do minimuma
-    izvrsava se odmah, dok redovno izdanje sme da se doda tek kada je od
-    prethodnog izdanja proslo najmanje 6 in-game meseci. Bot pri izboru daje
-    prednost dospelim naslednicima modela naucenih iz rucnih korisnickih unosa,
-    zatim dospelim porodicnim nadogradnjama, pa kategorijama i porodicama koje
-    su trenutno najmanje zastupljene. Kada kategorija dostigne maksimum, bot
-    povlaci odgovarajucu stariju bot stavku pre dodavanja novog izdanja.
+    degradacije marketa, automatski obraditi aktivni katalog.
+    Ponuda mora biti bogata, a povlacenje retko i zasnovano na trzisnom
+    ucinku stavke, a ne samo na starosti:
+    1) bot odrzava najmanje 3 aktivne stavke po kategoriji, cilja 6, a povlacenje
+       radi tek od meke granice od 8 stavki po kategoriji, dok tvrda granica od
+       10 stavki po kategoriji vazi kao krajnja mera,
+    2) bot nikada ne povlaci rucno dodate (korisnicke) stavke,
+    3) stavka je zasticena od povlacenja ako je prodata bar jednom ili ako je
+       konkurentna, tj. ako je njen odnos poena i cene najmanje 95% najboljeg
+       odnosa u toj kategoriji; ako su sve stavke u kategoriji zasticene,
+       povlacenja nema i kategorija sme da naraste do tvrde granice,
+    4) kada je povlacenje neophodno, bira se najslabija bot stavka po oceni koja
+       kaznjava prodaju i konkurentnost, a nagradjuje starost,
+    5) automatsko povlacenje zbog starosti dozvoljeno je tek za bot stavke
+       starije od 30 godina koje nikada nisu prodate.
+    Inicijalno popunjavanje do minimuma izvrsava se odmah, redovno izdanje se
+    razmatra na svaka 3 in-game meseca (svaki potez), a u jednom izvrsavanju bot
+    sme objaviti do 2 nova izdanja dok postoji kategorija ispod ciljanog broja
+    stavki. Bot pri izboru daje prednost dospelim naslednicima modela naucenih
+    iz rucnih korisnickih unosa, zatim dospelim porodicnim nadogradnjama, pa
+    kategorijama i porodicama koje su trenutno najmanje zastupljene.
 
 - id: REQ-SW-034
   name: Realistican katalog porodica i vremensko verzionisanje naoruzanja
-  status: Finished
+  status: In Review
   refines: REQ-022
   description: >
     AI market bot mora koristiti sirok, modularan i ugradjen katalog porodica
     naoruzanja inspirisan stvarnim svetskim modelima za svih sest kategorija,
+    sa najmanje 15 porodica po kategoriji i bez ponavljanja kljuceva porodica
+    ili prikaznih naziva verzija,
     ukljucujuci porodice kao sto su F-16, MiG, Fantom, Abrams, Leopard,
     Patriot i Apac. Prikazni nazivi moraju koristiti srpsku transkripciju ili
     prevod kada postoji prirodan srpski oblik, uz zadrzavanje zvanicnih
@@ -565,3 +585,90 @@
        a na nivou cele vojske na default grupu "Rezerva".
     Refaktor mora biti modularan kroz manje komponente, izdvojeno stanje prikaza
     u zasebne hook-ove i razdvojene stil fajlove.
+
+- id: REQ-SW-037
+  name: Pamcenje i predlaganje naziva modernizacije naoruzanja
+  status: In Review
+  refines: REQ-017
+  description: >
+    Sistem mora da pamti svaku izvrsenu modernizaciju kao vezu "izvorno
+    naoruzanje -> modernizovano naoruzanje" u okviru jedne simulacije, kako
+    korisnik ne bi morao ponovo da unosi isti naziv pri sledecoj modernizaciji
+    istog naoruzanja. Zapis mora sadrzati izvorni naziv, nivo modernizacije
+    izvornog stacka, naziv modernizovanog naoruzanja, broj upotreba i vreme
+    poslednje upotrebe, uz normalizovan kljuc naziva tako da se ista veza ne
+    duplira (ponovna upotreba samo uvecava brojac i osvezava vreme). Zapisi se
+    cuvaju po simulaciji i brisu se zajedno sa simulacijom.
+    Pored eksplicitno zapamcenih veza, sistem mora izvesti predloge i iz vec
+    postojeceg stanja simulacije: ako u simulaciji postoji stack istog market
+    naoruzanja (isti market_weapon_id) na nivou modernizacije za jedan veci od
+    izvornog i sa drugacijim nazivom, ta veza se nudi kao predlog. Time predlozi
+    rade i za modernizacije izvrsene pre uvodjenja pamcenja, kao i za
+    modernizacije uradjene u drugoj vojsci iste simulacije. Izvedeni predlozi ne
+    smeju duplirati zapamcene veze.
+    Izvedeni predlog se sme ponuditi samo ako je nedvosmislen: ako se isto
+    modernizovano naoruzanje na nivou L+1 moze dovesti u vezu sa vise razlicitih
+    naziva na nivou L (npr. A je modernizovano u B i u C, a zatim je B
+    modernizovano u D), takav par se ne sme nuditi ni za jedan od tih naziva,
+    jer se stvarno poreklo ne moze utvrditi iz stanja stackova. U tom slucaju
+    vaze samo zapamcene veze, tako da se D nudi za B ali ne i za C.
+    Backend mora izloziti endpoint
+    GET /api/simulations/:simulationId/weapon-modernization-presets
+    (sa opcionim filterima sourceName i modernizationLevel) koji vraca uniju
+    zapamcenih (sortiranih od poslednje ka najstarije koriscenoj) i izvedenih
+    predloga.
+    U modalu "Modernizuj naoruzanje" UI mora, kada za izabrani stack (isti
+    normalizovani naziv i isti nivo modernizacije) postoji bar jedan zapamcen
+    naziv, prikazati padajucu listu predlozenih modernizacija sa dodatnom
+    opcijom za rucni unos novog naziva, a polje naziva podrazumevano popuniti
+    poslednje koriscenim predlogom. Ako zapamcenih predloga nema, polje ostaje
+    podrazumevano popunjeno starim nazivom stacka. Izbor iz padajuce liste mora
+    odmah popuniti polje naziva, koje korisnik i dalje moze slobodno izmeniti.
+    Predlozi se moraju osveziti pri svakom otvaranju modala modernizacije i
+    nakon svake uspesne modernizacije, a greska pri ucitavanju predloga ne sme
+    blokirati modernizaciju.
+
+- id: REQ-SW-038
+  name: Objedinjen prikaz identicnih stackova naoruzanja u cvoru vojske
+  status: In Review
+  refines: REQ-013
+  description: >
+    U panelu naoruzanja izabranog cvora na stranici konkretne vojske, stackovi
+    sa identicnim nazivom, kategorijom, ATK/DEF/HELTH vrednostima, godinom
+    kupovine i nivoom modernizacije moraju se prikazati kao jedan red sa zbirnom
+    kolicinom i zbirnim poenima, bez obzira na to da li je izabrani cvor
+    jedinica ili holding grupa. Do sada je objedinjavanje radilo samo za holding
+    cvorove, pa su se identicni stackovi u istoj jedinici prikazivali odvojeno.
+    Objedinjeni red mora zadrzati sve akcije (prebaci/modernizuj/povuci) koje se
+    izvrsavaju nad svim izvornim stackovima po planu podele kolicine, prikazati
+    naziv jedinice kao lokaciju kada svi izvori pripadaju istoj jedinici (a
+    oznaku holding podstabla samo kada izvori dolaze iz vise jedinica) i
+    napomenom naznaciti da je red objedinjen.
+
+- id: REQ-SW-039
+  name: Pretvaranje jedinice u holding grupu i holding grupe u jedinicu
+  status: In Review
+  refines: REQ-013
+  description: >
+    Na stranici konkretne vojske svaki cvor (osim korena "cela vojska") mora
+    imati akciju za promenu tipa, realizovanu kroz endpoint
+    POST /api/simulations/:simulationId/armies/:armyId/groups/:groupId/convert
+    sa poljem targetType ("holding" ili "unit").
+    Pretvaranje jedinice u holding grupu mora otvoriti modal u kome korisnik
+    definise nove jedinice koje se formiraju ispod tog cvora (dodavanje i
+    uklanjanje jedinica, naziv svake jedinice) i rasporedjuje celokupno
+    naoruzanje izvorne jedinice u te nove jedinice kroz tabelu kolicina po
+    naoruzanju i jedinici, uz akciju za ravnomernu raspodelu i stalni prikaz
+    nerasporedjene kolicine. Zahtev se sme poslati samo ako je svako naoruzanje
+    rasporedjeno u celosti i ako svaka nova jedinica ima jedinstven naziv;
+    backend mora ponoviti istu validaciju i u jednoj transakciji kreirati nove
+    jedinice, preneti naoruzanje (uz spajanje sa identicnim stackovima) i
+    promeniti tip cvora u holding, tako da holding grupa nikada ne ostane sa
+    direktnim naoruzanjem. Jedinica bez naoruzanja moze se pretvoriti u holding
+    grupu i bez novih jedinica.
+    Pretvaranje holding grupe u jedinicu mora u modalu jasno prikazati posledice
+    (koliko komada naoruzanja se upija i koliko podcvorova se brise), a backend
+    mora u jednoj transakciji preneti celokupno naoruzanje iz podstabla u taj
+    cvor uz spajanje identicnih stackova, obrisati sve podcvorove i promeniti
+    tip cvora u jedinicu.
+

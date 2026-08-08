@@ -1,11 +1,17 @@
 import { all, run } from '../config/database.js';
 
-const MARKET_BOT_MAX_AGE_MONTHS = 20 * 12;
+const MARKET_BOT_MAX_AGE_MONTHS = 30 * 12;
 
 function normalizeMarketBotWeaponRow(row) {
   return {
     id: Number(row.id),
+    name: row.name,
     category: row.category,
+    attack: Number(row.attack ?? 0),
+    defense: Number(row.defense ?? 0),
+    health: Number(row.health ?? 0),
+    price: Number(row.price ?? 0),
+    soldCopies: Number(row.sold_copies ?? 0),
     listingSource: row.listing_source ?? 'manual',
     familyKey: row.bot_family_key ?? null,
     versionIndex: row.bot_version_index === null ? null : Number(row.bot_version_index),
@@ -26,6 +32,8 @@ async function withdrawStaleWeapons(simulationId, year, month) {
         withdrawal_reason = 'ai_bot_stale'
       WHERE simulation_id = ?
         AND is_withdrawn = 0
+        AND listing_source LIKE 'ai_bot%'
+        AND sold_copies = 0
         AND (((? - listed_year) * 12) + (? - COALESCE(listed_month, 1))) >= ?;
     `,
     [year, month, simulationId, year, month, MARKET_BOT_MAX_AGE_MONTHS]
@@ -38,7 +46,8 @@ async function listActiveMarketBotWeapons(simulationId) {
   const rows = await all(
     `
       SELECT
-        id, category, listing_source, bot_family_key, bot_version_index,
+        id, name, category, attack, defense, health, price, sold_copies,
+        listing_source, bot_family_key, bot_version_index,
         listed_year, listed_month, is_withdrawn
       FROM simulation_market_weapons
       WHERE simulation_id = ? AND is_withdrawn = 0
@@ -54,7 +63,8 @@ async function listMarketBotFamilyHistory(simulationId) {
   const rows = await all(
     `
       SELECT
-        id, category, listing_source, bot_family_key, bot_version_index,
+        id, name, category, attack, defense, health, price, sold_copies,
+        listing_source, bot_family_key, bot_version_index,
         listed_year, listed_month, is_withdrawn
       FROM simulation_market_weapons
       WHERE simulation_id = ?

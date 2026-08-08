@@ -1,0 +1,14 @@
+const notFoundMessages = new Set([
+  'Simulacija nije pronadjena.',
+  'Vojska nije pronadjena u ovoj simulaciji.',
+  'Drzava ove vojske nije pronadjena u simulaciji.',
+  'Grupa nije pronadjena u izabranoj vojsci.',
+  'Stack naoruzanja nije pronadjen u izabranoj vojsci.',
+  'Trazeno naoruzanje sa marketa nije pronadjeno.'
+]);
+
+function resolveStatusCode(message) {
+  return notFoundMessages.has(message) ? 404 : 400;
+}
+
+export { resolveStatusCode };

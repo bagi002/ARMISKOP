@@ -1,4 +1,6 @@
+import { useMemo } from 'react';
 import ArmyCommandBar from './ArmyCommandBar';
+import ArmyGroupConvertModal from './ArmyGroupConvertModal';
 import ArmyGroupEditorModal from './ArmyGroupEditorModal';
 import ArmyNodeDetailPanel from './ArmyNodeDetailPanel';
 import ArmyOrgChart from './ArmyOrgChart';
@@ -9,6 +11,7 @@ import ArmyWeaponTransferModal from './ArmyWeaponTransferModal';
 import SimulationSidebar from './SimulationSidebar';
 import useArmyCommandCenter from '../hooks/useArmyCommandCenter';
 import { createArmyWeaponStackDraft } from '../utils/simulationArmyDetailsUi';
+import { resolveGroupConversionContext } from '../utils/armyGroupConversionUi';
 
 function SimulationArmyDetailsView({
   army,
@@ -21,6 +24,8 @@ function SimulationArmyDetailsView({
   isWeaponModalOpen,
   transferStack,
   modernizeStack,
+  modernizationPresets,
+  conversionGroup,
   retireStack,
   modalError,
   isSaving,
@@ -30,16 +35,22 @@ function SimulationArmyDetailsView({
   onOpenCreateChild,
   onDeleteGroup,
   onOpenTransfer,
+  onOpenConvertGroup,
   onOpenModernize,
   onOpenRetire,
   onCloseModals,
   onGroupSubmit,
   onAddWeaponSubmit,
   onTransferSubmit,
+  onGroupConversionSubmit,
   onModernizeSubmit,
   onRetireSubmit
 }) {
   const commandCenter = useArmyCommandCenter(army);
+  const conversionContext = useMemo(
+    () => resolveGroupConversionContext(commandCenter.index, army.weaponStacks, conversionGroup),
+    [army.weaponStacks, commandCenter.index, conversionGroup]
+  );
   const holdingCount = army.groups.filter((group) => group.type === 'holding').length;
   const unitCount = army.groups.length - holdingCount;
   const defaultGroupName = groupNameById.get(army.defaultGroupId) ?? 'Rezerva';
@@ -70,6 +81,7 @@ function SimulationArmyDetailsView({
           onBuyWeapon={onOpenAddWeapon}
           onEditGroup={onOpenEditGroup}
           onCreateChild={onOpenCreateChild}
+          onConvertGroup={onOpenConvertGroup}
           onDeleteGroup={onDeleteGroup}
           onTransfer={onOpenTransfer}
           onModernize={onOpenModernize}
@@ -86,6 +98,16 @@ function SimulationArmyDetailsView({
         errorMessage={modalError}
         onClose={onCloseModals}
         onSubmit={onGroupSubmit}
+      />
+
+      <ArmyGroupConvertModal
+        isOpen={Boolean(conversionGroup)}
+        group={conversionGroup}
+        conversionContext={conversionContext}
+        isSaving={isSaving}
+        errorMessage={modalError}
+        onClose={onCloseModals}
+        onSubmit={onGroupConversionSubmit}
       />
 
       <ArmyWeaponStackModal
@@ -115,6 +137,7 @@ function SimulationArmyDetailsView({
         stack={modernizeStack}
         simulation={simulation}
         army={army}
+        modernizationPresets={modernizationPresets}
         isSaving={isSaving}
         errorMessage={modalError}
         onClose={onCloseModals}

@@ -1,0 +1,96 @@
+import { formatRoundedNumber } from '../utils/displayNumber';
+
+function ArmyGroupConvertUnitsEditor({ units, stacks, distributionSummary, isSaving, onUnitNameChange, onQuantityChange, onAddUnit, onRemoveUnit, onEvenDistribution }) {
+  return (
+    <div className="army-conversion-editor">
+      <div className="army-conversion-toolbar">
+        <button type="button" className="button ghost" onClick={onAddUnit} disabled={isSaving}>
+          Dodaj jedinicu
+        </button>
+        <button type="button" className="button ghost" onClick={onEvenDistribution} disabled={isSaving || units.length === 0}>
+          Ravnomerno rasporedi
+        </button>
+      </div>
+
+      <div className="army-conversion-units">
+        {units.map((unit, unitIndex) => (
+          <div className="army-conversion-unit" key={`conversion-unit-${unitIndex}`}>
+            <label>
+              Naziv nove jedinice #{unitIndex + 1}
+              <input
+                type="text"
+                value={unit.name}
+                onChange={(event) => onUnitNameChange(unitIndex, event.target.value)}
+                placeholder="Npr. 1. bataljon"
+                disabled={isSaving}
+              />
+            </label>
+            <button
+              type="button"
+              className="button secondary"
+              onClick={() => onRemoveUnit(unitIndex)}
+              disabled={isSaving || units.length <= 1}
+              title={units.length <= 1 ? 'Mora postojati bar jedna nova jedinica.' : 'Ukloni jedinicu iz nacrta'}
+            >
+              Ukloni
+            </button>
+          </div>
+        ))}
+      </div>
+
+      {stacks.length > 0 ? (
+        <div className="army-conversion-table-wrap">
+          <table className="army-conversion-table">
+            <thead>
+              <tr>
+                <th>Naoruzanje</th>
+                <th className="is-numeric">Ukupno</th>
+                {units.map((unit, unitIndex) => (
+                  <th key={`conversion-head-${unitIndex}`} className="is-numeric">
+                    {unit.name?.trim() || `Jedinica #${unitIndex + 1}`}
+                  </th>
+                ))}
+                <th className="is-numeric">Nerasporedjeno</th>
+              </tr>
+            </thead>
+            <tbody>
+              {stacks.map((stack) => {
+                const summary = distributionSummary.find((item) => item.stackId === stack.id);
+                const remainingQuantity = Number(summary?.remainingQuantity ?? 0);
+
+                return (
+                  <tr key={`conversion-stack-${stack.id}`}>
+                    <td>
+                      {stack.name} <span className="muted-text">(MOD {Number(stack.modernizationLevel ?? 0)}/3)</span>
+                    </td>
+                    <td className="is-numeric">{formatRoundedNumber(stack.quantity ?? 0)}</td>
+                    {units.map((unit, unitIndex) => (
+                      <td key={`conversion-cell-${stack.id}-${unitIndex}`} className="is-numeric">
+                        <input
+                          type="number"
+                          min={0}
+                          max={stack.quantity}
+                          step={1}
+                          value={unit.quantitiesByStackId?.[stack.id] ?? 0}
+                          onChange={(event) => onQuantityChange(unitIndex, stack.id, event.target.value)}
+                          disabled={isSaving}
+                        />
+                      </td>
+                    ))}
+                    <td className={remainingQuantity === 0 ? 'is-numeric form-message success' : 'is-numeric form-message error'}>
+                      {formatRoundedNumber(remainingQuantity)}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <p className="muted-text">Ova jedinica nema naoruzanje, pa nema ni raspodele.</p>
+      )}
+    </div>
+  );
+}
+
+export default ArmyGroupConvertUnitsEditor;

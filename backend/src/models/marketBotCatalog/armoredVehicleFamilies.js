@@ -75,7 +75,42 @@ const armoredVehicleFamilies = [
       { name: 'Patria XA-180', year: 1983 }, { name: 'Patria XA-203', year: 1990 },
       { name: 'Patria AMV', year: 2004 }, { name: 'Patria AMV XP', year: 2017 }
     ]
-  }
+  },
+  {
+    key: 'fv_series', profile: { attack: 0.01, defense: 0.03, health: 0.02 },
+    variants: [
+      { name: 'FV432 Trojan', year: 1963 }, { name: 'FV510 Vorior', year: 1988 },
+      { name: 'Ajaks', year: 2020 }, { name: 'Ajaks Mk 2', year: 2031 }
+    ]
+  },
+  {
+    key: 'yugo_apc', profile: { attack: 0.01, defense: 0.02, health: 0.02 },
+    variants: [
+      { name: 'M-60P', year: 1965 }, { name: 'BOV-VP', year: 1983 },
+      { name: 'BVP M-80A', year: 1985 }, { name: 'Lazar 3', year: 2017 }
+    ]
+  },
+  {
+    key: 'marder', profile: { attack: 0.03, defense: 0.04, health: 0.03 },
+    variants: [
+      { name: 'Marder 1A1', year: 1971 }, { name: 'Marder 1A3', year: 1989 },
+      { name: 'Puma IFV', year: 2015 }, { name: 'Puma S1', year: 2027 }
+    ]
+  },
+  {
+    key: 'chinese_apc', profile: { attack: 0.02, defense: 0.02, health: 0.03 },
+    variants: [
+      { name: 'Tip 63 transporter', year: 1963 }, { name: 'Tip 89 transporter', year: 1990 },
+      { name: 'ZBD-04', year: 2006 }, { name: 'ZBD-04A', year: 2015 }
+    ]
+  },
+  {
+    key: 'mrap', profile: { attack: -0.02, defense: 0.06, health: 0.03 },
+    variants: [
+      { name: 'Kasper MRAP', year: 1980 }, { name: 'RG-31 Nijala', year: 1996 },
+      { name: 'MaxxPro MRAP', year: 2007 }, { name: 'Oskoss M-ATV', year: 2013 }
+    ]
+  },
 ];
 
 export { armoredVehicleFamilies };

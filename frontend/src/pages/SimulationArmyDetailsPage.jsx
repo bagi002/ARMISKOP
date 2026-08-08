@@ -10,6 +10,7 @@ function SimulationArmyDetailsPage() {
     actionError,
     army,
     closeAllModals,
+    conversionGroup,
     deleteGroup,
     error,
     groupModal,
@@ -18,9 +19,11 @@ function SimulationArmyDetailsPage() {
     isSaving,
     isWeaponModalOpen,
     modalError,
+    modernizationPresets,
     modernizeStack,
     parentGroupOptions,
     retireStack,
+    setConversionGroup,
     setGroupModal,
     setIsWeaponModalOpen,
     setModalError,
@@ -29,6 +32,7 @@ function SimulationArmyDetailsPage() {
     setTransferStack,
     simulation,
     submitGroup,
+    submitGroupConversion,
     submitModernize,
     submitRetire,
     submitTransfer,
@@ -68,6 +72,8 @@ function SimulationArmyDetailsPage() {
       isWeaponModalOpen={isWeaponModalOpen}
       transferStack={transferStack}
       modernizeStack={modernizeStack}
+      modernizationPresets={modernizationPresets}
+      conversionGroup={conversionGroup}
       retireStack={retireStack}
       modalError={modalError}
       isSaving={isSaving}
@@ -110,6 +116,10 @@ function SimulationArmyDetailsPage() {
 
         await deleteGroup(group.id);
       }}
+      onOpenConvertGroup={(group) => {
+        setModalError('');
+        setConversionGroup(group);
+      }}
       onOpenTransfer={(stack) => {
         setModalError('');
         setTransferStack(stack);
@@ -126,6 +136,7 @@ function SimulationArmyDetailsPage() {
       onGroupSubmit={submitGroup}
       onAddWeaponSubmit={submitWeaponStack}
       onTransferSubmit={submitTransfer}
+      onGroupConversionSubmit={submitGroupConversion}
       onModernizeSubmit={submitModernize}
       onRetireSubmit={submitRetire}
     />

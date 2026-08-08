@@ -9,7 +9,7 @@ import {
   resolveNodeStackScope,
   resolveStructureSearchResult
 } from '../utils/armyCommandCenterUi';
-import { resolveHoldingDetailStacks } from '../utils/holdingWeaponDetailsUi';
+import { resolveAggregatedDetailStacks } from '../utils/holdingWeaponDetailsUi';
 
 function toggleIdInSet(previousIds, nodeId) {
   const nextIds = new Set(previousIds);
@@ -88,13 +88,7 @@ function useArmyCommandCenter(army) {
   const childGroups = useMemo(() => resolveNodeChildGroups(index, selectedNode), [index, selectedNode]);
   const nodeStacks = useMemo(() => resolveNodeStackScope(index, stacks, selectedNode), [index, selectedNode, stacks]);
 
-  const detailStacks = useMemo(() => {
-    if (selectedNode.type === 'unit') {
-      return nodeStacks;
-    }
-
-    return resolveHoldingDetailStacks(nodeStacks);
-  }, [nodeStacks, selectedNode.type]);
+  const detailStacks = useMemo(() => resolveAggregatedDetailStacks(nodeStacks), [nodeStacks]);
 
   const selectNode = (nodeId) => setSelectedNodeId(nodeId === ARMY_ROOT_NODE_ID ? ARMY_ROOT_NODE_ID : Number(nodeId));
 

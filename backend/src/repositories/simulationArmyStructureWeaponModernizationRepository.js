@@ -7,6 +7,7 @@ import {
   findStateBudgetInSimulation
 } from './simulationArmyStructureShared.js';
 import { resolveStackMergeSignature, upsertWeaponStackInGroup } from './simulationArmyStructureWriteHelpers.js';
+import { rememberWeaponModernizationPreset } from './simulationWeaponModernizationPresetRepository.js';
 
 const MAX_MODERNIZATION_LEVEL = 3;
 const MODERNIZATION_PERFORMANCE_FACTOR = 1.2;
@@ -68,16 +69,10 @@ async function modernizeSimulationArmyWeaponStack(simulationId, armyId, stackId,
     if (payload.quantity >= sourceQuantity) {
       await run(
         `
-          UPDATE simulation_army_weapon_stacks
-          SET
-            name = ?,
-            attack = ?,
-            defense = ?,
-            health = ?,
-            modernization_level = modernization_level + 1
+          DELETE FROM simulation_army_weapon_stacks
           WHERE id = ?;
         `,
-        [payload.name, modernizedSignature.attack, modernizedSignature.defense, modernizedSignature.health, stackId]
+        [stackId]
       );
     } else {
       await run(
@@ -88,15 +83,15 @@ async function modernizeSimulationArmyWeaponStack(simulationId, armyId, stackId,
         `,
         [payload.quantity, stackId]
       );
-
-      await upsertWeaponStackInGroup(
-        simulationId,
-        armyId,
-        Number(sourceStack.group_id),
-        modernizedSignature,
-        payload.quantity
-      );
     }
+
+    await upsertWeaponStackInGroup(
+      simulationId,
+      armyId,
+      Number(sourceStack.group_id),
+      modernizedSignature,
+      payload.quantity
+    );
 
     const budgetUpdateResult = await run(
       `
@@ -110,6 +105,12 @@ async function modernizeSimulationArmyWeaponStack(simulationId, armyId, stackId,
     if (Number(budgetUpdateResult.changes ?? 0) !== 1) {
       throw new Error('Drzava nema dovoljno budzeta za modernizaciju ovog naoruzanja.');
     }
+
+    await rememberWeaponModernizationPreset(simulationId, {
+      sourceName: sourceStack.name,
+      sourceModernizationLevel,
+      modernizedName: payload.name
+    });
 
     await run('COMMIT;');
   } catch (error) {

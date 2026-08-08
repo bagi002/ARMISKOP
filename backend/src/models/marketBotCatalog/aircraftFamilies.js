@@ -77,7 +77,42 @@ const aircraftFamilies = [
       { name: 'Jurofajter Tajfun serija 1', year: 2003 }, { name: 'Tajfun serija 2', year: 2008 },
       { name: 'Tajfun serija 3A', year: 2014 }, { name: 'Tajfun serija 4', year: 2027 }
     ]
-  }
+  },
+  {
+    key: 'century_jets', profile: { attack: 0.03, defense: -0.04, health: -0.03 },
+    variants: [
+      { name: 'F-84G Tanderdzet', year: 1952 }, { name: 'F-89 Skorpion', year: 1954 },
+      { name: 'F-101 Vudu', year: 1957 }, { name: 'F-105 Gromovnik', year: 1960 }
+    ]
+  },
+  {
+    key: 'sukhoi_strike', profile: { attack: 0.08, defense: -0.01, health: 0.03 },
+    variants: [
+      { name: 'Su-7B', year: 1959 }, { name: 'Su-17M', year: 1972 },
+      { name: 'Su-24M', year: 1983 }, { name: 'Su-34', year: 2014 }
+    ]
+  },
+  {
+    key: 'harrier', profile: { attack: 0.04, defense: 0.01, health: 0.01 },
+    variants: [
+      { name: 'Hoker Hanter F.6', year: 1956 }, { name: 'Herijer GR.1', year: 1969 },
+      { name: 'Si Herijer FRS.1', year: 1980 }, { name: 'Herijer II GR.9', year: 2003 }
+    ]
+  },
+  {
+    key: 'tornado', profile: { attack: 0.07, defense: 0.01, health: 0.02 },
+    variants: [
+      { name: 'Tornado IDS', year: 1979 }, { name: 'Tornado ADV', year: 1986 },
+      { name: 'Tornado GR4', year: 1998 }, { name: 'Tornado ECR', year: 2005 }
+    ]
+  },
+  {
+    key: 'yugo_jets', profile: { attack: 0.03, defense: -0.02, health: 0 },
+    variants: [
+      { name: 'G-2 Galeb', year: 1965 }, { name: 'J-21 Jastreb', year: 1968 },
+      { name: 'J-22 Orao', year: 1978 }, { name: 'G-4 Super Galeb', year: 1983 }
+    ]
+  },
 ];
 
 export { aircraftFamilies };

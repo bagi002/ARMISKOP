@@ -188,7 +188,7 @@
 
 - id: REQ-013
   name: Stranica konkretne vojske
-  status: Finished
+  status: In Review
   description: >
     Na stranici konkretne vojske igrac treba iamti mogucnost da viid organizaciju te vojske i njenu strukturu
     Vojska se satoji od jedinica koje mogu biti grupisane a grupe dodatno grupiane 

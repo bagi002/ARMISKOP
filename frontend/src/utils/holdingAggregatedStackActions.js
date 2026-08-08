@@ -55,7 +55,7 @@ function resolveStackSplitPlan(sourceStacks, requestedQuantity, excludedGroupIds
   }
 
   if (remaining > 0 || plan.length === 0) {
-    throw new Error('Trazeni iznos nije moguce izvrsiti iz izabranog holding podstabla.');
+    throw new Error('Trazeni iznos nije moguce izvrsiti iz izabranog objedinjenog reda naoruzanja.');
   }
 
   return plan;

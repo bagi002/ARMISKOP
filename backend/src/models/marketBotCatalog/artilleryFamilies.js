@@ -68,7 +68,42 @@ const artilleryFamilies = [
       { name: 'ShKH vz. 77 DANA', year: 1981 }, { name: 'DANA M2', year: 1998 },
       { name: 'Zuzana 2', year: 2009 }, { name: 'DITA 155', year: 2023 }
     ]
-  }
+  },
+  {
+    key: 'british_towed', profile: { attack: 0.04, defense: -0.05, health: -0.02 },
+    variants: [
+      { name: 'QF 25 funti', year: 1940 }, { name: 'L118 laki top', year: 1976 },
+      { name: 'AS-90 Braunica', year: 1993 }, { name: 'AS-90 Braunica Mk 2', year: 2020 }
+    ]
+  },
+  {
+    key: 'chinese_sph', profile: { attack: 0.06, defense: 0, health: 0.02 },
+    variants: [
+      { name: 'Tip 59-1 top 130 mm', year: 1959 }, { name: 'Tip 83 haubica', year: 1984 },
+      { name: 'PLZ-05 haubica', year: 2008 }, { name: 'PCL-181 haubica', year: 2019 }
+    ]
+  },
+  {
+    key: 'mortar_systems', profile: { attack: 0.05, defense: -0.05, health: -0.05 },
+    variants: [
+      { name: 'M2 minobacac 107 mm', year: 1942 }, { name: 'M-75 minobacac 120 mm', year: 1975 },
+      { name: '2S9 Nona-S', year: 1981 }, { name: 'NEMO 120 mm', year: 2006 }
+    ]
+  },
+  {
+    key: 'yugo_artillery', profile: { attack: 0.06, defense: -0.02, health: 0.01 },
+    variants: [
+      { name: 'M-56 haubica 105 mm', year: 1956 }, { name: 'M-77 Oganj', year: 1977 },
+      { name: 'M-87 Orkan', year: 1990 }, { name: 'Nora B-52', year: 2005 }
+    ]
+  },
+  {
+    key: 'coastal_guns', profile: { attack: 0.08, defense: -0.03, health: 0.01 },
+    variants: [
+      { name: 'Obalski top 152 mm', year: 1948 }, { name: 'S-2 Sopka', year: 1958 },
+      { name: '4K51 Rubez', year: 1978 }, { name: '3K60 Bal-E', year: 2008 }
+    ]
+  },
 ];
 
 export { artilleryFamilies };

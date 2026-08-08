@@ -1,0 +1,61 @@
+.army-conversion-card {
+  width: min(1080px, calc(100% - 1rem));
+}
+
+.army-conversion-editor {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.army-conversion-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.army-conversion-units {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.army-conversion-unit {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.6rem;
+  align-items: end;
+}
+
+.army-conversion-table-wrap {
+  overflow-x: auto;
+  border: 1px solid rgba(88, 133, 110, 0.4);
+  border-radius: 0.6rem;
+}
+
+.army-conversion-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 32rem;
+}
+
+.army-conversion-table th,
+.army-conversion-table td {
+  padding: 0.45rem 0.6rem;
+  border-bottom: 1px solid rgba(88, 133, 110, 0.25);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.army-conversion-table th.is-numeric,
+.army-conversion-table td.is-numeric {
+  text-align: right;
+}
+
+.army-conversion-table tbody tr:last-child th,
+.army-conversion-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.army-conversion-table input[type='number'] {
+  width: 6rem;
+  text-align: right;
+}

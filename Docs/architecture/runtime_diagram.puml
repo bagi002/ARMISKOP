@@ -16,6 +16,8 @@ participant "Army Group Modal" as ArmyGroupModal
 participant "Army Weapon Modal" as ArmyWeaponModal
 participant "Army Transfer Modal" as ArmyTransferModal
 participant "Army Modernize Modal" as ArmyModernizeModal
+participant "Army Group Convert Modal" as ArmyGroupConvertModal
+participant "Weapon Modernization Preset Service" as ModernizationPresetService
 participant "Army Retire Modal" as ArmyRetireModal
 participant "Simulation Market Page" as MarketPage
 participant "Market Weapon Modal" as MarketModal
@@ -35,6 +37,7 @@ participant "Simulation Market Repository" as MarketRepository
 participant "Simulation Market Bot Service" as MarketBotService
 participant "Simulation Market Bot Repository" as MarketBotRepository
 participant "Simulation Market Bot Maintenance Repository" as MarketBotMaintenanceRepository
+participant "Simulation Market Bot Performance" as MarketBotPerformance
 participant "Market Bot Learning Repository" as MarketBotLearningRepository
 participant "Market Bot Weapon Repository" as MarketBotWeaponRepository
 participant "Market Bot Catalog Registry" as MarketBotCatalog
@@ -113,19 +116,21 @@ TurnRepository -> MarketBotMaintenanceRepository: runSimulationMarketBot(simulat
 MarketBotMaintenanceRepository -> MarketBotRepository: getSimulationMarketBotSnapshot(simulationId)
 MarketBotRepository -> DB: SELECT market_bot_settings
 alt AI market bot je ukljucen
-  MarketBotMaintenanceRepository -> MarketBotWeaponRepository: Povuci stavke stare >=20 godina i visak iznad 5 po kategoriji
+  MarketBotMaintenanceRepository -> MarketBotWeaponRepository: Povuci samo bot stavke starije od 30 godina koje nikada nisu prodate i visak iznad tvrde granice od 10 po kategoriji
   MarketBotWeaponRepository -> DB: UPDATE market stavki sa AI razlogom povlacenja
   MarketBotMaintenanceRepository -> MarketBotWeaponRepository: Ucitaj aktivne stavke i istoriju bot porodica
   MarketBotMaintenanceRepository -> MarketBotLearningRepository: Ucitaj trajno naucene rucne modele ove simulacije
   MarketBotLearningRepository -> DB: SELECT simulation_market_bot_learned_weapons
   MarketBotMaintenanceRepository -> MarketBotCatalog: Izaberi razlicite realno inspirisane porodice/verzije dostupne u in-game godini
-  MarketBotMaintenanceRepository -> MarketBotWeaponRepository: Odmah popuni kategorije koje imaju manje od 2 aktivne stavke
-  alt Proslo je >=6 meseci od poslednjeg redovnog izdanja
+  MarketBotMaintenanceRepository -> MarketBotWeaponRepository: Odmah popuni kategorije koje imaju manje od 3 aktivne stavke
+  alt Proslo je >=3 meseca od poslednjeg redovnog izdanja (do 2 izdanja dok je kategorija ispod cilja od 6)
     MarketBotMaintenanceRepository -> MarketBotLearningModel: Prvo proveri nauceni model ciji je naslednik dospeo nakon >=24 meseca
     MarketBotLearningModel --> MarketBotMaintenanceRepository: Naslednik sa verzionisanim nazivom, unapredjenim statovima i sacuvanim odnosom cena/poen
     MarketBotMaintenanceRepository -> MarketBotCatalog: Ako nema dospelog naucenog modela, proveri porodicni upgrade pa novu porodicu
     MarketBotCatalog --> MarketBotMaintenanceRepository: Upgrade plan ili nova porodica najmanje zastupljene kategorije
-    MarketBotMaintenanceRepository -> MarketBotWeaponRepository: Povuci prethodnu verziju/visak i INSERT novo izdanje sa source/family/version metapodacima
+      MarketBotMaintenanceRepository -> MarketBotPerformance: Od meke granice od 8 stavki izaberi najslabiju bot stavku (bez prodaje i nekonkurentnu)
+    MarketBotPerformance --> MarketBotMaintenanceRepository: Kandidat za povlacenje ili nema kandidata (kategorija sme da naraste do 10)
+    MarketBotMaintenanceRepository -> MarketBotWeaponRepository: Povuci prethodnu verziju/najslabiju stavku i INSERT novo izdanje sa source/family/version metapodacima
     MarketBotMaintenanceRepository -> MarketBotLearningRepository: Ako je objavljen nauceni naslednik, uvecaj use_count i sacuvaj datum upotrebe
   else Release cooldown jos traje
     MarketBotMaintenanceRepository -> MarketBotMaintenanceRepository: Bez redovnog novog izdanja u ovom potezu
@@ -266,8 +271,9 @@ User -> ArmyDetailsPage: Klik na karticu cvora u org-chart dijagramu
 ArmyDetailsPage --> User: Lokalna promena panela naoruzanja bez dodatnog API poziva (u jednom trenutku je prikazan detalj samo jednog cvora)
 ArmyDetailsPage --> User: Breadcrumb putanja, statistika cvora (ukupno/direktno/poeni/podcvorovi) i akcije nad izabranim cvorom
 ArmyDetailsPage --> User: Za holding i korenski cvor isti tip naoruzanja iz vise jedinica prikazuje se kao jedan zbirni red tabele
+ArmyDetailsPage --> User: I u cvoru tipa jedinica stackovi sa identicnim nazivom, karakteristikama, godinom i nivoom modernizacije prikazuju se kao jedan zbirni red
 ArmyDetailsPage --> User: U redu tipa prikazuju se poeni po jednoj jedinici i zbir poena tog tipa za posmatrani cvor (obe vrednosti zaokruzene na ceo broj)
-ArmyDetailsPage --> User: Akcije (Prebaci/Modernizuj/Povuci) ostaju dostupne i na zbirnom redu holdinga
+ArmyDetailsPage --> User: Akcije (Prebaci/Modernizuj/Povuci) ostaju dostupne i na zbirnom redu (holding podstablo ili identicni stackovi iste jedinice)
 
 User -> ArmyDetailsPage: Hover ili fokus kartice cvora u dijagramu
 ArmyDetailsPage --> User: Lokalni prikaz kolicina po 6 kategorija za taj cvor bez opterecenja glavnog prikaza
@@ -359,9 +365,43 @@ ArmyStructureService --> Backend: Detalji vojske
 Backend --> ApiClient: 200 OK + data
 ApiClient --> ArmyDetailsPage: Azuriran prikaz
 
+User -> ArmyDetailsPage: Klik na "Pretvori u holding" na izabranoj jedinici
+ArmyDetailsPage -> ArmyGroupConvertModal: Otvaranje modala za promenu tipa cvora
+User -> ArmyGroupConvertModal: Definise nove jedinice i rasporedjuje naoruzanje (ravnomerno ili rucno)
+ArmyGroupConvertModal -> ArmyGroupConvertModal: Blokira slanje dok svako naoruzanje nije rasporedjeno u celosti i nazivi nisu jedinstveni
+ArmyGroupConvertModal -> ApiClient: convertSimulationArmyGroupType(targetType: holding, units)
+ApiClient -> Backend: POST /api/simulations/{id}/armies/{armyId}/groups/{groupId}/convert
+Backend -> ArmyStructureService: convertSimulationArmyGroupTypeRecord(...)
+ArmyStructureService -> DB: TRANSAKCIJA: INSERT novih jedinica + prenos stackova (uz spajanje identicnih) + DELETE direktnih stackova + UPDATE group_type = holding
+DB --> ArmyStructureService: Azurirana struktura vojske
+ArmyStructureService --> Backend: Detalji vojske
+Backend --> ApiClient: 200 OK + data
+ApiClient --> ArmyDetailsPage: Cvor je sada holding grupa sa novim jedinicama
+
+User -> ArmyDetailsPage: Klik na "Pretvori u jedinicu" na izabranoj holding grupi
+ArmyDetailsPage -> ArmyGroupConvertModal: Prikaz posledica (koliko naoruzanja se upija i koliko podcvorova se brise)
+User -> ArmyGroupConvertModal: Potvrda konverzije
+ArmyGroupConvertModal -> ApiClient: convertSimulationArmyGroupType(targetType: unit)
+ApiClient -> Backend: POST /api/simulations/{id}/armies/{armyId}/groups/{groupId}/convert
+Backend -> ArmyStructureService: convertSimulationArmyGroupTypeRecord(...)
+ArmyStructureService -> DB: TRANSAKCIJA: prenos svih stackova podstabla u cvor (uz spajanje identicnih) + DELETE podcvorova + UPDATE group_type = unit
+DB --> ArmyStructureService: Azurirana struktura vojske
+ArmyStructureService --> Backend: Detalji vojske
+Backend --> ApiClient: 200 OK + data
+ApiClient --> ArmyDetailsPage: Cvor je sada jedinica sa upijenim naoruzanjem
+
 User -> ArmyDetailsPage: Klik na "Modernizuj" u redu tabele naoruzanja
-ArmyDetailsPage -> ArmyModernizeModal: Otvaranje modala za modernizaciju
-User -> ArmyModernizeModal: Unosi novi naziv (default stari) i bira kolicinu za modernizaciju (do nivoa 3)
+ArmyDetailsPage -> ApiClient: fetchSimulationWeaponModernizationPresets(simulationId)
+ApiClient -> Backend: GET /api/simulations/{id}/weapon-modernization-presets
+Backend -> ModernizationPresetService: listWeaponModernizationPresetRecords(...)
+ModernizationPresetService -> DB: SELECT zapamcenih veza (izvorno -> modernizovano) + izvedene veze iz postojecih stackova (isti market_weapon_id, nivo+1)
+DB --> ModernizationPresetService: Predlozi sortirani od poslednje koriscenog
+ModernizationPresetService --> Backend: Lista predloga
+Backend --> ApiClient: 200 OK + data
+ApiClient --> ArmyDetailsPage: Predlozi modernizacije za simulaciju
+ArmyDetailsPage -> ArmyModernizeModal: Otvaranje modala za modernizaciju + predlozi
+ArmyModernizeModal --> User: Padajuca lista predloga za isti naziv i nivo (uz opciju rucnog unosa), polje naziva popunjeno poslednjim predlogom ili starim nazivom
+User -> ArmyModernizeModal: Bira predlozenu modernizaciju ili unosi novi naziv i bira kolicinu za modernizaciju (do nivoa 3)
 ArmyModernizeModal --> User: Za holding agregat ukupna cena se racuna kao zbir po izvornim source stackovima
 ArmyModernizeModal -> ArmyDetailsPage: Potvrda modernizacije
 ArmyDetailsPage -> ArmyDetailsPage: Pre slanja validira ukupan trosak modernizacije u odnosu na budzet drzave
@@ -371,11 +411,13 @@ Backend -> ArmyStructureService: modernizeSimulationArmyWeaponStackRecord(...)
 ArmyStructureService -> DB: VALIDACIJA nivoa modernizacije stacka i budzeta drzave
 ArmyStructureService -> DB: UPDATE stacka ili SPLIT stacka + upsert modernizovanog dela (novo ime +20% ATK/DEF/HELTH)
 ArmyStructureService -> DB: UPDATE simulation_states.starting_budget (umanjenje 30% originalne cene po modernizovanoj jedinici)
+ArmyStructureService -> DB: UPSERT simulation_weapon_modernization_presets (izvorni naziv + nivo -> novi naziv, uvecanje brojaca upotrebe)
 ArmyStructureService -> DB: SELECT army + groups + weapon stacks
 DB --> ArmyStructureService: Azurirana struktura vojske
 ArmyStructureService --> Backend: Detalji vojske
 Backend --> ApiClient: 200 OK + data
 ApiClient --> ArmyDetailsPage: Azuriran prikaz + osvezen budzet drzave
+ArmyDetailsPage -> ApiClient: Osvezavanje predloga modernizacije nakon uspesne akcije
 
 User -> ArmyDetailsPage: Klik na "Povuci" u redu tabele naoruzanja
 ArmyDetailsPage -> ArmyRetireModal: Otvaranje retire modala

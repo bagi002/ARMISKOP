@@ -119,18 +119,49 @@ class UseHoldingDistributionDraftHook {
 
 class SimulationArmyMutationHandlers {
   +submitGroup(draft)
+  +submitGroupConversion(payload)
   +deleteGroup(groupId)
   +submitWeaponStack(draft)
   +submitTransfer(draft)
   +submitModernize(draft)
   +submitRetire(draft)
   +resolveArmyOwnerBudget()
+  -refreshModernizationPresets()
+}
+
+class UseWeaponModernizationPresetsHook {
+  +loadModernizationPresets()
+  +refreshModernizationPresets()
 }
 
 class ArmyGroupEditorModal {
   +renderCreateForm()
   +renderEditForm()
   +submitGroupDraft()
+}
+
+class ArmyGroupConvertModal {
+  +renderUnitToHoldingForm()
+  +renderHoldingToUnitWarning()
+  +handleUnitNameChange(unitIndex, name)
+  +handleQuantityChange(unitIndex, stackId, value)
+  +handleEvenDistribution()
+  +submitConversionDraft()
+}
+
+class ArmyGroupConvertUnitsEditor {
+  +renderNewUnitRows()
+  +renderDistributionTable()
+  +renderRemainingQuantity()
+}
+
+class ArmyGroupConversionUiUtils {
+  +resolveGroupConversionContext(index, stacks, group)
+  +createGroupConversionDraft(nodeName)
+  +applyEvenConversionDistribution(units, stacks)
+  +resolveConversionDistributionSummary(units, stacks)
+  +validateGroupConversionDraft(units, stacks)
+  +buildGroupConversionPayload(units)
 }
 
 class ArmyWeaponStackModal {
@@ -154,8 +185,16 @@ class ArmyWeaponTransferModal {
 class ArmyWeaponModernizeModal {
   +renderModernizeForm()
   +renderModernizedWeaponNameField()
+  +resolveModernizationSuggestionsForStack()
+  +prefillLastUsedModernizedName()
   +resolveModernizationCostFromSplitPlan()
   +submitModernizeDraft()
+}
+
+class ArmyWeaponModernizeNameField {
+  +renderModernizationSuggestionSelect()
+  +renderManualNameInput()
+  +handleSuggestionChange(event)
 }
 
 class ArmyPurchaseDetailsPreview {
@@ -209,6 +248,7 @@ class ArmyNodeDetailHeader {
   +renderBreadcrumb()
   +renderNodeStats()
   +renderNodeActions()
+  +renderGroupTypeConversionAction()
   +resolveDeleteRestriction()
 }
 
@@ -227,7 +267,7 @@ class ArmyWeaponStackRow {
 }
 
 class HoldingWeaponDetailsUi {
-  +resolveHoldingDetailStacks(stacks)
+  +resolveAggregatedDetailStacks(stacks)
   +resolveHoldingStackAggregationKey(stack)
   +resolveFiniteNumber(value)
   +buildHoldingDisplayStack(bucket, key)
@@ -488,6 +528,7 @@ class ArmyStructureApi {
   +transferSimulationArmyWeaponStack(simulationId, armyId, stackId, payload)
   +modernizeSimulationArmyWeaponStack(simulationId, armyId, stackId, payload)
   +retireSimulationArmyWeaponStack(simulationId, armyId, stackId, payload)
+  +fetchSimulationWeaponModernizationPresets(simulationId)
 }
 
 class SimulationController {
@@ -512,13 +553,31 @@ class SimulationStateBudgetTransferController {
 class SimulationArmyController {
   +createArmy(req, res)
   +getArmy(req, res)
-  +createArmyGroup(req, res)
-  +updateArmyGroup(req, res)
-  +deleteArmyGroup(req, res)
   +createArmyWeaponStack(req, res)
   +transferArmyWeaponStack(req, res)
   +modernizeArmyWeaponStack(req, res)
   +retireArmyWeaponStack(req, res)
+}
+
+class SimulationArmyGroupController {
+  +createArmyGroup(req, res)
+  +updateArmyGroup(req, res)
+  +deleteArmyGroup(req, res)
+  +convertArmyGroupType(req, res)
+}
+
+class SimulationArmyControllerShared {
+  +resolveStatusCode(message)
+}
+
+class SimulationArmyGroupConversionValidation {
+  +normalizeConvertArmyGroupPayload(payload)
+  -normalizeConversionUnits(units)
+  -normalizeUnitStackAllocations(stacks, unitLabel)
+}
+
+class SimulationWeaponModernizationPresetController {
+  +listWeaponModernizationPresets(req, res)
   -resolveStatusCode(message)
 }
 
@@ -604,6 +663,7 @@ class SimulationArmyService {
 }
 
 class SimulationArmyStructureService {
+  +convertSimulationArmyGroupTypeRecord(simulationIdValue, armyIdValue, groupIdValue, payload)
   +createSimulationArmyGroupRecord(simulationIdValue, armyIdValue, payload)
   +updateSimulationArmyGroupRecord(simulationIdValue, armyIdValue, groupIdValue, payload)
   +deleteSimulationArmyGroupRecord(simulationIdValue, armyIdValue, groupIdValue)
@@ -611,6 +671,12 @@ class SimulationArmyStructureService {
   +transferSimulationArmyWeaponStackRecord(simulationIdValue, armyIdValue, stackIdValue, payload)
   +modernizeSimulationArmyWeaponStackRecord(simulationIdValue, armyIdValue, stackIdValue, payload)
   +retireSimulationArmyWeaponStackRecord(simulationIdValue, armyIdValue, stackIdValue, payload)
+}
+
+class SimulationWeaponModernizationPresetService {
+  +listWeaponModernizationPresetRecords(simulationIdValue, query)
+  -normalizeSourceNameFilter(value)
+  -normalizeModernizationLevelFilter(value)
 }
 
 class SimulationMarketService {
@@ -688,6 +754,18 @@ class SimulationArmyStructureGroupRepository {
   +deleteSimulationArmyGroup(simulationId, armyId, groupId)
 }
 
+class SimulationArmyStructureGroupConversionRepository {
+  +convertSimulationArmyGroupType(simulationId, armyId, groupId, payload)
+  -convertUnitToHoldingGroup(simulationId, armyId, groupRow, payload)
+  -convertHoldingToUnitGroup(simulationId, armyId, groupRow)
+  -ensureFullStackDistribution(groupStackRows, units)
+}
+
+class SimulationArmyStructureGroupTree {
+  +resolveChildGroupRowsByParent(groupRows)
+  +resolveDescendantGroupIds(groupRows, groupId)
+}
+
 class SimulationArmyStructureWeaponRepository {
   +createSimulationArmyWeaponStack(simulationId, armyId, payload)
   +transferSimulationArmyWeaponStack(simulationId, armyId, stackId, payload)
@@ -707,6 +785,12 @@ class SimulationArmyStructureWeaponMovementRepository {
 
 class SimulationArmyStructureWeaponModernizationRepository {
   +modernizeSimulationArmyWeaponStack(simulationId, armyId, stackId, payload)
+  -resolveModernizedStackSignature(sourceStack, modernizedName)
+}
+
+class SimulationWeaponModernizationPresetRepository {
+  +rememberWeaponModernizationPreset(simulationId, preset)
+  +listWeaponModernizationPresets(simulationId, filters)
 }
 
 class SimulationArmyStructureDistributionRepository {
@@ -758,6 +842,20 @@ class SimulationMarketBotMaintenanceRepository {
   -fillCategoryMinimums(context)
   -resolveRegularRelease(context)
   -isReleaseDue(lastRelease, currentDate)
+}
+
+class SimulationMarketBotPerformance {
+  +resolveWeaponPointsValue(weapon)
+  +resolveValuePerPrice(weapon)
+  +resolveCategoryBenchmark(categoryWeapons)
+  +isCompetitiveWeapon(weapon, benchmark)
+  +isProtectedWeapon(weapon, benchmark)
+  +selectWeakestBotWeapon(categoryWeapons, context, options)
+}
+
+class SimulationMarketBotCapacity {
+  +ensureCategoryCapacity(context, category, reason)
+  +trimCategoryExcess(context)
 }
 
 class SimulationMarketBotReleasePlanner {
@@ -1004,6 +1102,9 @@ SimulationStatesPage --> SimulationStatesView
 SimulationArmiesPage --> SimulationArmiesView
 SimulationArmyDetailsPage --> UseSimulationArmyDetailsHook
 UseSimulationArmyDetailsHook --> SimulationArmyMutationHandlers
+UseSimulationArmyDetailsHook --> UseWeaponModernizationPresetsHook
+UseWeaponModernizationPresetsHook --> ArmyStructureApi
+SimulationArmyMutationHandlers --> UseWeaponModernizationPresetsHook
 SimulationArmyDetailsPage --> SimulationArmyDetailsView
 SimulationMarketPage --> SimulationMarketView
 SimulationMarketPage --> UseSimulationMarketBotHook
@@ -1028,6 +1129,10 @@ ArmyNodeDetailHeader --> ArmyCommandCenterUiUtils
 UseArmyStackTableViewHook --> ArmyWeaponStackPresentationUiUtils
 ArmyWeaponStackRow --> ArmyWeaponStackPresentationUiUtils
 SimulationArmyDetailsView --> ArmyGroupEditorModal
+SimulationArmyDetailsView --> ArmyGroupConvertModal
+ArmyGroupConvertModal --> ArmyGroupConvertUnitsEditor
+ArmyGroupConvertModal --> ArmyGroupConversionUiUtils
+SimulationArmyDetailsView --> ArmyGroupConversionUiUtils
 SimulationArmyDetailsView --> ArmyWeaponStackModal
 SimulationArmyDetailsView --> ArmyWeaponTransferModal
 SimulationArmyDetailsView --> ArmyWeaponModernizeModal
@@ -1036,6 +1141,8 @@ ArmyWeaponStackModal --> ArmyPurchaseDetailsPreview
 ArmyPurchaseDetailsPreview --> ArmyHoldingDistributionPreview
 ArmyWeaponTransferModal --> ArmyHoldingDistributionPreview
 ArmyWeaponModernizeModal --> HoldingAggregatedStackActions
+ArmyWeaponModernizeModal --> ArmyWeaponModernizeNameField
+ArmyWeaponModernizeModal --> WeaponModernizationPresetUiUtils
 SimulationStatesView --> SimulationSidebar
 SimulationArmiesView --> SimulationSidebar
 SimulationMarketView --> SimulationSidebar
@@ -1107,6 +1214,10 @@ SimulationStateController --> SimulationStateService
 SimulationStateBudgetTransferController --> SimulationStateBudgetTransferService
 SimulationArmyController --> SimulationArmyService
 SimulationArmyController --> SimulationArmyStructureService
+ArmyStructureApi --> SimulationArmyGroupController
+SimulationArmyGroupController --> SimulationArmyStructureService
+SimulationArmyGroupController --> SimulationArmyControllerShared
+SimulationArmyController --> SimulationArmyControllerShared
 SimulationMarketController --> SimulationMarketService
 SimulationMarketController --> SimulationMarketBotService
 SimulationUnController --> SimulationUnService
@@ -1118,7 +1229,16 @@ SimulationStateBudgetTransferService --> SimulationStateBudgetTransferRepository
 SimulationArmyService --> SimulationArmyRepository
 SimulationArmyStructureService --> SimulationArmyStructureReadRepository
 SimulationArmyStructureService --> SimulationArmyStructureGroupRepository
+SimulationArmyStructureService --> SimulationArmyStructureGroupConversionRepository
+SimulationArmyStructureService --> SimulationArmyGroupConversionValidation
+SimulationArmyStructureGroupConversionRepository --> SimulationArmyStructureGroupTree
+SimulationArmyStructureGroupConversionRepository --> SimulationArmyStructureWriteHelpers
+SimulationArmyStructureGroupConversionRepository --> SimulationArmyStructureSharedRepository
+SimulationArmyStructureGroupRepository --> SimulationArmyStructureGroupTree
 SimulationArmyStructureService --> SimulationArmyStructureWeaponRepository
+SimulationWeaponModernizationPresetService --> SimulationWeaponModernizationPresetRepository
+SimulationWeaponModernizationPresetService --> SimulationArmyStructureSharedRepository
+SimulationWeaponModernizationPresetService --> WeaponModernizationPresetModel
 SimulationUnService --> SimulationUnMembershipRepository
 SimulationUnService --> SimulationUnResolutionRepository
 SimulationUnService --> SimulationUnBudgetRepository
@@ -1140,6 +1260,9 @@ SimulationMarketBotMaintenanceRepository --> SimulationMarketBotLearningReposito
 SimulationMarketBotMaintenanceRepository --> MarketBotCatalogModel
 SimulationMarketBotMaintenanceRepository --> SimulationMarketBotWeaponRepository
 SimulationMarketBotMaintenanceRepository --> SimulationMarketBotReleasePlanner
+SimulationMarketBotMaintenanceRepository --> SimulationMarketBotCapacity
+SimulationMarketBotCapacity --> SimulationMarketBotPerformance
+SimulationMarketBotReleasePlanner --> SimulationMarketBotPerformance
 SimulationMarketBotReleasePlanner --> MarketBotCatalogModel
 SimulationMarketBotReleasePlanner --> MarketBotLearningModel
 SimulationRepository --> SimulationModel
@@ -1183,6 +1306,9 @@ SimulationArmyStructureWeaponMovementRepository --> SimulationArmyStructureWrite
 SimulationArmyStructureWeaponMovementRepository --> SimulationArmyStructureReadRepository
 SimulationArmyStructureWeaponModernizationRepository --> SimulationArmyStructureSharedRepository
 SimulationArmyStructureWeaponModernizationRepository --> SimulationArmyStructureWriteHelpers
+SimulationArmyStructureWeaponModernizationRepository --> SimulationWeaponModernizationPresetRepository
+SimulationWeaponModernizationPresetRepository --> WeaponModernizationPresetModel
+SimulationWeaponModernizationPresetRepository --> Database
 SimulationArmyStructureWeaponModernizationRepository --> SimulationArmyStructureReadRepository
 SimulationUnTaxRepository --> SimulationUnPolicyReadRepository
 SimulationUnBudgetRepository --> SimulationArmyRepository

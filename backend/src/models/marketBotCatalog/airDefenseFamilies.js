@@ -76,7 +76,42 @@ const airDefenseFamilies = [
       { name: 'Gvozdena kupola blok I', year: 2011 }, { name: 'Gvozdena kupola blok II', year: 2015 },
       { name: 'Pokretna Gvozdena kupola', year: 2021 }, { name: 'Gvozdena kupola blok III', year: 2028 }
     ]
-  }
+  },
+  {
+    key: 'spaag', profile: { attack: 0.05, defense: 0, health: -0.01 },
+    variants: [
+      { name: 'ZSU-57-2', year: 1957 }, { name: 'ZSU-23-4 Silka', year: 1965 },
+      { name: 'M53/59 Praga', year: 1972 }, { name: 'Gepard 1A2', year: 1980 }
+    ]
+  },
+  {
+    key: 'crotale', profile: { attack: 0.04, defense: 0.02, health: -0.02 },
+    variants: [
+      { name: 'Krotal R440', year: 1971 }, { name: 'Krotal NG', year: 1990 },
+      { name: 'VL MICA', year: 2005 }, { name: 'VL MICA NG', year: 2024 }
+    ]
+  },
+  {
+    key: 'rapier', profile: { attack: 0.03, defense: 0.03, health: -0.01 },
+    variants: [
+      { name: 'Bladhaund Mk 1', year: 1958 }, { name: 'Rapira', year: 1971 },
+      { name: 'Rapira FSC', year: 1996 }, { name: 'Nebeska Sablja', year: 2021 }
+    ]
+  },
+  {
+    key: 'manpads', profile: { attack: 0.06, defense: -0.06, health: -0.06 },
+    variants: [
+      { name: 'Strela-2', year: 1968 }, { name: 'Strela-2M', year: 1971 },
+      { name: 'Igla-1', year: 1981 }, { name: 'Verba 9K333', year: 2015 }
+    ]
+  },
+  {
+    key: 'sea_sparrow', profile: { attack: 0.05, defense: 0.03, health: 0 },
+    variants: [
+      { name: 'RIM-7 Morski vrabac', year: 1976 }, { name: 'RIM-116 RAM', year: 1993 },
+      { name: 'RIM-162 ESSM', year: 2004 }, { name: 'ESSM Blok 2', year: 2020 }
+    ]
+  },
 ];
 
 export { airDefenseFamilies };

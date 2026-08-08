@@ -26,9 +26,12 @@ node "Frontend (React SPA)" as Frontend {
   component "Army Weapon Stack Table\n(sortabilna tabela tipova naoruzanja sa sticky zaglavljem i desno poravnatim brojcanim kolonama)" as ArmyWeaponStackTable
   component "Army Weapon Stack Row\n(naziv + MOD pips + lokacija + kolicina sa indikatorom udela + ATK/DEF/HELTH + poeni po jedinici (zaokruzeni) + ukupni poeni (zaokruzeni) + godina + akcije prebaci/modernizuj/povuci)" as ArmyWeaponStackRow
   component "Army Group Modal\n(create + edit parent + brisanje pravila)" as ArmyGroupModal
+  component "Army Group Convert Modal\n(jedinica -> holding: nove jedinice + raspodela naoruzanja; holding -> jedinica: upijanje podstabla uz potvrdu)" as ArmyGroupConvertModal
+  component "Army Group Conversion UI Utility\n(nacrt novih jedinica + ravnomerna raspodela + kontrola nerasporedjene kolicine + payload konverzije)" as ArmyGroupConversionUiUtils
   component "Army Weapon Modal\n(kupovina sa marketa + izbor kategorije + izbor sortiranja + filtrirana lista naoruzanja + pregled rezultata u tabeli + auto godina + prikaz budzeta drzave + default ravnomerna raspodela + rucna raspodela za holding)" as ArmyWeaponModal
   component "Army Transfer Modal\n(prebacivanje stacka + default ravnomerna raspodela + rucna raspodela za holding)" as ArmyTransferModal
   component "Army Modernize Modal\n(modernizacija stacka + novo ime + nivo 0-3 + cena 30% + holding zbirna cena po source stackovima)" as ArmyModernizeModal
+  component "Army Modernize Name Field\n(padajuca lista zapamcenih modernizacija za isti naziv i nivo + opcija rucnog unosa novog naziva)" as ArmyModernizeNameField
   component "Army Retire Modal\n(povlacenje stacka)" as ArmyRetireModal
   component "Market Page\n(aktivni katalog + pretraga + filter + sortiranje + rucno povlacenje + AI bot + istorija povucenih)" as MarketPage
   component "Market Bot Panel\n(per-simulation toggle + poslednje izvrsavanje + rezultat + broj naucenih modela)" as MarketBotPanel
@@ -43,13 +46,15 @@ node "Frontend (React SPA)" as Frontend {
   component "Simulation Sidebar\n(pocetna + drzave + vojske + market + UN)" as Sidebar
   component "UI Utilities\n(states sort + draft validacija + debt summary po drzavi)" as StatesUiUtils
   component "Army UI Utilities\n(army sort + draft validacija)" as ArmiesUiUtils
-  component "Army Details UI Utilities\n(group/stack/transfer/modernize draft validacija + kontrola zbira rucne raspodele + agregacija holding detalja + budget precheck za holding modernizaciju)" as ArmyDetailsUiUtils
+  component "Army Details UI Utilities\n(group/stack/transfer/modernize draft validacija + kontrola zbira rucne raspodele + agregacija identicnih stackova u svakom cvoru (jedinica, holding, koren) + budget precheck za objedinjenu modernizaciju)" as ArmyDetailsUiUtils
   component "Army Command Center UI Utility\n(indeks strukture + koren 'cela vojska' + breadcrumb + pretraga cvorova + pravila brisanja + opseg stackova cvora)" as ArmyCommandCenterUiUtils
   component "Army Weapon Stack Presentation Utility\n(poeni po jedinici/ukupno + labela lokacije + godina kupovine + MOD pips + pretraga i sortiranje stackova + zbir kategorije)" as ArmyStackPresentationUiUtils
+  component "Weapon Modernization Preset UI Utility\n(normalizacija naziva + filtriranje predloga po nazivu i nivou + podrazumevani naziv modernizacije)" as ModernizationPresetUiUtils
+  component "Weapon Modernization Presets Hook\n(ucitavanje i osvezavanje zapamcenih modernizacija po simulaciji)" as ModernizationPresetsHook
   component "Army Command Center State Hook\n(izbor cvora + sirenje podredjenih + pretraga strukture + opseg i agregacija stackova cvora)" as ArmyCommandCenterHook
   component "Army Stack Table View Hook\n(pretraga + filter kategorije + sortiranje kolona + sazimanje kategorija)" as ArmyStackTableViewHook
   component "Drag Scroll Hook\n(pomeranje sadrzaja prevlacenjem misa uz potiskivanje klika posle prevlacenja)" as DragScrollHook
-  component "Holding Aggregated Stack Actions Utility\n(split plan source stackova + chunk raspodela + obracun po source ceni)" as HoldingAggregatedStackActionsUi
+  component "Aggregated Stack Actions Utility\n(split plan source stackova + chunk raspodela + obracun po source ceni; radi i za identicne stackove u istoj jedinici)" as HoldingAggregatedStackActionsUi
   component "Market UI Utilities\n(search + category filter + sort + withdrawal reason label + slider validacija + validacija cena/poen)" as MarketUiUtils
   component "Market Modal Pricing UI Utility\n(auto cena iz poena + ciljni EUR/poen + normalizacija opsega)" as MarketModalPricingUiUtils
   component "UN UI Utilities\n(validacija rezolucija + format uslova + datumi skupstine)" as UnUiUtils
@@ -70,6 +75,7 @@ node "Backend (Node.js + Express)" as Backend {
   component "Simulation State Budget Transfer Service" as StateBudgetTransferService
   component "Simulation Army Service" as ArmyService
   component "Simulation Army Structure Service" as ArmyStructureService
+  component "Simulation Weapon Modernization Preset Service\n(spajanje zapamcenih i izvedenih predloga modernizacije)" as ModernizationPresetService
   component "Simulation Market Service" as MarketService
   component "Simulation Market Bot Service" as MarketBotService
   component "Simulation UN Service" as UnService
@@ -82,17 +88,22 @@ node "Backend (Node.js + Express)" as Backend {
   component "Simulation Army Repository" as ArmyRepository
   component "Simulation Army Structure Read Repository" as ArmyStructureReadRepository
   component "Simulation Army Structure Group Repository" as ArmyStructureGroupRepository
+  component "Simulation Army Structure Group Conversion Repository\n(jedinica <-> holding u jednoj transakciji)" as ArmyStructureGroupConversionRepository
+  component "Simulation Army Structure Group Tree Utility\n(potomci cvora u strukturi vojske)" as ArmyStructureGroupTree
   component "Simulation Army Structure Weapon Repository" as ArmyStructureWeaponRepository
   component "Simulation Army Structure Weapon Purchase Repository" as ArmyStructureWeaponPurchaseRepository
   component "Simulation Army Structure Weapon Movement Repository" as ArmyStructureWeaponMovementRepository
   component "Simulation Army Structure Weapon Modernization Repository" as ArmyStructureWeaponModernizationRepository
+  component "Simulation Weapon Modernization Preset Repository\n(upsert veze izvorno -> modernizovano + citanje zapamcenih i izvedenih predloga)" as ModernizationPresetRepository
   component "Simulation Army Structure Distribution Repository" as ArmyStructureDistributionRepository
   component "Simulation Army Structure Shared Repository" as ArmyStructureSharedRepository
   component "Simulation Market Repository" as MarketRepository
   component "Simulation Market Read Repository\n(aktivni/povuceni snapshot + source/family/version metadata)" as MarketReadRepository
   component "Simulation Market Bot Repository\n(toggle + snapshot + rezultat poslednjeg izvrsavanja)" as MarketBotRepository
   component "Simulation Market Bot Learning Repository\n(per-simulation trajna memorija rucnih unosa + istorija upotrebe)" as MarketBotLearningRepository
-  component "Simulation Market Bot Maintenance Repository\n(next-turn starost + granice 2-5 + release na >=6 meseci + upgrade/nauceni naslednik na >=24 meseca)" as MarketBotMaintenanceRepository
+  component "Simulation Market Bot Maintenance Repository\n(next-turn orkestracija: min 3 / cilj 6 po kategoriji + do 2 izdanja na svaka 3 meseca + upgrade/nauceni naslednik na >=24 meseca)" as MarketBotMaintenanceRepository
+  component "Simulation Market Bot Capacity\n(meka granica 8, tvrda 10, popuna do minimuma i izbor kandidata za povlacenje)" as MarketBotCapacity
+  component "Simulation Market Bot Performance\n(ocena po prodaji i odnosu poena i cene; zastita prodavanih i konkurentnih stavki)" as MarketBotPerformance
   component "Simulation Market Bot Release Planner\n(cooldown + prioritet naucenog naslednika/upgrade-a + najmanje zastupljena kategorija)" as MarketBotReleasePlanner
   component "Market Bot Weapon Repository\n(metadata izvora/porodice/verzije + aktivni katalog + istorija izdanja)" as MarketBotWeaponRepository
   component "Market Bot Catalog Registry\n(6 modularnih kataloga + realno inspirisane porodice + srpski prikazni nazivi + uredjene verzije + profili)" as MarketBotCatalog
@@ -158,11 +169,17 @@ ArmyDetailsPage --> ArmyGroupModal : Kreiranje/izmena grupa + promena parenta
 ArmyDetailsPage --> ArmyWeaponModal : Kupovina naoruzanja sa marketa u izabrani cvor (koren = default grupa) + pregled budzeta
 ArmyDetailsPage --> ArmyTransferModal : Transfer stacka izmedju grupa u okviru iste vojske
 ArmyDetailsPage --> ArmyModernizeModal : Modernizacija stacka (do nivoa 3)
+ArmyDetailsPage --> ArmyGroupConvertModal : Promena tipa cvora (jedinica <-> holding)
+ArmyGroupConvertModal --> ArmyGroupConversionUiUtils : Nacrt jedinica, raspodela i validacija konverzije
 ArmyDetailsPage --> ArmyRetireModal : Povlacenje stacka iz upotrebe
 ArmyDetailsPage --> ArmyCommandCenterHook : Stanje izabranog cvora i strukture dijagrama
 ArmyDetailsPage --> ArmyDetailsUiUtils : Validacija group/stack/transfer/modernize drafta
 ArmyDetailsPage --> HoldingAggregatedStackActionsUi : Split plan za holding akcije (transfer/modernize/retire)
 ArmyModernizeModal --> HoldingAggregatedStackActionsUi : Objedinjeni obracun cene modernizacije za holding agregat
+ArmyModernizeModal --> ArmyModernizeNameField : Izbor zapamcene modernizacije ili rucni unos naziva
+ArmyModernizeModal --> ModernizationPresetUiUtils : Filtriranje predloga za izabrani stack i podrazumevani naziv
+ArmyDetailsPage --> ModernizationPresetsHook : Ucitavanje predloga pri otvaranju stranice/modala i posle modernizacije
+ModernizationPresetsHook --> ApiClient : GET zapamcenih modernizacija po simulaciji
 MarketPage --> MarketModal : Kreiranje naoruzanja
 MarketPage --> MarketBotPanel : Kontrola i status AI bota
 MarketPage --> MarketWithdrawnHistoryTable : Prikaz istorije povucenih stavki
@@ -188,7 +205,8 @@ Routes --> SimulationService : Citanje/kreiranje/brisanje simulacija + sledeci p
 Routes --> StateService : Kreiranje/izmena/brisanje drzava + konverzija u konfederaciju
 Routes --> StateBudgetTransferService : Transfer budzeta izmedju drzava
 Routes --> ArmyService : Kreiranje vojske + detalji vojske
-Routes --> ArmyStructureService : Grupe + stackovi + transfer/modernize/retire
+Routes --> ArmyStructureService : Grupe + konverzija tipa cvora + stackovi + transfer/modernize/retire
+Routes --> ModernizationPresetService : Citanje zapamcenih predloga modernizacije
 Routes --> MarketService : Kreiranje naoruzanja + rucno povlacenje + validacija opsega + validacija cena/poen
 Routes --> MarketBotService : Ukljucivanje/iskljucivanje bota po simulaciji
 Routes --> UnService : UN clanstvo + rezolucije + transferi + MMF krediti + UN vojske
@@ -200,7 +218,7 @@ TurnMutationsRepository --> TurnDegradationRepository : Starosna degradacija nao
 TurnMutationsRepository --> TurnCreditMutationsRepository : Obrada kreditnih rata
 TurnMutationsRepository --> TurnUnImfLoanMutationsRepository : Obrada MMF kreditnih rata ka UN trezoru
 TurnRepository --> MarketRepository : Automatsko povlacenje market stavki koje su degradirane ispod praga
-TurnRepository --> MarketBotMaintenanceRepository : Ako je ukljucen, starost + granice 2-5 + realni release/upgrade ritam
+TurnRepository --> MarketBotMaintenanceRepository : Ako je ukljucen, ucinkom vodjeno povlacenje + granice po kategoriji + release/upgrade ritam
 StateService --> StateRepository : Upis/brisanje + validacije clanstva + validacije uslova brisanja
 StateService --> StatePayloadNormalizer : Normalizacija clanica i konverzionih draftova
 StateBudgetTransferService --> StateBudgetTransferRepository : Transfer budzeta + kreditni plan rata
@@ -222,6 +240,9 @@ MarketBotService --> MarketBotRepository : Trajno cuvanje toggle stanja
 MarketBotMaintenanceRepository --> MarketBotRepository : Citanje stanja + upis rezultata izvrsavanja
 MarketBotMaintenanceRepository --> MarketBotLearningRepository : Ucitavanje naucenih modela + oznacavanje upotrebe
 MarketBotMaintenanceRepository --> MarketBotReleasePlanner : Izbor dospelog naucenog naslednika, upgrade-a ili nove porodice
+MarketBotMaintenanceRepository --> MarketBotCapacity : Popuna do minimuma i oslobadjanje mesta pre novog izdanja
+MarketBotCapacity --> MarketBotPerformance : Najslabija bot stavka po prodaji i konkurentnosti
+MarketBotReleasePlanner --> MarketBotPerformance : Kandidat za zamenu aktivne stavke
 MarketBotMaintenanceRepository --> MarketBotWeaponRepository : Aktivne stavke + istorija porodica + dodavanje/povlacenje
 MarketBotMaintenanceRepository --> MarketBotCatalog : Izbor porodice i verzije prema godini/istoriji
 MarketBotReleasePlanner --> MarketBotCatalog : Dostupne porodice i sledece verzije
@@ -247,6 +268,12 @@ ArmyStructureWeaponMovementRepository --> ArmyStructureDistributionRepository : 
 ArmyStructureDistributionRepository --> ArmyStructureSharedRepository : Citanje stabla grupa
 ArmyStructureDistributionRepository --> DB : Upsert stackova po jedinicama (preko helper sloja)
 ArmyStructureWeaponModernizationRepository --> DB : UPDATE/UPSERT modernizovanih stackova (novo ime + statovi + nivo) + UPDATE budget drzave + SELECT army details
+ArmyStructureWeaponModernizationRepository --> ModernizationPresetRepository : Pamcenje veze izvorno -> modernizovano naoruzanje
+ArmyStructureService --> ArmyStructureGroupConversionRepository : Konverzija jedinica <-> holding
+ArmyStructureGroupConversionRepository --> ArmyStructureGroupTree : Potomci cvora za upijanje i brisanje
+ArmyStructureGroupConversionRepository --> DB : TRANSAKCIJA: nove jedinice + prenos stackova + brisanje podcvorova + UPDATE group_type
+ModernizationPresetService --> ModernizationPresetRepository : Zapamceni i izvedeni predlozi modernizacije
+ModernizationPresetRepository --> DB : UPSERT/SELECT simulation_weapon_modernization_presets + izvedeni parovi iz weapon stackova
 MarketRepository --> SimulationRepository : Povrat azurirane simulacije
 TurnRepository --> SimulationRepository : Povrat azurirane simulacije
 TurnMutationsRepository --> UnTaxRepository : Automatski UN porez po usvojenim rezolucijama

@@ -5,8 +5,9 @@ import {
   marketBotCategoryKeys
 } from '../models/marketBotCatalogModel.js';
 import { createLearnedWeaponSuccessor } from '../models/marketBotLearningModel.js';
+import { selectWeakestBotWeapon } from './simulationMarketBotPerformance.js';
 
-const MARKET_BOT_RELEASE_INTERVAL_MONTHS = 6;
+const MARKET_BOT_RELEASE_INTERVAL_MONTHS = 3;
 const MARKET_BOT_UPGRADE_INTERVAL_MONTHS = 24;
 
 function monthsBetween(fromYear, fromMonth, toYear, toMonth) {
@@ -44,8 +45,8 @@ function removeActiveWeapon(groupedWeapons, weaponId) {
   }
 }
 
-function selectOldestReplaceableWeapon(weapons) {
-  return weapons.find((weapon) => weapon.listingSource?.startsWith('ai_bot')) ?? weapons[0] ?? null;
+function selectReplaceableWeapon(weapons, context, options = {}) {
+  return selectWeakestBotWeapon(weapons, context, options);
 }
 
 function findDueLearnedRelease(context) {
@@ -154,5 +155,5 @@ export {
   isRegularReleaseDue,
   removeActiveWeapon,
   selectNewFamily,
-  selectOldestReplaceableWeapon
+  selectReplaceableWeapon
 };

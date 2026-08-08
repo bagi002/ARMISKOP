@@ -78,7 +78,7 @@ function buildHoldingDisplayStack(bucket, key) {
   }, 0);
 
   return {
-    id: `holding-aggregate-${key}`,
+    id: `stack-aggregate-${key}`,
     name: normalizedRepresentativeStack.name,
     category: normalizedRepresentativeStack.category,
     categoryLabel: normalizedRepresentativeStack.categoryLabel,
@@ -99,7 +99,7 @@ function buildHoldingDisplayStack(bucket, key) {
   };
 }
 
-function resolveHoldingDetailStacks(stacks) {
+function resolveAggregatedDetailStacks(stacks) {
   const bucketsByKey = new Map();
 
   for (const stack of stacks) {
@@ -122,4 +122,4 @@ function resolveHoldingDetailStacks(stacks) {
   return [...bucketsByKey.entries()].map(([key, bucket]) => buildHoldingDisplayStack(bucket, key));
 }
 
-export { resolveHoldingDetailStacks };
+export { resolveAggregatedDetailStacks };

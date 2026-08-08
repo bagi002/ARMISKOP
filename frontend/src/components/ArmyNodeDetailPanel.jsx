@@ -10,6 +10,7 @@ function ArmyNodeDetailPanel({
   onBuyWeapon,
   onEditGroup,
   onCreateChild,
+  onConvertGroup,
   onDeleteGroup,
   onTransfer,
   onModernize,
@@ -26,6 +27,7 @@ function ArmyNodeDetailPanel({
         onBuyWeapon={onBuyWeapon}
         onEditGroup={onEditGroup}
         onCreateChild={onCreateChild}
+        onConvertGroup={onConvertGroup}
         onDeleteGroup={onDeleteGroup}
       />
 

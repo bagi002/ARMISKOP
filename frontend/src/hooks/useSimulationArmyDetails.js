@@ -3,6 +3,7 @@ import { fetchSimulationArmyById, fetchSimulationById } from '../api/simulations
 import { createEmptyArmyGroupDraft } from '../utils/simulationArmyDetailsUi';
 import { resolveParentGroupOptions } from './simulationArmyDetailsHelpers';
 import { resolveArmyMutationHandlers } from './simulationArmyMutationHandlers';
+import useWeaponModernizationPresets from './useWeaponModernizationPresets';
 
 function useSimulationArmyDetails(simulationId, armyId) {
   const [simulation, setSimulation] = useState(null);
@@ -22,6 +23,8 @@ function useSimulationArmyDetails(simulationId, armyId) {
   const [transferStack, setTransferStack] = useState(null);
   const [modernizeStack, setModernizeStack] = useState(null);
   const [retireStack, setRetireStack] = useState(null);
+  const [conversionGroup, setConversionGroup] = useState(null);
+  const { modernizationPresets, refreshModernizationPresets } = useWeaponModernizationPresets(simulationId);
 
   useEffect(() => {
     let isActive = true;
@@ -66,12 +69,21 @@ function useSimulationArmyDetails(simulationId, armyId) {
     return resolveParentGroupOptions(groups, targetGroup);
   }, [army?.groups, groupModal.mode, groupModal.targetGroup]);
 
+  const openModernizeStack = (stack) => {
+    setModernizeStack(stack);
+
+    if (stack) {
+      refreshModernizationPresets();
+    }
+  };
+
   const closeAllModals = () => {
     setGroupModal({ isOpen: false, mode: 'create', targetGroup: null, initialDraft: createEmptyArmyGroupDraft() });
     setIsWeaponModalOpen(false);
     setTransferStack(null);
     setModernizeStack(null);
     setRetireStack(null);
+    setConversionGroup(null);
     setModalError('');
   };
 
@@ -107,23 +119,34 @@ function useSimulationArmyDetails(simulationId, armyId) {
     }
   };
 
-  const { deleteGroup, submitGroup, submitModernize, submitRetire, submitTransfer, submitWeaponStack } = resolveArmyMutationHandlers({
+  const {
+    deleteGroup,
+    submitGroup,
+    submitGroupConversion,
+    submitModernize,
+    submitRetire,
+    submitTransfer,
+    submitWeaponStack
+  } = resolveArmyMutationHandlers({
     simulationId,
     armyId,
     army,
     simulation,
     groupModal,
+    conversionGroup,
     transferStack,
     modernizeStack,
     retireStack,
     setModalError,
-    runArmyMutation
+    runArmyMutation,
+    refreshModernizationPresets
   });
 
   return {
     actionError,
     army,
     closeAllModals,
+    conversionGroup,
     deleteGroup,
     error,
     groupModal,
@@ -132,17 +155,20 @@ function useSimulationArmyDetails(simulationId, armyId) {
     isSaving,
     isWeaponModalOpen,
     modalError,
+    modernizationPresets,
     modernizeStack,
     parentGroupOptions,
     retireStack,
     setGroupModal,
     setIsWeaponModalOpen,
     setModalError,
-    setModernizeStack,
+    setConversionGroup,
+    setModernizeStack: openModernizeStack,
     setRetireStack,
     setTransferStack,
     simulation,
     submitGroup,
+    submitGroupConversion,
     submitModernize,
     submitRetire,
     submitTransfer,

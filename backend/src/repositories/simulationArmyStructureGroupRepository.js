@@ -6,29 +6,7 @@ import {
   ensureSimulationExists,
   listArmyGroupRows
 } from './simulationArmyStructureShared.js';
-
-function buildDescendantGroupIds(groupsById, groupId, descendants = new Set()) {
-  const group = groupsById.get(groupId);
-
-  if (!group) {
-    return descendants;
-  }
-
-  for (const child of groupsById.values()) {
-    if (Number(child.parent_group_id) !== Number(group.id)) {
-      continue;
-    }
-
-    if (descendants.has(child.id)) {
-      continue;
-    }
-
-    descendants.add(child.id);
-    buildDescendantGroupIds(groupsById, child.id, descendants);
-  }
-
-  return descendants;
-}
+import { resolveDescendantGroupIds } from './simulationArmyStructureGroupTree.js';
 
 async function ensureValidParentGroup(simulationId, armyId, groupId, parentGroupId) {
   if (parentGroupId === null) {
@@ -50,8 +28,7 @@ async function ensureValidParentGroup(simulationId, armyId, groupId, parentGroup
   }
 
   const groupRows = await listArmyGroupRows(simulationId, armyId);
-  const groupsById = new Map(groupRows.map((row) => [Number(row.id), row]));
-  const descendantIds = buildDescendantGroupIds(groupsById, Number(groupId));
+  const descendantIds = resolveDescendantGroupIds(groupRows, Number(groupId));
 
   if (descendantIds.has(Number(parentGroupId))) {
     throw new Error('Nije dozvoljeno ciklicno grupisanje.');

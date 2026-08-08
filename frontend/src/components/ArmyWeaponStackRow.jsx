@@ -38,7 +38,11 @@ function ArmyWeaponStackRow({ stack, groupNameById, maxQuantity, onTransfer, onM
           </span>
         </div>
         {stack.isHoldingAggregated ? (
-          <p className="muted-text armyv3-stack-note">Objedinjeno iz vise jedinica; akcije se primenjuju na sve izvore.</p>
+          <p className="muted-text armyv3-stack-note">
+            {Number(stack.sourceGroupCount ?? 0) > 1
+              ? 'Objedinjeno iz vise jedinica; akcije se primenjuju na sve izvore.'
+              : 'Objedinjeno iz vise identicnih stackova; akcije se primenjuju na sve izvore.'}
+          </p>
         ) : null}
       </td>
       <td>{resolveStackLocationLabel(stack, groupNameById)}</td>

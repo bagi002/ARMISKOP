@@ -3,6 +3,8 @@ import {
   deleteSimulationArmyGroup,
   updateSimulationArmyGroup
 } from '../repositories/simulationArmyStructureGroupRepository.js';
+import { convertSimulationArmyGroupType } from '../repositories/simulationArmyStructureGroupConversionRepository.js';
+import { normalizeConvertArmyGroupPayload } from './simulationArmyGroupConversionValidation.js';
 import {
   createSimulationArmyWeaponStack,
   modernizeSimulationArmyWeaponStack,
@@ -34,6 +36,15 @@ async function updateSimulationArmyGroupRecord(simulationIdValue, armyIdValue, g
   const normalizedPayload = normalizeUpdateArmyGroupPayload(payload);
 
   return updateSimulationArmyGroup(simulationId, armyId, groupId, normalizedPayload);
+}
+
+async function convertSimulationArmyGroupTypeRecord(simulationIdValue, armyIdValue, groupIdValue, payload) {
+  const simulationId = parsePositiveInteger(simulationIdValue, 'ID simulacije');
+  const armyId = parsePositiveInteger(armyIdValue, 'ID vojske');
+  const groupId = parsePositiveInteger(groupIdValue, 'ID grupe');
+  const normalizedPayload = normalizeConvertArmyGroupPayload(payload);
+
+  return convertSimulationArmyGroupType(simulationId, armyId, groupId, normalizedPayload);
 }
 
 async function deleteSimulationArmyGroupRecord(simulationIdValue, armyIdValue, groupIdValue) {
@@ -80,6 +91,7 @@ async function modernizeSimulationArmyWeaponStackRecord(simulationIdValue, armyI
 }
 
 export {
+  convertSimulationArmyGroupTypeRecord,
   createSimulationArmyGroupRecord,
   createSimulationArmyWeaponStackRecord,
   deleteSimulationArmyGroupRecord,

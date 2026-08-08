@@ -51,6 +51,25 @@ function normalizeWeaponStackPayload(payload) {
   };
 }
 
+function normalizeGroupConversionPayload(payload) {
+  if (payload.targetType !== 'holding') {
+    return { targetType: 'unit' };
+  }
+
+  return {
+    targetType: 'holding',
+    units: (payload.units ?? []).map((unit) => ({
+      name: unit.name?.trim(),
+      stacks: (unit.stacks ?? [])
+        .map((allocation) => ({
+          stackId: Number(allocation.stackId),
+          quantity: Number(allocation.quantity)
+        }))
+        .filter((allocation) => Number.isInteger(allocation.quantity) && allocation.quantity > 0)
+    }))
+  };
+}
+
 export async function createSimulationArmyGroup(simulationId, armyId, payload) {
   const response = await fetch(`${API_BASE_URL}/simulations/${simulationId}/armies/${armyId}/groups`, {
     method: 'POST',
@@ -73,6 +92,18 @@ export async function updateSimulationArmyGroup(simulationId, armyId, groupId, p
   });
 
   return parseApiResponse(response, 'Doslo je do greske prilikom izmene grupe.');
+}
+
+export async function convertSimulationArmyGroupType(simulationId, armyId, groupId, payload) {
+  const response = await fetch(`${API_BASE_URL}/simulations/${simulationId}/armies/${armyId}/groups/${groupId}/convert`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify(normalizeGroupConversionPayload(payload))
+  });
+
+  return parseApiResponse(response, 'Doslo je do greske prilikom promene tipa cvora.');
 }
 
 export async function deleteSimulationArmyGroup(simulationId, armyId, groupId) {
@@ -131,6 +162,12 @@ export async function modernizeSimulationArmyWeaponStack(simulationId, armyId, s
   });
 
   return parseApiResponse(response, 'Doslo je do greske prilikom modernizacije naoruzanja.');
+}
+
+export async function fetchSimulationWeaponModernizationPresets(simulationId) {
+  const response = await fetch(`${API_BASE_URL}/simulations/${simulationId}/weapon-modernization-presets`);
+
+  return parseApiResponse(response, 'Doslo je do greske prilikom ucitavanja predloga modernizacije.');
 }
 
 export async function retireSimulationArmyWeaponStack(simulationId, armyId, stackId, payload) {

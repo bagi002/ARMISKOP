@@ -75,7 +75,42 @@ const helicopterFamilies = [
       { name: 'A129 Mangusta', year: 1990 }, { name: 'A129 CBT Mangusta', year: 2002 },
       { name: 'T129 ATAK', year: 2014 }, { name: 'T929 ATAK II', year: 2027 }
     ]
-  }
+  },
+  {
+    key: 'lynx', profile: { attack: 0.02, defense: -0.02, health: -0.01 },
+    variants: [
+      { name: 'Vestlend Skaut', year: 1963 }, { name: 'Links AH.1', year: 1978 },
+      { name: 'Super Links 300', year: 1990 }, { name: 'AW159 Divlja macka', year: 2013 }
+    ]
+  },
+  {
+    key: 'gazelle', profile: { attack: 0.01, defense: -0.04, health: -0.04 },
+    variants: [
+      { name: 'Alujet II', year: 1956 }, { name: 'SA-341 Gazela', year: 1971 },
+      { name: 'SA-342 Gazela Gama', year: 1983 }, { name: 'H145M', year: 2015 }
+    ]
+  },
+  {
+    key: 'puma_nh90', profile: { attack: -0.02, defense: 0.03, health: 0.05 },
+    variants: [
+      { name: 'SA 330 Puma', year: 1968 }, { name: 'AS 532 Kugar', year: 1987 },
+      { name: 'NH90 TTH', year: 2007 }, { name: 'NH90 Mk 2', year: 2025 }
+    ]
+  },
+  {
+    key: 'sea_stallion', profile: { attack: -0.02, defense: 0.04, health: 0.07 },
+    variants: [
+      { name: 'CH-53A Morski pastuv', year: 1966 }, { name: 'CH-53D Morski pastuv', year: 1969 },
+      { name: 'MH-53E Morski zmaj', year: 1986 }, { name: 'CH-53K Kralj pastuva', year: 2022 }
+    ]
+  },
+  {
+    key: 'mi26_heavy', profile: { attack: -0.05, defense: 0.03, health: 0.09 },
+    variants: [
+      { name: 'Mi-6 Huk', year: 1959 }, { name: 'Mi-10 Harke', year: 1969 },
+      { name: 'Mi-26 Halo', year: 1983 }, { name: 'Mi-26T2V', year: 2018 }
+    ]
+  },
 ];
 
 export { helicopterFamilies };

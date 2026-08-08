@@ -25,58 +25,16 @@ import {
   groupActiveWeaponsByCategory,
   isRegularReleaseDue,
   removeActiveWeapon,
-  selectNewFamily,
-  selectOldestReplaceableWeapon
+  selectNewFamily
 } from './simulationMarketBotReleasePlanner.js';
+import {
+  MARKET_BOT_MIN_PER_CATEGORY,
+  MARKET_BOT_TARGET_PER_CATEGORY,
+  ensureCategoryCapacity,
+  trimCategoryExcess
+} from './simulationMarketBotCapacity.js';
 
-const MARKET_BOT_MIN_PER_CATEGORY = 2;
-const MARKET_BOT_MAX_PER_CATEGORY = 5;
-
-async function ensureCategoryCapacity(context, category, reason = 'ai_bot_balance') {
-  const categoryWeapons = context.groupedWeapons.get(category);
-
-  if (categoryWeapons.length < MARKET_BOT_MAX_PER_CATEGORY) {
-    return 0;
-  }
-
-  const oldestWeapon = selectOldestReplaceableWeapon(categoryWeapons);
-
-  if (!oldestWeapon) {
-    return 0;
-  }
-
-  const withdrawn = await withdrawMarketBotWeapon(
-    context.simulationId,
-    oldestWeapon.id,
-    context.year,
-    context.month,
-    reason
-  );
-  removeActiveWeapon(context.groupedWeapons, oldestWeapon.id);
-  return withdrawn;
-}
-
-async function trimCategoryExcess(context) {
-  let withdrawnCount = 0;
-
-  for (const category of marketBotCategoryKeys) {
-    const categoryWeapons = context.groupedWeapons.get(category);
-
-    while (categoryWeapons.length > MARKET_BOT_MAX_PER_CATEGORY) {
-      const weapon = selectOldestReplaceableWeapon(categoryWeapons);
-      withdrawnCount += await withdrawMarketBotWeapon(
-        context.simulationId,
-        weapon.id,
-        context.year,
-        context.month,
-        'ai_bot_balance'
-      );
-      removeActiveWeapon(context.groupedWeapons, weapon.id);
-    }
-  }
-
-  return withdrawnCount;
-}
+const MARKET_BOT_MAX_RELEASES_PER_RUN = 2;
 
 async function insertRelease(context, release) {
   const id = await insertGeneratedMarketBotWeapon(
@@ -119,6 +77,14 @@ async function fillCategoryMinimums(context) {
       await insertRelease(context, createInitialFamilyRelease(category, family.key, context.year));
     }
   }
+}
+
+function resolveReleaseCountForRun(context) {
+  const underTargetCategories = marketBotCategoryKeys.filter(
+    (category) => context.groupedWeapons.get(category).length < MARKET_BOT_TARGET_PER_CATEGORY
+  );
+
+  return underTargetCategories.length > 0 ? MARKET_BOT_MAX_RELEASES_PER_RUN : 1;
 }
 
 async function executeRegularRelease(context) {
@@ -181,8 +147,17 @@ async function runSimulationMarketBot(simulationId, year, month) {
   await fillCategoryMinimums(context);
   const hadInitialFill = context.addedCount > 0;
 
-  if (!hadInitialFill && isRegularReleaseDue(settings, year, month)) {
-    await executeRegularRelease(context);
+  if (isRegularReleaseDue(settings, year, month)) {
+    const releaseCount = hadInitialFill ? 1 : resolveReleaseCountForRun(context);
+
+    for (let releaseIndex = 0; releaseIndex < releaseCount; releaseIndex += 1) {
+      const addedBeforeRelease = context.addedCount;
+      await executeRegularRelease(context);
+
+      if (context.addedCount === addedBeforeRelease) {
+        break;
+      }
+    }
   }
 
   await saveSimulationMarketBotRun(simulationId, {

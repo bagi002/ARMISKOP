@@ -36,8 +36,9 @@ function resolveStackTotalPoints(stack) {
 }
 
 function resolveStackLocationLabel(stack, groupNameById) {
-  if (stack.isHoldingAggregated) {
-    const sourceGroupCount = Number(stack.sourceGroupCount ?? 0);
+  const sourceGroupCount = Number(stack.sourceGroupCount ?? 0);
+
+  if (stack.isHoldingAggregated && sourceGroupCount > 1) {
     return `Holding podstablo (${sourceGroupCount.toLocaleString('sr-RS')} jedinica)`;
   }
 

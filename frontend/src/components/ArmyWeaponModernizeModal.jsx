@@ -1,13 +1,30 @@
 import { useEffect, useMemo, useState } from 'react';
+import ArmyWeaponModernizeNameField from './ArmyWeaponModernizeNameField';
 import { resolveStackSplitPlan } from '../utils/holdingAggregatedStackActions';
 import { formatRoundedNumber } from '../utils/displayNumber';
+import { resolveDefaultModernizedName, resolveModernizationSuggestions } from '../utils/weaponModernizationPresetUi';
 
 const MAX_MODERNIZATION_LEVEL = 3;
 const MODERNIZATION_PRICE_FACTOR = 0.3;
 
-function ArmyWeaponModernizeModal({ isOpen, stack, simulation, army, isSaving, errorMessage, onClose, onSubmit }) {
+function ArmyWeaponModernizeModal({
+  isOpen,
+  stack,
+  simulation,
+  army,
+  modernizationPresets,
+  isSaving,
+  errorMessage,
+  onClose,
+  onSubmit
+}) {
   const [quantity, setQuantity] = useState(1);
   const [name, setName] = useState('');
+
+  const modernizationSuggestions = useMemo(
+    () => resolveModernizationSuggestions(modernizationPresets, stack),
+    [modernizationPresets, stack]
+  );
 
   useEffect(() => {
     if (!isOpen || !stack) {
@@ -15,8 +32,8 @@ function ArmyWeaponModernizeModal({ isOpen, stack, simulation, army, isSaving, e
     }
 
     setQuantity(stack.quantity ?? 1);
-    setName(stack.name ?? '');
-  }, [isOpen, stack]);
+    setName(resolveDefaultModernizedName(modernizationSuggestions, stack));
+  }, [isOpen, modernizationSuggestions, stack]);
 
   const selectedState = useMemo(() => {
     const armyStateId = Number(army?.stateId);
@@ -103,16 +120,12 @@ function ArmyWeaponModernizeModal({ isOpen, stack, simulation, army, isSaving, e
           </p>
 
           <div className="form-grid army-modal-grid">
-            <label>
-              Novi naziv naoruzanja
-              <input
-                type="text"
-                value={name}
-                onChange={(event) => setName(event.target.value)}
-                placeholder="Unesi naziv modernizovanog naoruzanja"
-                disabled={isMaxModernized}
-              />
-            </label>
+            <ArmyWeaponModernizeNameField
+              suggestions={modernizationSuggestions}
+              value={name}
+              isDisabled={isMaxModernized}
+              onChange={setName}
+            />
 
             <label>
               Kolicina za modernizaciju
@@ -135,7 +148,7 @@ function ArmyWeaponModernizeModal({ isOpen, stack, simulation, army, isSaving, e
                 <strong>{formatRoundedNumber(Number(stack.price ?? 0) * MODERNIZATION_PRICE_FACTOR)}</strong>
               </p>
             ) : (
-              <p>Cena modernizacije po jedinici zavisi od izvornog stacka u holding podstablu.</p>
+              <p>Cena modernizacije po jedinici zavisi od izvornih stackova iz objedinjenog reda.</p>
             )}
             <p>
               Ukupna cena: <strong>{formatRoundedNumber(modernizationCost)}</strong>

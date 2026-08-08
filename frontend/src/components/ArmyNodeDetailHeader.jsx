@@ -9,7 +9,7 @@ function resolveNodeTypeLabel(node) {
   return node.type === 'holding' ? 'Holding grupa' : 'Jedinica';
 }
 
-function ArmyNodeDetailHeader({ commandCenter, onBuyWeapon, onEditGroup, onCreateChild, onDeleteGroup }) {
+function ArmyNodeDetailHeader({ commandCenter, onBuyWeapon, onEditGroup, onCreateChild, onConvertGroup, onDeleteGroup }) {
   const { breadcrumb, childGroups, selectNode, selectedNode } = commandCenter;
   const isHoldingScope = selectedNode.isArmyRoot || selectedNode.type === 'holding';
   const deleteError = selectedNode.isArmyRoot ? '' : resolveGroupDeleteError(selectedNode, childGroups.length);
@@ -60,6 +60,18 @@ function ArmyNodeDetailHeader({ commandCenter, onBuyWeapon, onEditGroup, onCreat
                   Dodaj podgrupu
                 </button>
               ) : null}
+              <button
+                type="button"
+                className="button ghost"
+                title={
+                  selectedNode.type === 'holding'
+                    ? 'Pretvori holding grupu u jedinicu (naoruzanje podstabla se upija, podcvorovi se brisu)'
+                    : 'Pretvori jedinicu u holding grupu i rasporedi njeno naoruzanje u nove jedinice'
+                }
+                onClick={() => onConvertGroup(selectedNode)}
+              >
+                {selectedNode.type === 'holding' ? 'Pretvori u jedinicu' : 'Pretvori u holding'}
+              </button>
               <button
                 type="button"
                 className="button secondary"

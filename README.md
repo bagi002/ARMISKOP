@@ -45,8 +45,8 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
       - starost do 10 godina: -2.5% (performanse + cena)
       - starost preko 10 do 20 godina: -5% (performanse + cena)
       - starost preko 20 godina: -10% (performanse + cena)
-    - kada je AI market bot ukljucen, povlaci zastarele stavke, balansira broj
-      aktivnih stavki po kategoriji i obradjuje vremenski plan novih izdanja
+    - kada je AI market bot ukljucen, dodaje nova izdanja, balansira broj
+      aktivnih stavki po kategoriji i povlaci samo neprodavane i nekonkurentne stavke
     - pomera datum simulacije za 3 meseca unapred
 - Racunanje poena (REQ-018):
   - poeni jedinice naoruzanja: `(ATK + DEF + HELTH) / 3`
@@ -101,7 +101,11 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   - red naoruzanja prikazuje kolicinu, ATK/DEF/HELTH, poene po jedinici i ukupne poene po tipu u posmatranom cvoru (poeni su zaokruzeni na ceo broj)
   - u svakom redu prikazuje se i godina kupovine (ako nije dostupna: "N/A") i nivo modernizacije (MOD 0-3)
   - za holding i korenski cvor, isti tip naoruzanja iz vise jedinica prikazuje se kao jedan objedinjeni red sa zbirnom kolicinom
-  - akcije Prebaci/Modernizuj/Povuci su dostupne i na tim objedinjenim holding redovima
+  - i u cvoru tipa jedinica stackovi sa identicnim nazivom, karakteristikama, godinom kupovine i nivoom modernizacije prikazuju se kao jedan objedinjeni red
+  - akcije Prebaci/Modernizuj/Povuci su dostupne i na tim objedinjenim redovima (primenjuju se na sve izvorne stackove)
+  - svaki cvor ima akciju za promenu tipa: jedinica se moze pretvoriti u holding grupu, a holding grupa u jedinicu
+  - pri pretvaranju jedinice u holding grupu otvara se modal u kome se definisu nove jedinice ispod tog cvora i rasporedjuje celokupno naoruzanje izvorne jedinice u njih (uz akciju "Ravnomerno rasporedi" i prikaz nerasporedjene kolicine)
+  - pri pretvaranju holding grupe u jedinicu, celo naoruzanje iz podstabla se upija u tu jedinicu, a svi podcvorovi se brisu (modal prikazuje posledice pre potvrde)
   - kupovina naoruzanja iskljucivo sa vojnog marketa (bez rucnog unosa)
   - kupovina se podrazumevano cilja na trenutno izabrani cvor ("Kupi u: {cvor}"), a na nivou cele vojske na default grupu "Rezerva"
   - budzet za kupovinu naoruzanja je budzet drzave kojoj vojska pripada
@@ -112,10 +116,13 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   - prebacivanje naoruzanja izmedju grupa iste vojske (za holding cilj podrazumevano ide ravnomerna raspodela uz mogucnost rucne korekcije po jedinicama)
   - klik na akciju "Prebaci" u redu konkretnog naoruzanja otvara modal za prebacivanje u drugu grupu iste vojske
   - klik na akciju "Modernizuj" u redu konkretnog naoruzanja otvara modal za modernizaciju stack-a
-  - u modalu modernizacije korisnik unosi novi naziv (polje je default popunjeno starim nazivom), pa moze dodati sufiks ili potpuno promeniti ime
+  - u modalu modernizacije korisnik bira naziv modernizovanog naoruzanja iz padajuce liste vec koriscenih modernizacija istog naoruzanja (npr. T-44 -> T-44 M) ili bira opciju "Novi naziv (rucni unos)"
+  - polje naziva je default popunjeno poslednje koriscenom modernizacijom za taj naziv i nivo, a ako je nema onda starim nazivom; naziv se uvek moze rucno izmeniti
+  - predlozi se pamte po simulaciji nakon svake modernizacije, a dodatno se izvode iz vec postojecih stackova (isto market naoruzanje na nivou modernizacije +1), pa rade i za modernizacije uradjene ranije
   - modernizacija je moguca do 3 nivoa po stack-u, svaki nivo daje +20% ATK/DEF/HELTH
   - modernizacija naplacuje 30% originalne cene stack-a po jedinici i skida se sa budzeta drzave vlasnika vojske
   - podrzana je delimicna modernizacija kolicine iz stack-a (stack se po potrebi razdvaja)
+  - modernizovana kolicina se uvek spaja sa postojecim stackom identicnih karakteristika u istoj grupi, pa se ne stvaraju dupli redovi istog naoruzanja
   - u komandnoj traci postoji rezervisan slot "Prebaci u drugu vojsku (Uskoro)" kao podloga za REQ-014
   - povlacenje naoruzanja iz upotrebe (delimicno ili potpuno)
   - automatsko kreiranje default grupe "Rezerva" tipa jedinica pri kreiranju svake vojske
@@ -126,17 +133,22 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
     naucenih iz rucnih korisnickih unosa
   - AI botom koji je podrazumevano iskljucen i, kada je ukljucen, radi pri
     svakom sledecem potezu
-  - automatskim povlacenjem stavki starih najmanje 20 in-game godina
-  - stabilnim granicama od 2 do 5 aktivnih stavki u svakoj kategoriji, uz
-    trenutno inicijalno popunjavanje samo kada kategorija padne ispod minimuma
-  - redovnim novim izdanjem najranije nakon 6 in-game meseci
+  - retkim povlacenjem zasnovanim na trzisnom ucinku: bot nikada ne povlaci rucno
+    dodate stavke, a bot stavka je zasticena ako je prodata bar jednom ili ako je
+    konkurentna (odnos poena i cene najmanje 95% najboljeg u kategoriji)
+  - automatskim povlacenjem zbog starosti samo za bot stavke starije od 30 in-game
+    godina koje nikada nisu prodate
+  - granicama od najmanje 3 aktivne stavke po kategoriji, ciljem od 6, mekom
+    granicom od 8 (tek tada se razmatra povlacenje) i tvrdom granicom od 10
+  - redovnim izdanjem u svakom potezu (na svaka 3 in-game meseca), sa do 2 nova
+    izdanja u jednom izvrsavanju dok postoji kategorija ispod ciljanog broja stavki
   - naslednikom iste porodice najranije nakon 24 in-game meseca, uz povlacenje
     prethodne aktivne verzije i naprednije parametre naslednika
   - trajnim ucenjem iz svakog rucno dodatog naoruzanja u okviru konkretne
     simulacije; ponovljeni naziv osvezava nauceni model, a bot nakon najmanje
     24 in-game meseca moze objaviti njegovog verzionisanog i unapredjenog
     naslednika uz zadrzan odnos cena/poen
-  - modularnim katalogom od 64 realno inspirisane porodice i vise od 250
+  - modularnim katalogom od 94 realno inspirisane porodice i 380
     verzija za svih sest kategorija (F-16, MiG, Fantom, Abrams, Leopard,
     Patriot, Apac i druge), sa srpskim transkripcijama i prevodima prikaznih
     naziva gde god postoji prirodan oblik (npr. BM-13 Kacusa)
@@ -247,10 +259,12 @@ Kalibrisane skale kategorija naoruzanja:
 - `POST /api/simulations/:simulationId/armies/:armyId/groups` - kreiranje grupe/jedinice u vojsci
 - `PATCH /api/simulations/:simulationId/armies/:armyId/groups/:groupId` - izmena grupe (naziv + parent holding grupa)
 - `DELETE /api/simulations/:simulationId/armies/:armyId/groups/:groupId` - brisanje grupe/jedinice uz pravila validacije
+- `POST /api/simulations/:simulationId/armies/:armyId/groups/:groupId/convert` - promena tipa cvora (jedinica <-> holding grupa) uz raspodelu ili upijanje naoruzanja
 - `POST /api/simulations/:simulationId/armies/:armyId/weapon-stacks` - kupovina naoruzanja sa marketa u vojsku (uz skidanje novca sa budzeta drzave vojske)
 - `POST /api/simulations/:simulationId/armies/:armyId/weapon-stacks/:stackId/transfer` - prebacivanje stacka u drugu grupu
 - `POST /api/simulations/:simulationId/armies/:armyId/weapon-stacks/:stackId/modernize` - modernizacija stacka (+20% performanse, novo ime, max nivo 3, cena 30% originalne cene po jedinici)
 - `POST /api/simulations/:simulationId/armies/:armyId/weapon-stacks/:stackId/retire` - povlacenje stacka iz upotrebe
+- `GET /api/simulations/:simulationId/weapon-modernization-presets` - zapamcene i izvedene veze "izvorno naoruzanje -> modernizovano naoruzanje" za simulaciju (opcioni filteri `sourceName` i `modernizationLevel`)
 - `POST /api/simulations/:simulationId/market-weapons` - dodavanje novog naoruzanja na vojni market simulacije
 - `PATCH /api/simulations/:simulationId/market-weapons/:marketWeaponId/withdraw` - rucno povlacenje stavke sa marketa
 - `PATCH /api/simulations/:simulationId/market-bot` - ukljucivanje ili iskljucivanje AI market bota za simulaciju

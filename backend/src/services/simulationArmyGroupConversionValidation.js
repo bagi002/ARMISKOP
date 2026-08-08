@@ -1,0 +1,96 @@
+import { parsePositiveInteger } from './simulationArmyStructureValidation.js';
+
+const supportedConversionTargetTypes = new Set(['holding', 'unit']);
+
+function normalizeUnitStackAllocations(stacks, unitLabel) {
+  if (!Array.isArray(stacks)) {
+    throw new Error(`Raspodela naoruzanja za ${unitLabel} mora biti lista stavki.`);
+  }
+
+  const seenStackIds = new Set();
+
+  return stacks
+    .map((item, index) => {
+      if (!item || typeof item !== 'object') {
+        throw new Error(`Stavka raspodele #${index + 1} za ${unitLabel} nije ispravna.`);
+      }
+
+      const stackId = parsePositiveInteger(item.stackId, `ID naoruzanja u raspodeli za ${unitLabel}`);
+
+      if (seenStackIds.has(stackId)) {
+        throw new Error(`Raspodela za ${unitLabel} ne sme imati duplikate istog naoruzanja.`);
+      }
+
+      seenStackIds.add(stackId);
+
+      return {
+        stackId,
+        quantity: Number(item.quantity ?? 0)
+      };
+    })
+    .filter((allocation) => {
+      if (!Number.isInteger(allocation.quantity) || allocation.quantity < 0) {
+        throw new Error(`Kolicina u raspodeli za ${unitLabel} mora biti ceo broj veci ili jednak nuli.`);
+      }
+
+      return allocation.quantity > 0;
+    });
+}
+
+function normalizeConversionUnits(units) {
+  if (units === undefined || units === null) {
+    return [];
+  }
+
+  if (!Array.isArray(units)) {
+    throw new Error('Lista novih jedinica mora biti lista stavki.');
+  }
+
+  const seenNames = new Set();
+
+  return units.map((unit, index) => {
+    if (!unit || typeof unit !== 'object') {
+      throw new Error(`Podaci nove jedinice #${index + 1} nisu ispravni.`);
+    }
+
+    const name = unit.name?.trim();
+
+    if (!name) {
+      throw new Error(`Naziv nove jedinice #${index + 1} je obavezan.`);
+    }
+
+    if (seenNames.has(name.toLocaleLowerCase('sr-Latn'))) {
+      throw new Error(`Naziv nove jedinice "${name}" se ponavlja.`);
+    }
+
+    seenNames.add(name.toLocaleLowerCase('sr-Latn'));
+
+    return {
+      name,
+      stacks: normalizeUnitStackAllocations(unit.stacks ?? [], `jedinicu "${name}"`)
+    };
+  });
+}
+
+function normalizeConvertArmyGroupPayload(payload) {
+  if (!payload || typeof payload !== 'object') {
+    throw new Error('Podaci za promenu tipa cvora su neispravni.');
+  }
+
+  const targetType = payload.targetType;
+
+  if (!supportedConversionTargetTypes.has(targetType)) {
+    throw new Error('Ciljni tip cvora mora biti "holding" ili "unit".');
+  }
+
+  if (targetType === 'unit') {
+    return { targetType };
+  }
+
+  return {
+    targetType,
+    units: normalizeConversionUnits(payload.units)
+  };
+}
+
+export { normalizeConvertArmyGroupPayload };

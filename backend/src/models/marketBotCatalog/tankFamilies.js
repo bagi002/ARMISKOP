@@ -69,7 +69,42 @@ const tankFamilies = [
       { name: 'Tip 88 K1', year: 1987 }, { name: 'K1A1', year: 2001 },
       { name: 'K2 Crni panter', year: 2014 }, { name: 'K2PL Crni panter', year: 2028 }
     ]
-  }
+  },
+  {
+    key: 'sherman', profile: { attack: -0.01, defense: 0.01, health: 0.02 },
+    variants: [
+      { name: 'M4A1 Serman', year: 1942 }, { name: 'M4A3E8 Serman', year: 1945 },
+      { name: 'M4A3E8 Fjuri', year: 1951 }, { name: 'Super Serman M-51', year: 1962 }
+    ]
+  },
+  {
+    key: 'amx_light', profile: { attack: 0.03, defense: -0.03, health: -0.02 },
+    variants: [
+      { name: 'AMX-13/75', year: 1953 }, { name: 'AMX-13/90', year: 1966 },
+      { name: 'AMX-10RC', year: 1981 }, { name: 'Jaguar EBRC', year: 2020 }
+    ]
+  },
+  {
+    key: 'type_japanese', profile: { attack: 0.04, defense: 0.02, health: 0.02 },
+    variants: [
+      { name: 'Tip 61', year: 1961 }, { name: 'Tip 74', year: 1975 },
+      { name: 'Tip 90', year: 1990 }, { name: 'Tip 10', year: 2012 }
+    ]
+  },
+  {
+    key: 'ariete', profile: { attack: 0.03, defense: 0.03, health: 0.01 },
+    variants: [
+      { name: 'M47 Leone', year: 1957 }, { name: 'OF-40', year: 1981 },
+      { name: 'C1 Arijete', year: 1995 }, { name: 'C2 Arijete', year: 2026 }
+    ]
+  },
+  {
+    key: 'pt91', profile: { attack: 0.03, defense: 0.02, health: 0.02 },
+    variants: [
+      { name: 'T-55A', year: 1958 }, { name: 'T-72M1', year: 1982 },
+      { name: 'PT-91 Tvrdi', year: 1995 }, { name: 'PT-17 Tvrdi', year: 2022 }
+    ]
+  },
 ];
 
 export { tankFamilies };
