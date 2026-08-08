@@ -1,0 +1,87 @@
+.armyv3-detail-head {
+  display: grid;
+  gap: 0.55rem;
+}
+
+.armyv3-breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.8rem;
+}
+
+.armyv3-breadcrumb-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: var(--text-secondary);
+}
+
+.armyv3-breadcrumb-link {
+  border: none;
+  background: transparent;
+  padding: 0;
+  font: inherit;
+  color: #9fd3b4;
+  cursor: pointer;
+  text-decoration: underline dotted;
+}
+
+.armyv3-breadcrumb-link:disabled {
+  color: var(--text-primary);
+  font-weight: 700;
+  cursor: default;
+  text-decoration: none;
+}
+
+.armyv3-detail-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.armyv3-detail-title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.armyv3-detail-title h2 {
+  margin: 0;
+}
+
+.armyv3-detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.armyv3-detail-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.armyv3-detail-stat {
+  border: 1px solid rgba(86, 127, 103, 0.42);
+  border-radius: 0.6rem;
+  background: rgba(23, 37, 32, 0.62);
+  padding: 0.48rem 0.58rem;
+  display: grid;
+  gap: 0.18rem;
+}
+
+.armyv3-detail-stat span {
+  color: var(--text-secondary);
+  font-size: 0.72rem;
+  letter-spacing: 0.03rem;
+  text-transform: uppercase;
+}
+
+.armyv3-detail-stat strong {
+  font-size: 1rem;
+}

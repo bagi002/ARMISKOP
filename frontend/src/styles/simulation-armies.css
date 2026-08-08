@@ -1,97 +1,6 @@
-.armies-overview-card,
-.army-details-card {
+.armies-overview-card {
   display: grid;
   gap: 1rem;
-}
-
-.army-details-card h2 {
-  margin-bottom: 0;
-}
-
-.army-summary-panel {
-  gap: 0.85rem;
-}
-
-.army-summary-shell {
-  display: grid;
-  grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr);
-  gap: 0.85rem;
-}
-
-.army-summary-main {
-  border: 1px solid rgba(82, 123, 100, 0.46);
-  border-radius: 0.7rem;
-  background: linear-gradient(150deg, rgba(24, 40, 34, 0.86), rgba(17, 27, 24, 0.82));
-  padding: 0.72rem;
-  display: grid;
-  gap: 0.7rem;
-}
-
-.army-summary-header {
-  display: grid;
-  gap: 0.35rem;
-}
-
-.army-summary-header p {
-  margin: 0;
-}
-
-.army-summary-kpis {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.55rem;
-}
-
-.army-summary-kpi {
-  border: 1px solid rgba(86, 127, 103, 0.44);
-  border-radius: 0.6rem;
-  background: rgba(24, 39, 33, 0.6);
-  padding: 0.58rem 0.62rem;
-  display: grid;
-  gap: 0.24rem;
-}
-
-.army-summary-kpi span {
-  color: var(--text-secondary);
-  font-size: 0.82rem;
-}
-
-.army-summary-kpi strong {
-  font-size: 1.05rem;
-}
-
-.army-summary-kpi.strong {
-  border-color: rgba(114, 166, 134, 0.58);
-  background: linear-gradient(145deg, rgba(40, 68, 54, 0.62), rgba(21, 34, 29, 0.78));
-}
-
-.army-summary-categories {
-  border: 1px solid rgba(82, 123, 100, 0.46);
-  border-radius: 0.7rem;
-  background: linear-gradient(150deg, rgba(21, 34, 30, 0.84), rgba(14, 22, 20, 0.8));
-  padding: 0.56rem;
-  display: grid;
-  gap: 0.38rem;
-}
-
-.army-summary-category-row {
-  border: 1px solid rgba(82, 122, 99, 0.36);
-  border-radius: 0.52rem;
-  background: rgba(25, 41, 35, 0.58);
-  padding: 0.45rem 0.55rem;
-  display: flex;
-  justify-content: space-between;
-  gap: 0.6rem;
-  align-items: baseline;
-}
-
-.army-summary-category-row span {
-  color: var(--text-secondary);
-  font-size: 0.84rem;
-}
-
-.army-summary-category-row strong {
-  font-size: 0.98rem;
 }
 
 .armies-toolbar {
@@ -289,20 +198,4 @@
 
 .army-target-group-card p {
   margin: 0;
-}
-
-.army-future-transfer-slot {
-  border: 1px dashed rgba(123, 161, 139, 0.42);
-  border-radius: 0.58rem;
-  background: rgba(16, 26, 22, 0.72);
-  padding: 0.44rem 0.52rem;
-  display: flex;
-  align-items: center;
-  gap: 0.55rem;
-  margin-left: auto;
-}
-
-.army-future-transfer-slot span {
-  color: var(--text-secondary);
-  font-size: 0.84rem;
 }

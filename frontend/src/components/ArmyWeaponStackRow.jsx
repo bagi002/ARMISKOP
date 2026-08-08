@@ -1,0 +1,86 @@
+import {
+  MAX_MODERNIZATION_LEVEL,
+  resolveModernizationPips,
+  resolvePurchaseYearLabel,
+  resolveStackLocationLabel,
+  resolveStackTotalPoints,
+  resolveStackUnitPoints
+} from '../utils/armyWeaponStackPresentationUi';
+import { formatRoundedNumber } from '../utils/displayNumber';
+
+function resolveQuantityShare(quantity, maxQuantity) {
+  if (maxQuantity <= 0) {
+    return 0;
+  }
+
+  return Math.max(4, Math.round((quantity / maxQuantity) * 100));
+}
+
+function ArmyWeaponStackRow({ stack, groupNameById, maxQuantity, onTransfer, onModernize, onRetire }) {
+  const actionStack = stack.actionStack ?? stack;
+  const isActionable = Boolean(actionStack);
+  const modernizationLevel = Number(stack.modernizationLevel ?? 0);
+  const isModernizeDisabled = !isActionable || modernizationLevel >= MAX_MODERNIZATION_LEVEL;
+  const quantity = Number(stack.quantity ?? 0);
+
+  return (
+    <tr className="armyv3-stack-row">
+      <td>
+        <div className="armyv3-stack-name">
+          <strong>{stack.name}</strong>
+          <span className="armyv3-mod-pips" title={`Modernizacija: ${modernizationLevel}/${MAX_MODERNIZATION_LEVEL}`}>
+            {resolveModernizationPips(modernizationLevel).map((isFilled, pipIndex) => (
+              <span key={`${stack.id}-pip-${pipIndex}`} className={isFilled ? 'is-filled' : ''} aria-hidden="true" />
+            ))}
+            <span className="armyv3-mod-label">
+              MOD {modernizationLevel}/{MAX_MODERNIZATION_LEVEL}
+            </span>
+          </span>
+        </div>
+        {stack.isHoldingAggregated ? (
+          <p className="muted-text armyv3-stack-note">Objedinjeno iz vise jedinica; akcije se primenjuju na sve izvore.</p>
+        ) : null}
+      </td>
+      <td>{resolveStackLocationLabel(stack, groupNameById)}</td>
+      <td className="is-numeric">
+        <div className="armyv3-quantity-cell">
+          <strong>{formatRoundedNumber(quantity)}</strong>
+          <span className="armyv3-quantity-bar" aria-hidden="true">
+            <span style={{ width: `${resolveQuantityShare(quantity, maxQuantity)}%` }} />
+          </span>
+        </div>
+      </td>
+      <td className="is-numeric">{formatRoundedNumber(stack.attack ?? 0)}</td>
+      <td className="is-numeric">{formatRoundedNumber(stack.defense ?? 0)}</td>
+      <td className="is-numeric">{formatRoundedNumber(stack.health ?? 0)}</td>
+      <td className="is-numeric">{formatRoundedNumber(resolveStackUnitPoints(stack))}</td>
+      <td className="is-numeric">
+        <strong>{formatRoundedNumber(resolveStackTotalPoints(stack))}</strong>
+      </td>
+      <td className="is-numeric">{resolvePurchaseYearLabel(stack.purchaseYear)}</td>
+      <td>
+        {isActionable ? (
+          <div className="army-table-actions armyv3-row-actions">
+            <button type="button" className="button ghost" title="Prebaci u drugu grupu" onClick={() => onTransfer(actionStack)}>
+              Prebaci
+            </button>
+            <button
+              type="button"
+              className="button primary"
+              disabled={isModernizeDisabled}
+              title={isModernizeDisabled ? 'Maksimalni nivo modernizacije je dostignut.' : 'Modernizuj naoruzanje'}
+              onClick={() => onModernize(actionStack)}
+            >
+              Modernizuj
+            </button>
+            <button type="button" className="button secondary" title="Povuci iz upotrebe" onClick={() => onRetire(actionStack)}>
+              Povuci
+            </button>
+          </div>
+        ) : null}
+      </td>
+    </tr>
+  );
+}
+
+export default ArmyWeaponStackRow;

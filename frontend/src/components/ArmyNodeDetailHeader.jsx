@@ -1,0 +1,89 @@
+import { resolveGroupDeleteError } from '../utils/armyCommandCenterUi';
+import { formatRoundedNumber } from '../utils/displayNumber';
+
+function resolveNodeTypeLabel(node) {
+  if (node.isArmyRoot) {
+    return 'Cela vojska';
+  }
+
+  return node.type === 'holding' ? 'Holding grupa' : 'Jedinica';
+}
+
+function ArmyNodeDetailHeader({ commandCenter, onBuyWeapon, onEditGroup, onCreateChild, onDeleteGroup }) {
+  const { breadcrumb, childGroups, selectNode, selectedNode } = commandCenter;
+  const isHoldingScope = selectedNode.isArmyRoot || selectedNode.type === 'holding';
+  const deleteError = selectedNode.isArmyRoot ? '' : resolveGroupDeleteError(selectedNode, childGroups.length);
+
+  const nodeStats = [
+    { key: 'total', label: 'Ukupno naoruzanja', value: formatRoundedNumber(selectedNode.totalWeaponCount ?? 0) },
+    { key: 'direct', label: 'Direktno u cvoru', value: formatRoundedNumber(selectedNode.directTotalWeaponCount ?? 0) },
+    { key: 'points', label: 'Poeni', value: formatRoundedNumber(selectedNode.points ?? 0) },
+    { key: 'children', label: 'Direktnih podcvorova', value: formatRoundedNumber(childGroups.length) }
+  ];
+
+  return (
+    <header className="armyv3-detail-head">
+      <nav className="armyv3-breadcrumb" aria-label="Putanja izabranog cvora">
+        {breadcrumb.map((crumb, crumbIndex) => (
+          <span key={crumb.id} className="armyv3-breadcrumb-item">
+            {crumbIndex > 0 ? <span aria-hidden="true">›</span> : null}
+            <button
+              type="button"
+              className="armyv3-breadcrumb-link"
+              disabled={crumb.id === selectedNode.id}
+              onClick={() => selectNode(crumb.id)}
+            >
+              {crumb.name}
+            </button>
+          </span>
+        ))}
+      </nav>
+
+      <div className="armyv3-detail-title-row">
+        <div className="armyv3-detail-title">
+          <h2>Naoruzanje: {selectedNode.name}</h2>
+          <span className={`state-badge ${isHoldingScope ? 'confederation' : 'member'}`}>{resolveNodeTypeLabel(selectedNode)}</span>
+          {selectedNode.isDefault ? <span className="state-badge member">Default grupa</span> : null}
+        </div>
+
+        <div className="armyv3-detail-actions">
+          <button type="button" className="button primary" onClick={() => onBuyWeapon(selectedNode)}>
+            {selectedNode.isArmyRoot ? 'Kupi naoruzanje' : `Kupi u: ${selectedNode.name}`}
+          </button>
+          {selectedNode.isArmyRoot ? null : (
+            <>
+              <button type="button" className="button ghost" onClick={() => onEditGroup(selectedNode)}>
+                Izmeni cvor
+              </button>
+              {selectedNode.type === 'holding' ? (
+                <button type="button" className="button ghost" onClick={() => onCreateChild(selectedNode)}>
+                  Dodaj podgrupu
+                </button>
+              ) : null}
+              <button
+                type="button"
+                className="button secondary"
+                disabled={Boolean(deleteError)}
+                title={deleteError}
+                onClick={() => onDeleteGroup(selectedNode)}
+              >
+                Obrisi cvor
+              </button>
+            </>
+          )}
+        </div>
+      </div>
+
+      <div className="armyv3-detail-stats">
+        {nodeStats.map((stat) => (
+          <article key={stat.key} className="armyv3-detail-stat">
+            <span>{stat.label}</span>
+            <strong>{stat.value}</strong>
+          </article>
+        ))}
+      </div>
+    </header>
+  );
+}
+
+export default ArmyNodeDetailHeader;

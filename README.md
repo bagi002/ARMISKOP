@@ -85,31 +85,38 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   - modalnim unosom nove vojske (naziv + izbor drzave kojoj vojska pripada)
   - klikom na red vojske za prelazak na stranicu konkretne vojske
 - Stranica konkretne vojske (`/simulations/:simulationId/armies/:armyId`) - REQ-013:
-  - refaktorisan komandni sazetak vojske (poeni, ukupna kolicina, broj grupa i kategorije)
-  - prikaz strukture vojske u formi stabla (holding grupe i jedinice)
+  - refaktorisan komandni centar: kompaktna komandna traka, org-chart cele vojske i naoruzanje izabranog cvora ispod dijagrama (sve preko cele sirine)
+  - komandna traka prikazuje naziv vojske, drzavu vlasnika i metrike (poeni, ukupno naoruzanja, holding grupe, jedinice, default grupa) uz akcije vojske
+  - org-chart dijagram prikazuje celu organizaciju: koren "cela vojska" i kartice grupa/jedinica povezane linijama hijerarhije
+  - kartica cvora prikazuje naziv, tip, ukupnu i direktnu kolicinu naoruzanja i poene, a kolicine po 6 kategorija se prikazuju na hover kartice
+  - dijagram je u povrsini fiksne visine i pomera se prevlacenjem misa (drzi levi klik i vuci levo/desno/gore/dole)
+  - svaka kartica sazima ili siri svoje podredjene cvorove, uz akcije "Rasiri sve" i "Skupi sve"
+  - pretraga strukture oznacava pogodjene cvorove i automatski siri njihove nadredjene cvorove
   - kreiranje novih grupa/jedinica, izmena naziva i promjena holding grupe kojoj pripadaju
-  - brisanje grupe/jedinice uz pravila validacije (holding bez podgrupa, jedinica bez naoruzanja)
-  - odeljak naoruzanja kao stablo strukture sa kolicinama po kategorijama za svaki cvor
-  - otvaranje detalja konkretnog naoruzanja klikom na red cvora (bez posebnog dugmeta)
-  - detaljni pregled naoruzanja radi kao accordion: otvaranje jedne grupe automatski zatvara prethodno otvoreni detalj druge grupe
-  - tabela detalja naoruzanja prikazuje ATK/DEF/HELTH, poene po jedinici i ukupne poene po tipu u posmatranoj grupi (poeni su zaokruzeni na ceo broj)
-  - u detaljima svakog stack-a prikazuje se i godina kupovine (ako nije dostupna: "N/A")
-  - pri otvaranju detalja holding grupe, isti tip naoruzanja iz vise jedinica prikazuje se kao jedan objedinjeni red sa zbirnom kolicinom
+  - brisanje grupe/jedinice uz pravila validacije (holding bez podgrupa, jedinica bez naoruzanja); dugme je onemoguceno uz objasnjenje razloga
+  - panel naoruzanja izabranog cvora prikazuje breadcrumb putanju, statistiku cvora (ukupno, direktno, poeni, broj direktnih podcvorova) i akcije nad cvorom
+  - naoruzanje je grupisano po kategorijama koje se mogu sazeti, sa zbirnom kolicinom, poenima i brojem tipova po kategoriji
+  - tabela tipova naoruzanja ima sortiranje po kolonama, sticky zaglavlje, desno poravnate brojeve, indikator udela kolicine i brze filtere po kategoriji
+  - u jednom trenutku je prikazano naoruzanje samo jednog cvora (izbor cvora u dijagramu)
+  - red naoruzanja prikazuje kolicinu, ATK/DEF/HELTH, poene po jedinici i ukupne poene po tipu u posmatranom cvoru (poeni su zaokruzeni na ceo broj)
+  - u svakom redu prikazuje se i godina kupovine (ako nije dostupna: "N/A") i nivo modernizacije (MOD 0-3)
+  - za holding i korenski cvor, isti tip naoruzanja iz vise jedinica prikazuje se kao jedan objedinjeni red sa zbirnom kolicinom
   - akcije Prebaci/Modernizuj/Povuci su dostupne i na tim objedinjenim holding redovima
   - kupovina naoruzanja iskljucivo sa vojnog marketa (bez rucnog unosa)
+  - kupovina se podrazumevano cilja na trenutno izabrani cvor ("Kupi u: {cvor}"), a na nivou cele vojske na default grupu "Rezerva"
   - budzet za kupovinu naoruzanja je budzet drzave kojoj vojska pripada
   - pri kupovini backend automatski skida cenu kupovine sa budzeta te drzave
   - modal kupovine prikazuje raspoloziv budzet drzave, ukupnu cenu i preostali novac
   - ako je cilj kupovine holding grupa, podrazumevana raspodela je ravnomerna, ali se kolicina moze rucno podesavati po svakoj jedinici
   - godina kupovine se postavlja automatski na backend-u
   - prebacivanje naoruzanja izmedju grupa iste vojske (za holding cilj podrazumevano ide ravnomerna raspodela uz mogucnost rucne korekcije po jedinicama)
-  - klik na akciju "Prebaci" u tabeli konkretnog naoruzanja otvara modal za prebacivanje u drugu grupu iste vojske
-  - klik na akciju "Modernizuj" u tabeli konkretnog naoruzanja otvara modal za modernizaciju stack-a
+  - klik na akciju "Prebaci" u redu konkretnog naoruzanja otvara modal za prebacivanje u drugu grupu iste vojske
+  - klik na akciju "Modernizuj" u redu konkretnog naoruzanja otvara modal za modernizaciju stack-a
   - u modalu modernizacije korisnik unosi novi naziv (polje je default popunjeno starim nazivom), pa moze dodati sufiks ili potpuno promeniti ime
   - modernizacija je moguca do 3 nivoa po stack-u, svaki nivo daje +20% ATK/DEF/HELTH
   - modernizacija naplacuje 30% originalne cene stack-a po jedinici i skida se sa budzeta drzave vlasnika vojske
   - podrzana je delimicna modernizacija kolicine iz stack-a (stack se po potrebi razdvaja)
-  - u akcijama na vrhu postoji rezervisan slot "Prebaci u drugu vojsku (Uskoro)" kao podloga za REQ-014
+  - u komandnoj traci postoji rezervisan slot "Prebaci u drugu vojsku (Uskoro)" kao podloga za REQ-014
   - povlacenje naoruzanja iz upotrebe (delimicno ili potpuno)
   - automatsko kreiranje default grupe "Rezerva" tipa jedinica pri kreiranju svake vojske
   - backend model stackova podrzava REQ-014, REQ-017 i REQ-018

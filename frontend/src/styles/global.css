@@ -9,6 +9,12 @@
 @import './simulation-state-transfers.css';
 @import './simulation-armies.css';
 @import './simulation-army-tree.css';
+@import './simulation-army-command.css';
+@import './simulation-army-orgchart.css';
+@import './simulation-army-nodes.css';
+@import './simulation-army-detail-head.css';
+@import './simulation-army-weapons.css';
+@import './simulation-army-stack-table.css';
 @import './simulation-market.css';
 @import './simulation-market-bot.css';
 @import './simulation-un.css';

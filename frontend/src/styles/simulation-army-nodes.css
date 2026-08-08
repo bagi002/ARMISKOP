@@ -1,0 +1,181 @@
+.armyv3-node {
+  position: relative;
+  width: 126px;
+  border: 1px solid rgba(93, 134, 111, 0.5);
+  border-radius: 0.55rem;
+  background: linear-gradient(150deg, rgba(28, 44, 37, 0.85), rgba(16, 25, 22, 0.8));
+  box-shadow: 0 6px 14px rgba(4, 8, 6, 0.32);
+  display: grid;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.armyv3-node:hover {
+  z-index: 3;
+}
+
+.armyv3-node:hover {
+  border-color: rgba(143, 205, 171, 0.7);
+}
+
+.armyv3-node.is-holding {
+  border-top: 3px solid rgba(104, 143, 192, 0.8);
+}
+
+.armyv3-node.is-unit {
+  border-top: 3px solid rgba(125, 106, 47, 0.85);
+}
+
+.armyv3-node.is-army {
+  width: 152px;
+  border-top: 3px solid rgba(143, 205, 171, 0.9);
+  background: linear-gradient(150deg, rgba(41, 68, 55, 0.9), rgba(19, 30, 26, 0.85));
+}
+
+.armyv3-node.is-selected {
+  border-color: rgba(143, 205, 171, 0.95);
+  box-shadow: 0 0 0 2px rgba(143, 205, 171, 0.35), 0 8px 18px rgba(4, 8, 6, 0.42);
+}
+
+.armyv3-node.is-matched {
+  border-color: rgba(214, 187, 116, 0.85);
+  box-shadow: 0 0 0 2px rgba(214, 187, 116, 0.3), 0 8px 18px rgba(4, 8, 6, 0.4);
+}
+
+.armyv3-node .state-badge {
+  padding: 0.08rem 0.32rem;
+  font-size: 0.58rem;
+  letter-spacing: 0.02rem;
+}
+
+.armyv3-node-select {
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  padding: 0.38rem 0.42rem;
+  display: grid;
+  gap: 0.3rem;
+}
+
+.armyv3-node-select:hover {
+  background: rgba(75, 112, 92, 0.18);
+}
+
+.armyv3-node-select:focus-visible {
+  outline: 2px solid rgba(91, 171, 119, 0.65);
+  outline-offset: -2px;
+}
+
+.armyv3-node-title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.22rem;
+}
+
+.armyv3-node-title strong {
+  font-size: 0.82rem;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.armyv3-node-headline {
+  display: grid;
+  gap: 0.06rem;
+  border-top: 1px solid rgba(88, 129, 103, 0.32);
+  border-bottom: 1px solid rgba(88, 129, 103, 0.32);
+  padding: 0.26rem 0;
+}
+
+.armyv3-node-headline > span {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.3rem;
+  min-width: 0;
+}
+
+.armyv3-node-headline em,
+.armyv3-node-categories em {
+  color: var(--text-secondary);
+  font-style: normal;
+  font-size: 0.55rem;
+  letter-spacing: 0.04rem;
+  text-transform: uppercase;
+  line-height: 1.25;
+}
+
+.armyv3-node-headline strong {
+  font-size: 0.78rem;
+  line-height: 1.2;
+}
+
+.armyv3-node-categories {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 6;
+  width: 196px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.18rem;
+  border: 1px solid rgba(126, 176, 146, 0.6);
+  border-radius: 0.5rem;
+  background: rgba(11, 19, 16, 0.97);
+  box-shadow: 0 12px 24px rgba(3, 6, 5, 0.6);
+  padding: 0.36rem;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.12s ease;
+}
+
+.armyv3-node-select:hover .armyv3-node-categories,
+.armyv3-node-select:focus-visible .armyv3-node-categories {
+  opacity: 1;
+  visibility: visible;
+}
+
+.armyv3-node-categories-title {
+  grid-column: 1 / -1;
+  color: var(--text-secondary);
+  font-size: 0.6rem;
+  letter-spacing: 0.05rem;
+  text-transform: uppercase;
+}
+
+.armyv3-node-category {
+  border: 1px solid rgba(84, 122, 100, 0.4);
+  border-radius: 0.32rem;
+  background: rgba(20, 32, 27, 0.85);
+  padding: 0.14rem 0.16rem;
+  display: grid;
+  gap: 0;
+  text-align: center;
+}
+
+.armyv3-node-categories strong {
+  font-size: 0.74rem;
+  line-height: 1.2;
+}
+
+.armyv3-node-toggle {
+  border: none;
+  border-top: 1px solid rgba(88, 129, 103, 0.42);
+  border-radius: 0 0 0.5rem 0.5rem;
+  background: rgba(20, 33, 28, 0.75);
+  color: #a9c8b6;
+  font: inherit;
+  font-size: 0.68rem;
+  font-weight: 600;
+  padding: 0.24rem 0.4rem;
+  cursor: pointer;
+}
+
+.armyv3-node-toggle:hover {
+  background: rgba(45, 74, 60, 0.8);
+  color: #ddece3;
+}

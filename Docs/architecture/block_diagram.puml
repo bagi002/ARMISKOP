@@ -17,7 +17,14 @@ node "Frontend (React SPA)" as Frontend {
   component "State Budget Transfers Panel\n(pregled aktivnih i zatvorenih kredita)" as StateBudgetTransfersPanel
   component "Armies Page\n(sortabilna tabela + poeni zaokruzeni na ceo broj + kreiranje vojske)" as ArmiesPage
   component "Army Modal\n(ime + izbor drzave)" as ArmyModal
-  component "Army Details Page\n(komandni centar + tree struktura + naoruzanje po kategorijama + godina kupovine + poeni po jedinici (zaokruzeni) + ukupni poeni po tipu (zaokruzeni) + klik reda za detalje (accordion: jedan otvoren detalj) + holding detalji objedinjeni po tipu + slot transfera izmedju vojski (uskoro))" as ArmyDetailsPage
+  component "Army Details Page\n(refaktorisan komandni centar: org-chart cele vojske + naoruzanje izabranog cvora u punoj sirini)" as ArmyDetailsPage
+  component "Army Command Bar\n(naziv vojske + drzava + metrike poeni/naoruzanje/holdinzi/jedinice/default grupa + akcije vojske + slot transfera izmedju vojski)" as ArmyCommandBar
+  component "Army Org Chart\n(org-chart cele vojske sa korenom 'cela vojska' + pretraga cvorova + rasiri/skupi sve + drag-to-pan po dijagramu fiksne visine)" as ArmyOrgChart
+  component "Army Org Chart Node\n(kartica cvora: naziv, tip, ukupno/direktno/poeni + kolicine po kategorijama na hover + sazimanje podredjenih)" as ArmyOrgChartNode
+  component "Army Node Detail Panel\n(naoruzanje izabranog cvora: pretraga + brzi filteri po kategoriji + sazimanje kategorija + zbirna kolicina/poeni/tipovi)" as ArmyNodeDetailPanel
+  component "Army Node Detail Header\n(breadcrumb + statistika cvora + kupovina u cvor + izmena/dodavanje podgrupe/brisanje cvora)" as ArmyNodeDetailHeader
+  component "Army Weapon Stack Table\n(sortabilna tabela tipova naoruzanja sa sticky zaglavljem i desno poravnatim brojcanim kolonama)" as ArmyWeaponStackTable
+  component "Army Weapon Stack Row\n(naziv + MOD pips + lokacija + kolicina sa indikatorom udela + ATK/DEF/HELTH + poeni po jedinici (zaokruzeni) + ukupni poeni (zaokruzeni) + godina + akcije prebaci/modernizuj/povuci)" as ArmyWeaponStackRow
   component "Army Group Modal\n(create + edit parent + brisanje pravila)" as ArmyGroupModal
   component "Army Weapon Modal\n(kupovina sa marketa + izbor kategorije + izbor sortiranja + filtrirana lista naoruzanja + pregled rezultata u tabeli + auto godina + prikaz budzeta drzave + default ravnomerna raspodela + rucna raspodela za holding)" as ArmyWeaponModal
   component "Army Transfer Modal\n(prebacivanje stacka + default ravnomerna raspodela + rucna raspodela za holding)" as ArmyTransferModal
@@ -37,6 +44,11 @@ node "Frontend (React SPA)" as Frontend {
   component "UI Utilities\n(states sort + draft validacija + debt summary po drzavi)" as StatesUiUtils
   component "Army UI Utilities\n(army sort + draft validacija)" as ArmiesUiUtils
   component "Army Details UI Utilities\n(group/stack/transfer/modernize draft validacija + kontrola zbira rucne raspodele + agregacija holding detalja + budget precheck za holding modernizaciju)" as ArmyDetailsUiUtils
+  component "Army Command Center UI Utility\n(indeks strukture + koren 'cela vojska' + breadcrumb + pretraga cvorova + pravila brisanja + opseg stackova cvora)" as ArmyCommandCenterUiUtils
+  component "Army Weapon Stack Presentation Utility\n(poeni po jedinici/ukupno + labela lokacije + godina kupovine + MOD pips + pretraga i sortiranje stackova + zbir kategorije)" as ArmyStackPresentationUiUtils
+  component "Army Command Center State Hook\n(izbor cvora + sirenje podredjenih + pretraga strukture + opseg i agregacija stackova cvora)" as ArmyCommandCenterHook
+  component "Army Stack Table View Hook\n(pretraga + filter kategorije + sortiranje kolona + sazimanje kategorija)" as ArmyStackTableViewHook
+  component "Drag Scroll Hook\n(pomeranje sadrzaja prevlacenjem misa uz potiskivanje klika posle prevlacenja)" as DragScrollHook
   component "Holding Aggregated Stack Actions Utility\n(split plan source stackova + chunk raspodela + obracun po source ceni)" as HoldingAggregatedStackActionsUi
   component "Market UI Utilities\n(search + category filter + sort + withdrawal reason label + slider validacija + validacija cena/poen)" as MarketUiUtils
   component "Market Modal Pricing UI Utility\n(auto cena iz poena + ciljni EUR/poen + normalizacija opsega)" as MarketModalPricingUiUtils
@@ -130,11 +142,24 @@ StatesPage --> StateBudgetTransfersPanel : Pregled transfera/kredita + zbir zadu
 StatesPage --> StatesUiUtils : Sortiranje i validacija drafta
 ArmiesPage --> ArmyModal : Kreiranje vojske
 ArmiesPage --> ArmiesUiUtils : Sortiranje i validacija drafta
+ArmyDetailsPage --> ArmyCommandBar : Identitet vojske, kljucne metrike i akcije
+ArmyDetailsPage --> ArmyOrgChart : Dijagram cele organizacije vojske
+ArmyDetailsPage --> ArmyNodeDetailPanel : Naoruzanje izabranog cvora ispod dijagrama
+ArmyOrgChart --> ArmyOrgChartNode : Rekurzivne kartice grupa i jedinica
+ArmyOrgChart --> DragScrollHook : Prevlacenje misem po dijagramu (drag-to-pan)
+ArmyOrgChartNode --> ArmyCommandCenterUiUtils : Podredjeni cvorovi + pravila brisanja cvora
+ArmyOrgChartNode --> ArmyNodeDetailPanel : Izbor cvora menja prikaz naoruzanja
+ArmyNodeDetailPanel --> ArmyNodeDetailHeader : Breadcrumb, statistika i akcije cvora
+ArmyNodeDetailPanel --> ArmyStackTableViewHook : Pretraga, filter kategorije, sortiranje i sazimanje kategorija
+ArmyNodeDetailPanel --> ArmyWeaponStackTable : Tabela stackova po kategoriji
+ArmyWeaponStackTable --> ArmyWeaponStackRow : Red konkretnog tipa naoruzanja
+ArmyWeaponStackRow --> ArmyStackPresentationUiUtils : Poeni po jedinici/ukupno + lokacija + godina + MOD pips
 ArmyDetailsPage --> ArmyGroupModal : Kreiranje/izmena grupa + promena parenta
-ArmyDetailsPage --> ArmyWeaponModal : Kupovina naoruzanja sa marketa + pregled budzeta
+ArmyDetailsPage --> ArmyWeaponModal : Kupovina naoruzanja sa marketa u izabrani cvor (koren = default grupa) + pregled budzeta
 ArmyDetailsPage --> ArmyTransferModal : Transfer stacka izmedju grupa u okviru iste vojske
 ArmyDetailsPage --> ArmyModernizeModal : Modernizacija stacka (do nivoa 3)
 ArmyDetailsPage --> ArmyRetireModal : Povlacenje stacka iz upotrebe
+ArmyDetailsPage --> ArmyCommandCenterHook : Stanje izabranog cvora i strukture dijagrama
 ArmyDetailsPage --> ArmyDetailsUiUtils : Validacija group/stack/transfer/modernize drafta
 ArmyDetailsPage --> HoldingAggregatedStackActionsUi : Split plan za holding akcije (transfer/modernize/retire)
 ArmyModernizeModal --> HoldingAggregatedStackActionsUi : Objedinjeni obracun cene modernizacije za holding agregat

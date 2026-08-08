@@ -1,0 +1,157 @@
+.armyv3-chart-card {
+  display: grid;
+  gap: 0.75rem;
+  background:
+    radial-gradient(circle at top right, rgba(69, 122, 94, 0.16), transparent 48%),
+    linear-gradient(145deg, rgba(24, 31, 30, 0.94), rgba(14, 19, 18, 0.95));
+}
+
+.armyv3-chart-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+}
+
+.armyv3-chart-title h2 {
+  margin: 0;
+}
+
+.armyv3-chart-title p {
+  margin: 0.22rem 0 0;
+  font-size: 0.85rem;
+}
+
+.armyv3-chart-tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.armyv3-chart-search {
+  min-width: 260px;
+  padding: 0.46rem 0.65rem;
+}
+
+.armyv3-chart-hint,
+.armyv3-chart-empty {
+  margin: 0;
+  font-size: 0.84rem;
+}
+
+.armyv3-chart-scroll {
+  border: 1px solid rgba(89, 129, 105, 0.4);
+  border-radius: 0.75rem;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(63, 108, 84, 0.18), transparent 60%),
+    linear-gradient(160deg, rgba(17, 28, 24, 0.9), rgba(11, 18, 16, 0.86));
+  padding: 0.8rem 0.6rem 1rem;
+  overflow: auto;
+  height: clamp(360px, calc(100vh - 250px), 760px);
+  cursor: grab;
+  overscroll-behavior: contain;
+}
+
+.armyv3-chart-scroll.is-dragging {
+  cursor: grabbing;
+  user-select: none;
+}
+
+.armyv3-chart-scroll.is-dragging .armyv3-node-select,
+.armyv3-chart-scroll.is-dragging .armyv3-node-toggle {
+  cursor: grabbing;
+}
+
+.armyv3-chart {
+  width: max-content;
+  min-width: 100%;
+  margin: 0 auto;
+}
+
+.armyv3-chart-level {
+  --chart-line: rgba(118, 165, 139, 0.55);
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  list-style: none;
+  margin: 0;
+  padding: 20px 0 0;
+  position: relative;
+}
+
+.armyv3-chart-top {
+  padding-top: 0;
+}
+
+.armyv3-chart-level > li {
+  position: relative;
+  padding: 20px 4px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.armyv3-chart-top > li {
+  padding-top: 0;
+}
+
+.armyv3-chart-level > li::before,
+.armyv3-chart-level > li::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 50%;
+  width: 50%;
+  height: 20px;
+  border-top: 2px solid var(--chart-line);
+}
+
+.armyv3-chart-level > li::after {
+  right: auto;
+  left: 50%;
+  border-left: 2px solid var(--chart-line);
+}
+
+.armyv3-chart-level > li:first-child::before,
+.armyv3-chart-level > li:last-child::after {
+  border: 0 none;
+}
+
+.armyv3-chart-level > li:last-child::before {
+  border-right: 2px solid var(--chart-line);
+  border-radius: 0 0.45rem 0 0;
+}
+
+.armyv3-chart-level > li:first-child::after {
+  border-radius: 0.45rem 0 0 0;
+}
+
+.armyv3-chart-level > li:only-child::before {
+  display: none;
+}
+
+.armyv3-chart-level > li:only-child::after {
+  left: 50%;
+  right: auto;
+  width: 0;
+  border-top: 0 none;
+  border-left: 2px solid var(--chart-line);
+  border-radius: 0;
+}
+
+.armyv3-chart-top > li::before,
+.armyv3-chart-top > li::after {
+  display: none;
+}
+
+.armyv3-chart-level .armyv3-chart-level::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 0;
+  height: 20px;
+  border-left: 2px solid var(--chart-line);
+}

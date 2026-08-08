@@ -22,44 +22,6 @@ function buildChildrenByParent(groups) {
   return map;
 }
 
-function resolveVisibleGroups(groups, childrenByParent, expandedTreeIds) {
-  const visited = new Set();
-  const ordered = [];
-  const groupsById = new Map(groups.map((group) => [Number(group.id), group]));
-
-  function visit(group) {
-    if (!group || visited.has(Number(group.id))) {
-      return;
-    }
-
-    visited.add(Number(group.id));
-    ordered.push(group);
-
-    if (!expandedTreeIds.has(Number(group.id))) {
-      return;
-    }
-
-    for (const child of childrenByParent.get(Number(group.id)) ?? []) {
-      visit(child);
-    }
-  }
-
-  for (const rootGroup of childrenByParent.get(null) ?? []) {
-    visit(rootGroup);
-  }
-
-  for (const group of [...groups].sort(sortByIdAscending)) {
-    const parentId = group.parentGroupId === null ? null : Number(group.parentGroupId);
-    const hasParentInTree = parentId !== null && groupsById.has(parentId);
-
-    if (!hasParentInTree) {
-      visit(group);
-    }
-  }
-
-  return ordered;
-}
-
 function resolveSubtreeGroupIds(childrenByParent, rootGroupId) {
   const groupIds = new Set([Number(rootGroupId)]);
   const queue = [Number(rootGroupId)];
@@ -159,6 +121,5 @@ export {
   groupStacksByCategory,
   resolveDescendantUnitGroups,
   resolveEvenDistributionPlan,
-  resolveSubtreeGroupIds,
-  resolveVisibleGroups
+  resolveSubtreeGroupIds
 };

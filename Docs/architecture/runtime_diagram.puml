@@ -258,14 +258,31 @@ DB --> ArmyService: Podaci vojske i grupa
 ArmyService --> Backend: Detalji vojske + hijerarhija grupa + stackovi
 Backend --> ApiClient: 200 OK + data
 ApiClient --> ArmyDetailsPage: Rezultat
-ArmyDetailsPage --> User: Komandni centar + stablo strukture + stablo naoruzanja po kategorijama, godinom kupovine, poenima po jedinici i ukupnim poenima po tipu
-ArmyDetailsPage --> User: Akcioni vrh sadrzi slot "Prebaci u drugu vojsku (Uskoro)" bez poziva API-ja
+ArmyDetailsPage --> User: Komandna traka vojske (metrike + akcije) + org-chart cele vojske + panel naoruzanja izabranog cvora ispod dijagrama
+ArmyDetailsPage --> User: Podrazumevano je izabran koren "cela vojska"; panel prikazuje naoruzanje cele vojske
+ArmyDetailsPage --> User: Komandna traka sadrzi slot "Prebaci u drugu vojsku (Uskoro)" bez poziva API-ja
 
-User -> ArmyDetailsPage: Klik na red grupe/jedinice u tabeli naoruzanja
-ArmyDetailsPage --> User: Lokalno otvaranje/zatvaranje detalja stackova bez dodatnog API poziva (otvaranje jednog cvora zatvara prethodno otvoren detalj drugog cvora)
-ArmyDetailsPage --> User: Za holding cvorove isti tip naoruzanja iz vise jedinica prikazuje se kao jedan zbirni red
-ArmyDetailsPage --> User: U detaljnom redu tipa prikazuju se poeni po jednoj jedinici i zbir poena tog tipa za celu posmatranu grupu (obe vrednosti zaokruzene na ceo broj)
-ArmyDetailsPage --> User: Akcije (Prebaci/Modernizuj/Povuci) ostaju dostupne i na holding zbirnom redu
+User -> ArmyDetailsPage: Klik na karticu cvora u org-chart dijagramu
+ArmyDetailsPage --> User: Lokalna promena panela naoruzanja bez dodatnog API poziva (u jednom trenutku je prikazan detalj samo jednog cvora)
+ArmyDetailsPage --> User: Breadcrumb putanja, statistika cvora (ukupno/direktno/poeni/podcvorovi) i akcije nad izabranim cvorom
+ArmyDetailsPage --> User: Za holding i korenski cvor isti tip naoruzanja iz vise jedinica prikazuje se kao jedan zbirni red tabele
+ArmyDetailsPage --> User: U redu tipa prikazuju se poeni po jednoj jedinici i zbir poena tog tipa za posmatrani cvor (obe vrednosti zaokruzene na ceo broj)
+ArmyDetailsPage --> User: Akcije (Prebaci/Modernizuj/Povuci) ostaju dostupne i na zbirnom redu holdinga
+
+User -> ArmyDetailsPage: Hover ili fokus kartice cvora u dijagramu
+ArmyDetailsPage --> User: Lokalni prikaz kolicina po 6 kategorija za taj cvor bez opterecenja glavnog prikaza
+
+User -> ArmyDetailsPage: Prevlacenje misem po dijagramu (drzi levi klik i vuci)
+ArmyDetailsPage --> User: Lokalno pomeranje dijagrama po obe ose; klik posle prevlacenja se ne racuna kao izbor cvora
+
+User -> ArmyDetailsPage: Unos u pretragu strukture ili naoruzanja
+ArmyDetailsPage --> User: Lokalno oznacavanje pogodjenih cvorova uz sirenje nadredjenih, odnosno filtriranje tabele naoruzanja, bez API poziva
+
+User -> ArmyDetailsPage: Klik na "Rasiri sve" / "Skupi sve" ili na sazimanje podredjenih po kartici
+ArmyDetailsPage --> User: Lokalna promena rasirenih cvorova u dijagramu
+
+User -> ArmyDetailsPage: Sortiranje kolone, filter kategorije ili sazimanje kategorije u tabeli naoruzanja
+ArmyDetailsPage --> User: Lokalno preuredjenje prikaza tipova naoruzanja bez API poziva
 
 User -> ArmyDetailsPage: Klik na "Nova grupa/jedinica"
 ArmyDetailsPage -> ArmyGroupModal: Otvaranje modala
@@ -281,7 +298,7 @@ ArmyStructureService --> Backend: Detalji vojske
 Backend --> ApiClient: 201 Created + data
 ApiClient --> ArmyDetailsPage: Azuriran prikaz
 
-User -> ArmyDetailsPage: Klik na "Izmeni" grupu/jedinicu
+User -> ArmyDetailsPage: Klik na "Izmeni cvor" u panelu naoruzanja izabranog cvora
 ArmyDetailsPage -> ArmyGroupModal: Otvaranje edit modala
 ArmyGroupModal -> ArmyDetailsPage: Potvrda naziva + parent holding grupe
 ArmyDetailsPage -> ApiClient: updateSimulationArmyGroup(...)
@@ -294,7 +311,7 @@ ArmyStructureService --> Backend: Detalji vojske
 Backend --> ApiClient: 200 OK + data
 ApiClient --> ArmyDetailsPage: Azuriran prikaz
 
-User -> ArmyDetailsPage: Klik na "Obrisi" grupu/jedinicu
+User -> ArmyDetailsPage: Klik na "Obrisi" nad izabranim cvorom (dugme je onemoguceno uz objasnjenje kada pravila ne dozvoljavaju brisanje)
 ArmyDetailsPage -> ApiClient: deleteSimulationArmyGroup(...)
 ApiClient -> Backend: DELETE /api/simulations/{id}/armies/{armyId}/groups/{groupId}
 Backend -> ArmyStructureService: deleteSimulationArmyGroupRecord(...)
@@ -306,8 +323,8 @@ ArmyStructureService --> Backend: Detalji vojske
 Backend --> ApiClient: 200 OK + data
 ApiClient --> ArmyDetailsPage: Azuriran prikaz
 
-User -> ArmyDetailsPage: Klik na "Kupi naoruzanje"
-ArmyDetailsPage -> ArmyWeaponModal: Otvaranje modala
+User -> ArmyDetailsPage: Klik na "Kupi naoruzanje" (komandna traka) ili "Kupi u: {cvor}" (panel naoruzanja)
+ArmyDetailsPage -> ArmyWeaponModal: Otvaranje modala sa ciljnom grupom = izabrani cvor dijagrama (koren = default grupa "Rezerva")
 ArmyWeaponModal --> User: Prikaz raspolozivog budzeta drzave + ukupne cene + preostalog budzeta + default ravnomerne raspodele za holding cilj
 ArmyWeaponModal --> User: Prikazuje i tabelarni pregled filtrirane liste naoruzanja (naziv/cena/ATK/DEF/HELTH/godina) sa akcijom izbora
 User -> ArmyWeaponModal: Bira kategoriju, zatim sortiranje (default cena), pa naoruzanje iz filtrirane liste (dropdown ili tabela) + grupu + kolicinu i po potrebi rucno koriguje raspodelu po jedinicama holding podstabla
@@ -326,7 +343,7 @@ ArmyStructureService --> Backend: Detalji vojske
 Backend --> ApiClient: 201 Created + data
 ApiClient --> ArmyDetailsPage: Azuriran prikaz + osvezen budzet drzave
 
-User -> ArmyDetailsPage: Klik na "Prebaci" u detalju stacka
+User -> ArmyDetailsPage: Klik na "Prebaci" u redu tabele naoruzanja
 ArmyDetailsPage -> ArmyTransferModal: Otvaranje transfer modala
 User -> ArmyTransferModal: Bira ciljnu grupu i kolicinu; za holding cilj dobija podrazumevanu ravnomernu raspodelu i moze rucno korigovati jedinice
 ArmyTransferModal -> ArmyDetailsPage: Potvrda transfera
@@ -342,7 +359,7 @@ ArmyStructureService --> Backend: Detalji vojske
 Backend --> ApiClient: 200 OK + data
 ApiClient --> ArmyDetailsPage: Azuriran prikaz
 
-User -> ArmyDetailsPage: Klik na "Modernizuj" za stack
+User -> ArmyDetailsPage: Klik na "Modernizuj" u redu tabele naoruzanja
 ArmyDetailsPage -> ArmyModernizeModal: Otvaranje modala za modernizaciju
 User -> ArmyModernizeModal: Unosi novi naziv (default stari) i bira kolicinu za modernizaciju (do nivoa 3)
 ArmyModernizeModal --> User: Za holding agregat ukupna cena se racuna kao zbir po izvornim source stackovima
@@ -360,7 +377,7 @@ ArmyStructureService --> Backend: Detalji vojske
 Backend --> ApiClient: 200 OK + data
 ApiClient --> ArmyDetailsPage: Azuriran prikaz + osvezen budzet drzave
 
-User -> ArmyDetailsPage: Klik na "Povuci" za stack
+User -> ArmyDetailsPage: Klik na "Povuci" u redu tabele naoruzanja
 ArmyDetailsPage -> ArmyRetireModal: Otvaranje retire modala
 User -> ArmyRetireModal: Bira kolicinu za povlacenje
 ArmyRetireModal -> ArmyDetailsPage: Potvrda povlacenja

@@ -237,15 +237,15 @@
     izmedju grupa iste vojske i povlaci
     naoruzanje iz upotrebe.
     Struktura vojske i odeljak naoruzanja moraju biti prikazani u formi stabla,
-    pri cemu odeljak naoruzanja po svakom cvoru prikazuje kolicine po svim
-    kategorijama bez posebnih kolona za ukupno/poene i omogucava otvaranje
-    detalja konkretnog naoruzanja klikom na red cvora, pri cemu u jednom trenutku
-    moze biti otvoren detaljni prikaz samo jednog cvora (accordion ponasanje), sa stackovima
-    grupisanim po kategorijama. Za holding cvorove, u detaljima naoruzanja isti
+    pri cemu prikaz podstrukture po svakom cvoru prikazuje kolicine po svim
+    kategorijama bez posebnih kolona za ukupno/poene, a detalji konkretnog
+    naoruzanja otvaraju se izborom cvora u stablu, pri cemu u jednom trenutku
+    moze biti prikazan detalj samo jednog cvora (master-detail ponasanje), sa
+    stackovima grupisanim po kategorijama. Za holding cvorove, u detaljima naoruzanja isti
     tip stacka koji postoji u vise jedinica istog podstabla treba prikazati kao
-    jedan objedinjeni red sa zbirnom kolicinom, umesto vise odvojenih redova po
+    jednu objedinjenu stavku sa zbirnom kolicinom, umesto vise odvojenih stavki po
     jedinicama, pri cemu akcije prebacivanja/modernizacije/povlacenja ostaju
-    dostupne i za te objedinjene redove na nivou holding prikaza. Backend treba
+    dostupne i za te objedinjene stavke na nivou holding prikaza. Backend treba
     da vraca hijerarhiju grupa sa agregiranim
     brojevima naoruzanja i poenima po grupi/vojsci, a model stacka mora imati
     polja koja olaksavaju kasniju realizaciju REQ-014 (transfer izmedju vojski),
@@ -407,11 +407,11 @@
   status: Finished
   refines: REQ-013
   description: >
-    Na stranici detalja vojske, u tabeli konkretnog naoruzanja za posmatranu
+    Na stranici detalja vojske, u prikazu konkretnog naoruzanja za posmatranu
     jedinicu ili holding podstablo, za svaki prikazani tip naoruzanja prikazati
     dve vrednosti: poene po jednoj jedinici naoruzanja i ukupan broj poena za
-    taj tip u trenutno posmatranoj grupi. Za holding objedinjene redove ukupan
-    broj poena mora biti zbir poena svih izvornih stackova koji cine taj red.
+    taj tip u trenutno posmatranoj grupi. Za holding objedinjene stavke ukupan
+    broj poena mora biti zbir poena svih izvornih stackova koji cine tu stavku.
     Obe prikazane vrednosti poena u UI moraju biti zaokruzene na ceo broj.
 
 - id: REQ-SW-029
@@ -522,3 +522,46 @@
     cena/poen izvornog modela. Broj naucenih modela mora biti vidljiv u panelu
     bota, dok izvor znanja i istorija njegove upotrebe moraju ostati trajno
     sacuvani i nakon povlacenja market stavke.
+
+- id: REQ-SW-036
+  name: Refaktorisan komandni centar stranice konkretne vojske
+  status: Finished
+  refines: REQ-013
+  description: >
+    Potpuno refaktorisati stranicu /simulations/:simulationId/armies/:armyId u
+    jedinstven prikaz zasnovan na organizacionom dijagramu (org-chart) vojske,
+    koji zadrzava sve postojece funkcionalnosti (kreiranje/izmena/brisanje grupa
+    i jedinica, kupovina naoruzanja sa marketa, transfer izmedju grupa,
+    modernizacija, povlacenje iz upotrebe i slot za buduci transfer izmedju
+    vojski), ali objedinjuje ranije odvojene prikaze strukture i naoruzanja u
+    jedan tok preko cele sirine stranice. Novi UI mora da obezbedi:
+    1) kompaktnu komandnu traku na vrhu sa nazivom vojske, drzavom vlasnikom i
+       kljucnim metrikama (poeni, ukupno naoruzanja, broj holding grupa, broj
+       jedinica, default grupa) i sa akcijama vojske u istom redu,
+    2) org-chart dijagram cele organizacije vojske sa korenskim cvorom "cela
+       vojska" i karticama grupa/jedinica povezanim linijama hijerarhije, gde
+       svaka kartica prikazuje naziv, tip, ukupnu i direktnu kolicinu naoruzanja
+       i poene, dok se kolicine po 6 kategorija prikazuju tek na hover/fokus
+       kartice kako glavni prikaz ne bi bio pretrpan,
+    3) dijagram u povrsini fiksne visine koja se uklapa u ekran, sa pomeranjem
+       prevlacenjem misa (drag-to-pan) po obe ose kada dijagram ne staje u
+       vidljivi prostor, uz zadrzavanje klika za izbor cvora,
+    4) sazimanje/sirenje podredjenih cvorova po kartici, akcije "Rasiri sve" i
+       "Skupi sve" i pretragu strukture koja oznacava pogodjene cvorove i
+       automatski siri njihove nadredjene cvorove,
+    5) panel naoruzanja izabranog cvora ispod dijagrama, preko cele sirine, sa
+       putanjom (breadcrumb), statistikom cvora (ukupno, direktno, poeni, broj
+       direktnih podcvorova), akcijama nad cvorom (kupovina u taj cvor, izmena,
+       dodavanje podgrupe, brisanje sa objasnjenjem kada je zabranjeno) i
+       pretragom naoruzanja u okviru cvora,
+    6) naoruzanje grupisano po kategorijama, gde svaka kategorija ima zbirnu
+       kolicinu, poene i broj tipova, moze se sazeti/rasiriti, a stackovi se
+       prikazuju u tabeli sa kolonama naziv (sa nivoom modernizacije), lokacija,
+       kolicina, ATK/DEF/HELTH, poeni po jedinici, ukupni poeni, godina kupovine
+       i akcije prebaci/modernizuj/povuci; tabela mora imati sortiranje po svim
+       merljivim kolonama, lepljivo (sticky) zaglavlje, desno poravnate brojcane
+       kolone, vizuelni indikator udela kolicine i brze filtere po kategoriji,
+    7) kupovinu naoruzanja koja se podrazumevano cilja na trenutno izabrani cvor,
+       a na nivou cele vojske na default grupu "Rezerva".
+    Refaktor mora biti modularan kroz manje komponente, izdvojeno stanje prikaza
+    u zasebne hook-ove i razdvojene stil fajlove.

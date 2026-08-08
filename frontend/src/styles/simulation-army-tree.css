@@ -1,47 +1,3 @@
-.army-structure-tree-wrap {
-  border: 1px solid rgba(89, 129, 105, 0.4);
-  border-radius: 0.7rem;
-  background: linear-gradient(160deg, rgba(17, 28, 24, 0.88), rgba(12, 19, 17, 0.82));
-  padding: 0.7rem;
-}
-
-.army-structure-tree,
-.army-structure-tree ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.army-structure-tree ul {
-  margin-left: 1rem;
-  padding-left: 0.9rem;
-  border-left: 1px dashed rgba(106, 146, 123, 0.38);
-}
-
-.army-structure-tree li {
-  position: relative;
-  padding: 0.38rem 0 0.38rem 0.9rem;
-}
-
-.army-structure-tree li::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 1.18rem;
-  width: 0.7rem;
-  border-top: 1px dashed rgba(106, 146, 123, 0.38);
-}
-
-.army-structure-node {
-  border: 1px solid rgba(88, 129, 103, 0.46);
-  border-radius: 0.6rem;
-  background: rgba(21, 36, 30, 0.7);
-  padding: 0.55rem;
-  display: grid;
-  gap: 0.55rem;
-}
-
-.army-structure-node-main,
 .army-tree-row {
   --tree-depth: 0;
   display: flex;
@@ -54,6 +10,7 @@
 }
 
 .army-tree-toggle {
+  flex: 0 0 auto;
   width: 24px;
   height: 24px;
   border: 1px solid #507865;
@@ -63,7 +20,13 @@
   cursor: pointer;
 }
 
+.army-tree-toggle:hover {
+  border-color: #7eb092;
+  background: rgba(52, 82, 68, 0.7);
+}
+
 .army-tree-leaf {
+  flex: 0 0 auto;
   width: 24px;
   text-align: center;
   color: #7ea792;
@@ -74,86 +37,6 @@
   align-items: center;
   gap: 0.35rem;
   flex-wrap: wrap;
-}
-
-.army-structure-node-stats {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.8rem;
-  color: var(--text-secondary);
-  font-size: 0.88rem;
-}
-
-.army-structure-node-stats strong {
-  color: var(--text-primary);
-}
-
-.army-stacks-tree-table {
-  min-width: 0;
-  table-layout: fixed;
-}
-
-.army-stacks-tree-table th {
-  white-space: normal;
-  line-height: 1.2;
-  overflow-wrap: anywhere;
-}
-
-.army-stacks-tree-table th:first-child,
-.army-stacks-tree-table td:first-child {
-  width: 28%;
-}
-
-.army-stacks-tree-table th:not(:first-child),
-.army-stacks-tree-table td:not(:first-child) {
-  width: 12%;
-}
-
-.army-stack-count-cell {
-  text-align: center;
-}
-
-.army-stack-summary-row {
-  cursor: pointer;
-  transition: background-color 0.14s ease;
-}
-
-.army-stack-summary-row:hover td {
-  background: rgba(43, 70, 57, 0.34);
-}
-
-.army-details-row td {
-  background: rgba(16, 26, 23, 0.78);
-}
-
-.army-stack-category-list {
-  display: grid;
-  gap: 0.7rem;
-}
-
-.army-stack-category-card {
-  border: 1px solid rgba(87, 126, 103, 0.42);
-  border-radius: 0.6rem;
-  padding: 0.55rem;
-  background: rgba(18, 29, 25, 0.72);
-  display: grid;
-  gap: 0.5rem;
-}
-
-.army-stack-category-card h3 {
-  margin: 0;
-  font-size: 0.95rem;
-}
-
-.army-stack-details-table {
-  min-width: 980px;
-  table-layout: fixed;
-}
-
-.army-stack-details-table th,
-.army-stack-details-table td {
-  white-space: normal;
-  overflow-wrap: anywhere;
 }
 
 .army-table-actions {

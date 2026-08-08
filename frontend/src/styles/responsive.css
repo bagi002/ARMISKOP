@@ -53,21 +53,24 @@
     grid-template-columns: 1fr;
   }
 
-  .army-summary-shell {
-    grid-template-columns: 1fr;
+  .armyv3-commandbar {
+    align-items: flex-start;
   }
 
-  .army-summary-kpis {
+  .armyv3-detail-stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .armyv3-chart-search,
+  .armyv3-detail-search {
+    min-width: 0;
+    width: 100%;
+    max-width: none;
   }
 
   .army-table-actions {
     flex-direction: column;
     align-items: stretch;
-  }
-
-  .army-structure-node-stats {
-    gap: 0.4rem;
   }
 
   .army-budget-metrics {
@@ -82,12 +85,6 @@
 
   .army-distribution-quantity-input {
     width: 100%;
-  }
-
-  .army-future-transfer-slot {
-    width: 100%;
-    margin-left: 0;
-    justify-content: space-between;
   }
 
   .member-delete-button {
@@ -166,8 +163,8 @@
     gap: 0.55rem;
   }
 
-  .army-summary-kpis {
-    grid-template-columns: 1fr;
+  .armyv3-detail-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .unv2-tabbar {
@@ -187,13 +184,15 @@
     width: 100%;
   }
 
-  .army-structure-tree ul {
-    margin-left: 0.65rem;
-    padding-left: 0.55rem;
-  }
-
-  .army-structure-node-stats {
+  .armyv3-chart-tools,
+  .armyv3-detail-actions,
+  .armyv3-detail-toolbar {
     flex-direction: column;
+    align-items: stretch;
   }
 
+  .armyv3-node,
+  .armyv3-node.is-army {
+    width: 218px;
+  }
 }

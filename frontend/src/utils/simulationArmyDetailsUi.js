@@ -1,10 +1,10 @@
 const armyCategoryLabels = [
-  { key: 'armoredVehicleCount', label: 'Oklopna vozila' },
-  { key: 'artilleryCount', label: 'Artiljerija' },
-  { key: 'tankCount', label: 'Tenkovi' },
-  { key: 'pvoCount', label: 'PVO' },
-  { key: 'helicopterCount', label: 'Helikopteri' },
-  { key: 'airplaneCount', label: 'Avioni' }
+  { key: 'armoredVehicleCount', label: 'Oklopna vozila', short: 'OV' },
+  { key: 'artilleryCount', label: 'Artiljerija', short: 'ART' },
+  { key: 'tankCount', label: 'Tenkovi', short: 'TNK' },
+  { key: 'pvoCount', label: 'PVO', short: 'PVO' },
+  { key: 'helicopterCount', label: 'Helikopteri', short: 'HEL' },
+  { key: 'airplaneCount', label: 'Avioni', short: 'AVI' }
 ];
 
 const armyGroupTypeOptions = [

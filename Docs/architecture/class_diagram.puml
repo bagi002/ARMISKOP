@@ -65,11 +65,10 @@ class SimulationArmyDetailsPage {
 }
 
 class SimulationArmyDetailsView {
-  +renderHeroActions()
-  +renderInterArmyTransferSlot()
-  +renderRefactoredArmySummary()
-  +renderArmyStructureTable()
-  +renderArmyWeaponStacksTable()
+  +renderArmyCommandBar()
+  +renderArmyOrgChart()
+  +renderNodeDetailPanel()
+  +resolvePurchaseTargetGroupId()
   +renderArmyModals()
 }
 
@@ -77,6 +76,38 @@ class UseSimulationArmyDetailsHook {
   +loadSimulationAndArmy()
   +closeAllModals()
   +resolveArmyMutationHandlers()
+}
+
+class UseArmyCommandCenterHook {
+  -selectedNodeId: number | string
+  -expandedGroupIds: Set
+  -structureSearchTerm: string
+  +selectNode(nodeId)
+  +toggleGroup(groupId)
+  +expandAll()
+  +collapseAll()
+  +resolveSelectedNode()
+  +resolveNodeDetailStacks()
+  +resolveStructureSearchMatches()
+}
+
+class UseArmyStackTableViewHook {
+  -searchTerm: string
+  -categoryFilter: string
+  -sortConfig: StackSortConfig
+  -collapsedCategories: Set
+  +toggleSort(columnKey)
+  +toggleCategory(categoryLabel)
+  +resolveCategoryOptions()
+  +resolveCategoryGroups()
+}
+
+class UseDragScrollHook {
+  -isDragging: boolean
+  +handlePointerDown(event)
+  +handlePointerMove(event)
+  +stopDragging(event)
+  +suppressClickAfterDrag(event)
 }
 
 class UseHoldingDistributionDraftHook {
@@ -143,27 +174,55 @@ class ArmyWeaponRetireModal {
   +submitRetireDraft()
 }
 
-class ArmyStructureTable {
-  +renderGroupRows()
-  +renderGroupActions()
+class ArmyCommandBar {
+  +renderArmyIdentity()
+  +renderKeyMetrics()
+  +renderArmyActions()
+  +renderInterArmyTransferSlot()
 }
 
-class ArmyWeaponStacksTable {
-  +renderWeaponTreeRows()
-  +renderCategoryColumns()
-  +renderPurchaseYearColumn()
-  +aggregateHoldingStacksByType()
-  +closeOtherExpandedDetailsOnToggle()
-  +toggleRowDetailsOnClick()
-  +openTransferModalOnActionClick(stack)
+class ArmyOrgChart {
+  +renderChartTools()
+  +renderStructureSearch()
+  +renderArmyRootCard()
+  +renderRootGroupNodes()
+  +enableDragToPan()
 }
 
-class ArmyWeaponDetailsCategoryTable {
-  +renderCategoryStackRows()
-  +resolveHoldingLocationLabel()
-  +resolveUnitPoints(stack)
-  +resolveTotalPoints(stack)
-  +formatRoundedPoints(value)
+class ArmyOrgChartNode {
+  +renderNodeCard()
+  +renderNodeMetrics()
+  +renderCategoryPopoverOnHover()
+  +toggleChildGroups()
+  +renderChildNodes()
+}
+
+class ArmyNodeDetailPanel {
+  +renderWeaponSearch()
+  +renderCategoryFilterChips()
+  +renderCollapsibleCategorySections()
+  +renderCategoryTotals()
+  +renderEmptyState()
+}
+
+class ArmyNodeDetailHeader {
+  +renderBreadcrumb()
+  +renderNodeStats()
+  +renderNodeActions()
+  +resolveDeleteRestriction()
+}
+
+class ArmyWeaponStackTable {
+  +renderSortableHeader()
+  +resolveSortIndicator(sortConfig, columnKey)
+  +renderStackRows()
+}
+
+class ArmyWeaponStackRow {
+  +renderStackIdentity()
+  +renderModernizationPips()
+  +renderQuantityShareBar()
+  +renderHoldingAggregationNote()
   +renderConditionalActions()
 }
 
@@ -888,6 +947,30 @@ class SimulationArmyDetailsUiUtils {
   +validateRetireDraft(draft)
 }
 
+class ArmyCommandCenterUiUtils {
+  +buildArmyStructureIndex(groups)
+  +resolveArmyRootNode(army)
+  +resolveChildGroups(index, groupId)
+  +resolveNodeChildGroups(index, node)
+  +resolveGroupDeleteError(group, childCount)
+  +resolveNodeBreadcrumb(index, rootNode, nodeId)
+  +resolveExpandableGroupIds(index)
+  +resolveStructureSearchResult(index, searchTerm)
+  +resolveNodeStackScope(index, stacks, node)
+}
+
+class ArmyWeaponStackPresentationUiUtils {
+  +resolveStackUnitPoints(stack)
+  +resolveStackTotalPoints(stack)
+  +resolveStackLocationLabel(stack, groupNameById)
+  +resolvePurchaseYearLabel(purchaseYear)
+  +resolveModernizationPips(modernizationLevel)
+  +filterStacksBySearchTerm(stacks, searchTerm)
+  +sortStacks(stacks, sortConfig)
+  +resolveMaxStackQuantity(stacks)
+  +resolveCategoryTotals(categoryStacks)
+}
+
 class Database {
   +initializeDatabase()
   +ensureSimulationTimelineSchema()
@@ -926,8 +1009,24 @@ SimulationMarketPage --> SimulationMarketView
 SimulationMarketPage --> UseSimulationMarketBotHook
 SimulationUnPage --> SimulationUnView
 SimulationArmyDetailsView --> SimulationSidebar
-SimulationArmyDetailsView --> ArmyStructureTable
-SimulationArmyDetailsView --> ArmyWeaponStacksTable
+SimulationArmyDetailsView --> UseArmyCommandCenterHook
+SimulationArmyDetailsView --> ArmyCommandBar
+SimulationArmyDetailsView --> ArmyOrgChart
+SimulationArmyDetailsView --> ArmyNodeDetailPanel
+ArmyOrgChart --> ArmyOrgChartNode
+ArmyOrgChart --> UseDragScrollHook
+ArmyOrgChartNode --> ArmyOrgChartNode
+ArmyNodeDetailPanel --> ArmyNodeDetailHeader
+ArmyNodeDetailPanel --> UseArmyStackTableViewHook
+ArmyNodeDetailPanel --> ArmyWeaponStackTable
+ArmyWeaponStackTable --> ArmyWeaponStackRow
+UseArmyCommandCenterHook --> ArmyCommandCenterUiUtils
+UseArmyCommandCenterHook --> ArmyWeaponStackPresentationUiUtils
+UseArmyCommandCenterHook --> HoldingWeaponDetailsUi
+ArmyOrgChartNode --> ArmyCommandCenterUiUtils
+ArmyNodeDetailHeader --> ArmyCommandCenterUiUtils
+UseArmyStackTableViewHook --> ArmyWeaponStackPresentationUiUtils
+ArmyWeaponStackRow --> ArmyWeaponStackPresentationUiUtils
 SimulationArmyDetailsView --> ArmyGroupEditorModal
 SimulationArmyDetailsView --> ArmyWeaponStackModal
 SimulationArmyDetailsView --> ArmyWeaponTransferModal
