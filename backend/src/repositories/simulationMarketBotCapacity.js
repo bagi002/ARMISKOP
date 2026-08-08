@@ -1,35 +1,39 @@
 import { marketBotCategoryKeys } from '../models/marketBotCatalogModel.js';
 import { withdrawMarketBotWeapon } from './simulationMarketBotWeaponRepository.js';
-import { removeActiveWeapon, selectReplaceableWeapon } from './simulationMarketBotReleasePlanner.js';
-
-const MARKET_BOT_MIN_PER_CATEGORY = 3;
-const MARKET_BOT_TARGET_PER_CATEGORY = 6;
-const MARKET_BOT_SOFT_MAX_PER_CATEGORY = 8;
-const MARKET_BOT_HARD_MAX_PER_CATEGORY = 10;
+import { removeActiveWeapon } from './simulationMarketBotReleasePlanner.js';
+import { planCategoryCapacity } from './simulationMarketBotCapacityPolicy.js';
+import {
+  MARKET_BOT_HARD_MAX_PER_CATEGORY,
+  MARKET_BOT_MIN_PER_CATEGORY,
+  MARKET_BOT_TARGET_PER_CATEGORY
+} from './simulationMarketBotPolicy.js';
 
 async function ensureCategoryCapacity(context, category, reason = 'ai_bot_balance') {
   const categoryWeapons = context.groupedWeapons.get(category);
+  const capacityPlan = planCategoryCapacity(categoryWeapons, context);
 
-  if (categoryWeapons.length < MARKET_BOT_SOFT_MAX_PER_CATEGORY) {
-    return 0;
-  }
-
-  const allowProtected = categoryWeapons.length >= MARKET_BOT_HARD_MAX_PER_CATEGORY;
-  const weakestWeapon = selectReplaceableWeapon(categoryWeapons, context, { allowProtected });
-
-  if (!weakestWeapon) {
-    return 0;
+  if (!capacityPlan.withdrawalCandidate) {
+    return {
+      canInsert: capacityPlan.canInsert,
+      withdrawnCount: 0
+    };
   }
 
   const withdrawn = await withdrawMarketBotWeapon(
     context.simulationId,
-    weakestWeapon.id,
+    capacityPlan.withdrawalCandidate.id,
     context.year,
     context.month,
     reason
   );
-  removeActiveWeapon(context.groupedWeapons, weakestWeapon.id);
-  return withdrawn;
+  if (withdrawn > 0) {
+    removeActiveWeapon(context.groupedWeapons, capacityPlan.withdrawalCandidate.id);
+  }
+
+  return {
+    canInsert: withdrawn > 0 || categoryWeapons.length < MARKET_BOT_HARD_MAX_PER_CATEGORY,
+    withdrawnCount: withdrawn
+  };
 }
 
 async function trimCategoryExcess(context) {
@@ -39,19 +43,25 @@ async function trimCategoryExcess(context) {
     const categoryWeapons = context.groupedWeapons.get(category);
 
     while (categoryWeapons.length > MARKET_BOT_HARD_MAX_PER_CATEGORY) {
-      const weapon = selectReplaceableWeapon(categoryWeapons, context, { allowProtected: true });
+      const weapon = planCategoryCapacity(categoryWeapons, context).withdrawalCandidate;
 
       if (!weapon) {
         break;
       }
 
-      withdrawnCount += await withdrawMarketBotWeapon(
+      const withdrawn = await withdrawMarketBotWeapon(
         context.simulationId,
         weapon.id,
         context.year,
         context.month,
         'ai_bot_balance'
       );
+
+      if (withdrawn <= 0) {
+        break;
+      }
+
+      withdrawnCount += withdrawn;
       removeActiveWeapon(context.groupedWeapons, weapon.id);
     }
   }

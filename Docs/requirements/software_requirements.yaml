@@ -305,7 +305,7 @@
 
 - id: REQ-SW-022
   name: Modernizacija kupljenog naoruzanja u strukturi vojske
-  status: In Review
+  status: Finished
   refines: REQ-017
   description: >
     Implementirati modernizaciju postojeceg stacka kupljenog naoruzanja kroz
@@ -477,16 +477,17 @@
 
 - id: REQ-SW-033
   name: Automatsko stabilizovanje i osvezavanje vojnog marketa
-  status: In Review
+  status: Finished
   refines: REQ-022
   description: >
     Ako je AI bot ukljucen, u istoj transakciji svakog sledeceg poteza, nakon
     degradacije marketa, automatski obraditi aktivni katalog.
     Ponuda mora biti bogata, a povlacenje retko i zasnovano na trzisnom
     ucinku stavke, a ne samo na starosti:
-    1) bot odrzava najmanje 3 aktivne stavke po kategoriji, cilja 6, a povlacenje
-       radi tek od meke granice od 8 stavki po kategoriji, dok tvrda granica od
-       10 stavki po kategoriji vazi kao krajnja mera,
+    1) bot odrzava najmanje 3 aktivne stavke po kategoriji cim postoje najmanje
+       3 razlicite vremenski dostupne porodice; do tada koristi samo raspolozive
+       porodice, cilja 6, a povlacenje radi tek od meke granice od 8 stavki po
+       kategoriji, dok tvrda granica od 10 stavki vazi kao krajnja mera,
     2) bot nikada ne povlaci rucno dodate (korisnicke) stavke,
     3) stavka je zasticena od povlacenja ako je prodata bar jednom ili ako je
        konkurentna, tj. ako je njen odnos poena i cene najmanje 95% najboljeg
@@ -496,16 +497,17 @@
        kaznjava prodaju i konkurentnost, a nagradjuje starost,
     5) automatsko povlacenje zbog starosti dozvoljeno je tek za bot stavke
        starije od 30 godina koje nikada nisu prodate.
-    Inicijalno popunjavanje do minimuma izvrsava se odmah, redovno izdanje se
-    razmatra na svaka 3 in-game meseca (svaki potez), a u jednom izvrsavanju bot
-    sme objaviti do 2 nova izdanja dok postoji kategorija ispod ciljanog broja
-    stavki. Bot pri izboru daje prednost dospelim naslednicima modela naucenih
-    iz rucnih korisnickih unosa, zatim dospelim porodicnim nadogradnjama, pa
-    kategorijama i porodicama koje su trenutno najmanje zastupljene.
+    Inicijalno popunjavanje do raspolozivog minimuma izvrsava se odmah, redovno
+    izdanje se razmatra na svaka 3 in-game meseca (svaki potez), a u jednom
+    izvrsavanju bot sme objaviti do 2 nova izdanja dok postoji kategorija ispod
+    ciljanog broja stavki. Bot pri izboru daje prednost dospelim
+    naslednicima modela naucenih iz rucnih korisnickih unosa, zatim dospelim
+    porodicnim nadogradnjama, pa kategorijama i porodicama koje su trenutno
+    najmanje zastupljene.
 
 - id: REQ-SW-034
   name: Realistican katalog porodica i vremensko verzionisanje naoruzanja
-  status: In Review
+  status: Finished
   refines: REQ-022
   description: >
     AI market bot mora koristiti sirok, modularan i ugradjen katalog porodica
@@ -517,8 +519,11 @@
     prevod kada postoji prirodan srpski oblik, uz zadrzavanje zvanicnih
     alfanumerickih oznaka (na primer BM-13 Kacusa i F-4 Fantom II). Svaka
     porodica mora imati uredjen niz prepoznatljivih
-    verzija i sopstveni profil performansi. Bot pri prvom pojavljivanju bira
-    pocetnu verziju, a sledecu verziju iste porodice moze objaviti tek nakon
+    verzija i sopstveni profil performansi. Porodica se ne sme objaviti pre
+    in-game godine svoje pocetne verzije; ako kategorija jos nema nijednu
+    vremenski dostupnu porodicu, bot je ne popunjava dok prva porodica ne postane
+    dostupna. Bot pri prvom pojavljivanju bira pocetnu verziju (indeks 0), a
+    sledecu verziju iste porodice moze objaviti tek nakon
     najmanje 24 in-game meseca; naslednik mora imati naprednije parametre i
     moze zameniti prethodnu aktivnu verziju. Bot-generisane stavke moraju u
     bazi cuvati izvor, kljuc porodice i indeks verzije kako bi se nadogradnje,
@@ -588,7 +593,7 @@
 
 - id: REQ-SW-037
   name: Pamcenje i predlaganje naziva modernizacije naoruzanja
-  status: In Review
+  status: Finished
   refines: REQ-017
   description: >
     Sistem mora da pamti svaku izvrsenu modernizaciju kao vezu "izvorno
@@ -630,7 +635,7 @@
 
 - id: REQ-SW-038
   name: Objedinjen prikaz identicnih stackova naoruzanja u cvoru vojske
-  status: In Review
+  status: Finished
   refines: REQ-013
   description: >
     U panelu naoruzanja izabranog cvora na stranici konkretne vojske, stackovi
@@ -671,4 +676,3 @@
     mora u jednoj transakciji preneti celokupno naoruzanje iz podstabla u taj
     cvor uz spajanje identicnih stackova, obrisati sve podcvorove i promeniti
     tip cvora u jedinicu.
-

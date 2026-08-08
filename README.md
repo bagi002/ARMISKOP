@@ -136,14 +136,17 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   - retkim povlacenjem zasnovanim na trzisnom ucinku: bot nikada ne povlaci rucno
     dodate stavke, a bot stavka je zasticena ako je prodata bar jednom ili ako je
     konkurentna (odnos poena i cene najmanje 95% najboljeg u kategoriji)
-  - automatskim povlacenjem zbog starosti samo za bot stavke starije od 30 in-game
-    godina koje nikada nisu prodate
-  - granicama od najmanje 3 aktivne stavke po kategoriji, ciljem od 6, mekom
-    granicom od 8 (tek tada se razmatra povlacenje) i tvrdom granicom od 10
+  - automatskim povlacenjem zbog starosti samo za bot stavke strogo starije od
+    30 in-game godina koje nikada nisu prodate i vise nisu konkurentne; po
+    kategoriji se u jednom potezu povlaci najvise jedna takva, najslabije ocenjena stavka
+  - minimumom od 3 aktivne stavke cim kategorija ima najmanje 3 vremenski
+    dostupne porodice (pre toga se koriste samo raspolozive porodice), ciljem od
+    6, mekom granicom od 8 i tvrdom granicom od 10; ako su sve stavke zasticene,
+    katalog raste najvise do 10 i novo izdanje se odgada
   - redovnim izdanjem u svakom potezu (na svaka 3 in-game meseca), sa do 2 nova
     izdanja u jednom izvrsavanju dok postoji kategorija ispod ciljanog broja stavki
-  - naslednikom iste porodice najranije nakon 24 in-game meseca, uz povlacenje
-    prethodne aktivne verzije i naprednije parametre naslednika
+  - naslednikom iste porodice najranije nakon 24 in-game meseca i naprednijim
+    parametrima; prethodna aktivna verzija moze biti zamenjena samo ako nije zasticena
   - trajnim ucenjem iz svakog rucno dodatog naoruzanja u okviru konkretne
     simulacije; ponovljeni naziv osvezava nauceni model, a bot nakon najmanje
     24 in-game meseca moze objaviti njegovog verzionisanog i unapredjenog
@@ -152,8 +155,10 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
     verzija za svih sest kategorija (F-16, MiG, Fantom, Abrams, Leopard,
     Patriot, Apac i druge), sa srpskim transkripcijama i prevodima prikaznih
     naziva gde god postoji prirodan oblik (npr. BM-13 Kacusa)
-  - izborom porodica i verzija koje su dostupne u trenutnoj in-game godini,
-    kao i prioritetom najmanje zastupljenih kategorija
+  - izborom samo porodica dostupnih u trenutnoj in-game godini, bez fallback-a
+    na buduce modele; prvo pojavljivanje porodice uvek koristi verziju indeksa 0,
+    a kao sledeca se razmatra iskljucivo naredna vremenski dostupna verzija
+  - prioritetom najmanje zastupljenih kategorija
   - trajnim source/family/version metapodacima bez dodatne oznake uz prikazni naziv
   - katalogom naoruzanja u tabelarnom prikazu
   - pretragom po nazivu i kategoriji
@@ -242,6 +247,9 @@ Kalibrisane skale kategorija naoruzanja:
 - Frontend:
   - `cd frontend`
   - `npm run dev`
+
+## Ciljane backend provere
+- Pravila AI market bota: `cd backend && npm test`
 
 ## API (inicijalni)
 - `GET /api/health` - provera statusa backend-a
@@ -506,5 +514,5 @@ Primer payload-a za `POST /api/simulations/:simulationId/un/imf-loans`:
 
 ## Napomena
 - Izvrsen je staticki review requirements implementacije bez pokretanja build-a ili aplikacije.
-- Potpuno implementirani SW requirements su postavljeni na `Finished`; `REQ-SW-027` ostaje `In Review` zbog nepotpune semantike UN uslova za konfederacije.
-- Nepotpuni HL requirements `REQ-010` i `REQ-021` vraceni su na `In Progress`; ostali pregledani HL requirements ostaju `In Review`.
+- Korekcije za `REQ-SW-033` i `REQ-SW-034` ostaju u statusu `In Review` dok ih covek ne pregleda i postavi na `Finished`.
+- `REQ-SW-027` ostaje `In Review` zbog nepotpune semantike UN uslova za konfederacije.

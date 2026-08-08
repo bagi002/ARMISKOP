@@ -14,7 +14,6 @@ import {
   insertGeneratedMarketBotWeapon,
   listActiveMarketBotWeapons,
   listMarketBotFamilyHistory,
-  withdrawMarketBotWeapon,
   withdrawStaleWeapons
 } from './simulationMarketBotWeaponRepository.js';
 import {
@@ -24,7 +23,6 @@ import {
   findNewFamilyRelease,
   groupActiveWeaponsByCategory,
   isRegularReleaseDue,
-  removeActiveWeapon,
   selectNewFamily
 } from './simulationMarketBotReleasePlanner.js';
 import {
@@ -44,6 +42,7 @@ async function insertRelease(context, release) {
     context.month
   );
   const storedWeapon = {
+    ...release,
     id,
     category: release.category,
     listingSource: release.listingSource ?? 'ai_bot',
@@ -74,7 +73,13 @@ async function fillCategoryMinimums(context) {
         break;
       }
 
-      await insertRelease(context, createInitialFamilyRelease(category, family.key, context.year));
+      const release = createInitialFamilyRelease(category, family.key, context.year);
+
+      if (!release) {
+        break;
+      }
+
+      await insertRelease(context, release);
     }
   }
 }
@@ -96,18 +101,13 @@ async function executeRegularRelease(context) {
     return;
   }
 
-  if (upgrade?.activePredecessor) {
-    context.withdrawnCount += await withdrawMarketBotWeapon(
-      context.simulationId,
-      upgrade.activePredecessor.id,
-      context.year,
-      context.month,
-      'ai_bot_upgrade'
-    );
-    removeActiveWeapon(context.groupedWeapons, upgrade.activePredecessor.id);
+  const capacity = await ensureCategoryCapacity(context, release.category, 'ai_bot_rotation');
+  context.withdrawnCount += capacity.withdrawnCount;
+
+  if (!capacity.canInsert) {
+    return;
   }
 
-  context.withdrawnCount += await ensureCategoryCapacity(context, release.category, 'ai_bot_rotation');
   await insertRelease(context, release);
 
   if (learned) {

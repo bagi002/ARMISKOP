@@ -37,6 +37,9 @@ participant "Simulation Market Repository" as MarketRepository
 participant "Simulation Market Bot Service" as MarketBotService
 participant "Simulation Market Bot Repository" as MarketBotRepository
 participant "Simulation Market Bot Maintenance Repository" as MarketBotMaintenanceRepository
+participant "Simulation Market Bot Release Planner" as MarketBotReleasePlanner
+participant "Simulation Market Bot Schedule" as MarketBotSchedule
+participant "Simulation Market Bot Capacity" as MarketBotCapacity
 participant "Simulation Market Bot Performance" as MarketBotPerformance
 participant "Market Bot Learning Repository" as MarketBotLearningRepository
 participant "Market Bot Weapon Repository" as MarketBotWeaponRepository
@@ -116,21 +119,28 @@ TurnRepository -> MarketBotMaintenanceRepository: runSimulationMarketBot(simulat
 MarketBotMaintenanceRepository -> MarketBotRepository: getSimulationMarketBotSnapshot(simulationId)
 MarketBotRepository -> DB: SELECT market_bot_settings
 alt AI market bot je ukljucen
-  MarketBotMaintenanceRepository -> MarketBotWeaponRepository: Povuci samo bot stavke starije od 30 godina koje nikada nisu prodate i visak iznad tvrde granice od 10 po kategoriji
-  MarketBotWeaponRepository -> DB: UPDATE market stavki sa AI razlogom povlacenja
+  MarketBotMaintenanceRepository -> MarketBotWeaponRepository: Pronadji bot stavke strogo starije od 30 godina koje nikada nisu prodate
+  MarketBotWeaponRepository -> MarketBotPerformance: Po kategoriji izaberi najvise jednu najslabiju nekonkurentnu i nezasticenu stale stavku
+  MarketBotPerformance --> MarketBotWeaponRepository: Dozvoljen kandidat ili nema povlacenja
+  MarketBotWeaponRepository -> DB: UPDATE samo dozvoljenih stale kandidata sa AI razlogom povlacenja
   MarketBotMaintenanceRepository -> MarketBotWeaponRepository: Ucitaj aktivne stavke i istoriju bot porodica
   MarketBotMaintenanceRepository -> MarketBotLearningRepository: Ucitaj trajno naucene rucne modele ove simulacije
   MarketBotLearningRepository -> DB: SELECT simulation_market_bot_learned_weapons
-  MarketBotMaintenanceRepository -> MarketBotCatalog: Izaberi razlicite realno inspirisane porodice/verzije dostupne u in-game godini
-  MarketBotMaintenanceRepository -> MarketBotWeaponRepository: Odmah popuni kategorije koje imaju manje od 3 aktivne stavke
+  MarketBotMaintenanceRepository -> MarketBotReleasePlanner: Izaberi novu porodicu za inicijalnu popunu
+  MarketBotReleasePlanner -> MarketBotCatalog: Uzmi samo porodice cija je verzija 0 dostupna u in-game godini (bez buduceg fallback-a)
+  MarketBotMaintenanceRepository -> MarketBotWeaponRepository: Odmah popuni dostupne kategorije koje imaju manje od 3 aktivne stavke, uvek verzijom 0 porodice
   alt Proslo je >=3 meseca od poslednjeg redovnog izdanja (do 2 izdanja dok je kategorija ispod cilja od 6)
-    MarketBotMaintenanceRepository -> MarketBotLearningModel: Prvo proveri nauceni model ciji je naslednik dospeo nakon >=24 meseca
-    MarketBotLearningModel --> MarketBotMaintenanceRepository: Naslednik sa verzionisanim nazivom, unapredjenim statovima i sacuvanim odnosom cena/poen
-    MarketBotMaintenanceRepository -> MarketBotCatalog: Ako nema dospelog naucenog modela, proveri porodicni upgrade pa novu porodicu
-    MarketBotCatalog --> MarketBotMaintenanceRepository: Upgrade plan ili nova porodica najmanje zastupljene kategorije
-      MarketBotMaintenanceRepository -> MarketBotPerformance: Od meke granice od 8 stavki izaberi najslabiju bot stavku (bez prodaje i nekonkurentnu)
-    MarketBotPerformance --> MarketBotMaintenanceRepository: Kandidat za povlacenje ili nema kandidata (kategorija sme da naraste do 10)
-    MarketBotMaintenanceRepository -> MarketBotWeaponRepository: Povuci prethodnu verziju/najslabiju stavku i INSERT novo izdanje sa source/family/version metapodacima
+    MarketBotMaintenanceRepository -> MarketBotReleasePlanner: Pronadji dospeli nauceni naslednik, porodicni upgrade ili novu porodicu
+    MarketBotReleasePlanner -> MarketBotSchedule: Proveri 3-mesecni release i >=24-mesecni upgrade interval
+    MarketBotReleasePlanner -> MarketBotLearningModel: Prvo proveri nauceni model ciji je naslednik dospeo
+    MarketBotLearningModel --> MarketBotReleasePlanner: Naslednik sa verzionisanim nazivom, unapredjenim statovima i sacuvanim odnosom cena/poen
+    MarketBotReleasePlanner -> MarketBotCatalog: Ako nema dospelog naucenog modela, proveri porodicni upgrade pa novu porodicu
+    MarketBotCatalog --> MarketBotReleasePlanner: Upgrade plan ili nova porodica najmanje zastupljene kategorije
+    MarketBotMaintenanceRepository -> MarketBotCapacity: Proveri kapacitet kategorije pre upisa
+    MarketBotCapacity -> MarketBotPerformance: Od meke granice od 8 izaberi najslabiju nezasticenu bot stavku
+    MarketBotPerformance --> MarketBotCapacity: Kandidat ili nema kandidata (rast do 10; na punih 10 odlozi izdanje)
+    MarketBotCapacity -> MarketBotWeaponRepository: Povuci dozvoljenog kandidata ako postoji
+    MarketBotMaintenanceRepository -> MarketBotWeaponRepository: Ako ima kapaciteta, INSERT novo izdanje sa source/family/version metapodacima
     MarketBotMaintenanceRepository -> MarketBotLearningRepository: Ako je objavljen nauceni naslednik, uvecaj use_count i sacuvaj datum upotrebe
   else Release cooldown jos traje
     MarketBotMaintenanceRepository -> MarketBotMaintenanceRepository: Bez redovnog novog izdanja u ovom potezu

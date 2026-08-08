@@ -845,16 +845,26 @@ class SimulationMarketBotMaintenanceRepository {
 }
 
 class SimulationMarketBotPerformance {
+  +resolveMarketWeaponAgeMonths(weapon, year, month)
+  +isStaleRetirementCandidate(weapon, year, month)
   +resolveWeaponPointsValue(weapon)
   +resolveValuePerPrice(weapon)
   +resolveCategoryBenchmark(categoryWeapons)
   +isCompetitiveWeapon(weapon, benchmark)
   +isProtectedWeapon(weapon, benchmark)
-  +selectWeakestBotWeapon(categoryWeapons, context, options)
+  +selectWeakestBotWeapon(categoryWeapons, context, options with candidatePredicate)
+  +selectStaleBotWeapon(categoryWeapons, context)
+}
+
+class SimulationMarketBotSchedule {
+  +monthsBetween(fromYear, fromMonth, toYear, toMonth)
+  +isRegularReleaseDue(settings, year, month)
+  +isFamilyUpgradeDue(latest, year, month)
 }
 
 class SimulationMarketBotCapacity {
-  +ensureCategoryCapacity(context, category, reason)
+  +planCategoryCapacity(categoryWeapons, context): CapacityPlan
+  +ensureCategoryCapacity(context, category, reason): CapacityDecision
   +trimCategoryExcess(context)
 }
 
@@ -878,7 +888,7 @@ class SimulationMarketBotWeaponRepository {
 class MarketBotCatalogModel {
   +marketBotCategoryKeys: string[]
   +listEligibleFamilies(category, year)
-  +createInitialFamilyRelease(category, familyKey, year)
+  +createInitialFamilyRelease(category, familyKey, year): Release|null
   +createFamilyUpgrade(category, familyKey, currentVersionIndex, year)
   +createMarketBotWeapon(category, familyKey, versionIndex)
   -resolveVersionPerformance(family, versionIndex)
@@ -1262,9 +1272,10 @@ SimulationMarketBotMaintenanceRepository --> SimulationMarketBotWeaponRepository
 SimulationMarketBotMaintenanceRepository --> SimulationMarketBotReleasePlanner
 SimulationMarketBotMaintenanceRepository --> SimulationMarketBotCapacity
 SimulationMarketBotCapacity --> SimulationMarketBotPerformance
-SimulationMarketBotReleasePlanner --> SimulationMarketBotPerformance
+SimulationMarketBotReleasePlanner --> SimulationMarketBotSchedule
 SimulationMarketBotReleasePlanner --> MarketBotCatalogModel
 SimulationMarketBotReleasePlanner --> MarketBotLearningModel
+SimulationMarketBotWeaponRepository --> SimulationMarketBotPerformance
 SimulationRepository --> SimulationModel
 SimulationRepository --> StateBudgetTransferModel
 SimulationRepository --> SimulationStateBudgetTransferReadRepository

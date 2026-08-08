@@ -5,14 +5,12 @@ import {
   marketBotCategoryKeys
 } from '../models/marketBotCatalogModel.js';
 import { createLearnedWeaponSuccessor } from '../models/marketBotLearningModel.js';
-import { selectWeakestBotWeapon } from './simulationMarketBotPerformance.js';
-
-const MARKET_BOT_RELEASE_INTERVAL_MONTHS = 3;
-const MARKET_BOT_UPGRADE_INTERVAL_MONTHS = 24;
-
-function monthsBetween(fromYear, fromMonth, toYear, toMonth) {
-  return (toYear - fromYear) * 12 + (toMonth - fromMonth);
-}
+import {
+  isFamilyUpgradeDue,
+  isRegularReleaseDue,
+  monthsBetween
+} from './simulationMarketBotSchedule.js';
+import { MARKET_BOT_UPGRADE_INTERVAL_MONTHS } from './simulationMarketBotPolicy.js';
 
 function groupActiveWeaponsByCategory(activeWeapons) {
   const grouped = new Map(marketBotCategoryKeys.map((category) => [category, []]));
@@ -43,10 +41,6 @@ function removeActiveWeapon(groupedWeapons, weaponId) {
       return;
     }
   }
-}
-
-function selectReplaceableWeapon(weapons, context, options = {}) {
-  return selectWeakestBotWeapon(weapons, context, options);
 }
 
 function findDueLearnedRelease(context) {
@@ -94,9 +88,7 @@ function findDueUpgrade(context) {
 
   for (const latest of context.latestHistory.values()) {
     const release = createFamilyUpgrade(latest.category, latest.familyKey, latest.versionIndex, context.year);
-    const ageMonths = monthsBetween(latest.listedYear, latest.listedMonth, context.year, context.month);
-
-    if (release && ageMonths >= MARKET_BOT_UPGRADE_INTERVAL_MONTHS) {
+    if (release && isFamilyUpgradeDue(latest, context.year, context.month)) {
       const activePredecessor = context.groupedWeapons
         .get(latest.category)
         .find((weapon) => weapon.familyKey === latest.familyKey);
@@ -131,19 +123,15 @@ function findNewFamilyRelease(context) {
     const family = selectNewFamily(context, category);
 
     if (family) {
-      return createInitialFamilyRelease(category, family.key, context.year);
+      const release = createInitialFamilyRelease(category, family.key, context.year);
+
+      if (release) {
+        return release;
+      }
     }
   }
 
   return null;
-}
-
-function isRegularReleaseDue(settings, year, month) {
-  if (settings.lastReleaseYear === null || settings.lastReleaseMonth === null) {
-    return true;
-  }
-
-  return monthsBetween(settings.lastReleaseYear, settings.lastReleaseMonth, year, month) >= MARKET_BOT_RELEASE_INTERVAL_MONTHS;
 }
 
 export {
@@ -154,6 +142,5 @@ export {
   groupActiveWeaponsByCategory,
   isRegularReleaseDue,
   removeActiveWeapon,
-  selectNewFamily,
-  selectReplaceableWeapon
+  selectNewFamily
 };

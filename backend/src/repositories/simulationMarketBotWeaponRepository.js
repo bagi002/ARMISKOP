@@ -1,6 +1,5 @@
 import { all, run } from '../config/database.js';
-
-const MARKET_BOT_MAX_AGE_MONTHS = 30 * 12;
+import { selectStaleBotWeapon } from './simulationMarketBotPerformance.js';
 
 function normalizeMarketBotWeaponRow(row) {
   return {
@@ -22,24 +21,35 @@ function normalizeMarketBotWeaponRow(row) {
 }
 
 async function withdrawStaleWeapons(simulationId, year, month) {
-  const result = await run(
-    `
-      UPDATE simulation_market_weapons
-      SET
-        is_withdrawn = 1,
-        withdrawn_year = ?,
-        withdrawn_month = ?,
-        withdrawal_reason = 'ai_bot_stale'
-      WHERE simulation_id = ?
-        AND is_withdrawn = 0
-        AND listing_source LIKE 'ai_bot%'
-        AND sold_copies = 0
-        AND (((? - listed_year) * 12) + (? - COALESCE(listed_month, 1))) >= ?;
-    `,
-    [year, month, simulationId, year, month, MARKET_BOT_MAX_AGE_MONTHS]
-  );
+  const activeWeapons = await listActiveMarketBotWeapons(simulationId);
+  const weaponsByCategory = new Map();
+  let withdrawnCount = 0;
 
-  return Number(result.changes ?? 0);
+  for (const weapon of activeWeapons) {
+    if (!weaponsByCategory.has(weapon.category)) {
+      weaponsByCategory.set(weapon.category, []);
+    }
+
+    weaponsByCategory.get(weapon.category).push(weapon);
+  }
+
+  for (const categoryWeapons of weaponsByCategory.values()) {
+    const staleCandidate = selectStaleBotWeapon(categoryWeapons, { year, month });
+
+    if (!staleCandidate) {
+      continue;
+    }
+
+    withdrawnCount += await withdrawMarketBotWeapon(
+      simulationId,
+      staleCandidate.id,
+      year,
+      month,
+      'ai_bot_stale'
+    );
+  }
+
+  return withdrawnCount;
 }
 
 async function listActiveMarketBotWeapons(simulationId) {

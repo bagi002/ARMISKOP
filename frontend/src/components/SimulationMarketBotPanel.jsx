@@ -69,7 +69,7 @@ function SimulationMarketBotPanel({ marketBot, isUpdating, errorMessage, success
       </div>
 
       <p className="market-bot-policy muted-text">
-        Novo izdanje najranije na 6 meseci; naslednik iste porodice ili rucno dodatog modela
+        Redovno izdanje se razmatra na svaka 3 meseca; naslednik iste porodice ili rucno dodatog modela
         najranije nakon 24 meseca. Bot trajno pamti korisnicke unose u okviru ove simulacije.
       </p>
 

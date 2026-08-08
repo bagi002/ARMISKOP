@@ -101,12 +101,13 @@ node "Backend (Node.js + Express)" as Backend {
   component "Simulation Market Read Repository\n(aktivni/povuceni snapshot + source/family/version metadata)" as MarketReadRepository
   component "Simulation Market Bot Repository\n(toggle + snapshot + rezultat poslednjeg izvrsavanja)" as MarketBotRepository
   component "Simulation Market Bot Learning Repository\n(per-simulation trajna memorija rucnih unosa + istorija upotrebe)" as MarketBotLearningRepository
-  component "Simulation Market Bot Maintenance Repository\n(next-turn orkestracija: min 3 / cilj 6 po kategoriji + do 2 izdanja na svaka 3 meseca + upgrade/nauceni naslednik na >=24 meseca)" as MarketBotMaintenanceRepository
-  component "Simulation Market Bot Capacity\n(meka granica 8, tvrda 10, popuna do minimuma i izbor kandidata za povlacenje)" as MarketBotCapacity
-  component "Simulation Market Bot Performance\n(ocena po prodaji i odnosu poena i cene; zastita prodavanih i konkurentnih stavki)" as MarketBotPerformance
+  component "Simulation Market Bot Maintenance Repository\n(next-turn orkestracija: raspolozivi minimum do 3 / cilj 6 + do 2 izdanja na svaka 3 meseca + upgrade/nauceni naslednik na >=24 meseca)" as MarketBotMaintenanceRepository
+  component "Simulation Market Bot Capacity\n(meka granica 8 + tvrda 10; zasticene stavke se ne povlace, a izdanje se odgada kada je kapacitet pun)" as MarketBotCapacity
+  component "Simulation Market Bot Performance\n(jedinstvena ocena po prodaji, konkurentnosti i starosti za rotaciju i strogo >30 godina stale izbor)" as MarketBotPerformance
+  component "Simulation Market Bot Schedule\n(3 meseca izmedju izdanja + najmanje 24 meseca do nadogradnje)" as MarketBotSchedule
   component "Simulation Market Bot Release Planner\n(cooldown + prioritet naucenog naslednika/upgrade-a + najmanje zastupljena kategorija)" as MarketBotReleasePlanner
-  component "Market Bot Weapon Repository\n(metadata izvora/porodice/verzije + aktivni katalog + istorija izdanja)" as MarketBotWeaponRepository
-  component "Market Bot Catalog Registry\n(6 modularnih kataloga + realno inspirisane porodice + srpski prikazni nazivi + uredjene verzije + profili)" as MarketBotCatalog
+  component "Market Bot Weapon Repository\n(metadata izvora/porodice/verzije + aktivni katalog + najvise jedan zasticenim pravilima dozvoljen stale kandidat po kategoriji)" as MarketBotWeaponRepository
+  component "Market Bot Catalog Registry\n(6 modularnih kataloga + samo vremenski dostupne porodice + prvo izdanje verzija 0 + uredjene nadogradnje)" as MarketBotCatalog
   component "Market Bot Learning Model\n(verzionisanje naziva + kategorijski validno unapredjenje + odnos cena/poen)" as MarketBotLearningModel
   component "Simulation UN Read Repository" as UnReadRepository
   component "Simulation UN Membership Repository" as UnMembershipRepository
@@ -240,10 +241,11 @@ MarketBotService --> MarketBotRepository : Trajno cuvanje toggle stanja
 MarketBotMaintenanceRepository --> MarketBotRepository : Citanje stanja + upis rezultata izvrsavanja
 MarketBotMaintenanceRepository --> MarketBotLearningRepository : Ucitavanje naucenih modela + oznacavanje upotrebe
 MarketBotMaintenanceRepository --> MarketBotReleasePlanner : Izbor dospelog naucenog naslednika, upgrade-a ili nove porodice
-MarketBotMaintenanceRepository --> MarketBotCapacity : Popuna do minimuma i oslobadjanje mesta pre novog izdanja
+MarketBotMaintenanceRepository --> MarketBotCapacity : Provera kapaciteta i oslobadjanje mesta pre novog izdanja
 MarketBotCapacity --> MarketBotPerformance : Najslabija bot stavka po prodaji i konkurentnosti
-MarketBotReleasePlanner --> MarketBotPerformance : Kandidat za zamenu aktivne stavke
+MarketBotReleasePlanner --> MarketBotSchedule : Provera release i upgrade intervala
 MarketBotMaintenanceRepository --> MarketBotWeaponRepository : Aktivne stavke + istorija porodica + dodavanje/povlacenje
+MarketBotWeaponRepository --> MarketBotPerformance : Stale kandidat tek od 8 stavki, strogo >30 godina i bez zastite
 MarketBotMaintenanceRepository --> MarketBotCatalog : Izbor porodice i verzije prema godini/istoriji
 MarketBotReleasePlanner --> MarketBotCatalog : Dostupne porodice i sledece verzije
 MarketBotReleasePlanner --> MarketBotLearningModel : Kreiranje naslednika naucenog rucnog modela

@@ -16,32 +16,7 @@ function resolveFamily(category, familyKey) {
 
 function listEligibleFamilies(category, year) {
   const families = marketBotFamiliesByCategory[category] ?? [];
-  const eligibleFamilies = families.filter((family) => Number(family.variants[0]?.year) <= year);
-
-  if (eligibleFamilies.length > 0) {
-    return eligibleFamilies;
-  }
-
-  return [...families]
-    .sort((left, right) => Number(left.variants[0]?.year) - Number(right.variants[0]?.year))
-    .slice(0, 2);
-}
-
-function resolveLatestEligibleVersionIndex(family, year) {
-  let latestIndex = 0;
-
-  family.variants.forEach((variant, index) => {
-    if (Number(variant.year) <= year) {
-      latestIndex = index;
-    }
-  });
-
-  return latestIndex;
-}
-
-function resolveInitialVersionIndex(family, year) {
-  const latestEligibleIndex = resolveLatestEligibleVersionIndex(family, year);
-  return latestEligibleIndex > 0 ? latestEligibleIndex - 1 : 0;
+  return families.filter((family) => Number(family.variants[0]?.year) <= year);
 }
 
 function resolveNextVersionIndex(category, familyKey, currentVersionIndex, year) {
@@ -99,8 +74,11 @@ function createInitialFamilyRelease(category, familyKey, year) {
     throw new Error('AI market bot nije pronasao trazenu porodicu naoruzanja.');
   }
 
-  const versionIndex = resolveInitialVersionIndex(family, year);
-  return createMarketBotWeapon(category, familyKey, versionIndex);
+  if (Number(family.variants[0]?.year) > year) {
+    return null;
+  }
+
+  return createMarketBotWeapon(category, familyKey, 0);
 }
 
 function createFamilyUpgrade(category, familyKey, currentVersionIndex, year) {
