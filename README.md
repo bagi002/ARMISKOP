@@ -48,7 +48,8 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
       - starost preko 10 do 20 godina: -5% (performanse + cena)
       - starost preko 20 godina: -10% (performanse + cena)
     - kada je AI market bot ukljucen, dodaje nova izdanja, balansira broj
-      aktivnih stavki po kategoriji i povlaci samo neprodavane i nekonkurentne stavke
+      aktivnih stavki dinamicno prema prodaji, kvalitetu i kvalitetu po ceni,
+      bez fiksnog cilja ili maksimuma po kategoriji
     - pomera datum simulacije za 3 meseca unapred
 - Racunanje poena (REQ-018):
   - poeni jedinice naoruzanja: `(ATK + DEF + HELTH) / 3`
@@ -147,20 +148,23 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
     naucenih iz rucnih korisnickih unosa
   - AI botom koji je podrazumevano iskljucen i, kada je ukljucen, radi pri
     svakom sledecem potezu
-  - retkim povlacenjem zasnovanim na trzisnom ucinku: bot nikada ne povlaci rucno
-    dodate stavke, a bot stavka je zasticena ako je prodata bar jednom ili ako je
-    konkurentna (odnos poena i cene najmanje 95% najboljeg u kategoriji)
-  - automatskim povlacenjem zbog starosti samo za bot stavke strogo starije od
-    30 in-game godina koje nikada nisu prodate i vise nisu konkurentne; po
-    kategoriji se u jednom potezu povlaci najvise jedna takva, najslabije ocenjena stavka
-  - minimumom od 3 aktivne stavke cim kategorija ima najmanje 3 vremenski
-    dostupne porodice (pre toga se koriste samo raspolozive porodice), ciljem od
-    6, mekom granicom od 8 i tvrdom granicom od 10; ako su sve stavke zasticene,
-    katalog raste najvise do 10 i novo izdanje se odgada
-  - redovnim izdanjem u svakom potezu (na svaka 3 in-game meseca), sa do 2 nova
-    izdanja u jednom izvrsavanju dok postoji kategorija ispod ciljanog broja stavki
+  - dinamicnim povlacenjem bez fiksnog broja stavki: svaki artikal dobija
+    relativni skor iz ravnopravno ponderisanih prodaja, kvaliteta
+    `(ATK + DEF + HELTH) / 3` i kvaliteta po ceni u okviru svoje kategorije
+  - istim pravilima za rucno dodate i bot-generisane stavke; bot sme povuci oba
+    izvora, a istorija povucenih stavki i nauceni rucni model ostaju sacuvani
+  - periodom dokazivanja od 24 in-game meseca, nakon kojeg stavka bez prodaje ili
+    najslabija stavka ispod 75% najboljeg kategorijskog skora moze biti povucena;
+    poslednja aktivna stavka kategorije se ne uklanja bez zamene
+  - automatskim povlacenjem stavki strogo starijih od 30 in-game godina bez
+    obzira na izvor i raniju prodaju, ako kategorija ima drugu aktivnu ponudu
+  - redovnim razmatranjem jednog izdanja u svakom potezu (na svaka 3 in-game
+    meseca), uz prioritet naucenog naslednika, porodicne nadogradnje i zatim nove
+    porodice najmanje zastupljene kategorije
   - naslednikom iste porodice najranije nakon 24 in-game meseca i naprednijim
-    parametrima; prethodna aktivna verzija moze biti zamenjena samo ako nije zasticena
+    parametrima; aktivni prethodnik ima prednost za zamenu, a svako drugo novo
+    izdanje na razvijenom marketu mora istovremeno zameniti trzisno slabiju
+    stavku staru najmanje 24 meseca, pa izdavanje ne gomila katalog
   - trajnim ucenjem iz svakog rucno dodatog naoruzanja u okviru konkretne
     simulacije; ponovljeni naziv osvezava nauceni model, a bot nakon najmanje
     24 in-game meseca moze objaviti njegovog verzionisanog i unapredjenog

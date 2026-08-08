@@ -306,7 +306,7 @@
 
 - id: REQ-022
   name: AI bot za upravljanje marketom naoruzanja
-  status: Finished
+  status: In Review
   description: >
     AI bot treba da moze da se ukljuci i iskljuci na stranici markeeta naoruzanja
     AI bot trebad a upravlja naoruzanjem na maarketu i da u odgovarajucem vremenu automatski 

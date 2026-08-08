@@ -1,19 +1,26 @@
-import { selectWeakestBotWeapon } from './simulationMarketBotPerformance.js';
 import {
-  MARKET_BOT_HARD_MAX_PER_CATEGORY,
-  MARKET_BOT_SOFT_MAX_PER_CATEGORY
-} from './simulationMarketBotPolicy.js';
+  selectUnderperformingMarketWeapon,
+  selectWeakestMarketWeapon
+} from './simulationMarketBotPerformance.js';
+import { MARKET_BOT_REPLACEMENT_MIN_AGE_MONTHS } from './simulationMarketBotPolicy.js';
 
-function planCategoryCapacity(categoryWeapons, context) {
-  if (categoryWeapons.length < MARKET_BOT_SOFT_MAX_PER_CATEGORY) {
+function planCategoryCapacity(categoryWeapons, context, options = {}) {
+  if (categoryWeapons.length === 0) {
     return { canInsert: true, withdrawalCandidate: null };
   }
 
-  const withdrawalCandidate = selectWeakestBotWeapon(categoryWeapons, context);
+  const preferredCandidate = options.preferredWeaponId === null
+    || options.preferredWeaponId === undefined
+    ? null
+    : selectWeakestMarketWeapon(categoryWeapons, context, {
+      minimumAgeMonths: MARKET_BOT_REPLACEMENT_MIN_AGE_MONTHS,
+      candidatePredicate: (weapon) => weapon.id === options.preferredWeaponId
+    });
+  const withdrawalCandidate = preferredCandidate
+    ?? selectUnderperformingMarketWeapon(categoryWeapons, context);
 
   return {
-    canInsert: Boolean(withdrawalCandidate)
-      || categoryWeapons.length < MARKET_BOT_HARD_MAX_PER_CATEGORY,
+    canInsert: Boolean(withdrawalCandidate),
     withdrawalCandidate
   };
 }

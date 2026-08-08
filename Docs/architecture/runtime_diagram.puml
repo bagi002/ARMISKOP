@@ -139,28 +139,37 @@ TurnRepository -> MarketBotMaintenanceRepository: runSimulationMarketBot(simulat
 MarketBotMaintenanceRepository -> MarketBotRepository: getSimulationMarketBotSnapshot(simulationId)
 MarketBotRepository -> DB: SELECT market_bot_settings
 alt AI market bot je ukljucen
-  MarketBotMaintenanceRepository -> MarketBotWeaponRepository: Pronadji bot stavke strogo starije od 30 godina koje nikada nisu prodate
-  MarketBotWeaponRepository -> MarketBotPerformance: Po kategoriji izaberi najvise jednu najslabiju nekonkurentnu i nezasticenu stale stavku
-  MarketBotPerformance --> MarketBotWeaponRepository: Dozvoljen kandidat ili nema povlacenja
+  MarketBotMaintenanceRepository -> MarketBotWeaponRepository: Pronadji stavke svih izvora strogo starije od 30 godina dok postoji druga aktivna ponuda kategorije
+  MarketBotWeaponRepository -> MarketBotPerformance: Rangiraj stale stavke relativnim trzisnim skorom
+  MarketBotPerformance --> MarketBotWeaponRepository: Najslabiji stale kandidat ili nema povlacenja
   MarketBotWeaponRepository -> DB: UPDATE samo dozvoljenih stale kandidata sa AI razlogom povlacenja
   MarketBotMaintenanceRepository -> MarketBotWeaponRepository: Ucitaj aktivne stavke i istoriju bot porodica
   MarketBotMaintenanceRepository -> MarketBotLearningRepository: Ucitaj trajno naucene rucne modele ove simulacije
   MarketBotLearningRepository -> DB: SELECT simulation_market_bot_learned_weapons
-  MarketBotMaintenanceRepository -> MarketBotReleasePlanner: Izaberi novu porodicu za inicijalnu popunu
+  MarketBotMaintenanceRepository -> MarketBotCapacity: Oceni aktivni market bez fiksnog cilja ili maksimuma broja stavki
+  MarketBotCapacity -> MarketBotPerformance: Normalizuj prodaju, kvalitet i kvalitet/cenu prema najboljoj stavci kategorije; izracunaj ravnopravno ponderisan skor
+  MarketBotPerformance --> MarketBotCapacity: Najslabija stavka stara >=24 meseca bez prodaje ili sa skorom <75% kategorijskog maksimuma
+  MarketBotCapacity -> MarketBotWeaponRepository: Povuci po jednog trzisno slabog kandidata iz svake kategorije, ukljucujuci rucne stavke; ne prazni kategoriju
+  MarketBotMaintenanceRepository -> MarketBotReleasePlanner: Izaberi novu porodicu samo za vremenski dostupnu praznu kategoriju
   MarketBotReleasePlanner -> MarketBotCatalog: Uzmi samo porodice cija je verzija 0 dostupna u in-game godini (bez buduceg fallback-a)
-  MarketBotMaintenanceRepository -> MarketBotWeaponRepository: Odmah popuni dostupne kategorije koje imaju manje od 3 aktivne stavke, uvek verzijom 0 porodice
-  alt Proslo je >=3 meseca od poslednjeg redovnog izdanja (do 2 izdanja dok je kategorija ispod cilja od 6)
-    MarketBotMaintenanceRepository -> MarketBotReleasePlanner: Pronadji dospeli nauceni naslednik, porodicni upgrade ili novu porodicu
+  MarketBotMaintenanceRepository -> MarketBotWeaponRepository: Ako je dostupna kategorija prazna, objavi jednu pocetnu verziju
+  alt Proslo je >=3 meseca od poslednjeg redovnog izdanja
+    MarketBotMaintenanceRepository -> MarketBotReleasePlanner: Pronadji dospeli nauceni naslednik, porodicni upgrade ili novu porodicu najmanje zastupljene kategorije
     MarketBotReleasePlanner -> MarketBotSchedule: Proveri 3-mesecni release i >=24-mesecni upgrade interval
     MarketBotReleasePlanner -> MarketBotLearningModel: Prvo proveri nauceni model ciji je naslednik dospeo
     MarketBotLearningModel --> MarketBotReleasePlanner: Naslednik sa verzionisanim nazivom, unapredjenim statovima i sacuvanim odnosom cena/poen
     MarketBotReleasePlanner -> MarketBotCatalog: Ako nema dospelog naucenog modela, proveri porodicni upgrade pa novu porodicu
     MarketBotCatalog --> MarketBotReleasePlanner: Upgrade plan ili nova porodica najmanje zastupljene kategorije
-    MarketBotMaintenanceRepository -> MarketBotCapacity: Proveri kapacitet kategorije pre upisa
-    MarketBotCapacity -> MarketBotPerformance: Od meke granice od 8 izaberi najslabiju nezasticenu bot stavku
-    MarketBotPerformance --> MarketBotCapacity: Kandidat ili nema kandidata (rast do 10; na punih 10 odlozi izdanje)
-    MarketBotCapacity -> MarketBotWeaponRepository: Povuci dozvoljenog kandidata ako postoji
-    MarketBotMaintenanceRepository -> MarketBotWeaponRepository: Ako ima kapaciteta, INSERT novo izdanje sa source/family/version metapodacima
+    MarketBotMaintenanceRepository -> MarketBotCapacity: Pronadji mesto za izdanje bez brojcanog kapaciteta
+    alt Kategorija je prazna
+      MarketBotCapacity --> MarketBotMaintenanceRepository: Dozvoli pocetno izdanje bez povlacenja
+    else Postoji aktivni prethodnik ili trzisno slab kandidat star >=24 meseca
+      MarketBotCapacity -> MarketBotPerformance: Preferiraj prethodnika iste porodice, inace najslabiji trzisni skor svih izvora
+      MarketBotCapacity -> MarketBotWeaponRepository: Povuci kandidata jedan-za-jedan
+    else Nema opravdane zamene
+      MarketBotCapacity --> MarketBotMaintenanceRepository: Odlozi izdanje da katalog ne raste bez trzisnog razloga
+    end
+    MarketBotMaintenanceRepository -> MarketBotWeaponRepository: Ako postoji prazna kategorija ili opravdana zamena, INSERT novo izdanje sa source/family/version metapodacima
     MarketBotMaintenanceRepository -> MarketBotLearningRepository: Ako je objavljen nauceni naslednik, uvecaj use_count i sacuvaj datum upotrebe
   else Release cooldown jos traje
     MarketBotMaintenanceRepository -> MarketBotMaintenanceRepository: Bez redovnog novog izdanja u ovom potezu

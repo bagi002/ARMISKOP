@@ -26,13 +26,9 @@ import {
   selectNewFamily
 } from './simulationMarketBotReleasePlanner.js';
 import {
-  MARKET_BOT_MIN_PER_CATEGORY,
-  MARKET_BOT_TARGET_PER_CATEGORY,
   ensureCategoryCapacity,
-  trimCategoryExcess
+  withdrawUnderperformingWeapons
 } from './simulationMarketBotCapacity.js';
-
-const MARKET_BOT_MAX_RELEASES_PER_RUN = 2;
 
 async function insertRelease(context, release) {
   const id = await insertGeneratedMarketBotWeapon(
@@ -62,34 +58,28 @@ async function insertRelease(context, release) {
   context.addedCount += 1;
 }
 
-async function fillCategoryMinimums(context) {
+async function seedEmptyCategories(context) {
   for (const category of marketBotCategoryKeys) {
     const categoryWeapons = context.groupedWeapons.get(category);
 
-    while (categoryWeapons.length < MARKET_BOT_MIN_PER_CATEGORY) {
-      const family = selectNewFamily(context, category);
-
-      if (!family) {
-        break;
-      }
-
-      const release = createInitialFamilyRelease(category, family.key, context.year);
-
-      if (!release) {
-        break;
-      }
-
-      await insertRelease(context, release);
+    if (categoryWeapons.length > 0) {
+      continue;
     }
+
+    const family = selectNewFamily(context, category);
+
+    if (!family) {
+      continue;
+    }
+
+    const release = createInitialFamilyRelease(category, family.key, context.year);
+
+    if (!release) {
+      continue;
+    }
+
+    await insertRelease(context, release);
   }
-}
-
-function resolveReleaseCountForRun(context) {
-  const underTargetCategories = marketBotCategoryKeys.filter(
-    (category) => context.groupedWeapons.get(category).length < MARKET_BOT_TARGET_PER_CATEGORY
-  );
-
-  return underTargetCategories.length > 0 ? MARKET_BOT_MAX_RELEASES_PER_RUN : 1;
 }
 
 async function executeRegularRelease(context) {
@@ -101,7 +91,14 @@ async function executeRegularRelease(context) {
     return;
   }
 
-  const capacity = await ensureCategoryCapacity(context, release.category, 'ai_bot_rotation');
+  const activeLearnedPredecessor = learned
+    ? context.groupedWeapons.get(release.category)
+      .filter((weapon) => weapon.familyKey === release.familyKey)
+      .sort((left, right) => Number(right.versionIndex ?? 0) - Number(left.versionIndex ?? 0))[0]
+    : null;
+  const capacity = await ensureCategoryCapacity(context, release.category, 'ai_bot_rotation', {
+    preferredWeaponId: upgrade?.activePredecessor?.id ?? activeLearnedPredecessor?.id
+  });
   context.withdrawnCount += capacity.withdrawnCount;
 
   if (!capacity.canInsert) {
@@ -143,21 +140,11 @@ async function runSimulationMarketBot(simulationId, year, month) {
     learnedTemplates
   };
 
-  context.withdrawnCount += await trimCategoryExcess(context);
-  await fillCategoryMinimums(context);
-  const hadInitialFill = context.addedCount > 0;
+  context.withdrawnCount += await withdrawUnderperformingWeapons(context);
+  await seedEmptyCategories(context);
 
   if (isRegularReleaseDue(settings, year, month)) {
-    const releaseCount = hadInitialFill ? 1 : resolveReleaseCountForRun(context);
-
-    for (let releaseIndex = 0; releaseIndex < releaseCount; releaseIndex += 1) {
-      const addedBeforeRelease = context.addedCount;
-      await executeRegularRelease(context);
-
-      if (context.addedCount === addedBeforeRelease) {
-        break;
-      }
-    }
+    await executeRegularRelease(context);
   }
 
   await saveSimulationMarketBotRun(simulationId, {

@@ -1080,9 +1080,8 @@ class SimulationMarketBotLearningRepository {
 
 class SimulationMarketBotMaintenanceRepository {
   +runSimulationMarketBot(simulationId, currentYear, currentMonth)
-  -fillCategoryMinimums(context)
-  -resolveRegularRelease(context)
-  -isReleaseDue(lastRelease, currentDate)
+  -seedEmptyCategories(context)
+  -executeRegularRelease(context)
 }
 
 class SimulationMarketBotPerformance {
@@ -1091,10 +1090,12 @@ class SimulationMarketBotPerformance {
   +resolveWeaponPointsValue(weapon)
   +resolveValuePerPrice(weapon)
   +resolveCategoryBenchmark(categoryWeapons)
-  +isCompetitiveWeapon(weapon, benchmark)
-  +isProtectedWeapon(weapon, benchmark)
-  +selectWeakestBotWeapon(categoryWeapons, context, options with candidatePredicate)
-  +selectStaleBotWeapon(categoryWeapons, context)
+  +resolveDemandStrength(weapon, benchmark)
+  +resolveRetentionScore(weapon, benchmark)
+  +isUnderperformingMarketWeapon(weapon, benchmark)
+  +selectWeakestMarketWeapon(categoryWeapons, context, options)
+  +selectUnderperformingMarketWeapon(categoryWeapons, context)
+  +selectStaleMarketWeapon(categoryWeapons, context)
 }
 
 class SimulationMarketBotSchedule {
@@ -1104,9 +1105,9 @@ class SimulationMarketBotSchedule {
 }
 
 class SimulationMarketBotCapacity {
-  +planCategoryCapacity(categoryWeapons, context): CapacityPlan
-  +ensureCategoryCapacity(context, category, reason): CapacityDecision
-  +trimCategoryExcess(context)
+  +planCategoryCapacity(categoryWeapons, context, options): CapacityPlan
+  +ensureCategoryCapacity(context, category, reason, options): CapacityDecision
+  +withdrawUnderperformingWeapons(context)
 }
 
 class SimulationMarketBotReleasePlanner {

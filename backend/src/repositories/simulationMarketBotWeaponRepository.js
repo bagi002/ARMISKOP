@@ -1,5 +1,5 @@
 import { all, run } from '../config/database.js';
-import { selectStaleBotWeapon } from './simulationMarketBotPerformance.js';
+import { selectStaleMarketWeapon } from './simulationMarketBotPerformance.js';
 
 function normalizeMarketBotWeaponRow(row) {
   return {
@@ -34,7 +34,7 @@ async function withdrawStaleWeapons(simulationId, year, month) {
   }
 
   for (const categoryWeapons of weaponsByCategory.values()) {
-    const staleCandidate = selectStaleBotWeapon(categoryWeapons, { year, month });
+    const staleCandidate = selectStaleMarketWeapon(categoryWeapons, { year, month });
 
     if (!staleCandidate) {
       continue;

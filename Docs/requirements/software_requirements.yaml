@@ -502,37 +502,41 @@
 
 - id: REQ-SW-033
   name: Automatsko stabilizovanje i osvezavanje vojnog marketa
-  status: Finished
+  status: In Review
   refines: REQ-022
   description: >
     Ako je AI bot ukljucen, u istoj transakciji svakog sledeceg poteza, nakon
     degradacije marketa, automatski obraditi aktivni katalog.
-    Ponuda mora biti bogata, a povlacenje retko i zasnovano na trzisnom
-    ucinku stavke, a ne samo na starosti:
-    1) bot odrzava najmanje 3 aktivne stavke po kategoriji cim postoje najmanje
-       3 razlicite vremenski dostupne porodice; do tada koristi samo raspolozive
-       porodice, cilja 6, a povlacenje radi tek od meke granice od 8 stavki po
-       kategoriji, dok tvrda granica od 10 stavki vazi kao krajnja mera,
-    2) bot nikada ne povlaci rucno dodate (korisnicke) stavke,
-    3) stavka je zasticena od povlacenja ako je prodata bar jednom ili ako je
-       konkurentna, tj. ako je njen odnos poena i cene najmanje 95% najboljeg
-       odnosa u toj kategoriji; ako su sve stavke u kategoriji zasticene,
-       povlacenja nema i kategorija sme da naraste do tvrde granice,
-    4) kada je povlacenje neophodno, bira se najslabija bot stavka po oceni koja
-       kaznjava prodaju i konkurentnost, a nagradjuje starost,
-    5) automatsko povlacenje zbog starosti dozvoljeno je tek za bot stavke
-       starije od 30 godina koje nikada nisu prodate.
-    Inicijalno popunjavanje do raspolozivog minimuma izvrsava se odmah, redovno
-    izdanje se razmatra na svaka 3 in-game meseca (svaki potez), a u jednom
-    izvrsavanju bot sme objaviti do 2 nova izdanja dok postoji kategorija ispod
-    ciljanog broja stavki. Bot pri izboru daje prednost dospelim
-    naslednicima modela naucenih iz rucnih korisnickih unosa, zatim dospelim
-    porodicnim nadogradnjama, pa kategorijama i porodicama koje su trenutno
-    najmanje zastupljene.
+    Ponuda mora biti raznovrsna i kontrolisana trzisnim ucinkom bez fiksnog
+    ciljanog ili maksimalnog broja stavki po kategoriji ili marketu:
+    1) svaka aktivna stavka dobija relativni trzisni skor sastavljen ravnopravno
+       od potraznje (logaritamski normalizovan broj prodatih primeraka), kvaliteta
+       ((ATK + DEF + HELTH) / 3) i konkurentnosti (kvalitet po jedinici cene),
+    2) sva tri signala se normalizuju prema najboljoj aktivnoj stavci iste
+       kategorije, pa se ponuda ocenjuje u kontekstu konkretnog marketa,
+    3) bot na isti nacin ocenjuje i sme automatski povuci i rucno dodate i
+       bot-generisane stavke; izvor stavke nije zastita od povlacenja,
+    4) nova stavka ima period od najmanje 24 in-game meseca da pokaze trzisni
+       rezultat, a nakon toga je kandidat za povlacenje ako nema nijednu prodaju
+       ili joj je zbirni skor ispod 75% najboljeg skora u kategoriji; po potezu
+       se iz svake kategorije povlaci najslabiji takav kandidat, ako postoji,
+    5) kategorija se ne prazni automatski: poslednja aktivna stavka ostaje dok
+       zamena ne bude dostupna,
+    6) stavka strogo starija od 30 godina moze biti povucena bez obzira na izvor
+       i prodaju ako u kategoriji postoji druga aktivna ponuda,
+    7) redovno izdanje razmatra se na svaka 3 in-game meseca. Prazna vremenski
+       dostupna kategorija moze se inicijalno popuniti, dok se na razvijenom
+       marketu novo izdanje objavljuje samo ako istovremeno zameni trzisno
+       slabiju stavku staru najmanje 24 meseca ili aktivnog prethodnika iste
+       porodice; time izdavanje ne izaziva nekontrolisan rast kataloga.
+    Bot pri izboru redovnog izdanja daje prednost dospelim naslednicima modela
+    naucenih iz rucnih korisnickih unosa, zatim dospelim porodicnim
+    nadogradnjama, pa novim vremenski dostupnim porodicama najmanje zastupljenih
+    kategorija.
 
 - id: REQ-SW-034
   name: Realistican katalog porodica i vremensko verzionisanje naoruzanja
-  status: Finished
+  status: In Review
   refines: REQ-022
   description: >
     AI market bot mora koristiti sirok, modularan i ugradjen katalog porodica
@@ -557,7 +561,7 @@
 
 - id: REQ-SW-035
   name: Ucenje market bota iz rucno dodatog naoruzanja
-  status: Finished
+  status: In Review
   refines: REQ-022
   description: >
     Svako naoruzanje koje korisnik rucno doda na market mora se trajno sacuvati
