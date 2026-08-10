@@ -52,6 +52,7 @@ node "Frontend (React SPA)" as Frontend {
   component "UI Utilities\n(states sort + draft validacija + debt summary po drzavi)" as StatesUiUtils
   component "Army UI Utilities\n(army sort + draft validacija)" as ArmiesUiUtils
   component "Army Details UI Utilities\n(group/stack/transfer/modernize draft validacija + kontrola zbira rucne raspodele + budget precheck za objedinjenu modernizaciju)" as ArmyDetailsUiUtils
+  component "Army Group Name UI Utility\n(jedinstven prezentacioni UPPERCASE za cvorove type=unit uz ocuvan izvorni naziv)" as ArmyGroupNameUiUtils
   component "Holding Weapon Details Utility\n(agregacija stackova u jedinici/holdingu/korenu + numericki kljuc kanonizovan na 9 decimala + ocuvani source stackovi)" as HoldingWeaponDetailsUi
   component "Army Command Center UI Utility\n(indeks strukture + koren 'cela vojska' + breadcrumb + pretraga + pravila brisanja/drop mete + opseg stackova cvora)" as ArmyCommandCenterUiUtils
   component "Army Weapon Stack Presentation Utility\n(poeni po jedinici/ukupno + labela lokacije + godina kupovine + MOD pips + pretraga i sortiranje stackova + zbir kategorije)" as ArmyStackPresentationUiUtils
@@ -117,13 +118,14 @@ node "Backend (Node.js + Express)" as Backend {
   component "Simulation Market Read Repository\n(aktivni/povuceni snapshot + source/family/version metadata)" as MarketReadRepository
   component "Simulation Market Bot Repository\n(toggle + snapshot + rezultat poslednjeg izvrsavanja)" as MarketBotRepository
   component "Simulation Market Bot Learning Repository\n(per-simulation trajna memorija rucnih unosa + istorija upotrebe)" as MarketBotLearningRepository
-  component "Simulation Market Bot Maintenance Repository\n(next-turn orkestracija: trzisno ciscenje + prazna kategorija + jedno redovno izdanje na svaka 3 meseca)" as MarketBotMaintenanceRepository
-  component "Simulation Market Bot Capacity\n(bez fiksnog broja; prazna kategorija ili zamena prethodnika/trzisno slabe stavke >=24 meseca)" as MarketBotCapacity
+  component "Simulation Market Bot Maintenance Repository\n(next-turn orkestracija: trzisno ciscenje + dinamicka regionalna raznovrsnost + redovno izdanje)" as MarketBotMaintenanceRepository
+  component "Simulation Market Bot Capacity\n(zamena prethodnika ili trzisno slabe stavke >=24 meseca nakon dostizanja raznovrsnosti)" as MarketBotCapacity
   component "Simulation Market Bot Performance\n(bez prodaje ili relativni skor: log prodaja + kvalitet + kvalitet/cena; isti tretman svih izvora)" as MarketBotPerformance
   component "Simulation Market Bot Schedule\n(3 meseca izmedju izdanja + najmanje 24 meseca do nadogradnje)" as MarketBotSchedule
-  component "Simulation Market Bot Release Planner\n(cooldown + nauceni naslednik/upgrade + nova porodica najmanje zastupljene kategorije)" as MarketBotReleasePlanner
+  component "Simulation Market Bot Diversity Policy\n(ceil(sqrt(vremenski dostupnih porodica)) + jedinstvene aktivne porodice/rucni tipovi)" as MarketBotDiversityPolicy
+  component "Simulation Market Bot Release Planner\n(cooldown + nauceni naslednik/upgrade + vremenski primerena nova regionalna porodica)" as MarketBotReleasePlanner
   component "Market Bot Weapon Repository\n(metadata izvora/porodice/verzije + aktivni katalog + stale povlacenje ako postoji alternativa)" as MarketBotWeaponRepository
-  component "Market Bot Catalog Registry\n(6 modularnih kataloga + samo vremenski dostupne porodice + prvo izdanje verzija 0 + uredjene nadogradnje)" as MarketBotCatalog
+  component "Market Bot Catalog Registry\n(6 modularnih balkanskih kataloga 1950-2030 + regionalni korisnici/prozori + najnovija dostupna pocetna verzija)" as MarketBotCatalog
   component "Market Bot Learning Model\n(verzionisanje naziva + kategorijski validno unapredjenje + odnos cena/poen)" as MarketBotLearningModel
   component "Simulation UN Read Repository" as UnReadRepository
   component "Simulation UN Membership Repository" as UnMembershipRepository
@@ -183,10 +185,12 @@ ArmyOrgChart --> ArmyOrgChartNode : Rekurzivne kartice grupa i jedinica
 ArmyOrgChart --> DragScrollHook : Prevlacenje misem po dijagramu (drag-to-pan)
 ArmyOrgChart --> ArmyTreeDragDropHook : Drag stanje + premestanje cvora
 ArmyOrgChartNode --> ArmyCommandCenterUiUtils : Podredjeni cvorovi + validne drop mete
+ArmyOrgChartNode --> ArmyGroupNameUiUtils : Naziv jedinice velikim slovima
 ArmyTreeDragDropHook --> ArmyCommandCenterUiUtils : Provera holding cilja i zastita od ciklusa/no-op poteza
 ArmyTreeDragDropHook --> ArmyDetailsPage : onMoveGroup(groupId, targetParentGroupId)
 ArmyOrgChartNode --> ArmyNodeDetailPanel : Izbor cvora menja prikaz naoruzanja
 ArmyNodeDetailPanel --> ArmyNodeDetailHeader : Breadcrumb, statistika i akcije cvora
+ArmyNodeDetailPanel --> ArmyGroupNameUiUtils : Nazivi jedinica u detalju i praznom stanju
 ArmyNodeDetailPanel --> ArmyStackTableViewHook : Pretraga, filter kategorije, sortiranje i sazimanje kategorija
 ArmyNodeDetailPanel --> ArmyWeaponStackTable : Tabela stackova po kategoriji
 ArmyWeaponStackTable --> ArmyWeaponStackRow : Red konkretnog tipa naoruzanja
@@ -198,6 +202,10 @@ ArmyDetailsPage --> ArmyWeaponCrossTransferModal : Transfer naoruzanja u grupu d
 ArmyDetailsPage --> ArmyGroupCrossTransferModal : Transfer izabrane grupe sa podstablom u drugu vojsku
 ArmyWeaponCrossTransferModal --> ArmyTransferTargetPicker : Izbor ciljne vojske i ciljne grupe
 ArmyGroupCrossTransferModal --> ArmyTransferTargetPicker : Izbor ciljne vojske i nadredjene holding grupe
+ArmyWeaponModal --> ArmyGroupNameUiUtils : Ciljna jedinica i pregled raspodele
+ArmyTransferModal --> ArmyGroupNameUiUtils : Izvor, cilj i pregled raspodele
+ArmyWeaponCrossTransferModal --> ArmyGroupNameUiUtils : Ciljna jedinica i raspodela
+ArmyGroupCrossTransferModal --> ArmyGroupNameUiUtils : Izvorna jedinica i izbor cilja
 ArmyWeaponCrossTransferModal --> ArmyTransferTargetsHook : Lista vojski + struktura ciljne vojske
 ArmyGroupCrossTransferModal --> ArmyTransferTargetsHook : Lista vojski + struktura ciljne vojske
 ArmyGroupCrossTransferModal --> ArmyCrossTransferUiUtils : Sazetak podstabla i holding opcije cilja
@@ -205,6 +213,7 @@ ArmyCommandBar --> ArmyCrossTransferUiUtils : Dostupnost akcije transfera izabra
 ArmyDetailsPage --> ArmyModernizeModal : Modernizacija stacka (do nivoa 3)
 ArmyDetailsPage --> ArmyGroupConvertModal : Promena tipa cvora (jedinica <-> holding)
 ArmyGroupConvertModal --> ArmyGroupConversionUiUtils : Nacrt jedinica, raspodela i validacija konverzije
+ArmyGroupConvertModal --> ArmyGroupNameUiUtils : Nazivi jedinica i prezentacija inputa
 ArmyDetailsPage --> ArmyRetireModal : Povlacenje stacka iz upotrebe
 ArmyDetailsPage --> ArmyCommandCenterHook : Stanje izabranog cvora i strukture dijagrama
 ArmyCommandCenterHook --> HoldingWeaponDetailsUi : Objedinjen prikaz semanticki identicnih stackova
@@ -259,7 +268,7 @@ TurnMutationsRepository --> TurnCreditMutationsRepository : Obrada kreditnih rat
 TurnMutationsRepository --> TurnUnImfLoanMutationsRepository : Obrada MMF kreditnih rata ka UN trezoru
 TurnMutationsRepository --> TerritoryIncomePolicy : Zajednicka konstanta bruto teritorijalnog prihoda
 TurnRepository --> MarketRepository : Automatsko povlacenje market stavki koje su degradirane ispod praga
-TurnRepository --> MarketBotMaintenanceRepository : Ako je ukljucen, ucinkom vodjeno povlacenje + granice po kategoriji + release/upgrade ritam
+TurnRepository --> MarketBotMaintenanceRepository : Ako je ukljucen, ucinkom vodjeno povlacenje + dinamicka raznovrsnost + release/upgrade ritam
 StateService --> StateRepository : Upis/brisanje + validacije clanstva + validacije uslova brisanja
 StateService --> StatePayloadNormalizer : Normalizacija clanica i konverzionih draftova
 StateBudgetTransferService --> StateBudgetTransferRepository : Transfer budzeta + kreditni plan rata
@@ -284,14 +293,16 @@ MarketRepository --> MarketBotLearningRepository : Pamcenje svakog rucno dodatog
 MarketBotService --> MarketBotRepository : Trajno cuvanje toggle stanja
 MarketBotMaintenanceRepository --> MarketBotRepository : Citanje stanja + upis rezultata izvrsavanja
 MarketBotMaintenanceRepository --> MarketBotLearningRepository : Ucitavanje naucenih modela + oznacavanje upotrebe
-MarketBotMaintenanceRepository --> MarketBotReleasePlanner : Prazna kategorija ili izbor dospelog naucenog naslednika, upgrade-a ili nove porodice
-MarketBotMaintenanceRepository --> MarketBotCapacity : Trzisno ciscenje bez brojcanog cilja + opravdana zamena jedan-za-jedan pre novog izdanja
+MarketBotMaintenanceRepository --> MarketBotDiversityPolicy : Izracunaj regionalni prag i broj jedinstvenih aktivnih tipova
+MarketBotMaintenanceRepository --> MarketBotReleasePlanner : Popuna raznovrsnosti ili izbor dospelog naucenog naslednika, upgrade-a ili nove porodice
+MarketBotMaintenanceRepository --> MarketBotCapacity : Trzisno ciscenje + opravdana zamena jedan-za-jedan nakon dostizanja praga
 MarketBotCapacity --> MarketBotPerformance : Relativni skor prodaje, kvaliteta i konkurentnosti svih izvora; aktivni prethodnik ima prednost pri upgrade-u
 MarketBotReleasePlanner --> MarketBotSchedule : Provera release i upgrade intervala
 MarketBotMaintenanceRepository --> MarketBotWeaponRepository : Aktivne stavke + istorija porodica + dodavanje/povlacenje
 MarketBotWeaponRepository --> MarketBotPerformance : Stale kandidat svih izvora strogo >30 godina ako kategorija ima alternativu
-MarketBotMaintenanceRepository --> MarketBotCatalog : Izbor porodice i verzije prema godini/istoriji
-MarketBotReleasePlanner --> MarketBotCatalog : Dostupne porodice i sledece verzije
+MarketBotDiversityPolicy --> MarketBotCatalog : Broj balkanskih porodica dostupnih u tekucoj in-game godini
+MarketBotMaintenanceRepository --> MarketBotCatalog : Izbor regionalne porodice i najnovije vec dostupne verzije
+MarketBotReleasePlanner --> MarketBotCatalog : Regionalni prozori, tekuca pocetna verzija i sledece verzije
 MarketBotReleasePlanner --> MarketBotLearningModel : Kreiranje naslednika naucenog rucnog modela
 UnService --> UnMembershipRepository : Prijem + glasanje + zatvaranje glasanja + istupanje/iskljucenje
 UnService --> UnResolutionRepository : Kreiranje rezolucija + glasanje + zatvaranje + stavljanje van snage

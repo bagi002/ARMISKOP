@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import useHoldingDistributionDraft from '../hooks/useHoldingDistributionDraft';
 import ArmyHoldingDistributionPreview from './ArmyHoldingDistributionPreview';
+import { resolveArmyGroupDisplayName } from '../utils/armyGroupNameUi';
 
 function resolveAvailableTargetGroups(groups, stack) {
   if (!stack) {
@@ -95,7 +96,7 @@ function ArmyWeaponTransferModal({ isOpen, stack, groups, isSaving, errorMessage
           ) : (
             <p className="muted-text">
               {stack.name} ({stack.categoryLabel}) trenutno se nalazi u grupi{' '}
-              <strong>{sourceGroup?.name ?? `#${stack.groupId}`}</strong>.
+              <strong>{sourceGroup ? resolveArmyGroupDisplayName(sourceGroup) : `#${stack.groupId}`}</strong>.
             </p>
           )}
 
@@ -106,7 +107,7 @@ function ArmyWeaponTransferModal({ isOpen, stack, groups, isSaving, errorMessage
                 <option value="">Izaberi ciljnu grupu</option>
                 {availableGroups.map((group) => (
                   <option key={group.id} value={group.id}>
-                    {group.name} {group.type === 'holding' ? '(holding)' : '(jedinica)'}
+                    {resolveArmyGroupDisplayName(group)} {group.type === 'holding' ? '(holding)' : '(jedinica)'}
                   </option>
                 ))}
               </select>

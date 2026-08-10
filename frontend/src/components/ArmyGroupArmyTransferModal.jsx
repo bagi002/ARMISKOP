@@ -3,6 +3,7 @@ import ArmyTransferTargetPicker from './ArmyTransferTargetPicker';
 import useArmyTransferTargets from '../hooks/useArmyTransferTargets';
 import { resolveGroupTransferSummary, resolveHoldingGroupOptions } from '../utils/armyCrossTransferUi';
 import { formatRoundedNumber } from '../utils/displayNumber';
+import { resolveArmyGroupDisplayName } from '../utils/armyGroupNameUi';
 
 function ArmyGroupArmyTransferModal({
   isOpen,
@@ -40,6 +41,7 @@ function ArmyGroupArmyTransferModal({
     { key: 'weapons', label: 'Ukupno naoruzanja', value: formatRoundedNumber(transferSummary.totalWeaponCount) },
     { key: 'points', label: 'Poeni', value: formatRoundedNumber(transferSummary.points) }
   ];
+  const groupDisplayName = resolveArmyGroupDisplayName(group);
 
   const handleSubmit = (event) => {
     event.preventDefault();
@@ -59,7 +61,7 @@ function ArmyGroupArmyTransferModal({
         onClick={(event) => event.stopPropagation()}
       >
         <div className="modal-header">
-          <h2>Prebaci u drugu vojsku: {group.name}</h2>
+          <h2>Prebaci u drugu vojsku: {groupDisplayName}</h2>
           <button type="button" className="button ghost" onClick={onClose} disabled={isSaving}>
             Zatvori
           </button>
@@ -67,7 +69,7 @@ function ArmyGroupArmyTransferModal({
 
         <form className="simulation-form" onSubmit={handleSubmit}>
           <p className="muted-text">
-            {group.type === 'holding' ? 'Holding grupa' : 'Jedinica'} <strong>{group.name}</strong> prebacuje se iz vojske{' '}
+            {group.type === 'holding' ? 'Holding grupa' : 'Jedinica'} <strong>{groupDisplayName}</strong> prebacuje se iz vojske{' '}
             <strong>{sourceArmy?.name}</strong> sa celim podstablom: svim podgrupama, jedinicama i njihovim naoruzanjem.
           </p>
 

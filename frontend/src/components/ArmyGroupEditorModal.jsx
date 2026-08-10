@@ -61,7 +61,13 @@ function ArmyGroupEditorModal({
           <div className="form-grid army-modal-grid">
             <label>
               Naziv
-              <input type="text" value={name} onChange={(event) => setName(event.target.value)} required />
+              <input
+                type="text"
+                className={type === 'unit' ? 'army-unit-name-input' : undefined}
+                value={name}
+                onChange={(event) => setName(event.target.value)}
+                required
+              />
             </label>
 
             <label>

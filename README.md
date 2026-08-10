@@ -91,6 +91,7 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   - refaktorisan komandni centar: kompaktna komandna traka, org-chart cele vojske i naoruzanje izabranog cvora ispod dijagrama (sve preko cele sirine)
   - komandna traka prikazuje naziv vojske, drzavu vlasnika i metrike (poeni, ukupno naoruzanja, holding grupe, jedinice, default grupa) uz akcije vojske
   - org-chart dijagram prikazuje celu organizaciju: koren "cela vojska" i kartice grupa/jedinica povezane linijama hijerarhije
+  - nazivi cvorova tipa jedinica prikazuju se velikim slovima u karticama, breadcrumb putanji, detaljima, lokacijama naoruzanja i svim modalima bez promene izvorno unetog naziva; nazivi holding grupa i vojski ostaju nepromenjeni
   - kartica cvora prikazuje naziv, tip, ukupnu i direktnu kolicinu naoruzanja i poene, a kolicine po 6 kategorija se prikazuju na hover kartice
   - dijagram je u povrsini fiksne visine i pomera se prevlacenjem misa (drzi levi klik i vuci levo/desno/gore/dole)
   - kartica holding grupe ili jedinice moze se prevuci na drugu holding grupu radi vizuelnog premestanja celog cvora sa podstablom; spustanje na "Cela vojska" premesta cvor na korenski nivo
@@ -152,9 +153,13 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
     naucenih iz rucnih korisnickih unosa
   - AI botom koji je podrazumevano iskljucen i, kada je ukljucen, radi pri
     svakom sledecem potezu
-  - dinamicnim povlacenjem bez fiksnog broja stavki: svaki artikal dobija
+  - dinamicnim povlacenjem bez fiksnog maksimalnog broja stavki: svaki artikal dobija
     relativni skor iz ravnopravno ponderisanih prodaja, kvaliteta
     `(ATK + DEF + HELTH) / 3` i kvaliteta po ceni u okviru svoje kategorije
+  - automatskim uspostavljanjem raznovrsnosti pri prvom i svakom narednom
+    izvrsavanju: kategorija dobija `ceil(sqrt(N))` jedinstvenih aktivnih tipova,
+    gde je `N` broj balkanskih porodica dostupnih u tekucoj in-game godini;
+    rucni tipovi ulaze u isti obracun, pa se postojeca ponuda ne duplira bez potrebe
   - istim pravilima za rucno dodate i bot-generisane stavke; bot sme povuci oba
     izvora, a istorija povucenih stavki i nauceni rucni model ostaju sacuvani
   - periodom dokazivanja od 24 in-game meseca, nakon kojeg stavka bez prodaje ili
@@ -173,15 +178,26 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
     simulacije; ponovljeni naziv osvezava nauceni model, a bot nakon najmanje
     24 in-game meseca moze objaviti njegovog verzionisanog i unapredjenog
     naslednika uz zadrzan odnos cena/poen
-  - modularnim katalogom od 94 realno inspirisane porodice i 380
-    verzija za svih sest kategorija (F-16, MiG, Fantom, Abrams, Leopard,
-    Patriot, Apac i druge), sa srpskim transkripcijama i prevodima prikaznih
-    naziva gde god postoji prirodan oblik (npr. BM-13 Kacusa)
+  - modularnim regionalno-istorijskim katalogom od 112 porodica i 282 verzije
+    za svih sest kategorija, fokusiranim na naoruzanje koje su balkanske drzave
+    i istorijska Jugoslavija koristile, proizvodile, dobijale, kupovale ili
+    ugovorile od 1950. do 2030. godine
+  - regionalnim korisnicima i periodom relevantnosti uz svaku porodicu, bez
+    mesanja tehnicki nepovezanih sistema u laznu porodicnu liniju
   - izborom samo porodica dostupnih u trenutnoj in-game godini, bez fallback-a
-    na buduce modele; prvo pojavljivanje porodice uvek koristi verziju indeksa 0,
-    a kao sledeca se razmatra iskljucivo naredna vremenski dostupna verzija
+    na buduce modele; prvo pojavljivanje bira najnoviju verziju koja je vec
+    regionalno dostupna u toj godini, a zatim samo narednu hronolosku verziju
+  - prednoscu novijih regionalno dostupnih porodica i porodica sa vise
+    balkanskih korisnika pri popunjavanju pocetne raznovrsnosti
   - prioritetom najmanje zastupljenih kategorija
   - trajnim source/family/version metapodacima bez dodatne oznake uz prikazni naziv
+
+Istorijska osnova regionalnog kataloga oslanja se na [SIPRI bazu transfera
+naoruzanja od 1950. godine](https://www.sipri.org/databases/armstransfers) i
+objavljene podatke ministarstava odbrane Srbije, Hrvatske, Rumunije, Bugarske,
+Albanije i Severne Makedonije. Godina verzije predstavlja najraniju regionalnu
+dostupnost evidentiranu za potrebe simulacije, dok ugovorene isporuke do 2030.
+ostaju nedostupne pre svoje planirane in-game godine.
   - katalogom naoruzanja u tabelarnom prikazu
   - pretragom po nazivu i kategoriji
   - dodatnim filterom po kategoriji

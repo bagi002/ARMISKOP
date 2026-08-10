@@ -69,8 +69,8 @@ function SimulationMarketBotPanel({ marketBot, isUpdating, errorMessage, success
       </div>
 
       <p className="market-bot-policy muted-text">
-        Redovno izdanje se razmatra na svaka 3 meseca; naslednik iste porodice ili rucno dodatog modela
-        najranije nakon 24 meseca. Bot trajno pamti korisnicke unose u okviru ove simulacije.
+        Bot prvo uspostavlja dinamicku raznovrsnost balkanskih porodica dostupnih u in-game godini.
+        Redovno izdanje se razmatra na svaka 3 meseca, a naslednik najranije nakon 24 meseca.
       </p>
 
       {errorMessage ? <p className="form-message error">{errorMessage}</p> : null}

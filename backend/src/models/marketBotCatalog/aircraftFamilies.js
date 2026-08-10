@@ -1,118 +1,157 @@
 const aircraftFamilies = [
   {
-    key: 'meteor', profile: { attack: -0.03, defense: -0.02, health: 0.01 },
+    key: 'air_f84', operators: ['Grcka', 'Turska', 'Jugoslavija'], serviceUntil: 1974,
+    profile: { attack: -0.04, defense: -0.04, health: 0.01 },
     variants: [
-      { name: 'Gloster Meteor F.3', year: 1944 }, { name: 'Gloster Meteor F.4', year: 1946 },
-      { name: 'Gloster Meteor F.8', year: 1950 }, { name: 'Gloster Meteor NF.14', year: 1954 }
+      { name: 'F-84G Tanderdzet', year: 1953 }, { name: 'RF-84F Tandrfles', year: 1957 },
+      { name: 'F-84F Tandrfles', year: 1959 }
     ]
   },
   {
-    key: 'sabre', profile: { attack: 0.01, defense: 0, health: -0.01 },
+    key: 'air_f86', operators: ['Grcka', 'Turska', 'Jugoslavija'], serviceUntil: 1978,
+    profile: { attack: -0.02, defense: -0.01, health: -0.02 },
     variants: [
-      { name: 'F-86A Sablja', year: 1949 }, { name: 'F-86E Sablja', year: 1951 },
-      { name: 'F-86F Sablja', year: 1952 }, { name: 'F-100D Super sablja', year: 1957 }
+      { name: 'F-86E Sablja', year: 1954 }, { name: 'F-86D Sablja', year: 1958 },
+      { name: 'F-86F Sablja', year: 1961 }
     ]
   },
   {
-    key: 'mig', profile: { attack: 0.05, defense: -0.01, health: -0.02 },
+    key: 'air_mig15_17', operators: ['Albanija', 'Bugarska', 'Rumunija', 'Jugoslavija'], serviceUntil: 1986,
+    profile: { attack: -0.01, defense: -0.03, health: -0.02 },
     variants: [
-      { name: 'MiG-15bis', year: 1950 }, { name: 'MiG-17F', year: 1952 },
-      { name: 'MiG-21bis', year: 1972 }, { name: 'MiG-29SMT', year: 1998 },
-      { name: 'MiG-35S', year: 2019 }
+      { name: 'MiG-15bis', year: 1951 }, { name: 'MiG-17F', year: 1956 },
+      { name: 'MiG-17PF', year: 1958 }
     ]
   },
   {
-    key: 'phantom', profile: { attack: 0.06, defense: -0.01, health: 0.03 },
+    key: 'air_f104', operators: ['Grcka', 'Turska'], serviceUntil: 1995,
+    profile: { attack: 0.04, defense: -0.05, health: -0.04 },
     variants: [
-      { name: 'F-4B Fantom II', year: 1961 }, { name: 'F-4C Fantom II', year: 1963 },
-      { name: 'F-4E Fantom II', year: 1967 }, { name: 'F-4EJ Kai Fantom II', year: 1989 }
+      { name: 'F-104G Starfajter', year: 1964 }, { name: 'RF-104G Starfajter', year: 1965 },
+      { name: 'F-104S Starfajter', year: 1980 }
     ]
   },
   {
-    key: 'f16', profile: { attack: 0.07, defense: 0.01, health: -0.02 },
+    key: 'air_f5', operators: ['Grcka', 'Turska'], serviceUntil: null,
+    profile: { attack: 0, defense: -0.01, health: -0.03 },
     variants: [
-      { name: 'F-16A Borbeni soko', year: 1978 }, { name: 'F-16C Blok 30', year: 1987 },
-      { name: 'F-16C Blok 50', year: 1991 }, { name: 'F-16V Blok 70', year: 2023 },
-      { name: 'F-16X Blok 80', year: 2030 }
+      { name: 'F-5A Fridom fajter', year: 1965 }, { name: 'NF-5A Fridom fajter', year: 1972 },
+      { name: 'F-5-2000', year: 2003 }
     ]
   },
   {
-    key: 'flanker', profile: { attack: 0.08, defense: 0.01, health: 0.02 },
+    key: 'air_j21', operators: ['Jugoslavija'], serviceUntil: 1999,
+    profile: { attack: -0.01, defense: -0.03, health: 0 },
     variants: [
-      { name: 'Su-27S', year: 1985 }, { name: 'Su-30SM', year: 2012 },
-      { name: 'Su-35S', year: 2014 }, { name: 'Su-57', year: 2020 }
+      { name: 'J-21 Jastreb', year: 1968 }, { name: 'IJ-21 Jastreb', year: 1970 },
+      { name: 'NJ-21 Jastreb', year: 1972 }
     ]
   },
   {
-    key: 'mirage', profile: { attack: 0.05, defense: 0.01, health: -0.03 },
+    key: 'air_mig21', operators: ['Albanija', 'Bugarska', 'Hrvatska', 'Rumunija', 'Srbija', 'Jugoslavija'], serviceUntil: 2024,
+    profile: { attack: 0.03, defense: -0.02, health: -0.03 },
     variants: [
-      { name: 'Miraz IIIE', year: 1964 }, { name: 'Miraz F1C', year: 1973 },
-      { name: 'Miraz 2000-5', year: 1997 }, { name: 'Rafal F4', year: 2023 }
+      { name: 'MiG-21F-13', year: 1962 }, { name: 'MiG-21PFM', year: 1968 },
+      { name: 'MiG-21bis', year: 1975 }, { name: 'MiG-21 LanceR C', year: 1997 }
     ]
   },
   {
-    key: 'hornet', profile: { attack: 0.06, defense: 0.02, health: 0 },
+    key: 'air_f4', operators: ['Grcka', 'Turska'], serviceUntil: null,
+    profile: { attack: 0.06, defense: 0, health: 0.03 },
     variants: [
-      { name: 'F/A-18A Strsljen', year: 1983 }, { name: 'F/A-18C Strsljen', year: 1987 },
-      { name: 'F/A-18E Super strsljen', year: 2001 }, { name: 'F/A-18F Blok III', year: 2021 }
+      { name: 'F-4E Fantom II', year: 1974 }, { name: 'RF-4E Fantom II', year: 1978 },
+      { name: 'F-4E 2020 Terminator', year: 2000 }, { name: 'F-4E AUP Fantom II', year: 2003 }
     ]
   },
   {
-    key: 'f15', profile: { attack: 0.08, defense: 0.02, health: 0.02 },
+    key: 'air_mig23', operators: ['Bugarska', 'Rumunija'], serviceUntil: 2004,
+    profile: { attack: 0.04, defense: -0.02, health: -0.01 },
     variants: [
-      { name: 'F-15A Orao', year: 1976 }, { name: 'F-15C Orao', year: 1979 },
-      { name: 'F-15E Udarni orao', year: 1989 }, { name: 'F-15EX Orao II', year: 2021 }
+      { name: 'MiG-23MF', year: 1978 }, { name: 'MiG-23BN', year: 1979 },
+      { name: 'MiG-23MLD', year: 1984 }
     ]
   },
   {
-    key: 'gripen', profile: { attack: 0.05, defense: 0.03, health: -0.03 },
+    key: 'air_orao_iar93', operators: ['Rumunija', 'Srbija', 'Jugoslavija'], serviceUntil: null,
+    profile: { attack: 0.04, defense: -0.02, health: 0.02 },
     variants: [
-      { name: 'JAS 39A Gripen', year: 1996 }, { name: 'JAS 39C Gripen', year: 2002 },
-      { name: 'JAS 39E Gripen', year: 2019 }, { name: 'JAS 39F Gripen', year: 2027 }
+      { name: 'IAR-93A Vultur', year: 1979 }, { name: 'J-22 Orao', year: 1980 },
+      { name: 'J-22M Orao', year: 1992 }, { name: 'J-22 Orao 2.0', year: 2019 }
     ]
   },
   {
-    key: 'eurofighter', profile: { attack: 0.07, defense: 0.03, health: -0.01 },
+    key: 'air_mig29', operators: ['Bugarska', 'Rumunija', 'Srbija', 'Jugoslavija'], serviceUntil: null,
+    profile: { attack: 0.07, defense: 0.02, health: -0.01 },
     variants: [
-      { name: 'Jurofajter Tajfun serija 1', year: 2003 }, { name: 'Tajfun serija 2', year: 2008 },
-      { name: 'Tajfun serija 3A', year: 2014 }, { name: 'Tajfun serija 4', year: 2027 }
+      { name: 'MiG-29B', year: 1989 }, { name: 'MiG-29UB', year: 1989 },
+      { name: 'MiG-29SM', year: 2008 }, { name: 'MiG-29SM Srbija', year: 2021 }
     ]
   },
   {
-    key: 'century_jets', profile: { attack: 0.03, defense: -0.04, health: -0.03 },
+    key: 'air_su25', operators: ['Bugarska', 'Severna Makedonija'], serviceUntil: null,
+    profile: { attack: 0.07, defense: -0.02, health: 0.05 },
     variants: [
-      { name: 'F-84G Tanderdzet', year: 1952 }, { name: 'F-89 Skorpion', year: 1954 },
-      { name: 'F-101 Vudu', year: 1957 }, { name: 'F-105 Gromovnik', year: 1960 }
+      { name: 'Su-25K', year: 1988 }, { name: 'Su-25UBK', year: 1988 },
+      { name: 'Su-25K remontovani', year: 2022 }
     ]
   },
   {
-    key: 'sukhoi_strike', profile: { attack: 0.08, defense: -0.01, health: 0.03 },
+    key: 'air_mirage_f1', operators: ['Grcka'], serviceUntil: 2003,
+    profile: { attack: 0.04, defense: 0, health: -0.02 },
     variants: [
-      { name: 'Su-7B', year: 1959 }, { name: 'Su-17M', year: 1972 },
-      { name: 'Su-24M', year: 1983 }, { name: 'Su-34', year: 2014 }
+      { name: 'Miraz F1CG', year: 1975 }, { name: 'Miraz F1BG', year: 1980 }
     ]
   },
   {
-    key: 'harrier', profile: { attack: 0.04, defense: 0.01, health: 0.01 },
+    key: 'air_mirage2000', operators: ['Grcka'], serviceUntil: null,
+    profile: { attack: 0.06, defense: 0.03, health: -0.02 },
     variants: [
-      { name: 'Hoker Hanter F.6', year: 1956 }, { name: 'Herijer GR.1', year: 1969 },
-      { name: 'Si Herijer FRS.1', year: 1980 }, { name: 'Herijer II GR.9', year: 2003 }
+      { name: 'Miraz 2000EGM', year: 1988 }, { name: 'Miraz 2000BGM', year: 1988 },
+      { name: 'Miraz 2000-5 Mk2', year: 2007 }
     ]
   },
   {
-    key: 'tornado', profile: { attack: 0.07, defense: 0.01, health: 0.02 },
+    key: 'air_f16', operators: ['Bugarska', 'Grcka', 'Rumunija', 'Turska'], serviceUntil: null,
+    profile: { attack: 0.07, defense: 0.02, health: -0.02 },
     variants: [
-      { name: 'Tornado IDS', year: 1979 }, { name: 'Tornado ADV', year: 1986 },
-      { name: 'Tornado GR4', year: 1998 }, { name: 'Tornado ECR', year: 2005 }
+      { name: 'F-16C/D Blok 30', year: 1987 }, { name: 'F-16C/D Blok 50+', year: 1997 },
+      { name: 'F-16AM/BM MLU M6.5.2', year: 2016 }, { name: 'F-16 Blok 70', year: 2025 }
     ]
   },
   {
-    key: 'yugo_jets', profile: { attack: 0.03, defense: -0.02, health: 0 },
+    key: 'air_g4', operators: ['Crna Gora', 'Srbija', 'Jugoslavija'], serviceUntil: null,
+    profile: { attack: 0.01, defense: -0.02, health: -0.01 },
     variants: [
-      { name: 'G-2 Galeb', year: 1965 }, { name: 'J-21 Jastreb', year: 1968 },
-      { name: 'J-22 Orao', year: 1978 }, { name: 'G-4 Super Galeb', year: 1983 }
+      { name: 'G-4 Super Galeb', year: 1983 }, { name: 'G-4T Super Galeb', year: 1991 },
+      { name: 'G-4MD Super Galeb', year: 2015 }
     ]
   },
+  {
+    key: 'air_iar99', operators: ['Rumunija'], serviceUntil: null,
+    profile: { attack: 0.01, defense: -0.01, health: -0.02 },
+    variants: [
+      { name: 'IAR-99 Standard', year: 1987 }, { name: 'IAR-99 Soim', year: 1998 },
+      { name: 'IAR-99 SM', year: 2024 }
+    ]
+  },
+  {
+    key: 'air_rafale', operators: ['Grcka', 'Hrvatska', 'Srbija'], serviceUntil: null,
+    profile: { attack: 0.09, defense: 0.05, health: 0.01 },
+    variants: [{ name: 'Rafal F3-R', year: 2021 }, { name: 'Rafal F4.1', year: 2028 }]
+  },
+  {
+    key: 'air_eurofighter', operators: ['Turska'], serviceUntil: null,
+    profile: { attack: 0.09, defense: 0.05, health: 0 },
+    variants: [
+      { name: 'Jurofajter Tajfun Tranša 1', year: 2026 },
+      { name: 'Jurofajter Tajfun Tranša 4', year: 2028 }
+    ]
+  },
+  {
+    key: 'air_f35', operators: ['Grcka', 'Rumunija'], serviceUntil: null,
+    profile: { attack: 0.1, defense: 0.08, health: 0.02 },
+    variants: [{ name: 'F-35A Lajtning II Blok 4', year: 2030 }]
+  }
 ];
 
 export { aircraftFamilies };

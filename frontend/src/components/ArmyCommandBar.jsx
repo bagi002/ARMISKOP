@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { resolveGroupTransferBlockReason } from '../utils/armyCrossTransferUi';
+import { resolveArmyGroupDisplayName } from '../utils/armyGroupNameUi';
 import { formatRoundedNumber } from '../utils/displayNumber';
 
 function ArmyCommandBar({
@@ -53,7 +54,7 @@ function ArmyCommandBar({
           type="button"
           className="button ghost"
           disabled={Boolean(groupTransferBlockReason)}
-          title={groupTransferBlockReason || `Prebaci "${selectedNode?.name}" sa celim podstablom u drugu vojsku`}
+          title={groupTransferBlockReason || `Prebaci "${resolveArmyGroupDisplayName(selectedNode)}" sa celim podstablom u drugu vojsku`}
           onClick={() => onOpenGroupArmyTransfer(selectedNode)}
         >
           Prebaci u drugu vojsku

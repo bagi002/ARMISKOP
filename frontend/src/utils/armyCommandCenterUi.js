@@ -1,4 +1,5 @@
 import { buildChildrenByParent, resolveSubtreeGroupIds } from './armyWeaponTreeUi';
+import { resolveArmyGroupDisplayName } from './armyGroupNameUi';
 
 const ARMY_ROOT_NODE_ID = 'army-root';
 
@@ -80,7 +81,7 @@ function resolveNodeBreadcrumb(index, rootNode, nodeId) {
 
   while (current && !visited.has(Number(current.id))) {
     visited.add(Number(current.id));
-    ancestors.unshift({ id: Number(current.id), name: current.name });
+    ancestors.unshift({ id: Number(current.id), name: resolveArmyGroupDisplayName(current) });
     current = current.parentGroupId === null ? null : index.groupsById.get(Number(current.parentGroupId)) ?? null;
   }
 

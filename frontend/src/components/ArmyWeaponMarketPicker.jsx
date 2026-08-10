@@ -1,6 +1,7 @@
 import { formatRoundedCurrency, formatRoundedNumber } from '../utils/displayNumber';
 import { marketWeaponCategoryOptions } from '../utils/simulationMarketUi';
 import { resolveWeaponListedYearLabel, weaponPurchaseSortOptions } from '../utils/armyWeaponPurchaseCatalogUi';
+import { resolveArmyGroupDisplayName } from '../utils/armyGroupNameUi';
 
 function ArmyWeaponMarketPicker({
   draft,
@@ -45,7 +46,7 @@ function ArmyWeaponMarketPicker({
             <option value="">Izaberi grupu</option>
             {groups.map((group) => (
               <option key={group.id} value={group.id}>
-                {group.name} {group.type === 'holding' ? '(holding)' : '(jedinica)'}
+                {resolveArmyGroupDisplayName(group)} {group.type === 'holding' ? '(holding)' : '(jedinica)'}
               </option>
             ))}
           </select>

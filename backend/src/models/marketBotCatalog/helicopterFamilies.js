@@ -1,116 +1,102 @@
 const helicopterFamilies = [
   {
-    key: 'sikorsky_utility', profile: { attack: -0.06, defense: 0, health: 0.05 },
+    key: 'heli_mi4', operators: ['Albanija', 'Bugarska', 'Rumunija', 'Jugoslavija'], serviceUntil: 1980,
+    profile: { attack: -0.06, defense: -0.03, health: 0.02 },
+    variants: [{ name: 'Mi-4A', year: 1956 }, { name: 'Mi-4ME', year: 1965 }]
+  },
+  {
+    key: 'heli_mi2', operators: ['Bugarska', 'Rumunija', 'Jugoslavija'], serviceUntil: 2010,
+    profile: { attack: -0.04, defense: -0.04, health: -0.03 },
+    variants: [{ name: 'Mi-2', year: 1968 }, { name: 'Mi-2URN', year: 1974 }, { name: 'Mi-2URP', year: 1985 }]
+  },
+  {
+    key: 'heli_mi8_17', operators: ['BiH', 'Bugarska', 'Hrvatska', 'Rumunija', 'Srbija', 'Severna Makedonija', 'Jugoslavija'], serviceUntil: null,
+    profile: { attack: -0.02, defense: 0, health: 0.08 },
     variants: [
-      { name: 'Sikorski H-19 Cikaso', year: 1950 }, { name: 'Sikorski H-34 Cokto', year: 1954 },
-      { name: 'S-61 Morski kralj', year: 1961 }, { name: 'S-92M Superjastreb', year: 2028 }
+      { name: 'Mi-8T', year: 1968 }, { name: 'Mi-8MT', year: 1981 },
+      { name: 'Mi-17', year: 1984 }, { name: 'Mi-17V-5', year: 2016 }
     ]
   },
   {
-    key: 'mil_transport', profile: { attack: -0.04, defense: -0.01, health: 0.08 },
+    key: 'heli_uh1', operators: ['Albanija', 'BiH', 'Grcka', 'Hrvatska', 'Severna Makedonija', 'Turska'], serviceUntil: null,
+    profile: { attack: -0.01, defense: -0.02, health: 0.04 },
+    variants: [{ name: 'AB-204B', year: 1961 }, { name: 'UH-1H Hjui', year: 1967 }, { name: 'AB-205A', year: 1969 }]
+  },
+  {
+    key: 'heli_alouette3_iar316', operators: ['Albanija', 'Rumunija', 'Jugoslavija'], serviceUntil: null,
+    profile: { attack: -0.01, defense: -0.04, health: -0.04 },
+    variants: [{ name: 'SA-316B Aluet III', year: 1971 }, { name: 'IAR-316B', year: 1971 }, { name: 'SA-319B Aluet III', year: 1974 }]
+  },
+  {
+    key: 'heli_gazelle', operators: ['BiH', 'Hrvatska', 'Srbija', 'Slovenija', 'Jugoslavija'], serviceUntil: null,
+    profile: { attack: 0.02, defense: -0.04, health: -0.04 },
     variants: [
-      { name: 'Mi-4', year: 1953 }, { name: 'Mi-8T', year: 1967 },
-      { name: 'Mi-17V-5', year: 1997 }, { name: 'Mi-171A3', year: 2024 }
+      { name: 'SA-341H Gazela', year: 1973 }, { name: 'SA-342H Gazela Gama', year: 1984 },
+      { name: 'SA-342L1 Gazela', year: 1991 }
     ]
   },
   {
-    key: 'huey', profile: { attack: -0.01, defense: -0.02, health: 0.04 },
+    key: 'heli_iar330', operators: ['Rumunija'], serviceUntil: null,
+    profile: { attack: 0, defense: 0.01, health: 0.06 },
+    variants: [{ name: 'IAR-330L Puma', year: 1975 }, { name: 'IAR-330 SOCAT', year: 2001 }, { name: 'IAR-330 Puma Naval', year: 2007 }]
+  },
+  {
+    key: 'heli_bell212_412', operators: ['Albanija', 'Crna Gora', 'Hrvatska', 'Slovenija', 'Turska'], serviceUntil: null,
+    profile: { attack: -0.02, defense: 0, health: 0.05 },
+    variants: [{ name: 'AB-212', year: 1976 }, { name: 'Bell 412EP', year: 1998 }, { name: 'Bell 412EPI', year: 2015 }]
+  },
+  {
+    key: 'heli_mi24_35', operators: ['Bugarska', 'Hrvatska', 'Srbija', 'Severna Makedonija', 'Jugoslavija'], serviceUntil: null,
+    profile: { attack: 0.08, defense: 0.02, health: 0.05 },
+    variants: [{ name: 'Mi-24D', year: 1976 }, { name: 'Mi-24V', year: 1985 }, { name: 'Mi-35M', year: 2019 }]
+  },
+  {
+    key: 'heli_cougar', operators: ['Albanija', 'Bugarska', 'Turska'], serviceUntil: null,
+    profile: { attack: -0.01, defense: 0.03, health: 0.07 },
+    variants: [{ name: 'AS-532UL Kugar', year: 1993 }, { name: 'AS-532AL Kugar', year: 1998 }]
+  },
+  {
+    key: 'heli_black_hawk', operators: ['Albanija', 'Hrvatska', 'Turska'], serviceUntil: null,
+    profile: { attack: 0, defense: 0.03, health: 0.08 },
     variants: [
-      { name: 'UH-1B Irokez', year: 1961 }, { name: 'UH-1H Hjui', year: 1967 },
-      { name: 'UH-1N Dvostruki Hjui', year: 1970 }, { name: 'UH-1Y Otrov', year: 2008 }
+      { name: 'S-70A-28 Black Hawk', year: 1993 }, { name: 'UH-60M Black Hawk', year: 2022 }
     ]
   },
   {
-    key: 'cobra', profile: { attack: 0.08, defense: -0.02, health: -0.01 },
-    variants: [
-      { name: 'AH-1G Kobra', year: 1967 }, { name: 'AH-1S Kobra', year: 1977 },
-      { name: 'AH-1W Superkobra', year: 1986 }, { name: 'AH-1Z Poskok', year: 2010 }
-    ]
+    key: 'heli_apache', operators: ['Grcka'], serviceUntil: null,
+    profile: { attack: 0.1, defense: 0.04, health: 0.03 },
+    variants: [{ name: 'AH-64A+ Apac', year: 1995 }, { name: 'AH-64DHA Apac', year: 2007 }]
   },
   {
-    key: 'apache', profile: { attack: 0.09, defense: 0.03, health: 0.02 },
-    variants: [
-      { name: 'AH-64A Apac', year: 1986 }, { name: 'AH-64D Apac Dugi luk', year: 1997 },
-      { name: 'AH-64E Apac Cuvar', year: 2013 }, { name: 'AH-64F Apac', year: 2030 }
-    ]
+    key: 'heli_chinook', operators: ['Grcka', 'Turska'], serviceUntil: null,
+    profile: { attack: -0.03, defense: -0.01, health: 0.1 },
+    variants: [{ name: 'CH-47C Cinuk', year: 1981 }, { name: 'CH-47D Cinuk', year: 1990 }, { name: 'CH-47F Cinuk', year: 2017 }]
   },
   {
-    key: 'hind', profile: { attack: 0.08, defense: 0.01, health: 0.05 },
-    variants: [
-      { name: 'Mi-24D', year: 1973 }, { name: 'Mi-24V', year: 1976 },
-      { name: 'Mi-35M', year: 2005 }, { name: 'Mi-35P Feniks', year: 2020 }
-    ]
+    key: 'heli_nh90', operators: ['Grcka'], serviceUntil: null,
+    profile: { attack: -0.01, defense: 0.04, health: 0.07 },
+    variants: [{ name: 'NH90 TTH IOC+', year: 2011 }, { name: 'NH90 TTH FOC', year: 2015 }]
   },
   {
-    key: 'chinook', profile: { attack: -0.05, defense: -0.02, health: 0.1 },
-    variants: [
-      { name: 'CH-47A Cinuk', year: 1962 }, { name: 'CH-47D Cinuk', year: 1982 },
-      { name: 'CH-47F Cinuk', year: 2007 }, { name: 'CH-47F blok II', year: 2024 }
-    ]
+    key: 'heli_h145m', operators: ['Srbija'], serviceUntil: null,
+    profile: { attack: 0.03, defense: 0.01, health: 0 },
+    variants: [{ name: 'H145M', year: 2019 }, { name: 'H145M HForce', year: 2023 }]
   },
   {
-    key: 'black_hawk', profile: { attack: 0, defense: 0.02, health: 0.07 },
-    variants: [
-      { name: 'UH-60A Crni jastreb', year: 1979 }, { name: 'UH-60L Crni jastreb', year: 1989 },
-      { name: 'UH-60M Crni jastreb', year: 2006 }, { name: 'UH-60V Crni jastreb', year: 2021 }
-    ]
+    key: 'heli_t129', operators: ['Turska'], serviceUntil: null,
+    profile: { attack: 0.09, defense: 0.03, health: 0.01 },
+    variants: [{ name: 'T129A ATAK', year: 2014 }, { name: 'T129B ATAK', year: 2015 }, { name: 'T129 ATAK faza 2', year: 2021 }]
   },
   {
-    key: 'kamov_attack', profile: { attack: 0.1, defense: 0, health: 0.01 },
-    variants: [
-      { name: 'Ka-25', year: 1965 }, { name: 'Ka-29', year: 1985 },
-      { name: 'Ka-50 Crna ajkula', year: 1995 }, { name: 'Ka-52M Aligator', year: 2023 }
-    ]
+    key: 'heli_aw169m', operators: ['Severna Makedonija'], serviceUntil: null,
+    profile: { attack: 0.01, defense: 0.02, health: 0.02 },
+    variants: [{ name: 'AW169M Severna Makedonija', year: 2026 }]
   },
   {
-    key: 'tiger', profile: { attack: 0.08, defense: 0.02, health: -0.01 },
-    variants: [
-      { name: 'Tigar HAP', year: 2003 }, { name: 'Tigar UHT', year: 2005 },
-      { name: 'Tigar HAD', year: 2012 }, { name: 'Tigar Mk III', year: 2030 }
-    ]
-  },
-  {
-    key: 'mangusta', profile: { attack: 0.07, defense: 0.01, health: 0 },
-    variants: [
-      { name: 'A129 Mangusta', year: 1990 }, { name: 'A129 CBT Mangusta', year: 2002 },
-      { name: 'T129 ATAK', year: 2014 }, { name: 'T929 ATAK II', year: 2027 }
-    ]
-  },
-  {
-    key: 'lynx', profile: { attack: 0.02, defense: -0.02, health: -0.01 },
-    variants: [
-      { name: 'Vestlend Skaut', year: 1963 }, { name: 'Links AH.1', year: 1978 },
-      { name: 'Super Links 300', year: 1990 }, { name: 'AW159 Divlja macka', year: 2013 }
-    ]
-  },
-  {
-    key: 'gazelle', profile: { attack: 0.01, defense: -0.04, health: -0.04 },
-    variants: [
-      { name: 'Alujet II', year: 1956 }, { name: 'SA-341 Gazela', year: 1971 },
-      { name: 'SA-342 Gazela Gama', year: 1983 }, { name: 'H145M', year: 2015 }
-    ]
-  },
-  {
-    key: 'puma_nh90', profile: { attack: -0.02, defense: 0.03, health: 0.05 },
-    variants: [
-      { name: 'SA 330 Puma', year: 1968 }, { name: 'AS 532 Kugar', year: 1987 },
-      { name: 'NH90 TTH', year: 2007 }, { name: 'NH90 Mk 2', year: 2025 }
-    ]
-  },
-  {
-    key: 'sea_stallion', profile: { attack: -0.02, defense: 0.04, health: 0.07 },
-    variants: [
-      { name: 'CH-53A Morski pastuv', year: 1966 }, { name: 'CH-53D Morski pastuv', year: 1969 },
-      { name: 'MH-53E Morski zmaj', year: 1986 }, { name: 'CH-53K Kralj pastuva', year: 2022 }
-    ]
-  },
-  {
-    key: 'mi26_heavy', profile: { attack: -0.05, defense: 0.03, health: 0.09 },
-    variants: [
-      { name: 'Mi-6 Huk', year: 1959 }, { name: 'Mi-10 Harke', year: 1969 },
-      { name: 'Mi-26 Halo', year: 1983 }, { name: 'Mi-26T2V', year: 2018 }
-    ]
-  },
+    key: 'heli_aw149', operators: ['Severna Makedonija'], serviceUntil: null,
+    profile: { attack: 0, defense: 0.03, health: 0.07 },
+    variants: [{ name: 'AW149 Severna Makedonija', year: 2027 }]
+  }
 ];
 
 export { helicopterFamilies };

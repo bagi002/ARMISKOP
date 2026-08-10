@@ -14,9 +14,40 @@ function resolveFamily(category, familyKey) {
   return marketBotFamiliesByCategory[category]?.find((family) => family.key === familyKey) ?? null;
 }
 
+function isFamilyRegionallyAvailable(family, year) {
+  const numericYear = Number(year);
+  const firstRegionalYear = Number(family?.variants?.[0]?.year);
+  const lastRegionalYear = family?.serviceUntil === null || family?.serviceUntil === undefined
+    ? Number.POSITIVE_INFINITY
+    : Number(family.serviceUntil);
+
+  return Number.isFinite(numericYear)
+    && Number.isFinite(firstRegionalYear)
+    && firstRegionalYear <= numericYear
+    && numericYear <= lastRegionalYear;
+}
+
 function listEligibleFamilies(category, year) {
   const families = marketBotFamiliesByCategory[category] ?? [];
-  return families.filter((family) => Number(family.variants[0]?.year) <= year);
+  return families.filter((family) => isFamilyRegionallyAvailable(family, year));
+}
+
+function resolveInitialVersionIndex(category, familyKey, year) {
+  const family = resolveFamily(category, familyKey);
+
+  if (!isFamilyRegionallyAvailable(family, year)) {
+    return null;
+  }
+
+  let initialVersionIndex = null;
+
+  family.variants.forEach((variant, versionIndex) => {
+    if (Number(variant.year) <= Number(year)) {
+      initialVersionIndex = versionIndex;
+    }
+  });
+
+  return initialVersionIndex;
 }
 
 function resolveNextVersionIndex(category, familyKey, currentVersionIndex, year) {
@@ -24,7 +55,7 @@ function resolveNextVersionIndex(category, familyKey, currentVersionIndex, year)
   const nextVersionIndex = Number(currentVersionIndex) + 1;
   const nextVariant = family?.variants[nextVersionIndex];
 
-  if (!nextVariant || Number(nextVariant.year) > year) {
+  if (!isFamilyRegionallyAvailable(family, year) || !nextVariant || Number(nextVariant.year) > year) {
     return null;
   }
 
@@ -74,11 +105,13 @@ function createInitialFamilyRelease(category, familyKey, year) {
     throw new Error('AI market bot nije pronasao trazenu porodicu naoruzanja.');
   }
 
-  if (Number(family.variants[0]?.year) > year) {
+  const initialVersionIndex = resolveInitialVersionIndex(category, familyKey, year);
+
+  if (initialVersionIndex === null) {
     return null;
   }
 
-  return createMarketBotWeapon(category, familyKey, 0);
+  return createMarketBotWeapon(category, familyKey, initialVersionIndex);
 }
 
 function createFamilyUpgrade(category, familyKey, currentVersionIndex, year) {
@@ -95,8 +128,10 @@ export {
   createFamilyUpgrade,
   createInitialFamilyRelease,
   createMarketBotWeapon,
+  isFamilyRegionallyAvailable,
   listEligibleFamilies,
   marketBotCategoryKeys,
   resolveFamily,
+  resolveInitialVersionIndex,
   resolveNextVersionIndex
 };

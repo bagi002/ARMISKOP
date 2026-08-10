@@ -508,7 +508,7 @@
     Ako je AI bot ukljucen, u istoj transakciji svakog sledeceg poteza, nakon
     degradacije marketa, automatski obraditi aktivni katalog.
     Ponuda mora biti raznovrsna i kontrolisana trzisnim ucinkom bez fiksnog
-    ciljanog ili maksimalnog broja stavki po kategoriji ili marketu:
+    maksimalnog broja stavki po kategoriji ili marketu:
     1) svaka aktivna stavka dobija relativni trzisni skor sastavljen ravnopravno
        od potraznje (logaritamski normalizovan broj prodatih primeraka), kvaliteta
        ((ATK + DEF + HELTH) / 3) i konkurentnosti (kvalitet po jedinici cene),
@@ -524,35 +524,51 @@
        zamena ne bude dostupna,
     6) stavka strogo starija od 30 godina moze biti povucena bez obzira na izvor
        i prodaju ako u kategoriji postoji druga aktivna ponuda,
-    7) redovno izdanje razmatra se na svaka 3 in-game meseca. Prazna vremenski
-       dostupna kategorija moze se inicijalno popuniti, dok se na razvijenom
-       marketu novo izdanje objavljuje samo ako istovremeno zameni trzisno
-       slabiju stavku staru najmanje 24 meseca ili aktivnog prethodnika iste
-       porodice; time izdavanje ne izaziva nekontrolisan rast kataloga.
+    7) pre redovnog izdanja bot mora uspostaviti i popravljati dinamicki prag
+       raznovrsnosti svake kategorije. Prag je ceil(sqrt(N)), gde je N broj
+       regionalnih porodica vremenski dostupnih u tekucoj in-game godini.
+       Raznovrsnost se broji po jedinstvenoj bot porodici, odnosno po
+       normalizovanom nazivu rucne stavke. Dok je kategorija ispod praga, bot u
+       istoj transakciji dodaje razlicite, do tada nekoriscene i vremenski
+       dostupne porodice bez povlacenja postojece ponude, sve dok prag nije
+       dostignut ili nema kandidata. Tako nova ili ranije ostecena simulacija ne
+       sme ostati zakljucana na samo jednom tipu po kategoriji, a velicina
+       pocetne ponude i dalje raste sublinearno u odnosu na raspoloziv katalog,
+    8) redovno izdanje razmatra se na svaka 3 in-game meseca. Kada je dinamicki
+       prag raznovrsnosti dostignut, novo izdanje objavljuje se samo ako
+       istovremeno zameni trzisno slabiju stavku staru najmanje 24 meseca ili
+       aktivnog prethodnika iste porodice; time izdavanje ne izaziva
+       nekontrolisan rast kataloga.
     Bot pri izboru redovnog izdanja daje prednost dospelim naslednicima modela
     naucenih iz rucnih korisnickih unosa, zatim dospelim porodicnim
     nadogradnjama, pa novim vremenski dostupnim porodicama najmanje zastupljenih
     kategorija.
 
 - id: REQ-SW-034
-  name: Realistican katalog porodica i vremensko verzionisanje naoruzanja
+  name: Regionalno-istorijski katalog porodica i vremensko verzionisanje naoruzanja
   status: In Review
   refines: REQ-022
   description: >
     AI market bot mora koristiti sirok, modularan i ugradjen katalog porodica
-    naoruzanja inspirisan stvarnim svetskim modelima za svih sest kategorija,
-    sa najmanje 15 porodica po kategoriji i bez ponavljanja kljuceva porodica
-    ili prikaznih naziva verzija,
-    ukljucujuci porodice kao sto su F-16, MiG, Fantom, Abrams, Leopard,
-    Patriot i Apac. Prikazni nazivi moraju koristiti srpsku transkripciju ili
-    prevod kada postoji prirodan srpski oblik, uz zadrzavanje zvanicnih
-    alfanumerickih oznaka (na primer BM-13 Kacusa i F-4 Fantom II). Svaka
-    porodica mora imati uredjen niz prepoznatljivih
-    verzija i sopstveni profil performansi. Porodica se ne sme objaviti pre
-    in-game godine svoje pocetne verzije; ako kategorija jos nema nijednu
-    vremenski dostupnu porodicu, bot je ne popunjava dok prva porodica ne postane
-    dostupna. Bot pri prvom pojavljivanju bira pocetnu verziju (indeks 0), a
-    sledecu verziju iste porodice moze objaviti tek nakon
+    naoruzanja za svih sest kategorija, fokusiran na sisteme koje su drzave
+    Balkana i istorijska Jugoslavija imale, proizvodile, kupovale, dobijale ili
+    ugovorile u periodu 1950-2030. Katalog mora imati najmanje 15 porodica po
+    kategoriji, jedinstvene kljuceve i prikazne nazive, spisak relevantnih
+    regionalnih korisnika, godinu regionalne dostupnosti svake verzije i, za
+    istorijski povucene porodice, krajnju godinu regionalne relevantnosti.
+    Prikazni nazivi moraju zadrzati prepoznatljive zvanicne alfanumericke oznake
+    i komercijalne nazive, uz srpsku transkripciju prirodnih opisnih delova.
+    Svaka porodica mora imati hronoloski uredjene stvarne verzije i sopstveni
+    profil performansi; jedna porodica ne sme spajati tehnicki nepovezane sisteme
+    samo radi duze vremenske linije.
+    Porodica se ne sme objaviti pre svoje prve regionalno dostupne verzije niti
+    nakon kraja regionalne relevantnosti. Pri prvom pojavljivanju u simulaciji
+    bot mora izabrati najnoviju verziju porodice koja je vec dostupna u tekucoj
+    in-game godini, umesto da u savremenoj simulaciji uvek objavi najstariju
+    verziju indeksa 0. Medju nekoriscenim porodicama iste kategorije prednost
+    imaju porodice sa skorijom regionalno dostupnom verzijom, zatim porodice sa
+    vecim brojem balkanskih korisnika. Sledecu verziju iste porodice moze
+    objaviti tek nakon
     najmanje 24 in-game meseca; naslednik mora imati naprednije parametre i
     moze zameniti prethodnu aktivnu verziju. Bot-generisane stavke moraju u
     bazi cuvati izvor, kljuc porodice i indeks verzije kako bi se nadogradnje,
@@ -907,3 +923,19 @@
     je cilj holding grupa iz iste vojske i da promena ne stvara ciklus, a
     eventualna greska mora biti prikazana u stranici bez promene lokalnog
     stabla.
+
+- id: REQ-SW-050
+  name: Jedinstveni prikaz naziva jedinica velikim slovima
+  status: In Review
+  refines: REQ-013
+  description: >
+    Svaki naziv cvora tipa "unit" mora se u korisnickom interfejsu prikazati
+    velikim slovima bez obzira na velika i mala slova u korisnickom unosu.
+    Pravilo mora vaziti u org-chart karticama, breadcrumb putanji i detalju
+    cvora, lokaciji naoruzanja, izborima ciljnih grupa, pregledima raspodele,
+    modalima kupovine, transfera i konverzije i svim drugim prezentacionim
+    mestima strukture vojske. Polja za unos naziva jedinice moraju isti prikaz
+    primeniti i tokom kucanja. Transformacija je iskljucivo prezentaciona:
+    frontend i backend payload moraju zadrzati izvorno uneti naziv, pretraga
+    ostaje neosetljiva na velika i mala slova, a nazivi holding grupa i vojski
+    prikazuju se bez ove transformacije.

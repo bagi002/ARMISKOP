@@ -1,5 +1,6 @@
 import { armyCategoryLabels } from '../utils/simulationArmyDetailsUi';
 import { resolveChildGroups } from '../utils/armyCommandCenterUi';
+import { resolveArmyGroupDisplayName } from '../utils/armyGroupNameUi';
 import { formatRoundedNumber } from '../utils/displayNumber';
 
 function resolveNodeClassName({ isDragged, isHolding, isMatched, isSelected, dropTargetState }) {
@@ -51,7 +52,7 @@ function ArmyOrgChartNode({ group, commandCenter, dragAndDrop }) {
           {...dragAndDrop.getDragSourceProps(groupId)}
         >
           <span className="armyv3-node-title">
-            <strong>{group.name}</strong>
+            <strong>{resolveArmyGroupDisplayName(group)}</strong>
             <span className={`state-badge ${isHolding ? 'confederation' : 'member'}`}>{isHolding ? 'Holding' : 'Jedinica'}</span>
             {group.isDefault ? <span className="state-badge member">Default</span> : null}
           </span>

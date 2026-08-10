@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { fetchSimulationArmyById, fetchSimulationById } from '../api/simulationsApi';
 import { createEmptyArmyGroupDraft } from '../utils/simulationArmyDetailsUi';
+import { resolveArmyGroupDisplayName } from '../utils/armyGroupNameUi';
 import { resolveParentGroupOptions } from './simulationArmyDetailsHelpers';
 import { resolveArmyMutationHandlers } from './simulationArmyMutationHandlers';
 import useWeaponModernizationPresets from './useWeaponModernizationPresets';
@@ -64,7 +65,10 @@ function useSimulationArmyDetails(simulationId, armyId) {
     };
   }, [armyId, simulationId]);
 
-  const groupNameById = useMemo(() => new Map((army?.groups ?? []).map((group) => [group.id, group.name])), [army?.groups]);
+  const groupNameById = useMemo(
+    () => new Map((army?.groups ?? []).map((group) => [group.id, resolveArmyGroupDisplayName(group)])),
+    [army?.groups]
+  );
   const parentGroupOptions = useMemo(() => {
     const groups = army?.groups ?? [];
     const targetGroup = groupModal.mode === 'edit' ? groupModal.targetGroup : null;

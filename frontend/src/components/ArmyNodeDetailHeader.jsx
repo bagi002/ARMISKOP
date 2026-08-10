@@ -1,5 +1,6 @@
 import { resolveGroupDeleteError } from '../utils/armyCommandCenterUi';
 import { resolveGroupTransferBlockReason } from '../utils/armyCrossTransferUi';
+import { resolveArmyGroupDisplayName } from '../utils/armyGroupNameUi';
 import { formatRoundedNumber } from '../utils/displayNumber';
 
 function resolveNodeTypeLabel(node) {
@@ -25,6 +26,7 @@ function ArmyNodeDetailHeader({
   const groupTransferBlockReason = selectedNode.isArmyRoot
     ? ''
     : resolveGroupTransferBlockReason(selectedNode, commandCenter.index.groups);
+  const selectedNodeName = resolveArmyGroupDisplayName(selectedNode);
 
   const nodeStats = [
     { key: 'total', label: 'Ukupno naoruzanja', value: formatRoundedNumber(selectedNode.totalWeaponCount ?? 0) },
@@ -53,14 +55,14 @@ function ArmyNodeDetailHeader({
 
       <div className="armyv3-detail-title-row">
         <div className="armyv3-detail-title">
-          <h2>Naoruzanje: {selectedNode.name}</h2>
+          <h2>Naoruzanje: {selectedNodeName}</h2>
           <span className={`state-badge ${isHoldingScope ? 'confederation' : 'member'}`}>{resolveNodeTypeLabel(selectedNode)}</span>
           {selectedNode.isDefault ? <span className="state-badge member">Default grupa</span> : null}
         </div>
 
         <div className="armyv3-detail-actions">
           <button type="button" className="button primary" onClick={() => onBuyWeapon(selectedNode)}>
-            {selectedNode.isArmyRoot ? 'Kupi naoruzanje' : `Kupi u: ${selectedNode.name}`}
+            {selectedNode.isArmyRoot ? 'Kupi naoruzanje' : `Kupi u: ${selectedNodeName}`}
           </button>
           {selectedNode.isArmyRoot ? null : (
             <>

@@ -29,6 +29,7 @@ import {
   ensureCategoryCapacity,
   withdrawUnderperformingWeapons
 } from './simulationMarketBotCapacity.js';
+import { hasCategoryDiversityDeficit } from './simulationMarketBotDiversityPolicy.js';
 
 async function insertRelease(context, release) {
   const id = await insertGeneratedMarketBotWeapon(
@@ -58,27 +59,25 @@ async function insertRelease(context, release) {
   context.addedCount += 1;
 }
 
-async function seedEmptyCategories(context) {
+async function maintainCategoryDiversity(context) {
   for (const category of marketBotCategoryKeys) {
     const categoryWeapons = context.groupedWeapons.get(category);
 
-    if (categoryWeapons.length > 0) {
-      continue;
+    while (hasCategoryDiversityDeficit(categoryWeapons, category, context.year)) {
+      const family = selectNewFamily(context, category);
+
+      if (!family) {
+        break;
+      }
+
+      const release = createInitialFamilyRelease(category, family.key, context.year);
+
+      if (!release) {
+        break;
+      }
+
+      await insertRelease(context, release);
     }
-
-    const family = selectNewFamily(context, category);
-
-    if (!family) {
-      continue;
-    }
-
-    const release = createInitialFamilyRelease(category, family.key, context.year);
-
-    if (!release) {
-      continue;
-    }
-
-    await insertRelease(context, release);
   }
 }
 
@@ -141,7 +140,7 @@ async function runSimulationMarketBot(simulationId, year, month) {
   };
 
   context.withdrawnCount += await withdrawUnderperformingWeapons(context);
-  await seedEmptyCategories(context);
+  await maintainCategoryDiversity(context);
 
   if (isRegularReleaseDue(settings, year, month)) {
     await executeRegularRelease(context);

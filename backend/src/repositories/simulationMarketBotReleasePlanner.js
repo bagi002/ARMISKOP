@@ -68,6 +68,23 @@ function findDueLearnedRelease(context) {
   })[0] ?? null;
 }
 
+function resolveCurrentRegionalVersionYear(family, year) {
+  return Math.max(
+    ...family.variants
+      .filter((variant) => Number(variant.year) <= Number(year))
+      .map((variant) => Number(variant.year))
+  );
+}
+
+function rankRegionalFamilies(families, currentYear) {
+  return [...families].sort((left, right) => {
+    return resolveCurrentRegionalVersionYear(right, currentYear)
+      - resolveCurrentRegionalVersionYear(left, currentYear)
+      || right.operators.length - left.operators.length
+      || left.key.localeCompare(right.key);
+  });
+}
+
 function selectNewFamily(context, category) {
   const activeFamilyKeys = new Set(
     context.groupedWeapons.get(category).map((weapon) => weapon.familyKey).filter(Boolean)
@@ -80,7 +97,7 @@ function selectNewFamily(context, category) {
     return null;
   }
 
-  return unusedFamilies[context.sequence % unusedFamilies.length];
+  return rankRegionalFamilies(unusedFamilies, context.year)[0];
 }
 
 function findDueUpgrade(context) {

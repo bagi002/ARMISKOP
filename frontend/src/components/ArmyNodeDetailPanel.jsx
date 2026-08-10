@@ -2,6 +2,7 @@ import ArmyNodeDetailHeader from './ArmyNodeDetailHeader';
 import ArmyWeaponStackTable from './ArmyWeaponStackTable';
 import useArmyStackTableView from '../hooks/useArmyStackTableView';
 import { resolveCategoryTotals } from '../utils/armyWeaponStackPresentationUi';
+import { resolveArmyGroupDisplayName } from '../utils/armyGroupNameUi';
 import { formatRoundedNumber } from '../utils/displayNumber';
 
 function ArmyNodeDetailPanel({
@@ -74,7 +75,7 @@ function ArmyNodeDetailPanel({
         <p className="muted-text armyv3-empty-block">
           {isFiltering
             ? 'Nijedan tip naoruzanja u ovom cvoru ne odgovara pretrazi ili filteru.'
-            : `U cvoru "${selectedNode.name}" trenutno nema rasporedjenog naoruzanja.`}
+            : `U cvoru "${resolveArmyGroupDisplayName(selectedNode)}" trenutno nema rasporedjenog naoruzanja.`}
         </p>
       ) : (
         <div className="armyv3-category-list">

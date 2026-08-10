@@ -59,3 +59,7 @@
   width: 6rem;
   text-align: right;
 }
+
+.army-unit-name-input {
+  text-transform: uppercase;
+}

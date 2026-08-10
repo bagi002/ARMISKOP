@@ -1,5 +1,6 @@
 import ArmyHoldingDistributionPreview from './ArmyHoldingDistributionPreview';
 import { formatRoundedCurrency, formatRoundedNumber } from '../utils/displayNumber';
+import { resolveArmyGroupDisplayName } from '../utils/armyGroupNameUi';
 
 function ArmyPurchaseDetailsPreview({
   selectedMarketWeapon,
@@ -43,7 +44,8 @@ function ArmyPurchaseDetailsPreview({
       {selectedGroup ? (
         <div className="army-target-group-card">
           <p>
-            Ciljna grupa: <strong>{selectedGroup.name}</strong> ({selectedGroup.type === 'holding' ? 'Holding' : 'Jedinica'})
+            Ciljna grupa: <strong>{resolveArmyGroupDisplayName(selectedGroup)}</strong>{' '}
+            ({selectedGroup.type === 'holding' ? 'Holding' : 'Jedinica'})
           </p>
           {selectedGroup.type === 'holding' ? (
             <ArmyHoldingDistributionPreview

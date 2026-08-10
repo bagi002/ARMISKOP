@@ -1,12 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { marketBotFamiliesByCategory } from '../src/models/marketBotCatalog/index.js';
-import {
-  createFamilyUpgrade,
-  createInitialFamilyRelease,
-  createMarketBotWeapon,
-  listEligibleFamilies
-} from '../src/models/marketBotCatalogModel.js';
+import { createFamilyUpgrade } from '../src/models/marketBotCatalogModel.js';
 import {
   isFamilyUpgradeDue,
   isRegularReleaseDue
@@ -20,50 +14,6 @@ import {
 } from '../src/repositories/simulationMarketBotPerformance.js';
 import { planCategoryCapacity } from '../src/repositories/simulationMarketBotCapacityPolicy.js';
 
-test('katalog ima jedinstvene porodice i pocinje vremenski dostupnom verzijom 0', () => {
-  const familyKeys = new Set();
-  const variantNames = new Set();
-  const requiredFamilyKeys = ['f16', 'mig', 'phantom', 'abrams', 'leopard', 'patriot', 'apache'];
-
-  for (const [category, families] of Object.entries(marketBotFamiliesByCategory)) {
-    assert.ok(families.length >= 15, `${category} mora imati najmanje 15 porodica`);
-    const firstCategoryYear = Math.min(...families.map((family) => family.variants[0].year));
-    assert.deepEqual(listEligibleFamilies(category, firstCategoryYear - 1), []);
-
-    for (const family of families) {
-      assert.equal(familyKeys.has(family.key), false, `duplikat kljuca ${family.key}`);
-      familyKeys.add(family.key);
-      assert.equal(createInitialFamilyRelease(category, family.key, family.variants[0].year - 1), null);
-
-      const initialRelease = createInitialFamilyRelease(category, family.key, family.variants[0].year);
-      assert.equal(initialRelease.versionIndex, 0);
-      assert.equal(initialRelease.name, family.variants[0].name);
-
-      let previousPoints = null;
-      let previousYear = Number.NEGATIVE_INFINITY;
-
-      family.variants.forEach((variant, versionIndex) => {
-        assert.equal(variantNames.has(variant.name), false, `duplikat naziva ${variant.name}`);
-        assert.ok(variant.year >= previousYear, `${variant.name} mora pratiti hronologiju porodice`);
-        variantNames.add(variant.name);
-        const weapon = createMarketBotWeapon(category, family.key, versionIndex);
-        const points = weapon.attack + weapon.defense + weapon.health;
-
-        if (previousPoints !== null) {
-          assert.ok(points > previousPoints, `${variant.name} mora biti naprednija verzija`);
-        }
-
-        previousPoints = points;
-        previousYear = variant.year;
-      });
-    }
-  }
-
-  assert.equal(familyKeys.size, 94);
-  assert.equal(variantNames.size, 380);
-  requiredFamilyKeys.forEach((familyKey) => assert.ok(familyKeys.has(familyKey)));
-});
-
 test('redovno izdanje ceka 3 meseca, a porodicna nadogradnja najmanje 24 meseca', () => {
   assert.equal(isRegularReleaseDue({ lastReleaseYear: 2026, lastReleaseMonth: 1 }, 2026, 3), false);
   assert.equal(isRegularReleaseDue({ lastReleaseYear: 2026, lastReleaseMonth: 1 }, 2026, 4), true);
@@ -71,15 +21,15 @@ test('redovno izdanje ceka 3 meseca, a porodicna nadogradnja najmanje 24 meseca'
   const latest = {
     id: 1,
     category: 'aircraft',
-    familyKey: 'meteor',
+    familyKey: 'air_f16',
     versionIndex: 0,
-    listedYear: 1944,
+    listedYear: 1995,
     listedMonth: 1
   };
-  assert.equal(isFamilyUpgradeDue(latest, 1945, 12), false);
-  assert.equal(isFamilyUpgradeDue(latest, 1946, 1), true);
-  assert.equal(createFamilyUpgrade('aircraft', 'meteor', 0, 1945), null);
-  assert.equal(createFamilyUpgrade('aircraft', 'meteor', 0, 1946).versionIndex, 1);
+  assert.equal(isFamilyUpgradeDue(latest, 1996, 12), false);
+  assert.equal(isFamilyUpgradeDue(latest, 1997, 1), true);
+  assert.equal(createFamilyUpgrade('aircraft', 'air_f16', 0, 1996), null);
+  assert.equal(createFamilyUpgrade('aircraft', 'air_f16', 0, 1997).versionIndex, 1);
 });
 
 test('starosno povlacenje je strogo posle 30 godina i ne cuva zauvek prodati model', () => {

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import ArmyGroupConvertUnitsEditor from './ArmyGroupConvertUnitsEditor';
 import { formatRoundedNumber } from '../utils/displayNumber';
+import { resolveArmyGroupDisplayName } from '../utils/armyGroupNameUi';
 import {
   applyEvenConversionDistribution,
   buildGroupConversionPayload,
@@ -33,6 +34,7 @@ function ArmyGroupConvertModal({ isOpen, group, conversionContext, isSaving, err
 
   const isUnitToHolding = group.type === 'unit';
   const validationError = isUnitToHolding ? validateGroupConversionDraft(units, stacks) : '';
+  const groupDisplayName = resolveArmyGroupDisplayName(group);
 
   const handleUnitNameChange = (unitIndex, name) => {
     setUnits((previousUnits) => previousUnits.map((unit, index) => (index === unitIndex ? { ...unit, name } : unit)));
@@ -94,7 +96,7 @@ function ArmyGroupConvertModal({ isOpen, group, conversionContext, isSaving, err
           {isUnitToHolding ? (
             <>
               <p className="muted-text">
-                Jedinica <strong>{group.name}</strong> postaje holding grupa. Njeno naoruzanje mora u celosti preci u nove
+                Jedinica <strong>{groupDisplayName}</strong> postaje holding grupa. Njeno naoruzanje mora u celosti preci u nove
                 jedinice koje se formiraju ispod nje.
               </p>
 
@@ -113,7 +115,7 @@ function ArmyGroupConvertModal({ isOpen, group, conversionContext, isSaving, err
           ) : (
             <>
               <p className="muted-text">
-                Holding grupa <strong>{group.name}</strong> postaje jedinica.
+                Holding grupa <strong>{groupDisplayName}</strong> postaje jedinica.
               </p>
               <p className="form-message error">
                 Svo naoruzanje iz podstabla ({formatRoundedNumber(conversionContext?.subtreeWeaponCount ?? 0)} komada) bice

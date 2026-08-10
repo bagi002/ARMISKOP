@@ -1,4 +1,5 @@
 import { formatRoundedNumber } from '../utils/displayNumber';
+import { formatArmyGroupName } from '../utils/armyGroupNameUi';
 
 function ArmyGroupConvertUnitsEditor({ units, stacks, distributionSummary, isSaving, onUnitNameChange, onQuantityChange, onAddUnit, onRemoveUnit, onEvenDistribution }) {
   const mustKeepOneUnit = stacks.length > 0 && units.length <= 1;
@@ -21,6 +22,7 @@ function ArmyGroupConvertUnitsEditor({ units, stacks, distributionSummary, isSav
               Naziv nove jedinice #{unitIndex + 1}
               <input
                 type="text"
+                className="army-unit-name-input"
                 value={unit.name}
                 onChange={(event) => onUnitNameChange(unitIndex, event.target.value)}
                 placeholder="Npr. 1. bataljon"
@@ -49,7 +51,7 @@ function ArmyGroupConvertUnitsEditor({ units, stacks, distributionSummary, isSav
                 <th className="is-numeric">Ukupno</th>
                 {units.map((unit, unitIndex) => (
                   <th key={`conversion-head-${unitIndex}`} className="is-numeric">
-                    {unit.name?.trim() || `Jedinica #${unitIndex + 1}`}
+                    {formatArmyGroupName(unit.name?.trim() || `Jedinica #${unitIndex + 1}`, 'unit')}
                   </th>
                 ))}
                 <th className="is-numeric">Nerasporedjeno</th>

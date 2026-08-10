@@ -1100,7 +1100,7 @@ class SimulationMarketBotLearningRepository {
 
 class SimulationMarketBotMaintenanceRepository {
   +runSimulationMarketBot(simulationId, currentYear, currentMonth)
-  -seedEmptyCategories(context)
+  -maintainCategoryDiversity(context)
   -executeRegularRelease(context)
 }
 
@@ -1130,6 +1130,14 @@ class SimulationMarketBotCapacity {
   +withdrawUnderperformingWeapons(context)
 }
 
+class SimulationMarketBotDiversityPolicy {
+  +normalizeDiversityName(name): string
+  +resolveMarketWeaponDiversityKey(weapon): string
+  +countActiveCategoryFamilies(categoryWeapons): number
+  +resolveCategoryDiversityTarget(category, year): number
+  +hasCategoryDiversityDeficit(categoryWeapons, category, year): boolean
+}
+
 class SimulationMarketBotReleasePlanner {
   +buildLatestFamilyHistory(history)
   +findDueLearnedRelease(context)
@@ -1137,6 +1145,7 @@ class SimulationMarketBotReleasePlanner {
   +findNewFamilyRelease(context)
   +isRegularReleaseDue(settings, year, month)
   +selectNewFamily(context, category)
+  -rankRegionalFamilies(families, currentYear)
 }
 
 class SimulationMarketBotWeaponRepository {
@@ -1150,6 +1159,8 @@ class SimulationMarketBotWeaponRepository {
 class MarketBotCatalogModel {
   +marketBotCategoryKeys: string[]
   +listEligibleFamilies(category, year)
+  +isFamilyRegionallyAvailable(family, year): boolean
+  +resolveInitialVersionIndex(category, familyKey, year): number|null
   +createInitialFamilyRelease(category, familyKey, year): Release|null
   +createFamilyUpgrade(category, familyKey, currentVersionIndex, year)
   +createMarketBotWeapon(category, familyKey, versionIndex)
@@ -1443,6 +1454,11 @@ class SimulationArmyDetailsUiUtils {
   +validateRetireDraft(draft)
 }
 
+class ArmyGroupNameUiUtils {
+  +formatArmyGroupName(name, type): string
+  +resolveArmyGroupDisplayName(group): string
+}
+
 class ArmyCommandCenterUiUtils {
   +buildArmyStructureIndex(groups)
   +resolveArmyRootNode(army)
@@ -1511,6 +1527,7 @@ SimulationArmiesPage --> SimulationArmiesView
 SimulationArmyDetailsPage --> UseSimulationArmyDetailsHook
 UseSimulationArmyDetailsHook --> SimulationArmyMutationHandlers
 UseSimulationArmyDetailsHook --> UseWeaponModernizationPresetsHook
+UseSimulationArmyDetailsHook --> ArmyGroupNameUiUtils
 UseWeaponModernizationPresetsHook --> ArmyStructureApi
 SimulationArmyMutationHandlers --> UseWeaponModernizationPresetsHook
 SimulationArmyDetailsPage --> SimulationArmyDetailsView
@@ -1534,27 +1551,36 @@ UseArmyCommandCenterHook --> ArmyCommandCenterUiUtils
 UseArmyCommandCenterHook --> ArmyWeaponStackPresentationUiUtils
 UseArmyCommandCenterHook --> HoldingWeaponDetailsUi
 ArmyOrgChartNode --> ArmyCommandCenterUiUtils
+ArmyOrgChartNode --> ArmyGroupNameUiUtils
 UseArmyTreeDragAndDropHook --> ArmyCommandCenterUiUtils
 ArmyNodeDetailHeader --> ArmyCommandCenterUiUtils
+ArmyNodeDetailHeader --> ArmyGroupNameUiUtils
+ArmyNodeDetailPanel --> ArmyGroupNameUiUtils
 UseArmyStackTableViewHook --> ArmyWeaponStackPresentationUiUtils
 ArmyWeaponStackRow --> ArmyWeaponStackPresentationUiUtils
 SimulationArmyDetailsView --> ArmyGroupEditorModal
 SimulationArmyDetailsView --> ArmyGroupConvertModal
 ArmyGroupConvertModal --> ArmyGroupConvertUnitsEditor
 ArmyGroupConvertModal --> ArmyGroupConversionUiUtils
+ArmyGroupConvertModal --> ArmyGroupNameUiUtils
+ArmyGroupConvertUnitsEditor --> ArmyGroupNameUiUtils
 SimulationArmyDetailsView --> ArmyGroupConversionUiUtils
 SimulationArmyDetailsView --> ArmyWeaponStackModal
 ArmyWeaponStackModal --> UseArmyWeaponPurchaseDraftHook
 ArmyWeaponStackModal --> ArmyWeaponMarketPicker
 ArmyWeaponStackModal --> ArmyWeaponPurchaseSummary
 ArmyWeaponMarketPicker --> ArmyWeaponPurchaseCatalogUi
+ArmyWeaponMarketPicker --> ArmyGroupNameUiUtils
 ArmyWeaponPurchaseSummary --> ArmyPurchaseDetailsPreview
+ArmyPurchaseDetailsPreview --> ArmyGroupNameUiUtils
 SimulationArmyDetailsView --> ArmyWeaponTransferModal
 SimulationArmyDetailsView --> ArmyWeaponModernizeModal
 SimulationArmyDetailsView --> ArmyWeaponRetireModal
 ArmyWeaponStackModal --> ArmyPurchaseDetailsPreview
 ArmyPurchaseDetailsPreview --> ArmyHoldingDistributionPreview
 ArmyWeaponTransferModal --> ArmyHoldingDistributionPreview
+ArmyWeaponTransferModal --> ArmyGroupNameUiUtils
+ArmyHoldingDistributionPreview --> ArmyGroupNameUiUtils
 SimulationArmyDetailsView --> ArmyWeaponArmyTransferModal
 SimulationArmyDetailsView --> ArmyGroupArmyTransferModal
 ArmyWeaponArmyTransferModal --> ArmyTransferTargetPicker
@@ -1562,6 +1588,8 @@ ArmyWeaponArmyTransferModal --> ArmyHoldingDistributionPreview
 ArmyWeaponArmyTransferModal --> UseArmyTransferTargetsHook
 ArmyWeaponArmyTransferModal --> UseHoldingDistributionDraftHook
 ArmyGroupArmyTransferModal --> ArmyTransferTargetPicker
+ArmyGroupArmyTransferModal --> ArmyGroupNameUiUtils
+ArmyTransferTargetPicker --> ArmyGroupNameUiUtils
 ArmyGroupArmyTransferModal --> UseArmyTransferTargetsHook
 ArmyGroupArmyTransferModal --> ArmyCrossTransferUi
 ArmyCommandBar --> ArmyCrossTransferUi
@@ -1777,7 +1805,9 @@ SimulationMarketBotMaintenanceRepository --> MarketBotCatalogModel
 SimulationMarketBotMaintenanceRepository --> SimulationMarketBotWeaponRepository
 SimulationMarketBotMaintenanceRepository --> SimulationMarketBotReleasePlanner
 SimulationMarketBotMaintenanceRepository --> SimulationMarketBotCapacity
+SimulationMarketBotMaintenanceRepository --> SimulationMarketBotDiversityPolicy
 SimulationMarketBotCapacity --> SimulationMarketBotPerformance
+SimulationMarketBotDiversityPolicy --> MarketBotCatalogModel
 SimulationMarketBotReleasePlanner --> SimulationMarketBotSchedule
 SimulationMarketBotReleasePlanner --> MarketBotCatalogModel
 SimulationMarketBotReleasePlanner --> MarketBotLearningModel

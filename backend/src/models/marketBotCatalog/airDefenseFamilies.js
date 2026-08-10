@@ -1,117 +1,116 @@
 const airDefenseFamilies = [
   {
-    key: 'bofors', profile: { attack: -0.01, defense: 0.04, health: -0.02 },
-    variants: [
-      { name: 'Bofors 40 mm L/60', year: 1934 }, { name: 'Bofors 40 mm L/70', year: 1951 },
-      { name: 'Bofors 40 mm Trojstvo', year: 1985 }, { name: 'Bofors 40 Mk4', year: 2012 }
-    ]
+    key: 'ad_bofors_l70', operators: ['BiH', 'Hrvatska', 'Srbija', 'Turska', 'Jugoslavija'], serviceUntil: null,
+    profile: { attack: -0.02, defense: 0.02, health: -0.02 },
+    variants: [{ name: 'Bofors L/70 40 mm', year: 1951 }, { name: 'Bofors L/70 BOFI', year: 1985 }]
   },
   {
-    key: 'nike', profile: { attack: 0.04, defense: 0.03, health: -0.03 },
-    variants: [
-      { name: 'MIM-3 Najk Ajaks', year: 1953 }, { name: 'MIM-14 Najk Herkules', year: 1958 },
-      { name: 'Unapredjeni Najk Herkules', year: 1961 }, { name: 'Najk Zevs B', year: 1963 }
-    ]
+    key: 'ad_s75', operators: ['Albanija', 'Bugarska', 'Rumunija', 'Srbija', 'Jugoslavija'], serviceUntil: null,
+    profile: { attack: 0.04, defense: 0.02, health: 0 },
+    variants: [{ name: 'S-75 Dvina', year: 1958 }, { name: 'S-75M Volhov', year: 1964 }]
   },
   {
-    key: 'hawk', profile: { attack: 0.02, defense: 0.04, health: 0 },
+    key: 'ad_hawk', operators: ['Grcka', 'Rumunija', 'Turska'], serviceUntil: null,
+    profile: { attack: 0.03, defense: 0.04, health: 0 },
     variants: [
-      { name: 'MIM-23A HAWK', year: 1960 }, { name: 'MIM-23B unapredjeni HAWK', year: 1971 },
+      { name: 'MIM-23A HAWK', year: 1960 }, { name: 'MIM-23B I-HAWK', year: 1971 },
       { name: 'HAWK PIP faza III', year: 1989 }, { name: 'HAWK XXI', year: 2005 }
     ]
   },
   {
-    key: 's_series', profile: { attack: 0.05, defense: 0.06, health: 0.02 },
+    key: 'ad_s125', operators: ['Bugarska', 'Rumunija', 'Srbija', 'Jugoslavija'], serviceUntil: null,
+    profile: { attack: 0.03, defense: 0.04, health: -0.01 },
     variants: [
-      { name: 'S-25 Berkut', year: 1955 }, { name: 'S-75 Dvina', year: 1957 },
-      { name: 'S-300PMU-2', year: 1997 }, { name: 'S-400 Triumf', year: 2007 },
-      { name: 'S-500 Prometej', year: 2025 }
+      { name: 'S-125 Neva', year: 1961 }, { name: 'S-125M1 Neva-M1', year: 1978 },
+      { name: 'S-125 Neva-M1T', year: 2011 }
     ]
   },
   {
-    key: 'patriot', profile: { attack: 0.03, defense: 0.08, health: 0.02 },
+    key: 'ad_kub', operators: ['BiH', 'Bugarska', 'Rumunija', 'Srbija', 'Jugoslavija'], serviceUntil: null,
+    profile: { attack: 0.04, defense: 0.04, health: 0.02 },
+    variants: [{ name: '2K12 KUB-M', year: 1970 }, { name: '2K12 KUB-M3', year: 1978 }, { name: 'KUB-M modernizovani', year: 2020 }]
+  },
+  {
+    key: 'ad_strela10', operators: ['BiH', 'Bugarska', 'Hrvatska', 'Srbija', 'Jugoslavija'], serviceUntil: null,
+    profile: { attack: 0.02, defense: 0.02, health: -0.02 },
+    variants: [{ name: '9K31 Strela-1', year: 1970 }, { name: '9K35 Strela-10M', year: 1979 }, { name: 'Strela-10M modernizovana', year: 2020 }]
+  },
+  {
+    key: 'ad_crotale', operators: ['Grcka'], serviceUntil: null,
+    profile: { attack: 0.03, defense: 0.04, health: -0.02 },
+    variants: [{ name: 'Krotal R440', year: 1975 }, { name: 'Krotal NG/GR', year: 2003 }]
+  },
+  {
+    key: 'ad_osa', operators: ['Bugarska', 'Grcka', 'Rumunija'], serviceUntil: null,
+    profile: { attack: 0.03, defense: 0.04, health: 0 },
+    variants: [{ name: '9K33 Osa-AK', year: 1975 }, { name: '9K33 Osa-AKM', year: 1980 }]
+  },
+  {
+    key: 'ad_s200', operators: ['Bugarska', 'Rumunija'], serviceUntil: null,
+    profile: { attack: 0.06, defense: 0.05, health: 0.02 },
+    variants: [{ name: 'S-200VE Vega', year: 1984 }, { name: 'S-200VE modernizovani', year: 2001 }]
+  },
+  {
+    key: 'ad_s300', operators: ['Bugarska', 'Grcka'], serviceUntil: null,
+    profile: { attack: 0.07, defense: 0.07, health: 0.03 },
+    variants: [{ name: 'S-300PMU', year: 1989 }, { name: 'S-300PMU-1', year: 1999 }]
+  },
+  {
+    key: 'ad_rapier', operators: ['Turska'], serviceUntil: null,
+    profile: { attack: 0.03, defense: 0.03, health: -0.02 },
+    variants: [{ name: 'Rapira FSB1', year: 1983 }, { name: 'Rapira FSC', year: 1996 }]
+  },
+  {
+    key: 'ad_patriot', operators: ['Grcka', 'Rumunija', 'Turska'], serviceUntil: null,
+    profile: { attack: 0.07, defense: 0.09, health: 0.03 },
     variants: [
-      { name: 'MIM-104 Patriot PAC-1', year: 1984 }, { name: 'Patriot PAC-2 GEM', year: 1990 },
-      { name: 'Patriot PAC-3', year: 2001 }, { name: 'Patriot PAC-3 MSE', year: 2016 }
+      { name: 'MIM-104 Patriot PAC-2', year: 1991 }, { name: 'Patriot PAC-3', year: 2001 },
+      { name: 'Patriot PAC-3 MSE', year: 2020 }
     ]
   },
   {
-    key: 'buk', profile: { attack: 0.05, defense: 0.05, health: 0.01 },
+    key: 'ad_pantsir', operators: ['Srbija'], serviceUntil: null,
+    profile: { attack: 0.05, defense: 0.06, health: 0.01 },
+    variants: [{ name: 'Pancir-S1E', year: 2020 }, { name: 'Pancir-S1M', year: 2025 }]
+  },
+  {
+    key: 'ad_fk3', operators: ['Srbija'], serviceUntil: null,
+    profile: { attack: 0.07, defense: 0.07, health: 0.02 },
+    variants: [{ name: 'FK-3', year: 2022 }]
+  },
+  {
+    key: 'ad_pasars', operators: ['Srbija'], serviceUntil: null,
+    profile: { attack: 0.04, defense: 0.04, health: 0 },
+    variants: [{ name: 'PASARS-16 Terminator', year: 2019 }, { name: 'PASARS-16 3P', year: 2023 }]
+  },
+  {
+    key: 'ad_iris_t', operators: ['Bugarska'], serviceUntil: null,
+    profile: { attack: 0.06, defense: 0.09, health: -0.01 },
+    variants: [{ name: 'IRIS-T SLM Bugarska', year: 2027 }, { name: 'IRIS-T SLX Bugarska', year: 2030 }]
+  },
+  {
+    key: 'ad_hisar_siper', operators: ['Turska'], serviceUntil: null,
+    profile: { attack: 0.07, defense: 0.08, health: 0.01 },
     variants: [
-      { name: '9K37 Buk', year: 1980 }, { name: 'Buk-M1', year: 1983 },
-      { name: 'Buk-M2', year: 2008 }, { name: 'Buk-M3 Viking', year: 2016 }
+      { name: 'HISAR-A+', year: 2021 }, { name: 'HISAR-O+', year: 2022 },
+      { name: 'SIPER Blok 1', year: 2024 }, { name: 'SIPER Blok 2', year: 2026 }
     ]
   },
   {
-    key: 'tor', profile: { attack: 0.01, defense: 0.07, health: 0.03 },
-    variants: [
-      { name: '9K330 Tor', year: 1986 }, { name: 'Tor-M1', year: 1991 },
-      { name: 'Tor-M2U', year: 2012 }, { name: 'Tor-M2KM', year: 2016 }
-    ]
+    key: 'ad_strela2', operators: ['Albanija', 'BiH', 'Bugarska', 'Hrvatska', 'Rumunija', 'Srbija', 'Jugoslavija'], serviceUntil: null,
+    profile: { attack: 0.01, defense: -0.04, health: -0.06 },
+    variants: [{ name: '9K32 Strela-2', year: 1968 }, { name: '9K32M Strela-2M', year: 1971 }]
   },
   {
-    key: 'pantsir', profile: { attack: 0.04, defense: 0.06, health: 0.01 },
-    variants: [
-      { name: '2K22 Tunguska', year: 1982 }, { name: 'Pancir-S1', year: 2008 },
-      { name: 'Pancir-S2', year: 2015 }, { name: 'Pancir-SM', year: 2024 }
-    ]
+    key: 'ad_igla', operators: ['BiH', 'Bugarska', 'Hrvatska', 'Rumunija', 'Srbija', 'Severna Makedonija'], serviceUntil: null,
+    profile: { attack: 0.02, defense: -0.03, health: -0.06 },
+    variants: [{ name: '9K310 Igla-1', year: 1981 }, { name: '9K38 Igla', year: 1983 }]
   },
   {
-    key: 'nasams', profile: { attack: 0.02, defense: 0.07, health: -0.01 },
-    variants: [
-      { name: 'NASAMS 1', year: 1998 }, { name: 'NASAMS 2', year: 2007 },
-      { name: 'NASAMS 3', year: 2019 }, { name: 'NASAMS AMRAAM-ER', year: 2025 }
-    ]
-  },
-  {
-    key: 'iris_t', profile: { attack: 0.03, defense: 0.08, health: -0.02 },
-    variants: [
-      { name: 'IRIS-T SLS', year: 2015 }, { name: 'IRIS-T SLM', year: 2022 },
-      { name: 'IRIS-T SLX', year: 2027 }, { name: 'IRIS-T HYDEF', year: 2032 }
-    ]
-  },
-  {
-    key: 'iron_dome', profile: { attack: -0.01, defense: 0.1, health: 0 },
-    variants: [
-      { name: 'Gvozdena kupola blok I', year: 2011 }, { name: 'Gvozdena kupola blok II', year: 2015 },
-      { name: 'Pokretna Gvozdena kupola', year: 2021 }, { name: 'Gvozdena kupola blok III', year: 2028 }
-    ]
-  },
-  {
-    key: 'spaag', profile: { attack: 0.05, defense: 0, health: -0.01 },
-    variants: [
-      { name: 'ZSU-57-2', year: 1957 }, { name: 'ZSU-23-4 Silka', year: 1965 },
-      { name: 'M53/59 Praga', year: 1972 }, { name: 'Gepard 1A2', year: 1980 }
-    ]
-  },
-  {
-    key: 'crotale', profile: { attack: 0.04, defense: 0.02, health: -0.02 },
-    variants: [
-      { name: 'Krotal R440', year: 1971 }, { name: 'Krotal NG', year: 1990 },
-      { name: 'VL MICA', year: 2005 }, { name: 'VL MICA NG', year: 2024 }
-    ]
-  },
-  {
-    key: 'rapier', profile: { attack: 0.03, defense: 0.03, health: -0.01 },
-    variants: [
-      { name: 'Bladhaund Mk 1', year: 1958 }, { name: 'Rapira', year: 1971 },
-      { name: 'Rapira FSC', year: 1996 }, { name: 'Nebeska Sablja', year: 2021 }
-    ]
-  },
-  {
-    key: 'manpads', profile: { attack: 0.06, defense: -0.06, health: -0.06 },
-    variants: [
-      { name: 'Strela-2', year: 1968 }, { name: 'Strela-2M', year: 1971 },
-      { name: 'Igla-1', year: 1981 }, { name: 'Verba 9K333', year: 2015 }
-    ]
-  },
-  {
-    key: 'sea_sparrow', profile: { attack: 0.05, defense: 0.03, health: 0 },
-    variants: [
-      { name: 'RIM-7 Morski vrabac', year: 1976 }, { name: 'RIM-116 RAM', year: 1993 },
-      { name: 'RIM-162 ESSM', year: 2004 }, { name: 'ESSM Blok 2', year: 2020 }
-    ]
-  },
+    key: 'ad_mistral', operators: ['Hrvatska', 'Srbija', 'Slovenija'], serviceUntil: null,
+    profile: { attack: 0.03, defense: -0.02, health: -0.05 },
+    variants: [{ name: 'Mistral 2', year: 2000 }, { name: 'Mistral 3', year: 2023 }]
+  }
 ];
 
 export { airDefenseFamilies };

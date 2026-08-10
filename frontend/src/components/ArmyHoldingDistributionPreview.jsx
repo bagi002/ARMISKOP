@@ -1,3 +1,5 @@
+import { resolveArmyGroupDisplayName } from '../utils/armyGroupNameUi';
+
 function ArmyHoldingDistributionPreview({
   unitGroups,
   distributionPlan,
@@ -30,7 +32,7 @@ function ArmyHoldingDistributionPreview({
           <ul className={editable ? 'army-distribution-list editable' : 'army-distribution-list'}>
             {distributionPlan.map((item) => (
               <li key={item.group.id} className="army-distribution-item">
-                <span>{item.group.name}</span>
+                <span>{resolveArmyGroupDisplayName(item.group)}</span>
                 {editable ? (
                   <input
                     type="number"
