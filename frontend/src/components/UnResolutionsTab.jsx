@@ -1,79 +1,77 @@
-import UnBallot from './UnBallot';
+import { useState } from 'react';
 import UnResolutionArchive from './UnResolutionArchive';
 import UnResolutionComposer from './UnResolutionComposer';
-import UnResolutionSummary from './UnResolutionSummary';
-import UnVoteProgress from './UnVoteProgress';
-import { formatUnInGameDate } from '../utils/simulationUnUi';
+import UnResolutionVotesPanel from './UnResolutionVotesPanel';
+import UnWorkspaceNav from './UnWorkspaceNav';
 
 function UnResolutionsTab({ unOrganization, isBusy, actions }) {
   const memberStates = unOrganization.memberStates;
   const pendingResolutions = unOrganization.resolutions.filter((resolution) => resolution.status === 'pending');
   const decidedResolutions = unOrganization.resolutions.filter((resolution) => resolution.status !== 'pending');
+  const [activeSection, setActiveSection] = useState(pendingResolutions.length > 0 ? 'votes' : 'composer');
+  const navigationItems = [
+    {
+      key: 'votes',
+      label: 'Glasanja',
+      hint: 'Otvoreni predlozi i glasacki listici',
+      count: pendingResolutions.length
+    },
+    {
+      key: 'composer',
+      label: 'Novi predlog',
+      hint: 'Nova, zamenska ili ukidajuca rezolucija'
+    },
+    {
+      key: 'archive',
+      label: 'Arhiva',
+      hint: 'Usvojene, odbijene i zamenjene odluke',
+      count: decidedResolutions.length
+    }
+  ];
 
   return (
-    <div className="un-tab-panel">
-      <UnResolutionComposer
-        memberStates={memberStates}
-        resolutions={unOrganization.resolutions}
-        majorityThreshold={unOrganization.majorityThreshold}
-        isBusy={isBusy}
-        onCreateResolution={actions.createResolution}
+    <div className="un-tab-panel un-workspace">
+      <header className="un-workspace-head">
+        <div>
+          <span className="un-eyebrow">Radni prostor</span>
+          <h2>Rezolucije</h2>
+        </div>
+        <p>Odvoji glasanje, pisanje novog predloga i pregled istorije kako bi u fokusu bio samo trenutni posao.</p>
+      </header>
+
+      <UnWorkspaceNav
+        label="Radne celine rezolucija"
+        items={navigationItems}
+        activeItem={activeSection}
+        onSelect={setActiveSection}
       />
 
-      <section className="un-block">
-        <header className="un-block-head">
-          <h3>Glasanja u toku</h3>
-          <p className="muted-text">Glas svake clanice se moze promeniti dok je glasanje otvoreno.</p>
-        </header>
+      <div className="un-workspace-panel" role="region" aria-live="polite">
+        <div className="un-workspace-view" hidden={activeSection !== 'votes'}>
+          <UnResolutionVotesPanel
+            resolutions={pendingResolutions}
+            memberStates={memberStates}
+            majorityThreshold={unOrganization.majorityThreshold}
+            isBusy={isBusy}
+            actions={actions}
+          />
+        </div>
 
-        {pendingResolutions.length > 0 ? (
-          <div className="un-vote-list">
-            {pendingResolutions.map((resolution) => (
-              <article key={resolution.id} className="un-vote-card">
-                <header className="un-vote-card-head">
-                  <strong>
-                    #{resolution.resolutionNumber} · {resolution.title}
-                  </strong>
-                  <span className="muted-text">
-                    Predlagac: {resolution.proposerStateName} · {formatUnInGameDate(resolution.createdYear, resolution.createdMonth)}
-                  </span>
-                </header>
+        <div className="un-workspace-view" hidden={activeSection !== 'composer'}>
+          <UnResolutionComposer
+            memberStates={memberStates}
+            resolutions={unOrganization.resolutions}
+            majorityThreshold={unOrganization.majorityThreshold}
+            isBusy={isBusy}
+            onCreateResolution={actions.createResolution}
+            onCreated={() => setActiveSection('votes')}
+          />
+        </div>
 
-                <UnResolutionSummary resolution={resolution} />
-
-                <UnVoteProgress
-                  yesVotes={resolution.yesVotes}
-                  noVotes={resolution.noVotes}
-                  memberCount={memberStates.length}
-                  majorityThreshold={unOrganization.majorityThreshold}
-                />
-
-                <UnBallot
-                  members={memberStates}
-                  votes={resolution.votes}
-                  isBusy={isBusy}
-                  onVote={(voterStateId, vote) => actions.voteResolution(resolution.id, voterStateId, vote)}
-                />
-
-                <div className="un-card-actions">
-                  <button
-                    type="button"
-                    className="button secondary"
-                    disabled={isBusy}
-                    onClick={() => actions.closeResolutionVote(resolution.id)}
-                  >
-                    Zatvori glasanje
-                  </button>
-                </div>
-              </article>
-            ))}
-          </div>
-        ) : (
-          <p className="muted-text">Nema rezolucija na glasanju.</p>
-        )}
-      </section>
-
-      <UnResolutionArchive resolutions={decidedResolutions} />
+        <div className="un-workspace-view" hidden={activeSection !== 'archive'}>
+          <UnResolutionArchive resolutions={decidedResolutions} />
+        </div>
+      </div>
     </div>
   );
 }

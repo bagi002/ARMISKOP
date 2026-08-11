@@ -10,7 +10,14 @@ import {
   unClauseGroups
 } from '../utils/simulationUnUi';
 
-function UnResolutionComposer({ memberStates, resolutions, majorityThreshold, isBusy, onCreateResolution }) {
+function UnResolutionComposer({
+  memberStates,
+  resolutions,
+  majorityThreshold,
+  isBusy,
+  onCreateResolution,
+  onCreated
+}) {
   const [draft, setDraft] = useState(createDefaultResolutionDraft());
   const previewRules = useMemo(() => buildResolutionRulesPayload(draft), [draft]);
   const pendingTransitionTargetIds = useMemo(
@@ -45,6 +52,7 @@ function UnResolutionComposer({ memberStates, resolutions, majorityThreshold, is
 
     if (isSuccess) {
       setDraft(createDefaultResolutionDraft());
+      onCreated?.();
     }
   };
 
@@ -69,47 +77,73 @@ function UnResolutionComposer({ memberStates, resolutions, majorityThreshold, is
         </p>
       </header>
 
-      <UnResolutionBasics
-        draft={draft}
-        memberStates={memberStates}
-        supersedableResolutions={supersedableResolutions}
-        onDraftChange={setDraft}
-      />
+      <section className="un-composer-step">
+        <header className="un-composer-step-head">
+          <span>1</span>
+          <div>
+            <h4>Osnovni podaci</h4>
+            <p className="muted-text">Definisi vrstu, predlagaca, cilj i obrazlozenje.</p>
+          </div>
+        </header>
+        <UnResolutionBasics
+          draft={draft}
+          memberStates={memberStates}
+          supersedableResolutions={supersedableResolutions}
+          onDraftChange={setDraft}
+        />
+      </section>
 
       {!isRepeal ? (
-        <div className="un-clause-board">
-          {unClauseGroups.map((clauseGroup) => (
-            <UnClauseGroup
-              key={clauseGroup.kind}
-              clauseGroup={clauseGroup}
-              clauseState={draft.clauses[clauseGroup.kind]}
-              isDisabled={clauseGroup.kind === 'sanction' && !hasLimits}
-              disabledHint="Prvo dodaj bar jednu obavezu clanice da bi sankcije imale sta da prate."
-              onToggleType={(ruleType) =>
-                setDraft((previous) => toggleClauseType(previous, clauseGroup.kind, ruleType))
-              }
-              onValueChange={(ruleType, value) =>
-                setDraft((previous) => setClauseValue(previous, clauseGroup.kind, ruleType, value))
-              }
-            />
-          ))}
-        </div>
+        <section className="un-composer-step">
+          <header className="un-composer-step-head">
+            <span>2</span>
+            <div>
+              <h4>Trajne mere</h4>
+              <p className="muted-text">Dodaj samo ogranicenja, obaveze i sankcije koje su potrebne.</p>
+            </div>
+          </header>
+          <div className="un-clause-board">
+            {unClauseGroups.map((clauseGroup) => (
+              <UnClauseGroup
+                key={clauseGroup.kind}
+                clauseGroup={clauseGroup}
+                clauseState={draft.clauses[clauseGroup.kind]}
+                isDisabled={clauseGroup.kind === 'sanction' && !hasLimits}
+                disabledHint="Prvo dodaj bar jednu obavezu clanice da bi sankcije imale sta da prate."
+                onToggleType={(ruleType) =>
+                  setDraft((previous) => toggleClauseType(previous, clauseGroup.kind, ruleType))
+                }
+                onValueChange={(ruleType, value) =>
+                  setDraft((previous) => setClauseValue(previous, clauseGroup.kind, ruleType, value))
+                }
+              />
+            ))}
+          </div>
+        </section>
       ) : null}
 
-      <section className="un-preview">
-        <h4 className="un-subhead">Sadrzaj rezolucije</h4>
-        {isReplacement || isRepeal ? (
-          <p className="muted-text">
-            {selectedTransitionTarget
-              ? isReplacement
-                ? `Usvajanjem nova rezolucija postaje "Na snazi", a rezolucija #${selectedTransitionTarget.resolutionNumber} · ${selectedTransitionTarget.title} prestaje da vazi.`
-                : `Usvajanjem se ukida rezolucija #${selectedTransitionTarget.resolutionNumber} · ${selectedTransitionTarget.title}. Ova odluka nema trajne mere i dobija status "Usvojena".`
-              : `Izaberi rezoluciju na snazi koja ce biti ${isReplacement ? 'zamenjena' : 'ukinuta'} ako predlog bude usvojen.`}
-          </p>
-        ) : null}
-        {!isRepeal ? (
-          <UnRuleList rules={previewRules} emptyText="Dodaj bar jednu meru da bi rezolucija imala trajno dejstvo." />
-        ) : null}
+      <section className="un-composer-step">
+        <header className="un-composer-step-head">
+          <span>{isRepeal ? '2' : '3'}</span>
+          <div>
+            <h4>Pregled predloga</h4>
+            <p className="muted-text">Provjeri sadrzaj prije slanja na glasanje.</p>
+          </div>
+        </header>
+        <div className="un-preview">
+          {isReplacement || isRepeal ? (
+            <p className="muted-text">
+              {selectedTransitionTarget
+                ? isReplacement
+                  ? `Usvajanjem nova rezolucija postaje "Na snazi", a rezolucija #${selectedTransitionTarget.resolutionNumber} · ${selectedTransitionTarget.title} prestaje da vazi.`
+                  : `Usvajanjem se ukida rezolucija #${selectedTransitionTarget.resolutionNumber} · ${selectedTransitionTarget.title}. Ova odluka nema trajne mere i dobija status "Usvojena".`
+                : `Izaberi rezoluciju na snazi koja ce biti ${isReplacement ? 'zamenjena' : 'ukinuta'} ako predlog bude usvojen.`}
+            </p>
+          ) : null}
+          {!isRepeal ? (
+            <UnRuleList rules={previewRules} emptyText="Dodaj bar jednu meru da bi rezolucija imala trajno dejstvo." />
+          ) : null}
+        </div>
       </section>
 
       <div className="form-actions">

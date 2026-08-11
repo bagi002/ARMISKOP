@@ -4,38 +4,59 @@ import { formatRoundedCurrency } from '../utils/displayNumber';
 
 function UnArmiesPanel({ simulationId, unArmies, treasuryBudget, isBusy, onCreateArmy }) {
   const [armyName, setArmyName] = useState('');
+  const [isCreateFormOpen, setIsCreateFormOpen] = useState(false);
 
   const handleSubmit = async () => {
     const isSuccess = await onCreateArmy({ name: armyName });
 
     if (isSuccess) {
       setArmyName('');
+      setIsCreateFormOpen(false);
     }
   };
 
   return (
     <section className="un-block">
-      <header className="un-block-head">
-        <h3>UN vojske</h3>
-        <p className="muted-text">
-          Naoruzanje UN vojski se placa iz trezora, koji trenutno iznosi {formatRoundedCurrency(treasuryBudget ?? 0)}.
-        </p>
+      <header className="un-block-head un-block-head-actions">
+        <div>
+          <h3>UN vojske</h3>
+          <p className="muted-text">
+            Naoruzanje se placa iz trezora, koji trenutno iznosi {formatRoundedCurrency(treasuryBudget ?? 0)}.
+          </p>
+        </div>
+        <button
+          type="button"
+          className="button primary"
+          aria-expanded={isCreateFormOpen}
+          onClick={() => setIsCreateFormOpen((isOpen) => !isOpen)}
+        >
+          {isCreateFormOpen ? 'Zatvori formu' : 'Nova UN vojska'}
+        </button>
       </header>
 
-      <div className="un-inline-form">
-        <label>
-          Naziv vojske
-          <input
-            type="text"
-            value={armyName}
-            onChange={(event) => setArmyName(event.target.value)}
-            placeholder="UN Rapid Response"
-          />
-        </label>
-        <button type="button" className="button primary" disabled={isBusy || !armyName.trim()} onClick={handleSubmit}>
-          Kreiraj vojsku
-        </button>
-      </div>
+      {isCreateFormOpen ? (
+        <div className="un-action-form-panel">
+          <div className="un-inline-form">
+            <label>
+              Naziv vojske
+              <input
+                type="text"
+                value={armyName}
+                onChange={(event) => setArmyName(event.target.value)}
+                placeholder="UN Rapid Response"
+              />
+            </label>
+            <button
+              type="button"
+              className="button primary"
+              disabled={isBusy || !armyName.trim()}
+              onClick={handleSubmit}
+            >
+              Kreiraj vojsku
+            </button>
+          </div>
+        </div>
+      ) : null}
 
       {unArmies.length > 0 ? (
         <ul className="un-simple-list">

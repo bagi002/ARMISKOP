@@ -1,0 +1,114 @@
+.un-workspace {
+  gap: 0.85rem;
+}
+
+.un-workspace-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.2rem 0.15rem;
+}
+
+.un-workspace-head h2,
+.un-workspace-head p {
+  margin: 0;
+}
+
+.un-workspace-head h2 {
+  font-size: 1.25rem;
+}
+
+.un-workspace-head p {
+  max-width: 680px;
+  color: var(--text-secondary);
+  font-size: 0.88rem;
+  text-align: right;
+}
+
+.un-eyebrow {
+  display: block;
+  margin-bottom: 0.15rem;
+  color: var(--success);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.08rem;
+  text-transform: uppercase;
+}
+
+.un-workspace-nav {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.un-workspace-link {
+  min-width: 0;
+  border: 1px solid rgba(86, 129, 105, 0.38);
+  border-radius: 0.65rem;
+  background: rgba(16, 24, 21, 0.48);
+  color: var(--text-secondary);
+  padding: 0.65rem 0.75rem;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+}
+
+.un-workspace-link:hover,
+.un-workspace-link.is-active {
+  border-color: rgba(112, 192, 143, 0.62);
+  background: rgba(45, 83, 64, 0.52);
+  color: var(--text-primary);
+}
+
+.un-workspace-link.is-active {
+  box-shadow: inset 3px 0 0 var(--success);
+}
+
+.un-workspace-link-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.un-workspace-link small {
+  display: block;
+  margin-top: 0.16rem;
+  color: var(--text-secondary);
+  font-size: 0.76rem;
+}
+
+.un-workspace-count {
+  min-width: 1.45rem;
+  border: 1px solid rgba(112, 192, 143, 0.45);
+  border-radius: 999px;
+  background: rgba(62, 127, 88, 0.28);
+  padding: 0.05rem 0.42rem;
+  color: var(--text-primary);
+  font-size: 0.72rem;
+  text-align: center;
+}
+
+.un-workspace-panel {
+  min-width: 0;
+}
+
+.un-workspace-view[hidden] {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .un-workspace-head {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .un-workspace-head p {
+    text-align: left;
+  }
+
+  .un-workspace-nav {
+    grid-template-columns: 1fr;
+  }
+}

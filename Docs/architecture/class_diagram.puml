@@ -431,9 +431,22 @@ class UnVoteProgress {
 }
 
 class UnResolutionsTab {
+  -activeSection: votes|composer|archive
+  +selectSection(section)
   +renderComposer()
   +renderOpenVotes()
   +renderArchive()
+}
+
+class UnWorkspaceNav {
+  +renderSectionButtons(items, activeItem)
+  +renderItemCount(item)
+  +selectItem(itemKey)
+}
+
+class UnResolutionVotesPanel {
+  +renderCompactVoteItems()
+  +renderExpandedBallot(resolution)
 }
 
 class UnResolutionComposer {
@@ -444,6 +457,7 @@ class UnResolutionComposer {
   +renderTransitionTargetPicker()
   +renderRulePreview()
   +submitResolutionDraft()
+  +notifyCreatedAndOpenVotes()
 }
 
 class UnResolutionBasics {
@@ -483,7 +497,8 @@ class UnResolutionSummary {
 }
 
 class UnResolutionArchive {
-  +renderDecidedResolutions()
+  +renderCollapsibleDecisionSummaries()
+  +renderExpandedResolutionDetails()
   +renderReplacementAndRepealRelationships()
 }
 
@@ -499,24 +514,42 @@ class UnComplianceCard {
 }
 
 class UnTreasuryTab {
+  -activeSection: inflows|loans|armies
+  +selectSection(section)
+  +renderTreasurySummary()
   +renderTreasuryPanel()
   +renderImfPanel()
   +renderUnArmiesPanel()
 }
 
+class UnTreasurySummary {
+  +renderAvailableBudget()
+  +renderExpectedTaxIncome()
+  +renderActiveLoanCount()
+}
+
 class UnTreasuryPanel {
   -transferDraft: UnTransferDraft
-  +renderTreasuryStats()
-  +renderTransferForm()
+  -isTransferFormOpen: boolean
+  +toggleTransferForm()
+  +renderTransferFormOnDemand()
   +renderRecentTransfers()
   +resolveTransferTypeLabel(transferType)
 }
 
 class UnImfLoansPanel {
   -draft: UnImfLoanDraft
+  -isLoanFormOpen: boolean
   +resolveAvailableResolutions(targetStateId)
-  +renderLoanTable()
+  +toggleLoanForm()
+  +renderLoanCards()
   +renderRecentInstallments()
+}
+
+class UnImfLoanCard {
+  +renderLoanSummary()
+  +renderFinancialFacts()
+  +renderRepaymentProgress()
 }
 
 class UnImfLoanForm {
@@ -526,7 +559,9 @@ class UnImfLoanForm {
 
 class UnArmiesPanel {
   -armyName: string
-  +renderArmyForm()
+  -isCreateFormOpen: boolean
+  +toggleArmyForm()
+  +renderArmyFormOnDemand()
   +renderUnArmyList()
 }
 
@@ -1651,9 +1686,11 @@ UnAdmissionPanel --> UnBallot
 UnAdmissionPanel --> UnVoteProgress
 UnResolutionsTab --> UnResolutionComposer
 UnResolutionsTab --> UnResolutionArchive
-UnResolutionsTab --> UnBallot
-UnResolutionsTab --> UnVoteProgress
-UnResolutionsTab --> UnResolutionSummary
+UnResolutionsTab --> UnWorkspaceNav
+UnResolutionsTab --> UnResolutionVotesPanel
+UnResolutionVotesPanel --> UnBallot
+UnResolutionVotesPanel --> UnVoteProgress
+UnResolutionVotesPanel --> UnResolutionSummary
 UnResolutionComposer --> UnResolutionBasics
 UnResolutionComposer --> UnClauseGroup
 UnResolutionComposer --> UnRuleList
@@ -1666,7 +1703,10 @@ UnComplianceTab --> UnComplianceCard
 UnTreasuryTab --> UnTreasuryPanel
 UnTreasuryTab --> UnImfLoansPanel
 UnTreasuryTab --> UnArmiesPanel
+UnTreasuryTab --> UnTreasurySummary
+UnTreasuryTab --> UnWorkspaceNav
 UnImfLoansPanel --> UnImfLoanForm
+UnImfLoansPanel --> UnImfLoanCard
 UnMembersTable --> UnEntityBadge
 UnBallot --> UnEntityBadge
 UnComplianceCard --> UnEntityBadge

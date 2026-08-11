@@ -233,7 +233,10 @@ Kalibrisane skale kategorija naoruzanja:
     - istupanje clanice iz UN i iskljucenje clanice (iskljucenje samo uz vazecu rezoluciju ciljanu na tu clanicu)
     - hronologiju clanstva sa svim prijemima, odbijanjima, istupanjima i iskljucenjima
   - tab "Rezolucije":
+    - sekundarnu navigaciju "Glasanja / Novi predlog / Arhiva" sa brojem zapisa, pri cemu je istovremeno otvorena samo jedna radna celina
+    - sazete redove otvorenih i zavrsenih rezolucija; mere, rezultat i glasacki listic prikazuju se tek kada se konkretna rezolucija prosiri
     - bira se nova rezolucija sa trajnim merama, potpuna zamena postojece rezolucije ili jednokratna rezolucija o ukidanju
+    - predlog je organizovan u jasne korake: osnovni podaci, trajne mere i zavrsni pregled
     - trajna rezolucija se sastavlja od pojedinacnih mera: dodaje se samo ono sto je potrebno, jednim klikom po meri
     - mere koje vaze odmah: embargo na market, zabrana kupovine po kategoriji, UN taksa u procentu bruto teritorijalnog prihoda sledeceg poteza
     - obaveze clanice: najvise poena vojske, najvise teritorija i najvise komada po kategoriji,
@@ -251,10 +254,13 @@ Kalibrisane skale kategorija naoruzanja:
     - sve obaveze iz rezolucija sa trenutnom vrednoscu clanice i jasno oznacenim prekrsajima uz broj i naziv rezolucije
     - aktivnu novcanu kaznu za clanice u prekrsaju
   - tab "Trezor":
-    - stanje trezora, ocekivanu taksu u sledecem potezu i broj aktivnih MMF kredita
+    - stalni finansijski sazetak sa stanjem trezora, ocekivanom taksom u sledecem potezu i brojem aktivnih MMF kredita
+    - sekundarnu navigaciju "Prilivi / MMF krediti / UN vojske", tako da je samo izabrana finansijska celina prikazana
+    - forme za novi transfer, MMF kredit i UN vojsku otvaraju se tek na zahtev korisnika
     - rucne transfere clanica ka UN i istoriju priliva u kojoj su rucni transfer, taksa i novcana kazna razlicito oznaceni
     - MMF mehanizam: kredit samo clanici u krizi (budzet <= 0 ili aktivna zaduzenja), obavezna vazeca ciljana rezolucija,
       isplata glavnice iz trezora i automatska otplata rata po potezu nazad u trezor
+    - MMF kredite prikazane u responzivnim karticama sa glavnicom, preostalim dugom, ratom, kamatom i napretkom otplate
     - kreiranje UN vojski i brzi link ka detalju svake vojske
   - jedinstveno stanje trezora: trezor i budzet UN entiteta su uvek ista vrednost; SQLite trigger sinhronizuje ogledalo pri svakoj promeni budzeta, pa kupovina i modernizacija naoruzanja UN vojske trajno umanjuju trezor
   - sprovedbu rezolucija pri kupovini naoruzanja (blokada kupovine globalno ili po kategoriji za pogodjene clanice)
@@ -651,6 +657,7 @@ Primer payload-a za `POST /api/simulations/:simulationId/un/imf-loans`:
 ## Napomena
 - Izvrseni su staticki review i ciljani unit testovi requirements implementacije bez pokretanja build-a ili aplikacije.
 - Covek je vec postavio `REQ-SW-019`, `REQ-SW-031`, `REQ-SW-040` i `REQ-SW-045` na `Finished`; te odluke nisu menjane. `REQ-SW-029` i `REQ-SW-044` su vraceni na `In Review` jer direktno stavljanje rezolucije van snage vise ne postoji.
+- `REQ-SW-029` je dodatno izmenjen zbog sekundarne navigacije, sklopivih detalja i preglednijih radnih celina tabova Rezolucije i Trezor.
 - Nakon korekcija, `REQ-SW-017`, `REQ-SW-026`, `REQ-SW-027`, `REQ-SW-029`, `REQ-SW-036`, `REQ-SW-038`, `REQ-SW-039`, `REQ-SW-041`, `REQ-SW-042`, `REQ-SW-043`, `REQ-SW-044`, `REQ-SW-046`, `REQ-SW-047`, `REQ-SW-048`, `REQ-SW-049`, `REQ-SW-050`, `REQ-SW-051` i `REQ-SW-052` ostaju `In Review` dok ih covek ne pregleda i postavi na `Finished`.
 - Mere postojecih rezolucija se pri prvom pokretanju backend-a automatski prevode iz starog modela
   (osnovna ogranicenja + jedan uslov + dodatna ogranicenja) u novi model pojedinacnih mera.

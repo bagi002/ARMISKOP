@@ -639,6 +639,11 @@ SimulationService --> Backend: Simulacija + UN podaci
 Backend --> ApiClient: 200 OK + data
 ApiClient --> UnPage: Hero metrike + tabovi Skupstina / Rezolucije / Nadzor / Trezor
 
+User -> UnPage: Otvara tab "Rezolucije"
+UnPage --> User: Sekundarna navigacija Glasanja / Novi predlog / Arhiva sa brojem zapisa
+User -> UnPage: Bira jednu radnu celinu
+UnPage --> User: Prikazuje samo izabranu celinu uz ocuvan nacrt drugih celina; glasanja i arhiva su sazeti dok korisnik ne prosiri konkretnu rezoluciju
+
 User -> UnPage: U tabu "Skupstina" podnosi zahtev za prijem drzave ili konfederacije
 UnPage -> ApiClient: createSimulationUnMembershipRequest(simulationId, payload)
 ApiClient -> Backend: POST /api/simulations/{id}/un/membership-requests
@@ -674,7 +679,7 @@ UnService --> Backend: Azurirana simulacija
 Backend --> ApiClient: 200 OK + data
 ApiClient --> UnPage: Azurirana tabela clanica i hronologija
 
-User -> UnPage: U tabu "Rezolucije" bira novu trajnu rezoluciju, potpunu zamenu ili jednokratno ukidanje
+User -> UnPage: U celini "Novi predlog" bira novu trajnu rezoluciju, potpunu zamenu ili jednokratno ukidanje
 alt Trajna policy rezolucija
   UnPage --> User: Sastavljanje mera (odmah / obaveze / sankcije); limit kolicine zasebno po kategoriji
   UnPage -> ApiClient: createSimulationUnResolution(payload sa resolutionType=policy i listom mera)
@@ -693,7 +698,7 @@ UnService -> DB: INSERT rezolucije + auto broj (od 1000) + opcioni INSERT mera +
 DB --> UnService: Potvrda upisa
 UnService --> Backend: Azurirana simulacija
 Backend --> ApiClient: 201 Created + data
-ApiClient --> UnPage: Rezolucija otvorena za glasanje na listicu
+ApiClient --> UnPage: Rezolucija otvorena za glasanje; UI automatski prelazi na celinu "Glasanja"
 
 User -> UnPage: Glasa o rezoluciji ili zatvara glasanje
 UnPage -> ApiClient: voteSimulationUnResolution / closeSimulationUnResolution
@@ -716,7 +721,11 @@ User -> UnPage: Otvara tab "Nadzor"
 UnPage --> User: Po clanici: zabrane, zbirna taksa i iznos iz bruto teritorijalnog prihoda, obaveze i prekrsaji sa brojem/nazivom rezolucije
 note right of UnPage: Procentualna taksa se naplacuje i iz negativnog salda; fiksna kazna je oznacena kao "Novcana kazna"
 
-User -> UnPage: U tabu "Trezor" salje transfer clanice ka UN
+User -> UnPage: Otvara tab "Trezor"
+UnPage --> User: Stalni finansijski sazetak + sekundarna navigacija Prilivi / MMF krediti / UN vojske
+User -> UnPage: Bira jednu radnu celinu; forma izabrane akcije otvara se tek na zahtev
+
+User -> UnPage: U celini "Prilivi" salje transfer clanice ka UN
 UnPage -> ApiClient: createSimulationUnTransfer(simulationId, payload)
 ApiClient -> Backend: POST /api/simulations/{id}/un/transfers
 Backend -> UnService: createUnBudgetTransferRecord(simulationId, payload)

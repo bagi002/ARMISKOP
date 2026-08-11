@@ -41,11 +41,15 @@ node "Frontend (React SPA)" as Frontend {
   component "UN Page\n(reimplementirana stranica u paleti aplikacije: hero metrike + tabovi Skupstina / Rezolucije / Nadzor / Trezor)" as UnPage
   component "UN Assembly Tab\n(tabela aktivnih clanica + prijem + otvorena glasanja + hronologija clanstva)" as UnAssemblyTab
   component "UN Ballot\n(glasacki listic: ZA / PROTIV / BEZ GLASA jednim klikom + zivi rezultat)" as UnBallot
-  component "UN Resolutions Tab\n(nove trajne, zamenske ili ukidajuce rezolucije + glasanja + povezana arhiva)" as UnResolutionsTab
+  component "UN Workspace Navigation\n(sekundarni izbor jedne radne celine sa brojem zapisa uz ocuvan nacrt skrivenih celina)" as UnWorkspaceNav
+  component "UN Resolutions Tab\n(Glasanja / Novi predlog / Arhiva; istovremeno prikazana jedna celina)" as UnResolutionsTab
+  component "UN Resolution Votes Panel\n(sazete stavke koje na zahtev otvaraju mere, rezultat i glasacki listic)" as UnResolutionVotesPanel
   component "UN Resolution Composer\n(nove trajne mere, potpuna zamena vazece rezolucije ili jednokratno ukidanje)" as UnResolutionComposer
   component "UN Confirm Action\n(dvostepena potvrda u interfejsu umesto sistemskog confirm dijaloga)" as UnConfirmAction
   component "UN Compliance Tab\n(tabla nadzora: efektivna ogranicenja, taksa na bruto teritorijalni prihod, pragovi i prekrsaji sa nazivom rezolucije)" as UnComplianceTab
-  component "UN Treasury Tab\n(stanje trezora + pravilno oznacene takse/kazne/transferi + MMF krediti + UN vojske)" as UnTreasuryTab
+  component "UN Treasury Tab\n(stalni sazetak + Prilivi / MMF krediti / UN vojske; jedna celina u fokusu)" as UnTreasuryTab
+  component "UN Treasury Summary\n(raspolozivo + ocekivana taksa + aktivni MMF krediti)" as UnTreasurySummary
+  component "UN Treasury Work Panels\n(akcione forme na zahtev + prilivi + responzivne MMF kartice + UN vojske)" as UnTreasuryWorkPanels
   component "Market Withdrawn History Table\n(povucena naoruzanja: prodati primerci + in-game datumi postavljanja/povlacenja)" as MarketWithdrawnHistoryTable
   component "Market Weapon Modal\n(sekcije forme + slider unosi + auto cena iz poena (ATK+DEF+HELTH)/3 + prikaz cena/poen + rucna korekcija cene)" as MarketModal
   component "Simulation Sidebar\n(pocetna + drzave + vojske + market + UN)" as Sidebar
@@ -234,8 +238,13 @@ UnPage --> UnResolutionsTab : Tab "Rezolucije"
 UnPage --> UnComplianceTab : Tab "Nadzor"
 UnPage --> UnTreasuryTab : Tab "Trezor"
 UnAssemblyTab --> UnBallot : Glasanje o prijemu clanice
+UnResolutionsTab --> UnWorkspaceNav : Izbor Glasanja / Novi predlog / Arhiva
+UnResolutionsTab --> UnResolutionVotesPanel : Sazeta otvorena glasanja sa detaljima na zahtev
 UnResolutionsTab --> UnResolutionComposer : Nova trajna rezolucija, potpuna zamena ili predlog ukidanja
-UnResolutionsTab --> UnBallot : Glasanje o rezoluciji
+UnResolutionVotesPanel --> UnBallot : Glasanje o rezoluciji
+UnTreasuryTab --> UnWorkspaceNav : Izbor Prilivi / MMF krediti / UN vojske
+UnTreasuryTab --> UnTreasurySummary : Stalno vidljiv finansijski sazetak
+UnTreasuryTab --> UnTreasuryWorkPanels : Prikaz samo izabrane finansijske celine
 UnAssemblyTab --> UnConfirmAction : Potvrda istupanja i iskljucenja
 UnPage --> UnUiUtils : Validacija nacrta + formatiranje statusa i progresa
 MarketModal --> MarketModalPricingUiUtils : Auto-racunanje cene iz poena + rucna korekcija

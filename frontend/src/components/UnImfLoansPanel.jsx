@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import UnImfLoanCard from './UnImfLoanCard';
 import UnImfLoanForm from './UnImfLoanForm';
 import { formatRoundedCurrency } from '../utils/displayNumber';
 import { formatUnInGameDate } from '../utils/simulationUnUi';
@@ -13,12 +14,9 @@ function createEmptyImfLoanDraft() {
   };
 }
 
-function resolveImfLoanStatusLabel(status) {
-  return status === 'completed' ? 'Zatvoren' : 'Aktivan';
-}
-
 function UnImfLoansPanel({ unOrganization, isBusy, onCreateImfLoan }) {
   const [draft, setDraft] = useState(createEmptyImfLoanDraft());
+  const [isLoanFormOpen, setIsLoanFormOpen] = useState(false);
   const imfLoans = unOrganization.imfLoans ?? [];
   const usedResolutionIds = useMemo(() => new Set(imfLoans.map((loan) => Number(loan.resolutionId))), [imfLoans]);
   const pendingTransitionTargetIds = useMemo(
@@ -55,66 +53,53 @@ function UnImfLoansPanel({ unOrganization, isBusy, onCreateImfLoan }) {
 
     if (isSuccess) {
       setDraft(createEmptyImfLoanDraft());
+      setIsLoanFormOpen(false);
     }
   };
 
   return (
     <section className="un-block">
-      <header className="un-block-head">
-        <h3>MMF krediti</h3>
-        <p className="muted-text">
-          Kredit se odobrava samo clanici u krizi i samo uz vazecu rezoluciju ciljanu na tu clanicu.
-        </p>
+      <header className="un-block-head un-block-head-actions">
+        <div>
+          <h3>MMF krediti</h3>
+          <p className="muted-text">
+            Kredit se odobrava clanici u krizi uz vazecu rezoluciju ciljanu na tu clanicu.
+          </p>
+        </div>
+        <button
+          type="button"
+          className="button primary"
+          aria-expanded={isLoanFormOpen}
+          onClick={() => setIsLoanFormOpen((isOpen) => !isOpen)}
+        >
+          {isLoanFormOpen ? 'Zatvori formu' : 'Odobri novi kredit'}
+        </button>
       </header>
 
-      <UnImfLoanForm
-        draft={draft}
-        memberStates={unOrganization.memberStates}
-        availableResolutions={availableResolutions}
-        isBusy={isBusy}
-        onDraftChange={setDraft}
-        onSubmit={handleSubmit}
-      />
+      {isLoanFormOpen ? (
+        <div className="un-action-form-panel">
+          <UnImfLoanForm
+            draft={draft}
+            memberStates={unOrganization.memberStates}
+            availableResolutions={availableResolutions}
+            isBusy={isBusy}
+            onDraftChange={setDraft}
+            onSubmit={handleSubmit}
+          />
+        </div>
+      ) : null}
 
       {imfLoans.length > 0 ? (
-        <div className="un-table-wrap">
-          <table className="un-table">
-            <thead>
-              <tr>
-                <th>Korisnik</th>
-                <th>Rezolucija</th>
-                <th>Glavnica</th>
-                <th>Kamata</th>
-                <th>Rata</th>
-                <th>Otplaceno</th>
-                <th>Preostalo</th>
-                <th>Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              {imfLoans.map((loan) => (
-                <tr key={loan.id}>
-                  <td>{loan.toStateName}</td>
-                  <td>
-                    #{loan.resolutionNumber} · {loan.resolutionTitle}
-                  </td>
-                  <td>{formatRoundedCurrency(loan.principalAmount)}</td>
-                  <td>{Number(loan.interestPercent).toLocaleString('sr-RS')}%</td>
-                  <td>{formatRoundedCurrency(loan.installmentAmount)}</td>
-                  <td>
-                    {loan.paidInstallments}/{loan.installmentCount}
-                  </td>
-                  <td>{formatRoundedCurrency(loan.remainingAmount)}</td>
-                  <td>
-                    <span className={`un-status ${loan.status}`}>{resolveImfLoanStatusLabel(loan.status)}</span>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        <div className="un-loan-grid">
+          {imfLoans.map((loan) => (
+            <UnImfLoanCard key={loan.id} loan={loan} />
+          ))}
         </div>
       ) : (
-        <p className="muted-text">Nema odobrenih MMF kredita.</p>
+        <div className="un-empty-state">
+          <strong>Nema odobrenih MMF kredita</strong>
+          <p className="muted-text">Kada postoji odgovarajuca rezolucija, kredit se odobrava kroz akciju iznad.</p>
+        </div>
       )}
 
       <h4 className="un-subhead">Poslednje otplate</h4>

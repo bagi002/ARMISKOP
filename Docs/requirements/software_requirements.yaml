@@ -459,9 +459,19 @@
     4) tab Rezolucije: forma za predlog nove trajne rezolucije, potpune zamene
        postojece rezolucije ili jednokratnog ukidanja druge rezolucije,
        glasanja u toku i arhiva sa vezama izmedju nove i prethodne rezolucije,
-       bez direktne akcije stavljanja van snage,
+       bez direktne akcije stavljanja van snage. Tab mora imati sekundarnu
+       navigaciju "Glasanja / Novi predlog / Arhiva" sa brojem zapisa, tako da
+       se istovremeno prikazuje samo izabrana radna celina. Stavke glasanja i
+       arhive moraju prvo prikazati sazetak, a kompletne mere i glasacki listic
+       tek nakon prosirenja izabrane stavke. Promena radne celine ne sme
+       obrisati zapoceti nacrt predloga,
     5) tab Nadzor: tabla sprovedbe rezolucija po clanicama,
-    6) tab Trezor: stanje trezora, transferi, MMF krediti i UN vojske.
+    6) tab Trezor: stalni sazetak raspolozivog iznosa, ocekivane takse i
+       aktivnih MMF kredita, zatim sekundarna navigacija "Prilivi / MMF
+       krediti / UN vojske" koja prikazuje samo izabranu radnu celinu. Forme
+       za rucni transfer, novi MMF kredit i novu UN vojsku otvaraju se na
+       zahtev, a kreditni podaci moraju biti prikazani u citljivim responzivnim
+       karticama umesto jedne preopterecene siroke tabele.
     Implementacija mora biti modularna (svaka komponenta ispod 200 linija) i
     stilovi razdvojeni u zasebne UN stil fajlove.
 

@@ -26,28 +26,40 @@ function UnResolutionArchive({ resolutions }) {
       </header>
 
       {resolutions.length > 0 ? (
-        <div className="un-vote-list">
+        <div className="un-disclosure-list">
           {resolutions.map((resolution) => (
-            <article key={resolution.id} className={`un-vote-card is-${resolveUnResolutionStatusTone(resolution)}`}>
-              <header className="un-vote-card-head">
-                <strong>
-                  #{resolution.resolutionNumber} · {resolution.title}
-                </strong>
-                <span className={`un-status ${resolveUnResolutionStatusTone(resolution)}`}>
-                  {resolveUnResolutionStatusLabel(resolution)}
+            <details
+              key={resolution.id}
+              className={`un-disclosure-card is-${resolveUnResolutionStatusTone(resolution)}`}
+            >
+              <summary>
+                <span className="un-disclosure-title">
+                  <strong>
+                    #{resolution.resolutionNumber} · {resolution.title}
+                  </strong>
+                  <small>{resolveDecisionDate(resolution)}</small>
                 </span>
-              </header>
+                <span className="un-disclosure-meta">
+                  <span className={`un-status ${resolveUnResolutionStatusTone(resolution)}`}>
+                    {resolveUnResolutionStatusLabel(resolution)}
+                  </span>
+                  <small>
+                    ZA {resolution.yesVotes} · PROTIV {resolution.noVotes}
+                  </small>
+                </span>
+              </summary>
 
-              <p className="muted-text">
-                {resolveDecisionDate(resolution)} · Rezultat: ZA {resolution.yesVotes} / PROTIV {resolution.noVotes}
-              </p>
-
-              <UnResolutionSummary resolution={resolution} />
-            </article>
+              <div className="un-disclosure-body">
+                <UnResolutionSummary resolution={resolution} />
+              </div>
+            </details>
           ))}
         </div>
       ) : (
-        <p className="muted-text">Jos nema zavrsenih rezolucija.</p>
+        <div className="un-empty-state">
+          <strong>Arhiva je prazna</strong>
+          <p className="muted-text">Zavrsene rezolucije ce se pojaviti ovde.</p>
+        </div>
       )}
     </section>
   );
