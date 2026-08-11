@@ -1,7 +1,9 @@
+const uppercaseArmyGroupTypes = new Set(['holding', 'unit']);
+
 function formatArmyGroupName(name, type) {
   const displayName = String(name ?? '');
 
-  return type === 'unit' ? displayName.toLocaleUpperCase('sr') : displayName;
+  return uppercaseArmyGroupTypes.has(type) ? displayName.toLocaleUpperCase('sr') : displayName;
 }
 
 function resolveArmyGroupDisplayName(group) {

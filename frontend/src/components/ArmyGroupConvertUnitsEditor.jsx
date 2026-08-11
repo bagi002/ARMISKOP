@@ -22,7 +22,7 @@ function ArmyGroupConvertUnitsEditor({ units, stacks, distributionSummary, isSav
               Naziv nove jedinice #{unitIndex + 1}
               <input
                 type="text"
-                className="army-unit-name-input"
+                className="army-group-name-input"
                 value={unit.name}
                 onChange={(event) => onUnitNameChange(unitIndex, event.target.value)}
                 placeholder="Npr. 1. bataljon"

@@ -946,20 +946,22 @@
     stabla.
 
 - id: REQ-SW-050
-  name: Jedinstveni prikaz naziva jedinica velikim slovima
+  name: Jedinstveni prikaz naziva jedinica i holding grupa velikim slovima
   status: In Review
   refines: REQ-013
   description: >
-    Svaki naziv cvora tipa "unit" mora se u korisnickom interfejsu prikazati
-    velikim slovima bez obzira na velika i mala slova u korisnickom unosu.
+    Svaki naziv cvora tipa "unit" ili "holding" mora se u korisnickom
+    interfejsu prikazati velikim slovima bez obzira na velika i mala slova u
+    korisnickom unosu.
     Pravilo mora vaziti u org-chart karticama, breadcrumb putanji i detalju
     cvora, lokaciji naoruzanja, izborima ciljnih grupa, pregledima raspodele,
     modalima kupovine, transfera i konverzije i svim drugim prezentacionim
-    mestima strukture vojske. Polja za unos naziva jedinice moraju isti prikaz
-    primeniti i tokom kucanja. Transformacija je iskljucivo prezentaciona:
+    mestima strukture vojske. Polja za unos naziva jedinice i holding grupe
+    moraju isti prikaz primeniti i tokom kucanja. Transformacija je iskljucivo
+    prezentaciona:
     frontend i backend payload moraju zadrzati izvorno uneti naziv, pretraga
-    ostaje neosetljiva na velika i mala slova, a nazivi holding grupa i vojski
-    prikazuju se bez ove transformacije.
+    ostaje neosetljiva na velika i mala slova, a nazivi vojski prikazuju se bez
+    ove transformacije.
 
 - id: REQ-SW-051
   name: Ukidanje UN rezolucije drugom rezolucijom i status prema trajnom dejstvu

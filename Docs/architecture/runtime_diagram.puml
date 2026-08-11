@@ -307,7 +307,7 @@ ArmyService --> Backend: Detalji vojske + hijerarhija grupa + stackovi
 Backend --> ApiClient: 200 OK + data
 ApiClient --> ArmyDetailsPage: Rezultat
 ArmyDetailsPage -> ArmyGroupNameUi: Formatiraj nazive cvorova za prezentaciju prema tipu
-ArmyGroupNameUi --> ArmyDetailsPage: type=unit velikim slovima; holding/vojska bez promene izvornog naziva
+ArmyGroupNameUi --> ArmyDetailsPage: type=unit/holding velikim slovima; vojska bez promene izvornog naziva
 ArmyDetailsPage --> User: Komandna traka vojske (metrike + akcije) + org-chart cele vojske + panel naoruzanja izabranog cvora ispod dijagrama
 ArmyDetailsPage --> User: Podrazumevano je izabran koren "cela vojska"; panel prikazuje naoruzanje cele vojske
 ArmyDetailsPage --> User: Komandna traka sadrzi akciju "Prebaci u drugu vojsku" za izabrani cvor (onemogucena za koren i default grupu "Rezerva")
@@ -358,7 +358,7 @@ ArmyDetailsPage --> User: Lokalno preuredjenje prikaza tipova naoruzanja bez API
 
 User -> ArmyDetailsPage: Klik na "Nova grupa/jedinica"
 ArmyDetailsPage -> ArmyGroupModal: Otvaranje modala
-User -> ArmyGroupModal: Unos naziva, tipa i roditelja
+User -> ArmyGroupModal: Unos naziva, tipa i roditelja (unit/holding naziv se tokom kucanja prikazuje velikim slovima)
 ArmyGroupModal -> ArmyDetailsPage: Potvrda unosa
 ArmyDetailsPage -> ApiClient: createSimulationArmyGroup(simulationId, armyId, payload)
 ApiClient -> Backend: POST /api/simulations/{id}/armies/{armyId}/groups

@@ -1,6 +1,7 @@
 import { Link, useParams } from 'react-router-dom';
 import SimulationArmyDetailsView from '../components/SimulationArmyDetailsView';
 import { createEmptyArmyGroupDraft } from '../utils/simulationArmyDetailsUi';
+import { resolveArmyGroupDisplayName } from '../utils/armyGroupNameUi';
 import useSimulationArmyDetails from '../hooks/useSimulationArmyDetails';
 
 function SimulationArmyDetailsPage() {
@@ -118,7 +119,7 @@ function SimulationArmyDetailsPage() {
         });
       }}
       onDeleteGroup={async (group) => {
-        const confirmationMessage = `Obrisati grupu/jedinicu "${group.name}"?`;
+        const confirmationMessage = `Obrisati grupu/jedinicu "${resolveArmyGroupDisplayName(group)}"?`;
 
         if (!window.confirm(confirmationMessage)) {
           return;

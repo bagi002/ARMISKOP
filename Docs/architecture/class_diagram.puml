@@ -1500,6 +1500,11 @@ class ArmyGroupNameUiUtils {
   +resolveArmyGroupDisplayName(group): string
 }
 
+note right of ArmyGroupNameUiUtils
+  type=unit ili type=holding: UPPERCASE prikaz
+  type=army: izvorni naziv
+end note
+
 class ArmyCommandCenterUiUtils {
   +buildArmyStructureIndex(groups)
   +resolveArmyRootNode(army)

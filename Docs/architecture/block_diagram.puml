@@ -56,7 +56,7 @@ node "Frontend (React SPA)" as Frontend {
   component "UI Utilities\n(states sort + draft validacija + debt summary po drzavi)" as StatesUiUtils
   component "Army UI Utilities\n(army sort + draft validacija)" as ArmiesUiUtils
   component "Army Details UI Utilities\n(group/stack/transfer/modernize draft validacija + kontrola zbira rucne raspodele + budget precheck za objedinjenu modernizaciju)" as ArmyDetailsUiUtils
-  component "Army Group Name UI Utility\n(jedinstven prezentacioni UPPERCASE za cvorove type=unit uz ocuvan izvorni naziv)" as ArmyGroupNameUiUtils
+  component "Army Group Name UI Utility\n(jedinstven prezentacioni UPPERCASE za cvorove type=unit i type=holding uz ocuvan izvorni naziv)" as ArmyGroupNameUiUtils
   component "Holding Weapon Details Utility\n(agregacija stackova u jedinici/holdingu/korenu + numericki kljuc kanonizovan na 9 decimala + ocuvani source stackovi)" as HoldingWeaponDetailsUi
   component "Army Command Center UI Utility\n(indeks strukture + koren 'cela vojska' + breadcrumb + pretraga + pravila brisanja/drop mete + opseg stackova cvora)" as ArmyCommandCenterUiUtils
   component "Army Weapon Stack Presentation Utility\n(poeni po jedinici/ukupno + labela lokacije + godina kupovine + MOD pips + pretraga i sortiranje stackova + zbir kategorije)" as ArmyStackPresentationUiUtils
@@ -190,12 +190,12 @@ ArmyOrgChart --> ArmyOrgChartNode : Rekurzivne kartice grupa i jedinica
 ArmyOrgChart --> DragScrollHook : Prevlacenje misem po dijagramu (drag-to-pan)
 ArmyOrgChart --> ArmyTreeDragDropHook : Drag stanje + premestanje cvora
 ArmyOrgChartNode --> ArmyCommandCenterUiUtils : Podredjeni cvorovi + validne drop mete
-ArmyOrgChartNode --> ArmyGroupNameUiUtils : Naziv jedinice velikim slovima
+ArmyOrgChartNode --> ArmyGroupNameUiUtils : Naziv jedinice/holding grupe velikim slovima
 ArmyTreeDragDropHook --> ArmyCommandCenterUiUtils : Provera holding cilja i zastita od ciklusa/no-op poteza
 ArmyTreeDragDropHook --> ArmyDetailsPage : onMoveGroup(groupId, targetParentGroupId)
 ArmyOrgChartNode --> ArmyNodeDetailPanel : Izbor cvora menja prikaz naoruzanja
 ArmyNodeDetailPanel --> ArmyNodeDetailHeader : Breadcrumb, statistika i akcije cvora
-ArmyNodeDetailPanel --> ArmyGroupNameUiUtils : Nazivi jedinica u detalju i praznom stanju
+ArmyNodeDetailPanel --> ArmyGroupNameUiUtils : Nazivi jedinica/holdinga u detalju i praznom stanju
 ArmyNodeDetailPanel --> ArmyStackTableViewHook : Pretraga, filter kategorije, sortiranje i sazimanje kategorija
 ArmyNodeDetailPanel --> ArmyWeaponStackTable : Tabela stackova po kategoriji
 ArmyWeaponStackTable --> ArmyWeaponStackRow : Red konkretnog tipa naoruzanja

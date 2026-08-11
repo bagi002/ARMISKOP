@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { resolveArmyGroupDisplayName } from '../utils/armyGroupNameUi';
 import { armyGroupTypeOptions } from '../utils/simulationArmyDetailsUi';
 
 function ArmyGroupEditorModal({
@@ -63,7 +64,7 @@ function ArmyGroupEditorModal({
               Naziv
               <input
                 type="text"
-                className={type === 'unit' ? 'army-unit-name-input' : undefined}
+                className="army-group-name-input"
                 value={name}
                 onChange={(event) => setName(event.target.value)}
                 required
@@ -87,7 +88,7 @@ function ArmyGroupEditorModal({
                 <option value="">(root nivo)</option>
                 {parentGroupOptions.map((group) => (
                   <option key={group.id} value={group.id}>
-                    {group.name}
+                    {resolveArmyGroupDisplayName(group)}
                   </option>
                 ))}
               </select>
