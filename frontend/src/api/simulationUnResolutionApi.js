@@ -15,6 +15,15 @@ export async function createSimulationUnResolution(simulationId, payload) {
       title: payload.title?.trim(),
       description: payload.description?.trim(),
       proposerStateId: Number(payload.proposerStateId),
+      resolutionType: payload.resolutionType ?? 'policy',
+      repealsResolutionId:
+        payload.resolutionType === 'repeal' && payload.repealsResolutionId
+          ? Number(payload.repealsResolutionId)
+          : null,
+      replacesResolutionId:
+        payload.resolutionType === 'replacement' && payload.replacesResolutionId
+          ? Number(payload.replacesResolutionId)
+          : null,
       targetScope: payload.targetScope,
       targetStateId:
         payload.targetScope === 'state' && payload.targetStateId !== null && payload.targetStateId !== undefined
@@ -39,11 +48,5 @@ export async function voteSimulationUnResolution(simulationId, resolutionId, pay
 export async function closeSimulationUnResolution(simulationId, resolutionId) {
   return requestUnApi(simulationId, `/resolutions/${resolutionId}/close`, {
     fallbackMessage: 'Doslo je do greske prilikom zatvaranja glasanja o rezoluciji.'
-  });
-}
-
-export async function revokeSimulationUnResolution(simulationId, resolutionId) {
-  return requestUnApi(simulationId, `/resolutions/${resolutionId}/revoke`, {
-    fallbackMessage: 'Doslo je do greske prilikom stavljanja rezolucije van snage.'
   });
 }

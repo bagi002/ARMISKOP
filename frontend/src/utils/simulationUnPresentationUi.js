@@ -78,11 +78,11 @@ function formatUnLimitLabel(limit) {
 
 function resolveUnResolutionStatusLabel(resolution) {
   if (resolution?.isRevoked) {
-    return 'Van snage';
+    return resolution.revokedByResolutionType === 'replacement' ? 'Zamenjena' : 'Van snage';
   }
 
   if (resolution?.status === 'adopted') {
-    return 'Na snazi';
+    return resolution.isEnforced ? 'Na snazi' : 'Usvojena';
   }
 
   if (resolution?.status === 'rejected') {
@@ -95,6 +95,10 @@ function resolveUnResolutionStatusLabel(resolution) {
 function resolveUnResolutionStatusTone(resolution) {
   if (resolution?.isRevoked) {
     return 'revoked';
+  }
+
+  if (resolution?.status === 'adopted' && !resolution.isEnforced) {
+    return 'completed';
   }
 
   return resolution?.status ?? 'pending';

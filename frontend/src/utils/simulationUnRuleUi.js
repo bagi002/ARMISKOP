@@ -21,6 +21,9 @@ function createDefaultResolutionDraft() {
     title: '',
     description: '',
     proposerStateId: '',
+    resolutionType: 'policy',
+    repealsResolutionId: '',
+    replacesResolutionId: '',
     targetScope: 'global',
     targetStateId: '',
     clauses: {
@@ -28,6 +31,33 @@ function createDefaultResolutionDraft() {
       limit: createEmptyClauseState(),
       sanction: createEmptyClauseState()
     }
+  };
+}
+
+function setResolutionType(draft, resolutionType) {
+  if (resolutionType === 'repeal') {
+    return {
+      ...draft,
+      resolutionType,
+      replacesResolutionId: '',
+      targetScope: 'global',
+      targetStateId: ''
+    };
+  }
+
+  if (resolutionType === 'replacement') {
+    return {
+      ...draft,
+      resolutionType,
+      repealsResolutionId: ''
+    };
+  }
+
+  return {
+    ...draft,
+    resolutionType: 'policy',
+    repealsResolutionId: '',
+    replacesResolutionId: ''
   };
 }
 
@@ -101,6 +131,10 @@ function buildClauseRules(kind, clauseState) {
 }
 
 function buildResolutionRulesPayload(draft) {
+  if (draft.resolutionType === 'repeal') {
+    return [];
+  }
+
   return unClauseGroups.flatMap((clauseGroup) => buildClauseRules(clauseGroup.kind, draft.clauses[clauseGroup.kind]));
 }
 
@@ -145,6 +179,7 @@ export {
   categoryOptions,
   createDefaultResolutionDraft,
   describeUnRule,
+  setResolutionType,
   setClauseValue,
   toggleClauseType,
   unClauseGroups,

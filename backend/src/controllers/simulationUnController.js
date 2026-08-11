@@ -7,7 +7,6 @@ import {
   createUnMembershipRequestRecord,
   createUnResolutionRecord,
   endUnMembershipRecord,
-  revokeUnResolutionRecord,
   voteUnMembershipRequestRecord,
   voteUnResolutionRecord
 } from '../services/simulationUnService.js';
@@ -70,11 +69,6 @@ const closeUnResolutionController = createUnRequestHandler(
   200
 );
 
-const revokeUnResolutionController = createUnRequestHandler(
-  (request) => revokeUnResolutionRecord(request.params.simulationId, request.params.resolutionId),
-  200
-);
-
 const createUnBudgetTransferController = createUnRequestHandler(
   (request) => createUnBudgetTransferRecord(request.params.simulationId, request.body),
   201
@@ -99,7 +93,6 @@ export {
   createUnMembershipRequestController,
   createUnResolutionController,
   endUnMembershipController,
-  revokeUnResolutionController,
   voteUnMembershipRequestController,
   voteUnResolutionController
 };

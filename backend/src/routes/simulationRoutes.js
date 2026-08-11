@@ -42,7 +42,6 @@ import {
   createUnMembershipRequestController,
   createUnResolutionController,
   endUnMembershipController,
-  revokeUnResolutionController,
   voteUnMembershipRequestController,
   voteUnResolutionController
 } from '../controllers/simulationUnController.js';
@@ -87,7 +86,6 @@ simulationRoutes.delete('/:simulationId/un/members/:stateId', endUnMembershipCon
 simulationRoutes.post('/:simulationId/un/resolutions', createUnResolutionController);
 simulationRoutes.post('/:simulationId/un/resolutions/:resolutionId/votes', voteUnResolutionController);
 simulationRoutes.post('/:simulationId/un/resolutions/:resolutionId/close', closeUnResolutionController);
-simulationRoutes.post('/:simulationId/un/resolutions/:resolutionId/revoke', revokeUnResolutionController);
 simulationRoutes.post('/:simulationId/un/transfers', createUnBudgetTransferController);
 simulationRoutes.post('/:simulationId/un/armies', createUnArmyController);
 simulationRoutes.post('/:simulationId/un/imf-loans', createUnImfLoanController);

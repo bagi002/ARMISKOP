@@ -438,15 +438,17 @@ class UnResolutionsTab {
 
 class UnResolutionComposer {
   -draft: UnResolutionDraft
+  +selectResolutionType(policy|replacement|repeal)
   +renderBasics()
   +renderClauseBoard()
+  +renderTransitionTargetPicker()
   +renderRulePreview()
   +submitResolutionDraft()
 }
 
 class UnResolutionBasics {
   +renderTitleAndProposer()
-  +renderTargetScope()
+  +renderTargetScopeOrTransitionTarget()
   +renderDescription()
 }
 
@@ -482,7 +484,7 @@ class UnResolutionSummary {
 
 class UnResolutionArchive {
   +renderDecidedResolutions()
-  +confirmRevocation(resolution)
+  +renderReplacementAndRepealRelationships()
 }
 
 class UnComplianceTab {
@@ -689,7 +691,6 @@ class SimulationUnApi {
   +createSimulationUnResolution(simulationId, payload)
   +voteSimulationUnResolution(simulationId, resolutionId, payload)
   +closeSimulationUnResolution(simulationId, resolutionId)
-  +revokeSimulationUnResolution(simulationId, resolutionId)
   +createSimulationUnTransfer(simulationId, payload)
   +createSimulationUnImfLoan(simulationId, payload)
   +createSimulationUnArmy(simulationId, payload)
@@ -797,7 +798,6 @@ class SimulationUnController {
   +createUnResolutionController(req, res)
   +voteUnResolutionController(req, res)
   +closeUnResolutionController(req, res)
-  +revokeUnResolutionController(req, res)
   +createUnBudgetTransferController(req, res)
   +createUnImfLoanController(req, res)
   +createUnArmyController(req, res)
@@ -922,7 +922,6 @@ class SimulationUnService {
   +createUnResolutionRecord(simulationIdValue, payload)
   +voteUnResolutionRecord(simulationIdValue, resolutionIdValue, payload)
   +closeUnResolutionRecord(simulationIdValue, resolutionIdValue)
-  +revokeUnResolutionRecord(simulationIdValue, resolutionIdValue)
   +createUnBudgetTransferRecord(simulationIdValue, payload)
   +createUnImfLoanRecord(simulationIdValue, payload)
   +createUnArmyRecord(simulationIdValue, payload)
@@ -1229,13 +1228,20 @@ class SimulationUnResolutionRepository {
   +createUnResolution(simulationId, payload)
   +voteUnResolution(simulationId, resolutionId, payload)
   +closeUnResolutionVoting(simulationId, resolutionId)
-  +revokeUnResolution(simulationId, resolutionId)
 }
 
 class SimulationUnResolutionDecisionRepository {
   +findUnResolution(simulationId, resolutionId)
   +ensurePendingUnResolution(resolutionRow)
   +finalizeUnResolution(simulationId, resolutionId, outcome, timelineRow)
+}
+
+class SimulationUnResolutionLifecycleRepository {
+  +ensureResolutionCanBeSuperseded(simulationId, resolutionId, transitionResolutionId)
+  +applyAdoptedResolutionEffect(simulationId, resolutionId, timelineRow)
+  -ensureNoActiveImfLoan(simulationId, resolutionId)
+  -ensureNoOtherPendingTransition(simulationId, resolutionId, transitionResolutionId)
+  -markTargetResolutionRevoked(simulationId, targetResolutionId, transitionResolutionId, timelineRow)
 }
 
 class SimulationUnBudgetRepository {
@@ -1285,7 +1291,7 @@ class SimulationUnComplianceRepository {
 }
 
 class SimulationUnPolicyReadRepository {
-  +listEnforceableUnResolutionRows(simulationId)
+  +listEnforceableUnResolutionRows(simulationId): policy + adopted + !revoked + hasRules
   +filterResolutionRowsForState(resolutionRows, stateId)
   +resolveUnPolicyForMemberState(simulationId, stateId)
   +resolveUnPurchaseRestrictionForState(simulationId, stateId, marketCategory)
@@ -1392,6 +1398,7 @@ class MarketWeaponModalUi {
 
 class SimulationUnRuleUi {
   +createDefaultResolutionDraft()
+  +setResolutionType(draft, type)
   +toggleClauseType(draft, kind, ruleType)
   +setClauseValue(draft, kind, ruleType, value)
   +buildResolutionRulesPayload(draft)
@@ -1440,7 +1447,6 @@ class UseSimulationUnActions {
   +createResolution(draft)
   +voteResolution(resolutionId, voterStateId, vote)
   +closeResolutionVote(resolutionId)
-  +revokeResolution(resolutionId)
   +createTransfer(draft)
   +createArmy(draft)
   +createImfLoan(draft)
@@ -1654,7 +1660,6 @@ UnResolutionComposer --> UnRuleList
 UnClauseGroup --> UnCategorySelectGrid
 UnClauseGroup --> UnCategoryAmountGrid
 UnResolutionSummary --> UnRuleList
-UnResolutionArchive --> UnConfirmAction
 UnMembersTable --> UnConfirmAction
 UnResolutionArchive --> UnResolutionSummary
 UnComplianceTab --> UnComplianceCard
@@ -1761,6 +1766,8 @@ SimulationUnMembershipRepository --> SimulationUnMembershipExitRepository
 SimulationUnMembershipRepository --> SimulationUnVoteTallyRepository
 SimulationUnMembershipExitRepository --> SimulationUnPendingVoteRefreshRepository
 SimulationUnResolutionRepository --> SimulationUnResolutionDecisionRepository
+SimulationUnResolutionDecisionRepository --> SimulationUnResolutionLifecycleRepository
+SimulationUnResolutionRepository --> SimulationUnResolutionLifecycleRepository
 SimulationUnResolutionRepository --> SimulationUnVoteTallyRepository
 SimulationUnPendingVoteRefreshRepository --> SimulationUnVoteTallyRepository
 SimulationUnBudgetRepository --> SimulationUnTreasuryRepository
@@ -1878,6 +1885,7 @@ SimulationMarketReadRepository --> Database
 SimulationUnReadRepository --> Database
 SimulationUnMembershipRepository --> Database
 SimulationUnResolutionRepository --> Database
+SimulationUnResolutionLifecycleRepository --> Database
 SimulationUnBudgetRepository --> Database
 SimulationUnImfLoanRepository --> Database
 SimulationUnPolicyReadRepository --> Database

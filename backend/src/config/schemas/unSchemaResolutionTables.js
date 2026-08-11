@@ -8,6 +8,9 @@ async function ensureUnResolutionSchema(run) {
       description TEXT NOT NULL,
       proposer_state_id INTEGER NOT NULL,
       status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'adopted', 'rejected')),
+      resolution_type TEXT NOT NULL DEFAULT 'policy' CHECK (resolution_type IN ('policy', 'repeal')),
+      repeals_resolution_id INTEGER,
+      replaces_resolution_id INTEGER,
       target_scope TEXT NOT NULL DEFAULT 'global' CHECK (target_scope IN ('global', 'state')),
       target_state_id INTEGER,
       base_market_purchase_ban INTEGER NOT NULL DEFAULT 0 CHECK (base_market_purchase_ban IN (0, 1)),
@@ -29,10 +32,18 @@ async function ensureUnResolutionSchema(run) {
       created_month INTEGER,
       decided_year INTEGER,
       decided_month INTEGER,
+      is_revoked INTEGER NOT NULL DEFAULT 0 CHECK (is_revoked IN (0, 1)),
+      revoked_year INTEGER,
+      revoked_month INTEGER,
+      revoked_by_resolution_id INTEGER,
+      rules_version INTEGER NOT NULL DEFAULT 0,
       created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
       FOREIGN KEY (simulation_id) REFERENCES simulations(id) ON DELETE CASCADE,
       FOREIGN KEY (proposer_state_id) REFERENCES simulation_states(id) ON DELETE CASCADE,
       FOREIGN KEY (target_state_id) REFERENCES simulation_states(id) ON DELETE SET NULL,
+      FOREIGN KEY (repeals_resolution_id) REFERENCES simulation_un_resolutions(id) ON DELETE SET NULL,
+      FOREIGN KEY (replaces_resolution_id) REFERENCES simulation_un_resolutions(id) ON DELETE SET NULL,
+      FOREIGN KEY (revoked_by_resolution_id) REFERENCES simulation_un_resolutions(id) ON DELETE SET NULL,
       UNIQUE (simulation_id, resolution_number),
       CHECK (
         (target_scope = 'global' AND target_state_id IS NULL)
@@ -73,6 +84,10 @@ async function ensureUnResolutionRevocationSchema(run, all) {
     { name: 'is_revoked', definition: 'INTEGER NOT NULL DEFAULT 0 CHECK (is_revoked IN (0, 1))' },
     { name: 'revoked_year', definition: 'INTEGER' },
     { name: 'revoked_month', definition: 'INTEGER' },
+    { name: 'resolution_type', definition: "TEXT NOT NULL DEFAULT 'policy' CHECK (resolution_type IN ('policy', 'repeal'))" },
+    { name: 'repeals_resolution_id', definition: 'INTEGER REFERENCES simulation_un_resolutions(id) ON DELETE SET NULL' },
+    { name: 'replaces_resolution_id', definition: 'INTEGER REFERENCES simulation_un_resolutions(id) ON DELETE SET NULL' },
+    { name: 'revoked_by_resolution_id', definition: 'INTEGER REFERENCES simulation_un_resolutions(id) ON DELETE SET NULL' },
     { name: 'rules_version', definition: 'INTEGER NOT NULL DEFAULT 0' }
   ];
 
@@ -86,6 +101,32 @@ async function ensureUnResolutionRevocationSchema(run, all) {
       ADD COLUMN ${addedColumn.name} ${addedColumn.definition};
     `);
   }
+
+  await run(`
+    CREATE INDEX IF NOT EXISTS idx_un_resolutions_repeal_target
+    ON simulation_un_resolutions(simulation_id, repeals_resolution_id, status);
+  `);
+
+  await run(`
+    CREATE UNIQUE INDEX IF NOT EXISTS idx_un_resolutions_single_pending_repeal
+    ON simulation_un_resolutions(simulation_id, repeals_resolution_id)
+    WHERE resolution_type = 'repeal' AND status = 'pending';
+  `);
+
+  await run(`
+    CREATE INDEX IF NOT EXISTS idx_un_resolutions_replacement_target
+    ON simulation_un_resolutions(simulation_id, replaces_resolution_id, status);
+  `);
+
+  await run(`
+    CREATE UNIQUE INDEX IF NOT EXISTS idx_un_resolutions_single_pending_transition
+    ON simulation_un_resolutions(
+      simulation_id,
+      COALESCE(repeals_resolution_id, replaces_resolution_id)
+    )
+    WHERE status = 'pending'
+      AND (resolution_type = 'repeal' OR replaces_resolution_id IS NOT NULL);
+  `);
 }
 
 // Mere rezolucije se cuvaju kao pojedinacni redovi, tako da jedna rezolucija

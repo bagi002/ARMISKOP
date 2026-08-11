@@ -1,9 +1,20 @@
 import { all, run } from '../config/database.js';
+import { applyAdoptedResolutionEffect } from './simulationUnResolutionLifecycleRepository.js';
 
 async function findUnResolution(simulationId, resolutionId) {
   const [resolutionRow] = await all(
     `
-      SELECT id, resolution_number, title, status, is_revoked, target_scope, target_state_id
+      SELECT
+        id,
+        resolution_number,
+        title,
+        status,
+        resolution_type,
+        repeals_resolution_id,
+        replaces_resolution_id,
+        is_revoked,
+        target_scope,
+        target_state_id
       FROM simulation_un_resolutions
       WHERE simulation_id = ? AND id = ?;
     `,
@@ -24,6 +35,8 @@ function ensurePendingUnResolution(resolutionRow) {
 }
 
 async function finalizeUnResolution(simulationId, resolutionId, outcome, timelineRow) {
+  const status = outcome === 'accepted' ? 'adopted' : 'rejected';
+
   await run(
     `
       UPDATE simulation_un_resolutions
@@ -31,13 +44,17 @@ async function finalizeUnResolution(simulationId, resolutionId, outcome, timelin
       WHERE simulation_id = ? AND id = ?;
     `,
     [
-      outcome === 'accepted' ? 'adopted' : 'rejected',
+      status,
       timelineRow?.current_year === undefined ? null : Number(timelineRow.current_year),
       timelineRow?.current_month === undefined ? null : Number(timelineRow.current_month),
       simulationId,
       resolutionId
     ]
   );
+
+  if (status === 'adopted') {
+    await applyAdoptedResolutionEffect(simulationId, resolutionId, timelineRow);
+  }
 }
 
 export { ensurePendingUnResolution, finalizeUnResolution, findUnResolution };

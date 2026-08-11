@@ -18,9 +18,31 @@ async function ensureImfLoanRecipient(simulationId, stateId) {
 async function ensureAdoptedResolutionApproval(simulationId, resolutionId, targetStateId) {
   const [resolutionRow] = await all(
     `
-      SELECT id, status, is_revoked, target_scope, target_state_id
-      FROM simulation_un_resolutions
-      WHERE simulation_id = ? AND id = ?;
+      SELECT
+        res.id,
+        res.status,
+        res.resolution_type,
+        res.is_revoked,
+        res.target_scope,
+        res.target_state_id,
+        EXISTS (
+          SELECT 1
+          FROM simulation_un_resolution_rules rule
+          WHERE rule.simulation_id = res.simulation_id
+            AND rule.resolution_id = res.id
+        ) AS has_permanent_effects,
+        EXISTS (
+          SELECT 1
+          FROM simulation_un_resolutions transition
+          WHERE transition.simulation_id = res.simulation_id
+            AND transition.status = 'pending'
+            AND (
+              transition.repeals_resolution_id = res.id
+              OR transition.replaces_resolution_id = res.id
+            )
+        ) AS has_pending_transition
+      FROM simulation_un_resolutions res
+      WHERE res.simulation_id = ? AND res.id = ?;
     `,
     [simulationId, resolutionId]
   );
@@ -33,8 +55,16 @@ async function ensureAdoptedResolutionApproval(simulationId, resolutionId, targe
     throw new Error('MMF kredit moze biti odobren samo usvojenom UN rezolucijom.');
   }
 
+  if (resolutionRow.resolution_type !== 'policy' || Number(resolutionRow.has_permanent_effects ?? 0) !== 1) {
+    throw new Error('MMF kredit mora odobriti rezolucija sa trajnim merama koja je na snazi.');
+  }
+
   if (Number(resolutionRow.is_revoked ?? 0) === 1) {
     throw new Error('Rezolucija je stavljena van snage i ne moze odobriti MMF kredit.');
+  }
+
+  if (Number(resolutionRow.has_pending_transition ?? 0) === 1) {
+    throw new Error('MMF kredit se ne moze otvoriti dok je zamena ili ukidanje izabrane rezolucije na glasanju.');
   }
 
   if (resolutionRow.target_scope !== 'state' || Number(resolutionRow.target_state_id) !== Number(targetStateId)) {

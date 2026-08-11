@@ -21,6 +21,18 @@ function UnImfLoansPanel({ unOrganization, isBusy, onCreateImfLoan }) {
   const [draft, setDraft] = useState(createEmptyImfLoanDraft());
   const imfLoans = unOrganization.imfLoans ?? [];
   const usedResolutionIds = useMemo(() => new Set(imfLoans.map((loan) => Number(loan.resolutionId))), [imfLoans]);
+  const pendingTransitionTargetIds = useMemo(
+    () =>
+      new Set(
+        (unOrganization.resolutions ?? [])
+          .filter(
+            (resolution) =>
+              ['replacement', 'repeal'].includes(resolution.resolutionType) && resolution.status === 'pending'
+          )
+          .map((resolution) => Number(resolution.repealsResolutionId ?? resolution.replacesResolutionId))
+      ),
+    [unOrganization.resolutions]
+  );
   const availableResolutions = useMemo(() => {
     const targetStateId = Number(draft.toStateId);
 
@@ -33,9 +45,10 @@ function UnImfLoansPanel({ unOrganization, isBusy, onCreateImfLoan }) {
         resolution.isEnforced &&
         resolution.targetScope === 'state' &&
         Number(resolution.targetStateId) === targetStateId &&
-        !usedResolutionIds.has(Number(resolution.id))
+        !usedResolutionIds.has(Number(resolution.id)) &&
+        !pendingTransitionTargetIds.has(Number(resolution.id))
     );
-  }, [draft.toStateId, unOrganization.resolutions, usedResolutionIds]);
+  }, [draft.toStateId, pendingTransitionTargetIds, unOrganization.resolutions, usedResolutionIds]);
 
   const handleSubmit = async () => {
     const isSuccess = await onCreateImfLoan(draft);

@@ -631,7 +631,7 @@ Backend -> SimulationService: getSimulationRecordById(id)
 SimulationService -> UnReadRepository: getSimulationUnSnapshot(simulationId)
 UnReadRepository -> DB: SELECT UN organizacija + clanice + kompletna hronologija clanstva bez LIMIT-a + zahtevi + rezolucije + glasovi + transferi + MMF krediti
 UnReadRepository -> UnComplianceRepository: buildUnComplianceBoard(simulationId, clanice)
-UnComplianceRepository -> DB: SELECT vazece rezolucije (adopted + is_revoked = 0) + metrike clanica (teritorije, poeni vojski, kolicine po kategoriji)
+UnComplianceRepository -> DB: SELECT vazece trajne rezolucije (policy + adopted + is_revoked = 0 + postoje mere) + metrike clanica
 UnComplianceRepository -> TerritoryIncomePolicy: Bruto osnovica = 2 * teritorije; procena = osnovica * zbirni procenat / 100
 UnComplianceRepository --> UnReadRepository: Efektivna ogranicenja, zbir redovnih/dodatnih taksi, bruto osnovica, pragovi i prekrsaji sa nazivom rezolucije
 UnReadRepository --> SimulationService: UN snapshot (trezor iz budzeta UN entiteta + prag vecine + tabla nadzora)
@@ -674,14 +674,22 @@ UnService --> Backend: Azurirana simulacija
 Backend --> ApiClient: 200 OK + data
 ApiClient --> UnPage: Azurirana tabela clanica i hronologija
 
-User -> UnPage: U tabu "Rezolucije" sastavlja rezoluciju od mera (odmah / obaveze / sankcije)
-UnPage --> User: Limit kolicine se unosi zasebno za svaku kategoriju naoruzanja
-UnPage -> ApiClient: createSimulationUnResolution(simulationId, payload sa listom mera)
+User -> UnPage: U tabu "Rezolucije" bira novu trajnu rezoluciju, potpunu zamenu ili jednokratno ukidanje
+alt Trajna policy rezolucija
+  UnPage --> User: Sastavljanje mera (odmah / obaveze / sankcije); limit kolicine zasebno po kategoriji
+  UnPage -> ApiClient: createSimulationUnResolution(payload sa resolutionType=policy i listom mera)
+else Zamenska rezolucija
+  UnPage --> User: Izbor jedne vazece policy rezolucije + kompletan novi ciljni opseg i kompletan novi skup mera
+  UnPage -> ApiClient: createSimulationUnResolution(payload sa resolutionType=replacement, replacesResolutionId i listom mera)
+else Rezolucija o ukidanju
+  UnPage --> User: Izbor jedne usvojene, vazece policy rezolucije sa trajnim merama
+  UnPage -> ApiClient: createSimulationUnResolution(payload sa resolutionType=repeal i repealsResolutionId)
+end
 ApiClient -> Backend: POST /api/simulations/{id}/un/resolutions
 Backend -> UnService: createUnResolutionRecord(simulationId, payload)
-UnService -> UnRuleCatalog: normalizeUnRules(rules)
-UnRuleCatalog --> UnService: Validirane mere (restriction / limit / sanction)
-UnService -> DB: INSERT rezolucije + auto broj (od 1000) + INSERT mera + glas ZA predlagaca + eventualno automatsko usvajanje
+UnService -> UnRuleCatalog: Za policy/replacement normalizuj trajne mere; za repeal zabrani mere; za oba prelaza validiraj cilj
+UnRuleCatalog --> UnService: Validirana vrsta i sadrzaj rezolucije
+UnService -> DB: INSERT rezolucije + auto broj (od 1000) + opcioni INSERT mera + glas ZA predlagaca + eventualno automatsko usvajanje
 DB --> UnService: Potvrda upisa
 UnService --> Backend: Azurirana simulacija
 Backend --> ApiClient: 201 Created + data
@@ -693,21 +701,16 @@ ApiClient -> Backend: POST .../resolutions/{resolutionId}/votes ili .../close
 Backend -> UnService: voteUnResolutionRecord / closeUnResolutionRecord
 UnService -> UnVoteTallyRepository: writeUnVote + readUnVoteTally
 UnService -> DB: UPDATE statusa rezolucije (adopted/rejected) sa datumom odluke
+alt Usvojena rezolucija je replacement ili repeal
+  UnService -> DB: U istoj transakciji UPDATE cilja: is_revoked=1 + in-game datum + revoked_by_resolution_id
+else Odbijena zamena/ukidanje ili redovna policy rezolucija
+  UnService -> DB: Nema promene druge rezolucije
+end
 DB --> UnService: Potvrda odluke
 UnService --> Backend: Azurirana simulacija
 Backend --> ApiClient: 200 OK + data
-ApiClient --> UnPage: Rezolucija prelazi u arhivu sa oznakom "Na snazi" ili "Odbijena"
-
-User -> UnPage: U arhivi stavlja usvojenu rezoluciju van snage
-UnPage -> ApiClient: revokeSimulationUnResolution(simulationId, resolutionId)
-ApiClient -> Backend: POST /api/simulations/{id}/un/resolutions/{resolutionId}/revoke
-Backend -> UnService: revokeUnResolutionRecord(simulationId, resolutionId)
-UnService -> DB: VALIDACIJA (usvojena, nije vec van snage, nema aktivan MMF kredit) + UPDATE is_revoked = 1
-note right of UnPage: Potvrda akcije se trazi dvostepeno u samom UI-u
-DB --> UnService: Potvrda
-UnService --> Backend: Azurirana simulacija
-Backend --> ApiClient: 200 OK + data
-ApiClient --> UnPage: Rezolucija oznacena kao "Van snage" i vise se ne sprovodi
+ApiClient --> UnPage: Usvojena policy/replacement sa merama = "Na snazi"; repeal bez trajnih posledica = "Usvojena"; zamenjeni cilj = "Zamenjena"; ukinuti cilj = "Van snage"
+note right of UnPage: Arhiva prikazuje veze zamenjuje/zamenjena i ukida/ukinuta; direktan revoke ne postoji
 
 User -> UnPage: Otvara tab "Nadzor"
 UnPage --> User: Po clanici: zabrane, zbirna taksa i iznos iz bruto teritorijalnog prihoda, obaveze i prekrsaji sa brojem/nazivom rezolucije

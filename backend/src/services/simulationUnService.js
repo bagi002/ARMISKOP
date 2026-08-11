@@ -9,7 +9,6 @@ import {
 import {
   closeUnResolutionVoting,
   createUnResolution,
-  revokeUnResolution,
   voteUnResolution
 } from '../repositories/simulationUnResolutionRepository.js';
 import { normalizeVoteValue } from '../repositories/simulationUnSharedRepository.js';
@@ -65,12 +64,6 @@ async function closeUnResolutionRecord(simulationIdValue, resolutionIdValue) {
   const simulationId = parsePositiveInteger(simulationIdValue, 'ID simulacije');
   const resolutionId = parsePositiveInteger(resolutionIdValue, 'ID UN rezolucije');
   return closeUnResolutionVoting(simulationId, resolutionId);
-}
-
-async function revokeUnResolutionRecord(simulationIdValue, resolutionIdValue) {
-  const simulationId = parsePositiveInteger(simulationIdValue, 'ID simulacije');
-  const resolutionId = parsePositiveInteger(resolutionIdValue, 'ID UN rezolucije');
-  return revokeUnResolution(simulationId, resolutionId);
 }
 
 async function createUnBudgetTransferRecord(simulationIdValue, payload) {
@@ -130,7 +123,6 @@ export {
   createUnMembershipRequestRecord,
   createUnResolutionRecord,
   endUnMembershipRecord,
-  revokeUnResolutionRecord,
   voteUnMembershipRequestRecord,
   voteUnResolutionRecord
 };

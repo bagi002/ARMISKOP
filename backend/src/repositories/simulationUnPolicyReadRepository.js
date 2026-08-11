@@ -3,7 +3,9 @@ import { loadUnMemberMetricsForState } from './simulationUnMemberMetricsReposito
 import { buildUnPolicyForMember, createDefaultUnPolicy } from './simulationUnPolicyRules.js';
 import { mapUnResolutionRulesByResolutionId } from './simulationUnResolutionRuleRepository.js';
 
-// Sprovode se samo usvojene rezolucije koje nisu stavljene van snage.
+// Sprovode se samo usvojene trajne rezolucije koje nisu zamenjene ili ukinute
+// i zaista sadrze mere. Zamena se cuva kao policy sa vezom ka prethodnoj
+// rezoluciji, dok jednokratna repeal rezolucija nikada nije aktivna.
 async function listEnforceableUnResolutionRows(simulationId) {
   return all(
     `
@@ -11,7 +13,14 @@ async function listEnforceableUnResolutionRows(simulationId) {
       FROM simulation_un_resolutions
       WHERE simulation_id = ?
         AND status = 'adopted'
+        AND resolution_type = 'policy'
         AND is_revoked = 0
+        AND EXISTS (
+          SELECT 1
+          FROM simulation_un_resolution_rules rule
+          WHERE rule.simulation_id = simulation_un_resolutions.simulation_id
+            AND rule.resolution_id = simulation_un_resolutions.id
+        )
       ORDER BY resolution_number ASC, id ASC;
     `,
     [simulationId]

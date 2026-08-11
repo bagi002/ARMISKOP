@@ -8,7 +8,6 @@ import {
 import {
   closeSimulationUnResolution,
   createSimulationUnResolution,
-  revokeSimulationUnResolution,
   voteSimulationUnResolution
 } from '../api/simulationUnResolutionApi';
 import {
@@ -95,11 +94,6 @@ function useSimulationUnActions(simulationId, setSimulation) {
       runUnAction(
         () => closeSimulationUnResolution(simulationId, resolutionId),
         'Glasanje o rezoluciji je zatvoreno.'
-      ),
-    revokeResolution: (resolutionId) =>
-      runUnAction(
-        () => revokeSimulationUnResolution(simulationId, resolutionId),
-        'Rezolucija je stavljena van snage.'
       ),
     createTransfer: (draft) =>
       runUnAction(

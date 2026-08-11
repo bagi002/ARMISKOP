@@ -7,7 +7,6 @@ export {
 export {
   closeSimulationUnResolution,
   createSimulationUnResolution,
-  revokeSimulationUnResolution,
   voteSimulationUnResolution
 } from './simulationUnResolutionApi';
 export {

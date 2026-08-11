@@ -233,7 +233,8 @@ Kalibrisane skale kategorija naoruzanja:
     - istupanje clanice iz UN i iskljucenje clanice (iskljucenje samo uz vazecu rezoluciju ciljanu na tu clanicu)
     - hronologiju clanstva sa svim prijemima, odbijanjima, istupanjima i iskljucenjima
   - tab "Rezolucije":
-    - rezolucija se sastavlja od pojedinacnih mera: dodaje se samo ono sto je potrebno, jednim klikom po meri
+    - bira se nova rezolucija sa trajnim merama, potpuna zamena postojece rezolucije ili jednokratna rezolucija o ukidanju
+    - trajna rezolucija se sastavlja od pojedinacnih mera: dodaje se samo ono sto je potrebno, jednim klikom po meri
     - mere koje vaze odmah: embargo na market, zabrana kupovine po kategoriji, UN taksa u procentu bruto teritorijalnog prihoda sledeceg poteza
     - obaveze clanice: najvise poena vojske, najvise teritorija i najvise komada po kategoriji,
       gde se maksimum unosi zasebno za svaku kategoriju naoruzanja
@@ -241,7 +242,10 @@ Kalibrisane skale kategorija naoruzanja:
     - citljiv pregled svih mera pre slanja predloga
     - automatski broj rezolucije (od 1000, +1 po novoj) i automatski glas ZA predlagaca
     - glasanje kroz isti listic kao i za prijem clanica, sa rucnim zatvaranjem glasanja
-    - arhivu rezolucija sa statusima "Na snazi", "Odbijena" i "Van snage" i akcijom stavljanja van snage
+    - ukidanje postojece rezolucije iskljucivo predlogom nove rezolucije, izborom cilja i redovnim glasanjem; direktna akcija povlacenja ne postoji
+    - cilj se stavlja van snage tek kada rezolucija o ukidanju bude usvojena, uz trajnu vezu izmedju brojeva obe rezolucije
+    - potpuna zamena sadrzi kompletan novi skup mera; kada bude usvojena, nova rezolucija postaje "Na snazi", a prethodna istovremeno dobija status "Zamenjena" i prestaje da vazi
+    - arhivu sa statusima "Na snazi", "Usvojena", "Odbijena", "Zamenjena" i "Van snage": samo usvojene nezamenjene i neukinute rezolucije sa trajnim merama imaju status "Na snazi", dok usvojena odluka o ukidanju nema aktivan status
   - tab "Nadzor":
     - tablu sprovedbe koja za svaku clanicu prikazuje efektivne zabrane, zabranjene kategorije, zbirni procenat, bruto teritorijalnu osnovicu i iznos UN takse
     - sve obaveze iz rezolucija sa trenutnom vrednoscu clanice i jasno oznacenim prekrsajima uz broj i naziv rezolucije
@@ -254,7 +258,7 @@ Kalibrisane skale kategorija naoruzanja:
     - kreiranje UN vojski i brzi link ka detalju svake vojske
   - jedinstveno stanje trezora: trezor i budzet UN entiteta su uvek ista vrednost; SQLite trigger sinhronizuje ogledalo pri svakoj promeni budzeta, pa kupovina i modernizacija naoruzanja UN vojske trajno umanjuju trezor
   - sprovedbu rezolucija pri kupovini naoruzanja (blokada kupovine globalno ili po kategoriji za pogodjene clanice)
-  - dvostepenu potvrdu u samom interfejsu za opasne akcije (stavljanje van snage, istupanje, iskljucenje)
+  - dvostepenu potvrdu u samom interfejsu za istupanje i iskljucenje clanice; ukidanje rezolucije prolazi kroz skupstinsko glasanje
 - Prosiren sadrzajni kontejner (manji levi/desni prazni prostor u odnosu na prethodno stanje)
 - Zaglavlje aplikacije sa samo imenom igre (blago redizajnirano)
 - API endpoint za cuvanje simulacije i drzava u SQLite bazu
@@ -330,7 +334,6 @@ Kalibrisane skale kategorija naoruzanja:
 - `POST /api/simulations/:simulationId/un/resolutions` - kreiranje nove UN rezolucije
 - `POST /api/simulations/:simulationId/un/resolutions/:resolutionId/votes` - glas clanice o UN rezoluciji (`vote`: `yes`, `no` ili `none`)
 - `POST /api/simulations/:simulationId/un/resolutions/:resolutionId/close` - rucno zatvaranje glasanja o rezoluciji
-- `POST /api/simulations/:simulationId/un/resolutions/:resolutionId/revoke` - stavljanje usvojene rezolucije van snage
 - `POST /api/simulations/:simulationId/un/transfers` - transfer budzeta clanice ka UN trezoru
 - `POST /api/simulations/:simulationId/un/armies` - kreiranje UN vojske
 - `POST /api/simulations/:simulationId/un/imf-loans` - odobravanje MMF kredita iz UN trezora (uz usvojenu ciljanu rezoluciju)
@@ -577,6 +580,7 @@ Primer payload-a za `POST /api/simulations/:simulationId/un/resolutions`:
   "title": "Kontrola nabavke teskog naoruzanja",
   "description": "Ogranicava se arsenal clanica i uvodi izdvajanje za UN.",
   "proposerStateId": 4,
+  "resolutionType": "policy",
   "targetScope": "global",
   "targetStateId": null,
   "rules": [
@@ -590,6 +594,42 @@ Primer payload-a za `POST /api/simulations/:simulationId/un/resolutions`:
   ]
 }
 ```
+
+Primer predloga kojim se druga rezolucija ukida kroz redovno glasanje:
+
+```json
+{
+  "title": "Ukidanje rezolucije 1004",
+  "description": "Prethodne mere vise nisu potrebne.",
+  "proposerStateId": 4,
+  "resolutionType": "repeal",
+  "repealsResolutionId": 17,
+  "rules": []
+}
+```
+
+`repealsResolutionId` je interni ID usvojene rezolucije koja je na snazi, a ne njen prikazni broj.
+Rezolucija o ukidanju ne prima trajne mere. Ako bude usvojena, ciljna rezolucija se stavlja van snage u istoj transakciji; sama odluka ostaje `Usvojena`, ali nije aktivna.
+
+Primer predloga koji u celosti menja postojecu rezoluciju:
+
+```json
+{
+  "title": "Nova pravila kontrole naoruzanja",
+  "description": "Zamenjuje prethodne mere novim skupom pravila.",
+  "proposerStateId": 4,
+  "resolutionType": "replacement",
+  "replacesResolutionId": 17,
+  "targetScope": "global",
+  "targetStateId": null,
+  "rules": [
+    { "kind": "restriction", "type": "un_tax", "category": null, "amount": 4 },
+    { "kind": "limit", "type": "army_points_limit", "category": null, "amount": 6000 }
+  ]
+}
+```
+
+`replacesResolutionId` je interni ID rezolucije koja je trenutno na snazi. Mere se ne spajaju sa starim merama: payload mora sadrzati kompletan novi skup. Odbijeni predlog nema dejstvo, a usvojeni predlog u istoj transakciji aktivira novu rezoluciju i oznacava prethodnu kao `Zamenjena`.
 
 Vrste mera (`kind`): `restriction` (vazi odmah), `limit` (obaveza clanice) i `sanction`
 (aktivira se dok clanica krsi bilo koju obavezu iste rezolucije; zahteva bar jedan `limit`).
@@ -609,9 +649,9 @@ Primer payload-a za `POST /api/simulations/:simulationId/un/imf-loans`:
 ```
 
 ## Napomena
-- Izvrsen je staticki review requirements implementacije bez pokretanja build-a ili aplikacije.
-- Covek je vec postavio `REQ-SW-019`, `REQ-SW-029`, `REQ-SW-031`, `REQ-SW-040`, `REQ-SW-044` i `REQ-SW-045` na `Finished`; te odluke nisu menjane.
-- Nakon korekcija, `REQ-SW-017`, `REQ-SW-026`, `REQ-SW-027`, `REQ-SW-036`, `REQ-SW-038`, `REQ-SW-039`, `REQ-SW-041`, `REQ-SW-042`, `REQ-SW-043`, `REQ-SW-046`, `REQ-SW-047`, `REQ-SW-048` i `REQ-SW-049` ostaju `In Review` dok ih covek ne pregleda i postavi na `Finished`.
+- Izvrseni su staticki review i ciljani unit testovi requirements implementacije bez pokretanja build-a ili aplikacije.
+- Covek je vec postavio `REQ-SW-019`, `REQ-SW-031`, `REQ-SW-040` i `REQ-SW-045` na `Finished`; te odluke nisu menjane. `REQ-SW-029` i `REQ-SW-044` su vraceni na `In Review` jer direktno stavljanje rezolucije van snage vise ne postoji.
+- Nakon korekcija, `REQ-SW-017`, `REQ-SW-026`, `REQ-SW-027`, `REQ-SW-029`, `REQ-SW-036`, `REQ-SW-038`, `REQ-SW-039`, `REQ-SW-041`, `REQ-SW-042`, `REQ-SW-043`, `REQ-SW-044`, `REQ-SW-046`, `REQ-SW-047`, `REQ-SW-048`, `REQ-SW-049`, `REQ-SW-050`, `REQ-SW-051` i `REQ-SW-052` ostaju `In Review` dok ih covek ne pregleda i postavi na `Finished`.
 - Mere postojecih rezolucija se pri prvom pokretanju backend-a automatski prevode iz starog modela
   (osnovna ogranicenja + jedan uslov + dodatna ogranicenja) u novi model pojedinacnih mera.
 - Zbog jedinstvenog stanja trezora (`REQ-SW-042`), pri prvom pokretanju backend-a stanje UN trezora se poravnava prema budzetu UN entiteta, a zatim ga trigger odrzava uskladjenim pri svim promenama.

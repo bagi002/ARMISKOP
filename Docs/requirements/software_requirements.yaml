@@ -417,8 +417,11 @@
        UN taksa i novcana kazna; primenjuju se automatski dok clanica krsi bilo
        koju obavezu iz iste rezolucije i mogu se definisati samo uz bar jednu
        obavezu.
-    Rezolucija se numerise automatski od 1000, usvaja se sa 50% + 1 glas i moze
-    se staviti van snage, cime prestaje svako njeno dejstvo.
+    Rezolucija se numerise automatski od 1000 i usvaja se sa 50% + 1 glas.
+    Rezolucija sa trajnim merama moze prestati da vazi iskljucivo usvajanjem
+    nove rezolucije o ukidanju prema REQ-SW-051 ili nove rezolucije koja je u
+    celosti zamenjuje prema REQ-SW-052; direktno povlacenje bez glasanja nije
+    dozvoljeno.
     Rezolucije napravljene po starom modelu moraju se pri pokretanju backend-a
     automatski prevesti u novi model mera bez gubitka podataka.
     Unos rezolucije u UI mora biti sastavljanje mera: korisnik bira samo mere
@@ -440,7 +443,7 @@
 
 - id: REQ-SW-029
   name: Reimplementirana UN stranica u vizuelnom jeziku aplikacije
-  status: Finished
+  status: In Review
   refines: REQ-020
   description: >
     Stranicu /simulations/:simulationId/un reimplementirati od nule tako da
@@ -453,8 +456,10 @@
     2) segmentirani tabovi Skupstina / Rezolucije / Nadzor / Trezor,
     3) tab Skupstina: tabela aktivnih clanica sa akcijama, forma za prijem
        nove clanice, otvorena glasanja o prijemu i hronologija clanstva,
-    4) tab Rezolucije: forma za predlog rezolucije sa pravilima i uslovima,
-       glasanja u toku i arhiva sa akcijom stavljanja van snage,
+    4) tab Rezolucije: forma za predlog nove trajne rezolucije, potpune zamene
+       postojece rezolucije ili jednokratnog ukidanja druge rezolucije,
+       glasanja u toku i arhiva sa vezama izmedju nove i prethodne rezolucije,
+       bez direktne akcije stavljanja van snage,
     5) tab Nadzor: tabla sprovedbe rezolucija po clanicama,
     6) tab Trezor: stanje trezora, transferi, MMF krediti i UN vojske.
     Implementacija mora biti modularna (svaka komponenta ispod 200 linija) i
@@ -771,7 +776,10 @@
     rezolucije koja je prekrsena. Za clanice u prekrsaju mora se prikazati i
     aktivna novcana kazna. Ukupan broj prekrsaja mora biti prikazan u
     metrikama UN zaglavlja. Backend snapshot UN modula mora vracati ove
-    izracunate podatke kako UI ne bi ponavljao logiku sprovedbe.
+    izracunate podatke kako UI ne bi ponavljao logiku sprovedbe. Broj
+    rezolucija na snazi sme obuhvatiti samo usvojene, nezamenjene i neukinute
+    rezolucije koje imaju trajne mere; usvojene jednokratne rezolucije ne smeju
+    se prikazivati kao aktivne.
 
 - id: REQ-SW-042
   name: Integritet UN trezora
@@ -809,14 +817,17 @@
 
 - id: REQ-SW-044
   name: Potvrda opasnih UN akcija u korisnickom interfejsu
-  status: Finished
+  status: In Review
   refines: REQ-020
   description: >
-    Akcije koje se ne mogu lako poništiti (stavljanje rezolucije van snage,
-    istupanje i iskljucenje clanice) moraju traziti potvrdu u samom interfejsu
-    stranice, kroz dvostepenu potvrdu uz jasno pitanje i akcije
+    Akcije prestanka clanstva koje se ne mogu lako ponistiti (istupanje i
+    iskljucenje clanice) moraju traziti potvrdu u samom interfejsu stranice,
+    kroz dvostepenu potvrdu uz jasno pitanje i akcije
     "Potvrdi"/"Odustani". Sistemski confirm dijalog se ne sme koristiti, jer u
     ugradjenim pregledacima moze biti blokiran, pa akcija tiho izostane.
+    Rezolucija se ne stavlja van snage ovom vrstom direktne akcije, vec
+    redovnim predlogom i glasanjem o rezoluciji za ukidanje iz REQ-SW-051 ili
+    o rezoluciji koja je u celosti zamenjuje iz REQ-SW-052.
 
 - id: REQ-SW-045
   name: Prebacivanje naoruzanja izmedju vojski
@@ -939,3 +950,54 @@
     frontend i backend payload moraju zadrzati izvorno uneti naziv, pretraga
     ostaje neosetljiva na velika i mala slova, a nazivi holding grupa i vojski
     prikazuju se bez ove transformacije.
+
+- id: REQ-SW-051
+  name: Ukidanje UN rezolucije drugom rezolucijom i status prema trajnom dejstvu
+  status: In Review
+  refines: REQ-021
+  description: >
+    Usvojena UN rezolucija sa trajnim merama ne sme imati direktnu akciju niti
+    poseban API endpoint za stavljanje van snage. Korisnik mora predloziti novu
+    rezoluciju vrste "ukidanje", izabrati jednu konkretnu usvojenu i vazecu
+    rezoluciju sa trajnim merama i sprovesti redovno skupstinsko glasanje sa
+    pragom 50% + 1 glas. Tek kada rezolucija o ukidanju bude usvojena, ciljna
+    rezolucija se u istoj transakciji oznacava kao stavljena van snage, sa
+    in-game datumom i trajnom vezom ka broju rezolucije koja ju je ukinula.
+    Odbijena rezolucija o ukidanju ne menja ciljnu rezoluciju. Ne sme biti
+    moguce otvoriti vise paralelnih predloga za ukidanje iste rezolucije niti
+    ukidati vec zamenjenu ili ukinutu, odbijenu, jednokratnu ili rezoluciju bez
+    trajnih mera. Postojece ogranicenje da se rezolucija ne moze ukinuti dok je po njoj
+    aktivan MMF kredit ostaje na snazi, a novi MMF kredit se ne sme otvoriti
+    ako je ukidanje njegove rezolucije vec na glasanju.
+    Status "Na snazi" i metrika aktivnih rezolucija pripadaju samo usvojenim,
+    nezamenjenim i neukinutim rezolucijama koje sadrze trajne mere. Usvojena rezolucija o
+    ukidanju ima status "Usvojena", izvrsava jednokratno ukidanje cilja i ne
+    smatra se aktivnom jer sama nema trajne posledice. Arhiva mora prikazati
+    vezu u oba smera: koju rezoluciju jednokratna odluka ukida i kojom je
+    rezolucijom ranija trajna odluka stavljena van snage.
+
+- id: REQ-SW-052
+  name: Zamena postojece UN rezolucije novom rezolucijom
+  status: In Review
+  refines: REQ-021
+  description: >
+    Korisnik mora moci predloziti rezoluciju vrste "zamena" koja referencira
+    jednu konkretnu usvojenu, vazecu rezoluciju sa trajnim merama i istovremeno
+    definise kompletan novi ciljni opseg i kompletan novi skup trajnih mera.
+    Zamena ne menja staru rezoluciju dok je glasanje otvoreno i odbijena zamena
+    nema nikakvo dejstvo. Kada zamenska rezolucija dobije 50% + 1 glas, ona se
+    u istoj transakciji usvaja i postaje "Na snazi", dok prethodna rezolucija
+    prestaje da vazi sa istim in-game datumom i trajnom vezom ka rezoluciji koja
+    ju je zamenila. Mere stare i nove rezolucije ne smeju se spajati: od trenutka
+    usvajanja sprovodi se iskljucivo kompletan skup mera nove rezolucije.
+    Zameniti se moze samo rezolucija koja je trenutno na snazi; nije dozvoljeno
+    menjati odbijenu, vec zamenjenu ili ukinutu, jednokratnu ili rezoluciju bez trajnih mera.
+    Za istu ciljnu rezoluciju ne smeju paralelno postojati ni dva predloga
+    zamene niti kombinacija otvorenog predloga zamene i ukidanja. Postojece
+    ogranicenje aktivnog MMF kredita vazi i za zamenu: cilj se ne moze zameniti
+    dok je kredit po njemu aktivan, a novi kredit se ne sme otvoriti dok je
+    zamena ciljne rezolucije na glasanju.
+    Arhiva mora prikazati koju rezoluciju nova rezolucija zamenjuje i kojom je
+    rezolucijom prethodna prestala da vazi. Zamenska rezolucija ima trajne mere,
+    racuna se u metriku aktivnih rezolucija i ostaje "Na snazi" sve dok i sama
+    kasnije ne bude ukinuta ili zamenjena drugom rezolucijom.

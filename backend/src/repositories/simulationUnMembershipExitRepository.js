@@ -28,9 +28,16 @@ async function ensureExpulsionResolutionExists(simulationId, stateId) {
       FROM simulation_un_resolutions
       WHERE simulation_id = ?
         AND status = 'adopted'
+        AND resolution_type = 'policy'
         AND is_revoked = 0
         AND target_scope = 'state'
         AND target_state_id = ?
+        AND EXISTS (
+          SELECT 1
+          FROM simulation_un_resolution_rules rule
+          WHERE rule.simulation_id = simulation_un_resolutions.simulation_id
+            AND rule.resolution_id = simulation_un_resolutions.id
+        )
       LIMIT 1;
     `,
     [simulationId, stateId]

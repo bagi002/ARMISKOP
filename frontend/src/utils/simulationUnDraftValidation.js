@@ -65,12 +65,20 @@ function validateResolutionDraft(draft) {
     return 'Predlagac rezolucije je obavezan.';
   }
 
-  if (draft.targetScope === 'state' && !draft.targetStateId) {
-    return 'Ciljna clanica je obavezna za rezoluciju usmerenu na jednu clanicu.';
-  }
-
   if (!draft.description?.trim()) {
     return 'Obrazlozenje rezolucije je obavezno.';
+  }
+
+  if (draft.resolutionType === 'repeal') {
+    return draft.repealsResolutionId ? '' : 'Izaberi vazecu rezoluciju koja se ukida.';
+  }
+
+  if (draft.resolutionType === 'replacement' && !draft.replacesResolutionId) {
+    return 'Izaberi vazecu rezoluciju koja se menja.';
+  }
+
+  if (draft.targetScope === 'state' && !draft.targetStateId) {
+    return 'Ciljna clanica je obavezna za rezoluciju usmerenu na jednu clanicu.';
   }
 
   let enabledClauseCount = 0;

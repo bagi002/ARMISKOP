@@ -1,6 +1,7 @@
 import { all, run } from '../config/database.js';
 import { findSimulationById } from './simulationRepository.js';
 import { finalizeUnResolution } from './simulationUnResolutionDecisionRepository.js';
+import { ensureResolutionCanBeSuperseded } from './simulationUnResolutionLifecycleRepository.js';
 import { insertUnResolutionRules } from './simulationUnResolutionRuleRepository.js';
 import {
   ensureActiveUnMember,
@@ -23,13 +24,16 @@ async function insertResolutionRecord(simulationId, payload, resolutionNumber, t
         description,
         proposer_state_id,
         status,
+        resolution_type,
+        repeals_resolution_id,
+        replaces_resolution_id,
         target_scope,
         target_state_id,
         created_year,
         created_month,
         rules_version
       )
-      VALUES (?, ?, ?, ?, ?, 'pending', ?, ?, ?, ?, 1);
+      VALUES (?, ?, ?, ?, ?, 'pending', ?, ?, ?, ?, ?, ?, ?, 1);
     `,
     [
       simulationId,
@@ -37,6 +41,9 @@ async function insertResolutionRecord(simulationId, payload, resolutionNumber, t
       payload.title,
       payload.description,
       payload.proposerStateId,
+      payload.storageResolutionType,
+      payload.repealsResolutionId,
+      payload.replacesResolutionId,
       payload.targetScope,
       payload.targetScope === 'state' ? payload.targetStateId : null,
       timelineRow?.current_year === undefined ? null : Number(timelineRow.current_year),
@@ -72,6 +79,12 @@ async function createUnResolution(simulationId, payload) {
   await run('BEGIN TRANSACTION;');
 
   try {
+    const supersededResolutionId = payload.repealsResolutionId ?? payload.replacesResolutionId;
+
+    if (supersededResolutionId) {
+      await ensureResolutionCanBeSuperseded(simulationId, supersededResolutionId);
+    }
+
     const resolutionId = await insertResolutionRecord(
       simulationId,
       payload,

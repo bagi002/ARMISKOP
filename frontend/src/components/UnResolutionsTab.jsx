@@ -14,6 +14,7 @@ function UnResolutionsTab({ unOrganization, isBusy, actions }) {
     <div className="un-tab-panel">
       <UnResolutionComposer
         memberStates={memberStates}
+        resolutions={unOrganization.resolutions}
         majorityThreshold={unOrganization.majorityThreshold}
         isBusy={isBusy}
         onCreateResolution={actions.createResolution}
@@ -72,11 +73,7 @@ function UnResolutionsTab({ unOrganization, isBusy, actions }) {
         )}
       </section>
 
-      <UnResolutionArchive
-        resolutions={decidedResolutions}
-        isBusy={isBusy}
-        onRevokeResolution={actions.revokeResolution}
-      />
+      <UnResolutionArchive resolutions={decidedResolutions} />
     </div>
   );
 }
