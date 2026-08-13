@@ -42,7 +42,8 @@ function useArmyWeaponPurchaseDraft(draft, simulation, army, groups) {
   const holdingDistributionDraft = useHoldingDistributionDraft(
     groups,
     selectedGroup?.type === 'holding' ? selectedGroup.id : null,
-    normalizedQuantity
+    normalizedQuantity,
+    selectedMarketWeapon?.category
   );
   const hasValidHoldingTarget = selectedGroup?.type !== 'holding' || holdingDistributionDraft.isValid;
   const canSubmit = Boolean(

@@ -316,14 +316,16 @@ User -> ArmyDetailsPage: Klik na karticu cvora u org-chart dijagramu
 ArmyDetailsPage --> User: Lokalna promena panela naoruzanja bez dodatnog API poziva (u jednom trenutku je prikazan detalj samo jednog cvora)
 ArmyDetailsPage --> User: Breadcrumb putanja, statistika cvora (ukupno/direktno/poeni/podcvorovi) i akcije nad izabranim cvorom
 ArmyDetailsPage --> User: Za holding i korenski cvor isti tip naoruzanja iz vise jedinica prikazuje se kao jedan zbirni red tabele
-ArmyDetailsPage -> ArmyDetailsPage: Agregacioni kljuc kanonizuje ATK/DEF/HELTH na 9 decimala i uklanja nevidljive floating-point ostatke
+ArmyDetailsPage -> ArmyDetailsPage: Za isti naziv/kategoriju/MOD grupise redove kada su sve ATK/DEF/HELTH vrednosti medjusobno unutar +/-5, a godine unutar +/-1
+ArmyDetailsPage --> User: Zbirni red susednih godina prikazuje opseg godina kupovine
 ArmyDetailsPage --> User: I u cvoru tipa jedinica semanticki identicni stackovi sa istim nazivom, karakteristikama, godinom i nivoom modernizacije prikazuju se kao jedan zbirni red
 ArmyDetailsPage --> User: U redu tipa prikazuju se poeni po jednoj jedinici i zbir poena tog tipa za posmatrani cvor (obe vrednosti zaokruzene na ceo broj)
 ArmyDetailsPage --> User: Akcije (Prebaci/U drugu vojsku/Modernizuj/Povuci) ostaju dostupne i na zbirnom redu (holding podstablo ili identicni stackovi iste jedinice)
 
 note over ArmyStructureService, DB
-  Svi upsert tokovi stackova porede ATK/DEF/HELTH/cenu na 9 decimala,
-  pa floating-point ostaci ne stvaraju nove fizicke duplikate u istoj grupi.
+  Svi upsert tokovi stackova porede ATK/DEF/HELTH/cenu na 8 decimala,
+  degradacija ponovo zaokruzuje rezultate, a inicijalizacija spaja zatecene
+  fizicke duplikate sabiranjem kolicine u najstariji zapis.
 end note
 
 User -> ArmyDetailsPage: Hover ili fokus kartice cvora u dijagramu
@@ -397,9 +399,13 @@ ApiClient --> ArmyDetailsPage: Azuriran prikaz
 
 User -> ArmyDetailsPage: Klik na "Kupi naoruzanje" (komandna traka) ili "Kupi u: {cvor}" (panel naoruzanja)
 ArmyDetailsPage -> ArmyWeaponModal: Otvaranje modala sa ciljnom grupom = izabrani cvor dijagrama (koren = default grupa "Rezerva")
-ArmyWeaponModal --> User: Prikaz raspolozivog budzeta drzave + ukupne cene + preostalog budzeta + default ravnomerne raspodele za holding cilj
+ArmyWeaponModal --> User: Prikaz raspolozivog budzeta drzave + ukupne cene + preostalog budzeta
 ArmyWeaponModal --> User: Prikazuje i tabelarni pregled filtrirane liste naoruzanja (naziv/cena/ATK/DEF/HELTH/godina) sa akcijom izbora
-User -> ArmyWeaponModal: Bira kategoriju, zatim sortiranje (default cena), pa naoruzanje iz filtrirane liste (dropdown ili tabela) + grupu + kolicinu i po potrebi rucno koriguje raspodelu po jedinicama holding podstabla
+ArmyWeaponModal --> User: Ciljne HOLDING GRUPE i JEDINICE prikazane u odvojenim sekcijama uz dubinu cvora
+User -> ArmyWeaponModal: Bira kategoriju, sortiranje (default cena), naoruzanje iz liste, cilj i kolicinu
+ArmyWeaponModal -> ArmyWeaponModal: Za holding cilj cita trenutno stanje izabrane kategorije i poene jedinica, pa formira ravnomeran nacrt
+ArmyWeaponModal --> User: Sabloni ravnomerno / sve na 0 / izjednaci stanje / dodaj divizijama sa manje poena + rucni unos
+ArmyWeaponModal -> ArmyWeaponModal: Kontrola da holding ima jedinice i da zbir raspodele odgovara kolicini kupovine
 ArmyWeaponModal -> ArmyDetailsPage: Potvrda unosa
 ArmyDetailsPage -> ApiClient: createSimulationArmyWeaponStack(...)
 ApiClient -> Backend: POST /api/simulations/{id}/armies/{armyId}/weapon-stacks
@@ -418,7 +424,14 @@ ApiClient --> ArmyDetailsPage: Azuriran prikaz + osvezen budzet drzave
 
 User -> ArmyDetailsPage: Klik na "Prebaci" u redu tabele naoruzanja
 ArmyDetailsPage -> ArmyTransferModal: Otvaranje transfer modala
-User -> ArmyTransferModal: Bira ciljnu grupu i kolicinu; za holding cilj dobija podrazumevanu ravnomernu raspodelu i moze rucno korigovati jedinice
+ArmyTransferModal --> User: Izbor cilja u odvojenim sekcijama HOLDING GRUPE i JEDINICE, sa brojem opcija i dubinom cvora
+User -> ArmyTransferModal: Bira ciljnu grupu i kolicinu
+ArmyTransferModal -> ArmyTransferModal: Za holding cilj cita trenutno stanje iste kategorije po jedinici i formira ravnomeran nacrt
+ArmyTransferModal -> ArmyTransferModal: Razresava jedinice iz kojih se stvarno uzima trazena kolicina; ako pripadaju ciljnom holdingu inicijalizuje ih na 0
+ArmyTransferModal --> User: Prikaz postojece kolicine kategorije i poena jedinice + sabloni ravnomerno / sve na 0 / izjednaci stanje / dodaj divizijama sa manje poena + rucni unos
+ArmyTransferModal -> ArmyTransferModal: Sablon manje poena dodeljuje vise primeraka vecem manjku poena u odnosu na najjacu prijemnu jedinicu
+ArmyTransferModal --> User: Izvorna nula je oznacena, ali input ostaje promenljiv
+ArmyTransferModal -> ArmyTransferModal: Posle sablona/rucne izmene proverava da zbir raspodele odgovara kolicini transfera
 ArmyTransferModal -> ArmyDetailsPage: Potvrda transfera
 ArmyDetailsPage -> ApiClient: transferSimulationArmyWeaponStack(...)
 ApiClient -> Backend: POST /api/simulations/{id}/armies/{armyId}/weapon-stacks/{stackId}/transfer

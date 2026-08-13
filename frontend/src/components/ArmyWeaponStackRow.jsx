@@ -61,7 +61,7 @@ function ArmyWeaponStackRow({ stack, groupNameById, maxQuantity, onTransfer, onA
       <td className="is-numeric">
         <strong>{formatRoundedNumber(resolveStackTotalPoints(stack))}</strong>
       </td>
-      <td className="is-numeric">{resolvePurchaseYearLabel(stack.purchaseYear)}</td>
+      <td className="is-numeric">{stack.purchaseYearLabel ?? resolvePurchaseYearLabel(stack.purchaseYear)}</td>
       <td>
         {isActionable ? (
           <div className="army-table-actions armyv3-row-actions">

@@ -123,9 +123,21 @@ class UseArmyTreeDragAndDropHook {
 
 class UseHoldingDistributionDraftHook {
   +resolveDefaultEvenDistribution()
+  +resolveExistingCategoryQuantity(group, category)
+  +resolveDefaultRecipientUnitGroups(initialZeroGroupIds)
+  +initializeSendingGroupsAtZero(initialZeroGroupIds)
+  +applyDistributionTemplate(template)
   +updateUnitQuantity(groupId, quantity)
   +resetEvenDistribution()
   +buildPayloadDistribution()
+}
+
+class ArmyHoldingDistributionUiUtils {
+  +resolveUnitCategoryQuantity(group, category)
+  +createZeroDistributionPlan(unitGroups)
+  +createBalancedCategoryPlan(quantity, unitGroups, category)
+  +createLowPointsDistributionPlan(quantity, unitGroups)
+  +holdingDistributionTemplateOptions: DistributionTemplate[]
 }
 
 class SimulationArmyMutationHandlers {
@@ -198,13 +210,14 @@ class ArmyWeaponStackModal {
 class UseArmyWeaponPurchaseDraftHook {
   +resolveSelectedWeaponAndOwnerState()
   +resolveBudgetAndPurchaseCost()
-  +resolveTargetAndHoldingDistribution()
+  +resolveTargetAndHoldingDistribution(category)
   +resolveCanSubmit()
 }
 
 class ArmyWeaponMarketPicker {
   +renderCategoryAndSortSelectors()
-  +renderWeaponAndGroupSelectors()
+  +renderWeaponSelector()
+  +renderSeparatedHoldingAndUnitTargets()
   +renderFilteredMarketWeaponTable()
 }
 
@@ -220,8 +233,20 @@ class ArmyWeaponPurchaseCatalogUi {
 
 class ArmyWeaponTransferModal {
   +renderTransferForm()
+  +renderSeparatedHoldingAndUnitTargets()
   +renderHoldingDistributionEditor()
+  +renderExistingCategoryQuantityPerUnit()
   +submitTransferDraft()
+}
+
+class ArmyGroupTargetOptions {
+  +renderHoldingGroupOptions(groups)
+  +renderUnitGroupOptions(groups)
+}
+
+class ArmyWeaponTransferUiUtils {
+  +resolveAvailableTargetGroups(groups, stack)
+  +resolveSendingGroupIds(stack, requestedQuantity)
 }
 
 class ArmyWeaponArmyTransferModal {
@@ -263,11 +288,17 @@ class ArmyPurchaseDetailsPreview {
   +renderStateBudgetPurchaseSummary()
   +renderTargetGroupSummary()
   +renderHoldingDistributionEditor()
+  +renderExistingCategoryQuantityAndUnitPoints()
+  +renderDistributionTemplates()
 }
 
 class ArmyHoldingDistributionPreview {
   +renderDistributionPlan()
   +renderEditableDistributionPlan()
+  +renderExistingCategoryQuantity()
+  +renderUnitPoints()
+  +renderInitiallyZeroEditableSourceUnit()
+  +renderDistributionTemplates()
 }
 
 class ArmyWeaponRetireModal {
@@ -343,6 +374,10 @@ class HoldingWeaponDetailsUi {
   +resolveAggregatedDetailStacks(stacks)
   +resolveHoldingStackAggregationKey(stack)
   +resolveComparableStackNumber(value)
+  +areStackCharacteristicsWithinDisplayTolerance(leftStack, rightStack)
+  +areStackPurchaseYearsWithinDisplayTolerance(leftStack, rightStack)
+  +areStacksWithinDisplayTolerance(leftStack, rightStack)
+  +resolveAggregatedPurchaseYearLabel(sourceStacks)
   +resolveFiniteNumber(value)
   +buildHoldingDisplayStack(bucket, key)
 }
@@ -1107,6 +1142,17 @@ class SimulationArmyStructureWriteHelpers {
   +upsertWeaponStackInGroup(simulationId, armyId, groupId, stackSignature, quantity)
 }
 
+class ArmyWeaponStackMergeModel {
+  +STACK_MERGE_DECIMAL_PLACES: number = 8
+  +normalizeStackMergeNumber(value)
+  +resolveStackMergeIdentityKey(stack)
+  +resolveDuplicateStackMergePlan(stackRows)
+}
+
+class ArmyWeaponStackRepair {
+  +repairDuplicateArmyWeaponStacks(run, all)
+}
+
 class SimulationMarketRepository {
   +createSimulationMarketWeapon(simulationId, payload)
   +withdrawSimulationMarketWeapon(simulationId, marketWeaponId, reason)
@@ -1617,6 +1663,7 @@ ArmyWeaponStackModal --> ArmyWeaponMarketPicker
 ArmyWeaponStackModal --> ArmyWeaponPurchaseSummary
 ArmyWeaponMarketPicker --> ArmyWeaponPurchaseCatalogUi
 ArmyWeaponMarketPicker --> ArmyGroupNameUiUtils
+ArmyWeaponMarketPicker --> ArmyGroupTargetOptions
 ArmyWeaponPurchaseSummary --> ArmyPurchaseDetailsPreview
 ArmyPurchaseDetailsPreview --> ArmyGroupNameUiUtils
 SimulationArmyDetailsView --> ArmyWeaponTransferModal
@@ -1624,8 +1671,14 @@ SimulationArmyDetailsView --> ArmyWeaponModernizeModal
 SimulationArmyDetailsView --> ArmyWeaponRetireModal
 ArmyWeaponStackModal --> ArmyPurchaseDetailsPreview
 ArmyPurchaseDetailsPreview --> ArmyHoldingDistributionPreview
+UseArmyWeaponPurchaseDraftHook --> UseHoldingDistributionDraftHook
 ArmyWeaponTransferModal --> ArmyHoldingDistributionPreview
+ArmyWeaponTransferModal --> ArmyGroupTargetOptions
+ArmyWeaponTransferModal --> ArmyWeaponTransferUiUtils
 ArmyWeaponTransferModal --> ArmyGroupNameUiUtils
+ArmyGroupTargetOptions --> ArmyGroupNameUiUtils
+ArmyWeaponTransferModal --> UseHoldingDistributionDraftHook
+UseHoldingDistributionDraftHook --> ArmyHoldingDistributionUiUtils
 ArmyHoldingDistributionPreview --> ArmyGroupNameUiUtils
 SimulationArmyDetailsView --> ArmyWeaponArmyTransferModal
 SimulationArmyDetailsView --> ArmyGroupArmyTransferModal
@@ -1841,6 +1894,7 @@ SimulationService --> SimulationRepository
 SimulationService --> SimulationTurnRepository
 SimulationTurnRepository --> SimulationTurnMutationsRepository
 SimulationTurnMutationsRepository --> SimulationTurnDegradationRepository
+SimulationTurnDegradationRepository --> ArmyWeaponStackMergeModel
 SimulationTurnMutationsRepository --> SimulationTurnCreditMutationsRepository
 SimulationTurnMutationsRepository --> SimulationTurnUnImfLoanMutationsRepository
 SimulationTurnMutationsRepository --> SimulationUnTaxRepository
@@ -1897,6 +1951,8 @@ SimulationArmyStructureWeaponPurchaseRepository --> SimulationArmyStructureDistr
 SimulationArmyStructureWeaponPurchaseRepository --> SimulationArmyStructureSharedRepository
 SimulationArmyStructureWeaponPurchaseRepository --> SimulationUnPolicyReadRepository
 SimulationArmyStructureWeaponPurchaseRepository --> SimulationArmyStructureWriteHelpers
+SimulationArmyStructureWriteHelpers --> ArmyWeaponStackMergeModel
+ArmyWeaponStackRepair --> ArmyWeaponStackMergeModel
 SimulationArmyStructureGroupRepository --> SimulationArmyStructureReadRepository
 SimulationArmyStructureWeaponPurchaseRepository --> SimulationArmyStructureReadRepository
 SimulationArmyStructureWeaponMovementRepository --> SimulationArmyStructureDistributionRepository
@@ -1940,6 +1996,7 @@ SimulationUnResolutionReadRepository --> Database
 SimulationUnTreasuryReadRepository --> Database
 SimulationUnTreasuryRepository --> Database
 Database --> SimulationUnTreasuryRepository : trigger sinhronizuje ogledalo posle direktne promene UN budzeta
+Database --> ArmyWeaponStackRepair : inicijalno spajanje zatecenih fizickih duplikata
 SimulationUnVoteTallyRepository --> Database
 SimulationUnMemberMetricsRepository --> Database
 

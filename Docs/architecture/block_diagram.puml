@@ -28,8 +28,9 @@ node "Frontend (React SPA)" as Frontend {
   component "Army Group Modal\n(create + edit parent + brisanje pravila)" as ArmyGroupModal
   component "Army Group Convert Modal\n(jedinica -> holding: nove jedinice + raspodela naoruzanja, ili bez jedinica kada nema stackova; holding -> jedinica: upijanje podstabla uz potvrdu)" as ArmyGroupConvertModal
   component "Army Group Conversion UI Utility\n(nacrt novih jedinica + ravnomerna raspodela + kontrola nerasporedjene kolicine + payload konverzije)" as ArmyGroupConversionUiUtils
-  component "Army Weapon Modal\n(kupovina sa marketa + izbor kategorije + izbor sortiranja + filtrirana lista naoruzanja + pregled rezultata u tabeli + auto godina + prikaz budzeta drzave + default ravnomerna raspodela + rucna raspodela za holding)" as ArmyWeaponModal
-  component "Army Transfer Modal\n(prebacivanje stacka + default ravnomerna raspodela + rucna raspodela za holding)" as ArmyTransferModal
+  component "Army Weapon Modal\n(kupovina sa marketa + odvojeni holding/jedinica ciljevi + stanje kategorije/poena + sabloni i rucna raspodela za holding)" as ArmyWeaponModal
+  component "Army Transfer Modal\n(prebacivanje stacka + odvojeni holding/jedinica ciljevi + stanje kategorije i sabloni raspodele za holding)" as ArmyTransferModal
+  component "Army Group Target Options\n(deljene optgroup sekcije holding grupa i jedinica sa dubinom cvora za kupovinu i transfer)" as ArmyGroupTargetOptions
   component "Army Weapon Cross-Army Transfer Modal\n(prebacivanje naoruzanja u drugu vojsku: izbor vojske + grupe + kolicine + raspodela za holding cilj)" as ArmyWeaponCrossTransferModal
   component "Army Group Cross-Army Transfer Modal\n(prebacivanje grupe sa celim podstablom u drugu vojsku: izbor vojske + nadredjene holding grupe ili korena + pregled podstabla)" as ArmyGroupCrossTransferModal
   component "Army Transfer Target Picker\n(izbor ciljne vojske + dinamicki ucitana struktura njenih grupa)" as ArmyTransferTargetPicker
@@ -56,8 +57,11 @@ node "Frontend (React SPA)" as Frontend {
   component "UI Utilities\n(states sort + draft validacija + debt summary po drzavi)" as StatesUiUtils
   component "Army UI Utilities\n(army sort + draft validacija)" as ArmiesUiUtils
   component "Army Details UI Utilities\n(group/stack/transfer/modernize draft validacija + kontrola zbira rucne raspodele + budget precheck za objedinjenu modernizaciju)" as ArmyDetailsUiUtils
+  component "Holding Distribution UI Utility\n(stanje kategorije i poena po jedinici + sabloni nula/izjednacavanje/manje poena)" as HoldingDistributionUiUtils
+  component "Holding Distribution Draft Hook\n(ravnomeran nacrt + izvorne jedinice inicijalno 0 ali promenljive + sabloni/rucna izmena + kontrola zbira)" as HoldingDistributionDraftHook
+  component "Army Weapon Transfer UI Utility\n(dostupne mete + jedinice iz kojih se stvarno uzima trazena kolicina)" as ArmyWeaponTransferUiUtils
   component "Army Group Name UI Utility\n(jedinstven prezentacioni UPPERCASE za cvorove type=unit i type=holding uz ocuvan izvorni naziv)" as ArmyGroupNameUiUtils
-  component "Holding Weapon Details Utility\n(agregacija stackova u jedinici/holdingu/korenu + numericki kljuc kanonizovan na 9 decimala + ocuvani source stackovi)" as HoldingWeaponDetailsUi
+  component "Holding Weapon Details Utility\n(agregacija istog identiteta uz ATK/DEF/HELTH toleranciju +/-5 i godinu +/-1 + ocuvani source stackovi)" as HoldingWeaponDetailsUi
   component "Army Command Center UI Utility\n(indeks strukture + koren 'cela vojska' + breadcrumb + pretraga + pravila brisanja/drop mete + opseg stackova cvora)" as ArmyCommandCenterUiUtils
   component "Army Weapon Stack Presentation Utility\n(poeni po jedinici/ukupno + labela lokacije + godina kupovine + MOD pips + pretraga i sortiranje stackova + zbir kategorije)" as ArmyStackPresentationUiUtils
   component "Weapon Modernization Preset UI Utility\n(normalizacija naziva + filtriranje predloga po nazivu i nivou + podrazumevani naziv modernizacije)" as ModernizationPresetUiUtils
@@ -106,7 +110,9 @@ node "Backend (Node.js + Express)" as Backend {
   component "Simulation Army Structure Group Conversion Repository\n(jedinica <-> holding u jednoj transakciji)" as ArmyStructureGroupConversionRepository
   component "Simulation Army Structure Group Tree Utility\n(potomci cvora u strukturi vojske)" as ArmyStructureGroupTree
   component "Simulation Army Structure Weapon Repository" as ArmyStructureWeaponRepository
-  component "Simulation Army Structure Write Helpers\n(merge signature + poredjenje ATK/DEF/HELTH/cene kanonizovano na 9 decimala + upsert stacka)" as ArmyStructureWriteHelpers
+  component "Simulation Army Structure Write Helpers\n(merge signature + poredjenje ATK/DEF/HELTH/cene kanonizovano na 8 decimala + upsert stacka)" as ArmyStructureWriteHelpers
+  component "Army Weapon Stack Merge Model\n(zajednicka preciznost 8 decimala + identitet fizickog stacka)" as ArmyWeaponStackMergeModel
+  component "Army Weapon Stack Repair\n(spajanje zatecenih fizickih duplikata + zbir kolicine u najstarijem zapisu)" as ArmyWeaponStackRepair
   component "Simulation Army Structure Weapon Purchase Repository" as ArmyStructureWeaponPurchaseRepository
   component "Simulation Army Structure Weapon Movement Repository" as ArmyStructureWeaponMovementRepository
   component "Simulation Army Weapon Relocation Utility\n(zajednicko jezgro premestanja stacka: skidanje sa izvora + upis u ciljnu grupu/holding u jednoj transakciji)" as ArmyWeaponRelocation
@@ -208,7 +214,13 @@ ArmyDetailsPage --> ArmyGroupCrossTransferModal : Transfer izabrane grupe sa pod
 ArmyWeaponCrossTransferModal --> ArmyTransferTargetPicker : Izbor ciljne vojske i ciljne grupe
 ArmyGroupCrossTransferModal --> ArmyTransferTargetPicker : Izbor ciljne vojske i nadredjene holding grupe
 ArmyWeaponModal --> ArmyGroupNameUiUtils : Ciljna jedinica i pregled raspodele
+ArmyWeaponModal --> ArmyGroupTargetOptions : Odvojene holding i jedinica opcije
+ArmyWeaponModal --> HoldingDistributionDraftHook : Nacrt + sabloni kupovine za holding cilj
 ArmyTransferModal --> ArmyGroupNameUiUtils : Izvor, cilj i pregled raspodele
+ArmyTransferModal --> ArmyGroupTargetOptions : Odvojene holding i jedinica opcije
+ArmyTransferModal --> ArmyWeaponTransferUiUtils : Dostupne mete + izvorne jedinice za izabranu kolicinu
+ArmyTransferModal --> HoldingDistributionDraftHook : Nacrt raspodele za izabrani holding cilj
+HoldingDistributionDraftHook --> HoldingDistributionUiUtils : Postojece stanje kategorije/poena + plan sablona bez izvornih jedinica
 ArmyWeaponCrossTransferModal --> ArmyGroupNameUiUtils : Ciljna jedinica i raspodela
 ArmyGroupCrossTransferModal --> ArmyGroupNameUiUtils : Izvorna jedinica i izbor cilja
 ArmyWeaponCrossTransferModal --> ArmyTransferTargetsHook : Lista vojski + struktura ciljne vojske
@@ -386,6 +398,7 @@ ArmyWeaponMapper --> ArmyStructureReadRepository : Normalizovani stackovi
 SimulationRepository --> DB : INSERT/DELETE simulations + states + confederation_members + state_budget_transfers + market_weapons (source/family/version) + market_bot_settings (last release) + market_bot_learned_weapons + armies + army_weapon_stacks + UN tabele + UN IMF tabele
 TurnMutationsRepository --> DB : UPDATE bruto prihoda (2*teritorije) + transfer ka konfederaciji + obrada kreditnih rata + UN doprinos nad izvornom bruto osnovicom + MMF otplate
 TurnDegradationRepository --> DB : UPDATE army stackova i market (performanse + cena) po starosnim opsezima na svakom potezu
+TurnDegradationRepository --> ArmyWeaponStackMergeModel : Kanonska preciznost ROUND rezultata army degradacije
 TurnCreditMutationsRepository --> DB : SELECT aktivnih kredita + UPDATE budzeta duznika/poverioca + azuriranje statusa kredita
 TurnUnImfLoanMutationsRepository --> DB : SELECT aktivnih MMF kredita + UPDATE budzeta duznika + UPDATE UN treasury + INSERT rate + azuriranje statusa
 TurnRepository --> DB : UPDATE simulations(current_year/current_month)
@@ -396,6 +409,9 @@ StateSharedRepository --> DB : SELECT simulacija/drzava/clanica + provere vojski
 ArmyRepository --> DB : INSERT armies + INSERT default unit group "Rezerva" + SELECT army groups
 ArmyStructureSharedRepository --> DB : SELECT simulacija/vojska/grupa/stack/market
 ArmyStructureWriteHelpers --> DB : SELECT po kanonskoj numerickoj preciznosti + UPDATE kolicine ili INSERT stacka
+ArmyStructureWriteHelpers --> ArmyWeaponStackMergeModel : Normalizacija potpisa i zajednicka preciznost
+ArmyWeaponStackRepair --> DB : SELECT svih stackova + transakcioni UPDATE kolicine/kanonskih vrednosti + DELETE duplikata
+ArmyWeaponStackRepair --> ArmyWeaponStackMergeModel : Grupisanje fizickih duplikata prema istom identitetu
 ArmyStructureGroupRepository --> DB : INSERT/UPDATE army_groups + SELECT army details
 ArmyStructureWeaponPurchaseRepository --> DB : INSERT/UPDATE stackova (ili raspodela po jedinicama) + validacija rucne raspodele + UPDATE state budget + market sold_copies + SELECT army details
 ArmyStructureWeaponMovementRepository --> DB : UPDATE/DELETE source stack + INSERT/UPDATE target stack ili raspodela po jedinicama + validacija rucne raspodele + SELECT army details

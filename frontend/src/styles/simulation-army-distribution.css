@@ -1,0 +1,45 @@
+.army-distribution-templates {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.army-distribution-templates > span {
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04rem;
+  text-transform: uppercase;
+}
+
+.army-distribution-templates .button {
+  padding: 0.32rem 0.5rem;
+  font-size: 0.76rem;
+}
+
+.army-distribution-unit-info {
+  display: grid;
+  gap: 0.12rem;
+}
+
+.army-distribution-unit-info small {
+  color: var(--text-secondary);
+  font-size: 0.74rem;
+}
+
+.army-distribution-unit-info small strong {
+  color: #b8d9c6;
+}
+
+.army-distribution-unit-info .army-distribution-initial-zero {
+  color: #e6b36f;
+  font-weight: 700;
+}
+
+@media (max-width: 760px) {
+  .army-distribution-templates {
+    justify-content: flex-start;
+  }
+}

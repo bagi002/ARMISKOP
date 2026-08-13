@@ -15,6 +15,7 @@
 @import './simulation-army-nodes.css';
 @import './simulation-army-detail-head.css';
 @import './simulation-army-weapons.css';
+@import './simulation-army-distribution.css';
 @import './simulation-army-stack-table.css';
 @import './simulation-army-conversion.css';
 @import './simulation-army-cross-transfer.css';

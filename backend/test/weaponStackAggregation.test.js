@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { resolveDuplicateStackMergePlan } from '../src/models/armyWeaponStackMergeModel.js';
 import { resolveStackMergeSignature } from '../src/repositories/simulationArmyStructureWriteHelpers.js';
 import { resolveAggregatedDetailStacks } from '../../frontend/src/utils/holdingWeaponDetailsUi.js';
 
@@ -22,10 +23,18 @@ test('objedinjuje stackove koji se razlikuju samo po floating-point ostatku', ()
   const almostIdenticalStack = {
     ...baseStack,
     id: 733,
-    attack: 6.527302180313646
+    attack: 57.566814144,
+    defense: 63.323495558,
+    health: 96.712247762
+  };
+  const stackWithDifferentCalculationPath = {
+    ...baseStack,
+    attack: 57.5668141446,
+    defense: 63.32349555924999,
+    health: 96.7122477627
   };
 
-  const aggregatedStacks = resolveAggregatedDetailStacks([baseStack, almostIdenticalStack]);
+  const aggregatedStacks = resolveAggregatedDetailStacks([stackWithDifferentCalculationPath, almostIdenticalStack]);
   const [aggregatedStack] = aggregatedStacks;
 
   assert.equal(aggregatedStacks.length, 1);
@@ -38,10 +47,37 @@ test('ne objedinjuje stackove sa stvarno razlicitim karakteristikama', () => {
   const differentStack = {
     ...baseStack,
     id: 734,
-    attack: baseStack.attack + 0.00001
+    attack: baseStack.attack + 5.01
   };
 
   assert.equal(resolveAggregatedDetailStacks([baseStack, differentStack]).length, 2);
+});
+
+test('u prikazu objedinjuje stackove kada su karakteristike unutar plus-minus 5 i godina unutar plus-minus 1', () => {
+  const nearbyStack = {
+    ...baseStack,
+    id: 735,
+    attack: baseStack.attack + 5,
+    defense: baseStack.defense - 4.75,
+    health: baseStack.health + 2.5,
+    purchaseYear: baseStack.purchaseYear + 1
+  };
+
+  const [aggregatedStack] = resolveAggregatedDetailStacks([baseStack, nearbyStack]);
+
+  assert.equal(aggregatedStack.quantity, 20);
+  assert.equal(aggregatedStack.sourceStacks.length, 2);
+  assert.equal(aggregatedStack.purchaseYearLabel, '1953-1954');
+});
+
+test('u prikazu ne objedinjuje stackove kada se godina razlikuje za vise od 1', () => {
+  const laterStack = {
+    ...baseStack,
+    id: 736,
+    purchaseYear: baseStack.purchaseYear + 2
+  };
+
+  assert.equal(resolveAggregatedDetailStacks([baseStack, laterStack]).length, 2);
 });
 
 test('backend merge potpis koristi istu kanonsku numericku preciznost', () => {
@@ -58,7 +94,35 @@ test('backend merge potpis koristi istu kanonsku numericku preciznost', () => {
   });
 
   assert.deepEqual(
-    resolveStackMergeSignature(createRow(6.527302180313645)),
-    resolveStackMergeSignature(createRow(6.527302180313646))
+    resolveStackMergeSignature(createRow(57.5668141446)),
+    resolveStackMergeSignature(createRow(57.566814144))
   );
+});
+
+test('plan popravke sabira kolicinu u najstariji fizicki stack', () => {
+  const createStoredRow = (id, quantity, attack) => ({
+    id,
+    simulation_id: 9,
+    army_id: 25,
+    group_id: 162,
+    market_weapon_id: 182,
+    name: 'Serman B',
+    category: 'tanks',
+    attack,
+    defense: 63.32349555924999,
+    health: 96.7122477627,
+    price: 9288.939179471,
+    quantity,
+    purchase_year: 1955,
+    modernization_level: 3
+  });
+
+  const [repairItem] = resolveDuplicateStackMergePlan([
+    createStoredRow(1618, 20, 57.566814144),
+    createStoredRow(1615, 20, 57.5668141446)
+  ]);
+
+  assert.equal(repairItem.keeperId, 1615);
+  assert.deepEqual(repairItem.duplicateIds, [1618]);
+  assert.equal(repairItem.quantity, 40);
 });

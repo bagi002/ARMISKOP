@@ -1,4 +1,5 @@
 import { resolveArmyGroupDisplayName } from '../utils/armyGroupNameUi';
+import { formatRoundedNumber } from '../utils/displayNumber';
 
 function ArmyHoldingDistributionPreview({
   unitGroups,
@@ -8,6 +9,10 @@ function ArmyHoldingDistributionPreview({
   editable = false,
   onQuantityChange,
   onResetEvenDistribution,
+  distributionTemplates = [],
+  onApplyDistributionTemplate,
+  existingCategoryLabel,
+  showUnitPoints = false,
   totalAssignedQuantity,
   totalQuantity
 }) {
@@ -23,7 +28,22 @@ function ArmyHoldingDistributionPreview({
         <>
           <div className="army-distribution-header">
             <p>{introMessage}</p>
-            {editable && onResetEvenDistribution ? (
+            {editable && distributionTemplates.length > 0 && onApplyDistributionTemplate ? (
+              <div className="army-distribution-templates" aria-label="Sabloni raspodele">
+                <span>Sabloni:</span>
+                {distributionTemplates.map((template) => (
+                  <button
+                    key={template.value}
+                    type="button"
+                    className="button ghost"
+                    title={template.title}
+                    onClick={() => onApplyDistributionTemplate(template.value)}
+                  >
+                    {template.label}
+                  </button>
+                ))}
+              </div>
+            ) : editable && onResetEvenDistribution ? (
               <button type="button" className="button ghost" onClick={onResetEvenDistribution}>
                 Vrati ravnomerno
               </button>
@@ -32,7 +52,23 @@ function ArmyHoldingDistributionPreview({
           <ul className={editable ? 'army-distribution-list editable' : 'army-distribution-list'}>
             {distributionPlan.map((item) => (
               <li key={item.group.id} className="army-distribution-item">
-                <span>{resolveArmyGroupDisplayName(item.group)}</span>
+                <span className="army-distribution-unit-info">
+                  <span>{resolveArmyGroupDisplayName(item.group)}</span>
+                  {existingCategoryLabel ? (
+                    <small>
+                      Trenutno u kategoriji {existingCategoryLabel}:{' '}
+                      <strong>{Number(item.existingCategoryQuantity ?? 0).toLocaleString('sr-RS')}</strong>
+                    </small>
+                  ) : null}
+                  {showUnitPoints ? (
+                    <small>
+                      Poeni jedinice: <strong>{formatRoundedNumber(item.group.points ?? 0)}</strong>
+                    </small>
+                  ) : null}
+                  {item.isInitiallyZero ? (
+                    <small className="army-distribution-initial-zero">Izvor transfera — inicijalno 0, rucna izmena je dozvoljena</small>
+                  ) : null}
+                </span>
                 {editable ? (
                   <input
                     type="number"

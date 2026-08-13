@@ -109,7 +109,7 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   - u svakom redu prikazuje se i godina kupovine (ako nije dostupna: "N/A") i nivo modernizacije (MOD 0-3)
   - za holding i korenski cvor, isti tip naoruzanja iz vise jedinica prikazuje se kao jedan objedinjeni red sa zbirnom kolicinom
   - i u cvoru tipa jedinica stackovi sa identicnim nazivom, karakteristikama, godinom kupovine i nivoom modernizacije prikazuju se kao jedan objedinjeni red
-  - nevidljivi floating-point ostaci u ATK/DEF/HELTH vrednostima kanonizuju se na 9 decimala, pa semanticki identicni stackovi vise ne formiraju odvojene redove; isti kriterij backend koristi pri buducim upsert operacijama
+  - u prikazu se stackovi istog naziva, kategorije i nivoa modernizacije objedinjuju ako se svaka ATK/DEF/HELTH vrednost razlikuje najvise za 5, a godina kupovine je ista ili unutar +/-1; backend zadrzava strozi identitet kanonizovan na 8 decimala, ukljucujuci rezultate degradacije, i pri inicijalizaciji popravlja samo stvarne fizicke duplikate
   - akcije Prebaci/U drugu vojsku/Modernizuj/Povuci su dostupne i na tim objedinjenim redovima (primenjuju se na sve izvorne stackove)
   - svaki cvor ima akciju za promenu tipa: jedinica se moze pretvoriti u holding grupu, a holding grupa u jedinicu
   - pri pretvaranju jedinice u holding grupu otvara se modal u kome se definisu nove jedinice ispod tog cvora i rasporedjuje celokupno naoruzanje izvorne jedinice u njih (uz akciju "Ravnomerno rasporedi" i prikaz nerasporedjene kolicine); ako izvorna jedinica nema naoruzanje, moze se potvrditi i bez novih jedinica
@@ -119,9 +119,12 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   - budzet za kupovinu naoruzanja je budzet drzave kojoj vojska pripada
   - pri kupovini backend automatski skida cenu kupovine sa budzeta te drzave
   - modal kupovine prikazuje raspoloziv budzet drzave, ukupnu cenu i preostali novac
-  - ako je cilj kupovine holding grupa, podrazumevana raspodela je ravnomerna, ali se kolicina moze rucno podesavati po svakoj jedinici
+  - izbor cilja kupovine jasno razdvaja holding grupe od jedinica i zadrzava dubinu cvora u hijerarhiji
+  - ako je cilj kupovine holding grupa, uz svaku jedinicu prikazuju se postojeca kolicina izabrane kategorije i poeni, a raspodela podrzava sablone ravnomerno, sve na nulu, izjednaci stanje i dodaj divizijama sa manje poena; rucna korekcija ostaje dostupna
   - godina kupovine se postavlja automatski na backend-u
-  - prebacivanje naoruzanja izmedju grupa iste vojske (za holding cilj podrazumevano ide ravnomerna raspodela uz mogucnost rucne korekcije po jedinicama)
+  - prebacivanje naoruzanja izmedju grupa iste vojske, uz jasno odvojene holding grupe i jedinice u izboru cilja
+  - za holding cilj se uz svaku jedinicu prikazuje koliko naoruzanja iste kategorije vec ima i koliko poena jedinica poseduje, a raspodela podrzava sablone: ravnomerno, sve na nulu, izjednaci postojece stanje i dodaj divizijama sa manje poena; rucna korekcija ostaje dostupna
+  - jedinica koja salje naoruzanje inicijalno dobija 0 ako se nalazi unutar ciljnog holdinga, ali korisnik tu vrednost moze rucno promeniti uz obavezno poklapanje ukupnog zbira
   - klik na akciju "Prebaci" u redu konkretnog naoruzanja otvara modal za prebacivanje u drugu grupu iste vojske
   - klik na akciju "Modernizuj" u redu konkretnog naoruzanja otvara modal za modernizaciju stack-a
   - u modalu modernizacije korisnik bira naziv modernizovanog naoruzanja iz padajuce liste vec koriscenih modernizacija istog naoruzanja (npr. T-44 -> T-44 M) ili bira opciju "Novi naziv (rucni unos)"

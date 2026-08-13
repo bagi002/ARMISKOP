@@ -1,21 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import useHoldingDistributionDraft from '../hooks/useHoldingDistributionDraft';
 import ArmyHoldingDistributionPreview from './ArmyHoldingDistributionPreview';
+import ArmyGroupTargetOptions from './ArmyGroupTargetOptions';
 import { resolveArmyGroupDisplayName } from '../utils/armyGroupNameUi';
-
-function resolveAvailableTargetGroups(groups, stack) {
-  if (!stack) {
-    return [];
-  }
-
-  if (!stack.isHoldingAggregated) {
-    const sourceGroupId = Number(stack.groupId);
-    return groups.filter((group) => Number(group.id) !== sourceGroupId);
-  }
-
-  const sourceGroupIds = new Set((stack.sourceStacks ?? []).map((sourceStack) => Number(sourceStack.groupId)));
-  return groups.filter((group) => !sourceGroupIds.has(Number(group.id)));
-}
+import { holdingDistributionTemplateOptions } from '../utils/armyHoldingDistributionUi';
+import { resolveAvailableTargetGroups, resolveSendingGroupIds } from '../utils/armyWeaponTransferUi';
 
 function ArmyWeaponTransferModal({ isOpen, stack, groups, isSaving, errorMessage, onClose, onSubmit }) {
   const [targetGroupId, setTargetGroupId] = useState('');
@@ -50,10 +39,16 @@ function ArmyWeaponTransferModal({ isOpen, stack, groups, isSaving, errorMessage
     const parsedQuantity = Number(quantity);
     return Number.isInteger(parsedQuantity) && parsedQuantity > 0 ? parsedQuantity : 0;
   }, [quantity]);
+  const sendingGroupIds = useMemo(
+    () => resolveSendingGroupIds(stack, normalizedQuantity),
+    [normalizedQuantity, stack]
+  );
   const holdingDistributionDraft = useHoldingDistributionDraft(
     groups,
     selectedTargetGroup?.type === 'holding' ? selectedTargetGroup.id : null,
-    normalizedQuantity
+    normalizedQuantity,
+    stack?.category,
+    sendingGroupIds
   );
   const hasValidHoldingTarget = selectedTargetGroup?.type === 'holding' ? holdingDistributionDraft.isValid : true;
 
@@ -105,11 +100,7 @@ function ArmyWeaponTransferModal({ isOpen, stack, groups, isSaving, errorMessage
               Ciljna grupa
               <select value={targetGroupId} onChange={(event) => setTargetGroupId(event.target.value)}>
                 <option value="">Izaberi ciljnu grupu</option>
-                {availableGroups.map((group) => (
-                  <option key={group.id} value={group.id}>
-                    {resolveArmyGroupDisplayName(group)} {group.type === 'holding' ? '(holding)' : '(jedinica)'}
-                  </option>
-                ))}
+                <ArmyGroupTargetOptions groups={availableGroups} />
               </select>
             </label>
 
@@ -126,9 +117,13 @@ function ArmyWeaponTransferModal({ isOpen, stack, groups, isSaving, errorMessage
               editable
               onQuantityChange={holdingDistributionDraft.updateUnitQuantity}
               onResetEvenDistribution={holdingDistributionDraft.resetEvenDistribution}
+              distributionTemplates={holdingDistributionTemplateOptions}
+              onApplyDistributionTemplate={holdingDistributionDraft.applyDistributionTemplate}
+              existingCategoryLabel={stack.categoryLabel ?? stack.category}
+              showUnitPoints
               totalAssignedQuantity={holdingDistributionDraft.totalAssignedQuantity}
               totalQuantity={normalizedQuantity}
-              introMessage={`Prebacivanje u holding podrazumevano se rasporedjuje ravnomerno kroz ${holdingDistributionDraft.unitGroups.length} jedinica u njegovom podstablu. Po potrebi izmeni kolicine po jedinicama:`}
+              introMessage={`Prebacivanje u holding inicijalno rasporedjuje kolicinu kroz ${holdingDistributionDraft.defaultRecipientUnitGroups.length} drugih jedinica. Jedinica koja salje pocinje sa 0, ali se svaka kolicina moze rucno izmeniti:`}
               emptyMessage="Izabrani holding nema nijednu jedinicu u podstablu. Izaberi jedinicu ili holding koji ima jedinice."
             />
           ) : null}

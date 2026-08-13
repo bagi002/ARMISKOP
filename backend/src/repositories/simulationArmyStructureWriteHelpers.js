@@ -1,16 +1,8 @@
 import { all, run } from '../config/database.js';
-
-const STACK_MERGE_DECIMAL_PLACES = 9;
-
-function normalizeStackMergeNumber(value) {
-  const numericValue = Number(value);
-
-  if (!Number.isFinite(numericValue)) {
-    return 0;
-  }
-
-  return Number(numericValue.toFixed(STACK_MERGE_DECIMAL_PLACES));
-}
+import {
+  STACK_MERGE_DECIMAL_PLACES,
+  normalizeStackMergeNumber
+} from '../models/armyWeaponStackMergeModel.js';
 
 function normalizeStackMergeSignature(stackSignature) {
   return {

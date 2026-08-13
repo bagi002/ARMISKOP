@@ -1,4 +1,5 @@
 import { ensureSimulationArmyWeaponStackSchema } from './armyWeaponStackSchema.js';
+import { repairDuplicateArmyWeaponStacks } from './armyWeaponStackRepair.js';
 import { ensureWeaponModernizationPresetSchema } from './weaponModernizationPresetSchema.js';
 
 async function ensureSimulationArmySchema(run, all) {
@@ -190,6 +191,7 @@ async function ensureArmySchema(run, all) {
   await ensureSimulationArmySchema(run, all);
   await ensureSimulationArmyGroupSchema(run, all);
   await ensureSimulationArmyWeaponStackSchema(run, all);
+  await repairDuplicateArmyWeaponStacks(run, all);
   await ensureWeaponModernizationPresetSchema(run);
 }
 

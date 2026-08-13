@@ -1,6 +1,7 @@
 import ArmyHoldingDistributionPreview from './ArmyHoldingDistributionPreview';
 import { formatRoundedCurrency, formatRoundedNumber } from '../utils/displayNumber';
 import { resolveArmyGroupDisplayName } from '../utils/armyGroupNameUi';
+import { holdingDistributionTemplateOptions } from '../utils/armyHoldingDistributionUi';
 
 function ArmyPurchaseDetailsPreview({
   selectedMarketWeapon,
@@ -54,9 +55,13 @@ function ArmyPurchaseDetailsPreview({
               editable
               onQuantityChange={holdingDistribution.onQuantityChange}
               onResetEvenDistribution={holdingDistribution.onResetEvenDistribution}
+              distributionTemplates={holdingDistributionTemplateOptions}
+              onApplyDistributionTemplate={holdingDistribution.onApplyDistributionTemplate}
+              existingCategoryLabel={selectedMarketWeapon.categoryLabel ?? selectedMarketWeapon.category}
+              showUnitPoints
               totalAssignedQuantity={holdingDistribution.totalAssignedQuantity}
               totalQuantity={holdingDistribution.totalQuantity}
-              introMessage={`Kupovina za holding podrazumevano ide ravnomerno kroz ${holdingDistribution.unitGroups.length} jedinica u podstablu. Po potrebi izmeni kolicine po jedinicama:`}
+              introMessage={`Kupovina za holding podrazumevano ide ravnomerno kroz ${holdingDistribution.unitGroups.length} jedinica. Izaberi sablon ili rucno izmeni kolicine:`}
               emptyMessage="Izabrani holding nema nijednu jedinicu u podstablu. Kreiraj jedinice ili izaberi drugu ciljnu grupu."
             />
           ) : null}

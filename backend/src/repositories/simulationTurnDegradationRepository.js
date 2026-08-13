@@ -1,4 +1,5 @@
 import { run } from '../config/database.js';
+import { STACK_MERGE_DECIMAL_PLACES } from '../models/armyWeaponStackMergeModel.js';
 
 const ARMY_STACK_AGE_UP_TO_10_TURN_DEGRADATION_FACTOR = 0.95;
 const ARMY_STACK_AGE_10_TO_20_TURN_DEGRADATION_FACTOR = 0.9;
@@ -12,30 +13,30 @@ async function applyArmyStackTurnDegradation(simulationId, referenceYear) {
     `
       UPDATE simulation_army_weapon_stacks
       SET
-        attack = attack * (
+        attack = ROUND(attack * (
           CASE
             WHEN purchase_year IS NULL THEN ?
             WHEN (? - purchase_year) > 20 THEN ?
             WHEN (? - purchase_year) > 10 THEN ?
             ELSE ?
           END
-        ),
-        defense = defense * (
+        ), ${STACK_MERGE_DECIMAL_PLACES}),
+        defense = ROUND(defense * (
           CASE
             WHEN purchase_year IS NULL THEN ?
             WHEN (? - purchase_year) > 20 THEN ?
             WHEN (? - purchase_year) > 10 THEN ?
             ELSE ?
           END
-        ),
-        health = health * (
+        ), ${STACK_MERGE_DECIMAL_PLACES}),
+        health = ROUND(health * (
           CASE
             WHEN purchase_year IS NULL THEN ?
             WHEN (? - purchase_year) > 20 THEN ?
             WHEN (? - purchase_year) > 10 THEN ?
             ELSE ?
           END
-        )
+        ), ${STACK_MERGE_DECIMAL_PLACES})
       WHERE simulation_id = ?;
     `,
     [

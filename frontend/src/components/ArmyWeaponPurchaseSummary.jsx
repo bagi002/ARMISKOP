@@ -30,6 +30,7 @@ function ArmyWeaponPurchaseSummary({
             plan: holdingDistributionDraft.distributionPlan,
             onQuantityChange: holdingDistributionDraft.updateUnitQuantity,
             onResetEvenDistribution: holdingDistributionDraft.resetEvenDistribution,
+            onApplyDistributionTemplate: holdingDistributionDraft.applyDistributionTemplate,
             totalAssignedQuantity: holdingDistributionDraft.totalAssignedQuantity,
             totalQuantity: normalizedQuantity
           }}

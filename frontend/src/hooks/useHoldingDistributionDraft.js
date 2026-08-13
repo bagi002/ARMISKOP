@@ -1,5 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
 import { resolveDescendantUnitGroups, resolveEvenDistributionPlan } from '../utils/armyWeaponTreeUi';
+import {
+  createBalancedCategoryPlan,
+  createLowPointsDistributionPlan,
+  createZeroDistributionPlan,
+  resolveUnitCategoryQuantity
+} from '../utils/armyHoldingDistributionUi';
 
 function resolveDraftByGroupId(unitGroups, distributionPlan) {
   const quantityByGroupId = {};
@@ -14,12 +20,22 @@ function resolveDraftByGroupId(unitGroups, distributionPlan) {
   return quantityByGroupId;
 }
 
-function useHoldingDistributionDraft(groups, holdingGroupId, totalQuantity) {
+function useHoldingDistributionDraft(
+  groups,
+  holdingGroupId,
+  totalQuantity,
+  weaponCategory = null,
+  initialZeroGroupIds = null
+) {
   const numericHoldingGroupId = Number(holdingGroupId);
   const parsedTotalQuantity = Number(totalQuantity);
   const normalizedTotalQuantity =
     Number.isInteger(parsedTotalQuantity) && parsedTotalQuantity > 0 ? parsedTotalQuantity : 0;
   const [draftByGroupId, setDraftByGroupId] = useState({});
+  const normalizedInitialZeroGroupIds = useMemo(
+    () => new Set(Array.from(initialZeroGroupIds ?? []).map(Number)),
+    [initialZeroGroupIds]
+  );
 
   const unitGroups = useMemo(() => {
     if (!Number.isInteger(numericHoldingGroupId) || numericHoldingGroupId <= 0) {
@@ -29,9 +45,14 @@ function useHoldingDistributionDraft(groups, holdingGroupId, totalQuantity) {
     return resolveDescendantUnitGroups(groups, numericHoldingGroupId);
   }, [groups, numericHoldingGroupId]);
 
+  const defaultRecipientUnitGroups = useMemo(
+    () => unitGroups.filter((group) => !normalizedInitialZeroGroupIds.has(Number(group.id))),
+    [normalizedInitialZeroGroupIds, unitGroups]
+  );
+
   const evenDistributionPlan = useMemo(
-    () => resolveEvenDistributionPlan(normalizedTotalQuantity, unitGroups),
-    [normalizedTotalQuantity, unitGroups]
+    () => resolveEvenDistributionPlan(normalizedTotalQuantity, defaultRecipientUnitGroups),
+    [defaultRecipientUnitGroups, normalizedTotalQuantity]
   );
 
   useEffect(() => {
@@ -40,11 +61,17 @@ function useHoldingDistributionDraft(groups, holdingGroupId, totalQuantity) {
 
   const distributionPlan = useMemo(
     () =>
-      unitGroups.map((group) => ({
-        group,
-        quantity: Number(draftByGroupId[Number(group.id)] ?? 0)
-      })),
-    [draftByGroupId, unitGroups]
+      unitGroups.map((group) => {
+        const isInitiallyZero = normalizedInitialZeroGroupIds.has(Number(group.id));
+
+        return {
+          group,
+          quantity: Number(draftByGroupId[Number(group.id)] ?? 0),
+          existingCategoryQuantity: resolveUnitCategoryQuantity(group, weaponCategory),
+          isInitiallyZero
+        };
+      }),
+    [draftByGroupId, normalizedInitialZeroGroupIds, unitGroups, weaponCategory]
   );
 
   const totalAssignedQuantity = useMemo(
@@ -71,6 +98,24 @@ function useHoldingDistributionDraft(groups, holdingGroupId, totalQuantity) {
     setDraftByGroupId(resolveDraftByGroupId(unitGroups, evenDistributionPlan));
   };
 
+  const applyDistributionTemplate = (template) => {
+    let templatePlan = evenDistributionPlan;
+
+    if (template === 'zero') {
+      templatePlan = createZeroDistributionPlan(unitGroups);
+    }
+
+    if (template === 'balance_category') {
+      templatePlan = createBalancedCategoryPlan(normalizedTotalQuantity, defaultRecipientUnitGroups, weaponCategory);
+    }
+
+    if (template === 'low_points') {
+      templatePlan = createLowPointsDistributionPlan(normalizedTotalQuantity, defaultRecipientUnitGroups);
+    }
+
+    setDraftByGroupId(resolveDraftByGroupId(unitGroups, templatePlan));
+  };
+
   const payloadDistribution = useMemo(
     () =>
       distributionPlan
@@ -83,6 +128,8 @@ function useHoldingDistributionDraft(groups, holdingGroupId, totalQuantity) {
   );
 
   return {
+    applyDistributionTemplate,
+    defaultRecipientUnitGroups,
     distributionPlan,
     hasMatchingTotal,
     isValid,

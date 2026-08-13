@@ -253,19 +253,25 @@
 
 - id: REQ-SW-018
   name: Raspodela naoruzanja pri kupovini i transferu ka holding grupama
-  status: Finished
+  status: In Review
   refines: REQ-013
   description: >
     Holding grupe ne smeju dobijati direktne stackove kroz kupovinu i transfer.
     Kada je cilj kupovine ili prebacivanja holding grupa, backend mora
     rekurzivno pronaci sve jedinice u podstablu te holding grupe i, ako korisnik
     ne unese rucnu raspodelu, primeniti ravnomernu raspodelu (razlika izmedju
-    jedinica moze biti najvise 1). UI kupovine i transfera mora prikazati
-    podrazumevanu ravnomernu raspodelu i omoguciti lako rucno podesavanje
-    kolicine po svakoj jedinici, uz validaciju da zbir raspodele bude jednak
-    ukupnoj kolicini. Backend mora odbiti operaciju ako holding nema nijednu
-    jedinicu, ako rucna raspodela sadrzi jedinice van holding podstabla ili ako
-    zbir rucne raspodele ne odgovara ukupnoj kolicini.
+    jedinica moze biti najvise 1). UI mora prikazati plan raspodele i omoguciti
+    lako rucno podesavanje kolicine po svakoj jedinici, uz validaciju da zbir
+    raspodele bude jednak ukupnoj kolicini; dodatna pravila transfera definise
+    REQ-SW-053. U modalu kupovine izbor ciljne grupe mora jasno razdvojiti
+    holding grupe od jedinica i ocuvati vizuelnu dubinu cvora. Kada je cilj
+    holding, uz svaku jedinicu mora prikazati trenutnu kolicinu izabrane
+    kategorije naoruzanja i poene jedinice, a pored rucnog unosa ponuditi
+    sablone: ravnomerno, sve na nulu, izjednacavanje postojece kolicine
+    kategorije i raspodelu divizijama sa manje poena proporcionalno njihovom
+    manjku u odnosu na najjacu jedinicu holdinga. Backend mora odbiti operaciju
+    ako holding nema nijednu jedinicu, ako rucna raspodela sadrzi jedinice van
+    holding podstabla ili ako zbir rucne raspodele ne odgovara ukupnoj kolicini.
 
 - id: REQ-SW-019
   name: Komandni slot za transfer izmedju vojski i modal transfera unutar vojske
@@ -710,13 +716,22 @@
     oznaku holding podstabla samo kada izvori dolaze iz vise jedinica) i
     napomenom naznaciti da je red objedinjen. Ostaci floating-point racunanja
     u ATK/DEF/HELTH vrednostima ne smeju razdvojiti semanticki identicne
-    stackove u vise redova. Frontend mora zato graditi agregacioni kljuc iz
-    numerickih karakteristika kanonizovanih na devet decimala, a zajednicki
-    backend upsert za kupovinu, prebacivanje,
+    stackove u vise redova. Frontend mora isti naziv, kategoriju i nivo
+    modernizacije prikazati kao jedan zbirni red kada se svaka od
+    ATK/DEF/HELTH karakteristika svih stackova u redu medjusobno razlikuje
+    najvise za 5, a godine kupovine su iste ili se medjusobno razlikuju najvise
+    za 1; zbirni red za susedne godine mora prikazati njihov opseg, a brojevi se
+    pre poredjenja kanonizuju na osam decimala.
+    Zajednicki backend upsert za kupovinu, prebacivanje,
     konverziju i modernizaciju mora istom preciznoscu porediti
     ATK/DEF/HELTH/cenu, kako se novi fizicki duplikati ne bi stvarali u istoj
-    grupi. Objedinjeni prikaz i dalje mora cuvati svaki izvorni stack i njegovu
-    cenu radi tacnog izvrsavanja svih akcija.
+    grupi. Degradacija na svakom potezu mora rezultate ponovo kanonizovati na
+    istu preciznost, jer razlicit redosled degradacije i modernizacije ne sme
+    proizvesti skrivena odstupanja. Inicijalizacija seme mora pronaci postojece
+    fizicke duplikate prema istom kljucu, sabrati njihove kolicine u najstariji
+    zapis i ukloniti suvisne redove. Objedinjeni prikaz i dalje mora cuvati
+    svaki stvarno razlicit izvorni stack i njegovu cenu radi tacnog izvrsavanja
+    svih akcija.
 
 - id: REQ-SW-039
   name: Pretvaranje jedinice u holding grupu i holding grupe u jedinicu
@@ -1013,3 +1028,29 @@
     rezolucijom prethodna prestala da vazi. Zamenska rezolucija ima trajne mere,
     racuna se u metriku aktivnih rezolucija i ostaje "Na snazi" sve dok i sama
     kasnije ne bude ukinuta ili zamenjena drugom rezolucijom.
+
+- id: REQ-SW-053
+  name: Pregledniji izbor cilja i sabloni raspodele transfera unutar vojske
+  status: In Review
+  refines: REQ-013
+  description: >
+    Modal za prebacivanje naoruzanja izmedju grupa iste vojske mora u izboru
+    cilja jasno razdvojiti holding grupe od jedinica, uz broj dostupnih ciljeva
+    po tipu i ocuvanu indikaciju dubine cvora u hijerarhiji. Kada je cilj
+    holding grupa, za svaku jedinicu njenog podstabla mora biti prikazana
+    trenutna kolicina naoruzanja iste kategorije kao naoruzanje koje se
+    prebacuje i trenutni broj poena jedinice. Pored rucnog unosa, korisniku
+    moraju biti dostupni sabloni:
+    ravnomerna raspodela, postavljanje svih kolicina na nulu, dopuna jedinica sa
+    najmanjom trenutnom kolicinom radi izjednacavanja kategorije i raspodela
+    jedinicama/divizijama sa manje poena, proporcionalno njihovom manjku poena
+    u odnosu na najjacu prijemnu jedinicu. Ako se jedinica koja salje
+    naoruzanje nalazi u podstablu ciljnog holdinga, njena inicijalna kolicina u
+    raspodeli mora biti nula; kod objedinjenog izvora isto pravilo vazi za sve
+    jedinice iz kojih se uzima deo trazene kolicine. Ove nulte vrednosti nisu
+    zakljucane: korisnik ih moze rucno promeniti, uz istu validaciju ukupnog
+    zbira. Automatski sabloni i dalje podrazumevano preskacu izvorne jedinice.
+    Svaki sablon menja samo lokalni nacrt raspodele, a potvrda transfera ostaje
+    onemogucena dok zbir pozitivnih kolicina nije jednak ukupnoj kolicini koja
+    se prebacuje. Backend ugovor i validacija holding raspodele ostaju
+    nepromenjeni.

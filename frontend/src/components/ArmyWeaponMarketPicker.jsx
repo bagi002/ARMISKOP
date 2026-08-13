@@ -1,7 +1,7 @@
 import { formatRoundedCurrency, formatRoundedNumber } from '../utils/displayNumber';
 import { marketWeaponCategoryOptions } from '../utils/simulationMarketUi';
 import { resolveWeaponListedYearLabel, weaponPurchaseSortOptions } from '../utils/armyWeaponPurchaseCatalogUi';
-import { resolveArmyGroupDisplayName } from '../utils/armyGroupNameUi';
+import ArmyGroupTargetOptions from './ArmyGroupTargetOptions';
 
 function ArmyWeaponMarketPicker({
   draft,
@@ -43,12 +43,8 @@ function ArmyWeaponMarketPicker({
         <label>
           Grupa/Jedinica
           <select value={draft.groupId ?? ''} onChange={(event) => onFieldChange('groupId', event.target.value)}>
-            <option value="">Izaberi grupu</option>
-            {groups.map((group) => (
-              <option key={group.id} value={group.id}>
-                {resolveArmyGroupDisplayName(group)} {group.type === 'holding' ? '(holding)' : '(jedinica)'}
-              </option>
-            ))}
+            <option value="">Izaberi holding grupu ili jedinicu</option>
+            <ArmyGroupTargetOptions groups={groups} />
           </select>
         </label>
         <label>
