@@ -372,4 +372,35 @@
     U svakom ratu mzoe biti vec broj bitaka tacnije moze biti od 0 do N bitaka
     Za svaki rat se prikazuju sve aktivne bitke i zavrsene bitke i to u odvojenim prikazima
     Prikazuju se i statistike gubitaka svake strane i to po svakoj kategoriji naoruzanja
-    Takodje se na osnovu statusa bitaka
+    Takodje se na osnovu statusa bitaka prikazuje is tanje rata ko vodi ako i trajnje sukoba
+    Prikazuje se godia i mjesec pocetka rata kao i koliko rat traje u mjesecima i godinama
+
+- id: REQ-028
+  name: Bitka
+  status: draft
+  description: >
+    Bitka je sukob izmedju dve ili vise drzava u okviru rata
+    Bitku zapocinje strana napadac i to tako sto bira koliko teritorije npada u  protivnickoj drzavi
+    Bira i takodje koje je njeno zaledje koliko teritorije je zaledje bitke sa njene strane
+    U zavisnosti od toga koliko svoje teritorije stavi u bitku zavisice koliko teritorija moze d anapda u toj bitci
+    Svaka strana mzoe u bitku dodavati svoje vojne jedinice iz svojih vosjki  (i to i jedinice i holding grupe)
+    Sve strane u bitci trpe gubitke u opremi i naoruzanju 
+    Takodje svaki potez pomjera se izd bitke tj obim teritorija u bitci za obje strane napdac moze uzimati teritorije 
+    ali ih i gubiti te promjene teritorije vide se samo u bitci a na same drzave odrazice se tek kadaa se bitka zavrsi
+    Bitka se moze zavrsiti na zahtjev napdaca i to kada je zauzeo bar 50% ciljane teriotije
+    Ili na zahtjev odbrane kada je odbrana u plusu sa teritorijama makar za 1 km kvadratni u odnosu na pocetak bitke 
+
+
+- id: REQ-029
+  name: Gubitci i racunice u bitkama
+  status: draft
+  description: >
+    Svaka strana u bitci trpi gubitke u naoruzanju
+    Isti ce se za obje strane racunati priblizno po sablonu Strana A gubi heltha = ATK B - DEF A
+    Sa tim da se onda helth rasporedjuje na konkretne tipove naourzanja koji s egube
+    recimo izgubljeno je 200 helt to znaci naprimer 1 avion od 100 i dva tenka od po 50
+    Treba forisarti d agubitci budu veci u manje kvalitetnom naoruzanju id a se gubici po jedinicama rasporedjuju proporcionalno naoruzanju koje jedinica ima
+    Svaka bitka se vodi i na kopnu i u vazduhu i tu je bitno utvrditi neka ogranicenja ATK tenka ne utice na avion
+    PVO ipak utice na avion , avion napda avion ali i tenk , helikoppter napda tenk ali ne avion ..
+    kroz SW requ algoritam treba detaljno razraditi 
+    Takodje drzava koja napravi vise ATK u zavisnosti koliko nadjaca drugu stranu zauzima neki proccenat teritorije protivnika

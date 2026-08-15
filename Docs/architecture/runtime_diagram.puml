@@ -1,5 +1,5 @@
 @startuml Runtime Diagram
-title ARMISKOP - Runtime Flow (Pocetna, Simulacije, Sledeci potez, Drzave/Konfederacije, Vojske, Brisanje vojske, Struktura vojske, Transfer izmedju vojski, Modernizacija, Vojni Market, AI Market Bot i reimplementirani UN)
+title ARMISKOP - Runtime Flow (postojeci moduli + planirani Ratovi i Bitke)
 
 actor User
 participant "Frontend Router" as Router
@@ -26,6 +26,9 @@ participant "Army Retire Modal" as ArmyRetireModal
 participant "Simulation Market Page" as MarketPage
 participant "Market Weapon Modal" as MarketModal
 participant "Simulation UN Page" as UnPage
+participant "Wars Page [planned]" as WarsPage
+participant "War Details Page [planned]" as WarDetailsPage
+participant "Battle Details Page [planned]" as BattleDetailsPage
 participant "Simulations API Client" as ApiClient
 participant "Backend API" as Backend
 participant "Simulation Service" as SimulationService
@@ -61,6 +64,20 @@ participant "Simulation UN Vote Tally Repository" as UnVoteTallyRepository
 participant "Simulation UN Pending Vote Refresh" as UnPendingVoteRefresh
 participant "Simulation UN Treasury Repository" as UnTreasuryRepository
 participant "Simulation UN Rule Catalog" as UnRuleCatalog
+participant "Simulation War Service [planned]" as WarService
+participant "Simulation Battle Service [planned]" as BattleService
+participant "War Read Repository [planned]" as WarReadRepository
+participant "War Repository [planned]" as WarRepository
+participant "Peace Agreement Repository [planned]" as PeaceAgreementRepository
+participant "Battle Repository [planned]" as BattleRepository
+participant "Battle Engagement Repository [planned]" as BattleEngagementRepository
+participant "Battle Turn Repository [planned]" as BattleTurnRepository
+participant "Combat Resolver [planned]" as CombatResolver
+participant "Battle Domain Score Policy [planned]" as BattleDomainScorePolicy
+participant "Casualty Allocator [planned]" as CasualtyAllocator
+participant "Territory Front Policy [planned]" as TerritoryFrontPolicy
+participant "Battle Settlement Repository [planned]" as BattleSettlementRepository
+participant "War Lifecycle Policy [planned]" as WarLifecyclePolicy
 participant "SQLite DB" as DB
 
 User -> Router: Otvara /
@@ -130,6 +147,25 @@ ApiClient -> Backend: POST /api/simulations/{id}/next-turn
 Backend -> SimulationService: executeSimulationNextTurnRecord(simulationId)
 SimulationService -> TurnRepository: executeSimulationNextTurn(simulationId)
 TurnRepository -> DB: BEGIN transakcije poteza
+TurnRepository -> BattleTurnRepository: resolveActiveBattles(simulationId, currentTurn+1)
+BattleTurnRepository -> DB: SELECT aktivnih bitaka ORDER BY id + provera UNIQUE(battle_id, resolved_turn)
+loop Svaka aktivna bitka tacno jednom
+  BattleTurnRepository -> CombatResolver: resolveSimultaneousRound(isti pocetni snapshot obe strane)
+  CombatResolver -> BattleDomainScorePolicy: Izracunaj AIR i GROUND za A i B; negativno -> 0; PVO ATK samo uz neprijateljski avion/helikopter
+  BattleDomainScorePolicy --> CombatResolver: AIR_A, GROUND_A, AIR_B, GROUND_B + ulazni kategorijski zbirovi
+  CombatResolver -> CasualtyAllocator: Trosi AIR po avion/helikopter/PVO/ostalo kopno, zatim GROUND na cetiri kopnene kategorije
+  loop Dok trenutni fond moze platiti HELTH dozvoljenog primerka
+    CasualtyAllocator -> CasualtyAllocator: Izaberi najmanji Lu/Nu, zatim najnizi kvalitet; oduzmi HELTH jednog primerka
+  end
+  CasualtyAllocator --> CombatResolver: Red unistenih primeraka + potroseni i istekli poeni; bez parcijalne stete/residuala
+  CombatResolver --> BattleTurnRepository: Simultani rezultat kruga
+  BattleTurnRepository -> TerritoryFrontPolicy: Nadmoc + kopnena kontrola + pomeraj do 25% cilja
+  TerritoryFrontPolicy --> BattleTurnRepository: Ogranicena nova pozicija fronta
+  BattleTurnRepository -> BattleSettlementRepository: Primeni gubitke, AIR/GROUND audit, krug i front
+  BattleSettlementRepository -> DB: UPDATE stackova + INSERT round/loss + eventualno poravnanje teritorije/unlock/release
+  BattleTurnRepository -> WarLifecyclePolicy: Proveri auto-zavrsetak bitke i potpuno/obostrano unistenje strane
+  WarLifecyclePolicy --> BattleTurnRepository: Aktivna ili zavrsena bitka/rat
+end
 TurnRepository -> TurnMutationsRepository: applyTurnStateBudgetMutations(simulationId)
 TurnMutationsRepository -> TerritoryIncomePolicy: Osnovica po clanici = 2 * broj teritorija
 TerritoryIncomePolicy --> TurnMutationsRepository: Bruto teritorijalni prihod nezavisan od salda i drugih tokova
@@ -184,7 +220,7 @@ alt AI market bot je ukljucen
 else AI market bot je iskljucen
   MarketBotMaintenanceRepository --> TurnRepository: Bez izmene marketa
 end
-TurnRepository -> DB: UPDATE datum simulacije (+3 meseca) + COMMIT
+TurnRepository -> DB: UPDATE datum simulacije (+3 meseca) + turn_number + COMMIT
 DB --> TurnRepository: Potvrda transakcije
 TurnRepository -> DB: SELECT simulation + states + confederation members + state budget transfers + armies + market weapons
 DB --> TurnRepository: Azurirano stanje simulacije
@@ -790,6 +826,102 @@ DB --> UnService: Potvrda
 UnService --> Backend: Azurirana simulacija
 Backend --> ApiClient: 201 Created + data
 ApiClient --> UnPage: Osvezene UN vojske i MMF panel
+
+User -> SimulationPage: Klik na "Ratovi i bitke"
+SimulationPage -> Router: Navigacija ka /simulations/{id}/wars
+Router -> WarsPage: Render aktivnih i zavrsenih ratova
+WarsPage -> ApiClient: listWars(simulationId, filters)
+ApiClient -> Backend: GET /api/simulations/{id}/wars
+Backend -> WarService: listWarRecords(simulationId, filters)
+WarService -> WarReadRepository: listWars + metrike + vodjstvo
+WarReadRepository -> DB: SELECT wars/participants/battles/losses/territory deltas
+DB --> WarReadRepository: Snapshot ratova
+WarReadRepository --> WarService: Aktivni i zavrseni ratovi
+WarService --> Backend: War list DTO
+Backend --> ApiClient: 200 OK + data
+ApiClient --> WarsPage: Hero metrike + odvojeni tabovi
+
+User -> WarsPage: Kreira rat i bira najmanje jednog ucesnika na svakoj strani
+WarsPage -> ApiClient: createWar(simulationId, payload)
+ApiClient -> Backend: POST /api/simulations/{id}/wars
+Backend -> WarService: createWarRecord(simulationId, payload)
+WarService -> WarRepository: Validacija strana + INSERT war/participants u jednoj transakciji
+WarRepository -> DB: INSERT war + aktivni participant redovi sa in-game datumom/turnom
+DB --> WarRepository: Novi rat
+WarRepository --> WarService: War record
+WarService -> WarReadRepository: getWarSnapshot(warId)
+WarReadRepository -> DB: SELECT detalja i pocetne statistike
+WarService --> Backend: War snapshot
+Backend --> ApiClient: 201 Created + data
+ApiClient -> WarsPage: Otvara detalj novog rata
+
+User -> WarDetailsPage: Pokrece kreiranje bitke
+WarDetailsPage --> User: Wizard prikazuje cooldown, raspolozivu teritoriju, cilj/zaledje 1:1 i jedinice obe strane
+WarDetailsPage -> ApiClient: createBattle(warId, payload + expectedVersion)
+ApiClient -> Backend: POST /api/simulations/{id}/wars/{warId}/battles
+Backend -> BattleService: createBattleRecord(simulationId, warId, payload)
+BattleService -> BattleRepository: Proveri aktivan rat, UNIQUE created_turn i cooldown >=3
+BattleRepository -> DB: BEGIN + SELECT rezervacija + INSERT battle/target/rear reservation
+BattleService -> BattleEngagementRepository: Expand holding izbore i zakljucaj leaf jedinice
+BattleEngagementRepository -> DB: Provera vlasnika/strane/naoruzanja + INSERT engagement/stack snapshot
+alt Validne obe strane i makar jedno kopneno sredstvo po strani
+  BattleEngagementRepository --> BattleService: Angazovanja kreirana
+  BattleService -> DB: COMMIT
+  BattleService -> WarReadRepository: getBattleSnapshot(battleId)
+  BattleService --> Backend: Aktivna bitka, frontPosition=0
+  Backend --> ApiClient: 201 Created + data
+  ApiClient -> Router: /wars/{warId}/battles/{battleId}
+  Router -> BattleDetailsPage: Skala fronta + dve strane + pravila
+else Konflikt teritorije, cooldown-a ili jedinice
+  BattleEngagementRepository -> DB: ROLLBACK
+  BattleService --> Backend: 409 + stabilan error code
+  Backend --> ApiClient: Conflict
+  ApiClient --> WarDetailsPage: Poruka uz konkretno polje/zakljucanu jedinicu
+end
+
+User -> BattleDetailsPage: Dodaje pojacanje aktivnoj strani
+BattleDetailsPage -> ApiClient: addReinforcements(battleId, unit/holding IDs, expectedVersion)
+ApiClient -> Backend: POST .../battles/{battleId}/reinforcements
+Backend -> BattleService: addBattleReinforcementsRecord(battleId, payload)
+BattleService -> BattleEngagementRepository: Expand + validate unlocked + snapshot + lock
+BattleEngagementRepository -> DB: INSERT novih angazovanja
+DB --> BattleService: Potvrda
+BattleService --> Backend: Osvezen battle snapshot
+Backend --> ApiClient: 200 OK + data
+ApiClient --> BattleDetailsPage: Osvezene snage; pojacanje ulazi u sledeci krug
+
+User -> BattleDetailsPage: Zahteva zavrsetak kao napadac ili odbrana
+BattleDetailsPage -> ApiClient: concludeBattle(battleId, requestingSide, expectedVersion)
+ApiClient -> Backend: POST .../battles/{battleId}/conclude
+Backend -> BattleService: concludeBattleRecord(...)
+BattleService -> BattleSettlementRepository: Proveri front >= ceil(50% cilja) ili front <= -1
+alt Prag je ispunjen
+  BattleSettlementRepository -> DB: UPDATE teritorija prema znaku fronta + completed + release rezervacija/lockova
+  DB --> BattleSettlementRepository: Atomski poravnata bitka
+  BattleSettlementRepository -> WarLifecyclePolicy: Proveri status rata
+  BattleService --> Backend: Zavrsena read-only bitka
+  Backend --> ApiClient: 200 OK + data
+  ApiClient --> BattleDetailsPage: Konacni ishod i preneta teritorija
+else Prag nije ispunjen ili verzija nije aktuelna
+  BattleSettlementRepository --> BattleService: Conflict code + tacan neispunjen uslov
+  BattleService --> Backend: 409 Conflict
+  Backend --> ApiClient: Conflict
+  ApiClient --> BattleDetailsPage: Akcija ostaje blokirana sa razlogom
+end
+
+User -> WarDetailsPage: Kreira delimicni ili sveobuhvatni mirovni sporazum
+WarDetailsPage -> ApiClient: createPeaceAgreement(warId, signatories, exitingParticipants)
+ApiClient -> Backend: POST /api/simulations/{id}/wars/{warId}/peace-agreements
+Backend -> WarService: createPeaceAgreementRecord(simulationId, warId, payload)
+WarService -> PeaceAgreementRepository: Atomski sporazum + izlazak ucesnika
+PeaceAgreementRepository -> BattleSettlementRepository: Zatvori pogodjene bitke na trenutnom frontu i oslobodi jedinice/teritoriju
+PeaceAgreementRepository -> WarLifecyclePolicy: Ako je strana prazna ili je mir sveobuhvatan, zavrsi rat
+PeaceAgreementRepository -> DB: COMMIT agreement/participant/battle/territory/war promena
+DB --> WarService: Azuriran rat
+WarService -> WarReadRepository: getWarSnapshot(warId)
+WarService --> Backend: Azuriran snapshot
+Backend --> ApiClient: 201 Created + data
+ApiClient --> WarDetailsPage: Hronologija mira i novi status ucesnika/rata
 
 User -> SimulationPage: Klik na "Napusti simulaciju"
 SimulationPage -> Router: Navigacija ka /

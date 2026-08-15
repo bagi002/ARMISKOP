@@ -1069,3 +1069,431 @@
     pre brisanja. Uspesnim brisanjem uklanjaju se
     vojska i sve njene prazne grupe, ukljucujuci default grupu "Rezerva", a
     korisnik se vraca na azuriranu listu vojski iste simulacije.
+
+- id: REQ-SW-055
+  name: Trajni domenski model rata i njegovog zivotnog ciklusa
+  status: Draft
+  refines: REQ-027
+  description: >
+    Uvesti trajni model rata vezan za jednu simulaciju. Rat mora imati jedinstveni
+    identifikator, naziv, dve suprotstavljene strane A i B sa korisnicki citljivim
+    nazivima, status active ili completed, redni broj poteza i in-game godinu i
+    mesec pocetka, opcioni potez i datum zavrsetka, kao i razlog zavrsetka peace
+    ili side_destroyed, odnosno mutual_destruction kada su obe strane unistene.
+    Ucesce politickog aktera mora se cuvati kao poseban
+    istorijski zapis sa stranom, datumom i potezom ulaska, statusom active ili
+    exited, datumom izlaska i vezom ka mirovnom sporazumu ili razlogu unistenja.
+    Aktivni rat u svakom trenutku mora imati najmanje jednog aktivnog ucesnika na
+    obe strane; kada taj uslov prestane da vazi, rat se zavrsava u istoj
+    transakciji. Zavrseni rat, njegovi ucesnici, bitke, gubici i promene
+    teritorije ostaju neizmenjiva istorija i ne smeju se fizicki brisati kroz
+    korisnicki interfejs.
+
+- id: REQ-SW-056
+  name: Pregled aktivnih i zavrsenih ratova
+  status: Draft
+  refines: REQ-019
+  description: >
+    Implementirati rutu /simulations/:simulationId/wars kao komandni pregled
+    svih ratova te simulacije. Stranica mora imati hero metrike za broj aktivnih
+    ratova, broj aktivnih bitaka, ukupne gubitke naoruzanja i ukupnu neto promenu
+    teritorije, zatim odvojene tabove "Aktivni ratovi" i "Zavrseni ratovi".
+    Svaki red ili kartica rata prikazuje naziv, obe strane i aktivne ucesnike,
+    status, ko trenutno vodi, datum pocetka, trajanje, broj aktivnih i zavrsenih
+    bitaka i zbirne gubitke. Omoguciti pretragu po nazivu i ucesniku, sortiranje
+    po datumu, trajanju i gubicima, otvaranje detalja rata i akciju "Kreiraj rat".
+    Stranica mora imati jasna loading, error i prazna stanja, a zavrseni ratovi
+    ne smeju nuditi mutacione akcije.
+
+- id: REQ-SW-057
+  name: Kreiranje rata i upravljanje stranama i ucesnicima
+  status: Draft
+  refines: REQ-027
+  description: >
+    Kreiranje rata mora zahtevati naziv rata, opcione nazive strana i najmanje
+    jednog razlicitog aktivnog politickog aktera na svakoj strani. Isti akter ne
+    sme biti na obe strane niti vise puta u istom ratu. Obicne drzave i
+    konfederacije mogu biti politicki ucesnici; UN entitet nije dozvoljen bez
+    posebnog buduceg high-level zahteva. Aktivnom ratu je dozvoljeno dodavanje
+    novih ucesnika na izabranu stranu, uz cuvanje trenutnog poteza i in-game
+    datuma ulaska. Editovanje aktivnog rata sme promeniti samo naziv rata i
+    citljive nazive strana ili dodati ucesnike; ne sme menjati strane postojecih
+    ucesnika ni istorijske datume. Ucesnik se ne moze direktno ukloniti iz edit forme, promeniti
+    na suprotnu stranu niti ponovo prikljuciti dok mu je prethodno ucesce
+    aktivno; izlazak se sprovodi iskljucivo kroz mirovni sporazum. Ucesce drzave
+    u jednom ratu ne blokira njeno ucesce u drugom ratu, ali ista vojna jedinica
+    ne sme istovremeno biti angazovana u dve aktivne bitke. Clanice
+    konfederacije ne ulaze automatski u rat konfederacije, niti konfederacija
+    automatski ulazi u rat clanice.
+
+- id: REQ-SW-058
+  name: Mirovni sporazumi, izlazak ucesnika i zavrsetak rata
+  status: Draft
+  refines: REQ-027
+  description: >
+    Omoguciti kreiranje mirovnog sporazuma samo u aktivnom ratu. Sporazum mora
+    imati naziv, opcioni opis, potpisnike sa obe strane, listu jednog ili vise
+    aktivnih ucesnika koji izlaze iz rata i trenutni potez i in-game datum.
+    Delimicni sporazum uklanja samo navedene ucesnike; sveobuhvatni sporazum
+    uklanja sve aktivne ucesnike i zavrsava rat. Ako posle delimicnog sporazuma
+    jedna strana ostane bez aktivnog ucesnika, sistem mora zavrsiti rat mirom i
+    oznaciti preostale ucesnike kao izasle zbog zavrsetka rata. Sporazum ne
+    prenosi dodatnu teritoriju izvan rezultata bitaka. Angazovanja ucesnika koji
+    izlazi moraju se osloboditi; aktivna bitka se zavrsava na trenutnoj liniji
+    fronta ako izlazi njen vodeci napadac ili ciljana odbrambena drzava, ili ako
+    nakon povlacenja jedna strana bitke nema vise angazovanih jedinica. Ako
+    izlazi samo saveznik koji nije vodeci akter i obe strane i dalje imaju
+    snage, bitka ostaje aktivna bez njegovih jedinica. Sve promene sporazuma,
+    bitaka, teritorije, angazovanja i statusa rata moraju biti atomske.
+
+- id: REQ-SW-059
+  name: Kreiranje bitke i rezervacija ciljane teritorije i zaledja
+  status: Draft
+  refines: REQ-028
+  description: >
+    Bitka se kreira iskljucivo u aktivnom ratu izborom naziva, vodeceg napadaca,
+    ciljane odbrambene drzave, pozitivne celobrojne ciljane teritorije u km2 i
+    pozitivnog celobrojnog zaledja napadaca u km2. Vodeci akteri moraju biti
+    aktivni ucesnici suprotnih strana rata. Posto konfederacija nema sopstvenu
+    teritoriju vec prikazuje zbir clanica, vlasnik cilja i zaledja mora biti
+    konkretna obicna drzava; direktne vojske konfederacije mogu ucestvovati kao
+    podrska. Za prvu verziju vazi odnos 1:1: ciljana teritorija ne sme biti veca
+    od zaledja. Cilj ne sme biti veci od raspolozive teritorije odbrambene
+    drzave, a zaledje od raspolozive teritorije napadacke drzave. Raspoloziva
+    teritorija je trenutno stanje drzave umanjeno za njenu ciljanu teritoriju i
+    zaledje rezervisane u drugim aktivnim bitkama. Obe rezervacije se upisuju u
+    istoj transakciji, linija fronta pocinje na 0 km2 i ogranicena je zatvorenim
+    intervalom [-zaledje, ciljanaTeritorija]. Rezervacije sprecavaju da se ista
+    teritorija obecava u vise bitaka i oslobadjaju se tek po zavrsetku bitke.
+
+- id: REQ-SW-060
+  name: Angazovanje jedinica, holding grupa i pojacanja u bitci
+  status: Draft
+  refines: REQ-028
+  description: >
+    Pri kreiranju bitke obe strane moraju angazovati najmanje jednu nepraznu
+    jedinicu, a svaka strana mora imati makar jedno kopneno sredstvo iz
+    kategorija oklopna vozila, artiljerija ili tenkovi. Korisnik moze izabrati
+    jedinicu ili holding grupu vojske aktivnog ucesnika odgovarajuce strane;
+    holding izbor se na backendu razvija u sve njegove potomke tipa jedinica, a
+    preklopljeni izbor roditelja i potomka u istom zahtevu se odbija. Angazuje se
+    cela trenutna kolicina svih stackova izabrane jedinice. Ista jedinica moze
+    pripadati samo jednoj aktivnoj bitci u celoj simulaciji. Dok je angazovana,
+    nisu dozvoljeni kupovina u nju, transfer iz nje ili u nju, premestanje i
+    konverzija nje ili roditeljskog podstabla, modernizacija, povlacenje iz
+    upotrebe niti brisanje vojske, grupe ili drzave koji bi narusili angazovanje.
+    Aktivnoj bitci se mogu dodati nova pojacanja, ali se angazovane snage ne mogu
+    proizvoljno povuci pre zavrsetka bitke ili mirovnog sporazuma. Svako
+    angazovanje cuva izvorni state, army, group i stack identitet i pocetni
+    snapshot karakteristika radi tacne istorije i primene gubitaka na stvarne
+    stackove.
+
+- id: REQ-SW-061
+  name: Odvojeni vazdusni i kopneni poeni borbenog kruga
+  status: In Review
+  refines: REQ-029
+  description: >
+    Svaki borbeni krug mora iz istog snapshot-a angazovanih stackova sa pocetka
+    kruga izracunati po jedan vazdusni i kopneni fond poena za obe strane. Svaki
+    kategorijski ATK ili DEF je zbir quantity * odgovarajucaKarakteristika.
+    Za stranu X protiv strane Y vazdusni poeni su
+    AIR_X=max(0, ATK_avioni_X + I_Y * ATK_PVO_X - DEF_PVO_Y - DEF_avioni_Y),
+    gde je I_Y=1 samo ako Y na pocetku kruga ima najmanje jedan avion ili
+    helikopter, inace je 0. Time ATK PVO nema nikakav efekat kada protivnik nema
+    ni avione ni helikoptere. Uslov se proverava jednom nad pocetnim snapshot-om;
+    kada je ispunjen, ATK PVO ulazi u jedinstveni AIR fond tog kruga zajedno sa
+    ATK aviona. Uslov se ne preracunava usred trosenja: preostali zajednicki AIR
+    fond moze nastaviti ka nizim prioritetima i nakon unistenja poslednjeg aviona
+    i helikoptera u tom krugu. Za istu stranu kopneni poeni su GROUND_X=max(0,
+    ATK_artiljerija_X + ATK_oklopnaVozila_X + ATK_tenkovi_X +
+    ATK_helikopteri_X - DEF_artiljerija_Y - DEF_oklopnaVozila_Y -
+    DEF_tenkovi_Y - DEF_helikopteri_Y). PVO i avioni ne ulaze u kopneni fond;
+    DEF helikoptera ne ulazi u vazdusni fond. Iste formule bez izuzetka vaze za
+    A protiv B i B protiv A. Oba para poena izracunavaju se pre primene bilo kog
+    gubitka, nikada nisu negativna, ne prenose se u sledeci potez i moraju se
+    cuvati u zapisu kruga zajedno sa svim ulaznim kategorijskim zbirovima.
+
+- id: REQ-SW-062
+  name: Simultani obracun i diskretno trosenje poena na naoruzanje
+  status: In Review
+  refines: REQ-029
+  description: >
+    AIR i GROUND poeni iz REQ-SW-061 trose se diskretno, unistavanjem po jednog
+    primerka naoruzanja i oduzimanjem njegovog punog HELTH-a od preostalog fonda.
+    AIR fond ima strogi red prioriteta ciljeva: 1) avioni, 2) helikopteri, 3)
+    PVO, 4) ostalo kopneno naoruzanje kao zajednicki skup artiljerije, oklopnih
+    vozila i tenkova. Na sledeci prioritet prelazi se samo kada u prethodnom vise
+    nema nijednog primerka. Ako u trenutno najvisem nepraznom prioritetu nijedan
+    preostali primerak nema HELTH manji ili jednak preostalim AIR poenima,
+    vazdusni obracun se zaustavlja i ne preskace na nizi prioritet. GROUND fond
+    moze unistavati samo artiljeriju, oklopna vozila, tenkove i helikoptere kao
+    jedan skup, bez kategorijskog prioriteta; ne moze unistiti avion ili PVO.
+    Za svaki ciljni prioritet/skup na njegovom pocetku sacuvati broj dostupnih
+    primeraka Nu po svakoj angazovanoj jedinici. Pri svakom izboru razmatraju se
+    samo jedinice koje imaju makar jedan primerak sa HELTH <= preostaliPoeni i
+    bira se jedinica sa najmanjim odnosom Lu/Nu, gde je Lu broj primeraka vec
+    izgubljenih iz te jedinice u tom prioritetu/skupu. Time se gubici rasporedjuju
+    proporcionalno pocetnoj kolicini naoruzanja izmedju jedinica. Pri jednakom
+    odnosu prednost ima jedinica ciji najlosiji dostupan primerak ima manji
+    kvalitet Q=(ATK+DEF+HELTH)/3, zatim manji group ID. U izabranoj jedinici
+    unistava se dostupan primerak sa najmanjim Q; dalji tie-break je manji HELTH
+    pa manji stack ID. Postupak traje dok postoji dozvoljen primerak sa HELTH <=
+    preostaliPoeni. Ako ne postoji, preostali poeni isticu bez parcijalnog
+    ostecenja i bez prenosa ostatka u sledeci krug. Za svaku ciljanu stranu prvo
+    se primenjuju protivnicki AIR, zatim protivnicki GROUND gubici na preostalu
+    kolicinu. Ipak, oba fonda obe strane racunaju se iz pocetnog snapshot-a, pa
+    naoruzanje unisteno u tom krugu i dalje daje svoj ATK/DEF za taj isti krug i
+    medjusobno unistenje je moguce. Algoritam je jednak za obe strane i ne koristi
+    slucajne brojeve.
+
+- id: REQ-SW-063
+  name: Evidencija i atomska primena borbenih gubitaka
+  status: In Review
+  refines: REQ-029
+  description: >
+    Nakon simultanog proracuna, gubici moraju u jednoj transakciji umanjiti
+    kolicine stvarnih army weapon stackova; stack sa nulom se uklanja iz aktivne
+    strukture, ali njegov istorijski snapshot ostaje u evidenciji bitke. Za
+    svaki krug i gubitak cuvaju se bitka, potez, strana, politicki akter, vojska,
+    jedinica, izvorni stack, naziv i kategorija naoruzanja, izgubljena kolicina,
+    HELTH po primerku, borbeni domen air ili ground, redosled unistenja,
+    potroseni/preostali fond i izgubljeni poeni po formuli REQ-SW-021. Kolicina nikada
+    ne sme postati negativna, jedan fizicki primerak ne sme biti izgubljen dva
+    puta, a zbir detalja mora tacno odgovarati zbirnim statistikama bitke i rata.
+    Oba pravca gubitaka se primenjuju ili nijedan; greska u jednom zapisu mora
+    ponistiti ceo borbeni krug.
+
+- id: REQ-SW-064
+  name: Algoritam pomeranja linije fronta i privremene kontrole teritorije
+  status: In Review
+  refines: REQ-029
+  description: >
+    Pomeranje fronta koristi pocetne GROUND poene obe strane iz REQ-SW-061, pre
+    njihovog trosenja na gubitke. Relativna nadmoc je
+    R=(GROUNDnapadaca-GROUNDodbrane)/max(GROUNDnapadaca,GROUNDodbrane,1).
+    Vazdusni poeni mogu menjati gubitke, ali nemaju zaseban direktni doprinos
+    teritorijalnom pomeraju. Ako su oba kopnena fonda nula ili je abs(R) manje
+    od 0.05, front se ne pomera. Inace je
+    pomeraj u km2 max(1, round(ciljanaTeritorija * min(0.25, abs(R)))) i smer je
+    pozitivan za napadaca kada je R>0, odnosno negativan za odbranu kada je R<0.
+    Strana sme napredovati samo ako posle gubitaka ima najmanje jedno kopneno
+    sredstvo iz kategorija oklopna vozila, artiljerija ili tenkovi; vazdusne
+    snage i PVO mogu nanositi gubitke, ali ne mogu same zauzimati teritoriju.
+    Nova pozicija se ogranicava na [-zaledje, ciljanaTeritorija]. Pozitivna
+    vrednost predstavlja privremeno zauzetu teritoriju ciljne drzave, negativna
+    privremeno zauzet deo zaledja napadaca. Pomeraj, oba AIR i oba GROUND fonda,
+    kao i potroseni i istekli poeni moraju se cuvati po krugu, ali ne menjaju
+    teritorije drzava dok se bitka ne zavrsi.
+
+- id: REQ-SW-065
+  name: Uslovi zavrsetka bitke i konacno poravnanje teritorije
+  status: In Review
+  refines: REQ-028
+  description: >
+    Dok je bitka aktivna, zahtev napadaca za zavrsetak dozvoljen je kada je
+    frontPosition >= ceil(ciljanaTeritorija*0.50), a zahtev odbrane kada je
+    frontPosition <= -1 km2. UI mora uvek prikazati prag i razlog zbog kog je
+    akcija omogucena ili blokirana. Bitka se automatski zavrsava kada front
+    dostigne celu ciljanu teritoriju ili celo zaledje, kada jedna strana ostane
+    bez angazovanog naoruzanja posle kruga ili kada je zatvori mirovni sporazum
+    ili zavrsetak rata. Ako obe strane istovremeno ostanu bez naoruzanja, razlog
+    je mutual_destruction. Pri zavrsetku se tacno trenutna linija fronta atomski
+    prenosi: za pozitivan front ciljana drzava gubi, a vodeca napadacka drzava
+    dobija taj broj km2; za negativan front napadacka drzava gubi, a ciljana
+    odbrambena drzava dobija apsolutnu vrednost; nula ne menja teritoriju.
+    Konacni ishod je attacker_gain, defender_gain ili draw, odvojen od razloga
+    zavrsetka. Nakon poravnanja osloboditi rezervacije i jedinice i uciniti
+    rezultat i hronologiju bitke neizmenjivim.
+
+- id: REQ-SW-066
+  name: Integracija bitaka sa sledecim potezom i cooldown novih bitaka
+  status: Draft
+  refines: REQ-027
+  description: >
+    Simulacija mora imati monotono celobrojno polje turnNumber koje pocinje od 0
+    i uvecava se zajedno sa postojecim pomeranjem datuma od tri meseca. U jednom
+    ratu moze se kreirati najvise jedna bitka u istom turnNumber-u, a nova bitka
+    je dozvoljena samo ako rat nema prethodnu bitku ili je
+    currentTurnNumber-lastBattleCreatedTurn >= 3. Bitka kreirana u potezu T prvi
+    borbeni krug izvrsava pri sledecem potezu T->T+1; T+1 i T+2 ostaju unutar
+    cooldown-a, a novo kreiranje je moguce u T+3. POST next-turn mora u jednoj
+    transakciji i stabilnim redosledom po battle ID-u: ucitati snapshot aktivnih
+    bitaka, izracunati i primeniti jedan krug svake bitke, automatski zatvoriti
+    bitke i ratove koji ispunjavaju uslove, zatim nad prezivelim stackovima
+    izvrsiti postojece budzetske, kreditne, UN i degradacione mutacije i na kraju
+    uvecati datum i turnNumber. Jedinstveno ogranicenje (battleId, resolvedTurn)
+    mora spreciti da ponovljen zahtev ili retry dvaput obradi isti krug.
+
+- id: REQ-SW-067
+  name: Potpuno unistenje strane i automatski zavrsetak rata
+  status: Draft
+  refines: REQ-027
+  description: >
+    Posle svakog borbenog kruga sistem mora proveriti ukupno operativno
+    naoruzanje svih vojski svih aktivnih ucesnika svake strane rata, ukljucujuci
+    angazovane i neangazovane jedinice. Strana je potpuno unistena samo kada je
+    zbir kolicina svih njenih army weapon stackova jednak nuli; gubitak samo
+    angazovanih snaga zavrsava konkretnu bitku, ali ne i rat ako postoje rezerve.
+    Ako je potpuno unistena tacno jedna strana, rat se zavrsava razlogom
+    side_destroyed, sve njegove druge aktivne bitke poravnavaju se na trenutnim
+    linijama fronta, a sva angazovanja i rezervacije se oslobadjaju. Ako su obe
+    strane istovremeno bez naoruzanja, rat se zavrsava kao mutual_destruction bez
+    proglasenja vodece strane. Provera i zatvaranje svih povezanih zapisa moraju
+    biti deo iste next-turn transakcije.
+
+- id: REQ-SW-068
+  name: Detalj rata, statistike, vodjstvo i hronologija
+  status: Draft
+  refines: REQ-027
+  description: >
+    Implementirati /simulations/:simulationId/wars/:warId sa komandnim
+    zaglavljem koje prikazuje status, datum pocetka, trajanje u potezima,
+    mesecima i godinama, trenutnog lidera i akcije dozvoljene statusom. Trajanje
+    je (zavrsni ili trenutni turnNumber - startTurnNumber)*3 meseca i ne koristi
+    sistemski sat. Glavni prikaz mora imati dve paralelne kolone strana sa
+    ucesnicima, datumima ulaska/izlaska, brojem aktivnih vojski i gubicima po svih
+    sest kategorija, kao i tabove "Pregled", "Aktivne bitke", "Zavrsene bitke",
+    "Mirovni sporazumi" i "Hronologija". Neto teritorijalni rezultat strane A je
+    zbir konacnih teritorijalnih promena zavrsenih bitaka i trenutnih pozicija
+    aktivnih frontova normalizovanih prema strani vodeceg napadaca: front je
+    pozitivan za A kada napadac pripada A, a negativan kada napadac pripada B;
+    strana B ima obrnut znak. Vodi strana sa pozitivnim
+    neto rezultatom; ako je rezultat nula, vodi strana koja je unistila vise
+    neprijateljskih poena; ako su i ti rezultati jednaki, prikazuje se
+    "Izjednaceno". Gubici se prikazuju i kao kolicina i kao poeni, zbirno i po
+    bitci, drzavi i kategoriji.
+
+- id: REQ-SW-069
+  name: Detalj bitke i vizuelni prikaz linije fronta
+  status: In Review
+  refines: REQ-019
+  description: >
+    Implementirati /simulations/:simulationId/wars/:warId/battles/:battleId kao
+    desktop komandni ekran u postojecoj tamnoj zeleno-sivoj paleti. Zaglavlje
+    prikazuje naziv, status, broj odigranih krugova, in-game datum pocetka i
+    ishod. Centralni prikaz fronta mora biti horizontalna skala od negativnog
+    zaledja do pozitivne ciljane teritorije, sa jasno oznacenim tackama 0,
+    napadackim pragom 50%, oba krajnja cilja i trenutnom pozicijom; tekst mora
+    razlikovati privremenu kontrolu od konacno prenete teritorije. Ispod se
+    paralelno prikazuju snage napada i odbrane: ucesnici, stabla angazovanih
+    jedinica samo za citanje, kategorijske ATK/DEF/HELTH zbirove, izracunate AIR
+    i GROUND poene, preostalo naoruzanje i gubitke po kategoriji. Tabovi
+    "Krugovi", "Gubici" i "Pravila" prikazuju hronologiju proracuna, redosled
+    unistenih primeraka, potrosene i istekle poene i legendu formula i prioriteta
+    vazdusnog/kopnenog domena. Aktivna bitka nudi akciju za pojacanje i uslovne akcije za
+    zavrsetak napadaca/odbrane; onemogucena akcija mora prikazati tacan
+    neispunjen uslov. Zavrsena bitka je potpuno read-only.
+
+- id: REQ-SW-070
+  name: API ugovori i modularne granice modula ratova i bitaka
+  status: Draft
+  refines: REQ-019
+  description: >
+    Backend mora obezbediti odvojene rute, kontrolere, servise, policy module i
+    repozitorijume za listu i kreiranje ratova, detalj i izmenu rata, dodavanje
+    ucesnika, mirovne sporazume, listu i kreiranje bitaka, detalj bitke,
+    pojacanja i zahteve za zavrsetak. Osnovni REST ugovor koristi
+    /api/simulations/:simulationId/wars, /wars/:warId/participants,
+    /wars/:warId/peace-agreements, /wars/:warId/battles,
+    /wars/:warId/battles/:battleId/reinforcements i
+    /wars/:warId/battles/:battleId/conclude. Svaka mutacija mora proveriti
+    pripadnost svih ID-jeva istoj simulaciji, status roditeljskih entiteta i
+    ocekivanu verziju zapisa, a zatim vratiti osvezen snapshot rata i bitke.
+    Konflikt statusa, cooldown-a, rezervacije, verzije ili zakljucane jedinice
+    vraca HTTP 409 sa stabilnim masinski citljivim code poljem; nevalidan unos
+    vraca 400, nepostojeci ili tudji resurs 404. Combat policy, casualty
+    allocator, territory policy i war lifecycle ne smeju zavisiti od Express-a
+    ili SQLite-a i moraju biti mali, samostalno testabilni moduli.
+
+- id: REQ-SW-071
+  name: Integritet, konkurentnost i rubni slucajevi bitaka
+  status: In Review
+  refines: REQ-028
+  description: >
+    Sve teritorijalne vrednosti i kolicine moraju biti nenegativni celi brojevi,
+    interne borbene decimalne vrednosti kanonizovane na 8 decimala, a svi
+    proracuni deterministicki. Backend mora odbiti: iste aktere na obe strane,
+    vodeceg aktera van rata ili na pogresnoj strani, cilj ili zaledje nula,
+    preveliku ili vec rezervisanu teritoriju, praznu jedinicu, jedinicu sa
+    pogresne strane, dvostruko ili preklopljeno angazovanje i svaku mutaciju
+    zavrsenog rata ili bitke. PVO ATK se mora potpuno izostaviti iz AIR formule
+    ako protivnik na pocetku kruga nema avion ni helikopter. Ako je fond nula ili
+    je manji od HELTH-a svakog trenutno dozvoljenog cilja, uredno se belezi nula
+    novih gubitaka i fond istice; nizi vazdusni prioritet ne sme zaobici preziveli
+    visi prioritet. Ako je kopnena nadmoc ispod 5%, krug
+    se uredno belezi sa nula pomeraja i bitka ostaje aktivna
+    dok ne ispuni neki definisani uslov zavrsetka ili dok je ne zatvori mir.
+    Brisanje drzave ili vojske blokira se dok ucestvuje u aktivnom ratu ili
+    bitci; za zavrsenu istoriju cuvaju se snapshot naziva i karakteristika kako
+    kasnije dozvoljeno brisanje ne bi ostetilo izvestaj. SQLite transakcija i
+    optimistic version moraju spreciti dvostruku rezervaciju, duplo angazovanje,
+    dvostruki gubitak i dvostruko poravnanje teritorije pri paralelnim zahtevima.
+
+- id: REQ-SW-072
+  name: Automatizovani kriterijumi prihvatanja algoritama rata i bitke
+  status: In Review
+  refines: REQ-029
+  description: >
+    Buduca implementacija mora imati unit testove za AIR i GROUND formule obe
+    strane, ogranicavanje negativnog rezultata na nulu, uslovno ukljucivanje PVO
+    ATK-a i ostanak tog doprinosa u zajednickom AIR fondu do kraja kruga, strogi
+    vazdusni red avion/helikopter/PVO/ostalo kopno, zaustavljanje bez preskakanja
+    kada visi prioritet nije moguce platiti, zabranu kopnenog napada na avion/PVO,
+    proporcionalni Lu/Nu izbor jedinice, prioritet losijeg naoruzanja, HELTH
+    oduzimanje primerak po primerak, AIR-pre-GROUND obradu bez dvostrukog
+    unistenja istog primerka, istek nedovoljnih poena, simultano unistenje i
+    granice fronta. Integracioni testovi moraju pokriti kreiranje
+    rata sa vise aktera, pridruzivanje, delimicni i sveobuhvatni mir, cooldown
+    poteza T/T+1/T+2/T+3, teritorijalne rezervacije u paralelnim bitkama,
+    pojacanja i zakljucavanje jedinica, rucni i automatski zavrsetak bitke,
+    pozitivno/negativno/nulto poravnanje teritorije, potpuno i obostrano
+    unistenje strane, retry next-turn zahteva i zbir statistika. Za najmanje tri
+    unapred definisana borbena fixture-a test mora proveriti kompletan golden
+    rezultat svakog kruga: kategorijske ATK/DEF zbirove, AIR/GROUND fondove,
+    tacan red unistenja, HELTH oduzimanja, istekle poene, izgubljene stackove,
+    pomeraj fronta i ishod. UI testovi moraju proveriti
+    prazna i greska stanja, blokirane akcije sa razlogom, odvojene aktivne i
+    zavrsene prikaze i read-only istoriju.
+
+- id: REQ-SW-073
+  name: Ucesce saveza i direktnih vojski saveza u ratu
+  status: Draft
+  refines: REQ-023
+  description: >
+    Kada model saveza bude implementiran, isti ugovor ucesnika rata mora
+    podrzati politickog aktera tipa alliance. Ulazak saveza ne uvodi automatski
+    njegove clanice u rat. Samo vojske koje su direktno u vlasnistvu saveza
+    mogu biti angazovane na strani tog saveza; vojska drzave clanice postaje
+    dostupna tek kada je i ta drzava poseban aktivni ucesnik istog rata na istoj
+    strani. Savez se ne moze dodati na stranu suprotnu od svoje aktivne clanice
+    niti clanica na stranu suprotnu od aktivnog saveza. Posto je teritorija
+    saveza izvedeni zbir teritorija clanica, savez ne moze biti vlasnik
+    rezervisanog cilja ili zaledja niti direktni primalac konacnog prenosa;
+    prilikom kreiranja teritorijalne bitke mora se izabrati konkretna drzava
+    clanica sa te strane kao vodeci teritorijalni akter. Izlazak saveza kroz mir
+    oslobadja samo njegove direktne vojske, dok njegove clanice koje su zasebni
+    ucesnici ostaju u ratu dok i same ne izadju.
+
+- id: REQ-SW-074
+  name: Tok i izgled formi za rat, bitku, pojacanja i mir
+  status: Draft
+  refines: REQ-019
+  description: >
+    Forma za novi rat mora biti siroki modal sa osnovnim podacima na vrhu i dve
+    ravnopravne kolone strana ispod, gde se akteri dodaju kao jasno obojeni
+    tagovi i isti akter odmah nestaje iz ponude suprotne strane. Kreiranje bitke
+    mora biti wizard od cetiri koraka: 1) naziv i izbor vodeceg napadaca i
+    ciljane odbrambene drzave, 2) cilj i zaledje sa prikazom raspolozivih i vec
+    rezervisanih km2, odnosom 1:1 i vizuelnim preview-om skale fronta, 3) dva
+    paralelna stabla vojski za izbor jedinica/holdinga sa oznakama zauzeto,
+    prazno i nema kopnenu komponentu, 4) pregled cooldown-a, teritorijalnog
+    rizika, zbirnih snaga i konacnog payload-a pre potvrde. Modal pojacanja
+    ponavlja samo treci korak za izabranu stranu i ne prikazuje vec zakljucane
+    jedinice kao dostupne. Modal mira mora jasno razdvojiti delimicni i
+    sveobuhvatni sporazum, potpisnike i aktere koji izlaze, uz preview bitaka
+    koje ce se zavrsiti i teritorije koja ce se poravnati na trenutnom frontu.
+    Korak se ne moze nastaviti dok lokalne validacije nisu ispunjene; server 409
+    greska mora korisnika vratiti na odgovarajuci korak, oznaciti konfliktno
+    polje ili jedinicu i sacuvati ostali nacrt. Sve destruktivne posledice mira
+    i zavrsetka zahtevaju aplikacionu potvrdu sa citljivim sazetkom, bez native
+    browser confirm dijaloga.
