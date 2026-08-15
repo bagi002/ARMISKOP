@@ -1054,3 +1054,18 @@
     onemogucena dok zbir pozitivnih kolicina nije jednak ukupnoj kolicini koja
     se prebacuje. Backend ugovor i validacija holding raspodele ostaju
     nepromenjeni.
+
+- id: REQ-SW-054
+  name: Brisanje kompletne vojske bez naoruzanja
+  status: In Review
+  refines: REQ-012
+  description: >
+    Na stranici konkretne vojske korisnik mora imati akciju za brisanje cele
+    vojske uz prethodnu potvrdu. Brisanje je dozvoljeno samo kada vojska nema
+    nijedan stack naoruzanja ni u jednoj svojoj jedinici ili holding grupi.
+    Korisnicki interfejs ne sme prikazati akciju za brisanje sve dok naoruzanje
+    postoji; akcija postaje vidljiva tek kada je vojska potpuno bez stackova.
+    Backend mora nezavisno i autoritativno proveriti stvarne zapise naoruzanja
+    pre brisanja. Uspesnim brisanjem uklanjaju se
+    vojska i sve njene prazne grupe, ukljucujuci default grupu "Rezerva", a
+    korisnik se vraca na azuriranu listu vojski iste simulacije.

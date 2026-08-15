@@ -1,5 +1,5 @@
 @startuml Runtime Diagram
-title ARMISKOP - Runtime Flow (Pocetna, Simulacije, Sledeci potez, Drzave/Konfederacije, Vojske, Struktura vojske, Transfer izmedju vojski, Modernizacija, Vojni Market, AI Market Bot i reimplementirani UN)
+title ARMISKOP - Runtime Flow (Pocetna, Simulacije, Sledeci potez, Drzave/Konfederacije, Vojske, Brisanje vojske, Struktura vojske, Transfer izmedju vojski, Modernizacija, Vojni Market, AI Market Bot i reimplementirani UN)
 
 actor User
 participant "Frontend Router" as Router
@@ -12,6 +12,7 @@ participant "State Modal" as StateModal
 participant "Simulation Armies Page" as ArmiesPage
 participant "Army Modal" as ArmyModal
 participant "Army Details Page" as ArmyDetailsPage
+participant "Army Delete Action" as ArmyDeleteAction
 participant "Army Group Name UI Utility" as ArmyGroupNameUi
 participant "Army Group Modal" as ArmyGroupModal
 participant "Army Weapon Modal" as ArmyWeaponModal
@@ -311,6 +312,34 @@ ArmyGroupNameUi --> ArmyDetailsPage: type=unit/holding velikim slovima; vojska b
 ArmyDetailsPage --> User: Komandna traka vojske (metrike + akcije) + org-chart cele vojske + panel naoruzanja izabranog cvora ispod dijagrama
 ArmyDetailsPage --> User: Podrazumevano je izabran koren "cela vojska"; panel prikazuje naoruzanje cele vojske
 ArmyDetailsPage --> User: Komandna traka sadrzi akciju "Prebaci u drugu vojsku" za izabrani cvor (onemogucena za koren i default grupu "Rezerva")
+
+== REQ-SW-054: Brisanje kompletne vojske bez naoruzanja ==
+
+alt Vojska ima najmanje jedan stack naoruzanja
+  ArmyDetailsPage --> User: Akcija "Obrisi vojsku" se uopste ne prikazuje
+else Vojska nema naoruzanje
+  ArmyDetailsPage -> ArmyDeleteAction: Prikaz akcije "Obrisi vojsku"
+  User -> ArmyDeleteAction: Klik i potvrda brisanja cele vojske
+  ArmyDeleteAction -> ApiClient: deleteSimulationArmy(simulationId, armyId)
+  ApiClient -> Backend: DELETE /api/simulations/{id}/armies/{armyId}
+  Backend -> ArmyService: deleteSimulationArmyRecord(simulationId, armyId)
+  ArmyService -> DB: TRANSAKCIJA: SELECT vojske + autoritativni EXISTS stackova
+  alt Stack naoruzanja ipak postoji
+    DB --> ArmyService: Odbijanje brisanja (409 Conflict)
+    ArmyService --> Backend: Poruka da vojska sa naoruzanjem ne moze biti obrisana
+    Backend --> ApiClient: 409 Conflict
+    ApiClient --> ArmyDeleteAction: Prikaz greske bez promene stranice
+  else Nema stackova naoruzanja
+    ArmyService -> DB: DELETE simulation_armies uz ponovljeni NOT EXISTS uslov
+    DB -> DB: CASCADE brise sve prazne simulation_army_groups vojske
+    DB --> ArmyService: Azurirana simulacija bez obrisane vojske
+    ArmyService --> Backend: Azurirana simulacija
+    Backend --> ApiClient: 200 OK + data
+    ApiClient --> ArmyDeleteAction: Potvrda uspesnog brisanja
+    ArmyDeleteAction -> Router: Navigacija na /simulations/{id}/armies
+    Router --> User: Azurirana lista vojski
+  end
+end
 
 User -> ArmyDetailsPage: Klik na karticu cvora u org-chart dijagramu
 ArmyDetailsPage --> User: Lokalna promena panela naoruzanja bez dodatnog API poziva (u jednom trenutku je prikazan detalj samo jednog cvora)

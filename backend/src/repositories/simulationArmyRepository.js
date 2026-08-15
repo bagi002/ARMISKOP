@@ -30,6 +30,27 @@ async function getStateInSimulation(simulationId, stateId) {
   return stateRow ?? null;
 }
 
+async function getArmyDeletionSnapshot(simulationId, armyId) {
+  const [armyRow] = await all(
+    `
+      SELECT
+        sa.id,
+        sa.name,
+        EXISTS (
+          SELECT 1
+          FROM simulation_army_weapon_stacks saws
+          WHERE saws.simulation_id = sa.simulation_id
+            AND saws.army_id = sa.id
+        ) AS has_weapons
+      FROM simulation_armies sa
+      WHERE sa.simulation_id = ? AND sa.id = ?;
+    `,
+    [simulationId, armyId]
+  );
+
+  return armyRow ?? null;
+}
+
 async function createSimulationArmy(simulationId, payload) {
   await ensureSimulationExists(simulationId);
   const stateRow = await getStateInSimulation(simulationId, payload.stateId);
@@ -95,4 +116,47 @@ async function findSimulationArmyById(simulationId, armyId) {
   return findSimulationArmyStructureById(simulationId, armyId);
 }
 
-export { createSimulationArmy, findSimulationArmyById };
+async function deleteSimulationArmy(simulationId, armyId) {
+  await ensureSimulationExists(simulationId);
+  await run('BEGIN TRANSACTION;');
+
+  try {
+    const armyRow = await getArmyDeletionSnapshot(simulationId, armyId);
+
+    if (!armyRow) {
+      throw new Error('Vojska nije pronadjena u ovoj simulaciji.');
+    }
+
+    if (Boolean(Number(armyRow.has_weapons))) {
+      throw new Error(`Vojska "${armyRow.name}" ne moze biti obrisana dok ima naoruzanje.`);
+    }
+
+    const deleteResult = await run(
+      `
+        DELETE FROM simulation_armies
+        WHERE simulation_id = ?
+          AND id = ?
+          AND NOT EXISTS (
+            SELECT 1
+            FROM simulation_army_weapon_stacks saws
+            WHERE saws.simulation_id = simulation_armies.simulation_id
+              AND saws.army_id = simulation_armies.id
+          );
+      `,
+      [simulationId, armyId]
+    );
+
+    if (deleteResult.changes !== 1) {
+      throw new Error(`Vojska "${armyRow.name}" ne moze biti obrisana dok ima naoruzanje.`);
+    }
+
+    await run('COMMIT;');
+  } catch (error) {
+    await run('ROLLBACK;');
+    throw error;
+  }
+
+  return findSimulationById(simulationId);
+}
+
+export { createSimulationArmy, deleteSimulationArmy, findSimulationArmyById };

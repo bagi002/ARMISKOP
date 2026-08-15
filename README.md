@@ -90,6 +90,7 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
 - Stranica konkretne vojske (`/simulations/:simulationId/armies/:armyId`) - REQ-013:
   - refaktorisan komandni centar: kompaktna komandna traka, org-chart cele vojske i naoruzanje izabranog cvora ispod dijagrama (sve preko cele sirine)
   - komandna traka prikazuje naziv vojske, drzavu vlasnika i metrike (poeni, ukupno naoruzanja, holding grupe, jedinice, default grupa) uz akcije vojske
+  - akcija "Obrisi vojsku" potpuno je sakrivena dok vojska ima makar jedan stack naoruzanja; kada vojska ostane bez naoruzanja, akcija postaje vidljiva i nakon potvrde uklanja kompletnu vojsku i sve njene prazne grupe, uz nezavisnu backend proveru istog pravila
   - org-chart dijagram prikazuje celu organizaciju: koren "cela vojska" i kartice grupa/jedinica povezane linijama hijerarhije
   - nazivi cvorova tipa jedinica i holding grupa prikazuju se velikim slovima u karticama, breadcrumb putanji, detaljima, lokacijama naoruzanja i svim modalima bez promene izvorno unetog naziva; nazivi vojski ostaju nepromenjeni
   - kartica cvora prikazuje naziv, tip, ukupnu i direktnu kolicinu naoruzanja i poene, a kolicine po 6 kategorija se prikazuju na hover kartice
@@ -321,6 +322,7 @@ Kalibrisane skale kategorija naoruzanja:
 - `POST /api/simulations/:simulationId/state-budget-transfers` - transfer budzeta izmedju drzava (grant ili kredit)
 - `POST /api/simulations/:simulationId/armies` - dodavanje nove vojske
 - `GET /api/simulations/:simulationId/armies/:armyId` - detalji konkretne vojske, grupa i stackova
+- `DELETE /api/simulations/:simulationId/armies/:armyId` - brisanje kompletne vojske samo kada nema naoruzanja
 - `POST /api/simulations/:simulationId/armies/:armyId/groups` - kreiranje grupe/jedinice u vojsci
 - `PATCH /api/simulations/:simulationId/armies/:armyId/groups/:groupId` - izmena grupe (naziv + parent holding grupa)
 - `DELETE /api/simulations/:simulationId/armies/:armyId/groups/:groupId` - brisanje grupe/jedinice uz pravila validacije

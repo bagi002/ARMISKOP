@@ -1,5 +1,5 @@
 @startuml Block Diagram
-title ARMISKOP - Block Diagram (Simulacije + Sledeci potez + Drzave/Konfederacije + Vojske + Struktura vojske + Transfer izmedju vojski + Modernizacija + Vojni Market + AI Market Bot + reimplementirani UN)
+title ARMISKOP - Block Diagram (Simulacije + Sledeci potez + Drzave/Konfederacije + Vojske + Brisanje vojske + Struktura vojske + Transfer izmedju vojski + Modernizacija + Vojni Market + AI Market Bot + reimplementirani UN)
 
 actor User
 
@@ -18,7 +18,8 @@ node "Frontend (React SPA)" as Frontend {
   component "Armies Page\n(sortabilna tabela + poeni zaokruzeni na ceo broj + kreiranje vojske)" as ArmiesPage
   component "Army Modal\n(ime + izbor drzave)" as ArmyModal
   component "Army Details Page\n(refaktorisan komandni centar: org-chart cele vojske + naoruzanje izabranog cvora u punoj sirini)" as ArmyDetailsPage
-  component "Army Command Bar\n(naziv vojske + drzava + metrike poeni/naoruzanje/holdinzi/jedinice/default grupa + akcije vojske + akcija transfera izabranog cvora u drugu vojsku)" as ArmyCommandBar
+  component "Army Command Bar\n(naziv vojske + drzava + metrike poeni/naoruzanje/holdinzi/jedinice/default grupa + akcije vojske + transfer cvora + vidljivo brisanje samo prazne vojske)" as ArmyCommandBar
+  component "Army Delete Action\n(potpuno skrivena dok postoji naoruzanje + potvrda + povratak na listu posle brisanja)" as ArmyDeleteAction
   component "Army Org Chart\n(org-chart cele vojske sa korenom 'cela vojska' + pretraga cvorova + rasiri/skupi sve + drag-to-pan povrsine + drag-and-drop premestanje cvorova)" as ArmyOrgChart
   component "Army Org Chart Node\n(kartica cvora: naziv, tip, metrike + kolicine po kategorijama na hover + drag izvor/drop meta + sazimanje podredjenih)" as ArmyOrgChartNode
   component "Army Node Detail Panel\n(naoruzanje izabranog cvora: pretraga + brzi filteri po kategoriji + sazimanje kategorija + zbirna kolicina/poeni/tipovi)" as ArmyNodeDetailPanel
@@ -190,6 +191,8 @@ StatesPage --> StatesUiUtils : Sortiranje i validacija drafta
 ArmiesPage --> ArmyModal : Kreiranje vojske
 ArmiesPage --> ArmiesUiUtils : Sortiranje i validacija drafta
 ArmyDetailsPage --> ArmyCommandBar : Identitet vojske, kljucne metrike i akcije
+ArmyCommandBar --> ArmyDeleteAction : Brisanje cele vojske bez naoruzanja
+ArmyDeleteAction --> ApiClient : DELETE /simulations/:id/armies/:armyId
 ArmyDetailsPage --> ArmyOrgChart : Dijagram cele organizacije vojske
 ArmyDetailsPage --> ArmyNodeDetailPanel : Naoruzanje izabranog cvora ispod dijagrama
 ArmyOrgChart --> ArmyOrgChartNode : Rekurzivne kartice grupa i jedinica
@@ -273,7 +276,7 @@ ApiClient --> Routes : /api/simulations/*
 Routes --> SimulationService : Citanje/kreiranje/brisanje simulacija + sledeci potez
 Routes --> StateService : Kreiranje/izmena/brisanje drzava + konverzija u konfederaciju
 Routes --> StateBudgetTransferService : Transfer budzeta izmedju drzava
-Routes --> ArmyService : Kreiranje vojske + detalji vojske
+Routes --> ArmyService : Kreiranje + detalji + uslovno brisanje cele vojske
 Routes --> ArmyStructureService : Grupe + konverzija tipa cvora + stackovi + transfer/modernize/retire
 Routes --> ArmyCrossTransferService : Transfer naoruzanja i grupa izmedju vojski
 Routes --> ModernizationPresetService : Citanje zapamcenih predloga modernizacije
@@ -297,7 +300,7 @@ StateBudgetTransferRepository --> StateSharedRepository : Provere simulacije i d
 StateRepository --> StateSharedRepository : Provere simulacije/drzave + validacija clanica + konverzija u konfederaciju + uslovi brisanja
 SimulationRepository --> ConfederationMemberRepository : Upis novokreiranih clanica inicijalne konfederacije
 StateRepository --> ConfederationMemberRepository : Provera i upis novih clanica pri konverziji
-ArmyService --> ArmyRepository : Upis vojske + citanje strukture
+ArmyService --> ArmyRepository : Upis vojske + citanje strukture + brisanje samo bez stackova
 ArmyStructureService --> ArmyStructureReadRepository : Ucitavanje hijerarhije vojske
 ArmyStructureService --> ArmyStructureGroupRepository : Kreiranje/izmena/brisanje grupa
 ArmyStructureService --> ArmyStructureWeaponRepository : Kupovina + transfer + modernizacija + retire stackova
@@ -406,7 +409,7 @@ StateRepository --> DB : INSERT/UPDATE/DELETE states + clanice konfederacije + n
 StateBudgetTransferRepository --> DB : INSERT transfer/kredit + UPDATE budzeta posiljaoca/primaoca
 StateBudgetTransferReadRepository --> DB : SELECT transfera i kreditnih stanja
 StateSharedRepository --> DB : SELECT simulacija/drzava/clanica + provere vojski i teritorija
-ArmyRepository --> DB : INSERT armies + INSERT default unit group "Rezerva" + SELECT army groups
+ArmyRepository --> DB : INSERT armies + INSERT default unit group "Rezerva" + SELECT army groups + uslovni DELETE army uz proveru stackova i CASCADE praznih grupa
 ArmyStructureSharedRepository --> DB : SELECT simulacija/vojska/grupa/stack/market
 ArmyStructureWriteHelpers --> DB : SELECT po kanonskoj numerickoj preciznosti + UPDATE kolicine ili INSERT stacka
 ArmyStructureWriteHelpers --> ArmyWeaponStackMergeModel : Normalizacija potpisa i zajednicka preciznost

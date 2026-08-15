@@ -9,6 +9,7 @@ import {
 import {
   createArmy,
   createArmyWeaponStack,
+  deleteArmy,
   getArmy,
   modernizeArmyWeaponStack,
   retireArmyWeaponStack,
@@ -58,6 +59,7 @@ simulationRoutes.delete('/:simulationId/states/:stateId', deleteState);
 simulationRoutes.post('/:simulationId/state-budget-transfers', createStateBudgetTransfer);
 simulationRoutes.post('/:simulationId/armies', createArmy);
 simulationRoutes.get('/:simulationId/armies/:armyId', getArmy);
+simulationRoutes.delete('/:simulationId/armies/:armyId', deleteArmy);
 simulationRoutes.post('/:simulationId/armies/:armyId/groups', createArmyGroup);
 simulationRoutes.patch('/:simulationId/armies/:armyId/groups/:groupId', updateArmyGroup);
 simulationRoutes.post('/:simulationId/armies/:armyId/groups/:groupId/convert', convertArmyGroupType);

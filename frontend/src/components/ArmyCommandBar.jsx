@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import ArmyDeleteAction from './ArmyDeleteAction';
 import { resolveGroupTransferBlockReason } from '../utils/armyCrossTransferUi';
 import { resolveArmyGroupDisplayName } from '../utils/armyGroupNameUi';
 import { formatRoundedNumber } from '../utils/displayNumber';
@@ -59,6 +60,7 @@ function ArmyCommandBar({
         >
           Prebaci u drugu vojsku
         </button>
+        <ArmyDeleteAction army={army} simulationId={simulationId} />
         <Link to={`/simulations/${simulationId}/armies`} className="button ghost">
           Nazad na vojske
         </Link>

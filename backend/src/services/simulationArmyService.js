@@ -1,4 +1,8 @@
-import { createSimulationArmy, findSimulationArmyById } from '../repositories/simulationArmyRepository.js';
+import {
+  createSimulationArmy,
+  deleteSimulationArmy,
+  findSimulationArmyById
+} from '../repositories/simulationArmyRepository.js';
 
 function parsePositiveInteger(value, fieldLabel) {
   const parsed = Number(value);
@@ -47,4 +51,11 @@ async function getSimulationArmyRecordById(simulationIdValue, armyIdValue) {
   return army;
 }
 
-export { createSimulationArmyRecord, getSimulationArmyRecordById };
+async function deleteSimulationArmyRecord(simulationIdValue, armyIdValue) {
+  const simulationId = parsePositiveInteger(simulationIdValue, 'ID simulacije');
+  const armyId = parsePositiveInteger(armyIdValue, 'ID vojske');
+
+  return deleteSimulationArmy(simulationId, armyId);
+}
+
+export { createSimulationArmyRecord, deleteSimulationArmyRecord, getSimulationArmyRecordById };

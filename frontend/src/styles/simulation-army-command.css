@@ -79,6 +79,20 @@
   font-size: 0.86rem;
 }
 
+.armyv3-delete-action {
+  display: grid;
+  gap: 0.25rem;
+  max-width: 18rem;
+}
+
+.armyv3-delete-action small {
+  line-height: 1.25;
+}
+
+.armyv3-delete-action .form-message {
+  margin: 0;
+}
+
 .armyv3-future-slot {
   border-style: dashed;
 }

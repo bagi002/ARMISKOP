@@ -178,3 +178,13 @@ export async function fetchSimulationArmyById(simulationId, armyId) {
   const response = await fetch(`${API_BASE_URL}/simulations/${simulationId}/armies/${armyId}`);
   return parseApiResponse(response, 'Trazeni podaci vojske nisu dostupni.');
 }
+export async function deleteSimulationArmy(simulationId, armyId) {
+  const response = await fetch(`${API_BASE_URL}/simulations/${simulationId}/armies/${armyId}`, {
+    method: 'DELETE'
+  });
+
+  return parseApiResponse(response, 'Doslo je do greske prilikom brisanja vojske.', {
+    missingEndpointHint:
+      'Endpoint za brisanje vojske nije dostupan (404). Proveri da li je backend restartovan na najnovijoj verziji.'
+  });
+}

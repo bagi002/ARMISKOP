@@ -341,7 +341,7 @@
 
 - id: REQ-026
   name: AI bot za upravljanje vojskom
-  status: draft
+  status: canelled
   description: >  
     AI bot moze da se ukljuci ili iskljuci za sranicu svake vosjke pojedinacno
     Ai bot treba da mzoe da se nakonfigurise za svaku vojsku pojedinacno 
@@ -358,3 +358,18 @@
       - u psototcima koliko kog naoruzanja treba da ima u grupi i to po kategorijama naoruzanja, naprimer neka jedinica treba samo avione i helikopter i to 60 -40 %
       
    
+- id: REQ-027
+  name: RAT
+  status: draft
+  description: >
+    RAT je sukob izmedju dve ili vise drzava desava se tako sto se nastranici ratova kreira novi rat
+    njemu se kasnije na obje strane mogu pridruzivati i druge drzave
+    Rat se moze zavrsiti na sledece nacine:
+    - Mirovnim sporazumom
+    - Potpunim unistenjem jedne strane
+    U svakom ratu u svakom potezu je moguce dodati po jednu bitku sa tim da psotoji 
+    period hladjenja izmedju dodavanja bitke do sledece bitke od 3 poteza
+    U svakom ratu mzoe biti vec broj bitaka tacnije moze biti od 0 do N bitaka
+    Za svaki rat se prikazuju sve aktivne bitke i zavrsene bitke i to u odvojenim prikazima
+    Prikazuju se i statistike gubitaka svake strane i to po svakoj kategoriji naoruzanja
+    Takodje se na osnovu statusa bitaka

@@ -1,5 +1,5 @@
 @startuml Class Diagram
-title ARMISKOP - Class Diagram (Simulacije + Sledeci potez + Drzave/Konfederacije + Vojske + Struktura vojske + Transfer izmedju vojski + Modernizacija + Vojni Market + AI Market Bot + reimplementirani UN)
+title ARMISKOP - Class Diagram (Simulacije + Sledeci potez + Drzave/Konfederacije + Vojske + Brisanje vojske + Struktura vojske + Transfer izmedju vojski + Modernizacija + Vojni Market + AI Market Bot + reimplementirani UN)
 
 class AppLayout {
   +renderBrandHeader()
@@ -312,6 +312,14 @@ class ArmyCommandBar {
   +renderArmyActions()
   +renderInterArmyTransferAction()
   +resolveGroupTransferBlockReason(selectedNode)
+}
+
+class ArmyDeleteAction {
+  -isDeleting: boolean
+  -errorMessage: string
+  +isArmyEmpty(army)
+  +confirmAndDeleteArmy()
+  +navigateToArmiesList()
 }
 
 class ArmyCrossTransferUi {
@@ -742,6 +750,7 @@ class SimulationsApi {
   +createSimulationStateBudgetTransfer(simulationId, payload)
   +createSimulationArmy(simulationId, payload)
   +fetchSimulationArmyById(simulationId, armyId)
+  +deleteSimulationArmy(simulationId, armyId)
   +createSimulationMarketWeapon(simulationId, payload)
   +withdrawSimulationMarketWeapon(simulationId, marketWeaponId)
   +updateSimulationMarketBot(simulationId, payload)
@@ -807,6 +816,7 @@ class SimulationStateBudgetTransferController {
 class SimulationArmyController {
   +createArmy(req, res)
   +getArmy(req, res)
+  +deleteArmy(req, res)
   +createArmyWeaponStack(req, res)
   +transferArmyWeaponStack(req, res)
   +modernizeArmyWeaponStack(req, res)
@@ -941,6 +951,7 @@ class SimulationStateBudgetTransferService {
 class SimulationArmyService {
   +createSimulationArmyRecord(simulationIdValue, payload)
   +getSimulationArmyRecordById(simulationIdValue, armyIdValue)
+  +deleteSimulationArmyRecord(simulationIdValue, armyIdValue)
   -normalizeArmyPayload(payload)
 }
 
@@ -1038,6 +1049,8 @@ class SimulationStateSharedRepository {
 class SimulationArmyRepository {
   +createSimulationArmy(simulationId, payload)
   +findSimulationArmyById(simulationId, armyId)
+  +deleteSimulationArmy(simulationId, armyId)
+  -getArmyDeletionSnapshot(simulationId, armyId)
   -getStateInSimulation(simulationId, stateId)
 }
 
@@ -1629,6 +1642,8 @@ SimulationUnPage --> SimulationUnView
 SimulationArmyDetailsView --> SimulationSidebar
 SimulationArmyDetailsView --> UseArmyCommandCenterHook
 SimulationArmyDetailsView --> ArmyCommandBar
+ArmyCommandBar --> ArmyDeleteAction
+ArmyDeleteAction --> SimulationsApi
 SimulationArmyDetailsView --> ArmyOrgChart
 SimulationArmyDetailsView --> ArmyNodeDetailPanel
 ArmyOrgChart --> ArmyOrgChartNode

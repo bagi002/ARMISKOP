@@ -9,6 +9,10 @@ const notFoundMessages = new Set([
 ]);
 
 function resolveStatusCode(message) {
+  if (message.includes('ne moze biti obrisana dok ima naoruzanje')) {
+    return 409;
+  }
+
   return notFoundMessages.has(message) ? 404 : 400;
 }
 
