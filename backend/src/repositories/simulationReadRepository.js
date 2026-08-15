@@ -15,7 +15,7 @@ import { listSimulationStateBudgetTransferRows } from './simulationStateBudgetTr
 async function getSimulationById(simulationId) {
   const [simulationRow] = await all(
     `
-      SELECT id, name, start_year, current_year, current_month, created_at
+      SELECT id, name, start_year, current_year, current_month, turn_number, created_at
       FROM simulations
       WHERE id = ?;
     `,

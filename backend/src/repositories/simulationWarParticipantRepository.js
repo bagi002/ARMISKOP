@@ -1,0 +1,100 @@
+import { all, run } from '../config/database.js';
+import { conflictError, validationError } from '../services/warErrors.js';
+import { listWarParticipantRows } from './simulationWarSharedRepository.js';
+import { bumpWarVersion, loadActiveWarContext, withTransaction } from './simulationWarWriteHelpers.js';
+
+async function insertWarParticipant({ simulationId, warId, stateRow, side, simulation }) {
+  await run(
+    `
+      INSERT INTO simulation_war_participants (
+        simulation_id,
+        war_id,
+        state_id,
+        state_name_snapshot,
+        participant_type,
+        side,
+        status,
+        joined_turn_number,
+        joined_year,
+        joined_month
+      )
+      VALUES (?, ?, ?, ?, ?, ?, 'active', ?, ?, ?);
+    `,
+    [
+      simulationId,
+      warId,
+      Number(stateRow.id),
+      stateRow.name,
+      Number(stateRow.is_confederation) === 1 ? 'confederation' : 'state',
+      side,
+      simulation.turnNumber,
+      simulation.currentYear,
+      simulation.currentMonth
+    ]
+  );
+}
+
+async function loadEligibleStateRows(simulationId, stateIds) {
+  const placeholders = stateIds.map(() => '?').join(', ');
+  const rows = await all(
+    `
+      SELECT id, name, is_confederation
+      FROM simulation_states
+      WHERE simulation_id = ? AND is_un_entity = 0 AND id IN (${placeholders});
+    `,
+    [simulationId, ...stateIds]
+  );
+
+  if (rows.length !== stateIds.length) {
+    throw validationError('Jedan ili vise izabranih ucesnika ne pripadaju ovoj simulaciji.', 'participant_not_in_simulation');
+  }
+
+  return new Map(rows.map((row) => [Number(row.id), row]));
+}
+
+async function addWarParticipants(simulationId, warId, payload) {
+  return withTransaction(async () => {
+    const { simulation, warRow } = await loadActiveWarContext(simulationId, warId, payload.expectedVersion);
+    const stateRowById = await loadEligibleStateRows(simulationId, payload.participantIds);
+    const participantRows = await listWarParticipantRows(warId);
+    const activeStateIds = new Set(
+      participantRows
+        .filter((participant) => participant.status === 'active' && participant.state_id !== null)
+        .map((participant) => Number(participant.state_id))
+    );
+
+    for (const stateId of payload.participantIds) {
+      if (activeStateIds.has(stateId)) {
+        throw conflictError(
+          `${stateRowById.get(stateId).name} vec aktivno ucestvuje u ovom ratu.`,
+          'participant_already_active'
+        );
+      }
+
+      await insertWarParticipant({ simulationId, warId, stateRow: stateRowById.get(stateId), side: payload.side, simulation });
+      activeStateIds.add(stateId);
+    }
+
+    await bumpWarVersion(warId);
+    return Number(warRow.id);
+  });
+}
+
+async function updateWarDetails(simulationId, warId, payload) {
+  return withTransaction(async () => {
+    const { warRow } = await loadActiveWarContext(simulationId, warId, payload.expectedVersion);
+
+    await run(
+      `
+        UPDATE simulation_wars
+        SET name = ?, side_a_name = ?, side_b_name = ?, version = version + 1
+        WHERE id = ?;
+      `,
+      [payload.name, payload.sideAName, payload.sideBName, warId]
+    );
+
+    return Number(warRow.id);
+  });
+}
+
+export { addWarParticipants, updateWarDetails };

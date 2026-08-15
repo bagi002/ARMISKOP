@@ -1,0 +1,86 @@
+import { run } from '../config/database.js';
+import { resolveWarCompletionAfterExits } from '../combat/warLifecyclePolicy.js';
+import { conflictError, validationError } from '../services/warErrors.js';
+import { completeWar } from './simulationBattleSettlementRepository.js';
+import { listWarParticipantRows } from './simulationWarSharedRepository.js';
+import {
+  insertPeaceAgreement,
+  insertPeaceParties,
+  markParticipantsExited,
+  releaseParticipantEngagements,
+  settleBattlesAffectedByExits
+} from './simulationWarPeaceWriteHelpers.js';
+import { loadActiveWarContext, withTransaction } from './simulationWarWriteHelpers.js';
+
+function resolveExitingParticipants(payload, activeParticipantRows) {
+  if (payload.scope === 'comprehensive') {
+    return activeParticipantRows.map((participant) => Number(participant.id));
+  }
+
+  const activeIds = new Set(activeParticipantRows.map((participant) => Number(participant.id)));
+
+  for (const participantId of payload.exitingParticipantIds) {
+    if (!activeIds.has(participantId)) {
+      throw conflictError('Izabrani ucesnik vise nije aktivan u ovom ratu.', 'participant_not_active');
+    }
+  }
+
+  return payload.exitingParticipantIds;
+}
+
+function ensureSignatoriesAreParticipants(signatoryParticipantIds, participantRowById) {
+  for (const signatoryId of signatoryParticipantIds) {
+    if (!participantRowById.has(signatoryId)) {
+      throw validationError('Potpisnik sporazuma nije ucesnik ovog rata.', 'signatory_not_participant');
+    }
+  }
+}
+
+function resolveWarEnding(payload, activeParticipantRows, exitingParticipantIds) {
+  const remainingActive = activeParticipantRows.filter(
+    (participant) => !exitingParticipantIds.includes(Number(participant.id))
+  );
+  const warCompletionReason = resolveWarCompletionAfterExits({
+    activeSideACount: remainingActive.filter((participant) => participant.side === 'A').length,
+    activeSideBCount: remainingActive.filter((participant) => participant.side === 'B').length
+  });
+
+  return payload.scope === 'comprehensive' || warCompletionReason !== null;
+}
+
+async function createPeaceAgreement(simulationId, warId, payload) {
+  return withTransaction(async () => {
+    const { simulation, warRow } = await loadActiveWarContext(simulationId, warId, payload.expectedVersion);
+    const participantRows = await listWarParticipantRows(warId);
+    const activeParticipantRows = participantRows.filter((participant) => participant.status === 'active');
+    const participantRowById = new Map(participantRows.map((participant) => [Number(participant.id), participant]));
+    const exitingParticipantIds = resolveExitingParticipants(payload, activeParticipantRows);
+
+    if (exitingParticipantIds.length === 0) {
+      throw validationError('Sporazum mora imati najmanje jednog ucesnika koji izlazi iz rata.', 'peace_without_exits');
+    }
+
+    ensureSignatoriesAreParticipants(payload.signatoryParticipantIds, participantRowById);
+
+    const endsWar = resolveWarEnding(payload, activeParticipantRows, exitingParticipantIds);
+    const agreementId = await insertPeaceAgreement(simulationId, warId, payload, simulation, endsWar);
+
+    await insertPeaceParties(simulationId, agreementId, participantRowById, [
+      ...payload.signatoryParticipantIds.map((participantId) => ({ participantId, role: 'signatory' })),
+      ...exitingParticipantIds.map((participantId) => ({ participantId, role: 'exit' }))
+    ]);
+    await releaseParticipantEngagements(warId, exitingParticipantIds, simulation.turnNumber);
+    await markParticipantsExited(exitingParticipantIds, agreementId, simulation, 'peace_agreement');
+    await settleBattlesAffectedByExits(warId, exitingParticipantIds, simulation);
+
+    if (endsWar) {
+      await completeWar(warId, { completionReason: 'peace', simulation, exitReason: 'war_completed' });
+    } else {
+      await run('UPDATE simulation_wars SET version = version + 1 WHERE id = ?;', [warId]);
+    }
+
+    return { agreementId, warId: Number(warRow.id), endedWar: endsWar };
+  });
+}
+
+export { createPeaceAgreement };

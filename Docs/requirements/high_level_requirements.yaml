@@ -254,7 +254,7 @@
 
 - id: REQ-019
   name: Stranica "Ratovi i bitke"
-  status: draft
+  status: In Review
   description: >
     Na stranici treba da budu prikazani svi aktivni i zavrseni ratovi
     Klikom na odredjeni rat treba da se omoguci prikaz svih bitakka vodjenih do sada u tom ratu
@@ -360,7 +360,7 @@
    
 - id: REQ-027
   name: RAT
-  status: draft
+  status: In Review
   description: >
     RAT je sukob izmedju dve ili vise drzava desava se tako sto se nastranici ratova kreira novi rat
     njemu se kasnije na obje strane mogu pridruzivati i druge drzave
@@ -377,7 +377,7 @@
 
 - id: REQ-028
   name: Bitka
-  status: draft
+  status: In Review
   description: >
     Bitka je sukob izmedju dve ili vise drzava u okviru rata
     Bitku zapocinje strana napadac i to tako sto bira koliko teritorije npada u  protivnickoj drzavi
@@ -393,7 +393,7 @@
 
 - id: REQ-029
   name: Gubitci i racunice u bitkama
-  status: draft
+  status: In Review
   description: >
     Svaka strana u bitci trpi gubitke u naoruzanju
     Isti ce se za obje strane racunati priblizno po sablonu Strana A gubi heltha = ATK B - DEF A

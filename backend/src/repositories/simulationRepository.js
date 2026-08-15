@@ -8,8 +8,8 @@ async function createSimulation(payload) {
   try {
     const simulationInsert = await run(
       `
-        INSERT INTO simulations (name, start_year, current_year, current_month)
-        VALUES (?, ?, ?, 1);
+        INSERT INTO simulations (name, start_year, current_year, current_month, turn_number)
+        VALUES (?, ?, ?, 1, 0);
       `,
       [payload.name, payload.startYear, payload.startYear]
     );

@@ -1,0 +1,129 @@
+.war-card {
+  border: 1px solid rgba(77, 118, 95, 0.58);
+  border-radius: 0.8rem;
+  background: linear-gradient(140deg, rgba(26, 41, 35, 0.86), rgba(13, 21, 18, 0.95));
+  padding: 1.05rem;
+  display: grid;
+  gap: 0.9rem;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+.war-card:hover {
+  border-color: rgba(112, 173, 137, 0.75);
+  transform: translateY(-1px);
+}
+
+.war-card.status-completed {
+  background: linear-gradient(140deg, rgba(28, 34, 31, 0.86), rgba(14, 18, 16, 0.95));
+  border-color: rgba(101, 114, 105, 0.5);
+}
+
+.war-card-header,
+.battle-card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+}
+
+.war-card-header h3,
+.war-card-kicker,
+.battle-card-header h4 {
+  margin: 0;
+}
+
+.war-card-header h3 a,
+.battle-card-header h4 a {
+  text-decoration: none;
+}
+
+.war-card-header h3 a:hover,
+.battle-card-header h4 a:hover {
+  color: var(--accent-hover);
+  text-decoration: underline;
+}
+
+.war-card-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.war-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border: 1px solid #518064;
+  border-radius: 999px;
+  padding: 0.25rem 0.7rem;
+  color: #bce1c9;
+  background: rgba(57, 115, 79, 0.22);
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.war-status-dot {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: var(--success);
+}
+
+.war-status-badge.completed {
+  border-color: #68736c;
+  color: #c4cbc6;
+  background: rgba(91, 101, 95, 0.2);
+}
+
+.war-status-badge.completed .war-status-dot {
+  background: #8d968f;
+}
+
+.war-card-meta,
+.battle-card-meta,
+.war-detail-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.65rem 1rem;
+  margin: 0;
+}
+
+.war-card-meta dt,
+.battle-card-meta dt,
+.war-detail-facts dt {
+  color: var(--text-secondary);
+  font-size: 0.74rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04rem;
+}
+
+.war-card-meta dd,
+.battle-card-meta dd,
+.war-detail-facts dd {
+  margin: 0.15rem 0 0;
+  font-weight: 600;
+  font-size: 0.94rem;
+}
+
+.war-leader-A {
+  color: #8ecb9f;
+}
+
+.war-leader-B {
+  color: #d3a08a;
+}
+
+.war-leader-draw {
+  color: var(--text-secondary);
+}
+
+.positive {
+  color: var(--success);
+}
+
+.negative {
+  color: var(--danger);
+}

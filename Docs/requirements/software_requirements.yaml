@@ -1072,7 +1072,7 @@
 
 - id: REQ-SW-055
   name: Trajni domenski model rata i njegovog zivotnog ciklusa
-  status: Draft
+  status: In Review
   refines: REQ-027
   description: >
     Uvesti trajni model rata vezan za jednu simulaciju. Rat mora imati jedinstveni
@@ -1091,7 +1091,7 @@
 
 - id: REQ-SW-056
   name: Pregled aktivnih i zavrsenih ratova
-  status: Draft
+  status: In Review
   refines: REQ-019
   description: >
     Implementirati rutu /simulations/:simulationId/wars kao komandni pregled
@@ -1107,7 +1107,7 @@
 
 - id: REQ-SW-057
   name: Kreiranje rata i upravljanje stranama i ucesnicima
-  status: Draft
+  status: In Review
   refines: REQ-027
   description: >
     Kreiranje rata mora zahtevati naziv rata, opcione nazive strana i najmanje
@@ -1128,7 +1128,7 @@
 
 - id: REQ-SW-058
   name: Mirovni sporazumi, izlazak ucesnika i zavrsetak rata
-  status: Draft
+  status: In Review
   refines: REQ-027
   description: >
     Omoguciti kreiranje mirovnog sporazuma samo u aktivnom ratu. Sporazum mora
@@ -1148,17 +1148,18 @@
 
 - id: REQ-SW-059
   name: Kreiranje bitke i rezervacija ciljane teritorije i zaledja
-  status: Draft
+  status: In Review
   refines: REQ-028
   description: >
     Bitka se kreira iskljucivo u aktivnom ratu izborom naziva, vodeceg napadaca,
-    ciljane odbrambene drzave, pozitivne celobrojne ciljane teritorije u km2 i
+    ciljane odbrambene strane, pozitivne celobrojne ciljane teritorije u km2 i
     pozitivnog celobrojnog zaledja napadaca u km2. Vodeci akteri moraju biti
-    aktivni ucesnici suprotnih strana rata. Posto konfederacija nema sopstvenu
-    teritoriju vec prikazuje zbir clanica, vlasnik cilja i zaledja mora biti
-    konkretna obicna drzava; direktne vojske konfederacije mogu ucestvovati kao
-    podrska. Za prvu verziju vazi odnos 1:1: ciljana teritorija ne sme biti veca
-    od zaledja. Cilj ne sme biti veci od raspolozive teritorije odbrambene
+    aktivni ucesnici suprotnih strana rata i mogu biti obicna drzava ili
+    konfederacija. Posto konfederacija nema sopstvenu teritoriju vec prikazuje
+    zbir clanica, za konfederaciju se dodatno bira teritorijalni nosilac po
+    pravilima zahteva REQ-SW-078; vlasnik rezervisanog cilja i zaledja uvek je
+    konkretna obicna drzava. Za prvu verziju vazi odnos 1:1: ciljana teritorija
+    ne sme biti veca od zaledja. Cilj ne sme biti veci od raspolozive teritorije odbrambene
     drzave, a zaledje od raspolozive teritorije napadacke drzave. Raspoloziva
     teritorija je trenutno stanje drzave umanjeno za njenu ciljanu teritoriju i
     zaledje rezervisane u drugim aktivnim bitkama. Obe rezervacije se upisuju u
@@ -1168,7 +1169,7 @@
 
 - id: REQ-SW-060
   name: Angazovanje jedinica, holding grupa i pojacanja u bitci
-  status: Draft
+  status: In Review
   refines: REQ-028
   description: >
     Pri kreiranju bitke obe strane moraju angazovati najmanje jednu nepraznu
@@ -1307,7 +1308,7 @@
 
 - id: REQ-SW-066
   name: Integracija bitaka sa sledecim potezom i cooldown novih bitaka
-  status: Draft
+  status: In Review
   refines: REQ-027
   description: >
     Simulacija mora imati monotono celobrojno polje turnNumber koje pocinje od 0
@@ -1326,7 +1327,7 @@
 
 - id: REQ-SW-067
   name: Potpuno unistenje strane i automatski zavrsetak rata
-  status: Draft
+  status: In Review
   refines: REQ-027
   description: >
     Posle svakog borbenog kruga sistem mora proveriti ukupno operativno
@@ -1343,7 +1344,7 @@
 
 - id: REQ-SW-068
   name: Detalj rata, statistike, vodjstvo i hronologija
-  status: Draft
+  status: In Review
   refines: REQ-027
   description: >
     Implementirati /simulations/:simulationId/wars/:warId sa komandnim
@@ -1353,7 +1354,11 @@
     sistemski sat. Glavni prikaz mora imati dve paralelne kolone strana sa
     ucesnicima, datumima ulaska/izlaska, brojem aktivnih vojski i gubicima po svih
     sest kategorija, kao i tabove "Pregled", "Aktivne bitke", "Zavrsene bitke",
-    "Mirovni sporazumi" i "Hronologija". Neto teritorijalni rezultat strane A je
+    "Mirovni sporazumi" i "Hronologija".
+    Detalj mora ucitati mapu clanica svih konfederacija u simulaciji kako bi
+    wizard bitke mogao ponuditi validnog teritorijalnog nosioca i kod rata
+    konfederacije protiv sopstvene clanice.
+    Neto teritorijalni rezultat strane A je
     zbir konacnih teritorijalnih promena zavrsenih bitaka i trenutnih pozicija
     aktivnih frontova normalizovanih prema strani vodeceg napadaca: front je
     pozitivan za A kada napadac pripada A, a negativan kada napadac pripada B;
@@ -1375,18 +1380,23 @@
     zaledja do pozitivne ciljane teritorije, sa jasno oznacenim tackama 0,
     napadackim pragom 50%, oba krajnja cilja i trenutnom pozicijom; tekst mora
     razlikovati privremenu kontrolu od konacno prenete teritorije. Ispod se
-    paralelno prikazuju snage napada i odbrane: ucesnici, stabla angazovanih
-    jedinica samo za citanje, kategorijske ATK/DEF/HELTH zbirove, izracunate AIR
-    i GROUND poene, preostalo naoruzanje i gubitke po kategoriji. Tabovi
-    "Krugovi", "Gubici" i "Pravila" prikazuju hronologiju proracuna, redosled
-    unistenih primeraka, potrosene i istekle poene i legendu formula i prioriteta
-    vazdusnog/kopnenog domena. Aktivna bitka nudi akciju za pojacanje i uslovne akcije za
+    paralelno prikazuju snage napada i odbrane: ucesnici, sazet spisak naziva
+    angazovanih jedinica bez tipova naoruzanja i bez gubitaka po jedinici,
+    kategorijski ATK/DEF/HELTH zbirovi, izracunati AIR i GROUND poeni i ukupno
+    preostalo naoruzanje. Tab "Krugovi" prikazuje samo zbirne fondove,
+    potrosene poene, relativnu nadmoc i pomeraj fronta, bez redosleda unistenja i
+    bez pojedinacnih gubitaka. Tab "Gubici" mora biti jedna zbirna tabela sa po
+    jednim redom za svaku od sest kategorija naoruzanja i kolonama izgubljene
+    kolicine za napadacku i odbrambenu stranu. Detalji po krugu, drzavi, vojsci,
+    jedinici, konkretnom naoruzanju i borbenom domenu ne prikazuju se korisniku.
+    Sekcija ili tab "Pravila" ne postoji na stranici bitke. Aktivna bitka nudi
+    akciju za pojacanje i uslovne akcije za
     zavrsetak napadaca/odbrane; onemogucena akcija mora prikazati tacan
     neispunjen uslov. Zavrsena bitka je potpuno read-only.
 
 - id: REQ-SW-070
   name: API ugovori i modularne granice modula ratova i bitaka
-  status: Draft
+  status: In Review
   refines: REQ-019
   description: >
     Backend mora obezbediti odvojene rute, kontrolere, servise, policy module i
@@ -1399,6 +1409,12 @@
     /wars/:warId/battles/:battleId/conclude. Svaka mutacija mora proveriti
     pripadnost svih ID-jeva istoj simulaciji, status roditeljskih entiteta i
     ocekivanu verziju zapisa, a zatim vratiti osvezen snapshot rata i bitke.
+    GET /api/simulations/:simulationId/wars/:warId mora kroz eksplicitnu
+    repozitorijumsku zavisnost ucitati i mapu clanica konfederacija potrebnu za
+    izbor teritorijalnog nosioca, bez oslanjanja na nedeklarisane globalne
+    funkcije. Neocekivana programska ili infrastrukturna greska vraca HTTP 500
+    sa stabilnim code poljem internal_error i ne sme se predstaviti kao greska
+    klijentskog zahteva.
     Konflikt statusa, cooldown-a, rezervacije, verzije ili zakljucane jedinice
     vraca HTTP 409 sa stabilnim masinski citljivim code poljem; nevalidan unos
     vraca 400, nepostojeci ili tudji resurs 404. Combat policy, casualty
@@ -1476,7 +1492,7 @@
 
 - id: REQ-SW-074
   name: Tok i izgled formi za rat, bitku, pojacanja i mir
-  status: Draft
+  status: In Review
   refines: REQ-019
   description: >
     Forma za novi rat mora biti siroki modal sa osnovnim podacima na vrhu i dve
@@ -1497,3 +1513,79 @@
     polje ili jedinicu i sacuvati ostali nacrt. Sve destruktivne posledice mira
     i zavrsetka zahtevaju aplikacionu potvrdu sa citljivim sazetkom, bez native
     browser confirm dijaloga.
+
+- id: REQ-SW-075
+  name: Prva funkcionalna faza stranice Ratovi
+  status: In Review
+  refines: REQ-019
+  description: >
+    Implementirati rutu /simulations/:simulationId/wars i aktivnu stavku
+    "Ratovi i bitke" u meniju simulacije. Stranica u ovoj fazi prikazuje
+    zbirne metrike ratova, odvojene prikaze aktivnih i zavrsenih ratova,
+    pretragu po nazivu rata, nazivu strane i ucesniku, sortiranje po nazivu,
+    datumu pocetka, trajanju i broju ucesnika, kao i jasna loading, error i
+    prazna stanja. Svaki rat prikazuje naziv, status, in-game datum pocetka,
+    trajanje i obe strane sa njihovim aktivnim politickim ucesnicima. Ova prva
+    faza je zavrsena i prosirena je punim modulom bitaka, pa kartica rata sada
+    prikazuje i broj aktivnih i zavrsenih bitaka, zbirne gubitke, vodecu stranu
+    i neto teritorijalni rezultat, a naziv rata vodi na detalj rata definisan
+    zahtevom REQ-SW-068.
+
+- id: REQ-SW-076
+  name: Trajno kreiranje rata sa dve strane
+  status: In Review
+  refines: REQ-027
+  description: >
+    Implementirati SQLite model, GET i POST API ugovor za listu i kreiranje
+    ratova u konkretnoj simulaciji. Novi rat ima naziv, citljive nazive strana
+    A i B, status active, verziju, trenutni redni broj poteza i in-game datum
+    pocetka. Kreiranje zahteva najmanje jednu razlicitu drzavu ili
+    konfederaciju na svakoj strani; isti akter ne sme biti dupliran niti se
+    pojaviti na obe strane, a UN entitet nije dozvoljen. Rat i svi pocetni
+    ucesnici moraju biti upisani atomski, uz snapshot naziva ucesnika. Forma za
+    kreiranje mora biti siroki modal sa dve ravnopravne strane i mora odmah
+    ukloniti vec izabranog aktera iz ponude suprotne strane. Preko ovog osnovnog
+    ugovora nadogradjeni su i ugovori za detalj rata, dodavanje ucesnika,
+    mirovne sporazume i bitke, definisani zahtevima REQ-SW-057 do REQ-SW-070.
+
+- id: REQ-SW-077
+  name: Izolovana test baza za automatizovane provere rata i bitke
+  status: In Review
+  refines: REQ-029
+  description: >
+    Sloj pristupa bazi mora dozvoliti da se putanja SQLite fajla zada kroz
+    promenljivu okruzenja ARMISKOP_DB_PATH, uz nepromenjeno podrazumevano
+    ponasanje kada promenljiva nije postavljena. Time integracioni testovi
+    zivotnog ciklusa rata, bitke, mirovnih sporazuma i sledeceg poteza rade nad
+    privremenom bazom i ne smeju dodirivati radnu bazu simulacija. Testovi
+    moraju sami kreirati simulaciju sa UN entitetom, drzave, vojske i jedinice,
+    pa nad njima proveriti kompletne tokove bez rucne pripreme podataka.
+
+- id: REQ-SW-078
+  name: Ucesce konfederacije u ratu i gradjanski rat protiv clanice
+  status: In Review
+  refines: REQ-028
+  description: >
+    Konfederacija mora moci da bude vodeci napadac ili ciljana odbrambena strana
+    u bitci, cime se podrzava gradjanski rat u kome konfederacija ratuje protiv
+    sopstvene clanice ili protiv drzave koja je iz nje istupila. Posto teritorija
+    konfederacije nije sopstveni zapis vec izvedeni zbir clanica, svaka strana
+    bitke mora imati teritorijalnog nosioca koji je uvek konkretna obicna drzava.
+    Ako je vodeci akter obicna drzava, ona je sama svoj teritorijalni nosilac i
+    izbor se ne trazi. Ako je vodeci akter konfederacija, korisnik mora izabrati
+    jednu njenu clanicu kao teritorijalnog nosioca. Izabrana clanica mora
+    pripadati toj konfederaciji i ne sme biti aktivan ucesnik suprotne strane
+    istog rata, jer teritorija neprijatelja ne moze biti zaledje ni cilj sopstvene
+    strane. Rezervacije cilja i zaledja, provera raspolozive teritorije i konacno
+    poravnanje posle bitke vrse se iskljucivo nad teritorijalnim nosiocima, dok se
+    politicki akter, gubici i statistike i dalje vode na konfederaciji. Ista
+    clanica moze biti teritorijalni nosilac u vise bitaka samo dok ukupne
+    rezervacije ne predju njenu raspolozivu teritoriju. Clanica koja je i sama
+    poseban aktivni ucesnik rata zadrzava svoje vojske i svoju teritoriju odvojeno
+    od konfederacije, pa konfederacija i njena clanica mogu biti na suprotnim
+    stranama istog rata. U bitku se na strani konfederacije angazuju samo vojske
+    koje su direktno u njenom vlasnistvu; vojska clanice postaje dostupna tek kada
+    je i ta clanica poseban aktivni ucesnik iste strane rata. Korisnicki interfejs
+    mora prikazati i politickog aktera i njegovog teritorijalnog nosioca svuda gde
+    se bitka predstavlja, a wizard mora blokirati nastavak dok teritorijalni
+    nosilac konfederacije nije izabran.

@@ -1,0 +1,134 @@
+.war-losses-table,
+.battle-category-table,
+.battle-casualties-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.87rem;
+}
+
+.war-losses-table caption,
+.battle-casualties-table caption {
+  text-align: left;
+  padding-bottom: 0.4rem;
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+}
+
+.war-losses-table th,
+.war-losses-table td,
+.battle-category-table th,
+.battle-category-table td,
+.battle-casualties-table th,
+.battle-casualties-table td {
+  border-bottom: 1px solid rgba(78, 113, 94, 0.28);
+  padding: 0.38rem 0.5rem;
+  text-align: right;
+}
+
+.war-losses-table th[scope='row'],
+.battle-category-table th[scope='row'],
+.battle-casualties-table td:first-child,
+.battle-casualties-table th:first-child {
+  text-align: left;
+}
+
+.war-losses-table thead th,
+.battle-category-table thead th,
+.battle-casualties-table thead th {
+  color: var(--text-secondary);
+  font-size: 0.76rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04rem;
+}
+
+.battle-category-table tbody tr.empty {
+  color: var(--text-secondary);
+  opacity: 0.6;
+}
+
+.battle-casualties-table tfoot {
+  border-top: 2px solid rgba(78, 113, 94, 0.5);
+  font-weight: 700;
+}
+
+.battle-card {
+  border: 1px solid rgba(77, 118, 95, 0.55);
+  border-radius: 0.75rem;
+  background: linear-gradient(140deg, rgba(24, 38, 33, 0.86), rgba(13, 20, 18, 0.95));
+  padding: 1rem;
+  display: grid;
+  gap: 0.8rem;
+}
+
+.battle-card.status-completed {
+  border-color: rgba(101, 114, 105, 0.5);
+  background: linear-gradient(140deg, rgba(28, 34, 31, 0.86), rgba(14, 18, 16, 0.95));
+}
+
+.battle-card-actors {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 0.92rem;
+}
+
+.battle-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.7rem;
+  flex-wrap: wrap;
+}
+
+.battle-front-preview-track,
+.battle-front-track,
+.front-scale-track {
+  position: relative;
+  height: 0.6rem;
+  border-radius: 999px;
+  background: rgba(20, 32, 27, 0.85);
+  border: 1px solid rgba(78, 113, 94, 0.45);
+}
+
+.battle-front-preview-fill,
+.battle-front-progress {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 999px;
+}
+
+.battle-front-preview-fill.attacker,
+.battle-front-progress.attacker {
+  background: linear-gradient(90deg, rgba(62, 127, 88, 0.5), rgba(112, 192, 143, 0.85));
+}
+
+.battle-front-preview-fill.defender,
+.battle-front-progress.defender {
+  background: linear-gradient(90deg, rgba(184, 95, 95, 0.85), rgba(164, 119, 101, 0.5));
+}
+
+.battle-front-preview-origin {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  background: #b7a36e;
+}
+
+.battle-front-preview-head {
+  position: absolute;
+  top: 50%;
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  border: 2px solid #0f1512;
+}
+
+.battle-front-preview-head.attacker {
+  background: var(--success);
+}
+
+.battle-front-preview-head.defender {
+  background: var(--danger);
+}

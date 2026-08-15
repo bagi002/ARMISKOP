@@ -1,0 +1,99 @@
+import { formatPoints } from '../utils/simulationWarsUi';
+
+function EngagementBlock({ engagement }) {
+  return (
+    <li className={`battle-engagement ${engagement.status === 'released' ? 'released' : ''}`}>
+      <strong>{engagement.groupName}</strong>
+      <span className="battle-engagement-origin">
+        {engagement.stateName} / {engagement.armyName}
+      </span>
+    </li>
+  );
+}
+
+function BattleSidePanel({ title, tone, side, stateName, participants, battleStatus, onReinforce, isBusy }) {
+  const activeEngagements = side.engagements.filter((engagement) => engagement.status === 'active');
+  const releasedEngagements = side.engagements.filter((engagement) => engagement.status !== 'active');
+
+  return (
+    <section className={`battle-side-panel ${tone}`}>
+      <header className="battle-side-header">
+        <div>
+          <span className="war-side-tag">{title}</span>
+          <h3>{stateName}</h3>
+          <p className="battle-side-participants">{participants.map((entry) => entry.stateName).join(', ')}</p>
+        </div>
+        {battleStatus === 'active' && onReinforce ? (
+          <button type="button" className="button secondary small" onClick={onReinforce} disabled={isBusy}>
+            Posalji pojacanje
+          </button>
+        ) : null}
+      </header>
+
+      <dl className="battle-side-points">
+        <div>
+          <dt>Vazdusni fond</dt>
+          <dd>{formatPoints(side.airPoints)}</dd>
+        </div>
+        <div>
+          <dt>Kopneni fond</dt>
+          <dd>{formatPoints(side.groundPoints)}</dd>
+        </div>
+        <div>
+          <dt>Preostalo</dt>
+          <dd>{side.remainingQuantity} kom.</dd>
+        </div>
+      </dl>
+
+      <p className="battle-side-pvo-note">
+        {side.pvoAttackCounted
+          ? 'ATK PVO ulazi u vazdusni fond jer protivnik ima avione ili helikoptere.'
+          : 'ATK PVO je iskljucen iz vazdusnog fonda jer protivnik nema avione ni helikoptere.'}
+      </p>
+
+      <table className="battle-category-table">
+        <thead>
+          <tr>
+            <th scope="col">Kategorija</th>
+            <th scope="col">Kom.</th>
+            <th scope="col">ATK</th>
+            <th scope="col">DEF</th>
+            <th scope="col">HELTH</th>
+          </tr>
+        </thead>
+        <tbody>
+          {side.categoryTotals.map((entry) => (
+            <tr key={entry.category} className={entry.quantity === 0 ? 'empty' : ''}>
+              <th scope="row">{entry.label}</th>
+              <td>{entry.quantity}</td>
+              <td>{formatPoints(entry.attack)}</td>
+              <td>{formatPoints(entry.defense)}</td>
+              <td>{formatPoints(entry.health)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+
+      <h4 className="battle-engagements-title">Angazovane jedinice ({activeEngagements.length})</h4>
+      <ul className="battle-engagement-list">
+        {activeEngagements.map((engagement) => (
+          <EngagementBlock key={engagement.id} engagement={engagement} />
+        ))}
+        {activeEngagements.length === 0 ? <li className="muted-text">Nema aktivnih angazovanja.</li> : null}
+      </ul>
+
+      {releasedEngagements.length > 0 ? (
+        <details className="battle-released-engagements">
+          <summary>Oslobodjene jedinice ({releasedEngagements.length})</summary>
+          <ul className="battle-engagement-list">
+            {releasedEngagements.map((engagement) => (
+              <EngagementBlock key={engagement.id} engagement={engagement} />
+            ))}
+          </ul>
+        </details>
+      ) : null}
+    </section>
+  );
+}
+
+export default BattleSidePanel;

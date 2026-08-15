@@ -50,7 +50,13 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
     - kada je AI market bot ukljucen, dodaje nova izdanja, balansira broj
       aktivnih stavki dinamicno prema prodaji, kvalitetu i kvalitetu po ceni,
       bez fiksnog cilja ili maksimuma po kategoriji
+    - pre ekonomskih mutacija izvrsava po jedan borbeni krug svake aktivne bitke,
+      stabilnim redosledom po ID-u bitke, i automatski zatvara bitke i ratove koji
+      ispune uslov zavrsetka; jedinstveno ogranicenje po bitci i potezu sprecava
+      dvostruku obradu istog kruga
     - pomera datum simulacije za 3 meseca unapred
+    - uvecava trajni redni broj poteza koji se koristi za in-game trajanje ratova
+      i za hladjenje od 3 poteza izmedju bitaka istog rata
 - Racunanje poena (REQ-018):
   - poeni jedinice naoruzanja: `(ATK + DEF + HELTH) / 3`
   - poeni vojske: zbir poena svih stackova naoruzanja u toj vojsci
@@ -87,6 +93,67 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   - dugmetom "Kreiraj vojsku" koje otvara modal
   - modalnim unosom nove vojske (naziv + izbor drzave kojoj vojska pripada)
   - klikom na red vojske za prelazak na stranicu konkretne vojske
+- Stranica "Ratovi i bitke" (`/simulations/:simulationId/wars`) - REQ-019, REQ-027:
+  - aktivnom stavkom u meniju simulacije
+  - metrikama aktivnih ratova, aktivnih bitaka, ukupnih gubitaka i pomerene teritorije
+  - odvojenim tabovima za aktivne i zavrsene ratove
+  - pretragom po nazivu rata, nazivu strane i nazivu ucesnika
+  - sortiranjem po datumu pocetka, nazivu, trajanju, broju ucesnika, broju bitaka i gubicima
+  - karticama rata sa statusom, in-game datumom pocetka, trajanjem, brojem aktivnih i zavrsenih bitaka,
+    zbirnim gubicima, vodecom stranom i neto teritorijalnim rezultatom
+  - dugmetom "Kreiraj rat" i sirokim modalom za naziv rata, nazive strana i pocetne ucesnike
+  - izborom jedne ili vise drzava i konfederacija na svakoj strani, bez mogucnosti da isti akter bude na obe strane
+  - atomskim cuvanjem rata i svih pocetnih ucesnika u SQLite bazi, sa snapshot nazivima
+  - jasnim loading, error i praznim stanjima
+- Stranica konkretnog rata (`/simulations/:simulationId/wars/:warId`) - REQ-027:
+  - zaglavljem sa statusom, in-game datumom pocetka, trajanjem u potezima i mesecima, vodecom stranom
+    i stanjem hladjenja za novu bitku (3 poteza izmedju bitaka)
+  - akcijama dozvoljenim samo aktivnom ratu: pokretanje bitke, dodavanje ucesnika, izmena naziva i mirovni sporazum
+  - tabom "Pregled" sa dve paralelne kolone strana: ucesnici, datumi ulaska i izlaska, razlog izlaska
+    i gubici po svih sest kategorija naoruzanja (kolicina i poeni)
+  - tabovima "Aktivne bitke" i "Zavrsene bitke" sa karticama bitke, mini prikazom linije fronta i gubicima obe strane
+  - tabom "Mirovni sporazumi" sa obimom sporazuma, potpisnicima i akterima koji izlaze iz rata
+  - tabom "Hronologija" sa svim dogadjajima rata od pocetka do zavrsetka
+  - modalom za dodavanje novih aktera na izabranu stranu aktivnog rata
+  - modalom mira koji razdvaja delimicni i sveobuhvatni sporazum i pre potvrde prikazuje koliko aktera izlazi,
+    koje se bitke zavrsavaju na trenutnoj liniji fronta i da li se rat zavrsava
+  - wizardom za novu bitku u cetiri koraka: osnovni podaci i vodeci akteri, cilj i zaledje sa prikazom
+    raspolozivih i rezervisanih km2, izbor jedinica i holding grupa obe strane, pa pregled pre potvrde
+  - podrskom za konfederaciju kao vodeceg aktera bitke i za gradjanski rat protiv sopstvene clanice
+    (npr. SFRJ protiv Slovenije): posto konfederacija nema sopstvenu teritoriju, u prvom koraku wizarda
+    bira se njena clanica kao teritorijalni nosilac cilja ili zaledja, a clanica koja ratuje protiv
+    svoje konfederacije je oznacena kao nedostupna
+  - vracanjem korisnika na tacan korak wizarda kada server vrati konflikt (hladjenje, rezervacija, zakljucana jedinica)
+- Stranica konkretne bitke (`/simulations/:simulationId/wars/:warId/battles/:battleId`) - REQ-028, REQ-029:
+  - zaglavljem sa statusom, brojem odigranih krugova, ciljanom teritorijom, zaledjem i trenutnim frontom
+  - horizontalnom skalom fronta od negativnog zaledja do pozitivne ciljane teritorije, sa oznacenim tackama
+    0, napadackim pragom od 50 posto i oba krajnja cilja, uz jasnu razliku privremene i konacno prenete teritorije
+  - uslovnim akcijama za zavrsetak bitke na zahtev napadaca ili odbrane, sa prikazanim tacnim neispunjenim uslovom
+    kada je akcija blokirana i aplikacionom potvrdom pre trajnog prenosa teritorije
+  - paralelnim prikazom snaga obe strane: ucesnici, sazet spisak naziva angazovanih jedinica bez detalja
+    njihovog naoruzanja ili gubitaka, kategorijski ATK/DEF/HELTH zbirovi i izracunati AIR i GROUND fondovi
+  - akcijom za slanje pojacanja koja nudi samo nezakljucane jedinice odgovarajuce strane
+  - tabom "Krugovi" sa zbirnim fondovima, potrosenim poenima, relativnom nadmoci i pomerajem fronta,
+    bez prikaza pojedinacnog redosleda unistenja
+  - tabom "Gubici" koji prikazuje samo jednu tabelu izgubljenih kolicina po svih sest kategorija,
+    sa odvojenim kolonama za napadacku i odbrambenu stranu
+  - bez posebne sekcije ili taba sa pravilima borbenog obracuna
+  - potpuno read-only prikazom zavrsene bitke
+- Borbeni model bitaka (REQ-028, REQ-029):
+  - jedan borbeni krug svake aktivne bitke izvrsava se pri sledecem potezu, pre budzetskih i degradacionih mutacija
+  - oba fonda obe strane racunaju se iz istog pocetnog snapshot-a, pa je medjusobno unistenje u istom krugu moguce
+  - AIR fond trosi se strogim redom ciljeva: avioni, helikopteri, PVO, pa zajednicki kopneni skup;
+    na nizi prioritet prelazi se samo kada u prethodnom vise nema nijednog primerka
+  - GROUND fond moze unistiti samo artiljeriju, oklopna vozila, tenkove i helikoptere, nikada avion ni PVO
+  - ATK PVO ulazi u vazdusni fond samo ako protivnik na pocetku kruga ima bar jedan avion ili helikopter
+  - poeni se trose diskretno, oduzimanjem punog HELTH-a unistenog primerka; nedovoljan ostatak istice bez ostecenja
+  - gubici se rasporedjuju proporcionalno pocetnoj kolicini po jedinicama, a u jedinici prvo strada najlosije naoruzanje
+  - front se pomera samo pri kopnenoj nadmoci od najmanje 5 posto, najvise 25 posto cilja po krugu,
+    i to samo ako strana posle gubitaka i dalje ima oklopna vozila, artiljeriju ili tenkove
+  - bitka se automatski zavrsava na celoj ciljanoj teritoriji, celom zaledju ili kada strana ostane bez naoruzanja
+  - rat se automatski zavrsava kada strana ostane potpuno bez naoruzanja u svim svojim vojskama
+  - angazovane jedinice su zakljucane: dok traje bitka nisu dozvoljeni kupovina, transfer, premestanje,
+    konverzija, modernizacija i povlacenje, niti brisanje vojske ili drzave koje bi narusilo angazovanje
 - Stranica konkretne vojske (`/simulations/:simulationId/armies/:armyId`) - REQ-013:
   - refaktorisan komandni centar: kompaktna komandna traka, org-chart cele vojske i naoruzanje izabranog cvora ispod dijagrama (sve preko cele sirine)
   - komandna traka prikazuje naziv vojske, drzavu vlasnika i metrike (poeni, ukupno naoruzanja, holding grupe, jedinice, default grupa) uz akcije vojske
@@ -308,12 +375,25 @@ Kalibrisane skale kategorija naoruzanja:
 
 ## Ciljane backend provere
 - Pravila AI market bota, teritorijalne osnovice, UN sankcijskih procenata i atomskog batch transfera: `cd backend && npm test`
+- Iste komande pokrivaju i borbeni model: AIR/GROUND formule, vazdusne prioritete, proporcionalnu raspodelu
+  gubitaka, pomeranje fronta, golden fixture krugove, kompletan zivotni ciklus rata i bitke i logiku wizarda
+- Integracioni testovi rata i bitke rade nad privremenom bazom preko `ARMISKOP_DB_PATH` i ne diraju `backend/data/armiskop.sqlite`
 
 ## API (inicijalni)
 - `GET /api/health` - provera statusa backend-a
 - `GET /api/simulations` - lista simulacija
 - `GET /api/simulations/:simulationId` - detalji simulacije (drzave, vojske i market)
 - `POST /api/simulations/:simulationId/next-turn` - izvrsavanje sledeceg poteza (budzet, degradacija i datum)
+- `GET /api/simulations/:simulationId/wars` - pregled ratova, metrika i aktera dostupnih za novi rat
+- `POST /api/simulations/:simulationId/wars` - atomsko kreiranje rata i pocetnih ucesnika na obe strane
+- `GET /api/simulations/:simulationId/wars/:warId` - detalj rata: strane, bitke, sporazumi, hronologija i raspolozive snage
+- `PATCH /api/simulations/:simulationId/wars/:warId` - izmena naziva rata i citljivih naziva strana
+- `POST /api/simulations/:simulationId/wars/:warId/participants` - dodavanje novih aktera na izabranu stranu aktivnog rata
+- `POST /api/simulations/:simulationId/wars/:warId/peace-agreements` - delimicni ili sveobuhvatni mirovni sporazum
+- `POST /api/simulations/:simulationId/wars/:warId/battles` - kreiranje bitke sa rezervacijom teritorije i angazovanjem jedinica
+- `GET /api/simulations/:simulationId/wars/:warId/battles/:battleId` - detalj bitke: front, snage, krugovi i gubici
+- `POST /api/simulations/:simulationId/wars/:warId/battles/:battleId/reinforcements` - pojacanje izabrane strane bitke
+- `POST /api/simulations/:simulationId/wars/:warId/battles/:battleId/conclude` - zavrsetak bitke na zahtev napadaca ili odbrane
 - `POST /api/simulations` - kreiranje simulacije
 - `DELETE /api/simulations/:simulationId` - brisanje simulacije i povezanih podataka
 - `POST /api/simulations/:simulationId/states` - dodavanje nove drzave (obicna ili konfederacija)
@@ -388,6 +468,52 @@ Primer payload-a za `POST /api/simulations`:
   ]
 }
 ```
+
+Primer payload-a za `POST /api/simulations/:simulationId/wars`:
+
+```json
+{
+  "name": "Severni granicni rat",
+  "sideAName": "Severna koalicija",
+  "sideBName": "Juzni blok",
+  "sideAParticipantIds": [2, 5],
+  "sideBParticipantIds": [3]
+}
+```
+
+Napomena: obe strane moraju imati najmanje jednog ucesnika, isti ID se ne sme
+ponoviti niti pojaviti na obe strane, a svi ucesnici moraju biti drzave ili
+konfederacije iste simulacije.
+
+Primer payload-a za `POST /api/simulations/:simulationId/wars/:warId/battles`:
+
+```json
+{
+  "name": "Bitka za severni prevoj",
+  "attackerParticipantId": 4,
+  "defenderParticipantId": 7,
+  "targetTerritory": 120,
+  "backlineTerritory": 150,
+  "attackerGroupIds": [31, 44],
+  "defenderGroupIds": [58],
+  "expectedVersion": 3
+}
+```
+
+Napomena: vodeci akteri moraju biti sa suprotnih strana aktivnog rata i mogu biti obicna drzava ili
+konfederacija. Ciljana teritorija ne sme biti veca od zaledja niti od raspolozive teritorije druge strane,
+obe strane moraju angazovati najmanje jednu nepraznu jedinicu sa kopnenom komponentom, a ista jedinica ne
+sme biti u dve aktivne bitke. Holding grupa se na backendu razvija u sve svoje potomke tipa jedinica.
+
+Za konfederaciju se dodatno salje `attackerTerritorialStateId` ili `defenderTerritorialStateId` - ID njene
+clanice koja nosi teritoriju bitke. Clanica mora pripadati toj konfederaciji i ne sme biti aktivan ucesnik
+suprotne strane rata, cime je podrzan gradjanski rat konfederacije protiv sopstvene clanice. Rezervacije i
+konacno poravnanje teritorije vrse se nad teritorijalnim nosiocem, dok se politicki akter, gubici i
+statistike i dalje vode na konfederaciji. Obicna drzava je uvek sama svoj teritorijalni nosilac.
+
+Konflikti statusa, hladjenja, rezervacije, verzije ili zakljucane jedinice vracaju HTTP 409 sa stabilnim
+`code` poljem (npr. `battle_cooldown_active`, `target_territory_unavailable`, `unit_already_engaged`),
+nevalidan unos vraca 400, a nepostojeci resurs 404.
 
 Primer payload-a za `POST /api/simulations/:simulationId/states` (konfederacija):
 

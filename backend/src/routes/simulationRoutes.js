@@ -46,6 +46,20 @@ import {
   voteUnMembershipRequestController,
   voteUnResolutionController
 } from '../controllers/simulationUnController.js';
+import {
+  addWarParticipants,
+  createPeaceAgreement,
+  createWar,
+  getWarDetail,
+  listWars,
+  updateWar
+} from '../controllers/simulationWarController.js';
+import {
+  addBattleReinforcements,
+  concludeBattle,
+  createBattle,
+  getBattleDetail
+} from '../controllers/simulationBattleController.js';
 
 const simulationRoutes = Router();
 
@@ -81,6 +95,16 @@ simulationRoutes.get('/:simulationId/weapon-modernization-presets', listWeaponMo
 simulationRoutes.post('/:simulationId/market-weapons', createMarketWeapon);
 simulationRoutes.patch('/:simulationId/market-weapons/:marketWeaponId/withdraw', withdrawMarketWeapon);
 simulationRoutes.patch('/:simulationId/market-bot', updateMarketBot);
+simulationRoutes.get('/:simulationId/wars', listWars);
+simulationRoutes.post('/:simulationId/wars', createWar);
+simulationRoutes.get('/:simulationId/wars/:warId', getWarDetail);
+simulationRoutes.patch('/:simulationId/wars/:warId', updateWar);
+simulationRoutes.post('/:simulationId/wars/:warId/participants', addWarParticipants);
+simulationRoutes.post('/:simulationId/wars/:warId/peace-agreements', createPeaceAgreement);
+simulationRoutes.post('/:simulationId/wars/:warId/battles', createBattle);
+simulationRoutes.get('/:simulationId/wars/:warId/battles/:battleId', getBattleDetail);
+simulationRoutes.post('/:simulationId/wars/:warId/battles/:battleId/reinforcements', addBattleReinforcements);
+simulationRoutes.post('/:simulationId/wars/:warId/battles/:battleId/conclude', concludeBattle);
 simulationRoutes.post('/:simulationId/un/membership-requests', createUnMembershipRequestController);
 simulationRoutes.post('/:simulationId/un/membership-requests/:requestId/votes', voteUnMembershipRequestController);
 simulationRoutes.post('/:simulationId/un/membership-requests/:requestId/close', closeUnMembershipRequestController);

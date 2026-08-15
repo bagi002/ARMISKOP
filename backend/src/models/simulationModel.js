@@ -165,6 +165,8 @@ function normalizeSimulationRow(
   const normalizedCurrentYear = Number.isInteger(currentYear) ? currentYear : Number(row.start_year);
   const currentMonth = Number(row.current_month ?? 1);
   const normalizedCurrentMonth = Number.isInteger(currentMonth) && currentMonth >= 1 && currentMonth <= 12 ? currentMonth : 1;
+  const turnNumber = Number(row.turn_number ?? 0);
+  const normalizedTurnNumber = Number.isInteger(turnNumber) && turnNumber >= 0 ? turnNumber : 0;
 
   return {
     id: row.id,
@@ -172,6 +174,7 @@ function normalizeSimulationRow(
     startYear: Number(row.start_year),
     currentYear: normalizedCurrentYear,
     currentMonth: normalizedCurrentMonth,
+    turnNumber: normalizedTurnNumber,
     armyCount: normalizedArmyCount,
     createdAt: row.created_at,
     stateCount,

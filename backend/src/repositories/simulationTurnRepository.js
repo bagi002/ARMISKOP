@@ -1,5 +1,6 @@
 import { all, run } from '../config/database.js';
 import { findSimulationById } from './simulationRepository.js';
+import { resolveSimulationBattleTurn } from './simulationBattleTurnRepository.js';
 import { runSimulationMarketBot } from './simulationMarketBotMaintenanceRepository.js';
 import { withdrawObsoleteMarketWeapons } from './simulationMarketRepository.js';
 import {
@@ -42,7 +43,7 @@ function resolveNextDate(currentYear, currentMonth) {
 async function findSimulationTimelineRow(simulationId) {
   const [simulationRow] = await all(
     `
-      SELECT id, start_year, current_year, current_month
+      SELECT id, start_year, current_year, current_month, turn_number
       FROM simulations
       WHERE id = ?;
     `,
@@ -52,14 +53,14 @@ async function findSimulationTimelineRow(simulationId) {
   return simulationRow ?? null;
 }
 
-async function updateSimulationTimeline(simulationId, nextYear, nextMonth) {
+async function updateSimulationTimeline(simulationId, nextYear, nextMonth, nextTurnNumber) {
   await run(
     `
       UPDATE simulations
-      SET current_year = ?, current_month = ?
+      SET current_year = ?, current_month = ?, turn_number = ?
       WHERE id = ?;
     `,
-    [nextYear, nextMonth, simulationId]
+    [nextYear, nextMonth, nextTurnNumber, simulationId]
   );
 }
 
@@ -75,13 +76,21 @@ async function executeSimulationNextTurn(simulationId) {
 
     const currentYear = normalizeYear(simulationRow.current_year, simulationRow.start_year);
     const currentMonth = normalizeMonth(simulationRow.current_month);
+    const currentTurnNumber = Math.max(0, Number(simulationRow.turn_number) || 0);
     const { nextYear, nextMonth } = resolveNextDate(currentYear, currentMonth);
+    const nextTurnNumber = currentTurnNumber + 1;
+
+    await resolveSimulationBattleTurn(simulationId, {
+      turnNumber: nextTurnNumber,
+      currentYear: nextYear,
+      currentMonth: nextMonth
+    });
     await applyTurnStateBudgetMutations(simulationId);
     await applyTurnDegradationMutations(simulationId, nextYear);
 
     await withdrawObsoleteMarketWeapons(simulationId, nextYear, nextMonth);
     await runSimulationMarketBot(simulationId, nextYear, nextMonth);
-    await updateSimulationTimeline(simulationId, nextYear, nextMonth);
+    await updateSimulationTimeline(simulationId, nextYear, nextMonth, nextTurnNumber);
 
     await run('COMMIT;');
   } catch (error) {

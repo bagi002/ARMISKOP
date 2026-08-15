@@ -6,6 +6,10 @@ import {
 import { convertSimulationArmyGroupType } from '../repositories/simulationArmyStructureGroupConversionRepository.js';
 import { normalizeConvertArmyGroupPayload } from './simulationArmyGroupConversionValidation.js';
 import {
+  ensureGroupNotEngaged,
+  ensureStackNotEngaged
+} from '../repositories/simulationBattleLockRepository.js';
+import {
   createSimulationArmyWeaponStack,
   modernizeSimulationArmyWeaponStack,
   retireSimulationArmyWeaponStack,
@@ -26,6 +30,8 @@ async function createSimulationArmyGroupRecord(simulationIdValue, armyIdValue, p
   const armyId = parsePositiveInteger(armyIdValue, 'ID vojske');
   const normalizedPayload = normalizeCreateArmyGroupPayload(payload);
 
+  await ensureGroupNotEngaged(normalizedPayload.parentGroupId);
+
   return createSimulationArmyGroup(simulationId, armyId, normalizedPayload);
 }
 
@@ -34,6 +40,11 @@ async function updateSimulationArmyGroupRecord(simulationIdValue, armyIdValue, g
   const armyId = parsePositiveInteger(armyIdValue, 'ID vojske');
   const groupId = parsePositiveInteger(groupIdValue, 'ID grupe');
   const normalizedPayload = normalizeUpdateArmyGroupPayload(payload);
+
+  if (normalizedPayload.parentGroupId !== undefined) {
+    await ensureGroupNotEngaged(groupId);
+    await ensureGroupNotEngaged(normalizedPayload.parentGroupId);
+  }
 
   return updateSimulationArmyGroup(simulationId, armyId, groupId, normalizedPayload);
 }
@@ -44,6 +55,8 @@ async function convertSimulationArmyGroupTypeRecord(simulationIdValue, armyIdVal
   const groupId = parsePositiveInteger(groupIdValue, 'ID grupe');
   const normalizedPayload = normalizeConvertArmyGroupPayload(payload);
 
+  await ensureGroupNotEngaged(groupId);
+
   return convertSimulationArmyGroupType(simulationId, armyId, groupId, normalizedPayload);
 }
 
@@ -52,6 +65,8 @@ async function deleteSimulationArmyGroupRecord(simulationIdValue, armyIdValue, g
   const armyId = parsePositiveInteger(armyIdValue, 'ID vojske');
   const groupId = parsePositiveInteger(groupIdValue, 'ID grupe');
 
+  await ensureGroupNotEngaged(groupId);
+
   return deleteSimulationArmyGroup(simulationId, armyId, groupId);
 }
 
@@ -59,6 +74,12 @@ async function createSimulationArmyWeaponStackRecord(simulationIdValue, armyIdVa
   const simulationId = parsePositiveInteger(simulationIdValue, 'ID simulacije');
   const armyId = parsePositiveInteger(armyIdValue, 'ID vojske');
   const normalizedPayload = normalizeCreateWeaponStackPayload(payload);
+
+  await ensureGroupNotEngaged(normalizedPayload.groupId);
+
+  for (const item of normalizedPayload.holdingDistribution ?? []) {
+    await ensureGroupNotEngaged(item.groupId);
+  }
 
   return createSimulationArmyWeaponStack(simulationId, armyId, normalizedPayload);
 }
@@ -69,6 +90,13 @@ async function transferSimulationArmyWeaponStackRecord(simulationIdValue, armyId
   const stackId = parsePositiveInteger(stackIdValue, 'ID stack-a');
   const normalizedPayload = normalizeTransferWeaponStackPayload(payload);
 
+  await ensureStackNotEngaged(stackId);
+  await ensureGroupNotEngaged(normalizedPayload.targetGroupId);
+
+  for (const item of normalizedPayload.holdingDistribution ?? []) {
+    await ensureGroupNotEngaged(item.groupId);
+  }
+
   return transferSimulationArmyWeaponStack(simulationId, armyId, stackId, normalizedPayload);
 }
 
@@ -78,6 +106,8 @@ async function retireSimulationArmyWeaponStackRecord(simulationIdValue, armyIdVa
   const stackId = parsePositiveInteger(stackIdValue, 'ID stack-a');
   const normalizedPayload = normalizeRetireWeaponStackPayload(payload);
 
+  await ensureStackNotEngaged(stackId);
+
   return retireSimulationArmyWeaponStack(simulationId, armyId, stackId, normalizedPayload);
 }
 
@@ -86,6 +116,8 @@ async function modernizeSimulationArmyWeaponStackRecord(simulationIdValue, armyI
   const armyId = parsePositiveInteger(armyIdValue, 'ID vojske');
   const stackId = parsePositiveInteger(stackIdValue, 'ID stack-a');
   const normalizedPayload = normalizeModernizeWeaponStackPayload(payload);
+
+  await ensureStackNotEngaged(stackId);
 
   return modernizeSimulationArmyWeaponStack(simulationId, armyId, stackId, normalizedPayload);
 }

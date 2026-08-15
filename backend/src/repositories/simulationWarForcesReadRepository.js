@@ -1,0 +1,125 @@
+import { all } from '../config/database.js';
+import { buildArmyForceTree } from '../models/warForceTreeModel.js';
+
+async function listStateArmyRows(simulationId, stateIds) {
+  if (stateIds.length === 0) {
+    return [];
+  }
+
+  const placeholders = stateIds.map(() => '?').join(', ');
+
+  return all(
+    `
+      SELECT id, state_id, name
+      FROM simulation_armies
+      WHERE simulation_id = ? AND state_id IN (${placeholders})
+      ORDER BY name COLLATE NOCASE ASC, id ASC;
+    `,
+    [simulationId, ...stateIds]
+  );
+}
+
+async function listArmyGroupRows(simulationId, armyIds) {
+  if (armyIds.length === 0) {
+    return [];
+  }
+
+  const placeholders = armyIds.map(() => '?').join(', ');
+
+  return all(
+    `
+      SELECT id, army_id, parent_group_id, group_type, name
+      FROM simulation_army_groups
+      WHERE simulation_id = ? AND army_id IN (${placeholders})
+      ORDER BY id ASC;
+    `,
+    [simulationId, ...armyIds]
+  );
+}
+
+async function listGroupStackSummaries(simulationId, armyIds) {
+  if (armyIds.length === 0) {
+    return [];
+  }
+
+  const placeholders = armyIds.map(() => '?').join(', ');
+
+  return all(
+    `
+      SELECT group_id, category, SUM(quantity) AS quantity, SUM(quantity * (attack + defense + health) / 3.0) AS points
+      FROM simulation_army_weapon_stacks
+      WHERE simulation_id = ? AND army_id IN (${placeholders}) AND quantity > 0
+      GROUP BY group_id, category;
+    `,
+    [simulationId, ...armyIds]
+  );
+}
+
+async function listEngagedGroupRows(simulationId) {
+  return all(
+    `
+      SELECT e.group_id, e.battle_id, b.name AS battle_name
+      FROM simulation_battle_engagements e
+      INNER JOIN simulation_battles b ON b.id = e.battle_id
+      WHERE e.simulation_id = ? AND e.status = 'active' AND e.group_id IS NOT NULL;
+    `,
+    [simulationId]
+  );
+}
+
+function indexRowsByArmyId(rows, resolveArmyId) {
+  const rowsByArmyId = new Map();
+
+  for (const row of rows) {
+    const armyId = resolveArmyId(row);
+
+    if (!armyId) {
+      continue;
+    }
+
+    if (!rowsByArmyId.has(armyId)) {
+      rowsByArmyId.set(armyId, []);
+    }
+
+    rowsByArmyId.get(armyId).push(row);
+  }
+
+  return rowsByArmyId;
+}
+
+async function listWarSideForces(simulationId, activeParticipants) {
+  const stateIds = activeParticipants.map((participant) => participant.stateId).filter((stateId) => stateId !== null);
+  const armyRows = await listStateArmyRows(simulationId, stateIds);
+  const armyIds = armyRows.map((armyRow) => Number(armyRow.id));
+  const [groupRows, summaryRows, engagementRows] = await Promise.all([
+    listArmyGroupRows(simulationId, armyIds),
+    listGroupStackSummaries(simulationId, armyIds),
+    listEngagedGroupRows(simulationId)
+  ]);
+
+  const engagementByGroupId = new Map(
+    engagementRows.map((row) => [Number(row.group_id), { battleId: Number(row.battle_id), battleName: row.battle_name }])
+  );
+  const groupArmyIdById = new Map(groupRows.map((groupRow) => [Number(groupRow.id), Number(groupRow.army_id)]));
+  const groupRowsByArmyId = indexRowsByArmyId(groupRows, (row) => Number(row.army_id));
+  const summaryRowsByArmyId = indexRowsByArmyId(summaryRows, (row) => groupArmyIdById.get(Number(row.group_id)));
+
+  return activeParticipants.map((participant) => ({
+    participantId: participant.id,
+    stateId: participant.stateId,
+    stateName: participant.stateName,
+    participantType: participant.participantType,
+    armies: armyRows
+      .filter((armyRow) => Number(armyRow.state_id) === participant.stateId)
+      .map((armyRow) =>
+        buildArmyForceTree(
+          armyRow,
+          groupRowsByArmyId.get(Number(armyRow.id)) ?? [],
+          summaryRowsByArmyId.get(Number(armyRow.id)) ?? [],
+          engagementByGroupId
+        )
+      )
+  }));
+}
+
+export { listWarSideForces };

@@ -1,0 +1,141 @@
+import { createSimulationWar } from '../repositories/simulationWarRepository.js';
+import { addWarParticipants, updateWarDetails } from '../repositories/simulationWarParticipantRepository.js';
+import { createPeaceAgreement } from '../repositories/simulationWarPeaceRepository.js';
+import { findSimulationWarDetail } from '../repositories/simulationWarDetailReadRepository.js';
+import { listSimulationWars } from '../repositories/simulationWarReadRepository.js';
+import { notFoundError, validationError } from './warErrors.js';
+import {
+  ensureObjectPayload,
+  normalizeIdList,
+  normalizeOptionalText,
+  normalizeRequiredText,
+  normalizeSideKey,
+  parseOptionalPositiveInteger,
+  parsePositiveInteger
+} from './simulationWarValidation.js';
+
+function normalizeSideNames(payload) {
+  const sideAName = normalizeRequiredText(payload.sideAName || 'Strana A', 'Naziv strane A', 80);
+  const sideBName = normalizeRequiredText(payload.sideBName || 'Strana B', 'Naziv strane B', 80);
+
+  if (sideAName.localeCompare(sideBName, 'sr', { sensitivity: 'base' }) === 0) {
+    throw validationError('Suprotstavljene strane moraju imati razlicite nazive.', 'side_names_equal');
+  }
+
+  return { sideAName, sideBName };
+}
+
+function normalizeWarPayload(payloadValue) {
+  const payload = ensureObjectPayload(payloadValue);
+  const sideAParticipantIds = normalizeIdList(payload.sideAParticipantIds, 'Strana A');
+  const sideBParticipantIds = normalizeIdList(payload.sideBParticipantIds, 'Strana B');
+  const sideAIds = new Set(sideAParticipantIds);
+
+  if (sideBParticipantIds.some((stateId) => sideAIds.has(stateId))) {
+    throw validationError('Isti ucesnik ne moze biti na obe strane rata.', 'participant_on_both_sides');
+  }
+
+  return {
+    name: normalizeRequiredText(payload.name, 'Naziv rata', 120),
+    ...normalizeSideNames(payload),
+    sideAParticipantIds,
+    sideBParticipantIds
+  };
+}
+
+function normalizeWarUpdatePayload(payloadValue) {
+  const payload = ensureObjectPayload(payloadValue);
+
+  return {
+    name: normalizeRequiredText(payload.name, 'Naziv rata', 120),
+    ...normalizeSideNames(payload),
+    expectedVersion: parseOptionalPositiveInteger(payload.expectedVersion, 'Verzija rata')
+  };
+}
+
+function normalizeParticipantPayload(payloadValue) {
+  const payload = ensureObjectPayload(payloadValue);
+
+  return {
+    side: normalizeSideKey(payload.side, 'Strana rata'),
+    participantIds: normalizeIdList(payload.participantIds, 'Novi ucesnici'),
+    expectedVersion: parseOptionalPositiveInteger(payload.expectedVersion, 'Verzija rata')
+  };
+}
+
+function normalizePeacePayload(payloadValue) {
+  const payload = ensureObjectPayload(payloadValue);
+  const scope = payload.scope === 'comprehensive' ? 'comprehensive' : 'partial';
+
+  return {
+    name: normalizeRequiredText(payload.name, 'Naziv sporazuma', 120),
+    description: normalizeOptionalText(payload.description, 'Opis sporazuma', 1000),
+    scope,
+    signatoryParticipantIds: normalizeIdList(payload.signatoryParticipantIds, 'Potpisnici', { allowEmpty: true }),
+    exitingParticipantIds:
+      scope === 'comprehensive'
+        ? []
+        : normalizeIdList(payload.exitingParticipantIds, 'Ucesnici koji izlaze iz rata'),
+    expectedVersion: parseOptionalPositiveInteger(payload.expectedVersion, 'Verzija rata')
+  };
+}
+
+async function listWarRecords(simulationIdValue) {
+  const simulationId = parsePositiveInteger(simulationIdValue, 'ID simulacije');
+  const snapshot = await listSimulationWars(simulationId);
+
+  if (!snapshot) {
+    throw notFoundError('Simulacija nije pronadjena.', 'simulation_not_found');
+  }
+
+  return snapshot;
+}
+
+async function getWarDetailRecord(simulationIdValue, warIdValue) {
+  const simulationId = parsePositiveInteger(simulationIdValue, 'ID simulacije');
+  const warId = parsePositiveInteger(warIdValue, 'ID rata');
+  const detail = await findSimulationWarDetail(simulationId, warId);
+
+  if (!detail) {
+    throw notFoundError('Rat nije pronadjen u ovoj simulaciji.', 'war_not_found');
+  }
+
+  return detail;
+}
+
+async function createWarRecord(simulationIdValue, payload) {
+  const simulationId = parsePositiveInteger(simulationIdValue, 'ID simulacije');
+  await createSimulationWar(simulationId, normalizeWarPayload(payload));
+  return listWarRecords(simulationId);
+}
+
+async function updateWarRecord(simulationIdValue, warIdValue, payload) {
+  const simulationId = parsePositiveInteger(simulationIdValue, 'ID simulacije');
+  const warId = parsePositiveInteger(warIdValue, 'ID rata');
+  await updateWarDetails(simulationId, warId, normalizeWarUpdatePayload(payload));
+  return getWarDetailRecord(simulationId, warId);
+}
+
+async function addWarParticipantRecords(simulationIdValue, warIdValue, payload) {
+  const simulationId = parsePositiveInteger(simulationIdValue, 'ID simulacije');
+  const warId = parsePositiveInteger(warIdValue, 'ID rata');
+  await addWarParticipants(simulationId, warId, normalizeParticipantPayload(payload));
+  return getWarDetailRecord(simulationId, warId);
+}
+
+async function createPeaceAgreementRecord(simulationIdValue, warIdValue, payload) {
+  const simulationId = parsePositiveInteger(simulationIdValue, 'ID simulacije');
+  const warId = parsePositiveInteger(warIdValue, 'ID rata');
+  await createPeaceAgreement(simulationId, warId, normalizePeacePayload(payload));
+  return getWarDetailRecord(simulationId, warId);
+}
+
+export {
+  addWarParticipantRecords,
+  createPeaceAgreementRecord,
+  createWarRecord,
+  getWarDetailRecord,
+  listWarRecords,
+  normalizeWarPayload,
+  updateWarRecord
+};

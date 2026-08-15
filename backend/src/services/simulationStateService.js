@@ -1,4 +1,5 @@
 import { createSimulationState, deleteSimulationState, updateSimulationState } from '../repositories/simulationStateRepository.js';
+import { ensureStateNotAtWar } from '../repositories/simulationBattleLockRepository.js';
 import {
   normalizeMemberBudgets,
   normalizeNewConfederationMemberDrafts,
@@ -72,6 +73,8 @@ async function updateSimulationStateRecord(simulationIdValue, stateIdValue, payl
 async function deleteSimulationStateRecord(simulationIdValue, stateIdValue) {
   const simulationId = parsePositiveInteger(simulationIdValue, 'ID simulacije');
   const stateId = parsePositiveInteger(stateIdValue, 'ID drzave');
+
+  await ensureStateNotAtWar(stateId, 'Brisanje drzave');
 
   return deleteSimulationState(simulationId, stateId);
 }

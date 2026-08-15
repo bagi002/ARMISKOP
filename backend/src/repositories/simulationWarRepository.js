@@ -1,0 +1,105 @@
+import { all, run } from '../config/database.js';
+import { notFoundError, validationError } from '../services/warErrors.js';
+import { withTransaction } from './simulationWarWriteHelpers.js';
+
+async function createSimulationWar(simulationId, payload) {
+  return withTransaction(async () => {
+    const [simulation] = await all(
+      `
+        SELECT id, current_year, current_month, turn_number
+        FROM simulations
+        WHERE id = ?;
+      `,
+      [simulationId]
+    );
+
+    if (!simulation) {
+      throw notFoundError('Simulacija nije pronadjena.', 'simulation_not_found');
+    }
+
+    const states = await all(
+      `
+        SELECT id, name, is_confederation
+        FROM simulation_states
+        WHERE simulation_id = ? AND is_un_entity = 0;
+      `,
+      [simulationId]
+    );
+    const stateById = new Map(states.map((state) => [Number(state.id), state]));
+    const participantIds = [...payload.sideAParticipantIds, ...payload.sideBParticipantIds];
+
+    if (participantIds.some((stateId) => !stateById.has(stateId))) {
+      throw validationError(
+        'Jedan ili vise izabranih ucesnika ne pripadaju ovoj simulaciji.',
+        'participant_not_in_simulation'
+      );
+    }
+
+    const warInsert = await run(
+      `
+        INSERT INTO simulation_wars (
+          simulation_id,
+          name,
+          side_a_name,
+          side_b_name,
+          status,
+          start_turn_number,
+          start_year,
+          start_month,
+          version
+        )
+        VALUES (?, ?, ?, ?, 'active', ?, ?, ?, 1);
+      `,
+      [
+        simulationId,
+        payload.name,
+        payload.sideAName,
+        payload.sideBName,
+        Number(simulation.turn_number),
+        Number(simulation.current_year),
+        Number(simulation.current_month)
+      ]
+    );
+
+    for (const [side, stateIds] of [
+      ['A', payload.sideAParticipantIds],
+      ['B', payload.sideBParticipantIds]
+    ]) {
+      for (const stateId of stateIds) {
+        const state = stateById.get(stateId);
+        await run(
+          `
+            INSERT INTO simulation_war_participants (
+              simulation_id,
+              war_id,
+              state_id,
+              state_name_snapshot,
+              participant_type,
+              side,
+              status,
+              joined_turn_number,
+              joined_year,
+              joined_month
+            )
+            VALUES (?, ?, ?, ?, ?, ?, 'active', ?, ?, ?);
+          `,
+          [
+            simulationId,
+            warInsert.lastID,
+            stateId,
+            state.name,
+            Number(state.is_confederation) === 1 ? 'confederation' : 'state',
+            side,
+            Number(simulation.turn_number),
+            Number(simulation.current_year),
+            Number(simulation.current_month)
+          ]
+        );
+      }
+    }
+
+    return Number(warInsert.lastID);
+  });
+}
+
+export { createSimulationWar };

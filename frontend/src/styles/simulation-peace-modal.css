@@ -1,0 +1,108 @@
+.peace-scope-option {
+  border: 1px solid rgba(79, 118, 96, 0.5);
+  border-radius: 0.6rem;
+  padding: 0.75rem 0.85rem;
+  background: rgba(20, 32, 27, 0.5);
+  color: var(--text-primary);
+  cursor: pointer;
+  display: grid;
+  gap: 0.25rem;
+  text-align: left;
+}
+
+.peace-scope-option.active {
+  border-color: #b7a36e;
+  background: rgba(140, 118, 62, 0.18);
+}
+
+.peace-scope-option span {
+  color: var(--text-secondary);
+  font-size: 0.84rem;
+}
+
+.peace-fieldset {
+  border: 1px solid rgba(79, 118, 96, 0.4);
+  border-radius: 0.6rem;
+  padding: 0.8rem;
+  margin: 0;
+}
+
+.peace-fieldset legend {
+  padding: 0 0.35rem;
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04rem;
+}
+
+.peace-participant-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.45rem;
+}
+
+.peace-participant-option {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  border: 1px solid rgba(79, 118, 96, 0.4);
+  border-left: 3px solid #6c9b79;
+  border-radius: 0.5rem;
+  padding: 0.45rem 0.6rem;
+  cursor: pointer;
+  background: rgba(20, 32, 27, 0.45);
+}
+
+.peace-participant-option.side-b {
+  border-left-color: #a47765;
+}
+
+.peace-participant-option.selected {
+  background: rgba(62, 127, 88, 0.2);
+}
+
+.peace-participant-option > span {
+  display: grid;
+  gap: 0.1rem;
+}
+
+.peace-participant-side {
+  color: var(--text-secondary);
+  font-size: 0.76rem;
+}
+
+.peace-preview {
+  border: 1px solid rgba(184, 95, 95, 0.4);
+  border-radius: 0.6rem;
+  padding: 0.8rem;
+  background: rgba(94, 48, 48, 0.12);
+}
+
+.peace-preview h4 {
+  margin: 0 0 0.5rem;
+}
+
+.peace-preview ul {
+  margin: 0 0 0.4rem;
+  padding-left: 1.1rem;
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.88rem;
+}
+
+.peace-preview-critical {
+  color: #e6a9a9;
+  font-weight: 700;
+}
+
+.peace-preview-battles {
+  color: var(--text-secondary);
+  font-size: 0.84rem;
+}
+
+.peace-confirm-question {
+  color: #e6c99a;
+  font-size: 0.87rem;
+  flex: 1 1 260px;
+}

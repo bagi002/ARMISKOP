@@ -10,12 +10,15 @@ import {
 import { ensureMarketWeaponSchema } from './schemas/marketWeaponSchema.js';
 import { ensureStateBudgetTransferSchema } from './schemas/stateBudgetTransferSchema.js';
 import { ensureUnSchema } from './schemas/unSchema.js';
+import { ensureWarSchema } from './schemas/warSchema.js';
 
 sqlite3.verbose();
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const dbPath = path.resolve(__dirname, '../../data/armiskop.sqlite');
+const dbPath = process.env.ARMISKOP_DB_PATH
+  ? path.resolve(process.env.ARMISKOP_DB_PATH)
+  : path.resolve(__dirname, '../../data/armiskop.sqlite');
 
 const database = new sqlite3.Database(dbPath);
 
@@ -72,6 +75,7 @@ async function ensureSimulationTimelineSchema() {
   const simulationColumns = await all('PRAGMA table_info(simulations);');
   const hasCurrentYear = simulationColumns.some((column) => column.name === 'current_year');
   const hasCurrentMonth = simulationColumns.some((column) => column.name === 'current_month');
+  const hasTurnNumber = simulationColumns.some((column) => column.name === 'turn_number');
 
   if (!hasCurrentYear) {
     await run(`
@@ -84,6 +88,26 @@ async function ensureSimulationTimelineSchema() {
     await run(`
       ALTER TABLE simulations
       ADD COLUMN current_month INTEGER;
+    `);
+  }
+
+  if (!hasTurnNumber) {
+    await run(`
+      ALTER TABLE simulations
+      ADD COLUMN turn_number INTEGER NOT NULL DEFAULT 0;
+    `);
+
+    await run(`
+      UPDATE simulations
+      SET turn_number = MAX(
+        0,
+        CAST(
+          (
+            ((COALESCE(current_year, start_year) - start_year) * 12)
+            + (COALESCE(current_month, 1) - 1)
+          ) / 3 AS INTEGER
+        )
+      );
     `);
   }
 
@@ -159,6 +183,7 @@ async function initializeDatabase() {
   await ensureMarketBotLearningSchema(run);
   await synchronizeMarketBotCatalogNames(run, all);
   await ensureArmySchema(run, all);
+  await ensureWarSchema(run, all);
   await ensureUnSchema(run, all);
 }
 

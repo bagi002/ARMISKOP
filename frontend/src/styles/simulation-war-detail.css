@@ -1,0 +1,59 @@
+.war-detail-header,
+.battle-detail-header {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.war-detail-breadcrumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+}
+
+.war-detail-breadcrumbs a {
+  color: var(--accent-hover);
+  text-decoration: none;
+}
+
+.war-detail-breadcrumbs a:hover {
+  text-decoration: underline;
+}
+
+.war-detail-title-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.war-detail-title-row h1 {
+  margin: 0.15rem 0 0.25rem;
+  font-size: 1.85rem;
+}
+
+.war-detail-subtitle {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+.war-detail-title-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.war-detail-facts {
+  border-top: 1px solid rgba(78, 113, 94, 0.35);
+  padding-top: 0.8rem;
+}
+
+.war-detail-body,
+.battle-detail-body {
+  display: grid;
+  gap: 1rem;
+}

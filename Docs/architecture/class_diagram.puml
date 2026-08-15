@@ -1,5 +1,5 @@
 @startuml Class Diagram
-title ARMISKOP - Class Diagram (postojeci moduli + planirani Ratovi i Bitke)
+title ARMISKOP - Class Diagram (postojeci moduli + Ratovi + planirane Bitke)
 
 class AppLayout {
   +renderBrandHeader()
@@ -1597,197 +1597,641 @@ class ArmyWeaponTreeUiUtils {
   +groupStacksByCategory(stacks)
 }
 
-package "Wars and Battles [planned]" {
+package "Wars and Battles" {
   class SimulationWarsPage {
     -simulationId: number
+    +renderLoadingErrorOrView()
+  }
+
+  class UseSimulationWarsHook {
+    -snapshot: WarsSnapshot
     -activeTab: active | completed
     -searchTerm: string
-    -sortConfig: WarSortConfig
+    -sortKey / sortDirection: string
     +loadWars()
-    +handleCreateWar(draft)
-    +renderMetricsAndWarList()
+    +createWar(draft)
+    +filterAndSortVisibleWars()
   }
 
-  class SimulationWarDetailsPage {
+  class SimulationWarsView {
+    +renderMetricTiles()
+    +renderActiveCompletedTabs()
+    +renderSearchAndSortToolbar()
+    +renderWarCards()
+  }
+
+  class WarCard {
+    +renderIdentityAndStatus()
+    +renderMetaFacts(pocetak, trajanje, bitke, gubici, vodjstvo, neto teritorija)
+    +renderBothSidesWithParticipants()
+    +linkToWarDetail()
+  }
+
+  class WarEditorModal {
+    -draft: WarDraft
+    +renderTwoSides()
+    +submitCreateWar()
+  }
+
+  class WarSideEditor {
+    +renderSideName()
+    +renderSelectedParticipantTags()
+    +addParticipant(stateId)
+    +removeParticipant(stateId)
+  }
+
+  class WarModalShell {
+    +renderKickerTitleAndClose()
+  }
+
+  class SimulationWarsUiUtils {
+    +createEmptyWarDraft()
+    +validateWarDraft(draft)
+    +filterAndSortWars(wars, viewState)
+    +formatWarDuration(durationMonths)
+    +formatWarDate(year, month)
+    +formatTerritory(km2)
+    +formatPoints(value)
+  }
+
+  class SimulationWarDetailPage {
     -simulationId: number
     -warId: number
-    +loadWarSnapshot()
-    +handleAddParticipants(draft)
-    +handleCreateBattle(draft)
-    +handlePeaceAgreement(draft)
-    +renderSidesBattlesAndTimeline()
+    +renderLoadingErrorOrView()
   }
 
-  class SimulationBattleDetailsPage {
+  class UseSimulationWarDetailsHook {
+    -detail: WarDetailSnapshot
+    -activeTab: overview | active | completed | peace | timeline
+    -modal: { name, error, conflictCode }
+    +loadDetail()
+    +updateWar(payload)
+    +addParticipants(payload)
+    +signPeaceAgreement(payload)
+    +createBattle(payload)
+  }
+
+  class SimulationWarDetailView {
+    +renderHeaderMetricsAndTabs()
+    +selectModalByName()
+  }
+
+  class WarDetailHeader {
+    +renderBreadcrumbsAndStatus()
+    +renderDurationLeaderAndCooldown()
+    +renderStatusAllowedActions()
+  }
+
+  class WarSidesPanel {
+    +renderTwoSideColumns()
+    +renderParticipantJoinExitDates()
+    +renderCategoryLossTable()
+  }
+
+  class WarBattlesPanel {
+    +renderBattleCards(battles)
+    +renderEmptyState()
+  }
+
+  class BattleCard {
+    +renderActorsAndTerritory()
+    +renderFrontPreviewBar()
+    +renderRoundsLossesAndOutcome()
+  }
+
+  class WarPeacePanel {
+    +renderAgreementScopeAndDate()
+    +renderSignatoriesAndExits()
+  }
+
+  class WarTimelinePanel {
+    +renderChronologicalEvents()
+  }
+
+  class WarParticipantsModal {
+    +selectSide(A | B)
+    +submitNewParticipants()
+  }
+
+  class WarRenameModal {
+    +submitWarAndSideNames()
+  }
+
+  class PeaceAgreementModal {
+    -scope: partial | comprehensive
+    +renderSignatoryAndExitPickers()
+    +renderConsequencePreview(bitke, teritorija, kraj rata)
+    +requireInAppConfirmation()
+  }
+
+  class BattleWizardModal {
+    -currentStep: 1..4
+    +goToStep(step)
+    +validateStepBeforeAdvance()
+    +returnToConflictStepOnServerError(code)
+    +submitBattle()
+  }
+
+  class BattleWizardBasicsStep {
+    +renderNameField()
+    +renderLeadingActorSelects()
+  }
+
+  class BattleWizardForcesStep {
+    +renderParallelSideTrees()
+    +renderPerSideSelectionCounts()
+  }
+
+  class PeaceScopeOptions {
+    +renderPartialAndComprehensiveChoice()
+  }
+
+  class PeaceParticipantPicker {
+    +renderCheckableParticipants(legend)
+  }
+
+  class PeaceConsequencePreview {
+    +renderExitsRemainingAndAffectedBattles()
+  }
+
+  class BattleWizardSteps {
+    +renderStepProgress()
+  }
+
+  class BattleWizardTerritoryStep {
+    +renderTargetAndBacklineFields()
+    +renderAvailableAndReservedBudget()
+    +renderFrontScalePreview()
+  }
+
+  class BattleWizardReviewStep {
+    +renderPayloadSummary()
+    +renderTerritorialRisk()
+    +renderPerSideSelectionTotals()
+  }
+
+  class BattleForceSelectionTree {
+    +renderArmyGroupTree()
+    +markEngagedEmptyAndNoGroundUnits()
+    +toggleSelection(group)
+  }
+
+  class BattleReinforcementModal {
+    +renderSingleSideSelectionTree()
+    +submitReinforcements()
+  }
+
+  class BattleForceSelectionUiUtils {
+    +collectDescendantIds(groups, rootId)
+    +collectAncestorIds(groups, groupId)
+    +resolveGroupAvailability(group, groups)
+    +toggleGroupSelection(selectedIds, group, groups)
+    +summarizeSelection(selectedIds, forces)
+    +validateSelection(summary)
+  }
+
+  class BattleWizardUiUtils {
+    +createEmptyBattleDraft()
+    +resolveLeadingCandidates(sides)
+    +resolveSideForcesForParticipant(sides, forces, participantId)
+    +validateBattleStep(step, draft, context)
+    +resolveConflictStep(serverCode)
+  }
+
+  class SimulationBattleDetailPage {
     -simulationId: number
     -warId: number
     -battleId: number
-    +loadBattleSnapshot()
-    +handleReinforcement(draft)
-    +handleConclude(requestingSide)
-    +renderFrontForcesRoundsAndLosses()
+    +renderLoadingErrorOrView()
+  }
+
+  class UseSimulationBattleDetailsHook {
+    -detail: BattleDetailSnapshot
+    -warForces: SideForces[]
+    -activeTab: rounds | casualties
+    -reinforcementSide: attacker | defender?
+    +loadDetail()
+    +sendReinforcements(payload)
+    +concludeBattle(role)
+  }
+
+  class SimulationBattleDetailView {
+    +renderHeaderFrontForcesAndTabs()
+  }
+
+  class BattleDetailHeader {
+    +renderStatusAndFacts()
+    +renderConditionalConcludeActions()
+    +renderBlockedReasonForDisabledAction()
   }
 
   class BattleFrontScale {
-    +resolveScaleBounds(rearArea, targetArea)
-    +resolveCurrentFrontMarker(frontPosition)
-    +renderZeroAndFiftyPercentThresholds()
+    +resolveFrontScalePercent(position, target, backline)
+    +buildFrontMarkers(battle)
+    +resolveFrontNarrative(battle)
+    +renderZeroFiftyPercentAndEndpoints()
   }
 
-  class CombatRulesLegend {
-    +renderDomainScoreFormulas()
-    +renderAirTargetPriority()
-    +renderDiscreteHealthSpendingRule()
-    +renderTerritoryFormula()
+  class BattleSidePanel {
+    +renderAirGroundPointsAndRemaining()
+    +renderCategoryAtkDefHealthTable()
+    +renderCompactEngagementNamesWithoutWeaponDetails()
+    +renderPvoInclusionNote()
+  }
+
+  class BattleRoundsTab {
+    +renderPerRoundPointsAndSpending()
+    +renderFrontShiftAndRelativeAdvantage()
+  }
+
+  class BattleCasualtiesTab {
+    +renderCategoryLossTableForBothSides()
+  }
+
+  class SimulationWarsApiClient {
+    +requestWarApi(path, options)
+    +throwWarApiErrorWithCode(response)
   }
 
   class SimulationWarsApi {
-    +listWars(simulationId, filters)
-    +createWar(simulationId, payload)
-    +getWar(simulationId, warId)
-    +addParticipants(simulationId, warId, payload)
-    +createPeaceAgreement(simulationId, warId, payload)
-    +createBattle(simulationId, warId, payload)
-    +getBattle(simulationId, warId, battleId)
-    +addReinforcements(simulationId, warId, battleId, payload)
-    +concludeBattle(simulationId, warId, battleId, payload)
+    +fetchSimulationWars(simulationId)
+    +createSimulationWar(simulationId, payload)
+    +fetchSimulationWarDetail(simulationId, warId)
+    +updateSimulationWar(simulationId, warId, payload)
+    +addSimulationWarParticipants(simulationId, warId, payload)
+    +createSimulationPeaceAgreement(simulationId, warId, payload)
+  }
+
+  class SimulationBattlesApi {
+    +createSimulationBattle(simulationId, warId, payload)
+    +fetchSimulationBattleDetail(simulationId, warId, battleId)
+    +addSimulationBattleReinforcements(simulationId, warId, battleId, payload)
+    +concludeSimulationBattle(simulationId, warId, battleId, payload)
   }
 
   class SimulationWarController {
     +listWars(req, res)
     +createWar(req, res)
-    +getWar(req, res)
-    +addParticipants(req, res)
+    +getWarDetail(req, res)
+    +updateWar(req, res)
+    +addWarParticipants(req, res)
     +createPeaceAgreement(req, res)
   }
 
   class SimulationBattleController {
     +createBattle(req, res)
-    +getBattle(req, res)
-    +addReinforcements(req, res)
+    +getBattleDetail(req, res)
+    +addBattleReinforcements(req, res)
     +concludeBattle(req, res)
   }
 
+  class WarErrors {
+    +validationError(message, code): 400
+    +notFoundError(message, code): 404
+    +conflictError(message, code): 409
+    +resolveWarErrorResponse(error): 400 | 404 | 409 | 500 internal_error
+  }
+
+  class SimulationWarValidation {
+    +parsePositiveInteger(value, label)
+    +normalizeRequiredText(value, label, maxLength)
+    +normalizeIdList(value, label)
+    +normalizeSideKey(value, label)
+  }
+
   class SimulationWarService {
-    +listWarRecords(simulationId, filters)
+    +listWarRecords(simulationId)
+    +getWarDetailRecord(simulationId, warId)
     +createWarRecord(simulationId, payload)
-    +addWarParticipantsRecord(simulationId, warId, payload)
+    +updateWarRecord(simulationId, warId, payload)
+    +addWarParticipantRecords(simulationId, warId, payload)
     +createPeaceAgreementRecord(simulationId, warId, payload)
   }
 
   class SimulationBattleService {
     +createBattleRecord(simulationId, warId, payload)
-    +addBattleReinforcementsRecord(battleId, payload)
-    +concludeBattleRecord(battleId, requestingSide, version)
+    +getBattleDetailRecord(simulationId, warId, battleId)
+    +addBattleReinforcementRecords(simulationId, warId, battleId, payload)
+    +concludeBattleRecord(simulationId, warId, battleId, payload)
   }
 
   class SimulationWarReadRepository {
-    +listWars(simulationId, filters)
-    +getWarSnapshot(simulationId, warId)
-    +getBattleSnapshot(simulationId, warId, battleId)
-    +calculateWarLeadership(warId)
+    +listSimulationWars(simulationId)
+    +decorateWarsWithBattleCountsLossesAndLeader()
+  }
+
+  class SimulationWarDetailReadRepository {
+    +findSimulationWarDetail(simulationId, warId)
+    +listPeaceAgreements(warId)
+    +buildSideSummaries(war, casualtyStats, forces)
+  }
+
+  class SimulationBattleReadRepository {
+    +findSimulationBattleDetail(simulationId, warId, battleId)
+    +buildSideForces(engagements, liveStacks, snapshots, casualties)
+  }
+
+  class SimulationWarForcesReadRepository {
+    +listWarSideForces(simulationId, activeParticipants)
+    +buildArmyForceTree(army, groups, summaries, engagements)
+  }
+
+  class SimulationWarStatisticsRepository {
+    +listWarCasualtyRows(warId)
+    +summarizeWarCasualties(rows)
+    +listSimulationWarLossTotals(simulationId)
+    +listSimulationBattleCounts(simulationId)
+  }
+
+  class SimulationWarTimelineReadRepository {
+    +buildWarTimeline(war, battles, peaceAgreements)
+  }
+
+  class SimulationWarSharedRepository {
+    +findSimulationTimeline(simulationId)
+    +findWarRow(simulationId, warId)
+    +listWarParticipantRows(warId)
+    +listEngagedStacks(battleId)
+    +resolveTerritoryReservationsByState(simulationId, excludedBattleId)
+    +countActiveWeaponsForStates(stateIds)
+  }
+
+  class SimulationWarWriteHelpers {
+    +loadActiveWarContext(simulationId, warId, expectedVersion)
+    +loadActiveBattleContext(simulationId, warId, battleId, expectedVersion)
+    +withTransaction(work)
+    +bumpWarVersion(warId)
   }
 
   class SimulationWarRepository {
-    +createWarWithParticipants(context)
-    +addParticipants(warId, participants, version)
-    +findActiveSideParticipants(warId)
-    +completeWar(warId, reason)
+    +createSimulationWar(simulationId, payload)
+  }
+
+  class SimulationWarParticipantRepository {
+    +addWarParticipants(simulationId, warId, payload)
+    +updateWarDetails(simulationId, warId, payload)
   }
 
   class SimulationPeaceAgreementRepository {
-    +createAgreement(context)
-    +exitParticipants(agreementId, participantIds)
-    +resolveAffectedBattles(context)
+    +createPeaceAgreement(simulationId, warId, payload)
+    +resolveExitingParticipants(payload, activeParticipants)
+    +releaseParticipantEngagements(warId, participantIds, turn)
+    +settleBattlesAffectedByExits(warId, exitedIds, simulation)
   }
 
   class SimulationBattleRepository {
-    +validateCooldown(warId, turnNumber)
-    +calculateAvailableTerritory(stateId)
-    +createBattleWithReservations(context)
-    +findActiveBattlesOrdered(simulationId)
+    +ensureBattleCooldown(war, simulation)
+    +validateTerritoryReservations(simulationId, payload, leadingActors)
+    +createSimulationBattle(simulationId, warId, payload)
+    +addBattleReinforcements(simulationId, warId, battleId, payload)
+  }
+
+  class SimulationBattleEngagementQueries {
+    +listArmyRowsForParticipants(simulationId, stateIds)
+    +listGroupRowsForArmies(simulationId, armyIds)
+    +listStackRowsForGroups(simulationId, groupIds)
+    +listLockedGroupIds(groupIds)
+    +insertEngagements(simulationId, battleId, side, engagements, turn)
+  }
+
+  class SimulationBattleTerritorialActor {
+    +resolveTerritorialActor(context)
+    +resolveOpposingStateIds(participants, sideKey)
+    +ensureMemberIsNotEnemy(member, participants, sideKey)
+  }
+
+  class SimulationConfederationWarRepository {
+    +resolveConfederationMembersById(simulationId): Map
+  }
+
+  class BattleTerritorialActorUiUtils {
+    +requiresTerritorialActor(sides, participantId)
+    +resolveTerritorialOptions(sides, members, participantId)
+    +resolveTerritorialStateId(sides, draft, role)
+  }
+
+  class BattleTerritorialActorSelect {
+    +renderMemberOptions()
+    +markMembersFightingTheirConfederation()
+  }
+
+  class SimulationBattleValidation {
+    +ensureBattleCooldown(war, simulation)
+    +resolveLeadingParticipant(participants, participantId, roleLabel)
+    +validateTerritoryReservations(simulationId, payload, leadingActors)
+    +ensureSideStrength(sideLabel, strength)
+  }
+
+  class SimulationBattleEngagedStacks {
+    +listEngagedStacks(battleId)
+    +listBattleEngagementRows(battleId)
+    +countActiveWeaponsForStates(stateIds)
+  }
+
+  class SimulationBattleSideForcesModel {
+    +buildSideForces(context)
+    +summarizeStacksByCategory(stacks)
+    +summarizeSideLosses(casualties)
+  }
+
+  class WarForceTreeModel {
+    +buildArmyForceTree(army, groups, summaries, engagements)
+    +accumulateGroupTotals(nodes, node)
+  }
+
+  class SimulationWarPeaceWriteHelpers {
+    +insertPeaceAgreement(simulationId, warId, payload, simulation, endedWar)
+    +insertPeaceParties(simulationId, agreementId, participants, entries)
+    +releaseParticipantEngagements(warId, participantIds, turn)
+    +markParticipantsExited(participantIds, agreementId, simulation, reason)
+    +settleBattlesAffectedByExits(warId, exitedIds, simulation)
   }
 
   class SimulationBattleEngagementRepository {
-    +expandHoldingToLeafUnits(groupIds)
-    +validateUnitsAvailable(unitIds)
-    +lockUnitsAndSnapshotStacks(battleId, side, unitIds)
-    +addReinforcements(context)
-    +releaseBattleUnits(battleId)
+    +resolveSideEngagementPlan(context)
+    +listLockedGroupIds(groupIds)
+    +insertEngagements(simulationId, battleId, side, engagements, turn)
   }
 
-  class SimulationBattleTurnRepository {
-    +resolveActiveBattles(simulationId, resolvedTurn)
-    +resolveOneBattleRound(battleId, resolvedTurn)
-    +assertRoundNotProcessed(battleId, resolvedTurn)
+  class SimulationBattleLockRepository {
+    +ensureGroupNotEngaged(groupId)
+    +ensureArmyNotEngaged(armyId)
+    +ensureStackNotEngaged(stackId)
+    +ensureStateNotAtWar(stateId, actionLabel)
   }
 
-  class BattleDomainScorePolicy {
-    +resolveCategoryStatTotals(snapshot, side)
-    +hasEnemyAirTargets(snapshot, side): boolean
-    +resolveAirPoints(sideTotals, enemyTotals): number
-    +resolveGroundPoints(sideTotals, enemyTotals): number
-  }
-
-  class CombatResolver {
-    +createRoundSnapshot(engagements)
-    +resolveDomainPoints(snapshot, side)
-    +resolveAirLosses(points, targetSnapshot)
-    +resolveGroundLosses(points, remainingTargets)
-    +resolveSimultaneousRound(snapshot)
-  }
-
-  class CasualtyAllocator {
-    +quality(stack): number
-    +resolveUnitLossRatio(unitId, phase): number
-    +selectTargetUnit(affordableUnits, phase)
-    +selectWorstAffordableStack(unit, remainingPoints)
-    +spendPointsOneWeaponAtATime(points, candidates)
-  }
-
-  class TerritoryFrontPolicy {
-    +resolveUsedAttack(roundResult, side): number
-    +hasGroundControl(remainingStacks, side): boolean
-    +resolveRelativeSuperiority(attackerAtk, defenderAtk): number
-    +resolveFrontDelta(context): number
+  class SimulationBattleConclusionRepository {
+    +ensureConclusionAllowed(battle, role)
+    +concludeBattleOnRequest(simulationId, warId, battleId, payload)
   }
 
   class SimulationBattleSettlementRepository {
-    +applySimultaneousLosses(roundResult)
-    +recordRoundAndLosses(roundResult)
-    +settleCurrentFront(battleId, reason)
-    +releaseReservationsAndLocks(battleId)
+    +settleBattle(battle, context)
+    +applyTerritoryTransfer(gainingStateId, losingStateId, amount)
+    +releaseBattleEngagements(battleId, turn)
+    +settleWarBattles(warId, context)
+    +completeWar(warId, context)
+  }
+
+  class SimulationBattleRoundWriteRepository {
+    +insertBattleRound(battle, roundResult, simulation)
+    +insertBattleCasualties(context)
+    +applyStackLosses(casualties)
+  }
+
+  class SimulationBattleTurnRepository {
+    +resolveSimulationBattleTurn(simulationId, simulation)
+    +resolveSingleBattleRound(battle, simulation)
+    +hasResolvedRound(battleId, resolvedTurn)
+    +applyStackLosses(casualties)
+    +resolveWarDestruction(warId, simulation)
+  }
+
+  class CombatCategories {
+    +combatCategories: string[]
+    +airTargetPriorities: string[][]
+    +groundOccupationCategories: Set
+    +groundFundTargetCategories: Set
+    +summarizeCategoryTotals(stacks)
+    +canonicalizeCombatNumber(value)
+  }
+
+  class BattleDomainScorePolicy {
+    +resolveSideCombatPoints(sideStacks, opponentStacks)
+    +resolveAirPoints(sideTotals, enemyTotals, enemyHasAir): number
+    +resolveGroundPoints(sideTotals, enemyTotals): number
+    +resolveRoundCombatPoints(attackerStacks, defenderStacks)
+  }
+
+  class CasualtySelection {
+    +createWorkingStacks(stacks)
+    +groupStacksByUnit(stacks, allowedCategories)
+    +countUnitAvailability(unit)
+    +selectTargetUnit(units, remainingPoints, lostByUnit, initialAvailability)
+  }
+
+  class CasualtyAllocator {
+    +allocateSideCasualties(targetStacks, points)
+    +spendAirFund(stacks, airPoints, context)
+    +spendGroundFund(stacks, groundPoints, context)
+    +selectTargetUnit(units, remainingPoints, lostByUnit, initialAvailability)
+    +findCheapestAffordableStack(unit, remainingPoints)
+    +collectCasualties(stacks, destructionLog)
+  }
+
+  class TerritoryFrontPolicy {
+    +resolveRelativeAdvantage(attackerGround, defenderGround): number
+    +canOccupyTerritory(survivingStacks): boolean
+    +resolveFrontShift(context)
+    +clampFrontPosition(position, target, backline)
+    +resolveConclusionEligibility(battle)
+    +resolveTerritorySettlement(frontPosition)
+  }
+
+  class CombatResolver {
+    +resolveBattleRound(battle, attackerStacks, defenderStacks)
+    +resolveAutomaticCompletion(context)
   }
 
   class WarLifecyclePolicy {
-    +resolveBattleAutoConclusion(context)
-    +isWarSideDestroyed(warId, side): boolean
-    +resolveWarCompletion(warId)
-    +closeRemainingBattles(warId, reason)
+    +resolveBattleCooldown(war, currentTurn)
+    +resolveSideDestruction(weaponCounts)
+    +resolveWarCompletionAfterExits(activeCounts)
+    +resolveWarDurationMonths(startTurn, endTurn)
+    +normalizeFrontForSideA(frontPosition, attackerSide)
+    +resolveWarLeader(context)
+  }
+
+  class BattleEngagementModel {
+    +expandGroupSelections(selectedGroupIds, groupRows)
+    +summarizeSelectionStrength(stackRows)
   }
 
   class WarModel {
     +id: number
+    +name: string
+    +sideAName: string
+    +sideBName: string
     +status: active | completed
     +startTurnNumber: number
     +endTurnNumber: number?
     +completionReason: peace | side_destroyed | mutual_destruction?
+    +lastBattleTurnNumber: number?
     +participants: WarParticipant[]
-    +battles: Battle[]
+    +durationTurns: number
+    +durationMonths: number
+    +version: number
+  }
+
+  class WarParticipantModel {
+    +id: number
+    +stateId: number?
+    +stateName: string
+    +participantType: state | confederation
+    +side: A | B
+    +status: active | exited
+    +joinedTurnNumber: number
+    +exitedTurnNumber: number?
+    +exitReason: peace_agreement | war_completed | side_destroyed?
+    +peaceAgreementId: number?
+  }
+
+  class PeaceAgreementModel {
+    +id: number
+    +name: string
+    +description: string
+    +scope: partial | comprehensive
+    +signedTurnNumber: number
+    +endedWar: boolean
+    +signatories: PeaceParty[]
+    +exitedParticipants: PeaceParty[]
   }
 
   class BattleModel {
     +id: number
+    +warId: number
+    +name: string
     +status: active | completed
+    +attackerParticipantId: number
+    +defenderParticipantId: number
     +attackerStateId: number
     +defenderStateId: number
-    +targetArea: integer
-    +rearArea: integer
+    +targetTerritory: integer
+    +backlineTerritory: integer
     +frontPosition: integer
-    +createdTurn: integer
+    +attackerThreshold: integer
+    +roundsPlayed: integer
+    +completionReason: string?
+    +outcome: attacker_gain | defender_gain | draw?
+    +territoryTransfer: integer
     +version: integer
-    +rounds: BattleRound[]
-    +losses: BattleLoss[]
+  }
+
+  class BattleRoundModel {
+    +id: number
+    +roundNumber: number
+    +resolvedTurnNumber: number
+    +attackerAirPoints / attackerGroundPoints: number
+    +defenderAirPoints / defenderGroundPoints: number
+    +spentPointsPerDomainPerSide: number
+    +relativeAdvantage: number
+    +frontShift / frontPositionBefore / frontPositionAfter: integer
+    +categoryTotalsPerSide: json
+    +destructionLog: json
+  }
+
+  class BattleCasualtyModel {
+    +id: number
+    +battleId / roundId: number
+    +side: attacker | defender
+    +warSide: A | B
+    +participantId / stateId / armyId / groupId / stackId: number?
+    +weaponName: string
+    +category: string
+    +lostQuantity: integer
+    +unitHealth / unitPoints / pointsLost: number
+    +domain: air | ground
+    +destructionOrder: integer
   }
 }
 
@@ -1803,7 +2247,7 @@ class Database {
   +ensureArmySchema()
   +ensureUnSchema()
   +ensureUnTreasurySynchronizationSchema()
-  +ensureWarBattleSchema()
+  +ensureWarSchema()
   +run(query, params)
   +all(query, params)
 }
@@ -2210,51 +2654,177 @@ Database --> ArmyWeaponStackRepair : inicijalno spajanje zatecenih fizickih dupl
 SimulationUnVoteTallyRepository --> Database
 SimulationUnMemberMetricsRepository --> Database
 SimulationWarsPage --> AppLayout
-SimulationWarDetailsPage --> AppLayout
-SimulationBattleDetailsPage --> AppLayout
-SimulationWarsPage --> SimulationSidebar
-SimulationWarDetailsPage --> SimulationSidebar
-SimulationBattleDetailsPage --> SimulationSidebar
-SimulationWarsPage --> SimulationWarsApi
-SimulationWarDetailsPage --> SimulationWarsApi
-SimulationBattleDetailsPage --> SimulationWarsApi
-SimulationBattleDetailsPage --> BattleFrontScale
-SimulationBattleDetailsPage --> CombatRulesLegend
-CombatRulesLegend --> BattleDomainScorePolicy
-SimulationWarsApi --> SimulationWarController
-SimulationWarsApi --> SimulationBattleController
+SimulationWarDetailPage --> AppLayout
+SimulationBattleDetailPage --> AppLayout
+SimulationWarsPage --> UseSimulationWarsHook
+SimulationWarsPage --> SimulationWarsView
+SimulationWarsView --> SimulationSidebar
+SimulationWarsView --> WarCard
+SimulationWarsView --> WarEditorModal
+UseSimulationWarsHook --> SimulationWarsApi
+UseSimulationWarsHook --> SimulationWarsUiUtils
+WarCard --> SimulationWarsUiUtils
+WarEditorModal --> WarModalShell
+WarEditorModal --> WarSideEditor
+WarEditorModal --> SimulationWarsUiUtils
+
+SimulationWarDetailPage --> UseSimulationWarDetailsHook
+SimulationWarDetailPage --> SimulationWarDetailView
+SimulationWarDetailView --> SimulationSidebar
+SimulationWarDetailView --> WarDetailHeader
+SimulationWarDetailView --> WarSidesPanel
+SimulationWarDetailView --> WarBattlesPanel
+SimulationWarDetailView --> WarPeacePanel
+SimulationWarDetailView --> WarTimelinePanel
+SimulationWarDetailView --> WarParticipantsModal
+SimulationWarDetailView --> WarRenameModal
+SimulationWarDetailView --> PeaceAgreementModal
+SimulationWarDetailView --> BattleWizardModal
+WarBattlesPanel --> BattleCard
+UseSimulationWarDetailsHook --> SimulationWarsApi
+UseSimulationWarDetailsHook --> SimulationBattlesApi
+WarParticipantsModal --> WarSideEditor
+PeaceAgreementModal --> WarModalShell
+BattleWizardModal --> WarModalShell
+BattleWizardModal --> BattleWizardSteps
+BattleWizardModal --> BattleWizardTerritoryStep
+BattleWizardModal --> BattleWizardReviewStep
+BattleWizardModal --> BattleForceSelectionTree
+BattleWizardModal --> BattleWizardUiUtils
+BattleWizardUiUtils --> BattleForceSelectionUiUtils
+BattleForceSelectionTree --> BattleForceSelectionUiUtils
+BattleWizardTerritoryStep --> BattleFrontScale
+
+SimulationBattleDetailPage --> UseSimulationBattleDetailsHook
+SimulationBattleDetailPage --> SimulationBattleDetailView
+SimulationBattleDetailView --> SimulationSidebar
+SimulationBattleDetailView --> BattleDetailHeader
+SimulationBattleDetailView --> BattleFrontScale
+SimulationBattleDetailView --> BattleSidePanel
+SimulationBattleDetailView --> BattleRoundsTab
+SimulationBattleDetailView --> BattleCasualtiesTab
+SimulationBattleDetailView --> BattleReinforcementModal
+BattleReinforcementModal --> BattleForceSelectionTree
+UseSimulationBattleDetailsHook --> SimulationBattlesApi
+UseSimulationBattleDetailsHook --> SimulationWarsApi
+BattleDetailHeader --> BattleFrontScale
+
+SimulationWarsApi --> SimulationWarsApiClient
+SimulationBattlesApi --> SimulationWarsApiClient
+SimulationWarsApiClient --> SimulationWarController
+SimulationWarsApiClient --> SimulationBattleController
 SimulationWarController --> SimulationWarService
+SimulationWarController --> WarErrors
 SimulationBattleController --> SimulationBattleService
+SimulationBattleController --> WarErrors
+SimulationWarService --> SimulationWarValidation
 SimulationWarService --> SimulationWarRepository
+SimulationWarService --> SimulationWarParticipantRepository
 SimulationWarService --> SimulationPeaceAgreementRepository
 SimulationWarService --> SimulationWarReadRepository
+SimulationWarService --> SimulationWarDetailReadRepository
+SimulationBattleService --> SimulationWarValidation
 SimulationBattleService --> SimulationBattleRepository
-SimulationBattleService --> SimulationBattleEngagementRepository
-SimulationBattleService --> SimulationBattleSettlementRepository
-SimulationBattleService --> SimulationWarReadRepository
-SimulationTurnRepository --> SimulationBattleTurnRepository
-SimulationBattleTurnRepository --> SimulationBattleRepository
-SimulationBattleTurnRepository --> CombatResolver
-SimulationBattleTurnRepository --> CasualtyAllocator
-SimulationBattleTurnRepository --> TerritoryFrontPolicy
-SimulationBattleTurnRepository --> SimulationBattleSettlementRepository
-SimulationBattleTurnRepository --> WarLifecyclePolicy
-CombatResolver --> BattleDomainScorePolicy
-CombatResolver --> CasualtyAllocator
+SimulationBattleService --> SimulationBattleConclusionRepository
+SimulationBattleService --> SimulationBattleReadRepository
+SimulationBattleService --> SimulationWarService
+
+SimulationWarDetailReadRepository --> SimulationWarForcesReadRepository
+SimulationWarDetailReadRepository --> SimulationWarStatisticsRepository
+SimulationWarDetailReadRepository --> SimulationWarTimelineReadRepository
+SimulationWarDetailReadRepository --> SimulationWarSharedRepository
+SimulationWarReadRepository --> SimulationWarStatisticsRepository
+SimulationWarReadRepository --> SimulationWarSharedRepository
+SimulationWarReadRepository --> WarLifecyclePolicy
+SimulationBattleReadRepository --> SimulationWarSharedRepository
+SimulationBattleReadRepository --> BattleDomainScorePolicy
+
+SimulationWarRepository --> SimulationWarWriteHelpers
+SimulationWarParticipantRepository --> SimulationWarWriteHelpers
+SimulationPeaceAgreementRepository --> SimulationWarWriteHelpers
+SimulationBattleRepository --> SimulationWarWriteHelpers
+SimulationBattleConclusionRepository --> SimulationWarWriteHelpers
+SimulationBattleRepository --> SimulationBattleEngagementRepository
+SimulationBattleRepository --> WarLifecyclePolicy
+SimulationBattleEngagementRepository --> BattleEngagementModel
+SimulationBattleConclusionRepository --> TerritoryFrontPolicy
+SimulationBattleConclusionRepository --> SimulationBattleSettlementRepository
 SimulationPeaceAgreementRepository --> WarLifecyclePolicy
 SimulationPeaceAgreementRepository --> SimulationBattleSettlementRepository
-SimulationBattleSettlementRepository --> WarLifecyclePolicy
+SimulationBattleSettlementRepository --> TerritoryFrontPolicy
+
+SimulationTurnRepository --> SimulationBattleTurnRepository
+SimulationBattleTurnRepository --> CombatResolver
+SimulationBattleTurnRepository --> SimulationBattleSettlementRepository
+SimulationBattleTurnRepository --> WarLifecyclePolicy
+SimulationBattleTurnRepository --> SimulationWarSharedRepository
+CombatResolver --> BattleDomainScorePolicy
+CombatResolver --> CasualtyAllocator
+CombatResolver --> TerritoryFrontPolicy
+BattleDomainScorePolicy --> CombatCategories
+CasualtyAllocator --> CombatCategories
+TerritoryFrontPolicy --> CombatCategories
+
 SimulationWarReadRepository --> WarModel
-SimulationWarReadRepository --> BattleModel
+SimulationWarDetailReadRepository --> PeaceAgreementModel
+SimulationBattleReadRepository --> BattleModel
+SimulationBattleReadRepository --> BattleRoundModel
+SimulationBattleReadRepository --> BattleCasualtyModel
+WarModel --> WarParticipantModel
+
 SimulationWarRepository --> Database
+SimulationWarParticipantRepository --> Database
 SimulationWarReadRepository --> Database
+SimulationWarDetailReadRepository --> Database
+SimulationWarForcesReadRepository --> Database
+SimulationWarStatisticsRepository --> Database
+SimulationWarSharedRepository --> Database
 SimulationPeaceAgreementRepository --> Database
 SimulationBattleRepository --> Database
 SimulationBattleEngagementRepository --> Database
+SimulationBattleReadRepository --> Database
+SimulationBattleLockRepository --> Database
 SimulationBattleTurnRepository --> Database
 SimulationBattleSettlementRepository --> Database
-SimulationStateRepository --> SimulationWarRepository
-SimulationArmyRepository --> SimulationBattleEngagementRepository
-SimulationArmyStructureSharedRepository --> SimulationBattleEngagementRepository
+
+SimulationStateService --> SimulationBattleLockRepository
+SimulationArmyService --> SimulationBattleLockRepository
+SimulationArmyStructureService --> SimulationBattleLockRepository
+SimulationArmyCrossTransferService --> SimulationBattleLockRepository
+
+CasualtyAllocator --> CasualtySelection
+CasualtySelection --> CombatCategories
+SimulationBattleTurnRepository --> SimulationBattleRoundWriteRepository
+SimulationBattleRoundWriteRepository --> Database
+SimulationBattleEngagementRepository --> SimulationBattleEngagementQueries
+SimulationBattleEngagementQueries --> Database
+SimulationBattleRepository --> SimulationBattleValidation
+SimulationBattleValidation --> WarLifecyclePolicy
+SimulationBattleValidation --> SimulationWarSharedRepository
+SimulationWarSharedRepository --> SimulationBattleEngagedStacks
+SimulationBattleEngagedStacks --> Database
+SimulationBattleReadRepository --> SimulationBattleSideForcesModel
+SimulationBattleSideForcesModel --> BattleDomainScorePolicy
+SimulationBattleSideForcesModel --> SimulationWarStatisticsRepository
+SimulationWarForcesReadRepository --> WarForceTreeModel
+WarForceTreeModel --> CombatCategories
+SimulationPeaceAgreementRepository --> SimulationWarPeaceWriteHelpers
+SimulationWarPeaceWriteHelpers --> SimulationBattleSettlementRepository
+SimulationWarPeaceWriteHelpers --> Database
+BattleWizardModal --> BattleWizardBasicsStep
+BattleWizardModal --> BattleWizardForcesStep
+BattleWizardForcesStep --> BattleForceSelectionTree
+PeaceAgreementModal --> PeaceScopeOptions
+PeaceAgreementModal --> PeaceParticipantPicker
+PeaceAgreementModal --> PeaceConsequencePreview
+
+SimulationBattleValidation --> SimulationBattleTerritorialActor
+SimulationBattleRepository --> SimulationBattleTerritorialActor
+SimulationBattleTerritorialActor --> SimulationConfederationWarRepository
+SimulationConfederationWarRepository --> Database
+SimulationWarDetailReadRepository --> SimulationConfederationWarRepository
+BattleWizardUiUtils --> BattleTerritorialActorUiUtils
+BattleWizardBasicsStep --> BattleTerritorialActorUiUtils
+BattleWizardBasicsStep --> BattleTerritorialActorSelect
 
 @enduml

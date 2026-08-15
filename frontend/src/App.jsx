@@ -9,6 +9,9 @@ import SimulationMarketPage from './pages/SimulationMarketPage';
 import SimulationArmiesPage from './pages/SimulationArmiesPage';
 import SimulationArmyDetailsPage from './pages/SimulationArmyDetailsPage';
 import SimulationUnPage from './pages/SimulationUnPage';
+import SimulationWarsPage from './pages/SimulationWarsPage';
+import SimulationWarDetailPage from './pages/SimulationWarDetailPage';
+import SimulationBattleDetailPage from './pages/SimulationBattleDetailPage';
 
 function App() {
   return (
@@ -23,6 +26,12 @@ function App() {
         <Route path="/simulations/:simulationId/armies/:armyId" element={<SimulationArmyDetailsPage />} />
         <Route path="/simulations/:simulationId/market" element={<SimulationMarketPage />} />
         <Route path="/simulations/:simulationId/un" element={<SimulationUnPage />} />
+        <Route path="/simulations/:simulationId/wars" element={<SimulationWarsPage />} />
+        <Route path="/simulations/:simulationId/wars/:warId" element={<SimulationWarDetailPage />} />
+        <Route
+          path="/simulations/:simulationId/wars/:warId/battles/:battleId"
+          element={<SimulationBattleDetailPage />}
+        />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

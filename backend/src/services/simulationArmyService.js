@@ -3,6 +3,7 @@ import {
   deleteSimulationArmy,
   findSimulationArmyById
 } from '../repositories/simulationArmyRepository.js';
+import { ensureArmyNotEngaged } from '../repositories/simulationBattleLockRepository.js';
 
 function parsePositiveInteger(value, fieldLabel) {
   const parsed = Number(value);
@@ -54,6 +55,8 @@ async function getSimulationArmyRecordById(simulationIdValue, armyIdValue) {
 async function deleteSimulationArmyRecord(simulationIdValue, armyIdValue) {
   const simulationId = parsePositiveInteger(simulationIdValue, 'ID simulacije');
   const armyId = parsePositiveInteger(armyIdValue, 'ID vojske');
+
+  await ensureArmyNotEngaged(armyId);
 
   return deleteSimulationArmy(simulationId, armyId);
 }

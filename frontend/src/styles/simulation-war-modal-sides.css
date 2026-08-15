@@ -1,0 +1,106 @@
+.war-side-toggle {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.6rem;
+}
+
+.war-side-toggle-button {
+  border: 1px solid rgba(79, 118, 96, 0.5);
+  border-radius: 0.6rem;
+  padding: 0.65rem 0.8rem;
+  background: rgba(20, 32, 27, 0.55);
+  color: var(--text-primary);
+  cursor: pointer;
+  display: grid;
+  gap: 0.2rem;
+  text-align: left;
+}
+
+.war-side-toggle-button.active {
+  border-color: var(--accent-hover);
+  background: rgba(62, 127, 88, 0.22);
+}
+
+.war-side-toggle-button.side-b.active {
+  border-color: #c08a5c;
+  background: rgba(164, 119, 101, 0.22);
+}
+
+.battle-wizard-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 0.5rem;
+}
+
+.battle-wizard-step button {
+  width: 100%;
+  border: 1px solid rgba(79, 118, 96, 0.4);
+  border-radius: 0.6rem;
+  padding: 0.6rem 0.7rem;
+  background: rgba(20, 32, 27, 0.5);
+  color: var(--text-secondary);
+  cursor: pointer;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.6rem;
+  align-items: center;
+  text-align: left;
+}
+
+.battle-wizard-step.current button {
+  border-color: var(--accent-hover);
+  background: rgba(62, 127, 88, 0.2);
+  color: var(--text-primary);
+}
+
+.battle-wizard-step.done button {
+  color: var(--text-primary);
+}
+
+.battle-wizard-step button:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+.battle-wizard-step-number {
+  width: 1.7rem;
+  height: 1.7rem;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(12, 18, 16, 0.75);
+  border: 1px solid rgba(112, 173, 137, 0.5);
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+
+.battle-wizard-step.done .battle-wizard-step-number {
+  background: rgba(62, 127, 88, 0.5);
+}
+
+.battle-wizard-step-label {
+  display: grid;
+  gap: 0.1rem;
+}
+
+.battle-wizard-step-label span {
+  font-size: 0.76rem;
+}
+
+.battle-wizard-panel {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.battle-wizard-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 0.8rem;
+}
+
+.battle-wizard-actions {
+  justify-content: space-between;
+}
