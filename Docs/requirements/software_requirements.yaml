@@ -1914,7 +1914,9 @@
   status: In Review
   refines: REQ-009
   description: >
-    Cena po primerku je (attack * 40 + defense * 30 + health * 15) * KF,
+    Cena po primerku je (attack * 120 + defense * 90 + health * 45) * KF
+    (utrostruceno uz ekonomiju gradova; pri pokretanju backend-a trigeri se
+    prave iznova i sve sacuvane cene se svode na tekucu formulu),
     gde je KF 1 za armored_vehicles/artillery/tanks, a 1.5 za
     aircraft/helicopters/pvo. Koeficijenti su privatna backend politika i
     nisu prikazani niti isporuceni interfejsu. Nema dodatnih faktora starosti,
@@ -2239,3 +2241,319 @@
     upisuje marker. Povucene market stavke dobijaju stanje sa datuma
     povlacenja (poseban marker weapon-aging-v2-withdrawn, primenjiv i na vec
     migrirane baze). Kolicine, budzeti i istorija bitaka se ne menjaju.
+
+# ===== Gradovi, stanovnistvo i ekonomija =====
+# Napomena: ne postoji poseban high-level requirement za gradove i ekonomiju;
+# sledeci zahtevi rafinisu REQ-003 (drzave, svet), REQ-007 (sledeci potez) i
+# REQ-031 (mapa) dok covek ne doda namenski high-level requirement.
+
+- id: REQ-SW-109
+  name: Automatsko generisanje gradova drzave
+  status: In Review
+  refines: REQ-003
+  description: >
+    Svaka teritorijalna drzava (obicna drzava ili clanica konfederacije; ne
+    konfederacija i ne UN) ima gradove. Broj gradova zavisi od teritorije:
+    min(12, broj celija drzave na mapi, 1 + floor(sqrt(km2 / 4000))). Prvi grad
+    je glavni grad (prestonica). Broj stanovnika drzave je round(km2 * 3) i
+    deli se na gradove tezinama: glavni grad 1.3, i-ti ostali grad
+    1 / (i + 1)^0.9 (i = 1..n-1), metodom najveceg ostatka, pa glavni grad
+    ima najvise stanovnika, a ostali su razlicitih velicina. Broj stanovnika
+    drzave je uvek zbir stanovnika njenih gradova. Pocetna infrastruktura je
+    60 za glavni grad i max(30, 48 - 3 * (i - 1)) za ostale (bez gornje
+    granice, REQ-SW-112). Podrazumevano ime grada bira se iz skupa imena
+    (koren + nastavak, npr. Belograd, Dubovac, Lipica; shared/economy
+    cityNamePolicy) deterministicki po imenu drzave i indeksu grada, bez
+    duplikata u simulaciji: imena postojecih gradova i imena koja je korisnik
+    uneo se preskacu. Pravila su deterministicka i dele se izmedju frontenda i
+    backenda (shared/economy), pa pregled pri kreiranju odgovara upisu.
+
+- id: REQ-SW-110
+  name: Korak "Gradovi" pri kreiranju simulacije i polozaj gradova na mapi
+  status: In Review
+  refines: REQ-031
+  description: >
+    Kreiranje simulacije ima korak "Gradovi" izmedju rasporeda na mapi i
+    pregleda. Za svaku teritorijalnu drzavu prikazuje se onoliko polja koliko
+    ce gradova imati (REQ-SW-109), sa pocetnim brojem stanovnika i oznakom
+    glavnog grada; korisnik unosi samo imena. Prazno polje dobija podrazumevano
+    ime iz skupa imena (REQ-SW-109), prikazano kao placeholder; frontend salje
+    konacna imena, pa server upisuje isto sto je prikazano. Polozaj gradova se
+    racuna automatski i deterministicki iz rasporeda drzava (shared/map
+    cityPlacement): glavni grad je duboko u unutrasnjosti drzave ali pomeren od
+    tacke imena drzave, a ostali gradovi se rasporedjuju sto dalje od vec
+    postavljenih gradova, po mogucnosti van granicnog pojasa; svaki grad
+    zauzima tacno jednu celiju. Isti polozaji se prikazuju na mapi u koraku
+    "Gradovi" i upisuju na serveru u istoj transakciji sa drzavama i mapom.
+    Imena se salju kao map.cityNames po kljucu rasporeda drzave.
+
+- id: REQ-SW-111
+  name: Vlasnistvo gradova, postojece simulacije i prikaz na mapi
+  status: In Review
+  refines: REQ-031
+  description: >
+    Grad pripada drzavi koja zvanicno (officials) drzi celiju grada. Pri
+    citanju mape/ekonomije i na pocetku ekonomskog obracuna poteza gradovi se
+    sinhronizuju: grad cija je celija zvanicno presla drugoj drzavi prelazi toj
+    drzavi zajedno sa fabrikama i gubi status glavnog grada; drzava koja ima
+    gradove a nema glavni grad proglasava svoj najveci grad glavnim. Drzava sa
+    zvanicnom teritorijom na mapi koja nikada nije dobila gradove (postojece
+    simulacije, drzava koja je naknadno dobila teritoriju) automatski dobija
+    gradove po REQ-SW-109 sa podrazumevanim imenima koja se mogu promeniti.
+    Simulacija bez mape nema gradove dok se mapa ne napravi. Kartica Mapa
+    prikazuje gradove kao markere (velicina po broju stanovnika, glavni grad
+    istaknut), ime i broj stanovnika na prelazak misem, a klik na grad otvara
+    stranicu grada.
+
+- id: REQ-SW-112
+  name: Stranica grada, promena imena i ulaganje u infrastrukturu
+  status: In Review
+  refines: REQ-003
+  description: >
+    Ruta /simulations/:id/cities/:cityId prikazuje grad: ime (moze se
+    promeniti), drzavu, oznaku glavnog grada, broj stanovnika, zaposlene,
+    nezaposlene i stopu nezaposlenosti, infrastrukturu i privlacnost
+    ((L/100)^2 u odnosu na nivo 100), procenjeni porez i prihod fabrika po
+    potezu, rodjene/umrle u prethodnom potezu i budzet drzave vlasnika u
+    zaglavlju. Infrastruktura nema gornju granicu. Drzava moze ulagati u
+    infrastrukturu grada: bira se broj poena (ceo broj 1-1000 po jednom
+    ulaganju; brzi izbor +1/+5/+10/+25/+50 sa cenom, pregled novog nivoa i
+    cene pre potvrde). Cena jednog poena na nivou L je
+    0.1 * max(stanovnici, 1000) * (1 + L / 100) EUR, a cena N poena je zbir
+    cena poena od trenutnog nivoa navise. Budzet drzave vlasnika mora biti
+    dovoljan; iznos se skida atomski sa upisom nove infrastrukture. Posle
+    uspesne akcije prikazuje se kratka potvrda. Postojece baze sa CHECK
+    infrastructure <= 100 prepisuju tabelu gradova bez gubitka podataka.
+    Novo ime grada ne sme biti ime drugog grada u simulaciji (REQ-SW-122).
+    API: GET/PATCH /simulations/:id/cities/:cityId,
+    POST /simulations/:id/cities/:cityId/infrastructure {points}.
+
+- id: REQ-SW-113
+  name: Fabrike - izgradnja, XP poeni, nivo i zaposlenost
+  status: In Review
+  refines: REQ-003
+  description: >
+    Fabrike se ne kvare i nemaju popravku; svaka fabrika ima XP poene iz
+    kojih se izvodi nivo. Nova fabrika kosta 60000 EUR i pocinje sa 0 XP
+    (nivo 1). Prelaz sa nivoa L na L+1 trazi 100 * L XP, pa je ukupno XP za
+    nivo L jednako 50 * L * (L - 1); nivo nema gornju granicu i najmanji je 1.
+    Ulaganje u fabriku kupuje XP poene (ceo broj 1-100000 po ulaganju,
+    300 EUR po poenu); kada XP predje prag, fabrika prelazi na visi nivo.
+    Svaki potez fabrika gubi 10 * L XP (najmanje 0 XP), pa bez ulaganja
+    moze pasti nivo. Kapacitet fabrike ne raste linearno po nivou, vec
+    srazmerno ulaganju koje nivo trazi: kapacitet = 1500 + 15 * (ukupno XP
+    praga nivoa L) = 1500 * (1 + L * (L - 1) / 2), tj. 1500, 3000, 6000,
+    10500, ... radnika; prelaz L -> L+1 (100 * L XP) dodaje 1500 * L radnih
+    mesta, pa je broj radnih mesta po ulozenom XP poenu isti na svakom nivou.
+    Zaposleni grada
+    su min(zbir kapaciteta fabrika grada, stanovnici); ako je kapaciteta vise
+    od stanovnika, svaka fabrika dobija srazmeran deo radnika. Svaki
+    zaposleni radnik donosi drzavi 1.5 EUR profita po potezu. Na stranici
+    grada fabrike su kartice: nivo, traka napretka XP ka sledecem nivou,
+    gubitak XP po potezu, radnici/kapacitet, profit, upozorenje ako fabrika
+    sledeceg poteza pada nivo, dugme "Do nivoa L+1" (tacan broj XP i cena) i
+    proizvoljan unos XP (brzi izbor +10/+50/+100/+500); poslednja kartica je
+    izgradnja nove fabrike. Troskove placa drzava vlasnik grada, uz proveru
+    budzeta i atomski upis. Postojece baze dobijaju kolonu xp = XP praga
+    dotadasnjeg nivoa; kolona condition se vise ne koristi.
+    Ime fabrike je jedinstveno u simulaciji i predlaze se iz skupa imena
+    fabrika (REQ-SW-122).
+    API: POST /simulations/:id/cities/:cityId/factories {name?},
+    POST .../factories/:factoryId/invest {points}.
+
+- id: REQ-SW-114
+  name: Porez i prihod fabrika u sledecem potezu
+  status: In Review
+  refines: REQ-007
+  description: >
+    U sledecem potezu, posle postojecih budzetskih mutacija (prihod od
+    teritorija, konfederacije, krediti, reparacije, UN taksa, MMF), svaka
+    drzava dobija porez od svojih gradova: 1 EUR po nezaposlenom i 2 EUR po
+    zaposlenom stanovniku, plus profit fabrika (REQ-SW-113). Obracun koristi
+    stanovnistvo i nivo fabrika pre promena tog poteza. Prihod od
+    teritorija, doprinos clanica konfederaciji i osnovica UN takse ostaju
+    iskljucivo prihod od teritorija. Po gradu se cuvaju porez i profit
+    fabrika poslednjeg poteza.
+
+- id: REQ-SW-115
+  name: Stanovnistvo sveta - smrtnost, rodjenja i raspodela po infrastrukturi
+  status: In Review
+  refines: REQ-007
+  description: >
+    Posle obracuna poreza, u svakom gradu umire round(0.6% stanovnika).
+    Broj rodjenih se racuna na nivou celog sveta simulacije: stopa rodjenih je
+    slucajna u [0.3%, 0.9%] po potezu (deterministicki mulberry32 sa seed-om
+    "economy-<simulationId>-turn-<broj poteza>"), pa svet u nekim potezima
+    raste a u nekim opada. Rodjeni se rasporedjuju na sve gradove sveta
+    srazmerno tezini (infrastruktura / 100)^2 * faktor zaposlenosti *
+    sqrt(max(stanovnici, 100)), metodom najveceg ostatka, bez obzira na
+    drzavu. Faktor zaposlenosti je 1 - 0.75 * (stopa nezaposlenosti / 100)
+    (0% nezaposlenih x1, 100% nezaposlenih x0.25), racunat na stanju grada
+    pre promena tog poteza. Stranica grada prikazuje ukupnu privlacnost za
+    nove stanovnike (infrastruktura x zaposlenost). Zatim infrastruktura
+    svakog grada prirodno opada 2% trenutne vrednosti, a fabrike gube XP po
+    REQ-SW-113. Po gradu se cuvaju rodjeni i umrli poslednjeg poteza, a po
+    potezu zapis sveta (stanovnistvo pre, rodjeni, umrli, stopa, porez,
+    profit fabrika) u simulation_economy_turns.
+
+- id: REQ-SW-116
+  name: Kartica "Gradovi" (tabela svih gradova)
+  status: In Review
+  refines: REQ-003
+  description: >
+    Meni simulacije ima karticu "Gradovi" (/simulations/:id/cities) koja
+    zamenjuje raniju karticu "Ekonomija"; stara ruta /simulations/:id/economy
+    preusmerava na /cities. Stranica sadrzi samo sortabilnu tabelu svih
+    gradova (grad sa oznakom glavnog grada i brojem fabrika koje sledeceg
+    poteza padaju nivo, drzava, stanovnici, infrastruktura, stopa
+    nezaposlenosti - kozmeticki, istaknuta bojom do 25% zeleno i od 75%
+    crveno, broj fabrika sa zbirom nivoa, prihod po
+    potezu, promena u prethodnom potezu), pretragu po imenu grada ili drzave,
+    filter po drzavi sacuvan u URL-u (?state=ID) i broj rezultata; kratak
+    zbir sveta (broj gradova, stanovnici, nezaposlenost) je u opisu stranice.
+    Klik na red otvara stranicu grada, a klik na drzavu stranicu drzave
+    (REQ-SW-118). API: GET /simulations/:id/economy (gradovi dobijaju i
+    factoryLevelTotal i decliningFactoryCount). Mapa (GET /simulations/:id/map) vraca i listu
+    gradova (id, ime, drzava, celija, glavni grad, stanovnici).
+
+- id: REQ-SW-118
+  name: Stranica drzave sa gradovima i grupnim upravljanjem
+  status: In Review
+  refines: REQ-003
+  description: >
+    Klik na red u tabeli "Drzave u simulaciji" otvara stranicu drzave
+    (/simulations/:id/states/:stateId); uredjivanje drzave (modal) otvara se
+    dugmetom "Uredi" u redu. Stranica drzave ima putanju (simulacija /
+    drzave / drzava), boju i oznake (konfederacija, UN), vezu ka
+    konfederaciji ili clanicama, budzet i pokazatelje: stanovnistvo, broj
+    gradova i teritorija, glavni grad (veza), nezaposlenost, prihod gradova
+    po potezu (porez + fabrike), fabrike (broj, zbir nivoa, radna mesta,
+    gubitak XP po potezu ili broj fabrika koje padaju nivo), promena
+    stanovnistva u prethodnom potezu, kao i dugmad "Svi gradovi" i "Sve
+    fabrike" (filtrirano na drzavu). Sadrzaj je podeljen u kartice (izbor
+    sacuvan u URL-u ?tab=): "Gradovi" - tabela gradova drzave; "Fabrike" -
+    sortabilna tabela svih fabrika drzave (fabrika, grad, nivo sa trakom XP,
+    radnici/kapacitet, profit, gubitak XP po potezu, oznaka "Pada nivo"),
+    klik otvara grad fabrike; "Vojska" - zbir naoruzanja drzave po svih 6
+    kategorija (broj komada i poeni, i sa 0 komada), ukupni poeni i spisak
+    vojski (ime, poeni, broj komada po kategoriji; klik otvara stranicu
+    vojske); "Grupno upravljanje" - samo za drzavu koja
+    poseduje gradove (ne konfederacija i ne UN). Za konfederaciju se
+    prikazuju gradovi i fabrike njenih clanica, a vojske njene i vojske
+    clanica, sa kolonom drzave. Grupne
+    akcije: ulaganje istog broja poena infrastrukture (1-1000, brzi izbor
+    +1/+5/+10/+25 sa ukupnom cenom) u sve gradove i ulaganje istog broja XP
+    poena (1-100000, brzi izbor +10/+50/+100/+500) u svaku fabriku drzave;
+    ukupna cena je zbir pojedinacnih cena (REQ-SW-112, REQ-SW-113),
+    naplacuje se jednim atomskim umanjenjem budzeta, a bez dovoljno budzeta
+    nista se ne menja (409 insufficient_budget; drzava bez fabrika 409
+    state_has_no_factories). Posle akcije prikazuje se kratka potvrda.
+    Stranica grada ima putanju simulacija / drzave / drzava / grad i dugmad
+    "Drzava" i "Gradovi".
+    API: GET /simulations/:id/states/:stateId/economy (i factories, armies,
+    armyCategories, armyPoints),
+    POST /simulations/:id/states/:stateId/infrastructure {points},
+    POST /simulations/:id/states/:stateId/factories/invest {points}.
+
+- id: REQ-SW-119
+  name: Kartica "Fabrike" (sve fabrike svih drzava)
+  status: In Review
+  refines: REQ-003
+  description: >
+    Meni simulacije ima karticu "Fabrike" (/simulations/:id/factories).
+    Stranica prikazuje zbir (broj fabrika i zbir nivoa, radnici od ukupnog
+    kapaciteta, procena profita po potezu, ukupan gubitak XP po potezu i broj
+    fabrika koje padaju nivo) i sortabilnu tabelu svih fabrika svih drzava
+    (fabrika, grad sa oznakom glavnog grada, drzava, nivo sa trakom XP,
+    radnici/kapacitet, profit, gubitak XP po potezu), sa pretragom po
+    fabrici, gradu ili drzavi i filterom po drzavi sacuvanim u URL-u
+    (?state=ID). Klik na red otvara grad fabrike, a klik na drzavu stranicu
+    drzave. API: GET /simulations/:id/factories.
+
+- id: REQ-SW-117
+  name: Rucno pomeranje lokacije grada pri kreiranju simulacije
+  status: In Review
+  refines: REQ-031
+  description: >
+    U koraku "Gradovi" (REQ-SW-110) korisnik moze da prevuce bilo koji grad na
+    mapi na novu lokaciju. Tokom prevlacenja grad se lepi za najblizu celiju
+    iste drzave koju ne zauzima drugi grad (grad ne moze preci u drugu drzavu
+    niti deliti celiju), a pozicija se potvrdjuje pustanjem. Pomereni gradovi
+    su oznaceni na mapi i u listi ("Pomeren"), sa dugmetom za vracanje
+    automatskog polozaja pojedinacnog grada i dugmetom za vracanje svih
+    automatskih polozaja. Izabrane celije se salju kao map.cityCells
+    ({ kljucRasporeda: [celija po indeksu grada] }). Server ih primenjuje istom
+    deljenom funkcijom (shared/map resolveCityCells) kao pregled: rucna celija
+    vazi samo ako pripada toj drzavi po zvanicnim granicama i nije vec
+    zauzeta; u suprotnom grad zadrzava automatski polozaj (ili prvu slobodnu
+    celiju drzave), pa se pregled i upisani polozaji uvek poklapaju.
+
+- id: REQ-SW-120
+  name: Snimci stanja drzava i vojski po potezu
+  status: In Review
+  refines: REQ-007
+  description: >
+    Za svaki potez simulacije cuva se snimak svake drzave (osim UN entiteta):
+    teritorija (km2), broj stanovnika (zbir gradova), budzet, ukupni poeni
+    vojske i po kategoriji naoruzanja broj komada i poeni (poeni komada =
+    (napad + 0.8 * odbrana + 0.3 * helti) / 3). Konfederacija dobija teritoriju
+    i stanovnike clanica i poene svojih vojski i vojski clanica, a budzet
+    sopstveni. Za svaku vojsku cuvaju se ukupni poeni i poeni/broj komada po
+    kategoriji. Snimak je jedan red po drzavi (vojsci) i potezu
+    (simulation_state_turn_stats, simulation_army_turn_stats); upisuje se
+    (prepisuje) samo kao zavrsno stanje poteza, neposredno pre obracuna
+    sledeceg poteza u istoj transakciji. Citanje statistike ne upisuje
+    snimke i vraca samo zavrsene poteze (turn_number manji od trenutnog
+    poteza simulacije); trenutni, nezavrseni potez se ne prikazuje, a stari
+    snimci trenutnog poteza se zanemaruju. Postojece simulacije nemaju
+    istoriju pre uvodjenja snimaka; prvi snimak nastaje pri sledecem potezu.
+    Brisanje drzave ili vojske brise i njene snimke.
+
+- id: REQ-SW-121
+  name: Kartica "Statistika"
+  status: In Review
+  refines: REQ-003
+  description: >
+    Meni simulacije ima karticu "Statistika" (/simulations/:id/statistics) sa
+    dve kartice (izbor u URL-u ?tab=): "Drzave" i "Vojske". Drzave: izbor
+    pokazatelja (teritorija, stanovnistvo, poeni vojske, budzet), izbor drzava
+    (cipovi sa bojom drzave, dugmad Sve/Nijedna, podrazumevano do 8 obicnih
+    drzava), linijski grafikon kroz poteze (x osa mesec/godina poteza) i
+    tabela izabranih drzava sa trenutnom vrednoscu, promenom od prethodnog
+    poteza i od prvog snimka; ispod je grafikon vojske izabrane drzave po
+    kategorijama naoruzanja (prikaz poena ili broja komada). Vojske: izbor
+    vojski, grafikon ukupnih poena kroz poteze i tabela promena, i grafikon
+    izabrane vojske po kategorijama (poeni ili broj komada). Prelaz misem
+    preko grafikona prikazuje potez, datum i tacne vrednosti svih linija.
+    Grafikoni su SVG bez dodatnih biblioteka. Prikazuju se samo zavrseni
+    potezi (REQ-SW-120), bez trenutnog poteza; dok nema nijednog zavrsenog
+    poteza, stranica prikazuje poruku da se statistika pojavljuje posle
+    prvog sledeceg poteza.
+    API: GET /simulations/:id/statistics -> { simulation, turns, categories,
+    states: [{ id, name, color, isConfederation, series }], armies: [{ id,
+    name, stateId, stateName, stateColor, series }] }.
+
+- id: REQ-SW-122
+  name: Jedinstvena imena gradova, vojski i fabrika i skup imena fabrika
+  status: In Review
+  refines: REQ-003
+  description: >
+    U jednoj simulaciji dva grada ne mogu imati isto ime, dve vojske (ukljucujuci
+    UN vojske) isti naziv, niti dve fabrike isto ime. Imena se porede bez razlike
+    velikih i malih slova i visestrukih razmaka (shared/naming nameKey), pa su
+    "Novi Sad" i "novi  sad" isto ime. Pravilo vazi pri kreiranju simulacije
+    (korak "Gradovi" oznacava polja sa ponovljenim imenom i ne dozvoljava dalje;
+    server odbija map.cityNames sa duplikatom), pri promeni imena grada (grad
+    moze zadrzati svoje ime; zauzeto ime -> 409 city_name_taken), pri izgradnji
+    fabrike (409 factory_name_taken, bez skidanja budzeta) i pri kreiranju vojske
+    (409; forma vojske proverava i na frontendu). Podrazumevana imena gradova
+    (REQ-SW-109) preskacu i imena koja se razlikuju samo po velikim slovima.
+    Postoji skup imena fabrika (shared/economy factoryNamePolicy): vrsta +
+    naziv (npr. Celicana Iskra, Rafinerija Zora; 24 vrste x 30 naziva).
+    Predlog imena nove fabrike bira se deterministicki po imenu grada i broju
+    njegovih fabrika, preskacuci imena fabrika koja vec postoje u simulaciji
+    (kada se skup iscrpi dodaje se broj, npr. "Celicana Iskra 2"). Stranica
+    grada dobija predlog u polju suggestedFactoryName, kartica "Nova fabrika"
+    ga unapred upisuje u polje za ime (moze se promeniti, dugme "Predlog" ga
+    vraca), a izgradnja bez imena dobija isti predlog na serveru. Postojeci
+    duplikati u starim bazama se ne menjaju.

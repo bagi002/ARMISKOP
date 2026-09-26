@@ -1,6 +1,7 @@
 import { all, run } from '../config/database.js';
 import { findSimulationById } from './simulationRepository.js';
 import { findSimulationArmyStructureById } from './simulationArmyStructureReadRepository.js';
+import { isNameTaken } from '../../../shared/naming/index.js';
 
 async function ensureSimulationExists(simulationId) {
   const [simulationRow] = await all(
@@ -62,6 +63,11 @@ async function createSimulationArmy(simulationId, payload) {
   await run('BEGIN TRANSACTION;');
 
   try {
+    const armyNames = await all('SELECT name FROM simulation_armies WHERE simulation_id = ?;', [simulationId]);
+    if (isNameTaken(payload.name, armyNames.map((row) => row.name))) {
+      throw new Error(`Vojska sa nazivom "${payload.name}" vec postoji u simulaciji.`);
+    }
+
     const insertArmyResult = await run(
       `
         INSERT INTO simulation_armies (

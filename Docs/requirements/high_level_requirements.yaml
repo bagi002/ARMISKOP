@@ -23,7 +23,7 @@
 
 - id: REQ-003
   name: Funkcionalnosti
-  status: draft
+  status: In Review
   description: >
     Aplikacija treba da sluzi za simuliranje virtuelnog vojno politickog svijeta
     - Korisnik u okviru simulacije simulira svijet i palalelno vise drzava i njihovih vojski 

@@ -83,7 +83,8 @@ function resolveConfederationTagStyle(state, confederationTagStyles) {
   return confederationTagStyles.get(String(key)) ?? null;
 }
 
-function SimulationStatesTable({ states, sortConfig, onSortChange, onStateSelect }) {
+// Klik na red otvara stranicu drzave (onStateOpen), a dugme "Uredi" modal za uredjivanje (onStateSelect).
+function SimulationStatesTable({ states, sortConfig, onSortChange, onStateSelect, onStateOpen }) {
   const confederationTagStyles = useMemo(() => buildConfederationTagStyleMap(states), [states]);
 
   return (
@@ -99,6 +100,7 @@ function SimulationStatesTable({ states, sortConfig, onSortChange, onStateSelect
                 </button>
               </th>
             ))}
+            <th scope="col" className="states-table-actions-header">Akcije</th>
           </tr>
         </thead>
         <tbody>
@@ -107,7 +109,7 @@ function SimulationStatesTable({ states, sortConfig, onSortChange, onStateSelect
               const confederationTagStyle = resolveConfederationTagStyle(state, confederationTagStyles);
 
               return (
-                <tr key={state.id} className="state-row" onClick={() => onStateSelect(state)}>
+                <tr key={state.id} className="state-row" onClick={() => onStateOpen(state)} title="Otvori stranicu drzave">
                   <td>
                     <div className="state-name-cell">
                       <div className="state-name-main">
@@ -135,12 +137,24 @@ function SimulationStatesTable({ states, sortConfig, onSortChange, onStateSelect
                   <td>{state.helicopterCount ?? 0}</td>
                   <td>{state.airplaneCount ?? 0}</td>
                   <td>{state.allianceLabel ?? '-'}</td>
+                  <td className="states-table-actions">
+                    <button
+                      type="button"
+                      className="button ghost"
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        onStateSelect(state);
+                      }}
+                    >
+                      Uredi
+                    </button>
+                  </td>
                 </tr>
               );
             })
           ) : (
             <tr>
-              <td colSpan={sortableColumns.length}>Nema unetih drzava u simulaciji.</td>
+              <td colSpan={sortableColumns.length + 1}>Nema unetih drzava u simulaciji.</td>
             </tr>
           )}
         </tbody>

@@ -634,7 +634,7 @@ MigrationVerification --> DB : foreign_key_check + quick_check + zbirne invarija
 
 
 component "Weapon Pricing Policy\n(privatni A/B/C + kategorijski KF)" as WeaponPricingPolicy
-component "Weapon Pricing Schema\n(izvedena cena + rekalkulacija)" as WeaponPricingSchema
+component "Weapon Pricing Schema\n(izvedena cena + rekalkulacija;\ntrigeri iznova pri pokretanju, koeficijenti x3)" as WeaponPricingSchema
 MarketService --> WeaponPricingPolicy : Procena i kreiranje
 MarketBotLearningModel --> WeaponPricingPolicy : Cena konacnih parametara
 MarketBotCatalog --> WeaponPricingPolicy : Cena posle HELTH balansa
@@ -701,5 +701,89 @@ CombatResolver --> CombatFortunePolicy : Faktor srece po strani i domenu
 BalancedCasualtyPolicy --> WeaponPoints : Kvalitet cilja; srazmerna izlozenost W = qty x HELTH x Qmax/Q
 MarketService --> WeaponPoints : Poeni ponude
 ArmyStructureWriteHelpers --> WeaponAgingPolicy : Bazni parametri i datum kupovine
+
+' ===== Gradovi, stanovnistvo i ekonomija (REQ-003/007/031, REQ-SW-109..119) =====
+package "shared/economy" {
+  component "City Plan Policy\n(broj gradova, 3 st./km2, tezine stanovnika, pocetna infrastruktura,\njedinstvena podrazumevana imena iz skupa imena)" as CityPlanPolicy
+  component "Population Policy\n(smrtnost 0.6%, rodjeni svijeta 0.3-0.9% seed, raspodjela po infrastrukturi i zaposlenosti)" as PopulationPolicy
+  component "Infrastructure Policy\n(bez gornje granice, cijena poena, privlacnost, pad 2% po potezu)" as InfrastructurePolicy
+  component "Factory + Employment Policy\n(XP poeni -> nivo bez gornje granice, prag 100 x L po nivou, 300 EUR po XP,\ngubitak 10 x L XP po potezu, kapacitet 1500 + 15 x prag XP nivoa\n(radna mesta srazmerna ulaganju u nivo), porez 1/2 EUR, profit 1.5 EUR)" as FactoryPolicy
+  component "Factory Name Policy\n(skup imena fabrika vrsta x naziv, deterministicki predlog\nkoji preskace imena fabrika u simulaciji)" as FactoryNamePolicy
+}
+component "Unique Names (shared/naming)\n(nameKey: bez razlike velikih slova i razmaka;\nisNameTaken, findDuplicateName - REQ-SW-122)" as UniqueNamesBlock
+CityPlanPolicy --> UniqueNamesBlock : Podrazumevana imena preskacu zauzeta
+FactoryNamePolicy --> UniqueNamesBlock
+ArmyRepository --> UniqueNamesBlock : Jedinstven naziv vojske (i UN)
+component "City Placement (shared/map)\n(deterministicki polozaji gradova u celijama drzave,\nresolveCityCells za rucno pomerene gradove)" as CityPlacement
+package "Frontend ekonomija" {
+  component "Create Simulation - korak Gradovi\n(imena, pregled polozaja na mapi)" as CreateCitiesStep
+  component "Creation Cities Map + useCityMarkerDrag\n(prevlacenje grada na slobodnu celiju iste drzave)" as CreationCitiesMapBlock
+  component "Map City Layer\n(markeri gradova, klik -> stranica grada)" as MapCityLayerBlock
+  component "Simulation Cities Page (/cities)\n(tabela svih gradova, pretraga, filter po drzavi;\n/economy preusmerava)" as EconomyPageBlock
+  component "Simulation State Page (/states/:stateId)\n(pokazatelji drzave; kartice ?tab= Gradovi / Fabrike / Vojska\n(zbir naoruzanja po kategorijama + spisak vojski) /\nGrupno upravljanje: infrastruktura svih gradova i XP svih fabrika)" as StatePageBlock
+  component "Simulation Factories Page (/factories)\n(zbir i tabela svih fabrika svih drzava,\npretraga, filter po drzavi)" as FactoriesPageBlock
+  component "Simulation City Page\n(putanja, budzet, ime, infrastruktura sa brzim izborom,\nkartice fabrika sa XP trakom i 'Do nivoa L+1', kartica izgradnje)" as CityPageBlock
+}
+component "Economy API\n(GET /economy, GET /factories, GET/PATCH /cities/:id,\nPOST infrastructure, factories, factories/:id/invest,\nGET /states/:id/economy, POST /states/:id/infrastructure,\nPOST /states/:id/factories/invest)" as EconomyApiBlock
+component "Economy Service + City Action Service\n+ State Economy / State Action Service + Factory Service\n(provjera budzeta, atomske akcije, grupne akcije, lista fabrika)" as EconomyServiceBlock
+CreateCitiesStep --> UniqueNamesBlock : Oznaka i blokada ponovljenog imena grada
+EconomyServiceBlock --> UniqueNamesBlock : Jedinstveno ime grada i fabrike (409)
+EconomyServiceBlock --> FactoryNamePolicy : suggestedFactoryName / ime bez unosa
+CityPageBlock --> EconomyServiceBlock : Kartica "Nova fabrika" unapred popunjena predlogom
+component "City Seed Repository\n(generisanje, vlasnistvo po zvanicnoj celiji, glavni grad)" as CitySeedRepoBlock
+component "Economy Turn Repository\n(porez, profit, smrtnost, rodjeni, pad infrastrukture, gubitak XP fabrika)" as EconomyTurnRepoBlock
+
+CreateSimulationPage --> CreateCitiesStep : Korak "Gradovi"
+CreateCitiesStep --> CityPlanPolicy
+CreateCitiesStep --> CityPlacement : Isti polozaji kao server
+CreateCitiesStep --> CreationCitiesMapBlock : Rucno pomeranje (map.cityCells)
+CreationCitiesMapBlock --> MapCityLayerBlock
+SimulationMapPageBlock --> MapCityLayerBlock
+MapCityLayerBlock --> CityPageBlock : Klik na grad
+EconomyPageBlock --> EconomyApiBlock
+EconomyPageBlock --> CityPageBlock : Klik na grad
+EconomyPageBlock --> StatePageBlock : Klik na drzavu
+StatesPage --> StatePageBlock : Klik na red (dugme Uredi -> StateModal)
+CityPageBlock --> StatePageBlock : Putanja i dugme "Drzava"
+StatePageBlock --> EconomyApiBlock
+StatePageBlock --> CityPageBlock : Klik na grad
+StatePageBlock --> InfrastructurePolicy : Pregled ukupne cijene
+StatePageBlock --> FactoryPolicy : Cijena XP svih fabrika
+StatePageBlock --> FactoriesPageBlock : Dugme "Sve fabrike" (?state=ID)
+StatePageBlock --> ArmyDetailsPage : Klik na vojsku (kartica Vojska)
+FactoriesPageBlock --> EconomyApiBlock
+FactoriesPageBlock --> CityPageBlock : Klik na fabriku
+FactoriesPageBlock --> StatePageBlock : Klik na drzavu
+CityPageBlock --> FactoryPolicy : Cijena XP i napredak nivoa
+CityPageBlock --> EconomyApiBlock
+CityPageBlock --> InfrastructurePolicy : Pregled cijene
+Routes --> EconomyApiBlock
+EconomyApiBlock --> EconomyServiceBlock
+EconomyServiceBlock --> CitySeedRepoBlock : Sinhronizacija pri citanju
+EconomyServiceBlock --> FactoryPolicy
+EconomyServiceBlock --> InfrastructurePolicy
+MapServiceBlock --> CitySeedRepoBlock : Gradovi u GET /map
+SimulationRepository --> CitySeedRepoBlock : Gradovi sa imenima i rucnim celijama u istoj transakciji
+CitySeedRepoBlock --> CityPlanPolicy
+CitySeedRepoBlock --> CityPlacement
+TurnRepository --> EconomyTurnRepoBlock : Posle budzetskih mutacija
+EconomyTurnRepoBlock --> CitySeedRepoBlock
+EconomyTurnRepoBlock --> PopulationPolicy
+EconomyTurnRepoBlock --> FactoryPolicy
+EconomyTurnRepoBlock --> InfrastructurePolicy
+CitySeedRepoBlock --> DB : simulation_cities + cities_seeded
+EconomyServiceBlock --> DB : simulation_factories + budzet drzave
+EconomyTurnRepoBlock --> DB : simulation_economy_turns
+
+' ===== Statistika kroz vreme (REQ-003/007, REQ-SW-120..121) =====
+component "Simulation Statistics Page (/statistics)\n(kartice Drzave / Vojske, izbor pokazatelja i serija,\nSVG linijski grafikoni, tabela promena, grafikon po kategorijama)" as StatisticsPageBlock
+component "Statistics API + Service\n(GET /statistics; bez upisa, vraca serije drzava i vojski\nsamo za zavrsene poteze - trenutni potez se ne prikazuje)" as StatisticsServiceBlock
+component "Statistics Repository + Model\n(recordTurnSnapshot: teritorija, stanovnici, budzet,\npoeni i kategorije; zbir clanica za konfederaciju)" as StatisticsRepoBlock
+
+StatisticsPageBlock --> StatisticsServiceBlock
+Routes --> StatisticsServiceBlock
+StatisticsServiceBlock --> StatisticsRepoBlock
+TurnRepository --> StatisticsRepoBlock : Snimak zavrsnog stanja poteza pre obracuna (ista transakcija)
+StatisticsRepoBlock --> DB : simulation_state_turn_stats + simulation_army_turn_stats
 
 @enduml

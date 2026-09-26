@@ -10,19 +10,19 @@ const stats = { category: 'tanks', attack: 100, defense: 80, health: 200 };
 
 test('fixed weights and category factors apply without price floors, caps or historical factors', () => {
   for (const category of ['tanks', 'artillery', 'armored_vehicles']) {
-    assert.equal(resolveWeaponPrice({ ...stats, category, price: 1, soldCopies: 500 }), 9400);
+    assert.equal(resolveWeaponPrice({ ...stats, category, price: 1, soldCopies: 500 }), 28200);
   }
   for (const category of ['aircraft', 'helicopters', 'pvo']) {
-    assert.equal(resolveWeaponPrice({ ...stats, category }), 14100);
+    assert.equal(resolveWeaponPrice({ ...stats, category }), 42300);
   }
-  assert.equal(resolveWeaponPrice({ ...stats, attack: 0.001, defense: 0.002, health: 0.003 }), 0.14500000000000002);
+  assert.equal(resolveWeaponPrice({ ...stats, attack: 0.001, defense: 0.002, health: 0.003 }), 0.435);
   assert.throws(() => resolveWeaponPrice({ ...stats, category: 'unknown' }));
   assert.throws(() => resolveWeaponPrice({ ...stats, health: Infinity }));
   assert.throws(() => resolveWeaponPrice({ ...stats, attack: -1 }));
 });
 
 test('modernization costs exactly the increase in current value, including aged fractional stats', () => {
-  assert.equal(resolveModernizationQuote(stats).unitCost, 1880);
+  assert.equal(resolveModernizationQuote(stats).unitCost, 5640);
   const aged = { ...stats, attack: 13.23456789, defense: 21.00000001, health: 53.67891234, price: 900000 };
   const quote = resolveModernizationQuote(aged);
   assert.equal(quote.unitCost, resolveWeaponPrice(quote.after) - resolveWeaponPrice(aged));

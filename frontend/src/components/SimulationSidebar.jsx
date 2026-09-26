@@ -10,10 +10,13 @@ const simulationMenuItems = [
   { key: 'home', label: 'Pocetna simulacije', implemented: true, routeSuffix: '' },
   { key: 'states', label: 'Drzave u simulaciji', implemented: true, routeSuffix: '/states' },
   { key: 'map', label: 'Mapa', implemented: true, routeSuffix: '/map' },
+  { key: 'cities', label: 'Gradovi', implemented: true, routeSuffix: '/cities' },
+  { key: 'factories', label: 'Fabrike', implemented: true, routeSuffix: '/factories' },
   { key: 'armies', label: 'Vojske', implemented: true, routeSuffix: '/armies' },
   { key: 'wars', label: 'Ratovi i bitke', implemented: true, routeSuffix: '/wars' },
   { key: 'market', label: 'Vojni market', implemented: true, routeSuffix: '/market' },
   { key: 'un', label: 'UN', implemented: true, routeSuffix: '/un' },
+  { key: 'statistics', label: 'Statistika', implemented: true, routeSuffix: '/statistics' },
   { key: 'alliances', label: 'Savezi', implemented: false }
 ];
 

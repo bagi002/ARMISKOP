@@ -51,6 +51,8 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
     - procentualna UN taksa se naplacuje i kada je budzet clanice nula ili negativan; redovni i aktivni sankcijski procenti se sabiraju
     - naplacuje novcanu kaznu clanicama koje krse obaveze iz vazecih UN rezolucija
     - naplacuje po jednu aktivnu MMF ratu clanicama koje imaju otvoren MMF kredit i vraca sredstva u UN trezor
+    - naplacuje porez gradova (1 EUR po nezaposlenom, 2 EUR po zaposlenom) i profit fabrika, pa racuna smrtnost,
+      rodjene na nivou sveta raspodeljene po infrastrukturi i degradaciju infrastrukture i fabrika (REQ-SW-114/115)
     - racuna stanje naoruzanja iz starosti (REQ-009, REQ-SW-024/105): svaki stack i ponuda cuvaju
       bazne parametre (`base_attack/defense/health`), a trenutne performanse su `bazni parametri x stanje`;
       stanje zavisi samo od starosti u mesecima, pa se umanjenja ne gomilaju
@@ -429,7 +431,7 @@ Opsezi parametara pri rucnom kreiranju naoruzanja (cena nema nezavisan opseg):
 ## Teritorijalna mapa svijeta (REQ-031/032, REQ-SW-099..104)
 Mapa je samo vizualizacija: km2 drzava ostaju osnova za prihod, UN, rangiranja i bitke.
 - Jedan kontinent od heksagonalnih celija od 100 km2; velicina je zbir teritorija svih drzava, bez neutralne zemlje.
-- Kreiranje simulacije ima 3 koraka: "Podaci i drzave", "Raspored drzava na mapi" i "Pregled".
+- Kreiranje simulacije ima 4 koraka: "Podaci i drzave", "Raspored drzava na mapi", "Gradovi" i "Pregled".
   U koraku rasporeda:
   - prevuci oznaku drzave i granice se odmah preracunavaju;
   - spusti oznaku na drugu drzavu da zamene mesta;
@@ -448,10 +450,88 @@ Mapa je samo vizualizacija: km2 drzava ostaju osnova za prihod, UN, rangiranja i
 - Nova drzava ima 0 km2 i nije na mapi; UN nema teritoriju.
 - Deterministicki engine je u `shared/map/` i koriste ga i backend i frontend (Web Worker), pa pregled uvek odgovara upisu.
 
+## Gradovi, stanovnistvo i ekonomija (REQ-SW-109..119)
+- Svaka teritorijalna drzava (obicna drzava ili clanica konfederacije) automatski dobija gradove:
+  glavni grad i jos gradova prema velicini (`1 + floor(sqrt(km2 / 4000))`, najvise 12).
+  Pocetni broj stanovnika drzave je `3 x km2`; glavni grad je najveci, ostali gradovi su razlicitih velicina.
+  Broj stanovnika drzave je uvek zbir stanovnika njenih gradova.
+- Korak "Gradovi" pri kreiranju: korisnik unosi samo imena; prazno polje dobija podrazumevano ime iz skupa imena
+  (koren + nastavak, npr. Belograd, Dubovac, Lipica), jedinstveno u simulaciji i prikazano kao placeholder.
+  Broj stanovnika i pocetni polozaj na mapi su automatski i prikazani na pregledu mape.
+- Polozaj grada se u istom koraku menja prevlacenjem markera na mapi: grad se lepi za najblizu slobodnu celiju
+  svoje drzave (ne moze u drugu drzavu niti na celiju drugog grada). Pomereni gradovi imaju oznaku "Pomeren ↺"
+  (klik vraca automatski polozaj), a dugme "Vrati automatske polozaje" ponistava sva pomeranja. Izabrane celije
+  se salju kao `map.cityCells`; server ih proverava istom deljenom funkcijom (`resolveCityCells`) i nevazece ignorise.
+- Postojece simulacije sa mapom pri prvom otvaranju Mape ili Gradova automatski dobijaju gradove sa
+  podrazumevanim imenima (imena se mogu promeniti). Simulacija bez mape dobija gradove kada se napravi mapa.
+- Grad pripada drzavi koja zvanicno drzi njegovu celiju: kada teritorija zvanicno predje drugoj drzavi
+  (mir, podela na konfederaciju), grad prelazi sa fabrikama; drzava bez glavnog grada proglasava najveci grad glavnim.
+- Kartica "Mapa" prikazuje gradove (glavni grad zlatan sa prstenom, velicina po broju stanovnika, ime pri zumu);
+  klik na grad otvara stranicu grada. Dugme "Sakrij gradove" iskljucuje sloj.
+- Kartica "Gradovi" (`/simulations/:id/cities`, stara adresa `/economy` preusmerava ovde): jedna sortabilna
+  tabela svih gradova sa pretragom i filterom po drzavi (`?state=ID`); kratak pregled sveta je u zaglavlju.
+  Klik na grad otvara stranicu grada, klik na drzavu otvara stranicu drzave; gradovi sa fabrikama koje
+  sledeceg poteza padaju nivo imaju oznaku "N pada nivo".
+- Kartica "Fabrike" (`/simulations/:id/factories`): zbir (broj fabrika i nivoa, radnici, profit, gubitak XP po
+  potezu) i sortabilna tabela svih fabrika svih drzava sa pretragom i filterom po drzavi (`?state=ID`).
+  Klik na fabriku otvara njen grad, klik na drzavu stranicu drzave.
+- Stranica drzave (`/simulations/:id/states/:stateId`): otvara se klikom na red u tabeli "Drzave u simulaciji"
+  (dugme "Uredi" i dalje otvara modal za izmenu). Na vrhu su budzet i pokazatelji (stanovnistvo, nezaposlenost,
+  prihod, fabrike), a sadrzaj je u karticama: "Gradovi" (svi gradovi drzave), "Fabrike" (sve fabrike drzave),
+  "Vojska" (zbir naoruzanja po kategorijama - komadi i poeni - i spisak vojski sa brojem komada po kategoriji)
+  i "Grupno upravljanje" (isti broj poena infrastrukture svim gradovima i isti broj XP poena svim fabrikama).
+  Za konfederaciju se prikazuju gradovi, fabrike i vojske clanica (i vojske same konfederacije). Grupna akcija naplacuje zbir cena jednom, atomski;
+  bez dovoljno budzeta nista se ne menja.
+- Stranica grada (`/simulations/:id/cities/:cityId`): putanja (simulacija / drzave / drzava / grad), budzet drzave u
+  zaglavlju, promena imena, pokazatelji, panel infrastrukture i fabrike kao kartice (nivo, traka XP, radnici,
+  profit, gubitak XP, dugme "Do nivoa L+1" i proizvoljno ulaganje XP) sa karticom za izgradnju nove fabrike.
+  Posle svake akcije prikazuje se kratka potvrda.
+  - Infrastruktura nema gornju granicu; cena poena na nivou L je `0.1 x max(stanovnici, 1000) x (1 + L/100)` EUR
+    (najvise 1000 poena po jednom ulaganju), opada 2% po potezu. Privlacnost za rodjene je `(L/100)^2`.
+    Brzi izbor +1/+5/+10/+25/+50 prikazuje cenu, a pre potvrde se vidi novi nivo i ukupna cena.
+  - Fabrika se ne kvari; ima XP poene iz kojih se izvodi nivo (kao level i XP u igrama). Izgradnja 60.000 EUR
+    (nivo 1, 0 XP). Prelaz L -> L+1 trazi `100 x L` XP, bez gornje granice nivoa; XP poen kosta 300 EUR
+    (najvise 100.000 XP po ulaganju). Svaki potez fabrika gubi `10 x L` XP, pa bez ulaganja pada nivo (najmanje 1).
+    Kapacitet ne raste linearno, vec srazmerno ulaganju u nivo: `1500 + 15 x (XP prag nivoa)` radnika
+    (1.500, 3.000, 6.000, 10.500, ...), pa prelaz L -> L+1 dodaje `1500 x L` radnih mesta; svaki radnik donosi
+    1.5 EUR profita po potezu. Stare fabrike pri prvom
+    pokretanju dobijaju XP koji odgovara njihovom dotadasnjem nivou.
+  - Sve placa drzava vlasnik grada; bez dovoljno budzeta akcija se odbija i nista se ne upisuje.
+  - Kartica "Nova fabrika" unapred upisuje predlog imena iz skupa imena fabrika (vrsta + naziv, npr.
+    "Celicana Iskra"); ime se moze promeniti, a dugme "Predlog" vraca predlog.
+- Jedinstvena imena: u jednoj simulaciji dva grada, dve vojske (i UN vojske) ni dve fabrike ne mogu imati isto
+  ime. Poredjenje ne razlikuje velika/mala slova ni visestruke razmake ("Novi Sad" = "novi  sad"). Korak
+  "Gradovi" pri kreiranju oznacava ponovljena imena i ne pusta dalje; server vraca 409 za zauzeto ime grada,
+  fabrike ili vojske (bez skidanja budzeta).
+- Sledeci potez (posle postojecih budzetskih mutacija):
+  - porez: 1 EUR po nezaposlenom i 2 EUR po zaposlenom stanovniku + profit fabrika, na stanju pre promena poteza;
+  - u svakom gradu umire 0.6% stanovnika;
+  - rodjeni se racunaju na nivou celog sveta (stopa 0.3%-0.9%, ponovljiva po simulaciji i potezu) i dele se na
+    sve gradove srazmerno `(infrastruktura/100)^2 x (1 - 0.75 x nezaposlenost) x sqrt(stanovnici)`, bez obzira
+    na drzavu (grad bez nezaposlenih privlaci 4 puta vise od grada gde su svi nezaposleni);
+  - infrastruktura opada 2%, a fabrike gube XP; istorija poteza je u `simulation_economy_turns`.
+  - prihod od teritorija, doprinos clanica konfederaciji i osnovica UN takse ostaju samo prihod od teritorija.
+- Pravila su u `shared/economy/` (plan gradova, stanovnistvo, infrastruktura, fabrike, zaposlenost), a polozaji
+  gradova u `shared/map/cityPlacement.js`; iste funkcije koriste backend i frontend.
+
+## Statistika (REQ-SW-120..121)
+- Kartica "Statistika" (`/simulations/:id/statistics`) prikazuje kretanje kroz poteze na linijskim grafikonima.
+  - "Drzave": izbor pokazatelja (teritorija, stanovnistvo, poeni vojske, budzet) i drzava; tabela sa trenutnom
+    vrednoscu i promenom od prethodnog poteza i od prvog snimka; grafikon vojske drzave po kategorijama
+    naoruzanja (poeni ili broj komada). Konfederacija prikazuje zbir clanica (budzet je sopstveni).
+  - "Vojske": ukupni poeni izabranih vojski kroz vreme i grafikon jedne vojske po kategorijama.
+  - Prelaz misem preko grafikona prikazuje tacne vrednosti za taj potez.
+  - Prikazuju se samo zavrseni potezi: snimak se pravi na kraju poteza (pre obracuna sledeceg), a trenutni
+    potez se ne vidi dok se ne zavrsi. Pre prvog sledeceg poteza statistika je prazna.
+- Snimak stanja se upisuje na kraju svakog poteza (i pre obracuna, za trenutni potez); pri otvaranju statistike
+  poslednja tacka se osvezava trenutnim stanjem. Postojece simulacije nemaju istoriju pre ove verzije -
+  prvi snimak nastaje pri prvom otvaranju statistike ili sledecem potezu.
+
 ## Struktura repozitorijuma
 - `frontend/` - React SPA (Vite)
 - `backend/` - Express API + SQLite sloj
 - `shared/map/` - zajednicki deterministicki engine teritorijalne mape (backend + frontend)
+- `shared/economy/` - zajednicka pravila gradova, stanovnistva, infrastrukture i fabrika (backend + frontend)
 - `Docs/requirements/` - high-level i softverski requirements
 - `Docs/architecture/` - block, runtime i class dijagrami (PUML)
 - `Automation/` - alati za dokumentaciju (AI ne menja)
@@ -519,6 +599,18 @@ Konkretan rezultat i backup status dokumentovani su u
 - `GET /api/simulations` - lista simulacija
 - `GET /api/simulations/:simulationId` - detalji simulacije (drzave, vojske i market)
 - `GET /api/simulations/:simulationId/next-turn/battle-preview` - predlog obracuna kruga svake aktivne bitke (bez upisa)
+- `GET /api/simulations/:simulationId/economy` - stanovnistvo sveta, drzave i gradovi (nezaposlenost, procena prihoda)
+- `GET /api/simulations/:simulationId/states/:stateId/economy` - drzava sa pokazateljima i spiskom gradova
+- `POST /api/simulations/:simulationId/states/:stateId/infrastructure` - ulaganje `{ points }` u sve gradove drzave
+- `POST /api/simulations/:simulationId/states/:stateId/factories/invest` - isti broj XP poena `{ points }` svakoj fabrici drzave
+- `GET /api/simulations/:simulationId/factories` - sve fabrike svih drzava sa zbirom
+- `GET /api/simulations/:simulationId/statistics` - istorija drzava (teritorija, stanovnici, budzet, poeni, kategorije) i vojski (poeni, kategorije) po potezima
+- `GET /api/simulations/:simulationId/cities/:cityId` - grad sa fabrikama, cenama i budzetom drzave
+- `PATCH /api/simulations/:simulationId/cities/:cityId` - promena imena grada `{ name }`
+- `POST /api/simulations/:simulationId/cities/:cityId/infrastructure` - ulaganje `{ points }`
+- `POST /api/simulations/:simulationId/cities/:cityId/factories` - izgradnja fabrike `{ name? }` (bez imena:
+  predlog iz skupa imena fabrika; `GET .../cities/:cityId` vraca `suggestedFactoryName`)
+- `POST /api/simulations/:simulationId/cities/:cityId/factories/:factoryId/invest` - ulaganje XP poena `{ points }` u fabriku
 - `POST /api/simulations/:simulationId/next-turn` - izvrsavanje sledeceg poteza (odobreni obracun bitaka, budzet,
   degradacija i datum); kada postoje bitke za obradu, telo mora sadrzati `battleRounds`:
 
@@ -1044,7 +1136,9 @@ Primer payload-a za `POST /api/simulations/:simulationId/un/imf-loans`:
 
 ## Jedinstvene cene i modernizacija (REQ-SW-092/093)
 
-Backend racuna cenu kao `(ATK * 40 + DEF * 30 + HELTH * 15) * KF`.
+Backend racuna cenu kao `(ATK * 120 + DEF * 90 + HELTH * 45) * KF` (utrostruceno uz ekonomiju gradova,
+jer porez i fabrike donose drzavama vise novca). Pri pokretanju backend-a trigeri cena se prave iznova, a sve
+sacuvane cene (market, armije, nauceni sabloni) se svode na tekucu formulu.
 KF je 1 za tenkove, oklopna vozila i artiljeriju, odnosno 1.5 za avione,
 helikoptere i PVO. Koeficijenti su samo u backend politici; interfejs i API
 procene prikazuju rezultat. Pri starenju se prvo promene karakteristike, pa

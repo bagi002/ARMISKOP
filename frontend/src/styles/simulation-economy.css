@@ -1,0 +1,168 @@
+/* Gradovi, stanovnistvo i ekonomija. */
+.economy-card {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.economy-card h2 {
+  margin: 0;
+}
+
+.economy-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 0.8rem;
+}
+
+.economy-summary-tile {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent);
+  border-radius: 10px;
+  background: var(--bg-tertiary);
+}
+
+.economy-summary-tile strong {
+  font-size: 1.35rem;
+}
+
+.economy-summary-tile.positive strong,
+.economy-table td.positive {
+  color: var(--success);
+}
+
+.economy-summary-tile.negative strong,
+.economy-table td.negative,
+.city-action-cost.negative {
+  color: var(--danger);
+}
+
+.economy-table {
+  min-width: 980px;
+}
+
+.economy-table th.numeric,
+.economy-table td.numeric {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.economy-table a {
+  color: var(--success);
+}
+
+.economy-state-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.economy-state-name .map-legend-swatch {
+  width: 0.95rem;
+  height: 0.95rem;
+}
+
+.economy-search {
+  max-width: 360px;
+}
+
+.economy-section-heading,
+.economy-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+}
+
+.economy-section-heading h2 span {
+  font-size: 0.95rem;
+  font-weight: 400;
+}
+
+.economy-toolbar {
+  align-items: center;
+}
+
+.economy-city-row {
+  cursor: pointer;
+}
+
+.economy-filters {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.city-rank-badge.warning {
+  border-color: var(--danger);
+  color: #f2b3b3;
+}
+
+.states-table-actions {
+  white-space: nowrap;
+}
+
+.states-table-actions .button {
+  padding: 0.25rem 0.7rem;
+  font-size: 0.85rem;
+}
+
+/* Stranica drzave */
+.state-title-swatch {
+  width: 1.3rem;
+  height: 1.3rem;
+}
+
+.state-member-links {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+}
+
+.state-bulk-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  align-items: start;
+}
+
+.state-bulk-action {
+  display: grid;
+  gap: 0.7rem;
+  align-content: start;
+}
+
+.state-bulk-action h3,
+.state-bulk-action p {
+  margin: 0;
+}
+
+@media (max-width: 1000px) {
+  .state-bulk-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.city-rank-badge {
+  display: inline-block;
+  padding: 0.15rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 0.72rem;
+  letter-spacing: 0.03rem;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.city-rank-badge.capital {
+  border-color: #c8a44a;
+  background: rgba(200, 164, 74, 0.16);
+  color: #f1dc9f;
+}
+

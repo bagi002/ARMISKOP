@@ -1,6 +1,8 @@
 import { isHexColor, resolveCreationColors } from '../../../shared/map/index.js';
+import { findDuplicateName } from '../../../shared/naming/index.js';
 
 const MAX_SEED_LENGTH = 64;
+const MAX_CITY_NAME_LENGTH = 60;
 
 function normalizeOptionalColor(value, label = 'Boja drzave') {
   if (value === undefined || value === null || value === '') return null;
@@ -34,10 +36,38 @@ function normalizeColorMap(colors) {
     .filter(([, color]) => color !== null));
 }
 
+// cityNames: { kljucRasporeda: [ime, ...] }; prazna imena dobijaju podrazumevano ime.
+function normalizeCityNames(cityNames) {
+  if (cityNames === undefined || cityNames === null) return {};
+  if (typeof cityNames !== 'object' || Array.isArray(cityNames)) throw new Error('Imena gradova su neispravna.');
+  const normalized = Object.fromEntries(Object.entries(cityNames).map(([key, names]) => {
+    if (!Array.isArray(names)) throw new Error('Imena gradova moraju biti lista.');
+    return [key, names.map((name) => String(name ?? '').trim().slice(0, MAX_CITY_NAME_LENGTH))];
+  }));
+  const duplicate = findDuplicateName(Object.values(normalized).flat());
+  if (duplicate) throw new Error(`Dva grada ne mogu imati isto ime ("${duplicate}").`);
+  return normalized;
+}
+
+// cityCells: { kljucRasporeda: [celija | null, ...] }; nevazece celije se ignorisu pri upisu.
+function normalizeCityCells(cityCells) {
+  if (cityCells === undefined || cityCells === null) return {};
+  if (typeof cityCells !== 'object' || Array.isArray(cityCells)) throw new Error('Polozaji gradova su neispravni.');
+  return Object.fromEntries(Object.entries(cityCells).map(([key, cells]) => {
+    if (!Array.isArray(cells)) throw new Error('Polozaji gradova moraju biti lista.');
+    return [key, cells.map((cell) => (Number.isInteger(cell) && cell >= 0 ? cell : null))];
+  }));
+}
+
 function normalizeMapLayoutPayload(map) {
   if (map === undefined || map === null) return null;
   if (typeof map !== 'object') throw new Error('Podaci mape su neispravni.');
-  return { seed: normalizeSeed(map.seed), anchors: normalizeAnchors(map.anchors) };
+  return {
+    seed: normalizeSeed(map.seed),
+    anchors: normalizeAnchors(map.anchors),
+    cityNames: normalizeCityNames(map.cityNames),
+    cityCells: normalizeCityCells(map.cityCells)
+  };
 }
 
 // Boje iz nacrta (ili automatske iz palete) za drzave i clanice konfederacija.
@@ -57,6 +87,7 @@ function attachCreationColors(rawStates, normalizedStates) {
 }
 
 export {
+  MAX_CITY_NAME_LENGTH,
   attachCreationColors,
   normalizeAnchors,
   normalizeColorMap,

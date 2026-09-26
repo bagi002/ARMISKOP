@@ -5,8 +5,11 @@ import MapHatchPatterns from './MapHatchPatterns';
 import MapLegend from './MapLegend';
 import MapPoliticalLayer from './MapPoliticalLayer';
 import MapSvgFrame from './MapSvgFrame';
+import MapCityLayer from './MapCityLayer';
+import { buildCityMarkers } from '../../utils/cityEconomyUi';
 
 const LEGEND_STORAGE_KEY = 'armiskop.mapLegendVisible';
+const CITY_LABEL_ZOOM = 2;
 
 function readLegendPreference() {
   try {
@@ -16,8 +19,10 @@ function readLegendPreference() {
   }
 }
 
-function SimulationMapView({ record, title = '' }) {
+function SimulationMapView({ record, title = '', onCitySelect = null }) {
   const [mode, setMode] = useState('states');
+  const [areCitiesVisible, setAreCitiesVisible] = useState(true);
+  const cityMarkers = useMemo(() => buildCityMarkers(record.map, record.cities ?? []), [record]);
   const [isLegendVisible, setIsLegendVisible] = useState(readLegendPreference);
   const toggleLegend = () => setIsLegendVisible((visible) => {
     try {
@@ -57,6 +62,16 @@ function SimulationMapView({ record, title = '' }) {
           <span className="muted-text">
             {record.map.landCells.length.toLocaleString('sr-RS')} celija · {record.map.cellKm2} km2 po celiji
           </span>
+          {cityMarkers.length > 0 ? (
+            <button
+              type="button"
+              className="button secondary"
+              onClick={() => setAreCitiesVisible((visible) => !visible)}
+              aria-pressed={areCitiesVisible}
+            >
+              {areCitiesVisible ? `Sakrij gradove (${cityMarkers.length})` : `Prikazi gradove (${cityMarkers.length})`}
+            </button>
+          ) : null}
           <button
             type="button"
             className="button secondary map-legend-toggle"
@@ -85,6 +100,14 @@ function SimulationMapView({ record, title = '' }) {
             onHover={setHighlightKey}
             dimmed={highlightKey ? (owner) => owner !== highlightKey : null}
           />
+          {areCitiesVisible ? (
+            <MapCityLayer
+              markers={cityMarkers}
+              unitsPerPixel={viewport.unitsPerPixel}
+              showLabels={viewport.zoomRatio >= CITY_LABEL_ZOOM}
+              onSelect={onCitySelect}
+            />
+          ) : null}
         </MapSvgFrame>
       </div>
       {isLegendVisible ? (

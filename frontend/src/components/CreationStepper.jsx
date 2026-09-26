@@ -1,6 +1,7 @@
 const creationSteps = [
   { key: 'details', label: 'Podaci i drzave' },
   { key: 'map', label: 'Raspored drzava na mapi' },
+  { key: 'cities', label: 'Gradovi' },
   { key: 'preview', label: 'Pregled' }
 ];
 

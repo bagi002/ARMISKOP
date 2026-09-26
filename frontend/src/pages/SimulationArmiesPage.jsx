@@ -82,7 +82,7 @@ function SimulationArmiesPage() {
   };
 
   const handleCreateSubmit = async (draft) => {
-    const validationError = validateArmyDraft(draft);
+    const validationError = validateArmyDraft(draft, simulation?.armies ?? []);
 
     if (validationError) {
       setModalError(validationError);

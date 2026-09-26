@@ -1,0 +1,126 @@
+/* Gradovi na mapi i korak "Gradovi" pri kreiranju simulacije. */
+.map-city-dot {
+  fill: #f4f1e6;
+  stroke: #1b2420;
+  stroke-width: 1.5px;
+  vector-effect: non-scaling-stroke;
+}
+
+.map-city.capital .map-city-dot {
+  fill: #f1c75b;
+}
+
+.map-city-ring {
+  fill: none;
+  stroke: #f1c75b;
+  stroke-width: 1.5px;
+  vector-effect: non-scaling-stroke;
+}
+
+.map-city.interactive {
+  cursor: pointer;
+}
+
+.map-city.interactive:hover .map-city-dot,
+.map-city.interactive:focus .map-city-dot {
+  stroke: #ffffff;
+  stroke-width: 2.5px;
+}
+
+.map-city:focus {
+  outline: none;
+}
+
+.map-city.draggable {
+  cursor: grab;
+  touch-action: none;
+}
+
+.map-city.draggable:hover .map-city-dot,
+.map-city.dragging .map-city-dot {
+  stroke: #ffffff;
+  stroke-width: 2.5px;
+}
+
+.map-city.dragging {
+  cursor: grabbing;
+}
+
+.map-city.moved .map-city-dot {
+  stroke: #7fd3ff;
+  stroke-dasharray: 2 1.5;
+}
+
+.map-city-label {
+  fill: #ffffff;
+  stroke: rgba(0, 0, 0, 0.6);
+  stroke-width: 3px;
+  paint-order: stroke;
+  text-anchor: middle;
+  pointer-events: none;
+  vector-effect: non-scaling-stroke;
+  font-weight: 600;
+}
+
+/* Korak "Gradovi" pri kreiranju */
+.creation-cities-step {
+  display: grid;
+  grid-template-columns: minmax(340px, 440px) minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+.creation-cities-list {
+  display: grid;
+  gap: 0.8rem;
+  max-height: min(70vh, 720px);
+  overflow-y: auto;
+  padding-right: 0.3rem;
+}
+
+.creation-cities-list > p {
+  margin: 0;
+}
+
+.creation-city-state {
+  display: grid;
+  gap: 0.45rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.6rem 0.8rem 0.8rem;
+}
+
+.creation-city-state legend {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0 0.3rem;
+  font-weight: 600;
+}
+
+.creation-city-row {
+  display: grid;
+  grid-template-columns: 105px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.creation-city-reset {
+  border: 1px solid #7fd3ff;
+  border-radius: 999px;
+  background: transparent;
+  color: #7fd3ff;
+  font-size: 0.75rem;
+  padding: 0.1rem 0.5rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.creation-city-population {
+  white-space: nowrap;
+  font-size: 0.85rem;
+}
+
+.creation-cities-map {
+  height: min(70vh, 720px);
+}

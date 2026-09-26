@@ -58,3 +58,9 @@
 @import './simulation-map-view.css';
 @import './simulation-map-editor.css';
 @import './simulation-map-widgets.css';
+@import './simulation-economy.css';
+@import './simulation-economy-map.css';
+@import './simulation-city.css';
+@import './simulation-city-factories.css';
+@import './simulation-factories.css';
+@import './simulation-statistics.css';

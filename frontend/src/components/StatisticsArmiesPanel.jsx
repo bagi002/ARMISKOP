@@ -1,0 +1,59 @@
+import { useState } from 'react';
+import { formatRoundedNumber } from '../utils/displayNumber.js';
+import { paletteColor, seriesValues, summarizeValues } from '../utils/statisticsUi';
+import StatisticsCategoryChart from './StatisticsCategoryChart';
+import StatisticsLineChart from './StatisticsLineChart';
+import StatisticsSeriesPicker from './StatisticsSeriesPicker';
+import StatisticsSummaryTable from './StatisticsSummaryTable';
+
+const DEFAULT_SELECTION = 8;
+const readPoints = (point) => point.points;
+
+function StatisticsArmiesPanel({ turns, armies, categories }) {
+  const colored = armies.map((army, index) => ({ ...army, color: paletteColor(index), label: `${army.name} (${army.stateName})` }));
+  const [selectedIds, setSelectedIds] = useState(() => armies.slice(0, DEFAULT_SELECTION).map((army) => army.id));
+  const [focusedId, setFocusedId] = useState(() => armies[0]?.id ?? null);
+  const selected = colored.filter((army) => selectedIds.includes(army.id));
+  const focused = colored.find((army) => army.id === Number(focusedId)) ?? null;
+
+  if (armies.length === 0) {
+    return <section className="panel-card economy-card"><p className="city-empty-note muted-text">U simulaciji jos nema vojski.</p></section>;
+  }
+
+  return (
+    <>
+      <section className="panel-card economy-card stats-card">
+        <h2>Poeni vojski kroz vreme</h2>
+        <StatisticsSeriesPicker
+          items={colored.map((army) => ({ id: army.id, label: army.label, color: army.color }))}
+          selectedIds={selectedIds}
+          onChange={setSelectedIds}
+        />
+        <StatisticsLineChart
+          turns={turns}
+          lines={selected.map((army) => ({ key: army.id, label: army.label, color: army.color, values: seriesValues(army.series, readPoints) }))}
+          formatValue={formatRoundedNumber}
+          emptyText="Izaberi bar jednu vojsku."
+        />
+        {selected.length > 0 ? (
+          <StatisticsSummaryTable
+            nameLabel="Vojska"
+            format={formatRoundedNumber}
+            rows={selected.map((army) => ({ id: army.id, label: army.label, color: army.color, summary: summarizeValues(army.series, readPoints) }))}
+          />
+        ) : null}
+      </section>
+      <section className="panel-card economy-card stats-card">
+        <div className="economy-toolbar">
+          <h2>Vojska po kategorijama</h2>
+          <select value={focusedId ?? ''} aria-label="Vojska" onChange={(event) => setFocusedId(Number(event.target.value))}>
+            {colored.map((army) => <option key={army.id} value={army.id}>{army.label}</option>)}
+          </select>
+        </div>
+        <StatisticsCategoryChart turns={turns} series={focused?.series} categories={categories} emptyText="Vojska nema snimaka." />
+      </section>
+    </>
+  );
+}
+
+export default StatisticsArmiesPanel;

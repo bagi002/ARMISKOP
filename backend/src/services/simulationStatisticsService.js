@@ -1,0 +1,68 @@
+import { combatCategories } from '../combat/combatCategories.js';
+import { armyCategoryLabelByValue } from '../models/armyWeaponStackModel.js';
+import { parseCategoryStats } from '../models/simulationStatisticsModel.js';
+import { findSimulationEconomyHeader } from '../repositories/simulationEconomyReadRepository.js';
+import {
+  findSimulationTurn,
+  listArmyTurnStats,
+  listStateTurnStats
+} from '../repositories/simulationStatisticsRepository.js';
+import { parsePositiveInteger } from './simulationEconomyValidation.js';
+import { notFoundError } from './warErrors.js';
+
+function groupSeries(rows, keyOf, createEntry, mapPoint) {
+  const byKey = new Map();
+  rows.forEach((row) => {
+    const key = keyOf(row);
+    if (!byKey.has(key)) byKey.set(key, { ...createEntry(row), series: [] });
+    byKey.get(key).series.push(mapPoint(row));
+  });
+  return [...byKey.values()];
+}
+
+function collectTurns(rows) {
+  const turns = new Map();
+  rows.forEach((row) => {
+    const turnNumber = Number(row.turn_number);
+    if (!turns.has(turnNumber)) turns.set(turnNumber, { turnNumber, year: Number(row.year), month: Number(row.month) });
+  });
+  return [...turns.values()].sort((left, right) => left.turnNumber - right.turnNumber);
+}
+
+// Istorija drzava (teritorija, stanovnistvo, budzet, poeni) i vojski (poeni po kategorijama) po zavrsenim
+// potezima; trenutni (nezavrseni) potez se ne prikazuje.
+async function getSimulationStatisticsRecord(simulationIdValue) {
+  const simulationId = parsePositiveInteger(simulationIdValue, 'ID simulacije');
+  const simulation = await findSimulationEconomyHeader(simulationId);
+  if (!simulation) throw notFoundError('Simulacija nije pronadjena.', 'simulation_not_found');
+  const currentTurn = (await findSimulationTurn(simulationId))?.turnNumber ?? 0;
+
+  const stateRows = await listStateTurnStats(simulationId, currentTurn);
+  const armyRows = await listArmyTurnStats(simulationId, currentTurn);
+  return {
+    simulation,
+    turns: collectTurns([...stateRows, ...armyRows]),
+    categories: combatCategories.map((key) => ({ key, label: armyCategoryLabelByValue[key] ?? key })),
+    states: groupSeries(
+      stateRows,
+      (row) => Number(row.state_id),
+      (row) => ({ id: Number(row.state_id), name: row.state_name, color: row.state_color, isConfederation: Number(row.is_confederation) === 1 }),
+      (row) => ({
+        turnNumber: Number(row.turn_number),
+        territory: Number(row.territory),
+        population: Number(row.population),
+        budget: Number(row.budget),
+        armyPoints: Number(row.army_points),
+        categories: parseCategoryStats(row.category_stats)
+      })
+    ),
+    armies: groupSeries(
+      armyRows,
+      (row) => Number(row.army_id),
+      (row) => ({ id: Number(row.army_id), name: row.army_name, stateId: Number(row.state_id), stateName: row.state_name, stateColor: row.state_color }),
+      (row) => ({ turnNumber: Number(row.turn_number), points: Number(row.points), categories: parseCategoryStats(row.category_stats) })
+    )
+  };
+}
+
+export { getSimulationStatisticsRecord };

@@ -1,0 +1,182 @@
+/* Stranica grada */
+.city-page {
+  display: grid;
+  gap: 1rem;
+}
+
+.city-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.city-header-main,
+.city-header-side {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.city-header-side {
+  justify-items: end;
+}
+
+.city-breadcrumb {
+  display: flex;
+  gap: 0.4rem;
+  font-size: 0.85rem;
+}
+
+.city-breadcrumb a {
+  color: var(--text-secondary);
+}
+
+.city-breadcrumb a:hover {
+  color: var(--success);
+}
+
+.city-title-row,
+.city-rename-form {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  flex-wrap: wrap;
+}
+
+.city-title-row h1 {
+  margin: 0;
+}
+
+.city-rename-button {
+  padding: 0.3rem 0.7rem;
+  font-size: 0.85rem;
+}
+
+.city-budget-chip {
+  display: grid;
+  justify-items: end;
+  padding: 0.5rem 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-tertiary);
+}
+
+.city-budget-chip strong {
+  font-size: 1.25rem;
+  color: var(--success);
+}
+
+.city-page-message {
+  margin: 0;
+}
+
+.city-panels-grid {
+  display: grid;
+  grid-template-columns: minmax(300px, 1fr) minmax(0, 2fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+.city-panel p {
+  margin: 0;
+}
+
+.city-panel-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+}
+
+.city-level-value {
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--success);
+}
+
+.city-invest-form {
+  display: grid;
+  gap: 0.8rem;
+}
+
+.city-quick-points {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(78px, 1fr));
+  gap: 0.45rem;
+}
+
+.city-quick-point {
+  display: grid;
+  gap: 0.1rem;
+  padding: 0.45rem 0.4rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.city-quick-point span {
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+}
+
+.city-quick-point.active {
+  border-color: var(--accent-hover);
+  background: rgba(62, 127, 88, 0.25);
+}
+
+.city-quick-point.unaffordable span {
+  color: var(--danger);
+}
+
+.city-action-form {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+}
+
+.city-action-form label {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.city-action-form input[type='number'] {
+  width: 110px;
+}
+
+.city-invest-preview {
+  display: grid;
+  gap: 0.15rem;
+  flex: 1 1 180px;
+  padding-bottom: 0.2rem;
+  font-size: 0.9rem;
+}
+
+.city-action-cost {
+  font-weight: 600;
+}
+
+.city-build-form .city-action-cost {
+  padding-bottom: 0.55rem;
+}
+
+.city-empty-note {
+  padding: 1rem;
+  border: 1px dashed var(--border);
+  border-radius: 10px;
+  text-align: center;
+}
+
+@media (max-width: 1100px) {
+  .city-panels-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .city-header-side {
+    justify-items: start;
+  }
+}

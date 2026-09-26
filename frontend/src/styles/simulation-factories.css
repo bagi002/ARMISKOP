@@ -1,0 +1,125 @@
+/* XP metar fabrike, forma brzih poena, kartice stranice drzave i tabela fabrika */
+.factory-xp-meter {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.factory-xp-meter.compact {
+  min-width: 190px;
+}
+
+.factory-xp-track {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.factory-xp-track small {
+  font-size: 0.74rem;
+}
+
+.factory-level-badge {
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  background: rgba(62, 127, 88, 0.3);
+  font-size: 0.8rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.factory-level-badge.warn {
+  background: rgba(216, 178, 74, 0.3);
+}
+
+.factory-level-badge.bad {
+  background: rgba(200, 70, 70, 0.35);
+}
+
+.quick-points-form {
+  display: grid;
+  gap: 0.7rem;
+}
+
+.quick-points-form.compact .city-quick-points {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.quick-points-form.compact .city-action-form {
+  gap: 0.5rem;
+}
+
+.quick-points-form.compact input[type='number'] {
+  width: 90px;
+}
+
+.city-chip-row {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.city-chip {
+  padding: 0.2rem 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg-tertiary);
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+.economy-tabs {
+  display: flex;
+  gap: 0.3rem;
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+}
+
+.economy-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.6rem 1rem;
+  border: none;
+  border-bottom: 3px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.economy-tab:hover {
+  color: var(--text-primary);
+}
+
+.economy-tab.active {
+  border-bottom-color: var(--success);
+  color: var(--text-primary);
+}
+
+.economy-tab-count {
+  padding: 0.05rem 0.45rem;
+  border-radius: 999px;
+  background: var(--bg-tertiary);
+  font-size: 0.75rem;
+}
+
+.economy-tab-alert {
+  display: inline-grid;
+  place-items: center;
+  width: 1.1rem;
+  height: 1.1rem;
+  border-radius: 50%;
+  background: var(--danger);
+  color: #fff;
+  font-size: 0.72rem;
+}
+
+.economy-tab-hint {
+  margin: 0 0 0.6rem;
+}
+
+.factories-table-xp {
+  min-width: 210px;
+}

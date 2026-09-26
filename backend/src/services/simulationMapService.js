@@ -6,6 +6,8 @@ import { findSimulationMap } from '../repositories/simulationMapRepository.js';
 import { createMapForExistingSimulation } from '../repositories/simulationMapLegacyRepository.js';
 import { listActiveMapBattleRows, listMapStateRows, mapBattleRow } from '../repositories/simulationMapReadRepository.js';
 import { mapStatesForMap } from '../models/simulationMapStatePolicy.js';
+import { listSimulationCities } from '../repositories/simulationCityRepository.js';
+import { syncSimulationCitiesInTransaction } from '../repositories/simulationCitySeedRepository.js';
 import { notFoundError } from './warErrors.js';
 import { normalizeAnchors, normalizeColorMap, normalizeSeed } from './simulationMapPayload.js';
 import { parsePositiveInteger } from './simulationStatePayload.js';
@@ -33,18 +35,32 @@ function publicMap(map) {
   };
 }
 
+function publicMapCity(city) {
+  return {
+    id: city.id,
+    name: city.name,
+    stateId: city.stateId,
+    cell: city.cell,
+    isCapital: city.isCapital,
+    population: city.population
+  };
+}
+
 async function getSimulationMapRecord(simulationIdValue) {
   const simulationId = await loadSimulationOrThrow(simulationIdValue);
-  const [map, stateRows, battleRows] = [
+  await syncSimulationCitiesInTransaction(simulationId);
+  const [map, stateRows, battleRows, cities] = [
     await findSimulationMap(simulationId),
     await listMapStateRows(simulationId),
-    await listActiveMapBattleRows(simulationId)
+    await listActiveMapBattleRows(simulationId),
+    await listSimulationCities(simulationId)
   ];
 
   return {
     map: publicMap(map),
     states: mapStatesForMap(stateRows),
-    battles: map ? battleRows.map(mapBattleRow) : []
+    battles: map ? battleRows.map(mapBattleRow) : [],
+    cities: map ? cities.map(publicMapCity) : []
   };
 }
 

@@ -7,6 +7,7 @@ export { buildMapLayout, buildSubdivisionLayout, createContinentDomain, toAnchor
 export { computeAutoAnchors } from './autoAnchors.js';
 export { buildOwnerPaths } from './boundaryTracer.js';
 export { resolveLabelPoints } from './labelPoints.js';
+export { countCellsByOwner, listCellsOfOwner, placeCities, resolveCityCells } from './cityPlacement.js';
 export { computeBattleAreas, clampFrontWidth } from './battleArea.js';
 export { selectTransferLocals } from './transferCells.js';
 export { collectOwnerNeighbors, doOwnersBorder, resolveWishStatus } from './neighborStatus.js';

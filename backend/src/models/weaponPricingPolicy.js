@@ -1,9 +1,10 @@
 import { normalizeStackMergeNumber } from './armyWeaponStackMergeModel.js';
 
 // Internal balance constants: never expose these through API/UI configuration.
-const ATTACK_PRICE = 40;
-const DEFENSE_PRICE = 30;
-const HEALTH_PRICE = 15;
+// Utrostruceno uz ekonomiju gradova (porez i fabrike), jer drzave imaju vise novca.
+const ATTACK_PRICE = 120;
+const DEFENSE_PRICE = 90;
+const HEALTH_PRICE = 45;
 const CATEGORY_FACTORS = Object.freeze({
   armored_vehicles: 1, artillery: 1, tanks: 1,
   pvo: 1.5, helicopters: 1.5, aircraft: 1.5

@@ -1,7 +1,8 @@
 import MapReadOnlyPreview from './map/MapReadOnlyPreview';
 import { formatMapKm2, resolveWishStatus } from '../utils/mapUi.js';
+import { formatPopulation } from '../utils/cityEconomyUi';
 
-function CreateSimulationPreviewStep({ simulationName, startYear, editor, entries }) {
+function CreateSimulationPreviewStep({ simulationName, startYear, editor, entries, cityMarkers = [] }) {
   const { result, state } = editor;
   const colorOf = (key) => state.colors[key] ?? '#6b7a74';
   const nameOf = (key) => entries.find((entry) => entry.key === key)?.name ?? '';
@@ -29,8 +30,21 @@ function CreateSimulationPreviewStep({ simulationName, startYear, editor, entrie
             {unmet.length > 0 ? `Neispunjene zeljene granice: ${unmet.length}` : 'Sve zeljene granice ispunjene'}
           </span>
         </div>
+        <div className="creation-preview-tile">
+          <span className="muted-text">Gradovi</span>
+          <strong>{cityMarkers.length}</strong>
+          <span className="muted-text">
+            {formatPopulation(cityMarkers.reduce((sum, city) => sum + city.population, 0))} stanovnika
+          </span>
+        </div>
       </div>
-      <MapReadOnlyPreview result={result} colorOf={colorOf} nameOf={nameOf} className="creation-preview-map" />
+      <MapReadOnlyPreview
+        result={result}
+        colorOf={colorOf}
+        nameOf={nameOf}
+        cityMarkers={cityMarkers}
+        className="creation-preview-map"
+      />
       <ul className="map-legend-inline">
         {mapped.map((entry) => (
           <li key={entry.key}>

@@ -4,6 +4,7 @@ import PageHero from '../components/PageHero';
 import CreationStepper from '../components/CreationStepper';
 import CreateSimulationDetailsStep from '../components/CreateSimulationDetailsStep';
 import CreateSimulationPreviewStep from '../components/CreateSimulationPreviewStep';
+import CreateSimulationCitiesStep from '../components/CreateSimulationCitiesStep';
 import MapLayoutEditor from '../components/map/MapLayoutEditor';
 import useMapLayoutEditor from '../hooks/useMapLayoutEditor';
 import { createSimulation } from '../api/simulationsApi';
@@ -14,10 +15,22 @@ import {
   resolveCreationStateDraftsForSubmit
 } from '../utils/simulationCreationUi';
 import { applyCreationColors, buildCreationMapModel, buildDefaultCreationColors } from '../utils/simulationCreationMapUi';
+import {
+  buildCreationCityMarkers,
+  buildCreationCityPlans,
+  findDuplicateCityName,
+  resolveCityCellsForSubmit,
+  resolveCityNamesForSubmit,
+  updateCityCellDraft,
+  updateCityNameDraft
+} from '../utils/simulationCreationCitiesUi';
+
+const LAST_STEP = 3;
 
 const stepDescriptions = [
   'Unesi osnovne parametre i drzave. Cim popunis jednu drzavu, automatski se otvara naredni red. Drzava moze odmah biti i konfederacija.',
   'Kontinent je tacne velicine zbira svih teritorija. Prevlaci drzave, zamenjuj im mesta, zakljucaj polozaje, izaberi boje i sa kim moraju graniciti.',
+  'Svaka drzava dobija glavni grad i jos gradova prema velicini. Broj stanovnika i polozaj su automatski, a ti das imena.',
   'Proveri mapu i podatke pre kreiranja. Mapa samo prikazuje teritorije i ne menja obracune u igri.'
 ];
 
@@ -33,11 +46,21 @@ function CreateSimulationPage() {
   const { entries, groups } = useMemo(() => buildCreationMapModel(statesForSubmit), [statesForSubmit]);
   const defaultColors = useMemo(() => buildDefaultCreationColors(statesForSubmit), [statesForSubmit]);
   const editor = useMapLayoutEditor({ entries, initialColors: defaultColors, enabled: step > 0 });
+  const [cityNames, setCityNames] = useState({});
+  const mapResult = editor.isResultCurrent ? editor.result : null;
+  const cityPlans = useMemo(() => buildCreationCityPlans(entries, mapResult, cityNames), [entries, mapResult, cityNames]);
+  const [cityCells, setCityCells] = useState({});
+  const cityMarkers = useMemo(
+    () => buildCreationCityMarkers(cityPlans, mapResult, cityCells),
+    [cityPlans, mapResult, cityCells]
+  );
 
   const detailsComplete = simulationName.trim() !== '' && startYear !== ''
     && statesForSubmit.length > 0 && statesForSubmit.every(isCreationStateDraftComplete);
   const hasTerritory = entries.some((entry) => entry.km2 > 0);
   const mapReady = Boolean(editor.result) && editor.isResultCurrent && !editor.isComputing;
+  const duplicateCityName = findDuplicateCityName(cityPlans);
+  const duplicateCityMessage = `Dva grada ne mogu imati isto ime ("${duplicateCityName}").`;
 
   useEffect(() => {
     editor.actions.mergeDefaultColors(defaultColors);
@@ -67,13 +90,21 @@ function CreateSimulationPage() {
       setMessage({ type: 'error', text: 'Bar jedna drzava mora imati teritoriju da bi mapa mogla da se napravi.' });
       return;
     }
-    setStep((current) => Math.min(2, current + 1));
+    if (step === 2 && duplicateCityName) {
+      setMessage({ type: 'error', text: duplicateCityMessage });
+      return;
+    }
+    setStep((current) => Math.min(LAST_STEP, current + 1));
   };
 
   const handleSubmit = async (event) => {
     event.preventDefault();
-    if (step < 2) {
+    if (step < LAST_STEP) {
       goNext();
+      return;
+    }
+    if (duplicateCityName) {
+      setMessage({ type: 'error', text: duplicateCityMessage });
       return;
     }
     try {
@@ -82,7 +113,12 @@ function CreateSimulationPage() {
         name: simulationName,
         startYear,
         states: applyCreationColors(statesForSubmit, editor.state.colors),
-        map: { seed: editor.state.seed, anchors: editor.state.anchors }
+        map: {
+          seed: editor.state.seed,
+          anchors: editor.state.anchors,
+          cityNames: resolveCityNamesForSubmit(cityPlans),
+          cityCells: resolveCityCellsForSubmit(cityMarkers)
+        }
       });
       navigate(`/simulations/${response.id}`);
     } catch (error) {
@@ -99,7 +135,7 @@ function CreateSimulationPage() {
         <CreationStepper
           activeIndex={step}
           onSelect={(index) => (index <= step ? setStep(index) : goNext())}
-          maxReachableIndex={detailsComplete && hasTerritory ? 2 : 0}
+          maxReachableIndex={detailsComplete && hasTerritory ? LAST_STEP : 0}
         />
         <form onSubmit={handleSubmit} className="simulation-form">
           {step === 0 ? (
@@ -115,16 +151,34 @@ function CreateSimulationPage() {
           ) : null}
           {step === 1 ? <MapLayoutEditor editor={editor} entries={entries} groups={groups} /> : null}
           {step === 2 ? (
-            <CreateSimulationPreviewStep simulationName={simulationName} startYear={startYear} editor={editor} entries={entries} />
+            <CreateSimulationCitiesStep
+              plans={cityPlans}
+              cityNames={cityNames}
+              cityMarkers={cityMarkers}
+              editor={editor}
+              onCityNameChange={(key, index, value) => setCityNames((previous) => updateCityNameDraft(previous, key, index, value))}
+              onCityMove={(marker, cell) => setCityCells((previous) => updateCityCellDraft(previous, marker.ownerKey, marker.index, cell))}
+              onCityPositionReset={(key, index) => setCityCells((previous) => updateCityCellDraft(previous, key, index, undefined))}
+              onAllCityPositionsReset={() => setCityCells({})}
+            />
+          ) : null}
+          {step === LAST_STEP ? (
+            <CreateSimulationPreviewStep
+              simulationName={simulationName}
+              startYear={startYear}
+              editor={editor}
+              entries={entries}
+              cityMarkers={cityMarkers}
+            />
           ) : null}
 
           <div className="form-actions creation-actions">
             {step > 0 ? (
               <button type="button" className="button secondary" onClick={() => setStep(step - 1)}>Nazad</button>
             ) : null}
-            {step < 2 ? (
-              <button type="button" className="button primary" onClick={goNext} disabled={step === 1 && !mapReady}>
-                {step === 0 ? 'Dalje: raspored na mapi' : 'Dalje: pregled'}
+            {step < LAST_STEP ? (
+              <button type="button" className="button primary" onClick={goNext} disabled={step >= 1 && !mapReady}>
+                {['Dalje: raspored na mapi', 'Dalje: gradovi', 'Dalje: pregled'][step]}
               </button>
             ) : (
               <button type="submit" className="button primary" disabled={isSaving || !mapReady || !detailsComplete}>

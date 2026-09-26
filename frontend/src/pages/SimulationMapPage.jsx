@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { cityPath } from '../utils/cityEconomyUi';
 import { fetchSimulationById } from '../api/simulationsApi';
 import { fetchSimulationMap } from '../api/simulationMapApi';
 import SimulationSidebar from '../components/SimulationSidebar';
@@ -8,6 +9,7 @@ import SimulationMapView from '../components/map/SimulationMapView';
 
 function SimulationMapPage() {
   const { simulationId } = useParams();
+  const navigate = useNavigate();
   const [simulation, setSimulation] = useState(null);
   const [record, setRecord] = useState(null);
   const [isCreating, setIsCreating] = useState(false);
@@ -46,7 +48,13 @@ function SimulationMapPage() {
       <SimulationSidebar mode="simulation" simulationId={simulation.id} activeItem="map" />
       <div className="simulation-main-content">
         <section className="panel-card simulation-map-card">
-          {record.map ? <SimulationMapView record={record} title={`${simulation.name} - Mapa`} /> : null}
+          {record.map ? (
+            <SimulationMapView
+              record={record}
+              title={`${simulation.name} - Mapa`}
+              onCitySelect={(city) => navigate(cityPath(simulation.id, city.id))}
+            />
+          ) : null}
           {!record.map && !isCreating ? (
             <div className="map-empty-state">
               <h2>Ova simulacija jos nema mapu</h2>

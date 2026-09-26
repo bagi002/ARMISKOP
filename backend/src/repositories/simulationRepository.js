@@ -2,6 +2,7 @@ import { run } from '../config/database.js';
 import { layoutKey } from '../../../shared/map/index.js';
 import { insertGeneratedConfederationMemberStates } from './simulationConfederationMemberRepository.js';
 import { createSimulationMapFromLayout } from './simulationMapBuildRepository.js';
+import { seedStateCities } from './simulationCitySeedRepository.js';
 import { findSimulationById, listSimulations } from './simulationReadRepository.js';
 
 async function insertCreationStates(simulationId, states) {
@@ -22,11 +23,18 @@ async function insertCreationStates(simulationId, states) {
       memberIds.forEach((stateId, memberIndex) => entries.push({
         key: layoutKey(stateIndex, memberIndex),
         stateId,
+        name: state.memberStates[memberIndex].name,
         km2: state.memberStates[memberIndex].territoryKm2,
         groupKey: layoutKey(stateIndex)
       }));
     } else {
-      entries.push({ key: layoutKey(stateIndex), stateId: Number(stateInsert.lastID), km2: state.territoryKm2, groupKey: null });
+      entries.push({
+        key: layoutKey(stateIndex),
+        stateId: Number(stateInsert.lastID),
+        name: state.name,
+        km2: state.territoryKm2,
+        groupKey: null
+      });
     }
   }
 
@@ -80,7 +88,14 @@ async function createSimulation(payload) {
     await insertUnOrganization(simulationId);
 
     if (payload.map) {
-      await createSimulationMapFromLayout({ simulationId, seed: payload.map.seed, anchors: payload.map.anchors, entries });
+      const map = await createSimulationMapFromLayout({ simulationId, seed: payload.map.seed, anchors: payload.map.anchors, entries });
+      await seedStateCities(simulationId, map, entries.map((entry) => ({
+        stateId: entry.stateId,
+        stateName: entry.name,
+        km2: entry.km2,
+        names: payload.map.cityNames?.[entry.key] ?? [],
+        cells: payload.map.cityCells?.[entry.key] ?? []
+      })));
     }
 
     await run('COMMIT;');

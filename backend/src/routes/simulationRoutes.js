@@ -38,6 +38,19 @@ import { createStateBudgetTransfer } from '../controllers/simulationStateBudgetT
 import { createState, deleteState, updateState } from '../controllers/simulationStateController.js';
 import { createSimulationMap, getSimulationMap } from '../controllers/simulationMapController.js';
 import {
+  createCityFactory,
+  getSimulationCity,
+  getSimulationEconomy,
+  getSimulationFactories,
+  getSimulationStateEconomy,
+  investInCityInfrastructure,
+  investInFactory,
+  investInStateFactories,
+  investInStateInfrastructure,
+  renameCity
+} from '../controllers/simulationEconomyController.js';
+import { getSimulationStatistics } from '../controllers/simulationStatisticsController.js';
+import {
   closeUnMembershipRequestController,
   closeUnResolutionController,
   createUnArmyController,
@@ -74,6 +87,17 @@ simulationRoutes.get('/:simulationId/next-turn/battle-preview', getNextTurnBattl
 simulationRoutes.post('/:simulationId/next-turn', executeNextTurn);
 simulationRoutes.get('/:simulationId/map', getSimulationMap);
 simulationRoutes.post('/:simulationId/map', createSimulationMap);
+simulationRoutes.get('/:simulationId/economy', getSimulationEconomy);
+simulationRoutes.get('/:simulationId/cities/:cityId', getSimulationCity);
+simulationRoutes.patch('/:simulationId/cities/:cityId', renameCity);
+simulationRoutes.post('/:simulationId/cities/:cityId/infrastructure', investInCityInfrastructure);
+simulationRoutes.post('/:simulationId/cities/:cityId/factories', createCityFactory);
+simulationRoutes.post('/:simulationId/cities/:cityId/factories/:factoryId/invest', investInFactory);
+simulationRoutes.get('/:simulationId/factories', getSimulationFactories);
+simulationRoutes.get('/:simulationId/statistics', getSimulationStatistics);
+simulationRoutes.get('/:simulationId/states/:stateId/economy', getSimulationStateEconomy);
+simulationRoutes.post('/:simulationId/states/:stateId/infrastructure', investInStateInfrastructure);
+simulationRoutes.post('/:simulationId/states/:stateId/factories/invest', investInStateFactories);
 simulationRoutes.post('/:simulationId/states', createState);
 simulationRoutes.patch('/:simulationId/states/:stateId', updateState);
 simulationRoutes.delete('/:simulationId/states/:stateId', deleteState);

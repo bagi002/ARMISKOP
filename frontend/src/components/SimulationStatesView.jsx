@@ -1,5 +1,7 @@
 import { useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { createSimulationStateBudgetTransfer } from '../api/simulationsApi';
+import { statePath } from '../utils/cityEconomyUi';
 import PageHero from './PageHero';
 import SimulationSidebar from './SimulationSidebar';
 import StateBudgetTransferModal from './StateBudgetTransferModal';
@@ -31,6 +33,7 @@ function SimulationStatesView({
   onDeleteSubmit,
   onSimulationChange
 }) {
+  const navigate = useNavigate();
   const [isTransferModalOpen, setIsTransferModalOpen] = useState(false);
   const [isTransferSubmitting, setIsTransferSubmitting] = useState(false);
   const [transferError, setTransferError] = useState('');
@@ -71,7 +74,7 @@ function SimulationStatesView({
       <div className="simulation-main-content">
         <PageHero
           title={`${simulation.name} - Drzave u simulaciji`}
-          description="Pregled svih drzava i konfederacija. Klik na red otvara uredjivanje."
+          description="Pregled svih drzava i konfederacija. Klik na red otvara stranicu drzave sa njenim gradovima, a dugme Uredi menja podatke drzave."
           titleAction={
             <div className="states-hero-actions">
               <button
@@ -114,6 +117,7 @@ function SimulationStatesView({
             sortConfig={sortConfig}
             onSortChange={onSortChange}
             onStateSelect={onStateSelect}
+            onStateOpen={(state) => navigate(statePath(simulationId, state.id))}
           />
         </section>
 

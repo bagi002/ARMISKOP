@@ -1,0 +1,86 @@
+import { requestWarApi } from './simulationWarsApiClient';
+
+async function fetchSimulationEconomy(simulationId) {
+  return requestWarApi(`/simulations/${simulationId}/economy`, {
+    fallbackMessage: 'Ekonomija simulacije trenutno nije dostupna.'
+  });
+}
+
+async function fetchSimulationCity(simulationId, cityId) {
+  return requestWarApi(`/simulations/${simulationId}/cities/${cityId}`, {
+    fallbackMessage: 'Grad trenutno nije dostupan.'
+  });
+}
+
+async function renameSimulationCity(simulationId, cityId, name) {
+  return requestWarApi(`/simulations/${simulationId}/cities/${cityId}`, {
+    method: 'PATCH',
+    body: { name },
+    fallbackMessage: 'Ime grada nije promenjeno.'
+  });
+}
+
+async function investInCityInfrastructure(simulationId, cityId, points) {
+  return requestWarApi(`/simulations/${simulationId}/cities/${cityId}/infrastructure`, {
+    method: 'POST',
+    body: { points },
+    fallbackMessage: 'Ulaganje u infrastrukturu nije uspelo.'
+  });
+}
+
+async function buildCityFactory(simulationId, cityId, name) {
+  return requestWarApi(`/simulations/${simulationId}/cities/${cityId}/factories`, {
+    method: 'POST',
+    body: { name },
+    fallbackMessage: 'Fabrika nije izgradjena.'
+  });
+}
+
+async function investInCityFactory(simulationId, cityId, factoryId, points) {
+  return requestWarApi(`/simulations/${simulationId}/cities/${cityId}/factories/${factoryId}/invest`, {
+    method: 'POST',
+    body: { points },
+    fallbackMessage: 'Ulaganje u fabriku nije uspelo.'
+  });
+}
+
+async function fetchSimulationFactories(simulationId) {
+  return requestWarApi(`/simulations/${simulationId}/factories`, {
+    fallbackMessage: 'Fabrike simulacije trenutno nisu dostupne.'
+  });
+}
+
+async function fetchSimulationStateEconomy(simulationId, stateId) {
+  return requestWarApi(`/simulations/${simulationId}/states/${stateId}/economy`, {
+    fallbackMessage: 'Drzava trenutno nije dostupna.'
+  });
+}
+
+async function investInStateInfrastructure(simulationId, stateId, points) {
+  return requestWarApi(`/simulations/${simulationId}/states/${stateId}/infrastructure`, {
+    method: 'POST',
+    body: { points },
+    fallbackMessage: 'Ulaganje u infrastrukturu gradova nije uspelo.'
+  });
+}
+
+async function investInStateFactories(simulationId, stateId, points) {
+  return requestWarApi(`/simulations/${simulationId}/states/${stateId}/factories/invest`, {
+    method: 'POST',
+    body: { points },
+    fallbackMessage: 'Ulaganje u fabrike drzave nije uspelo.'
+  });
+}
+
+export {
+  buildCityFactory,
+  fetchSimulationCity,
+  fetchSimulationEconomy,
+  fetchSimulationFactories,
+  fetchSimulationStateEconomy,
+  investInCityFactory,
+  investInCityInfrastructure,
+  investInStateFactories,
+  investInStateInfrastructure,
+  renameSimulationCity
+};

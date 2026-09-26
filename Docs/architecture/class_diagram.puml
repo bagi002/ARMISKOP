@@ -3221,12 +3221,13 @@ SimulationHomePage --> BattleRoundApprovalModal
 
 
 class WeaponPricingPolicy {
+  -ATTACK_PRICE = 120, DEFENSE_PRICE = 90, HEALTH_PRICE = 45
   +resolveWeaponPrice(stats): number
   +resolveModernizationQuote(stats): quote
   +weaponPriceSql(prefix): string
 }
 class WeaponPricingSchema {
-  +ensureWeaponPricingSchema(run)
+  +ensureWeaponPricingSchema(run): DROP + CREATE trigera, svodjenje cena na tekucu formulu
 }
 class MarketPricePreview {
   +previewWeaponPrice(simulationId, stats)
@@ -3470,5 +3471,394 @@ WeaponAgingMigration --> WeaponAgingLegacyModel : stari faktori po potezu
 WeaponAgingMigration --> WeaponAgingPolicy : bazni parametri + stanje
 CombatFortunePolicy ..> WeaponPoints : poeni jedinice u kvalitetu cilja
 BalancedCasualtyExposure ..> CombatFortunePolicy : isti krug, seed battle-<id>-round-<n>
+
+' ===== Gradovi, stanovnistvo i ekonomija (REQ-003/007/031, REQ-SW-109..119) =====
+class CityPlanPolicy <<shared/economy>> {
+  +POPULATION_PER_KM2 = 3
+  +MAX_CITIES_PER_STATE = 12
+  +resolveCityCount(km2, cellCount): min(12, celije, 1 + floor(sqrt(km2 / 4000)))
+  +resolveStatePopulation(km2)
+  +buildCityPlan({km2, cellCount, stateName, names})
+  +defaultCityName(stateName, index, usedKeys)
+  +buildCityPlan(..., usedKeys): imena jedinstvena u simulaciji (nameKey)
+}
+class CityNamePolicy <<shared/economy>> {
+  +CITY_NAME_POOL: koren x nastavak (Belograd, Dubovac, ...)
+  +pickDefaultCityName(stateName, index, usedKeys)
+}
+CityPlanPolicy --> CityNamePolicy
+' ===== Jedinstvena imena i skup imena fabrika (REQ-SW-122) =====
+class UniqueNames <<shared/naming>> {
+  +nameKey(name): trim + jedan razmak + mala slova
+  +buildNameKeySet(names)
+  +isNameTaken(name, existingNames)
+  +findDuplicateName(names): prvo ponovljeno ime ili null
+}
+class FactoryNamePolicy <<shared/economy>> {
+  +FACTORY_NAME_POOL: vrsta x naziv (Celicana Iskra, Rafinerija Zora, ...)
+  +pickDefaultFactoryName(cityName, index, usedNames)
+}
+CityNamePolicy --> UniqueNames
+CityPlanPolicy --> UniqueNames
+FactoryNamePolicy --> UniqueNames
+class SimulationCityActionServiceNaming <<backend>> {
+  renameSimulationCity: 409 city_name_taken (osim sopstvenog imena)
+  buildCityFactory: ime ili predlog; 409 factory_name_taken pre skidanja budzeta
+}
+class SimulationEconomyServiceNaming <<backend>> {
+  buildCityRecord(): + suggestedFactoryName
+}
+class SimulationArmyRepositoryNaming <<backend>> {
+  createSimulationArmy(): odbija zauzet naziv u transakciji (i UN vojske)
+}
+class SimulationMapPayloadNaming <<backend>> {
+  normalizeCityNames(): odbija duplikat u map.cityNames
+}
+class CityFactoryBuildCard <<frontend>> {
+  polje unapred popunjeno predlogom; dugme "Predlog"; provera imena u gradu
+}
+class CreateSimulationCitiesStepNaming <<frontend>> {
+  oznacava polja sa ponovljenim imenom; findDuplicateCityName blokira dalje
+}
+SimulationCityActionServiceNaming --> FactoryNamePolicy
+SimulationCityActionServiceNaming --> UniqueNames
+SimulationEconomyServiceNaming --> FactoryNamePolicy
+SimulationArmyRepositoryNaming --> UniqueNames
+SimulationMapPayloadNaming --> UniqueNames
+CityFactoryBuildCard --> SimulationEconomyServiceNaming : suggestedFactoryName
+CreateSimulationCitiesStepNaming --> UniqueNames
+class PopulationPolicy <<shared/economy>> {
+  +DEATH_RATE_PER_TURN = 0.006
+  +BIRTH_RATE_MIN = 0.003
+  +BIRTH_RATE_MAX = 0.009
+  +resolveCityDeaths(population)
+  +resolveWorldBirthRate(simulationId, turnNumber)
+  +resolveBirthWeight(city): (infra/100)^2 * zaposlenost * sqrt(max(P, 100))
+  +resolveEmploymentAttraction(unemploymentPercent): 1 - 0.75 * nezaposlenost
+  +allocateWorldBirths(total, cities)
+}
+class InfrastructurePolicy <<shared/economy>> {
+  +INFRASTRUCTURE_DECAY_RATE = 0.02
+  +decayInfrastructure(level)
+  +resolveInfrastructureInvestmentCost(level, population, points)
+  +MAX_INFRASTRUCTURE_POINTS_PER_ACTION = 1000
+  +resolveInfrastructureAttraction(level): (L/100)^2
+  bez gornje granice nivoa
+}
+class FactoryPolicy <<shared/economy>> {
+  +FACTORY_BUILD_COST = 60000
+  +FACTORY_XP_STEP = 100 (L -> L+1 trazi 100 x L XP)
+  +FACTORY_XP_POINT_COST = 300
+  +FACTORY_XP_DECAY_PER_LEVEL = 10
+  +FACTORY_BASE_WORKERS = 1500
+  +FACTORY_WORKERS_PER_XP = 15
+  +FACTORY_PROFIT_PER_WORKER = 1.5
+  +MAX_FACTORY_XP_PER_ACTION = 100000
+  +resolveFactoryLevelThreshold(level): 50 x L x (L - 1)
+  +resolveFactoryLevel(xp): bez gornje granice, najmanje 1
+  +resolveFactoryProgress(xp): xpIntoLevel, xpToNextLevel, xpDecay, dropsNextTurn
+  +resolveFactoryInvestmentCost(points)
+  +resolveFactoryCapacity(level): 1500 + 15 x prag XP nivoa (1500, 3000, 6000, 10500, ...)
+  +resolveFactoryCapacityGain(level): 1500 x L (srazmerno XP-u sledeceg nivoa)
+  +decayFactoryXp(xp): xp - 10 x L, najmanje 0
+}
+class EmploymentPolicy <<shared/economy>> {
+  +TAX_PER_UNEMPLOYED = 1
+  +TAX_PER_EMPLOYED = 2
+  +resolveCityEmployment(population, factories)
+  +resolveCityIncome(population, factories)
+  +resolveUnemploymentPercent(employed, unemployed)
+}
+class LargestRemainder <<shared/economy>> {
+  +allocateLargestRemainder(total, weights)
+}
+class CityPlacement <<shared/map>> {
+  +placeCities({cols, rows, cells, owners, counts}): Map vlasnik -> [celija]
+  +resolveCityCells(autoCells, overrides, ownedCells): rucne celije ako su vazece
+  +listCellsOfOwner(cells, owners, owner)
+  +countCellsByOwner(owners)
+  -computeBorderDepths(grid, cells, keyOfCell)
+  -placeOwnerCities(grid, ownerCells, depths, label, count)
+}
+class EconomySchema {
+  +ensureEconomySchema(run, all)
+  -removeInfrastructureUpperBound(run, all): prepis tabele bez CHECK <= 100
+  -ensureFactoryXpColumn(run, all): xp = 50 x L x (L - 1) za stare fabrike
+  simulation_cities(state_id, name, map_cell, is_capital, population, infrastructure >= 0, last_*)
+  simulation_factories(city_id, name, xp >= 0, level (kopija), last_workers, built_turn; condition se ne koristi)
+  simulation_economy_turns(turn_number, population_before, births, deaths, birth_rate, tax_income, factory_income)
+  simulation_states.cities_seeded
+}
+class SimulationCityModel {
+  +mapCityRow(row)
+  +mapFactoryRow(row): nivo izveden iz xp
+  +groupFactoriesByCity(factories)
+  +presentCity(city, factories): factoryLevelTotal, factoryXpDecay
+  +flattenCityFactories(cities): fabrike sa gradom i drzavom
+  +presentCityCosts(city)
+  +presentFactoryLimits()
+}
+class SimulationCityRepository {
+  +listSimulationCities(simulationId)
+  +findSimulationCity(simulationId, cityId)
+  +listSimulationFactories(simulationId)
+  +listCityFactories(cityId)
+  +insertCity(simulationId, stateId, city)
+  +insertFactory(simulationId, cityId, data)
+  +updateCityName / updateCityInfrastructure
+  +updateFactoryXp(factoryId, xp, lastWorkers?): upisuje i izvedeni level
+  +debitStateBudget(stateId, amount): boolean
+}
+class SimulationCitySeedRepository {
+  +seedStateCities(simulationId, map, stateEntries)
+  +syncSimulationCities(simulationId)
+  +syncSimulationCitiesInTransaction(simulationId)
+  -reassignCitiesToOfficialHolders(simulationId, map)
+  -ensureStateCapitals(simulationId)
+  -seedMissingStateCities(simulationId, map)
+}
+class SimulationEconomyTurnRepository {
+  +applyTurnEconomyMutations(simulationId, turnNumber)
+  -resolveCityTurnResults(cities, factoriesByCity, simulationId, turnNumber)
+  -creditStateIncome(results)
+  -insertEconomyTurn(simulationId, turnNumber, summary)
+}
+class SimulationEconomyReadRepository {
+  +findSimulationEconomyHeader(simulationId)
+  +listEconomyStates(simulationId)
+  +findLastEconomyTurn(simulationId)
+  +findEconomyState(simulationId, stateId): drzava + konfederacija/clanice
+}
+class SimulationStateEconomyService {
+  +getSimulationStateRecord(simulationId, stateId)
+  +buildStateRecord(simulation, state): {state, cities, factories, armies, armyCategories, armyPoints, limits}
+  -summarizeArmyCategories(armies): svih 6 kategorija (komadi + poeni)
+  +listStateCities(simulationId, state)
+  +loadStateOrThrow(simulationId, stateId)
+}
+class SimulationStateActionService {
+  +investStateInfrastructure(simulationId, stateId, {points})
+  +investStateFactories(simulationId, stateId, {points}): isti XP svakoj fabrici
+  -runStateAction: samo drzava sa gradovima, jedno atomsko umanjenje budzeta
+}
+class SimulationFactoryService {
+  +getSimulationFactoriesRecord(simulationId): {summary, states, limits, factories}
+  +summarizeFactories(factories)
+}
+SimulationFactoryService --> SimulationEconomyService : listPresentedCities
+SimulationFactoryService --> SimulationCityModel : flattenCityFactories
+SimulationStateEconomyService --> SimulationCityModel : flattenCityFactories
+class SimulationStateArmyRepository {
+  +listStateArmies(simulationId, stateIds): vojske sa poenima i kategorijama
+}
+class StateArmyPanel {
+  kartice kategorija (komadi, poeni) + tabela vojski, klik -> stranica vojske
+}
+SimulationStateEconomyService --> SimulationStateArmyRepository
+SimulationStateArmyRepository --> SimulationStatisticsModel : buildArmySnapshots
+SimulationStatePage --> StateArmyPanel
+SimulationStateActionService --> FactoryPolicy
+SimulationEconomyController --> SimulationFactoryService
+SimulationStateEconomyService --> SimulationEconomyReadRepository
+SimulationStateEconomyService --> SimulationEconomyService : summarizeState
+SimulationStateActionService --> SimulationStateEconomyService
+SimulationStateActionService --> InfrastructurePolicy
+SimulationEconomyController --> SimulationStateEconomyService
+SimulationEconomyController --> SimulationStateActionService
+class SimulationEconomyService {
+  +getSimulationEconomyRecord(simulationId)
+  +getSimulationCityRecord(simulationId, cityId)
+  +buildCityRecord(simulation, cityId)
+  +listPresentedCities(simulationId)
+}
+class SimulationCityActionService {
+  +renameSimulationCity(simulationId, cityId, payload)
+  +investCityInfrastructure(simulationId, cityId, payload)
+  +buildCityFactory(simulationId, cityId, payload)
+  +investCityFactory(simulationId, cityId, factoryId, {points}): kupovina XP
+}
+class SimulationEconomyController {
+  +getSimulationEconomy / getSimulationFactories / getSimulationCity / renameCity
+  +investInCityInfrastructure / createCityFactory / investInFactory
+  +getSimulationStateEconomy / investInStateInfrastructure / investInStateFactories
+}
+class SimulationCitiesPage {
+  tabela svih gradova, pretraga, filter ?state=ID
+}
+class SimulationCitiesTable {
+  sortabilna tabela, showState, veze grad/drzava
+}
+class SimulationStatePage {
+  StateEconomyHeader, StateEconomyStats
+  EconomyTabs (?tab= cities | factories | armies | manage)
+  SimulationCitiesTable, SimulationFactoriesTable
+  StateBulkActionsPanel (infrastruktura + XP svih fabrika)
+}
+class SimulationFactoriesPage {
+  zbir fabrika, pretraga, filter ?state=ID
+}
+class SimulationFactoriesTable {
+  sortabilna tabela fabrika, showState, klik -> grad
+}
+class FactoryXpMeter {
+  nivo + traka XP ka sledecem nivou (compact za tabele)
+}
+class QuickPointsForm {
+  brzi izbor poena + unos + cena + provera budzeta
+}
+SimulationFactoriesPage --> SimulationFactoriesTable
+SimulationStatePage --> SimulationFactoriesTable
+SimulationFactoriesTable --> FactoryXpMeter
+SimulationStatePage --> QuickPointsForm : StateBulkActionsPanel
+class UseEconomyRecord <<hook>> {
+  +record / loadError / actionError / notice / busyAction
+  +runAction(key, request, successMessage)
+}
+SimulationCitiesPage --> SimulationCitiesTable
+SimulationStatePage --> SimulationCitiesTable
+SimulationStatePage --> UseEconomyRecord : useSimulationStateEconomy
+SimulationStatesTable ..> SimulationStatePage : klik na red (dugme Uredi -> modal)
+class SimulationCityPage {
+  CityHeader (putanja, budzet drzave), CityStatsGrid
+  CityInfrastructurePanel (brzi izbor poena, pregled)
+  CityFactoriesPanel -> CityFactoryCard (XP traka, "Do nivoa L+1", QuickPointsForm)
+  CityFactoryBuildCard (izgradnja nove fabrike)
+}
+SimulationCityPage --> FactoryXpMeter
+SimulationCityPage --> QuickPointsForm
+class UseSimulationCity <<hook>> {
+  useEconomyRecord(fetchSimulationCity)
+}
+UseSimulationCity --> UseEconomyRecord
+SimulationCityPage --> UseSimulationCity
+class CreateSimulationCitiesStep
+class CreationCitiesMap {
+  mapa koraka "Gradovi" sa prevlacenjem gradova
+}
+class UseCityMarkerDrag <<hook>> {
+  +displayedMarkers
+  +getMarkerProps(marker): pointerdown/move/up
+  +draggingId
+}
+class MapCityLayer {
+  markers, showLabels, onSelect
+  getMarkerProps?, draggingId?
+}
+class SimulationCreationCitiesUi {
+  +buildCreationCityPlans(entries, result, cityNames)
+  +buildCreationCityMarkers(plans, result, cityCells)
+  +findNearestFreeCityCell(result, ownerKey, point, occupied)
+  +updateCityCellDraft(cityCells, key, index, cell)
+  +resolveCityNamesForSubmit(plans, cityNames)
+  +resolveCityCellsForSubmit(markers)
+}
+class CityEconomyUi {
+  +buildCityMarkers(map, cities)
+  +cityPath / statePath / citiesPath / factoriesPath
+  +formatPopulation / formatPercent / formatEur / formatXp
+  +resolveFactoryTone(factory): good | warn | bad (pada nivo)
+}
+
+CityPlanPolicy --> LargestRemainder
+PopulationPolicy --> LargestRemainder
+EmploymentPolicy --> FactoryPolicy
+SimulationCityModel --> EmploymentPolicy
+SimulationCityModel --> FactoryPolicy
+SimulationCityModel --> InfrastructurePolicy
+SimulationCitySeedRepository --> CityPlanPolicy
+SimulationCitySeedRepository --> CityPlacement
+SimulationCitySeedRepository --> SimulationCityRepository
+SimulationEconomyTurnRepository --> SimulationCitySeedRepository
+SimulationEconomyTurnRepository --> PopulationPolicy
+SimulationEconomyTurnRepository --> EmploymentPolicy
+SimulationEconomyTurnRepository --> InfrastructurePolicy
+SimulationEconomyTurnRepository --> FactoryPolicy
+SimulationTurnRepository --> SimulationEconomyTurnRepository : posle applyTurnStateBudgetMutations
+SimulationRepository --> SimulationCitySeedRepository : cityNames + cityCells iz map payload-a
+SimulationMapService --> SimulationCitySeedRepository : gradovi u GET /map
+SimulationEconomyService --> SimulationEconomyReadRepository
+SimulationEconomyService --> SimulationCityRepository
+SimulationEconomyService --> SimulationCityModel
+SimulationCityActionService --> SimulationEconomyService
+SimulationCityActionService --> SimulationCityRepository
+SimulationEconomyController --> SimulationEconomyService
+SimulationEconomyController --> SimulationCityActionService
+CreateSimulationPage --> CreateSimulationCitiesStep
+CreateSimulationCitiesStep --> SimulationCreationCitiesUi
+CreateSimulationCitiesStep --> CreationCitiesMap
+CreationCitiesMap --> UseCityMarkerDrag
+CreationCitiesMap --> MapCityLayer
+UseCityMarkerDrag --> SimulationCreationCitiesUi : findNearestFreeCityCell
+SimulationCreationCitiesUi --> CityPlanPolicy
+SimulationCreationCitiesUi --> CityPlacement
+SimulationMapView --> MapCityLayer
+MapCityLayer --> CityEconomyUi
+SimulationCitiesTable --> CityEconomyUi
+SimulationCityPage --> InfrastructurePolicy
+SimulationCityPage --> FactoryPolicy
+
+' ===== Statistika kroz vreme (REQ-003/007, REQ-SW-120..121) =====
+class StatisticsSchema {
+  +ensureStatisticsSchema(run)
+  simulation_state_turn_stats(state_id, turn_number, year, month, territory, population, budget, army_points, category_stats JSON)
+  simulation_army_turn_stats(army_id, turn_number, year, month, points, category_stats JSON)
+}
+class SimulationStatisticsModel {
+  +buildArmySnapshots(armyRows, weaponRows)
+  +buildStateSnapshots(stateRows, populationRows, armySnapshots, membershipRows): konfederacija = zbir clanica
+  +parseCategoryStats(value)
+}
+class SimulationStatisticsRepository {
+  +recordTurnSnapshot(simulationId): INSERT OR REPLACE zavrsnog stanja trenutnog poteza (pre obracuna)
+  +listStateTurnStats(simulationId, beforeTurn): samo zavrseni potezi
+  +listArmyTurnStats(simulationId, beforeTurn): samo zavrseni potezi
+  +findSimulationTurn(simulationId)
+}
+class SimulationStatisticsService {
+  +getSimulationStatisticsRecord(simulationId): {simulation, turns, categories, states, armies}
+}
+class SimulationStatisticsController {
+  +getSimulationStatistics(request, response)
+}
+class SimulationStatisticsPage {
+  EconomyTabs (?tab= states | armies)
+}
+class StatisticsStatesPanel {
+  pokazatelj (teritorija/stanovnistvo/poeni/budzet), izbor drzava, kategorije drzave
+}
+class StatisticsArmiesPanel {
+  izbor vojski, ukupni poeni, kategorije vojske
+}
+class StatisticsLineChart {
+  SVG visesserijski grafikon, ose, hover tooltip
+}
+class StatisticsCategoryChart {
+  poeni | broj komada po kategoriji
+}
+class StatisticsSeriesPicker
+class StatisticsSummaryTable {
+  sada, od prethodnog poteza, od prvog snimka
+}
+class StatisticsUi {
+  +STATE_METRICS / CATEGORY_MODES
+  +seriesValues / categoryLines / summarizeValues / formatTurnLabel
+}
+SimulationStatisticsRepository --> SimulationStatisticsModel
+SimulationStatisticsRepository ..> StatisticsSchema
+SimulationStatisticsService --> SimulationStatisticsRepository
+SimulationStatisticsController --> SimulationStatisticsService
+SimulationTurnRepository --> SimulationStatisticsRepository : snimak pre obracuna poteza
+SimulationStatisticsPage --> StatisticsStatesPanel
+SimulationStatisticsPage --> StatisticsArmiesPanel
+StatisticsStatesPanel --> StatisticsLineChart
+StatisticsStatesPanel --> StatisticsCategoryChart
+StatisticsStatesPanel --> StatisticsSeriesPicker
+StatisticsStatesPanel --> StatisticsSummaryTable
+StatisticsArmiesPanel --> StatisticsLineChart
+StatisticsArmiesPanel --> StatisticsCategoryChart
+StatisticsArmiesPanel --> StatisticsSeriesPicker
+StatisticsArmiesPanel --> StatisticsSummaryTable
+StatisticsCategoryChart --> StatisticsLineChart
+StatisticsStatesPanel --> StatisticsUi
 
 @enduml

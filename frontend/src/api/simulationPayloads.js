@@ -42,7 +42,16 @@ function normalizeCreateSimulationPayload(payload) {
     name: payload.name?.trim(),
     startYear: Number(payload.startYear),
     states: payload.states.map(normalizeCreateSimulationStatePayload),
-    ...(payload.map ? { map: { seed: payload.map.seed, anchors: payload.map.anchors } } : {})
+    ...(payload.map
+      ? {
+        map: {
+          seed: payload.map.seed,
+          anchors: payload.map.anchors,
+          cityNames: payload.map.cityNames ?? {},
+          cityCells: payload.map.cityCells ?? {}
+        }
+      }
+      : {})
   };
 }
 

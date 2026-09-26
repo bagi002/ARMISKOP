@@ -27,8 +27,8 @@ async function setup() {
 
 test('manual creation ignores supplied price; preview contains only price; purchase and partial modernization charge derived value', async () => {
   const { simulationId, stateId, armyId, groupId, weapon } = await setup();
-  assert.deepEqual(previewMarketWeaponPrice(input), { price: 8000 });
-  assert.equal(weapon.price, 8000);
+  assert.deepEqual(previewMarketWeaponPrice(input), { price: 24000 });
+  assert.equal(weapon.price, 24000);
   assert.throws(() => previewMarketWeaponPrice({ ...input, attack: 0 }));
   await createSimulationArmyWeaponStack(simulationId, armyId, { groupId, marketWeaponId: weapon.id, quantity: 3, modernizationLevel: 0 });
   let [stack] = await all('SELECT * FROM simulation_army_weapon_stacks WHERE army_id = ?;', [armyId]);
@@ -47,7 +47,7 @@ test('manual creation ignores supplied price; preview contains only price; purch
   close(rows[1].base_attack, 96);
   assert.equal(rows[1].price, quote.afterPrice, 'na tekucem datumu stack je nov, pa je stanje 100%');
   const [state] = await all('SELECT starting_budget FROM simulation_states WHERE id = ?;', [stateId]);
-  close(state.starting_budget, 1000000 - 24000 - 2 * quote.unitCost);
+  close(state.starting_budget, 1000000 - 72000 - 2 * quote.unitCost);
   for (const row of army.weaponStacks) {
     const baseQuote = resolveModernizationQuote({ category: row.category, attack: row.baseAttack, defense: row.baseDefense, health: row.baseHealth });
     close(row.modernizationUnitCost, row.modernizationLevel < 3 ? baseQuote.unitCost : 0);

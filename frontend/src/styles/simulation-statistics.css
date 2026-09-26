@@ -1,0 +1,139 @@
+/* Kartica "Statistika": grafikoni kroz vreme */
+.stats-card {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.stats-card h2 {
+  margin: 0;
+}
+
+.stats-segmented {
+  display: inline-flex;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.stats-segment {
+  padding: 0.4rem 0.8rem;
+  border: none;
+  border-right: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-secondary);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.stats-segment:last-child {
+  border-right: none;
+}
+
+.stats-segment.active {
+  background: rgba(62, 127, 88, 0.3);
+  color: var(--text-primary);
+}
+
+.stats-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.stats-picker-actions {
+  display: flex;
+  gap: 0.3rem;
+  margin-right: 0.4rem;
+}
+
+.stats-picker-actions .button {
+  padding: 0.25rem 0.6rem;
+  font-size: 0.8rem;
+}
+
+.stats-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.65rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+  cursor: pointer;
+  opacity: 0.6;
+}
+
+.stats-chip.active {
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
+  opacity: 1;
+}
+
+.stats-chip i,
+.stats-tooltip i {
+  display: inline-block;
+  width: 0.65rem;
+  height: 0.65rem;
+  border-radius: 50%;
+}
+
+.stats-chart {
+  position: relative;
+}
+
+.stats-chart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.stats-grid-line {
+  stroke: var(--border);
+  stroke-width: 1;
+  opacity: 0.6;
+}
+
+.stats-axis-label {
+  fill: var(--text-secondary);
+  font-size: 11px;
+}
+
+.stats-line {
+  fill: none;
+  stroke-width: 2.2;
+  stroke-linejoin: round;
+}
+
+.stats-hover-line {
+  stroke: var(--text-secondary);
+  stroke-dasharray: 4 3;
+}
+
+.stats-hover-zone {
+  fill: transparent;
+  cursor: crosshair;
+}
+
+.stats-tooltip {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  display: grid;
+  gap: 0.2rem;
+  max-width: 280px;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-primary);
+  font-size: 0.8rem;
+  pointer-events: none;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+}
+
+.stats-tooltip.left {
+  right: auto;
+  left: 5.5rem;
+}

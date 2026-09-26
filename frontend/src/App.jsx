@@ -1,4 +1,4 @@
-import { Navigate, Route, Routes } from 'react-router-dom';
+import { Navigate, Route, Routes, useParams } from 'react-router-dom';
 import AppLayout from './layout/AppLayout';
 import HomePage from './pages/HomePage';
 import CreateSimulationPage from './pages/CreateSimulationPage';
@@ -6,6 +6,11 @@ import SimulationsListPage from './pages/SimulationsListPage';
 import SimulationHomePage from './pages/SimulationHomePage';
 import SimulationStatesPage from './pages/SimulationStatesPage';
 import SimulationMapPage from './pages/SimulationMapPage';
+import SimulationCitiesPage from './pages/SimulationCitiesPage';
+import SimulationFactoriesPage from './pages/SimulationFactoriesPage';
+import SimulationStatisticsPage from './pages/SimulationStatisticsPage';
+import SimulationCityPage from './pages/SimulationCityPage';
+import SimulationStatePage from './pages/SimulationStatePage';
 import SimulationMarketPage from './pages/SimulationMarketPage';
 import SimulationArmiesPage from './pages/SimulationArmiesPage';
 import SimulationArmyDetailsPage from './pages/SimulationArmyDetailsPage';
@@ -13,6 +18,11 @@ import SimulationUnPage from './pages/SimulationUnPage';
 import SimulationWarsPage from './pages/SimulationWarsPage';
 import SimulationWarDetailPage from './pages/SimulationWarDetailPage';
 import SimulationBattleDetailPage from './pages/SimulationBattleDetailPage';
+
+function LegacyEconomyRedirect() {
+  const { simulationId } = useParams();
+  return <Navigate to={`/simulations/${simulationId}/cities`} replace />;
+}
 
 function App() {
   return (
@@ -23,7 +33,13 @@ function App() {
         <Route path="/simulations/new" element={<CreateSimulationPage />} />
         <Route path="/simulations/:simulationId" element={<SimulationHomePage />} />
         <Route path="/simulations/:simulationId/states" element={<SimulationStatesPage />} />
+        <Route path="/simulations/:simulationId/states/:stateId" element={<SimulationStatePage />} />
         <Route path="/simulations/:simulationId/map" element={<SimulationMapPage />} />
+        <Route path="/simulations/:simulationId/cities" element={<SimulationCitiesPage />} />
+        <Route path="/simulations/:simulationId/factories" element={<SimulationFactoriesPage />} />
+        <Route path="/simulations/:simulationId/statistics" element={<SimulationStatisticsPage />} />
+        <Route path="/simulations/:simulationId/economy" element={<LegacyEconomyRedirect />} />
+        <Route path="/simulations/:simulationId/cities/:cityId" element={<SimulationCityPage />} />
         <Route path="/simulations/:simulationId/armies" element={<SimulationArmiesPage />} />
         <Route path="/simulations/:simulationId/armies/:armyId" element={<SimulationArmyDetailsPage />} />
         <Route path="/simulations/:simulationId/market" element={<SimulationMarketPage />} />

@@ -1,0 +1,122 @@
+import { all, run } from '../config/database.js';
+import { countCellsByOwner, listCellsOfOwner, placeCities, resolveCityCells } from '../../../shared/map/index.js';
+import { buildCityPlan, buildNameKeySet } from '../../../shared/economy/index.js';
+import { findSimulationMap } from './simulationMapRepository.js';
+import { insertCity } from './simulationCityRepository.js';
+import { withTransaction } from './simulationWarWriteHelpers.js';
+
+async function markStatesSeeded(stateIds) {
+  for (const stateId of stateIds) {
+    await run('UPDATE simulation_states SET cities_seeded = 1 WHERE id = ?;', [stateId]);
+  }
+}
+
+// stateEntries: [{ stateId, stateName, km2, names, cells? }]; polozaji iz zvanicnih granica mape,
+// a cells[i] je rucno izabrana celija grada i (koristi se samo ako je vazeca).
+async function seedStateCities(simulationId, map, stateEntries) {
+  if (!map || stateEntries.length === 0) return;
+  const cellCounts = countCellsByOwner(map.officials);
+  const existing = await all('SELECT name FROM simulation_cities WHERE simulation_id = ?;', [simulationId]);
+  const usedKeys = buildNameKeySet([...existing.map((row) => row.name), ...stateEntries.flatMap((entry) => entry.names ?? [])]);
+  const plans = new Map();
+  stateEntries.forEach((entry) => {
+    const plan = buildCityPlan({
+      km2: entry.km2,
+      cellCount: cellCounts.get(entry.stateId) ?? 0,
+      stateName: entry.stateName,
+      names: entry.names ?? [],
+      usedKeys
+    });
+    if (plan.length > 0) plans.set(entry.stateId, plan);
+  });
+
+  const placements = placeCities({
+    cols: map.cols,
+    rows: map.rows,
+    cells: map.landCells,
+    owners: map.officials,
+    counts: new Map([...plans].map(([stateId, plan]) => [stateId, plan.length]))
+  });
+
+  const cellOverrides = new Map(stateEntries.map((entry) => [entry.stateId, entry.cells ?? []]));
+  for (const [stateId, plan] of plans) {
+    const cells = resolveCityCells(
+      placements.get(stateId) ?? [],
+      cellOverrides.get(stateId),
+      listCellsOfOwner(map.landCells, map.officials, stateId)
+    );
+    for (const [index, city] of plan.entries()) {
+      if (cells[index] === undefined) break;
+      await insertCity(simulationId, stateId, { ...city, cell: cells[index] });
+    }
+  }
+  await markStatesSeeded([...plans.keys()]);
+}
+
+async function reassignCitiesToOfficialHolders(simulationId, map) {
+  const officialByCell = new Map(map.landCells.map((cell, index) => [Number(cell), map.officials[index]]));
+  const cities = await all('SELECT id, state_id, map_cell FROM simulation_cities WHERE simulation_id = ?;', [simulationId]);
+
+  for (const city of cities) {
+    const official = officialByCell.get(Number(city.map_cell));
+    if (official === undefined || official === null || Number(official) === Number(city.state_id)) continue;
+    await run('UPDATE simulation_cities SET state_id = ?, is_capital = 0 WHERE id = ?;', [official, city.id]);
+  }
+}
+
+async function ensureStateCapitals(simulationId) {
+  await run(
+    `
+      UPDATE simulation_cities SET is_capital = 1
+      WHERE id IN (
+        SELECT (
+          SELECT candidate.id FROM simulation_cities candidate
+          WHERE candidate.state_id = city.state_id
+          ORDER BY candidate.population DESC, candidate.id ASC
+          LIMIT 1
+        )
+        FROM simulation_cities city
+        WHERE city.simulation_id = ?
+        GROUP BY city.state_id
+        HAVING MAX(city.is_capital) = 0
+      );
+    `,
+    [simulationId]
+  );
+}
+
+async function seedMissingStateCities(simulationId, map) {
+  const rows = await all(
+    `
+      SELECT s.id, s.name, s.territories,
+        (SELECT COUNT(*) FROM simulation_cities c WHERE c.state_id = s.id) AS city_count
+      FROM simulation_states s
+      WHERE s.simulation_id = ? AND s.is_confederation = 0 AND s.is_un_entity = 0 AND s.cities_seeded = 0
+      ORDER BY s.id ASC;
+    `,
+    [simulationId]
+  );
+  const withCities = rows.filter((row) => Number(row.city_count) > 0).map((row) => Number(row.id));
+  await markStatesSeeded(withCities);
+
+  const officialStateIds = new Set(map.officials.map(Number));
+  const missing = rows
+    .filter((row) => Number(row.city_count) === 0 && officialStateIds.has(Number(row.id)))
+    .map((row) => ({ stateId: Number(row.id), stateName: row.name, km2: Number(row.territories), names: [] }));
+  await seedStateCities(simulationId, map, missing);
+}
+
+// Idempotentno; poziva se unutar transakcije pozivaoca.
+async function syncSimulationCities(simulationId) {
+  const map = await findSimulationMap(simulationId);
+  if (!map) return;
+  await reassignCitiesToOfficialHolders(simulationId, map);
+  await ensureStateCapitals(simulationId);
+  await seedMissingStateCities(simulationId, map);
+}
+
+async function syncSimulationCitiesInTransaction(simulationId) {
+  await withTransaction(() => syncSimulationCities(simulationId));
+}
+
+export { seedStateCities, syncSimulationCities, syncSimulationCitiesInTransaction };
