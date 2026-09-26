@@ -1,6 +1,7 @@
 import { run } from '../config/database.js';
 import { conflictError, validationError } from '../services/warErrors.js';
 import { resolveTerritorialActor } from './simulationBattleTerritorialActor.js';
+import { transferMapTerritory } from './simulationMapMutationRepository.js';
 import { resolveConfederationMembersById } from './simulationConfederationWarRepository.js';
 import {
   insertPeaceClause,
@@ -80,6 +81,13 @@ async function applyTerritoryTransferClause(context, clause, sequenceNumber) {
   await run('UPDATE simulation_states SET territories = territories - ? WHERE id = ?;', [movement.amount, movement.fromStateId]);
   await run('UPDATE simulation_states SET territories = territories + ? WHERE id = ?;', [movement.amount, movement.toStateId]);
   await recordTerritoryMovement(context, clauseId, 1, 'direct', movement, stateRowsById);
+  await transferMapTerritory({
+    simulationId: context.simulationId,
+    fromStateId: movement.fromStateId,
+    toStateId: movement.toStateId,
+    anchor: clause.mapAnchor ?? null,
+    recognized: true
+  });
 }
 
 async function applyTerritoryRestorationClause(context, sequenceNumber) {
@@ -101,6 +109,13 @@ async function applyTerritoryRestorationClause(context, sequenceNumber) {
     await run('UPDATE simulation_states SET territories = territories - ? WHERE id = ?;', [movement.amount, movement.fromStateId]);
     await run('UPDATE simulation_states SET territories = territories + ? WHERE id = ?;', [movement.amount, movement.toStateId]);
     await recordTerritoryMovement(context, clauseId, index + 1, 'restoration', movement, stateRowsById);
+    await transferMapTerritory({
+      simulationId: context.simulationId,
+      fromStateId: movement.fromStateId,
+      toStateId: movement.toStateId,
+      preferWarChanges: true,
+      recognized: true
+    });
   }
 }
 

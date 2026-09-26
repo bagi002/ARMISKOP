@@ -2066,3 +2066,91 @@
     Prazno stanje i greske su jasni, zauzete akcije onemogucene, zavrsene bitke
     ostaju za citanje. Objasnjenje fondova i prodora odgovara novim pravilima,
     a istorijski krugovi zadrzavaju oznaku istorijskog obracuna.
+
+- id: REQ-SW-099
+  name: Model teritorijalne mape od heksagonalnih celija
+  status: In Review
+  refines: REQ-031
+  description: >
+    Simulacija moze imati jednu mapu: jedan kontinent od heksagonalnih celija
+    fiksne velicine 100 km2. Broj kopnenih celija je zaokruzen zbir teritorija
+    svih drzava pri kreiranju mape; mapa je uvek potpuno popunjena i nema
+    neutralne teritorije. Svaka celija ima drzavu koja je stvarno drzi i
+    zvanicno priznatu drzavu. Konfederacija i UN ne drze celije; celije drze
+    clanice. Mapa je samo vizualizacija: broj km2 drzave ostaje izvor istine
+    za prihod, UN, rangiranja i bitke, a mapa ga prati zaokruzeno na celije.
+    Kontinent, raspored i granice generisu se deterministicki iz seed-a i
+    polozaja drzava istim kodom na klijentu i serveru. Granice drzava crtaju
+    se kao zaobljene linije bez praznina izmedju susednih drzava. Simulacije
+    bez mape rade kao i ranije.
+
+- id: REQ-SW-100
+  name: Korak rasporeda drzava na mapi pri kreiranju simulacije
+  status: In Review
+  refines: REQ-031
+  description: >
+    Nakon unosa drzava kreiranje ima korak "Raspored drzava na mapi". Generise
+    se kontinent tacne velicine sa automatskim predlogom: kompaktne povezane
+    drzave tacne velicine, clanice konfederacije jedna uz drugu. Korisnik
+    prevlaci oznaku drzave i granice se preracunavaju odmah; prevlacenje na
+    drugu drzavu menja im mesta; drzava se moze zakljucati; za svaku drzavu
+    biraju se drzave sa kojima mora graniciti i jasno se prikazuje sta nije
+    ispunjeno; postoje ponisti, ponovi, automatski raspored, novi oblik
+    kontinenta, zum, pomeranje i prikazi sve. Bocni panel i mapa su povezani
+    isticanjem. Boja drzave se bira u ovom koraku. Server ponovo racuna isti
+    raspored iz seed-a i polozaja i cuva ga u istoj transakciji sa drzavama.
+
+- id: REQ-SW-101
+  name: Boje drzava
+  status: In Review
+  refines: REQ-031
+  description: >
+    Svaka drzava ima boju (hex). Pri kreiranju se automatski dodeljuju jasno
+    razlicite boje prilagodjene tamnoj temi; clanice konfederacije dobijaju
+    nijanse boje konfederacije. Boja se menja u koraku rasporeda i u izmeni
+    drzave. Nova drzava dobija sledecu slobodnu boju.
+
+- id: REQ-SW-102
+  name: Kartica Mapa
+  status: In Review
+  refines: REQ-031
+  description: >
+    Meni simulacije ima karticu "Mapa" sa politickom mapom (boje i imena
+    drzava), prekidacem drzave/konfederacije, legendom sa bojom i km2 uz
+    isticanje drzave na prelazak misem, zumom, pomeranjem i prikazi sve.
+    Ratne promene su srafirane: celija je u boji drzave koja je drzi, sa
+    srafurom boje zvanicne drzave. Aktivna bitka prikazuje trenutni napredak
+    fronta srafirano. Bitke se ne prikazuju na drugi nacin. Simulacija bez
+    mape nudi "Napravi mapu" sa istim korakom rasporeda; ukupna velicina je
+    zbir trenutnih teritorija, a pre upisa se pravi rezervna kopija baze.
+    Aktivne bitke tada dobijaju podrazumevani deo granice, a vec prenete km2
+    zavrsenih bitaka aktivnih ratova prikazuju se srafirano.
+
+- id: REQ-SW-103
+  name: Deo granice i podrucje bitke na mapi
+  status: In Review
+  refines: REQ-032
+  description: >
+    U simulaciji sa mapom bitka se kreira samo izmedju teritorijalnih aktera
+    koji na mapi granice (po stvarnom drzanju). Korisnik u koraku teritorije
+    klikom bira deo granice i sirinu fronta; mapa oznacava podrucje napada
+    (zemlja odbrane iza granice, velicine cilja) i zaledje napadaca, bez
+    preklapanja sa podrucjima drugih aktivnih bitaka. Korisnik koriguje
+    podrucje pomeranjem tacke i sirine; km2 cilja i zaledja se ne menjaju.
+    Server ponovo racuna podrucja i cuva ih uz bitku. Mehanika bitke ostaje
+    ista. Pri zavrsetku bitke km2 dobitka napadaca uzimaju se iz podrucja
+    napada, a dobitka odbrane iz zaledja napadaca, od granice ka dubini;
+    celije menjaju drzavu koja ih drzi, ali ne i zvanicnu drzavu.
+
+- id: REQ-SW-104
+  name: Mir, kraj rata i konfederacija na mapi
+  status: In Review
+  refines: REQ-032
+  description: >
+    Prenos teritorije mirovnom odredbom crta se duz zajednicke granice dve
+    drzave; vracanje na stanje pre rata prvo vraca bas celije koje je rat
+    promenio. Celije prenete sporazumom su zvanicno priznate. Posle
+    sporazuma i po zavrsetku rata sve celije ciji drzalac i zvanicna drzava
+    vise nisu protivnici u aktivnom ratu postaju zvanicne i srafura nestaje.
+    Pri pretvaranju drzave u konfederaciju korisnik na mapi rasporedjuje nove
+    clanice unutar teritorije drzave istim alatom kao pri kreiranju.

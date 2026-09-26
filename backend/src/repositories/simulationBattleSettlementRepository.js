@@ -1,5 +1,7 @@
 import { all, run } from '../config/database.js';
 import { resolveTerritorySettlement, normalizeDefeatedFront } from '../combat/territoryPolicy.js';
+import { parseJson } from '../models/simulationMapModel.js';
+import { finalizeMapWarChanges, transferMapTerritory } from './simulationMapMutationRepository.js';
 
 async function applyTerritoryTransfer(gainingStateId, losingStateId, amount) {
   if (amount <= 0 || gainingStateId === null || losingStateId === null) {
@@ -51,6 +53,14 @@ async function settleBattle(battleRow, { completionReason, simulation, allowTerr
         : null;
 
   const transferredTerritory = await applyTerritoryTransfer(gainingStateId, losingStateId, settlement.amount);
+  if (transferredTerritory > 0) {
+    await transferMapTerritory({
+      simulationId: Number(battleRow.simulation_id),
+      fromStateId: Number(losingStateId),
+      toStateId: Number(gainingStateId),
+      preferredCells: parseJson(settlement.gainingRole === 'attacker' ? battleRow.map_target_cells : battleRow.map_backline_cells, [])
+    });
+  }
 
   await releaseBattleEngagements(Number(battleRow.id), simulation.turnNumber);
   await run(
@@ -101,7 +111,7 @@ async function settleWarBattles(warId, { completionReason, simulation }) {
   return battleRows.length;
 }
 
-async function completeWar(warId, { completionReason, simulation, exitReason }) {
+async function completeWar(warId, { completionReason, simulation, exitReason, finalizeMap = true }) {
   await settleWarBattles(warId, { completionReason: 'war_completed', simulation });
 
   await run(
@@ -132,6 +142,9 @@ async function completeWar(warId, { completionReason, simulation, exitReason }) 
     `,
     [completionReason, simulation.turnNumber, simulation.currentYear, simulation.currentMonth, warId]
   );
+
+  const [warRow] = await all('SELECT simulation_id FROM simulation_wars WHERE id = ?;', [warId]);
+  if (warRow && finalizeMap) await finalizeMapWarChanges(Number(warRow.simulation_id));
 }
 
 export { completeWar, releaseBattleEngagements, settleBattle, settleWarBattles };

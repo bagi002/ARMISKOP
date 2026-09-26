@@ -7,6 +7,7 @@ import {
   normalizeStateType,
   parsePositiveInteger
 } from './simulationStatePayload.js';
+import { normalizeAnchors, normalizeOptionalColor } from './simulationMapPayload.js';
 
 function normalizeCreateStatePayload(payload) {
   if (!payload || typeof payload !== 'object') {
@@ -24,7 +25,8 @@ function normalizeCreateStatePayload(payload) {
   return {
     name: normalizedName,
     type,
-    memberBudgets
+    memberBudgets,
+    color: normalizeOptionalColor(payload.color)
   };
 }
 
@@ -52,7 +54,12 @@ function normalizeUpdateStatePayload(payload) {
     name: normalizeStateName(payload.name),
     type,
     memberBudgets,
-    conversionMembers
+    conversionMembers: conversionMembers.map((member, index) => ({
+      ...member,
+      color: normalizeOptionalColor(payload.conversionMembers?.[index]?.color, 'Boja clanice')
+    })),
+    conversionMapAnchors: normalizeAnchors(payload.conversionMapAnchors),
+    color: normalizeOptionalColor(payload.color)
   };
 }
 

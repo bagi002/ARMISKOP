@@ -1,0 +1,149 @@
+/* Zajednicki okvir mape: more, kopno, granice, zum. */
+.map-frame {
+  position: relative;
+  width: 100%;
+  min-height: 420px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 50%, rgba(40, 96, 118, 0.35) 0%, rgba(12, 30, 40, 0) 70%),
+    linear-gradient(160deg, #123040 0%, #0b2130 55%, #07161f 100%);
+}
+
+.map-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: inherit;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+}
+
+.map-svg:active {
+  cursor: grabbing;
+}
+
+.map-sea {
+  fill: transparent;
+}
+
+.map-shelf {
+  fill: rgba(64, 140, 160, 0.16);
+  stroke: rgba(90, 170, 190, 0.14);
+  stroke-width: 34px;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+
+.map-coast-glow {
+  fill: none;
+  stroke: rgba(140, 210, 220, 0.28);
+  stroke-width: 10px;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.map-state-shape {
+  stroke: none;
+  transition: opacity 160ms ease, filter 160ms ease;
+}
+
+.map-state-shape.dimmed {
+  opacity: 0.32;
+  filter: saturate(0.5);
+}
+
+.map-hatch-shape {
+  pointer-events: none;
+}
+
+.map-state-border {
+  fill: none;
+  stroke: rgba(12, 18, 16, 0.78);
+  stroke-width: 1.2px;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+
+.map-coastline {
+  fill: none;
+  stroke: #0a1417;
+  stroke-width: 2px;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+
+.map-state-highlight {
+  fill: rgba(255, 255, 255, 0.12);
+  stroke: #ffffff;
+  stroke-width: 2.4px;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+
+.map-state-label {
+  font-family: var(--font-main);
+  font-weight: 600;
+  text-anchor: middle;
+  dominant-baseline: middle;
+  paint-order: stroke;
+  stroke-width: 2.5px;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+  letter-spacing: 0.03em;
+  transition: opacity 160ms ease;
+}
+
+.map-state-label.dimmed {
+  opacity: 0.35;
+}
+
+.map-zoom-controls {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.map-zoom-controls button {
+  width: 2.1rem;
+  height: 2.1rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: rgba(17, 22, 21, 0.88);
+  color: var(--text-primary);
+  font-size: 1.05rem;
+  cursor: pointer;
+}
+
+.map-zoom-controls button:hover {
+  background: var(--accent);
+}
+
+.map-frame-hint {
+  position: absolute;
+  left: 0.75rem;
+  bottom: 0.6rem;
+  margin: 0;
+  padding: 0.3rem 0.6rem;
+  border-radius: 8px;
+  background: rgba(10, 14, 13, 0.78);
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+  pointer-events: none;
+}
+
+.map-frame-loading {
+  display: grid;
+  place-items: center;
+  color: var(--text-secondary);
+}

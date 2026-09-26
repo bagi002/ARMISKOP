@@ -19,6 +19,7 @@ function normalizeStateRow(row) {
     territories: territoryKm2,
     isConfederation,
     isUnEntity,
+    color: row.color ?? null,
     type: isConfederation ? 'confederation' : 'standard',
     confederationId: null,
     confederationName: null,

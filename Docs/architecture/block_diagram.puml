@@ -654,4 +654,38 @@ component "Battle Overview + Keyboard Navigation (REQ-SW-098)" as BattleOverview
 CasualtyAllocator --> BalancedCasualtyPolicy : AIR/GROUND zajednicki limit i kvalitet
 BattleOverviewV2 --> CombatResolver : Isti predlog fronta, novi fondovi
 
+' ===== Teritorijalna mapa (REQ-031/032, REQ-SW-099..104) =====
+package "shared/map" {
+  component "Map Engine\n(kontinent, raspored, granice, podrucje bitke, prenos celija, boje)" as MapEngine
+}
+package "Frontend mapa" {
+  component "Map Layout Editor + Web Worker\n(prevlacenje, zamena, zakljucavanje, zelje, undo/redo)" as MapLayoutEditorBlock
+  component "Simulation Map Page\n(politicka mapa, srafura, legenda, Napravi mapu)" as SimulationMapPageBlock
+  component "Battle Map Placement\n(deo granice, sirina fronta, pregled podrucja)" as BattleMapPlacementBlock
+  component "Confederation Split Map\n(clanice unutar teritorije drzave)" as ConfederationSplitMapBlock
+}
+component "Simulation Map API\n(GET/POST /simulations/:id/map)" as MapApiBlock
+component "Simulation Map Service + Legacy Repository\n(backup VACUUM INTO, podrazumevani front, srafura aktivnih ratova)" as MapServiceBlock
+component "Map Mutation Repository\n(prenos celija, priznavanje posle mira/kraja rata)" as MapMutationBlock
+component "Battle Map Placement Repository\n(granica, rezervisane celije drugih bitaka)" as BattleMapPlacementRepoBlock
+
+CreateSimulationPage --> MapLayoutEditorBlock : Korak "Raspored drzava na mapi"
+MapLayoutEditorBlock --> MapEngine : Isti deterministicki raspored kao server
+SimulationMapPageBlock --> MapApiBlock : Ucitaj / napravi mapu
+SimulationMapPageBlock --> MapLayoutEditorBlock : Napravi mapu za postojecu simulaciju
+BattleMapPlacementBlock --> MapEngine : Pregled podrucja napada i zaledja
+ConfederationSplitMapBlock --> MapLayoutEditorBlock : Podela u rezimu subdivision
+Routes --> MapApiBlock
+MapApiBlock --> MapServiceBlock
+MapServiceBlock --> MapEngine
+MapServiceBlock --> DB : simulation_maps + boje drzava
+SimulationRepository --> MapEngine : Mapa u istoj transakciji sa drzavama
+BattleRepository --> BattleMapPlacementRepoBlock : Obavezan deo granice ako mapa postoji
+BattleMapPlacementRepoBlock --> MapEngine
+BattleSettlementRepository --> MapMutationBlock : Celije iz podrucja bitke (srafura)
+PeaceTerritoryRepository --> MapMutationBlock : Prenos duz granice / vracanje ratnih celija
+PeaceAgreementRepository --> MapMutationBlock : Priznavanje posle odredbi
+StateRepository --> MapEngine : Podela na clanice i boje
+MapMutationBlock --> DB
+
 @enduml

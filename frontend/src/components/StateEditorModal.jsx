@@ -4,8 +4,11 @@ import { resolveInitialConversionMembers, resolveInitialMemberBudgets } from '..
 import ConfederationGeneratedMembersEditor from './ConfederationGeneratedMembersEditor';
 import ConfederationMembersEditor from './ConfederationMembersEditor';
 import StateDebtSnapshot from './StateDebtSnapshot';
+import ConfederationSplitMap from './map/ConfederationSplitMap';
+import { memberLayoutKey } from '../utils/mapEngine.js';
 
 function StateEditorModal({
+  simulationId = null,
   isOpen,
   mode,
   initialDraft,
@@ -22,6 +25,12 @@ function StateEditorModal({
   const [type, setType] = useState(initialDraft.type ?? 'standard');
   const [memberBudgets, setMemberBudgets] = useState(() => resolveInitialMemberBudgets(initialDraft));
   const [conversionMembers, setConversionMembers] = useState(() => resolveInitialConversionMembers(initialDraft));
+  const [color, setColor] = useState(initialDraft.color ?? '');
+  const [splitLayout, setSplitLayout] = useState(null);
+  const splitMembers = useMemo(() => filterGeneratedMemberDrafts(conversionMembers).map((entry) => ({
+    name: entry.name.trim(),
+    territoryKm2: Number(entry.territoryKm2) || 0
+  })), [conversionMembers]);
   const serializedMemberBudgets = JSON.stringify(initialDraft.memberBudgets ?? []);
   const serializedConversionMembers = JSON.stringify(initialDraft.conversionMembers ?? []);
 
@@ -33,7 +42,9 @@ function StateEditorModal({
     setType(initialDraft.type ?? 'standard');
     setMemberBudgets(resolveInitialMemberBudgets(initialDraft));
     setConversionMembers(resolveInitialConversionMembers(initialDraft));
-  }, [initialDraft.name, initialDraft.type, isOpen, serializedMemberBudgets, serializedConversionMembers]);
+    setColor(initialDraft.color ?? '');
+    setSplitLayout(null);
+  }, [initialDraft.name, initialDraft.type, initialDraft.color, isOpen, serializedMemberBudgets, serializedConversionMembers]);
 
   const isExistingConfederation = useMemo(
     () => mode === 'edit' && initialDraft.type === 'confederation',
@@ -55,18 +66,21 @@ function StateEditorModal({
         stateId: Number(entry.stateId),
         contributionPercent: Number(entry.contributionPercent)
       }));
-    const normalizedConversionMembers = filterGeneratedMemberDrafts(conversionMembers).map((entry) => ({
+    const normalizedConversionMembers = filterGeneratedMemberDrafts(conversionMembers).map((entry, index) => ({
       name: entry.name.trim(),
       startingBudgetEur: Number(entry.startingBudgetEur),
       territoryKm2: Number(entry.territoryKm2),
-      contributionPercent: Number(entry.contributionPercent)
+      contributionPercent: Number(entry.contributionPercent),
+      color: splitLayout?.colors?.[memberLayoutKey(index)] ?? null
     }));
 
     onSubmit({
       name: name.trim(),
       type,
+      color: color || null,
       memberBudgets: usesExistingMembersEditor ? normalizedMembers : [],
-      conversionMembers: usesConversionEditor ? normalizedConversionMembers : []
+      conversionMembers: usesConversionEditor ? normalizedConversionMembers : [],
+      ...(usesConversionEditor && splitLayout ? { conversionMapAnchors: splitLayout.anchors } : {})
     });
   };
 
@@ -77,7 +91,7 @@ function StateEditorModal({
   return (
     <div className="modal-overlay" role="presentation" onClick={onClose}>
       <section
-        className="panel-card modal-card"
+        className={`panel-card modal-card ${usesConversionEditor ? 'modal-card-wide' : ''}`}
         role="dialog"
         aria-modal="true"
         aria-label={modalTitle}
@@ -119,6 +133,14 @@ function StateEditorModal({
                 <input type="text" value={isExistingConfederation ? 'Konfederacija' : 'Obicna drzava'} readOnly />
               </label>
             )}
+
+            <label className="state-color-field">
+              Boja na mapi
+              <span className="state-color-control">
+                <input type="color" value={color || '#6b8f71'} onChange={(event) => setColor(event.target.value)} />
+                <span className="muted-text">{color ? color : 'Automatski iz palete'}</span>
+              </span>
+            </label>
           </div>
 
           {mode === 'edit' ? <StateDebtSnapshot debtSummary={debtSummary} /> : null}
@@ -139,6 +161,16 @@ function StateEditorModal({
               description="Unesi clanice nove konfederacije. Cim popunis jednu clanicu, pojavice se sledeci prazan red."
               territoryTarget={initialDraft.territoryKm2 ?? 0}
               onChange={setConversionMembers}
+            />
+          ) : null}
+
+          {usesConversionEditor && simulationId ? (
+            <ConfederationSplitMap
+              simulationId={simulationId}
+              stateId={initialDraft.id}
+              baseColor={color || '#6b8f71'}
+              members={splitMembers}
+              onLayoutChange={setSplitLayout}
             />
           ) : null}
 

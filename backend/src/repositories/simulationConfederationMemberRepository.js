@@ -35,6 +35,7 @@ async function insertConfederationMembership(simulationId, confederationStateId,
 }
 
 async function insertGeneratedConfederationMemberStates(simulationId, confederationStateId, memberStates) {
+  const memberIds = [];
   for (const memberState of memberStates) {
     const insertResult = await run(
       `
@@ -43,12 +44,14 @@ async function insertGeneratedConfederationMemberStates(simulationId, confederat
           name,
           starting_budget,
           territories,
-          is_confederation
+          is_confederation,
+          color
         )
-        VALUES (?, ?, ?, ?, 0);
+        VALUES (?, ?, ?, ?, 0, ?);
       `,
-      [simulationId, memberState.name, memberState.startingBudgetEur, memberState.territoryKm2]
+      [simulationId, memberState.name, memberState.startingBudgetEur, memberState.territoryKm2, memberState.color ?? null]
     );
+    memberIds.push(Number(insertResult.lastID));
 
     await insertConfederationMembership(
       simulationId,
@@ -57,6 +60,7 @@ async function insertGeneratedConfederationMemberStates(simulationId, confederat
       memberState.contributionPercent
     );
   }
+  return memberIds;
 }
 
 export { ensureStateCanBecomeConfederation, insertGeneratedConfederationMemberStates };

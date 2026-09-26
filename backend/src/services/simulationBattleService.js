@@ -55,8 +55,20 @@ function normalizeBattlePayload(payloadValue) {
     backlineTerritory,
     attackerGroupIds: normalizeIdList(payload.attackerGroupIds, 'Jedinice napadaca'),
     defenderGroupIds: normalizeIdList(payload.defenderGroupIds, 'Jedinice odbrane'),
-    expectedVersion: parseOptionalPositiveInteger(payload.expectedVersion, 'Verzija rata')
+    expectedVersion: parseOptionalPositiveInteger(payload.expectedVersion, 'Verzija rata'),
+    mapPlacement: normalizeMapPlacement(payload.mapPlacement)
   };
+}
+
+function normalizeMapPlacement(value) {
+  if (value === undefined || value === null) return null;
+  const x = Number(value.x);
+  const y = Number(value.y);
+  if (!Number.isFinite(x) || !Number.isFinite(y)) {
+    throw validationError('Izabrani deo granice na mapi je neispravan.', 'invalid_battle_map_placement');
+  }
+  const widthFactor = Number(value.widthFactor);
+  return { x, y, widthFactor: Number.isFinite(widthFactor) ? widthFactor : null };
 }
 
 function normalizeReinforcementPayload(payloadValue) {

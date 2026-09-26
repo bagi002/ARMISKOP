@@ -9,6 +9,7 @@ const globalNavigationItems = [
 const simulationMenuItems = [
   { key: 'home', label: 'Pocetna simulacije', implemented: true, routeSuffix: '' },
   { key: 'states', label: 'Drzave u simulaciji', implemented: true, routeSuffix: '/states' },
+  { key: 'map', label: 'Mapa', implemented: true, routeSuffix: '/map' },
   { key: 'armies', label: 'Vojske', implemented: true, routeSuffix: '/armies' },
   { key: 'wars', label: 'Ratovi i bitke', implemented: true, routeSuffix: '/wars' },
   { key: 'market', label: 'Vojni market', implemented: true, routeSuffix: '/market' },

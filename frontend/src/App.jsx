@@ -5,6 +5,7 @@ import CreateSimulationPage from './pages/CreateSimulationPage';
 import SimulationsListPage from './pages/SimulationsListPage';
 import SimulationHomePage from './pages/SimulationHomePage';
 import SimulationStatesPage from './pages/SimulationStatesPage';
+import SimulationMapPage from './pages/SimulationMapPage';
 import SimulationMarketPage from './pages/SimulationMarketPage';
 import SimulationArmiesPage from './pages/SimulationArmiesPage';
 import SimulationArmyDetailsPage from './pages/SimulationArmyDetailsPage';
@@ -22,6 +23,7 @@ function App() {
         <Route path="/simulations/new" element={<CreateSimulationPage />} />
         <Route path="/simulations/:simulationId" element={<SimulationHomePage />} />
         <Route path="/simulations/:simulationId/states" element={<SimulationStatesPage />} />
+        <Route path="/simulations/:simulationId/map" element={<SimulationMapPage />} />
         <Route path="/simulations/:simulationId/armies" element={<SimulationArmiesPage />} />
         <Route path="/simulations/:simulationId/armies/:armyId" element={<SimulationArmyDetailsPage />} />
         <Route path="/simulations/:simulationId/market" element={<SimulationMarketPage />} />

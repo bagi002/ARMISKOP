@@ -54,3 +54,7 @@
 @import './responsive.css';
 
 @import './simulation-battle-workspace.css';
+@import './simulation-map.css';
+@import './simulation-map-view.css';
+@import './simulation-map-editor.css';
+@import './simulation-map-widgets.css';

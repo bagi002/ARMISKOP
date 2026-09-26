@@ -1,6 +1,67 @@
 import { run } from '../config/database.js';
+import { layoutKey } from '../../../shared/map/index.js';
 import { insertGeneratedConfederationMemberStates } from './simulationConfederationMemberRepository.js';
+import { createSimulationMapFromLayout } from './simulationMapBuildRepository.js';
 import { findSimulationById, listSimulations } from './simulationReadRepository.js';
+
+async function insertCreationStates(simulationId, states) {
+  const entries = [];
+
+  for (const [stateIndex, state] of states.entries()) {
+    const isConfederation = state.type === 'confederation' ? 1 : 0;
+    const stateInsert = await run(
+      `
+        INSERT INTO simulation_states (simulation_id, name, starting_budget, territories, is_confederation, color)
+        VALUES (?, ?, ?, ?, ?, ?);
+      `,
+      [simulationId, state.name, state.startingBudgetEur, state.territoryKm2, isConfederation, state.color ?? null]
+    );
+
+    if (state.type === 'confederation') {
+      const memberIds = await insertGeneratedConfederationMemberStates(simulationId, stateInsert.lastID, state.memberStates);
+      memberIds.forEach((stateId, memberIndex) => entries.push({
+        key: layoutKey(stateIndex, memberIndex),
+        stateId,
+        km2: state.memberStates[memberIndex].territoryKm2,
+        groupKey: layoutKey(stateIndex)
+      }));
+    } else {
+      entries.push({ key: layoutKey(stateIndex), stateId: Number(stateInsert.lastID), km2: state.territoryKm2, groupKey: null });
+    }
+  }
+
+  return entries;
+}
+
+async function insertUnOrganization(simulationId) {
+  const unStateInsertResult = await run(
+    `
+      INSERT INTO simulation_states (
+        simulation_id,
+        name,
+        starting_budget,
+        territories,
+        is_confederation,
+        is_un_entity
+      )
+      VALUES (?, 'UN', 0, 0, 0, 1);
+    `,
+    [simulationId]
+  );
+
+  await run(
+    `
+      INSERT INTO simulation_un_organizations (
+        simulation_id,
+        un_state_id,
+        treasury_budget,
+        next_resolution_number
+      )
+      VALUES (?, ?, 0, 1000);
+    `,
+    [simulationId, Number(unStateInsertResult.lastID)]
+  );
+}
 
 async function createSimulation(payload) {
   await run('BEGIN TRANSACTION;');
@@ -15,49 +76,12 @@ async function createSimulation(payload) {
     );
 
     const simulationId = simulationInsert.lastID;
+    const entries = await insertCreationStates(simulationId, payload.states);
+    await insertUnOrganization(simulationId);
 
-    for (const state of payload.states) {
-      const isConfederation = state.type === 'confederation' ? 1 : 0;
-      const stateInsert = await run(
-        `
-          INSERT INTO simulation_states (simulation_id, name, starting_budget, territories, is_confederation)
-          VALUES (?, ?, ?, ?, ?);
-        `,
-        [simulationId, state.name, state.startingBudgetEur, state.territoryKm2, isConfederation]
-      );
-
-      if (state.type === 'confederation') {
-        await insertGeneratedConfederationMemberStates(simulationId, stateInsert.lastID, state.memberStates);
-      }
+    if (payload.map) {
+      await createSimulationMapFromLayout({ simulationId, seed: payload.map.seed, anchors: payload.map.anchors, entries });
     }
-
-    const unStateInsertResult = await run(
-      `
-        INSERT INTO simulation_states (
-          simulation_id,
-          name,
-          starting_budget,
-          territories,
-          is_confederation,
-          is_un_entity
-        )
-        VALUES (?, 'UN', 0, 0, 0, 1);
-      `,
-      [simulationId]
-    );
-
-    await run(
-      `
-        INSERT INTO simulation_un_organizations (
-          simulation_id,
-          un_state_id,
-          treasury_budget,
-          next_resolution_number
-        )
-        VALUES (?, ?, 0, 1000);
-      `,
-      [simulationId, Number(unStateInsertResult.lastID)]
-    );
 
     await run('COMMIT;');
     return findSimulationById(simulationId);

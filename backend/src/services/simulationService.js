@@ -5,6 +5,7 @@ import {
   listSimulations
 } from '../repositories/simulationRepository.js';
 import { normalizeCreateSimulationStateDraft, parsePositiveInteger } from './simulationStatePayload.js';
+import { attachCreationColors, normalizeMapLayoutPayload } from './simulationMapPayload.js';
 
 function normalizeCreateSimulationPayload(payload) {
   if (!payload || typeof payload !== 'object') {
@@ -23,12 +24,13 @@ function normalizeCreateSimulationPayload(payload) {
     throw new Error('Potrebno je uneti bar jednu drzavu.');
   }
 
-  const normalizedStates = payload.states.map(normalizeCreateSimulationStateDraft);
+  const normalizedStates = attachCreationColors(payload.states, payload.states.map(normalizeCreateSimulationStateDraft));
 
   return {
     name: payload.name.trim(),
     startYear: payload.startYear,
-    states: normalizedStates
+    states: normalizedStates,
+    map: normalizeMapLayoutPayload(payload.map)
   };
 }
 

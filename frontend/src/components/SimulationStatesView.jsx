@@ -142,6 +142,7 @@ function SimulationStatesView({
       />
 
       <StateEditorModal
+        simulationId={simulation.hasMap ? simulationId : null}
         isOpen={Boolean(stateToEdit)}
         mode="edit"
         initialDraft={stateToEdit ? createEditStateDraft(stateToEdit) : createEmptyStateDraft()}

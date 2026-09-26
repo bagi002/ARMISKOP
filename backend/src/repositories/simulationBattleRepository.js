@@ -15,6 +15,8 @@ import {
   findUnEntityState
 } from './simulationBattleUnContingentRepository.js';
 import { listWarParticipantRows } from './simulationWarSharedRepository.js';
+import { resolveBattleMapPlacement } from './simulationBattleMapPlacementRepository.js';
+import { updateBattleMapPlacement } from './simulationMapRepository.js';
 import { ensureWarAllowsNewBattle } from './simulationWarCeasefireRepository.js';
 import { bumpWarVersion, loadActiveBattleContext, loadActiveWarContext, withTransaction } from './simulationWarWriteHelpers.js';
 
@@ -111,6 +113,7 @@ async function createSimulationBattle(simulationId, warId, payload) {
     }
 
     await validateTerritoryReservations(simulationId, payload, territorialActors);
+    const mapPlacement = await resolveBattleMapPlacement(simulationId, payload, territorialActors);
 
     const activeParticipantRows = participantRows.filter((participant) => participant.status === 'active');
     const unEntity = await findUnEntityState(simulationId);
@@ -138,6 +141,7 @@ async function createSimulationBattle(simulationId, warId, payload) {
     ensureSideStrength('Odbrambena strana', defenderPlan.strength);
 
     const battleId = await insertBattle(simulationId, warId, payload, leadingActors, territorialActors, simulation);
+    if (mapPlacement) await updateBattleMapPlacement(battleId, mapPlacement);
     await insertEngagements(simulationId, battleId, 'attacker', attackerPlan.engagements, simulation.turnNumber);
     await insertEngagements(simulationId, battleId, 'defender', defenderPlan.engagements, simulation.turnNumber);
     await run('UPDATE simulation_wars SET last_battle_turn_number = ? WHERE id = ?;', [simulation.turnNumber, warId]);

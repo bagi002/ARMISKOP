@@ -1,6 +1,7 @@
 import { summarizeSelection, validateSelection } from './battleForceSelectionUi.js';
 import { resolveParticipantById, resolveSideForcesForParticipant } from './battleParticipantUi.js';
 import { resolveConflictStep } from './battleWizardConflictUi.js';
+import { validateMapPlacement } from './battleMapPlacementUi.js';
 import {
   requiresTerritorialActor,
   resolveOpposingStateIds,
@@ -25,7 +26,9 @@ function createEmptyBattleDraft() {
     targetTerritory: '',
     backlineTerritory: '',
     attackerGroupIds: [],
-    defenderGroupIds: []
+    defenderGroupIds: [],
+    mapPlacement: null,
+    frontWidth: null
   };
 }
 
@@ -124,6 +127,12 @@ function validateTerritoryStep(draft, availabilityByStateId, sides) {
   return '';
 }
 
+function validateMapStep(map) {
+  if (!map) return '';
+  if (map.status === 'loading') return 'Mapa simulacije se jos ucitava.';
+  return map.status === 'ready' ? validateMapPlacement(map.preview) : '';
+}
+
 function validateForcesStep(draft, sides, forces) {
   const attackerForces = resolveSideForcesForParticipant(sides, forces, draft.attackerParticipantId);
   const defenderForces = resolveSideForcesForParticipant(sides, forces, draft.defenderParticipantId);
@@ -154,7 +163,7 @@ function validateBattleStep(stepNumber, draft, context) {
   }
 
   if (stepNumber === 2) {
-    return validateTerritoryStep(draft, context.availabilityByStateId, context.sides);
+    return validateTerritoryStep(draft, context.availabilityByStateId, context.sides) || validateMapStep(context.map);
   }
 
   if (stepNumber === 3) {

@@ -418,3 +418,26 @@
       Rat je doni oneke promjene  teritorije i odnosu na stanje pre rata to je moguce korigovati
       moguce su novcane reparacije i to u novcu kroz formu klredita kao da jedna drzava vraca kredit koji nije dalal (reparacija)
       NEka clanica prestaje biti clanica konfederacije ...
+
+- id: REQ-031
+  name: Teritorijalna mapa svijeta
+  status: In Review
+  description: >
+    Svaka simulacija ima teritorijalnu mapu svijeta koja vizualizuje teritorije drzava.
+    Mapa je jedan kontinent sastavljen od sitnih heksagonalnih celija fiksne velicine,
+    uvek potpuno popunjen drzavama, bez neutralne teritorije; velicina kontinenta je
+    zbir teritorija svih drzava. Pri kreiranju simulacije, nakon unosa drzava, korisnik
+    u posebnom koraku uredjuje raspored drzava na mapi uz dobar i pregledan UI/UX.
+    Svaka drzava ima svoju boju. Postoji kartica Mapa u meniju simulacije.
+    Mapa ne menja postojece mehanike (prihod, UN, bitke, mir) vec ih samo prikazuje.
+
+- id: REQ-032
+  name: Mapa u ratovima i bitkama
+  status: In Review
+  description: >
+    Bitka se moze voditi samo izmedju drzava koje granice na mapi. Pri kreiranju bitke
+    bira se deo granice na kojem se bitka vodi i na mapi se oznacava i moze korigovati
+    podrucje koje se napada. Promene teritorija tokom rata vide se na mapi srafirano,
+    kao nepriznate; po zavrsetku rata i mirovnim sporazumom postaju zvanicne granice.
+    Prenosi teritorije iz mirovnih sporazuma i podela drzave pri pretvaranju u
+    konfederaciju prikazuju se na mapi.

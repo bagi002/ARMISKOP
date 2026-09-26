@@ -28,7 +28,7 @@ async function getSimulationById(simulationId) {
 
   const stateRows = await all(
     `
-      SELECT id, simulation_id, name, starting_budget, territories, is_confederation
+      SELECT id, simulation_id, name, starting_budget, territories, is_confederation, color
       FROM simulation_states
       WHERE simulation_id = ? AND is_un_entity = 0
       ORDER BY id ASC;
@@ -101,17 +101,21 @@ async function getSimulationById(simulationId) {
   const states = enrichStatesWithConfederations(statesWithArmyStats, membershipRows);
   const unOrganization = await getSimulationUnSnapshot(simulationId);
   const marketBot = await getSimulationMarketBotSnapshot(simulationId);
+  const [mapRow] = await all('SELECT 1 AS present FROM simulation_maps WHERE simulation_id = ?;', [simulationId]);
 
-  return normalizeSimulationRow(
-    simulationRow,
-    states,
-    marketWeapons,
-    armies,
-    stateBudgetTransfers,
-    withdrawnMarketWeapons,
-    unOrganization,
-    marketBot
-  );
+  return {
+    ...normalizeSimulationRow(
+      simulationRow,
+      states,
+      marketWeapons,
+      armies,
+      stateBudgetTransfers,
+      withdrawnMarketWeapons,
+      unOrganization,
+      marketBot
+    ),
+    hasMap: Boolean(mapRow)
+  };
 }
 
 async function findSimulationById(simulationId) {

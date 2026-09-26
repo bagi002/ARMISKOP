@@ -19,6 +19,7 @@ function WarDetailModals({ detail, modal, isSaving, actions }) {
   if (modal.name === 'battle') {
     return (
       <BattleWizardModal
+        simulationId={detail.simulation.id}
         war={war}
         sides={sides}
         forces={forces}

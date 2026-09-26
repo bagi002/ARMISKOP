@@ -1,4 +1,6 @@
-import { run } from '../config/database.js';
+import { all, run } from '../config/database.js';
+import { pickPaletteColor, shadeColor } from '../../../shared/map/index.js';
+import { splitStateOnMap } from './simulationMapConfederationRepository.js';
 import {
   ensureStateCanBecomeConfederation,
   insertGeneratedConfederationMemberStates
@@ -43,7 +45,17 @@ async function convertStateToConfederation(simulationId, stateRow, payload) {
     [payload.name, simulationId, stateRow.id]
   );
 
-  await insertGeneratedConfederationMemberStates(simulationId, stateRow.id, payload.conversionMembers);
+  const members = payload.conversionMembers.map((member, index, list) => ({
+    ...member,
+    color: member.color ?? (stateRow.color ? shadeColor(stateRow.color, index, list.length) : null)
+  }));
+  const memberIds = await insertGeneratedConfederationMemberStates(simulationId, stateRow.id, members);
+  await splitStateOnMap({
+    simulationId,
+    stateId: Number(stateRow.id),
+    members: memberIds.map((memberId, index) => ({ stateId: memberId, km2: members[index].territoryKm2 })),
+    anchors: payload.conversionMapAnchors
+  });
 }
 
 async function createSimulationState(simulationId, payload) {
@@ -52,12 +64,14 @@ async function createSimulationState(simulationId, payload) {
 
   try {
     const isConfederation = payload.type === 'confederation' ? 1 : 0;
+    const usedColors = (await all('SELECT color FROM simulation_states WHERE simulation_id = ? AND color IS NOT NULL;', [simulationId]))
+      .map((row) => row.color);
     const insertResult = await run(
       `
-        INSERT INTO simulation_states (simulation_id, name, starting_budget, territories, is_confederation)
-        VALUES (?, ?, 0, 0, ?);
+        INSERT INTO simulation_states (simulation_id, name, starting_budget, territories, is_confederation, color)
+        VALUES (?, ?, 0, 0, ?, ?);
       `,
-      [simulationId, payload.name, isConfederation]
+      [simulationId, payload.name, isConfederation, payload.color ?? pickPaletteColor(usedColors, usedColors.length)]
     );
 
     if (payload.type === 'confederation') {
@@ -106,6 +120,10 @@ async function updateSimulationState(simulationId, stateId, payload) {
         `,
         [payload.name, simulationId, stateId]
       );
+    }
+
+    if (payload.color) {
+      await run('UPDATE simulation_states SET color = ? WHERE simulation_id = ? AND id = ?;', [payload.color, simulationId, stateId]);
     }
 
     if (currentType === 'confederation') {

@@ -3258,4 +3258,170 @@ class BattleNavigation
 SimulationBattleDetailView --> BattleOverview
 SimulationBattleDetailView --> BattleNavigation
 
+' ===== Teritorijalna mapa (REQ-031/032, REQ-SW-099..104) =====
+package "shared/map (deterministicki engine, klijent + server)" {
+  class MapLayoutEngine {
+    +buildMapLayout({seed, states, anchors, wishes, cache})
+    +buildSubdivisionLayout({grid, cells, states, anchors, seed})
+    +generateContinent({seed, landCellCount})
+    +computeStateLayout({domain, states, anchors, seed})
+    +computeAutoAnchors({domain, states, wishes, locked, seed})
+  }
+  class MapGeometryEngine {
+    +createHexGrid(cols, rows)
+    +createDomainContext(grid, cells)
+    +buildOwnerPaths(grid, cells, keyOfCell, smoothing)
+    +resolveLabelPoints(grid, cells, keyOfCell)
+  }
+  class BattleAreaEngine {
+    +computeBattleAreas({domain, holders, attackerStateId, defenderStateId, anchor, widthFactor, targetCellCount, backlineCellCount, reserved})
+    +clampFrontWidth(value)
+  }
+  class TransferCellsEngine {
+    +selectTransferLocals({domain, holders, fromStateId, toStateId, count, preferredLocals})
+    +resolveTransferCellCount()
+  }
+  class MapColors {
+    +MAP_PALETTE
+    +shadeColor(base, index, count)
+    +pickPaletteColor(used, order)
+    +resolveCreationColors(states)
+  }
+  MapLayoutEngine --> MapGeometryEngine
+  BattleAreaEngine --> MapGeometryEngine
+}
+
+class MapSchema {
+  +ensureMapSchema(run, all)
+  simulation_maps(seed, cell_km2, grid, land_cells, holders, officials, anchors, version)
+  simulation_states.color
+  simulation_battles.map_anchor_x/y, map_width_factor, map_target_cells, map_backline_cells
+}
+class SimulationMapModel {
+  +mapSimulationMapRow(row)
+  +createMapDomain(map)
+  +countCellsByState(map)
+}
+class SimulationMapStatePolicy {
+  +resolveStateColors(stateRows)
+  +mapStatesForMap(stateRows)
+}
+class SimulationMapRepository {
+  +findSimulationMap(simulationId)
+  +insertSimulationMap(map)
+  +saveMapOwnership(map)
+  +updateStateColor(stateId, color)
+  +updateBattleMapPlacement(battleId, placement)
+}
+class SimulationMapBuildRepository {
+  +createSimulationMapFromLayout({simulationId, seed, anchors, entries})
+}
+class SimulationMapMutationRepository {
+  +transferMapTerritory({simulationId, fromStateId, toStateId, preferredCells, preferWarChanges, anchor, recognized})
+  +finalizeMapWarChanges(simulationId)
+}
+class SimulationBattleMapPlacementRepository {
+  +resolveBattleMapPlacement(simulationId, payload, territorialActors)
+  +listReservedBattleLocals(simulationId, domain)
+  +computePlacement(...)
+}
+class SimulationMapLegacyRepository {
+  +createMapForExistingSimulation(simulationId, {seed, anchors, colors})
+}
+class SimulationMapConfederationRepository {
+  +splitStateOnMap({simulationId, stateId, members, anchors})
+}
+class SimulationMapReadRepository {
+  +listMapStateRows(simulationId)
+  +listActiveMapBattleRows(simulationId)
+  +mapBattleRow(row)
+}
+class SimulationMapService {
+  +getSimulationMapRecord(simulationId)
+  +createSimulationMapRecord(simulationId, payload)
+}
+class SimulationMapController {
+  +getSimulationMap(req, res)
+  +createSimulationMap(req, res)
+}
+SimulationMapController --> SimulationMapService
+SimulationMapService --> SimulationMapReadRepository
+SimulationMapService --> SimulationMapLegacyRepository
+SimulationMapService --> SimulationMapStatePolicy
+SimulationMapLegacyRepository --> SimulationMapBuildRepository
+SimulationMapLegacyRepository --> BattleAreaEngine
+SimulationMapBuildRepository --> MapLayoutEngine
+SimulationMapBuildRepository --> SimulationMapRepository
+SimulationMapMutationRepository --> TransferCellsEngine
+SimulationMapMutationRepository --> BattleAreaEngine
+SimulationMapMutationRepository --> SimulationMapRepository
+SimulationBattleMapPlacementRepository --> BattleAreaEngine
+SimulationMapConfederationRepository --> MapLayoutEngine
+SimulationMapRepository --> SimulationMapModel
+SimulationMapRepository --> MapSchema
+SimulationRepository --> SimulationMapBuildRepository
+SimulationStateRepository --> SimulationMapConfederationRepository
+SimulationStateRepository --> MapColors
+SimulationBattleRepository --> SimulationBattleMapPlacementRepository
+SimulationBattleSettlementRepository --> SimulationMapMutationRepository
+
+package "frontend map" {
+  class MapLayoutWorker
+  class useMapLayoutWorker {
+    latest request wins (requestKey)
+  }
+  class useMapLayoutEditor {
+    state: seed, anchors, locked, wishes, colors
+    +actions: drag, swap, lock, wish, color, autoLayout, newShape, undo, redo
+  }
+  class useMapViewport {
+    +zoomIn() +zoomOut() +fit() +clientToSvg()
+  }
+  class MapLayoutEditor
+  class MapLayoutPanel
+  class MapLayoutMarkers
+  class MapLayoutToolbar
+  class MapSvgFrame
+  class MapPoliticalLayer
+  class MapLegend
+  class SimulationMapView {
+    mode: states | confederations
+  }
+  class SimulationMapPage
+  class LegacyMapCreator
+  class BattleMapPlacement
+  class useBattleWizardMap
+  class BattleMapPlacementUi {
+    +buildBattleMapContext(record)
+    +computeBattlePlacementPreview(context, request)
+    +validateMapPlacement(preview)
+  }
+  class ConfederationSplitMap
+  class CreationStepper
+}
+useMapLayoutWorker --> MapLayoutWorker
+MapLayoutWorker --> MapLayoutEngine
+useMapLayoutEditor --> useMapLayoutWorker
+MapLayoutEditor --> useMapViewport
+MapLayoutEditor --> MapLayoutToolbar
+MapLayoutEditor --> MapLayoutMarkers
+MapLayoutEditor --> MapLayoutPanel
+MapLayoutEditor --> MapSvgFrame
+MapLayoutEditor --> MapPoliticalLayer
+CreateSimulationPage --> CreationStepper
+CreateSimulationPage --> useMapLayoutEditor
+CreateSimulationPage --> MapLayoutEditor
+SimulationSidebar --> SimulationMapPage : Mapa
+SimulationMapPage --> SimulationMapView
+SimulationMapPage --> LegacyMapCreator
+LegacyMapCreator --> MapLayoutEditor
+SimulationMapView --> MapPoliticalLayer
+SimulationMapView --> MapLegend
+BattleWizardModal --> useBattleWizardMap
+useBattleWizardMap --> BattleMapPlacementUi
+BattleMapPlacementUi --> BattleAreaEngine
+BattleWizardTerritoryStep --> BattleMapPlacement
+StateEditorModal --> ConfederationSplitMap
+ConfederationSplitMap --> MapLayoutEditor
+
 @enduml

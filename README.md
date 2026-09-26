@@ -418,9 +418,32 @@ Opsezi parametara pri rucnom kreiranju naoruzanja (cena nema nezavisan opseg):
 - API endpoint-i za UN clanstvo, UN rezolucije, transfere ka UN, MMF kredite i kreiranje UN vojske
 - CORS podrska za localhost i LAN razvojne adrese (npr. `172.16.x.x`)
 
+## Teritorijalna mapa svijeta (REQ-031/032, REQ-SW-099..104)
+Mapa je samo vizualizacija: km2 drzava ostaju osnova za prihod, UN, rangiranja i bitke.
+- Jedan kontinent od heksagonalnih celija od 100 km2; velicina je zbir teritorija svih drzava, bez neutralne zemlje.
+- Kreiranje simulacije ima 3 koraka: "Podaci i drzave", "Raspored drzava na mapi" i "Pregled".
+  U koraku rasporeda:
+  - prevuci oznaku drzave i granice se odmah preracunavaju;
+  - spusti oznaku na drugu drzavu da zamene mesta;
+  - zakljucaj polozaj drzave (katanac);
+  - izaberi sa kim drzava mora graniciti; neispunjene granice su oznacene narandzasto i isprekidanom linijom na mapi;
+  - koristi "Automatski raspored", "Novi oblik kontinenta", Ponisti/Ponovi (Ctrl+Z / Ctrl+Y), zum tockicem, pomeranje i "prikazi sve";
+  - biraj boju drzave; boja konfederacije daje nijanse clanicama.
+- Meni simulacije ima karticu "Mapa": politicka mapa, prekidac Drzave/Konfederacije i legenda sa isticanjem.
+  Teritorija promenjena u ratu je srafirana (boja drzave koja je drzi, pruge zvanicne drzave) dok je mir ili kraj rata ne priznaju.
+- Stara simulacija bez mape: "Mapa" nudi "Napravi mapu" istim alatom. Pre upisa se pravi backup
+  `backend/data/backups/before-map-simulation-<id>-<vreme>.sqlite`. Aktivne bitke dobijaju podrazumevani deo granice.
+- Bitka u simulaciji sa mapom moguca je samo izmedju drzava koje se granice. U koraku "Teritorija" klikni na deo granice
+  i podesi sirinu fronta; crveno je podrucje napada, plavo zaledje, sivo srafirano zauzeto drugim bitkama.
+- Mirovni prenos teritorije ide duz zajednicke granice, a vracanje na stanje pre rata vraca bas celije koje je rat promenio.
+- Pretvaranje drzave u konfederaciju (izmena drzave) prikazuje raspored clanica unutar teritorije drzave.
+- Nova drzava ima 0 km2 i nije na mapi; UN nema teritoriju.
+- Deterministicki engine je u `shared/map/` i koriste ga i backend i frontend (Web Worker), pa pregled uvek odgovara upisu.
+
 ## Struktura repozitorijuma
 - `frontend/` - React SPA (Vite)
 - `backend/` - Express API + SQLite sloj
+- `shared/map/` - zajednicki deterministicki engine teritorijalne mape (backend + frontend)
 - `Docs/requirements/` - high-level i softverski requirements
 - `Docs/architecture/` - block, runtime i class dijagrami (PUML)
 - `Automation/` - alati za dokumentaciju (AI ne menja)
@@ -491,6 +514,10 @@ Konkretan rezultat i backup status dokumentovani su u
 
   Bez odobrenja API vraca 409 `battle_round_approval_required`; ako se stanje bitke promenilo posle
   predloga vraca 409 `battle_round_stale`, a nevalidna korekcija 400 bez ikakve promene.
+- `GET /api/simulations/:simulationId/map` - mapa simulacije (`map` je `null` ako ne postoji), drzave sa bojama i podrucja aktivnih bitaka
+- `POST /api/simulations/:simulationId/map` - "Napravi mapu" za postojecu simulaciju: `{ seed, anchors, colors }`; pravi backup baze, 409 `map_exists` ako mapa vec postoji
+- `POST /api/simulations` prima opciono `map: { seed, anchors }` i `color` po drzavi/clanici; bitka u simulaciji sa mapom zahteva
+  `mapPlacement: { x, y, widthFactor }` (greske `battle_map_placement_required`, `battle_states_not_bordering`, `battle_border_reserved`)
 - `GET /api/simulations/:simulationId/wars` - pregled ratova, metrika i aktera dostupnih za novi rat
 - `POST /api/simulations/:simulationId/wars` - atomsko kreiranje rata i pocetnih ucesnika na obe strane
 - `GET /api/simulations/:simulationId/wars/:warId` - detalj rata: strane, bitke, sporazumi, hronologija i raspolozive snage

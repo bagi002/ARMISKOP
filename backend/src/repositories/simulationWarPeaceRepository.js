@@ -3,6 +3,7 @@ import { resolveWarCompletionAfterExits } from '../combat/warLifecyclePolicy.js'
 import { conflictError, validationError } from '../services/warErrors.js';
 import { completeWar } from './simulationBattleSettlementRepository.js';
 import { applyPeaceClauses } from './simulationWarPeaceClauseRepository.js';
+import { finalizeMapWarChanges } from './simulationMapMutationRepository.js';
 import { listWarParticipantRows } from './simulationWarSharedRepository.js';
 import {
   insertPeaceAgreement,
@@ -91,7 +92,7 @@ async function createPeaceAgreement(simulationId, warId, payload) {
     }
 
     if (endsWar) {
-      await completeWar(warId, { completionReason: 'peace', simulation, exitReason: 'war_completed' });
+      await completeWar(warId, { completionReason: 'peace', simulation, exitReason: 'war_completed', finalizeMap: false });
     }
 
     await applyPeaceClauses(
@@ -105,6 +106,7 @@ async function createPeaceAgreement(simulationId, warId, payload) {
       },
       payload.clauses
     );
+    await finalizeMapWarChanges(simulationId);
 
     if (!endsWar) await run('UPDATE simulation_wars SET version = version + 1 WHERE id = ?;', [warId]);
 

@@ -10,7 +10,8 @@ function normalizeGeneratedMemberPayload(memberDraft) {
     name: memberDraft.name?.trim(),
     startingBudgetEur: Number(memberDraft.startingBudgetEur),
     territoryKm2: Number(memberDraft.territoryKm2),
-    contributionPercent: Number(memberDraft.contributionPercent)
+    contributionPercent: Number(memberDraft.contributionPercent),
+    ...(memberDraft.color ? { color: memberDraft.color } : {})
   };
 }
 
@@ -19,7 +20,8 @@ function normalizeCreateSimulationStatePayload(stateDraft) {
   const normalizedState = {
     name: stateDraft.name?.trim(),
     type,
-    startingBudgetEur: Number(stateDraft.startingBudgetEur)
+    startingBudgetEur: Number(stateDraft.startingBudgetEur),
+    ...(stateDraft.color ? { color: stateDraft.color } : {})
   };
 
   if (type === 'confederation') {
@@ -39,7 +41,8 @@ function normalizeCreateSimulationPayload(payload) {
   return {
     name: payload.name?.trim(),
     startYear: Number(payload.startYear),
-    states: payload.states.map(normalizeCreateSimulationStatePayload)
+    states: payload.states.map(normalizeCreateSimulationStatePayload),
+    ...(payload.map ? { map: { seed: payload.map.seed, anchors: payload.map.anchors } } : {})
   };
 }
 
@@ -47,7 +50,8 @@ function normalizeSimulationStatePayload(stateDraft) {
   return {
     name: stateDraft.name?.trim(),
     type: stateDraft.type,
-    memberBudgets: (stateDraft.memberBudgets ?? []).map(normalizeConfederationMemberPayload)
+    memberBudgets: (stateDraft.memberBudgets ?? []).map(normalizeConfederationMemberPayload),
+    ...(stateDraft.color ? { color: stateDraft.color } : {})
   };
 }
 
@@ -56,7 +60,9 @@ function normalizeSimulationStateUpdatePayload(stateDraft) {
     name: stateDraft.name?.trim(),
     type: stateDraft.type,
     memberBudgets: (stateDraft.memberBudgets ?? []).map(normalizeConfederationMemberPayload),
-    conversionMembers: (stateDraft.conversionMembers ?? []).map(normalizeGeneratedMemberPayload)
+    conversionMembers: (stateDraft.conversionMembers ?? []).map(normalizeGeneratedMemberPayload),
+    ...(stateDraft.conversionMapAnchors ? { conversionMapAnchors: stateDraft.conversionMapAnchors } : {}),
+    ...(stateDraft.color ? { color: stateDraft.color } : {})
   };
 }
 

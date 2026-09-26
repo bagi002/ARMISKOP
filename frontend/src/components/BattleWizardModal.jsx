@@ -5,7 +5,9 @@ import BattleWizardReviewStep from './BattleWizardReviewStep';
 import BattleWizardSteps from './BattleWizardSteps';
 import BattleWizardTerritoryStep from './BattleWizardTerritoryStep';
 import WarModalShell from './WarModalShell';
+import useBattleWizardMap from '../hooks/useBattleWizardMap';
 import { summarizeSelection } from '../utils/battleForceSelectionUi';
+import { buildBattleSubmitPayload } from '../utils/battleWizardPayloadUi';
 import {
   battleWizardSteps,
   createEmptyBattleDraft,
@@ -18,6 +20,7 @@ import {
 } from '../utils/battleWizardUi';
 
 function BattleWizardModal({
+  simulationId,
   war,
   sides,
   forces,
@@ -38,7 +41,8 @@ function BattleWizardModal({
     () => new Map(territoryAvailability.map((entry) => [entry.stateId, entry])),
     [territoryAvailability]
   );
-  const context = { sides, forces, availabilityByStateId };
+  const battleMap = useBattleWizardMap({ simulationId, sides, draft });
+  const context = { sides, forces, availabilityByStateId, map: battleMap };
 
   useEffect(() => {
     const conflictStep = resolveConflictStep(conflictCode);
@@ -91,17 +95,7 @@ function BattleWizardModal({
       }
     }
 
-    onSubmit({
-      name: draft.name.trim(),
-      attackerParticipantId: Number(draft.attackerParticipantId),
-      defenderParticipantId: Number(draft.defenderParticipantId),
-      attackerTerritorialStateId: resolveTerritorialStateId(sides, draft, 'attacker'),
-      defenderTerritorialStateId: resolveTerritorialStateId(sides, draft, 'defender'),
-      targetTerritory: Number(draft.targetTerritory),
-      backlineTerritory: Number(draft.backlineTerritory),
-      attackerGroupIds: draft.attackerGroupIds,
-      defenderGroupIds: draft.defenderGroupIds
-    });
+    onSubmit(buildBattleSubmitPayload(draft, sides, battleMap.status === 'ready'));
   };
 
   return (
@@ -135,6 +129,7 @@ function BattleWizardModal({
             onChange={updateDraft}
             attackerAvailability={availabilityByStateId.get(resolveTerritorialStateId(sides, draft, 'attacker'))}
             defenderAvailability={availabilityByStateId.get(resolveTerritorialStateId(sides, draft, 'defender'))}
+            battleMap={battleMap}
             isBusy={isSaving}
           />
         ) : null}

@@ -1206,4 +1206,42 @@ CombatResolver -> BalancedCasualtyPolicy: Zajednicki limit, odnos ostvarenog pri
 BalancedCasualtyPolicy --> CombatResolver: Gubici + izuzetak jednog cilja
 CombatResolver -> TerritoryFrontPolicy: Prezivela manevarska snaga i poraz; prenos ostaje po SW-088
 
+== Teritorijalna mapa (REQ-031/032, REQ-SW-099..104) ==
+participant "Map Layout Worker" as MapWorker
+participant "Map Engine (shared)" as MapEngine
+participant "Simulation Map Service" as MapService
+participant "Map Mutation Repository" as MapMutation
+participant "Battle Map Placement Repository" as BattleMapPlacement
+User -> CreatePage: Unosi drzave, klik Dalje
+CreatePage -> MapWorker: seed + drzave (km2, grupa) + polozaji + zelje
+MapWorker -> MapEngine: buildMapLayout (kontinent tacne velicine, raspored, granice)
+MapWorker --> CreatePage: Putanje drzava, oznake, susedi (najnoviji zahtev pobedjuje)
+User -> CreatePage: Prevlaci / menja mesta / zakljucava / bira susede / boje / undo
+CreatePage -> Backend: POST /simulations {states + boje, map: {seed, anchors}}
+Backend -> MapEngine: Isti raspored iz seed-a i polozaja
+Backend -> DB: Drzave + simulation_maps u jednoj transakciji
+User -> Router: Otvara /simulations/:id/map
+Router -> Backend: GET /simulations/:id/map
+Backend -> MapService: Mapa, drzave (boje), aktivne bitke
+MapService --> User: Politicka mapa, srafura ratnih promena, legenda
+alt Simulacija bez mape
+  User -> Backend: POST /simulations/:id/map {seed, anchors, colors}
+  MapService -> DB: VACUUM INTO rezervna kopija
+  MapService -> MapEngine: Raspored od trenutnih teritorija
+  MapService -> DB: Mapa, srafura aktivnih ratova, podrazumevani front aktivnih bitaka
+end
+User -> Backend: Nova bitka (korak Teritorija: klik na granicu + sirina fronta)
+note over User: Wizard racuna isti pregled podrucja (computeBattleAreas) i blokira bitku bez zajednicke granice.
+BattleRepository -> BattleMapPlacement: resolveBattleMapPlacement (granica, rezervisane celije)
+BattleMapPlacement -> DB: map_target_cells, map_backline_cells
+BattleSettlementRepository -> MapMutation: transferMapTerritory (celije iz podrucja, od granice)
+MapMutation -> DB: Menja drzaoca, zvanicna drzava ostaje (srafura)
+PeaceTerritoryRepository -> MapMutation: Prenos duz granice / vracanje ratnih celija (priznato)
+PeaceAgreementRepository -> MapMutation: finalizeMapWarChanges posle odredbi
+MapMutation -> DB: Zvanicna = drzalac kada par vise nije u aktivnom ratu
+User -> StateModal: Pretvori u konfederaciju + raspored clanica na mapi
+StateModal -> MapWorker: buildSubdivisionLayout (celije drzave)
+StateModal -> Backend: conversionMapAnchors + boje clanica
+Backend -> MapEngine: Ista podela celija na clanice
+
 @enduml

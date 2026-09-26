@@ -1,4 +1,5 @@
 import { resolveFrontScalePercent } from '../utils/simulationBattleUi';
+import BattleMapPlacement from './map/BattleMapPlacement';
 
 function TerritoryBudget({ label, availability, requested }) {
   if (!availability) {
@@ -62,7 +63,7 @@ function FrontScalePreview({ targetTerritory, backlineTerritory }) {
   );
 }
 
-function BattleWizardTerritoryStep({ draft, onChange, attackerAvailability, defenderAvailability, isBusy }) {
+function BattleWizardTerritoryStep({ draft, onChange, attackerAvailability, defenderAvailability, battleMap, isBusy }) {
   const targetTerritory = Number(draft.targetTerritory) || 0;
   const backlineTerritory = Number(draft.backlineTerritory) || 0;
 
@@ -106,6 +107,21 @@ function BattleWizardTerritoryStep({ draft, onChange, attackerAvailability, defe
       </div>
 
       <FrontScalePreview targetTerritory={targetTerritory} backlineTerritory={backlineTerritory} />
+
+      {battleMap?.status === 'loading' ? <p className="muted-text">Ucitavanje mape...</p> : null}
+      {battleMap?.status === 'ready' ? (
+        <BattleMapPlacement
+          record={battleMap.record}
+          context={battleMap.context}
+          preview={battleMap.preview}
+          attackerStateId={battleMap.attackerStateId}
+          defenderStateId={battleMap.defenderStateId}
+          frontWidth={draft.frontWidth}
+          onPlace={(mapPlacement) => onChange({ mapPlacement })}
+          onWidthChange={(frontWidth) => onChange({ frontWidth })}
+          isBusy={isBusy}
+        />
+      ) : null}
     </div>
   );
 }

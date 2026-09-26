@@ -1,0 +1,197 @@
+/* Alat "Raspored drzava na mapi". */
+.map-layout-editor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 1rem;
+  outline: none;
+}
+
+.map-layout-main {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-width: 0;
+}
+
+.map-layout-frame {
+  height: min(66vh, 680px);
+}
+
+.map-layout-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.map-toolbar-group {
+  display: inline-flex;
+  gap: 0.4rem;
+}
+
+.map-toolbar-status {
+  margin-left: auto;
+  color: var(--success);
+  font-size: 0.85rem;
+}
+
+.map-toolbar-status.busy {
+  color: var(--text-secondary);
+}
+
+.map-toolbar-status.busy::before {
+  content: '';
+  display: inline-block;
+  width: 0.7rem;
+  height: 0.7rem;
+  margin-right: 0.4rem;
+  border: 2px solid var(--text-secondary);
+  border-top-color: transparent;
+  border-radius: 50%;
+  vertical-align: -1px;
+  animation: map-spin 0.8s linear infinite;
+}
+
+@keyframes map-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.map-marker {
+  cursor: grab;
+}
+
+.map-marker.locked {
+  cursor: pointer;
+}
+
+.map-marker.dragging {
+  cursor: grabbing;
+}
+
+.map-marker-halo {
+  fill: rgba(10, 14, 13, 0.75);
+  stroke: #ffffff;
+  stroke-width: 1.5px;
+  vector-effect: non-scaling-stroke;
+}
+
+.map-marker-dot {
+  stroke: rgba(0, 0, 0, 0.5);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+}
+
+.map-marker.highlighted .map-marker-halo,
+.map-marker.dragging .map-marker-halo {
+  stroke: #ffd36e;
+  stroke-width: 2.5px;
+}
+
+.map-marker.locked .map-marker-halo {
+  stroke-dasharray: 3 2;
+}
+
+.map-marker-swap-ring {
+  fill: rgba(255, 211, 110, 0.18);
+  stroke: #ffd36e;
+  stroke-width: 2px;
+  stroke-dasharray: 4 3;
+  vector-effect: non-scaling-stroke;
+}
+
+.map-marker-lock {
+  text-anchor: middle;
+  pointer-events: none;
+}
+
+.map-wish-line {
+  stroke: #ff9b6e;
+  stroke-width: 2px;
+  stroke-dasharray: 6 4;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+
+.map-layout-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  max-height: min(74vh, 760px);
+  padding: 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--bg-secondary);
+  overflow-y: auto;
+}
+
+.map-panel-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.map-panel-header h3 {
+  margin: 0;
+}
+
+.map-panel-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.map-panel-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  padding: 0.5rem 0.55rem;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: var(--bg-tertiary);
+  transition: border-color 120ms ease, background 120ms ease;
+}
+
+.map-panel-row.highlighted {
+  border-color: #ffd36e;
+  background: #273830;
+}
+
+.map-panel-row.nested {
+  margin-left: 0.8rem;
+}
+
+.map-panel-row-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.map-panel-row-title {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.map-panel-row-title strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.map-panel-group {
+  padding: 0.45rem;
+  border: 1px dashed var(--border);
+  border-radius: 12px;
+}
+
+.map-panel-group-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.4rem;
+}

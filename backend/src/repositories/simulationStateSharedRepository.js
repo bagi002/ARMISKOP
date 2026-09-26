@@ -22,7 +22,7 @@ async function ensureSimulationExists(simulationId) {
 async function getStateInSimulation(simulationId, stateId) {
   const [stateRow] = await all(
     `
-      SELECT id, simulation_id, name, starting_budget, territories, is_confederation
+      SELECT id, simulation_id, name, starting_budget, territories, is_confederation, color
       FROM simulation_states
       WHERE simulation_id = ? AND id = ? AND is_un_entity = 0;
     `,

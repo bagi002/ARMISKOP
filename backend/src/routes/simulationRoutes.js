@@ -36,6 +36,7 @@ import {
 import { listWeaponModernizationPresets } from '../controllers/simulationWeaponModernizationPresetController.js';
 import { createStateBudgetTransfer } from '../controllers/simulationStateBudgetTransferController.js';
 import { createState, deleteState, updateState } from '../controllers/simulationStateController.js';
+import { createSimulationMap, getSimulationMap } from '../controllers/simulationMapController.js';
 import {
   closeUnMembershipRequestController,
   closeUnResolutionController,
@@ -71,6 +72,8 @@ simulationRoutes.post('/', createSimulation);
 simulationRoutes.delete('/:simulationId', deleteSimulation);
 simulationRoutes.get('/:simulationId/next-turn/battle-preview', getNextTurnBattlePreview);
 simulationRoutes.post('/:simulationId/next-turn', executeNextTurn);
+simulationRoutes.get('/:simulationId/map', getSimulationMap);
+simulationRoutes.post('/:simulationId/map', createSimulationMap);
 simulationRoutes.post('/:simulationId/states', createState);
 simulationRoutes.patch('/:simulationId/states/:stateId', updateState);
 simulationRoutes.delete('/:simulationId/states/:stateId', deleteState);

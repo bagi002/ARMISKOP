@@ -70,8 +70,18 @@ function normalizeTerritoryClause(clause) {
       clause.toTerritorialStateId,
       'Teritorijalni nosilac primaoca'
     ),
-    amountKm2: parsePositiveInteger(clause.amountKm2, 'Kolicina teritorije')
+    amountKm2: parsePositiveInteger(clause.amountKm2, 'Kolicina teritorije'),
+    mapAnchor: parseOptionalMapAnchor(clause.mapAnchor)
   };
+}
+
+function parseOptionalMapAnchor(anchor) {
+  if (!anchor || typeof anchor !== 'object') return null;
+  const x = Number(anchor.x);
+  const y = Number(anchor.y);
+  if (!Number.isFinite(x) || !Number.isFinite(y)) return null;
+  const widthFactor = Number(anchor.widthFactor);
+  return { x, y, widthFactor: Number.isFinite(widthFactor) ? widthFactor : null };
 }
 
 function normalizeReparationClause(clause) {

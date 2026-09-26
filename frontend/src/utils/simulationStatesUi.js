@@ -25,6 +25,8 @@ function createEmptyStateDraft() {
 
 function createEditStateDraft(state) {
   return {
+    id: state.id,
+    color: state.color ?? '',
     name: state.name,
     territoryKm2: state.territoryKm2,
     type: state.isConfederation ? 'confederation' : 'standard',
