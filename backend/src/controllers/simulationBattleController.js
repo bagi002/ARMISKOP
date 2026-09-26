@@ -2,7 +2,8 @@ import {
   addBattleReinforcementRecords,
   concludeBattleRecord,
   createBattleRecord,
-  getBattleDetailRecord
+  getBattleDetailRecord,
+  withdrawBattleUnitRecords
 } from '../services/simulationBattleService.js';
 import { resolveWarErrorResponse } from '../services/warErrors.js';
 
@@ -39,10 +40,21 @@ async function addBattleReinforcements(request, response) {
   );
 }
 
+async function withdrawBattleUnits(request, response) {
+  await respondWith(response, 200, () =>
+    withdrawBattleUnitRecords(
+      request.params.simulationId,
+      request.params.warId,
+      request.params.battleId,
+      request.body
+    )
+  );
+}
+
 async function concludeBattle(request, response) {
   await respondWith(response, 200, () =>
     concludeBattleRecord(request.params.simulationId, request.params.warId, request.params.battleId, request.body)
   );
 }
 
-export { addBattleReinforcements, concludeBattle, createBattle, getBattleDetail };
+export { addBattleReinforcements, concludeBattle, createBattle, getBattleDetail, withdrawBattleUnits };

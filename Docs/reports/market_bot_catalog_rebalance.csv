@@ -1,0 +1,283 @@
+"category","familyKey","versionIndex","name","year","oldAttack","attack","oldDefense","defense","oldHealth","health","oldPrice","price"
+"armored_vehicles","afv_btr40",0,"BTR-40",1950,19,15,24,19,64,50,2440,1920
+"armored_vehicles","afv_btr40",1,"BTR-40A",1951,27,15,35,20,88,52,3450,1980
+"armored_vehicles","afv_btr40",2,"BTR-40B",1956,36,17,45,22,114,58,4500,2210
+"armored_vehicles","afv_btr152",0,"BTR-152V",1955,19,16,25,21,64,54,2470,2080
+"armored_vehicles","afv_btr152",1,"BTR-152V1",1956,28,17,35,22,90,58,3520,2210
+"armored_vehicles","afv_btr152",2,"BTR-152K",1959,36,18,45,23,114,62,4500,2340
+"armored_vehicles","afv_btr50",0,"BTR-50P",1954,20,16,25,21,66,56,2540,2110
+"armored_vehicles","afv_btr50",1,"BTR-50PK",1958,28,18,36,23,92,62,3580,2340
+"armored_vehicles","afv_btr50",2,"BTR-50PU",1961,36,19,46,25,118,66,4590,2500
+"armored_vehicles","afv_brimob",0,"BRDM-1",1959,20,17,25,22,64,58,2510,2210
+"armored_vehicles","afv_brimob",1,"BRDM-2",1966,36,20,45,25,114,66,4500,2540
+"armored_vehicles","afv_btr60_80",0,"BTR-60PB",1967,21,20,26,26,66,66,2610,2570
+"armored_vehicles","afv_btr60_80",1,"TAB-71",1970,26,22,33,27,82,70,3260,2740
+"armored_vehicles","afv_btr60_80",2,"BTR-80",1986,32,27,40,33,100,84,3980,3330
+"armored_vehicles","afv_btr60_80",3,"BTR-82A",2013,37,34,47,43,116,108,4630,4270
+"armored_vehicles","afv_m113",0,"M113A1",1964,20,19,26,25,68,66,2600,2500
+"armored_vehicles","afv_m113",1,"M113A2",1979,28,23,37,31,94,80,3640,3050
+"armored_vehicles","afv_m113",2,"M113A3",1987,36,26,47,34,118,88,4620,3380
+"armored_vehicles","afv_ot_m60",0,"OT M-60P",1965,20,19,25,25,66,64,2540,2470
+"armored_vehicles","afv_ot_m60",1,"OT M-60PB",1970,36,21,46,27,116,70,4560,2700
+"armored_vehicles","afv_bmp1",0,"BMP-1",1969,22,22,25,26,66,68,2620,2680
+"armored_vehicles","afv_bmp1",1,"BMP-1P",1979,30,25,35,30,92,78,3630,3070
+"armored_vehicles","afv_bmp1",2,"MLI-84",1985,38,28,46,32,116,84,4640,3340
+"armored_vehicles","afv_bmp2",0,"BMP-2",1982,22,26,25,30,66,78,2620,3110
+"armored_vehicles","afv_bmp2",1,"BMP-2D",1985,39,27,46,32,116,82,4680,3270
+"armored_vehicles","afv_m80",0,"BVP M-80",1979,22,25,26,30,66,76,2650,3040
+"armored_vehicles","afv_m80",1,"BVP M-80A",1985,30,27,36,32,92,84,3660,3300
+"armored_vehicles","afv_m80",2,"BVP M-80AB1",2020,39,37,47,45,118,114,4740,4540
+"armored_vehicles","afv_bov",0,"BOV-VP",1983,21,25,26,31,66,78,2610,3100
+"armored_vehicles","afv_bov",1,"BOV-3",1985,29,26,36,32,90,82,3590,3230
+"armored_vehicles","afv_bov",2,"BOV KIV",2020,37,36,47,45,116,112,4630,4470
+"armored_vehicles","afv_leonidas",0,"Leonidas I",1982,20,24,26,31,66,78,2570,3060
+"armored_vehicles","afv_leonidas",1,"Leonidas II",1987,37,26,47,33,118,84,4660,3290
+"armored_vehicles","afv_hmmwv",0,"HMMWV M1114",2000,20,29,26,37,64,90,2540,3620
+"armored_vehicles","afv_hmmwv",1,"HMMWV M1151A1",2008,37,32,47,40,114,98,4600,3950
+"armored_vehicles","afv_jltv",0,"Oshkosh JLTV M1278",2019,21,34,27,44,66,108,2640,4300
+"armored_vehicles","afv_jltv",1,"Oshkosh JLTV M1280",2021,37,35,48,45,118,112,4690,4430
+"armored_vehicles","afv_patria",0,"Patria AMV 8x8",2008,21,32,27,40,70,102,2700,4010
+"armored_vehicles","afv_patria",1,"Patria AMV XP",2017,38,35,48,44,120,112,4760,4400
+"armored_vehicles","afv_piranha",0,"Pirana IIIC",2007,21,32,27,40,68,100,2670,3980
+"armored_vehicles","afv_piranha",1,"Pirana V",2019,38,36,48,45,120,112,4760,4470
+"armored_vehicles","afv_lazar",0,"Lazar 1",2008,22,32,27,40,70,102,2740,4010
+"armored_vehicles","afv_lazar",1,"Lazar 2",2013,30,34,37,43,96,108,3750,4270
+"armored_vehicles","afv_lazar",2,"Lazar 3",2017,38,36,48,45,120,114,4760,4500
+"armored_vehicles","afv_bradley",0,"M2A2 ODS Bredli",2023,22,37,27,46,68,112,2710,4540
+"armored_vehicles","afv_bradley",1,"M2A2 ODS-SA Bredli",2025,39,38,48,47,118,116,4770,4670
+"armored_vehicles","afv_stryker",0,"Strajker M1126 ICV",2022,22,36,27,45,68,112,2710,4470
+"armored_vehicles","afv_stryker",1,"Strajker Dragun M1296",2026,38,38,48,47,120,118,4760,4700
+"armored_vehicles","afv_mrap",0,"MaxxPro MRAP",2009,20,31,28,41,68,102,2660,4000
+"armored_vehicles","afv_mrap",1,"M-ATV",2012,28,33,38,43,94,106,3670,4200
+"armored_vehicles","afv_mrap",2,"M-20 MRAP 6x6",2021,37,36,48,47,120,116,4720,4590
+"artillery","art_m101",0,"M101A1 haubica 105 mm",1950,48,38,14,11,84,70,3600,2900
+"artillery","art_m56",0,"M-56 haubica 105 mm",1956,49,42,14,11,86,74,3670,3120
+"artillery","art_m56",1,"M-56A1 haubica 105 mm",1970,87,52,26,15,146,90,6450,3880
+"artillery","art_m114",0,"M114 haubica 155 mm",1953,50,41,14,11,86,72,3710,3050
+"artillery","art_m114",1,"M114A1 haubica 155 mm",1964,88,49,27,14,146,86,6520,3670
+"artillery","art_m46",0,"M-46 top 130 mm",1954,52,44,14,11,88,74,3820,3200
+"artillery","art_m46",1,"M-46S top 130 mm",1985,90,64,27,18,148,106,6630,4690
+"artillery","art_d20",0,"D-20 haubica 152 mm",1956,51,44,14,12,88,76,3780,3260
+"artillery","art_d20",1,"M84 NORA-A 152 mm",1984,89,63,27,18,148,106,6590,4650
+"artillery","art_d30",0,"D-30 haubica 122 mm",1963,50,48,14,13,86,82,3710,3540
+"artillery","art_d30",1,"D-30A haubica 122 mm",1978,89,58,27,17,146,98,6560,4300
+"artillery","art_2s1",0,"2S1 Gvozdika",1972,52,55,15,16,92,96,3910,4120
+"artillery","art_2s1",1,"2S1M Gvozdika",2003,90,75,28,23,152,128,6720,5610
+"artillery","art_m109",0,"M109A1",1973,53,57,15,16,92,98,3950,4230
+"artillery","art_m109",1,"M109A3GEA2",1992,72,70,22,21,124,120,5400,5230
+"artillery","art_m109",2,"M109A5Oe",2010,92,82,28,25,154,138,6830,6100
+"artillery","art_plamen",0,"M-63 Plamen",1963,53,50,14,13,84,80,3800,3590
+"artillery","art_plamen",1,"M-94 Plamen-S",1994,92,71,26,20,144,112,6620,5120
+"artillery","art_grad",0,"BM-21 Grad",1964,54,52,14,13,86,82,3870,3700
+"artillery","art_grad",1,"APR-40",1978,74,62,20,16,116,98,5300,4430
+"artillery","art_grad",2,"LAROM",2002,93,79,26,22,146,124,6690,5680
+"artillery","art_oganj",0,"M-77 Oganj",1977,54,60,14,16,86,96,3870,4320
+"artillery","art_oganj",1,"M-17 Oganj digitalizovani",2020,93,88,27,25,146,140,6720,6370
+"artillery","art_orkan",0,"M-87 Orkan",1987,56,68,14,18,88,106,3980,4850
+"artillery","art_orkan",1,"Orkan II",2000,93,77,26,21,148,122,6720,5540
+"artillery","art_pzh2000",0,"PzH 2000",2003,54,76,16,23,92,128,4020,5650
+"artillery","art_pzh2000",1,"PzH 2000HR",2015,93,85,29,26,154,142,6900,6310
+"artillery","art_nora",0,"NORA B-52 K0",2005,55,78,15,23,92,128,4030,5730
+"artillery","art_nora",1,"NORA B-52 K1",2011,74,83,21,24,122,136,5420,6080
+"artillery","art_nora",2,"NORA B-52 M21",2021,93,91,28,27,152,148,6840,6670
+"artillery","art_atrom_atmos",0,"ATROM 155 mm",2003,55,77,15,22,90,124,4000,5600
+"artillery","art_atrom_atmos",1,"ATMOS 2000 155 mm",2026,93,93,27,27,150,148,6780,6750
+"artillery","art_himars",0,"M142 HIMARS",2021,57,89,14,25,88,140,4020,6410
+"artillery","art_caesar",0,"CAESAR Mk II Hrvatska",2029,56,93,14,27,88,148,3980,6750
+"artillery","art_m270",0,"M270 MLRS",1995,56,73,14,20,88,116,3980,5260
+"artillery","art_m270",1,"M270A1 MLRS",2002,93,79,27,22,150,124,6780,5680
+"tanks","tank_t34",0,"T-34-85",1950,58,49,69,59,208,174,7510,6340
+"tanks","tank_t34",1,"T-34B",1961,99,55,110,66,338,200,12330,7180
+"tanks","tank_sherman",0,"M4A3E4 Serman",1951,58,49,69,59,206,174,7480,6340
+"tanks","tank_sherman",1,"M4A3E8 Serman",1953,100,50,110,61,336,182,12340,6560
+"tanks","tank_m47",0,"M47 Paton",1953,61,51,71,62,212,182,7750,6630
+"tanks","tank_m48",0,"M48A1 Paton",1957,61,55,73,66,214,192,7840,7060
+"tanks","tank_m48",1,"M48A2C Paton",1964,75,61,87,72,256,212,9450,7780
+"tanks","tank_m48",2,"M48A5T1 Paton",1982,89,74,100,86,300,254,11060,9350
+"tanks","tank_m48",3,"M48A5T2 Paton",1987,103,79,114,90,344,268,12700,9880
+"tanks","tank_t54_t55",0,"T-54A",1957,62,55,72,65,214,192,7850,7030
+"tanks","tank_t54_t55",1,"T-55",1961,76,59,86,69,256,206,9460,7520
+"tanks","tank_t54_t55",2,"T-55A",1965,90,64,100,74,300,218,11100,8050
+"tanks","tank_t54_t55",3,"T-55AM2",1985,103,78,113,88,344,264,12670,9720
+"tanks","tank_type59",0,"Tip 59",1965,61,60,71,70,212,206,7750,7590
+"tanks","tank_type59",1,"Tip 59-I",1970,82,65,92,75,276,222,10180,8180
+"tanks","tank_type59",2,"Tip 59D",1995,103,83,113,93,342,278,12640,10280
+"tanks","tank_m60",0,"M60A1",1974,64,68,74,79,218,232,8050,8570
+"tanks","tank_m60",1,"M60A3 TTS",1982,77,75,88,86,262,254,9650,9390
+"tanks","tank_m60",2,"M60T Sabra",2007,91,93,102,103,304,310,11260,11460
+"tanks","tank_m60",3,"M60TM Firat",2020,105,103,116,113,348,342,12900,12640
+"tanks","tank_t72",0,"T-72M",1978,65,72,73,80,212,234,7970,8790
+"tanks","tank_t72",1,"T-72M1",1982,86,76,93,84,276,246,10370,9250
+"tanks","tank_t72",2,"T-72MS Beli orao",2020,106,103,114,110,342,330,12790,12370
+"tanks","tank_m84",0,"M-84",1984,66,77,74,85,216,250,8100,9380
+"tanks","tank_m84",1,"M-84A",1988,80,81,87,89,260,264,9710,9870
+"tanks","tank_m84",2,"M-84AS1",2017,93,101,101,109,302,328,11280,12230
+"tanks","tank_m84",3,"M-84AS2",2023,107,107,115,115,346,346,12920,12920
+"tanks","tank_tr85",0,"TR-77-580",1979,64,72,74,81,216,240,8020,8910
+"tanks","tank_tr85",1,"TR-85",1986,85,78,94,87,280,260,10420,9630
+"tanks","tank_tr85",2,"TR-85M1 Bizonul",1999,106,88,115,97,346,292,12880,10810
+"tanks","tank_leopard1",0,"Leopard 1A3GR",1983,64,75,73,83,212,244,7930,9150
+"tanks","tank_leopard1",1,"Leopard 1A4GR",1984,85,77,93,85,276,250,10330,9380
+"tanks","tank_leopard1",2,"Leopard 1A5GR",1998,106,88,114,96,342,284,12790,10660
+"tanks","tank_leopard2",0,"Leopard 2A4",2005,67,91,77,101,220,298,8290,11140
+"tanks","tank_leopard2",1,"Leopard 2A6HEL",2006,87,94,97,104,286,306,10680,11470
+"tanks","tank_leopard2",2,"Leopard 2A8 Hrvatska",2028,108,108,118,118,350,352,13110,13140
+"tanks","tank_abrams",0,"M1A2 Abrams SEP v3 Rumunija",2027,67,107,77,117,226,350,8380,13040
+"tanks","tank_m55s",0,"M-55S1",1997,64,84,74,93,214,276,7990,10290
+"tanks","tank_m55s",1,"M-55S",1999,106,87,115,96,344,284,12850,10620
+"tanks","tank_amx30",0,"AMX-30",1971,64,66,71,74,208,216,7810,8100
+"tanks","tank_amx30",1,"AMX-30B2",1982,105,75,113,83,338,244,12660,9150
+"tanks","tank_pt76",0,"PT-76",1955,61,53,68,60,200,174,7480,6530
+"tanks","tank_pt76",1,"PT-76B",1959,102,57,109,64,330,188,12300,7020
+"pvo","ad_bofors_l70",0,"Bofors L/70 40 mm",1951,41,32,65,53,102,86,7680,6240
+"pvo","ad_bofors_l70",1,"Bofors L/70 BOFI",1985,77,53,109,79,156,118,13035,9390
+"pvo","ad_s75",0,"S-75 Dvina",1958,45,40,65,58,104,96,7965,7170
+"pvo","ad_s75",1,"S-75M Volhov",1964,81,45,109,64,158,102,13320,7875
+"pvo","ad_hawk",0,"MIM-23A HAWK",1960,45,41,66,61,104,96,8010,7365
+"pvo","ad_hawk",1,"MIM-23B I-HAWK",1971,57,48,81,71,122,108,9810,8505
+"pvo","ad_hawk",2,"HAWK PIP faza III",1989,69,60,96,85,140,126,11610,10260
+"pvo","ad_hawk",3,"HAWK XXI",2005,80,70,110,98,158,142,13305,11805
+"pvo","ad_s125",0,"S-125 Neva",1961,45,41,66,62,102,96,7965,7410
+"pvo","ad_s125",1,"S-125M1 Neva-M1",1978,63,52,88,75,130,114,10665,9060
+"pvo","ad_s125",2,"S-125 Neva-M1T",2011,80,72,110,100,158,144,13305,12060
+"pvo","ad_kub",0,"2K12 KUB-M",1970,45,47,66,68,106,108,8055,8310
+"pvo","ad_kub",1,"2K12 KUB-M3",1978,63,53,88,75,132,116,10710,9165
+"pvo","ad_kub",2,"KUB-M modernizovani",2020,81,78,110,106,160,156,13410,12960
+"pvo","ad_strela10",0,"9K31 Strela-1",1970,44,46,65,67,102,104,7860,8115
+"pvo","ad_strela10",1,"9K35 Strela-10M",1979,62,52,87,75,128,114,10515,9060
+"pvo","ad_strela10",2,"Strela-10M modernizovana",2020,80,77,109,105,156,152,13215,12765
+"pvo","ad_crotale",0,"Krotal R440",1975,45,49,66,72,102,108,7965,8610
+"pvo","ad_crotale",1,"Krotal NG/GR",2003,80,66,110,93,156,134,13260,11160
+"pvo","ad_osa",0,"9K33 Osa-AK",1975,45,49,66,72,104,110,8010,8655
+"pvo","ad_osa",1,"9K33 Osa-AKM",1980,80,53,110,77,158,116,13305,9255
+"pvo","ad_s200",0,"S-200VE Vega",1984,47,56,67,79,106,120,8220,9615
+"pvo","ad_s200",1,"S-200VE modernizovani",2001,82,67,111,92,160,136,13515,11220
+"pvo","ad_s300",0,"S-300PMU",1989,47,60,69,84,106,126,8310,10215
+"pvo","ad_s300",1,"S-300PMU-1",1999,83,67,113,93,162,136,13710,11265
+"pvo","ad_rapier",0,"Rapira FSB1",1983,45,54,65,77,102,114,7920,9270
+"pvo","ad_rapier",1,"Rapira FSC",1996,80,62,109,87,156,128,13215,10515
+"pvo","ad_patriot",0,"MIM-104 Patriot PAC-2",1991,47,61,70,87,106,126,8355,10410
+"pvo","ad_patriot",1,"Patriot PAC-3",2001,65,68,92,96,134,138,11055,11505
+"pvo","ad_patriot",2,"Patriot PAC-3 MSE",2020,83,80,113,110,162,156,13710,13260
+"pvo","ad_pantsir",0,"Pancir-S1E",2020,46,76,68,105,104,150,8160,12660
+"pvo","ad_pantsir",1,"Pancir-S1M",2025,82,80,112,110,160,156,13560,13260
+"pvo","ad_fk3",0,"FK-3",2022,47,79,69,107,106,154,8310,13020
+"pvo","ad_pasars",0,"PASARS-16 Terminator",2019,45,75,66,103,104,148,8010,12465
+"pvo","ad_pasars",1,"PASARS-16 3P",2023,81,78,110,107,158,154,13365,12960
+"pvo","ad_iris_t",0,"IRIS-T SLM Bugarska",2027,47,81,70,112,102,154,8265,13365
+"pvo","ad_iris_t",1,"IRIS-T SLX Bugarska",2030,82,83,113,113,158,160,13560,13665
+"pvo","ad_hisar_siper",0,"HISAR-A+",2021,47,78,69,107,104,152,8265,12915
+"pvo","ad_hisar_siper",1,"HISAR-O+",2022,59,80,84,109,122,154,10065,13170
+"pvo","ad_hisar_siper",2,"SIPER Blok 1",2024,71,82,99,112,140,158,11865,13515
+"pvo","ad_hisar_siper",3,"SIPER Blok 2",2026,83,83,113,113,160,162,13665,13710
+"pvo","ad_strela2",0,"9K32 Strela-2",1968,43,44,60,60,98,98,7485,7545
+"pvo","ad_strela2",1,"9K32M Strela-2M",1971,79,47,104,64,152,102,12840,7995
+"pvo","ad_igla",0,"9K310 Igla-1",1981,44,52,61,70,98,110,7590,8745
+"pvo","ad_igla",1,"9K38 Igla",1983,80,54,105,73,152,112,12945,9045
+"pvo","ad_mistral",0,"Mistral 2",2000,45,63,61,84,98,126,7650,10395
+"pvo","ad_mistral",1,"Mistral 3",2023,80,78,105,102,154,148,12990,12600
+"helicopters","heli_mi4",0,"Mi-4A",1956,65,56,37,32,174,154,9480,8265
+"helicopters","heli_mi4",1,"Mi-4ME",1965,111,65,65,37,284,174,15975,9480
+"helicopters","heli_mi2",0,"Mi-2",1968,66,67,36,37,164,166,9270,9420
+"helicopters","heli_mi2",1,"Mi-2URN",1974,90,73,50,40,220,180,12600,10230
+"helicopters","heli_mi2",2,"Mi-2URP",1985,113,83,65,46,274,204,15870,11640
+"helicopters","heli_mi8_17",0,"Mi-8T",1968,68,69,38,39,186,188,9975,10125
+"helicopters","heli_mi8_17",1,"Mi-8MT",1981,84,80,48,46,222,214,12195,11685
+"helicopters","heli_mi8_17",2,"Mi-17",1984,99,84,57,48,260,224,14355,12240
+"helicopters","heli_mi8_17",3,"Mi-17V-5",2016,115,109,67,64,294,284,16530,15810
+"helicopters","heli_uh1",0,"AB-204B",1961,69,64,37,34,178,168,9810,9150
+"helicopters","heli_uh1",1,"UH-1H Hjui",1967,92,70,51,38,234,182,13080,10005
+"helicopters","heli_uh1",2,"AB-205A",1969,116,74,66,40,288,190,16410,10515
+"helicopters","heli_alouette3_iar316",0,"SA-316B Aluet III",1971,69,72,36,38,162,168,9405,9810
+"helicopters","heli_alouette3_iar316",1,"IAR-316B",1971,92,73,50,39,218,172,12675,10005
+"helicopters","heli_alouette3_iar316",2,"SA-319B Aluet III",1974,116,77,65,41,272,182,16005,10560
+"helicopters","heli_gazelle",0,"SA-341H Gazela",1973,71,76,36,39,162,172,9525,10185
+"helicopters","heli_gazelle",1,"SA-342H Gazela Gama",1984,95,86,50,45,218,196,12855,11595
+"helicopters","heli_gazelle",2,"SA-342L1 Gazela",1991,118,93,65,49,272,212,16125,12555
+"helicopters","heli_iar330",0,"IAR-330L Puma",1975,70,76,39,42,182,196,10050,10860
+"helicopters","heli_iar330",1,"IAR-330 SOCAT",2001,93,97,53,55,238,246,13320,13830
+"helicopters","heli_iar330",2,"IAR-330 Puma Naval",2007,117,103,67,59,292,260,16605,14685
+"helicopters","heli_bell212_412",0,"AB-212",1976,68,75,38,42,180,196,9840,10800
+"helicopters","heli_bell212_412",1,"Bell 412EP",1998,91,93,53,53,236,238,13155,13320
+"helicopters","heli_bell212_412",2,"Bell 412EPI",2015,115,107,67,62,290,272,16440,15330
+"helicopters","heli_mi24_35",0,"Mi-24D",1976,77,83,39,43,180,196,10425,11325
+"helicopters","heli_mi24_35",1,"Mi-24V",1985,100,92,54,48,236,216,13740,12540
+"helicopters","heli_mi24_35",2,"Mi-35M",2019,122,119,68,65,290,278,16905,16320
+"helicopters","heli_cougar",0,"AS-532UL Kugar",1993,69,88,40,52,184,230,10080,12795
+"helicopters","heli_cougar",1,"AS-532AL Kugar",1998,116,94,68,55,294,242,16635,13560
+"helicopters","heli_black_hawk",0,"S-70A-28 Black Hawk",1993,70,89,40,52,186,232,10185,12900
+"helicopters","heli_black_hawk",1,"UH-60M Black Hawk",2022,117,112,68,66,294,286,16695,16125
+"helicopters","heli_apache",0,"AH-64A+ Apac",1995,78,99,40,53,176,224,10440,13365
+"helicopters","heli_apache",1,"AH-64DHA Apac",2007,122,110,69,59,286,250,16860,14880
+"helicopters","heli_chinook",0,"CH-47C Cinuk",1981,67,78,38,44,190,214,10005,11475
+"helicopters","heli_chinook",1,"CH-47D Cinuk",1990,91,86,52,49,246,234,13335,12630
+"helicopters","heli_chinook",2,"CH-47F Cinuk",2017,114,108,66,62,294,286,16425,15705
+"helicopters","heli_nh90",0,"NH90 TTH IOC+",2011,69,102,40,60,184,260,10080,14670
+"helicopters","heli_nh90",1,"NH90 TTH FOC",2015,116,106,69,63,294,272,16680,15315
+"helicopters","heli_h145m",0,"H145M",2019,72,111,39,62,170,260,9900,15300
+"helicopters","heli_h145m",1,"H145M HForce",2023,119,116,67,65,280,272,16455,16005
+"helicopters","heli_t129",0,"T129A ATAK",2014,77,112,40,61,172,254,10290,15180
+"helicopters","heli_t129",1,"T129B ATAK",2015,101,115,54,63,228,260,13620,15585
+"helicopters","heli_t129",2,"T129 ATAK faza 2",2021,122,121,68,66,282,274,16725,16395
+"helicopters","heli_aw169m",0,"AW169M Severna Makedonija",2026,71,114,39,66,174,278,9930,16065
+"helicopters","heli_aw149",0,"AW149 Severna Makedonija",2027,70,114,40,67,184,288,10140,16335
+"aircraft","air_f84",0,"F-84G Tanderdzet",1953,110,92,51,43,350,316,16770,14565
+"aircraft","air_f84",1,"RF-84F Tandrfles",1957,150,100,70,46,424,330,21690,15495
+"aircraft","air_f84",2,"F-84F Tandrfles",1959,190,105,88,49,498,340,26565,16155
+"aircraft","air_f86",0,"F-86E Sablja",1954,113,96,53,45,342,310,16860,14760
+"aircraft","air_f86",1,"F-86D Sablja",1958,153,104,72,49,416,324,21780,15735
+"aircraft","air_f86",2,"F-86F Sablja",1961,193,111,91,52,490,338,26700,16605
+"aircraft","air_mig15_17",0,"MiG-15bis",1951,114,94,52,42,342,302,16875,14325
+"aircraft","air_mig15_17",1,"MiG-17F",1956,154,103,70,46,416,320,21750,15450
+"aircraft","air_mig15_17",2,"MiG-17PF",1958,194,109,89,49,490,330,26670,16170
+"aircraft","air_f104",0,"F-104G Starfajter",1964,122,118,50,49,336,328,17130,16665
+"aircraft","air_f104",1,"RF-104G Starfajter",1965,161,122,69,50,410,336,21990,17130
+"aircraft","air_f104",2,"F-104S Starfajter",1980,201,144,88,61,484,376,26910,19845
+"aircraft","air_f5",0,"F-5A Fridom fajter",1965,116,113,53,52,338,334,16950,16635
+"aircraft","air_f5",1,"NF-5A Fridom fajter",1972,156,125,72,57,412,356,21870,18075
+"aircraft","air_f5",2,"F-5-2000",2003,196,167,91,77,486,434,26790,23250
+"aircraft","air_j21",0,"J-21 Jastreb",1968,114,115,52,52,346,348,16965,17070
+"aircraft","air_j21",1,"IJ-21 Jastreb",1970,154,121,70,55,420,358,21840,17790
+"aircraft","air_j21",2,"NJ-21 Jastreb",1972,194,126,89,57,496,368,26805,18405
+"aircraft","air_mig21",0,"MiG-21F-13",1962,120,114,52,49,338,326,17145,16380
+"aircraft","air_mig21",1,"MiG-21PFM",1968,147,124,65,54,388,346,20475,17655
+"aircraft","air_mig21",2,"MiG-21bis",1975,173,136,77,60,438,368,23700,19140
+"aircraft","air_mig21",3,"MiG-21 LanceR C",1997,200,167,90,74,486,426,26985,22935
+"aircraft","air_f4",0,"F-4E Fantom II",1974,124,133,54,58,354,370,17835,18915
+"aircraft","air_f4",1,"RF-4E Fantom II",1978,151,141,66,62,404,386,21120,19935
+"aircraft","air_f4",2,"F-4E 2020 Terminator",2000,178,172,79,76,454,444,24450,23730
+"aircraft","air_f4",3,"F-4E AUP Fantom II",2003,204,179,91,79,504,456,27675,24555
+"aircraft","air_mig23",0,"MiG-23MF",1978,122,135,52,59,344,370,17400,19080
+"aircraft","air_mig23",1,"MiG-23BN",1979,161,139,71,61,418,378,22260,19590
+"aircraft","air_mig23",2,"MiG-23MLD",1984,201,149,90,65,492,394,27180,20730
+"aircraft","air_orao_iar93",0,"IAR-93A Vultur",1979,122,137,52,59,352,380,17580,19425
+"aircraft","air_orao_iar93",1,"J-22 Orao",1980,148,141,65,61,402,388,20850,19935
+"aircraft","air_orao_iar93",2,"J-22M Orao",1992,175,159,77,70,450,422,24090,22185
+"aircraft","air_orao_iar93",3,"J-22 Orao 2.0",2019,201,196,90,87,500,490,27360,26700
+"aircraft","air_mig29",0,"MiG-29B",1989,126,154,55,68,344,396,17775,21210
+"aircraft","air_mig29",1,"MiG-29UB",1989,152,157,68,70,394,400,21045,21570
+"aircraft","air_mig29",2,"MiG-29SM",2008,179,184,80,82,442,452,24285,24900
+"aircraft","air_mig29",3,"MiG-29SM Srbija",2021,206,203,93,91,492,488,27615,27255
+"aircraft","air_su25",0,"Su-25K",1988,126,152,52,65,360,410,18000,21270
+"aircraft","air_su25",1,"Su-25UBK",1988,166,155,71,66,434,414,22920,21585
+"aircraft","air_su25",2,"Su-25K remontovani",2022,206,201,90,88,508,500,27840,27270
+"aircraft","air_mirage_f1",0,"Miraz F1CG",1975,122,132,54,58,342,360,17445,18630
+"aircraft","air_mirage_f1",1,"Miraz F1BG",1980,201,141,91,63,490,376,27180,19755
+"aircraft","air_mirage2000",0,"Miraz 2000EGM",1988,124,151,56,68,342,390,17655,20895
+"aircraft","air_mirage2000",1,"Miraz 2000BGM",1988,164,154,75,70,416,396,22575,21300
+"aircraft","air_mirage2000",2,"Miraz 2000-5 Mk2",2007,204,181,93,82,490,446,27450,24585
+"aircraft","air_f16",0,"F-16C/D Blok 30",1987,126,151,55,67,342,388,17730,20805
+"aircraft","air_f16",1,"F-16C/D Blok 50+",1997,152,167,68,74,390,418,20955,22755
+"aircraft","air_f16",2,"F-16AM/BM MLU M6.5.2",2016,179,194,80,87,440,468,24240,26085
+"aircraft","air_f16",3,"F-16 Blok 70",2025,206,206,93,94,490,494,27570,27705
+"aircraft","air_g4",0,"G-4 Super Galeb",1983,117,137,52,62,344,382,17100,19605
+"aircraft","air_g4",1,"G-4T Super Galeb",1991,157,150,71,68,418,406,22020,21195
+"aircraft","air_g4",2,"G-4MD Super Galeb",2015,197,184,90,84,492,468,26940,25350
+"aircraft","air_iar99",0,"IAR-99 Standard",1987,117,142,53,65,342,388,17100,20175
+"aircraft","air_iar99",1,"IAR-99 Soim",1998,157,159,72,73,416,420,22020,22275
+"aircraft","air_iar99",2,"IAR-99 SM",2024,197,195,91,90,490,486,26940,26685
+"aircraft","air_rafale",0,"Rafal F3-R",2021,129,197,57,89,350,476,18180,26535
+"aircraft","air_rafale",1,"Rafal F4.1",2028,206,206,95,95,498,498,27840,27840
+"aircraft","air_eurofighter",0,"Jurofajter Tajfun Tranša 1",2026,129,203,57,92,346,486,18090,27255
+"aircraft","air_eurofighter",1,"Jurofajter Tajfun Tranša 4",2028,206,206,95,95,496,496,27795,27795
+"aircraft","air_f35",0,"F-35A Lajtning II Blok 4",2030,130,206,59,96,352,500,18375,27930

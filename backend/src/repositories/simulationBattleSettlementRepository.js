@@ -1,5 +1,5 @@
 import { all, run } from '../config/database.js';
-import { resolveTerritorySettlement } from '../combat/territoryPolicy.js';
+import { resolveTerritorySettlement, normalizeDefeatedFront } from '../combat/territoryPolicy.js';
 
 async function applyTerritoryTransfer(gainingStateId, losingStateId, amount) {
   if (amount <= 0 || gainingStateId === null || losingStateId === null) {
@@ -19,19 +19,23 @@ async function applyTerritoryTransfer(gainingStateId, losingStateId, amount) {
   return transferable;
 }
 
-async function releaseBattleEngagements(battleId, turnNumber) {
+async function releaseBattleEngagements(battleId, turnNumber, releaseReason = 'battle_completed') {
   await run(
     `
       UPDATE simulation_battle_engagements
-      SET status = 'released', released_turn_number = ?
+      SET
+        status = 'released',
+        released_turn_number = ?,
+        release_reason = COALESCE(release_reason, ?)
       WHERE battle_id = ? AND status = 'active';
     `,
-    [turnNumber, battleId]
+    [turnNumber, releaseReason, battleId]
   );
 }
 
-async function settleBattle(battleRow, { completionReason, simulation }) {
-  const frontPosition = Number(battleRow.front_position);
+async function settleBattle(battleRow, { completionReason, simulation, allowTerritoryOverride = false }) {
+  const frontPosition = allowTerritoryOverride ? Number(battleRow.front_position)
+    : normalizeDefeatedFront(Number(battleRow.front_position), completionReason);
   const settlement = resolveTerritorySettlement(frontPosition);
   const gainingStateId =
     settlement.gainingRole === 'attacker'
@@ -54,6 +58,7 @@ async function settleBattle(battleRow, { completionReason, simulation }) {
       UPDATE simulation_battles
       SET
         status = 'completed',
+        front_position = ?,
         completion_reason = ?,
         outcome = ?,
         territory_transfer = ?,
@@ -64,6 +69,7 @@ async function settleBattle(battleRow, { completionReason, simulation }) {
       WHERE id = ?;
     `,
     [
+      frontPosition,
       completionReason,
       settlement.outcome,
       settlement.gainingRole === 'defender' ? -transferredTerritory : transferredTerritory,

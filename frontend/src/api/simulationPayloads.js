@@ -84,8 +84,7 @@ function normalizeMarketWeaponPayload(weaponDraft) {
     category: weaponDraft.category,
     attack: Number(weaponDraft.attack),
     defense: Number(weaponDraft.defense),
-    health: Number(weaponDraft.health),
-    price: Number(weaponDraft.price)
+    health: Number(weaponDraft.health)
   };
 }
 

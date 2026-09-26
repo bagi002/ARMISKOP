@@ -58,7 +58,7 @@ function WarParticipantsModal({ war, availableParticipantOptions, isSaving, erro
         />
 
         <p className="war-modal-note">
-          Novi ucesnici ulaze u rat u trenutnom potezu. Clanice konfederacije ne ulaze automatski, niti konfederacija ulazi
+          Novi ucesnici ulaze u rat na trenutni datum simulacije. Clanice konfederacije ne ulaze automatski, niti konfederacija ulazi
           zbog clanice. Postojeci ucesnici se ne mogu prebaciti na suprotnu stranu.
         </p>
         {errorMessage ? <p className="form-message error">{errorMessage}</p> : null}

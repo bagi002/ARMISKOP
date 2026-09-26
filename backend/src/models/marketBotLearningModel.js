@@ -1,8 +1,8 @@
+import { resolveWeaponPrice } from './weaponPricingPolicy.js';
 import {
-  marketWeaponCategoryConstraints,
-  resolvePricePerPoint,
-  resolveWeaponPoints
+  marketWeaponCategoryConstraints
 } from './marketWeaponModel.js';
+import { applyActiveWeaponHealthMultiplier } from './weaponHealthBalancePolicy.js';
 
 const romanValues = [
   ['X', 10], ['IX', 9], ['V', 5], ['IV', 4], ['I', 1]
@@ -106,26 +106,18 @@ function resolveImprovedStats(template, versionIndex) {
   return stats;
 }
 
-function resolvePriceFromPointsRatio(template, stats) {
-  const constraints = marketWeaponCategoryConstraints[template.category];
-  const sourcePoints = resolveWeaponPoints(template.attack, template.defense, template.health);
-  const sourceRatio = resolvePricePerPoint(template.price, sourcePoints);
-  const pricePerPoint = Number.isFinite(sourceRatio)
-    ? clamp(sourceRatio, constraints.pricePerPoint.min, constraints.pricePerPoint.max)
-    : constraints.pricePerPoint.target;
-  const targetPrice = Math.round(resolveWeaponPoints(stats.attack, stats.defense, stats.health) * pricePerPoint);
-  return clamp(targetPrice, constraints.price.min, constraints.price.max);
-}
-
 function createLearnedWeaponSuccessor(template) {
   const versionIndex = Number(template.useCount ?? 0) + 1;
   const stats = resolveImprovedStats(template, versionIndex);
+  const health = applyActiveWeaponHealthMultiplier(stats.health);
+  const price = resolveWeaponPrice({ ...stats, health, category: template.category });
 
   return {
     name: resolveSuccessorName(template.name, template.useCount),
     category: template.category,
     ...stats,
-    price: resolvePriceFromPointsRatio(template, stats),
+    health,
+    price,
     soldCopies: 0,
     listingSource: 'ai_bot_learned',
     familyKey: `learned:${template.id}`,
@@ -137,6 +129,5 @@ function createLearnedWeaponSuccessor(template) {
 export {
   createLearnedWeaponSuccessor,
   resolveImprovedStats,
-  resolvePriceFromPointsRatio,
   resolveSuccessorName
 };

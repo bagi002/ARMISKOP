@@ -1,16 +1,15 @@
+import { useMarketPricePreview } from '../hooks/useMarketPricePreview';
 import { useEffect, useMemo, useState } from 'react';
 import MarketRangeField from './MarketRangeField';
 import MarketWeaponPriceHint from './MarketWeaponPriceHint';
-import { marketWeaponCategoryByValue, marketWeaponCategoryOptions, resolvePricePerPoint, resolveWeaponPoints } from '../utils/simulationMarketUi';
-import { resolveAutoMarketWeaponPrice, resolveAverageValue, resolveNormalizedRangeValue } from '../utils/marketWeaponModalUi';
-function MarketWeaponModal({ isOpen, initialDraft, isSaving, errorMessage, onClose, onSubmit }) {
+import { marketWeaponCategoryByValue, marketWeaponCategoryOptions, resolveWeaponPoints } from '../utils/simulationMarketUi';
+import { resolveAverageValue, resolveNormalizedRangeValue } from '../utils/marketWeaponModalUi';
+function MarketWeaponModal({ simulationId, isOpen, initialDraft, isSaving, errorMessage, onClose, onSubmit }) {
   const [name, setName] = useState(initialDraft.name ?? '');
   const [category, setCategory] = useState(initialDraft.category ?? 'armored_vehicles');
   const [attack, setAttack] = useState(initialDraft.attack ?? '');
   const [defense, setDefense] = useState(initialDraft.defense ?? '');
   const [health, setHealth] = useState(initialDraft.health ?? '');
-  const [price, setPrice] = useState(initialDraft.price ?? '');
-  const [manualPriceOffset, setManualPriceOffset] = useState(0);
 
   useEffect(() => {
     if (!isOpen) {
@@ -21,9 +20,7 @@ function MarketWeaponModal({ isOpen, initialDraft, isSaving, errorMessage, onClo
     setAttack(initialDraft.attack ?? '');
     setDefense(initialDraft.defense ?? '');
     setHealth(initialDraft.health ?? '');
-    setPrice(initialDraft.price ?? '');
-    setManualPriceOffset(0);
-  }, [initialDraft.attack, initialDraft.category, initialDraft.defense, initialDraft.health, initialDraft.name, initialDraft.price, isOpen]);
+  }, [initialDraft.attack, initialDraft.category, initialDraft.defense, initialDraft.health, initialDraft.name, isOpen]);
 
   const selectedCategory = useMemo(() => {
     return marketWeaponCategoryByValue[category] ?? marketWeaponCategoryByValue[marketWeaponCategoryOptions[0].value];
@@ -36,29 +33,10 @@ function MarketWeaponModal({ isOpen, initialDraft, isSaving, errorMessage, onClo
     setAttack((previous) => resolveNormalizedRangeValue(previous, selectedCategory.limits.attack));
     setDefense((previous) => resolveNormalizedRangeValue(previous, selectedCategory.limits.defense));
     setHealth((previous) => resolveNormalizedRangeValue(previous, selectedCategory.limits.health));
-    setManualPriceOffset(0);
   }, [isOpen, selectedCategory]);
 
-  const autoPriceBase = useMemo(() => resolveAutoMarketWeaponPrice({ attack, defense, health }, selectedCategory), [
-    attack,
-    defense,
-    health,
-    selectedCategory
-  ]);
-
   const currentPoints = useMemo(() => resolveWeaponPoints({ attack, defense, health }), [attack, defense, health]);
-  const currentPricePerPoint = useMemo(() => resolvePricePerPoint(price, currentPoints), [price, currentPoints]);
-
-  useEffect(() => {
-    if (!isOpen || !selectedCategory) {
-      return;
-    }
-    const resolvedPrice = resolveNormalizedRangeValue(autoPriceBase + manualPriceOffset, selectedCategory.limits.price);
-    setPrice((previous) => {
-      const normalizedPrevious = resolveNormalizedRangeValue(previous, selectedCategory.limits.price);
-      return normalizedPrevious === resolvedPrice ? normalizedPrevious : resolvedPrice;
-    });
-  }, [autoPriceBase, isOpen, manualPriceOffset, selectedCategory]);
+  const quote = useMarketPricePreview(simulationId, isOpen, category, attack, defense, health);
 
   const handleFillRecommendedValues = () => {
     if (!selectedCategory) {
@@ -67,27 +45,17 @@ function MarketWeaponModal({ isOpen, initialDraft, isSaving, errorMessage, onClo
     setAttack(resolveAverageValue(selectedCategory.limits.attack.min, selectedCategory.limits.attack.max));
     setDefense(resolveAverageValue(selectedCategory.limits.defense.min, selectedCategory.limits.defense.max));
     setHealth(resolveAverageValue(selectedCategory.limits.health.min, selectedCategory.limits.health.max));
-    setManualPriceOffset(0);
-  };
-
-  const handlePriceChange = (nextPriceValue) => {
-    if (!selectedCategory) {
-      return;
-    }
-    const normalizedPrice = resolveNormalizedRangeValue(nextPriceValue, selectedCategory.limits.price);
-    setPrice(normalizedPrice);
-    setManualPriceOffset(normalizedPrice - autoPriceBase);
   };
 
   const handleSubmit = (event) => {
     event.preventDefault();
+    if (quote.price === null || quote.error) return;
     onSubmit({
       name: name.trim(),
       category,
       attack: Number(attack),
       defense: Number(defense),
-      health: Number(health),
-      price: Number(price)
+      health: Number(health)
     });
   };
 
@@ -168,26 +136,12 @@ function MarketWeaponModal({ isOpen, initialDraft, isSaving, errorMessage, onClo
                 max={selectedCategory.limits.health.max}
                 step={1}
               />
-              <MarketRangeField
-                label="CENA (EUR)"
-                value={price}
-                onChange={handlePriceChange}
-                min={selectedCategory.limits.price.min}
-                max={selectedCategory.limits.price.max}
-                step={100}
-              />
             </div>
-            <MarketWeaponPriceHint
-              points={currentPoints}
-              pricePerPoint={currentPricePerPoint}
-              selectedCategory={selectedCategory}
-              autoPriceBase={autoPriceBase}
-              manualPriceOffset={manualPriceOffset}
-            />
+            <MarketWeaponPriceHint points={currentPoints} price={quote.price} error={quote.error} />
           </section>
           {errorMessage ? <p className="form-message error">{errorMessage}</p> : null}
           <div className="form-actions">
-            <button type="submit" className="button primary" disabled={isSaving}>
+            <button type="submit" className="button primary" disabled={isSaving || quote.price === null || Boolean(quote.error)}>
               {isSaving ? 'Cuvanje...' : 'Kreiraj naoruzanje'}
             </button>
           </div>

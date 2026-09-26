@@ -52,3 +52,17 @@ test('nedostajuci kategorijski gubitak prikazuje se kao nula', () => {
     }
   ]);
 });
+
+test('detalj bitke broji helikoptere oborene kopnenom vatrom po strani', async () => {
+  const { countGroundFireHelicopterLosses } = await import('../../frontend/src/utils/simulationBattleUi.js');
+
+  assert.deepEqual(
+    countGroundFireHelicopterLosses([
+      { side: 'defender', category: 'helicopters', domain: 'ground', lostQuantity: 2 },
+      { side: 'defender', category: 'helicopters', domain: 'air', lostQuantity: 1 },
+      { side: 'attacker', category: 'tanks', domain: 'ground', lostQuantity: 4 }
+    ]),
+    { attacker: 0, defender: 2 }
+  );
+  assert.deepEqual(countGroundFireHelicopterLosses(), { attacker: 0, defender: 0 });
+});

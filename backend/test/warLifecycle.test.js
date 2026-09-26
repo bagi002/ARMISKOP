@@ -9,11 +9,26 @@ import {
   createState,
   deleteSimulationStateRecord,
   executeSimulationNextTurn,
+  getBattleDetailRecord,
   getWarDetailRecord,
   removeTemporaryDatabase,
+  run,
   strongTank,
   weakTank
 } from './warBattleTestHarness.js';
+
+async function playTurnsUntilWarEnds(scenario, maxTurns = 6) {
+  for (let turn = 0; turn < maxTurns; turn += 1) {
+    await executeSimulationNextTurn(scenario.simulationId);
+    const detail = await getWarDetailRecord(scenario.simulationId, scenario.warId);
+
+    if (detail.war.status === 'completed') {
+      return detail;
+    }
+  }
+
+  return getWarDetailRecord(scenario.simulationId, scenario.warId);
+}
 
 test('rat sa dve strane se kreira i vraca detalj sa obe strane', async () => {
   const scenario = await buildWarScenario({ attackerStacks: [strongTank], defenderStacks: [weakTank] });
@@ -25,21 +40,66 @@ test('rat sa dve strane se kreira i vraca detalj sa obe strane', async () => {
   assert.equal(detail.war.durationMonths, 0);
 });
 
-test('ista jedinica ne moze biti angazovana u dve bitke i zakljucana je za izmene', async () => {
+test('angazovana jedinica zadrzava zivo naoruzanje i strukturu tokom bitke', async () => {
   const scenario = await buildWarScenario({ attackerStacks: [strongTank], defenderStacks: [weakTank] });
-  await createStandardBattle(scenario);
+  const created = await createStandardBattle(scenario);
 
   const lockedStack = (
     await all('SELECT id FROM simulation_army_weapon_stacks WHERE group_id = ?;', [scenario.attackerForce.groupId])
   )[0];
-  const { retireSimulationArmyWeaponStackRecord } = await import('../src/services/simulationArmyStructureService.js');
+  const marketWeapon = await run(
+    `
+      INSERT INTO simulation_market_weapons
+        (simulation_id, name, category, attack, defense, health, price, listed_year, listed_month)
+      VALUES (?, 'Tenk pojacanja', 'tanks', 120, 50, 110, 1000, 1950, 1);
+    `,
+    [scenario.simulationId]
+  );
+  const {
+    convertSimulationArmyGroupTypeRecord,
+    createSimulationArmyGroupRecord,
+    createSimulationArmyWeaponStackRecord,
+    retireSimulationArmyWeaponStackRecord,
+    updateSimulationArmyGroupRecord
+  } = await import('../src/services/simulationArmyStructureService.js');
+
+  await retireSimulationArmyWeaponStackRecord(scenario.simulationId, scenario.attackerForce.armyId, lockedStack.id, {
+    quantity: 1
+  });
+  await createSimulationArmyWeaponStackRecord(scenario.simulationId, scenario.attackerForce.armyId, {
+    marketWeaponId: Number(marketWeapon.lastID),
+    quantity: 2,
+    groupId: scenario.attackerForce.groupId
+  });
+  const restructuredArmy = await createSimulationArmyGroupRecord(
+    scenario.simulationId,
+    scenario.attackerForce.armyId,
+    { name: 'Operativna grupa', type: 'holding', parentGroupId: null }
+  );
+  const operationalGroup = restructuredArmy.groups.find((group) => group.name === 'Operativna grupa');
+  assert.ok(operationalGroup);
+  await updateSimulationArmyGroupRecord(
+    scenario.simulationId,
+    scenario.attackerForce.armyId,
+    scenario.attackerForce.groupId,
+    { name: 'Preimenovana brigada', parentGroupId: operationalGroup.id }
+  );
+
+  const battle = await getBattleDetailRecord(scenario.simulationId, scenario.warId, created.createdBattleId);
+
+  assert.equal(battle.attacker.remainingQuantity, 11);
+  assert.equal(battle.attacker.engagements[0].groupName, 'Preimenovana brigada');
+  assert.equal(battle.attacker.engagements[0].initialStacks[0].initialQuantity, 10);
 
   await assert.rejects(
     () =>
-      retireSimulationArmyWeaponStackRecord(scenario.simulationId, scenario.attackerForce.armyId, lockedStack.id, {
-        quantity: 1
-      }),
-    /angazovana u aktivnoj bitci/
+      convertSimulationArmyGroupTypeRecord(
+        scenario.simulationId,
+        scenario.attackerForce.armyId,
+        scenario.attackerForce.groupId,
+        { targetType: 'holding', units: [] }
+      ),
+    /Povucite je iz bitke/
   );
 
   await assert.rejects(() => deleteSimulationStateRecord(scenario.simulationId, scenario.attackerStateId), /ucestvuje u ratu/);
@@ -76,7 +136,7 @@ test('delimicni sporazum koji isprazni jednu stranu zavrsava rat mirom', async (
   const detail = await createPeaceAgreementRecord(scenario.simulationId, scenario.warId, {
     name: 'Izlazak odbrane',
     scope: 'partial',
-    signatoryParticipantIds: [],
+    signatoryParticipantIds: [scenario.attackerParticipantId, scenario.defenderParticipantId],
     exitingParticipantIds: [scenario.defenderParticipantId]
   });
 
@@ -90,10 +150,9 @@ test('potpuno unistenje strane zavrsava rat razlogom side_destroyed', async () =
     defenderStacks: [{ name: 'Stari tenk', category: 'tanks', attack: 5, defense: 1, health: 10, quantity: 3 }]
   });
   await createStandardBattle(scenario);
-  await executeSimulationNextTurn(scenario.simulationId);
+  const detail = await playTurnsUntilWarEnds(scenario);
 
-  const detail = await getWarDetailRecord(scenario.simulationId, scenario.warId);
-
+  assert.ok(detail.completedBattles[0].roundsPlayed > 1, 'granica gubitaka produzava unistenje na vise krugova');
   assert.equal(detail.war.status, 'completed');
   assert.equal(detail.war.completionReason, 'side_destroyed');
   assert.equal(detail.activeBattles.length, 0);

@@ -89,8 +89,20 @@ function resolveConclusionHint(battle, role) {
     : `Odbrana mora biti u plusu bar 1 km2, trenutno je front na ${battle.frontPosition} km2.`;
 }
 
+// Helikopteri oboreni kopnenom vatrom kostaju protivnika dvostruki HELTH (REQ-SW-088).
+function countGroundFireHelicopterLosses(casualties = []) {
+  return casualties.reduce(
+    (totals, casualty) =>
+      casualty.category === 'helicopters' && casualty.domain === 'ground'
+        ? { ...totals, [casualty.side]: totals[casualty.side] + casualty.lostQuantity }
+        : totals,
+    { attacker: 0, defender: 0 }
+  );
+}
+
 export {
   buildBattleCategoryLossRows,
+  countGroundFireHelicopterLosses,
   buildFrontMarkers,
   resolveConclusionHint,
   resolveFrontNarrative,

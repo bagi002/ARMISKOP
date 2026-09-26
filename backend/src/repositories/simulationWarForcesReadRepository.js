@@ -87,8 +87,20 @@ function indexRowsByArmyId(rows, resolveArmyId) {
   return rowsByArmyId;
 }
 
-async function listWarSideForces(simulationId, activeParticipants) {
-  const stateIds = activeParticipants.map((participant) => participant.stateId).filter((stateId) => stateId !== null);
+function toUnForceOwner(unEntity) {
+  return {
+    id: null,
+    stateId: unEntity.stateId,
+    stateName: unEntity.stateName,
+    participantType: 'un',
+    isUnContingent: true
+  };
+}
+
+// UN nije ucesnik rata; njegove vojske se nude kao pomocne snage koje se mogu poslati bilo kojoj strani bitke.
+async function listWarSideForces(simulationId, activeParticipants, unEntity = null) {
+  const forceOwners = unEntity ? [...activeParticipants, toUnForceOwner(unEntity)] : activeParticipants;
+  const stateIds = forceOwners.map((owner) => owner.stateId).filter((stateId) => stateId !== null);
   const armyRows = await listStateArmyRows(simulationId, stateIds);
   const armyIds = armyRows.map((armyRow) => Number(armyRow.id));
   const [groupRows, summaryRows, engagementRows] = await Promise.all([
@@ -104,13 +116,14 @@ async function listWarSideForces(simulationId, activeParticipants) {
   const groupRowsByArmyId = indexRowsByArmyId(groupRows, (row) => Number(row.army_id));
   const summaryRowsByArmyId = indexRowsByArmyId(summaryRows, (row) => groupArmyIdById.get(Number(row.group_id)));
 
-  return activeParticipants.map((participant) => ({
-    participantId: participant.id,
-    stateId: participant.stateId,
-    stateName: participant.stateName,
-    participantType: participant.participantType,
+  return forceOwners.map((owner) => ({
+    participantId: owner.id,
+    stateId: owner.stateId,
+    stateName: owner.stateName,
+    participantType: owner.participantType,
+    isUnContingent: Boolean(owner.isUnContingent),
     armies: armyRows
-      .filter((armyRow) => Number(armyRow.state_id) === participant.stateId)
+      .filter((armyRow) => Number(armyRow.state_id) === owner.stateId)
       .map((armyRow) =>
         buildArmyForceTree(
           armyRow,

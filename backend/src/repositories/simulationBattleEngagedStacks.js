@@ -13,6 +13,7 @@ function normalizeEngagedStackRow(row) {
     armyName: row.army_name_snapshot,
     groupId: row.group_id === null ? null : Number(row.group_id),
     groupName: row.group_name_snapshot,
+    isUnContingent: Number(row.is_un_contingent ?? 0) === 1,
     name: row.name,
     category: row.category,
     attack: Number(row.attack),
@@ -37,6 +38,7 @@ async function listEngagedStacks(battleId) {
         e.army_name_snapshot,
         e.group_id,
         e.group_name_snapshot,
+        e.is_un_contingent,
         s.name,
         s.category,
         s.attack,
@@ -59,9 +61,19 @@ async function listBattleEngagementRows(battleId) {
     `
       SELECT
         e.*,
-        p.side AS war_side
+        p.side AS war_side,
+        CASE
+          WHEN e.status = 'active' THEN COALESCE(a.name, e.army_name_snapshot)
+          ELSE e.army_name_snapshot
+        END AS current_army_name,
+        CASE
+          WHEN e.status = 'active' THEN COALESCE(g.name, e.group_name_snapshot)
+          ELSE e.group_name_snapshot
+        END AS current_group_name
       FROM simulation_battle_engagements e
       INNER JOIN simulation_war_participants p ON p.id = e.participant_id
+      LEFT JOIN simulation_armies a ON a.id = e.army_id
+      LEFT JOIN simulation_army_groups g ON g.id = e.group_id
       WHERE e.battle_id = ?
       ORDER BY e.side ASC, e.id ASC;
     `,

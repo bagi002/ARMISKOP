@@ -40,11 +40,17 @@
 @import './simulation-war-peace-timeline.css';
 @import './simulation-battle.css';
 @import './simulation-battle-forces.css';
+@import './simulation-battle-withdrawal.css';
 @import './simulation-battle-rounds.css';
 @import './simulation-war-modal.css';
 @import './simulation-war-modal-sides.css';
+@import './simulation-battle-round-approval.css';
+@import './simulation-battle-strength.css';
+@import './simulation-battle-round-strength.css';
 @import './simulation-battle-wizard.css';
 @import './simulation-battle-force-tree.css';
 @import './simulation-battle-review.css';
 @import './simulation-peace-modal.css';
 @import './responsive.css';
+
+@import './simulation-battle-workspace.css';

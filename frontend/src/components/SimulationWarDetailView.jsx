@@ -10,7 +10,7 @@ import WarPeacePanel from './WarPeacePanel';
 import WarRenameModal from './WarRenameModal';
 import WarSidesPanel from './WarSidesPanel';
 import WarTimelinePanel from './WarTimelinePanel';
-import { formatPoints, formatTerritory } from '../utils/simulationWarsUi';
+import { formatPoints, formatTerritory, formatWarDate } from '../utils/simulationWarsUi';
 
 function WarDetailModals({ detail, modal, isSaving, actions }) {
   const { war, sides, activeBattles, forces, territoryAvailability, availableParticipantOptions, confederationMembers } =
@@ -64,6 +64,7 @@ function WarDetailModals({ detail, modal, isSaving, actions }) {
         war={war}
         sides={sides}
         activeBattles={activeBattles}
+        confederationMembers={confederationMembers}
         isSaving={isSaving}
         errorMessage={modal.error}
         onClose={actions.closeModal}
@@ -89,7 +90,12 @@ function SimulationWarDetailView({ detail, activeTab, modal, isSaving, actions }
     <div className="simulation-home-layout">
       <SimulationSidebar mode="simulation" simulationId={simulation.id} activeItem="wars" />
       <div className="simulation-main-content">
-        <WarDetailHeader simulationId={simulation.id} war={war} onOpenModal={actions.openModal} />
+        <WarDetailHeader
+          simulationId={simulation.id}
+          simulation={simulation}
+          war={war}
+          onOpenModal={actions.openModal}
+        />
 
         <WarMetricTiles
           ariaLabel="Metrike rata"
@@ -134,7 +140,9 @@ function SimulationWarDetailView({ detail, activeTab, modal, isSaving, actions }
               emptyTitle="Nema aktivnih bitaka."
               emptyHint={
                 war.status === 'active'
-                  ? 'Pokreni bitku akcijom u zaglavlju rata.'
+                  ? war.activeCeasefire
+                    ? `Nove bitke su blokirane do ${formatWarDate(war.activeCeasefire.ceasefireUntilYear, war.activeCeasefire.ceasefireUntilMonth)}.`
+                    : 'Pokreni bitku akcijom u zaglavlju rata.'
                   : 'Zavrsen rat vise ne moze imati aktivne bitke.'
               }
             />

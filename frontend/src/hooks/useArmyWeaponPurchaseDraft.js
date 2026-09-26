@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import useHoldingDistributionDraft from './useHoldingDistributionDraft';
+import { resolveArmyBudgetOwner } from '../utils/armyBudgetOwnerUi';
 
 function useArmyWeaponPurchaseDraft(draft, simulation, army, groups) {
   const selectedMarketWeapon = useMemo(() => {
@@ -12,22 +13,14 @@ function useArmyWeaponPurchaseDraft(draft, simulation, army, groups) {
     return simulation?.marketWeapons?.find((weapon) => Number(weapon.id) === marketWeaponId) ?? null;
   }, [draft.marketWeaponId, simulation?.marketWeapons]);
 
-  const selectedState = useMemo(() => {
-    const armyStateId = Number(army?.stateId);
-
-    if (!Number.isInteger(armyStateId) || armyStateId <= 0) {
-      return null;
-    }
-
-    return simulation?.states?.find((state) => Number(state.id) === armyStateId) ?? null;
-  }, [army?.stateId, simulation?.states]);
+  const budgetOwner = useMemo(() => resolveArmyBudgetOwner(simulation, army), [army, simulation]);
+  const selectedState = budgetOwner.state;
 
   const normalizedQuantity = useMemo(() => {
     const quantity = Number(draft.quantity);
     return Number.isInteger(quantity) && quantity > 0 ? quantity : 0;
   }, [draft.quantity]);
-  const budgetValue = Number(selectedState?.startingBudgetEur ?? selectedState?.startingBudget ?? 0);
-  const availableBudget = Number.isFinite(budgetValue) ? budgetValue : 0;
+  const availableBudget = budgetOwner.budget;
   const totalPurchaseCost = selectedMarketWeapon
     ? Number(selectedMarketWeapon.price ?? 0) * normalizedQuantity
     : 0;
@@ -56,6 +49,7 @@ function useArmyWeaponPurchaseDraft(draft, simulation, army, groups) {
 
   return {
     availableBudget,
+    budgetOwner,
     canSubmit,
     hasEnoughBudget,
     holdingDistributionDraft,

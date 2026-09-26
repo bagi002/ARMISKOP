@@ -1,4 +1,5 @@
 import { all, run } from '../config/database.js';
+import { resolveCeasefireEnd } from '../combat/warLifecyclePolicy.js';
 import { settleBattle } from './simulationBattleSettlementRepository.js';
 
 async function releaseParticipantEngagements(warId, participantIds, turnNumber) {
@@ -10,7 +11,7 @@ async function releaseParticipantEngagements(warId, participantIds, turnNumber) 
   await run(
     `
       UPDATE simulation_battle_engagements
-      SET status = 'released', released_turn_number = ?
+      SET status = 'released', released_turn_number = ?, release_reason = 'peace_agreement'
       WHERE status = 'active'
         AND participant_id IN (${placeholders})
         AND battle_id IN (SELECT id FROM simulation_battles WHERE war_id = ? AND status = 'active');
@@ -85,6 +86,8 @@ async function settleBattlesAffectedByExits(warId, exitedParticipantIds, simulat
 }
 
 async function insertPeaceAgreement(simulationId, warId, payload, simulation, endedWar) {
+  const ceasefireEnd =
+    payload.scope === 'ceasefire' ? resolveCeasefireEnd(simulation, payload.ceasefireDurationMonths) : null;
   const insertResult = await run(
     `
       INSERT INTO simulation_war_peace_agreements (
@@ -93,19 +96,29 @@ async function insertPeaceAgreement(simulationId, warId, payload, simulation, en
         name,
         description,
         scope,
+        agreement_type,
+        ceasefire_duration_months,
+        ceasefire_until_turn_number,
+        ceasefire_until_year,
+        ceasefire_until_month,
         signed_turn_number,
         signed_year,
         signed_month,
         ended_war
       )
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
     `,
     [
       simulationId,
       warId,
       payload.name,
       payload.description,
+      payload.scope === 'ceasefire' ? 'partial' : payload.scope,
       payload.scope,
+      payload.ceasefireDurationMonths,
+      ceasefireEnd?.turnNumber ?? null,
+      ceasefireEnd?.year ?? null,
+      ceasefireEnd?.month ?? null,
       simulation.turnNumber,
       simulation.currentYear,
       simulation.currentMonth,

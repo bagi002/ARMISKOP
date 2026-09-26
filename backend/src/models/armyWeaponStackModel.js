@@ -1,3 +1,4 @@
+import { resolveModernizationQuote, resolveWeaponPrice } from './weaponPricingPolicy.js';
 const armyCategoryLabelByValue = {
   armored_vehicles: 'Oklopna vozila',
   artillery: 'Artiljerija',
@@ -59,7 +60,7 @@ function normalizeArmyWeaponStackRow(row) {
   const attack = normalizePositiveNumber(row.attack);
   const defense = normalizePositiveNumber(row.defense);
   const health = normalizePositiveNumber(row.health);
-  const price = normalizePositiveNumber(row.price);
+  const price = resolveWeaponPrice({ category: row.category, attack, defense, health });
   const unitPoints = normalizeArmyWeaponUnitPoints({ attack, defense, health });
 
   return {
@@ -75,6 +76,7 @@ function normalizeArmyWeaponStackRow(row) {
     defense,
     health,
     price,
+    modernizationUnitCost: modernizationLevel < 3 ? resolveModernizationQuote(row).unitCost : 0,
     quantity,
     purchaseYear: row.purchase_year === null || row.purchase_year === undefined ? null : Number(row.purchase_year),
     modernizationLevel,

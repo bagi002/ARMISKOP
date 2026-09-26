@@ -24,8 +24,14 @@ function SimulationMarketPage() {
   const [withdrawingWeaponId, setWithdrawingWeaponId] = useState(null);
   const [withdrawError, setWithdrawError] = useState('');
   const [withdrawMessage, setWithdrawMessage] = useState('');
-  const { handleMarketBotToggle, isUpdatingMarketBot, marketBotError, marketBotMessage } =
-    useSimulationMarketBot(simulationId, simulation, setSimulation);
+  const {
+    handleMarketBotRefresh,
+    handleMarketBotToggle,
+    isRefreshingMarketBot,
+    isUpdatingMarketBot,
+    marketBotError,
+    marketBotMessage
+  } = useSimulationMarketBot(simulationId, simulation, setSimulation);
 
   useEffect(() => {
     let isActive = true;
@@ -164,6 +170,7 @@ function SimulationMarketPage() {
       withdrawError={withdrawError}
       withdrawMessage={withdrawMessage}
       isUpdatingMarketBot={isUpdatingMarketBot}
+      isRefreshingMarketBot={isRefreshingMarketBot}
       marketBotError={marketBotError}
       marketBotMessage={marketBotMessage}
       onSearchChange={setSearchTerm}
@@ -176,6 +183,7 @@ function SimulationMarketPage() {
       onCloseCreate={closeCreateModal}
       onCreateSubmit={handleCreateSubmit}
       onMarketBotToggle={handleMarketBotToggle}
+      onMarketBotRefresh={handleMarketBotRefresh}
       onWithdraw={handleWithdraw}
     />
   );

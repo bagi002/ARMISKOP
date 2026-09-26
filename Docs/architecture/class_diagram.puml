@@ -29,7 +29,7 @@ class CreateSimulationPage {
 class SimulationHomePage {
   -simulationId: number
   +loadSimulation()
-  +handleExecuteNextTurn()
+  +startNextTurnWithBattleApproval()
   +resolveCurrentInGameDate()
   +renderTopRankings()
 }
@@ -207,8 +207,18 @@ class ArmyWeaponStackModal {
   +submitWeaponStackDraft()
 }
 
+class ArmyBudgetOwnerUiUtils {
+  +resolveArmyBudgetOwner(simulation, army)
+}
+
+class ArmyWeaponMutationHandlers {
+  +submitTransfer(draft)
+  +submitModernize(draft)
+  +submitRetire(draft)
+}
+
 class UseArmyWeaponPurchaseDraftHook {
-  +resolveSelectedWeaponAndOwnerState()
+  +resolveSelectedWeaponAndBudgetOwner()
   +resolveBudgetAndPurchaseCost()
   +resolveTargetAndHoldingDistribution(category)
   +resolveCanSubmit()
@@ -415,7 +425,9 @@ class UseSimulationMarketBotHook {
   -isUpdatingMarketBot: boolean
   -marketBotError: string
   -marketBotMessage: string
+  -isRefreshingMarketBot: boolean
   +handleMarketBotToggle()
+  +handleMarketBotRefresh()
 }
 
 class SimulationUnPage {
@@ -638,6 +650,7 @@ class SimulationMarketBotPanel {
   +renderLastRunSummary()
   +renderLearnedWeaponCount()
   +handleToggle()
+  +handleRefresh()
 }
 
 class SimulationStatesTable {
@@ -712,15 +725,13 @@ class ArmyEditorModal {
 class MarketWeaponModal {
   +renderCategorySelector()
   +renderAttributesForm()
-  +resolveAutoPriceBase(attack, defense, health)
-  +handlePriceChange(value)
+  +useMarketPricePreview(simulationId, category, attack, defense, health)
   +handleFillRecommendedValues()
   +submitWeaponDraft()
 }
 
 class MarketWeaponPriceHint {
-  +renderPointsAndPriceRatios()
-  +renderAutoPriceAndManualOffset()
+  +renderPointsAndDerivedPrice()
 }
 
 class SimulationSidebar {
@@ -754,6 +765,7 @@ class SimulationsApi {
   +createSimulationMarketWeapon(simulationId, payload)
   +withdrawSimulationMarketWeapon(simulationId, marketWeaponId)
   +updateSimulationMarketBot(simulationId, payload)
+  +refreshSimulationMarketBot(simulationId)
 }
 
 class SimulationPayloads {
@@ -867,6 +879,7 @@ class SimulationMarketController {
   +createMarketWeapon(req, res)
   +withdrawMarketWeapon(req, res)
   +updateMarketBot(req, res)
+  +refreshMarketBot(req, res)
   -resolveStatusCode(message)
 }
 
@@ -889,13 +902,13 @@ class SimulationService {
   +createSimulationRecord(payload)
   +deleteSimulationRecord(simulationIdValue)
   +listSimulationRecords()
-  +executeSimulationNextTurnRecord(simulationIdValue)
   +getSimulationRecordById(simulationIdValue)
   -normalizeCreateSimulationPayload(payload)
 }
 
 class SimulationTurnRepository {
-  +executeSimulationNextTurn(simulationId)
+  +executeSimulationNextTurn(simulationId, battleApprovals)
+  +resolveNextTurnTimeline(simulationId)
   -findSimulationTimelineRow(simulationId)
   -resolveNextDate(currentYear, currentMonth)
   -withdrawObsoleteMarketWeapons(simulationId, nextYear, nextMonth)
@@ -926,6 +939,11 @@ class SimulationTurnCreditMutationsRepository {
 class SimulationTurnUnImfLoanMutationsRepository {
   +applyUnImfLoanRepayments(simulationId)
   +resolveImfInstallmentDue(loanRow)
+}
+
+class SimulationPeaceReparationTurnRepository {
+  +applyPeaceReparationInstallments(simulationId)
+  +resolveReparationInstallmentDue(reparationRow)
 }
 
 class SimulationStateService {
@@ -992,6 +1010,7 @@ class SimulationMarketService {
 
 class SimulationMarketBotService {
   +updateSimulationMarketBotRecord(simulationIdValue, payload)
+  +refreshSimulationMarketBotRecord(simulationIdValue)
   -normalizeEnabledFlag(payload)
 }
 
@@ -1193,8 +1212,35 @@ class SimulationMarketBotLearningRepository {
 
 class SimulationMarketBotMaintenanceRepository {
   +runSimulationMarketBot(simulationId, currentYear, currentMonth)
-  -maintainCategoryDiversity(context)
   -executeRegularRelease(context)
+}
+
+class SimulationMarketBotContext {
+  +loadMarketBotContext(simulationId, settings, year, month, withdrawnCount)
+  +insertRelease(context, release)
+  +maintainCategoryDiversity(context)
+  +saveMarketBotContextRun(context, settings)
+}
+
+class SimulationMarketBotRefreshRepository {
+  +refreshSimulationMarketBotOffer(simulationId)
+  -findSimulationCurrentDate(simulationId)
+  -applyRefreshPlan(context)
+  -withdrawRefreshedWeapon(context, weaponId, reason)
+}
+
+class SimulationMarketBotRefreshPlanner {
+  +planMarketBotRefresh(groupedWeapons, year)
+  +planCategoryRefresh(category, categoryWeapons, year)
+  +isCatalogBotWeapon(weapon): boolean
+  -selectStrongestWeapon(weapons)
+}
+
+class MarketBotPowerPolicy {
+  +resolveEraProgress(variantYear): number
+  +resolveVariantPowerFactor(variantYear, versionIndex): number
+  +resolveVariantBaseStats(constraints, profile, variantYear, versionIndex)
+  -interpolateStat(range, factor)
 }
 
 class SimulationMarketBotPerformance {
@@ -1257,14 +1303,35 @@ class MarketBotCatalogModel {
   +createInitialFamilyRelease(category, familyKey, year): Release|null
   +createFamilyUpgrade(category, familyKey, currentVersionIndex, year)
   +createMarketBotWeapon(category, familyKey, versionIndex)
-  -resolveVersionPerformance(family, versionIndex)
 }
 
 class MarketBotLearningModel {
   +createLearnedWeaponSuccessor(template)
   +resolveSuccessorName(name, useCount)
   +resolveImprovedStats(template, versionIndex)
-  +resolvePriceFromPointsRatio(template, stats)
+}
+
+class WeaponHealthBalancePolicy {
+  +ACTIVE_WEAPON_HEALTH_MULTIPLIER: 2
+  +applyActiveWeaponHealthMultiplier(health): number
+}
+
+class WeaponHealthBattleResetMigration {
+  +runWeaponHealthAndBattleResetMigration(): MigrationResult
+  -runPreflight(database): Baseline
+  -applyMutations(database): MutationSummary
+  -verifyDatabase(database, baseline): VerificationSummary
+}
+
+class Battle12RestorePlan {
+  +MIGRATION_ID: string
+  +TARGET: BattleTarget
+  +RESTORED_STACKS: RestoredStackMetadata[24]
+}
+
+class SQLiteMigrationDatabase {
+  +openMigrationDatabase(path)
+  +createTimestampedBackup(database, path): string
 }
 
 class SimulationUnReadRepository {
@@ -1487,7 +1554,6 @@ class MarketWeaponMetricsUi {
 class MarketWeaponModalUi {
   +resolveAverageValue(min, max)
   +resolveNormalizedRangeValue(rawValue, range)
-  +resolveAutoMarketWeaponPrice(stats, categoryConfig)
 }
 
 class SimulationUnRuleUi {
@@ -1622,7 +1688,7 @@ package "Wars and Battles" {
 
   class WarCard {
     +renderIdentityAndStatus()
-    +renderMetaFacts(pocetak, trajanje, bitke, gubici, vodjstvo, neto teritorija)
+    +renderMetaFacts(kalendarskiPocetak, trajanjeMeseciGodine, bitke, gubici, vodjstvo, netoTeritorija)
     +renderBothSidesWithParticipants()
     +linkToWarDetail()
   }
@@ -1650,6 +1716,7 @@ package "Wars and Battles" {
     +filterAndSortWars(wars, viewState)
     +formatWarDuration(durationMonths)
     +formatWarDate(year, month)
+    +formatWarDateAfterMonths(year, month, durationMonths)
     +formatTerritory(km2)
     +formatPoints(value)
   }
@@ -1700,8 +1767,9 @@ package "Wars and Battles" {
   }
 
   class WarPeacePanel {
-    +renderAgreementScopeAndDate()
+    +renderAgreementTypeDateAndCeasefireEnd()
     +renderSignatoriesAndExits()
+    +renderClausesAndReparationStatus()
   }
 
   class WarTimelinePanel {
@@ -1718,10 +1786,40 @@ package "Wars and Battles" {
   }
 
   class PeaceAgreementModal {
-    -scope: partial | comprehensive
+    -scope: partial | comprehensive | ceasefire
+    -ceasefireDurationMonths: integer?
+    -clauses: PeaceClauseDraft[]
     +renderSignatoryAndExitPickers()
-    +renderConsequencePreview(bitke, teritorija, kraj rata)
+    +renderConsequencePreview(izlasci, bitke, prekid, odredbe)
     +requireInAppConfirmation()
+  }
+
+  class PeaceClauseEditor {
+    +selectClauseType()
+    +validateAndAppendClause()
+    +removeClause(index)
+  }
+
+  class PeaceClauseFields {
+    +renderGeneralFields()
+    +renderTerritoryFields(participants, confederationMembers)
+    +renderTerritoryRestorationFields()
+    +renderReparationFields()
+    +renderConfederationWithdrawalFields()
+  }
+
+  class PeaceClauseList {
+    +renderDraftOrPersistedClauses()
+    +renderTerritoryCarriersAndMovements()
+    +renderReparationProgress()
+  }
+
+  class PeaceAgreementUiUtils {
+    +createEmptyClauseDraft(type)
+    +validatePeaceClauseDraft(draft)
+    +normalizePeaceClausePayload(clause)
+    +resolveParticipantName(participants, participantId)
+    +resolveTerritorialOptions(sides, confederationMembers, participantId)
   }
 
   class BattleWizardModal {
@@ -1743,7 +1841,7 @@ package "Wars and Battles" {
   }
 
   class PeaceScopeOptions {
-    +renderPartialAndComprehensiveChoice()
+    +renderPartialComprehensiveAndCeasefireChoice()
   }
 
   class PeaceParticipantPicker {
@@ -1751,7 +1849,8 @@ package "Wars and Battles" {
   }
 
   class PeaceConsequencePreview {
-    +renderExitsRemainingAndAffectedBattles()
+    +renderExitsRemainingAffectedBattlesAndCeasefire()
+    +renderClauseCount()
   }
 
   class BattleWizardSteps {
@@ -1781,12 +1880,18 @@ package "Wars and Battles" {
     +submitReinforcements()
   }
 
+  class BattleWithdrawalModal {
+    +renderActiveEngagementChecklist()
+    +renderRemainingForcesWarning()
+    +submitWithdrawals()
+  }
+
   class BattleForceSelectionUiUtils {
     +collectDescendantIds(groups, rootId)
     +collectAncestorIds(groups, groupId)
     +resolveGroupAvailability(group, groups)
     +toggleGroupSelection(selectedIds, group, groups)
-    +summarizeSelection(selectedIds, forces)
+    +summarizeSelection(selectedIds, forces): unUnitCount
     +validateSelection(summary)
   }
 
@@ -1795,7 +1900,17 @@ package "Wars and Battles" {
     +resolveLeadingCandidates(sides)
     +resolveSideForcesForParticipant(sides, forces, participantId)
     +validateBattleStep(step, draft, context)
+    +rejectUnContingentOnBothSides(attackerSummary, defenderSummary)
+  }
+
+  class BattleWizardConflictUiUtils {
     +resolveConflictStep(serverCode)
+  }
+
+  class BattleParticipantUiUtils {
+    +resolveParticipantById(sides, participantId)
+    +resolveSideForcesForParticipant(sides, forces, participantId, options)
+    +resolveUnForcesAvailableForBattleSide(battle, side)
   }
 
   class SimulationBattleDetailPage {
@@ -1810,8 +1925,10 @@ package "Wars and Battles" {
     -warForces: SideForces[]
     -activeTab: rounds | casualties
     -reinforcementSide: attacker | defender?
+    -withdrawalSide: attacker | defender?
     +loadDetail()
     +sendReinforcements(payload)
+    +withdrawUnits(payload)
     +concludeBattle(role)
   }
 
@@ -1820,7 +1937,7 @@ package "Wars and Battles" {
   }
 
   class BattleDetailHeader {
-    +renderStatusAndFacts()
+    +renderStatusAndCalendarFactsWithoutTurnNumber()
     +renderConditionalConcludeActions()
     +renderBlockedReasonForDisabledAction()
   }
@@ -1840,7 +1957,7 @@ package "Wars and Battles" {
   }
 
   class BattleRoundsTab {
-    +renderPerRoundPointsAndSpending()
+    +renderCalendarDateAndPerRoundPointsAndSpending()
     +renderFrontShiftAndRelativeAdvantage()
   }
 
@@ -1866,6 +1983,7 @@ package "Wars and Battles" {
     +createSimulationBattle(simulationId, warId, payload)
     +fetchSimulationBattleDetail(simulationId, warId, battleId)
     +addSimulationBattleReinforcements(simulationId, warId, battleId, payload)
+    +withdrawSimulationBattleUnits(simulationId, warId, battleId, payload)
     +concludeSimulationBattle(simulationId, warId, battleId, payload)
   }
 
@@ -1882,6 +2000,7 @@ package "Wars and Battles" {
     +createBattle(req, res)
     +getBattleDetail(req, res)
     +addBattleReinforcements(req, res)
+    +withdrawBattleUnits(req, res)
     +concludeBattle(req, res)
   }
 
@@ -1899,6 +2018,13 @@ package "Wars and Battles" {
     +normalizeSideKey(value, label)
   }
 
+  class SimulationWarPeaceValidation {
+    +normalizePeaceAgreementType(value)
+    +normalizeCeasefireDurationMonths(value)
+    +normalizePeaceClauses(value)
+    +normalizePeaceClause(clause, index)
+  }
+
   class SimulationWarService {
     +listWarRecords(simulationId)
     +getWarDetailRecord(simulationId, warId)
@@ -1912,6 +2038,7 @@ package "Wars and Battles" {
     +createBattleRecord(simulationId, warId, payload)
     +getBattleDetailRecord(simulationId, warId, battleId)
     +addBattleReinforcementRecords(simulationId, warId, battleId, payload)
+    +withdrawBattleUnitRecords(simulationId, warId, battleId, payload)
     +concludeBattleRecord(simulationId, warId, battleId, payload)
   }
 
@@ -1932,7 +2059,7 @@ package "Wars and Battles" {
   }
 
   class SimulationWarForcesReadRepository {
-    +listWarSideForces(simulationId, activeParticipants)
+    +listWarSideForces(simulationId, activeParticipants, unEntity)
     +buildArmyForceTree(army, groups, summaries, engagements)
   }
 
@@ -1975,8 +2102,34 @@ package "Wars and Battles" {
   class SimulationPeaceAgreementRepository {
     +createPeaceAgreement(simulationId, warId, payload)
     +resolveExitingParticipants(payload, activeParticipants)
-    +releaseParticipantEngagements(warId, participantIds, turn)
-    +settleBattlesAffectedByExits(warId, exitedIds, simulation)
+    +ensureSignatoriesCoverBothSides(signatoryIds, activeParticipants)
+    +resolveWarEnding(payload, activeParticipants, exitingIds)
+  }
+
+  class SimulationPeaceClauseRepository {
+    +applyPeaceClauses(context)
+    +createReparationPlan(clause, participants)
+    +applyConfederationWithdrawal(clause, participants)
+  }
+
+  class SimulationPeaceTerritoryRepository {
+    +applyTerritoryTransfer(context, clause, sequenceNumber)
+    +applyTerritoryRestoration(context, sequenceNumber)
+    +resolveTerritorialCarrier(participant, requestedStateId)
+    +calculateWarTerritoryDelta(warId, excludedAgreementId)
+    +recordTerritoryMovement(kind, fromState, toState, amount)
+  }
+
+  class SimulationWarCeasefireRepository {
+    +findActiveCeasefire(warId, currentTurn)
+    +ensureWarAllowsNewBattle(warId, currentTurn)
+    +listWarsSuspendedForRound(simulationId, nextTurn)
+  }
+
+  class SimulationWarPeaceReadRepository {
+    +listPeaceAgreements(warId)
+    +groupPartiesClausesAndTerritoryMovementsByAgreement()
+    +resolveActiveCeasefire(agreements, currentTurn)
   }
 
   class SimulationBattleRepository {
@@ -2017,6 +2170,7 @@ package "Wars and Battles" {
 
   class SimulationBattleValidation {
     +ensureBattleCooldown(war, simulation)
+    +ensureNoActiveCeasefire(warId, simulation)
     +resolveLeadingParticipant(participants, participantId, roleLabel)
     +validateTerritoryReservations(simulationId, payload, leadingActors)
     +ensureSideStrength(sideLabel, strength)
@@ -2024,7 +2178,7 @@ package "Wars and Battles" {
 
   class SimulationBattleEngagedStacks {
     +listEngagedStacks(battleId)
-    +listBattleEngagementRows(battleId)
+    +listBattleEngagementRows(battleId) : active rows use current names
     +countActiveWeaponsForStates(stateIds)
   }
 
@@ -2045,18 +2199,32 @@ package "Wars and Battles" {
     +releaseParticipantEngagements(warId, participantIds, turn)
     +markParticipantsExited(participantIds, agreementId, simulation, reason)
     +settleBattlesAffectedByExits(warId, exitedIds, simulation)
+    +resolveCeasefireEnd(simulation, durationMonths)
+  }
+
+  class SimulationBattleUnContingentRepository {
+    +findUnEntityState(simulationId)
+    +findUnContingentSide(battleId)
+    +ensureSingleUnContingentSide(plans)
+    +ensureUnContingentMatchesBattleSide(battleId, side, engagements)
   }
 
   class SimulationBattleEngagementRepository {
-    +resolveSideEngagementPlan(context)
+    +resolveSideEngagementPlan(context, unContingent)
+    +resolveEngagementOwner(army, participants, unContingent)
     +listLockedGroupIds(groupIds)
     +insertEngagements(simulationId, battleId, side, engagements, turn)
   }
 
+  class SimulationBattleWithdrawalRepository {
+    +withdrawBattleUnits(simulationId, warId, battleId, payload)
+    +validateActiveSideEngagements(rows, side, groupIds)
+    +resolveRemainingSideStrength(battleId, side)
+  }
+
   class SimulationBattleLockRepository {
-    +ensureGroupNotEngaged(groupId)
+    +ensureGroupIdentityNotEngaged(groupId)
     +ensureArmyNotEngaged(armyId)
-    +ensureStackNotEngaged(stackId)
     +ensureStateNotAtWar(stateId, actionLabel)
   }
 
@@ -2097,35 +2265,153 @@ package "Wars and Battles" {
   }
 
   class BattleDomainScorePolicy {
-    +resolveSideCombatPoints(sideStacks, opponentStacks)
-    +resolveAirPoints(sideTotals, enemyTotals, enemyHasAir): number
-    +resolveGroundPoints(sideTotals, enemyTotals): number
+    +resolveSideCombatPoints(sideStacks, opponentStacks, options)
     +resolveRoundCombatPoints(attackerStacks, defenderStacks)
+  }
+
+  class BattleRoundProposalPolicy {
+    +buildRoundProposal(computation)
+    +resolveRoundSnapshotToken(battle, attackerStacks, defenderStacks): string
+  }
+
+  class BattleRoundAdjustmentPolicy {
+    +applyRoundAdjustments(computation, approval)
+    +resolveApprovedLosses(stacks, requested, proposed, sideLabel)
+    +resolveApprovedFront(battle, frontPositionAfter)
+  }
+
+  class BattleRoundLossRebuild {
+    +rebuildSideLosses(stacks, approvedLosses, proposedLosses)
+  }
+
+  class SimulationBattleRoundInput {
+    +listActiveBattleRows(simulationId)
+    +computeBattleRound(battleRow)
+  }
+
+  class SimulationBattleRoundPreviewRepository {
+    +listPendingRoundBattleRows(simulationId, nextTurn)
+    +listNextTurnBattleProposals(simulationId, nextTurn)
+  }
+
+  class SimulationNextTurnService {
+    +getNextTurnBattlePreviewRecord(simulationId)
+    +executeSimulationNextTurnRecord(simulationId, payload)
+    +normalizeBattleApprovals(payload)
+  }
+
+  class BattleRoundApprovalModal {
+    +renderBattleProposals()
+    +approveAllBattleRounds()
+  }
+
+  class BattleRoundProposalCard {
+    +renderCollapsibleSummary()
+    +renderFrontPercentAdjustment()
+    +renderLiveOutcome()
+    +resetToProposal()
+  }
+
+  class BattleRoundCategoryLossTable {
+    +renderCategoryLossesPerSide()
+    +renderCategoryPercentStepper()
+  }
+
+  class BattleRoundStrengthPanel {
+    +renderDomainMetricRows(ground | air)
+    +renderShareBarAndPercentRatio()
+  }
+
+  class PercentStepper {
+    +stepDown10Percent()
+    +stepUp10Percent()
+  }
+
+  class BattleRoundLossDistributionUiUtils {
+    +groupLossLinesByCategory(lossLines)
+    +resolveCategoryTarget(group, percent)
+    +resolveCategoryMaxPercent(group)
+    +distributeCategoryLoss(lines, target)
+  }
+
+  class UseNextTurnApprovalHook {
+    +startNextTurn()
+    +approve()
+    +cancel()
+  }
+
+  class BattleRoundApprovalUiUtils {
+    +createApprovalDraft(proposals)
+    +stepLossPercent(draft, proposal, role, category, delta)
+    +stepFrontPercent(draft, proposal, delta)
+    +resolveDraftBattleSummary(proposal, battleDraft)
+    +validateApprovalDraft(proposals, draft)
+    +buildNextTurnPayload(proposals, draft)
+  }
+
+  class BattleStrengthComparisonPolicy {
+    +buildStrengthComparison(source, points, carriedDamage, battle, stacks)
+    +summarizeDomainStrength(categoryTotals, opponentCategoryTotals)
+    -resolveLeader(attackerValue, defenderValue)
+  }
+
+  class BattleStrengthComparison {
+    +renderDomainRow(ground | air)
+    +renderPushRowWithFrontEstimate()
+  }
+
+  class BattleStrengthUiUtils {
+    +resolveDomainVerdict(attacker, defender, leader, label)
+    +resolveFrontEstimate(shift)
+    +formatShare(share)
+    +resolveSharePercents(attacker, defender)
+    +buildStrengthMetricRows(domainComparison)
+    +formatShareRatio(shares)
+    +isRebalancedRuleset(version): boolean
+    +resolveRulesetLabel(version): string
+  }
+
+  class CombatBalancePolicy {
+    +COMBAT_RULESET_VERSION: battle-v3
+    +REBALANCED_RULESET_VERSIONS: battle-v2, battle-v3
+    +isRebalancedRuleset(version): boolean
+    +DEFENSE_CURVE_WEIGHT: 4
+    +DEFENDER_FORTIFICATION_MULTIPLIER: 1.15
+    +MAX_ROUND_HEALTH_LOSS_RATIO: 0.35
+    +AIR_SUPPORT_FRONT_WEIGHT: 0.25 (samo legacy)
+    +GROUND_FIRE_HELICOPTER_COST_MULTIPLIER: 2
+    +resolveTargetPointCost(stack, domain): number
+    +resolvePenetratingDamage(rawAttack, opposingDefense): number
+    +resolveOpponentDefenseMultiplier(opponentRole, frontPosition): number
+    +resolveRoundHealthLossCap(stacks): number
+    +normalizeCarriedDamage(carriedDamage)
+    +resolveCarriedDamageAfterRound(losses)
+    +resolveFrontPushPoints(groundPoints, airPoints): number
   }
 
   class CasualtySelection {
     +createWorkingStacks(stacks)
-    +groupStacksByUnit(stacks, allowedCategories)
-    +countUnitAvailability(unit)
-    +selectTargetUnit(units, remainingPoints, lostByUnit, initialAvailability)
   }
 
   class CasualtyAllocator {
-    +allocateSideCasualties(targetStacks, points)
-    +spendAirFund(stacks, airPoints, context)
-    +spendGroundFund(stacks, groundPoints, context)
-    +selectTargetUnit(units, remainingPoints, lostByUnit, initialAvailability)
-    +findCheapestAffordableStack(unit, remainingPoints)
+    +allocateSideCasualties(targetStacks, funds, healthLossCap)
     +collectCasualties(stacks, destructionLog)
   }
 
   class TerritoryFrontPolicy {
-    +resolveRelativeAdvantage(attackerGround, defenderGround): number
+    +TEMPO_KM2_PER_MANEUVER_POINT: 0.5
+    +FULL_TEMPO_ADVANTAGE: 0.5
+    +MAXIMUM_SHIFT_RATIO: 0.25 dubine operacije
+    +resolveRelativeAdvantage(attackerPush, defenderPush): number
     +canOccupyTerritory(survivingStacks): boolean
-    +resolveFrontShift(context)
+    +resolveTempoFactor(relativeAdvantage): number
+    +resolveFrontShift(context incl. targetTerritory, backlineTerritory)
     +clampFrontPosition(position, target, backline)
     +resolveConclusionEligibility(battle)
     +resolveTerritorySettlement(frontPosition)
+    +resolveManeuverStrength(stacks)
+    +resolveManeuverPush(groundPoints, stacks)
+    +normalizeDefeatedFront(front, completionReason)
   }
 
   class CombatResolver {
@@ -2180,11 +2466,35 @@ package "Wars and Battles" {
     +id: number
     +name: string
     +description: string
-    +scope: partial | comprehensive
+    +scope: partial | comprehensive | ceasefire
     +signedTurnNumber: number
+    +ceasefireDurationMonths: number?
+    +ceasefireUntilTurnNumber: number?
     +endedWar: boolean
     +signatories: PeaceParty[]
     +exitedParticipants: PeaceParty[]
+    +clauses: PeaceClause[]
+  }
+
+  class PeaceClauseModel {
+    +type: general | territory_transfer | territory_restoration | reparation | confederation_withdrawal
+    +sequenceNumber: integer
+    +title / description: string?
+    +fromParticipantId / toParticipantId: number?
+    +amount: number?
+    +installmentCount / paidInstallments: number?
+    +remainingAmount: number?
+    +status: active | completed?
+    +confederationParticipantId / memberStateId: number?
+    +territoryMovements: PeaceTerritoryMovement[]
+  }
+
+  class PeaceTerritoryMovement {
+    +kind: direct | restoration
+    +sequenceNumber: integer
+    +fromStateId / toStateId: number
+    +fromStateName / toStateName: string
+    +amount: positive integer
   }
 
   class BattleModel {
@@ -2326,6 +2636,9 @@ SimulationArmyDetailsView --> ArmyWeaponRetireModal
 ArmyWeaponStackModal --> ArmyPurchaseDetailsPreview
 ArmyPurchaseDetailsPreview --> ArmyHoldingDistributionPreview
 UseArmyWeaponPurchaseDraftHook --> UseHoldingDistributionDraftHook
+UseArmyWeaponPurchaseDraftHook --> ArmyBudgetOwnerUiUtils
+ArmyWeaponModernizeModal --> ArmyBudgetOwnerUiUtils
+ArmyWeaponMutationHandlers --> ArmyBudgetOwnerUiUtils
 ArmyWeaponTransferModal --> ArmyHoldingDistributionPreview
 ArmyWeaponTransferModal --> ArmyGroupTargetOptions
 ArmyWeaponTransferModal --> ArmyWeaponTransferUiUtils
@@ -2551,6 +2864,7 @@ SimulationTurnMutationsRepository --> SimulationTurnDegradationRepository
 SimulationTurnDegradationRepository --> ArmyWeaponStackMergeModel
 SimulationTurnMutationsRepository --> SimulationTurnCreditMutationsRepository
 SimulationTurnMutationsRepository --> SimulationTurnUnImfLoanMutationsRepository
+SimulationTurnMutationsRepository --> SimulationPeaceReparationTurnRepository
 SimulationTurnMutationsRepository --> SimulationUnTaxRepository
 SimulationTurnMutationsRepository --> TerritoryIncomePolicy
 SimulationUnTaxRepository --> TerritoryIncomePolicy
@@ -2566,11 +2880,23 @@ SimulationMarketBotMaintenanceRepository --> SimulationMarketBotWeaponRepository
 SimulationMarketBotMaintenanceRepository --> SimulationMarketBotReleasePlanner
 SimulationMarketBotMaintenanceRepository --> SimulationMarketBotCapacity
 SimulationMarketBotMaintenanceRepository --> SimulationMarketBotDiversityPolicy
+SimulationMarketBotMaintenanceRepository --> SimulationMarketBotContext
+SimulationMarketBotService --> SimulationMarketBotRefreshRepository
+SimulationMarketBotRefreshRepository --> SimulationMarketBotRefreshPlanner
+SimulationMarketBotRefreshRepository --> SimulationMarketBotContext
+SimulationMarketBotRefreshRepository --> SimulationMarketBotWeaponRepository
+SimulationMarketBotRefreshPlanner --> MarketBotCatalogModel
+SimulationMarketBotContext --> SimulationMarketBotReleasePlanner
+SimulationMarketBotContext --> SimulationMarketBotDiversityPolicy
+SimulationMarketBotContext --> SimulationMarketBotRepository
+MarketBotCatalogModel --> MarketBotPowerPolicy
 SimulationMarketBotCapacity --> SimulationMarketBotPerformance
 SimulationMarketBotDiversityPolicy --> MarketBotCatalogModel
 SimulationMarketBotReleasePlanner --> SimulationMarketBotSchedule
 SimulationMarketBotReleasePlanner --> MarketBotCatalogModel
 SimulationMarketBotReleasePlanner --> MarketBotLearningModel
+MarketBotCatalogModel --> WeaponHealthBalancePolicy
+MarketBotLearningModel --> WeaponHealthBalancePolicy
 SimulationMarketBotWeaponRepository --> SimulationMarketBotPerformance
 SimulationRepository --> SimulationModel
 SimulationRepository --> StateBudgetTransferModel
@@ -2704,6 +3030,7 @@ SimulationBattleDetailView --> BattleSidePanel
 SimulationBattleDetailView --> BattleRoundsTab
 SimulationBattleDetailView --> BattleCasualtiesTab
 SimulationBattleDetailView --> BattleReinforcementModal
+SimulationBattleDetailView --> BattleWithdrawalModal
 BattleReinforcementModal --> BattleForceSelectionTree
 UseSimulationBattleDetailsHook --> SimulationBattlesApi
 UseSimulationBattleDetailsHook --> SimulationWarsApi
@@ -2718,6 +3045,7 @@ SimulationWarController --> WarErrors
 SimulationBattleController --> SimulationBattleService
 SimulationBattleController --> WarErrors
 SimulationWarService --> SimulationWarValidation
+SimulationWarService --> SimulationWarPeaceValidation
 SimulationWarService --> SimulationWarRepository
 SimulationWarService --> SimulationWarParticipantRepository
 SimulationWarService --> SimulationPeaceAgreementRepository
@@ -2726,12 +3054,14 @@ SimulationWarService --> SimulationWarDetailReadRepository
 SimulationBattleService --> SimulationWarValidation
 SimulationBattleService --> SimulationBattleRepository
 SimulationBattleService --> SimulationBattleConclusionRepository
+SimulationBattleService --> SimulationBattleWithdrawalRepository
 SimulationBattleService --> SimulationBattleReadRepository
 SimulationBattleService --> SimulationWarService
 
 SimulationWarDetailReadRepository --> SimulationWarForcesReadRepository
 SimulationWarDetailReadRepository --> SimulationWarStatisticsRepository
 SimulationWarDetailReadRepository --> SimulationWarTimelineReadRepository
+SimulationWarDetailReadRepository --> SimulationWarPeaceReadRepository
 SimulationWarDetailReadRepository --> SimulationWarSharedRepository
 SimulationWarReadRepository --> SimulationWarStatisticsRepository
 SimulationWarReadRepository --> SimulationWarSharedRepository
@@ -2742,13 +3072,20 @@ SimulationBattleReadRepository --> BattleDomainScorePolicy
 SimulationWarRepository --> SimulationWarWriteHelpers
 SimulationWarParticipantRepository --> SimulationWarWriteHelpers
 SimulationPeaceAgreementRepository --> SimulationWarWriteHelpers
+SimulationPeaceAgreementRepository --> SimulationPeaceClauseRepository
+SimulationPeaceClauseRepository --> SimulationPeaceTerritoryRepository
+SimulationPeaceTerritoryRepository --> SimulationBattleTerritorialActor
+SimulationPeaceAgreementRepository --> SimulationWarCeasefireRepository
 SimulationBattleRepository --> SimulationWarWriteHelpers
 SimulationBattleConclusionRepository --> SimulationWarWriteHelpers
+SimulationBattleWithdrawalRepository --> SimulationWarWriteHelpers
 SimulationBattleRepository --> SimulationBattleEngagementRepository
 SimulationBattleRepository --> WarLifecyclePolicy
+SimulationBattleRepository --> SimulationWarCeasefireRepository
 SimulationBattleEngagementRepository --> BattleEngagementModel
 SimulationBattleConclusionRepository --> TerritoryFrontPolicy
 SimulationBattleConclusionRepository --> SimulationBattleSettlementRepository
+SimulationBattleWithdrawalRepository --> SimulationBattleSettlementRepository
 SimulationPeaceAgreementRepository --> WarLifecyclePolicy
 SimulationPeaceAgreementRepository --> SimulationBattleSettlementRepository
 SimulationBattleSettlementRepository --> TerritoryFrontPolicy
@@ -2758,6 +3095,7 @@ SimulationBattleTurnRepository --> CombatResolver
 SimulationBattleTurnRepository --> SimulationBattleSettlementRepository
 SimulationBattleTurnRepository --> WarLifecyclePolicy
 SimulationBattleTurnRepository --> SimulationWarSharedRepository
+SimulationBattleTurnRepository --> SimulationWarCeasefireRepository
 CombatResolver --> BattleDomainScorePolicy
 CombatResolver --> CasualtyAllocator
 CombatResolver --> TerritoryFrontPolicy
@@ -2767,6 +3105,8 @@ TerritoryFrontPolicy --> CombatCategories
 
 SimulationWarReadRepository --> WarModel
 SimulationWarDetailReadRepository --> PeaceAgreementModel
+PeaceAgreementModel --> PeaceClauseModel
+PeaceClauseModel --> PeaceTerritoryMovement
 SimulationBattleReadRepository --> BattleModel
 SimulationBattleReadRepository --> BattleRoundModel
 SimulationBattleReadRepository --> BattleCasualtyModel
@@ -2780,8 +3120,14 @@ SimulationWarForcesReadRepository --> Database
 SimulationWarStatisticsRepository --> Database
 SimulationWarSharedRepository --> Database
 SimulationPeaceAgreementRepository --> Database
+SimulationPeaceClauseRepository --> Database
+SimulationPeaceTerritoryRepository --> Database
+SimulationWarCeasefireRepository --> Database
+SimulationWarPeaceReadRepository --> Database
+SimulationPeaceReparationTurnRepository --> Database
 SimulationBattleRepository --> Database
 SimulationBattleEngagementRepository --> Database
+SimulationBattleWithdrawalRepository --> Database
 SimulationBattleReadRepository --> Database
 SimulationBattleLockRepository --> Database
 SimulationBattleTurnRepository --> Database
@@ -2789,10 +3135,43 @@ SimulationBattleSettlementRepository --> Database
 
 SimulationStateService --> SimulationBattleLockRepository
 SimulationArmyService --> SimulationBattleLockRepository
-SimulationArmyStructureService --> SimulationBattleLockRepository
-SimulationArmyCrossTransferService --> SimulationBattleLockRepository
+SimulationArmyStructureService --> SimulationBattleLockRepository : delete / convert only
+SimulationArmyCrossTransferService --> SimulationBattleLockRepository : whole-group source only
 
 CasualtyAllocator --> CasualtySelection
+CasualtyAllocator --> CombatBalancePolicy
+BattleStrengthComparisonPolicy --> CombatBalancePolicy
+BattleStrengthComparisonPolicy --> TerritoryFrontPolicy
+SimulationBattleReadRepository --> BattleStrengthComparisonPolicy
+SimulationBattleDetailPage --> BattleStrengthComparison
+BattleStrengthComparison --> BattleStrengthUiUtils
+SimulationNextTurnService --> SimulationBattleRoundPreviewRepository
+SimulationNextTurnService --> SimulationTurnRepository
+SimulationBattleRoundPreviewRepository --> SimulationBattleRoundInput
+SimulationBattleRoundPreviewRepository --> BattleRoundProposalPolicy
+SimulationBattleTurnRepository --> SimulationBattleRoundInput
+SimulationBattleTurnRepository --> BattleRoundAdjustmentPolicy
+SimulationBattleTurnRepository --> BattleRoundProposalPolicy
+BattleRoundAdjustmentPolicy --> BattleRoundLossRebuild
+BattleRoundAdjustmentPolicy --> CombatBalancePolicy
+SimulationBattleRoundInput --> CombatResolver
+UseNextTurnApprovalHook --> BattleRoundApprovalUiUtils
+BattleRoundApprovalModal --> BattleRoundProposalCard
+BattleRoundProposalCard --> BattleRoundCategoryLossTable
+BattleRoundProposalCard --> PercentStepper
+BattleRoundProposalCard --> BattleRoundStrengthPanel
+BattleRoundStrengthPanel --> BattleStrengthUiUtils
+SimulationBattleRoundPreviewRepository --> BattleStrengthComparisonPolicy
+BattleRoundCategoryLossTable --> PercentStepper
+BattleRoundApprovalUiUtils --> BattleRoundLossDistributionUiUtils
+BattleRoundProposalCard --> BattleRoundApprovalUiUtils
+BattleDomainScorePolicy --> CombatBalancePolicy
+CombatResolver --> CombatBalancePolicy
+SimulationBattleRepository --> SimulationBattleUnContingentRepository
+SimulationWarDetailReadRepository --> SimulationBattleUnContingentRepository
+BattleWizardUiUtils --> BattleWizardConflictUiUtils
+BattleWizardUiUtils --> BattleParticipantUiUtils
+SimulationBattleDetailPage --> BattleParticipantUiUtils
 CasualtySelection --> CombatCategories
 SimulationBattleTurnRepository --> SimulationBattleRoundWriteRepository
 SimulationBattleRoundWriteRepository --> Database
@@ -2817,6 +3196,16 @@ BattleWizardForcesStep --> BattleForceSelectionTree
 PeaceAgreementModal --> PeaceScopeOptions
 PeaceAgreementModal --> PeaceParticipantPicker
 PeaceAgreementModal --> PeaceConsequencePreview
+PeaceAgreementModal --> PeaceClauseEditor
+PeaceAgreementModal --> PeaceClauseList
+PeaceClauseEditor --> PeaceClauseFields
+PeaceClauseEditor --> PeaceAgreementUiUtils
+PeaceClauseList --> PeaceAgreementUiUtils
+
+WeaponHealthBattleResetMigration --> Battle12RestorePlan
+WeaponHealthBattleResetMigration --> SQLiteMigrationDatabase
+WeaponHealthBattleResetMigration --> WeaponHealthBalancePolicy
+WeaponHealthBattleResetMigration --> Database
 
 SimulationBattleValidation --> SimulationBattleTerritorialActor
 SimulationBattleRepository --> SimulationBattleTerritorialActor
@@ -2826,5 +3215,47 @@ SimulationWarDetailReadRepository --> SimulationConfederationWarRepository
 BattleWizardUiUtils --> BattleTerritorialActorUiUtils
 BattleWizardBasicsStep --> BattleTerritorialActorUiUtils
 BattleWizardBasicsStep --> BattleTerritorialActorSelect
+
+SimulationHomePage --> UseNextTurnApprovalHook
+SimulationHomePage --> BattleRoundApprovalModal
+
+
+class WeaponPricingPolicy {
+  +resolveWeaponPrice(stats): number
+  +resolveModernizationQuote(stats): quote
+  +weaponPriceSql(prefix): string
+}
+class WeaponPricingSchema {
+  +ensureWeaponPricingSchema(run)
+}
+class MarketPricePreview {
+  +previewWeaponPrice(simulationId, stats)
+}
+class ModernizationCostUi {
+  +resolveModernizationCost(stack, quantity)
+}
+MarketWeaponModal --> MarketPricePreview
+MarketPricePreview --> WeaponPricingPolicy
+ModernizationCostUi --> HoldingWeaponDetailsUi : source modernizationUnitCost
+WeaponPricingSchema --> WeaponPricingPolicy
+
+class MarketBotOfferPolicy {
+ +selectBalancedFamily(category, year, weapons, families)
+ +hasOfferDeficit(weapons, category, year)
+ +preservesOfferCoverage(weapons, candidate, year, replacement)
+}
+SimulationMarketBotContext --> MarketBotOfferPolicy
+class StandaloneMarketRebalance
+StandaloneMarketRebalance --> SimulationMarketBotRefreshPlanner
+StandaloneMarketRebalance --> MarketBotOfferPolicy
+
+class BalancedCasualtyPolicy {
+ +spendBalancedFunds(stacks, funds, limit)
+}
+CasualtyAllocator --> BalancedCasualtyPolicy
+class BattleOverview
+class BattleNavigation
+SimulationBattleDetailView --> BattleOverview
+SimulationBattleDetailView --> BattleNavigation
 
 @enduml

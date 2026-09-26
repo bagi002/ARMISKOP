@@ -64,27 +64,34 @@ async function updateSimulationTimeline(simulationId, nextYear, nextMonth, nextT
   );
 }
 
-async function executeSimulationNextTurn(simulationId) {
+async function resolveNextTurnTimeline(simulationId) {
+  const simulationRow = await findSimulationTimelineRow(simulationId);
+
+  if (!simulationRow) {
+    throw new Error('Simulacija nije pronadjena.');
+  }
+
+  const currentYear = normalizeYear(simulationRow.current_year, simulationRow.start_year);
+  const currentMonth = normalizeMonth(simulationRow.current_month);
+  const currentTurnNumber = Math.max(0, Number(simulationRow.turn_number) || 0);
+  const { nextYear, nextMonth } = resolveNextDate(currentYear, currentMonth);
+
+  return { nextYear, nextMonth, nextTurnNumber: currentTurnNumber + 1 };
+}
+
+// battleApprovals (Map battleId -> odobrenje) zadaje korisnicki odobren obracun bitaka;
+// bez njega se predlozi prihvataju automatski (interni tok i testovi).
+async function executeSimulationNextTurn(simulationId, { battleApprovals = null } = {}) {
   await run('BEGIN TRANSACTION;');
 
   try {
-    const simulationRow = await findSimulationTimelineRow(simulationId);
+    const { nextYear, nextMonth, nextTurnNumber } = await resolveNextTurnTimeline(simulationId);
 
-    if (!simulationRow) {
-      throw new Error('Simulacija nije pronadjena.');
-    }
-
-    const currentYear = normalizeYear(simulationRow.current_year, simulationRow.start_year);
-    const currentMonth = normalizeMonth(simulationRow.current_month);
-    const currentTurnNumber = Math.max(0, Number(simulationRow.turn_number) || 0);
-    const { nextYear, nextMonth } = resolveNextDate(currentYear, currentMonth);
-    const nextTurnNumber = currentTurnNumber + 1;
-
-    await resolveSimulationBattleTurn(simulationId, {
-      turnNumber: nextTurnNumber,
-      currentYear: nextYear,
-      currentMonth: nextMonth
-    });
+    await resolveSimulationBattleTurn(
+      simulationId,
+      { turnNumber: nextTurnNumber, currentYear: nextYear, currentMonth: nextMonth },
+      { battleApprovals }
+    );
     await applyTurnStateBudgetMutations(simulationId);
     await applyTurnDegradationMutations(simulationId, nextYear);
 
@@ -101,4 +108,4 @@ async function executeSimulationNextTurn(simulationId) {
   return findSimulationById(simulationId);
 }
 
-export { executeSimulationNextTurn };
+export { executeSimulationNextTurn, resolveNextTurnTimeline };

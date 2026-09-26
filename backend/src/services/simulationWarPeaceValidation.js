@@ -1,0 +1,145 @@
+import { validationError } from './warErrors.js';
+import {
+  ensureObjectPayload,
+  normalizeRequiredText,
+  parseOptionalPositiveInteger,
+  parsePositiveInteger
+} from './simulationWarValidation.js';
+
+const PEACE_TYPES = new Set(['partial', 'comprehensive', 'ceasefire']);
+const CLAUSE_TYPES = new Set([
+  'general',
+  'territory_transfer',
+  'territory_restoration',
+  'reparation',
+  'confederation_withdrawal'
+]);
+const MAX_PEACE_CLAUSES = 20;
+
+function normalizePeaceAgreementType(value) {
+  const type = value === undefined ? 'partial' : value;
+
+  if (!PEACE_TYPES.has(type)) {
+    throw validationError('Tip sporazuma nije podrzan.', 'invalid_peace_type');
+  }
+
+  return type;
+}
+
+function normalizeCeasefireDurationMonths(value) {
+  const durationMonths = parsePositiveInteger(value, 'Trajanje prekida vatre');
+
+  if (durationMonths % 3 !== 0 || durationMonths > 120) {
+    throw validationError(
+      'Prekid vatre mora trajati od 3 do 120 meseci, u koracima od po 3 meseca.',
+      'invalid_ceasefire_duration'
+    );
+  }
+
+  return durationMonths;
+}
+
+function parsePositiveAmount(value, label) {
+  const amount = Number(value);
+
+  if (!Number.isFinite(amount) || amount <= 0) {
+    throw validationError(`${label} mora biti pozitivan broj.`, 'invalid_amount');
+  }
+
+  return amount;
+}
+
+function normalizeGeneralClause(clause) {
+  return {
+    type: 'general',
+    title: normalizeRequiredText(clause.title, 'Naslov opste odredbe', 120),
+    description: normalizeRequiredText(clause.description, 'Tekst opste odredbe', 1000)
+  };
+}
+
+function normalizeTerritoryClause(clause) {
+  return {
+    type: 'territory_transfer',
+    fromParticipantId: parsePositiveInteger(clause.fromParticipantId, 'Davalac teritorije'),
+    toParticipantId: parsePositiveInteger(clause.toParticipantId, 'Primalac teritorije'),
+    fromTerritorialStateId: parseOptionalPositiveInteger(
+      clause.fromTerritorialStateId,
+      'Teritorijalni nosilac davaoca'
+    ),
+    toTerritorialStateId: parseOptionalPositiveInteger(
+      clause.toTerritorialStateId,
+      'Teritorijalni nosilac primaoca'
+    ),
+    amountKm2: parsePositiveInteger(clause.amountKm2, 'Kolicina teritorije')
+  };
+}
+
+function normalizeReparationClause(clause) {
+  const installmentCount = parsePositiveInteger(clause.installmentCount, 'Broj rata reparacije');
+
+  if (installmentCount > 120) {
+    throw validationError('Reparacija moze imati najvise 120 rata.', 'invalid_reparation_installments');
+  }
+
+  return {
+    type: 'reparation',
+    debtorParticipantId: parsePositiveInteger(clause.debtorParticipantId, 'Duznik reparacije'),
+    creditorParticipantId: parsePositiveInteger(clause.creditorParticipantId, 'Poverilac reparacije'),
+    totalAmount: parsePositiveAmount(clause.totalAmount, 'Ukupan iznos reparacije'),
+    installmentCount
+  };
+}
+
+function normalizeConfederationClause(clause) {
+  return {
+    type: 'confederation_withdrawal',
+    confederationParticipantId: parsePositiveInteger(
+      clause.confederationParticipantId,
+      'Konfederacija iz odredbe'
+    ),
+    memberStateId: parsePositiveInteger(clause.memberStateId, 'Clanica koja istupa')
+  };
+}
+
+function normalizePeaceClause(value, index) {
+  const clause = ensureObjectPayload(value);
+
+  if (!CLAUSE_TYPES.has(clause.type)) {
+    throw validationError(`Tip odredbe #${index + 1} nije podrzan.`, 'invalid_peace_clause_type');
+  }
+
+  if (clause.type === 'general') return normalizeGeneralClause(clause);
+  if (clause.type === 'territory_transfer') return normalizeTerritoryClause(clause);
+  if (clause.type === 'territory_restoration') return { type: 'territory_restoration' };
+  if (clause.type === 'reparation') return normalizeReparationClause(clause);
+  return normalizeConfederationClause(clause);
+}
+
+function normalizePeaceClauses(value) {
+  if (value === undefined || value === null) {
+    return [];
+  }
+
+  if (!Array.isArray(value) || value.length > MAX_PEACE_CLAUSES) {
+    throw validationError(`Sporazum moze imati najvise ${MAX_PEACE_CLAUSES} odredbi.`, 'invalid_peace_clauses');
+  }
+
+  const clauses = value.map(normalizePeaceClause);
+  const restorationCount = clauses.filter((clause) => clause.type === 'territory_restoration').length;
+
+  if (restorationCount > 1) {
+    throw validationError(
+      'Sporazum moze imati najvise jednu odredbu o ponistavanju teritorijalnih promena.',
+      'duplicate_territory_restoration'
+    );
+  }
+
+  return clauses;
+}
+
+export {
+  normalizeCeasefireDurationMonths,
+  normalizePeaceAgreementType,
+  normalizePeaceClauses,
+  parsePositiveAmount
+};

@@ -12,7 +12,8 @@ function normalizeSourceStacks(sourceStacks) {
       id: Number(stack.id),
       groupId: Number(stack.groupId),
       quantity: Number(stack.quantity ?? 0),
-      unitPrice: Number(stack.price ?? 0)
+      unitPrice: Number(stack.price ?? 0),
+      modernizationUnitCost: stack.modernizationUnitCost
     }))
     .filter(
       (stack) =>
@@ -49,7 +50,8 @@ function resolveStackSplitPlan(sourceStacks, requestedQuantity, excludedGroupIds
     plan.push({
       stackId: Number(sourceStack.id),
       quantity: takeQuantity,
-      unitPrice: Number(sourceStack.unitPrice)
+      unitPrice: Number(sourceStack.unitPrice),
+      modernizationUnitCost: sourceStack.modernizationUnitCost
     });
     remaining -= takeQuantity;
 

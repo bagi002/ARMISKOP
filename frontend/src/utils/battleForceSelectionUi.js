@@ -77,7 +77,7 @@ function toggleGroupSelection(selectedGroupIds, group, groups) {
 
 function summarizeSelection(selectedGroupIds, forces) {
   const selected = new Set(selectedGroupIds);
-  const summary = { unitCount: 0, quantity: 0, points: 0, groundOccupationQuantity: 0, groups: [] };
+  const summary = { unitCount: 0, unUnitCount: 0, quantity: 0, points: 0, groundOccupationQuantity: 0, groups: [] };
 
   for (const force of forces) {
     for (const army of force.armies) {
@@ -87,10 +87,16 @@ function summarizeSelection(selectedGroupIds, forces) {
         }
 
         summary.unitCount += 1;
+        summary.unUnitCount += force.isUnContingent ? 1 : 0;
         summary.quantity += group.totalQuantity;
         summary.points += group.totalPoints;
         summary.groundOccupationQuantity += group.groundOccupationQuantity;
-        summary.groups.push({ ...group, armyName: army.name, stateName: force.stateName });
+        summary.groups.push({
+          ...group,
+          armyName: army.name,
+          stateName: force.stateName,
+          isUnContingent: Boolean(force.isUnContingent)
+        });
       }
     }
   }
@@ -108,7 +114,7 @@ function validateSelection(summary) {
   }
 
   if (summary.groundOccupationQuantity === 0) {
-    return 'Strana mora imati bar jedno kopneno sredstvo: oklopna vozila, artiljeriju ili tenkove.';
+    return 'Strana mora imati bar jedno kopneno sredstvo: oklopna vozila ili tenkove.';
   }
 
   return '';

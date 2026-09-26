@@ -8,6 +8,11 @@ const scopeOptions = [
     key: 'comprehensive',
     title: 'Sveobuhvatni sporazum',
     detail: 'Svi aktivni ucesnici izlaze i rat se odmah zavrsava mirom.'
+  },
+  {
+    key: 'ceasefire',
+    title: 'Privremeni prekid vatre',
+    detail: 'Rat ostaje aktivan, nove bitke su blokirane, a postojeci frontovi zamrznuti do isteka.'
   }
 ];
 

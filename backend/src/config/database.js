@@ -1,6 +1,7 @@
 import path from 'path';
 import { fileURLToPath } from 'url';
 import sqlite3 from 'sqlite3';
+import { ensureWeaponPricingSchema } from './schemas/weaponPricingSchema.js';
 import { ensureArmySchema } from './schemas/armySchema.js';
 import {
   ensureMarketBotLearningSchema,
@@ -185,6 +186,7 @@ async function initializeDatabase() {
   await ensureArmySchema(run, all);
   await ensureWarSchema(run, all);
   await ensureUnSchema(run, all);
+  await ensureWeaponPricingSchema(run);
 }
 
 export { all, initializeDatabase, run };

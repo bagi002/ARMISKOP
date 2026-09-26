@@ -31,7 +31,7 @@ function ensureMemberIsNotEnemy(member, participantRows, sideKey, roleLabel, con
   }
 
   throw conflictError(
-    `${roleLabel}: ${member.name} je aktivan ucesnik suprotne strane rata, pa njena teritorija ne moze nositi bitku za ${confederationName}.`,
+    `${roleLabel}: ${member.name} je aktivan ucesnik suprotne strane rata, pa njena teritorija ne moze biti nosilac za ${confederationName}.`,
     'territorial_actor_is_enemy'
   );
 }
@@ -56,14 +56,14 @@ async function resolveTerritorialActor({
 
   if (members.length === 0) {
     throw validationError(
-      `${roleLabel}: konfederacija ${participantRow.state_name_snapshot} nema nijednu clanicu koja bi nosila teritoriju bitke.`,
+      `${roleLabel}: konfederacija ${participantRow.state_name_snapshot} nema nijednu clanicu koja bi nosila teritoriju.`,
       'confederation_without_members'
     );
   }
 
   if (territorialStateId === null || territorialStateId === undefined) {
     throw validationError(
-      `${roleLabel}: za konfederaciju ${participantRow.state_name_snapshot} mora se izabrati clanica koja nosi teritoriju bitke.`,
+      `${roleLabel}: za konfederaciju ${participantRow.state_name_snapshot} mora se izabrati clanica koja nosi teritoriju.`,
       'territorial_actor_required'
     );
   }

@@ -78,21 +78,14 @@ function BattleDetailHeader({ simulationId, war, battle, isBusy, onConclude }) {
             completedLabel="Zavrsena"
             reason={battle.completionReasonLabel}
           />
-          {isActive ? (
-            <>
-              <ConcludeAction battle={battle} role="attacker" isBusy={isBusy} onConclude={onConclude} />
-              <ConcludeAction battle={battle} role="defender" isBusy={isBusy} onConclude={onConclude} />
-            </>
-          ) : null}
+
         </div>
       </div>
 
       <dl className="war-detail-facts">
         <div>
           <dt>Pocetak</dt>
-          <dd>
-            {formatWarDate(battle.createdYear, battle.createdMonth)} (potez {battle.createdTurnNumber})
-          </dd>
+          <dd>{formatWarDate(battle.createdYear, battle.createdMonth)}</dd>
         </div>
         <div>
           <dt>Odigrano krugova</dt>
@@ -126,14 +119,15 @@ function BattleDetailHeader({ simulationId, war, battle, isBusy, onConclude }) {
       </dl>
 
       {isActive ? (
-        <div className="battle-conclude-hints">
-          <p className={battle.canAttackerConclude ? 'positive' : 'muted-text'}>
-            Napadac: {resolveConclusionHint(battle, 'attacker')}
-          </p>
-          <p className={battle.canDefenderConclude ? 'positive' : 'muted-text'}>
-            Odbrana: {resolveConclusionHint(battle, 'defender')}
-          </p>
-        </div>
+        <details className="battle-conclusion-disclosure">
+          <summary>Završetak bitke <span>Uslovi i potvrda prenosa teritorije</span></summary>
+          <div className="battle-conclusion-options">
+            <div><p>{resolveConclusionHint(battle, 'attacker')}</p>
+              <ConcludeAction battle={battle} role="attacker" isBusy={isBusy} onConclude={onConclude} /></div>
+            <div><p>{resolveConclusionHint(battle, 'defender')}</p>
+              <ConcludeAction battle={battle} role="defender" isBusy={isBusy} onConclude={onConclude} /></div>
+          </div>
+        </details>
       ) : (
         <p className="battle-readonly-note">Zavrsena bitka je potpuno read-only i njeni rezultati su neizmenjivi.</p>
       )}

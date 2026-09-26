@@ -1,65 +1,40 @@
-import {
-  AIRCRAFT,
-  ARMORED_VEHICLES,
-  ARTILLERY,
-  HELICOPTERS,
-  PVO,
-  TANKS,
-  airDetectionCategories,
-  canonicalizeCombatNumber,
-  countCategoryQuantity,
-  summarizeCategoryTotals
-} from './combatCategories.js';
+import { AIRCRAFT, HELICOPTERS, PVO, airDetectionCategories, canonicalizeCombatNumber,
+  countCategoryQuantity, summarizeCategoryTotals, groundFundTargetCategories } from './combatCategories.js';
+import { resolveOpponentDefenseMultiplier, resolvePenetratingDamage } from './combatBalancePolicy.js';
 
-function resolveAirPoints(attackerTotals, defenderTotals, defenderHasAirAssets) {
-  const pvoContribution = defenderHasAirAssets ? attackerTotals[PVO].attack : 0;
-  const rawPoints =
-    attackerTotals[AIRCRAFT].attack +
-    pvoContribution -
-    defenderTotals[PVO].defense -
-    defenderTotals[AIRCRAFT].defense;
+function sum(totals, categories, field) {
+  return [...categories].reduce((total, category) => total + totals[category][field], 0);
+}
 
+function resolveSideCombatPoints(sideStacks, opponentStacks, { opponentRole = null, frontPosition = 0 } = {}) {
+  const categoryTotals = summarizeCategoryTotals(sideStacks);
+  const opponent = summarizeCategoryTotals(opponentStacks);
+  const hasAir = countCategoryQuantity(opponentStacks, airDetectionCategories) > 0;
+  const aircraftAttack = categoryTotals[AIRCRAFT].attack;
+  const aircraftAirAttack = hasAir ? aircraftAttack * 0.5 : 0;
+  const aircraftGroundAttack = aircraftAttack - aircraftAirAttack;
+  const pvoAttackContribution = hasAir ? categoryTotals[PVO].attack : 0;
+  const airAttack = aircraftAirAttack + pvoAttackContribution;
+  const groundAttack = sum(categoryTotals, groundFundTargetCategories, 'attack')
+    - categoryTotals[PVO].attack + aircraftGroundAttack;
+  const airDefense = sum(opponent, [AIRCRAFT, HELICOPTERS, PVO], 'defense');
+  const groundDefense = sum(opponent, groundFundTargetCategories, 'defense')
+    * resolveOpponentDefenseMultiplier(opponentRole, frontPosition);
   return {
-    points: Math.max(0, canonicalizeCombatNumber(rawPoints)),
-    pvoContribution: canonicalizeCombatNumber(pvoContribution),
-    pvoCounted: defenderHasAirAssets
+    categoryTotals,
+    airPoints: resolvePenetratingDamage(airAttack, airDefense),
+    groundPoints: resolvePenetratingDamage(groundAttack, groundDefense),
+    pvoAttackCounted: hasAir,
+    pvoAttackContribution: canonicalizeCombatNumber(pvoAttackContribution),
+    aircraftAirAttack: canonicalizeCombatNumber(aircraftAirAttack),
+    aircraftGroundAttack: canonicalizeCombatNumber(aircraftGroundAttack)
   };
 }
 
-function resolveGroundPoints(attackerTotals, defenderTotals) {
-  const rawPoints =
-    attackerTotals[ARTILLERY].attack +
-    attackerTotals[ARMORED_VEHICLES].attack +
-    attackerTotals[TANKS].attack +
-    attackerTotals[HELICOPTERS].attack -
-    defenderTotals[ARTILLERY].defense -
-    defenderTotals[ARMORED_VEHICLES].defense -
-    defenderTotals[TANKS].defense -
-    defenderTotals[HELICOPTERS].defense;
-
-  return Math.max(0, canonicalizeCombatNumber(rawPoints));
-}
-
-function resolveSideCombatPoints(sideStacks, opponentStacks) {
-  const sideTotals = summarizeCategoryTotals(sideStacks);
-  const opponentTotals = summarizeCategoryTotals(opponentStacks);
-  const opponentHasAirAssets = countCategoryQuantity(opponentStacks, airDetectionCategories) > 0;
-  const air = resolveAirPoints(sideTotals, opponentTotals, opponentHasAirAssets);
-
+function resolveRoundCombatPoints(attackerStacks, defenderStacks, { frontPosition = 0 } = {}) {
   return {
-    categoryTotals: sideTotals,
-    airPoints: air.points,
-    groundPoints: resolveGroundPoints(sideTotals, opponentTotals),
-    pvoAttackCounted: air.pvoCounted,
-    pvoAttackContribution: air.pvoContribution
+    attacker: resolveSideCombatPoints(attackerStacks, defenderStacks, { opponentRole: 'defender', frontPosition }),
+    defender: resolveSideCombatPoints(defenderStacks, attackerStacks, { opponentRole: 'attacker', frontPosition })
   };
 }
-
-function resolveRoundCombatPoints(attackerStacks, defenderStacks) {
-  return {
-    attacker: resolveSideCombatPoints(attackerStacks, defenderStacks),
-    defender: resolveSideCombatPoints(defenderStacks, attackerStacks)
-  };
-}
-
 export { resolveRoundCombatPoints, resolveSideCombatPoints };

@@ -12,7 +12,7 @@ function ensureSelectionBelongsToSide(selectedGroupIds, groupRowById, sideLabel)
   for (const groupId of selectedGroupIds) {
     if (!groupRowById.has(groupId)) {
       throw validationError(
-        `${sideLabel}: izabrana jedinica ne pripada vojskama aktivnih ucesnika te strane.`,
+        `${sideLabel}: izabrana jedinica ne pripada vojskama aktivnih ucesnika te strane ni UN vojskama.`,
         'group_not_on_side'
       );
     }
@@ -66,18 +66,37 @@ function groupStackRowsByGroupId(stackRows) {
   return stacksByGroupId;
 }
 
-function buildEngagements({ unitGroupIds, stacksByGroupId, groupRowById, armyRowById, participantByStateId }) {
+function resolveEngagementOwner(armyRow, participantByStateId, unContingent) {
+  const armyStateId = Number(armyRow.state_id);
+
+  if (unContingent && armyStateId === unContingent.stateId) {
+    return {
+      participantId: Number(unContingent.supportParticipant.id),
+      stateId: unContingent.stateId,
+      stateName: unContingent.stateName,
+      isUnContingent: true
+    };
+  }
+
+  const participantRow = participantByStateId.get(armyStateId);
+
+  return {
+    participantId: Number(participantRow.id),
+    stateId: Number(participantRow.state_id),
+    stateName: participantRow.state_name_snapshot,
+    isUnContingent: false
+  };
+}
+
+function buildEngagements({ unitGroupIds, stacksByGroupId, groupRowById, armyRowById, participantByStateId, unContingent }) {
   return unitGroupIds
     .filter((groupId) => (stacksByGroupId.get(groupId) ?? []).length > 0)
     .map((groupId) => {
       const groupRow = groupRowById.get(groupId);
       const armyRow = armyRowById.get(Number(groupRow.army_id));
-      const participantRow = participantByStateId.get(Number(armyRow.state_id));
 
       return {
-        participantId: Number(participantRow.id),
-        stateId: Number(participantRow.state_id),
-        stateName: participantRow.state_name_snapshot,
+        ...resolveEngagementOwner(armyRow, participantByStateId, unContingent),
         armyId: Number(armyRow.id),
         armyName: armyRow.name,
         groupId,
@@ -87,8 +106,14 @@ function buildEngagements({ unitGroupIds, stacksByGroupId, groupRowById, armyRow
     });
 }
 
-async function resolveSideEngagementPlan({ simulationId, sideLabel, participantRows, selectedGroupIds }) {
+// unContingent ({ stateId, stateName, supportParticipant }) dodaje UN vojske kao pomocne snage te strane.
+async function resolveSideEngagementPlan({ simulationId, sideLabel, participantRows, selectedGroupIds, unContingent = null }) {
   const stateIds = participantRows.map((participant) => Number(participant.state_id)).filter((stateId) => stateId > 0);
+
+  if (unContingent) {
+    stateIds.push(unContingent.stateId);
+  }
+
   const armyRows = await listArmyRowsForParticipants(simulationId, stateIds);
   const armyRowById = new Map(armyRows.map((armyRow) => [Number(armyRow.id), armyRow]));
   const groupRows = await listGroupRowsForArmies(
@@ -115,7 +140,8 @@ async function resolveSideEngagementPlan({ simulationId, sideLabel, participantR
       stacksByGroupId: groupStackRowsByGroupId(stackRows),
       groupRowById,
       armyRowById,
-      participantByStateId: new Map(participantRows.map((participant) => [Number(participant.state_id), participant]))
+      participantByStateId: new Map(participantRows.map((participant) => [Number(participant.state_id), participant])),
+      unContingent
     }),
     strength
   };

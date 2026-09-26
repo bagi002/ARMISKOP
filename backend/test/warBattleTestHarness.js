@@ -12,9 +12,13 @@ const { all, initializeDatabase, run } = await import('../src/config/database.js
 const { createWarRecord, createPeaceAgreementRecord, addWarParticipantRecords, getWarDetailRecord } = await import(
   '../src/services/simulationWarService.js'
 );
-const { createBattleRecord, concludeBattleRecord, getBattleDetailRecord, addBattleReinforcementRecords } = await import(
-  '../src/services/simulationBattleService.js'
-);
+const {
+  createBattleRecord,
+  concludeBattleRecord,
+  getBattleDetailRecord,
+  addBattleReinforcementRecords,
+  withdrawBattleUnitRecords
+} = await import('../src/services/simulationBattleService.js');
 const { executeSimulationNextTurn } = await import('../src/repositories/simulationTurnRepository.js');
 const { deleteSimulationStateRecord } = await import('../src/services/simulationStateService.js');
 
@@ -164,5 +168,6 @@ export {
   run,
   stalemateTank,
   strongTank,
-  weakTank
+  weakTank,
+  withdrawBattleUnitRecords
 };

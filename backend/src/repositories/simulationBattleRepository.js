@@ -9,7 +9,13 @@ import {
   resolveLeadingParticipant,
   validateTerritoryReservations
 } from './simulationBattleValidation.js';
+import {
+  ensureSingleUnContingentSide,
+  ensureUnContingentMatchesBattleSide,
+  findUnEntityState
+} from './simulationBattleUnContingentRepository.js';
 import { listWarParticipantRows } from './simulationWarSharedRepository.js';
+import { ensureWarAllowsNewBattle } from './simulationWarCeasefireRepository.js';
 import { bumpWarVersion, loadActiveBattleContext, loadActiveWarContext, withTransaction } from './simulationWarWriteHelpers.js';
 
 async function insertBattle(simulationId, warId, payload, leadingActors, territorialActors, simulation) {
@@ -65,6 +71,7 @@ async function insertBattle(simulationId, warId, payload, leadingActors, territo
 async function createSimulationBattle(simulationId, warId, payload) {
   return withTransaction(async () => {
     const { simulation, warRow } = await loadActiveWarContext(simulationId, warId, payload.expectedVersion);
+    await ensureWarAllowsNewBattle(warId, simulation.turnNumber);
     await ensureBattleCooldown(warRow, simulation);
 
     const participantRows = await listWarParticipantRows(warId);
@@ -106,17 +113,25 @@ async function createSimulationBattle(simulationId, warId, payload) {
     await validateTerritoryReservations(simulationId, payload, territorialActors);
 
     const activeParticipantRows = participantRows.filter((participant) => participant.status === 'active');
+    const unEntity = await findUnEntityState(simulationId);
     const attackerPlan = await resolveSideEngagementPlan({
       simulationId,
       sideLabel: 'Napadacka strana',
       participantRows: activeParticipantRows.filter((participant) => participant.side === attacker.side),
-      selectedGroupIds: payload.attackerGroupIds
+      selectedGroupIds: payload.attackerGroupIds,
+      unContingent: unEntity ? { ...unEntity, supportParticipant: attacker } : null
     });
     const defenderPlan = await resolveSideEngagementPlan({
       simulationId,
       sideLabel: 'Odbrambena strana',
       participantRows: activeParticipantRows.filter((participant) => participant.side === defender.side),
-      selectedGroupIds: payload.defenderGroupIds
+      selectedGroupIds: payload.defenderGroupIds,
+      unContingent: unEntity ? { ...unEntity, supportParticipant: defender } : null
+    });
+
+    ensureSingleUnContingentSide({
+      attackerEngagements: attackerPlan.engagements,
+      defenderEngagements: defenderPlan.engagements
     });
 
     ensureSideStrength('Napadacka strana', attackerPlan.strength);
@@ -138,6 +153,11 @@ async function addBattleReinforcements(simulationId, warId, battleId, payload) {
     const participantRows = await listWarParticipantRows(warId);
     const attackerSide = battleRow.attacker_side;
     const targetWarSide = payload.side === 'attacker' ? attackerSide : attackerSide === 'A' ? 'B' : 'A';
+    const leadingParticipantId = Number(
+      payload.side === 'attacker' ? battleRow.attacker_participant_id : battleRow.defender_participant_id
+    );
+    const supportParticipant = participantRows.find((participant) => Number(participant.id) === leadingParticipantId);
+    const unEntity = await findUnEntityState(simulationId);
 
     const plan = await resolveSideEngagementPlan({
       simulationId,
@@ -145,8 +165,11 @@ async function addBattleReinforcements(simulationId, warId, battleId, payload) {
       participantRows: participantRows.filter(
         (participant) => participant.status === 'active' && participant.side === targetWarSide
       ),
-      selectedGroupIds: payload.groupIds
+      selectedGroupIds: payload.groupIds,
+      unContingent: unEntity && supportParticipant ? { ...unEntity, supportParticipant } : null
     });
+
+    await ensureUnContingentMatchesBattleSide(battleId, payload.side, plan.engagements);
 
     await insertEngagements(simulationId, battleId, payload.side, plan.engagements, simulation.turnNumber);
     await run('UPDATE simulation_battles SET version = version + 1 WHERE id = ?;', [battleId]);

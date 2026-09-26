@@ -8,7 +8,7 @@ async function ensureBattleCooldown(warRow, simulation) {
 
   if (!cooldown.canCreateBattle) {
     throw conflictError(
-      `Nova bitka je moguca tek u potezu ${cooldown.nextAvailableTurn}, jos ${cooldown.turnsRemaining} poteza hladjenja.`,
+      'Period hladjenja za novu bitku jos traje. Datum dostupnosti prikazan je u zaglavlju rata.',
       'battle_cooldown_active'
     );
   }
@@ -79,7 +79,7 @@ async function validateTerritoryReservations(simulationId, payload, territorialA
 function ensureSideStrength(sideLabel, strength) {
   if (strength.groundOccupationQuantity === 0) {
     throw validationError(
-      `${sideLabel} mora imati najmanje jedno kopneno sredstvo (oklopna vozila, artiljerija ili tenkovi).`,
+      `${sideLabel} mora imati najmanje jedno kopneno sredstvo (oklopna vozila ili tenkovi).`,
       'missing_ground_component'
     );
   }

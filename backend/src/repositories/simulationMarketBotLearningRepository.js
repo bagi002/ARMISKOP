@@ -1,3 +1,4 @@
+import { resolveWeaponPrice } from '../models/weaponPricingPolicy.js';
 import { all, run } from '../config/database.js';
 
 function normalizeLearnedWeaponName(name) {
@@ -65,7 +66,7 @@ async function rememberManualMarketWeapon(simulationId, marketWeaponId, payload,
       payload.attack,
       payload.defense,
       payload.health,
-      payload.price,
+      resolveWeaponPrice(payload),
       year,
       month
     ]

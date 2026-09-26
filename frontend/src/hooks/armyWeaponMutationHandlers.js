@@ -1,29 +1,13 @@
+import { resolveModernizationCost } from '../utils/weaponModernizationCostUi';
 import {
   modernizeSimulationArmyWeaponStack,
   retireSimulationArmyWeaponStack,
   transferSimulationArmyWeaponStack
 } from '../api/armyStructureApi';
 import { validateModernizeDraft, validateRetireDraft, validateTransferDraft } from '../utils/simulationArmyDetailsUi';
+import { resolveArmyBudgetOwner } from '../utils/armyBudgetOwnerUi';
 import { createHoldingDistributionAllocator, isAggregatedStack, resolveStackSplitPlan } from '../utils/holdingAggregatedStackActions';
 
-const MODERNIZATION_PRICE_FACTOR = 0.3;
-
-function resolveArmyOwnerBudget(army, simulation) {
-  const armyStateId = Number(army?.stateId);
-
-  if (!Number.isInteger(armyStateId) || armyStateId <= 0) {
-    return 0;
-  }
-
-  const ownerState = simulation?.states?.find((state) => Number(state.id) === armyStateId) ?? null;
-
-  if (!ownerState) {
-    return 0;
-  }
-
-  const value = Number(ownerState.startingBudgetEur ?? ownerState.startingBudget ?? 0);
-  return Number.isFinite(value) ? value : 0;
-}
 
 function resolveArmyWeaponMutationHandlers({
   simulationId,
@@ -101,21 +85,15 @@ function resolveArmyWeaponMutationHandlers({
     }
 
     if (isAggregatedStack(modernizeStack)) {
-      let splitPlan = [];
-
+      let modernizationCost;
       try {
-        splitPlan = resolveStackSplitPlan(modernizeStack.sourceStacks, Number(draft.quantity));
-      } catch (splitError) {
-        setModalError(splitError.message);
+        modernizationCost = resolveModernizationCost(modernizeStack, Number(draft.quantity));
+      } catch (error) {
+        setModalError(error.message);
         return;
       }
 
-      const modernizationCost = splitPlan.reduce(
-        (sum, chunk) => sum + Number(chunk.unitPrice ?? 0) * MODERNIZATION_PRICE_FACTOR * Number(chunk.quantity ?? 0),
-        0
-      );
-
-      if (modernizationCost > resolveArmyOwnerBudget(army, simulation)) {
+      if (modernizationCost > resolveArmyBudgetOwner(simulation, army).budget) {
         setModalError('Drzava nema dovoljno budzeta za modernizaciju ovog naoruzanja.');
         return;
       }

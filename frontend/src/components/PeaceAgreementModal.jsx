@@ -1,30 +1,16 @@
 import { useMemo, useState } from 'react';
 import PeaceConsequencePreview from './PeaceConsequencePreview';
+import PeaceClauseEditor from './PeaceClauseEditor';
 import PeaceParticipantPicker from './PeaceParticipantPicker';
 import PeaceScopeOptions from './PeaceScopeOptions';
 import WarModalShell from './WarModalShell';
+import { resolvePeaceAgreementConsequences } from '../utils/peaceAgreementUi';
 
-function resolveAffectedBattles(activeBattles, exitingIds, scope) {
-  if (scope === 'comprehensive') {
-    return activeBattles;
-  }
-
-  const exiting = new Set(exitingIds.map(Number));
-
-  return activeBattles.filter(
-    (battle) => exiting.has(battle.attackerParticipantId) || exiting.has(battle.defenderParticipantId)
-  );
-}
-
-function countRemaining(participants, exitingIds) {
-  return participants.filter((participant) => participant.status === 'active' && !exitingIds.includes(participant.id))
-    .length;
-}
-
-function PeaceAgreementModal({ war, sides, activeBattles, isSaving, errorMessage, onClose, onSubmit }) {
-  const [draft, setDraft] = useState({ name: '', description: '', scope: 'partial' });
+function PeaceAgreementModal({ war, sides, activeBattles, confederationMembers, isSaving, errorMessage, onClose, onSubmit }) {
+  const [draft, setDraft] = useState({ name: '', description: '', scope: 'partial', ceasefireDurationMonths: 6 });
   const [signatoryIds, setSignatoryIds] = useState([]);
   const [exitingIds, setExitingIds] = useState([]);
+  const [clauses, setClauses] = useState([]);
   const [isConfirming, setIsConfirming] = useState(false);
 
   const activeParticipants = useMemo(
@@ -32,14 +18,11 @@ function PeaceAgreementModal({ war, sides, activeBattles, isSaving, errorMessage
     [sides]
   );
   const sideLabels = { A: war.sideAName, B: war.sideBName };
-  const effectiveExitingIds = draft.scope === 'comprehensive' ? activeParticipants.map((entry) => entry.id) : exitingIds;
-  const affectedBattles = resolveAffectedBattles(activeBattles, effectiveExitingIds, draft.scope);
-  const remainingBySide = {
-    A: countRemaining(sides.A.participants, effectiveExitingIds),
-    B: countRemaining(sides.B.participants, effectiveExitingIds)
-  };
-  const willEndWar = draft.scope === 'comprehensive' || remainingBySide.A === 0 || remainingBySide.B === 0;
-  const canSubmit = draft.name.trim().length > 0 && effectiveExitingIds.length > 0;
+  const { isCeasefire, effectiveExitingIds, affectedBattles, remainingBySide, hasBothSideSignatories,
+    clausesHaveSigningActors, willEndWar, hasValidConsequence } = resolvePeaceAgreementConsequences({
+    draft, activeParticipants, sides, activeBattles, signatoryIds, exitingIds, clauses
+  });
+  const canSubmit = draft.name.trim().length > 0 && hasBothSideSignatories && clausesHaveSigningActors && hasValidConsequence;
 
   const toggleId = (setter) => (participantId) =>
     setter((currentIds) =>
@@ -65,7 +48,9 @@ function PeaceAgreementModal({ war, sides, activeBattles, isSaving, errorMessage
       description: draft.description.trim(),
       scope: draft.scope,
       signatoryParticipantIds: signatoryIds,
-      exitingParticipantIds: draft.scope === 'comprehensive' ? [] : exitingIds
+      exitingParticipantIds: draft.scope === 'partial' ? exitingIds : [],
+      ceasefireDurationMonths: isCeasefire ? Number(draft.ceasefireDurationMonths) : null,
+      clauses
     });
   };
 
@@ -112,6 +97,24 @@ function PeaceAgreementModal({ war, sides, activeBattles, isSaving, errorMessage
           }}
         />
 
+        {isCeasefire ? (
+          <label className="peace-ceasefire-duration">
+            Trajanje prekida vatre (meseci)
+            <input
+              type="number"
+              min="3"
+              max="120"
+              step="3"
+              value={draft.ceasefireDurationMonths}
+              onChange={(event) => {
+                setDraft((current) => ({ ...current, ceasefireDurationMonths: event.target.value }));
+                setIsConfirming(false);
+              }}
+              disabled={isSaving}
+            />
+          </label>
+        ) : null}
+
         <PeaceParticipantPicker
           legend="Potpisnici"
           participants={activeParticipants}
@@ -135,12 +138,31 @@ function PeaceAgreementModal({ war, sides, activeBattles, isSaving, errorMessage
           />
         ) : null}
 
+        <PeaceClauseEditor
+          clauses={clauses}
+          participants={activeParticipants}
+          sides={sides}
+          confederationMembers={confederationMembers}
+          isBusy={isSaving}
+          onChange={(nextClauses) => {
+            setClauses(nextClauses);
+            setIsConfirming(false);
+          }}
+        />
+
+        {!hasBothSideSignatories ? <p className="war-modal-note">Izaberi najmanje jednog potpisnika sa obe strane.</p> : null}
+        {!clausesHaveSigningActors ? <p className="form-message error">Svaki akter izvrsive odredbe mora biti potpisnik.</p> : null}
+
         <PeaceConsequencePreview
           war={war}
           exitingCount={effectiveExitingIds.length}
           remainingBySide={remainingBySide}
           affectedBattles={affectedBattles}
           willEndWar={willEndWar}
+          scope={draft.scope}
+          ceasefireDurationMonths={Number(draft.ceasefireDurationMonths)}
+          clauseCount={clauses.length}
+          restoresTerritory={clauses.some((clause) => clause.type === 'territory_restoration')}
         />
 
         {errorMessage ? <p className="form-message error">{errorMessage}</p> : null}
@@ -148,8 +170,9 @@ function PeaceAgreementModal({ war, sides, activeBattles, isSaving, errorMessage
         <div className="form-actions">
           {isConfirming ? (
             <span className="peace-confirm-question">
-              Potvrdi potpisivanje: {effectiveExitingIds.length} ucesnika izlazi, {affectedBattles.length} bitaka se
-              zavrsava{willEndWar ? ', rat se zavrsava' : ''}.
+              Potvrdi potpisivanje: {isCeasefire
+                ? `prekid vatre traje ${draft.ceasefireDurationMonths} meseci`
+                : `${effectiveExitingIds.length} ucesnika izlazi, ${affectedBattles.length} bitaka se zavrsava${willEndWar ? ', rat se zavrsava' : ''}`}; odredbi: {clauses.length}.
             </span>
           ) : null}
           <button type="submit" className={`button ${isConfirming ? 'danger' : 'primary'}`} disabled={isSaving || !canSubmit}>

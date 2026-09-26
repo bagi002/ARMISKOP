@@ -7,12 +7,12 @@ const TANKS = 'tanks';
 
 const combatCategories = [ARMORED_VEHICLES, ARTILLERY, TANKS, PVO, HELICOPTERS, AIRCRAFT];
 
-const groundOccupationCategories = new Set([ARMORED_VEHICLES, ARTILLERY, TANKS]);
-const groundFundTargetCategories = new Set([ARMORED_VEHICLES, ARTILLERY, TANKS, HELICOPTERS]);
+const groundOccupationCategories = new Set([ARMORED_VEHICLES, TANKS]);
+const groundFundTargetCategories = new Set([ARMORED_VEHICLES, ARTILLERY, TANKS, HELICOPTERS, PVO]);
 const groundFundAttackCategories = [ARTILLERY, ARMORED_VEHICLES, TANKS, HELICOPTERS];
 const airDetectionCategories = new Set([AIRCRAFT, HELICOPTERS]);
 
-const airTargetPriorities = [[AIRCRAFT], [HELICOPTERS], [PVO], [ARTILLERY, ARMORED_VEHICLES, TANKS]];
+const airTargetPriorities = [[AIRCRAFT, HELICOPTERS]];
 
 const CANONICAL_DECIMALS = 8;
 

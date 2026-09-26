@@ -1,3 +1,4 @@
+import { resolveWeaponPrice } from '../models/weaponPricingPolicy.js';
 import { run } from '../config/database.js';
 import { findSimulationArmyStructureById } from './simulationArmyStructureReadRepository.js';
 import {
@@ -46,7 +47,7 @@ async function createSimulationArmyWeaponStack(simulationId, armyId, payload) {
     throw new Error('Trazeno naoruzanje sa marketa nije pronadjeno.');
   }
 
-  const purchaseCost = Number(marketWeaponRow.price) * Number(payload.quantity);
+  const purchaseCost = resolveWeaponPrice(marketWeaponRow) * Number(payload.quantity);
   const stateBudgetRow = await findStateBudgetInSimulation(simulationId, Number(armyRow.state_id));
 
   if (!stateBudgetRow) {

@@ -42,7 +42,8 @@ async function listWarCasualtyRows(warId) {
         c.state_name_snapshot,
         c.category,
         c.lost_quantity,
-        c.points_lost
+        c.points_lost,
+        c.is_un_contingent
       FROM simulation_battle_casualties c
       INNER JOIN simulation_battles b ON b.id = c.battle_id
       WHERE b.war_id = ?;
@@ -53,19 +54,25 @@ async function listWarCasualtyRows(warId) {
 
 function summarizeWarCasualties(casualtyRows) {
   const bySide = { A: createEmptySideLosses(), B: createEmptySideLosses() };
+  const byUnContingent = { A: createEmptySideLosses(), B: createEmptySideLosses() };
   const byParticipantId = new Map();
   const byBattleId = new Map();
 
   for (const row of casualtyRows) {
     addLoss(bySide[row.war_side], row);
 
-    const participantId = Number(row.participant_id);
+    // UN gubici ulaze u zbir strane koju UN podrzava, ali se ne pripisuju politickom ucesniku.
+    if (Number(row.is_un_contingent ?? 0) === 1) {
+      addLoss(byUnContingent[row.war_side], row);
+    } else {
+      const participantId = Number(row.participant_id);
 
-    if (!byParticipantId.has(participantId)) {
-      byParticipantId.set(participantId, { participantId, stateName: row.state_name_snapshot, ...createEmptySideLosses() });
+      if (!byParticipantId.has(participantId)) {
+        byParticipantId.set(participantId, { participantId, stateName: row.state_name_snapshot, ...createEmptySideLosses() });
+      }
+
+      addLoss(byParticipantId.get(participantId), row);
     }
-
-    addLoss(byParticipantId.get(participantId), row);
 
     const battleId = Number(row.battle_id);
 
@@ -78,6 +85,7 @@ function summarizeWarCasualties(casualtyRows) {
 
   return {
     bySide,
+    byUnContingent,
     byParticipant: [...byParticipantId.values()],
     byBattle: byBattleId
   };

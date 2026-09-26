@@ -1,5 +1,10 @@
+import { resolveWeaponPrice } from '../src/models/weaponPricingPolicy.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import {
+  createLearnedWeaponSuccessor,
+  resolveImprovedStats
+} from '../src/models/marketBotLearningModel.js';
 import { createFamilyUpgrade } from '../src/models/marketBotCatalogModel.js';
 import {
   isFamilyUpgradeDue,
@@ -132,4 +137,24 @@ test('prodaja, kvalitet i konkurentnost biraju slabiju stavku bez obzira na izvo
   const recentWeapons = categoryWeapons.map((weapon) => ({ ...weapon, listedYear: 2029 }));
   assert.equal(planCategoryCapacity(recentWeapons, context).canInsert, false);
   assert.equal(planCategoryCapacity(recentWeapons, context).withdrawalCandidate, null);
+});
+
+test('nauceni AI naslednik racuna cenu nakon konacnog HELTH balansa', () => {
+  const template = {
+    id: 7,
+    name: 'Test tenk',
+    category: 'tanks',
+    attack: 50,
+    defense: 60,
+    health: 70,
+    price: 6000,
+    useCount: 0
+  };
+  const baseStats = resolveImprovedStats(template, 1);
+  const successor = createLearnedWeaponSuccessor(template);
+
+  assert.equal(successor.attack, baseStats.attack);
+  assert.equal(successor.defense, baseStats.defense);
+  assert.equal(successor.health, baseStats.health * 2);
+  assert.equal(successor.price, resolveWeaponPrice(successor));
 });

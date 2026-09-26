@@ -1,21 +1,13 @@
 import { all, run } from '../config/database.js';
-import { resolveBattleRound } from '../combat/battleRoundResolver.js';
+import { RoundAdjustmentError, applyRoundAdjustments } from '../combat/battleRoundAdjustmentPolicy.js';
+import { resolveRoundSnapshotToken } from '../combat/battleRoundProposalPolicy.js';
 import { resolveSideDestruction } from '../combat/warLifecyclePolicy.js';
 import { applyStackLosses, insertBattleCasualties, insertBattleRound } from './simulationBattleRoundWriteRepository.js';
 import { completeWar, settleBattle } from './simulationBattleSettlementRepository.js';
-import { countActiveWeaponsForStates, listEngagedStacks } from './simulationWarSharedRepository.js';
-
-async function listActiveBattleRows(simulationId) {
-  return all(
-    `
-      SELECT *
-      FROM simulation_battles
-      WHERE simulation_id = ? AND status = 'active'
-      ORDER BY id ASC;
-    `,
-    [simulationId]
-  );
-}
+import { computeBattleRound } from './simulationBattleRoundInput.js';
+import { listPendingRoundBattleRows } from './simulationBattleRoundPreviewRepository.js';
+import { countActiveWeaponsForStates } from './simulationWarSharedRepository.js';
+import { conflictError, validationError } from '../services/warErrors.js';
 
 async function hasResolvedRound(battleId, resolvedTurnNumber) {
   const [row] = await all('SELECT id FROM simulation_battle_rounds WHERE battle_id = ? AND resolved_turn_number = ?;', [
@@ -26,21 +18,51 @@ async function hasResolvedRound(battleId, resolvedTurnNumber) {
   return Boolean(row);
 }
 
-async function resolveSingleBattleRound(battleRow, simulation) {
+function resolveApprovedRoundResult(computation, approval) {
+  if (approval.snapshotToken !== resolveRoundSnapshotToken(computation.battle, computation.attackerStacks, computation.defenderStacks)) {
+    throw conflictError(
+      'Stanje bitke se promenilo posle pripreme predloga kruga. Ucitaj predlog ponovo i odobri ga.',
+      'battle_round_stale'
+    );
+  }
+
+  try {
+    return applyRoundAdjustments({ ...computation, approval });
+  } catch (error) {
+    if (error instanceof RoundAdjustmentError) {
+      throw validationError(error.message, error.code);
+    }
+
+    throw error;
+  }
+}
+
+// battleApprovals === null znaci automatsko prihvatanje predloga (interni i test tok);
+// kada je mapa zadata, svaka obradjena bitka mora imati korisnicko odobrenje.
+function resolveRoundResult(battleRow, computation, battleApprovals) {
+  if (!battleApprovals) {
+    return computation.roundResult;
+  }
+
+  const approval = battleApprovals.get(Number(battleRow.id));
+
+  if (!approval) {
+    throw conflictError(
+      `Obracun bitke "${battleRow.name}" za ovaj potez nije odobren.`,
+      'battle_round_approval_missing'
+    );
+  }
+
+  return resolveApprovedRoundResult(computation, approval);
+}
+
+async function resolveSingleBattleRound(battleRow, simulation, battleApprovals = null) {
   if (await hasResolvedRound(Number(battleRow.id), simulation.turnNumber)) {
     return null;
   }
 
-  const engagedStacks = await listEngagedStacks(Number(battleRow.id));
-  const roundResult = resolveBattleRound({
-    battle: {
-      targetTerritory: Number(battleRow.target_territory),
-      backlineTerritory: Number(battleRow.backline_territory),
-      frontPosition: Number(battleRow.front_position)
-    },
-    attackerStacks: engagedStacks.filter((stack) => stack.side === 'attacker'),
-    defenderStacks: engagedStacks.filter((stack) => stack.side === 'defender')
-  });
+  const computation = await computeBattleRound(battleRow);
+  const roundResult = resolveRoundResult(battleRow, computation, battleApprovals);
 
   const roundId = await insertBattleRound(battleRow, roundResult, simulation);
   const defenderWarSide = battleRow.attacker_side === 'A' ? 'B' : 'A';
@@ -63,13 +85,29 @@ async function resolveSingleBattleRound(battleRow, simulation) {
   });
   await applyStackLosses([...roundResult.attacker.losses.casualties, ...roundResult.defender.losses.casualties]);
 
+  const { carryOut } = roundResult.balance;
+
   await run(
     `
       UPDATE simulation_battles
-      SET front_position = ?, rounds_played = rounds_played + 1, version = version + 1
+      SET
+        front_position = ?,
+        attacker_air_carry = ?,
+        attacker_ground_carry = ?,
+        defender_air_carry = ?,
+        defender_ground_carry = ?,
+        rounds_played = rounds_played + 1,
+        version = version + 1
       WHERE id = ?;
     `,
-    [roundResult.frontPositionAfter, Number(battleRow.id)]
+    [
+      roundResult.frontPositionAfter,
+      carryOut.attacker.air,
+      carryOut.attacker.ground,
+      carryOut.defender.air,
+      carryOut.defender.ground,
+      Number(battleRow.id)
+    ]
   );
 
   return roundResult;
@@ -117,16 +155,24 @@ async function settleCompletedRound(battleRow, roundResult, simulation) {
   const [refreshedBattleRow] = await all('SELECT * FROM simulation_battles WHERE id = ?;', [Number(battleRow.id)]);
 
   if (refreshedBattleRow && refreshedBattleRow.status === 'active') {
-    await settleBattle(refreshedBattleRow, { completionReason: roundResult.completionReason, simulation });
+    await settleBattle(refreshedBattleRow, { completionReason: roundResult.completionReason, simulation,
+      allowTerritoryOverride: Boolean(roundResult.balance.frontManuallyAdjusted) });
   }
 }
 
-async function resolveSimulationBattleTurn(simulationId, simulation) {
-  const battleRows = await listActiveBattleRows(simulationId);
+async function resolveSimulationBattleTurn(simulationId, simulation, { battleApprovals = null } = {}) {
+  const battleRows = await listPendingRoundBattleRows(simulationId, simulation.turnNumber);
   const affectedWarIds = new Set();
+  const pendingBattleIds = new Set(battleRows.map((battleRow) => Number(battleRow.id)));
+
+  for (const approvedBattleId of battleApprovals?.keys() ?? []) {
+    if (!pendingBattleIds.has(approvedBattleId)) {
+      throw conflictError('Odobren je obracun bitke koja se ne obradjuje u ovom potezu.', 'battle_round_approval_unknown');
+    }
+  }
 
   for (const battleRow of battleRows) {
-    const roundResult = await resolveSingleBattleRound(battleRow, simulation);
+    const roundResult = await resolveSingleBattleRound(battleRow, simulation, battleApprovals);
     affectedWarIds.add(Number(battleRow.war_id));
     await settleCompletedRound(battleRow, roundResult, simulation);
   }

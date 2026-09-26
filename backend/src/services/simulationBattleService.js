@@ -1,6 +1,7 @@
 import { addBattleReinforcements, createSimulationBattle } from '../repositories/simulationBattleRepository.js';
 import { concludeBattleOnRequest } from '../repositories/simulationBattleConclusionRepository.js';
 import { findSimulationBattleDetail } from '../repositories/simulationBattleReadRepository.js';
+import { withdrawBattleUnits } from '../repositories/simulationBattleWithdrawalRepository.js';
 import { getWarDetailRecord } from './simulationWarService.js';
 import { notFoundError, validationError } from './warErrors.js';
 import {
@@ -68,6 +69,16 @@ function normalizeReinforcementPayload(payloadValue) {
   };
 }
 
+function normalizeWithdrawalPayload(payloadValue) {
+  const payload = ensureObjectPayload(payloadValue);
+
+  return {
+    side: normalizeBattleSide(payload.side),
+    groupIds: normalizeIdList(payload.groupIds, 'Jedinice za povlacenje'),
+    expectedVersion: parsePositiveInteger(payload.expectedVersion, 'Verzija bitke')
+  };
+}
+
 function normalizeConclusionPayload(payloadValue) {
   const payload = ensureObjectPayload(payloadValue);
 
@@ -110,10 +121,22 @@ async function addBattleReinforcementRecords(simulationIdValue, warIdValue, batt
   return getBattleDetailRecord(simulationId, warId, battleId);
 }
 
+async function withdrawBattleUnitRecords(simulationIdValue, warIdValue, battleIdValue, payload) {
+  const { simulationId, warId, battleId } = parseRouteIds(simulationIdValue, warIdValue, battleIdValue);
+  await withdrawBattleUnits(simulationId, warId, battleId, normalizeWithdrawalPayload(payload));
+  return getBattleDetailRecord(simulationId, warId, battleId);
+}
+
 async function concludeBattleRecord(simulationIdValue, warIdValue, battleIdValue, payload) {
   const { simulationId, warId, battleId } = parseRouteIds(simulationIdValue, warIdValue, battleIdValue);
   await concludeBattleOnRequest(simulationId, warId, battleId, normalizeConclusionPayload(payload));
   return getBattleDetailRecord(simulationId, warId, battleId);
 }
 
-export { addBattleReinforcementRecords, concludeBattleRecord, createBattleRecord, getBattleDetailRecord };
+export {
+  addBattleReinforcementRecords,
+  concludeBattleRecord,
+  createBattleRecord,
+  getBattleDetailRecord,
+  withdrawBattleUnitRecords
+};

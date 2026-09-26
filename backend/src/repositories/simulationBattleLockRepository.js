@@ -35,22 +35,6 @@ async function findArmyLock(armyId) {
   return lockRow ?? null;
 }
 
-async function findStackLock(stackId) {
-  const [lockRow] = await all(
-    `
-      SELECT e.group_id, e.group_name_snapshot, b.id AS battle_id, b.name AS battle_name
-      FROM simulation_army_weapon_stacks s
-      INNER JOIN simulation_battle_engagements e ON e.group_id = s.group_id
-      INNER JOIN simulation_battles b ON b.id = e.battle_id
-      WHERE e.status = 'active' AND s.id = ?
-      LIMIT 1;
-    `,
-    [stackId]
-  );
-
-  return lockRow ?? null;
-}
-
 async function findStateWarLock(stateId) {
   const [lockRow] = await all(
     `
@@ -68,11 +52,11 @@ async function findStateWarLock(stateId) {
 
 function throwEngagementLock(lockRow) {
   throw new Error(
-    `Jedinica "${lockRow.group_name_snapshot}" je angazovana u aktivnoj bitci "${lockRow.battle_name}" i ne moze se menjati do zavrsetka bitke.`
+    `Jedinica "${lockRow.group_name_snapshot}" je angazovana u aktivnoj bitci "${lockRow.battle_name}". Povucite je iz bitke pre brisanja, konverzije ili transfera cele grupe u drugu vojsku.`
   );
 }
 
-async function ensureGroupNotEngaged(groupId) {
+async function ensureGroupIdentityNotEngaged(groupId) {
   if (!groupId) {
     return;
   }
@@ -96,18 +80,6 @@ async function ensureArmyNotEngaged(armyId) {
   }
 }
 
-async function ensureStackNotEngaged(stackId) {
-  if (!stackId) {
-    return;
-  }
-
-  const lockRow = await findStackLock(stackId);
-
-  if (lockRow) {
-    throwEngagementLock(lockRow);
-  }
-}
-
 async function ensureStateNotAtWar(stateId, actionLabel) {
   const lockRow = await findStateWarLock(stateId);
 
@@ -116,4 +88,4 @@ async function ensureStateNotAtWar(stateId, actionLabel) {
   }
 }
 
-export { ensureArmyNotEngaged, ensureGroupNotEngaged, ensureStackNotEngaged, ensureStateNotAtWar };
+export { ensureArmyNotEngaged, ensureGroupIdentityNotEngaged, ensureStateNotAtWar };

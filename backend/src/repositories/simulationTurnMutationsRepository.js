@@ -3,6 +3,7 @@ import { applyCreditInstallmentRepayments } from './simulationTurnCreditMutation
 import { applyTurnDegradationMutations } from './simulationTurnDegradationRepository.js';
 import { applyUnImfLoanRepayments } from './simulationTurnUnImfLoanMutationsRepository.js';
 import { applyUnMemberTaxContributions } from './simulationUnTaxRepository.js';
+import { applyPeaceReparationInstallments } from './simulationPeaceReparationTurnRepository.js';
 import { TERRITORY_INCOME_PER_UNIT } from '../services/territoryIncomePolicy.js';
 
 const NEXT_TURN_MONTH_INCREMENT = 3;
@@ -78,6 +79,7 @@ async function applyTurnStateBudgetMutations(simulationId) {
   await applyTerritoryBudgetGain(simulationId);
   await applyConfederationTurnContributions(simulationId);
   await applyCreditInstallmentRepayments(simulationId);
+  await applyPeaceReparationInstallments(simulationId);
   await applyUnMemberTaxContributions(simulationId);
   await applyUnImfLoanRepayments(simulationId);
 }

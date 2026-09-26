@@ -1,17 +1,13 @@
 import { formatRoundedCurrency } from '../utils/displayNumber';
 
-function MarketWeaponPriceHint({ points, pricePerPoint, selectedCategory, autoPriceBase, manualPriceOffset }) {
+function MarketWeaponPriceHint({ points, price, error }) {
   return (
-    <p className="muted-text market-price-hint">
-      Poeni: <strong>{Number.isFinite(points) ? points.toFixed(2) : 'N/A'}</strong>. Cena/poen:{' '}
-      <strong>{Number.isFinite(pricePerPoint) ? `${pricePerPoint.toFixed(2)} EUR` : 'N/A'}</strong> (cilj{' '}
-      {selectedCategory.pricePerPoint.target}, opseg {selectedCategory.pricePerPoint.min}-
-      {selectedCategory.pricePerPoint.max}). Auto cena: <strong>{formatRoundedCurrency(autoPriceBase)}</strong>. Rucna korekcija:{' '}
-      <strong>
-        {manualPriceOffset >= 0 ? '+' : ''}
-        {formatRoundedCurrency(manualPriceOffset)}
-      </strong>.
-    </p>
+    <div className="muted-text market-price-hint" aria-live="polite">
+      <p>Poeni: <strong>{Number.isFinite(points) ? points.toFixed(2) : '—'}</strong>.</p>
+      <p>Cena: <strong>{price === null ? (error ? '—' : 'Obracun...') : formatRoundedCurrency(price)}</strong>.</p>
+      <p>Cena se automatski odredjuje prema kategoriji i trenutnim karakteristikama naoruzanja.</p>
+      {error ? <p className="form-message error">{error}</p> : null}
+    </div>
   );
 }
 

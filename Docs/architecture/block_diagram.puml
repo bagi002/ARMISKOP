@@ -10,19 +10,23 @@ node "Frontend (React SPA)" as Frontend {
   component "Simulations List Page\n(lista sacuvanih simulacija + otvaranje + brisanje uz potvrdu)" as SimulationsListPage
   component "Create Simulation Page\n(auto polja drzava bez dugmeta Dodaj + inicijalne konfederacije sa novim clanicama)" as CreateSimulationPage
   component "Simulation Home Page" as SimulationHome
-  component "Next Turn Action\n(POST + loading/error)" as NextTurnAction
+  component "Next Turn Action\n(predlog obracuna bitaka -> odobrenje -> POST + loading/error)" as NextTurnAction
+  component "Battle Round Approval Modal\n(sklopive bitke + snaga pred krug: ATK/DEF/HELTH/fond po domenu u procentima + gubici po kategorijama + korekcija gubitaka i fronta u koracima od 10% + raspodela na stackove + zivi ishod + odobrenje svih bitaka)" as BattleRoundApprovalModal
   component "Wars Page\n(metrike ratova/bitaka/gubitaka + aktivni/zavrseni ratovi + pretraga/sortiranje + kreiranje)" as WarsPage
-  component "War Details Page\n(dve strane + vodjstvo + aktivne/zavrsene bitke + mir + hronologija)" as WarDetailsPage
-  component "Battle Details Page\n(skala fronta + zbirne snage bez detalja naoruzanja + krugovi + kategorijska tabela gubitaka)" as BattleDetailsPage
+  component "War Details Page\n(kalendarski datumi bez brojeva poteza + dve strane + vodjstvo + bitke + mir + hronologija)" as WarDetailsPage
+  component "Battle Details Page\n(kalendarski datumi bez brojeva poteza + skala fronta + zbirne snage + pojacanja/povlacenja + krugovi + kategorijski gubici)" as BattleDetailsPage
   component "War Editor Modal\n(naziv + dve strane + pocetni ucesnici bez preklapanja)" as WarEditorModal
   component "War Participants Modal\n(izbor strane + dodavanje novih aktera u aktivan rat)" as WarParticipantsModal
   component "War Rename Modal\n(naziv rata i citljivi nazivi strana bez promene istorije)" as WarRenameModal
   component "Battle Territorial Actor Select\n(izbor clanice konfederacije koja nosi cilj ili zaledje bitke)" as BattleTerritorialActorSelect
-  component "Battle Force Selection Tree\n(stablo vojski sa oznakama zauzeto/prazno/bez kopna + iskljucivi izbor roditelj-potomak)" as BattleForceSelectionTree
-  component "Peace Consequence Preview\n(broj aktera koji izlaze + bitke koje se zavrsavaju + da li se rat zavrsava)" as PeaceConsequencePreview
+  component "Battle Force Selection Tree\n(stablo vojski sa oznakama zauzeto/prazno/bez kopna + oznaceni UN kontingent + iskljucivi izbor roditelj-potomak)" as BattleForceSelectionTree
+  component "Peace Consequence Preview\n(izlasci + zavrsetak/zamrzavanje bitaka + rok prekida + odredbe)" as PeaceConsequencePreview
   component "Battle Creation Wizard\n(vodece drzave + cilj/zaledje + jedinice/holdinzi + cooldown)" as BattleCreationWizard
-  component "Peace Agreement Modal\n(delimicni/sveobuhvatni mir + potpisnici + ucesnici koji izlaze)" as PeaceAgreementModal
+  component "Peace Agreement Modal\n(delimicni/sveobuhvatni mir ili prekid vatre + potpisnici + izlazeci akteri)" as PeaceAgreementModal
+  component "Peace Clause Editor\n(opste odredbe + teritorija sa nosiocem konfederacije + ponistavanje + reparacije + istupanje)" as PeaceClauseEditor
+  component "Peace Clause List\n(sazetak nacrta + read-only stvarni teritorijalni prenosi i ostale odredbe)" as PeaceClauseList
   component "Battle Reinforcement Modal\n(dodatne nezakljucane jedinice/holdinzi aktivnih ucesnika)" as BattleReinforcementModal
+  component "Battle Withdrawal Modal\n(visestruki izbor aktivno angazovanih jedinica + upozorenje za zavrsetak bitke)" as BattleWithdrawalModal
   component "Battle Front Scale\n(-zaledje .. 0 .. 50% .. ciljana teritorija + privremena kontrola)" as BattleFrontScale
   component "States Page\n(toolbar metrika + sortabilna tabela + poeni zaokruzeni na ceo broj + vojne kategorije + tag 'Konfederacija' + tag imena konfederacije kod clanica u istoj boji + tabela zaduzenja po drzavama + konverzija drzave u konfederaciju)" as StatesPage
   component "State Modal\n(kreiranje/uredjivanje/brisanje + pregled zaduzenja + podela teritorije obicne drzave u clanice konfederacije)" as StateModal
@@ -48,11 +52,11 @@ node "Frontend (React SPA)" as Frontend {
   component "Army Weapon Cross-Army Transfer Modal\n(prebacivanje naoruzanja u drugu vojsku: izbor vojske + grupe + kolicine + raspodela za holding cilj)" as ArmyWeaponCrossTransferModal
   component "Army Group Cross-Army Transfer Modal\n(prebacivanje grupe sa celim podstablom u drugu vojsku: izbor vojske + nadredjene holding grupe ili korena + pregled podstabla)" as ArmyGroupCrossTransferModal
   component "Army Transfer Target Picker\n(izbor ciljne vojske + dinamicki ucitana struktura njenih grupa)" as ArmyTransferTargetPicker
-  component "Army Modernize Modal\n(modernizacija stacka + novo ime + nivo 0-3 + cena 30% + holding zbirna cena po source stackovima)" as ArmyModernizeModal
+  component "Army Modernize Modal\n(modernizacija stacka + novo ime + nivo 0-3 + cena razlike vrednosti + holding zbirna cena po source stackovima)" as ArmyModernizeModal
   component "Army Modernize Name Field\n(padajuca lista zapamcenih modernizacija za isti naziv i nivo + opcija rucnog unosa novog naziva)" as ArmyModernizeNameField
   component "Army Retire Modal\n(povlacenje stacka)" as ArmyRetireModal
   component "Market Page\n(aktivni katalog + pretraga + filter + sortiranje + rucno povlacenje + AI bot + istorija povucenih)" as MarketPage
-  component "Market Bot Panel\n(per-simulation toggle + poslednje izvrsavanje + rezultat + broj naucenih modela)" as MarketBotPanel
+  component "Market Bot Panel\n(per-simulation toggle + rebalans i osvezavanje ponude + poslednje izvrsavanje + rezultat + broj naucenih modela)" as MarketBotPanel
   component "UN Page\n(reimplementirana stranica u paleti aplikacije: hero metrike + tabovi Skupstina / Rezolucije / Nadzor / Trezor)" as UnPage
   component "UN Assembly Tab\n(tabela aktivnih clanica + prijem + otvorena glasanja + hronologija clanstva)" as UnAssemblyTab
   component "UN Ballot\n(glasacki listic: ZA / PROTIV / BEZ GLASA jednim klikom + zivi rezultat)" as UnBallot
@@ -66,10 +70,11 @@ node "Frontend (React SPA)" as Frontend {
   component "UN Treasury Summary\n(raspolozivo + ocekivana taksa + aktivni MMF krediti)" as UnTreasurySummary
   component "UN Treasury Work Panels\n(akcione forme na zahtev + prilivi + responzivne MMF kartice + UN vojske)" as UnTreasuryWorkPanels
   component "Market Withdrawn History Table\n(povucena naoruzanja: prodati primerci + in-game datumi postavljanja/povlacenja)" as MarketWithdrawnHistoryTable
-  component "Market Weapon Modal\n(sekcije forme + slider unosi + auto cena iz poena (ATK+DEF+HELTH)/3 + prikaz cena/poen + rucna korekcija cene)" as MarketModal
+  component "Market Weapon Modal\n(sekcije forme + slider unosi + backend procena cene iz parametara; cena nije izmenjiva)" as MarketModal
   component "Simulation Sidebar\n(pocetna + drzave + vojske + ratovi i bitke + market + UN)" as Sidebar
   component "UI Utilities\n(states sort + draft validacija + debt summary po drzavi)" as StatesUiUtils
   component "Army UI Utilities\n(army sort + draft validacija)" as ArmiesUiUtils
+  component "Army Budget Owner UI Utilities\n(vlasnik budzeta vojske: UN vojska -> stanje UN trezora, ostale -> budzet drzave)" as ArmyBudgetOwnerUiUtils
   component "Army Details UI Utilities\n(group/stack/transfer/modernize draft validacija + kontrola zbira rucne raspodele + budget precheck za objedinjenu modernizaciju)" as ArmyDetailsUiUtils
   component "Holding Distribution UI Utility\n(stanje kategorije i poena po jedinici + sabloni nula/izjednacavanje/manje poena)" as HoldingDistributionUiUtils
   component "Holding Distribution Draft Hook\n(ravnomeran nacrt + izvorne jedinice inicijalno 0 ali promenljive + sabloni/rucna izmena + kontrola zbira)" as HoldingDistributionDraftHook
@@ -87,7 +92,7 @@ node "Frontend (React SPA)" as Frontend {
   component "Aggregated Stack Actions Utility\n(split plan source stackova + chunk raspodela + obracun po source ceni; radi i za identicne stackove u istoj jedinici)" as HoldingAggregatedStackActionsUi
   component "Army Cross-Transfer UI Utility\n(sazetak podstabla za transfer + holding opcije ciljne vojske + zabrana transfera svakog podstabla koje sadrzi default grupu)" as ArmyCrossTransferUiUtils
   component "Army Transfer Targets Hook\n(lista ostalih vojski simulacije + ucitavanje strukture izabrane ciljne vojske)" as ArmyTransferTargetsHook
-  component "Market UI Utilities\n(search + category filter + sort + withdrawal reason label + slider validacija + validacija cena/poen)" as MarketUiUtils
+  component "Market UI Utilities\n(search + category filter + sort + withdrawal reason label + slider validacija)" as MarketUiUtils
   component "Market Modal Pricing UI Utility\n(auto cena iz poena + ciljni EUR/poen + normalizacija opsega)" as MarketModalPricingUiUtils
   component "UN UI Utilities\n(validacija rezolucija + format pravila, pragova i statusa + datumi skupstine)" as UnUiUtils
   component "API Client" as ApiClient
@@ -98,6 +103,9 @@ node "Backend (Node.js + Express)" as Backend {
   component "Simulation Routes" as Routes
   component "Simulation Service" as SimulationService
   component "Simulation Turn Repository" as TurnRepository
+  component "Simulation Next Turn Service\n(zahteva odobren obracun svake bitke + validacija korekcija)" as NextTurnService
+  component "Battle Round Preview Repository\n(predlog kruga bez upisa + snapshot token)" as BattleRoundPreviewRepository
+  component "Battle Round Adjustment Policy\n(odobreni gubici 0..raspolozivo + front u granicama + ponovni zavrsetak/carry)" as BattleRoundAdjustmentPolicy
   component "Simulation Turn Mutations Repository" as TurnMutationsRepository
   component "Simulation Turn Degradation Repository" as TurnDegradationRepository
   component "Simulation Turn Credit Mutations Repository" as TurnCreditMutationsRepository
@@ -113,21 +121,27 @@ node "Backend (Node.js + Express)" as Backend {
   component "Simulation Market Bot Service" as MarketBotService
   component "Simulation UN Service" as UnService
   component "Simulation War Service\n(lista + detalj + kreiranje/izmena rata + ucesnici + mirovni sporazumi)" as WarService
-  component "Simulation Battle Service\n(kreiranje + rezervacije + angazovanja + pojacanja + zavrsetak)" as BattleService
+  component "Simulation Battle Service\n(kreiranje + rezervacije + angazovanja + pojacanja + povlacenja + zavrsetak)" as BattleService
   component "Simulation War Read Repository\n(pregled ratova + strane + ucesnici + in-game trajanje + gubici + vodjstvo)" as WarReadRepository
   component "Simulation War Detail Read Repository\n(detalj rata: strane, bitke, mir, hronologija, snage, rezervacije + mapa clanica konfederacija)" as WarDetailReadRepository
-  component "Simulation Battle Read Repository\n(detalj bitke: angazovanja, kategorijski zbirovi, krugovi, gubici)" as BattleReadRepository
-  component "Simulation War Forces Read Repository\n(stablo vojski aktivnih ucesnika + zakljucane jedinice)" as WarForcesReadRepository
-  component "Simulation War Statistics Repository\n(gubici po strani, akteru, bitci i kategoriji)" as WarStatisticsRepository
-  component "Simulation War Timeline Read Repository\n(hronologija: pocetak, ulasci/izlasci, bitke, mir, kraj)" as WarTimelineReadRepository
+  component "Simulation Battle Read Repository\n(detalj bitke: angazovanja, kategorijski zbirovi, krugovi, gubici + interni identitet poteza)" as BattleReadRepository
+  component "Simulation War Forces Read Repository\n(stablo vojski aktivnih ucesnika + UN kontingent za obe strane + zakljucane jedinice)" as WarForcesReadRepository
+  component "Simulation Battle UN Contingent Repository\n(UN entitet + UN podrzava samo jednu stranu po bitci)" as BattleUnContingentRepository
+  component "Simulation War Statistics Repository\n(gubici po strani, akteru, UN kontingentu, bitci i kategoriji)" as WarStatisticsRepository
+  component "Simulation War Timeline Read Repository\n(hronologija: pocetak, ulasci/izlasci, bitke, mir, kraj + interni identitet poteza)" as WarTimelineReadRepository
   component "Simulation War Repository\n(atomski upis rata + pocetnih ucesnika + version)" as WarRepository
   component "Simulation War Participant Repository\n(dodavanje ucesnika + izmena naziva uz optimistic version)" as WarParticipantRepository
   component "Simulation War Write Helpers\n(transakcija + provera statusa i ocekivane verzije rata/bitke)" as WarWriteHelpers
   component "War Errors\n(400 validacija / 404 nepostojece / 409 konflikt / 500 interna greska, sa masinskim code poljem)" as WarErrors
-  component "Simulation Peace Agreement Repository\n(atomski izlazak + zatvaranje povezanih bitaka/rata)" as PeaceAgreementRepository
+  component "Simulation Peace Agreement Repository\n(atomski mir/prekid vatre + izlazak + zatvaranje povezanih bitaka/rata)" as PeaceAgreementRepository
+  component "Simulation Peace Clause Repository\n(uredjene tipizovane odredbe + reparacije + clanstvo konfederacije)" as PeaceClauseRepository
+  component "Simulation Peace Territory Repository\n(nosilac konfederacije + direct/restoration ledger + neto vracanje stanja)" as PeaceTerritoryRepository
+  component "Simulation Peace Reparation Turn Repository\n(jedna dospela rata po sledecem potezu)" as PeaceReparationTurnRepository
+  component "Simulation War Ceasefire Repository\n(vazeci rok + blokada novih i zamrzavanje postojecih bitaka)" as WarCeasefireRepository
   component "Simulation Battle Repository\n(battle + teritorijalne rezervacije + cooldown)" as BattleRepository
-  component "Simulation Battle Engagement Repository\n(expand holding + unit lock + stack snapshot + pojacanja)" as BattleEngagementRepository
-  component "Simulation Battle Lock Repository\n(blokada kupovine/transfera/konverzije/modernizacije/brisanja angazovanih jedinica i drzava u ratu)" as BattleLockRepository
+  component "Simulation Battle Engagement Repository\n(expand holding + ekskluzivna rezervacija jedinice za jednu bitku + istorijski snapshot + pojacanja)" as BattleEngagementRepository
+  component "Simulation Battle Withdrawal Repository\n(validacija strane/jedinica + oslobadjanje ekskluzivne rezervacije + zavrsetak kada strana ostane bez snaga)" as BattleWithdrawalRepository
+  component "Simulation Battle Lock Repository\n(cuvanje identiteta: blokada brisanja/konverzije/transfera cele angazovane grupe i brisanja vojske/drzave)" as BattleLockRepository
   component "Simulation Battle Conclusion Repository\n(prag napadaca 50% / odbrane -1 km2 + poravnanje na zahtev)" as BattleConclusionRepository
   component "Simulation Battle Turn Repository\n(jedan idempotentan krug svih aktivnih bitaka pre ostalih mutacija poteza)" as BattleTurnRepository
   component "Simulation Battle Round Write Repository\n(upis kruga, gubitaka i umanjenja stvarnih stackova)" as BattleRoundWriteRepository
@@ -135,12 +149,14 @@ node "Backend (Node.js + Express)" as Backend {
   component "Simulation Battle Territorial Actor\n(konfederacija bira clanicu nosioca; clanica na suprotnoj strani je odbijena)" as BattleTerritorialActor
   component "Simulation Confederation War Repository\n(clanice konfederacije dostupne kao teritorijalni nosioci)" as ConfederationWarRepository
   component "Combat Categories\n(sest kategorija + vazdusni prioriteti + kopneni skupovi + kanonizacija na 8 decimala)" as CombatCategories
-  component "Battle Domain Score Policy\n(AIR=max(0,avioni+uslovni PVO-protivnicki PVO/avioni DEF); GROUND=max(0,cetiri kopnene ATK-cetiri kopnene DEF))" as BattleDomainScorePolicy
-  component "Combat Resolver\n(isti pocetni snapshot + AIR pa GROUND obracun za obe strane)" as CombatResolver
-  component "Casualty Allocator\n(1 primerak po HELTH-u + Lu/Nu proporcionalnost jedinica + losiji kvalitet + bez residuala)" as CasualtyAllocator
-  component "Territory Front Policy\n(prag 5% + najvise 25% cilja po krugu + kopnena kontrola)" as TerritoryFrontPolicy
+  component "Battle Domain Score Policy\n(AIR/GROUND: A*A/(A+4D); raspodela avionskog ATK; uslovni PVO samo AIR)" as BattleDomainScorePolicy
+  component "Battle Strength Comparison Policy\n(kopno / vazduh / prodor: fondovi, sirovi ATK-DEF, presuda i procena fronta)" as BattleStrengthComparisonPolicy
+  component "Combat Balance Policy\n(glatka DEF kriva + kopneno utvrdjenje sopstvene teritorije + limit 35% i izuzetak jednog cilja + nepromenjen princip prenosa)" as CombatBalancePolicy
+  component "Combat Resolver\n(isti pocetni snapshot + zajednicki AIR/GROUND limit + verzija obracuna)" as CombatResolver
+  component "Casualty Allocator\n(globalni kvalitet + proporcionalnost istih modela + balans pritiska domena)" as CasualtyAllocator
+  component "Territory Front Policy\n(PUSH=min(GROUND,M) + prag 5% + tempo 0.5*M*min(1,|R|/0.5)\n+ max 25% dubine operacije + ponistavanje neodrzivog dobitka)" as TerritoryFrontPolicy
   component "Battle Settlement Repository\n(poravnanje fronta + gubici + unlock + release rezervacija)" as BattleSettlementRepository
-  component "Simulation Battle Engaged Stacks\n(zive kolicine angazovanih jedinica + ukupno naoruzanje strane rata)" as BattleEngagedStacks
+  component "Simulation Battle Engaged Stacks\n(zive kolicine i karakteristike angazovanih jedinica + aktuelni nazivi + ukupno naoruzanje strane rata)" as BattleEngagedStacks
   component "War Lifecycle Policy\n(mir + prazna strana + potpuno/obostrano unistenje)" as WarLifecyclePolicy
   component "Simulation Repository" as SimulationRepository
   component "Simulation Confederation Member Repository" as ConfederationMemberRepository
@@ -180,7 +196,12 @@ node "Backend (Node.js + Express)" as Backend {
   component "Simulation Market Bot Release Planner\n(cooldown + nauceni naslednik/upgrade + vremenski primerena nova regionalna porodica)" as MarketBotReleasePlanner
   component "Market Bot Weapon Repository\n(metadata izvora/porodice/verzije + aktivni katalog + stale povlacenje ako postoji alternativa)" as MarketBotWeaponRepository
   component "Market Bot Catalog Registry\n(6 modularnih balkanskih kataloga 1950-2030 + regionalni korisnici/prozori + najnovija dostupna pocetna verzija)" as MarketBotCatalog
-  component "Market Bot Learning Model\n(verzionisanje naziva + kategorijski validno unapredjenje + odnos cena/poen)" as MarketBotLearningModel
+  component "Simulation Market Bot Context\n(zajednicko ucitavanje konteksta + insertRelease + popuna raznovrsnosti + upis izvrsavanja)" as MarketBotContext
+  component "Simulation Market Bot Refresh Repository\n(rucni rebalans ponude u transakciji na tekuci in-game datum)" as MarketBotRefreshRepository
+  component "Simulation Market Bot Refresh Planner\n(jedno sveze izdanje po aktivnoj ai_bot porodici + povlacenje nedostupnih bez praznjenja kategorije)" as MarketBotRefreshPlanner
+  component "Market Bot Power Policy\n(faktor snage po tehnoloskoj epohi verzije + profil porodice)" as MarketBotPowerPolicy
+  component "Market Bot Learning Model\n(verzionisanje naziva + kategorijski validno unapredjenje + izvedena cena)" as MarketBotLearningModel
+  component "Weapon HELTH Balance Policy\n(faktor 2 samo na konacni HELTH buduceg AI izdanja)" as WeaponHealthBalancePolicy
   component "Simulation UN Read Repository" as UnReadRepository
   component "Simulation UN Membership Repository" as UnMembershipRepository
   component "Simulation UN Resolution Repository" as UnResolutionRepository
@@ -198,6 +219,13 @@ node "Backend (Node.js + Express)" as Backend {
   component "Simulation Mapper\n(confederation + market + army enrichment)" as Mapper
   component "Army Structure Mapper\n(groups + stack tree normalize)" as ArmyMapper
   component "Army Weapon Stack Mapper\n(category/points normalize)" as ArmyWeaponMapper
+}
+
+node "Kontrolisana data migracija" as DataMigration {
+  component "Weapon Health + Battle 12 Migration CLI\n(preflight + idempotentni marker + jedna transakcija)" as WeaponHealthMigrationCli
+  component "Battle 12 Restore Plan\n(24 originalna stack ID-a + kupovni metapodaci)" as Battle12RestorePlan
+  component "SQLite Backup\n(pre prve mutacije)" as MigrationBackup
+  component "Post-migration Verification\n(FK + quick_check + brojevi + teritorija + snapshoti)" as MigrationVerification
 }
 
 database "SQLite" as DB
@@ -226,7 +254,9 @@ Routing --> WarDetailsPage : /simulations/:id/wars/:warId
 Routing --> BattleDetailsPage : /simulations/:id/wars/:warId/battles/:battleId
 SimulationHome --> Sidebar : Aktivna stavka "Pocetna simulacije"
 SimulationHome --> NextTurnAction : Klik "Sledeci potez"
-NextTurnAction --> ApiClient : POST /simulations/:id/next-turn
+NextTurnAction --> ApiClient : GET /simulations/:id/next-turn/battle-preview
+NextTurnAction --> BattleRoundApprovalModal : Otvara prozor kada postoje bitke za obradu
+BattleRoundApprovalModal --> ApiClient : POST /simulations/:id/next-turn + battleRounds
 StatesPage --> Sidebar : Aktivna stavka "Drzave u simulaciji"
 ArmiesPage --> Sidebar : Aktivna stavka "Vojske"
 ArmyDetailsPage --> Sidebar : Aktivna stavka "Vojske"
@@ -239,11 +269,14 @@ WarsPage --> WarEditorModal : Kreiranje rata sa dve strane
 WarDetailsPage --> WarParticipantsModal : Dodavanje ucesnika bez direktnog uklanjanja
 WarDetailsPage --> WarRenameModal : Izmena naziva rata i strana bez promene istorije
 WarDetailsPage --> BattleCreationWizard : Kreiranje bitke kada je cooldown istekao
-WarDetailsPage --> PeaceAgreementModal : Delimicni ili sveobuhvatni mir
+WarDetailsPage --> PeaceAgreementModal : Delimicni/sveobuhvatni mir ili prekid vatre
+PeaceAgreementModal --> PeaceClauseEditor : Uredjena lista tipizovanih odredbi
+PeaceAgreementModal --> PeaceClauseList : Sazetak pre potvrde
 BattleCreationWizard --> BattleForceSelectionTree : Treci korak: izbor jedinica i holdinga obe strane
 BattleCreationWizard --> BattleFrontScale : Drugi korak: preview skale cilja i zaledja
 BattleReinforcementModal --> BattleForceSelectionTree : Ponovljen treci korak samo za izabranu stranu
 BattleDetailsPage --> BattleReinforcementModal : Angazovanje dodatnih jedinica
+BattleDetailsPage --> BattleWithdrawalModal : Povlacenje izabranih aktivnih jedinica
 BattleDetailsPage --> BattleFrontScale : Linija privremene kontrole i pragovi zavrsetka
 StatesPage --> StateModal : Kreiranje, uredjivanje i brisanje drzava
 StateModal --> StatesPage : Konverzija obicne drzave u konfederaciju sa novim clanicama
@@ -293,6 +326,9 @@ ArmyGroupCrossTransferModal --> ArmyTransferTargetsHook : Lista vojski + struktu
 ArmyGroupCrossTransferModal --> ArmyCrossTransferUiUtils : Sazetak podstabla i holding opcije cilja
 ArmyCommandBar --> ArmyCrossTransferUiUtils : Dostupnost akcije transfera izabranog cvora
 ArmyDetailsPage --> ArmyModernizeModal : Modernizacija stacka (do nivoa 3)
+ArmyWeaponModal --> ArmyBudgetOwnerUiUtils : Raspolozivi budzet kupovine (UN trezor za UN vojsku)
+ArmyModernizeModal --> ArmyBudgetOwnerUiUtils : Raspolozivi budzet modernizacije (UN trezor za UN vojsku)
+ArmyDetailsUiUtils --> ArmyBudgetOwnerUiUtils : Budget precheck objedinjene modernizacije
 ArmyDetailsPage --> ArmyGroupConvertModal : Promena tipa cvora (jedinica <-> holding)
 ArmyGroupConvertModal --> ArmyGroupConversionUiUtils : Nacrt jedinica, raspodela i validacija konverzije
 ArmyGroupConvertModal --> ArmyGroupNameUiUtils : Nazivi jedinica i prezentacija inputa
@@ -335,7 +371,7 @@ MarketPage --> ApiClient : GET simulation + POST market weapons + PATCH withdraw
 UnPage --> ApiClient : GET simulation + POST/CLOSE membership request + DELETE clanstva + POST/CLOSE rezolucije (trajne/zamenske/ukidajuce) + POST transfer + POST UN army + POST IMF loan
 WarsPage --> ApiClient : GET/POST /simulations/:id/wars
 WarDetailsPage --> ApiClient : GET/PATCH war + POST participants/peace-agreements/battles
-BattleDetailsPage --> ApiClient : GET battle + POST reinforcements/conclude
+BattleDetailsPage --> ApiClient : GET battle + POST reinforcements/withdrawals/conclude
 ApiClient --> CorsPolicy : OPTIONS origin check
 ApiClient --> Routes : /api/simulations/*
 Routes --> SimulationService : Citanje/kreiranje/brisanje simulacija + sledeci potez
@@ -345,14 +381,18 @@ Routes --> ArmyService : Kreiranje + detalji + uslovno brisanje cele vojske
 Routes --> ArmyStructureService : Grupe + konverzija tipa cvora + stackovi + transfer/modernize/retire
 Routes --> ArmyCrossTransferService : Transfer naoruzanja i grupa izmedju vojski
 Routes --> ModernizationPresetService : Citanje zapamcenih predloga modernizacije
-Routes --> MarketService : Kreiranje naoruzanja + rucno povlacenje + validacija opsega + validacija cena/poen
+Routes --> MarketService : Kreiranje naoruzanja + rucno povlacenje + validacija opsega + izvedena cena
 Routes --> MarketBotService : Ukljucivanje/iskljucivanje bota po simulaciji
+Routes --> MarketBotService : POST market-bot/refresh rebalans i osvezavanje ponude
 Routes --> UnService : UN clanstvo + rezolucije + transferi + MMF krediti + UN vojske
 Routes --> WarService : Lista + detalj + kreiranje/izmena rata + ucesnici + mir
-Routes --> BattleService : Bitke + angazovanja + pojacanja + zavrsetak
+Routes --> BattleService : Bitke + angazovanja + pojacanja + povlacenja + zavrsetak
 WarService --> WarRepository : Atomsko kreiranje rata i pocetnih ucesnika
 WarService --> WarParticipantRepository : Dodavanje ucesnika + izmena naziva uz version proveru
-WarService --> PeaceAgreementRepository : Izlazak ucesnika kroz delimicni ili sveobuhvatni mir
+WarService --> PeaceAgreementRepository : Mir ili vremenski ogranicen prekid vatre
+PeaceAgreementRepository --> PeaceClauseRepository : Atomski izvrsi odredbe po redosledu
+PeaceClauseRepository --> PeaceTerritoryRepository : Prenos ili ponistavanje teritorijalnih promena
+PeaceTerritoryRepository --> BattleTerritorialActor : Ista pravila izbora clanice konfederacije
 WarService --> WarReadRepository : Pregled i osvezen snapshot stranice
 WarService --> WarDetailReadRepository : Osvezen detalj rata posle svake mutacije
 WarDetailReadRepository --> WarForcesReadRepository : Stablo raspolozivih snaga aktivnih ucesnika
@@ -362,6 +402,7 @@ WarReadRepository --> WarStatisticsRepository : Zbirni gubici i broj bitaka po r
 WarReadRepository --> WarLifecyclePolicy : Cooldown + vodeca strana iz neto teritorije i unistenih poena
 BattleService --> BattleRepository : Cooldown + atomska rezervacija cilja i zaledja
 BattleService --> BattleConclusionRepository : Provera praga i zavrsetak na zahtev strane
+BattleService --> BattleWithdrawalRepository : Atomsko oslobadjanje izabranih angazovanja
 BattleService --> BattleReadRepository : Osvezen detalj bitke
 BattleRepository --> BattleEngagementRepository : Holding -> leaf jedinice + jedinstveni aktivni lock
 BattleConclusionRepository --> BattleSettlementRepository : Poravnanje fronta + unlock + release rezervacija
@@ -370,21 +411,38 @@ WarService --> WarErrors : 400/404/409 ili 500 internal_error
 BattleService --> WarErrors : 400/404/409 ili 500 internal_error
 WarRepository --> WarWriteHelpers : Transakcija + provera statusa i verzije
 BattleRepository --> WarWriteHelpers : Transakcija + provera statusa i verzije
+BattleWithdrawalRepository --> WarWriteHelpers : Transakcija + aktivna bitka + optimistic version
+BattleWithdrawalRepository --> BattleSettlementRepository : Poslednja operativna jedinica zavrsava bitku na trenutnom frontu
 SimulationService --> SimulationRepository : Citanje/kreiranje/brisanje simulacije
 SimulationService --> StatePayloadNormalizer : Normalizacija inicijalnih drzava i konfederacija
-SimulationService --> TurnRepository : Izvrsavanje sledeceg poteza
+NextTurnService --> TurnRepository : Izvrsavanje sledeceg poteza sa odobrenim krugovima
+NextTurnService --> BattleRoundPreviewRepository : Predlog obracuna i provera da li je odobrenje potrebno
+BattleRoundPreviewRepository --> CombatResolver : Isti obracun kao pri izvrsenju
+BattleRoundPreviewRepository --> BattleStrengthComparisonPolicy : Snaga obe strane pred krug
+BattleTurnRepository --> BattleRoundAdjustmentPolicy : Token stanja + primena korisnickih korekcija
 TurnRepository --> BattleTurnRepository : Pre ekonomskih mutacija obradi jedan krug svake aktivne bitke
 BattleTurnRepository --> CombatResolver : Simultani snapshot i AIR/GROUND fondovi obe strane
 BattleDomainScorePolicy --> CombatCategories : Kategorijski ATK/DEF zbirovi iz istog snapshot-a
-CasualtyAllocator --> CombatCategories : Vazdusni prioriteti i dozvoljeni kopneni ciljevi
+CasualtyAllocator --> CombatCategories : Legalni vazdusni i kopneni ciljevi
 TerritoryFrontPolicy --> CombatCategories : Kategorije koje mogu zauzimati teritoriju
 CombatResolver --> BattleDomainScorePolicy : Formule fondova + PVO uslov iz pocetnog snapshot-a
-CombatResolver --> CasualtyAllocator : AIR prioriteti pa GROUND; primerak po primerak do nedovoljnog fonda
-BattleTurnRepository --> TerritoryFrontPolicy : Pomeraj fronta iz pocetnih GROUND fondova
+CombatResolver --> CasualtyAllocator : AIR/GROUND po pritisku i kvalitetu; ogranicenje i izuzetak jednog cilja
+BattleTurnRepository --> TerritoryFrontPolicy : Pomeraj iz GROUND fonda i prezivele manevarske snage
+CombatResolver --> CombatBalancePolicy : Prenos isteklih poena i snaga prodora
+BattleReadRepository --> BattleStrengthComparisonPolicy : Odnos snaga uzivo ili iz poslednjeg kruga
+BattleStrengthComparisonPolicy --> TerritoryFrontPolicy : Procena pomeranja fronta
+BattleDomainScorePolicy --> CombatBalancePolicy : Glatka DEF kriva i kontekst kopnenog utvrdjenja
+CasualtyAllocator --> CombatBalancePolicy : Granica gubitaka po krugu
+BattleRepository --> BattleUnContingentRepository : UN jedinice na jednoj strani bitke (kreiranje i pojacanje)
+WarDetailReadRepository --> BattleUnContingentRepository : UN snage za wizard i pojacanja
+BattleTurnRepository --> DB : Carry AIR/GROUND po strani na bitci + balance snapshot kruga
 BattleTurnRepository --> BattleSettlementRepository : Primena gubitaka + auto-zavrsetak + unlock/release
 BattleTurnRepository --> WarLifecyclePolicy : Provera potpunog ili obostranog unistenja strane
 PeaceAgreementRepository --> WarLifecyclePolicy : Zavrsetak kada strana ostane prazna
 PeaceAgreementRepository --> BattleSettlementRepository : Zatvaranje pogodjenih bitaka na trenutnom frontu
+BattleRepository --> WarCeasefireRepository : Odbij novu bitku dok traje prekid
+BattleTurnRepository --> WarCeasefireRepository : Preskoci krug zamrznute bitke
+TurnMutationsRepository --> PeaceReparationTurnRepository : Naplati sledecu ratu reparacije
 TurnRepository --> TurnMutationsRepository : Primena mutacija poteza (budzet + degradacije)
 TurnMutationsRepository --> TurnDegradationRepository : Starosna degradacija naoruzanja po potezu
 TurnMutationsRepository --> TurnCreditMutationsRepository : Obrada kreditnih rata
@@ -402,8 +460,8 @@ SimulationRepository --> ConfederationMemberRepository : Upis novokreiranih clan
 StateRepository --> ConfederationMemberRepository : Provera i upis novih clanica pri konverziji
 ArmyService --> ArmyRepository : Upis vojske + citanje strukture + brisanje samo bez stackova
 ArmyService --> BattleLockRepository : Blokada brisanja vojske sa aktivno angazovanom jedinicom
-ArmyStructureService --> BattleLockRepository : Blokada kupovine, transfera, premestanja, konverzije, modernizacije i povlacenja
-ArmyCrossTransferService --> BattleLockRepository : Blokada prebacivanja angazovanih stackova i grupa u drugu vojsku
+ArmyStructureService --> BattleLockRepository : Blokada samo brisanja i konverzije identiteta angazovane grupe
+ArmyCrossTransferService --> BattleLockRepository : Blokada samo transfera cele angazovane grupe u drugu vojsku
 ArmyStructureService --> ArmyStructureReadRepository : Ucitavanje hijerarhije vojske
 ArmyStructureService --> ArmyStructureGroupRepository : Kreiranje/izmena/brisanje grupa
 ArmyStructureService --> ArmyStructureWeaponRepository : Kupovina + transfer + modernizacija + retire stackova
@@ -418,6 +476,14 @@ ArmyStructureWeaponPurchaseRepository --> UnPolicyRepository : Provera zabrana k
 MarketService --> MarketRepository : Upis + rucno povlacenje + validacije parametara
 MarketRepository --> MarketBotLearningRepository : Pamcenje svakog rucno dodatog modela
 MarketBotService --> MarketBotRepository : Trajno cuvanje toggle stanja
+MarketBotService --> MarketBotRefreshRepository : Rucni rebalans aktivne ponude
+MarketBotRefreshRepository --> MarketBotRefreshPlanner : Plan zamena i povlacenja po kategoriji
+MarketBotRefreshRepository --> MarketBotContext : Kontekst, ponovna izdanja, raznovrsnost, upis izvrsavanja
+MarketBotRefreshRepository --> MarketBotWeaponRepository : Povlacenje zamenjenih (ai_bot_rebalance) i nedostupnih stavki
+MarketBotRefreshPlanner --> MarketBotCatalog : Najnovija dostupna verzija aktivne porodice
+MarketBotMaintenanceRepository --> MarketBotContext : Kontekst, izdanja, raznovrsnost, upis izvrsavanja
+MarketBotContext --> MarketBotReleasePlanner : Izbor nove porodice za raznovrsnost
+MarketBotCatalog --> MarketBotPowerPolicy : ATK/DEF/osnovni HELTH po tehnoloskoj epohi
 MarketBotMaintenanceRepository --> MarketBotRepository : Citanje stanja + upis rezultata izvrsavanja
 MarketBotMaintenanceRepository --> MarketBotLearningRepository : Ucitavanje naucenih modela + oznacavanje upotrebe
 MarketBotMaintenanceRepository --> MarketBotDiversityPolicy : Izracunaj regionalni prag i broj jedinstvenih aktivnih tipova
@@ -426,11 +492,13 @@ MarketBotMaintenanceRepository --> MarketBotCapacity : Trzisno ciscenje + opravd
 MarketBotCapacity --> MarketBotPerformance : Relativni skor prodaje, kvaliteta i konkurentnosti svih izvora; aktivni prethodnik ima prednost pri upgrade-u
 MarketBotReleasePlanner --> MarketBotSchedule : Provera release i upgrade intervala
 MarketBotMaintenanceRepository --> MarketBotWeaponRepository : Aktivne stavke + istorija porodica + dodavanje/povlacenje
-MarketBotWeaponRepository --> MarketBotPerformance : Stale kandidat svih izvora strogo >30 godina ako kategorija ima alternativu
+MarketBotWeaponRepository --> MarketBotPerformance : Stale kandidat >30 godina uz ocuvanje raznovrsnosti i cenovnih nivoa
 MarketBotDiversityPolicy --> MarketBotCatalog : Broj balkanskih porodica dostupnih u tekucoj in-game godini
 MarketBotMaintenanceRepository --> MarketBotCatalog : Izbor regionalne porodice i najnovije vec dostupne verzije
 MarketBotReleasePlanner --> MarketBotCatalog : Regionalni prozori, tekuca pocetna verzija i sledece verzije
 MarketBotReleasePlanner --> MarketBotLearningModel : Kreiranje naslednika naucenog rucnog modela
+MarketBotCatalog --> WeaponHealthBalancePolicy : Dupliranje konacnog kataloskog HELTH-a
+MarketBotLearningModel --> WeaponHealthBalancePolicy : Dupliranje konacnog HELTH-a naucenog naslednika
 UnService --> UnMembershipRepository : Prijem + glasanje + zatvaranje glasanja + istupanje/iskljucenje
 UnService --> UnResolutionRepository : Kreiranje trajnih/zamenskih/ukidajucih rezolucija + glasanje + zatvaranje
 UnMembershipRepository --> UnVoteTallyRepository : Upis glasa i ishod po pragu vecine
@@ -540,8 +608,11 @@ UnTreasurySyncSchema --> DB : CREATE TRIGGER za sinhronizaciju treasury_budget p
 DB --> UnTreasuryRepository : Budzet UN entiteta ostaje merodavan i nakon kupovine/modernizacije UN vojske
 WarRepository --> DB : simulation_wars + simulation_war_participants sa snapshot nazivima i version
 PeaceAgreementRepository --> DB : peace_agreements + signatories + participant exit + status war/battle
+PeaceClauseRepository --> DB : tipizovane odredbe + reparacioni planovi + promena clanstva
+PeaceTerritoryRepository --> DB : UPDATE teritorije + audit ledger direct/restoration prenosa u ratu
 BattleRepository --> DB : battles + territory_reservations + UNIQUE(war_id, created_turn)
 BattleEngagementRepository --> DB : battle_engagements + stack snapshots + UNIQUE aktivne unit reference
+BattleWithdrawalRepository --> DB : UPDATE selected engagements released + release_reason + released_turn_number
 BattleTurnRepository --> DB : UNIQUE(battle_id, resolved_turn) + battle_rounds
 BattleSettlementRepository --> DB : battle_losses + UPDATE stack quantity/state territory + release lock/reservation
 WarReadRepository --> DB : ratovi + strane + ucesnici + pocetni/zavrsni in-game datum
@@ -554,5 +625,33 @@ BattleValidation --> BattleTerritorialActor : Razresi teritorijalnog nosioca obe
 BattleTerritorialActor --> ConfederationWarRepository : Clanice konfederacije i provera suprotne strane
 WarDetailReadRepository --> ConfederationWarRepository : Eksplicitno ucitana mapa clanica za detalj i wizard
 BattleCreationWizard --> BattleTerritorialActorSelect : Prvi korak kada je vodeci akter konfederacija
+
+WeaponHealthMigrationCli --> MigrationBackup : Konzistentna rezervna kopija pre BEGIN IMMEDIATE
+WeaponHealthMigrationCli --> Battle12RestorePlan : Validacija snapshot/casualty identiteta i rekonstrukcija stackova
+WeaponHealthMigrationCli --> DB : Jedna transakcija: army/market HELTH x2 + reset bitke/teritorije/lockova + audit marker
+WeaponHealthMigrationCli --> MigrationVerification : Provera pre COMMIT-a
+MigrationVerification --> DB : foreign_key_check + quick_check + zbirne invarijante
+
+
+component "Weapon Pricing Policy\n(privatni A/B/C + kategorijski KF)" as WeaponPricingPolicy
+component "Weapon Pricing Schema\n(izvedena cena + rekalkulacija)" as WeaponPricingSchema
+MarketService --> WeaponPricingPolicy : Procena i kreiranje
+MarketBotLearningModel --> WeaponPricingPolicy : Cena konacnih parametara
+MarketBotCatalog --> WeaponPricingPolicy : Cena posle HELTH balansa
+ArmyStructureWeaponModernizationRepository --> WeaponPricingPolicy : Razlika vrednosti posle/pre
+ArmyStructureWriteHelpers --> WeaponPricingPolicy : Cena kanonskih parametara
+WeaponPricingSchema --> WeaponPricingPolicy : SQL izraz istih koeficijenata
+WeaponPricingSchema --> DB : Triggeri cena market/army/learned + migracija
+
+component "Market Bot Offer Policy" as BotOfferPolicy
+component "Standalone Market Rebalance" as BotRebalance
+MarketBotContext --> BotOfferPolicy : Cenovni nivoi i raznovrsnost
+BotRebalance --> MarketBotRefreshPlanner : Isti plan zamena
+BotRebalance --> BotOfferPolicy : Dopuna ponude
+
+component "Balanced Casualty Policy (REQ-SW-097)" as BalancedCasualtyPolicy
+component "Battle Overview + Keyboard Navigation (REQ-SW-098)" as BattleOverviewV2
+CasualtyAllocator --> BalancedCasualtyPolicy : AIR/GROUND zajednicki limit i kvalitet
+BattleOverviewV2 --> CombatResolver : Isti predlog fronta, novi fondovi
 
 @enduml

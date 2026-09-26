@@ -91,24 +91,10 @@ async function applyMarketTurnDegradation(simulationId, referenceYear) {
             WHEN (? - listed_year) > 10 THEN ?
             ELSE ?
           END
-        ),
-        price = price * (
-          CASE
-            WHEN listed_year IS NULL THEN ?
-            WHEN (? - listed_year) > 20 THEN ?
-            WHEN (? - listed_year) > 10 THEN ?
-            ELSE ?
-          END
         )
       WHERE simulation_id = ? AND is_withdrawn = 0;
     `,
     [
-      MARKET_WEAPON_AGE_UP_TO_10_TURN_DEGRADATION_FACTOR,
-      referenceYear,
-      MARKET_WEAPON_AGE_OVER_20_TURN_DEGRADATION_FACTOR,
-      referenceYear,
-      MARKET_WEAPON_AGE_10_TO_20_TURN_DEGRADATION_FACTOR,
-      MARKET_WEAPON_AGE_UP_TO_10_TURN_DEGRADATION_FACTOR,
       MARKET_WEAPON_AGE_UP_TO_10_TURN_DEGRADATION_FACTOR,
       referenceYear,
       MARKET_WEAPON_AGE_OVER_20_TURN_DEGRADATION_FACTOR,

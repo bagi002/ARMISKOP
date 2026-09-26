@@ -99,6 +99,19 @@ function formatWarDate(year, month) {
   return `${resolveCurrentMonthName(month)} ${year}.`;
 }
 
+function formatWarDateAfterMonths(yearValue, monthValue, durationMonthsValue) {
+  const year = Number(yearValue);
+  const month = Number(monthValue);
+  const durationMonths = Math.max(0, Number(durationMonthsValue) || 0);
+
+  if (!year || month < 1 || month > 12) {
+    return 'Nije zabelezeno';
+  }
+
+  const absoluteMonth = year * 12 + (month - 1) + durationMonths;
+  return formatWarDate(Math.floor(absoluteMonth / 12), (absoluteMonth % 12) + 1);
+}
+
 function formatTerritory(value) {
   const amount = Number(value) || 0;
   const sign = amount > 0 ? '+' : '';
@@ -120,6 +133,7 @@ export {
   formatPoints,
   formatTerritory,
   formatWarDate,
+  formatWarDateAfterMonths,
   formatWarDuration,
   resolveWarStatusLabel,
   validateWarDraft

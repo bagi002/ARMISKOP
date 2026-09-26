@@ -1,0 +1,103 @@
+import { executeSimulationNextTurn, resolveNextTurnTimeline } from '../repositories/simulationTurnRepository.js';
+import { listNextTurnBattleProposals } from '../repositories/simulationBattleRoundPreviewRepository.js';
+import { conflictError, validationError } from './warErrors.js';
+import { ensureObjectPayload, parsePositiveInteger } from './simulationWarValidation.js';
+
+function normalizeLossEntries(value, label) {
+  if (value === undefined) {
+    return [];
+  }
+
+  if (!Array.isArray(value)) {
+    throw validationError(`${label} moraju biti lista stavki.`, 'invalid_round_losses');
+  }
+
+  return value.map((entry) => {
+    const lostQuantity = Number(entry?.lostQuantity);
+
+    if (!Number.isInteger(lostQuantity) || lostQuantity < 0) {
+      throw validationError(`${label}: izgubljena kolicina mora biti nenegativan ceo broj.`, 'round_loss_out_of_range');
+    }
+
+    return { stackId: parsePositiveInteger(entry?.stackId, `${label}: ID stacka`), lostQuantity };
+  });
+}
+
+function normalizeBattleRoundApproval(entry) {
+  const approval = ensureObjectPayload(entry);
+  const frontPositionAfter = Number(approval.frontPositionAfter);
+
+  if (typeof approval.snapshotToken !== 'string' || approval.snapshotToken.length === 0) {
+    throw validationError('Odobrenje kruga mora sadrzati token predloga.', 'round_snapshot_token_required');
+  }
+
+  if (!Number.isInteger(frontPositionAfter)) {
+    throw validationError('Linija fronta mora biti ceo broj km2.', 'round_front_out_of_range');
+  }
+
+  return {
+    battleId: parsePositiveInteger(approval.battleId, 'ID bitke'),
+    snapshotToken: approval.snapshotToken,
+    frontPositionAfter,
+    attackerLosses: normalizeLossEntries(approval.attackerLosses, 'Gubici napadaca'),
+    defenderLosses: normalizeLossEntries(approval.defenderLosses, 'Gubici odbrane')
+  };
+}
+
+function normalizeBattleApprovals(payloadValue) {
+  const battleRounds = payloadValue?.battleRounds;
+
+  if (battleRounds === undefined || battleRounds === null) {
+    return null;
+  }
+
+  if (!Array.isArray(battleRounds)) {
+    throw validationError('battleRounds mora biti lista odobrenih krugova.', 'invalid_round_approvals');
+  }
+
+  const approvals = new Map();
+
+  for (const approval of battleRounds.map(normalizeBattleRoundApproval)) {
+    if (approvals.has(approval.battleId)) {
+      throw validationError('Ista bitka je odobrena vise puta.', 'duplicate_round_approval');
+    }
+
+    approvals.set(approval.battleId, approval);
+  }
+
+  return approvals;
+}
+
+async function getNextTurnBattlePreviewRecord(simulationIdValue) {
+  const simulationId = parsePositiveInteger(simulationIdValue, 'ID simulacije');
+  const timeline = await resolveNextTurnTimeline(simulationId);
+
+  return {
+    simulationId,
+    nextYear: timeline.nextYear,
+    nextMonth: timeline.nextMonth,
+    battles: await listNextTurnBattleProposals(simulationId, timeline.nextTurnNumber)
+  };
+}
+
+// Preko API-ja sledeci potez sa aktivnim bitkama zahteva korisnicki odobren obracun svake bitke.
+async function executeSimulationNextTurnRecord(simulationIdValue, payloadValue) {
+  const simulationId = parsePositiveInteger(simulationIdValue, 'ID simulacije');
+  const battleApprovals = normalizeBattleApprovals(payloadValue);
+
+  if (!battleApprovals) {
+    const { nextTurnNumber } = await resolveNextTurnTimeline(simulationId);
+    const pendingBattles = await listNextTurnBattleProposals(simulationId, nextTurnNumber);
+
+    if (pendingBattles.length > 0) {
+      throw conflictError(
+        'U ovom potezu postoje bitke ciji obracun mora biti pregledan i odobren.',
+        'battle_round_approval_required'
+      );
+    }
+  }
+
+  return executeSimulationNextTurn(simulationId, { battleApprovals: battleApprovals ?? new Map() });
+}
+
+export { executeSimulationNextTurnRecord, getNextTurnBattlePreviewRecord };

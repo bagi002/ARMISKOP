@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
 import ArmyWeaponModernizeNameField from './ArmyWeaponModernizeNameField';
-import { resolveStackSplitPlan } from '../utils/holdingAggregatedStackActions';
+import { resolveModernizationCost } from '../utils/weaponModernizationCostUi';
 import { formatRoundedNumber } from '../utils/displayNumber';
 import { resolveDefaultModernizedName, resolveModernizationSuggestions } from '../utils/weaponModernizationPresetUi';
+import { resolveArmyBudgetOwner } from '../utils/armyBudgetOwnerUi';
 
 const MAX_MODERNIZATION_LEVEL = 3;
-const MODERNIZATION_PRICE_FACTOR = 0.3;
 
 function ArmyWeaponModernizeModal({
   isOpen,
@@ -35,24 +35,8 @@ function ArmyWeaponModernizeModal({
     setName(resolveDefaultModernizedName(modernizationSuggestions, stack));
   }, [isOpen, modernizationSuggestions, stack]);
 
-  const selectedState = useMemo(() => {
-    const armyStateId = Number(army?.stateId);
-
-    if (!Number.isInteger(armyStateId) || armyStateId <= 0) {
-      return null;
-    }
-
-    return simulation?.states?.find((state) => Number(state.id) === armyStateId) ?? null;
-  }, [army?.stateId, simulation?.states]);
-
-  const availableBudget = useMemo(() => {
-    if (!selectedState) {
-      return 0;
-    }
-
-    const value = Number(selectedState.startingBudgetEur ?? selectedState.startingBudget ?? 0);
-    return Number.isFinite(value) ? value : 0;
-  }, [selectedState]);
+  const budgetOwner = useMemo(() => resolveArmyBudgetOwner(simulation, army), [army, simulation]);
+  const availableBudget = budgetOwner.budget;
 
   const normalizedQuantity = useMemo(() => {
     const parsed = Number(quantity);
@@ -63,22 +47,16 @@ function ArmyWeaponModernizeModal({
     return null;
   }
 
-  const resolveModernizationCost = () => {
-    if (!stack.isHoldingAggregated) {
-      return Number(stack.price ?? 0) * MODERNIZATION_PRICE_FACTOR * normalizedQuantity;
-    }
-
-    try {
-      const splitPlan = resolveStackSplitPlan(stack.sourceStacks, normalizedQuantity);
-      return splitPlan.reduce((sum, item) => sum + Number(item.unitPrice ?? 0) * MODERNIZATION_PRICE_FACTOR * Number(item.quantity ?? 0), 0);
-    } catch (_error) {
-      return 0;
-    }
-  };
+  let modernizationCost = Number.NaN;
+  let priceError = '';
+  try {
+    modernizationCost = resolveModernizationCost(stack, normalizedQuantity);
+  } catch (error) {
+    priceError = error.message;
+  }
 
   const modernizationLevel = Number(stack.modernizationLevel ?? 0);
   const isMaxModernized = modernizationLevel >= MAX_MODERNIZATION_LEVEL;
-  const modernizationCost = resolveModernizationCost();
   const remainingBudget = availableBudget - modernizationCost;
   const hasEnoughBudget = remainingBudget >= 0;
   const normalizedName = name.trim();
@@ -145,7 +123,7 @@ function ArmyWeaponModernizeModal({
             {!stack.isHoldingAggregated ? (
               <p>
                 Cena modernizacije po jedinici:{' '}
-                <strong>{formatRoundedNumber(Number(stack.price ?? 0) * MODERNIZATION_PRICE_FACTOR)}</strong>
+                <strong>{formatRoundedNumber(stack.modernizationUnitCost)}</strong>
               </p>
             ) : (
               <p>Cena modernizacije po jedinici zavisi od izvornih stackova iz objedinjenog reda.</p>
@@ -154,7 +132,7 @@ function ArmyWeaponModernizeModal({
               Ukupna cena: <strong>{formatRoundedNumber(modernizationCost)}</strong>
             </p>
             <p>
-              Budzet drzave ({selectedState?.name ?? army?.stateName ?? 'Drzava vojske'}):{' '}
+              {budgetOwner.isUn ? 'Budzet' : 'Budzet drzave'} ({budgetOwner.name}):{' '}
               <strong>{formatRoundedNumber(availableBudget)}</strong>
             </p>
             <p className={hasEnoughBudget ? 'form-message success' : 'form-message error'}>
@@ -162,11 +140,12 @@ function ArmyWeaponModernizeModal({
             </p>
             {!isMaxModernized ? (
               <p>
-                Efekat modernizacije: <strong>+20%</strong> na ATK / DEF / HELTH.
+                Naplacuje se razlika vrednosti pre i posle poboljsanja. Efekat modernizacije: <strong>+20%</strong> na ATK / DEF / HELTH.
               </p>
             ) : null}
           </div>
 
+          {priceError ? <p className="form-message error">{priceError}</p> : null}
           {errorMessage ? <p className="form-message error">{errorMessage}</p> : null}
 
           <div className="form-actions">

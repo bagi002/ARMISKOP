@@ -6,7 +6,8 @@ function resolveParticipantById(sides, participantId) {
   );
 }
 
-function resolveSideForcesForParticipant(sides, forces, participantId) {
+// UN nije ucesnik rata, ali njegove vojske mogu podrzati bilo koju stranu bitke.
+function resolveSideForcesForParticipant(sides, forces, participantId, { includeUnForces = true } = {}) {
   const participant = resolveParticipantById(sides, participantId);
 
   if (!participant) {
@@ -19,7 +20,13 @@ function resolveSideForcesForParticipant(sides, forces, participantId) {
       .map((entry) => entry.id)
   );
 
-  return forces.filter((force) => sideParticipantIds.has(force.participantId));
+  return forces.filter(
+    (force) => sideParticipantIds.has(force.participantId) || (includeUnForces && force.isUnContingent)
+  );
 }
 
-export { resolveParticipantById, resolveSideForcesForParticipant };
+function resolveUnForcesAvailableForBattleSide(battle, side) {
+  return !battle.unContingentSide || battle.unContingentSide === side;
+}
+
+export { resolveParticipantById, resolveSideForcesForParticipant, resolveUnForcesAvailableForBattleSide };

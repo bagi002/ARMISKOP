@@ -1,3 +1,4 @@
+import { resolveWeaponPrice } from '../models/weaponPricingPolicy.js';
 import { all, run } from '../config/database.js';
 import { selectStaleMarketWeapon } from './simulationMarketBotPerformance.js';
 
@@ -118,7 +119,7 @@ async function insertGeneratedMarketBotWeapon(simulationId, weapon, year, month)
       weapon.attack,
       weapon.defense,
       weapon.health,
-      weapon.price,
+      resolveWeaponPrice(weapon),
       weapon.listingSource ?? 'ai_bot',
       weapon.familyKey,
       weapon.versionIndex,

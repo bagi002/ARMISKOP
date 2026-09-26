@@ -85,9 +85,10 @@ async function insertEngagementRow(simulationId, battleId, side, engagement, tur
         group_id,
         group_name_snapshot,
         status,
-        joined_turn_number
+        joined_turn_number,
+        is_un_contingent
       )
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'active', ?);
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'active', ?, ?);
     `,
     [
       simulationId,
@@ -100,7 +101,8 @@ async function insertEngagementRow(simulationId, battleId, side, engagement, tur
       engagement.armyName,
       engagement.groupId,
       engagement.groupName,
-      turnNumber
+      turnNumber,
+      engagement.isUnContingent ? 1 : 0
     ]
   );
 

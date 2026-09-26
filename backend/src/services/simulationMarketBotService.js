@@ -1,5 +1,6 @@
 import { findSimulationById } from '../repositories/simulationRepository.js';
 import { updateSimulationMarketBotSetting } from '../repositories/simulationMarketBotRepository.js';
+import { refreshSimulationMarketBotOffer } from '../repositories/simulationMarketBotRefreshRepository.js';
 
 function parsePositiveSimulationId(value) {
   const simulationId = Number(value);
@@ -26,4 +27,10 @@ async function updateSimulationMarketBotRecord(simulationIdValue, payload) {
   return findSimulationById(simulationId);
 }
 
-export { updateSimulationMarketBotRecord };
+async function refreshSimulationMarketBotRecord(simulationIdValue) {
+  const simulationId = parsePositiveSimulationId(simulationIdValue);
+  await refreshSimulationMarketBotOffer(simulationId);
+  return findSimulationById(simulationId);
+}
+
+export { refreshSimulationMarketBotRecord, updateSimulationMarketBotRecord };

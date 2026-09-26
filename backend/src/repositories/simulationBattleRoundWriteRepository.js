@@ -31,9 +31,10 @@ async function insertBattleRound(battleRow, roundResult, simulation) {
         front_position_after,
         attacker_category_totals,
         defender_category_totals,
-        destruction_log
+        destruction_log,
+        balance_snapshot
       )
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
     `,
     [
       Number(battleRow.simulation_id),
@@ -56,7 +57,8 @@ async function insertBattleRound(battleRow, roundResult, simulation) {
       roundResult.frontPositionAfter,
       JSON.stringify(roundResult.attacker.combatPoints.categoryTotals),
       JSON.stringify(roundResult.defender.combatPoints.categoryTotals),
-      buildRoundDestructionLog(roundResult)
+      buildRoundDestructionLog(roundResult),
+      JSON.stringify(roundResult.balance ?? {})
     ]
   );
 
@@ -89,9 +91,10 @@ async function insertBattleCasualties({ battleRow, roundId, simulation, side, wa
           unit_points,
           points_lost,
           domain,
-          destruction_order
+          destruction_order,
+          is_un_contingent
         )
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
       `,
       [
         Number(battleRow.simulation_id),
@@ -115,7 +118,8 @@ async function insertBattleCasualties({ battleRow, roundId, simulation, side, wa
         casualty.unitPoints,
         casualty.pointsLost,
         casualty.domain,
-        casualty.destructionOrder
+        casualty.destructionOrder,
+        casualty.isUnContingent ? 1 : 0
       ]
     );
   }

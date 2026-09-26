@@ -1,7 +1,6 @@
 import {
   createSimulationRecord,
   deleteSimulationRecord,
-  executeSimulationNextTurnRecord,
   getSimulationRecordById,
   listSimulationRecords
 } from '../services/simulationService.js';
@@ -51,19 +50,6 @@ async function getSimulation(request, response) {
   }
 }
 
-async function executeNextTurn(request, response) {
-  try {
-    const simulation = await executeSimulationNextTurnRecord(request.params.simulationId);
-    response.status(200).json({
-      data: simulation
-    });
-  } catch (error) {
-    response.status(resolveSimulationStatusCode(error.message)).json({
-      message: error.message
-    });
-  }
-}
-
 async function deleteSimulation(request, response) {
   try {
     const deletedSimulation = await deleteSimulationRecord(request.params.simulationId);
@@ -77,4 +63,4 @@ async function deleteSimulation(request, response) {
   }
 }
 
-export { createSimulation, deleteSimulation, executeNextTurn, getSimulation, listSimulations };
+export { createSimulation, deleteSimulation, getSimulation, listSimulations };

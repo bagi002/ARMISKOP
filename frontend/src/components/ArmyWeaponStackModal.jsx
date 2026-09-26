@@ -77,8 +77,8 @@ function ArmyWeaponStackModal({ isOpen, initialDraft, simulation, army, groups, 
 
   const purchase = useArmyWeaponPurchaseDraft(draft, simulation, army, groups);
   const {
-    availableBudget, canSubmit, hasEnoughBudget, holdingDistributionDraft, normalizedQuantity,
-    remainingBudget, selectedGroup, selectedMarketWeapon, selectedState, totalPurchaseCost
+    availableBudget, budgetOwner, canSubmit, hasEnoughBudget, holdingDistributionDraft, normalizedQuantity,
+    remainingBudget, selectedGroup, selectedMarketWeapon, totalPurchaseCost
   } = purchase;
   const selectedMarketWeaponId = Number(draft.marketWeaponId);
 
@@ -134,7 +134,7 @@ function ArmyWeaponStackModal({ isOpen, initialDraft, simulation, army, groups, 
 
           <ArmyWeaponPurchaseSummary
             selectedMarketWeapon={selectedMarketWeapon}
-            selectedStateName={selectedState?.name ?? army?.stateName ?? 'Drzava vojske'}
+            selectedStateName={budgetOwner.name}
             availableBudget={availableBudget}
             totalPurchaseCost={totalPurchaseCost}
             remainingBudget={remainingBudget}

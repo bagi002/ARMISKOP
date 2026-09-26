@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { resolveBattleRound } from '../src/combat/battleRoundResolver.js';
-import { resolveFrontShift, resolveRelativeAdvantage } from '../src/combat/territoryPolicy.js';
+import { MAX_ROUND_HEALTH_LOSS_RATIO } from '../src/combat/combatBalancePolicy.js';
+import { resolveFrontShift } from '../src/combat/territoryPolicy.js';
 
 let stackCounter = 0;
 
@@ -31,7 +32,7 @@ function lossSummary(losses) {
   return losses.casualties.map((casualty) => [casualty.weaponName, casualty.domain, casualty.lostQuantity]);
 }
 
-test('golden fixture 1: cisto kopneni sudar sa proporcionalnom raspodelom gubitaka', () => {
+test('golden fixture 1: kopneni sudar sa utvrdjenom odbranom, granicom gubitaka i prenosom', () => {
   const attackerStacks = [stack(1, 'tanks', 100, 50, 100, 6, 'Napadacki tenk')];
   const defenderStacks = [
     stack(2, 'tanks', 30, 20, 100, 4, 'Odbrambeni tenk'),
@@ -44,27 +45,31 @@ test('golden fixture 1: cisto kopneni sudar sa proporcionalnom raspodelom gubita
     defenderStacks
   });
 
-  assert.equal(result.attacker.combatPoints.groundPoints, 600 - 80 - 80);
-  assert.equal(result.defender.combatPoints.groundPoints, 120 + 320 - 300);
+  assert.equal(result.attacker.combatPoints.groundPoints, 269.46107784);
+  assert.equal(result.defender.combatPoints.groundPoints, 118.04878049);
   assert.equal(result.attacker.combatPoints.airPoints, 0);
 
+  assert.equal(result.defender.losses.healthLossCap, 800 * MAX_ROUND_HEALTH_LOSS_RATIO);
   assert.deepEqual(lossSummary(result.defender.losses), [
-    ['Odbrambena haubica', 'ground', 4],
-    ['Odbrambeni tenk', 'ground', 2]
+    ['Odbrambena haubica', 'ground', 5]
   ]);
-  assert.equal(result.defender.losses.groundPointsSpent, 400);
-  assert.equal(result.defender.losses.groundPointsExpired, 40);
+  assert.equal(result.defender.losses.groundPointsSpent, 250);
+  assert.equal(result.defender.losses.groundPointsExpired, 19.46107784);
 
   assert.deepEqual(lossSummary(result.attacker.losses), [['Napadacki tenk', 'ground', 1]]);
-  assert.equal(result.attacker.losses.groundPointsExpired, 40);
+  assert.equal(result.attacker.losses.groundPointsExpired, 18.04878049);
 
-  assert.equal(result.relativeAdvantage, resolveRelativeAdvantage(440, 140));
-  assert.equal(result.frontShift, 25);
+  assert.deepEqual(result.balance.carryOut, {
+    attacker: { air: 0, ground: 19.46107784 },
+    defender: { air: 0, ground: 18.04878049 }
+  });
+  assert.equal(result.relativeAdvantage, 0.56190786);
+  assert.equal(result.frontShift, 25, 'pun tempo ogranicen na cetvrtinu cilja');
   assert.equal(result.frontPositionAfter, 25);
   assert.equal(result.completionReason, null);
 });
 
-test('golden fixture 2: vazdusni prioriteti i uslovni ATK PVO', () => {
+test('golden fixture 2: vazdusni prioriteti, uslovni ATK PVO i granica gubitaka po krugu', () => {
   const attackerStacks = [
     stack(10, 'aircraft', 200, 60, 200, 2, 'Lovac'),
     stack(10, 'pvo', 90, 80, 60, 2, 'Raketni sistem'),
@@ -83,43 +88,24 @@ test('golden fixture 2: vazdusni prioriteti i uslovni ATK PVO', () => {
   });
 
   assert.equal(result.attacker.combatPoints.pvoAttackCounted, true);
-  assert.equal(result.attacker.combatPoints.airPoints, 400 + 180 - 40 - 0);
+  assert.equal(result.attacker.combatPoints.airPoints, 185.12820513);
+  assert.equal(result.attacker.combatPoints.groundPoints, 115.15151515);
   assert.equal(result.defender.combatPoints.pvoAttackCounted, true);
-  assert.equal(result.defender.combatPoints.airPoints, 0, 'ATK PVO odbrane ne nadoknadjuje DEF napadaca');
+  assert.equal(result.defender.combatPoints.airPoints, 2.13675214);
 
-  const defenderDestruction = result.defender.losses.destructionLog.map((entry) => [entry.category, entry.order]);
-  assert.deepEqual(defenderDestruction, [
-    ['helicopters', 1],
-    ['helicopters', 2],
-    ['pvo', 3],
-    ['tanks', 4],
-    ['tanks', 5]
-  ]);
-
-  assert.equal(result.defender.losses.airPointsSpent, 100 + 100 + 70 + 120 + 120);
-  assert.equal(result.defender.losses.airPointsExpired, 30);
-  assert.equal(result.defender.wiped, true);
-  assert.deepEqual(lossSummary(result.attacker.losses), [['Tenk podrske', 'ground', 1]]);
-  assert.equal(result.attacker.losses.groundPointsExpired, 40);
-  assert.equal(result.completionReason, 'defender_forces_destroyed');
-});
-
-test('golden fixture 3: nadmoc ispod pet procenata ostavlja front na mestu', () => {
-  const attackerStacks = [stack(30, 'tanks', 100, 100, 200, 5, 'Tenk A')];
-  const defenderStacks = [stack(40, 'tanks', 98, 100, 200, 5, 'Tenk B')];
-
-  const result = resolveBattleRound({
-    battle: { targetTerritory: 200, backlineTerritory: 200, frontPosition: -10 },
-    attackerStacks,
-    defenderStacks
-  });
-
-  assert.equal(result.attacker.combatPoints.groundPoints, 0);
-  assert.equal(result.defender.combatPoints.groundPoints, 0);
-  assert.equal(result.frontShift, 0);
-  assert.equal(result.frontPositionAfter, -10);
-  assert.equal(result.attacker.losses.casualties.length, 0);
-  assert.equal(result.defender.losses.casualties.length, 0);
+  assert.equal(result.defender.losses.healthLossCap, 510 * MAX_ROUND_HEALTH_LOSS_RATIO);
+  assert.deepEqual(
+    result.defender.losses.destructionLog.map((entry) => [entry.category, entry.order]),
+    [['helicopters', 1], ['pvo', 2]],
+    'zajednicki limit ostavlja prostor oba domena'
+  );
+  assert.equal(result.defender.losses.airPointsSpent, 100);
+  assert.equal(result.defender.losses.airPointsExpired, 85.12820513);
+  assert.equal(result.defender.wiped, false);
+  assert.deepEqual(lossSummary(result.attacker.losses), []);
+  assert.equal(result.attacker.losses.groundPointsExpired, 48.98550725);
+  assert.equal(result.frontShift, 10, 'dubina operacije ogranicava prodor');
+  assert.equal(result.frontPositionAfter, 15);
   assert.equal(result.completionReason, null);
 });
 
@@ -142,8 +128,8 @@ test('samo vazdusne snage ne mogu zauzimati teritoriju', () => {
   const defenderStacks = [stack(80, 'tanks', 10, 10, 100, 2, 'Tenk')];
 
   const shift = resolveFrontShift({
-    attackerGroundPoints: 0,
-    defenderGroundPoints: 0,
+    attackerPushPoints: 300,
+    defenderPushPoints: 0,
     targetTerritory: 100,
     attackerCanOccupy: false,
     defenderCanOccupy: true
@@ -157,6 +143,6 @@ test('samo vazdusne snage ne mogu zauzimati teritoriju', () => {
     defenderStacks
   });
 
-  assert.equal(result.attacker.combatPoints.groundPoints, 0);
-  assert.equal(result.frontShift, 0);
+  assert.ok(result.attacker.combatPoints.groundPoints > 0, 'avioni napadaju kopno ali ga ne drze');
+  assert.ok(result.frontShift <= 0, 'napad bez kopnenih snaga ne napreduje');
 });

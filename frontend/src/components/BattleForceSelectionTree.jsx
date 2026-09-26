@@ -34,6 +34,14 @@ function GroupRow({ group, groups, selectedGroupIds, onToggle, isBusy }) {
   );
 }
 
+function resolveForceOwnerLabel(force) {
+  if (force.isUnContingent) {
+    return 'UN kontingent';
+  }
+
+  return force.participantType === 'confederation' ? 'Konfederacija' : 'Drzava';
+}
+
 function BattleForceSelectionTree({ forces, selectedGroupIds, onChange, isBusy, emptyLabel }) {
   if (forces.length === 0) {
     return <p className="muted-text">{emptyLabel}</p>;
@@ -42,13 +50,19 @@ function BattleForceSelectionTree({ forces, selectedGroupIds, onChange, isBusy, 
   return (
     <div className="force-tree">
       {forces.map((force) => (
-        <section key={force.participantId} className="force-tree-participant">
+        <section
+          key={force.isUnContingent ? 'un-contingent' : force.participantId}
+          className={`force-tree-participant ${force.isUnContingent ? 'un-contingent' : ''}`}
+        >
           <header>
             <strong>{force.stateName}</strong>
-            <span className="force-tree-participant-type">
-              {force.participantType === 'confederation' ? 'Konfederacija' : 'Drzava'}
-            </span>
+            <span className="force-tree-participant-type">{resolveForceOwnerLabel(force)}</span>
           </header>
+          {force.isUnContingent ? (
+            <p className="force-tree-un-note">
+              UN nije ucesnik rata; njegove jedinice podrzavaju ovu stranu samo u ovoj bitci.
+            </p>
+          ) : null}
 
           {force.armies.length === 0 ? (
             <p className="muted-text">Ovaj akter nema vojske u simulaciji.</p>

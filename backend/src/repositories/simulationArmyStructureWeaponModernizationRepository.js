@@ -1,3 +1,4 @@
+import { resolveModernizationQuote } from '../models/weaponPricingPolicy.js';
 import { run } from '../config/database.js';
 import { findSimulationArmyStructureById } from './simulationArmyStructureReadRepository.js';
 import {
@@ -10,8 +11,6 @@ import { resolveStackMergeSignature, upsertWeaponStackInGroup } from './simulati
 import { rememberWeaponModernizationPreset } from './simulationWeaponModernizationPresetRepository.js';
 
 const MAX_MODERNIZATION_LEVEL = 3;
-const MODERNIZATION_PERFORMANCE_FACTOR = 1.2;
-const MODERNIZATION_COST_FACTOR = 0.3;
 
 function resolveModernizedStackSignature(sourceStack, modernizedName) {
   const sourceSignature = resolveStackMergeSignature(sourceStack);
@@ -19,9 +18,8 @@ function resolveModernizedStackSignature(sourceStack, modernizedName) {
   return {
     ...sourceSignature,
     name: modernizedName,
-    attack: sourceSignature.attack * MODERNIZATION_PERFORMANCE_FACTOR,
-    defense: sourceSignature.defense * MODERNIZATION_PERFORMANCE_FACTOR,
-    health: sourceSignature.health * MODERNIZATION_PERFORMANCE_FACTOR,
+    ...resolveModernizationQuote(sourceStack).after,
+    price: resolveModernizationQuote(sourceStack).afterPrice,
     modernizationLevel: sourceSignature.modernizationLevel + 1
   };
 }
@@ -53,7 +51,7 @@ async function modernizeSimulationArmyWeaponStack(simulationId, armyId, stackId,
     throw new Error('Drzava ove vojske nije pronadjena u simulaciji.');
   }
 
-  const modernizationUnitCost = Number(sourceStack.price) * MODERNIZATION_COST_FACTOR;
+  const modernizationUnitCost = resolveModernizationQuote(sourceStack).unitCost;
   const modernizationCost = modernizationUnitCost * Number(payload.quantity);
   const stateBudget = Number(stateBudgetRow.starting_budget ?? 0);
 

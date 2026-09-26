@@ -1,17 +1,26 @@
 import { formatPoints } from '../utils/simulationWarsUi';
 
 function EngagementBlock({ engagement }) {
+  const releaseLabel =
+    engagement.releaseReason === 'voluntary_withdrawal'
+      ? 'Povucena iz borbe'
+      : engagement.releaseReason === 'peace_agreement'
+        ? 'Oslobodjena mirovnim sporazumom'
+        : 'Oslobodjena po zavrsetku bitke';
+
   return (
     <li className={`battle-engagement ${engagement.status === 'released' ? 'released' : ''}`}>
       <strong>{engagement.groupName}</strong>
+      {engagement.isUnContingent ? <span className="battle-engagement-un-badge">UN kontingent</span> : null}
       <span className="battle-engagement-origin">
         {engagement.stateName} / {engagement.armyName}
       </span>
+      {engagement.status === 'released' ? <span className="battle-engagement-release-reason">{releaseLabel}</span> : null}
     </li>
   );
 }
 
-function BattleSidePanel({ title, tone, side, stateName, participants, battleStatus, onReinforce, isBusy }) {
+function BattleSidePanel({ title, tone, side, stateName, participants, battleStatus, onReinforce, onWithdraw, isBusy }) {
   const activeEngagements = side.engagements.filter((engagement) => engagement.status === 'active');
   const releasedEngagements = side.engagements.filter((engagement) => engagement.status !== 'active');
 
@@ -23,10 +32,19 @@ function BattleSidePanel({ title, tone, side, stateName, participants, battleSta
           <h3>{stateName}</h3>
           <p className="battle-side-participants">{participants.map((entry) => entry.stateName).join(', ')}</p>
         </div>
-        {battleStatus === 'active' && onReinforce ? (
-          <button type="button" className="button secondary small" onClick={onReinforce} disabled={isBusy}>
-            Posalji pojacanje
-          </button>
+        {battleStatus === 'active' ? (
+          <div className="battle-side-actions">
+            {onReinforce ? (
+              <button type="button" className="button secondary small" onClick={onReinforce} disabled={isBusy}>
+                Posalji pojacanje
+              </button>
+            ) : null}
+            {onWithdraw && activeEngagements.length > 0 ? (
+              <button type="button" className="button danger small" onClick={onWithdraw} disabled={isBusy}>
+                Povuci jedinice
+              </button>
+            ) : null}
+          </div>
         ) : null}
       </header>
 
@@ -51,6 +69,7 @@ function BattleSidePanel({ title, tone, side, stateName, participants, battleSta
           : 'ATK PVO je iskljucen iz vazdusnog fonda jer protivnik nema avione ni helikoptere.'}
       </p>
 
+      <div className="battle-table-scroll" role="region" aria-label={`Naoružanje: ${stateName}`} tabIndex={0}>
       <table className="battle-category-table">
         <thead>
           <tr>
@@ -73,6 +92,7 @@ function BattleSidePanel({ title, tone, side, stateName, participants, battleSta
           ))}
         </tbody>
       </table>
+      </div>
 
       <h4 className="battle-engagements-title">Angazovane jedinice ({activeEngagements.length})</h4>
       <ul className="battle-engagement-list">

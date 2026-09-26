@@ -56,6 +56,13 @@ function WarSideColumn({ side, sideKey, isLeading }) {
         ))}
       </ul>
 
+      {side.unContingentLosses?.quantity > 0 ? (
+        <p className="war-side-un-losses">
+          UN kontingent u podrsci ove strane izgubio je {side.unContingentLosses.quantity} kom. /{' '}
+          {formatPoints(side.unContingentLosses.points)} poena (ukljuceno u gubitke strane).
+        </p>
+      ) : null}
+
       <table className="war-losses-table">
         <caption>
           Gubici strane: {side.losses.quantity} kom. / {formatPoints(side.losses.points)} poena

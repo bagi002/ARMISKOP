@@ -1,30 +1,54 @@
-import { canonicalizeCombatNumber, countCategoryQuantity, groundOccupationCategories } from './combatCategories.js';
+import { canonicalizeCombatNumber, countCategoryQuantity, groundOccupationCategories, resolveWeaponQuality } from './combatCategories.js';
 
 const MINIMUM_ADVANTAGE = 0.05;
+// km2 po poenu prezivele manevarske snage za tromesecni krug pri punom tempu.
+const TEMPO_KM2_PER_MANEUVER_POINT = 0.5;
+// Prednost u prodoru (2:1) od koje strana napreduje punim tempom.
+const FULL_TEMPO_ADVANTAGE = 0.5;
+// Najveci pomeraj po krugu kao udeo dubine operacije u smeru napredovanja.
 const MAXIMUM_SHIFT_RATIO = 0.25;
 const ATTACKER_CONCLUSION_RATIO = 0.5;
 
-function resolveRelativeAdvantage(attackerGroundPoints, defenderGroundPoints) {
-  const denominator = Math.max(attackerGroundPoints, defenderGroundPoints, 1);
+function resolveRelativeAdvantage(attackerPushPoints, defenderPushPoints) {
+  const denominator = Math.max(attackerPushPoints, defenderPushPoints, 1);
 
-  return canonicalizeCombatNumber((attackerGroundPoints - defenderGroundPoints) / denominator);
+  return canonicalizeCombatNumber((attackerPushPoints - defenderPushPoints) / denominator);
 }
 
 function canOccupyTerritory(survivingStacks) {
   return countCategoryQuantity(survivingStacks, groundOccupationCategories) > 0;
 }
 
+function resolveTempoFactor(relativeAdvantage) {
+  return Math.min(1, Math.abs(relativeAdvantage) / FULL_TEMPO_ADVANTAGE);
+}
+
+// Dubina operacije u smeru napredovanja: cilj za napadaca, zaledje za odbranu.
+function resolveOperationDepth(advancingRole, targetTerritory, backlineTerritory) {
+  const depth = advancingRole === 'attacker' ? targetTerritory : backlineTerritory;
+  return Math.max(0, Number(depth) || 0);
+}
+
+function resolveShiftMagnitude({ maneuverStrength, relativeAdvantage, operationDepth }) {
+  const capacity = Math.max(0, maneuverStrength) * TEMPO_KM2_PER_MANEUVER_POINT * resolveTempoFactor(relativeAdvantage);
+  const ceiling = operationDepth > 0 ? operationDepth * MAXIMUM_SHIFT_RATIO : capacity;
+  return Math.round(Math.min(capacity, ceiling));
+}
+
 function resolveFrontShift({
-  attackerGroundPoints,
-  defenderGroundPoints,
+  attackerPushPoints,
+  defenderPushPoints,
   targetTerritory,
+  backlineTerritory = targetTerritory,
   attackerCanOccupy,
-  defenderCanOccupy
+  defenderCanOccupy,
+  attackerManeuverStrength = 0,
+  defenderManeuverStrength = 0
 }) {
-  const relativeAdvantage = resolveRelativeAdvantage(attackerGroundPoints, defenderGroundPoints);
+  const relativeAdvantage = resolveRelativeAdvantage(attackerPushPoints, defenderPushPoints);
 
   if (
-    (attackerGroundPoints === 0 && defenderGroundPoints === 0) ||
+    (attackerPushPoints === 0 && defenderPushPoints === 0) ||
     Math.abs(relativeAdvantage) < MINIMUM_ADVANTAGE
   ) {
     return { relativeAdvantage, shift: 0 };
@@ -36,9 +60,31 @@ function resolveFrontShift({
     return { relativeAdvantage, shift: 0 };
   }
 
-  const magnitude = Math.max(1, Math.round(targetTerritory * Math.min(MAXIMUM_SHIFT_RATIO, Math.abs(relativeAdvantage))));
+  const advancingRole = relativeAdvantage > 0 ? 'attacker' : 'defender';
+  const magnitude = resolveShiftMagnitude({
+    maneuverStrength: advancingRole === 'attacker' ? attackerManeuverStrength : defenderManeuverStrength,
+    relativeAdvantage,
+    operationDepth: resolveOperationDepth(advancingRole, targetTerritory, backlineTerritory)
+  });
 
   return { relativeAdvantage, shift: relativeAdvantage > 0 ? magnitude : -magnitude };
+}
+
+function resolveManeuverStrength(stacks) {
+  return canonicalizeCombatNumber(stacks.reduce((total, stack) =>
+    total + (groundOccupationCategories.has(stack.category)
+      ? Number(stack.quantity) * resolveWeaponQuality(stack) : 0), 0));
+}
+
+function resolveManeuverPush(groundPoints, stacks) {
+  return canonicalizeCombatNumber(Math.min(Math.max(0, groundPoints), resolveManeuverStrength(stacks)));
+}
+
+function normalizeDefeatedFront(front, completionReason) {
+  if (completionReason === 'mutual_destruction') return 0;
+  if (['attacker_forces_destroyed', 'attacker_withdrawal'].includes(completionReason)) return Math.min(0, front);
+  if (['defender_forces_destroyed', 'defender_withdrawal'].includes(completionReason)) return Math.max(0, front);
+  return front;
 }
 
 function clampFrontPosition(position, targetTerritory, backlineTerritory) {
@@ -87,9 +133,15 @@ function resolveTerritorySettlement(frontPosition) {
 }
 
 export {
+  resolveManeuverStrength,
+  resolveManeuverPush,
+  normalizeDefeatedFront,
   ATTACKER_CONCLUSION_RATIO,
+  FULL_TEMPO_ADVANTAGE,
   MAXIMUM_SHIFT_RATIO,
   MINIMUM_ADVANTAGE,
+  TEMPO_KM2_PER_MANEUVER_POINT,
+  resolveTempoFactor,
   canOccupyTerritory,
   clampFrontPosition,
   resolveAttackerConclusionThreshold,

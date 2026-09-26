@@ -1,7 +1,8 @@
-import { buildBattleCategoryLossRows } from '../utils/simulationBattleUi';
+import { buildBattleCategoryLossRows, countGroundFireHelicopterLosses } from '../utils/simulationBattleUi';
 
-function BattleCasualtiesTab({ attacker, defender, attackerStateName, defenderStateName }) {
+function BattleCasualtiesTab({ attacker, defender, attackerStateName, defenderStateName, casualties }) {
   const rows = buildBattleCategoryLossRows(attacker, defender);
+  const groundFireHelicopters = countGroundFireHelicopterLosses(casualties);
   const totals = rows.reduce(
     (result, row) => ({
       attacker: result.attacker + row.attackerLostQuantity,
@@ -38,6 +39,13 @@ function BattleCasualtiesTab({ attacker, defender, attackerStateName, defenderSt
           </tr>
         </tfoot>
       </table>
+      {groundFireHelicopters.attacker + groundFireHelicopters.defender > 0 ? (
+        <p className="battle-casualties-note">
+          Helikoptere oborene kopnenom vatrom (napad {groundFireHelicopters.attacker}, odbrana{' '}
+          {groundFireHelicopters.defender} kom.) kopnene snage placaju dvostrukim HELTH-om; vazdusni fond i PVO ih
+          obaraju punom efikasnoscu.
+        </p>
+      ) : null}
     </div>
   );
 }

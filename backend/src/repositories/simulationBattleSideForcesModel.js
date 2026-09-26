@@ -89,12 +89,14 @@ function summarizeSideLosses(sideCasualties) {
   }, createEmptySideLosses());
 }
 
-function buildSideForces({ sideKey, engagements, liveStacks, snapshotsByEngagementId, casualties, opponentStacks }) {
+function buildSideForces({ sideKey, engagements, liveStacks, snapshotsByEngagementId, casualties, opponentStacks, frontPosition = 0 }) {
   const sideEngagements = engagements.filter((engagement) => engagement.side === sideKey);
   const sideStacks = liveStacks.filter((stack) => stack.side === sideKey);
   const sideCasualties = casualties.filter((casualty) => casualty.side === sideKey);
   const lossesByGroupId = summarizeLossesByGroup(sideCasualties);
-  const combatPoints = resolveSideCombatPoints(sideStacks, opponentStacks);
+  const combatPoints = resolveSideCombatPoints(sideStacks, opponentStacks, {
+    opponentRole: sideKey === 'attacker' ? 'defender' : 'attacker', frontPosition
+  });
 
   return {
     key: sideKey,

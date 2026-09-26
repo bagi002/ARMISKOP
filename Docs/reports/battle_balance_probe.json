@@ -1,0 +1,135 @@
+{
+  "capLock": {
+    "rounds": 20,
+    "lost": 0,
+    "carry": {
+      "air": 400,
+      "ground": 0
+    },
+    "last": {
+      "casualties": [],
+      "cap": 315,
+      "airSpent": 0,
+      "groundSpent": 0
+    }
+  },
+  "groundVsPvo": {
+    "casualties": [],
+    "cap": 350,
+    "airSpent": 0,
+    "groundSpent": 0
+  },
+  "pvoSpill": {
+    "air": 1000,
+    "ground": 2,
+    "loss": {
+      "casualties": [
+        {
+          "category": "helicopters",
+          "lost": 1
+        },
+        {
+          "category": "tanks",
+          "lost": 6
+        }
+      ],
+      "cap": 717.5,
+      "airSpent": 650,
+      "groundSpent": 0
+    },
+    "withoutHeliAir": 0
+  },
+  "defensePlateau": [
+    {
+      "attack": 100,
+      "defense": 0,
+      "damage": 100
+    },
+    {
+      "attack": 100,
+      "defense": 40,
+      "damage": 60
+    },
+    {
+      "attack": 100,
+      "defense": 70,
+      "damage": 30
+    },
+    {
+      "attack": 100,
+      "defense": 80,
+      "damage": 20
+    },
+    {
+      "attack": 100,
+      "defense": 100,
+      "damage": 20
+    },
+    {
+      "attack": 100,
+      "defense": 1000,
+      "damage": 20
+    }
+  ],
+  "front": [
+    {
+      "targetTerritory": 100,
+      "relativeAdvantage": 0.25,
+      "shift": 25
+    },
+    {
+      "targetTerritory": 10000,
+      "relativeAdvantage": 0.25,
+      "shift": 2500
+    }
+  ],
+  "grouping": {
+    "same": {
+      "casualties": [
+        {
+          "category": "armored_vehicles",
+          "lost": 10
+        }
+      ],
+      "cap": 385,
+      "airSpent": 0,
+      "groundSpent": 100
+    },
+    "separate": {
+      "casualties": [
+        {
+          "category": "armored_vehicles",
+          "lost": 2
+        },
+        {
+          "category": "tanks",
+          "lost": 1
+        }
+      ],
+      "cap": 385,
+      "airSpent": 0,
+      "groundSpent": 120
+    }
+  },
+  "defeatedStillGains": {
+    "completion": "attacker_forces_destroyed",
+    "front": 25,
+    "settlement": {
+      "outcome": "attacker_gain",
+      "gainingRole": "attacker",
+      "losingRole": "defender",
+      "amount": 25
+    }
+  },
+  "airBudgetShieldsGround": {
+    "casualties": [
+      {
+        "category": "aircraft",
+        "lost": 7
+      }
+    ],
+    "cap": 700,
+    "airSpent": 700,
+    "groundSpent": 0
+  }
+}

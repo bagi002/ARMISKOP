@@ -105,7 +105,8 @@ function buildHoldingDisplayStack(bucket, key) {
     id: Number(stack.id),
     groupId: Number(stack.groupId),
     quantity: Number(stack.quantity ?? 0),
-    price: Number(stack.price ?? 0)
+    price: Number(stack.price ?? 0),
+    modernizationUnitCost: stack.modernizationUnitCost
   }));
 
   if (!isHoldingAggregated) {

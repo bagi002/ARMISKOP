@@ -9,6 +9,8 @@ const battleCompletionReasonLabels = {
   attacker_forces_destroyed: 'Unistene snage napadaca',
   defender_forces_destroyed: 'Unistene snage odbrane',
   mutual_destruction: 'Obostrano unistenje snaga',
+  attacker_withdrawal: 'Povlacenje snaga napadaca',
+  defender_withdrawal: 'Povlacenje snaga odbrane',
   peace_agreement: 'Mirovni sporazum',
   war_completed: 'Zavrsetak rata'
 };
@@ -78,10 +80,12 @@ function normalizeEngagementRow(row) {
     stateId: row.state_id === null ? null : Number(row.state_id),
     stateName: row.state_name_snapshot,
     armyId: row.army_id === null ? null : Number(row.army_id),
-    armyName: row.army_name_snapshot,
+    armyName: row.current_army_name ?? row.army_name_snapshot,
     groupId: row.group_id === null ? null : Number(row.group_id),
-    groupName: row.group_name_snapshot,
+    groupName: row.current_group_name ?? row.group_name_snapshot,
+    isUnContingent: Number(row.is_un_contingent ?? 0) === 1,
     status: row.status,
+    releaseReason: row.release_reason ?? null,
     joinedTurnNumber: Number(row.joined_turn_number),
     releasedTurnNumber: row.released_turn_number === null ? null : Number(row.released_turn_number)
   };
@@ -126,6 +130,7 @@ function normalizeRoundRow(row) {
     frontPositionBefore: Number(row.front_position_before),
     frontPositionAfter: Number(row.front_position_after),
     destructionLog: parseJsonColumn(row.destruction_log, []),
+    balance: parseJsonColumn(row.balance_snapshot, {}),
     createdAt: row.created_at
   };
 }
@@ -145,6 +150,7 @@ function normalizeCasualtyRow(row) {
     armyName: row.army_name_snapshot,
     groupId: row.group_id === null ? null : Number(row.group_id),
     groupName: row.group_name_snapshot,
+    isUnContingent: Number(row.is_un_contingent ?? 0) === 1,
     stackId: row.stack_id === null ? null : Number(row.stack_id),
     weaponName: row.weapon_name,
     category: row.category,

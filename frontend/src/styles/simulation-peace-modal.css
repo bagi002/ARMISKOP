@@ -106,3 +106,71 @@
   font-size: 0.87rem;
   flex: 1 1 260px;
 }
+
+.peace-ceasefire-duration {
+  max-width: 320px;
+}
+
+.peace-clause-editor {
+  display: grid;
+  gap: 0.8rem;
+}
+
+.peace-clause-type {
+  max-width: 360px;
+}
+
+.peace-clause-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.7rem;
+}
+
+.peace-clause-fields.three-columns {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.peace-clause-fields.four-columns {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.peace-clause-add-row {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.peace-clause-list {
+  margin: 0;
+  padding-left: 1.5rem;
+  display: grid;
+  gap: 0.55rem;
+}
+
+.peace-clause-list li {
+  padding: 0.6rem;
+  border: 1px solid rgba(79, 118, 96, 0.4);
+  border-radius: 0.5rem;
+  background: rgba(20, 32, 27, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.7rem;
+}
+
+.peace-clause-list li > div {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.peace-clause-list span {
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+}
+
+@media (max-width: 920px) {
+  .peace-clause-fields,
+  .peace-clause-fields.three-columns,
+  .peace-clause-fields.four-columns {
+    grid-template-columns: 1fr;
+  }
+}

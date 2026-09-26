@@ -1,12 +1,25 @@
 import { Link } from 'react-router-dom';
 import WarStatusBadge from './WarStatusBadge';
-import { formatTerritory, formatWarDate, formatWarDuration } from '../utils/simulationWarsUi';
+import {
+  formatTerritory,
+  formatWarDate,
+  formatWarDateAfterMonths,
+  formatWarDuration
+} from '../utils/simulationWarsUi';
 
-function WarDetailHeader({ simulationId, war, onOpenModal }) {
+function WarDetailHeader({ simulationId, simulation, war, onOpenModal }) {
   const isActive = war.status === 'active';
-  const cooldownHint = war.cooldown.canCreateBattle
-    ? 'Nova bitka je dozvoljena u ovom potezu.'
-    : `Hladjenje: nova bitka tek u potezu ${war.cooldown.nextAvailableTurn} (jos ${war.cooldown.turnsRemaining}).`;
+  const canCreateBattle = war.cooldown.canCreateBattle && !war.activeCeasefire;
+  const cooldownEndDate = formatWarDateAfterMonths(
+    simulation.currentYear,
+    simulation.currentMonth,
+    Number(war.cooldown.turnsRemaining) * 3
+  );
+  const cooldownHint = war.activeCeasefire
+    ? `Prekid vatre "${war.activeCeasefire.name}" traje do ${formatWarDate(war.activeCeasefire.ceasefireUntilYear, war.activeCeasefire.ceasefireUntilMonth)}.`
+    : war.cooldown.canCreateBattle
+      ? 'Nova bitka je sada dozvoljena.'
+      : `Hladjenje: nova bitka je dozvoljena od ${cooldownEndDate}`;
 
   return (
     <section className="panel-card war-detail-header">
@@ -28,7 +41,7 @@ function WarDetailHeader({ simulationId, war, onOpenModal }) {
           <WarStatusBadge status={war.status} reason={war.completionReasonLabel} />
           {isActive ? (
             <>
-              <button type="button" className="button primary" onClick={() => onOpenModal('battle')} disabled={!war.cooldown.canCreateBattle}>
+              <button type="button" className="button primary" onClick={() => onOpenModal('battle')} disabled={!canCreateBattle}>
                 Pokreni bitku
               </button>
               <button type="button" className="button secondary" onClick={() => onOpenModal('participants')}>
@@ -48,15 +61,11 @@ function WarDetailHeader({ simulationId, war, onOpenModal }) {
       <dl className="war-detail-facts">
         <div>
           <dt>Pocetak</dt>
-          <dd>
-            {formatWarDate(war.startYear, war.startMonth)} (potez {war.startTurnNumber})
-          </dd>
+          <dd>{formatWarDate(war.startYear, war.startMonth)}</dd>
         </div>
         <div>
           <dt>Trajanje</dt>
-          <dd>
-            {formatWarDuration(war.durationMonths)} / {war.durationTurns} poteza
-          </dd>
+          <dd>{formatWarDuration(war.durationMonths)}</dd>
         </div>
         <div>
           <dt>Vodi</dt>
@@ -82,7 +91,7 @@ function WarDetailHeader({ simulationId, war, onOpenModal }) {
         ) : (
           <div>
             <dt>Nova bitka</dt>
-            <dd className={war.cooldown.canCreateBattle ? 'positive' : 'negative'}>{cooldownHint}</dd>
+            <dd className={canCreateBattle ? 'positive' : 'negative'}>{cooldownHint}</dd>
           </div>
         )}
       </dl>

@@ -7,6 +7,8 @@ import {
   listEligibleFamilies,
   resolveInitialVersionIndex
 } from '../src/models/marketBotCatalogModel.js';
+import { marketWeaponCategoryConstraints } from '../src/models/marketWeaponModel.js';
+import { ACTIVE_WEAPON_HEALTH_MULTIPLIER } from '../src/models/weaponHealthBalancePolicy.js';
 import {
   countActiveCategoryFamilies,
   hasCategoryDiversityDeficit,
@@ -32,7 +34,8 @@ test('regionalni katalog Balkana ima jedinstvene porodice i hronologiju 1950-203
       const firstYear = Number(family.variants[0].year);
       assert.ok(firstYear >= 1950 && firstYear <= 2030);
       assert.equal(createInitialFamilyRelease(category, family.key, firstYear - 1), null);
-      assert.equal(resolveInitialVersionIndex(category, family.key, firstYear), 0);
+      assert.equal(resolveInitialVersionIndex(category, family.key, firstYear),
+        family.variants.filter((variant) => variant.year === firstYear).length - 1);
 
       let previousPoints = null;
       let previousYear = Number.NEGATIVE_INFINITY;
@@ -82,4 +85,12 @@ test('dinamicki prag raznovrsnosti raste sublinearno i ne broji duple verzije', 
   ];
   assert.equal(countActiveCategoryFamilies(weapons), 2);
   assert.equal(hasCategoryDiversityDeficit(weapons, 'aircraft', 2026), true);
+});
+
+test('svako buduce katalosko AI izdanje koristi dvostruki HELTH balans', () => {
+  const weapon = createMarketBotWeapon('tanks', 'tank_m84', 0);
+  const constraints = marketWeaponCategoryConstraints.tanks;
+
+  assert.ok(weapon.health >= constraints.health.min * ACTIVE_WEAPON_HEALTH_MULTIPLIER);
+  assert.ok(weapon.health <= constraints.health.max * ACTIVE_WEAPON_HEALTH_MULTIPLIER);
 });

@@ -171,17 +171,19 @@
 
 - id: REQ-SW-014
   name: Modalno kreiranje novog naoruzanja sa validacijama kategorije
-  status: Finished
+  status: In Review
   refines: REQ-016
   description: >
     Implementirati dugme "Kreiraj naoruzanje" koje otvara modal na stranici
-    vojnog marketa i omogucava unos naziva, kategorije, ATK, DEF, HELTH i CENE.
+    vojnog marketa i omogucava unos naziva, kategorije, ATK, DEF i HELTH, uz prikaz izvedene CENE.
     Modal treba da ima unapredjen UX kroz sekcije forme i klizace za numericke
     parametre, sa ogranicenjima opsega direktno na samim poljima (min/max/step)
     prema izabranoj kategoriji, bez oslanjanja na opisna ogranicenja u tekstu.
     CENA mora da se automatski preracunava u realnom vremenu pri promeni
-    klizaca ATK/DEF/HELTH, uz mogucnost rucne korekcije cene koja se cuva kao
-    korekcioni pomak preko automatski izracunate vrednosti.
+    klizaca ATK/DEF/HELTH preko backend procene po REQ-SW-092. Cena nije
+    izmenjiva; koeficijenti se ne salju frontendu. Zastareli odgovor procene
+    ne sme zameniti rezultat za novije parametre. Backend ignorise poslatu
+    cenu i pri cuvanju ponovo racuna cenu iz parametara.
     Backend mora validirati opsege i sacuvati novi zapis sa datumom postavljanja
     na market, dok se broj prodatih primeraka inicijalno postavlja na 0 i vodi
     automatski kroz kupovinu.
@@ -313,7 +315,7 @@
 
 - id: REQ-SW-022
   name: Modernizacija kupljenog naoruzanja u strukturi vojske
-  status: Finished
+  status: In Review
   refines: REQ-017
   description: >
     Implementirati modernizaciju postojeceg stacka kupljenog naoruzanja kroz
@@ -324,8 +326,8 @@
     nema onda stari naziv).
     Svaka
     modernizacija mora podici ATK/DEF/HELTH za 20%, povecati nivo modernizacije
-    stacka za 1 (maksimalno 3), naplatiti 30% originalne cene stacka po
-    modernizovanoj jedinici sa budzeta drzave vlasnika vojske i podrzati
+    stacka za 1 (maksimalno 3), naplatiti razliku izmedju vrednosti posle i pre modernizacije po
+    REQ-SW-092 za svaku modernizovanu jedinicu sa budzeta drzave vlasnika vojske i podrzati
     delimicnu modernizaciju kroz razdvajanje stacka na modernizovani i
     nemodernizovani deo uz osvezavanje prikaza budzeta i strukture vojske.
     Modernizovana kolicina se uvek mora upisati kroz spajanje sa postojecim
@@ -334,7 +336,7 @@
     istim nazivom i istim karakteristikama.
     Kada se modernizacija pokrece sa holding agregiranog reda (objedinjeni
     prikaz vise source stackova), UI mora izracunati ukupnu cenu modernizacije
-    kao zbir 30% cene po jedinici svakog izvornog stacka iz plana podele
+    kao zbir backend polja modernizationUnitCost svakog izvornog stacka iz plana podele
     kolicine, prikazati taj zbir korisniku i blokirati slanje zahteva ako
     budzet drzave nije dovoljan za ukupni iznos.
 
@@ -350,7 +352,7 @@
 
 - id: REQ-SW-024
   name: Starosna degradacija naoruzanja po potezu
-  status: Finished
+  status: In Review
   refines: REQ-009
   description: >
     Sledeci potez mora da primeni starosno uslovljenu degradaciju po potezu.
@@ -359,8 +361,8 @@
     potezu, a starost preko 20 godina umanjenje 25% po potezu.
     Za naoruzanje na marketu: starost do 10 godina umanjenje performansi 2.5%
     po potezu, starost preko 10 do 20 godina umanjenje 5% po potezu, a starost
-    preko 20 godina umanjenje 10% po potezu. Za market ista stopa degradacije
-    po potezu mora da se primeni i na cenu.
+    preko 20 godina umanjenje 10% po potezu. Posle promene parametara marketa i kupljene opreme, cena se ponovo
+    izvodi po REQ-SW-092. Ne primenjuje se zaseban faktor starenja na cenu.
 
 - id: REQ-SW-025
   name: Medjudrzavni transfer budzeta (bespovratno i kredit)
@@ -482,16 +484,14 @@
     stilovi razdvojeni u zasebne UN stil fajlove.
 
 - id: REQ-SW-030
-  name: Kalibracija kategorija naoruzanja prema ceni po poenu
-  status: Finished
+  name: Kategorijski parametri naoruzanja i izvedena cena
+  status: In Review
   refines: REQ-008
   description: >
-    Uvesti nove skale ATK/DEF/HELTH/CENA za svih 6 kategorija naoruzanja tako
-    da cena po poenu ostane ujednacena nezavisno od kategorije, uz minimalna
-    odstupanja od postojecih cenovnih opsega. Auto-proracun cene u market
-    modalu mora da koristi poene formule (ATK + DEF + HELTH) / 3 i ciljani
-    odnos EUR/poen po kategoriji, dok backend mora da validira da je odnos
-    CENA/poeni unutar dozvoljenog opsega pre cuvanja novog tipa naoruzanja.
+    Kategorijska ogranicenja ATK/DEF/HELTH ostaju validacija rucnog unosa.
+    Cena se izvodi iskljucivo prema REQ-SW-092, bez starih raspona cena,
+    validacije EUR/poen, cenovnog zaokruzivanja na stotine ili rucne korekcije.
+    Poeni ostaju (ATK + DEF + HELTH) / 3 i ne predstavljaju cenovnik.
 
 - id: REQ-SW-031
   name: MMF kreditni mehanizam u okviru UN modula
@@ -559,7 +559,16 @@
        prag raznovrsnosti dostignut, novo izdanje objavljuje se samo ako
        istovremeno zameni trzisno slabiju stavku staru najmanje 24 meseca ili
        aktivnog prethodnika iste porodice; time izdavanje ne izaziva
-       nekontrolisan rast kataloga.
+       nekontrolisan rast kataloga,
+    9) svako buduce katalosko ili nauceno izdanje mora nakon postojeceg
+       generisanja pomnoziti samo konacni HELTH faktorom 2. ATK, DEF i
+       osnovni HELTH kataloskih izdanja generisu se po REQ-SW-094; cena se
+       racuna po REQ-SW-092 tek iz konacnih parametara, posle HELTH faktora.
+       Faktor se ne sme ponovo primeniti na vec balansirani rezultat niti
+       menjati rucni unos.
+    Pravila dopune i povlacenja dodatno moraju ocuvati cenovne nivoe i
+    raznovrsnost prema REQ-SW-096, ukljucujuci dopustenu ponovnu upotrebu
+    neaktivne porodice kada su nekorisceni kandidati iscrpljeni.
     Bot pri izboru redovnog izdanja daje prednost dospelim naslednicima modela
     naucenih iz rucnih korisnickih unosa, zatim dospelim porodicnim
     nadogradnjama, pa novim vremenski dostupnim porodicama najmanje zastupljenih
@@ -587,8 +596,8 @@
     bot mora izabrati najnoviju verziju porodice koja je vec dostupna u tekucoj
     in-game godini, umesto da u savremenoj simulaciji uvek objavi najstariju
     verziju indeksa 0. Medju nekoriscenim porodicama iste kategorije prednost
-    imaju porodice sa skorijom regionalno dostupnom verzijom, zatim porodice sa
-    vecim brojem balkanskih korisnika. Sledecu verziju iste porodice moze
+    ima najmanje zastupljeni cenovni nivo po REQ-SW-096, zatim
+    deterministicki izbor porodice unutar nivoa. Sledecu verziju iste porodice moze
     objaviti tek nakon
     najmanje 24 in-game meseca; naslednik mora imati naprednije parametre i
     moze zameniti prethodnu aktivnu verziju. Bot-generisane stavke moraju u
@@ -609,8 +618,8 @@
     davati prednost dospelim naslednicima naucenih modela: prvu novu verziju
     sme objaviti nakon najmanje 24 in-game meseca, a svaku narednu nakon jos
     najmanje 24 meseca. Naslednik mora dobiti prepoznatljivo verzionisan naziv,
-    unapredjene ali kategorijski validne parametre i cenu zasnovanu na odnosu
-    cena/poen izvornog modela. Broj naucenih modela mora biti vidljiv u panelu
+    unapredjene ali kategorijski validne parametre i cenu po REQ-SW-092 iz konacnih parametara,
+    nezavisno od cene izvornog modela. Broj naucenih modela mora biti vidljiv u panelu
     bota, dok izvor znanja i istorija njegove upotrebe moraju ostati trajno
     sacuvani i nakon povlacenja market stavke.
 
@@ -1113,8 +1122,9 @@
     Kreiranje rata mora zahtevati naziv rata, opcione nazive strana i najmanje
     jednog razlicitog aktivnog politickog aktera na svakoj strani. Isti akter ne
     sme biti na obe strane niti vise puta u istom ratu. Obicne drzave i
-    konfederacije mogu biti politicki ucesnici; UN entitet nije dozvoljen bez
-    posebnog buduceg high-level zahteva. Aktivnom ratu je dozvoljeno dodavanje
+    konfederacije mogu biti politicki ucesnici; UN entitet nije politicki
+    ucesnik rata, vec svoje vojske moze poslati u bitke kao UN kontingent po
+    REQ-SW-089. Aktivnom ratu je dozvoljeno dodavanje
     novih ucesnika na izabranu stranu, uz cuvanje trenutnog poteza i in-game
     datuma ulaska. Editovanje aktivnog rata sme promeniti samo naziv rata i
     citljive nazive strana ili dodati ucesnike; ne sme menjati strane postojecih
@@ -1137,8 +1147,10 @@
     Delimicni sporazum uklanja samo navedene ucesnike; sveobuhvatni sporazum
     uklanja sve aktivne ucesnike i zavrsava rat. Ako posle delimicnog sporazuma
     jedna strana ostane bez aktivnog ucesnika, sistem mora zavrsiti rat mirom i
-    oznaciti preostale ucesnike kao izasle zbog zavrsetka rata. Sporazum ne
-    prenosi dodatnu teritoriju izvan rezultata bitaka. Angazovanja ucesnika koji
+    oznaciti preostale ucesnike kao izasle zbog zavrsetka rata. Osnovna posledica
+    sporazuma ne prenosi dodatnu teritoriju izvan rezultata bitaka; dodatna
+    korekcija teritorije postoji samo kada je izricito ugovorena izvrsivom
+    odredbom iz REQ-SW-080. Angazovanja ucesnika koji
     izlazi moraju se osloboditi; aktivna bitka se zavrsava na trenutnoj liniji
     fronta ako izlazi njen vodeci napadac ili ciljana odbrambena drzava, ili ako
     nakon povlacenja jedna strana bitke nema vise angazovanih jedinica. Ako
@@ -1168,84 +1180,59 @@
     teritorija obecava u vise bitaka i oslobadjaju se tek po zavrsetku bitke.
 
 - id: REQ-SW-060
-  name: Angazovanje jedinica, holding grupa i pojacanja u bitci
+  name: Angazovanje jedinica, holding grupa, pojacanja i povlacenja u bitci
   status: In Review
   refines: REQ-028
   description: >
     Pri kreiranju bitke obe strane moraju angazovati najmanje jednu nepraznu
     jedinicu, a svaka strana mora imati makar jedno kopneno sredstvo iz
-    kategorija oklopna vozila, artiljerija ili tenkovi. Korisnik moze izabrati
+    kategorija oklopna vozila ili tenkovi. Korisnik moze izabrati
     jedinicu ili holding grupu vojske aktivnog ucesnika odgovarajuce strane;
     holding izbor se na backendu razvija u sve njegove potomke tipa jedinica, a
     preklopljeni izbor roditelja i potomka u istom zahtevu se odbija. Angazuje se
     cela trenutna kolicina svih stackova izabrane jedinice. Ista jedinica moze
-    pripadati samo jednoj aktivnoj bitci u celoj simulaciji. Dok je angazovana,
-    nisu dozvoljeni kupovina u nju, transfer iz nje ili u nju, premestanje i
-    konverzija nje ili roditeljskog podstabla, modernizacija, povlacenje iz
-    upotrebe niti brisanje vojske, grupe ili drzave koji bi narusili angazovanje.
-    Aktivnoj bitci se mogu dodati nova pojacanja, ali se angazovane snage ne mogu
-    proizvoljno povuci pre zavrsetka bitke ili mirovnog sporazuma. Svako
-    angazovanje cuva izvorni state, army, group i stack identitet i pocetni
-    snapshot karakteristika radi tacne istorije i primene gubitaka na stvarne
-    stackove.
+    pripadati samo jednoj aktivnoj bitci u celoj simulaciji. Aktivno angazovanje
+    predstavlja ekskluzivnu rezervaciju za drugu bitku, ali ne zamrzava zivo
+    stanje vojske: logisticke i identitet-cuvajuce organizacione izmene
+    dozvoljene su po REQ-SW-086. Brisanje, konverzija tipa ili transfer cele
+    angazovane jedinice/podstabla u drugu vojsku nisu dozvoljeni dok se jedinica
+    prethodno ne povuce iz bitke, jer bi uklonili ili promenili identitet na koji
+    engagement pokazuje. Isto vazi za brisanje vojske ili drzave koje bi
+    uklonilo aktivno angazovanje.
+    Aktivnoj bitci se mogu dodati nova pojacanja, a izabrane angazovane jedinice
+    mogu se povuci iz borbe po pravilima REQ-SW-085. Ekskluzivna rezervacija za
+    druge bitke prestaje povlacenjem, zavrsetkom bitke ili mirovnim sporazumom.
+    Svako angazovanje cuva
+    izvorni state, army, group i stack identitet i pocetni snapshot
+    karakteristika radi tacne istorije i primene gubitaka na stvarne stackove.
 
 - id: REQ-SW-061
   name: Odvojeni vazdusni i kopneni poeni borbenog kruga
   status: In Review
   refines: REQ-029
   description: >
-    Svaki borbeni krug mora iz istog snapshot-a angazovanih stackova sa pocetka
-    kruga izracunati po jedan vazdusni i kopneni fond poena za obe strane. Svaki
-    kategorijski ATK ili DEF je zbir quantity * odgovarajucaKarakteristika.
-    Za stranu X protiv strane Y vazdusni poeni su
-    AIR_X=max(0, ATK_avioni_X + I_Y * ATK_PVO_X - DEF_PVO_Y - DEF_avioni_Y),
-    gde je I_Y=1 samo ako Y na pocetku kruga ima najmanje jedan avion ili
-    helikopter, inace je 0. Time ATK PVO nema nikakav efekat kada protivnik nema
-    ni avione ni helikoptere. Uslov se proverava jednom nad pocetnim snapshot-om;
-    kada je ispunjen, ATK PVO ulazi u jedinstveni AIR fond tog kruga zajedno sa
-    ATK aviona. Uslov se ne preracunava usred trosenja: preostali zajednicki AIR
-    fond moze nastaviti ka nizim prioritetima i nakon unistenja poslednjeg aviona
-    i helikoptera u tom krugu. Za istu stranu kopneni poeni su GROUND_X=max(0,
-    ATK_artiljerija_X + ATK_oklopnaVozila_X + ATK_tenkovi_X +
-    ATK_helikopteri_X - DEF_artiljerija_Y - DEF_oklopnaVozila_Y -
-    DEF_tenkovi_Y - DEF_helikopteri_Y). PVO i avioni ne ulaze u kopneni fond;
-    DEF helikoptera ne ulazi u vazdusni fond. Iste formule bez izuzetka vaze za
-    A protiv B i B protiv A. Oba para poena izracunavaju se pre primene bilo kog
-    gubitka, nikada nisu negativna, ne prenose se u sledeci potez i moraju se
-    cuvati u zapisu kruga zajedno sa svim ulaznim kategorijskim zbirovima.
+    Obracun odvojenih fondova i DEF kriva za nove krugove primenjuju
+    REQ-SW-097. Svi kategorijski zbirovi su quantity * karakteristika.
+    PVO doprinos je dozvoljen samo protiv aviona ili helikoptera.
+    Fondovi obe strane racunaju se simultano iz istog pocetnog snapshot-a,
+    nisu negativni i beleze se uz ulazne kategorijske zbirove.
+    Prenos ostaje po REQ-SW-088, bez novog ostecenja po stacku.
 
 - id: REQ-SW-062
   name: Simultani obracun i diskretno trosenje poena na naoruzanje
   status: In Review
   refines: REQ-029
   description: >
-    AIR i GROUND poeni iz REQ-SW-061 trose se diskretno, unistavanjem po jednog
-    primerka naoruzanja i oduzimanjem njegovog punog HELTH-a od preostalog fonda.
-    AIR fond ima strogi red prioriteta ciljeva: 1) avioni, 2) helikopteri, 3)
-    PVO, 4) ostalo kopneno naoruzanje kao zajednicki skup artiljerije, oklopnih
-    vozila i tenkova. Na sledeci prioritet prelazi se samo kada u prethodnom vise
-    nema nijednog primerka. Ako u trenutno najvisem nepraznom prioritetu nijedan
-    preostali primerak nema HELTH manji ili jednak preostalim AIR poenima,
-    vazdusni obracun se zaustavlja i ne preskace na nizi prioritet. GROUND fond
-    moze unistavati samo artiljeriju, oklopna vozila, tenkove i helikoptere kao
-    jedan skup, bez kategorijskog prioriteta; ne moze unistiti avion ili PVO.
-    Za svaki ciljni prioritet/skup na njegovom pocetku sacuvati broj dostupnih
-    primeraka Nu po svakoj angazovanoj jedinici. Pri svakom izboru razmatraju se
-    samo jedinice koje imaju makar jedan primerak sa HELTH <= preostaliPoeni i
-    bira se jedinica sa najmanjim odnosom Lu/Nu, gde je Lu broj primeraka vec
-    izgubljenih iz te jedinice u tom prioritetu/skupu. Time se gubici rasporedjuju
-    proporcionalno pocetnoj kolicini naoruzanja izmedju jedinica. Pri jednakom
-    odnosu prednost ima jedinica ciji najlosiji dostupan primerak ima manji
-    kvalitet Q=(ATK+DEF+HELTH)/3, zatim manji group ID. U izabranoj jedinici
-    unistava se dostupan primerak sa najmanjim Q; dalji tie-break je manji HELTH
-    pa manji stack ID. Postupak traje dok postoji dozvoljen primerak sa HELTH <=
-    preostaliPoeni. Ako ne postoji, preostali poeni isticu bez parcijalnog
-    ostecenja i bez prenosa ostatka u sledeci krug. Za svaku ciljanu stranu prvo
-    se primenjuju protivnicki AIR, zatim protivnicki GROUND gubici na preostalu
-    kolicinu. Ipak, oba fonda obe strane racunaju se iz pocetnog snapshot-a, pa
-    naoruzanje unisteno u tom krugu i dalje daje svoj ATK/DEF za taj isti krug i
-    medjusobno unistenje je moguce. Algoritam je jednak za obe strane i ne koristi
-    slucajne brojeve.
+    AIR pogadja samo avione i helikoptere, GROUND ostale kategorije
+    ukljucujuci PVO i helikoptere. GROUND helikopter placa dvostrukim HELTH,
+    ostali pogoci punim HELTH. Fondovi simultano dele isti limit po REQ-SW-097.
+    Prioritet unutar dozvoljenih dostupnih meta ima najnizi kvalitet
+    (ATK+DEF+HELTH)/3, zatim HELTH. Medju istovetnim parametrima gubici se
+    rasporedjuju po odnosu izgubljena/pocetna kolicina stacka, uz stabilni ID.
+    Grupisanje u organizacione jedinice ne menja zbir gubitaka po modelu.
+    Jedan fizicki primerak moze se izgubiti samo jednom. Obe strane zadrzavaju
+    puni vatreni ucinak iz pocetnog snapshot-a u tom krugu. Neiskorisceni poeni
+    se prenose iskljucivo postojecim pravilom REQ-SW-088.
 
 - id: REQ-SW-063
   name: Evidencija i atomska primena borbenih gubitaka
@@ -1269,22 +1256,13 @@
   status: In Review
   refines: REQ-029
   description: >
-    Pomeranje fronta koristi pocetne GROUND poene obe strane iz REQ-SW-061, pre
-    njihovog trosenja na gubitke. Relativna nadmoc je
-    R=(GROUNDnapadaca-GROUNDodbrane)/max(GROUNDnapadaca,GROUNDodbrane,1).
-    Vazdusni poeni mogu menjati gubitke, ali nemaju zaseban direktni doprinos
-    teritorijalnom pomeraju. Ako su oba kopnena fonda nula ili je abs(R) manje
-    od 0.05, front se ne pomera. Inace je
-    pomeraj u km2 max(1, round(ciljanaTeritorija * min(0.25, abs(R)))) i smer je
-    pozitivan za napadaca kada je R>0, odnosno negativan za odbranu kada je R<0.
-    Strana sme napredovati samo ako posle gubitaka ima najmanje jedno kopneno
-    sredstvo iz kategorija oklopna vozila, artiljerija ili tenkovi; vazdusne
-    snage i PVO mogu nanositi gubitke, ali ne mogu same zauzimati teritoriju.
-    Nova pozicija se ogranicava na [-zaledje, ciljanaTeritorija]. Pozitivna
-    vrednost predstavlja privremeno zauzetu teritoriju ciljne drzave, negativna
-    privremeno zauzet deo zaledja napadaca. Pomeraj, oba AIR i oba GROUND fonda,
-    kao i potroseni i istekli poeni moraju se cuvati po krugu, ali ne menjaju
-    teritorije drzava dok se bitka ne zavrsi.
+    Prodor novih krugova primenjuje REQ-SW-097: preostala manevarska
+    snaga ogranicava efektivni GROUND fond i kapacitet pomeranja. AIR fond
+    protivvazdusne borbe ne daje teritorijalni prodor. Nema napredovanja bez
+    prezivelog tenka ili oklopnog vozila. Cilj i zaledje su granice, ne
+    mnozioci brzine. Pozicija ostaje u [-zaledje, cilj], privremena do zavrsetka.
+    GM odobrava i moze korigovati predlog prema REQ-SW-090. Fondovi, relativna
+    prednost i pomeraj beleze se uz verziju obracuna.
 
 - id: REQ-SW-065
   name: Uslovi zavrsetka bitke i konacno poravnanje teritorije
@@ -1305,6 +1283,9 @@
     Konacni ishod je attacker_gain, defender_gain ili draw, odvojen od razloga
     zavrsetka. Nakon poravnanja osloboditi rezervacije i jedinice i uciniti
     rezultat i hronologiju bitke neizmenjivim.
+    Automatski gubitak svih snaga i potpuno povlacenje dodatno primenjuju
+    REQ-SW-097: bez odrzive snage nema dobitka teritorije, osim eksplicitne
+    GM korekcije fronta pri odobravanju kruga.
 
 - id: REQ-SW-066
   name: Integracija bitaka sa sledecim potezom i cooldown novih bitaka
@@ -1319,7 +1300,8 @@
     borbeni krug izvrsava pri sledecem potezu T->T+1; T+1 i T+2 ostaju unutar
     cooldown-a, a novo kreiranje je moguce u T+3. POST next-turn mora u jednoj
     transakciji i stabilnim redosledom po battle ID-u: ucitati snapshot aktivnih
-    bitaka, izracunati i primeniti jedan krug svake bitke, automatski zatvoriti
+    bitaka, izracunati jedan krug svake bitke, primeniti ga u obliku koji je
+    korisnik odobrio po REQ-SW-090, automatski zatvoriti
     bitke i ratove koji ispunjavaju uslove, zatim nad prezivelim stackovima
     izvrsiti postojece budzetske, kreditne, UN i degradacione mutacije i na kraju
     uvecati datum i turnNumber. Jedinstveno ogranicenje (battleId, resolvedTurn)
@@ -1348,10 +1330,13 @@
   refines: REQ-027
   description: >
     Implementirati /simulations/:simulationId/wars/:warId sa komandnim
-    zaglavljem koje prikazuje status, datum pocetka, trajanje u potezima,
-    mesecima i godinama, trenutnog lidera i akcije dozvoljene statusom. Trajanje
-    je (zavrsni ili trenutni turnNumber - startTurnNumber)*3 meseca i ne koristi
-    sistemski sat. Glavni prikaz mora imati dve paralelne kolone strana sa
+    zaglavljem koje prikazuje status, kalendarski datum pocetka, trajanje u
+    mesecima i godinama, trenutnog lidera i akcije dozvoljene statusom. Interni
+    broj poteza ne sme se prikazivati ni u zaglavlju, stanju hladjenja, mirovnim
+    sporazumima ni hronologiji; svi takvi rokovi i dogadjaji prikazuju se samo
+    kao in-game mesec i godina. Trajanje se interno racuna kao (zavrsni ili
+    trenutni turnNumber - startTurnNumber)*3 meseca i ne koristi sistemski sat.
+    Glavni prikaz mora imati dve paralelne kolone strana sa
     ucesnicima, datumima ulaska/izlaska, brojem aktivnih vojski i gubicima po svih
     sest kategorija, kao i tabove "Pregled", "Aktivne bitke", "Zavrsene bitke",
     "Mirovni sporazumi" i "Hronologija".
@@ -1375,8 +1360,11 @@
   description: >
     Implementirati /simulations/:simulationId/wars/:warId/battles/:battleId kao
     desktop komandni ekran u postojecoj tamnoj zeleno-sivoj paleti. Zaglavlje
-    prikazuje naziv, status, broj odigranih krugova, in-game datum pocetka i
-    ishod. Centralni prikaz fronta mora biti horizontalna skala od negativnog
+    prikazuje naziv, status, broj odigranih borbenih krugova, in-game datum
+    pocetka i ishod. Interni broj poteza simulacije ne sme se prikazivati ni uz
+    datum pocetka niti uz datum pojedinacnog kruga; prikazuje se samo in-game
+    mesec i godina. Broj borbenih krugova ostaje vidljiva statistika bitke.
+    Centralni prikaz fronta mora biti horizontalna skala od negativnog
     zaledja do pozitivne ciljane teritorije, sa jasno oznacenim tackama 0,
     napadackim pragom 50%, oba krajnja cilja i trenutnom pozicijom; tekst mora
     razlikovati privremenu kontrolu od konacno prenete teritorije. Ispod se
@@ -1390,8 +1378,8 @@
     kolicine za napadacku i odbrambenu stranu. Detalji po krugu, drzavi, vojsci,
     jedinici, konkretnom naoruzanju i borbenom domenu ne prikazuju se korisniku.
     Sekcija ili tab "Pravila" ne postoji na stranici bitke. Aktivna bitka nudi
-    akciju za pojacanje i uslovne akcije za
-    zavrsetak napadaca/odbrane; onemogucena akcija mora prikazati tacan
+    akcije za pojacanje i povlacenje izabranih angazovanih jedinica, kao i
+    uslovne akcije za zavrsetak napadaca/odbrane; onemogucena akcija mora prikazati tacan
     neispunjen uslov. Zavrsena bitka je potpuno read-only.
 
 - id: REQ-SW-070
@@ -1402,11 +1390,15 @@
     Backend mora obezbediti odvojene rute, kontrolere, servise, policy module i
     repozitorijume za listu i kreiranje ratova, detalj i izmenu rata, dodavanje
     ucesnika, mirovne sporazume, listu i kreiranje bitaka, detalj bitke,
-    pojacanja i zahteve za zavrsetak. Osnovni REST ugovor koristi
+    pojacanja, povlacenja jedinica i zahteve za zavrsetak. Osnovni REST ugovor
+    koristi
     /api/simulations/:simulationId/wars, /wars/:warId/participants,
     /wars/:warId/peace-agreements, /wars/:warId/battles,
-    /wars/:warId/battles/:battleId/reinforcements i
-    /wars/:warId/battles/:battleId/conclude. Svaka mutacija mora proveriti
+    /wars/:warId/battles/:battleId/reinforcements,
+    /wars/:warId/battles/:battleId/withdrawals,
+    /wars/:warId/battles/:battleId/conclude, kao i
+    GET /api/simulations/:simulationId/next-turn/battle-preview za predlog
+    obracuna bitaka sledeceg poteza iz REQ-SW-090. Svaka mutacija mora proveriti
     pripadnost svih ID-jeva istoj simulaciji, status roditeljskih entiteta i
     ocekivanu verziju zapisa, a zatim vratiti osvezen snapshot rata i bitke.
     GET /api/simulations/:simulationId/wars/:warId mora kroz eksplicitnu
@@ -1458,12 +1450,15 @@
     proporcionalni Lu/Nu izbor jedinice, prioritet losijeg naoruzanja, HELTH
     oduzimanje primerak po primerak, AIR-pre-GROUND obradu bez dvostrukog
     unistenja istog primerka, istek nedovoljnih poena, simultano unistenje i
-    granice fronta. Integracioni testovi moraju pokriti kreiranje
+    granice fronta, minimalno probijanje, utvrdjenje odbrane, granicu gubitaka
+    po krugu, ogranicen prenos neiskoriscenih poena i vazdusnu podrsku prodoru
+    iz REQ-SW-088. Integracioni testovi moraju pokriti kreiranje
     rata sa vise aktera, pridruzivanje, delimicni i sveobuhvatni mir, cooldown
     poteza T/T+1/T+2/T+3, teritorijalne rezervacije u paralelnim bitkama,
     pojacanja i zakljucavanje jedinica, rucni i automatski zavrsetak bitke,
     pozitivno/negativno/nulto poravnanje teritorije, potpuno i obostrano
-    unistenje strane, retry next-turn zahteva i zbir statistika. Za najmanje tri
+    unistenje strane kroz vise krugova, retry next-turn zahteva, UN kontingent
+    na obe moguce strane i zbir statistika. Za najmanje tri
     unapred definisana borbena fixture-a test mora proveriti kompletan golden
     rezultat svakog kruga: kategorijske ATK/DEF zbirove, AIR/GROUND fondove,
     tacan red unistenja, HELTH oduzimanja, istekle poene, izgubljene stackove,
@@ -1491,7 +1486,7 @@
     ucesnici ostaju u ratu dok i same ne izadju.
 
 - id: REQ-SW-074
-  name: Tok i izgled formi za rat, bitku, pojacanja i mir
+  name: Tok i izgled formi za rat, bitku, pojacanja, povlacenja i mir
   status: In Review
   refines: REQ-019
   description: >
@@ -1505,9 +1500,15 @@
     prazno i nema kopnenu komponentu, 4) pregled cooldown-a, teritorijalnog
     rizika, zbirnih snaga i konacnog payload-a pre potvrde. Modal pojacanja
     ponavlja samo treci korak za izabranu stranu i ne prikazuje vec zakljucane
-    jedinice kao dostupne. Modal mira mora jasno razdvojiti delimicni i
-    sveobuhvatni sporazum, potpisnike i aktere koji izlaze, uz preview bitaka
-    koje ce se zavrsiti i teritorije koja ce se poravnati na trenutnom frontu.
+    jedinice kao dostupne. Modal povlacenja prikazuje samo aktivno angazovane
+    jedinice izabrane strane, omogucava visestruki izbor i pre potvrde upozorava
+    kada izbor poslednjih operativnih snaga odmah zavrsava bitku na trenutnom
+    frontu. Modal mira mora jasno razdvojiti delimicni i
+    sveobuhvatni sporazum i privremeni prekid vatre, potpisnike i aktere koji
+    izlaze, uz preview bitaka koje ce se zavrsiti, perioda u kome su bitke
+    zamrznute i tipizovanih odredbi koje ce biti izvrsene. Za korekciju
+    teritorije mora prikazati odvojeno poravnanje trenutnog fronta i dodatni
+    prenos koji je izricito ugovoren odredbom.
     Korak se ne moze nastaviti dok lokalne validacije nisu ispunjene; server 409
     greska mora korisnika vratiti na odgovarajuci korak, oznaciti konfliktno
     polje ili jedinicu i sacuvati ostali nacrt. Sve destruktivne posledice mira
@@ -1589,3 +1590,479 @@
     mora prikazati i politickog aktera i njegovog teritorijalnog nosioca svuda gde
     se bitka predstavlja, a wizard mora blokirati nastavak dok teritorijalni
     nosilac konfederacije nije izabran.
+
+- id: REQ-SW-079
+  name: Tipovi mirovnog sporazuma i privremeni prekid vatre
+  status: In Review
+  refines: REQ-030
+  description: >
+    Mirovni sporazum se kreira samo nad aktivnim ratom i mora biti tipa partial,
+    comprehensive ili ceasefire. Svaki tip zahteva naziv i najmanje jednog
+    aktivnog potpisnika sa obe strane rata. Delimicni i sveobuhvatni sporazum
+    zadrzavaju pravila izlaska i zavrsetka iz REQ-SW-058. Privremeni prekid
+    vatre ne izvodi ucesnike i ne zavrsava rat, vec zahteva trajanje od najmanje
+    3 meseca u koracima od po 3 meseca, cuva potez i datum isteka i do tada
+    blokira kreiranje novih bitaka. Postojece aktivne bitke ostaju sacuvane sa
+    istim frontom, rezervacijama i angazovanjima, ali automatski borbeni krugovi
+    se ne izvrsavaju dok je prekid vatre na snazi. Novi sporazum moze produziti
+    period mira, dok kraci preklopljeni prekid ne sme skratiti vec vazeci.
+
+- id: REQ-SW-080
+  name: Tipizovane i atomski izvrsive odredbe mirovnog sporazuma
+  status: In Review
+  refines: REQ-030
+  description: >
+    Sporazum moze sadrzati uredjenu listu do 20 odredbi tipa general,
+    territory_transfer, territory_restoration, reparation ili
+    confederation_withdrawal. Opsta odredba cuva naslov i tekst bez neposredne
+    sistemske posledice. Odredba territory_transfer odmah prenosi pozitivan
+    celobrojni broj km2 izmedju dva razlicita aktivna potpisnika. Obicna drzava
+    koristi sopstvenu teritoriju, dok se za potpisnika koji je konfederacija
+    mora izabrati konkretna clanica kao teritorijalni nosilac po istim
+    pravilima kao u bitci: clanica mora pripadati konfederaciji, biti obicna
+    drzava i ne sme biti aktivni ucesnik suprotne strane rata. Prenos ne sme
+    koristiti teritoriju rezervisanu u aktivnim bitkama i mora biti odvojen od
+    poravnanja fronta. Odredba territory_restoration ponistava neto
+    teritorijalne promene nastale od pocetka tog rata do potpisivanja: sabira
+    sva zavrsena poravnanja bitaka i ranije izvrsene teritorijalne odredbe,
+    ukljucujuci ranija ponistavanja, a zatim deterministicki prenosi teritoriju
+    od neto dobitnika ka neto gubitnicima. Nove territory_transfer odredbe iz
+    istog sporazuma nisu deo vracanja stanja do trenutka potpisivanja. Ako bilo
+    koji neto dobitnik nema dovoljno nerezervisane teritorije, ceo sporazum se
+    odbija bez parcijalne promene. Svaki stvarni prenos cuva drzave-nosioce,
+    smer, iznos, poreklo direct/restoration i redosled radi trajnog audita.
+    Reparacija vezuje dva potpisnika kao duznika i poverioca, cuva ukupan iznos
+    i broj rata i od narednog poteza automatski prenosi jednu jednaku ratu, uz
+    preostali iznos, broj placenih rata i status active/completed. Odredba o
+    konfederaciji moze ukloniti postojecu clanicu samo iz konfederacije koja je
+    aktivni potpisnik; uklanjanje nije dozvoljeno dok je ta clanica
+    teritorijalni nosilac aktivne bitke. Upis sporazuma, strane, izlazak
+    ucesnika, poravnanje bitaka, sve odredbe, promena teritorije, otvaranje
+    reparacija, promena clanstva i status rata moraju uspeti ili se ponistiti
+    kao jedna transakcija.
+
+- id: REQ-SW-081
+  name: API i korisnicki tok detaljnog mirovnog sporazuma
+  status: In Review
+  refines: REQ-030
+  description: >
+    POST /api/simulations/:simulationId/wars/:warId/peace-agreements mora
+    prihvatiti tip sporazuma, potpisnike, izlazece ucesnike, trajanje prekida
+    vatre, uredjenu listu odredbi i optimistic expectedVersion. Modal mora
+    nuditi tri jasno opisana tipa, zahtevati potpisnika sa obe strane, prikazati
+    trajanje samo za prekid vatre i omoguciti dodavanje i uklanjanje svake vrste
+    odredbe sa izborom dozvoljenih aktera. Za konfederacijskog davaoca ili
+    primaoca teritorije modal mora zahtevati izbor konkretne clanice i prikazati
+    i politickog potpisnika i teritorijalnog nosioca. Pre druge potvrde prikazuje
+    se sazetak izlazaka, zavrsetka rata i bitaka, perioda zamrzavanja i svih
+    ekonomskih, teritorijalnih i konfederalnih posledica, ukljucujuci nameru
+    ponistavanja dotadasnjih promena. Detalj rata i hronologija moraju prikazati
+    tip, rok prekida vatre, odredbe, stvarne teritorijalne prenose sa nosiocima i
+    trenutno stanje reparacija, a
+    zaglavlje aktivnog rata mora objasniti kada je nova bitka blokirana vazecim
+    prekidom vatre.
+
+- id: REQ-SW-082
+  name: Trajnost i provere prosirenog modela mirovnog sporazuma
+  status: In Review
+  refines: REQ-030
+  description: >
+    SQLite migracija mora sacuvati postojece delimicne i sveobuhvatne sporazume
+    i dodati tip sporazuma, datum isteka prekida, odredbe i planove reparacija
+    bez brisanja istorije. Integracione provere moraju pokriti obavezne
+    potpisnike sa obe strane, blokadu nove bitke i zamrzavanje kruga tokom
+    prekida vatre, nastavak nakon isteka, teritorijalni prenos obicne drzave i
+    konfederacije uz izbor clanice i rezervacije, ponistavanje neto promena iz
+    bitaka i ranijih mirovnih odredbi, obradu reparacija po potezu, istupanje iz
+    konfederacije i potpuni rollback kada bilo koja odredba nije validna.
+    Migracija mora trajno evidentirati stvarne teritorijalne prenose bez gubitka
+    starih odredbi. UI policy provere moraju pokriti tri tipa sporazuma, lokalnu
+    validaciju svih odredbi, obavezan izbor clanice konfederacije i citljiv
+    prikaz sacuvane istorije.
+
+- id: REQ-SW-083
+  name: Udvostrucavanje HELTH balansa postojeceg i AI-generisanog naoruzanja
+  status: In Review
+  refines: REQ-009
+  description: >
+    Jednokratna, idempotentna i auditovana SQLite migracija mora u svim
+    sacuvanim simulacijama pomnoziti HELTH svakog aktivnog army weapon stacka i
+    svake aktivne ili istorijski povucene market stavke faktorom 2, bez promene
+    ATK, DEF, cene, kolicine ili prodaje. Snapshot HELTH svake bitke koja je
+    aktivna u trenutku migracije mora se uskladiti istim faktorom kako bi
+    prikaz, zakljucano angazovanje i naredni borbeni krug koristili istu
+    vrednost. Migracija mora pre prve izmene napraviti SQLite backup, sve
+    promene izvrsiti u jednoj transakciji, proveriti referencijalni integritet i
+    sacuvati jedinstven marker koji sprecava ponovno mnozenje. Buduca redovna i
+    naucena izdanja AI market bota moraju primeniti faktor 2 samo na konacni
+    HELTH koji bi vazeci algoritam ranije generisao; postojeci algoritam ATK,
+    DEF ostaje nepromenjen. Istorijska migracija ne menja cene, dok buduca
+    izdanja i naknadna rekalkulacija cena primenjuju REQ-SW-092/093.
+
+- id: REQ-SW-084
+  name: Kontrolisani reset Bitke za Kasarne na stanje pre prvog kruga
+  status: In Review
+  refines: REQ-028
+  description: >
+    Operativna migracija za simulaciju 9, rat 17 i bitku 12 mora, samo ako
+    stroge preflight provere potvrde ocekivani zavrseni rezultat, vratiti Bitku
+    za Kasarne na stanje neposredno pre prvog kruga. Potrebno je ponistiti
+    prenos 12877 km2 iz Hrvatske ka Srbiji, vratiti front na 0, ukloniti jedini
+    krug i pripadajuce zapise gubitaka, ocistiti podatke zavrsetka, ponovo
+    aktivirati svih devet angazovanja i njihove lockove te povecati optimistic
+    version. Svih 24 potpuno obrisanih stackova Hrvatske, ukupno 669 primeraka,
+    moraju se vratiti pod originalnim ID-evima, vojskama i jedinicama; svih 58
+    angazovanih stackova obe strane mora dobiti pre-battle ATK, DEF i kolicinu
+    iz trajnog engagement snapshot-a, a HELTH iz istog snapshot-a pomnozen sa
+    faktorom 2 iz REQ-SW-083. Snapshot identitet, istorijski casualty identitet
+    i pomocni podaci iste kupovne serije moraju se unakrsno proveriti pre upisa.
+    Backup, reset, globalni HELTH balans, osvezavanje zbirnih metrika i audit
+    marker moraju biti deo kontrolisanog postupka bez parcijalno primenjenog
+    stanja.
+
+- id: REQ-SW-085
+  name: Povlacenje izabranih jedinica iz aktivne bitke
+  status: In Review
+  refines: REQ-028
+  description: >
+    Na detalju aktivne bitke svaka strana mora imati akciju "Povuci jedinice"
+    koja otvara aplikacioni modal sa svim njenim trenutno angazovanim
+    jedinicama, njihovom vojskom, drzavom, preostalom kolicinom naoruzanja i
+    poenima. Korisnik bira jednu ili vise jedinica i potvrdom salje side,
+    groupIds i optimistic expectedVersion na POST
+    /api/simulations/:simulationId/wars/:warId/battles/:battleId/withdrawals.
+    Backend mora u jednoj transakciji proveriti aktivan rat i bitku, verziju,
+    pripadnost svake jedinice trazenoj strani i aktivnost njenog angazovanja,
+    zatim oznaciti samo izabrana angazovanja kao released sa razlogom
+    voluntary_withdrawal i trenutnim turnNumber-om. Povlacenje ne menja
+    kolicinu niti karakteristike stvarnih stackova, ne brise engagement snapshot
+    ni ranije gubitke, ali odmah oslobadja njenu ekskluzivnu rezervaciju za
+    druge bitke i iskljucuje je iz narednog borbenog kruga. Ostale vojne akcije
+    dostupne su i pre povlacenja po REQ-SW-086. Ako posle povlacenja strana i dalje ima
+    aktivno angazovanje sa naoruzanjem, bitka ostaje aktivna i povecava version.
+    Ako nema nijednu takvu jedinicu, bitka se atomski zavrsava razlogom
+    attacker_withdrawal ili defender_withdrawal, poravnava se na trenutnom
+    frontu i oslobadja preostala angazovanja i teritorijalne rezervacije.
+    Zavrsena bitka ne sme nuditi ni prihvatiti povlacenje, a korisnicki prikaz
+    mora trajno razlikovati dobrovoljno povucene jedinice od ostalih oslobodjenih
+    angazovanja.
+    Poravnanje potpunog povlacenja primenjuje REQ-SW-097 i ponistava
+    neodrzivi dobitak strane koja se povlaci.
+
+- id: REQ-SW-086
+  name: Zivo logisticko i organizaciono stanje jedinica u aktivnoj bitci
+  status: In Review
+  refines: REQ-028
+  description: >
+    Jedinica koja je aktivno angazovana u bitci mora ostati dostupna na stranici
+    svoje vojske za kupovinu naoruzanja, prebacivanje naoruzanja iz nje i u nju
+    unutar iste ili druge vojske, modernizaciju i povlacenje naoruzanja iz
+    upotrebe. Dozvoljeno je i kreiranje podgrupa u njenom roditeljskom holdingu,
+    kao i promena naziva i nadredjene holding grupe angazovane jedinice ili
+    drugog cvora njenog podstabla. Izmene naziva i naoruzanja angazovane jedinice
+    moraju odmah biti vidljive u detalju aktivne bitke, a jedan borbeni krug
+    koristi iskljucivo zive stackove i njihove aktuelne
+    ATK/DEF/HELTH/kolicina vrednosti sa pocetka tog
+    kruga; pocetni engagement snapshot ostaje neizmenjiv istorijski zapis i ne
+    ogranicava koja sredstva ulaze u naredni krug. Angazovanje i dalje
+    ekskluzivno sprecava istu jedinicu da bude dodata drugoj aktivnoj bitci.
+    Operacije koje bi unistile ili promenile trajni identitet aktivno
+    angazovanog group ID-a ostaju blokirane: brisanje jedinice ili njenog
+    roditeljskog podstabla, konverzija jedinice/roditeljskog holdinga i transfer
+    cele takve grupe u drugu vojsku zahtevaju prethodno povlacenje iz bitke.
+    Transfer samog naoruzanja u drugu vojsku je dozvoljen jer zadrzava group
+    identitet; prebaceno sredstvo prestaje da ulazi u bitku ako napusti
+    angazovanu jedinicu, odnosno ulazi u sledeci krug ako stigne u nju.
+
+- id: REQ-SW-087
+  name: Prikaz budzeta UN trezora pri kupovini i modernizaciji naoruzanja UN vojske
+  status: In Review
+  refines: REQ-020
+  description: >
+    Kada se na stranici vojske kupuje ili modernizuje naoruzanje za UN vojsku,
+    modal mora prikazati raspolozivi budzet UN trezora (vlasnik budzeta "UN
+    trezor"), ukupnu cenu i preostali iznos nakon operacije, umesto budzeta 0.
+    Vlasnik budzeta vojske se na frontendu razresava kroz jedinstveni pomocni
+    modul: ako je drzava vlasnik vojske UN entitet (armyStateId iz UN snapshot-a
+    simulacije), raspolozivi budzet je stanje UN trezora (treasuryBudget), u
+    suprotnom je to budzet drzave iz liste drzava simulacije. Isto razresavanje
+    koristi i provera dovoljnog budzeta pre modernizacije agregiranih stackova,
+    tako da UN vojska moze kupovati i modernizovati naoruzanje do visine
+    stanja UN trezora.
+
+- id: REQ-SW-088
+  name: Granica gubitaka i postojeci prenos neiskoriscenih borbenih poena
+  status: In Review
+  refines: REQ-029
+  description: >
+    Prenos ostaje broj na strani bitke, odvojeno za AIR i GROUND. Ne uvodi se
+    ostecenje pojedinacnog sredstva. Istekli poeni se prenose najvise do cene
+    najtezeg preostalog legalnog cilja domena, a bez ciljeva prenos je nula.
+    GROUND cena helikoptera ostaje 2 * HELTH, a ostalih ciljeva HELTH.
+    Prenos ne doprinosi frontu i menja se samo pri obradi kruga, ukljucujuci
+    korisnicke korekcije. Vec sacuvani prenos se ne resetuje ili migrira.
+    Granica je max(0.35 * ukupan HELTH, najmanji HELTH primerka); raspodela
+    domena i izuzetak jednog cilja po REQ-SW-097 otklanjaju trajnu blokadu.
+    Nekadasnje minimalno probijanje 20%, fiksno utvrdjenje i 25% AIR podrske
+    za nove krugove zamenjuje REQ-SW-097. Stari snapshot-i ostaju neizmenjeni.
+
+- id: REQ-SW-089
+  name: UN kontingent u bitkama
+  status: In Review
+  refines: REQ-028
+  description: >
+    UN entitet ne postaje politicki ucesnik rata, ne moze biti vodeci napadac,
+    ciljana odbrana, potpisnik mira niti teritorijalni nosilac, ali jedinice i
+    holding grupe njegovih vojski mogu se angazovati u bilo kojoj bitci aktivnog
+    rata na strani napada ili odbrane, pri kreiranju bitke ili kao pojacanje.
+    Detalj aktivnog rata uz snage ucesnika vraca i UN snage oznacene kao UN
+    kontingent, a wizard bitke i modal pojacanja nude ih u stablu obe strane uz
+    jasnu oznaku. U jednoj bitci UN podrzava samo jednu stranu: backend odbija
+    kreiranje bitke sa UN jedinicama na obe strane (un_contingent_both_sides) i
+    pojacanje suprotne strane od one na kojoj je UN vec bio angazovan u toj
+    bitci (un_contingent_opposite_side), a UI ne nudi UN snage toj strani.
+    Angazovanje UN jedinice vezuje se za vodeceg ucesnika izabrane strane bitke,
+    cuva UN kao drzavu vlasnika i oznaku is_un_contingent, podleze istom
+    ekskluzivnom zakljucavanju, povlacenju i gubicima kao ostale jedinice i
+    oslobadja se zajedno sa bitkom ili vodecim ucesnikom. UN jedinice ulaze u
+    borbene fondove i mogucnost zauzimanja teritorije strane koju podrzavaju.
+    Gubici UN kontingenta ulaze u gubitke i vodjstvo strane, ali se ne
+    pripisuju nijednom politickom ucesniku; detalj rata ih prikazuje zasebno po
+    strani, a detalj bitke oznacava UN jedinice i stranu koju UN podrzava. UN
+    vojske se ne racunaju u proveru potpunog unistenja strane rata.
+
+- id: REQ-SW-090
+  name: Pregled, korekcija i odobrenje obracuna bitaka pri sledecem potezu
+  status: In Review
+  refines: REQ-029
+  description: >
+    Obracun borbenog kruga vise nije potpuno automatski. Klik na "Sledeci
+    potez" prvo poziva GET /api/simulations/:simulationId/next-turn/battle-preview,
+    koji bez ikakvog upisa za svaku aktivnu bitku koja nije zamrznuta prekidom
+    vatre izracunava predlog kruga istim algoritmom i snapshot-om kao izvrsenje:
+    AIR/GROUND fondove, predlozeni gubitak svakog angazovanog stacka obe strane
+    (uz raspoloziv broj, HELTH, kategoriju, jedinicu, drzavu i oznaku UN
+    kontingenta), liniju fronta pre i posle kruga, relativnu nadmoc, predlozeni
+    razlog zavrsetka i token stanja bitke. Ako takvih bitaka nema, potez se
+    izvrsava odmah. Inace se otvara pregledan aplikacioni modal u kome je
+    svaka bitka sklopivi blok sa sazetkom u jednom redu (gubici napada i
+    odbrane, odnos efektivnih fondova na kopnu i u vazduhu u procentima,
+    pomeraj fronta, oznaka korekcije i zavrsetka); do dve bitke su
+    podrazumevano otvorene. Na vrhu svake bitke je panel "Snaga pred krug"
+    koji za kopno i vazduh prikazuje ATK, DEF, HELTH i efektivni fond obe
+    strane pre obracuna, iz istog snapshot-a kao predlog i po pravilima
+    REQ-SW-091, uz traku i odnos napad : odbrana u celim procentima (zbir
+    100%) za svaki pokazatelj i presudu ko nadjacava u domenu; kada nijedna
+    strana nema vrednost, odnos se prikazuje kao "-". Preview API zato za
+    svaku bitku vraca i polje strengthComparison. Gubici se prikazuju iskljucivo zbirno po
+    kategorijama naoruzanja, u tabeli sa kolonama napada i odbrane, uz
+    raspolozivu i predlozenu kolicinu. Korisnik koriguje gubitak svake
+    kategorije svake strane i pomeraj fronta dugmadima -10% i +10% u odnosu
+    na predlog: procenat pocinje od 100%, ne ide ispod 0% i ne preko vrednosti
+    kojom se dostize sva raspoloziva kolicina kategorije, odnosno cela ciljana
+    teritorija ili celo zaledje. Kategorija ili front bez predlozene promene
+    nemaju korekciju. Frontend zbirni gubitak kategorije (zaokruzen na ceo
+    broj) raspodeljuje na stackove proporcionalno predlogu algoritma metodom
+    najveceg ostatka, a gubitak iznad predloga ravnomerno dodeljuje prvo
+    stackovima sa vecim predlozenim gubitkom, zatim slabijim stackovima, do
+    njihove raspolozive kolicine. Uz zivi pregled korisnik vidi zbirne
+    gubitke, pomeraj i da li se bitka zavrsava i moze vratiti predlog. Potez se
+    izvrsava
+    tek odobrenjem svih bitaka: POST next-turn prima battleRounds sa battleId,
+    snapshotToken, frontPositionAfter, attackerLosses i defenderLosses. Bez
+    odobrenja, kada postoje bitke za obradu, API vraca 409
+    battle_round_approval_required; nedostajuce, nepoznato ili duplo odobrenje
+    se odbija. Pre primene backend ponovo racuna krug i poredi token; ako se
+    stanje bitke promenilo (pojacanje, povlacenje, kupovina ili gubitak
+    naoruzanja, prenos, front), vraca 409 battle_round_stale, a UI osvezava
+    predlog. Nevalidna korekcija vraca 400 i ponistava ceo potez. Odobreni
+    gubici umanjuju stvarne stackove i evidentiraju se po stacku uz zadrzavanje
+    predlozenog AIR/GROUND domena koliko je moguce; potroseni i istekli poeni i
+    prenos iz REQ-SW-088 racunaju se iz odobrenih gubitaka. Uslovi automatskog
+    zavrsetka bitke, poravnanje teritorije i provera unistenja strane rata
+    primenjuju se na odobreno stanje. Zapis kruga cuva oznaku da li je obracun
+    rucno korigovan, a tab "Krugovi" je prikazuje. Interni i test tok moze
+    izvrsiti potez bez odobrenja, cime se predlozi prihvataju nepromenjeni.
+
+- id: REQ-SW-091
+  name: Istaknuto poredjenje snaga napada i odbrane na kopnu i u vazduhu
+  status: In Review
+  refines: REQ-019
+  description: >
+    Pregled bitke prikazuje odnos snaga za kopnene i vazdusne ciljeve i
+    efektivni prodor, sa fondovima, ATK/DEF/HELTH, prenetim poenima, udelima
+    i jasnom oznakom strane koja prednjaci. ATK aviona raspodeljen je izmedju
+    domena kao u REQ-SW-097; DEF i HELTH PVO i helikoptera prikazuju njihovo
+    ucesce u oba domena i ne sabiraju se u ukupnu snagu cele vojske.
+    Za aktivnu bitku fondovi koriste isti tekuci front i zive stackove kao
+    predlog kruga. Procena fronta koristi isti resolver i predlozene prezivele
+    snage, a prenos ne doprinosi prodoru. Odnos bez fondova je neutralan.
+    U prozoru odobravanja prikazati i tabelu ATK/DEF/HELTH/fond sa procentima
+    napad:odbrana koji daju zbir 100. Zavrsena bitka koristi fondove poslednjeg
+    snapshot-a i sacuvani prodor; krugovi bez rulesetVersion cuvaju istorijsko
+    tumacenje sa 25% AIR podrske. Nema retroaktivne rekalkulacije istorije.
+
+- id: REQ-SW-092
+  name: Jedinstvena izvedena cena naoruzanja i vrednost modernizacije
+  status: In Review
+  refines: REQ-009
+  description: >
+    Cena po primerku je (attack * 40 + defense * 30 + health * 15) * KF,
+    gde je KF 1 za armored_vehicles/artillery/tanks, a 1.5 za
+    aircraft/helicopters/pvo. Koeficijenti su privatna backend politika i
+    nisu prikazani niti isporuceni interfejsu. Nema dodatnih faktora starosti,
+    izvora, prodaje, kupovne cene ili modernizacije, cenovnih limita ili
+    rucne korekcije. Racun koristi punu numericku preciznost; zaokruzivanje
+    novcanog prikaza ne menja skladistenu cenu. Rucni unos, oba AI generatora,
+    kupovina, transfer i degradacija koriste istu politiku; cena u aktivnim,
+    povucenim market stavkama, zivim army stackovima i naucenim sablonima mora
+    odgovarati njihovim sopstvenim tekucim parametrima. Modernizacija i dalje
+    daje +20% i najvise tri nivoa; trosak je razlika vrednosti nakon i pre
+    promene kanonski zaokruzenih parametara, puta kolicina. Backend vraca
+    modernizationUnitCost uz svaki stack za pojedinacni i holding prikaz,
+    a pri izvrsenju sam ponovo racuna trosak. POST market-weapons/price-preview
+    vraca samo izracunatu cenu validnih parametara bez upisa podataka.
+
+- id: REQ-SW-093
+  name: Auditovana rekalkulacija postojecih cena i zbirnih statistika
+  status: In Review
+  refines: REQ-018
+  description: >
+    Samostalna idempotentna migracija mora pre izmene napraviti SQLite backup,
+    u jednoj transakciji rekalkulisati cene svih market stavki, army stackova
+    i naucenih sablona po REQ-SW-092 i osveziti kesirane poene i brojeve
+    naoruzanja grupa i vojski. ATK/DEF/HELTH, kolicine, budzeti, istorijske
+    bitke, stari gubici i datumi ostaju sacuvani; poeni ostaju po REQ-SW-021.
+    Provera integriteta i audita mora uspeti pre commit-a. Trajni marker
+    sprecava ponovnu primenu; inicijalizacija baze instalira istu cenovnu
+    politiku i za buduce baze. Zahtev korisnika za novu cenu ima prednost
+    nad starim opisima rucnog unosa cene i 30% originalne cene u HLR-ovima;
+    covek treba da uskladi sadrzaj REQ-016/017, koji AI ne menja.
+
+- id: REQ-SW-094
+  name: Balans parametara kataloskih AI izdanja po tehnoloskoj epohi
+  status: In Review
+  refines: REQ-022
+  description: >
+    Parametri kataloske verzije ne smeju zavisiti od relativnog polozaja
+    verzije unutar porodice (duzine porodice), vec od tehnoloske epohe verzije.
+    Faktor snage verzije je 0.20 + 0.70 x napredak epohe + 0.02 x indeks
+    verzije, gde je napredak epohe (godina regionalne dostupnosti verzije -
+    1950) / 80, ogranicen na [0, 1]. Na faktor se po parametru dodaje profil
+    porodice, pa se ATK, DEF i osnovni HELTH interpoliraju u kategorijskom
+    opsegu uz ogranicenje faktora na [0.18, 0.97] i zaokruzuju na ceo broj.
+    Konacni HELTH se zatim mnozi faktorom 2, a cena racuna po REQ-SW-092.
+    Time verzija novije epohe mora biti jaca od verzije starije epohe slicnog
+    profila bez obzira na broj verzija porodice (npr. F-16C/D Blok 30 iz 1987.
+    jaci od F-104S iz 1980. i od trenazera iste epohe), a svaki naslednik u
+    porodici ostaje strogo napredniji od prethodnika. Pravilo vazi za sva
+    buduca kataloska izdanja, ukljucujuci nadogradnje i ponovna izdanja iz
+    REQ-SW-095; nauceni modeli iz REQ-SW-035 i rucne stavke se ne menjaju.
+
+- id: REQ-SW-095
+  name: Rucno rebalansiranje i osvezavanje aktivne ponude AI market bota
+  status: In Review
+  refines: REQ-022
+  description: >
+    Panel AI market bota mora imati akciju "Rebalansiraj i osvezi ponudu"
+    koja poziva POST /api/simulations/:simulationId/market-bot/refresh.
+    Akcija je dozvoljena samo kada je bot ukljucen; inace backend vraca gresku,
+    a dugme je onemoguceno. Korisnik potvrdjuje akciju pre izvrsenja.
+    U jednoj transakciji, na tekuci in-game datum simulacije, bot mora:
+    1) svaku aktivnu katalosku bot stavku (izvor ai_bot sa kljucem porodice)
+       cija je porodica i dalje regionalno dostupna povuci sa razlogom
+       ai_bot_rebalance i zameniti jednim ponovnim izdanjem iste porodice u
+       najnovijoj verziji dostupnoj u tekucoj godini, sa svezim parametrima
+       po REQ-SW-094, cenom po REQ-SW-092 i nula prodatih primeraka; vise
+       aktivnih stavki iste porodice svodi se na jedno izdanje,
+    2) aktivnu katalosku bot stavku porodice koja vise nije regionalno
+       dostupna povuci bez zamene, osim ako bi kategorija time ostala prazna,
+    3) rucne stavke i izdanja naucenih modela ostaviti nepromenjene,
+    4) nakon zamena popuniti dinamicki prag raznovrsnosti svake kategorije
+       po tacki 7 REQ-SW-033,
+    5) upisati izvrsavanje u trajno stanje bota (datum izvrsavanja, broj
+       dodatih i povucenih stavki, datum poslednjeg izdanja i generacijski
+       brojac) i vratiti azuriran detalj simulacije.
+    UI posle uspeha prikazuje broj dodatih i povucenih stavki, a istorija
+    marketa prikazuje citljive oznake razloga ai_bot_rebalance i
+    ai_bot_market_performance.
+
+- id: REQ-SW-096
+  name: Ravnomerna ponuda cenovnih nivoa i bezbedna primena rebalansa
+  status: In Review
+  refines: REQ-022
+  description: >
+    Pri dopuni ponude bot bira najpre najmanje zastupljeni cenovni nivo.
+    Tri nivoa predstavljaju jednake trecine raspona cena trenutno dostupnih
+    najnovijih kataloskih verzija kategorije; prazni nivoi se ne zahtevaju.
+    Dopuna pokriva dostupne nivoe i prag raznovrsnosti. Automatsko povlacenje
+    ne sme izgubiti vec pokriveni nivo ili sniziti dostignutu raznovrsnost
+    ispod praga; zamena se proverava zajedno sa novim izdanjem.
+    Kada nema nekoriscenih kandidata, pri deficitu dozvoljeno je ponovno
+    izdanje neaktivne porodice nakon 24 meseca od poslednjeg izdanja.
+    Samostalna skripta bez pokretanja aplikacije mora podrzati pregled i
+    jednokratnu primenu osvezavanja ukljucenih botova: SQLite backup pre
+    izmene, transakcija, isti plan zamena kao rucna akcija, dopuna ponude,
+    provera integriteta, ocuvanje ostalih podataka i trajni marker koji
+    sprecava ponavljanje. Rucne stavke, nauceni modeli, vojske, budzeti,
+    prodaja arhiviranih stavki i datum simulacije ostaju sacuvani.
+
+- id: REQ-SW-097
+  name: Rebalans domena, odbrane, gubitaka, prodora i vojnog poraza
+  status: In Review
+  refines: REQ-029
+  description: >
+    Novi obracun koristi glatku krivu A*A/(A+4*D), nula za A=0.
+    Kada protivnik ima vazdusna sredstva, pola avionskog ATK ide u AIR,
+    pola u GROUND; bez njih sav avionski ATK ide u GROUND. PVO ATK ide samo
+    u AIR uz vazdusne ciljeve. AIR DEF cine avioni, helikopteri i PVO;
+    GROUND DEF cine tenkovi, oklopna vozila, artiljerija, helikopteri i PVO.
+    Utvrdjenje 1.15 vazi samo za kopneni DEF strane na sopstvenoj teritoriji:
+    odbrana pri frontu >=0, napadac pri frontu <0. AIR nema utvrdjenje.
+    Oba domena zajednicki trose jednu granicu gubitaka, uz prioritet domena
+    sa manjim odnosom (vec izgubljeni HELTH + pola HELTH-a kandidata)
+    prema ostvarivom pritisku
+    (najvise fond ili HELTH legalnih ciljeva; helikopteri placaju dvostruko
+    u GROUND). Ako nijedan cilj ne staje u pocetni limit i jos nema gubitaka,
+    dozvoljeno je unistiti jedan dostupni cilj uz dovoljno poena i odmah stati;
+    izuzetak i efektivni limit se beleze u snapshot-u. Nema trajne neunistivosti
+    zbog limita i nema zavisnosti zbirnih gubitaka od organizacionog grupisanja.
+    Manevarska snaga M je zbir quantity*(ATK+DEF+HELTH)/3 prezivelih tenkova
+    i oklopnih vozila. PUSH=min(GROUND, M); bez M nema prodora. Relativna
+    prednost je (PUSH_A-PUSH_D)/max(PUSH_A,PUSH_D,1); ispod 5% nema pomeraja.
+    Tempo (battle-v3): pomeraj po tromesecnom krugu je zaokruzen
+    min(0.5 km2 * M_pobednika * min(1, abs(prednost)/0.5), 0.25 * dubina
+    operacije), bez vestackog minimuma 1. Pun tempo se postize pri prednosti
+    u prodoru 2:1; slabija prednost linearno umanjuje tempo. Velicina bitke
+    utice kroz velicinu prezivelih manevarskih snaga (vece snage, veci
+    pomeraj) i kroz dubinu operacije: za napadaca je to ciljna teritorija, za
+    odbranu zaledje. Dubina samo ogranicava pomeraj na cetvrtinu po krugu, pa
+    veci cilj ne ubrzava iste snage, a mala operacija ne moze biti zavrsena u
+    jednom krugu. Cilj i zaledje i dalje ogranicavaju krajnju poziciju.
+    Potpuno unistena ili potpuno povucena strana ne zadrzava svoj teritorijalni
+    dobitak: njen pozitivan dobitak se vraca na nulu, bez poklanjanja celog
+    cilja protivniku. Obostrano unistenje vraca front na nulu. GM izricita
+    korekcija fronta pri odobrenju moze promeniti ovo poravnanje i ostaje
+    evidentirana. Zahtev ne uvodi tacku 8 analize: prenos ostaje po REQ-SW-088.
+    Verzija novih pravila je deo tokena odobrenja i balance snapshot-a; vec
+    odigrani krugovi, bitke i korisnicka baza ne rekalkulisu se retroaktivno.
+    Krugovi battle-v2 i battle-v3 prikazuju se kao rebalansirani obracun
+    (v2 uz oznaku starog tempa); predlog izracunat po drugoj verziji ne moze
+    biti odobren.
+
+- id: REQ-SW-098
+  name: Pregledna stranica aktivne bitke
+  status: In Review
+  refines: REQ-028
+  description: >
+    Stranica bitke ima sazet zaglavni blok sa statusom, datumom i brojem
+    krugova i kartice Pregled, Jedinice, Krugovi i Gubici. Pregled prikazuje
+    front, odnos snaga i sazete kartice strana sa preostalom kolicinom,
+    gubicima i akcijama pojacanja/povlacenja. Detaljne kategorijske tabele i
+    spiskovi jedinica prikazuju se u kartici Jedinice. Zavrsetak bitke je
+    izdvojena akcija sa potvrdom i vidljivim uslovima. Navigacija radi
+    tastaturom, oznacava aktivnu karticu i ima povezan panel. Uski ekrani ne
+    dobijaju horizontalni preliv cele stranice; tabele imaju svoj skrol.
+    Prazno stanje i greske su jasni, zauzete akcije onemogucene, zavrsene bitke
+    ostaju za citanje. Objasnjenje fondova i prodora odgovara novim pravilima,
+    a istorijski krugovi zadrzavaju oznaku istorijskog obracuna.

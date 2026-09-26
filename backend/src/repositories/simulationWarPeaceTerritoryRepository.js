@@ -1,0 +1,107 @@
+import { run } from '../config/database.js';
+import { conflictError, validationError } from '../services/warErrors.js';
+import { resolveTerritorialActor } from './simulationBattleTerritorialActor.js';
+import { resolveConfederationMembersById } from './simulationConfederationWarRepository.js';
+import {
+  insertPeaceClause,
+  resolveBoundParticipant
+} from './simulationWarPeaceClauseSharedRepository.js';
+import {
+  buildRestorationPlan,
+  calculateWarTerritoryDelta,
+  ensureDonorAvailability,
+  loadStateRows,
+  recordTerritoryMovement
+} from './simulationWarPeaceTerritoryLedgerRepository.js';
+
+async function resolveClauseTerritorialActors(context, clause) {
+  const fromParticipant = resolveBoundParticipant(
+    context.participantRowById, context.signatoryIds, clause.fromParticipantId, 'Davalac teritorije'
+  );
+  const toParticipant = resolveBoundParticipant(
+    context.participantRowById, context.signatoryIds, clause.toParticipantId, 'Primalac teritorije'
+  );
+
+  if (Number(fromParticipant.id) === Number(toParticipant.id)) {
+    throw validationError('Davalac i primalac teritorije moraju biti razliciti.', 'invalid_territory_clause_actors');
+  }
+
+  const membersByConfederationId = await resolveConfederationMembersById(context.simulationId);
+  const common = {
+    simulationId: context.simulationId,
+    participantRows: context.participantRows,
+    membersByConfederationId
+  };
+  const fromState = await resolveTerritorialActor({
+    ...common, participantRow: fromParticipant,
+    territorialStateId: clause.fromTerritorialStateId, roleLabel: 'Davalac teritorije'
+  });
+  const toState = await resolveTerritorialActor({
+    ...common, participantRow: toParticipant,
+    territorialStateId: clause.toTerritorialStateId, roleLabel: 'Primalac teritorije'
+  });
+
+  if (fromState.stateId === toState.stateId) {
+    throw validationError(
+      'Izabrani teritorijalni nosioci davaoca i primaoca moraju biti razlicite drzave.',
+      'identical_territorial_actors'
+    );
+  }
+
+  return { fromParticipant, toParticipant, fromState, toState };
+}
+
+async function applyTerritoryTransferClause(context, clause, sequenceNumber) {
+  const actors = await resolveClauseTerritorialActors(context, clause);
+  const movement = {
+    fromStateId: actors.fromState.stateId,
+    toStateId: actors.toState.stateId,
+    amount: clause.amountKm2
+  };
+  const stateRowsById = await loadStateRows(context.simulationId, [movement.fromStateId, movement.toStateId]);
+
+  if (stateRowsById.size !== 2) {
+    throw conflictError('Teritorijalni nosilac vise nije dostupan.', 'peace_territorial_actor_missing');
+  }
+
+  await ensureDonorAvailability(context.simulationId, [movement], {
+    message: 'Davalac nema dovoljno nerezervisane teritorije za odredbu.',
+    code: 'peace_territory_unavailable'
+  });
+  const clauseId = await insertPeaceClause(context.simulationId, context.agreementId, sequenceNumber, {
+    type: clause.type,
+    fromParticipantId: Number(actors.fromParticipant.id),
+    toParticipantId: Number(actors.toParticipant.id),
+    fromStateName: actors.fromParticipant.state_name_snapshot,
+    toStateName: actors.toParticipant.state_name_snapshot,
+    amount: clause.amountKm2
+  });
+
+  await run('UPDATE simulation_states SET territories = territories - ? WHERE id = ?;', [movement.amount, movement.fromStateId]);
+  await run('UPDATE simulation_states SET territories = territories + ? WHERE id = ?;', [movement.amount, movement.toStateId]);
+  await recordTerritoryMovement(context, clauseId, 1, 'direct', movement, stateRowsById);
+}
+
+async function applyTerritoryRestorationClause(context, sequenceNumber) {
+  const deltaByStateId = await calculateWarTerritoryDelta(context.warId, context.agreementId);
+  const plan = buildRestorationPlan(deltaByStateId);
+  const stateIds = [...new Set(plan.flatMap((movement) => [movement.fromStateId, movement.toStateId]))];
+  const stateRowsById = await loadStateRows(context.simulationId, stateIds);
+
+  if (stateRowsById.size !== stateIds.length) {
+    throw conflictError('Drzava iz istorije teritorijalnih promena vise nije dostupna.', 'peace_restoration_state_missing');
+  }
+
+  await ensureDonorAvailability(context.simulationId, plan);
+  const clauseId = await insertPeaceClause(context.simulationId, context.agreementId, sequenceNumber, {
+    type: 'territory_restoration'
+  });
+
+  for (const [index, movement] of plan.entries()) {
+    await run('UPDATE simulation_states SET territories = territories - ? WHERE id = ?;', [movement.amount, movement.fromStateId]);
+    await run('UPDATE simulation_states SET territories = territories + ? WHERE id = ?;', [movement.amount, movement.toStateId]);
+    await recordTerritoryMovement(context, clauseId, index + 1, 'restoration', movement, stateRowsById);
+  }
+}
+
+export { applyTerritoryRestorationClause, applyTerritoryTransferClause };

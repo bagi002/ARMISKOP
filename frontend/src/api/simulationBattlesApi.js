@@ -26,6 +26,14 @@ async function addSimulationBattleReinforcements(simulationId, warId, battleId, 
   });
 }
 
+async function withdrawSimulationBattleUnits(simulationId, warId, battleId, payload) {
+  return requestWarApi(`${battlesPath(simulationId, warId)}/${battleId}/withdrawals`, {
+    method: 'POST',
+    body: payload,
+    fallbackMessage: 'Doslo je do greske prilikom povlacenja jedinica.'
+  });
+}
+
 async function concludeSimulationBattle(simulationId, warId, battleId, payload) {
   return requestWarApi(`${battlesPath(simulationId, warId)}/${battleId}/conclude`, {
     method: 'POST',
@@ -38,5 +46,6 @@ export {
   addSimulationBattleReinforcements,
   concludeSimulationBattle,
   createSimulationBattle,
-  fetchSimulationBattleDetail
+  fetchSimulationBattleDetail,
+  withdrawSimulationBattleUnits
 };

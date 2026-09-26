@@ -1,14 +1,12 @@
+import { resolveWeaponPrice } from './weaponPricingPolicy.js';
 import {
-  marketWeaponCategoryConstraints,
-  resolveWeaponPoints
+  marketWeaponCategoryConstraints
 } from './marketWeaponModel.js';
 import { marketBotFamiliesByCategory } from './marketBotCatalog/index.js';
+import { applyActiveWeaponHealthMultiplier } from './weaponHealthBalancePolicy.js';
+import { resolveVariantBaseStats } from './marketBotPowerPolicy.js';
 
 const marketBotCategoryKeys = Object.keys(marketBotFamiliesByCategory);
-
-function clamp(value, minimum, maximum) {
-  return Math.min(maximum, Math.max(minimum, value));
-}
 
 function resolveFamily(category, familyKey) {
   return marketBotFamiliesByCategory[category]?.find((family) => family.key === familyKey) ?? null;
@@ -62,10 +60,6 @@ function resolveNextVersionIndex(category, familyKey, currentVersionIndex, year)
   return nextVersionIndex;
 }
 
-function interpolateRange(range, factor) {
-  return Math.round(range.min + (range.max - range.min) * clamp(factor, 0.18, 0.97));
-}
-
 function createMarketBotWeapon(category, familyKey, versionIndex) {
   const constraints = marketWeaponCategoryConstraints[category];
   const family = resolveFamily(category, familyKey);
@@ -75,22 +69,21 @@ function createMarketBotWeapon(category, familyKey, versionIndex) {
     throw new Error('AI market bot je dobio nepodrzanu porodicu ili verziju naoruzanja.');
   }
 
-  const versionProgress = family.variants.length > 1 ? versionIndex / (family.variants.length - 1) : 0;
-  const baseFactor = 0.35 + versionProgress * 0.55;
-  const attack = interpolateRange(constraints.attack, baseFactor + Number(family.profile.attack ?? 0));
-  const defense = interpolateRange(constraints.defense, baseFactor + Number(family.profile.defense ?? 0));
-  const health = interpolateRange(constraints.health, baseFactor + Number(family.profile.health ?? 0));
-  const points = resolveWeaponPoints(attack, defense, health);
-  const pricePerPoint = clamp(constraints.pricePerPoint.target + (baseFactor - 0.6) * 8, 87, 103);
-  const targetPrice = Math.round(points * pricePerPoint);
+  const { attack, defense, health } = resolveVariantBaseStats(
+    constraints,
+    family.profile,
+    variant.year,
+    versionIndex
+  );
+  const finalHealth = applyActiveWeaponHealthMultiplier(health);
 
   return {
     name: variant.name,
     category,
     attack,
     defense,
-    health,
-    price: clamp(targetPrice, constraints.price.min, constraints.price.max),
+    health: finalHealth,
+    price: resolveWeaponPrice({ category, attack, defense, health: finalHealth }),
     soldCopies: 0,
     familyKey,
     versionIndex,

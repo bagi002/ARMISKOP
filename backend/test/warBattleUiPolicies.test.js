@@ -115,6 +115,7 @@ test('wizard trazi vodece aktere sa suprotnih strana', () => {
 
 test('serverski konflikt vraca korisnika na odgovarajuci korak wizarda', () => {
   assert.equal(resolveConflictStep('battle_cooldown_active'), 1);
+  assert.equal(resolveConflictStep('ceasefire_active'), 1);
   assert.equal(resolveConflictStep('target_territory_unavailable'), 2);
   assert.equal(resolveConflictStep('unit_already_engaged'), 3);
   assert.equal(resolveConflictStep('nepoznat_kod'), null);

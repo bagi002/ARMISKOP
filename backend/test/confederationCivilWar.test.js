@@ -64,6 +64,19 @@ function battlePayload(scenario, overrides = {}) {
   };
 }
 
+async function playTurnsUntilWarEnds(scenario, maxTurns = 6) {
+  for (let turn = 0; turn < maxTurns; turn += 1) {
+    await executeSimulationNextTurn(scenario.simulationId);
+    const detail = await getWarDetailRecord(scenario.simulationId, scenario.warId);
+
+    if (detail.war.status === 'completed') {
+      return detail;
+    }
+  }
+
+  return getWarDetailRecord(scenario.simulationId, scenario.warId);
+}
+
 test('konfederacija moze biti ucesnik rata protiv sopstvene clanice', async () => {
   const scenario = await buildFederationScenario();
   const detail = await getWarDetailRecord(scenario.simulationId, scenario.warId);
@@ -129,9 +142,7 @@ test('gradjanski rat prenosi teritoriju sa clanice na teritorijalnog nosioca kon
     battlePayload(scenario, { targetTerritory: 40, backlineTerritory: 40 })
   );
 
-  await executeSimulationNextTurn(scenario.simulationId);
-
-  const detail = await getWarDetailRecord(scenario.simulationId, scenario.warId);
+  const detail = await playTurnsUntilWarEnds(scenario);
   const [battle] = detail.completedBattles;
 
   assert.equal(battle.status, 'completed');
@@ -145,8 +156,9 @@ test('gradjanski rat prenosi teritoriju sa clanice na teritorijalnog nosioca kon
   assert.equal(Number(serbia.territories), 88346 + battle.territoryTransfer, 'osvojena teritorija ide nosiocu, ne konfederaciji');
   assert.equal(Number(slovenia.territories), 20261 - battle.territoryTransfer, 'clanica koja se otcepila gubi teritoriju');
   assert.equal(Number(federation.territories), 0, 'konfederacija i dalje nema sopstveni teritorijalni zapis');
-  assert.equal(detail.war.status, 'completed');
-  assert.equal(detail.war.completionReason, 'side_destroyed');
+  assert.equal(battle.completionReason, 'target_territory_taken');
+  assert.ok(battle.roundsPlayed > 1, 'granica gubitaka sprecava odluku bitke u jednom krugu');
+  assert.equal(detail.war.status, 'active', 'odbrana zadrzava rezerve pa rat nije zavrsen');
 });
 
 test('samo vojske direktno pod konfederacijom ulaze u njenu bitku', async () => {

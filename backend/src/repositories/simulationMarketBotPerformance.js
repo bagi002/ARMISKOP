@@ -1,3 +1,4 @@
+import { preservesOfferCoverage } from './simulationMarketBotOfferPolicy.js';
 import {
   MARKET_BOT_MAX_AGE_MONTHS,
   MARKET_BOT_REPLACEMENT_MIN_AGE_MONTHS,
@@ -86,6 +87,7 @@ function selectWeakestMarketWeapon(categoryWeapons, context, options = {}) {
     .filter((weapon) => (
       resolveMarketWeaponAgeMonths(weapon, context.year, context.month) >= minimumAgeMonths
       && candidatePredicate(weapon)
+      && preservesOfferCoverage(categoryWeapons, weapon, context.year, options.replacement)
     ))
     .sort(
       (left, right) =>
@@ -98,7 +100,7 @@ function selectWeakestMarketWeapon(categoryWeapons, context, options = {}) {
   return candidates[0] ?? null;
 }
 
-function selectUnderperformingMarketWeapon(categoryWeapons, context) {
+function selectUnderperformingMarketWeapon(categoryWeapons, context, options = {}) {
   if (categoryWeapons.length <= 1) {
     return null;
   }
@@ -106,6 +108,7 @@ function selectUnderperformingMarketWeapon(categoryWeapons, context) {
   const benchmark = resolveCategoryBenchmark(categoryWeapons);
 
   return selectWeakestMarketWeapon(categoryWeapons, context, {
+    replacement: options.replacement,
     minimumAgeMonths: MARKET_BOT_REPLACEMENT_MIN_AGE_MONTHS,
     candidatePredicate: (weapon) => isUnderperformingMarketWeapon(weapon, benchmark)
   });

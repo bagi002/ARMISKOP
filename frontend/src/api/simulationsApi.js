@@ -63,16 +63,6 @@ export async function fetchSimulationById(simulationId) {
   const response = await fetch(`${API_BASE_URL}/simulations/${simulationId}`);
   return parseApiResponse(response, 'Trazeni podaci simulacije nisu dostupni.');
 }
-export async function executeSimulationNextTurn(simulationId) {
-  const response = await fetch(`${API_BASE_URL}/simulations/${simulationId}/next-turn`, {
-    method: 'POST'
-  });
-
-  return parseApiResponse(response, 'Doslo je do greske prilikom izvrsavanja sledeceg poteza.', {
-    missingEndpointHint:
-      'Endpoint za sledeci potez nije dostupan (404). Proveri da li je backend restartovan na najnovijoj verziji.'
-  });
-}
 export async function createSimulationState(simulationId, payload) {
   const response = await fetch(`${API_BASE_URL}/simulations/${simulationId}/states`, {
     method: 'POST',
@@ -161,6 +151,16 @@ export async function updateSimulationMarketBot(simulationId, isEnabled) {
   return parseApiResponse(response, 'Doslo je do greske prilikom promene stanja AI market bota.', {
     missingEndpointHint:
       'Endpoint za AI market bot nije dostupan (404). Proveri da li je backend restartovan na najnovijoj verziji.'
+  });
+}
+export async function refreshSimulationMarketBot(simulationId) {
+  const response = await fetch(`${API_BASE_URL}/simulations/${simulationId}/market-bot/refresh`, {
+    method: 'POST'
+  });
+
+  return parseApiResponse(response, 'Doslo je do greske prilikom rebalansiranja ponude AI market bota.', {
+    missingEndpointHint:
+      'Endpoint za rebalansiranje ponude AI market bota nije dostupan (404). Proveri da li je backend restartovan na najnovijoj verziji.'
   });
 }
 export async function createSimulationArmy(simulationId, payload) {

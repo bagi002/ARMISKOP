@@ -38,8 +38,8 @@ function BattleReinforcementModal({ battle, side, forces, isSaving, errorMessage
     >
       <form className="simulation-form" onSubmit={handleSubmit}>
         <p className="war-modal-note">
-          Vec angazovane jedinice nisu dostupne. Pojacanje se angazuje celom trenutnom kolicinom i ostaje zakljucano do
-          zavrsetka bitke ili mirovnog sporazuma.
+          Vec angazovane jedinice nisu dostupne za drugu bitku. Pojacanje se angazuje celom trenutnom kolicinom i
+          ostaje rezervisano za ovu bitku, ali se njegovo naoruzanje i struktura mogu menjati tokom borbe.
         </p>
 
         <BattleForceSelectionTree

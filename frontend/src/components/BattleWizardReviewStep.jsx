@@ -84,8 +84,8 @@ function BattleWizardReviewStep({
           </li>
         </ul>
         <p className="muted-text">
-          Prvi borbeni krug izvrsava se pri sledecem potezu. Angazovane jedinice su zakljucane do zavrsetka bitke ili
-          mirovnog sporazuma.
+          Prvi borbeni krug izvrsava se pri sledecoj tromesecnoj obradi simulacije. Angazovane jedinice ostaju
+          rezervisane za ovu bitku, dok se njihovo naoruzanje i struktura mogu aktivno menjati tokom borbe.
         </p>
       </section>
 

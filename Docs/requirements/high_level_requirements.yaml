@@ -226,7 +226,7 @@
 
 - id: REQ-016
   name: Kreiranje novog naoruzanja
-  status: Finished
+  status: In Review
   description: >
     Na stranici za kreiranje novog naoruzanja, korisnik treba da moze da:
     - Unese naziv naoruzanja
@@ -239,14 +239,14 @@
 
 - id: REQ-017
   name: Modernizacija naoruzanja
-  status: Finished
+  status: In Review
   description: >
     Svako naoruzanje koje je vec  kupljeno u vojsku moze se modernizovati do 3 puta
     Svaka modernizacija povecava performanse naoruzanja za 20% a placa se po jedinici modernizacije i to 30% od originalne cijene naoruzanja
 
 - id : REQ-018
   name: Racunanje poena jedinica i drzava
-  status: Finished
+  status: In Review
   description: >
     Poeni vosjek se racunaju kao zbir poena svog naoruzanja u njoj
     Poeni naoruzanja se racunaju kao zbir ATK i DEF i HELTH podeljeno sa 3
@@ -404,3 +404,17 @@
     PVO ipak utice na avion , avion napda avion ali i tenk , helikoppter napda tenk ali ne avion ..
     kroz SW requ algoritam treba detaljno razraditi 
     Takodje drzava koja napravi vise ATK u zavisnosti koliko nadjaca drugu stranu zauzima neki proccenat teritorije protivnika
+
+
+- id: REQ-030
+  name: Mirovni sporazum
+  status: In Review
+  description: >
+    Mirovni sporazum je sporazum izmedju dve ili vise drzava koji zavrsava rat i bitke izmedju tih drzava
+      Sporazum moze biti delimicni i sveobuhvatni sporazum kao i privremeni prekid vatre
+      Kod privreenog prekida vatre strane se dogovaraju da nece napadati jedna drugu u narednih N meseci 
+      U tih N mjeseci strane nece moci da dodaju nove bitke u rat iako rat traje
+      Svaki mirovni sporazum treba da omoguci dodavanje odredjenih odredbi
+      Rat je doni oneke promjene  teritorije i odnosu na stanje pre rata to je moguce korigovati
+      moguce su novcane reparacije i to u novcu kroz formu klredita kao da jedna drzava vraca kredit koji nije dalal (reparacija)
+      NEka clanica prestaje biti clanica konfederacije ...

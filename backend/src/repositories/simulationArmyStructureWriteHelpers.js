@@ -1,3 +1,4 @@
+import { resolveWeaponPrice } from '../models/weaponPricingPolicy.js';
 import { all, run } from '../config/database.js';
 import {
   STACK_MERGE_DECIMAL_PLACES,
@@ -5,13 +6,13 @@ import {
 } from '../models/armyWeaponStackMergeModel.js';
 
 function normalizeStackMergeSignature(stackSignature) {
-  return {
+  const normalized = {
     ...stackSignature,
     attack: normalizeStackMergeNumber(stackSignature.attack),
     defense: normalizeStackMergeNumber(stackSignature.defense),
-    health: normalizeStackMergeNumber(stackSignature.health),
-    price: normalizeStackMergeNumber(stackSignature.price)
+    health: normalizeStackMergeNumber(stackSignature.health)
   };
+  return { ...normalized, price: resolveWeaponPrice(normalized) };
 }
 
 function resolveStackMergeSignature(stack) {
@@ -57,7 +58,7 @@ async function findMergeableWeaponStack(simulationId, armyId, groupId, stackSign
       stackSignature.attack,
       stackSignature.defense,
       stackSignature.health,
-      stackSignature.price,
+      normalizeStackMergeNumber(stackSignature.price),
       stackSignature.purchaseYear,
       stackSignature.modernizationLevel
     ]

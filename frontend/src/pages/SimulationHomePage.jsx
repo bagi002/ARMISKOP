@@ -1,9 +1,11 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import PageHero from '../components/PageHero';
 import SimulationSidebar from '../components/SimulationSidebar';
 import TopStatesPanel from '../components/TopStatesPanel';
-import { executeSimulationNextTurn, fetchSimulationById } from '../api/simulationsApi';
+import BattleRoundApprovalModal from '../components/BattleRoundApprovalModal';
+import { fetchSimulationById } from '../api/simulationsApi';
+import useNextTurnApproval from '../hooks/useNextTurnApproval';
 import { resolveCurrentMonthName, resolveCurrentYear } from '../utils/simulationDate';
 import { formatRoundedCurrency } from '../utils/displayNumber';
 
@@ -11,9 +13,9 @@ function SimulationHomePage() {
   const { simulationId } = useParams();
   const [simulation, setSimulation] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
-  const [isAdvancingTurn, setIsAdvancingTurn] = useState(false);
   const [error, setError] = useState('');
-  const [nextTurnError, setNextTurnError] = useState('');
+  const handleTurnAdvanced = useCallback((updatedSimulation) => setSimulation(updatedSimulation), []);
+  const nextTurn = useNextTurnApproval(simulationId, handleTurnAdvanced);
 
   useEffect(() => {
     let isActive = true;
@@ -77,20 +79,6 @@ function SimulationHomePage() {
   const currentMonthName = simulation ? resolveCurrentMonthName(simulation.currentMonth) : 'Januar';
   const currentYear = simulation ? resolveCurrentYear(simulation) : null;
 
-  async function handleExecuteNextTurn() {
-    setIsAdvancingTurn(true);
-    setNextTurnError('');
-
-    try {
-      const updatedSimulation = await executeSimulationNextTurn(simulationId);
-      setSimulation(updatedSimulation);
-    } catch (nextTurnRequestError) {
-      setNextTurnError(nextTurnRequestError.message);
-    } finally {
-      setIsAdvancingTurn(false);
-    }
-  }
-
   if (isLoading) {
     return (
       <section className="panel-card">
@@ -120,13 +108,30 @@ function SimulationHomePage() {
           title={simulation.name}
           description={`${currentMonthName} ${currentYear}.`}
           titleAction={
-            <button type="button" className="button primary next-turn-button" onClick={handleExecuteNextTurn} disabled={isAdvancingTurn}>
-              {isAdvancingTurn ? 'Obrada poteza...' : 'Sledeci potez'}
+            <button
+              type="button"
+              className="button primary next-turn-button"
+              onClick={nextTurn.startNextTurn}
+              disabled={nextTurn.isAdvancing}
+            >
+              {nextTurn.isAdvancing ? 'Obrada poteza...' : 'Sledeci potez'}
             </button>
           }
         />
 
-        {nextTurnError ? <p className="form-message error">{nextTurnError}</p> : null}
+        {nextTurn.error ? <p className="form-message error">{nextTurn.error}</p> : null}
+
+        {nextTurn.preview ? (
+          <BattleRoundApprovalModal
+            preview={nextTurn.preview}
+            draft={nextTurn.draft}
+            onDraftChange={nextTurn.setDraft}
+            approvalError={nextTurn.approvalError}
+            isBusy={nextTurn.isAdvancing}
+            onApprove={nextTurn.approve}
+            onClose={nextTurn.cancel}
+          />
+        ) : null}
 
         <section className="simulation-overview-grid">
           <article className="panel-card summary-panel">

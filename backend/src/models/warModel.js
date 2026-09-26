@@ -12,6 +12,20 @@ const participantExitReasonLabels = {
   side_destroyed: 'Potpuno unistenje strane'
 };
 
+const peaceScopeLabels = {
+  partial: 'Delimicni sporazum',
+  comprehensive: 'Sveobuhvatni sporazum',
+  ceasefire: 'Privremeni prekid vatre'
+};
+
+const peaceClauseLabels = {
+  general: 'Opsta odredba',
+  territory_transfer: 'Korekcija teritorije',
+  territory_restoration: 'Ponistavanje teritorijalnih promena',
+  reparation: 'Novcana reparacija',
+  confederation_withdrawal: 'Istupanje iz konfederacije'
+};
+
 function normalizeParticipantRow(row) {
   return {
     id: Number(row.id),
@@ -80,7 +94,53 @@ function normalizeWarRow(row, participantRows, currentTurnNumber) {
   };
 }
 
-function normalizePeaceAgreementRow(row, partyRows) {
+function normalizeTerritoryMovementRow(row) {
+  return {
+    id: Number(row.id),
+    kind: row.movement_kind,
+    sequenceNumber: Number(row.movement_sequence),
+    fromStateId: Number(row.from_state_id),
+    toStateId: Number(row.to_state_id),
+    fromStateName: row.from_state_name_snapshot,
+    toStateName: row.to_state_name_snapshot,
+    amountKm2: Number(row.amount)
+  };
+}
+
+function normalizePeaceClauseRow(row, territoryMovementRows = []) {
+  const amount = row.amount === null ? null : Number(row.amount);
+  const type = row.clause_kind ?? row.clause_type;
+
+  return {
+    id: Number(row.id),
+    sequenceNumber: Number(row.sequence_number),
+    type,
+    typeLabel: peaceClauseLabels[type] ?? type,
+    title: row.title ?? '',
+    description: row.description ?? '',
+    fromParticipantId: row.from_participant_id === null ? null : Number(row.from_participant_id),
+    toParticipantId: row.to_participant_id === null ? null : Number(row.to_participant_id),
+    fromStateName: row.from_state_name_snapshot ?? '',
+    toStateName: row.to_state_name_snapshot ?? '',
+    amount,
+    amountKm2: type === 'territory_transfer' ? amount : null,
+    totalAmount: type === 'reparation' ? amount : null,
+    installmentCount: row.installment_count === null ? null : Number(row.installment_count),
+    installmentAmount:
+      row.reparation_installment_amount === null ? null : Number(row.reparation_installment_amount),
+    remainingAmount: row.remaining_amount === null ? null : Number(row.remaining_amount),
+    paidInstallments: row.paid_installments === null ? null : Number(row.paid_installments),
+    status: row.reparation_status ?? null,
+    confederationParticipantId:
+      row.confederation_participant_id === null ? null : Number(row.confederation_participant_id),
+    confederationStateName: row.from_state_name_snapshot ?? '',
+    memberStateId: row.member_state_id === null ? null : Number(row.member_state_id),
+    memberStateName: row.member_state_name_snapshot ?? '',
+    territoryMovements: territoryMovementRows.map(normalizeTerritoryMovementRow)
+  };
+}
+
+function normalizePeaceAgreementRow(row, partyRows, clauseRows = [], territoryMovementsByClauseId = new Map()) {
   const parties = partyRows.map((party) => ({
     id: Number(party.id),
     participantId: Number(party.participant_id),
@@ -89,19 +149,31 @@ function normalizePeaceAgreementRow(row, partyRows) {
     role: party.role
   }));
 
+  const scope = row.agreement_type ?? row.scope;
+
   return {
     id: Number(row.id),
     warId: Number(row.war_id),
     name: row.name,
     description: row.description ?? '',
-    scope: row.scope,
-    scopeLabel: row.scope === 'comprehensive' ? 'Sveobuhvatni sporazum' : 'Delimicni sporazum',
+    scope,
+    scopeLabel: peaceScopeLabels[scope] ?? scope,
     signedTurnNumber: Number(row.signed_turn_number),
     signedYear: Number(row.signed_year),
     signedMonth: Number(row.signed_month),
+    ceasefireDurationMonths:
+      row.ceasefire_duration_months === null ? null : Number(row.ceasefire_duration_months),
+    ceasefireUntilTurnNumber:
+      row.ceasefire_until_turn_number === null ? null : Number(row.ceasefire_until_turn_number),
+    ceasefireUntilYear: row.ceasefire_until_year === null ? null : Number(row.ceasefire_until_year),
+    ceasefireUntilMonth: row.ceasefire_until_month === null ? null : Number(row.ceasefire_until_month),
     endedWar: Boolean(Number(row.ended_war ?? 0)),
     signatories: parties.filter((party) => party.role === 'signatory'),
     exitedParticipants: parties.filter((party) => party.role === 'exit'),
+    clauses: clauseRows.map((clause) => normalizePeaceClauseRow(
+      clause,
+      territoryMovementsByClauseId.get(Number(clause.id)) ?? []
+    )),
     createdAt: row.created_at
   };
 }

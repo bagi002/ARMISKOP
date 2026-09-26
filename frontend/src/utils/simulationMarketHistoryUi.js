@@ -6,7 +6,9 @@ const withdrawalReasonLabels = {
   ai_bot_stale: 'AI bot: zastarelo',
   ai_bot_balance: 'AI bot: balans',
   ai_bot_rotation: 'AI bot: osvezenje',
-  ai_bot_upgrade: 'AI bot: nova verzija'
+  ai_bot_upgrade: 'AI bot: nova verzija',
+  ai_bot_rebalance: 'AI bot: rebalans ponude',
+  ai_bot_market_performance: 'AI bot: slab trzisni ucinak'
 };
 
 function formatMarketInGameDate(year, month) {

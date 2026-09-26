@@ -65,7 +65,9 @@
 .market-withdrawal-badge.ai_bot_stale,
 .market-withdrawal-badge.ai_bot_balance,
 .market-withdrawal-badge.ai_bot_rotation,
-.market-withdrawal-badge.ai_bot_upgrade {
+.market-withdrawal-badge.ai_bot_upgrade,
+.market-withdrawal-badge.ai_bot_rebalance,
+.market-withdrawal-badge.ai_bot_market_performance {
   border-color: rgba(76, 160, 108, 0.72);
   background: rgba(31, 91, 56, 0.48);
 }
@@ -77,7 +79,18 @@
   line-height: 1.55;
 }
 
+.market-bot-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  justify-content: flex-end;
+}
+
 @media (max-width: 760px) {
+  .market-bot-actions {
+    flex-direction: column;
+  }
+
   .market-bot-heading {
     align-items: stretch;
     flex-direction: column;

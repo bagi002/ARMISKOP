@@ -2,6 +2,8 @@ import { all } from '../config/database.js';
 import { normalizeBattleRow, normalizeCasualtyRow, normalizeEngagementRow, normalizeRoundRow } from '../models/battleModel.js';
 import { normalizeWarRow } from '../models/warModel.js';
 import { buildSideForces } from './simulationBattleSideForcesModel.js';
+import { buildStrengthComparison } from '../combat/battleStrengthComparisonPolicy.js';
+import { resolveRoundCombatPoints } from '../combat/combatPointsPolicy.js';
 import {
   findBattleRow,
   findSimulationTimeline,
@@ -47,6 +49,26 @@ function indexSnapshotsByEngagementId(snapshotRows) {
   return snapshotsByEngagementId;
 }
 
+// Aktivna bitka poredi zive snage pred sledeci krug; zavrsena prikazuje odnos iz poslednjeg kruga.
+function resolveStrengthComparison(battleRow, attackerStacks, defenderStacks, rounds) {
+  if (battleRow.status === 'active') {
+    return buildStrengthComparison({
+      source: 'live',
+      points: resolveRoundCombatPoints(attackerStacks, defenderStacks, { frontPosition: Number(battleRow.front_position) }),
+      carriedDamage: {
+        attacker: { air: battleRow.attacker_air_carry, ground: battleRow.attacker_ground_carry },
+        defender: { air: battleRow.defender_air_carry, ground: battleRow.defender_ground_carry }
+      },
+      battle: { targetTerritory: Number(battleRow.target_territory), backlineTerritory: Number(battleRow.backline_territory), frontPosition: Number(battleRow.front_position) },
+      stacks: { attacker: attackerStacks, defender: defenderStacks }
+    });
+  }
+
+  const lastRound = rounds[rounds.length - 1];
+
+  return lastRound ? buildStrengthComparison({ source: 'last_round', points: lastRound }) : null;
+}
+
 async function findSimulationBattleDetail(simulationId, warId, battleId) {
   const simulation = await findSimulationTimeline(simulationId);
 
@@ -74,15 +96,20 @@ async function findSimulationBattleDetail(simulationId, warId, battleId) {
   const casualties = casualtyRows.map(normalizeCasualtyRow);
   const attackerStacks = liveStacks.filter((stack) => stack.side === 'attacker');
   const defenderStacks = liveStacks.filter((stack) => stack.side === 'defender');
-  const sideContext = { engagements, liveStacks, snapshotsByEngagementId, casualties };
+  const sideContext = { frontPosition: Number(battleRow.front_position), engagements, liveStacks, snapshotsByEngagementId, casualties };
+  const rounds = roundRows.map(normalizeRoundRow);
 
   return {
     simulation,
     war: normalizeWarRow(warRow, participantRows, simulation.turnNumber),
-    battle: normalizeBattleRow(battleRow),
+    battle: {
+      ...normalizeBattleRow(battleRow),
+      unContingentSide: engagements.find((engagement) => engagement.isUnContingent)?.side ?? null
+    },
     attacker: buildSideForces({ ...sideContext, sideKey: 'attacker', opponentStacks: defenderStacks }),
     defender: buildSideForces({ ...sideContext, sideKey: 'defender', opponentStacks: attackerStacks }),
-    rounds: roundRows.map(normalizeRoundRow),
+    strengthComparison: resolveStrengthComparison(battleRow, attackerStacks, defenderStacks, rounds),
+    rounds,
     casualties
   };
 }

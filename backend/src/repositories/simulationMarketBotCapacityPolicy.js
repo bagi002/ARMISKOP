@@ -13,11 +13,12 @@ function planCategoryCapacity(categoryWeapons, context, options = {}) {
     || options.preferredWeaponId === undefined
     ? null
     : selectWeakestMarketWeapon(categoryWeapons, context, {
+      replacement: options.replacement,
       minimumAgeMonths: MARKET_BOT_REPLACEMENT_MIN_AGE_MONTHS,
       candidatePredicate: (weapon) => weapon.id === options.preferredWeaponId
     });
   const withdrawalCandidate = preferredCandidate
-    ?? selectUnderperformingMarketWeapon(categoryWeapons, context);
+    ?? selectUnderperformingMarketWeapon(categoryWeapons, context, options);
 
   return {
     canInsert: Boolean(withdrawalCandidate),

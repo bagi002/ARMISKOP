@@ -5,6 +5,11 @@ import { findSimulationWarDetail } from '../repositories/simulationWarDetailRead
 import { listSimulationWars } from '../repositories/simulationWarReadRepository.js';
 import { notFoundError, validationError } from './warErrors.js';
 import {
+  normalizeCeasefireDurationMonths,
+  normalizePeaceAgreementType,
+  normalizePeaceClauses
+} from './simulationWarPeaceValidation.js';
+import {
   ensureObjectPayload,
   normalizeIdList,
   normalizeOptionalText,
@@ -65,17 +70,20 @@ function normalizeParticipantPayload(payloadValue) {
 
 function normalizePeacePayload(payloadValue) {
   const payload = ensureObjectPayload(payloadValue);
-  const scope = payload.scope === 'comprehensive' ? 'comprehensive' : 'partial';
+  const scope = normalizePeaceAgreementType(payload.type ?? payload.scope);
 
   return {
     name: normalizeRequiredText(payload.name, 'Naziv sporazuma', 120),
     description: normalizeOptionalText(payload.description, 'Opis sporazuma', 1000),
     scope,
-    signatoryParticipantIds: normalizeIdList(payload.signatoryParticipantIds, 'Potpisnici', { allowEmpty: true }),
+    signatoryParticipantIds: normalizeIdList(payload.signatoryParticipantIds, 'Potpisnici'),
     exitingParticipantIds:
-      scope === 'comprehensive'
+      scope === 'comprehensive' || scope === 'ceasefire'
         ? []
         : normalizeIdList(payload.exitingParticipantIds, 'Ucesnici koji izlaze iz rata'),
+    ceasefireDurationMonths:
+      scope === 'ceasefire' ? normalizeCeasefireDurationMonths(payload.ceasefireDurationMonths) : null,
+    clauses: normalizePeaceClauses(payload.clauses),
     expectedVersion: parseOptionalPositiveInteger(payload.expectedVersion, 'Verzija rata')
   };
 }

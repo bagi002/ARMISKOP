@@ -23,6 +23,7 @@ function SimulationMarketView({
   withdrawError,
   withdrawMessage,
   isUpdatingMarketBot,
+  isRefreshingMarketBot,
   marketBotError,
   marketBotMessage,
   onSearchChange,
@@ -32,6 +33,7 @@ function SimulationMarketView({
   onCloseCreate,
   onCreateSubmit,
   onMarketBotToggle,
+  onMarketBotRefresh,
   onWithdraw
 }) {
   return (
@@ -52,9 +54,11 @@ function SimulationMarketView({
         <SimulationMarketBotPanel
           marketBot={simulation.marketBot}
           isUpdating={isUpdatingMarketBot}
+          isRefreshing={isRefreshingMarketBot}
           errorMessage={marketBotError}
           successMessage={marketBotMessage}
           onToggle={onMarketBotToggle}
+          onRefresh={onMarketBotRefresh}
         />
 
         <section className="panel-card market-overview-card">
@@ -107,6 +111,7 @@ function SimulationMarketView({
       </div>
 
       <MarketWeaponModal
+        simulationId={simulationId}
         isOpen={isCreateModalOpen}
         initialDraft={createEmptyMarketWeaponDraft()}
         isSaving={isSaving}

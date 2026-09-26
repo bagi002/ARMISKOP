@@ -1,8 +1,7 @@
+import { resolveWeaponPrice } from '../models/weaponPricingPolicy.js';
 import {
   marketWeaponCategoryConstraints,
-  resolveCategoryConstraints,
-  resolvePricePerPoint,
-  resolveWeaponPoints
+  resolveCategoryConstraints
 } from '../models/marketWeaponModel.js';
 import { createSimulationMarketWeapon, withdrawSimulationMarketWeapon } from '../repositories/simulationMarketRepository.js';
 
@@ -38,23 +37,6 @@ function validateCategoryRange(value, range, fieldLabel, categoryLabel) {
   }
 }
 
-function validateCategoryPricePerPoint(attack, defense, health, price, categoryConstraints) {
-  const points = resolveWeaponPoints(attack, defense, health);
-  const pricePerPoint = resolvePricePerPoint(price, points);
-  const ratioRange = categoryConstraints.pricePerPoint;
-
-  if (!ratioRange) {
-    return;
-  }
-
-  if (pricePerPoint < ratioRange.min || pricePerPoint > ratioRange.max) {
-    const roundedRatio = Number(pricePerPoint.toFixed(2));
-    throw new Error(
-      `CENA po poenu za kategoriju "${categoryConstraints.label}" mora biti u opsegu ${ratioRange.min}-${ratioRange.max} EUR/poen (trenutno: ${roundedRatio} EUR/poen).`
-    );
-  }
-}
-
 function normalizeWeaponPayload(payload) {
   if (!payload || typeof payload !== 'object') {
     throw new Error('Podaci naoruzanja su neispravni.');
@@ -84,13 +66,11 @@ function normalizeWeaponPayload(payload) {
   const attack = resolvePositiveNumber(payload, ['attack', 'atk'], 'ATK');
   const defense = resolvePositiveNumber(payload, ['defense', 'def'], 'DEF');
   const health = resolvePositiveNumber(payload, ['health', 'helth'], 'HELTH');
-  const price = resolvePositiveNumber(payload, ['price', 'cena'], 'CENA');
+  const price = resolveWeaponPrice({ category, attack, defense, health });
 
   validateCategoryRange(attack, categoryConstraints.attack, 'ATK', categoryConstraints.label);
   validateCategoryRange(defense, categoryConstraints.defense, 'DEF', categoryConstraints.label);
   validateCategoryRange(health, categoryConstraints.health, 'HELTH', categoryConstraints.label);
-  validateCategoryRange(price, categoryConstraints.price, 'CENA', categoryConstraints.label);
-  validateCategoryPricePerPoint(attack, defense, health, price, categoryConstraints);
 
   return {
     name: normalizedName,
@@ -115,4 +95,9 @@ async function withdrawSimulationMarketWeaponRecord(simulationIdValue, marketWea
   return withdrawSimulationMarketWeapon(simulationId, marketWeaponId, 'manual');
 }
 
-export { createSimulationMarketWeaponRecord, withdrawSimulationMarketWeaponRecord };
+function previewMarketWeaponPrice(payload) {
+  const { price } = normalizeWeaponPayload({ ...payload, name: 'Procena' });
+  return { price };
+}
+
+export { createSimulationMarketWeaponRecord, previewMarketWeaponPrice, withdrawSimulationMarketWeaponRecord };

@@ -72,10 +72,31 @@ function resolveWarCompletionAfterExits({ activeSideACount, activeSideBCount }) 
   return null;
 }
 
+function resolveCeasefireEnd(simulation, durationMonths) {
+  const absoluteMonth = Number(simulation.currentYear) * 12 + (Number(simulation.currentMonth) - 1) + durationMonths;
+
+  return {
+    turnNumber: Number(simulation.turnNumber) + durationMonths / 3,
+    year: Math.floor(absoluteMonth / 12),
+    month: (absoluteMonth % 12) + 1
+  };
+}
+
+function resolveActiveCeasefire(agreements, currentTurnNumber) {
+  return agreements
+    .filter(
+      (agreement) =>
+        agreement.scope === 'ceasefire' && Number(agreement.ceasefireUntilTurnNumber) > Number(currentTurnNumber)
+    )
+    .sort((left, right) => right.ceasefireUntilTurnNumber - left.ceasefireUntilTurnNumber)[0] ?? null;
+}
+
 export {
   BATTLE_COOLDOWN_TURNS,
   normalizeFrontForSideA,
+  resolveActiveCeasefire,
   resolveBattleCooldown,
+  resolveCeasefireEnd,
   resolveSideDestruction,
   resolveWarCompletionAfterExits,
   resolveWarDurationMonths,

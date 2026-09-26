@@ -1,6 +1,12 @@
 import { allocateSideCasualties } from './casualtyAllocator.js';
+import { canonicalizeCombatNumber } from './combatCategories.js';
+import {
+  normalizeCarriedDamage,
+  resolveCarriedDamageAfterRound,
+  COMBAT_RULESET_VERSION
+} from './combatBalancePolicy.js';
 import { resolveRoundCombatPoints } from './combatPointsPolicy.js';
-import { canOccupyTerritory, clampFrontPosition, resolveFrontShift } from './territoryPolicy.js';
+import { canOccupyTerritory, clampFrontPosition, resolveFrontShift, resolveManeuverStrength, resolveManeuverPush, normalizeDefeatedFront } from './territoryPolicy.js';
 
 function resolveAutomaticCompletion({ frontPosition, battle, attackerWiped, defenderWiped }) {
   if (attackerWiped && defenderWiped) {
@@ -27,26 +33,34 @@ function resolveAutomaticCompletion({ frontPosition, battle, attackerWiped, defe
 }
 
 function resolveBattleRound({ battle, attackerStacks, defenderStacks }) {
-  const points = resolveRoundCombatPoints(attackerStacks, defenderStacks);
+  const points = resolveRoundCombatPoints(attackerStacks, defenderStacks, battle);
+  const carryIn = normalizeCarriedDamage(battle.carriedDamage);
   const defenderLosses = allocateSideCasualties(defenderStacks, {
-    airPoints: points.attacker.airPoints,
-    groundPoints: points.attacker.groundPoints
+    airPoints: canonicalizeCombatNumber(points.attacker.airPoints + carryIn.attacker.air),
+    groundPoints: canonicalizeCombatNumber(points.attacker.groundPoints + carryIn.attacker.ground)
   });
   const attackerLosses = allocateSideCasualties(attackerStacks, {
-    airPoints: points.defender.airPoints,
-    groundPoints: points.defender.groundPoints
+    airPoints: canonicalizeCombatNumber(points.defender.airPoints + carryIn.defender.air),
+    groundPoints: canonicalizeCombatNumber(points.defender.groundPoints + carryIn.defender.ground)
   });
+  const carryOut = {
+    attacker: resolveCarriedDamageAfterRound(defenderLosses),
+    defender: resolveCarriedDamageAfterRound(attackerLosses)
+  };
 
   const { relativeAdvantage, shift } = resolveFrontShift({
-    attackerGroundPoints: points.attacker.groundPoints,
-    defenderGroundPoints: points.defender.groundPoints,
+    attackerPushPoints: resolveManeuverPush(points.attacker.groundPoints, attackerLosses.survivingStacks),
+    defenderPushPoints: resolveManeuverPush(points.defender.groundPoints, defenderLosses.survivingStacks),
+    attackerManeuverStrength: resolveManeuverStrength(attackerLosses.survivingStacks),
+    defenderManeuverStrength: resolveManeuverStrength(defenderLosses.survivingStacks),
     targetTerritory: battle.targetTerritory,
+    backlineTerritory: battle.backlineTerritory,
     attackerCanOccupy: canOccupyTerritory(attackerLosses.survivingStacks),
     defenderCanOccupy: canOccupyTerritory(defenderLosses.survivingStacks)
   });
 
   const frontPositionBefore = battle.frontPosition;
-  const frontPositionAfter = clampFrontPosition(
+  let frontPositionAfter = clampFrontPosition(
     frontPositionBefore + shift,
     battle.targetTerritory,
     battle.backlineTerritory
@@ -54,6 +68,8 @@ function resolveBattleRound({ battle, attackerStacks, defenderStacks }) {
   const attackerWiped = attackerLosses.survivingStacks.length === 0;
   const defenderWiped = defenderLosses.survivingStacks.length === 0;
 
+  const completionReason = resolveAutomaticCompletion({ frontPosition: frontPositionAfter, battle, attackerWiped, defenderWiped });
+  frontPositionAfter = normalizeDefeatedFront(frontPositionAfter, completionReason);
   return {
     attacker: {
       combatPoints: points.attacker,
@@ -67,17 +83,27 @@ function resolveBattleRound({ battle, attackerStacks, defenderStacks }) {
       survivingStacks: defenderLosses.survivingStacks,
       wiped: defenderWiped
     },
+    balance: {
+      rulesetVersion: COMBAT_RULESET_VERSION,
+      attackerNominalHealthLossCap: attackerLosses.nominalHealthLossCap,
+      defenderNominalHealthLossCap: defenderLosses.nominalHealthLossCap,
+      attackerCapException: attackerLosses.healthLossCapException,
+      defenderCapException: defenderLosses.healthLossCapException,
+      push: {
+        attacker: resolveManeuverPush(points.attacker.groundPoints, attackerLosses.survivingStacks),
+        defender: resolveManeuverPush(points.defender.groundPoints, defenderLosses.survivingStacks)
+      },
+      carryIn,
+      carryOut,
+      attackerHealthLossCap: attackerLosses.healthLossCap,
+      defenderHealthLossCap: defenderLosses.healthLossCap
+    },
     relativeAdvantage,
-    frontShift: shift,
+    frontShift: frontPositionAfter - frontPositionBefore,
     frontPositionBefore,
     frontPositionAfter,
-    completionReason: resolveAutomaticCompletion({
-      frontPosition: frontPositionAfter,
-      battle,
-      attackerWiped,
-      defenderWiped
-    })
+    completionReason
   };
 }
 
-export { resolveBattleRound };
+export { resolveAutomaticCompletion, resolveBattleRound };

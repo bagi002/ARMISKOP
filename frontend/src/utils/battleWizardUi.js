@@ -1,5 +1,6 @@
 import { summarizeSelection, validateSelection } from './battleForceSelectionUi.js';
 import { resolveParticipantById, resolveSideForcesForParticipant } from './battleParticipantUi.js';
+import { resolveConflictStep } from './battleWizardConflictUi.js';
 import {
   requiresTerritorialActor,
   resolveOpposingStateIds,
@@ -126,16 +127,22 @@ function validateTerritoryStep(draft, availabilityByStateId, sides) {
 function validateForcesStep(draft, sides, forces) {
   const attackerForces = resolveSideForcesForParticipant(sides, forces, draft.attackerParticipantId);
   const defenderForces = resolveSideForcesForParticipant(sides, forces, draft.defenderParticipantId);
-  const attackerError = validateSelection(summarizeSelection(draft.attackerGroupIds, attackerForces));
+  const attackerSummary = summarizeSelection(draft.attackerGroupIds, attackerForces);
+  const defenderSummary = summarizeSelection(draft.defenderGroupIds, defenderForces);
+  const attackerError = validateSelection(attackerSummary);
 
   if (attackerError) {
     return `Napadacka strana: ${attackerError}`;
   }
 
-  const defenderError = validateSelection(summarizeSelection(draft.defenderGroupIds, defenderForces));
+  const defenderError = validateSelection(defenderSummary);
 
   if (defenderError) {
     return `Odbrambena strana: ${defenderError}`;
+  }
+
+  if (attackerSummary.unUnitCount > 0 && defenderSummary.unUnitCount > 0) {
+    return 'UN jedinice u jednoj bitci mogu podrzati samo jednu stranu.';
   }
 
   return '';
@@ -155,35 +162,6 @@ function validateBattleStep(stepNumber, draft, context) {
   }
 
   return '';
-}
-
-const conflictStepByCode = {
-  battle_cooldown_active: 1,
-  leading_actor_not_participant: 1,
-  leading_actor_not_active: 1,
-  leading_actor_not_state: 1,
-  territorial_actor_required: 1,
-  territorial_actor_not_member: 1,
-  territorial_actor_is_enemy: 1,
-  territorial_actor_not_state: 1,
-  territorial_actors_equal: 1,
-  confederation_without_members: 1,
-  leading_actors_same_side: 1,
-  leading_actors_equal: 1,
-  target_exceeds_backline: 2,
-  target_territory_unavailable: 2,
-  backline_territory_unavailable: 2,
-  state_not_found: 2,
-  group_not_on_side: 3,
-  overlapping_group_selection: 3,
-  no_units_selected: 3,
-  empty_units_selected: 3,
-  unit_already_engaged: 3,
-  missing_ground_component: 3
-};
-
-function resolveConflictStep(code) {
-  return conflictStepByCode[code] ?? null;
 }
 
 export {

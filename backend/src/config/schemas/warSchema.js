@@ -90,7 +90,7 @@ async function ensureWarSchema(run, all) {
   await ensureWarTables(run);
   await ensureWarColumns(run, all);
   await ensureWarIndexes(run);
-  await ensurePeaceAgreementSchema(run);
+  await ensurePeaceAgreementSchema(run, all);
   await ensureBattleSchema(run, all);
 }
 

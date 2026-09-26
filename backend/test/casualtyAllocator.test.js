@@ -1,6 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { allocateSideCasualties } from '../src/combat/casualtyAllocator.js';
+import { allocateSideCasualties as allocateWithRoundCap } from '../src/combat/casualtyAllocator.js';
+
+// Testovi reda unistenja proveravaju algoritam bez granice gubitaka po krugu; granica ima zasebne testove.
+function allocateSideCasualties(targetStacks, funds) {
+  return allocateWithRoundCap(targetStacks, { healthLossCap: Number.POSITIVE_INFINITY, ...funds });
+}
 
 let nextStackId = 1;
 
@@ -33,7 +38,7 @@ function totalLostByCategory(result, category) {
     .reduce((total, casualty) => total + casualty.lostQuantity, 0);
 }
 
-test('vazdusni fond postuje strogi red prioriteta avion, helikopter, PVO, kopno', () => {
+test('vazdusni fond pogadja samo avione i helikoptere po kvalitetu', () => {
   const targetStacks = [
     createStack({ groupId: 1, category: 'aircraft', health: 100, quantity: 1 }),
     createStack({ groupId: 1, category: 'helicopters', health: 50, quantity: 1 }),
@@ -45,9 +50,9 @@ test('vazdusni fond postuje strogi red prioriteta avion, helikopter, PVO, kopno'
 
   assert.deepEqual(
     result.destructionLog.map((entry) => entry.category),
-    ['aircraft', 'helicopters', 'pvo', 'tanks']
+    ['helicopters', 'aircraft']
   );
-  assert.equal(result.airPointsExpired, 0);
+  assert.equal(result.airPointsExpired, 70);
 });
 
 test('vazdusni obracun se zaustavlja umesto da preskoci preziveli visi prioritet', () => {
@@ -62,7 +67,7 @@ test('vazdusni obracun se zaustavlja umesto da preskoci preziveli visi prioritet
   assert.equal(result.airPointsExpired, 150);
 });
 
-test('kopneni fond ne moze unistiti avion ni PVO', () => {
+test('kopneni fond unistava PVO ali nikada avion', () => {
   const targetStacks = [
     createStack({ groupId: 1, category: 'aircraft', health: 10, quantity: 2 }),
     createStack({ groupId: 1, category: 'pvo', health: 10, quantity: 2 }),
@@ -72,7 +77,7 @@ test('kopneni fond ne moze unistiti avion ni PVO', () => {
   const result = allocateSideCasualties(targetStacks, { airPoints: 0, groundPoints: 1000 });
 
   assert.equal(totalLostByCategory(result, 'aircraft'), 0);
-  assert.equal(totalLostByCategory(result, 'pvo'), 0);
+  assert.equal(totalLostByCategory(result, 'pvo'), 2);
   assert.equal(totalLostByCategory(result, 'helicopters'), 1);
 });
 
@@ -115,21 +120,21 @@ test('poeni koji ne mogu platiti nijedan dozvoljeni cilj isticu bez parcijalnog 
   assert.equal(result.groundPointsSpent, 200);
 });
 
-test('AIR se primenjuje pre GROUND-a i isti primerak se ne gubi dva puta', () => {
-  const targetStacks = [createStack({ groupId: 1, category: 'tanks', health: 25, quantity: 4 })];
+test('AIR i GROUND dele ciljeve bez dvostrukog gubitka helikoptera', () => {
+  const targetStacks = [createStack({ groupId: 1, category: 'helicopters', health: 25, quantity: 4 })];
 
   const result = allocateSideCasualties(targetStacks, { airPoints: 50, groundPoints: 50 });
   const totalLost = result.casualties.reduce((total, casualty) => total + casualty.lostQuantity, 0);
 
-  assert.equal(totalLost, 4);
-  assert.equal(result.survivingStacks.length, 0);
+  assert.equal(totalLost, 3);
+  assert.equal(result.survivingStacks[0].quantity, 1);
   assert.deepEqual(
     result.casualties.map((casualty) => casualty.domain),
     ['air', 'ground']
   );
 });
 
-test('preostali zajednicki AIR fond nastavlja ka nizim prioritetima posle unistenja svih aviona', () => {
+test('AIR moze unistiti oba tipa vazdusnih ciljeva bez prenosa na kopno', () => {
   const targetStacks = [
     createStack({ groupId: 1, category: 'aircraft', health: 30, quantity: 1 }),
     createStack({ groupId: 1, category: 'helicopters', health: 20, quantity: 2 })

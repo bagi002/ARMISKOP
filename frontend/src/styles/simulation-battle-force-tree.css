@@ -127,3 +127,14 @@
   font-size: 0.74rem;
   padding-left: 1.6rem;
 }
+
+.force-tree-participant.un-contingent {
+  border-left: 3px solid rgba(98, 150, 196, 0.7);
+  padding-left: 0.6rem;
+}
+
+.force-tree-un-note {
+  margin: 0 0 0.4rem;
+  color: #b9d4ec;
+  font-size: 0.78rem;
+}

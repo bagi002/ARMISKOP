@@ -32,6 +32,10 @@ participant "Battle Details Page" as BattleDetailsPage
 participant "Simulations API Client" as ApiClient
 participant "Backend API" as Backend
 participant "Simulation Service" as SimulationService
+participant "Simulation Next Turn Service" as NextTurnService
+participant "Battle Round Approval Modal" as BattleRoundApprovalModal
+participant "Battle Round Preview Repository" as BattleRoundPreviewRepository
+participant "Battle Round Adjustment Policy" as BattleRoundAdjustmentPolicy
 participant "Simulation Repository" as SimulationRepository
 participant "Simulation Turn Repository" as TurnRepository
 participant "Simulation Turn Mutations Repository" as TurnMutationsRepository
@@ -54,8 +58,13 @@ participant "Simulation Market Bot Performance" as MarketBotPerformance
 participant "Simulation Market Bot Diversity Policy" as MarketBotDiversityPolicy
 participant "Market Bot Learning Repository" as MarketBotLearningRepository
 participant "Market Bot Weapon Repository" as MarketBotWeaponRepository
+participant "Simulation Market Bot Context" as MarketBotContext
+participant "Simulation Market Bot Refresh Repository" as MarketBotRefreshRepository
+participant "Simulation Market Bot Refresh Planner" as MarketBotRefreshPlanner
 participant "Market Bot Catalog Registry" as MarketBotCatalog
+participant "Market Bot Power Policy" as MarketBotPowerPolicy
 participant "Market Bot Learning Model" as MarketBotLearningModel
+participant "Weapon HELTH Balance Policy" as WeaponHealthBalancePolicy
 participant "Simulation UN Service" as UnService
 participant "Simulation UN Read Repository" as UnReadRepository
 participant "Simulation UN Compliance Repository" as UnComplianceRepository
@@ -72,20 +81,29 @@ participant "Battle Read Repository" as BattleReadRepository
 participant "War Repository" as WarRepository
 participant "War Participant Repository" as WarParticipantRepository
 participant "Peace Agreement Repository" as PeaceAgreementRepository
+participant "Peace Clause Repository" as PeaceClauseRepository
+participant "Peace Territory Repository" as PeaceTerritoryRepository
+participant "War Ceasefire Repository" as WarCeasefireRepository
+participant "Peace Reparation Turn Repository" as PeaceReparationTurnRepository
 participant "Battle Repository" as BattleRepository
 participant "Battle Territorial Actor" as BattleTerritorialActor
 participant "Confederation War Repository" as ConfederationWarRepository
 participant "Battle Engagement Repository" as BattleEngagementRepository
+participant "Battle Withdrawal Repository" as BattleWithdrawalRepository
 participant "Battle Turn Repository" as BattleTurnRepository
 participant "Combat Resolver" as CombatResolver
 participant "Battle Domain Score Policy" as BattleDomainScorePolicy
 participant "Casualty Allocator" as CasualtyAllocator
+participant "Combat Balance Policy" as CombatBalancePolicy
+participant "Battle UN Contingent Repository" as BattleUnContingentRepository
 participant "Territory Front Policy" as TerritoryFrontPolicy
 participant "Battle Conclusion Repository" as BattleConclusionRepository
 participant "Battle Settlement Repository" as BattleSettlementRepository
 participant "Battle Lock Repository" as BattleLockRepository
 participant "War Lifecycle Policy" as WarLifecyclePolicy
 participant "SQLite DB" as DB
+participant "Weapon Health + Battle 12 Migration CLI" as DataMigration
+participant "SQLite Backup" as MigrationBackup
 
 User -> Router: Otvara /
 Router -> HomePage: Render pocetne stranice
@@ -149,27 +167,56 @@ ApiClient --> SimulationPage: Rezultat
 SimulationPage --> User: Levi meni simulacije + top pregled + "Sledeci potez"
 
 User -> SimulationPage: Klik na "Sledeci potez"
-SimulationPage -> ApiClient: executeSimulationNextTurn(id)
+SimulationPage -> ApiClient: fetchNextTurnBattlePreview(id)
+ApiClient -> Backend: GET /api/simulations/{id}/next-turn/battle-preview
+Backend -> NextTurnService: getNextTurnBattlePreviewRecord(simulationId)
+NextTurnService -> BattleRoundPreviewRepository: listNextTurnBattleProposals(simulationId, currentTurn+1)
+BattleRoundPreviewRepository -> DB: SELECT aktivnih nezamrznutih bitaka + zivih angazovanih stackova (bez upisa)
+BattleRoundPreviewRepository -> CombatResolver: Isti obracun kruga kao pri izvrsenju
+BattleRoundPreviewRepository -> BattleRoundPreviewRepository: buildStrengthComparison: ATK/DEF/HELTH i fondovi po domenu pred krug
+BattleRoundPreviewRepository --> NextTurnService: Predlog po bitci: snaga pred krug, gubici po stacku, front, zavrsetak, snapshotToken
+NextTurnService --> ApiClient: 200 OK + predlozi
+alt Nema bitaka za obradu
+  SimulationPage -> ApiClient: executeSimulationNextTurn(id, {})
+else Postoje bitke
+  SimulationPage -> BattleRoundApprovalModal: Otvori "Obracun bitaka" sa predlozima (sklopive bitke, gubici po kategorijama)
+  User -> BattleRoundApprovalModal: Koriguje gubitke kategorija i pomeraj fronta dugmadima -10% / +10%, ili vraca predlog
+  BattleRoundApprovalModal -> BattleRoundApprovalModal: Procenat kategorije -> zbirni gubitak -> raspodela na stackove proporcionalno predlogu
+  BattleRoundApprovalModal --> User: Zivi pregled gubitaka, pomeraja i zavrsetka bitke
+  User -> BattleRoundApprovalModal: "Odobri obracun i izvrsi potez"
+  BattleRoundApprovalModal -> ApiClient: executeSimulationNextTurn(id, battleRounds)
+end
 ApiClient -> Backend: POST /api/simulations/{id}/next-turn
-Backend -> SimulationService: executeSimulationNextTurnRecord(simulationId)
-SimulationService -> TurnRepository: executeSimulationNextTurn(simulationId)
+Backend -> NextTurnService: executeSimulationNextTurnRecord(simulationId, payload)
+NextTurnService -> NextTurnService: Bez battleRounds a postoje bitke -> 409 battle_round_approval_required
+NextTurnService -> TurnRepository: executeSimulationNextTurn(simulationId, battleApprovals)
 TurnRepository -> DB: BEGIN transakcije poteza
-TurnRepository -> BattleTurnRepository: resolveActiveBattles(simulationId, currentTurn+1)
+TurnRepository -> BattleTurnRepository: resolveActiveBattles(simulationId, currentTurn+1, battleApprovals)
 BattleTurnRepository -> DB: SELECT aktivnih bitaka ORDER BY id + provera UNIQUE(battle_id, resolved_turn)
+BattleTurnRepository -> WarCeasefireRepository: Iskljuci ratove ciji prekid vatre pokriva naredni krug
+WarCeasefireRepository -> DB: SELECT ceasefire sa signedTurn < nextTurn <= untilTurn
 loop Svaka aktivna bitka tacno jednom
   BattleTurnRepository -> CombatResolver: resolveSimultaneousRound(isti pocetni snapshot obe strane)
-  CombatResolver -> BattleDomainScorePolicy: Izracunaj AIR i GROUND za A i B; negativno -> 0; PVO ATK samo uz neprijateljski avion/helikopter
+  CombatResolver -> BattleDomainScorePolicy: Izracunaj AIR i GROUND za A i B; PVO ATK samo uz neprijateljski avion/helikopter
+  BattleDomainScorePolicy -> CombatBalancePolicy: v2: A*A/(A+4D); kopneno utvrdjenje strane na sopstvenoj teritoriji x1.15
   BattleDomainScorePolicy --> CombatResolver: AIR_A, GROUND_A, AIR_B, GROUND_B + ulazni kategorijski zbirovi
-  CombatResolver -> CasualtyAllocator: Trosi AIR po avion/helikopter/PVO/ostalo kopno, zatim GROUND na cetiri kopnene kategorije
-  loop Dok trenutni fond moze platiti HELTH dozvoljenog primerka
-    CasualtyAllocator -> CasualtyAllocator: Izaberi najmanji Lu/Nu, zatim najnizi kvalitet; oduzmi HELTH jednog primerka
+  CombatResolver -> CombatBalancePolicy: Dodaj preneti AIR/GROUND iz prethodnog kruga (carry sa bitke)
+  CombatResolver -> CasualtyAllocator: AIR samo avion/helikopter; GROUND ukljucuje PVO; oba domena dele limit
+  CasualtyAllocator -> CombatBalancePolicy: Granica gubitaka = max(35% angazovanog HELTH-a, najslabiji primerak)
+  CasualtyAllocator -> CombatBalancePolicy: Cena unistenja = HELTH; GROUND fond na helikopter = 2 x HELTH
+  loop Dok fond i preostala granica gubitaka mogu platiti HELTH dozvoljenog primerka
+    CasualtyAllocator -> CasualtyAllocator: Izaberi slabije ostvaren domen, zatim globalni kvalitet; jedan izuzetak ako pocetni limit blokira sve ciljeve
   end
-  CasualtyAllocator --> CombatResolver: Red unistenih primeraka + potroseni i istekli poeni; bez parcijalne stete/residuala
-  CombatResolver --> BattleTurnRepository: Simultani rezultat kruga
-  BattleTurnRepository -> TerritoryFrontPolicy: Nadmoc + kopnena kontrola + pomeraj do 25% cilja
+  CasualtyAllocator --> CombatResolver: Red unistenih primeraka + potroseni i istekli poeni + granica gubitaka
+  CombatResolver -> CombatBalancePolicy: Novi carry = min(istekli poeni, HELTH najtezeg preostalog cilja)
+  CombatResolver --> BattleTurnRepository: Simultani rezultat kruga + balance snapshot
+  BattleTurnRepository -> TerritoryFrontPolicy: PUSH=min(GROUND, prezivela manevarska snaga); tempo battle-v3 = min(0.5*M*min(1,|R|/0.5), 25% dubine: cilj/zaledje); cilj i zaledje su granice
   TerritoryFrontPolicy --> BattleTurnRepository: Ogranicena nova pozicija fronta
+  BattleTurnRepository -> BattleTurnRepository: Uporedi snapshotToken; promenjeno stanje -> 409 battle_round_stale + ROLLBACK
+  BattleTurnRepository -> BattleRoundAdjustmentPolicy: applyRoundAdjustments(odobreni gubici po stacku + front)
+  BattleRoundAdjustmentPolicy --> BattleTurnRepository: Odobren rezultat: gubici, preziveli, front, zavrsetak, carry, manuallyAdjusted
   BattleTurnRepository -> BattleSettlementRepository: Primeni gubitke, AIR/GROUND audit, krug i front
-  BattleSettlementRepository -> DB: UPDATE stackova + INSERT round/loss + eventualno poravnanje teritorije/unlock/release
+  BattleSettlementRepository -> DB: UPDATE stackova + INSERT round(balance_snapshot)/loss(is_un_contingent) + UPDATE carry na bitci + eventualno poravnanje teritorije/unlock/release
   BattleTurnRepository -> WarLifecyclePolicy: Proveri auto-zavrsetak bitke i potpuno/obostrano unistenje strane
   WarLifecyclePolicy --> BattleTurnRepository: Aktivna ili zavrsena bitka/rat
   BattleTurnRepository -> BattleSettlementRepository: Ako je rat zavrsen, poravnaj sve preostale bitke i oslobodi jedinice
@@ -178,6 +225,8 @@ TurnRepository -> TurnMutationsRepository: applyTurnStateBudgetMutations(simulat
 TurnMutationsRepository -> TerritoryIncomePolicy: Osnovica po clanici = 2 * broj teritorija
 TerritoryIncomePolicy --> TurnMutationsRepository: Bruto teritorijalni prihod nezavisan od salda i drugih tokova
 TurnMutationsRepository -> DB: Dodavanje bruto prihoda + konfederacijski doprinosi + kreditne rate
+TurnMutationsRepository -> PeaceReparationTurnRepository: Naplati jednu dospelu ratu svake aktivne reparacije
+PeaceReparationTurnRepository -> DB: Duznik -> poverilac + remaining/paid/status
 TurnMutationsRepository -> UnTaxRepository: Naplati zbir redovnih i aktivnih sankcijskih UN procenata
 UnTaxRepository -> TerritoryIncomePolicy: contribution = bruto teritorijalni prihod * procenat / 100
 UnTaxRepository -> DB: Umanji budzet i kada je nula/negativan + evidentiraj tax; fiksnu fine kaznu ogranici raspolozivim saldom
@@ -186,7 +235,7 @@ TurnRepository -> MarketBotMaintenanceRepository: runSimulationMarketBot(simulat
 MarketBotMaintenanceRepository -> MarketBotRepository: getSimulationMarketBotSnapshot(simulationId)
 MarketBotRepository -> DB: SELECT market_bot_settings
 alt AI market bot je ukljucen
-  MarketBotMaintenanceRepository -> MarketBotWeaponRepository: Pronadji stavke svih izvora strogo starije od 30 godina dok postoji druga aktivna ponuda kategorije
+  MarketBotMaintenanceRepository -> MarketBotWeaponRepository: Pronadji stavke svih izvora >30 godina uz ocuvanje raznovrsnosti i cenovnih nivoa
   MarketBotWeaponRepository -> MarketBotPerformance: Rangiraj stale stavke relativnim trzisnim skorom
   MarketBotPerformance --> MarketBotWeaponRepository: Najslabiji stale kandidat ili nema povlacenja
   MarketBotWeaponRepository -> DB: UPDATE samo dozvoljenih stale kandidata sa AI razlogom povlacenja
@@ -199,18 +248,25 @@ alt AI market bot je ukljucen
   MarketBotCapacity -> MarketBotWeaponRepository: Povuci po jednog trzisno slabog kandidata iz svake kategorije, ukljucujuci rucne stavke; ne prazni kategoriju
   MarketBotMaintenanceRepository -> MarketBotDiversityPolicy: Za svaku kategoriju izracunaj ceil(sqrt(N)) i broj jedinstvenih aktivnih porodica/rucnih tipova
   MarketBotDiversityPolicy -> MarketBotCatalog: N = broj balkanskih porodica unutar regionalnog prozora u tekucoj in-game godini
-  loop Kategorija je ispod dinamickog praga i postoji nekoriscena porodica
+  loop Nedostaje raznovrsnost ili cenovni nivo i postoji kandidat (REQ-SW-096)
     MarketBotMaintenanceRepository -> MarketBotReleasePlanner: Izaberi razlicitu regionalnu porodicu dostupnu u in-game godini
     MarketBotReleasePlanner -> MarketBotCatalog: Pronadji najnoviju verziju porodice cija je regionalna godina <= tekucoj godini
-    MarketBotMaintenanceRepository -> MarketBotWeaponRepository: INSERT vremenski primerene verzije bez povlacenja postojece ponude
+    MarketBotCatalog -> MarketBotPowerPolicy: Faktor = 0.20 + 0.70 x (godina verzije - 1950)/80 + 0.02 x indeks + profil porodice
+    MarketBotPowerPolicy --> MarketBotCatalog: ATK/DEF/osnovni HELTH po tehnoloskoj epohi
+    MarketBotCatalog -> WeaponHealthBalancePolicy: Konacni kataloski HELTH * 2
+    WeaponHealthBalancePolicy --> MarketBotReleasePlanner: Epohom balansirani ATK/DEF/HELTH, cena po REQ-SW-092
+    MarketBotMaintenanceRepository -> MarketBotContext: insertRelease: INSERT vremenski primerene verzije bez povlacenja postojece ponude
   end
   alt Proslo je >=3 meseca od poslednjeg redovnog izdanja
     MarketBotMaintenanceRepository -> MarketBotReleasePlanner: Pronadji dospeli nauceni naslednik, porodicni upgrade ili novu porodicu najmanje zastupljene kategorije
     MarketBotReleasePlanner -> MarketBotSchedule: Proveri 3-mesecni release i >=24-mesecni upgrade interval
     MarketBotReleasePlanner -> MarketBotLearningModel: Prvo proveri nauceni model ciji je naslednik dospeo
-    MarketBotLearningModel --> MarketBotReleasePlanner: Naslednik sa verzionisanim nazivom, unapredjenim statovima i sacuvanim odnosom cena/poen
+    MarketBotLearningModel -> WeaponHealthBalancePolicy: Konacni HELTH naucenog naslednika * 2
+    WeaponHealthBalancePolicy --> MarketBotReleasePlanner: Naslednik sa balansiranim HELTH-om i starim obracunom cene
     MarketBotReleasePlanner -> MarketBotCatalog: Ako nema dospelog naucenog modela, proveri porodicni upgrade pa novu regionalno dostupnu porodicu
-    MarketBotCatalog --> MarketBotReleasePlanner: Upgrade plan ili vremenski primerena porodica najmanje zastupljene kategorije
+    MarketBotCatalog -> MarketBotPowerPolicy: Parametri upgrade-a ili nove porodice po tehnoloskoj epohi verzije
+    MarketBotCatalog -> WeaponHealthBalancePolicy: Konacni HELTH upgrade-a ili nove porodice * 2
+    WeaponHealthBalancePolicy --> MarketBotReleasePlanner: Balansirani upgrade ili nova porodica
     MarketBotMaintenanceRepository -> MarketBotCapacity: Pronadji mesto za izdanje bez brojcanog kapaciteta
     alt Postoji aktivni prethodnik ili trzisno slab kandidat star >=24 meseca
       MarketBotCapacity -> MarketBotPerformance: Preferiraj prethodnika iste porodice, inace najslabiji trzisni skor svih izvora
@@ -472,7 +528,8 @@ ApiClient --> ArmyDetailsPage: Azuriran prikaz
 
 User -> ArmyDetailsPage: Klik na "Kupi naoruzanje" (komandna traka) ili "Kupi u: {cvor}" (panel naoruzanja)
 ArmyDetailsPage -> ArmyWeaponModal: Otvaranje modala sa ciljnom grupom = izabrani cvor dijagrama (koren = default grupa "Rezerva")
-ArmyWeaponModal --> User: Prikaz raspolozivog budzeta drzave + ukupne cene + preostalog budzeta
+ArmyWeaponModal -> ArmyWeaponModal: resolveArmyBudgetOwner(simulation, army): UN vojska -> unOrganization.treasuryBudget, ostale -> budzet drzave (REQ-SW-087)
+ArmyWeaponModal --> User: Prikaz raspolozivog budzeta vlasnika (drzava ili "UN trezor") + ukupne cene + preostalog budzeta
 ArmyWeaponModal --> User: Prikazuje i tabelarni pregled filtrirane liste naoruzanja (naziv/cena/ATK/DEF/HELTH/godina) sa akcijom izbora
 ArmyWeaponModal --> User: Ciljne HOLDING GRUPE i JEDINICE prikazane u odvojenim sekcijama uz dubinu cvora
 User -> ArmyWeaponModal: Bira kategoriju, sortiranje (default cena), naoruzanje iz liste, cilj i kolicinu
@@ -617,6 +674,7 @@ ArmyDetailsPage -> ArmyModernizeModal: Otvaranje modala za modernizaciju + predl
 ArmyModernizeModal --> User: Padajuca lista predloga za isti naziv i nivo (uz opciju rucnog unosa), polje naziva popunjeno poslednjim predlogom ili starim nazivom
 User -> ArmyModernizeModal: Bira predlozenu modernizaciju ili unosi novi naziv i bira kolicinu za modernizaciju (do nivoa 3)
 ArmyModernizeModal --> User: Za holding agregat ukupna cena se racuna kao zbir po izvornim source stackovima
+ArmyModernizeModal -> ArmyModernizeModal: resolveArmyBudgetOwner(simulation, army) za raspolozivi budzet i precheck (UN vojska -> stanje UN trezora, REQ-SW-087)
 ArmyModernizeModal -> ArmyDetailsPage: Potvrda modernizacije
 ArmyDetailsPage -> ArmyDetailsPage: Pre slanja validira ukupan trosak modernizacije u odnosu na budzet drzave
 ArmyDetailsPage -> ApiClient: modernizeSimulationArmyWeaponStack(...) (jedan stack) ili serija poziva po split planu za holding agregat
@@ -624,7 +682,7 @@ ApiClient -> Backend: POST /api/simulations/{id}/armies/{armyId}/weapon-stacks/{
 Backend -> ArmyStructureService: modernizeSimulationArmyWeaponStackRecord(...)
 ArmyStructureService -> DB: VALIDACIJA nivoa modernizacije stacka i budzeta drzave
 ArmyStructureService -> DB: UPDATE stacka ili SPLIT stacka + upsert modernizovanog dela (novo ime +20% ATK/DEF/HELTH)
-ArmyStructureService -> DB: UPDATE simulation_states.starting_budget (umanjenje 30% originalne cene po modernizovanoj jedinici)
+ArmyStructureService -> DB: UPDATE simulation_states.starting_budget (umanjenje razlike vrednosti posle/pre modernizacije puta kolicina)
 DB -> DB: Ako je vlasnik UN entitet, trigger odmah poravnava treasury_budget sa novim stanjem
 ArmyStructureService -> DB: UPSERT simulation_weapon_modernization_presets (izvorni naziv + nivo -> novi naziv, uvecanje brojaca upotrebe)
 ArmyStructureService -> DB: SELECT army + groups + weapon stacks
@@ -659,7 +717,7 @@ DB --> SimulationService: Podaci simulacije i marketa
 SimulationService --> Backend: Simulacija + katalog naoruzanja
 Backend --> ApiClient: 200 OK + data
 ApiClient --> MarketPage: Lista naoruzanja
-MarketPage --> User: AI bot panel (toggle + poslednje izvrsavanje + broj naucenih modela) + tabela aktivnog kataloga bez oznake "AI izdanje" + pretraga + filter + sortiranje + in-game datum + prodati primerci
+MarketPage --> User: AI bot panel (toggle + rebalans ponude + poslednje izvrsavanje + broj naucenih modela) + tabela aktivnog kataloga bez oznake "AI izdanje" + pretraga + filter + sortiranje + in-game datum + prodati primerci
 MarketPage --> User: Posebna tabela istorije povucenih stavki sa datumom postavljanja i datumom povlacenja u igri
 
 User -> MarketPage: Ukljuci ili iskljuci AI market bot
@@ -674,14 +732,41 @@ MarketBotService --> Backend: Azurirana simulacija
 Backend --> ApiClient: 200 OK + data
 ApiClient --> MarketPage: Osvezen toggle i status bota
 
+User -> MarketPage: Klik na "Rebalansiraj i osvezi ponudu" (aktivno samo kada je bot ukljucen) + potvrda
+MarketPage -> ApiClient: refreshSimulationMarketBot(simulationId)
+ApiClient -> Backend: POST /api/simulations/{id}/market-bot/refresh
+Backend -> MarketBotService: refreshSimulationMarketBotRecord(simulationId)
+MarketBotService -> MarketBotRefreshRepository: refreshSimulationMarketBotOffer(simulationId)
+MarketBotRefreshRepository -> DB: SELECT tekuci in-game datum simulacije
+MarketBotRefreshRepository -> DB: BEGIN TRANSACTION
+MarketBotRefreshRepository -> MarketBotRepository: getSimulationMarketBotSnapshot(simulationId)
+alt AI market bot je ukljucen
+  MarketBotRefreshRepository -> MarketBotContext: loadMarketBotContext (aktivne stavke, istorija porodica, nauceni modeli)
+  MarketBotRefreshRepository -> MarketBotRefreshPlanner: planMarketBotRefresh(groupedWeapons, year)
+  MarketBotRefreshPlanner -> MarketBotCatalog: Za svaku aktivnu ai_bot porodicu: najnovija verzija dostupna u tekucoj godini
+  MarketBotCatalog -> MarketBotPowerPolicy: Svezi parametri po tehnoloskoj epohi (REQ-SW-094)
+  MarketBotRefreshPlanner --> MarketBotRefreshRepository: Zamene (jedno izdanje po porodici) + istorijski nedostupne porodice za povlacenje bez praznjenja kategorije
+  MarketBotRefreshRepository -> MarketBotWeaponRepository: UPDATE povlacenje zamenjenih stavki (ai_bot_rebalance) i nedostupnih (ai_bot_stale)
+  MarketBotRefreshRepository -> MarketBotContext: insertRelease za svaku zamenu (0 prodatih, cena po REQ-SW-092)
+  MarketBotRefreshRepository -> MarketBotContext: maintainCategoryDiversity (prag ceil(sqrt(N)))
+  MarketBotRefreshRepository -> MarketBotContext: saveMarketBotContextRun (datum, dodato, povuceno, generation_sequence)
+  MarketBotRefreshRepository -> DB: COMMIT
+  MarketBotService -> DB: SELECT azurirane simulacije + market + market bot settings
+  Backend --> ApiClient: 200 OK + data
+  ApiClient --> MarketPage: Osvezen katalog, istorija sa razlogom "AI bot: rebalans ponude" i poruka o broju dodatih/povucenih stavki
+else AI market bot je iskljucen
+  MarketBotRefreshRepository -> DB: ROLLBACK
+  Backend --> ApiClient: 400 + poruka da bot mora biti ukljucen
+end
+
 User -> MarketPage: Klik na "Kreiraj naoruzanje"
 MarketPage -> MarketModal: Otvaranje modala
-User -> MarketModal: Unosi naziv, kategoriju, ATK, DEF i HELTH; CENA se racuna automatski iz poena (ATK+DEF+HELTH)/3 uz prikaz EUR/poen i rucnu korekciju
+User -> MarketModal: Unosi naziv, kategoriju, ATK, DEF i HELTH; CENA stize iz backend procene i nije izmenjiva
 MarketModal -> MarketPage: Potvrda unosa
 MarketPage -> ApiClient: createSimulationMarketWeapon(id, payload)
 ApiClient -> Backend: POST /api/simulations/{id}/market-weapons
 Backend -> MarketService: createSimulationMarketWeaponRecord(simulationId, payload)
-MarketService -> MarketService: Validacija opsega po kategoriji + validacija odnosa CENA/poeni
+MarketService -> MarketService: Validacija opsega po kategoriji + izvedena cena po WeaponPricingPolicy
 MarketService -> MarketRepository: createSimulationMarketWeapon(simulationId, normalizedPayload)
 MarketRepository -> DB: BEGIN + INSERT simulation_market_weapons (sa listed_year/listed_month + sold_copies=0)
 MarketRepository -> MarketBotLearningRepository: Zapamti ili osvezi model po normalizovanom nazivu
@@ -884,6 +969,7 @@ WarDetailReadRepository --> WarService: Strane, bitke, mir, hronologija i terito
 WarService --> Backend: War detail DTO
 Backend --> ApiClient: 200 OK + data
 ApiClient --> WarDetailsPage: Pregled, aktivne/zavrsene bitke, sporazumi i hronologija
+WarDetailsPage --> User: Pocetak, hladjenje, sporazumi i dogadjaji samo kao in-game mesec/godina; interni brojevi poteza su skriveni
 
 User -> WarDetailsPage: Dodaje nove aktere na izabranu stranu aktivnog rata
 WarDetailsPage -> ApiClient: addParticipants(warId, side, participantIds, expectedVersion)
@@ -910,11 +996,14 @@ WarDetailsPage -> ApiClient: createBattle(warId, payload + expectedVersion)
 ApiClient -> Backend: POST /api/simulations/{id}/wars/{warId}/battles
 Backend -> BattleService: createBattleRecord(simulationId, warId, payload)
 BattleService -> BattleRepository: Proveri aktivan rat, UNIQUE created_turn i cooldown >=3
+BattleRepository -> WarCeasefireRepository: Odbij kreiranje ako currentTurn < ceasefireUntilTurn
 BattleRepository -> BattleTerritorialActor: Razresi teritorijalnog nosioca (konfederacija bira clanicu)
 BattleTerritorialActor --> BattleRepository: Konkretna drzava za rezervaciju cilja i zaledja
 BattleRepository -> DB: BEGIN + SELECT rezervacija + INSERT battle/target/rear reservation
-BattleService -> BattleEngagementRepository: Expand holding izbore i zakljucaj leaf jedinice
-BattleEngagementRepository -> DB: Provera vlasnika/strane/naoruzanja + INSERT engagement/stack snapshot
+BattleRepository -> BattleUnContingentRepository: findUnEntityState(simulationId)
+BattleService -> BattleEngagementRepository: Expand holding izbore (vojske ucesnika strane + UN vojske) i zakljucaj leaf jedinice
+BattleEngagementRepository -> BattleUnContingentRepository: UN jedinice smeju biti samo na jednoj strani bitke
+BattleEngagementRepository -> DB: Provera vlasnika/strane/naoruzanja + INSERT engagement(is_un_contingent, vezan za vodeceg ucesnika strane)/stack snapshot
 alt Validne obe strane i makar jedno kopneno sredstvo po strani
   BattleEngagementRepository --> BattleService: Angazovanja kreirana
   BattleService -> DB: COMMIT
@@ -937,23 +1026,78 @@ Backend -> BattleService: getBattleDetailRecord(...)
 BattleService -> BattleReadRepository: findSimulationBattleDetail(...)
 BattleReadRepository -> DB: SELECT bitke, angazovanja, stackova, krugova i gubitaka
 DB --> BattleReadRepository: Snapshot za obracun zbirnih vrednosti
-BattleReadRepository --> BattleService: Snage i interna evidencija sa kategorijskim zbirovima
+BattleReadRepository -> BattleReadRepository: buildStrengthComparison: aktivna bitka iz zivih stackova (+ carry, procena fronta), zavrsena iz poslednjeg kruga
+BattleReadRepository --> BattleService: Snage, interna evidencija sa kategorijskim zbirovima i strengthComparison
 BattleService --> Backend: Battle detail DTO
 Backend --> ApiClient: 200 OK + data
 ApiClient --> BattleDetailsPage: Zbirne snage, krugovi i gubici po 6 kategorija
+BattleDetailsPage --> User: Panel "Odnos snaga": kopno, vazduh i prodor sa trakama, presudom i procenom fronta
+BattleDetailsPage --> User: Datumi pocetka i krugova samo kao in-game mesec/godina; bez internih brojeva poteza
 BattleDetailsPage --> User: Bez detalja naoruzanja/gubitaka po jedinici i bez sekcije Pravila
 
 User -> BattleDetailsPage: Dodaje pojacanje aktivnoj strani
 BattleDetailsPage -> ApiClient: addReinforcements(battleId, unit/holding IDs, expectedVersion)
 ApiClient -> Backend: POST .../battles/{battleId}/reinforcements
 Backend -> BattleService: addBattleReinforcementsRecord(battleId, payload)
-BattleService -> BattleEngagementRepository: Expand + validate unlocked + snapshot + lock
+BattleService -> BattleEngagementRepository: Expand + validate unlocked + snapshot + lock (ukljucujuci UN jedinice)
+BattleEngagementRepository -> BattleUnContingentRepository: Odbij UN pojacanje suprotne strane (un_contingent_opposite_side)
 BattleEngagementRepository -> DB: INSERT novih angazovanja
 DB --> BattleService: Potvrda
 BattleService -> BattleReadRepository: findSimulationBattleDetail(...)
 BattleService --> Backend: Osvezen battle snapshot
 Backend --> ApiClient: 200 OK + data
 ApiClient --> BattleDetailsPage: Osvezene snage; pojacanje ulazi u sledeci krug
+
+User -> BattleDetailsPage: Bira jednu ili vise angazovanih jedinica za povlacenje
+BattleDetailsPage --> User: Modal prikazuje preostalo naoruzanje/poene i upozorenje ako se povlace poslednje snage
+BattleDetailsPage -> ApiClient: withdrawUnits(battleId, side, groupIds, expectedVersion)
+ApiClient -> Backend: POST .../battles/{battleId}/withdrawals
+Backend -> BattleService: withdrawBattleUnitRecords(battleId, payload)
+BattleService -> BattleWithdrawalRepository: Proveri aktivnu bitku, verziju, stranu i aktivna angazovanja
+BattleWithdrawalRepository -> DB: BEGIN + UPDATE izabranih engagement status/reason/released turn
+alt Strana zadrzava makar jednu aktivnu jedinicu sa naoruzanjem
+  BattleWithdrawalRepository -> DB: Povecaj battle version + COMMIT
+  BattleWithdrawalRepository --> BattleService: Bitka ostaje aktivna
+else Povucene su poslednje operativne snage strane
+  BattleWithdrawalRepository -> BattleSettlementRepository: settleBattle(attacker_withdrawal ili defender_withdrawal)
+  BattleSettlementRepository -> DB: Poravnaj trenutni front + oslobodi suprotnu stranu i rezervacije + COMMIT
+  BattleWithdrawalRepository --> BattleService: Bitka je zavrsena
+end
+BattleService -> BattleReadRepository: findSimulationBattleDetail(...)
+BattleService --> Backend: Osvezen battle snapshot sa razlogom oslobadjanja
+Backend --> ApiClient: 200 OK + data
+ApiClient --> BattleDetailsPage: Povucene jedinice vise ne ulaze u sledeci krug i slobodne su za drugu bitku
+
+== Zivo logisticko i organizaciono stanje aktivno angazovane jedinice (REQ-SW-086) ==
+User -> ArmyDetailsPage: Kupuje/transferise/modernizuje/povlaci naoruzanje ili menja strukturu
+ArmyDetailsPage -> ApiClient: Postojeca army mutation ruta
+ApiClient -> Backend: Validan mutation payload
+alt Logisticka promena ili promena koja cuva identitet grupe
+  Backend -> ArmyStructureService: Kupovina, weapon transfer, modernizacija, retire, create child, rename/reparent
+  ArmyStructureService -> DB: UPDATE zive grupe i stackove bez engagement blokade
+  DB --> Backend: Osvezena struktura vojske
+  Backend --> ApiClient: 200/201 + army DTO
+  ApiClient --> ArmyDetailsPage: Promena je odmah vidljiva u vojsci
+  User -> BattleDetailsPage: Osvezava detalj aktivne bitke
+  BattleDetailsPage -> ApiClient: fetchBattleDetail(...)
+  ApiClient -> Backend: GET detalj bitke
+  Backend -> BattleReadRepository: Ucitaj aktivna angazovanja
+  BattleReadRepository -> DB: JOIN aktivne group ID-jeve sa trenutnim nazivima i zivim stackovima
+  DB --> BattleReadRepository: Aktuelne kolicine, ATK, DEF, HELTH i struktura
+  BattleReadRepository --> Backend: Zbirne snage iz zivog stanja
+  Backend --> ApiClient: 200 OK + osvezen battle DTO
+  ApiClient --> BattleDetailsPage: Aktuelni naziv i naoruzanje angazovane jedinice
+  note over BattleTurnRepository,DB
+    Naredni krug ponovo cita iste zive stackove na pocetku kruga,
+    pa logisticke promene neposredno menjaju snagu u borbi.
+  end note
+else Brisanje/konverzija aktivne grupe ili transfer cele grupe u drugu vojsku
+  Backend -> BattleLockRepository: Proveri aktivno angazovanje grupe/podstabla
+  BattleLockRepository -> DB: SELECT active engagement u podstablu
+  DB --> BattleLockRepository: Angazovana jedinica postoji
+  BattleLockRepository --> Backend: 409 + prvo povuci jedinicu iz bitke
+  Backend --> ApiClient: Conflict bez promene podataka
+end
 
 User -> BattleDetailsPage: Zahteva zavrsetak kao napadac ili odbrana
 BattleDetailsPage -> ApiClient: concludeBattle(battleId, requestingSide, expectedVersion)
@@ -975,22 +1119,91 @@ else Prag nije ispunjen ili verzija nije aktuelna
   ApiClient --> BattleDetailsPage: Akcija ostaje blokirana sa razlogom
 end
 
-User -> WarDetailsPage: Kreira delimicni ili sveobuhvatni mirovni sporazum
-WarDetailsPage -> ApiClient: createPeaceAgreement(warId, signatories, exitingParticipants)
+User -> WarDetailsPage: Kreira delimicni/sveobuhvatni mir ili privremeni prekid vatre sa odredbama
+WarDetailsPage -> ApiClient: createPeaceAgreement(warId, type, signatories, exits, duration, clauses)
 ApiClient -> Backend: POST /api/simulations/{id}/wars/{warId}/peace-agreements
 Backend -> WarService: createPeaceAgreementRecord(simulationId, warId, payload)
-WarService -> PeaceAgreementRepository: Atomski sporazum + izlazak ucesnika
-PeaceAgreementRepository -> BattleSettlementRepository: Zatvori pogodjene bitke na trenutnom frontu i oslobodi jedinice/teritoriju
-PeaceAgreementRepository -> WarLifecyclePolicy: Ako je strana prazna ili je mir sveobuhvatan, zavrsi rat
-PeaceAgreementRepository -> DB: COMMIT agreement/participant/battle/territory/war promena
+WarService -> PeaceAgreementRepository: Atomski sporazum/prekid + potpisnici
+alt Delimicni ili sveobuhvatni mir
+  PeaceAgreementRepository -> BattleSettlementRepository: Zatvori pogodjene bitke na trenutnom frontu i oslobodi jedinice/teritoriju
+  PeaceAgreementRepository -> WarLifecyclePolicy: Ako je strana prazna ili je mir sveobuhvatan, zavrsi rat
+else Privremeni prekid vatre
+  PeaceAgreementRepository -> WarCeasefireRepository: Sacuvaj rok; bez izlaska ucesnika i zavrsetka rata
+end
+PeaceAgreementRepository -> PeaceClauseRepository: Izvrsi odredbe strogo po redosledu
+alt Direktni teritorijalni prenos
+  PeaceClauseRepository -> PeaceTerritoryRepository: Prenesi teritoriju izmedju potpisnika
+  PeaceTerritoryRepository -> BattleTerritorialActor: Razresi konkretnu clanicu kada je potpisnik konfederacija
+  BattleTerritorialActor --> PeaceTerritoryRepository: Validan drzavni teritorijalni nosilac
+  PeaceTerritoryRepository -> DB: Proveri nerezervisanu teritoriju + UPDATE nosilaca + INSERT direct audit prenosa
+else Ponistavanje dotadasnjih teritorijalnih promena
+  PeaceClauseRepository -> PeaceTerritoryRepository: Vrati stanje do pocetka rata
+  PeaceTerritoryRepository -> DB: Saberi zavrsene bitke + ranije audit prenose; izracunaj neto promenu po drzavi
+  PeaceTerritoryRepository -> DB: Proveri sve neto dobitnike + deterministicki UPDATE + INSERT restoration audit prenosa
+else Ostale odredbe
+  PeaceClauseRepository -> DB: Opsti tekst / plan reparacija / istupanje clanice
+end
+PeaceAgreementRepository -> DB: COMMIT agreement/parties/clauses/battle/territory/reparation/membership/war
 DB --> WarService: Azuriran rat
 WarService -> WarDetailReadRepository: Osvezen detalj rata posle sporazuma
 WarService --> Backend: Azuriran snapshot
 Backend --> ApiClient: 201 Created + data
-ApiClient --> WarDetailsPage: Hronologija mira i novi status ucesnika/rata
+ApiClient --> WarDetailsPage: Hronologija, vazeci prekid, odredbe, teritorijalni nosioci/audit prenosi i novi status
 
 User -> SimulationPage: Klik na "Napusti simulaciju"
 SimulationPage -> Router: Navigacija ka /
 Router -> HomePage: Render pocetne stranice
+
+== Jednokratna kontrolisana HELTH migracija i reset Bitke za Kasarne ==
+User -> DataMigration: Pokrece eksplicitno sa --apply
+DataMigration -> DB: Read-only preflight simulacije 9 / rata 17 / bitke 12
+DB --> DataMigration: Ocekivani rezultat, 1 krug, 27 casualty redova, 9 angazovanja, 58 snapshotova
+DataMigration -> MigrationBackup: SQLite online backup pre prve izmene
+MigrationBackup -> DB: Konzistentno kopiranje baze
+MigrationBackup --> DataMigration: Putanja rezervne kopije
+DataMigration -> DB: BEGIN IMMEDIATE + ponovna provera idempotentnog markera
+DataMigration -> DB: HELTH x2 za sve army stackove i sve aktivne/povucene market stavke
+DataMigration -> DB: Vrati 24 stacka Hrvatske (669 primeraka) i povezi originalne snapshot ID-eve
+DataMigration -> DB: Vrati svih 58 angazovanih stackova na snapshot ATK/DEF/kolicinu i HELTH x2
+DataMigration -> DB: Obrisi krug/gubitke, ponisti 12877 km2, front=0, aktiviraj bitku i 9 lockova
+DataMigration -> DB: Osvezi zbirne army/group metrike + upisi jedinstveni audit marker
+DataMigration -> DB: foreign_key_check + quick_check + verifikacija teritorije, kolicina i snapshotova
+alt Sve invarijante prolaze
+  DataMigration -> DB: COMMIT
+  DataMigration --> User: Backup putanja + precizan migracioni sazetak
+else Bilo koja provera ne prolazi
+  DataMigration -> DB: ROLLBACK
+  DataMigration --> User: Greska bez parcijalne izmjene baze
+end
+
+
+== Jedinstvena cena naoruzanja (REQ-SW-092/093) ==
+participant "Weapon Pricing Policy" as PricingPolicy
+User -> MarketPage: Menja kategoriju/ATK/DEF/HELTH
+MarketPage -> Backend: POST market-weapons/price-preview
+Backend -> PricingPolicy: Izracunaj cenu bez upisa
+PricingPolicy --> MarketPage: Cena bez koeficijenata
+User -> MarketPage: Kreira naoruzanje
+Backend -> PricingPolicy: Ponovo izracunaj cenu; ignorisi unetu cenu
+Backend -> DB: Upisi parametre i izvedenu cenu
+note over DB: Triggeri odrzavaju cenu iz parametara i posle degradacije, transfera i modernizacije.
+User -> ArmyDetailsPage: Modernizuj odabranu kolicinu
+ArmyDetailsPage -> Backend: Zahtev; UI koristi modernizationUnitCost po izvornom stacku
+Backend -> PricingPolicy: Cena modernizovanih parametara minus cena trenutnih parametara
+Backend -> DB: Atomski promeni stack i umanji odgovarajuci budzet
+note over DB: Zasebna migracija: backup, rekalkulacija, poeni/statistike, audit marker; bez pokretanja servera.
+
+participant "Market Bot Offer Policy" as BotOfferPolicy
+participant "Standalone Market Rebalance" as BotRebalance
+MarketBotContext -> BotOfferPolicy: Dopuna cenovnih nivoa i raznovrsnosti
+BotRebalance -> DB: Backup, BEGIN IMMEDIATE, isti plan osvezavanja
+BotRebalance -> BotOfferPolicy: Dopuna ponude, provera ocuvanih podataka
+BotRebalance -> DB: Integrity check, trajni marker, COMMIT ili ROLLBACK
+
+participant "Balanced Casualty Policy" as BalancedCasualtyPolicy
+CombatResolver -> CombatBalancePolicy: v2 A*A/(A+4D), avioni raspodeljeni AIR/GROUND
+CombatResolver -> BalancedCasualtyPolicy: Zajednicki limit, odnos ostvarenog pritiska, globalni kvalitet
+BalancedCasualtyPolicy --> CombatResolver: Gubici + izuzetak jednog cilja
+CombatResolver -> TerritoryFrontPolicy: Prezivela manevarska snaga i poraz; prenos ostaje po SW-088
 
 @enduml

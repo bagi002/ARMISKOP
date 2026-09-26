@@ -1,6 +1,14 @@
 import { formatMarketListedDate } from '../utils/simulationMarketHistoryUi';
 
-function SimulationMarketBotPanel({ marketBot, isUpdating, errorMessage, successMessage, onToggle }) {
+function SimulationMarketBotPanel({
+  marketBot,
+  isUpdating,
+  isRefreshing,
+  errorMessage,
+  successMessage,
+  onToggle,
+  onRefresh
+}) {
   const isEnabled = Boolean(marketBot?.isEnabled);
   const hasRun =
     marketBot?.lastRunYear !== null &&
@@ -30,15 +38,26 @@ function SimulationMarketBotPanel({ marketBot, isUpdating, errorMessage, success
           </p>
         </div>
 
-        <button
-          type="button"
-          className={`button ${isEnabled ? 'secondary' : 'primary'}`}
-          aria-pressed={isEnabled}
-          disabled={isUpdating}
-          onClick={onToggle}
-        >
-          {isUpdating ? 'Cuvanje...' : isEnabled ? 'Iskljuci AI bota' : 'Ukljuci AI bota'}
-        </button>
+        <div className="market-bot-actions">
+          <button
+            type="button"
+            className="button primary"
+            disabled={!isEnabled || isUpdating || isRefreshing}
+            title={isEnabled ? undefined : 'Ukljuci AI bota da bi rebalansirao ponudu.'}
+            onClick={onRefresh}
+          >
+            {isRefreshing ? 'Rebalansiranje...' : 'Rebalansiraj i osvezi ponudu'}
+          </button>
+          <button
+            type="button"
+            className={`button ${isEnabled ? 'secondary' : 'primary'}`}
+            aria-pressed={isEnabled}
+            disabled={isUpdating || isRefreshing}
+            onClick={onToggle}
+          >
+            {isUpdating ? 'Cuvanje...' : isEnabled ? 'Iskljuci AI bota' : 'Ukljuci AI bota'}
+          </button>
+        </div>
       </div>
 
       <div className="market-bot-metrics" aria-label="Status poslednjeg izvrsavanja AI market bota">
@@ -71,6 +90,8 @@ function SimulationMarketBotPanel({ marketBot, isUpdating, errorMessage, success
       <p className="market-bot-policy muted-text">
         Bot prvo uspostavlja dinamicku raznovrsnost balkanskih porodica dostupnih u in-game godini.
         Redovno izdanje se razmatra na svaka 3 meseca, a naslednik najranije nakon 24 meseca.
+        Snaga kataloskih izdanja prati tehnolosku epohu verzije; rebalans ponovo izdaje aktivne
+        porodice u najnovijoj dostupnoj verziji.
       </p>
 
       {errorMessage ? <p className="form-message error">{errorMessage}</p> : null}

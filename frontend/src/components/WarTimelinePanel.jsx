@@ -28,9 +28,7 @@ function WarTimelinePanel({ timeline }) {
           <div className="war-timeline-body">
             <div className="war-timeline-head">
               <strong>{event.title}</strong>
-              <span className="war-timeline-date">
-                {formatWarDate(event.year, event.month)} - potez {event.turnNumber}
-              </span>
+              <span className="war-timeline-date">{formatWarDate(event.year, event.month)}</span>
             </div>
             {event.detail ? <p>{event.detail}</p> : null}
           </div>

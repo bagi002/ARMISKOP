@@ -1,0 +1,207 @@
+.battle-round-approval-modal {
+  width: min(1080px, calc(100% - 1rem));
+}
+
+.round-proposal-list {
+  display: grid;
+  gap: 0.7rem;
+  margin: 0.8rem 0;
+}
+
+.round-proposal-card {
+  border: 1px solid rgba(79, 118, 96, 0.35);
+  border-radius: 0.6rem;
+  background: rgba(20, 32, 27, 0.45);
+}
+
+.round-proposal-card.adjusted {
+  border-color: rgba(214, 178, 94, 0.6);
+}
+
+.round-proposal-summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+  padding: 0.7rem 0.9rem;
+  cursor: pointer;
+}
+
+.round-proposal-title {
+  display: grid;
+  gap: 0.1rem;
+}
+
+.round-proposal-title strong {
+  font-size: 1.02rem;
+}
+
+.round-proposal-title .muted-text {
+  font-size: 0.78rem;
+}
+
+.round-proposal-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.round-chip {
+  border: 1px solid rgba(78, 113, 94, 0.5);
+  border-radius: 999px;
+  padding: 0.1rem 0.6rem;
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+
+.round-chip.attacker {
+  border-color: #6c9b79;
+}
+
+.round-chip.defender {
+  border-color: #a47765;
+}
+
+.round-chip.adjusted {
+  border-color: rgba(214, 178, 94, 0.7);
+  color: #e2c27a;
+}
+
+.round-chip.ends {
+  background: rgba(164, 119, 101, 0.3);
+  border-color: #a47765;
+}
+
+.round-proposal-body {
+  display: grid;
+  gap: 0.8rem;
+  padding: 0 0.9rem 0.9rem;
+}
+
+.round-front-adjust {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  border: 1px solid rgba(79, 118, 96, 0.3);
+  border-radius: 0.5rem;
+  padding: 0.6rem 0.8rem;
+}
+
+.round-front-adjust.adjusted {
+  border-color: rgba(214, 178, 94, 0.6);
+}
+
+.round-front-adjust > span:first-child {
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05rem;
+}
+
+.round-front-adjust .muted-text {
+  font-size: 0.8rem;
+  font-weight: 400;
+}
+
+.percent-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.percent-stepper-value {
+  min-width: 3.2rem;
+  text-align: center;
+  font-weight: 700;
+}
+
+.percent-stepper.adjusted .percent-stepper-value {
+  color: #e2c27a;
+}
+
+.round-category-table-wrap {
+  overflow-x: auto;
+}
+
+.round-category-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.86rem;
+}
+
+.round-category-table th,
+.round-category-table td {
+  padding: 0.45rem 0.6rem;
+  border-bottom: 1px solid rgba(78, 113, 94, 0.25);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.round-category-table thead th.attacker {
+  border-bottom: 2px solid #6c9b79;
+}
+
+.round-category-table thead th.defender {
+  border-bottom: 2px solid #a47765;
+}
+
+.round-category-cell {
+  min-width: 15rem;
+}
+
+.round-category-cell.adjusted {
+  background: rgba(214, 178, 94, 0.08);
+}
+
+.round-category-cell.empty {
+  color: var(--text-secondary);
+}
+
+.round-category-loss {
+  display: inline-grid;
+  gap: 0.05rem;
+  min-width: 6.5rem;
+  margin-right: 0.6rem;
+  vertical-align: middle;
+}
+
+.round-category-loss strong {
+  font-size: 1.1rem;
+}
+
+.round-category-loss span,
+.round-category-none {
+  color: var(--text-secondary);
+  font-size: 0.74rem;
+}
+
+.round-proposal-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+}
+
+.round-proposal-outcome {
+  margin: 0;
+  font-size: 0.88rem;
+}
+
+.round-proposal-outcome.ends {
+  color: #e2c27a;
+}
+
+.battle-round-adjusted {
+  margin-left: 0.5rem;
+  color: #e2c27a;
+  font-size: 0.76rem;
+}
+
+.battle-casualties-note {
+  margin: 0.6rem 0 0;
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+}

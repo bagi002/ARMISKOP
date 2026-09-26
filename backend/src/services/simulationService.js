@@ -4,7 +4,6 @@ import {
   findSimulationById,
   listSimulations
 } from '../repositories/simulationRepository.js';
-import { executeSimulationNextTurn } from '../repositories/simulationTurnRepository.js';
 import { normalizeCreateSimulationStateDraft, parsePositiveInteger } from './simulationStatePayload.js';
 
 function normalizeCreateSimulationPayload(payload) {
@@ -66,15 +65,9 @@ async function getSimulationRecordById(simulationIdValue) {
   return simulation;
 }
 
-async function executeSimulationNextTurnRecord(simulationIdValue) {
-  const simulationId = parseSimulationId(simulationIdValue);
-  return executeSimulationNextTurn(simulationId);
-}
-
 export {
   createSimulationRecord,
   deleteSimulationRecord,
-  executeSimulationNextTurnRecord,
   getSimulationRecordById,
   listSimulationRecords
 };

@@ -69,6 +69,11 @@ function buildWarTimeline(war, battles, peaceAgreements) {
   }
 
   for (const agreement of peaceAgreements) {
+    const consequence =
+      agreement.scope === 'ceasefire'
+        ? `Vazi do poteza ${agreement.ceasefireUntilTurnNumber}; odredbi: ${agreement.clauses.length}`
+        : `Izlaze: ${agreement.exitedParticipants.map((party) => party.stateName).join(', ') || 'nema'}; odredbi: ${agreement.clauses.length}`;
+
     events.push(
       createEvent(
         'peace_agreement',
@@ -76,7 +81,7 @@ function buildWarTimeline(war, battles, peaceAgreements) {
         agreement.signedYear,
         agreement.signedMonth,
         `Potpisan sporazum "${agreement.name}"`,
-        `${agreement.scopeLabel} - izlaze: ${agreement.exitedParticipants.map((party) => party.stateName).join(', ') || 'nema'}`
+        `${agreement.scopeLabel} - ${consequence}`
       )
     );
   }

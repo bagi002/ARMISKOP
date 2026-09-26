@@ -1,6 +1,5 @@
-import { all } from '../config/database.js';
 import { normalizeBattleRow } from '../models/battleModel.js';
-import { normalizePeaceAgreementRow, normalizeWarRow } from '../models/warModel.js';
+import { normalizeWarRow } from '../models/warModel.js';
 import { normalizeFrontForSideA, resolveBattleCooldown, resolveWarLeader } from '../combat/warLifecyclePolicy.js';
 import { listWarSideForces } from './simulationWarForcesReadRepository.js';
 import { buildWarTimeline } from './simulationWarTimelineReadRepository.js';
@@ -10,6 +9,8 @@ import {
   summarizeWarCasualties
 } from './simulationWarStatisticsRepository.js';
 import { resolveConfederationMembersById } from './simulationConfederationWarRepository.js';
+import { findUnEntityState } from './simulationBattleUnContingentRepository.js';
+import { findActiveCeasefire, listPeaceAgreements } from './simulationWarPeaceReadRepository.js';
 import {
   findSimulationTimeline,
   findWarRow,
@@ -18,43 +19,6 @@ import {
   listWarParticipantRows,
   resolveTerritoryReservationsByState
 } from './simulationWarSharedRepository.js';
-
-async function listPeaceAgreements(warId) {
-  const agreementRows = await all(
-    'SELECT * FROM simulation_war_peace_agreements WHERE war_id = ? ORDER BY signed_turn_number DESC, id DESC;',
-    [warId]
-  );
-
-  if (agreementRows.length === 0) {
-    return [];
-  }
-
-  const partyRows = await all(
-    `
-      SELECT p.*
-      FROM simulation_war_peace_parties p
-      INNER JOIN simulation_war_peace_agreements a ON a.id = p.agreement_id
-      WHERE a.war_id = ?
-      ORDER BY p.id ASC;
-    `,
-    [warId]
-  );
-  const partiesByAgreementId = new Map();
-
-  for (const partyRow of partyRows) {
-    const agreementId = Number(partyRow.agreement_id);
-
-    if (!partiesByAgreementId.has(agreementId)) {
-      partiesByAgreementId.set(agreementId, []);
-    }
-
-    partiesByAgreementId.get(agreementId).push(partyRow);
-  }
-
-  return agreementRows.map((agreementRow) =>
-    normalizePeaceAgreementRow(agreementRow, partiesByAgreementId.get(Number(agreementRow.id)) ?? [])
-  );
-}
 
 function decorateBattlesWithLosses(battles, lossesByBattleId) {
   return battles.map((battle) => {
@@ -85,7 +49,8 @@ function buildSideSummary({ war, sideKey, casualtyStats, forces }) {
       armyCount: forces.find((force) => force.participantId === participant.id)?.armies.length ?? 0
     })),
     activeParticipantCount: participants.filter((participant) => participant.status === 'active').length,
-    losses: casualtyStats.bySide[sideKey]
+    losses: casualtyStats.bySide[sideKey],
+    unContingentLosses: casualtyStats.byUnContingent[sideKey]
   };
 }
 
@@ -117,7 +82,10 @@ async function findSimulationWarDetail(simulationId, warId) {
   const casualtyStats = summarizeWarCasualties(casualtyRows);
   const battles = decorateBattlesWithLosses(battleRows.map(normalizeBattleRow), casualtyStats.byBattle);
   const activeParticipants = war.participants.filter((participant) => participant.status === 'active');
-  const forces = war.status === 'active' ? await listWarSideForces(simulationId, activeParticipants) : [];
+  const forces =
+    war.status === 'active'
+      ? await listWarSideForces(simulationId, activeParticipants, await findUnEntityState(simulationId))
+      : [];
 
   const netTerritoryForSideA = battles.reduce(
     (total, battle) =>
@@ -132,6 +100,7 @@ async function findSimulationWarDetail(simulationId, warId) {
   });
 
   const activeParticipantStateIds = new Set(activeParticipants.map((participant) => participant.stateId));
+  const activeCeasefire = findActiveCeasefire(peaceAgreements, simulation.turnNumber);
 
   return {
     simulation,
@@ -141,6 +110,7 @@ async function findSimulationWarDetail(simulationId, warId) {
       leadingSideName: leadingSide === 'A' ? war.sideAName : leadingSide === 'B' ? war.sideBName : 'Izjednaceno',
       netTerritoryForSideA,
       cooldown: resolveBattleCooldown(war, simulation.turnNumber),
+      activeCeasefire,
       activeBattleCount: battles.filter((battle) => battle.status === 'active').length,
       completedBattleCount: battles.filter((battle) => battle.status === 'completed').length
     },

@@ -1,4 +1,5 @@
 import { formatWarDate } from '../utils/simulationWarsUi';
+import PeaceClauseList from './PeaceClauseList';
 
 function PeacePartyList({ label, parties, emptyLabel }) {
   return (
@@ -45,8 +46,14 @@ function WarPeacePanel({ peaceAgreements }) {
           </header>
 
           <p className="peace-agreement-date">
-            Potpisan: {formatWarDate(agreement.signedYear, agreement.signedMonth)} (potez {agreement.signedTurnNumber})
+            Potpisan: {formatWarDate(agreement.signedYear, agreement.signedMonth)}
           </p>
+          {agreement.scope === 'ceasefire' ? (
+            <p className="peace-agreement-date">
+              Prekid vatre traje {agreement.ceasefireDurationMonths} meseci, do{' '}
+              {formatWarDate(agreement.ceasefireUntilYear, agreement.ceasefireUntilMonth)}.
+            </p>
+          ) : null}
           {agreement.description ? <p className="peace-agreement-description">{agreement.description}</p> : null}
 
           <div className="peace-agreement-parties">
@@ -56,6 +63,11 @@ function WarPeacePanel({ peaceAgreements }) {
               parties={agreement.exitedParticipants}
               emptyLabel="Nijedan ucesnik nije izasao."
             />
+          </div>
+
+          <div className="peace-agreement-clauses">
+            <span className="peace-party-label">Odredbe</span>
+            <PeaceClauseList clauses={agreement.clauses} />
           </div>
         </article>
       ))}

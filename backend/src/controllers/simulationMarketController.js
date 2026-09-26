@@ -1,8 +1,12 @@
 import {
   createSimulationMarketWeaponRecord,
+  previewMarketWeaponPrice,
   withdrawSimulationMarketWeaponRecord
 } from '../services/simulationMarketService.js';
-import { updateSimulationMarketBotRecord } from '../services/simulationMarketBotService.js';
+import {
+  refreshSimulationMarketBotRecord,
+  updateSimulationMarketBotRecord
+} from '../services/simulationMarketBotService.js';
 
 function resolveStatusCode(message) {
   if (
@@ -58,4 +62,31 @@ async function updateMarketBot(request, response) {
   }
 }
 
-export { createMarketWeapon, updateMarketBot, withdrawMarketWeapon };
+async function refreshMarketBot(request, response) {
+  try {
+    const simulation = await refreshSimulationMarketBotRecord(request.params.simulationId);
+    response.status(200).json({
+      data: simulation
+    });
+  } catch (error) {
+    response.status(resolveStatusCode(error.message)).json({
+      message: error.message
+    });
+  }
+}
+
+function previewMarketPrice(request, response) {
+  try {
+    response.json({ data: previewMarketWeaponPrice(request.body) });
+  } catch (error) {
+    response.status(400).json({ message: error.message });
+  }
+}
+
+export {
+  createMarketWeapon,
+  previewMarketPrice,
+  refreshMarketBot,
+  updateMarketBot,
+  withdrawMarketWeapon
+};

@@ -1,12 +1,13 @@
 import BattleCasualtiesTab from './BattleCasualtiesTab';
 import BattleDetailHeader from './BattleDetailHeader';
-import BattleFrontLine from './BattleFrontLine';
+import BattleOverview from './BattleOverview';
+import BattleNavigation from './BattleNavigation';
 import BattleReinforcementModal from './BattleReinforcementModal';
 import BattleRoundsTab from './BattleRoundsTab';
 import BattleSidePanel from './BattleSidePanel';
+import BattleWithdrawalModal from './BattleWithdrawalModal';
 import SimulationSidebar from './SimulationSidebar';
-import WarDetailTabs from './WarDetailTabs';
-import { resolveSideForcesForParticipant } from '../utils/battleWizardUi';
+import { resolveSideForcesForParticipant, resolveUnForcesAvailableForBattleSide } from '../utils/battleParticipantUi';
 
 function resolveSideParticipants(war, sideKey) {
   const side = sideKey === 'A' ? war.sideA : war.sideB;
@@ -18,6 +19,7 @@ function SimulationBattleDetailView({
   warForces,
   activeTab,
   reinforcementSide,
+  withdrawalSide,
   actionError,
   isSaving,
   actions
@@ -25,6 +27,8 @@ function SimulationBattleDetailView({
   const { simulation, war, battle, attacker, defender, rounds } = detail;
   const totalLostQuantity = attacker.losses.quantity + defender.losses.quantity;
   const tabs = [
+    { key: 'overview', label: 'Pregled' },
+    { key: 'forces', label: 'Jedinice', count: [...attacker.engagements, ...defender.engagements].filter((item) => item.status === 'active').length },
     { key: 'rounds', label: 'Krugovi', count: rounds.length },
     { key: 'casualties', label: 'Gubici', count: totalLostQuantity }
   ];
@@ -34,14 +38,15 @@ function SimulationBattleDetailView({
     ? resolveSideForcesForParticipant(
         sides,
         warForces,
-        reinforcementSide === 'attacker' ? battle.attackerParticipantId : battle.defenderParticipantId
+        reinforcementSide === 'attacker' ? battle.attackerParticipantId : battle.defenderParticipantId,
+        { includeUnForces: resolveUnForcesAvailableForBattleSide(battle, reinforcementSide) }
       )
     : [];
 
   return (
     <div className="simulation-home-layout">
       <SimulationSidebar mode="simulation" simulationId={simulation.id} activeItem="wars" />
-      <div className="simulation-main-content">
+      <div className="simulation-main-content battle-workspace">
         <BattleDetailHeader
           simulationId={simulation.id}
           war={war}
@@ -50,10 +55,13 @@ function SimulationBattleDetailView({
           onConclude={actions.concludeBattle}
         />
 
-        {actionError ? <p className="form-message error">{actionError}</p> : null}
+        {actionError ? <p role="alert" className="form-message error">{actionError}</p> : null}
 
-        <BattleFrontLine battle={battle} />
-
+        <BattleNavigation tabs={tabs} activeTab={activeTab} onSelect={actions.setActiveTab} />
+        <section id={`battle-panel-${activeTab}`} role="tabpanel" tabIndex={0}
+          aria-labelledby={`battle-tab-${activeTab}`} className="battle-tab-panel">
+        {activeTab === 'overview' ? <BattleOverview detail={detail} actions={actions} isBusy={isSaving} /> : null}
+        {activeTab === 'forces' ? (
         <section className="battle-forces-panels">
           <BattleSidePanel
             title="Napad"
@@ -63,6 +71,7 @@ function SimulationBattleDetailView({
             participants={resolveSideParticipants(war, battle.attackerSide)}
             battleStatus={battle.status}
             onReinforce={() => actions.openReinforcement('attacker')}
+            onWithdraw={() => actions.openWithdrawal('attacker')}
             isBusy={isSaving}
           />
           <BattleSidePanel
@@ -73,12 +82,14 @@ function SimulationBattleDetailView({
             participants={resolveSideParticipants(war, battle.defenderSide)}
             battleStatus={battle.status}
             onReinforce={() => actions.openReinforcement('defender')}
+            onWithdraw={() => actions.openWithdrawal('defender')}
             isBusy={isSaving}
           />
         </section>
 
+        ) : null}
+        {activeTab === 'rounds' || activeTab === 'casualties' ? (
         <section className="panel-card battle-detail-body">
-          <WarDetailTabs tabs={tabs} activeTab={activeTab} onSelect={actions.setActiveTab} />
 
           {activeTab === 'rounds' ? <BattleRoundsTab rounds={rounds} /> : null}
           {activeTab === 'casualties' ? (
@@ -87,8 +98,11 @@ function SimulationBattleDetailView({
               defender={defender}
               attackerStateName={battle.attackerStateName}
               defenderStateName={battle.defenderStateName}
+              casualties={detail.casualties}
             />
           ) : null}
+        </section>
+        ) : null}
         </section>
       </div>
 
@@ -101,6 +115,18 @@ function SimulationBattleDetailView({
           errorMessage={actionError}
           onClose={actions.closeReinforcement}
           onSubmit={actions.sendReinforcements}
+        />
+      ) : null}
+
+      {withdrawalSide ? (
+        <BattleWithdrawalModal
+          battle={battle}
+          side={withdrawalSide}
+          engagements={withdrawalSide === 'attacker' ? attacker.engagements : defender.engagements}
+          isSaving={isSaving}
+          errorMessage={actionError}
+          onClose={actions.closeWithdrawal}
+          onSubmit={actions.withdrawUnits}
         />
       ) : null}
     </div>

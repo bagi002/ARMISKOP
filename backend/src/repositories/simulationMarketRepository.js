@@ -1,3 +1,4 @@
+import { resolveWeaponPrice } from '../models/weaponPricingPolicy.js';
 import { all, run } from '../config/database.js';
 import { findSimulationById } from './simulationRepository.js';
 import { rememberManualMarketWeapon } from './simulationMarketBotLearningRepository.js';
@@ -61,7 +62,7 @@ async function createSimulationMarketWeapon(simulationId, payload) {
         payload.attack,
         payload.defense,
         payload.health,
-        payload.price,
+        resolveWeaponPrice(payload),
         listedYear,
         listedMonth,
         payload.soldCopies

@@ -2,10 +2,10 @@ import { Router } from 'express';
 import {
   createSimulation,
   deleteSimulation,
-  executeNextTurn,
   getSimulation,
   listSimulations
 } from '../controllers/simulationController.js';
+import { executeNextTurn, getNextTurnBattlePreview } from '../controllers/simulationNextTurnController.js';
 import {
   createArmy,
   createArmyWeaponStack,
@@ -28,6 +28,8 @@ import {
 } from '../controllers/simulationArmyCrossTransferController.js';
 import {
   createMarketWeapon,
+  previewMarketPrice,
+  refreshMarketBot,
   updateMarketBot,
   withdrawMarketWeapon
 } from '../controllers/simulationMarketController.js';
@@ -58,7 +60,8 @@ import {
   addBattleReinforcements,
   concludeBattle,
   createBattle,
-  getBattleDetail
+  getBattleDetail,
+  withdrawBattleUnits
 } from '../controllers/simulationBattleController.js';
 
 const simulationRoutes = Router();
@@ -66,6 +69,7 @@ const simulationRoutes = Router();
 simulationRoutes.get('/', listSimulations);
 simulationRoutes.post('/', createSimulation);
 simulationRoutes.delete('/:simulationId', deleteSimulation);
+simulationRoutes.get('/:simulationId/next-turn/battle-preview', getNextTurnBattlePreview);
 simulationRoutes.post('/:simulationId/next-turn', executeNextTurn);
 simulationRoutes.post('/:simulationId/states', createState);
 simulationRoutes.patch('/:simulationId/states/:stateId', updateState);
@@ -92,9 +96,11 @@ simulationRoutes.post(
 );
 simulationRoutes.post('/:simulationId/armies/:armyId/weapon-stacks/:stackId/retire', retireArmyWeaponStack);
 simulationRoutes.get('/:simulationId/weapon-modernization-presets', listWeaponModernizationPresets);
+simulationRoutes.post('/:simulationId/market-weapons/price-preview', previewMarketPrice);
 simulationRoutes.post('/:simulationId/market-weapons', createMarketWeapon);
 simulationRoutes.patch('/:simulationId/market-weapons/:marketWeaponId/withdraw', withdrawMarketWeapon);
 simulationRoutes.patch('/:simulationId/market-bot', updateMarketBot);
+simulationRoutes.post('/:simulationId/market-bot/refresh', refreshMarketBot);
 simulationRoutes.get('/:simulationId/wars', listWars);
 simulationRoutes.post('/:simulationId/wars', createWar);
 simulationRoutes.get('/:simulationId/wars/:warId', getWarDetail);
@@ -104,6 +110,7 @@ simulationRoutes.post('/:simulationId/wars/:warId/peace-agreements', createPeace
 simulationRoutes.post('/:simulationId/wars/:warId/battles', createBattle);
 simulationRoutes.get('/:simulationId/wars/:warId/battles/:battleId', getBattleDetail);
 simulationRoutes.post('/:simulationId/wars/:warId/battles/:battleId/reinforcements', addBattleReinforcements);
+simulationRoutes.post('/:simulationId/wars/:warId/battles/:battleId/withdrawals', withdrawBattleUnits);
 simulationRoutes.post('/:simulationId/wars/:warId/battles/:battleId/conclude', concludeBattle);
 simulationRoutes.post('/:simulationId/un/membership-requests', createUnMembershipRequestController);
 simulationRoutes.post('/:simulationId/un/membership-requests/:requestId/votes', voteUnMembershipRequestController);

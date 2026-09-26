@@ -1,0 +1,100 @@
+import { all, run } from '../config/database.js';
+import { conflictError, validationError } from '../services/warErrors.js';
+import {
+  insertPeaceClause,
+  resolveBoundParticipant
+} from './simulationWarPeaceClauseSharedRepository.js';
+import {
+  applyTerritoryRestorationClause,
+  applyTerritoryTransferClause
+} from './simulationWarPeaceTerritoryRepository.js';
+
+async function applyReparationClause(context, clause, sequenceNumber) {
+  const debtor = resolveBoundParticipant(context.participantRowById, context.signatoryIds, clause.debtorParticipantId, 'Duznik reparacije');
+  const creditor = resolveBoundParticipant(context.participantRowById, context.signatoryIds, clause.creditorParticipantId, 'Poverilac reparacije');
+
+  if (Number(debtor.id) === Number(creditor.id)) {
+    throw validationError('Duznik i poverilac reparacije moraju biti razliciti.', 'invalid_reparation_actors');
+  }
+
+  const clauseId = await insertPeaceClause(context.simulationId, context.agreementId, sequenceNumber, {
+    type: clause.type,
+    fromParticipantId: Number(debtor.id),
+    toParticipantId: Number(creditor.id),
+    fromStateName: debtor.state_name_snapshot,
+    toStateName: creditor.state_name_snapshot,
+    amount: clause.totalAmount,
+    installmentCount: clause.installmentCount
+  });
+  const installmentAmount = clause.totalAmount / clause.installmentCount;
+
+  await run(
+    `
+      INSERT INTO simulation_war_peace_reparations (
+        simulation_id, agreement_id, clause_id, debtor_state_id, creditor_state_id,
+        debtor_name_snapshot, creditor_name_snapshot, total_amount, installment_count,
+        installment_amount, remaining_amount
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+    `,
+    [context.simulationId, context.agreementId, clauseId, debtor.state_id, creditor.state_id,
+      debtor.state_name_snapshot, creditor.state_name_snapshot, clause.totalAmount,
+      clause.installmentCount, installmentAmount, clause.totalAmount]
+  );
+}
+
+async function applyConfederationClause(context, clause, sequenceNumber) {
+  const confederation = resolveBoundParticipant(
+    context.participantRowById,
+    context.signatoryIds,
+    clause.confederationParticipantId,
+    'Konfederacija'
+  );
+
+  if (confederation.participant_type !== 'confederation') {
+    throw validationError('Izabrani potpisnik nije konfederacija.', 'peace_clause_not_confederation');
+  }
+
+  const [membership] = await all(
+    `SELECT member.name FROM simulation_confederation_members membership
+     INNER JOIN simulation_states member ON member.id = membership.member_state_id
+     WHERE membership.simulation_id = ? AND membership.confederation_state_id = ? AND membership.member_state_id = ?;`,
+    [context.simulationId, confederation.state_id, clause.memberStateId]
+  );
+  const [activeBattle] = await all(
+    `SELECT id FROM simulation_battles WHERE simulation_id = ? AND status = 'active'
+     AND (attacker_state_id = ? OR defender_state_id = ?) LIMIT 1;`,
+    [context.simulationId, clause.memberStateId, clause.memberStateId]
+  );
+
+  if (!membership) throw conflictError('Drzava vise nije clanica izabrane konfederacije.', 'membership_changed');
+  if (activeBattle) throw conflictError('Clanica je teritorijalni nosilac aktivne bitke.', 'member_has_active_battle');
+
+  await run('DELETE FROM simulation_confederation_members WHERE simulation_id = ? AND confederation_state_id = ? AND member_state_id = ?;',
+    [context.simulationId, confederation.state_id, clause.memberStateId]);
+  await insertPeaceClause(context.simulationId, context.agreementId, sequenceNumber, {
+    type: clause.type,
+    confederationParticipantId: Number(confederation.id),
+    fromStateName: confederation.state_name_snapshot,
+    memberStateId: clause.memberStateId,
+    memberStateName: membership.name
+  });
+}
+
+async function applyPeaceClauses(context, clauses) {
+  for (const [index, clause] of clauses.entries()) {
+    const sequenceNumber = index + 1;
+    if (clause.type === 'general') {
+      await insertPeaceClause(context.simulationId, context.agreementId, sequenceNumber, clause);
+    } else if (clause.type === 'territory_transfer') {
+      await applyTerritoryTransferClause(context, clause, sequenceNumber);
+    } else if (clause.type === 'territory_restoration') {
+      await applyTerritoryRestorationClause(context, sequenceNumber);
+    } else if (clause.type === 'reparation') {
+      await applyReparationClause(context, clause, sequenceNumber);
+    } else {
+      await applyConfederationClause(context, clause, sequenceNumber);
+    }
+  }
+}
+
+export { applyPeaceClauses };

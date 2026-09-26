@@ -1,3 +1,4 @@
+import { hasOfferDeficit, selectBalancedFamily } from './simulationMarketBotOfferPolicy.js';
 import {
   createFamilyUpgrade,
   createInitialFamilyRelease,
@@ -68,23 +69,6 @@ function findDueLearnedRelease(context) {
   })[0] ?? null;
 }
 
-function resolveCurrentRegionalVersionYear(family, year) {
-  return Math.max(
-    ...family.variants
-      .filter((variant) => Number(variant.year) <= Number(year))
-      .map((variant) => Number(variant.year))
-  );
-}
-
-function rankRegionalFamilies(families, currentYear) {
-  return [...families].sort((left, right) => {
-    return resolveCurrentRegionalVersionYear(right, currentYear)
-      - resolveCurrentRegionalVersionYear(left, currentYear)
-      || right.operators.length - left.operators.length
-      || left.key.localeCompare(right.key);
-  });
-}
-
 function selectNewFamily(context, category) {
   const activeFamilyKeys = new Set(
     context.groupedWeapons.get(category).map((weapon) => weapon.familyKey).filter(Boolean)
@@ -93,11 +77,14 @@ function selectNewFamily(context, category) {
     return !activeFamilyKeys.has(family.key) && !context.latestHistory.has(`${category}:${family.key}`);
   });
 
-  if (unusedFamilies.length === 0) {
-    return null;
-  }
-
-  return rankRegionalFamilies(unusedFamilies, context.year)[0];
+  const weapons = context.groupedWeapons.get(category);
+  const returning = unusedFamilies.length === 0 && hasOfferDeficit(weapons, category, context.year)
+    ? listEligibleFamilies(category, context.year).filter((family) => {
+      const latest = context.latestHistory.get(`${category}:${family.key}`);
+      return !activeFamilyKeys.has(family.key) && latest
+        && monthsBetween(latest.listedYear, latest.listedMonth, context.year, context.month) >= 24;
+    }) : [];
+  return selectBalancedFamily(category, context.year, weapons, [...unusedFamilies, ...returning]);
 }
 
 function findDueUpgrade(context) {

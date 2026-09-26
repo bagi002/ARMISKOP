@@ -2,7 +2,8 @@ import { useCallback, useEffect, useState } from 'react';
 import {
   addSimulationBattleReinforcements,
   concludeSimulationBattle,
-  fetchSimulationBattleDetail
+  fetchSimulationBattleDetail,
+  withdrawSimulationBattleUnits
 } from '../api/simulationBattlesApi';
 import { fetchSimulationWarDetail } from '../api/simulationWarsApi';
 
@@ -11,8 +12,9 @@ function useSimulationBattleDetails(simulationId, warId, battleId) {
   const [warForces, setWarForces] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
-  const [activeTab, setActiveTab] = useState('rounds');
+  const [activeTab, setActiveTab] = useState('overview');
   const [reinforcementSide, setReinforcementSide] = useState(null);
+  const [withdrawalSide, setWithdrawalSide] = useState(null);
   const [actionError, setActionError] = useState('');
   const [isSaving, setIsSaving] = useState(false);
 
@@ -47,6 +49,7 @@ function useSimulationBattleDetails(simulationId, warId, battleId) {
       try {
         setDetail(await mutation());
         setReinforcementSide(null);
+        setWithdrawalSide(null);
         await loadDetail();
       } catch (mutationError) {
         setActionError(mutationError.message);
@@ -62,6 +65,7 @@ function useSimulationBattleDetails(simulationId, warId, battleId) {
     setActiveTab,
     openReinforcement: (side) => {
       setActionError('');
+      setWithdrawalSide(null);
       setReinforcementSide(side);
     },
     closeReinforcement: () => {
@@ -69,9 +73,26 @@ function useSimulationBattleDetails(simulationId, warId, battleId) {
         setReinforcementSide(null);
       }
     },
+    openWithdrawal: (side) => {
+      setActionError('');
+      setReinforcementSide(null);
+      setWithdrawalSide(side);
+    },
+    closeWithdrawal: () => {
+      if (!isSaving) {
+        setWithdrawalSide(null);
+      }
+    },
     sendReinforcements: (payload) =>
       runMutation(() =>
         addSimulationBattleReinforcements(simulationId, warId, battleId, {
+          ...payload,
+          expectedVersion: detail?.battle.version
+        })
+      ),
+    withdrawUnits: (payload) =>
+      runMutation(() =>
+        withdrawSimulationBattleUnits(simulationId, warId, battleId, {
           ...payload,
           expectedVersion: detail?.battle.version
         })
@@ -82,7 +103,18 @@ function useSimulationBattleDetails(simulationId, warId, battleId) {
       )
   };
 
-  return { detail, warForces, isLoading, error, activeTab, reinforcementSide, actionError, isSaving, actions };
+  return {
+    detail,
+    warForces,
+    isLoading,
+    error,
+    activeTab,
+    reinforcementSide,
+    withdrawalSide,
+    actionError,
+    isSaving,
+    actions
+  };
 }
 
 export default useSimulationBattleDetails;

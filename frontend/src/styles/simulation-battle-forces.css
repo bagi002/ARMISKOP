@@ -105,3 +105,19 @@
   font-size: 0.86rem;
   padding: 0.3rem 0;
 }
+
+.battle-engagement-un-badge {
+  justify-self: start;
+  border: 1px solid rgba(98, 150, 196, 0.6);
+  border-radius: 999px;
+  padding: 0.05rem 0.5rem;
+  background: rgba(52, 84, 112, 0.35);
+  color: #b9d4ec;
+  font-size: 0.72rem;
+}
+
+.war-side-un-losses {
+  margin: 0.4rem 0;
+  color: #b9d4ec;
+  font-size: 0.8rem;
+}

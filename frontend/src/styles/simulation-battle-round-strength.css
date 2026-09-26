@@ -1,0 +1,130 @@
+.round-strength-panel {
+  border: 1px solid rgba(79, 118, 96, 0.4);
+  border-radius: 0.5rem;
+  padding: 0.6rem 0.8rem;
+  background: rgba(16, 26, 22, 0.55);
+}
+
+.round-strength-panel h4 {
+  margin: 0 0 0.4rem;
+}
+
+.round-strength-table-wrap {
+  overflow-x: auto;
+}
+
+.round-strength-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.84rem;
+}
+
+.round-strength-table th,
+.round-strength-table td {
+  padding: 0.3rem 0.5rem;
+  text-align: left;
+  vertical-align: middle;
+}
+
+.round-strength-table thead th {
+  border-bottom: 1px solid rgba(78, 113, 94, 0.4);
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+.round-strength-table thead th.attacker {
+  border-bottom: 2px solid #6c9b79;
+}
+
+.round-strength-table thead th.defender {
+  border-bottom: 2px solid #a47765;
+}
+
+.round-strength-domain th {
+  padding-top: 0.6rem;
+  font-size: 0.92rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05rem;
+}
+
+.round-strength-domain td {
+  padding-top: 0.6rem;
+}
+
+.round-strength-verdict {
+  font-weight: 700;
+}
+
+.round-strength-verdict.leader-attacker {
+  color: #8fc19c;
+}
+
+.round-strength-verdict.leader-defender {
+  color: #d39c86;
+}
+
+.round-strength-verdict.leader-even,
+.round-strength-verdict.leader-none {
+  color: var(--text-secondary);
+}
+
+.round-strength-table .value {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.round-strength-table .value.defender {
+  text-align: right;
+}
+
+.round-strength-table tr.fund th,
+.round-strength-table tr.fund td {
+  font-weight: 700;
+  border-top: 1px dashed rgba(78, 113, 94, 0.4);
+}
+
+.round-strength-table .ratio-inner {
+  display: grid;
+  grid-template-columns: minmax(8rem, 1fr) 5.5rem;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 14rem;
+}
+
+.round-strength-table .ratio-inner span {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.round-strength-bar {
+  display: flex;
+  height: 0.7rem;
+  border-radius: 999px;
+  overflow: hidden;
+  background: rgba(78, 113, 94, 0.25);
+}
+
+.round-strength-bar .attacker {
+  background: #6c9b79;
+}
+
+.round-strength-bar .defender {
+  background: #a47765;
+}
+
+.round-strength-note {
+  margin: 0.5rem 0 0;
+  color: var(--text-secondary);
+  font-size: 0.74rem;
+}
+
+.round-chip.strength.leader-attacker {
+  border-color: #6c9b79;
+  color: #8fc19c;
+}
+
+.round-chip.strength.leader-defender {
+  border-color: #a47765;
+  color: #d39c86;
+}

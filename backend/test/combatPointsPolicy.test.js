@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { resolvePenetratingDamage } from '../src/combat/combatBalancePolicy.js';
 import { resolveRoundCombatPoints, resolveSideCombatPoints } from '../src/combat/combatPointsPolicy.js';
 
 function createStack(overrides) {
@@ -23,7 +24,7 @@ function createStack(overrides) {
   };
 }
 
-test('vazdusni fond sabira ATK aviona i oduzima DEF protivnickog PVO i aviona', () => {
+test('avionski ATK se deli bez dupliranja, a vazdusni DEF daje glatko umanjenje', () => {
   const attackerStacks = [createStack({ category: 'aircraft', attack: 100, quantity: 2 })];
   const defenderStacks = [
     createStack({ stackId: 2, category: 'pvo', defense: 30, quantity: 2 }),
@@ -32,7 +33,7 @@ test('vazdusni fond sabira ATK aviona i oduzima DEF protivnickog PVO i aviona', 
 
   const { airPoints } = resolveSideCombatPoints(attackerStacks, defenderStacks);
 
-  assert.equal(airPoints, 200 - 60 - 40);
+  assert.equal(airPoints, 20); // 100 AIR ATK / (1 + 4 * 100 / 100)
 });
 
 test('ATK PVO ulazi u vazdusni fond samo kada protivnik ima avion ili helikopter', () => {
@@ -45,10 +46,11 @@ test('ATK PVO ulazi u vazdusni fond samo kada protivnik ima avion ili helikopter
 
   const againstAir = resolveSideCombatPoints(attackerStacks, airDefender);
   assert.equal(againstAir.pvoAttackCounted, true);
-  assert.equal(againstAir.airPoints, 100);
+  assert.equal(againstAir.airPoints, 99.9996);
+  assert.equal(againstAir.groundPoints, 0);
 });
 
-test('kopneni fond koristi ATK artiljerije, oklopnih vozila, tenkova i helikoptera', () => {
+test('kopneni fond ukljucuje avionski udar i PVO odbranu, bez PVO napada', () => {
   const attackerStacks = [
     createStack({ stackId: 1, category: 'artillery', attack: 40, quantity: 1 }),
     createStack({ stackId: 2, category: 'armored_vehicles', attack: 20, quantity: 1 }),
@@ -64,28 +66,53 @@ test('kopneni fond koristi ATK artiljerije, oklopnih vozila, tenkova i helikopte
     createStack({ stackId: 10, category: 'aircraft', defense: 999, quantity: 1 })
   ];
 
-  assert.equal(resolveSideCombatPoints(attackerStacks, defenderStacks).groundPoints, 200 - 80);
+  assert.equal(resolveSideCombatPoints(attackerStacks, defenderStacks).groundPoints, 42.48845992);
 });
 
-test('negativan rezultat oba fonda ogranicava se na nulu', () => {
-  const weakAttacker = [createStack({ category: 'tanks', attack: 1, quantity: 1 })];
+test('bez ATK-a nema stete; veliki DEF ne pravi fiksni plato od 20%', () => {
+  const unarmedAttacker = [createStack({ category: 'tanks', attack: 0, quantity: 1 })];
+  const weakAttacker = [createStack({ category: 'tanks', attack: 10, quantity: 1 })];
   const strongDefender = [
     createStack({ stackId: 2, category: 'tanks', defense: 500, quantity: 1 }),
     createStack({ stackId: 3, category: 'aircraft', defense: 500, quantity: 1 })
   ];
 
-  const points = resolveSideCombatPoints(weakAttacker, strongDefender);
+  const unarmed = resolveSideCombatPoints(unarmedAttacker, strongDefender);
+  assert.equal(unarmed.airPoints, 0);
+  assert.equal(unarmed.groundPoints, 0);
 
-  assert.equal(points.airPoints, 0);
-  assert.equal(points.groundPoints, 0);
+  const weak = resolveSideCombatPoints(weakAttacker, strongDefender);
+  assert.equal(weak.airPoints, 0);
+  assert.equal(weak.groundPoints, 0.04975124);
 });
 
-test('iste formule vaze za obe strane borbenog kruga', () => {
+test('iste formule vaze za obe strane, a napadac vidi utvrdjen DEF odbrane', () => {
   const attackerStacks = [createStack({ category: 'tanks', attack: 100, defense: 40, quantity: 1 })];
   const defenderStacks = [createStack({ stackId: 2, category: 'tanks', attack: 60, defense: 20, quantity: 1 })];
 
   const { attacker, defender } = resolveRoundCombatPoints(attackerStacks, defenderStacks);
 
-  assert.equal(attacker.groundPoints, 80);
-  assert.equal(defender.groundPoints, 20);
+  assert.equal(attacker.groundPoints, 52.08333333);
+  assert.equal(defender.groundPoints, 16.36363636);
+});
+
+test('svaki dodatni DEF smanjuje stetu, veci ATK povecava stetu', () => {
+  const values = [0, 40, 80, 100, 500, 1000].map((defense) => resolvePenetratingDamage(100, defense));
+  for (let i = 1; i < values.length; i++) assert.ok(values[i] < values[i - 1]);
+  assert.equal(values[0], 100);
+  assert.ok(values.at(-1) > 0);
+  for (let attack = 10; attack < 500; attack += 10) {
+    assert.ok(resolvePenetratingDamage(attack + 10, 100) > resolvePenetratingDamage(attack, 100));
+  }
+});
+
+test('utvrdjenje prati sopstvenu teritoriju i ne pojacava vazdusni DEF', () => {
+  const a = [createStack({ category: 'tanks', attack: 100, defense: 100 }),
+    createStack({ stackId: 2, category: 'aircraft', attack: 100, defense: 100 })];
+  const origin = resolveRoundCombatPoints(a, a, { frontPosition: 0 });
+  const counterattack = resolveRoundCombatPoints(a, a, { frontPosition: -5 });
+  assert.equal(origin.attacker.airPoints, counterattack.attacker.airPoints);
+  assert.ok(origin.attacker.groundPoints < origin.defender.groundPoints);
+  assert.equal(counterattack.attacker.groundPoints, origin.defender.groundPoints);
+  assert.equal(counterattack.defender.groundPoints, origin.attacker.groundPoints);
 });
