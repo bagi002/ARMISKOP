@@ -1,10 +1,17 @@
 import { resolveModernizationQuote } from '../models/weaponPricingPolicy.js';
+import {
+  applyCondition,
+  resolveArmyStackCondition,
+  resolveBaseStats,
+  resolveRefitAfterModernization
+} from '../models/weaponAgingPolicy.js';
 import { run } from '../config/database.js';
 import { findSimulationArmyStructureById } from './simulationArmyStructureReadRepository.js';
 import {
   ensureArmyInSimulation,
   ensureSimulationExists,
   findArmyWeaponStackRow,
+  findSimulationCurrentDate,
   findStateBudgetInSimulation
 } from './simulationArmyStructureShared.js';
 import { resolveStackMergeSignature, upsertWeaponStackInGroup } from './simulationArmyStructureWriteHelpers.js';
@@ -12,14 +19,25 @@ import { rememberWeaponModernizationPreset } from './simulationWeaponModernizati
 
 const MAX_MODERNIZATION_LEVEL = 3;
 
-function resolveModernizedStackSignature(sourceStack, modernizedName) {
+function resolveBaseModernizationQuote(sourceStack) {
+  return resolveModernizationQuote({ category: sourceStack.category, ...resolveBaseStats(sourceStack) });
+}
+
+// Modernizacija podize bazne parametre i podmladjuje stack, pa se tekuci parametri odmah preracunavaju.
+function resolveModernizedStackSignature(sourceStack, modernizedName, currentDate) {
   const sourceSignature = resolveStackMergeSignature(sourceStack);
+  const { after: baseAfter } = resolveBaseModernizationQuote(sourceStack);
+  const refitMonths = resolveRefitAfterModernization(sourceStack, currentDate);
+  const condition = resolveArmyStackCondition({ ...sourceStack, refit_months: refitMonths }, currentDate);
 
   return {
     ...sourceSignature,
     name: modernizedName,
-    ...resolveModernizationQuote(sourceStack).after,
-    price: resolveModernizationQuote(sourceStack).afterPrice,
+    ...applyCondition(baseAfter, condition),
+    baseAttack: baseAfter.attack,
+    baseDefense: baseAfter.defense,
+    baseHealth: baseAfter.health,
+    refitMonths,
     modernizationLevel: sourceSignature.modernizationLevel + 1
   };
 }
@@ -51,7 +69,7 @@ async function modernizeSimulationArmyWeaponStack(simulationId, armyId, stackId,
     throw new Error('Drzava ove vojske nije pronadjena u simulaciji.');
   }
 
-  const modernizationUnitCost = resolveModernizationQuote(sourceStack).unitCost;
+  const modernizationUnitCost = resolveBaseModernizationQuote(sourceStack).unitCost;
   const modernizationCost = modernizationUnitCost * Number(payload.quantity);
   const stateBudget = Number(stateBudgetRow.starting_budget ?? 0);
 
@@ -59,7 +77,8 @@ async function modernizeSimulationArmyWeaponStack(simulationId, armyId, stackId,
     throw new Error('Drzava nema dovoljno budzeta za modernizaciju ovog naoruzanja.');
   }
 
-  const modernizedSignature = resolveModernizedStackSignature(sourceStack, payload.name);
+  const currentDate = await findSimulationCurrentDate(simulationId);
+  const modernizedSignature = resolveModernizedStackSignature(sourceStack, payload.name, currentDate);
 
   await run('BEGIN TRANSACTION;');
 

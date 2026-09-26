@@ -1,8 +1,10 @@
-import { canonicalizeCombatNumber, countCategoryQuantity, groundOccupationCategories, resolveWeaponQuality } from './combatCategories.js';
+import { resolveWeaponCombatIndex } from '../../../shared/weapons/weaponPoints.js';
+import { canonicalizeCombatNumber, countCategoryQuantity, groundOccupationCategories } from './combatCategories.js';
 
 const MINIMUM_ADVANTAGE = 0.05;
-// km2 po poenu prezivele manevarske snage za tromesecni krug pri punom tempu.
-const TEMPO_KM2_PER_MANEUVER_POINT = 0.5;
+// km2 po jedinici manevarske snage za tromesecni krug pri punom tempu; manevarska snaga je
+// nepodeljen indeks ATK + 0.8 DEF + 0.3 HELTH (poeni su taj indeks / 3), isti tempo kao battle-v3.
+const TEMPO_KM2_PER_MANEUVER_POINT = 0.31;
 // Prednost u prodoru (2:1) od koje strana napreduje punim tempom.
 const FULL_TEMPO_ADVANTAGE = 0.5;
 // Najveci pomeraj po krugu kao udeo dubine operacije u smeru napredovanja.
@@ -73,7 +75,7 @@ function resolveFrontShift({
 function resolveManeuverStrength(stacks) {
   return canonicalizeCombatNumber(stacks.reduce((total, stack) =>
     total + (groundOccupationCategories.has(stack.category)
-      ? Number(stack.quantity) * resolveWeaponQuality(stack) : 0), 0));
+      ? Number(stack.quantity) * resolveWeaponCombatIndex(stack) : 0), 0));
 }
 
 function resolveManeuverPush(groundPoints, stacks) {

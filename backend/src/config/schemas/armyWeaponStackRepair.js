@@ -16,6 +16,8 @@ async function repairDuplicateArmyWeaponStacks(run, all) {
       price,
       quantity,
       purchase_year,
+      purchase_month,
+      refit_months,
       modernization_level
     FROM simulation_army_weapon_stacks
     ORDER BY id;

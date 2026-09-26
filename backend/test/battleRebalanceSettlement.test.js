@@ -26,7 +26,9 @@ for (const override of [false, true]) {
     assert.equal(detail.battle.frontPosition, override ? 20 : 0);
     assert.equal(detail.battle.territoryTransfer, override ? 20 : 0);
     assert.equal(detail.rounds[0].frontPositionAfter, detail.battle.frontPosition);
-    assert.equal(detail.rounds[0].balance.rulesetVersion, 'battle-v3');
+    assert.equal(detail.rounds[0].balance.rulesetVersion, 'battle-v4');
+    assert.deepEqual(detail.rounds[0].balance.fortune, proposal.fortune, 'predlog i izvrsenje koriste istu srecu');
+    assert.equal(proposal.fortune.seed, `battle-${id}-round-1`);
     assert.equal(Boolean(detail.rounds[0].balance.frontManuallyAdjusted), override);
   });
 }

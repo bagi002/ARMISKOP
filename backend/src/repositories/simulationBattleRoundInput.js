@@ -17,6 +17,7 @@ async function listActiveBattleRows(simulationId) {
 function buildBattleRoundInput(battleRow) {
   return {
     id: Number(battleRow.id),
+    roundNumber: Number(battleRow.rounds_played ?? 0) + 1,
     targetTerritory: Number(battleRow.target_territory),
     backlineTerritory: Number(battleRow.backline_territory),
     frontPosition: Number(battleRow.front_position),

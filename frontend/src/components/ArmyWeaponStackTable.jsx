@@ -11,6 +11,7 @@ const stackColumns = [
   { key: 'unitPoints', label: 'Poeni / jed.', isNumeric: true },
   { key: 'totalPoints', label: 'Ukupno poena', isNumeric: true },
   { key: 'purchaseYear', label: 'Godina', isNumeric: true },
+  { key: 'conditionPercent', label: 'Stanje', isNumeric: true },
   { key: 'actions', label: 'Akcije', isSortable: false }
 ];
 

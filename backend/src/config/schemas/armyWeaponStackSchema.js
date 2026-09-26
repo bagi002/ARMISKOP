@@ -41,6 +41,20 @@ async function ensureSimulationArmyWeaponStackSchema(run, all) {
     `);
   }
 
+  const agingColumns = [
+    ['base_attack', 'REAL'],
+    ['base_defense', 'REAL'],
+    ['base_health', 'REAL'],
+    ['purchase_month', 'INTEGER'],
+    ['refit_months', 'INTEGER NOT NULL DEFAULT 0']
+  ];
+
+  for (const [columnName, columnType] of agingColumns) {
+    if (!weaponStackColumns.some((column) => column.name === columnName)) {
+      await run(`ALTER TABLE simulation_army_weapon_stacks ADD COLUMN ${columnName} ${columnType};`);
+    }
+  }
+
   await run(`
     CREATE INDEX IF NOT EXISTS idx_army_weapon_stacks_army
     ON simulation_army_weapon_stacks(simulation_id, army_id, group_id, id);

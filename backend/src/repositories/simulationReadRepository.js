@@ -1,3 +1,4 @@
+import { weaponPointsSql } from '../../../shared/weapons/weaponPoints.js';
 import { all } from '../config/database.js';
 import { normalizeArmyRow } from '../models/armyModel.js';
 import { normalizeStateBudgetTransferRow } from '../models/stateBudgetTransferModel.js';
@@ -79,7 +80,7 @@ async function getSimulationById(simulationId) {
         SELECT
           simulation_id,
           army_id,
-          SUM(((attack + defense + health) / 3.0) * quantity) AS points,
+          SUM(${weaponPointsSql()} * quantity) AS points,
           SUM(CASE WHEN category = 'armored_vehicles' THEN quantity ELSE 0 END) AS armored_vehicle_count,
           SUM(CASE WHEN category = 'artillery' THEN quantity ELSE 0 END) AS artillery_count,
           SUM(CASE WHEN category = 'tanks' THEN quantity ELSE 0 END) AS tank_count,

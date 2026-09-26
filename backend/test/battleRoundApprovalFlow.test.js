@@ -90,7 +90,7 @@ test('detalj bitke poredi snage uzivo, a posle zavrsetka iz poslednjeg kruga', a
   const activeDetail = await getBattleDetailRecord(scenario.simulationId, scenario.warId, proposal.battleId);
 
   assert.equal(activeDetail.strengthComparison.source, 'live');
-  assert.equal(activeDetail.strengthComparison.ground.attacker.fund, proposal.attacker.groundPoints);
+  assert.equal(activeDetail.strengthComparison.ground.attacker.fund, proposal.attacker.nominalGroundPoints);
   assert.equal(activeDetail.strengthComparison.push.estimatedFrontShift, proposal.proposedFrontShift);
 
   const defenderLine = proposal.defender.lossLines[0];

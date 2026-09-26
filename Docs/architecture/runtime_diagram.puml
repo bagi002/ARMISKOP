@@ -95,6 +95,7 @@ participant "Combat Resolver" as CombatResolver
 participant "Battle Domain Score Policy" as BattleDomainScorePolicy
 participant "Casualty Allocator" as CasualtyAllocator
 participant "Combat Balance Policy" as CombatBalancePolicy
+participant "Combat Fortune Policy" as CombatFortunePolicy
 participant "Battle UN Contingent Repository" as BattleUnContingentRepository
 participant "Territory Front Policy" as TerritoryFrontPolicy
 participant "Battle Conclusion Repository" as BattleConclusionRepository
@@ -200,17 +201,18 @@ loop Svaka aktivna bitka tacno jednom
   CombatResolver -> BattleDomainScorePolicy: Izracunaj AIR i GROUND za A i B; PVO ATK samo uz neprijateljski avion/helikopter
   BattleDomainScorePolicy -> CombatBalancePolicy: v2: A*A/(A+4D); kopneno utvrdjenje strane na sopstvenoj teritoriji x1.15
   BattleDomainScorePolicy --> CombatResolver: AIR_A, GROUND_A, AIR_B, GROUND_B + ulazni kategorijski zbirovi
+  CombatResolver -> CombatFortunePolicy: resolveRoundFortune(battle-<id>-round-<n>): AIR/GROUND x [0.85, 1.15]
   CombatResolver -> CombatBalancePolicy: Dodaj preneti AIR/GROUND iz prethodnog kruga (carry sa bitke)
   CombatResolver -> CasualtyAllocator: AIR samo avion/helikopter; GROUND ukljucuje PVO; oba domena dele limit
   CasualtyAllocator -> CombatBalancePolicy: Granica gubitaka = max(35% angazovanog HELTH-a, najslabiji primerak)
   CasualtyAllocator -> CombatBalancePolicy: Cena unistenja = HELTH; GROUND fond na helikopter = 2 x HELTH
   loop Dok fond i preostala granica gubitaka mogu platiti HELTH dozvoljenog primerka
-    CasualtyAllocator -> CasualtyAllocator: Izaberi slabije ostvaren domen, zatim globalni kvalitet; jedan izuzetak ako pocetni limit blokira sve ciljeve
+    CasualtyAllocator -> CasualtyAllocator: Izaberi slabije ostvaren domen, zatim stack sa najmanjim (izgubljeni HELTH + HELTH/2) / W, W = qty x HELTH x Qmax/Q; jedan izuzetak ako pocetni limit blokira sve ciljeve
   end
   CasualtyAllocator --> CombatResolver: Red unistenih primeraka + potroseni i istekli poeni + granica gubitaka
   CombatResolver -> CombatBalancePolicy: Novi carry = min(istekli poeni, HELTH najtezeg preostalog cilja)
   CombatResolver --> BattleTurnRepository: Simultani rezultat kruga + balance snapshot
-  BattleTurnRepository -> TerritoryFrontPolicy: PUSH=min(GROUND, prezivela manevarska snaga); tempo battle-v3 = min(0.5*M*min(1,|R|/0.5), 25% dubine: cilj/zaledje); cilj i zaledje su granice
+  BattleTurnRepository -> TerritoryFrontPolicy: PUSH=min(GROUND, prezivela manevarska snaga); M = nepodeljen indeks (3 x poeni); tempo battle-v4 = min(0.31*M*min(1,|R|/0.5), 25% dubine: cilj/zaledje); cilj i zaledje su granice
   TerritoryFrontPolicy --> BattleTurnRepository: Ogranicena nova pozicija fronta
   BattleTurnRepository -> BattleTurnRepository: Uporedi snapshotToken; promenjeno stanje -> 409 battle_round_stale + ROLLBACK
   BattleTurnRepository -> BattleRoundAdjustmentPolicy: applyRoundAdjustments(odobreni gubici po stacku + front)
@@ -230,7 +232,7 @@ PeaceReparationTurnRepository -> DB: Duznik -> poverilac + remaining/paid/status
 TurnMutationsRepository -> UnTaxRepository: Naplati zbir redovnih i aktivnih sankcijskih UN procenata
 UnTaxRepository -> TerritoryIncomePolicy: contribution = bruto teritorijalni prihod * procenat / 100
 UnTaxRepository -> DB: Umanji budzet i kada je nula/negativan + evidentiraj tax; fiksnu fine kaznu ogranici raspolozivim saldom
-TurnMutationsRepository -> DB: MMF otplate + starosna degradacija vojski i marketa + povlacenje stavki ispod praga
+TurnMutationsRepository -> DB: MMF otplate + stanje naoruzanja (bazni parametri x stanje po starosti) + povlacenje stavki ispod praga
 TurnRepository -> MarketBotMaintenanceRepository: runSimulationMarketBot(simulationId, nextYear, nextMonth)
 MarketBotMaintenanceRepository -> MarketBotRepository: getSimulationMarketBotSnapshot(simulationId)
 MarketBotRepository -> DB: SELECT market_bot_settings
@@ -1243,5 +1245,21 @@ User -> StateModal: Pretvori u konfederaciju + raspored clanica na mapi
 StateModal -> MapWorker: buildSubdivisionLayout (celije drzave)
 StateModal -> Backend: conversionMapAnchors + boje clanica
 Backend -> MapEngine: Ista podela celija na clanice
+
+== Starenje naoruzanja i migracija (REQ-009/017, REQ-SW-024/105/108) ==
+participant "Weapon Aging Migration" as WeaponAgingMigration
+participant "Weapon Aging Policy" as WeaponAgingPolicy
+Backend -> WeaponAgingMigration: initializeDatabase (posle ensureWeaponPricingSchema)
+alt Marker weapon-aging-v2 ne postoji
+  WeaponAgingMigration -> DB: Kopija baze u data/backups
+  WeaponAgingMigration -> WeaponAgingMigration: Rekonstrukcija originala marketa i datuma kupovine iz starih faktora po potezu
+  WeaponAgingMigration -> DB: base_* + purchase_month + performanse = baza x stanje; marker
+end
+TurnRepository -> TurnMutationsRepository: applyTurnDegradationMutations(simulationId, {year, month})
+TurnMutationsRepository -> WeaponAgingPolicy: stanje(starost - refit), market: stanje(starost ponude)
+TurnMutationsRepository -> DB: attack/defense/health = base_* x stanje; trigger racuna cenu
+User -> Backend: Modernizacija stacka
+Backend -> WeaponAgingPolicy: baza x 1.2, refit += 48 meseci (najvise do starosti)
+Backend -> DB: Cena = razlika cene baznih parametara, novi stack sa tekucim stanjem
 
 @enduml

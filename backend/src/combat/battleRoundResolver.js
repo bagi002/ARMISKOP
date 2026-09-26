@@ -6,6 +6,7 @@ import {
   COMBAT_RULESET_VERSION
 } from './combatBalancePolicy.js';
 import { resolveRoundCombatPoints } from './combatPointsPolicy.js';
+import { applySideFortune, resolveRoundFortune } from './combatFortunePolicy.js';
 import { canOccupyTerritory, clampFrontPosition, resolveFrontShift, resolveManeuverStrength, resolveManeuverPush, normalizeDefeatedFront } from './territoryPolicy.js';
 
 function resolveAutomaticCompletion({ frontPosition, battle, attackerWiped, defenderWiped }) {
@@ -33,7 +34,12 @@ function resolveAutomaticCompletion({ frontPosition, battle, attackerWiped, defe
 }
 
 function resolveBattleRound({ battle, attackerStacks, defenderStacks }) {
-  const points = resolveRoundCombatPoints(attackerStacks, defenderStacks, battle);
+  const nominalPoints = resolveRoundCombatPoints(attackerStacks, defenderStacks, battle);
+  const fortune = resolveRoundFortune(battle);
+  const points = {
+    attacker: applySideFortune(nominalPoints.attacker, fortune.attacker),
+    defender: applySideFortune(nominalPoints.defender, fortune.defender)
+  };
   const carryIn = normalizeCarriedDamage(battle.carriedDamage);
   const defenderLosses = allocateSideCasualties(defenderStacks, {
     airPoints: canonicalizeCombatNumber(points.attacker.airPoints + carryIn.attacker.air),
@@ -85,6 +91,7 @@ function resolveBattleRound({ battle, attackerStacks, defenderStacks }) {
     },
     balance: {
       rulesetVersion: COMBAT_RULESET_VERSION,
+      fortune,
       attackerNominalHealthLossCap: attackerLosses.nominalHealthLossCap,
       defenderNominalHealthLossCap: defenderLosses.nominalHealthLossCap,
       attackerCapException: attackerLosses.healthLossCapException,

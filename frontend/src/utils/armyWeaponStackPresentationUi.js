@@ -1,3 +1,4 @@
+import { resolveWeaponUnitPoints } from '../../../shared/weapons/weaponPoints.js';
 import { normalizeSearchTerm } from './armyCommandCenterUi';
 
 const MAX_MODERNIZATION_LEVEL = 3;
@@ -19,10 +20,11 @@ function resolveStackUnitPoints(stack) {
     return normalizedUnitPoints;
   }
 
-  const attack = resolveFiniteNumber(stack.attack);
-  const defense = resolveFiniteNumber(stack.defense);
-  const health = resolveFiniteNumber(stack.health);
-  return (attack + defense + health) / 3;
+  return resolveWeaponUnitPoints({
+    attack: resolveFiniteNumber(stack.attack),
+    defense: resolveFiniteNumber(stack.defense),
+    health: resolveFiniteNumber(stack.health)
+  });
 }
 
 function resolveStackTotalPoints(stack) {
@@ -53,6 +55,11 @@ function resolvePurchaseYearLabel(purchaseYear) {
   }
 
   return 'N/A';
+}
+
+function resolveConditionLabel(conditionPercent) {
+  const percent = Number(conditionPercent);
+  return Number.isFinite(percent) && percent > 0 ? `${Math.round(percent)}%` : 'N/A';
 }
 
 function resolveModernizationPips(modernizationLevel) {
@@ -91,6 +98,8 @@ function resolveStackSortValue(stack, sortKey) {
       return resolveStackUnitPoints(stack);
     case 'purchaseYear':
       return resolveFiniteNumber(stack.purchaseYear);
+    case 'conditionPercent':
+      return resolveFiniteNumber(stack.conditionPercent);
     case 'modernizationLevel':
       return resolveFiniteNumber(stack.modernizationLevel);
     case 'totalPoints':
@@ -132,6 +141,7 @@ export {
   MAX_MODERNIZATION_LEVEL,
   filterStacksBySearchTerm,
   resolveCategoryTotals,
+  resolveConditionLabel,
   resolveMaxStackQuantity,
   resolveModernizationPips,
   resolvePurchaseYearLabel,

@@ -112,17 +112,28 @@
     Kada se naoruzanje kupi u vojnu jedinicu
     Ono se posmatra nezavisno od vrste naoruzanj akupljene na vojnom marketu
     i to nezavisno od njegove izvorne vrste na markaetu mu se degradiraju performanse
-    BIljezi se godina kupovine
-    Degradacija vec kupljenog oruzija u vojskama po potezu:
-      Svako naoruzanje mladje od 10 godina gubi 5% performansi svake godine starosti
-      Svako naoruzanje starije od 10 do 20 godina krece da gubi 10% performansi
-      Svako naoruzanje starije od 20 godina gubi 25% performansi
+    Biljezi se godina i mjesec kupovine.
 
-    Degradacija naoruzanja koje je na vojnom marketu po potezu:
-      Naoruzanje na marketu degradira se 2.5% do 10 godina 
-      a nakon toga se degradira 5% od 10 do 20 godina
-      a nakon toga se degradira 10% preko 20 godina
-    Ovo se odnosi i na cijenu cijena degradiraj jednakim psototkom kao i performanse
+    Svako naoruzanje ima bazne performanse i stanje (procenat od baznih).
+    Stvarne performanse su bazne performanse puta stanje. Stanje se racuna iz
+    starosti naoruzanja, a ne mnozenjem vec umanjenih vrijednosti, pa se
+    degradacija ne gomila. Procenti su godisnji i primjenjuju se srazmjerno
+    svakom potezu (potez je 3 mjeseca).
+
+    Istrosenost vec kupljenog oruzija u vojskama (starost od kupovine):
+      do 10 godina gubi 1.5% baznih performansi godisnje
+      od 10 do 20 godina gubi 3% godisnje
+      preko 20 godina gubi 5% godisnje
+      stanje nikad ne pada ispod 25% (staro naoruzanje ostaje upotrebljiva rezerva)
+
+    Zastarjevanje naoruzanja koje je na vojnom marketu (starost od izlaska na market):
+      do 10 godina gubi 1% godisnje
+      od 10 do 20 godina gubi 2% godisnje
+      preko 20 godina gubi 4% godisnje
+      stanje nikad ne pada ispod 40%
+    Kupljeno naoruzanje za bazu dobija trenutne performanse sa marketa
+    (zastarjela konstrukcija ostaje slabija), a istrosenost krece od kupovine.
+    Cijena se uvijek izvodi iz trenutnih performansi pa prati stanje.
 
 - id: REQ-010
   name: Stranica "Drzave u simulaciji"
@@ -242,14 +253,16 @@
   status: In Review
   description: >
     Svako naoruzanje koje je vec  kupljeno u vojsku moze se modernizovati do 3 puta
-    Svaka modernizacija povecava performanse naoruzanja za 20% a placa se po jedinici modernizacije i to 30% od originalne cijene naoruzanja
+    Svaka modernizacija povecava bazne performanse naoruzanja za 20% i
+    podmladjuje naoruzanje za 4 godine istrosenosti (ne vise od njegove starosti).
+    Placa se po jedinici razlika vrijednosti baznih performansi posle i pre modernizacije.
 
 - id : REQ-018
   name: Racunanje poena jedinica i drzava
   status: In Review
   description: >
     Poeni vosjek se racunaju kao zbir poena svog naoruzanja u njoj
-    Poeni naoruzanja se racunaju kao zbir ATK i DEF i HELTH podeljeno sa 3
+    Poeni naoruzanja su indeks borbene moci: (ATK * 1.0 + DEF * 0.8 + HELTH * 0.3) / 3
     Poeni drzave se racunaju kao zbir poena svih vojki koje drzava posjeduje
 
 - id: REQ-019
@@ -400,6 +413,11 @@
     Sa tim da se onda helth rasporedjuje na konkretne tipove naourzanja koji s egube
     recimo izgubljeno je 200 helt to znaci naprimer 1 avion od 100 i dva tenka od po 50
     Treba forisarti d agubitci budu veci u manje kvalitetnom naoruzanju id a se gubici po jedinicama rasporedjuju proporcionalno naoruzanju koje jedinica ima
+    Gubici se ne uzimaju strogo od najslabijeg ka najjacem: svako naoruzanje gubi
+    srazmjerno svom udjelu u HELTH-u strane, a manje kvalitetno naoruzanje je
+    izlozenije (veca tezina), pa jeftino naoruzanje ne moze biti stit za elitno.
+    Borba ima ogranicenu slucajnost (srecu) do +-15% borbenih poena po strani i
+    domenu, ponovljivu za isti krug bitke, koju korisnik vidi i moze korigovati.
     Svaka bitka se vodi i na kopnu i u vazduhu i tu je bitno utvrditi neka ogranicenja ATK tenka ne utice na avion
     PVO ipak utice na avion , avion napda avion ali i tenk , helikoppter napda tenk ali ne avion ..
     kroz SW requ algoritam treba detaljno razraditi 

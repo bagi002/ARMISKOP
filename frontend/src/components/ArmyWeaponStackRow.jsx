@@ -1,5 +1,6 @@
 import {
   MAX_MODERNIZATION_LEVEL,
+  resolveConditionLabel,
   resolveModernizationPips,
   resolvePurchaseYearLabel,
   resolveStackLocationLabel,
@@ -62,6 +63,9 @@ function ArmyWeaponStackRow({ stack, groupNameById, maxQuantity, onTransfer, onA
         <strong>{formatRoundedNumber(resolveStackTotalPoints(stack))}</strong>
       </td>
       <td className="is-numeric">{stack.purchaseYearLabel ?? resolvePurchaseYearLabel(stack.purchaseYear)}</td>
+      <td className="is-numeric" title="Procenat baznih performansi posle istrosenosti">
+        {resolveConditionLabel(stack.conditionPercent)}
+      </td>
       <td>
         {isActionable ? (
           <div className="army-table-actions armyv3-row-actions">

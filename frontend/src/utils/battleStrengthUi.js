@@ -80,8 +80,20 @@ function formatShareRatio(shares) {
 
 const rebalancedRulesetLabels = {
   'battle-v2': 'Rebalansirani obračun (tempo v2)',
-  'battle-v3': 'Rebalansirani obračun'
+  'battle-v3': 'Rebalansirani obračun (bez srece)',
+  'battle-v4': 'Rebalansirani obračun sa srecom'
 };
+
+function formatFortuneFactor(factor) {
+  const value = Number(factor);
+
+  if (!Number.isFinite(value)) {
+    return '-';
+  }
+
+  const percent = Math.round((value - 1) * 100);
+  return percent > 0 ? `+${percent}%` : `${percent}%`;
+}
 
 function isRebalancedRuleset(version) {
   return Boolean(rebalancedRulesetLabels[version]);
@@ -93,6 +105,7 @@ function resolveRulesetLabel(version) {
 
 export {
   buildStrengthMetricRows,
+  formatFortuneFactor,
   isRebalancedRuleset,
   resolveRulesetLabel,
   formatShare,

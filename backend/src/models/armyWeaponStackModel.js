@@ -1,4 +1,6 @@
+import { resolveWeaponUnitPoints } from '../../../shared/weapons/weaponPoints.js';
 import { resolveModernizationQuote, resolveWeaponPrice } from './weaponPricingPolicy.js';
+import { resolveBaseStats, resolveConditionPercent } from './weaponAgingPolicy.js';
 const armyCategoryLabelByValue = {
   armored_vehicles: 'Oklopna vozila',
   artillery: 'Artiljerija',
@@ -50,18 +52,16 @@ function normalizePositiveNumber(value) {
   return parsed;
 }
 
-function normalizeArmyWeaponUnitPoints({ attack, defense, health }) {
-  return (attack + defense + health) / 3;
-}
-
 function normalizeArmyWeaponStackRow(row) {
   const quantity = normalizeNonNegativeInteger(row.quantity);
   const modernizationLevel = normalizeNonNegativeInteger(row.modernization_level);
   const attack = normalizePositiveNumber(row.attack);
   const defense = normalizePositiveNumber(row.defense);
   const health = normalizePositiveNumber(row.health);
+  const baseStats = resolveBaseStats(row);
   const price = resolveWeaponPrice({ category: row.category, attack, defense, health });
-  const unitPoints = normalizeArmyWeaponUnitPoints({ attack, defense, health });
+  const unitPoints = resolveWeaponUnitPoints({ attack, defense, health });
+  const modernizationQuote = resolveModernizationQuote({ category: row.category, ...baseStats });
 
   return {
     id: row.id,
@@ -76,9 +76,15 @@ function normalizeArmyWeaponStackRow(row) {
     defense,
     health,
     price,
-    modernizationUnitCost: modernizationLevel < 3 ? resolveModernizationQuote(row).unitCost : 0,
+    baseAttack: baseStats.attack,
+    baseDefense: baseStats.defense,
+    baseHealth: baseStats.health,
+    conditionPercent: resolveConditionPercent({ attack }, baseStats),
+    modernizationUnitCost: modernizationLevel < 3 ? modernizationQuote.unitCost : 0,
     quantity,
     purchaseYear: row.purchase_year === null || row.purchase_year === undefined ? null : Number(row.purchase_year),
+    purchaseMonth: row.purchase_month === null || row.purchase_month === undefined ? null : Number(row.purchase_month),
+    refitMonths: normalizeNonNegativeInteger(row.refit_months),
     modernizationLevel,
     unitPoints,
     totalPoints: unitPoints * quantity,

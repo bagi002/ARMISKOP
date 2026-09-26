@@ -1,12 +1,13 @@
 import { useMemo, useState } from 'react';
 import WarModalShell from './WarModalShell';
 import { formatPoints } from '../utils/simulationWarsUi';
+import { resolveWeaponUnitPoints } from '../../../shared/weapons/weaponPoints.js';
 
 function summarizeEngagement(engagement) {
   return engagement.remainingStacks.reduce(
     (summary, stack) => {
       summary.quantity += stack.quantity;
-      summary.points += (stack.attack + stack.defense + stack.health) * stack.quantity / 3;
+      summary.points += resolveWeaponUnitPoints(stack) * stack.quantity;
       return summary;
     },
     { quantity: 0, points: 0 }

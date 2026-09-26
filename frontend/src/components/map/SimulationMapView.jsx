@@ -6,8 +6,27 @@ import MapLegend from './MapLegend';
 import MapPoliticalLayer from './MapPoliticalLayer';
 import MapSvgFrame from './MapSvgFrame';
 
-function SimulationMapView({ record }) {
+const LEGEND_STORAGE_KEY = 'armiskop.mapLegendVisible';
+
+function readLegendPreference() {
+  try {
+    return window.localStorage.getItem(LEGEND_STORAGE_KEY) !== 'false';
+  } catch {
+    return true;
+  }
+}
+
+function SimulationMapView({ record, title = '' }) {
   const [mode, setMode] = useState('states');
+  const [isLegendVisible, setIsLegendVisible] = useState(readLegendPreference);
+  const toggleLegend = () => setIsLegendVisible((visible) => {
+    try {
+      window.localStorage.setItem(LEGEND_STORAGE_KEY, String(!visible));
+    } catch {
+      // Podesavanje prikaza nije kriticno ako localStorage nije dostupan.
+    }
+    return !visible;
+  });
   const [highlightKey, setHighlightKey] = useState(null);
   const hasConfederations = record.states.some((state) => state.isConfederation);
   const model = useMemo(
@@ -21,9 +40,10 @@ function SimulationMapView({ record }) {
   const nameOf = (key) => stateById.get(String(key))?.name ?? '';
 
   return (
-    <div className="simulation-map-view">
+    <div className={`simulation-map-view ${isLegendVisible ? '' : 'legend-hidden'}`}>
       <div className="simulation-map-main">
         <div className="map-view-toolbar">
+          {title ? <h1 className="map-view-title">{title}</h1> : null}
           {hasConfederations ? (
             <div className="map-mode-toggle" role="radiogroup" aria-label="Prikaz">
               {[['states', 'Drzave'], ['confederations', 'Konfederacije']].map(([value, label]) => (
@@ -37,6 +57,15 @@ function SimulationMapView({ record }) {
           <span className="muted-text">
             {record.map.landCells.length.toLocaleString('sr-RS')} celija · {record.map.cellKm2} km2 po celiji
           </span>
+          <button
+            type="button"
+            className="button secondary map-legend-toggle"
+            onClick={toggleLegend}
+            aria-pressed={isLegendVisible}
+            title={isLegendVisible ? 'Sakrij legendu i prosiri mapu' : 'Prikazi legendu'}
+          >
+            {isLegendVisible ? 'Sakrij legendu' : 'Prikazi legendu'}
+          </button>
         </div>
         <MapSvgFrame
           viewport={viewport}
@@ -58,7 +87,9 @@ function SimulationMapView({ record }) {
           />
         </MapSvgFrame>
       </div>
-      <MapLegend entries={legend} highlightKey={highlightKey} onHover={setHighlightKey} hasHatch={model.hatchPaths.length > 0} />
+      {isLegendVisible ? (
+        <MapLegend entries={legend} highlightKey={highlightKey} onHover={setHighlightKey} hasHatch={model.hatchPaths.length > 0} />
+      ) : null}
     </div>
   );
 }

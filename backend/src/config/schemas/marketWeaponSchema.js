@@ -130,6 +130,12 @@ async function ensureMarketWeaponSchema(run, all) {
     `);
   }
 
+  for (const columnName of ['base_attack', 'base_defense', 'base_health']) {
+    if (!marketWeaponColumns.some((column) => column.name === columnName)) {
+      await run(`ALTER TABLE simulation_market_weapons ADD COLUMN ${columnName} REAL;`);
+    }
+  }
+
   await run(`
     UPDATE simulation_market_weapons
     SET listed_year = COALESCE(

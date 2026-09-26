@@ -1,126 +1,76 @@
-import { run } from '../config/database.js';
-import { STACK_MERGE_DECIMAL_PLACES } from '../models/armyWeaponStackMergeModel.js';
+import { all, run } from '../config/database.js';
+import {
+  applyCondition,
+  resolveArmyStackCondition,
+  resolveBaseStats,
+  resolveMarketWeaponCondition
+} from '../models/weaponAgingPolicy.js';
 
-const ARMY_STACK_AGE_UP_TO_10_TURN_DEGRADATION_FACTOR = 0.95;
-const ARMY_STACK_AGE_10_TO_20_TURN_DEGRADATION_FACTOR = 0.9;
-const ARMY_STACK_AGE_OVER_20_TURN_DEGRADATION_FACTOR = 0.75;
-const MARKET_WEAPON_AGE_UP_TO_10_TURN_DEGRADATION_FACTOR = 0.975;
-const MARKET_WEAPON_AGE_10_TO_20_TURN_DEGRADATION_FACTOR = 0.95;
-const MARKET_WEAPON_AGE_OVER_20_TURN_DEGRADATION_FACTOR = 0.9;
+function hasChanged(row, stats) {
+  return Number(row.attack) !== stats.attack
+    || Number(row.defense) !== stats.defense
+    || Number(row.health) !== stats.health
+    || row.base_attack === null
+    || row.base_attack === undefined;
+}
 
-async function applyArmyStackTurnDegradation(simulationId, referenceYear) {
+async function writeAgedStats(table, row, baseStats, stats) {
   await run(
     `
-      UPDATE simulation_army_weapon_stacks
-      SET
-        attack = ROUND(attack * (
-          CASE
-            WHEN purchase_year IS NULL THEN ?
-            WHEN (? - purchase_year) > 20 THEN ?
-            WHEN (? - purchase_year) > 10 THEN ?
-            ELSE ?
-          END
-        ), ${STACK_MERGE_DECIMAL_PLACES}),
-        defense = ROUND(defense * (
-          CASE
-            WHEN purchase_year IS NULL THEN ?
-            WHEN (? - purchase_year) > 20 THEN ?
-            WHEN (? - purchase_year) > 10 THEN ?
-            ELSE ?
-          END
-        ), ${STACK_MERGE_DECIMAL_PLACES}),
-        health = ROUND(health * (
-          CASE
-            WHEN purchase_year IS NULL THEN ?
-            WHEN (? - purchase_year) > 20 THEN ?
-            WHEN (? - purchase_year) > 10 THEN ?
-            ELSE ?
-          END
-        ), ${STACK_MERGE_DECIMAL_PLACES})
+      UPDATE ${table}
+      SET attack = ?, defense = ?, health = ?, base_attack = ?, base_defense = ?, base_health = ?
+      WHERE id = ?;
+    `,
+    [stats.attack, stats.defense, stats.health, baseStats.attack, baseStats.defense, baseStats.health, row.id]
+  );
+}
+
+// Tekuce vrednosti su uvek bazne puta stanje za datum, pa se degradacija ne gomila po potezima.
+async function applyArmyStackAging(simulationId, date) {
+  const rows = await all(
+    `
+      SELECT id, attack, defense, health, base_attack, base_defense, base_health,
+        purchase_year, purchase_month, refit_months
+      FROM simulation_army_weapon_stacks
       WHERE simulation_id = ?;
     `,
-    [
-      ARMY_STACK_AGE_UP_TO_10_TURN_DEGRADATION_FACTOR,
-      referenceYear,
-      ARMY_STACK_AGE_OVER_20_TURN_DEGRADATION_FACTOR,
-      referenceYear,
-      ARMY_STACK_AGE_10_TO_20_TURN_DEGRADATION_FACTOR,
-      ARMY_STACK_AGE_UP_TO_10_TURN_DEGRADATION_FACTOR,
-      ARMY_STACK_AGE_UP_TO_10_TURN_DEGRADATION_FACTOR,
-      referenceYear,
-      ARMY_STACK_AGE_OVER_20_TURN_DEGRADATION_FACTOR,
-      referenceYear,
-      ARMY_STACK_AGE_10_TO_20_TURN_DEGRADATION_FACTOR,
-      ARMY_STACK_AGE_UP_TO_10_TURN_DEGRADATION_FACTOR,
-      ARMY_STACK_AGE_UP_TO_10_TURN_DEGRADATION_FACTOR,
-      referenceYear,
-      ARMY_STACK_AGE_OVER_20_TURN_DEGRADATION_FACTOR,
-      referenceYear,
-      ARMY_STACK_AGE_10_TO_20_TURN_DEGRADATION_FACTOR,
-      ARMY_STACK_AGE_UP_TO_10_TURN_DEGRADATION_FACTOR,
-      simulationId
-    ]
+    [simulationId]
   );
+
+  for (const row of rows) {
+    const baseStats = resolveBaseStats(row);
+    const stats = applyCondition(baseStats, resolveArmyStackCondition(row, date));
+
+    if (hasChanged(row, stats)) {
+      await writeAgedStats('simulation_army_weapon_stacks', row, baseStats, stats);
+    }
+  }
 }
 
-async function applyMarketTurnDegradation(simulationId, referenceYear) {
-  await run(
+// Nova market stavka bez baznih parametara za bazu uzima tekuce parametre pri prvom obracunu.
+async function applyMarketWeaponAging(simulationId, date) {
+  const rows = await all(
     `
-      UPDATE simulation_market_weapons
-      SET
-        attack = attack * (
-          CASE
-            WHEN listed_year IS NULL THEN ?
-            WHEN (? - listed_year) > 20 THEN ?
-            WHEN (? - listed_year) > 10 THEN ?
-            ELSE ?
-          END
-        ),
-        defense = defense * (
-          CASE
-            WHEN listed_year IS NULL THEN ?
-            WHEN (? - listed_year) > 20 THEN ?
-            WHEN (? - listed_year) > 10 THEN ?
-            ELSE ?
-          END
-        ),
-        health = health * (
-          CASE
-            WHEN listed_year IS NULL THEN ?
-            WHEN (? - listed_year) > 20 THEN ?
-            WHEN (? - listed_year) > 10 THEN ?
-            ELSE ?
-          END
-        )
+      SELECT id, attack, defense, health, base_attack, base_defense, base_health, listed_year, listed_month
+      FROM simulation_market_weapons
       WHERE simulation_id = ? AND is_withdrawn = 0;
     `,
-    [
-      MARKET_WEAPON_AGE_UP_TO_10_TURN_DEGRADATION_FACTOR,
-      referenceYear,
-      MARKET_WEAPON_AGE_OVER_20_TURN_DEGRADATION_FACTOR,
-      referenceYear,
-      MARKET_WEAPON_AGE_10_TO_20_TURN_DEGRADATION_FACTOR,
-      MARKET_WEAPON_AGE_UP_TO_10_TURN_DEGRADATION_FACTOR,
-      MARKET_WEAPON_AGE_UP_TO_10_TURN_DEGRADATION_FACTOR,
-      referenceYear,
-      MARKET_WEAPON_AGE_OVER_20_TURN_DEGRADATION_FACTOR,
-      referenceYear,
-      MARKET_WEAPON_AGE_10_TO_20_TURN_DEGRADATION_FACTOR,
-      MARKET_WEAPON_AGE_UP_TO_10_TURN_DEGRADATION_FACTOR,
-      MARKET_WEAPON_AGE_UP_TO_10_TURN_DEGRADATION_FACTOR,
-      referenceYear,
-      MARKET_WEAPON_AGE_OVER_20_TURN_DEGRADATION_FACTOR,
-      referenceYear,
-      MARKET_WEAPON_AGE_10_TO_20_TURN_DEGRADATION_FACTOR,
-      MARKET_WEAPON_AGE_UP_TO_10_TURN_DEGRADATION_FACTOR,
-      simulationId
-    ]
+    [simulationId]
   );
+
+  for (const row of rows) {
+    const baseStats = resolveBaseStats(row);
+    const stats = applyCondition(baseStats, resolveMarketWeaponCondition(row, date));
+
+    if (hasChanged(row, stats)) {
+      await writeAgedStats('simulation_market_weapons', row, baseStats, stats);
+    }
+  }
 }
 
-async function applyTurnDegradationMutations(simulationId, referenceYear) {
-  await applyArmyStackTurnDegradation(simulationId, referenceYear);
-  await applyMarketTurnDegradation(simulationId, referenceYear);
+async function applyTurnDegradationMutations(simulationId, date) {
+  await applyArmyStackAging(simulationId, date);
+  await applyMarketWeaponAging(simulationId, date);
 }
 
 export { applyTurnDegradationMutations };

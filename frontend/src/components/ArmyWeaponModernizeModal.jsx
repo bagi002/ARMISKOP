@@ -96,6 +96,9 @@ function ArmyWeaponModernizeModal({
             Nivo modernizacije: <strong>{modernizationLevel}/3</strong>
             {isMaxModernized ? ' (maksimum dostignut)' : ` -> nakon akcije: ${modernizationLevel + 1}/3`}
           </p>
+          <p className="muted-text">
+            Modernizacija podize bazne performanse za 20% i podmladjuje naoruzanje do 4 godine istrosenosti.
+          </p>
 
           <div className="form-grid army-modal-grid">
             <ArmyWeaponModernizeNameField

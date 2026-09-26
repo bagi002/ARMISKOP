@@ -51,7 +51,8 @@ test('golden fixture 1: kopneni sudar sa utvrdjenom odbranom, granicom gubitaka 
 
   assert.equal(result.defender.losses.healthLossCap, 800 * MAX_ROUND_HEALTH_LOSS_RATIO);
   assert.deepEqual(lossSummary(result.defender.losses), [
-    ['Odbrambena haubica', 'ground', 5]
+    ['Odbrambena haubica', 'ground', 3],
+    ['Odbrambeni tenk', 'ground', 1]
   ]);
   assert.equal(result.defender.losses.groundPointsSpent, 250);
   assert.equal(result.defender.losses.groundPointsExpired, 19.46107784);

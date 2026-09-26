@@ -93,7 +93,7 @@ async function executeSimulationNextTurn(simulationId, { battleApprovals = null 
       { battleApprovals }
     );
     await applyTurnStateBudgetMutations(simulationId);
-    await applyTurnDegradationMutations(simulationId, nextYear);
+    await applyTurnDegradationMutations(simulationId, { year: nextYear, month: nextMonth });
 
     await withdrawObsoleteMarketWeapons(simulationId, nextYear, nextMonth);
     await runSimulationMarketBot(simulationId, nextYear, nextMonth);

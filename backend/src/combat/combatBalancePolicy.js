@@ -2,9 +2,9 @@ import { HELICOPTERS, airTargetPriorities, canonicalizeCombatNumber, groundFundT
 
 // Istorijske konstante ostaju za citanje ranijih krugova; novi obracun koristi glatku DEF krivu.
 const MINIMUM_PENETRATION_RATIO = 0.2; // Samo za istorijske prikaze/testove starog obracuna.
-const COMBAT_RULESET_VERSION = 'battle-v3';
-// v2 i v3 dele domene, DEF krivu i gubitke; v3 menja samo tempo prodora.
-const REBALANCED_RULESET_VERSIONS = new Set(['battle-v2', COMBAT_RULESET_VERSION]);
+const COMBAT_RULESET_VERSION = 'battle-v4';
+// v2-v4 dele domene i DEF krivu; v3 menja tempo, v4 srazmerne gubitke, srecu i indeks poena.
+const REBALANCED_RULESET_VERSIONS = new Set(['battle-v2', 'battle-v3', COMBAT_RULESET_VERSION]);
 const DEFENSE_CURVE_WEIGHT = 4;
 // Kopneno utvrdjenje pripada strani na sopstvenoj teritoriji.
 const DEFENDER_FORTIFICATION_MULTIPLIER = 1.15;

@@ -917,7 +917,7 @@ class SimulationTurnRepository {
 
 class SimulationTurnMutationsRepository {
   +applyTurnStateBudgetMutations(simulationId)
-  +applyTurnDegradationMutations(simulationId, referenceYear)
+  +applyTurnDegradationMutations(simulationId, {year, month})
 }
 
 class TerritoryIncomePolicy {
@@ -927,9 +927,9 @@ class TerritoryIncomePolicy {
 }
 
 class SimulationTurnDegradationRepository {
-  +applyArmyStackTurnDegradation(simulationId, referenceYear)
-  +applyMarketTurnDegradation(simulationId, referenceYear)
-  +applyTurnDegradationMutations(simulationId, referenceYear)
+  +applyTurnDegradationMutations(simulationId, {year, month})
+  -applyArmyStackAging(simulationId, date)
+  -applyMarketObsolescence(simulationId, date)
 }
 
 class SimulationTurnCreditMutationsRepository {
@@ -3423,5 +3423,52 @@ BattleMapPlacementUi --> BattleAreaEngine
 BattleWizardTerritoryStep --> BattleMapPlacement
 StateEditorModal --> ConfederationSplitMap
 ConfederationSplitMap --> MapLayoutEditor
+
+' ===== Starenje naoruzanja, poeni i borba battle-v4 (REQ-009/017/018/029, REQ-SW-021/024/105..108) =====
+class WeaponAgingPolicy {
+  +ARMY_WEAR_PROFILE: 1.5% / 3% / 5% godisnje, floor 25%
+  +MARKET_OBSOLESCENCE_PROFILE: 1% / 2% / 4% godisnje, floor 40%
+  +MODERNIZATION_REFIT_MONTHS: number = 48
+  +resolveConditionFactor(ageMonths, profile)
+  +resolveArmyStackCondition(stack, {year, month})
+  +resolveMarketWeaponCondition(weapon, {year, month})
+  +resolveBaseStats(row)
+  +applyCondition(baseStats, factor)
+  +resolveRefitAfterModernization(stack, date)
+  +resolveConditionPercent(currentStats, baseStats)
+}
+class WeaponAgingLegacyModel {
+  +listTurnDates(simulation)
+  +reconstructMarketOriginal(marketRow, turnDates)
+  +reconstructArmyStack(stackRow, turnDates, market)
+}
+class WeaponAgingMigration {
+  +MIGRATION_ID = 'weapon-aging-v2'
+  +migrateWeaponAging(run, all, databasePath)
+  -migrateWithdrawnMarketStats(run, all)
+  -backupDatabase(databasePath)
+}
+class WeaponPoints <<shared/weapons>> {
+  +WEAPON_POINT_WEIGHTS = {attack: 1, defense: 0.8, health: 0.3}
+  +WEAPON_POINT_DIVISOR: number = 3
+  +resolveWeaponCombatIndex(stats)
+  +resolveWeaponUnitPoints(stats): indeks / 3
+  +weaponPointsSql(prefix)
+}
+class CombatFortunePolicy {
+  +FORTUNE_SPREAD: number = 0.15
+  +resolveFortuneSeed(battle)
+  +resolveRoundFortune(battle)
+  +applySideFortune(points, factors)
+}
+class BalancedCasualtyExposure <<balancedCasualtyPolicy>> {
+  -resolveExposureWeights(stacks): W = qty * HELTH * Qmax / Q
+  -exposureRatio(stack, domain, exposure)
+}
+SimulationTurnDegradationRepository --> WeaponAgingPolicy : stanje = f(starost - refit)
+WeaponAgingMigration --> WeaponAgingLegacyModel : stari faktori po potezu
+WeaponAgingMigration --> WeaponAgingPolicy : bazni parametri + stanje
+CombatFortunePolicy ..> WeaponPoints : poeni jedinice u kvalitetu cilja
+BalancedCasualtyExposure ..> CombatFortunePolicy : isti krug, seed battle-<id>-round-<n>
 
 @enduml

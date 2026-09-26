@@ -74,25 +74,14 @@ async function listArmyGroupRows(simulationId, armyId) {
     [simulationId, armyId]
   );
 }
+const ARMY_WEAPON_STACK_COLUMNS = `id, simulation_id, army_id, group_id, market_weapon_id, name, category,
+  attack, defense, health, price, quantity, purchase_year, purchase_month, modernization_level,
+  base_attack, base_defense, base_health, refit_months, created_at`;
+
 async function listArmyWeaponStackRows(simulationId, armyId) {
   return all(
     `
-      SELECT
-        id,
-        simulation_id,
-        army_id,
-        group_id,
-        market_weapon_id,
-        name,
-        category,
-        attack,
-        defense,
-        health,
-        price,
-        quantity,
-        purchase_year,
-        modernization_level,
-        created_at
+      SELECT ${ARMY_WEAPON_STACK_COLUMNS}
       FROM simulation_army_weapon_stacks
       WHERE simulation_id = ? AND army_id = ?
       ORDER BY id DESC;
@@ -130,6 +119,22 @@ async function findSimulationCurrentYear(simulationId) {
 
   return Number(simulationRow.current_year ?? simulationRow.start_year);
 }
+
+async function findSimulationCurrentDate(simulationId) {
+  const [simulationRow] = await all(
+    'SELECT current_year, current_month, start_year FROM simulations WHERE id = ?;',
+    [simulationId]
+  );
+
+  if (!simulationRow) {
+    return null;
+  }
+
+  return {
+    year: Number(simulationRow.current_year ?? simulationRow.start_year),
+    month: Number(simulationRow.current_month ?? 1) || 1
+  };
+}
 async function findStateBudgetInSimulation(simulationId, stateId) {
   const [stateRow] = await all(
     `
@@ -157,22 +162,7 @@ async function findMarketWeaponInSimulation(simulationId, marketWeaponId) {
 async function findArmyWeaponStackRow(simulationId, armyId, stackId) {
   const [stackRow] = await all(
     `
-      SELECT
-        id,
-        simulation_id,
-        army_id,
-        group_id,
-        market_weapon_id,
-        name,
-        category,
-        attack,
-        defense,
-        health,
-        price,
-        quantity,
-        purchase_year,
-        modernization_level,
-        created_at
+      SELECT ${ARMY_WEAPON_STACK_COLUMNS}
       FROM simulation_army_weapon_stacks
       WHERE simulation_id = ? AND army_id = ? AND id = ?;
     `,
@@ -190,6 +180,7 @@ export {
   findArmyWeaponStackRow,
   findMarketWeaponInSimulation,
   findStateBudgetInSimulation,
+  findSimulationCurrentDate,
   findSimulationCurrentYear,
   listArmyGroupRows,
   listArmyWeaponStackRows

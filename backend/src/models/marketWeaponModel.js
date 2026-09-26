@@ -1,3 +1,5 @@
+import { resolveWeaponUnitPoints } from '../../../shared/weapons/weaponPoints.js';
+
 const marketWeaponCategoryConstraints = {
   armored_vehicles: {
     label: 'Oklopna vozila',
@@ -42,15 +44,7 @@ function resolveCategoryConstraints(category) {
 }
 
 function resolveWeaponPoints(attack, defense, health) {
-  const normalizedAttack = Number(attack);
-  const normalizedDefense = Number(defense);
-  const normalizedHealth = Number(health);
-
-  if (!Number.isFinite(normalizedAttack) || !Number.isFinite(normalizedDefense) || !Number.isFinite(normalizedHealth)) {
-    return Number.NaN;
-  }
-
-  return (normalizedAttack + normalizedDefense + normalizedHealth) / 3;
+  return resolveWeaponUnitPoints({ attack, defense, health });
 }
 
 function resolvePricePerPoint(price, points) {

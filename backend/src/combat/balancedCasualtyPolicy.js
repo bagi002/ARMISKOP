@@ -10,10 +10,27 @@ function compareTargets(a, b) {
     || a.lostQuantity / a.quantity - b.lostQuantity / b.quantity
     || Number(a.stackId ?? a.workingId) - Number(b.stackId ?? b.workingId);
 }
-function candidate(stacks, domain, points, budget) {
+// Izlozenost W = pocetna kolicina * HELTH * (Qmax / Q): udeo HELTH-a strane, slabije naoruzanje teze.
+function resolveExposureWeights(stacks) {
+  const weights = {};
+
+  for (const domain of domains) {
+    const legal = stacks.filter((stack) => targets[domain].has(stack.category));
+    const maxQuality = Math.max(0, ...legal.map((stack) => stack.quality));
+    weights[domain] = new Map(legal.map((stack) => [stack.workingId,
+      stack.quantity * stack.health * (maxQuality / Math.max(stack.quality, Number.EPSILON))]));
+  }
+
+  return weights;
+}
+function exposureRatio(stack, domain, exposure) {
+  return (stack.lostHealth + stack.health / 2) / (exposure[domain].get(stack.workingId) || 1);
+}
+function candidate(stacks, domain, points, budget, exposure) {
   return stacks.filter((stack) => stack.remainingQuantity > 0 && targets[domain].has(stack.category)
     && stack.health <= budget && resolveTargetPointCost(stack, domain) <= points)
-    .sort(compareTargets)[0] ?? null;
+    .sort((a, b) => exposureRatio(a, domain, exposure) - exposureRatio(b, domain, exposure) || compareTargets(a, b))[0]
+    ?? null;
 }
 function pressure(stacks, domain, points) {
   // Helicopters consume twice the ground fund per health point. Cap pressure by legal target stock.
@@ -32,15 +49,16 @@ function pressure(stacks, domain, points) {
 function spendBalancedFunds(stacks, funds, nominalCap) {
   const remaining = { air: funds.airPoints, ground: funds.groundPoints };
   const weights = Object.fromEntries(domains.map((domain) => [domain, pressure(stacks, domain, remaining[domain])]));
+  const exposure = resolveExposureWeights(stacks);
   const spentHealth = { air: 0, ground: 0 };
   const destructionLog = [];
   let budget = nominalCap;
   let capException = false;
   while (true) {
-    let choices = domains.map((domain) => ({ domain, stack: candidate(stacks, domain, remaining[domain], budget) }))
+    let choices = domains.map((domain) => ({ domain, stack: candidate(stacks, domain, remaining[domain], budget, exposure) }))
       .filter((item) => item.stack);
     if (!choices.length && !destructionLog.length) {
-      choices = domains.map((domain) => ({ domain, stack: candidate(stacks, domain, remaining[domain], Infinity) }))
+      choices = domains.map((domain) => ({ domain, stack: candidate(stacks, domain, remaining[domain], Infinity, exposure) }))
         .filter((item) => item.stack);
       capException = choices.length > 0;
     }
@@ -55,6 +73,7 @@ function spendBalancedFunds(stacks, funds, nominalCap) {
     remaining[domain] = canonicalizeCombatNumber(remaining[domain] - pointCost);
     budget = Number.isFinite(budget) ? canonicalizeCombatNumber(budget - stack.health) : budget;
     spentHealth[domain] += stack.health;
+    stack.lostHealth += stack.health;
     stack.remainingQuantity -= 1;
     stack.lostQuantity += 1;
     destructionLog.push({ order: destructionLog.length + 1, domain, workingId: stack.workingId,

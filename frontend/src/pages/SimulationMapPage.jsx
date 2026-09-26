@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { fetchSimulationById } from '../api/simulationsApi';
 import { fetchSimulationMap } from '../api/simulationMapApi';
-import PageHero from '../components/PageHero';
 import SimulationSidebar from '../components/SimulationSidebar';
 import LegacyMapCreator from '../components/map/LegacyMapCreator';
 import SimulationMapView from '../components/map/SimulationMapView';
@@ -46,12 +45,8 @@ function SimulationMapPage() {
     <div className="simulation-home-layout">
       <SimulationSidebar mode="simulation" simulationId={simulation.id} activeItem="map" />
       <div className="simulation-main-content">
-        <PageHero
-          title={`${simulation.name} - Mapa`}
-          description="Politicka mapa sveta. Mapa samo prikazuje teritorije: km2 drzava ostaju osnova za prihod, UN i bitke."
-        />
         <section className="panel-card simulation-map-card">
-          {record.map ? <SimulationMapView record={record} /> : null}
+          {record.map ? <SimulationMapView record={record} title={`${simulation.name} - Mapa`} /> : null}
           {!record.map && !isCreating ? (
             <div className="map-empty-state">
               <h2>Ova simulacija jos nema mapu</h2>

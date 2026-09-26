@@ -23,6 +23,8 @@ function resolveStackMergeIdentityKey(stack) {
     normalizeStackMergeNumber(stack.health).toFixed(STACK_MERGE_DECIMAL_PLACES),
     normalizeStackMergeNumber(stack.price).toFixed(STACK_MERGE_DECIMAL_PLACES),
     Number(stack.purchase_year ?? 0),
+    Number(stack.purchase_month ?? 0),
+    Number(stack.refit_months ?? 0),
     Number(stack.modernization_level ?? 0)
   ].join('::');
 }

@@ -13,6 +13,7 @@ import { ensureMarketWeaponSchema } from './schemas/marketWeaponSchema.js';
 import { ensureStateBudgetTransferSchema } from './schemas/stateBudgetTransferSchema.js';
 import { ensureUnSchema } from './schemas/unSchema.js';
 import { ensureWarSchema } from './schemas/warSchema.js';
+import { migrateWeaponAging } from './schemas/weaponAgingMigration.js';
 
 sqlite3.verbose();
 
@@ -188,6 +189,7 @@ async function initializeDatabase() {
   await ensureWarSchema(run, all);
   await ensureUnSchema(run, all);
   await ensureWeaponPricingSchema(run);
+  await migrateWeaponAging(run, all, dbPath);
   await ensureMapSchema(run, all);
 }
 

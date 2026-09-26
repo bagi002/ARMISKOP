@@ -1,7 +1,7 @@
 import { formatPoints, formatTerritory, formatWarDate } from '../utils/simulationWarsUi';
-import { resolveRulesetLabel } from '../utils/battleStrengthUi';
+import { formatFortuneFactor, resolveRulesetLabel } from '../utils/battleStrengthUi';
 
-function RoundPointsColumn({ label, tone, points, carriedIn }) {
+function RoundPointsColumn({ label, tone, points, carriedIn, fortune }) {
   return (
     <div className={`round-points-column ${tone}`}>
       <span className="round-points-label">{label}</span>
@@ -26,6 +26,12 @@ function RoundPointsColumn({ label, tone, points, carriedIn }) {
           <div>
             <dt>Preneto iz proslog kruga</dt>
             <dd>{formatPoints(carriedIn)}</dd>
+          </div>
+        ) : null}
+        {fortune ? (
+          <div>
+            <dt>Sreca AIR / GROUND</dt>
+            <dd>{formatFortuneFactor(fortune.air)} / {formatFortuneFactor(fortune.ground)}</dd>
           </div>
         ) : null}
       </dl>
@@ -77,12 +83,14 @@ function BattleRoundsTab({ rounds }) {
               tone="attacker"
               points={round.attacker}
               carriedIn={resolveCarriedIn(round, 'attacker')}
+              fortune={round.balance?.fortune?.attacker}
             />
             <RoundPointsColumn
               label="Odbrana"
               tone="defender"
               points={round.defender}
               carriedIn={resolveCarriedIn(round, 'defender')}
+              fortune={round.balance?.fortune?.defender}
             />
           </div>
         </article>

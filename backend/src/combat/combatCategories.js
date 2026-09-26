@@ -1,3 +1,5 @@
+import { resolveWeaponUnitPoints } from '../../../shared/weapons/weaponPoints.js';
+
 const AIRCRAFT = 'aircraft';
 const HELICOPTERS = 'helicopters';
 const PVO = 'pvo';
@@ -37,7 +39,7 @@ function createEmptyCategoryTotals() {
 }
 
 function resolveWeaponQuality(stack) {
-  return canonicalizeCombatNumber((Number(stack.attack) + Number(stack.defense) + Number(stack.health)) / 3);
+  return canonicalizeCombatNumber(resolveWeaponUnitPoints(stack));
 }
 
 function summarizeCategoryTotals(stacks) {

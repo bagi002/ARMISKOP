@@ -1,3 +1,4 @@
+import { resolveWeaponUnitPoints } from '../../../shared/weapons/weaponPoints.js';
 import { preservesOfferCoverage } from './simulationMarketBotOfferPolicy.js';
 import {
   MARKET_BOT_MAX_AGE_MONTHS,
@@ -14,11 +15,11 @@ function isStaleRetirementCandidate(weapon, year, month) {
 }
 
 function resolveWeaponPointsValue(weapon) {
-  const attack = Number(weapon.attack ?? 0);
-  const defense = Number(weapon.defense ?? 0);
-  const health = Number(weapon.health ?? 0);
-
-  return (attack + defense + health) / 3;
+  return resolveWeaponUnitPoints({
+    attack: weapon.attack ?? 0,
+    defense: weapon.defense ?? 0,
+    health: weapon.health ?? 0
+  });
 }
 
 function resolveValuePerPrice(weapon) {

@@ -2,7 +2,7 @@ import BattleRoundCategoryLossTable from './BattleRoundCategoryLossTable';
 import BattleRoundStrengthPanel from './BattleRoundStrengthPanel';
 import PercentStepper from './PercentStepper';
 import { resolveDraftBattleSummary } from '../utils/battleRoundApprovalUi';
-import { formatShareRatio, resolveSharePercents } from '../utils/battleStrengthUi';
+import { formatFortuneFactor, formatShareRatio, resolveSharePercents } from '../utils/battleStrengthUi';
 import { formatTerritory } from '../utils/simulationWarsUi';
 
 function FrontAdjustment({ proposal, summary, onStep, isBusy }) {
@@ -52,6 +52,19 @@ function StrengthChip({ label, domain }) {
   );
 }
 
+function FortuneChip({ fortune }) {
+  if (!fortune?.seed) {
+    return null;
+  }
+
+  return (
+    <span className="round-chip" title="Sreca kruga mnozi fondove AIR / GROUND koje strana nanosi (najvise +-15%)">
+      Sreca N {formatFortuneFactor(fortune.attacker.air)}/{formatFortuneFactor(fortune.attacker.ground)}
+      {' '}O {formatFortuneFactor(fortune.defender.air)}/{formatFortuneFactor(fortune.defender.ground)}
+    </span>
+  );
+}
+
 function BattleRoundProposalCard({ proposal, battleDraft, defaultOpen, onLossStep, onFrontStep, onReset, isBusy }) {
   const summary = resolveDraftBattleSummary(proposal, battleDraft);
 
@@ -67,6 +80,7 @@ function BattleRoundProposalCard({ proposal, battleDraft, defaultOpen, onLossSte
         <span className="round-proposal-chips">
           <StrengthChip label="Kopno" domain={proposal.strengthComparison?.ground} />
           <StrengthChip label="Vazduh" domain={proposal.strengthComparison?.air} />
+          <FortuneChip fortune={proposal.fortune} />
           <span className="round-chip attacker">Napad -{summary.attacker.lostQuantity}</span>
           <span className="round-chip defender">Odbrana -{summary.defender.lostQuantity}</span>
           <span className="round-chip">Front {formatTerritory(summary.frontShift)}</span>

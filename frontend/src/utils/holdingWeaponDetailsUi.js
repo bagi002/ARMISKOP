@@ -1,3 +1,5 @@
+import { resolveWeaponUnitPoints } from '../../../shared/weapons/weaponPoints.js';
+
 function resolveAggregationPart(value) {
   if (value === undefined || value === null) {
     return '';
@@ -88,8 +90,8 @@ function buildHoldingDisplayStack(bucket, key) {
   const representativeAttack = resolveFiniteNumber(representativeStack.attack);
   const representativeDefense = resolveFiniteNumber(representativeStack.defense);
   const representativeHealth = resolveFiniteNumber(representativeStack.health);
-  const representativeUnitPoints =
-    resolveFiniteNumber(representativeStack.unitPoints) || (representativeAttack + representativeDefense + representativeHealth) / 3;
+  const representativeUnitPoints = resolveFiniteNumber(representativeStack.unitPoints)
+    || resolveWeaponUnitPoints({ attack: representativeAttack, defense: representativeDefense, health: representativeHealth });
   const representativeTotalPoints =
     resolveFiniteNumber(representativeStack.totalPoints) ||
     representativeUnitPoints * resolveFiniteNumber(representativeStack.quantity);

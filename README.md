@@ -51,14 +51,15 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
     - procentualna UN taksa se naplacuje i kada je budzet clanice nula ili negativan; redovni i aktivni sankcijski procenti se sabiraju
     - naplacuje novcanu kaznu clanicama koje krse obaveze iz vazecih UN rezolucija
     - naplacuje po jednu aktivnu MMF ratu clanicama koje imaju otvoren MMF kredit i vraca sredstva u UN trezor
-    - degradira kupljeno naoruzanje u vojskama po potezu (ATK/DEF/HELTH):
-      - starost do 10 godina: -5%
-      - starost preko 10 do 20 godina: -10%
-      - starost preko 20 godina: -25%
-    - degradira naoruzanje na marketu po potezu:
-      - starost do 10 godina: -2.5% (performanse + cena)
-      - starost preko 10 do 20 godina: -5% (performanse + cena)
-      - starost preko 20 godina: -10% (performanse + cena)
+    - racuna stanje naoruzanja iz starosti (REQ-009, REQ-SW-024/105): svaki stack i ponuda cuvaju
+      bazne parametre (`base_attack/defense/health`), a trenutne performanse su `bazni parametri x stanje`;
+      stanje zavisi samo od starosti u mesecima, pa se umanjenja ne gomilaju
+      - vojska (od datuma kupovine, umanjeno za podmladjivanje modernizacijom): 1.5% godisnje do 10 godina,
+        3% godisnje od 10 do 20, 5% godisnje posle 20; stanje nikad ispod 25%
+      - market (od datuma izlaska ponude): 1% / 2% / 4% godisnje u istim pojasevima; najmanje 40%;
+        povucena ponuda zadrzava stanje sa datuma povlacenja
+      - cena se uvek ponovo izvodi iz trenutnih performansi; kupljeno naoruzanje preuzima trenutne
+        performanse ponude kao svoje bazne parametre
     - kada je AI market bot ukljucen, dodaje nova izdanja, balansira broj
       aktivnih stavki dinamicno prema prodaji, kvalitetu i kvalitetu po ceni,
       bez fiksnog cilja ili maksimuma po kategoriji
@@ -70,8 +71,9 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
     - pomera datum simulacije za 3 meseca unapred
     - uvecava trajni redni broj poteza koji se koristi za in-game trajanje ratova
       i za hladjenje od 3 poteza izmedju bitaka istog rata
-- Racunanje poena (REQ-018):
-  - poeni jedinice naoruzanja: `(ATK + DEF + HELTH) / 3`
+- Racunanje poena (REQ-018, REQ-SW-021):
+  - poeni jedinice naoruzanja (indeks borbene moci): `(ATK x 1.0 + DEF x 0.8 + HELTH x 0.3) / 3`
+    (jedinstvena formula u `shared/weapons/weaponPoints.js`, ista u backendu, SQL upitima i frontendu)
   - poeni vojske: zbir poena svih stackova naoruzanja u toj vojsci
   - poeni drzave: zbir poena svih vojski te drzave
 - Stranica "Drzave u simulaciji" (`/simulations/:simulationId/states`) sa:
@@ -174,20 +176,26 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
 - Borbeni model bitaka (REQ-028, REQ-029):
   - jedan borbeni krug svake aktivne bitke izvrsava se pri sledecem potezu, pre budzetskih i degradacionih mutacija
   - oba fonda obe strane racunaju se iz istog pocetnog snapshot-a, pa je medjusobno unistenje u istom krugu moguce
-  - rebalans `battle-v2`/`battle-v3` (REQ-SW-097): fond stete `A*A/(A+4*D)`, bez platoa od 20%; svaki DEF bod moze pomoci
+  - rebalans `battle-v2`/`battle-v3`/`battle-v4` (REQ-SW-097): fond stete `A*A/(A+4*D)`, bez platoa od 20%; svaki DEF bod moze pomoci
   - avioni dele ATK pola AIR/pola GROUND kada protivnik ima vazdusne snage; inace sav ATK ide na kopno
   - PVO ATK ide samo u AIR protiv aviona/helikoptera; AIR ne pogadja tenkove ni PVO, a GROUND moze unistiti PVO
   - utvrdjenje 1.15 odnosi se samo na kopneni DEF strane na sopstvenoj teritoriji, prema trenutnom frontu
   - AIR i GROUND dele limit `max(35% ukupnog HELTH, najmanji HELTH)` po ostvarivom pritisku, bez fiksne prednosti AIR
   - ako pocetni limit blokira sve mete, dozvoljen je jedan cilj koji fond moze platiti; izuzetak se belezi
-  - globalno slabija oprema strada ranije; iste performanse raspodeljuju gubitke proporcionalno kolicini,
-    bez zavisnosti zbirnih gubitaka od organizacionog grupisanja
+  - srazmerni gubici (`battle-v4`, REQ-SW-106): svaki stack ima izlozenost `W = kolicina x HELTH x (Qmax / Q)`;
+    sledeci cilj je stack sa najmanjim `(izgubljeni HELTH + HELTH/2) / W`, pa slabija oprema i dalje gubi veci udeo,
+    ali elitno naoruzanje takodje strada i jeftine jedinice vise nisu stit koji upija sve gubitke;
+    iste performanse raspodeljuju gubitke proporcionalno kolicini, bez zavisnosti od grupisanja
+  - faktor srece (`battle-v4`, REQ-SW-107): AIR i GROUND fond svake strane mnozi se faktorom iz trouglaste raspodele
+    u opsegu `[0.85, 1.15]` (krajnosti su retke); seed `battle-<id>-round-<n>` daje isti rezultat u predlogu i
+    izvrsenju kruga; nominalni fondovi i faktori se cuvaju u balance snapshot-u i prikazuju u tabu "Krugovi"
   - kopnena vatra i dalje placa helikopter dvostrukim HELTH-om
   - **tacka 8 analize nije implementirana**: prenos ostaje na strani bitke po AIR/GROUND domenu,
     ogranicen cenom najtezeg legalnog cilja; nema ostecenja po sredstvu niti resetovanja starog prenosa
   - prodor `PUSH=min(GROUND,M)`, gde je M zbir kvaliteta prezivelih tenkova i oklopnih vozila;
-    iznad praga prednosti 5%, pomeraj (tempo `battle-v3`) po tromesecnom krugu je
-    `round(min(0.5 * M * min(1, abs(prednost)/0.5), 0.25 * dubina operacije))` km2;
+    iznad praga prednosti 5%, pomeraj (tempo `battle-v4`) po tromesecnom krugu je
+    `round(min(0.31 * M * min(1, abs(prednost)/0.5), 0.25 * dubina operacije))` km2
+    (M je nepodeljen indeks `ATK + 0.8 DEF + 0.3 HELTH`, tj. 3 x poeni; 0.31 km2 po jedinici cuva tempo battle-v3);
     pun tempo je pri prednosti 2:1, a dubina je cilj za napadaca i zaledje za odbranu
   - cilj i zaledje ogranicavaju front i najveci pomeraj po krugu, ne povecavaju tempo istih snaga;
     bez tenkova/oklopnih vozila nema osvajanja
@@ -294,7 +302,7 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
     Iscrpljeni katalog moze ponovo izdati neaktivnu porodicu posle 24 meseca
   - dinamicnim povlacenjem bez fiksnog maksimalnog broja stavki: svaki artikal dobija
     relativni skor iz ravnopravno ponderisanih prodaja, kvaliteta
-    `(ATK + DEF + HELTH) / 3` i kvaliteta po ceni u okviru svoje kategorije
+    (poeni `(ATK x 1.0 + DEF x 0.8 + HELTH x 0.3) / 3`) i kvaliteta po ceni u okviru svoje kategorije
   - automatskim uspostavljanjem raznovrsnosti pri prvom i svakom narednom
     izvrsavanju: kategorija dobija `ceil(sqrt(N))` jedinstvenih aktivnih tipova,
     gde je `N` broj balkanskih porodica dostupnih u tekucoj in-game godini;
@@ -465,6 +473,22 @@ Mapa je samo vizualizacija: km2 drzava ostaju osnova za prihod, UN, rangiranja i
 - Frontend:
   - `cd frontend`
   - `npm run dev`
+
+## Automatska migracija starenja naoruzanja (weapon-aging-v2)
+
+Pri prvom pokretanju backenda posle ove izmene `initializeDatabase` jednokratno
+(marker `weapon-aging-v2` u tabeli `armiskop_data_migrations`):
+
+- pravi kopiju baze u `backend/data/backups/before-weapon-aging-v2-<vreme>.sqlite`
+  (ako postoji naoruzanje);
+- rekonstruise originalne parametre market ponuda i datum kupovine stackova iz
+  starih faktora po potezu (stara pravila su gomilala godisnje procente na svaki potez);
+- upisuje bazne parametre, `purchase_month`, `refit_months = 0` i trenutne performanse
+  `baza x stanje`; cenu ponovo racuna trigger;
+- dodatni marker `weapon-aging-v2-withdrawn` postavlja povucenim ponudama stanje sa
+  datuma povlacenja.
+
+Za vracanje stanja dovoljno je zaustaviti backend i vratiti kopiju iz `backups`.
 
 ## Jednokratna HELTH migracija i reset Bitke za Kasarne
 
@@ -1027,12 +1051,14 @@ procene prikazuju rezultat. Pri starenju se prvo promene karakteristike, pa
 se cena ponovo izvede iz njih. Ne postoji zaseban popust zbog starosti,
 minimalna/maksimalna cena ni rucno zadavanje cene.
 
-Modernizacija zadrzava +20% performansi i najvise tri nivoa. Cena po komadu
-je vrednost posle poboljsanja minus vrednost pre poboljsanja; ukupna cena
+Modernizacija (REQ-017) povecava bazne parametre za 20% i podmladjuje stack za
+4 godine (refit ne moze preci starost stacka), najvise tri nivoa. Cena po komadu
+je cena baznih parametara posle poboljsanja minus cena baznih parametara pre
+poboljsanja, nezavisno od trenutnog stanja; ukupna cena
 je zbir po izvornim stackovima i kolicinama. Isto vazi za UN trezor.
 Cene zivih stackova sada oznacavaju trenutnu vrednost, a ne istorijsku
 nabavnu cenu. Prikaz zaokruzuje iznose, dok obracun cuva numericku preciznost.
-Poeni i dalje predstavljaju `(ATK + DEF + HELTH) / 3`, nezavisno od cene.
+Poeni predstavljaju `(ATK x 1.0 + DEF x 0.8 + HELTH x 0.3) / 3`, nezavisno od cene.
 
 Za postojecu bazu koristi se samostalna migracija, bez pokretanja aplikacije:
 

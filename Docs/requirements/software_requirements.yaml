@@ -304,11 +304,14 @@
 
 - id: REQ-SW-021
   name: Racunanje poena za naoruzanje, vojske i drzave
-  status: Finished
+  status: In Review
   refines: REQ-018
   description: >
     Implementirati jedinstvenu semantiku poena gde se poeni jedinice naoruzanja
-    racunaju kao (ATK + DEF + HELTH) / 3, poeni vojske kao zbir poena svih
+    racunaju kao indeks borbene moci (ATK * 1.0 + DEF * 0.8 + HELTH * 0.3) / 3
+    (tezine i delilac su u jednom deljenom modulu shared/weapons/weaponPoints.js
+    koji koriste backend, SQL upiti i frontend; manevarska snaga u borbi po
+    REQ-SW-097 koristi nepodeljen indeks, pa delilac ne menja tempo), poeni vojske kao zbir poena svih
     stackova naoruzanja koje vojska poseduje, a poeni drzave kao zbir poena
     svih vojski te drzave. Izracunate vrednosti moraju biti dostupne kroz
     endpoint detalja simulacije i prikaze strukture vojske.
@@ -325,8 +328,9 @@
     REQ-SW-037 (poslednja zapamcena modernizacija istog naoruzanja, a ako je
     nema onda stari naziv).
     Svaka
-    modernizacija mora podici ATK/DEF/HELTH za 20%, povecati nivo modernizacije
-    stacka za 1 (maksimalno 3), naplatiti razliku izmedju vrednosti posle i pre modernizacije po
+    modernizacija mora podici bazne ATK/DEF/HELTH za 20% i podmladiti stack
+    po REQ-SW-105, povecati nivo modernizacije
+    stacka za 1 (maksimalno 3), naplatiti razliku izmedju vrednosti baznih parametara posle i pre modernizacije po
     REQ-SW-092 za svaku modernizovanu jedinicu sa budzeta drzave vlasnika vojske i podrzati
     delimicnu modernizaciju kroz razdvajanje stacka na modernizovani i
     nemodernizovani deo uz osvezavanje prikaza budzeta i strukture vojske.
@@ -355,13 +359,13 @@
   status: In Review
   refines: REQ-009
   description: >
-    Sledeci potez mora da primeni starosno uslovljenu degradaciju po potezu.
-    Za kupljeno naoruzanje u vojskama: starost do 10 godina umanjenje
-    performansi 5% po potezu, starost preko 10 do 20 godina umanjenje 10% po
-    potezu, a starost preko 20 godina umanjenje 25% po potezu.
-    Za naoruzanje na marketu: starost do 10 godina umanjenje performansi 2.5%
-    po potezu, starost preko 10 do 20 godina umanjenje 5% po potezu, a starost
-    preko 20 godina umanjenje 10% po potezu. Posle promene parametara marketa i kupljene opreme, cena se ponovo
+    Sledeci potez mora za svaki army stack i aktivnu market stavku ponovo
+    izracunati tekuce ATK/DEF/HELTH kao bazne parametre puta stanje po
+    REQ-SW-105, za novi datum simulacije (godina i mesec). Vrednosti se nikad
+    ne mnoze prethodnim umanjenim vrednostima, pa se degradacija ne gomila i
+    ne zavisi od broja poteza vec samo od starosti. Market stavka bez
+    zapamcenih baznih parametara (nova stavka) za bazu uzima svoje tekuce
+    parametre pri prvom obracunu. Posle promene parametara cena se ponovo
     izvodi po REQ-SW-092. Ne primenjuje se zaseban faktor starenja na cenu.
 
 - id: REQ-SW-025
@@ -1230,6 +1234,9 @@
     (ATK+DEF+HELTH)/3, zatim HELTH. Medju istovetnim parametrima gubici se
     rasporedjuju po odnosu izgubljena/pocetna kolicina stacka, uz stabilni ID.
     Grupisanje u organizacione jedinice ne menja zbir gubitaka po modelu.
+    Od battle-v4 izbor mete unutar domena zamenjuje REQ-SW-106 (srazmerna
+    izlozenost), a prethodno pravilo najnizeg kvaliteta vazi samo za
+    istorijske krugove.
     Jedan fizicki primerak moze se izgubiti samo jednom. Obe strane zadrzavaju
     puni vatreni ucinak iz pocetnog snapshot-a u tom krugu. Neiskorisceni poeni
     se prenose iskljucivo postojecim pravilom REQ-SW-088.
@@ -1918,7 +1925,7 @@
     povucenim market stavkama, zivim army stackovima i naucenim sablonima mora
     odgovarati njihovim sopstvenim tekucim parametrima. Modernizacija i dalje
     daje +20% i najvise tri nivoa; trosak je razlika vrednosti nakon i pre
-    promene kanonski zaokruzenih parametara, puta kolicina. Backend vraca
+    promene kanonski zaokruzenih baznih parametara (REQ-SW-105), puta kolicina. Backend vraca
     modernizationUnitCost uz svaki stack za pojedinacni i holding prikaz,
     a pri izvrsenju sam ponovo racuna trosak. POST market-weapons/price-preview
     vraca samo izracunatu cenu validnih parametara bez upisa podataka.
@@ -2027,8 +2034,11 @@
     dozvoljeno je unistiti jedan dostupni cilj uz dovoljno poena i odmah stati;
     izuzetak i efektivni limit se beleze u snapshot-u. Nema trajne neunistivosti
     zbog limita i nema zavisnosti zbirnih gubitaka od organizacionog grupisanja.
-    Manevarska snaga M je zbir quantity*(ATK+DEF+HELTH)/3 prezivelih tenkova
-    i oklopnih vozila. PUSH=min(GROUND, M); bez M nema prodora. Relativna
+    Manevarska snaga M je zbir quantity*nepodeljen indeks ATK + 0.8 DEF + 0.3 HELTH
+    (tri puta poeni jedinice po REQ-SW-021) prezivelih tenkova i oklopnih vozila;
+    od battle-v4 tempo je 0.31 km2 po jedinici M (umesto 0.5) da bi brzina
+    prodora ostala ista uz novi indeks, a
+    efektivni GROUND fond ukljucuje faktor srece REQ-SW-107. PUSH=min(GROUND, M); bez M nema prodora. Relativna
     prednost je (PUSH_A-PUSH_D)/max(PUSH_A,PUSH_D,1); ispod 5% nema pomeraja.
     Tempo (battle-v3): pomeraj po tromesecnom krugu je zaokruzen
     min(0.5 km2 * M_pobednika * min(1, abs(prednost)/0.5), 0.25 * dubina
@@ -2046,7 +2056,7 @@
     evidentirana. Zahtev ne uvodi tacku 8 analize: prenos ostaje po REQ-SW-088.
     Verzija novih pravila je deo tokena odobrenja i balance snapshot-a; vec
     odigrani krugovi, bitke i korisnicka baza ne rekalkulisu se retroaktivno.
-    Krugovi battle-v2 i battle-v3 prikazuju se kao rebalansirani obracun
+    Krugovi battle-v2, battle-v3 i battle-v4 prikazuju se kao rebalansirani obracun
     (v2 uz oznaku starog tempa); predlog izracunat po drugoj verziji ne moze
     biti odobren.
 
@@ -2154,3 +2164,78 @@
     vise nisu protivnici u aktivnom ratu postaju zvanicne i srafura nestaje.
     Pri pretvaranju drzave u konfederaciju korisnik na mapi rasporedjuje nove
     clanice unutar teritorije drzave istim alatom kao pri kreiranju.
+
+- id: REQ-SW-105
+  name: Bazni parametri i stanje naoruzanja po starosti
+  status: In Review
+  refines: REQ-009
+  description: >
+    Army stack cuva bazne ATK/DEF/HELTH, godinu i mesec kupovine i mesece
+    podmladjivanja (refit); market stavka cuva bazne ATK/DEF/HELTH i datum
+    izlaska na market. Tekuci ATK/DEF/HELTH su uvek bazni puta stanje, gde je
+    stanje deo-po-deo linearna funkcija starosti u mesecima (backend politika
+    weaponAgingPolicy). Vojska (istrosenost od kupovine, starost umanjena za
+    refit): 1.5% godisnje do 10 godina, 3% od 10 do 20, 5% preko 20, najmanje
+    25%. Market (zastarevanje od izlaska): 1% do 10 godina, 2% od 10 do 20,
+    4% preko 20, najmanje 40%. Pri kupovini bazni parametri stacka su tekuci
+    parametri market stavke, a datum kupovine tekuci datum simulacije.
+    Modernizacija mnozi bazne parametre sa 1.2 i dodaje 48 meseci refit-a, ali
+    ukupni refit ne sme biti veci od starosti stacka u tom trenutku; tekuci
+    parametri se odmah ponovo izracunavaju. Transfer, podela i spajanje stacka
+    prenose bazne parametre, datum kupovine i refit; stackovi se spajaju samo
+    ako se poklapaju i ta polja. API stacka vraca bazne parametre, mesec
+    kupovine, refit i conditionPercent, a tabela naoruzanja vojske prikazuje
+    kolonu Stanje.
+
+- id: REQ-SW-106
+  name: Srazmerna izlozenost pri raspodeli borbenih gubitaka
+  status: In Review
+  refines: REQ-029
+  description: >
+    Od battle-v4 unutar domena (AIR/GROUND) meta se ne bira strogo od najnizeg
+    kvaliteta. Svaki legalni stack ima tezinu izlozenosti
+    W = pocetna kolicina * HELTH * (Qmax / Q), gde je Q poeni jedinice po
+    REQ-SW-021 a Qmax najveci Q legalnih meta domena. Sledeci unisteni primerak
+    je iz dozvoljenog stacka (dovoljno poena fonda i dovoljno preostale
+    granice gubitaka) sa najmanjim odnosom (vec izgubljeni HELTH stacka +
+    pola HELTH-a primerka) / W; nerešeno odlucuje nizi kvalitet pa stabilni
+    ID. Tako svaki stack gubi priblizno srazmerno svom udelu HELTH-a, a slabije
+    naoruzanje je izlozenije. Izbor domena, granica gubitaka, izuzetak jednog
+    cilja i prenos ostaju po REQ-SW-097 i REQ-SW-088. Raspodela je
+    deterministicka za isti ulaz.
+
+- id: REQ-SW-107
+  name: Ograniceni faktor srece borbenog kruga
+  status: In Review
+  refines: REQ-029
+  description: >
+    Od battle-v4 svaki krug za svaku stranu i domen (AIR, GROUND) izvlaci
+    faktor srece iz trouglaste raspodele u [0.85, 1.15] (1 + 0.15*(u1+u2-1)).
+    Generator je deterministicki mulberry32 sa seed-om
+    "battle-<id>-round-<broj kruga>", pa predlog kruga i njegovo izvrsenje pri
+    sledecem potezu daju isti rezultat; broj kruga ulazi u token odobrenja.
+    Faktor mnozi fondove koje strana nanosi (gubici protivnika i prodor);
+    nominalni fondovi, faktori i seed cuvaju se u balance snapshot-u kruga i
+    prikazuju u pregledu obracuna. Ulaz bez ID bitke (analiticki proracun,
+    testovi) koristi neutralni faktor 1. Poredjenje snaga ostaje na nominalnim
+    fondovima, a procena pomeraja koristi isti seed kao predlog.
+
+- id: REQ-SW-108
+  name: Automatska jednokratna obnova degradacije postojecih podataka
+  status: In Review
+  refines: REQ-009
+  description: >
+    Pri inicijalizaciji baze, ako trajni marker weapon-aging-v2 ne postoji,
+    backend pravi kopiju SQLite fajla u data/backups i u jednoj transakciji
+    rekonstruise bazne parametre: market stavke deljenjem tekucih parametara
+    proizvodom starih faktora po potezu od izlaska do sada (ili do povlacenja);
+    army stackovi preko povezane market stavke (originalni parametri puta
+    novo stanje marketa na datum kupovine puta 1.2^nivo modernizacije), pri
+    cemu se mesec kupovine bira kao termin poteza u godini kupovine koji
+    najbolje objasnjava tekuci ATK po starim pravilima; bez market veze bazni
+    parametri se dobijaju deljenjem starim faktorima od sredine godine
+    kupovine. Stack bez godine kupovine dobija tekuci datum i tekuce
+    parametre kao bazne. Zatim se tekuci parametri racunaju po REQ-SW-105 i
+    upisuje marker. Povucene market stavke dobijaju stanje sa datuma
+    povlacenja (poseban marker weapon-aging-v2-withdrawn, primenjiv i na vec
+    migrirane baze). Kolicine, budzeti i istorija bitaka se ne menjaju.

@@ -25,6 +25,7 @@ function resolveRoundSnapshotToken(battle, attackerStacks, defenderStacks) {
     [
       COMBAT_RULESET_VERSION,
       battle.id,
+      battle.roundNumber ?? '',
       battle.frontPosition,
       battle.targetTerritory,
       battle.backlineTerritory,
@@ -69,6 +70,8 @@ function buildSideProposal(combatPoints, stacks, losses) {
   return {
     airPoints: combatPoints.airPoints,
     groundPoints: combatPoints.groundPoints,
+    nominalAirPoints: combatPoints.nominalAirPoints ?? combatPoints.airPoints,
+    nominalGroundPoints: combatPoints.nominalGroundPoints ?? combatPoints.groundPoints,
     lossLines: buildSideLossLines(stacks, losses.casualties)
   };
 }
@@ -86,6 +89,7 @@ function buildRoundProposal({ battle, attackerStacks, defenderStacks, roundResul
     proposedFrontShift: roundResult.frontShift,
     relativeAdvantage: roundResult.relativeAdvantage,
     proposedCompletionReason: roundResult.completionReason,
+    fortune: roundResult.balance.fortune,
     attacker: buildSideProposal(roundResult.attacker.combatPoints, attackerStacks, roundResult.attacker.losses),
     defender: buildSideProposal(roundResult.defender.combatPoints, defenderStacks, roundResult.defender.losses)
   };

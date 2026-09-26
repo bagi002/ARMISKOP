@@ -444,7 +444,7 @@ BattleRepository --> WarCeasefireRepository : Odbij novu bitku dok traje prekid
 BattleTurnRepository --> WarCeasefireRepository : Preskoci krug zamrznute bitke
 TurnMutationsRepository --> PeaceReparationTurnRepository : Naplati sledecu ratu reparacije
 TurnRepository --> TurnMutationsRepository : Primena mutacija poteza (budzet + degradacije)
-TurnMutationsRepository --> TurnDegradationRepository : Starosna degradacija naoruzanja po potezu
+TurnMutationsRepository --> TurnDegradationRepository : Stanje naoruzanja iz starosti (bazni parametri x stanje)
 TurnMutationsRepository --> TurnCreditMutationsRepository : Obrada kreditnih rata
 TurnMutationsRepository --> TurnUnImfLoanMutationsRepository : Obrada MMF kreditnih rata ka UN trezoru
 TurnMutationsRepository --> TerritoryIncomePolicy : Zajednicka konstanta bruto teritorijalnog prihoda
@@ -572,7 +572,7 @@ ArmyStructureReadRepository --> ArmyWeaponMapper : Normalizacija stackova + poen
 ArmyWeaponMapper --> ArmyStructureReadRepository : Normalizovani stackovi
 SimulationRepository --> DB : INSERT/DELETE simulations + states + armies + market + UN tabele + planirani war/battle snapshot
 TurnMutationsRepository --> DB : UPDATE bruto prihoda (2*teritorije) + transfer ka konfederaciji + obrada kreditnih rata + UN doprinos nad izvornom bruto osnovicom + MMF otplate
-TurnDegradationRepository --> DB : UPDATE army stackova i market (performanse + cena) po starosnim opsezima na svakom potezu
+TurnDegradationRepository --> DB : UPDATE army stackova i aktivnog marketa: performanse = bazni parametri x stanje(starost), bez gomilanja
 TurnDegradationRepository --> ArmyWeaponStackMergeModel : Kanonska preciznost ROUND rezultata army degradacije
 TurnCreditMutationsRepository --> DB : SELECT aktivnih kredita + UPDATE budzeta duznika/poverioca + azuriranje statusa kredita
 TurnUnImfLoanMutationsRepository --> DB : SELECT aktivnih MMF kredita + UPDATE budzeta duznika + UPDATE UN treasury + INSERT rate + azuriranje statusa
@@ -687,5 +687,19 @@ PeaceTerritoryRepository --> MapMutationBlock : Prenos duz granice / vracanje ra
 PeaceAgreementRepository --> MapMutationBlock : Priznavanje posle odredbi
 StateRepository --> MapEngine : Podela na clanice i boje
 MapMutationBlock --> DB
+
+' ===== Starenje naoruzanja, poeni i borba battle-v4 (REQ-SW-021/024/105..108) =====
+component "Weapon Aging Policy\n(bazni parametri x stanje; vojska 1.5/3/5% god., floor 25%; market 1/2/4%, floor 40%; refit 48 mes.)" as WeaponAgingPolicy
+component "Weapon Aging Migration v2\n(backup + rekonstrukcija baznih parametara iz starih faktora)" as WeaponAgingMigration
+component "Weapon Points (shared)\n(ATK x 1 + DEF x 0.8 + HELTH x 0.3) / 3" as WeaponPoints
+component "Combat Fortune Policy\n(sreca +-15%, trouglasta, seed bitka+krug)" as CombatFortunePolicy
+TurnDegradationRepository --> WeaponAgingPolicy : Stanje po starosti
+ArmyStructureWeaponModernizationRepository --> WeaponAgingPolicy : +20% baze, refit do 4 godine
+WeaponAgingMigration --> WeaponAgingPolicy
+WeaponAgingMigration --> DB : Jednokratno pri pokretanju, marker weapon-aging-v2
+CombatResolver --> CombatFortunePolicy : Faktor srece po strani i domenu
+BalancedCasualtyPolicy --> WeaponPoints : Kvalitet cilja; srazmerna izlozenost W = qty x HELTH x Qmax/Q
+MarketService --> WeaponPoints : Poeni ponude
+ArmyStructureWriteHelpers --> WeaponAgingPolicy : Bazni parametri i datum kupovine
 
 @enduml

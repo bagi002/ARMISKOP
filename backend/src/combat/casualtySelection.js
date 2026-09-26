@@ -18,7 +18,8 @@ function createWorkingStacks(stacks) {
       unitOrder: resolveUnitOrder(stack),
       quality: resolveWeaponQuality(stack),
       remainingQuantity: Number(stack.quantity),
-      lostQuantity: 0
+      lostQuantity: 0,
+      lostHealth: 0
     }));
 }
 

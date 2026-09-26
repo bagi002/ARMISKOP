@@ -32,19 +32,26 @@ test('manual creation ignores supplied price; preview contains only price; purch
   assert.throws(() => previewMarketWeaponPrice({ ...input, attack: 0 }));
   await createSimulationArmyWeaponStack(simulationId, armyId, { groupId, marketWeaponId: weapon.id, quantity: 3, modernizationLevel: 0 });
   let [stack] = await all('SELECT * FROM simulation_army_weapon_stacks WHERE army_id = ?;', [armyId]);
-  await applyTurnDegradationMutations(simulationId, 1951);
+  assert.equal(stack.base_attack, 80);
+  assert.deepEqual([stack.purchase_year, stack.purchase_month, stack.refit_months], [1950, 1, 0]);
+  await applyTurnDegradationMutations(simulationId, { year: 1951, month: 1 });
   [stack] = await all('SELECT * FROM simulation_army_weapon_stacks WHERE id = ?;', [stack.id]);
+  close(stack.attack, 80 * 0.985);
+  assert.equal(stack.base_attack, 80, 'bazni parametri se ne menjaju starenjem');
   assert.equal(stack.price, resolveWeaponPrice(stack));
-  const quote = resolveModernizationQuote(stack);
+  const baseOf = (row) => ({ category: row.category, attack: row.base_attack, defense: row.base_defense, health: row.base_health });
+  const quote = resolveModernizationQuote(baseOf(stack));
   const army = await modernizeSimulationArmyWeaponStack(simulationId, armyId, stack.id, { name: 'Test MOD', quantity: 2 });
   const rows = await all('SELECT * FROM simulation_army_weapon_stacks WHERE army_id = ? ORDER BY modernization_level;', [armyId]);
   assert.deepEqual(rows.map((row) => row.quantity), [1, 2]);
-  assert.equal(rows[1].price, quote.afterPrice);
+  close(rows[1].base_attack, 96);
+  assert.equal(rows[1].price, quote.afterPrice, 'na tekucem datumu stack je nov, pa je stanje 100%');
   const [state] = await all('SELECT starting_budget FROM simulation_states WHERE id = ?;', [stateId]);
   close(state.starting_budget, 1000000 - 24000 - 2 * quote.unitCost);
   for (const row of army.weaponStacks) {
-    close(row.modernizationUnitCost, resolveModernizationQuote(row).unitCost);
-    close(row.totalPoints, (row.attack + row.defense + row.health) / 3 * row.quantity);
+    const baseQuote = resolveModernizationQuote({ category: row.category, attack: row.baseAttack, defense: row.baseDefense, health: row.baseHealth });
+    close(row.modernizationUnitCost, row.modernizationLevel < 3 ? baseQuote.unitCost : 0);
+    close(row.totalPoints, ((row.attack + row.defense * 0.8 + row.health * 0.3) / 3) * row.quantity);
   }
   // Full upgrade merges into the existing identical modernized stack.
   await modernizeSimulationArmyWeaponStack(simulationId, armyId, rows[0].id, { name: 'Test MOD', quantity: 1 });
@@ -53,18 +60,19 @@ test('manual creation ignores supplied price; preview contains only price; purch
   assert.equal(merged[0].quantity, 3);
 });
 
-test('degradation reprices current stats in every age band; withdrawn listings retain their stats', async () => {
+test('market obsolescence is computed from age, never compounded; withdrawn listings retain their stats', async () => {
   const { simulationId, weapon } = await setup();
-  for (const [year, factor] of [[1951, 0.975], [1961, 0.95], [1971, 0.9]]) {
-    const [before] = await all('SELECT * FROM simulation_market_weapons WHERE id = ?;', [weapon.id]);
-    await applyTurnDegradationMutations(simulationId, year);
+  const expectations = [[1951, 0.99], [1961, 0.88], [1961, 0.88], [1971, 0.66], [1990, 0.4], [1955, 0.95]];
+  for (const [year, factor] of expectations) {
+    await applyTurnDegradationMutations(simulationId, { year, month: 1 });
     const [after] = await all('SELECT * FROM simulation_market_weapons WHERE id = ?;', [weapon.id]);
-    close(after.attack, before.attack * factor);
+    close(after.attack, 80 * factor);
+    close(after.base_attack, 80);
     assert.equal(after.price, resolveWeaponPrice(after));
   }
   await run('UPDATE simulation_market_weapons SET is_withdrawn = 1 WHERE id = ?;', [weapon.id]);
   const [before] = await all('SELECT * FROM simulation_market_weapons WHERE id = ?;', [weapon.id]);
-  await applyTurnDegradationMutations(simulationId, 1980);
+  await applyTurnDegradationMutations(simulationId, { year: 1980, month: 1 });
   const [after] = await all('SELECT * FROM simulation_market_weapons WHERE id = ?;', [weapon.id]);
   assert.deepEqual(after, before);
   await run("UPDATE simulation_market_weapons SET category = 'aircraft', price = 1 WHERE id = ?;", [weapon.id]);

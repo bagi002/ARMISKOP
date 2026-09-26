@@ -80,7 +80,9 @@ test('cooldown dozvoljava novu bitku tek tri poteza posle prethodne', async () =
 
   assert.equal(detail.war.status, 'active');
   assert.equal(detail.war.cooldown.canCreateBattle, true);
-  assert.equal(detail.activeBattles[0].frontPosition, 0, 'ravnoteza ispod 5 procenata ne pomera front');
+  const { frontPosition, targetTerritory, backlineTerritory } = detail.activeBattles[0];
+  assert.ok(Number.isInteger(frontPosition) && frontPosition <= targetTerritory && frontPosition >= -backlineTerritory,
+    'sreca kruga moze pomeriti izjednacen front, ali samo unutar cilja i zaledja');
   assert.equal(detail.activeBattles[0].roundsPlayed, 3);
 });
 

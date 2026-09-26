@@ -61,24 +61,24 @@ test('velicina cilja ne povecava tempo, a mali manevar ogranicava ogromnu podrsk
   const args = { attackerPushPoints: 100, defenderPushPoints: 75,
     attackerManeuverStrength: 10000, defenderManeuverStrength: 10000,
     attackerCanOccupy: true, defenderCanOccupy: true };
-  // 10000 * 0.5 km2 * (0.25 / 0.5) = 2500 km2
-  assert.equal(resolveFrontShift({ ...args, targetTerritory: 20000 }).shift, 2500);
-  assert.equal(resolveFrontShift({ ...args, targetTerritory: 100000 }).shift, 2500);
+  // 10000 * 0.31 km2 * (0.25 / 0.5) = 1550 km2
+  assert.equal(resolveFrontShift({ ...args, targetTerritory: 20000 }).shift, 1550);
+  assert.equal(resolveFrontShift({ ...args, targetTerritory: 100000 }).shift, 1550);
   assert.equal(resolveFrontShift({ ...args, targetTerritory: 100 }).shift, 25, 'mala operacija: najvise cetvrtina dubine');
-  assert.equal(resolveFrontShift({ ...args, targetTerritory: 100000, attackerManeuverStrength: 100 }).shift, 25);
+  assert.equal(resolveFrontShift({ ...args, targetTerritory: 100000, attackerManeuverStrength: 100 }).shift, 16);
   const a = [w(1, 'tanks', 30, 30, 100), w(2, 'aircraft', 200, 100, 400, 1000)];
   const d = [w(3, 'tanks', 10, 10, 100, 10)];
   const r = resolveBattleRound({ battle: { ...battle, targetTerritory: 10000 }, attackerStacks: a, defenderStacks: d });
-  assert.ok(r.frontShift <= Math.round(((30 + 30 + 100) / 3) * 0.5), 'tempo odredjuje jedan tenk, ne avioni');
+  assert.ok(r.frontShift <= Math.round((30 + 30 * 0.8 + 100 * 0.3) * 0.31), 'tempo odredjuje jedan tenk, ne avioni');
 });
 
 test('tempo raste sa prednoscu do punog tempa pri odnosu 2:1 i odbrana potiskuje u zaledje', () => {
   const base = { attackerManeuverStrength: 1000, defenderManeuverStrength: 1000,
     attackerCanOccupy: true, defenderCanOccupy: true, targetTerritory: 100000, backlineTerritory: 100000 };
-  assert.equal(resolveFrontShift({ ...base, attackerPushPoints: 110, defenderPushPoints: 100 }).shift, 91);
-  assert.equal(resolveFrontShift({ ...base, attackerPushPoints: 200, defenderPushPoints: 100 }).shift, 500);
-  assert.equal(resolveFrontShift({ ...base, attackerPushPoints: 1000, defenderPushPoints: 100 }).shift, 500);
-  assert.equal(resolveFrontShift({ ...base, attackerPushPoints: 100, defenderPushPoints: 200 }).shift, -500);
+  assert.equal(resolveFrontShift({ ...base, attackerPushPoints: 110, defenderPushPoints: 100 }).shift, 56);
+  assert.equal(resolveFrontShift({ ...base, attackerPushPoints: 200, defenderPushPoints: 100 }).shift, 310);
+  assert.equal(resolveFrontShift({ ...base, attackerPushPoints: 1000, defenderPushPoints: 100 }).shift, 310);
+  assert.equal(resolveFrontShift({ ...base, attackerPushPoints: 100, defenderPushPoints: 200 }).shift, -310);
   assert.equal(resolveFrontShift({ ...base, backlineTerritory: 400, attackerPushPoints: 100, defenderPushPoints: 200 }).shift, -100);
 });
 

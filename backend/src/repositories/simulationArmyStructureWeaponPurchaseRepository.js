@@ -12,12 +12,13 @@ import {
   findArmyDefaultGroupId,
   findMarketWeaponInSimulation,
   findStateBudgetInSimulation,
-  findSimulationCurrentYear
+  findSimulationCurrentDate
 } from './simulationArmyStructureShared.js';
 import { resolveUnPurchaseRestrictionForState } from './simulationUnPolicyReadRepository.js';
 import { resolveStackMergeSignature, upsertWeaponStackInGroup } from './simulationArmyStructureWriteHelpers.js';
 
-function resolveWeaponStackSignature(marketWeaponRow, purchaseYear, modernizationLevel) {
+// Tekuci (zastareli) parametri market stavke postaju bazni parametri kupljenog stacka.
+function resolveWeaponStackSignature(marketWeaponRow, purchaseDate, modernizationLevel) {
   return {
     market_weapon_id: marketWeaponRow.id,
     name: marketWeaponRow.name,
@@ -26,7 +27,12 @@ function resolveWeaponStackSignature(marketWeaponRow, purchaseYear, modernizatio
     defense: marketWeaponRow.defense,
     health: marketWeaponRow.health,
     price: marketWeaponRow.price,
-    purchase_year: purchaseYear,
+    base_attack: marketWeaponRow.attack,
+    base_defense: marketWeaponRow.defense,
+    base_health: marketWeaponRow.health,
+    purchase_year: purchaseDate.year,
+    purchase_month: purchaseDate.month,
+    refit_months: 0,
     modernization_level: modernizationLevel
   };
 }
@@ -79,8 +85,8 @@ async function createSimulationArmyWeaponStack(simulationId, armyId, payload) {
       ? await findRequiredUnitTargetsForHolding(simulationId, armyId, Number(targetGroupRow.id))
       : null;
 
-  const purchaseYear = await findSimulationCurrentYear(simulationId);
-  const stackSignature = resolveWeaponStackSignature(marketWeaponRow, purchaseYear, payload.modernizationLevel);
+  const purchaseDate = await findSimulationCurrentDate(simulationId);
+  const stackSignature = resolveWeaponStackSignature(marketWeaponRow, purchaseDate, payload.modernizationLevel);
   const mergeSignature = resolveStackMergeSignature(stackSignature);
 
   await run('BEGIN TRANSACTION;');

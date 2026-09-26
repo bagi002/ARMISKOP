@@ -1,3 +1,4 @@
+import { weaponPointsSql } from '../../../shared/weapons/weaponPoints.js';
 import { all } from '../config/database.js';
 
 function createEmptyMemberMetrics(stateRow = null) {
@@ -30,7 +31,7 @@ async function loadUnMemberMetrics(simulationId, stateId = null) {
         sa.state_id,
         aws.category,
         COALESCE(SUM(aws.quantity), 0) AS quantity,
-        COALESCE(SUM(((aws.attack + aws.defense + aws.health) / 3.0) * aws.quantity), 0) AS points
+        COALESCE(SUM(${weaponPointsSql('aws.')} * aws.quantity), 0) AS points
       FROM simulation_armies sa
       INNER JOIN simulation_army_weapon_stacks aws
         ON aws.simulation_id = sa.simulation_id

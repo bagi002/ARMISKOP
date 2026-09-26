@@ -1,3 +1,4 @@
+import { weaponPointsSql } from '../../../shared/weapons/weaponPoints.js';
 import { all } from '../config/database.js';
 import { buildArmyForceTree } from '../models/warForceTreeModel.js';
 
@@ -46,7 +47,7 @@ async function listGroupStackSummaries(simulationId, armyIds) {
 
   return all(
     `
-      SELECT group_id, category, SUM(quantity) AS quantity, SUM(quantity * (attack + defense + health) / 3.0) AS points
+      SELECT group_id, category, SUM(quantity) AS quantity, SUM(quantity * ${weaponPointsSql()}) AS points
       FROM simulation_army_weapon_stacks
       WHERE simulation_id = ? AND army_id IN (${placeholders}) AND quantity > 0
       GROUP BY group_id, category;
