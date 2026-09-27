@@ -4,12 +4,22 @@ import {
   resolveFactoryInvestmentCost,
   resolveInfrastructureInvestmentCost
 } from '../../../shared/economy/index.js';
-import { debitStateBudget, updateCityInfrastructure, updateFactoryXp } from '../repositories/simulationCityRepository.js';
+import {
+  debitStateBudget,
+  setStateCapitalCity,
+  updateCityInfrastructure,
+  updateFactoryXp
+} from '../repositories/simulationCityRepository.js';
+import { ensureCityCanBeCapital } from '../repositories/simulationStateCapitalRepository.js';
 import { withTransaction } from '../repositories/simulationWarWriteHelpers.js';
 import { loadEconomySimulation } from './simulationEconomyService.js';
 import { buildStateRecord, listStateCities, loadStateOrThrow } from './simulationStateEconomyService.js';
 import { conflictError } from './warErrors.js';
-import { normalizeFactoryXpPoints, normalizeInfrastructurePoints } from './simulationEconomyValidation.js';
+import {
+  normalizeFactoryXpPoints,
+  normalizeInfrastructurePoints,
+  parsePositiveInteger
+} from './simulationEconomyValidation.js';
 
 // Grupne akcije placa sama drzava jednim atomskim umanjenjem budzeta.
 async function runStateAction(simulationIdValue, stateIdValue, action) {
@@ -18,7 +28,7 @@ async function runStateAction(simulationIdValue, stateIdValue, action) {
   if (state.isConfederation || state.isUnEntity) {
     throw conflictError('Grupne akcije su dostupne samo drzavama koje poseduju gradove.', 'state_not_manageable');
   }
-  await withTransaction(async () => action(state, await listStateCities(simulation.id, state)));
+  await withTransaction(async () => action(state, await listStateCities(simulation.id, state), simulation));
   return buildStateRecord(simulation, await loadStateOrThrow(simulation.id, state.id));
 }
 
@@ -52,4 +62,15 @@ async function investStateFactories(simulationId, stateId, payload) {
   });
 }
 
-export { investStateFactories, investStateInfrastructure };
+async function changeStateCapital(simulationId, stateId, payload) {
+  const cityId = parsePositiveInteger(payload?.cityId, 'ID grada');
+  return runStateAction(simulationId, stateId, async (state, cities, simulation) => {
+    const city = cities.find((candidate) => candidate.id === cityId);
+    if (!city) throw conflictError('Izabrani grad ne pripada ovoj drzavi.', 'city_not_in_state');
+    if (city.isCapital) throw conflictError(`${city.name} je vec glavni grad.`, 'city_already_capital');
+    await ensureCityCanBeCapital(simulation.id, city);
+    await setStateCapitalCity(state.id, city.id);
+  });
+}
+
+export { changeStateCapital, investStateFactories, investStateInfrastructure };

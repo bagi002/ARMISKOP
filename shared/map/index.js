@@ -9,7 +9,14 @@ export { buildOwnerPaths } from './boundaryTracer.js';
 export { resolveLabelPoints } from './labelPoints.js';
 export { countCellsByOwner, listCellsOfOwner, placeCities, resolveCityCells } from './cityPlacement.js';
 export { computeBattleAreas, clampFrontWidth } from './battleArea.js';
+export { applyBattleProgress } from './battleProgress.js';
 export { selectTransferLocals } from './transferCells.js';
+export {
+  MAX_PEACE_TRANSFER_CELLS, PEACE_TERRITORIAL_PRINCIPLES, PEACE_ZONE_DECISIONS,
+  collectOccupationZones, transferSelectionMessages, validateTransferSelection, zoneKey
+} from './peaceSettlement.js';
+export { buildPeaceTerritorialPlan, resolveOverrideShare } from './peaceTerritorialPlan.js';
+export { allocateLargestRemainder, orderLocalsFromOwner } from './peaceZoneOrdering.js';
 export { collectOwnerNeighbors, doOwnersBorder, resolveWishStatus } from './neighborStatus.js';
 export {
   MAP_PALETTE, isHexColor, mixColors, pickPaletteColor, readableTextColor, resolveCreationColors, shadeColor

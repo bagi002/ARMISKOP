@@ -89,8 +89,9 @@ test('golden fixture 2: vazdusni prioriteti, uslovni ATK PVO i granica gubitaka 
   });
 
   assert.equal(result.attacker.combatPoints.pvoAttackCounted, true);
-  assert.equal(result.attacker.combatPoints.airPoints, 185.12820513);
-  assert.equal(result.attacker.combatPoints.groundPoints, 115.15151515);
+  assert.equal(result.attacker.combatPoints.aircraftAirShare, 0.39215686, 'HELTH helikoptera 200 od 510 ciljeva');
+  assert.equal(result.attacker.combatPoints.airPoints, 153.9995192);
+  assert.equal(result.attacker.combatPoints.groundPoints, 138.03098831);
   assert.equal(result.defender.combatPoints.pvoAttackCounted, true);
   assert.equal(result.defender.combatPoints.airPoints, 2.13675214);
 
@@ -101,7 +102,7 @@ test('golden fixture 2: vazdusni prioriteti, uslovni ATK PVO i granica gubitaka 
     'zajednicki limit ostavlja prostor oba domena'
   );
   assert.equal(result.defender.losses.airPointsSpent, 100);
-  assert.equal(result.defender.losses.airPointsExpired, 85.12820513);
+  assert.equal(result.defender.losses.airPointsExpired, 53.9995192);
   assert.equal(result.defender.wiped, false);
   assert.deepEqual(lossSummary(result.attacker.losses), []);
   assert.equal(result.attacker.losses.groundPointsExpired, 48.98550725);

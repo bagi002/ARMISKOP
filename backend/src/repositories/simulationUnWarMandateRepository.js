@@ -1,0 +1,138 @@
+import { all, run } from '../config/database.js';
+
+function mapMandateRow(row) {
+  return {
+    resolutionId: Number(row.id),
+    resolutionNumber: Number(row.resolution_number),
+    title: row.title,
+    warId: Number(row.war_mandate_war_id),
+    side: row.war_mandate_side
+  };
+}
+
+// Vazeci mandat: usvojena, neukinuta rezolucija o mandatu za dati rat.
+async function findActiveUnWarMandate(simulationId, warId) {
+  const [row] = await all(
+    `
+      SELECT id, resolution_number, title, war_mandate_war_id, war_mandate_side
+      FROM simulation_un_resolutions
+      WHERE simulation_id = ?
+        AND war_mandate_war_id = ?
+        AND war_mandate_side IS NOT NULL
+        AND status = 'adopted'
+        AND is_revoked = 0
+      ORDER BY decided_year DESC, decided_month DESC, id DESC
+      LIMIT 1;
+    `,
+    [Number(simulationId), Number(warId)]
+  );
+
+  return row ? mapMandateRow(row) : null;
+}
+
+async function ensureWarMandateCanBeProposed(simulationId, warId, side) {
+  const [warRow] = await all(
+    'SELECT id, status FROM simulation_wars WHERE simulation_id = ? AND id = ?;',
+    [simulationId, warId]
+  );
+
+  if (!warRow) {
+    throw new Error('Rat za mandat UN vojske nije pronadjen u ovoj simulaciji.');
+  }
+
+  if (warRow.status !== 'active') {
+    throw new Error('Mandat UN vojske moze se dati samo za aktivan rat.');
+  }
+
+  const [pendingRow] = await all(
+    `
+      SELECT id
+      FROM simulation_un_resolutions
+      WHERE simulation_id = ? AND war_mandate_war_id = ? AND war_mandate_side IS NOT NULL AND status = 'pending'
+      LIMIT 1;
+    `,
+    [simulationId, warId]
+  );
+
+  if (pendingRow) {
+    throw new Error('Za ovaj rat vec postoji otvoreno glasanje o mandatu UN vojske.');
+  }
+
+  const activeMandate = await findActiveUnWarMandate(simulationId, warId);
+
+  if (activeMandate?.side === side) {
+    throw new Error(
+      `UN vojske vec imaju mandat za ovu stranu rata (rezolucija #${activeMandate.resolutionNumber}).`
+    );
+  }
+}
+
+// Usvojen mandat zamenjuje raniji vazeci mandat istog rata (promena strane).
+async function revokeSupersededWarMandates(simulationId, resolutionId, timelineRow) {
+  const [mandateRow] = await all(
+    `
+      SELECT war_mandate_war_id, war_mandate_side
+      FROM simulation_un_resolutions
+      WHERE simulation_id = ? AND id = ? AND status = 'adopted';
+    `,
+    [simulationId, resolutionId]
+  );
+
+  if (!mandateRow?.war_mandate_side || mandateRow.war_mandate_war_id === null) {
+    return;
+  }
+
+  await run(
+    `
+      UPDATE simulation_un_resolutions
+      SET is_revoked = 1, revoked_year = ?, revoked_month = ?, revoked_by_resolution_id = ?
+      WHERE simulation_id = ?
+        AND war_mandate_war_id = ?
+        AND war_mandate_side IS NOT NULL
+        AND status = 'adopted'
+        AND is_revoked = 0
+        AND id <> ?;
+    `,
+    [
+      timelineRow?.current_year === undefined ? null : Number(timelineRow.current_year),
+      timelineRow?.current_month === undefined ? null : Number(timelineRow.current_month),
+      resolutionId,
+      simulationId,
+      Number(mandateRow.war_mandate_war_id),
+      resolutionId
+    ]
+  );
+}
+
+async function listUnMandateWarOptions(simulationId) {
+  const warRows = await all(
+    `
+      SELECT id, name, side_a_name, side_b_name
+      FROM simulation_wars
+      WHERE simulation_id = ? AND status = 'active'
+      ORDER BY id DESC;
+    `,
+    [simulationId]
+  );
+
+  return Promise.all(
+    warRows.map(async (warRow) => {
+      const mandate = await findActiveUnWarMandate(simulationId, Number(warRow.id));
+
+      return {
+        warId: Number(warRow.id),
+        warName: warRow.name,
+        sideAName: warRow.side_a_name,
+        sideBName: warRow.side_b_name,
+        activeMandate: mandate
+      };
+    })
+  );
+}
+
+export {
+  ensureWarMandateCanBeProposed,
+  findActiveUnWarMandate,
+  listUnMandateWarOptions,
+  revokeSupersededWarMandates
+};

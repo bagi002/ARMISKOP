@@ -1,11 +1,13 @@
 import { formatRoundedCurrency, formatRoundedNumber } from '../utils/displayNumber';
 import { marketWeaponCategoryOptions } from '../utils/simulationMarketUi';
 import { resolveWeaponListedYearLabel, weaponPurchaseSortOptions } from '../utils/armyWeaponPurchaseCatalogUi';
+import { formatCategoryOptionLabel } from '../utils/armyUnPurchaseLimitUi';
 import ArmyGroupTargetOptions from './ArmyGroupTargetOptions';
 
 function ArmyWeaponMarketPicker({
   draft,
   groups,
+  unPurchasePolicy,
   selectedCategory,
   sortKey,
   weapons,
@@ -21,7 +23,7 @@ function ArmyWeaponMarketPicker({
           Kategorija
           <select value={selectedCategory} onChange={(event) => onCategoryChange(event.target.value)}>
             {marketWeaponCategoryOptions.map((option) => (
-              <option key={option.value} value={option.value}>{option.label}</option>
+              <option key={option.value} value={option.value}>{formatCategoryOptionLabel(option, unPurchasePolicy)}</option>
             ))}
           </select>
         </label>

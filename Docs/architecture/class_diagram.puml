@@ -221,11 +221,23 @@ class UseArmyWeaponPurchaseDraftHook {
   +resolveSelectedWeaponAndBudgetOwner()
   +resolveBudgetAndPurchaseCost()
   +resolveTargetAndHoldingDistribution(category)
-  +resolveCanSubmit()
+  +resolveCanSubmit(): false i kada je kategorija pod UN embargom
+}
+
+class ArmyUnPurchaseLimitNotice {
+  +renderCategoryLimitCard(policy, category, quantity): limit + sada + preostalo + posle kupovine + rezolucije
+  +renderExceedWarning(): kupovina dozvoljena, prekrsen limit aktivira sankcije
+  +renderEmbargoNotice()
+}
+
+class ArmyUnPurchaseLimitUi {
+  +resolveCategoryUnPurchaseStatus(policy, category, quantity): none | embargo | limit(willExceed)
+  +formatCategoryOptionLabel(option, policy): "UN limit N" / "UN embargo"
+  +isCategoryEmbargoed(policy, category)
 }
 
 class ArmyWeaponMarketPicker {
-  +renderCategoryAndSortSelectors()
+  +renderCategoryAndSortSelectors(): oznake UN limita/embarga po kategoriji
   +renderWeaponSelector()
   +renderSeparatedHoldingAndUnitTargets()
   +renderFilteredMarketWeaponTable()
@@ -395,9 +407,13 @@ class HoldingWeaponDetailsUi {
   +areStackCharacteristicsWithinDisplayTolerance(leftStack, rightStack)
   +areStackPurchaseYearsWithinDisplayTolerance(leftStack, rightStack)
   +areStacksWithinDisplayTolerance(leftStack, rightStack)
-  +resolveAggregatedPurchaseYearLabel(sourceStacks)
   +resolveFiniteNumber(value)
   +buildHoldingDisplayStack(bucket, key)
+}
+
+class HoldingWeaponAggregateLabelsUi {
+  +resolveAggregatedPurchaseYearLabel(sourceStacks)
+  +resolveAggregatedConditionPercent(sourceStacks)
 }
 
 class HoldingAggregatedStackActions {
@@ -470,8 +486,16 @@ class UnAdmissionPanel {
   +renderPendingAdmissionVotes()
 }
 
-class UnMembershipTimeline {
-  +renderMembershipEvents()
+class UnTimeline {
+  +filterKey
+  +renderUnEvents(unOrganization)
+  +renderCategoryFilters()
+}
+
+class UnTimelineUi {
+  +UN_TIMELINE_FILTERS
+  +buildUnTimeline(unOrganization)
+  +filterUnTimeline(events, filterKey)
 }
 
 class UnBallot {
@@ -506,7 +530,8 @@ class UnResolutionVotesPanel {
 
 class UnResolutionComposer {
   -draft: UnResolutionDraft
-  +selectResolutionType(policy|replacement|repeal)
+  +selectResolutionType(policy|replacement|repeal|war_mandate)
+  +renderWarMandatePreview(draft, mandateWarOptions)
   +renderBasics()
   +renderClauseBoard()
   +renderTransitionTargetPicker()
@@ -518,7 +543,25 @@ class UnResolutionComposer {
 class UnResolutionBasics {
   +renderTitleAndProposer()
   +renderTargetScopeOrTransitionTarget()
+  +renderWarMandateFields()
   +renderDescription()
+}
+
+class UnWarMandateFields {
+  +renderActiveWarSelect(mandateWarOptions)
+  +renderSideSelect(sideAName, sideBName)
+  +renderActiveMandateNote()
+}
+
+class SimulationUnResolutionDraftUi {
+  +createDefaultResolutionDraft()
+  +setResolutionType(draft, resolutionType)
+  +isRuleFreeResolutionType(resolutionType)
+}
+
+class SimulationUnWarMandateUi {
+  +describeWarMandateDraft(draft, mandateWarOptions)
+  +describeWarMandate(warMandate)
 }
 
 class UnClauseGroup {
@@ -548,6 +591,7 @@ class UnConfirmAction {
 
 class UnResolutionSummary {
   +renderTargetScope()
+  +renderWarMandate()
   +renderRuleList()
 }
 
@@ -564,7 +608,7 @@ class UnComplianceTab {
 
 class UnComplianceCard {
   +renderEffectiveRestrictions()
-  +renderEstimatedTaxFromGrossTerritoryIncome()
+  +renderEstimatedTaxFromGrossIncome()
   +renderLimitsAndViolationsWithResolutionTitle()
 }
 
@@ -654,6 +698,7 @@ class SimulationMarketBotPanel {
 }
 
 class SimulationStatesTable {
+  kolona Stanovnistvo; bez kolona Prihod / potez, BDP po stanovniku, Savez i Akcije (REQ-SW-129)
   +renderSortableHeaders()
   +renderStateRows()
   +formatRoundedPoints(value)
@@ -916,14 +961,44 @@ class SimulationTurnRepository {
 }
 
 class SimulationTurnMutationsRepository {
-  +applyTurnStateBudgetMutations(simulationId)
+  +applyTurnStateBudgetMutations(simulationId): Map bruto prihoda po drzavi
+  -applyConfederationTurnContributions(simulationId, contributions)
   +applyTurnDegradationMutations(simulationId, {year, month})
 }
 
 class TerritoryIncomePolicy {
   +TERRITORY_INCOME_PER_UNIT: number = 2
   +resolveGrossTerritoryIncome(territoryCount)
-  +resolvePercentageContribution(grossTerritoryIncome, contributionPercent)
+  +resolvePercentageContribution(grossIncome, contributionPercent)
+  +resolveStateTurnIncomes({states, cityIncomes, memberships}): {incomes, contributions}
+  bruto = 2 x km2 + porez gradova + profit fabrika; konfederacija = primljeni doprinosi
+}
+
+class SimulationStateIncomeRepository {
+  +loadStateTurnIncomes(simulationId): bruto prihod poteza po drzavi + doprinosi clanica (REQ-SW-124)
+  +loadStateEconomySnapshots(simulationId): Map(stateId -> population, turnIncome, gdpPerCapita) (REQ-SW-129)
+}
+class GdpPolicy <<shared/economy>> {
+  +resolveGdpPerCapita(turnIncome, population): prihod po potezu / stanovnici; bez stanovnika null (REQ-SW-129)
+}
+class UseStateEditor <<frontend hook>> {
+  +open(): GET /simulations/:id tek pri otvaranju
+  +submit(draft): validateStateDraft + PATCH drzave -> osvezi stranicu drzave
+  +remove(): DELETE drzave -> /simulations/:id/states
+}
+class StateEditorDialog <<frontend>> {
+  StateEditorModal u rezimu edit (clanice, dug, konverzija u konfederaciju)
+}
+SimulationStatePage --> UseStateEditor
+SimulationStatePage --> StateEditorDialog : dugme "Uredi drzavu" u StateEconomyHeader
+StateEditorDialog --> UseStateEditor
+class StateEconomyStatsCards <<frontend>> {
+  StateEconomyStats: kartice Stanovnistvo / Ekonomija (StateIncomeCard) / Industrija
+  stateEconomyStatsUi.buildIncomeSegments(turnIncomeBreakdown): iznos i udeo izvora prihoda
+}
+StateEconomyStatsCards --> StateGdpUi
+class StateGdpUi <<frontend>> {
+  +formatGdpPerCapita(value): dve decimale EUR ili "-"
 }
 
 class SimulationTurnDegradationRepository {
@@ -1074,7 +1149,7 @@ class SimulationArmyRepository {
 }
 
 class SimulationArmyStructureReadRepository {
-  +findSimulationArmyStructureById(simulationId, armyId)
+  +findSimulationArmyStructureById(simulationId, armyId): ukljucuje unPurchasePolicy drzave vlasnika
   -resolveArmyTotalsFromStacks(stacks)
 }
 
@@ -1090,6 +1165,13 @@ class SimulationArmyStructureGroupConversionRepository {
   -convertHoldingToUnitGroup(simulationId, armyId, groupRow)
   -ensureFullStackDistribution(groupStackRows, units)
 }
+
+class SimulationBattleEngagementConversionRepository {
+  +findActiveGroupEngagement(groupId)
+  +transferEngagementToHoldingUnits(groupId, units): zatvara angazovanje, angazuje nove jedinice (REQ-SW-132)
+}
+SimulationArmyStructureGroupConversionRepository --> SimulationBattleEngagementConversionRepository
+SimulationArmyStructureService --> SimulationBattleEngagementConversionRepository : angazovana jedinica -> holding
 
 class SimulationArmyStructureGroupTree {
   +resolveChildGroupRowsByParent(groupRows)
@@ -1397,8 +1479,15 @@ class SimulationUnResolutionDecisionRepository {
   +finalizeUnResolution(simulationId, resolutionId, outcome, timelineRow)
 }
 
+class SimulationUnWarMandateRepository {
+  +findActiveUnWarMandate(simulationId, warId)
+  +ensureWarMandateCanBeProposed(simulationId, warId, side)
+  +revokeSupersededWarMandates(simulationId, resolutionId, timelineRow)
+  +listUnMandateWarOptions(simulationId)
+}
+
 class SimulationUnResolutionLifecycleRepository {
-  +ensureResolutionCanBeSuperseded(simulationId, resolutionId, transitionResolutionId)
+  +ensureResolutionCanBeSuperseded(simulationId, resolutionId, transitionResolutionId, transitionType)
   +applyAdoptedResolutionEffect(simulationId, resolutionId, timelineRow)
   -ensureNoActiveImfLoan(simulationId, resolutionId)
   -ensureNoOtherPendingTransition(simulationId, resolutionId, transitionResolutionId)
@@ -1447,19 +1536,29 @@ class SimulationUnResolutionRuleRepository {
 }
 
 class SimulationUnComplianceRepository {
-  +buildUnComplianceBoard(simulationId, memberRows)
-  -buildComplianceRow(memberRow, metrics, resolutionRows): grossTerritoryIncome + estimatedTaxAmount
+  +buildUnComplianceBoard(simulationId, memberRows, incomesByState?)
+  -buildComplianceRow(memberRow, metrics, resolutionRows, rulesByResolutionId, incomesByState): grossIncome + estimatedTaxAmount
 }
 
 class SimulationUnPolicyReadRepository {
   +listEnforceableUnResolutionRows(simulationId): policy + adopted + !revoked + hasRules
   +filterResolutionRowsForState(resolutionRows, stateId)
+  +resolveUnMemberPolicyState(simulationId, stateId): isUnMember + policy + limits
   +resolveUnPolicyForMemberState(simulationId, stateId)
   +resolveUnPurchaseRestrictionForState(simulationId, stateId, marketCategory)
 }
 
+class SimulationUnPurchasePolicyRepository {
+  +loadUnPurchasePolicyForState(simulationId, stateId)
+}
+
+class UnPurchasePolicyModel {
+  +buildUnPurchasePolicy({isUnMember, policy, limits}): marketPurchaseBan + blockedCategories + categoryLimits
+  -buildCategoryLimits(limits): najmanji prag po kategoriji + currentValue + remaining + resolutions
+}
+
 class SimulationUnTaxRepository {
-  +applyUnMemberTaxContributions(simulationId)
+  +applyUnMemberTaxContributions(simulationId, incomesByState)
   -resolveTaxAmount(complianceRow)
 }
 
@@ -1751,6 +1850,7 @@ package "Wars and Battles" {
 
   class WarSidesPanel {
     +renderTwoSideColumns()
+    +renderUnMandateNote(side.unMandate)
     +renderParticipantJoinExitDates()
     +renderCategoryLossTable()
   }
@@ -1769,7 +1869,19 @@ package "Wars and Battles" {
   class WarPeacePanel {
     +renderAgreementTypeDateAndCeasefireEnd()
     +renderSignatoriesAndExits()
+    +renderTerritorialPrincipleAndZones()
     +renderClausesAndReparationStatus()
+    +openAgreementMap(agreement)
+  }
+
+  class PeaceAgreementMapDialog {
+    +highlightAnnexReturnAndTransferCells()
+  }
+
+  class PeaceAgreementHistoryUi {
+    +collectAgreementCells(agreement)
+    +hasAgreementMapChanges(agreement)
+    +describeZoneSettlement(zone)
   }
 
   class WarTimelinePanel {
@@ -1786,12 +1898,85 @@ package "Wars and Battles" {
   }
 
   class PeaceAgreementModal {
-    -scope: partial | comprehensive | ceasefire
-    -ceasefireDurationMonths: integer?
-    -clauses: PeaceClauseDraft[]
-    +renderSignatoryAndExitPickers()
-    +renderConsequencePreview(izlasci, bitke, prekid, odredbe)
+    -step: basics | parties | territory | clauses | review
+    +renderStep(step)
+    +advanceOrConfirm()
     +requireInAppConfirmation()
+  }
+
+  class usePeaceAgreementForm {
+    -draft: name, scope, ceasefireDurationMonths, territorialPrinciple
+    -occupationDecisions: ZoneDecision[]
+    -clauses: PeaceClauseDraft[]
+    +projection: zone + drzaoci posle poravnanja
+    +territoryBalance
+    +buildPayload()
+  }
+
+  class PeaceStepNav {
+    +renderFiveStepsWithCompletion()
+  }
+
+  class PeaceBasicsStep
+  class PeacePartiesStep
+
+  class PeaceTerritoryStep {
+    +selectTerritorialPrinciple()
+    +toggleZoneOnMapOrList(zone)
+  }
+
+  class PeaceZoneList {
+    +renderZoneKm2AndDecision()
+  }
+
+  class PeaceTransferMapPicker {
+    -selectionMode: border | cells
+    +placeBorderAnchor(point)
+    +brushAddOrRemoveCells(point, radius)
+  }
+
+  class PeaceTerritoryMap {
+    +renderPoliticalMapWithPeaceOverlays(holders?, officials?)
+    +renderCitiesAndStateLegend()
+  }
+
+  class PeaceTerritoryMapEditor {
+    -view: after | now
+    -tool: zone | return | keep | clear
+    +toggleZoneOrPaintCells(point)
+  }
+
+  class PeaceCityChanges {
+    +renderCitiesChangingOwner()
+  }
+
+  class PeaceTerritoryMapUi {
+    +paintZoneCells(context, decisions, zones, point, radius, mode)
+    +buildChangedOverlay(context, currentHolders, finalHolders)
+    +listCityOwnerChanges(context, cities, currentHolders, finalHolders)
+    +countUnassignedCells(zones)
+  }
+
+  class PeaceTerritoryUi {
+    +buildPeaceMapContext(record)
+    +resolvePeaceOpposition(war, confederationMembers, exitingIds, willEndWar)
+    +projectPeaceTerritory(context, opposition, principle, decisions, settledBattleIds)
+    -settleBattlesOnMap(context, holders, battles, sideByState)
+    +setZoneShare(decisions, zone, share)
+    +toggleZoneDecision(decisions, zone)
+  }
+
+  class PeaceTerritoryBalanceUi {
+    +simulateClauseTransfers(context, holders, officials, clauses, participants)
+    +summarizeTerritoryBalance(projection, clauseMoves, cellKm2)
+    +describeExchange(plan, sideNames, cellKm2)
+  }
+
+  class PeaceTerritorySelectionUi {
+    +applyBrushSelection(context, holders, selection, point)
+    +describeSelectionError(context, selection)
+    +buildPeaceOverlayPaths(context, layers)
+    +resolveClauseCarrierStateId(participants, clause, role)
   }
 
   class PeaceClauseEditor {
@@ -1802,7 +1987,7 @@ package "Wars and Battles" {
 
   class PeaceClauseFields {
     +renderGeneralFields()
-    +renderTerritoryFields(participants, confederationMembers)
+    +renderTerritoryFields(participants, confederationMembers, territoryMap)
     +renderTerritoryRestorationFields()
     +renderReparationFields()
     +renderConfederationWithdrawalFields()
@@ -1817,7 +2002,7 @@ package "Wars and Battles" {
   class PeaceAgreementUiUtils {
     +createEmptyClauseDraft(type)
     +validatePeaceClauseDraft(draft)
-    +normalizePeaceClausePayload(clause)
+    +normalizePeaceClausePayload(clause, toCells)
     +resolveParticipantName(participants, participantId)
     +resolveTerritorialOptions(sides, confederationMembers, participantId)
   }
@@ -1850,6 +2035,8 @@ package "Wars and Battles" {
 
   class PeaceConsequencePreview {
     +renderExitsRemainingAffectedBattlesAndCeasefire()
+    +renderPrincipleAndZoneCount()
+    +renderTerritoryBalanceTable()
     +renderClauseCount()
   }
 
@@ -1871,7 +2058,8 @@ package "Wars and Battles" {
 
   class BattleForceSelectionTree {
     +renderArmyGroupTree()
-    +markEngagedEmptyAndNoGroundUnits()
+    +filterAvailableForces(forces): samo dostupne jedinice/holdinzi (REQ-SW-074)
+    +markNoGroundUnits()
     +toggleSelection(group)
   }
 
@@ -1901,6 +2089,7 @@ package "Wars and Battles" {
     +resolveSideForcesForParticipant(sides, forces, participantId)
     +validateBattleStep(step, draft, context)
     +rejectUnContingentOnBothSides(attackerSummary, defenderSummary)
+    +rejectUnUnitsWithoutMandate(draft, forces)
   }
 
   class BattleWizardConflictUiUtils {
@@ -1910,6 +2099,7 @@ package "Wars and Battles" {
   class BattleParticipantUiUtils {
     +resolveParticipantById(sides, participantId)
     +resolveSideForcesForParticipant(sides, forces, participantId, options)
+    -includeUnForceOnlyForMandateSide(force.mandateSide)
     +resolveUnForcesAvailableForBattleSide(battle, side)
   }
 
@@ -2059,7 +2249,7 @@ package "Wars and Battles" {
   }
 
   class SimulationWarForcesReadRepository {
-    +listWarSideForces(simulationId, activeParticipants, unEntity)
+    +listWarSideForces(simulationId, activeParticipants, unEntityWithMandateSide)
     +buildArmyForceTree(army, groups, summaries, engagements)
   }
 
@@ -2112,12 +2302,24 @@ package "Wars and Battles" {
     +applyConfederationWithdrawal(clause, participants)
   }
 
+  class SimulationWarPeaceZoneRepository {
+    +loadWarSideByState(warId)
+    +settleOccupationZones(context, principle, decisions)
+  }
+
+  class SimulationWarPeaceTerritoryValidation {
+    +normalizeTerritorialPrinciple(value, scope)
+    +normalizeOccupationDecisions(value, scope)
+    +normalizeOptionalMapCells(value)
+  }
+
   class SimulationPeaceTerritoryRepository {
+    +prepareSelectedCells(context, clause, movement)
     +applyTerritoryTransfer(context, clause, sequenceNumber)
     +applyTerritoryRestoration(context, sequenceNumber)
     +resolveTerritorialCarrier(participant, requestedStateId)
     +calculateWarTerritoryDelta(warId, excludedAgreementId)
-    +recordTerritoryMovement(kind, fromState, toState, amount)
+    +recordTerritoryMovement(kind, fromState, toState, amount, cells)
   }
 
   class SimulationWarCeasefireRepository {
@@ -2207,6 +2409,9 @@ package "Wars and Battles" {
     +findUnContingentSide(battleId)
     +ensureSingleUnContingentSide(plans)
     +ensureUnContingentMatchesBattleSide(battleId, side, engagements)
+    +loadUnContingentContext(simulationId, warId)
+    +resolveSideUnContingent(context, warSide, supportParticipant, selectedGroupIds)
+    -ensureNoUnUnitsSelected(simulationId, unStateId, selectedGroupIds)
   }
 
   class SimulationBattleEngagementRepository {
@@ -2240,6 +2445,12 @@ package "Wars and Battles" {
     +settleWarBattles(warId, context)
     +completeWar(warId, context)
   }
+
+  class SimulationAlliedTerritoryRepository {
+    +loadWarSideStateIds(warId, side)
+    +returnAlliedTerritory(simulationId, warId, gainingSide, gainingStateId, cells): km2 vracen saveznicima (REQ-SW-133)
+  }
+  SimulationBattleSettlementRepository --> SimulationAlliedTerritoryRepository
 
   class SimulationBattleRoundWriteRepository {
     +insertBattleRound(battle, roundResult, simulation)
@@ -2351,7 +2562,7 @@ package "Wars and Battles" {
 
   class BattleStrengthComparisonPolicy {
     +buildStrengthComparison(source, points, carriedDamage, battle, stacks)
-    +summarizeDomainStrength(categoryTotals, opponentCategoryTotals)
+    +summarizeDomainStrength(categoryTotals, opponentCategoryTotals): air.hasAirAssets, air.aircraftGroundAttack
     -resolveLeader(attackerValue, defenderValue)
   }
 
@@ -2362,6 +2573,7 @@ package "Wars and Battles" {
 
   class BattleStrengthUiUtils {
     +resolveDomainVerdict(attacker, defender, leader, label)
+    +resolveAirVerdict(air): jednostrana avijacija -> avioni na kopno + PVO protivnika
     +resolveFrontEstimate(shift)
     +formatShare(share)
     +resolveSharePercents(attacker, defender)
@@ -2372,8 +2584,9 @@ package "Wars and Battles" {
   }
 
   class CombatBalancePolicy {
-    +COMBAT_RULESET_VERSION: battle-v3
-    +REBALANCED_RULESET_VERSIONS: battle-v2, battle-v3
+    +COMBAT_RULESET_VERSION: battle-v5
+    +REBALANCED_RULESET_VERSIONS: battle-v2..battle-v5
+    +resolveAircraftAirShare(opponentTotals): HELTH avijacije / HELTH svih ciljeva protivnika
     +isRebalancedRuleset(version): boolean
     +DEFENSE_CURVE_WEIGHT: 4
     +DEFENDER_FORTIFICATION_MULTIPLIER: 1.15
@@ -2467,6 +2680,8 @@ package "Wars and Battles" {
     +name: string
     +description: string
     +scope: partial | comprehensive | ceasefire
+    +territorialPrinciple: uti_possidetis | status_quo_ante?
+    +zoneSettlements: PeaceZoneSettlement[]
     +signedTurnNumber: number
     +ceasefireDurationMonths: number?
     +ceasefireUntilTurnNumber: number?
@@ -2495,6 +2710,32 @@ package "Wars and Battles" {
     +fromStateId / toStateId: number
     +fromStateName / toStateName: string
     +amount: positive integer
+    +mapCells: number[]
+  }
+
+  class PeaceZoneSettlement {
+    +kind: ally_return | occupation
+    +holderStateId / officialStateId: number
+    +holderStateName / officialStateName: string
+    +decision: annex | return
+    +cellCount / amountKm2: integer
+    +mapCells: number[]
+  }
+
+  class PeaceSettlementShared {
+    +collectOccupationZones(holders, officials, includePair)
+    +validateTransferSelection(domain, holders, from, to, locals, reserved)
+  }
+
+  class PeaceTerritorialPlanShared {
+    +buildPeaceTerritorialPlan(domain, holders, officials, sideByState, isStillOpposed, principle, decisions, reserved, unassignedAs)
+    -resolveReturnCounts(zones, principle, decisions)
+    +resolveOverrideShare(decisions, key)
+  }
+
+  class PeaceZoneOrderingShared {
+    +orderLocalsFromOwner(neighbors, holders, locals, ownerStateId)
+    +allocateLargestRemainder(total, weights)
   }
 
   class BattleModel {
@@ -2606,6 +2847,7 @@ ArmyWeaponStackTable --> ArmyWeaponStackRow
 UseArmyCommandCenterHook --> ArmyCommandCenterUiUtils
 UseArmyCommandCenterHook --> ArmyWeaponStackPresentationUiUtils
 UseArmyCommandCenterHook --> HoldingWeaponDetailsUi
+HoldingWeaponDetailsUi --> HoldingWeaponAggregateLabelsUi : godina kupovine i stanje zbirnog reda
 ArmyOrgChartNode --> ArmyCommandCenterUiUtils
 ArmyOrgChartNode --> ArmyGroupNameUiUtils
 UseArmyTreeDragAndDropHook --> ArmyCommandCenterUiUtils
@@ -2625,6 +2867,10 @@ SimulationArmyDetailsView --> ArmyWeaponStackModal
 ArmyWeaponStackModal --> UseArmyWeaponPurchaseDraftHook
 ArmyWeaponStackModal --> ArmyWeaponMarketPicker
 ArmyWeaponStackModal --> ArmyWeaponPurchaseSummary
+ArmyWeaponStackModal --> ArmyUnPurchaseLimitNotice
+ArmyUnPurchaseLimitNotice --> ArmyUnPurchaseLimitUi
+ArmyWeaponMarketPicker --> ArmyUnPurchaseLimitUi
+UseArmyWeaponPurchaseDraftHook --> ArmyUnPurchaseLimitUi
 ArmyWeaponMarketPicker --> ArmyWeaponPurchaseCatalogUi
 ArmyWeaponMarketPicker --> ArmyGroupNameUiUtils
 ArmyWeaponMarketPicker --> ArmyGroupTargetOptions
@@ -2706,7 +2952,8 @@ SimulationUnView --> UnComplianceTab
 SimulationUnView --> UnTreasuryTab
 UnAssemblyTab --> UnMembersTable
 UnAssemblyTab --> UnAdmissionPanel
-UnAssemblyTab --> UnMembershipTimeline
+UnAssemblyTab --> UnTimeline
+UnTimeline --> UnTimelineUi : membershipEvents + membershipRequests + resolutions + imfLoans
 UnAdmissionPanel --> UnBallot
 UnAdmissionPanel --> UnVoteProgress
 UnResolutionsTab --> UnResolutionComposer
@@ -2717,6 +2964,16 @@ UnResolutionVotesPanel --> UnBallot
 UnResolutionVotesPanel --> UnVoteProgress
 UnResolutionVotesPanel --> UnResolutionSummary
 UnResolutionComposer --> UnResolutionBasics
+UnResolutionBasics --> UnWarMandateFields
+UnResolutionComposer --> SimulationUnResolutionDraftUi
+UnResolutionComposer --> SimulationUnWarMandateUi
+UnResolutionSummary --> SimulationUnWarMandateUi
+SimulationUnResolutionRepository --> SimulationUnWarMandateRepository : ensureWarMandateCanBeProposed
+SimulationUnResolutionLifecycleRepository --> SimulationUnWarMandateRepository : revokeSupersededWarMandates
+SimulationUnReadRepository --> SimulationUnWarMandateRepository : mandateWarOptions
+SimulationBattleUnContingentRepository --> SimulationUnWarMandateRepository : findActiveUnWarMandate
+SimulationWarDetailReadRepository --> SimulationUnWarMandateRepository : unMandate
+SimulationUnWarMandateRepository --> Database
 UnResolutionComposer --> UnClauseGroup
 UnResolutionComposer --> UnRuleList
 UnClauseGroup --> UnCategorySelectGrid
@@ -2867,6 +3124,18 @@ SimulationTurnMutationsRepository --> SimulationTurnUnImfLoanMutationsRepository
 SimulationTurnMutationsRepository --> SimulationPeaceReparationTurnRepository
 SimulationTurnMutationsRepository --> SimulationUnTaxRepository
 SimulationTurnMutationsRepository --> TerritoryIncomePolicy
+SimulationTurnMutationsRepository --> SimulationStateIncomeRepository : bruto prihod pre budzetskih mutacija
+SimulationTurnMutationsRepository --> SimulationCitySeedRepository : uskladjivanje gradova pre obracuna prihoda
+SimulationStateIncomeRepository --> TerritoryIncomePolicy
+SimulationStateIncomeRepository --> GdpPolicy
+SimulationReadRepository --> SimulationStateIncomeRepository : population, turnIncome, gdpPerCapita po drzavi
+SimulationStateEconomyService --> GdpPolicy
+SimulationStatisticsService --> GdpPolicy : gdpPerCapita po snimku poteza
+StateEconomyStats --> StateGdpUi
+StatisticsUi --> StateGdpUi
+SimulationStateIncomeRepository --> SimulationCityRepository
+SimulationStateIncomeRepository --> EmploymentPolicy
+SimulationUnComplianceRepository --> SimulationStateIncomeRepository : procena osnovice bez zadatih prihoda
 SimulationUnTaxRepository --> TerritoryIncomePolicy
 SimulationTurnRepository --> SimulationMarketRepository
 SimulationTurnRepository --> SimulationMarketBotMaintenanceRepository
@@ -2908,6 +3177,9 @@ SimulationRepository --> ArmyModel
 SimulationRepository --> MarketWeaponModel
 SimulationTurnRepository --> SimulationRepository
 SimulationArmyStructureReadRepository --> ArmyStructureModel
+SimulationArmyStructureReadRepository --> SimulationUnPurchasePolicyRepository
+SimulationUnPurchasePolicyRepository --> SimulationUnPolicyReadRepository
+SimulationUnPurchasePolicyRepository --> UnPurchasePolicyModel
 SimulationArmyStructureReadRepository --> ArmyWeaponStackModel
 SimulationRepository --> Database
 SimulationTurnRepository --> Database
@@ -3011,6 +3283,38 @@ UseSimulationWarDetailsHook --> SimulationWarsApi
 UseSimulationWarDetailsHook --> SimulationBattlesApi
 WarParticipantsModal --> WarSideEditor
 PeaceAgreementModal --> WarModalShell
+PeaceAgreementModal --> usePeaceAgreementForm
+PeaceAgreementModal --> PeaceStepNav
+PeaceAgreementModal --> PeaceBasicsStep
+PeaceAgreementModal --> PeacePartiesStep
+PeaceAgreementModal --> PeaceTerritoryStep
+PeaceAgreementModal --> PeaceClauseEditor
+PeaceAgreementModal --> PeaceConsequencePreview
+usePeaceAgreementForm --> PeaceTerritoryUi
+usePeaceAgreementForm --> PeaceTerritoryBalanceUi
+PeaceTerritoryUi --> PeaceTerritorialPlanShared
+PeaceTerritorialPlanShared --> PeaceSettlementShared
+PeaceTerritorialPlanShared --> PeaceZoneOrderingShared
+usePeaceAgreementForm --> PeaceTerritorySelectionUi
+PeaceTerritoryStep --> PeaceZoneList
+PeaceTerritoryStep --> PeaceTerritoryMapEditor
+PeaceTerritoryStep --> PeaceCityChanges
+PeaceTerritoryMapEditor --> PeaceTerritoryMap
+PeaceTerritoryMapEditor --> PeaceTerritoryMapUi
+PeaceTerritoryMap --> MapCityLayer
+PeaceClauseFields --> PeaceTransferMapPicker
+PeaceTransferMapPicker --> PeaceTerritoryMap
+PeaceTerritoryMap --> MapPoliticalLayer
+PeaceTerritoryUi --> PeaceSettlementShared
+PeaceTerritorySelectionUi --> PeaceSettlementShared
+WarPeacePanel --> PeaceAgreementMapDialog
+PeaceAgreementMapDialog --> PeaceAgreementHistoryUi
+PeaceAgreementMapDialog --> PeaceTerritoryMap
+SimulationPeaceAgreementRepository --> SimulationWarPeaceZoneRepository : poravnanje zona pre odredbi
+SimulationWarPeaceZoneRepository --> PeaceTerritorialPlanShared
+SimulationPeaceTerritoryRepository --> PeaceSettlementShared : validacija izbora celija
+SimulationWarService --> SimulationWarPeaceTerritoryValidation
+PeaceAgreementModel --> PeaceZoneSettlement
 BattleWizardModal --> WarModalShell
 BattleWizardModal --> BattleWizardSteps
 BattleWizardModal --> BattleWizardTerritoryStep
@@ -3318,7 +3622,7 @@ class SimulationMapBuildRepository {
   +createSimulationMapFromLayout({simulationId, seed, anchors, entries})
 }
 class SimulationMapMutationRepository {
-  +transferMapTerritory({simulationId, fromStateId, toStateId, preferredCells, preferWarChanges, anchor, recognized})
+  +transferMapTerritory({simulationId, fromStateId, toStateId, preferredCells, preferWarChanges, anchor, recognized}): posle upisa syncSimulationCities (REQ-SW-130)
   +finalizeMapWarChanges(simulationId)
 }
 class SimulationBattleMapPlacementRepository {
@@ -3383,7 +3687,13 @@ package "frontend map" {
   class MapLayoutMarkers
   class MapLayoutToolbar
   class MapSvgFrame
-  class MapPoliticalLayer
+  class MapPoliticalLayer {
+    labelObstacles
+  }
+  class MapLabelAvoidance {
+    +buildCityLabelObstacles(markers, unitsPerPixel, showCityLabels)
+    +resolveStateLabelPosition(label, name, fontSize, obstacles)
+  }
   class MapLegend
   class SimulationMapView {
     mode: states | confederations
@@ -3417,6 +3727,8 @@ SimulationMapPage --> SimulationMapView
 SimulationMapPage --> LegacyMapCreator
 LegacyMapCreator --> MapLayoutEditor
 SimulationMapView --> MapPoliticalLayer
+SimulationMapView --> MapLabelAvoidance : zone gradova
+MapPoliticalLayer --> MapLabelAvoidance : polozaj imena drzave
 SimulationMapView --> MapLegend
 BattleWizardModal --> useBattleWizardMap
 useBattleWizardMap --> BattleMapPlacementUi
@@ -3527,6 +3839,13 @@ SimulationArmyRepositoryNaming --> UniqueNames
 SimulationMapPayloadNaming --> UniqueNames
 CityFactoryBuildCard --> SimulationEconomyServiceNaming : suggestedFactoryName
 CreateSimulationCitiesStepNaming --> UniqueNames
+class MigrationPolicy <<shared/economy>> {
+  +MIGRATION_RATE = 0.02 (udeo nezaposlenih koji odlazi)
+  +MIGRATION_MIN_GAP_PERCENT = 5 (p.p. iznad proseka drzave)
+  +allocateStateMigrations(cities[{stateId, population, unemployed}]): [{emigrants, immigrants, net}] (REQ-SW-123)
+}
+MigrationPolicy --> LargestRemainder
+PopulationPolicy ..> MigrationPolicy : posle rodjenja/smrtnosti
 class PopulationPolicy <<shared/economy>> {
   +DEATH_RATE_PER_TURN = 0.006
   +BIRTH_RATE_MIN = 0.003
@@ -3547,20 +3866,26 @@ class InfrastructurePolicy <<shared/economy>> {
 }
 class FactoryPolicy <<shared/economy>> {
   +FACTORY_BUILD_COST = 60000
+  +FACTORY_BUILD_COST_STEP_RATIO = 0.5
   +FACTORY_XP_STEP = 100 (L -> L+1 trazi 100 x L XP)
   +FACTORY_XP_POINT_COST = 300
-  +FACTORY_XP_DECAY_PER_LEVEL = 10
+  +FACTORY_XP_DECAY_RATE = 0.015 (udeo trenutnog XP-a po potezu)
   +FACTORY_BASE_WORKERS = 1500
-  +FACTORY_WORKERS_PER_XP = 15
+  +FACTORY_WORKERS_PER_XP = 7.5
   +FACTORY_PROFIT_PER_WORKER = 1.5
   +MAX_FACTORY_XP_PER_ACTION = 100000
   +resolveFactoryLevelThreshold(level): 50 x L x (L - 1)
   +resolveFactoryLevel(xp): bez gornje granice, najmanje 1
   +resolveFactoryProgress(xp): xpIntoLevel, xpToNextLevel, xpDecay, dropsNextTurn
   +resolveFactoryInvestmentCost(points)
-  +resolveFactoryCapacity(level): 1500 + 15 x prag XP nivoa (1500, 3000, 6000, 10500, ...)
-  +resolveFactoryCapacityGain(level): 1500 x L (srazmerno XP-u sledeceg nivoa)
-  +decayFactoryXp(xp): xp - 10 x L, najmanje 0
+  +resolveFactoryBuildCost(existingFactoryCount): 60000 x (1 + 0.5 x N)
+  +resolveFactoryXpDecay(xp): 1.5% x xp
+  +resolveFactoryCapacity(level): 1500 + 7.5 x prag XP nivoa (1500, 2250, 3750, 6000, 9000, ...)
+  +resolveFactoryCapacityGain(level): 750 x L (srazmerno XP-u sledeceg nivoa)
+  +resolveFactoryProfit(workers): radnici x 1.5 (srazmerno popunjenosti)
+  +resolveFactoryPlannedProfit(level): kapacitet x 1.5
+  +resolveFactoryStaffingPercent(workers, level)
+  +decayFactoryXp(xp): xp x (1 - 0.015), najmanje 0
 }
 class EmploymentPolicy <<shared/economy>> {
   +TAX_PER_UNEMPLOYED = 1
@@ -3584,16 +3909,19 @@ class EconomySchema {
   +ensureEconomySchema(run, all)
   -removeInfrastructureUpperBound(run, all): prepis tabele bez CHECK <= 100
   -ensureFactoryXpColumn(run, all): xp = 50 x L x (L - 1) za stare fabrike
-  simulation_cities(state_id, name, map_cell, is_capital, population, infrastructure >= 0, last_*)
+  simulation_cities(state_id, name, map_cell, is_capital, population, infrastructure >= 0, last_*, last_migration)
   simulation_factories(city_id, name, xp >= 0, level (kopija), last_workers, built_turn; condition se ne koristi)
-  simulation_economy_turns(turn_number, population_before, births, deaths, birth_rate, tax_income, factory_income)
+  simulation_economy_turns(turn_number, population_before, births, deaths, birth_rate, tax_income, factory_income, migrants)
+  -ensureColumn(...): last_migration i migrants za stare baze
   simulation_states.cities_seeded
 }
 class SimulationCityModel {
   +mapCityRow(row)
   +mapFactoryRow(row): nivo izveden iz xp
   +groupFactoriesByCity(factories)
-  +presentCity(city, factories): factoryLevelTotal, factoryXpDecay
+  +presentCity(city, factories): factoryLevelTotal, factoryXpDecay, plannedFactoryIncome, lastMigration
+  +presentCity(...).lastChange = rodjeni - umrli + neto migracija (tabele gradova i stranica drzave)
+  -presentFactory(): staffingPercent, plannedProfit, profit
   +flattenCityFactories(cities): fabrike sa gradom i drzavom
   +presentCityCosts(city)
   +presentFactoryLimits()
@@ -3613,10 +3941,40 @@ class SimulationCitySeedRepository {
   +seedStateCities(simulationId, map, stateEntries)
   +syncSimulationCities(simulationId)
   +syncSimulationCitiesInTransaction(simulationId)
-  -reassignCitiesToOfficialHolders(simulationId, map)
-  -ensureStateCapitals(simulationId)
+  -reassignCitiesToControllingStates(simulationId, map): grad prati holders + front aktivnih bitaka (okupacija, REQ-SW-130)
   -seedMissingStateCities(simulationId, map)
 }
+class SimulationStateCapitalRepository {
+  +ensureStateCapitals(simulationId, map): drzava bez glavnog grada -> najveci neokupirani grad (REQ-SW-130)
+  +ensureCityCanBeCapital(simulationId, city): 409 city_occupied
+}
+class SimulationCityOccupationModel {
+  +isCityOccupied(map, city): officials celije != vlasnik grada (holder)
+  +resolveCityOccupation(map, city): {isOccupied, officialStateId}
+}
+class OccupationPolicy <<shared/economy>> {
+  +OCCUPIED_CITY_INCOME_PENALTY = 0.7
+  +resolveOccupiedCityIncome(income, isOccupied): porez i profit x 0.3 + occupationPenalty
+}
+SimulationStateCapitalRepository --> SimulationCityOccupationModel
+class BattleProgress <<shared/map>> {
+  +applyBattleProgress(map, battles): holders pomereni za napredak fronta aktivnih bitaka
+}
+SimulationCitySeedRepository --> BattleProgress
+SimulationMapView --> BattleProgress : buildSimulationMapModel
+SimulationBattleTurnRepository ..> SimulationCitySeedRepository : syncSimulationCities posle runde
+SimulationBattleSettlementRepository ..> SimulationCitySeedRepository : syncSimulationCities posle settleBattle
+SimulationMapMutationRepository ..> SimulationCitySeedRepository : syncSimulationCities u finalizeMapWarChanges
+SimulationStateIncomeRepository --> SimulationCityOccupationModel
+SimulationStateIncomeRepository --> OccupationPolicy
+SimulationEconomyTurnRepository --> SimulationCityOccupationModel
+SimulationEconomyTurnRepository --> OccupationPolicy : umanjen porez/profit okupiranog grada u budzet
+SimulationEconomyService --> SimulationCityOccupationModel : isOccupied, occupiedFromStateName
+SimulationCityModel --> OccupationPolicy : presentCity(city, factories, occupation)
+SimulationCitySeedRepository --> SimulationStateCapitalRepository
+SimulationMapMutationRepository --> SimulationCitySeedRepository : syncSimulationCities posle prenosa celija
+SimulationCityActionService --> SimulationStateCapitalRepository : ensureCityCanBeCapital
+SimulationStateActionService --> SimulationStateCapitalRepository : ensureCityCanBeCapital
 class SimulationEconomyTurnRepository {
   +applyTurnEconomyMutations(simulationId, turnNumber)
   -resolveCityTurnResults(cities, factoriesByCity, simulationId, turnNumber)
@@ -3639,6 +3997,7 @@ class SimulationStateEconomyService {
 class SimulationStateActionService {
   +investStateInfrastructure(simulationId, stateId, {points})
   +investStateFactories(simulationId, stateId, {points}): isti XP svakoj fabrici
+  +changeStateCapital(simulationId, stateId, {cityId}): 409 city_not_in_state / city_already_capital (REQ-SW-128)
   -runStateAction: samo drzava sa gradovima, jedno atomsko umanjenje budzeta
 }
 class SimulationFactoryService {
@@ -3676,9 +4035,20 @@ class SimulationCityActionService {
   +investCityInfrastructure(simulationId, cityId, payload)
   +buildCityFactory(simulationId, cityId, payload)
   +investCityFactory(simulationId, cityId, factoryId, {points}): kupovina XP
+  +setSimulationCityAsCapital(simulationId, cityId): 409 city_already_capital (REQ-SW-128)
 }
+class SimulationCityRepositoryCapital <<backend>> {
+  +setStateCapitalCity(stateId, cityId): jedan UPDATE, tacno jedan glavni grad drzave
+}
+class StateCapitalPicker <<frontend>> {
+  izbor grada drzave + "Promeni glavni grad" (canManage, vise od jednog grada)
+}
+SimulationCityActionService --> SimulationCityRepositoryCapital
+SimulationStateActionService --> SimulationCityRepositoryCapital
+SimulationStatePage --> StateCapitalPicker
 class SimulationEconomyController {
   +getSimulationEconomy / getSimulationFactories / getSimulationCity / renameCity
+  +setCityAsCapital / setStateCapital (REQ-SW-128)
   +investInCityInfrastructure / createCityFactory / investInFactory
   +getSimulationStateEconomy / investInStateInfrastructure / investInStateFactories
 }
@@ -3717,7 +4087,7 @@ class UseEconomyRecord <<hook>> {
 SimulationCitiesPage --> SimulationCitiesTable
 SimulationStatePage --> SimulationCitiesTable
 SimulationStatePage --> UseEconomyRecord : useSimulationStateEconomy
-SimulationStatesTable ..> SimulationStatePage : klik na red (dugme Uredi -> modal)
+SimulationStatesTable ..> SimulationStatePage : klik na red
 class SimulationCityPage {
   CityHeader (putanja, budzet drzave), CityStatsGrid
   CityInfrastructurePanel (brzi izbor poena, pregled)
@@ -3773,6 +4143,12 @@ SimulationEconomyTurnRepository --> PopulationPolicy
 SimulationEconomyTurnRepository --> EmploymentPolicy
 SimulationEconomyTurnRepository --> InfrastructurePolicy
 SimulationEconomyTurnRepository --> FactoryPolicy
+SimulationEconomyTurnRepository --> MigrationPolicy : migracije unutar drzave
+class OccupationMigrationPolicy <<shared/economy>> {
+  +OCCUPATION_EXODUS_RATE = 0.02
+  +allocateOccupationExodus(cities): 2% okupiranog grada -> gradovi maticne drzave (REQ-SW-131)
+}
+SimulationEconomyTurnRepository --> OccupationMigrationPolicy : iseljavanje iz okupiranih gradova
 SimulationTurnRepository --> SimulationEconomyTurnRepository : posle applyTurnStateBudgetMutations
 SimulationRepository --> SimulationCitySeedRepository : cityNames + cityCells iz map payload-a
 SimulationMapService --> SimulationCitySeedRepository : gradovi u GET /map
@@ -3799,8 +4175,8 @@ SimulationCityPage --> FactoryPolicy
 
 ' ===== Statistika kroz vreme (REQ-003/007, REQ-SW-120..121) =====
 class StatisticsSchema {
-  +ensureStatisticsSchema(run)
-  simulation_state_turn_stats(state_id, turn_number, year, month, territory, population, budget, army_points, category_stats JSON)
+  +ensureStatisticsSchema(run, all)
+  simulation_state_turn_stats(state_id, turn_number, year, month, territory, population, budget, income, army_points, category_stats JSON)
   simulation_army_turn_stats(army_id, turn_number, year, month, points, category_stats JSON)
 }
 class SimulationStatisticsModel {
@@ -3810,6 +4186,7 @@ class SimulationStatisticsModel {
 }
 class SimulationStatisticsRepository {
   +recordTurnSnapshot(simulationId): INSERT OR REPLACE zavrsnog stanja trenutnog poteza (pre obracuna)
+  +recordTurnIncome(simulationId, turnNumber, incomesByState): bruto prihod u snimak zavrsenog poteza
   +listStateTurnStats(simulationId, beforeTurn): samo zavrseni potezi
   +listArmyTurnStats(simulationId, beforeTurn): samo zavrseni potezi
   +findSimulationTurn(simulationId)
@@ -3824,7 +4201,7 @@ class SimulationStatisticsPage {
   EconomyTabs (?tab= states | armies)
 }
 class StatisticsStatesPanel {
-  pokazatelj (teritorija/stanovnistvo/poeni/budzet), izbor drzava, kategorije drzave
+  pokazatelj (teritorija/stanovnistvo/poeni/prihod po potezu), izbor drzava, kategorije drzave
 }
 class StatisticsArmiesPanel {
   izbor vojski, ukupni poeni, kategorije vojske
@@ -3840,14 +4217,14 @@ class StatisticsSummaryTable {
   sada, od prethodnog poteza, od prvog snimka
 }
 class StatisticsUi {
-  +STATE_METRICS / CATEGORY_MODES
+  +STATE_METRICS / CATEGORY_MODES (+ gdpPerCapita, REQ-SW-129)
   +seriesValues / categoryLines / summarizeValues / formatTurnLabel
 }
 SimulationStatisticsRepository --> SimulationStatisticsModel
 SimulationStatisticsRepository ..> StatisticsSchema
 SimulationStatisticsService --> SimulationStatisticsRepository
 SimulationStatisticsController --> SimulationStatisticsService
-SimulationTurnRepository --> SimulationStatisticsRepository : snimak pre obracuna poteza
+SimulationTurnRepository --> SimulationStatisticsRepository : snimak pre obracuna poteza + prihod poteza posle obracuna
 SimulationStatisticsPage --> StatisticsStatesPanel
 SimulationStatisticsPage --> StatisticsArmiesPanel
 StatisticsStatesPanel --> StatisticsLineChart
@@ -3860,5 +4237,156 @@ StatisticsArmiesPanel --> StatisticsSeriesPicker
 StatisticsArmiesPanel --> StatisticsSummaryTable
 StatisticsCategoryChart --> StatisticsLineChart
 StatisticsStatesPanel --> StatisticsUi
+
+' ===== Odredbe mira sa parametrima i obaveze (REQ-SW-141..147) =====
+class PeaceClauseCatalog <<shared>> {
+  +PEACE_CLAUSE_TYPES / LEGACY_PEACE_CLAUSE_TYPES / PEACE_OBLIGATION_TYPES
+  +PEACE_WEAPON_CATEGORIES / PEACE_CLAUSE_LIMITS
+  +isValidObligationMonths(months) / isIntegerInRange(value, limits)
+  +resolveObligationEnd(simulation, months): {turnNumber, year, month}
+  +isObligationActive(obligation, turnNumber)
+  +resolveDisarmamentRemoval(stacks, percent): {total, removed, stacks}
+  +resolveTributeAmount(grossIncome, percent)
+}
+class SimulationWarPeaceClauseValidation {
+  +EXTENDED_CLAUSE_NORMALIZERS: lump_sum_payment | income_tribute | disarmament | arms_limitation | non_aggression | demilitarized_zone
+}
+class SimulationWarPeaceObligationClauseRepository {
+  +OBLIGATION_CLAUSE_HANDLERS[type](context, clause, sequenceNumber)
+  -insertObligation(context, clauseId, type, values, until)
+}
+class SimulationPeaceObligationRepository {
+  +listActiveObligations(simulationId, type, turnNumber?)
+  +ensureNoNonAggressionConflict(simulationId, firstStateIds, secondStateIds, actionLabel)
+  +resolvePeaceArmsLimit(simulationId, stateId, category)
+  +ensurePeaceArmsLimitAllowsPurchase(simulationId, stateId, category, quantity)
+  +listActiveDemilitarizedZones(simulationId)
+  +applyPeaceTributes(simulationId, incomesByState)
+}
+class PeaceObligationSchema {
+  +peaceClauseTableSql(tableName)
+  +ensurePeaceObligationSchema(run, all)
+  -removePeaceClauseTypeChecks(run, all)
+}
+class PeaceClauseDraftUi {
+  +clauseTypeOptions {value, group, label, effect}
+  +createEmptyClauseDraft(type) / validatePeaceClauseDraft / normalizePeaceClausePayload
+  +clauseParticipantIds(clause) / durationOptions / weaponCategoryOptions
+}
+class PeaceClauseTextUi {
+  +resolveClauseText(clause, participants, confederationMembers)
+}
+class PeaceClauseFields {
+  FIELDS_BY_TYPE: Territory | DMZ | Reparation | LumpSum | Tribute | Disarmament | ArmsLimitation | NonAggression | Confederation
+}
+class PeaceZoneCellPicker
+class PeaceMapToolbar
+class UseMapBrushStroke <<hook>> {
+  +paint {onStrokeStart, onStrokeMove, onStrokeEnd, onHover}
+  +hoverLocals / canUndo / undo() / recordChange(value)
+}
+class PeaceMapBrushUi {
+  +BRUSH_OPTIONS / brushLocalsAt / brushOutlinePolygons / isTypingTarget
+}
+SimulationWarPeaceClauseValidation --> PeaceClauseCatalog
+SimulationWarPeaceObligationClauseRepository --> PeaceClauseCatalog
+SimulationWarPeaceObligationClauseRepository ..> PeaceObligationSchema
+SimulationPeaceObligationRepository --> PeaceClauseCatalog
+SimulationTurnMutationsRepository --> SimulationPeaceObligationRepository : applyPeaceTributes
+SimulationArmyStructureWeaponPurchaseRepository --> SimulationPeaceObligationRepository : ogranicenje kupovine
+SimulationWarRepository --> SimulationPeaceObligationRepository : pakt pri objavi rata
+SimulationWarParticipantRepository --> SimulationPeaceObligationRepository : pakt pri ulasku u rat
+SimulationBattleRepository --> SimulationPeaceObligationRepository : pakt pri bitci
+SimulationBattleMapPlacementRepository --> SimulationPeaceObligationRepository : DMZ kao rezervisane celije
+SimulationMapService --> SimulationPeaceObligationRepository : demilitarizedZones u GET /map
+PeaceClauseDraftUi --> PeaceClauseCatalog
+PeaceClauseFields --> PeaceZoneCellPicker
+PeaceZoneCellPicker --> UseMapBrushStroke
+PeaceTransferMapPicker --> UseMapBrushStroke
+PeaceTerritoryMapEditor --> UseMapBrushStroke
+UseMapBrushStroke --> PeaceMapBrushUi
+PeaceTerritoryMapEditor --> PeaceMapToolbar
+PeaceTransferMapPicker --> PeaceMapToolbar
+
+' ===== Mere UN rezolucija i prodaja naoruzanja (REQ-SW-148..153) =====
+class UnMeasureCatalog <<shared>> {
+  UN_MEASURE_TYPES: war_entry | economic_aid | war_neutrality | arms_trade_embargo | financial_sanctions
+  UN_MEASURE_LIMITS
+  +isUnMeasureType() / isUnWarMeasureType()
+  +resolveAidInstallment(amountPerState, installmentCount, paidInstallments)
+}
+class SimulationUnMeasureValidation {
+  +normalizeUnMeasurePayload(payload, title, description, proposerStateId)
+}
+class SimulationUnMeasureRepository {
+  +ensureUnMeasureCanBeProposed(simulationId, measure): stateNames
+  +insertUnResolutionMeasure() / updateUnMeasureResult()
+  +listActiveUnMeasures(simulationId, type) / mapUnMeasuresByResolutionId()
+  +findMeasureByResolutionId()
+}
+class SimulationUnMeasureEnforcementRepository {
+  +ensureNoUnWarEntryBan(simulationId, warId, stateIds)
+  +ensureNoUnArmsTradeEmbargo(simulationId, stateIds, label)
+  +ensureNoUnFinancialSanctions(simulationId, stateIds)
+  +applyUnEconomicAid(simulationId)
+}
+class SimulationUnWarEntryRepository {
+  +applyUnWarEntryObligation(simulationId, resolutionId)
+}
+class UnMeasureSchema {
+  simulation_un_resolution_measures
+}
+class SimulationUnMeasureUi {
+  +unMeasureTypeOptions / createEmptyMeasureDraft / validateMeasureDraft
+  +buildMeasurePayload / describeUnMeasure / describeUnMeasureDraft
+}
+class UnMeasureFields
+class WeaponSalePolicy <<shared>> {
+  THIRD_PARTY_SALE_FACTOR_PERCENT = 80
+  STATE_SALE_FACTOR_MIN_PERCENT = 80 / MAX = 110
+  +isValidStateSaleFactor() / resolveWeaponSaleQuote(marketUnitPrice, quantity, factor)
+}
+class SimulationArmyWeaponSaleValidation {
+  +normalizeWeaponSalePayload(payload)
+}
+class SimulationArmyWeaponSaleService {
+  +sellSimulationArmyWeaponStackRecord(simulationId, armyId, stackId, payload)
+}
+class SimulationArmyWeaponSaleRepository {
+  +sellSimulationArmyWeaponStack(simulationId, armyId, stackId, payload)
+  -sellToThirdParty() / sellToState() / ensureStackNotInBattle()
+}
+class ArmyWeaponSaleUi {
+  +disposalModeOptions / resolveSaleQuote / validateSaleDraft
+}
+class ArmyWeaponRetireModal
+class ArmyWeaponSaleFields
+class SimulationArmyModals
+
+SimulationUnResolutionValidation --> SimulationUnMeasureValidation
+SimulationUnMeasureValidation --> UnMeasureCatalog
+SimulationUnResolutionCreateRepository --> SimulationUnMeasureRepository
+SimulationUnResolutionLifecycleRepository --> SimulationUnWarEntryRepository : posle usvajanja
+SimulationUnResolutionReadRepository --> SimulationUnMeasureRepository : measure + isEnforced
+SimulationUnMeasureRepository ..> UnMeasureSchema
+SimulationUnWarEntryRepository --> SimulationWarParticipantRepository : insertWarParticipant
+SimulationUnWarEntryRepository --> SimulationPeaceObligationRepository
+SimulationUnMeasureEnforcementRepository --> SimulationUnMeasureRepository
+SimulationUnMeasureEnforcementRepository --> UnMeasureCatalog
+SimulationWarParticipantRepository --> SimulationUnMeasureEnforcementRepository : zabrana ulaska
+SimulationTurnMutationsRepository --> SimulationUnMeasureEnforcementRepository : applyUnEconomicAid
+SimulationStateBudgetTransferRepository --> SimulationUnMeasureEnforcementRepository : sankcije
+UnMeasureFields --> SimulationUnMeasureUi
+SimulationUnMeasureUi --> UnMeasureCatalog
+SimulationArmyWeaponSaleService --> SimulationArmyWeaponSaleValidation
+SimulationArmyWeaponSaleService --> SimulationArmyWeaponSaleRepository
+SimulationArmyWeaponSaleValidation --> WeaponSalePolicy
+SimulationArmyWeaponSaleRepository --> WeaponSalePolicy
+SimulationArmyWeaponSaleRepository --> SimulationUnMeasureEnforcementRepository : embargo
+SimulationArmyWeaponSaleRepository --> SimulationPeaceObligationRepository : ogranicenje kupca
+SimulationArmyModals --> ArmyWeaponRetireModal
+ArmyWeaponRetireModal --> ArmyWeaponSaleFields
+ArmyWeaponRetireModal --> ArmyWeaponSaleUi
+ArmyWeaponSaleUi --> WeaponSalePolicy
 
 @enduml

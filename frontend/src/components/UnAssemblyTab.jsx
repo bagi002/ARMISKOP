@@ -1,6 +1,6 @@
 import UnAdmissionPanel from './UnAdmissionPanel';
 import UnMembersTable from './UnMembersTable';
-import UnMembershipTimeline from './UnMembershipTimeline';
+import UnTimeline from './UnTimeline';
 
 function UnAssemblyTab({ unOrganization, complianceByStateId, isBusy, actions }) {
   const memberStates = unOrganization.memberStates;
@@ -35,7 +35,7 @@ function UnAssemblyTab({ unOrganization, complianceByStateId, isBusy, actions })
         onCloseMembershipVote={actions.closeMembershipVote}
       />
 
-      <UnMembershipTimeline events={unOrganization.membershipEvents} />
+      <UnTimeline unOrganization={unOrganization} />
     </div>
   );
 }

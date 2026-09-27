@@ -1,12 +1,20 @@
 import { Link, useParams, useSearchParams } from 'react-router-dom';
-import { investInStateFactories, investInStateInfrastructure } from '../api/simulationEconomyApi';
+import {
+  changeStateCapital,
+  fetchSimulationStateEconomy,
+  investInStateFactories,
+  investInStateInfrastructure
+} from '../api/simulationEconomyApi';
 import useSimulationStateEconomy from '../hooks/useSimulationStateEconomy';
+import useStateEditor from '../hooks/useStateEditor';
 import SimulationSidebar from '../components/SimulationSidebar';
 import SimulationCitiesTable from '../components/SimulationCitiesTable';
 import SimulationFactoriesTable from '../components/SimulationFactoriesTable';
 import EconomyTabs from '../components/EconomyTabs';
 import StateArmyPanel from '../components/StateArmyPanel';
 import StateBulkActionsPanel from '../components/StateBulkActionsPanel';
+import StateCapitalPicker from '../components/StateCapitalPicker';
+import StateEditorDialog from '../components/StateEditorDialog';
 import StateEconomyHeader from '../components/StateEconomyHeader';
 import StateEconomyStats from '../components/StateEconomyStats';
 import { formatEur, formatXp } from '../utils/cityEconomyUi';
@@ -15,6 +23,11 @@ function SimulationStatePage() {
   const { simulationId, stateId } = useParams();
   const [searchParams, setSearchParams] = useSearchParams();
   const { record, loadError, actionError, notice, busyAction, runAction } = useSimulationStateEconomy(simulationId, stateId);
+  const editor = useStateEditor(simulationId, stateId, () => runAction(
+    'edit',
+    () => fetchSimulationStateEconomy(simulationId, stateId),
+    'Izmene drzave su sacuvane.'
+  ));
 
   if (loadError) {
     return (
@@ -46,7 +59,14 @@ function SimulationStatePage() {
     <div className="simulation-home-layout">
       <SimulationSidebar mode="simulation" simulationId={simulationId} activeItem="states" />
       <div className="simulation-main-content city-page">
-        <StateEconomyHeader simulationId={simulationId} simulationName={simulation.name} state={state} />
+        <StateEconomyHeader
+          simulationId={simulationId}
+          simulationName={simulation.name}
+          state={state}
+          onEdit={editor.open}
+          isOpeningEditor={editor.isOpening}
+        />
+        {editor.openError ? <p className="form-message error city-page-message">{editor.openError}</p> : null}
         {actionError ? <p className="form-message error city-page-message">{actionError}</p> : null}
         {notice ? <p className="form-message success city-page-message" role="status">{notice}</p> : null}
         <StateEconomyStats simulationId={simulationId} state={state} />
@@ -54,6 +74,17 @@ function SimulationStatePage() {
         {activeTab === 'cities' ? (
           <section className="panel-card economy-card">
             <p className="muted-text economy-tab-hint">Klik na grad otvara upravljanje: ime, infrastruktura i fabrike.</p>
+            {state.canManage && cities.length > 1 ? (
+              <StateCapitalPicker
+                cities={cities}
+                isBusy={busyAction === 'capital'}
+                onChange={(city) => runAction(
+                  'capital',
+                  () => changeStateCapital(simulationId, stateId, city.id),
+                  `${city.name} je novi glavni grad.`
+                )}
+              />
+            ) : null}
             <SimulationCitiesTable
               simulationId={simulationId}
               cities={cities}
@@ -104,6 +135,7 @@ function SimulationStatePage() {
           />
         ) : null}
       </div>
+      <StateEditorDialog simulationId={simulationId} editor={editor} />
     </div>
   );
 }

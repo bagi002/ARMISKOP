@@ -1,6 +1,7 @@
 import { all } from '../config/database.js';
 import { computeBattleAreas, resolveTransferCellCount, selectTransferLocals } from '../../../shared/map/index.js';
 import { countCellsByState, createMapDomain, toCells, toLocals } from '../models/simulationMapModel.js';
+import { syncSimulationCities } from './simulationCitySeedRepository.js';
 import { findSimulationMap, saveMapOwnership } from './simulationMapRepository.js';
 
 async function loadStateTerritories(stateIds) {
@@ -9,8 +10,10 @@ async function loadStateTerritories(stateIds) {
   return new Map(rows.map((row) => [Number(row.id), Number(row.territories)]));
 }
 
-// Prenos celija posle vec upisane promene km2: broj celija prati nove km2 obe
-// drzave. `recognized` odmah priznaje promenu (mirovni sporazum).
+// Prenos celija posle vec upisane promene km2. Sa exactKm2 prelazi round(km2 / celija)
+// celija (isto kao prikaz napretka fronta i procena mira, REQ-SW-139); bez njega broj
+// prati nove km2 obe drzave. `recognized` odmah priznaje promenu (mirovni sporazum).
+// Gradove uskladjuje pozivalac (settleBattle / finalizeMapWarChanges).
 function resolvePreferredLocals(domain, map, { fromStateId, toStateId, preferredCells, preferWarChanges, anchor, count }) {
   if (preferWarChanges) {
     return map.holders.map((holder, local) => (holder === fromStateId && map.officials[local] === toStateId ? local : -1))
@@ -34,20 +37,22 @@ function resolvePreferredLocals(domain, map, { fromStateId, toStateId, preferred
 
 async function transferMapTerritory({
   simulationId, fromStateId, toStateId, preferredCells = [], preferWarChanges = false, anchor = null,
-  recognized = false, map: loadedMap = null
+  recognized = false, map: loadedMap = null, exactKm2 = null
 }) {
   const map = loadedMap ?? await findSimulationMap(simulationId);
   if (!map || fromStateId === null || toStateId === null || fromStateId === toStateId) return [];
 
   const territories = await loadStateTerritories([fromStateId, toStateId]);
   const counts = countCellsByState(map.holders);
-  const count = resolveTransferCellCount({
-    fromCells: counts.get(fromStateId) ?? 0,
-    fromKm2: territories.get(fromStateId) ?? 0,
-    toCells: counts.get(toStateId) ?? 0,
-    toKm2: territories.get(toStateId) ?? 0,
-    cellKm2: map.cellKm2
-  });
+  const count = exactKm2 !== null
+    ? Math.min(counts.get(fromStateId) ?? 0, Math.round(Number(exactKm2) / map.cellKm2))
+    : resolveTransferCellCount({
+      fromCells: counts.get(fromStateId) ?? 0,
+      fromKm2: territories.get(fromStateId) ?? 0,
+      toCells: counts.get(toStateId) ?? 0,
+      toKm2: territories.get(toStateId) ?? 0,
+      cellKm2: map.cellKm2
+    });
   if (count === 0) return [];
 
   const domain = createMapDomain(map);
@@ -97,7 +102,7 @@ async function loadActiveOpposingPairs(simulationId) {
 }
 
 // Srafura nestaje kada drzave vise nisu aktivni protivnici: stanje na terenu
-// postaje zvanicno.
+// postaje zvanicno, a okupirani gradovi postaju punopravno vlasnistvo (REQ-SW-130).
 async function finalizeMapWarChanges(simulationId) {
   const map = await findSimulationMap(simulationId);
   if (!map) return 0;
@@ -112,6 +117,7 @@ async function finalizeMapWarChanges(simulationId) {
   });
 
   if (changed > 0) await saveMapOwnership(map);
+  await syncSimulationCities(simulationId);
   return changed;
 }
 

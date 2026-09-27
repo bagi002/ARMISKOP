@@ -1,12 +1,13 @@
 import { formatPoints } from '../utils/simulationWarsUi';
 
+const releaseLabels = {
+  voluntary_withdrawal: 'Povucena iz borbe',
+  peace_agreement: 'Oslobodjena mirovnim sporazumom',
+  converted_to_holding: 'Pretvorena u holding: borbu nastavljaju njene jedinice'
+};
+
 function EngagementBlock({ engagement }) {
-  const releaseLabel =
-    engagement.releaseReason === 'voluntary_withdrawal'
-      ? 'Povucena iz borbe'
-      : engagement.releaseReason === 'peace_agreement'
-        ? 'Oslobodjena mirovnim sporazumom'
-        : 'Oslobodjena po zavrsetku bitke';
+  const releaseLabel = releaseLabels[engagement.releaseReason] ?? 'Oslobodjena po zavrsetku bitke';
 
   return (
     <li className={`battle-engagement ${engagement.status === 'released' ? 'released' : ''}`}>

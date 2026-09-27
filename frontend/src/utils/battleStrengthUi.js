@@ -1,4 +1,5 @@
 const sideLabels = { attacker: 'Napad', defender: 'Odbrana' };
+const sideGenitives = { attacker: 'napada', defender: 'odbrane' };
 
 function formatShare(share) {
   return `${Math.round(Number(share) * 100)}%`;
@@ -29,6 +30,30 @@ function resolveDomainVerdict(attackerValue, defenderValue, leader, domainLabel)
   return ratio
     ? `${sideLabels[leader]} nadjacava ${domainLabel} ${ratio}.`
     : `Samo ${sideLabels[leader].toLowerCase()} ima snage ${domainLabel}.`;
+}
+
+function describeOneSidedAir(airSide, groundSide, hasAntiAir) {
+  const counter = hasAntiAir
+    ? `PVO ${sideGenitives[groundSide]} gađa avione ${sideGenitives[airSide]}`
+    : `${sideLabels[groundSide].toLowerCase()} nema čime da ih gađa`;
+  return `${sideLabels[groundSide]} nema avione ni helikoptere, pa ${sideLabels[airSide].toLowerCase()} nema vazdušne ciljeve: `
+    + `avioni ${sideGenitives[airSide]} ceo ATK usmeravaju na kopno, a ${counter}.`;
+}
+
+// Fond vazduha je steta nanesena protivnickim avionima i helikopterima, pa strana bez vazdusnih
+// ciljeva ima fond 0 iako ima avione; presuda to objasnjava umesto "samo druga strana ima snage".
+function resolveAirVerdict(air) {
+  const attackerHasAir = air.attacker.hasAirAssets;
+  const defenderHasAir = air.defender.hasAirAssets;
+  if (attackerHasAir === undefined || defenderHasAir === undefined || (attackerHasAir && defenderHasAir)) {
+    return resolveDomainVerdict(air.attacker.fund, air.defender.fund, air.leader, 'u vazduhu');
+  }
+  if (!attackerHasAir && !defenderHasAir) {
+    return 'Nijedna strana nema avione ni helikoptere: nema vazdušne borbe.';
+  }
+  return attackerHasAir
+    ? describeOneSidedAir('attacker', 'defender', air.defender.fund > 0)
+    : describeOneSidedAir('defender', 'attacker', air.attacker.fund > 0);
 }
 
 function resolveFrontEstimate(estimatedFrontShift) {
@@ -81,7 +106,8 @@ function formatShareRatio(shares) {
 const rebalancedRulesetLabels = {
   'battle-v2': 'Rebalansirani obračun (tempo v2)',
   'battle-v3': 'Rebalansirani obračun (bez srece)',
-  'battle-v4': 'Rebalansirani obračun sa srecom'
+  'battle-v4': 'Rebalansirani obračun sa srecom',
+  'battle-v5': 'Rebalansirani obračun, avioni srazmerno ciljevima'
 };
 
 function formatFortuneFactor(factor) {
@@ -110,6 +136,7 @@ export {
   resolveRulesetLabel,
   formatShare,
   formatShareRatio,
+  resolveAirVerdict,
   resolveDomainVerdict,
   resolveFrontEstimate,
   resolveSharePercents

@@ -1,9 +1,9 @@
 import {
-  FACTORY_BUILD_COST,
   MAX_FACTORY_XP_PER_ACTION,
   MAX_INFRASTRUCTURE_POINTS_PER_ACTION,
   isNameTaken,
   pickDefaultFactoryName,
+  resolveFactoryBuildCost,
   resolveFactoryInvestmentCost,
   resolveInfrastructureInvestmentCost
 } from '../../../shared/economy/index.js';
@@ -15,10 +15,12 @@ import {
   listCityFactories,
   listSimulationCityNames,
   listSimulationFactoryNames,
+  setStateCapitalCity,
   updateCityInfrastructure,
   updateCityName,
   updateFactoryXp
 } from '../repositories/simulationCityRepository.js';
+import { ensureCityCanBeCapital } from '../repositories/simulationStateCapitalRepository.js';
 import { withTransaction } from '../repositories/simulationWarWriteHelpers.js';
 import { buildCityRecord, loadCityOrThrow, loadEconomySimulation } from './simulationEconomyService.js';
 import { conflictError, notFoundError } from './warErrors.js';
@@ -60,6 +62,16 @@ function renameSimulationCity(simulationId, cityId, payload) {
   });
 }
 
+function setSimulationCityAsCapital(simulationId, cityId) {
+  return runCityAction(simulationId, cityId, async (simulation, city) => {
+    if (city.isCapital) {
+      throw conflictError(`${city.name} je vec glavni grad drzave ${city.stateName}.`, 'city_already_capital');
+    }
+    await ensureCityCanBeCapital(simulation.id, city);
+    await setStateCapitalCity(city.stateId, city.id);
+  });
+}
+
 function investCityInfrastructure(simulationId, cityId, payload) {
   return runCityAction(simulationId, cityId, async (_simulation, city) => {
     const points = normalizeInfrastructurePoints(payload, MAX_INFRASTRUCTURE_POINTS_PER_ACTION);
@@ -76,7 +88,7 @@ function buildCityFactory(simulationId, cityId, payload) {
     if (isNameTaken(name, usedNames)) {
       throw conflictError(`Fabrika sa imenom "${name}" vec postoji u simulaciji.`, 'factory_name_taken');
     }
-    await chargeState(city.stateId, FACTORY_BUILD_COST, 'izgradnju fabrike');
+    await chargeState(city.stateId, resolveFactoryBuildCost(factories.length), 'izgradnju fabrike');
     await insertFactory(simulation.id, city.id, { name, turnNumber: await findSimulationTurnNumber(simulation.id) });
   });
 }
@@ -91,4 +103,4 @@ async function investCityFactory(simulationId, cityId, factoryId, payload) {
   });
 }
 
-export { buildCityFactory, investCityFactory, investCityInfrastructure, renameSimulationCity };
+export { buildCityFactory, investCityFactory, investCityInfrastructure, renameSimulationCity, setSimulationCityAsCapital };

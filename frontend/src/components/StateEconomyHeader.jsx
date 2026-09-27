@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { citiesPath, factoriesPath, formatEur, statePath } from '../utils/cityEconomyUi';
 
-function StateEconomyHeader({ simulationId, simulationName, state }) {
+function StateEconomyHeader({ simulationId, simulationName, state, onEdit, isOpeningEditor = false }) {
   return (
     <section className="hero-card city-header">
       <div className="city-header-main">
@@ -17,6 +17,11 @@ function StateEconomyHeader({ simulationId, simulationName, state }) {
           <h1>{state.name}</h1>
           {state.isConfederation ? <span className="city-rank-badge">Konfederacija</span> : null}
           {state.isUnEntity ? <span className="city-rank-badge">UN</span> : null}
+          {onEdit && !state.isUnEntity ? (
+            <button type="button" className="button ghost city-rename-button" onClick={onEdit} disabled={isOpeningEditor} title="Ime, boja, tip i clanice drzave">
+              {isOpeningEditor ? 'Ucitavanje...' : '✎ Uredi drzavu'}
+            </button>
+          ) : null}
         </div>
         {state.confederation ? (
           <span className="muted-text">

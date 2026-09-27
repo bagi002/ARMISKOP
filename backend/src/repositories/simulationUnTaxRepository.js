@@ -10,7 +10,7 @@ import { resolvePercentageContribution } from '../services/territoryIncomePolicy
 
 function resolveTaxAmount(complianceRow) {
   return resolvePercentageContribution(
-    complianceRow.grossTerritoryIncome,
+    complianceRow.grossIncome,
     complianceRow.unTaxPercent
   );
 }
@@ -53,7 +53,8 @@ async function chargeUnMemberAmount(simulationId, timelineRow, stateId, amount, 
 
 // Svakog poteza clanice placaju UN taksu po vazecim rezolucijama, a clanice
 // koje krse obaveze iz rezolucije placaju i novcanu kaznu u UN trezor.
-async function applyUnMemberTaxContributions(simulationId) {
+// incomesByState: bruto prihod poteza po drzavi (osnovica procentualne takse).
+async function applyUnMemberTaxContributions(simulationId, incomesByState = null) {
   const organizationRow = await getUnOrganizationInSimulation(simulationId);
   const timelineRow = await findSimulationTimeline(simulationId);
 
@@ -62,7 +63,7 @@ async function applyUnMemberTaxContributions(simulationId) {
   }
 
   const memberRows = await listActiveUnMembershipRows(simulationId);
-  const complianceRows = await buildUnComplianceBoard(simulationId, memberRows);
+  const complianceRows = await buildUnComplianceBoard(simulationId, memberRows, incomesByState);
   let totalContribution = 0;
 
   for (const complianceRow of complianceRows) {

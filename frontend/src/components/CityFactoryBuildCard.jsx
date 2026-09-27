@@ -22,7 +22,9 @@ function CityFactoryBuildCard({ suggestedName, cityFactoryNames, buildCost, stat
         <h3>+ Nova fabrika</h3>
         <span className={`city-action-cost ${canBuild ? '' : 'negative'}`}>{formatEur(buildCost)}</span>
       </header>
-      <p className="muted-text">Pocinje na nivou 1 sa 0 XP. Ime mora biti jedinstveno u simulaciji.</p>
+      <p className="muted-text">
+        Pocinje na nivou 1 sa 0 XP. Svaka fabrika u gradu poskupljuje sledecu. Ime mora biti jedinstveno u simulaciji.
+      </p>
       <div className="city-factory-name-row">
         <input
           type="text"

@@ -140,6 +140,7 @@ async function relocateWeaponStackQuantity(simulationId, sourceStack, target, qu
 
 export {
   createHoldingDistributionAllocator,
+  reduceSourceWeaponStack,
   relocateWeaponStackQuantity,
   relocateWeaponStackQuantityInTransaction,
   resolveBatchHoldingDistribution,

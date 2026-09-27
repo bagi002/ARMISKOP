@@ -74,6 +74,7 @@ function BattleMapPlacement({ record, context, preview, attackerStateId, defende
           dimmed={(owner) => !involved.has(owner)}
         />
         {overlay.reserved ? <path d={overlay.reserved} fill="url(#battle-reserved-pattern)" className="battle-map-area reserved" /> : null}
+        {overlay.demilitarized ? <path d={overlay.demilitarized} className="battle-map-area demilitarized" fillRule="evenodd" /> : null}
         {overlay.backline ? <path d={overlay.backline} className="battle-map-area backline" fillRule="evenodd" /> : null}
         {overlay.target ? <path d={overlay.target} className="battle-map-area target" fillRule="evenodd" /> : null}
         {preview?.anchorPoint ? (
@@ -87,6 +88,7 @@ function BattleMapPlacement({ record, context, preview, attackerStateId, defende
         <span><i className="battle-map-swatch target" /> Podrucje napada</span>
         <span><i className="battle-map-swatch backline" /> Zaledje napadaca</span>
         <span><i className="battle-map-swatch reserved" /> Druge aktivne bitke</span>
+        {context?.demilitarized?.size > 0 ? <span><i className="battle-map-swatch demilitarized" /> Demilitarizovana zona</span> : null}
       </div>
       {message ? <p className={`map-panel-status ${preview?.error === 'missing_anchor' ? '' : 'warn'}`}>{message}</p> : null}
       {shortfall ? <p className="map-panel-status warn">{shortfall}</p> : null}

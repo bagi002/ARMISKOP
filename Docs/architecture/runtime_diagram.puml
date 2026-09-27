@@ -40,6 +40,7 @@ participant "Simulation Repository" as SimulationRepository
 participant "Simulation Turn Repository" as TurnRepository
 participant "Simulation Turn Mutations Repository" as TurnMutationsRepository
 participant "Territory Income Policy" as TerritoryIncomePolicy
+participant "Simulation State Income Repository" as StateIncomeRepository
 participant "Simulation State Service" as StateService
 participant "State Budget Transfer Service" as StateBudgetTransferService
 participant "State Budget Transfer Repository" as StateBudgetTransferRepository
@@ -83,6 +84,7 @@ participant "War Participant Repository" as WarParticipantRepository
 participant "Peace Agreement Repository" as PeaceAgreementRepository
 participant "Peace Clause Repository" as PeaceClauseRepository
 participant "Peace Territory Repository" as PeaceTerritoryRepository
+participant "Peace Zone Repository" as PeaceZoneRepository
 participant "War Ceasefire Repository" as WarCeasefireRepository
 participant "Peace Reparation Turn Repository" as PeaceReparationTurnRepository
 participant "Battle Repository" as BattleRepository
@@ -97,6 +99,7 @@ participant "Casualty Allocator" as CasualtyAllocator
 participant "Combat Balance Policy" as CombatBalancePolicy
 participant "Combat Fortune Policy" as CombatFortunePolicy
 participant "Battle UN Contingent Repository" as BattleUnContingentRepository
+participant "UN War Mandate Repository" as UnWarMandateRepository
 participant "Territory Front Policy" as TerritoryFrontPolicy
 participant "Battle Conclusion Repository" as BattleConclusionRepository
 participant "Battle Settlement Repository" as BattleSettlementRepository
@@ -199,6 +202,7 @@ WarCeasefireRepository -> DB: SELECT ceasefire sa signedTurn < nextTurn <= until
 loop Svaka aktivna bitka tacno jednom
   BattleTurnRepository -> CombatResolver: resolveSimultaneousRound(isti pocetni snapshot obe strane)
   CombatResolver -> BattleDomainScorePolicy: Izracunaj AIR i GROUND za A i B; PVO ATK samo uz neprijateljski avion/helikopter
+  BattleDomainScorePolicy -> CombatBalancePolicy: battle-v5 resolveAircraftAirShare: ATK aviona u AIR srazmerno HELTH-u protivnicke avijacije
   BattleDomainScorePolicy -> CombatBalancePolicy: v2: A*A/(A+4D); kopneno utvrdjenje strane na sopstvenoj teritoriji x1.15
   BattleDomainScorePolicy --> CombatResolver: AIR_A, GROUND_A, AIR_B, GROUND_B + ulazni kategorijski zbirovi
   CombatResolver -> CombatFortunePolicy: resolveRoundFortune(battle-<id>-round-<n>): AIR/GROUND x [0.85, 1.15]
@@ -219,18 +223,22 @@ loop Svaka aktivna bitka tacno jednom
   BattleRoundAdjustmentPolicy --> BattleTurnRepository: Odobren rezultat: gubici, preziveli, front, zavrsetak, carry, manuallyAdjusted
   BattleTurnRepository -> BattleSettlementRepository: Primeni gubitke, AIR/GROUND audit, krug i front
   BattleSettlementRepository -> DB: UPDATE stackova + INSERT round(balance_snapshot)/loss(is_un_contingent) + UPDATE carry na bitci + eventualno poravnanje teritorije/unlock/release
+  BattleSettlementRepository -> DB: REQ-SW-133 returnAlliedTerritory: prenete celije ciji je zvanicni vlasnik saveznik pobednika -> holders = saveznik + km2 savezniku
   BattleTurnRepository -> WarLifecyclePolicy: Proveri auto-zavrsetak bitke i potpuno/obostrano unistenje strane
   WarLifecyclePolicy --> BattleTurnRepository: Aktivna ili zavrsena bitka/rat
   BattleTurnRepository -> BattleSettlementRepository: Ako je rat zavrsen, poravnaj sve preostale bitke i oslobodi jedinice
 end
 TurnRepository -> TurnMutationsRepository: applyTurnStateBudgetMutations(simulationId)
-TurnMutationsRepository -> TerritoryIncomePolicy: Osnovica po clanici = 2 * broj teritorija
-TerritoryIncomePolicy --> TurnMutationsRepository: Bruto teritorijalni prihod nezavisan od salda i drugih tokova
-TurnMutationsRepository -> DB: Dodavanje bruto prihoda + konfederacijski doprinosi + kreditne rate
+TurnMutationsRepository -> DB: syncSimulationCities (gradovi prate zvanicne granice)
+TurnMutationsRepository -> StateIncomeRepository: loadStateTurnIncomes(simulationId) (REQ-SW-124)
+StateIncomeRepository -> DB: SELECT drzave, clanstva, gradovi i fabrike
+StateIncomeRepository -> TerritoryIncomePolicy: resolveStateTurnIncomes: bruto = 2 x km2 + porez gradova + profit fabrika
+TerritoryIncomePolicy --> TurnMutationsRepository: Bruto prihod po drzavi + doprinosi clanica (procenat bruto prihoda clanice)
+TurnMutationsRepository -> DB: Prihod od teritorija + doprinosi (clanica -> konfederacija) + kreditne rate
 TurnMutationsRepository -> PeaceReparationTurnRepository: Naplati jednu dospelu ratu svake aktivne reparacije
 PeaceReparationTurnRepository -> DB: Duznik -> poverilac + remaining/paid/status
 TurnMutationsRepository -> UnTaxRepository: Naplati zbir redovnih i aktivnih sankcijskih UN procenata
-UnTaxRepository -> TerritoryIncomePolicy: contribution = bruto teritorijalni prihod * procenat / 100
+UnTaxRepository -> TerritoryIncomePolicy: contribution = bruto prihod poteza * procenat / 100
 UnTaxRepository -> DB: Umanji budzet i kada je nula/negativan + evidentiraj tax; fiksnu fine kaznu ogranici raspolozivim saldom
 TurnMutationsRepository -> DB: MMF otplate + stanje naoruzanja (bazni parametri x stanje po starosti) + povlacenje stavki ispod praga
 TurnRepository -> MarketBotMaintenanceRepository: runSimulationMarketBot(simulationId, nextYear, nextMonth)
@@ -447,6 +455,7 @@ User -> ArmyDetailsPage: Klik na karticu cvora u org-chart dijagramu
 ArmyDetailsPage --> User: Lokalna promena panela naoruzanja bez dodatnog API poziva (u jednom trenutku je prikazan detalj samo jednog cvora)
 ArmyDetailsPage --> User: Breadcrumb putanja, statistika cvora (ukupno/direktno/poeni/podcvorovi) i akcije nad izabranim cvorom
 ArmyDetailsPage --> User: Za holding i korenski cvor isti tip naoruzanja iz vise jedinica prikazuje se kao jedan zbirni red tabele
+ArmyDetailsPage --> User: Stanje zbirnog reda = prosek conditionPercent izvornih stackova ponderisan kolicinom (umesto N/A)
 ArmyDetailsPage -> ArmyDetailsPage: Za isti naziv/kategoriju/MOD grupise redove kada su sve ATK/DEF/HELTH vrednosti medjusobno unutar +/-5, a godine unutar +/-1
 ArmyDetailsPage --> User: Zbirni red susednih godina prikazuje opseg godina kupovine
 ArmyDetailsPage --> User: I u cvoru tipa jedinica semanticki identicni stackovi sa istim nazivom, karakteristikama, godinom i nivoom modernizacije prikazuju se kao jedan zbirni red
@@ -534,7 +543,12 @@ ArmyWeaponModal -> ArmyWeaponModal: resolveArmyBudgetOwner(simulation, army): UN
 ArmyWeaponModal --> User: Prikaz raspolozivog budzeta vlasnika (drzava ili "UN trezor") + ukupne cene + preostalog budzeta
 ArmyWeaponModal --> User: Prikazuje i tabelarni pregled filtrirane liste naoruzanja (naziv/cena/ATK/DEF/HELTH/godina) sa akcijom izbora
 ArmyWeaponModal --> User: Ciljne HOLDING GRUPE i JEDINICE prikazane u odvojenim sekcijama uz dubinu cvora
+ArmyWeaponModal --> User: Lista kategorija uz naziv prikazuje "UN limit N" / "UN embargo" iz army.unPurchasePolicy (REQ-SW-125)
 User -> ArmyWeaponModal: Bira kategoriju, sortiranje (default cena), naoruzanje iz liste, cilj i kolicinu
+ArmyWeaponModal -> ArmyWeaponModal: resolveCategoryUnPurchaseStatus(policy, kategorija, kolicina)
+ArmyWeaponModal --> User: Kartica UN limita: najvise N, drzava sada ima, preostalo, posle kupovine, rezolucije
+ArmyWeaponModal --> User: Ako posle kupovine > N: upozorenje (kupovina dozvoljena, prekrsen limit aktivira sankcije)
+ArmyWeaponModal --> User: Ako je kategorija pod UN embargom: obavestenje + onemoguceno dugme kupovine
 ArmyWeaponModal -> ArmyWeaponModal: Za holding cilj cita trenutno stanje izabrane kategorije i poene jedinica, pa formira ravnomeran nacrt
 ArmyWeaponModal --> User: Sabloni ravnomerno / sve na 0 / izjednaci stanje / dodaj divizijama sa manje poena + rucni unos
 ArmyWeaponModal -> ArmyWeaponModal: Kontrola da holding ima jedinice i da zbir raspodele odgovara kolicini kupovine
@@ -549,6 +563,7 @@ ArmyStructureService -> DB: UPDATE simulation_market_weapons.sold_copies
 ArmyStructureService -> DB: UPDATE simulation_states.starting_budget (umanjenje za cenu kupovine)
 DB -> DB: Ako je vlasnik UN entitet, trigger odmah poravnava treasury_budget sa novim stanjem
 ArmyStructureService -> DB: SELECT army + groups + weapon stacks
+ArmyStructureService -> DB: loadUnPurchasePolicyForState: clanstvo + vazece rezolucije + metrike drzave -> unPurchasePolicy (osvezeni limiti)
 DB --> ArmyStructureService: Azurirana struktura vojske
 ArmyStructureService --> Backend: Detalji vojske
 Backend --> ApiClient: 201 Created + data
@@ -646,6 +661,7 @@ ArmyGroupConvertModal -> ApiClient: convertSimulationArmyGroupType(targetType: h
 ApiClient -> Backend: POST /api/simulations/{id}/armies/{armyId}/groups/{groupId}/convert
 Backend -> ArmyStructureService: convertSimulationArmyGroupTypeRecord(...)
 ArmyStructureService -> DB: TRANSAKCIJA: INSERT novih jedinica + prenos stackova (uz spajanje identicnih) + DELETE direktnih stackova + UPDATE group_type = holding
+ArmyStructureService -> DB: REQ-SW-132: ako je jedinica angazovana -> engagement released (converted_to_holding) + novo aktivno angazovanje i snapshot za svaku novu jedinicu, version bitke + 1
 DB --> ArmyStructureService: Azurirana struktura vojske
 ArmyStructureService --> Backend: Detalji vojske
 Backend --> ApiClient: 200 OK + data
@@ -805,9 +821,11 @@ SimulationService -> UnReadRepository: getSimulationUnSnapshot(simulationId)
 UnReadRepository -> DB: SELECT UN organizacija + clanice + kompletna hronologija clanstva bez LIMIT-a + zahtevi + rezolucije + glasovi + transferi + MMF krediti
 UnReadRepository -> UnComplianceRepository: buildUnComplianceBoard(simulationId, clanice)
 UnComplianceRepository -> DB: SELECT vazece trajne rezolucije (policy + adopted + is_revoked = 0 + postoje mere) + metrike clanica
-UnComplianceRepository -> TerritoryIncomePolicy: Bruto osnovica = 2 * teritorije; procena = osnovica * zbirni procenat / 100
+UnComplianceRepository -> StateIncomeRepository: loadStateTurnIncomes (procena iz trenutnih teritorija, gradova i fabrika)
+UnComplianceRepository -> TerritoryIncomePolicy: Osnovica = bruto prihod poteza; procena = osnovica * zbirni procenat / 100
 UnComplianceRepository --> UnReadRepository: Efektivna ogranicenja, zbir redovnih/dodatnih taksi, bruto osnovica, pragovi i prekrsaji sa nazivom rezolucije
 UnReadRepository --> SimulationService: UN snapshot (trezor iz budzeta UN entiteta + prag vecine + tabla nadzora)
+note over UnPage: Hronologija UN se gradi na klijentu (buildUnTimeline) iz membershipEvents, membershipRequests, resolutions (created/decided/revoked datumi) i imfLoans; najnovije prvo, filteri Sve/Clanstvo/Rezolucije/MMF
 SimulationService --> Backend: Simulacija + UN podaci
 Backend --> ApiClient: 200 OK + data
 ApiClient --> UnPage: Hero metrike + tabovi Skupstina / Rezolucije / Nadzor / Trezor
@@ -862,9 +880,16 @@ else Zamenska rezolucija
 else Rezolucija o ukidanju
   UnPage --> User: Izbor jedne usvojene, vazece policy rezolucije sa trajnim merama
   UnPage -> ApiClient: createSimulationUnResolution(payload sa resolutionType=repeal i repealsResolutionId)
+else Mandat UN vojske u ratu
+  UnPage --> User: Izbor aktivnog rata i strane iz mandateWarOptions (strana sa vazecim mandatom je onemogucena)
+  UnPage -> ApiClient: createSimulationUnResolution(payload sa resolutionType=war_mandate, warMandateWarId, warMandateSide, bez mera)
 end
 ApiClient -> Backend: POST /api/simulations/{id}/un/resolutions
 Backend -> UnService: createUnResolutionRecord(simulationId, payload)
+opt resolutionType = war_mandate
+  UnService -> UnWarMandateRepository: ensureWarMandateCanBeProposed(simulationId, warId, side)
+  UnWarMandateRepository -> DB: Rat aktivan + nema otvorenog glasanja o mandatu tog rata + strana nema vazeci mandat
+end
 UnService -> UnRuleCatalog: Za policy/replacement normalizuj trajne mere; za repeal zabrani mere; za oba prelaza validiraj cilj
 UnRuleCatalog --> UnService: Validirana vrsta i sadrzaj rezolucije
 UnService -> DB: INSERT rezolucije + auto broj (od 1000) + opcioni INSERT mera + glas ZA predlagaca + eventualno automatsko usvajanje
@@ -881,6 +906,9 @@ UnService -> UnVoteTallyRepository: writeUnVote + readUnVoteTally
 UnService -> DB: UPDATE statusa rezolucije (adopted/rejected) sa datumom odluke
 alt Usvojena rezolucija je replacement ili repeal
   UnService -> DB: U istoj transakciji UPDATE cilja: is_revoked=1 + in-game datum + revoked_by_resolution_id
+else Usvojen mandat UN vojske u ratu
+  UnService -> UnWarMandateRepository: revokeSupersededWarMandates(simulationId, resolutionId)
+  UnWarMandateRepository -> DB: UPDATE ranijeg vazeceg mandata istog rata: is_revoked=1 + datum + revoked_by_resolution_id
 else Odbijena zamena/ukidanje ili redovna policy rezolucija
   UnService -> DB: Nema promene druge rezolucije
 end
@@ -966,6 +994,8 @@ DB --> ConfederationWarRepository: Map(confederationId -> clanice)
 ConfederationWarRepository --> WarDetailReadRepository: Eksplicitno ucitana mapa clanica
 WarDetailReadRepository -> DB: SELECT rata, ucesnika, bitaka, sporazuma, gubitaka i rezervacija
 WarDetailReadRepository -> DB: SELECT vojski i grupa aktivnih ucesnika sa oznakom zakljucanih jedinica
+WarDetailReadRepository -> UnWarMandateRepository: findActiveUnWarMandate(simulationId, warId)
+UnWarMandateRepository --> WarDetailReadRepository: unMandate; UN snage se vracaju samo uz mandat, sa mandateSide
 DB --> WarDetailReadRepository: Snapshot rata sa raspolozivim snagama
 WarDetailReadRepository --> WarService: Strane, bitke, mir, hronologija i teritorijalna raspolozivost
 WarService --> Backend: War detail DTO
@@ -1002,7 +1032,10 @@ BattleRepository -> WarCeasefireRepository: Odbij kreiranje ako currentTurn < ce
 BattleRepository -> BattleTerritorialActor: Razresi teritorijalnog nosioca (konfederacija bira clanicu)
 BattleTerritorialActor --> BattleRepository: Konkretna drzava za rezervaciju cilja i zaledja
 BattleRepository -> DB: BEGIN + SELECT rezervacija + INSERT battle/target/rear reservation
-BattleRepository -> BattleUnContingentRepository: findUnEntityState(simulationId)
+BattleRepository -> BattleUnContingentRepository: loadUnContingentContext(simulationId, warId)
+BattleUnContingentRepository -> UnWarMandateRepository: findActiveUnWarMandate(simulationId, warId)
+UnWarMandateRepository --> BattleUnContingentRepository: Strana iz vazeceg mandata ili null
+BattleRepository -> BattleUnContingentRepository: resolveSideUnContingent po strani (UN jedinice na strani bez mandata -> un_mandate_missing)
 BattleService -> BattleEngagementRepository: Expand holding izbore (vojske ucesnika strane + UN vojske) i zakljucaj leaf jedinice
 BattleEngagementRepository -> BattleUnContingentRepository: UN jedinice smeju biti samo na jednoj strani bitke
 BattleEngagementRepository -> DB: Provera vlasnika/strane/naoruzanja + INSERT engagement(is_un_contingent, vezan za vodeceg ucesnika strane)/stack snapshot
@@ -1034,14 +1067,17 @@ BattleService --> Backend: Battle detail DTO
 Backend --> ApiClient: 200 OK + data
 ApiClient --> BattleDetailsPage: Zbirne snage, krugovi i gubici po 6 kategorija
 BattleDetailsPage --> User: Panel "Odnos snaga": kopno, vazduh i prodor sa trakama, presudom i procenom fronta
+BattleDetailsPage -> BattleDetailsPage: resolveAirVerdict: ako samo jedna strana ima avione/helikoptere, avioni idu na kopno, PVO protivnika ih gadja
 BattleDetailsPage --> User: Datumi pocetka i krugova samo kao in-game mesec/godina; bez internih brojeva poteza
 BattleDetailsPage --> User: Bez detalja naoruzanja/gubitaka po jedinici i bez sekcije Pravila
 
 User -> BattleDetailsPage: Dodaje pojacanje aktivnoj strani
+BattleDetailsPage -> BattleDetailsPage: filterAvailableForces: stablo prikazuje samo dostupne jedinice/holdinge; povlacenje nudi samo aktivna angazovanja strane
 BattleDetailsPage -> ApiClient: addReinforcements(battleId, unit/holding IDs, expectedVersion)
 ApiClient -> Backend: POST .../battles/{battleId}/reinforcements
 Backend -> BattleService: addBattleReinforcementsRecord(battleId, payload)
 BattleService -> BattleEngagementRepository: Expand + validate unlocked + snapshot + lock (ukljucujuci UN jedinice)
+BattleService -> BattleUnContingentRepository: resolveSideUnContingent (UN pojacanje samo za stranu iz vazeceg mandata, inace un_mandate_missing)
 BattleEngagementRepository -> BattleUnContingentRepository: Odbij UN pojacanje suprotne strane (un_contingent_opposite_side)
 BattleEngagementRepository -> DB: INSERT novih angazovanja
 DB --> BattleService: Potvrda
@@ -1122,7 +1158,18 @@ else Prag nije ispunjen ili verzija nije aktuelna
 end
 
 User -> WarDetailsPage: Kreira delimicni/sveobuhvatni mir ili privremeni prekid vatre sa odredbama
-WarDetailsPage -> ApiClient: createPeaceAgreement(warId, type, signatories, exits, duration, clauses)
+note over WarDetailsPage
+  Forma u koracima (REQ-SW-138): Osnovno, Strane, Teritorija, Odredbe, Pregled.
+  Teritorija (REQ-SW-139): projekcija istim redosledom kao server - bitke koje se zatvaraju
+  (round(front / celija) celija + povratak saveznicima), pa buildPeaceTerritorialPlan
+  (povratak saveznicima, zone po principu razmena / uti possidetis / status quo ante,
+  udeo vracanja po zoni od granice zvanicne drzave), pa odredbe redom (simulateClauseTransfers).
+  Mapa "Posle sporazuma" boji celije konacnim drzaocem (srafura samo za nerasporedjeno);
+  cetka (paintZoneCells) upisuje returnCells/keepCells zone; potpis ceka dok ima nerasporedjenog.
+  Odredbe: korekcija "duz granice" (km2 + tacka) ili "celije na mapi" (cetka,
+  validateTransferSelection). Pregled: teritorijalni bilans po drzavama.
+end note
+WarDetailsPage -> ApiClient: createPeaceAgreement(warId, type, signatories, exits, duration, territorialPrinciple, occupationDecisions, clauses)
 ApiClient -> Backend: POST /api/simulations/{id}/wars/{warId}/peace-agreements
 Backend -> WarService: createPeaceAgreementRecord(simulationId, warId, payload)
 WarService -> PeaceAgreementRepository: Atomski sporazum/prekid + potpisnici
@@ -1132,15 +1179,25 @@ alt Delimicni ili sveobuhvatni mir
 else Privremeni prekid vatre
   PeaceAgreementRepository -> WarCeasefireRepository: Sacuvaj rok; bez izlaska ucesnika i zavrsetka rata
 end
+opt Delimicni ili sveobuhvatni mir (REQ-SW-134)
+  PeaceAgreementRepository -> PeaceZoneRepository: settleOccupationZones(principle, decisions)
+  PeaceZoneRepository -> PeaceZoneRepository: buildPeaceTerritorialPlan (shared): 1) celije saveznika kod saveznika -> nazad
+  PeaceZoneRepository -> PeaceZoneRepository: 2) zone suprotnih strana; razmena vraca min(zauzeca) sa obe strane, ostatak se priznaje
+  PeaceZoneRepository -> DB: return -> holders = zvanicna + km2 nazad; annex (i nerasporedjeno) -> officials = drzalac (bez celija bitaka koje nastavljaju)
+  PeaceZoneRepository -> DB: INSERT peace_zone_settlements (vrsta ally_return/occupation, par, odluka, celije, km2)
+end
 PeaceAgreementRepository -> PeaceClauseRepository: Izvrsi odredbe strogo po redosledu
 alt Direktni teritorijalni prenos
   PeaceClauseRepository -> PeaceTerritoryRepository: Prenesi teritoriju izmedju potpisnika
+  opt Nacin "celije na mapi" (REQ-SW-135)
+    PeaceTerritoryRepository -> DB: validateTransferSelection (davalac drzi, nije u bitci, povezano sa primaocem); km2 = celije x velicina
+  end
   PeaceTerritoryRepository -> BattleTerritorialActor: Razresi konkretnu clanicu kada je potpisnik konfederacija
   BattleTerritorialActor --> PeaceTerritoryRepository: Validan drzavni teritorijalni nosilac
   PeaceTerritoryRepository -> DB: Proveri nerezervisanu teritoriju + UPDATE nosilaca + INSERT direct audit prenosa
 else Ponistavanje dotadasnjih teritorijalnih promena
   PeaceClauseRepository -> PeaceTerritoryRepository: Vrati stanje do pocetka rata
-  PeaceTerritoryRepository -> DB: Saberi zavrsene bitke + ranije audit prenose; izracunaj neto promenu po drzavi
+  PeaceTerritoryRepository -> DB: Saberi zavrsene bitke (uz allied_returns) + ranije audit prenose + vracene zone; neto promena po drzavi
   PeaceTerritoryRepository -> DB: Proveri sve neto dobitnike + deterministicki UPDATE + INSERT restoration audit prenosa
 else Ostale odredbe
   PeaceClauseRepository -> DB: Opsti tekst / plan reparacija / istupanje clanice
@@ -1236,9 +1293,11 @@ User -> Backend: Nova bitka (korak Teritorija: klik na granicu + sirina fronta)
 note over User: Wizard racuna isti pregled podrucja (computeBattleAreas) i blokira bitku bez zajednicke granice.
 BattleRepository -> BattleMapPlacement: resolveBattleMapPlacement (granica, rezervisane celije)
 BattleMapPlacement -> DB: map_target_cells, map_backline_cells
-BattleSettlementRepository -> MapMutation: transferMapTerritory (celije iz podrucja, od granice)
+BattleSettlementRepository -> MapMutation: transferMapTerritory (exactKm2: round(km2 / celija) celija iz podrucja, od granice)
+BattleSettlementRepository -> DB: allied_returns (povratak saveznicima po drzavi, REQ-SW-140)
 MapMutation -> DB: Menja drzaoca, zvanicna drzava ostaje (srafura)
-PeaceTerritoryRepository -> MapMutation: Prenos duz granice / vracanje ratnih celija (priznato)
+PeaceTerritoryRepository -> MapMutation: Prenos duz granice (od tacke) / izabrane celije / vracanje ratnih celija (priznato); celije se belezu u audit
+User -> WarDetailsPage: Mirovni sporazumi -> "Prikazi na mapi" (pripojeno, vraceno, preneto; REQ-SW-137)
 PeaceAgreementRepository -> MapMutation: finalizeMapWarChanges posle odredbi
 MapMutation -> DB: Zvanicna = drzalac kada par vise nije u aktivnom ratu
 User -> StateModal: Pretvori u konfederaciju + raspored clanica na mapi
@@ -1265,6 +1324,7 @@ Backend -> DB: Cena = razlika cene baznih parametara, novi stack sa tekucim stan
 
 == Gradovi, stanovnistvo i ekonomija (REQ-003/007/031, REQ-SW-109..119) ==
 participant "City Plan + Placement (shared)" as CityShared
+participant "Battle Progress (shared/map)" as MapShared
 participant "City Seed Repository" as CitySeed
 participant "Economy Turn Repository" as EconomyTurn
 participant "Economy / City Action Service" as EconomyService
@@ -1289,15 +1349,26 @@ CitySeed -> CityShared: Isti plan i polozaji iz zvanicnih celija + resolveCityCe
 CitySeed -> DB: simulation_cities + cities_seeded = 1
 User -> Router: Mapa ili Gradovi (/cities; stara /economy preusmerava)
 Router -> Backend: GET /simulations/:id/map ili /economy (podaci tabele svih gradova)
+note over Router
+  Mapa: MapPoliticalLayer pomera ime drzave van zona gradova
+  (buildCityLabelObstacles + resolveStateLabelPosition, preracun pri zumu)
+end note
 Backend -> CitySeed: syncSimulationCities (transakcija)
-CitySeed -> DB: Grad prelazi zvanicnom drzaocu celije (gubi status glavnog grada)
-CitySeed -> DB: Drzava bez glavnog grada -> najveci grad; drzava bez gradova -> automatski gradovi
+CitySeed -> MapShared: applyBattleProgress(map, aktivne bitke) = efektivni drzaoci (isto kao prikaz mape)
+CitySeed -> DB: Grad prelazi efektivnom drzaocu celije (holders + front; tokom rata okupiran), gubi status glavnog grada
+CitySeed -> DB: Drzava bez glavnog grada (npr. napadac zauzeo prestonicu) -> najveci neokupirani grad; drzava bez gradova -> automatski gradovi
+note right of CitySeed
+  REQ-SW-130: okupiran grad (officials != holder) daje napadacu 30% poreza
+  i profita fabrika (procena, bruto prihod, knjizenje u potezu), braniocu nista;
+  posle mira (officials = holders) punopravno vlasnistvo sa punim prihodom;
+  sync se radi i posle runde bitaka, settleBattle i finalizeMapWarChanges
+end note
 Backend --> User: Markeri gradova / tabele drzava i gradova (nezaposlenost, procjena prihoda)
 User -> Router: Klik na grad -> /simulations/:id/cities/:cityId
 User -> Router: Brzi izbor poena (+1..+50) -> pregled novog nivoa, privlacnosti i cene
 User -> Router: Kartica fabrike: "Do nivoa L+1" (tacan XP i cijena) ili proizvoljan broj XP poena
 User -> Backend: PATCH ime / POST infrastructure {points 1-1000} / POST factories / POST factories/:id/invest {points}
-Backend -> EconomyService: Validacija + cijena iz shared/economy (300 EUR po XP; nivo iz XP bez gornje granice;\nkapacitet 1500 + 15 x prag XP nivoa - radna mesta srazmerna ulaganju u nivo)
+Backend -> EconomyService: Validacija + cijena iz shared/economy (300 EUR po XP; nova fabrika 60000 x (1 + 0.5 x broj fabrika grada);\nnivo iz XP bez gornje granice; kapacitet 1500 + 7.5 x prag XP nivoa - radna mesta srazmerna ulaganju u nivo)
 EconomyService -> DB: BEGIN; uslovno umanjenje budzeta drzave vlasnika; upis grada/fabrike; COMMIT
 alt Ime grada/fabrike vec postoji u simulaciji (REQ-SW-122)
   EconomyService --> User: 409 city_name_taken / factory_name_taken, budzet se ne skida
@@ -1314,7 +1385,7 @@ User -> Router: Drzave u simulaciji -> klik na red -> /simulations/:id/states/:s
 Router -> Backend: GET /simulations/:id/states/:stateId/economy
 Backend -> CitySeed: syncSimulationCities (transakcija)
 Backend -> DB: Vojske drzave (i clanica) + zbir komada/poena po kategoriji naoruzanja
-Backend --> User: Pokazatelji drzave + gradovi, fabrike i vojske drzave (konfederacija: clanice)
+Backend --> User: Pokazatelji drzave + gradovi (lastChange = rodjeni - umrli + migracija), fabrike i vojske drzave (konfederacija: clanice)
 User -> Router: Kartice ?tab= Gradovi / Fabrike / Vojska / Grupno upravljanje; klik na vojsku -> /armies/:armyId
 opt Grupna akcija (samo drzava sa gradovima)
   User -> Backend: POST /states/:stateId/infrastructure {points} ili POST /states/:stateId/factories/invest {points}
@@ -1322,33 +1393,132 @@ opt Grupna akcija (samo drzava sa gradovima)
   EconomyService -> DB: BEGIN; jedno uslovno umanjenje budzeta; upis svih gradova/fabrika; COMMIT
   EconomyService --> User: Osvezena drzava + potvrda ili 409 insufficient_budget bez promjena
 end
+opt Promena glavnog grada (REQ-SW-128)
+  User -> Backend: POST /cities/:cityId/capital (stranica grada) ili POST /states/:stateId/capital {cityId} (kartica Gradovi)
+  Backend -> EconomyService: Grad pripada drzavi? nije vec glavni grad? drzava nije konfederacija/UN?
+  EconomyService -> DB: BEGIN; is_capital = 1 samo za izabrani grad drzave; COMMIT (bez troska)
+  EconomyService --> User: Osvezen grad/drzava + potvrda ili 409 city_not_in_state / city_already_capital
+end
 User -> Router: Meni "Fabrike" ili dugme "Sve fabrike" -> /simulations/:id/factories[?state=ID]
 Router -> Backend: GET /simulations/:id/factories
 Backend --> User: Zbir + sve fabrike svih drzava (grad, drzava, nivo, XP, radnici, profit, gubitak XP)
 User -> Router: Klik na fabriku -> stranica grada; klik na drzavu -> stranica drzave
-TurnRepository -> TurnMutationsRepository: applyTurnStateBudgetMutations (teritorije, konfederacije, krediti, UN)
+TurnRepository -> TurnMutationsRepository: applyTurnStateBudgetMutations (bruto prihod, teritorije, konfederacije, krediti, UN)
+TurnMutationsRepository --> TurnRepository: Bruto prihod poteza po drzavi
 TurnRepository -> EconomyTurn: applyTurnEconomyMutations(simulationId, turnNumber)
 EconomyTurn -> CitySeed: syncSimulationCities
-EconomyTurn -> EconomyTurn: Porez 1/2 EUR + profit fabrika na stanju pre promjena
+EconomyTurn -> EconomyTurn: Porez 1/2 EUR + profit fabrika na stanju pre promjena (profit = radnici x 1.5, srazmerno popunjenosti)
 EconomyTurn -> DB: Budzet drzava += porez + profit
 EconomyTurn -> EconomyTurn: Umrli 0.6% po gradu; rodjeni = svijet x stopa(seed economy-<sim>-turn-<n>)
 EconomyTurn -> EconomyTurn: Raspodjela rodjenih po (infra/100)^2 x (1 - 0.75 x nezaposlenost) x sqrt(stanovnici), najveci ostatak
-EconomyTurn -> DB: Stanovnici, infrastruktura x 0.98, XP fabrike -10 x nivo (nivo moze pasti, najmanje 1), last_* po gradu
-EconomyTurn -> DB: simulation_economy_turns (stanovnistvo pre, rodjeni, umrli, stopa, prihodi)
+EconomyTurn -> EconomyTurn: Migracije unutar drzave (REQ-SW-123): 2% nezaposlenih iz gradova >= prosek + 5 p.p.\nu gradove ispod proseka, tezina (prosek - stopa) x stanovnici; zbir po drzavi = 0 (bez okupiranih gradova)
+EconomyTurn -> EconomyTurn: Iseljavanje okupacije (REQ-SW-131): 2% stanovnika okupiranog grada u neokupirane gradove\nmaticne drzave (officials), srazmerno stanovnicima; bez gradova maticne drzave niko ne odlazi
+EconomyTurn -> DB: Stanovnici (+ neto migracija), infrastruktura x 0.98, XP fabrike x 0.985, last_* i last_migration po gradu
+EconomyTurn -> DB: simulation_economy_turns (stanovnistvo pre, rodjeni, umrli, stopa, prihodi, migrants)
 
 == Statistika kroz vreme (REQ-003/007, REQ-SW-120..121) ==
 participant "Statistics Repository" as StatsRepo
 TurnRepository -> StatsRepo: recordTurnSnapshot (zavrsno stanje trenutnog poteza, pre obracuna; ista transakcija)
 StatsRepo -> DB: INSERT OR REPLACE simulation_state_turn_stats / simulation_army_turn_stats
-TurnRepository -> TurnRepository: Bitke, budzet, ekonomija, degradacija, market, novi datum
+TurnRepository -> TurnRepository: Bitke, budzet (vraca bruto prihod po drzavi), ekonomija
+TurnRepository -> StatsRepo: recordTurnIncome(simulationId, zavrseni potez, bruto prihod)
+StatsRepo -> DB: UPDATE simulation_state_turn_stats SET income (konfederacija = primljeni doprinosi)
+TurnRepository -> TurnRepository: Degradacija, market, novi datum
 User -> Router: Meni "Statistika" -> /simulations/:id/statistics[?tab=armies]
 Router -> Backend: GET /simulations/:id/statistics
 Backend -> DB: Serije drzava i vojski samo za zavrsene poteze (turn_number < trenutni potez); bez upisa
 alt Nema zavrsenih poteza
   Backend --> User: turns = [] -> poruka "statistika posle prvog sledeceg poteza"
 else
-  Backend --> User: turns, categories, states[].series, armies[].series
+  Backend --> User: turns, categories, states[].series (+ gdpPerCapita = income / population), armies[].series
+end
+opt Uredjivanje drzave sa stranice drzave (REQ-SW-118)
+  User -> Router: "Uredi drzavu" u zaglavlju stranice drzave
+  Router -> Backend: GET /simulations/:id (clanice, dugovi, mapa)
+  User -> Backend: PATCH /simulations/:id/states/:stateId ili DELETE
+  Backend --> User: Sacuvano -> GET /states/:stateId/economy + potvrda / obrisano -> tabela drzava
+end
+opt BDP po stanovniku u prikazima drzava (REQ-SW-129)
+  User -> Backend: GET /simulations/:id (tabela Drzave u simulaciji) ili GET /states/:stateId/economy
+  Backend -> StateIncomeRepository: loadStateEconomySnapshots / loadStateTurnIncomes
+  StateIncomeRepository -> DB: drzave, clanstva, gradovi i fabrike
+  StateIncomeRepository --> Backend: population, turnIncome (bruto prihod poteza) + turnIncomeBreakdown, gdpPerCapita = turnIncome / population
+  Backend --> User: Kolona Stanovnistvo ili kartice Stanovnistvo / Ekonomija / Industrija na stranici drzave
 end
 User -> Router: Izbor pokazatelja / drzava / vojske / kategorija (poeni ili komadi); hover prikazuje tacne vrednosti
+
+== Odredbe mira sa parametrima i obaveze (REQ-SW-141..147) ==
+participant "Peace Obligation Clause Repository" as ObligationClauseRepo
+participant "Peace Obligation Repository" as ObligationRepo
+User -> Router: Korak Odredbe: grupisan izbor vrste, prikaz posledice, polja po vrsti
+opt Crtanje po mapi (zone, korekcija celija, DMZ)
+  User -> Router: Pritisak + prevlacenje cetkom (obris cetke prati kursor)
+  Router -> Router: useMapBrushStroke: celije poteza + stanje sa pocetka poteza -> nova vrednost
+  User -> Router: Shift + prevlacenje pomera mapu; Ponisti / Ctrl+Z vraca prethodno stanje
+end
+Router -> Backend: POST /wars/:warId/peace-agreements (clauses sa parametrima)
+Backend -> Backend: Validacija kataloga; type 'general' -> 400 peace_general_clause_removed
+Backend -> ObligationClauseRepo: Odredbe po redu (u istoj transakciji sa sporazumom)
+alt lump_sum_payment
+  ObligationClauseRepo -> DB: Provera budzeta platioca, UPDATE budzeta obe drzave
+else disarmament
+  ObligationClauseRepo -> DB: Stekovi kategorije -> ukloni round(kolicina x %) srazmerno (najveci ostatak)
+else income_tribute / arms_limitation / non_aggression / demilitarized_zone
+  ObligationClauseRepo -> DB: INSERT simulation_peace_obligations (od poteza potpisivanja do poteza isteka)
+end
+ObligationClauseRepo -> DB: INSERT odredbe sa parameters (imena, trajanje, rezultat)
+opt Objava rata / ulazak u rat / nova bitka
+  Backend -> ObligationRepo: ensureNoNonAggressionConflict
+  ObligationRepo --> Backend: 409 non_aggression_pact_active ako pakt vazi
+end
+opt Kupovina naoruzanja
+  Backend -> ObligationRepo: ensurePeaceArmsLimitAllowsPurchase(drzava, kategorija, kolicina)
+  ObligationRepo --> Backend: Greska sa pragom, trenutnom kolicinom i datumom isteka
+end
+opt Polozaj nove bitke
+  Backend -> ObligationRepo: listActiveDemilitarizedZones -> celije kao rezervisane
+end
+opt Sledeci potez
+  TurnRepository -> ObligationRepo: applyPeaceTributes(bruto prihod poteza)
+  ObligationRepo -> DB: UPDATE budzeta platioca/primaoca + paid_amount
+end
+
+== Mere UN rezolucija sa parametrima (REQ-SW-148..151) ==
+participant "UN Measure Repository" as UnMeasureRepo
+participant "UN Measure Enforcement" as UnMeasureEnforcement
+User -> Router: Novi predlog: vrsta mere (npr. obaveza ulaska u rat), rat/strana, clanice, iznos i rate
+Router -> Backend: POST /un/resolutions (resolutionType, measure)
+Backend -> UnMeasureRepo: ensureUnMeasureCanBeProposed (clanice UN, rat aktivan, nisu vec u ratu)
+UnMeasureRepo -> DB: INSERT rezolucija (policy, bez pravila) + simulation_un_resolution_measures
+User -> Router: Glasanje clanica
+Router -> Backend: POST /un/resolutions/:id/votes
+alt Usvojena obaveza ulaska u rat
+  Backend -> DB: Za svaku clanicu: pakt / zabrana / vec u ratu -> preskoci, inace INSERT ucesnika na stranu
+  Backend -> DB: result (ishod po drzavi) uz meru
+end
+opt Dodavanje ucesnika u rat
+  Backend -> UnMeasureEnforcement: ensureNoUnWarEntryBan -> 409 un_war_entry_banned
+end
+opt Transfer budzeta izmedju drzava
+  Backend -> UnMeasureEnforcement: ensureNoUnFinancialSanctions
+end
+opt Sledeci potez (posle UN takse i MMF rata)
+  TurnRepository -> UnMeasureEnforcement: applyUnEconomicAid
+  UnMeasureEnforcement -> DB: Trezor dovoljan? rata svakom primaocu : deferred_turns + 1
+end
+
+== Prodaja naoruzanja (REQ-SW-152..153) ==
+User -> Router: Stek -> "Povuci / prodaj" -> treca strana ili druga drzava (vojska, grupa, cena 80-110%)
+Router -> Router: Pregled: trzisna vrednost, iznos prodavcu, budzeti posle prodaje
+Router -> Backend: POST /armies/:armyId/weapon-stacks/:stackId/sell (po izvornom steku za objedinjeni red)
+Backend -> DB: Provera: stek nije u aktivnoj bitci, nije UN vojska
+Backend -> UnMeasureEnforcement: ensureNoUnArmsTradeEmbargo (prodavac, kupac)
+alt Treca strana
+  Backend -> DB: Umanji/obrisi stek + budzet prodavca += kolicina x 80% trzisne cene
+else Druga drzava
+  Backend -> DB: UN zabrana kupovine kategorije + ogranicenje naoruzanja iz mira + budzet kupca
+  Backend -> DB: Prenos komada u grupu kupca, kupac placa, prodavac dobija (jedna transakcija)
+end
+Backend --> Router: Osvezena vojska; Router osvezava budzete simulacije
 
 @enduml

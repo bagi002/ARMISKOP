@@ -1,5 +1,6 @@
 import { all, run } from '../config/database.js';
 import { conflictError } from '../services/warErrors.js';
+import { parseJson } from '../models/simulationMapModel.js';
 
 function addMovementDelta(deltaByStateId, fromStateId, toStateId, amount) {
   const fromId = Number(fromStateId);
@@ -12,9 +13,9 @@ function addMovementDelta(deltaByStateId, fromStateId, toStateId, amount) {
 }
 
 async function calculateWarTerritoryDelta(warId, excludedAgreementId) {
-  const [battleRows, movementRows] = await Promise.all([
+  const [battleRows, movementRows, zoneReturnRows] = await Promise.all([
     all(
-      `SELECT attacker_state_id, defender_state_id, territory_transfer
+      `SELECT attacker_state_id, defender_state_id, territory_transfer, allied_returns
        FROM simulation_battles
        WHERE war_id = ? AND status = 'completed' AND territory_transfer != 0;`,
       [warId]
@@ -24,21 +25,32 @@ async function calculateWarTerritoryDelta(warId, excludedAgreementId) {
        FROM simulation_war_peace_territory_movements
        WHERE war_id = ? AND agreement_id != ? ORDER BY agreement_id ASC, id ASC;`,
       [warId, excludedAgreementId]
+    ),
+    all(
+      `SELECT holder_state_id, official_state_id, amount_km2
+       FROM simulation_war_peace_zone_settlements
+       WHERE war_id = ? AND decision = 'return' AND amount_km2 > 0 ORDER BY id ASC;`,
+      [warId]
     )
   ]);
   const deltaByStateId = new Map();
 
   for (const battle of battleRows) {
     const moved = Number(battle.territory_transfer);
-    if (moved > 0) {
-      addMovementDelta(deltaByStateId, battle.defender_state_id, battle.attacker_state_id, moved);
-    } else {
-      addMovementDelta(deltaByStateId, battle.attacker_state_id, battle.defender_state_id, Math.abs(moved));
-    }
+    const gainerId = moved > 0 ? battle.attacker_state_id : battle.defender_state_id;
+    const loserId = moved > 0 ? battle.defender_state_id : battle.attacker_state_id;
+    addMovementDelta(deltaByStateId, loserId, gainerId, Math.abs(moved));
+    parseJson(battle.allied_returns, []).forEach((entry) => {
+      addMovementDelta(deltaByStateId, gainerId, entry.stateId, entry.km2);
+    });
   }
 
   for (const movement of movementRows) {
     addMovementDelta(deltaByStateId, movement.from_state_id, movement.to_state_id, movement.amount);
+  }
+
+  for (const zone of zoneReturnRows) {
+    addMovementDelta(deltaByStateId, zone.holder_state_id, zone.official_state_id, zone.amount_km2);
   }
 
   return deltaByStateId;
@@ -112,16 +124,16 @@ async function ensureDonorAvailability(simulationId, plan, error = {}) {
   }
 }
 
-async function recordTerritoryMovement(context, clauseId, movementSequence, kind, movement, stateRowsById) {
+async function recordTerritoryMovement(context, clauseId, movementSequence, kind, movement, stateRowsById, cells = []) {
   const fromState = stateRowsById.get(movement.fromStateId);
   const toState = stateRowsById.get(movement.toStateId);
   await run(
     `INSERT INTO simulation_war_peace_territory_movements (
        simulation_id, war_id, agreement_id, clause_id, movement_sequence, movement_kind,
-       from_state_id, to_state_id, from_state_name_snapshot, to_state_name_snapshot, amount
-     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);`,
+       from_state_id, to_state_id, from_state_name_snapshot, to_state_name_snapshot, amount, map_cells
+     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);`,
     [context.simulationId, context.warId, context.agreementId, clauseId, movementSequence, kind,
-      movement.fromStateId, movement.toStateId, fromState.name, toState.name, movement.amount]
+      movement.fromStateId, movement.toStateId, fromState.name, toState.name, movement.amount, JSON.stringify(cells ?? [])]
   );
 }
 

@@ -99,7 +99,7 @@ test('angazovana jedinica zadrzava zivo naoruzanje i strukturu tokom bitke', asy
         scenario.attackerForce.groupId,
         { targetType: 'holding', units: [] }
       ),
-    /Povucite je iz bitke/
+    /mora dobiti bar jednu novu jedinicu koja nastavlja borbu/
   );
 
   await assert.rejects(() => deleteSimulationStateRecord(scenario.simulationId, scenario.attackerStateId), /ucestvuje u ratu/);

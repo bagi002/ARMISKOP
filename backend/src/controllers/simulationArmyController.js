@@ -9,6 +9,7 @@ import {
   retireSimulationArmyWeaponStackRecord,
   transferSimulationArmyWeaponStackRecord
 } from '../services/simulationArmyStructureService.js';
+import { sellSimulationArmyWeaponStackRecord } from '../services/simulationArmyWeaponSaleService.js';
 import { resolveStatusCode } from './simulationArmyControllerShared.js';
 
 async function createArmy(request, response) {
@@ -101,6 +102,21 @@ async function retireArmyWeaponStack(request, response) {
   }
 }
 
+async function sellArmyWeaponStack(request, response) {
+  try {
+    const army = await sellSimulationArmyWeaponStackRecord(
+      request.params.simulationId,
+      request.params.armyId,
+      request.params.stackId,
+      request.body
+    );
+
+    response.status(200).json({ data: army });
+  } catch (error) {
+    response.status(resolveStatusCode(error.message)).json({ message: error.message });
+  }
+}
+
 async function modernizeArmyWeaponStack(request, response) {
   try {
     const army = await modernizeSimulationArmyWeaponStackRecord(
@@ -127,5 +143,6 @@ export {
   getArmy,
   modernizeArmyWeaponStack,
   retireArmyWeaponStack,
+  sellArmyWeaponStack,
   transferArmyWeaponStack
 };

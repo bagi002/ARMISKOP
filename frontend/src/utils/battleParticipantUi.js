@@ -6,7 +6,7 @@ function resolveParticipantById(sides, participantId) {
   );
 }
 
-// UN nije ucesnik rata, ali njegove vojske mogu podrzati bilo koju stranu bitke.
+// UN nije ucesnik rata; njegove vojske podrzavaju samo stranu rata iz vazeceg mandata UN rezolucije.
 function resolveSideForcesForParticipant(sides, forces, participantId, { includeUnForces = true } = {}) {
   const participant = resolveParticipantById(sides, participantId);
 
@@ -21,7 +21,9 @@ function resolveSideForcesForParticipant(sides, forces, participantId, { include
   );
 
   return forces.filter(
-    (force) => sideParticipantIds.has(force.participantId) || (includeUnForces && force.isUnContingent)
+    (force) =>
+      sideParticipantIds.has(force.participantId) ||
+      (includeUnForces && force.isUnContingent && force.mandateSide === participant.side)
   );
 }
 

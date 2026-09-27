@@ -1,3 +1,4 @@
+import { ensurePeaceObligationSchema, peaceClauseTableSql } from './peaceObligationSchema.js';
 import { ensurePeaceTerritorySchema } from './peaceTerritorySchema.js';
 
 async function ensurePeaceAgreementColumns(run, all) {
@@ -45,35 +46,7 @@ async function ensurePeaceClauseColumns(run, all) {
 }
 
 async function ensurePeaceClauseSchema(run, all) {
-  await run(`
-    CREATE TABLE IF NOT EXISTS simulation_war_peace_clauses (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      simulation_id INTEGER NOT NULL,
-      agreement_id INTEGER NOT NULL,
-      sequence_number INTEGER NOT NULL CHECK (sequence_number > 0),
-      clause_type TEXT NOT NULL CHECK (clause_type IN ('general', 'territory_transfer', 'territory_restoration', 'reparation', 'confederation_withdrawal')),
-      clause_kind TEXT NOT NULL DEFAULT 'general' CHECK (clause_kind IN ('general', 'territory_transfer', 'territory_restoration', 'reparation', 'confederation_withdrawal')),
-      title TEXT,
-      description TEXT,
-      from_participant_id INTEGER,
-      to_participant_id INTEGER,
-      from_state_name_snapshot TEXT,
-      to_state_name_snapshot TEXT,
-      amount REAL,
-      installment_count INTEGER,
-      confederation_participant_id INTEGER,
-      member_state_id INTEGER,
-      member_state_name_snapshot TEXT,
-      created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-      FOREIGN KEY (simulation_id) REFERENCES simulations(id) ON DELETE CASCADE,
-      FOREIGN KEY (agreement_id) REFERENCES simulation_war_peace_agreements(id) ON DELETE CASCADE,
-      FOREIGN KEY (from_participant_id) REFERENCES simulation_war_participants(id) ON DELETE SET NULL,
-      FOREIGN KEY (to_participant_id) REFERENCES simulation_war_participants(id) ON DELETE SET NULL,
-      FOREIGN KEY (confederation_participant_id) REFERENCES simulation_war_participants(id) ON DELETE SET NULL,
-      FOREIGN KEY (member_state_id) REFERENCES simulation_states(id) ON DELETE SET NULL,
-      UNIQUE (agreement_id, sequence_number)
-    );
-  `);
+  await run(peaceClauseTableSql('simulation_war_peace_clauses'));
 
   await ensurePeaceClauseColumns(run, all);
 
@@ -126,7 +99,8 @@ async function ensurePeaceAgreementSchema(run, all) {
 
   await ensurePeaceAgreementColumns(run, all);
   await ensurePeaceClauseSchema(run, all);
-  await ensurePeaceTerritorySchema(run);
+  await ensurePeaceTerritorySchema(run, all);
+  await ensurePeaceObligationSchema(run, all);
 
   await run(`
     CREATE TABLE IF NOT EXISTS simulation_war_peace_parties (

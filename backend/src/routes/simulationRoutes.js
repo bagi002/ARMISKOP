@@ -13,6 +13,7 @@ import {
   getArmy,
   modernizeArmyWeaponStack,
   retireArmyWeaponStack,
+  sellArmyWeaponStack,
   transferArmyWeaponStack
 } from '../controllers/simulationArmyController.js';
 import {
@@ -47,7 +48,9 @@ import {
   investInFactory,
   investInStateFactories,
   investInStateInfrastructure,
-  renameCity
+  renameCity,
+  setCityAsCapital,
+  setStateCapital
 } from '../controllers/simulationEconomyController.js';
 import { getSimulationStatistics } from '../controllers/simulationStatisticsController.js';
 import {
@@ -90,12 +93,14 @@ simulationRoutes.post('/:simulationId/map', createSimulationMap);
 simulationRoutes.get('/:simulationId/economy', getSimulationEconomy);
 simulationRoutes.get('/:simulationId/cities/:cityId', getSimulationCity);
 simulationRoutes.patch('/:simulationId/cities/:cityId', renameCity);
+simulationRoutes.post('/:simulationId/cities/:cityId/capital', setCityAsCapital);
 simulationRoutes.post('/:simulationId/cities/:cityId/infrastructure', investInCityInfrastructure);
 simulationRoutes.post('/:simulationId/cities/:cityId/factories', createCityFactory);
 simulationRoutes.post('/:simulationId/cities/:cityId/factories/:factoryId/invest', investInFactory);
 simulationRoutes.get('/:simulationId/factories', getSimulationFactories);
 simulationRoutes.get('/:simulationId/statistics', getSimulationStatistics);
 simulationRoutes.get('/:simulationId/states/:stateId/economy', getSimulationStateEconomy);
+simulationRoutes.post('/:simulationId/states/:stateId/capital', setStateCapital);
 simulationRoutes.post('/:simulationId/states/:stateId/infrastructure', investInStateInfrastructure);
 simulationRoutes.post('/:simulationId/states/:stateId/factories/invest', investInStateFactories);
 simulationRoutes.post('/:simulationId/states', createState);
@@ -122,6 +127,7 @@ simulationRoutes.post(
   transferArmyWeaponStackToArmy
 );
 simulationRoutes.post('/:simulationId/armies/:armyId/weapon-stacks/:stackId/retire', retireArmyWeaponStack);
+simulationRoutes.post('/:simulationId/armies/:armyId/weapon-stacks/:stackId/sell', sellArmyWeaponStack);
 simulationRoutes.get('/:simulationId/weapon-modernization-presets', listWeaponModernizationPresets);
 simulationRoutes.post('/:simulationId/market-weapons/price-preview', previewMarketPrice);
 simulationRoutes.post('/:simulationId/market-weapons', createMarketWeapon);

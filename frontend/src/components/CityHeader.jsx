@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { citiesPath, formatEur, statePath } from '../utils/cityEconomyUi';
+import { occupationBadgeLabel, occupationTitle } from '../utils/cityOccupationUi';
 
-function CityHeader({ simulationId, simulationName, city, stateBudget, isRenaming, onRename }) {
+function CityHeader({ simulationId, simulationName, city, stateBudget, isRenaming, onRename, isSettingCapital, onSetCapital }) {
   const [isEditing, setIsEditing] = useState(false);
   const [draftName, setDraftName] = useState(city.name);
 
@@ -48,9 +49,21 @@ function CityHeader({ simulationId, simulationName, city, stateBudget, isRenamin
           <div className="city-title-row">
             <h1>{city.name}</h1>
             {city.isCapital ? <span className="city-rank-badge capital">Glavni grad</span> : null}
+            {city.isOccupied ? <span className="city-rank-badge warning" title={occupationTitle(city)}>{occupationBadgeLabel(city)}</span> : null}
             <button type="button" className="button ghost city-rename-button" onClick={startEditing} title="Promeni ime grada">
               ✎ Preimenuj
             </button>
+            {!city.isCapital && !city.isOccupied ? (
+              <button
+                type="button"
+                className="button ghost city-rename-button"
+                onClick={onSetCapital}
+                disabled={isSettingCapital}
+                title={`Proglasi ${city.name} glavnim gradom drzave ${city.stateName}`}
+              >
+                {isSettingCapital ? 'Cuvanje...' : '★ Proglasi glavnim gradom'}
+              </button>
+            ) : null}
           </div>
         )}
         <Link to={statePath(simulationId, city.stateId)} className="economy-state-name">

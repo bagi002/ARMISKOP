@@ -1,4 +1,5 @@
 import { formatRoundedCurrency, formatRoundedNumber } from './displayNumber.js';
+import { formatGdpPerCapita } from './stateGdpUi.js';
 
 const SERIES_PALETTE = ['#6fa8dc', '#e06666', '#93c47d', '#f6b26b', '#8e7cc3', '#76a5af', '#ffd966', '#c27ba0', '#a4c2f4', '#b6d7a8'];
 
@@ -6,8 +7,25 @@ const STATE_METRICS = [
   { key: 'territory', label: 'Teritorija', format: (value) => `${formatRoundedNumber(value)} km2` },
   { key: 'population', label: 'Stanovnistvo', format: (value) => formatRoundedNumber(value) },
   { key: 'armyPoints', label: 'Poeni vojske', format: (value) => formatRoundedNumber(value) },
-  { key: 'budget', label: 'Budzet', format: (value) => formatRoundedCurrency(value) }
+  {
+    key: 'income',
+    label: 'Prihod po potezu',
+    format: (value) => formatRoundedCurrency(value),
+    note: 'Bruto prihod ostvaren u potezu: teritorija, porez gradova i profit fabrika. Konfederacija prikazuje doprinose '
+      + 'koje je primila od clanica. Potezi pre uvodjenja ovog pokazatelja nemaju vrednost.'
+  },
+  {
+    key: 'gdpPerCapita',
+    label: 'BDP po stanovniku',
+    format: (value) => formatGdpPerCapita(value),
+    note: 'Prihod po potezu podeljen brojem stanovnika drzave u tom potezu (konfederacija: doprinosi / stanovnici clanica). '
+      + 'Potezi bez prihoda ili bez stanovnika nemaju vrednost.'
+  }
 ];
+
+function hasValue(value) {
+  return value !== null && value !== undefined;
+}
 
 const CATEGORY_MODES = [
   { key: 'points', label: 'Poeni', format: (value) => formatRoundedNumber(value) },
@@ -22,9 +40,9 @@ function formatTurnLabel(turn) {
   return `${String(turn.month).padStart(2, '0')}/${turn.year}`;
 }
 
-// Vrednosti serije po potezu: Map(turnNumber -> broj).
+// Vrednosti serije po potezu: Map(turnNumber -> broj); potez bez vrednosti (null) se preskace.
 function seriesValues(series, readValue) {
-  return new Map(series.map((point) => [point.turnNumber, Number(readValue(point) ?? 0)]));
+  return new Map(series.filter((point) => hasValue(readValue(point))).map((point) => [point.turnNumber, Number(readValue(point))]));
 }
 
 function categoryLines(series, categories, mode) {
@@ -36,12 +54,13 @@ function categoryLines(series, categories, mode) {
   }));
 }
 
-// Poslednja vrednost, promena od prethodnog poteza i od prvog snimka.
+// Poslednja vrednost, promena od prethodnog poteza i od prvog snimka (samo potezi sa vrednoscu).
 function summarizeValues(series, readValue) {
-  if (series.length === 0) return { current: 0, sincePrevious: 0, sinceStart: 0 };
-  const current = Number(readValue(series.at(-1)) ?? 0);
-  const previous = series.length > 1 ? Number(readValue(series.at(-2)) ?? 0) : current;
-  return { current, sincePrevious: current - previous, sinceStart: current - Number(readValue(series[0]) ?? 0) };
+  const points = series.filter((point) => hasValue(readValue(point)));
+  if (points.length === 0) return { current: 0, sincePrevious: 0, sinceStart: 0 };
+  const current = Number(readValue(points.at(-1)));
+  const previous = points.length > 1 ? Number(readValue(points.at(-2))) : current;
+  return { current, sincePrevious: current - previous, sinceStart: current - Number(readValue(points[0])) };
 }
 
 export {

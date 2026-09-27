@@ -1,9 +1,13 @@
 const FACTORY_BUILD_COST = 60000;
+// Svaka postojeca fabrika u istom gradu poskupljuje sledecu za ovaj udeo osnovne cene.
+const FACTORY_BUILD_COST_STEP_RATIO = 0.5;
 const FACTORY_XP_STEP = 100;
 const FACTORY_XP_POINT_COST = 300;
-const FACTORY_XP_DECAY_PER_LEVEL = 10;
+// Udeo trenutnog XP-a koji fabrika gubi svaki potez; odrzavanje raste sporije od kapaciteta,
+// pa svaki nivo vraca isti procenat ulozenog (oko 4.75% po potezu uz pune radnike).
+const FACTORY_XP_DECAY_RATE = 0.015;
 const FACTORY_BASE_WORKERS = 1500;
-const FACTORY_WORKERS_PER_XP = 15;
+const FACTORY_WORKERS_PER_XP = 7.5;
 const FACTORY_PROFIT_PER_WORKER = 1.5;
 const MAX_FACTORY_XP_PER_ACTION = 100000;
 
@@ -25,17 +29,22 @@ function resolveFactoryLevel(xp) {
   return level;
 }
 
-function resolveFactoryXpDecay(level) {
-  return FACTORY_XP_DECAY_PER_LEVEL * Math.max(1, level);
+function resolveFactoryXpDecay(xp) {
+  return normalizeXp(xp) * FACTORY_XP_DECAY_RATE;
 }
 
 function decayFactoryXp(xp) {
   const points = normalizeXp(xp);
-  return Math.max(0, points - resolveFactoryXpDecay(resolveFactoryLevel(points)));
+  return Math.max(0, points - resolveFactoryXpDecay(points));
 }
 
 function resolveFactoryInvestmentCost(points) {
   return Math.max(0, Number(points) || 0) * FACTORY_XP_POINT_COST;
+}
+
+function resolveFactoryBuildCost(existingFactoryCount = 0) {
+  const count = Math.max(0, Math.floor(Number(existingFactoryCount) || 0));
+  return FACTORY_BUILD_COST * (1 + FACTORY_BUILD_COST_STEP_RATIO * count);
 }
 
 // Napredak ka sledecem nivou i upozorenje da fabrika posle poteza pada nivo.
@@ -44,7 +53,7 @@ function resolveFactoryProgress(xp) {
   const level = resolveFactoryLevel(points);
   const levelXp = resolveFactoryLevelThreshold(level);
   const nextLevelXp = resolveFactoryLevelThreshold(level + 1);
-  const xpDecay = resolveFactoryXpDecay(level);
+  const xpDecay = resolveFactoryXpDecay(points);
   return {
     level,
     xp: points,
@@ -60,7 +69,7 @@ function resolveFactoryProgress(xp) {
 }
 
 // Svaki nivo dodaje radna mesta srazmerno XP-u koji trazi (FACTORY_WORKERS_PER_XP po poenu praga),
-// pa skuplji nivo daje vise radnika: 1500, 3000, 6000, 10500, ...
+// pa skuplji nivo daje vise radnika: 1500, 2250, 3750, 6000, 9000, ...
 function resolveFactoryCapacity(level) {
   const safeLevel = Math.max(1, Math.floor(Number(level) || 1));
   return FACTORY_BASE_WORKERS + FACTORY_WORKERS_PER_XP * resolveFactoryLevelThreshold(safeLevel);
@@ -70,26 +79,39 @@ function resolveFactoryCapacityGain(level) {
   return resolveFactoryCapacity(Math.max(1, Math.floor(Number(level) || 1)) + 1) - resolveFactoryCapacity(level);
 }
 
+// Profit je srazmeran popunjenosti: fabrika sa 90% radnika donosi 90% planiranog profita.
 function resolveFactoryProfit(workers) {
   return Math.max(0, Number(workers) || 0) * FACTORY_PROFIT_PER_WORKER;
+}
+
+function resolveFactoryPlannedProfit(level) {
+  return resolveFactoryProfit(resolveFactoryCapacity(level));
+}
+
+function resolveFactoryStaffingPercent(workers, level) {
+  return Math.min(100, (Math.max(0, Number(workers) || 0) / resolveFactoryCapacity(level)) * 100);
 }
 
 export {
   FACTORY_BASE_WORKERS,
   FACTORY_BUILD_COST,
+  FACTORY_BUILD_COST_STEP_RATIO,
   FACTORY_PROFIT_PER_WORKER,
   FACTORY_WORKERS_PER_XP,
-  FACTORY_XP_DECAY_PER_LEVEL,
+  FACTORY_XP_DECAY_RATE,
   FACTORY_XP_POINT_COST,
   FACTORY_XP_STEP,
   MAX_FACTORY_XP_PER_ACTION,
   decayFactoryXp,
+  resolveFactoryBuildCost,
   resolveFactoryCapacity,
   resolveFactoryCapacityGain,
   resolveFactoryInvestmentCost,
   resolveFactoryLevel,
   resolveFactoryLevelThreshold,
+  resolveFactoryPlannedProfit,
   resolveFactoryProfit,
   resolveFactoryProgress,
+  resolveFactoryStaffingPercent,
   resolveFactoryXpDecay
 };

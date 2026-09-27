@@ -1,6 +1,7 @@
 import { all, run } from '../config/database.js';
 import { notFoundError, validationError } from '../services/warErrors.js';
 import { withTransaction } from './simulationWarWriteHelpers.js';
+import { ensureNoNonAggressionConflict } from './simulationPeaceObligationRepository.js';
 
 async function createSimulationWar(simulationId, payload) {
   return withTransaction(async () => {
@@ -34,6 +35,8 @@ async function createSimulationWar(simulationId, payload) {
         'participant_not_in_simulation'
       );
     }
+
+    await ensureNoNonAggressionConflict(simulationId, payload.sideAParticipantIds, payload.sideBParticipantIds, 'Objava rata');
 
     const warInsert = await run(
       `

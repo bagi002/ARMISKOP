@@ -1,62 +1,89 @@
 import { Link } from 'react-router-dom';
 import {
   cityPath,
-  formatEur,
   formatPercent,
   formatPopulation,
   formatXp,
   resolveUnemploymentTone
 } from '../utils/cityEconomyUi';
+import { formatSignedPopulation, resolveChangeTone, resolveEmploymentShare } from '../utils/stateEconomyStatsUi';
+import StateIncomeCard from './StateIncomeCard';
+
+function StatePopulationCard({ simulationId, state }) {
+  const employedShare = resolveEmploymentShare(state.employed, state.unemployed);
+  return (
+    <article className="state-stats-card">
+      <header className="state-stats-card-head">
+        <h3>Stanovnistvo</h3>
+        <span className="muted-text">{state.cityCount} gradova · {Number(state.territoryKm2 ?? 0).toLocaleString('sr-RS')} km²</span>
+      </header>
+      <div className="state-stats-headline">
+        <strong>{formatPopulation(state.population)}</strong>
+        <span className={`state-stats-delta ${resolveChangeTone(state.lastChange)}`} title="Promena broja stanovnika u prethodnom potezu">
+          {formatSignedPopulation(state.lastChange)} prethodni potez
+        </span>
+      </div>
+      <div className="state-stats-bar" role="img" aria-label={`Zaposleno ${formatPercent(100 - state.unemploymentPercent)}`}>
+        <span className="state-stats-bar-part employed" style={{ width: `${employedShare}%` }} />
+      </div>
+      <div className="state-stats-bar-caption">
+        <span>{formatPopulation(state.employed)} zaposlenih</span>
+        <span className={resolveUnemploymentTone(state.unemploymentPercent)}>
+          {formatPercent(state.unemploymentPercent)} nezaposlenih ({formatPopulation(state.unemployed)})
+        </span>
+      </div>
+      <dl className="state-stats-facts">
+        <div>
+          <dt>Glavni grad</dt>
+          <dd>
+            {state.capital ? <Link to={cityPath(simulationId, state.capital.id)}>{state.capital.name}</Link> : '-'}
+            {state.capital ? <span className="muted-text"> · {formatPopulation(state.capital.population)}</span> : null}
+          </dd>
+        </div>
+      </dl>
+    </article>
+  );
+}
+
+function factoryNoun(count) {
+  const lastTwo = count % 100;
+  const last = count % 10;
+  return last >= 2 && last <= 4 && (lastTwo < 12 || lastTwo > 14) ? 'fabrike' : 'fabrika';
+}
+
+function StateIndustryCard({ state }) {
+  return (
+    <article className="state-stats-card">
+      <header className="state-stats-card-head">
+        <h3>Industrija</h3>
+        {state.decliningFactoryCount > 0 ? (
+          <span className="city-rank-badge warning">{state.decliningFactoryCount} pada nivo</span>
+        ) : null}
+      </header>
+      <div className="state-stats-headline">
+        <strong>{state.factoryCount}</strong>
+        <span className="muted-text">{factoryNoun(state.factoryCount)} · ukupno {state.factoryLevelTotal ?? 0} nivoa</span>
+      </div>
+      <dl className="state-stats-facts">
+        <div>
+          <dt>Radna mesta</dt>
+          <dd>{formatPopulation(state.jobCapacity)}</dd>
+        </div>
+        <div title="Fabrike bez ulaganja gube XP svakog poteza">
+          <dt>Gubitak XP</dt>
+          <dd className={state.factoryXpDecay > 0 ? 'negative' : ''}>-{formatXp(state.factoryXpDecay)} / potez</dd>
+        </div>
+      </dl>
+    </article>
+  );
+}
 
 function StateEconomyStats({ simulationId, state }) {
-  const tiles = [
-    {
-      label: 'Stanovnistvo',
-      value: formatPopulation(state.population),
-      hint: `${state.cityCount} gradova · ${Number(state.territoryKm2 ?? 0).toLocaleString('sr-RS')} km2`
-    },
-    {
-      label: 'Glavni grad',
-      value: state.capital ? <Link to={cityPath(simulationId, state.capital.id)}>{state.capital.name}</Link> : '-',
-      hint: state.capital ? `${formatPopulation(state.capital.population)} stanovnika` : 'Drzava nema gradove'
-    },
-    {
-      label: 'Nezaposlenost',
-      value: formatPercent(state.unemploymentPercent),
-      hint: `${formatPopulation(state.employed)} zaposlenih · ${formatPopulation(state.unemployed)} nezaposlenih`,
-      tone: resolveUnemploymentTone(state.unemploymentPercent)
-    },
-    {
-      label: 'Prihod gradova po potezu',
-      value: formatEur(state.projectedTaxIncome + state.projectedFactoryIncome),
-      hint: `porez ${formatEur(state.projectedTaxIncome)} · fabrike ${formatEur(state.projectedFactoryIncome)}`,
-      tone: 'positive'
-    },
-    {
-      label: 'Fabrike',
-      value: state.factoryCount > 0 ? `${state.factoryCount} · nv. ${state.factoryLevelTotal}` : '0',
-      hint: state.decliningFactoryCount > 0
-        ? `${state.decliningFactoryCount} pada nivo sledeceg poteza`
-        : `${formatPopulation(state.jobCapacity)} radnih mesta · -${formatXp(state.factoryXpDecay)} po potezu`,
-      tone: state.decliningFactoryCount > 0 ? 'negative' : ''
-    },
-    {
-      label: 'Prethodni potez',
-      value: `${state.lastChange >= 0 ? '+' : ''}${formatPopulation(state.lastChange)}`,
-      hint: 'Promena broja stanovnika u gradovima',
-      tone: state.lastChange > 0 ? 'positive' : state.lastChange < 0 ? 'negative' : ''
-    }
-  ];
-
   return (
-    <div className="economy-summary-grid city-stats-grid">
-      {tiles.map((tile) => (
-        <div key={tile.label} className={`economy-summary-tile ${tile.tone ?? ''}`}>
-          <span className="muted-text">{tile.label}</span>
-          <strong>{tile.value}</strong>
-          <span className="muted-text">{tile.hint}</span>
-        </div>
-      ))}
+    <div className="state-stats-grid">
+      <StatePopulationCard simulationId={simulationId} state={state} />
+      <StateIncomeCard state={state} />
+      <StateIndustryCard state={state} />
     </div>
   );
 }

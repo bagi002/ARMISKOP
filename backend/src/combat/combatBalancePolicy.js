@@ -1,10 +1,14 @@
-import { HELICOPTERS, airTargetPriorities, canonicalizeCombatNumber, groundFundTargetCategories } from './combatCategories.js';
+import {
+  AIRCRAFT, ARMORED_VEHICLES, ARTILLERY, HELICOPTERS, PVO, TANKS,
+  airTargetPriorities, canonicalizeCombatNumber, groundFundTargetCategories
+} from './combatCategories.js';
 
 // Istorijske konstante ostaju za citanje ranijih krugova; novi obracun koristi glatku DEF krivu.
 const MINIMUM_PENETRATION_RATIO = 0.2; // Samo za istorijske prikaze/testove starog obracuna.
-const COMBAT_RULESET_VERSION = 'battle-v4';
-// v2-v4 dele domene i DEF krivu; v3 menja tempo, v4 srazmerne gubitke, srecu i indeks poena.
-const REBALANCED_RULESET_VERSIONS = new Set(['battle-v2', 'battle-v3', COMBAT_RULESET_VERSION]);
+const COMBAT_RULESET_VERSION = 'battle-v5';
+// v2-v5 dele domene i DEF krivu; v3 menja tempo, v4 srazmerne gubitke, srecu i indeks poena,
+// v5 deli ATK aviona srazmerno vazdusnim ciljevima protivnika umesto fiksnih 50%.
+const REBALANCED_RULESET_VERSIONS = new Set(['battle-v2', 'battle-v3', 'battle-v4', COMBAT_RULESET_VERSION]);
 const DEFENSE_CURVE_WEIGHT = 4;
 // Kopneno utvrdjenje pripada strani na sopstvenoj teritoriji.
 const DEFENDER_FORTIFICATION_MULTIPLIER = 1.15;
@@ -14,6 +18,20 @@ const MAX_ROUND_HEALTH_LOSS_RATIO = 0.35;
 const AIR_SUPPORT_FRONT_WEIGHT = 0.25;
 // Kopnena vatra obara helikopter neefikasno: unistenje kosta GROUND fond ovoliko puta HELTH.
 const GROUND_FIRE_HELICOPTER_COST_MULTIPLIER = 2;
+
+function readHealth(categoryTotals, category) {
+  return Math.max(0, Number(categoryTotals?.[category]?.health ?? 0) || 0);
+}
+
+// Udeo ATK aviona usmeren na vazduh = udeo HELTH-a protivnickih aviona i helikoptera u HELTH-u svih
+// njegovih ciljeva; ostatak ide na kopno. Protivnik bez vazdusnih ciljeva -> 0, samo vazdusni -> 1.
+function resolveAircraftAirShare(opponentCategoryTotals) {
+  const air = readHealth(opponentCategoryTotals, AIRCRAFT) + readHealth(opponentCategoryTotals, HELICOPTERS);
+  if (air <= 0) return 0;
+  const ground = [ARMORED_VEHICLES, ARTILLERY, TANKS, PVO]
+    .reduce((total, category) => total + readHealth(opponentCategoryTotals, category), 0);
+  return canonicalizeCombatNumber(air / (air + ground));
+}
 
 // Poeni fonda potrebni za unistenje jednog primerka; gubitak HELTH-a strane ostaje stvarni HELTH.
 function resolveTargetPointCost(stack, domain) {
@@ -121,6 +139,7 @@ export {
   MAX_ROUND_HEALTH_LOSS_RATIO,
   MINIMUM_PENETRATION_RATIO,
   normalizeCarriedDamage,
+  resolveAircraftAirShare,
   resolveCarriedDamageAfterRound,
   resolveFrontPushPoints,
   resolveOpponentDefenseMultiplier,

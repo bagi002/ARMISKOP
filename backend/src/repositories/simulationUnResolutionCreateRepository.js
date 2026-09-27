@@ -3,6 +3,8 @@ import { findSimulationById } from './simulationRepository.js';
 import { finalizeUnResolution } from './simulationUnResolutionDecisionRepository.js';
 import { ensureResolutionCanBeSuperseded } from './simulationUnResolutionLifecycleRepository.js';
 import { insertUnResolutionRules } from './simulationUnResolutionRuleRepository.js';
+import { ensureWarMandateCanBeProposed } from './simulationUnWarMandateRepository.js';
+import { ensureUnMeasureCanBeProposed, insertUnResolutionMeasure } from './simulationUnMeasureRepository.js';
 import {
   ensureActiveUnMember,
   ensureSimulationExists,
@@ -31,9 +33,11 @@ async function insertResolutionRecord(simulationId, payload, resolutionNumber, t
         target_state_id,
         created_year,
         created_month,
-        rules_version
+        rules_version,
+        war_mandate_war_id,
+        war_mandate_side
       )
-      VALUES (?, ?, ?, ?, ?, 'pending', ?, ?, ?, ?, ?, ?, ?, 1);
+      VALUES (?, ?, ?, ?, ?, 'pending', ?, ?, ?, ?, ?, ?, ?, 1, ?, ?);
     `,
     [
       simulationId,
@@ -47,7 +51,9 @@ async function insertResolutionRecord(simulationId, payload, resolutionNumber, t
       payload.targetScope,
       payload.targetScope === 'state' ? payload.targetStateId : null,
       timelineRow?.current_year === undefined ? null : Number(timelineRow.current_year),
-      timelineRow?.current_month === undefined ? null : Number(timelineRow.current_month)
+      timelineRow?.current_month === undefined ? null : Number(timelineRow.current_month),
+      payload.warMandateWarId ?? null,
+      payload.warMandateSide ?? null
     ]
   );
 
@@ -82,8 +88,14 @@ async function createUnResolution(simulationId, payload) {
     const supersededResolutionId = payload.repealsResolutionId ?? payload.replacesResolutionId;
 
     if (supersededResolutionId) {
-      await ensureResolutionCanBeSuperseded(simulationId, supersededResolutionId);
+      await ensureResolutionCanBeSuperseded(simulationId, supersededResolutionId, null, payload.resolutionType);
     }
+
+    if (payload.resolutionType === 'war_mandate') {
+      await ensureWarMandateCanBeProposed(simulationId, payload.warMandateWarId, payload.warMandateSide);
+    }
+
+    const measureStateNames = payload.measure ? await ensureUnMeasureCanBeProposed(simulationId, payload.measure) : null;
 
     const resolutionId = await insertResolutionRecord(
       simulationId,
@@ -93,6 +105,10 @@ async function createUnResolution(simulationId, payload) {
     );
 
     await insertUnResolutionRules(simulationId, resolutionId, payload.rules);
+
+    if (payload.measure) {
+      await insertUnResolutionMeasure(simulationId, resolutionId, payload.measure, measureStateNames);
+    }
 
     await run(
       `

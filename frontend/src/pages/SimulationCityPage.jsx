@@ -3,7 +3,8 @@ import {
   buildCityFactory,
   investInCityFactory,
   investInCityInfrastructure,
-  renameSimulationCity
+  renameSimulationCity,
+  setSimulationCityAsCapital
 } from '../api/simulationEconomyApi';
 import useSimulationCity from '../hooks/useSimulationCity';
 import SimulationSidebar from '../components/SimulationSidebar';
@@ -46,6 +47,12 @@ function SimulationCityPage() {
           stateBudget={stateBudget}
           isRenaming={busyAction === 'rename'}
           onRename={(name) => runAction('rename', () => renameSimulationCity(simulationId, cityId, name), `Grad je preimenovan u "${name}".`)}
+          isSettingCapital={busyAction === 'capital'}
+          onSetCapital={() => runAction(
+            'capital',
+            () => setSimulationCityAsCapital(simulationId, cityId),
+            `${city.name} je novi glavni grad drzave ${city.stateName}.`
+          )}
         />
         {actionError ? <p className="form-message error city-page-message">{actionError}</p> : null}
         {notice ? <p className="form-message success city-page-message" role="status">{notice}</p> : null}

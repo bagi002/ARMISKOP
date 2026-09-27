@@ -1,190 +1,120 @@
-import { useMemo, useState } from 'react';
-import PeaceConsequencePreview from './PeaceConsequencePreview';
+import { useState } from 'react';
+import usePeaceAgreementForm from '../hooks/usePeaceAgreementForm';
+import PeaceBasicsStep from './PeaceBasicsStep';
 import PeaceClauseEditor from './PeaceClauseEditor';
-import PeaceParticipantPicker from './PeaceParticipantPicker';
-import PeaceScopeOptions from './PeaceScopeOptions';
+import PeaceConsequencePreview from './PeaceConsequencePreview';
+import PeacePartiesStep from './PeacePartiesStep';
+import PeaceStepNav, { PEACE_STEPS } from './PeaceStepNav';
+import PeaceTerritoryStep from './PeaceTerritoryStep';
 import WarModalShell from './WarModalShell';
-import { resolvePeaceAgreementConsequences } from '../utils/peaceAgreementUi';
 
-function PeaceAgreementModal({ war, sides, activeBattles, confederationMembers, isSaving, errorMessage, onClose, onSubmit }) {
-  const [draft, setDraft] = useState({ name: '', description: '', scope: 'partial', ceasefireDurationMonths: 6 });
-  const [signatoryIds, setSignatoryIds] = useState([]);
-  const [exitingIds, setExitingIds] = useState([]);
-  const [clauses, setClauses] = useState([]);
+function resolveStepCompletion(form) {
+  const { draft, consequences } = form;
+  return {
+    basics: draft.name.trim().length > 0 && (!consequences.isCeasefire || consequences.hasValidConsequence),
+    parties: consequences.hasBothSideSignatories && consequences.hasValidConsequence,
+    territory: form.unassignedCells === 0,
+    clauses: consequences.clausesHaveSigningActors,
+    review: form.canSubmit
+  };
+}
+
+// Mirovni sporazum u koracima (REQ-SW-138); teritorija i mapa po REQ-SW-134..136.
+function PeaceAgreementModal({ simulationId, war, sides, activeBattles, confederationMembers, isSaving, errorMessage, onClose, onSubmit }) {
+  const form = usePeaceAgreementForm({ simulationId, war, sides, activeBattles, confederationMembers });
+  const [step, setStep] = useState('basics');
   const [isConfirming, setIsConfirming] = useState(false);
-
-  const activeParticipants = useMemo(
-    () => [...sides.A.participants, ...sides.B.participants].filter((participant) => participant.status === 'active'),
-    [sides]
-  );
+  const resetConfirm = () => setIsConfirming(false);
+  const { consequences, clauses, canSubmit } = form;
   const sideLabels = { A: war.sideAName, B: war.sideBName };
-  const { isCeasefire, effectiveExitingIds, affectedBattles, remainingBySide, hasBothSideSignatories,
-    clausesHaveSigningActors, willEndWar, hasValidConsequence } = resolvePeaceAgreementConsequences({
-    draft, activeParticipants, sides, activeBattles, signatoryIds, exitingIds, clauses
-  });
-  const canSubmit = draft.name.trim().length > 0 && hasBothSideSignatories && clausesHaveSigningActors && hasValidConsequence;
-
-  const toggleId = (setter) => (participantId) =>
-    setter((currentIds) =>
-      currentIds.includes(participantId)
-        ? currentIds.filter((entry) => entry !== participantId)
-        : [...currentIds, participantId]
-    );
+  const stateNames = new Map((form.map.record?.states ?? []).map((state) => [Number(state.id), state.name]));
+  const nameOf = (stateId) => stateNames.get(Number(stateId)) ?? `#${stateId}`;
+  const completion = resolveStepCompletion(form);
+  const stepIndex = PEACE_STEPS.findIndex((entry) => entry.key === step);
+  const isReview = step === 'review';
 
   const handleSubmit = (event) => {
     event.preventDefault();
-
-    if (!canSubmit) {
+    if (!isReview) {
+      setStep(PEACE_STEPS[stepIndex + 1].key);
       return;
     }
-
+    if (!canSubmit) return;
     if (!isConfirming) {
       setIsConfirming(true);
       return;
     }
-
-    onSubmit({
-      name: draft.name.trim(),
-      description: draft.description.trim(),
-      scope: draft.scope,
-      signatoryParticipantIds: signatoryIds,
-      exitingParticipantIds: draft.scope === 'partial' ? exitingIds : [],
-      ceasefireDurationMonths: isCeasefire ? Number(draft.ceasefireDurationMonths) : null,
-      clauses
-    });
+    onSubmit(form.buildPayload());
   };
 
   return (
-    <WarModalShell
-      kicker="Diplomatija"
-      title="Mirovni sporazum"
-      titleId="peace-agreement-title"
-      isBusy={isSaving}
-      onClose={onClose}
-      className="peace-agreement-modal"
-    >
+    <WarModalShell kicker="Diplomatija" title="Mirovni sporazum" titleId="peace-agreement-title" isBusy={isSaving} onClose={onClose}
+      className="peace-agreement-modal">
       <form className="simulation-form" onSubmit={handleSubmit}>
-        <label>
-          Naziv sporazuma
-          <input
-            type="text"
-            value={draft.name}
-            onChange={(event) => setDraft((current) => ({ ...current, name: event.target.value }))}
-            maxLength={120}
-            autoFocus
-            disabled={isSaving}
-            required
-          />
-        </label>
+        <PeaceStepNav activeStep={step} completion={completion} isBusy={isSaving} onSelect={(key) => {
+          setStep(key);
+          resetConfirm();
+        }} />
 
-        <label>
-          Opis (opciono)
-          <textarea
-            value={draft.description}
-            onChange={(event) => setDraft((current) => ({ ...current, description: event.target.value }))}
-            maxLength={1000}
-            rows={3}
-            disabled={isSaving}
-          />
-        </label>
-
-        <PeaceScopeOptions
-          scope={draft.scope}
-          isBusy={isSaving}
-          onSelect={(scope) => {
-            setDraft((current) => ({ ...current, scope }));
-            setIsConfirming(false);
-          }}
-        />
-
-        {isCeasefire ? (
-          <label className="peace-ceasefire-duration">
-            Trajanje prekida vatre (meseci)
-            <input
-              type="number"
-              min="3"
-              max="120"
-              step="3"
-              value={draft.ceasefireDurationMonths}
-              onChange={(event) => {
-                setDraft((current) => ({ ...current, ceasefireDurationMonths: event.target.value }));
-                setIsConfirming(false);
+        {step === 'basics' ? <PeaceBasicsStep form={form} isBusy={isSaving} onChanged={resetConfirm} /> : null}
+        {step === 'parties' ? <PeacePartiesStep form={form} sideLabels={sideLabels} isBusy={isSaving} onChanged={resetConfirm} /> : null}
+        {step === 'territory' ? <PeaceTerritoryStep form={form} nameOf={nameOf} isBusy={isSaving} /> : null}
+        {step === 'clauses' ? (
+          <>
+            <PeaceClauseEditor
+              clauses={clauses}
+              participants={form.activeParticipants}
+              sides={sides}
+              confederationMembers={confederationMembers}
+              territoryMap={form.territoryMap}
+              isBusy={isSaving}
+              onChange={(nextClauses) => {
+                form.setClauses(nextClauses);
+                resetConfirm();
               }}
-              disabled={isSaving}
             />
-          </label>
+            {!consequences.clausesHaveSigningActors ? <p className="form-message error">Svaki akter izvrsive odredbe mora biti potpisnik.</p> : null}
+          </>
         ) : null}
-
-        <PeaceParticipantPicker
-          legend="Potpisnici"
-          participants={activeParticipants}
-          selectedIds={signatoryIds}
-          onToggle={toggleId(setSignatoryIds)}
-          isBusy={isSaving}
-          sideLabels={sideLabels}
-        />
-
-        {draft.scope === 'partial' ? (
-          <PeaceParticipantPicker
-            legend="Ucesnici koji izlaze iz rata"
-            participants={activeParticipants}
-            selectedIds={exitingIds}
-            onToggle={(participantId) => {
-              toggleId(setExitingIds)(participantId);
-              setIsConfirming(false);
-            }}
-            isBusy={isSaving}
-            sideLabels={sideLabels}
+        {isReview ? (
+          <PeaceConsequencePreview
+            war={war}
+            exitingCount={consequences.effectiveExitingIds.length}
+            remainingBySide={consequences.remainingBySide}
+            affectedBattles={consequences.affectedBattles}
+            willEndWar={consequences.willEndWar}
+            scope={form.draft.scope}
+            ceasefireDurationMonths={Number(form.draft.ceasefireDurationMonths)}
+            clauseCount={clauses.length}
+            restoresTerritory={clauses.some((clause) => clause.type === 'territory_restoration')}
+            principle={form.principle}
+            zoneCount={form.projection.results.length}
+            territoryBalance={form.territoryBalance}
+            nameOf={nameOf}
           />
         ) : null}
 
-        <PeaceClauseEditor
-          clauses={clauses}
-          participants={activeParticipants}
-          sides={sides}
-          confederationMembers={confederationMembers}
-          isBusy={isSaving}
-          onChange={(nextClauses) => {
-            setClauses(nextClauses);
-            setIsConfirming(false);
-          }}
-        />
-
-        {!hasBothSideSignatories ? <p className="war-modal-note">Izaberi najmanje jednog potpisnika sa obe strane.</p> : null}
-        {!clausesHaveSigningActors ? <p className="form-message error">Svaki akter izvrsive odredbe mora biti potpisnik.</p> : null}
-
-        <PeaceConsequencePreview
-          war={war}
-          exitingCount={effectiveExitingIds.length}
-          remainingBySide={remainingBySide}
-          affectedBattles={affectedBattles}
-          willEndWar={willEndWar}
-          scope={draft.scope}
-          ceasefireDurationMonths={Number(draft.ceasefireDurationMonths)}
-          clauseCount={clauses.length}
-          restoresTerritory={clauses.some((clause) => clause.type === 'territory_restoration')}
-        />
-
+        {isReview && !canSubmit ? <p className="war-modal-note">Dopuni korake bez oznake ✓ pre potpisivanja.</p> : null}
         {errorMessage ? <p className="form-message error">{errorMessage}</p> : null}
 
         <div className="form-actions">
           {isConfirming ? (
             <span className="peace-confirm-question">
-              Potvrdi potpisivanje: {isCeasefire
-                ? `prekid vatre traje ${draft.ceasefireDurationMonths} meseci`
-                : `${effectiveExitingIds.length} ucesnika izlazi, ${affectedBattles.length} bitaka se zavrsava${willEndWar ? ', rat se zavrsava' : ''}`}; odredbi: {clauses.length}.
+              Potvrdi potpisivanje: {consequences.isCeasefire
+                ? `prekid vatre traje ${form.draft.ceasefireDurationMonths} meseci`
+                : `${consequences.effectiveExitingIds.length} ucesnika izlazi, ${consequences.affectedBattles.length} bitaka se zavrsava${consequences.willEndWar ? ', rat se zavrsava' : ''}, zona: ${form.projection.results.length}`}; odredbi: {clauses.length}.
             </span>
           ) : null}
-          <button type="submit" className={`button ${isConfirming ? 'danger' : 'primary'}`} disabled={isSaving || !canSubmit}>
-            {isSaving ? 'Potpisivanje...' : isConfirming ? 'Potvrdi i potpisi' : 'Potpisi sporazum'}
+          <button type="submit" className={`button ${isConfirming ? 'danger' : 'primary'}`} disabled={isSaving || (isReview && !canSubmit)}>
+            {isSaving ? 'Potpisivanje...' : !isReview ? 'Dalje' : isConfirming ? 'Potvrdi i potpisi' : 'Potpisi sporazum'}
           </button>
           <button
             type="button"
             className="button ghost"
-            onClick={isConfirming ? () => setIsConfirming(false) : onClose}
+            onClick={isConfirming ? resetConfirm : stepIndex > 0 ? () => setStep(PEACE_STEPS[stepIndex - 1].key) : onClose}
             disabled={isSaving}
           >
-            {isConfirming ? 'Nazad' : 'Odustani'}
+            {isConfirming || stepIndex > 0 ? 'Nazad' : 'Odustani'}
           </button>
         </div>
       </form>

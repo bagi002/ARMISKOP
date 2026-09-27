@@ -116,7 +116,6 @@ function SimulationStatesView({
             states={sortedStates}
             sortConfig={sortConfig}
             onSortChange={onSortChange}
-            onStateSelect={onStateSelect}
             onStateOpen={(state) => navigate(statePath(simulationId, state.id))}
           />
         </section>

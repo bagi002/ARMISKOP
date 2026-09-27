@@ -1,5 +1,5 @@
 import { resolveFactoryInvestmentCost } from '../utils/economyEngine.js';
-import { formatEur, formatPopulation, formatXp, resolveFactoryTone } from '../utils/cityEconomyUi';
+import { formatEur, formatPercent, formatPopulation, formatXp, resolveFactoryTone } from '../utils/cityEconomyUi';
 import FactoryXpMeter from './FactoryXpMeter';
 import QuickPointsForm from './QuickPointsForm';
 
@@ -9,7 +9,8 @@ function CityFactoryCard({ factory, costs, stateBudget, busyAction, onInvest }) 
   const tone = resolveFactoryTone(factory);
   const isBusy = busyAction === `invest-${factory.id}`;
   const canReachNext = factory.nextLevelCost <= stateBudget;
-  const workersPercent = factory.capacity > 0 ? Math.min(100, (factory.workers / factory.capacity) * 100) : 0;
+  const workersPercent = factory.staffingPercent ?? 0;
+  const isUnderstaffed = workersPercent < 100;
 
   return (
     <article className={`city-factory-card ${tone}`}>
@@ -27,8 +28,14 @@ function CityFactoryCard({ factory, costs, stateBudget, busyAction, onInvest }) 
         <div>
           <span className="muted-text">Profit / potez</span>
           <strong className="positive">{formatEur(factory.profit)}</strong>
+          {isUnderstaffed ? <small className="muted-text">od {formatEur(factory.plannedProfit)} planiranih</small> : null}
         </div>
       </div>
+      {isUnderstaffed ? (
+        <p className="city-factory-warning">
+          Popunjeno {formatPercent(workersPercent)} radnih mesta, pa fabrika donosi {formatPercent(workersPercent)} planiranog profita.
+        </p>
+      ) : null}
       {factory.dropsNextTurn ? (
         <p className="city-factory-warning">Bez ulaganja fabrika sledeceg poteza pada na nivo {factory.level - 1}.</p>
       ) : null}

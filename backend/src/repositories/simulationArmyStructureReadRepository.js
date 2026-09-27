@@ -6,6 +6,7 @@ import {
   listArmyGroupRows,
   listArmyWeaponStackRows
 } from './simulationArmyStructureShared.js';
+import { loadUnPurchasePolicyForState } from './simulationUnPurchasePolicyRepository.js';
 
 function resolveArmyTotalsFromStacks(stacks) {
   const totals = createEmptyCategoryCounts();
@@ -59,7 +60,11 @@ async function findSimulationArmyStructureById(simulationId, armyId) {
     return null;
   }
 
-  const [groupRows, stackRows] = await Promise.all([listArmyGroupRows(simulationId, armyId), listArmyWeaponStackRows(simulationId, armyId)]);
+  const [groupRows, stackRows, unPurchasePolicy] = await Promise.all([
+    listArmyGroupRows(simulationId, armyId),
+    listArmyWeaponStackRows(simulationId, armyId),
+    loadUnPurchasePolicyForState(simulationId, armyRow.state_id)
+  ]);
 
   const { groups, stacks } = buildArmyGroupTree(groupRows, stackRows);
   const armyTotals = resolveArmyTotalsFromStacks(stacks);
@@ -82,6 +87,7 @@ async function findSimulationArmyStructureById(simulationId, armyId) {
     groups,
     weaponStacks: stacks,
     defaultGroupId: defaultGroup ? defaultGroup.id : null,
+    unPurchasePolicy,
     createdAt: armyRow.created_at
   };
 }

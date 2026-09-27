@@ -8,10 +8,13 @@ import {
   listSimulationFactoryNames
 } from '../repositories/simulationCityRepository.js';
 import { syncSimulationCitiesInTransaction } from '../repositories/simulationCitySeedRepository.js';
+import { findSimulationMap } from '../repositories/simulationMapRepository.js';
+import { resolveCityOccupation } from '../models/simulationCityOccupationModel.js';
 import {
   findLastEconomyTurn,
   findSimulationEconomyHeader,
-  listEconomyStates
+  listEconomyStates,
+  listStateNamesById
 } from '../repositories/simulationEconomyReadRepository.js';
 import { pickDefaultFactoryName, resolveUnemploymentPercent } from '../../../shared/economy/index.js';
 import { notFoundError } from './warErrors.js';
@@ -35,7 +38,9 @@ function summarizeState(state, cities) {
     factoryXpDecay: sum.factoryXpDecay + city.factoryXpDecay,
     jobCapacity: sum.jobCapacity + city.jobCapacity,
     projectedTaxIncome: sum.projectedTaxIncome + city.projectedTaxIncome,
-    projectedFactoryIncome: sum.projectedFactoryIncome + city.projectedFactoryIncome
+    projectedFactoryIncome: sum.projectedFactoryIncome + city.projectedFactoryIncome,
+    occupiedCityCount: sum.occupiedCityCount + (city.isOccupied ? 1 : 0),
+    occupationPenalty: sum.occupationPenalty + (city.occupationPenalty ?? 0)
   }), {
     population: 0,
     employed: 0,
@@ -45,7 +50,9 @@ function summarizeState(state, cities) {
     factoryXpDecay: 0,
     jobCapacity: 0,
     projectedTaxIncome: 0,
-    projectedFactoryIncome: 0
+    projectedFactoryIncome: 0,
+    occupiedCityCount: 0,
+    occupationPenalty: 0
   });
 
   return {
@@ -62,9 +69,18 @@ function withoutFactories(city) {
   return { ...rest, decliningFactoryCount: factories.filter((factory) => factory.dropsNextTurn).length };
 }
 
+function withOccupiedFromName(city, stateNames) {
+  return city.isOccupied ? { ...city, occupiedFromStateName: stateNames.get(city.occupiedFromStateId) ?? null } : city;
+}
+
 async function listPresentedCities(simulationId) {
   const factoriesByCity = groupFactoriesByCity(await listSimulationFactories(simulationId));
-  return (await listSimulationCities(simulationId)).map((city) => presentCity(city, factoriesByCity.get(city.id) ?? []));
+  const map = await findSimulationMap(simulationId);
+  const stateNames = await listStateNamesById(simulationId);
+  return (await listSimulationCities(simulationId)).map((city) => withOccupiedFromName(
+    presentCity(city, factoriesByCity.get(city.id) ?? [], resolveCityOccupation(map, city)),
+    stateNames
+  ));
 }
 
 async function getSimulationEconomyRecord(simulationIdValue) {
@@ -104,12 +120,13 @@ async function loadCityOrThrow(simulationId, cityIdValue) {
 async function buildCityRecord(simulation, cityId) {
   const city = await loadCityOrThrow(simulation.id, cityId);
   const factories = await listCityFactories(city.id);
-  const presented = presentCity(city, factories);
+  const occupation = resolveCityOccupation(await findSimulationMap(simulation.id), city);
+  const presented = withOccupiedFromName(presentCity(city, factories, occupation), await listStateNamesById(simulation.id));
   return {
     simulation,
     city: presented,
     stateBudget: await findStateBudget(city.stateId),
-    costs: presentCityCosts(city),
+    costs: presentCityCosts(city, factories.length),
     suggestedFactoryName: pickDefaultFactoryName(city.name, factories.length, await listSimulationFactoryNames(simulation.id))
   };
 }

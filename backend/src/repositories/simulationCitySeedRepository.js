@@ -1,8 +1,10 @@
 import { all, run } from '../config/database.js';
-import { countCellsByOwner, listCellsOfOwner, placeCities, resolveCityCells } from '../../../shared/map/index.js';
+import { applyBattleProgress, countCellsByOwner, listCellsOfOwner, placeCities, resolveCityCells } from '../../../shared/map/index.js';
 import { buildCityPlan, buildNameKeySet } from '../../../shared/economy/index.js';
 import { findSimulationMap } from './simulationMapRepository.js';
+import { listActiveMapBattleRows, mapBattleRow } from './simulationMapReadRepository.js';
 import { insertCity } from './simulationCityRepository.js';
+import { ensureStateCapitals } from './simulationStateCapitalRepository.js';
 import { withTransaction } from './simulationWarWriteHelpers.js';
 
 async function markStatesSeeded(stateIds) {
@@ -53,36 +55,20 @@ async function seedStateCities(simulationId, map, stateEntries) {
   await markStatesSeeded([...plans.keys()]);
 }
 
-async function reassignCitiesToOfficialHolders(simulationId, map) {
-  const officialByCell = new Map(map.landCells.map((cell, index) => [Number(cell), map.officials[index]]));
+// Grad pripada drzavi koja stvarno drzi njegovu celiju: holders mape plus napredak fronta aktivnih bitaka
+// (isti prikaz kao na mapi). Tokom rata napadac preuzima grad kao okupiran (REQ-SW-130), a povlacenjem
+// fronta ili povratkom celije grad se vraca braniocu. Promena vlasnika skida status glavnog grada.
+async function reassignCitiesToControllingStates(simulationId, map) {
+  const battles = (await listActiveMapBattleRows(simulationId)).map(mapBattleRow);
+  const holders = applyBattleProgress(map, battles);
+  const holderByCell = new Map(map.landCells.map((cell, index) => [Number(cell), holders[index]]));
   const cities = await all('SELECT id, state_id, map_cell FROM simulation_cities WHERE simulation_id = ?;', [simulationId]);
 
   for (const city of cities) {
-    const official = officialByCell.get(Number(city.map_cell));
-    if (official === undefined || official === null || Number(official) === Number(city.state_id)) continue;
-    await run('UPDATE simulation_cities SET state_id = ?, is_capital = 0 WHERE id = ?;', [official, city.id]);
+    const holder = holderByCell.get(Number(city.map_cell));
+    if (holder === undefined || holder === null || Number(holder) === Number(city.state_id)) continue;
+    await run('UPDATE simulation_cities SET state_id = ?, is_capital = 0 WHERE id = ?;', [holder, city.id]);
   }
-}
-
-async function ensureStateCapitals(simulationId) {
-  await run(
-    `
-      UPDATE simulation_cities SET is_capital = 1
-      WHERE id IN (
-        SELECT (
-          SELECT candidate.id FROM simulation_cities candidate
-          WHERE candidate.state_id = city.state_id
-          ORDER BY candidate.population DESC, candidate.id ASC
-          LIMIT 1
-        )
-        FROM simulation_cities city
-        WHERE city.simulation_id = ?
-        GROUP BY city.state_id
-        HAVING MAX(city.is_capital) = 0
-      );
-    `,
-    [simulationId]
-  );
 }
 
 async function seedMissingStateCities(simulationId, map) {
@@ -110,8 +96,8 @@ async function seedMissingStateCities(simulationId, map) {
 async function syncSimulationCities(simulationId) {
   const map = await findSimulationMap(simulationId);
   if (!map) return;
-  await reassignCitiesToOfficialHolders(simulationId, map);
-  await ensureStateCapitals(simulationId);
+  await reassignCitiesToControllingStates(simulationId, map);
+  await ensureStateCapitals(simulationId, map);
   await seedMissingStateCities(simulationId, map);
 }
 

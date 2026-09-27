@@ -1,4 +1,4 @@
-import { buildStrengthMetricRows, formatShareRatio, resolveDomainVerdict } from '../utils/battleStrengthUi';
+import { buildStrengthMetricRows, formatShareRatio, resolveAirVerdict, resolveDomainVerdict } from '../utils/battleStrengthUi';
 import { formatPoints } from '../utils/simulationWarsUi';
 
 function ShareBar({ shares }) {
@@ -14,7 +14,7 @@ function ShareBar({ shares }) {
   );
 }
 
-function DomainRows({ title, domainLabel, comparison }) {
+function DomainRows({ title, domainLabel, comparison, verdict = null }) {
   const rows = buildStrengthMetricRows(comparison);
 
   return (
@@ -24,7 +24,7 @@ function DomainRows({ title, domainLabel, comparison }) {
           {title}
         </th>
         <td colSpan={3} className={`round-strength-verdict leader-${comparison.leader}`}>
-          {resolveDomainVerdict(comparison.attacker.fund, comparison.defender.fund, comparison.leader, domainLabel)}
+          {verdict ?? resolveDomainVerdict(comparison.attacker.fund, comparison.defender.fund, comparison.leader, domainLabel)}
         </td>
       </tr>
       {rows.map((row) => (
@@ -72,12 +72,13 @@ function BattleRoundStrengthPanel({ comparison, attackerName, defenderName }) {
           </thead>
           <tbody>
             <DomainRows title="Kopno" domainLabel="na kopnu" comparison={comparison.ground} />
-            <DomainRows title="Vazduh" domainLabel="u vazduhu" comparison={comparison.air} />
+            <DomainRows title="Vazduh" domainLabel="u vazduhu" comparison={comparison.air} verdict={resolveAirVerdict(comparison.air)} />
           </tbody>
         </table>
       </div>
       <p className="round-strength-note">
-        Avioni dijele napad između vazdušnih i kopnenih ciljeva kada protivnik ima avijaciju.
+        Avioni dijele napad između vazdušnih i kopnenih ciljeva srazmerno HELTH-u protivničkih aviona i helikoptera
+        u odnosu na sve njegove ciljeve.
         PVO napada samo avione i helikoptere. Odbrana postepeno ublažava štetu;
         kopneno utvrđenje važi za stranu na sopstvenoj teritoriji.
 

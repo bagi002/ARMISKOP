@@ -70,6 +70,16 @@ test('u prikazu objedinjuje stackove kada su karakteristike unutar plus-minus 5 
   assert.equal(aggregatedStack.purchaseYearLabel, '1953-1954');
 });
 
+test('objedinjen red prikazuje stanje kao prosek izvornih stackova ponderisan kolicinom', () => {
+  const [aggregatedStack] = resolveAggregatedDetailStacks([
+    { ...baseStack, quantity: 30, conditionPercent: 90 },
+    { ...baseStack, id: 737, quantity: 10, conditionPercent: 70 }
+  ]);
+
+  assert.equal(aggregatedStack.isHoldingAggregated, true);
+  assert.equal(aggregatedStack.conditionPercent, 85);
+});
+
 test('u prikazu ne objedinjuje stackove kada se godina razlikuje za vise od 1', () => {
   const laterStack = {
     ...baseStack,

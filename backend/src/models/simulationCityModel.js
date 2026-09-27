@@ -3,14 +3,19 @@ import {
   FACTORY_XP_POINT_COST,
   MAX_FACTORY_XP_PER_ACTION,
   MAX_INFRASTRUCTURE_POINTS_PER_ACTION,
+  OCCUPIED_CITY_INCOME_PENALTY,
   resolveCityIncome,
   resolveEmploymentAttraction,
+  resolveOccupiedCityIncome,
+  resolveFactoryBuildCost,
   resolveFactoryCapacity,
   resolveFactoryCapacityGain,
   resolveFactoryInvestmentCost,
   resolveFactoryLevel,
+  resolveFactoryPlannedProfit,
   resolveFactoryProfit,
   resolveFactoryProgress,
+  resolveFactoryStaffingPercent,
   resolveInfrastructureAttraction,
   resolveInfrastructureInvestmentCost
 } from '../../../shared/economy/index.js';
@@ -30,7 +35,8 @@ function mapCityRow(row) {
     lastBirths: Number(row.last_births),
     lastDeaths: Number(row.last_deaths),
     lastTaxIncome: Number(row.last_tax_income),
-    lastFactoryIncome: Number(row.last_factory_income)
+    lastFactoryIncome: Number(row.last_factory_income),
+    lastMigration: Number(row.last_migration ?? 0)
   };
 }
 
@@ -64,6 +70,8 @@ function presentFactory(factory, workers) {
     ...progress,
     capacity: resolveFactoryCapacity(progress.level),
     workers,
+    staffingPercent: resolveFactoryStaffingPercent(workers, progress.level),
+    plannedProfit: resolveFactoryPlannedProfit(progress.level),
     profit: resolveFactoryProfit(workers),
     nextLevelCost: resolveFactoryInvestmentCost(progress.xpToNextLevel),
     nextLevelCapacityGain: resolveFactoryCapacityGain(progress.level)
@@ -71,8 +79,10 @@ function presentFactory(factory, workers) {
 }
 
 // Grad sa procenom zaposlenosti i prihoda za sledeci potez.
-function presentCity(city, factories = []) {
-  const income = resolveCityIncome(city.population, factories);
+// occupation: { isOccupied, officialStateId } - okupiran grad daje vlasniku (napadacu) umanjen prihod.
+function presentCity(city, factories = [], occupation = {}) {
+  const isOccupied = Boolean(occupation.isOccupied);
+  const income = resolveOccupiedCityIncome(resolveCityIncome(city.population, factories), isOccupied);
   const presentedFactories = factories.map((factory, index) => presentFactory(factory, income.workersByFactory[index]));
   return {
     ...city,
@@ -84,6 +94,12 @@ function presentCity(city, factories = []) {
     employmentAttraction: resolveEmploymentAttraction(income.unemploymentPercent),
     projectedTaxIncome: income.taxIncome,
     projectedFactoryIncome: income.factoryIncome,
+    isOccupied,
+    occupiedFromStateId: isOccupied ? occupation.officialStateId : null,
+    occupationPenalty: income.occupationPenalty,
+    plannedFactoryIncome: presentedFactories.reduce((sum, factory) => sum + factory.plannedProfit, 0)
+      * (isOccupied ? 1 - OCCUPIED_CITY_INCOME_PENALTY : 1),
+    lastChange: city.lastBirths - city.lastDeaths + city.lastMigration,
     factoryCount: factories.length,
     factoryLevelTotal: presentedFactories.reduce((sum, factory) => sum + factory.level, 0),
     factoryXpDecay: presentedFactories.reduce((sum, factory) => sum + factory.xpDecay, 0),
@@ -111,9 +127,10 @@ function presentFactoryLimits() {
   };
 }
 
-function presentCityCosts(city) {
+function presentCityCosts(city, factoryCount = 0) {
   return {
     ...presentFactoryLimits(),
+    factoryBuildCost: resolveFactoryBuildCost(factoryCount),
     maxInfrastructurePointsPerAction: MAX_INFRASTRUCTURE_POINTS_PER_ACTION,
     infrastructurePointCost: resolveInfrastructureInvestmentCost(city.infrastructure, city.population, 1)
   };

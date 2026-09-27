@@ -1,65 +1,10 @@
 import { categoryLabelByValue, categoryOptions } from './simulationUnPresentationUi';
 import { unClauseGroups, unRuleTypeCatalog } from './simulationUnRuleCatalogUi';
-
-function createEmptyClauseState() {
-  return {
-    enabled: [],
-    values: {
-      market_embargo: true,
-      category_embargo: [],
-      un_tax: '',
-      budget_fine: '',
-      army_points_limit: '',
-      territory_limit: '',
-      category_quantity_limit: {}
-    }
-  };
-}
-
-function createDefaultResolutionDraft() {
-  return {
-    title: '',
-    description: '',
-    proposerStateId: '',
-    resolutionType: 'policy',
-    repealsResolutionId: '',
-    replacesResolutionId: '',
-    targetScope: 'global',
-    targetStateId: '',
-    clauses: {
-      restriction: createEmptyClauseState(),
-      limit: createEmptyClauseState(),
-      sanction: createEmptyClauseState()
-    }
-  };
-}
-
-function setResolutionType(draft, resolutionType) {
-  if (resolutionType === 'repeal') {
-    return {
-      ...draft,
-      resolutionType,
-      replacesResolutionId: '',
-      targetScope: 'global',
-      targetStateId: ''
-    };
-  }
-
-  if (resolutionType === 'replacement') {
-    return {
-      ...draft,
-      resolutionType,
-      repealsResolutionId: ''
-    };
-  }
-
-  return {
-    ...draft,
-    resolutionType: 'policy',
-    repealsResolutionId: '',
-    replacesResolutionId: ''
-  };
-}
+import {
+  createDefaultResolutionDraft,
+  isRuleFreeResolutionType,
+  setResolutionType
+} from './simulationUnResolutionDraftUi';
 
 function toggleClauseType(draft, kind, ruleType) {
   const clauseState = draft.clauses[kind];
@@ -131,7 +76,7 @@ function buildClauseRules(kind, clauseState) {
 }
 
 function buildResolutionRulesPayload(draft) {
-  if (draft.resolutionType === 'repeal') {
+  if (isRuleFreeResolutionType(draft.resolutionType)) {
     return [];
   }
 
@@ -151,7 +96,7 @@ function describeUnRule(rule) {
   }
 
   if (rule.type === 'un_tax') {
-    return `UN taksa ${Number(rule.amount ?? 0).toLocaleString('sr-RS')}% bruto teritorijalnog prihoda po potezu`;
+    return `UN taksa ${Number(rule.amount ?? 0).toLocaleString('sr-RS')}% bruto prihoda po potezu`;
   }
 
   if (rule.type === 'budget_fine') {
@@ -179,6 +124,7 @@ export {
   categoryOptions,
   createDefaultResolutionDraft,
   describeUnRule,
+  isRuleFreeResolutionType,
   setResolutionType,
   setClauseValue,
   toggleClauseType,

@@ -10,8 +10,8 @@ function resolveGrossTerritoryIncome(territoryCount) {
   return normalizedTerritoryCount * TERRITORY_INCOME_PER_UNIT;
 }
 
-function resolvePercentageContribution(grossTerritoryIncome, contributionPercent) {
-  const normalizedIncome = Number(grossTerritoryIncome);
+function resolvePercentageContribution(grossIncome, contributionPercent) {
+  const normalizedIncome = Number(grossIncome);
   const normalizedPercent = Number(contributionPercent);
 
   if (
@@ -26,8 +26,61 @@ function resolvePercentageContribution(grossTerritoryIncome, contributionPercent
   return (normalizedIncome * normalizedPercent) / 100;
 }
 
+function createIncomeEntry(state) {
+  return {
+    stateId: state.id,
+    isConfederation: state.isConfederation,
+    territoryIncome: state.isConfederation ? 0 : resolveGrossTerritoryIncome(state.territories),
+    taxIncome: 0,
+    factoryIncome: 0,
+    confederationIncome: 0,
+    grossIncome: 0
+  };
+}
+
+// Bruto prihod poteza po drzavi: teritorija (2 x km2) + porez gradova + profit fabrika.
+// Konfederacija nema sopstvenu teritoriju ni gradove; njen prihod su doprinosi clanica,
+// racunati kao procenat bruto prihoda clanice u tom potezu.
+// states: [{ id, isConfederation, territories }], cityIncomes: [{ stateId, taxIncome, factoryIncome }],
+// memberships: [{ confederationStateId, memberStateId, contributionPercent }].
+function resolveStateTurnIncomes({ states = [], cityIncomes = [], memberships = [] }) {
+  const incomes = new Map(states.map((state) => [state.id, createIncomeEntry(state)]));
+
+  cityIncomes.forEach((cityIncome) => {
+    const entry = incomes.get(cityIncome.stateId);
+    if (!entry || entry.isConfederation) return;
+    entry.taxIncome += Number(cityIncome.taxIncome) || 0;
+    entry.factoryIncome += Number(cityIncome.factoryIncome) || 0;
+  });
+  incomes.forEach((entry) => {
+    entry.grossIncome = entry.territoryIncome + entry.taxIncome + entry.factoryIncome;
+  });
+
+  const contributions = memberships
+    .map((membership) => {
+      const member = incomes.get(membership.memberStateId);
+      const confederation = incomes.get(membership.confederationStateId);
+      if (!member || !confederation || member.isConfederation) return null;
+      return {
+        memberStateId: membership.memberStateId,
+        confederationStateId: membership.confederationStateId,
+        amount: resolvePercentageContribution(member.grossIncome, membership.contributionPercent)
+      };
+    })
+    .filter((contribution) => contribution && contribution.amount > 0);
+
+  contributions.forEach((contribution) => {
+    const confederation = incomes.get(contribution.confederationStateId);
+    confederation.confederationIncome += contribution.amount;
+    confederation.grossIncome += contribution.amount;
+  });
+
+  return { incomes, contributions };
+}
+
 export {
   TERRITORY_INCOME_PER_UNIT,
   resolveGrossTerritoryIncome,
-  resolvePercentageContribution
+  resolvePercentageContribution,
+  resolveStateTurnIncomes
 };

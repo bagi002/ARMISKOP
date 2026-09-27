@@ -5,20 +5,23 @@ function cellsForKm2(km2, cellKm2) {
   return Math.max(1, Math.round(Number(km2) / cellKm2));
 }
 
-// Isti ulaz kao na serveru: stvarni drzaoci celija i celije aktivnih bitaka kao rezervisane.
+// Isti ulaz kao na serveru: stvarni drzaoci celija, a celije aktivnih bitaka i aktivnih
+// demilitarizovanih zona mirovnih sporazuma su rezervisane.
 function buildBattleMapContext(record) {
   if (!record?.map) return null;
   const { map } = record;
   const grid = createHexGrid(map.cols, map.rows);
   const domain = createDomainContext(grid, map.landCells);
   const reserved = new Set();
-  record.battles.forEach((battle) => {
-    [...battle.targetCells, ...battle.backlineCells].forEach((cell) => {
-      const local = domain.localByCell.get(cell);
-      if (local !== undefined) reserved.add(local);
-    });
+  const demilitarized = new Set();
+  const addCells = (cells, target) => cells.forEach((cell) => {
+    const local = domain.localByCell.get(Number(cell));
+    if (local !== undefined) target.add(local);
   });
-  return { map, grid, domain, reserved };
+  record.battles.forEach((battle) => addCells([...battle.targetCells, ...battle.backlineCells], reserved));
+  (record.demilitarizedZones ?? []).forEach((zone) => addCells(zone.cells, demilitarized));
+  demilitarized.forEach((local) => reserved.add(local));
+  return { map, grid, domain, reserved, demilitarized };
 }
 
 function hasCommonBorder(context, attackerStateId, defenderStateId) {
@@ -59,7 +62,7 @@ function computeBattlePlacementPreview(context, { attackerStateId, defenderState
 function buildPlacementOverlay(context, preview) {
   const owners = new Array(context.domain.count).fill(null);
   context.reserved.forEach((local) => {
-    owners[local] = 'reserved';
+    owners[local] = context.demilitarized?.has(local) ? 'demilitarized' : 'reserved';
   });
   if (preview && !preview.error) {
     preview.target.forEach((local) => {
@@ -74,7 +77,7 @@ function buildPlacementOverlay(context, preview) {
 
 const placementErrorMessages = {
   no_border: 'Teritorijalni nosioci napada i odbrane se ne granice na mapi. Bitka je moguca samo izmedju susednih drzava.',
-  border_reserved: 'Cela zajednicka granica je vec zauzeta drugim aktivnim bitkama.',
+  border_reserved: 'Cela zajednicka granica je zauzeta drugim aktivnim bitkama ili demilitarizovanom zonom mirovnog sporazuma.',
   missing_anchor: 'Klikni na mapi deo zajednicke granice na kojem se vodi bitka.'
 };
 

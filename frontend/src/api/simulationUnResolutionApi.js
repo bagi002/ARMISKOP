@@ -1,4 +1,5 @@
 import { requestUnApi } from './simulationUnApiClient';
+import { buildMeasurePayload, isUnMeasureType } from '../utils/simulationUnMeasureUi';
 
 function normalizeRulesPayload(rules) {
   return (rules ?? []).map((rule) => ({
@@ -29,7 +30,11 @@ export async function createSimulationUnResolution(simulationId, payload) {
         payload.targetScope === 'state' && payload.targetStateId !== null && payload.targetStateId !== undefined
           ? Number(payload.targetStateId)
           : null,
-      rules: normalizeRulesPayload(payload.rules)
+      warMandateWarId:
+        payload.resolutionType === 'war_mandate' && payload.warMandateWarId ? Number(payload.warMandateWarId) : null,
+      warMandateSide: payload.resolutionType === 'war_mandate' ? payload.warMandateSide || null : null,
+      measure: isUnMeasureType(payload.resolutionType) ? buildMeasurePayload(payload.resolutionType, payload.measure) : null,
+      rules: isUnMeasureType(payload.resolutionType) ? [] : normalizeRulesPayload(payload.rules)
     },
     fallbackMessage: 'Doslo je do greske prilikom kreiranja UN rezolucije.'
   });

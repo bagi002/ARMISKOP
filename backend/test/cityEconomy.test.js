@@ -27,9 +27,9 @@ test('plan gradova: broj po teritoriji, zbir stanovnika i najveca prestonica', (
 
 test('zaposlenost, porez i cena infrastrukture', () => {
   const income = economy.resolveCityIncome(10000, [{ level: 2 }]);
-  assert.equal(income.employed, 3000);
-  assert.equal(income.taxIncome, 3000 * 2 + 7000);
-  assert.equal(income.factoryIncome, 3000 * 1.5);
+  assert.equal(income.employed, 2250);
+  assert.equal(income.taxIncome, 2250 * 2 + 7750);
+  assert.equal(income.factoryIncome, 2250 * 1.5);
   const crowded = economy.resolveCityIncome(1000, [{ level: 1 }, { level: 1 }]);
   assert.equal(crowded.employed, 1000);
   assert.equal(economy.resolveInfrastructureInvestmentCost(50, 20000, 1), 2000 * 1.5);
@@ -71,7 +71,7 @@ test('sledeci potez: porez, profit fabrika, smrtnost i rodjenja', async () => {
   const severId = await stateIdByName(simulationId, 'Sever');
   const [capital] = await all('SELECT id FROM simulation_cities WHERE state_id = ? AND is_capital = 1;', [severId]);
   await actions.buildCityFactory(simulationId, capital.id, { name: 'Celik' });
-  await run('UPDATE simulation_factories SET xp = 110 WHERE city_id = ?;', [capital.id]);
+  await run('UPDATE simulation_factories SET xp = 101 WHERE city_id = ?;', [capital.id]);
   const before = await getSimulationEconomyRecord(simulationId);
   const severBefore = before.states.find((state) => state.id === severId);
   const [budgetBefore] = await all('SELECT starting_budget FROM simulation_states WHERE id = ?;', [severId]);
@@ -85,9 +85,9 @@ test('sledeci potez: porez, profit fabrika, smrtnost i rodjenja', async () => {
   assert.equal(after.lastTurn.turnNumber, 1);
   assert.equal(after.world.population, before.world.population - after.lastTurn.deaths + after.lastTurn.births);
   const [factory] = await all('SELECT xp, level, last_workers FROM simulation_factories WHERE city_id = ?;', [capital.id]);
-  assert.equal(factory.xp, 90);
+  assert.ok(Math.abs(factory.xp - 101 * (1 - economy.FACTORY_XP_DECAY_RATE)) < 1e-9);
   assert.equal(factory.level, 1);
-  assert.equal(factory.last_workers, 3000);
+  assert.equal(factory.last_workers, 2250);
 });
 
 test('fabrika: nedovoljan budzet, ulaganje XP poena i infrastruktura', async () => {
@@ -107,7 +107,7 @@ test('fabrika: nedovoljan budzet, ulaganje XP poena i infrastruktura', async () 
   assert.equal(record.city.factories[0].level, 1);
   record = await actions.investCityFactory(simulationId, city.id, factoryId, { points: 60 });
   assert.equal(record.city.factories[0].level, 2);
-  assert.equal(record.city.factories[0].capacity, 3000);
+  assert.equal(record.city.factories[0].capacity, 2250);
   assert.ok(Math.abs(budgetBefore - record.stateBudget - 100 * economy.FACTORY_XP_POINT_COST) < 1e-6);
   await assert.rejects(actions.investCityFactory(simulationId, city.id, factoryId, { points: 0 }), { code: 'invalid_factory_points' });
   const infrastructure = record.city.infrastructure;
@@ -133,24 +133,27 @@ test('infrastruktura i nivo fabrike nemaju gornju granicu', async () => {
   await run('UPDATE simulation_factories SET xp = ? WHERE id = ?;', [economy.resolveFactoryLevelThreshold(40), factoryId]);
   record = await actions.investCityFactory(simulationId, city.id, factoryId, { points: 4000 });
   assert.equal(record.city.factories[0].level, 41);
-  assert.equal(record.city.factories[0].capacity, 1500 + 15 * economy.resolveFactoryLevelThreshold(41));
-  assert.equal(record.city.factories[0].nextLevelCapacityGain, 1500 * 41);
+  assert.equal(record.city.factories[0].capacity, 1500 + 7.5 * economy.resolveFactoryLevelThreshold(41));
+  assert.equal(record.city.factories[0].nextLevelCapacityGain, 750 * 41);
 });
 
-test('grad prelazi drzavi koja zvanicno drzi celiju i gubi status prestonice', async () => {
+test('grad priznat drugoj drzavi (mir) prelazi joj punopravno i gubi status prestonice', async () => {
   const simulationId = await createEconomySimulation();
   const severId = await stateIdByName(simulationId, 'Sever');
   const jugId = await stateIdByName(simulationId, 'Jug');
   const [capital] = await all('SELECT id, map_cell FROM simulation_cities WHERE state_id = ? AND is_capital = 1;', [severId]);
-  const [mapRow] = await all('SELECT id, land_cells, officials FROM simulation_maps WHERE simulation_id = ?;', [simulationId]);
+  const [mapRow] = await all('SELECT id, land_cells, holders, officials FROM simulation_maps WHERE simulation_id = ?;', [simulationId]);
   const landCells = JSON.parse(mapRow.land_cells);
+  const holders = JSON.parse(mapRow.holders);
   const officials = JSON.parse(mapRow.officials);
+  holders[landCells.indexOf(capital.map_cell)] = jugId;
   officials[landCells.indexOf(capital.map_cell)] = jugId;
-  await run('UPDATE simulation_maps SET officials = ? WHERE id = ?;', [JSON.stringify(officials), mapRow.id]);
+  await run('UPDATE simulation_maps SET holders = ?, officials = ? WHERE id = ?;', [JSON.stringify(holders), JSON.stringify(officials), mapRow.id]);
 
   const record = await getSimulationCityRecord(simulationId, capital.id);
   assert.equal(record.city.stateId, jugId);
   assert.equal(record.city.isCapital, false);
+  assert.equal(record.city.isOccupied, false);
   const [newCapital] = await all('SELECT COUNT(*) AS count FROM simulation_cities WHERE state_id = ? AND is_capital = 1;', [severId]);
   assert.equal(newCapital.count, 1);
 });

@@ -34,7 +34,7 @@ function filterResolutionRowsForState(resolutionRows, stateId) {
   );
 }
 
-async function resolveUnPolicyForMemberState(simulationId, stateId) {
+async function resolveUnMemberPolicyState(simulationId, stateId) {
   const [membershipRow] = await all(
     `
       SELECT id
@@ -45,19 +45,23 @@ async function resolveUnPolicyForMemberState(simulationId, stateId) {
   );
 
   if (!membershipRow) {
-    return createDefaultUnPolicy();
+    return { isUnMember: false, policy: createDefaultUnPolicy(), limits: [] };
   }
 
   const resolutionRows = filterResolutionRowsForState(await listEnforceableUnResolutionRows(simulationId), stateId);
 
   if (resolutionRows.length === 0) {
-    return createDefaultUnPolicy();
+    return { isUnMember: true, policy: createDefaultUnPolicy(), limits: [] };
   }
 
   const rulesByResolutionId = await mapUnResolutionRulesByResolutionId(simulationId);
   const metrics = await loadUnMemberMetricsForState(simulationId, stateId);
 
-  return buildUnPolicyForMember(resolutionRows, rulesByResolutionId, metrics).policy;
+  return { isUnMember: true, ...buildUnPolicyForMember(resolutionRows, rulesByResolutionId, metrics) };
+}
+
+async function resolveUnPolicyForMemberState(simulationId, stateId) {
+  return (await resolveUnMemberPolicyState(simulationId, stateId)).policy;
 }
 
 async function resolveUnPurchaseRestrictionForState(simulationId, stateId, marketCategory) {
@@ -86,6 +90,7 @@ async function resolveUnPurchaseRestrictionForState(simulationId, stateId, marke
 export {
   filterResolutionRowsForState,
   listEnforceableUnResolutionRows,
+  resolveUnMemberPolicyState,
   resolveUnPolicyForMemberState,
   resolveUnPurchaseRestrictionForState
 };

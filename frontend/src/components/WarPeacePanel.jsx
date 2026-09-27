@@ -1,4 +1,7 @@
+import { useState } from 'react';
 import { formatWarDate } from '../utils/simulationWarsUi';
+import { describeZoneSettlement, hasAgreementMapChanges } from '../utils/peaceAgreementHistoryUi';
+import PeaceAgreementMapDialog from './PeaceAgreementMapDialog';
 import PeaceClauseList from './PeaceClauseList';
 
 function PeacePartyList({ label, parties, emptyLabel }) {
@@ -20,7 +23,29 @@ function PeacePartyList({ label, parties, emptyLabel }) {
   );
 }
 
-function WarPeacePanel({ peaceAgreements }) {
+function PeaceZoneSummary({ agreement }) {
+  if (!agreement.territorialPrincipleLabel) return null;
+  return (
+    <div className="peace-agreement-clauses">
+      <span className="peace-party-label">Teritorija: {agreement.territorialPrincipleLabel}</span>
+      {agreement.zoneSettlements.length === 0 ? (
+        <p className="muted-text">Nije bilo okupiranih zona za poravnanje.</p>
+      ) : (
+        <ul className="peace-zone-history">
+          {agreement.zoneSettlements.map((zone) => (
+            <li key={zone.id} className={`peace-zone-item ${zone.kind === 'ally_return' ? 'ally' : zone.decision}`}>
+              <strong>{zone.decisionLabel}</strong> {describeZoneSettlement(zone)}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+function WarPeacePanel({ simulationId, peaceAgreements }) {
+  const [mapAgreement, setMapAgreement] = useState(null);
+
   if (peaceAgreements.length === 0) {
     return (
       <div className="wars-empty-state">
@@ -32,6 +57,9 @@ function WarPeacePanel({ peaceAgreements }) {
 
   return (
     <div className="peace-agreement-list">
+      {mapAgreement ? (
+        <PeaceAgreementMapDialog simulationId={simulationId} agreement={mapAgreement} onClose={() => setMapAgreement(null)} />
+      ) : null}
       {peaceAgreements.map((agreement) => (
         <article key={agreement.id} className={`peace-agreement-card scope-${agreement.scope}`}>
           <header>
@@ -42,6 +70,11 @@ function WarPeacePanel({ peaceAgreements }) {
             <div className="peace-agreement-tags">
               <span className="peace-scope-badge">{agreement.scopeLabel}</span>
               {agreement.endedWar ? <span className="peace-ended-badge">Zavrsio rat</span> : null}
+              {hasAgreementMapChanges(agreement) ? (
+                <button type="button" className="button secondary" onClick={() => setMapAgreement(agreement)}>
+                  Prikazi na mapi
+                </button>
+              ) : null}
             </div>
           </header>
 
@@ -64,6 +97,8 @@ function WarPeacePanel({ peaceAgreements }) {
               emptyLabel="Nijedan ucesnik nije izasao."
             />
           </div>
+
+          <PeaceZoneSummary agreement={agreement} />
 
           <div className="peace-agreement-clauses">
             <span className="peace-party-label">Odredbe</span>

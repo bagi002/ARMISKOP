@@ -1,6 +1,6 @@
 import { AIRCRAFT, HELICOPTERS, PVO, airDetectionCategories, canonicalizeCombatNumber,
   countCategoryQuantity, summarizeCategoryTotals, groundFundTargetCategories } from './combatCategories.js';
-import { resolveOpponentDefenseMultiplier, resolvePenetratingDamage } from './combatBalancePolicy.js';
+import { resolveAircraftAirShare, resolveOpponentDefenseMultiplier, resolvePenetratingDamage } from './combatBalancePolicy.js';
 
 function sum(totals, categories, field) {
   return [...categories].reduce((total, category) => total + totals[category][field], 0);
@@ -11,7 +11,8 @@ function resolveSideCombatPoints(sideStacks, opponentStacks, { opponentRole = nu
   const opponent = summarizeCategoryTotals(opponentStacks);
   const hasAir = countCategoryQuantity(opponentStacks, airDetectionCategories) > 0;
   const aircraftAttack = categoryTotals[AIRCRAFT].attack;
-  const aircraftAirAttack = hasAir ? aircraftAttack * 0.5 : 0;
+  const aircraftAirShare = hasAir ? resolveAircraftAirShare(opponent) : 0;
+  const aircraftAirAttack = aircraftAttack * aircraftAirShare;
   const aircraftGroundAttack = aircraftAttack - aircraftAirAttack;
   const pvoAttackContribution = hasAir ? categoryTotals[PVO].attack : 0;
   const airAttack = aircraftAirAttack + pvoAttackContribution;
@@ -26,6 +27,7 @@ function resolveSideCombatPoints(sideStacks, opponentStacks, { opponentRole = nu
     groundPoints: resolvePenetratingDamage(groundAttack, groundDefense),
     pvoAttackCounted: hasAir,
     pvoAttackContribution: canonicalizeCombatNumber(pvoAttackContribution),
+    aircraftAirShare,
     aircraftAirAttack: canonicalizeCombatNumber(aircraftAirAttack),
     aircraftGroundAttack: canonicalizeCombatNumber(aircraftGroundAttack)
   };

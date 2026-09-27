@@ -1,6 +1,8 @@
 import { all, run } from '../config/database.js';
 import { resolveTerritorySettlement, normalizeDefeatedFront } from '../combat/territoryPolicy.js';
 import { parseJson } from '../models/simulationMapModel.js';
+import { returnAlliedTerritory } from './simulationAlliedTerritoryRepository.js';
+import { syncSimulationCities } from './simulationCitySeedRepository.js';
 import { finalizeMapWarChanges, transferMapTerritory } from './simulationMapMutationRepository.js';
 
 async function applyTerritoryTransfer(gainingStateId, losingStateId, amount) {
@@ -19,6 +21,12 @@ async function applyTerritoryTransfer(gainingStateId, losingStateId, amount) {
   await run('UPDATE simulation_states SET territories = territories + ? WHERE id = ?;', [transferable, gainingStateId]);
 
   return transferable;
+}
+
+function resolveGainingWarSide(battleRow, gainingRole) {
+  const attackerSide = battleRow.attacker_side;
+  if (!attackerSide) return null;
+  return gainingRole === 'attacker' ? attackerSide : attackerSide === 'A' ? 'B' : 'A';
 }
 
 async function releaseBattleEngagements(battleId, turnNumber, releaseReason = 'battle_completed') {
@@ -53,12 +61,21 @@ async function settleBattle(battleRow, { completionReason, simulation, allowTerr
         : null;
 
   const transferredTerritory = await applyTerritoryTransfer(gainingStateId, losingStateId, settlement.amount);
+  let alliedReturns = [];
   if (transferredTerritory > 0) {
-    await transferMapTerritory({
+    const cells = await transferMapTerritory({
       simulationId: Number(battleRow.simulation_id),
       fromStateId: Number(losingStateId),
       toStateId: Number(gainingStateId),
-      preferredCells: parseJson(settlement.gainingRole === 'attacker' ? battleRow.map_target_cells : battleRow.map_backline_cells, [])
+      preferredCells: parseJson(settlement.gainingRole === 'attacker' ? battleRow.map_target_cells : battleRow.map_backline_cells, []),
+      exactKm2: transferredTerritory
+    });
+    alliedReturns = await returnAlliedTerritory({
+      simulationId: Number(battleRow.simulation_id),
+      warId: Number(battleRow.war_id),
+      gainingSide: resolveGainingWarSide(battleRow, settlement.gainingRole),
+      gainingStateId: Number(gainingStateId),
+      cells
     });
   }
 
@@ -72,6 +89,7 @@ async function settleBattle(battleRow, { completionReason, simulation, allowTerr
         completion_reason = ?,
         outcome = ?,
         territory_transfer = ?,
+        allied_returns = ?,
         end_turn_number = ?,
         end_year = ?,
         end_month = ?,
@@ -83,6 +101,7 @@ async function settleBattle(battleRow, { completionReason, simulation, allowTerr
       completionReason,
       settlement.outcome,
       settlement.gainingRole === 'defender' ? -transferredTerritory : transferredTerritory,
+      JSON.stringify(alliedReturns),
       simulation.turnNumber,
       simulation.currentYear,
       simulation.currentMonth,
@@ -90,6 +109,7 @@ async function settleBattle(battleRow, { completionReason, simulation, allowTerr
     ]
   );
 
+  await syncSimulationCities(Number(battleRow.simulation_id));
   return { outcome: settlement.outcome, transferredTerritory };
 }
 

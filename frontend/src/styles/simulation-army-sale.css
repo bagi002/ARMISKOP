@@ -1,0 +1,42 @@
+.army-sale-modes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.army-sale-factor {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.army-sale-factor input[type='range'] {
+  width: 100%;
+  accent-color: #6fcf8e;
+}
+
+.army-sale-quote {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 0.5rem;
+  margin: 0;
+}
+
+.army-sale-quote > div {
+  padding: 0.5rem 0.7rem;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.army-sale-quote dt {
+  font-size: 0.75rem;
+  opacity: 0.7;
+}
+
+.army-sale-quote dd {
+  margin: 0.15rem 0 0;
+}
+
+.army-sale-quote > div.is-negative dd {
+  color: #ff8a80;
+}

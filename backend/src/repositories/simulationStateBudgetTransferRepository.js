@@ -1,6 +1,7 @@
 import { run } from '../config/database.js';
 import { findSimulationById } from './simulationRepository.js';
 import { ensureSimulationExists, getStateInSimulation } from './simulationStateSharedRepository.js';
+import { ensureNoUnFinancialSanctions } from './simulationUnMeasureEnforcementRepository.js';
 
 function resolveCreditRepaymentPlan(amount, interestPercent, installmentCount) {
   const totalRepaymentAmount = amount * (1 + interestPercent / 100);
@@ -115,6 +116,7 @@ async function createSimulationStateBudgetTransfer(simulationId, payload) {
 
   try {
     await ensureTransferStatesInSimulation(simulationId, payload.fromStateId, payload.toStateId);
+    await ensureNoUnFinancialSanctions(simulationId, [payload.fromStateId, payload.toStateId]);
     await applyTransferBudgets(simulationId, payload.fromStateId, payload.toStateId, payload.amount);
 
     if (payload.mode === 'credit') {

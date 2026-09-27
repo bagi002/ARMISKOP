@@ -20,20 +20,44 @@ test('XP pragovi nivoa: svaki sledeci nivo trazi 100 x L poena, bez gornje grani
   assert.equal(progress.xpToNextLevel, 150);
   assert.equal(progress.xpForNextLevel, 200);
   assert.equal(progress.progressPercent, 25);
-  assert.equal(progress.xpDecay, 20);
+  assert.equal(progress.xpDecay, 2.25);
   assert.equal(progress.dropsNextTurn, false);
-  assert.equal(economy.resolveFactoryProgress(110).dropsNextTurn, true);
+  assert.equal(economy.resolveFactoryProgress(101).dropsNextTurn, true);
+  assert.equal(economy.resolveFactoryProgress(110).dropsNextTurn, false);
 });
 
-test('XP opada svaki potez srazmerno nivou, a nivo 1 nikad ne pada ispod', () => {
-  assert.equal(economy.decayFactoryXp(5), 0);
+test('XP opada 1.5% trenutnog XP-a po potezu, a nivo 1 nikad ne pada ispod', () => {
   assert.equal(economy.decayFactoryXp(0), 0);
-  assert.equal(economy.decayFactoryXp(350), 320);
-  assert.equal(economy.resolveFactoryCapacity(economy.resolveFactoryLevel(350)), 6000);
+  assert.equal(economy.decayFactoryXp(350), 344.75);
+  assert.equal(economy.resolveFactoryLevel(economy.decayFactoryXp(5)), 1);
+  assert.equal(economy.resolveFactoryCapacity(economy.resolveFactoryLevel(350)), 3750);
+});
+
+test('svaka postojeca fabrika u gradu poskupljuje sledecu za 50% osnovne cene', () => {
+  assert.deepEqual([0, 1, 2, 4].map(economy.resolveFactoryBuildCost), [60000, 90000, 120000, 180000]);
+});
+
+test('podizanje nivoa uz odrzavanje vraca isti procenat ulozenog na svakom nivou i vise od druge fabrike', () => {
+  const netIncome = (level) => {
+    const xp = economy.resolveFactoryLevelThreshold(level);
+    const maintenance = economy.resolveFactoryXpDecay(xp) * economy.FACTORY_XP_POINT_COST;
+    return economy.resolveFactoryCapacity(level) * (1 + economy.FACTORY_PROFIT_PER_WORKER) - maintenance;
+  };
+  const upgradeReturns = [1, 2, 5, 10].map((level) => {
+    const cost = economy.resolveFactoryInvestmentCost(
+      economy.resolveFactoryLevelThreshold(level + 1) - economy.resolveFactoryLevelThreshold(level)
+    );
+    return (netIncome(level + 1) - netIncome(level)) / cost;
+  });
+  upgradeReturns.forEach((value) => assert.ok(Math.abs(value - upgradeReturns[0]) < 1e-9));
+  const secondFactoryReturn = netIncome(1) / economy.resolveFactoryBuildCost(1);
+  assert.ok(upgradeReturns[0] > secondFactoryReturn);
+  assert.ok(netIncome(2) > netIncome(1));
 });
 
 test('radna mesta rastu srazmerno XP-u koji nivo trazi, ne linearno po nivou', () => {
-  assert.deepEqual([1, 2, 3, 4, 5].map(economy.resolveFactoryCapacity), [1500, 3000, 6000, 10500, 16500]);
+  assert.deepEqual([1, 2, 3, 4, 5].map(economy.resolveFactoryCapacity), [1500, 2250, 3750, 6000, 9000]);
+  assert.equal(economy.resolveFactoryCapacity(7), 17250);
   [1, 2, 7, 30].forEach((level) => {
     const xpForLevel = economy.resolveFactoryLevelThreshold(level + 1) - economy.resolveFactoryLevelThreshold(level);
     assert.equal(economy.resolveFactoryCapacityGain(level), economy.FACTORY_WORKERS_PER_XP * xpForLevel);

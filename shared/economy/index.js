@@ -22,20 +22,24 @@ export {
 export {
   FACTORY_BASE_WORKERS,
   FACTORY_BUILD_COST,
+  FACTORY_BUILD_COST_STEP_RATIO,
   FACTORY_PROFIT_PER_WORKER,
   FACTORY_WORKERS_PER_XP,
-  FACTORY_XP_DECAY_PER_LEVEL,
+  FACTORY_XP_DECAY_RATE,
   FACTORY_XP_POINT_COST,
   FACTORY_XP_STEP,
   MAX_FACTORY_XP_PER_ACTION,
   decayFactoryXp,
+  resolveFactoryBuildCost,
   resolveFactoryCapacity,
   resolveFactoryCapacityGain,
   resolveFactoryInvestmentCost,
   resolveFactoryLevel,
   resolveFactoryLevelThreshold,
+  resolveFactoryPlannedProfit,
   resolveFactoryProfit,
   resolveFactoryProgress,
+  resolveFactoryStaffingPercent,
   resolveFactoryXpDecay
 } from './factoryPolicy.js';
 export {
@@ -46,6 +50,10 @@ export {
   resolveCityTax,
   resolveUnemploymentPercent
 } from './employmentPolicy.js';
+export { resolveGdpPerCapita } from './gdpPolicy.js';
+export { OCCUPIED_CITY_INCOME_PENALTY, resolveOccupiedCityIncome } from './occupationPolicy.js';
+export { OCCUPATION_EXODUS_RATE, allocateOccupationExodus } from './occupationMigrationPolicy.js';
+export { MIGRATION_MIN_GAP_PERCENT, MIGRATION_RATE, allocateStateMigrations } from './migrationPolicy.js';
 export {
   BIRTH_RATE_MAX,
   BIRTH_RATE_MIN,

@@ -1,4 +1,5 @@
 import { unClauseGroups, unRuleTypeCatalog } from './simulationUnRuleCatalogUi';
+import { isUnMeasureType, validateMeasureDraft } from './simulationUnMeasureUi';
 
 function validateAmountValue(value, definition, label) {
   if (value === '' || value === null || value === undefined) {
@@ -71,6 +72,18 @@ function validateResolutionDraft(draft) {
 
   if (draft.resolutionType === 'repeal') {
     return draft.repealsResolutionId ? '' : 'Izaberi vazecu rezoluciju koja se ukida.';
+  }
+
+  if (isUnMeasureType(draft.resolutionType)) {
+    return validateMeasureDraft(draft.resolutionType, draft.measure);
+  }
+
+  if (draft.resolutionType === 'war_mandate') {
+    if (!draft.warMandateWarId) {
+      return 'Izaberi aktivan rat za mandat UN vojske.';
+    }
+
+    return draft.warMandateSide ? '' : 'Izaberi stranu rata koju UN vojske podrzavaju.';
   }
 
   if (draft.resolutionType === 'replacement' && !draft.replacesResolutionId) {

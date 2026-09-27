@@ -4,6 +4,10 @@ import { applyTurnDegradationMutations } from './simulationTurnDegradationReposi
 import { applyUnImfLoanRepayments } from './simulationTurnUnImfLoanMutationsRepository.js';
 import { applyUnMemberTaxContributions } from './simulationUnTaxRepository.js';
 import { applyPeaceReparationInstallments } from './simulationPeaceReparationTurnRepository.js';
+import { applyPeaceTributes } from './simulationPeaceObligationRepository.js';
+import { applyUnEconomicAid } from './simulationUnMeasureEnforcementRepository.js';
+import { syncSimulationCities } from './simulationCitySeedRepository.js';
+import { loadStateTurnIncomes } from './simulationStateIncomeRepository.js';
 import { TERRITORY_INCOME_PER_UNIT } from '../services/territoryIncomePolicy.js';
 
 const NEXT_TURN_MONTH_INCREMENT = 3;
@@ -19,69 +23,33 @@ async function applyTerritoryBudgetGain(simulationId) {
   );
 }
 
-async function applyConfederationTurnContributions(simulationId) {
-  await run(
-    `
-      WITH member_contributions AS (
-        SELECT
-          scm.member_state_id AS state_id,
-          SUM((? * member_state.territories) * (scm.contribution_percent / 100.0)) AS amount
-        FROM simulation_confederation_members scm
-        INNER JOIN simulation_states member_state
-          ON member_state.id = scm.member_state_id
-          AND member_state.simulation_id = scm.simulation_id
-        WHERE scm.simulation_id = ?
-        GROUP BY scm.member_state_id
-      )
-      UPDATE simulation_states
-      SET starting_budget = starting_budget - COALESCE(
-        (
-          SELECT amount
-          FROM member_contributions
-          WHERE state_id = simulation_states.id
-        ),
-        0
-      )
-      WHERE simulation_id = ?;
-    `,
-    [TERRITORY_INCOME_PER_UNIT, simulationId, simulationId]
-  );
-
-  await run(
-    `
-      WITH confederation_contributions AS (
-        SELECT
-          scm.confederation_state_id AS state_id,
-          SUM((? * member_state.territories) * (scm.contribution_percent / 100.0)) AS amount
-        FROM simulation_confederation_members scm
-        INNER JOIN simulation_states member_state
-          ON member_state.id = scm.member_state_id
-          AND member_state.simulation_id = scm.simulation_id
-        WHERE scm.simulation_id = ?
-        GROUP BY scm.confederation_state_id
-      )
-      UPDATE simulation_states
-      SET starting_budget = starting_budget + COALESCE(
-        (
-          SELECT amount
-          FROM confederation_contributions
-          WHERE state_id = simulation_states.id
-        ),
-        0
-      )
-      WHERE simulation_id = ?;
-    `,
-    [TERRITORY_INCOME_PER_UNIT, simulationId, simulationId]
-  );
+// Clanica daje konfederaciji procenat svog bruto prihoda poteza (teritorija + porez + fabrike).
+async function applyConfederationTurnContributions(simulationId, contributions) {
+  for (const contribution of contributions) {
+    await run('UPDATE simulation_states SET starting_budget = starting_budget - ? WHERE simulation_id = ? AND id = ?;', [
+      contribution.amount, simulationId, contribution.memberStateId
+    ]);
+    await run('UPDATE simulation_states SET starting_budget = starting_budget + ? WHERE simulation_id = ? AND id = ?;', [
+      contribution.amount, simulationId, contribution.confederationStateId
+    ]);
+  }
 }
 
+// Prihod gradova (porez i fabrike) knjizi applyTurnEconomyMutations na istom stanju gradova,
+// pa se bruto prihod racuna pre ekonomskih promena poteza. Vraca bruto prihod po drzavi.
 async function applyTurnStateBudgetMutations(simulationId) {
+  await syncSimulationCities(simulationId);
+  const turnIncomes = await loadStateTurnIncomes(simulationId);
+
   await applyTerritoryBudgetGain(simulationId);
-  await applyConfederationTurnContributions(simulationId);
+  await applyConfederationTurnContributions(simulationId, turnIncomes.contributions);
   await applyCreditInstallmentRepayments(simulationId);
   await applyPeaceReparationInstallments(simulationId);
-  await applyUnMemberTaxContributions(simulationId);
+  await applyPeaceTributes(simulationId, turnIncomes.incomes);
+  await applyUnMemberTaxContributions(simulationId, turnIncomes.incomes);
   await applyUnImfLoanRepayments(simulationId);
+  await applyUnEconomicAid(simulationId);
+  return turnIncomes.incomes;
 }
 
 export {

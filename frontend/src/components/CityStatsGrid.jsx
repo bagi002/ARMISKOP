@@ -7,9 +7,13 @@ import {
   formatXp,
   resolveUnemploymentTone
 } from '../utils/cityEconomyUi';
+import { OCCUPATION_PENALTY_PERCENT } from '../utils/cityOccupationUi';
 
 function CityStatsGrid({ city }) {
-  const lastChange = city.lastBirths - city.lastDeaths;
+  const lastMigration = city.lastMigration ?? 0;
+  const lastChange = city.lastChange;
+  const signed = (value) => `${value >= 0 ? '+' : ''}${formatPopulation(value)}`;
+  const isUnderstaffed = city.projectedFactoryIncome < city.plannedFactoryIncome;
   const tiles = [
     { label: 'Stanovnika', value: formatPopulation(city.population), hint: `${formatPopulation(city.jobCapacity)} radnih mesta u fabrikama` },
     {
@@ -32,8 +36,10 @@ function CityStatsGrid({ city }) {
     {
       label: 'Prihod drzavi po potezu',
       value: formatEur(city.projectedTaxIncome + city.projectedFactoryIncome),
-      hint: `porez ${formatEur(city.projectedTaxIncome)} · fabrike ${formatEur(city.projectedFactoryIncome)}`,
-      tone: 'positive'
+      hint: `porez ${formatEur(city.projectedTaxIncome)} · fabrike ${formatEur(city.projectedFactoryIncome)}${
+        isUnderstaffed ? ` od planiranih ${formatEur(city.plannedFactoryIncome)} (nedostaju radnici)` : ''
+      }${city.isOccupied ? ` · okupacija -${OCCUPATION_PENALTY_PERCENT}% (-${formatEur(city.occupationPenalty)})` : ''}`,
+      tone: city.isOccupied ? 'negative' : 'positive'
     },
     {
       label: 'Fabrike',
@@ -44,8 +50,8 @@ function CityStatsGrid({ city }) {
     },
     {
       label: 'Prethodni potez',
-      value: `${lastChange >= 0 ? '+' : ''}${formatPopulation(lastChange)}`,
-      hint: `rodjeno ${formatPopulation(city.lastBirths)} · umrlo ${formatPopulation(city.lastDeaths)}`,
+      value: signed(lastChange),
+      hint: `rodjeno ${formatPopulation(city.lastBirths)} · umrlo ${formatPopulation(city.lastDeaths)} · migracija ${signed(lastMigration)}`,
       tone: lastChange > 0 ? 'positive' : lastChange < 0 ? 'negative' : ''
     }
   ];

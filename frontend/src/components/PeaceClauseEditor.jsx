@@ -4,23 +4,38 @@ import {
   createEmptyClauseDraft,
   normalizePeaceClausePayload,
   validatePeaceClauseDraft
-} from '../utils/peaceAgreementUi';
+} from '../utils/peaceClauseDraftUi';
+import { describeSelectionError, localsToCells } from '../utils/peaceTerritorySelectionUi';
 import PeaceClauseFields from './PeaceClauseFields';
 import PeaceClauseList from './PeaceClauseList';
 
-function PeaceClauseEditor({ clauses, participants, sides, confederationMembers, isBusy, onChange }) {
+const CLAUSE_GROUPS = [...new Set(clauseTypeOptions.map((option) => option.group))];
+
+// territoryMap (opciono): mapa forme, drzaoci posle poravnanja zona i nosioci odredbe (REQ-SW-135/136).
+function PeaceClauseEditor({ clauses, participants, sides, confederationMembers, territoryMap = null, isBusy, onChange }) {
   const [draft, setDraft] = useState(createEmptyClauseDraft());
   const [message, setMessage] = useState('');
   const update = (field, value) => setDraft((current) => ({ ...current, [field]: value }));
+  const selectedOption = clauseTypeOptions.find((option) => option.value === draft.type);
 
   const addClause = () => {
-    const validationMessage = validatePeaceClauseDraft(draft, participants, clauses);
+    const context = territoryMap?.map.context;
+    const usesCells = draft.type === 'territory_transfer' && draft.selectionMode === 'cells' && context;
+    const validationMessage = validatePeaceClauseDraft(draft, participants, clauses) || (usesCells
+      ? describeSelectionError(context, {
+        holders: territoryMap.holders,
+        reserved: territoryMap.reserved,
+        fromStateId: territoryMap.carrierOf(draft, 'from'),
+        toStateId: territoryMap.carrierOf(draft, 'to'),
+        locals: draft.mapLocals
+      })
+      : '');
     if (validationMessage) {
       setMessage(validationMessage);
       return;
     }
 
-    onChange([...clauses, normalizePeaceClausePayload(draft)]);
+    onChange([...clauses, normalizePeaceClausePayload(draft, { toCells: context ? (locals) => localsToCells(context, locals) : null })]);
     setDraft(createEmptyClauseDraft(draft.type));
     setMessage('');
   };
@@ -38,11 +53,16 @@ function PeaceClauseEditor({ clauses, participants, sides, confederationMembers,
           }}
           disabled={isBusy}
         >
-          {clauseTypeOptions.map((option) => (
-            <option key={option.value} value={option.value}>{option.label}</option>
+          {CLAUSE_GROUPS.map((group) => (
+            <optgroup key={group} label={group}>
+              {clauseTypeOptions.filter((option) => option.group === group).map((option) => (
+                <option key={option.value} value={option.value}>{option.label}</option>
+              ))}
+            </optgroup>
           ))}
         </select>
       </label>
+      {selectedOption ? <p className="peace-clause-effect"><strong>Posledica:</strong> {selectedOption.effect}</p> : null}
 
       <PeaceClauseFields
         draft={draft}
@@ -50,6 +70,7 @@ function PeaceClauseEditor({ clauses, participants, sides, confederationMembers,
         participants={participants}
         sides={sides}
         confederationMembers={confederationMembers}
+        territoryMap={territoryMap}
         isBusy={isBusy}
       />
       {message ? <p className="form-message error">{message}</p> : null}

@@ -1,0 +1,163 @@
+.peace-step-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid rgba(79, 118, 96, 0.35);
+}
+
+.peace-step-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  border: 1px solid rgba(79, 118, 96, 0.45);
+  border-radius: 999px;
+  padding: 0.35rem 0.85rem 0.35rem 0.4rem;
+  background: rgba(20, 32, 27, 0.5);
+  color: var(--text-secondary);
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.peace-step-tab.active {
+  border-color: #b7a36e;
+  color: var(--text-primary);
+  background: rgba(140, 118, 62, 0.2);
+}
+
+.peace-step-index {
+  display: inline-grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  background: rgba(79, 118, 96, 0.35);
+  font-size: 0.78rem;
+}
+
+.peace-step-tab.done .peace-step-index {
+  background: rgba(96, 178, 120, 0.55);
+  color: #0f1a14;
+}
+
+.peace-step-body {
+  display: grid;
+  gap: 0.8rem;
+}
+
+.peace-step-subtitle {
+  margin: 0.4rem 0 0;
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04rem;
+  color: var(--text-secondary);
+}
+
+.peace-zone-list,
+.peace-zone-history {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.peace-zone-item {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.55rem 0.75rem;
+  border-radius: 0.55rem;
+  border-left: 4px solid #6fcf8e;
+  background: rgba(20, 32, 27, 0.5);
+}
+
+.peace-zone-item.return {
+  border-left-color: #7fb8ff;
+}
+
+.peace-zone-item.unassigned {
+  border-left-color: #f1c75b;
+  border-left-style: dashed;
+}
+
+.peace-zone-item.ally {
+  border-left-color: #c9a0ff;
+}
+
+.peace-zone-item.front {
+  border-left-color: #ff8a65;
+}
+
+.peace-zone-actions input[type='range'] {
+  width: 8rem;
+}
+
+.peace-zone-percent {
+  min-width: 2.6rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.peace-zone-item > div:first-child {
+  display: grid;
+  gap: 0.15rem;
+}
+
+.peace-zone-actions {
+  display: inline-flex;
+  gap: 0.3rem;
+  flex-wrap: wrap;
+}
+
+.peace-zone-choice {
+  border: 1px solid rgba(79, 118, 96, 0.5);
+  border-radius: 0.45rem;
+  padding: 0.3rem 0.6rem;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  font-size: 0.82rem;
+}
+
+.peace-zone-choice.active {
+  color: var(--text-primary);
+  border-color: #b7a36e;
+  background: rgba(140, 118, 62, 0.22);
+}
+
+.peace-transfer-picker {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.peace-transfer-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.peace-balance-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.86rem;
+}
+
+.peace-balance-table th,
+.peace-balance-table td {
+  padding: 0.35rem 0.5rem;
+  border-bottom: 1px solid rgba(79, 118, 96, 0.3);
+  text-align: left;
+}
+
+.peace-balance-table th {
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+.peace-agreement-map-dialog {
+  width: min(1100px, calc(100% - 1rem));
+}

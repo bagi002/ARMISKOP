@@ -17,14 +17,14 @@ const sortableColumns = [
   { key: 'name', label: 'Naziv' },
   { key: 'startingBudgetEur', label: 'Budzet' },
   { key: 'territoryKm2', label: 'Teritorija' },
+  { key: 'population', label: 'Stanovnistvo' },
   { key: 'points', label: 'Poeni' },
   { key: 'armoredVehicleCount', label: 'Oklopna' },
   { key: 'artilleryCount', label: 'Artiljerija' },
   { key: 'tankCount', label: 'Tenkovi' },
   { key: 'pvoCount', label: 'PVO' },
   { key: 'helicopterCount', label: 'Helikopteri' },
-  { key: 'airplaneCount', label: 'Avioni' },
-  { key: 'allianceLabel', label: 'Savez' }
+  { key: 'airplaneCount', label: 'Avioni' }
 ];
 
 function renderSortArrow(columnKey, sortConfig) {
@@ -83,8 +83,8 @@ function resolveConfederationTagStyle(state, confederationTagStyles) {
   return confederationTagStyles.get(String(key)) ?? null;
 }
 
-// Klik na red otvara stranicu drzave (onStateOpen), a dugme "Uredi" modal za uredjivanje (onStateSelect).
-function SimulationStatesTable({ states, sortConfig, onSortChange, onStateSelect, onStateOpen }) {
+// Klik na red otvara stranicu drzave (onStateOpen).
+function SimulationStatesTable({ states, sortConfig, onSortChange, onStateOpen }) {
   const confederationTagStyles = useMemo(() => buildConfederationTagStyleMap(states), [states]);
 
   return (
@@ -100,7 +100,6 @@ function SimulationStatesTable({ states, sortConfig, onSortChange, onStateSelect
                 </button>
               </th>
             ))}
-            <th scope="col" className="states-table-actions-header">Akcije</th>
           </tr>
         </thead>
         <tbody>
@@ -129,6 +128,7 @@ function SimulationStatesTable({ states, sortConfig, onSortChange, onStateSelect
                   </td>
                   <td>{formatBudget(state.startingBudgetEur)}</td>
                   <td>{formatTerritory(state.territoryKm2)}</td>
+                  <td>{formatRoundedNumber(state.population ?? 0)}</td>
                   <td>{formatPoints(state.points)}</td>
                   <td>{state.armoredVehicleCount ?? 0}</td>
                   <td>{state.artilleryCount ?? 0}</td>
@@ -136,25 +136,12 @@ function SimulationStatesTable({ states, sortConfig, onSortChange, onStateSelect
                   <td>{state.pvoCount ?? 0}</td>
                   <td>{state.helicopterCount ?? 0}</td>
                   <td>{state.airplaneCount ?? 0}</td>
-                  <td>{state.allianceLabel ?? '-'}</td>
-                  <td className="states-table-actions">
-                    <button
-                      type="button"
-                      className="button ghost"
-                      onClick={(event) => {
-                        event.stopPropagation();
-                        onStateSelect(state);
-                      }}
-                    >
-                      Uredi
-                    </button>
-                  </td>
                 </tr>
               );
             })
           ) : (
             <tr>
-              <td colSpan={sortableColumns.length + 1}>Nema unetih drzava u simulaciji.</td>
+              <td colSpan={sortableColumns.length}>Nema unetih drzava u simulaciji.</td>
             </tr>
           )}
         </tbody>

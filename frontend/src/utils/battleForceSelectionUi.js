@@ -58,6 +58,25 @@ function resolveGroupAvailability(group, groups) {
   return { selectable: true, reason: '' };
 }
 
+// Za izbor se prikazuju samo dostupne grupe; nedostupan holding ostaje kao nadredjeni red
+// samo ako ima dostupnog potomka, da bi se sacuvala hijerarhija.
+function filterAvailableGroups(groups) {
+  const selectableIds = new Set(groups.filter((group) => resolveGroupAvailability(group, groups).selectable).map((group) => group.id));
+  return groups.filter((group) => selectableIds.has(group.id)
+    || collectDescendantIds(groups, group.id).some((descendantId) => selectableIds.has(descendantId)));
+}
+
+function filterAvailableForces(forces) {
+  return forces
+    .map((force) => ({
+      ...force,
+      armies: force.armies
+        .map((army) => ({ ...army, groups: filterAvailableGroups(army.groups) }))
+        .filter((army) => army.groups.length > 0)
+    }))
+    .filter((force) => force.armies.length > 0);
+}
+
 function toggleGroupSelection(selectedGroupIds, group, groups) {
   const selected = new Set(selectedGroupIds);
 
@@ -120,4 +139,4 @@ function validateSelection(summary) {
   return '';
 }
 
-export { collectAncestorIds, collectDescendantIds, resolveGroupAvailability, summarizeSelection, toggleGroupSelection, validateSelection };
+export { collectAncestorIds, collectDescendantIds, filterAvailableForces, filterAvailableGroups, resolveGroupAvailability, summarizeSelection, toggleGroupSelection, validateSelection };

@@ -88,7 +88,9 @@ async function ensureUnResolutionRevocationSchema(run, all) {
     { name: 'repeals_resolution_id', definition: 'INTEGER REFERENCES simulation_un_resolutions(id) ON DELETE SET NULL' },
     { name: 'replaces_resolution_id', definition: 'INTEGER REFERENCES simulation_un_resolutions(id) ON DELETE SET NULL' },
     { name: 'revoked_by_resolution_id', definition: 'INTEGER REFERENCES simulation_un_resolutions(id) ON DELETE SET NULL' },
-    { name: 'rules_version', definition: 'INTEGER NOT NULL DEFAULT 0' }
+    { name: 'rules_version', definition: 'INTEGER NOT NULL DEFAULT 0' },
+    { name: 'war_mandate_war_id', definition: 'INTEGER REFERENCES simulation_wars(id) ON DELETE SET NULL' },
+    { name: 'war_mandate_side', definition: "TEXT CHECK (war_mandate_side IS NULL OR war_mandate_side IN ('A', 'B'))" }
   ];
 
   for (const addedColumn of addedColumns) {
@@ -111,6 +113,11 @@ async function ensureUnResolutionRevocationSchema(run, all) {
     CREATE UNIQUE INDEX IF NOT EXISTS idx_un_resolutions_single_pending_repeal
     ON simulation_un_resolutions(simulation_id, repeals_resolution_id)
     WHERE resolution_type = 'repeal' AND status = 'pending';
+  `);
+
+  await run(`
+    CREATE INDEX IF NOT EXISTS idx_un_resolutions_war_mandate
+    ON simulation_un_resolutions(simulation_id, war_mandate_war_id, status);
   `);
 
   await run(`

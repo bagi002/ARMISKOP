@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import useHoldingDistributionDraft from './useHoldingDistributionDraft';
 import { resolveArmyBudgetOwner } from '../utils/armyBudgetOwnerUi';
+import { isCategoryEmbargoed } from '../utils/armyUnPurchaseLimitUi';
 
 function useArmyWeaponPurchaseDraft(draft, simulation, army, groups) {
   const selectedMarketWeapon = useMemo(() => {
@@ -39,12 +40,18 @@ function useArmyWeaponPurchaseDraft(draft, simulation, army, groups) {
     selectedMarketWeapon?.category
   );
   const hasValidHoldingTarget = selectedGroup?.type !== 'holding' || holdingDistributionDraft.isValid;
+  const isUnEmbargoed = Boolean(
+    army?.unPurchasePolicy?.isUnMember
+    && selectedMarketWeapon
+    && isCategoryEmbargoed(army.unPurchasePolicy, selectedMarketWeapon.category)
+  );
   const canSubmit = Boolean(
     selectedMarketWeapon
     && normalizedQuantity > 0
     && draft.groupId
     && hasEnoughBudget
     && hasValidHoldingTarget
+    && !isUnEmbargoed
   );
 
   return {

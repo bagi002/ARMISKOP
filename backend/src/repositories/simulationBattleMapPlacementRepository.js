@@ -3,6 +3,7 @@ import { computeBattleAreas } from '../../../shared/map/index.js';
 import { validationError } from '../services/warErrors.js';
 import { createMapDomain, parseJson, toCells, toLocals } from '../models/simulationMapModel.js';
 import { findSimulationMap } from './simulationMapRepository.js';
+import { listActiveDemilitarizedZones } from './simulationPeaceObligationRepository.js';
 
 function cellsForKm2(km2, cellKm2) {
   return Math.max(1, Math.round(Number(km2) / cellKm2));
@@ -56,10 +57,13 @@ async function resolveBattleMapPlacement(simulationId, payload, territorialActor
   }
 
   const domain = createMapDomain(map);
+  const reserved = await listReservedBattleLocals(simulationId, domain);
+  const demilitarized = (await listActiveDemilitarizedZones(simulationId)).flatMap((zone) => toLocals(domain, zone.cells));
+  demilitarized.forEach((local) => reserved.add(local));
   const placement = computePlacement({
     map,
     domain,
-    reserved: await listReservedBattleLocals(simulationId, domain),
+    reserved,
     attackerStateId: territorialActors.attacker.stateId,
     defenderStateId: territorialActors.defender.stateId,
     anchor: payload.mapPlacement,
@@ -72,7 +76,12 @@ async function resolveBattleMapPlacement(simulationId, payload, territorialActor
     throw validationError('Teritorijalni nosioci napada i odbrane se ne granice na mapi.', 'battle_states_not_bordering');
   }
   if (placement.error === 'border_reserved') {
-    throw validationError('Cela zajednicka granica je vec zauzeta drugim aktivnim bitkama.', 'battle_border_reserved');
+    throw validationError(
+      demilitarized.length > 0
+        ? 'Cela zajednicka granica je zauzeta drugim aktivnim bitkama ili demilitarizovanom zonom mirovnog sporazuma.'
+        : 'Cela zajednicka granica je vec zauzeta drugim aktivnim bitkama.',
+      'battle_border_reserved'
+    );
   }
   return placement;
 }

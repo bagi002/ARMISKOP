@@ -15,6 +15,7 @@ import {
   findSimulationCurrentDate
 } from './simulationArmyStructureShared.js';
 import { resolveUnPurchaseRestrictionForState } from './simulationUnPolicyReadRepository.js';
+import { ensurePeaceArmsLimitAllowsPurchase } from './simulationPeaceObligationRepository.js';
 import { resolveStackMergeSignature, upsertWeaponStackInGroup } from './simulationArmyStructureWriteHelpers.js';
 
 // Tekuci (zastareli) parametri market stavke postaju bazni parametri kupljenog stacka.
@@ -69,6 +70,8 @@ async function createSimulationArmyWeaponStack(simulationId, armyId, payload) {
   if (unPurchaseRestriction.isBlocked) {
     throw new Error(unPurchaseRestriction.message);
   }
+
+  await ensurePeaceArmsLimitAllowsPurchase(simulationId, Number(armyRow.state_id), marketWeaponRow.category, payload.quantity);
 
   const stateBudget = Number(stateBudgetRow.starting_budget ?? 0);
 

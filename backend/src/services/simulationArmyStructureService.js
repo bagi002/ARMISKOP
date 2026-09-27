@@ -6,6 +6,7 @@ import {
 import { convertSimulationArmyGroupType } from '../repositories/simulationArmyStructureGroupConversionRepository.js';
 import { normalizeConvertArmyGroupPayload } from './simulationArmyGroupConversionValidation.js';
 import { ensureGroupIdentityNotEngaged } from '../repositories/simulationBattleLockRepository.js';
+import { findActiveGroupEngagement } from '../repositories/simulationBattleEngagementConversionRepository.js';
 import {
   createSimulationArmyWeaponStack,
   modernizeSimulationArmyWeaponStack,
@@ -39,13 +40,29 @@ async function updateSimulationArmyGroupRecord(simulationIdValue, armyIdValue, g
   return updateSimulationArmyGroup(simulationId, armyId, groupId, normalizedPayload);
 }
 
+// Angazovana jedinica sme postati holding: bitku nastavljaju njene nove jedinice (REQ-SW-132).
+async function ensureConversionAllowedDuringBattle(groupId, payload) {
+  const engagement = payload.targetType === 'holding' ? await findActiveGroupEngagement(groupId) : null;
+
+  if (!engagement) {
+    await ensureGroupIdentityNotEngaged(groupId);
+    return;
+  }
+
+  if (payload.units.length === 0) {
+    throw new Error(
+      `Jedinica je angazovana u bitci "${engagement.battle_name}": pri pretvaranju u holding mora dobiti bar jednu novu jedinicu koja nastavlja borbu.`
+    );
+  }
+}
+
 async function convertSimulationArmyGroupTypeRecord(simulationIdValue, armyIdValue, groupIdValue, payload) {
   const simulationId = parsePositiveInteger(simulationIdValue, 'ID simulacije');
   const armyId = parsePositiveInteger(armyIdValue, 'ID vojske');
   const groupId = parsePositiveInteger(groupIdValue, 'ID grupe');
   const normalizedPayload = normalizeConvertArmyGroupPayload(payload);
 
-  await ensureGroupIdentityNotEngaged(groupId);
+  await ensureConversionAllowedDuringBattle(groupId, normalizedPayload);
 
   return convertSimulationArmyGroupType(simulationId, armyId, groupId, normalizedPayload);
 }

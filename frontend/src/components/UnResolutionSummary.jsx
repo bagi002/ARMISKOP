@@ -1,4 +1,6 @@
 import UnRuleList from './UnRuleList';
+import { describeWarMandate } from '../utils/simulationUnUi';
+import { describeUnMeasure } from '../utils/simulationUnMeasureUi';
 
 function resolveTargetLabel(resolution) {
   return resolution.targetScope === 'state' ? `Odnosi se na: ${resolution.targetStateName}` : 'Odnosi se na sve clanice';
@@ -35,6 +37,7 @@ function resolveReplacementTargetLabel(resolution) {
 function UnResolutionSummary({ resolution }) {
   const isRepeal = resolution.resolutionType === 'repeal';
   const isReplacement = resolution.resolutionType === 'replacement';
+  const isWarMandate = resolution.resolutionType === 'war_mandate';
   const supersededByLabel = resolution.revokedByResolutionType === 'replacement'
     ? 'Zamenjena rezolucijom'
     : 'Stavljena van snage rezolucijom';
@@ -44,7 +47,11 @@ function UnResolutionSummary({ resolution }) {
       <p className="muted-text">
         {isRepeal
           ? resolveRepealTargetLabel(resolution)
-          : isReplacement
+          : isWarMandate
+            ? describeWarMandate(resolution.warMandate)
+            : resolution.measure
+            ? describeUnMeasure(resolution.measure)
+            : isReplacement
             ? resolveReplacementTargetLabel(resolution)
             : resolveTargetLabel(resolution)}
       </p>
@@ -54,7 +61,9 @@ function UnResolutionSummary({ resolution }) {
           {supersededByLabel} #{resolution.revokedByResolutionNumber} · {resolution.revokedByResolutionTitle}
         </p>
       ) : null}
-      {!isRepeal ? <UnRuleList rules={resolution.rules} emptyText="Rezolucija nema trajne mere." /> : null}
+      {!isRepeal && !isWarMandate && !resolution.measure ? (
+        <UnRuleList rules={resolution.rules} emptyText="Rezolucija nema trajne mere." />
+      ) : null}
     </div>
   );
 }

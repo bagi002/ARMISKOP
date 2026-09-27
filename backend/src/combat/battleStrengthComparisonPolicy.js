@@ -9,7 +9,7 @@ import {
   TANKS,
   canonicalizeCombatNumber
 } from './combatCategories.js';
-import { isRebalancedRuleset, normalizeCarriedDamage, resolveFrontPushPoints } from './combatBalancePolicy.js';
+import { isRebalancedRuleset, normalizeCarriedDamage, resolveAircraftAirShare, resolveFrontPushPoints } from './combatBalancePolicy.js';
 import { MINIMUM_ADVANTAGE, resolveRelativeAdvantage } from './territoryPolicy.js';
 
 const groundCategories = [ARTILLERY, ARMORED_VEHICLES, TANKS, HELICOPTERS];
@@ -28,11 +28,18 @@ function hasAirAssets(categoryTotals) {
 
 // Sirovi ATK/DEF/HELTH po domenu, istim skupovima kategorija kao u REQ-SW-061:
 // kopno su artiljerija, oklopna vozila, tenkovi i helikopteri, a vazduh avioni i PVO.
-function summarizeDomainStrength(categoryTotals, opponentCategoryTotals, modern = true) {
+// Istorijski v2-v4 krugovi delili su ATK aviona fiksno 50/50 kada protivnik ima vazdusne ciljeve.
+function resolveDisplayedAirShare(opponentCategoryTotals, rulesetVersion) {
+  if (!hasAirAssets(opponentCategoryTotals)) return 0;
+  return rulesetVersion === COMBAT_RULESET_VERSION ? resolveAircraftAirShare(opponentCategoryTotals) : 0.5;
+}
+
+function summarizeDomainStrength(categoryTotals, opponentCategoryTotals, modern = true, rulesetVersion = COMBAT_RULESET_VERSION) {
   const pvoAttack = hasAirAssets(opponentCategoryTotals) ? readTotal(categoryTotals, PVO, 'attack') : 0;
 
   const aircraftAttack = readTotal(categoryTotals, AIRCRAFT, 'attack');
-  const aircraftAirAttack = hasAirAssets(opponentCategoryTotals) ? aircraftAttack * 0.5 : 0;
+  const aircraftAirShare = resolveDisplayedAirShare(opponentCategoryTotals, rulesetVersion);
+  const aircraftAirAttack = aircraftAttack * aircraftAirShare;
   return {
     ground: {
       attack: canonicalizeCombatNumber(sumTotals(categoryTotals, groundCategories, 'attack')
@@ -41,6 +48,9 @@ function summarizeDomainStrength(categoryTotals, opponentCategoryTotals, modern 
       health: sumTotals(categoryTotals, modern ? [...groundCategories, PVO] : groundCategories, 'health')
     },
     air: {
+      hasAirAssets: hasAirAssets(categoryTotals),
+      aircraftAirShare: modern ? aircraftAirShare : 1,
+      aircraftGroundAttack: canonicalizeCombatNumber(modern ? aircraftAttack - aircraftAirAttack : 0),
       attack: canonicalizeCombatNumber((modern ? aircraftAirAttack : aircraftAttack) + pvoAttack),
       defense: sumTotals(categoryTotals, modern ? [PVO, AIRCRAFT, HELICOPTERS] : [PVO, AIRCRAFT], 'defense'),
       health: sumTotals(categoryTotals, modern ? [PVO, AIRCRAFT, HELICOPTERS] : [PVO, AIRCRAFT], 'health')
@@ -96,9 +106,10 @@ function buildStrengthComparison({ source, points, carriedDamage = null, battle 
   const historicalVersion = points.balance?.rulesetVersion;
   const modern = source === 'live' || isRebalancedRuleset(historicalVersion);
   const carry = normalizeCarriedDamage(carriedDamage);
+  const version = source === 'live' ? COMBAT_RULESET_VERSION : historicalVersion;
   const strength = {
-    attacker: summarizeDomainStrength(points.attacker.categoryTotals, points.defender.categoryTotals, modern),
-    defender: summarizeDomainStrength(points.defender.categoryTotals, points.attacker.categoryTotals, modern)
+    attacker: summarizeDomainStrength(points.attacker.categoryTotals, points.defender.categoryTotals, modern, version),
+    defender: summarizeDomainStrength(points.defender.categoryTotals, points.attacker.categoryTotals, modern, version)
   };
   const computed = roundResult ?? (battle && stacks ? resolveBattleRound({
     battle: { frontPosition: 0, backlineTerritory: battle.targetTerritory, ...battle, carriedDamage },

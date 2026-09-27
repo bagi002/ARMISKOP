@@ -5,6 +5,7 @@ import { resolveRoundCombatPoints } from '../src/combat/combatPointsPolicy.js';
 import {
   buildStrengthMetricRows,
   formatShareRatio,
+  resolveAirVerdict,
   resolveDomainVerdict,
   resolveFrontEstimate,
   resolveSharePercents
@@ -78,4 +79,23 @@ test('odnos snaga u procentima uvek daje zbir 100 i redove ATK/DEF/HELTH/fond', 
 
   assert.deepEqual(rows.map((row) => row.label), ['ATK', 'DEF', 'HELTH', 'Efektivni fond']);
   assert.deepEqual(rows.map((row) => row.shares.attacker), [75, 50, 50, 75]);
+});
+
+test('vazduh: strana bez aviona i helikoptera ne znaci da samo druga strana ima snage u vazduhu', () => {
+  const points = resolveRoundCombatPoints(attackerStacks, defenderStacks);
+  const comparison = buildStrengthComparison({ source: 'live', points });
+
+  assert.equal(comparison.air.attacker.hasAirAssets, true);
+  assert.equal(comparison.air.defender.hasAirAssets, false);
+  assert.equal(comparison.air.attacker.fund, 0, 'napad nema vazdusne ciljeve');
+  assert.equal(comparison.air.attacker.aircraftGroundAttack, 400, 'avioni ceo ATK usmeravaju na kopno');
+  assert.equal(
+    resolveAirVerdict(comparison.air),
+    'Odbrana nema avione ni helikoptere, pa napad nema vazdušne ciljeve: avioni napada ceo ATK usmeravaju '
+      + 'na kopno, a PVO odbrane gađa avione napada.'
+  );
+
+  const noAir = buildStrengthComparison({ source: 'live', points: resolveRoundCombatPoints([stack(1, 'tanks', 10, 5, 10, 1)], [stack(2, 'tanks', 10, 5, 10, 1)]) });
+  assert.equal(resolveAirVerdict(noAir.air), 'Nijedna strana nema avione ni helikoptere: nema vazdušne borbe.');
+  assert.equal(resolveAirVerdict({ attacker: { fund: 0 }, defender: { fund: 50 }, leader: 'defender' }), 'Samo odbrana ima snage u vazduhu.');
 });

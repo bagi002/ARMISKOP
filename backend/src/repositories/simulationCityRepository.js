@@ -61,6 +61,14 @@ async function updateCityName(cityId, name) {
   await run('UPDATE simulation_cities SET name = ? WHERE id = ?;', [name, cityId]);
 }
 
+// Drzava ima tacno jedan glavni grad: izabrani grad dobija oznaku, ostali gradovi drzave je gube.
+async function setStateCapitalCity(stateId, cityId) {
+  await run('UPDATE simulation_cities SET is_capital = CASE WHEN id = ? THEN 1 ELSE 0 END WHERE state_id = ?;', [
+    cityId,
+    stateId
+  ]);
+}
+
 async function updateCityInfrastructure(cityId, infrastructure) {
   await run('UPDATE simulation_cities SET infrastructure = ? WHERE id = ?;', [infrastructure, cityId]);
 }
@@ -112,6 +120,7 @@ export {
   listSimulationCityNames,
   listSimulationFactories,
   listSimulationFactoryNames,
+  setStateCapitalCity,
   updateCityInfrastructure,
   updateCityName,
   updateFactoryXp

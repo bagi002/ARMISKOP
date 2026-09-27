@@ -1,8 +1,10 @@
 import {
   FACTORY_BASE_WORKERS,
+  FACTORY_BUILD_COST,
+  FACTORY_BUILD_COST_STEP_RATIO,
   FACTORY_PROFIT_PER_WORKER,
   FACTORY_WORKERS_PER_XP,
-  FACTORY_XP_DECAY_PER_LEVEL,
+  FACTORY_XP_DECAY_RATE,
   FACTORY_XP_POINT_COST,
   FACTORY_XP_STEP
 } from '../utils/economyEngine.js';
@@ -28,9 +30,12 @@ function CityFactoriesPanel({ city, costs, stateBudget, busyAction, suggestedFac
           Nivo 1 daje {formatPopulation(FACTORY_BASE_WORKERS)} radnih mesta, a svaki sledeci nivo dodaje{' '}
           {FACTORY_WORKERS_PER_XP} radnih mesta po XP poenu koji trazi (skuplji nivo, vise radnika: prelaz
           L -&gt; L+1 dodaje {formatPopulation(FACTORY_WORKERS_PER_XP * FACTORY_XP_STEP)} x L). Radnik donosi{' '}
-          {formatEur(FACTORY_PROFIT_PER_WORKER)} profita i 1 EUR vise poreza. Svaki potez fabrika gubi{' '}
-          {FACTORY_XP_DECAY_PER_LEVEL} x nivo XP poena, pa bez ulaganja pada nivo. Jedan XP poen kosta{' '}
-          {formatEur(FACTORY_XP_POINT_COST)}.
+          {formatEur(FACTORY_PROFIT_PER_WORKER)} profita i 1 EUR vise poreza, pa fabrika bez dovoljno radnika donosi
+          srazmerno manje (90% radnika = 90% planiranog profita). Svaki potez fabrika gubi{' '}
+          {FACTORY_XP_DECAY_RATE * 100}% svojih XP poena, pa bez ulaganja pada nivo. Jedan XP poen kosta{' '}
+          {formatEur(FACTORY_XP_POINT_COST)}. Prva fabrika u gradu kosta {formatEur(FACTORY_BUILD_COST)}, a svaka
+          postojeca fabrika poskupljuje sledecu za {formatEur(FACTORY_BUILD_COST * FACTORY_BUILD_COST_STEP_RATIO)},
+          pa se vise isplati podizati nivo postojece fabrike nego graditi mnogo malih.
         </p>
       </details>
       <div className="city-factory-grid">

@@ -59,6 +59,23 @@
   gap: 0.5rem;
 }
 
+.economy-table td.economy-city-name-cell {
+  min-width: 11rem;
+}
+
+.economy-city-name {
+  flex-wrap: wrap;
+  row-gap: 0.3rem;
+}
+
+.economy-city-name a {
+  white-space: nowrap;
+}
+
+.economy-city-name .city-rank-badge {
+  white-space: nowrap;
+}
+
 .economy-state-name .map-legend-swatch {
   width: 0.95rem;
   height: 0.95rem;

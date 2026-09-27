@@ -94,11 +94,12 @@ function toUnForceOwner(unEntity) {
     stateId: unEntity.stateId,
     stateName: unEntity.stateName,
     participantType: 'un',
-    isUnContingent: true
+    isUnContingent: true,
+    mandateSide: unEntity.mandateSide ?? null
   };
 }
 
-// UN nije ucesnik rata; njegove vojske se nude kao pomocne snage koje se mogu poslati bilo kojoj strani bitke.
+// UN nije ucesnik rata; njegove vojske se nude samo strani rata za koju vazi mandat UN rezolucije (mandateSide).
 async function listWarSideForces(simulationId, activeParticipants, unEntity = null) {
   const forceOwners = unEntity ? [...activeParticipants, toUnForceOwner(unEntity)] : activeParticipants;
   const stateIds = forceOwners.map((owner) => owner.stateId).filter((stateId) => stateId !== null);
@@ -123,6 +124,7 @@ async function listWarSideForces(simulationId, activeParticipants, unEntity = nu
     stateName: owner.stateName,
     participantType: owner.participantType,
     isUnContingent: Boolean(owner.isUnContingent),
+    mandateSide: owner.mandateSide ?? null,
     armies: armyRows
       .filter((armyRow) => Number(armyRow.state_id) === owner.stateId)
       .map((armyRow) =>

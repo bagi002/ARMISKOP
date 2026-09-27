@@ -1,19 +1,15 @@
+import { PEACE_CLAUSE_LIMITS, PEACE_CLAUSE_TYPES } from '../../../shared/peace/peaceClauseCatalog.js';
 import { validationError } from './warErrors.js';
+import { normalizeOptionalMapCells } from './simulationWarPeaceTerritoryValidation.js';
+import { EXTENDED_CLAUSE_NORMALIZERS, parsePositiveMoney } from './simulationWarPeaceClauseValidation.js';
 import {
   ensureObjectPayload,
-  normalizeRequiredText,
   parseOptionalPositiveInteger,
   parsePositiveInteger
 } from './simulationWarValidation.js';
 
 const PEACE_TYPES = new Set(['partial', 'comprehensive', 'ceasefire']);
-const CLAUSE_TYPES = new Set([
-  'general',
-  'territory_transfer',
-  'territory_restoration',
-  'reparation',
-  'confederation_withdrawal'
-]);
+const CLAUSE_TYPES = new Set(PEACE_CLAUSE_TYPES);
 const MAX_PEACE_CLAUSES = 20;
 
 function normalizePeaceAgreementType(value) {
@@ -39,25 +35,10 @@ function normalizeCeasefireDurationMonths(value) {
   return durationMonths;
 }
 
-function parsePositiveAmount(value, label) {
-  const amount = Number(value);
-
-  if (!Number.isFinite(amount) || amount <= 0) {
-    throw validationError(`${label} mora biti pozitivan broj.`, 'invalid_amount');
-  }
-
-  return amount;
-}
-
-function normalizeGeneralClause(clause) {
-  return {
-    type: 'general',
-    title: normalizeRequiredText(clause.title, 'Naslov opste odredbe', 120),
-    description: normalizeRequiredText(clause.description, 'Tekst opste odredbe', 1000)
-  };
-}
+const parsePositiveAmount = parsePositiveMoney;
 
 function normalizeTerritoryClause(clause) {
+  const mapCells = normalizeOptionalMapCells(clause.mapCells);
   return {
     type: 'territory_transfer',
     fromParticipantId: parsePositiveInteger(clause.fromParticipantId, 'Davalac teritorije'),
@@ -70,8 +51,9 @@ function normalizeTerritoryClause(clause) {
       clause.toTerritorialStateId,
       'Teritorijalni nosilac primaoca'
     ),
-    amountKm2: parsePositiveInteger(clause.amountKm2, 'Kolicina teritorije'),
-    mapAnchor: parseOptionalMapAnchor(clause.mapAnchor)
+    amountKm2: mapCells.length > 0 ? null : parsePositiveInteger(clause.amountKm2, 'Kolicina teritorije'),
+    mapAnchor: mapCells.length > 0 ? null : parseOptionalMapAnchor(clause.mapAnchor),
+    mapCells
   };
 }
 
@@ -87,7 +69,7 @@ function parseOptionalMapAnchor(anchor) {
 function normalizeReparationClause(clause) {
   const installmentCount = parsePositiveInteger(clause.installmentCount, 'Broj rata reparacije');
 
-  if (installmentCount > 120) {
+  if (installmentCount > PEACE_CLAUSE_LIMITS.installments.max) {
     throw validationError('Reparacija moze imati najvise 120 rata.', 'invalid_reparation_installments');
   }
 
@@ -114,11 +96,18 @@ function normalizeConfederationClause(clause) {
 function normalizePeaceClause(value, index) {
   const clause = ensureObjectPayload(value);
 
+  if (clause.type === 'general') {
+    throw validationError(
+      `Odredba #${index + 1}: opste odredbe bez parametara vise nisu podrzane. Izaberi odredbu sa konkretnim posledicama.`,
+      'peace_general_clause_removed'
+    );
+  }
+
   if (!CLAUSE_TYPES.has(clause.type)) {
     throw validationError(`Tip odredbe #${index + 1} nije podrzan.`, 'invalid_peace_clause_type');
   }
 
-  if (clause.type === 'general') return normalizeGeneralClause(clause);
+  if (EXTENDED_CLAUSE_NORMALIZERS[clause.type]) return EXTENDED_CLAUSE_NORMALIZERS[clause.type](clause);
   if (clause.type === 'territory_transfer') return normalizeTerritoryClause(clause);
   if (clause.type === 'territory_restoration') return { type: 'territory_restoration' };
   if (clause.type === 'reparation') return normalizeReparationClause(clause);

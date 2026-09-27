@@ -1,0 +1,120 @@
+import { useMemo, useState } from 'react';
+import useSimulationMapRecord from './useSimulationMapRecord';
+import { resolvePeaceAgreementConsequences } from '../utils/peaceAgreementUi';
+import { buildPeaceMapContext, projectPeaceTerritory, resolvePeaceOpposition } from '../utils/peaceTerritoryUi';
+import { describeExchange, simulateClauseTransfers, summarizeTerritoryBalance } from '../utils/peaceTerritoryBalanceUi';
+import { resolveClauseCarrierStateId } from '../utils/peaceTerritorySelectionUi';
+import { countUnassignedCells } from '../utils/peaceTerritoryMapUi';
+
+const INITIAL_DRAFT = {
+  name: '',
+  description: '',
+  scope: 'partial',
+  ceasefireDurationMonths: 6,
+  territorialPrinciple: 'exchange'
+};
+
+// Stanje forme mirovnog sporazuma i sve izvedene posledice (REQ-SW-134..139).
+function usePeaceAgreementForm({ simulationId, war, sides, activeBattles, confederationMembers }) {
+  const [draft, setDraft] = useState(INITIAL_DRAFT);
+  const [signatoryIds, setSignatoryIds] = useState([]);
+  const [exitingIds, setExitingIds] = useState([]);
+  const [clauses, setClauses] = useState([]);
+  const [occupationDecisions, setOccupationDecisions] = useState([]);
+  const mapState = useSimulationMapRecord(simulationId);
+  const context = useMemo(() => buildPeaceMapContext(mapState.record), [mapState.record]);
+
+  const activeParticipants = useMemo(
+    () => [...sides.A.participants, ...sides.B.participants].filter((participant) => participant.status === 'active'),
+    [sides]
+  );
+  const consequences = resolvePeaceAgreementConsequences({
+    draft, activeParticipants, sides, activeBattles, signatoryIds, exitingIds, clauses
+  });
+  const principle = consequences.isCeasefire ? null : draft.territorialPrinciple;
+  const exitingKey = consequences.effectiveExitingIds.join(',');
+  const settledKey = consequences.isCeasefire ? '' : consequences.affectedBattles.map((battle) => battle.id).join(',');
+  const { willEndWar } = consequences;
+  const opposition = useMemo(
+    () => resolvePeaceOpposition({
+      war, confederationMembers, exitingIds: exitingKey ? exitingKey.split(',').map(Number) : [], willEndWar
+    }),
+    [war, confederationMembers, exitingKey, willEndWar]
+  );
+  const projection = useMemo(
+    () => projectPeaceTerritory(context, {
+      opposition, principle, decisions: occupationDecisions, settledBattleIds: settledKey ? settledKey.split(',').map(Number) : []
+    }),
+    [context, opposition, principle, occupationDecisions, settledKey]
+  );
+  const clauseProjection = useMemo(
+    () => simulateClauseTransfers({
+      context, holders: projection.holders, officials: projection.officials, clauses, participants: activeParticipants
+    }),
+    [context, projection, clauses, activeParticipants]
+  );
+  const cellKm2 = context?.map.cellKm2 ?? 0;
+  const territoryBalance = context
+    ? summarizeTerritoryBalance({ projection, clauseMoves: clauseProjection.moves, cellKm2 })
+    : [];
+  const exchange = principle === 'exchange' ? describeExchange(projection.plan, { A: war.sideAName, B: war.sideBName }, cellKm2) : null;
+  const carrierOf = (clause, role) => resolveClauseCarrierStateId(activeParticipants, clause, role);
+  const clauseLocals = clauseProjection.moves.flatMap((entry) => entry?.locals ?? []);
+  const mapInfo = { status: mapState.status, record: mapState.record, context };
+
+  const updateDraft = (field, value) => setDraft((current) => ({ ...current, [field]: value }));
+  const toggleId = (setter) => (participantId) => setter((currentIds) => (currentIds.includes(participantId)
+    ? currentIds.filter((entry) => entry !== participantId)
+    : [...currentIds, participantId]));
+
+  const unassignedCells = principle ? countUnassignedCells(projection.results) : 0;
+  const canSubmit = draft.name.trim().length > 0 && consequences.hasBothSideSignatories
+    && consequences.clausesHaveSigningActors && consequences.hasValidConsequence && unassignedCells === 0;
+
+  const buildPayload = () => ({
+    name: draft.name.trim(),
+    description: draft.description.trim(),
+    scope: draft.scope,
+    signatoryParticipantIds: signatoryIds,
+    exitingParticipantIds: draft.scope === 'partial' ? exitingIds : [],
+    ceasefireDurationMonths: consequences.isCeasefire ? Number(draft.ceasefireDurationMonths) : null,
+    territorialPrinciple: principle,
+    occupationDecisions: principle ? occupationDecisions : [],
+    clauses
+  });
+
+  return {
+    draft,
+    updateDraft,
+    signatoryIds,
+    toggleSignatory: toggleId(setSignatoryIds),
+    exitingIds,
+    toggleExiting: toggleId(setExitingIds),
+    clauses,
+    setClauses,
+    occupationDecisions,
+    setOccupationDecisions,
+    activeParticipants,
+    consequences,
+    principle,
+    map: mapInfo,
+    projection,
+    exchange,
+    territoryBalance,
+    unassignedCells,
+    territoryMap: {
+      map: mapInfo,
+      holders: clauseProjection.holders,
+      officials: clauseProjection.officials,
+      reserved: projection.reserved ?? new Set(),
+      participants: activeParticipants,
+      carrierOf,
+      clauseLocals
+    },
+    carrierOf,
+    canSubmit,
+    buildPayload
+  };
+}
+
+export default usePeaceAgreementForm;

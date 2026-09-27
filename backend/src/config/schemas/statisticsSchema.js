@@ -1,5 +1,5 @@
 // Snimci stanja po potezu za karticu "Statistika"; category_stats je JSON { kategorija: { quantity, points } }.
-async function ensureStatisticsSchema(run) {
+async function ensureStatisticsSchema(run, all) {
   await run(`
     CREATE TABLE IF NOT EXISTS simulation_state_turn_stats (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -33,6 +33,11 @@ async function ensureStatisticsSchema(run) {
       UNIQUE (simulation_id, army_id, turn_number)
     );
   `);
+  // Bruto prihod poteza (REQ-SW-120, REQ-SW-124); NULL za poteze pre uvodjenja kolone.
+  const columns = await all('PRAGMA table_info(simulation_state_turn_stats);');
+  if (!columns.some((column) => column.name === 'income')) {
+    await run('ALTER TABLE simulation_state_turn_stats ADD COLUMN income REAL;');
+  }
 }
 
 export { ensureStatisticsSchema };

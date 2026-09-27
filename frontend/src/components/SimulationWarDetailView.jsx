@@ -62,6 +62,7 @@ function WarDetailModals({ detail, modal, isSaving, actions }) {
   if (modal.name === 'peace') {
     return (
       <PeaceAgreementModal
+        simulationId={detail.simulation.id}
         war={war}
         sides={sides}
         activeBattles={activeBattles}
@@ -159,7 +160,7 @@ function SimulationWarDetailView({ detail, activeTab, modal, isSaving, actions }
             />
           ) : null}
 
-          {activeTab === 'peace' ? <WarPeacePanel peaceAgreements={peaceAgreements} /> : null}
+          {activeTab === 'peace' ? <WarPeacePanel simulationId={simulation.id} peaceAgreements={peaceAgreements} /> : null}
 
           {activeTab === 'timeline' ? <WarTimelinePanel timeline={timeline} /> : null}
         </section>

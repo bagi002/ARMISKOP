@@ -26,7 +26,8 @@ const conflictStepByCode = {
   empty_units_selected: 3,
   unit_already_engaged: 3,
   missing_ground_component: 3,
-  un_contingent_both_sides: 3
+  un_contingent_both_sides: 3,
+  un_mandate_missing: 3
 };
 
 function resolveConflictStep(code) {

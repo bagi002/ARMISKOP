@@ -1,8 +1,13 @@
+import UnMeasureFields from './UnMeasureFields';
+import UnWarMandateFields from './UnWarMandateFields';
 import { formatUnEntityOptionLabel, setResolutionType } from '../utils/simulationUnUi';
+import { isUnMeasureType, unMeasureTypeOptions } from '../utils/simulationUnMeasureUi';
 
-function UnResolutionBasics({ draft, memberStates, supersedableResolutions, onDraftChange }) {
+function UnResolutionBasics({ draft, memberStates, supersedableResolutions, mandateWarOptions, onDraftChange }) {
   const isReplacement = draft.resolutionType === 'replacement';
   const isRepeal = draft.resolutionType === 'repeal';
+  const isWarMandate = draft.resolutionType === 'war_mandate';
+  const isMeasure = isUnMeasureType(draft.resolutionType);
 
   return (
     <div className="un-composer-basics">
@@ -38,11 +43,23 @@ function UnResolutionBasics({ draft, memberStates, supersedableResolutions, onDr
             value={draft.resolutionType}
             onChange={(event) => onDraftChange(setResolutionType(draft, event.target.value))}
           >
-            <option value="policy">Trajne mere</option>
-            <option value="replacement">Izmena postojece rezolucije</option>
-            <option value="repeal">Ukidanje rezolucije</option>
+            <optgroup label="Pravila i izmene">
+              <option value="policy">Trajne mere</option>
+              <option value="replacement">Izmena postojece rezolucije</option>
+              <option value="repeal">Ukidanje rezolucije</option>
+            </optgroup>
+            <optgroup label="Rat i bezbednost">
+              <option value="war_mandate">Mandat UN vojske u ratu</option>
+              {unMeasureTypeOptions.map((option) => (
+                <option key={option.value} value={option.value}>{option.label}</option>
+              ))}
+            </optgroup>
           </select>
         </label>
+
+        {isWarMandate ? (
+          <UnWarMandateFields draft={draft} mandateWarOptions={mandateWarOptions} onDraftChange={onDraftChange} />
+        ) : null}
 
         {isReplacement || isRepeal ? (
           <label>
@@ -66,7 +83,7 @@ function UnResolutionBasics({ draft, memberStates, supersedableResolutions, onDr
           </label>
         ) : null}
 
-        {!isRepeal ? (
+        {!isRepeal && !isWarMandate && !isMeasure ? (
           <label>
             Na koga se odnosi
             <select
@@ -79,7 +96,7 @@ function UnResolutionBasics({ draft, memberStates, supersedableResolutions, onDr
           </label>
         ) : null}
 
-        {!isRepeal && draft.targetScope === 'state' ? (
+        {!isRepeal && !isWarMandate && !isMeasure && draft.targetScope === 'state' ? (
           <label>
             Ciljna clanica
             <select
@@ -96,6 +113,10 @@ function UnResolutionBasics({ draft, memberStates, supersedableResolutions, onDr
           </label>
         ) : null}
       </div>
+
+      {isMeasure ? (
+        <UnMeasureFields draft={draft} memberStates={memberStates} warOptions={mandateWarOptions} onDraftChange={onDraftChange} />
+      ) : null}
 
       <label>
         Obrazlozenje

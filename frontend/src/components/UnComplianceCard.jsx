@@ -36,8 +36,8 @@ function UnComplianceCard({ complianceRow }) {
           <dt>UN taksa</dt>
           <dd>
             {Number(complianceRow.unTaxPercent ?? 0).toLocaleString('sr-RS')}% ·{' '}
-            {formatRoundedCurrency(complianceRow.estimatedTaxAmount)} od bruto teritorijalnog prihoda{' '}
-            {formatRoundedCurrency(complianceRow.grossTerritoryIncome)} u sledecem potezu
+            {formatRoundedCurrency(complianceRow.estimatedTaxAmount)} od bruto prihoda{' '}
+            {formatRoundedCurrency(complianceRow.grossIncome)} u sledecem potezu
           </dd>
         </div>
         {Number(complianceRow.budgetFine ?? 0) > 0 ? (

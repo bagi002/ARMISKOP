@@ -26,9 +26,10 @@ async function insertPeaceClause(simulationId, agreementId, sequenceNumber, valu
       INSERT INTO simulation_war_peace_clauses (
         simulation_id, agreement_id, sequence_number, clause_type, clause_kind, title, description,
         from_participant_id, to_participant_id, from_state_name_snapshot, to_state_name_snapshot,
-        amount, installment_count, confederation_participant_id, member_state_id, member_state_name_snapshot
+        amount, installment_count, confederation_participant_id, member_state_id, member_state_name_snapshot,
+        map_cells, parameters
       )
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
     `,
     [
       simulationId, agreementId, sequenceNumber, legacyType, values.type,
@@ -37,7 +38,9 @@ async function insertPeaceClause(simulationId, agreementId, sequenceNumber, valu
       values.fromStateName ?? null, values.toStateName ?? null,
       values.amount ?? null, values.installmentCount ?? null,
       values.confederationParticipantId ?? null, values.memberStateId ?? null,
-      values.memberStateName ?? null
+      values.memberStateName ?? null,
+      values.mapCells ? JSON.stringify(values.mapCells) : null,
+      values.parameters ? JSON.stringify(values.parameters) : null
     ]
   );
 

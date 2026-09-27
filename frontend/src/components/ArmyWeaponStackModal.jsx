@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import useArmyWeaponPurchaseDraft from '../hooks/useArmyWeaponPurchaseDraft';
+import ArmyUnPurchaseLimitNotice from './ArmyUnPurchaseLimitNotice';
 import ArmyWeaponMarketPicker from './ArmyWeaponMarketPicker';
 import ArmyWeaponPurchaseSummary from './ArmyWeaponPurchaseSummary';
 import { marketWeaponCategoryOptions } from '../utils/simulationMarketUi';
@@ -81,6 +82,8 @@ function ArmyWeaponStackModal({ isOpen, initialDraft, simulation, army, groups, 
     remainingBudget, selectedGroup, selectedMarketWeapon, totalPurchaseCost
   } = purchase;
   const selectedMarketWeaponId = Number(draft.marketWeaponId);
+  const selectedCategoryLabel =
+    marketWeaponCategoryOptions.find((option) => option.value === selectedCategory)?.label ?? selectedCategory;
 
   if (!isOpen) {
     return null;
@@ -123,6 +126,7 @@ function ArmyWeaponStackModal({ isOpen, initialDraft, simulation, army, groups, 
           <ArmyWeaponMarketPicker
             draft={draft}
             groups={groups}
+            unPurchasePolicy={army?.unPurchasePolicy}
             selectedCategory={selectedCategory}
             sortKey={sortKey}
             weapons={filteredAndSortedMarketWeapons}
@@ -130,6 +134,14 @@ function ArmyWeaponStackModal({ isOpen, initialDraft, simulation, army, groups, 
             onCategoryChange={setSelectedCategory}
             onSortChange={setSortKey}
             onFieldChange={handleFieldChange}
+          />
+
+          <ArmyUnPurchaseLimitNotice
+            policy={army?.unPurchasePolicy}
+            category={selectedCategory}
+            categoryLabel={selectedCategoryLabel}
+            quantity={normalizedQuantity}
+            stateName={army?.stateName ?? ''}
           />
 
           <ArmyWeaponPurchaseSummary

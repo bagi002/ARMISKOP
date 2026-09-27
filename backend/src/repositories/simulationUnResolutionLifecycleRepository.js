@@ -1,4 +1,6 @@
 import { all, run } from '../config/database.js';
+import { revokeSupersededWarMandates } from './simulationUnWarMandateRepository.js';
+import { applyUnWarEntryObligation } from './simulationUnWarEntryRepository.js';
 
 async function findSupersedableResolution(simulationId, resolutionId) {
   const [resolutionRow] = await all(
@@ -10,12 +12,16 @@ async function findSupersedableResolution(simulationId, resolutionId) {
         res.status,
         res.resolution_type,
         res.is_revoked,
+        res.war_mandate_side,
         EXISTS (
           SELECT 1
           FROM simulation_un_resolution_rules rule
           WHERE rule.simulation_id = res.simulation_id
             AND rule.resolution_id = res.id
-        ) AS has_permanent_effects
+        ) AS has_permanent_effects,
+        EXISTS (
+          SELECT 1 FROM simulation_un_resolution_measures measure WHERE measure.resolution_id = res.id
+        ) AS has_measure
       FROM simulation_un_resolutions res
       WHERE res.simulation_id = ? AND res.id = ?;
     `,
@@ -64,7 +70,12 @@ async function ensureNoOtherPendingTransition(simulationId, resolutionId, transi
   }
 }
 
-async function ensureResolutionCanBeSuperseded(simulationId, resolutionId, transitionResolutionId = null) {
+async function ensureResolutionCanBeSuperseded(
+  simulationId,
+  resolutionId,
+  transitionResolutionId = null,
+  transitionType = 'repeal'
+) {
   const resolutionRow = await findSupersedableResolution(simulationId, resolutionId);
 
   if (resolutionRow.status !== 'adopted') {
@@ -73,6 +84,15 @@ async function ensureResolutionCanBeSuperseded(simulationId, resolutionId, trans
 
   if (Number(resolutionRow.is_revoked ?? 0) === 1) {
     throw new Error('Ova rezolucija je vec prestala da vazi.');
+  }
+
+  if (resolutionRow.war_mandate_side || Number(resolutionRow.has_measure ?? 0) === 1) {
+    if (transitionType !== 'repeal') {
+      throw new Error('Mandat UN vojske i mere sa parametrima mogu se samo ukinuti, ne i zameniti trajnim merama.');
+    }
+
+    await ensureNoOtherPendingTransition(simulationId, resolutionId, transitionResolutionId);
+    return resolutionRow;
   }
 
   if (resolutionRow.resolution_type !== 'policy' || Number(resolutionRow.has_permanent_effects ?? 0) !== 1) {
@@ -109,7 +129,7 @@ async function markTargetResolutionRevoked(simulationId, targetResolutionId, tra
 async function applyAdoptedResolutionEffect(simulationId, resolutionId, timelineRow) {
   const [transitionResolutionRow] = await all(
     `
-      SELECT id, status, resolution_type, repeals_resolution_id, replaces_resolution_id
+      SELECT id, status, resolution_type, repeals_resolution_id, replaces_resolution_id, war_mandate_side
       FROM simulation_un_resolutions
       WHERE simulation_id = ? AND id = ?;
     `,
@@ -119,6 +139,13 @@ async function applyAdoptedResolutionEffect(simulationId, resolutionId, timeline
   if (transitionResolutionRow?.status !== 'adopted') {
     return;
   }
+
+  if (transitionResolutionRow.war_mandate_side) {
+    await revokeSupersededWarMandates(simulationId, resolutionId, timelineRow);
+    return;
+  }
+
+  await applyUnWarEntryObligation(simulationId, resolutionId);
 
   const targetResolutionId = Number(
     transitionResolutionRow.resolution_type === 'repeal'
@@ -130,7 +157,12 @@ async function applyAdoptedResolutionEffect(simulationId, resolutionId, timeline
     return;
   }
 
-  await ensureResolutionCanBeSuperseded(simulationId, targetResolutionId, Number(transitionResolutionRow.id));
+  await ensureResolutionCanBeSuperseded(
+    simulationId,
+    targetResolutionId,
+    Number(transitionResolutionRow.id),
+    transitionResolutionRow.resolution_type === 'repeal' ? 'repeal' : 'replacement'
+  );
   await markTargetResolutionRevoked(
     simulationId,
     targetResolutionId,

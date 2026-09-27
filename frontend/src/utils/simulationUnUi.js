@@ -16,12 +16,14 @@ import {
   buildResolutionRulesPayload,
   createDefaultResolutionDraft,
   describeUnRule,
+  isRuleFreeResolutionType,
   setResolutionType,
   setClauseValue,
   toggleClauseType,
   unClauseGroups,
   unRuleTypeCatalog
 } from './simulationUnRuleUi';
+import { describeWarMandate, describeWarMandateDraft } from './simulationUnWarMandateUi';
 
 function validateUnTransferDraft(draft) {
   if (!draft.fromStateId) {
@@ -81,7 +83,10 @@ export {
   categoryOptions,
   createDefaultResolutionDraft,
   describeUnRule,
+  describeWarMandate,
+  describeWarMandateDraft,
   formatUnEntityOptionLabel,
+  isRuleFreeResolutionType,
   formatUnInGameDate,
   formatUnLimitLabel,
   resolveUnEntityTypeLabel,

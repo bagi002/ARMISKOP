@@ -1,0 +1,111 @@
+import {
+  PEACE_CLAUSE_LIMITS,
+  PEACE_WEAPON_CATEGORIES,
+  isIntegerInRange,
+  isValidObligationMonths
+} from '../../../shared/peace/peaceClauseCatalog.js';
+import { validationError } from './warErrors.js';
+import { normalizeOptionalMapCells } from './simulationWarPeaceTerritoryValidation.js';
+import { parsePositiveInteger } from './simulationWarValidation.js';
+
+function parsePositiveMoney(value, label) {
+  const amount = Number(value);
+  if (!Number.isFinite(amount) || amount <= 0) {
+    throw validationError(`${label} mora biti pozitivan broj.`, 'invalid_amount');
+  }
+  return amount;
+}
+
+function parseDurationMonths(value, label) {
+  const { min, max, step } = PEACE_CLAUSE_LIMITS.obligationMonths;
+  if (!isValidObligationMonths(value)) {
+    throw validationError(
+      `${label} mora biti od ${min} do ${max} meseci, u koracima od po ${step} meseca.`,
+      'invalid_obligation_duration'
+    );
+  }
+  return Number(value);
+}
+
+function parseIntegerInRange(value, limits, label, code) {
+  if (!isIntegerInRange(value, limits)) {
+    throw validationError(`${label} mora biti ceo broj od ${limits.min} do ${limits.max}.`, code);
+  }
+  return Number(value);
+}
+
+function parseWeaponCategory(value) {
+  if (!Object.hasOwn(PEACE_WEAPON_CATEGORIES, value)) {
+    throw validationError('Kategorija naoruzanja nije podrzana.', 'invalid_weapon_category');
+  }
+  return value;
+}
+
+function ensureDistinct(firstId, secondId, message, code) {
+  if (firstId === secondId) throw validationError(message, code);
+}
+
+function normalizeLumpSumClause(clause) {
+  const payerParticipantId = parsePositiveInteger(clause.payerParticipantId, 'Platilac');
+  const payeeParticipantId = parsePositiveInteger(clause.payeeParticipantId, 'Primalac isplate');
+  ensureDistinct(payerParticipantId, payeeParticipantId, 'Platilac i primalac moraju biti razliciti.', 'invalid_payment_actors');
+  return { type: 'lump_sum_payment', payerParticipantId, payeeParticipantId, amount: parsePositiveMoney(clause.amount, 'Iznos isplate') };
+}
+
+function normalizeTributeClause(clause) {
+  const debtorParticipantId = parsePositiveInteger(clause.debtorParticipantId, 'Drzava koja placa danak');
+  const creditorParticipantId = parsePositiveInteger(clause.creditorParticipantId, 'Drzava koja prima danak');
+  ensureDistinct(debtorParticipantId, creditorParticipantId, 'Platilac i primalac danka moraju biti razliciti.', 'invalid_tribute_actors');
+  return {
+    type: 'income_tribute',
+    debtorParticipantId,
+    creditorParticipantId,
+    percent: parseIntegerInRange(clause.percent, PEACE_CLAUSE_LIMITS.tributePercent, 'Procenat danka', 'invalid_tribute_percent'),
+    durationMonths: parseDurationMonths(clause.durationMonths, 'Trajanje danka')
+  };
+}
+
+function normalizeDisarmamentClause(clause) {
+  return {
+    type: 'disarmament',
+    participantId: parsePositiveInteger(clause.participantId, 'Drzava koja se razoruzava'),
+    category: parseWeaponCategory(clause.category),
+    percent: parseIntegerInRange(clause.percent, PEACE_CLAUSE_LIMITS.disarmamentPercent, 'Procenat razoruzanja', 'invalid_disarmament_percent')
+  };
+}
+
+function normalizeArmsLimitationClause(clause) {
+  return {
+    type: 'arms_limitation',
+    participantId: parsePositiveInteger(clause.participantId, 'Drzava pod ogranicenjem'),
+    category: parseWeaponCategory(clause.category),
+    maxQuantity: parseIntegerInRange(clause.maxQuantity, PEACE_CLAUSE_LIMITS.maxQuantity, 'Najveca dozvoljena kolicina', 'invalid_max_quantity'),
+    durationMonths: parseDurationMonths(clause.durationMonths, 'Trajanje ogranicenja')
+  };
+}
+
+function normalizeNonAggressionClause(clause) {
+  const firstParticipantId = parsePositiveInteger(clause.firstParticipantId, 'Prva strana pakta');
+  const secondParticipantId = parsePositiveInteger(clause.secondParticipantId, 'Druga strana pakta');
+  ensureDistinct(firstParticipantId, secondParticipantId, 'Pakt o nenapadanju zahteva dve razlicite drzave.', 'invalid_pact_actors');
+  return { type: 'non_aggression', firstParticipantId, secondParticipantId, durationMonths: parseDurationMonths(clause.durationMonths, 'Trajanje pakta') };
+}
+
+function normalizeDemilitarizedZoneClause(clause) {
+  const mapCells = normalizeOptionalMapCells(clause.mapCells);
+  if (mapCells.length < PEACE_CLAUSE_LIMITS.zoneCells.min) {
+    throw validationError('Demilitarizovana zona mora imati bar jednu celiju na mapi.', 'demilitarized_zone_empty');
+  }
+  return { type: 'demilitarized_zone', mapCells, durationMonths: parseDurationMonths(clause.durationMonths, 'Trajanje zone') };
+}
+
+const EXTENDED_CLAUSE_NORMALIZERS = {
+  lump_sum_payment: normalizeLumpSumClause,
+  income_tribute: normalizeTributeClause,
+  disarmament: normalizeDisarmamentClause,
+  arms_limitation: normalizeArmsLimitationClause,
+  non_aggression: normalizeNonAggressionClause,
+  demilitarized_zone: normalizeDemilitarizedZoneClause
+};
+
+export { EXTENDED_CLAUSE_NORMALIZERS, parsePositiveMoney };

@@ -13,6 +13,7 @@ import {
   settleBattlesAffectedByExits
 } from './simulationWarPeaceWriteHelpers.js';
 import { loadActiveWarContext, withTransaction } from './simulationWarWriteHelpers.js';
+import { settleOccupationZones } from './simulationWarPeaceZoneRepository.js';
 
 function resolveExitingParticipants(payload, activeParticipantRows) {
   if (payload.scope === 'comprehensive') {
@@ -95,17 +96,20 @@ async function createPeaceAgreement(simulationId, warId, payload) {
       await completeWar(warId, { completionReason: 'peace', simulation, exitReason: 'war_completed', finalizeMap: false });
     }
 
-    await applyPeaceClauses(
-      {
-        simulationId,
-        warId,
-        agreementId,
-        participantRows,
-        participantRowById,
-        signatoryIds: new Set(payload.signatoryParticipantIds)
-      },
-      payload.clauses
-    );
+    const clauseContext = {
+      simulationId,
+      warId,
+      agreementId,
+      simulation,
+      participantRows,
+      participantRowById,
+      signatoryIds: new Set(payload.signatoryParticipantIds)
+    };
+    await settleOccupationZones(clauseContext, {
+      principle: payload.territorialPrinciple,
+      decisions: payload.occupationDecisions
+    });
+    await applyPeaceClauses(clauseContext, payload.clauses);
     await finalizeMapWarChanges(simulationId);
 
     if (!endsWar) await run('UPDATE simulation_wars SET version = version + 1 WHERE id = ?;', [warId]);

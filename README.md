@@ -44,15 +44,19 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
       povratak na predlog i zivi prikaz da li se bitka zavrsava); potez se izvrsava tek po odobrenju obracuna
       svih bitaka
     - uvecava budzet svake drzave za 2 * broj teritorija
-    - primenjuje doprinos clanica ka konfederaciji prema procentu (na budzet dobijen u tom potezu)
+    - racuna bruto prihod poteza svake drzave (`2 * broj teritorija` + porez gradova + profit fabrika, REQ-SW-124)
+    - primenjuje doprinos clanica ka konfederaciji prema procentu njihovog bruto prihoda poteza
     - naplacuje po jednu aktivnu kreditnu ratu (duznik -> poverilac) za svaki otvoren kredit
     - naplacuje po jednu ratu svake aktivne reparacije ugovorene mirovnim sporazumom
-    - naplacuje UN taksu clanicama prema rezolucijama koje su usvojene i nisu stavljene van snage; osnovica je iskljucivo bruto prihod tog poteza od teritorija (`2 * broj teritorija`), bez obzira na trenutno stanje budzeta, kredite i druge tokove
+    - naplacuje danak iz mirovnih sporazuma (procenat bruto prihoda poteza platioca) dok obaveza traje
+    - naplacuje UN taksu clanicama prema rezolucijama koje su usvojene i nisu stavljene van snage; osnovica je bruto prihod tog poteza (teritorija + porez gradova + profit fabrika; za konfederaciju doprinosi koje prima), bez obzira na trenutno stanje budzeta, kredite i druge tokove
     - procentualna UN taksa se naplacuje i kada je budzet clanice nula ili negativan; redovni i aktivni sankcijski procenti se sabiraju
     - naplacuje novcanu kaznu clanicama koje krse obaveze iz vazecih UN rezolucija
     - naplacuje po jednu aktivnu MMF ratu clanicama koje imaju otvoren MMF kredit i vraca sredstva u UN trezor
+    - isplacuje po jednu ratu ekonomske pomoci iz UN trezora za svaku vazecu UN meru "Ekonomska pomoc" (bez dovoljno sredstava isplata se odlaze)
     - naplacuje porez gradova (1 EUR po nezaposlenom, 2 EUR po zaposlenom) i profit fabrika, pa racuna smrtnost,
-      rodjene na nivou sveta raspodeljene po infrastrukturi i degradaciju infrastrukture i fabrika (REQ-SW-114/115)
+      rodjene na nivou sveta raspodeljene po infrastrukturi, migracije unutar drzave i degradaciju infrastrukture
+      i fabrika (REQ-SW-114/115/123)
     - racuna stanje naoruzanja iz starosti (REQ-009, REQ-SW-024/105): svaki stack i ponuda cuvaju
       bazne parametre (`base_attack/defense/health`), a trenutne performanse su `bazni parametri x stanje`;
       stanje zavisi samo od starosti u mesecima, pa se umanjenja ne gomilaju
@@ -60,6 +64,8 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
         3% godisnje od 10 do 20, 5% godisnje posle 20; stanje nikad ispod 25%
       - market (od datuma izlaska ponude): 1% / 2% / 4% godisnje u istim pojasevima; najmanje 40%;
         povucena ponuda zadrzava stanje sa datuma povlacenja
+      - kada tabela naoruzanja vojske objedini vise stackova istog oruzja u jedan red, kolona Stanje
+        prikazuje prosek stanja tih stackova ponderisan kolicinom
       - cena se uvek ponovo izvodi iz trenutnih performansi; kupljeno naoruzanje preuzima trenutne
         performanse ponude kao svoje bazne parametre
     - kada je AI market bot ukljucen, dodaje nova izdanja, balansira broj
@@ -86,6 +92,8 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   - stilom kartice i tabele uskladjenim sa stranicom "Vojske"
   - sortiranjem po svim kolonama tabele
   - kolonom poena sa prikazom zaokruzenim na ceo broj
+  - kolonom Stanovnistvo (bez kolona Prihod / potez, BDP po stanovniku, Savez i Akcije; BDP po stanovniku je na
+    stranici drzave i u Statistici) - REQ-SW-129
   - kolonama za kategorije naoruzanja (oklopna vozila, artiljerija, tenkovi, PVO, helikopteri, avioni)
   - vizuelnim tagovima konfederacija i drzava clanica konfederacije
   - kod konfederacije, tag prikazuje tekst "Konfederacija"
@@ -133,11 +141,47 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
     vatre, uredjenim odredbama i trenutnim stanjem reparacija
   - tabom "Hronologija" sa svim dogadjajima rata od pocetka do zavrsetka
   - modalom za dodavanje novih aktera na izabranu stranu aktivnog rata
-  - modalom mira koji razdvaja delimicni, sveobuhvatni i privremeni prekid vatre, zahteva potpisnika
-    sa obe strane i pre potvrde prikazuje koliko aktera izlazi, koje se bitke zavrsavaju ili zamrzavaju
-    i da li se rat zavrsava
-  - tipizovanim odredbama sporazuma: opsti tekst, neposredna korekcija nerezervisane teritorije,
-    novcana reparacija u ratama i istupanje clanice iz konfederacije
+  - modalom mira u pet koraka (Osnovno, Strane, Teritorija, Odredbe, Pregled) koji razdvaja delimicni,
+    sveobuhvatni i privremeni prekid vatre, zahteva potpisnika sa obe strane i na pregledu prikazuje koliko
+    aktera izlazi, koje se bitke zavrsavaju ili zamrzavaju, da li se rat zavrsava i teritorijalni bilans po drzavama
+  - teritorijalnim razgranicenjem mira (REQ-SW-134, REQ-SW-139):
+    - teritorija saveznika koju drzi saveznik (npr. Konkordija oslobodi zemlju Lakonije) automatski se vraca savezniku;
+    - "Razgranicenje razmenom" (podrazumevano): ako jedna strana drzi X km2 protivnicke zemlje, a druga Y km2,
+      obe vracaju min(X, Y), a strana sa vecim zauzecem zadrzava razliku (npr. Carstvo vraca zemlju Lakonije
+      koliko Konkordija vraca zemlje Carstva);
+    - "Zadrzavanje osvojenog" (uti possidetis), "Povratak okupiranog" (status quo ante) ili "Rucno razgranicenje"
+      (sve sporne zone krecu srafirane i rasporedjuju se rucno; potpis je moguc kad nista nije srafirano);
+    - mapa "Posle sporazuma" boji svaku celiju drzavom koja ce je drzati (legenda sa bojama drzava), teritorija
+      vracena savezniku je odmah u njegovoj boji, srafirano je samo nerasporedjeno, a celije koje menjaju drzaoca
+      imaju isprekidan beli obris; "Sada i plan" prikazuje trenutno stanje; mapa prikazuje i gradove, a ispod je
+      spisak gradova koji menjaju drzavu;
+    - alati mape (REQ-SW-147): "Pomeri mapu", "Cela zona" (klik prebacuje vrati sve / zadrzi sve) i cetka
+      (1, 7, 19 ili 37 celija) "vraca se" / "ostaje" / "nerasporedjeno"; cetka crta prevlacenjem, obris cetke
+      prati kursor, Shift + prevlacenje pomera mapu, "Ponisti" ili Ctrl+Z vraca poslednju izmenu na mapi, a
+      statusna linija opisuje zonu ispod kursora (ko drzi, cija je, koliko se vraca, ostaje i nije rasporedjeno);
+    - za svaku zonu klizac udela vracanja (0-100%) i dugmad Zadrzi/Vrati/Po principu; vraca se deo najblizi
+      granici zvanicne drzave, pa se linija razgranicenja pomera od granice ka dubini;
+    - procena u formi racuna istim redosledom kao server: bitke koje se zatvaraju na liniji fronta, povratak
+      saveznicima, zone, pa odredbe; pregled prikazuje bilans po drzavi (bitke, saveznicima, zone, odredbe, neto,
+      priznato); prekid vatre ne menja granice
+  - odredbama sporazuma sa jasnim parametrima i stvarnim posledicama (REQ-SW-141..146); opsta odredba bez
+    parametara vise ne postoji (stari zapisi se i dalje prikazuju). Izbor je grupisan i uz svaku vrstu
+    prikazuje posledicu:
+    - Teritorija: korekcija teritorije, ponistavanje teritorijalnih promena rata i demilitarizovana zona
+      (celije oznacene cetkom na mapi; dok traje, nova bitka ne moze ulaziti u zonu, sto prikazuje i mapa bitke);
+    - Finansije: reparacija u ratama, jednokratna isplata (odmah, uz proveru budzeta platioca) i danak
+      (procenat 1-50% bruto prihoda poteza platioca, svaki potez dok traje);
+    - Vojska: razoruzanje (odmah uklanja procenat komada kategorije iz svih vojski drzave) i ogranicenje
+      naoruzanja (kupovina iznad zadate ukupne kolicine kategorije se odbija dok traje);
+    - Bezbednost: pakt o nenapadanju (dok traje, dve drzave ne mogu biti na suprotnim stranama novog rata,
+      ulaska u rat ni bitke);
+    - Politika: istupanje clanice iz konfederacije.
+    Trajanje obaveza je 3-240 meseci u koracima od 3 meseca; svi akteri odredbe moraju biti potpisnici.
+    Korekcija teritorije se zadaje "duz granice" (km2 i opciono klik na tacku granice) ili "celijama na mapi"
+    (cetka prevlacenjem, Dodaj/Ukloni, Ponisti); izabrane celije moraju pripadati davaocu, biti van aktivnih
+    bitaka i povezane sa primaocem, sto proveravaju i forma i server
+  - tabom "Mirovni sporazumi" koji za svaki sporazum prikazuje princip, poravnate zone i dugme
+    "Prikazi na mapi" sa istaknutim pripojenim, vracenim i prenetim celijama
   - atomskim izvrsavanjem sporazuma: ako jedna odredba nije moguca, nijedan deo sporazuma se ne cuva
   - wizardom za novu bitku u cetiri koraka: osnovni podaci i vodeci akteri, cilj i zaledje sa prikazom
     raspolozivih i rezervisanih km2, izbor jedinica i holding grupa obe strane, pa pregled pre potvrde
@@ -156,12 +200,16 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   - panelom "Odnos snaga" u kartici Pregled (REQ-SW-091): za kopno, vazduh i prodor na frontu prikazuje
     efektivne fondove obe strane, sirove ATK/DEF, prenete poene, traku udela u bojama strana, presudu ko
     nadjacava i koliko puta, kao i procenu pomeranja fronta u sledecem krugu; zavrsena bitka prikazuje
-    odnos iz poslednjeg kruga
+    odnos iz poslednjeg kruga. Vazdusni fond je steta nanesena protivnickim avionima/helikopterima: ako ih
+    protivnik nema, avioni strane ceo ATK usmeravaju na kopno ("avioni na kopno: ATK x"), a presuda to
+    objasnjava umesto "samo druga strana ima snage u vazduhu"
   - uslovnim akcijama za zavrsetak bitke na zahtev napadaca ili odbrane, sa prikazanim tacnim neispunjenim uslovom
     kada je akcija blokirana i aplikacionom potvrdom pre trajnog prenosa teritorije
   - paralelnim prikazom snaga obe strane: ucesnici, sazet spisak naziva angazovanih jedinica bez detalja
     njihovog naoruzanja ili gubitaka, kategorijski ATK/DEF/HELTH zbirovi i izracunati AIR i GROUND fondovi
-  - akcijom za slanje pojacanja koja nudi samo nezakljucane jedinice odgovarajuce strane
+  - akcijom za slanje pojacanja koja nudi samo nezakljucane jedinice odgovarajuce strane: stablo (i u koraku
+    izbora snaga pri kreiranju bitke) prikazuje samo dostupne jedinice i holdinge, bez zauzetih i praznih; nedostupan
+    holding ostaje samo kao nadredjeni red ako ispod njega ima dostupnih jedinica
   - akcijom "Povuci jedinice" za svaku stranu aktivne bitke: modal nudi samo njena aktivna angazovanja,
     podrzava izbor vise jedinica, prikazuje preostalo naoruzanje i poene i upozorava kada povlacenje
     poslednjih operativnih snaga zavrsava bitku i ponistava teritorijalni dobitak povucene strane
@@ -179,7 +227,9 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   - jedan borbeni krug svake aktivne bitke izvrsava se pri sledecem potezu, pre budzetskih i degradacionih mutacija
   - oba fonda obe strane racunaju se iz istog pocetnog snapshot-a, pa je medjusobno unistenje u istom krugu moguce
   - rebalans `battle-v2`/`battle-v3`/`battle-v4` (REQ-SW-097): fond stete `A*A/(A+4*D)`, bez platoa od 20%; svaki DEF bod moze pomoci
-  - avioni dele ATK pola AIR/pola GROUND kada protivnik ima vazdusne snage; inace sav ATK ide na kopno
+  - avioni (`battle-v5`) salju u AIR deo ATK jednak udelu HELTH-a protivnickih aviona i helikoptera u HELTH-u
+    svih njegovih ciljeva, ostatak na kopno (jedan protivnicki helikopter vise ne odvlaci pola ATK); bez
+    protivnicke avijacije sav ATK ide na kopno; stari krugovi `battle-v2..v4` cuvaju podelu pola/pola
   - PVO ATK ide samo u AIR protiv aviona/helikoptera; AIR ne pogadja tenkove ni PVO, a GROUND moze unistiti PVO
   - utvrdjenje 1.15 odnosi se samo na kopneni DEF strane na sopstvenoj teritoriji, prema trenutnom frontu
   - AIR i GROUND dele limit `max(35% ukupnog HELTH, najmanji HELTH)` po ostvarivom pritisku, bez fiksne prednosti AIR
@@ -211,10 +261,13 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
     organizaciono aktivna: dozvoljeni su kupovina, premestanje i transfer naoruzanja u jedinicu ili iz nje,
     modernizacija, povlacenje naoruzanja iz upotrebe, dodavanje podgrupa, preimenovanje i premestanje cvora
     unutar iste vojske; detalji aktivne bitke i naredni borbeni krug koriste trenutno zivo stanje
-  - brisanje ili konverzija angazovane jedinice/njenog pretka, transfer cele angazovane grupe u drugu vojsku
-    i brisanje angazovane vojske ili drzave ostaju blokirani dok se jedinica ne povuce iz bitke
-  - UN kontingent (REQ-SW-089): UN nije ucesnik rata, ali jedinice UN vojski mogu se poslati u bitku
-    na stranu napada ili odbrane (pri kreiranju ili kao pojacanje); u jednoj bitci UN podrzava samo jednu
+  - brisanje angazovane jedinice/njenog pretka, konverzija pretka ili holdinga u jedinicu, transfer cele angazovane
+    grupe u drugu vojsku i brisanje angazovane vojske ili drzave ostaju blokirani dok se jedinica ne povuce iz bitke
+  - angazovana jedinica moze se pretvoriti u holding (REQ-SW-132): uz bar jednu novu jedinicu; borbu u istoj bitci
+    nastavljaju sve nove jedinice tog holdinga, a prvobitno angazovanje se zatvara ("Pretvorena u holding")
+  - UN kontingent (REQ-SW-089, REQ-SW-127): UN nije ucesnik rata, ali jedinice UN vojski mogu se poslati u bitku
+    (pri kreiranju ili kao pojacanje) samo na stranu rata za koju vazi usvojena rezolucija o mandatu UN vojske;
+    bez mandata UN snage se ne nude, a detalj rata na kartici strane prikazuje rezoluciju mandata; u jednoj bitci UN podrzava samo jednu
     stranu, UN jedinice su oznacene u wizardu i detalju bitke, a njihovi gubici se racunaju strani
     koju podrzavaju i prikazuju zasebno u detalju rata
 - Stranica konkretne vojske (`/simulations/:simulationId/armies/:armyId`) - REQ-013:
@@ -242,6 +295,11 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   - i u cvoru tipa jedinica stackovi sa identicnim nazivom, karakteristikama, godinom kupovine i nivoom modernizacije prikazuju se kao jedan objedinjeni red
   - u prikazu se stackovi istog naziva, kategorije i nivoa modernizacije objedinjuju ako se svaka ATK/DEF/HELTH vrednost razlikuje najvise za 5, a godina kupovine je ista ili unutar +/-1; backend zadrzava strozi identitet kanonizovan na 8 decimala, ukljucujuci rezultate degradacije, i pri inicijalizaciji popravlja samo stvarne fizicke duplikate
   - akcije Prebaci/U drugu vojsku/Modernizuj/Povuci su dostupne i na tim objedinjenim redovima (primenjuju se na sve izvorne stackove)
+  - akcija "Povuci / prodaj" (REQ-SW-152..153) nudi: povlacenje bez naknade, prodaju trecoj strani van igre po fiksnih
+    80% trzisne cene po komadu, ili prodaju drugoj drzavi po dogovorenih 80-110% trzisne cene (bira se vojska i grupa kupca,
+    komadi prelaze kupcu sa svim karakteristikama); trzisna cena je cena marketa za trenutne ATK/DEF/HELTH steka;
+    prodaja se odbija za naoruzanje u aktivnoj bitci, pod UN embargom na trgovinu oruzjem, bez budzeta kupca,
+    uz UN zabranu kupovine kategorije kupcu ili preko ogranicenja naoruzanja iz mirovnog sporazuma; UN vojske samo povlace
   - svaki cvor ima akciju za promenu tipa: jedinica se moze pretvoriti u holding grupu, a holding grupa u jedinicu
   - pri pretvaranju jedinice u holding grupu otvara se modal u kome se definisu nove jedinice ispod tog cvora i rasporedjuje celokupno naoruzanje izvorne jedinice u njih (uz akciju "Ravnomerno rasporedi" i prikaz nerasporedjene kolicine); ako izvorna jedinica nema naoruzanje, moze se potvrditi i bez novih jedinica
   - pri pretvaranju holding grupe u jedinicu, celo naoruzanje iz podstabla se upija u tu jedinicu, a svi podcvorovi se brisu (modal prikazuje posledice pre potvrde)
@@ -381,16 +439,31 @@ Opsezi parametara pri rucnom kreiranju naoruzanja (cena nema nezavisan opseg):
     - glasacki listic na kome svaka clanica glasa jednim klikom (ZA / PROTIV / BEZ GLASA), sa mogucnoscu izmene glasa
     - zivi rezultat glasanja (ZA, PROTIV, bez glasa, prag vecine i napredak) i rucno zatvaranje glasanja
     - istupanje clanice iz UN i iskljucenje clanice (iskljucenje samo uz vazecu rezoluciju ciljanu na tu clanicu)
-    - hronologiju clanstva sa svim prijemima, odbijanjima, istupanjima i iskljucenjima
+    - "Hronologiju UN" (najnovije prvo) sa prijemima, odbijanjima, istupanjima i iskljucenjima, zahtevima za prijem, predlozenim/usvojenim/odbijenim/ukinutim rezolucijama i odobrenim MMF kreditima, uz filtere Sve / Clanstvo / Rezolucije / MMF
   - tab "Rezolucije":
     - sekundarnu navigaciju "Glasanja / Novi predlog / Arhiva" sa brojem zapisa, pri cemu je istovremeno otvorena samo jedna radna celina
     - sazete redove otvorenih i zavrsenih rezolucija; mere, rezultat i glasacki listic prikazuju se tek kada se konkretna rezolucija prosiri
-    - bira se nova rezolucija sa trajnim merama, potpuna zamena postojece rezolucije ili jednokratna rezolucija o ukidanju
+    - bira se nova rezolucija sa trajnim merama, potpuna zamena postojece rezolucije, jednokratna rezolucija o ukidanju
+      ili "Mandat UN vojske u ratu" (REQ-SW-126): bira se aktivan rat i strana koju UN vojske smeju da podrze;
+      novi usvojeni mandat za drugu stranu gasi raniji, a mandat se ukida rezolucijom o ukidanju
+    - mere sa parametrima (REQ-SW-148..151), grupisane pod "Rat i bezbednost"; svaka navodi 1-20 aktivnih clanica,
+      a moze se samo ukinuti (ne i zameniti):
+      - "Obaveza ulaska u rat": aktivan rat i strana; usvajanjem clanice odmah ulaze u rat na tu stranu
+        (preskacu se clanice koje su vec u ratu, na suprotnoj strani ili vezane paktom o nenapadanju)
+      - "Ekonomska pomoc": iznos po drzavi i broj rata (1-40); UN trezor svaki potez isplacuje po ratu,
+        a kada nema dovoljno sredstava isplata se odlaze za sledeci potez
+      - "Zabrana ulaska u rat": dok je rat aktivan navedene drzave ne mogu uci u njega
+      - "Embargo na trgovinu oruzjem": navedene drzave ne mogu prodavati ni kupovati naoruzanje od drugih drzava
+      - "Finansijske sankcije": navedene drzave ne mogu slati ni primati transfere budzeta izmedju drzava
     - predlog je organizovan u jasne korake: osnovni podaci, trajne mere i zavrsni pregled
     - trajna rezolucija se sastavlja od pojedinacnih mera: dodaje se samo ono sto je potrebno, jednim klikom po meri
-    - mere koje vaze odmah: embargo na market, zabrana kupovine po kategoriji, UN taksa u procentu bruto teritorijalnog prihoda sledeceg poteza
+    - mere koje vaze odmah: embargo na market, zabrana kupovine po kategoriji, UN taksa u procentu bruto prihoda sledeceg poteza
     - obaveze clanice: najvise poena vojske, najvise teritorija i najvise komada po kategoriji,
       gde se maksimum unosi zasebno za svaku kategoriju naoruzanja
+    - pri kupovini naoruzanja modal "Kupi naoruzanje" uz svaku kategoriju prikazuje "UN limit N" ili "UN embargo";
+      za izabranu kategoriju kartica pokazuje najstroziji limit, koliko drzava sada ima (zbirno u svim vojskama),
+      preostalo, stanje posle kupovine i rezolucije iz kojih limit potice; kupovina preko limita je dozvoljena
+      uz upozorenje da aktivira sankcije, a kategorija pod embargom ne moze da se kupi
     - sankcije koje se aktiviraju dok clanica krsi obavezu: embargo, zabrana kategorija, dodatna taksa i novcana kazna
     - citljiv pregled svih mera pre slanja predloga
     - automatski broj rezolucije (od 1000, +1 po novoj) i automatski glas ZA predlagaca
@@ -400,7 +473,7 @@ Opsezi parametara pri rucnom kreiranju naoruzanja (cena nema nezavisan opseg):
     - potpuna zamena sadrzi kompletan novi skup mera; kada bude usvojena, nova rezolucija postaje "Na snazi", a prethodna istovremeno dobija status "Zamenjena" i prestaje da vazi
     - arhivu sa statusima "Na snazi", "Usvojena", "Odbijena", "Zamenjena" i "Van snage": samo usvojene nezamenjene i neukinute rezolucije sa trajnim merama imaju status "Na snazi", dok usvojena odluka o ukidanju nema aktivan status
   - tab "Nadzor":
-    - tablu sprovedbe koja za svaku clanicu prikazuje efektivne zabrane, zabranjene kategorije, zbirni procenat, bruto teritorijalnu osnovicu i iznos UN takse
+    - tablu sprovedbe koja za svaku clanicu prikazuje efektivne zabrane, zabranjene kategorije, zbirni procenat, osnovicu (bruto prihod poteza iz trenutnih teritorija, gradova i fabrika) i iznos UN takse
     - sve obaveze iz rezolucija sa trenutnom vrednoscu clanice i jasno oznacenim prekrsajima uz broj i naziv rezolucije
     - aktivnu novcanu kaznu za clanice u prekrsaju
   - tab "Trezor":
@@ -446,6 +519,8 @@ Mapa je samo vizualizacija: km2 drzava ostaju osnova za prihod, UN, rangiranja i
 - Bitka u simulaciji sa mapom moguca je samo izmedju drzava koje se granice. U koraku "Teritorija" klikni na deo granice
   i podesi sirinu fronta; crveno je podrucje napada, plavo zaledje, sivo srafirano zauzeto drugim bitkama.
 - Mirovni prenos teritorije ide duz zajednicke granice, a vracanje na stanje pre rata vraca bas celije koje je rat promenio.
+- Saveznicka teritorija (REQ-SW-133): ako strana u bitci osvoji celije koje zvanicno pripadaju njenom savezniku (ista
+  strana rata, ukljucujuci clanice konfederacija), po zavrsetku bitke te celije i njihovi km2 vracaju se savezniku.
 - Pretvaranje drzave u konfederaciju (izmena drzave) prikazuje raspored clanica unutar teritorije drzave.
 - Nova drzava ima 0 km2 i nije na mapi; UN nema teritoriju.
 - Deterministicki engine je u `shared/map/` i koriste ga i backend i frontend (Web Worker), pa pregled uvek odgovara upisu.
@@ -464,6 +539,8 @@ Mapa je samo vizualizacija: km2 drzava ostaju osnova za prihod, UN, rangiranja i
   se salju kao `map.cityCells`; server ih proverava istom deljenom funkcijom (`resolveCityCells`) i nevazece ignorise.
 - Postojece simulacije sa mapom pri prvom otvaranju Mape ili Gradova automatski dobijaju gradove sa
   podrazumevanim imenima (imena se mogu promeniti). Simulacija bez mape dobija gradove kada se napravi mapa.
+- Dok su gradovi prikazani na mapi, ime drzave se automatski pomera na najblize slobodno mesto u drzavi tako da
+  ne preklapa markere gradova ni njihova imena (proracun se ponavlja pri zumu).
 - Grad pripada drzavi koja zvanicno drzi njegovu celiju: kada teritorija zvanicno predje drugoj drzavi
   (mir, podela na konfederaciju), grad prelazi sa fabrikama; drzava bez glavnog grada proglasava najveci grad glavnim.
 - Kartica "Mapa" prikazuje gradove (glavni grad zlatan sa prstenom, velicina po broju stanovnika, ime pri zumu);
@@ -476,24 +553,37 @@ Mapa je samo vizualizacija: km2 drzava ostaju osnova za prihod, UN, rangiranja i
   potezu) i sortabilna tabela svih fabrika svih drzava sa pretragom i filterom po drzavi (`?state=ID`).
   Klik na fabriku otvara njen grad, klik na drzavu stranicu drzave.
 - Stranica drzave (`/simulations/:id/states/:stateId`): otvara se klikom na red u tabeli "Drzave u simulaciji"
-  (dugme "Uredi" i dalje otvara modal za izmenu). Na vrhu su budzet i pokazatelji (stanovnistvo, nezaposlenost,
-  prihod, fabrike), a sadrzaj je u karticama: "Gradovi" (svi gradovi drzave), "Fabrike" (sve fabrike drzave),
+  (dugme "✎ Uredi drzavu" u zaglavlju stranice otvara modal za izmenu i brisanje; tabela vise nema kolonu Akcije). Na vrhu je budzet, a pokazatelji su u tri kartice: Stanovnistvo
+  (promena u prethodnom potezu, traka zaposlenosti, glavni grad), Ekonomija (prihod po potezu sa strukturom
+  teritorija / porez / fabrike / doprinosi i BDP po stanovniku) i Industrija (fabrike, radna mesta, gubitak XP), a sadrzaj je u karticama: "Gradovi" (svi gradovi drzave), "Fabrike" (sve fabrike drzave),
   "Vojska" (zbir naoruzanja po kategorijama - komadi i poeni - i spisak vojski sa brojem komada po kategoriji)
   i "Grupno upravljanje" (isti broj poena infrastrukture svim gradovima i isti broj XP poena svim fabrikama).
   Za konfederaciju se prikazuju gradovi, fabrike i vojske clanica (i vojske same konfederacije). Grupna akcija naplacuje zbir cena jednom, atomski;
-  bez dovoljno budzeta nista se ne menja.
+  bez dovoljno budzeta nista se ne menja. Na kartici "Gradovi" drzava sa vise gradova (ne konfederacija i ne UN)
+  bira novi glavni grad iz padajuceg spiska ("Promeni glavni grad", bez troska).
 - Stranica grada (`/simulations/:id/cities/:cityId`): putanja (simulacija / drzave / drzava / grad), budzet drzave u
   zaglavlju, promena imena, pokazatelji, panel infrastrukture i fabrike kao kartice (nivo, traka XP, radnici,
   profit, gubitak XP, dugme "Do nivoa L+1" i proizvoljno ulaganje XP) sa karticom za izgradnju nove fabrike.
-  Posle svake akcije prikazuje se kratka potvrda.
+  Posle svake akcije prikazuje se kratka potvrda. Grad koji nije glavni grad ima dugme "★ Proglasi glavnim gradom"
+  (prethodni glavni grad drzave gubi oznaku).
+  - Okupacija (REQ-SW-130): cim front aktivne bitke obuhvati celiju grada (isto sto prikazuje mapa), grad nestaje sa spiska branioca i prelazi
+    napadacu kao okupiran ("Okupiran (drzava)"). Napadac od njega dobija samo 30% poreza i profita fabrika
+    (kazna -70%), a branilac nista dok ga ne povrati. Ako je zauzet glavni grad, glavni grad branioca se automatski
+    premesta na njegov najveci preostali grad. Okupiran grad ne moze biti glavni grad (`409 city_occupied`). Posle
+    mirovnog sporazuma (ili kraja rata) grad postaje punopravno vlasnistvo napadaca sa punim prihodom; povraceni
+    grad se braniocu vraca bez kazne, ali bez automatskog vracanja statusa glavnog grada. Ako se front povuce, grad se
+    odmah vraca braniocu. Gradovi se uskladjuju posle svake runde bitaka, zavrsetka bitke i mira.
   - Infrastruktura nema gornju granicu; cena poena na nivou L je `0.1 x max(stanovnici, 1000) x (1 + L/100)` EUR
     (najvise 1000 poena po jednom ulaganju), opada 2% po potezu. Privlacnost za rodjene je `(L/100)^2`.
     Brzi izbor +1/+5/+10/+25/+50 prikazuje cenu, a pre potvrde se vidi novi nivo i ukupna cena.
-  - Fabrika se ne kvari; ima XP poene iz kojih se izvodi nivo (kao level i XP u igrama). Izgradnja 60.000 EUR
-    (nivo 1, 0 XP). Prelaz L -> L+1 trazi `100 x L` XP, bez gornje granice nivoa; XP poen kosta 300 EUR
-    (najvise 100.000 XP po ulaganju). Svaki potez fabrika gubi `10 x L` XP, pa bez ulaganja pada nivo (najmanje 1).
-    Kapacitet ne raste linearno, vec srazmerno ulaganju u nivo: `1500 + 15 x (XP prag nivoa)` radnika
-    (1.500, 3.000, 6.000, 10.500, ...), pa prelaz L -> L+1 dodaje `1500 x L` radnih mesta; svaki radnik donosi
+  - Fabrika se ne kvari; ima XP poene iz kojih se izvodi nivo (kao level i XP u igrama). Izgradnja kosta
+    `60.000 x (1 + 0.5 x broj fabrika u gradu)` EUR (60.000, 90.000, 120.000, ...; nivo 1, 0 XP). Prelaz L -> L+1
+    trazi `100 x L` XP, bez gornje granice nivoa; XP poen kosta 300 EUR (najvise 100.000 XP po ulaganju).
+    Svaki potez fabrika gubi 1.5% svog XP-a, pa bez ulaganja pada nivo (najmanje 1). Odrzavanje raste istim
+    tempom kao kapacitet, pa svaki podignuti nivo uz pune radnike vraca oko 4.75% ulozenog po potezu, vise od
+    druge fabrike u istom gradu (oko 4.17%) - isplati se podizati nivo umesto graditi mnogo fabrika nivoa 1.
+    Kapacitet ne raste linearno, vec srazmerno ulaganju u nivo: `1500 + 7.5 x (XP prag nivoa)` radnika
+    (1.500, 2.250, 3.750, 6.000, 9.000, 12.750, 17.250, ...), pa prelaz L -> L+1 dodaje `750 x L` radnih mesta; svaki radnik donosi
     1.5 EUR profita po potezu. Stare fabrike pri prvom
     pokretanju dobijaju XP koji odgovara njihovom dotadasnjem nivou.
   - Sve placa drzava vlasnik grada; bez dovoljno budzeta akcija se odbija i nista se ne upisuje.
@@ -505,20 +595,33 @@ Mapa je samo vizualizacija: km2 drzava ostaju osnova za prihod, UN, rangiranja i
   fabrike ili vojske (bez skidanja budzeta).
 - Sledeci potez (posle postojecih budzetskih mutacija):
   - porez: 1 EUR po nezaposlenom i 2 EUR po zaposlenom stanovniku + profit fabrika, na stanju pre promena poteza;
+    profit fabrike je srazmeran popunjenosti (90% radnika = 90% planiranog profita), a kartica fabrike prikazuje
+    popunjenost i planirani profit;
   - u svakom gradu umire 0.6% stanovnika;
   - rodjeni se racunaju na nivou celog sveta (stopa 0.3%-0.9%, ponovljiva po simulaciji i potezu) i dele se na
     sve gradove srazmerno `(infrastruktura/100)^2 x (1 - 0.75 x nezaposlenost) x sqrt(stanovnici)`, bez obzira
     na drzavu (grad bez nezaposlenih privlaci 4 puta vise od grada gde su svi nezaposleni);
+  - migracije unutar drzave (REQ-SW-123): iz gradova cija je nezaposlenost bar 5 p.p. iznad proseka drzave seli se
+    2% nezaposlenih u gradove iste drzave ispod proseka (vise ide u vece gradove sa manjom nezaposlenoscu);
+    stanovnistvo drzave se migracijom ne menja, a stranica grada i kolona "Promena (pret. potez)" u tabelama
+    gradova (i na stranici drzave) ukljucuju migraciju prethodnog poteza; okupirani gradovi ne ucestvuju;
+  - iseljavanje iz okupiranih gradova (REQ-SW-131): tokom rata iz okupiranog grada svaki potez odlazi 2% stanovnika
+    u neokupirane gradove maticne drzave (srazmerno njihovoj velicini); ako ih nema, niko ne odlazi. Posle mira
+    grad postaje punopravno vlasnistvo i iseljavanje prestaje;
   - infrastruktura opada 2%, a fabrike gube XP; istorija poteza je u `simulation_economy_turns`.
-  - prihod od teritorija, doprinos clanica konfederaciji i osnovica UN takse ostaju samo prihod od teritorija.
+  - porez gradova i profit fabrika ulaze u bruto prihod poteza, koji je osnovica doprinosa clanica konfederaciji
+    i UN takse (REQ-SW-124); obracun je u `backend/src/services/territoryIncomePolicy.js`.
 - Pravila su u `shared/economy/` (plan gradova, stanovnistvo, infrastruktura, fabrike, zaposlenost), a polozaji
   gradova u `shared/map/cityPlacement.js`; iste funkcije koriste backend i frontend.
 
 ## Statistika (REQ-SW-120..121)
 - Kartica "Statistika" (`/simulations/:id/statistics`) prikazuje kretanje kroz poteze na linijskim grafikonima.
-  - "Drzave": izbor pokazatelja (teritorija, stanovnistvo, poeni vojske, budzet) i drzava; tabela sa trenutnom
-    vrednoscu i promenom od prethodnog poteza i od prvog snimka; grafikon vojske drzave po kategorijama
-    naoruzanja (poeni ili broj komada). Konfederacija prikazuje zbir clanica (budzet je sopstveni).
+  - "Drzave": izbor pokazatelja (teritorija, stanovnistvo, poeni vojske, prihod po potezu, BDP po stanovniku) i drzava; tabela sa
+    trenutnom vrednoscu i promenom od prethodnog poteza i od prvog snimka; grafikon vojske drzave po kategorijama
+    naoruzanja (poeni ili broj komada). Konfederacija prikazuje zbir clanica, a prihod je njen sopstveni.
+  - "Prihod po potezu" zamenjuje raniji prikaz stanja budzeta: to je bruto prihod ostvaren u tom potezu
+    (teritorija + porez gradova + profit fabrika; konfederacija: doprinosi clanica). Upisuje se u snimak poteza
+    tokom obracuna sledeceg poteza; potezi pre ove verzije nemaju vrednost i preskacu se na grafikonu.
   - "Vojske": ukupni poeni izabranih vojski kroz vreme i grafikon jedne vojske po kategorijama.
   - Prelaz misem preko grafikona prikazuje tacne vrednosti za taj potez.
   - Prikazuju se samo zavrseni potezi: snimak se pravi na kraju poteza (pre obracuna sledeceg), a trenutni
@@ -600,13 +703,15 @@ Konkretan rezultat i backup status dokumentovani su u
 - `GET /api/simulations/:simulationId` - detalji simulacije (drzave, vojske i market)
 - `GET /api/simulations/:simulationId/next-turn/battle-preview` - predlog obracuna kruga svake aktivne bitke (bez upisa)
 - `GET /api/simulations/:simulationId/economy` - stanovnistvo sveta, drzave i gradovi (nezaposlenost, procena prihoda)
-- `GET /api/simulations/:simulationId/states/:stateId/economy` - drzava sa pokazateljima i spiskom gradova
+- `GET /api/simulations/:simulationId/states/:stateId/economy` - drzava sa pokazateljima (i `turnIncome`, `turnIncomeBreakdown`, `gdpPerCapita`) i spiskom gradova
 - `POST /api/simulations/:simulationId/states/:stateId/infrastructure` - ulaganje `{ points }` u sve gradove drzave
 - `POST /api/simulations/:simulationId/states/:stateId/factories/invest` - isti broj XP poena `{ points }` svakoj fabrici drzave
 - `GET /api/simulations/:simulationId/factories` - sve fabrike svih drzava sa zbirom
 - `GET /api/simulations/:simulationId/statistics` - istorija drzava (teritorija, stanovnici, budzet, poeni, kategorije) i vojski (poeni, kategorije) po potezima
 - `GET /api/simulations/:simulationId/cities/:cityId` - grad sa fabrikama, cenama i budzetom drzave
 - `PATCH /api/simulations/:simulationId/cities/:cityId` - promena imena grada `{ name }`
+- `POST /api/simulations/:simulationId/cities/:cityId/capital` - grad postaje glavni grad svoje drzave
+- `POST /api/simulations/:simulationId/states/:stateId/capital` - promena glavnog grada drzave `{ cityId }`
 - `POST /api/simulations/:simulationId/cities/:cityId/infrastructure` - ulaganje `{ points }`
 - `POST /api/simulations/:simulationId/cities/:cityId/factories` - izgradnja fabrike `{ name? }` (bez imena:
   predlog iz skupa imena fabrika; `GET .../cities/:cityId` vraca `suggestedFactoryName`)
@@ -819,7 +924,7 @@ konfederacija. Ciljana teritorija ne sme biti veca od zaledja niti od raspoloziv
 obe strane moraju angazovati najmanje jednu nepraznu jedinicu sa kopnenom komponentom, a ista jedinica ne
 sme biti u dve aktivne bitke. Holding grupa se na backendu razvija u sve svoje potomke tipa jedinica.
 `attackerGroupIds` i `defenderGroupIds` mogu sadrzati i jedinice UN vojski (UN kontingent), ali samo za
-jednu stranu iste bitke.
+stranu rata iz vazeceg mandata UN rezolucije (inace `un_mandate_missing`) i samo za jednu stranu iste bitke.
 
 Primer povlacenja jedinica iz aktivne bitke:
 
@@ -1079,6 +1184,40 @@ Primer predloga kojim se druga rezolucija ukida kroz redovno glasanje:
 `repealsResolutionId` je interni ID usvojene rezolucije koja je na snazi, a ne njen prikazni broj.
 Rezolucija o ukidanju ne prima trajne mere. Ako bude usvojena, ciljna rezolucija se stavlja van snage u istoj transakciji; sama odluka ostaje `Usvojena`, ali nije aktivna.
 
+Primer predloga mandata kojim UN vojske dobijaju dozvolu da podrze stranu B u ratu sa internim ID-jem 3:
+
+```json
+{
+  "title": "Mandat za odbranu Juga",
+  "description": "UN vojske podrzavaju napadnutu stranu.",
+  "proposerStateId": 4,
+  "resolutionType": "war_mandate",
+  "warMandateWarId": 3,
+  "warMandateSide": "B",
+  "rules": []
+}
+```
+
+Mandat je moguc samo za aktivan rat, ne prima trajne mere i vazi za sve UN vojske dok je rat aktivan.
+Aktivni ratovi i vazeci mandati dolaze u UN snapshot-u kao `mandateWarOptions`, a svaka rezolucija ima polje `warMandate`.
+
+Primer mere ekonomske pomoci (ostale mere: `war_entry` i `war_neutrality` sa `warId`/`warSide`,
+`arms_trade_embargo`, `financial_sanctions`); rezolucija ima polje `measure` sa tokom isplate i ishodom:
+
+```json
+{
+  "proposerStateId": 1,
+  "title": "Pomoc za obnovu",
+  "resolutionType": "economic_aid",
+  "measure": { "stateIds": [4, 7], "amountPerState": 300000, "installmentCount": 5 },
+  "rules": []
+}
+```
+
+Prodaja naoruzanja: `POST /api/simulations/:simulationId/armies/:armyId/weapon-stacks/:stackId/sell`
+sa `{ "buyerType": "third_party", "quantity": 2 }` ili
+`{ "buyerType": "state", "quantity": 3, "factorPercent": 95, "buyerArmyId": 5, "buyerGroupId": null }`.
+
 Primer predloga koji u celosti menja postojecu rezoluciju:
 
 ```json
@@ -1117,6 +1256,12 @@ Primer payload-a za `POST /api/simulations/:simulationId/un/imf-loans`:
 ```
 
 ## Napomena
+- Korekcija ekonomije: `REQ-SW-113` (fabrike: gubitak 1.5% XP, poskupljenje svake sledece fabrike u gradu),
+  `REQ-SW-114`, novi `REQ-SW-124` (bruto prihod poteza kao osnovica doprinosa konfederaciji i UN takse),
+  `REQ-SW-012` (vracen sa `Finished` na `In Review` jer se osnovica doprinosa promenila), `REQ-SW-027`,
+  `REQ-SW-041`, `REQ-SW-048` i statistika `REQ-SW-120`/`REQ-SW-121` (prihod po potezu umesto budzeta) su u
+  statusu `In Review`, kao i povezani `REQ-003`, `REQ-007`, `REQ-011` i `REQ-020`. Build, aplikacija i testovi
+  nisu pokretani; covek treba da pokrene `cd backend && npm test`.
 - Za ovu izmenu izvrsene su staticke provere sintakse i strukture. Build, aplikacija i testovi nisu
   pokretani; covek treba da pokrene ciljane backend provere iz sekcije iznad.
 - `REQ-030` i povezani `REQ-SW-058`, `REQ-SW-074`, `REQ-SW-079`, `REQ-SW-080`, `REQ-SW-081` i

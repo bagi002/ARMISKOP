@@ -1,5 +1,6 @@
 import { all } from '../config/database.js';
 import { conflictError, validationError } from '../services/warErrors.js';
+import { findActiveUnWarMandate } from './simulationUnWarMandateRepository.js';
 
 async function findUnEntityState(simulationId) {
   const [stateRow] = await all(
@@ -59,4 +60,57 @@ async function ensureUnContingentMatchesBattleSide(battleId, side, engagements) 
   }
 }
 
-export { ensureSingleUnContingentSide, ensureUnContingentMatchesBattleSide, findUnContingentSide, findUnEntityState };
+async function loadUnContingentContext(simulationId, warId) {
+  const unEntity = await findUnEntityState(simulationId);
+  const mandate = unEntity ? await findActiveUnWarMandate(simulationId, warId) : null;
+  return { unEntity, mandateSide: mandate?.side ?? null };
+}
+
+async function ensureNoUnUnitsSelected(simulationId, unStateId, selectedGroupIds, sideLabel) {
+  const groupIds = (selectedGroupIds ?? []).map(Number).filter((groupId) => Number.isInteger(groupId) && groupId > 0);
+
+  if (groupIds.length === 0) {
+    return;
+  }
+
+  const [unGroupRow] = await all(
+    `
+      SELECT g.id
+      FROM simulation_army_groups g
+      INNER JOIN simulation_armies a ON a.id = g.army_id
+      WHERE g.simulation_id = ? AND a.state_id = ? AND g.id IN (${groupIds.map(() => '?').join(', ')})
+      LIMIT 1;
+    `,
+    [simulationId, unStateId, ...groupIds]
+  );
+
+  if (unGroupRow) {
+    throw validationError(
+      `${sideLabel}: UN jedinice mogu ucestvovati samo na strani rata za koju postoji vazeca rezolucija o mandatu UN vojske.`,
+      'un_mandate_missing'
+    );
+  }
+}
+
+// UN kontingent je dozvoljen samo strani rata za koju vazi mandat UN rezolucije.
+async function resolveSideUnContingent({ simulationId, context, warSide, supportParticipant, selectedGroupIds, sideLabel }) {
+  if (!context.unEntity || !supportParticipant) {
+    return null;
+  }
+
+  if (context.mandateSide === warSide) {
+    return { ...context.unEntity, supportParticipant };
+  }
+
+  await ensureNoUnUnitsSelected(simulationId, context.unEntity.stateId, selectedGroupIds, sideLabel);
+  return null;
+}
+
+export {
+  ensureSingleUnContingentSide,
+  ensureUnContingentMatchesBattleSide,
+  findUnContingentSide,
+  findUnEntityState,
+  loadUnContingentContext,
+  resolveSideUnContingent
+};

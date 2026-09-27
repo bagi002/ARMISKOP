@@ -121,3 +121,13 @@
   color: #b9d4ec;
   font-size: 0.8rem;
 }
+
+.war-side-un-mandate {
+  margin: 0.4rem 0;
+  padding: 0.35rem 0.55rem;
+  border-left: 3px solid #5f8fb8;
+  border-radius: 0 0.4rem 0.4rem 0;
+  background: rgba(95, 143, 184, 0.12);
+  color: #b9d4ec;
+  font-size: 0.82rem;
+}

@@ -23,6 +23,7 @@ function citiesTableSql(tableName) {
       last_deaths INTEGER NOT NULL DEFAULT 0,
       last_tax_income REAL NOT NULL DEFAULT 0,
       last_factory_income REAL NOT NULL DEFAULT 0,
+      last_migration INTEGER NOT NULL DEFAULT 0,
       created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
       FOREIGN KEY (simulation_id) REFERENCES simulations(id) ON DELETE CASCADE,
       FOREIGN KEY (state_id) REFERENCES simulation_states(id) ON DELETE CASCADE,
@@ -55,11 +56,19 @@ async function ensureFactoryXpColumn(run, all) {
   await run('UPDATE simulation_factories SET xp = 50.0 * level * (level - 1);');
 }
 
+async function ensureColumn(run, all, table, column, definition) {
+  const columns = await all(`PRAGMA table_info(${table});`);
+  if (!columns.some((entry) => entry.name === column)) {
+    await run(`ALTER TABLE ${table} ADD COLUMN ${column} ${definition};`);
+  }
+}
+
 async function ensureEconomySchema(run, all) {
   await ensureStateCitySeedColumn(run, all);
 
   await run(citiesTableSql('simulation_cities'));
   await removeInfrastructureUpperBound(run, all);
+  await ensureColumn(run, all, 'simulation_cities', 'last_migration', 'INTEGER NOT NULL DEFAULT 0');
   await run('CREATE INDEX IF NOT EXISTS idx_simulation_cities_state ON simulation_cities(simulation_id, state_id);');
 
   await run(`
@@ -92,11 +101,13 @@ async function ensureEconomySchema(run, all) {
       birth_rate REAL NOT NULL,
       tax_income REAL NOT NULL,
       factory_income REAL NOT NULL,
+      migrants INTEGER NOT NULL DEFAULT 0,
       created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
       FOREIGN KEY (simulation_id) REFERENCES simulations(id) ON DELETE CASCADE,
       UNIQUE (simulation_id, turn_number)
     );
   `);
+  await ensureColumn(run, all, 'simulation_economy_turns', 'migrants', 'INTEGER NOT NULL DEFAULT 0');
 }
 
 export { ensureEconomySchema };

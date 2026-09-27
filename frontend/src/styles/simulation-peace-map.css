@@ -1,0 +1,105 @@
+.peace-territory-map {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.peace-map-frame {
+  height: min(50vh, 480px);
+  min-height: 320px;
+}
+
+.peace-map-frame.interactive .map-svg {
+  cursor: crosshair;
+}
+
+.peace-map-area {
+  pointer-events: none;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.peace-map-area.changed { fill: none; stroke: #ffffff; stroke-width: 1.6px; stroke-dasharray: 4 3; }
+.peace-map-area.front { fill: rgba(255, 138, 101, 0.4); stroke: #ff8a65; stroke-width: 2px; }
+.peace-map-area.ally { fill: rgba(201, 160, 255, 0.45); stroke: #c9a0ff; stroke-width: 2px; }
+.peace-map-area.annex { fill: rgba(111, 207, 142, 0.18); stroke: #6fcf8e; stroke-width: 2.5px; }
+.peace-map-area.return { stroke: #7fb8ff; stroke-width: 2px; }
+.peace-map-area.transfer { fill: rgba(241, 199, 91, 0.45); stroke: #f1c75b; stroke-width: 2px; }
+.peace-map-area.selected { fill: rgba(236, 110, 200, 0.5); stroke: #ff9be3; stroke-width: 2px; }
+
+.peace-map-swatch {
+  display: inline-block;
+  width: 0.9rem;
+  height: 0.9rem;
+  border-radius: 4px;
+}
+
+.peace-map-swatch.changed { background: transparent; border: 2px dashed #ffffff; }
+.peace-map-swatch.hatch { background: repeating-linear-gradient(-45deg, #8a8a8a 0 3px, #d9d9d9 3px 5px); }
+.peace-map-swatch.front { background: rgba(255, 138, 101, 0.8); }
+.peace-map-swatch.ally { background: rgba(201, 160, 255, 0.8); }
+.peace-map-swatch.annex { background: rgba(111, 207, 142, 0.35); border: 2px solid #6fcf8e; }
+.peace-map-swatch.return { background: repeating-linear-gradient(45deg, rgba(90, 170, 255, 0.5) 0 3px, rgba(210, 235, 255, 0.9) 3px 5px); }
+.peace-map-swatch.transfer { background: rgba(241, 199, 91, 0.8); }
+.peace-map-swatch.selected { background: rgba(236, 110, 200, 0.8); }
+
+.peace-map-editor {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.peace-city-changes {
+  margin: 0;
+  padding-left: 1.1rem;
+  display: grid;
+  gap: 0.2rem;
+  font-size: 0.88rem;
+}
+
+.peace-map-area.demilitarized { fill: rgba(120, 220, 230, 0.28); stroke: #7fe3ee; stroke-width: 2px; stroke-dasharray: 2 2; }
+.peace-map-swatch.demilitarized { background: rgba(120, 220, 230, 0.45); border: 2px dashed #7fe3ee; }
+.battle-map-area.demilitarized { fill: rgba(120, 220, 230, 0.3); stroke: #7fe3ee; stroke-width: 1px; stroke-dasharray: 2 2; }
+.battle-map-swatch.demilitarized { background: rgba(120, 220, 230, 0.45); border: 1px dashed #7fe3ee; }
+
+.peace-map-frame.painting .map-svg { cursor: cell; }
+
+.peace-map-brush polygon {
+  pointer-events: none;
+  fill: rgba(255, 255, 255, 0.18);
+  stroke: #ffffff;
+  stroke-width: 1.2px;
+  vector-effect: non-scaling-stroke;
+}
+.peace-map-brush.return polygon { fill: rgba(90, 170, 255, 0.35); stroke: #9fcbff; }
+.peace-map-brush.keep polygon,
+.peace-map-brush.add polygon { fill: rgba(111, 207, 142, 0.3); stroke: #a4e8b9; }
+.peace-map-brush.remove polygon { fill: rgba(255, 110, 110, 0.3); stroke: #ff9c9c; }
+.peace-map-brush.zone polygon { fill: rgba(255, 255, 255, 0.25); stroke: #ffffff; }
+
+.peace-map-toolbar {
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 0.6rem 1rem;
+}
+.peace-map-tool-group { display: grid; gap: 0.2rem; }
+.peace-map-tool-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; opacity: 0.7; }
+.peace-map-undo { margin-left: auto; }
+.peace-map-hint { font-size: 0.8rem; margin: 0; }
+
+.peace-clause-effect {
+  margin: 0;
+  padding: 0.45rem 0.7rem;
+  border-left: 3px solid #7fb8ff;
+  background: rgba(127, 184, 255, 0.08);
+  font-size: 0.88rem;
+}
+.peace-clause-group {
+  display: inline-block;
+  margin-right: 0.4rem;
+  padding: 0 0.4rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+.peace-field-hint { display: block; margin-top: 0.2rem; font-size: 0.75rem; opacity: 0.75; font-weight: normal; }

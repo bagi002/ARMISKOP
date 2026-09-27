@@ -1,7 +1,9 @@
 import { readableTextColor } from '../../utils/mapEngine.js';
 import { resolveLabelFontSize } from '../../utils/mapLabelSizing.js';
+import { resolveStateLabelPosition } from '../../utils/mapLabelAvoidance.js';
 
 // Kopno, drzave, srafura, isticanje i imena. Linije ne menjaju debljinu pri zumu.
+// labelObstacles (opciono) su zone gradova koje ime drzave zaobilazi.
 function MapPoliticalLayer({
   silhouette,
   paths,
@@ -13,7 +15,8 @@ function MapPoliticalLayer({
   onHover = null,
   showLabels = true,
   dimmed = null,
-  unitsPerPixel = null
+  unitsPerPixel = null,
+  labelObstacles = null
 }) {
   const owners = Object.keys(paths);
 
@@ -50,11 +53,12 @@ function MapPoliticalLayer({
             ?? (owner === highlightKey && unitsPerPixel ? 11 * unitsPerPixel : null);
           if (!fontSize) return null;
           const textColor = readableTextColor(colorOf(owner));
+          const position = resolveStateLabelPosition(label, name, fontSize, labelObstacles);
           return (
             <text
               key={`label-${owner}`}
-              x={label.x}
-              y={label.y}
+              x={position.x}
+              y={position.y}
               fontSize={fontSize}
               className={`map-state-label ${dimmed?.(owner) ? 'dimmed' : ''}`}
               fill={textColor}

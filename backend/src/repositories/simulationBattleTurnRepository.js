@@ -5,6 +5,7 @@ import { resolveSideDestruction } from '../combat/warLifecyclePolicy.js';
 import { applyStackLosses, insertBattleCasualties, insertBattleRound } from './simulationBattleRoundWriteRepository.js';
 import { completeWar, settleBattle } from './simulationBattleSettlementRepository.js';
 import { computeBattleRound } from './simulationBattleRoundInput.js';
+import { syncSimulationCities } from './simulationCitySeedRepository.js';
 import { listPendingRoundBattleRows } from './simulationBattleRoundPreviewRepository.js';
 import { countActiveWeaponsForStates } from './simulationWarSharedRepository.js';
 import { conflictError, validationError } from '../services/warErrors.js';
@@ -184,6 +185,7 @@ async function resolveSimulationBattleTurn(simulationId, simulation, { battleApp
       await resolveWarDestruction(warId, simulation);
     }
   }
+  if (battleRows.length > 0) await syncSimulationCities(simulationId);
 }
 
 export { resolveSimulationBattleTurn, resolveSingleBattleRound };

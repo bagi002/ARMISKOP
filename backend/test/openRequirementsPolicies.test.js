@@ -9,7 +9,7 @@ import {
   resolvePercentageContribution
 } from '../src/services/territoryIncomePolicy.js';
 
-test('procentualni doprinos koristi samo bruto teritorijalni prihod', () => {
+test('procentualni doprinos se racuna od bruto prihoda, bez obzira na saldo', () => {
   const grossIncome = resolveGrossTerritoryIncome(5);
   const largerGrossIncome = resolveGrossTerritoryIncome(500);
   const negativeBudget = -25;

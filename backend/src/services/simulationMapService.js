@@ -7,6 +7,7 @@ import { createMapForExistingSimulation } from '../repositories/simulationMapLeg
 import { listActiveMapBattleRows, listMapStateRows, mapBattleRow } from '../repositories/simulationMapReadRepository.js';
 import { mapStatesForMap } from '../models/simulationMapStatePolicy.js';
 import { listSimulationCities } from '../repositories/simulationCityRepository.js';
+import { listActiveDemilitarizedZones } from '../repositories/simulationPeaceObligationRepository.js';
 import { syncSimulationCitiesInTransaction } from '../repositories/simulationCitySeedRepository.js';
 import { notFoundError } from './warErrors.js';
 import { normalizeAnchors, normalizeColorMap, normalizeSeed } from './simulationMapPayload.js';
@@ -49,18 +50,20 @@ function publicMapCity(city) {
 async function getSimulationMapRecord(simulationIdValue) {
   const simulationId = await loadSimulationOrThrow(simulationIdValue);
   await syncSimulationCitiesInTransaction(simulationId);
-  const [map, stateRows, battleRows, cities] = [
+  const [map, stateRows, battleRows, cities, demilitarizedZones] = [
     await findSimulationMap(simulationId),
     await listMapStateRows(simulationId),
     await listActiveMapBattleRows(simulationId),
-    await listSimulationCities(simulationId)
+    await listSimulationCities(simulationId),
+    await listActiveDemilitarizedZones(simulationId)
   ];
 
   return {
     map: publicMap(map),
     states: mapStatesForMap(stateRows),
     battles: map ? battleRows.map(mapBattleRow) : [],
-    cities: map ? cities.map(publicMapCity) : []
+    cities: map ? cities.map(publicMapCity) : [],
+    demilitarizedZones: map ? demilitarizedZones : []
   };
 }
 

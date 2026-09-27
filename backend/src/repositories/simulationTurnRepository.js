@@ -4,7 +4,7 @@ import { resolveSimulationBattleTurn } from './simulationBattleTurnRepository.js
 import { runSimulationMarketBot } from './simulationMarketBotMaintenanceRepository.js';
 import { withdrawObsoleteMarketWeapons } from './simulationMarketRepository.js';
 import { applyTurnEconomyMutations } from './simulationEconomyTurnRepository.js';
-import { recordTurnSnapshot } from './simulationStatisticsRepository.js';
+import { recordTurnIncome, recordTurnSnapshot } from './simulationStatisticsRepository.js';
 import {
   applyTurnDegradationMutations,
   applyTurnStateBudgetMutations,
@@ -95,8 +95,9 @@ async function executeSimulationNextTurn(simulationId, { battleApprovals = null 
       { turnNumber: nextTurnNumber, currentYear: nextYear, currentMonth: nextMonth },
       { battleApprovals }
     );
-    await applyTurnStateBudgetMutations(simulationId);
+    const turnIncomes = await applyTurnStateBudgetMutations(simulationId);
     await applyTurnEconomyMutations(simulationId, nextTurnNumber);
+    await recordTurnIncome(simulationId, nextTurnNumber - 1, turnIncomes);
     await applyTurnDegradationMutations(simulationId, { year: nextYear, month: nextMonth });
 
     await withdrawObsoleteMarketWeapons(simulationId, nextYear, nextMonth);

@@ -104,9 +104,10 @@ async function insertPeaceAgreement(simulationId, warId, payload, simulation, en
         signed_turn_number,
         signed_year,
         signed_month,
-        ended_war
+        ended_war,
+        territorial_principle
       )
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
     `,
     [
       simulationId,
@@ -122,7 +123,8 @@ async function insertPeaceAgreement(simulationId, warId, payload, simulation, en
       simulation.turnNumber,
       simulation.currentYear,
       simulation.currentMonth,
-      endedWar ? 1 : 0
+      endedWar ? 1 : 0,
+      payload.territorialPrinciple ?? null
     ]
   );
 

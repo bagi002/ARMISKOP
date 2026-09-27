@@ -1,4 +1,8 @@
 import { resolveWeaponUnitPoints } from '../../../shared/weapons/weaponPoints.js';
+import {
+  resolveAggregatedConditionPercent,
+  resolveAggregatedPurchaseYearLabel
+} from './holdingWeaponAggregateLabelsUi.js';
 
 function resolveAggregationPart(value) {
   if (value === undefined || value === null) {
@@ -67,22 +71,6 @@ function areStacksWithinDisplayTolerance(leftStack, rightStack) {
     && areStackPurchaseYearsWithinDisplayTolerance(leftStack, rightStack);
 }
 
-function resolveAggregatedPurchaseYearLabel(sourceStacks) {
-  const years = sourceStacks
-    .map((stack) => stack.purchaseYear)
-    .filter((year) => year !== undefined && year !== null && year !== '')
-    .map(Number)
-    .filter((year) => Number.isFinite(year));
-
-  if (years.length === 0) {
-    return null;
-  }
-
-  const earliestYear = Math.min(...years);
-  const latestYear = Math.max(...years);
-  return earliestYear === latestYear ? String(earliestYear) : `${earliestYear}-${latestYear}`;
-}
-
 function buildHoldingDisplayStack(bucket, key) {
   const sourceGroupCount = bucket.sourceGroupIds.size;
   const isHoldingAggregated = bucket.sourceStacks.length > 1 || sourceGroupCount > 1;
@@ -145,6 +133,7 @@ function buildHoldingDisplayStack(bucket, key) {
     price: normalizedRepresentativeStack.price,
     purchaseYear: normalizedRepresentativeStack.purchaseYear,
     purchaseYearLabel: resolveAggregatedPurchaseYearLabel(bucket.sourceStacks),
+    conditionPercent: resolveAggregatedConditionPercent(bucket.sourceStacks),
     modernizationLevel: normalizedRepresentativeStack.modernizationLevel,
     unitPoints: normalizedRepresentativeStack.unitPoints,
     totalPoints: aggregatedTotalPoints || normalizedRepresentativeStack.unitPoints * bucket.quantity,

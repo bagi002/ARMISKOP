@@ -88,8 +88,14 @@ async function findLastEconomyTurn(simulationId) {
     deaths: Number(row.deaths),
     birthRatePercent: Number(row.birth_rate) * 100,
     taxIncome: Number(row.tax_income),
-    factoryIncome: Number(row.factory_income)
+    factoryIncome: Number(row.factory_income),
+    migrants: Number(row.migrants ?? 0)
   };
 }
 
-export { findEconomyState, findLastEconomyTurn, findSimulationEconomyHeader, listEconomyStates };
+async function listStateNamesById(simulationId) {
+  const rows = await all('SELECT id, name FROM simulation_states WHERE simulation_id = ?;', [simulationId]);
+  return new Map(rows.map((row) => [Number(row.id), row.name]));
+}
+
+export { findEconomyState, findLastEconomyTurn, findSimulationEconomyHeader, listEconomyStates, listStateNamesById };

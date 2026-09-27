@@ -59,6 +59,8 @@ test('statistika: samo zavrseni potezi, bez trenutnog poteza', async () => {
   assert.equal(sever.series[0].budget, 500000);
   assert.equal(sever.series[1].budget, Number(budgetAfterFirst.starting_budget));
   assert.ok(sever.series[1].budget > sever.series[0].budget);
+  assert.ok(Math.abs(sever.series[0].income - (Number(budgetAfterFirst.starting_budget) - 500000)) < 1e-6);
+  assert.ok(sever.series[1].income > 2 * 40000);
 
   await run('UPDATE simulation_states SET starting_budget = 1 WHERE id = ?;', [severId]);
   record = await getSimulationStatisticsRecord(simulationId);

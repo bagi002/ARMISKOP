@@ -1,0 +1,119 @@
+.un-timeline-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 0.6rem;
+}
+
+.un-timeline-filter {
+  border: 1px solid rgba(86, 129, 105, 0.4);
+  border-radius: 999px;
+  background: rgba(16, 24, 21, 0.5);
+  color: var(--text-secondary);
+  padding: 0.25rem 0.75rem;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.un-timeline-filter:hover {
+  color: var(--text-primary);
+}
+
+.un-timeline-filter.active {
+  border-color: var(--success);
+  color: var(--text-primary);
+  background: rgba(46, 84, 64, 0.55);
+}
+
+.un-timeline-count {
+  opacity: 0.7;
+  font-size: 0.78rem;
+}
+
+.un-timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.32rem;
+  max-height: 460px;
+  overflow-y: auto;
+}
+
+.un-timeline-item {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  border-left: 3px solid rgba(86, 129, 105, 0.5);
+  border-radius: 0 0.5rem 0.5rem 0;
+  background: rgba(16, 24, 21, 0.5);
+  padding: 0.4rem 0.6rem;
+}
+
+.un-timeline-item.joined,
+.un-timeline-item.adopted {
+  border-left-color: var(--success);
+}
+
+.un-timeline-item.withdrawal,
+.un-timeline-item.revoked {
+  border-left-color: #b8a05f;
+}
+
+.un-timeline-item.expulsion,
+.un-timeline-item.admission_rejected,
+.un-timeline-item.rejected {
+  border-left-color: var(--danger);
+}
+
+.un-timeline-item.proposed,
+.un-timeline-item.request {
+  border-left-color: rgba(140, 156, 148, 0.7);
+}
+
+.un-timeline-item.imf {
+  border-left-color: #5f8fb8;
+}
+
+.un-timeline-badge {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  border-radius: 0.35rem;
+  padding: 0.1rem 0.45rem;
+  background: rgba(58, 72, 66, 0.55);
+  color: var(--text-secondary);
+}
+
+.un-timeline-badge.joined,
+.un-timeline-badge.adopted {
+  color: var(--success);
+}
+
+.un-timeline-badge.withdrawal,
+.un-timeline-badge.revoked {
+  color: #d8c07f;
+}
+
+.un-timeline-badge.expulsion,
+.un-timeline-badge.admission_rejected,
+.un-timeline-badge.rejected {
+  color: var(--danger);
+}
+
+.un-timeline-badge.imf {
+  color: #8fbbe0;
+}
+
+.un-timeline-date {
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+  min-width: 120px;
+}
+
+.un-timeline-label {
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+}

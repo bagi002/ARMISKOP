@@ -61,6 +61,7 @@ function UnResolutionsTab({ unOrganization, isBusy, actions }) {
           <UnResolutionComposer
             memberStates={memberStates}
             resolutions={unOrganization.resolutions}
+            mandateWarOptions={unOrganization.mandateWarOptions ?? []}
             majorityThreshold={unOrganization.majorityThreshold}
             isBusy={isBusy}
             onCreateResolution={actions.createResolution}

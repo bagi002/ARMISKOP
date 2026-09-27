@@ -89,8 +89,13 @@ function ArmyWeaponStackRow({ stack, groupNameById, maxQuantity, onTransfer, onA
             >
               Modernizuj
             </button>
-            <button type="button" className="button secondary" title="Povuci iz upotrebe" onClick={() => onRetire(actionStack)}>
-              Povuci
+            <button
+              type="button"
+              className="button secondary"
+              title="Povuci iz upotrebe ili prodaj trecoj strani / drugoj drzavi"
+              onClick={() => onRetire(actionStack)}
+            >
+              Povuci / prodaj
             </button>
           </div>
         ) : null}

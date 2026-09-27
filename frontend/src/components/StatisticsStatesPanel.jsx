@@ -29,6 +29,7 @@ function StatisticsStatesPanel({ turns, states, categories }) {
             ))}
           </div>
         </div>
+        {metric.note ? <p className="muted-text">{metric.note}</p> : null}
         <StatisticsSeriesPicker
           items={states.map((state) => ({ id: state.id, label: state.name, color: state.color ?? '#6b7a74', hint: state.isConfederation ? 'Konfederacija (zbir clanica)' : undefined }))}
           selectedIds={selectedIds}

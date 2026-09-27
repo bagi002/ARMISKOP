@@ -9,6 +9,7 @@ import {
   normalizePeaceAgreementType,
   normalizePeaceClauses
 } from './simulationWarPeaceValidation.js';
+import { normalizeOccupationDecisions, normalizeTerritorialPrinciple } from './simulationWarPeaceTerritoryValidation.js';
 import {
   ensureObjectPayload,
   normalizeIdList,
@@ -84,6 +85,8 @@ function normalizePeacePayload(payloadValue) {
     ceasefireDurationMonths:
       scope === 'ceasefire' ? normalizeCeasefireDurationMonths(payload.ceasefireDurationMonths) : null,
     clauses: normalizePeaceClauses(payload.clauses),
+    territorialPrinciple: normalizeTerritorialPrinciple(payload.territorialPrinciple, scope),
+    occupationDecisions: normalizeOccupationDecisions(payload.occupationDecisions, scope),
     expectedVersion: parseOptionalPositiveInteger(payload.expectedVersion, 'Verzija rata')
   };
 }

@@ -56,6 +56,13 @@ function WarSideColumn({ side, sideKey, isLeading }) {
         ))}
       </ul>
 
+      {side.unMandate ? (
+        <p className="war-side-un-mandate">
+          UN mandat: rezolucija #{side.unMandate.resolutionNumber} · {side.unMandate.title} dozvoljava UN vojskama da
+          podrzavaju ovu stranu.
+        </p>
+      ) : null}
+
       {side.unContingentLosses?.quantity > 0 ? (
         <p className="war-side-un-losses">
           UN kontingent u podrsci ove strane izgubio je {side.unContingentLosses.quantity} kom. /{' '}

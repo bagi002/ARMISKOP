@@ -1,5 +1,5 @@
 import { formatPoints } from '../utils/simulationWarsUi';
-import { formatShare, isRebalancedRuleset, resolveDomainVerdict, resolveFrontEstimate } from '../utils/battleStrengthUi';
+import { formatShare, isRebalancedRuleset, resolveAirVerdict, resolveDomainVerdict, resolveFrontEstimate } from '../utils/battleStrengthUi';
 
 function StrengthBar({ attackerShare, leader }) {
   const attackerPercent = Math.round(attackerShare * 1000) / 10;
@@ -19,18 +19,19 @@ function SideValues({ tone, values }) {
       <span>
         ATK {formatPoints(values.attack)} / DEF {formatPoints(values.defense)} / HELTH {formatPoints(values.health)}
       </span>
+      {values.aircraftGroundAttack > 0 ? <span>avioni na kopno: ATK {formatPoints(values.aircraftGroundAttack)}</span> : null}
       {values.carried > 0 ? <span>+ preneto {formatPoints(values.carried)}</span> : null}
     </div>
   );
 }
 
-function DomainRow({ title, domainLabel, comparison }) {
+function DomainRow({ title, domainLabel, comparison, verdict = null }) {
   return (
     <article className="strength-row">
       <header>
         <h4>{title}</h4>
         <span className={`strength-verdict leader-${comparison.leader}`}>
-          {resolveDomainVerdict(comparison.attacker.fund, comparison.defender.fund, comparison.leader, domainLabel)}
+          {verdict ?? resolveDomainVerdict(comparison.attacker.fund, comparison.defender.fund, comparison.leader, domainLabel)}
         </span>
       </header>
       <div className="strength-row-body">
@@ -68,7 +69,8 @@ function BattleStrengthComparison({ comparison, attackerName, defenderName }) {
       </header>
 
       <DomainRow title={rebalanced ? "Napad na kopnene ciljeve" : "Kopno"} domainLabel="na kopnu" comparison={comparison.ground} />
-      <DomainRow title={rebalanced ? "Protivvazdušna borba" : "Vazduh"} domainLabel="u vazduhu" comparison={comparison.air} />
+      <DomainRow title={rebalanced ? "Protivvazdušna borba" : "Vazduh"} domainLabel="u vazduhu" comparison={comparison.air}
+        verdict={resolveAirVerdict(comparison.air)} />
 
       <article className="strength-row push">
         <header>

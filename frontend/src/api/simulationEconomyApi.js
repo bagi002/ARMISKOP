@@ -20,6 +20,21 @@ async function renameSimulationCity(simulationId, cityId, name) {
   });
 }
 
+async function setSimulationCityAsCapital(simulationId, cityId) {
+  return requestWarApi(`/simulations/${simulationId}/cities/${cityId}/capital`, {
+    method: 'POST',
+    fallbackMessage: 'Glavni grad nije promenjen.'
+  });
+}
+
+async function changeStateCapital(simulationId, stateId, cityId) {
+  return requestWarApi(`/simulations/${simulationId}/states/${stateId}/capital`, {
+    method: 'POST',
+    body: { cityId: Number(cityId) },
+    fallbackMessage: 'Glavni grad nije promenjen.'
+  });
+}
+
 async function investInCityInfrastructure(simulationId, cityId, points) {
   return requestWarApi(`/simulations/${simulationId}/cities/${cityId}/infrastructure`, {
     method: 'POST',
@@ -74,6 +89,7 @@ async function investInStateFactories(simulationId, stateId, points) {
 
 export {
   buildCityFactory,
+  changeStateCapital,
   fetchSimulationCity,
   fetchSimulationEconomy,
   fetchSimulationFactories,
@@ -82,5 +98,6 @@ export {
   investInCityInfrastructure,
   investInStateFactories,
   investInStateInfrastructure,
-  renameSimulationCity
+  renameSimulationCity,
+  setSimulationCityAsCapital
 };

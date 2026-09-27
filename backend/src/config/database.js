@@ -15,6 +15,7 @@ import {
 import { ensureMarketWeaponSchema } from './schemas/marketWeaponSchema.js';
 import { ensureStateBudgetTransferSchema } from './schemas/stateBudgetTransferSchema.js';
 import { ensureUnSchema } from './schemas/unSchema.js';
+import { ensureUnMeasureSchema } from './schemas/unMeasureSchema.js';
 import { ensureWarSchema } from './schemas/warSchema.js';
 import { migrateWeaponAging } from './schemas/weaponAgingMigration.js';
 
@@ -168,11 +169,12 @@ async function initializeDatabase() {
   await ensureArmySchema(run, all);
   await ensureWarSchema(run, all);
   await ensureUnSchema(run, all);
+  await ensureUnMeasureSchema(run);
   await ensureWeaponPricingSchema(run);
   await migrateWeaponAging(run, all, dbPath);
   await ensureMapSchema(run, all);
   await ensureEconomySchema(run, all);
-  await ensureStatisticsSchema(run);
+  await ensureStatisticsSchema(run, all);
 }
 
 function getDatabasePath() {

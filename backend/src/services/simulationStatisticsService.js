@@ -1,3 +1,4 @@
+import { resolveGdpPerCapita } from '../../../shared/economy/index.js';
 import { combatCategories } from '../combat/combatCategories.js';
 import { armyCategoryLabelByValue } from '../models/armyWeaponStackModel.js';
 import { parseCategoryStats } from '../models/simulationStatisticsModel.js';
@@ -29,7 +30,7 @@ function collectTurns(rows) {
   return [...turns.values()].sort((left, right) => left.turnNumber - right.turnNumber);
 }
 
-// Istorija drzava (teritorija, stanovnistvo, budzet, poeni) i vojski (poeni po kategorijama) po zavrsenim
+// Istorija drzava (teritorija, stanovnistvo, budzet, prihod poteza, BDP po stanovniku, poeni) i vojski (poeni po kategorijama) po zavrsenim
 // potezima; trenutni (nezavrseni) potez se ne prikazuje.
 async function getSimulationStatisticsRecord(simulationIdValue) {
   const simulationId = parsePositiveInteger(simulationIdValue, 'ID simulacije');
@@ -47,14 +48,19 @@ async function getSimulationStatisticsRecord(simulationIdValue) {
       stateRows,
       (row) => Number(row.state_id),
       (row) => ({ id: Number(row.state_id), name: row.state_name, color: row.state_color, isConfederation: Number(row.is_confederation) === 1 }),
-      (row) => ({
-        turnNumber: Number(row.turn_number),
-        territory: Number(row.territory),
-        population: Number(row.population),
-        budget: Number(row.budget),
-        armyPoints: Number(row.army_points),
-        categories: parseCategoryStats(row.category_stats)
-      })
+      (row) => {
+        const income = row.income === null || row.income === undefined ? null : Number(row.income);
+        return {
+          turnNumber: Number(row.turn_number),
+          territory: Number(row.territory),
+          population: Number(row.population),
+          budget: Number(row.budget),
+          income,
+          gdpPerCapita: resolveGdpPerCapita(income, row.population),
+          armyPoints: Number(row.army_points),
+          categories: parseCategoryStats(row.category_stats)
+        };
+      }
     ),
     armies: groupSeries(
       armyRows,

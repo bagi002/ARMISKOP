@@ -3,11 +3,16 @@ import {
   buildCityFactory,
   investCityFactory,
   investCityInfrastructure,
-  renameSimulationCity
+  renameSimulationCity,
+  setSimulationCityAsCapital
 } from '../services/simulationCityActionService.js';
 import { getSimulationFactoriesRecord } from '../services/simulationFactoryService.js';
 import { getSimulationStateRecord } from '../services/simulationStateEconomyService.js';
-import { investStateFactories, investStateInfrastructure } from '../services/simulationStateActionService.js';
+import {
+  changeStateCapital,
+  investStateFactories,
+  investStateInfrastructure
+} from '../services/simulationStateActionService.js';
 import { WarError } from '../services/warErrors.js';
 
 function respond(handler, successStatus = 200) {
@@ -28,6 +33,7 @@ const getSimulationEconomy = respond(({ simulationId }) => getSimulationEconomyR
 const getSimulationFactories = respond(({ simulationId }) => getSimulationFactoriesRecord(simulationId));
 const getSimulationCity = respond(({ simulationId, cityId }) => getSimulationCityRecord(simulationId, cityId));
 const renameCity = respond(({ simulationId, cityId }, body) => renameSimulationCity(simulationId, cityId, body));
+const setCityAsCapital = respond(({ simulationId, cityId }) => setSimulationCityAsCapital(simulationId, cityId));
 const investInCityInfrastructure = respond(
   ({ simulationId, cityId }, body) => investCityInfrastructure(simulationId, cityId, body)
 );
@@ -40,6 +46,7 @@ const getSimulationStateEconomy = respond(({ simulationId, stateId }) => getSimu
 const investInStateInfrastructure = respond(
   ({ simulationId, stateId }, body) => investStateInfrastructure(simulationId, stateId, body)
 );
+const setStateCapital = respond(({ simulationId, stateId }, body) => changeStateCapital(simulationId, stateId, body));
 const investInStateFactories = respond(({ simulationId, stateId }, body) => investStateFactories(simulationId, stateId, body));
 
 export {
@@ -52,5 +59,7 @@ export {
   investInFactory,
   investInStateFactories,
   investInStateInfrastructure,
-  renameCity
+  renameCity,
+  setCityAsCapital,
+  setStateCapital
 };

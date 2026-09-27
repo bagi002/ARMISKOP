@@ -9,6 +9,7 @@ import {
 } from './simulationArmyStructureShared.js';
 import { resolveStackMergeSignature, upsertWeaponStackInGroup } from './simulationArmyStructureWriteHelpers.js';
 import { resolveDescendantGroupIds } from './simulationArmyStructureGroupTree.js';
+import { transferEngagementToHoldingUnits } from './simulationBattleEngagementConversionRepository.js';
 
 async function createChildUnitGroup(simulationId, armyId, parentGroupId, name) {
   const insertResult = await run(
@@ -71,8 +72,10 @@ async function convertUnitToHoldingGroup(simulationId, armyId, groupRow, payload
   await run('BEGIN TRANSACTION;');
 
   try {
+    const createdUnits = [];
     for (const unit of payload.units) {
       const unitGroupId = await createChildUnitGroup(simulationId, armyId, Number(groupRow.id), unit.name);
+      createdUnits.push({ id: unitGroupId, name: unit.name });
 
       for (const allocation of unit.stacks) {
         const stackSignature = resolveStackMergeSignature(stackRowsById.get(allocation.stackId));
@@ -96,6 +99,7 @@ async function convertUnitToHoldingGroup(simulationId, armyId, groupRow, payload
       `,
       [simulationId, armyId, groupRow.id]
     );
+    await transferEngagementToHoldingUnits(Number(groupRow.id), createdUnits);
 
     await run('COMMIT;');
   } catch (error) {

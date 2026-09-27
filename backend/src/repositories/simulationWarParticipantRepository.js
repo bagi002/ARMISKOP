@@ -1,6 +1,8 @@
 import { all, run } from '../config/database.js';
 import { conflictError, validationError } from '../services/warErrors.js';
 import { listWarParticipantRows } from './simulationWarSharedRepository.js';
+import { ensureNoNonAggressionConflict } from './simulationPeaceObligationRepository.js';
+import { ensureNoUnWarEntryBan } from './simulationUnMeasureEnforcementRepository.js';
 import { bumpWarVersion, loadActiveWarContext, withTransaction } from './simulationWarWriteHelpers.js';
 
 async function insertWarParticipant({ simulationId, warId, stateRow, side, simulation }) {
@@ -63,6 +65,12 @@ async function addWarParticipants(simulationId, warId, payload) {
         .map((participant) => Number(participant.state_id))
     );
 
+    const opposingStateIds = participantRows
+      .filter((participant) => participant.status === 'active' && participant.side !== payload.side)
+      .map((participant) => participant.state_id);
+    await ensureNoNonAggressionConflict(simulationId, payload.participantIds, opposingStateIds, 'Ulazak u rat protiv ove strane');
+    await ensureNoUnWarEntryBan(simulationId, warId, payload.participantIds);
+
     for (const stateId of payload.participantIds) {
       if (activeStateIds.has(stateId)) {
         throw conflictError(
@@ -97,4 +105,4 @@ async function updateWarDetails(simulationId, warId, payload) {
   });
 }
 
-export { addWarParticipants, updateWarDetails };
+export { addWarParticipants, insertWarParticipant, updateWarDetails };

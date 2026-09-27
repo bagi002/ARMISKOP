@@ -31,9 +31,28 @@ test('avionski ATK se deli bez dupliranja, a vazdusni DEF daje glatko umanjenje'
     createStack({ stackId: 3, category: 'aircraft', defense: 40, quantity: 1 })
   ];
 
-  const { airPoints } = resolveSideCombatPoints(attackerStacks, defenderStacks);
+  const { airPoints, aircraftAirShare, aircraftAirAttack, aircraftGroundAttack } = resolveSideCombatPoints(attackerStacks, defenderStacks);
 
-  assert.equal(airPoints, 20); // 100 AIR ATK / (1 + 4 * 100 / 100)
+  // Vazdusni ciljevi (1 avion) cine trecinu HELTH-a svih ciljeva (2 PVO + 1 avion).
+  assert.equal(aircraftAirShare, 0.33333333);
+  assert.ok(Math.abs(aircraftAirAttack + aircraftGroundAttack - 200) < 1e-6);
+  const expected = (aircraftAirAttack * aircraftAirAttack) / (aircraftAirAttack + 4 * 100);
+  assert.ok(Math.abs(airPoints - expected) < 1e-6);
+});
+
+test('jedan protivnicki helikopter ne odvlaci pola ATK aviona sa kopna', () => {
+  const attackerStacks = [createStack({ category: 'aircraft', attack: 100, quantity: 10 })];
+  const defenderStacks = [
+    createStack({ stackId: 2, category: 'tanks', defense: 10, health: 100, quantity: 19 }),
+    createStack({ stackId: 3, category: 'helicopters', defense: 10, health: 100, quantity: 1 })
+  ];
+
+  const points = resolveSideCombatPoints(attackerStacks, defenderStacks);
+  assert.equal(points.aircraftAirShare, 0.05);
+  assert.equal(points.aircraftGroundAttack, 950);
+
+  const onlyAir = resolveSideCombatPoints(attackerStacks, [createStack({ stackId: 3, category: 'aircraft', quantity: 2 })]);
+  assert.equal(onlyAir.aircraftAirShare, 1, 'protiv same avijacije ceo ATK aviona ide u vazduh');
 });
 
 test('ATK PVO ulazi u vazdusni fond samo kada protivnik ima avion ili helikopter', () => {

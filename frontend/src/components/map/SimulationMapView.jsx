@@ -7,6 +7,7 @@ import MapPoliticalLayer from './MapPoliticalLayer';
 import MapSvgFrame from './MapSvgFrame';
 import MapCityLayer from './MapCityLayer';
 import { buildCityMarkers } from '../../utils/cityEconomyUi';
+import { buildCityLabelObstacles } from '../../utils/mapLabelAvoidance.js';
 
 const LEGEND_STORAGE_KEY = 'armiskop.mapLegendVisible';
 const CITY_LABEL_ZOOM = 2;
@@ -43,6 +44,11 @@ function SimulationMapView({ record, title = '', onCitySelect = null }) {
   const stateById = useMemo(() => new Map(record.states.map((state) => [String(state.id), state])), [record.states]);
   const colorOf = (key) => stateById.get(String(key))?.color ?? '#6b7a74';
   const nameOf = (key) => stateById.get(String(key))?.name ?? '';
+  const showCityLabels = viewport.zoomRatio >= CITY_LABEL_ZOOM;
+  const labelObstacles = useMemo(
+    () => (areCitiesVisible ? buildCityLabelObstacles(cityMarkers, viewport.unitsPerPixel, showCityLabels) : null),
+    [areCitiesVisible, cityMarkers, viewport.unitsPerPixel, showCityLabels]
+  );
 
   return (
     <div className={`simulation-map-view ${isLegendVisible ? '' : 'legend-hidden'}`}>
@@ -99,12 +105,13 @@ function SimulationMapView({ record, title = '', onCitySelect = null }) {
             highlightKey={highlightKey}
             onHover={setHighlightKey}
             dimmed={highlightKey ? (owner) => owner !== highlightKey : null}
+            labelObstacles={labelObstacles}
           />
           {areCitiesVisible ? (
             <MapCityLayer
               markers={cityMarkers}
               unitsPerPixel={viewport.unitsPerPixel}
-              showLabels={viewport.zoomRatio >= CITY_LABEL_ZOOM}
+              showLabels={showCityLabels}
               onSelect={onCitySelect}
             />
           ) : null}

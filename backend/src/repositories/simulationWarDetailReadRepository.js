@@ -10,6 +10,7 @@ import {
 } from './simulationWarStatisticsRepository.js';
 import { resolveConfederationMembersById } from './simulationConfederationWarRepository.js';
 import { findUnEntityState } from './simulationBattleUnContingentRepository.js';
+import { findActiveUnWarMandate } from './simulationUnWarMandateRepository.js';
 import { findActiveCeasefire, listPeaceAgreements } from './simulationWarPeaceReadRepository.js';
 import {
   findSimulationTimeline,
@@ -36,7 +37,7 @@ function decorateBattlesWithLosses(battles, lossesByBattleId) {
   });
 }
 
-function buildSideSummary({ war, sideKey, casualtyStats, forces }) {
+function buildSideSummary({ war, sideKey, casualtyStats, forces, unMandate }) {
   const participants = war.participants.filter((participant) => participant.side === sideKey);
   const lossesByParticipantId = new Map(casualtyStats.byParticipant.map((entry) => [entry.participantId, entry]));
 
@@ -50,7 +51,8 @@ function buildSideSummary({ war, sideKey, casualtyStats, forces }) {
     })),
     activeParticipantCount: participants.filter((participant) => participant.status === 'active').length,
     losses: casualtyStats.bySide[sideKey],
-    unContingentLosses: casualtyStats.byUnContingent[sideKey]
+    unContingentLosses: casualtyStats.byUnContingent[sideKey],
+    unMandate: unMandate?.side === sideKey ? unMandate : null
   };
 }
 
@@ -82,9 +84,15 @@ async function findSimulationWarDetail(simulationId, warId) {
   const casualtyStats = summarizeWarCasualties(casualtyRows);
   const battles = decorateBattlesWithLosses(battleRows.map(normalizeBattleRow), casualtyStats.byBattle);
   const activeParticipants = war.participants.filter((participant) => participant.status === 'active');
+  const unMandate = war.status === 'active' ? await findActiveUnWarMandate(simulationId, warId) : null;
+  const unEntity = unMandate ? await findUnEntityState(simulationId) : null;
   const forces =
     war.status === 'active'
-      ? await listWarSideForces(simulationId, activeParticipants, await findUnEntityState(simulationId))
+      ? await listWarSideForces(
+          simulationId,
+          activeParticipants,
+          unEntity ? { ...unEntity, mandateSide: unMandate.side } : null
+        )
       : [];
 
   const netTerritoryForSideA = battles.reduce(
@@ -115,9 +123,10 @@ async function findSimulationWarDetail(simulationId, warId) {
       completedBattleCount: battles.filter((battle) => battle.status === 'completed').length
     },
     sides: {
-      A: buildSideSummary({ war, sideKey: 'A', casualtyStats, forces }),
-      B: buildSideSummary({ war, sideKey: 'B', casualtyStats, forces })
+      A: buildSideSummary({ war, sideKey: 'A', casualtyStats, forces, unMandate }),
+      B: buildSideSummary({ war, sideKey: 'B', casualtyStats, forces, unMandate })
     },
+    unMandate,
     battles,
     activeBattles: battles.filter((battle) => battle.status === 'active'),
     completedBattles: battles.filter((battle) => battle.status === 'completed'),

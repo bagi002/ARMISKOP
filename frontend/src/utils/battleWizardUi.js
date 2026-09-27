@@ -150,6 +150,16 @@ function validateForcesStep(draft, sides, forces) {
     return `Odbrambena strana: ${defenderError}`;
   }
 
+  const unForces = forces.filter((force) => force.isUnContingent);
+  const hasUnmandatedUnUnits = [[draft.attackerGroupIds, attackerForces], [draft.defenderGroupIds, defenderForces]].some(
+    ([groupIds, sideForces]) =>
+      !sideForces.some((force) => force.isUnContingent) && summarizeSelection(groupIds, unForces).unitCount > 0
+  );
+
+  if (hasUnmandatedUnUnits) {
+    return 'UN jedinice mogu ucestvovati samo na strani rata za koju postoji vazeci mandat UN rezolucije.';
+  }
+
   if (attackerSummary.unUnitCount > 0 && defenderSummary.unUnitCount > 0) {
     return 'UN jedinice u jednoj bitci mogu podrzati samo jednu stranu.';
   }

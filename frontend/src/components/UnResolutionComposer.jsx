@@ -5,14 +5,18 @@ import UnRuleList from './UnRuleList';
 import {
   buildResolutionRulesPayload,
   createDefaultResolutionDraft,
+  describeWarMandateDraft,
+  isRuleFreeResolutionType,
   setClauseValue,
   toggleClauseType,
   unClauseGroups
 } from '../utils/simulationUnUi';
+import { describeUnMeasureDraft, isUnMeasureType } from '../utils/simulationUnMeasureUi';
 
 function UnResolutionComposer({
   memberStates,
   resolutions,
+  mandateWarOptions = [],
   majorityThreshold,
   isBusy,
   onCreateResolution,
@@ -34,9 +38,13 @@ function UnResolutionComposer({
   );
   const supersedableResolutions = useMemo(
     () => resolutions.filter(
-      (resolution) => resolution.isEnforced && !pendingTransitionTargetIds.has(Number(resolution.id))
+      (resolution) =>
+        resolution.isEnforced &&
+        !pendingTransitionTargetIds.has(Number(resolution.id)) &&
+        (draft.resolutionType !== 'replacement' ||
+          (resolution.resolutionType !== 'war_mandate' && !isUnMeasureType(resolution.resolutionType)))
     ),
-    [pendingTransitionTargetIds, resolutions]
+    [draft.resolutionType, pendingTransitionTargetIds, resolutions]
   );
   const selectedTransitionTarget = supersedableResolutions.find(
     (resolution) => Number(resolution.id) === Number(
@@ -45,6 +53,8 @@ function UnResolutionComposer({
   );
   const isReplacement = draft.resolutionType === 'replacement';
   const isRepeal = draft.resolutionType === 'repeal';
+  const isWarMandate = draft.resolutionType === 'war_mandate';
+  const isRuleFree = isRuleFreeResolutionType(draft.resolutionType);
   const hasLimits = draft.clauses.limit.enabled.length > 0;
 
   const handleSubmit = async () => {
@@ -72,7 +82,8 @@ function UnResolutionComposer({
       <header className="un-block-head">
         <h3>Predlog rezolucije</h3>
         <p className="muted-text">
-          Predlog moze uvesti nove trajne mere, u celosti zameniti postojecu rezoluciju ili je jednokratno ukinuti.
+          Predlog moze uvesti nove trajne mere, u celosti zameniti postojecu rezoluciju, jednokratno je ukinuti, dati UN vojskama mandat u ratu
+          ili doneti meru sa parametrima (obaveza ulaska u rat, ekonomska pomoc, zabrana ulaska u rat, embargo na trgovinu oruzjem, finansijske sankcije).
           Predlagac automatski glasa ZA, a potrebno je {majorityThreshold} glasova ZA.
         </p>
       </header>
@@ -89,11 +100,12 @@ function UnResolutionComposer({
           draft={draft}
           memberStates={memberStates}
           supersedableResolutions={supersedableResolutions}
+          mandateWarOptions={mandateWarOptions}
           onDraftChange={setDraft}
         />
       </section>
 
-      {!isRepeal ? (
+      {!isRuleFree ? (
         <section className="un-composer-step">
           <header className="un-composer-step-head">
             <span>2</span>
@@ -124,7 +136,7 @@ function UnResolutionComposer({
 
       <section className="un-composer-step">
         <header className="un-composer-step-head">
-          <span>{isRepeal ? '2' : '3'}</span>
+          <span>{isRuleFree ? '2' : '3'}</span>
           <div>
             <h4>Pregled predloga</h4>
             <p className="muted-text">Provjeri sadrzaj prije slanja na glasanje.</p>
@@ -140,7 +152,11 @@ function UnResolutionComposer({
                 : `Izaberi rezoluciju na snazi koja ce biti ${isReplacement ? 'zamenjena' : 'ukinuta'} ako predlog bude usvojen.`}
             </p>
           ) : null}
-          {!isRepeal ? (
+          {isWarMandate ? <p className="muted-text">{describeWarMandateDraft(draft, mandateWarOptions)}</p> : null}
+          {isUnMeasureType(draft.resolutionType) ? (
+            <p className="muted-text">{describeUnMeasureDraft(draft, memberStates, mandateWarOptions)}</p>
+          ) : null}
+          {!isRuleFree ? (
             <UnRuleList rules={previewRules} emptyText="Dodaj bar jednu meru da bi rezolucija imala trajno dejstvo." />
           ) : null}
         </div>

@@ -9,6 +9,7 @@ import {
 } from './simulationUnSharedRepository.js';
 import { readUnBudgetTransfers, readUnImfInstallments, readUnImfLoans } from './simulationUnTreasuryReadRepository.js';
 import { readUnTreasuryBudget } from './simulationUnTreasuryRepository.js';
+import { listUnMandateWarOptions } from './simulationUnWarMandateRepository.js';
 
 function mapMemberState(memberRow) {
   return {
@@ -50,6 +51,7 @@ async function getSimulationUnSnapshot(simulationId) {
     resolutions: await readUnResolutions(simulationId, memberStateIds),
     complianceBoard,
     recentBudgetTransfers: await readUnBudgetTransfers(simulationId),
+    mandateWarOptions: await listUnMandateWarOptions(simulationId),
     imfLoans: await readUnImfLoans(simulationId),
     recentImfInstallments: await readUnImfInstallments(simulationId)
   };

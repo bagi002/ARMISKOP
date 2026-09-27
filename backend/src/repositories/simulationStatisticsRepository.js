@@ -58,6 +58,16 @@ async function recordTurnSnapshot(simulationId) {
   }
 }
 
+// Bruto prihod ostvaren obracunom poteza upisuje se u snimak tog (upravo zavrsenog) poteza.
+async function recordTurnIncome(simulationId, turnNumber, incomesByState) {
+  for (const [stateId, income] of incomesByState) {
+    await run(
+      'UPDATE simulation_state_turn_stats SET income = ? WHERE simulation_id = ? AND state_id = ? AND turn_number = ?;',
+      [income.grossIncome, simulationId, stateId, turnNumber]
+    );
+  }
+}
+
 // beforeTurn: vracaju se samo snimci poteza pre njega (zavrseni potezi).
 async function listStateTurnStats(simulationId, beforeTurn) {
   return all(
@@ -79,4 +89,4 @@ async function listArmyTurnStats(simulationId, beforeTurn) {
   );
 }
 
-export { findSimulationTurn, listArmyTurnStats, listStateTurnStats, recordTurnSnapshot };
+export { findSimulationTurn, listArmyTurnStats, listStateTurnStats, recordTurnIncome, recordTurnSnapshot };

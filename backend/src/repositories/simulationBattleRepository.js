@@ -12,12 +12,14 @@ import {
 import {
   ensureSingleUnContingentSide,
   ensureUnContingentMatchesBattleSide,
-  findUnEntityState
+  loadUnContingentContext,
+  resolveSideUnContingent
 } from './simulationBattleUnContingentRepository.js';
 import { listWarParticipantRows } from './simulationWarSharedRepository.js';
 import { resolveBattleMapPlacement } from './simulationBattleMapPlacementRepository.js';
 import { updateBattleMapPlacement } from './simulationMapRepository.js';
 import { ensureWarAllowsNewBattle } from './simulationWarCeasefireRepository.js';
+import { ensureNoNonAggressionConflict } from './simulationPeaceObligationRepository.js';
 import { bumpWarVersion, loadActiveBattleContext, loadActiveWarContext, withTransaction } from './simulationWarWriteHelpers.js';
 
 async function insertBattle(simulationId, warId, payload, leadingActors, territorialActors, simulation) {
@@ -112,25 +114,28 @@ async function createSimulationBattle(simulationId, warId, payload) {
       );
     }
 
+    await ensureNoNonAggressionConflict(
+      simulationId,
+      [attacker.state_id, territorialActors.attacker.stateId],
+      [defender.state_id, territorialActors.defender.stateId],
+      'Pokretanje bitke'
+    );
     await validateTerritoryReservations(simulationId, payload, territorialActors);
     const mapPlacement = await resolveBattleMapPlacement(simulationId, payload, territorialActors);
 
     const activeParticipantRows = participantRows.filter((participant) => participant.status === 'active');
-    const unEntity = await findUnEntityState(simulationId);
-    const attackerPlan = await resolveSideEngagementPlan({
+    const unContext = await loadUnContingentContext(simulationId, warId);
+    const buildSidePlan = async (sideLabel, leader, selectedGroupIds) => resolveSideEngagementPlan({
       simulationId,
-      sideLabel: 'Napadacka strana',
-      participantRows: activeParticipantRows.filter((participant) => participant.side === attacker.side),
-      selectedGroupIds: payload.attackerGroupIds,
-      unContingent: unEntity ? { ...unEntity, supportParticipant: attacker } : null
+      sideLabel,
+      participantRows: activeParticipantRows.filter((participant) => participant.side === leader.side),
+      selectedGroupIds,
+      unContingent: await resolveSideUnContingent({
+        simulationId, context: unContext, warSide: leader.side, supportParticipant: leader, selectedGroupIds, sideLabel
+      })
     });
-    const defenderPlan = await resolveSideEngagementPlan({
-      simulationId,
-      sideLabel: 'Odbrambena strana',
-      participantRows: activeParticipantRows.filter((participant) => participant.side === defender.side),
-      selectedGroupIds: payload.defenderGroupIds,
-      unContingent: unEntity ? { ...unEntity, supportParticipant: defender } : null
-    });
+    const attackerPlan = await buildSidePlan('Napadacka strana', attacker, payload.attackerGroupIds);
+    const defenderPlan = await buildSidePlan('Odbrambena strana', defender, payload.defenderGroupIds);
 
     ensureSingleUnContingentSide({
       attackerEngagements: attackerPlan.engagements,
@@ -161,16 +166,23 @@ async function addBattleReinforcements(simulationId, warId, battleId, payload) {
       payload.side === 'attacker' ? battleRow.attacker_participant_id : battleRow.defender_participant_id
     );
     const supportParticipant = participantRows.find((participant) => Number(participant.id) === leadingParticipantId);
-    const unEntity = await findUnEntityState(simulationId);
+    const sideLabel = payload.side === 'attacker' ? 'Napadacka strana' : 'Odbrambena strana';
 
     const plan = await resolveSideEngagementPlan({
       simulationId,
-      sideLabel: payload.side === 'attacker' ? 'Napadacka strana' : 'Odbrambena strana',
+      sideLabel,
       participantRows: participantRows.filter(
         (participant) => participant.status === 'active' && participant.side === targetWarSide
       ),
       selectedGroupIds: payload.groupIds,
-      unContingent: unEntity && supportParticipant ? { ...unEntity, supportParticipant } : null
+      unContingent: await resolveSideUnContingent({
+        simulationId,
+        context: await loadUnContingentContext(simulationId, warId),
+        warSide: targetWarSide,
+        supportParticipant,
+        selectedGroupIds: payload.groupIds,
+        sideLabel
+      })
     });
 
     await ensureUnContingentMatchesBattleSide(battleId, payload.side, plan.engagements);

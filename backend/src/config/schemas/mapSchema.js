@@ -32,7 +32,8 @@ async function ensureMapSchema(run, all) {
     ['map_anchor_y', 'REAL'],
     ['map_width_factor', 'REAL'],
     ['map_target_cells', 'TEXT'],
-    ['map_backline_cells', 'TEXT']
+    ['map_backline_cells', 'TEXT'],
+    ['allied_returns', 'TEXT']
   ]);
 }
 

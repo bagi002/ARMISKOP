@@ -36,7 +36,7 @@ test('prekid vatre blokira nove i zamrzava postojece bitke do isteka', async () 
     scope: 'ceasefire',
     ceasefireDurationMonths: 6,
     signatoryParticipantIds: [scenario.attackerParticipantId, scenario.defenderParticipantId],
-    clauses: [{ type: 'general', title: 'Linija razdvajanja', description: 'Snage ostaju na trenutnom frontu.' }]
+    clauses: [{ type: 'arms_limitation', participantId: scenario.defenderParticipantId, category: 'tanks', maxQuantity: 50, durationMonths: 6 }]
   });
 
   assert.equal(detail.war.status, 'active');

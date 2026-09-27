@@ -6,6 +6,8 @@ import {
 } from '../api/armyStructureApi';
 import { validateModernizeDraft, validateRetireDraft, validateTransferDraft } from '../utils/simulationArmyDetailsUi';
 import { resolveArmyBudgetOwner } from '../utils/armyBudgetOwnerUi';
+import { sellSimulationArmyWeaponStack } from '../api/armyWeaponSaleApi';
+import { validateSaleDraft } from '../utils/armyWeaponSaleUi';
 import { createHoldingDistributionAllocator, isAggregatedStack, resolveStackSplitPlan } from '../utils/holdingAggregatedStackActions';
 
 
@@ -120,7 +122,27 @@ function resolveArmyWeaponMutationHandlers({
     await refreshModernizationPresets?.();
   };
 
+  const submitSale = async (draft) => {
+    const validationError = validateSaleDraft(draft, retireStack);
+    if (validationError) {
+      setModalError(validationError);
+      return;
+    }
+
+    const sell = (stackId, quantity) => sellSimulationArmyWeaponStack(simulationId, armyId, stackId, { ...draft, buyerType: draft.mode, quantity });
+    const runner = isAggregatedStack(retireStack)
+      ? () => runAggregatedMutation(retireStack, Number(draft.quantity), (chunk) => sell(chunk.stackId, chunk.quantity))
+      : () => sell(retireStack.id, Number(draft.quantity));
+
+    await runArmyMutation(runner, { refreshSimulation: true });
+  };
+
   const submitRetire = async (draft) => {
+    if (draft.mode === 'third_party' || draft.mode === 'state') {
+      await submitSale(draft);
+      return;
+    }
+
     const validationError = validateRetireDraft(draft);
     if (validationError) {
       setModalError(validationError);

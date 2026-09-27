@@ -62,7 +62,10 @@ function SimulationFactoriesTable({ simulationId, factories, showState = true, e
               ) : null}
               <td className="factories-table-xp"><FactoryXpMeter factory={factory} compact /></td>
               <td className="numeric">{formatPopulation(factory.workers)} / {formatPopulation(factory.capacity)}</td>
-              <td className="numeric positive">{formatEur(factory.profit)}</td>
+              <td className="numeric positive" title={`Planirano ${formatEur(factory.plannedProfit)} pri punoj popunjenosti`}>
+                {formatEur(factory.profit)}
+                {factory.staffingPercent < 100 ? <span className="muted-text"> · {Math.round(factory.staffingPercent)}%</span> : null}
+              </td>
               <td className="numeric negative">-{formatXp(factory.xpDecay)}</td>
             </tr>
           ))}

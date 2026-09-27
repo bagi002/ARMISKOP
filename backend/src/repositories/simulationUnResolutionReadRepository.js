@@ -1,6 +1,7 @@
 import { all } from '../config/database.js';
 import { countNoVotes, countYesVotes, mapVotesByKey } from './simulationUnReadMappers.js';
 import { mapUnResolutionRulesByResolutionId } from './simulationUnResolutionRuleRepository.js';
+import { mapUnMeasuresByResolutionId } from './simulationUnMeasureRepository.js';
 
 function groupResolutionRules(rules) {
   return {
@@ -10,19 +11,42 @@ function groupResolutionRules(rules) {
   };
 }
 
-function resolveUnResolutionLifecycleState(resolutionRow, rules) {
+function resolveUnResolutionLifecycleState(resolutionRow, rules, measure = null) {
   const storedResolutionType = resolutionRow.resolution_type ?? 'policy';
-  const resolutionType = storedResolutionType === 'policy' && resolutionRow.replaces_resolution_id != null
-    ? 'replacement'
-    : storedResolutionType;
+  const isWarMandate = storedResolutionType === 'policy' && Boolean(resolutionRow.war_mandate_side);
+  const resolutionType = measure
+    ? measure.measureType
+    : isWarMandate
+      ? 'war_mandate'
+      : storedResolutionType === 'policy' && resolutionRow.replaces_resolution_id != null
+        ? 'replacement'
+        : storedResolutionType;
   const isRevoked = Number(resolutionRow.is_revoked ?? 0) === 1;
   const hasPermanentEffects = storedResolutionType === 'policy' && rules.length > 0;
+  const isMandateInForce = isWarMandate && resolutionRow.mandate_war_status === 'active';
+  const isMeasureInForce = Boolean(measure?.isInForce);
 
   return {
     resolutionType,
     isRevoked,
     hasPermanentEffects,
-    isEnforced: resolutionRow.status === 'adopted' && !isRevoked && hasPermanentEffects
+    isEnforced:
+      resolutionRow.status === 'adopted' && !isRevoked && (hasPermanentEffects || isMandateInForce || isMeasureInForce)
+  };
+}
+
+function mapWarMandate(row) {
+  if (!row.war_mandate_side) {
+    return null;
+  }
+
+  return {
+    warId: row.war_mandate_war_id === null ? null : Number(row.war_mandate_war_id),
+    warName: row.mandate_war_name ?? 'Obrisan rat',
+    warStatus: row.mandate_war_status ?? 'completed',
+    side: row.war_mandate_side,
+    sideName: (row.war_mandate_side === 'A' ? row.mandate_war_side_a_name : row.mandate_war_side_b_name)
+      ?? `Strana ${row.war_mandate_side}`
   };
 }
 
@@ -60,7 +84,13 @@ async function readUnResolutions(simulationId, activeMemberStateIds) {
         res.created_year,
         res.created_month,
         res.decided_year,
-        res.decided_month
+        res.decided_month,
+        res.war_mandate_war_id,
+        res.war_mandate_side,
+        mandate_war.name AS mandate_war_name,
+        mandate_war.status AS mandate_war_status,
+        mandate_war.side_a_name AS mandate_war_side_a_name,
+        mandate_war.side_b_name AS mandate_war_side_b_name
       FROM simulation_un_resolutions res
       INNER JOIN simulation_states proposer_state
         ON proposer_state.id = res.proposer_state_id
@@ -72,6 +102,8 @@ async function readUnResolutions(simulationId, activeMemberStateIds) {
         ON replaced_resolution.id = res.replaces_resolution_id
       LEFT JOIN simulation_un_resolutions revoking_resolution
         ON revoking_resolution.id = res.revoked_by_resolution_id
+      LEFT JOIN simulation_wars mandate_war
+        ON mandate_war.id = res.war_mandate_war_id
       WHERE res.simulation_id = ?
       ORDER BY res.resolution_number DESC, res.id DESC;
     `,
@@ -95,14 +127,16 @@ async function readUnResolutions(simulationId, activeMemberStateIds) {
   );
   const votesByResolutionId = mapVotesByKey(resolutionVoteRows, 'resolution_id');
   const rulesByResolutionId = await mapUnResolutionRulesByResolutionId(simulationId);
+  const measuresByResolutionId = await mapUnMeasuresByResolutionId(simulationId);
 
   return resolutionRows.map((row) => {
     const votes = (votesByResolutionId.get(Number(row.id)) ?? []).filter((vote) =>
       activeMemberStateIds.has(Number(vote.voterStateId))
     );
     const rules = rulesByResolutionId.get(Number(row.id)) ?? [];
+    const measure = measuresByResolutionId.get(Number(row.id)) ?? null;
     const { resolutionType, isRevoked, hasPermanentEffects, isEnforced } =
-      resolveUnResolutionLifecycleState(row, rules);
+      resolveUnResolutionLifecycleState(row, rules, measure);
 
     return {
       id: Number(row.id),
@@ -142,6 +176,8 @@ async function readUnResolutions(simulationId, activeMemberStateIds) {
       targetStateId: row.target_state_id === null ? null : Number(row.target_state_id),
       targetStateName: row.target_state_name ?? null,
       targetStateIsConfederation: Number(row.target_state_is_confederation ?? 0) === 1,
+      warMandate: mapWarMandate(row),
+      measure,
       rules,
       ruleGroups: groupResolutionRules(rules),
       createdYear: row.created_year === null ? null : Number(row.created_year),

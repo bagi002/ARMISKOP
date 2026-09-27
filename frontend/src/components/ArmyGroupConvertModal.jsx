@@ -99,6 +99,9 @@ function ArmyGroupConvertModal({ isOpen, group, conversionContext, isSaving, err
                 Jedinica <strong>{groupDisplayName}</strong> postaje holding grupa. Njeno naoruzanje mora u celosti preci u nove
                 jedinice koje se formiraju ispod nje.
               </p>
+              <p className="muted-text">
+                Ako je jedinica angazovana u bitci, borbu u toj bitci nastavljaju sve nove jedinice ovog holdinga.
+              </p>
 
               <ArmyGroupConvertUnitsEditor
                 units={units}

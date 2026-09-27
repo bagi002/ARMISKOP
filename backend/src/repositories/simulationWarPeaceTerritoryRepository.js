@@ -1,7 +1,11 @@
 import { run } from '../config/database.js';
+import { transferSelectionMessages, validateTransferSelection } from '../../../shared/map/index.js';
 import { conflictError, validationError } from '../services/warErrors.js';
+import { createMapDomain, toCells } from '../models/simulationMapModel.js';
 import { resolveTerritorialActor } from './simulationBattleTerritorialActor.js';
+import { listReservedBattleLocals } from './simulationBattleMapPlacementRepository.js';
 import { transferMapTerritory } from './simulationMapMutationRepository.js';
+import { findSimulationMap, saveMapOwnership } from './simulationMapRepository.js';
 import { resolveConfederationMembersById } from './simulationConfederationWarRepository.js';
 import {
   insertPeaceClause,
@@ -52,13 +56,43 @@ async function resolveClauseTerritorialActors(context, clause) {
   return { fromParticipant, toParticipant, fromState, toState };
 }
 
+// Nacin "celije na mapi" (REQ-SW-135): tacno izabrane celije, iznos = celije x velicina celije.
+async function prepareSelectedCells(context, clause, movement) {
+  const map = await findSimulationMap(context.simulationId);
+  if (!map) throw validationError('Simulacija nema mapu za izbor celija.', 'peace_map_missing');
+  const domain = createMapDomain(map);
+  const locals = clause.mapCells.map((cell) => domain.localByCell.get(Number(cell)));
+  const error = validateTransferSelection({
+    domain,
+    holders: map.holders,
+    fromStateId: movement.fromStateId,
+    toStateId: movement.toStateId,
+    locals,
+    reserved: await listReservedBattleLocals(context.simulationId, domain)
+  });
+  if (error) throw validationError(transferSelectionMessages[error], `peace_cells_${error}`);
+  return { map, domain, locals, amount: locals.length * map.cellKm2 };
+}
+
+async function moveSelectedCells(selection, toStateId) {
+  selection.locals.forEach((local) => {
+    selection.map.holders[local] = toStateId;
+    selection.map.officials[local] = toStateId;
+  });
+  await saveMapOwnership(selection.map);
+  return toCells(selection.domain, selection.locals);
+}
+
+async function moveKm2(movement) {
+  await run('UPDATE simulation_states SET territories = territories - ? WHERE id = ?;', [movement.amount, movement.fromStateId]);
+  await run('UPDATE simulation_states SET territories = territories + ? WHERE id = ?;', [movement.amount, movement.toStateId]);
+}
+
 async function applyTerritoryTransferClause(context, clause, sequenceNumber) {
   const actors = await resolveClauseTerritorialActors(context, clause);
-  const movement = {
-    fromStateId: actors.fromState.stateId,
-    toStateId: actors.toState.stateId,
-    amount: clause.amountKm2
-  };
+  const movement = { fromStateId: actors.fromState.stateId, toStateId: actors.toState.stateId, amount: clause.amountKm2 };
+  const selection = clause.mapCells?.length ? await prepareSelectedCells(context, clause, movement) : null;
+  if (selection) movement.amount = selection.amount;
   const stateRowsById = await loadStateRows(context.simulationId, [movement.fromStateId, movement.toStateId]);
 
   if (stateRowsById.size !== 2) {
@@ -75,19 +109,22 @@ async function applyTerritoryTransferClause(context, clause, sequenceNumber) {
     toParticipantId: Number(actors.toParticipant.id),
     fromStateName: actors.fromParticipant.state_name_snapshot,
     toStateName: actors.toParticipant.state_name_snapshot,
-    amount: clause.amountKm2
+    amount: movement.amount,
+    mapCells: selection ? clause.mapCells : null
   });
 
-  await run('UPDATE simulation_states SET territories = territories - ? WHERE id = ?;', [movement.amount, movement.fromStateId]);
-  await run('UPDATE simulation_states SET territories = territories + ? WHERE id = ?;', [movement.amount, movement.toStateId]);
-  await recordTerritoryMovement(context, clauseId, 1, 'direct', movement, stateRowsById);
-  await transferMapTerritory({
-    simulationId: context.simulationId,
-    fromStateId: movement.fromStateId,
-    toStateId: movement.toStateId,
-    anchor: clause.mapAnchor ?? null,
-    recognized: true
-  });
+  await moveKm2(movement);
+  const cells = selection
+    ? await moveSelectedCells(selection, movement.toStateId)
+    : await transferMapTerritory({
+      simulationId: context.simulationId,
+      fromStateId: movement.fromStateId,
+      toStateId: movement.toStateId,
+      anchor: clause.mapAnchor ?? null,
+      recognized: true,
+      exactKm2: movement.amount
+    });
+  await recordTerritoryMovement(context, clauseId, 1, 'direct', movement, stateRowsById, cells);
 }
 
 async function applyTerritoryRestorationClause(context, sequenceNumber) {
@@ -106,16 +143,16 @@ async function applyTerritoryRestorationClause(context, sequenceNumber) {
   });
 
   for (const [index, movement] of plan.entries()) {
-    await run('UPDATE simulation_states SET territories = territories - ? WHERE id = ?;', [movement.amount, movement.fromStateId]);
-    await run('UPDATE simulation_states SET territories = territories + ? WHERE id = ?;', [movement.amount, movement.toStateId]);
-    await recordTerritoryMovement(context, clauseId, index + 1, 'restoration', movement, stateRowsById);
-    await transferMapTerritory({
+    await moveKm2(movement);
+    const cells = await transferMapTerritory({
       simulationId: context.simulationId,
       fromStateId: movement.fromStateId,
       toStateId: movement.toStateId,
       preferWarChanges: true,
-      recognized: true
+      recognized: true,
+      exactKm2: movement.amount
     });
+    await recordTerritoryMovement(context, clauseId, index + 1, 'restoration', movement, stateRowsById, cells);
   }
 }
 

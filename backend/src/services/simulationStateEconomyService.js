@@ -1,9 +1,10 @@
-import { MAX_INFRASTRUCTURE_POINTS_PER_ACTION } from '../../../shared/economy/index.js';
+import { MAX_INFRASTRUCTURE_POINTS_PER_ACTION, resolveGdpPerCapita } from '../../../shared/economy/index.js';
 import { combatCategories } from '../combat/combatCategories.js';
 import { armyCategoryLabelByValue } from '../models/armyWeaponStackModel.js';
 import { listStateArmies } from '../repositories/simulationStateArmyRepository.js';
 import { flattenCityFactories, presentFactoryLimits } from '../models/simulationCityModel.js';
 import { findEconomyState } from '../repositories/simulationEconomyReadRepository.js';
+import { loadStateTurnIncomes } from '../repositories/simulationStateIncomeRepository.js';
 import { listPresentedCities, loadEconomySimulation, summarizeState, withoutFactories } from './simulationEconomyService.js';
 import { notFoundError } from './warErrors.js';
 import { parsePositiveInteger } from './simulationEconomyValidation.js';
@@ -34,8 +35,10 @@ async function buildStateRecord(simulation, state) {
   const armyOwnerIds = [state.id, ...state.members.map((member) => member.id)];
   const armies = await listStateArmies(simulation.id, armyOwnerIds);
   const factories = flattenCityFactories(presentedCities);
-  const cities = presentedCities.map((city) => ({ ...withoutFactories(city), lastChange: city.lastBirths - city.lastDeaths }));
+  const cities = presentedCities.map(withoutFactories);
   const summary = summarizeState({}, presentedCities);
+  const incomeEntry = (await loadStateTurnIncomes(simulation.id)).incomes.get(state.id) ?? null;
+  const turnIncome = incomeEntry?.grossIncome ?? null;
   return {
     simulation,
     state: {
@@ -44,6 +47,14 @@ async function buildStateRecord(simulation, state) {
       cityCount: cities.length,
       decliningFactoryCount: factories.filter((factory) => factory.dropsNextTurn).length,
       lastChange: cities.reduce((sum, city) => sum + city.lastChange, 0),
+      turnIncome,
+      turnIncomeBreakdown: incomeEntry ? {
+        territoryIncome: incomeEntry.territoryIncome,
+        taxIncome: incomeEntry.taxIncome,
+        factoryIncome: incomeEntry.factoryIncome,
+        confederationIncome: incomeEntry.confederationIncome
+      } : null,
+      gdpPerCapita: resolveGdpPerCapita(turnIncome, summary.population),
       canManage: !state.isConfederation && !state.isUnEntity
     },
     limits: { maxInfrastructurePointsPerAction: MAX_INFRASTRUCTURE_POINTS_PER_ACTION, ...presentFactoryLimits() },
