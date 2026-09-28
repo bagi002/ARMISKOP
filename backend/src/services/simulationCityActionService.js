@@ -18,6 +18,7 @@ import {
   setStateCapitalCity,
   updateCityInfrastructure,
   updateCityName,
+  updateFactoryName,
   updateFactoryXp
 } from '../repositories/simulationCityRepository.js';
 import { ensureCityCanBeCapital } from '../repositories/simulationStateCapitalRepository.js';
@@ -27,6 +28,7 @@ import { conflictError, notFoundError } from './warErrors.js';
 import {
   normalizeCityName,
   normalizeFactoryName,
+  normalizeFactoryRename,
   normalizeFactoryXpPoints,
   normalizeInfrastructurePoints,
   parsePositiveInteger
@@ -103,4 +105,22 @@ async function investCityFactory(simulationId, cityId, factoryId, payload) {
   });
 }
 
-export { buildCityFactory, investCityFactory, investCityInfrastructure, renameSimulationCity, setSimulationCityAsCapital };
+async function renameCityFactory(simulationId, cityId, factoryId, payload) {
+  const name = normalizeFactoryRename(payload);
+  return runCityAction(simulationId, cityId, async (simulation, city) => {
+    const factory = await loadFactoryOrThrow(city, factoryId);
+    if (isNameTaken(name, await listSimulationFactoryNames(simulation.id, factory.id))) {
+      throw conflictError(`Fabrika sa imenom "${name}" vec postoji u simulaciji.`, 'factory_name_taken');
+    }
+    await updateFactoryName(factory.id, name);
+  });
+}
+
+export {
+  buildCityFactory,
+  investCityFactory,
+  investCityInfrastructure,
+  renameCityFactory,
+  renameSimulationCity,
+  setSimulationCityAsCapital
+};

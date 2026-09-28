@@ -43,9 +43,16 @@ function normalizeFactoryName(payload, fallbackName) {
   return name || fallbackName;
 }
 
+function normalizeFactoryRename(payload) {
+  const name = normalizeFactoryName(ensureObjectPayload(payload), '');
+  if (name === '') throw validationError('Ime fabrike je obavezno.', 'factory_name_required');
+  return name;
+}
+
 export {
   normalizeCityName,
   normalizeFactoryName,
+  normalizeFactoryRename,
   normalizeFactoryXpPoints,
   normalizeInfrastructurePoints,
   parsePositiveInteger

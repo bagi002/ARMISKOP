@@ -4389,4 +4389,53 @@ ArmyWeaponRetireModal --> ArmyWeaponSaleFields
 ArmyWeaponRetireModal --> ArmyWeaponSaleUi
 ArmyWeaponSaleUi --> WeaponSalePolicy
 
+' ===== Arhiva UN rezolucija po statusu (REQ-SW-154) =====
+class UnResolutionArchiveUi {
+  ARCHIVE_GROUPS: enforced | completed | revoked | rejected
+  ARCHIVE_SORT_OPTIONS
+  +resolveArchiveGroup(resolution) / countArchiveGroups()
+  +filterArchiveResolutions(resolutions, {group, query, type, sort})
+  +groupArchiveResolutions() / listArchiveTypeOptions() / resolveResolutionTypeLabel()
+}
+class UnResolutionArchive {
+  -filters {group, query, type, sort}
+}
+class UnResolutionArchiveToolbar
+class UnResolutionArchiveCard
+UnResolutionsTab --> UnResolutionArchive
+UnResolutionArchive --> UnResolutionArchiveToolbar
+UnResolutionArchive --> UnResolutionArchiveCard
+UnResolutionArchive --> UnResolutionArchiveUi
+UnResolutionArchiveCard --> UnResolutionSummary
+UnResolutionArchiveUi --> SimulationUnMeasureUi : nazivi vrsta mera
+
+' ===== Preimenovanje fabrike i panel fabrika (REQ-SW-155) =====
+class SimulationCityActionServiceFactoryRename <<service>> {
+  +renameCityFactory(simulationId, cityId, factoryId, payload)
+}
+class SimulationCityRepositoryFactoryNames <<repository>> {
+  +listSimulationFactoryNames(simulationId, exceptFactoryId)
+  +updateFactoryName(factoryId, name)
+}
+class CityFactoryPanelUi {
+  +resolveFactoryStatus(factory) / summarizeCityFactories(city)
+}
+class CityFactoriesPanel <<redosled izgradnje, bez sortiranja>>
+class CityFactoriesSummary
+class CityFactoryRow {
+  -isExpanded
+}
+class CityFactoryBuildRow
+class FactoryNameEditor {
+  -draftName
+}
+SimulationCityActionServiceFactoryRename --> SimulationCityRepositoryFactoryNames
+SimulationCityActionServiceFactoryRename ..> SimulationEconomyValidation : normalizeFactoryRename
+CityFactoriesPanel --> CityFactoriesSummary
+CityFactoriesPanel --> CityFactoryRow
+CityFactoriesPanel --> CityFactoryBuildRow
+CityFactoriesPanel --> CityFactoryPanelUi
+CityFactoryRow --> FactoryNameEditor
+CityFactoryRow --> CityFactoryPanelUi
+
 @enduml

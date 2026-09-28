@@ -1521,4 +1521,25 @@ else Druga drzava
 end
 Backend --> Router: Osvezena vojska; Router osvezava budzete simulacije
 
+== Arhiva UN rezolucija po statusu (REQ-SW-154) ==
+User -> Router: UN -> Rezolucije -> Arhiva
+Router -> Router: Odlucene rezolucije iz UN snapshot-a -> grupa (Na snazi / Zavrsene / Zamenjene i ukinute / Odbijene) + broj po grupi
+User -> Router: Tab grupe, pretraga, vrsta, redosled
+Router -> Router: Filtriranje i sortiranje bez poziva backend-a; u prikazu Sve odeljci po grupi
+User -> Router: Prosirenje kartice -> kompletan sadrzaj, veze i glasovi
+
+== Preimenovanje fabrike i panel fabrika (REQ-SW-155) ==
+User -> Router: Stranica grada -> panel Fabrike (traka sazetka, lista fabrika u stalnom redosledu izgradnje)
+User -> Router: Strelica na kraju reda -> detalji i proizvoljno ulaganje (red ostaje na istom mestu)
+User -> Router: ✎ pored imena -> novo ime -> Sacuvaj (Esc odustaje)
+Router -> Router: Lokalna provera: ime nije prazno i nije zauzeto u gradu
+Router -> Backend: PATCH /cities/:cityId/factories/:factoryId { name }
+Backend -> DB: Fabrika pripada gradu? Ime slobodno u simulaciji (osim sopstvenog)?
+alt Ime slobodno
+  Backend -> DB: UPDATE simulation_factories.name (bez promene budzeta, XP i nivoa)
+  Backend --> Router: Osvezen grad; kartica prikazuje novo ime
+else Zauzeto / prazno / tudja fabrika
+  Backend --> Router: 409 factory_name_taken / 400 factory_name_required / 404 factory_not_found
+end
+
 @enduml

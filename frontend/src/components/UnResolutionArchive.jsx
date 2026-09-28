@@ -1,22 +1,65 @@
-import UnResolutionSummary from './UnResolutionSummary';
+import { useMemo, useState } from 'react';
+import UnResolutionArchiveCard from './UnResolutionArchiveCard';
+import UnResolutionArchiveToolbar from './UnResolutionArchiveToolbar';
 import {
-  formatUnInGameDate,
-  resolveUnResolutionStatusLabel,
-  resolveUnResolutionStatusTone
-} from '../utils/simulationUnUi';
+  ARCHIVE_GROUPS,
+  countArchiveGroups,
+  filterArchiveResolutions,
+  groupArchiveResolutions,
+  listArchiveTypeOptions
+} from '../utils/unResolutionArchiveUi';
 
-function resolveDecisionDate(resolution) {
-  if (resolution.isRevoked) {
-    const label = resolution.revokedByResolutionType === 'replacement' ? 'Zamenjena od' : 'Van snage od';
-    return `${label}: ${formatUnInGameDate(resolution.revokedYear, resolution.revokedMonth)}`;
-  }
+const DEFAULT_FILTERS = Object.freeze({ group: 'all', query: '', type: '', sort: 'newest' });
 
-  return `Odluceno: ${formatUnInGameDate(resolution.decidedYear, resolution.decidedMonth)}`;
+function ArchiveCardList({ resolutions }) {
+  return (
+    <div className="un-disclosure-list">
+      {resolutions.map((resolution) => (
+        <UnResolutionArchiveCard key={resolution.id} resolution={resolution} />
+      ))}
+    </div>
+  );
+}
+
+function ArchiveGroupSection({ group }) {
+  return (
+    <section className={`un-archive-group group-${group.key}`}>
+      <header className="un-archive-group-head">
+        <h4>
+          {group.label} <span className="un-archive-tab-count">{group.resolutions.length}</span>
+        </h4>
+        <p className="muted-text">{group.hint}</p>
+      </header>
+      <ArchiveCardList resolutions={group.resolutions} />
+    </section>
+  );
 }
 
 function UnResolutionArchive({ resolutions }) {
+  const [filters, setFilters] = useState(DEFAULT_FILTERS);
+  const counts = useMemo(() => countArchiveGroups(resolutions), [resolutions]);
+  const typeOptions = useMemo(() => listArchiveTypeOptions(resolutions), [resolutions]);
+  const visible = useMemo(() => filterArchiveResolutions(resolutions, filters), [resolutions, filters]);
+  const activeGroup = ARCHIVE_GROUPS.find((group) => group.key === filters.group);
+  const isFiltered = filters.query.trim() !== '' || filters.type !== '' || filters.group !== 'all';
+  const updateFilters = (patch) => setFilters((current) => ({ ...current, ...patch }));
+
+  if (resolutions.length === 0) {
+    return (
+      <section className="un-block">
+        <header className="un-block-head">
+          <h3>Arhiva rezolucija</h3>
+        </header>
+        <div className="un-empty-state">
+          <strong>Arhiva je prazna</strong>
+          <p className="muted-text">Zavrsene rezolucije ce se pojaviti ovde.</p>
+        </div>
+      </section>
+    );
+  }
+
   return (
-    <section className="un-block">
+    <section className="un-block un-archive">
       <header className="un-block-head">
         <h3>Arhiva rezolucija</h3>
         <p className="muted-text">
@@ -25,41 +68,35 @@ function UnResolutionArchive({ resolutions }) {
         </p>
       </header>
 
-      {resolutions.length > 0 ? (
-        <div className="un-disclosure-list">
-          {resolutions.map((resolution) => (
-            <details
-              key={resolution.id}
-              className={`un-disclosure-card is-${resolveUnResolutionStatusTone(resolution)}`}
-            >
-              <summary>
-                <span className="un-disclosure-title">
-                  <strong>
-                    #{resolution.resolutionNumber} · {resolution.title}
-                  </strong>
-                  <small>{resolveDecisionDate(resolution)}</small>
-                </span>
-                <span className="un-disclosure-meta">
-                  <span className={`un-status ${resolveUnResolutionStatusTone(resolution)}`}>
-                    {resolveUnResolutionStatusLabel(resolution)}
-                  </span>
-                  <small>
-                    ZA {resolution.yesVotes} · PROTIV {resolution.noVotes}
-                  </small>
-                </span>
-              </summary>
+      <UnResolutionArchiveToolbar
+        filters={filters}
+        counts={counts}
+        total={resolutions.length}
+        typeOptions={typeOptions}
+        onChange={updateFilters}
+      />
 
-              <div className="un-disclosure-body">
-                <UnResolutionSummary resolution={resolution} />
-              </div>
-            </details>
+      {activeGroup ? <p className="un-archive-group-hint muted-text">{activeGroup.hint}</p> : null}
+
+      {visible.length === 0 ? (
+        <div className="un-empty-state">
+          <strong>Nema rezolucija za izabrane filtere</strong>
+          {isFiltered ? (
+            <p>
+              <button type="button" className="button ghost" onClick={() => setFilters(DEFAULT_FILTERS)}>
+                Prikazi celu arhivu
+              </button>
+            </p>
+          ) : null}
+        </div>
+      ) : filters.group === 'all' ? (
+        <div className="un-archive-groups">
+          {groupArchiveResolutions(visible).map((group) => (
+            <ArchiveGroupSection key={group.key} group={group} />
           ))}
         </div>
       ) : (
-        <div className="un-empty-state">
-          <strong>Arhiva je prazna</strong>
-          <p className="muted-text">Zavrsene rezolucije ce se pojaviti ovde.</p>
-        </div>
+        <ArchiveCardList resolutions={visible} />
       )}
     </section>
   );

@@ -59,6 +59,14 @@ async function investInCityFactory(simulationId, cityId, factoryId, points) {
   });
 }
 
+async function renameCityFactory(simulationId, cityId, factoryId, name) {
+  return requestWarApi(`/simulations/${simulationId}/cities/${cityId}/factories/${factoryId}`, {
+    method: 'PATCH',
+    body: { name },
+    fallbackMessage: 'Ime fabrike nije promenjeno.'
+  });
+}
+
 async function fetchSimulationFactories(simulationId) {
   return requestWarApi(`/simulations/${simulationId}/factories`, {
     fallbackMessage: 'Fabrike simulacije trenutno nisu dostupne.'
@@ -98,6 +106,7 @@ export {
   investInCityInfrastructure,
   investInStateFactories,
   investInStateInfrastructure,
+  renameCityFactory,
   renameSimulationCity,
   setSimulationCityAsCapital
 };

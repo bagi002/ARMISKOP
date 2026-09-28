@@ -1,79 +1,6 @@
-/* Kartice fabrika na stranici grada */
-.city-factory-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 0.8rem;
-}
-
-.city-factory-card {
-  display: grid;
-  gap: 0.6rem;
-  align-content: start;
-  padding: 0.85rem 1rem;
-  border: 1px solid var(--border);
-  border-top: 3px solid var(--success);
-  border-radius: 10px;
-  background: var(--bg-tertiary);
-}
-
-.city-factory-card.warn {
-  border-top-color: #d8b24a;
-}
-
-.city-factory-card.bad {
-  border-top-color: var(--danger);
-}
-
-.city-factory-card header {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 0.5rem;
-  font-size: 0.8rem;
-}
-
-.city-factory-card h3 {
-  margin: 0;
-  font-size: 1.02rem;
-  overflow-wrap: anywhere;
-}
-
-.city-factory-build-card {
-  border-style: dashed;
-  border-top: 1px dashed var(--border);
-  background: transparent;
-}
-
-.city-factory-build-card p {
-  margin: 0;
-}
-
-.city-factory-name-row {
-  display: flex;
-  gap: 0.4rem;
-}
-
-.city-factory-name-row input {
-  flex: 1;
-  min-width: 0;
-}
-
-.city-factory-build-card input[aria-invalid='true'],
+/* Zajednicki metri i objasnjenja ekonomije grada */
 .creation-city-row input[aria-invalid='true'] {
   border-color: var(--danger, #c0392b);
-}
-
-.city-factory-facts {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.6rem;
-  font-size: 0.85rem;
-}
-
-.city-factory-facts > div {
-  display: grid;
-  gap: 0.2rem;
-  align-content: start;
 }
 
 .city-meter {
@@ -101,33 +28,10 @@
   background: #6fa8dc;
 }
 
-.city-factory-warning {
-  margin: 0;
-  font-size: 0.85rem;
-  color: var(--danger);
-}
-
-.city-factory-next {
-  display: grid;
-  gap: 0.1rem;
-  justify-items: center;
-  padding: 0.45rem 0.5rem;
-}
-
-.city-factory-next small {
-  font-size: 0.72rem;
-  opacity: 0.85;
-}
-
-.city-factory-more summary,
 .city-rules summary {
   cursor: pointer;
   font-size: 0.85rem;
   color: var(--text-secondary);
-}
-
-.city-factory-more[open] summary {
-  margin-bottom: 0.5rem;
 }
 
 .city-rules p {

@@ -42,9 +42,13 @@ async function listSimulationCityNames(simulationId, exceptCityId = null) {
   return rows.filter((row) => Number(row.id) !== exceptCityId).map((row) => row.name);
 }
 
-async function listSimulationFactoryNames(simulationId) {
-  const rows = await all('SELECT name FROM simulation_factories WHERE simulation_id = ?;', [simulationId]);
-  return rows.map((row) => row.name);
+async function listSimulationFactoryNames(simulationId, exceptFactoryId = null) {
+  const rows = await all('SELECT id, name FROM simulation_factories WHERE simulation_id = ?;', [simulationId]);
+  return rows.filter((row) => Number(row.id) !== exceptFactoryId).map((row) => row.name);
+}
+
+async function updateFactoryName(factoryId, name) {
+  await run('UPDATE simulation_factories SET name = ? WHERE id = ?;', [name, factoryId]);
 }
 
 async function insertCity(simulationId, stateId, city) {
@@ -123,5 +127,6 @@ export {
   setStateCapitalCity,
   updateCityInfrastructure,
   updateCityName,
+  updateFactoryName,
   updateFactoryXp
 };

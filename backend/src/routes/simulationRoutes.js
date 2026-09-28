@@ -49,6 +49,7 @@ import {
   investInStateFactories,
   investInStateInfrastructure,
   renameCity,
+  renameFactory,
   setCityAsCapital,
   setStateCapital
 } from '../controllers/simulationEconomyController.js';
@@ -96,6 +97,7 @@ simulationRoutes.patch('/:simulationId/cities/:cityId', renameCity);
 simulationRoutes.post('/:simulationId/cities/:cityId/capital', setCityAsCapital);
 simulationRoutes.post('/:simulationId/cities/:cityId/infrastructure', investInCityInfrastructure);
 simulationRoutes.post('/:simulationId/cities/:cityId/factories', createCityFactory);
+simulationRoutes.patch('/:simulationId/cities/:cityId/factories/:factoryId', renameFactory);
 simulationRoutes.post('/:simulationId/cities/:cityId/factories/:factoryId/invest', investInFactory);
 simulationRoutes.get('/:simulationId/factories', getSimulationFactories);
 simulationRoutes.get('/:simulationId/statistics', getSimulationStatistics);

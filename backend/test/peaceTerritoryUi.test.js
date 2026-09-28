@@ -89,7 +89,7 @@ test('korekcija izborom celija salje celije umesto km2, a istorija skuplja celij
       { kind: 'occupation', decision: 'annex', mapCells: [2] }],
     clauses: [{ territoryMovements: [{ mapCells: [3, 4] }] }]
   });
-  assert.deepEqual(cells, { ally: [5], annex: [2], return: [1], transfer: [3, 4] });
+  assert.deepEqual(cells, { ally: [5], annex: [2], demilitarized: [], return: [1], transfer: [3, 4] });
 });
 
 test('cetka na mapi prebacuje celije zone izmedju vracanja, zadrzavanja i nerasporedjenog', () => {

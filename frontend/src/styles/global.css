@@ -33,6 +33,7 @@
 @import './simulation-un-lists.css';
 @import './simulation-un-workspace.css';
 @import './simulation-un-disclosure.css';
+@import './simulation-un-archive.css';
 @import './simulation-un-finance.css';
 @import './simulation-un-composer-steps.css';
 @import './simulation-wars.css';
@@ -69,5 +70,7 @@
 @import './simulation-economy-map.css';
 @import './simulation-city.css';
 @import './simulation-city-factories.css';
+@import './simulation-city-factories-panel.css';
+@import './simulation-city-factories-row.css';
 @import './simulation-factories.css';
 @import './simulation-statistics.css';

@@ -877,4 +877,16 @@ WeaponSaleRepoBlock --> WeaponSalePolicyBlock
 WeaponSaleRepoBlock --> UnMeasureEnforcementBlock : Embargo na trgovinu oruzjem
 WeaponSaleRepoBlock --> PeaceObligationRepoBlock : Ogranicenje naoruzanja kupca
 WeaponSaleRepoBlock --> DB : stekovi (uklanjanje / prenos u vojsku kupca) + budzeti
+
+' ===== Arhiva UN rezolucija po statusu (REQ-SW-154) =====
+component "UN Resolution Archive\n(tabovi Sve / Na snazi / Zavrsene / Zamenjene i ukinute / Odbijene,\npretraga, vrsta, redosled, odeljci po grupi, kartice u boji grupe)" as UnResolutionArchiveBlock
+UnMeasureComposerBlock ..> UnResolutionArchiveBlock : isti UN snapshot (resolutions)
+UnResolutionArchiveBlock --> UnMeasureCatalogBlock : nazivi vrsta mera
+
+' ===== Preimenovanje fabrike i panel fabrika (REQ-SW-155) =====
+component "City Factories Panel\n(traka sazetka, lista - red po fabrici u redosledu izgradnje,\nprosirenje za detalje i ulaganje, uredjivanje imena u mestu, red za novu fabriku)" as CityFactoriesPanelBlock
+component "City Factory Rename\n(PATCH /cities/:cityId/factories/:factoryId;\nobavezno i jedinstveno ime, bez troska)" as CityFactoryRenameBlock
+CityFactoriesPanelBlock --> Routes : PATCH ime fabrike
+Routes --> CityFactoryRenameBlock
+CityFactoryRenameBlock --> DB : simulation_factories.name
 @enduml

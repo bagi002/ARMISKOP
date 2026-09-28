@@ -3,6 +3,7 @@ import {
   buildCityFactory,
   investCityFactory,
   investCityInfrastructure,
+  renameCityFactory,
   renameSimulationCity,
   setSimulationCityAsCapital
 } from '../services/simulationCityActionService.js';
@@ -41,6 +42,9 @@ const createCityFactory = respond(({ simulationId, cityId }, body) => buildCityF
 const investInFactory = respond(
   ({ simulationId, cityId, factoryId }, body) => investCityFactory(simulationId, cityId, factoryId, body)
 );
+const renameFactory = respond(
+  ({ simulationId, cityId, factoryId }, body) => renameCityFactory(simulationId, cityId, factoryId, body)
+);
 
 const getSimulationStateEconomy = respond(({ simulationId, stateId }) => getSimulationStateRecord(simulationId, stateId));
 const investInStateInfrastructure = respond(
@@ -60,6 +64,7 @@ export {
   investInStateFactories,
   investInStateInfrastructure,
   renameCity,
+  renameFactory,
   setCityAsCapital,
   setStateCapital
 };

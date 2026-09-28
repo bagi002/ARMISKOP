@@ -1,0 +1,171 @@
+.un-archive {
+  --archive-enforced: #6fcf97;
+  --archive-completed: #8fb6a2;
+  --archive-revoked: #9aa6a0;
+  --archive-rejected: #dca6a6;
+}
+
+.un-archive-toolbar {
+  display: grid;
+  gap: 0.6rem;
+  border: 1px solid rgba(86, 129, 105, 0.35);
+  border-radius: 0.7rem;
+  background: rgba(16, 24, 21, 0.45);
+  padding: 0.6rem;
+}
+
+.un-archive-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.un-archive-tab {
+  --tab-color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  border: 1px solid rgba(86, 129, 105, 0.4);
+  border-radius: 999px;
+  background: rgba(24, 35, 31, 0.6);
+  color: var(--text-secondary);
+  padding: 0.3rem 0.7rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.un-archive-tab.tab-enforced { --tab-color: var(--archive-enforced); }
+.un-archive-tab.tab-completed { --tab-color: var(--archive-completed); }
+.un-archive-tab.tab-revoked { --tab-color: var(--archive-revoked); }
+.un-archive-tab.tab-rejected { --tab-color: var(--archive-rejected); }
+.un-archive-tab.tab-all { --tab-color: var(--text-primary); }
+
+.un-archive-tab:hover:not(:disabled) {
+  border-color: var(--tab-color);
+  color: var(--text-primary);
+}
+
+.un-archive-tab.is-active {
+  border-color: var(--tab-color);
+  background: color-mix(in srgb, var(--tab-color) 18%, transparent);
+  color: var(--tab-color);
+}
+
+.un-archive-tab:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.un-archive-tab-count {
+  display: inline-flex;
+  justify-content: center;
+  min-width: 1.4rem;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.28);
+  padding: 0.05rem 0.4rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.un-archive-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(150px, 220px) minmax(150px, 220px);
+  gap: 0.5rem;
+}
+
+.un-archive-group-hint {
+  margin: 0;
+  font-size: 0.84rem;
+}
+
+.un-archive-groups {
+  display: grid;
+  gap: 1.1rem;
+}
+
+.un-archive-group {
+  --group-color: var(--text-secondary);
+  display: grid;
+  gap: 0.5rem;
+  border-left: 3px solid var(--group-color);
+  padding-left: 0.75rem;
+}
+
+.un-archive-group.group-enforced,
+.un-archive-card.group-enforced { --group-color: var(--archive-enforced); }
+.un-archive-group.group-completed,
+.un-archive-card.group-completed { --group-color: var(--archive-completed); }
+.un-archive-group.group-revoked,
+.un-archive-card.group-revoked { --group-color: var(--archive-revoked); }
+.un-archive-group.group-rejected,
+.un-archive-card.group-rejected { --group-color: var(--archive-rejected); }
+
+.un-archive-group-head h4 {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0;
+  color: var(--group-color);
+  font-size: 0.95rem;
+}
+
+.un-archive-group-head p {
+  margin: 0.15rem 0 0;
+  font-size: 0.8rem;
+}
+
+.un-archive-card {
+  border-left: 3px solid var(--group-color);
+}
+
+.un-archive-card-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.un-archive-number {
+  color: var(--group-color);
+  font-weight: 700;
+  font-size: 0.8rem;
+}
+
+.un-archive-link {
+  color: var(--text-secondary);
+  font-size: 0.72rem;
+  font-style: italic;
+}
+
+.un-archive-votes {
+  display: grid;
+  gap: 0.2rem;
+  justify-items: end;
+  min-width: 120px;
+}
+
+.un-archive-votes-track {
+  width: 100%;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(176, 97, 97, 0.45);
+  overflow: hidden;
+}
+
+.un-archive-votes-fill {
+  display: block;
+  height: 100%;
+  background: var(--success);
+}
+
+@media (max-width: 760px) {
+  .un-archive-controls {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .un-archive-votes {
+    justify-items: start;
+  }
+}

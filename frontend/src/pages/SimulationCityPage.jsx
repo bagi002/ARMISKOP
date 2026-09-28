@@ -3,6 +3,7 @@ import {
   buildCityFactory,
   investInCityFactory,
   investInCityInfrastructure,
+  renameCityFactory,
   renameSimulationCity,
   setSimulationCityAsCapital
 } from '../api/simulationEconomyApi';
@@ -84,6 +85,11 @@ function SimulationCityPage() {
               `invest-${factoryId}`,
               () => investInCityFactory(simulationId, cityId, factoryId, points),
               `${factoryName(factoryId)} je dobila ${formatXp(points)} (${formatEur(cost)}).`
+            )}
+            onRename={(factoryId, name) => runAction(
+              `rename-factory-${factoryId}`,
+              () => renameCityFactory(simulationId, cityId, factoryId, name),
+              `Fabrika "${factoryName(factoryId)}" je preimenovana u "${name}".`
             )}
           />
         </div>

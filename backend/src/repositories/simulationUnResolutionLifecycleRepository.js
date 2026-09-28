@@ -88,7 +88,7 @@ async function ensureResolutionCanBeSuperseded(
 
   if (resolutionRow.war_mandate_side || Number(resolutionRow.has_measure ?? 0) === 1) {
     if (transitionType !== 'repeal') {
-      throw new Error('Mandat UN vojske i mere sa parametrima mogu se samo ukinuti, ne i zameniti trajnim merama.');
+      throw new Error('Mandat UN vojske ili mera sa parametrima moze se samo ukinuti, ne i zameniti trajnim merama.');
     }
 
     await ensureNoOtherPendingTransition(simulationId, resolutionId, transitionResolutionId);

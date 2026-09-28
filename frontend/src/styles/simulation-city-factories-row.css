@@ -1,0 +1,144 @@
+/* Ime fabrike, detalji reda, izgradnja i uski ekrani */
+.city-factory-title {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.city-factory-title h3 {
+  margin: 0;
+  overflow: hidden;
+  font-size: 0.95rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.city-factory-icon-button {
+  flex: none;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-secondary);
+  padding: 0.15rem 0.4rem;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.city-factory-icon-button:hover,
+.city-factory-icon-button[aria-expanded='true'] {
+  border-color: var(--border);
+  color: var(--text-primary);
+}
+
+.city-factory-title .city-factory-icon-button {
+  opacity: 0;
+}
+
+.city-factory-row:hover .city-factory-title .city-factory-icon-button,
+.city-factory-title .city-factory-icon-button:focus-visible {
+  opacity: 1;
+}
+
+.city-factory-rename {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.city-factory-rename input[aria-invalid='true'],
+.city-factory-build-row input[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+
+.city-factory-rename-actions {
+  display: flex;
+  gap: 0.3rem;
+}
+
+.city-factory-rename .form-message,
+.city-factory-build-row .form-message {
+  margin: 0;
+}
+
+.city-factory-row-extra {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: 1rem;
+  padding: 0.3rem 0.8rem 0.8rem;
+}
+
+.city-factory-details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.4rem 1rem;
+  margin: 0;
+  font-size: 0.84rem;
+}
+
+.city-factory-details dt {
+  color: var(--text-secondary);
+  font-size: 0.74rem;
+}
+
+.city-factory-details dd {
+  margin: 0;
+}
+
+.city-factory-build-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 0.8rem;
+  border: 1px dashed var(--border);
+  border-radius: 8px;
+}
+
+.city-factory-build-label {
+  color: var(--success);
+  font-weight: 700;
+}
+
+.city-factory-build-row input {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+
+.city-factory-build-row .form-message {
+  flex-basis: 100%;
+}
+
+@media (max-width: 900px) {
+  .city-factory-list-head {
+    display: none;
+  }
+
+  .city-factory-row-main {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .city-factory-cell.name,
+  .city-factory-cell.level {
+    grid-column: 1 / -1;
+  }
+
+  .city-factory-cell[data-label]::before {
+    content: attr(data-label);
+    color: var(--text-secondary);
+    font-size: 0.7rem;
+    text-transform: uppercase;
+  }
+
+  .city-factory-cell.actions {
+    grid-column: 1 / -1;
+    justify-content: stretch;
+  }
+
+  .city-factory-level-up {
+    flex: 1;
+  }
+
+  .city-factory-row-extra {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

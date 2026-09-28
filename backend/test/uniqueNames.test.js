@@ -74,6 +74,30 @@ test('fabrike: jedinstvena imena u simulaciji i automatski predlog imena', async
   assert.equal(economy.findDuplicateName(names), null);
 });
 
+test('preimenovanje fabrike: jedinstveno ime u simulaciji, obavezno, bez troska', async () => {
+  const simulationId = await createEconomySimulation();
+  const { severId, cities } = await richCities(simulationId);
+  const [first, second] = cities;
+  const firstRecord = await cityActions.buildCityFactory(simulationId, first.id, { name: 'Celik' });
+  const secondRecord = await cityActions.buildCityFactory(simulationId, second.id, { name: 'Tekstil' });
+  const celikId = firstRecord.city.factories[0].id;
+  const tekstilId = secondRecord.city.factories[0].id;
+  const [budgetBefore] = await all('SELECT starting_budget FROM simulation_states WHERE id = ?;', [severId]);
+
+  const renamed = await cityActions.renameCityFactory(simulationId, first.id, celikId, { name: '  Novi kombinat ' });
+  assert.equal(renamed.city.factories[0].name, 'Novi kombinat');
+  await cityActions.renameCityFactory(simulationId, first.id, celikId, { name: 'novi KOMBINAT' });
+  await assert.rejects(
+    cityActions.renameCityFactory(simulationId, second.id, tekstilId, { name: 'Novi  kombinat' }),
+    { code: 'factory_name_taken' }
+  );
+  await assert.rejects(cityActions.renameCityFactory(simulationId, first.id, celikId, { name: '   ' }), { code: 'factory_name_required' });
+  await assert.rejects(cityActions.renameCityFactory(simulationId, second.id, celikId, { name: 'X' }), { code: 'factory_not_found' });
+
+  const [budgetAfter] = await all('SELECT starting_budget FROM simulation_states WHERE id = ?;', [severId]);
+  assert.equal(budgetAfter.starting_budget, budgetBefore.starting_budget);
+});
+
 test('dve vojske u simulaciji ne mogu imati isti naziv', async () => {
   const simulationId = await createEconomySimulation();
   const severId = await stateIdByName(simulationId, 'Sever');

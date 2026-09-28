@@ -443,6 +443,9 @@ Opsezi parametara pri rucnom kreiranju naoruzanja (cena nema nezavisan opseg):
   - tab "Rezolucije":
     - sekundarnu navigaciju "Glasanja / Novi predlog / Arhiva" sa brojem zapisa, pri cemu je istovremeno otvorena samo jedna radna celina
     - sazete redove otvorenih i zavrsenih rezolucija; mere, rezultat i glasacki listic prikazuju se tek kada se konkretna rezolucija prosiri
+    - arhivu (REQ-SW-154) sa tabovima Sve / Na snazi / Zavrsene / Zamenjene i ukinute / Odbijene i brojem zapisa,
+      pretragom (broj, naslov, predlagac, ciljna drzava), filterom po vrsti i redosledom; prikaz "Sve" deli rezultate
+      u odeljke po statusu, a kartice imaju boju grupe, vrstu, vezu sa drugom rezolucijom i traku glasova ZA/PROTIV
     - bira se nova rezolucija sa trajnim merama, potpuna zamena postojece rezolucije, jednokratna rezolucija o ukidanju
       ili "Mandat UN vojske u ratu" (REQ-SW-126): bira se aktivan rat i strana koju UN vojske smeju da podrze;
       novi usvojeni mandat za drugu stranu gasi raniji, a mandat se ukida rezolucijom o ukidanju
@@ -589,6 +592,12 @@ Mapa je samo vizualizacija: km2 drzava ostaju osnova za prihod, UN, rangiranja i
   - Sve placa drzava vlasnik grada; bez dovoljno budzeta akcija se odbija i nista se ne upisuje.
   - Kartica "Nova fabrika" unapred upisuje predlog imena iz skupa imena fabrika (vrsta + naziv, npr.
     "Celicana Iskra"); ime se moze promeniti, a dugme "Predlog" vraca predlog.
+  - Panel "Fabrike" (REQ-SW-155): traka sazetka (prosecan nivo, zaposleni, profit, gubitak XP, broj ugrozenih)
+    i lista u kojoj je svaka fabrika jedan red (ime, nivo i XP, radnici, profit, dugme "Nivo N · cena");
+    redosled je uvek redosled izgradnje, bez sortiranja. Ugrozene fabrike imaju obojenu ivicu i oznaku,
+    a strelica na kraju reda otvara detalje i proizvoljno ulaganje XP. Ikonica ✎ pored imena (pri prelasku misem)
+    preimenuje fabriku (Enter cuva, Esc odustaje), besplatno; ime je obavezno i jedinstveno u simulaciji.
+    Nova fabrika se gradi iz reda ispod liste.
 - Jedinstvena imena: u jednoj simulaciji dva grada, dve vojske (i UN vojske) ni dve fabrike ne mogu imati isto
   ime. Poredjenje ne razlikuje velika/mala slova ni visestruke razmake ("Novi Sad" = "novi  sad"). Korak
   "Gradovi" pri kreiranju oznacava ponovljena imena i ne pusta dalje; server vraca 409 za zauzeto ime grada,
@@ -715,6 +724,7 @@ Konkretan rezultat i backup status dokumentovani su u
 - `POST /api/simulations/:simulationId/cities/:cityId/infrastructure` - ulaganje `{ points }`
 - `POST /api/simulations/:simulationId/cities/:cityId/factories` - izgradnja fabrike `{ name? }` (bez imena:
   predlog iz skupa imena fabrika; `GET .../cities/:cityId` vraca `suggestedFactoryName`)
+- `PATCH /api/simulations/:simulationId/cities/:cityId/factories/:factoryId` - preimenovanje fabrike `{ name }` (409 `factory_name_taken`)
 - `POST /api/simulations/:simulationId/cities/:cityId/factories/:factoryId/invest` - ulaganje XP poena `{ points }` u fabriku
 - `POST /api/simulations/:simulationId/next-turn` - izvrsavanje sledeceg poteza (odobreni obracun bitaka, budzet,
   degradacija i datum); kada postoje bitke za obradu, telo mora sadrzati `battleRounds`:
