@@ -6,4 +6,10 @@ async function fetchSimulationStatistics(simulationId) {
   });
 }
 
-export { fetchSimulationStatistics };
+async function fetchIndustryStatistics(simulationId) {
+  return requestWarApi(`/simulations/${simulationId}/statistics/industry`, {
+    fallbackMessage: 'Statistika marketa i kompanija trenutno nije dostupna.'
+  });
+}
+
+export { fetchIndustryStatistics, fetchSimulationStatistics };

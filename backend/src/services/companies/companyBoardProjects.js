@@ -1,0 +1,94 @@
+import { CAPACITY_RULES } from '../../companies/companyConstants.js';
+import { resolveExperimentMetric } from '../../companies/agent/policyExperimentPolicy.js';
+import { resolveReferenceProduct } from '../../companies/productCostPolicy.js';
+import { applyTechGain, resolveResearchGain } from '../../companies/technologyPolicy.js';
+import { findCompany, recordLedger, updateCompany } from '../../repositories/simulationCompanyRepository.js';
+import { insertLine, insertProject, updateLine } from '../../repositories/simulationCompanyAssetRepository.js';
+import { insertAnnouncement } from '../../repositories/simulationCompanyMarketRepository.js';
+import { insertExperiment, setEstimate } from '../../repositories/simulationCompanyMemoryRepository.js';
+import { updateParameter } from '../../repositories/simulationCompanyParameterRepository.js';
+import { upsertCompetency } from '../../repositories/simulationCompanyProductRepository.js';
+import { resolveExperimentMetrics } from './companyExperimentMetrics.js';
+
+// Kapitalne i razvojne odluke agenta (REQ-SW-167): placaju se odmah, traju, najavljuju se javno.
+async function payFromCash(context, companyId, amount, entryType, note) {
+  const company = await findCompany(context.simulationId, companyId);
+  if (!company || company.cash + 1e-6 < amount) throw new Error('Firma nema dovoljno novca za ovu odluku.');
+  await recordLedger({ simulationId: context.simulationId, companyId, turn: context.timeline.turn, entryType, amount: -amount, note });
+}
+
+async function startLineInvestment(context, company, option) {
+  const turn = context.timeline.turn;
+  await payFromCash(context, company.id, option.investment, 'investment', `Prosirenje ${option.category}`);
+  const readyTurn = turn + CAPACITY_RULES.preparationTurns + 1;
+  const lineId = await insertLine({ simulationId: context.simulationId, companyId: company.id, category: option.category, capacityPoints: option.addPoints, state: 'building', investmentValue: option.investment, readyTurn, createdTurn: turn });
+  const categoryPoints = context.lines.filter((line) => line.companyId === company.id && line.category === option.category && line.state !== 'sold').reduce((sum, line) => sum + line.capacityPoints, 0);
+  if (option.addPoints >= categoryPoints * 0.1) {
+    await insertAnnouncement({ simulationId: context.simulationId, companyId: company.id, category: option.category, kind: 'expansion', expectedTurn: readyTurn, createdTurn: turn });
+  }
+  await setEstimate(company.id, `expect:line:${lineId}`, {
+    category: option.category, expectedUnitsPerTurn: option.addUnitsPerTurn, startTurn: readyTurn, horizonTurn: readyTurn + 8
+  }, turn);
+}
+
+async function startDevelopment(context, company, option) {
+  const turn = context.timeline.turn;
+  const base = context.productViews.find((product) => product.id === option.baseProductId);
+  await payFromCash(context, company.id, option.cost, 'development', `Razvoj (${option.projectType}) ${option.baseProductName}`);
+  const projectId = await insertProject({
+    simulationId: context.simulationId, companyId: company.id, projectType: option.projectType, category: option.category,
+    baseProductId: option.baseProductId, cost: option.cost, startTurn: turn, readyTurn: option.readyTurn,
+    details: { position: base?.position ?? 'standard', launchStrategy: option.projectType === 'economy' ? 'penetration' : 'neutral' }
+  });
+  if (option.projectType === 'family') {
+    await insertAnnouncement({ simulationId: context.simulationId, companyId: company.id, category: option.category, kind: 'family', position: base?.position ?? 'standard', expectedTurn: option.readyTurn, createdTurn: turn });
+  }
+  await setEstimate(company.id, `expect:project:${projectId}`, {
+    category: option.category, expectedUnitsPerTurn: Math.max(0.5, base?.forecast ?? 1), startTurn: option.readyTurn, horizonTurn: option.readyTurn + 8
+  }, turn);
+}
+
+// Preusmeravanje (REQ-SW-188): linije iz kategorija u zetvi prodaju se pre placanja ulaska, najvise koliko treba.
+async function sellPivotLines(context, company, option) {
+  for (const entry of option.salvageLines ?? []) {
+    await updateLine(entry.lineId, { state: 'sold' });
+    await recordLedger({ simulationId: context.simulationId, companyId: company.id, turn: context.timeline.turn, entryType: 'line_sale', amount: entry.salvage, referenceType: 'line', referenceId: entry.lineId, note: `Prodaja linije radi ulaska u ${option.category}` });
+  }
+}
+
+async function enterCategory(context, company, option) {
+  const turn = context.timeline.turn;
+  await sellPivotLines(context, company, option);
+  await payFromCash(context, company.id, option.cost, 'development', `Ulazak u kategoriju ${option.category}`);
+  await insertProject({
+    simulationId: context.simulationId, companyId: company.id, projectType: 'category', category: option.category,
+    linePoints: resolveReferenceProduct(option.category).modulePoints * CAPACITY_RULES.entryModuleShare, cost: option.cost,
+    startTurn: turn, readyTurn: turn + option.turns, details: { entryLevel: option.entryLevel, sourceCategory: option.sourceCategory }
+  });
+  await updateCompany(company.id, { lastCategoryEntryTurn: turn });
+  await insertAnnouncement({ simulationId: context.simulationId, companyId: company.id, category: option.category, kind: 'category', expectedTurn: turn + option.turns, createdTurn: turn });
+}
+
+async function allocateResearch(context, company, option) {
+  const turn = context.timeline.turn;
+  const competency = context.competencies.find((entry) => entry.companyId === company.id && entry.category === option.category);
+  if (!competency) throw new Error('Firma nema kompetenciju u ovoj kategoriji.');
+  await payFromCash(context, company.id, option.amount, 'research', `Bazno istrazivanje ${option.category}`);
+  const gain = resolveResearchGain(competency.techLevel, option.amount, resolveReferenceProduct(option.category).quarterCost);
+  const updated = applyTechGain(competency, gain, turn);
+  await upsertCompetency(company.id, updated);
+  competency.techLevel = updated.techLevel;
+  competency.gains = updated.gains;
+}
+
+async function startExperiment(context, company, option, value, reason) {
+  const turn = context.timeline.turn;
+  const metrics = await resolveExperimentMetrics(context, company);
+  await insertExperiment({
+    companyId: company.id, paramKey: option.paramKey, oldValue: option.currentValue, newValue: Number(value), hypothesis: String(reason ?? '').slice(0, 300),
+    baseline: resolveExperimentMetric(option.paramKey, metrics), baselineScore: metrics.goalScore, startTurn: turn, endTurn: turn + 4
+  });
+  await updateParameter(company.id, option.paramKey, { value: Number(value), source: 'experiment', reason: String(reason ?? 'Eksperiment politike').slice(0, 300), turn });
+}
+
+export { allocateResearch, enterCategory, startDevelopment, startExperiment, startLineInvestment };

@@ -58,7 +58,6 @@ test('angazovana jedinica zadrzava zivo naoruzanje i strukturu tokom bitke', asy
   const {
     convertSimulationArmyGroupTypeRecord,
     createSimulationArmyGroupRecord,
-    createSimulationArmyWeaponStackRecord,
     retireSimulationArmyWeaponStackRecord,
     updateSimulationArmyGroupRecord
   } = await import('../src/services/simulationArmyStructureService.js');
@@ -66,11 +65,12 @@ test('angazovana jedinica zadrzava zivo naoruzanje i strukturu tokom bitke', asy
   await retireSimulationArmyWeaponStackRecord(scenario.simulationId, scenario.attackerForce.armyId, lockedStack.id, {
     quantity: 1
   });
-  await createSimulationArmyWeaponStackRecord(scenario.simulationId, scenario.attackerForce.armyId, {
-    marketWeaponId: Number(marketWeapon.lastID),
-    quantity: 2,
-    groupId: scenario.attackerForce.groupId
-  });
+  // Predaja iz ugovora (REQ-SW-164) upisuje stack istim pomocnim servisom; direktna kupovina je uklonjena.
+  const { resolveStackMergeSignature, upsertWeaponStackInGroup } = await import('../src/repositories/simulationArmyStructureWriteHelpers.js');
+  await upsertWeaponStackInGroup(scenario.simulationId, scenario.attackerForce.armyId, scenario.attackerForce.groupId, resolveStackMergeSignature({
+    market_weapon_id: Number(marketWeapon.lastID), name: 'Tenk pojacanja', category: 'tanks', attack: 120, defense: 50, health: 110,
+    price: 1000, base_attack: 120, base_defense: 50, base_health: 110, purchase_year: 1950, purchase_month: 1, refit_months: 0, modernization_level: 0
+  }), 2);
   const restructuredArmy = await createSimulationArmyGroupRecord(
     scenario.simulationId,
     scenario.attackerForce.armyId,

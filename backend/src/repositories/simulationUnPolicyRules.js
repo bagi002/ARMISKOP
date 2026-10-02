@@ -67,15 +67,25 @@ function buildResolutionLimit(resolutionRow, rule, metrics) {
   };
 }
 
+// Pravilo vazi za clanicu ako je upuceno svim clanicama ili bas njoj (REQ-SW-204);
+// bez zadate clanice (stateId = null) uzimaju se sva pravila.
+function isRuleApplicableToState(rule, stateId) {
+  if (stateId === null || rule.kind === 'sanction' || rule.targetScope !== 'state') {
+    return true;
+  }
+
+  return Number(rule.targetStateId) === Number(stateId);
+}
+
 // Zbirno dejstvo svih vazecih rezolucija na jednu clanicu: mere koje vaze
-// odmah, obaveze (limiti) i sankcije koje se aktiviraju cim je bilo koji limit
-// te iste rezolucije prekrsen.
-function buildUnPolicyForMember(resolutionRows, rulesByResolutionId, metrics) {
+// odmah, obaveze (limiti) i sankcije koje se aktiviraju cim clanica prekrsi
+// bilo koji limit te iste rezolucije koji se na nju odnosi.
+function buildUnPolicyForMember(resolutionRows, rulesByResolutionId, metrics, stateId = null) {
   const policyDraft = createPolicyDraft();
   const limits = [];
 
   for (const resolutionRow of resolutionRows) {
-    const rules = rulesByResolutionId.get(Number(resolutionRow.id)) ?? [];
+    const rules = (rulesByResolutionId.get(Number(resolutionRow.id)) ?? []).filter((rule) => isRuleApplicableToState(rule, stateId));
     const resolutionLimits = [];
 
     for (const rule of rules) {
@@ -119,4 +129,4 @@ function buildUnPolicyForMember(resolutionRows, rulesByResolutionId, metrics) {
   };
 }
 
-export { buildUnPolicyForMember, createDefaultUnPolicy };
+export { buildUnPolicyForMember, createDefaultUnPolicy, isRuleApplicableToState };

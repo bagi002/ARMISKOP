@@ -2,8 +2,9 @@ function resolveSideName(war, side) {
   return side === 'A' ? war.sideAName : war.sideBName;
 }
 
-function UnWarMandateFields({ draft, mandateWarOptions, onDraftChange }) {
-  const selectedWar = mandateWarOptions.find((war) => Number(war.warId) === Number(draft.warMandateWarId)) ?? null;
+// Mandat UN vojske kao odredba rezolucije (REQ-SW-203).
+function UnWarMandateFields({ mandate, mandateWarOptions, onChange }) {
+  const selectedWar = mandateWarOptions.find((war) => Number(war.warId) === Number(mandate.warId)) ?? null;
   const activeMandate = selectedWar?.activeMandate ?? null;
 
   if (mandateWarOptions.length === 0) {
@@ -11,13 +12,10 @@ function UnWarMandateFields({ draft, mandateWarOptions, onDraftChange }) {
   }
 
   return (
-    <>
+    <div className="un-form-grid">
       <label>
         Rat
-        <select
-          value={draft.warMandateWarId}
-          onChange={(event) => onDraftChange({ ...draft, warMandateWarId: event.target.value, warMandateSide: '' })}
-        >
+        <select value={mandate.warId} onChange={(event) => onChange({ warId: event.target.value, side: '' })}>
           <option value="">Izaberi aktivan rat</option>
           {mandateWarOptions.map((war) => (
             <option key={war.warId} value={war.warId}>
@@ -30,10 +28,7 @@ function UnWarMandateFields({ draft, mandateWarOptions, onDraftChange }) {
       {selectedWar ? (
         <label>
           Strana koju UN vojske podrzavaju
-          <select
-            value={draft.warMandateSide}
-            onChange={(event) => onDraftChange({ ...draft, warMandateSide: event.target.value })}
-          >
+          <select value={mandate.side} onChange={(event) => onChange({ side: event.target.value })}>
             <option value="">Izaberi stranu</option>
             {['A', 'B'].map((side) => (
               <option key={side} value={side} disabled={activeMandate?.side === side}>
@@ -51,7 +46,7 @@ function UnWarMandateFields({ draft, mandateWarOptions, onDraftChange }) {
           {resolveSideName(selectedWar, activeMandate.side)}). Usvajanjem novog mandata on prestaje da vazi.
         </p>
       ) : null}
-    </>
+    </div>
   );
 }
 

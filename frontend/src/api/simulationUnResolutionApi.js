@@ -1,40 +1,34 @@
 import { requestUnApi } from './simulationUnApiClient';
-import { buildMeasurePayload, isUnMeasureType } from '../utils/simulationUnMeasureUi';
+import { buildMeasurePayload } from '../utils/simulationUnMeasureUi';
 
 function normalizeRulesPayload(rules) {
   return (rules ?? []).map((rule) => ({
     kind: rule.kind,
     type: rule.type,
     category: rule.category ?? null,
-    amount: rule.amount === null || rule.amount === undefined || rule.amount === '' ? null : Number(rule.amount)
+    amount: rule.amount === null || rule.amount === undefined || rule.amount === '' ? null : Number(rule.amount),
+    targetScope: rule.targetScope === 'state' ? 'state' : 'global',
+    targetStateId: rule.targetScope === 'state' ? Number(rule.targetStateId) : null
   }));
 }
 
+// Rezolucija: vrsta + rezolucije koje menja/ukida + odredbe (REQ-SW-203).
 export async function createSimulationUnResolution(simulationId, payload) {
+  const isRepeal = payload.resolutionKind === 'repeal';
+  const rules = isRepeal ? [] : normalizeRulesPayload(payload.rules);
+
   return requestUnApi(simulationId, '/resolutions', {
     body: {
       title: payload.title?.trim(),
       description: payload.description?.trim(),
       proposerStateId: Number(payload.proposerStateId),
-      resolutionType: payload.resolutionType ?? 'policy',
-      repealsResolutionId:
-        payload.resolutionType === 'repeal' && payload.repealsResolutionId
-          ? Number(payload.repealsResolutionId)
-          : null,
-      replacesResolutionId:
-        payload.resolutionType === 'replacement' && payload.replacesResolutionId
-          ? Number(payload.replacesResolutionId)
-          : null,
-      targetScope: payload.targetScope,
-      targetStateId:
-        payload.targetScope === 'state' && payload.targetStateId !== null && payload.targetStateId !== undefined
-          ? Number(payload.targetStateId)
-          : null,
-      warMandateWarId:
-        payload.resolutionType === 'war_mandate' && payload.warMandateWarId ? Number(payload.warMandateWarId) : null,
-      warMandateSide: payload.resolutionType === 'war_mandate' ? payload.warMandateSide || null : null,
-      measure: isUnMeasureType(payload.resolutionType) ? buildMeasurePayload(payload.resolutionType, payload.measure) : null,
-      rules: isUnMeasureType(payload.resolutionType) ? [] : normalizeRulesPayload(payload.rules)
+      resolutionKind: payload.resolutionKind ?? 'new',
+      supersedesResolutionIds: payload.resolutionKind === 'new' ? [] : (payload.supersedesResolutionIds ?? []).map(Number),
+      rules,
+      measures: isRepeal ? [] : (payload.measures ?? []).map(buildMeasurePayload),
+      warMandate: !isRepeal && payload.warMandate?.enabled
+        ? { warId: Number(payload.warMandate.warId), side: payload.warMandate.side }
+        : null
     },
     fallbackMessage: 'Doslo je do greske prilikom kreiranja UN rezolucije.'
   });

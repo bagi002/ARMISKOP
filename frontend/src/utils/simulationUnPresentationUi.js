@@ -78,7 +78,7 @@ function formatUnLimitLabel(limit) {
 
 function resolveUnResolutionStatusLabel(resolution) {
   if (resolution?.isRevoked) {
-    return resolution.revokedByResolutionType === 'replacement' ? 'Zamenjena' : 'Van snage';
+    return resolution.revokedByResolutionKind === 'amendment' ? 'Izmenjena' : 'Van snage';
   }
 
   if (resolution?.status === 'adopted') {

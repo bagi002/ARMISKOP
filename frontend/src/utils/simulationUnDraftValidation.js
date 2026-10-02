@@ -1,5 +1,5 @@
 import { unClauseGroups, unRuleTypeCatalog } from './simulationUnRuleCatalogUi';
-import { isUnMeasureType, validateMeasureDraft } from './simulationUnMeasureUi';
+import { validateMeasureDraft } from './simulationUnMeasureUi';
 
 function validateAmountValue(value, definition, label) {
   if (value === '' || value === null || value === undefined) {
@@ -70,47 +70,59 @@ function validateResolutionDraft(draft) {
     return 'Obrazlozenje rezolucije je obavezno.';
   }
 
-  if (draft.resolutionType === 'repeal') {
-    return draft.repealsResolutionId ? '' : 'Izaberi vazecu rezoluciju koja se ukida.';
+  if (draft.resolutionKind !== 'new' && draft.supersedesResolutionIds.length === 0) {
+    return draft.resolutionKind === 'repeal' ? 'Izaberi bar jednu rezoluciju koja se ukida.' : 'Izaberi bar jednu rezoluciju koja se menja.';
   }
 
-  if (isUnMeasureType(draft.resolutionType)) {
-    return validateMeasureDraft(draft.resolutionType, draft.measure);
+  if (draft.resolutionKind === 'repeal') {
+    return '';
   }
 
-  if (draft.resolutionType === 'war_mandate') {
-    if (!draft.warMandateWarId) {
-      return 'Izaberi aktivan rat za mandat UN vojske.';
-    }
+  return validateProvisions(draft);
+}
 
-    return draft.warMandateSide ? '' : 'Izaberi stranu rata koju UN vojske podrzavaju.';
+// Odredbe: trajna pravila, mere sa parametrima i mandat UN vojske; potrebna je bar jedna (REQ-SW-203).
+function validateProvisions(draft) {
+  for (const measure of draft.measures) {
+    const measureError = validateMeasureDraft(measure);
+    if (measureError) return measureError;
   }
 
-  if (draft.resolutionType === 'replacement' && !draft.replacesResolutionId) {
-    return 'Izaberi vazecu rezoluciju koja se menja.';
+  if (draft.warMandate.enabled) {
+    if (!draft.warMandate.warId) return 'Izaberi aktivan rat za mandat UN vojske.';
+    if (!draft.warMandate.side) return 'Izaberi stranu rata koju UN vojske podrzavaju.';
   }
 
-  if (draft.targetScope === 'state' && !draft.targetStateId) {
-    return 'Ciljna clanica je obavezna za rezoluciju usmerenu na jednu clanicu.';
+  const ruleError = validateRuleClauses(draft);
+  if (ruleError) return ruleError;
+
+  const ruleCount = unClauseGroups.reduce((sum, clauseGroup) => sum + draft.clauses[clauseGroup.kind].enabled.length, 0);
+  if (ruleCount + draft.measures.length + (draft.warMandate.enabled ? 1 : 0) === 0) {
+    return 'Rezolucija mora sadrzati bar jednu odredbu: trajno pravilo, meru ili mandat UN vojske.';
   }
 
-  let enabledClauseCount = 0;
+  return '';
+}
 
+function validateRuleTarget(kind, ruleType, target) {
+  if (kind === 'sanction' || target?.scope !== 'states' || target.stateIds.length > 0) {
+    return '';
+  }
+  return `${unRuleTypeCatalog[ruleType].label}: izaberi bar jednu clanicu na koju se pravilo odnosi.`;
+}
+
+function validateRuleClauses(draft) {
   for (const clauseGroup of unClauseGroups) {
     const clauseState = draft.clauses[clauseGroup.kind];
-    enabledClauseCount += clauseState.enabled.length;
 
     for (const ruleType of clauseState.enabled) {
-      const clauseError = validateClauseValue(ruleType, clauseState.values[ruleType]);
+      const clauseError = validateClauseValue(ruleType, clauseState.values[ruleType])
+        || validateRuleTarget(clauseGroup.kind, ruleType, clauseState.targets?.[ruleType]);
 
       if (clauseError) {
         return clauseError;
       }
     }
-  }
-
-  if (enabledClauseCount === 0) {
-    return 'Rezolucija mora sadrzati bar jednu meru.';
   }
 
   if (draft.clauses.sanction.enabled.length > 0 && draft.clauses.limit.enabled.length === 0) {

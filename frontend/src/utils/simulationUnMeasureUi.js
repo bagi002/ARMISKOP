@@ -22,31 +22,35 @@ const warEntryOutcomeLabels = {
 };
 
 function createEmptyMeasureDraft() {
-  return { warId: '', warSide: '', stateIds: [], amountPerState: '', installmentCount: 4 };
+  return { measureType: '', warId: '', warSide: '', stateIds: [], amountPerState: '', installmentCount: 4 };
 }
 
 function resolveMeasureOption(measureType) {
   return unMeasureTypeOptions.find((option) => option.value === measureType) ?? null;
 }
 
-function validateMeasureDraft(measureType, measure) {
-  if (!measure || measure.stateIds.length === 0) return 'Izaberi bar jednu clanicu na koju se mera odnosi.';
-  if (measure.stateIds.length > UN_MEASURE_LIMITS.maxStates) return `Mera moze obuhvatiti najvise ${UN_MEASURE_LIMITS.maxStates} clanica.`;
-  if (isUnWarMeasureType(measureType) && !measure.warId) return 'Izaberi aktivan rat na koji se mera odnosi.';
-  if (measureType === 'war_entry' && !measure.warSide) return 'Izaberi stranu na koju clanice ulaze u rat.';
+function validateMeasureDraft(measure) {
+  const { measureType } = measure;
+  const label = resolveMeasureOption(measureType)?.label ?? 'Mera';
+  if (measure.stateIds.length === 0) return `${label}: izaberi bar jednu clanicu na koju se mera odnosi.`;
+  if (measure.stateIds.length > UN_MEASURE_LIMITS.maxStates) return `${label}: najvise ${UN_MEASURE_LIMITS.maxStates} clanica.`;
+  if (isUnWarMeasureType(measureType) && !measure.warId) return `${label}: izaberi aktivan rat.`;
+  if (measureType === 'war_entry' && !measure.warSide) return `${label}: izaberi stranu na koju clanice ulaze u rat.`;
   if (measureType === 'economic_aid') {
     const amount = Number(measure.amountPerState);
-    if (!Number.isFinite(amount) || amount <= 0) return 'Iznos pomoci po drzavi mora biti pozitivan broj.';
+    if (!Number.isFinite(amount) || amount <= 0) return `${label}: iznos po drzavi mora biti pozitivan broj.`;
     const count = Number(measure.installmentCount);
     if (!Number.isInteger(count) || count < UN_MEASURE_LIMITS.minInstallments || count > UN_MEASURE_LIMITS.maxInstallments) {
-      return `Broj rata mora biti od ${UN_MEASURE_LIMITS.minInstallments} do ${UN_MEASURE_LIMITS.maxInstallments}.`;
+      return `${label}: broj rata mora biti od ${UN_MEASURE_LIMITS.minInstallments} do ${UN_MEASURE_LIMITS.maxInstallments}.`;
     }
   }
   return '';
 }
 
-function buildMeasurePayload(measureType, measure) {
+function buildMeasurePayload(measure) {
+  const { measureType } = measure;
   return {
+    measureType,
     stateIds: measure.stateIds.map(Number),
     warId: isUnWarMeasureType(measureType) ? Number(measure.warId) : null,
     warSide: measureType === 'war_entry' ? measure.warSide : null,
@@ -102,20 +106,18 @@ function describeUnMeasure(measure) {
   return progress ? `${core} ${progress}` : core;
 }
 
-function describeUnMeasureDraft(draft, memberStates, warOptions) {
-  const { measure, resolutionType } = draft;
+function describeUnMeasureDraft(measure, memberStates, warOptions) {
   const war = warOptions.find((option) => Number(option.warId) === Number(measure.warId));
   const stateNames = measure.stateIds
     .map((stateId) => memberStates.find((state) => Number(state.stateId) === Number(stateId))?.stateName)
     .filter(Boolean);
-  const core = describeMeasureCore(resolutionType, {
+  return describeMeasureCore(measure.measureType, {
     stateNames,
     warName: war?.warName ?? '?',
     sideName: measure.warSide ? `${measure.warSide} (${measure.warSide === 'A' ? war?.sideAName : war?.sideBName})` : '?',
     amountPerState: measure.amountPerState,
     installmentCount: measure.installmentCount
   });
-  return `${core} ${resolveMeasureOption(resolutionType)?.effect ?? ''}`;
 }
 
 export {

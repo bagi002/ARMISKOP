@@ -1,0 +1,117 @@
+.un-composer-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(16rem, 21rem);
+  gap: 1rem;
+  align-items: start;
+}
+
+.un-composer-main {
+  display: grid;
+  gap: 1rem;
+}
+
+@media (max-width: 980px) {
+  .un-composer-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.un-preview-panel {
+  position: sticky;
+  top: 1rem;
+  display: grid;
+  gap: 0.65rem;
+  border: 1px solid rgba(86, 129, 105, 0.45);
+  border-radius: 0.7rem;
+  background: rgba(20, 30, 26, 0.85);
+  padding: 0.8rem;
+}
+
+.un-preview-head {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.un-preview-head .un-tag {
+  width: fit-content;
+}
+
+.un-preview-note,
+.un-preview-line,
+.un-summary-line {
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+.un-preview-section {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.un-preview-section h5,
+.un-summary-heading {
+  margin: 0.2rem 0 0;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04rem;
+  color: var(--text-secondary);
+}
+
+.un-preview-status {
+  border-radius: 0.5rem;
+  padding: 0.45rem 0.6rem;
+  font-size: 0.84rem;
+}
+
+.un-preview-status.is-ready {
+  border: 1px solid rgba(112, 192, 143, 0.6);
+  background: rgba(62, 127, 88, 0.22);
+}
+
+.un-preview-status.is-blocked {
+  border: 1px solid rgba(201, 163, 90, 0.55);
+  background: rgba(201, 163, 90, 0.12);
+}
+
+.un-kind-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 0.5rem;
+}
+
+.un-kind-option,
+.un-supersede-item {
+  display: grid;
+  gap: 0.2rem;
+  text-align: left;
+  border: 1px solid rgba(86, 129, 105, 0.4);
+  border-radius: 0.55rem;
+  background: rgba(16, 24, 21, 0.5);
+  color: var(--text-primary);
+  padding: 0.55rem 0.7rem;
+  font: inherit;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.un-kind-option small,
+.un-supersede-item small {
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+}
+
+.un-kind-option:hover,
+.un-supersede-item:hover {
+  border-color: rgba(112, 192, 143, 0.6);
+}
+
+.un-kind-option.is-active,
+.un-supersede-item.is-selected {
+  border-color: rgba(112, 192, 143, 0.85);
+  background: rgba(62, 127, 88, 0.3);
+}
+
+.un-supersede-list {
+  display: grid;
+  gap: 0.4rem;
+}

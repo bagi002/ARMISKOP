@@ -1,10 +1,6 @@
 import { categoryLabelByValue, categoryOptions } from './simulationUnPresentationUi';
 import { unClauseGroups, unRuleTypeCatalog } from './simulationUnRuleCatalogUi';
-import {
-  createDefaultResolutionDraft,
-  isRuleFreeResolutionType,
-  setResolutionType
-} from './simulationUnResolutionDraftUi';
+import { createDefaultResolutionDraft, hasProvisions } from './simulationUnResolutionDraftUi';
 
 function toggleClauseType(draft, kind, ruleType) {
   const clauseState = draft.clauses[kind];
@@ -39,48 +35,51 @@ function setClauseValue(draft, kind, ruleType, value) {
   };
 }
 
-function buildClauseRules(kind, clauseState) {
-  const rules = [];
+function buildRuleValues(ruleType, value) {
+  const editor = unRuleTypeCatalog[ruleType].editor;
 
-  for (const ruleType of clauseState.enabled) {
-    const editor = unRuleTypeCatalog[ruleType].editor;
-    const value = clauseState.values[ruleType];
+  if (editor === 'toggle') return [{ category: null, amount: null }];
+  if (editor === 'categories') return (value ?? []).map((category) => ({ category, amount: null }));
+  if (editor === 'amount') return [{ category: null, amount: Number(value) }];
 
-    if (editor === 'toggle') {
-      rules.push({ kind, type: ruleType, category: null, amount: null });
-      continue;
-    }
-
-    if (editor === 'categories') {
-      for (const category of value ?? []) {
-        rules.push({ kind, type: ruleType, category, amount: null });
-      }
-      continue;
-    }
-
-    if (editor === 'amount') {
-      rules.push({ kind, type: ruleType, category: null, amount: Number(value) });
-      continue;
-    }
-
-    for (const [category, categoryValue] of Object.entries(value ?? {})) {
-      if (categoryValue === '' || categoryValue === null || categoryValue === undefined) {
-        continue;
-      }
-
-      rules.push({ kind, type: ruleType, category, amount: Number(categoryValue) });
-    }
-  }
-
-  return rules;
+  return Object.entries(value ?? {})
+    .filter(([, categoryValue]) => categoryValue !== '' && categoryValue !== null && categoryValue !== undefined)
+    .map(([category, categoryValue]) => ({ category, amount: Number(categoryValue) }));
 }
 
-function buildResolutionRulesPayload(draft) {
-  if (isRuleFreeResolutionType(draft.resolutionType)) {
+// Jedno pravilo iz nacrta postaje po jedno pravilo za svaku izabranu clanicu (REQ-SW-204).
+function buildRuleTargets(kind, target, memberStates) {
+  if (kind === 'sanction' || target?.scope !== 'states') {
+    return [{ targetScope: 'global', targetStateId: null, targetStateName: null }];
+  }
+
+  return target.stateIds.map((stateId) => ({
+    targetScope: 'state',
+    targetStateId: Number(stateId),
+    targetStateName: memberStates.find((state) => Number(state.stateId) === Number(stateId))?.stateName ?? null
+  }));
+}
+
+function buildClauseRules(kind, clauseState, memberStates) {
+  return clauseState.enabled.flatMap((ruleType) => {
+    const targets = buildRuleTargets(kind, clauseState.targets?.[ruleType], memberStates);
+    return buildRuleValues(ruleType, clauseState.values[ruleType]).flatMap((ruleValue) =>
+      targets.map((target) => ({ kind, type: ruleType, ...ruleValue, ...target }))
+    );
+  });
+}
+
+function buildResolutionRulesPayload(draft, memberStates = []) {
+  if (!hasProvisions(draft)) {
     return [];
   }
 
-  return unClauseGroups.flatMap((clauseGroup) => buildClauseRules(clauseGroup.kind, draft.clauses[clauseGroup.kind]));
+  return unClauseGroups.flatMap((clauseGroup) => buildClauseRules(clauseGroup.kind, draft.clauses[clauseGroup.kind], memberStates));
+}
+
+function describeUnRuleTarget(rule) {
+  if (rule.kind === 'sanction') return 'clanica koja krsi obavezu';
+  return rule.targetScope === 'state' ? rule.targetStateName ?? 'izabrana clanica' : 'sve clanice';
 }
 
 function describeUnRule(rule) {
@@ -124,8 +123,7 @@ export {
   categoryOptions,
   createDefaultResolutionDraft,
   describeUnRule,
-  isRuleFreeResolutionType,
-  setResolutionType,
+  describeUnRuleTarget,
   setClauseValue,
   toggleClauseType,
   unClauseGroups,

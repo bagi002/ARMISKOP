@@ -1,0 +1,102 @@
+import UnClauseEditor from './UnClauseEditor';
+import UnMeasureFields from './UnMeasureFields';
+import UnProvisionCard from './UnProvisionCard';
+import UnProvisionPalette from './UnProvisionPalette';
+import UnRuleTargetPicker from './UnRuleTargetPicker';
+import UnWarMandateFields from './UnWarMandateFields';
+import { setClauseValue, unClauseGroups, unRuleTypeCatalog } from '../utils/simulationUnUi';
+import { resolveMeasureOption } from '../utils/simulationUnMeasureUi';
+import { removeRuleProvision } from '../utils/simulationUnProvisionCatalogUi';
+import {
+  countDraftProvisions,
+  removeResolutionMeasure,
+  resolveRuleTarget,
+  setRuleTarget,
+  setWarMandateDraft,
+  updateResolutionMeasure
+} from '../utils/simulationUnResolutionDraftUi';
+
+const ruleKindBadges = { restriction: 'Vazi odmah', limit: 'Obaveza', sanction: 'Sankcija' };
+const sanctionHint = 'Aktivira se dok clanica krsi bilo koju obavezu iz ove rezolucije koja se na nju odnosi.';
+
+// Odredbe jedne rezolucije (REQ-SW-203, REQ-SW-204): paleta za dodavanje i kartice dodatih odredbi.
+function UnResolutionProvisions({ draft, memberStates, mandateWarOptions, onDraftChange }) {
+  const ruleCards = unClauseGroups.flatMap((clauseGroup) =>
+    draft.clauses[clauseGroup.kind].enabled.map((ruleType) => ({ kind: clauseGroup.kind, ruleType }))
+  );
+
+  return (
+    <div className="un-provisions">
+      <UnProvisionPalette draft={draft} mandateWarOptions={mandateWarOptions} onDraftChange={onDraftChange} />
+
+      {countDraftProvisions(draft) === 0 ? (
+        <div className="un-empty-state">
+          <strong>Rezolucija jos nema odredbi</strong>
+          <p className="muted-text">Izaberi iz palete iznad; odredbe se slobodno kombinuju, npr. UN taksa + ekonomska pomoc + zabrana ulaska u rat.</p>
+        </div>
+      ) : null}
+
+      <div className="un-provision-list">
+        {ruleCards.map(({ kind, ruleType }) => (
+          <UnProvisionCard
+            key={`${kind}:${ruleType}`}
+            tone={kind}
+            badge={ruleKindBadges[kind]}
+            title={unRuleTypeCatalog[ruleType].label}
+            hint={kind === 'sanction' ? sanctionHint : unRuleTypeCatalog[ruleType].hint}
+            onRemove={() => onDraftChange(removeRuleProvision(draft, kind, ruleType))}
+          >
+            <UnClauseEditor
+              ruleType={ruleType}
+              value={draft.clauses[kind].values[ruleType]}
+              onChange={(value) => onDraftChange(setClauseValue(draft, kind, ruleType, value))}
+            />
+            {kind !== 'sanction' ? (
+              <UnRuleTargetPicker
+                target={resolveRuleTarget(draft, kind, ruleType)}
+                memberStates={memberStates}
+                onChange={(patch) => onDraftChange(setRuleTarget(draft, kind, ruleType, patch))}
+              />
+            ) : null}
+          </UnProvisionCard>
+        ))}
+
+        {draft.measures.map((measure) => (
+          <UnProvisionCard
+            key={measure.key}
+            tone="measure"
+            badge="Mera"
+            title={resolveMeasureOption(measure.measureType)?.label}
+            hint={resolveMeasureOption(measure.measureType)?.effect}
+            onRemove={() => onDraftChange(removeResolutionMeasure(draft, measure.key))}
+          >
+            <UnMeasureFields
+              measure={measure}
+              memberStates={memberStates}
+              warOptions={mandateWarOptions}
+              onChange={(patch) => onDraftChange(updateResolutionMeasure(draft, measure.key, patch))}
+            />
+          </UnProvisionCard>
+        ))}
+
+        {draft.warMandate.enabled ? (
+          <UnProvisionCard
+            tone="mandate"
+            badge="Mandat"
+            title="Mandat UN vojske u ratu"
+            hint="UN vojske smeju da podrze samo izabranu stranu rata; novi mandat za isti rat gasi raniji."
+            onRemove={() => onDraftChange(setWarMandateDraft(draft, { enabled: false, warId: '', side: '' }))}
+          >
+            <UnWarMandateFields
+              mandate={draft.warMandate}
+              mandateWarOptions={mandateWarOptions}
+              onChange={(patch) => onDraftChange(setWarMandateDraft(draft, patch))}
+            />
+          </UnProvisionCard>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
+export default UnResolutionProvisions;

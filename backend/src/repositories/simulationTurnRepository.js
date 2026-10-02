@@ -1,10 +1,10 @@
 import { all, run } from '../config/database.js';
 import { findSimulationById } from './simulationRepository.js';
 import { resolveSimulationBattleTurn } from './simulationBattleTurnRepository.js';
-import { runSimulationMarketBot } from './simulationMarketBotMaintenanceRepository.js';
-import { withdrawObsoleteMarketWeapons } from './simulationMarketRepository.js';
+import { runProcurementTurn } from '../services/procurementTurn/procurementTurnService.js';
 import { applyTurnEconomyMutations } from './simulationEconomyTurnRepository.js';
-import { recordTurnIncome, recordTurnSnapshot } from './simulationStatisticsRepository.js';
+import { recordIndustryTurnSnapshot } from './simulationIndustryStatisticsRepository.js';
+import { findSimulationTurn, recordTurnIncome, recordTurnSnapshot } from './simulationStatisticsRepository.js';
 import {
   applyTurnDegradationMutations,
   applyTurnStateBudgetMutations,
@@ -89,6 +89,7 @@ async function executeSimulationNextTurn(simulationId, { battleApprovals = null 
   try {
     const { nextYear, nextMonth, nextTurnNumber } = await resolveNextTurnTimeline(simulationId);
     await recordTurnSnapshot(simulationId);
+    await recordIndustryTurnSnapshot(simulationId, await findSimulationTurn(simulationId));
 
     await resolveSimulationBattleTurn(
       simulationId,
@@ -100,9 +101,9 @@ async function executeSimulationNextTurn(simulationId, { battleApprovals = null 
     await recordTurnIncome(simulationId, nextTurnNumber - 1, turnIncomes);
     await applyTurnDegradationMutations(simulationId, { year: nextYear, month: nextMonth });
 
-    await withdrawObsoleteMarketWeapons(simulationId, nextYear, nextMonth);
-    await runSimulationMarketBot(simulationId, nextYear, nextMonth);
     await updateSimulationTimeline(simulationId, nextYear, nextMonth, nextTurnNumber);
+    // AI kompanije: rate, proizvodnja, isporuke, troskovi i operativne politike za novi potez (REQ-SW-165).
+    await runProcurementTurn(simulationId);
 
     await run('COMMIT;');
   } catch (error) {

@@ -1,16 +1,16 @@
 import {
   convertSimulationArmyGroupType,
   createSimulationArmyGroup,
-  createSimulationArmyWeaponStack,
   deleteSimulationArmyGroup,
   updateSimulationArmyGroup
 } from '../api/armyStructureApi';
-import { validateArmyGroupDraft, validateArmyWeaponStackDraft } from '../utils/simulationArmyDetailsUi';
+import { fetchSimulationArmyById } from '../api/simulationsApi';
+import { validateArmyGroupDraft } from '../utils/simulationArmyDetailsUi';
 import { resolveArmyCrossTransferHandlers } from './armyCrossTransferMutationHandlers';
 import { resolveArmyWeaponMutationHandlers } from './armyWeaponMutationHandlers';
 
 function resolveArmyMutationHandlers(context) {
-  const { simulationId, armyId, army, simulation, groupModal, conversionGroup, setModalError, runArmyMutation } = context;
+  const { simulationId, armyId, army, groupModal, conversionGroup, setModalError, runArmyMutation } = context;
 
   const submitGroup = async (draft) => {
     const validationError = validateArmyGroupDraft(draft);
@@ -64,14 +64,9 @@ function resolveArmyMutationHandlers(context) {
       useModalError: false
     });
 
-  const submitWeaponStack = async (draft) => {
-    const validationError = validateArmyWeaponStackDraft(draft, simulation);
-    if (validationError) {
-      setModalError(validationError);
-      return;
-    }
-
-    await runArmyMutation(() => createSimulationArmyWeaponStack(simulationId, armyId, draft), { refreshSimulation: true });
+  // Kupovina ide preko ugovora (REQ-SW-161); posle potpisa se osvezavaju vojska (isporuka sa stanja) i budzet.
+  const submitWeaponStack = async () => {
+    await runArmyMutation(() => fetchSimulationArmyById(simulationId, armyId), { refreshSimulation: true });
   };
 
   const { submitModernize, submitRetire, submitTransfer } = resolveArmyWeaponMutationHandlers(context);

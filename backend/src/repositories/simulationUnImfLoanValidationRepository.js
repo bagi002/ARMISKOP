@@ -23,8 +23,14 @@ async function ensureAdoptedResolutionApproval(simulationId, resolutionId, targe
         res.status,
         res.resolution_type,
         res.is_revoked,
-        res.target_scope,
-        res.target_state_id,
+        EXISTS (
+          SELECT 1
+          FROM simulation_un_resolution_rules target_rule
+          WHERE target_rule.simulation_id = res.simulation_id
+            AND target_rule.resolution_id = res.id
+            AND target_rule.target_scope = 'state'
+            AND target_rule.target_state_id = ?
+        ) AS targets_state,
         EXISTS (
           SELECT 1
           FROM simulation_un_resolution_rules rule
@@ -33,18 +39,16 @@ async function ensureAdoptedResolutionApproval(simulationId, resolutionId, targe
         ) AS has_permanent_effects,
         EXISTS (
           SELECT 1
-          FROM simulation_un_resolutions transition
-          WHERE transition.simulation_id = res.simulation_id
+          FROM simulation_un_resolution_supersessions link
+          INNER JOIN simulation_un_resolutions transition ON transition.id = link.resolution_id
+          WHERE link.simulation_id = res.simulation_id
+            AND link.target_resolution_id = res.id
             AND transition.status = 'pending'
-            AND (
-              transition.repeals_resolution_id = res.id
-              OR transition.replaces_resolution_id = res.id
-            )
         ) AS has_pending_transition
       FROM simulation_un_resolutions res
       WHERE res.simulation_id = ? AND res.id = ?;
     `,
-    [simulationId, resolutionId]
+    [targetStateId, simulationId, resolutionId]
   );
 
   if (!resolutionRow) {
@@ -67,8 +71,8 @@ async function ensureAdoptedResolutionApproval(simulationId, resolutionId, targe
     throw new Error('MMF kredit se ne moze otvoriti dok je zamena ili ukidanje izabrane rezolucije na glasanju.');
   }
 
-  if (resolutionRow.target_scope !== 'state' || Number(resolutionRow.target_state_id) !== Number(targetStateId)) {
-    throw new Error('Usvojena rezolucija za MMF kredit mora biti ciljana na izabranu clanicu.');
+  if (Number(resolutionRow.targets_state ?? 0) !== 1) {
+    throw new Error('Usvojena rezolucija za MMF kredit mora imati pravilo ciljano na izabranu clanicu.');
   }
 }
 

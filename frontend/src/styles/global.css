@@ -21,8 +21,12 @@
 @import './simulation-army-stack-table.css';
 @import './simulation-army-conversion.css';
 @import './simulation-army-cross-transfer.css';
+@import './simulation-army-purchase.css';
 @import './simulation-market.css';
-@import './simulation-market-bot.css';
+@import './simulation-procurement.css';
+@import './simulation-contract-allocation.css';
+@import './simulation-companies.css';
+@import './simulation-companies-workspace.css';
 @import './simulation-un.css';
 @import './simulation-un-assembly.css';
 @import './simulation-un-ballot.css';
@@ -36,6 +40,8 @@
 @import './simulation-un-archive.css';
 @import './simulation-un-finance.css';
 @import './simulation-un-composer-steps.css';
+@import './simulation-un-provisions.css';
+@import './simulation-un-preview.css';
 @import './simulation-wars.css';
 @import './simulation-war-cards.css';
 @import './simulation-war-card-sides.css';
@@ -74,3 +80,4 @@
 @import './simulation-city-factories-row.css';
 @import './simulation-factories.css';
 @import './simulation-statistics.css';
+@import './simulation-industry-statistics.css';

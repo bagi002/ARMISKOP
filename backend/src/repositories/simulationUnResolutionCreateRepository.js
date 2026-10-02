@@ -3,6 +3,8 @@ import { findSimulationById } from './simulationRepository.js';
 import { finalizeUnResolution } from './simulationUnResolutionDecisionRepository.js';
 import { ensureResolutionCanBeSuperseded } from './simulationUnResolutionLifecycleRepository.js';
 import { insertUnResolutionRules } from './simulationUnResolutionRuleRepository.js';
+import { listUnRuleTargetStateIds } from './simulationUnRuleCatalog.js';
+import { insertUnSupersessions } from './simulationUnSupersessionRepository.js';
 import { ensureWarMandateCanBeProposed } from './simulationUnWarMandateRepository.js';
 import { ensureUnMeasureCanBeProposed, insertUnResolutionMeasure } from './simulationUnMeasureRepository.js';
 import {
@@ -37,7 +39,7 @@ async function insertResolutionRecord(simulationId, payload, resolutionNumber, t
         war_mandate_war_id,
         war_mandate_side
       )
-      VALUES (?, ?, ?, ?, ?, 'pending', ?, ?, ?, ?, ?, ?, ?, 1, ?, ?);
+      VALUES (?, ?, ?, ?, ?, 'pending', ?, NULL, NULL, 'global', NULL, ?, ?, 1, ?, ?);
     `,
     [
       simulationId,
@@ -46,14 +48,10 @@ async function insertResolutionRecord(simulationId, payload, resolutionNumber, t
       payload.description,
       payload.proposerStateId,
       payload.storageResolutionType,
-      payload.repealsResolutionId,
-      payload.replacesResolutionId,
-      payload.targetScope,
-      payload.targetScope === 'state' ? payload.targetStateId : null,
       timelineRow?.current_year === undefined ? null : Number(timelineRow.current_year),
       timelineRow?.current_month === undefined ? null : Number(timelineRow.current_month),
-      payload.warMandateWarId ?? null,
-      payload.warMandateSide ?? null
+      payload.warMandate?.warId ?? null,
+      payload.warMandate?.side ?? null
     ]
   );
 
@@ -64,8 +62,8 @@ async function createUnResolution(simulationId, payload) {
   await ensureSimulationExists(simulationId);
   await ensureActiveUnMember(simulationId, payload.proposerStateId, 'Predlagac mora biti aktivna clanica UN.');
 
-  if (payload.targetScope === 'state') {
-    await ensureActiveUnMember(simulationId, payload.targetStateId, 'Ciljna clanica mora biti aktivna clanica UN.');
+  for (const targetStateId of listUnRuleTargetStateIds(payload.rules)) {
+    await ensureActiveUnMember(simulationId, targetStateId, 'Ciljna clanica pravila mora biti aktivna clanica UN.');
   }
 
   const timelineRow = await findSimulationTimeline(simulationId);
@@ -85,17 +83,18 @@ async function createUnResolution(simulationId, payload) {
   await run('BEGIN TRANSACTION;');
 
   try {
-    const supersededResolutionId = payload.repealsResolutionId ?? payload.replacesResolutionId;
-
-    if (supersededResolutionId) {
-      await ensureResolutionCanBeSuperseded(simulationId, supersededResolutionId, null, payload.resolutionType);
+    for (const targetResolutionId of payload.supersedesResolutionIds) {
+      await ensureResolutionCanBeSuperseded(simulationId, targetResolutionId);
     }
 
-    if (payload.resolutionType === 'war_mandate') {
-      await ensureWarMandateCanBeProposed(simulationId, payload.warMandateWarId, payload.warMandateSide);
+    if (payload.warMandate) {
+      await ensureWarMandateCanBeProposed(simulationId, payload.warMandate.warId, payload.warMandate.side);
     }
 
-    const measureStateNames = payload.measure ? await ensureUnMeasureCanBeProposed(simulationId, payload.measure) : null;
+    const measureStateNames = [];
+    for (const measure of payload.measures) {
+      measureStateNames.push(await ensureUnMeasureCanBeProposed(simulationId, measure));
+    }
 
     const resolutionId = await insertResolutionRecord(
       simulationId,
@@ -104,10 +103,11 @@ async function createUnResolution(simulationId, payload) {
       timelineRow
     );
 
+    await insertUnSupersessions(simulationId, resolutionId, payload.supersedesResolutionIds);
     await insertUnResolutionRules(simulationId, resolutionId, payload.rules);
 
-    if (payload.measure) {
-      await insertUnResolutionMeasure(simulationId, resolutionId, payload.measure, measureStateNames);
+    for (const [index, measure] of payload.measures.entries()) {
+      await insertUnResolutionMeasure(simulationId, resolutionId, measure, measureStateNames[index]);
     }
 
     await run(

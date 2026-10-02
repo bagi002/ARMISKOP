@@ -1,29 +1,14 @@
 import { all, run } from '../config/database.js';
+import { findPendingSupersession, listUnSupersessionTargetIds } from './simulationUnSupersessionRepository.js';
 import { revokeSupersededWarMandates } from './simulationUnWarMandateRepository.js';
-import { applyUnWarEntryObligation } from './simulationUnWarEntryRepository.js';
+import { applyUnWarEntryObligations } from './simulationUnWarEntryRepository.js';
 
 async function findSupersedableResolution(simulationId, resolutionId) {
   const [resolutionRow] = await all(
     `
-      SELECT
-        res.id,
-        res.resolution_number,
-        res.title,
-        res.status,
-        res.resolution_type,
-        res.is_revoked,
-        res.war_mandate_side,
-        EXISTS (
-          SELECT 1
-          FROM simulation_un_resolution_rules rule
-          WHERE rule.simulation_id = res.simulation_id
-            AND rule.resolution_id = res.id
-        ) AS has_permanent_effects,
-        EXISTS (
-          SELECT 1 FROM simulation_un_resolution_measures measure WHERE measure.resolution_id = res.id
-        ) AS has_measure
-      FROM simulation_un_resolutions res
-      WHERE res.simulation_id = ? AND res.id = ?;
+      SELECT id, resolution_number, title, status, resolution_type, is_revoked
+      FROM simulation_un_resolutions
+      WHERE simulation_id = ? AND id = ?;
     `,
     [simulationId, resolutionId]
   );
@@ -37,12 +22,7 @@ async function findSupersedableResolution(simulationId, resolutionId) {
 
 async function ensureNoActiveImfLoan(simulationId, resolutionId) {
   const [activeLoanRow] = await all(
-    `
-      SELECT id
-      FROM simulation_un_imf_loans
-      WHERE simulation_id = ? AND resolution_id = ? AND status = 'active'
-      LIMIT 1;
-    `,
+    "SELECT id FROM simulation_un_imf_loans WHERE simulation_id = ? AND resolution_id = ? AND status = 'active' LIMIT 1;",
     [simulationId, resolutionId]
   );
 
@@ -51,56 +31,27 @@ async function ensureNoActiveImfLoan(simulationId, resolutionId) {
   }
 }
 
-async function ensureNoOtherPendingTransition(simulationId, resolutionId, transitionResolutionId = null) {
-  const [pendingTransitionRow] = await all(
-    `
-      SELECT id
-      FROM simulation_un_resolutions
-      WHERE simulation_id = ?
-        AND status = 'pending'
-        AND (repeals_resolution_id = ? OR replaces_resolution_id = ?)
-        AND (? IS NULL OR id <> ?)
-      LIMIT 1;
-    `,
-    [simulationId, resolutionId, resolutionId, transitionResolutionId, transitionResolutionId]
-  );
-
-  if (pendingTransitionRow) {
-    throw new Error('Za ovu rezoluciju vec postoji otvoreno glasanje o zameni ili ukidanju.');
-  }
-}
-
-async function ensureResolutionCanBeSuperseded(
-  simulationId,
-  resolutionId,
-  transitionResolutionId = null,
-  transitionType = 'repeal'
-) {
+// Izmeniti ili ukinuti se moze usvojena, vazeca rezolucija sa odredbama, bez aktivnog MMF kredita
+// i bez drugog otvorenog predloga koji je menja ili ukida (REQ-SW-203).
+async function ensureResolutionCanBeSuperseded(simulationId, resolutionId, transitionResolutionId = null) {
   const resolutionRow = await findSupersedableResolution(simulationId, resolutionId);
+  const label = `Rezolucija #${resolutionRow.resolution_number}`;
 
   if (resolutionRow.status !== 'adopted') {
-    throw new Error('Zameniti ili ukinuti se moze samo usvojena rezolucija.');
+    throw new Error(`${label}: izmeniti ili ukinuti se moze samo usvojena rezolucija.`);
   }
-
   if (Number(resolutionRow.is_revoked ?? 0) === 1) {
-    throw new Error('Ova rezolucija je vec prestala da vazi.');
+    throw new Error(`${label} je vec prestala da vazi.`);
   }
-
-  if (resolutionRow.war_mandate_side || Number(resolutionRow.has_measure ?? 0) === 1) {
-    if (transitionType !== 'repeal') {
-      throw new Error('Mandat UN vojske ili mera sa parametrima moze se samo ukinuti, ne i zameniti trajnim merama.');
-    }
-
-    await ensureNoOtherPendingTransition(simulationId, resolutionId, transitionResolutionId);
-    return resolutionRow;
-  }
-
-  if (resolutionRow.resolution_type !== 'policy' || Number(resolutionRow.has_permanent_effects ?? 0) !== 1) {
-    throw new Error('Zameniti ili ukinuti se moze samo rezolucija sa trajnim merama koja je na snazi.');
+  if (resolutionRow.resolution_type === 'repeal') {
+    throw new Error(`${label} je odluka o ukidanju bez odredbi i ne moze se menjati.`);
   }
 
   await ensureNoActiveImfLoan(simulationId, resolutionId);
-  await ensureNoOtherPendingTransition(simulationId, resolutionId, transitionResolutionId);
+  const pending = await findPendingSupersession(simulationId, resolutionId, transitionResolutionId);
+  if (pending) {
+    throw new Error(`${label}: vec postoji otvoreno glasanje o njenoj izmeni ili ukidanju (#${pending.resolutionNumber}).`);
+  }
 
   return resolutionRow;
 }
@@ -109,11 +60,7 @@ async function markTargetResolutionRevoked(simulationId, targetResolutionId, tra
   await run(
     `
       UPDATE simulation_un_resolutions
-      SET
-        is_revoked = 1,
-        revoked_year = ?,
-        revoked_month = ?,
-        revoked_by_resolution_id = ?
+      SET is_revoked = 1, revoked_year = ?, revoked_month = ?, revoked_by_resolution_id = ?
       WHERE simulation_id = ? AND id = ? AND is_revoked = 0;
     `,
     [
@@ -126,49 +73,28 @@ async function markTargetResolutionRevoked(simulationId, targetResolutionId, tra
   );
 }
 
+// Usvajanje: prvo prestaju da vaze navedene rezolucije, zatim se izvrsavaju jednokratne odredbe
+// (obaveza ulaska u rat) i mandat zamenjuje raniji mandat istog rata.
 async function applyAdoptedResolutionEffect(simulationId, resolutionId, timelineRow) {
-  const [transitionResolutionRow] = await all(
-    `
-      SELECT id, status, resolution_type, repeals_resolution_id, replaces_resolution_id, war_mandate_side
-      FROM simulation_un_resolutions
-      WHERE simulation_id = ? AND id = ?;
-    `,
+  const [resolutionRow] = await all(
+    'SELECT id, status, war_mandate_side FROM simulation_un_resolutions WHERE simulation_id = ? AND id = ?;',
     [simulationId, resolutionId]
   );
 
-  if (transitionResolutionRow?.status !== 'adopted') {
+  if (resolutionRow?.status !== 'adopted') {
     return;
   }
 
-  if (transitionResolutionRow.war_mandate_side) {
+  for (const targetResolutionId of await listUnSupersessionTargetIds(simulationId, resolutionId)) {
+    await ensureResolutionCanBeSuperseded(simulationId, targetResolutionId, resolutionId);
+    await markTargetResolutionRevoked(simulationId, targetResolutionId, resolutionId, timelineRow);
+  }
+
+  await applyUnWarEntryObligations(simulationId, resolutionId);
+
+  if (resolutionRow.war_mandate_side) {
     await revokeSupersededWarMandates(simulationId, resolutionId, timelineRow);
-    return;
   }
-
-  await applyUnWarEntryObligation(simulationId, resolutionId);
-
-  const targetResolutionId = Number(
-    transitionResolutionRow.resolution_type === 'repeal'
-      ? transitionResolutionRow.repeals_resolution_id
-      : transitionResolutionRow.replaces_resolution_id
-  );
-
-  if (!Number.isInteger(targetResolutionId) || targetResolutionId <= 0) {
-    return;
-  }
-
-  await ensureResolutionCanBeSuperseded(
-    simulationId,
-    targetResolutionId,
-    Number(transitionResolutionRow.id),
-    transitionResolutionRow.resolution_type === 'repeal' ? 'repeal' : 'replacement'
-  );
-  await markTargetResolutionRevoked(
-    simulationId,
-    targetResolutionId,
-    Number(transitionResolutionRow.id),
-    timelineRow
-  );
 }
 
 export { applyAdoptedResolutionEffect, ensureResolutionCanBeSuperseded };

@@ -4,7 +4,6 @@ import {
   getSimulationArmyRecordById
 } from '../services/simulationArmyService.js';
 import {
-  createSimulationArmyWeaponStackRecord,
   modernizeSimulationArmyWeaponStackRecord,
   retireSimulationArmyWeaponStackRecord,
   transferSimulationArmyWeaponStackRecord
@@ -43,19 +42,6 @@ async function deleteArmy(request, response) {
     const simulation = await deleteSimulationArmyRecord(request.params.simulationId, request.params.armyId);
     response.status(200).json({
       data: simulation
-    });
-  } catch (error) {
-    response.status(resolveStatusCode(error.message)).json({
-      message: error.message
-    });
-  }
-}
-
-async function createArmyWeaponStack(request, response) {
-  try {
-    const army = await createSimulationArmyWeaponStackRecord(request.params.simulationId, request.params.armyId, request.body);
-    response.status(201).json({
-      data: army
     });
   } catch (error) {
     response.status(resolveStatusCode(error.message)).json({
@@ -138,7 +124,6 @@ async function modernizeArmyWeaponStack(request, response) {
 
 export {
   createArmy,
-  createArmyWeaponStack,
   deleteArmy,
   getArmy,
   modernizeArmyWeaponStack,

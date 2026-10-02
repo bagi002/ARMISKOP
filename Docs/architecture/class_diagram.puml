@@ -203,8 +203,11 @@ class ArmyGroupConversionUiUtils {
 }
 
 class ArmyWeaponStackModal {
-  +renderMarketPurchaseForm()
-  +submitWeaponStackDraft()
+  +loadCompanyOffers(stateId)
+  +renderOfferPickerAndTerms()
+  +requestContractOffer(): useContractNegotiation.request
+  +renderNegotiationPanel()
+  +closeAndRefreshArmyAfterSigning()
 }
 
 class ArmyBudgetOwnerUiUtils {
@@ -218,10 +221,10 @@ class ArmyWeaponMutationHandlers {
 }
 
 class UseArmyWeaponPurchaseDraftHook {
-  +resolveSelectedWeaponAndBudgetOwner()
-  +resolveBudgetAndPurchaseCost()
+  +resolveSelectedOfferAndBudgetOwner(offers)
+  +resolveIndicativeValue(): cena sa stanja ako ima dovoljno, inace iz proizvodnje
   +resolveTargetAndHoldingDistribution(category)
-  +resolveCanSubmit(): false i kada je kategorija pod UN embargom
+  +resolveCanSubmit(): false za nedostupnu ponudu ili UN embargo
 }
 
 class ArmyUnPurchaseLimitNotice {
@@ -238,19 +241,19 @@ class ArmyUnPurchaseLimitUi {
 
 class ArmyWeaponMarketPicker {
   +renderCategoryAndSortSelectors(): oznake UN limita/embarga po kategoriji
-  +renderWeaponSelector()
+  +renderOfferSearch(): naziv + kompanija
   +renderSeparatedHoldingAndUnitTargets()
-  +renderFilteredMarketWeaponTable()
+  +renderPaginatedOfferRows(): poeni/kom + ATK/DEF/HP + cijena + zaliha/rok
 }
 
 class ArmyWeaponPurchaseSummary {
-  +renderPurchasePreview()
-  +renderErrorAndSubmitAction()
+  +renderPurchasePreview(): okvirna vrednost
+  +renderErrorAndRequestOfferAction()
 }
 
 class ArmyWeaponPurchaseCatalogUi {
-  +resolveSortedMarketWeapons(weapons, sortKey)
-  +resolveWeaponListedYearLabel(weapon)
+  +weaponPurchaseSortOptions
+  +resolveSortedOffers(offers, sortKey)
 }
 
 class ArmyWeaponTransferModal {
@@ -370,6 +373,16 @@ class ArmyOrgChartNode {
   +renderChildNodes()
 }
 
+class ArmyNodeCategoryCounts {
+  +props: node, nodeKey, incoming
+  +po kategoriji: ima / planirano (ima + na putu), istaknuto kad je naruceno
+}
+
+class ArmyPlannedWeaponsUi {
+  +buildIncomingByNode(contracts, groups, defaultGroupId, rootNodeId): Map
+  -raspodela nepredatih serija kao pri isporuci (jedinica / default / rucna po serijama / ravnomerno)
+}
+
 class ArmyNodeDetailPanel {
   +renderWeaponSearch()
   +renderCategoryFilterChips()
@@ -424,27 +437,14 @@ class HoldingAggregatedStackActions {
 
 class SimulationMarketPage {
   -simulationId: number
-  -searchTerm: string
-  -categoryFilter: string
-  -sortConfig: MarketSortConfig
-  -isCreateModalOpen: boolean
-  -withdrawingWeaponId: number
+  -buyerStateId: string (?state=)
+  -activeTab: string (?tab=)
+  -modal: { offer, negotiation }
   +loadSimulation()
-  +handleSearchChange(value)
-  +handleCategoryFilterChange(value)
-  +handleSortChange(columnKey)
-  +handleCreateSubmit(draft)
-  +handleWithdraw(weapon)
+  +updateParams(changes)
+  +handleChanged(): reload marketa i simulacije
 }
 
-class UseSimulationMarketBotHook {
-  -isUpdatingMarketBot: boolean
-  -marketBotError: string
-  -marketBotMessage: string
-  -isRefreshingMarketBot: boolean
-  +handleMarketBotToggle()
-  +handleMarketBotRefresh()
-}
 
 class SimulationUnPage {
   -simulationId: number
@@ -530,21 +530,57 @@ class UnResolutionVotesPanel {
 
 class UnResolutionComposer {
   -draft: UnResolutionDraft
-  +selectResolutionType(policy|replacement|repeal|war_mandate)
-  +renderWarMandatePreview(draft, mandateWarOptions)
+  +renderTwoColumnLayout(steps, UnResolutionPreview)
   +renderBasics()
-  +renderClauseBoard()
-  +renderTransitionTargetPicker()
-  +renderRulePreview()
+  +renderProvisions(): skriveno za ukidanje
+  +resolveSupersedableResolutions()
   +submitResolutionDraft()
   +notifyCreatedAndOpenVotes()
 }
 
 class UnResolutionBasics {
   +renderTitleAndProposer()
-  +renderTargetScopeOrTransitionTarget()
-  +renderWarMandateFields()
+  +renderKindCards(new|amendment|repeal)
+  +renderSupersededResolutionPicker()
   +renderDescription()
+}
+
+class UnResolutionProvisions {
+  +renderPalette(UnProvisionPalette)
+  +renderRuleCards(UnClauseEditor + UnRuleTargetPicker)
+  +renderMeasureCards(UnMeasureFields)
+  +renderMandateCard(UnWarMandateFields)
+}
+
+class UnResolutionPreview {
+  +renderKindTitleProposer()
+  +renderProvisionSummary(rules with targets, measures, mandate)
+  +renderReadiness(validateResolutionDraft)
+  +renderSubmit()
+}
+
+class UnProvisionPalette {
+  +renderThemeGroups(Ekonomija | Naoruzanje i trgovina | Rat i bezbednost | Obaveze | Sankcije)
+}
+
+class UnProvisionCard {
+  +render(tone, badge, title, hint, onRemove, children)
+}
+
+class UnRuleTargetPicker {
+  +renderScopeSegment(Sve clanice | Izabrane clanice)
+  +renderStateChips()
+}
+
+class UnClauseEditor {
+  +renderRuleValueEditor(toggle | categories | amount | categoryAmounts)
+}
+
+class SimulationUnProvisionCatalogUi {
+  +unProvisionGroups
+  +addProvisionItem(draft, item)
+  +resolveProvisionItemBlocker(draft, item, mandateWarOptions)
+  +removeRuleProvision(draft, kind, ruleType): poslednja obaveza uklanja i sankcije
 }
 
 class UnWarMandateFields {
@@ -554,20 +590,20 @@ class UnWarMandateFields {
 }
 
 class SimulationUnResolutionDraftUi {
+  +unResolutionKindOptions
   +createDefaultResolutionDraft()
-  +setResolutionType(draft, resolutionType)
-  +isRuleFreeResolutionType(resolutionType)
+  +setResolutionKind(draft, kind)
+  +toggleSupersededResolution(draft, resolutionId)
+  +addResolutionMeasure() / updateResolutionMeasure() / removeResolutionMeasure()
+  +setWarMandateDraft(draft, patch)
+  +hasProvisions(draft)
+  +resolveRuleTarget(draft, kind, ruleType) / setRuleTarget(draft, kind, ruleType, patch)
+  +countDraftProvisions(draft)
 }
 
 class SimulationUnWarMandateUi {
   +describeWarMandateDraft(draft, mandateWarOptions)
   +describeWarMandate(warMandate)
-}
-
-class UnClauseGroup {
-  +renderClauseChips()
-  +renderEnabledClauseEditors()
-  +toggleClauseType(ruleType)
 }
 
 class UnCategorySelectGrid {
@@ -590,7 +626,9 @@ class UnConfirmAction {
 }
 
 class UnResolutionSummary {
-  +renderTargetScope()
+  +renderSupersededResolutions()
+  +renderRuleTargetsPerRule()
+  +renderMeasureList()
   +renderWarMandate()
   +renderRuleList()
 }
@@ -682,20 +720,11 @@ class SimulationArmiesView {
 }
 
 class SimulationMarketView {
-  +renderMarketBotPanel()
-  +renderMarketTable()
-  +renderWithdrawnHistoryTable()
-  +renderCategoryFilter()
-  +renderCreateModal()
+  +renderBuyerBar()
+  +renderTabs(): Ponude / Pregovori / Pregled trzista / Statistika / Arhiva
+  +renderContractRequestModal()
 }
 
-class SimulationMarketBotPanel {
-  +renderStatus()
-  +renderLastRunSummary()
-  +renderLearnedWeaponCount()
-  +handleToggle()
-  +handleRefresh()
-}
 
 class SimulationStatesTable {
   kolona Stanovnistvo; bez kolona Prihod / potez, BDP po stanovniku, Savez i Akcije (REQ-SW-129)
@@ -713,12 +742,6 @@ class SimulationArmiesTable {
   +formatRoundedPoints(value)
 }
 
-class SimulationMarketTable {
-  +renderSortableHeaders()
-  +renderWeaponRows()
-  +renderSoldCopiesColumn()
-  +renderWithdrawAction()
-}
 
 class SimulationMarketWithdrawnTable {
   +renderWithdrawnRows()
@@ -768,6 +791,7 @@ class ArmyEditorModal {
 }
 
 class MarketWeaponModal {
+  -title, submitLabel, showQuantity, categoryOptions
   +renderCategorySelector()
   +renderAttributesForm()
   +useMarketPricePreview(simulationId, category, attack, defense, health)
@@ -807,10 +831,6 @@ class SimulationsApi {
   +createSimulationArmy(simulationId, payload)
   +fetchSimulationArmyById(simulationId, armyId)
   +deleteSimulationArmy(simulationId, armyId)
-  +createSimulationMarketWeapon(simulationId, payload)
-  +withdrawSimulationMarketWeapon(simulationId, marketWeaponId)
-  +updateSimulationMarketBot(simulationId, payload)
-  +refreshSimulationMarketBot(simulationId)
 }
 
 class SimulationPayloads {
@@ -837,7 +857,6 @@ class ArmyStructureApi {
   +createSimulationArmyGroup(simulationId, armyId, payload)
   +updateSimulationArmyGroup(simulationId, armyId, groupId, payload)
   +deleteSimulationArmyGroup(simulationId, armyId, groupId)
-  +createSimulationArmyWeaponStack(simulationId, armyId, payload)
   +transferSimulationArmyWeaponStack(simulationId, armyId, stackId, payload)
   +modernizeSimulationArmyWeaponStack(simulationId, armyId, stackId, payload)
   +retireSimulationArmyWeaponStack(simulationId, armyId, stackId, payload)
@@ -921,11 +940,7 @@ class SimulationWeaponModernizationPresetController {
 }
 
 class SimulationMarketController {
-  +createMarketWeapon(req, res)
-  +withdrawMarketWeapon(req, res)
-  +updateMarketBot(req, res)
-  +refreshMarketBot(req, res)
-  -resolveStatusCode(message)
+  +previewMarketPrice(req, res)
 }
 
 class SimulationUnController {
@@ -956,8 +971,8 @@ class SimulationTurnRepository {
   +resolveNextTurnTimeline(simulationId)
   -findSimulationTimelineRow(simulationId)
   -resolveNextDate(currentYear, currentMonth)
-  -withdrawObsoleteMarketWeapons(simulationId, nextYear, nextMonth)
   -updateSimulationTimeline(simulationId, nextYear, nextMonth)
+  -runProcurementTurn(simulationId): posle azuriranja vremenske linije, u istoj transakciji
 }
 
 class SimulationTurnMutationsRepository {
@@ -1053,7 +1068,6 @@ class SimulationArmyStructureService {
   +createSimulationArmyGroupRecord(simulationIdValue, armyIdValue, payload)
   +updateSimulationArmyGroupRecord(simulationIdValue, armyIdValue, groupIdValue, payload)
   +deleteSimulationArmyGroupRecord(simulationIdValue, armyIdValue, groupIdValue)
-  +createSimulationArmyWeaponStackRecord(simulationIdValue, armyIdValue, payload)
   +transferSimulationArmyWeaponStackRecord(simulationIdValue, armyIdValue, stackIdValue, payload)
   +modernizeSimulationArmyWeaponStackRecord(simulationIdValue, armyIdValue, stackIdValue, payload)
   +retireSimulationArmyWeaponStackRecord(simulationIdValue, armyIdValue, stackIdValue, payload)
@@ -1078,16 +1092,9 @@ class SimulationWeaponModernizationPresetService {
 }
 
 class SimulationMarketService {
-  +createSimulationMarketWeaponRecord(simulationIdValue, payload)
-  +withdrawSimulationMarketWeaponRecord(simulationIdValue, marketWeaponIdValue)
-  -normalizeWeaponPayload(payload)
+  +previewMarketWeaponPrice(payload)
 }
 
-class SimulationMarketBotService {
-  +updateSimulationMarketBotRecord(simulationIdValue, payload)
-  +refreshSimulationMarketBotRecord(simulationIdValue)
-  -normalizeEnabledFlag(payload)
-}
 
 class SimulationUnService {
   +createUnMembershipRequestRecord(simulationIdValue, payload)
@@ -1179,16 +1186,11 @@ class SimulationArmyStructureGroupTree {
 }
 
 class SimulationArmyStructureWeaponRepository {
-  +createSimulationArmyWeaponStack(simulationId, armyId, payload)
   +transferSimulationArmyWeaponStack(simulationId, armyId, stackId, payload)
   +modernizeSimulationArmyWeaponStack(simulationId, armyId, stackId, payload)
   +retireSimulationArmyWeaponStack(simulationId, armyId, stackId, payload)
 }
 
-class SimulationArmyStructureWeaponPurchaseRepository {
-  +createSimulationArmyWeaponStack(simulationId, armyId, payload)
-  -resolveWeaponStackSignature(payload, marketWeaponRow, purchaseYear)
-}
 
 class SimulationArmyStructureWeaponMovementRepository {
   +transferSimulationArmyWeaponStack(simulationId, armyId, stackId, payload)
@@ -1267,131 +1269,25 @@ class ArmyWeaponStackRepair {
   +repairDuplicateArmyWeaponStacks(run, all)
 }
 
-class SimulationMarketRepository {
-  +createSimulationMarketWeapon(simulationId, payload)
-  +withdrawSimulationMarketWeapon(simulationId, marketWeaponId, reason)
-  +withdrawObsoleteMarketWeapons(simulationId, withdrawalYear, withdrawalMonth)
-  -ensureSimulationExists(simulationId)
-  -findMarketWeaponInSimulation(simulationId, marketWeaponId)
-}
 
 class SimulationMarketReadRepository {
   +listSimulationMarketWeaponSnapshots(simulationId)
 }
 
-class SimulationMarketBotRepository {
-  +getSimulationMarketBotSnapshot(simulationId)
-  +updateSimulationMarketBotSetting(simulationId, isEnabled)
-  +saveSimulationMarketBotRun(simulationId, summary)
-}
 
-class SimulationMarketBotLearningRepository {
-  +rememberManualMarketWeapon(simulationId, marketWeaponId, payload, year, month)
-  +listLearnedMarketWeapons(simulationId)
-  +markLearnedMarketWeaponUsed(templateId, year, month)
-  +normalizeLearnedWeaponName(name)
-}
 
-class SimulationMarketBotMaintenanceRepository {
-  +runSimulationMarketBot(simulationId, currentYear, currentMonth)
-  -executeRegularRelease(context)
-}
 
-class SimulationMarketBotContext {
-  +loadMarketBotContext(simulationId, settings, year, month, withdrawnCount)
-  +insertRelease(context, release)
-  +maintainCategoryDiversity(context)
-  +saveMarketBotContextRun(context, settings)
-}
 
-class SimulationMarketBotRefreshRepository {
-  +refreshSimulationMarketBotOffer(simulationId)
-  -findSimulationCurrentDate(simulationId)
-  -applyRefreshPlan(context)
-  -withdrawRefreshedWeapon(context, weaponId, reason)
-}
 
-class SimulationMarketBotRefreshPlanner {
-  +planMarketBotRefresh(groupedWeapons, year)
-  +planCategoryRefresh(category, categoryWeapons, year)
-  +isCatalogBotWeapon(weapon): boolean
-  -selectStrongestWeapon(weapons)
-}
 
-class MarketBotPowerPolicy {
-  +resolveEraProgress(variantYear): number
-  +resolveVariantPowerFactor(variantYear, versionIndex): number
-  +resolveVariantBaseStats(constraints, profile, variantYear, versionIndex)
-  -interpolateStat(range, factor)
-}
 
-class SimulationMarketBotPerformance {
-  +resolveMarketWeaponAgeMonths(weapon, year, month)
-  +isStaleRetirementCandidate(weapon, year, month)
-  +resolveWeaponPointsValue(weapon)
-  +resolveValuePerPrice(weapon)
-  +resolveCategoryBenchmark(categoryWeapons)
-  +resolveDemandStrength(weapon, benchmark)
-  +resolveRetentionScore(weapon, benchmark)
-  +isUnderperformingMarketWeapon(weapon, benchmark)
-  +selectWeakestMarketWeapon(categoryWeapons, context, options)
-  +selectUnderperformingMarketWeapon(categoryWeapons, context)
-  +selectStaleMarketWeapon(categoryWeapons, context)
-}
 
-class SimulationMarketBotSchedule {
-  +monthsBetween(fromYear, fromMonth, toYear, toMonth)
-  +isRegularReleaseDue(settings, year, month)
-  +isFamilyUpgradeDue(latest, year, month)
-}
 
-class SimulationMarketBotCapacity {
-  +planCategoryCapacity(categoryWeapons, context, options): CapacityPlan
-  +ensureCategoryCapacity(context, category, reason, options): CapacityDecision
-  +withdrawUnderperformingWeapons(context)
-}
 
-class SimulationMarketBotDiversityPolicy {
-  +normalizeDiversityName(name): string
-  +resolveMarketWeaponDiversityKey(weapon): string
-  +countActiveCategoryFamilies(categoryWeapons): number
-  +resolveCategoryDiversityTarget(category, year): number
-  +hasCategoryDiversityDeficit(categoryWeapons, category, year): boolean
-}
 
-class SimulationMarketBotReleasePlanner {
-  +buildLatestFamilyHistory(history)
-  +findDueLearnedRelease(context)
-  +findDueUpgrade(context)
-  +findNewFamilyRelease(context)
-  +isRegularReleaseDue(settings, year, month)
-  +selectNewFamily(context, category)
-  -rankRegionalFamilies(families, currentYear)
-}
 
-class SimulationMarketBotWeaponRepository {
-  +withdrawStaleWeapons(simulationId, year, month)
-  +listActiveMarketBotWeapons(simulationId)
-  +listMarketBotFamilyHistory(simulationId)
-  +withdrawMarketBotWeapon(simulationId, weaponId, year, month, reason)
-  +insertGeneratedMarketBotWeapon(simulationId, release, year, month)
-}
 
-class MarketBotCatalogModel {
-  +marketBotCategoryKeys: string[]
-  +listEligibleFamilies(category, year)
-  +isFamilyRegionallyAvailable(family, year): boolean
-  +resolveInitialVersionIndex(category, familyKey, year): number|null
-  +createInitialFamilyRelease(category, familyKey, year): Release|null
-  +createFamilyUpgrade(category, familyKey, currentVersionIndex, year)
-  +createMarketBotWeapon(category, familyKey, versionIndex)
-}
 
-class MarketBotLearningModel {
-  +createLearnedWeaponSuccessor(template)
-  +resolveSuccessorName(name, useCount)
-  +resolveImprovedStats(template, versionIndex)
-}
 
 class WeaponHealthBalancePolicy {
   +ACTIVE_WEAPON_HEALTH_MULTIPLIER: 2
@@ -1487,12 +1383,36 @@ class SimulationUnWarMandateRepository {
 }
 
 class SimulationUnResolutionLifecycleRepository {
-  +ensureResolutionCanBeSuperseded(simulationId, resolutionId, transitionResolutionId, transitionType)
-  +applyAdoptedResolutionEffect(simulationId, resolutionId, timelineRow)
+  +ensureResolutionCanBeSuperseded(simulationId, resolutionId, transitionResolutionId)
+  +applyAdoptedResolutionEffect(simulationId, resolutionId, timelineRow): ciljevi, obaveze ulaska u rat, mandat
   -ensureNoActiveImfLoan(simulationId, resolutionId)
-  -ensureNoOtherPendingTransition(simulationId, resolutionId, transitionResolutionId)
   -markTargetResolutionRevoked(simulationId, targetResolutionId, transitionResolutionId, timelineRow)
 }
+
+class SimulationUnSupersessionRepository {
+  +insertUnSupersessions(simulationId, resolutionId, targetIds)
+  +listUnSupersessionTargetIds(simulationId, resolutionId)
+  +findPendingSupersession(simulationId, targetId, excludedResolutionId)
+  +mapUnSupersessionsByResolutionId(simulationId)
+}
+
+class SimulationUnResolutionLifecycleState {
+  +resolveUnResolutionLifecycleState(row, rules, measures, supersedes): resolutionKind + provisionTypes + isRevoked + isEnforced
+}
+
+class SimulationUnResolutionValidation {
+  +normalizeResolutionPayload(payload): resolutionKind + storageResolutionType + supersedesResolutionIds + rules + measures + warMandate
+}
+
+class UnSupersessionSchema {
+  simulation_un_resolution_supersessions
+}
+
+SimulationUnResolutionRepository --> SimulationUnResolutionValidation
+SimulationUnResolutionRepository --> SimulationUnSupersessionRepository
+SimulationUnResolutionLifecycleRepository --> SimulationUnSupersessionRepository
+SimulationUnResolutionReadRepository --> SimulationUnResolutionLifecycleState
+SimulationUnSupersessionRepository --> UnSupersessionSchema
 
 class SimulationUnBudgetRepository {
   +createUnBudgetTransfer(simulationId, payload)
@@ -1519,7 +1439,8 @@ class SimulationUnMemberMetricsRepository {
 }
 
 class SimulationUnPolicyRules {
-  +buildUnPolicyForMember(resolutionRows, rulesByResolutionId, metrics)
+  +buildUnPolicyForMember(resolutionRows, rulesByResolutionId, metrics, stateId): samo pravila upucena clanici
+  +isRuleApplicableToState(rule, stateId): sve clanice ili bas ta clanica; sankcija uvek kandidat
   +createDefaultUnPolicy()
   -applyRuleToPolicyDraft(policyDraft, rule)
   -buildResolutionLimit(resolutionRow, rule, metrics)
@@ -1527,13 +1448,20 @@ class SimulationUnPolicyRules {
 
 class SimulationUnRuleCatalog {
   +UN_RULE_DEFINITIONS
-  +normalizeUnRules(rawRules)
+  +normalizeUnRules(rawRules, defaultTarget): rule + targetScope + targetStateId
+  +listUnRuleTargetStateIds(rules)
+  -normalizeUnRuleTarget(rawRule, kind, defaultTarget)
 }
 
 class SimulationUnResolutionRuleRepository {
-  +insertUnResolutionRules(simulationId, resolutionId, rules)
-  +mapUnResolutionRulesByResolutionId(simulationId)
+  +insertUnResolutionRules(simulationId, resolutionId, rules): sa ciljem pravila
+  +mapUnResolutionRulesByResolutionId(simulationId): rule + targetStateName
 }
+
+class UnRuleTargetSchema {
+  +ensureUnRuleTargetSchema(run, all): target_scope/target_state_id + prenos cilja rezolucije
+}
+SimulationUnResolutionRuleRepository --> UnRuleTargetSchema
 
 class SimulationUnComplianceRepository {
   +buildUnComplianceBoard(simulationId, memberRows, incomesByState?)
@@ -1542,7 +1470,6 @@ class SimulationUnComplianceRepository {
 
 class SimulationUnPolicyReadRepository {
   +listEnforceableUnResolutionRows(simulationId): policy + adopted + !revoked + hasRules
-  +filterResolutionRowsForState(resolutionRows, stateId)
   +resolveUnMemberPolicyState(simulationId, stateId): isUnMember + policy + limits
   +resolveUnPolicyForMemberState(simulationId, stateId)
   +resolveUnPurchaseRestrictionForState(simulationId, stateId, marketCategory)
@@ -1563,7 +1490,7 @@ class SimulationUnTaxRepository {
 }
 
 class SimulationModel {
-  +normalizeSimulationRow(row, states, marketWeapons, armies, stateBudgetTransfers, withdrawnMarketWeapons, unOrganization, marketBot)
+  +normalizeSimulationRow(row, states, marketWeapons, armies, stateBudgetTransfers, withdrawnMarketWeapons, unOrganization)
   +normalizeStateRow(row)
   +enrichStatesWithConfederations(states, membershipRows)
   +enrichStatesWithArmyStats(states, armies)
@@ -1630,14 +1557,11 @@ class SimulationArmiesUiUtils {
 }
 
 class SimulationMarketUiUtils {
+  +marketWeaponCategoryOptions
   +validateMarketWeaponDraft(draft)
   +createEmptyMarketWeaponDraft()
 }
 
-class SimulationMarketCatalogUi {
-  +filterAndSortMarketWeapons(weapons, searchTerm, categoryFilter, sortConfig)
-  +resolveMarketSortableValue(weapon, key)
-}
 
 class SimulationMarketHistoryUi {
   +formatMarketListedDate(year, month)
@@ -2507,7 +2431,7 @@ package "Wars and Battles" {
 
   class SimulationNextTurnService {
     +getNextTurnBattlePreviewRecord(simulationId)
-    +executeSimulationNextTurnRecord(simulationId, payload)
+    +executeSimulationNextTurnRecord(simulationId, payload): posle commit-a runCompanyBoardMeeting
     +normalizeBattleApprovals(payload)
   }
 
@@ -2792,9 +2716,12 @@ class Database {
   +ensureSimulationStateSchema()
   +ensureConfederationMembershipSchema()
   +ensureMarketWeaponSchema()
-  +ensureMarketBotSchema()
-  +ensureMarketBotLearningSchema()
+  +ensureMarketBotSchema(): samo kompatibilnost starih baza
+  +ensureMarketBotLearningSchema(): samo kompatibilnost starih baza
   +synchronizeMarketBotCatalogNames()
+  +ensureCompanyCoreSchema()
+  +ensureCompanyAgentSchema()
+  +ensureProcurementSchema(): deliveries.cost (COGS)
   +ensureArmySchema()
   +ensureUnSchema()
   +ensureUnTreasurySynchronizationSchema()
@@ -2827,7 +2754,6 @@ UseWeaponModernizationPresetsHook --> ArmyStructureApi
 SimulationArmyMutationHandlers --> UseWeaponModernizationPresetsHook
 SimulationArmyDetailsPage --> SimulationArmyDetailsView
 SimulationMarketPage --> SimulationMarketView
-SimulationMarketPage --> UseSimulationMarketBotHook
 SimulationUnPage --> SimulationUnView
 SimulationArmyDetailsView --> SimulationSidebar
 SimulationArmyDetailsView --> UseArmyCommandCenterHook
@@ -2840,6 +2766,10 @@ ArmyOrgChart --> ArmyOrgChartNode
 ArmyOrgChart --> UseDragScrollHook
 ArmyOrgChart --> UseArmyTreeDragAndDropHook
 ArmyOrgChartNode --> ArmyOrgChartNode
+ArmyOrgChart --> ArmyNodeCategoryCounts
+ArmyOrgChartNode --> ArmyNodeCategoryCounts
+SimulationArmyDetailsView --> UseArmyContractsHook : jedno ucitavanje ugovora
+SimulationArmyDetailsView --> ArmyPlannedWeaponsUi
 ArmyNodeDetailPanel --> ArmyNodeDetailHeader
 ArmyNodeDetailPanel --> UseArmyStackTableViewHook
 ArmyNodeDetailPanel --> ArmyWeaponStackTable
@@ -2880,8 +2810,7 @@ SimulationArmyDetailsView --> ArmyWeaponTransferModal
 SimulationArmyDetailsView --> ArmyWeaponModernizeModal
 SimulationArmyDetailsView --> ArmyWeaponRetireModal
 ArmyWeaponStackModal --> ArmyPurchaseDetailsPreview
-ArmyPurchaseDetailsPreview --> ArmyHoldingDistributionPreview
-UseArmyWeaponPurchaseDraftHook --> UseHoldingDistributionDraftHook
+ArmyPurchaseDistribution --> ArmyHoldingDistributionPreview
 UseArmyWeaponPurchaseDraftHook --> ArmyBudgetOwnerUiUtils
 ArmyWeaponModernizeModal --> ArmyBudgetOwnerUiUtils
 ArmyWeaponMutationHandlers --> ArmyBudgetOwnerUiUtils
@@ -2942,9 +2871,7 @@ SimulationMarketView --> SimulationSidebar
 SimulationUnView --> SimulationSidebar
 SimulationStatesView --> SimulationStatesTable
 SimulationArmiesView --> SimulationArmiesTable
-SimulationMarketView --> SimulationMarketTable
 SimulationMarketView --> SimulationMarketWithdrawnTable
-SimulationMarketView --> SimulationMarketBotPanel
 SimulationUnView --> UnMetricsBar
 SimulationUnView --> UnAssemblyTab
 SimulationUnView --> UnResolutionsTab
@@ -2964,7 +2891,16 @@ UnResolutionVotesPanel --> UnBallot
 UnResolutionVotesPanel --> UnVoteProgress
 UnResolutionVotesPanel --> UnResolutionSummary
 UnResolutionComposer --> UnResolutionBasics
-UnResolutionBasics --> UnWarMandateFields
+UnResolutionComposer --> UnResolutionProvisions
+UnResolutionProvisions --> UnWarMandateFields
+UnResolutionProvisions --> UnMeasureFields
+UnResolutionProvisions --> UnProvisionPalette
+UnResolutionProvisions --> UnProvisionCard
+UnResolutionProvisions --> UnClauseEditor
+UnResolutionProvisions --> UnRuleTargetPicker
+UnProvisionPalette --> SimulationUnProvisionCatalogUi
+UnResolutionComposer --> UnResolutionPreview
+UnResolutionPreview --> UnRuleList
 UnResolutionComposer --> SimulationUnResolutionDraftUi
 UnResolutionComposer --> SimulationUnWarMandateUi
 UnResolutionSummary --> SimulationUnWarMandateUi
@@ -2974,10 +2910,8 @@ SimulationUnReadRepository --> SimulationUnWarMandateRepository : mandateWarOpti
 SimulationBattleUnContingentRepository --> SimulationUnWarMandateRepository : findActiveUnWarMandate
 SimulationWarDetailReadRepository --> SimulationUnWarMandateRepository : unMandate
 SimulationUnWarMandateRepository --> Database
-UnResolutionComposer --> UnClauseGroup
-UnResolutionComposer --> UnRuleList
-UnClauseGroup --> UnCategorySelectGrid
-UnClauseGroup --> UnCategoryAmountGrid
+UnClauseEditor --> UnCategorySelectGrid
+UnClauseEditor --> UnCategoryAmountGrid
 UnResolutionSummary --> UnRuleList
 UnMembersTable --> UnConfirmAction
 UnResolutionArchive --> UnResolutionSummary
@@ -3015,11 +2949,8 @@ SimulationStatesView --> StateBudgetTransfersUiUtils
 SimulationStatesView --> StateDebtUiUtils
 SimulationArmiesPage --> SimulationArmiesUiUtils
 SimulationMarketPage --> SimulationMarketUiUtils
-SimulationMarketPage --> SimulationMarketCatalogUi
 SimulationMarketUiUtils --> MarketWeaponMetricsUi
-SimulationMarketTable --> SimulationMarketHistoryUi
 SimulationMarketWithdrawnTable --> SimulationMarketHistoryUi
-SimulationMarketBotPanel --> SimulationMarketHistoryUi
 SimulationUnPage --> UseSimulationUnActions
 UseSimulationUnActions --> SimulationUnUiUtils
 SimulationUnUiUtils --> SimulationUnPresentationUi
@@ -3039,7 +2970,6 @@ SimulationArmiesPage --> SimulationsApi
 SimulationArmyDetailsPage --> SimulationsApi
 SimulationArmyMutationHandlers --> ArmyStructureApi
 SimulationMarketPage --> SimulationsApi
-UseSimulationMarketBotHook --> SimulationsApi
 UseSimulationUnActions --> SimulationUnApi
 SimulationsApi --> SimulationController
 SimulationsApi --> SimulationPayloads
@@ -3059,7 +2989,6 @@ SimulationArmyGroupController --> SimulationArmyStructureService
 SimulationArmyGroupController --> SimulationArmyControllerShared
 SimulationArmyController --> SimulationArmyControllerShared
 SimulationMarketController --> SimulationMarketService
-SimulationMarketController --> SimulationMarketBotService
 SimulationUnController --> SimulationUnService
 SimulationController --> CorsPolicy
 SimulationService --> SimulationStatePayloadNormalizer
@@ -3137,41 +3066,10 @@ SimulationStateIncomeRepository --> SimulationCityRepository
 SimulationStateIncomeRepository --> EmploymentPolicy
 SimulationUnComplianceRepository --> SimulationStateIncomeRepository : procena osnovice bez zadatih prihoda
 SimulationUnTaxRepository --> TerritoryIncomePolicy
-SimulationTurnRepository --> SimulationMarketRepository
-SimulationTurnRepository --> SimulationMarketBotMaintenanceRepository
-SimulationMarketService --> SimulationMarketRepository
-SimulationMarketBotService --> SimulationMarketBotRepository
-SimulationMarketBotMaintenanceRepository --> SimulationMarketBotRepository
-SimulationMarketRepository --> SimulationMarketBotLearningRepository
-SimulationMarketBotMaintenanceRepository --> SimulationMarketBotLearningRepository
-SimulationMarketBotMaintenanceRepository --> MarketBotCatalogModel
-SimulationMarketBotMaintenanceRepository --> SimulationMarketBotWeaponRepository
-SimulationMarketBotMaintenanceRepository --> SimulationMarketBotReleasePlanner
-SimulationMarketBotMaintenanceRepository --> SimulationMarketBotCapacity
-SimulationMarketBotMaintenanceRepository --> SimulationMarketBotDiversityPolicy
-SimulationMarketBotMaintenanceRepository --> SimulationMarketBotContext
-SimulationMarketBotService --> SimulationMarketBotRefreshRepository
-SimulationMarketBotRefreshRepository --> SimulationMarketBotRefreshPlanner
-SimulationMarketBotRefreshRepository --> SimulationMarketBotContext
-SimulationMarketBotRefreshRepository --> SimulationMarketBotWeaponRepository
-SimulationMarketBotRefreshPlanner --> MarketBotCatalogModel
-SimulationMarketBotContext --> SimulationMarketBotReleasePlanner
-SimulationMarketBotContext --> SimulationMarketBotDiversityPolicy
-SimulationMarketBotContext --> SimulationMarketBotRepository
-MarketBotCatalogModel --> MarketBotPowerPolicy
-SimulationMarketBotCapacity --> SimulationMarketBotPerformance
-SimulationMarketBotDiversityPolicy --> MarketBotCatalogModel
-SimulationMarketBotReleasePlanner --> SimulationMarketBotSchedule
-SimulationMarketBotReleasePlanner --> MarketBotCatalogModel
-SimulationMarketBotReleasePlanner --> MarketBotLearningModel
-MarketBotCatalogModel --> WeaponHealthBalancePolicy
-MarketBotLearningModel --> WeaponHealthBalancePolicy
-SimulationMarketBotWeaponRepository --> SimulationMarketBotPerformance
 SimulationRepository --> SimulationModel
 SimulationRepository --> StateBudgetTransferModel
 SimulationRepository --> SimulationStateBudgetTransferReadRepository
 SimulationRepository --> SimulationUnReadRepository
-SimulationRepository --> SimulationMarketBotRepository
 SimulationRepository --> SimulationMarketReadRepository
 SimulationRepository --> ArmyModel
 SimulationRepository --> MarketWeaponModel
@@ -3196,17 +3094,11 @@ SimulationStateBudgetTransferRepository --> SimulationRepository
 SimulationStateBudgetTransferReadRepository --> Database
 SimulationArmyRepository --> SimulationRepository
 SimulationArmyStructureGroupRepository --> SimulationArmyStructureSharedRepository
-SimulationArmyStructureWeaponRepository --> SimulationArmyStructureWeaponPurchaseRepository
 SimulationArmyStructureWeaponRepository --> SimulationArmyStructureWeaponMovementRepository
 SimulationArmyStructureWeaponRepository --> SimulationArmyStructureWeaponModernizationRepository
-SimulationArmyStructureWeaponPurchaseRepository --> SimulationArmyStructureDistributionRepository
-SimulationArmyStructureWeaponPurchaseRepository --> SimulationArmyStructureSharedRepository
-SimulationArmyStructureWeaponPurchaseRepository --> SimulationUnPolicyReadRepository
-SimulationArmyStructureWeaponPurchaseRepository --> SimulationArmyStructureWriteHelpers
 SimulationArmyStructureWriteHelpers --> ArmyWeaponStackMergeModel
 ArmyWeaponStackRepair --> ArmyWeaponStackMergeModel
 SimulationArmyStructureGroupRepository --> SimulationArmyStructureReadRepository
-SimulationArmyStructureWeaponPurchaseRepository --> SimulationArmyStructureReadRepository
 SimulationArmyStructureWeaponMovementRepository --> SimulationArmyStructureDistributionRepository
 SimulationArmyStructureWeaponMovementRepository --> SimulationArmyStructureSharedRepository
 SimulationArmyStructureWeaponMovementRepository --> SimulationArmyStructureWriteHelpers
@@ -3220,20 +3112,14 @@ SimulationArmyStructureWeaponModernizationRepository --> SimulationArmyStructure
 SimulationUnBudgetRepository --> SimulationArmyRepository
 SimulationArmyStructureDistributionRepository --> SimulationArmyStructureSharedRepository
 SimulationArmyStructureDistributionRepository --> SimulationArmyStructureWriteHelpers
-SimulationMarketRepository --> SimulationRepository
 SimulationStateRepository --> Database
 SimulationStateBudgetTransferRepository --> Database
 SimulationStateSharedRepository --> Database
 SimulationArmyRepository --> Database
 SimulationArmyStructureSharedRepository --> Database
 SimulationArmyStructureGroupRepository --> Database
-SimulationArmyStructureWeaponPurchaseRepository --> Database
 SimulationArmyStructureWeaponMovementRepository --> Database
 SimulationArmyStructureWeaponModernizationRepository --> Database
-SimulationMarketRepository --> Database
-SimulationMarketBotRepository --> Database
-SimulationMarketBotLearningRepository --> Database
-SimulationMarketBotWeaponRepository --> Database
 SimulationMarketReadRepository --> Database
 SimulationUnReadRepository --> Database
 SimulationUnMembershipRepository --> Database
@@ -3544,15 +3430,6 @@ MarketPricePreview --> WeaponPricingPolicy
 ModernizationCostUi --> HoldingWeaponDetailsUi : source modernizationUnitCost
 WeaponPricingSchema --> WeaponPricingPolicy
 
-class MarketBotOfferPolicy {
- +selectBalancedFamily(category, year, weapons, families)
- +hasOfferDeficit(weapons, category, year)
- +preservesOfferCoverage(weapons, candidate, year, replacement)
-}
-SimulationMarketBotContext --> MarketBotOfferPolicy
-class StandaloneMarketRebalance
-StandaloneMarketRebalance --> SimulationMarketBotRefreshPlanner
-StandaloneMarketRebalance --> MarketBotOfferPolicy
 
 class BalancedCasualtyPolicy {
  +spendBalancedFunds(stacks, funds, limit)
@@ -4196,6 +4073,7 @@ class SimulationStatisticsService {
 }
 class SimulationStatisticsController {
   +getSimulationStatistics(request, response)
+  +getIndustryStatistics(request, response): GET /statistics/industry
 }
 class SimulationStatisticsPage {
   EconomyTabs (?tab= states | armies)
@@ -4237,6 +4115,111 @@ StatisticsArmiesPanel --> StatisticsSeriesPicker
 StatisticsArmiesPanel --> StatisticsSummaryTable
 StatisticsCategoryChart --> StatisticsLineChart
 StatisticsStatesPanel --> StatisticsUi
+
+' ===== Statistika marketa i kompanija (REQ-SW-182, REQ-SW-183) =====
+class IndustryStatisticsSchema {
+  simulation_company_turn_stats (novac, kredit, zaliha, zaostalo, kapacitet, ugovori, na vreme, ocena ciljeva)
+  simulation_market_turn_stats (ponude, firme, prosecna/najniza cena, vrednost za novac, zaliha, kapacitet, zaostalo)
+}
+class IndustrySnapshotModel {
+  +buildCompanySnapshots(context)
+  +buildMarketSnapshots(context)
+}
+class IndustrySeriesShared {
+  +indexEventTotals(rows) / readEvent / rollingEvent (4 poteza)
+  +FINANCING_ENTRY_TYPES (kredit, pocetni kapital, GM korekcija)
+}
+class IndustryMarketSeriesModel {
+  +buildMarketSeries({ turns, categories, companies, marketStats, eventIndex }): kategorije + "Ukupno", HHI 4 poteza
+}
+class IndustryCompanySeriesModel {
+  +buildCompanySeries({ turns, categories, companies, companyStats, ledgerRows, eventIndex }): prihod/rashodi/neto tok, udeli
+}
+class IndustryCompanyLedgerModel {
+  +indexLedgerByCompany(ledgerRows)
+  +buildCompanyMoneySeries(byTurn, turns): novac i kredit na kraju poteza iz knjige, rashodi po grupama
+  +EXPENSE_GROUPS (proizvodnja, linije/skladiste/podrska, kamata, razvoj, penali)
+}
+class CompanyBusinessUi {
+  +MONEY_LINES / EXPENSE_GROUP_LABELS
+  +summarizeBusiness(series): novac, promena, ukupno, neto/prihod, trend 4 poteza, najbolji/najslabiji potez
+}
+class CompanyBusinessPanel {
+  sazetak + grafikon novac/prihod/rashodi/neto tok/kredit + tabela po potezima
+  -selectedIds
+}
+class CompanyBusinessTable {
+  po potezu (najnoviji prvi): prihod, rashodi po grupama, neto tok, novac, kredit
+}
+class CompanyBusinessHistory {
+  "Poslovanje kroz vreme" u sekciji Finansije jedne firme
+}
+IndustryCompanySeriesModel --> IndustryCompanyLedgerModel
+CompaniesStatisticsView --> CompanyBusinessPanel
+CompanyFinanceSection --> CompanyBusinessHistory
+CompanyBusinessHistory --> UseIndustryStatisticsHook
+CompanyBusinessHistory --> CompanyBusinessPanel
+CompanyBusinessPanel --> CompanyBusinessUi
+CompanyBusinessPanel --> CompanyBusinessTable
+CompanyBusinessPanel --> StatisticsLineChart
+CompanyBusinessPanel --> StatisticsSeriesPicker
+class SimulationIndustryStatisticsRepository {
+  +recordIndustryTurnSnapshot(simulationId, turn): samo ako simulacija ima kompanije
+  +listCompletedTurns / listCompanyTurnStats / listMarketTurnStats
+  +listEventTotals (order, delivery, cancel) / listLedgerTotals
+}
+class IndustryStatisticsService {
+  +getIndustryStatisticsRecord(simulationId): {simulation, turns, categories, market: {categories}, companies}
+}
+class UseIndustryStatisticsHook {
+  +GET /statistics/industry -> { record, error, isLoading }
+}
+class IndustryStatisticsUi {
+  +MARKET_METRICS / COMPANY_METRICS
+  +colorItems / lastValue / sumLast(4) / formatUnits / formatPercent / formatIndex
+}
+class StatisticsMetricPanel {
+  izbor pokazatelja (metric.read opciono), izbor serija, grafikon, tabela promena
+}
+class MarketStatisticsTab {
+  kartica "Statistika" na marketu (?tab=statistics)
+  -shareCategory
+}
+class MarketStatisticsSummary {
+  presek poslednja 4 poteza po kategoriji + lider sa udelom
+}
+class CompaniesStatisticsView {
+  kartica "Statistika" na kompanijama (?view=statistics)
+  -focusedId
+}
+class CompanyRankingTable {
+  uporedna tabela, sortiranje po koloni, najbolja vrednost istaknuta
+  -sortKey
+}
+SimulationIndustryStatisticsRepository ..> IndustryStatisticsSchema
+SimulationIndustryStatisticsRepository --> IndustrySnapshotModel
+SimulationIndustryStatisticsRepository --> CompanyContextService : snimak industrije
+SimulationTurnRepository --> SimulationIndustryStatisticsRepository : snimak industrije pre obracuna poteza
+IndustryStatisticsService --> SimulationIndustryStatisticsRepository
+IndustryStatisticsService --> IndustryMarketSeriesModel
+IndustryStatisticsService --> IndustryCompanySeriesModel
+IndustryMarketSeriesModel --> IndustrySeriesShared
+IndustryCompanySeriesModel --> IndustrySeriesShared
+SimulationStatisticsController --> IndustryStatisticsService : getIndustryStatistics
+SimulationMarketView --> MarketStatisticsTab
+MarketStatisticsTab --> UseIndustryStatisticsHook
+MarketStatisticsTab --> MarketStatisticsSummary
+MarketStatisticsTab --> StatisticsMetricPanel
+CompaniesView --> CompaniesStatisticsView
+CompaniesStatisticsView --> UseIndustryStatisticsHook
+CompaniesStatisticsView --> CompanyRankingTable
+CompaniesStatisticsView --> StatisticsMetricPanel
+StatisticsMetricPanel --> StatisticsLineChart
+StatisticsMetricPanel --> StatisticsSeriesPicker
+StatisticsMetricPanel --> StatisticsSummaryTable
+StatisticsMetricPanel --> StatisticsUi
+MarketStatisticsTab --> IndustryStatisticsUi
+CompaniesStatisticsView --> IndustryStatisticsUi
 
 ' ===== Odredbe mira sa parametrima i obaveze (REQ-SW-141..147) =====
 class PeaceClauseCatalog <<shared>> {
@@ -4293,7 +4276,6 @@ SimulationWarPeaceObligationClauseRepository --> PeaceClauseCatalog
 SimulationWarPeaceObligationClauseRepository ..> PeaceObligationSchema
 SimulationPeaceObligationRepository --> PeaceClauseCatalog
 SimulationTurnMutationsRepository --> SimulationPeaceObligationRepository : applyPeaceTributes
-SimulationArmyStructureWeaponPurchaseRepository --> SimulationPeaceObligationRepository : ogranicenje kupovine
 SimulationWarRepository --> SimulationPeaceObligationRepository : pakt pri objavi rata
 SimulationWarParticipantRepository --> SimulationPeaceObligationRepository : pakt pri ulasku u rat
 SimulationBattleRepository --> SimulationPeaceObligationRepository : pakt pri bitci
@@ -4316,13 +4298,14 @@ class UnMeasureCatalog <<shared>> {
   +resolveAidInstallment(amountPerState, installmentCount, paidInstallments)
 }
 class SimulationUnMeasureValidation {
-  +normalizeUnMeasurePayload(payload, title, description, proposerStateId)
+  +normalizeUnMeasures(list): measure[] (max 8)
+  +normalizeWarMandate({warId, side})
 }
 class SimulationUnMeasureRepository {
   +ensureUnMeasureCanBeProposed(simulationId, measure): stateNames
   +insertUnResolutionMeasure() / updateUnMeasureResult()
-  +listActiveUnMeasures(simulationId, type) / mapUnMeasuresByResolutionId()
-  +findMeasureByResolutionId()
+  +listActiveUnMeasures(simulationId, type) / mapUnMeasuresByResolutionId(): Map<id, measure[]>
+  +listMeasuresByResolutionId(simulationId, resolutionId)
 }
 class SimulationUnMeasureEnforcementRepository {
   +ensureNoUnWarEntryBan(simulationId, warId, stateIds)
@@ -4331,7 +4314,7 @@ class SimulationUnMeasureEnforcementRepository {
   +applyUnEconomicAid(simulationId)
 }
 class SimulationUnWarEntryRepository {
-  +applyUnWarEntryObligation(simulationId, resolutionId)
+  +applyUnWarEntryObligations(simulationId, resolutionId): sve war_entry mere rezolucije
 }
 class UnMeasureSchema {
   simulation_un_resolution_measures
@@ -4438,4 +4421,678 @@ CityFactoriesPanel --> CityFactoryPanelUi
 CityFactoryRow --> FactoryNameEditor
 CityFactoryRow --> CityFactoryPanelUi
 
+' ===== AI kompanije, market ugovora i nabavka (REQ-013/015/016/022, REQ-SW-156..175) =====
+package "frontend/procurement" {
+  class SimulationProcurementApi {
+    +fetchMarketOffers(simulationId, stateId)
+    +fetchMarketOverview(simulationId)
+    +fetchMarketPolicy / updateMarketPolicy(simulationId, payload)
+    +fetchNegotiations(simulationId, filters)
+    +requestContractOffer(simulationId, payload)
+    +counterContractOffer(simulationId, negotiationId, payload)
+    +signContractOffer(simulationId, negotiationId, payload)
+    +cancelContractNegotiation(simulationId, negotiationId)
+    +fetchContracts(simulationId, filters)
+    +prepayContract / annexContract / cancelContract(simulationId, contractId, ...)
+  }
+  class UseProcurementMarketHook {
+    +reload(): ponude + pregovori + ugovori + pregled
+  }
+  class UseContractNegotiationHook {
+    -negotiation, signedContract, isBusy, error
+    +request(payload)
+    +counter(payload)
+    +sign(variant, target?)
+    +cancel()
+    +open(existing) / reset()
+  }
+  class UseContractActionsHook {
+    +prepay(contract, payAll)
+    +annex(contract, shiftTurns)
+    +cancel(contract)
+  }
+  class MarketBuyerBar
+  class MarketOffersTab
+  class MarketOffersTable
+  class ContractRequestModal
+  class ContractRequestForm
+  class ArmyTargetFields
+  class ContractTermsFields
+  class NegotiationPanel
+  class NegotiationCounterForm {
+    -parameter: quantity | advanceShare | deliveryByTurn | requestedDiscount | scheduleKind
+    -value
+    +prikaz poslednje kontraponude (prihvacena / odbijena + razlog)
+  }
+  class ContractVariantCard
+  class MarketNegotiationsTab
+  class ObligationsCalendar {
+    +props: title, obligations [{ turn, amount }], timeline
+  }
+  class ContractCard {
+    +samo citanje (pregled kompanije)
+  }
+  class ContractMoneyFacts
+  class ContractActions {
+    +uplati sledecu / sve rate, aneks 1-4 poteza, otkazi ostatak
+  }
+  class ContractScheduleTables
+  class MarketOverviewTab
+  class MarketCategoryTable
+  class MarketActivityPanels
+  class MarketArchiveTab
+  class ArmyProcurementPanel {
+    +sazetak: aktivni ugovori, u isporuci, preostale rate, dospelo
+    +kalendar rata 8 poteza, filter aktivne / zavrsene i otkazane
+    -expandedId
+  }
+  class ArmyProcurementRow {
+    +kolone: ugovor, proizvod, tip, kompanija, preostalo, sledeca isporuka, sledeca rata, status
+    +otvoren red: novac, serije i rate, akcije
+  }
+  class UseArmyContractsHook {
+    +reload(): GET contracts?armyId=
+  }
+  class ArmyProcurementUi {
+    +summarizeContract / summarizeArmyContracts
+    +buildArmyObligations(contracts, currentTurn)
+  }
+  class ProcurementUi {
+    +formatMoney / formatPercent / formatSignedPercent
+    +formatTurn(turn, timeline): "MM/GGGG (za N poteza)", bez broja poteza
+    +formatTurnDistance(turn, timeline): za N poteza / ovaj potez / prije N poteza
+    +categoryLabel(category)
+    +PHASE_LABELS, CONTRACT_STATUS_LABELS, NEGOTIATION_STATUS_LABELS
+  }
+  class ContractTermsUi {
+    +toDesiredTerms(terms) / fromDesiredTerms(desired, quantity)
+    +toTargetPayload(value)
+    +resolveDeadlineOptions(timeline, selected)
+  }
+  class MarketOffersUi {
+    +filterAndSortOffers(offers, filters)
+    +resolveEffectivePrice(offer)
+  }
+}
+package "frontend/companies" {
+  class SimulationCompaniesApi {
+    +fetchIndustry(simulationId)
+    +fetchCompany(simulationId, companyId)
+    +updateCompanyIdentity(...)
+    +updateCompanyGoals(simulationId, companyId, goals): PUT /goals
+    +interveneCompanyCash / adjustCompanyStock(...)
+    +updateCompanyParameter(simulationId, companyId, paramKey, payload): samo vrednost
+    +addCompanyProduct(...)
+  }
+  class SimulationCompaniesPage
+  class UseCompaniesDataHook {
+    +reload()
+    +refreshIndustry()
+  }
+  class UseCompanyEditorHook {
+    +run(action, message): postavlja osvezenu karticu firme
+    +fail(message)
+  }
+  class CompaniesView {
+    kartice: Sve kompanije / Statistika (?view=statistics) / po firmi
+  }
+  class IndustryOverview
+  class IndustryCompanyCard
+  class MarketPolicyEditor
+  class CompanyDetailView {
+    +sections: overview, products, production, contracts, finance, development, agent, edit
+  }
+  class CompanyOverviewSection
+  class CompanyProductsSection
+  class CompanyProductionSection
+  class CompanyContractsSection
+  class CompanyFinanceSection
+  class CompanyDevelopmentSection
+  class CompanyAgentSection
+  class CompanyMissionCard {
+    +misija u pravilima: fokus, pozicije, profil proizvoda, nagib parametara
+  }
+  class CompanyLearningStatus {
+    +ucenje ukljuceno/iskljuceno, eksperiment u toku, poslednji koraci
+  }
+  class CompanyGoalsEditor {
+    +tezine ciljeva (0-60%), KPI, poluge, najslabiji cilj pre cuvanja
+  }
+  class CompanyParametersTable {
+    +grupe parametara, logicke granice, korak
+  }
+  class CompanyParameterRow {
+    +GM postavlja samo vrednost
+  }
+  class CompanyLearningPanels
+  class CompanyDecisionLog {
+    +nazivi akcija, filter sjednica/ucenje/GM
+  }
+  class CompanyEditSection
+  class CompanyGmForms
+  class CompanyUi
+  class CompanyAgentUi {
+    +GOAL_HINTS, PARAMETER_GROUPS, PARAMETER_HINTS, ACTION_LABELS
+    +resolveWeakestGoal(kpis, weights)
+  }
+}
+package "backend/companies (cista pravila)" {
+  class CompanyConstants
+  class CompanyProfiles {
+    +COMPANY_PROFILES (7 misija)
+    +normalizeGoalWeights(weights)
+  }
+  class AgentParameterCatalog {
+    +buildInitialParameters(profile)
+    +clampParameterValue(key, value): samo logicke granice kataloga
+    +parameterMap(rows)
+  }
+  class NameRegistry {
+    +pickFamily(category, style, used, options)
+    +resolveVersionName(family, index)
+    +resolveVariantName(name, variant)
+  }
+  class ProductDesignPolicy
+  class ProductCostPolicy {
+    +resolveUnitCost(product, learningFactor)
+    +resolveSupportCost(category, mode, lineInvestment)
+  }
+  class TechnologyPolicy
+  class MarketPricePolicy {
+    +resolvePriceLimits(policy)
+    +resolveTargetAdjustment(parts, limits, { liquidation })
+    +resolveAdjustmentFloor(limits, liquidation): likvidacija do ukupne donje granice
+    +resolveLiquiditySignal({ inCrisis, freeStock, forecast }): -3% u krizi
+    +resolveUnitPrice(baseValue, adjustment)
+  }
+  class ContractPricingPolicy {
+    +resolvePaymentTerm({ advanceShare, turnsToDue, financingRate }): korekcija za avans po trosku finansiranja
+  }
+  class ContractCashflowPolicy {
+    +buildContractCashflow(pkg, { currentTurn, unitCost }): peakNeed, deficits
+    +resolveFinancingCost(deficits, ownFree): 0,5%/potez sopstveni novac, 2%/potez kredit
+    +isFinanceable(peakNeed, { ownFree, creditRoom })
+    +resolveFinancingRate({ ownFree, productionCost })
+    +resolveAdvanceAdjustment({ advanceShare, turnsToDue, financingRate }): +-8%
+    +listAdvanceFloors(): 0..100% korak 5 pp
+  }
+  class LeadTimePolicy {
+    +planProductionSchedule(input)
+    +resolveFirstAvailableTurn(timeline, workPoints, needsSetup, turn)
+    +compactSchedule(schedule, 4): ravnomerne serije, predaja kad je serija gotova (REQ-SW-193)
+  }
+  class ProductionSchedulePolicy {
+    +executeProductionTurn(lines, orders, productsById, budget)
+    -isCommittedOrder(order, productsById): ugovor ili probna serija -> fond ugovora (REQ-SW-201)
+  }
+  class ProductionPlanPolicy {
+    +resolveCategoryShareDemand({ ordersLast4, offersCount, closedShare })
+    +resolveBaselineDemand({ phase, canProduce, unitsPerTurn, siblingCount })
+    +resolvePlanningDemand({ forecast, categoryShare, baseline, demandBoost })
+    +resolveStockTarget / resolveReplenishment / resolveProductionStatus
+  }
+  class DemandForecastPolicy {
+    +updateDemandForecast(previous, observed, alpha)
+    +resolveContractDemand({ events, contracts, productId, period }): ugovor rasporedjen po potezima isporuke (REQ-SW-192)
+  }
+  class LifecyclePolicy {
+    +resolveLifecyclePhase(input): opadanje uz gubitak udela u stabilnoj kategoriji ili uspavanost (8 poteza bez narudzbine)
+  }
+  class SuccessorPolicy {
+    +isEstablishedSuccessor(candidate, product): base varijanta u rastu ili zrelosti (REQ-SW-201)
+    +isLiveSuccessor(candidate, product): base varijanta u probi, rastu ili zrelosti
+  }
+  class PortfolioPolicy {
+    +shouldHarvestCategory({ share, hasContractWork, hasActiveProject, products })
+    +resolveHarvestedCategories(input): kategorije firme u zetvi
+  }
+  class BuyerRiskPolicy {
+    +resolvePublicRisk({ budget, income, overdueObligations, contractObligations, sanctioned }): likvidnost = neplacene rate / (budzet + 2 x prihod) (REQ-SW-194)
+    +updateRating(rating, eventType): paid iz svake uplate na vreme (REQ-SW-196)
+    +resolveClassTerms(buyerClass, minimumAdvance)
+  }
+  class CompanyFinancePolicy {
+    +resolveProductionFunding(input): kredit, budzet ugovora i zalihe posle fiksnih troskova
+    +resolvePeriodInterest({ openingDrawn, drawnInTurn })
+    +resolveCreditMovement(input): prisilna otplata samo iz postojeceg novca
+  }
+  class CapacityPolicy
+  class ContractOfferComposer {
+    +composeContractPackages(input): stock_now, stock_reserve, mixed, production, all_at_once, partial
+    -resolveTermAdvance(input, batches): serije van kreditnog roka -> avans >= udeo troska u ceni (REQ-SW-195)
+    -termPackage(...): termAdvance kad je avans podignut zbog roka
+  }
+  class DealEvaluationPolicy {
+    +evaluatePackage(pkg, context): sigurnost = avans + (1-avans) x p, - trosak finansiranja, financeable; stanje i proizvodnja po marzi (REQ-SW-197)
+    +rankPackages(packages)
+  }
+  class NegotiationStrategyPolicy
+  class ProactiveOfferPolicy
+  class AgentGoals {
+    +computeKpis(metrics)
+    +computeGoalScore(kpis, goals)
+    +resolveOptionUtility(input): nekonacna korisnost -> -1 (REQ-SW-198)
+  }
+  class EstimateLearning
+  class PolicyExperimentPolicy {
+    +GOAL_LEVERS
+    +buildExperimentCandidates(rows, weakestGoal, turn, history): suprotan smer posle vracenog koraka
+    +judgeExperiment(input)
+  }
+  class AgentStrategicOptions {
+    +buildStrategicOptions(snapshot, params, weights): istrazivanje po privlacnosti, ulazak uz otkup linija iz zetve
+    -developmentOptions(): rizik = 0,2 x trosak / novac firme; jedan projekat po proizvodu; bez verzije uz zivog naslednika (REQ-SW-198, REQ-SW-201)
+    -researchOptions(): ne kada je T >= 0,15 iznad najboljeg proizvoda (REQ-SW-199)
+    -categoryEntryOptions(): rizik 0,1 + 0,2 x udeo troska u novcu (REQ-SW-200)
+    -investmentOptions(): bez novog prosirenja dok je linija kategorije u izgradnji; zaostatak usko grlo uz rok >= 3 (REQ-SW-202)
+  }
+  class AgentAssetOptions {
+    +countProductionPortfolio(snapshot): bez kategorija u zetvi
+    +resolvePivotSalvage(snapshot, shortfall)
+    +lineSaleReason(line, { redundant, harvested, inCrisis })
+    +lineOptions(snapshot)
+  }
+  class AgentOptionBuilder {
+    +buildBoardOptions(snapshot): u krizi proaktivne ponude samo sa zalihe
+  }
+  class AgentActionValidator {
+    +validateBoardDecision(output, options, context): cashCost za ulazak uz prodaju linija
+  }
+  class AgentDecisionPolicy <<klasicni AI>> {
+    +decideBoard(options, context): akcije po pravilima izbora + sazetak fokusa; istrazivanje samo uz korisnost > 0 (REQ-SW-199)
+    +decideNegotiation(ranked, context): do 3 varijante + poruka
+    -chooseExperiment(options): parametar najslabijeg cilja, korak u preporucenom smeru
+  }
+  class ParameterAdaptationPolicy {
+    +canAdjustParameter(row, turn, running): svaki potez, posle 2 poteza smirivanja
+    +resolveParameterAdjustments(observations, parameters): jedan korak po pravilu
+  }
+}
+package "backend/services/companies" {
+  class CompanySeedService {
+    +ensureSimulationCompanies(simulationId)
+  }
+  class CompanyContextService {
+    +loadIndustryContext(simulationId)
+  }
+  class CompanyProductViews {
+    +buildProductViews(context): turnsWithoutOrders, dormant
+  }
+  class CompanyHarvestView {
+    +resolveCompanyHarvest(context, companyId)
+  }
+  class CompanyFinanceViews {
+    +attachCompanyFinance(companies, context): obracunska dobit = prihod - COGS - troskovi perioda
+  }
+  class MarketStatsBuilder
+  class MarketIntelService
+  class ProcurementComposeService
+  class ProcurementPackageBuilder {
+    +createPackageBuilder(input): za svaki paket najmanji izvodljiv avans (REQ-SW-191)
+    +resolveMinimumAdvance(build, discount, options): minimum za odbijanje kontraponude
+  }
+  class CompanyMissionView {
+    +buildMissionProfile(company): fokus, pozicije, nagib, poluge, najslabiji cilj
+  }
+  class CompanyMarketObservations {
+    +buildMarketObservations(context, company): prihvatanje, marza, rasprodato, visak, udeo, zastoj placanja
+  }
+  class ProcurementOfferService {
+    +buildContractOffer(input)
+    +buildCounterOffer(input): prihvacena ili odbijena kontraponuda
+  }
+  class ProcurementService {
+    +requestContractOffer / cancelContractNegotiation
+    +loadOpenNegotiation / resolveParticipants
+  }
+  class ProcurementCounterService {
+    +counterContractOffer(simulationId, negotiationId, { parameter, value })
+  }
+  class CounterOfferPolicy {
+    +applyCounter(negotiation, counter)
+    +satisfiesCounter(pkg, counter)
+    +resolveCounterRejection(counter, { buyerTerms, maxDiscount, minimumAdvance, termLimited }): TERM_ADVANCE ili FINANCING
+    +formatCounter(counter, currentTurn)
+    +formatTurnDistance(turn, currentTurn): rok u porukama kompanije
+  }
+  class ProcurementSignService {
+    +signContractOffer(simulationId, negotiationId, payload)
+  }
+  class ContractDeliveryService {
+    +deliverContractBatch(input): samo placena serija; placeno a nepredato -> predato, COGS u isporuci
+  }
+  class ContractService {
+    +prepayContract / annexContract / cancelContractRemainder / listSimulationContracts
+    +cancelContractInternal(...): firma vraca placeno a nepredato (REQ-SW-190)
+  }
+  class ContractFundsService {
+    +creditBuyerPayment(input): svaka uplata kupca odmah na racun firme (buyer_payment)
+    +releasePendingFunds(simulationId, contracts, turn): stari ugovori jednom prenose zadrzane uplate
+    +refundUndelivered(simulationId, contract, amount, turn): povrat sa racuna firme, manjak kreditom banke
+    +retainOnBuyerDefault(contract, { escrow, incurredCost }, turn): kupac nije platio -> zadrzava do troska proizvedenog
+  }
+  class CompanyLearningService {
+    +recordBuyerPayment(input): potpis, rata, ranija uplata -> paid; otkaz kupca samo u kasnjenju (REQ-SW-196)
+  }
+  class CompanyBoardService {
+    +runCompanyBoardMeeting(simulationId)
+  }
+  class CompanyAgentSnapshot {
+    +buildAgentSnapshot(context, company): harvestedCategories, likvidacija i krizni signal cene;
+    successorExists = uhodan naslednik, liveSuccessor = naslednik u probi ili prodaji (REQ-SW-201)
+  }
+  class CompanyBoardActions
+  class CompanyBoardProjects {
+    +enterCategory(context, company, option): prvo prodaje linije iz zetve (salvageLines)
+  }
+  class CompanyReadService {
+    +getIndustryOverview(simulationId)
+    +getCompanyDetail(simulationId, companyId)
+  }
+  class MarketOfferReadService {
+    +getMarketOffers(simulationId, query)
+    +getMarketOverview(simulationId)
+  }
+  class CompanyEditService
+  class ProcurementTurnService {
+    +runProcurementTurn(simulationId)
+  }
+}
+package "backend/repositories (kompanije i nabavka)" {
+  class SimulationCompanyRepository
+  class SimulationCompanyProductRepository
+  class SimulationCompanyAssetRepository {
+    +replanStockOrder(input): jedan nezapoceti nalog za zalihu po proizvodu
+    +cancelStockOrders(productId)
+  }
+  class SimulationCompanyInventoryRepository
+  class SimulationCompanyParameterRepository
+  class SimulationCompanyMemoryRepository
+  class SimulationCompanyMarketRepository
+  class SimulationProcurementNegotiationRepository
+  class SimulationProcurementContractRepository {
+    +listDeliveredBatches(simulationId, fromTurn): sa cost (COGS)
+    fundsPending: uplate starog ugovora koje firma jos nije dobila
+  }
+  class SimulationProcurementMoneyRepository {
+    +applyContractMoney(contractId, delta): escrow = placeno a nepredato (evidencija)
+    +loadContractMoney(contractId)
+    +clearFundsPending(contractId)
+  }
+  class SimulationProcurementDeliveryRepository {
+    +deliverToArmy(simulationId, contract, product, parts, options)
+    +insertDeliveryRecord(record): value + cost
+  }
+}
+
+SimulationMarketPage --> UseProcurementMarketHook
+SimulationMarketPage --> SimulationMarketView
+SimulationMarketView --> MarketBuyerBar
+SimulationMarketView --> MarketOffersTab
+SimulationMarketView --> MarketNegotiationsTab
+SimulationMarketView --> MarketOverviewTab
+SimulationMarketView --> MarketArchiveTab
+SimulationMarketView --> ContractRequestModal
+MarketOffersTab --> MarketOffersTable
+MarketOffersTab --> MarketOffersUi
+ContractRequestModal --> UseContractNegotiationHook
+ContractRequestModal --> ContractRequestForm
+ContractRequestModal --> NegotiationPanel
+ContractRequestForm --> ArmyTargetFields
+ContractRequestForm --> ContractTermsFields
+ArmyTargetFields --> ArmyGroupTargetOptions
+NegotiationPanel --> ContractVariantCard
+NegotiationPanel --> NegotiationCounterForm
+NegotiationPanel --> ArmyTargetFields : proaktivna ponuda bez cilja
+NegotiationCounterForm --> ContractTermsUi
+ContractCard --> ContractScheduleTables
+MarketOverviewTab --> MarketCategoryTable
+MarketOverviewTab --> MarketActivityPanels
+MarketArchiveTab --> SimulationMarketWithdrawnTable
+UseProcurementMarketHook --> SimulationProcurementApi
+UseContractNegotiationHook --> SimulationProcurementApi
+UseContractActionsHook --> SimulationProcurementApi
+ContractTermsFields ..> ContractTermsUi
+ArmyWeaponStackModal --> UseContractNegotiationHook
+ArmyWeaponStackModal --> NegotiationPanel
+ArmyWeaponStackModal --> ContractTermsFields
+ArmyWeaponStackModal --> SimulationProcurementApi : fetchMarketOffers
+ArmyWeaponPurchaseCatalogUi --> MarketOffersUi
+SimulationArmyDetailsView --> ArmyProcurementPanel
+ArmyProcurementPanel --> UseContractActionsHook
+ArmyProcurementPanel --> ObligationsCalendar
+ArmyProcurementPanel --> ArmyProcurementUi
+ArmyProcurementPanel --> ArmyProcurementRow
+ArmyProcurementRow --> ContractMoneyFacts
+ArmyProcurementRow --> ContractScheduleTables
+ArmyProcurementRow --> ContractActions
+ContractCard --> ContractMoneyFacts
+UseArmyContractsHook --> SimulationProcurementApi
+SimulationCompaniesPage --> UseCompaniesDataHook
+SimulationCompaniesPage --> CompaniesView
+UseCompaniesDataHook --> SimulationCompaniesApi
+CompaniesView --> IndustryOverview
+CompaniesView --> CompanyDetailView
+IndustryOverview --> IndustryCompanyCard
+IndustryOverview --> MarketPolicyEditor
+MarketPolicyEditor --> SimulationProcurementApi
+CompanyDetailView --> CompanyOverviewSection
+CompanyDetailView --> CompanyProductsSection
+CompanyDetailView --> CompanyProductionSection
+CompanyDetailView --> CompanyContractsSection
+CompanyDetailView --> CompanyFinanceSection
+CompanyDetailView --> CompanyDevelopmentSection
+CompanyDetailView --> CompanyAgentSection
+CompanyDetailView --> CompanyEditSection
+CompanyContractsSection --> ContractCard
+CompanyContractsSection --> MarketNegotiationsTab
+CompanyAgentSection --> UseCompanyEditorHook
+CompanyAgentSection --> CompanyMissionCard
+CompanyAgentSection --> CompanyLearningStatus
+CompanyAgentSection --> CompanyGoalsEditor
+CompanyAgentSection --> CompanyParametersTable
+CompanyAgentSection --> CompanyLearningPanels
+CompanyAgentSection --> CompanyDecisionLog
+CompanyParametersTable --> CompanyParameterRow
+CompanyEditSection --> UseCompanyEditorHook
+CompanyEditSection --> CompanyGmForms
+CompanyEditSection --> MarketWeaponModal
+CompanyGoalsEditor --> SimulationCompaniesApi
+CompanyGoalsEditor ..> CompanyAgentUi
+CompanyParameterRow ..> CompanyAgentUi
+CompanyDecisionLog ..> CompanyAgentUi
+CompanyParametersTable --> SimulationCompaniesApi
+CompanyGmForms --> SimulationCompaniesApi
+CompanyEditSection --> SimulationCompaniesApi
+CompanyOverviewSection ..> CompanyUi
+CompanyProductsSection ..> ProcurementUi
+
+MarketOfferReadService --> CompanyReadService : loadContextFor
+CompanyReadService --> CompanySeedService
+CompanyReadService --> CompanyContextService
+CompanyReadService --> CompanyAgentSnapshot
+CompanyReadService --> CompanyMissionView
+CompanyMissionView ..> PolicyExperimentPolicy : GOAL_LEVERS
+CompanyMissionView ..> AgentGoals
+CompanyContextService --> CompanyProductViews
+CompanyContextService --> MarketStatsBuilder
+CompanyContextService --> CompanyFinanceViews
+CompanyContextService --> MarketIntelService
+CompanyFinanceViews --> AgentGoals
+CompanyFinanceViews --> CompanyFinancePolicy
+CompanyFinanceViews --> ProductCostPolicy
+CompanyProductViews --> LeadTimePolicy
+CompanyProductViews --> MarketPricePolicy
+CompanyProductViews --> ProductCostPolicy
+CompanyProductViews --> ProductDesignPolicy
+ProcurementService --> ProcurementOfferService
+ProcurementCounterService --> ProcurementService : loadOpenNegotiation, resolveParticipants
+ProcurementCounterService --> ProcurementOfferService : buildCounterOffer
+ProcurementCounterService --> CounterOfferPolicy : applyCounter, formatCounter
+ProcurementComposeService --> CounterOfferPolicy : composeCounterOffer (satisfiesCounter, resolveCounterRejection)
+ProcurementOfferService --> ProcurementComposeService
+ProcurementOfferService --> AgentDecisionPolicy : decideNegotiation
+ProcurementComposeService --> ContractOfferComposer
+ProcurementComposeService --> DealEvaluationPolicy
+ProcurementComposeService --> NegotiationStrategyPolicy
+ProcurementComposeService --> BuyerRiskPolicy
+ContractOfferComposer --> ContractPricingPolicy
+ContractPricingPolicy --> ContractCashflowPolicy
+DealEvaluationPolicy --> ContractCashflowPolicy
+ProcurementComposeService --> ProcurementPackageBuilder
+ProcurementPackageBuilder --> ContractOfferComposer : advanceFloor
+ProcurementPackageBuilder --> ContractCashflowPolicy
+ContractOfferComposer --> LeadTimePolicy
+ProcurementSignService --> ContractDeliveryService
+ProcurementSignService --> ContractFundsService : uplata pri potpisu firmi
+ContractFundsService --> SimulationProcurementContractRepository
+ContractService --> ContractFundsService
+ProcurementTurnService --> ContractFundsService : rate i stari ugovori
+SimulationProcurementContractRepository --> SimulationProcurementMoneyRepository
+ProcurementSignService --> SimulationProcurementContractRepository
+ProcurementSignService --> SimulationUnPurchasePolicyRepository
+ProcurementSignService --> CompanyLearningService
+ContractDeliveryService --> SimulationProcurementDeliveryRepository
+ContractDeliveryService --> SimulationCompanyInventoryRepository
+SimulationProcurementDeliveryRepository --> SimulationArmyStructureDistributionRepository
+ContractService --> SimulationProcurementContractRepository
+SimulationTurnRepository --> ProcurementTurnService
+ProcurementTurnService --> ProductionSchedulePolicy
+ProcurementTurnService --> ProductionPlanPolicy
+ProcurementTurnService --> DemandForecastPolicy
+ProcurementTurnService --> LifecyclePolicy
+ProcurementTurnService --> CompanyFinancePolicy : finansiranje proizvodnje, kamata, prisilna otplata
+ProcurementTurnService --> CompanyHarvestView : zetva linija
+ProcurementTurnService --> SimulationCompanyAssetRepository : replanStockOrder
+ProcurementTurnService --> CapacityPolicy
+ProcurementTurnService --> ContractDeliveryService
+ProcurementTurnService --> ContractService : otkaz zbog neplacanja
+ProcurementTurnService --> PolicyExperimentPolicy
+ProcurementTurnService --> EstimateLearning
+ProcurementTurnService --> ParameterAdaptationPolicy : svaki potez
+ProcurementTurnService --> CompanyMarketObservations
+AgentDecisionPolicy ..> PolicyExperimentPolicy : kandidati eksperimenta
+SimulationNextTurnService --> CompanyBoardService
+CompanyBoardService --> CompanyAgentSnapshot
+CompanyBoardService --> AgentOptionBuilder
+CompanyBoardService --> AgentDecisionPolicy : decideBoard
+CompanyBoardService --> CompanyBoardActions
+CompanyBoardActions --> AgentActionValidator
+CompanyBoardActions --> CompanyBoardProjects
+CompanyBoardProjects --> NameRegistry
+AgentOptionBuilder --> AgentStrategicOptions
+AgentOptionBuilder --> ProactiveOfferPolicy
+AgentStrategicOptions --> SuccessorPolicy
+AgentStrategicOptions --> PortfolioPolicy
+AgentStrategicOptions --> AgentAssetOptions
+CompanyHarvestView --> PortfolioPolicy
+CompanyAgentSnapshot --> CompanyHarvestView
+CompanyAgentSnapshot --> MarketPricePolicy
+AgentStrategicOptions --> CapacityPolicy
+AgentStrategicOptions --> TechnologyPolicy
+CompanySeedService --> CompanyProfiles
+CompanySeedService --> AgentParameterCatalog
+CompanySeedService --> NameRegistry
+CompanyEditService --> CompanyReadService
+CompanyEditService --> SimulationCompanyParameterRepository
+ProductDesignPolicy --> WeaponPricingPolicy
+ProductCostPolicy --> CompanyConstants
+
+
+
+' REQ-SW-176/177
+class "contractOfferComposer" as ContractAlternatives176 {
+  +composeContractPackages(input)
+}
+class "companyDemandService" as DemandService176 {
+  +recordOfferDemand(context, negotiationId, offerVersion)
+}
+class "simulationCompanyDemandRepository" as DemandStore176 {
+  +recordDemandSignal(signal)
+  +listDemandSignals(simulationId, fromTurn)
+}
+class "demandSignalPolicy" as DemandPolicy176 {
+  +summarizeDemandSignals(signals, product, turn)
+}
+class "CompanyProductCard / CompanyMetrics" as CompanyWorkspace176
+class "contractAllocationPolicy" as Allocation176 {
+  +scaleHoldingDistribution(distribution, quantity)
+}
+ProcurementService --> DemandService176 : nakon sastavljanja ponude
+ProcurementComposeService --> ContractAlternatives176 : isti raspolozivi kapacitet
+DemandService176 --> DemandStore176 : kljuc pregovor + verzija
+DemandPolicy176 --> DemandStore176 : maksimum po kupcu/proizvodu/potezu
+CompanyWorkspace176 --> DemandPolicy176 : prikaz kroz getCompanyDetail
+ProcurementSignService --> Allocation176
+
+' REQ-SW-017/174: pregledna nabavka iz vojske
+class ArmyPurchaseWeaponStats {
+  +renderUnitPointsAndStats(weapon)
+  +renderRequestedPoints(weapon, quantity)
+}
+class ArmyPurchaseOfferRow {
+  +renderCompactSelectableRow()
+  +selectProduct(): oznacen izbor ili razlog nedostupnosti
+}
+ArmyWeaponMarketPicker --> ArmyPurchaseOfferRow
+ArmyPurchaseOfferRow --> ArmyPurchaseWeaponStats
+ArmyPurchaseDetailsPreview --> ArmyPurchaseWeaponStats
+ArmyPurchaseWeaponStats --> WeaponPoints : resolveWeaponUnitPoints
+class ArmyPurchaseWorkspace {
+  +renderCatalogAndOrderSideBySide()
+  +renderPersistentSubmitFooter()
+  +switchMobileCatalogAndOrder()
+}
+ArmyWeaponStackModal --> ArmyPurchaseWorkspace
+ArmyPurchaseWorkspace --> ArmyWeaponMarketPicker
+ArmyPurchaseWorkspace --> ArmyWeaponPurchaseSummary
+ArmyWeaponPurchaseSummary --> ArmyPurchaseDetailsPreview
+
+' REQ-SW-206: UN vojska kupuje ugovorom iz UN trezora
+note right of MarketIntelService
+  loadBuyerStates: drzave + UN entitet (isUnEntity)
+  isMarketBuyer(buyer): bez konfederacija i UN entiteta
+end note
+ProcurementService --> MarketIntelService : kupac iz snimka (i UN entitet)
+CompanyAgentSnapshot --> MarketIntelService : isMarketBuyer (bez proaktivnih ponuda UN-u)
+note as UnBuyerClass207
+  REQ-SW-207 buyerRiskPolicy:
+  resolveBuyerClass(p, coverage, strictness, { guaranteed }) -> A za UN
+  resolveGuaranteedProbability(buyer, p) -> max(p, 0,98) za UN
+  koriste procurementComposeService i companyReadService
+end note
+
+' REQ-SW-205: raspored u jedinice tek posle potpisa ugovora
+class ContractAllocationService {
+  +allocateContract(simulationId, contractId, { groupId, holdingDistribution? })
+  +parseHoldingDistribution(value)
+  -loadAllocatableContract(): otvoren, allocationPending, bez predate serije
+  -ensureDistributionMatches(): zbir = kolicina ugovora, samo jedinice holdinga
+}
+class ArmyContractAllocation {
+  +selectGroup(): jedinica ili holding (podrazumevano cvor nabavke)
+  +confirm(): allocateContract API
+  +later(): zatvara prozor, raspored u "Nabavke vojske"
+}
+class ContractAllocationLoader {
+  +loadArmyGroups(contract.armyId)
+}
+class ArmyPurchaseDistribution {
+  +render(group, distribution, quantity, category)
+}
+class SimulationProcurementController {
+  +allocate(req, res)
+}
+SimulationProcurementController --> ContractAllocationService : POST /contracts/:id/allocation
+ContractAllocationService --> ProcurementService : validateArmyTarget
+ContractAllocationService --> ContractDeliveryService : dospele serije posle rasporeda
+ContractAllocationService --> SimulationProcurementContractRepository : setContractAllocation
+ProcurementSignService --> SimulationProcurementContractRepository : allocationPending bez jedinice
+ProcurementTurnService --> SimulationProcurementContractRepository : Rezerva + skidanje oznake, bez penala
+ArmyWeaponStackModal --> ArmyContractAllocation : posle potpisa
+ArmyProcurementRow --> ArmyContractAllocation : "Rasporedi u jedinice"
+NegotiationPanel --> ContractAllocationLoader : market, posle potpisa
+ContractAllocationLoader --> ArmyContractAllocation
+ArmyContractAllocation --> ArmyPurchaseDistribution
+ArmyContractAllocation --> UseHoldingDistributionDraftHook
 @enduml

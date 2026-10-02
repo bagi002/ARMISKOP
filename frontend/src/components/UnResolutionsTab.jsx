@@ -19,12 +19,12 @@ function UnResolutionsTab({ unOrganization, isBusy, actions }) {
     {
       key: 'composer',
       label: 'Novi predlog',
-      hint: 'Nova, zamenska ili ukidajuca rezolucija'
+      hint: 'Nova rezolucija, izmena ili ukidanje'
     },
     {
       key: 'archive',
       label: 'Arhiva',
-      hint: 'Usvojene, odbijene i zamenjene odluke',
+      hint: 'Usvojene, odbijene, izmenjene i ukinute odluke',
       count: decidedResolutions.length
     }
   ];

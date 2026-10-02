@@ -29,13 +29,19 @@ const ARCHIVE_SORT_OPTIONS = Object.freeze([
   { value: 'number', label: 'Po broju rezolucije' }
 ]);
 
+// Oznake vrste rezolucije i vrsta odredbi; filter arhive radi po bilo kojoj od njih (REQ-SW-203).
 const RESOLUTION_TYPE_LABELS = Object.freeze({
-  policy: 'Trajne mere',
-  replacement: 'Izmena',
+  new: 'Nova',
+  amendment: 'Izmena',
   repeal: 'Ukidanje',
+  rules: 'Trajna pravila',
   war_mandate: 'Mandat UN vojske',
   ...Object.fromEntries(unMeasureTypeOptions.map((option) => [option.value, option.label]))
 });
+
+function listResolutionTags(resolution) {
+  return [resolution.resolutionKind, ...(resolution.provisionTypes ?? [])].filter(Boolean);
+}
 
 function resolveArchiveGroup(resolution) {
   if (resolution.isRevoked) {
@@ -60,7 +66,7 @@ function countArchiveGroups(resolutions) {
 }
 
 function listArchiveTypeOptions(resolutions) {
-  const types = [...new Set(resolutions.map((resolution) => resolution.resolutionType))];
+  const types = [...new Set(resolutions.flatMap(listResolutionTags))];
   return types
     .map((value) => ({ value, label: resolveResolutionTypeLabel(value) }))
     .sort((left, right) => left.label.localeCompare(right.label, 'sr'));
@@ -92,7 +98,7 @@ function matchesQuery(resolution, query) {
     resolution.title,
     resolution.description,
     resolution.proposerStateName,
-    resolution.targetStateName
+    ...(resolution.targetStateNames ?? [])
   ].join(' ').toLowerCase();
   return haystack.includes(query);
 }
@@ -101,7 +107,7 @@ function filterArchiveResolutions(resolutions, { group, query, type, sort }) {
   const normalizedQuery = String(query ?? '').trim().toLowerCase();
   return resolutions
     .filter((resolution) => group === 'all' || resolveArchiveGroup(resolution) === group)
-    .filter((resolution) => !type || resolution.resolutionType === type)
+    .filter((resolution) => !type || listResolutionTags(resolution).includes(type))
     .filter((resolution) => matchesQuery(resolution, normalizedQuery))
     .sort(compareResolutions(sort));
 }
@@ -122,6 +128,7 @@ export {
   filterArchiveResolutions,
   groupArchiveResolutions,
   listArchiveTypeOptions,
+  listResolutionTags,
   resolveArchiveGroup,
   resolveResolutionTypeLabel
 };

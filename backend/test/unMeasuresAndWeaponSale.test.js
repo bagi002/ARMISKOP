@@ -31,13 +31,12 @@ async function unScenario() {
   return { ...scenario, thirdStateId, thirdForce };
 }
 
-async function adoptMeasure(scenario, resolutionType, measure) {
+async function adoptMeasure(scenario, measureType, measure) {
   await createUnResolutionRecord(scenario.simulationId, {
-    title: `Mera ${resolutionType}`,
+    title: `Mera ${measureType}`,
     description: 'Test mere',
     proposerStateId: scenario.attackerStateId,
-    resolutionType,
-    measure
+    measures: [{ measureType, ...measure }]
   });
   const [row] = await all('SELECT id FROM simulation_un_resolutions WHERE simulation_id = ? ORDER BY id DESC LIMIT 1;', [
     scenario.simulationId

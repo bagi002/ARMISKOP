@@ -1,46 +1,35 @@
+import { resolveEffectivePrice } from './marketOffersUi';
+import { resolveWeaponUnitPoints } from '../../../shared/weapons/weaponPoints.js';
+
+// Sortiranje ponuda kompanija u modalu vojske (REQ-SW-160).
 const weaponPurchaseSortOptions = [
-  { value: 'price_asc', label: 'Cijena (od nize ka visoj)' },
-  { value: 'listed_year_desc', label: 'Godina (novije prvo)' },
+  { value: 'price_asc', label: 'Cena (od nize ka visoj)' },
+  { value: 'points_desc', label: 'Poeni po komadu (vece prvo)' },
+  { value: 'lead_asc', label: 'Rok (odmah sa stanja prvo)' },
+  { value: 'value_desc', label: 'Vrednost za novac' },
   { value: 'attack_desc', label: 'ATK (vece prvo)' },
-  { value: 'health_desc', label: 'HELTH (vece prvo)' },
-  { value: 'defense_desc', label: 'DEF (vece prvo)' }
+  { value: 'defense_desc', label: 'DEF (vece prvo)' },
+  { value: 'health_desc', label: 'HP (vece prvo)' }
 ];
 
-function resolveWeaponListedYear(weapon) {
-  const listedYear = Number(weapon?.listedYear);
-
-  if (Number.isInteger(listedYear) && listedYear > 0) {
-    return listedYear;
-  }
-
-  const listedAtTimestamp = Date.parse(weapon?.listedAt ?? '');
-
-  if (!Number.isFinite(listedAtTimestamp)) {
-    return 0;
-  }
-
-  return new Date(listedAtTimestamp).getUTCFullYear();
+function resolveLeadTurns(offer) {
+  if (offer.freeStock > 0) return 0;
+  return offer.leadTimeTurns ?? 999;
 }
 
-function resolveWeaponListedYearLabel(weapon) {
-  const listedYear = resolveWeaponListedYear(weapon);
-  return listedYear > 0 ? String(listedYear) : 'N/A';
-}
-
-function resolveSortedMarketWeapons(weapons, sortKey) {
-  const sortedWeapons = [...weapons];
+function resolveSortedOffers(offers, sortKey) {
+  const sorted = [...offers];
   const byId = (left, right) => Number(left.id) - Number(right.id);
+  if (sortKey === 'points_desc') return sorted.sort((left, right) =>
+    (resolveWeaponUnitPoints(right) || 0) - (resolveWeaponUnitPoints(left) || 0) || byId(left, right));
 
-  if (sortKey === 'listed_year_desc') {
-    return sortedWeapons.sort((left, right) => resolveWeaponListedYear(right) - resolveWeaponListedYear(left) || byId(left, right));
-  }
-
-  if (sortKey === 'attack_desc' || sortKey === 'health_desc' || sortKey === 'defense_desc') {
+  if (sortKey === 'lead_asc') return sorted.sort((left, right) => resolveLeadTurns(left) - resolveLeadTurns(right) || byId(left, right));
+  if (sortKey === 'value_desc') return sorted.sort((left, right) => right.valueForMoney - left.valueForMoney || byId(left, right));
+  if (['attack_desc', 'health_desc', 'defense_desc'].includes(sortKey)) {
     const field = sortKey.replace('_desc', '');
-    return sortedWeapons.sort((left, right) => Number(right[field] ?? 0) - Number(left[field] ?? 0) || byId(left, right));
+    return sorted.sort((left, right) => Number(right[field] ?? 0) - Number(left[field] ?? 0) || byId(left, right));
   }
-
-  return sortedWeapons.sort((left, right) => Number(left.price ?? 0) - Number(right.price ?? 0) || byId(left, right));
+  return sorted.sort((left, right) => resolveEffectivePrice(left) - resolveEffectivePrice(right) || byId(left, right));
 }
 
-export { resolveSortedMarketWeapons, resolveWeaponListedYearLabel, weaponPurchaseSortOptions };
+export { resolveSortedOffers, weaponPurchaseSortOptions };

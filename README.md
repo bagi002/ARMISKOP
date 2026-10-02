@@ -68,9 +68,9 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
         prikazuje prosek stanja tih stackova ponderisan kolicinom
       - cena se uvek ponovo izvodi iz trenutnih performansi; kupljeno naoruzanje preuzima trenutne
         performanse ponude kao svoje bazne parametre
-    - kada je AI market bot ukljucen, dodaje nova izdanja, balansira broj
-      aktivnih stavki dinamicno prema prodaji, kvalitetu i kvalitetu po ceni,
-      bez fiksnog cilja ili maksimuma po kategoriji
+    - obracunava nabavku i proizvodnju sedam AI kompanija u istoj transakciji: dospele rate, proizvodnju
+      po linijama, predaju placenih serija, penale, troskove, projekte, operativne politike i ucenje
+      agenata; posle commit-a sledi sjednica uprave svake firme (vidi "AI kompanije" ispod)
     - pre ekonomskih mutacija izvrsava po jedan odobreni borbeni krug svake aktivne bitke koja nije zamrznuta
       vazecim privremenim prekidom vatre,
       stabilnim redosledom po ID-u bitke, i automatski zatvara bitke i ratove koji
@@ -276,7 +276,9 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   - akcija "Obrisi vojsku" potpuno je sakrivena dok vojska ima makar jedan stack naoruzanja; kada vojska ostane bez naoruzanja, akcija postaje vidljiva i nakon potvrde uklanja kompletnu vojsku i sve njene prazne grupe, uz nezavisnu backend proveru istog pravila
   - org-chart dijagram prikazuje celu organizaciju: koren "cela vojska" i kartice grupa/jedinica povezane linijama hijerarhije
   - nazivi cvorova tipa jedinica i holding grupa prikazuju se velikim slovima u karticama, breadcrumb putanji, detaljima, lokacijama naoruzanja i svim modalima bez promene izvorno unetog naziva; nazivi vojski ostaju nepromenjeni
-  - kartica cvora prikazuje naziv, tip, ukupnu i direktnu kolicinu naoruzanja i poene, a kolicine po 6 kategorija se prikazuju na hover kartice
+  - kartica cvora prikazuje naziv, tip, ukupnu i direktnu kolicinu naoruzanja i poene, a na hover kartice se za svaku od 6 kategorija prikazuje "ima / planirano"
+    (planirano = ima + nepredate serije otvorenih ugovora vojske, raspodeljene po jedinicama kao pri isporuci;
+    kategorija u kojoj je nesto naruceno je istaknuta, isto vazi i za karticu "Cela vojska")
   - dijagram je u povrsini fiksne visine i pomera se prevlacenjem misa (drzi levi klik i vuci levo/desno/gore/dole)
   - kartica holding grupe ili jedinice moze se prevuci na drugu holding grupu radi vizuelnog premestanja celog cvora sa podstablom; spustanje na "Cela vojska" premesta cvor na korenski nivo
   - tokom prevlacenja posebno su oznaceni izvor, dozvoljene mete i aktivna meta; jedinice, sopstveno podstablo i trenutni roditelj ne prihvataju spustanje
@@ -303,13 +305,51 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   - svaki cvor ima akciju za promenu tipa: jedinica se moze pretvoriti u holding grupu, a holding grupa u jedinicu
   - pri pretvaranju jedinice u holding grupu otvara se modal u kome se definisu nove jedinice ispod tog cvora i rasporedjuje celokupno naoruzanje izvorne jedinice u njih (uz akciju "Ravnomerno rasporedi" i prikaz nerasporedjene kolicine); ako izvorna jedinica nema naoruzanje, moze se potvrditi i bez novih jedinica
   - pri pretvaranju holding grupe u jedinicu, celo naoruzanje iz podstabla se upija u tu jedinicu, a svi podcvorovi se brisu (modal prikazuje posledice pre potvrde)
-  - kupovina naoruzanja iskljucivo sa vojnog marketa (bez rucnog unosa)
-  - kupovina se podrazumevano cilja na trenutno izabrani cvor ("Kupi u: {cvor}"), a na nivou cele vojske na default grupu "Rezerva"
-  - budzet za kupovinu naoruzanja je budzet drzave kojoj vojska pripada
-  - pri kupovini backend automatski skida cenu kupovine sa budzeta te drzave
-  - modal kupovine prikazuje raspoloziv budzet drzave, ukupnu cenu i preostali novac
+  - nabavka naoruzanja iskljucivo ugovorom sa jednom od sedam AI kompanija ("Naruci naoruzanje"): modal prikazuje
+    kartice kompanijskih ponuda sa istaknutim **poenima po komadu i ATK/DEF/HP**, pa cijenama sa stanja i
+    iz proizvodnje, zalihom i rokom. Dostupni su pretraga po modelu/kompaniji i sortiranje po poenima.
+    Sazetak racuna poene trazene kolicine po specifikaciji modela istom formulom kao vojska, a statistike
+    ostaju vidljive i tokom pregovora. Zeljeni uslovi ugovora otvaraju se po potrebi. Modal trazi ponudu
+    i u istom prozoru vodi pregovor i potpis; roba ulazi u vojsku kada se njen deo plati i preda
+  - jedinica koja prima naoruzanje bira se tek posle potpisa ugovora: zahtev za ponudu sadrzi samo vojsku, a odmah posle
+    potpisa isti prozor prikazuje korak "Rasporedi naoruzanje" (jedinica ili holding, uz raspodelu po jedinicama);
+    podrazumevano je izabran cvor iz kog je nabavka pokrenuta, a na nivou cele vojske "Rezerva"
+  - "Rasporedi kasnije" zatvara prozor; ugovor u panelu "Nabavke vojske" nosi oznaku "Ceka raspored" i dugme
+    "Rasporedi u jedinice". Roba sa stanja se ne predaje dok raspored ne bude izabran; ako ga nema do obracuna
+    poteza, isporuka ide u Rezervu bez penala firmi. I na marketu se raspored bira ispod potvrde potpisa
+  - placanje ide iz budzeta drzave kojoj vojska pripada, po ratama ugovora; UN vojska kupuje istim ugovorom i placa iz UN trezora
+    (UN nije medju drzavama kupcima na marketu i kompanije mu ne salju proaktivne ponude); UN je za svaku firmu
+    kupac najsigurnije klase A (uslovi A: osnovni avans, do 4 rate, rok do 12 poteza)
+  - modal prikazuje raspoloziv budzet drzave, okvirnu vrednost i preostali novac; konacnu cenu daje ponuda kompanije
+  - panel **"Nabavke vojske"** je jedino mjesto za pracenje i korekciju ugovora vojske:
+    - sazetak (aktivni ugovori, komada u isporuci, preostale rate, dospelo neplaceno) i kalendar rata za 8 poteza
+    - filter aktivne / zavrsene i otkazane; red prikazuje ugovor, proizvod, tip, kompaniju, preostalo, sledecu isporuku i ratu
+    - "Upravljaj" otvara red sa novcem (placeno firmi / predato / placeno a nepredato / vraceno), serijama i ratama i akcijama:
+      uplata sledece ili svih rata, aneks (pomak 1-4 poteza) i otkaz ostatka (firma vraca placeno a nepredato, predato ostaje kupcu)
+    - svaka uplata drzave (avans pri potpisu, rata, ranija uplata) odmah je na racunu firme i firma je koristi kako zeli;
+      koliko se placa na startu, a koliko kasnije, odredjuju uslovi dogovoreni u pregovoru (udeo avansa, rate po serijama)
+    - firma avans vrednuje kroz plan novca ugovora: za svaki paket trazi najmanji avans uz koji moze finansirati
+      proizvodnju (slobodan novac + kreditni prostor), trosak finansiranja ulazi u ocjenu posla, a popust/doplata za
+      avans prati stvarnu ustedu (0,5%/potez sopstveni novac, 2%/potez kredit, najvise +-8%); avans je siguran novac,
+      ostatak se mnozi verovatnocom placanja; prenizak avans u kontraponudi odbija se uz navedeni minimum
+    - ako ugovor raskine zbog neplacanja kupca, firma od placenog a nepredatog zadrzava iznos do troska vec proizvedenog
+    - proizvodnja se deli u najvise 4 ravnomerne serije koje se predaju cim su gotove
+    - serije posle kreditnog roka klase kupca ne traze 100% unaprijed, vec avans koji pokriva njihov trosak proizvodnje;
+      odbijena kontraponuda navodi stvarni razlog (kreditni rok ili novac firme) i najmanji avans
+    - ocjena kupca raste od svake uplate na vrijeme (pri potpisu, rata, ranija uplata); otkaz placenog ugovora je ne kvari;
+      javni rizik kupca racuna se iz njegovih neplacenih rata, a ne iz odnosa budzeta i prihoda
+    - roba sa stanja se u ocjeni posla vrednuje po marzi (cijena - trosak), kao i proizvodnja
+    - prognoza traznje racuna ugovor kao kolicinu po potezu od potpisa do poslednje serije
+    - uprava firme stvarno pokrece razvoj nove verzije ili porodice kada proizvod zastari; istrazivanje se finansira
+      samo kada donosi korist (tehnologija nije vec daleko ispred proizvoda), a ulazak u novu kategoriju je ostvarljiv
+      za firmu sa dovoljno novca i manjom odbojnoscu prema riziku
+    - jedan razvojni projekat po proizvodu; stari model se gasi tek kada naslednik prodje probnu seriju,
+      a probna serija se radi odmah posle ugovora i iz istog novca
+    - proizvod je "rasprodat" samo kada nova narudzbina zatekne praznu zalihu; nova linija u kategoriji
+      se ne narucuje dok prethodna jos nije izgradjena
+    - rokovi se prikazuju kao datum i udaljenost, npr. "04/1971 (za 2 poteza)"
   - izbor cilja kupovine jasno razdvaja holding grupe od jedinica i zadrzava dubinu cvora u hijerarhiji
-  - ako je cilj kupovine holding grupa, uz svaku jedinicu prikazuju se postojeca kolicina izabrane kategorije i poeni, a raspodela podrzava sablone ravnomerno, sve na nulu, izjednaci stanje i dodaj divizijama sa manje poena; rucna korekcija ostaje dostupna
+  - ako je u rasporedu posle potpisa izabran holding, uz svaku jedinicu prikazuju se postojeca kolicina izabrane kategorije i poeni, a raspodela podrzava sablone ravnomerno, sve na nulu, izjednaci stanje i dodaj divizijama sa manje poena; rucna korekcija ostaje dostupna
   - godina kupovine se postavlja automatski na backend-u
   - prebacivanje naoruzanja izmedju grupa iste vojske, uz jasno odvojene holding grupe i jedinice u izboru cilja
   - za holding cilj se uz svaku jedinicu prikazuje koliko naoruzanja iste kategorije vec ima i koliko poena jedinica poseduje, a raspodela podrzava sablone: ravnomerno, sve na nulu, izjednaci postojece stanje i dodaj divizijama sa manje poena; rucna korekcija ostaje dostupna
@@ -339,86 +379,104 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   - povlacenje naoruzanja iz upotrebe (delimicno ili potpuno)
   - automatsko kreiranje default grupe "Rezerva" tipa jedinica pri kreiranju svake vojske
   - backend model stackova podrzava REQ-014, REQ-017 i REQ-018
-- Stranica "Vojni market" (`/simulations/:simulationId/market`) sa:
-  - per-simulation AI market bot panelom za ukljucivanje/iskljucivanje i pregled
-    poslednjeg izvrsavanja, broja dodatih/povucenih stavki i broja modela
-    naucenih iz rucnih korisnickih unosa
-  - AI botom koji je podrazumevano iskljucen i, kada je ukljucen, radi pri
-    svakom sledecem potezu
-  - buducim kataloskim i naucenim AI izdanjima ciji se konacni HELTH mnozi sa
-    2, a cena racuna iz konacnih parametara
-  - balansom kataloskih izdanja po tehnoloskoj epohi verzije: faktor snage je
-    `0.20 + 0.70 * (godina verzije - 1950) / 80 + 0.02 * indeks verzije` plus
-    profil porodice, pa noviji sistem (npr. F-16C/D Blok 30) nadjacava stariji
-    (F-104S) bez obzira na broj verzija porodice
-  - dugmetom "Rebalansiraj i osvezi ponudu" (samo dok je bot ukljucen): bot na
-    tekuci in-game datum povlaci svoja kataloska izdanja (razlog
-    "AI bot: rebalans ponude") i ponovo ih izdaje u najnovijoj dostupnoj
-    verziji sa svezim rebalansiranim parametrima, spaja duplikate iste
-    porodice, povlaci istorijski nedostupne porodice bez praznjenja kategorije
-    i popunjava prag raznovrsnosti i dostupne cenovne nivoe; rucne i naucene stavke ostaju nepromenjene
-  - izborom jeftinijih, srednjih i skupljih modela unutar svake kategorije;
-    povlacenje i zamene cuvaju vec pokrivene cenovne nivoe i raznovrsnost.
-    Iscrpljeni katalog moze ponovo izdati neaktivnu porodicu posle 24 meseca
-  - dinamicnim povlacenjem bez fiksnog maksimalnog broja stavki: svaki artikal dobija
-    relativni skor iz ravnopravno ponderisanih prodaja, kvaliteta
-    (poeni `(ATK x 1.0 + DEF x 0.8 + HELTH x 0.3) / 3`) i kvaliteta po ceni u okviru svoje kategorije
-  - automatskim uspostavljanjem raznovrsnosti pri prvom i svakom narednom
-    izvrsavanju: kategorija dobija `ceil(sqrt(N))` jedinstvenih aktivnih tipova,
-    gde je `N` broj balkanskih porodica dostupnih u tekucoj in-game godini;
-    rucni tipovi ulaze u isti obracun, pa se postojeca ponuda ne duplira bez potrebe
-  - istim pravilima za rucno dodate i bot-generisane stavke; bot sme povuci oba
-    izvora, a istorija povucenih stavki i nauceni rucni model ostaju sacuvani
-  - periodom dokazivanja od 24 in-game meseca, nakon kojeg stavka bez prodaje ili
-    najslabija stavka ispod 75% najboljeg kategorijskog skora moze biti povucena;
-    poslednja aktivna stavka kategorije se ne uklanja bez zamene
-  - automatskim povlacenjem stavki strogo starijih od 30 in-game godina bez
-    obzira na izvor i raniju prodaju, ako kategorija ima drugu aktivnu ponudu
-  - redovnim razmatranjem jednog izdanja u svakom potezu (na svaka 3 in-game
-    meseca), uz prioritet naucenog naslednika, porodicne nadogradnje i zatim nove
-    porodice najmanje zastupljene kategorije
-  - naslednikom iste porodice najranije nakon 24 in-game meseca i naprednijim
-    parametrima; aktivni prethodnik ima prednost za zamenu, a svako drugo novo
-    izdanje na razvijenom marketu mora istovremeno zameniti trzisno slabiju
-    stavku staru najmanje 24 meseca, pa izdavanje ne gomila katalog
-  - trajnim ucenjem iz svakog rucno dodatog naoruzanja u okviru konkretne
-    simulacije; ponovljeni naziv osvezava nauceni model, a bot nakon najmanje
-    24 in-game meseca moze objaviti njegovog verzionisanog i unapredjenog
-    naslednika sa cenom iz konacnih ATK/DEF/HELTH parametara
-  - modularnim regionalno-istorijskim katalogom od 112 porodica i 282 verzije
-    za svih sest kategorija, fokusiranim na naoruzanje koje su balkanske drzave
-    i istorijska Jugoslavija koristile, proizvodile, dobijale, kupovale ili
-    ugovorile od 1950. do 2030. godine
-  - regionalnim korisnicima i periodom relevantnosti uz svaku porodicu, bez
-    mesanja tehnicki nepovezanih sistema u laznu porodicnu liniju
-  - izborom samo porodica dostupnih u trenutnoj in-game godini, bez fallback-a
-    na buduce modele; prvo pojavljivanje bira najnoviju verziju koja je vec
-    regionalno dostupna u toj godini, a zatim samo narednu hronolosku verziju
-  - prednoscu novijih regionalno dostupnih porodica i porodica sa vise
-    balkanskih korisnika pri popunjavanju pocetne raznovrsnosti
-  - prioritetom najmanje zastupljenih kategorija
-  - trajnim source/family/version metapodacima bez dodatne oznake uz prikazni naziv
+- Stranica "Vojni market" (`/simulations/:simulationId/market?state=&tab=`), market ugovora sa sedam AI kompanija:
+  - traka "Kupujes za": drzava kupac, budzet, obaveze narednih 8 poteza, dospelo neplaceno, UN zabrana
+  - kartica **Ponude**: proizvodi svih kompanija sa cenom sa stanja i iz proizvodnje, trzisnom korekcijom i razlogom,
+    zalihom i prvim rokom; pretraga, filteri (kategorija, kompanija, samo dostupno) i sortiranje; akcija "Zatrazi ponudu"
+  - **svaka kupovina je ugovor sa jednom kompanijom**, i kada je roba na stanju; tendera nema. Zahtev sadrzi kolicinu,
+    vojsku i grupu kupca i opcione zelje (avans, dinamika, rok, trazeni popust). Kompanija prema zalihi i kapacitetu nudi
+    do tri varijante (npr. sve odmah sa stanja, deo odmah + serije iz proizvodnje, sve kasnije), sa serijama, cenom po
+    seriji i planom placanja; kontraponuda ima najvise tri kruga
+  - kontraponuda trazi izmjenu **jednog** uslova (kolicina, avans, rok isporuke, popust ili dinamika "sve odjednom").
+    Kompanija taj uslov postuje ako moze, uz korekciju ostalih (kasniji rok, manja kolicina, veci avans, povlacenje
+    ranijeg popusta), ili odbija kontraponudu uz razlog; tada prethodna ponuda i dalje vazi. Panel pregovora
+    prikazuje posljednju kontraponudu i njen ishod
+  - prekratak rok ili prevelika kolicina ne odbacuju cijeli zahtjev: firma nudi dostupnu kolicinu do roka,
+    punu kolicinu kasnije kada staje u plan, ili djelimicnu kolicinu iz raspolozive zalihe i kapaciteta.
+    Do tri varijante cuvaju ove razlicite alternative; razlika od zahtjeva je vidljiva prije potpisa.
+    Kreditni rok ogranicava rate, dok 100% unaprijed placena proizvodnja moze koristiti cijeli horizont planera.
+    Zabrane kupovine i stvarni nedostatak robe, kapaciteta ili finansijske izvodljivosti i dalje vaze.
+    Potpisuje se ponudjena kolicina; rucna raspodela djelimicne ponude proporcionalno se smanjuje na cijele
+    komade i rasporedjuje po ugovorenim serijama.
+  - upit iznad zalihe ili mogucnosti isporuke biljezi privatni signal agentu kompanije po verziji pregovora.
+    Ponovljen isti kontrazahtjev ne pravi novi signal; za kupca/proizvod/potez uzima se najveci manjak.
+    Poslednja 4 poteza uticu na plan dopune (25% manjka / 4, najvise jedan tekuci kapacitet ili prognoza po potezu)
+    i razmatranje prosirenja ako opterecenje predje cilj. Ostaju ogranicenja novca, marze, povrata i rasta linija.
+    Upiti nisu prodaja niti prihod; poslije potpisa racuna se samo neispunjeni ostatak zahtjeva.
+  - kompanije drze zalihu na stanju i za modele koje niko jos nije narucio: planska traznja je najveca od
+    prognoze modela, udjela traznje kategorije (narudzbine kategorije po potezu / broj ponuda) i osnovne traznje
+    (jedan potez ucinka linije podijeljen modelima firme u kategoriji, za rast i zrelost). Cilj zalihe je planska
+    traznja puta ciljni broj poteza zalihe agenta; kriza, marza i finansijske rezerve i dalje mogu zaustaviti dopunu.
+    Po proizvodu postoji najvise jedan nezapoceti nalog za zalihu; svaki potez se preplanira sa tekucim troskom,
+    a zapoceti nalozi se zavrsavaju.
+  - finansije kompanija: fiksni troskovi (linije, skladiste, podrska, kamata) i dospeli dug imaju prednost pred
+    proizvodnjom; kredit se povlaci samo za ugovorni rad koji linije stvarno mogu uraditi u potezu, zaliha se pravi
+    samo iz sopstvenog viska novca. Kamata = 2% na pocetno stanje kredita + polovinu povlacenja u potezu. Prisilna
+    otplata kredita iznad limita i penali za kasnjenje placaju se samo iz postojeceg novca (neplaceni penal se
+    naplacuje kasnije, najkasnije pri predaji serije), pa racun firme ne ide u minus.
+  - proizvod bez ijedne narudzbine 8 poteza (dve godine) je uspavan: prelazi u opadanje, ne pravi zalihu, placa
+    nizu podrsku, a slobodna zaliha ide u likvidaciju (do ukupne donje granice cene). Kategorija u kojoj firma ima
+    udeo ispod 5%, nema ugovornog rada ni projekta i svi modeli su uspavani je u zetvi: linije bez posla odmah idu u
+    konzervaciju i mogu da se prodaju (30% investicije) posle 8 poteza bez posla; modeli ostaju u ponudi po
+    narudzbini. Kategorije u zetvi ne trose limit kategorija ni portfolio, u njih se ne ulaze u istrazivanje, a
+    otkup njihovih linija moze finansirati ulazak u novu kategoriju (ako fond i otkup pokrivaju trosak).
+  - firma u krizi: dodatnih -3% cene za zalihu iznad poteza prognoze, proaktivne ponude samo sa zalihe i odmah
+    prodaje konzervisanu liniju ako je visak ili kategorija u zetvi; poslednja linija kategorije sa prodajom ostaje.
+  - kartica **Pregovori**: moji pregovori i proaktivne ponude kompanija (za njih se pri potpisu bira vojska)
+  - potpisani ugovori se ne prate na marketu nego u panelu "Nabavke vojske" na stranici vojske
+    (stari link `?tab=contracts` otvara karticu Ponude)
+  - kartica **Pregled trzista**: porudzbine i rast po kategoriji, udeli kompanija, HHI, signali, najave, pouzdanost
+    isporuka i javni registar isporuka
+  - kartica **Statistika** (`?tab=statistics`): kretanje trzista kroz zavrsene poteze
+    - presek poslednja 4 poteza po kategoriji: porudzbine, vrednost, ugovorena cena po komadu, isporuceno, ponude,
+      zaliha, zaostale narudzbine, HHI i lider sa udelom
+    - grafikon po kategorijama sa izborom pokazatelja (porudzbine, vrednost, cena/kom, isporuceno, otkazano, prosecna i
+      najniza cena ponude, broj ponuda, zaliha, kapacitet, zaostalo, HHI) i tabelom promena
+    - udeli kompanija i njihove porudzbine za izabranu kategoriju
+    - porudzbine, isporuke, novac, prihodi i rashodi firmi vide se i za poteze pre ove funkcije; zaliha, cene ponuda i
+      kapacitet pune se od prvog sledeceg poteza (snimak industrije na kraju poteza)
+  - kartica **Arhiva**: arhivirani proizvodi kompanija i stari katalog marketa (pre kompanija)
+  - kasnjenje kompanije nosi penal 1% vrednosti serije po potezu (najvise 5%); ako kupac ne plati ratu, ugovor se
+    pauzira, a posle tolerancije ostatak se otkazuje
+- Meni **"Kompanije"** (`/simulations/:simulationId/companies/:companyId?/:section?`):
+  - **Sve kompanije**: zbirni novac, prihod i dobit industrije, broj firmi za pracenje i pregledne kartice
+    sa stanjem, prihodima, dobiti, pouzdanoscu isporuka i linkom za otvaranje firme. Strategija, tehnologija,
+    trzisni udjeli i globalna GM politika otvaraju se po potrebi.
+  - **Statistika** (`?view=statistics`): poredjenje firmi kroz zavrsene poteze
+    - uporedna tabela (novac, prihod / neto tok / ugovoreno za 4 poteza, udeo, zaliha, zaostalo, ugovori, isporuke na
+      vreme); klik na zaglavlje sortira, najbolja vrednost u koloni je istaknuta
+    - **Poslovanje kompanije** (izbor firme; isti panel je i u sekciji Finansije svake firme kao "Poslovanje kroz
+      vreme"): novac sada i promena, ukupni prihod, rashodi i neto tok, neto/prihod, prihod poslednja 4 poteza sa
+      trendom, potezi u plusu, najbolji i najslabiji potez, kredit; grafikon novca, prihoda, rashoda, neto toka i
+      kredita; tabela po potezima sa rashodima po grupama (proizvodnja, linije/skladiste/podrska, kamata, razvoj,
+      penali). Novac i kredit se racunaju iz knjige firme, pa istorija postoji za sve odigrane poteze
+    - grafikon firmi sa izborom pokazatelja (novac, prihod, rashodi, neto tok, ugovoreno, isporuceno, udeo na trzistu,
+      zaliha, vrednost zalihe, zaostalo, kapacitet, otvoreni ugovori, isporuke na vreme, kredit) i tabelom promena
+    - jedna izabrana firma po kategorijama: porudzbine po potezu i udeo u kategoriji
+  - po jedna kartica za svaku kompaniju sa sekcijama Pregled, Proizvodi, Proizvodnja, Ugovori, Finansije, Razvoj,
+    Agent i Uredi; aktivna firma i sekcija su oznacene, a pregled radi i na uskim ekranima
+  - **Proizvodi**: kartice sa pretragom po nazivu/kategoriji, cijenom, zalihom, rezervacijama, kapacitetom,
+    prognozom i signalima neispunjene traznje; specifikacije, trosak, korekcije i potreba za nasljednikom
+    dostupni su u dodatnim detaljima. Misija, istorija ucenja i dnevnik odluka su sklopive cjeline u sekciji Agent
+  - **agent kompanije je klasicni AI**: skup parametrizovanih pravila i formula, bez jezickog modela i neuronske mreze.
+    Pravila racunaju troskove, rokove, kapacitet, cene i korisnost opcija; agent bira prema misiji i parametrima firme
+  - **misija nema slobodan tekst**: to su fokus kategorija, pozicije proizvoda, nagib pocetnih parametara i tezine
+    ciljeva, jer pravila citaju samo te podatke
+  - **ucenje je samostalna korekcija parametara prema trzistu**: svaki potez agent posmatra poslednja 4 poteza
+    (prihvatanje svojih ponuda, marzu, rasprodate i neprodate proizvode, udeo, zastoje placanja) i pomera parametar
+    za jedan korak gore ili dole (npr. kupci odbijaju ponude -> veca popustljivost; roba se rasprodaje -> veca ciljna
+    zaliha i cena); posle promene parametar miruje 2 poteza. Nema uskih raspona: granice su samo logicke (npr. avans
+    0-100%). Eksperimenti idu jedan za drugim: agent na 4 poteza pomeri polugu najslabijeg cilja, zadrzi je samo uz
+    izmereno poboljsanje, a vracen korak kasnije proba u suprotnom smeru
+  - sekcija **Agent**: misija u pravilima, stanje ucenja, tezine ciljeva (GM, sa pregledom najslabijeg cilja pre
+    cuvanja), parametri po oblastima sa objasnjenjem i logickim granicama (GM moze postaviti vrednost), eksperimenti,
+    istorija parametara i dnevnik odluka sa filterom
+  - sekcija **Uredi**: identitet, intervencija novca, korekcija zalihe i rucno dodavanje proizvoda (cena iz statistika,
+    samo u kategoriji u kojoj firma ima liniju); nijedna izmena nije prodaja ni prihod
+  - nazivi proizvoda su stvarne oznake naoruzanja po stilu firme (istocni T-XX / BMP-X, zapadni MXXX / F-XX,
+    evropski Leopard / CV90), bez izmisljenih naziva
 
-Istorijska osnova regionalnog kataloga oslanja se na [SIPRI bazu transfera
-naoruzanja od 1950. godine](https://www.sipri.org/databases/armstransfers) i
-objavljene podatke ministarstava odbrane Srbije, Hrvatske, Rumunije, Bugarske,
-Albanije i Severne Makedonije. Godina verzije predstavlja najraniju regionalnu
-dostupnost evidentiranu za potrebe simulacije, dok ugovorene isporuke do 2030.
-ostaju nedostupne pre svoje planirane in-game godine.
-  - katalogom naoruzanja u tabelarnom prikazu
-  - pretragom po nazivu i kategoriji
-  - dodatnim filterom po kategoriji
-  - sortiranjem po svim kolonama (naziv, kategorija, ATK, DEF, HELTH, CENA, broj prodatih primeraka i datum postavljanja)
-  - dugmetom "Kreiraj naoruzanje" koje otvara iskacuci prozor
-  - refaktorisanim modalom sa sekcijama forme i klizacima za ATK/DEF/HELTH i neizmenjivim prikazom cene
-  - automatskom backend procenom cene pri promeni ATK/DEF/HELTH ili kategorije
-  - jedinstvenim obracunom cene bez rucne korekcije
-  - modalnim unosom novog naoruzanja (naziv, kategorija, ATK, DEF, HELTH)
-  - backend validacijom opsega parametara po kategoriji i ponovnim obracunom cene pri upisu
-  - cuvanjem i prikazom datuma postavljanja i broja prodatih primeraka svake stavke na market (broj prodatih primeraka se vodi automatski kroz kupovinu)
-  - izvedenom cenom po REQ-SW-092 za rucni unos i AI modele, bez ranijih cenovnih limita
-
-Opsezi parametara pri rucnom kreiranju naoruzanja (cena nema nezavisan opseg):
+Opsezi parametara pri rucnom dodavanju proizvoda kompaniji (cena nema nezavisan opseg):
 
 | Kategorija | ATK | DEF | HELTH |
 | --- | --- | --- | --- |
@@ -438,7 +496,7 @@ Opsezi parametara pri rucnom kreiranju naoruzanja (cena nema nezavisan opseg):
     - podnosenje zahteva za prijem drzave ili konfederacije (automatski prijem dok UN ima najvise 2 clanice)
     - glasacki listic na kome svaka clanica glasa jednim klikom (ZA / PROTIV / BEZ GLASA), sa mogucnoscu izmene glasa
     - zivi rezultat glasanja (ZA, PROTIV, bez glasa, prag vecine i napredak) i rucno zatvaranje glasanja
-    - istupanje clanice iz UN i iskljucenje clanice (iskljucenje samo uz vazecu rezoluciju ciljanu na tu clanicu)
+    - istupanje clanice iz UN i iskljucenje clanice (iskljucenje samo uz vazecu rezoluciju sa pravilom ciljanim na tu clanicu)
     - "Hronologiju UN" (najnovije prvo) sa prijemima, odbijanjima, istupanjima i iskljucenjima, zahtevima za prijem, predlozenim/usvojenim/odbijenim/ukinutim rezolucijama i odobrenim MMF kreditima, uz filtere Sve / Clanstvo / Rezolucije / MMF
   - tab "Rezolucije":
     - sekundarnu navigaciju "Glasanja / Novi predlog / Arhiva" sa brojem zapisa, pri cemu je istovremeno otvorena samo jedna radna celina
@@ -446,11 +504,14 @@ Opsezi parametara pri rucnom kreiranju naoruzanja (cena nema nezavisan opseg):
     - arhivu (REQ-SW-154) sa tabovima Sve / Na snazi / Zavrsene / Zamenjene i ukinute / Odbijene i brojem zapisa,
       pretragom (broj, naslov, predlagac, ciljna drzava), filterom po vrsti i redosledom; prikaz "Sve" deli rezultate
       u odeljke po statusu, a kartice imaju boju grupe, vrstu, vezu sa drugom rezolucijom i traku glasova ZA/PROTIV
-    - bira se nova rezolucija sa trajnim merama, potpuna zamena postojece rezolucije, jednokratna rezolucija o ukidanju
-      ili "Mandat UN vojske u ratu" (REQ-SW-126): bira se aktivan rat i strana koju UN vojske smeju da podrze;
-      novi usvojeni mandat za drugu stranu gasi raniji, a mandat se ukida rezolucijom o ukidanju
-    - mere sa parametrima (REQ-SW-148..151), grupisane pod "Rat i bezbednost"; svaka navodi 1-20 aktivnih clanica,
-      a moze se samo ukinuti (ne i zameniti):
+    - rezolucija kao skup odredbi (REQ-SW-203): vrsta rezolucije govori samo da li je "Nova", "Izmena postojecih"
+      (menja 1-5 vazecih rezolucija) ili "Ukidanje" (ukida 1-5 vazecih rezolucija, bez odredbi);
+      nova rezolucija i izmena sadrze proizvoljnu kombinaciju odredbi: trajna pravila (npr. UN taksa, embargo, limiti, sankcije),
+      vise mera sa parametrima (do 8) i opcioni mandat UN vojske u ratu, npr. ista rezolucija moze uvesti UN taksu,
+      ekonomsku pomoc i zabranu ulaska u rat; usvajanjem izmene ili ukidanja sve navedene rezolucije prestaju da vaze
+    - mandat UN vojske u ratu (REQ-SW-126) je odredba: bira se aktivan rat i strana koju UN vojske smeju da podrze;
+      novi usvojeni mandat za isti rat gasi raniji
+    - mere sa parametrima (REQ-SW-148..151); svaka navodi 1-20 aktivnih clanica:
       - "Obaveza ulaska u rat": aktivan rat i strana; usvajanjem clanice odmah ulaze u rat na tu stranu
         (preskacu se clanice koje su vec u ratu, na suprotnoj strani ili vezane paktom o nenapadanju)
       - "Ekonomska pomoc": iznos po drzavi i broj rata (1-40); UN trezor svaki potez isplacuje po ratu,
@@ -458,8 +519,15 @@ Opsezi parametara pri rucnom kreiranju naoruzanja (cena nema nezavisan opseg):
       - "Zabrana ulaska u rat": dok je rat aktivan navedene drzave ne mogu uci u njega
       - "Embargo na trgovinu oruzjem": navedene drzave ne mogu prodavati ni kupovati naoruzanje od drugih drzava
       - "Finansijske sankcije": navedene drzave ne mogu slati ni primati transfere budzeta izmedju drzava
-    - predlog je organizovan u jasne korake: osnovni podaci, trajne mere i zavrsni pregled
-    - trajna rezolucija se sastavlja od pojedinacnih mera: dodaje se samo ono sto je potrebno, jednim klikom po meri
+    - forma predloga (REQ-SW-204) ima dve kolone: levo osnovni podaci (vrsta kao tri kartice, rezolucije koje se
+      menjaju/ukidaju kao lista za izbor) i odredbe, a desno stalno vidljiv pregled sa brojem odredbi, porukom sta jos
+      nedostaje i dugmetom "Predlozi rezoluciju" koje je aktivno tek kada je predlog ispravan
+    - odredbe se dodaju iz palete grupisane po temi (Ekonomija, Naoruzanje i trgovina, Rat i bezbednost, Obaveze clanica,
+      Sankcije) i prikazuju kao kartice sa parametrima i dugmetom "Ukloni"
+    - cilj po odredbi: svako pravilo (UN taksa, embargo, zabrana kategorija, limiti) vazi za sve clanice ili za izabrane
+      clanice, npr. UN taksa za sve, a embargo samo za jednu drzavu; sankcije pogadjaju samo clanicu koja krsi obavezu
+      koja se na nju odnosi; mere imaju svoju listu clanica, a mandat se odnosi na rat
+    - MMF kredit i iskljucenje clanice traze vazecu rezoluciju sa bar jednim pravilom ciljanim na tu clanicu
     - mere koje vaze odmah: embargo na market, zabrana kupovine po kategoriji, UN taksa u procentu bruto prihoda sledeceg poteza
     - obaveze clanice: najvise poena vojske, najvise teritorija i najvise komada po kategoriji,
       gde se maksimum unosi zasebno za svaku kategoriju naoruzanja
@@ -471,9 +539,9 @@ Opsezi parametara pri rucnom kreiranju naoruzanja (cena nema nezavisan opseg):
     - citljiv pregled svih mera pre slanja predloga
     - automatski broj rezolucije (od 1000, +1 po novoj) i automatski glas ZA predlagaca
     - glasanje kroz isti listic kao i za prijem clanica, sa rucnim zatvaranjem glasanja
-    - ukidanje postojece rezolucije iskljucivo predlogom nove rezolucije, izborom cilja i redovnim glasanjem; direktna akcija povlacenja ne postoji
-    - cilj se stavlja van snage tek kada rezolucija o ukidanju bude usvojena, uz trajnu vezu izmedju brojeva obe rezolucije
-    - potpuna zamena sadrzi kompletan novi skup mera; kada bude usvojena, nova rezolucija postaje "Na snazi", a prethodna istovremeno dobija status "Zamenjena" i prestaje da vazi
+    - ukidanje ili izmena postojece rezolucije iskljucivo predlogom nove rezolucije, izborom ciljeva i redovnim glasanjem; direktna akcija povlacenja ne postoji
+    - ciljevi se stavljaju van snage tek kada rezolucija o izmeni/ukidanju bude usvojena, uz trajnu vezu izmedju brojeva rezolucija
+    - izmena sadrzi kompletan novi skup odredbi; kada bude usvojena, nova rezolucija postaje "Na snazi", a izmenjene istovremeno dobijaju status "Zamenjena" i prestaju da vaze
     - arhivu sa statusima "Na snazi", "Usvojena", "Odbijena", "Zamenjena" i "Van snage": samo usvojene nezamenjene i neukinute rezolucije sa trajnim merama imaju status "Na snazi", dok usvojena odluka o ukidanju nema aktivan status
   - tab "Nadzor":
     - tablu sprovedbe koja za svaku clanicu prikazuje efektivne zabrane, zabranjene kategorije, zbirni procenat, osnovicu (bruto prihod poteza iz trenutnih teritorija, gradova i fabrika) i iznos UN takse
@@ -484,7 +552,7 @@ Opsezi parametara pri rucnom kreiranju naoruzanja (cena nema nezavisan opseg):
     - sekundarnu navigaciju "Prilivi / MMF krediti / UN vojske", tako da je samo izabrana finansijska celina prikazana
     - forme za novi transfer, MMF kredit i UN vojsku otvaraju se tek na zahtev korisnika
     - rucne transfere clanica ka UN i istoriju priliva u kojoj su rucni transfer, taksa i novcana kazna razlicito oznaceni
-    - MMF mehanizam: kredit samo clanici u krizi (budzet <= 0 ili aktivna zaduzenja), obavezna vazeca ciljana rezolucija,
+    - MMF mehanizam: kredit samo clanici u krizi (budzet <= 0 ili aktivna zaduzenja), obavezna vazeca rezolucija sa pravilom ciljanim na tu clanicu,
       isplata glavnice iz trezora i automatska otplata rata po potezu nazad u trezor
     - MMF kredite prikazane u responzivnim karticama sa glavnicom, preostalim dugom, ratom, kamatom i napretkom otplate
     - kreiranje UN vojski i brzi link ka detalju svake vojske
@@ -701,7 +769,7 @@ Konkretan rezultat i backup status dokumentovani su u
 [`Docs/reports/weapon_health_x2_battle12_reset.md`](Docs/reports/weapon_health_x2_battle12_reset.md).
 
 ## Ciljane backend provere
-- Pravila AI market bota, teritorijalne osnovice, UN sankcijskih procenata i atomskog batch transfera: `cd backend && npm test`
+- Pravila kompanija, nabavke i ucenja parametara, teritorijalne osnovice, UN sankcijskih procenata i atomskog batch transfera: `cd backend && npm test`
 - Iste komande pokrivaju i borbeni model: AIR/GROUND formule, dozvoljene ciljeve, balans gubitaka
   gubitaka, pomeranje fronta, golden fixture krugove, kompletan zivotni ciklus rata i bitke i logiku wizarda
 - Integracioni testovi rata i bitke rade nad privremenom bazom preko `ARMISKOP_DB_PATH` i ne diraju `backend/data/armiskop.sqlite`
@@ -709,7 +777,7 @@ Konkretan rezultat i backup status dokumentovani su u
 ## API (inicijalni)
 - `GET /api/health` - provera statusa backend-a
 - `GET /api/simulations` - lista simulacija
-- `GET /api/simulations/:simulationId` - detalji simulacije (drzave, vojske i market)
+- `GET /api/simulations/:simulationId` - detalji simulacije (drzave, vojske i arhiva starog kataloga marketa)
 - `GET /api/simulations/:simulationId/next-turn/battle-preview` - predlog obracuna kruga svake aktivne bitke (bez upisa)
 - `GET /api/simulations/:simulationId/economy` - stanovnistvo sveta, drzave i gradovi (nezaposlenost, procena prihoda)
 - `GET /api/simulations/:simulationId/states/:stateId/economy` - drzava sa pokazateljima (i `turnIncome`, `turnIncomeBreakdown`, `gdpPerCapita`) i spiskom gradova
@@ -835,18 +903,37 @@ aktivne bitke. Teritorijalne i konfederalne promene nastaju odmah; reparacije po
 - `DELETE /api/simulations/:simulationId/armies/:armyId/groups/:groupId` - brisanje grupe/jedinice uz pravila validacije
 - `POST /api/simulations/:simulationId/armies/:armyId/groups/:groupId/convert` - promena tipa cvora (jedinica <-> holding grupa) uz raspodelu ili upijanje naoruzanja
 - `POST /api/simulations/:simulationId/armies/:armyId/groups/:groupId/transfer-to-army` - prebacivanje grupe sa celim podstablom i naoruzanjem u drugu vojsku
-- `POST /api/simulations/:simulationId/armies/:armyId/weapon-stacks` - kupovina naoruzanja sa marketa u vojsku (uz skidanje novca sa budzeta drzave vojske)
 - `POST /api/simulations/:simulationId/armies/:armyId/weapon-stacks/:stackId/transfer` - prebacivanje stacka u drugu grupu
 - `POST /api/simulations/:simulationId/armies/:armyId/weapon-stacks/:stackId/transfer-to-army` - prebacivanje stacka u grupu druge vojske
 - `POST /api/simulations/:simulationId/armies/:armyId/weapon-stacks/transfer-to-army` - atomski batch transfer vise izvornih stackova u grupu druge vojske
 - `POST /api/simulations/:simulationId/armies/:armyId/weapon-stacks/:stackId/modernize` - modernizacija stacka (+20% performanse, novo ime, max nivo 3, cena je razlika vrednosti posle i pre poboljsanja po jedinici)
 - `POST /api/simulations/:simulationId/armies/:armyId/weapon-stacks/:stackId/retire` - povlacenje stacka iz upotrebe
 - `GET /api/simulations/:simulationId/weapon-modernization-presets` - zapamcene i izvedene veze "izvorno naoruzanje -> modernizovano naoruzanje" za simulaciju (opcioni filteri `sourceName` i `modernizationLevel`)
-- `POST /api/simulations/:simulationId/market-weapons` - dodavanje novog naoruzanja na vojni market simulacije
 - `POST /api/simulations/:simulationId/market-weapons/price-preview` - procena cene iz kategorije i ATK/DEF/HELTH bez upisa i bez vracanja koeficijenata
-- `PATCH /api/simulations/:simulationId/market-weapons/:marketWeaponId/withdraw` - rucno povlacenje stavke sa marketa
-- `PATCH /api/simulations/:simulationId/market-bot` - ukljucivanje ili iskljucivanje AI market bota za simulaciju
-- `POST /api/simulations/:simulationId/market-bot/refresh` - rucno rebalansiranje i osvezavanje aktivne ponude AI market bota (bez tela zahteva; 400 ako je bot iskljucen)
+- `GET /api/simulations/:simulationId/market/offers?stateId=` - ponude svih kompanija i kontekst kupca (budzet, obaveze, UN ogranicenja)
+- `GET /api/simulations/:simulationId/market/overview` - javni pregled trzista (udeli, signali, najave, pouzdanost, registar, arhiva)
+- `GET|PUT /api/simulations/:simulationId/market/policy` - globalna politika trzista (limiti cena, velicina industrije, penali, kredit, `learningEnabled`)
+- `GET /api/simulations/:simulationId/negotiations?stateId=&companyId=` - pregovori
+- `POST /api/simulations/:simulationId/negotiations` - zahtev za ponudu ugovora (varijante kompanije)
+- `GET /api/simulations/:simulationId/negotiations/:negotiationId` - jedan pregovor
+- `POST /api/simulations/:simulationId/negotiations/:negotiationId/counter` - kontraponuda `{ parameter, value }`:
+  `quantity`, `advanceShare` (0-1), `deliveryByTurn`, `requestedDiscount` (0-0.2) ili `scheduleKind` (najvise tri kruga)
+- `POST /api/simulations/:simulationId/negotiations/:negotiationId/sign` - potpis izabrane varijante (idempotentno)
+- `POST /api/simulations/:simulationId/negotiations/:negotiationId/cancel` - odustajanje od pregovora
+- `GET /api/simulations/:simulationId/contracts?stateId=&companyId=&armyId=` - ugovori sa serijama i ratama
+- `GET /api/simulations/:simulationId/contracts/:contractId` - jedan ugovor
+- `POST /api/simulations/:simulationId/contracts/:contractId/prepay` - ranija uplata sledece (`{}`) ili svih rata (`{ "all": true }`)
+- `POST /api/simulations/:simulationId/contracts/:contractId/annex` - aneks: preostale serije i rate kasnije za `shiftTurns` (1-4)
+- `POST /api/simulations/:simulationId/contracts/:contractId/cancel` - otkaz ostatka ugovora
+- `POST /api/simulations/:simulationId/contracts/:contractId/allocation` - raspored potpisanog ugovora: `{ groupId, holdingDistribution? }` (samo dok ugovor ceka raspored i nijedna serija nije predata)
+- `GET /api/simulations/:simulationId/companies` - pregled industrije (sedam kompanija)
+- `GET /api/simulations/:simulationId/companies/:companyId` - kartica kompanije (proizvodi, linije, ugovori, finansije, parametri, istorija, eksperimenti, dnevnik)
+- `PATCH /api/simulations/:simulationId/companies/:companyId` - GM: naziv i stil oznaka
+- `PUT /api/simulations/:simulationId/companies/:companyId/goals` - GM: tezine ciljeva misije (`{ "goals": { "profit": 0.3, ... } }`; svaka tezina se ogranici na 0.6, pa se zbir normalizuje na 1)
+- `PUT /api/simulations/:simulationId/companies/:companyId/parameters/:paramKey` - GM: vrednost parametra u logickim granicama (`expectedVersion` sprecava prepisivanje novije izmene)
+- `POST /api/simulations/:simulationId/companies/:companyId/cash` - GM: uplata ili isplata novca kompaniji
+- `POST /api/simulations/:simulationId/companies/:companyId/stock` - GM: korekcija slobodne zalihe proizvoda
+- `POST /api/simulations/:simulationId/companies/:companyId/products` - GM: rucno dodavanje proizvoda
 - `POST /api/simulations/:simulationId/un/membership-requests` - zahtev drzave ili konfederacije za prijem u UN
 - `POST /api/simulations/:simulationId/un/membership-requests/:requestId/votes` - glas clanice o prijemu kandidata (`vote`: `yes`, `no` ili `none` za povlacenje glasa)
 - `POST /api/simulations/:simulationId/un/membership-requests/:requestId/close` - rucno zatvaranje glasanja o prijemu po tekucem rezultatu
@@ -1039,23 +1126,27 @@ Primer payload-a za `PATCH /api/simulations/:simulationId/armies/:armyId/groups/
 }
 ```
 
-Primer payload-a za `POST /api/simulations/:simulationId/armies/:armyId/weapon-stacks` (kupovina sa marketa):
+Primer payload-a za `POST /api/simulations/:simulationId/negotiations` (zahtev za ponudu ugovora):
 
 ```json
 {
-  "groupId": 12,
-  "marketWeaponId": 31,
+  "productId": 14,
   "quantity": 8,
+  "stateId": 3,
+  "armyId": 5,
+  "groupId": 12,
   "holdingDistribution": [
     { "groupId": 21, "quantity": 3 },
     { "groupId": 22, "quantity": 5 }
-  ]
+  ],
+  "desired": { "advanceShare": 0.3, "scheduleKind": "standard", "deliveryByTurn": 18, "requestedDiscount": 0.02 }
 }
 ```
 
-Napomena: `purchaseYear` i izvor kupovine se ne unose rucno, vec se postavljaju automatski.
-Napomena: kupovina ce biti odbijena ako drzava nema dovoljno budzeta.
-Napomena: `holdingDistribution` je opciono i koristi se samo kada je ciljna grupa tipa `holding`; bez njega backend koristi podrazumevanu ravnomernu raspodelu.
+Napomena: `desired` je opciono; bez njega kompanija sama bira uslove. `holdingDistribution` vazi samo za holding cilj.
+Napomena: odgovor je pregovor sa `variants` (do tri) i `offerVersion`. Potpis salje
+`POST .../negotiations/:negotiationId/sign` sa `{ "variantId": "stock_now", "offerVersion": 1 }`
+(za proaktivnu ponudu kompanije jos i `armyId` i opcioni `groupId`). Budzet i UN ogranicenja se proveravaju pri potpisu.
 
 Primer payload-a za `POST /api/simulations/:simulationId/armies/:armyId/weapon-stacks/:stackId/transfer`:
 
@@ -1127,210 +1218,23 @@ Primer payload-a za `POST /api/simulations/:simulationId/armies/:armyId/weapon-s
 }
 ```
 
-Primer payload-a za `POST /api/simulations/:simulationId/market-weapons`:
+Primer payload-a za `PUT /api/simulations/:simulationId/companies/:companyId/goals`:
 
 ```json
 {
-  "name": "M-84A",
-  "category": "tanks",
-  "attack": 72,
-  "defense": 68,
-  "health": 118,
-  "price": 9800
+  "goals": { "profit": 0.3, "growth": 0.3, "safety": 0.2, "reliability": 0.15, "innovation": 0.05 }
 }
 ```
 
-Primer payload-a za `PATCH /api/simulations/:simulationId/market-bot`:
+Primer payload-a za `PUT /api/simulations/:simulationId/market/policy`:
 
 ```json
 {
-  "isEnabled": true
+  "marketLimit": 0.1,
+  "penaltyRate": 0.01,
+  "creditEnabled": true,
+  "learningEnabled": true
 }
-```
-
-Primer payload-a za `POST /api/simulations/:simulationId/un/membership-requests`:
-
-```json
-{
-  "stateId": 4
-}
-```
-
-Primer payload-a za `POST /api/simulations/:simulationId/un/resolutions`:
-
-```json
-{
-  "title": "Kontrola nabavke teskog naoruzanja",
-  "description": "Ogranicava se arsenal clanica i uvodi izdvajanje za UN.",
-  "proposerStateId": 4,
-  "resolutionType": "policy",
-  "targetScope": "global",
-  "targetStateId": null,
-  "rules": [
-    { "kind": "restriction", "type": "un_tax", "category": null, "amount": 6 },
-    { "kind": "restriction", "type": "category_embargo", "category": "tanks", "amount": null },
-    { "kind": "limit", "type": "army_points_limit", "category": null, "amount": 5000 },
-    { "kind": "limit", "type": "category_quantity_limit", "category": "aircraft", "amount": 12 },
-    { "kind": "limit", "type": "category_quantity_limit", "category": "helicopters", "amount": 20 },
-    { "kind": "sanction", "type": "market_embargo", "category": null, "amount": null },
-    { "kind": "sanction", "type": "budget_fine", "category": null, "amount": 2500 }
-  ]
-}
-```
-
-Primer predloga kojim se druga rezolucija ukida kroz redovno glasanje:
-
-```json
-{
-  "title": "Ukidanje rezolucije 1004",
-  "description": "Prethodne mere vise nisu potrebne.",
-  "proposerStateId": 4,
-  "resolutionType": "repeal",
-  "repealsResolutionId": 17,
-  "rules": []
-}
-```
-
-`repealsResolutionId` je interni ID usvojene rezolucije koja je na snazi, a ne njen prikazni broj.
-Rezolucija o ukidanju ne prima trajne mere. Ako bude usvojena, ciljna rezolucija se stavlja van snage u istoj transakciji; sama odluka ostaje `Usvojena`, ali nije aktivna.
-
-Primer predloga mandata kojim UN vojske dobijaju dozvolu da podrze stranu B u ratu sa internim ID-jem 3:
-
-```json
-{
-  "title": "Mandat za odbranu Juga",
-  "description": "UN vojske podrzavaju napadnutu stranu.",
-  "proposerStateId": 4,
-  "resolutionType": "war_mandate",
-  "warMandateWarId": 3,
-  "warMandateSide": "B",
-  "rules": []
-}
-```
-
-Mandat je moguc samo za aktivan rat, ne prima trajne mere i vazi za sve UN vojske dok je rat aktivan.
-Aktivni ratovi i vazeci mandati dolaze u UN snapshot-u kao `mandateWarOptions`, a svaka rezolucija ima polje `warMandate`.
-
-Primer mere ekonomske pomoci (ostale mere: `war_entry` i `war_neutrality` sa `warId`/`warSide`,
-`arms_trade_embargo`, `financial_sanctions`); rezolucija ima polje `measure` sa tokom isplate i ishodom:
-
-```json
-{
-  "proposerStateId": 1,
-  "title": "Pomoc za obnovu",
-  "resolutionType": "economic_aid",
-  "measure": { "stateIds": [4, 7], "amountPerState": 300000, "installmentCount": 5 },
-  "rules": []
-}
-```
-
-Prodaja naoruzanja: `POST /api/simulations/:simulationId/armies/:armyId/weapon-stacks/:stackId/sell`
-sa `{ "buyerType": "third_party", "quantity": 2 }` ili
-`{ "buyerType": "state", "quantity": 3, "factorPercent": 95, "buyerArmyId": 5, "buyerGroupId": null }`.
-
-Primer predloga koji u celosti menja postojecu rezoluciju:
-
-```json
-{
-  "title": "Nova pravila kontrole naoruzanja",
-  "description": "Zamenjuje prethodne mere novim skupom pravila.",
-  "proposerStateId": 4,
-  "resolutionType": "replacement",
-  "replacesResolutionId": 17,
-  "targetScope": "global",
-  "targetStateId": null,
-  "rules": [
-    { "kind": "restriction", "type": "un_tax", "category": null, "amount": 4 },
-    { "kind": "limit", "type": "army_points_limit", "category": null, "amount": 6000 }
-  ]
-}
-```
-
-`replacesResolutionId` je interni ID rezolucije koja je trenutno na snazi. Mere se ne spajaju sa starim merama: payload mora sadrzati kompletan novi skup. Odbijeni predlog nema dejstvo, a usvojeni predlog u istoj transakciji aktivira novu rezoluciju i oznacava prethodnu kao `Zamenjena`.
-
-Vrste mera (`kind`): `restriction` (vazi odmah), `limit` (obaveza clanice) i `sanction`
-(aktivira se dok clanica krsi bilo koju obavezu iste rezolucije; zahteva bar jedan `limit`).
-Tipovi mera (`type`): `market_embargo`, `category_embargo`, `un_tax`, `budget_fine`,
-`army_points_limit`, `territory_limit` i `category_quantity_limit`.
-
-Primer payload-a za `POST /api/simulations/:simulationId/un/imf-loans`:
-
-```json
-{
-  "toStateId": 4,
-  "resolutionId": 1012,
-  "principalAmount": 50000,
-  "interestPercent": 3,
-  "installmentCount": 8
-}
-```
-
-## Napomena
-- Korekcija ekonomije: `REQ-SW-113` (fabrike: gubitak 1.5% XP, poskupljenje svake sledece fabrike u gradu),
-  `REQ-SW-114`, novi `REQ-SW-124` (bruto prihod poteza kao osnovica doprinosa konfederaciji i UN takse),
-  `REQ-SW-012` (vracen sa `Finished` na `In Review` jer se osnovica doprinosa promenila), `REQ-SW-027`,
-  `REQ-SW-041`, `REQ-SW-048` i statistika `REQ-SW-120`/`REQ-SW-121` (prihod po potezu umesto budzeta) su u
-  statusu `In Review`, kao i povezani `REQ-003`, `REQ-007`, `REQ-011` i `REQ-020`. Build, aplikacija i testovi
-  nisu pokretani; covek treba da pokrene `cd backend && npm test`.
-- Za ovu izmenu izvrsene su staticke provere sintakse i strukture. Build, aplikacija i testovi nisu
-  pokretani; covek treba da pokrene ciljane backend provere iz sekcije iznad.
-- `REQ-030` i povezani `REQ-SW-058`, `REQ-SW-074`, `REQ-SW-079`, `REQ-SW-080`, `REQ-SW-081` i
-  `REQ-SW-082` su u statusu `In Review`; covek treba da pregleda zahteve i implementaciju prosirenog
-  mirovnog sporazuma pre postavljanja statusa `Finished`.
-- `REQ-009`, `REQ-028`, `REQ-SW-083` i `REQ-SW-084` su u statusu `In Review`;
-  covek treba da pregleda HELTH balans, buduca AI izdanja i kontrolisani reset bitke.
-- `REQ-028`, `REQ-SW-060`, `REQ-SW-085` i `REQ-SW-086` su u statusu `In Review`; covek treba da
-  pregleda povlacenje i zivo logisticko/organizaciono stanje jedinica u aktivnoj bitci.
-- Covek je vec postavio `REQ-SW-019`, `REQ-SW-031`, `REQ-SW-040` i `REQ-SW-045` na `Finished`; te odluke nisu menjane. `REQ-SW-029` i `REQ-SW-044` su vraceni na `In Review` jer direktno stavljanje rezolucije van snage vise ne postoji.
-- `REQ-SW-029` je dodatno izmenjen zbog sekundarne navigacije, sklopivih detalja i preglednijih radnih celina tabova Rezolucije i Trezor.
-- Nakon korekcija, `REQ-SW-017`, `REQ-SW-026`, `REQ-SW-027`, `REQ-SW-029`, `REQ-SW-036`, `REQ-SW-038`, `REQ-SW-039`, `REQ-SW-041`, `REQ-SW-042`, `REQ-SW-043`, `REQ-SW-044`, `REQ-SW-046`, `REQ-SW-047`, `REQ-SW-048`, `REQ-SW-049`, `REQ-SW-050`, `REQ-SW-051` i `REQ-SW-052` ostaju `In Review` dok ih covek ne pregleda i postavi na `Finished`.
-- Mere postojecih rezolucija se pri prvom pokretanju backend-a automatski prevode iz starog modela
-  (osnovna ogranicenja + jedan uslov + dodatna ogranicenja) u novi model pojedinacnih mera.
-- Zbog jedinstvenog stanja trezora (`REQ-SW-042`), pri prvom pokretanju backend-a stanje UN trezora se poravnava prema budzetu UN entiteta, a zatim ga trigger odrzava uskladjenim pri svim promenama.
-
-
-## Jedinstvene cene i modernizacija (REQ-SW-092/093)
-
-Backend racuna cenu kao `(ATK * 120 + DEF * 90 + HELTH * 45) * KF` (utrostruceno uz ekonomiju gradova,
-jer porez i fabrike donose drzavama vise novca). Pri pokretanju backend-a trigeri cena se prave iznova, a sve
-sacuvane cene (market, armije, nauceni sabloni) se svode na tekucu formulu.
-KF je 1 za tenkove, oklopna vozila i artiljeriju, odnosno 1.5 za avione,
-helikoptere i PVO. Koeficijenti su samo u backend politici; interfejs i API
-procene prikazuju rezultat. Pri starenju se prvo promene karakteristike, pa
-se cena ponovo izvede iz njih. Ne postoji zaseban popust zbog starosti,
-minimalna/maksimalna cena ni rucno zadavanje cene.
-
-Modernizacija (REQ-017) povecava bazne parametre za 20% i podmladjuje stack za
-4 godine (refit ne moze preci starost stacka), najvise tri nivoa. Cena po komadu
-je cena baznih parametara posle poboljsanja minus cena baznih parametara pre
-poboljsanja, nezavisno od trenutnog stanja; ukupna cena
-je zbir po izvornim stackovima i kolicinama. Isto vazi za UN trezor.
-Cene zivih stackova sada oznacavaju trenutnu vrednost, a ne istorijsku
-nabavnu cenu. Prikaz zaokruzuje iznose, dok obracun cuva numericku preciznost.
-Poeni predstavljaju `(ATK x 1.0 + DEF x 0.8 + HELTH x 0.3) / 3`, nezavisno od cene.
-
-Za postojecu bazu koristi se samostalna migracija, bez pokretanja aplikacije:
-
-```bash
-cd backend
-node scripts/migrateWeaponPricing.js          # pregled bez promena
-npm run migrate:weapon-pricing                # backup, rekalkulacija i audit
-```
-
-Putanja baze moze se zadati kroz `ARMISKOP_DB_PATH`. Migracija obuhvata
-aktivne i povucene market stavke, zive army stackove i naucene sablone,
-osvezava kesirane poene i kategorijske statistike, proverava integritet i
-cuva marker `weapon-derived-pricing-v1`. Ponovno izvrsavanje je bez izmene.
-Backup se cuva u `backend/data/backups/` uz podrazumevanu bazu. Borbeni
-parametri, kolicine, budzeti, datumi i istorija bitaka ostaju sacuvani.
-Za drugu postojecu bazu migraciju izvrsiti pre koriscenja novog backenda.
-Posle promene koda covek ponovo pokrece backend/frontend uobicajenim skriptama.
-
-Provere bez builda ili pokretanja aplikacije:
-
-```bash
-cd backend
-node --test test/weaponPricingPolicy.test.js test/weaponPricingIntegration.test.js
 ```
 
 Povezani HLR-ovi REQ-008/009/016/017/018/022 i izmenjeni softverski zahtevi
@@ -1339,15 +1243,6 @@ opise rucne cene u REQ-016 i naplate 30% u REQ-017 sa ovim zahtevom korisnika;
 AI je u HLR fajlu menjao samo statuse.
 
 Izvestaj o izvrsenoj rekalkulaciji i proverama: [Standardizacija cena](Docs/reports/weapon_pricing_standardization.md).
-
-Samostalno osvezavanje postojece ponude AI bota (bez pokretanja aplikacije):
-iz `backend/` pokrenuti `node scripts/migrateMarketBotRebalance.js` za pregled,
-a `npm run migrate:market-bot-rebalance` za primenu na simulacije sa ukljucenim
-botom. `ARMISKOP_DB_PATH` bira drugu bazu. Skripta pravi SQLite backup u
-`backend/data/backups/`, cuva arhivirane parametre i prodaju, proverava ostale
-tabele i integritet i primenjuje promenu samo jednom. Za kasnija osvezavanja
-koristi se dugme u market panelu. Detalji i ceo rebalansirani katalog:
-[izvestaj](Docs/reports/market_bot_rebalance.md).
 
 Analiza borbenih racunica i predlozi rebalansa (bez izmene pravila):
 [Pregled bitaka](Docs/reports/battle_balance_review.md). Ponovljivi brojcani

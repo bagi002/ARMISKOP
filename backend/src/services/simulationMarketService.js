@@ -3,17 +3,6 @@ import {
   marketWeaponCategoryConstraints,
   resolveCategoryConstraints
 } from '../models/marketWeaponModel.js';
-import { createSimulationMarketWeapon, withdrawSimulationMarketWeapon } from '../repositories/simulationMarketRepository.js';
-
-function parsePositiveInteger(value, fieldLabel) {
-  const parsed = Number(value);
-
-  if (!Number.isInteger(parsed) || parsed <= 0) {
-    throw new Error(`${fieldLabel} mora biti pozitivan ceo broj.`);
-  }
-
-  return parsed;
-}
 
 function resolvePositiveNumber(payload, keys, label) {
   for (const key of keys) {
@@ -83,21 +72,9 @@ function normalizeWeaponPayload(payload) {
   };
 }
 
-async function createSimulationMarketWeaponRecord(simulationIdValue, payload) {
-  const simulationId = parsePositiveInteger(simulationIdValue, 'ID simulacije');
-  const normalizedPayload = normalizeWeaponPayload(payload);
-  return createSimulationMarketWeapon(simulationId, normalizedPayload);
-}
-
-async function withdrawSimulationMarketWeaponRecord(simulationIdValue, marketWeaponIdValue) {
-  const simulationId = parsePositiveInteger(simulationIdValue, 'ID simulacije');
-  const marketWeaponId = parsePositiveInteger(marketWeaponIdValue, 'ID naoruzanja na marketu');
-  return withdrawSimulationMarketWeapon(simulationId, marketWeaponId, 'manual');
-}
-
 function previewMarketWeaponPrice(payload) {
   const { price } = normalizeWeaponPayload({ ...payload, name: 'Procena' });
   return { price };
 }
 
-export { createSimulationMarketWeaponRecord, previewMarketWeaponPrice, withdrawSimulationMarketWeaponRecord };
+export { previewMarketWeaponPrice };

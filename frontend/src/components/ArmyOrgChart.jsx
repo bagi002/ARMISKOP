@@ -1,8 +1,8 @@
+import ArmyNodeCategoryCounts from './ArmyNodeCategoryCounts';
 import ArmyOrgChartNode from './ArmyOrgChartNode';
 import useDragScroll from '../hooks/useDragScroll';
 import useArmyTreeDragAndDrop from '../hooks/useArmyTreeDragAndDrop';
 import { ARMY_ROOT_NODE_ID } from '../utils/armyCommandCenterUi';
-import { armyCategoryLabels } from '../utils/simulationArmyDetailsUi';
 import { formatRoundedNumber } from '../utils/displayNumber';
 
 function resolveArmyRootClassName(isSelected, dropTargetState) {
@@ -19,7 +19,7 @@ function resolveArmyRootClassName(isSelected, dropTargetState) {
   return classNames.join(' ');
 }
 
-function ArmyOrgChart({ commandCenter, isSaving, onCreateRootGroup, onMoveGroup }) {
+function ArmyOrgChart({ commandCenter, incomingByNode, isSaving, onCreateRootGroup, onMoveGroup }) {
   const {
     collapseAll,
     expandAll,
@@ -112,15 +112,7 @@ function ArmyOrgChart({ commandCenter, isSaving, onCreateRootGroup, onMoveGroup 
                     </span>
                   </span>
 
-                  <span className="armyv3-node-categories" role="note">
-                    <span className="armyv3-node-categories-title">Naoruzanje po kategorijama</span>
-                    {armyCategoryLabels.map((category) => (
-                      <span key={`army-${category.key}`} className="armyv3-node-category" title={category.label}>
-                        <em>{category.short}</em>
-                        <strong>{formatRoundedNumber(rootNode[category.key] ?? 0)}</strong>
-                      </span>
-                    ))}
-                  </span>
+                  <ArmyNodeCategoryCounts node={rootNode} nodeKey="army" incoming={incomingByNode?.get(ARMY_ROOT_NODE_ID)} />
                 </button>
               </article>
 
@@ -131,6 +123,7 @@ function ArmyOrgChart({ commandCenter, isSaving, onCreateRootGroup, onMoveGroup 
                       key={group.id}
                       group={group}
                       commandCenter={commandCenter}
+                      incomingByNode={incomingByNode}
                       dragAndDrop={dragAndDrop}
                     />
                   ))}

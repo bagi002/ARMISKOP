@@ -8,8 +8,7 @@
     "start": "node src/server.js",
     "test": "node --test",
     "migrate:weapon-health": "node scripts/migrateWeaponHealthAndRestoreBattle12.js --apply",
-    "migrate:weapon-pricing": "node scripts/migrateWeaponPricing.js --apply",
-    "migrate:market-bot-rebalance": "node scripts/migrateMarketBotRebalance.js --apply"
+    "migrate:weapon-pricing": "node scripts/migrateWeaponPricing.js --apply"
   },
   "dependencies": {
     "cors": "^2.8.5",

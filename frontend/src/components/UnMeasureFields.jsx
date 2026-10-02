@@ -1,40 +1,38 @@
 import { formatUnEntityOptionLabel } from '../utils/simulationUnUi';
-import { isUnWarMeasureType, resolveMeasureOption } from '../utils/simulationUnMeasureUi';
+import { isUnWarMeasureType } from '../utils/simulationUnMeasureUi';
 
-function UnMeasureFields({ draft, memberStates, warOptions, onDraftChange }) {
-  const { measure, resolutionType } = draft;
+// Parametri jedne mere kao odredbe rezolucije (REQ-SW-203); okvir kartice daje UnProvisionCard.
+function UnMeasureFields({ measure, memberStates, warOptions, onChange }) {
+  const { measureType } = measure;
   const selectedWar = warOptions.find((war) => Number(war.warId) === Number(measure.warId)) ?? null;
-  const setMeasure = (patch) => onDraftChange({ ...draft, measure: { ...measure, ...patch } });
   const toggleState = (stateId) => {
     const key = String(stateId);
     const stateIds = measure.stateIds.includes(key)
       ? measure.stateIds.filter((id) => id !== key)
       : [...measure.stateIds, key];
-    setMeasure({ stateIds });
+    onChange({ stateIds });
   };
 
   return (
     <div className="un-measure-fields">
-      <p className="un-measure-effect">{resolveMeasureOption(resolutionType)?.effect}</p>
-
-      {isUnWarMeasureType(resolutionType) ? (
+      {isUnWarMeasureType(measureType) ? (
         warOptions.length === 0 ? (
           <p className="muted-text">Trenutno nema aktivnih ratova na koje bi se mera odnosila.</p>
         ) : (
           <div className="un-form-grid">
             <label>
               Rat
-              <select value={measure.warId} onChange={(event) => setMeasure({ warId: event.target.value, warSide: '' })}>
+              <select value={measure.warId} onChange={(event) => onChange({ warId: event.target.value, warSide: '' })}>
                 <option value="">Izaberi aktivan rat</option>
                 {warOptions.map((war) => (
                   <option key={war.warId} value={war.warId}>{war.warName}</option>
                 ))}
               </select>
             </label>
-            {resolutionType === 'war_entry' && selectedWar ? (
+            {measureType === 'war_entry' && selectedWar ? (
               <label>
                 Strana na koju clanice ulaze
-                <select value={measure.warSide} onChange={(event) => setMeasure({ warSide: event.target.value })}>
+                <select value={measure.warSide} onChange={(event) => onChange({ warSide: event.target.value })}>
                   <option value="">Izaberi stranu</option>
                   <option value="A">Strana A: {selectedWar.sideAName}</option>
                   <option value="B">Strana B: {selectedWar.sideBName}</option>
@@ -45,16 +43,11 @@ function UnMeasureFields({ draft, memberStates, warOptions, onDraftChange }) {
         )
       ) : null}
 
-      {resolutionType === 'economic_aid' ? (
+      {measureType === 'economic_aid' ? (
         <div className="un-form-grid">
           <label>
             Iznos po drzavi (EUR)
-            <input
-              type="number"
-              min={1}
-              value={measure.amountPerState}
-              onChange={(event) => setMeasure({ amountPerState: event.target.value })}
-            />
+            <input type="number" min={1} value={measure.amountPerState} onChange={(event) => onChange({ amountPerState: event.target.value })} />
           </label>
           <label>
             Broj rata (jedna rata po potezu)
@@ -63,25 +56,31 @@ function UnMeasureFields({ draft, memberStates, warOptions, onDraftChange }) {
               min={1}
               max={40}
               value={measure.installmentCount}
-              onChange={(event) => setMeasure({ installmentCount: event.target.value })}
+              onChange={(event) => onChange({ installmentCount: event.target.value })}
             />
           </label>
         </div>
       ) : null}
 
-      <fieldset className="un-measure-states">
-        <legend>{resolutionType === 'economic_aid' ? 'Primaoci pomoci' : 'Clanice na koje se mera odnosi'}</legend>
-        {memberStates.map((memberState) => (
-          <label key={memberState.stateId} className="un-measure-state">
-            <input
-              type="checkbox"
-              checked={measure.stateIds.includes(String(memberState.stateId))}
-              onChange={() => toggleState(memberState.stateId)}
-            />
-            {formatUnEntityOptionLabel(memberState)}
-          </label>
-        ))}
-      </fieldset>
+      <div className="un-measure-targets">
+        <span className="un-field-label">{measureType === 'economic_aid' ? 'Primaoci pomoci' : 'Clanice na koje se mera odnosi'}</span>
+        <div className="un-state-chips">
+          {memberStates.map((memberState) => {
+            const isSelected = measure.stateIds.includes(String(memberState.stateId));
+            return (
+              <button
+                key={memberState.stateId}
+                type="button"
+                aria-pressed={isSelected}
+                className={`un-state-chip${isSelected ? ' is-selected' : ''}`}
+                onClick={() => toggleState(memberState.stateId)}
+              >
+                {formatUnEntityOptionLabel(memberState)}
+              </button>
+            );
+          })}
+        </div>
+      </div>
     </div>
   );
 }

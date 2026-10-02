@@ -1,4 +1,4 @@
-import { UN_MEASURE_LIMITS, isUnWarMeasureType } from '../../../shared/un/unMeasureCatalog.js';
+import { UN_MEASURE_LIMITS, isUnMeasureType, isUnWarMeasureType } from '../../../shared/un/unMeasureCatalog.js';
 
 const MEASURE_LABELS = Object.freeze({
   war_entry: 'Obaveza ulaska u rat',
@@ -71,24 +71,28 @@ function normalizeUnMeasure(measureType, measure) {
   return normalized;
 }
 
-function normalizeUnMeasurePayload(payload, title, description, proposerStateId) {
-  if (Array.isArray(payload.rules) && payload.rules.length > 0) {
-    throw new Error('Rezolucija sa merom ne moze istovremeno sadrzati trajna pravila.');
+// Lista mera kao odredbi rezolucije; svaka mera nosi svoj tip (REQ-SW-203).
+function normalizeUnMeasures(value) {
+  if (value === undefined || value === null) return [];
+  if (!Array.isArray(value)) throw new Error('Mere rezolucije moraju biti lista.');
+  if (value.length > UN_MEASURE_LIMITS.maxMeasures) {
+    throw new Error(`Rezolucija moze sadrzati najvise ${UN_MEASURE_LIMITS.maxMeasures} mera sa parametrima.`);
   }
-
-  return {
-    title,
-    description,
-    resolutionType: payload.resolutionType,
-    storageResolutionType: 'policy',
-    proposerStateId,
-    repealsResolutionId: null,
-    replacesResolutionId: null,
-    targetScope: 'global',
-    targetStateId: null,
-    measure: normalizeUnMeasure(payload.resolutionType, payload.measure),
-    rules: []
-  };
+  return value.map((measure) => {
+    if (!isUnMeasureType(measure?.measureType)) {
+      throw new Error(`Vrsta mere mora biti jedna od: ${Object.keys(MEASURE_LABELS).join(', ')}.`);
+    }
+    return normalizeUnMeasure(measure.measureType, measure);
+  });
 }
 
-export { MEASURE_LABELS, normalizeUnMeasurePayload };
+// Mandat UN vojske je odredba bez trajnih pravila: rat i strana koju UN vojske podrzavaju.
+function normalizeWarMandate(value) {
+  if (value === undefined || value === null) return null;
+  if (value.side !== 'A' && value.side !== 'B') {
+    throw new Error('Strana rata za mandat UN vojske mora biti "A" ili "B".');
+  }
+  return { warId: parseId(value.warId, 'Rat za mandat UN vojske'), side: value.side };
+}
+
+export { MEASURE_LABELS, normalizeUnMeasures, normalizeWarMandate };

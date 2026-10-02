@@ -1,9 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { resolveModernizationQuote, resolveWeaponPrice } from '../src/models/weaponPricingPolicy.js';
-import { createMarketBotWeapon } from '../src/models/marketBotCatalogModel.js';
-import { marketBotFamiliesByCategory } from '../src/models/marketBotCatalog/index.js';
-import { createLearnedWeaponSuccessor } from '../src/models/marketBotLearningModel.js';
 import { resolveModernizationCost } from '../../frontend/src/utils/weaponModernizationCostUi.js';
 
 const stats = { category: 'tanks', attack: 100, defense: 80, health: 200 };
@@ -28,22 +25,6 @@ test('modernization costs exactly the increase in current value, including aged 
   assert.equal(quote.unitCost, resolveWeaponPrice(quote.after) - resolveWeaponPrice(aged));
   assert.equal(quote.after.attack, 15.88148147);
   assert.ok(quote.unitCost < 900000 * 0.3);
-});
-
-test('catalogue and learned generators price final stats after HELTH balancing', () => {
-  for (const [category, families] of Object.entries(marketBotFamiliesByCategory)) {
-    for (const family of families) {
-      family.variants.forEach((_, index) => {
-        const weapon = createMarketBotWeapon(category, family.key, index);
-        assert.equal(weapon.price, resolveWeaponPrice(weapon));
-      });
-    }
-  }
-  const template = { ...stats, id: 1, name: 'Model', useCount: 1 };
-  const cheapSource = createLearnedWeaponSuccessor({ ...template, price: 1 });
-  const expensiveSource = createLearnedWeaponSuccessor({ ...template, price: 1e9 });
-  assert.deepEqual(cheapSource, expensiveSource);
-  assert.equal(cheapSource.price, resolveWeaponPrice(cheapSource));
 });
 
 test('holding UI costs follow the exact source allocation and fail closed on missing quote', () => {

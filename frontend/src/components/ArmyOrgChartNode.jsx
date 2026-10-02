@@ -1,4 +1,4 @@
-import { armyCategoryLabels } from '../utils/simulationArmyDetailsUi';
+import ArmyNodeCategoryCounts from './ArmyNodeCategoryCounts';
 import { resolveChildGroups } from '../utils/armyCommandCenterUi';
 import { resolveArmyGroupDisplayName } from '../utils/armyGroupNameUi';
 import { formatRoundedNumber } from '../utils/displayNumber';
@@ -25,7 +25,7 @@ function resolveNodeClassName({ isDragged, isHolding, isMatched, isSelected, dro
   return classNames.join(' ');
 }
 
-function ArmyOrgChartNode({ group, commandCenter, dragAndDrop }) {
+function ArmyOrgChartNode({ group, commandCenter, incomingByNode, dragAndDrop }) {
   const { expandedGroupIds, index, matchedGroupIds, selectNode, selectedNodeId, toggleGroup } = commandCenter;
 
   const groupId = Number(group.id);
@@ -72,15 +72,7 @@ function ArmyOrgChartNode({ group, commandCenter, dragAndDrop }) {
             </span>
           </span>
 
-          <span className="armyv3-node-categories" role="note">
-            <span className="armyv3-node-categories-title">Naoruzanje po kategorijama</span>
-            {armyCategoryLabels.map((category) => (
-              <span key={`${groupId}-${category.key}`} className="armyv3-node-category" title={category.label}>
-                <em>{category.short}</em>
-                <strong>{formatRoundedNumber(group[category.key] ?? 0)}</strong>
-              </span>
-            ))}
-          </span>
+          <ArmyNodeCategoryCounts node={group} nodeKey={groupId} incoming={incomingByNode?.get(groupId)} />
         </button>
 
         <span className="armyv3-node-drag-handle" aria-hidden="true">⠿</span>
@@ -104,6 +96,7 @@ function ArmyOrgChartNode({ group, commandCenter, dragAndDrop }) {
               key={childGroup.id}
               group={childGroup}
               commandCenter={commandCenter}
+              incomingByNode={incomingByNode}
               dragAndDrop={dragAndDrop}
             />
           ))}

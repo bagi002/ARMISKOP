@@ -1,0 +1,42 @@
+/* Statistika marketa i kompanija (REQ-SW-182) */
+.stats-segmented.is-wrapping {
+  display: flex;
+  flex-wrap: wrap;
+  width: fit-content;
+  max-width: 100%;
+}
+
+.stats-segmented.is-wrapping .stats-segment {
+  border-bottom: 1px solid var(--border);
+}
+
+.stats-sort {
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0;
+  white-space: nowrap;
+}
+
+.stats-sort.active {
+  color: var(--text-primary);
+  text-decoration: underline;
+}
+
+.stats-best {
+  color: #e2c27a;
+  font-weight: 700;
+}
+
+.companies-business-table {
+  max-height: 22rem;
+  overflow: auto;
+}
+
+.stats-total-row td {
+  font-weight: 700;
+  border-bottom: 2px solid var(--border);
+}

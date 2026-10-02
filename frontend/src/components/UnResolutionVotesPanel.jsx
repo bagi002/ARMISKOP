@@ -2,6 +2,7 @@ import UnBallot from './UnBallot';
 import UnResolutionSummary from './UnResolutionSummary';
 import UnVoteProgress from './UnVoteProgress';
 import { formatUnInGameDate } from '../utils/simulationUnUi';
+import { listResolutionTags, resolveResolutionTypeLabel } from '../utils/unResolutionArchiveUi';
 
 function UnResolutionVotesPanel({ resolutions, memberStates, majorityThreshold, isBusy, actions }) {
   return (
@@ -17,6 +18,11 @@ function UnResolutionVotesPanel({ resolutions, memberStates, majorityThreshold, 
             <details key={resolution.id} className="un-disclosure-card">
               <summary>
                 <span className="un-disclosure-title">
+                  <span className="un-archive-card-tags">
+                    {listResolutionTags(resolution).map((tag) => (
+                      <span key={tag} className="un-tag">{resolveResolutionTypeLabel(tag)}</span>
+                    ))}
+                  </span>
                   <strong>
                     #{resolution.resolutionNumber} · {resolution.title}
                   </strong>

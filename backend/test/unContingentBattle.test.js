@@ -50,7 +50,7 @@ async function proposeUnResolution(scenario, payload) {
 }
 
 function grantUnMandate(scenario, side) {
-  return proposeUnResolution(scenario, { resolutionType: 'war_mandate', warMandateWarId: scenario.warId, warMandateSide: side });
+  return proposeUnResolution(scenario, { warMandate: { warId: scenario.warId, side } });
 }
 
 async function lastBattleId() {
@@ -166,30 +166,34 @@ test('novi mandat za drugu stranu gasi raniji, a UN i dalje ne moze pojacati sup
 test('ukidanje mandata rezolucijom o ukidanju povlaci dozvolu UN vojskama', async () => {
   const scenario = await buildUnScenario();
   const mandate = await grantUnMandate(scenario, 'B');
-  await proposeUnResolution(scenario, { resolutionType: 'repeal', repealsResolutionId: Number(mandate.id) });
+  await proposeUnResolution(scenario, { resolutionKind: 'repeal', supersedesResolutionIds: [Number(mandate.id)] });
 
   const detail = await getWarDetailRecord(scenario.simulationId, scenario.warId);
 
   assert.equal(detail.unMandate, null);
   assert.equal(detail.forces.some((force) => force.isUnContingent), false);
   await assert.rejects(
-    () => proposeUnResolution(scenario, { resolutionType: 'replacement', replacesResolutionId: Number(mandate.id), rules: [{ kind: 'restriction', type: 'market_embargo' }] }),
+    () => proposeUnResolution(scenario, {
+      resolutionKind: 'amendment', supersedesResolutionIds: [Number(mandate.id)], rules: [{ kind: 'restriction', type: 'market_embargo' }]
+    }),
     /vec prestala da vazi/
   );
 });
 
-test('mandat UN vojske se ne moze zameniti trajnim merama', async () => {
+test('izmena mandata: nova rezolucija sa pravilima i taksom gasi raniji mandat', async () => {
   const scenario = await buildUnScenario();
   const mandate = await grantUnMandate(scenario, 'A');
+  const amendment = await proposeUnResolution(scenario, {
+    resolutionKind: 'amendment',
+    supersedesResolutionIds: [Number(mandate.id)],
+    rules: [{ kind: 'restriction', type: 'un_tax', amount: 2 }]
+  });
 
-  await assert.rejects(
-    () => proposeUnResolution(scenario, {
-      resolutionType: 'replacement',
-      replacesResolutionId: Number(mandate.id),
-      rules: [{ kind: 'restriction', type: 'market_embargo' }]
-    }),
-    /moze se samo ukinuti/
-  );
+  const [previous] = await all('SELECT is_revoked, revoked_by_resolution_id FROM simulation_un_resolutions WHERE id = ?;', [mandate.id]);
+  assert.equal(amendment.status, 'adopted');
+  assert.equal(previous.is_revoked, 1);
+  assert.equal(previous.revoked_by_resolution_id, amendment.id);
+  assert.equal((await getWarDetailRecord(scenario.simulationId, scenario.warId)).unMandate, null);
 });
 
 test.after(removeTemporaryDatabase);

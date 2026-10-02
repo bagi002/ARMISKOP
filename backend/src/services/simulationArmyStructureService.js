@@ -8,14 +8,12 @@ import { normalizeConvertArmyGroupPayload } from './simulationArmyGroupConversio
 import { ensureGroupIdentityNotEngaged } from '../repositories/simulationBattleLockRepository.js';
 import { findActiveGroupEngagement } from '../repositories/simulationBattleEngagementConversionRepository.js';
 import {
-  createSimulationArmyWeaponStack,
   modernizeSimulationArmyWeaponStack,
   retireSimulationArmyWeaponStack,
   transferSimulationArmyWeaponStack
 } from '../repositories/simulationArmyStructureWeaponRepository.js';
 import {
   normalizeCreateArmyGroupPayload,
-  normalizeCreateWeaponStackPayload,
   normalizeModernizeWeaponStackPayload,
   normalizeRetireWeaponStackPayload,
   normalizeTransferWeaponStackPayload,
@@ -77,14 +75,6 @@ async function deleteSimulationArmyGroupRecord(simulationIdValue, armyIdValue, g
   return deleteSimulationArmyGroup(simulationId, armyId, groupId);
 }
 
-async function createSimulationArmyWeaponStackRecord(simulationIdValue, armyIdValue, payload) {
-  const simulationId = parsePositiveInteger(simulationIdValue, 'ID simulacije');
-  const armyId = parsePositiveInteger(armyIdValue, 'ID vojske');
-  const normalizedPayload = normalizeCreateWeaponStackPayload(payload);
-
-  return createSimulationArmyWeaponStack(simulationId, armyId, normalizedPayload);
-}
-
 async function transferSimulationArmyWeaponStackRecord(simulationIdValue, armyIdValue, stackIdValue, payload) {
   const simulationId = parsePositiveInteger(simulationIdValue, 'ID simulacije');
   const armyId = parsePositiveInteger(armyIdValue, 'ID vojske');
@@ -115,7 +105,6 @@ async function modernizeSimulationArmyWeaponStackRecord(simulationIdValue, armyI
 export {
   convertSimulationArmyGroupTypeRecord,
   createSimulationArmyGroupRecord,
-  createSimulationArmyWeaponStackRecord,
   deleteSimulationArmyGroupRecord,
   modernizeSimulationArmyWeaponStackRecord,
   retireSimulationArmyWeaponStackRecord,

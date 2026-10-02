@@ -9,7 +9,7 @@ import { mapUnResolutionRulesByResolutionId } from './simulationUnResolutionRule
 async function listEnforceableUnResolutionRows(simulationId) {
   return all(
     `
-      SELECT id, resolution_number, title, target_scope, target_state_id
+      SELECT id, resolution_number, title
       FROM simulation_un_resolutions
       WHERE simulation_id = ?
         AND status = 'adopted'
@@ -27,13 +27,6 @@ async function listEnforceableUnResolutionRows(simulationId) {
   );
 }
 
-function filterResolutionRowsForState(resolutionRows, stateId) {
-  return resolutionRows.filter(
-    (resolutionRow) =>
-      resolutionRow.target_scope === 'global' || Number(resolutionRow.target_state_id) === Number(stateId)
-  );
-}
-
 async function resolveUnMemberPolicyState(simulationId, stateId) {
   const [membershipRow] = await all(
     `
@@ -48,7 +41,7 @@ async function resolveUnMemberPolicyState(simulationId, stateId) {
     return { isUnMember: false, policy: createDefaultUnPolicy(), limits: [] };
   }
 
-  const resolutionRows = filterResolutionRowsForState(await listEnforceableUnResolutionRows(simulationId), stateId);
+  const resolutionRows = await listEnforceableUnResolutionRows(simulationId);
 
   if (resolutionRows.length === 0) {
     return { isUnMember: true, policy: createDefaultUnPolicy(), limits: [] };
@@ -57,7 +50,7 @@ async function resolveUnMemberPolicyState(simulationId, stateId) {
   const rulesByResolutionId = await mapUnResolutionRulesByResolutionId(simulationId);
   const metrics = await loadUnMemberMetricsForState(simulationId, stateId);
 
-  return { isUnMember: true, ...buildUnPolicyForMember(resolutionRows, rulesByResolutionId, metrics) };
+  return { isUnMember: true, ...buildUnPolicyForMember(resolutionRows, rulesByResolutionId, metrics, stateId) };
 }
 
 async function resolveUnPolicyForMemberState(simulationId, stateId) {
@@ -88,7 +81,6 @@ async function resolveUnPurchaseRestrictionForState(simulationId, stateId, marke
 }
 
 export {
-  filterResolutionRowsForState,
   listEnforceableUnResolutionRows,
   resolveUnMemberPolicyState,
   resolveUnPolicyForMemberState,

@@ -2,67 +2,40 @@ import UnRuleList from './UnRuleList';
 import { describeWarMandate } from '../utils/simulationUnUi';
 import { describeUnMeasure } from '../utils/simulationUnMeasureUi';
 
-function resolveTargetLabel(resolution) {
-  return resolution.targetScope === 'state' ? `Odnosi se na: ${resolution.targetStateName}` : 'Odnosi se na sve clanice';
+function describeSupersedes(resolution) {
+  const targets = (resolution.supersedes ?? []).map((target) => `#${target.resolutionNumber} · ${target.title}`).join('; ');
+  if (!targets) return '';
+  const verb = resolution.resolutionKind === 'repeal' ? 'ukida' : 'menja';
+  if (resolution.status === 'adopted') return resolution.resolutionKind === 'repeal' ? `Ukinula je: ${targets}` : `Izmenila je: ${targets}`;
+  if (resolution.status === 'rejected') return `Odbijeni predlog (${verb}): ${targets}`;
+  return `Predlog ${verb}: ${targets}`;
 }
 
-function resolveRepealTargetLabel(resolution) {
-  const target = `rezoluciju #${resolution.repealsResolutionNumber} · ${resolution.repealsResolutionTitle}`;
-
-  if (resolution.status === 'adopted') {
-    return `Ukinula je ${target}`;
-  }
-
-  if (resolution.status === 'rejected') {
-    return `Odbijeni predlog za ukidanje: ${target}`;
-  }
-
-  return `Predlaze ukidanje: ${target}`;
-}
-
-function resolveReplacementTargetLabel(resolution) {
-  const target = `rezoluciju #${resolution.replacesResolutionNumber} · ${resolution.replacesResolutionTitle}`;
-
-  if (resolution.status === 'adopted') {
-    return `Zamenila je ${target}`;
-  }
-
-  if (resolution.status === 'rejected') {
-    return `Odbijeni predlog zamene: ${target}`;
-  }
-
-  return `Predlaze zamenu: ${target}`;
-}
-
+// Rezolucija = vrsta i veze ka ranijim rezolucijama + lista odredbi (REQ-SW-203).
 function UnResolutionSummary({ resolution }) {
-  const isRepeal = resolution.resolutionType === 'repeal';
-  const isReplacement = resolution.resolutionType === 'replacement';
-  const isWarMandate = resolution.resolutionType === 'war_mandate';
-  const supersededByLabel = resolution.revokedByResolutionType === 'replacement'
-    ? 'Zamenjena rezolucijom'
-    : 'Stavljena van snage rezolucijom';
+  const supersededByLabel = resolution.revokedByResolutionKind === 'amendment' ? 'Izmenjena rezolucijom' : 'Stavljena van snage rezolucijom';
+  const supersedesText = describeSupersedes(resolution);
+  const hasRules = resolution.rules.length > 0;
 
   return (
     <div className="un-resolution-summary">
-      <p className="muted-text">
-        {isRepeal
-          ? resolveRepealTargetLabel(resolution)
-          : isWarMandate
-            ? describeWarMandate(resolution.warMandate)
-            : resolution.measure
-            ? describeUnMeasure(resolution.measure)
-            : isReplacement
-            ? resolveReplacementTargetLabel(resolution)
-            : resolveTargetLabel(resolution)}
-      </p>
+      {supersedesText ? <p className="muted-text">{supersedesText}</p> : null}
       <p>{resolution.description}</p>
       {resolution.revokedByResolutionNumber ? (
         <p className="muted-text">
           {supersededByLabel} #{resolution.revokedByResolutionNumber} · {resolution.revokedByResolutionTitle}
         </p>
       ) : null}
-      {!isRepeal && !isWarMandate && !resolution.measure ? (
-        <UnRuleList rules={resolution.rules} emptyText="Rezolucija nema trajne mere." />
+      {hasRules ? <h5 className="un-summary-heading">Trajna pravila</h5> : null}
+      <UnRuleList rules={resolution.rules} emptyText="" />
+      {resolution.measures?.length ? <h5 className="un-summary-heading">Mere</h5> : null}
+      {(resolution.measures ?? []).map((measure) => (
+        <p key={measure.id} className="un-summary-line">{describeUnMeasure(measure)}</p>
+      ))}
+      {resolution.warMandate ? <h5 className="un-summary-heading">Mandat UN vojske</h5> : null}
+      {resolution.warMandate ? <p className="un-summary-line">{describeWarMandate(resolution.warMandate)}</p> : null}
+      {resolution.resolutionKind !== 'repeal' && !hasRules && !resolution.measures?.length && !resolution.warMandate ? (
+        <p className="muted-text">Rezolucija nema odredbi.</p>
       ) : null}
     </div>
   );

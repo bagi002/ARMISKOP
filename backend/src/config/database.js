@@ -16,8 +16,14 @@ import { ensureMarketWeaponSchema } from './schemas/marketWeaponSchema.js';
 import { ensureStateBudgetTransferSchema } from './schemas/stateBudgetTransferSchema.js';
 import { ensureUnSchema } from './schemas/unSchema.js';
 import { ensureUnMeasureSchema } from './schemas/unMeasureSchema.js';
+import { ensureUnSupersessionSchema } from './schemas/unSupersessionSchema.js';
+import { ensureUnRuleTargetSchema } from './schemas/unRuleTargetSchema.js';
 import { ensureWarSchema } from './schemas/warSchema.js';
 import { migrateWeaponAging } from './schemas/weaponAgingMigration.js';
+import { ensureCompanyCoreSchema } from './schemas/companySchema.js';
+import { ensureCompanyAgentSchema } from './schemas/companyAgentSchema.js';
+import { ensureProcurementSchema } from './schemas/procurementSchema.js';
+import { ensureIndustryStatisticsSchema } from './schemas/industryStatisticsSchema.js';
 
 sqlite3.verbose();
 
@@ -169,12 +175,18 @@ async function initializeDatabase() {
   await ensureArmySchema(run, all);
   await ensureWarSchema(run, all);
   await ensureUnSchema(run, all);
-  await ensureUnMeasureSchema(run);
+  await ensureUnMeasureSchema(run, all);
+  await ensureUnSupersessionSchema(run);
+  await ensureUnRuleTargetSchema(run, all);
   await ensureWeaponPricingSchema(run);
   await migrateWeaponAging(run, all, dbPath);
   await ensureMapSchema(run, all);
   await ensureEconomySchema(run, all);
   await ensureStatisticsSchema(run, all);
+  await ensureCompanyCoreSchema(run, all);
+  await ensureCompanyAgentSchema(run);
+  await ensureProcurementSchema(run, all);
+  await ensureIndustryStatisticsSchema(run);
 }
 
 function getDatabasePath() {

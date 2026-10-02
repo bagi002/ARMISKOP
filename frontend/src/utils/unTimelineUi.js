@@ -22,13 +22,13 @@ function resolutionName(resolution) {
 
 function resolutionDetail(resolution) {
   const parts = [`predlagac ${resolution.proposerStateName}`];
-  if (resolution.targetStateName) parts.push(`odnosi se na ${resolution.targetStateName}`);
+  if (resolution.targetStateNames?.length) parts.push(`pravila ciljaju: ${resolution.targetStateNames.join(', ')}`);
   if (resolution.warMandate) {
     parts.push(`mandat UN vojsci: ${resolution.warMandate.warName}, strana ${resolution.warMandate.side} (${resolution.warMandate.sideName})`);
   }
-  if (resolution.measure) parts.push(describeUnMeasure(resolution.measure));
-  if (resolution.repealsResolutionNumber) parts.push(`ukida br. ${resolution.repealsResolutionNumber}`);
-  if (resolution.replacesResolutionNumber) parts.push(`zamenjuje br. ${resolution.replacesResolutionNumber}`);
+  (resolution.measures ?? []).forEach((measure) => parts.push(describeUnMeasure(measure)));
+  const targets = (resolution.supersedes ?? []).map((target) => target.resolutionNumber).join(', ');
+  if (targets) parts.push(`${resolution.resolutionKind === 'repeal' ? 'ukida' : 'menja'} br. ${targets}`);
   return parts.join(' · ');
 }
 

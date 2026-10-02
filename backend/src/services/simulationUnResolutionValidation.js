@@ -1,6 +1,6 @@
 import { normalizeUnRules } from '../repositories/simulationUnRuleCatalog.js';
-import { UN_MEASURE_TYPES, isUnMeasureType } from '../../../shared/un/unMeasureCatalog.js';
-import { normalizeUnMeasurePayload } from './simulationUnMeasureValidation.js';
+import { UN_MEASURE_LIMITS, UN_RESOLUTION_KINDS } from '../../../shared/un/unMeasureCatalog.js';
+import { normalizeUnMeasures, normalizeWarMandate } from './simulationUnMeasureValidation.js';
 
 function parsePositiveInteger(value, label) {
   const normalizedValue = Number(value);
@@ -12,32 +12,26 @@ function parsePositiveInteger(value, label) {
   return normalizedValue;
 }
 
-// Mandat nema trajne mere; cuva se kao policy bez pravila sa vezom ka ratu i strani.
-function normalizeWarMandatePayload(payload, title, description) {
-  if (Array.isArray(payload.rules) && payload.rules.length > 0) {
-    throw new Error('Rezolucija o mandatu UN vojske ne moze sadrzati trajne mere.');
+function parseSupersededIds(value, resolutionKind) {
+  const ids = (Array.isArray(value) ? value : []).map((id) => parsePositiveInteger(id, 'Rezolucija koja prestaje da vazi'));
+
+  if (new Set(ids).size !== ids.length) {
+    throw new Error('Ista rezolucija ne moze biti navedena vise puta.');
+  }
+  if (ids.length > UN_MEASURE_LIMITS.maxSupersededResolutions) {
+    throw new Error(`Rezolucija moze izmeniti ili ukinuti najvise ${UN_MEASURE_LIMITS.maxSupersededResolutions} rezolucija.`);
+  }
+  if (resolutionKind === 'new' && ids.length > 0) {
+    throw new Error('Nova rezolucija ne menja i ne ukida druge rezolucije; izaberi vrstu "izmena" ili "ukidanje".');
+  }
+  if (resolutionKind !== 'new' && ids.length === 0) {
+    throw new Error(resolutionKind === 'repeal' ? 'Izaberi bar jednu rezoluciju koja se ukida.' : 'Izaberi bar jednu rezoluciju koja se menja.');
   }
 
-  if (payload.warMandateSide !== 'A' && payload.warMandateSide !== 'B') {
-    throw new Error('Strana rata za mandat UN vojske mora biti "A" ili "B".');
-  }
-
-  return {
-    title,
-    description,
-    resolutionType: 'war_mandate',
-    storageResolutionType: 'policy',
-    proposerStateId: parsePositiveInteger(payload.proposerStateId, 'Predlagac rezolucije'),
-    repealsResolutionId: null,
-    replacesResolutionId: null,
-    targetScope: 'global',
-    targetStateId: null,
-    warMandateWarId: parsePositiveInteger(payload.warMandateWarId, 'Rat za mandat UN vojske'),
-    warMandateSide: payload.warMandateSide,
-    rules: []
-  };
+  return ids;
 }
 
+// Rezolucija = vrsta (nova, izmena, ukidanje) + odredbe: trajna pravila, mere sa parametrima i mandat UN vojske (REQ-SW-203).
 function normalizeResolutionPayload(payload) {
   if (!payload || typeof payload !== 'object') {
     throw new Error('Podaci UN rezolucije su neispravni.');
@@ -46,70 +40,41 @@ function normalizeResolutionPayload(payload) {
   const title = payload.title?.trim();
   const description = payload.description?.trim();
 
-  if (!title) {
-    throw new Error('Naziv rezolucije je obavezan.');
+  if (!title) throw new Error('Naziv rezolucije je obavezan.');
+  if (!description) throw new Error('Obrazlozenje rezolucije je obavezno.');
+
+  const resolutionKind = payload.resolutionKind ?? 'new';
+
+  if (!UN_RESOLUTION_KINDS.includes(resolutionKind)) {
+    throw new Error('Vrsta UN rezolucije mora biti "new", "amendment" ili "repeal".');
   }
 
-  if (!description) {
-    throw new Error('Obrazlozenje rezolucije je obavezno.');
+  const supersedesResolutionIds = parseSupersededIds(payload.supersedesResolutionIds, resolutionKind);
+  const rules = normalizeUnRules(payload.rules ?? [], {
+    targetScope: payload.targetScope === 'state' ? 'state' : 'global',
+    targetStateId: payload.targetStateId
+  });
+  const measures = normalizeUnMeasures(payload.measures);
+  const warMandate = normalizeWarMandate(payload.warMandate);
+  const provisionCount = rules.length + measures.length + (warMandate ? 1 : 0);
+
+  if (resolutionKind === 'repeal' && provisionCount > 0) {
+    throw new Error('Rezolucija o ukidanju ne moze sadrzati odredbe; za nova pravila izaberi vrstu "izmena".');
   }
-
-  const resolutionType = payload.resolutionType ?? 'policy';
-
-  if (isUnMeasureType(resolutionType)) {
-    return normalizeUnMeasurePayload(
-      payload,
-      title,
-      description,
-      parsePositiveInteger(payload.proposerStateId, 'Predlagac rezolucije')
-    );
+  if (resolutionKind !== 'repeal' && provisionCount === 0) {
+    throw new Error('Rezolucija mora sadrzati bar jednu odredbu (pravilo, meru ili mandat UN vojske).');
   }
-
-  if (!['policy', 'replacement', 'repeal', 'war_mandate'].includes(resolutionType)) {
-    throw new Error(
-      `Vrsta UN rezolucije mora biti "policy", "replacement", "repeal", "war_mandate" ili jedna od mera: ${UN_MEASURE_TYPES.join(', ')}.`
-    );
-  }
-
-  if (resolutionType === 'war_mandate') {
-    return normalizeWarMandatePayload(payload, title, description);
-  }
-
-  if (resolutionType === 'repeal') {
-    if (Array.isArray(payload.rules) && payload.rules.length > 0) {
-      throw new Error('Rezolucija o ukidanju ne moze sadrzati trajne mere.');
-    }
-
-    return {
-      title,
-      description,
-      resolutionType,
-      storageResolutionType: 'repeal',
-      proposerStateId: parsePositiveInteger(payload.proposerStateId, 'Predlagac rezolucije'),
-      repealsResolutionId: parsePositiveInteger(payload.repealsResolutionId, 'Rezolucija koja se ukida'),
-      replacesResolutionId: null,
-      targetScope: 'global',
-      targetStateId: null,
-      rules: []
-    };
-  }
-
-  const targetScope = payload.targetScope === 'state' ? 'state' : 'global';
-  const isReplacement = resolutionType === 'replacement';
 
   return {
     title,
     description,
-    resolutionType,
-    storageResolutionType: 'policy',
+    resolutionKind,
+    storageResolutionType: resolutionKind === 'repeal' ? 'repeal' : 'policy',
     proposerStateId: parsePositiveInteger(payload.proposerStateId, 'Predlagac rezolucije'),
-    repealsResolutionId: null,
-    replacesResolutionId: isReplacement
-      ? parsePositiveInteger(payload.replacesResolutionId, 'Rezolucija koja se menja')
-      : null,
-    targetScope,
-    targetStateId: targetScope === 'state' ? parsePositiveInteger(payload.targetStateId, 'Ciljna clanica') : null,
-    rules: normalizeUnRules(payload.rules)
+    supersedesResolutionIds,
+    rules,
+    measures,
+    warMandate
   };
 }
 

@@ -58,11 +58,34 @@ const UN_RULE_DEFINITIONS = {
 
 const UN_RULE_TYPES = Object.keys(UN_RULE_DEFINITIONS);
 
-function resolveUnRuleKey(rule) {
-  return `${rule.kind}:${rule.type}:${rule.category ?? ''}`;
+function resolveUnRuleTargetKey(rule) {
+  return rule.targetScope === 'state' ? String(rule.targetStateId) : 'all';
 }
 
-function normalizeUnRule(rawRule) {
+function resolveUnRuleKey(rule) {
+  return `${rule.kind}:${rule.type}:${rule.category ?? ''}:${resolveUnRuleTargetKey(rule)}`;
+}
+
+// Cilj pravila (REQ-SW-204): sve clanice ili jedna clanica; sankcija uvek pogadja clanicu koja krsi obavezu.
+function normalizeUnRuleTarget(rawRule, kind, defaultTarget) {
+  if (kind === 'sanction') {
+    return { targetScope: 'global', targetStateId: null };
+  }
+
+  const targetScope = rawRule?.targetScope ?? defaultTarget.targetScope;
+  if (targetScope !== 'state') {
+    return { targetScope: 'global', targetStateId: null };
+  }
+
+  const targetStateId = Number(rawRule?.targetScope ? rawRule.targetStateId : defaultTarget.targetStateId);
+  if (!Number.isInteger(targetStateId) || targetStateId <= 0) {
+    throw new Error('Pravilo ciljano na clanicu mora imati izabranu clanicu.');
+  }
+
+  return { targetScope: 'state', targetStateId };
+}
+
+function normalizeUnRule(rawRule, defaultTarget) {
   const kind = String(rawRule?.kind ?? '').trim();
   const type = String(rawRule?.type ?? '').trim();
   const definition = UN_RULE_DEFINITIONS[type];
@@ -103,12 +126,14 @@ function normalizeUnRule(rawRule) {
     }
   }
 
-  return { kind, type, category, amount };
+  return { kind, type, category, amount, ...normalizeUnRuleTarget(rawRule, kind, defaultTarget) };
 }
 
-function normalizeUnRules(rawRules) {
-  if (!Array.isArray(rawRules) || rawRules.length === 0) {
-    throw new Error('Rezolucija mora sadrzati bar jednu meru.');
+// Trajna pravila su jedna od odredbi rezolucije; rezolucija moze biti i bez njih (REQ-SW-203).
+// defaultTarget vazi za pravila bez sopstvenog cilja (raniji oblik zahteva sa jednim ciljem rezolucije).
+function normalizeUnRules(rawRules, defaultTarget = { targetScope: 'global', targetStateId: null }) {
+  if (!Array.isArray(rawRules)) {
+    throw new Error('Trajna pravila rezolucije moraju biti lista.');
   }
 
   const normalizedRules = [];
@@ -116,7 +141,7 @@ function normalizeUnRules(rawRules) {
   const singleKeys = new Set();
 
   for (const rawRule of rawRules) {
-    const rule = normalizeUnRule(rawRule);
+    const rule = normalizeUnRule(rawRule, defaultTarget);
     const ruleKey = resolveUnRuleKey(rule);
 
     if (seenKeys.has(ruleKey)) {
@@ -124,10 +149,10 @@ function normalizeUnRules(rawRules) {
     }
 
     if (UN_RULE_DEFINITIONS[rule.type].isSingle) {
-      const singleKey = `${rule.kind}:${rule.type}`;
+      const singleKey = `${rule.kind}:${rule.type}:${resolveUnRuleTargetKey(rule)}`;
 
       if (singleKeys.has(singleKey)) {
-        throw new Error(`Mera "${rule.type}" moze biti navedena samo jednom po vrsti.`);
+        throw new Error(`Mera "${rule.type}" moze biti navedena samo jednom po vrsti i cilju.`);
       }
 
       singleKeys.add(singleKey);
@@ -144,4 +169,8 @@ function normalizeUnRules(rawRules) {
   return normalizedRules;
 }
 
-export { UN_RULE_DEFINITIONS, UN_RULE_KINDS, UN_RULE_TYPES, normalizeUnRules };
+function listUnRuleTargetStateIds(rules) {
+  return [...new Set(rules.filter((rule) => rule.targetScope === 'state').map((rule) => rule.targetStateId))];
+}
+
+export { UN_RULE_DEFINITIONS, UN_RULE_KINDS, UN_RULE_TYPES, listUnRuleTargetStateIds, normalizeUnRules };

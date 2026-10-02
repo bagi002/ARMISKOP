@@ -49,7 +49,7 @@ function ArmyCommandBar({
           Nova grupa/jedinica
         </button>
         <button type="button" className="button secondary" onClick={onOpenAddWeapon}>
-          Kupi naoruzanje
+          Naruci naoruzanje
         </button>
         <button
           type="button"

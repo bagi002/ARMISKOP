@@ -84,32 +84,6 @@ function normalizeUpdateArmyGroupPayload(payload) {
   };
 }
 
-function normalizeCreateWeaponStackPayload(payload) {
-  if (!payload || typeof payload !== 'object') {
-    throw new Error('Podaci kupovine naoruzanja su neispravni.');
-  }
-
-  const marketWeaponId = parsePositiveInteger(payload.marketWeaponId, 'ID market naoruzanja');
-  const quantity = parsePositiveInteger(payload.quantity ?? 1, 'Kolicina');
-  const groupId = parseOptionalPositiveInteger(payload.groupId, 'ID grupe');
-  const modernizationLevel = payload.modernizationLevel === undefined ? 0 : Number(payload.modernizationLevel);
-
-  if (!Number.isInteger(modernizationLevel) || modernizationLevel < 0 || modernizationLevel > 3) {
-    throw new Error('Nivo modernizacije mora biti ceo broj u opsegu 0-3.');
-  }
-
-  return {
-    marketWeaponId,
-    quantity,
-    groupId,
-    modernizationLevel,
-    holdingDistribution: normalizeHoldingDistributionPayload(
-      payload.holdingDistribution,
-      'Rucna raspodela za holding'
-    )
-  };
-}
-
 function normalizeTransferWeaponStackPayload(payload) {
   if (!payload || typeof payload !== 'object') {
     throw new Error('Podaci za prebacivanje naoruzanja su neispravni.');
@@ -154,7 +128,6 @@ function normalizeModernizeWeaponStackPayload(payload) {
 
 export {
   normalizeCreateArmyGroupPayload,
-  normalizeCreateWeaponStackPayload,
   normalizeHoldingDistributionPayload,
   normalizeModernizeWeaponStackPayload,
   normalizeRetireWeaponStackPayload,

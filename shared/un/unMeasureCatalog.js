@@ -1,4 +1,4 @@
-// Mere UN rezolucija sa parametrima (pored trajnih pravila i mandata UN vojske).
+// Mere UN rezolucija sa parametrima; uz trajna pravila i mandat UN vojske cine odredbe rezolucije.
 const UN_MEASURE_TYPES = Object.freeze([
   'war_entry',
   'economic_aid',
@@ -9,11 +9,16 @@ const UN_MEASURE_TYPES = Object.freeze([
 
 const UN_WAR_MEASURE_TYPES = Object.freeze(['war_entry', 'war_neutrality']);
 
+// Vrsta rezolucije govori samo o odnosu prema ranijim rezolucijama (REQ-SW-203).
+const UN_RESOLUTION_KINDS = Object.freeze(['new', 'amendment', 'repeal']);
+
 const UN_MEASURE_LIMITS = Object.freeze({
   maxStates: 20,
   maxAidAmount: 1e12,
   minInstallments: 1,
-  maxInstallments: 40
+  maxInstallments: 40,
+  maxMeasures: 8,
+  maxSupersededResolutions: 5
 });
 
 function isUnMeasureType(value) {
@@ -37,6 +42,7 @@ function resolveAidInstallment(amountPerState, installmentCount, paidInstallment
 export {
   UN_MEASURE_LIMITS,
   UN_MEASURE_TYPES,
+  UN_RESOLUTION_KINDS,
   UN_WAR_MEASURE_TYPES,
   isUnMeasureType,
   isUnWarMeasureType,

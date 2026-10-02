@@ -154,40 +154,36 @@
     teritoriji drzave pre konverzije.
 
 - id: REQ-SW-013
-  name: Stranica "Vojni market" kao katalog naoruzanja
-  status: Finished
+  name: Stranica "Vojni market" kao pregled ponuda kompanija
+  status: In Review
   refines: REQ-015
   description: >
-    Implementirati stranicu /simulations/:simulationId/market sa tabelarnim
-    prikazom dostupnog naoruzanja u okviru simulacije, pretragom po nazivu,
-    dodatnim filterom po kategoriji i sortiranjem po svim kolonama (naziv,
-    kategorija, ATK, DEF, HELTH, CENA, broj prodatih primeraka i datum
-    postavljanja). Datum postavljanja mora biti datum u igri (mesec i godina),
-    a ne realni timestamp sistema. Za aktivne stavke mora postojati rucna akcija
-    "Povuci iz prodaje" koja oznacava naoruzanje kao povuceno bez brisanja
-    istorije. Sistem mora voditi odvojenu sekciju istorije povucenih stavki,
-    ukljucujuci i automatski povucene zapise (npr. nakon degradacije), i za svaki
-    zapis sacuvati broj prodatih primeraka, datum postavljanja u igri i datum
-    povlacenja u igri.
+    Stranica /simulations/:simulationId/market prikazuje ponude proizvoda sedam
+    AI kompanija (REQ-SW-160, REQ-SW-171) umesto staticnog kataloga, sa
+    pretragom po nazivu, porodici i kompaniji, filterom po kategoriji i
+    kompaniji, filterom "samo dostupno kupcu" i sortiranjem (vrednost za novac,
+    cena, borbena moc, zaliha, rok). Datumi i rokovi su potezi u igri sa
+    mesecom i godinom, a ne realni timestamp sistema. Rucno povlacenje stavke
+    se ukida: proizvod iz prodaje povlaci kompanija kroz zivotni ciklus
+    (REQ-SW-166). Kartica Arhiva prikazuje arhivirane proizvode kompanija i
+    stari katalog marketa (povucene stavke sa brojem prodatih primeraka i
+    datumima postavljanja i povlacenja u igri) kao istoriju.
 
 - id: REQ-SW-014
-  name: Modalno kreiranje novog naoruzanja sa validacijama kategorije
+  name: Modalni unos naoruzanja sa validacijama kategorije za rucni proizvod kompanije
   status: In Review
   refines: REQ-016
   description: >
-    Implementirati dugme "Kreiraj naoruzanje" koje otvara modal na stranici
-    vojnog marketa i omogucava unos naziva, kategorije, ATK, DEF i HELTH, uz prikaz izvedene CENE.
-    Modal treba da ima unapredjen UX kroz sekcije forme i klizace za numericke
-    parametre, sa ogranicenjima opsega direktno na samim poljima (min/max/step)
-    prema izabranoj kategoriji, bez oslanjanja na opisna ogranicenja u tekstu.
-    CENA mora da se automatski preracunava u realnom vremenu pri promeni
-    klizaca ATK/DEF/HELTH preko backend procene po REQ-SW-092. Cena nije
-    izmenjiva; koeficijenti se ne salju frontendu. Zastareli odgovor procene
-    ne sme zameniti rezultat za novije parametre. Backend ignorise poslatu
-    cenu i pri cuvanju ponovo racuna cenu iz parametara.
-    Backend mora validirati opsege i sacuvati novi zapis sa datumom postavljanja
-    na market, dok se broj prodatih primeraka inicijalno postavlja na 0 i vodi
-    automatski kroz kupovinu.
+    Modal za unos naoruzanja (naziv, kategorija, ATK, DEF, HELTH) sa sekcijama
+    forme i klizacima ciji su min/max/step ograniceni limitima izabrane
+    kategorije koristi se za GM rucno dodavanje proizvoda kompaniji
+    (REQ-SW-173), uz polje pocetne zalihe i izbor samo onih kategorija u kojima
+    kompanija ima proizvodnu liniju. CENA (bazna vrednost) se automatski
+    preracunava u realnom vremenu preko backend procene po REQ-SW-092, nije
+    izmenjiva i koeficijenti se ne salju frontendu; zastareli odgovor procene
+    ne sme zameniti rezultat za novije parametre. Backend validira opsege,
+    ignorise poslatu cenu i vrednost ponovo izvodi iz parametara. Dugme
+    "Kreiraj naoruzanje" na stranici marketa se uklanja.
 
 - id: REQ-SW-015
   name: Stranica "Vojske" sa listom, sortiranjem i kreiranjem vojske
@@ -225,18 +221,18 @@
     komandnim prikazom za /simulations/:simulationId/armies/:armyId tako da
     korisnik moze da kreira holding grupe i jedinice, menja ime grupe i
     nadredjenu holding grupu, brise grupu uz pravila (holding bez podgrupa i
-    jedinica, jedinica bez naoruzanja), kupuje naoruzanje iskljucivo sa marketa
-    uz automatsko postavljanje godine kupovine i izvor "market". Budzet za
-    kupovinu naoruzanja vojske/jedinice je budzet drzave kojoj ta vojska pripada,
-    pa backend mora validirati raspoloziv iznos i pri uspesnoj kupovini umanjiti
-    budzet te drzave za ukupnu cenu kupovine. UI modala kupovine mora istaci
-    raspoloziv novac drzave, ukupnu cenu kupovine i preostali budzet nakon
-    kupovine. Izbor naoruzanja u modalu kupovine mora ici kroz tri koraka:
-    izbor kategorije, zatim izbor nacina sortiranja (podrazumevano po ceni, uz
-    opcije godina/ATK/DEF/HELTH), pa tek onda izbor konkretnog naoruzanja iz
-    filtrirane liste. Da bi izbor bio pregledan, UI mora ispod treceg izbora
-    prikazati tabelarni pregled filtriranih rezultata (naziv, cena, ATK, DEF,
-    HELTH, godina) sa jasnom akcijom za odabir stavke. Prebacuje naoruzanje
+    jedinica, jedinica bez naoruzanja), narucuje naoruzanje iskljucivo
+    ugovorom sa jednom kompanijom (REQ-SW-161, REQ-SW-174); godina kupovine
+    predatog stacka je datum proizvodnje serije. Placanje ide iz budzeta
+    drzave kojoj vojska pripada po ratama ugovora (REQ-SW-164). UI modala
+    nabavke mora istaci raspoloziv novac drzave, okvirnu vrednost i preostali
+    budzet, uz napomenu da konacnu cenu i rokove predlaze kompanija. Izbor
+    ponude u modalu ide kroz tri koraka: izbor kategorije, zatim nacina
+    sortiranja (podrazumevano po ceni, uz rok, vrednost za novac i
+    ATK/DEF/HP i poene po komadu), pa izbor konkretnog proizvoda iz filtrirane
+    liste. Kompaktni redovi ponuda isticu naziv, kompaniju, poene po komadu i ATK/DEF/HP
+    prije cijena sa stanja i iz proizvodnje, zalihe i roka. Ponude imaju pretragu
+    po nazivu i kompaniji, jasno oznacen izbor i razlog nedostupnosti. Prebacuje naoruzanje
     izmedju grupa iste vojske i povlaci
     naoruzanje iz upotrebe.
     Struktura vojske i odeljak naoruzanja moraju biti prikazani u formi stabla,
@@ -259,8 +255,9 @@
   status: In Review
   refines: REQ-013
   description: >
-    Holding grupe ne smeju dobijati direktne stackove kroz kupovinu i transfer.
-    Kada je cilj kupovine ili prebacivanja holding grupa, backend mora
+    Holding grupe ne smeju dobijati direktne stackove kroz predaju po ugovoru
+    (REQ-SW-164) i transfer. Kada je cilj ugovora ili prebacivanja holding
+    grupa, backend mora
     rekurzivno pronaci sve jedinice u podstablu te holding grupe i, ako korisnik
     ne unese rucnu raspodelu, primeniti ravnomernu raspodelu (razlika izmedju
     jedinica moze biti najvise 1). UI mora prikazati plan raspodele i omoguciti
@@ -275,6 +272,11 @@
     manjku u odnosu na najjacu jedinicu holdinga. Backend mora odbiti operaciju
     ako holding nema nijednu jedinicu, ako rucna raspodela sadrzi jedinice van
     holding podstabla ili ako zbir rucne raspodele ne odgovara ukupnoj kolicini.
+    Rucna raspodela iz ugovora primenjuje se kada se ceo ugovor predaje
+    jednom isporukom; ako isporuka dolazi iz vise proizvodnih serija,
+    raspodela se deli redom po serijama tako da zbir po jedinici ostane isti.
+    Kod ugovora sa vise isporuka i pri fallback cilju (nestala jedinica ->
+    Rezerva) primenjuje se ravnomerna raspodela.
 
 - id: REQ-SW-019
   name: Komandni slot za transfer izmedju vojski i modal transfera unutar vojske
@@ -417,6 +419,8 @@
     Drzava koja je istupila ili bila iskljucena mora ponovo moci da podnese
     zahtev za prijem, a sve UN obaveze (takse, ogranicenja) prestaju da vaze za
     nju od trenutka prestanka clanstva.
+    Izmenjeno sa REQ-SW-204: rezolucija je ciljana na clanicu ako ima bar jedno
+    pravilo upuceno toj clanici.
 
 - id: REQ-SW-027
   name: UN rezolucije sastavljene od pojedinacnih mera
@@ -508,7 +512,7 @@
 
 - id: REQ-SW-031
   name: MMF kreditni mehanizam u okviru UN modula
-  status: Finished
+  status: In Review
   refines: REQ-020
   description: >
     Uvesti MMF (medjunarodni monetarni fond) kao operativni podsistem UN
@@ -521,120 +525,48 @@
     ici kroz zajednicki modul trezora iz REQ-SW-042. UI na tabu Trezor mora
     omoguciti odobravanje MMF kredita, pregled aktivnih/zatvorenih kredita i
     istoriju nedavnih otplata.
+    Izmenjeno sa REQ-SW-204: rezolucija je ciljana na clanicu ako ima bar jedno
+    pravilo upuceno toj clanici.
 
 - id: REQ-SW-032
-  name: Kontrola i trajno stanje AI bota vojnog marketa
-  status: Finished
+  name: Kontrola i trajno stanje AI bota vojnog marketa (povuceno)
+  status: In Review
   refines: REQ-022
   description: >
-    Na stranici /simulations/:simulationId/market prikazati poseban panel za
-    AI bota sa jasnim statusom, datumom poslednjeg izvrsavanja i brojem poslednje
-    dodatih i povucenih stavki. Korisnik mora moci da ukljuci ili iskljuci bota
-    preko PATCH /api/simulations/:simulationId/market-bot. Izbor se trajno cuva
-    odvojeno za svaku simulaciju, podrazumevana vrednost je iskljuceno, a detalj
-    simulacije vraca trenutno stanje bota potrebno korisnickom interfejsu.
+    Povuceno reformom nabavke: stari AI market bot je uklonjen iz koda, UI-ja i
+    obracuna poteza. Ponudu na marketu sada oblikuje sedam AI kompanija
+    (REQ-SW-156..175); zamena je REQ-SW-175 (globalna politika trzista umesto prekidaca bota). Tabele starog bota ostaju u semi samo
+    radi kompatibilnosti postojecih baza, bez citanja i upisa u toku igre.
 
 - id: REQ-SW-033
-  name: Automatsko stabilizovanje i osvezavanje vojnog marketa
+  name: Automatsko stabilizovanje i osvezavanje vojnog marketa (povuceno)
   status: In Review
   refines: REQ-022
   description: >
-    Ako je AI bot ukljucen, u istoj transakciji svakog sledeceg poteza, nakon
-    degradacije marketa, automatski obraditi aktivni katalog.
-    Ponuda mora biti raznovrsna i kontrolisana trzisnim ucinkom bez fiksnog
-    maksimalnog broja stavki po kategoriji ili marketu:
-    1) svaka aktivna stavka dobija relativni trzisni skor sastavljen ravnopravno
-       od potraznje (logaritamski normalizovan broj prodatih primeraka), kvaliteta
-       ((ATK + DEF + HELTH) / 3) i konkurentnosti (kvalitet po jedinici cene),
-    2) sva tri signala se normalizuju prema najboljoj aktivnoj stavci iste
-       kategorije, pa se ponuda ocenjuje u kontekstu konkretnog marketa,
-    3) bot na isti nacin ocenjuje i sme automatski povuci i rucno dodate i
-       bot-generisane stavke; izvor stavke nije zastita od povlacenja,
-    4) nova stavka ima period od najmanje 24 in-game meseca da pokaze trzisni
-       rezultat, a nakon toga je kandidat za povlacenje ako nema nijednu prodaju
-       ili joj je zbirni skor ispod 75% najboljeg skora u kategoriji; po potezu
-       se iz svake kategorije povlaci najslabiji takav kandidat, ako postoji,
-    5) kategorija se ne prazni automatski: poslednja aktivna stavka ostaje dok
-       zamena ne bude dostupna,
-    6) stavka strogo starija od 30 godina moze biti povucena bez obzira na izvor
-       i prodaju ako u kategoriji postoji druga aktivna ponuda,
-    7) pre redovnog izdanja bot mora uspostaviti i popravljati dinamicki prag
-       raznovrsnosti svake kategorije. Prag je ceil(sqrt(N)), gde je N broj
-       regionalnih porodica vremenski dostupnih u tekucoj in-game godini.
-       Raznovrsnost se broji po jedinstvenoj bot porodici, odnosno po
-       normalizovanom nazivu rucne stavke. Dok je kategorija ispod praga, bot u
-       istoj transakciji dodaje razlicite, do tada nekoriscene i vremenski
-       dostupne porodice bez povlacenja postojece ponude, sve dok prag nije
-       dostignut ili nema kandidata. Tako nova ili ranije ostecena simulacija ne
-       sme ostati zakljucana na samo jednom tipu po kategoriji, a velicina
-       pocetne ponude i dalje raste sublinearno u odnosu na raspoloziv katalog,
-    8) redovno izdanje razmatra se na svaka 3 in-game meseca. Kada je dinamicki
-       prag raznovrsnosti dostignut, novo izdanje objavljuje se samo ako
-       istovremeno zameni trzisno slabiju stavku staru najmanje 24 meseca ili
-       aktivnog prethodnika iste porodice; time izdavanje ne izaziva
-       nekontrolisan rast kataloga,
-    9) svako buduce katalosko ili nauceno izdanje mora nakon postojeceg
-       generisanja pomnoziti samo konacni HELTH faktorom 2. ATK, DEF i
-       osnovni HELTH kataloskih izdanja generisu se po REQ-SW-094; cena se
-       racuna po REQ-SW-092 tek iz konacnih parametara, posle HELTH faktora.
-       Faktor se ne sme ponovo primeniti na vec balansirani rezultat niti
-       menjati rucni unos.
-    Pravila dopune i povlacenja dodatno moraju ocuvati cenovne nivoe i
-    raznovrsnost prema REQ-SW-096, ukljucujuci dopustenu ponovnu upotrebu
-    neaktivne porodice kada su nekorisceni kandidati iscrpljeni.
-    Bot pri izboru redovnog izdanja daje prednost dospelim naslednicima modela
-    naucenih iz rucnih korisnickih unosa, zatim dospelim porodicnim
-    nadogradnjama, pa novim vremenski dostupnim porodicama najmanje zastupljenih
-    kategorija.
+    Povuceno reformom nabavke: stari AI market bot je uklonjen iz koda, UI-ja i
+    obracuna poteza. Ponudu na marketu sada oblikuje sedam AI kompanija
+    (REQ-SW-156..175); zamena je REQ-SW-165, REQ-SW-166 i REQ-SW-167 (obracun poteza, zivotni ciklus i portfolio kompanija). Tabele starog bota ostaju u semi samo
+    radi kompatibilnosti postojecih baza, bez citanja i upisa u toku igre.
 
 - id: REQ-SW-034
-  name: Regionalno-istorijski katalog porodica i vremensko verzionisanje naoruzanja
+  name: Regionalno-istorijski katalog porodica i vremensko verzionisanje (povuceno)
   status: In Review
   refines: REQ-022
   description: >
-    AI market bot mora koristiti sirok, modularan i ugradjen katalog porodica
-    naoruzanja za svih sest kategorija, fokusiran na sisteme koje su drzave
-    Balkana i istorijska Jugoslavija imale, proizvodile, kupovale, dobijale ili
-    ugovorile u periodu 1950-2030. Katalog mora imati najmanje 15 porodica po
-    kategoriji, jedinstvene kljuceve i prikazne nazive, spisak relevantnih
-    regionalnih korisnika, godinu regionalne dostupnosti svake verzije i, za
-    istorijski povucene porodice, krajnju godinu regionalne relevantnosti.
-    Prikazni nazivi moraju zadrzati prepoznatljive zvanicne alfanumericke oznake
-    i komercijalne nazive, uz srpsku transkripciju prirodnih opisnih delova.
-    Svaka porodica mora imati hronoloski uredjene stvarne verzije i sopstveni
-    profil performansi; jedna porodica ne sme spajati tehnicki nepovezane sisteme
-    samo radi duze vremenske linije.
-    Porodica se ne sme objaviti pre svoje prve regionalno dostupne verzije niti
-    nakon kraja regionalne relevantnosti. Pri prvom pojavljivanju u simulaciji
-    bot mora izabrati najnoviju verziju porodice koja je vec dostupna u tekucoj
-    in-game godini, umesto da u savremenoj simulaciji uvek objavi najstariju
-    verziju indeksa 0. Medju nekoriscenim porodicama iste kategorije prednost
-    ima najmanje zastupljeni cenovni nivo po REQ-SW-096, zatim
-    deterministicki izbor porodice unutar nivoa. Sledecu verziju iste porodice moze
-    objaviti tek nakon
-    najmanje 24 in-game meseca; naslednik mora imati naprednije parametre i
-    moze zameniti prethodnu aktivnu verziju. Bot-generisane stavke moraju u
-    bazi cuvati izvor, kljuc porodice i indeks verzije kako bi se nadogradnje,
-    povlacenja i buduce ciscenje mogli pouzdano razlikovati od rucnih stavki,
-    ali interfejs ne sme dodavati oznaku "AI izdanje" uz naziv naoruzanja.
+    Povuceno reformom nabavke: stari AI market bot je uklonjen iz koda, UI-ja i
+    obracuna poteza. Ponudu na marketu sada oblikuje sedam AI kompanija
+    (REQ-SW-156..175); zamena je REQ-SW-157 (registar stvarnih oznaka i verzija porodica po stilu kompanije). Tabele starog bota ostaju u semi samo
+    radi kompatibilnosti postojecih baza, bez citanja i upisa u toku igre.
 
 - id: REQ-SW-035
-  name: Ucenje market bota iz rucno dodatog naoruzanja
+  name: Ucenje market bota iz rucno dodatog naoruzanja (povuceno)
   status: In Review
   refines: REQ-022
   description: >
-    Svako naoruzanje koje korisnik rucno doda na market mora se trajno sacuvati
-    kao izvor znanja odvojeno za konkretnu simulaciju, zajedno sa nazivom,
-    kategorijom, parametrima, cenom i in-game datumom ucenja. Ponovni rucni
-    unos istog normalizovanog naziva treba da osvezi postojece znanje umesto
-    stvaranja duplikata. Ukljuceni bot mora pri redovnom osvezavanju marketa
-    davati prednost dospelim naslednicima naucenih modela: prvu novu verziju
-    sme objaviti nakon najmanje 24 in-game meseca, a svaku narednu nakon jos
-    najmanje 24 meseca. Naslednik mora dobiti prepoznatljivo verzionisan naziv,
-    unapredjene ali kategorijski validne parametre i cenu po REQ-SW-092 iz konacnih parametara,
-    nezavisno od cene izvornog modela. Broj naucenih modela mora biti vidljiv u panelu
-    bota, dok izvor znanja i istorija njegove upotrebe moraju ostati trajno
-    sacuvani i nakon povlacenja market stavke.
+    Povuceno reformom nabavke: stari AI market bot je uklonjen iz koda, UI-ja i
+    obracuna poteza. Ponudu na marketu sada oblikuje sedam AI kompanija
+    (REQ-SW-156..175); zamena je REQ-SW-170 i REQ-SW-173 (ucenje agenata i GM rucni proizvod kompanije). Tabele starog bota ostaju u semi samo
+    radi kompatibilnosti postojecih baza, bez citanja i upisa u toku igre.
 
 - id: REQ-SW-036
   name: Refaktorisan komandni centar stranice konkretne vojske
@@ -644,7 +576,7 @@
     Potpuno refaktorisati stranicu /simulations/:simulationId/armies/:armyId u
     jedinstven prikaz zasnovan na organizacionom dijagramu (org-chart) vojske,
     koji zadrzava sve postojece funkcionalnosti (kreiranje/izmena/brisanje grupa
-    i jedinica, kupovina naoruzanja sa marketa, transfer izmedju grupa,
+    i jedinica, narucivanje naoruzanja ugovorom (REQ-SW-174), transfer izmedju grupa,
     modernizacija, povlacenje iz upotrebe i slot za buduci transfer izmedju
     vojski), ali objedinjuje ranije odvojene prikaze strukture i naoruzanja u
     jedan tok preko cele sirine stranice. Novi UI mora da obezbedi:
@@ -1026,6 +958,8 @@
     smatra se aktivnom jer sama nema trajne posledice. Arhiva mora prikazati
     vezu u oba smera: koju rezoluciju jednokratna odluka ukida i kojom je
     rezolucijom ranija trajna odluka stavljena van snage.
+    Izmenjeno sa REQ-SW-203: ukidanje moze navesti vise vazecih rezolucija,
+    ukljucujuci mandat i rezolucije sa merama.
 
 - id: REQ-SW-052
   name: Zamena postojece UN rezolucije novom rezolucijom
@@ -1052,6 +986,8 @@
     rezolucijom prethodna prestala da vazi. Zamenska rezolucija ima trajne mere,
     racuna se u metriku aktivnih rezolucija i ostaje "Na snazi" sve dok i sama
     kasnije ne bude ukinuta ili zamenjena drugom rezolucijom.
+    Izmenjeno sa REQ-SW-203: zamena je vrsta "izmena", moze navesti vise
+    rezolucija, a novi sadrzaj su sve odredbe (pravila, mere, mandat).
 
 - id: REQ-SW-053
   name: Pregledniji izbor cilja i sabloni raspodele transfera unutar vojske
@@ -1954,8 +1890,11 @@
     aircraft/helicopters/pvo. Koeficijenti su privatna backend politika i
     nisu prikazani niti isporuceni interfejsu. Nema dodatnih faktora starosti,
     izvora, prodaje, kupovne cene ili modernizacije, cenovnih limita ili
-    rucne korekcije. Racun koristi punu numericku preciznost; zaokruzivanje
-    novcanog prikaza ne menja skladistenu cenu. Rucni unos, oba AI generatora,
+    rucne korekcije; jedini izuzetak je ugovorni iznos kompanije koji na
+    ovu baznu vrednost primenjuje trzisnu i ugovornu korekciju po REQ-SW-163,
+    dok predati stack i modernizacija i dalje koriste cenu iz statistika.
+    Racun koristi punu numericku preciznost; zaokruzivanje
+    novcanog prikaza ne menja skladistenu cenu. Rucni proizvod kompanije, proizvodi kompanija,
     kupovina, transfer i degradacija koriste istu politiku; cena u aktivnim,
     povucenim market stavkama, zivim army stackovima i naucenim sablonima mora
     odgovarati njihovim sopstvenim tekucim parametrima. Modernizacija i dalje
@@ -1982,72 +1921,34 @@
     covek treba da uskladi sadrzaj REQ-016/017, koji AI ne menja.
 
 - id: REQ-SW-094
-  name: Balans parametara kataloskih AI izdanja po tehnoloskoj epohi
+  name: Balans parametara kataloskih AI izdanja po tehnoloskoj epohi (povuceno)
   status: In Review
   refines: REQ-022
   description: >
-    Parametri kataloske verzije ne smeju zavisiti od relativnog polozaja
-    verzije unutar porodice (duzine porodice), vec od tehnoloske epohe verzije.
-    Faktor snage verzije je 0.20 + 0.70 x napredak epohe + 0.02 x indeks
-    verzije, gde je napredak epohe (godina regionalne dostupnosti verzije -
-    1950) / 80, ogranicen na [0, 1]. Na faktor se po parametru dodaje profil
-    porodice, pa se ATK, DEF i osnovni HELTH interpoliraju u kategorijskom
-    opsegu uz ogranicenje faktora na [0.18, 0.97] i zaokruzuju na ceo broj.
-    Konacni HELTH se zatim mnozi faktorom 2, a cena racuna po REQ-SW-092.
-    Time verzija novije epohe mora biti jaca od verzije starije epohe slicnog
-    profila bez obzira na broj verzija porodice (npr. F-16C/D Blok 30 iz 1987.
-    jaci od F-104S iz 1980. i od trenazera iste epohe), a svaki naslednik u
-    porodici ostaje strogo napredniji od prethodnika. Pravilo vazi za sva
-    buduca kataloska izdanja, ukljucujuci nadogradnje i ponovna izdanja iz
-    REQ-SW-095; nauceni modeli iz REQ-SW-035 i rucne stavke se ne menjaju.
+    Povuceno reformom nabavke: stari AI market bot je uklonjen iz koda, UI-ja i
+    obracuna poteza. Ponudu na marketu sada oblikuje sedam AI kompanija
+    (REQ-SW-156..175); zamena je REQ-SW-157 (parametri iz tehnoloskog nivoa, pozicije i miksa). Tabele starog bota ostaju u semi samo
+    radi kompatibilnosti postojecih baza, bez citanja i upisa u toku igre.
 
 - id: REQ-SW-095
-  name: Rucno rebalansiranje i osvezavanje aktivne ponude AI market bota
+  name: Rucno rebalansiranje i osvezavanje ponude AI market bota (povuceno)
   status: In Review
   refines: REQ-022
   description: >
-    Panel AI market bota mora imati akciju "Rebalansiraj i osvezi ponudu"
-    koja poziva POST /api/simulations/:simulationId/market-bot/refresh.
-    Akcija je dozvoljena samo kada je bot ukljucen; inace backend vraca gresku,
-    a dugme je onemoguceno. Korisnik potvrdjuje akciju pre izvrsenja.
-    U jednoj transakciji, na tekuci in-game datum simulacije, bot mora:
-    1) svaku aktivnu katalosku bot stavku (izvor ai_bot sa kljucem porodice)
-       cija je porodica i dalje regionalno dostupna povuci sa razlogom
-       ai_bot_rebalance i zameniti jednim ponovnim izdanjem iste porodice u
-       najnovijoj verziji dostupnoj u tekucoj godini, sa svezim parametrima
-       po REQ-SW-094, cenom po REQ-SW-092 i nula prodatih primeraka; vise
-       aktivnih stavki iste porodice svodi se na jedno izdanje,
-    2) aktivnu katalosku bot stavku porodice koja vise nije regionalno
-       dostupna povuci bez zamene, osim ako bi kategorija time ostala prazna,
-    3) rucne stavke i izdanja naucenih modela ostaviti nepromenjene,
-    4) nakon zamena popuniti dinamicki prag raznovrsnosti svake kategorije
-       po tacki 7 REQ-SW-033,
-    5) upisati izvrsavanje u trajno stanje bota (datum izvrsavanja, broj
-       dodatih i povucenih stavki, datum poslednjeg izdanja i generacijski
-       brojac) i vratiti azuriran detalj simulacije.
-    UI posle uspeha prikazuje broj dodatih i povucenih stavki, a istorija
-    marketa prikazuje citljive oznake razloga ai_bot_rebalance i
-    ai_bot_market_performance.
+    Povuceno reformom nabavke: stari AI market bot je uklonjen iz koda, UI-ja i
+    obracuna poteza. Ponudu na marketu sada oblikuje sedam AI kompanija
+    (REQ-SW-156..175); zamena je REQ-SW-166 i REQ-SW-163 (operativne politike i trzisna korekcija cene). Tabele starog bota ostaju u semi samo
+    radi kompatibilnosti postojecih baza, bez citanja i upisa u toku igre.
 
 - id: REQ-SW-096
-  name: Ravnomerna ponuda cenovnih nivoa i bezbedna primena rebalansa
+  name: Ravnomerna ponuda cenovnih nivoa i bezbedna primena rebalansa (povuceno)
   status: In Review
   refines: REQ-022
   description: >
-    Pri dopuni ponude bot bira najpre najmanje zastupljeni cenovni nivo.
-    Tri nivoa predstavljaju jednake trecine raspona cena trenutno dostupnih
-    najnovijih kataloskih verzija kategorije; prazni nivoi se ne zahtevaju.
-    Dopuna pokriva dostupne nivoe i prag raznovrsnosti. Automatsko povlacenje
-    ne sme izgubiti vec pokriveni nivo ili sniziti dostignutu raznovrsnost
-    ispod praga; zamena se proverava zajedno sa novim izdanjem.
-    Kada nema nekoriscenih kandidata, pri deficitu dozvoljeno je ponovno
-    izdanje neaktivne porodice nakon 24 meseca od poslednjeg izdanja.
-    Samostalna skripta bez pokretanja aplikacije mora podrzati pregled i
-    jednokratnu primenu osvezavanja ukljucenih botova: SQLite backup pre
-    izmene, transakcija, isti plan zamena kao rucna akcija, dopuna ponude,
-    provera integriteta, ocuvanje ostalih podataka i trajni marker koji
-    sprecava ponavljanje. Rucne stavke, nauceni modeli, vojske, budzeti,
-    prodaja arhiviranih stavki i datum simulacije ostaju sacuvani.
+    Povuceno reformom nabavke: stari AI market bot je uklonjen iz koda, UI-ja i
+    obracuna poteza. Ponudu na marketu sada oblikuje sedam AI kompanija
+    (REQ-SW-156..175); zamena je REQ-SW-157 i REQ-SW-167 (pozicije premium/standard/ekonomicna i portfolio). Tabele starog bota ostaju u semi samo
+    radi kompatibilnosti postojecih baza, bez citanja i upisa u toku igre.
 
 - id: REQ-SW-097
   name: Rebalans domena, odbrane, gubitaka, prodora i vojnog poraza
@@ -2219,8 +2120,10 @@
     weaponAgingPolicy). Vojska (istrosenost od kupovine, starost umanjena za
     refit): 1.5% godisnje do 10 godina, 3% od 10 do 20, 5% preko 20, najmanje
     25%. Market (zastarevanje od izlaska): 1% do 10 godina, 2% od 10 do 20,
-    4% preko 20, najmanje 40%. Pri kupovini bazni parametri stacka su tekuci
-    parametri market stavke, a datum kupovine tekuci datum simulacije.
+    4% preko 20, najmanje 40%. Pri predaji po ugovoru bazni parametri
+    stacka su specifikacija proizvoda, tekuci parametri su specifikacija
+    puta stanje serije po vojnom profilu starenja, a datum kupovine je datum
+    proizvodnje serije (roba sa zalihe stari od proizvodnje).
     Modernizacija mnozi bazne parametre sa 1.2 i dodaje 48 meseci refit-a, ali
     ukupni refit ne sme biti veci od starosti stacka u tom trenutku; tekuci
     parametri se odmah ponovo izracunavaju. Transfer, podela i spajanje stacka
@@ -2744,6 +2647,8 @@
        prikazuju rat i stranu mandata.
     Pravila angazovanja UN vojski u bitkama na osnovu mandata definise
     REQ-SW-127.
+    Izmenjeno sa REQ-SW-203: mandat vise nije zasebna vrsta, nego odredba
+    rezolucije (warMandate) uz moguca pravila i mere; moze se i izmeniti.
 
 - id: REQ-SW-127
   name: UN kontingent u bitkama samo uz mandat UN rezolucije
@@ -3194,6 +3099,8 @@
     meru prikazuje njenu posledicu, bira clanice potvrdnim poljima, a pregled,
     arhiva i hronologija UN prikazuju tekst mere i njen tok (isplacene rate,
     odlaganja, ishod ulaska u rat po drzavi).
+    Izmenjeno sa REQ-SW-203: mere su odredbe rezolucije (lista measures, do 8
+    po rezoluciji) uz moguca trajna pravila i mandat, a ne zasebne vrste.
 
 - id: REQ-SW-149
   name: Obaveza ulaska u rat i zabrana ulaska u rat
@@ -3315,3 +3222,1028 @@
     izgradnju nove fabrike (ime, Predlog, "Izgradi · cena"), a na dnu
     objasnjenje "Kako rade fabrike?". Na uskim ekranima kolone prelaze u
     oznacena polja.
+
+- id: REQ-SW-156
+  name: Sedam stalnih AI kompanija, misije i velicina industrije
+  status: In Review
+  refines: REQ-022
+  description: >
+    Svaka simulacija ima tacno sedam samostalnih kompanija za naoruzanje (C01
+    Atlas, C02 Vektor, C03 Meridian, C04 Orion, C05 Polaris, C06 Titan, C07
+    Zenith) sa jedinstvenim parom (simulation_id, profile_code). Kompanije nisu
+    drzavne kompanije ni gradske fabrike i nemaju prekidac za AI. Svaka ima
+    razlicitu misiju bez slobodnog teksta, jer pravila citaju samo strukturisane
+    podatke (naziv, tezine ciljeva profit/rast/sigurnost/pouzdanost/ inovacija
+    sa zbirom 1 i najvise 0,6 po cilju, nagib pocetnih parametara, pozicije
+    proizvoda po kategoriji i profil novih proizvoda), stil oznaka
+    (istocni/zapadni/evropski), primarnu kategoriju (T = 0,45, 70% kapaciteta) i
+    sekundarnu (T = 0,35, 30%). Pocetni kapacitet industrije po potezu je k_ind
+    (podrazumevano 0,30) puta zbir prihoda nekonfederalnih drzava pri
+    inicijalizaciji, podeljen na sedam firmi i preracunat u bodove rada preko
+    referentnog proizvoda kategorije; najmanja linija je 25% standardnog modula.
+    Pocetni novac je varijabilni trosak dva poteza pocetnog kapaciteta plus
+    jedna nadogradnja primarne kategorije, a pocetna zaliha jedan potez
+    proizvodnje po proizvodu (bez prihoda). Seed je idempotentan: ponovljena
+    inicijalizacija, migracija ili citanje ne prave osmu kompaniju niti
+    dopunjavaju zalihu. Stanje firme (stabilna, oprez, kriza) racuna se iz
+    slobodnog novca i operativne rezerve.
+
+- id: REQ-SW-157
+  name: Proizvodi kompanija, tehnologija, dizajn i stvarne oznake naoruzanja
+  status: In Review
+  refines: REQ-022
+  description: >
+    Kompanija ima tehnoloski nivo T u [0,1] po kategoriji; nivo proizvoda L je
+    T (premium), T-0,10 (standardni) ili T-0,25 (ekonomicni), a udeli ATK/DEF/
+    HELTH su u [L-0,2, L+0,2] sa prosekom L; statistika = min + udeo *
+    (max - min) iz limita kategorije. Osnovna vrednost B je postojeca formula
+    cene, rad W = (ATK+DEF+HELTH) * KF. Nadogradnja daje dT = 0,08(1-T),
+    nova porodica 0,15(1-T), ekonomicna i specijalizovana varijanta ne menjaju
+    T; bazno istrazivanje daje 0,03(1-T)*min(1, sqrt(ulaganje/(0,25Q))) po
+    potezu; zbirno najvise +0,12 T u kategoriji kroz 4 poteza. Razvoj je
+    predvidiv (bez nasumicnih kasnjenja). Bez aktivnosti 8 poteza T pada 0,01
+    po potezu do 0,25. Nazivi su stvarne oznake naoruzanja: porodica pripada
+    jednoj firmi u simulaciji, bira se sledeca slobodna iz liste stila i
+    kategorije (od starijih ka novijim), verzije slede stvarne verzije pa
+    pravilo stila (istocni A,B,M,M1..; zapadni A1,A2.. ili slova za letelice;
+    evropski A1,A2.. ili slova), ekonomicna varijanta dobija sufiks E,
+    specijalizovana S, a posle iscrpljene liste generise se oznaka po obrascu
+    (npr. T-94, M130, Su-59, Leopard 3). Nema izmisljenih naziva ni "Mk".
+
+- id: REQ-SW-158
+  name: Troskovi, proizvodne linije i kapacitet kompanija
+  status: In Review
+  refines: REQ-022
+  description: >
+    Varijabilni trosak komada je 0,45*B + 0,25*B_ref*(W/W_ref)/E, gde je E
+    kriva ucenja porodice (1 + 0,03*log2(kumulativno/probna serija), najvise
+    1,10). Linija ima kategoriju, bodove rada po potezu, stanje (aktivna 2%,
+    mirovanje 0,5%, konzervacija 0,2% investicione vrednosti po potezu
+    odrzavanja; u izgradnji bez odrzavanja), investicionu vrednost i tekuci
+    proizvod; promena proizvoda trosi 10% (nova porodica) ili 5% (verzija)
+    rada linije u potezu. Skladiste kosta 0,5% proizvodnog troska komada po
+    potezu, podrska proizvoda 0,5% (u proizvodnji) ili 0,1% (samo zaliha)
+    investicije standardnog modula po potezu. Prosirenje kosta 2 * dodatni
+    kvartalni kapacitet * referentni trosak, placa se odmah, traje najmanje dva
+    poteza, prvi operativni potez radi sa 50% pa 100%. Ukupni nominalni
+    kapacitet firme raste najvise 25% kroz bilo koja 4 poteza. Prodaja
+    konzervisane linije vraca 30% investicione vrednosti jednom.
+
+- id: REQ-SW-159
+  name: Finansije kompanije, kredit, razvojni fond i krizni rezim
+  status: In Review
+  refines: REQ-022
+  description: >
+    Kompanija ima racun i ledger svakog priliva i odliva (escrow pri predaji,
+    proizvodnja, odrzavanje, skladiste, podrska, razvoj, istrazivanje,
+    ulaganja, kamata, otplata, penali, prodaja linije, GM intervencija).
+    Slobodan novac = racun - dospeli dug - trosak rada do sledece naplative
+    isporuke ugovora - operativna rezerva - odobrena neplacena ulaganja.
+    Kreditna linija (ako je ukljucena globalnom politikom) ima limit 50%
+    neplacenog dela aktivnih ugovora + 25% troska slobodne zalihe, kamatu 2%
+    po potezu, koristi se samo za radni kapital i otplacuje prvo. Nema isplate
+    vlasnicima: novac iznad ciljne likvidnosti (rezerva_poteza * fiksni
+    troskovi + ugovorne rezerve) je razvojni fond. Krizni rezim (bez slobodnog
+    novca i racun ispod operativne rezerve ili dospeli neplaceni rashod)
+    zaustavlja proizvodnju za zalihu, pauzira razvoj i istrazivanje,
+    konzervise prazne linije, koristi kredit i po potrebi prodaje
+    konzervisanu liniju; kompanija nikad ne nestaje niti dobija automatski novac.
+    Operativna dobit za KPI je obracunska: prihod od predaje minus nabavna
+    vrednost predate robe (COGS, cuva se uz svaku isporuku) minus troskovi
+    perioda (priprema, odrzavanje, skladiste, podrska, kamata, penali,
+    zaostali troskovi); proizvodnja na zalihu nije rashod. Ciljna likvidnost
+    ukljucuje i radni kapital (otvoreni nalozi za zalihu i jedan potez
+    prognozirane proizvodnje), a istrazivanje se predlaze samo kada je
+    razvojni fond bar dvostruko veci od iznosa i dobit pozitivna ili fond
+    veci od kvartalnog troska kategorije.
+
+- id: REQ-SW-160
+  name: Fizicke zalihe i ponude kompanija na marketu
+  status: In Review
+  refines: REQ-015
+  description: >
+    Ponuda je proizvod kompanije sa tekucom trzisnom korekcijom, razlogom,
+    slobodnom i rezervisanom zalihom po serijama (datum proizvodnje, trosak,
+    stanje po profilu starenja), prvim rokom proizvodnje i statusima
+    proizvodnje i prodaje. Zaliha raste samo zavrsenom proizvodnjom, vracanjem
+    rezervacije ili evidentiranom GM korekcijom, a smanjuje se rezervacijom i
+    predajom; osvezavanje ponude ne stvara komade. GET
+    /simulations/:simulationId/market/offers?stateId= vraca ponude svih firmi,
+    budzet, obaveze i UN ogranicenja izabrane drzave i razlog nedostupnosti.
+
+- id: REQ-SW-161
+  name: Nabavka iskljucivo ugovorom sa jednom kompanijom i sastav ponude
+  status: In Review
+  refines: REQ-013
+  description: >
+    Svaka nabavka (i sa stanja) je ugovor sa jednom kompanijom; direktna
+    kupovina sa marketa i iz vojske se ukida, a tendera nema. Zahtev (POST
+    /simulations/:simulationId/negotiations) sadrzi proizvod, kolicinu,
+    drzavu, vojsku, grupu, opcionu rucnu raspodelu i opcione zelje (avans,
+    dinamika isporuke standard/sve odjednom, rok isporuke u potezu, trazeni
+    popust do 20%). Pravila iz stanja firme sastavljaju pakete: sve sa stanja
+    odmah (stock_now), rezervacija sa stanja (avans >= 30%, najvise 2 poteza),
+    deo sa stanja + serije iz proizvodnje (standardno ili uz vecu uplatu),
+    sve iz proizvodnje kasnije, sve odjednom i deo do trazenog roka. Ako firma
+    ima robu, bar jedna varijanta mora ukljuciti predaju sa stanja. Agent
+    nudi do tri najbolje rangirane varijante (P(prihvat) x EV) sa
+    obrazlozenjem iz brojki; ponuda vazi jedan potez i ne
+    rezervise robu ni liniju. Proaktivna ponuda kompanije nema cilj, pa kupac
+    pri potpisu bira vojsku i grupu. Napomena (REQ-SW-205): forme iz vojske i
+    sa marketa salju samo vojsku; jedinica i raspodela biraju se posle potpisa.
+
+- id: REQ-SW-162
+  name: Pregovori, vrednost posla i klase kupaca
+  status: In Review
+  refines: REQ-015
+  description: >
+    EV paketa = suma sigurnost * (cena - varijabilni trosak) - priprema -
+    oportunitetni trosak istisnute prodaje sa zalihe - ocekivani gubitak rizika
+    ((1-p) * nepokriveni trosak * 0,15) - trosak finansiranja + strateska
+    vrednost (najvise 3%); sigurnost serije = avans + (1 - avans) * p
+    (REQ-SW-191).
+    Paket je prihvatljiv ako je EV >= min_marza_ugovora * vrednost. Kupac ima
+    privatnu ocenu kod svake firme p = a/(a+b) (pocetno a=4, b=1+4*javni
+    rizik; placena rata +a, zakasnela +b, neplacena posle tolerancije +2b) i
+    klasu A/B/C/D koja podize minimalni avans za 0/10/20 pp, ogranicava broj
+    rata i roka ili trazi placanje unapred. UN zabrana ili blokirana
+    kategorija odbija posao. Ustupak na trazeni popust u prvom zahtevu je
+    najvise popustljivost * razlika i nikad ispod rezervacione vrednosti.
+    Kontraponuda (POST .../negotiations/:id/counter) ima najvise tri kruga i
+    trazi korekciju tacno jednog parametra (REQ-SW-178); isti zahtev u istom
+    stanju vraca zapisani odgovor, bez nove racunice. Odbijanje ima kodiran
+    razlog.
+
+- id: REQ-SW-163
+  name: Ugovorna cena i trzisna korekcija
+  status: In Review
+  refines: REQ-015
+  description: >
+    Cena serije = B * (1 + clamp(k_trziste + clamp(k_rok + k_dinamika +
+    k_placanje, +-10%), donji, gornji)); podrazumevano +-15% ukupno, a donja
+    granica nikad ispod -19% zbog otkupa od 80% (REQ-SW-152). Ciljna trzisna
+    korekcija (+-10%) sabira signal ponude i traznje, konkurenciju, trosak,
+    komercijalnu zastarelost, lansiranje i agresivnost; tekuca korekcija se
+    menja najvise 2 procentna poena po potezu i racuna iz osnovice.
+    Ugovorni uslovi: ubrzanje +4%/potez (najvise +8%) samo uz stvarno slobodan
+    kapacitet, kasniji termin -3%/potez (najvise -6%), fiksna dinamika +2%,
+    korekcija za avans prema stvarnom trosku finansiranja (REQ-SW-191),
+    postojeci korisnik do -2%; roba sa stanja nema popust za avans. Potpis zakljucava korekcije
+    po seriji; vojni stack i modernizacija i dalje koriste osnovicu iz
+    statistika (izuzetak od REQ-SW-092 vazi samo za ugovorni iznos).
+
+- id: REQ-SW-164
+  name: Ugovor, escrow, rate, isporuke, penali, otkaz i aneks
+  status: In Review
+  refines: REQ-013
+  description: >
+    Potpis (POST .../negotiations/:id/sign sa variantId i offerVersion,
+    idempotentno) u transakciji ponovo proverava ponudu, UN pravila, budzet i
+    zalihu, rezervise robu, naplacuje deo sa stanja i avans, upisuje ugovor,
+    serije i rate i predaje placenu robu vojsci. Svaka uplata odmah je na
+    racunu firme (REQ-SW-190); invarijanta: uplaceno - vraceno = predato +
+    placeno a nepredato; roba se predaje samo placena. Rate se automatski
+    placaju pri dospecu ako ima budzeta, inace ugovor se pauzira; posle
+    tolerancije od jednog poteza neisporuceni ostatak se otkazuje. Kasnjenje
+    firme nosi penal 1% vrednosti serije po potezu (najvise 5%) u korist
+    kupca, placen iz postojeceg novca firme (neplaceni deo se naplacuje
+    kasnije, REQ-SW-185). GM moze platiti ranije, otkazati ostatak (firma vraca placeno a nepredato, predato
+    ostaje kupcu, gotova roba postaje slobodna zaliha) ili zatraziti aneks
+    kojim se preostale serije pomeraju 1-4 poteza kasnije ako firma to moze.
+    Napomena (REQ-SW-205): ugovor potpisan bez jedinice ceka raspored, pa se
+    predaja pri potpisu odlaze do rasporeda ili do obracuna poteza.
+    Kartica varijante prikazuje avans kao udeo kasnijih serija ("avans X% na
+    kasnije serije"), a iznos "Placa se odmah" rasclanjuje na robu sa stanja
+    predatu pri potpisu (placa se cela) i avans.
+
+- id: REQ-SW-165
+  name: Obracun nabavke i proizvodnje u potezu i sjednica uprave
+  status: In Review
+  refines: REQ-022
+  description: >
+    U istoj transakciji sledeceg poteza, posle postojeceg obracuna budzeta i
+    ekonomije, obracunavaju se dospele rate, pauze i otkazi, proizvodnja po
+    linijama (ugovori pre zalihe), predaja placenih serija i penali, fiksni
+    troskovi, istrazivanje, kredit i krizni rezim, zavrseni projekti i
+    ulaganja, dogadjaji perioda i javni registar isporuka, ucenje procena,
+    godisnja revizija (prvi potez godine) i operativne politike; stari market
+    bot i povlacenje zastarelog kataloga se vise ne izvrsavaju. Posle commit-a,
+    u istom zahtevu za sledeci potez, sjednica uprave za svih sedam firmi iz
+    istog trzisnog preseka bira akcije po pravilima izbora agenta
+    (REQ-SW-169), validira odluke prema trenutnom stanju i izvrsava ih u
+    zasebnoj transakciji po firmi stabilnim redosledom, sa SAVEPOINT-om po
+    akciji i najvise jednom po potezu. Svaka sjednica upisuje kratak sazetak
+    fokusa, koji se prikazuje u pregledu industrije. Ucenje (REQ-SW-170) se
+    racuna u obracunu poteza.
+
+- id: REQ-SW-166
+  name: Operativne politike kompanije
+  status: In Review
+  refines: REQ-022
+  description: >
+    Prognoza traznje po proizvodu je EWMA sa alfa agenta; rasprodatost i UN
+    blokada su cenzurisan podatak i ne smanjuju prognozu. Ciljna slobodna
+    zaliha = ceil(planska traznja * ciljni broj poteza) (+ spekulativna zaliha
+    po signalima), gde planska traznja uzima u obzir i traznju kategorije i
+    osnovnu zalihu bez narudzbina (REQ-SW-179); dopuna staje kada zaliha
+    pokriva cilj, a proizvodnja za
+    zalihu ne sme spustiti cenu ispod varijabilnog troska + min marze.
+    Godisnji plan po modelu je prognoza * 4 uz pravila rasta/zadrzavanja/
+    smanjenja 25% i 50%. Linija bez posla ide u mirovanje, posle 4 poteza u
+    konzervaciju (u krizi odmah); konzervisana linija se reaktivira uz trosak
+    5% investicije i dva poteza izgradnje kada ima posla. Status proizvodnje je
+    probna, redovna, pauzirana, samo po narudzbini ili trajno obustavljena, a
+    status prodaje redovna ili povucena (rasprodaja je faza); obustava
+    proizvodnje ne povlaci zalihu, a arhiva je samo bez robe, rada u toku i
+    obaveza. Pad prognoze vodi u opadanje samo kada proizvod gubi udeo (pad
+    udela od 30%) u kategoriji cija traznja ne pada vise od 20%; u opadanje
+    vode i naslednik i tehnoloski jaz >= 0,10 prema uporedivom konkurentu
+    (ista pozicija, inace borbena moc u +-25%). Proizvod izlazi iz opadanja
+    kada vise ne gubi udeo ili prognoza ponovo raste.
+
+- id: REQ-SW-167
+  name: Razvoj, istrazivanje, nasledjivanje, portfolio i kategorije
+  status: In Review
+  refines: REQ-022
+  description: >
+    Faze proizvoda: razvoj, probna serija, rast, zrelost, opadanje,
+    rasprodaja, arhiva. SNI = 0,35*tehnoloski jaz + 0,30*gubitak udela +
+    0,20*pad marze + 0,15*starost; iznad praga agent bira nadogradnju (2
+    poteza, 0,25Q), novu porodicu (4 poteza, 0,60Q), ekonomicnu ili
+    specijalizovanu varijantu (1 potez, 0,15Q). Najvise dva paralelna projekta
+    i jedan ulazak u kategoriju u 8 poteza; razvoj se finansira iz razvojnog
+    fonda. Portfolio oznake (zvezda, stub, upitnik, slab) i sirina portfolija
+    ogranicavaju proizvode u proizvodnji. Privlacnost kategorije A_c i
+    sposobnost S_c sa matricom susednosti odredjuju ulazak (projekat
+    kompetencije pa linija 50% modula); zetva nastaje pri udelu ispod 5%
+    osam poteza uz uspavane proizvode (REQ-SW-186). Prodaja linije je moguca
+    za konzervisanu liniju bez posla bar 12 poteza koja je visak kapaciteta
+    kategorije, posle 8 poteza u kategoriji u zetvi, a u krizi odmah uz
+    pravila REQ-SW-189.
+
+- id: REQ-SW-168
+  name: Trzisna inteligencija, konkurencija, najave i proaktivne ponude
+  status: In Review
+  refines: REQ-022
+  description: >
+    Agent cita samo javni presek prethodnog poteza (ponude, cene, zalihe,
+    rokovi, registar isporuka, najave, pouzdanost) i javne signale (aktivni
+    ratovi i ucesnici, budzeti i prihodi drzava, UN zabrane i limiti); ne
+    vidi privatne ugovore i finansije drugih firmi. Signali menjaju samo
+    prognozu kategorije sa tezinama beta koje se uce. Nova porodica, ulazak u
+    kategoriju i prosirenje od najmanje 10% se javno najavljuju (kategorija,
+    pozicija, ocekivani potez). Firma sme poslati neobavezujucu ponudu ugovora
+    drzavi (najvise jedna po paru firma-drzava u 4 poteza, najvise tri
+    otvorene), koju GM prihvata, pregovara ili odbija.
+
+- id: REQ-SW-169
+  name: Agent kompanije kao skup parametrizovanih pravila i formula
+  status: In Review
+  refines: REQ-022
+  description: >
+    Svaku kompaniju vodi agent koji je klasicni AI: skup parametrizovanih
+    pravila i formula, bez jezickog modela (LLM) i bez neuronske mreze. Pravila
+    iz snimka firme (novac, proizvodi, zaliha, linije, traznja, ugovori, kupci,
+    javni presek trzista i signali, bez privatnih podataka drugih firmi) prave
+    listu opcija sa brojkama i korisnoscu U(a) = E[delta skor] - lambda *
+    nesigurnost, gde se delta skor sabira po ciljevima sa tezinama misije.
+    Politika odlucivanja bira: preporucenu ciljnu korekciju cene za svaki
+    proizvod, obustavu nove proizvodnje i prodaju linije samo kada su
+    preporucene, najvise jedan kapitalni ili razvojni projekat po potezu
+    (preporucena opcija sa najvecim U > 0 u budzetu), istrazivanje u budzetu
+    istrazivanja van krize, najbolju preporucenu proaktivnu ponudu i, uz
+    ukljuceno ucenje i kada nijedan eksperiment nije u toku, eksperiment jednog
+    koraka parametra najslabijeg cilja (REQ-SW-170). U pregovoru nudi do tri
+    najbolje rangirane varijante (P(prihvat) x EV). Svaka akcija ima
+    obrazlozenje sastavljeno iz brojki i prolazi validator (samo ponudjene
+    opcije, vrednosti u rasponu, budzet), a izvrsava se sa SAVEPOINT-om.
+    Politika je deterministicka: isti presek i isti parametri daju iste odluke.
+    Opcija sirenja kapaciteta nastaje kod rasprodaje ili zaostatka proizvoda ili
+    kada planirano opterecenje linija kategorije dostigne ciljnu iskoriscenost
+    uz rast traznje; nova varijanta (E/S) i ulazak u kategoriju preporucuju se
+    samo dok proizvodni portfolio (proizvodi koji se jos proizvode) ne dostigne
+    sirinu portfolija; ciljna zaliha uzima u obzir signal rata i signal budzeta
+    sa njihovim tezinama. Svih 26 parametara ima uticaj u pravilima. Razlike
+    medju firmama nastaju iz misije (fokus kategorija, pozicije, nagib
+    parametara), tezina ciljeva i parametara.
+
+- id: REQ-SW-170
+  name: Parametri, ciljevi i samostalna korekcija parametara prema trzistu
+  status: In Review
+  refines: REQ-022
+  description: >
+    Svaki agent ima sopstvene parametre (katalog od 26 sa pocetnom vrednoscu
+    nagnutom prema misiji, korakom, izvorom i istorijom izmena). Nema uskih
+    raspona ni raspona kompanije: jedine granice su logicke granice iz kataloga,
+    odnosno vrednosti koje bi stvaran direktor firme mogao da postavi (npr.
+    avans i udeli 0-100%, marze 0-60%, cjenovni stav -5 do +5, ciljna zaliha 0-8
+    poteza, period povrata 2-30 poteza). Agent parametar uvek menja za jedan
+    korak, gore ili dole, dok trziste i ciljevi to opravdavaju. Ucenje je samo
+    korekcija parametara i procena, koju racuna kod iz zavrsenih dogadjaja: (1)
+    procene svaki potez (EWMA traznje, Beta prihvatanja paketa, pouzdanost i
+    preferencije kupaca, senke za brzinu prognoze i tezinu signala rata,
+    kalibracija optimizma); (2) svaki potez korekcija prema ponasanju trzista za
+    poslednja 4 poteza, jedan korak parametra: prihvatanje ispod 35% zatvorenih
+    pregovora (najmanje 3) povecava popustljivost i smanjuje min marzu ugovora i
+    preferirani avans (ako kupci placaju uredno i avans je iznad minimalnog), a
+    ispod 30% uz avans na minimumu smanjuje i minimalni avans; prihvatanje iznad
+    80% smanjuje popustljivost, iznad 75% uz marzu >= min marze povecava min
+    marzu; rasprodato >= 30% proizvoda povecava cjenovni stav (ako udeo ne pada)
+    i ciljnu zalihu (ako je skladiste ispod 2% prihoda); visak zalihe bez
+    prodaje kod >= 30% proizvoda smanjuje ciljnu zalihu i uz pad udela cjenovni
+    stav; ugovori u zastoju placanja povecavaju preferirani avans, a dva i vise
+    i minimalni avans. Posle svake promene parametar miruje 2 poteza da se vidi
+    efekat; (3) eksperimenti idu jedan za drugim: kada nijedan nije u toku,
+    agent pomera za jedan korak na 4 poteza polugu najslabijeg cilja
+    (profitabilnost: cjenovni stav i min marza nove proizvodnje navise; rast:
+    cjenovni stav nanize, popustljivost navise; sigurnost: preferirani avans
+    navise, investicioni udio nanize; pouzdanost: ciljna zaliha navise, ciljna
+    iskoriscenost nanize; inovacija: udio za istrazivanje navise, prag
+    naslednika nanize), osim parametra korigovanog prema trzistu u poslednja 4
+    poteza; kod ga zadrzava uz poboljsanje >= 5%, pad skora najvise 3% i
+    isporuke na vreme >= 90%, inace vraca uz pauzu 4 poteza, a sledeci pokusaj
+    istog parametra ide u suprotnom smeru. Parametar u eksperimentu ili pauzi se
+    ne koriguje. Svaka korekcija i presuda ulazi u istoriju parametara i dnevnik
+    odluka sa razlogom. Detalj kompanije vraca strukturisanu misiju (naziv,
+    glavna i sporedna kategorija, pozicije, profil proizvoda, nagib parametara
+    prema sablonu, poluge ciljeva i najslabiji cilj). GM menja tezine ciljeva
+    (PUT /simulations/:simulationId/companies/:companyId/goals; svaka 0-60%,
+    normalizacija na 100%, bar jedna veca od nule) i vrednost parametra unutar
+    logickih granica (konflikt verzija ne prepisuje noviju izmenu), a moze
+    iskljuciti ucenje u globalnoj politici (tada parametri miruju).
+
+- id: REQ-SW-171
+  name: Vojni market sa karticama, kontekstom kupca i pregovorima
+  status: In Review
+  refines: REQ-015
+  description: >
+    Stranica /simulations/:simulationId/market (kupac i kartica u URL-u:
+    ?state=&tab=) ima traku "Kupujes za" (drzava, budzet, obaveze narednih 8
+    poteza, dospelo neplaceno, slobodno posle obaveza, UN zabrana) i kartice:
+    Ponude (pretraga, filteri kategorija/kompanija/samo dostupno, sortiranje,
+    cena sa stanja i iz proizvodnje, korekcija sa razlogom, zaliha, rok, akcija
+    Zatrazi ponudu), Pregovori (moji pregovori i ponude kompanija, poruka
+    kompanije, varijante sa serijama, cenama po seriji i placanjima,
+    kontraponuda do tri kruga, Potpisi i Odustani), Pregled
+    trzista (porudzbine, rast, udeli, HHI, zatvoreno UN-om, signali, najave,
+    pouzdanost isporuka, registar isporuka) i Arhiva. Panel starog bota, dugme
+    za kreiranje stavke i rucno povlacenje stavke su uklonjeni. Market nema
+    karticu ugovora; pregled i korekcija potpisanih ugovora su na stranici
+    vojske (REQ-SW-180), a stari link ?tab=contracts otvara karticu Ponude.
+    GM uvid u
+    internu vrednost varijante (EV, marza, procena prihvatanja) prikazuje se uz
+    svaku varijantu. Zeljeni rok isporuke u zahtevu i kontraponudi bira se iz
+    narednih 12 poteza prikazanih sa datumom (mesec/godina).
+
+- id: REQ-SW-172
+  name: Meni Kompanije sa karticom za svaku kompaniju
+  status: In Review
+  refines: REQ-022
+  description: >
+    Meni simulacije ima stavku Kompanije posle Vojnog marketa. Ruta
+    /simulations/:simulationId/companies prikazuje karticu Industrija (kartica
+    svake firme: naziv misije i glavna kategorija, stanje, novac, prihod i dobit
+    4 poteza, ostvarenje ciljeva, isporuke na vreme, tehnologija, udeli i
+    sazetak poslednje sjednice; trzisni signali i editor globalne politike
+    trzista) i po jednu karticu za svaku kompaniju (oznaka stanja sa opisom);
+    zaglavlje firme prikazuje misiju, fokus kategorija, tezine ciljeva i
+    najslabiji cilj. Ruta .../companies/:companyId/:section? otvara delove
+    Pregled (ciljevi, KPI i doprinos skoru sa oznakom najslabijeg cilja,
+    poslednja sjednica, procena placanja kupaca), Proizvodi (faza, status, cena
+    i ciljna korekcija sa razlogom, trosak i marza, zaliha, prognoza, udeo,
+    potreba za naslednikom u procentima sa delovima i oznakom praga),
+    Proizvodnja (linije i otvoreni nalozi), Ugovori (aktivni i zavrseni ugovori,
+    pregovori firme), Finansije (stanje, tok novca po potezima, knjiga), Razvoj
+    (tehnoloski nivo, projekti, najave), Agent (misija u pravilima: fokus,
+    pozicije, profil proizvoda i nagib parametara prema sablonu; stanje ucenja
+    sa eksperimentom u toku i poslednjim koracima; tezine ciljeva klizacem sa
+    opisom KPI, polugama eksperimenta, normalizacijom i najslabijim ciljem pre
+    cuvanja; parametri po oblastima sa objasnjenjem, oznakom nagiba misije,
+    korakom i logickim granicama, uz GM postavljanje vrednosti; eksperimenti;
+    istorija parametara; dnevnik odluka sa nazivima akcija i filterom
+    sjednica/ucenje/GM) i Uredi.
+
+- id: REQ-SW-173
+  name: GM uredjivanje kompanije i rucno dodavanje proizvoda
+  status: In Review
+  refines: REQ-016
+  description: >
+    GM u kartici Uredi menja naziv i stil oznaka kompanije, evidentira
+    uplatu ili isplatu novca, koriguje slobodnu zalihu proizvoda i dodaje
+    proizvod rucno (naziv, kategorija, ATK/DEF/HELTH u limitima kategorije;
+    cena je izvedena iz statistika) uz obaveznu kategoriju u kojoj firma ima
+    liniju i pocetnu kolicinu. Svaka izmena je GM intervencija u dnevniku i
+    ledgeru, nije prodaja ni prihod i iskljucena je iz ucenja; potpisani
+    ugovori i rezervisana roba se ne menjaju.
+
+- id: REQ-SW-174
+  name: Nabavka sa stranice vojske kroz ugovor i prikaz narucene opreme
+  status: In Review
+  refines: REQ-013
+  description: >
+    Modal nabavke na stranici vojske prikazuje kompaktne uporedive redove ponuda
+    sa poenima po komadu, ATK/DEF/HP, firmom, osnovnom ponudjenom cijenom i zalihom/rokom.
+    Klik na cijeli red bira model; pretraga, sortiranje i stranice liste olaksavaju izbor.
+    Na sirokom ekranu panel narudzbine stoji pored kataloga: izabrani model, obje
+    cijene, kolicina, odrediste i sazetak budzeta su zajedno. Jedna povrsina skroluje
+    sadrzaj, dok zaglavlje i dugme za ponudu ostaju dostupni. Na telefonu izbor
+    modela otvara panel narudzbine i omogucava povratak na katalog bez gubitka nacrta.
+    Korisnik vidi razlog zasto zahtjev jos ne moze poslati; rucna raspodela i
+    posebni uslovi ugovora otvaraju se po potrebi. Statistike su vidljive bez horizontalnog skrolovanja. Poeni koriste
+    zajednicku formulu shared/weapons/weaponPoints.js kao u prikazu vojske;
+    sazetak izabranog modela prikazuje i poene za trazenu kolicinu, mnozenjem
+    nezaokruzene vrijednosti prije prikaznog zaokruzivanja. To su poeni po
+    specifikaciji modela; stvarni doprinos vojsci nastaje tek predajom serije.
+    Poeni i statistike modela ostaju vidljivi i tokom pregovora. Zelje za
+    uslove ugovora prikazuju se u sklopivoj cjelini. Filtriranje
+    ne brise narudzbinu; ucitavanje ne prikazuje zastarjelu ponudu.
+    Dugmetom Zatrazi ponudu otvara isti zahtev
+    za ugovor sa popunjenom drzavom, vojskom i jedinicom, pa pregovore i potpis
+    u istom panelu. Raspodela na holding grupe koristi postojeca pravila pri
+    svakoj predaji. Stari POST weapon-stacks endpoint kupovine je uklonjen.
+    Stranica vojske prikazuje panel "Nabavke vojske" (REQ-SW-180) odvojeno od
+    predatog naoruzanja. Svi rokovi i
+    datumi nabavke i kompanija (isporuke, rate, vazenje ponude, rok u zahtevu
+    i kontraponudi, poruke kompanije) prikazuju se kao mesec/godina i
+    udaljenost od tekuceg poteza ("za 2 poteza", "ovaj potez", "prije 3
+    poteza"), bez apsolutnog broja poteza.
+
+- id: REQ-SW-175
+  name: Migracija na kompanijsko trziste i uklanjanje starog market bota
+  status: In Review
+  refines: REQ-022
+  description: >
+    Pri pokretanju i pri prvom obracunu ili citanju postojece simulacije kreira
+    se tacno sedam kompanija; aktivne stare market stavke se arhiviraju sa
+    razlogom "Zamenjeno kompanijskom ponudom", kupljeno naoruzanje, budzeti i
+    istorija ostaju isti i ne nastaju retroaktivni ugovori. Uklanjaju se toggle
+    i refresh bota (PATCH market-bot, POST market-bot/refresh), kreiranje i
+    povlacenje generickih market stavki i obracun bota u potezu. Nazivi novih
+    proizvoda dolaze iz registra stvarnih oznaka kompanija (REQ-SW-157); stari
+    katalog porodica i sema bota ostaju samo radi kompatibilnosti postojecih
+    baza. Globalna politika trzista (GET/PUT .../market/policy) cuva limite
+    cena, velicinu industrije, penale, kredit i prekidac ucenja agenata;
+    velicina industrije vazi samo pri inicijalizaciji kompanija, pa je editor
+    politike prikazuje bez izmene.
+
+- id: REQ-SW-176
+  name: Izvodljive kontraponude i signal neispunjene traznje
+  status: In Review
+  refines: REQ-015
+  description: >
+    Prekratak rok ili prevelika kolicina ne smeju sami odbiti pregovor.
+    Ponuda cuva varijantu sa najvecom izvodljivom kolicinom do trazenog roka
+    i, kada je moguce, trazenu kolicinu sa kasnijim rokom. Kada ni puni obim
+    ne staje u planski horizont, nudi se raspolozivi deo; zaliha se moze
+    ponuditi bez proizvodnje. Rangiranje do tri varijante cuva te alternative.
+    Rok, kolicina i odstupanje od zahteva jasno se prikazuju pre potpisa.
+    Rok kreditiranja ogranicava rate, ali ne skracuje fizicki horizont
+    potpuno unapred placene proizvodnje. Rucna raspodela djelimicne ponude
+    proporcionalno se smanjuje na cijele komade i postuje kroz serije.
+    Pravno zabranjeni i fizicki/finansijski neizvodljivi poslovi ne dobijaju
+    laznu ponudu. Svaki zahtev/kontraponuda iznad slobodne zalihe ili kapaciteta
+    do roka belezi privatni signal firme, odvojeno od prodaje i prihoda.
+    Idempotentan upis po verziji pregovora i maksimum po kupcu/proizvodu/potezu
+    sprecavaju pumpanje klikovima. Signal utice ograniceno na dopunu zalihe
+    i razmatranje prosirenja linije, uz postojece limite novca i kapaciteta.
+    Pamti se cetiri poteza; potpisani obim prelazi u stvarne narudzbine,
+    dok neispunjeni ostatak zahtjeva ostaje signal agentu.
+
+- id: REQ-SW-177
+  name: Pregledan radni prostor kompanija
+  status: In Review
+  refines: REQ-022
+  description: >
+    Pregled industrije prikazuje ukupan prihod i dobit, stanje firmi i
+    pregledne kartice sa glavnim pokazateljima i jasnim otvaranjem firme.
+    Detalj kompanije ima kompaktan identitet, vidljivo stanje, poslovne
+    pokazatelje i preglednu navigaciju sekcija. Misija, tehnicki detalji,
+    globalna politika i istorija ucenja su dostupni bez zagusivanja glavnog
+    pregleda. Proizvodi jasno izdvajaju ponudu, stanje i neispunjenu traznju.
+    Tab kompanija je upotrebljiv na uskom ekranu, sa vidljivim fokusom tastature,
+    oznakom aktivne navigacije i ispravnim stanjem ucitavanja pri promeni firme.
+
+- id: REQ-SW-178
+  name: Kontraponuda kao korekcija jednog parametra
+  status: In Review
+  refines: REQ-015
+  description: >
+    Drzava u kontraponudi (POST .../negotiations/:id/counter sa { parameter,
+    value }) trazi korekciju tacno jednog parametra: kolicina (tacno toliko
+    komada), avans (tacno taj udeo), rok isporuke (poslednja isporuka
+    najkasnije u tom potezu), popust (tacno taj popust, najvise 20%) ili
+    dinamika isporuke (sve odjednom = jedan termin predaje). Kompanija taj
+    parametar tretira kao obavezan, a ostale dotadasnje zelje kao
+    prilagodljive: pravila ponovo sastavljaju pakete iz trenutne zalihe i
+    kapaciteta, zadrzavaju samo pakete koji ispunjavaju trazeni parametar i
+    minimalnu marzu, pa nude do tri najbolje rangirane varijante (kasniji rok,
+    manja kolicina, veci avans ili povlacenje ranijeg popusta su dozvoljene
+    korekcije). Ako takav paket ne postoji, kompanija odbija kontraponudu sa
+    kodiranim razlogom (kapacitet, rok, minimalni avans klase kupca, marza uz
+    najveci moguci popust), a prethodna ponuda i dalje vazi do isteka. Svaki
+    krug (prihvacen ili odbijen) trosi jedan od tri kruga, dize verziju
+    ponude i upisuje poslednju kontraponudu (parametar, vrednost, ishod,
+    poruka) koja se prikazuje u panelu pregovora; ponovljena ista
+    kontraponuda u istom potezu vraca zapisani odgovor. Forma kontraponude
+    nudi izbor jednog parametra i jedno polje vrednosti sa trenutnom
+    vrednoscu kao podsetnikom.
+
+- id: REQ-SW-179
+  name: Zaliha na stanju prema traznji kategorije i osnovna zaliha
+  status: In Review
+  refines: REQ-022
+  description: >
+    Ciljna zaliha proizvoda ne zavisi samo od narudzbina tog modela. Planska
+    traznja = max(prognoza proizvoda, udeo traznje kategorije, osnovna
+    traznja) + neispunjeni signal (REQ-SW-176). Udeo traznje kategorije je
+    prosecna narudzbina kategorije po potezu u poslednja cetiri poteza,
+    umanjena za UN zatvoreni deo trzista, podeljena brojem dostupnih ponuda u
+    kategoriji, pa model iz trazene kategorije pravi zalihu i kada njega
+    niko nije narucio. Osnovna traznja vazi za proizvode u rastu i zrelosti
+    koje firma moze da proizvodi: jedan potez ucinka linije kategorije
+    podeljen brojem takvih proizvoda firme u kategoriji (cilj je onda taj
+    iznos puta ciljni broj poteza zalihe agenta), tako da i model bez ijedne
+    narudzbine ima zalihu na stanju za odmah isporucivu ponudu. Probna serija, opadanje, rasprodaja, obustava, kriza,
+    neprofitabilna nova proizvodnja i finansijske rezerve i dalje sprecavaju
+    dopunu. Kategorija u kojoj je u tom potezu otvoren nalog za zalihu ima
+    posao, pa se njena linija ne konzervise zbog mirovanja.
+
+- id: REQ-SW-180
+  name: Nabavke vojske - pregled i korekcija ugovora na stranici vojske
+  status: In Review
+  refines: REQ-013
+  description: >
+    Stranica vojske ima panel "Nabavke vojske" koji ucitava ugovore te vojske
+    (GET .../contracts?armyId=) i zamenjuje karticu ugovora sa marketa.
+    Zaglavlje sazima aktivne ugovore, komade u isporuci, preostale rate i
+    dospelo neplaceno (upozorenje). Kalendar prikazuje rate vojske za narednih
+    8 poteza. Filter bira aktivne ili zavrsene i otkazane ugovore. Tabela ima
+    kolone ugovor, proizvod, tip, kompanija, preostalo, sledeca isporuka,
+    sledeca rata i status; klik na red ili "Upravljaj" otvara detalj u istom
+    redu: novac (vrednost, placeno, predato, escrow, vraceno, penali), serije i
+    rate, i za aktivan ugovor akcije uplati sledecu ili sve rate, aneks 1-4
+    poteza i otkazi ostatak uz potvrdu (REQ-SW-164). Posle akcije panel se
+    osvezava i prikazuje poruku; posle potpisa novog ugovora sa stranice vojske
+    ugovor se pojavljuje u panelu. Panel je prikazan i kada vojska nema
+    ugovora, sa kratkim objasnjenjem.
+
+- id: REQ-SW-181
+  name: Kartice borbenog rasporeda - ima / planirano po kategoriji
+  status: In Review
+  refines: REQ-013
+  description: >
+    Na kartici svake grupe i jedinice u dijagramu borbenog rasporeda, kao i na
+    kartici "Cela vojska", prikaz po kategoriji (OV, ART, TNK, PVO, HEL, AVI)
+    ima oblik "ima / planirano". "Ima" je trenutna kolicina naoruzanja u
+    podstablu cvora. "Planirano" je "ima" uvecano za nepredate serije (u izradi
+    ili spremne) otvorenih ugovora vojske (aktivan, zastoj uplate, zastoj
+    isporuke). Nepredate serije rasporedjuju se kao pri stvarnoj isporuci:
+    ugovor za jedinicu ide toj jedinici, ugovor bez cilja ide default grupi,
+    ugovor za holding po validnoj rucnoj raspodeli redom po serijama, inace
+    ravnomerno po jedinicama holdinga; holding i vojska sabiraju svoje
+    podstablo. Kategorija sa narucenim komadima je istaknuta, a opis
+    (title) navodi ima, planirano i koliko je na putu. Ugovori se ucitavaju
+    jednom za stranicu vojske i dele sa panelom "Nabavke vojske", pa akcije u
+    panelu (aneks, otkaz) odmah menjaju "planirano".
+
+- id: REQ-SW-182
+  name: Statistika industrije - snimak po potezu i kartica "Statistika" na vojnom marketu
+  status: In Review
+  refines: REQ-015
+  description: >
+    Na kraju svakog poteza (u transakciji sledeceg poteza, uz snimak drzava i
+    vojski) upisuje se snimak industrije: za svaku kompaniju novac, kredit,
+    zaliha (komadi i vrednost po trosku), zaostale narudzbine, kapacitet
+    (kom/potez), broj proizvoda, otvoreni ugovori, udeo isporuka na vreme i
+    ocena ciljeva; za svaku kategoriju broj dostupnih ponuda i firmi, prosecna
+    i najniza cena ponude, prosecna vrednost za novac, slobodna zaliha,
+    kapacitet i zaostale narudzbine. Tokovi se ne snimaju nego citaju iz
+    postojece istorije, pa vaze i za ranije poteze: porudzbine, isporuke i
+    otkazi iz dogadjaja kompanija i prihod, rashodi i neto tok iz knjizenja
+    (bez kredita, pocetnog kapitala i GM korekcija). GET
+    /simulations/:id/statistics/industry vraca zavrsene poteze od uvodjenja
+    kompanija, kategorije sa stavkom "Ukupno" i serije kompanija. Market
+    dobija karticu "Statistika" (?tab=statistics) sa: presekom poslednja 4
+    poteza po kategoriji (porudzbine, vrednost, ugovorena cena po komadu,
+    isporuceno, ponude, zaliha, zaostalo, HHI, lider sa udelom); grafikonom
+    trzista po kategorijama sa izborom pokazatelja (porudzbine, vrednost,
+    ugovorena cena/kom, isporuceno, otkazano, prosecna i najniza cena ponude,
+    broj ponuda, zaliha, kapacitet, zaostalo, HHI poslednja 4 poteza) i
+    tabelom promena; i grafikonom kompanija na trzistu po izabranoj kategoriji
+    (udeo u porudzbinama poslednja 4 poteza i porudzbine po potezu). Potez bez
+    vrednosti (npr. pre snimka ili bez porudzbina za cenu) se preskace.
+
+- id: REQ-SW-183
+  name: Kartica "Statistika" na stranici kompanija - poredjenje firmi
+  status: In Review
+  refines: REQ-022
+  description: >
+    Stranica kompanija ima karticu "Statistika" (?view=statistics) pored
+    "Sve kompanije", nad istim podacima kao REQ-SW-182. Sadrzi uporednu
+    tabelu svih firmi (novac, prihod, neto tok i ugovoreno za poslednja 4
+    poteza, udeo na trzistu, zaliha, zaostale narudzbine, otvoreni ugovori,
+    isporuke na vreme) sa sortiranjem klikom na zaglavlje i istaknutom
+    najboljom vrednoscu u koloni; grafikon kompanija kroz vreme sa izborom
+    pokazatelja (novac, prihod, rashodi, neto tok, ugovoreno u novcu i
+    komadima, isporuceno, udeo na trzistu, zaliha u komadima i vrednosti,
+    zaostale narudzbine, kapacitet, otvoreni ugovori, isporuke na vreme,
+    kredit), izborom firmi i tabelom promena; i prikaz jedne izabrane firme po
+    kategorijama (porudzbine po potezu i udeo u kategoriji).
+
+- id: REQ-SW-184
+  name: Poslovanje kompanije kroz vreme - novac, prihod i rashodi
+  status: In Review
+  refines: REQ-022
+  description: >
+    Novac i povuceni kredit kompanije na kraju svakog zavrsenog poteza racunaju
+    se iz knjige firme (zbir svih knjizenja zakljucno sa potezom; za kredit
+    povlacenja i otplate), pa istorija postoji i za poteze pre snimka
+    industrije. Uz prihod, rashode i neto tok poteza serija sadrzi rashode po
+    grupama: proizvodnja; linije, skladiste i podrska; kamata; razvoj i
+    ulaganja (investicije, istrazivanje, pripremni radovi); penali; ostalo.
+    Panel "Poslovanje kompanije" prikazuje sazetak (novac sada, promena
+    novca, ukupni prihod, rashodi i neto tok, neto/prihod, prihod poslednja 4
+    poteza sa trendom raste/pada/stabilan prema prethodna 4, potezi u plusu,
+    najbolji i najslabiji potez, kredit sada), grafikon novca, prihoda,
+    rashoda, neto toka i kredita sa izborom linija i tabelu po potezima
+    (najnoviji prvi) sa prihodom, rashodima po grupama, neto tokom, novcem i
+    kreditom. Panel je na kartici "Statistika" stranice kompanija (izbor
+    firme, isti izbor vazi i za prikaz po kategorijama) i u sekciji
+    "Finansije" svake firme ("Poslovanje kroz vreme").
+
+- id: REQ-SW-185
+  name: Finansiranje proizvodnje poteza i kamata na stvarno koriscen kredit
+  status: In Review
+  refines: REQ-022
+  description: >
+    Pre proizvodnje firma racuna trosak ugovornog rada koji linije stvarno
+    mogu uraditi u ovom potezu (probni obracun rasporeda), a ne ceo
+    neisporuceni posao. Fiksni troskovi poteza (odrzavanje, skladiste,
+    podrska, kamata) i dospeli dug imaju prednost: kredit se povlaci samo za
+    manjak do zbira ugovornog rada poteza, operativne rezerve i dospelog duga,
+    u granici kreditnog limita, a budzet ugovornog rada je novac posle
+    povlacenja umanjen za operativnu rezervu i dospeli dug. Proizvodnja za
+    zalihu se finansira samo sopstvenim novcem koji preostaje posle
+    operativne rezerve, dospelog duga i ugovornog rada (veci od rada poteza i
+    ugovorne rezerve), pa zbir potrosnje nikad ne prelazi raspolozivi novac.
+    Kamata poteza = 2% * (stanje kredita na pocetku poteza + polovina
+    povlacenja u potezu), jer se kredit povucen u toku kvartala koristi u
+    proseku pola perioda; otplata iz priliva istog poteza je dozvoljena.
+    Prisilna otplata dela kredita iznad limita (25% viska po potezu) placa se
+    samo iz postojeceg novca i nikad ne spusta racun ispod nule; neplaceni
+    deo ostaje povucen kredit i otplacuje se narednih poteza. Isto vazi za
+    penal kasnjenja (REQ-SW-164): placa se iz postojeceg novca, a neplaceni
+    deo ostaje potrazivanje kupca koje se naplacuje narednih poteza,
+    najkasnije pri predaji serije iz priliva te predaje.
+
+- id: REQ-SW-186
+  name: Proizvod bez narudzbina, zetva kategorije i konzervisane linije
+  status: In Review
+  refines: REQ-022
+  description: >
+    Proizvod bez ijedne narudzbine najmanje 8 poteza (dve godine, racunato od
+    kasnijeg od lansiranja i ulaska firme u simulaciju, u prozoru poslednjih
+    12 poteza) je uspavan i prelazi u opadanje bez obzira na udeo; iz
+    opadanja izlazi tek sa novom narudzbinom. Uspavan proizvod nema osnovnu
+    zalihu bez narudzbina, proizvodi se samo po narudzbini i placa podrsku po
+    stopi za prodaju sa zalihe. Njegova slobodna zaliha ide u likvidaciju:
+    ciljna trzisna korekcija moze pasti do ukupne donje granice cene (ne
+    samo do trzisnog limita). Kategorija firme je u zetvi kada je udeo firme
+    u narudzbinama kategorije u poslednjih 8 poteza ispod 5%, firma nema
+    ugovornog rada u kategoriji i svi njeni proizvodi u kategoriji su
+    uspavani. U zetvi linija bez posla odmah ide u konzervaciju, a
+    konzervisana linija moze da se proda (30% investicije) posle najmanje 8
+    poteza bez posla. Brojac poteza bez posla nastavlja da raste i dok je
+    linija konzervisana. Proizvodi ostaju u ponudi po narudzbini: ako
+    traznja dodje, konzervisana linija se reaktivira (5% investicije, dva
+    poteza).
+
+- id: REQ-SW-187
+  name: Jedan pokretni nalog za zalihu po proizvodu
+  status: In Review
+  refines: REQ-022
+  description: >
+    Firma svaki potez ponovo planira proizvodnju za zalihu (MRP): zapoceti
+    nalozi za zalihu (bar jedan komad ili rad u toku) se zavrsavaju, a
+    nezapoceti nalog je najvise jedan po proizvodu. Njegova kolicina je
+    ciljna zaliha minus slobodna zaliha minus preostatak zapocetih naloga, a
+    jedinicni trosak se osvezava na tekuci trosak proizvoda. Visak
+    nezapocetih naloga se otkazuje; kada dopuna nije potrebna (pauza,
+    obustava, kriza, probna serija, neisplativost) otkazuju se svi
+    nezapoceti nalozi za zalihu. Radni kapital firme zato sadrzi samo
+    stvarno planiranu dopunu.
+
+- id: REQ-SW-188
+  name: Preusmeravanje firme na kategorije sa traznjom
+  status: In Review
+  refines: REQ-022
+  description: >
+    Kategorije u zetvi (REQ-SW-186) ne racunaju se u broj aktivnih kategorija
+    niti u sirinu proizvodnog portfolija. Bazno istrazivanje se preporucuje
+    samo u kategoriji koja nije u zetvi i u kojoj firma ima prodaju u
+    poslednjih 8 poteza ili je privlacnost kategorije bar 0,2; korisnost
+    istrazivanja raste sa privlacnoscu kategorije. Ulazak u novu kategoriju
+    moze da se finansira razvojnim fondom uvecanim za otkupnu vrednost (30%
+    investicije) linija iz kategorija u zetvi koje su bez posla ili
+    konzervisane; ako fond nije dovoljan, te linije se prodaju pri pokretanju
+    ulaska, najvise koliko treba za pokrice troska.
+
+- id: REQ-SW-189
+  name: Krizni rezim - prodaja sa zalihe i restrukturiranje
+  status: In Review
+  refines: REQ-022
+  description: >
+    Pored postojecih mera krize (bez proizvodnje za zalihu, bez razvoja i
+    istrazivanja, konzervacija praznih linija, kredit), firma u krizi
+    aktivno pretvara imovinu u novac: slobodna zaliha iznad jednog poteza
+    prognoze dobija dodatnih -3% ciljne korekcije ("potreba za
+    likvidnoscu"), proaktivne ponude su dozvoljene samo sa slobodne zalihe
+    (bez nove proizvodnje), a konzervisana linija moze odmah da se proda ako
+    je visak kapaciteta ili je kategorija u zetvi. Poslednja linija
+    kategorije koja ima prodaju ili ugovorni rad ne prodaje se ni u krizi.
+    Firma i dalje nikad ne dobija automatski novac.
+
+- id: REQ-SW-190
+  name: Uplate kupca odmah na racun firme
+  status: In Review
+  refines: REQ-013
+  description: >
+    Svaka uplata drzave po ugovoru - uplata pri potpisu (avans i roba sa
+    stanja), rata ili ranija uplata - u istom trenutku prelazi na racun
+    firme (knjizenje "Uplata kupca") i firma je koristi slobodno. Koliko se
+    placa na startu, a koliko kasnije i kojom dinamikom, odredjuju uslovi
+    ugovora dogovoreni u pregovoru (udeo avansa, rate po serijama), kao i
+    do sada. Na ugovoru se vodi samo evidencija "placeno a nepredato";
+    serija se i dalje predaje tek kada je placena. Prihod firme u KPI je
+    vrednost predate robe. Pri otkazu firma vraca kupcu placeno a nepredato
+    sa svog racuna; ako nema dovoljno novca, manjak pozajmljuje od banke
+    (kredit). Postojeci ugovori pri sledecem potezu jednom prenose firmi
+    uplate koje su do tada cekale predaju.
+
+- id: REQ-SW-191
+  name: Firma vrednuje avans kroz plan novca ugovora
+  status: In Review
+  refines: REQ-015
+  description: >
+    Za svaku varijantu firma pravi plan novca po potezima: trosak serije iz
+    proizvodnje nastaje potez pre roka serije (najranije tekuci potez), a
+    priliv je uplata pri potpisu i rate u rok serije. Najveci kumulativni
+    manjak mora stati u slobodan novac + slobodan kredit firme, inace se
+    varijanta ne nudi uz taj avans. Firma tada sama trazi najmanji avans
+    (korak 5 pp, do 100%) uz koji je varijanta izvodljiva; to vazi i kad je
+    firma pri dnu sa novcem ili joj je kredit pun. Trosak finansiranja
+    (manjak po potezu: deo do slobodnog novca 0,5%/potez, ostatak kamata
+    kredita 2%/potez) umanjuje EV. Korekcija cene za avans po seriji =
+    -(avans - 30%) * potezi do roka serije * stopa finansiranja firme
+    (0,5% ako sopstveni novac pokriva proizvodnju, inace 2%), najvise +-8%
+    i u okviru limita ugovornih uslova. Kontraponuda sa nizim avansom
+    prihvata se ako je varijanta izvodljiva i ima minimalnu marzu; inace
+    odbijanje navodi najmanji avans uz koji firma moze finansirati posao.
+    Otkaz zbog neplacanja kupca: firma zadrzava od placenog a nepredatog
+    iznos do troska vec proizvedenih komada za otvorene serije, ostatak
+    vraca kupcu.
+
+- id: REQ-SW-192
+  name: Ugovor u prognozi traznje kao kolicina po potezu
+  status: In Review
+  refines: REQ-022
+  description: >
+    Potpisan ugovor ulazi u prognozu traznje proizvoda kao kolicina po
+    potezu: kolicina ugovora podeljena brojem poteza od potpisa do poslednje
+    serije, u svakom od tih poteza (otkazan ugovor se ne broji od poteza
+    otkaza). Nedostatak slobodne zalihe ne zamrzava prognozu, jer se
+    ugovori proizvode po narudzbi i firma ne gubi prodaju zbog prazne
+    zalihe. Postojece naduvane prognoze padaju prirodno kroz EWMA.
+
+- id: REQ-SW-193
+  name: Ravnomerne serije isporuke
+  status: In Review
+  refines: REQ-015
+  description: >
+    Raspored proizvodnje se deli u najvise 4 serije isporuke ravnomerne po
+    kolicini, redom proizvodnje; svaka serija se predaje u potezu kada je
+    njen poslednji komad gotov. Broj serija ne zavisi od klase kupca
+    (ranije: broj rata klase), pa preostala proizvodnja vise ne ceka
+    jednu zavrsnu seriju na kraju.
+
+- id: REQ-SW-194
+  name: Javni rizik kupca prema obavezama
+  status: In Review
+  refines: REQ-015
+  description: >
+    Rizik likvidnosti u javnom riziku kupca vise ne zavisi od odnosa
+    budzeta i prihoda jednog poteza. Racuna se kao 0,5 * min(1, neplacene
+    rate drzave po svim ugovorima / (budzet + 2 * prihod poteza)). Drzava
+    bez dugova i sa pokrivenim obavezama nema rizik likvidnosti.
+
+- id: REQ-SW-195
+  name: Avans umesto zabrane za serije van kreditnog roka
+  status: In Review
+  refines: REQ-015
+  description: >
+    Serija iz proizvodnje sa rokom posle kreditnog roka klase kupca ne
+    ukida varijantu sa avansom. Za takvu varijantu avans se podize najmanje
+    na udeo troska proizvodnje u ceni najjeftinije serije van roka
+    (zaokruzeno navise na 5 pp), tako da avans pokriva trosak tih serija;
+    serija se i dalje predaje tek kada je placena. Varijanta sa 100%
+    unaprijed ostaje dostupna. Kontraponuda sa prenizim avansom zbog roka
+    odbija se uz razlog "rok prelazi kreditni rok klase" i najmanji avans;
+    razlog "ne moze finansirati" navodi se samo kad je stvarni uzrok novac
+    firme.
+
+- id: REQ-SW-196
+  name: Ugled kupca iz svake uplate na vreme
+  status: In Review
+  refines: REQ-015
+  description: >
+    Pouzdanost kupca raste za svaku uplatu na vreme: uplatu pri potpisu,
+    ratu u roku i raniju uplatu. Otkaz od strane kupca kvari ocenu samo ako
+    je ugovor tada bio u kasnjenju placanja; otkaz placenog ugovora ne
+    menja ocenu placanja.
+
+- id: REQ-SW-197
+  name: Roba sa stanja vrednovana po trosku
+  status: In Review
+  refines: REQ-015
+  description: >
+    U vrednosti posla (EV) serija sa stanja doprinosi marzom (cena - trosak
+    komada) puta sigurnost naplate, kao i serija iz proizvodnje, a ne
+    punom cenom. Time roba sa stanja ne naduvava dozvoljeni ustupak i
+    ne prodaje se ispod trzista bez razloga.
+
+- id: REQ-SW-198
+  name: Korisnost razvoja iz novca firme
+  status: In Review
+  refines: REQ-022
+  description: >
+    Rizik razvojnog projekta racuna se kao 0,2 * trosak / novac firme
+    (najmanje 1), pa korisnost razvoja uvek ima vrednost i uprava moze
+    izabrati preporuceni razvoj. Korisnost bilo koje opcije koja nije
+    konacan broj postaje -1, da je nijedan filter "korisnost > 0" ne
+    propusti niti tiho odbaci zbog greske ulaza.
+
+- id: REQ-SW-199
+  name: Istrazivanje samo kada donosi korist
+  status: In Review
+  refines: REQ-022
+  description: >
+    Uprava izdvaja novac za istrazivanje samo ako je opcija preporucena i
+    ima pozitivnu korisnost. Istrazivanje kategorije se ne nudi kada je
+    tehnoloski nivo firme vec bar 0,15 iznad najboljeg sopstvenog proizvoda
+    u toj kategoriji (bez rasprodaje); tada prednost ima razvoj proizvoda.
+
+- id: REQ-SW-200
+  name: Ostvarljiv ulazak u novu kategoriju
+  status: In Review
+  refines: REQ-022
+  description: >
+    Rizik ulaska u kategoriju = 0,1 + 0,2 * min(1, novcani trosak / novac
+    firme). Korist: rast = skor kategorije (privlacnost x sposobnost),
+    inovacija 0,3, profit 0,2 * privlacnost. Firma sa dovoljno novca i
+    umerenom odbojnoscu prema riziku moze uci u kategoriju; oprezna firma
+    i dalje ostaje u svojim kategorijama.
+
+- id: REQ-SW-201
+  name: Pravila naslednika i jedan projekat po proizvodu
+  status: In Review
+  refines: REQ-022
+  description: >
+    Naslednik proizvoda je nova verzija ili porodica (varijanta base) sa
+    predecessorId; ekonomicna i specijalizovana varijanta sire portfolio i
+    ne zamenjuju prethodnika. Prethodnik se gasi i prestaje da trazi
+    naslednika tek kada naslednik prodje probnu seriju (faza rast ili
+    zrelost); neuspeo naslednik ne gasi prethodnika. Proizvod moze imati
+    najvise jedan aktivan razvojni projekat, a dok naslednik postoji u
+    probi ili prodaji ne nudi se nova verzija ni porodica. Probna serija se
+    finansira i radi kao ugovorni rad, odmah posle ugovora, a ne iz viska
+    zalihe.
+
+- id: REQ-SW-202
+  name: Rasprodatost i usko grlo bez lazne traznje
+  status: In Review
+  refines: REQ-022
+  description: >
+    Potez se broji kao rasprodat samo kada je slobodna zaliha nula i u tom
+    potezu je potpisana nova narudzbina za proizvod; ugovor rasporedjen po
+    potezima isporuke ne odrzava rasprodatost. Ugovoreni zaostatak je usko
+    grlo tek kada novi kupac ceka bar 3 poteza do proizvodnje. Nova
+    investicija u linije kategorije ne nudi se dok je linija te kategorije
+    jos u izgradnji.
+
+- id: REQ-SW-203
+  name: UN rezolucija kao skup odredbi
+  status: In Review
+  refines: REQ-021
+  description: >
+    Vrsta UN rezolucije govori samo o odnosu prema ranijim rezolucijama:
+    "nova" (ne dira postojece), "izmena" (navodi 1-5 vazecih rezolucija koje
+    prestaju da vaze i nosi kompletan novi skup odredbi) i "ukidanje" (navodi
+    1-5 vazecih rezolucija, bez odredbi). Sve ostalo su odredbe iste
+    rezolucije i slobodno se kombinuju: trajna pravila (ogranicenja, obaveze,
+    sankcije, UN taksa; cilj sve clanice ili jedna clanica vazi za pravila),
+    0-8 mera sa parametrima (obaveza i zabrana ulaska u rat, ekonomska pomoc,
+    embargo na trgovinu oruzjem, finansijske sankcije, vise mera iste vrste je
+    dozvoljeno) i najvise jedan mandat UN vojske u ratu. Nova i izmena moraju
+    imati bar jednu odredbu. Veze ka rezolucijama koje se menjaju ili ukidaju
+    cuvaju se u tabeli simulation_un_resolution_supersessions; ranije veze
+    (repeals/replaces kolone) prenose se pri pokretanju backend-a, a tabela
+    mera gubi ogranicenje jedne mere po rezoluciji bez gubitka podataka.
+    Izmeniti ili ukinuti se moze usvojena, vazeca rezolucija koja nije
+    ukidanje, bez aktivnog MMF kredita i bez drugog otvorenog predloga koji je
+    menja ili ukida; to vazi i za mandat i mere (mandat se moze izmeniti, npr.
+    zameniti pravilima). Usvajanjem u istoj transakciji: navedene rezolucije
+    prestaju da vaze uz vezu ka novoj, izvrsavaju se sve obaveze ulaska u rat
+    iz rezolucije, a mandat zamenjuje raniji mandat istog rata. Rezolucija je
+    "Na snazi" dok vazi bar jedna odredba (pravilo, mera u toku ili mandat za
+    aktivan rat). API vraca resolutionKind, provisionTypes, supersedes,
+    measures (lista), warMandate i rules. Forma ima korake: osnovni podaci i
+    vrsta (sa izborom vise rezolucija za izmenu/ukidanje), odredbe (pravila,
+    lista mera sa dodavanjem i uklanjanjem, mandat) i pregled svih odredbi;
+    arhiva prikazuje oznake vrste i svih vrsta odredbi i filtrira po njima.
+    Menja nacin predlaganja iz REQ-SW-051, REQ-SW-052, REQ-SW-126 i REQ-SW-148.
+    Izmenjeno sa REQ-SW-204: cilj se zadaje po pravilu, a ne za celu rezoluciju.
+
+- id: REQ-SW-204
+  name: Cilj po odredbi UN rezolucije i preuredjena forma predloga
+  status: In Review
+  refines: REQ-021
+  description: >
+    Cilj se zadaje po odredbi tamo gde ima smisla, umesto jednog cilja cele
+    rezolucije. Svako trajno pravilo koje vazi odmah (UN taksa, embargo na
+    market, zabrana kategorija) i svaka obaveza clanice (limiti) odnosi se na
+    sve clanice ili na izabrane clanice; za vise izabranih clanica cuva se po
+    jedno pravilo za svaku (kolone target_scope i target_state_id u tabeli
+    simulation_un_resolution_rules, jedinstvenost po vrsti, tipu, kategoriji i
+    cilju). Sankcije nemaju cilj: aktiviraju se samo za clanicu koja krsi
+    obavezu iz iste rezolucije koja se na nju odnosi. Mere sa parametrima vec
+    imaju sopstvenu listu clanica, a mandat UN vojske se odnosi na rat i
+    stranu. Pri pokretanju backend-a raniji cilj rezolucije prenosi se na
+    njena pravila (osim sankcija), a nove rezolucije ne cuvaju cilj na nivou
+    rezolucije; zahtev sa ranijim ciljem rezolucije vazi za pravila bez
+    sopstvenog cilja. Nadzor, UN taksa i blokade kupovine racunaju se po
+    pravilima koja se odnose na clanicu. MMF kredit i iskljucenje clanice
+    traze vazecu rezoluciju koja ima bar jedno pravilo ciljano na tu clanicu.
+    API za rezoluciju vraca cilj i naziv ciljane clanice uz svako pravilo i
+    listu targetStateIds/targetStateNames. Forma predloga ima dve kolone:
+    levo osnovni podaci (vrsta kao tri kartice, rezolucije koje se menjaju ili
+    ukidaju kao lista za izbor) i odredbe, a desno stalno vidljiv pregled sa
+    brojem odredbi, porukom sta jos nedostaje i dugmetom za slanje. Odredbe se
+    dodaju iz jedne palete grupisane po temi (Ekonomija, Naoruzanje i
+    trgovina, Rat i bezbednost, Obaveze clanica, Sankcije) i prikazuju kao
+    kartice sa oznakom vrste, opisom, parametrima, izborom cilja i
+    uklanjanjem; sankcije su dostupne tek uz bar jednu obavezu, a uklanjanjem
+    poslednje obaveze uklanjaju se i sankcije. Glasanja prikazuju iste oznake
+    vrste i odredbi kao arhiva. Menja cilj rezolucije iz REQ-SW-203.
+- id: REQ-SW-205
+  name: Raspored naoruzanja u jedinice tek posle potpisa ugovora
+  status: In Review
+  refines: REQ-013
+  description: >
+    Pri narucivanju naoruzanja za vojsku zahtev za ponudu i potpis sadrze samo
+    vojsku; izbor jedinice ili holdinga i rucna raspodela po jedinicama
+    uklanjaju se iz koraka zahteva (i na stranici vojske i na marketu). Ugovor
+    potpisan bez jedinice dobija oznaku "ceka raspored" (kolona
+    allocation_pending u simulation_procurement_contracts, polje
+    allocationPending u API-ju) i predaja robe sa stanja pri potpisu se
+    odlaze. Odmah posle potpisa isti prozor prikazuje korak "Rasporedi
+    naoruzanje": izbor jedinice ili holdinga (podrazumevano cvor iz kog je
+    nabavka pokrenuta) i, za holding, raspodela po jedinicama sa istim
+    sablonima kao ranije; zbir mora biti tacno kolicina ugovora. Potvrda
+    (POST /simulations/:simulationId/contracts/:contractId/allocation sa
+    groupId i opcionim holdingDistribution) dozvoljena je samo za otvoren
+    ugovor koji ceka raspored i nema predatu seriju; proverava da jedinica
+    pripada vojsci ugovora i da raspodela obuhvata samo jedinice izabranog
+    holdinga, cuva cilj, skida oznaku i odmah predaje dospele pripremljene
+    serije. "Rasporedi kasnije" zatvara prozor; raspored se tada bira u panelu
+    "Nabavke vojske" (oznaka "Ceka raspored" i dugme "Rasporedi u jedinice" u
+    redu ugovora), a na marketu odmah ispod potvrde potpisa. Ako raspored nije
+    izabran do predaje, obracun poteza predaje robu u Rezervu vojske, skida
+    oznaku i ne naplacuje firmi penal za kasnjenje nastalo cekanjem
+    rasporeda.
+- id: REQ-SW-206
+  name: Nabavka naoruzanja za UN vojsku ugovorom iz UN trezora
+  status: In Review
+  refines: REQ-013
+  description: >
+    UN vojska nabavlja naoruzanje istim tokom ugovora kao vojske drzava
+    (ponuda, pregovor, potpis, raspored iz REQ-SW-205). Kupac je UN entitet
+    (red simulation_states sa is_un_entity = 1), pa ga snimak industrije
+    ucitava medju kupce sa oznakom isUnEntity; sve uplate (pri potpisu, rate,
+    ranija uplata) i povrati idu preko budzeta UN entiteta, a ogledalo
+    treasury_budget prati promenu u istoj transakciji. UN entitet nije
+    clanica, pa na njega ne deluju UN zabrane kupovine. UN entitet ne ulazi u
+    velicinu industrije, signale trzista, listu drzava kupaca na marketu ni u
+    proaktivne ponude kompanija.
+- id: REQ-SW-207
+  name: UN kao kupac najsigurnije klase
+  status: In Review
+  refines: REQ-013
+  description: >
+    Svaka kompanija UN entitet (kupac za UN vojske) tretira kao
+    institucionalnog kupca najsigurnije klase A, bez obzira na stanje UN
+    trezora, prihod i strogocu firme prema kupcima: uslovi klase A (osnovni
+    avans, do 4 rate, rok do 12 poteza). Verovatnoca placanja UN-a u oceni
+    posla je najmanje 0,98, i kada privatna ocena placanja firme pokazuje
+    manje. Kartica firme prikazuje UN sa klasom A. Ako trezor pri potpisu ili
+    dospecu rate nema dovoljno novca, vaze ista pravila kao za drzave
+    (potpis se odbija, rata se ne placa i ugovor se pauzira).

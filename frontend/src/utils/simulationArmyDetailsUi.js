@@ -32,49 +32,9 @@ function validateArmyGroupDraft(draft) {
   return '';
 }
 
-function resolveFirstMarketWeapon(simulation) {
-  return simulation?.marketWeapons?.[0] ?? null;
-}
-
-function createArmyWeaponStackDraft(simulation, defaultGroupId = null) {
-  const firstWeapon = resolveFirstMarketWeapon(simulation);
-
-  return {
-    marketWeaponId: firstWeapon ? String(firstWeapon.id) : '',
-    groupId: defaultGroupId,
-    quantity: 1,
-    modernizationLevel: 0
-  };
-}
-
-function resolveMarketWeaponById(simulation, marketWeaponId) {
-  const numericId = Number(marketWeaponId);
-
-  if (!Number.isInteger(numericId) || numericId <= 0) {
-    return null;
-  }
-
-  return simulation?.marketWeapons?.find((weapon) => Number(weapon.id) === numericId) ?? null;
-}
-
-function validateArmyWeaponStackDraft(draft, simulation) {
-  if (!draft.groupId) {
-    return 'Izaberite grupu za rasporedjivanje naoruzanja.';
-  }
-
-  const quantity = Number(draft.quantity);
-
-  if (!Number.isInteger(quantity) || quantity <= 0) {
-    return 'Kolicina mora biti pozitivan ceo broj.';
-  }
-
-  const selectedWeapon = resolveMarketWeaponById(simulation, draft.marketWeaponId);
-
-  if (!selectedWeapon) {
-    return 'Izaberite naoruzanje sa vojnog marketa.';
-  }
-
-  return '';
+// Nacrt zahteva za ponudu ugovora iz vojske (REQ-SW-161): proizvod se bira iz ponuda kompanija.
+function createArmyWeaponStackDraft(defaultGroupId = null) {
+  return { productId: '', groupId: defaultGroupId, quantity: 1 };
 }
 
 function validateTransferDraft(draft) {
@@ -128,10 +88,8 @@ export {
   armyGroupTypeOptions,
   createArmyWeaponStackDraft,
   createEmptyArmyGroupDraft,
-  resolveMarketWeaponById,
   validateArmyGroupDraft,
   validateArmyWeaponArmyTransferDraft,
-  validateArmyWeaponStackDraft,
   validateModernizeDraft,
   validateRetireDraft,
   validateTransferDraft

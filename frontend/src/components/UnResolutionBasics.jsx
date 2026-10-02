@@ -1,14 +1,9 @@
-import UnMeasureFields from './UnMeasureFields';
-import UnWarMandateFields from './UnWarMandateFields';
-import { formatUnEntityOptionLabel, setResolutionType } from '../utils/simulationUnUi';
-import { isUnMeasureType, unMeasureTypeOptions } from '../utils/simulationUnMeasureUi';
+import { formatUnEntityOptionLabel } from '../utils/simulationUnUi';
+import { setResolutionKind, toggleSupersededResolution, unResolutionKindOptions } from '../utils/simulationUnResolutionDraftUi';
+import { listResolutionTags, resolveResolutionTypeLabel } from '../utils/unResolutionArchiveUi';
 
-function UnResolutionBasics({ draft, memberStates, supersedableResolutions, mandateWarOptions, onDraftChange }) {
-  const isReplacement = draft.resolutionType === 'replacement';
-  const isRepeal = draft.resolutionType === 'repeal';
-  const isWarMandate = draft.resolutionType === 'war_mandate';
-  const isMeasure = isUnMeasureType(draft.resolutionType);
-
+// Osnovni podaci i vrsta rezolucije: nova, izmena ili ukidanje jedne ili vise rezolucija (REQ-SW-203).
+function UnResolutionBasics({ draft, memberStates, supersedableResolutions, onDraftChange }) {
   return (
     <div className="un-composer-basics">
       <div className="un-form-grid">
@@ -24,10 +19,7 @@ function UnResolutionBasics({ draft, memberStates, supersedableResolutions, mand
 
         <label>
           Predlagac
-          <select
-            value={draft.proposerStateId}
-            onChange={(event) => onDraftChange({ ...draft, proposerStateId: event.target.value })}
-          >
+          <select value={draft.proposerStateId} onChange={(event) => onDraftChange({ ...draft, proposerStateId: event.target.value })}>
             <option value="">Izaberi clanicu</option>
             {memberStates.map((memberState) => (
               <option key={memberState.stateId} value={memberState.stateId}>
@@ -36,86 +28,46 @@ function UnResolutionBasics({ draft, memberStates, supersedableResolutions, mand
             ))}
           </select>
         </label>
-
-        <label>
-          Vrsta rezolucije
-          <select
-            value={draft.resolutionType}
-            onChange={(event) => onDraftChange(setResolutionType(draft, event.target.value))}
-          >
-            <optgroup label="Pravila i izmene">
-              <option value="policy">Trajne mere</option>
-              <option value="replacement">Izmena postojece rezolucije</option>
-              <option value="repeal">Ukidanje rezolucije</option>
-            </optgroup>
-            <optgroup label="Rat i bezbednost">
-              <option value="war_mandate">Mandat UN vojske u ratu</option>
-              {unMeasureTypeOptions.map((option) => (
-                <option key={option.value} value={option.value}>{option.label}</option>
-              ))}
-            </optgroup>
-          </select>
-        </label>
-
-        {isWarMandate ? (
-          <UnWarMandateFields draft={draft} mandateWarOptions={mandateWarOptions} onDraftChange={onDraftChange} />
-        ) : null}
-
-        {isReplacement || isRepeal ? (
-          <label>
-            {isReplacement ? 'Rezolucija koja se menja' : 'Rezolucija koja se ukida'}
-            <select
-              value={isReplacement ? draft.replacesResolutionId : draft.repealsResolutionId}
-              onChange={(event) =>
-                onDraftChange({
-                  ...draft,
-                  [isReplacement ? 'replacesResolutionId' : 'repealsResolutionId']: event.target.value
-                })
-              }
-            >
-              <option value="">Izaberi rezoluciju na snazi</option>
-              {supersedableResolutions.map((resolution) => (
-                <option key={resolution.id} value={resolution.id}>
-                  #{resolution.resolutionNumber} · {resolution.title}
-                </option>
-              ))}
-            </select>
-          </label>
-        ) : null}
-
-        {!isRepeal && !isWarMandate && !isMeasure ? (
-          <label>
-            Na koga se odnosi
-            <select
-              value={draft.targetScope}
-              onChange={(event) => onDraftChange({ ...draft, targetScope: event.target.value, targetStateId: '' })}
-            >
-              <option value="global">Sve clanice UN</option>
-              <option value="state">Jedna clanica</option>
-            </select>
-          </label>
-        ) : null}
-
-        {!isRepeal && !isWarMandate && !isMeasure && draft.targetScope === 'state' ? (
-          <label>
-            Ciljna clanica
-            <select
-              value={draft.targetStateId}
-              onChange={(event) => onDraftChange({ ...draft, targetStateId: event.target.value })}
-            >
-              <option value="">Izaberi clanicu</option>
-              {memberStates.map((memberState) => (
-                <option key={memberState.stateId} value={memberState.stateId}>
-                  {formatUnEntityOptionLabel(memberState)}
-                </option>
-              ))}
-            </select>
-          </label>
-        ) : null}
       </div>
 
-      {isMeasure ? (
-        <UnMeasureFields draft={draft} memberStates={memberStates} warOptions={mandateWarOptions} onDraftChange={onDraftChange} />
+      <div className="un-kind-options" role="radiogroup" aria-label="Vrsta rezolucije">
+        {unResolutionKindOptions.map((option) => (
+          <button
+            key={option.value}
+            type="button"
+            role="radio"
+            aria-checked={draft.resolutionKind === option.value}
+            className={`un-kind-option${draft.resolutionKind === option.value ? ' is-active' : ''}`}
+            onClick={() => onDraftChange(setResolutionKind(draft, option.value))}
+          >
+            <strong>{option.label}</strong>
+            <small>{option.hint}</small>
+          </button>
+        ))}
+      </div>
+
+      {draft.resolutionKind !== 'new' ? (
+        <div className="un-supersede-list">
+          <span className="un-field-label">
+            {draft.resolutionKind === 'repeal' ? 'Rezolucije koje se ukidaju' : 'Rezolucije koje se menjaju'}
+          </span>
+          {supersedableResolutions.length === 0 ? <p className="muted-text">Nema rezolucija na snazi koje se mogu menjati.</p> : null}
+          {supersedableResolutions.map((resolution) => {
+            const isSelected = draft.supersedesResolutionIds.includes(String(resolution.id));
+            return (
+              <button
+                key={resolution.id}
+                type="button"
+                aria-pressed={isSelected}
+                className={`un-supersede-item${isSelected ? ' is-selected' : ''}`}
+                onClick={() => onDraftChange(toggleSupersededResolution(draft, resolution.id))}
+              >
+                <strong>#{resolution.resolutionNumber} · {resolution.title}</strong>
+                <small>{listResolutionTags(resolution).slice(1).map(resolveResolutionTypeLabel).join(' · ')}</small>
+              </button>
+            );
+          })}
+        </div>
       ) : null}
 
       <label>

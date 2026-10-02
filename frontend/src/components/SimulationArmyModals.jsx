@@ -60,7 +60,7 @@ function SimulationArmyModals({
       <ArmyWeaponStackModal
         {...shared}
         isOpen={isWeaponModalOpen}
-        initialDraft={createArmyWeaponStackDraft(simulation, purchaseTargetGroupId)}
+        initialDraft={createArmyWeaponStackDraft(purchaseTargetGroupId)}
         simulation={simulation}
         army={army}
         groups={army.groups}

@@ -1,0 +1,75 @@
+/* Raspored potpisanog ugovora u jedinice (REQ-SW-205). */
+.army-purchase-modal.is-allocation.panel-card {
+  width: min(720px, 100%);
+  height: auto;
+  grid-template-rows: auto auto;
+}
+
+.army-contract-allocation {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.army-contract-allocation.is-inline {
+  border: 1px solid #b8984f;
+  border-radius: 10px;
+  background: var(--bg-tertiary);
+}
+
+.army-contract-allocation-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  padding: 1rem 1.2rem;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.army-contract-allocation.is-modal .army-contract-allocation-body {
+  max-height: calc(100dvh - 12rem);
+  padding: 1.15rem 1.3rem;
+}
+
+.army-contract-allocation-lead { margin: 0; color: var(--text-secondary); font-size: 0.85rem; }
+
+.army-contract-allocation-facts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin: 0;
+}
+
+.army-contract-allocation-facts div {
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+}
+
+.army-contract-allocation-facts dt { font-size: 0.7rem; color: var(--text-secondary); text-transform: uppercase; }
+.army-contract-allocation-facts dd { margin: 0.2rem 0 0; font-weight: 600; overflow-wrap: anywhere; }
+
+.army-contract-allocation-target { display: flex; flex-direction: column; gap: 0.35rem; max-width: 26rem; }
+.army-contract-allocation-target span { font-size: 0.8rem; font-weight: 600; }
+
+.army-contract-allocation-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.8rem 1.2rem;
+  border-top: 1px solid var(--border);
+}
+
+.army-contract-allocation-actions small { margin-right: auto; color: var(--text-secondary); }
+.army-contract-allocation-actions .button { flex: 0 0 auto; }
+
+.procurement-status.status-allocation {
+  margin-left: 0.35rem;
+  border-color: #b8984f;
+  color: #e0c27a;
+}
+
+@media (max-width: 640px) {
+  .army-contract-allocation-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .army-contract-allocation-actions { flex-wrap: wrap; }
+}

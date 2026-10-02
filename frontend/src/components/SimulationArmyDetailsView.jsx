@@ -2,14 +2,19 @@ import { useMemo } from 'react';
 import ArmyCommandBar from './ArmyCommandBar';
 import ArmyNodeDetailPanel from './ArmyNodeDetailPanel';
 import ArmyOrgChart from './ArmyOrgChart';
+import ArmyProcurementPanel from './ArmyProcurementPanel';
 import SimulationArmyModals from './SimulationArmyModals';
 import SimulationSidebar from './SimulationSidebar';
 import useArmyCommandCenter from '../hooks/useArmyCommandCenter';
+import useArmyContracts from '../hooks/useArmyContracts';
+import { ARMY_ROOT_NODE_ID } from '../utils/armyCommandCenterUi';
 import { resolveGroupConversionContext } from '../utils/armyGroupConversionUi';
+import { buildIncomingByNode } from '../utils/armyPlannedWeaponsUi';
 
 function SimulationArmyDetailsView(props) {
   const {
     army,
+    simulation,
     simulationId,
     actionError,
     groupNameById,
@@ -29,6 +34,11 @@ function SimulationArmyDetailsView(props) {
     onOpenRetire
   } = props;
   const commandCenter = useArmyCommandCenter(army);
+  const armyContracts = useArmyContracts(simulationId, army.id, army);
+  const incomingByNode = useMemo(
+    () => buildIncomingByNode(armyContracts.contracts, army.groups, army.defaultGroupId, ARMY_ROOT_NODE_ID),
+    [armyContracts.contracts, army.groups, army.defaultGroupId]
+  );
   const conversionContext = useMemo(
     () => resolveGroupConversionContext(commandCenter.index, army.weaponStacks, conversionGroup),
     [army.weaponStacks, commandCenter.index, conversionGroup]
@@ -59,6 +69,7 @@ function SimulationArmyDetailsView(props) {
 
         <ArmyOrgChart
           commandCenter={commandCenter}
+          incomingByNode={incomingByNode}
           isSaving={isSaving}
           onCreateRootGroup={onOpenCreateGroup}
           onMoveGroup={onMoveGroup}
@@ -77,6 +88,7 @@ function SimulationArmyDetailsView(props) {
           onModernize={onOpenModernize}
           onRetire={onOpenRetire}
         />
+        <ArmyProcurementPanel simulationId={simulationId} simulation={simulation} armyContracts={armyContracts} groupNameById={groupNameById} groups={army.groups} />
       </div>
 
       <SimulationArmyModals {...props} conversionContext={conversionContext} purchaseTargetGroupId={purchaseTargetGroupId} />

@@ -23,11 +23,8 @@ function UnImfLoansPanel({ unOrganization, isBusy, onCreateImfLoan }) {
     () =>
       new Set(
         (unOrganization.resolutions ?? [])
-          .filter(
-            (resolution) =>
-              ['replacement', 'repeal'].includes(resolution.resolutionType) && resolution.status === 'pending'
-          )
-          .map((resolution) => Number(resolution.repealsResolutionId ?? resolution.replacesResolutionId))
+          .filter((resolution) => resolution.status === 'pending')
+          .flatMap((resolution) => (resolution.supersedes ?? []).map((target) => Number(target.resolutionId)))
       ),
     [unOrganization.resolutions]
   );
@@ -41,8 +38,7 @@ function UnImfLoansPanel({ unOrganization, isBusy, onCreateImfLoan }) {
     return (unOrganization.resolutions ?? []).filter(
       (resolution) =>
         resolution.isEnforced &&
-        resolution.targetScope === 'state' &&
-        Number(resolution.targetStateId) === targetStateId &&
+        (resolution.targetStateIds ?? []).includes(targetStateId) &&
         !usedResolutionIds.has(Number(resolution.id)) &&
         !pendingTransitionTargetIds.has(Number(resolution.id))
     );

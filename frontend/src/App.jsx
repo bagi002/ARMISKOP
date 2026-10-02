@@ -12,6 +12,7 @@ import SimulationStatisticsPage from './pages/SimulationStatisticsPage';
 import SimulationCityPage from './pages/SimulationCityPage';
 import SimulationStatePage from './pages/SimulationStatePage';
 import SimulationMarketPage from './pages/SimulationMarketPage';
+import SimulationCompaniesPage from './pages/SimulationCompaniesPage';
 import SimulationArmiesPage from './pages/SimulationArmiesPage';
 import SimulationArmyDetailsPage from './pages/SimulationArmyDetailsPage';
 import SimulationUnPage from './pages/SimulationUnPage';
@@ -43,6 +44,8 @@ function App() {
         <Route path="/simulations/:simulationId/armies" element={<SimulationArmiesPage />} />
         <Route path="/simulations/:simulationId/armies/:armyId" element={<SimulationArmyDetailsPage />} />
         <Route path="/simulations/:simulationId/market" element={<SimulationMarketPage />} />
+        <Route path="/simulations/:simulationId/companies" element={<SimulationCompaniesPage />} />
+        <Route path="/simulations/:simulationId/companies/:companyId/:section?" element={<SimulationCompaniesPage />} />
         <Route path="/simulations/:simulationId/un" element={<SimulationUnPage />} />
         <Route path="/simulations/:simulationId/wars" element={<SimulationWarsPage />} />
         <Route path="/simulations/:simulationId/wars/:warId" element={<SimulationWarDetailPage />} />

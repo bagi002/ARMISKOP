@@ -4,8 +4,13 @@ import MarketRangeField from './MarketRangeField';
 import MarketWeaponPriceHint from './MarketWeaponPriceHint';
 import { marketWeaponCategoryByValue, marketWeaponCategoryOptions, resolveWeaponPoints } from '../utils/simulationMarketUi';
 import { resolveAverageValue, resolveNormalizedRangeValue } from '../utils/marketWeaponModalUi';
-function MarketWeaponModal({ simulationId, isOpen, initialDraft, isSaving, errorMessage, onClose, onSubmit }) {
+// Forma naoruzanja sa cenom iz statistika; koristi je GM za rucno dodavanje proizvoda kompaniji (REQ-SW-173).
+function MarketWeaponModal({
+  simulationId, isOpen, initialDraft, isSaving, errorMessage, onClose, onSubmit,
+  title = 'Kreiraj novo naoruzanje', submitLabel = 'Kreiraj naoruzanje', showQuantity = false, categoryOptions = null
+}) {
   const [name, setName] = useState(initialDraft.name ?? '');
+  const [quantity, setQuantity] = useState(initialDraft.quantity ?? 0);
   const [category, setCategory] = useState(initialDraft.category ?? 'armored_vehicles');
   const [attack, setAttack] = useState(initialDraft.attack ?? '');
   const [defense, setDefense] = useState(initialDraft.defense ?? '');
@@ -20,6 +25,7 @@ function MarketWeaponModal({ simulationId, isOpen, initialDraft, isSaving, error
     setAttack(initialDraft.attack ?? '');
     setDefense(initialDraft.defense ?? '');
     setHealth(initialDraft.health ?? '');
+    setQuantity(initialDraft.quantity ?? 0);
   }, [initialDraft.attack, initialDraft.category, initialDraft.defense, initialDraft.health, initialDraft.name, isOpen]);
 
   const selectedCategory = useMemo(() => {
@@ -55,7 +61,8 @@ function MarketWeaponModal({ simulationId, isOpen, initialDraft, isSaving, error
       category,
       attack: Number(attack),
       defense: Number(defense),
-      health: Number(health)
+      health: Number(health),
+      ...(showQuantity ? { quantity: Number(quantity) } : {})
     });
   };
 
@@ -69,11 +76,11 @@ function MarketWeaponModal({ simulationId, isOpen, initialDraft, isSaving, error
         className="panel-card modal-card market-modal-card"
         role="dialog"
         aria-modal="true"
-        aria-label="Kreiraj naoruzanje"
+        aria-label={title}
         onClick={(event) => event.stopPropagation()}
       >
         <div className="modal-header">
-          <h2>Kreiraj novo naoruzanje</h2>
+          <h2>{title}</h2>
           <button type="button" className="button ghost" onClick={onClose} disabled={isSaving}>
             Zatvori
           </button>
@@ -95,13 +102,19 @@ function MarketWeaponModal({ simulationId, isOpen, initialDraft, isSaving, error
               <label>
                 Kategorija
                 <select value={category} onChange={(event) => setCategory(event.target.value)}>
-                  {Object.values(marketWeaponCategoryByValue).map((item) => (
+                  {(categoryOptions ?? Object.values(marketWeaponCategoryByValue)).map((item) => (
                     <option key={item.value} value={item.value}>
                       {item.label}
                     </option>
                   ))}
                 </select>
               </label>
+              {showQuantity ? (
+                <label>
+                  Pocetna zaliha (kom)
+                  <input type="number" min={0} step={1} value={quantity} onChange={(event) => setQuantity(event.target.value)} />
+                </label>
+              ) : null}
             </div>
           </section>
           <section className="market-form-section">
@@ -142,7 +155,7 @@ function MarketWeaponModal({ simulationId, isOpen, initialDraft, isSaving, error
           {errorMessage ? <p className="form-message error">{errorMessage}</p> : null}
           <div className="form-actions">
             <button type="submit" className="button primary" disabled={isSaving || quote.price === null || Boolean(quote.error)}>
-              {isSaving ? 'Cuvanje...' : 'Kreiraj naoruzanje'}
+              {isSaving ? 'Cuvanje...' : submitLabel}
             </button>
           </div>
         </form>

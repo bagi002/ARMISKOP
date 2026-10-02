@@ -30,13 +30,13 @@ async function ensureExpulsionResolutionExists(simulationId, stateId) {
         AND status = 'adopted'
         AND resolution_type = 'policy'
         AND is_revoked = 0
-        AND target_scope = 'state'
-        AND target_state_id = ?
         AND EXISTS (
           SELECT 1
           FROM simulation_un_resolution_rules rule
           WHERE rule.simulation_id = simulation_un_resolutions.simulation_id
             AND rule.resolution_id = simulation_un_resolutions.id
+            AND rule.target_scope = 'state'
+            AND rule.target_state_id = ?
         )
       LIMIT 1;
     `,
@@ -44,7 +44,7 @@ async function ensureExpulsionResolutionExists(simulationId, stateId) {
   );
 
   if (!resolutionRow) {
-    throw new Error('Iskljucenje clanice je moguce samo uz usvojenu i vazecu rezoluciju ciljanu na tu clanicu.');
+    throw new Error('Iskljucenje clanice je moguce samo uz usvojenu i vazecu rezoluciju sa pravilom ciljanim na tu clanicu.');
   }
 }
 

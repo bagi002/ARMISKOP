@@ -1,7 +1,7 @@
 import { all } from '../config/database.js';
 import { ensureNoNonAggressionConflict } from './simulationPeaceObligationRepository.js';
 import { ensureNoUnWarEntryBan } from './simulationUnMeasureEnforcementRepository.js';
-import { findMeasureByResolutionId, updateUnMeasureResult } from './simulationUnMeasureRepository.js';
+import { listMeasuresByResolutionId, updateUnMeasureResult } from './simulationUnMeasureRepository.js';
 import { insertWarParticipant } from './simulationWarParticipantRepository.js';
 import { findSimulationTimeline, listWarParticipantRows } from './simulationWarSharedRepository.js';
 import { bumpWarVersion } from './simulationWarWriteHelpers.js';
@@ -27,10 +27,14 @@ async function resolveEntryOutcome(simulationId, measure, state, participants) {
 
 // Usvojena obaveza ulaska: navedene drzave odmah ulaze u rat na zadatu stranu.
 // Drzave koje to ne mogu (vec ratuju, pakt o nenapadanju, zabrana UN) preskacu se uz razlog.
-async function applyUnWarEntryObligation(simulationId, resolutionId) {
-  const measure = await findMeasureByResolutionId(simulationId, resolutionId);
-  if (!measure || measure.measureType !== 'war_entry') return;
+async function applyUnWarEntryObligations(simulationId, resolutionId) {
+  const measures = await listMeasuresByResolutionId(simulationId, resolutionId);
+  for (const measure of measures.filter((entry) => entry.measureType === 'war_entry')) {
+    await applyWarEntryMeasure(simulationId, measure);
+  }
+}
 
+async function applyWarEntryMeasure(simulationId, measure) {
   const [warRow] = await all('SELECT id, status FROM simulation_wars WHERE simulation_id = ? AND id = ?;', [
     simulationId,
     measure.warId
@@ -56,4 +60,4 @@ async function applyUnWarEntryObligation(simulationId, resolutionId) {
   await updateUnMeasureResult(measure.id, result);
 }
 
-export { applyUnWarEntryObligation };
+export { applyUnWarEntryObligations };

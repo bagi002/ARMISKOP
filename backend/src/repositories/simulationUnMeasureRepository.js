@@ -43,8 +43,14 @@ const MEASURE_SELECT = `
 `;
 
 async function mapUnMeasuresByResolutionId(simulationId) {
-  const rows = await all(`${MEASURE_SELECT} WHERE m.simulation_id = ?;`, [simulationId]);
-  return new Map(rows.map((row) => [Number(row.resolution_id), mapMeasureRow(row)]));
+  const rows = await all(`${MEASURE_SELECT} WHERE m.simulation_id = ? ORDER BY m.id ASC;`, [simulationId]);
+  const byResolutionId = new Map();
+  for (const row of rows) {
+    const key = Number(row.resolution_id);
+    if (!byResolutionId.has(key)) byResolutionId.set(key, []);
+    byResolutionId.get(key).push({ ...mapMeasureRow(row), id: Number(row.id) });
+  }
+  return byResolutionId;
 }
 
 // Mere koje vaze: rezolucija usvojena i neukinuta, a mera jos traje.
@@ -60,12 +66,12 @@ async function listActiveUnMeasures(simulationId, measureType) {
     .map((row) => ({ ...mapMeasureRow(row), id: Number(row.id), resolutionNumber: Number(row.resolution_number) }));
 }
 
-async function findMeasureByResolutionId(simulationId, resolutionId) {
-  const [row] = await all(`${MEASURE_SELECT} WHERE m.simulation_id = ? AND m.resolution_id = ?;`, [
+async function listMeasuresByResolutionId(simulationId, resolutionId) {
+  const rows = await all(`${MEASURE_SELECT} WHERE m.simulation_id = ? AND m.resolution_id = ? ORDER BY m.id ASC;`, [
     simulationId,
     resolutionId
   ]);
-  return row ? { ...mapMeasureRow(row), id: Number(row.id) } : null;
+  return rows.map((row) => ({ ...mapMeasureRow(row), id: Number(row.id) }));
 }
 
 async function loadMeasureStateNames(simulationId, stateIds) {
@@ -138,7 +144,7 @@ async function updateUnMeasureResult(measureId, result) {
 
 export {
   ensureUnMeasureCanBeProposed,
-  findMeasureByResolutionId,
+  listMeasuresByResolutionId,
   insertUnResolutionMeasure,
   listActiveUnMeasures,
   mapUnMeasuresByResolutionId,

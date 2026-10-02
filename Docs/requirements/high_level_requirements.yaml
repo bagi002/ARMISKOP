@@ -228,7 +228,7 @@
 
 - id: REQ-015
   name: Stranica "Vojni market"
-  status: Finished
+  status: In Review
   description: >
     Na kartici "Vojni market", korisnik treba da moze da vidi listu svih dostpnih naoruzanja 
     treba omoguciti pretragu i sortiranje i to sortiranje po kategorijamma i svim akrakteristikama

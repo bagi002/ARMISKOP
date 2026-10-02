@@ -1,164 +1,117 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { fetchMarketOffers } from '../api/simulationProcurementApi';
 import useArmyWeaponPurchaseDraft from '../hooks/useArmyWeaponPurchaseDraft';
-import ArmyUnPurchaseLimitNotice from './ArmyUnPurchaseLimitNotice';
-import ArmyWeaponMarketPicker from './ArmyWeaponMarketPicker';
-import ArmyWeaponPurchaseSummary from './ArmyWeaponPurchaseSummary';
+import useContractNegotiation from '../hooks/useContractNegotiation';
+import { resolveSortedOffers } from '../utils/armyWeaponPurchaseCatalogUi';
+import { createEmptyTerms, toDesiredTerms } from '../utils/contractTermsUi';
 import { marketWeaponCategoryOptions } from '../utils/simulationMarketUi';
-import { resolveSortedMarketWeapons } from '../utils/armyWeaponPurchaseCatalogUi';
+import ArmyContractAllocation from './ArmyContractAllocation';
+import ArmyPurchaseWorkspace from './ArmyPurchaseWorkspace';
+import ArmyPurchaseWeaponStats from './ArmyPurchaseWeaponStats';
+import NegotiationPanel from './procurement/NegotiationPanel';
 
-function ArmyWeaponStackModal({ isOpen, initialDraft, simulation, army, groups, isSaving, errorMessage, onClose, onSubmit }) {
+// Nabavka za vojsku preko ugovora sa kompanijom (REQ-SW-161, REQ-SW-162, REQ-SW-205):
+// izbor ponude -> zahtev -> pregovor -> potpis -> raspored u jedinice.
+function ArmyWeaponStackModal({ isOpen, initialDraft, simulation, army, groups, onClose, onSubmit }) {
+  const simulationId = simulation?.id;
   const [draft, setDraft] = useState(initialDraft);
+  const [terms, setTerms] = useState(() => createEmptyTerms(''));
+  const [offersData, setOffersData] = useState({ offers: [], timeline: null });
+  const [loadError, setLoadError] = useState('');
+  const [isLoadingOffers, setIsLoadingOffers] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState(marketWeaponCategoryOptions[0]?.value ?? '');
   const [sortKey, setSortKey] = useState('price_asc');
+  const flow = useContractNegotiation(simulationId);
+  const [reload, setReload] = useState(0);
+  const dialogRef = useRef(null);
 
   useEffect(() => {
-    if (!isOpen) {
-      return;
-    }
-
-    const marketWeapons = simulation?.marketWeapons ?? [];
-    const initialMarketWeaponId = Number(initialDraft.marketWeaponId);
-    const preferredInitialWeapon =
-      marketWeapons.find((weapon) => Number(weapon.id) === initialMarketWeaponId) ?? marketWeapons[0] ?? null;
-    const defaultCategory = preferredInitialWeapon?.category ?? marketWeaponCategoryOptions[0]?.value ?? '';
-    const defaultCategoryWeapons = marketWeapons.filter((weapon) => String(weapon.category) === String(defaultCategory));
-    const defaultSelectedWeapon = resolveSortedMarketWeapons(defaultCategoryWeapons, 'price_asc')[0] ?? null;
-
-    setSelectedCategory(defaultCategory);
-    setSortKey('price_asc');
-    setDraft({
-      ...initialDraft,
-      marketWeaponId: defaultSelectedWeapon ? String(defaultSelectedWeapon.id) : ''
-    });
-  }, [
-    initialDraft.groupId,
-    initialDraft.marketWeaponId,
-    initialDraft.modernizationLevel,
-    initialDraft.quantity,
-    isOpen,
-    simulation?.marketWeapons
-  ]);
-
-  const filteredAndSortedMarketWeapons = useMemo(() => {
-    const marketWeapons = simulation?.marketWeapons ?? [];
-
-    const filteredWeapons = selectedCategory
-      ? marketWeapons.filter((weapon) => String(weapon.category) === String(selectedCategory))
-      : marketWeapons;
-
-    return resolveSortedMarketWeapons(filteredWeapons, sortKey);
-  }, [selectedCategory, simulation?.marketWeapons, sortKey]);
+    if (!isOpen) return undefined;
+    const previousFocus = document.activeElement;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const frame = requestAnimationFrame(() => dialogRef.current?.querySelector('input[type="search"]')?.focus());
+    return () => { cancelAnimationFrame(frame); document.body.style.overflow = previousOverflow; previousFocus?.focus(); };
+  }, [isOpen]);
 
   useEffect(() => {
-    if (!isOpen) {
-      return;
-    }
+    if (!isOpen || !army?.stateId) return undefined;
+    let isActive = true;
+    setDraft(initialDraft);
+    setTerms(createEmptyTerms(''));
+    setLoadError('');
+    setIsLoadingOffers(true);
+    setOffersData({ offers: [], timeline: null });
+    flow.reset();
+    fetchMarketOffers(simulationId, army.stateId)
+      .then((response) => { if (isActive) setOffersData({ offers: response?.offers ?? [], timeline: response?.timeline ?? null }); })
+      .catch((error) => { if (isActive) setLoadError(error.message); })
+      .finally(() => { if (isActive) setIsLoadingOffers(false); });
+    return () => { isActive = false; };
+  }, [isOpen, army?.stateId, simulationId, initialDraft.groupId, reload]);
 
-    setDraft((previous) => {
-      const currentWeaponId = Number(previous.marketWeaponId);
-      const hasCurrentWeapon = filteredAndSortedMarketWeapons.some((weapon) => Number(weapon.id) === currentWeaponId);
+  const visibleOffers = useMemo(() => {
+    const filtered = offersData.offers.filter((offer) => !selectedCategory || offer.category === selectedCategory);
+    return resolveSortedOffers(filtered, sortKey);
+  }, [offersData.offers, selectedCategory, sortKey]);
 
-      if (hasCurrentWeapon) {
-        return previous;
-      }
+  const purchase = useArmyWeaponPurchaseDraft(draft, offersData.offers, simulation, army);
 
-      const firstAvailableWeapon = filteredAndSortedMarketWeapons[0] ?? null;
-      const nextMarketWeaponId = firstAvailableWeapon ? String(firstAvailableWeapon.id) : '';
+  if (!isOpen) return null;
 
-      if (previous.marketWeaponId === nextMarketWeaponId) {
-        return previous;
-      }
-
-      return {
-        ...previous,
-        marketWeaponId: nextMarketWeaponId
-      };
-    });
-  }, [filteredAndSortedMarketWeapons, isOpen]);
-
-  const purchase = useArmyWeaponPurchaseDraft(draft, simulation, army, groups);
-  const {
-    availableBudget, budgetOwner, canSubmit, hasEnoughBudget, holdingDistributionDraft, normalizedQuantity,
-    remainingBudget, selectedGroup, selectedMarketWeapon, totalPurchaseCost
-  } = purchase;
-  const selectedMarketWeaponId = Number(draft.marketWeaponId);
-  const selectedCategoryLabel =
-    marketWeaponCategoryOptions.find((option) => option.value === selectedCategory)?.label ?? selectedCategory;
-
-  if (!isOpen) {
-    return null;
-  }
-
-  const handleFieldChange = (key, value) => {
-    setDraft((previous) => ({
-      ...previous,
-      [key]: value
-    }));
-  };
-
+  const needsAllocation = Boolean(flow.signedContract?.allocationPending);
+  const handleClose = () => { if (!flow.isBusy) return flow.signedContract ? onSubmit() : onClose(); };
   const handleSubmit = (event) => {
     event.preventDefault();
-
-    onSubmit({
-      ...draft,
-      holdingDistribution:
-        selectedGroup?.type === 'holding' ? holdingDistributionDraft.payloadDistribution : undefined
+    if (flow.isBusy || !purchase.canSubmit) return;
+    flow.request({
+      productId: Number(draft.productId), quantity: purchase.normalizedQuantity, stateId: Number(army.stateId), armyId: Number(army.id),
+      desired: toDesiredTerms(terms)
     });
+  };
+  const title = needsAllocation ? 'Raspored naoruzanja' : flow.negotiation ? 'Pregovor o ugovoru' : 'Naruci naoruzanje';
+
+  const handleKeyDown = (event) => {
+    if (event.key === 'Escape') { event.stopPropagation(); handleClose(); }
+    if (event.key !== 'Tab') return;
+    const items = [...event.currentTarget.querySelectorAll('button, input, select, summary, a[href], [tabindex="0"]')]
+      .filter((item) => !item.matches(':disabled') && item.getClientRects().length > 0);
+    const first = items[0]; const last = items[items.length - 1];
+    if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
+    if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
   };
 
   return (
-    <div className="modal-overlay" role="presentation" onClick={onClose}>
-      <section
-        className="panel-card modal-card army-modal-card"
-        role="dialog"
-        aria-modal="true"
-        aria-label="Kupi naoruzanje"
-        onClick={(event) => event.stopPropagation()}
-      >
+    <div className="modal-overlay" role="presentation" onClick={handleClose}>
+      <section ref={dialogRef} onKeyDown={handleKeyDown} className={`panel-card modal-card army-modal-card army-purchase-modal${needsAllocation ? ' is-allocation' : ''}`} role="dialog" aria-modal="true" aria-label="Nabavka naoruzanja"
+        onClick={(event) => event.stopPropagation()}>
         <div className="modal-header">
-          <h2>Kupi naoruzanje za vojsku</h2>
-          <button type="button" className="button ghost" onClick={onClose} disabled={isSaving}>
-            Zatvori
+          <div><h2>{title}</h2><p>{army?.name} · {purchase.budgetOwner.name}</p></div>
+          <button type="button" className="button ghost" onClick={handleClose} disabled={flow.isBusy}>
+            {flow.signedContract ? 'Zatvori i osvezi vojsku' : 'Zatvori'}
           </button>
         </div>
 
-        <form className="simulation-form" onSubmit={handleSubmit}>
-          <ArmyWeaponMarketPicker
-            draft={draft}
-            groups={groups}
-            unPurchasePolicy={army?.unPurchasePolicy}
-            selectedCategory={selectedCategory}
-            sortKey={sortKey}
-            weapons={filteredAndSortedMarketWeapons}
-            selectedWeaponId={selectedMarketWeaponId}
-            onCategoryChange={setSelectedCategory}
-            onSortChange={setSortKey}
-            onFieldChange={handleFieldChange}
-          />
-
-          <ArmyUnPurchaseLimitNotice
-            policy={army?.unPurchasePolicy}
-            category={selectedCategory}
-            categoryLabel={selectedCategoryLabel}
-            quantity={normalizedQuantity}
-            stateName={army?.stateName ?? ''}
-          />
-
-          <ArmyWeaponPurchaseSummary
-            selectedMarketWeapon={selectedMarketWeapon}
-            selectedStateName={budgetOwner.name}
-            availableBudget={availableBudget}
-            totalPurchaseCost={totalPurchaseCost}
-            remainingBudget={remainingBudget}
-            hasEnoughBudget={hasEnoughBudget}
-            selectedGroup={selectedGroup}
-            holdingDistributionDraft={holdingDistributionDraft}
-            normalizedQuantity={normalizedQuantity}
-            errorMessage={errorMessage}
-            isSaving={isSaving}
-            canSubmit={canSubmit}
-          />
-        </form>
+        {needsAllocation ? (
+          <ArmyContractAllocation variant="modal" simulationId={simulationId} contract={flow.signedContract} groups={groups}
+            defaultGroupId={initialDraft.groupId} onDone={() => onSubmit()} onLater={() => onSubmit()} />
+        ) : flow.negotiation ? (
+          <div className="army-purchase-negotiation-body">
+          {purchase.selectedMarketWeapon ? <section className="army-purchase-negotiated-model" aria-label="Model u pregovorima">
+            <h3>{purchase.selectedMarketWeapon.name}</h3>
+            <ArmyPurchaseWeaponStats weapon={purchase.selectedMarketWeapon} />
+          </section> : null}
+          <NegotiationPanel simulationId={simulationId} armies={simulation?.armies ?? []} negotiation={flow.negotiation}
+            signedContract={flow.signedContract} timeline={offersData.timeline} isBusy={flow.isBusy} error={flow.error}
+            onSign={flow.sign} onCounter={flow.counter} onCancel={flow.cancel} />
+          </div>
+        ) : (
+          <ArmyPurchaseWorkspace purchase={purchase} draft={draft} groups={groups} army={army} terms={terms} onTermsChange={setTerms}
+            timeline={offersData.timeline} selectedCategory={selectedCategory} onCategoryChange={setSelectedCategory}
+            sortKey={sortKey} onSortChange={setSortKey} weapons={visibleOffers} isLoading={isLoadingOffers} loadError={loadError}
+            onRetry={() => setReload((value) => value + 1)} onFieldChange={(key, value) => setDraft((previous) => ({ ...previous, [key]: value }))}
+            isBusy={flow.isBusy} error={flow.error} onSubmit={handleSubmit} />
+        )}
       </section>
     </div>
   );

@@ -1,7 +1,6 @@
 import {
   normalizeArmyPayload,
   normalizeCreateSimulationPayload,
-  normalizeMarketWeaponPayload,
   normalizeSimulationStatePayload,
   normalizeSimulationStateUpdatePayload,
   normalizeStateBudgetTransferPayload
@@ -113,54 +112,6 @@ export async function createSimulationStateBudgetTransfer(simulationId, payload)
   return parseApiResponse(response, 'Doslo je do greske prilikom transfera budzeta izmedju drzava.', {
     missingEndpointHint:
       'Endpoint za transfere budzeta nije dostupan (404). Proveri da li je backend restartovan na najnovijoj verziji.'
-  });
-}
-export async function createSimulationMarketWeapon(simulationId, payload) {
-  const response = await fetch(`${API_BASE_URL}/simulations/${simulationId}/market-weapons`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json'
-    },
-    body: JSON.stringify(normalizeMarketWeaponPayload(payload))
-  });
-
-  return parseApiResponse(response, 'Doslo je do greske prilikom kreiranja naoruzanja.', {
-    missingEndpointHint:
-      'Endpoint za vojni market nije dostupan (404). Proveri da li je backend restartovan na najnovijoj verziji.'
-  });
-}
-export async function withdrawSimulationMarketWeapon(simulationId, marketWeaponId) {
-  const response = await fetch(`${API_BASE_URL}/simulations/${simulationId}/market-weapons/${marketWeaponId}/withdraw`, {
-    method: 'PATCH'
-  });
-
-  return parseApiResponse(response, 'Doslo je do greske prilikom povlacenja naoruzanja sa marketa.', {
-    missingEndpointHint:
-      'Endpoint za povlacenje naoruzanja sa marketa nije dostupan (404). Proveri da li je backend restartovan na najnovijoj verziji.'
-  });
-}
-export async function updateSimulationMarketBot(simulationId, isEnabled) {
-  const response = await fetch(`${API_BASE_URL}/simulations/${simulationId}/market-bot`, {
-    method: 'PATCH',
-    headers: {
-      'Content-Type': 'application/json'
-    },
-    body: JSON.stringify({ isEnabled })
-  });
-
-  return parseApiResponse(response, 'Doslo je do greske prilikom promene stanja AI market bota.', {
-    missingEndpointHint:
-      'Endpoint za AI market bot nije dostupan (404). Proveri da li je backend restartovan na najnovijoj verziji.'
-  });
-}
-export async function refreshSimulationMarketBot(simulationId) {
-  const response = await fetch(`${API_BASE_URL}/simulations/${simulationId}/market-bot/refresh`, {
-    method: 'POST'
-  });
-
-  return parseApiResponse(response, 'Doslo je do greske prilikom rebalansiranja ponude AI market bota.', {
-    missingEndpointHint:
-      'Endpoint za rebalansiranje ponude AI market bota nije dostupan (404). Proveri da li je backend restartovan na najnovijoj verziji.'
   });
 }
 export async function createSimulationArmy(simulationId, payload) {

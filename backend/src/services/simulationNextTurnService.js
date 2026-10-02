@@ -1,4 +1,6 @@
 import { executeSimulationNextTurn, resolveNextTurnTimeline } from '../repositories/simulationTurnRepository.js';
+import { findSimulationById } from '../repositories/simulationRepository.js';
+import { runCompanyBoardMeeting } from './companies/companyBoardService.js';
 import { listNextTurnBattleProposals } from '../repositories/simulationBattleRoundPreviewRepository.js';
 import { conflictError, validationError } from './warErrors.js';
 import { ensureObjectPayload, parsePositiveInteger } from './simulationWarValidation.js';
@@ -97,7 +99,10 @@ async function executeSimulationNextTurnRecord(simulationIdValue, payloadValue) 
     }
   }
 
-  return executeSimulationNextTurn(simulationId, { battleApprovals: battleApprovals ?? new Map() });
+  await executeSimulationNextTurn(simulationId, { battleApprovals: battleApprovals ?? new Map() });
+  // Sjednica uprave AI kompanija posle commit-a obracuna (REQ-SW-165, REQ-SW-169).
+  await runCompanyBoardMeeting(simulationId);
+  return findSimulationById(simulationId);
 }
 
 export { executeSimulationNextTurnRecord, getNextTurnBattlePreviewRecord };

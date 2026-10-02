@@ -1,0 +1,93 @@
+import { requestWarApi } from './simulationWarsApiClient';
+
+// Market ponuda, pregovori i ugovori sa kompanijama (REQ-SW-160..164, REQ-SW-171).
+function toQuery(params) {
+  const entries = Object.entries(params ?? {}).filter(([, value]) => value !== null && value !== undefined && value !== '');
+  return entries.length > 0 ? `?${new URLSearchParams(entries).toString()}` : '';
+}
+
+const base = (simulationId) => `/simulations/${simulationId}`;
+
+function fetchMarketOffers(simulationId, stateId) {
+  return requestWarApi(`${base(simulationId)}/market/offers${toQuery({ stateId })}`, { fallbackMessage: 'Ponude marketa nisu dostupne.' });
+}
+
+function fetchMarketOverview(simulationId) {
+  return requestWarApi(`${base(simulationId)}/market/overview`, { fallbackMessage: 'Pregled trzista nije dostupan.' });
+}
+
+function fetchMarketPolicy(simulationId) {
+  return requestWarApi(`${base(simulationId)}/market/policy`, { fallbackMessage: 'Politika trzista nije dostupna.' });
+}
+
+function updateMarketPolicy(simulationId, payload) {
+  return requestWarApi(`${base(simulationId)}/market/policy`, { method: 'PUT', body: payload, fallbackMessage: 'Politika trzista nije sacuvana.' });
+}
+
+function fetchNegotiations(simulationId, filters) {
+  return requestWarApi(`${base(simulationId)}/negotiations${toQuery(filters)}`, { fallbackMessage: 'Pregovori nisu dostupni.' });
+}
+
+function requestContractOffer(simulationId, payload) {
+  return requestWarApi(`${base(simulationId)}/negotiations`, { method: 'POST', body: payload, fallbackMessage: 'Zahtev za ponudu nije poslat.' });
+}
+
+function counterContractOffer(simulationId, negotiationId, payload) {
+  return requestWarApi(`${base(simulationId)}/negotiations/${negotiationId}/counter`, {
+    method: 'POST', body: payload, fallbackMessage: 'Kontraponuda nije poslata.'
+  });
+}
+
+function signContractOffer(simulationId, negotiationId, payload) {
+  return requestWarApi(`${base(simulationId)}/negotiations/${negotiationId}/sign`, {
+    method: 'POST', body: payload, fallbackMessage: 'Ugovor nije potpisan.'
+  });
+}
+
+function cancelContractNegotiation(simulationId, negotiationId) {
+  return requestWarApi(`${base(simulationId)}/negotiations/${negotiationId}/cancel`, { method: 'POST', fallbackMessage: 'Pregovor nije zatvoren.' });
+}
+
+function fetchContracts(simulationId, filters) {
+  return requestWarApi(`${base(simulationId)}/contracts${toQuery(filters)}`, { fallbackMessage: 'Ugovori nisu dostupni.' });
+}
+
+function prepayContract(simulationId, contractId, payAll = false) {
+  return requestWarApi(`${base(simulationId)}/contracts/${contractId}/prepay`, {
+    method: 'POST', body: { all: payAll }, fallbackMessage: 'Uplata nije izvrsena.'
+  });
+}
+
+function annexContract(simulationId, contractId, shiftTurns) {
+  return requestWarApi(`${base(simulationId)}/contracts/${contractId}/annex`, {
+    method: 'POST', body: { shiftTurns }, fallbackMessage: 'Aneks nije potpisan.'
+  });
+}
+
+function cancelContract(simulationId, contractId) {
+  return requestWarApi(`${base(simulationId)}/contracts/${contractId}/cancel`, { method: 'POST', fallbackMessage: 'Ugovor nije otkazan.' });
+}
+
+// Raspored potpisanog ugovora u jedinicu ili holding (REQ-SW-205).
+function allocateContract(simulationId, contractId, payload) {
+  return requestWarApi(`${base(simulationId)}/contracts/${contractId}/allocation`, {
+    method: 'POST', body: payload, fallbackMessage: 'Raspored naoruzanja nije sacuvan.'
+  });
+}
+
+export {
+  allocateContract,
+  annexContract,
+  cancelContract,
+  cancelContractNegotiation,
+  counterContractOffer,
+  fetchContracts,
+  fetchMarketOffers,
+  fetchMarketOverview,
+  fetchMarketPolicy,
+  fetchNegotiations,
+  prepayContract,
+  requestContractOffer,
+  signContractOffer,
+  updateMarketPolicy
+};

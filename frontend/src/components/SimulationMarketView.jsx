@@ -1,123 +1,64 @@
-import MarketWeaponModal from './MarketWeaponModal';
+import EconomyTabs from './EconomyTabs';
 import PageHero from './PageHero';
-import SimulationMarketBotPanel from './SimulationMarketBotPanel';
-import SimulationMarketTable from './SimulationMarketTable';
-import SimulationMarketWithdrawnTable from './SimulationMarketWithdrawnTable';
 import SimulationSidebar from './SimulationSidebar';
-import { createEmptyMarketWeaponDraft, marketWeaponCategoryOptions } from '../utils/simulationMarketUi';
+import ContractRequestModal from './procurement/ContractRequestModal';
+import MarketArchiveTab from './procurement/MarketArchiveTab';
+import MarketBuyerBar from './procurement/MarketBuyerBar';
+import MarketNegotiationsTab from './procurement/MarketNegotiationsTab';
+import MarketOffersTab from './procurement/MarketOffersTab';
+import MarketOverviewTab from './procurement/MarketOverviewTab';
+import MarketStatisticsTab from './procurement/MarketStatisticsTab';
 
+// Market ugovora: svaka kupovina je ugovor sa jednom kompanijom, i kada je roba na stanju (REQ-SW-160..162, REQ-SW-171).
 function SimulationMarketView({
-  simulation,
-  simulationId,
-  weapons,
-  withdrawnWeapons,
-  totalWeaponCount,
-  totalWithdrawnCount,
-  searchTerm,
-  categoryFilter,
-  sortConfig,
-  isCreateModalOpen,
-  isSaving,
-  modalError,
-  withdrawingWeaponId,
-  withdrawError,
-  withdrawMessage,
-  isUpdatingMarketBot,
-  isRefreshingMarketBot,
-  marketBotError,
-  marketBotMessage,
-  onSearchChange,
-  onCategoryFilterChange,
-  onSortChange,
-  onOpenCreate,
-  onCloseCreate,
-  onCreateSubmit,
-  onMarketBotToggle,
-  onMarketBotRefresh,
-  onWithdraw
+  simulationId, simulation, market, buyerStateId, activeTab: requestedTab, modal,
+  onBuyerChange, onTabChange, onRequestOffer, onOpenNegotiation, onCloseModal, onChanged
 }) {
+  const { offersData, negotiations, overview } = market;
+  const timeline = offersData.timeline;
+  const openNegotiations = negotiations.filter((negotiation) => negotiation.status === 'offered').length;
+  const tabs = [
+    { key: 'offers', label: 'Ponude', count: offersData.offers.length },
+    { key: 'negotiations', label: 'Pregovori', count: openNegotiations },
+    { key: 'overview', label: 'Pregled trzista' },
+    { key: 'statistics', label: 'Statistika' },
+    { key: 'archive', label: 'Arhiva' }
+  ];
+  // Ugovori su na stranici vojske (REQ-SW-180); stari ?tab=contracts otvara Ponude.
+  const activeTab = tabs.some((tab) => tab.key === requestedTab) ? requestedTab : 'offers';
+
   return (
     <div className="simulation-home-layout">
       <SimulationSidebar mode="simulation" simulationId={simulationId} activeItem="market" />
 
       <div className="simulation-main-content">
         <PageHero
-          title={`${simulation.name} - Vojni market`}
-          description="Katalog aktivnog i povucenog naoruzanja sa in-game datumima (mesec/godina)."
-          titleAction={
-            <button type="button" className="button primary" onClick={onOpenCreate}>
-              Kreiraj naoruzanje
-            </button>
-          }
+          title={`${simulation?.name ?? 'Simulacija'} - Vojni market`}
+          description="Ponude sedam AI kompanija. Svaka kupovina ide preko ugovora sa jednom kompanijom: roba sa stanja ili iz proizvodnje, uz pregovor o ceni, avansu i rokovima."
         />
 
-        <SimulationMarketBotPanel
-          marketBot={simulation.marketBot}
-          isUpdating={isUpdatingMarketBot}
-          isRefreshing={isRefreshingMarketBot}
-          errorMessage={marketBotError}
-          successMessage={marketBotMessage}
-          onToggle={onMarketBotToggle}
-          onRefresh={onMarketBotRefresh}
-        />
+        <MarketBuyerBar buyers={offersData.buyers} buyerStateId={buyerStateId} buyer={offersData.buyer} onBuyerChange={onBuyerChange} />
+        {market.error ? <p className="form-message error">{market.error}</p> : null}
+        <EconomyTabs tabs={tabs} activeKey={activeTab} onChange={onTabChange} />
 
-        <section className="panel-card market-overview-card">
-          <div className="market-toolbar">
-            <label className="market-search-label">
-              Pretraga kataloga
-              <input
-                type="search"
-                value={searchTerm}
-                onChange={(event) => onSearchChange(event.target.value)}
-                placeholder="Pretrazi po nazivu ili kategoriji"
-              />
-            </label>
-            <label className="market-filter-label">
-              Kategorija
-              <select value={categoryFilter} onChange={(event) => onCategoryFilterChange(event.target.value)}>
-                <option value="all">Sve kategorije</option>
-                {marketWeaponCategoryOptions.map((categoryOption) => (
-                  <option key={categoryOption.value} value={categoryOption.value}>
-                    {categoryOption.label}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <p className="muted-text market-result-count">
-              Prikazano: {weapons.length} / {totalWeaponCount}
-            </p>
-          </div>
-
-          {withdrawError ? <p className="form-message error">{withdrawError}</p> : null}
-          {withdrawMessage ? <p className="form-message success">{withdrawMessage}</p> : null}
-
-          <SimulationMarketTable
-            weapons={weapons}
-            sortConfig={sortConfig}
-            onSortChange={onSortChange}
-            onWithdraw={onWithdraw}
-            withdrawingWeaponId={withdrawingWeaponId}
-          />
-        </section>
-
-        <section className="panel-card market-history-card">
-          <div className="market-history-header">
-            <h2>Istorija povucenog naoruzanja</h2>
-            <p className="muted-text">Ukupno povuceno: {totalWithdrawnCount}</p>
-          </div>
-
-          <SimulationMarketWithdrawnTable weapons={withdrawnWeapons} />
-        </section>
+        {activeTab === 'offers' ? (
+          <MarketOffersTab offers={offersData.offers} companies={offersData.companies} canRequest={Boolean(buyerStateId)} onRequest={onRequestOffer} />
+        ) : null}
+        {activeTab === 'negotiations' ? <MarketNegotiationsTab negotiations={negotiations} timeline={timeline} onOpen={onOpenNegotiation} /> : null}
+        {activeTab === 'overview' ? <MarketOverviewTab overview={overview} /> : null}
+        {activeTab === 'statistics' ? <MarketStatisticsTab simulationId={simulationId} /> : null}
+        {activeTab === 'archive' ? <MarketArchiveTab archived={overview?.archived ?? []} legacyWeapons={simulation?.withdrawnMarketWeapons ?? []} /> : null}
       </div>
 
-      <MarketWeaponModal
+      <ContractRequestModal
         simulationId={simulationId}
-        isOpen={isCreateModalOpen}
-        initialDraft={createEmptyMarketWeaponDraft()}
-        isSaving={isSaving}
-        errorMessage={modalError}
-        onClose={onCloseCreate}
-        onSubmit={onCreateSubmit}
+        offer={modal.offer}
+        existingNegotiation={modal.negotiation}
+        buyerStateId={buyerStateId || modal.negotiation?.stateId}
+        armies={simulation?.armies ?? []}
+        timeline={timeline}
+        onClose={onCloseModal}
+        onChanged={onChanged}
       />
     </div>
   );

@@ -1,16 +1,16 @@
-function describeWarMandateDraft(draft, mandateWarOptions) {
-  const war = (mandateWarOptions ?? []).find((option) => Number(option.warId) === Number(draft.warMandateWarId));
+function describeWarMandateDraft(mandate, mandateWarOptions) {
+  const war = (mandateWarOptions ?? []).find((option) => Number(option.warId) === Number(mandate.warId));
 
-  if (!war || !draft.warMandateSide) {
-    return 'Izaberi rat i stranu koju UN vojske podrzavaju ako predlog bude usvojen.';
+  if (!war || !mandate.side) {
+    return 'Mandat UN vojske: izaberi rat i stranu.';
   }
 
-  const sideName = draft.warMandateSide === 'A' ? war.sideAName : war.sideBName;
+  const sideName = mandate.side === 'A' ? war.sideAName : war.sideBName;
   const replaced = war.activeMandate
     ? ` Dosadasnji mandat (rezolucija #${war.activeMandate.resolutionNumber}) prestaje da vazi.`
     : '';
 
-  return `Usvajanjem UN vojske dobijaju dozvolu da ucestvuju u ratu "${war.warName}" na strani ${draft.warMandateSide} (${sideName}), dok je rat aktivan ili dok mandat ne bude ukinut.${replaced}`;
+  return `Mandat UN vojskama: rat "${war.warName}", strana ${mandate.side} (${sideName}), dok je rat aktivan.${replaced}`;
 }
 
 function describeWarMandate(warMandate) {

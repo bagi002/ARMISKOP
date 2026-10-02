@@ -5,8 +5,8 @@ import { openMigrationDatabase } from '../scripts/weaponHealthMigration/sqliteMi
 import {
   all, run, createSimulation, createState, createArmyWithUnit
 } from './warBattleTestHarness.js';
-import { createSimulationMarketWeaponRecord, previewMarketWeaponPrice } from '../src/services/simulationMarketService.js';
-import { createSimulationArmyWeaponStack } from '../src/repositories/simulationArmyStructureWeaponPurchaseRepository.js';
+import { previewMarketWeaponPrice } from '../src/services/simulationMarketService.js';
+import { resolveStackMergeSignature, upsertWeaponStackInGroup } from '../src/repositories/simulationArmyStructureWriteHelpers.js';
 import { modernizeSimulationArmyWeaponStack } from '../src/repositories/simulationArmyStructureWeaponModernizationRepository.js';
 import { applyTurnDegradationMutations } from '../src/repositories/simulationTurnDegradationRepository.js';
 import { resolveModernizationQuote, resolveWeaponPrice } from '../src/models/weaponPricingPolicy.js';
@@ -20,17 +20,25 @@ async function setup() {
   const simulationId = await createSimulation('Pricing');
   const stateId = await createState(simulationId, 'State', 1000);
   const army = await createArmyWithUnit(simulationId, stateId, 'Army', 'Unit', []);
-  await createSimulationMarketWeaponRecord(simulationId, { ...input, price: 1 });
+  await run(
+    `INSERT INTO simulation_market_weapons (simulation_id, name, category, attack, defense, health, price, listed_year, listed_month)
+     VALUES (?, ?, ?, ?, ?, ?, 1, 1950, 1);`,
+    [simulationId, input.name, input.category, input.attack, input.defense, input.health]
+  );
   const [weapon] = await all('SELECT * FROM simulation_market_weapons WHERE simulation_id = ?;', [simulationId]);
   return { simulationId, stateId, ...army, weapon };
 }
 
-test('manual creation ignores supplied price; preview contains only price; purchase and partial modernization charge derived value', async () => {
+test('derived price ignores supplied price; preview contains only price; delivered stack and partial modernization use derived value', async () => {
   const { simulationId, stateId, armyId, groupId, weapon } = await setup();
   assert.deepEqual(previewMarketWeaponPrice(input), { price: 24000 });
   assert.equal(weapon.price, 24000);
   assert.throws(() => previewMarketWeaponPrice({ ...input, attack: 0 }));
-  await createSimulationArmyWeaponStack(simulationId, armyId, { groupId, marketWeaponId: weapon.id, quantity: 3, modernizationLevel: 0 });
+  // Isporuka iz ugovora upisuje stack istim pomocnim servisom (REQ-SW-164); direktna kupovina je uklonjena.
+  await upsertWeaponStackInGroup(simulationId, armyId, groupId, resolveStackMergeSignature({
+    market_weapon_id: weapon.id, name: weapon.name, category: weapon.category, attack: 80, defense: 90, health: 140, price: 1,
+    base_attack: 80, base_defense: 90, base_health: 140, purchase_year: 1950, purchase_month: 1, refit_months: 0, modernization_level: 0
+  }), 3);
   let [stack] = await all('SELECT * FROM simulation_army_weapon_stacks WHERE army_id = ?;', [armyId]);
   assert.equal(stack.base_attack, 80);
   assert.deepEqual([stack.purchase_year, stack.purchase_month, stack.refit_months], [1950, 1, 0]);
@@ -47,7 +55,7 @@ test('manual creation ignores supplied price; preview contains only price; purch
   close(rows[1].base_attack, 96);
   assert.equal(rows[1].price, quote.afterPrice, 'na tekucem datumu stack je nov, pa je stanje 100%');
   const [state] = await all('SELECT starting_budget FROM simulation_states WHERE id = ?;', [stateId]);
-  close(state.starting_budget, 1000000 - 72000 - 2 * quote.unitCost);
+  close(state.starting_budget, 1000000 - 2 * quote.unitCost);
   for (const row of army.weaponStacks) {
     const baseQuote = resolveModernizationQuote({ category: row.category, attack: row.baseAttack, defense: row.baseDefense, health: row.baseHealth });
     close(row.modernizationUnitCost, row.modernizationLevel < 3 ? baseQuote.unitCost : 0);

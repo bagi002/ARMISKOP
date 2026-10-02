@@ -9,7 +9,6 @@ import {
   normalizeStateRow
 } from '../models/simulationModel.js';
 import { getSimulationUnSnapshot } from './simulationUnReadRepository.js';
-import { getSimulationMarketBotSnapshot } from './simulationMarketBotRepository.js';
 import { listSimulationMarketWeaponSnapshots } from './simulationMarketReadRepository.js';
 import { listSimulationStateBudgetTransferRows } from './simulationStateBudgetTransferReadRepository.js';
 import { loadStateEconomySnapshots } from './simulationStateIncomeRepository.js';
@@ -106,7 +105,6 @@ async function getSimulationById(simulationId) {
   const states = enrichStatesWithConfederations(statesWithArmyStats, membershipRows)
     .map((state) => ({ ...state, ...(economyByState.get(Number(state.id)) ?? EMPTY_STATE_ECONOMY) }));
   const unOrganization = await getSimulationUnSnapshot(simulationId);
-  const marketBot = await getSimulationMarketBotSnapshot(simulationId);
   const [mapRow] = await all('SELECT 1 AS present FROM simulation_maps WHERE simulation_id = ?;', [simulationId]);
 
   return {
@@ -117,8 +115,7 @@ async function getSimulationById(simulationId) {
       armies,
       stateBudgetTransfers,
       withdrawnMarketWeapons,
-      unOrganization,
-      marketBot
+      unOrganization
     ),
     hasMap: Boolean(mapRow)
   };

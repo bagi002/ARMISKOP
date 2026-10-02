@@ -61,11 +61,6 @@ const marketWeaponCategoryByValue = Object.fromEntries(
   marketWeaponCategoryOptions.map((category) => [category.value, category])
 );
 
-const initialMarketSortConfig = {
-  key: 'listedAt',
-  direction: 'desc'
-};
-
 function createEmptyMarketWeaponDraft() {
   return {
     name: '',
@@ -130,7 +125,6 @@ function validateMarketWeaponDraft(draft) {
 
 export {
   createEmptyMarketWeaponDraft,
-  initialMarketSortConfig,
   marketWeaponCategoryByValue,
   marketWeaponCategoryOptions,
   resolvePricePerPoint,

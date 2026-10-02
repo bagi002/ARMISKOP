@@ -15,6 +15,7 @@ const simulationMenuItems = [
   { key: 'armies', label: 'Vojske', implemented: true, routeSuffix: '/armies' },
   { key: 'wars', label: 'Ratovi i bitke', implemented: true, routeSuffix: '/wars' },
   { key: 'market', label: 'Vojni market', implemented: true, routeSuffix: '/market' },
+  { key: 'companies', label: 'Kompanije', implemented: true, routeSuffix: '/companies' },
   { key: 'un', label: 'UN', implemented: true, routeSuffix: '/un' },
   { key: 'statistics', label: 'Statistika', implemented: true, routeSuffix: '/statistics' },
   { key: 'alliances', label: 'Savezi', implemented: false }

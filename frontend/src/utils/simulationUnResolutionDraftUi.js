@@ -1,8 +1,22 @@
-import { createEmptyMeasureDraft, isUnMeasureType } from './simulationUnMeasureUi';
+import { createEmptyMeasureDraft } from './simulationUnMeasureUi';
+
+// Nacrt rezolucije (REQ-SW-203): vrsta govori samo o odnosu prema ranijim rezolucijama,
+// a pravila, mere i mandat UN vojske su odredbe iste rezolucije.
+const unResolutionKindOptions = [
+  { value: 'new', label: 'Nova rezolucija', hint: 'Uvodi odredbe; ne dira postojece rezolucije.' },
+  { value: 'amendment', label: 'Izmena postojecih', hint: 'Izabrane rezolucije prestaju da vaze, a od usvajanja vaze samo odredbe ove rezolucije.' },
+  { value: 'repeal', label: 'Ukidanje', hint: 'Izabrane rezolucije prestaju da vaze; ukidanje nema odredbi.' }
+];
+
+// Cilj pravila (REQ-SW-204): sve clanice ili izabrane clanice; sankcije nemaju cilj.
+function createEmptyRuleTarget() {
+  return { scope: 'global', stateIds: [] };
+}
 
 function createEmptyClauseState() {
   return {
     enabled: [],
+    targets: {},
     values: {
       market_embargo: true,
       category_embargo: [],
@@ -20,14 +34,10 @@ function createDefaultResolutionDraft() {
     title: '',
     description: '',
     proposerStateId: '',
-    resolutionType: 'policy',
-    repealsResolutionId: '',
-    replacesResolutionId: '',
-    targetScope: 'global',
-    targetStateId: '',
-    warMandateWarId: '',
-    warMandateSide: '',
-    measure: createEmptyMeasureDraft(),
+    resolutionKind: 'new',
+    supersedesResolutionIds: [],
+    measures: [],
+    warMandate: { enabled: false, warId: '', side: '' },
     clauses: {
       restriction: createEmptyClauseState(),
       limit: createEmptyClauseState(),
@@ -36,30 +46,71 @@ function createDefaultResolutionDraft() {
   };
 }
 
-function setResolutionType(draft, resolutionType) {
-  const cleared = { ...draft, resolutionType, repealsResolutionId: '', replacesResolutionId: '' };
-
-  if (resolutionType === 'repeal') {
-    return { ...cleared, repealsResolutionId: draft.repealsResolutionId, targetScope: 'global', targetStateId: '' };
-  }
-
-  if (resolutionType === 'war_mandate') {
-    return { ...cleared, targetScope: 'global', targetStateId: '' };
-  }
-
-  if (isUnMeasureType(resolutionType)) {
-    return { ...cleared, targetScope: 'global', targetStateId: '', measure: { ...draft.measure, warSide: '' } };
-  }
-
-  if (resolutionType === 'replacement') {
-    return { ...cleared, replacesResolutionId: draft.replacesResolutionId };
-  }
-
-  return { ...cleared, resolutionType: 'policy' };
+function setResolutionKind(draft, resolutionKind) {
+  return { ...draft, resolutionKind, supersedesResolutionIds: resolutionKind === 'new' ? [] : draft.supersedesResolutionIds };
 }
 
-function isRuleFreeResolutionType(resolutionType) {
-  return resolutionType === 'repeal' || resolutionType === 'war_mandate' || isUnMeasureType(resolutionType);
+function toggleSupersededResolution(draft, resolutionId) {
+  const key = String(resolutionId);
+  const ids = draft.supersedesResolutionIds.includes(key)
+    ? draft.supersedesResolutionIds.filter((id) => id !== key)
+    : [...draft.supersedesResolutionIds, key];
+  return { ...draft, supersedesResolutionIds: ids };
 }
 
-export { createDefaultResolutionDraft, isRuleFreeResolutionType, setResolutionType };
+let measureKeySequence = 0;
+
+function addResolutionMeasure(draft, measureType) {
+  measureKeySequence += 1;
+  return { ...draft, measures: [...draft.measures, { ...createEmptyMeasureDraft(), measureType, key: `m${measureKeySequence}` }] };
+}
+
+function updateResolutionMeasure(draft, key, patch) {
+  return { ...draft, measures: draft.measures.map((measure) => (measure.key === key ? { ...measure, ...patch } : measure)) };
+}
+
+function removeResolutionMeasure(draft, key) {
+  return { ...draft, measures: draft.measures.filter((measure) => measure.key !== key) };
+}
+
+function setWarMandateDraft(draft, patch) {
+  return { ...draft, warMandate: { ...draft.warMandate, ...patch } };
+}
+
+function hasProvisions(draft) {
+  return draft.resolutionKind !== 'repeal';
+}
+
+function resolveRuleTarget(draft, kind, ruleType) {
+  return draft.clauses[kind].targets?.[ruleType] ?? createEmptyRuleTarget();
+}
+
+function setRuleTarget(draft, kind, ruleType, patch) {
+  const clauseState = draft.clauses[kind];
+  const target = { ...resolveRuleTarget(draft, kind, ruleType), ...patch };
+  return {
+    ...draft,
+    clauses: { ...draft.clauses, [kind]: { ...clauseState, targets: { ...clauseState.targets, [ruleType]: target } } }
+  };
+}
+
+function countDraftProvisions(draft) {
+  if (!hasProvisions(draft)) return 0;
+  const ruleCount = Object.values(draft.clauses).reduce((sum, clauseState) => sum + clauseState.enabled.length, 0);
+  return ruleCount + draft.measures.length + (draft.warMandate.enabled ? 1 : 0);
+}
+
+export {
+  addResolutionMeasure,
+  countDraftProvisions,
+  createDefaultResolutionDraft,
+  resolveRuleTarget,
+  setRuleTarget,
+  hasProvisions,
+  removeResolutionMeasure,
+  setResolutionKind,
+  setWarMandateDraft,
+  toggleSupersededResolution,
+  unResolutionKindOptions,
+  updateResolutionMeasure
+};

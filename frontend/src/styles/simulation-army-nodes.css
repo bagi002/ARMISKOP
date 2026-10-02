@@ -160,6 +160,22 @@
 .armyv3-node-categories strong {
   font-size: 0.74rem;
   line-height: 1.2;
+  white-space: nowrap;
+}
+
+.armyv3-node-categories strong small {
+  color: var(--text-secondary);
+  font-size: 0.62rem;
+  font-weight: 500;
+}
+
+.armyv3-node-category.has-planned {
+  border-color: rgba(214, 178, 92, 0.65);
+}
+
+.armyv3-node-category.has-planned strong small {
+  color: #e2c27a;
+  font-weight: 700;
 }
 
 .armyv3-node-toggle {

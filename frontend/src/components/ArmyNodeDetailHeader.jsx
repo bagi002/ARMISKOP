@@ -62,7 +62,7 @@ function ArmyNodeDetailHeader({
 
         <div className="armyv3-detail-actions">
           <button type="button" className="button primary" onClick={() => onBuyWeapon(selectedNode)}>
-            {selectedNode.isArmyRoot ? 'Kupi naoruzanje' : `Kupi u: ${selectedNodeName}`}
+            {selectedNode.isArmyRoot ? 'Naruci naoruzanje' : `Naruci za: ${selectedNodeName}`}
           </button>
           {selectedNode.isArmyRoot ? null : (
             <>

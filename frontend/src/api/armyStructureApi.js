@@ -34,23 +34,6 @@ function normalizeUpdateGroupPayload(payload) {
   };
 }
 
-function normalizeWeaponStackPayload(payload) {
-  const holdingDistribution = Array.isArray(payload.holdingDistribution)
-    ? payload.holdingDistribution.map((item) => ({
-        groupId: Number(item.groupId),
-        quantity: Number(item.quantity)
-      }))
-    : undefined;
-
-  return {
-    groupId: payload.groupId ? Number(payload.groupId) : null,
-    quantity: Number(payload.quantity),
-    modernizationLevel: Number(payload.modernizationLevel ?? 0),
-    marketWeaponId: Number(payload.marketWeaponId),
-    ...(holdingDistribution ? { holdingDistribution } : {})
-  };
-}
-
 function normalizeGroupConversionPayload(payload) {
   if (payload.targetType !== 'holding') {
     return { targetType: 'unit' };
@@ -112,18 +95,6 @@ export async function deleteSimulationArmyGroup(simulationId, armyId, groupId) {
   });
 
   return parseApiResponse(response, 'Doslo je do greske prilikom brisanja grupe.');
-}
-
-export async function createSimulationArmyWeaponStack(simulationId, armyId, payload) {
-  const response = await fetch(`${API_BASE_URL}/simulations/${simulationId}/armies/${armyId}/weapon-stacks`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json'
-    },
-    body: JSON.stringify(normalizeWeaponStackPayload(payload))
-  });
-
-  return parseApiResponse(response, 'Doslo je do greske prilikom kupovine naoruzanja.');
 }
 
 export async function transferSimulationArmyWeaponStack(simulationId, armyId, stackId, payload) {

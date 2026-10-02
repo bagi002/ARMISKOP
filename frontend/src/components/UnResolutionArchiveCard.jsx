@@ -4,11 +4,11 @@ import {
   resolveUnResolutionStatusLabel,
   resolveUnResolutionStatusTone
 } from '../utils/simulationUnUi';
-import { resolveArchiveGroup, resolveResolutionTypeLabel } from '../utils/unResolutionArchiveUi';
+import { listResolutionTags, resolveArchiveGroup, resolveResolutionTypeLabel } from '../utils/unResolutionArchiveUi';
 
 function resolveDecisionDate(resolution) {
   if (resolution.isRevoked) {
-    const label = resolution.revokedByResolutionType === 'replacement' ? 'Zamenjena' : 'Van snage od';
+    const label = resolution.revokedByResolutionKind === 'amendment' ? 'Izmenjena' : 'Van snage od';
     return `${label}: ${formatUnInGameDate(resolution.revokedYear, resolution.revokedMonth)}`;
   }
 
@@ -17,16 +17,12 @@ function resolveDecisionDate(resolution) {
 
 function resolveLinkLabel(resolution) {
   if (resolution.revokedByResolutionNumber) {
-    const verb = resolution.revokedByResolutionType === 'replacement' ? 'zamenjena rezolucijom' : 'ukinuta rezolucijom';
+    const verb = resolution.revokedByResolutionKind === 'amendment' ? 'izmenjena rezolucijom' : 'ukinuta rezolucijom';
     return `${verb} #${resolution.revokedByResolutionNumber}`;
   }
-  if (resolution.replacesResolutionNumber) {
-    return `menja #${resolution.replacesResolutionNumber}`;
-  }
-  if (resolution.repealsResolutionNumber) {
-    return `ukida #${resolution.repealsResolutionNumber}`;
-  }
-  return null;
+  const targets = (resolution.supersedes ?? []).map((target) => `#${target.resolutionNumber}`).join(', ');
+  if (!targets) return null;
+  return `${resolution.resolutionKind === 'repeal' ? 'ukida' : 'menja'} ${targets}`;
 }
 
 function UnResolutionArchiveCard({ resolution }) {
@@ -41,7 +37,9 @@ function UnResolutionArchiveCard({ resolution }) {
         <span className="un-disclosure-title">
           <span className="un-archive-card-tags">
             <span className="un-archive-number">#{resolution.resolutionNumber}</span>
-            <span className="un-tag">{resolveResolutionTypeLabel(resolution.resolutionType)}</span>
+            {listResolutionTags(resolution).map((tag) => (
+              <span key={tag} className="un-tag">{resolveResolutionTypeLabel(tag)}</span>
+            ))}
             {linkLabel ? <span className="un-archive-link">{linkLabel}</span> : null}
           </span>
           <strong>{resolution.title}</strong>

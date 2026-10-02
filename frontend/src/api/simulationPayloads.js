@@ -93,20 +93,9 @@ function normalizeStateBudgetTransferPayload(transferDraft) {
   };
 }
 
-function normalizeMarketWeaponPayload(weaponDraft) {
-  return {
-    name: weaponDraft.name?.trim(),
-    category: weaponDraft.category,
-    attack: Number(weaponDraft.attack),
-    defense: Number(weaponDraft.defense),
-    health: Number(weaponDraft.health)
-  };
-}
-
 export {
   normalizeArmyPayload,
   normalizeCreateSimulationPayload,
-  normalizeMarketWeaponPayload,
   normalizeSimulationStatePayload,
   normalizeSimulationStateUpdatePayload,
   normalizeStateBudgetTransferPayload

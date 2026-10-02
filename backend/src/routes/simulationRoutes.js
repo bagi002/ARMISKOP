@@ -8,7 +8,6 @@ import {
 import { executeNextTurn, getNextTurnBattlePreview } from '../controllers/simulationNextTurnController.js';
 import {
   createArmy,
-  createArmyWeaponStack,
   deleteArmy,
   getArmy,
   modernizeArmyWeaponStack,
@@ -27,13 +26,9 @@ import {
   transferArmyWeaponStacksToArmy,
   transferArmyWeaponStackToArmy
 } from '../controllers/simulationArmyCrossTransferController.js';
-import {
-  createMarketWeapon,
-  previewMarketPrice,
-  refreshMarketBot,
-  updateMarketBot,
-  withdrawMarketWeapon
-} from '../controllers/simulationMarketController.js';
+import { previewMarketPrice } from '../controllers/simulationMarketController.js';
+import companyRoutes from './companyRoutes.js';
+import procurementRoutes from './procurementRoutes.js';
 import { listWeaponModernizationPresets } from '../controllers/simulationWeaponModernizationPresetController.js';
 import { createStateBudgetTransfer } from '../controllers/simulationStateBudgetTransferController.js';
 import { createState, deleteState, updateState } from '../controllers/simulationStateController.js';
@@ -53,7 +48,7 @@ import {
   setCityAsCapital,
   setStateCapital
 } from '../controllers/simulationEconomyController.js';
-import { getSimulationStatistics } from '../controllers/simulationStatisticsController.js';
+import { getIndustryStatistics, getSimulationStatistics } from '../controllers/simulationStatisticsController.js';
 import {
   closeUnMembershipRequestController,
   closeUnResolutionController,
@@ -101,6 +96,7 @@ simulationRoutes.patch('/:simulationId/cities/:cityId/factories/:factoryId', ren
 simulationRoutes.post('/:simulationId/cities/:cityId/factories/:factoryId/invest', investInFactory);
 simulationRoutes.get('/:simulationId/factories', getSimulationFactories);
 simulationRoutes.get('/:simulationId/statistics', getSimulationStatistics);
+simulationRoutes.get('/:simulationId/statistics/industry', getIndustryStatistics);
 simulationRoutes.get('/:simulationId/states/:stateId/economy', getSimulationStateEconomy);
 simulationRoutes.post('/:simulationId/states/:stateId/capital', setStateCapital);
 simulationRoutes.post('/:simulationId/states/:stateId/infrastructure', investInStateInfrastructure);
@@ -117,7 +113,6 @@ simulationRoutes.patch('/:simulationId/armies/:armyId/groups/:groupId', updateAr
 simulationRoutes.post('/:simulationId/armies/:armyId/groups/:groupId/convert', convertArmyGroupType);
 simulationRoutes.post('/:simulationId/armies/:armyId/groups/:groupId/transfer-to-army', transferArmyGroupToArmy);
 simulationRoutes.delete('/:simulationId/armies/:armyId/groups/:groupId', deleteArmyGroup);
-simulationRoutes.post('/:simulationId/armies/:armyId/weapon-stacks', createArmyWeaponStack);
 simulationRoutes.post('/:simulationId/armies/:armyId/weapon-stacks/:stackId/modernize', modernizeArmyWeaponStack);
 simulationRoutes.post('/:simulationId/armies/:armyId/weapon-stacks/:stackId/transfer', transferArmyWeaponStack);
 simulationRoutes.post(
@@ -132,10 +127,8 @@ simulationRoutes.post('/:simulationId/armies/:armyId/weapon-stacks/:stackId/reti
 simulationRoutes.post('/:simulationId/armies/:armyId/weapon-stacks/:stackId/sell', sellArmyWeaponStack);
 simulationRoutes.get('/:simulationId/weapon-modernization-presets', listWeaponModernizationPresets);
 simulationRoutes.post('/:simulationId/market-weapons/price-preview', previewMarketPrice);
-simulationRoutes.post('/:simulationId/market-weapons', createMarketWeapon);
-simulationRoutes.patch('/:simulationId/market-weapons/:marketWeaponId/withdraw', withdrawMarketWeapon);
-simulationRoutes.patch('/:simulationId/market-bot', updateMarketBot);
-simulationRoutes.post('/:simulationId/market-bot/refresh', refreshMarketBot);
+simulationRoutes.use('/:simulationId/companies', companyRoutes);
+simulationRoutes.use('/:simulationId', procurementRoutes);
 simulationRoutes.get('/:simulationId/wars', listWars);
 simulationRoutes.post('/:simulationId/wars', createWar);
 simulationRoutes.get('/:simulationId/wars/:warId', getWarDetail);
