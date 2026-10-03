@@ -2,13 +2,14 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { formatRoundedCurrency } from '../utils/displayNumber';
 
+// UN vojske (REQ-SW-208): kartice vojski sa poenima i brzim ulazom u detalj; forma nove vojske na zahtev.
 function UnArmiesPanel({ simulationId, unArmies, treasuryBudget, isBusy, onCreateArmy }) {
   const [armyName, setArmyName] = useState('');
   const [isCreateFormOpen, setIsCreateFormOpen] = useState(false);
+  const totalPoints = unArmies.reduce((total, army) => total + Number(army.points ?? 0), 0);
 
   const handleSubmit = async () => {
     const isSuccess = await onCreateArmy({ name: armyName });
-
     if (isSuccess) {
       setArmyName('');
       setIsCreateFormOpen(false);
@@ -16,20 +17,16 @@ function UnArmiesPanel({ simulationId, unArmies, treasuryBudget, isBusy, onCreat
   };
 
   return (
-    <section className="un-block">
-      <header className="un-block-head un-block-head-actions">
+    <section className="un-card">
+      <header className="un-card-head">
         <div>
           <h3>UN vojske</h3>
           <p className="muted-text">
-            Naoruzanje se placa iz trezora, koji trenutno iznosi {formatRoundedCurrency(treasuryBudget ?? 0)}.
+            Naoruzanje se placa iz trezora ({formatRoundedCurrency(treasuryBudget ?? 0)}) · ukupno {Math.round(totalPoints).toLocaleString('sr-RS')} poena
           </p>
         </div>
-        <button
-          type="button"
-          className="button primary"
-          aria-expanded={isCreateFormOpen}
-          onClick={() => setIsCreateFormOpen((isOpen) => !isOpen)}
-        >
+        <button type="button" className="button primary" aria-expanded={isCreateFormOpen}
+          onClick={() => setIsCreateFormOpen((isOpen) => !isOpen)}>
           {isCreateFormOpen ? 'Zatvori formu' : 'Nova UN vojska'}
         </button>
       </header>
@@ -39,19 +36,9 @@ function UnArmiesPanel({ simulationId, unArmies, treasuryBudget, isBusy, onCreat
           <div className="un-inline-form">
             <label>
               Naziv vojske
-              <input
-                type="text"
-                value={armyName}
-                onChange={(event) => setArmyName(event.target.value)}
-                placeholder="UN Rapid Response"
-              />
+              <input type="text" value={armyName} placeholder="UN Rapid Response" onChange={(event) => setArmyName(event.target.value)} />
             </label>
-            <button
-              type="button"
-              className="button primary"
-              disabled={isBusy || !armyName.trim()}
-              onClick={handleSubmit}
-            >
+            <button type="button" className="button primary" disabled={isBusy || !armyName.trim()} onClick={handleSubmit}>
               Kreiraj vojsku
             </button>
           </div>
@@ -59,21 +46,23 @@ function UnArmiesPanel({ simulationId, unArmies, treasuryBudget, isBusy, onCreat
       ) : null}
 
       {unArmies.length > 0 ? (
-        <ul className="un-simple-list">
+        <div className="un-army-grid">
           {unArmies.map((army) => (
-            <li key={army.id}>
+            <article key={army.id} className="un-army-card">
+              <span className="un-army-emblem" aria-hidden="true">UN</span>
               <div>
                 <strong>{army.name}</strong>
-                <span className="muted-text">Poeni: {Math.round(Number(army.points ?? 0)).toLocaleString('sr-RS')}</span>
+                <small>{Math.round(Number(army.points ?? 0)).toLocaleString('sr-RS')} poena</small>
               </div>
-              <Link to={`/simulations/${simulationId}/armies/${army.id}`} className="button ghost">
-                Otvori
-              </Link>
-            </li>
+              <Link to={`/simulations/${simulationId}/armies/${army.id}`} className="button ghost">Otvori</Link>
+            </article>
           ))}
-        </ul>
+        </div>
       ) : (
-        <p className="muted-text">UN jos nema sopstvenih vojski.</p>
+        <div className="un-empty-state">
+          <strong>UN jos nema sopstvenih vojski</strong>
+          <p className="muted-text">Kreiraj vojsku, pa joj kupi naoruzanje iz trezora na stranici vojske.</p>
+        </div>
       )}
     </section>
   );

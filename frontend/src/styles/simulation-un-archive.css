@@ -1,16 +1,16 @@
 .un-archive {
-  --archive-enforced: #6fcf97;
-  --archive-completed: #8fb6a2;
-  --archive-revoked: #9aa6a0;
+  --archive-enforced: var(--un-accent);
+  --archive-completed: var(--un-muted);
+  --archive-revoked: var(--un-muted);
   --archive-rejected: #dca6a6;
 }
 
 .un-archive-toolbar {
   display: grid;
   gap: 0.6rem;
-  border: 1px solid rgba(86, 129, 105, 0.35);
+  border: 1px solid rgb(var(--un-line-rgb) / 0.35);
   border-radius: 0.7rem;
-  background: rgba(16, 24, 21, 0.45);
+  background: rgb(var(--un-surface-rgb) / 0.45);
   padding: 0.6rem;
 }
 
@@ -25,9 +25,9 @@
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  border: 1px solid rgba(86, 129, 105, 0.4);
+  border: 1px solid rgb(var(--un-line-rgb) / 0.4);
   border-radius: 999px;
-  background: rgba(24, 35, 31, 0.6);
+  background: rgb(var(--un-surface-rgb) / 0.6);
   color: var(--text-secondary);
   padding: 0.3rem 0.7rem;
   font-size: 0.82rem;

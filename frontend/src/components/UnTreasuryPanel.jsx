@@ -1,19 +1,9 @@
 import { useState } from 'react';
 import { formatRoundedCurrency } from '../utils/displayNumber';
 import { formatUnEntityOptionLabel, formatUnInGameDate } from '../utils/simulationUnUi';
+import { normalizeTransferType, resolveTransferTypeLabel, summarizeInflowsByType } from '../utils/unTreasuryUi';
 
-function resolveTransferTypeLabel(transferType) {
-  if (transferType === 'tax') {
-    return 'Taksa po rezoluciji';
-  }
-
-  if (transferType === 'fine') {
-    return 'Novcana kazna';
-  }
-
-  return 'Rucni transfer';
-}
-
+// Prilivi u trezor (REQ-SW-208): zbir po vrsti, knjiga priliva i forma transfera na zahtev.
 function UnTreasuryPanel({ unOrganization, isBusy, onCreateTransfer }) {
   const [transferDraft, setTransferDraft] = useState({ fromStateId: '', amount: '' });
   const [isTransferFormOpen, setIsTransferFormOpen] = useState(false);
@@ -21,7 +11,6 @@ function UnTreasuryPanel({ unOrganization, isBusy, onCreateTransfer }) {
 
   const handleSubmit = async () => {
     const isSuccess = await onCreateTransfer(transferDraft);
-
     if (isSuccess) {
       setTransferDraft({ fromStateId: '', amount: '' });
       setIsTransferFormOpen(false);
@@ -29,18 +18,14 @@ function UnTreasuryPanel({ unOrganization, isBusy, onCreateTransfer }) {
   };
 
   return (
-    <section className="un-block">
-      <header className="un-block-head un-block-head-actions">
+    <section className="un-card">
+      <header className="un-card-head">
         <div>
           <h3>Prilivi u trezor</h3>
-          <p className="muted-text">Pregled transfera, naplacenih taksi i novcanih kazni.</p>
+          <p className="muted-text">Rucni transferi clanica, naplacene takse i novcane kazne.</p>
         </div>
-        <button
-          type="button"
-          className="button primary"
-          aria-expanded={isTransferFormOpen}
-          onClick={() => setIsTransferFormOpen((isOpen) => !isOpen)}
-        >
+        <button type="button" className="button primary" aria-expanded={isTransferFormOpen}
+          onClick={() => setIsTransferFormOpen((isOpen) => !isOpen)}>
           {isTransferFormOpen ? 'Zatvori formu' : 'Novi transfer'}
         </button>
       </header>
@@ -50,61 +35,57 @@ function UnTreasuryPanel({ unOrganization, isBusy, onCreateTransfer }) {
           <div className="un-inline-form">
             <label>
               Clanica posiljalac
-              <select
-                value={transferDraft.fromStateId}
-                onChange={(event) =>
-                  setTransferDraft((previous) => ({ ...previous, fromStateId: event.target.value }))
-                }
-              >
+              <select value={transferDraft.fromStateId}
+                onChange={(event) => setTransferDraft((previous) => ({ ...previous, fromStateId: event.target.value }))}>
                 <option value="">Izaberi clanicu</option>
                 {unOrganization.memberStates.map((memberState) => (
-                  <option key={memberState.stateId} value={memberState.stateId}>
-                    {formatUnEntityOptionLabel(memberState)}
-                  </option>
+                  <option key={memberState.stateId} value={memberState.stateId}>{formatUnEntityOptionLabel(memberState)}</option>
                 ))}
               </select>
             </label>
             <label>
               Iznos
-              <input
-                type="number"
-                min="0"
-                step="1"
-                value={transferDraft.amount}
-                onChange={(event) => setTransferDraft((previous) => ({ ...previous, amount: event.target.value }))}
-                placeholder="15000"
-              />
+              <input type="number" min="0" step="1" value={transferDraft.amount} placeholder="15000"
+                onChange={(event) => setTransferDraft((previous) => ({ ...previous, amount: event.target.value }))} />
             </label>
-            <button
-              type="button"
-              className="button primary"
-              disabled={isBusy || !transferDraft.fromStateId || !transferDraft.amount}
-              onClick={handleSubmit}
-            >
+            <button type="button" className="button primary" onClick={handleSubmit}
+              disabled={isBusy || !transferDraft.fromStateId || !transferDraft.amount}>
               Prebaci u trezor
             </button>
           </div>
         </div>
       ) : null}
 
-      <h4 className="un-subhead">Poslednji prilivi</h4>
+      <div className="un-inflow-totals">
+        {summarizeInflowsByType(recentTransfers).map((type) => (
+          <div key={type.key} className={`un-inflow-total type-${type.key}`}>
+            <span>{type.label}</span>
+            <strong>{formatRoundedCurrency(type.total)}</strong>
+          </div>
+        ))}
+      </div>
+
+      <h4 className="un-section-title">Poslednji prilivi <span>{recentTransfers.length}</span></h4>
       {recentTransfers.length > 0 ? (
-        <ul className="un-simple-list">
+        <ul className="un-ledger">
           {recentTransfers.map((transfer) => (
             <li key={transfer.id}>
-              <div>
+              <span className={`un-ledger-type type-${normalizeTransferType(transfer.transferType)}`}>
+                {resolveTransferTypeLabel(transfer.transferType)}
+              </span>
+              <span>
                 <strong>{transfer.fromStateName}</strong>
-                <span className="muted-text">
-                  {resolveTransferTypeLabel(transfer.transferType)} ·{' '}
-                  {formatUnInGameDate(transfer.transferYear, transfer.transferMonth)}
-                </span>
-              </div>
-              <span>{formatRoundedCurrency(transfer.amount)}</span>
+                <small>{formatUnInGameDate(transfer.transferYear, transfer.transferMonth)}</small>
+              </span>
+              <span className="un-ledger-amount">+{formatRoundedCurrency(transfer.amount)}</span>
             </li>
           ))}
         </ul>
       ) : (
-        <p className="muted-text">Trezor jos nije primio uplate.</p>
+        <div className="un-empty-state">
+          <strong>Trezor jos nije primio uplate</strong>
+          <p className="muted-text">Takse i kazne stizu automatski svakog poteza; rucni transfer se salje iznad.</p>
+        </div>
       )}
     </section>
   );

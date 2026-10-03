@@ -454,30 +454,99 @@ class SimulationUnPage {
 }
 
 class SimulationUnView {
-  -activeTab: string
-  +renderHeroMetrics()
-  +renderTabBar()
+  -activeTab: overview|assembly|resolutions|compliance|treasury
+  -sections: {assembly, resolutions, treasury}
+  +navigate(tabKey, sectionKey)
+  +clearFeedbackOnTabChange()
   +renderActiveTab()
   +buildComplianceIndex()
 }
 
-class UnMetricsBar {
-  +renderMemberMetrics()
-  +renderTreasuryMetric()
-  +renderViolationMetric()
+class UnOverviewUi {
+  +buildUnOverview(unOrganization): {metrics, tabs, attentionItems}
+  +buildUnAttentionItems(unOrganization)
+  +resolveInitialSections(unOrganization)
 }
 
+class UnOverviewTab {
+  +renderAttention()
+  +renderTreasuryCard()
+  +renderMemberChips()
+  +renderRecentEvents()
+  +onNavigate(tab, section)
+}
+
+class UnAttentionList {
+  +renderAttentionItem(item)
+}
+
+class UnAvatar {
+  +renderInitials(name, tone)
+}
+
+class UnMembersGrid {
+  -query: string
+  -sortKey: name|budget|armyPoints|violations
+  +renderMemberCards()
+}
+
+class UnMemberCard {
+  +renderStats()
+  +renderRestrictionChips()
+  +renderMembershipActions()
+}
+
+class UnMembersUi {
+  +UN_MEMBER_SORTS
+  +arrangeMembers(members, complianceByStateId, sortKey, query)
+  +listRestrictionChips(complianceRow)
+  +resolveInitials(name)
+}
+
+class UnTreasuryUi {
+  +resolveTransferTypeLabel(type)
+  +summarizeInflowsByType(transfers)
+}
+
+class UnHeader {
+  +renderEmblemAndTitle(simulationName)
+  +renderMetrics(metrics)
+}
+
+class UnMainNav {
+  +renderTabs(tabs, activeTab)
+  +renderAttentionBadge(tab)
+}
+
+class UnFeedbackBanner {
+  +renderMessage(feedback)
+  +dismiss()
+}
+
+class UnWorkspaceHead {
+  +renderEyebrowTitleDescription()
+}
+
+class UnMetricsBar {
+  +renderMetricTiles(metrics)
+}
+
+class UnComplianceUi {
+  +UN_COMPLIANCE_FILTERS
+  +filterComplianceBoard(board, filterKey, query)
+  +summarizeCompliance(board, totalViolationCount)
+}
+
+note top of UnHeader
+  REQ-SW-208: boje iz simulation-un-theme.css (.un-page, --un-*-rgb)
+end note
+
 class UnAssemblyTab {
+  -activeSection: members|admission|timeline
   +renderMembersTable()
   +renderAdmissionPanel()
   +renderMembershipTimeline()
   +confirmMembershipExit(member, mode)
-}
-
-class UnMembersTable {
-  +renderMemberRows()
-  +resolveRestrictionSummary(complianceRow)
-  +renderMembershipActions(member)
 }
 
 class UnAdmissionPanel {
@@ -488,7 +557,8 @@ class UnAdmissionPanel {
 
 class UnTimeline {
   +filterKey
-  +renderUnEvents(unOrganization)
+  +limit
+  +renderYearGroups(unOrganization)
   +renderCategoryFilters()
 }
 
@@ -496,17 +566,20 @@ class UnTimelineUi {
   +UN_TIMELINE_FILTERS
   +buildUnTimeline(unOrganization)
   +filterUnTimeline(events, filterKey)
+  +groupUnTimelineByYear(events)
 }
 
 class UnBallot {
-  +renderMemberVoteRows()
+  +renderMemberVoteTiles()
+  +renderSegmentedChoice()
   +buildVoteByStateId(votes)
   +submitVote(stateId, vote)
 }
 
 class UnVoteProgress {
-  +renderVoteCounts()
-  +resolveProgressPercent(yesVotes, majorityThreshold)
+  +renderStackedBar(yes, no, idle)
+  +renderThresholdMarker(majorityThreshold)
+  +renderMissingVotes()
 }
 
 class UnResolutionsTab {
@@ -640,7 +713,10 @@ class UnResolutionArchive {
 }
 
 class UnComplianceTab {
+  -filterKey: all|violations|restricted|compliant
+  -query: string
   +renderComplianceMetrics()
+  +renderFilterToolbar()
   +renderComplianceCards()
 }
 
@@ -2872,12 +2948,37 @@ SimulationUnView --> SimulationSidebar
 SimulationStatesView --> SimulationStatesTable
 SimulationArmiesView --> SimulationArmiesTable
 SimulationMarketView --> SimulationMarketWithdrawnTable
-SimulationUnView --> UnMetricsBar
+SimulationUnView --> UnOverviewUi
+SimulationUnView --> UnHeader
+SimulationUnView --> UnMainNav
+SimulationUnView --> UnFeedbackBanner
+SimulationUnView --> UnOverviewTab
+UnOverviewTab --> UnAttentionList
+UnOverviewTab --> UnTimeline
+UnOverviewTab --> UnTreasuryUi
+UnAttentionList --> UnVoteProgress
+UnMembersGrid --> UnMemberCard
+UnMembersGrid --> UnMembersUi
+UnMemberCard --> UnAvatar
+UnMemberCard --> UnConfirmAction
+UnBallot --> UnAvatar
+UnComplianceCard --> UnAvatar
+UnComplianceCard --> UnMembersUi
+UnTreasuryPanel --> UnTreasuryUi
+UnHeader --> UnMetricsBar
+UnAssemblyTab --> UnWorkspaceHead
+UnAssemblyTab --> UnWorkspaceNav
+UnResolutionsTab --> UnWorkspaceHead
+UnTreasuryTab --> UnWorkspaceHead
+UnTreasurySummary --> UnMetricsBar
+UnComplianceTab --> UnWorkspaceHead
+UnComplianceTab --> UnMetricsBar
+UnComplianceTab --> UnComplianceUi
 SimulationUnView --> UnAssemblyTab
 SimulationUnView --> UnResolutionsTab
 SimulationUnView --> UnComplianceTab
 SimulationUnView --> UnTreasuryTab
-UnAssemblyTab --> UnMembersTable
+UnAssemblyTab --> UnMembersGrid
 UnAssemblyTab --> UnAdmissionPanel
 UnAssemblyTab --> UnTimeline
 UnTimeline --> UnTimelineUi : membershipEvents + membershipRequests + resolutions + imfLoans
@@ -2913,7 +3014,6 @@ SimulationUnWarMandateRepository --> Database
 UnClauseEditor --> UnCategorySelectGrid
 UnClauseEditor --> UnCategoryAmountGrid
 UnResolutionSummary --> UnRuleList
-UnMembersTable --> UnConfirmAction
 UnResolutionArchive --> UnResolutionSummary
 UnComplianceTab --> UnComplianceCard
 UnTreasuryTab --> UnTreasuryPanel
@@ -2923,8 +3023,7 @@ UnTreasuryTab --> UnTreasurySummary
 UnTreasuryTab --> UnWorkspaceNav
 UnImfLoansPanel --> UnImfLoanForm
 UnImfLoansPanel --> UnImfLoanCard
-UnMembersTable --> UnEntityBadge
-UnBallot --> UnEntityBadge
+UnMemberCard --> UnEntityBadge
 UnComplianceCard --> UnEntityBadge
 SimulationStatesView --> StateEditorModal
 StateEditorModal --> StateDebtSnapshot

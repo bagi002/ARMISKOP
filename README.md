@@ -488,11 +488,28 @@ Opsezi parametara pri rucnom dodavanju proizvoda kompaniji (cena nema nezavisan 
 | Avioni | 65-210 | 30-98 | 126-261 |
 
 - Stranica "UN" (`/simulations/:simulationId/un`) je reimplementirana i sada sadrzi:
-  - izgled uskladjen sa ostatkom aplikacije (tamna zeleno-siva paleta, panel-card povrsine, tabele u stilu stranice drzava)
-  - hero zaglavlje sa UN metrikama: clanice, prag vecine, trezor, otvorena glasanja, rezolucije na snazi i broj prekrsaja
-  - cetiri taba: Skupstina, Rezolucije, Nadzor i Trezor
+  - plavu UN temu (REQ-SW-208): sve boje UN stranice izvode se iz CSS promenljivih u
+    `frontend/src/styles/simulation-un-theme.css` (`--un-accent-rgb`, `--un-accent-deep-rgb`, `--un-tint-rgb`,
+    `--un-line-rgb`, `--un-surface-rgb`, `--un-neutral-rgb` i nekoliko gotovih boja); promena palete = promena tih
+    vrednosti, a globalne promenljive (`--accent`, `--success`, `--border`...) su preklopljene samo unutar `.un-page`
+  - zaglavlje sa UN amblemom i karticama metrika: clanice i prag vecine, otvorena glasanja, rezolucije na snazi,
+    prekrsaji i trezor; kartice koje traze paznju (otvorena glasanja, prekrsaji) su posebno istaknute
+  - pet glavnih tabova (Pregled, Skupstina, Rezolucije, Nadzor, Trezor) sa kratkim opisom i oznakom broja stavki koje traze
+    paznju (zahtevi za prijem, rezolucije na glasanju, clanice u prekrsaju, aktivni MMF krediti)
+  - tab "Pregled" (pocetni): lista "Trazi paznju" (otvorena glasanja sa trakom glasova i clanice u prekrsaju) sa precicom
+    "Glasaj" / "Nadzor" koja otvara tacan tab i celinu, stanje trezora sa poslednjim prilivima i MMF dugom, clanice kao
+    oznake sa inicijalima i najnovijih 6 dogadjaja
+  - poruku posle akcije koja se moze zatvoriti i nestaje pri promeni taba
+  - zaglavlje svakog taba sa naslovom i segmentiranom podnavigacijom celina (sa brojem zapisa)
+  - glasanje (prijem i rezolucije): slozena traka ZA / PROTIV / bez glasa sa oznakom praga vecine i porukom koliko glasova
+    ZA nedostaje; listic je mreza plocica clanica sa izborom ZA / PROTIV / bez glasa
   - tab "Skupstina":
-    - tabelu aktivnih clanica sa budzetom, teritorijama, poenima vojski, efektivnom UN taksom, ogranicenjima i statusom uskladjenosti
+    - celine "Clanice / Prijem / Hronologija"; kada postoje zahtevi za prijem tab se otvara na "Prijem"
+    - clanice kao kartice (budzet, teritorije, poeni vojski, UN taksa, ogranicenja kao oznake, istupanje i iskljucenje
+      u podnozju kartice) sa pretragom i sortiranjem po nazivu, budzetu, poenima vojski ili prekrsajima
+    - prijem u dve kolone: levo forma zahteva sa objasnjenjem pravila prijema, desno otvorena glasanja
+    - hronologiju kao vertikalnu vremensku liniju grupisanu po godinama
+    - podatke clanica: budzet, teritorije, poeni vojski, efektivna UN taksa, ogranicenja i status uskladjenosti
     - podnosenje zahteva za prijem drzave ili konfederacije (automatski prijem dok UN ima najvise 2 clanice)
     - glasacki listic na kome svaka clanica glasa jednim klikom (ZA / PROTIV / BEZ GLASA), sa mogucnoscu izmene glasa
     - zivi rezultat glasanja (ZA, PROTIV, bez glasa, prag vecine i napredak) i rucno zatvaranje glasanja
@@ -544,11 +561,16 @@ Opsezi parametara pri rucnom dodavanju proizvoda kompaniji (cena nema nezavisan 
     - izmena sadrzi kompletan novi skup odredbi; kada bude usvojena, nova rezolucija postaje "Na snazi", a izmenjene istovremeno dobijaju status "Zamenjena" i prestaju da vaze
     - arhivu sa statusima "Na snazi", "Usvojena", "Odbijena", "Zamenjena" i "Van snage": samo usvojene nezamenjene i neukinute rezolucije sa trajnim merama imaju status "Na snazi", dok usvojena odluka o ukidanju nema aktivan status
   - tab "Nadzor":
+    - sazetak u karticama (pod nadzorom, sa ogranicenjima, sa prekrsajima, ukupno prekrsaja);
+      svaki prag je traka trenutno / dozvoljeno, crvena kada je prekrsen
+    - filtere Sve / Sa prekrsajima / Sa ogranicenjima / Uskladjene sa brojem clanica i pretragu po nazivu;
+      clanice sa najvise prekrsaja su prve
     - tablu sprovedbe koja za svaku clanicu prikazuje efektivne zabrane, zabranjene kategorije, zbirni procenat, osnovicu (bruto prihod poteza iz trenutnih teritorija, gradova i fabrika) i iznos UN takse
     - sve obaveze iz rezolucija sa trenutnom vrednoscu clanice i jasno oznacenim prekrsajima uz broj i naziv rezolucije
     - aktivnu novcanu kaznu za clanice u prekrsaju
   - tab "Trezor":
-    - stalni finansijski sazetak sa stanjem trezora, ocekivanom taksom u sledecem potezu i brojem aktivnih MMF kredita
+    - zbir priliva po vrsti (rucni transferi, takse, kazne) i knjigu priliva / MMF otplata sa oznakom vrste; UN vojske kao kartice
+    - stalni finansijski sazetak (iste kartice metrika kao zaglavlje) sa stanjem trezora, ocekivanom taksom u sledecem potezu i brojem aktivnih MMF kredita
     - sekundarnu navigaciju "Prilivi / MMF krediti / UN vojske", tako da je samo izabrana finansijska celina prikazana
     - forme za novi transfer, MMF kredit i UN vojsku otvaraju se tek na zahtev korisnika
     - rucne transfere clanica ka UN i istoriju priliva u kojoj su rucni transfer, taksa i novcana kazna razlicito oznaceni

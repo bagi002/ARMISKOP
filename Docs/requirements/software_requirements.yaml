@@ -4247,3 +4247,37 @@
     manje. Kartica firme prikazuje UN sa klasom A. Ako trezor pri potpisu ili
     dospecu rate nema dovoljno novca, vaze ista pravila kao za drzave
     (potpis se odbija, rata se ne placa i ugovor se pauzira).
+
+- id: REQ-SW-208
+  name: Redizajnirana UN stranica sa plavom temom
+  status: In Review
+  refines: REQ-020
+  description: >
+    UN stranica je redizajnirana radi preglednosti i brzine rada; funkcionalnosti
+    UN-a se ne menjaju. Zaglavlje ima UN amblem, naziv simulacije, opis i kartice
+    metrika (clanice i prag vecine, otvorena glasanja, rezolucije na snazi,
+    prekrsaji, trezor), a kartice koje traze paznju su istaknute. Glavni tabovi su
+    Pregled, Skupstina, Rezolucije, Nadzor i Trezor, svaki sa opisom i oznakom
+    broja stavki koje traze paznju. Pregled je pocetni tab: lista "Trazi paznju"
+    (otvorena glasanja o prijemu i rezolucijama sa trakom glasova i clanice u
+    prekrsaju), stanje trezora sa poslednjim prilivima i MMF dugom, clanice kao
+    oznake sa inicijalima i najnoviji dogadjaji; svaka stavka ima precicu koja
+    otvara tacan tab i celinu. Svaki tab ima zaglavlje sa naslovom i
+    segmentiranom podnavigacijom celina (sa brojem zapisa). Skupstina: clanice
+    kao kartice (budzet, teritorije, poeni vojski, UN taksa, ogranicenja kao
+    oznake, istupanje/iskljucenje u podnozju) sa pretragom i sortiranjem
+    (naziv, budzet, poeni vojski, prekrsaji); prijem u dve kolone (forma sa
+    pravilom prijema levo, otvorena glasanja desno); hronologija kao vertikalna
+    linija grupisana po godinama. Glasanje: slozena traka ZA / PROTIV / bez
+    glasa sa oznakom praga vecine i porukom koliko glasova nedostaje, a listic je
+    mreza plocica clanica sa segmentiranim izborom ZA / PROTIV / bez glasa;
+    otvorena rezolucija prikazuje sadrzaj i glasanje jedno pored drugog. Nadzor:
+    sazetak u karticama, filteri Sve / Sa prekrsajima / Sa ogranicenjima /
+    Uskladjene, pretraga, prekrsioci prvi, a svaki prag je traka trenutno /
+    dozvoljeno (crvena kada je prekrsen). Trezor: kartice metrika, zbir priliva
+    po vrsti (rucni transferi, takse, kazne), knjiga priliva i MMF otplata sa
+    oznakom vrste i iznosom, UN vojske kao kartice. Prazna stanja objasnjavaju
+    sledeci korak. Sve boje UN stranice su plavi tonovi izvedeni iz CSS
+    promenljivih jedne teme (frontend/src/styles/simulation-un-theme.css) vezane
+    za koren .un-page, tako da se paleta menja izmenom nekoliko vrednosti;
+    semanticke boje (upozorenje, prekrsaj) ostaju zasebne.

@@ -86,4 +86,16 @@ function filterUnTimeline(events, filterKey) {
   return filterKey === 'all' ? events : events.filter((event) => event.group === filterKey);
 }
 
-export { UN_TIMELINE_FILTERS, buildUnTimeline, filterUnTimeline };
+// Grupisanje vec sortiranih dogadjaja po godini za vertikalnu vremensku liniju (REQ-SW-208).
+function groupUnTimelineByYear(events) {
+  const groups = [];
+  events.forEach((event) => {
+    const yearKey = hasDate(event.year) ? event.year : 'bez-datuma';
+    const lastGroup = groups[groups.length - 1];
+    if (lastGroup && lastGroup.yearKey === yearKey) lastGroup.events.push(event);
+    else groups.push({ yearKey, label: hasDate(event.year) ? String(event.year) : 'Bez datuma', events: [event] });
+  });
+  return groups;
+}
+
+export { UN_TIMELINE_FILTERS, buildUnTimeline, filterUnTimeline, groupUnTimelineByYear };

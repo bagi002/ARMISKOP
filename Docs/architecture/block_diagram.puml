@@ -57,16 +57,20 @@ node "Frontend (React SPA)" as Frontend {
   component "Army Modernize Name Field\n(padajuca lista zapamcenih modernizacija za isti naziv i nivo + opcija rucnog unosa novog naziva)" as ArmyModernizeNameField
   component "Army Retire Modal\n(povlacenje stacka)" as ArmyRetireModal
   component "Market Page\n(kupac u URL-u + tabovi Ponude / Pregovori / Pregled trzista / Statistika / Arhiva)" as MarketPage
-  component "UN Page\n(reimplementirana stranica u paleti aplikacije: hero metrike + tabovi Skupstina / Rezolucije / Nadzor / Trezor)" as UnPage
-  component "UN Assembly Tab\n(tabela aktivnih clanica + prijem + otvorena glasanja + Hronologija UN: clanstvo, rezolucije, MMF)" as UnAssemblyTab
+  component "UN Page\n(koren .un-page: zaglavlje sa amblemom i karticama metrika + tabovi Pregled / Skupstina / Rezolucije / Nadzor / Trezor\nsa oznakama paznje + poruka koja se zatvara; tab drzi izabranu celinu svakog taba, REQ-SW-208)" as UnPage
+  component "UN Overview Tab\n(pocetni tab: Trazi paznju sa precicama u tacnu celinu, trezor i MMF dug, clanice kao oznake, najnoviji dogadjaji)" as UnOverviewTab
+  component "UN Members Grid\n(kartice clanica sa statistikom i oznakama ogranicenja + pretraga i sortiranje)" as UnMembersGrid
+  component "UN Theme\n(simulation-un-theme.css: plave CSS promenljive --un-*-rgb i preklopljene globalne boje samo u .un-page, REQ-SW-208)" as UnTheme
+  component "UN Overview Utils\n(buildUnOverview: metrike zaglavlja, oznake paznje po tabu i lista Trazi paznju)" as UnOverviewUi
+  component "UN Assembly Tab\n(celine Clanice / Prijem / Hronologija: kartice clanica, prijem u dve kolone, vertikalna Hronologija UN po godinama)" as UnAssemblyTab
   component "UN Timeline Utils\n(spaja clanstvo, zahteve, predlog/usvajanje/odbijanje/ukidanje rezolucija i MMF kredite po datumu simulacije + filteri)" as UnTimelineUi
-  component "UN Ballot\n(glasacki listic: ZA / PROTIV / BEZ GLASA jednim klikom + zivi rezultat)" as UnBallot
-  component "UN Workspace Navigation\n(sekundarni izbor jedne radne celine sa brojem zapisa uz ocuvan nacrt skrivenih celina)" as UnWorkspaceNav
+  component "UN Ballot\n(mreza plocica clanica sa segmentiranim izborom ZA / PROTIV / bez glasa + slozena traka glasova sa oznakom praga)" as UnBallot
+  component "UN Workspace Navigation\n(segmentirana kontrola u zaglavlju taba: izbor jedne radne celine sa brojem zapisa uz ocuvan nacrt skrivenih celina)" as UnWorkspaceNav
   component "UN Resolutions Tab\n(Glasanja / Novi predlog / Arhiva; istovremeno prikazana jedna celina)" as UnResolutionsTab
   component "UN Resolution Votes Panel\n(sazete stavke koje na zahtev otvaraju mere, rezultat i glasacki listic)" as UnResolutionVotesPanel
   component "UN Resolution Composer\n(vrsta kao kartice: nova / izmena / ukidanje 1-5 rezolucija; paleta odredbi po temama + kartice;\npravilo sa ciljem sve / izabrane clanice, sankcija bez cilja; bocni pregled sa spremnoscu i slanjem,\nREQ-SW-203, REQ-SW-204)" as UnResolutionComposer
   component "UN Confirm Action\n(dvostepena potvrda u interfejsu umesto sistemskog confirm dijaloga)" as UnConfirmAction
-  component "UN Compliance Tab\n(tabla nadzora: efektivna ogranicenja, taksa na bruto prihod poteza, pragovi i prekrsaji sa nazivom rezolucije)" as UnComplianceTab
+  component "UN Compliance Tab\n(sazetak u karticama + filteri Sve / Sa prekrsajima / Sa ogranicenjima / Uskladjene + pretraga;\ntabla nadzora: efektivna ogranicenja, taksa na bruto prihod poteza, pragovi i prekrsaji sa nazivom rezolucije)" as UnComplianceTab
   component "UN Treasury Tab\n(stalni sazetak + Prilivi / MMF krediti / UN vojske; jedna celina u fokusu)" as UnTreasuryTab
   component "UN Treasury Summary\n(raspolozivo + ocekivana taksa + aktivni MMF krediti)" as UnTreasurySummary
   component "UN Treasury Work Panels\n(akcione forme na zahtev + prilivi + responzivne MMF kartice + UN vojske)" as UnTreasuryWorkPanels
@@ -335,7 +339,13 @@ ArmyDetailsPage --> ModernizationPresetsHook : Ucitavanje predloga pri otvaranju
 ModernizationPresetsHook --> ApiClient : GET zapamcenih modernizacija po simulaciji
 MarketPage --> MarketWithdrawnHistoryTable : Prikaz istorije povucenih stavki
 MarketPage --> MarketUiUtils : Oznake kategorija za filter ponuda
+UnPage --> UnTheme : Boje svih UN komponenti
+UnPage --> UnOverviewUi : Metrike, oznake paznje i stavke Pregleda
+UnPage --> UnOverviewTab : Tab "Pregled" (pocetni)
+UnOverviewTab --> UnPage : Precica otvara tab i celinu
+UnAssemblyTab --> UnMembersGrid : Celina "Clanice"
 UnPage --> UnAssemblyTab : Tab "Skupstina"
+UnAssemblyTab --> UnWorkspaceNav : Izbor Clanice / Prijem / Hronologija
 UnPage --> UnResolutionsTab : Tab "Rezolucije"
 UnPage --> UnComplianceTab : Tab "Nadzor"
 UnPage --> UnTreasuryTab : Tab "Trezor"

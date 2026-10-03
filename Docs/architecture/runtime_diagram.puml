@@ -702,7 +702,23 @@ UnReadRepository --> SimulationService: UN snapshot (trezor iz budzeta UN entite
 note over UnPage: Hronologija UN se gradi na klijentu (buildUnTimeline) iz membershipEvents, membershipRequests, resolutions (created/decided/revoked datumi) i imfLoans; najnovije prvo, filteri Sve/Clanstvo/Rezolucije/MMF
 SimulationService --> Backend: Simulacija + UN podaci
 Backend --> ApiClient: 200 OK + data
-ApiClient --> UnPage: Hero metrike + tabovi Skupstina / Rezolucije / Nadzor / Trezor
+ApiClient --> UnPage: UN snapshot
+UnPage -> UnPage: buildUnOverview(unOrganization): kartice metrika zaglavlja + oznake paznje po tabu
+UnPage -> UnPage: buildUnAttentionItems: otvorena glasanja (prijem, rezolucije) + clanice u prekrsaju
+UnPage --> User: Zaglavlje (amblem + metrike) + tabovi Pregled / Skupstina / Rezolucije / Nadzor / Trezor; otvoren je Pregled
+User -> UnPage: Na Pregledu klik "Glasaj" ili "Nadzor" uz stavku
+UnPage --> User: navigate(tab, celina): otvara tacan tab i celinu (npr. Skupstina > Prijem, Rezolucije > Glasanja)
+note over UnPage
+  REQ-SW-208: koren .un-page ucitava plavu temu iz simulation-un-theme.css;
+  sve UN boje su CSS promenljive (--un-*-rgb), a globalne --accent/--success/--border
+  su preklopljene samo unutar UN stranice. Promena taba brise poruku posle akcije.
+end note
+User -> UnPage: Otvara tab "Nadzor", bira filter ili kuca pretragu
+UnPage --> User: filterComplianceBoard: kartice clanica po filteru i nazivu, prekrsioci prvi
+User -> UnPage: Otvara tab "Skupstina"
+UnPage --> User: Celine Clanice (kartice + pretraga/sortiranje) / Prijem (dve kolone) / Hronologija (po godinama);\nPrijem je otvoren kada postoje zahtevi
+User -> UnPage: Glasa na plocici clanice (ZA / PROTIV / bez glasa)
+UnPage --> User: Slozena traka glasova sa oznakom praga i porukom koliko glasova ZA nedostaje
 
 User -> UnPage: Otvara tab "Rezolucije"
 UnPage --> User: Sekundarna navigacija Glasanja / Novi predlog / Arhiva sa brojem zapisa

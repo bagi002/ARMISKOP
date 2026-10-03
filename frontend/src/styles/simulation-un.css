@@ -1,70 +1,6 @@
-.un-metric-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-
-.un-metric-row span {
-  border: 1px solid rgba(86, 129, 105, 0.45);
-  border-radius: 999px;
-  background: rgba(39, 70, 54, 0.24);
-  color: var(--text-secondary);
-  padding: 0.26rem 0.7rem;
-  font-size: 0.82rem;
-}
-
-.un-metric-row span strong {
-  color: var(--text-primary);
-}
-
-.un-metric-row span.is-active {
-  border-color: rgba(112, 192, 143, 0.55);
-  background: rgba(62, 127, 88, 0.26);
-}
-
-.un-metric-row span.is-alert {
-  border-color: rgba(184, 95, 95, 0.6);
-  background: rgba(122, 59, 59, 0.24);
-  color: #e3b7b7;
-}
-
 .un-board {
   display: grid;
   gap: 1rem;
-}
-
-.un-tabbar {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-  border: 1px solid var(--border);
-  border-radius: 0.6rem;
-  padding: 0.25rem;
-  width: fit-content;
-  background: rgba(16, 24, 21, 0.6);
-}
-
-.un-tab {
-  border: 1px solid transparent;
-  border-radius: 0.45rem;
-  background: transparent;
-  color: var(--text-secondary);
-  min-height: 36px;
-  padding: 0.4rem 1rem;
-  font-weight: 700;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.un-tab:hover {
-  color: var(--text-primary);
-  background: rgba(75, 112, 92, 0.2);
-}
-
-.un-tab.is-active {
-  border-color: rgba(91, 171, 119, 0.5);
-  background: #2d5340;
-  color: var(--text-primary);
 }
 
 .un-tab-panel {
@@ -72,35 +8,8 @@
   gap: 1rem;
 }
 
-.un-block {
-  border: 1px solid rgba(86, 129, 105, 0.35);
-  border-radius: 0.7rem;
-  background: rgba(20, 30, 27, 0.5);
-  padding: 1rem;
-  display: grid;
-  gap: 0.85rem;
-}
-
-.un-block-head h3 {
-  margin: 0;
-}
-
-.un-block-head p {
-  margin: 0.22rem 0 0;
-}
-
-.un-subhead {
-  margin: 0;
-  font-size: 0.92rem;
-  color: var(--text-secondary);
-  text-transform: uppercase;
-  letter-spacing: 0.03rem;
-}
-
 @media (max-width: 1100px) {
-  .un-form-grid,
-  .un-compliance-grid,
-  .un-treasury-stats {
+  .un-form-grid {
     grid-template-columns: 1fr;
   }
 
@@ -108,37 +17,12 @@
   .un-category-amount-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-
-  .un-tabbar {
-    width: 100%;
-    justify-content: space-between;
-  }
 }
 
 @media (max-width: 640px) {
-  .un-metric-row,
-  .un-inline-form,
-  .un-ballot-row,
-  .un-vote-card-head,
-  .un-simple-list li {
+  .un-inline-form {
     flex-direction: column;
     align-items: flex-start;
-  }
-
-  .un-tabbar {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    border-radius: 0.6rem;
-  }
-
-  .un-tab {
-    width: 100%;
-    text-align: center;
-  }
-
-  .un-compliance-facts div {
-    grid-template-columns: 1fr;
-    gap: 0.1rem;
   }
 
   .un-category-grid,

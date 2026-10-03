@@ -1,51 +1,57 @@
 import { useMemo, useState } from 'react';
 import { formatUnInGameDate } from '../utils/simulationUnUi';
-import { UN_TIMELINE_FILTERS, buildUnTimeline, filterUnTimeline } from '../utils/unTimelineUi';
+import { UN_TIMELINE_FILTERS, buildUnTimeline, filterUnTimeline, groupUnTimelineByYear } from '../utils/unTimelineUi';
 
-function UnTimeline({ unOrganization }) {
+// Hronologija UN kao vertikalna vremenska linija po godinama (REQ-SW-208); limit ogranicava prikaz (npr. Pregled).
+function UnTimeline({ unOrganization, limit = 0, showFilters = true }) {
   const [filterKey, setFilterKey] = useState('all');
   const allEvents = useMemo(() => buildUnTimeline(unOrganization), [unOrganization]);
-  const events = filterUnTimeline(allEvents, filterKey);
+  const filteredEvents = filterUnTimeline(allEvents, filterKey);
+  const events = limit > 0 ? filteredEvents.slice(0, limit) : filteredEvents;
 
   return (
-    <section className="un-block">
-      <header className="un-block-head">
-        <h3>Hronologija UN</h3>
-        <p className="muted-text">
-          Prijemi i izlasci iz clanstva, predlozene, usvojene, odbijene i ukinute rezolucije i odobreni MMF krediti.
-        </p>
-      </header>
-
-      <div className="un-timeline-filters" role="tablist">
-        {UN_TIMELINE_FILTERS.map((filter) => (
-          <button
-            key={filter.key}
-            type="button"
-            role="tab"
-            aria-selected={filterKey === filter.key}
-            className={`un-timeline-filter${filterKey === filter.key ? ' active' : ''}`}
-            onClick={() => setFilterKey(filter.key)}
-          >
-            {filter.label} <span className="un-timeline-count">{filterUnTimeline(allEvents, filter.key).length}</span>
-          </button>
-        ))}
-      </div>
+    <div className="un-timeline-wrap">
+      {showFilters ? (
+        <div className="un-chip-group" role="tablist" aria-label="Filter hronologije">
+          {UN_TIMELINE_FILTERS.map((filter) => (
+            <button key={filter.key} type="button" role="tab" aria-selected={filterKey === filter.key}
+              className={`un-chip${filterKey === filter.key ? ' is-active' : ''}`} onClick={() => setFilterKey(filter.key)}>
+              {filter.label} <span>{filterUnTimeline(allEvents, filter.key).length}</span>
+            </button>
+          ))}
+        </div>
+      ) : null}
 
       {events.length > 0 ? (
-        <ul className="un-timeline">
-          {events.map((event) => (
-            <li key={event.id} className={`un-timeline-item ${event.tone}`}>
-              <span className="un-timeline-date">{formatUnInGameDate(event.year, event.month)}</span>
-              <span className={`un-timeline-badge ${event.tone}`}>{event.label}</span>
-              <strong>{event.title}</strong>
-              {event.detail ? <span className="un-timeline-label">{event.detail}</span> : null}
-            </li>
+        <div className="un-timeline">
+          {groupUnTimelineByYear(events).map((group) => (
+            <section key={group.yearKey} className="un-timeline-year">
+              <h4>{group.label}</h4>
+              <ol>
+                {group.events.map((event) => (
+                  <li key={event.id} className={`un-timeline-item tone-${event.tone}`}>
+                    <span className="un-timeline-dot" aria-hidden="true" />
+                    <div className="un-timeline-body">
+                      <span className="un-timeline-meta">
+                        <span className={`un-timeline-badge tone-${event.tone}`}>{event.label}</span>
+                        <time>{formatUnInGameDate(event.year, event.month)}</time>
+                      </span>
+                      <strong>{event.title}</strong>
+                      {event.detail ? <p>{event.detail}</p> : null}
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </section>
           ))}
-        </ul>
+        </div>
       ) : (
-        <p className="muted-text">Jos nema zabelezenih dogadjaja.</p>
+        <div className="un-empty-state">
+          <strong>Jos nema dogadjaja</strong>
+          <p className="muted-text">Prijemi, rezolucije i MMF krediti pojavljuju se ovde hronoloski.</p>
+        </div>
       )}
-    </section>
+    </div>
   );
 }
 

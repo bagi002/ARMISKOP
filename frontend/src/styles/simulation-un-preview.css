@@ -21,9 +21,9 @@
   top: 1rem;
   display: grid;
   gap: 0.65rem;
-  border: 1px solid rgba(86, 129, 105, 0.45);
+  border: 1px solid rgb(var(--un-line-rgb) / 0.45);
   border-radius: 0.7rem;
-  background: rgba(20, 30, 26, 0.85);
+  background: rgb(var(--un-surface-rgb) / 0.85);
   padding: 0.8rem;
 }
 
@@ -64,8 +64,8 @@
 }
 
 .un-preview-status.is-ready {
-  border: 1px solid rgba(112, 192, 143, 0.6);
-  background: rgba(62, 127, 88, 0.22);
+  border: 1px solid rgb(var(--un-accent-rgb) / 0.6);
+  background: rgb(var(--un-accent-deep-rgb) / 0.22);
 }
 
 .un-preview-status.is-blocked {
@@ -84,9 +84,9 @@
   display: grid;
   gap: 0.2rem;
   text-align: left;
-  border: 1px solid rgba(86, 129, 105, 0.4);
+  border: 1px solid rgb(var(--un-line-rgb) / 0.4);
   border-radius: 0.55rem;
-  background: rgba(16, 24, 21, 0.5);
+  background: rgb(var(--un-surface-rgb) / 0.5);
   color: var(--text-primary);
   padding: 0.55rem 0.7rem;
   font: inherit;
@@ -102,13 +102,13 @@
 
 .un-kind-option:hover,
 .un-supersede-item:hover {
-  border-color: rgba(112, 192, 143, 0.6);
+  border-color: rgb(var(--un-accent-rgb) / 0.6);
 }
 
 .un-kind-option.is-active,
 .un-supersede-item.is-selected {
-  border-color: rgba(112, 192, 143, 0.85);
-  background: rgba(62, 127, 88, 0.3);
+  border-color: rgb(var(--un-accent-rgb) / 0.85);
+  background: rgb(var(--un-accent-deep-rgb) / 0.3);
 }
 
 .un-supersede-list {

@@ -21,9 +21,9 @@
 }
 
 .un-state-chip {
-  border: 1px solid rgba(86, 129, 105, 0.45);
+  border: 1px solid rgb(var(--un-line-rgb) / 0.45);
   border-radius: 999px;
-  background: rgba(16, 24, 21, 0.5);
+  background: rgb(var(--un-surface-rgb) / 0.5);
   color: var(--text-secondary);
   padding: 0.25rem 0.65rem;
   font: inherit;
@@ -34,19 +34,19 @@
 
 .un-state-chip:hover {
   color: var(--text-primary);
-  border-color: rgba(112, 192, 143, 0.6);
+  border-color: rgb(var(--un-accent-rgb) / 0.6);
 }
 
 .un-state-chip.is-selected {
-  border-color: rgba(112, 192, 143, 0.8);
-  background: rgba(62, 127, 88, 0.38);
+  border-color: rgb(var(--un-accent-rgb) / 0.8);
+  background: rgb(var(--un-accent-deep-rgb) / 0.38);
   color: var(--text-primary);
 }
 
 .un-segmented {
   display: inline-flex;
   width: fit-content;
-  border: 1px solid rgba(86, 129, 105, 0.45);
+  border: 1px solid rgb(var(--un-line-rgb) / 0.45);
   border-radius: 0.55rem;
   overflow: hidden;
 }
@@ -62,11 +62,11 @@
 }
 
 .un-segment + .un-segment {
-  border-left: 1px solid rgba(86, 129, 105, 0.45);
+  border-left: 1px solid rgb(var(--un-line-rgb) / 0.45);
 }
 
 .un-segment.is-active {
-  background: rgba(62, 127, 88, 0.42);
+  background: rgb(var(--un-accent-deep-rgb) / 0.42);
   color: var(--text-primary);
   font-weight: 600;
 }

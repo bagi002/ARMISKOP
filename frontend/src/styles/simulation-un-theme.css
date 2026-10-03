@@ -1,0 +1,49 @@
+/*
+ * Tema UN stranice (REQ-SW-208). Sve boje UN modula izvode se iz ovih promenljivih;
+ * promena palete = promena vrednosti ispod. RGB trojke se koriste kao rgb(var(--un-...-rgb) / alfa).
+ */
+.un-page {
+  --un-accent-rgb: 104 164 236;
+  --un-accent-deep-rgb: 46 96 164;
+  --un-tint-rgb: 40 70 112;
+  --un-line-rgb: 74 112 160;
+  --un-surface-rgb: 13 21 34;
+  --un-neutral-rgb: 120 136 160;
+
+  --un-accent: rgb(var(--un-accent-rgb));
+  --un-accent-deep: rgb(var(--un-accent-deep-rgb));
+  --un-accent-text: #d6e6ff;
+  --un-muted: #8fa6c4;
+  --un-surface: rgb(var(--un-surface-rgb) / 0.55);
+  --un-surface-raised: rgb(var(--un-tint-rgb) / 0.22);
+  --un-line: rgb(var(--un-line-rgb) / 0.38);
+  --un-line-strong: rgb(var(--un-accent-rgb) / 0.55);
+  --un-warning: #d8b56a;
+
+  /* Globalne promenljive samo unutar UN stranice: dugmad, polja, poruke i kartice postaju plavi. */
+  --accent: #3b78c8;
+  --accent-hover: #5592dc;
+  --success: #7db4f0;
+  --border: #2c4566;
+  --bg-tertiary: #16233a;
+  --text-secondary: #9db0c9;
+}
+
+.un-page .panel-card {
+  border-color: var(--un-line);
+  background: linear-gradient(150deg, #142033, #0d1522);
+}
+
+.un-page .button.primary { color: #06101e; }
+.un-page .button.secondary { background-color: var(--un-accent-deep); }
+.un-page .button.secondary:hover:not(:disabled) { background-color: #3a74c0; }
+.un-page .button.ghost:hover:not(:disabled) { background-color: rgb(var(--un-tint-rgb) / 0.35); }
+
+.un-page :is(input, select, textarea) { border-color: rgb(var(--un-line-rgb) / 0.7); }
+.un-page :is(input, select, textarea):focus { outline-color: rgb(var(--un-accent-rgb) / 0.55); }
+
+.un-page .form-message.success {
+  border-color: rgb(var(--un-accent-rgb) / 0.45);
+  background: rgb(var(--un-accent-deep-rgb) / 0.18);
+  color: var(--un-accent-text);
+}

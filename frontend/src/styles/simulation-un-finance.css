@@ -1,53 +1,7 @@
-.un-treasury-overview {
-  display: grid;
-  grid-template-columns: minmax(220px, 0.65fr) minmax(0, 2fr);
-  gap: 0.8rem;
-  border: 1px solid rgba(91, 171, 119, 0.45);
-  border-radius: 0.75rem;
-  background: linear-gradient(135deg, rgba(45, 83, 64, 0.5), rgba(16, 24, 21, 0.62));
-  padding: 0.85rem;
-}
-
-.un-treasury-overview-copy {
-  align-self: center;
-}
-
-.un-treasury-overview-copy > strong {
-  display: block;
-  font-size: 1.18rem;
-}
-
-.un-treasury-overview-copy p {
-  margin: 0.25rem 0 0;
-  color: var(--text-secondary);
-  font-size: 0.82rem;
-}
-
-.un-treasury-stat.is-primary {
-  border-color: rgba(112, 192, 143, 0.68);
-  background: rgba(62, 127, 88, 0.32);
-}
-
-.un-treasury-stat small {
-  color: var(--text-secondary);
-  font-size: 0.72rem;
-}
-
-.un-block-head-actions {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 0.8rem;
-}
-
-.un-block-head-actions .button {
-  flex: 0 0 auto;
-}
-
 .un-action-form-panel {
-  border: 1px solid rgba(112, 192, 143, 0.4);
+  border: 1px solid rgb(var(--un-accent-rgb) / 0.4);
   border-radius: 0.65rem;
-  background: rgba(39, 70, 54, 0.2);
+  background: rgb(var(--un-tint-rgb) / 0.2);
   padding: 0.75rem;
 }
 
@@ -60,14 +14,14 @@
 .un-loan-card {
   display: grid;
   gap: 0.65rem;
-  border: 1px solid rgba(91, 171, 119, 0.46);
+  border: 1px solid rgb(var(--un-accent-deep-rgb) / 0.46);
   border-radius: 0.7rem;
-  background: rgba(24, 35, 31, 0.62);
+  background: rgb(var(--un-surface-rgb) / 0.62);
   padding: 0.8rem;
 }
 
 .un-loan-card.is-completed {
-  border-color: rgba(122, 132, 128, 0.42);
+  border-color: rgb(var(--un-neutral-rgb) / 0.42);
 }
 
 .un-loan-card > header {
@@ -96,7 +50,7 @@
 
 .un-loan-facts div {
   border-radius: 0.5rem;
-  background: rgba(16, 24, 21, 0.48);
+  background: rgb(var(--un-surface-rgb) / 0.48);
   padding: 0.45rem 0.55rem;
 }
 
@@ -118,24 +72,8 @@
   font-size: 0.76rem;
 }
 
-@media (max-width: 1100px) {
-  .un-treasury-overview {
-    grid-template-columns: 1fr;
-  }
-
-  .un-treasury-overview .un-treasury-stats {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
 @media (max-width: 760px) {
-  .un-block-head-actions {
-    align-items: stretch;
-    flex-direction: column;
-  }
-
-  .un-loan-grid,
-  .un-treasury-overview .un-treasury-stats {
+  .un-loan-grid {
     grid-template-columns: 1fr;
   }
 }

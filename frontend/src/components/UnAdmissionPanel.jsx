@@ -1,104 +1,77 @@
 import { useState } from 'react';
+import UnAvatar from './UnAvatar';
 import UnBallot from './UnBallot';
 import UnEntityBadge from './UnEntityBadge';
 import UnVoteProgress from './UnVoteProgress';
 import { formatUnEntityOptionLabel, formatUnInGameDate } from '../utils/simulationUnUi';
 
+// Prijem clanica (REQ-SW-208): levo podnosenje zahteva sa pravilom prijema, desno otvorena glasanja.
 function UnAdmissionPanel({
-  candidates,
-  memberStates,
-  pendingRequests,
-  majorityThreshold,
-  isBusy,
-  onRequestMembership,
-  onVoteMembership,
-  onCloseMembershipVote
+  candidates, memberStates, pendingRequests, majorityThreshold, isBusy,
+  onRequestMembership, onVoteMembership, onCloseMembershipVote
 }) {
   const [candidateStateId, setCandidateStateId] = useState('');
   const isAutomaticAdmission = memberStates.length <= 2;
 
   const handleRequestMembership = async () => {
     const isSuccess = await onRequestMembership(Number(candidateStateId));
-
-    if (isSuccess) {
-      setCandidateStateId('');
-    }
+    if (isSuccess) setCandidateStateId('');
   };
 
   return (
-    <section className="un-block">
-      <header className="un-block-head">
-        <h3>Prijem novih clanica</h3>
-        <p className="muted-text">
+    <div className="un-split">
+      <aside className="un-card un-admission-request">
+        <h3>Novi zahtev za prijem</h3>
+        <p className={`un-rule-note${isAutomaticAdmission ? ' is-auto' : ''}`}>
           {isAutomaticAdmission
-            ? 'Dok UN ima manje od tri clanice, prijem se usvaja automatski.'
-            : `Za prijem je potrebno najmanje ${majorityThreshold} glasova ZA.`}
+            ? 'UN ima manje od tri clanice: zahtev se usvaja odmah, bez glasanja.'
+            : `Zahtev ide na glasanje; za prijem je potrebno najmanje ${majorityThreshold} glasova ZA.`}
         </p>
-      </header>
-
-      <div className="un-inline-form">
         <label>
           Kandidat
           <select value={candidateStateId} onChange={(event) => setCandidateStateId(event.target.value)}>
             <option value="">Izaberi drzavu ili konfederaciju</option>
             {candidates.map((candidate) => (
-              <option key={candidate.stateId} value={candidate.stateId}>
-                {formatUnEntityOptionLabel(candidate)}
-              </option>
+              <option key={candidate.stateId} value={candidate.stateId}>{formatUnEntityOptionLabel(candidate)}</option>
             ))}
           </select>
         </label>
-        <button
-          type="button"
-          className="button primary"
-          disabled={!candidateStateId || isBusy}
-          onClick={handleRequestMembership}
-        >
+        <button type="button" className="button primary" disabled={!candidateStateId || isBusy} onClick={handleRequestMembership}>
           Podnesi zahtev
         </button>
-      </div>
+        <small className="muted-text">{candidates.length} kandidata van UN-a</small>
+      </aside>
 
-      {pendingRequests.length > 0 ? (
-        <div className="un-vote-list">
-          {pendingRequests.map((request) => (
-            <article key={request.id} className="un-vote-card">
-              <header className="un-vote-card-head">
-                <div className="un-cell-title">
-                  <strong>{request.stateName}</strong>
+      <section className="un-split-main">
+        <h3 className="un-section-title">Otvorena glasanja o prijemu <span>{pendingRequests.length}</span></h3>
+        {pendingRequests.length > 0 ? pendingRequests.map((request) => (
+          <article key={request.id} className="un-card un-vote-card">
+            <header className="un-vote-card-head">
+              <UnAvatar name={request.stateName} tone="candidate" />
+              <div className="un-member-card-title">
+                <strong>{request.stateName}</strong>
+                <span>
                   <UnEntityBadge isConfederation={request.stateIsConfederation} />
-                </div>
-                <span className="muted-text">
-                  Zahtev podnet: {formatUnInGameDate(request.requestedYear, request.requestedMonth)}
+                  <small>zahtev od {formatUnInGameDate(request.requestedYear, request.requestedMonth)}</small>
                 </span>
-              </header>
-
-              <UnVoteProgress
-                yesVotes={request.yesVotes}
-                noVotes={request.noVotes}
-                memberCount={memberStates.length}
-                majorityThreshold={majorityThreshold}
-              />
-
-              <UnBallot
-                members={memberStates}
-                votes={request.votes}
-                excludedStateId={request.stateId}
-                isBusy={isBusy}
-                onVote={(voterStateId, vote) => onVoteMembership(request.id, voterStateId, vote)}
-              />
-
-              <div className="un-card-actions">
-                <button type="button" className="button secondary" disabled={isBusy} onClick={() => onCloseMembershipVote(request.id)}>
-                  Zatvori glasanje
-                </button>
               </div>
-            </article>
-          ))}
-        </div>
-      ) : (
-        <p className="muted-text">Nema otvorenih glasanja o prijemu.</p>
-      )}
-    </section>
+              <button type="button" className="button secondary" disabled={isBusy} onClick={() => onCloseMembershipVote(request.id)}>
+                Zatvori glasanje
+              </button>
+            </header>
+            <UnVoteProgress yesVotes={request.yesVotes} noVotes={request.noVotes}
+              memberCount={memberStates.length} majorityThreshold={majorityThreshold} />
+            <UnBallot members={memberStates} votes={request.votes} excludedStateId={request.stateId} isBusy={isBusy}
+              onVote={(voterStateId, vote) => onVoteMembership(request.id, voterStateId, vote)} />
+          </article>
+        )) : (
+          <div className="un-empty-state">
+            <strong>Nema otvorenih glasanja</strong>
+            <p className="muted-text">Kada drzava podnese zahtev, glasacki listic se pojavljuje ovde.</p>
+          </div>
+        )}
+      </section>
+    </div>
   );
 }
 

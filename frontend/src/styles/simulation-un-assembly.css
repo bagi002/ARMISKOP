@@ -1,60 +1,9 @@
-.un-table-wrap {
-  overflow: auto;
-  border-radius: 0.65rem;
-  border: 1px solid rgba(86, 129, 105, 0.35);
-}
-
-.un-table {
-  width: 100%;
-  border-collapse: collapse;
-  min-width: 960px;
-  background: linear-gradient(180deg, rgba(20, 30, 27, 0.7), rgba(11, 17, 15, 0.8));
-}
-
-.un-table th,
-.un-table td {
-  border-bottom: 1px solid rgba(88, 123, 101, 0.42);
-  padding: 0.6rem 0.55rem;
-  text-align: left;
-  vertical-align: middle;
-}
-
-.un-table th {
-  color: var(--text-secondary);
-  font-size: 0.82rem;
-  letter-spacing: 0.03rem;
-  text-transform: uppercase;
-}
-
-.un-table td {
-  font-size: 0.9rem;
-}
-
-.un-table tbody tr:last-child td {
-  border-bottom: none;
-}
-
+/* Forme i akcije u UN karticama (REQ-SW-208). */
 .un-cell-title {
   display: flex;
   align-items: center;
   gap: 0.4rem;
   flex-wrap: wrap;
-}
-
-.un-cell-restrictions {
-  max-width: 240px;
-  overflow-wrap: anywhere;
-}
-
-.un-row-actions {
-  display: flex;
-  gap: 0.35rem;
-  flex-wrap: wrap;
-}
-
-.un-row-actions .button {
-  padding: 0.34rem 0.6rem;
-  font-size: 0.8rem;
 }
 
 .un-inline-form {
@@ -66,41 +15,6 @@
 
 .un-inline-form label {
   flex: 1 1 200px;
-}
-
-.un-vote-list {
-  display: grid;
-  gap: 0.7rem;
-}
-
-.un-vote-card {
-  border: 1px solid rgba(86, 129, 105, 0.4);
-  border-radius: 0.7rem;
-  background: rgba(24, 35, 31, 0.6);
-  padding: 0.8rem;
-  display: grid;
-  gap: 0.6rem;
-}
-
-.un-vote-card.is-revoked {
-  border-color: rgba(122, 132, 128, 0.4);
-  background: rgba(22, 27, 26, 0.5);
-}
-
-.un-vote-card.is-rejected {
-  border-color: rgba(140, 88, 88, 0.4);
-}
-
-.un-vote-card-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.6rem;
-  flex-wrap: wrap;
-}
-
-.un-vote-card-head strong {
-  font-size: 1rem;
 }
 
 .un-card-actions {

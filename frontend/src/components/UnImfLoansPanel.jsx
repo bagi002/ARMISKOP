@@ -54,8 +54,8 @@ function UnImfLoansPanel({ unOrganization, isBusy, onCreateImfLoan }) {
   };
 
   return (
-    <section className="un-block">
-      <header className="un-block-head un-block-head-actions">
+    <section className="un-card">
+      <header className="un-card-head">
         <div>
           <h3>MMF krediti</h3>
           <p className="muted-text">
@@ -98,18 +98,17 @@ function UnImfLoansPanel({ unOrganization, isBusy, onCreateImfLoan }) {
         </div>
       )}
 
-      <h4 className="un-subhead">Poslednje otplate</h4>
+      <h4 className="un-section-title">Poslednje otplate</h4>
       {(unOrganization.recentImfInstallments ?? []).length > 0 ? (
-        <ul className="un-simple-list">
+        <ul className="un-ledger">
           {unOrganization.recentImfInstallments.map((installment) => (
             <li key={installment.id}>
-              <div>
+              <span className="un-ledger-type type-imf">MMF rata</span>
+              <span>
                 <strong>{installment.toStateName}</strong>
-                <span className="muted-text">
-                  Rata · {formatUnInGameDate(installment.paymentYear, installment.paymentMonth)}
-                </span>
-              </div>
-              <span>{formatRoundedCurrency(installment.amount)}</span>
+                <small>{formatUnInGameDate(installment.paymentYear, installment.paymentMonth)}</small>
+              </span>
+              <span className="un-ledger-amount">+{formatRoundedCurrency(installment.amount)}</span>
             </li>
           ))}
         </ul>
