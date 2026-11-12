@@ -8,8 +8,10 @@ import {
   listSimulationFactoryNames
 } from '../repositories/simulationCityRepository.js';
 import { syncSimulationCitiesInTransaction } from '../repositories/simulationCitySeedRepository.js';
-import { findSimulationMap } from '../repositories/simulationMapRepository.js';
+import { loadCityEconomyContext } from '../repositories/simulationCityEconomyContextRepository.js';
 import { resolveCityOccupation } from '../models/simulationCityOccupationModel.js';
+import { presentNationalities } from '../models/simulationNationalityModel.js';
+import { listCityNationalities } from '../repositories/simulationCityNationalityRepository.js';
 import {
   findLastEconomyTurn,
   findSimulationEconomyHeader,
@@ -18,7 +20,10 @@ import {
 } from '../repositories/simulationEconomyReadRepository.js';
 import { pickDefaultFactoryName, resolveUnemploymentPercent } from '../../../shared/economy/index.js';
 import { notFoundError } from './warErrors.js';
+import { buildCityEducation } from './education/universityReadService.js';
 import { parsePositiveInteger } from './simulationEconomyValidation.js';
+import { loadPotBalances } from '../repositories/simulationStateBudgetPotRepository.js';
+import { loadConfederationPayer } from './confederationInvestmentPayer.js';
 
 async function loadEconomySimulation(simulationIdValue) {
   const simulationId = parsePositiveInteger(simulationIdValue, 'ID simulacije');
@@ -75,10 +80,10 @@ function withOccupiedFromName(city, stateNames) {
 
 async function listPresentedCities(simulationId) {
   const factoriesByCity = groupFactoriesByCity(await listSimulationFactories(simulationId));
-  const map = await findSimulationMap(simulationId);
+  const context = await loadCityEconomyContext(simulationId);
   const stateNames = await listStateNamesById(simulationId);
   return (await listSimulationCities(simulationId)).map((city) => withOccupiedFromName(
-    presentCity(city, factoriesByCity.get(city.id) ?? [], resolveCityOccupation(map, city)),
+    presentCity(city, factoriesByCity.get(city.id) ?? [], context),
     stateNames
   ));
 }
@@ -120,14 +125,20 @@ async function loadCityOrThrow(simulationId, cityIdValue) {
 async function buildCityRecord(simulation, cityId) {
   const city = await loadCityOrThrow(simulation.id, cityId);
   const factories = await listCityFactories(city.id);
-  const occupation = resolveCityOccupation(await findSimulationMap(simulation.id), city);
-  const presented = withOccupiedFromName(presentCity(city, factories, occupation), await listStateNamesById(simulation.id));
+  const context = await loadCityEconomyContext(simulation.id);
+  const occupation = resolveCityOccupation(context.map, city);
+  const presented = withOccupiedFromName(presentCity(city, factories, context), await listStateNamesById(simulation.id));
+  const homeStateId = occupation.officialStateId ?? city.stateId;
   return {
     simulation,
     city: presented,
+    nationalities: presentNationalities(await listCityNationalities(city.id), [homeStateId]),
     stateBudget: await findStateBudget(city.stateId),
-    costs: presentCityCosts(city, factories.length),
-    suggestedFactoryName: pickDefaultFactoryName(city.name, factories.length, await listSimulationFactoryNames(simulation.id))
+    stateBudgetPots: await loadPotBalances(city.stateId),
+    confederationPayer: await loadConfederationPayer(simulation.id, city.stateId),
+    costs: presentCityCosts(presented, factories.length),
+    suggestedFactoryName: pickDefaultFactoryName(city.name, factories.length, await listSimulationFactoryNames(simulation.id)),
+    ...(await buildCityEducation(city, presented.isOccupied))
   };
 }
 

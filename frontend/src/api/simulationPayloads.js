@@ -41,7 +41,11 @@ function normalizeCreateSimulationPayload(payload) {
   return {
     name: payload.name?.trim(),
     startYear: Number(payload.startYear),
-    states: payload.states.map(normalizeCreateSimulationStatePayload),
+    ...(payload.mode === 'multiplayer' ? { mode: payload.mode, players: payload.players } : {}),
+    states: payload.states.map((state) => ({
+      ...normalizeCreateSimulationStatePayload(state),
+      ...(Number.isInteger(state.playerIndex) ? { playerIndex: state.playerIndex } : {})
+    })),
     ...(payload.map
       ? {
         map: {

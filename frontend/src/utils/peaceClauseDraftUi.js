@@ -10,6 +10,8 @@ const clauseTypeOptions = [
     effect: 'Davalac odmah predaje km2 ili izabrane celije primaocu; granica se priznaje.' },
   { value: 'territory_restoration', group: 'Teritorija', label: 'Ponisti sve teritorijalne promene u ovom ratu (i vec priznate)',
     effect: 'Neto dobitnici rata vracaju teritoriju neto gubitnicima.' },
+  { value: 'state_restoration', group: 'Teritorija', label: 'Obnova drzave bez teritorije',
+    effect: 'Izabrane celije davaoca postaju zvanicna teritorija obnovljene drzave; njen najveci grad postaje glavni.' },
   { value: 'demilitarized_zone', group: 'Teritorija', label: 'Demilitarizovana zona',
     effect: 'Izabrane celije mape ne mogu biti deo nove bitke dok zona traje.' },
   { value: 'reparation', group: 'Finansije', label: 'Novcana reparacija u ratama',
@@ -36,6 +38,7 @@ const EMPTY_DRAFTS = {
   territory_transfer: { fromParticipantId: '', toParticipantId: '', fromTerritorialStateId: '', toTerritorialStateId: '',
     amountKm2: '', selectionMode: 'border', mapAnchor: null, mapLocals: [] },
   territory_restoration: {},
+  state_restoration: { fromParticipantId: '', fromTerritorialStateId: '', restoredStateId: '', mapLocals: [] },
   demilitarized_zone: { mapLocals: [], durationMonths: '24' },
   reparation: { debtorParticipantId: '', creditorParticipantId: '', totalAmount: '', installmentCount: '' },
   lump_sum_payment: { payerParticipantId: '', payeeParticipantId: '', amount: '' },
@@ -64,8 +67,20 @@ function validateTerritoryDraft(clause, participants) {
   return Number(clause.amountKm2) > 0 ? '' : 'Unesi pozitivan broj km2.';
 }
 
+function validateStateRestorationDraft(clause, participants, existing) {
+  const from = participants.find((item) => Number(item.id) === Number(clause.fromParticipantId));
+  if (!from) return 'Izaberi davaoca teritorije.';
+  if (from.participantType === 'confederation' && !clause.fromTerritorialStateId) return 'Izaberi clanicu koja daje teritoriju za konfederaciju.';
+  if (!clause.restoredStateId) return 'Izaberi drzavu koja se obnavlja.';
+  if (existing.some((item) => item.type === clause.type && Number(item.restoredStateId) === Number(clause.restoredStateId))) {
+    return 'Ova drzava se vec obnavlja u sporazumu.';
+  }
+  return clause.mapLocals?.length > 0 ? '' : 'Izaberi celije davaoca na mapi.';
+}
+
 const VALIDATORS = {
   territory_transfer: validateTerritoryDraft,
+  state_restoration: validateStateRestorationDraft,
   territory_restoration: (clause, participants, existing) => (existing.some((item) => item.type === clause.type)
     ? 'Sporazum moze imati samo jednu odredbu o ponistavanju teritorijalnih promena.' : ''),
   demilitarized_zone: (clause) => (clause.mapLocals?.length > 0 ? durationError(clause.durationMonths) : 'Oznaci celije zone na mapi.'),
@@ -105,6 +120,13 @@ function validatePeaceClauseDraft(clause, participants = [], existingClauses = [
 const toId = (value) => Number(value);
 const PAYLOADS = {
   territory_restoration: () => ({}),
+  state_restoration: (clause, toCells) => ({
+    fromParticipantId: toId(clause.fromParticipantId),
+    fromTerritorialStateId: clause.fromTerritorialStateId ? toId(clause.fromTerritorialStateId) : null,
+    restoredStateId: toId(clause.restoredStateId),
+    restoredStateName: clause.restoredStateName ?? '',
+    mapCells: toCells ? toCells(clause.mapLocals) : []
+  }),
   demilitarized_zone: (clause, toCells) => ({ mapCells: toCells ? toCells(clause.mapLocals) : [], durationMonths: toId(clause.durationMonths) }),
   reparation: (clause) => ({ debtorParticipantId: toId(clause.debtorParticipantId), creditorParticipantId: toId(clause.creditorParticipantId),
     totalAmount: Number(clause.totalAmount), installmentCount: toId(clause.installmentCount) }),
@@ -137,6 +159,7 @@ function normalizePeaceClausePayload(clause, { toCells = null } = {}) {
 function clauseParticipantIds(clause) {
   const ids = {
     territory_transfer: [clause.fromParticipantId, clause.toParticipantId],
+    state_restoration: [clause.fromParticipantId],
     reparation: [clause.debtorParticipantId, clause.creditorParticipantId],
     income_tribute: [clause.debtorParticipantId, clause.creditorParticipantId],
     lump_sum_payment: [clause.payerParticipantId, clause.payeeParticipantId],

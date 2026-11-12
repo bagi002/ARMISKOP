@@ -1,0 +1,43 @@
+import { stateLink } from './chronicleFormat.js';
+
+// Sabloni vijesti o sporazumima, ultimatumima i savezima (REQ-SW-372). first je akter dogadjaja.
+const treatyTemplates = {
+  diplo_treaty_signed: [
+    (p) => ({ title: `${p.first.name} i ${p.second.name} potpisali sporazum`, body: `Sklopljen je sporazum: ${p.note}.` }),
+    (p) => ({ title: `Novi sporazum: ${p.first.name} - ${p.second.name}`, body: `Diplomate dvije drzave dogovorile su: ${p.note}.` })
+  ],
+  diplo_treaty_broken: [
+    (p) => ({ title: `${p.first.name} prekrsila sporazum sa drzavom ${p.second.name}`, body: `${p.note}. Ugled drzave ${p.first.name} u svijetu je pao.` }),
+    (p) => ({ title: `Izdaja: ${p.first.name} napala ${p.second.name}`, body: `${p.note}. Ostale drzave ce to pamtiti.` })
+  ],
+  diplo_treaty_expired: [
+    (p) => ({ title: `Zavrsen sporazum ${p.first.name} - ${p.second.name}`, body: `${p.note}.` })
+  ],
+  diplo_alliance_notice: [
+    (p) => ({ title: `${p.first.name} raskida savez sa drzavom ${p.second.name}`, body: `${p.note}.` }),
+    (p) => ({ title: `Kraj saveza na vidiku: ${p.first.name} i ${p.second.name}`, body: `${p.note}.` })
+  ],
+  diplo_ultimatum_sent: [
+    (p) => ({ title: `Ultimatum: ${p.first.name} prijeti drzavi ${p.second.name}`, body: `${p.first.name} je postavila ultimatum: "${p.note}".` }),
+    (p) => ({ title: `${p.second.name} dobila ultimatum`, body: `Vlada drzave ${p.first.name} trazi odgovor u roku: "${p.note}".` })
+  ],
+  diplo_ultimatum_accepted: [
+    (p) => ({ title: `${p.first.name} popustila pred ultimatumom`, body: `${p.note}; zahtjev drzave ${p.second.name} je ispunjen.` })
+  ],
+  diplo_ultimatum_rejected: [
+    (p) => ({ title: `${p.first.name} odbila ultimatum drzave ${p.second.name}`, body: `${p.note}. ${p.second.name} sada ima povod za rat.` }),
+    (p) => ({ title: `Napetost raste: ${p.first.name} - ${p.second.name}`, body: `${p.note}; odnosi su naglo zahladili.` })
+  ],
+  diplo_alliance_joined: [
+    (p) => ({ title: `${p.first.name} staje uz saveznika ${p.second.name}`, body: `${p.first.name} je ispunila saveznicku obavezu i usla u rat.` })
+  ],
+  diplo_alliance_refused: [
+    (p) => ({ title: `${p.first.name} ostavila saveznika na cjedilu`, body: `${p.note}. ${p.second.name} je napadnuta, a pomoc nije stigla.` })
+  ]
+};
+
+function treatyEventLinks(type, p) {
+  return [...stateLink(p.first), ...stateLink(p.second)];
+}
+
+export { treatyEventLinks, treatyTemplates };

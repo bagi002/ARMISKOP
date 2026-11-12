@@ -34,7 +34,9 @@ function resolveHoldingStackAggregationKey(stack) {
   return [
     resolveAggregationPart(stack.name),
     resolveAggregationPart(stack.category),
-    resolveAggregationPart(stack.modernizationLevel)
+    resolveAggregationPart(stack.modernizationLevel),
+    resolveAggregationPart(stack.readiness),
+    resolveAggregationPart(stack.transitReadyTurn)
   ].join('::');
 }
 
@@ -138,6 +140,10 @@ function buildHoldingDisplayStack(bucket, key) {
     unitPoints: normalizedRepresentativeStack.unitPoints,
     totalPoints: aggregatedTotalPoints || normalizedRepresentativeStack.unitPoints * bucket.quantity,
     groupId: normalizedRepresentativeStack.groupId,
+    readiness: normalizedRepresentativeStack.readiness,
+    transitKind: normalizedRepresentativeStack.transitKind ?? null,
+    transitReadyTurn: normalizedRepresentativeStack.transitReadyTurn ?? null,
+    upkeepPerTurn: bucket.sourceStacks.reduce((sum, stack) => sum + resolveFiniteNumber(stack.upkeepPerTurn), 0),
     actionStack: null,
     isHoldingAggregated: true,
     sourceGroupCount,

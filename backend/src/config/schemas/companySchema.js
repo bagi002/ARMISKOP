@@ -78,6 +78,7 @@ const COMPANY_TABLES = [
     sold_out_turns INTEGER NOT NULL DEFAULT 0,
     launch_strategy TEXT NOT NULL DEFAULT 'neutral',
     launched_turn INTEGER NOT NULL DEFAULT 0,
+    withdrawn_turn INTEGER,
     predecessor_id INTEGER,
     is_manual INTEGER NOT NULL DEFAULT 0,
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -183,6 +184,13 @@ async function ensureCompanyCoreSchema(run, all) {
   if (!policyColumns.some((column) => column.name === 'learning_enabled')) {
     await run('ALTER TABLE simulation_market_policy ADD COLUMN learning_enabled INTEGER NOT NULL DEFAULT 1;');
   }
+  const productColumns = await all('PRAGMA table_info(simulation_company_products);');
+  if (!productColumns.some((column) => column.name === 'withdrawn_turn')) {
+    await run('ALTER TABLE simulation_company_products ADD COLUMN withdrawn_turn INTEGER;');
+  }
+  // Proizvodi povuceni pre evidencije dobijaju oznaku -9999 ("pre evidencije"); obracun poteza uvek upisuje stvarni potez.
+  await run(`UPDATE simulation_company_products SET withdrawn_turn = -9999
+    WHERE withdrawn_turn IS NULL AND (phase = 'archived' OR sales_status IN ('withdrawn', 'unavailable'));`);
 }
 
 export { ensureCompanyCoreSchema };

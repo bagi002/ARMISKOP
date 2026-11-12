@@ -4,11 +4,13 @@ import UnEntityBadge from './UnEntityBadge';
 import { formatRoundedCurrency } from '../utils/displayNumber';
 import { formatUnInGameDate } from '../utils/simulationUnUi';
 import { listRestrictionChips } from '../utils/unMembersUi';
+import { useMultiplayer } from '../context/MultiplayerContext';
 
 // Kartica clanice (REQ-SW-208): stanje na prvi pogled, ogranicenja kao oznake, akcije clanstva u podnozju.
 function UnMemberCard({ member, complianceRow, isBusy, onEndMembership }) {
   const violationCount = complianceRow?.violationCount ?? 0;
   const restrictionChips = listRestrictionChips(complianceRow);
+  const { ownsState } = useMultiplayer();
   const stats = [
     { label: 'Budzet', value: formatRoundedCurrency(member.budget) },
     { label: 'Teritorije', value: Number(member.territories ?? 0).toLocaleString('sr-RS') },
@@ -48,8 +50,10 @@ function UnMemberCard({ member, complianceRow, isBusy, onEndMembership }) {
       </div>
 
       <footer className="un-member-card-actions">
-        <UnConfirmAction label="Istupanje" confirmLabel="Potvrdi" question={`${member.stateName} napusta UN?`}
-          tone="ghost" isBusy={isBusy} onConfirm={() => onEndMembership(member, 'withdrawal')} />
+        {ownsState(member.stateId) ? (
+          <UnConfirmAction label="Istupanje" confirmLabel="Potvrdi" question={`${member.stateName} napusta UN?`}
+            tone="ghost" isBusy={isBusy} onConfirm={() => onEndMembership(member, 'withdrawal')} />
+        ) : null}
         <UnConfirmAction label="Iskljucenje" confirmLabel="Potvrdi"
           question="Iskljucenje trazi vazecu rezoluciju ciljanu na clanicu."
           isBusy={isBusy} onConfirm={() => onEndMembership(member, 'expulsion')} />

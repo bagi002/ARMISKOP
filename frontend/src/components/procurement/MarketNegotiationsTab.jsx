@@ -19,7 +19,7 @@ function MarketNegotiationsTab({ negotiations, timeline, onOpen = null, emptyTex
                 <td>{negotiation.id}</td>
                 <td>
                   <strong>{negotiation.productName}</strong>
-                  <span className="muted-text procurement-subline">{categoryLabel(negotiation.category)}{negotiation.origin === 'proactive' ? ' · ponuda kompanije' : ''}</span>
+                  <span className="muted-text procurement-subline">{categoryLabel(negotiation.category)}{negotiation.origin === 'proactive' ? ' · ponuda kompanije' : ''}{negotiation.origin === 'tender' ? ' · tender' : ''}</span>
                 </td>
                 <td>{negotiation.companyName}</td>
                 <td>{negotiation.stateName}</td>

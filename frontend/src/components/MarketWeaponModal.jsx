@@ -31,15 +31,16 @@ function MarketWeaponModal({
   const selectedCategory = useMemo(() => {
     return marketWeaponCategoryByValue[category] ?? marketWeaponCategoryByValue[marketWeaponCategoryOptions[0].value];
   }, [category]);
+  const statStep = selectedCategory?.step ?? 1;
 
   useEffect(() => {
     if (!isOpen || !selectedCategory) {
       return;
     }
-    setAttack((previous) => resolveNormalizedRangeValue(previous, selectedCategory.limits.attack));
-    setDefense((previous) => resolveNormalizedRangeValue(previous, selectedCategory.limits.defense));
-    setHealth((previous) => resolveNormalizedRangeValue(previous, selectedCategory.limits.health));
-  }, [isOpen, selectedCategory]);
+    setAttack((previous) => resolveNormalizedRangeValue(previous, selectedCategory.limits.attack, statStep));
+    setDefense((previous) => resolveNormalizedRangeValue(previous, selectedCategory.limits.defense, statStep));
+    setHealth((previous) => resolveNormalizedRangeValue(previous, selectedCategory.limits.health, statStep));
+  }, [isOpen, selectedCategory, statStep]);
 
   const currentPoints = useMemo(() => resolveWeaponPoints({ attack, defense, health }), [attack, defense, health]);
   const quote = useMarketPricePreview(simulationId, isOpen, category, attack, defense, health);
@@ -48,9 +49,9 @@ function MarketWeaponModal({
     if (!selectedCategory) {
       return;
     }
-    setAttack(resolveAverageValue(selectedCategory.limits.attack.min, selectedCategory.limits.attack.max));
-    setDefense(resolveAverageValue(selectedCategory.limits.defense.min, selectedCategory.limits.defense.max));
-    setHealth(resolveAverageValue(selectedCategory.limits.health.min, selectedCategory.limits.health.max));
+    setAttack(resolveAverageValue(selectedCategory.limits.attack.min, selectedCategory.limits.attack.max, statStep));
+    setDefense(resolveAverageValue(selectedCategory.limits.defense.min, selectedCategory.limits.defense.max, statStep));
+    setHealth(resolveAverageValue(selectedCategory.limits.health.min, selectedCategory.limits.health.max, statStep));
   };
 
   const handleSubmit = (event) => {
@@ -131,7 +132,7 @@ function MarketWeaponModal({
                 onChange={setAttack}
                 min={selectedCategory.limits.attack.min}
                 max={selectedCategory.limits.attack.max}
-                step={1}
+                step={statStep}
               />
               <MarketRangeField
                 label="DEF"
@@ -139,7 +140,7 @@ function MarketWeaponModal({
                 onChange={setDefense}
                 min={selectedCategory.limits.defense.min}
                 max={selectedCategory.limits.defense.max}
-                step={1}
+                step={statStep}
               />
               <MarketRangeField
                 label="HELTH"
@@ -147,7 +148,7 @@ function MarketWeaponModal({
                 onChange={setHealth}
                 min={selectedCategory.limits.health.min}
                 max={selectedCategory.limits.health.max}
-                step={1}
+                step={statStep}
               />
             </div>
             <MarketWeaponPriceHint points={currentPoints} price={quote.price} error={quote.error} />

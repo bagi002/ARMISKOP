@@ -2,6 +2,8 @@ import { resolveGdpPerCapita } from '../../../shared/economy/index.js';
 import { combatCategories } from '../combat/combatCategories.js';
 import { armyCategoryLabelByValue } from '../models/armyWeaponStackModel.js';
 import { parseCategoryStats } from '../models/simulationStatisticsModel.js';
+import { groupNationalityTurnRows, listNationalityStates } from '../models/simulationNationalityStatisticsModel.js';
+import { listStateNationalityTurnStats } from '../repositories/simulationNationalityStatisticsRepository.js';
 import { findSimulationEconomyHeader } from '../repositories/simulationEconomyReadRepository.js';
 import {
   findSimulationTurn,
@@ -40,10 +42,13 @@ async function getSimulationStatisticsRecord(simulationIdValue) {
 
   const stateRows = await listStateTurnStats(simulationId, currentTurn);
   const armyRows = await listArmyTurnStats(simulationId, currentTurn);
+  const nationalityRows = await listStateNationalityTurnStats(simulationId, currentTurn);
+  const nationalitiesByState = groupNationalityTurnRows(nationalityRows);
   return {
     simulation,
     turns: collectTurns([...stateRows, ...armyRows]),
     categories: combatCategories.map((key) => ({ key, label: armyCategoryLabelByValue[key] ?? key })),
+    nationalities: listNationalityStates(nationalityRows),
     states: groupSeries(
       stateRows,
       (row) => Number(row.state_id),
@@ -57,8 +62,10 @@ async function getSimulationStatisticsRecord(simulationIdValue) {
           budget: Number(row.budget),
           income,
           gdpPerCapita: resolveGdpPerCapita(income, row.population),
+          knowledgeIndex: row.knowledge_index === null || row.knowledge_index === undefined ? null : Number(row.knowledge_index),
           armyPoints: Number(row.army_points),
-          categories: parseCategoryStats(row.category_stats)
+          categories: parseCategoryStats(row.category_stats),
+          nationalities: nationalitiesByState.get(Number(row.state_id))?.get(Number(row.turn_number)) ?? null
         };
       }
     ),

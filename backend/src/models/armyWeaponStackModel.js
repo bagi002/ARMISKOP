@@ -2,6 +2,7 @@ import { resolveWeaponUnitPoints } from '../../../shared/weapons/weaponPoints.js
 import { resolveModernizationQuote, resolveWeaponPrice } from './weaponPricingPolicy.js';
 import { resolveBaseStats, resolveConditionPercent } from './weaponAgingPolicy.js';
 const armyCategoryLabelByValue = {
+  small_arms: 'Puske',
   armored_vehicles: 'Oklopna vozila',
   artillery: 'Artiljerija',
   tanks: 'Tenkovi',
@@ -11,6 +12,7 @@ const armyCategoryLabelByValue = {
 };
 
 const armyCategoryCountKeyByValue = {
+  small_arms: 'smallArmsCount',
   armored_vehicles: 'armoredVehicleCount',
   artillery: 'artilleryCount',
   tanks: 'tankCount',
@@ -23,6 +25,7 @@ const armyCategoryCountKeys = Object.values(armyCategoryCountKeyByValue);
 
 function createEmptyCategoryCounts() {
   return {
+    smallArmsCount: 0,
     armoredVehicleCount: 0,
     artilleryCount: 0,
     tankCount: 0,
@@ -85,6 +88,9 @@ function normalizeArmyWeaponStackRow(row) {
     purchaseYear: row.purchase_year === null || row.purchase_year === undefined ? null : Number(row.purchase_year),
     purchaseMonth: row.purchase_month === null || row.purchase_month === undefined ? null : Number(row.purchase_month),
     refitMonths: normalizeNonNegativeInteger(row.refit_months),
+    reserveWearMonths: Math.max(0, Number(row.reserve_wear_months ?? 0) || 0),
+    transitKind: row.transit_kind ?? null,
+    transitReadyTurn: row.transit_kind ? Number(row.transit_ready_turn) : null,
     modernizationLevel,
     unitPoints,
     totalPoints: unitPoints * quantity,

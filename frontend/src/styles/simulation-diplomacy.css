@@ -1,0 +1,46 @@
+/* Diplomatija: matrica odnosa, sporazumi, ponude i kartica Odnosi (REQ-SW-371). */
+.diplomacy-page { display: grid; gap: 1rem; }
+.diplomacy-columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); gap: 1rem; }
+.diplomacy-columns h2, .diplomacy-columns h3 { margin-top: 0; }
+
+.diplomacy-matrix-scroll { overflow: auto; max-height: 34rem; }
+.diplomacy-matrix { border-collapse: collapse; font-size: .78rem; }
+.diplomacy-matrix th, .diplomacy-matrix td { border: 1px solid var(--border); padding: .25rem .4rem; text-align: center; white-space: nowrap; }
+.diplomacy-matrix thead th { position: sticky; top: 0; background: var(--bg-secondary); z-index: 1; }
+.diplomacy-matrix tbody th { position: sticky; left: 0; background: var(--bg-secondary); text-align: left; }
+.diplomacy-matrix-head { display: inline-block; max-width: 6rem; overflow: hidden; text-overflow: ellipsis; }
+.diplomacy-cell.self { color: var(--text-secondary); }
+
+.tone-friendly { background: #3f8a5a66; }
+.tone-warm { background: #6c9b7944; }
+.tone-neutral { background: transparent; }
+.tone-cold { background: #b0805244; }
+.tone-hostile { background: #b0464666; }
+
+.diplomacy-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+.diplomacy-item { display: flex; justify-content: space-between; gap: .8rem; padding: .6rem .7rem; border: 1px solid var(--border); border-radius: .6rem; background: var(--bg-tertiary); }
+.diplomacy-item > div:first-child { display: grid; gap: .15rem; }
+.diplomacy-item.kind-ultimatum { border-color: #b0464688; }
+.diplomacy-item.kind-alliance_call { border-color: #f2b84b88; }
+.diplomacy-item.status-broken { border-color: #b0464688; }
+.diplomacy-item-side { display: flex; gap: .4rem; align-items: flex-start; flex-wrap: wrap; justify-content: flex-end; }
+.diplomacy-badge { font-size: .7rem; text-transform: uppercase; letter-spacing: .08em; color: var(--text-secondary); }
+.diplomacy-quote { font-style: italic; }
+
+.diplomacy-events { list-style: none; margin: 0; padding: 0; display: grid; gap: .35rem; font-size: .82rem; }
+.diplomacy-events li { display: flex; flex-wrap: wrap; gap: .5rem; align-items: baseline; border-bottom: 1px solid var(--border); padding-bottom: .3rem; }
+.diplomacy-event-turn { color: var(--text-secondary); min-width: 2.5rem; }
+.diplomacy-event-kind { font-weight: 600; }
+.delta-up { color: var(--success); }
+.delta-down { color: var(--danger); }
+
+.diplomacy-ranking { list-style: none; margin: 0; padding: 0; display: grid; gap: .3rem; }
+.diplomacy-ranking li { display: flex; justify-content: space-between; gap: .5rem; }
+.diplomacy-pill { padding: 0 .5rem; border-radius: 999px; border: 1px solid var(--border); font-weight: 600; }
+
+.diplomacy-tab { display: grid; gap: 1rem; }
+.diplomacy-tab-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.diplomacy-tab-head h2 { margin: 0; }
+.diplomacy-form { display: grid; gap: .6rem; max-width: 34rem; }
+.diplomacy-form label { display: grid; gap: .2rem; font-size: .8rem; }
+.diplomacy-form-actions { display: flex; gap: .5rem; flex-wrap: wrap; }

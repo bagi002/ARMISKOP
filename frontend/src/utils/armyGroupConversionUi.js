@@ -1,4 +1,7 @@
 import { resolveSubtreeGroupIds } from './armyWeaponTreeUi';
+import { DEFAULT_UNIT_TYPE, validateUnitStaffing } from './armyUnitStaffingUi';
+import { findCapacityViolations, planConversionDistribution } from '../../../shared/weapons/unitConversionPolicy.js';
+import { armyCategoryLabels } from './simulationArmyDetailsUi';
 
 function resolveGroupConversionContext(index, stacks, group) {
   if (!group) {
@@ -18,14 +21,35 @@ function resolveGroupConversionContext(index, stacks, group) {
   };
 }
 
-function createConversionUnitDraft(name) {
-  return { name, quantitiesByStackId: {} };
+function createConversionUnitDraft(name = '', unitType = DEFAULT_UNIT_TYPE) {
+  return { name, unitType, personnel: '', quantitiesByStackId: {} };
 }
 
-function createGroupConversionDraft(nodeName) {
-  return {
-    units: [createConversionUnitDraft(`${nodeName} - 1. jedinica`), createConversionUnitDraft(`${nodeName} - 2. jedinica`)]
-  };
+function createGroupConversionDraft(unitType = DEFAULT_UNIT_TYPE) {
+  return { units: [createConversionUnitDraft('', unitType), createConversionUnitDraft('', unitType)] };
+}
+
+// Ljudi izvorne jedinice dijele se novim jedinicama; zbir mora ostati isti (REQ-SW-317).
+function applyEvenPersonnelSplit(units, totalPersonnel) {
+  const shares = resolveEvenQuantities(totalPersonnel, units.length);
+  return units.map((unit, index) => ({ ...unit, personnel: String(shares[index] ?? 0) }));
+}
+
+function resolvePersonnelSplitSum(units) {
+  return units.reduce((sum, unit) => sum + (Number(unit.personnel) || 0), 0);
+}
+
+function validatePersonnelSplit(units, sourcePersonnel) {
+  if (sourcePersonnel <= 0) return '';
+  for (const unit of units) {
+    const error = validateUnitStaffing(unit, `Jedinica "${unit.name?.trim() || '?'}"`);
+    if (error) return error;
+  }
+  const sum = resolvePersonnelSplitSum(units);
+  if (units.length > 0 && sum !== sourcePersonnel) {
+    return `Zbir ljudi novih jedinica (${sum}) mora biti jednak broju ljudi jedinice (${sourcePersonnel}).`;
+  }
+  return '';
 }
 
 function resolveEvenQuantities(totalQuantity, unitCount) {
@@ -45,14 +69,12 @@ function resolveEvenQuantities(totalQuantity, unitCount) {
   });
 }
 
+// Raspodjela do formacijske tablice svake nove jedinice; ono sto ne stane ostaje za Rezervu (REQ-SW-342).
 function applyEvenConversionDistribution(units, stacks) {
+  const { allocations } = planConversionDistribution(stacks, units);
   return units.map((unit, unitIndex) => {
     const quantitiesByStackId = {};
-
-    for (const stack of stacks) {
-      quantitiesByStackId[stack.id] = resolveEvenQuantities(stack.quantity, units.length)[unitIndex];
-    }
-
+    for (const stack of stacks) quantitiesByStackId[stack.id] = allocations[unitIndex]?.[stack.id] ?? 0;
     return { ...unit, quantitiesByStackId };
   });
 }
@@ -75,7 +97,10 @@ function resolveConversionDistributionSummary(units, stacks) {
   });
 }
 
-function validateGroupConversionDraft(units, stacks) {
+const CATEGORY_LABEL = Object.fromEntries(armyCategoryLabels.map((entry) => [entry.value, entry.label]));
+
+// unitLabels: nazivi novih jedinica za poruku (upisani ili po sablonu).
+function validateGroupConversionDraft(units, stacks, unitLabels = []) {
   if (stacks.length > 0 && units.length === 0) {
     return 'Jedinica sa naoruzanjem mora dobiti bar jednu novu jedinicu za raspodelu.';
   }
@@ -85,8 +110,9 @@ function validateGroupConversionDraft(units, stacks) {
   for (const unit of units) {
     const name = unit.name?.trim();
 
+    // Prazan naziv = naziv po sablonu (REQ-SW-330).
     if (!name) {
-      return 'Svaka nova jedinica mora imati naziv.';
+      continue;
     }
 
     const nameKey = name.toLocaleLowerCase('sr-Latn');
@@ -99,9 +125,16 @@ function validateGroupConversionDraft(units, stacks) {
   }
 
   for (const summary of resolveConversionDistributionSummary(units, stacks)) {
-    if (summary.remainingQuantity !== 0) {
-      return `Naoruzanje "${summary.name}" mora biti u celosti rasporedjeno (rasporedjeno ${summary.assignedQuantity} od ${summary.totalQuantity}).`;
+    if (summary.remainingQuantity < 0) {
+      return `Naoruzanje "${summary.name}" je rasporedjeno preko kolicine (${summary.assignedQuantity} od ${summary.totalQuantity}).`;
     }
+  }
+
+  const [violation] = findCapacityViolations(stacks, units, units.map((unit) => unit.quantitiesByStackId ?? {}));
+  if (violation) {
+    const label = unitLabels[violation.unitIndex] || `Jedinica #${violation.unitIndex + 1}`;
+    return `${label}: ${CATEGORY_LABEL[violation.category] ?? violation.category} ${violation.assigned}, a formacijska tablica dozvoljava ${violation.maximum}. `
+      + 'Smanji kolicinu (visak ostaje za Rezervu) ili klikni "Rasporedi po tablici".';
   }
 
   return '';
@@ -112,6 +145,8 @@ function buildGroupConversionPayload(units) {
     targetType: 'holding',
     units: units.map((unit) => ({
       name: unit.name?.trim(),
+      unitType: unit.unitType,
+      personnel: unit.personnel,
       stacks: Object.entries(unit.quantitiesByStackId ?? {})
         .map(([stackId, quantity]) => ({ stackId: Number(stackId), quantity: Number(quantity) }))
         .filter((allocation) => Number.isInteger(allocation.quantity) && allocation.quantity > 0)
@@ -121,6 +156,9 @@ function buildGroupConversionPayload(units) {
 
 export {
   applyEvenConversionDistribution,
+  applyEvenPersonnelSplit,
+  resolvePersonnelSplitSum,
+  validatePersonnelSplit,
   buildGroupConversionPayload,
   createConversionUnitDraft,
   createGroupConversionDraft,

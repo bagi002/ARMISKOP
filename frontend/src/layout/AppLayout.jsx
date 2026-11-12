@@ -1,9 +1,14 @@
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import SimulationSidebar from '../components/SimulationSidebar';
+import VisualThemeToggle from '../components/VisualThemeToggle';
+import SimulationMultiplayerGate from '../components/multiplayer/SimulationMultiplayerGate';
+import ChroniclePopup from '../components/chronicle/ChroniclePopup';
+import { MultiplayerProvider } from '../context/MultiplayerContext';
 
 function AppLayout() {
   const { pathname } = useLocation();
-  const isSimulationRoute = /^\/simulations\/\d+(?:\/.*)?$/.test(pathname);
+  const simulationMatch = /^\/simulations\/(\d+)(?:\/.*)?$/.exec(pathname);
+  const isSimulationRoute = Boolean(simulationMatch);
 
   return (
     <div className="app-shell">
@@ -15,11 +20,17 @@ function AppLayout() {
               ARMISKOP
             </Link>
           </div>
+          <VisualThemeToggle />
         </div>
       </header>
       <main className="container page-content">
         {isSimulationRoute ? (
-          <Outlet />
+          <MultiplayerProvider simulationId={simulationMatch[1]}>
+            <SimulationMultiplayerGate>
+              <Outlet />
+              <ChroniclePopup simulationId={simulationMatch[1]} />
+            </SimulationMultiplayerGate>
+          </MultiplayerProvider>
         ) : (
           <div className="app-main-layout">
             <SimulationSidebar mode="global" />

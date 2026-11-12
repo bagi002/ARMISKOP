@@ -38,6 +38,7 @@ function createDefaultResolutionDraft() {
     supersedesResolutionIds: [],
     measures: [],
     warMandate: { enabled: false, warId: '', side: '' },
+    imfLoanIds: [],
     clauses: {
       restriction: createEmptyClauseState(),
       limit: createEmptyClauseState(),
@@ -97,7 +98,14 @@ function setRuleTarget(draft, kind, ruleType, patch) {
 function countDraftProvisions(draft) {
   if (!hasProvisions(draft)) return 0;
   const ruleCount = Object.values(draft.clauses).reduce((sum, clauseState) => sum + clauseState.enabled.length, 0);
-  return ruleCount + draft.measures.length + (draft.warMandate.enabled ? 1 : 0);
+  return ruleCount + draft.measures.length + (draft.warMandate.enabled ? 1 : 0) + draft.imfLoanIds.length;
+}
+
+// Odobravanje predloga MMF kredita je jednokratna odredba rezolucije (REQ-SW-257).
+function toggleImfLoan(draft, loanId) {
+  const key = String(loanId);
+  const ids = draft.imfLoanIds.includes(key) ? draft.imfLoanIds.filter((id) => id !== key) : [...draft.imfLoanIds, key];
+  return { ...draft, imfLoanIds: ids };
 }
 
 export {
@@ -110,6 +118,7 @@ export {
   removeResolutionMeasure,
   setResolutionKind,
   setWarMandateDraft,
+  toggleImfLoan,
   toggleSupersededResolution,
   unResolutionKindOptions,
   updateResolutionMeasure

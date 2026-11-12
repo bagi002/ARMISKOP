@@ -6,6 +6,8 @@ import {
   resolveRefitAfterModernization
 } from '../models/weaponAgingPolicy.js';
 import { run } from '../config/database.js';
+import { STATE_EXPENSE } from '../../../shared/economy/stateExpensePolicy.js';
+import { recordStateExpense } from './simulationStateExpenseRepository.js';
 import { findSimulationArmyStructureById } from './simulationArmyStructureReadRepository.js';
 import {
   ensureArmyInSimulation,
@@ -16,6 +18,7 @@ import {
 } from './simulationArmyStructureShared.js';
 import { resolveStackMergeSignature, upsertWeaponStackInGroup } from './simulationArmyStructureWriteHelpers.js';
 import { rememberWeaponModernizationPreset } from './simulationWeaponModernizationPresetRepository.js';
+import { ensureMilitaryBudget } from '../services/armyBudget/armyBudgetGuard.js';
 
 const MAX_MODERNIZATION_LEVEL = 3;
 
@@ -76,6 +79,10 @@ async function modernizeSimulationArmyWeaponStack(simulationId, armyId, stackId,
   if (modernizationCost > stateBudget) {
     throw new Error('Drzava nema dovoljno budzeta za modernizaciju ovog naoruzanja.');
   }
+  const budgetOptions = await ensureMilitaryBudget({
+    stateId: armyRow.state_id, armyId, category: STATE_EXPENSE.WEAPON_MODERNIZATION, amount: modernizationCost,
+    makeError: (message) => new Error(message)
+  });
 
   const currentDate = await findSimulationCurrentDate(simulationId);
   const modernizedSignature = resolveModernizedStackSignature(sourceStack, payload.name, currentDate);
@@ -107,7 +114,8 @@ async function modernizeSimulationArmyWeaponStack(simulationId, armyId, stackId,
       armyId,
       Number(sourceStack.group_id),
       modernizedSignature,
-      payload.quantity
+      payload.quantity,
+      { capacity: 'skip' }
     );
 
     const budgetUpdateResult = await run(
@@ -122,6 +130,7 @@ async function modernizeSimulationArmyWeaponStack(simulationId, armyId, stackId,
     if (Number(budgetUpdateResult.changes ?? 0) !== 1) {
       throw new Error('Drzava nema dovoljno budzeta za modernizaciju ovog naoruzanja.');
     }
+    await recordStateExpense(armyRow.state_id, STATE_EXPENSE.WEAPON_MODERNIZATION, modernizationCost, budgetOptions);
 
     await rememberWeaponModernizationPreset(simulationId, {
       sourceName: sourceStack.name,

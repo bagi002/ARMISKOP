@@ -1,4 +1,4 @@
-const MARKET_CATEGORY_VALUES = ['armored_vehicles', 'artillery', 'tanks', 'pvo', 'helicopters', 'aircraft'];
+const MARKET_CATEGORY_VALUES = ['small_arms', 'armored_vehicles', 'artillery', 'tanks', 'pvo', 'helicopters', 'aircraft'];
 
 function resolveMajorityThreshold(memberCount) {
   const normalizedMemberCount = Number(memberCount);

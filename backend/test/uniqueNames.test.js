@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { all, createEconomySimulation, run, stateIdByName } from './economyTestHarness.js';
+import { all, createEconomySimulation, run, stateIdByName, setStateBudget } from './economyTestHarness.js';
 
 const cityActions = await import('../src/services/simulationCityActionService.js');
 const { getSimulationCityRecord } = await import('../src/services/simulationEconomyService.js');
@@ -9,7 +9,7 @@ const economy = await import('../../shared/economy/index.js');
 
 async function richCities(simulationId) {
   const severId = await stateIdByName(simulationId, 'Sever');
-  await run('UPDATE simulation_states SET starting_budget = 10000000 WHERE id = ?;', [severId]);
+  await setStateBudget(severId, 10000000);
   const cities = await all('SELECT id, name FROM simulation_cities WHERE state_id = ? ORDER BY id;', [severId]);
   return { severId, cities };
 }

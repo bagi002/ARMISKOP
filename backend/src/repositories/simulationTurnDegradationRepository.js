@@ -30,7 +30,7 @@ async function applyArmyStackAging(simulationId, date) {
   const rows = await all(
     `
       SELECT id, attack, defense, health, base_attack, base_defense, base_health,
-        purchase_year, purchase_month, refit_months
+        purchase_year, purchase_month, refit_months, reserve_wear_months
       FROM simulation_army_weapon_stacks
       WHERE simulation_id = ?;
     `,

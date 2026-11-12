@@ -1,6 +1,12 @@
 import { executeSimulationNextTurn, resolveNextTurnTimeline } from '../repositories/simulationTurnRepository.js';
 import { findSimulationById } from '../repositories/simulationRepository.js';
 import { runCompanyBoardMeeting } from './companies/companyBoardService.js';
+import { processTenderDeadlines } from './companies/tenderDeadlineService.js';
+import { generateChronicleEdition } from './chronicle/simulationChronicleService.js';
+import { applyGeneralTurns } from './general/generalTurnService.js';
+import { applyDefenseTurns } from './defense/defenseTurnService.js';
+import { applyPremierTurns } from './premier/premierTurnService.js';
+import { applyCabinetTurns } from './cabinet/cabinetTurnService.js';
 import { listNextTurnBattleProposals } from '../repositories/simulationBattleRoundPreviewRepository.js';
 import { conflictError, validationError } from './warErrors.js';
 import { ensureObjectPayload, parsePositiveInteger } from './simulationWarValidation.js';
@@ -100,9 +106,36 @@ async function executeSimulationNextTurnRecord(simulationIdValue, payloadValue) 
   }
 
   await executeSimulationNextTurn(simulationId, { battleApprovals: battleApprovals ?? new Map() });
+  // Potez je vec upisan: greska jedne AI faze ne preskace ostale (REQ-SW-455).
+  // Neizabrani tenderi dobijaju najbolju ponudu pre sjednice uprave (REQ-SW-289).
+  await runPhase('Tenderi nisu obradjeni', () => processTenderDeadlines(simulationId));
   // Sjednica uprave AI kompanija posle commit-a obracuna (REQ-SW-165, REQ-SW-169).
-  await runCompanyBoardMeeting(simulationId);
+  await runPhase('Sjednica uprave nije odrzana', () => runCompanyBoardMeeting(simulationId));
+  // Ministar unutrasnjih poslova bira premijera kada je funkcija prazna (REQ-SW-430).
+  await runPhase('Nasljednik premijera nije izabran', () => applyCabinetTurns(simulationId, 'succession'));
+  // Premijer prije ministra odbrane: imenovanja, profil, budzet vlade, mandati ministara (REQ-SW-410).
+  await runPhase('Premijeri nisu odradili potez', () => applyPremierTurns(simulationId, 'before'));
+  // Ministar finansija posle budzeta vlade: prenosi, otplata, krediti (REQ-SW-424).
+  await runPhase('Ministri finansija nisu odradili potez', () => applyCabinetTurns(simulationId, 'finance'));
+  // Ministar odbrane prije generala: nova vojska, generali i ciljevi, baze, raspodjela budzeta (REQ-SW-403).
+  await runPhase('Ministri odbrane nisu odradili potez', () => applyDefenseTurns(simulationId));
+  // Generali vojski posle commit-a; naredjenja se izvrsavaju u sledecem obracunu (REQ-SW-391).
+  await runPhase('Generali nisu odradili potez', () => applyGeneralTurns(simulationId));
+  // Rat i mir iz vlade posle generala: predlozi rata, ponude mira i odgovori premijera (REQ-SW-419..421).
+  await runPhase('Premijeri nisu odlucili o ratu i miru', () => applyPremierTurns(simulationId, 'after'));
+  // Ministar spoljnih poslova, okupirani gradovi i ustanak, pa saglasnost na zahtjeve (REQ-SW-424, REQ-SW-434).
+  await runPhase('Spoljni i unutrasnji ministri nisu odradili potez', () => applyCabinetTurns(simulationId, 'foreign'));
+  // Izdanje hronike; greska ne obara vec upisan potez, izdanje se dopuni pri prvom citanju (REQ-SW-240).
+  await runPhase('Hronika nije generisana', () => generateChronicleEdition(simulationId));
   return findSimulationById(simulationId);
+}
+
+async function runPhase(label, phase) {
+  try {
+    await phase();
+  } catch (error) {
+    console.error(`${label}:`, error);
+  }
 }
 
 export { executeSimulationNextTurnRecord, getNextTurnBattlePreviewRecord };

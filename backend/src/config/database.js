@@ -3,6 +3,8 @@ import { fileURLToPath } from 'url';
 import sqlite3 from 'sqlite3';
 import { ensureWeaponPricingSchema } from './schemas/weaponPricingSchema.js';
 import { ensureMapSchema } from './schemas/mapSchema.js';
+import { ensureArmyMovementSchema } from './schemas/armyMovementSchema.js';
+import { ensureContactBattleSchema } from './schemas/contactBattleSchema.js';
 import { ensureEconomySchema } from './schemas/economySchema.js';
 import { ensureStatisticsSchema } from './schemas/statisticsSchema.js';
 import { ensureConfederationMembershipSchema } from './schemas/confederationSchema.js';
@@ -24,7 +26,7 @@ import { ensureCompanyCoreSchema } from './schemas/companySchema.js';
 import { ensureCompanyAgentSchema } from './schemas/companyAgentSchema.js';
 import { ensureProcurementSchema } from './schemas/procurementSchema.js';
 import { ensureIndustryStatisticsSchema } from './schemas/industryStatisticsSchema.js';
-
+import { ensureStateSystemsSchema } from './schemas/stateSystemsSchema.js';
 sqlite3.verbose();
 
 const __filename = fileURLToPath(import.meta.url);
@@ -148,9 +150,7 @@ async function initializeDatabase() {
       created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
     );
   `);
-
   await ensureSimulationTimelineSchema();
-
   await run(`
     CREATE TABLE IF NOT EXISTS simulation_states (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -181,12 +181,15 @@ async function initializeDatabase() {
   await ensureWeaponPricingSchema(run);
   await migrateWeaponAging(run, all, dbPath);
   await ensureMapSchema(run, all);
+  await ensureArmyMovementSchema(run, all);
+  await ensureContactBattleSchema(run, all);
   await ensureEconomySchema(run, all);
   await ensureStatisticsSchema(run, all);
   await ensureCompanyCoreSchema(run, all);
   await ensureCompanyAgentSchema(run);
   await ensureProcurementSchema(run, all);
   await ensureIndustryStatisticsSchema(run);
+  await ensureStateSystemsSchema(run, all);
 }
 
 function getDatabasePath() {

@@ -6,6 +6,7 @@ import { applyTechGain, resolveFamilyGain, resolveUpgradeGain } from '../../comp
 import { insertLine, insertOrder, updateProject } from '../../repositories/simulationCompanyAssetRepository.js';
 import { closeAnnouncements, listUsedFamilies, reserveFamily } from '../../repositories/simulationCompanyMarketRepository.js';
 import { insertProduct, upsertCompetency } from '../../repositories/simulationCompanyProductRepository.js';
+import { createTenderContract, startTenderProduction } from './turnTenderContracts.js';
 
 // Zavrsetak razvojnih projekata i ulazaka u kategoriju (REQ-SW-167): razvoj je predvidiv.
 const SPECIALIZED_MIX = Object.freeze({ balanced: 'defense', defense: 'attack', attack: 'defense', health: 'defense' });
@@ -73,9 +74,12 @@ async function completeProject(context, company, project) {
   }
   await upsertCompetency(company.id, { ...updated, lastActiveTurn: context.timeline.turn });
 
-  const productId = await launchProduct(context, company, { ...project, details: { ...project.details, position: project.projectType === 'category' ? 'standard' : project.details.position } }, base, updated.techLevel, linePoints);
+  // Ugovor sa tendera vec ima model u razvoju (REQ-SW-297); ostali projekti lansiraju novi model.
+  const tenderProductId = project.details.tenderBidId ? await startTenderProduction(context, company, project) : null;
+  const productId = tenderProductId ?? await launchProduct(context, company, { ...project, details: { ...project.details, position: project.projectType === 'category' ? 'standard' : project.details.position } }, base, updated.techLevel, linePoints);
   await updateProject(project.id, { status: 'done', resultProductId: productId });
   await closeAnnouncements(company.id, project.category, project.projectType === 'category' ? 'category' : 'family');
+  if (project.details.tenderBidId && !tenderProductId) await createTenderContract(context, company, project, productId);
 }
 
 async function processProjects(context) {
@@ -86,4 +90,4 @@ async function processProjects(context) {
   }
 }
 
-export { processProjects };
+export { processProjects, resolveProjectName };

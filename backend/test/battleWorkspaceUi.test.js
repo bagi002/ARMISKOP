@@ -20,8 +20,9 @@ function loadComponent(filename) {
   const module = { exports: {} };
   cache.set(absolute, module);
   const source = fs.readFileSync(absolute, 'utf8');
+  // Vite puni import.meta.env; u cjs transformaciji je import.meta prazan, pa ga definisemo.
   const code = transformSync(source, { loader: absolute.endsWith('.jsx') ? 'jsx' : 'js',
-    format: 'cjs', jsx: 'automatic' }).code;
+    format: 'cjs', jsx: 'automatic', define: { 'import.meta.env': '{}' } }).code;
   const localRequire = (specifier) => {
     if (!specifier.startsWith('.')) return requireFrontend(specifier);
     const resolved = path.resolve(path.dirname(absolute), specifier);

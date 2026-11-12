@@ -47,7 +47,7 @@ async function listEngagedStacks(battleId) {
         s.quantity
       FROM simulation_battle_engagements e
       INNER JOIN simulation_army_weapon_stacks s ON s.group_id = e.group_id
-      WHERE e.battle_id = ? AND e.status = 'active' AND s.quantity > 0
+      WHERE e.battle_id = ? AND e.status = 'active' AND s.quantity > 0 AND s.transit_kind IS NULL
       ORDER BY e.id ASC, s.id ASC;
     `,
     [battleId]
@@ -69,11 +69,14 @@ async function listBattleEngagementRows(battleId) {
         CASE
           WHEN e.status = 'active' THEN COALESCE(g.name, e.group_name_snapshot)
           ELSE e.group_name_snapshot
-        END AS current_group_name
+        END AS current_group_name,
+        g.unit_type AS current_unit_type,
+        st.color AS state_color
       FROM simulation_battle_engagements e
       INNER JOIN simulation_war_participants p ON p.id = e.participant_id
       LEFT JOIN simulation_armies a ON a.id = e.army_id
       LEFT JOIN simulation_army_groups g ON g.id = e.group_id
+      LEFT JOIN simulation_states st ON st.id = e.state_id
       WHERE e.battle_id = ?
       ORDER BY e.side ASC, e.id ASC;
     `,

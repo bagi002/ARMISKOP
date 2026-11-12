@@ -2,6 +2,7 @@ import { addBattleReinforcements, createSimulationBattle } from '../repositories
 import { concludeBattleOnRequest } from '../repositories/simulationBattleConclusionRepository.js';
 import { findSimulationBattleDetail } from '../repositories/simulationBattleReadRepository.js';
 import { withdrawBattleUnits } from '../repositories/simulationBattleWithdrawalRepository.js';
+import { applyAutoDefense } from './multiplayer/battleAutoDefense.js';
 import { getWarDetailRecord } from './simulationWarService.js';
 import { notFoundError, validationError } from './warErrors.js';
 import {
@@ -54,7 +55,7 @@ function normalizeBattlePayload(payloadValue) {
     targetTerritory,
     backlineTerritory,
     attackerGroupIds: normalizeIdList(payload.attackerGroupIds, 'Jedinice napadaca'),
-    defenderGroupIds: normalizeIdList(payload.defenderGroupIds, 'Jedinice odbrane'),
+    defenderGroupIds: normalizeIdList(payload.defenderGroupIds ?? [], 'Jedinice odbrane', { allowEmpty: true }),
     expectedVersion: parseOptionalPositiveInteger(payload.expectedVersion, 'Verzija rata'),
     mapPlacement: normalizeMapPlacement(payload.mapPlacement)
   };
@@ -119,9 +120,11 @@ async function getBattleDetailRecord(simulationIdValue, warIdValue, battleIdValu
   return detail;
 }
 
-async function createBattleRecord(simulationIdValue, warIdValue, payload) {
+// Stari model bitke (wizard sa izborom granice) vise nema HTTP rutu (REQ-SW-359); ostaje za interne i testne tokove.
+async function createBattleRecord(simulationIdValue, warIdValue, payload, { playerId = null } = {}) {
   const { simulationId, warId } = parseRouteIds(simulationIdValue, warIdValue);
-  const battleId = await createSimulationBattle(simulationId, warId, normalizeBattlePayload(payload));
+  const battlePayload = await applyAutoDefense(simulationId, warId, normalizeBattlePayload(payload), playerId);
+  const battleId = await createSimulationBattle(simulationId, warId, battlePayload);
   const warDetail = await getWarDetailRecord(simulationId, warId);
 
   return { ...warDetail, createdBattleId: battleId };

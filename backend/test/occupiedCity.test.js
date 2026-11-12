@@ -63,7 +63,11 @@ test('napadac dobija prihod okupiranog grada umanjen 70%, a branilac nista', asy
   const incomes = (await loadStateTurnIncomes(simulationId)).incomes;
 
   assert.ok(Math.abs(incomes.get(severId).grossIncome - (incomesBefore.get(severId).grossIncome - full)) < 1e-6);
-  assert.ok(Math.abs(incomes.get(jugId).grossIncome - (incomesBefore.get(jugId).grossIncome + full * (1 - OCCUPIED_CITY_INCOME_PENALTY))) < 1e-6);
+  // Okupirana celija ne donosi prihod od teritorije (REQ-SW-216).
+  const { cellKm2 } = await findSimulationMap(simulationId);
+  const occupiedCellIncome = Math.min(cellKm2, incomesBefore.get(jugId).territoryIncome / 2) * 2;
+  assert.ok(Math.abs(incomes.get(jugId).grossIncome
+    - (incomesBefore.get(jugId).grossIncome + full * (1 - OCCUPIED_CITY_INCOME_PENALTY) - occupiedCellIncome)) < 1e-6);
 
   const [budgetBefore] = await all('SELECT starting_budget FROM simulation_states WHERE id = ?;', [jugId]);
   await applyTurnEconomyMutations(simulationId, 1);

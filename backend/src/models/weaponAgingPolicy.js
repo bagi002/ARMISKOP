@@ -60,10 +60,18 @@ function resolveArmyStackAgeMonths(stack, date) {
   return resolveElapsedMonths(purchaseYear, stack.purchase_month ?? stack.purchaseMonth, date.year, date.month);
 }
 
-function resolveArmyStackCondition(stack, date) {
+function resolveReserveWearMonths(stack) {
+  return Math.max(0, Number(stack.reserve_wear_months ?? stack.reserveWearMonths ?? 0) || 0);
+}
+
+// Istrosenost = starost - refit + dodatni meseci iz rezerve (rezerva stari 50% brze).
+function resolveArmyStackWearMonths(stack, date) {
   const refitMonths = Math.max(0, Number(stack.refit_months ?? stack.refitMonths ?? 0) || 0);
-  const wearMonths = Math.max(0, resolveArmyStackAgeMonths(stack, date) - refitMonths);
-  return resolveConditionFactor(wearMonths, ARMY_WEAR_PROFILE);
+  return Math.max(0, resolveArmyStackAgeMonths(stack, date) + resolveReserveWearMonths(stack) - refitMonths);
+}
+
+function resolveArmyStackCondition(stack, date) {
+  return resolveConditionFactor(resolveArmyStackWearMonths(stack, date), ARMY_WEAR_PROFILE);
 }
 
 function resolveMarketWeaponCondition(weapon, date) {
@@ -98,10 +106,12 @@ function applyCondition(baseStats, factor) {
   };
 }
 
-// Refit ne sme preci starost stacka, pa modernizacija novog naoruzanja ne stedi buducu istrosenost.
+// Refit ne sme preci starost stacka (sa dodatnom istrosenoscu iz rezerve), pa modernizacija
+// novog naoruzanja ne stedi buducu istrosenost.
 function resolveRefitAfterModernization(stack, date) {
   const currentRefit = Math.max(0, Number(stack.refit_months ?? stack.refitMonths ?? 0) || 0);
-  return Math.min(currentRefit + MODERNIZATION_REFIT_MONTHS, resolveArmyStackAgeMonths(stack, date));
+  const wearCap = resolveArmyStackAgeMonths(stack, date) + resolveReserveWearMonths(stack);
+  return Math.min(currentRefit + MODERNIZATION_REFIT_MONTHS, Math.floor(wearCap));
 }
 
 function resolveConditionPercent(currentStats, baseStats) {
@@ -117,6 +127,7 @@ export {
   normalizeMonth,
   resolveArmyStackAgeMonths,
   resolveArmyStackCondition,
+  resolveArmyStackWearMonths,
   resolveBaseStats,
   resolveConditionFactor,
   resolveConditionPercent,

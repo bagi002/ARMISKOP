@@ -1,0 +1,128 @@
+import { useCallback, useEffect, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import OwnedLink from './multiplayer/OwnedLink';
+import { useMultiplayer } from '../context/MultiplayerContext';
+import { fetchStateUprising, launchStateUprising } from '../api/simulationUprisingApi';
+import { formatPercent, formatPopulation } from '../utils/cityEconomyUi';
+import { describeRadiusRule, summarizeTarget } from '../utils/stateUprisingUi';
+
+// Ustanak vlade u egzilu (REQ-SW-220): uslovi, izbor ciljne drzave, gradovi koji ustaju i pokretanje.
+function StateUprisingPanel({ simulationId, state }) {
+  const navigate = useNavigate();
+  const { ownsCityState } = useMultiplayer();
+  const [record, setRecord] = useState(null);
+  const [error, setError] = useState('');
+  const [targetId, setTargetId] = useState('');
+  const [isBusy, setIsBusy] = useState(false);
+
+  const load = useCallback(async () => {
+    try {
+      setRecord(await fetchStateUprising(simulationId, state.id));
+      setError('');
+    } catch (loadError) {
+      setError(loadError.message);
+    }
+  }, [simulationId, state.id]);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  if (!record) {
+    return <section className="panel-card uprising-panel">{error ? <p className="form-message error">{error}</p> : <p className="muted-text">Ucitavanje...</p>}</section>;
+  }
+
+  const target = record.targets.find((entry) => String(entry.stateId) === String(targetId)) ?? null;
+  const launch = async () => {
+    if (!target || !window.confirm(`Pokrenuti ustanak u drzavi ${target.name}? Automatski pocinje rat.`)) return;
+    setIsBusy(true);
+    try {
+      const result = await launchStateUprising(simulationId, state.id, target.stateId);
+      navigate(`/simulations/${simulationId}/wars/${result.warId}`);
+    } catch (launchError) {
+      setError(launchError.message);
+      setIsBusy(false);
+      load();
+    }
+  };
+
+  return (
+    <section className="panel-card uprising-panel">
+      <header className="uprising-head">
+        <h2>Ustanak</h2>
+        <p className="muted-text">
+          {state.name} nema teritoriju i deluje kao vlada u egzilu. Ustanak izbija istovremeno u svim gradovima izabrane
+          drzave u kojima je vise od {record.nationalSharePercent}% stanovnika nacionalnosti {state.name}. Svaki takav grad sa
+          kruznom teritorijom oko sebe prelazi vama kao okupiran, najveci postaje glavni grad i automatski pocinje rat.
+        </p>
+        <p className="muted-text uprising-rule">Velicina teritorije: {describeRadiusRule(record.radiusRule)}</p>
+      </header>
+      {record.reason ? <p className="form-message uprising-warning">{record.reason}</p> : null}
+      {error ? <p className="form-message error">{error}</p> : null}
+
+      {record.targets.length > 0 ? (
+        <div className="uprising-targets" role="radiogroup" aria-label="Drzava u kojoj se dize ustanak">
+          {record.targets.map((entry) => {
+            const summary = summarizeTarget(entry);
+            const isSelected = String(entry.stateId) === String(targetId);
+            return (
+              <button
+                key={entry.stateId}
+                type="button"
+                role="radio"
+                aria-checked={isSelected}
+                className={`uprising-target ${isSelected ? 'selected' : ''}`}
+                style={{ '--target-color': entry.color ?? '#6b7a74' }}
+                onClick={() => setTargetId(String(entry.stateId))}
+                disabled={isBusy}
+              >
+                <strong>{entry.name}</strong>
+                <span>{summary.cityCount} grad(ova) · {formatPopulation(summary.population)} stanovnika</span>
+              </button>
+            );
+          })}
+        </div>
+      ) : null}
+
+      {target ? (
+        <table className="states-table economy-table uprising-cities">
+          <thead>
+            <tr><th>Grad</th><th className="numeric">Stanovnici</th><th className="numeric">Udeo nacionalnosti</th><th className="numeric">Prstenovi</th></tr>
+          </thead>
+          <tbody>
+            {target.cities.map((city) => (
+              <tr key={city.id}>
+                <td><OwnedLink owned={ownsCityState(target.stateId ?? target.id)} to={`/simulations/${simulationId}/cities/${city.id}`}>{city.name}</OwnedLink></td>
+                <td className="numeric">{formatPopulation(city.population)}</td>
+                <td className="numeric">{formatPercent(city.sharePercent)}</td>
+                <td className="numeric">{city.radius}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      ) : null}
+
+      <div className="uprising-actions">
+        <button type="button" className="button danger" onClick={launch} disabled={!record.canLaunch || !target || isBusy}>
+          {isBusy ? 'Pokretanje...' : 'Pokreni ustanak'}
+        </button>
+      </div>
+
+      {record.history.length > 0 ? (
+        <div className="uprising-history">
+          <h3>Raniji ustanci</h3>
+          <ul>
+            {record.history.map((entry) => (
+              <li key={entry.id}>
+                Potez {entry.turnNumber}: {entry.targetName} ({entry.cityCount} grad(ova), {entry.cellCount} celija)
+                {entry.warId ? <> · <Link to={`/simulations/${simulationId}/wars/${entry.warId}`}>{entry.warName}</Link>{entry.warStatus === 'active' ? ' (u toku)' : ' (zavrsen)'}</> : null}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+    </section>
+  );
+}
+
+export default StateUprisingPanel;

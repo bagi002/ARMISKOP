@@ -54,7 +54,7 @@ function SimulationUnView({ simulation, simulationId, unActions }) {
           ) : null}
           {activeTab === 'compliance' ? <UnComplianceTab unOrganization={unOrganization} /> : null}
           {activeTab === 'treasury' ? (
-            <UnTreasuryTab simulationId={simulationId} unOrganization={unOrganization} armies={simulation.armies}
+            <UnTreasuryTab simulationId={simulationId} unOrganization={unOrganization} armies={simulation.armies} states={simulation.states}
               isBusy={unActions.isBusy} actions={unActions} {...sectionProps('treasury')} />
           ) : null}
         </section>

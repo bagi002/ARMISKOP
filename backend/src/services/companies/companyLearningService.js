@@ -31,7 +31,7 @@ async function recordPreferenceSample({ companies, category, chosen, offers, tur
 
 async function recordBuyerPayment({ companyId, buyer, eventType, turn }) {
   const current = await getBuyerRating(companyId, buyer.id ?? buyer.stateId) ?? createInitialRating(resolvePublicRisk({
-    budget: buyer.budget, income: buyer.income, overdueObligations: buyer.obligations, sanctioned: buyer.marketBan
+    budget: buyer.budget, income: buyer.income, overdueObligations: buyer.obligations, sanctioned: buyer.marketBan, reputation: buyer.reputation
   }));
   await saveBuyerRating(companyId, buyer.id ?? buyer.stateId, updateRating(current, eventType), turn);
 }

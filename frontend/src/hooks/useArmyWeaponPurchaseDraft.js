@@ -4,6 +4,11 @@ import { isCategoryEmbargoed } from '../utils/armyUnPurchaseLimitUi';
 
 // Nacrt zahteva za ugovor iz vojske: izabrana ponuda i okvirna vrednost (konacna cena je u ponudi kompanije).
 // Jedinica i raspodela biraju se tek posle potpisa ugovora (REQ-SW-205).
+function resolveMaxOrderQuantity(offer) {
+  if (!offer || offer.maxOrderQuantity === undefined || offer.maxOrderQuantity === null) return null;
+  return Math.min(5000, Math.max(0, Number(offer.maxOrderQuantity)));
+}
+
 function useArmyWeaponPurchaseDraft(draft, offers, simulation, army) {
   const selectedMarketWeapon = useMemo(() => {
     const productId = Number(draft.productId);
@@ -34,6 +39,9 @@ function useArmyWeaponPurchaseDraft(draft, offers, simulation, army) {
     && selectedMarketWeapon
     && isCategoryEmbargoed(army.unPurchasePolicy, selectedMarketWeapon.category)
   );
+  // Najvise koliko firma moze da isporuci u horizontu planiranja (REQ-SW-224); upit iznad toga ide kao signal traznje (REQ-SW-225).
+  const maxOrderQuantity = resolveMaxOrderQuantity(selectedMarketWeapon);
+  const exceedsCapacity = maxOrderQuantity !== null && normalizedQuantity > maxOrderQuantity;
   const canSubmit = Boolean(
     selectedMarketWeapon
     && normalizedQuantity > 0
@@ -50,7 +58,9 @@ function useArmyWeaponPurchaseDraft(draft, offers, simulation, army) {
     availableBudget,
     budgetOwner,
     canSubmit,
+    exceedsCapacity,
     hasEnoughBudget,
+    maxOrderQuantity,
     normalizedQuantity,
     remainingBudget,
     selectedMarketWeapon,

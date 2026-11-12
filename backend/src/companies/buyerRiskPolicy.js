@@ -1,15 +1,18 @@
 // Privatna ocena kupca po firmi (plan 6.11): Beta pouzdanost placanja, pokrivenost i klasa uslova.
 const BUYER_CLASS_LABELS = Object.freeze({ A: 'A - pouzdan', B: 'B - oprez', C: 'C - rizican', D: 'D - samo unaprijed' });
 
-// Javni rizik 0..1: zaostaci obaveza prema prihodu, neplacene rate prema budzetu i prihodu, UN zabrana.
+import { resolveReputationRisk } from '../../../shared/diplomacy/index.js';
+
+// Javni rizik 0..1: zaostaci obaveza prema prihodu, neplacene rate prema budzetu i prihodu, UN zabrana
+// i reputacija drzave ispod pocetne (REQ-SW-363).
 // Trosenje budzeta nije rizik: drzava bez obaveza nema rizik likvidnosti (REQ-SW-194).
-function resolvePublicRisk({ budget, income, overdueObligations, contractObligations = 0, sanctioned }) {
+function resolvePublicRisk({ budget, income, overdueObligations, contractObligations = 0, sanctioned, reputation = null }) {
   const turnIncome = Math.max(1, Number(income || 0));
   const debtRisk = Math.min(1, Number(overdueObligations || 0) / turnIncome);
   const capacity = Math.max(1, Math.max(0, Number(budget || 0)) + 2 * Math.max(0, Number(income || 0)));
   const liquidityRisk = 0.5 * Math.min(1, Math.max(0, Number(contractObligations || 0)) / capacity);
   const sanctionRisk = sanctioned ? 1 : 0;
-  return Number(Math.min(1, 0.5 * debtRisk + 0.3 * liquidityRisk + 0.2 * sanctionRisk).toFixed(4));
+  return Number(Math.min(1, 0.5 * debtRisk + 0.3 * liquidityRisk + 0.2 * sanctionRisk + resolveReputationRisk(reputation)).toFixed(4));
 }
 
 function createInitialRating(publicRisk) {

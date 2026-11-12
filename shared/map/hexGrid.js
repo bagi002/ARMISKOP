@@ -45,6 +45,27 @@ function vertexKey(x, y) {
   return Math.round(x / HALF_SQRT3) * 131072 + Math.round(y * 2);
 }
 
+// Celija ciji je centar najblizi tacki (x, y); -1 van mreze (REQ-SW-341).
+function cellAtPoint(grid, x, y) {
+  const approxRow = Math.round((y - 1) / 1.5);
+  let best = -1;
+  let bestDistance = Infinity;
+  for (let row = approxRow - 1; row <= approxRow + 1; row += 1) {
+    if (row < 0 || row >= grid.rows) continue;
+    const approxCol = Math.round((x - HALF_SQRT3) / SQRT3 - 0.5 * (row & 1));
+    for (let col = approxCol - 1; col <= approxCol + 1; col += 1) {
+      if (col < 0 || col >= grid.cols) continue;
+      const index = row * grid.cols + col;
+      const distance = Math.hypot(cellCenterX(grid, index) - x, cellCenterY(grid, index) - y);
+      if (distance < bestDistance) {
+        bestDistance = distance;
+        best = index;
+      }
+    }
+  }
+  return bestDistance <= 1 ? best : -1;
+}
+
 function isGridMargin(grid, index, margin) {
   const col = index % grid.cols;
   const row = Math.floor(index / grid.cols);
@@ -56,6 +77,7 @@ export {
   EDGE_CORNERS,
   SQRT3,
   cellCenterX,
+  cellAtPoint,
   cellCenterY,
   createHexGrid,
   gridBounds,

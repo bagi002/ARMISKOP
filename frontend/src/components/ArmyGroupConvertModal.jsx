@@ -1,43 +1,66 @@
 import { useEffect, useMemo, useState } from 'react';
+import { UNIT_TYPES } from '../../../shared/weapons/unitFormationPolicy.js';
 import ArmyGroupConvertUnitsEditor from './ArmyGroupConvertUnitsEditor';
 import { formatRoundedNumber } from '../utils/displayNumber';
 import { resolveArmyGroupDisplayName } from '../utils/armyGroupNameUi';
 import {
   applyEvenConversionDistribution,
+  applyEvenPersonnelSplit,
   buildGroupConversionPayload,
   createConversionUnitDraft,
   createGroupConversionDraft,
   resolveConversionDistributionSummary,
-  validateGroupConversionDraft
+  resolvePersonnelSplitSum,
+  validateGroupConversionDraft,
+  validatePersonnelSplit
 } from '../utils/armyGroupConversionUi';
+import { DEFAULT_UNIT_TYPE, formatPersonnel } from '../utils/armyUnitStaffingUi';
+import { suggestConversionUnitNames } from '../utils/armyGroupNamingUi';
 
-function ArmyGroupConvertModal({ isOpen, group, conversionContext, isSaving, errorMessage, onClose, onSubmit }) {
+function resolveInitialTargetType(group) {
+  const type = group?.effectiveUnitType;
+  return type && type !== 'mixed' ? type : DEFAULT_UNIT_TYPE;
+}
+
+function ArmyGroupConvertModal({ isOpen, group, conversionContext, armyGroups, isSaving, errorMessage, onClose, onSubmit }) {
   const [units, setUnits] = useState([]);
+  const [targetUnitType, setTargetUnitType] = useState(DEFAULT_UNIT_TYPE);
+  const sourcePersonnel = Number(group?.personnel ?? 0);
 
   const stacks = conversionContext?.directStacks ?? [];
 
   useEffect(() => {
-    if (!isOpen || !group || group.type !== 'unit') {
+    if (!isOpen || !group) {
+      return;
+    }
+
+    if (group.type !== 'unit') {
+      setTargetUnitType(resolveInitialTargetType(group));
       return;
     }
 
     const directStacks = conversionContext?.directStacks ?? [];
-    const initialUnits = directStacks.length > 0 ? createGroupConversionDraft(group.name).units : [];
-    setUnits(applyEvenConversionDistribution(initialUnits, directStacks));
+    const hasContent = directStacks.length > 0 || Number(group.personnel ?? 0) > 0;
+    const initialUnits = hasContent ? createGroupConversionDraft(group.unitType ?? DEFAULT_UNIT_TYPE).units : [];
+    setUnits(applyEvenConversionDistribution(applyEvenPersonnelSplit(initialUnits, Number(group.personnel ?? 0)), directStacks));
   }, [conversionContext?.directStacks, group, isOpen]);
 
   const distributionSummary = useMemo(() => resolveConversionDistributionSummary(units, stacks), [stacks, units]);
+  const unitNameSuggestions = useMemo(() => suggestConversionUnitNames(armyGroups, group, units), [armyGroups, group, units]);
 
   if (!isOpen || !group) {
     return null;
   }
 
   const isUnitToHolding = group.type === 'unit';
-  const validationError = isUnitToHolding ? validateGroupConversionDraft(units, stacks) : '';
+  const validationError = isUnitToHolding
+    ? validatePersonnelSplit(units, sourcePersonnel)
+      || validateGroupConversionDraft(units, stacks, units.map((unit, index) => unit.name?.trim() || unitNameSuggestions[index] || ''))
+    : '';
   const groupDisplayName = resolveArmyGroupDisplayName(group);
 
-  const handleUnitNameChange = (unitIndex, name) => {
-    setUnits((previousUnits) => previousUnits.map((unit, index) => (index === unitIndex ? { ...unit, name } : unit)));
+  const handleUnitFieldChange = (unitIndex, field, value) => {
+    setUnits((previousUnits) => previousUnits.map((unit, index) => (index === unitIndex ? { ...unit, [field]: value } : unit)));
   };
 
   const handleQuantityChange = (unitIndex, stackId, value) => {
@@ -54,7 +77,10 @@ function ArmyGroupConvertModal({ isOpen, group, conversionContext, isSaving, err
   };
 
   const handleAddUnit = () => {
-    setUnits((previousUnits) => [...previousUnits, createConversionUnitDraft(`${group.name} - ${previousUnits.length + 1}. jedinica`)]);
+    setUnits((previousUnits) => [
+      ...previousUnits,
+      createConversionUnitDraft('', group.unitType ?? DEFAULT_UNIT_TYPE)
+    ]);
   };
 
   const handleRemoveUnit = (unitIndex) => {
@@ -62,6 +88,11 @@ function ArmyGroupConvertModal({ isOpen, group, conversionContext, isSaving, err
   };
 
   const handleEvenDistribution = () => {
+    setUnits((previousUnits) => applyEvenConversionDistribution(applyEvenPersonnelSplit(previousUnits, sourcePersonnel), stacks));
+  };
+
+  // Raspodjela po tablici zadrzava upisane ljude i tipove.
+  const handleCapacityDistribution = () => {
     setUnits((previousUnits) => applyEvenConversionDistribution(previousUnits, stacks));
   };
 
@@ -69,7 +100,7 @@ function ArmyGroupConvertModal({ isOpen, group, conversionContext, isSaving, err
     event.preventDefault();
 
     if (!isUnitToHolding) {
-      onSubmit({ targetType: 'unit' });
+      onSubmit({ targetType: 'unit', unitType: group.isReserve ? undefined : targetUnitType });
       return;
     }
 
@@ -96,8 +127,8 @@ function ArmyGroupConvertModal({ isOpen, group, conversionContext, isSaving, err
           {isUnitToHolding ? (
             <>
               <p className="muted-text">
-                Jedinica <strong>{groupDisplayName}</strong> postaje holding grupa. Njeno naoruzanje mora u celosti preci u nove
-                jedinice koje se formiraju ispod nje.
+                Jedinica <strong>{groupDisplayName}</strong> postaje holding grupa. Naoruzanje se rasporedjuje u nove jedinice do
+                njihove formacijske tablice; ono sto ne stane (kolona "U Rezervu") ide u Rezervu vojske.
               </p>
               <p className="muted-text">
                 Ako je jedinica angazovana u bitci, borbu u toj bitci nastavljaju sve nove jedinice ovog holdinga.
@@ -108,11 +139,15 @@ function ArmyGroupConvertModal({ isOpen, group, conversionContext, isSaving, err
                 stacks={stacks}
                 distributionSummary={distributionSummary}
                 isSaving={isSaving}
-                onUnitNameChange={handleUnitNameChange}
+                nameSuggestions={unitNameSuggestions}
+                sourcePersonnel={sourcePersonnel}
+                personnelSum={resolvePersonnelSplitSum(units)}
+                onUnitFieldChange={handleUnitFieldChange}
                 onQuantityChange={handleQuantityChange}
                 onAddUnit={handleAddUnit}
                 onRemoveUnit={handleRemoveUnit}
                 onEvenDistribution={handleEvenDistribution}
+                onCapacityDistribution={handleCapacityDistribution}
               />
             </>
           ) : (
@@ -125,6 +160,18 @@ function ArmyGroupConvertModal({ isOpen, group, conversionContext, isSaving, err
                 upijeno u ovu jedinicu, a svi podcvorovi ({formatRoundedNumber(conversionContext?.descendantGroupCount ?? 0)})
                 bice trajno obrisani.
               </p>
+              {group.isReserve ? null : (
+                <label>
+                  Tip nove jedinice (ljudstvo: {formatPersonnel(group.totalPersonnel)})
+                  <select value={targetUnitType} onChange={(event) => setTargetUnitType(event.target.value)} disabled={isSaving}>
+                    {UNIT_TYPES.map((type) => (
+                      <option key={type.key} value={type.key}>
+                        {type.label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
             </>
           )}
 

@@ -1,5 +1,8 @@
 import ArmyNodeCategoryCounts from './ArmyNodeCategoryCounts';
+import UnitSymbol from './units/UnitSymbol';
+import { describeSymbol, resolveGroupSymbolSpec } from '../utils/unitSymbolUi';
 import { resolveChildGroups } from '../utils/armyCommandCenterUi';
+import { resolveFormationBadge } from '../utils/armyFormationUi';
 import { resolveArmyGroupDisplayName } from '../utils/armyGroupNameUi';
 import { formatRoundedNumber } from '../utils/displayNumber';
 
@@ -36,6 +39,8 @@ function ArmyOrgChartNode({ group, commandCenter, incomingByNode, dragAndDrop })
   const isHolding = group.type === 'holding';
   const isDragged = dragAndDrop.draggedGroupId === groupId;
   const dropTargetState = dragAndDrop.resolveDropTargetState(groupId);
+  const formationBadge = resolveFormationBadge(group);
+  const symbolSpec = resolveGroupSymbolSpec(group, commandCenter.stateColor);
 
   return (
     <li>
@@ -52,9 +57,13 @@ function ArmyOrgChartNode({ group, commandCenter, incomingByNode, dragAndDrop })
           {...dragAndDrop.getDragSourceProps(groupId)}
         >
           <span className="armyv3-node-title">
+            <UnitSymbol spec={symbolSpec} size="md" title={describeSymbol(symbolSpec)} />
             <strong>{resolveArmyGroupDisplayName(group)}</strong>
             <span className={`state-badge ${isHolding ? 'confederation' : 'member'}`}>{isHolding ? 'Holding' : 'Jedinica'}</span>
             {group.isDefault ? <span className="state-badge member">Default</span> : null}
+            {formationBadge && Number(group.zoneOwnerGroupId) === groupId ? (
+              <span className={`army-readiness-badge ${formationBadge.tone}`}>{formationBadge.label}</span>
+            ) : null}
           </span>
 
           <span className="armyv3-node-headline">
@@ -70,6 +79,12 @@ function ArmyOrgChartNode({ group, commandCenter, incomingByNode, dragAndDrop })
               <em>Poeni</em>
               <strong>{formatRoundedNumber(group.points ?? 0)}</strong>
             </span>
+            {Number(group.totalPersonnel ?? 0) > 0 ? (
+              <span title={group.effectiveUnitTypeLabel ?? undefined}>
+                <em>Ljudi</em>
+                <strong>{formatRoundedNumber(group.totalPersonnel)}</strong>
+              </span>
+            ) : null}
           </span>
 
           <ArmyNodeCategoryCounts node={group} nodeKey={groupId} incoming={incomingByNode?.get(groupId)} />

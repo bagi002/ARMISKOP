@@ -1,4 +1,6 @@
 import { run } from '../config/database.js';
+import { STATE_EXPENSE } from '../../../shared/economy/stateExpensePolicy.js';
+import { recordStateExpense } from './simulationStateExpenseRepository.js';
 import { buildUnComplianceBoard } from './simulationUnComplianceRepository.js';
 import {
   findSimulationTimeline,
@@ -6,13 +8,10 @@ import {
   listActiveUnMembershipRows
 } from './simulationUnSharedRepository.js';
 import { applyUnTreasuryDelta } from './simulationUnTreasuryRepository.js';
-import { resolvePercentageContribution } from '../services/territoryIncomePolicy.js';
 
+// Procena iz table nadzora vec ukljucuje umanjenje od Diplomate u vladi (REQ-SW-308).
 function resolveTaxAmount(complianceRow) {
-  return resolvePercentageContribution(
-    complianceRow.grossIncome,
-    complianceRow.unTaxPercent
-  );
+  return Number(complianceRow.estimatedTaxAmount ?? 0);
 }
 
 function resolveFineAmount(availableBudget, complianceRow) {
@@ -49,6 +48,7 @@ async function chargeUnMemberAmount(simulationId, timelineRow, stateId, amount, 
     `,
     [simulationId, stateId, amount, transferType, Number(timelineRow.current_year), Number(timelineRow.current_month)]
   );
+  await recordStateExpense(stateId, transferType === 'fine' ? STATE_EXPENSE.UN_FINE : STATE_EXPENSE.UN_TAX, amount);
 }
 
 // Svakog poteza clanice placaju UN taksu po vazecim rezolucijama, a clanice

@@ -1,0 +1,89 @@
+/* Stranica Inzenjeri: radni prostor, celije tabele, kartice (REQ-SW-258) */
+.engineers-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+.engineers-page.with-detail .engineers-workspace {
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 380px);
+}
+
+
+.engineer-name-cell,
+.engineer-state-cell {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.engineer-name-cell > span:last-child,
+.engineer-workplace {
+  display: grid;
+  min-width: 0;
+}
+
+.engineer-name-cell small,
+.engineer-workplace small { font-size: 0.72rem; }
+
+.state-color-dot { width: 0.6rem; height: 0.6rem; flex: none; border-radius: 50%; }
+.engineer-emigrant { color: var(--skill-development); font-size: 0.72rem; }
+.engineer-unemployed { color: var(--danger); font-size: 0.82rem; }
+
+.engineer-level-cell,
+.engineer-career-meter {
+  display: grid;
+  gap: 0.2rem;
+  min-width: 90px;
+}
+
+.engineer-level-number { font-weight: 700; }
+.engineer-career-meter small { color: var(--text-secondary); font-size: 0.72rem; }
+.engineer-career-meter.retiring small { color: var(--skill-development); font-weight: 600; }
+.engineer-career-meter.retiring .engineer-career-track > span { background: var(--skill-development); }
+
+.engineer-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 0.7rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.engineer-card {
+  display: grid;
+  gap: 0.55rem;
+  height: 100%;
+  padding: 0.75rem;
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--skill-color);
+  border-radius: 10px;
+  background: var(--bg-secondary);
+  cursor: pointer;
+}
+
+.engineer-card:hover,
+.engineer-card:focus-visible,
+.engineer-card.selected { border-color: var(--skill-color); outline: none; }
+
+.engineer-card-head { display: flex; align-items: center; gap: 0.6rem; }
+.engineer-card-head > span:last-child { display: grid; gap: 0.25rem; justify-items: start; }
+
+.engineers-empty {
+  display: grid;
+  justify-items: center;
+  gap: 0.6rem;
+  padding: 2rem 1rem;
+  text-align: center;
+}
+
+.engineers-empty h2 { margin: 0; }
+.engineers-empty p { max-width: 520px; margin: 0; }
+.engineers-empty-icon { font-size: 2.6rem; }
+
+@media (max-width: 1100px) {
+  .engineers-page.with-detail .engineers-workspace { grid-template-columns: minmax(0, 1fr); }
+}
+.panel-card ul.engineer-cards:not(.sidebar-groups):not(.sidebar-group-items) { padding-left: 0; line-height: normal; }

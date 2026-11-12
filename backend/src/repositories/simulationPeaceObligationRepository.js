@@ -1,7 +1,13 @@
 import { all, run } from '../config/database.js';
 import { resolveTributeAmount } from '../../../shared/peace/peaceClauseCatalog.js';
+import { STATE_EXPENSE } from '../../../shared/economy/stateExpensePolicy.js';
+import { recordStateExpense } from './simulationStateExpenseRepository.js';
 import { parseJson } from '../models/simulationMapModel.js';
 import { conflictError } from '../services/warErrors.js';
+import { STATE_INCOME } from '../../../shared/economy/stateIncomePolicy.js';
+import { recordStateIncome } from './simulationStateIncomeLedgerRepository.js';
+import { scaleByBonus } from '../../../shared/government/index.js';
+import { bonusesOf, loadSimulationGovernmentBonuses } from './simulationGovernmentBonusRepository.js';
 
 async function findCurrentTurnNumber(simulationId) {
   const [row] = await all('SELECT turn_number FROM simulations WHERE id = ?;', [simulationId]);
@@ -93,16 +99,20 @@ async function listActiveDemilitarizedZones(simulationId) {
   }));
 }
 
-// Danak: tokom trajanja obaveze duznik svaki potez placa procenat svog bruto prihoda poteza.
+// Danak: tokom trajanja obaveze duznik svaki potez placa procenat svog bruto prihoda poteza;
+// Mirotvorac u vladi duznika umanjuje iznos (REQ-SW-308).
 async function applyPeaceTributes(simulationId, incomesByState) {
   const rows = await listActiveObligations(simulationId, 'income_tribute');
+  const governmentBonuses = rows.length > 0 ? await loadSimulationGovernmentBonuses(simulationId) : new Map();
   for (const row of rows) {
     const income = incomesByState?.get(Number(row.first_state_id))?.grossIncome ?? 0;
-    const amount = resolveTributeAmount(income, row.percent);
+    const amount = scaleByBonus(resolveTributeAmount(income, row.percent), bonusesOf(governmentBonuses, row.first_state_id), 'peacePayments');
     if (amount <= 0) continue;
     await run('UPDATE simulation_states SET starting_budget = starting_budget - ? WHERE id = ?;', [amount, row.first_state_id]);
     await run('UPDATE simulation_states SET starting_budget = starting_budget + ? WHERE id = ?;', [amount, row.second_state_id]);
     await run('UPDATE simulation_peace_obligations SET paid_amount = paid_amount + ? WHERE id = ?;', [amount, row.id]);
+    await recordStateExpense(row.first_state_id, STATE_EXPENSE.PEACE_TRIBUTE, amount);
+    await recordStateIncome(row.second_state_id, STATE_INCOME.PEACE_TRIBUTE, amount);
   }
 }
 

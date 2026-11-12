@@ -1,4 +1,5 @@
 import UnBallot from './UnBallot';
+import UnCloseVoteButton from './UnCloseVoteButton';
 import UnResolutionSummary from './UnResolutionSummary';
 import UnVoteProgress from './UnVoteProgress';
 import { formatUnInGameDate } from '../utils/simulationUnUi';
@@ -52,9 +53,7 @@ function UnResolutionVotesPanel({ resolutions, memberStates, majorityThreshold, 
               <UnBallot members={memberStates} votes={resolution.votes} isBusy={isBusy}
                 onVote={(voterStateId, vote) => actions.voteResolution(resolution.id, voterStateId, vote)} />
               <div className="un-card-actions">
-                <button type="button" className="button secondary" disabled={isBusy} onClick={() => actions.closeResolutionVote(resolution.id)}>
-                  Zatvori glasanje
-                </button>
+                <UnCloseVoteButton isBusy={isBusy} onClose={() => actions.closeResolutionVote(resolution.id)} />
               </div>
             </div>
           </div>

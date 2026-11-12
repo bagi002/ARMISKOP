@@ -1,7 +1,7 @@
 import { PROACTIVE_OFFER_RULES } from './companyConstants.js';
 
 // Proaktivne ponude drzavama (plan 6.12): postojeci korisnik, drzava u ratu, visak zalihe.
-const WAR_CATEGORIES = new Set(['tanks', 'armored_vehicles', 'artillery', 'pvo']);
+const WAR_CATEGORIES = new Set(['small_arms', 'tanks', 'armored_vehicles', 'artillery', 'pvo']);
 
 function scoreCandidate(product, state) {
   let score = 0;

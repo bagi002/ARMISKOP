@@ -1,5 +1,5 @@
 const PERCENT_STEP = 10;
-const categoryOrder = ['tanks', 'armored_vehicles', 'artillery', 'helicopters', 'aircraft', 'pvo'];
+const categoryOrder = ['small_arms', 'tanks', 'armored_vehicles', 'artillery', 'helicopters', 'aircraft', 'pvo'];
 
 function sumBy(lines, key) {
   return lines.reduce((total, line) => total + Number(line[key] ?? 0), 0);

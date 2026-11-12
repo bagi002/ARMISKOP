@@ -1,4 +1,5 @@
 import { parsePositiveInteger } from './simulationArmyStructureValidation.js';
+import { normalizeUnitStaffingPayload } from './simulationArmyStaffingValidation.js';
 
 const supportedConversionTargetTypes = new Set(['holding', 'unit']);
 
@@ -53,21 +54,21 @@ function normalizeConversionUnits(units) {
       throw new Error(`Podaci nove jedinice #${index + 1} nisu ispravni.`);
     }
 
-    const name = unit.name?.trim();
+    const name = unit.name?.trim() ?? '';
+    const nameIsAuto = unit.nameIsAuto === true || !name;
 
-    if (!name) {
-      throw new Error(`Naziv nove jedinice #${index + 1} je obavezan.`);
-    }
-
-    if (seenNames.has(name.toLocaleLowerCase('sr-Latn'))) {
+    // Prazan naziv znaci naziv po sablonu (REQ-SW-329).
+    if (name && seenNames.has(name.toLocaleLowerCase('sr-Latn'))) {
       throw new Error(`Naziv nove jedinice "${name}" se ponavlja.`);
     }
 
-    seenNames.add(name.toLocaleLowerCase('sr-Latn'));
+    if (name) seenNames.add(name.toLocaleLowerCase('sr-Latn'));
 
     return {
       name,
-      stacks: normalizeUnitStackAllocations(unit.stacks ?? [], `jedinicu "${name}"`)
+      nameIsAuto,
+      ...normalizeUnitStaffingPayload(unit),
+      stacks: normalizeUnitStackAllocations(unit.stacks ?? [], name ? `jedinicu "${name}"` : `novu jedinicu #${index + 1}`)
     };
   });
 }
@@ -84,7 +85,7 @@ function normalizeConvertArmyGroupPayload(payload) {
   }
 
   if (targetType === 'unit') {
-    return { targetType };
+    return { targetType, ...normalizeUnitStaffingPayload(payload) };
   }
 
   return {

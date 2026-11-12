@@ -1,10 +1,17 @@
 import { all } from '../config/database.js';
-import { resolveCityIncome, resolveGdpPerCapita, resolveOccupiedCityIncome } from '../../../shared/economy/index.js';
-import { isCityOccupied } from '../models/simulationCityOccupationModel.js';
+import { resolveGdpPerCapita } from '../../../shared/economy/index.js';
+import { countUnrecognizedCells, resolveCityEconomy } from '../models/simulationCityEconomyModel.js';
 import { groupFactoriesByCity } from '../models/simulationCityModel.js';
 import { resolveStateTurnIncomes } from '../services/territoryIncomePolicy.js';
+import { loadCityEconomyContext } from './simulationCityEconomyContextRepository.js';
 import { listSimulationCities, listSimulationFactories } from './simulationCityRepository.js';
-import { findSimulationMap } from './simulationMapRepository.js';
+
+// Prihod od teritorije samo za priznatu teritoriju koju drzava drzi (REQ-SW-216); vlada u egzilu nema ga.
+function resolveIncomeTerritories(row, unrecognizedCells, map, exileStateIds) {
+  if (exileStateIds.has(Number(row.id))) return 0;
+  const unrecognizedKm2 = (unrecognizedCells.get(Number(row.id)) ?? 0) * (map?.cellKm2 ?? 0);
+  return Math.max(0, Number(row.territories ?? 0) - unrecognizedKm2);
+}
 
 async function loadIncomeInputs(simulationId) {
   const stateRows = await all(
@@ -19,7 +26,9 @@ async function loadIncomeInputs(simulationId) {
   );
   const cities = await listSimulationCities(simulationId);
   const factoriesByCity = groupFactoriesByCity(await listSimulationFactories(simulationId));
-  const map = await findSimulationMap(simulationId);
+  const context = await loadCityEconomyContext(simulationId);
+  const unrecognizedCells = countUnrecognizedCells(context.map);
+  const economies = cities.map((city) => resolveCityEconomy(city, factoriesByCity.get(city.id) ?? [], context));
 
   return {
     cities,
@@ -27,12 +36,10 @@ async function loadIncomeInputs(simulationId) {
       states: stateRows.map((row) => ({
         id: Number(row.id),
         isConfederation: Number(row.is_confederation) === 1,
-        territories: Number(row.territories ?? 0)
+        territories: resolveIncomeTerritories(row, unrecognizedCells, context.map, context.exileStateIds)
       })),
-      cityIncomes: cities.map((city) => ({
-        stateId: city.stateId,
-        ...resolveOccupiedCityIncome(resolveCityIncome(city.population, factoriesByCity.get(city.id) ?? []), isCityOccupied(map, city))
-      })),
+      cityIncomes: cities.map((city, index) => ({ stateId: city.stateId, ...economies[index].income })),
+      diasporaIncomes: economies.flatMap((economy) => economy.diaspora),
       memberships: membershipRows.map((row) => ({
         confederationStateId: Number(row.confederation_state_id),
         memberStateId: Number(row.member_state_id),

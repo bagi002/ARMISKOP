@@ -5,7 +5,7 @@ import {
   normalizePeaceClausePayload,
   validatePeaceClauseDraft
 } from '../utils/peaceClauseDraftUi';
-import { describeSelectionError, localsToCells } from '../utils/peaceTerritorySelectionUi';
+import { describeRestorationError, describeSelectionError, localsToCells } from '../utils/peaceTerritorySelectionUi';
 import PeaceClauseFields from './PeaceClauseFields';
 import PeaceClauseList from './PeaceClauseList';
 
@@ -21,15 +21,16 @@ function PeaceClauseEditor({ clauses, participants, sides, confederationMembers,
   const addClause = () => {
     const context = territoryMap?.map.context;
     const usesCells = draft.type === 'territory_transfer' && draft.selectionMode === 'cells' && context;
-    const validationMessage = validatePeaceClauseDraft(draft, participants, clauses) || (usesCells
-      ? describeSelectionError(context, {
-        holders: territoryMap.holders,
-        reserved: territoryMap.reserved,
-        fromStateId: territoryMap.carrierOf(draft, 'from'),
-        toStateId: territoryMap.carrierOf(draft, 'to'),
-        locals: draft.mapLocals
-      })
-      : '');
+    const selection = {
+      holders: territoryMap?.holders,
+      reserved: territoryMap?.reserved,
+      fromStateId: territoryMap?.carrierOf(draft, 'from'),
+      toStateId: territoryMap?.carrierOf(draft, 'to'),
+      locals: draft.mapLocals
+    };
+    const selectionMessage = usesCells ? describeSelectionError(context, selection)
+      : draft.type === 'state_restoration' && context ? describeRestorationError(context, selection) : '';
+    const validationMessage = validatePeaceClauseDraft(draft, participants, clauses) || selectionMessage;
     if (validationMessage) {
       setMessage(validationMessage);
       return;

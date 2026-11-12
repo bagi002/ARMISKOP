@@ -9,8 +9,10 @@ function occupationBadgeLabel(city, { short = false } = {}) {
 
 function occupationTitle(city) {
   const owner = city.occupiedFromStateName ? ` drzave ${city.occupiedFromStateName}` : '';
-  return `Okupiran grad${owner}: tokom rata daje ${100 - OCCUPATION_PENALTY_PERCENT}% prihoda (-${OCCUPATION_PENALTY_PERCENT}% `
-    + `poreza i profita fabrika), a svaki potez ${OCCUPATION_EXODUS_PERCENT}% stanovnika se iseljava u gradove maticne drzave; `
+  const income = city.occupationPenaltyExempt
+    ? 'daje pun prihod (vecina stanovnika je nacionalnosti okupatora)'
+    : `tokom rata daje ${100 - OCCUPATION_PENALTY_PERCENT}% prihoda (-${OCCUPATION_PENALTY_PERCENT}% poreza i profita fabrika)`;
+  return `Okupiran grad${owner}: ${income}, a svaki potez ${OCCUPATION_EXODUS_PERCENT}% stanovnika se iseljava u gradove maticne drzave; `
     + 'posle mirovnog sporazuma postaje punopravno vlasnistvo.';
 }
 

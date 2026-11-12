@@ -61,27 +61,40 @@
 }
 
 .armyv3-detail-stats {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.6rem;
+  margin: 0;
 }
 
-.armyv3-detail-stat {
-  border: 1px solid rgba(86, 127, 103, 0.42);
-  border-radius: 0.6rem;
-  background: rgba(23, 37, 32, 0.62);
-  padding: 0.48rem 0.58rem;
-  display: grid;
-  gap: 0.18rem;
-}
+.armyv3-detail-stat { display: flex; align-items: baseline; gap: 0.4rem; }
+.armyv3-detail-stat dt { color: var(--text-secondary); font-size: 0.78rem; }
+.armyv3-detail-stat dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
 
-.armyv3-detail-stat span {
+.armyv3-category-points { display: grid; gap: 0.35rem; }
+.armyv3-category-points h3 {
+  margin: 0;
   color: var(--text-secondary);
   font-size: 0.72rem;
-  letter-spacing: 0.03rem;
+  letter-spacing: 0.05rem;
   text-transform: uppercase;
 }
-
-.armyv3-detail-stat strong {
-  font-size: 1rem;
+.armyv3-category-points-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 0.4rem;
 }
+.armyv3-category-points-card {
+  display: grid;
+  gap: 0.12rem;
+  border: 1px solid rgba(84, 122, 100, 0.45);
+  border-radius: 0.4rem;
+  background: rgba(20, 32, 27, 0.7);
+  padding: 0.35rem 0.5rem;
+}
+.armyv3-category-points-card.is-empty { opacity: 0.5; }
+.armyv3-category-points-label { color: var(--text-secondary); font-size: 0.72rem; }
+.armyv3-category-points-card strong { font-size: 1rem; font-variant-numeric: tabular-nums; }
+.armyv3-category-points-meta { color: var(--text-secondary); font-size: 0.7rem; font-variant-numeric: tabular-nums; }
+.armyv3-category-points-bar { height: 3px; border-radius: 2px; background: rgba(84, 122, 100, 0.25); overflow: hidden; }
+.armyv3-category-points-bar span { display: block; height: 100%; background: #7eb092; }

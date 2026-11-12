@@ -1,0 +1,53 @@
+import { useMemo } from 'react';
+import { Link } from 'react-router-dom';
+import { formatRelation, relationTone } from '../../utils/diplomacyUi';
+
+// Matrica odnosa svih drzava (REQ-SW-371); bez zapisa odnos je 0.
+function RelationMatrix({ simulationId, states, relations }) {
+  const values = useMemo(() => {
+    const map = new Map();
+    (relations ?? []).forEach((row) => {
+      map.set(`${row.stateAId}:${row.stateBId}`, row.value);
+      map.set(`${row.stateBId}:${row.stateAId}`, row.value);
+    });
+    return map;
+  }, [relations]);
+
+  if (!states?.length) return <p className="muted-text">Simulacija nema drzava.</p>;
+
+  return (
+    <div className="diplomacy-matrix-scroll">
+      <table className="diplomacy-matrix">
+        <thead>
+          <tr>
+            <th aria-label="Drzava" />
+            {states.map((state) => (
+              <th key={state.id} title={state.name}><span className="diplomacy-matrix-head">{state.name}</span></th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {states.map((row) => (
+            <tr key={row.id}>
+              <th scope="row">
+                <Link to={`/simulations/${simulationId}/states/${row.id}?tab=relations`}>{row.name}</Link>
+                <span className="muted-text"> rep. {Math.round(row.reputation)}</span>
+              </th>
+              {states.map((column) => {
+                if (column.id === row.id) return <td key={column.id} className="diplomacy-cell self">-</td>;
+                const value = values.get(`${row.id}:${column.id}`) ?? 0;
+                return (
+                  <td key={column.id} className={`diplomacy-cell tone-${relationTone(value)}`} title={`${row.name} - ${column.name}: ${formatRelation(value)}`}>
+                    {formatRelation(value)}
+                  </td>
+                );
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+export default RelationMatrix;

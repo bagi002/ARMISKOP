@@ -1,0 +1,168 @@
+/* Stranica drzave kao komandni centar: baner, lepljiva navigacija, vitalni znaci i mreza kartica (REQ-SW-259). */
+.state-command { gap: 1rem; }
+
+.state-banner {
+  --hero-color: #6b7a74;
+  position: relative;
+  display: grid;
+  gap: 1rem;
+  overflow: hidden;
+  padding: 1rem 1.4rem 1.35rem;
+  border: 1px solid color-mix(in srgb, var(--hero-color) 45%, var(--border));
+  border-radius: 18px;
+  background:
+    repeating-linear-gradient(135deg, color-mix(in srgb, var(--hero-color) 7%, transparent) 0 2px, transparent 2px 14px),
+    linear-gradient(115deg, color-mix(in srgb, var(--hero-color) 42%, var(--bg-secondary)) 0%, color-mix(in srgb, var(--hero-color) 12%, var(--bg-secondary)) 48%, var(--bg-secondary) 100%);
+  box-shadow: 0 14px 36px var(--shadow), inset 0 1px 0 color-mix(in srgb, white 8%, transparent);
+}
+
+.state-banner-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; }
+.state-banner-links { display: flex; gap: 0.35rem; }
+
+.state-banner-links a,
+.state-banner-links button {
+  padding: 0.28rem 0.8rem;
+  border: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--bg-primary) 45%, transparent);
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.state-banner-links a:hover,
+.state-banner-links button:hover:not(:disabled) { border-color: var(--hero-color); color: var(--text-primary); }
+
+.state-banner-body { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 1.3rem; }
+
+.state-banner-emblem {
+  display: grid;
+  place-items: center;
+  width: 5.2rem;
+  height: 5.2rem;
+  border: 2px solid color-mix(in srgb, var(--hero-color) 60%, white 25%);
+  border-radius: 22px;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--hero-color) 85%, white 10%), color-mix(in srgb, var(--hero-color) 55%, black 30%));
+  box-shadow: 0 10px 30px color-mix(in srgb, var(--hero-color) 45%, transparent);
+  color: #fff;
+  font-size: 1.85rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.45);
+}
+
+.state-banner-title { display: grid; gap: 0.4rem; min-width: 0; }
+.state-banner-name { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.8rem; }
+.state-banner-name h1 { margin: 0; font-size: clamp(1.8rem, 2.8vw, 2.5rem); line-height: 1.1; letter-spacing: -0.01em; }
+
+.state-banner-badge {
+  padding: 0.15rem 0.65rem;
+  border: 1px solid color-mix(in srgb, var(--hero-color) 60%, var(--border));
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--hero-color) 22%, transparent);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.state-banner-badge.danger { border-color: var(--danger); background: color-mix(in srgb, var(--danger) 20%, transparent); color: var(--danger); }
+
+.state-banner-facts { display: flex; flex-wrap: wrap; gap: 0.25rem 0; margin: 0; color: var(--text-secondary); font-size: 0.9rem; }
+.state-banner-facts > span + span::before { margin: 0 0.6rem; opacity: 0.5; content: '•'; }
+.state-banner-facts a { color: var(--text-primary); font-weight: 600; }
+
+.state-banner-relation { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; color: var(--text-secondary); font-size: 0.85rem; }
+.state-banner-relation a { color: var(--text-primary); }
+
+.state-banner-member {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.1rem 0.55rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  text-decoration: none;
+}
+
+.state-treasury {
+  display: grid;
+  gap: 0.15rem;
+  min-width: 230px;
+  padding: 0.85rem 1.1rem;
+  border: 1px solid color-mix(in srgb, var(--hero-color) 35%, var(--border));
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--bg-primary) 55%, transparent);
+  text-align: right;
+}
+
+.state-treasury-label { color: var(--text-secondary); font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+.state-treasury-budget { font-size: 1.75rem; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.state-treasury-income { color: var(--text-secondary); font-size: 0.85rem; }
+.state-treasury-income b { font-variant-numeric: tabular-nums; }
+.state-treasury-warn { color: var(--danger); font-size: 0.75rem; }
+
+.state-section-nav {
+  position: sticky;
+  top: 88px;
+  z-index: 4;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  padding: 0.35rem;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--bg-secondary) 88%, transparent);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 8px 22px var(--shadow);
+}
+
+.state-section-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.55rem clamp(0.55rem, 0.8vw, 1rem);
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: clamp(0.82rem, 0.62vw + 0.3rem, 0.9rem);
+  white-space: nowrap;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.state-section-tab .sidebar-icon { width: 1.1rem; height: 1.1rem; }
+.state-section-tab:hover { background: color-mix(in srgb, var(--accent) 10%, transparent); color: var(--text-primary); }
+.state-section-tab:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+.state-section-tab.active {
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+  box-shadow: inset 0 -2px 0 var(--accent);
+  color: var(--text-primary);
+}
+
+.state-section-tab.active .sidebar-icon { color: var(--accent-hover); }
+
+.state-section-count {
+  padding: 0.05rem 0.45rem;
+  border-radius: 999px;
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
+  font-size: 0.72rem;
+}
+
+.state-section-alert {
+  display: grid;
+  place-items: center;
+  width: 1.1rem;
+  height: 1.1rem;
+  border-radius: 50%;
+  background: var(--danger);
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 800;
+}

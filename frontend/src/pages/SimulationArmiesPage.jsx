@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useMultiplayer } from '../context/MultiplayerContext';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { createSimulationArmy, fetchSimulationById } from '../api/simulationsApi';
 import SimulationArmiesView from '../components/SimulationArmiesView';
@@ -6,6 +7,7 @@ import { initialArmiesSortConfig, resolveArmiesSortableValue, validateArmyDraft 
 
 function SimulationArmiesPage() {
   const navigate = useNavigate();
+  const multiplayer = useMultiplayer();
   const { simulationId } = useParams();
   const [simulation, setSimulation] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -131,7 +133,7 @@ function SimulationArmiesPage() {
       isSaving={isSaving}
       modalError={modalError}
       onSortChange={handleSortChange}
-      onArmySelect={(army) => navigate(`/simulations/${simulationId}/armies/${army.id}`)}
+      onArmySelect={(army) => (multiplayer.ownsState(army.stateId) ? navigate(`/simulations/${simulationId}/armies/${army.id}`) : null)}
       onOpenCreate={() => {
         setModalError('');
         setIsCreateModalOpen(true);

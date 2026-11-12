@@ -1,0 +1,98 @@
+import { SOLDIER_SALARY } from '../../../../shared/weapons/unitFormationPolicy.js';
+import { refillGroupFromReserve } from '../../repositories/simulationArmyRefillRepository.js';
+import { createSimulationArmyGroup, updateSimulationArmyGroup } from '../../repositories/simulationArmyStructureGroupRepository.js';
+import { retireSimulationArmyWeaponStack } from '../../repositories/simulationArmyStructureWeaponMovementRepository.js';
+import { modernizeSimulationArmyWeaponStack } from '../../repositories/simulationArmyStructureWeaponModernizationRepository.js';
+import { withTransaction } from '../../repositories/simulationWarWriteHelpers.js';
+import { cancelContractRemainder } from '../companies/contractService.js';
+import { createTender } from '../companies/tenderService.js';
+import { buyIntoReserve } from './generalMarketService.js';
+import { attempt } from './generalReport.js';
+import { newestGroupId } from './generalUnitExecutors.js';
+
+// Izvrsioci generala za naoruzanje i ljude (REQ-SW-395, REQ-SW-397).
+async function executeRetire({ simulationId, armyId, plan, report }) {
+  for (const action of plan.actions) {
+    await attempt(report, action.reason, () => retireSimulationArmyWeaponStack(simulationId, armyId, action.stackId, { quantity: action.quantity }));
+  }
+}
+
+async function executeRefill({ simulationId, armyId, plan, report }) {
+  for (const action of plan.actions) {
+    const moved = await attempt(report, action.reason, () => withTransaction(() => refillGroupFromReserve(simulationId, armyId, action.groupId)));
+    if (moved !== null && report.actions.length) report.actions[report.actions.length - 1].text += ` (premjesteno ${moved} komada)`;
+  }
+}
+
+async function executeRecruit({ simulationId, armyId, context, plan, report }) {
+  const groupById = new Map(context.army.groups.map((group) => [group.id, group]));
+  for (const action of plan.actions) {
+    if (action.kind === 'staff') {
+      const group = groupById.get(action.groupId);
+      const done = await attempt(report, action.reason, () => updateSimulationArmyGroup(simulationId, armyId, action.groupId, {
+        parentGroupId: group?.parentId ?? null, personnel: action.personnel
+      }));
+      if (done && group) report.spent += Math.max(0, action.personnel - group.personnel) * SOLDIER_SALARY.active;
+    } else if (action.kind === 'newUnit') {
+      const done = await attempt(report, action.reason, async () => {
+        await createSimulationArmyGroup(simulationId, armyId, { type: 'unit', parentGroupId: null, unitType: action.unitType, personnel: action.personnel, nameIsAuto: true });
+        const unitId = await newestGroupId(armyId, 'unit');
+        await withTransaction(() => refillGroupFromReserve(simulationId, armyId, unitId));
+      });
+      if (done) report.spent += action.personnel * SOLDIER_SALARY.active;
+    }
+  }
+}
+
+function modernizedName(name, level) {
+  return `${String(name).replace(/\s+M\d+$/, '')} M${level + 1}`;
+}
+
+async function executeModernize({ simulationId, armyId, plan, report }) {
+  for (const action of plan.actions) {
+    const done = await attempt(report, action.reason, () => modernizeSimulationArmyWeaponStack(simulationId, armyId, action.stackId, {
+      quantity: action.quantity, name: modernizedName(action.name, action.level)
+    }));
+    if (done) report.spent += action.cost;
+  }
+}
+
+async function executeProcurementAction({ simulationId, armyId, stateId, action, report }) {
+  if (action.kind === 'cancel') {
+    await attempt(report, action.reason, () => cancelContractRemainder(simulationId, action.contractId));
+    return;
+  }
+  await attempt(report, action.reason, () => createTender(simulationId, {
+    stateId, armyId, category: action.category, quantity: action.quantity, deadlineInTurns: action.deadlineInTurns
+  }));
+}
+
+async function executeBuy({ simulationId, armyId, stateId, context, plan, params, report }) {
+  let budget = Math.max(0, context.army.spendable) * params.budgetSharePercent / 100;
+  for (const action of plan.actions) {
+    if (action.kind === 'cancel' || action.kind === 'tender') {
+      await executeProcurementAction({ simulationId, armyId, stateId, action, report });
+      continue;
+    }
+    if (budget <= 0) {
+      report.skipped.push({ text: `${action.name}: budzet za kupovinu je potrosen` });
+      continue;
+    }
+    try {
+      const result = await buyIntoReserve(simulationId, {
+        stateId, armyId, reserveGroupId: context.army.reserveGroupId, productId: action.productId, quantity: action.quantity, budget
+      });
+      if (result.skipped) {
+        report.skipped.push({ text: `${action.name}: ${result.skipped}` });
+        continue;
+      }
+      budget -= result.cost;
+      report.spent += result.cost;
+      report.actions.push({ text: `${action.name} x${result.quantity}: ugovor ${Math.round(result.total)} (sada ${Math.round(result.cost)}), isporuka u Rezervu` });
+    } catch (error) {
+      report.skipped.push({ text: `${action.name}: ${error.message}` });
+    }
+  }
+}
+
+export { executeBuy, executeModernize, executeRecruit, executeRefill, executeRetire };

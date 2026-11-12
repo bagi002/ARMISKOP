@@ -1,0 +1,111 @@
+import {
+  resolveEngineerProgress,
+  resolveFactoryEngineerEffects,
+  resolveRemainingCareerTurns
+} from '../../../shared/education/index.js';
+import {
+  describePerk,
+  findPerk,
+  resolveMinistryShort,
+  resolvePerkProgress,
+  resolvePostLabel
+} from '../../../shared/government/index.js';
+
+function parseCareer(value) {
+  try {
+    const parsed = JSON.parse(value ?? '[]');
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function nullableNumber(value) {
+  return value === null || value === undefined ? null : Number(value);
+}
+
+function mapEngineerRow(row) {
+  return {
+    id: Number(row.id),
+    simulationId: Number(row.simulation_id),
+    firstName: row.first_name,
+    lastName: row.last_name,
+    skill: row.skill,
+    level: Number(row.level),
+    xp: Number(row.xp),
+    nationalityStateId: Number(row.nationality_state_id),
+    homeStateId: Number(row.home_state_id),
+    workStateId: Number(row.work_state_id),
+    universityId: nullableNumber(row.university_id),
+    universityName: row.university_name ?? '',
+    factoryId: nullableNumber(row.factory_id),
+    graduatedTurn: Number(row.graduated_turn),
+    joinedFactoryTurn: nullableNumber(row.joined_factory_turn),
+    arrivedStateTurn: Number(row.arrived_state_turn),
+    unemployedSince: nullableNumber(row.unemployed_since),
+    migrations: Number(row.migrations ?? 0),
+    career: parseCareer(row.career),
+    perkKey: row.perk_key ?? null,
+    perkXp: Number(row.perk_xp ?? 0)
+  };
+}
+
+function presentEngineerPerk(engineer) {
+  const perk = findPerk(engineer.perkKey);
+  return {
+    perkLabel: perk?.label ?? null,
+    perkMinistry: perk?.ministry ?? null,
+    perkMinistryLabel: perk ? resolveMinistryShort(perk.ministry) : null,
+    perkDescription: perk ? describePerk(perk.key) : '',
+    ...resolvePerkProgress(engineer.perkXp)
+  };
+}
+
+// Fabrika dobija spisak svojih inzenjera i efekte vestina (racionalizacija, produktivnost, razvoj, odrzavanje).
+function attachFactoryEngineers(factories, engineerRows) {
+  const byFactory = new Map();
+  engineerRows.forEach((row) => {
+    const factoryId = Number(row.factory_id);
+    if (!byFactory.has(factoryId)) byFactory.set(factoryId, []);
+    byFactory.get(factoryId).push({
+      id: Number(row.id),
+      firstName: row.first_name,
+      lastName: row.last_name,
+      skill: row.skill,
+      level: Number(row.level)
+    });
+  });
+  return factories.map((factory) => {
+    const engineers = (byFactory.get(factory.id) ?? []).sort((left, right) => right.level - left.level || left.id - right.id);
+    return { ...factory, engineers, engineerEffects: resolveFactoryEngineerEffects(engineers) };
+  });
+}
+
+// context: { turnNumber, factoryById: Map, stateById: Map(id -> { name, color }), postByEngineerId?: Map(id -> post) }.
+function presentEngineer(engineer, context) {
+  const factory = engineer.factoryId === null ? null : context.factoryById.get(engineer.factoryId) ?? null;
+  const state = (id) => context.stateById.get(id) ?? { name: 'Nepoznata drzava', color: null };
+  const governmentPost = context.postByEngineerId?.get(engineer.id) ?? null;
+  return {
+    ...engineer,
+    ...presentEngineerPerk(engineer),
+    fullName: `${engineer.firstName} ${engineer.lastName}`,
+    status: governmentPost ? 'government' : factory ? 'employed' : 'unemployed',
+    governmentPost,
+    governmentPostLabel: governmentPost ? resolvePostLabel(governmentPost) : null,
+    isEmigrant: engineer.workStateId !== engineer.homeStateId,
+    nationalityName: state(engineer.nationalityStateId).name,
+    nationalityColor: state(engineer.nationalityStateId).color,
+    homeStateName: state(engineer.homeStateId).name,
+    workStateName: state(engineer.workStateId).name,
+    workStateColor: state(engineer.workStateId).color,
+    factoryName: factory?.name ?? null,
+    factoryLevel: factory?.level ?? null,
+    cityId: factory?.cityId ?? null,
+    cityName: factory?.cityName ?? null,
+    remainingTurns: resolveRemainingCareerTurns(engineer.graduatedTurn, context.turnNumber),
+    ...resolveEngineerProgress(engineer.xp)
+  };
+}
+
+export { attachFactoryEngineers, mapEngineerRow, parseCareer, presentEngineer, presentEngineerPerk };

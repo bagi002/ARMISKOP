@@ -1,0 +1,75 @@
+/* Sastav vlade u vesti o novom mandataru (REQ-SW-316). */
+.paper-cabinet {
+  margin-top: 0.7rem;
+  padding: 0.6rem 0.8rem;
+  border-top: 3px solid var(--paper-rule);
+  background: rgba(0, 0, 0, 0.04);
+}
+
+.paper-cabinet h4 {
+  margin-bottom: 0.35rem;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.paper .paper-cabinet ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 0.35rem 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.paper-cabinet li {
+  display: grid;
+  gap: 0.05rem;
+  padding: 0.25rem 0 0.3rem;
+  border-bottom: 1px dotted var(--paper-soft-rule);
+}
+
+.paper-cabinet li:first-child {
+  grid-column: 1 / -1;
+}
+
+.paper-cabinet-post {
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 0.66rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--paper-muted);
+}
+
+.paper-cabinet-name {
+  font-weight: 700;
+}
+
+.paper-cabinet li:first-child .paper-cabinet-name {
+  font-size: 1.05rem;
+}
+
+.paper-cabinet-name em {
+  margin-left: 0.4rem;
+  padding: 0 0.3rem;
+  border: 1px solid var(--paper-accent);
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 0.6rem;
+  font-style: normal;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--paper-accent);
+  vertical-align: middle;
+}
+
+.paper-cabinet li small {
+  font-size: 0.72rem;
+  color: var(--paper-muted);
+}
+
+.paper-cabinet li.vacant .paper-cabinet-name {
+  font-weight: 400;
+  font-style: italic;
+  color: var(--paper-muted);
+}

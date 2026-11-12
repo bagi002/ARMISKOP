@@ -88,7 +88,10 @@ function applyRoundAdjustments({ battle, attackerStacks, defenderStacks, roundRe
     roundResult.defender.losses,
     'Odbrana'
   );
-  let frontPositionAfter = resolveApprovedFront(battle, approval.frontPositionAfter);
+  // Bitka susreta nema liniju fronta (REQ-SW-354): odobravaju se samo gubici.
+  let frontPositionAfter = battle.mode === 'contact'
+    ? roundResult.frontPositionAfter
+    : resolveApprovedFront(battle, approval.frontPositionAfter);
   const manuallyAdjusted =
     frontPositionAfter !== roundResult.frontPositionAfter ||
     !isSameLossPlan(attackerStacks, attackerLosses, roundResult.attacker.losses) ||

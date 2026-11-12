@@ -9,6 +9,7 @@ import {
 import { insertEvent } from '../../repositories/simulationCompanyMarketRepository.js';
 import { applyContractMoney, loadContractMoney, setContractStatus, updateBatch } from '../../repositories/simulationProcurementContractRepository.js';
 import { deliverToArmy, insertDeliveryRecord, splitManualDistribution } from '../../repositories/simulationProcurementDeliveryRepository.js';
+import { recordContractFulfilled } from '../../repositories/diplomacy/diplomacyEventHooks.js';
 
 // Predaja placene serije vojsci tacno jednom (REQ-SW-164): rezervacija se trosi, a novac je firma
 // vec dobila pri uplati kupca (REQ-SW-190).
@@ -20,6 +21,7 @@ async function completeContractIfDone(contractId) {
   );
   if (Number(row?.open_batches ?? 0) === 0) {
     await setContractStatus(contractId, 'completed', null);
+    await recordContractFulfilled(contractId);
   }
 }
 

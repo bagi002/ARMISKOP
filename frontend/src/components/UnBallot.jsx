@@ -1,4 +1,5 @@
 import UnAvatar from './UnAvatar';
+import { useMultiplayer } from '../context/MultiplayerContext';
 
 const ballotChoices = [
   { value: 'yes', label: 'ZA' },
@@ -14,6 +15,7 @@ function buildVoteByStateId(votes) {
 // promeniti ili povuci dok je glasanje otvoreno (REQ-SW-040, REQ-SW-208).
 function UnBallot({ members, votes, excludedStateId = null, isBusy, onVote }) {
   const voteByStateId = buildVoteByStateId(votes);
+  const { ownsState } = useMultiplayer();
   const eligibleMembers = (members ?? []).filter((member) => Number(member.stateId) !== Number(excludedStateId));
 
   if (eligibleMembers.length === 0) {
@@ -39,7 +41,7 @@ function UnBallot({ members, votes, excludedStateId = null, isBusy, onVote }) {
                   title={choice.title ?? choice.label}
                   aria-pressed={currentVote === choice.value}
                   className={`un-segment ${choice.value}${currentVote === choice.value ? ' is-selected' : ''}`}
-                  disabled={isBusy || currentVote === choice.value}
+                  disabled={isBusy || currentVote === choice.value || !ownsState(member.stateId)}
                   onClick={() => onVote(member.stateId, choice.value)}
                 >
                   {choice.label}

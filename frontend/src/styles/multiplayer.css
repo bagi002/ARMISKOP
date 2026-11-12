@@ -1,0 +1,191 @@
+.multiplayer-player-dot {
+  display: inline-block;
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.multiplayer-bar-wrapper {
+  display: grid;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.multiplayer-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem 1rem;
+}
+
+.multiplayer-identity {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.multiplayer-readiness {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-left: auto;
+}
+
+.multiplayer-pill {
+  display: inline-block;
+  padding: 0.15rem 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+}
+
+.multiplayer-pill.ready {
+  border-color: var(--success);
+  color: var(--success);
+}
+
+.multiplayer-ready {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.multiplayer-ready .is-ready {
+  background: var(--bg-tertiary);
+  border-color: var(--success);
+  color: var(--success);
+}
+
+.multiplayer-turn-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.6rem 1rem;
+  border-color: var(--success);
+}
+
+.multiplayer-inbox h3 {
+  margin: 0.75rem 0 0.4rem;
+  font-size: 1rem;
+}
+
+.multiplayer-proposals ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.4rem;
+}
+
+.multiplayer-proposal {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-secondary);
+}
+
+.multiplayer-proposal > div {
+  display: grid;
+  gap: 0.15rem;
+}
+
+.multiplayer-proposal.status-rejected,
+.multiplayer-proposal.status-failed {
+  border-color: var(--danger);
+}
+
+.multiplayer-proposal-actions {
+  display: inline-flex;
+  gap: 0.4rem;
+}
+
+.multiplayer-seat-picker {
+  max-width: 640px;
+  margin: 2rem auto;
+  display: grid;
+  gap: 1rem;
+}
+
+.multiplayer-seat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 0.75rem;
+}
+
+.multiplayer-seat-card {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  cursor: pointer;
+  font: inherit;
+}
+
+.multiplayer-seat-card:hover {
+  border-color: var(--accent-hover);
+  background: var(--bg-tertiary);
+}
+
+.multiplayer-mode-toggle {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.multiplayer-creation-grid {
+  display: grid;
+  grid-template-columns: minmax(220px, 1fr) minmax(280px, 2fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+.multiplayer-player-list {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.multiplayer-player-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.multiplayer-player-row input {
+  flex: 1;
+}
+
+.multiplayer-assignment-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.multiplayer-assignment-table th,
+.multiplayer-assignment-table td {
+  padding: 0.35rem 0.5rem;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+}
+
+.multiplayer-access-denied {
+  display: grid;
+  gap: 0.75rem;
+  justify-items: start;
+}
+
+.owned-link-locked {
+  color: var(--text-secondary);
+  cursor: default;
+}

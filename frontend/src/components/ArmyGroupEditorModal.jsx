@@ -1,44 +1,64 @@
 import { useEffect, useState } from 'react';
 import { resolveArmyGroupDisplayName } from '../utils/armyGroupNameUi';
 import { armyGroupTypeOptions } from '../utils/simulationArmyDetailsUi';
+import { createUnitStaffingDraft, resolveUnitStaffingPayload } from '../utils/armyUnitStaffingUi';
+import ArmyUnitStaffingFields from './ArmyUnitStaffingFields';
+import ArmyGroupNameField from './ArmyGroupNameField';
+import { suggestGroupName } from '../utils/armyGroupNamingUi';
 
 function ArmyGroupEditorModal({
   isOpen,
   mode,
   initialDraft,
   parentGroupOptions,
+  targetGroup,
+  armyGroups,
   isSaving,
   errorMessage,
   onClose,
   onSubmit
 }) {
-  const [name, setName] = useState('');
+  const [naming, setNaming] = useState({ name: '', nameIsAuto: true });
   const [type, setType] = useState('unit');
   const [parentGroupId, setParentGroupId] = useState('');
+  const [staffing, setStaffing] = useState(() => createUnitStaffingDraft(null));
 
   useEffect(() => {
     if (!isOpen) {
       return;
     }
 
-    setName(initialDraft.name ?? '');
+    setNaming({ name: initialDraft.name ?? '', nameIsAuto: mode === 'edit' ? Boolean(targetGroup?.nameIsAuto) : true });
     setType(initialDraft.type ?? 'unit');
     setParentGroupId(initialDraft.parentGroupId ? String(initialDraft.parentGroupId) : '');
-  }, [initialDraft.name, initialDraft.parentGroupId, initialDraft.type, isOpen]);
+    setStaffing(createUnitStaffingDraft(mode === 'edit' ? targetGroup : null));
+  }, [initialDraft.name, initialDraft.parentGroupId, initialDraft.type, isOpen, mode, targetGroup]);
 
   if (!isOpen) {
     return null;
   }
 
   const isEditMode = mode === 'edit';
+  const selectedParent = parentGroupOptions.find((group) => String(group.id) === parentGroupId) ?? null;
+  const isReserveZone = isEditMode && targetGroup?.isDefault ? true : Boolean(selectedParent?.isReserve);
+  const staffingDraft = type === 'unit' ? resolveUnitStaffingPayload(staffing, isReserveZone) : {};
+  const templateName = targetGroup?.isDefault && isEditMode
+    ? ''
+    : suggestGroupName(
+      armyGroups,
+      { type, parentGroupId, unitType: staffingDraft.unitType ?? targetGroup?.unitType, personnel: staffingDraft.personnel ?? targetGroup?.personnel },
+      isEditMode ? targetGroup?.id ?? null : null
+    );
 
   const handleSubmit = (event) => {
     event.preventDefault();
 
     onSubmit({
-      name: name.trim(),
+      name: naming.nameIsAuto ? templateName : naming.name.trim(),
+      nameIsAuto: naming.nameIsAuto,
       type,
-      parentGroupId: parentGroupId ? Number(parentGroupId) : null
+      parentGroupId: parentGroupId ? Number(parentGroupId) : null,
+      ...(type === 'unit' ? resolveUnitStaffingPayload(staffing, isReserveZone) : {})
     });
   };
 
@@ -60,16 +80,13 @@ function ArmyGroupEditorModal({
 
         <form className="simulation-form" onSubmit={handleSubmit}>
           <div className="form-grid army-modal-grid">
-            <label>
-              Naziv
-              <input
-                type="text"
-                className="army-group-name-input"
-                value={name}
-                onChange={(event) => setName(event.target.value)}
-                required
-              />
-            </label>
+            <ArmyGroupNameField
+              name={naming.name}
+              nameIsAuto={naming.nameIsAuto && Boolean(templateName)}
+              templateName={templateName}
+              isSaving={isSaving}
+              onChange={setNaming}
+            />
 
             <label>
               Tip
@@ -93,6 +110,10 @@ function ArmyGroupEditorModal({
                 ))}
               </select>
             </label>
+
+            {type === 'unit' ? (
+              <ArmyUnitStaffingFields staffing={staffing} isReserveZone={isReserveZone} onChange={setStaffing} />
+            ) : null}
           </div>
 
           {errorMessage ? <p className="form-message error">{errorMessage}</p> : null}

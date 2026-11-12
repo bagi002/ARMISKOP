@@ -1,3 +1,6 @@
+import { ensureEducationSchema } from './educationSchema.js';
+import { ensureNationalitySchema } from './nationalitySchema.js';
+
 async function ensureStateCitySeedColumn(run, all) {
   const columns = await all('PRAGMA table_info(simulation_states);');
   if (!columns.some((column) => column.name === 'cities_seeded')) {
@@ -108,6 +111,8 @@ async function ensureEconomySchema(run, all) {
     );
   `);
   await ensureColumn(run, all, 'simulation_economy_turns', 'migrants', 'INTEGER NOT NULL DEFAULT 0');
+  await ensureNationalitySchema(run, all);
+  await ensureEducationSchema(run, all);
 }
 
 export { ensureEconomySchema };

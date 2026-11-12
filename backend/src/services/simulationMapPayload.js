@@ -1,4 +1,4 @@
-import { isHexColor, resolveCreationColors } from '../../../shared/map/index.js';
+import { isHexColor, normalizeDecorSettings, resolveCreationColors } from '../../../shared/map/index.js';
 import { findDuplicateName } from '../../../shared/naming/index.js';
 
 const MAX_SEED_LENGTH = 64;
@@ -66,7 +66,8 @@ function normalizeMapLayoutPayload(map) {
     seed: normalizeSeed(map.seed),
     anchors: normalizeAnchors(map.anchors),
     cityNames: normalizeCityNames(map.cityNames),
-    cityCells: normalizeCityCells(map.cityCells)
+    cityCells: normalizeCityCells(map.cityCells),
+    decor: map.decor ? normalizeDecorSettings(map.decor) : null
   };
 }
 

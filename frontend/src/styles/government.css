@@ -1,0 +1,85 @@
+/* Vlada drzave (REQ-SW-308, REQ-SW-311): simbolicna sema vlade i bocni panel funkcije. */
+.state-government-tab { display: grid; }
+
+.gov-chart { display: grid; justify-items: center; gap: 0; padding: 1.6rem 1.2rem 2rem; border: 1px solid var(--border); border-radius: 18px; background: radial-gradient(ellipse at top, color-mix(in srgb, var(--accent) 10%, var(--bg-secondary)), var(--bg-secondary) 65%); }
+.gov-chart-head { display: grid; justify-items: center; gap: 0.25rem; margin-bottom: 1.4rem; text-align: center; }
+.gov-chart-head h2 { margin: 0; font-size: 1.3rem; }
+.gov-chart-head small { font-size: 0.8rem; }
+.gov-chart-premier { position: relative; }
+.gov-chart-premier::after { content: ''; position: absolute; left: 50%; bottom: -1.2rem; width: 2px; height: 1.2rem; background: var(--border); }
+.gov-chart-branch { width: min(86%, 980px); height: 1.2rem; margin-top: 1.2rem; border: 2px solid var(--border); border-bottom: 0; border-radius: 12px 12px 0 0; }
+.gov-chart-ministries { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0.7rem; width: min(100%, 1120px); }
+
+.gov-seat-card { position: relative; display: grid; justify-items: center; align-content: start; gap: 0.3rem; padding: 0.8rem 0.4rem 0.7rem; border: 1px solid transparent; border-radius: 14px; background: transparent; color: var(--text-primary); text-align: center; cursor: pointer; transition: background 0.15s, border-color 0.15s, transform 0.15s; }
+.gov-seat-card:hover,
+.gov-seat-card:focus-visible { border-color: color-mix(in srgb, var(--gov-color) 45%, var(--border)); background: color-mix(in srgb, var(--gov-color) 8%, var(--bg-secondary)); transform: translateY(-2px); outline: none; }
+.gov-seat-avatar { position: relative; display: grid; place-items: center; width: 3.6rem; height: 3.6rem; border-radius: 50%; background: var(--gov-color); color: #fff; font-size: 1.05rem; font-weight: 800; box-shadow: 0 4px 14px color-mix(in srgb, var(--gov-color) 30%, transparent); }
+.gov-seat-card.premier { padding: 1rem 1.6rem 0.9rem; }
+.gov-seat-card.premier .gov-seat-avatar { width: 5rem; height: 5rem; font-size: 1.5rem; }
+.gov-seat-card.vacant .gov-seat-avatar { border: 2px dashed color-mix(in srgb, var(--gov-color) 60%, transparent); background: var(--bg-secondary); color: var(--gov-color); box-shadow: none; }
+.gov-seat-plus { font-size: 1.4rem; font-weight: 400; }
+.gov-seat-icon { position: absolute; right: -0.3rem; bottom: -0.2rem; display: grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; border: 2px solid var(--bg-secondary); background: var(--bg-tertiary); font-size: 0.85rem; }
+.gov-seat-card.premier .gov-seat-icon { width: 1.9rem; height: 1.9rem; font-size: 1rem; }
+.gov-seat-role { color: var(--gov-color); font-size: 0.7rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; }
+.gov-seat-name { max-width: 100%; overflow: hidden; font-size: 0.84rem; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.gov-seat-card.premier .gov-seat-name { font-size: 1rem; }
+.gov-seat-card.vacant .gov-seat-name { color: var(--text-secondary); font-weight: 400; font-style: italic; }
+.gov-seat-badge { padding: 0.05rem 0.5rem; border-radius: 999px; background: color-mix(in srgb, var(--success) 16%, transparent); color: var(--success); font-size: 0.64rem; font-weight: 700; }
+
+.gov-drawer-overlay { position: fixed; inset: 0; z-index: 60; display: flex; justify-content: flex-end; background: rgba(8, 12, 11, 0.55); backdrop-filter: blur(2px); animation: gov-fade 0.18s ease-out; }
+.gov-drawer { display: grid; grid-template-rows: auto auto auto minmax(0, 1fr); align-content: start; width: min(540px, 100vw); height: 100%; border-left: 1px solid color-mix(in srgb, var(--gov-color) 40%, var(--border)); background: var(--bg-primary, var(--bg-secondary)); box-shadow: -12px 0 40px rgba(0, 0, 0, 0.4); overflow: hidden; animation: gov-slide 0.22s ease-out; }
+.gov-drawer > .form-message { margin: 0.6rem 1.1rem 0; }
+.gov-drawer-head { display: flex; align-items: center; gap: 0.8rem; padding: 1.1rem 1.1rem 1rem; border-bottom: 1px solid var(--border); background: linear-gradient(135deg, color-mix(in srgb, var(--gov-color) 32%, var(--bg-secondary)), var(--bg-secondary) 75%); }
+.gov-drawer-head > div { display: grid; flex: 1; gap: 0.15rem; min-width: 0; }
+.gov-drawer-head h2 { margin: 0; font-size: 1.2rem; }
+.gov-drawer-head small { overflow: hidden; color: var(--text-secondary); font-size: 0.82rem; text-overflow: ellipsis; white-space: nowrap; }
+.gov-drawer-icon { display: grid; place-items: center; flex: none; width: 2.8rem; height: 2.8rem; border-radius: 14px; background: var(--gov-color); font-size: 1.4rem; box-shadow: 0 4px 14px color-mix(in srgb, var(--gov-color) 40%, transparent); }
+.gov-drawer-close { display: grid; place-items: center; flex: none; width: 2.1rem; height: 2.1rem; border: 1px solid var(--border); border-radius: 50%; background: var(--bg-secondary); color: var(--text-secondary); cursor: pointer; }
+.gov-drawer-close:hover { color: var(--text-primary); border-color: var(--gov-color); }
+.gov-drawer-body { display: grid; align-content: start; gap: 0.9rem; min-height: 0; padding: 1rem 1.1rem 1.4rem; overflow-y: auto; }
+.gov-drawer-card { display: grid; gap: 0.75rem; padding: 0.95rem 1rem; border: 1px solid var(--border); border-radius: 14px; background: var(--bg-secondary); }
+.gov-drawer-label { margin: 0; color: var(--text-secondary); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; }
+@keyframes gov-fade { from { opacity: 0; } }
+@keyframes gov-slide { from { transform: translateX(40px); opacity: 0; } }
+
+.gov-minister { gap: 0.9rem; border-left: 4px solid var(--gov-color); }
+.gov-minister.empty { justify-items: start; border-style: dashed; border-left-style: solid; }
+.gov-minister.empty p { margin: 0; color: var(--text-secondary); }
+.gov-minister-who { display: flex; align-items: center; gap: 0.8rem; }
+.gov-minister-who > div { display: grid; justify-items: start; gap: 0.25rem; }
+.gov-minister-name { color: var(--text-primary); font-size: 1.05rem; font-weight: 700; text-decoration: none; }
+.gov-minister-name:hover { text-decoration: underline; }
+.gov-minister-who small { font-size: 0.74rem; }
+.gov-minister-actions { display: flex; gap: 0.5rem; }
+.gov-perk-badge { display: inline-flex; padding: 0.15rem 0.6rem; border-radius: 999px; background: color-mix(in srgb, var(--gov-color) 16%, transparent); color: var(--gov-color); font-size: 0.75rem; font-weight: 700; white-space: nowrap; }
+.gov-gives { display: grid; gap: 0.3rem; margin: 0; padding-left: 1.1rem; font-size: 0.86rem; line-height: 1.4; }
+.gov-gives li.muted { color: var(--text-secondary); font-size: 0.78rem; }
+.gov-gives li.grouped::marker { color: var(--gov-color); }
+
+.gov-picker { display: grid; grid-template-rows: auto auto minmax(0, 1fr); gap: 0.5rem; min-height: 0; padding: 1rem 1.1rem; }
+.gov-picker-head { display: flex; gap: 0.5rem; }
+.gov-picker-head input { flex: 1; }
+.gov-picker-hint { margin: 0; font-size: 0.78rem; }
+.gov-picker-list { display: grid; align-content: start; gap: 0.4rem; margin: 0; padding: 0; overflow-y: auto; list-style: none; }
+.gov-picker-list li { display: grid; gap: 0.5rem; padding: 0.65rem 0.75rem; border: 1px solid var(--border); border-radius: 12px; background: var(--bg-secondary); }
+.gov-picker-list li.matching { border-left: 3px solid var(--success); }
+.gov-candidate-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0.6rem; }
+.gov-candidate-gives { display: grid; gap: 0.2rem; padding: 0.5rem 0.65rem; border-radius: 9px; background: color-mix(in srgb, var(--success) 10%, var(--bg-tertiary)); font-size: 0.82rem; line-height: 1.35; }
+.gov-candidate-gives.fallback { background: color-mix(in srgb, #e0a33a 12%, var(--bg-tertiary)); }
+.gov-candidate-gives-title { color: var(--text-secondary); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em; }
+.gov-candidate-gives strong { color: var(--text-primary); }
+.gov-candidate-gives small { color: var(--text-secondary); font-size: 0.74rem; }
+.gov-perk-meaning { max-width: 22rem; color: var(--text-secondary); font-size: 0.76rem; line-height: 1.35; }
+.gov-picker-info { display: grid; justify-items: start; gap: 0.2rem; min-width: 0; }
+.gov-picker-info strong { font-size: 0.86rem; }
+.gov-picker-info em { margin-left: 0.3rem; color: var(--success); font-size: 0.68rem; font-style: normal; font-weight: 700; text-transform: uppercase; }
+.gov-warning { color: #c2410c; font-size: 0.72rem; }
+
+@media (max-width: 1000px) {
+  .gov-chart-ministries { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .gov-chart-branch { width: 70%; }
+}
+
+@media (max-width: 600px) {
+  .gov-chart-ministries { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

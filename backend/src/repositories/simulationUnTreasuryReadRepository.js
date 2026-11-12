@@ -34,47 +34,45 @@ async function readUnBudgetTransfers(simulationId) {
   }));
 }
 
+const IMF_STATUS_ORDER = "CASE loan.status WHEN 'proposed' THEN 0 WHEN 'active' THEN 1 ELSE 2 END";
+
+function toNullableNumber(value) {
+  return value === null || value === undefined ? null : Number(value);
+}
+
+// Predlozi (bez rezolucije ili u rezoluciji na glasanju), aktivni i zatvoreni krediti (REQ-SW-257).
 async function readUnImfLoans(simulationId) {
   const imfLoanRows = await all(
     `
       SELECT
-        loan.id,
-        loan.resolution_id,
+        loan.*,
         res.resolution_number,
         res.title AS resolution_title,
-        loan.to_state_id,
+        res.status AS resolution_status,
         target_state.name AS to_state_name,
         target_state.is_confederation AS to_state_is_confederation,
-        loan.principal_amount,
-        loan.interest_percent,
-        loan.installment_count,
-        loan.installment_amount,
-        loan.remaining_amount,
-        loan.paid_installments,
-        loan.status,
-        loan.approved_year,
-        loan.approved_month
+        proposer.name AS proposer_state_name
       FROM simulation_un_imf_loans loan
-      INNER JOIN simulation_states target_state
-        ON target_state.id = loan.to_state_id
-      INNER JOIN simulation_un_resolutions res
-        ON res.id = loan.resolution_id
+      INNER JOIN simulation_states target_state ON target_state.id = loan.to_state_id
+      LEFT JOIN simulation_states proposer ON proposer.id = loan.proposer_state_id
+      LEFT JOIN simulation_un_resolutions res ON res.id = loan.resolution_id
       WHERE loan.simulation_id = ?
-      ORDER BY
-        CASE WHEN loan.status = 'active' THEN 0 ELSE 1 END ASC,
-        loan.id DESC;
+      ORDER BY ${IMF_STATUS_ORDER} ASC, loan.id DESC;
     `,
     [simulationId]
   );
 
   return imfLoanRows.map((row) => ({
     id: Number(row.id),
-    resolutionId: Number(row.resolution_id),
-    resolutionNumber: Number(row.resolution_number),
-    resolutionTitle: row.resolution_title,
+    resolutionId: toNullableNumber(row.resolution_id),
+    resolutionNumber: toNullableNumber(row.resolution_number),
+    resolutionTitle: row.resolution_title ?? null,
+    resolutionStatus: row.resolution_status ?? null,
     toStateId: Number(row.to_state_id),
     toStateName: row.to_state_name,
     toStateIsConfederation: Number(row.to_state_is_confederation ?? 0) === 1,
+    proposerStateId: toNullableNumber(row.proposer_state_id),
+    proposerStateName: row.proposer_state_name ?? null,
     principalAmount: Number(row.principal_amount),
     interestPercent: Number(row.interest_percent),
     installmentCount: Number(row.installment_count),
@@ -82,8 +80,10 @@ async function readUnImfLoans(simulationId) {
     remainingAmount: Number(row.remaining_amount),
     paidInstallments: Number(row.paid_installments),
     status: row.status,
-    approvedYear: row.approved_year === null ? null : Number(row.approved_year),
-    approvedMonth: row.approved_month === null ? null : Number(row.approved_month)
+    proposedYear: toNullableNumber(row.proposed_year),
+    proposedMonth: toNullableNumber(row.proposed_month),
+    approvedYear: toNullableNumber(row.approved_year),
+    approvedMonth: toNullableNumber(row.approved_month)
   }));
 }
 

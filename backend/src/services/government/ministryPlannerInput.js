@@ -1,0 +1,104 @@
+import { resolveUniversityUpkeep } from '../../../../shared/education/index.js';
+import { STATE_EXPENSE, availableForExpense, resolveExpenseBudget } from '../../../../shared/economy/index.js';
+import { resolveFactoryDecayReduction, resolveGovernmentCostFactors, scaleByBonus } from '../../../../shared/government/index.js';
+import { loadCityCompositions } from '../../repositories/simulationCityNationalityRepository.js';
+import { loadConfederationMembers } from '../../repositories/confederationMembershipRepository.js';
+import { bonusesOf, loadSimulationGovernmentBonuses } from '../../repositories/simulationGovernmentBonusRepository.js';
+import { loadPotBalances } from '../../repositories/simulationStateBudgetPotRepository.js';
+import { listSimulationUniversities } from '../../repositories/simulationUniversityRepository.js';
+import { listPresentedCities } from '../simulationEconomyService.js';
+
+// Ulaz planera ministara (REQ-SW-312..314) iz prikazanih gradova drzave: gradovi, kasa ministarstva i (obrazovanje) odrzavanje.
+const POT_EXPENSE = Object.freeze({
+  industry: STATE_EXPENSE.FACTORY_INVESTMENT,
+  infrastructure: STATE_EXPENSE.INFRASTRUCTURE_INVESTMENT,
+  education: STATE_EXPENSE.UNIVERSITY_INVESTMENT
+});
+
+function ownSharePercent(city, compositions, stateId) {
+  const composition = compositions?.get(city.id);
+  if (!composition || city.population <= 0) return 100;
+  const total = [...composition.values()].reduce((sum, value) => sum + value, 0);
+  return total > 0 ? ((composition.get(stateId) ?? 0) / total) * 100 : 100;
+}
+
+// Udio naroda grada racuna se prema vlasniku grada (i kod gradova clanica konfederacije).
+function baseCity(city, compositions) {
+  const stateId = Number(city.stateId);
+  return {
+    id: city.id,
+    name: city.name,
+    stateId,
+    stateName: city.stateName ?? null,
+    isCapital: Boolean(city.isCapital),
+    population: city.population,
+    unemploymentPercent: city.unemploymentPercent,
+    infrastructure: Number(city.infrastructure) || 0,
+    isOccupied: Boolean(city.isOccupied),
+    ownSharePercent: ownSharePercent(city, compositions, stateId)
+  };
+}
+
+const presentFactory = (factory, bonuses) => ({
+  id: factory.id,
+  name: factory.name,
+  xp: Number(factory.xp) || 0,
+  level: factory.level,
+  engineerEffects: factory.engineerEffects ?? {},
+  xpPointCost: factory.xpPointCost,
+  decayReduction: resolveFactoryDecayReduction(factory.engineerEffects?.maintenance ?? 0, bonuses)
+});
+
+const presentUniversity = (university) => ({ id: university.id, name: university.name, xp: university.xp, level: university.level });
+
+async function loadMinistryContext(simulationId, ministry) {
+  return {
+    presentedCities: await listPresentedCities(simulationId),
+    compositions: await loadCityCompositions(simulationId),
+    confederationMembers: await loadConfederationMembers(simulationId),
+    bonusMap: await loadSimulationGovernmentBonuses(simulationId),
+    universities: ministry === 'education' ? await listSimulationUniversities(simulationId) : []
+  };
+}
+
+// Ministri konfederacije ulazu u gradove svih clanica iz kasa konfederacije (REQ-SW-461).
+function coveredCities(context, stateId) {
+  const covered = new Set([stateId, ...(context.confederationMembers.get(stateId) ?? [])]);
+  return context.presentedCities.filter((city) => covered.has(Number(city.stateId)));
+}
+
+function resolveMinistryPotKey(ministry) {
+  return resolveExpenseBudget(POT_EXPENSE[ministry]);
+}
+
+async function loadMinistryPot(stateId, ministry) {
+  const balances = await loadPotBalances(stateId);
+  return balances ? availableForExpense(balances, POT_EXPENSE[ministry]) : 0;
+}
+
+// input = { cities, pot, upkeep? } za planMinistry (isti oblik u potezu i u odgovoru za UI).
+async function buildMinistryInput(ministry, context, stateIdValue) {
+  const stateId = Number(stateIdValue);
+  const bonuses = bonusesOf(context.bonusMap, stateId);
+  const own = coveredCities(context, stateId);
+  const pot = await loadMinistryPot(stateId, ministry);
+  if (ministry === 'industry') {
+    return { pot, cities: own.map((city) => ({ ...baseCity(city, context.compositions), factories: city.factories.map((factory) => presentFactory(factory, bonuses)) })) };
+  }
+  if (ministry === 'infrastructure') {
+    const costFactor = resolveGovernmentCostFactors(bonuses).infrastructure;
+    return { pot, cities: own.map((city) => ({ ...baseCity(city, context.compositions), costFactor })) };
+  }
+  const cities = own.map((city) => ({
+    ...baseCity(city, context.compositions),
+    universities: context.universities.filter((university) => university.cityId === city.id).map(presentUniversity)
+  }));
+  // Odrzavanje univerziteta u gradovima clanica placaju clanice, ne konfederacija.
+  const upkeep = cities
+    .filter((city) => !city.isOccupied && city.stateId === stateId)
+    .flatMap((city) => city.universities)
+    .reduce((sum, university) => sum + scaleByBonus(resolveUniversityUpkeep(university.level), bonuses, 'universityUpkeep'), 0);
+  return { pot, upkeep, cities };
+}
+
+export { buildMinistryInput, loadMinistryContext, resolveMinistryPotKey };

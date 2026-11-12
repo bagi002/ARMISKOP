@@ -1,8 +1,12 @@
 import { armyCategoryLabelByValue } from './armyWeaponStackModel.js';
 import { groundOccupationCategories } from '../combat/combatCategories.js';
 
-function createGroupNode(groupRow) {
+const EMPTY_SYMBOL_FIELDS = Object.freeze({ nameLevel: null, nameNumber: null, unitType: null, dominantUnitTypes: [] });
+
+// symbol: polja NATO oznake (REQ-SW-333) iz plana naziva cijele vojske.
+function createGroupNode(groupRow, symbol = EMPTY_SYMBOL_FIELDS) {
   return {
+    ...symbol,
     id: Number(groupRow.id),
     armyId: Number(groupRow.army_id),
     parentGroupId: groupRow.parent_group_id === null ? null : Number(groupRow.parent_group_id),
@@ -90,8 +94,11 @@ function applyCategorySummaries(nodesById, summaryRows) {
   }
 }
 
-function buildArmyForceTree(armyRow, groupRows, summaryRows, engagementByGroupId) {
-  const nodesById = new Map(groupRows.map((groupRow) => [Number(groupRow.id), createGroupNode(groupRow)]));
+function buildArmyForceTree(armyRow, groupRows, summaryRows, engagementByGroupId, symbolByGroupId = new Map()) {
+  const nodesById = new Map(groupRows.map((groupRow) => [
+    Number(groupRow.id),
+    createGroupNode(groupRow, symbolByGroupId.get(Number(groupRow.id)) ?? EMPTY_SYMBOL_FIELDS)
+  ]));
   applyCategorySummaries(nodesById, summaryRows);
 
   const rootIds = [];

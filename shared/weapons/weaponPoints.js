@@ -26,4 +26,16 @@ function weaponPointsSql(prefix = '') {
     + ` + ${prefix}health * ${WEAPON_POINT_WEIGHTS.health}) / ${WEAPON_POINT_DIVISOR}.0)`;
 }
 
-export { WEAPON_POINT_DIVISOR, WEAPON_POINT_WEIGHTS, resolveWeaponCombatIndex, resolveWeaponUnitPoints, weaponPointsSql };
+// Poeni vojske (stranica drzave, statistika, UN) racunaju naoruzanje jedinica; Rezerva (podrazumijevana grupa
+// bez ljudstva) ulazi sa ovom tezinom (REQ-SW-464). prefix je alias tabele simulation_army_weapon_stacks.
+const RESERVE_POINTS_WEIGHT = 0;
+
+function armyPointsSql(prefix = '') {
+  return `(${weaponPointsSql(prefix)} * (CASE WHEN ${prefix}group_id IN `
+    + `(SELECT id FROM simulation_army_groups WHERE is_default = 1) THEN ${RESERVE_POINTS_WEIGHT} ELSE 1 END))`;
+}
+
+export {
+  RESERVE_POINTS_WEIGHT, WEAPON_POINT_DIVISOR, WEAPON_POINT_WEIGHTS, armyPointsSql, resolveWeaponCombatIndex,
+  resolveWeaponUnitPoints, weaponPointsSql
+};

@@ -1,5 +1,5 @@
 import { DORMANCY_RULES } from '../../companies/companyConstants.js';
-import { buildCapacityTimeline, resolveFirstAvailableTurn, subtractCommittedWork } from '../../companies/leadTimePolicy.js';
+import { buildCapacityTimeline, resolveFirstAvailableTurn, resolveProducibleUnits, subtractCommittedWork } from '../../companies/leadTimePolicy.js';
 import { summarizeDemandSignals } from '../../companies/demandSignalPolicy.js';
 import { resolveTotalAdjustment, resolveUnitPrice } from '../../companies/marketPricePolicy.js';
 import { resolveLearningFactor, resolveUnitCost } from '../../companies/productCostPolicy.js';
@@ -22,7 +22,7 @@ function sumOrders(events, fromTurn, toTurn) {
 
 function buildCommittedWork(orders, productsById, companyId, category) {
   return orders
-    .filter((order) => order.companyId === companyId && order.contractBatchId && productsById.get(order.productId)?.category === category)
+    .filter((order) => order.companyId === companyId && (order.contractBatchId || order.negotiationId) && productsById.get(order.productId)?.category === category)
     .map((order) => {
       const workPoints = resolveWorkPoints(productsById.get(order.productId));
       return { dueTurn: order.dueTurn, remainingWork: Math.max(0, order.remaining * workPoints - order.carriedWork) };
@@ -37,6 +37,12 @@ function resolveTurnsWithoutOrders(product, orderEvents, context) {
   return Math.max(0, turn - Math.max(observedFrom, lastOrderTurn));
 }
 
+// Pocetni katalog ima fiktivno lansiranje pre ulaska firme; na marketu je od ulaska firme u simulaciju (REQ-SW-222).
+function resolveListing(product, context) {
+  const seededTurn = context.seededTurnByCompany.get(product.companyId) ?? 0;
+  return { listedTurn: Math.max(Number(product.launchedTurn), seededTurn), listedBeforeStart: Number(product.launchedTurn) < seededTurn };
+}
+
 function buildProductView(product, context) {
   const { timeline, limits, productsById } = context;
   const turn = timeline.turn;
@@ -45,15 +51,20 @@ function buildProductView(product, context) {
   const learningFactor = resolveLearningFactor(product.cumulativeUnits, Math.max(2, product.trialUnits));
   const unitCost = resolveUnitCost(product, learningFactor);
   const lots = context.lotsByProduct.get(product.id) ?? [];
-  const freeStock = lots.reduce((sum, lot) => sum + lot.quantityFree, 0);
+  const holds = context.negotiationHolds;
+  const lotFreeStock = lots.reduce((sum, lot) => sum + lot.quantityFree, 0);
+  const heldStock = Math.min(lotFreeStock, holds?.heldStockByProduct.get(product.id) ?? 0);
+  const freeStock = lotFreeStock - heldStock;
   const reservedStock = lots.reduce((sum, lot) => sum + lot.quantityReserved, 0);
   const adjustment = resolveTotalAdjustment(product.marketAdjustment, 0, limits);
   const stockBaseValue = freeStock > 0 ? resolveFifoBaseValue(product, lots, timeline.date, 1) : baseValue;
   const lines = (context.linesByCompany.get(product.companyId) ?? []).filter((line) => line.category === product.category && line.state !== 'sold');
   const canProduce = product.productionStatus !== 'stopped' && !['clearance', 'archived'].includes(product.phase) && lines.length > 0;
-  const freeTimeline = subtractCommittedWork(buildCapacityTimeline(lines, turn), buildCommittedWork(context.orders, productsById, product.companyId, product.category));
+  const freeTimeline = subtractCommittedWork(buildCapacityTimeline(lines, turn), buildCommittedWork(context.committedOrders, productsById, product.companyId, product.category));
   const needsSetup = !lines.some((line) => line.currentProductId === product.id);
   const firstTurn = canProduce ? resolveFirstAvailableTurn(freeTimeline, workPoints, needsSetup, turn) : null;
+  // Najveca kolicina koju firma moze da isporuci u horizontu planiranja: zaliha + slobodan kapacitet (REQ-SW-224).
+  const producibleUnits = canProduce ? resolveProducibleUnits(freeTimeline, workPoints, needsSetup, turn) : 0;
   const activePoints = lines.filter((line) => ['active', 'idle'].includes(line.state)).reduce((sum, line) => sum + line.capacityPoints, 0);
   const unitsPerTurn = activePoints / Math.max(1, workPoints);
   const orderEvents = context.ordersByProduct.get(product.id) ?? [];
@@ -78,13 +89,19 @@ function buildProductView(product, context) {
     valueForMoney: resolveValueForMoney(product, price),
     freeStock,
     reservedStock,
+    heldStock,
+    negotiationHeldUnits: holds?.heldUnitsByProduct.get(product.id) ?? 0,
     stockCost: lots.reduce((sum, lot) => sum + lot.quantityFree * lot.unitCost, 0),
     canProduce,
     available: product.phase !== 'archived' && product.salesStatus !== 'withdrawn' && (freeStock > 0 || canProduce),
     needsSetup,
     firstProductionTurn: firstTurn,
     leadTimeTurns: firstTurn ? firstTurn - turn : null,
+    producibleUnits,
+    maxOrderQuantity: freeStock + producibleUnits,
     unitsPerTurn: Number(unitsPerTurn.toFixed(2)),
+    hasLines: lines.length > 0,
+    capacityUnitsPerTurn: Number((lines.filter((line) => line.state !== 'building').reduce((sum, line) => sum + line.capacityPoints, 0) / Math.max(1, workPoints)).toFixed(2)),
     ...summarizeDemandSignals(context.demandSignals ?? [], { ...product, unitsPerTurn }, turn),
     ordersLast4: sumOrders(orderEvents, turn - 3, turn),
     ordersPrev4: sumOrders(orderEvents, turn - 7, turn - 4),
@@ -93,6 +110,7 @@ function buildProductView(product, context) {
     backlogUnits,
     backlogTurns: unitsPerTurn > 0 ? backlogUnits / unitsPerTurn : 0,
     ageTurns: turn - product.launchedTurn,
+    ...resolveListing(product, context),
     turnsWithoutOrders,
     dormant: turnsWithoutOrders >= DORMANCY_RULES.noOrderTurns && backlogUnits === 0
   };
@@ -116,6 +134,7 @@ function buildProductViews(context) {
 
   const enriched = {
     ...context,
+    committedOrders: [...context.orders, ...(context.negotiationHolds?.holdOrders ?? [])],
     productsById,
     backlogByProduct,
     lotsByProduct: groupBy(context.lots, (lot) => lot.productId),
@@ -123,7 +142,8 @@ function buildProductViews(context) {
     seededTurnByCompany: new Map((context.companies ?? []).map((company) => [company.id, Number(company.seededTurn ?? 0)])),
     ordersByProduct: groupBy(context.events.filter((event) => event.eventType === 'order' && event.productId), (event) => event.productId)
   };
-  return context.products.map((product) => buildProductView(product, enriched));
+  // Model u razvoju za ugovor sa tendera (REQ-SW-297) nije ponuda niti deo zivotnog ciklusa dok se razvoj ne zavrsi.
+  return context.products.filter((product) => product.phase !== 'development').map((product) => buildProductView(product, enriched));
 }
 
 export { buildProductViews, groupBy, resolveComparableCompetitorLevel };

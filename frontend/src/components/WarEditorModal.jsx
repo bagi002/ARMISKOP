@@ -2,9 +2,11 @@ import { useEffect, useState } from 'react';
 import WarModalShell from './WarModalShell';
 import WarSideEditor from './WarSideEditor';
 import { createEmptyWarDraft } from '../utils/simulationWarsUi';
+import { useMultiplayer } from '../context/MultiplayerContext';
 
 function WarEditorModal({ isOpen, participantOptions, isSaving, errorMessage, onClose, onSubmit }) {
   const [draft, setDraft] = useState(createEmptyWarDraft);
+  const { ownsState } = useMultiplayer();
 
   useEffect(() => {
     if (isOpen) {
@@ -57,7 +59,7 @@ function WarEditorModal({ isOpen, participantOptions, isSaving, errorMessage, on
             name={draft.sideAName}
             selectedParticipantIds={draft.sideAParticipantIds}
             blockedParticipantIds={draft.sideBParticipantIds}
-            participantOptions={participantOptions}
+            participantOptions={participantOptions.filter((option) => ownsState(option.id))}
             isBusy={isSaving}
             onNameChange={(sideAName) => updateDraft({ sideAName })}
             onParticipantsChange={(sideAParticipantIds) => updateDraft({ sideAParticipantIds })}

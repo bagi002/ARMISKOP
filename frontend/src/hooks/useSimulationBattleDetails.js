@@ -1,19 +1,17 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
-  addSimulationBattleReinforcements,
   concludeSimulationBattle,
   fetchSimulationBattleDetail,
+  renameSimulationBattle,
   withdrawSimulationBattleUnits
 } from '../api/simulationBattlesApi';
-import { fetchSimulationWarDetail } from '../api/simulationWarsApi';
 
+// Detalj bitke: pojacanja dolaze kretanjem na mapi (REQ-SW-353), ovdje ostaju povlacenje i ime bitke.
 function useSimulationBattleDetails(simulationId, warId, battleId) {
   const [detail, setDetail] = useState(null);
-  const [warForces, setWarForces] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
   const [activeTab, setActiveTab] = useState('overview');
-  const [reinforcementSide, setReinforcementSide] = useState(null);
   const [withdrawalSide, setWithdrawalSide] = useState(null);
   const [actionError, setActionError] = useState('');
   const [isSaving, setIsSaving] = useState(false);
@@ -23,13 +21,7 @@ function useSimulationBattleDetails(simulationId, warId, battleId) {
     setError('');
 
     try {
-      const battleDetail = await fetchSimulationBattleDetail(simulationId, warId, battleId);
-      setDetail(battleDetail);
-
-      if (battleDetail.battle.status === 'active') {
-        const warDetail = await fetchSimulationWarDetail(simulationId, warId);
-        setWarForces(warDetail.forces ?? []);
-      }
+      setDetail(await fetchSimulationBattleDetail(simulationId, warId, battleId));
     } catch (loadError) {
       setError(loadError.message);
     } finally {
@@ -47,12 +39,13 @@ function useSimulationBattleDetails(simulationId, warId, battleId) {
       setActionError('');
 
       try {
-        setDetail(await mutation());
-        setReinforcementSide(null);
+        await mutation();
         setWithdrawalSide(null);
         await loadDetail();
+        return true;
       } catch (mutationError) {
         setActionError(mutationError.message);
+        return false;
       } finally {
         setIsSaving(false);
       }
@@ -63,19 +56,8 @@ function useSimulationBattleDetails(simulationId, warId, battleId) {
   const actions = {
     reload: loadDetail,
     setActiveTab,
-    openReinforcement: (side) => {
-      setActionError('');
-      setWithdrawalSide(null);
-      setReinforcementSide(side);
-    },
-    closeReinforcement: () => {
-      if (!isSaving) {
-        setReinforcementSide(null);
-      }
-    },
     openWithdrawal: (side) => {
       setActionError('');
-      setReinforcementSide(null);
       setWithdrawalSide(side);
     },
     closeWithdrawal: () => {
@@ -83,13 +65,6 @@ function useSimulationBattleDetails(simulationId, warId, battleId) {
         setWithdrawalSide(null);
       }
     },
-    sendReinforcements: (payload) =>
-      runMutation(() =>
-        addSimulationBattleReinforcements(simulationId, warId, battleId, {
-          ...payload,
-          expectedVersion: detail?.battle.version
-        })
-      ),
     withdrawUnits: (payload) =>
       runMutation(() =>
         withdrawSimulationBattleUnits(simulationId, warId, battleId, {
@@ -97,24 +72,14 @@ function useSimulationBattleDetails(simulationId, warId, battleId) {
           expectedVersion: detail?.battle.version
         })
       ),
+    renameBattle: (name) => runMutation(() => renameSimulationBattle(simulationId, warId, battleId, name)),
     concludeBattle: (role) =>
       runMutation(() =>
         concludeSimulationBattle(simulationId, warId, battleId, { role, expectedVersion: detail?.battle.version })
       )
   };
 
-  return {
-    detail,
-    warForces,
-    isLoading,
-    error,
-    activeTab,
-    reinforcementSide,
-    withdrawalSide,
-    actionError,
-    isSaving,
-    actions
-  };
+  return { detail, isLoading, error, activeTab, withdrawalSide, actionError, isSaving, actions };
 }
 
 export default useSimulationBattleDetails;

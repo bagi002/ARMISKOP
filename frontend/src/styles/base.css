@@ -11,6 +11,13 @@
   --border: #355746;
   --shadow: rgba(6, 9, 8, 0.4);
   --font-main: 'Open Sans', 'Segoe UI', sans-serif;
+  color-scheme: dark;
+}
+
+select option,
+select optgroup {
+  background-color: var(--bg-secondary);
+  color: var(--text-primary);
 }
 
 * {
@@ -31,6 +38,6 @@ a {
 }
 
 .container {
-  width: min(1640px, calc(100% - 0.7rem));
+  width: min(1640px, calc(100% - 2.4rem));
   margin: 0 auto;
 }

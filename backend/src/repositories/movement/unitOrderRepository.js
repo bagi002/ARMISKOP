@@ -1,0 +1,150 @@
+import { all, run } from '../../config/database.js';
+import { ORDER_TYPES, createCellAccess, findHexPath, isBaseBound } from '../../../../shared/movement/index.js';
+import { ARMY_ZONE, resolveGroupZone, resolveGroupZones } from '../../../../shared/weapons/armyReserveGroups.js';
+import { withdrawBattleUnits } from '../simulationBattleWithdrawalRepository.js';
+import { findSimulationTurnNumber } from '../simulationArmyReserveRepository.js';
+import { loadMovementRelations } from './movementRelationsRepository.js';
+import { orderError, resolveFormationTargets, resolveOrderTarget } from './orderTargetResolver.js';
+import { joinAirUnitsToBattle } from './airStrikeRepository.js';
+import { listAirBases } from '../airBases/airBaseRepository.js';
+import {
+  ensureUnitPositions, isPositionedUnit, listMovementCities, listMovementGroupRows, loadMovementMap, parseOrder
+} from './unitPositionRepository.js';
+
+// Naredjenja (REQ-SW-347): naredjenje formaciji dobijaju sve njene jedinice (formationId); posebno
+// naredjenje jedinici je izdvaja iz zajednickog kretanja. Putanje se racunaju odmah, pa se greska
+// (nema puta, zabranjena teritorija) javlja pri davanju naredjenja.
+function collectUnitRows(rows, group) {
+  if (group.group_type === 'unit') return [group];
+  const childrenOf = new Map();
+  rows.forEach((row) => {
+    const key = Number(row.parent_group_id);
+    if (!childrenOf.has(key)) childrenOf.set(key, []);
+    childrenOf.get(key).push(row);
+  });
+  const result = [];
+  const visit = (node) => (childrenOf.get(Number(node.id)) ?? []).forEach((child) => {
+    if (child.group_type === 'unit') result.push(child); else visit(child);
+  });
+  visit(group);
+  return result;
+}
+
+async function loadOrderGroup(simulationId, armyId, groupId) {
+  const rows = await listMovementGroupRows(simulationId);
+  const group = rows.find((row) => Number(row.id) === Number(groupId) && Number(row.army_id) === Number(armyId));
+  if (!group) {
+    const error = new Error('Grupa nije pronadjena u izabranoj vojsci.');
+    error.statusCode = 404;
+    throw error;
+  }
+  if (Number(group.is_default) === 1) throw orderError('Rezerva je u glavnom gradu i nije na mapi.');
+  const zones = resolveGroupZones(rows);
+  const units = collectUnitRows(rows, group).filter((row) => isPositionedUnit(row, zones) && row.map_cell !== null);
+  if (!units.length) throw orderError('Nijedna jedinica ove grupe nije na mapi.');
+  if (units.some((row) => resolveGroupZone(zones, row.id).zone === ARMY_ZONE.FORMATION)) {
+    throw orderError('Jedinica u rezervnom sastavu stoji u gradu i ne krece se.');
+  }
+  // Prinudno povlacenje (REQ-SW-356) se ne moze otkazati ni promijeniti dok se ne izvrsi.
+  if (units.some((row) => parseOrder(row.map_order)?.forced)) {
+    throw orderError('Jedinica je u prinudnom povlacenju posle poraza; naredjenje se ne moze mijenjati dok ne stigne.');
+  }
+  return { rows, group, units };
+}
+
+function pickMovers(type, units) {
+  const airborne = units.filter((row) => isBaseBound(row.unit_type));
+  const ground = units.filter((row) => !isBaseBound(row.unit_type));
+  if (type === 'join_battle' && airborne.length) return ground;
+  if (type === 'rebase') {
+    if (!airborne.length) throw orderError('"Premjesti u bazu" vazi za vazduhoplovne i helikopterske jedinice.');
+    return airborne;
+  }
+  if (!ground.length) throw orderError('Vazduhoplovne i helikopterske jedinice stoje u bazi; koristi "Premjesti u bazu".');
+  return ground;
+}
+
+function listActiveEngagements(simulationId, groupIds) {
+  return all(
+    `SELECT e.group_id, e.battle_id, e.side, b.war_id FROM simulation_battle_engagements e
+     INNER JOIN simulation_battles b ON b.id = e.battle_id
+     WHERE e.simulation_id = ? AND e.status = 'active' AND e.group_id IN (${groupIds.map(() => '?').join(', ')});`,
+    [simulationId, ...groupIds]
+  );
+}
+
+// Povlacenje angazovane jedinice je dobrovoljno napustanje bitke: cilj bar retreatKm od centra
+// preko svoje teritorije, a opkoljenoj jedinici se odbija (REQ-SW-356, REQ-SW-454).
+async function withdrawFromBattles(simulationId, rows) {
+  const byBattle = new Map();
+  rows.forEach((row) => {
+    const key = `${row.battle_id}:${row.side}`;
+    if (!byBattle.has(key)) byBattle.set(key, { warId: Number(row.war_id), battleId: Number(row.battle_id), side: row.side, groupIds: [] });
+    byBattle.get(key).groupIds.push(Number(row.group_id));
+  });
+  for (const entry of byBattle.values()) {
+    await withdrawBattleUnits(simulationId, entry.warId, entry.battleId, { side: entry.side, groupIds: entry.groupIds, expectedVersion: null });
+  }
+}
+
+// issuedBy = 'general' oznacava naredjenje generala (AI na mapi); HTTP ruta ga ne prosledjuje.
+async function issueGroupOrder(simulationId, armyId, groupId, payload = {}, { issuedBy = null } = {}) {
+  const type = String(payload.type ?? '');
+  if (!ORDER_TYPES.includes(type)) throw orderError('Nepoznato naredjenje.');
+  const movement = await loadMovementRelations(simulationId);
+  await ensureUnitPositions(simulationId, movement.relations);
+  const context = await loadMovementMap(simulationId);
+  if (!context) throw orderError('Simulacija nema mapu.');
+  const { rows, group, units } = await loadOrderGroup(simulationId, armyId, groupId);
+  const airborne = type === 'join_battle' ? units.filter((row) => isBaseBound(row.unit_type)) : [];
+  if (airborne.length) await withOrderTransaction(() => joinAirUnitsToBattle({
+    simulationId, context, battleId: payload.targetBattleId, rows: airborne, membersOf: movement.membersOf
+  }));
+  const movers = pickMovers(type, units);
+  if (!movers.length) return;
+  const isAllowed = createCellAccess(context.holderByCell, movement.relations, group.state_id);
+  const cities = await listMovementCities(simulationId);
+  const { target, cell } = await resolveOrderTarget({
+    simulationId, context, relations: movement.relations, armyStateId: group.state_id, type, payload, rows, cities, isAllowed,
+    airBases: type === 'rebase' ? await listAirBases(simulationId) : []
+  });
+  const engagements = type === 'retreat' ? await listActiveEngagements(simulationId, movers.map((row) => Number(row.id))) : [];
+  const engagedIds = new Set(engagements.map((row) => Number(row.group_id)));
+  const models = movers.filter((row) => !engagedIds.has(Number(row.id))).map((row) => ({ id: Number(row.id), cell: Number(row.map_cell) }));
+  const needsPath = type !== 'hold' && type !== 'rebase';
+  const targets = needsPath ? resolveFormationTargets(context.grid, models, cell, isAllowed) : null;
+  const formationId = group.group_type === 'holding' ? Number(group.id) : null;
+  const issuedTurn = await findSimulationTurnNumber(simulationId);
+  const orders = models.map((unit) => {
+    const unitTarget = targets ? targets.get(unit.id) : type === 'rebase' ? cell : null;
+    const path = needsPath ? findHexPath(context.grid, unit.cell, unitTarget, isAllowed) : null;
+    if (needsPath && !path) throw orderError('Nema puta do cilja po teritoriji na koju vojska smije.');
+    return { id: unit.id, order: { type, target, unitTarget, path, formationId, issuedTurn, patrolIndex: 0, ...(issuedBy ? { issuedBy } : {}) } };
+  });
+
+  if (engagements.length) await withdrawFromBattles(simulationId, engagements);
+  await withOrderTransaction(async () => {
+    for (const entry of orders) {
+      await run('UPDATE simulation_army_groups SET map_order = ?, move_progress = 0 WHERE id = ?;', [JSON.stringify(entry.order), entry.id]);
+    }
+  });
+}
+
+async function withOrderTransaction(work) {
+  await run('BEGIN TRANSACTION;');
+  try {
+    const result = await work();
+    await run('COMMIT;');
+    return result;
+  } catch (error) {
+    await run('ROLLBACK;');
+    throw error;
+  }
+}
+
+async function cancelGroupOrder(simulationId, armyId, groupId) {
+  const { units } = await loadOrderGroup(simulationId, armyId, groupId);
+  for (const row of units) await run('UPDATE simulation_army_groups SET map_order = NULL, move_progress = 0 WHERE id = ?;', [row.id]);
+}
+
+export { cancelGroupOrder, collectUnitRows, issueGroupOrder };

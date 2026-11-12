@@ -1,5 +1,6 @@
 import { COMPANY_CATEGORIES } from '../../companies/companyConstants.js';
 import { listDemandSignals } from '../../repositories/simulationCompanyDemandRepository.js';
+import { loadFormationGapsByCategory } from '../../repositories/simulationArmyFormationGapRepository.js';
 import { resolvePriceLimits } from '../../companies/marketPricePolicy.js';
 import { listCompanies, sumLedgerByTurn } from '../../repositories/simulationCompanyRepository.js';
 import { listLines, listOpenOrders, listProjects } from '../../repositories/simulationCompanyAssetRepository.js';
@@ -8,6 +9,8 @@ import { getMarketPolicy, listEvents } from '../../repositories/simulationCompan
 import { listParameters } from '../../repositories/simulationCompanyParameterRepository.js';
 import { listCompetencies, listProducts } from '../../repositories/simulationCompanyProductRepository.js';
 import { listContracts, listDeliveredBatches } from '../../repositories/simulationProcurementContractRepository.js';
+import { listOpenNegotiationsForHolds } from '../../repositories/simulationProcurementNegotiationRepository.js';
+import { EMPTY_HOLD_INDEX, buildNegotiationHoldIndex } from '../../companies/negotiationHoldPolicy.js';
 import { attachCompanyFinance } from './companyFinanceViews.js';
 import { buildProductViews } from './companyProductViews.js';
 import { buildMarketSignals, loadBuyerStates, loadIncomeTrend, loadTimeline } from './marketIntelService.js';
@@ -32,7 +35,14 @@ async function loadParametersByCompany(companies) {
   return map;
 }
 
-async function loadIndustryContext(simulationId) {
+// negotiationHolds: otvoreni pregovori se racunaju kao potpisane narudzbe (REQ-SW-235); koristi se za
+// pregovore, potpis i prikaz marketa, ali ne i za obracun poteza. excludeNegotiationId: pregovor ne blokira sam sebe.
+async function loadNegotiationHolds(simulationId, turn, { negotiationHolds = false, excludeNegotiationId = null } = {}) {
+  if (!negotiationHolds) return EMPTY_HOLD_INDEX;
+  return buildNegotiationHoldIndex(await listOpenNegotiationsForHolds(simulationId, turn), { excludeNegotiationId });
+}
+
+async function loadIndustryContext(simulationId, options = {}) {
   const timeline = await loadTimeline(simulationId);
   const policy = await getMarketPolicy(simulationId);
   const companies = await listCompanies(simulationId);
@@ -47,6 +57,7 @@ async function loadIndustryContext(simulationId) {
     buyers,
     products: await listProducts(simulationId),
     demandSignals: await listDemandSignals(simulationId, timeline.turn - 3),
+    formationGaps: await loadFormationGapsByCategory(simulationId),
     lines: await listLines(simulationId),
     lots: await listLots(simulationId),
     orders: await listOpenOrders(simulationId),
@@ -56,7 +67,8 @@ async function loadIndustryContext(simulationId) {
     contracts: await listContracts(simulationId, { statuses: ACTIVE_CONTRACT_STATUSES }),
     deliveredBatches: await listDeliveredBatches(simulationId, timeline.turn - 12),
     parametersByCompany: await loadParametersByCompany(companies),
-    ledgerByCompany: await loadLedgerByCompany(companies, timeline.turn)
+    ledgerByCompany: await loadLedgerByCompany(companies, timeline.turn),
+    negotiationHolds: await loadNegotiationHolds(simulationId, timeline.turn, options)
   };
   const productViews = buildProductViews(base);
   const withViews = { ...base, productViews };

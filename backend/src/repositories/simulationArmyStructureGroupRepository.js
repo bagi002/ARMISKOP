@@ -7,6 +7,27 @@ import {
   listArmyGroupRows
 } from './simulationArmyStructureShared.js';
 import { resolveDescendantGroupIds } from './simulationArmyStructureGroupTree.js';
+import { applyGroupReserveTransition } from './simulationArmyReserveRepository.js';
+import { resolveGroupZone, resolveGroupZones } from '../../../shared/weapons/armyReserveGroups.js';
+import { applyUnitStaffingUpdate, demobilizeGroupPersonnel, recruitForNewUnit } from './simulationArmyGroupStaffingRepository.js';
+import { applyArmyGroupNaming, ensureArmyDepthAllowed, resolveNameIsAuto } from './simulationArmyGroupNamingRepository.js';
+
+async function inTransaction(work) {
+  await run('BEGIN TRANSACTION;');
+  try {
+    const result = await work();
+    await run('COMMIT;');
+    return result;
+  } catch (error) {
+    await run('ROLLBACK;');
+    throw error;
+  }
+}
+
+async function resolveNewGroupZone(simulationId, armyId, parentGroupId) {
+  const groupRows = await listArmyGroupRows(simulationId, armyId);
+  return resolveGroupZone(resolveGroupZones([...groupRows, { id: 0, parent_group_id: parentGroupId, is_default: 0 }]), 0);
+}
 
 async function ensureValidParentGroup(simulationId, armyId, groupId, parentGroupId) {
   if (parentGroupId === null) {
@@ -79,21 +100,24 @@ async function createSimulationArmyGroup(simulationId, armyId, payload) {
   await ensureSimulationExists(simulationId);
   await ensureArmyInSimulation(simulationId, armyId);
   await ensureValidParentGroup(simulationId, armyId, null, payload.parentGroupId);
+  const groupRows = await listArmyGroupRows(simulationId, armyId);
+  ensureArmyDepthAllowed(groupRows, [...groupRows, { id: 0, parent_group_id: payload.parentGroupId, group_type: payload.type, is_default: 0 }]);
 
-  await run(
-    `
-      INSERT INTO simulation_army_groups (
-        simulation_id,
-        army_id,
-        parent_group_id,
-        group_type,
-        name,
-        is_default
-      )
-      VALUES (?, ?, ?, ?, ?, 0);
-    `,
-    [simulationId, armyId, payload.parentGroupId, payload.type, payload.name]
-  );
+  const zone = await resolveNewGroupZone(simulationId, armyId, payload.parentGroupId);
+  const nameIsAuto = payload.nameIsAuto === true || !payload.name;
+
+  await inTransaction(async () => {
+    const staffing = payload.type === 'unit'
+      ? await recruitForNewUnit(simulationId, armyId, payload, zone)
+      : { unitType: null, personnel: 0, autoRefill: 0 };
+    await run(
+      `INSERT INTO simulation_army_groups (
+        simulation_id, army_id, parent_group_id, group_type, name, is_default, unit_type, personnel, auto_refill, name_is_auto
+      ) VALUES (?, ?, ?, ?, ?, 0, ?, ?, ?, ?);`,
+      [simulationId, armyId, payload.parentGroupId, payload.type, payload.name ?? '', staffing.unitType, staffing.personnel, staffing.autoRefill, nameIsAuto ? 1 : 0]
+    );
+    await applyArmyGroupNaming(simulationId, armyId);
+  });
 
   return findSimulationArmyStructureById(simulationId, armyId);
 }
@@ -101,17 +125,34 @@ async function createSimulationArmyGroup(simulationId, armyId, payload) {
 async function updateSimulationArmyGroup(simulationId, armyId, groupId, payload) {
   await ensureSimulationExists(simulationId);
   await ensureArmyInSimulation(simulationId, armyId);
-  await ensureArmyGroupInSimulation(simulationId, armyId, groupId);
+  const groupRow = await ensureArmyGroupInSimulation(simulationId, armyId, groupId);
   await ensureValidParentGroup(simulationId, armyId, groupId, payload.parentGroupId);
+  const groupRows = await listArmyGroupRows(simulationId, armyId);
+  const wasZone = resolveGroupZone(resolveGroupZones(groupRows), groupId);
+  const movedRows = groupRows.map((row) => (Number(row.id) === Number(groupId) ? { ...row, parent_group_id: payload.parentGroupId } : row));
+  const isZone = resolveGroupZone(resolveGroupZones(movedRows), groupId);
+  ensureArmyDepthAllowed(groupRows, movedRows);
+  const nameIsAuto = resolveNameIsAuto(groupRow, payload);
+  const subtreeIds = [Number(groupId), ...resolveDescendantGroupIds(groupRows, Number(groupId))];
 
-  await run(
-    `
-      UPDATE simulation_army_groups
-      SET name = ?, parent_group_id = ?
-      WHERE simulation_id = ? AND army_id = ? AND id = ?;
-    `,
-    [payload.name, payload.parentGroupId, simulationId, armyId, groupId]
-  );
+  await run('BEGIN TRANSACTION;');
+  try {
+    await run(
+      `
+        UPDATE simulation_army_groups
+        SET name = ?, name_is_auto = ?, parent_group_id = ?
+        WHERE simulation_id = ? AND army_id = ? AND id = ?;
+      `,
+      [payload.name || groupRow.name, nameIsAuto ? 1 : 0, payload.parentGroupId, simulationId, armyId, groupId]
+    );
+    await applyGroupReserveTransition(simulationId, subtreeIds, wasZone, isZone);
+    await applyUnitStaffingUpdate(simulationId, armyId, groupRow, payload, isZone);
+    await applyArmyGroupNaming(simulationId, armyId);
+    await run('COMMIT;');
+  } catch (error) {
+    await run('ROLLBACK;');
+    throw error;
+  }
 
   return findSimulationArmyStructureById(simulationId, armyId);
 }
@@ -123,13 +164,11 @@ async function deleteSimulationArmyGroup(simulationId, armyId, groupId) {
   const groupRow = await ensureArmyGroupInSimulation(simulationId, armyId, groupId);
   await ensureGroupCanBeDeleted(simulationId, armyId, groupRow);
 
-  await run(
-    `
-      DELETE FROM simulation_army_groups
-      WHERE simulation_id = ? AND army_id = ? AND id = ?;
-    `,
-    [simulationId, armyId, groupId]
-  );
+  await inTransaction(async () => {
+    await demobilizeGroupPersonnel(simulationId, armyId, [groupRow]);
+    await run('DELETE FROM simulation_army_groups WHERE simulation_id = ? AND army_id = ? AND id = ?;', [simulationId, armyId, groupId]);
+    await applyArmyGroupNaming(simulationId, armyId);
+  });
 
   return findSimulationArmyStructureById(simulationId, armyId);
 }

@@ -1,5 +1,7 @@
 import { all, run } from '../config/database.js';
+import { releaseResolutionImfLoans } from './simulationUnImfLoanApprovalRepository.js';
 import { applyAdoptedResolutionEffect } from './simulationUnResolutionLifecycleRepository.js';
+import { recordUnResolutionRelations } from './diplomacy/diplomacyEventHooks.js';
 
 async function findUnResolution(simulationId, resolutionId) {
   const [resolutionRow] = await all(
@@ -54,7 +56,10 @@ async function finalizeUnResolution(simulationId, resolutionId, outcome, timelin
 
   if (status === 'adopted') {
     await applyAdoptedResolutionEffect(simulationId, resolutionId, timelineRow);
+  } else {
+    await releaseResolutionImfLoans(simulationId, resolutionId);
   }
+  await recordUnResolutionRelations(simulationId, resolutionId, status);
 }
 
 export { ensurePendingUnResolution, finalizeUnResolution, findUnResolution };

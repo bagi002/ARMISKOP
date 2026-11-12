@@ -97,8 +97,8 @@ function validateProvisions(draft) {
   if (ruleError) return ruleError;
 
   const ruleCount = unClauseGroups.reduce((sum, clauseGroup) => sum + draft.clauses[clauseGroup.kind].enabled.length, 0);
-  if (ruleCount + draft.measures.length + (draft.warMandate.enabled ? 1 : 0) === 0) {
-    return 'Rezolucija mora sadrzati bar jednu odredbu: trajno pravilo, meru ili mandat UN vojske.';
+  if (ruleCount + draft.measures.length + (draft.warMandate.enabled ? 1 : 0) + (draft.imfLoanIds?.length ?? 0) === 0) {
+    return 'Rezolucija mora sadrzati bar jednu odredbu: trajno pravilo, meru, mandat UN vojske ili MMF kredit.';
   }
 
   return '';

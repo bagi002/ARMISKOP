@@ -1,0 +1,115 @@
+/* Kartica "Ekonomija" na stranici drzave (REQ-SW-263..265, REQ-SW-269). */
+.state-economy-tab,
+.state-economy-view { display: grid; gap: 1rem; }
+.state-economy-note { margin: 0; font-size: 0.78rem; }
+.state-obligations-warning { margin: 0; }
+
+/* Traka budzeta: budzet + stize - placa se = budzet posle obracuna. */
+.state-budget-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.6rem; }
+.state-budget-tile { display: grid; gap: 0.2rem; padding: 0.8rem 1rem; border: 1px solid var(--border); border-radius: 12px; background: var(--bg-secondary); }
+.state-budget-tile span { display: flex; align-items: center; gap: 0.45rem; color: var(--text-secondary); font-size: 0.74rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
+.state-budget-tile span b { display: inline-grid; place-items: center; width: 1.3rem; height: 1.3rem; border-radius: 50%; background: var(--bg-tertiary); color: var(--text-primary); font-size: 0.9rem; }
+.state-budget-tile strong { color: var(--text-primary); font-size: 1.35rem; font-variant-numeric: tabular-nums; }
+.state-budget-tile small { color: var(--text-secondary); font-size: 0.72rem; }
+.state-budget-tile.is-in strong { color: var(--success); }
+.state-budget-tile.is-out strong { color: var(--danger); }
+.state-budget-tile.is-result { border-color: var(--accent); }
+.state-budget-tile.is-result.is-negative strong { color: var(--danger); }
+
+/* Pod-kartice ekonomije. */
+.state-economy-nav { display: flex; flex-wrap: wrap; gap: 0.3rem; padding-bottom: 0.1rem; border-bottom: 1px solid var(--border); }
+.state-economy-nav button { margin-bottom: -1px; padding: 0.5rem 1rem; border: 0; border-bottom: 2px solid transparent; background: transparent; color: var(--text-secondary); font: inherit; font-size: 0.88rem; font-weight: 600; cursor: pointer; }
+.state-economy-nav button:hover { color: var(--text-primary); }
+.state-economy-nav button.active { border-bottom-color: var(--accent); color: var(--text-primary); }
+
+.state-economy-toggle { display: inline-flex; flex-wrap: wrap; padding: 0.2rem; border: 1px solid var(--border); border-radius: 999px; background: var(--bg-secondary); }
+.state-economy-toggle button { padding: 0.3rem 0.85rem; border: 0; border-radius: 999px; background: transparent; color: var(--text-secondary); font: inherit; font-size: 0.8rem; cursor: pointer; }
+.state-economy-toggle button b { margin-left: 0.3rem; color: var(--text-primary); font-weight: 600; }
+.state-economy-toggle button.active { background: var(--accent); color: var(--bg-primary); font-weight: 700; }
+.state-economy-toggle button.active b { color: var(--bg-primary); }
+.state-upkeep-filter { border-radius: 14px; }
+
+/* Pregled. */
+.state-economy-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; align-items: start; }
+.state-flow-card.is-in .dash-card-meta { color: var(--success); font-weight: 700; }
+.state-flow-card.is-out .dash-card-meta { color: var(--danger); font-weight: 700; }
+
+.panel-card ul.state-flow-list:not(.sidebar-groups):not(.sidebar-group-items),
+.state-flow-list { display: grid; gap: 0.45rem; margin: 0; padding: 0; list-style: none; line-height: normal; }
+.state-flow-list li { display: grid; grid-template-columns: minmax(0, 1fr) 30% 7.5rem; align-items: center; gap: 0.7rem; font-size: 0.86rem; }
+.state-flow-name { display: flex; align-items: center; gap: 0.45rem; min-width: 0; color: var(--text-primary); }
+.state-flow-list strong { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.state-flow-empty { margin: 0.4rem 0; }
+.state-flow-bar { display: block; height: 6px; border-radius: 999px; background: var(--bg-tertiary); overflow: hidden; }
+.state-flow-bar > span { display: block; height: 100%; border-radius: 999px; }
+.state-estimate-tag { padding: 0 0.35rem; border: 1px dashed var(--border); border-radius: 6px; color: var(--text-secondary); font-size: 0.64rem; font-style: normal; letter-spacing: 0.03em; text-transform: uppercase; }
+
+.state-facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.6rem; }
+.state-fact { display: grid; gap: 0.15rem; padding: 0.65rem 0.85rem; border: 1px solid var(--border); border-radius: 10px; background: var(--bg-secondary); color: var(--text-secondary); font: inherit; text-align: left; cursor: pointer; }
+.state-fact:hover { border-color: var(--accent); }
+.state-fact span { font-size: 0.75rem; }
+.state-fact strong { color: var(--text-primary); font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+.state-fact small { color: var(--accent); font-size: 0.7rem; }
+.state-fact.is-in strong { color: var(--success); }
+.state-fact.is-out strong { color: var(--danger); }
+
+/* Tabele ekonomije. */
+.state-econ-table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+.state-econ-table th,
+.state-econ-table td { padding: 0.45rem 0.6rem; border-bottom: 1px solid color-mix(in srgb, var(--border) 50%, transparent); color: var(--text-primary); font-variant-numeric: tabular-nums; text-align: right; }
+.state-econ-table thead th { color: var(--text-secondary); font-size: 0.72rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
+.state-econ-table th:first-child,
+.state-econ-table td:first-child { text-align: left; }
+.state-econ-table td small { display: block; color: var(--text-secondary); font-size: 0.72rem; }
+.state-econ-table td.is-in,
+.state-econ-table td.is-in .state-link { color: var(--success); }
+.state-econ-table td.is-out,
+.state-econ-table td.is-out .state-link { color: var(--danger); }
+.state-econ-table td.is-positive { color: var(--success); }
+.state-econ-table td.is-negative,
+.state-econ-table td.is-bad { color: var(--danger); }
+.state-econ-table td.is-good { color: var(--success); }
+.state-econ-table td.is-neutral { color: var(--text-secondary); }
+.state-link { padding: 0; border: 0; background: none; font: inherit; text-decoration: underline dotted; cursor: pointer; }
+
+.state-ledger-table tr.is-group th,
+.state-ledger-table tr.is-group td { padding-top: 0.75rem; background: color-mix(in srgb, var(--bg-tertiary) 60%, transparent); font-weight: 700; }
+.state-ledger-table tr.is-group th { display: flex; align-items: center; gap: 0.5rem; }
+.state-ledger-table td.state-ledger-item { padding-left: 1.9rem; color: var(--text-secondary); }
+.state-ledger-table td.state-ledger-item .state-estimate-tag { margin-left: 0.45rem; }
+.state-ledger-table tr.is-zero { opacity: 0.55; }
+.state-ledger-table tfoot th,
+.state-ledger-table tfoot td { border-bottom: 0; border-top: 2px solid var(--border); font-weight: 700; }
+
+.state-upkeep-table td:nth-child(2),
+.state-upkeep-table th:nth-child(2),
+.state-upkeep-table td:nth-child(4),
+.state-upkeep-table th:nth-child(4) { text-align: left; }
+.state-upkeep-more { justify-self: start; }
+
+/* Krediti i UN. */
+.state-loan-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 0.6rem; }
+.state-loan-tile { display: grid; gap: 0.15rem; padding: 0.6rem 0.75rem; border: 1px solid var(--border); border-radius: 10px; background: var(--bg-tertiary); }
+.state-loan-tile span { color: var(--text-secondary); font-size: 0.75rem; }
+.state-loan-tile strong { color: var(--text-primary); font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+.state-loan-tile.is-debt strong { color: var(--danger); }
+.state-loan-tile.is-credit strong { color: var(--success); }
+.state-loan-heading { margin: 0.3rem 0 0; color: var(--text-secondary); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+.state-loan-heading small { margin-left: 0.4rem; font-weight: 400; letter-spacing: 0; text-transform: none; }
+
+.state-debt-table-wrap { overflow-x: auto; }
+.state-debt-table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+.state-debt-table th { padding: 0.4rem 0.5rem; border-bottom: 1px solid var(--border); color: var(--text-secondary); font-size: 0.74rem; font-weight: 600; text-align: left; }
+.state-debt-table td { padding: 0.45rem 0.5rem; border-bottom: 1px solid color-mix(in srgb, var(--border) 50%, transparent); color: var(--text-primary); font-variant-numeric: tabular-nums; }
+.state-debt-table td small { color: var(--text-secondary); }
+.state-debt-table tr.is-inactive td { opacity: 0.6; }
+.state-debt-status { padding: 0.1rem 0.5rem; border-radius: 999px; background: var(--bg-tertiary); color: var(--text-secondary); font-size: 0.75rem; white-space: nowrap; }
+.state-debt-status.is-active { background: color-mix(in srgb, var(--danger) 18%, transparent); color: var(--danger); }
+.state-debt-status.is-completed { background: color-mix(in srgb, var(--success) 18%, transparent); color: var(--success); }
+.state-debt-status.is-proposed { background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--accent); }
+
+.state-finance-rows { display: grid; gap: 0.4rem; margin: 0; padding: 0; list-style: none; }
+.state-finance-rows li { display: flex; align-items: baseline; justify-content: space-between; gap: 0.8rem; padding: 0.35rem 0; border-bottom: 1px solid color-mix(in srgb, var(--border) 45%, transparent); font-size: 0.86rem; }
+.state-finance-rows li > span { display: flex; flex-wrap: wrap; align-items: center; gap: 0.2rem 0.45rem; color: var(--text-primary); }
+.state-finance-rows li small { width: 100%; color: var(--text-secondary); font-size: 0.75rem; }
+.state-finance-rows li strong { font-variant-numeric: tabular-nums; white-space: nowrap; }

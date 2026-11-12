@@ -7,7 +7,8 @@ const OFFER_SORT_OPTIONS = [
   { value: 'price_desc', label: 'Najvisa cena' },
   { value: 'power_desc', label: 'Najjaca borbena moc' },
   { value: 'stock_desc', label: 'Najvise na stanju' },
-  { value: 'lead_asc', label: 'Najkraci rok' }
+  { value: 'lead_asc', label: 'Najkraci rok' },
+  { value: 'listed_desc', label: 'Najnovije na trzistu' }
 ];
 
 function resolveEffectivePrice(offer) {
@@ -25,7 +26,8 @@ const SORTERS = {
   price_desc: (left, right) => resolveEffectivePrice(right) - resolveEffectivePrice(left),
   power_desc: (left, right) => right.combatPoints - left.combatPoints,
   stock_desc: (left, right) => right.freeStock - left.freeStock,
-  lead_asc: (left, right) => resolveLeadTurns(left) - resolveLeadTurns(right)
+  lead_asc: (left, right) => resolveLeadTurns(left) - resolveLeadTurns(right),
+  listed_desc: (left, right) => Number(right.listedTurn ?? right.launchedTurn ?? 0) - Number(left.listedTurn ?? left.launchedTurn ?? 0)
 };
 
 function filterAndSortOffers(offers, { search = '', category = 'all', companyId = 'all', onlyAvailable = false, sortKey = 'value_desc' }) {

@@ -1,51 +1,39 @@
 import { useEffect, useMemo, useState } from 'react';
-import { filterStacksBySearchTerm, sortStacks } from '../utils/armyWeaponStackPresentationUi';
+import { filterStacksBySearchTerm, resolveCategoryTotals, sortStacks } from '../utils/armyWeaponStackPresentationUi';
 import { groupStacksByCategory } from '../utils/armyWeaponTreeUi';
 
 const ALL_CATEGORIES = 'all';
 const DEFAULT_SORT_CONFIG = { direction: 'desc', key: 'totalPoints' };
 
 function resolveCategoryOptions(stacks) {
-  const optionsByValue = new Map();
-
-  for (const stack of stacks) {
-    const label = stack.categoryLabel ?? stack.category ?? 'Nedefinisano';
-
-    if (!optionsByValue.has(label)) {
-      optionsByValue.set(label, 0);
-    }
-
-    optionsByValue.set(label, optionsByValue.get(label) + Number(stack.quantity ?? 0));
-  }
-
-  return [...optionsByValue.entries()]
-    .sort((left, right) => left[0].localeCompare(right[0], 'sr'))
-    .map(([label, quantity]) => ({ label, quantity }));
+  return groupStacksByCategory(stacks)
+    .map(([label, categoryStacks]) => ({ label, ...resolveCategoryTotals(categoryStacks), typeCount: categoryStacks.length }));
 }
 
-function useArmyStackTableView(detailStacks, resetKey) {
+// requestedCategory: null = najjaca kategorija cvora po poenima, 'all' = sve, inace naziv kategorije (REQ-SW-271).
+function resolveActiveCategory(requestedCategory, options) {
+  if (requestedCategory === ALL_CATEGORIES) return ALL_CATEGORIES;
+  if (options.some((option) => option.label === requestedCategory)) return requestedCategory;
+  const strongest = [...options].sort((left, right) => right.points - left.points)[0];
+  return strongest ? strongest.label : ALL_CATEGORIES;
+}
+
+function useArmyStackTableView(detailStacks, resetKey, requestedCategory) {
   const [searchTerm, setSearchTerm] = useState('');
-  const [categoryFilter, setCategoryFilter] = useState(ALL_CATEGORIES);
   const [sortConfig, setSortConfig] = useState(DEFAULT_SORT_CONFIG);
-  const [collapsedCategories, setCollapsedCategories] = useState(new Set());
 
   useEffect(() => {
     setSearchTerm('');
-    setCategoryFilter(ALL_CATEGORIES);
-    setCollapsedCategories(new Set());
   }, [resetKey]);
 
   const categoryOptions = useMemo(() => resolveCategoryOptions(detailStacks), [detailStacks]);
+  const activeCategory = resolveActiveCategory(requestedCategory, categoryOptions);
 
   const visibleStacks = useMemo(() => {
     const searchedStacks = filterStacksBySearchTerm(detailStacks, searchTerm);
-
-    if (categoryFilter === ALL_CATEGORIES) {
-      return searchedStacks;
-    }
-
-    return searchedStacks.filter((stack) => (stack.categoryLabel ?? stack.category) === categoryFilter);
-  }, [categoryFilter, detailStacks, searchTerm]);
+    if (activeCategory === ALL_CATEGORIES || searchTerm.trim()) return searchedStacks;
+    return searchedStacks.filter((stack) => (stack.categoryLabel ?? stack.category) === activeCategory);
+  }, [activeCategory, detailStacks, searchTerm]);
 
   const categoryGroups = useMemo(
     () => groupStacksByCategory(visibleStacks).map(([label, stacks]) => [label, sortStacks(stacks, sortConfig)]),
@@ -57,34 +45,18 @@ function useArmyStackTableView(detailStacks, resetKey) {
       if (previousConfig.key !== columnKey) {
         return { direction: columnKey === 'name' ? 'asc' : 'desc', key: columnKey };
       }
-
       return { direction: previousConfig.direction === 'asc' ? 'desc' : 'asc', key: columnKey };
     });
 
-  const toggleCategory = (categoryLabel) =>
-    setCollapsedCategories((previousLabels) => {
-      const nextLabels = new Set(previousLabels);
-
-      if (nextLabels.has(categoryLabel)) {
-        nextLabels.delete(categoryLabel);
-      } else {
-        nextLabels.add(categoryLabel);
-      }
-
-      return nextLabels;
-    });
-
   return {
+    activeCategory,
     allCategoriesValue: ALL_CATEGORIES,
-    categoryFilter,
     categoryGroups,
     categoryOptions,
-    collapsedCategories,
+    isSearching: searchTerm.trim().length > 0,
     searchTerm,
-    setCategoryFilter,
     setSearchTerm,
     sortConfig,
-    toggleCategory,
     toggleSort,
     totalStackCount: detailStacks.length,
     visibleStackCount: visibleStacks.length

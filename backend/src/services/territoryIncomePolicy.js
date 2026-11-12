@@ -33,17 +33,19 @@ function createIncomeEntry(state) {
     territoryIncome: state.isConfederation ? 0 : resolveGrossTerritoryIncome(state.territories),
     taxIncome: 0,
     factoryIncome: 0,
+    diasporaIncome: 0,
     confederationIncome: 0,
     grossIncome: 0
   };
 }
 
-// Bruto prihod poteza po drzavi: teritorija (2 x km2) + porez gradova + profit fabrika.
+// Bruto prihod poteza po drzavi: teritorija (2 x priznati km2) + porez gradova + profit fabrika
+// + porez dijaspore (vlada u egzilu, REQ-SW-217).
 // Konfederacija nema sopstvenu teritoriju ni gradove; njen prihod su doprinosi clanica,
 // racunati kao procenat bruto prihoda clanice u tom potezu.
 // states: [{ id, isConfederation, territories }], cityIncomes: [{ stateId, taxIncome, factoryIncome }],
-// memberships: [{ confederationStateId, memberStateId, contributionPercent }].
-function resolveStateTurnIncomes({ states = [], cityIncomes = [], memberships = [] }) {
+// diasporaIncomes: [{ stateId, amount }], memberships: [{ confederationStateId, memberStateId, contributionPercent }].
+function resolveStateTurnIncomes({ states = [], cityIncomes = [], diasporaIncomes = [], memberships = [] }) {
   const incomes = new Map(states.map((state) => [state.id, createIncomeEntry(state)]));
 
   cityIncomes.forEach((cityIncome) => {
@@ -52,8 +54,12 @@ function resolveStateTurnIncomes({ states = [], cityIncomes = [], memberships = 
     entry.taxIncome += Number(cityIncome.taxIncome) || 0;
     entry.factoryIncome += Number(cityIncome.factoryIncome) || 0;
   });
+  diasporaIncomes.forEach((share) => {
+    const entry = incomes.get(share.stateId);
+    if (entry && !entry.isConfederation) entry.diasporaIncome += Number(share.amount) || 0;
+  });
   incomes.forEach((entry) => {
-    entry.grossIncome = entry.territoryIncome + entry.taxIncome + entry.factoryIncome;
+    entry.grossIncome = entry.territoryIncome + entry.taxIncome + entry.factoryIncome + entry.diasporaIncome;
   });
 
   const contributions = memberships

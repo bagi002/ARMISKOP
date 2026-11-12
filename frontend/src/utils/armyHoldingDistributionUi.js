@@ -1,4 +1,5 @@
 const categoryCountKeyByValue = {
+  small_arms: 'smallArmsCount',
   armored_vehicles: 'armoredVehicleCount',
   artillery: 'artilleryCount',
   tanks: 'tankCount',

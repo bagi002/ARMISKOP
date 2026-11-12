@@ -3,6 +3,7 @@ import { buildChildrenByParent, resolveDescendantUnitGroups, resolveEvenDistribu
 
 // Planirano = trenutno stanje + nepredate serije otvorenih ugovora, raspodeljene kao pri isporuci (REQ-SW-181).
 const CATEGORY_COUNT_KEY = {
+  small_arms: 'smallArmsCount',
   armored_vehicles: 'armoredVehicleCount',
   artillery: 'artilleryCount',
   tanks: 'tankCount',

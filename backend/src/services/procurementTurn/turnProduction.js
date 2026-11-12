@@ -59,7 +59,8 @@ async function recordCompletion(context, company, order, product) {
 
 async function runCompanyProduction(context, company) {
   const { timeline } = context;
-  const pausedBatches = new Set(context.contracts.filter((contract) => contract.status !== 'active')
+  // Rad staje samo kad kupac ne placa; zastoj predaje vojsci ne zaustavlja proizvodnju (REQ-SW-223).
+  const pausedBatches = new Set(context.contracts.filter((contract) => contract.status === 'paused_payment')
     .flatMap((contract) => contract.batches.map((batch) => batch.id)));
   const orders = context.orders.filter((order) => order.companyId === company.id && !pausedBatches.has(order.contractBatchId));
   const lines = resolveAvailableLines(context.lines.filter((line) => line.companyId === company.id), timeline.turn);
@@ -90,11 +91,15 @@ async function runCompanyProduction(context, company) {
 
   for (const line of lines) {
     const used = result.lines.find((entry) => entry.id === line.id)?.usedPoints ?? 0;
-    await updateLine(line.id, {
+    const next = {
       state: used > 0 || line.state === 'building' ? 'active' : line.state === 'active' ? 'idle' : line.state,
       idleTurns: used > 0 ? 0 : line.idleTurns + 1,
       currentProductId: result.lines.find((entry) => entry.id === line.id)?.currentProductId ?? null
-    });
+    };
+    await updateLine(line.id, next);
+    // Operacije poteza odlucuju o konzervaciji iz stanja posle proizvodnje.
+    const snapshot = context.lines.find((entry) => entry.id === line.id);
+    if (snapshot) Object.assign(snapshot, { ...next, currentProductId: next.currentProductId ?? snapshot.currentProductId });
   }
 
   for (const category of touchedCategories) {

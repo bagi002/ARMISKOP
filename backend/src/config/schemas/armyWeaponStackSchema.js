@@ -46,7 +46,10 @@ async function ensureSimulationArmyWeaponStackSchema(run, all) {
     ['base_defense', 'REAL'],
     ['base_health', 'REAL'],
     ['purchase_month', 'INTEGER'],
-    ['refit_months', 'INTEGER NOT NULL DEFAULT 0']
+    ['refit_months', 'INTEGER NOT NULL DEFAULT 0'],
+    ['reserve_wear_months', 'REAL NOT NULL DEFAULT 0'],
+    ['transit_kind', 'TEXT'],
+    ['transit_ready_turn', 'INTEGER']
   ];
 
   for (const [columnName, columnType] of agingColumns) {

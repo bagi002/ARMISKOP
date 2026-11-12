@@ -13,6 +13,7 @@ import {
   getWarDetailRecord,
   removeTemporaryDatabase,
   run,
+  staffUnit,
   strongTank,
   weakTank
 } from './warBattleTestHarness.js';
@@ -42,10 +43,12 @@ test('rat sa dve strane se kreira i vraca detalj sa obe strane', async () => {
 
 test('angazovana jedinica zadrzava zivo naoruzanje i strukturu tokom bitke', async () => {
   const scenario = await buildWarScenario({ attackerStacks: [strongTank], defenderStacks: [weakTank] });
+  // Oklopna jedinica sa 200 naoruzanih vojnika ima mjesta za 20 tenkova (REQ-SW-317, REQ-SW-345).
+  await staffUnit(scenario.simulationId, scenario.attackerForce.armyId, scenario.attackerForce.groupId);
   const created = await createStandardBattle(scenario);
 
   const lockedStack = (
-    await all('SELECT id FROM simulation_army_weapon_stacks WHERE group_id = ?;', [scenario.attackerForce.groupId])
+    await all("SELECT id FROM simulation_army_weapon_stacks WHERE group_id = ? AND category = 'tanks';", [scenario.attackerForce.groupId])
   )[0];
   const marketWeapon = await run(
     `
@@ -87,9 +90,10 @@ test('angazovana jedinica zadrzava zivo naoruzanje i strukturu tokom bitke', asy
 
   const battle = await getBattleDetailRecord(scenario.simulationId, scenario.warId, created.createdBattleId);
 
-  assert.equal(battle.attacker.remainingQuantity, 11);
+  // 10 tenkova - 1 povucen + 2 pojacanja, uz 200 pusaka jedinice.
+  assert.equal(battle.attacker.remainingQuantity, 211);
   assert.equal(battle.attacker.engagements[0].groupName, 'Preimenovana brigada');
-  assert.equal(battle.attacker.engagements[0].initialStacks[0].initialQuantity, 10);
+  assert.equal(battle.attacker.engagements[0].initialStacks.find((stack) => stack.category === 'tanks').initialQuantity, 10);
 
   await assert.rejects(
     () =>

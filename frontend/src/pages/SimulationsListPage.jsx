@@ -106,6 +106,7 @@ function SimulationsListPage() {
             {simulations.map((simulation) => (
               <article key={simulation.id} className="simulation-list-card">
                 <h3>{simulation.name}</h3>
+                {simulation.mode === 'multiplayer' ? <span className="multiplayer-pill ready">Multiplayer</span> : null}
                 <p className="muted-text">Pocetna godina: {simulation.startYear}</p>
                 <p className="muted-text">Broj drzava: {simulation.stateCount ?? 0}</p>
                 <p className="muted-text">Kreirano: {formatCreatedAt(simulation.createdAt)}</p>

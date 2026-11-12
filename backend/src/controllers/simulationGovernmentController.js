@@ -1,0 +1,74 @@
+import { appointGovernmentMember, dismissGovernmentMember } from '../services/government/governmentActionService.js';
+import { getStateGovernmentRecord } from '../services/government/governmentReadService.js';
+import { getMandateRecord, saveMandateOptionRecord, saveMandateSettingsRecord } from '../services/government/mandateService.js';
+import { getMinistryDirectiveRecord, saveMinistryDirectiveRecord } from '../services/government/ministryDirectiveService.js';
+import { answerPendingDecision, getPendingDecisionsRecord } from '../services/government/pendingDecisionService.js';
+import {
+  getGovernmentBudgetRecord, saveBudgetOverrideRecord, saveStrategyProfileRecord
+} from '../services/premier/governmentBudgetService.js';
+import { WarError } from '../services/warErrors.js';
+
+function respond(handler) {
+  return async (request, response) => {
+    try {
+      response.json({ data: await handler(request) });
+    } catch (error) {
+      if (error instanceof WarError) {
+        response.status(error.statusCode).json({ message: error.message, code: error.code });
+        return;
+      }
+      response.status(400).json({ message: error.message });
+    }
+  };
+}
+
+// Ko mijenja mandat (REQ-SW-375): u multiplayeru igrac vlasnik drzave, inace GM.
+function resolveMandateActor(request) {
+  const playerId = request.multiplayer?.playerId ?? null;
+  return playerId ? { actor: 'player', playerId } : { actor: 'gm', playerId: null };
+}
+
+const getStateGovernment = respond((request) => getStateGovernmentRecord(request.params.simulationId, request.params.stateId));
+const postGovernmentAppoint = respond((request) =>
+  appointGovernmentMember(request.params.simulationId, request.params.stateId, request.body));
+const postGovernmentDismiss = respond((request) =>
+  dismissGovernmentMember(request.params.simulationId, request.params.stateId, request.body));
+
+const getMinistryDirective = respond((request) =>
+  getMinistryDirectiveRecord(request.params.simulationId, request.params.stateId, request.params.ministry));
+const postMinistryDirective = respond((request) =>
+  saveMinistryDirectiveRecord(request.params.simulationId, request.params.stateId, request.params.ministry, request.body, resolveMandateActor(request)));
+
+const getMandate = respond((request) => getMandateRecord(request.params.simulationId, request.params.stateId, request.params.post));
+const postMandateOption = respond((request) => saveMandateOptionRecord(
+  request.params.simulationId, request.params.stateId, request.params.post, request.params.optionKey, request.body, resolveMandateActor(request)
+));
+const postMandateSettings = respond((request) => saveMandateSettingsRecord(
+  request.params.simulationId, request.params.stateId, request.params.post, request.body, resolveMandateActor(request)
+));
+
+const getPendingDecisions = respond((request) => getPendingDecisionsRecord(request.params.simulationId, request.params.stateId));
+const answerDecision = (answer) => respond((request) =>
+  answerPendingDecision(request.params.simulationId, request.params.stateId, request.params.decisionId, answer));
+
+const getGovernmentBudget = respond((request) => getGovernmentBudgetRecord(request.params.simulationId, request.params.stateId));
+const postStrategyProfile = respond((request) =>
+  saveStrategyProfileRecord(request.params.simulationId, request.params.stateId, request.body));
+const postBudgetOverride = respond((request) =>
+  saveBudgetOverrideRecord(request.params.simulationId, request.params.stateId, request.body));
+
+export {
+  answerDecision,
+  getGovernmentBudget,
+  getMandate,
+  getMinistryDirective,
+  getPendingDecisions,
+  getStateGovernment,
+  postGovernmentAppoint,
+  postBudgetOverride,
+  postGovernmentDismiss,
+  postMandateOption,
+  postMandateSettings,
+  postMinistryDirective,
+  postStrategyProfile
+};

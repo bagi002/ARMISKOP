@@ -1,0 +1,146 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { createCanvasMapRenderer } from '../utils/mapRenderer/canvasMapRenderer.js';
+import { BUTTON_ZOOM_FACTOR, WHEEL_ZOOM_FACTOR, clampCamera, fitCamera, zoomCameraAt } from '../utils/mapRenderer/mapCamera.js';
+import { createCanvasMapPointerHandlers } from './canvasMapPointerHandlers.js';
+
+function resolveFit(sceneRef, viewportRef) {
+  return sceneRef.current ? fitCamera(sceneRef.current.worldBox, viewportRef.current) : null;
+}
+
+// Kamera, mis i zum Canvas mape (REQ-SW-335, REQ-SW-341). Kamera zivi u ref-u da pomjeranje ne
+// pokrece React render; stanje se azurira samo za nivo zuma i oblacic.
+// tool (editor detalja, REQ-SW-344): { onDown, onMove, onUp, onHover } sa tackom mape; lijevo dugme
+// koristi alat, a Shift + prevlacenje pomjera mapu. overlay, minLayerRatio i selectedUnitIds idu rendereru.
+// Jedinice (REQ-SW-351): onBoxSelect (Shift + okvir), onContextMenu (desni klik), focus { key, x, y }.
+// airRangePoints [{ x, y }]: baze izabrane avijacije ciji se domet uvijek crta (REQ-SW-357).
+function useCanvasMap(scene, {
+  fitKey, highlightKey = null, showCities = true, onSelect = null, onHoverChange = null, tool = null, overlay = null,
+  minLayerRatio = 0, selectedUnitIds = null, onBoxSelect = null, onContextMenu = null, focus = null, airRangePoints = null
+}) {
+  const rendererRef = useRef(null);
+  const sceneRef = useRef(scene);
+  sceneRef.current = scene;
+  const optionsRef = useRef(null);
+  const canvasRef = useRef(null);
+  const cameraRef = useRef(null);
+  const viewportRef = useRef({ width: 0, height: 0 });
+  const panRef = useRef(null);
+  const hoverRef = useRef(null);
+  const toolActiveRef = useRef(false);
+  const boxRef = useRef(null);
+  const [box, setBox] = useState(null);
+  const [canvasElement, setCanvasElement] = useState(null);
+  const [zoomRatio, setZoomRatio] = useState(1);
+  const [hover, setHover] = useState(null);
+  const [pointer, setPointer] = useState(null);
+
+  const attachCanvas = useCallback((element) => {
+    canvasRef.current = element;
+    setCanvasElement(element);
+  }, []);
+
+  const applyCamera = useCallback((nextCamera) => {
+    const renderer = rendererRef.current;
+    const fitView = resolveFit(sceneRef, viewportRef);
+    if (!renderer || !fitView || !nextCamera) return;
+    const camera = clampCamera(nextCamera, sceneRef.current.worldBox, fitView.scale);
+    cameraRef.current = camera;
+    renderer.setCamera(camera);
+    setZoomRatio(camera.scale / fitView.scale);
+  }, []);
+
+  const fit = useCallback(() => applyCamera(resolveFit(sceneRef, viewportRef)), [applyCamera]);
+
+  useEffect(() => {
+    if (!canvasElement) return undefined;
+    const renderer = createCanvasMapRenderer(canvasElement);
+    rendererRef.current = renderer;
+    renderer.setScene(sceneRef.current);
+    renderer.setOptions(optionsRef.current ?? {});
+    const observer = new ResizeObserver(() => {
+      const width = canvasElement.clientWidth;
+      const height = canvasElement.clientHeight;
+      const previousFit = resolveFit(sceneRef, viewportRef);
+      viewportRef.current = { width, height };
+      renderer.resize(width, height, window.devicePixelRatio || 1);
+      const nextFit = resolveFit(sceneRef, viewportRef);
+      const camera = cameraRef.current;
+      applyCamera(camera && previousFit && nextFit ? { ...camera, scale: (camera.scale / previousFit.scale) * nextFit.scale } : nextFit);
+    });
+    observer.observe(canvasElement);
+    return () => {
+      observer.disconnect();
+      renderer.destroy();
+      rendererRef.current = null;
+    };
+  }, [applyCamera, canvasElement]);
+
+  useEffect(() => {
+    rendererRef.current?.setScene(scene);
+    if (!cameraRef.current) fit();
+    else applyCamera(cameraRef.current);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [scene]);
+
+  useEffect(() => {
+    if (scene) fit();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fitKey]);
+
+  useEffect(() => {
+    optionsRef.current = { highlightKey, showCities, hover, overlay, minLayerRatio, selectedUnitIds, airRangePoints };
+    rendererRef.current?.setOptions(optionsRef.current);
+  }, [highlightKey, showCities, hover, overlay, minLayerRatio, selectedUnitIds, airRangePoints]);
+
+  useEffect(() => {
+    if (!canvasElement) return undefined;
+    const handleWheel = (event) => {
+      event.preventDefault();
+      const camera = cameraRef.current;
+      if (!camera) return;
+      const rect = canvasElement.getBoundingClientRect();
+      const factor = event.deltaY > 0 ? 1 / WHEEL_ZOOM_FACTOR : WHEEL_ZOOM_FACTOR;
+      applyCamera(zoomCameraAt(camera, viewportRef.current, factor, event.clientX - rect.left, event.clientY - rect.top));
+    };
+    canvasElement.addEventListener('wheel', handleWheel, { passive: false });
+    return () => canvasElement.removeEventListener('wheel', handleWheel);
+  }, [applyCamera, canvasElement]);
+
+  // Renderer se precrtava samo kada se promijeni pogodjeni objekat; oblacic prati kursor.
+  const updateHover = (target, screenPoint) => {
+    setPointer(target ? screenPoint : null);
+    const key = target?.key ?? null;
+    if ((hoverRef.current?.key ?? null) === key) return;
+    hoverRef.current = target;
+    setHover(target);
+    onHoverChange?.(target);
+  };
+
+  const pointerHandlers = createCanvasMapPointerHandlers({
+    refs: { canvasRef, rendererRef, cameraRef, panRef, toolActiveRef, boxRef },
+    tool, onSelect, onBoxSelect, onContextMenu, applyCamera, updateHover, setBox
+  });
+
+  // Fokus na tacku mape (npr. "Prikazi na mapi"): centar kamere i bar nivo Region.
+  useEffect(() => {
+    if (!focus || !cameraRef.current) return;
+    const fitView = resolveFit(sceneRef, viewportRef);
+    if (!fitView) return;
+    applyCamera({ cx: focus.x, cy: focus.y, scale: Math.max(cameraRef.current.scale, fitView.scale * (focus.zoomRatio ?? 3)) });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [focus?.key, zoomRatio > 0 && Boolean(cameraRef.current)]);
+
+  return {
+    attachCanvas,
+    pointerHandlers,
+    zoomRatio,
+    hover,
+    pointer,
+    box,
+    zoomIn: () => cameraRef.current && applyCamera(zoomCameraAt(cameraRef.current, viewportRef.current, BUTTON_ZOOM_FACTOR)),
+    zoomOut: () => cameraRef.current && applyCamera(zoomCameraAt(cameraRef.current, viewportRef.current, 1 / BUTTON_ZOOM_FACTOR)),
+    fit
+  };
+}
+
+export default useCanvasMap;

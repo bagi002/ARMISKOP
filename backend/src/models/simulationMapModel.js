@@ -22,6 +22,7 @@ function mapSimulationMapRow(row) {
     holders: parseJson(row.holders, []),
     officials: parseJson(row.officials, []),
     anchors: parseJson(row.anchors, {}),
+    decor: parseJson(row.decor, null),
     version: Number(row.version)
   };
 }

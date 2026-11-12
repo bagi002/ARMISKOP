@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { createEmptyStateBudgetTransferDraft } from '../utils/stateBudgetTransfersUi';
 import { formatRoundedCurrency } from '../utils/displayNumber';
+import { resolveSpendBudget } from '../utils/stateBudgetSpendUi';
 
-function StateBudgetTransferModal({ isOpen, states, isSubmitting, errorMessage, onClose, onSubmit }) {
+function StateBudgetTransferModal({ isOpen, states, senderStates = states, isSubmitting, errorMessage, onClose, onSubmit }) {
   const [draft, setDraft] = useState(() => createEmptyStateBudgetTransferDraft(states));
 
   useEffect(() => {
@@ -33,6 +34,10 @@ function StateBudgetTransferModal({ isOpen, states, isSubmitting, errorMessage, 
     isCreditMode && Number.isFinite(totalRepaymentAmount) && Number.isFinite(installmentCount) && installmentCount > 0
       ? totalRepaymentAmount / installmentCount
       : 0;
+
+  const sender = senderStates.find((state) => String(state.id) === String(draft.fromStateId)) ?? null;
+  const senderBudget = sender ? resolveSpendBudget(sender.budgetPots, 'foreign', sender.startingBudgetEur ?? sender.startingBudget) : null;
+  const exceedsBudget = senderBudget !== null && Number.isFinite(transferAmount) && transferAmount > senderBudget.amount;
 
   const handleDraftChange = (field, value) => {
     setDraft((previous) => ({
@@ -79,12 +84,17 @@ function StateBudgetTransferModal({ isOpen, states, isSubmitting, errorMessage, 
               Drzava posiljalac
               <select value={draft.fromStateId} onChange={(event) => handleDraftChange('fromStateId', event.target.value)} required>
                 <option value="">Izaberi drzavu</option>
-                {states.map((state) => (
+                {senderStates.map((state) => (
                   <option key={state.id} value={state.id}>
                     {state.name}
                   </option>
                 ))}
               </select>
+              {senderBudget ? (
+                <small className={exceedsBudget ? 'form-message error' : 'muted-text'}>
+                  {senderBudget.label}: {formatRoundedCurrency(senderBudget.amount)}
+                </small>
+              ) : null}
             </label>
 
             <label>

@@ -77,3 +77,21 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Predlozi MMF kredita i njihovo odobravanje u rezoluciji (REQ-SW-257). */
+.un-loan-card.is-proposed { border-style: dashed; }
+.un-loan-card.is-unfunded,
+.un-loan-card.is-withdrawn { border-color: rgb(var(--un-neutral-rgb) / 0.42); opacity: 0.8; }
+.un-loan-card > .button { justify-self: start; }
+.un-loan-proposer { margin: 0; font-size: 0.78rem; }
+.un-status.proposed { border-color: rgba(120, 158, 182, 0.5); background: rgba(58, 86, 106, 0.3); color: #cfe0ff; }
+.un-status.unfunded { border-color: rgba(176, 97, 97, 0.55); background: rgba(118, 67, 67, 0.24); color: #dca6a6; }
+.un-status.withdrawn { border-color: rgb(var(--un-neutral-rgb) / 0.5); background: rgb(var(--un-neutral-rgb) / 0.4); }
+
+.un-imf-provision { display: grid; gap: 0.5rem; margin-top: 0.75rem; padding: 0.75rem; border: 1px dashed rgb(var(--un-accent-deep-rgb) / 0.5); border-radius: 0.7rem; }
+.un-imf-provision header h5 { margin: 0; }
+.un-imf-provision header p { margin: 0.2rem 0 0; font-size: 0.82rem; }
+.un-imf-provision-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.35rem; }
+.un-imf-provision-list label { display: flex; gap: 0.55rem; align-items: flex-start; cursor: pointer; }
+.un-imf-provision-list span { display: grid; gap: 0.1rem; }
+.un-imf-provision-list small { color: var(--text-secondary); }

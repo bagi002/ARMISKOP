@@ -1,0 +1,77 @@
+import { all } from '../../config/database.js';
+import { generalPost } from '../../../../shared/government/index.js';
+import { resolveCityOfficialStateId } from '../../models/simulationCityOccupationModel.js';
+import { loadMovementRelations } from '../movement/movementRelationsRepository.js';
+import { listMovementCities, loadMovementMap, resolveArmyBaseCell } from '../movement/unitPositionRepository.js';
+import { listAirBases } from '../airBases/airBaseRepository.js';
+import { loadBattleRules } from '../contactBattles/battleRulesRepository.js';
+import { listArmyGoals } from '../general/generalGoalRepository.js';
+
+// Stanje drzave za planere ministra odbrane (REQ-SW-404..408): mapa, ratovi, gradovi, baze i vojske sa ciljevima.
+async function loadAggressorTargets(simulationId, stateId) {
+  const rows = await all(
+    `SELECT DISTINCT other.state_id FROM simulation_war_participants own
+     INNER JOIN simulation_wars w ON w.id = own.war_id AND w.status = 'active'
+     INNER JOIN simulation_war_participants other ON other.war_id = own.war_id AND other.side <> own.side
+     WHERE own.simulation_id = ? AND own.state_id = ? AND own.side = 'A' AND own.status = 'active'
+       AND other.status = 'active' AND other.state_id IS NOT NULL;`,
+    [simulationId, stateId]
+  );
+  return new Set(rows.map((row) => Number(row.state_id)));
+}
+
+async function loadGeneralTouched(stateId) {
+  const rows = await all("SELECT DISTINCT army_id FROM simulation_mandates WHERE state_id = ? AND army_id IS NOT NULL AND option_key LIKE 'general.%';", [stateId]);
+  return new Set(rows.map((row) => Number(row.army_id)));
+}
+
+async function loadDefenseArmies(simulationId, stateId, context, cityRows, ownStates) {
+  const rows = await all('SELECT id, state_id, name, base_city_id FROM simulation_armies WHERE simulation_id = ? AND state_id = ? ORDER BY id ASC;', [simulationId, stateId]);
+  const touched = await loadGeneralTouched(stateId);
+  const armies = [];
+  for (const row of rows) {
+    armies.push({
+      armyId: Number(row.id), name: row.name, post: generalPost(row.id), generalTouched: touched.has(Number(row.id)),
+      baseCell: context ? resolveArmyBaseCell(row, cityRows, [...ownStates], context.holderByCell) : null,
+      goals: await listArmyGoals(row.id)
+    });
+  }
+  return armies;
+}
+
+// null za UN ili nepostojecu drzavu; bez mapu world ima prazne celije.
+async function loadDefenseWorld(simulationId, stateId) {
+  const [state] = await all('SELECT id, name, COALESCE(is_un_entity, 0) AS is_un FROM simulation_states WHERE simulation_id = ? AND id = ?;', [simulationId, stateId]);
+  if (!state || Number(state.is_un) === 1) return null;
+  const movement = await loadMovementRelations(simulationId);
+  const context = await loadMovementMap(simulationId);
+  const holderByCell = context?.holderByCell ?? new Map();
+  const ownStates = new Set((movement.relations.ownStates[String(stateId)] ?? [Number(stateId)]).map(Number));
+  const cityRows = await listMovementCities(simulationId);
+  const stateRows = await all('SELECT id, name FROM simulation_states WHERE simulation_id = ?;', [simulationId]);
+  const rules = await loadBattleRules(simulationId);
+  return {
+    simulationId, stateId: Number(stateId), stateName: state.name, hasMap: Boolean(context),
+    stateNames: new Map(stateRows.map((row) => [Number(row.id), row.name])),
+    grid: context?.grid ?? null, holderByCell, ownStates,
+    enemies: new Set((movement.relations.enemies[String(stateId)] ?? []).map(Number)),
+    aggressorAgainst: await loadAggressorTargets(simulationId, stateId),
+    cities: context ? cityRows.map((city) => {
+      const holder = holderByCell.get(Number(city.map_cell));
+      return {
+        id: Number(city.id), name: city.name, cell: Number(city.map_cell), holderStateId: holder === undefined ? null : Number(holder),
+        officialStateId: resolveCityOfficialStateId(context.map, { cell: city.map_cell })
+      };
+    }) : [],
+    airBases: await listAirBases(simulationId),
+    airBaseRadiusKm: Number(rules.airBaseRadiusKm) || 0,
+    armies: await loadDefenseArmies(simulationId, stateId, context, cityRows, ownStates)
+  };
+}
+
+async function listSimulationArmyNames(simulationId) {
+  const rows = await all('SELECT name FROM simulation_armies WHERE simulation_id = ?;', [simulationId]);
+  return rows.map((row) => row.name);
+}
+
+export { listSimulationArmyNames, loadDefenseWorld };

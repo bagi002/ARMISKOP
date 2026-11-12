@@ -147,6 +147,8 @@ export {
   createWarRecord,
   getWarDetailRecord,
   listWarRecords,
+  normalizeParticipantPayload,
+  normalizePeacePayload,
   normalizeWarPayload,
   updateWarRecord
 };

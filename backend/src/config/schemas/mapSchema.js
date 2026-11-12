@@ -27,6 +27,8 @@ async function ensureMapSchema(run, all) {
   `);
 
   await addMissingColumns(run, all, 'simulation_states', [['color', 'TEXT']]);
+  // Podesavanja i rucne izmjene kozmetickih detalja iz kreiranja (REQ-SW-343); NULL = podrazumijevani izgled.
+  await addMissingColumns(run, all, 'simulation_maps', [['decor', 'TEXT']]);
   await addMissingColumns(run, all, 'simulation_battles', [
     ['map_anchor_x', 'REAL'],
     ['map_anchor_y', 'REAL'],

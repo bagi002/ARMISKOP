@@ -25,6 +25,9 @@ function resolveStackMergeIdentityKey(stack) {
     Number(stack.purchase_year ?? 0),
     Number(stack.purchase_month ?? 0),
     Number(stack.refit_months ?? 0),
+    normalizeStackMergeNumber(stack.reserve_wear_months ?? 0).toFixed(STACK_MERGE_DECIMAL_PLACES),
+    String(stack.transit_kind ?? ''),
+    Number(stack.transit_ready_turn ?? 0),
     Number(stack.modernization_level ?? 0)
   ].join('::');
 }

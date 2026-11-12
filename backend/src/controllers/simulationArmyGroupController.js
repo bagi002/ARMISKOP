@@ -2,6 +2,8 @@ import {
   convertSimulationArmyGroupTypeRecord,
   createSimulationArmyGroupRecord,
   deleteSimulationArmyGroupRecord,
+  refillSimulationArmyGroupRecord,
+  setSimulationArmyGroupFormationRecord,
   updateSimulationArmyGroupRecord
 } from '../services/simulationArmyStructureService.js';
 import { resolveStatusCode } from './simulationArmyControllerShared.js';
@@ -14,7 +16,8 @@ async function createArmyGroup(request, response) {
     });
   } catch (error) {
     response.status(resolveStatusCode(error.message)).json({
-      message: error.message
+      message: error.message,
+      code: error.code
     });
   }
 }
@@ -33,7 +36,8 @@ async function updateArmyGroup(request, response) {
     });
   } catch (error) {
     response.status(resolveStatusCode(error.message)).json({
-      message: error.message
+      message: error.message,
+      code: error.code
     });
   }
 }
@@ -51,7 +55,8 @@ async function deleteArmyGroup(request, response) {
     });
   } catch (error) {
     response.status(resolveStatusCode(error.message)).json({
-      message: error.message
+      message: error.message,
+      code: error.code
     });
   }
 }
@@ -70,9 +75,33 @@ async function convertArmyGroupType(request, response) {
     });
   } catch (error) {
     response.status(resolveStatusCode(error.message)).json({
-      message: error.message
+      message: error.message,
+      code: error.code
     });
   }
 }
 
-export { convertArmyGroupType, createArmyGroup, deleteArmyGroup, updateArmyGroup };
+async function setArmyGroupFormation(request, response) {
+  try {
+    const army = await setSimulationArmyGroupFormationRecord(
+      request.params.simulationId,
+      request.params.armyId,
+      request.params.groupId,
+      request.body
+    );
+    response.status(200).json({ data: army });
+  } catch (error) {
+    response.status(resolveStatusCode(error.message)).json({ message: error.message });
+  }
+}
+
+async function refillArmyGroup(request, response) {
+  try {
+    const army = await refillSimulationArmyGroupRecord(request.params.simulationId, request.params.armyId, request.params.groupId);
+    response.status(200).json({ data: army });
+  } catch (error) {
+    response.status(resolveStatusCode(error.message)).json({ message: error.message });
+  }
+}
+
+export { convertArmyGroupType, createArmyGroup, deleteArmyGroup, refillArmyGroup, setArmyGroupFormation, updateArmyGroup };

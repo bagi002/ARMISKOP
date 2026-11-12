@@ -1,4 +1,10 @@
-import { findNearestLocal, transferSelectionMessages, validateTransferSelection } from './mapEngine.js';
+import {
+  findNearestLocal,
+  restorationSelectionMessages,
+  transferSelectionMessages,
+  validateRestorationSelection,
+  validateTransferSelection
+} from './mapEngine.js';
 import { buildOwnerGeometry } from './mapRenderGeometry.js';
 
 function resolveClauseCarrierStateId(participants, clause, role) {
@@ -54,6 +60,19 @@ function describeSelectionError(context, { holders, reserved = new Set(), fromSt
   return error ? transferSelectionMessages[error] : '';
 }
 
+// Obnova drzave (REQ-SW-221): celije davaoca u jednoj povezanoj celini.
+function describeRestorationError(context, { holders, reserved = new Set(), fromStateId, locals }) {
+  if (!context || !fromStateId) return 'Izaberi davaoca teritorije.';
+  const error = validateRestorationSelection({ domain: context.domain, holders, fromStateId, locals, reserved });
+  return error ? restorationSelectionMessages[error] : '';
+}
+
+// Drzave bez ijedne celije u projekciji posle sporazuma (kandidati za obnovu).
+function listStatelessStates(states = [], holders = []) {
+  const held = new Set(holders.map(Number));
+  return states.filter((state) => !state.isConfederation && !held.has(Number(state.id)));
+}
+
 function localsToCells(context, locals) {
   return locals.map((local) => Number(context.domain.cells[local]));
 }
@@ -92,7 +111,9 @@ export {
   collectBrushLocals,
   buildPeaceOverlayPaths,
   cellsToLocals,
+  describeRestorationError,
   describeSelectionError,
+  listStatelessStates,
   localsToCells,
   resolveClauseCarrierStateId
 };

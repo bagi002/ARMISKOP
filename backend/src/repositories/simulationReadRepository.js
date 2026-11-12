@@ -1,4 +1,4 @@
-import { weaponPointsSql } from '../../../shared/weapons/weaponPoints.js';
+import { armyPointsSql } from '../../../shared/weapons/weaponPoints.js';
 import { all } from '../config/database.js';
 import { normalizeArmyRow } from '../models/armyModel.js';
 import { normalizeStateBudgetTransferRow } from '../models/stateBudgetTransferModel.js';
@@ -12,13 +12,16 @@ import { getSimulationUnSnapshot } from './simulationUnReadRepository.js';
 import { listSimulationMarketWeaponSnapshots } from './simulationMarketReadRepository.js';
 import { listSimulationStateBudgetTransferRows } from './simulationStateBudgetTransferReadRepository.js';
 import { loadStateEconomySnapshots } from './simulationStateIncomeRepository.js';
+import { listSimulationPlayers } from './simulationPlayerRepository.js';
+import { budgetPotsColumn } from '../models/stateBudgetPotsModel.js';
+import { armySoldiersSql } from './simulationArmySoldiersSql.js';
 
 const EMPTY_STATE_ECONOMY = { population: 0, turnIncome: 0, gdpPerCapita: null };
 
 async function getSimulationById(simulationId) {
   const [simulationRow] = await all(
     `
-      SELECT id, name, start_year, current_year, current_month, turn_number, created_at
+      SELECT id, name, start_year, current_year, current_month, turn_number, mode, created_at
       FROM simulations
       WHERE id = ?;
     `,
@@ -31,7 +34,8 @@ async function getSimulationById(simulationId) {
 
   const stateRows = await all(
     `
-      SELECT id, simulation_id, name, starting_budget, territories, is_confederation, color
+      SELECT id, simulation_id, name, starting_budget, territories, is_confederation, color, player_id,
+        ${budgetPotsColumn('simulation_states.id')}
       FROM simulation_states
       WHERE simulation_id = ? AND is_un_entity = 0
       ORDER BY id ASC;
@@ -56,7 +60,10 @@ async function getSimulationById(simulationId) {
   );
 
   const stateBudgetTransferRows = await listSimulationStateBudgetTransferRows(simulationId);
-  const normalizedStates = stateRows.map(normalizeStateRow);
+  const normalizedStates = stateRows.map((row) => ({
+    ...normalizeStateRow(row),
+    playerId: row.player_id === null || row.player_id === undefined ? null : Number(row.player_id)
+  }));
   const stateBudgetTransfers = stateBudgetTransferRows.map(normalizeStateBudgetTransferRow);
   const { marketWeapons, withdrawnMarketWeapons } = await listSimulationMarketWeaponSnapshots(simulationId);
   const armyRows = await all(
@@ -67,6 +74,9 @@ async function getSimulationById(simulationId) {
         sa.state_id,
         sa.name,
         COALESCE(aws.points, 0) AS points,
+        COALESCE(aws.small_arms_count, 0) AS small_arms_count,
+        COALESCE((SELECT SUM(g.personnel) FROM simulation_army_groups g WHERE g.army_id = sa.id), 0) AS personnel,
+        ${armySoldiersSql('sa.id')} AS soldiers,
         COALESCE(aws.armored_vehicle_count, 0) AS armored_vehicle_count,
         COALESCE(aws.artillery_count, 0) AS artillery_count,
         COALESCE(aws.tank_count, 0) AS tank_count,
@@ -82,7 +92,8 @@ async function getSimulationById(simulationId) {
         SELECT
           simulation_id,
           army_id,
-          SUM(${weaponPointsSql()} * quantity) AS points,
+          SUM(${armyPointsSql()} * quantity) AS points,
+          SUM(CASE WHEN category = 'small_arms' THEN quantity ELSE 0 END) AS small_arms_count,
           SUM(CASE WHEN category = 'armored_vehicles' THEN quantity ELSE 0 END) AS armored_vehicle_count,
           SUM(CASE WHEN category = 'artillery' THEN quantity ELSE 0 END) AS artillery_count,
           SUM(CASE WHEN category = 'tanks' THEN quantity ELSE 0 END) AS tank_count,
@@ -117,7 +128,9 @@ async function getSimulationById(simulationId) {
       withdrawnMarketWeapons,
       unOrganization
     ),
-    hasMap: Boolean(mapRow)
+    hasMap: Boolean(mapRow),
+    mode: simulationRow.mode ?? 'single',
+    players: await listSimulationPlayers(simulationId)
   };
 }
 
@@ -132,6 +145,7 @@ async function listSimulations() {
         s.id,
         s.name,
         s.start_year,
+        s.mode,
         s.created_at,
         (
           SELECT COUNT(*)
@@ -149,7 +163,7 @@ async function listSimulations() {
     `
   );
 
-  return simulationRows.map((row) => normalizeSimulationRow(row, [], [], []));
+  return simulationRows.map((row) => ({ ...normalizeSimulationRow(row, [], [], []), mode: row.mode ?? 'single' }));
 }
 
 export { findSimulationById, listSimulations };

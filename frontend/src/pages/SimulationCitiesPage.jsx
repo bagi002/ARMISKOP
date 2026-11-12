@@ -5,6 +5,7 @@ import PageHero from '../components/PageHero';
 import SimulationSidebar from '../components/SimulationSidebar';
 import SimulationCitiesTable from '../components/SimulationCitiesTable';
 import { formatPercent, formatPopulation, statePath } from '../utils/cityEconomyUi';
+import { buildSimulationCrumbs } from '../utils/simulationNavigation';
 
 function matchesQuery(city, query) {
   return !query
@@ -58,7 +59,8 @@ function SimulationCitiesPage() {
       <SimulationSidebar mode="simulation" simulationId={simulationId} activeItem="cities" />
       <div className="simulation-main-content">
         <PageHero
-          title={`${record.simulation.name} - Gradovi`}
+          title="Gradovi"
+          crumbs={buildSimulationCrumbs(simulationId, record.simulation.name, 'cities')}
           description={`${record.world.cityCount} gradova · ${formatPopulation(record.world.population)} stanovnika · nezaposlenost ${formatPercent(record.world.unemploymentPercent)}. Klik na grad otvara upravljanje gradom, a klik na drzavu stranicu drzave.`}
         />
         {!record.simulation.hasMap ? (

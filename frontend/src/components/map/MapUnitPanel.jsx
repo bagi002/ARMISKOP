@@ -1,0 +1,93 @@
+import { ORDER_LABELS } from '../../../../shared/movement/index.js';
+import { resolveUnitTypeLabel } from '../../../../shared/weapons/unitFormationPolicy.js';
+import { describeSymbol } from '../../utils/unitSymbolUi';
+import UnitSymbol from '../units/UnitSymbol';
+
+// Panel izabrane jedinice ili formacije na mapi (REQ-SW-351): oznaka, naziv, tip, ljudi, popunjenost,
+// naredjenje sa brojem poteza do cilja i dugmad naredjenja.
+const GROUND_ORDERS = ['move', 'attack', 'hold', 'join_battle', 'retreat', 'garrison', 'patrol'];
+// Avijacija (REQ-SW-357): premjestanje u bazu i ukljucenje u bitku u dometu baze.
+const AIR_ORDERS = ['rebase', 'join_battle'];
+
+// Opis naredjenja na prelazu misem preko dugmeta.
+const ORDER_HINTS = Object.freeze({
+  move: 'Kreni: klikni celiju na mapi. Jedinica ide najkracim putem po dozvoljenoj teritoriji, a kad stigne drzi poziciju.',
+  attack: 'Napadni: klikni neprijateljsku jedinicu (jedinica je prati), grad ili celiju. Na oko 30 km od neprijatelja nastaje bitka.',
+  hold: 'Drzi poziciju: jedinica odmah staje i ostaje gdje jeste. Cilj se ne bira.',
+  join_battle: 'Pridruzi se bici: klikni ikonu bitke. Jedinica ide do bitke i ulazi u nju kada stigne u njen radijus.',
+  retreat: 'Povlacenje: klikni celiju. Jedinica u bici je odmah napusta i ide do te tacke; u povlacenju ne zauzima teritoriju.',
+  garrison: 'Garnizon: klikni svoj grad. Jedinica ide u grad i ostaje u njemu; u bici u gradu ima vecu odbranu.',
+  patrol: 'Patrola: klikni prvu, pa drugu tacku. Jedinica ide naizmjenicno izmedju njih (P1 i P2 na mapi).',
+  rebase: 'Premjesti u bazu: klikni svoj grad ili vazduhoplovnu bazu. Avijacija se premjesta na kraju poteza.'
+});
+
+const AIR_ORDER_HINTS = Object.freeze({
+  join_battle: 'Ukljuci u bitku: klikni bitku u dometu baze (plavi krug). Avijacija ulazi odmah, bez kretanja.'
+});
+
+const AIR_ORDER_LABELS = Object.freeze({ join_battle: 'Ukljuci u bitku' });
+
+function describeOrder(node) {
+  const { order } = node;
+  if (!order) return 'Bez naredjenja';
+  const label = ORDER_LABELS[order.type] ?? order.type;
+  const steps = Math.max(0, (order.path?.length ?? 1) - 1);
+  if (!steps || !node.speed) return label;
+  return `${label} · cilj za ~${Math.ceil((steps - (node.progress ?? 0)) / node.speed)} pot.`;
+}
+
+function MapUnitPanel({ units, onClose }) {
+  const { selectedNodes, commandable, pending } = units;
+  if (!selectedNodes.length) return null;
+  const node = selectedNodes[0];
+  const isGroup = selectedNodes.length > 1;
+  const airborneOnly = commandable.length > 0 && commandable.every((entry) => entry.isBaseBound);
+  const orders = airborneOnly ? AIR_ORDERS : GROUND_ORDERS;
+  const hintOf = (type) => (airborneOnly && AIR_ORDER_HINTS[type]) || ORDER_HINTS[type];
+  const labelOf = (type) => (airborneOnly && AIR_ORDER_LABELS[type]) || ORDER_LABELS[type];
+  const canCommand = commandable.length > 0 && commandable.every((entry) => entry.zone !== 'formation');
+
+  return (
+    <aside className="map-unit-panel" aria-label="Izabrana jedinica">
+      <header>
+        <UnitSymbol spec={node.symbolSpec} size="lg" title={describeSymbol(node.symbolSpec)} />
+        <div>
+          <strong>{isGroup ? `${selectedNodes.length} izabrane grupe` : node.name}</strong>
+          <span className="muted-text">{node.armyName}</span>
+        </div>
+        <button type="button" className="button ghost" onClick={onClose} aria-label="Zatvori">✕</button>
+      </header>
+      {isGroup ? null : (
+        <dl className="map-unit-stats">
+          <div><dt>Tip</dt><dd>{resolveUnitTypeLabel(node.unitType) ?? 'Bez tipa'}</dd></div>
+          <div><dt>Vojnika</dt><dd>{node.soldiers.toLocaleString('sr-RS')} / {node.personnel.toLocaleString('sr-RS')} ljudi</dd></div>
+          <div><dt>Popunjenost</dt><dd>{node.fill === null ? '-' : `${Math.round(node.fill * 100)}%`}</dd></div>
+          <div><dt>Naredjenje</dt><dd>{node.type === 'unit' ? describeOrder(node) : 'Formacija'}</dd></div>
+        </dl>
+      )}
+      {node.zone === 'formation' ? <p className="muted-text">Rezervni sastav: stoji u gradu i ne krece se.</p> : null}
+      {node.order?.issuedBy === 'general' ? (
+        <p className="muted-text"><span className="map-unit-general-badge">Naredjenje generala (AI)</span> Rucno naredjenje ga zamjenjuje i general ga ne dira.</p>
+      ) : null}
+      {node.order?.forced ? <p className="form-message warning">Prinudno povlacenje posle poraza: naredjenje se ne moze mijenjati dok jedinica ne stigne.</p> : null}
+      {airborneOnly ? <p className="muted-text">Avijacija ne ulazi sama u bitke; domet baze je oznacen plavim krugom.</p> : null}
+      {canCommand ? (
+        <div className="map-unit-orders">
+          {orders.map((type) => (
+            <button key={type} type="button" className={pending?.type === type ? 'active' : ''}
+              disabled={units.isBusy} onClick={() => units.startOrder(type)} title={hintOf(type)}>
+              {labelOf(type)}
+            </button>
+          ))}
+          <button type="button" disabled={units.isBusy} onClick={units.cancelOrders}
+            title="Otkazi naredjenje: jedinica staje i ostaje bez naredjenja.">Otkazi naredjenje</button>
+          {pending ? <button type="button" onClick={units.cancelPending} title="Prekini izbor cilja; naredjenje se ne daje.">Odustani od cilja</button> : null}
+        </div>
+      ) : commandable.length === 0 ? <p className="muted-text">Tudja jedinica: naredjenja daje njen vlasnik.</p> : null}
+      {units.message ? <p className="form-message error">{units.message}</p> : null}
+      <p className="muted-text map-unit-help">Shift + prevlacenje bira vise jedinica; desni klik: "Kreni ovdje" ili "Napadni".</p>
+    </aside>
+  );
+}
+
+export default MapUnitPanel;

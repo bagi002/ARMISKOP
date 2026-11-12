@@ -64,4 +64,4 @@ async function allocateContract(simulationIdValue, contractIdValue, payload = {}
   return findContract(simulationId, contract.id);
 }
 
-export { allocateContract, parseHoldingDistribution };
+export { allocateContract, ensureDistributionMatches, parseHoldingDistribution };

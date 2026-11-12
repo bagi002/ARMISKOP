@@ -35,10 +35,10 @@ function publicCompany(company, context) {
   };
 }
 
-async function loadContextFor(simulationIdValue) {
+async function loadContextFor(simulationIdValue, options = {}) {
   const simulationId = parsePositiveInteger(simulationIdValue, 'ID simulacije');
   await ensureSimulationCompanies(simulationId);
-  return loadIndustryContext(simulationId);
+  return loadIndustryContext(simulationId, options);
 }
 
 async function getIndustryOverview(simulationIdValue) {

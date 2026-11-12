@@ -47,9 +47,10 @@
   background:
     radial-gradient(circle at 50% 0%, rgba(63, 108, 84, 0.18), transparent 60%),
     linear-gradient(160deg, rgba(17, 28, 24, 0.9), rgba(11, 18, 16, 0.86));
-  padding: 0.8rem 0.6rem 1rem;
+  padding: 0.8rem 0.6rem 5.5rem;
   overflow: auto;
-  height: clamp(360px, calc(100vh - 250px), 760px);
+  min-height: 300px;
+  max-height: clamp(360px, calc(100vh - 250px), 760px);
   cursor: grab;
   overscroll-behavior: contain;
 }

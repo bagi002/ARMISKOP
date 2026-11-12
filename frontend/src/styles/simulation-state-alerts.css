@@ -1,0 +1,35 @@
+/* Panel "Sta trazi paznju" na pregledu drzave (REQ-SW-255, REQ-SW-259). */
+.state-alert {
+  display: grid;
+  grid-template-columns: 5.2rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.7rem 1rem;
+  border-left: 3px solid var(--text-secondary);
+}
+
+.state-alert + .state-alert { border-top: 1px solid color-mix(in srgb, var(--border) 50%, transparent); }
+.state-alert.bad { border-left-color: var(--danger); background: color-mix(in srgb, var(--danger) 7%, transparent); }
+.state-alert.warn { border-left-color: #d2ad5a; }
+.state-alert.info { border-left-color: var(--accent-hover); }
+
+.state-alert-tag {
+  justify-self: start;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.state-alert.bad .state-alert-tag { background: color-mix(in srgb, var(--danger) 22%, transparent); color: var(--danger); }
+.state-alert.warn .state-alert-tag { background: color-mix(in srgb, #d2ad5a 20%, transparent); color: #d2ad5a; }
+.state-alert.info .state-alert-tag { background: color-mix(in srgb, var(--accent) 25%, transparent); color: var(--text-primary); }
+
+.state-alert-text { display: grid; gap: 0.1rem; min-width: 0; }
+.state-alert-text strong { font-size: 0.92rem; }
+.state-alert-text span { color: var(--text-secondary); font-size: 0.82rem; }
+.state-alert-action { padding: 0.3rem 0.7rem; font-size: 0.82rem; white-space: nowrap; }
+
+.state-alert-dot { width: 0.6rem; height: 0.6rem; border-radius: 50%; background: var(--success); flex: none; }

@@ -4,6 +4,7 @@ import { insertGeneratedConfederationMemberStates } from './simulationConfederat
 import { createSimulationMapFromLayout } from './simulationMapBuildRepository.js';
 import { seedStateCities } from './simulationCitySeedRepository.js';
 import { findSimulationById, listSimulations } from './simulationReadRepository.js';
+import { assignCreationPlayers } from './simulationPlayerRepository.js';
 
 async function insertCreationStates(simulationId, states) {
   const entries = [];
@@ -25,7 +26,9 @@ async function insertCreationStates(simulationId, states) {
         stateId,
         name: state.memberStates[memberIndex].name,
         km2: state.memberStates[memberIndex].territoryKm2,
-        groupKey: layoutKey(stateIndex)
+        groupKey: layoutKey(stateIndex),
+        creationIndex: stateIndex,
+        groupStateId: Number(stateInsert.lastID)
       }));
     } else {
       entries.push({
@@ -33,7 +36,8 @@ async function insertCreationStates(simulationId, states) {
         stateId: Number(stateInsert.lastID),
         name: state.name,
         km2: state.territoryKm2,
-        groupKey: null
+        groupKey: null,
+        creationIndex: stateIndex
       });
     }
   }
@@ -77,18 +81,21 @@ async function createSimulation(payload) {
   try {
     const simulationInsert = await run(
       `
-        INSERT INTO simulations (name, start_year, current_year, current_month, turn_number)
-        VALUES (?, ?, ?, 1, 0);
+        INSERT INTO simulations (name, start_year, current_year, current_month, turn_number, mode)
+        VALUES (?, ?, ?, 1, 0, ?);
       `,
-      [payload.name, payload.startYear, payload.startYear]
+      [payload.name, payload.startYear, payload.startYear, payload.mode ?? 'single']
     );
 
     const simulationId = simulationInsert.lastID;
     const entries = await insertCreationStates(simulationId, payload.states);
+    await assignCreationPlayers(simulationId, payload, entries);
     await insertUnOrganization(simulationId);
 
     if (payload.map) {
-      const map = await createSimulationMapFromLayout({ simulationId, seed: payload.map.seed, anchors: payload.map.anchors, entries });
+      const map = await createSimulationMapFromLayout({
+        simulationId, seed: payload.map.seed, anchors: payload.map.anchors, entries, decor: payload.map.decor
+      });
       await seedStateCities(simulationId, map, entries.map((entry) => ({
         stateId: entry.stateId,
         stateName: entry.name,

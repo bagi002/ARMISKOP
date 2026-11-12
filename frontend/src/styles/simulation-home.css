@@ -1,13 +1,15 @@
 .simulation-home-layout {
   display: grid;
-  grid-template-columns: minmax(220px, 280px) minmax(0, 1fr);
+  grid-template-columns: 236px minmax(0, 1fr);
   gap: 1rem;
   align-items: start;
 }
 
 .simulation-main-content {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1rem;
+  min-width: 0;
 }
 
 .next-turn-button.button.primary {
@@ -60,7 +62,7 @@
 
 .top-tables-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
   gap: 0.85rem;
 }
 

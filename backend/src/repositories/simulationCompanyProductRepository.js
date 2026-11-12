@@ -33,6 +33,7 @@ function normalizeProductRow(row) {
     soldOutTurns: Number(row.sold_out_turns),
     launchStrategy: row.launch_strategy,
     launchedTurn: Number(row.launched_turn),
+    withdrawnTurn: row.withdrawn_turn === null || row.withdrawn_turn === undefined ? null : Number(row.withdrawn_turn),
     predecessorId: row.predecessor_id === null ? null : Number(row.predecessor_id),
     isManual: Number(row.is_manual) === 1
   };
@@ -69,7 +70,7 @@ const PRODUCT_FIELDS = {
   phase: 'phase', productionStatus: 'production_status', salesStatus: 'sales_status', marketAdjustment: 'market_adjustment',
   targetAdjustment: 'target_adjustment', adjustmentReason: 'adjustment_reason', forecast: 'forecast', forecastTrend: 'forecast_trend',
   annualPlan: 'annual_plan', cumulativeUnits: 'cumulative_units', trialSold: 'trial_sold', turnsAvailableNoSale: 'turns_available_no_sale',
-  soldOutTurns: 'sold_out_turns', launchStrategy: 'launch_strategy', name: 'name'
+  soldOutTurns: 'sold_out_turns', launchStrategy: 'launch_strategy', name: 'name', withdrawnTurn: 'withdrawn_turn', launchedTurn: 'launched_turn'
 };
 
 async function updateProduct(productId, fields) {

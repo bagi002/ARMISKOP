@@ -1,0 +1,94 @@
+/* Nacionalni sastav grada i drzave (REQ-SW-211, pločica pregleda drzave REQ-SW-212). */
+.nationality-card { display: grid; gap: 0.9rem; container-type: inline-size; }
+.nationality-card h2 { margin: 0; font-size: 1.1rem; }
+.nationality-card-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.4rem 1rem; }
+.nationality-card.is-tile { display: flex; }
+
+.nationality-card-body {
+  display: grid;
+  grid-template-columns: minmax(130px, 190px) minmax(0, 1fr);
+  align-items: center;
+  gap: 1.2rem;
+}
+
+.nationality-card.is-tile .nationality-card-body { flex: 1; }
+.nationality-card.is-tile .nationality-list { max-height: 230px; }
+.nationality-donut { display: block; width: 100%; max-width: 190px; margin: 0 auto; }
+.nationality-donut-track { fill: none; stroke: var(--bg-tertiary); stroke-width: 5.5; }
+
+.nationality-donut-arc {
+  fill: none;
+  stroke-width: 5.5;
+  transform: rotate(-90deg);
+  transform-origin: 50% 50%;
+  transition: stroke-width 0.2s ease;
+}
+
+.nationality-donut-arc:hover { stroke-width: 7; }
+.nationality-donut-value { fill: var(--text-primary); font-size: 6px; font-weight: 800; text-anchor: middle; }
+.nationality-donut-label { fill: var(--text-secondary); font-size: 2.6px; text-anchor: middle; text-transform: uppercase; }
+
+.nationality-list {
+  display: grid;
+  gap: 0.3rem;
+  max-height: 260px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.nationality-list li {
+  display: grid;
+  grid-template-columns: 0.8rem minmax(0, 1fr) auto 4.2rem;
+  align-items: center;
+  gap: 0.6rem;
+  border-bottom: 1px solid var(--border);
+  padding: 0.35rem 0.2rem;
+  font-size: 0.9rem;
+}
+
+.nationality-list li:last-child { border-bottom: 0; }
+.nationality-swatch { width: 0.8rem; height: 0.8rem; border-radius: 0.2rem; }
+.nationality-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.nationality-name small {
+  margin-left: 0.45rem;
+  border-radius: 999px;
+  background: var(--bg-tertiary);
+  padding: 0.05rem 0.45rem;
+  color: var(--text-secondary);
+  font-size: 0.7rem;
+}
+
+.nationality-count { color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.nationality-percent { text-align: right; font-variant-numeric: tabular-nums; }
+.nationality-list li.is-home .nationality-name { font-weight: 700; }
+.nationality-footnote { margin: 0; font-size: 0.82rem; }
+
+/* Kompaktna kartica na stranici grada: mali donut i lista jedno pored drugog. */
+.nationality-card.is-compact { gap: 0.75rem; }
+.nationality-card.is-compact h2 { font-size: 1.05rem; }
+.nationality-card.is-compact .nationality-card-body { grid-template-columns: 96px minmax(0, 1fr); justify-items: stretch; gap: 0.9rem; }
+.nationality-card.is-compact .nationality-donut { max-width: 96px; }
+.nationality-card.is-compact .nationality-donut-value { font-size: 7px; }
+.nationality-card.is-compact .nationality-donut-label { font-size: 3.4px; }
+.nationality-card.is-compact .nationality-list { width: auto; max-height: 168px; }
+.nationality-card.is-compact .nationality-list li { grid-template-columns: 0.7rem minmax(0, 1fr) auto; gap: 0.5rem; font-size: 0.86rem; }
+.nationality-card.is-compact .nationality-count { display: none; }
+.nationality-card.is-compact .nationality-footnote { font-size: 0.78rem; }
+
+@container (max-width: 460px) {
+  .nationality-card-body { grid-template-columns: 1fr; justify-items: center; }
+  .nationality-donut { max-width: 170px; }
+  .nationality-list { width: 100%; }
+}
+
+/* Ugradjena u karticu "Stanovnistvo" drzave: mali donut i lista jedno pored drugog. */
+.nationality-card.is-embedded .nationality-card-body { grid-template-columns: 84px minmax(0, 1fr); justify-items: stretch; gap: 0.9rem; }
+.nationality-card.is-embedded .nationality-donut { max-width: 84px; }
+.nationality-card.is-embedded .nationality-donut-value { font-size: 7px; }
+.nationality-card.is-embedded .nationality-donut-label { font-size: 3.4px; }
+.nationality-card.is-embedded .nationality-list { width: auto; max-height: 190px; }
+.nationality-card.is-embedded .nationality-list li { grid-template-columns: 0.7rem minmax(0, 1fr) auto; gap: 0.5rem; font-size: 0.84rem; }
+.nationality-card.is-embedded .nationality-count { display: none; }

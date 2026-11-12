@@ -1,5 +1,6 @@
 import { expandGroupSelections, summarizeSelectionStrength } from '../models/battleEngagementModel.js';
 import { conflictError, validationError } from '../services/warErrors.js';
+import { ARMY_ZONE, resolveGroupZone, resolveGroupZones } from '../../../shared/weapons/armyReserveGroups.js';
 import {
   insertEngagements,
   listArmyRowsForParticipants,
@@ -48,6 +49,26 @@ async function ensureUnitsUnlocked(unitGroupIds, groupRowById, sideLabel) {
     `${sideLabel}: jedinica "${groupRowById.get(lockedGroupId)?.name ?? lockedGroupId}" je vec angazovana u aktivnoj bitci.`,
     'unit_already_engaged'
   );
+}
+
+// Rezerva i rezervni sastav (sa podstablom i jedinicama u prelazu) ne ulaze u bitku (REQ-SW-268, REQ-SW-299):
+// direktan izbor takve grupe je greska, a iz izabrane nadredjene grupe se takve jedinice izostavljaju.
+function filterBattleReadyUnits(selectedGroupIds, unitGroupIds, groupRows, groupRowById, sideLabel) {
+  const zones = resolveGroupZones(groupRows);
+  const zoneOf = (groupId) => resolveGroupZone(zones, groupId).zone;
+  const blockedId = selectedGroupIds.find((groupId) => zoneOf(groupId) !== ARMY_ZONE.ACTIVE);
+  if (blockedId !== undefined) {
+    const name = groupRowById.get(blockedId)?.name ?? blockedId;
+    if (zoneOf(blockedId) === ARMY_ZONE.RESERVE) {
+      throw conflictError(`${sideLabel}: jedinica "${name}" je u Rezervi i ne moze ucestvovati u bitci.`, 'unit_in_reserve');
+    }
+    throw conflictError(`${sideLabel}: jedinica "${name}" je u rezervnom sastavu i mora se prvo aktivirati.`, 'unit_in_reserve_formation');
+  }
+  const ready = unitGroupIds.filter((groupId) => zoneOf(groupId) === ARMY_ZONE.ACTIVE);
+  if (ready.length === 0) {
+    throw validationError(`${sideLabel} mora angazovati najmanje jednu jedinicu van rezerve.`, 'no_units_selected');
+  }
+  return ready;
 }
 
 function groupStackRowsByGroupId(stackRows) {
@@ -124,7 +145,9 @@ async function resolveSideEngagementPlan({ simulationId, sideLabel, participantR
 
   ensureSelectionBelongsToSide(selectedGroupIds, groupRowById, sideLabel);
 
-  const unitGroupIds = resolveUnitGroupIds(selectedGroupIds, groupRows, sideLabel);
+  const unitGroupIds = filterBattleReadyUnits(
+    selectedGroupIds, resolveUnitGroupIds(selectedGroupIds, groupRows, sideLabel), groupRows, groupRowById, sideLabel
+  );
   await ensureUnitsUnlocked(unitGroupIds, groupRowById, sideLabel);
 
   const stackRows = await listStackRowsForGroups(simulationId, unitGroupIds);

@@ -5,27 +5,29 @@ import { resolveForecastTrend, resolveLifecyclePhase } from '../../companies/lif
 import { resolveTotalAdjustment, resolveUnitPrice, stepTowards } from '../../companies/marketPricePolicy.js';
 import {
   isNewProductionProfitable,
+  isProductWithdrawn,
+  resolveWithdrawnTurn,
   resolveBaselineDemand,
   resolveCategoryShareDemand,
   resolvePlanningDemand,
   resolveProductionStatus,
-  resolveReplenishment,
   resolveSalesStatus,
   resolveStockTarget
 } from '../../companies/productionPlanPolicy.js';
 import { isEstablishedSuccessor } from '../../companies/successorPolicy.js';
 import { resolveDecayedLevel } from '../../companies/technologyPolicy.js';
-import { BASE_STOCK_RULES, CAPACITY_RULES } from '../../companies/companyConstants.js';
+import { BASE_STOCK_RULES, CAPACITY_RULES, DORMANCY_RULES } from '../../companies/companyConstants.js';
 import { recordLedger } from '../../repositories/simulationCompanyRepository.js';
-import { replanStockOrder, updateLine } from '../../repositories/simulationCompanyAssetRepository.js';
+import { updateLine } from '../../repositories/simulationCompanyAssetRepository.js';
 import { updateProduct, upsertCompetency } from '../../repositories/simulationCompanyProductRepository.js';
 import { expireNegotiations } from '../../repositories/simulationProcurementNegotiationRepository.js';
 import { resolveComparableCompetitorLevel } from '../companies/companyProductViews.js';
 import { resolveCompanyHarvest } from '../companies/companyHarvestView.js';
+import { planStockOrders, resolveAnnualPlanInput } from './turnStockPlanning.js';
 
 // Operativne politike poteza (REQ-SW-166, REQ-SW-186, REQ-SW-187): prognoza, statusi, pomak cene,
 // pokretni nalog za zalihu, uspavani proizvodi i stanja linija uz zetvu kategorije.
-const WAR_CATEGORIES = new Set(['tanks', 'armored_vehicles', 'artillery', 'pvo']);
+const WAR_CATEGORIES = new Set(['small_arms', 'tanks', 'armored_vehicles', 'artillery', 'pvo']);
 
 function periodNetOrders(context, productId) {
   return resolveContractDemand({ events: context.events, contracts: context.contracts, productId, period: context.timeline.turn - 1 });
@@ -38,6 +40,10 @@ function periodSignedOrders(context, productId) {
     .reduce((sum, event) => sum + event.quantity, 0);
 }
 
+
+function hasRejectedDemand(context, productId) {
+  return (context.demandSignals ?? []).some((signal) => signal.productId === productId && signal.turn === context.timeline.turn - 1 && signal.shortfall > 0);
+}
 
 // Gubitak udela: udeo proizvoda pada za 30%, a traznja kategorije ne pada vise od 20%.
 function isLosingShare(context, product) {
@@ -56,14 +62,15 @@ function countStockSiblings(context, product) {
 async function operateProduct(context, company, product, parameters) {
   const { timeline, limits } = context;
   const orders = periodNetOrders(context, product.id);
-  const soldOut = product.freeStock === 0 && periodSignedOrders(context, product.id) > 0;
+  // Pun kapacitet guse potpise; odbijeni upit kupca u potezu je takodje propustena prodaja (REQ-SW-225).
+  const soldOut = product.freeStock === 0 && (periodSignedOrders(context, product.id) > 0 || hasRejectedDemand(context, product.id));
   // Ugovori se proizvode po narudzbi: prazna zaliha ne znaci izgubljenu prodaju, pa prognoza nije cenzurisana (REQ-SW-192).
   const forecast = updateDemandForecast(product.forecast, Math.max(0, orders), parameters.forecastAlpha);
   const stockOrders = context.orders.filter((order) => order.productId === product.id && !order.contractBatchId);
   const pendingStock = stockOrders.reduce((sum, order) => sum + order.remaining, 0);
   const startedStock = stockOrders.filter((order) => order.completed > 0 || order.carriedWork > 0).reduce((sum, order) => sum + order.remaining, 0);
   const phase = resolveLifecyclePhase({
-    dormant: product.dormant,
+    dormant: product.dormant, turnsWithoutOrders: product.turnsWithoutOrders, dormantTurns: DORMANCY_RULES.noOrderTurns, hasLines: product.hasLines,
     phase: product.phase, currentTurn: timeline.turn, launchedTurn: product.launchedTurn, productionStatus: product.productionStatus,
     freeStock: product.freeStock, hasObligations: product.backlogUnits > 0 || pendingStock > 0 || product.reservedStock > 0,
     trialSoldShare: product.trialUnits > 0 ? (product.trialSold + Math.max(0, orders)) / product.trialUnits : 1,
@@ -81,7 +88,7 @@ async function operateProduct(context, company, product, parameters) {
   const planningForecast = resolvePlanningDemand({
     forecast,
     categoryShare: categoryStats && !product.dormant ? resolveCategoryShareDemand(categoryStats) : 0,
-    baseline: resolveBaselineDemand({ phase, canProduce: product.canProduce, unitsPerTurn: product.unitsPerTurn, siblingCount: countStockSiblings(context, product) }),
+    baseline: resolveBaselineDemand({ phase, canProduce: product.canProduce, unitsPerTurn: product.capacityUnitsPerTurn ?? product.unitsPerTurn, siblingCount: countStockSiblings(context, product) }),
     demandBoost: product.demandBoost
   });
   const target = resolveStockTarget({
@@ -92,20 +99,20 @@ async function operateProduct(context, company, product, parameters) {
   const productionStatus = resolveProductionStatus({
     current: product.productionStatus, phase, freeStock: product.freeStock, target, forecast: planningForecast, turnsAvailableNoSale: noSale, profitable
   });
-  const replenish = phase === 'trial' || company.status === 'crisis' ? 0
-    : resolveReplenishment({ productionStatus, freeStock: product.freeStock, pendingStockUnits: startedStock, target, profitable });
-  await replanStockOrder({ simulationId: context.simulationId, companyId: company.id, productId: product.id, quantity: replenish, unitCost: product.unitCost, turn: timeline.turn });
+  const replenish = await planStockOrders(context, company, product, { phase, productionStatus, target, profitable, startedStock });
 
   const annual = timeline.isAnnualReview
-    ? resolveAnnualPlan({ previousPlan: product.annualPlan, yearlyOrders: product.ordersLast4 + Math.max(0, orders), freeStock: product.freeStock, forecast, soldOutTurns: product.soldOutTurns, utilization: 1 })
+    ? resolveAnnualPlan({ previousPlan: product.annualPlan, ...resolveAnnualPlanInput(product), freeStock: product.freeStock, forecast, soldOutTurns: product.soldOutTurns })
     : { plan: product.annualPlan };
 
+  const salesStatus = resolveSalesStatus({ phase, freeStock: product.freeStock, canProduce: product.canProduce && productionStatus !== 'stopped', adjustment: marketAdjustment });
   await updateProduct(product.id, {
     forecast,
     forecastTrend: resolveForecastTrend(product.forecastTrend, product.forecast, forecast),
     phase,
     productionStatus,
-    salesStatus: resolveSalesStatus({ phase, freeStock: product.freeStock, canProduce: product.canProduce && productionStatus !== 'stopped', adjustment: marketAdjustment }),
+    salesStatus,
+    withdrawnTurn: resolveWithdrawnTurn({ withdrawn: isProductWithdrawn({ phase, salesStatus }), previousTurn: product.withdrawnTurn, currentTurn: timeline.turn }),
     marketAdjustment,
     turnsAvailableNoSale: noSale,
     soldOutTurns: soldOut ? product.soldOutTurns + 1 : 0,
@@ -136,8 +143,9 @@ async function operateLines(context, company, newStockCategories) {
     else await updateLine(line.id, { idleTurns: line.idleTurns + 1 });
   }
   for (const line of context.lines.filter((entry) => entry.companyId === company.id && ['active', 'idle'].includes(entry.state))) {
+    // Linija koja ovog poteza nije radila ne racuna se kao zauzeta samo zato sto kategorija ima posla (REQ-SW-223).
     const next = resolveLineStateTransition(line, {
-      hasWork: openCategories.has(line.category), idleTurns: line.idleTurns, harvesting: harvested.has(line.category), inCrisis: company.status === 'crisis'
+      hasWork: openCategories.has(line.category) && Number(line.idleTurns) === 0, idleTurns: line.idleTurns, harvesting: harvested.has(line.category), inCrisis: company.status === 'crisis'
     });
     if (next !== line.state) await updateLine(line.id, { state: next });
   }

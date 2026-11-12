@@ -1,4 +1,6 @@
 import { all, run } from '../config/database.js';
+import { STATE_EXPENSE } from '../../../shared/economy/stateExpensePolicy.js';
+import { recordStateExpense } from './simulationStateExpenseRepository.js';
 import { findSimulationTimeline, getUnOrganizationInSimulation } from './simulationUnSharedRepository.js';
 import { applyUnTreasuryDelta } from './simulationUnTreasuryRepository.js';
 
@@ -57,6 +59,7 @@ async function applyUnImfLoanRepayments(simulationId) {
       `,
       [dueAmount, simulationId, loanRow.to_state_id]
     );
+    await recordStateExpense(loanRow.to_state_id, STATE_EXPENSE.IMF_LOAN_REPAYMENT, dueAmount);
 
     await applyUnTreasuryDelta(simulationId, Number(unOrganizationRow.un_state_id), dueAmount);
 

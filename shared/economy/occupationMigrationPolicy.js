@@ -5,7 +5,8 @@ const OCCUPATION_EXODUS_RATE = 0.02;
 // Iz okupiranog grada svaki potez odlazi 2% stanovnika u neokupirane gradove maticne drzave
 // (zvanicni vlasnik celije), srazmerno njihovom broju stanovnika. Ako maticna drzava vise nema
 // nijedan svoj grad, niko ne odlazi. Posle mira grad nije okupiran i iseljavanje prestaje.
-// cities: [{ stateId, population, isOccupied, homeStateId }]; vraca [{ emigrants, immigrants }] istim redosledom.
+// exodusFactor (opciono, Red i mir drzave koja drzi grad) mnozi stopu od 2%.
+// cities: [{ stateId, population, isOccupied, homeStateId, exodusFactor? }]; vraca [{ emigrants, immigrants }] istim redosledom.
 function allocateOccupationExodus(cities) {
   const exodus = cities.map(() => ({ emigrants: 0, immigrants: 0 }));
   const leavingByHome = new Map();
@@ -14,7 +15,8 @@ function allocateOccupationExodus(cities) {
     const home = Number(city.homeStateId);
     const hasHomeCity = cities.some((other) => !other.isOccupied && Number(other.stateId) === home);
     if (!hasHomeCity) return;
-    const leaving = Math.floor(Math.max(0, Number(city.population) || 0) * OCCUPATION_EXODUS_RATE);
+    const rate = OCCUPATION_EXODUS_RATE * Math.max(0, city.exodusFactor ?? 1);
+    const leaving = Math.floor(Math.max(0, Number(city.population) || 0) * rate);
     exodus[index].emigrants = leaving;
     leavingByHome.set(home, (leavingByHome.get(home) ?? 0) + leaving);
   });

@@ -1,0 +1,50 @@
+const EXILE_DIASPORA_TAX_SHARE = 0.2;
+const UPRISING_NATIONAL_SHARE = 0.8;
+const UPRISING_RADIUS_STEPS = [
+  { maxPopulation: 20000, radius: 1 },
+  { maxPopulation: 60000, radius: 2 }
+];
+const UPRISING_MAX_RADIUS = 3;
+
+// Porez grada (vec umanjen za kaznu okupacije) deli se: za svaku nacionalnost vlade u egzilu
+// 20% poreza srazmerno udelu njenih stanovnika ide toj vladi, ostatak drzavi koja drzi grad.
+function splitDiasporaTax(taxIncome, composition, exileStateIds) {
+  const tax = Math.max(0, Number(taxIncome) || 0);
+  if (tax === 0 || !composition || !exileStateIds || exileStateIds.size === 0) {
+    return { hostTaxIncome: tax, diasporaTax: 0, shares: [] };
+  }
+  let total = 0;
+  for (const [, count] of composition) total += Math.max(0, Number(count) || 0);
+  if (total <= 0) return { hostTaxIncome: tax, diasporaTax: 0, shares: [] };
+
+  const shares = [];
+  for (const [stateId, count] of composition) {
+    const value = Math.max(0, Number(count) || 0);
+    if (value === 0 || !exileStateIds.has(Number(stateId))) continue;
+    shares.push({ stateId: Number(stateId), amount: tax * EXILE_DIASPORA_TAX_SHARE * (value / total) });
+  }
+  const diasporaTax = shares.reduce((sum, share) => sum + share.amount, 0);
+  return { hostTaxIncome: tax - diasporaTax, diasporaTax, shares };
+}
+
+// Poluprecnik kruzne teritorije ustanka (broj prstenova heksagona) po broju stanovnika grada.
+function resolveUprisingRadius(population) {
+  const value = Math.max(0, Number(population) || 0);
+  const step = UPRISING_RADIUS_STEPS.find((entry) => value <= entry.maxPopulation);
+  return step ? step.radius : UPRISING_MAX_RADIUS;
+}
+
+// threshold: prag protiv ciljne drzave (osnovno 80%, Red i mir ga podize do 92%).
+function isUprisingShare(share, threshold = UPRISING_NATIONAL_SHARE) {
+  return Number(share) > threshold;
+}
+
+export {
+  EXILE_DIASPORA_TAX_SHARE,
+  UPRISING_MAX_RADIUS,
+  UPRISING_NATIONAL_SHARE,
+  UPRISING_RADIUS_STEPS,
+  isUprisingShare,
+  resolveUprisingRadius,
+  splitDiasporaTax
+};

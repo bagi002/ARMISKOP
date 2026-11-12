@@ -4,6 +4,7 @@ import { buildCityPlan, buildNameKeySet } from '../../../shared/economy/index.js
 import { findSimulationMap } from './simulationMapRepository.js';
 import { listActiveMapBattleRows, mapBattleRow } from './simulationMapReadRepository.js';
 import { insertCity } from './simulationCityRepository.js';
+import { reconcileCityNationalities } from './simulationCityNationalityRepository.js';
 import { ensureStateCapitals } from './simulationStateCapitalRepository.js';
 import { withTransaction } from './simulationWarWriteHelpers.js';
 
@@ -99,6 +100,7 @@ async function syncSimulationCities(simulationId) {
   await reassignCitiesToControllingStates(simulationId, map);
   await ensureStateCapitals(simulationId, map);
   await seedMissingStateCities(simulationId, map);
+  await reconcileCityNationalities(simulationId, map);
 }
 
 async function syncSimulationCitiesInTransaction(simulationId) {

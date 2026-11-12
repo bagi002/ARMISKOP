@@ -30,6 +30,7 @@ function buildSimulationMapModel({ map, states, battles, mode, holdersOverride =
     labels: political.labels,
     hatchPairs,
     hatchPaths: hatchPairs.map((pair) => ({ id: pair.id, d: hatch.paths[pair.key], patternId: pair.id })),
+    owners,
     cellCountByOwner: owners.reduce((counts, owner) => counts.set(owner, (counts.get(owner) ?? 0) + 1), new Map())
   };
 }

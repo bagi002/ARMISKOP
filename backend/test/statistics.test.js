@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { all, createEconomySimulation, run, stateIdByName } from './economyTestHarness.js';
+import { all, createEconomySimulation, run, stateIdByName, setStateBudget } from './economyTestHarness.js';
 
 const { getSimulationStatisticsRecord } = await import('../src/services/simulationStatisticsService.js');
 const { executeSimulationNextTurn } = await import('../src/repositories/simulationTurnRepository.js');
@@ -43,7 +43,7 @@ test('statistika: samo zavrseni potezi, bez trenutnog poteza', async () => {
 
   let record = await getSimulationStatisticsRecord(simulationId);
   assert.deepEqual(record.turns, []);
-  assert.equal(record.categories.length, 6);
+  assert.equal(record.categories.length, 7);
   const [snapshotCount] = await all('SELECT COUNT(*) AS count FROM simulation_state_turn_stats WHERE simulation_id = ?;', [simulationId]);
   assert.equal(Number(snapshotCount.count), 0);
 
@@ -62,7 +62,7 @@ test('statistika: samo zavrseni potezi, bez trenutnog poteza', async () => {
   assert.ok(Math.abs(sever.series[0].income - (Number(budgetAfterFirst.starting_budget) - 500000)) < 1e-6);
   assert.ok(sever.series[1].income > 2 * 40000);
 
-  await run('UPDATE simulation_states SET starting_budget = 1 WHERE id = ?;', [severId]);
+  await setStateBudget(severId, 1);
   record = await getSimulationStatisticsRecord(simulationId);
   sever = record.states.find((state) => state.id === severId);
   assert.notEqual(sever.series.at(-1).budget, 1);

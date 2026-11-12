@@ -1,0 +1,72 @@
+import {
+  buildCityFactory,
+  investInCityFactory,
+  investInCityInfrastructure,
+  renameCityFactory,
+  renameSimulationCity,
+  setSimulationCityAsCapital
+} from '../api/simulationEconomyApi';
+import { buildCityUniversity, investInUniversity, updateUniversity } from '../api/simulationEducationApi';
+import { formatEur, formatXp } from '../utils/cityEconomyUi';
+import { LATEST_ITEM } from './useCityPageSelection';
+
+// Akcije stranice grada; nakon gradnje bira se novoizgradjeni objekat.
+function useCityActions({ simulationId, cityId, record, runAction, selection, payer }) {
+  const city = record?.city;
+  const paidBy = payer === 'confederation' && record?.confederationPayer ? ` Platila je ${record.confederationPayer.name}.` : '';
+  const factoryName = (factoryId) => city?.factories.find((factory) => factory.id === factoryId)?.name ?? 'Fabrika';
+
+  return {
+    renameCity: (name) => runAction('rename', () => renameSimulationCity(simulationId, cityId, name), `Grad je preimenovan u "${name}".`),
+    setCapital: () => runAction(
+      'capital',
+      () => setSimulationCityAsCapital(simulationId, cityId),
+      `${city.name} je novi glavni grad drzave ${city.stateName}.`
+    ),
+    investInfrastructure: (points, cost) => runAction(
+      'infrastructure',
+      () => investInCityInfrastructure(simulationId, cityId, points, payer),
+      `Infrastruktura je povecana za ${points} poena (${formatEur(cost)}).${paidBy}`
+    ),
+    buildFactory: async (name) => {
+      const isBuilt = await runAction(
+        'build',
+        () => buildCityFactory(simulationId, cityId, name, payer),
+        `Izgradjena je fabrika "${name}" (${formatEur(record.costs.factoryBuildCost)}).${paidBy}`
+      );
+      if (isBuilt) selection.selectFactory(LATEST_ITEM);
+      return isBuilt;
+    },
+    investInFactory: (factoryId, points, cost) => runAction(
+      `invest-${factoryId}`,
+      () => investInCityFactory(simulationId, cityId, factoryId, points, payer),
+      `${factoryName(factoryId)} je dobila ${formatXp(points)} (${formatEur(cost)}).${paidBy}`
+    ),
+    renameFactory: (factoryId, name) => runAction(
+      `rename-factory-${factoryId}`,
+      () => renameCityFactory(simulationId, cityId, factoryId, name),
+      `Fabrika "${factoryName(factoryId)}" je preimenovana u "${name}".`
+    ),
+    buildUniversity: async (name, profile) => {
+      const isBuilt = await runAction(
+        'build-university',
+        () => buildCityUniversity(simulationId, cityId, { name, profile }, payer),
+        `Izgradjen je univerzitet "${name}" (${formatEur(record.universityCosts.buildCost)}).${paidBy}`
+      );
+      if (isBuilt) selection.selectUniversity(LATEST_ITEM);
+      return isBuilt;
+    },
+    investInUniversity: (universityId, points, cost) => runAction(
+      `invest-university-${universityId}`,
+      () => investInUniversity(simulationId, cityId, universityId, points, payer),
+      `Univerzitet je dobio ${formatXp(points)} (${formatEur(cost)}).${paidBy}`
+    ),
+    updateUniversity: (universityId, changes, message) => runAction(
+      `update-university-${universityId}`,
+      () => updateUniversity(simulationId, cityId, universityId, changes),
+      message
+    )
+  };
+}
+
+export default useCityActions;

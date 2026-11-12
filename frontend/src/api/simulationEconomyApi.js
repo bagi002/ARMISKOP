@@ -1,4 +1,5 @@
 import { requestWarApi } from './simulationWarsApiClient';
+import { payerField } from './investmentPayer';
 
 async function fetchSimulationEconomy(simulationId) {
   return requestWarApi(`/simulations/${simulationId}/economy`, {
@@ -35,26 +36,26 @@ async function changeStateCapital(simulationId, stateId, cityId) {
   });
 }
 
-async function investInCityInfrastructure(simulationId, cityId, points) {
+async function investInCityInfrastructure(simulationId, cityId, points, payer) {
   return requestWarApi(`/simulations/${simulationId}/cities/${cityId}/infrastructure`, {
     method: 'POST',
-    body: { points },
+    body: { points, payer: payerField(payer) },
     fallbackMessage: 'Ulaganje u infrastrukturu nije uspelo.'
   });
 }
 
-async function buildCityFactory(simulationId, cityId, name) {
+async function buildCityFactory(simulationId, cityId, name, payer) {
   return requestWarApi(`/simulations/${simulationId}/cities/${cityId}/factories`, {
     method: 'POST',
-    body: { name },
+    body: { name, payer: payerField(payer) },
     fallbackMessage: 'Fabrika nije izgradjena.'
   });
 }
 
-async function investInCityFactory(simulationId, cityId, factoryId, points) {
+async function investInCityFactory(simulationId, cityId, factoryId, points, payer) {
   return requestWarApi(`/simulations/${simulationId}/cities/${cityId}/factories/${factoryId}/invest`, {
     method: 'POST',
-    body: { points },
+    body: { points, payer: payerField(payer) },
     fallbackMessage: 'Ulaganje u fabriku nije uspelo.'
   });
 }

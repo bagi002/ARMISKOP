@@ -4,6 +4,7 @@ import { parseJson } from '../models/simulationMapModel.js';
 import { returnAlliedTerritory } from './simulationAlliedTerritoryRepository.js';
 import { syncSimulationCities } from './simulationCitySeedRepository.js';
 import { finalizeMapWarChanges, transferMapTerritory } from './simulationMapMutationRepository.js';
+import { settleContactBattle } from './contactBattles/contactBattleEndRepository.js';
 
 async function applyTerritoryTransfer(gainingStateId, losingStateId, amount) {
   if (amount <= 0 || gainingStateId === null || losingStateId === null) {
@@ -43,7 +44,9 @@ async function releaseBattleEngagements(battleId, turnNumber, releaseReason = 'b
   );
 }
 
+// Bitka susreta (REQ-SW-354) ne mijenja teritoriju; prekinuta (rat, mir, povlacenje) zavrsava bez pobjednika.
 async function settleBattle(battleRow, { completionReason, simulation, allowTerritoryOverride = false }) {
+  if (battleRow.origin === 'contact') return settleContactBattle(battleRow, { completionReason, simulation });
   const frontPosition = allowTerritoryOverride ? Number(battleRow.front_position)
     : normalizeDefeatedFront(Number(battleRow.front_position), completionReason);
   const settlement = resolveTerritorySettlement(frontPosition);

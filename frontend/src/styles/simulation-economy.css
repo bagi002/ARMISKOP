@@ -129,18 +129,6 @@
 }
 
 /* Stranica drzave */
-.state-title-swatch {
-  width: 1.3rem;
-  height: 1.3rem;
-}
-
-.state-member-links {
-  display: flex;
-  align-items: center;
-  gap: 0.8rem;
-  flex-wrap: wrap;
-}
-
 .state-bulk-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

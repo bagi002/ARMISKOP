@@ -1,4 +1,6 @@
 import { formatPoints } from '../utils/simulationWarsUi';
+import { describeSymbol, resolveEngagementSymbolSpec } from '../utils/unitSymbolUi';
+import UnitSymbol from './units/UnitSymbol';
 
 const releaseLabels = {
   voluntary_withdrawal: 'Povucena iz borbe',
@@ -8,9 +10,11 @@ const releaseLabels = {
 
 function EngagementBlock({ engagement }) {
   const releaseLabel = releaseLabels[engagement.releaseReason] ?? 'Oslobodjena po zavrsetku bitke';
+  const symbolSpec = resolveEngagementSymbolSpec(engagement);
 
   return (
     <li className={`battle-engagement ${engagement.status === 'released' ? 'released' : ''}`}>
+      <UnitSymbol spec={symbolSpec} size="sm" title={describeSymbol(symbolSpec)} />
       <strong>{engagement.groupName}</strong>
       {engagement.isUnContingent ? <span className="battle-engagement-un-badge">UN kontingent</span> : null}
       <span className="battle-engagement-origin">
@@ -21,7 +25,7 @@ function EngagementBlock({ engagement }) {
   );
 }
 
-function BattleSidePanel({ title, tone, side, stateName, participants, battleStatus, onReinforce, onWithdraw, isBusy }) {
+function BattleSidePanel({ title, tone, side, stateName, participants, battleStatus, onWithdraw, isBusy }) {
   const activeEngagements = side.engagements.filter((engagement) => engagement.status === 'active');
   const releasedEngagements = side.engagements.filter((engagement) => engagement.status !== 'active');
 
@@ -35,11 +39,6 @@ function BattleSidePanel({ title, tone, side, stateName, participants, battleSta
         </div>
         {battleStatus === 'active' ? (
           <div className="battle-side-actions">
-            {onReinforce ? (
-              <button type="button" className="button secondary small" onClick={onReinforce} disabled={isBusy}>
-                Posalji pojacanje
-              </button>
-            ) : null}
             {onWithdraw && activeEngagements.length > 0 ? (
               <button type="button" className="button danger small" onClick={onWithdraw} disabled={isBusy}>
                 Povuci jedinice

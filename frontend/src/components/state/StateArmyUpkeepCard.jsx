@@ -1,0 +1,87 @@
+import { useState } from 'react';
+import { formatEur } from '../../utils/cityEconomyUi';
+import { formatRoundedNumber } from '../../utils/displayNumber';
+import { formatUpkeepRateLabel } from '../../utils/armyReadinessUi';
+import { resolveReadinessMix } from '../../utils/stateArmyUpkeepUi';
+import DashCard from './DashCard';
+
+const COLLAPSED_ROWS = 10;
+const BUCKETS = [
+  { key: 'active', label: 'Aktivno' },
+  { key: 'reserve', label: 'Rezerva' },
+  { key: 'formation', label: 'Rezervni sastav' },
+  { key: 'transit', label: 'U prelazu' }
+];
+
+// Koliko kosta odrzavanje naoruzanja po potezu: po spremnosti, kategoriji i tipu naoruzanja (REQ-SW-269).
+function StateArmyUpkeepCard({ upkeep }) {
+  const [category, setCategory] = useState('');
+  const [showAll, setShowAll] = useState(false);
+  if (!upkeep || upkeep.weapons.length === 0) {
+    return (
+      <DashCard title="Odrzavanje naoruzanja" className="state-upkeep-card">
+        <p className="muted-text">Drzava nema naoruzanja u vojskama.</p>
+      </DashCard>
+    );
+  }
+  const { summary, categories, weapons, armies } = upkeep;
+  const filtered = category ? weapons.filter((weapon) => weapon.category === category) : weapons;
+  const rows = showAll ? filtered : filtered.slice(0, COLLAPSED_ROWS);
+
+  return (
+    <DashCard title="Odrzavanje naoruzanja" meta={formatUpkeepRateLabel()} className="state-upkeep-card">
+      <div className="state-loan-tiles">
+        <div className="state-loan-tile is-debt"><span>Ukupno po potezu</span><strong>{formatEur(summary.perTurn)}</strong></div>
+        {BUCKETS.filter((bucket) => summary[bucket.key].quantity > 0).map((bucket) => (
+          <div key={bucket.key} className="state-loan-tile">
+            <span>{bucket.label} ({formatRoundedNumber(summary[bucket.key].quantity)} kom)</span>
+            <strong>{formatEur(summary[bucket.key].upkeep)}</strong>
+          </div>
+        ))}
+      </div>
+      <div className="state-economy-toggle state-upkeep-filter" role="group" aria-label="Filter po kategoriji">
+        <button type="button" className={category ? '' : 'active'} onClick={() => setCategory('')}>Sve</button>
+        {categories.map((entry) => (
+          <button key={entry.category} type="button" className={category === entry.category ? 'active' : ''} onClick={() => setCategory(entry.category)}>
+            {entry.categoryLabel} <b>{formatEur(entry.upkeep)}</b>
+          </button>
+        ))}
+      </div>
+      <div className="state-debt-table-wrap">
+        <table className="state-econ-table state-upkeep-table">
+          <thead>
+            <tr>
+              <th>Naoruzanje</th><th>Kategorija</th><th>Kolicina</th><th>Spremnost</th>
+              <th>Cena po komadu</th><th>Odrzavanje po komadu</th><th>Odrzavanje po potezu</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((weapon) => (
+              <tr key={`${weapon.category}-${weapon.name}`}>
+                <td><strong>{weapon.name}</strong></td>
+                <td>{weapon.categoryLabel}</td>
+                <td>{formatRoundedNumber(weapon.quantity)}</td>
+                <td><small>{resolveReadinessMix(weapon.readiness)}</small></td>
+                <td>{formatEur(weapon.unitPrice)}</td>
+                <td>{formatEur(weapon.upkeepPerUnit)}</td>
+                <td><strong>{formatEur(weapon.upkeep)}</strong></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {filtered.length > COLLAPSED_ROWS ? (
+        <button type="button" className="button ghost state-upkeep-more" onClick={() => setShowAll(!showAll)}>
+          {showAll ? 'Prikazi manje' : `Prikazi sve (${filtered.length})`}
+        </button>
+      ) : null}
+      {armies.length > 1 ? (
+        <p className="muted-text state-economy-note">
+          Po vojsci: {armies.map((army) => `${army.name} ${formatEur(army.upkeep)}`).join(' | ')}
+        </p>
+      ) : null}
+    </DashCard>
+  );
+}
+
+export default StateArmyUpkeepCard;

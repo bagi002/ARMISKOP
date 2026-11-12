@@ -1,0 +1,31 @@
+/* Manjak naoruzanja u jedinicama na pregledu vojske (REQ-SW-465). */
+.army-shortage-list { display: grid; margin: 0; padding: 0; list-style: none; }
+
+.army-shortage-list button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 6.5rem minmax(0, 1.4fr);
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  padding: 0.5rem 0.4rem;
+  border: 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 45%, transparent);
+  background: transparent;
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 0.86rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.army-shortage-list li:last-child button { border-bottom: 0; }
+.army-shortage-list button:hover { background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.army-shortage-name { display: grid; min-width: 0; }
+.army-shortage-name small { color: var(--text-secondary); }
+.army-shortage-missing b { color: var(--danger, #d9534f); }
+.army-shortage-cover { display: flex; flex-wrap: wrap; gap: 0.35rem; justify-content: flex-end; }
+.army-shortage-cover span { padding: 0.1rem 0.45rem; border-radius: 999px; font-size: 0.76rem; white-space: nowrap; }
+.army-shortage-cover .is-reserve { background: color-mix(in srgb, #6c8ebf 22%, transparent); }
+.army-shortage-cover .is-arriving { background: color-mix(in srgb, #d6a652 25%, transparent); }
+.army-shortage-cover .is-buy { background: color-mix(in srgb, var(--danger, #d9534f) 22%, transparent); }
+.army-shortage-cover .is-ok { background: color-mix(in srgb, var(--success, #4caf50) 22%, transparent); }

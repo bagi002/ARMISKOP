@@ -1,19 +1,26 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { fetchSimulationById } from '../api/simulationsApi';
 import SimulationMarketView from '../components/SimulationMarketView';
+import useMarketBuyer from '../hooks/useMarketBuyer';
 import useProcurementMarket from '../hooks/useProcurementMarket';
 
-// Vojni market ugovora (REQ-SW-160..164, REQ-SW-171): kupac i kartica se cuvaju u URL-u (?state=&tab=).
+// Vojni market ugovora (REQ-SW-160..164, REQ-SW-171, REQ-SW-256): kupac i kartica se cuvaju u URL-u (?state=&tab=).
 function SimulationMarketPage() {
   const { simulationId } = useParams();
   const [searchParams, setSearchParams] = useSearchParams();
-  const buyerStateId = searchParams.get('state') ?? '';
   const activeTab = searchParams.get('tab') ?? 'offers';
   const [simulation, setSimulation] = useState(null);
   const [simulationError, setSimulationError] = useState('');
   const [modal, setModal] = useState({ offer: null, negotiation: null });
-  const market = useProcurementMarket(simulationId, buyerStateId);
+  const selectBuyer = useCallback((value) => setSearchParams((previous) => {
+    const next = new URLSearchParams(previous);
+    next.set('state', value);
+    return next;
+  }, { replace: true }), [setSearchParams]);
+  const requestedState = searchParams.get('state') ?? '';
+  const market = useProcurementMarket(simulationId, requestedState === 'none' ? '' : requestedState);
+  const { buyers, buyerStateId, chooseBuyer } = useMarketBuyer(simulationId, requestedState, market.offersData?.buyers, selectBuyer);
 
   useEffect(() => {
     let isActive = true;
@@ -53,10 +60,11 @@ function SimulationMarketPage() {
       simulationId={simulationId}
       simulation={simulation}
       market={market}
+      buyers={buyers}
       buyerStateId={buyerStateId}
       activeTab={activeTab}
       modal={modal}
-      onBuyerChange={(stateId) => updateParams({ state: stateId })}
+      onBuyerChange={chooseBuyer}
       onTabChange={(tab) => updateParams({ tab })}
       onRequestOffer={(offer) => setModal({ offer, negotiation: null })}
       onOpenNegotiation={(negotiation) => setModal({ offer: null, negotiation })}

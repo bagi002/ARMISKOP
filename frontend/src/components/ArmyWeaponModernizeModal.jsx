@@ -135,7 +135,7 @@ function ArmyWeaponModernizeModal({
               Ukupna cena: <strong>{formatRoundedNumber(modernizationCost)}</strong>
             </p>
             <p>
-              {budgetOwner.isUn ? 'Budzet' : 'Budzet drzave'} ({budgetOwner.name}):{' '}
+              {budgetOwner.budgetLabel ?? 'Budzet'} ({budgetOwner.name}):{' '}
               <strong>{formatRoundedNumber(availableBudget)}</strong>
             </p>
             <p className={hasEnoughBudget ? 'form-message success' : 'form-message error'}>

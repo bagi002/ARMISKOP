@@ -9,7 +9,8 @@ const notFoundMessages = new Set([
 ]);
 
 function resolveStatusCode(message) {
-  if (message.includes('ne moze biti obrisana dok ima naoruzanje') || message.includes('vec postoji u simulaciji')) {
+  if (message.includes('ne moze biti obrisana dok ima naoruzanje') || message.includes('vec postoji u simulaciji')
+    || message.includes('preko formacijske tablice') || message.includes('nivoa ispod sebe')) {
     return 409;
   }
 

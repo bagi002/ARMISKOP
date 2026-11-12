@@ -6,7 +6,12 @@ import ArmyGroupTargetOptions from './ArmyGroupTargetOptions';
 import ArmyPurchaseDistribution from './ArmyPurchaseDistribution';
 
 // Raspored potpisanog ugovora u jedinicu ili holding (REQ-SW-205). Bez rasporeda predaja ide u Rezervu.
-function ArmyContractAllocation({ simulationId, contract, groups, defaultGroupId, variant = 'inline', laterLabel = 'Rasporedi kasnije', onDone, onLater }) {
+const DEFAULT_LEAD = 'Ugovor je potpisan. Izaberi gdje ide naoruzanje; bez izbora isporuka ide u Rezervu.';
+
+function ArmyContractAllocation({
+  simulationId, contract, groups, defaultGroupId, variant = 'inline', laterLabel = 'Rasporedi kasnije', onDone, onLater,
+  submitAllocation = null, lead = DEFAULT_LEAD, referenceLabel = null
+}) {
   const [groupId, setGroupId] = useState(defaultGroupId ? String(defaultGroupId) : '');
   const [isBusy, setIsBusy] = useState(false);
   const [error, setError] = useState('');
@@ -21,10 +26,8 @@ function ArmyContractAllocation({ simulationId, contract, groups, defaultGroupId
     setIsBusy(true);
     setError('');
     try {
-      const updated = await allocateContract(simulationId, contract.id, {
-        groupId: Number(group.id),
-        holdingDistribution: group.type === 'holding' ? distribution.payloadDistribution : undefined
-      });
+      const payload = { groupId: Number(group.id), holdingDistribution: group.type === 'holding' ? distribution.payloadDistribution : undefined };
+      const updated = submitAllocation ? await submitAllocation(payload) : await allocateContract(simulationId, contract.id, payload);
       onDone?.(updated);
     } catch (requestError) {
       setError(requestError.message);
@@ -36,9 +39,9 @@ function ArmyContractAllocation({ simulationId, contract, groups, defaultGroupId
   return (
     <section className={`army-contract-allocation is-${variant}`} aria-label="Raspored naoruzanja">
       <div className="army-contract-allocation-body">
-        <p className="army-contract-allocation-lead">Ugovor je potpisan. Izaberi gdje ide naoruzanje; bez izbora isporuka ide u Rezervu.</p>
+        <p className="army-contract-allocation-lead">{lead}</p>
         <dl className="army-contract-allocation-facts">
-          <div><dt>Ugovor</dt><dd>#{contract.id}</dd></div>
+          <div><dt>Ugovor</dt><dd>{referenceLabel ?? `#${contract.id}`}</dd></div>
           <div><dt>Model</dt><dd>{contract.productName}</dd></div>
           <div><dt>Tip</dt><dd>{categoryLabel(contract.category)}</dd></div>
           <div><dt>Kolicina</dt><dd>{formatInteger(contract.quantity)} kom</dd></div>

@@ -3,7 +3,7 @@ import { resolveExperimentMetric } from '../../companies/agent/policyExperimentP
 import { resolveReferenceProduct } from '../../companies/productCostPolicy.js';
 import { applyTechGain, resolveResearchGain } from '../../companies/technologyPolicy.js';
 import { findCompany, recordLedger, updateCompany } from '../../repositories/simulationCompanyRepository.js';
-import { insertLine, insertProject, updateLine } from '../../repositories/simulationCompanyAssetRepository.js';
+import { insertLine, insertProject, markLineSold } from '../../repositories/simulationCompanyAssetRepository.js';
 import { insertAnnouncement } from '../../repositories/simulationCompanyMarketRepository.js';
 import { insertExperiment, setEstimate } from '../../repositories/simulationCompanyMemoryRepository.js';
 import { updateParameter } from '../../repositories/simulationCompanyParameterRepository.js';
@@ -51,7 +51,7 @@ async function startDevelopment(context, company, option) {
 // Preusmeravanje (REQ-SW-188): linije iz kategorija u zetvi prodaju se pre placanja ulaska, najvise koliko treba.
 async function sellPivotLines(context, company, option) {
   for (const entry of option.salvageLines ?? []) {
-    await updateLine(entry.lineId, { state: 'sold' });
+    if (!(await markLineSold(entry.lineId))) continue;
     await recordLedger({ simulationId: context.simulationId, companyId: company.id, turn: context.timeline.turn, entryType: 'line_sale', amount: entry.salvage, referenceType: 'line', referenceId: entry.lineId, note: `Prodaja linije radi ulaska u ${option.category}` });
   }
 }
@@ -60,13 +60,15 @@ async function enterCategory(context, company, option) {
   const turn = context.timeline.turn;
   await sellPivotLines(context, company, option);
   await payFromCash(context, company.id, option.cost, 'development', `Ulazak u kategoriju ${option.category}`);
-  await insertProject({
+  const projectId = await insertProject({
     simulationId: context.simulationId, companyId: company.id, projectType: 'category', category: option.category,
     linePoints: resolveReferenceProduct(option.category).modulePoints * CAPACITY_RULES.entryModuleShare, cost: option.cost,
-    startTurn: turn, readyTurn: turn + option.turns, details: { entryLevel: option.entryLevel, sourceCategory: option.sourceCategory }
+    startTurn: turn, readyTurn: turn + option.turns,
+    details: { entryLevel: option.entryLevel, sourceCategory: option.sourceCategory, ...(option.tenderBidId ? { tenderBidId: option.tenderBidId } : {}) }
   });
   await updateCompany(company.id, { lastCategoryEntryTurn: turn });
   await insertAnnouncement({ simulationId: context.simulationId, companyId: company.id, category: option.category, kind: 'category', expectedTurn: turn + option.turns, createdTurn: turn });
+  return projectId;
 }
 
 async function allocateResearch(context, company, option) {

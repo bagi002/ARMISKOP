@@ -10,6 +10,7 @@ function normalizeNonNegativeInteger(value) {
 
 function normalizeArmyCategoryCounts(row) {
   return {
+    smallArmsCount: normalizeNonNegativeInteger(row.small_arms_count),
     armoredVehicleCount: normalizeNonNegativeInteger(row.armored_vehicle_count),
     artilleryCount: normalizeNonNegativeInteger(row.artillery_count),
     tankCount: normalizeNonNegativeInteger(row.tank_count),
@@ -38,6 +39,8 @@ function normalizeArmyRow(row) {
     stateName: row.state_name ?? '',
     name: row.name,
     points: normalizePoints(row.points),
+    personnel: normalizeNonNegativeInteger(row.personnel),
+    soldiers: normalizeNonNegativeInteger(row.soldiers),
     ...categoryCounts,
     totalWeaponCount: resolveTotalWeaponCount(categoryCounts),
     createdAt: row.created_at

@@ -97,8 +97,8 @@ test('REQ-SW-202 no new line expansion while one is still being built', () => {
 });
 
 test('REQ-SW-202 short backlog is not a bottleneck', () => {
-  const short = snapshot({ products: [product({ backlogTurns: 3, leadTimeTurns: 1 })] });
+  const short = snapshot({ products: [product({ backlogUnits: 30, canProduce: true, leadTimeTurns: 1 })] });
   assert.equal(byType(buildStrategicOptions(short, PARAMS, WEIGHTS), 'START_LINE_INVESTMENT').length, 0);
-  const long = snapshot({ products: [product({ backlogTurns: 3, leadTimeTurns: 4 })] });
+  const long = snapshot({ products: [product({ backlogUnits: 30, canProduce: true, leadTimeTurns: 4 })] });
   assert.equal(byType(buildStrategicOptions(long, PARAMS, WEIGHTS), 'START_LINE_INVESTMENT').length, 1);
 });

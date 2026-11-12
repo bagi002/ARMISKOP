@@ -1,5 +1,6 @@
 import { all, run } from '../config/database.js';
 import { findSimulationById } from './simulationRepository.js';
+import { attachImfLoansToResolution } from './simulationUnImfLoanApprovalRepository.js';
 import { finalizeUnResolution } from './simulationUnResolutionDecisionRepository.js';
 import { ensureResolutionCanBeSuperseded } from './simulationUnResolutionLifecycleRepository.js';
 import { insertUnResolutionRules } from './simulationUnResolutionRuleRepository.js';
@@ -105,6 +106,7 @@ async function createUnResolution(simulationId, payload) {
 
     await insertUnSupersessions(simulationId, resolutionId, payload.supersedesResolutionIds);
     await insertUnResolutionRules(simulationId, resolutionId, payload.rules);
+    await attachImfLoansToResolution(simulationId, resolutionId, payload.imfLoanIds ?? []);
 
     for (const [index, measure] of payload.measures.entries()) {
       await insertUnResolutionMeasure(simulationId, resolutionId, measure, measureStateNames[index]);

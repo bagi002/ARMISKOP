@@ -1,9 +1,11 @@
 import { ARMORED_VEHICLE_NAMES, TANK_NAMES } from './groundVehicleNames.js';
 import { AIR_DEFENSE_NAMES, ARTILLERY_NAMES } from './fireSupportNames.js';
 import { AIRCRAFT_NAMES, HELICOPTER_NAMES } from './aviationNames.js';
+import { SMALL_ARMS_NAMES } from './smallArmsNames.js';
 
 // Registar stvarnih oznaka naoruzanja: porodica pripada jednoj firmi, verzije slede stvarne pa pravilo stila.
 const REGISTRY = Object.freeze({
+  small_arms: SMALL_ARMS_NAMES,
   tanks: TANK_NAMES,
   armored_vehicles: ARMORED_VEHICLE_NAMES,
   artillery: ARTILLERY_NAMES,
@@ -21,11 +23,11 @@ const VERSION_SUFFIXES = Object.freeze({
 });
 const FAMILY_PATTERNS = Object.freeze({
   eastern: {
-    tanks: ['T-', 94, 2], armored_vehicles: ['BMP-', 5, 1], artillery: ['2S', 41, 2],
+    small_arms: ['AK-', 101, 1], tanks: ['T-', 94, 2], armored_vehicles: ['BMP-', 5, 1], artillery: ['2S', 41, 2],
     pvo: ['S-', 550, 50], helicopters: ['Mi-', 40, 2], aircraft: ['Su-', 59, 2]
   },
   western: {
-    tanks: ['M', 12, 2], armored_vehicles: ['M', 1330, 10], artillery: ['M', 1310, 10],
+    small_arms: ['M', 27, 2], tanks: ['M', 12, 2], armored_vehicles: ['M', 1330, 10], artillery: ['M', 1310, 10],
     pvo: ['MIM-', 130, 2], helicopters: ['AH-', 80, 2], aircraft: ['F-', 38, 2]
   }
 });

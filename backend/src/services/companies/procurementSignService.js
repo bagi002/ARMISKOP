@@ -12,7 +12,9 @@ import {
 import { findNegotiation, setNegotiationStatus } from '../../repositories/simulationProcurementNegotiationRepository.js';
 import { ensurePeaceArmsLimitAllowsPurchase } from '../../repositories/simulationPeaceObligationRepository.js';
 import { resolveUnPurchaseRestrictionForState } from '../../repositories/simulationUnPolicyReadRepository.js';
+import { recordStateExpense } from '../../repositories/simulationStateExpenseRepository.js';
 import { withTransaction } from '../../repositories/simulationWarWriteHelpers.js';
+import { STATE_EXPENSE } from '../../../../shared/economy/stateExpensePolicy.js';
 import { conflictError, notFoundError, validationError } from '../warErrors.js';
 import { parsePositiveInteger } from '../simulationWarValidation.js';
 import { loadIndustryContext } from './companyContextService.js';
@@ -21,6 +23,7 @@ import { creditBuyerPayment } from './contractFundsService.js';
 import { deliverContractBatch } from './contractDeliveryService.js';
 import { validateArmyTarget } from './procurementService.js';
 import { parseSignRequest } from './procurementValidation.js';
+import { ensureMilitaryBudget } from '../armyBudget/armyBudgetGuard.js';
 
 // Potpis tacne verzije ponude (REQ-SW-164): sve provere ponovo, naplata, rezervacija, nalozi i predaja sa stanja.
 // Uplata pri potpisu (avans i roba sa stanja) odmah je na racunu firme (REQ-SW-190).
@@ -44,13 +47,16 @@ async function ensurePurchaseAllowed(simulationId, stateId, category, quantity) 
   await ensurePeaceArmsLimitAllowsPurchase(simulationId, stateId, category, quantity + pending);
 }
 
-async function chargeBuyer(simulationId, stateId, amount) {
+// Uplata pri potpisu ide iz budzeta vojske koja prima opremu i mora ostaviti njene obaveze (REQ-SW-384).
+async function chargeBuyer(simulationId, stateId, amount, armyId = null) {
   if (amount <= 0) return;
+  const budgetOptions = await ensureMilitaryBudget({ stateId, armyId, category: STATE_EXPENSE.WEAPON_PROCUREMENT, amount });
   const result = await run(
     'UPDATE simulation_states SET starting_budget = starting_budget - ? WHERE simulation_id = ? AND id = ? AND starting_budget >= ?;',
     [amount, simulationId, stateId, amount]
   );
   if (Number(result.changes) !== 1) throw conflictError('Drzava nema dovoljno budzeta za uplatu pri potpisu.', 'insufficient_budget');
+  await recordStateExpense(stateId, STATE_EXPENSE.WEAPON_PROCUREMENT, amount, budgetOptions);
 }
 
 function resolveTarget(negotiation, request) {
@@ -73,7 +79,7 @@ async function persistContract({ simulationId, negotiation, variant, target, pro
     installments
   });
   const payNow = variant.payments[0]?.amount ?? 0;
-  await chargeBuyer(simulationId, negotiation.stateId, payNow);
+  await chargeBuyer(simulationId, negotiation.stateId, payNow, target.armyId);
   await creditBuyerPayment({ simulationId, contract: { id: contractId, companyId: negotiation.companyId }, amount: payNow, turn: timeline.turn, idempotencyKey: `sign:${negotiation.id}`, note: 'uplata pri potpisu' });
   return { contractId, batchIds };
 }
@@ -90,7 +96,7 @@ async function prepareBatches({ simulationId, negotiation, variant, batchIds, pr
   }
 }
 
-async function signContractOffer(simulationIdValue, negotiationIdValue, payload) {
+async function signContractOffer(simulationIdValue, negotiationIdValue, payload, options = {}) {
   const simulationId = parsePositiveInteger(simulationIdValue, 'ID simulacije');
   const negotiationId = parsePositiveInteger(negotiationIdValue, 'ID pregovora');
   const request = { ...parseSignRequest(payload), armyId: payload?.armyId ? Number(payload.armyId) : null, groupId: payload?.groupId ? Number(payload.groupId) : null, holdingDistribution: payload?.holdingDistribution ?? null };
@@ -100,9 +106,10 @@ async function signContractOffer(simulationIdValue, negotiationIdValue, payload)
   const existing = await findContractByNegotiation(negotiationId);
   if (existing) return findContract(simulationId, existing.id);
   if (negotiation.status !== 'offered') throw conflictError('Ponuda vise nije otvorena za potpis.', 'negotiation_closed');
+  if (negotiation.origin === 'tender' && !options.viaTender) throw conflictError('Ponuda je deo tendera; izaberi je na kartici Tenderi.', 'tender_offer');
   if (negotiation.offerVersion !== request.offerVersion) throw conflictError('Ponuda je u medjuvremenu promenjena; pregledaj novu verziju.', 'offer_version_changed');
 
-  const context = await loadIndustryContext(simulationId);
+  const context = await loadIndustryContext(simulationId, { negotiationHolds: true, excludeNegotiationId: negotiation.id });
   if (negotiation.expiresTurn < context.timeline.turn) throw conflictError('Ponuda je istekla; zatrazi novu.', 'offer_expired');
   const variant = negotiation.variants.find((entry) => entry.id === request.variantId);
   if (!variant) throw validationError('Izabrana varijanta ne postoji u ovoj ponudi.', 'variant_not_found');
@@ -114,7 +121,8 @@ async function signContractOffer(simulationIdValue, negotiationIdValue, payload)
   await validateArmyTarget(simulationId, { ...target, stateId: negotiation.stateId });
   target.allocationPending = !target.groupId;
   if (variant.batches.some((batch) => batch.fromStock) && product.freeStock < variant.batches.filter((batch) => batch.fromStock).reduce((sum, batch) => sum + batch.quantity, 0)) {
-    throw conflictError('Kompanija vise nema tu kolicinu na stanju; zatrazi novu ponudu.', 'offer_changed');
+    const reason = product.heldStock > 0 ? ' Deo zalihe je rezervisan u otvorenim pregovorima drugih drzava.' : '';
+    throw conflictError(`Kompanija vise nema tu kolicinu na stanju; zatrazi novu ponudu.${reason}`, 'offer_changed');
   }
   await ensurePurchaseAllowed(simulationId, negotiation.stateId, product.category, variant.quantity);
 
@@ -140,4 +148,4 @@ async function signContractOffer(simulationIdValue, negotiationIdValue, payload)
   return findContract(simulationId, contractId);
 }
 
-export { signContractOffer };
+export { chargeBuyer, ensurePurchaseAllowed, signContractOffer };

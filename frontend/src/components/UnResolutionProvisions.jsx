@@ -1,6 +1,7 @@
 import UnClauseEditor from './UnClauseEditor';
 import UnMeasureFields from './UnMeasureFields';
 import UnProvisionCard from './UnProvisionCard';
+import UnResolutionImfLoans from './UnResolutionImfLoans';
 import UnProvisionPalette from './UnProvisionPalette';
 import UnRuleTargetPicker from './UnRuleTargetPicker';
 import UnWarMandateFields from './UnWarMandateFields';
@@ -20,7 +21,7 @@ const ruleKindBadges = { restriction: 'Vazi odmah', limit: 'Obaveza', sanction: 
 const sanctionHint = 'Aktivira se dok clanica krsi bilo koju obavezu iz ove rezolucije koja se na nju odnosi.';
 
 // Odredbe jedne rezolucije (REQ-SW-203, REQ-SW-204): paleta za dodavanje i kartice dodatih odredbi.
-function UnResolutionProvisions({ draft, memberStates, mandateWarOptions, onDraftChange }) {
+function UnResolutionProvisions({ draft, memberStates, mandateWarOptions, imfLoanProposals = [], onDraftChange }) {
   const ruleCards = unClauseGroups.flatMap((clauseGroup) =>
     draft.clauses[clauseGroup.kind].enabled.map((ruleType) => ({ kind: clauseGroup.kind, ruleType }))
   );
@@ -28,6 +29,7 @@ function UnResolutionProvisions({ draft, memberStates, mandateWarOptions, onDraf
   return (
     <div className="un-provisions">
       <UnProvisionPalette draft={draft} mandateWarOptions={mandateWarOptions} onDraftChange={onDraftChange} />
+      <UnResolutionImfLoans draft={draft} proposals={imfLoanProposals} onDraftChange={onDraftChange} />
 
       {countDraftProvisions(draft) === 0 ? (
         <div className="un-empty-state">

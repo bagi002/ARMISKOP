@@ -40,7 +40,8 @@ async function listBatches(contractIds) {
     id: Number(row.id), contractId: Number(row.contract_id), seq: Number(row.seq), dueTurn: Number(row.due_turn), quantity: Number(row.quantity),
     unitPrice: Number(row.unit_price), pricing: parseJson(row.pricing_json, {}), fromStock: Number(row.from_stock) === 1, status: row.status,
     readyQuantity: Number(row.ready_quantity), deliveredTurn: row.delivered_turn === null ? null : Number(row.delivered_turn),
-    lateTurns: Number(row.late_turns), penaltyPaid: Number(row.penalty_paid), value: Number(row.quantity) * Number(row.unit_price)
+    lateTurns: Number(row.late_turns), penaltyPaid: Number(row.penalty_paid), value: Number(row.quantity) * Number(row.unit_price),
+    buyerDelayTurns: Number(row.buyer_delay_turns ?? 0)
   }));
 }
 
@@ -118,7 +119,7 @@ async function setContractStatus(contractId, status, unpaidSinceTurn = undefined
 }
 
 async function updateBatch(batchId, fields) {
-  const map = { status: 'status', readyQuantity: 'ready_quantity', deliveredTurn: 'delivered_turn', lateTurns: 'late_turns', penaltyPaid: 'penalty_paid', dueTurn: 'due_turn' };
+  const map = { status: 'status', readyQuantity: 'ready_quantity', deliveredTurn: 'delivered_turn', lateTurns: 'late_turns', penaltyPaid: 'penalty_paid', dueTurn: 'due_turn', buyerDelayTurns: 'buyer_delay_turns' };
   const entries = Object.entries(fields).filter(([key]) => map[key]);
   if (entries.length === 0) return;
   await run(`UPDATE simulation_procurement_batches SET ${entries.map(([key]) => `${map[key]} = ?`).join(', ')} WHERE id = ?;`, [...entries.map(([, value]) => value), batchId]);

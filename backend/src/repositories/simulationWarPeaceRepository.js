@@ -14,6 +14,7 @@ import {
 } from './simulationWarPeaceWriteHelpers.js';
 import { loadActiveWarContext, withTransaction } from './simulationWarWriteHelpers.js';
 import { settleOccupationZones } from './simulationWarPeaceZoneRepository.js';
+import { recordPeaceSigned } from './diplomacy/diplomacyWarHooks.js';
 
 function resolveExitingParticipants(payload, activeParticipantRows) {
   if (payload.scope === 'comprehensive') {
@@ -65,57 +66,61 @@ function resolveWarEnding(payload, activeParticipantRows, exitingParticipantIds)
   return payload.scope === 'comprehensive' || warCompletionReason !== null;
 }
 
-async function createPeaceAgreement(simulationId, warId, payload) {
-  return withTransaction(async () => {
-    const { simulation, warRow } = await loadActiveWarContext(simulationId, warId, payload.expectedVersion);
-    const participantRows = await listWarParticipantRows(warId);
-    const activeParticipantRows = participantRows.filter((participant) => participant.status === 'active');
-    const participantRowById = new Map(participantRows.map((participant) => [Number(participant.id), participant]));
-    const exitingParticipantIds = resolveExitingParticipants(payload, activeParticipantRows);
+// Bez sopstvene transakcije (npr. izvrsilac odluke premijera, REQ-SW-421).
+async function insertPeaceAgreementRecord(simulationId, warId, payload) {
+  const { simulation, warRow } = await loadActiveWarContext(simulationId, warId, payload.expectedVersion);
+  const participantRows = await listWarParticipantRows(warId);
+  const activeParticipantRows = participantRows.filter((participant) => participant.status === 'active');
+  const participantRowById = new Map(participantRows.map((participant) => [Number(participant.id), participant]));
+  const exitingParticipantIds = resolveExitingParticipants(payload, activeParticipantRows);
 
-    if (payload.scope !== 'ceasefire' && exitingParticipantIds.length === 0) {
-      throw validationError('Sporazum mora imati najmanje jednog ucesnika koji izlazi iz rata.', 'peace_without_exits');
-    }
+  if (payload.scope !== 'ceasefire' && exitingParticipantIds.length === 0) {
+    throw validationError('Sporazum mora imati najmanje jednog ucesnika koji izlazi iz rata.', 'peace_without_exits');
+  }
 
-    ensureSignatoriesCoverBothSides(payload.signatoryParticipantIds, participantRowById);
+  ensureSignatoriesCoverBothSides(payload.signatoryParticipantIds, participantRowById);
 
-    const endsWar = resolveWarEnding(payload, activeParticipantRows, exitingParticipantIds);
-    const agreementId = await insertPeaceAgreement(simulationId, warId, payload, simulation, endsWar);
+  const endsWar = resolveWarEnding(payload, activeParticipantRows, exitingParticipantIds);
+  const agreementId = await insertPeaceAgreement(simulationId, warId, payload, simulation, endsWar);
 
-    await insertPeaceParties(simulationId, agreementId, participantRowById, [
-      ...payload.signatoryParticipantIds.map((participantId) => ({ participantId, role: 'signatory' })),
-      ...exitingParticipantIds.map((participantId) => ({ participantId, role: 'exit' }))
-    ]);
-    if (payload.scope !== 'ceasefire') {
-      await releaseParticipantEngagements(warId, exitingParticipantIds, simulation.turnNumber);
-      await markParticipantsExited(exitingParticipantIds, agreementId, simulation, 'peace_agreement');
-      await settleBattlesAffectedByExits(warId, exitingParticipantIds, simulation);
-    }
+  await insertPeaceParties(simulationId, agreementId, participantRowById, [
+    ...payload.signatoryParticipantIds.map((participantId) => ({ participantId, role: 'signatory' })),
+    ...exitingParticipantIds.map((participantId) => ({ participantId, role: 'exit' }))
+  ]);
+  if (payload.scope !== 'ceasefire') {
+    await releaseParticipantEngagements(warId, exitingParticipantIds, simulation.turnNumber);
+    await markParticipantsExited(exitingParticipantIds, agreementId, simulation, 'peace_agreement');
+    await settleBattlesAffectedByExits(warId, exitingParticipantIds, simulation);
+    await recordPeaceSigned(simulationId, agreementId, exitingParticipantIds.map((id) => participantRowById.get(id)), activeParticipantRows);
+  }
 
-    if (endsWar) {
-      await completeWar(warId, { completionReason: 'peace', simulation, exitReason: 'war_completed', finalizeMap: false });
-    }
+  if (endsWar) {
+    await completeWar(warId, { completionReason: 'peace', simulation, exitReason: 'war_completed', finalizeMap: false });
+  }
 
-    const clauseContext = {
-      simulationId,
-      warId,
-      agreementId,
-      simulation,
-      participantRows,
-      participantRowById,
-      signatoryIds: new Set(payload.signatoryParticipantIds)
-    };
-    await settleOccupationZones(clauseContext, {
-      principle: payload.territorialPrinciple,
-      decisions: payload.occupationDecisions
-    });
-    await applyPeaceClauses(clauseContext, payload.clauses);
-    await finalizeMapWarChanges(simulationId);
-
-    if (!endsWar) await run('UPDATE simulation_wars SET version = version + 1 WHERE id = ?;', [warId]);
-
-    return { agreementId, warId: Number(warRow.id), endedWar: endsWar };
+  const clauseContext = {
+    simulationId,
+    warId,
+    agreementId,
+    simulation,
+    participantRows,
+    participantRowById,
+    signatoryIds: new Set(payload.signatoryParticipantIds)
+  };
+  await settleOccupationZones(clauseContext, {
+    principle: payload.territorialPrinciple,
+    decisions: payload.occupationDecisions
   });
+  await applyPeaceClauses(clauseContext, payload.clauses);
+  await finalizeMapWarChanges(simulationId);
+
+  if (!endsWar) await run('UPDATE simulation_wars SET version = version + 1 WHERE id = ?;', [warId]);
+
+  return { agreementId, warId: Number(warRow.id), endedWar: endsWar };
 }
 
-export { createPeaceAgreement };
+async function createPeaceAgreement(simulationId, warId, payload) {
+  return withTransaction(() => insertPeaceAgreementRecord(simulationId, warId, payload));
+}
+
+export { createPeaceAgreement, insertPeaceAgreementRecord };

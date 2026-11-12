@@ -87,9 +87,9 @@ async function deliverToArmy(simulationId, contract, product, parts, { useManual
     const signature = buildStackSignature(product, part.stats, baseStats, part.producedDate);
 
     if (target.groupType === 'holding') {
-      await distributeWeaponStackAcrossUnits(simulationId, target.armyId, units, signature, part.quantity, manualChunks ? manualChunks[index] : null);
+      await distributeWeaponStackAcrossUnits(simulationId, target.armyId, units, signature, part.quantity, manualChunks ? manualChunks[index] : null, { capacity: 'overflow' });
     } else {
-      await upsertWeaponStackInGroup(simulationId, target.armyId, target.groupId, signature, part.quantity);
+      await upsertWeaponStackInGroup(simulationId, target.armyId, target.groupId, signature, part.quantity, { capacity: 'overflow' });
     }
   }
 

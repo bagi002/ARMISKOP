@@ -1,4 +1,9 @@
 import { all, run } from '../config/database.js';
+import { STATE_EXPENSE } from '../../../shared/economy/stateExpensePolicy.js';
+import { recordStateExpense } from './simulationStateExpenseRepository.js';
+import { STATE_INCOME } from '../../../shared/economy/stateIncomePolicy.js';
+import { recordStateIncome } from './simulationStateIncomeLedgerRepository.js';
+import { recordCreditDefault, recordCreditRepaid } from './diplomacy/diplomacyEventHooks.js';
 
 const CREDIT_COMPLETION_EPSILON = 0.000001;
 
@@ -42,6 +47,9 @@ async function applyCreditInstallmentRepayments(simulationId) {
       continue;
     }
 
+    const [borrower] = await all('SELECT starting_budget FROM simulation_states WHERE id = ?;', [transferRow.to_state_id]);
+    if (Number(borrower?.starting_budget ?? 0) < dueAmount) await recordCreditDefault(simulationId, transferRow);
+
     await run(
       `
         UPDATE simulation_states
@@ -59,6 +67,8 @@ async function applyCreditInstallmentRepayments(simulationId) {
       `,
       [dueAmount, simulationId, transferRow.from_state_id]
     );
+    await recordStateExpense(transferRow.to_state_id, STATE_EXPENSE.STATE_CREDIT_REPAYMENT, dueAmount);
+    await recordStateIncome(transferRow.from_state_id, STATE_INCOME.STATE_CREDIT_REPAYMENT, dueAmount);
 
     const nextPaidInstallments = Number(transferRow.paid_installments ?? 0) + 1;
     const nextRemainingAmount = Math.max(0, Number(transferRow.remaining_amount ?? 0) - dueAmount);
@@ -76,6 +86,7 @@ async function applyCreditInstallmentRepayments(simulationId) {
       `,
       [isCompleted ? 0 : nextRemainingAmount, nextPaidInstallments, isCompleted ? 'completed' : 'active', simulationId, transferRow.id]
     );
+    if (isCompleted) await recordCreditRepaid(simulationId, transferRow);
   }
 }
 

@@ -1,5 +1,6 @@
 import { ensureSimulationArmyWeaponStackSchema } from './armyWeaponStackSchema.js';
 import { repairDuplicateArmyWeaponStacks } from './armyWeaponStackRepair.js';
+import { ensureArmyGroupFormationColumns } from './armyGroupFormationSchema.js';
 import { ensureWeaponModernizationPresetSchema } from './weaponModernizationPresetSchema.js';
 
 async function ensureSimulationArmySchema(run, all) {
@@ -131,6 +132,7 @@ async function ensureSimulationArmyGroupSchema(run, all) {
       ADD COLUMN is_default INTEGER NOT NULL DEFAULT 0;
     `);
   }
+  await ensureArmyGroupFormationColumns(run, groupColumns);
 
   if (!hasPoints) {
     await run(`

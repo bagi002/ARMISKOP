@@ -1,0 +1,121 @@
+/* Tabela sa izborom reda i "?" popover sa pravilima */
+.selectable-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.selectable-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+
+.selectable-table th {
+  padding: 0.5rem 0.7rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.selectable-table td {
+  padding: 0.55rem 0.7rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
+  vertical-align: middle;
+}
+
+.selectable-table .numeric { text-align: right; white-space: nowrap; }
+
+.selectable-table tbody tr {
+  cursor: pointer;
+  box-shadow: inset 3px 0 0 transparent;
+  transition: background-color 0.12s ease;
+}
+
+.selectable-table tbody tr:last-child td { border-bottom: none; }
+.selectable-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 7%, transparent); }
+
+.selectable-table tbody tr.selected {
+  background: color-mix(in srgb, var(--accent) 15%, transparent);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+.selectable-table tbody tr:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.selectable-table tbody tr.warn td:first-child { color: #d2ad5a; }
+.selectable-table tbody tr.bad td:first-child { color: var(--danger); }
+
+.universities-world-table tbody tr { cursor: default; }
+.universities-world-table a { color: var(--text-primary); }
+.universities-world-table a:hover { color: var(--accent); }
+
+.table-sort-button {
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+}
+
+.table-sort-button.active,
+.table-sort-button:hover { color: var(--text-primary); }
+.table-sort-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.state-color-swatch { flex: none; width: 0.7rem; height: 0.7rem; border-radius: 3px; }
+
+.universities-world-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 1rem;
+}
+
+.universities-world-filters label { display: grid; gap: 0.25rem; font-size: 0.8rem; }
+
+.rules-popover { position: relative; }
+
+.rules-popover > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.35rem 0.65rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  cursor: pointer;
+  list-style: none;
+}
+
+.rules-popover > summary::-webkit-details-marker { display: none; }
+.rules-popover > summary:hover,
+.rules-popover[open] > summary { border-color: var(--accent); color: var(--text-primary); }
+.rules-popover > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.rules-popover-body {
+  position: absolute;
+  top: calc(100% + 0.4rem);
+  right: 0;
+  z-index: 20;
+  width: min(440px, 80vw);
+  padding: 0.8rem 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-secondary);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  font-size: 0.82rem;
+}
+
+.rules-popover-body ul { display: grid; gap: 0.35rem; margin: 0; padding-left: 1.1rem; }
+.rules-popover-body li { color: var(--text-secondary); }

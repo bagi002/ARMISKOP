@@ -1,8 +1,24 @@
 import { formatRoundedNumber } from '../utils/displayNumber';
 import { formatArmyGroupName } from '../utils/armyGroupNameUi';
+import { UNIT_TYPES } from '../../../shared/weapons/unitFormationPolicy.js';
 
-function ArmyGroupConvertUnitsEditor({ units, stacks, distributionSummary, isSaving, onUnitNameChange, onQuantityChange, onAddUnit, onRemoveUnit, onEvenDistribution }) {
-  const mustKeepOneUnit = stacks.length > 0 && units.length <= 1;
+function ArmyGroupConvertUnitsEditor({
+  units,
+  stacks,
+  distributionSummary,
+  nameSuggestions = [],
+  sourcePersonnel,
+  personnelSum,
+  isSaving,
+  onUnitFieldChange,
+  onQuantityChange,
+  onAddUnit,
+  onRemoveUnit,
+  onEvenDistribution,
+  onCapacityDistribution
+}) {
+  const mustKeepOneUnit = (stacks.length > 0 || sourcePersonnel > 0) && units.length <= 1;
+  const hasPersonnel = sourcePersonnel > 0;
 
   return (
     <div className="army-conversion-editor">
@@ -10,8 +26,13 @@ function ArmyGroupConvertUnitsEditor({ units, stacks, distributionSummary, isSav
         <button type="button" className="button ghost" onClick={onAddUnit} disabled={isSaving}>
           Dodaj jedinicu
         </button>
-        <button type="button" className="button ghost" onClick={onEvenDistribution} disabled={isSaving || units.length === 0}>
+        <button type="button" className="button ghost" onClick={onEvenDistribution} disabled={isSaving || units.length === 0}
+          title="Ljudi na jednake dijelove, pa naoruzanje do tablice svake jedinice">
           Ravnomerno rasporedi
+        </button>
+        <button type="button" className="button ghost" onClick={onCapacityDistribution} disabled={isSaving || units.length === 0}
+          title="Zadrzi upisane ljude i tipove; naoruzanje rasporedi do tablice">
+          Rasporedi po tablici
         </button>
       </div>
 
@@ -19,16 +40,30 @@ function ArmyGroupConvertUnitsEditor({ units, stacks, distributionSummary, isSav
         {units.map((unit, unitIndex) => (
           <div className="army-conversion-unit" key={`conversion-unit-${unitIndex}`}>
             <label>
-              Naziv nove jedinice #{unitIndex + 1}
+              Naziv nove jedinice #{unitIndex + 1} (prazno = po sablonu)
               <input
                 type="text"
                 className="army-group-name-input"
                 value={unit.name}
-                onChange={(event) => onUnitNameChange(unitIndex, event.target.value)}
-                placeholder="Npr. 1. bataljon"
+                onChange={(event) => onUnitFieldChange(unitIndex, 'name', event.target.value)}
+                placeholder={nameSuggestions[unitIndex] || 'Naziv po sablonu'}
                 disabled={isSaving}
               />
             </label>
+            {hasPersonnel ? (
+              <>
+                <label>
+                  Tip
+                  <select value={unit.unitType} onChange={(event) => onUnitFieldChange(unitIndex, 'unitType', event.target.value)} disabled={isSaving}>
+                    {UNIT_TYPES.map((type) => <option key={type.key} value={type.key}>{type.label}</option>)}
+                  </select>
+                </label>
+                <label>
+                  Ljudi
+                  <input type="number" min={0} step={1} value={unit.personnel} onChange={(event) => onUnitFieldChange(unitIndex, 'personnel', event.target.value)} disabled={isSaving} />
+                </label>
+              </>
+            ) : null}
             <button
               type="button"
               className="button secondary"
@@ -42,6 +77,12 @@ function ArmyGroupConvertUnitsEditor({ units, stacks, distributionSummary, isSav
         ))}
       </div>
 
+      {hasPersonnel ? (
+        <p className={personnelSum === sourcePersonnel ? 'form-message success' : 'form-message error'}>
+          Rasporedjeno ljudi: {formatRoundedNumber(personnelSum)} / {formatRoundedNumber(sourcePersonnel)}
+        </p>
+      ) : null}
+
       {stacks.length > 0 ? (
         <div className="army-conversion-table-wrap">
           <table className="army-conversion-table">
@@ -51,10 +92,10 @@ function ArmyGroupConvertUnitsEditor({ units, stacks, distributionSummary, isSav
                 <th className="is-numeric">Ukupno</th>
                 {units.map((unit, unitIndex) => (
                   <th key={`conversion-head-${unitIndex}`} className="is-numeric">
-                    {formatArmyGroupName(unit.name?.trim() || `Jedinica #${unitIndex + 1}`, 'unit')}
+                    {formatArmyGroupName(unit.name?.trim() || nameSuggestions[unitIndex] || `Jedinica #${unitIndex + 1}`, 'unit')}
                   </th>
                 ))}
-                <th className="is-numeric">Nerasporedjeno</th>
+                <th className="is-numeric" title="Ono sto ne stane u tablicu novih jedinica ide u Rezervu vojske">U Rezervu</th>
               </tr>
             </thead>
             <tbody>
@@ -81,7 +122,7 @@ function ArmyGroupConvertUnitsEditor({ units, stacks, distributionSummary, isSav
                         />
                       </td>
                     ))}
-                    <td className={remainingQuantity === 0 ? 'is-numeric form-message success' : 'is-numeric form-message error'}>
+                    <td className={remainingQuantity < 0 ? 'is-numeric form-message error' : remainingQuantity > 0 ? 'is-numeric army-conversion-reserve' : 'is-numeric form-message success'}>
                       {formatRoundedNumber(remainingQuantity)}
                     </td>
                   </tr>

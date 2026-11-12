@@ -20,7 +20,7 @@ async function listActiveMapBattleRows(simulationId) {
     `
       SELECT id, war_id, name, attacker_state_id, defender_state_id, attacker_territorial_state_name,
         defender_territorial_state_name, target_territory, backline_territory, front_position,
-        map_anchor_x, map_anchor_y, map_width_factor, map_target_cells, map_backline_cells
+        map_anchor_x, map_anchor_y, map_width_factor, map_target_cells, map_backline_cells, origin, map_center_cell
       FROM simulation_battles
       WHERE simulation_id = ? AND status = 'active'
       ORDER BY id ASC;
@@ -57,7 +57,9 @@ function mapBattleRow(row) {
     anchor: row.map_anchor_x === null ? null : { x: Number(row.map_anchor_x), y: Number(row.map_anchor_y) },
     widthFactor: row.map_width_factor === null ? null : Number(row.map_width_factor),
     targetCells: parseJson(row.map_target_cells, []),
-    backlineCells: parseJson(row.map_backline_cells, [])
+    backlineCells: parseJson(row.map_backline_cells, []),
+    isContact: row.origin === 'contact',
+    centerCell: row.map_center_cell === null || row.map_center_cell === undefined ? null : Number(row.map_center_cell)
   };
 }
 

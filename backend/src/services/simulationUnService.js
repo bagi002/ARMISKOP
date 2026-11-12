@@ -1,5 +1,5 @@
 import { createUnArmy, createUnBudgetTransfer } from '../repositories/simulationUnBudgetRepository.js';
-import { createUnImfLoan } from '../repositories/simulationUnImfLoanRepository.js';
+import { proposeUnImfLoan, withdrawUnImfLoan } from '../repositories/simulationUnImfLoanRepository.js';
 import {
   closeUnMembershipRequestVoting,
   createUnMembershipRequest,
@@ -89,10 +89,11 @@ async function createUnArmyRecord(simulationIdValue, payload) {
   return createUnArmy(simulationId, { name });
 }
 
+// Predlog MMF kredita: bilo koja drzava predlaze kredit bilo kojoj drzavi; odobrava ga rezolucija (REQ-SW-257).
 async function createUnImfLoanRecord(simulationIdValue, payload) {
   const simulationId = parsePositiveInteger(simulationIdValue, 'ID simulacije');
-  const toStateId = parsePositiveInteger(payload?.toStateId, 'ID ciljne clanice');
-  const resolutionId = parsePositiveInteger(payload?.resolutionId, 'ID UN rezolucije');
+  const proposerStateId = parsePositiveInteger(payload?.proposerStateId, 'ID drzave predlagaca');
+  const toStateId = parsePositiveInteger(payload?.toStateId, 'ID drzave korisnika');
   const principalAmount = Number(payload?.principalAmount);
   const interestPercent = Number(payload?.interestPercent);
   const installmentCount = parsePositiveInteger(payload?.installmentCount, 'Broj rata');
@@ -105,13 +106,14 @@ async function createUnImfLoanRecord(simulationIdValue, payload) {
     throw new Error('Kamatna stopa MMF kredita mora biti broj veci ili jednak 0.');
   }
 
-  return createUnImfLoan(simulationId, {
-    toStateId,
-    resolutionId,
-    principalAmount,
-    interestPercent,
-    installmentCount
-  });
+  return proposeUnImfLoan(simulationId, { proposerStateId, toStateId, principalAmount, interestPercent, installmentCount });
+}
+
+async function withdrawUnImfLoanRecord(simulationIdValue, loanIdValue, payload) {
+  const simulationId = parsePositiveInteger(simulationIdValue, 'ID simulacije');
+  const loanId = parsePositiveInteger(loanIdValue, 'ID MMF kredita');
+  const proposerStateId = parsePositiveInteger(payload?.proposerStateId, 'ID drzave predlagaca');
+  return withdrawUnImfLoan(simulationId, loanId, proposerStateId);
 }
 
 export {
@@ -124,5 +126,6 @@ export {
   createUnResolutionRecord,
   endUnMembershipRecord,
   voteUnMembershipRequestRecord,
-  voteUnResolutionRecord
+  voteUnResolutionRecord,
+  withdrawUnImfLoanRecord
 };

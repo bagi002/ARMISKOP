@@ -2,8 +2,9 @@ import { TECH } from './companyConstants.js';
 
 // Tehnoloski nivo T po kategoriji sa opadajucim prinosom (plan 5.4) i matrica susednosti kategorija (plan 6.8).
 const ADJACENCY = Object.freeze({
-  armored_vehicles: { artillery: [0.7, 0.6], tanks: [0.5, 0.8] },
-  artillery: { armored_vehicles: [0.7, 0.6], tanks: [0.7, 0.6], pvo: [0.7, 0.6] },
+  small_arms: { armored_vehicles: [0.8, 0.5], artillery: [0.8, 0.5] },
+  armored_vehicles: { artillery: [0.7, 0.6], tanks: [0.5, 0.8], small_arms: [0.6, 0.7] },
+  artillery: { armored_vehicles: [0.7, 0.6], tanks: [0.7, 0.6], pvo: [0.7, 0.6], small_arms: [0.6, 0.7] },
   tanks: { armored_vehicles: [0.5, 0.8], artillery: [0.7, 0.6] },
   pvo: { artillery: [0.7, 0.6], helicopters: [0.8, 0.5], aircraft: [0.8, 0.5] },
   helicopters: { pvo: [0.8, 0.5], aircraft: [0.6, 0.7] },
@@ -37,9 +38,21 @@ function resolveAdjacency(fromCategory, toCategory) {
   return { costMultiplier, levelShare, isAdjacent: levelShare > 0 };
 }
 
+// Raniji proizvodjac kategorije pamti deo najviseg nivoa i jeftinije se vraca (REQ-SW-291).
+const REENTRY = Object.freeze({ peakShare: 0.8, costMultiplier: 0.8 });
+
+function resolveReentry(competencies, targetCategory) {
+  const own = competencies.find((competency) => competency.category === targetCategory);
+  const peak = Number(own?.peakLevel ?? 0);
+  if (!own || peak <= 0) return null;
+  return { level: Math.max(Number(own.techLevel || 0), REENTRY.peakShare * peak), costMultiplier: REENTRY.costMultiplier, sourceCategory: targetCategory };
+}
+
 // Najbolji izvor znanja za ulazak: max(0,25; udeo * T izvora) i najmanji mnozilac troska.
 function resolveCategoryEntry(competencies, targetCategory) {
   let best = { level: TECH.entryFloor, costMultiplier: 1, sourceCategory: null };
+  const reentry = resolveReentry(competencies, targetCategory);
+  if (reentry && reentry.level >= best.level) best = reentry;
 
   for (const competency of competencies) {
     if (competency.category === targetCategory || Number(competency.techLevel) <= 0) continue;

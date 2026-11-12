@@ -1,0 +1,109 @@
+import { all } from '../../config/database.js';
+import { isBaseBound, resolveFormationSpeed, resolveUnitSpeed } from '../../../../shared/movement/index.js';
+import { ARMY_ZONE, resolveGroupZone, resolveGroupZones } from '../../../../shared/weapons/armyReserveGroups.js';
+import {
+  WEAPON_CATEGORY_ORDER, resolveArmedSoldiers, resolveStaffingFill, resolveUnitCapacity
+} from '../../../../shared/weapons/unitFormationPolicy.js';
+import { resolveGroupSymbolFields } from '../../models/armyGroupSymbolModel.js';
+import { loadMovementRelations } from '../../repositories/movement/movementRelationsRepository.js';
+import { ensureUnitPositions, listMovementGroupRows, parseOrder } from '../../repositories/movement/unitPositionRepository.js';
+
+// Jedinice za mapu (REQ-SW-351): sve grupe van zone Rezerve sa poljima NATO oznake, ljudima, vojnicima,
+// popunjenoscu, celijom (jedinice), naredjenjem sa putanjom i brzinom. viewer je priprema za maglu rata:
+// za sada svi vide sve jedinice.
+async function listGroupCategoryCounts(simulationId) {
+  const rows = await all(
+    'SELECT group_id, category, SUM(quantity) AS quantity FROM simulation_army_weapon_stacks WHERE simulation_id = ? GROUP BY group_id, category;',
+    [simulationId]
+  );
+  const countsByGroup = new Map();
+  rows.forEach((row) => {
+    const key = Number(row.group_id);
+    if (!countsByGroup.has(key)) countsByGroup.set(key, {});
+    countsByGroup.get(key)[row.category] = Number(row.quantity) || 0;
+  });
+  return countsByGroup;
+}
+
+function unitStaffing(row, counts) {
+  const capacity = resolveUnitCapacity(row.unit_type, row.personnel, counts.small_arms ?? 0);
+  const capacityRows = capacity ? WEAPON_CATEGORY_ORDER.map((category) => ({ current: counts[category] ?? 0, maximum: capacity[category] })) : [];
+  return { capacityRows, soldiers: resolveArmedSoldiers(row.personnel, counts.small_arms ?? 0) };
+}
+
+async function listEngagedBattles(simulationId) {
+  const rows = await all("SELECT group_id, battle_id FROM simulation_battle_engagements WHERE simulation_id = ? AND status = 'active';", [simulationId]);
+  return new Map(rows.map((row) => [Number(row.group_id), Number(row.battle_id)]));
+}
+
+function resolveSpeeds(unitRows) {
+  const typesByFormation = new Map();
+  unitRows.forEach((row) => {
+    const formationId = parseOrder(row.map_order)?.formationId;
+    if (formationId === null || formationId === undefined) return;
+    if (!typesByFormation.has(formationId)) typesByFormation.set(formationId, []);
+    typesByFormation.get(formationId).push(row.unit_type);
+  });
+  return (row) => {
+    const formationId = parseOrder(row.map_order)?.formationId;
+    return formationId === null || formationId === undefined ? resolveUnitSpeed(row.unit_type) : resolveFormationSpeed(typesByFormation.get(formationId));
+  };
+}
+
+async function buildVisibleMapUnits(simulationId, _viewer = null) {
+  const movement = await loadMovementRelations(simulationId);
+  await ensureUnitPositions(simulationId, movement.relations);
+  const rows = await listMovementGroupRows(simulationId);
+  const zones = resolveGroupZones(rows);
+  const symbolById = resolveGroupSymbolFields(rows);
+  const countsByGroup = await listGroupCategoryCounts(simulationId);
+  const engagedByGroup = await listEngagedBattles(simulationId);
+  const visible = rows.filter((row) => Number(row.is_default) !== 1 && resolveGroupZone(zones, row.id).zone !== ARMY_ZONE.RESERVE);
+  const visibleIds = new Set(visible.map((row) => Number(row.id)));
+  const speedOf = resolveSpeeds(visible.filter((row) => row.group_type === 'unit'));
+  const staffing = new Map(visible.filter((row) => row.group_type === 'unit').map((row) => [Number(row.id), unitStaffing(row, countsByGroup.get(Number(row.id)) ?? {})]));
+  const unitsUnder = (id) => visible.filter((row) => row.group_type === 'unit' && isDescendant(rows, row, id));
+
+  return visible.map((row) => {
+    const id = Number(row.id);
+    const symbol = symbolById.get(id) ?? {};
+    const zone = resolveGroupZone(zones, id);
+    const units = row.group_type === 'unit' ? [row] : unitsUnder(id);
+    const parts = units.map((unit) => staffing.get(Number(unit.id))).filter(Boolean);
+    return {
+      id,
+      armyId: Number(row.army_id),
+      armyName: row.army_name,
+      stateId: Number(row.state_id),
+      parentId: visibleIds.has(Number(row.parent_group_id)) ? Number(row.parent_group_id) : null,
+      type: row.group_type,
+      name: row.name,
+      level: symbol.nameLevel ?? null,
+      number: symbol.nameNumber ?? null,
+      unitType: symbol.unitType ?? null,
+      dominantTypes: symbol.dominantUnitTypes ?? [],
+      personnel: units.reduce((sum, unit) => sum + Number(unit.personnel || 0), 0),
+      soldiers: parts.reduce((sum, part) => sum + part.soldiers, 0),
+      fill: resolveStaffingFill(parts.flatMap((part) => part.capacityRows)),
+      cell: row.group_type === 'unit' && row.map_cell !== null ? Number(row.map_cell) : null,
+      progress: Number(row.move_progress) || 0,
+      zone: zone.zone,
+      order: row.group_type === 'unit' ? parseOrder(row.map_order) : null,
+      speed: row.group_type === 'unit' ? speedOf(row) : null,
+      isBaseBound: row.group_type === 'unit' && isBaseBound(row.unit_type),
+      engagedBattleId: engagedByGroup.get(id) ?? null
+    };
+  });
+}
+
+function isDescendant(rows, row, ancestorId) {
+  const byId = new Map(rows.map((entry) => [Number(entry.id), entry]));
+  let current = byId.get(Number(row.parent_group_id));
+  while (current) {
+    if (Number(current.id) === Number(ancestorId)) return true;
+    current = byId.get(Number(current.parent_group_id));
+  }
+  return false;
+}
+
+export { buildVisibleMapUnits };

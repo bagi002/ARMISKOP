@@ -36,6 +36,17 @@ function resolveSideDestruction({ sideAWeaponCount, sideBWeaponCount }) {
   return { completionReason: null, victoriousSide: null };
 }
 
+// Rat se zavrsava kada sve drzave jedne (ili obe) strane ne drze nijednu celiju (REQ-SW-218).
+function resolveTerritorialDefeat({ sideAHeldCells, sideBHeldCells }) {
+  const sideALost = Number(sideAHeldCells) <= 0;
+  const sideBLost = Number(sideBHeldCells) <= 0;
+  if (!sideALost && !sideBLost) return { completionReason: null, victoriousSide: null };
+  return {
+    completionReason: 'territory_lost',
+    victoriousSide: sideALost && sideBLost ? null : sideALost ? 'B' : 'A'
+  };
+}
+
 function resolveWarDurationMonths(startTurnNumber, endTurnNumber) {
   return Math.max(0, Number(endTurnNumber) - Number(startTurnNumber)) * 3;
 }
@@ -98,6 +109,7 @@ export {
   resolveBattleCooldown,
   resolveCeasefireEnd,
   resolveSideDestruction,
+  resolveTerritorialDefeat,
   resolveWarCompletionAfterExits,
   resolveWarDurationMonths,
   resolveWarLeader

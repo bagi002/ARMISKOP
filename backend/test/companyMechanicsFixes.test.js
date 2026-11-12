@@ -45,7 +45,7 @@ test('a product without orders for 8 turns is in decline until it gets an order 
   const base = { phase: 'maturity', currentTurn: 20, launchedTurn: 2, forecastTrend: 0, techGap: 0, productionStatus: 'paused', losingShare: false };
   assert.equal(resolveLifecyclePhase({ ...base, dormant: true }), 'decline');
   assert.equal(resolveLifecyclePhase({ ...base, phase: 'decline', dormant: true }), 'decline');
-  assert.equal(resolveLifecyclePhase({ ...base, phase: 'decline', dormant: false }), 'maturity');
+  assert.equal(resolveLifecyclePhase({ ...base, phase: 'decline', dormant: false, hasSignedContract: true }), 'maturity');
 });
 
 test('dormant stock is liquidated down to the total price floor, crisis adds a liquidity discount', () => {

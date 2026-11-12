@@ -6,7 +6,7 @@ import ArmyPurchaseOfferRow from './ArmyPurchaseOfferRow';
 
 const PAGE_SIZE = 6;
 function ArmyWeaponMarketPicker({ unPurchasePolicy, selectedCategory, sortKey, weapons, selectedWeaponId,
-  onCategoryChange, onSortChange, onSelect, searchRef, isLoading, loadError, onRetry }) {
+  onCategoryChange, onSortChange, onSelect, searchRef, timeline, isLoading, loadError, onRetry }) {
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(0);
   const term = search.trim().toLocaleLowerCase();
@@ -34,7 +34,7 @@ function ArmyWeaponMarketPicker({ unPurchasePolicy, selectedCategory, sortKey, w
       <div className="army-purchase-list" aria-busy={isLoading}>
         {loadError ? <div className="army-purchase-empty" role="alert"><p>{loadError}</p><button type="button" className="button secondary" onClick={onRetry}>Pokusaj ponovo</button></div>
           : isLoading ? <p className="army-purchase-empty" role="status">Ucitavanje ponuda kompanija...</p>
-          : visible.length ? visible.slice(start, start + PAGE_SIZE).map((weapon) => <ArmyPurchaseOfferRow key={weapon.id} weapon={weapon}
+          : visible.length ? visible.slice(start, start + PAGE_SIZE).map((weapon) => <ArmyPurchaseOfferRow key={weapon.id} weapon={weapon} timeline={timeline}
             isSelected={Number(weapon.id) === selectedWeaponId} onSelect={onSelect} />)
           : <div className="army-purchase-empty"><p>{weapons.length ? 'Nema modela za ovu pretragu.' : 'Nema ponuda u izabranoj kategoriji.'}</p>
             {search ? <button type="button" className="button ghost" onClick={() => { setSearch(''); setPage(0); }}>Ocisti pretragu</button> : null}</div>}

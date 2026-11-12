@@ -29,17 +29,23 @@ function resolveFactoryLevel(xp) {
   return level;
 }
 
-function resolveFactoryXpDecay(xp) {
-  return normalizeXp(xp) * FACTORY_XP_DECAY_RATE;
+function clampShare(value) {
+  return Math.max(0, Math.min(0.95, Number(value) || 0));
 }
 
-function decayFactoryXp(xp) {
+// decayReduction: udeo za koji inzenjeri odrzavanja usporavaju pad XP-a (0 bez inzenjera).
+function resolveFactoryXpDecay(xp, decayReduction = 0) {
+  return normalizeXp(xp) * FACTORY_XP_DECAY_RATE * (1 - clampShare(decayReduction));
+}
+
+function decayFactoryXp(xp, decayReduction = 0) {
   const points = normalizeXp(xp);
-  return Math.max(0, points - resolveFactoryXpDecay(points));
+  return Math.max(0, points - resolveFactoryXpDecay(points, decayReduction));
 }
 
-function resolveFactoryInvestmentCost(points) {
-  return Math.max(0, Number(points) || 0) * FACTORY_XP_POINT_COST;
+// discount: popust na cenu XP poena od inzenjera razvoja u fabrici.
+function resolveFactoryInvestmentCost(points, discount = 0) {
+  return Math.max(0, Number(points) || 0) * FACTORY_XP_POINT_COST * (1 - clampShare(discount));
 }
 
 function resolveFactoryBuildCost(existingFactoryCount = 0) {
@@ -48,12 +54,12 @@ function resolveFactoryBuildCost(existingFactoryCount = 0) {
 }
 
 // Napredak ka sledecem nivou i upozorenje da fabrika posle poteza pada nivo.
-function resolveFactoryProgress(xp) {
+function resolveFactoryProgress(xp, decayReduction = 0) {
   const points = normalizeXp(xp);
   const level = resolveFactoryLevel(points);
   const levelXp = resolveFactoryLevelThreshold(level);
   const nextLevelXp = resolveFactoryLevelThreshold(level + 1);
-  const xpDecay = resolveFactoryXpDecay(points);
+  const xpDecay = resolveFactoryXpDecay(points, decayReduction);
   return {
     level,
     xp: points,

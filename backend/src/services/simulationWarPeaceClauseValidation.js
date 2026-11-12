@@ -99,7 +99,23 @@ function normalizeDemilitarizedZoneClause(clause) {
   return { type: 'demilitarized_zone', mapCells, durationMonths: parseDurationMonths(clause.durationMonths, 'Trajanje zone') };
 }
 
+function normalizeStateRestorationClause(clause) {
+  const mapCells = normalizeOptionalMapCells(clause.mapCells);
+  if (mapCells.length === 0) {
+    throw validationError('Obnova drzave zahteva bar jednu izabranu celiju na mapi.', 'state_restoration_empty');
+  }
+  const fromTerritorialStateId = clause.fromTerritorialStateId ? parsePositiveInteger(clause.fromTerritorialStateId, 'Clanica koja ustupa') : null;
+  return {
+    type: 'state_restoration',
+    fromParticipantId: parsePositiveInteger(clause.fromParticipantId, 'Davalac teritorije'),
+    fromTerritorialStateId,
+    restoredStateId: parsePositiveInteger(clause.restoredStateId, 'Drzava koja se obnavlja'),
+    mapCells
+  };
+}
+
 const EXTENDED_CLAUSE_NORMALIZERS = {
+  state_restoration: normalizeStateRestorationClause,
   lump_sum_payment: normalizeLumpSumClause,
   income_tribute: normalizeTributeClause,
   disarmament: normalizeDisarmamentClause,

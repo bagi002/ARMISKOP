@@ -1,0 +1,53 @@
+/* Boje kategorija i animacije silueta naoruzanja (REQ-SW-256). */
+.tone-small-arms { --weapon-tone: #7d9a4a; }
+.tone-tanks { --weapon-tone: #c9a227; }
+.tone-armored { --weapon-tone: #4f8fc0; }
+.tone-artillery { --weapon-tone: #d4693b; }
+.tone-pvo { --weapon-tone: #8e6bd1; }
+.tone-helicopters { --weapon-tone: #2fa8b5; }
+.tone-aircraft { --weapon-tone: #5b7fe0; }
+
+.weapon-art { width: 150px; height: 75px; color: color-mix(in srgb, var(--weapon-tone) 55%, var(--text-primary)); overflow: visible; }
+.weapon-art.chip { width: 34px; height: 17px; color: var(--weapon-tone); }
+.weapon-art path, .weapon-art rect, .weapon-art ellipse, .weapon-art circle { fill: currentColor; }
+.weapon-art .wa-dark { fill: color-mix(in srgb, currentColor 45%, #000); }
+.weapon-art .wa-hub { fill: color-mix(in srgb, currentColor 40%, #fff); }
+.weapon-art .wa-flash, .weapon-art .wa-flame { fill: #ffb347; opacity: 0; }
+.weapon-art .wa-tail-rotor { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-dasharray: 4 3; }
+
+.weapon-art .wa-body, .weapon-art .wa-gun, .weapon-art .wa-rotor, .weapon-art .wa-radar, .weapon-art .wa-tail-rotor {
+  transform-box: fill-box; transform-origin: center;
+}
+.weapon-art .wa-body { transition: transform 0.6s ease; }
+.weapon-art .wa-rotor { animation: wa-rotor 0.6s linear infinite; }
+.weapon-art .wa-tail-rotor { animation: wa-spin 0.8s linear infinite; }
+.weapon-art .wa-radar { animation: wa-radar 3s ease-in-out infinite; }
+.weapon-art.chip .wa-rotor, .weapon-art.chip .wa-tail-rotor, .weapon-art.chip .wa-radar { animation: none; }
+
+.weapon-card.tone-tanks:hover .wa-body, .weapon-card.tone-armored:hover .wa-body { transform: translateX(8px); }
+.weapon-card.tone-tanks:hover .wa-gun, .weapon-card.tone-armored:hover .wa-gun { animation: wa-recoil 1.4s ease-out infinite; }
+.weapon-card.tone-tanks:hover .wa-wheels, .weapon-card.tone-armored:hover .wa-wheels { animation: wa-rumble 0.25s linear infinite; }
+.weapon-card.tone-small-arms:hover .wa-gun { animation: wa-recoil 0.3s ease-out infinite; }
+.weapon-card.tone-artillery:hover .wa-gun { animation: wa-recoil 1.2s ease-out infinite; }
+.weapon-card.tone-artillery:hover .wa-flash { animation: wa-flash 1.2s ease-out infinite; }
+.weapon-card.tone-pvo:hover .wa-radar { animation-duration: 0.9s; }
+.weapon-card.tone-pvo:hover .wa-body { transform: translateY(-2px); }
+.weapon-card.tone-helicopters .wa-body { animation: wa-hover 3.2s ease-in-out infinite; }
+.weapon-card.tone-helicopters:hover .wa-rotor { animation-duration: 0.2s; }
+.weapon-card.tone-helicopters:hover .wa-body { animation-duration: 1.4s; }
+.weapon-card.tone-aircraft:hover .wa-body { transform: translate(12px, -8px) rotate(-6deg); }
+.weapon-card.tone-aircraft:hover .wa-flame { animation: wa-flame 0.15s linear infinite alternate; }
+.market-category-chip:hover .weapon-art.chip .wa-body { transform: translateX(2px); }
+
+@keyframes wa-rotor { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(0.12); } }
+@keyframes wa-spin { to { transform: rotate(360deg); } }
+@keyframes wa-radar { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(-1); } }
+@keyframes wa-recoil { 0%, 60%, 100% { transform: translateX(0); } 8% { transform: translateX(-5px); } }
+@keyframes wa-rumble { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(0.6px); } }
+@keyframes wa-flash { 0%, 100% { opacity: 0; transform: scale(0.4); } 6% { opacity: 1; transform: scale(1.2); } 20% { opacity: 0; } }
+@keyframes wa-hover { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+@keyframes wa-flame { from { opacity: 0.55; } to { opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .weapon-art *, .weapon-card, .weapon-card .wa-body { animation: none !important; transition: none !important; }
+}

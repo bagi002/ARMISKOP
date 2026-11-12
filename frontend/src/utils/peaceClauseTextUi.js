@@ -68,10 +68,18 @@ function reparationText(clause, participants) {
   return `${debtor} placa ${formatMoney(clause.totalAmount ?? clause.amount)} drzavi ${creditor} u ${clause.installmentCount} rata.${progress}`;
 }
 
+function stateRestorationText(clause, participants, confederationMembers) {
+  const from = territorialActorName(clause, 'from', participants, confederationMembers);
+  const restored = clause.toStateName || clause.restoredStateName || `#${clause.restoredStateId}`;
+  const area = clause.amount ? ` (${formatKm2(clause.amount)})` : '';
+  return `${from} ustupa ${clause.mapCells?.length ?? 0} celija${area} za obnovu drzave ${restored}; najveci grad postaje glavni.`;
+}
+
 const TEXT_BUILDERS = {
   general: (clause) => `${clause.title}: ${clause.description}`,
   territory_transfer: territoryText,
   territory_restoration: restorationText,
+  state_restoration: stateRestorationText,
   reparation: reparationText,
   lump_sum_payment: (clause, participants) =>
     `${nameOf(clause, participants, 'payer', clause.payerParticipantId)} odmah isplacuje ${formatMoney(clause.amount)} drzavi ${nameOf(clause, participants, 'payee', clause.payeeParticipantId)}.`,

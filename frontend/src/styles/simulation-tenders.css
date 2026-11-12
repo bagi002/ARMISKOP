@@ -1,0 +1,103 @@
+/* Tenderi na vojnom marketu (REQ-SW-292). */
+.tender-tab {
+  display: grid;
+  gap: 1rem;
+}
+
+.tender-card {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.tender-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.tender-card-head h3 {
+  margin: 0;
+}
+
+.tender-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.tender-bid-won td {
+  background: rgba(90, 170, 120, 0.12);
+}
+
+.tender-declined summary {
+  cursor: pointer;
+  color: var(--text-secondary, #a9b1bd);
+}
+
+.tender-declined ul {
+  margin: 0.4rem 0 0;
+  padding-left: 1.2rem;
+}
+
+/* Izbor nacina nabavke u modalu vojske (REQ-SW-293). */
+.army-purchase-modal.has-mode-switch.panel-card {
+  grid-template-rows: auto auto minmax(0, 1fr);
+}
+
+.army-purchase-mode {
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.6rem 1.3rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.army-tender-panel {
+  overflow-y: auto;
+  padding: 1rem 1.3rem;
+  align-content: start;
+}
+
+.army-tender-panel h3 {
+  margin: 0 0 0.6rem;
+}
+
+.procurement-status.status-open,
+.procurement-status.status-won,
+.procurement-status.status-awarded { border-color: var(--accent); color: var(--success); }
+.procurement-status.status-development { border-color: #b8984f; color: #e0c27a; }
+.procurement-status.status-lost { border-color: var(--danger); color: #e39a9a; }
+
+.tender-bid-price span {
+  display: block;
+  white-space: nowrap;
+}
+
+/* Tenderi u toku u panelu nabavki vojske (REQ-SW-294). */
+.army-pending-tenders {
+  border: 1px solid var(--border);
+  border-radius: 0.6rem;
+  padding: 0.7rem 0.9rem;
+}
+
+.army-pending-tenders h3 {
+  margin: 0 0 0.4rem;
+  font-size: 1rem;
+}
+
+.army-pending-tenders ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.army-pending-tenders li strong {
+  margin-right: 0.5rem;
+}
+
+.army-pending-tenders li p {
+  margin: 0.25rem 0 0;
+}

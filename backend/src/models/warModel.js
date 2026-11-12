@@ -3,13 +3,15 @@ import { resolveWarDurationMonths } from '../combat/warLifecyclePolicy.js';
 const warCompletionReasonLabels = {
   peace: 'Mirovni sporazum',
   side_destroyed: 'Potpuno unistenje strane',
-  mutual_destruction: 'Obostrano unistenje'
+  mutual_destruction: 'Obostrano unistenje',
+  territory_lost: 'Strana je ostala bez teritorije'
 };
 
 const participantExitReasonLabels = {
   peace_agreement: 'Mirovni sporazum',
   war_completed: 'Zavrsetak rata',
-  side_destroyed: 'Potpuno unistenje strane'
+  side_destroyed: 'Potpuno unistenje strane',
+  territory_lost: 'Strana je ostala bez teritorije'
 };
 
 function normalizeParticipantRow(row) {

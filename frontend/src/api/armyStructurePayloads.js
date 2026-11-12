@@ -1,0 +1,57 @@
+// Ljudstvo jedinice (REQ-SW-317): prazno polje znaci "bez promjene" i ne salje se.
+function pickStaffing(payload) {
+  const staffing = {};
+  if (payload.unitType) staffing.unitType = payload.unitType;
+  if (payload.personnel !== undefined && payload.personnel !== null && payload.personnel !== '') {
+    staffing.personnel = Number(payload.personnel);
+  }
+  if (typeof payload.autoRefill === 'boolean') staffing.autoRefill = payload.autoRefill;
+  return staffing;
+}
+
+// Naziv po sablonu (REQ-SW-329): nameIsAuto se salje samo kada je poznat.
+function pickNaming(payload) {
+  return typeof payload.nameIsAuto === 'boolean' ? { nameIsAuto: payload.nameIsAuto } : {};
+}
+
+function normalizeCreateGroupPayload(payload) {
+  return {
+    name: payload.name?.trim(),
+    ...pickNaming(payload),
+    type: payload.type,
+    parentGroupId: payload.parentGroupId ? Number(payload.parentGroupId) : null,
+    ...(payload.type === 'unit' ? pickStaffing(payload) : {})
+  };
+}
+
+function normalizeUpdateGroupPayload(payload) {
+  return {
+    name: payload.name?.trim(),
+    ...pickNaming(payload),
+    parentGroupId: payload.parentGroupId ? Number(payload.parentGroupId) : null,
+    ...pickStaffing(payload)
+  };
+}
+
+function normalizeGroupConversionPayload(payload) {
+  if (payload.targetType !== 'holding') {
+    return { targetType: 'unit', ...pickStaffing(payload) };
+  }
+
+  return {
+    targetType: 'holding',
+    units: (payload.units ?? []).map((unit) => ({
+      name: unit.name?.trim(),
+      nameIsAuto: !unit.name?.trim(),
+      ...pickStaffing(unit),
+      stacks: (unit.stacks ?? [])
+        .map((allocation) => ({
+          stackId: Number(allocation.stackId),
+          quantity: Number(allocation.quantity)
+        }))
+        .filter((allocation) => Number.isInteger(allocation.quantity) && allocation.quantity > 0)
+    }))
+  };
+}
+
+export { normalizeCreateGroupPayload, normalizeGroupConversionPayload, normalizeUpdateGroupPayload };

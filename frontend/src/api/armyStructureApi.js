@@ -1,3 +1,9 @@
+import {
+  normalizeCreateGroupPayload,
+  normalizeGroupConversionPayload,
+  normalizeUpdateGroupPayload
+} from './armyStructurePayloads';
+
 const runtimeHost = globalThis.location?.hostname ?? 'localhost';
 const runtimeApiUrl = `http://${runtimeHost}:3001/api`;
 const API_BASE_URL = import.meta.env.VITE_API_URL ?? runtimeApiUrl;
@@ -17,40 +23,6 @@ async function parseApiResponse(response, fallbackMessage) {
   }
 
   return responseBody?.data;
-}
-
-function normalizeCreateGroupPayload(payload) {
-  return {
-    name: payload.name?.trim(),
-    type: payload.type,
-    parentGroupId: payload.parentGroupId ? Number(payload.parentGroupId) : null
-  };
-}
-
-function normalizeUpdateGroupPayload(payload) {
-  return {
-    name: payload.name?.trim(),
-    parentGroupId: payload.parentGroupId ? Number(payload.parentGroupId) : null
-  };
-}
-
-function normalizeGroupConversionPayload(payload) {
-  if (payload.targetType !== 'holding') {
-    return { targetType: 'unit' };
-  }
-
-  return {
-    targetType: 'holding',
-    units: (payload.units ?? []).map((unit) => ({
-      name: unit.name?.trim(),
-      stacks: (unit.stacks ?? [])
-        .map((allocation) => ({
-          stackId: Number(allocation.stackId),
-          quantity: Number(allocation.quantity)
-        }))
-        .filter((allocation) => Number.isInteger(allocation.quantity) && allocation.quantity > 0)
-    }))
-  };
 }
 
 export async function createSimulationArmyGroup(simulationId, armyId, payload) {
@@ -87,6 +59,27 @@ export async function convertSimulationArmyGroupType(simulationId, armyId, group
   });
 
   return parseApiResponse(response, 'Doslo je do greske prilikom promene tipa cvora.');
+}
+
+export async function setSimulationArmyGroupFormation(simulationId, armyId, groupId, action) {
+  const response = await fetch(`${API_BASE_URL}/simulations/${simulationId}/armies/${armyId}/groups/${groupId}/formation`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({ action })
+  });
+
+  return parseApiResponse(response, 'Doslo je do greske prilikom promene rezervnog sastava.');
+}
+
+// Popuna jedinice ili holdinga iz Rezerve do formacijske tablice (REQ-SW-323).
+export async function refillSimulationArmyGroup(simulationId, armyId, groupId) {
+  const response = await fetch(`${API_BASE_URL}/simulations/${simulationId}/armies/${armyId}/groups/${groupId}/refill`, {
+    method: 'POST'
+  });
+
+  return parseApiResponse(response, 'Doslo je do greske prilikom popune iz Rezerve.');
 }
 
 export async function deleteSimulationArmyGroup(simulationId, armyId, groupId) {

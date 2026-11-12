@@ -63,3 +63,9 @@
 .army-group-name-input {
   text-transform: uppercase;
 }
+
+/* Ostatak koji ide u Rezervu (REQ-SW-342). */
+.army-conversion-reserve {
+  color: #e8b04a;
+  font-weight: 600;
+}

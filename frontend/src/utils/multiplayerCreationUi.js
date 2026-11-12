@@ -1,0 +1,47 @@
+const MIN_PLAYERS = 2;
+const MAX_PLAYERS = 8;
+const PLAYER_COLORS = ['#4f8cff', '#e5534b', '#57ab5a', '#d29922', '#a371f7', '#39c5cf', '#db61a2', '#c69026'];
+
+function createPlayerDraft(index) {
+  return { name: `Igrac ${index + 1}`, color: PLAYER_COLORS[index % PLAYER_COLORS.length] };
+}
+
+function createInitialPlayers() {
+  return [createPlayerDraft(0), createPlayerDraft(1)];
+}
+
+// Posle brisanja igraca drzave tog igraca ostaju bez vlasnika, a kasniji igraci se pomeraju za jedno mesto.
+function remapStatePlayers(states, removedIndex) {
+  return states.map((state) => {
+    if (!Number.isInteger(state.playerIndex)) return state;
+    if (state.playerIndex === removedIndex) return { ...state, playerIndex: null };
+    return state.playerIndex > removedIndex ? { ...state, playerIndex: state.playerIndex - 1 } : state;
+  });
+}
+
+function validateMultiplayerCreation(mode, players, statesForSubmit) {
+  if (mode !== 'multiplayer') return '';
+  if (players.length < MIN_PLAYERS) return `Multiplayer simulacija trazi bar ${MIN_PLAYERS} igraca.`;
+  const names = players.map((player) => player.name.trim().toLowerCase());
+  if (names.some((name) => !name)) return 'Svaki igrac mora imati ime.';
+  if (new Set(names).size !== names.length) return 'Imena igraca moraju biti razlicita.';
+  const unassigned = statesForSubmit.find((state) => !Number.isInteger(state.playerIndex) || state.playerIndex >= players.length);
+  if (unassigned) return `Drzava "${unassigned.name || 'bez naziva'}" nije dodeljena nijednom igracu.`;
+  const idle = players.find((_player, index) => !statesForSubmit.some((state) => state.playerIndex === index));
+  return idle ? `Igrac "${idle.name}" nema nijednu drzavu.` : '';
+}
+
+function buildMultiplayerPayload(mode, players) {
+  if (mode !== 'multiplayer') return { mode: 'single' };
+  return { mode, players: players.map((player) => ({ name: player.name.trim(), color: player.color })) };
+}
+
+export {
+  MAX_PLAYERS,
+  MIN_PLAYERS,
+  buildMultiplayerPayload,
+  createInitialPlayers,
+  createPlayerDraft,
+  remapStatePlayers,
+  validateMultiplayerCreation
+};

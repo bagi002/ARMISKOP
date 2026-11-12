@@ -42,8 +42,10 @@ function ArmyOrgChart({ commandCenter, incomingByNode, isSaving, onCreateRootGro
       <header className="armyv3-chart-head">
         <div className="armyv3-chart-title">
           <h2>Borbeni raspored</h2>
-          <p className="muted-text">
-            Klik na cvor bira grupu ili jedinicu; naoruzanje izabranog cvora prikazuje se u tabeli ispod dijagrama.
+          <p className="muted-text armyv3-chart-hint">
+            {matchedGroupIds
+              ? `Pogodaka u strukturi: ${formatRoundedNumber(matchedGroupIds.size)} (oznaceni su u dijagramu)`
+              : 'Klik bira cvor · prevlacenje kartice premesta grupu · prevlacenje pozadine pomera dijagram'}
           </p>
         </div>
 
@@ -67,12 +69,6 @@ function ArmyOrgChart({ commandCenter, incomingByNode, isSaving, onCreateRootGro
           </button>
         </div>
       </header>
-
-      <p className="muted-text armyv3-chart-hint">
-        {matchedGroupIds
-          ? `Pogodaka u strukturi: ${formatRoundedNumber(matchedGroupIds.size)} (oznaceni su u dijagramu)`
-          : 'Prevuci karticu na holding grupu ili "Cela vojska" za premestanje; praznu povrsinu prevuci za pomeranje dijagrama.'}
-      </p>
 
       <div
         ref={scrollRef}

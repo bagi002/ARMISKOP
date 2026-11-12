@@ -1,3 +1,4 @@
+import { runExclusive } from '../middleware/writeMutex.js';
 import { createSimulationMapRecord, getSimulationMapRecord } from '../services/simulationMapService.js';
 import { WarError } from '../services/warErrors.js';
 
@@ -10,9 +11,10 @@ function sendMapError(response, error) {
   response.status(400).json({ message: error.message });
 }
 
+// Citanje mape upisuje pozicije jedinica i sinhronizuje gradove, pa ceka izmene drugih zahtjeva (REQ-SW-456).
 async function getSimulationMap(request, response) {
   try {
-    response.status(200).json({ data: await getSimulationMapRecord(request.params.simulationId) });
+    response.status(200).json({ data: await runExclusive(() => getSimulationMapRecord(request.params.simulationId)) });
   } catch (error) {
     sendMapError(response, error);
   }

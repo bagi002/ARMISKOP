@@ -33,7 +33,9 @@ function useContractActions(simulationId, onChanged) {
   );
 
   const cancel = (contract) => {
-    if (!globalThis.confirm(`Otkazati ostatak ugovora #${contract.id}? Predata oprema ostaje, firma vraca placeno a nepredato.`)) return;
+    const open = contract.batches.filter((batch) => ['pending', 'ready'].includes(batch.status));
+    const fee = open.reduce((sum, batch) => sum + batch.quantity * batch.unitPrice, 0) * 0.1;
+    if (!globalThis.confirm(`Otkazati ostatak ugovora #${contract.id}? Predata oprema ostaje. Firma vraca placeno a nepredato, umanjeno za naknadu za otkaz (10% nepredate vrednosti, oko ${Math.round(fee).toLocaleString('sr-RS')} EUR, najvise koliko je placeno).`)) return;
     runAction(() => cancelContract(simulationId, contract.id), `Ostatak ugovora #${contract.id} je otkazan.`);
   };
 

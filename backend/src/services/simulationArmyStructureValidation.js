@@ -1,3 +1,4 @@
+import { normalizeUnitStaffingPayload } from './simulationArmyStaffingValidation.js';
 const supportedArmyGroupTypes = new Set(['holding', 'unit']);
 
 function parsePositiveInteger(value, fieldLabel) {
@@ -43,17 +44,20 @@ function normalizeHoldingDistributionPayload(holdingDistribution, fieldLabel) {
   });
 }
 
+// Naziv po sablonu (REQ-SW-329): nameIsAuto true dozvoljava prazan naziv, inace je naziv obavezan.
+function normalizeGroupNamePayload(payload) {
+  const name = payload.name?.trim() ?? '';
+  const nameIsAuto = typeof payload.nameIsAuto === 'boolean' ? payload.nameIsAuto : undefined;
+  if (!name && nameIsAuto !== true) throw new Error('Naziv grupe je obavezan.');
+  return nameIsAuto === undefined ? { name } : { name, nameIsAuto };
+}
+
 function normalizeCreateArmyGroupPayload(payload) {
   if (!payload || typeof payload !== 'object') {
     throw new Error('Podaci grupe su neispravni.');
   }
 
-  const name = payload.name?.trim();
-
-  if (!name) {
-    throw new Error('Naziv grupe je obavezan.');
-  }
-
+  const naming = normalizeGroupNamePayload(payload);
   const type = payload.type;
 
   if (!supportedArmyGroupTypes.has(type)) {
@@ -61,9 +65,10 @@ function normalizeCreateArmyGroupPayload(payload) {
   }
 
   return {
-    name,
+    ...naming,
     type,
-    parentGroupId: parseOptionalPositiveInteger(payload.parentGroupId, 'ID nadredjene grupe')
+    parentGroupId: parseOptionalPositiveInteger(payload.parentGroupId, 'ID nadredjene grupe'),
+    ...normalizeUnitStaffingPayload(payload)
   };
 }
 
@@ -72,15 +77,10 @@ function normalizeUpdateArmyGroupPayload(payload) {
     throw new Error('Podaci grupe su neispravni.');
   }
 
-  const name = payload.name?.trim();
-
-  if (!name) {
-    throw new Error('Naziv grupe je obavezan.');
-  }
-
   return {
-    name,
-    parentGroupId: parseOptionalPositiveInteger(payload.parentGroupId, 'ID nadredjene grupe')
+    ...normalizeGroupNamePayload(payload),
+    parentGroupId: parseOptionalPositiveInteger(payload.parentGroupId, 'ID nadredjene grupe'),
+    ...normalizeUnitStaffingPayload(payload)
   };
 }
 

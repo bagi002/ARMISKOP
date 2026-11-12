@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react';
 import { executeSimulationNextTurn, fetchNextTurnBattlePreview } from '../api/simulationNextTurnApi';
 import { buildNextTurnPayload, createApprovalDraft, validateApprovalDraft } from '../utils/battleRoundApprovalUi';
+import { announceTurnAdvanced } from '../utils/chronicleUi';
 
 // Sledeci potez sa aktivnim bitkama prvo prikazuje predlog obracuna koji korisnik koriguje i odobrava.
 function useNextTurnApproval(simulationId, onAdvanced) {
@@ -20,6 +21,7 @@ function useNextTurnApproval(simulationId, onAdvanced) {
       const simulation = await executeSimulationNextTurn(simulationId, payload);
       setPreview(null);
       setDraft({});
+      announceTurnAdvanced(simulationId);
       onAdvanced(simulation);
     },
     [onAdvanced, simulationId]

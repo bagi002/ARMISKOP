@@ -4,8 +4,11 @@ import { buildUnPolicyForMember } from './simulationUnPolicyRules.js';
 import { mapUnResolutionRulesByResolutionId } from './simulationUnResolutionRuleRepository.js';
 import { loadStateTurnIncomes } from './simulationStateIncomeRepository.js';
 import { resolvePercentageContribution } from '../services/territoryIncomePolicy.js';
+import { scaleByBonus } from '../../../shared/government/index.js';
+import { bonusesOf, loadSimulationGovernmentBonuses } from './simulationGovernmentBonusRepository.js';
 
-function buildComplianceRow(memberRow, metrics, resolutionRows, rulesByResolutionId, incomesByState) {
+// Diplomata u vladi clanice smanjuje UN taksu (REQ-SW-308); naplata koristi istu procenu.
+function buildComplianceRow(memberRow, metrics, resolutionRows, rulesByResolutionId, incomesByState, governmentBonuses) {
   const stateId = Number(memberRow.state_id);
   const { policy, limits } = buildUnPolicyForMember(resolutionRows, rulesByResolutionId, metrics, stateId);
   const violations = limits.filter((limit) => limit.isViolated);
@@ -23,7 +26,11 @@ function buildComplianceRow(memberRow, metrics, resolutionRows, rulesByResolutio
     blockedCategories: policy.blockedCategories,
     unTaxPercent: policy.unTaxPercent,
     grossIncome,
-    estimatedTaxAmount: resolvePercentageContribution(grossIncome, policy.unTaxPercent),
+    estimatedTaxAmount: scaleByBonus(
+      resolvePercentageContribution(grossIncome, policy.unTaxPercent),
+      bonusesOf(governmentBonuses, stateId),
+      'unTax'
+    ),
     budgetFine: policy.budgetFine,
     limits,
     violations,
@@ -43,10 +50,11 @@ async function buildUnComplianceBoard(simulationId, memberRows, incomesByState =
   const rulesByResolutionId = await mapUnResolutionRulesByResolutionId(simulationId);
   const metricsByStateId = await loadUnMemberMetrics(simulationId);
   const incomes = incomesByState ?? (await loadStateTurnIncomes(simulationId)).incomes;
+  const governmentBonuses = await loadSimulationGovernmentBonuses(simulationId);
 
   return memberRows.map((memberRow) => {
     const metrics = metricsByStateId.get(Number(memberRow.state_id)) ?? createEmptyMemberMetrics();
-    return buildComplianceRow(memberRow, metrics, resolutionRows, rulesByResolutionId, incomes);
+    return buildComplianceRow(memberRow, metrics, resolutionRows, rulesByResolutionId, incomes, governmentBonuses);
   });
 }
 

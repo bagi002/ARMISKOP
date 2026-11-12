@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { all, createEconomySimulation, run, stateIdByName } from './economyTestHarness.js';
+import { all, createEconomySimulation, run, stateIdByName, setStateBudget } from './economyTestHarness.js';
 
 const { getSimulationFactoriesRecord } = await import('../src/services/simulationFactoryService.js');
 const cityActions = await import('../src/services/simulationCityActionService.js');
@@ -68,7 +68,7 @@ test('stranica fabrika: sve fabrike svih drzava sa gradom, drzavom i zbirom', as
   const simulationId = await createEconomySimulation();
   const severId = await stateIdByName(simulationId, 'Sever');
   const jugId = await stateIdByName(simulationId, 'Jug');
-  await run('UPDATE simulation_states SET starting_budget = 10000000 WHERE id IN (?, ?);', [severId, jugId]);
+  await setStateBudget([severId, jugId], 10000000);
   const [severCity] = await all('SELECT id FROM simulation_cities WHERE state_id = ? LIMIT 1;', [severId]);
   const [jugCity] = await all('SELECT id FROM simulation_cities WHERE state_id = ? LIMIT 1;', [jugId]);
   await cityActions.buildCityFactory(simulationId, severCity.id, { name: 'Celik' });

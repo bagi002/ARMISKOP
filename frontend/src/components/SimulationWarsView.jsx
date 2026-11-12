@@ -1,9 +1,11 @@
+import BattleRulesPanel from './BattleRulesPanel';
 import PageHero from './PageHero';
 import SimulationSidebar from './SimulationSidebar';
 import WarCard from './WarCard';
 import WarEditorModal from './WarEditorModal';
 import WarMetricTiles from './WarMetricTiles';
 import { formatPoints, formatTerritory } from '../utils/simulationWarsUi';
+import { buildSimulationCrumbs } from '../utils/simulationNavigation';
 
 const sortOptions = [
   { value: 'start:desc', label: 'Najnoviji pocetak' },
@@ -25,8 +27,9 @@ function SimulationWarsView({ snapshot, visibleWars, controls, modal, actions })
       <SimulationSidebar mode="simulation" simulationId={simulation.id} activeItem="wars" />
       <div className="simulation-main-content">
         <PageHero
-          title={`${simulation.name} - Ratovi i bitke`}
-          description="Komandni pregled svih sukoba u simulaciji. Otvori rat da bi vodio bitke, slao pojacanja i potpisivao mir."
+          title="Ratovi i bitke"
+          crumbs={buildSimulationCrumbs(simulation.id, simulation.name, 'wars')}
+          description="Komandni pregled svih sukoba u simulaciji. Bitke nastaju kada se jedinice zaracenih drzava sretnu na mapi; otvori rat da bi pratio bitke i potpisivao mir."
           titleAction={
             <button type="button" className="button primary" onClick={actions.openCreate} disabled={!canCreateWar}>
               Kreiraj rat
@@ -120,6 +123,8 @@ function SimulationWarsView({ snapshot, visibleWars, controls, modal, actions })
             </div>
           )}
         </section>
+
+        <BattleRulesPanel simulationId={simulation.id} />
       </div>
 
       <WarEditorModal

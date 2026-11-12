@@ -1,0 +1,120 @@
+import { collectParamLabels, defaultSpecParams, flagSpec, normalizeSpecParams, numberSpec } from './optionParamSpecs.js';
+
+// Opcije mandata generala (REQ-SW-389): parametri sa granicama i podrazumijevanim vrijednostima.
+
+const GENERAL_OPTION_SPECS = Object.freeze([
+  {
+    key: 'general.moveFight',
+    label: 'Kretanje i borba',
+    summary: 'Dijeli front na sektore, dodjeljuje jedinice po prijetnji i ciljevima, napada uz nadmoc, salje pojacanja i avijaciju u bitke i povlaci jedinice pred porazom.',
+    paramSpecs: [
+      numberSpec('reserveSharePercent', 'Udio snage u rezervi', 0, 80, 5, 20, '%'),
+      numberSpec('defenseFactor', 'Faktor odbrane (potreba = prijetnja x)', 0.5, 3, 0.1, 1.2),
+      numberSpec('attackSuperiority', 'Nadmoc za napad', 1, 4, 0.1, 1.5),
+      numberSpec('reinforceRatio', 'Pojacanje kada je odnos ispod', 0.3, 2, 0.05, 1),
+      numberSpec('airRatio', 'Avijacija kada je odnos ispod', 0.3, 3, 0.05, 1.2),
+      numberSpec('reinforceKm', 'Domet pojacanja', 20, 400, 10, 120, 'km'),
+      flagSpec('allowRetreat', 'Dobrovoljno povlacenje pred porazom', true),
+      flagSpec('peaceBorderWatch', 'U miru rasporedi jedinice uz granice', true)
+    ]
+  },
+  {
+    key: 'general.refill',
+    label: 'Popuna iz Rezerve',
+    summary: 'Popunjava aktivne jedinice iz Rezerve do formacijske tablice.',
+    paramSpecs: [numberSpec('fillThresholdPercent', 'Popunjava ispod popunjenosti', 10, 100, 5, 90, '%')]
+  },
+  {
+    key: 'general.buy',
+    label: 'Kupovina naoruzanja',
+    summary: 'Kupuje naoruzanje koje nedostaje formacijskoj tablici, samo iz budzeta vojske koji ostane posle obaveza; raspisuje tender kada market nema dovoljno i otkazuje ugovore koji kasne.',
+    paramSpecs: [
+      numberSpec('budgetSharePercent', 'Najvise % raspolozivog budzeta', 5, 100, 5, 50, '%'),
+      numberSpec('maxQuantityPerOrder', 'Najvise komada po ugovoru', 1, 5000, 1, 500),
+      flagSpec('useTenders', 'Tender kada market nema dovoljno', true),
+      numberSpec('tenderMinQuantity', 'Tender za manjak od bar', 1, 5000, 1, 20),
+      numberSpec('tenderDeadlineTurns', 'Rok isporuke tendera', 2, 40, 1, 8, 'poteza'),
+      flagSpec('cancelLate', 'Otkazuje ugovore koji kasne', true),
+      numberSpec('lateTurns', 'Otkazuje kada serija kasni bar', 1, 20, 1, 3, 'poteza')
+    ]
+  },
+  {
+    key: 'general.reorganize',
+    label: 'Reorganizacija',
+    summary: 'Spaja oslabljene jedinice, grupise slobodne jedinice u holdinge i razbija prevelike jedinice.',
+    paramSpecs: [
+      flagSpec('merge', 'Spaja oslabljene jedinice', true),
+      flagSpec('group', 'Grupise jedinice u holding (po 3)', true),
+      flagSpec('split', 'Razbija prevelike jedinice', true)
+    ]
+  },
+  {
+    key: 'general.recruit',
+    label: 'Regrutacija',
+    summary: 'Dopunjava ljude do broja pusaka i velicine tipa, otpusta nenaoruzane i od pusaka u Rezervi pravi nove jedinice (tip prema teskom naoruzanju u Rezervi, inace pjesadija).',
+    paramSpecs: [
+      numberSpec('budgetSharePercent', 'Najvise % raspolozivog budzeta za nove plate', 0, 100, 5, 20, '%'),
+      numberSpec('newUnitMinRifles', 'Najmanje pusaka u Rezervi za novu jedinicu', 50, 1500, 50, 300)
+    ]
+  },
+  {
+    key: 'general.modernize',
+    label: 'Modernizacija',
+    summary: 'Modernizuje naoruzanje kada je cijena po dobijenom poenu povoljnija od kupovine novog.',
+    paramSpecs: [
+      numberSpec('priceFactor', 'Najvise x cijena po poenu novog', 0.2, 2, 0.05, 1),
+      numberSpec('budgetSharePercent', 'Najvise % raspolozivog budzeta', 5, 100, 5, 30, '%')
+    ]
+  },
+  {
+    key: 'general.reserveMoves',
+    label: 'Rezervni sastav',
+    summary: 'Salje jedinice daleko od prijetnje u rezervni sastav i aktivira ih kada prijetnja raste.',
+    paramSpecs: [
+      numberSpec('farKm', 'Udaljenost od prijetnje', 50, 1000, 10, 300, 'km'),
+      numberSpec('keepActivePercent', 'Udio snage koji ostaje aktivan', 0, 100, 5, 50, '%'),
+      numberSpec('activateKm', 'Aktivira kada je neprijatelj blize od', 20, 800, 10, 200, 'km')
+    ]
+  },
+  {
+    key: 'general.retire',
+    label: 'Povlacenje zastarjelog naoruzanja',
+    summary: 'Povlaci iz upotrebe naoruzanje cije je stanje ispod praga i zastarjelo naoruzanje iz Rezerve koje ne treba jedinicama (bez prodaje).',
+    paramSpecs: [
+      numberSpec('minConditionPercent', 'Povlaci ispod stanja', 5, 90, 5, 40, '%'),
+      flagSpec('retireObsolete', 'Povlaci zastarjelo iz Rezerve', true),
+      numberSpec('obsoletePercent', 'Zastarjelo ispod', 10, 90, 5, 40, '% poena najbolje ponude')
+    ]
+  }
+]);
+
+const SPEC_BY_KEY = new Map(GENERAL_OPTION_SPECS.map((spec) => [spec.key, spec]));
+
+// Redoslijed izvrsavanja u obracunu (REQ-SW-391): logistika prije kretanja.
+const GENERAL_RUN_ORDER = Object.freeze([
+  'general.retire', 'general.refill', 'general.recruit', 'general.reorganize',
+  'general.modernize', 'general.buy', 'general.reserveMoves', 'general.moveFight'
+]);
+
+function defaultGeneralParams(optionKey) {
+  return defaultSpecParams(SPEC_BY_KEY.get(optionKey));
+}
+
+function normalizeGeneralParams(optionKey, params = {}) {
+  return normalizeSpecParams(SPEC_BY_KEY.get(optionKey), params);
+}
+
+function findGeneralOptionSpec(optionKey) {
+  return SPEC_BY_KEY.get(optionKey) ?? null;
+}
+
+const GENERAL_PARAM_LABELS = Object.freeze(collectParamLabels(GENERAL_OPTION_SPECS));
+
+export {
+  GENERAL_OPTION_SPECS,
+  GENERAL_PARAM_LABELS,
+  GENERAL_RUN_ORDER,
+  defaultGeneralParams,
+  findGeneralOptionSpec,
+  normalizeGeneralParams
+};

@@ -140,7 +140,8 @@ test('falling forecast means decline only while the product loses share in a sta
   const base = { phase: 'maturity', currentTurn: 20, launchedTurn: 2, forecastTrend: -4, techGap: 0, productionStatus: 'regular' };
   assert.equal(resolveLifecyclePhase({ ...base, losingShare: false }), 'maturity');
   assert.equal(resolveLifecyclePhase({ ...base, losingShare: true }), 'decline');
-  assert.equal(resolveLifecyclePhase({ ...base, phase: 'decline', losingShare: false }), 'maturity');
+  assert.equal(resolveLifecyclePhase({ ...base, phase: 'decline', losingShare: false, hasSignedContract: true }), 'maturity');
+  assert.equal(resolveLifecyclePhase({ ...base, phase: 'decline', losingShare: false, hasSignedContract: false }), 'decline');
   assert.equal(resolveLifecyclePhase({ ...base, techGap: 0.12, losingShare: false }), 'decline');
 });
 

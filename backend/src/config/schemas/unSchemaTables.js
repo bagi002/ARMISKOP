@@ -14,9 +14,9 @@ import { migrateLegacyUnResolutionRules } from './unSchemaRuleMigration.js';
 import {
   ensureUnBudgetTransferFineSupport,
   ensureUnBudgetTransferSchema,
-  ensureUnImfLoanSchema,
   ensureUnTreasurySynchronizationSchema
 } from './unSchemaTreasuryTables.js';
+import { ensureUnImfLoanSchema } from './unImfLoanSchema.js';
 
 async function ensureUnTables(run, all) {
   await ensureStateUnEntityFlagSchema(run, all);
@@ -30,7 +30,7 @@ async function ensureUnTables(run, all) {
   await migrateLegacyUnResolutionRules(run, all);
   await ensureUnBudgetTransferSchema(run);
   await ensureUnBudgetTransferFineSupport(run, all);
-  await ensureUnImfLoanSchema(run);
+  await ensureUnImfLoanSchema(run, all);
   await ensureUnTreasurySynchronizationSchema(run);
 }
 

@@ -1,4 +1,5 @@
 import { SIGNAL_LABELS, formatMoney, formatPercent, formatSignedPercent } from '../../utils/procurementUi';
+import { useMultiplayer } from '../../context/MultiplayerContext';
 import CompanyMetrics from './CompanyMetrics';
 import IndustryCompanyCard from './IndustryCompanyCard';
 import MarketPolicyEditor from './MarketPolicyEditor';
@@ -6,6 +7,7 @@ import MarketPolicyEditor from './MarketPolicyEditor';
 // Kartica „Industrija“: sve firme na jednom mestu, trzisni signali i globalna politika (REQ-SW-172, REQ-SW-175).
 function IndustryOverview({ simulationId, industry, onPolicyChanged }) {
   const signals = industry.signals ?? {};
+  const { isMultiplayer } = useMultiplayer();
   const total = (read) => industry.companies.reduce((sum, company) => sum + Number(read(company) || 0), 0);
   const profit = total((company) => company.finance.operatingProfit4);
 
@@ -33,10 +35,12 @@ function IndustryOverview({ simulationId, industry, onPolicyChanged }) {
       <div className="companies-grid">
         {industry.companies.map((company) => <IndustryCompanyCard key={company.id} simulationId={simulationId} company={company} />)}
       </div>
-      <details className="panel-card companies-disclosure">
-        <summary>GM podesavanja trzista <span>Globalna pravila cijena i ucenja</span></summary>
-        <MarketPolicyEditor simulationId={simulationId} onSaved={onPolicyChanged} />
-      </details>
+      {isMultiplayer ? null : (
+        <details className="panel-card companies-disclosure">
+          <summary>GM podesavanja trzista <span>Globalna pravila cijena i ucenja</span></summary>
+          <MarketPolicyEditor simulationId={simulationId} onSaved={onPolicyChanged} />
+        </details>
+      )}
     </>
   );
 }

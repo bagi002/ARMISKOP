@@ -1,0 +1,53 @@
+import { ENGINEER_SKILLS } from '../../../../shared/education/index.js';
+import { formatShare, marginalGain, skillMeta } from '../../utils/educationUi';
+import { EngineerAvatar, SkillChip } from './EducationBadges';
+
+const SAMPLE_LEVEL = 3;
+
+// Detalj fabrike: efekat svake vestine prema maksimumu i koliko bi dodao sledeci inzenjer nivoa 3.
+function FactoryEngineerEffects({ factory }) {
+  const effects = factory.engineerEffects ?? {};
+  const engineers = factory.engineers ?? [];
+  return (
+    <section className="factory-engineer-effects" aria-label="Inzenjeri fabrike">
+      <header>
+        <strong>Inzenjeri</strong>
+        <span className="muted-text">
+          {engineers.length > 0 ? `${engineers.length} u fabrici · bez ogranicenja broja` : 'Inzenjeri sami dolaze iz univerziteta drzave'}
+        </span>
+      </header>
+      {engineers.length > 0 ? (
+        <ul className="factory-engineer-list">
+          {engineers.map((engineer) => (
+            <li key={engineer.id}>
+              <EngineerAvatar engineer={engineer} size="sm" />
+              <span>{engineer.firstName} {engineer.lastName}</span>
+              <SkillChip skill={engineer.skill} compact />
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      <ul className="factory-effect-bars">
+        {ENGINEER_SKILLS.map((skill) => {
+          const value = effects[skill.key] ?? 0;
+          const meta = skillMeta(skill.key);
+          return (
+            <li key={skill.key} className={`skill-${skill.key}`}>
+              <span className="factory-effect-label"><span aria-hidden="true">{meta.icon}</span> {meta.label}</span>
+              <span
+                className="factory-effect-track"
+                title={`${formatShare(value)} od najvise ${formatShare(skill.max, 0)} (zbir nivoa ${effects.levelSums?.[skill.key] ?? 0})`}
+              >
+                <span style={{ width: `${(value / skill.max) * 100}%` }} />
+              </span>
+              <span className="factory-effect-value">{formatShare(value)}</span>
+              <small className="muted-text">sledeci nivoa {SAMPLE_LEVEL}: +{formatShare(marginalGain(effects, skill.key, SAMPLE_LEVEL))}</small>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
+export default FactoryEngineerEffects;

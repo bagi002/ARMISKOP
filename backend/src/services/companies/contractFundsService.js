@@ -2,6 +2,8 @@ import { all, run } from '../../config/database.js';
 import { withTransaction } from '../../repositories/simulationWarWriteHelpers.js';
 import { findCompany, recordLedger, updateCompany } from '../../repositories/simulationCompanyRepository.js';
 import { applyContractMoney, clearFundsPending, insertPayment } from '../../repositories/simulationProcurementContractRepository.js';
+import { STATE_INCOME } from '../../../../shared/economy/stateIncomePolicy.js';
+import { recordStateIncome } from '../../repositories/simulationStateIncomeLedgerRepository.js';
 
 // Uplate kupca (REQ-SW-190): avans, rata ili ranija uplata odmah su na racunu firme i firma ih slobodno koristi.
 async function creditBuyerPayment({ simulationId, contract, amount, turn, idempotencyKey, note }) {
@@ -48,16 +50,17 @@ async function refundUndelivered(simulationId, contract, amount, turn) {
   await applyContractMoney(contract.id, { escrow: -refund, refunded: refund });
   await recordLedger({ simulationId, companyId: contract.companyId, turn, entryType: 'refund', amount: -refund, referenceType: 'contract', referenceId: contract.id, note: 'Povrat kupcu pri otkazu' });
   await run('UPDATE simulation_states SET starting_budget = starting_budget + ? WHERE id = ?;', [refund, contract.stateId]);
+  await recordStateIncome(contract.stateId, STATE_INCOME.PROCUREMENT_REFUND, refund);
   await insertPayment({ contractId: contract.id, kind: 'refund', amount: refund, turn, idempotencyKey: `cancel:${contract.id}`, note: 'Povrat pri otkazu' });
   return refund;
 }
 
-// Kupac nije platio: firma zadrzava placeno a nepredato do troska vec proizvedenih komada (REQ-SW-191).
+// Otkaz: firma zadrzava placeno a nepredato do iznosa naknade za otkaz (REQ-SW-191, REQ-SW-223).
 async function retainOnBuyerDefault(contract, { escrow, incurredCost }, turn) {
   const retained = Math.min(Math.max(0, Number(escrow || 0)), Math.max(0, Number(incurredCost || 0)));
   if (retained <= 0.005) return 0;
   await applyContractMoney(contract.id, { escrow: -retained, retained });
-  await insertPayment({ contractId: contract.id, kind: 'retained', amount: retained, turn, idempotencyKey: `retained:${contract.id}`, note: 'Zadrzano zbog neplacanja kupca' });
+  await insertPayment({ contractId: contract.id, kind: 'retained', amount: retained, turn, idempotencyKey: `retained:${contract.id}`, note: 'Naknada za otkaz ugovora' });
   return retained;
 }
 

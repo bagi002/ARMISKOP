@@ -1,3 +1,6 @@
+import { parseBudgetPots } from './stateBudgetPotsModel.js';
+import { enrichStatesWithArmyStats } from './stateArmyStatsModel.js';
+
 function calculateStatePoints(budgetEur, territoryKm2) {
   return 0;
 }
@@ -16,6 +19,7 @@ function normalizeStateRow(row) {
     territoryKm2,
     points,
     startingBudget: budgetEur,
+    budgetPots: parseBudgetPots(row.budget_pots),
     territories: territoryKm2,
     isConfederation,
     isUnEntity,
@@ -25,6 +29,8 @@ function normalizeStateRow(row) {
     confederationName: null,
     contributionPercent: null,
     allianceLabel: null,
+    soldierCount: 0,
+    smallArmsCount: 0,
     armoredVehicleCount: 0,
     artilleryCount: 0,
     tankCount: 0,
@@ -97,54 +103,6 @@ function enrichStatesWithConfederations(states, membershipRows = []) {
       confederationId: membership.confederationId,
       confederationName: stateById.get(membership.confederationId)?.name ?? null,
       contributionPercent: membership.contributionPercent
-    };
-  });
-}
-
-function enrichStatesWithArmyStats(states, armies = []) {
-  const armyStatsByStateId = new Map();
-
-  for (const army of armies) {
-    const stateId = Number(army.stateId);
-
-    if (!armyStatsByStateId.has(stateId)) {
-      armyStatsByStateId.set(stateId, {
-        points: 0,
-        armoredVehicleCount: 0,
-        artilleryCount: 0,
-        tankCount: 0,
-        pvoCount: 0,
-        helicopterCount: 0,
-        airplaneCount: 0
-      });
-    }
-
-    const stateStats = armyStatsByStateId.get(stateId);
-    stateStats.points += Number(army.points ?? 0);
-    stateStats.armoredVehicleCount += Number(army.armoredVehicleCount ?? 0);
-    stateStats.artilleryCount += Number(army.artilleryCount ?? 0);
-    stateStats.tankCount += Number(army.tankCount ?? 0);
-    stateStats.pvoCount += Number(army.pvoCount ?? 0);
-    stateStats.helicopterCount += Number(army.helicopterCount ?? 0);
-    stateStats.airplaneCount += Number(army.airplaneCount ?? 0);
-  }
-
-  return states.map((state) => {
-    const stateStats = armyStatsByStateId.get(state.id);
-
-    if (!stateStats) {
-      return state;
-    }
-
-    return {
-      ...state,
-      points: stateStats.points,
-      armoredVehicleCount: stateStats.armoredVehicleCount,
-      artilleryCount: stateStats.artilleryCount,
-      tankCount: stateStats.tankCount,
-      pvoCount: stateStats.pvoCount,
-      helicopterCount: stateStats.helicopterCount,
-      airplaneCount: stateStats.airplaneCount
     };
   });
 }

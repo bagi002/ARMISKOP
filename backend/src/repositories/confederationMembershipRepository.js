@@ -1,0 +1,28 @@
+import { all } from '../config/database.js';
+
+async function findConfederationOfState(simulationId, stateId) {
+  const [row] = await all(
+    `SELECT c.id, c.name FROM simulation_confederation_members link
+     INNER JOIN simulation_states c ON c.id = link.confederation_state_id
+     WHERE link.simulation_id = ? AND link.member_state_id = ?;`,
+    [simulationId, stateId]
+  );
+  return row ? { id: Number(row.id), name: row.name } : null;
+}
+
+// confederationId -> [memberStateId] za sve konfederacije simulacije.
+async function loadConfederationMembers(simulationId) {
+  const rows = await all(
+    'SELECT confederation_state_id, member_state_id FROM simulation_confederation_members WHERE simulation_id = ?;',
+    [simulationId]
+  );
+  const members = new Map();
+  rows.forEach((row) => {
+    const confederationId = Number(row.confederation_state_id);
+    if (!members.has(confederationId)) members.set(confederationId, []);
+    members.get(confederationId).push(Number(row.member_state_id));
+  });
+  return members;
+}
+
+export { findConfederationOfState, loadConfederationMembers };

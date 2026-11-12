@@ -2,6 +2,8 @@ import {
   convertSimulationArmyGroupType,
   createSimulationArmyGroup,
   deleteSimulationArmyGroup,
+  refillSimulationArmyGroup,
+  setSimulationArmyGroupFormation,
   updateSimulationArmyGroup
 } from '../api/armyStructureApi';
 import { fetchSimulationArmyById } from '../api/simulationsApi';
@@ -23,7 +25,11 @@ function resolveArmyMutationHandlers(context) {
       await runArmyMutation(() =>
         updateSimulationArmyGroup(simulationId, armyId, groupModal.targetGroup.id, {
           name: draft.name,
-          parentGroupId: draft.parentGroupId
+          nameIsAuto: draft.nameIsAuto,
+          parentGroupId: draft.parentGroupId,
+          unitType: draft.unitType,
+          personnel: draft.personnel,
+          autoRefill: draft.autoRefill
         })
       );
       return;
@@ -64,6 +70,26 @@ function resolveArmyMutationHandlers(context) {
       useModalError: false
     });
 
+  const setGroupFormation = async (groupId, action) =>
+    runArmyMutation(() => setSimulationArmyGroupFormation(simulationId, armyId, groupId, action), {
+      closeModals: false,
+      useModalError: false
+    });
+
+  // Brza izmjena ljudstva jedinice sa stranice Raspored (REQ-SW-467).
+  const setGroupPersonnel = async (group, personnel) =>
+    runArmyMutation(() => updateSimulationArmyGroup(simulationId, armyId, group.id, {
+      name: group.name,
+      parentGroupId: group.parentGroupId,
+      personnel
+    }), { closeModals: false, useModalError: false });
+
+  const refillGroup = async (groupId) =>
+    runArmyMutation(() => refillSimulationArmyGroup(simulationId, armyId, groupId), {
+      closeModals: false,
+      useModalError: false
+    });
+
   // Kupovina ide preko ugovora (REQ-SW-161); posle potpisa se osvezavaju vojska (isporuka sa stanja) i budzet.
   const submitWeaponStack = async () => {
     await runArmyMutation(() => fetchSimulationArmyById(simulationId, armyId), { refreshSimulation: true });
@@ -75,6 +101,9 @@ function resolveArmyMutationHandlers(context) {
   return {
     deleteGroup,
     moveGroup,
+    refillGroup,
+    setGroupFormation,
+    setGroupPersonnel,
     submitArmyWeaponTransfer,
     submitGroup,
     submitGroupArmyTransfer,

@@ -4,18 +4,8 @@ import useSimulationBattleDetails from '../hooks/useSimulationBattleDetails';
 
 function SimulationBattleDetailPage() {
   const { simulationId, warId, battleId } = useParams();
-  const {
-    detail,
-    warForces,
-    isLoading,
-    error,
-    activeTab,
-    reinforcementSide,
-    withdrawalSide,
-    actionError,
-    isSaving,
-    actions
-  } = useSimulationBattleDetails(simulationId, warId, battleId);
+  const { detail, isLoading, error, activeTab, withdrawalSide, actionError, isSaving, actions } =
+    useSimulationBattleDetails(simulationId, warId, battleId);
 
   if (isLoading) {
     return (
@@ -40,9 +30,7 @@ function SimulationBattleDetailPage() {
   return (
     <SimulationBattleDetailView
       detail={detail}
-      warForces={warForces}
       activeTab={activeTab}
-      reinforcementSide={reinforcementSide}
       withdrawalSide={withdrawalSide}
       actionError={actionError}
       isSaving={isSaving}

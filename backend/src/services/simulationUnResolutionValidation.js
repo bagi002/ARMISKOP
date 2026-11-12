@@ -31,6 +31,13 @@ function parseSupersededIds(value, resolutionKind) {
   return ids;
 }
 
+// Odobravanje predloga MMF kredita je jednokratna odredba rezolucije (REQ-SW-257).
+function parseImfLoanIds(value) {
+  const ids = (Array.isArray(value) ? value : []).map((id) => parsePositiveInteger(id, 'MMF kredit'));
+  if (new Set(ids).size !== ids.length) throw new Error('Isti MMF kredit ne moze biti naveden vise puta.');
+  return ids;
+}
+
 // Rezolucija = vrsta (nova, izmena, ukidanje) + odredbe: trajna pravila, mere sa parametrima i mandat UN vojske (REQ-SW-203).
 function normalizeResolutionPayload(payload) {
   if (!payload || typeof payload !== 'object') {
@@ -56,13 +63,14 @@ function normalizeResolutionPayload(payload) {
   });
   const measures = normalizeUnMeasures(payload.measures);
   const warMandate = normalizeWarMandate(payload.warMandate);
-  const provisionCount = rules.length + measures.length + (warMandate ? 1 : 0);
+  const imfLoanIds = parseImfLoanIds(payload.imfLoanIds);
+  const provisionCount = rules.length + measures.length + (warMandate ? 1 : 0) + imfLoanIds.length;
 
   if (resolutionKind === 'repeal' && provisionCount > 0) {
     throw new Error('Rezolucija o ukidanju ne moze sadrzati odredbe; za nova pravila izaberi vrstu "izmena".');
   }
   if (resolutionKind !== 'repeal' && provisionCount === 0) {
-    throw new Error('Rezolucija mora sadrzati bar jednu odredbu (pravilo, meru ili mandat UN vojske).');
+    throw new Error('Rezolucija mora sadrzati bar jednu odredbu (pravilo, meru, mandat UN vojske ili MMF kredit).');
   }
 
   return {
@@ -74,7 +82,8 @@ function normalizeResolutionPayload(payload) {
     supersedesResolutionIds,
     rules,
     measures,
-    warMandate
+    warMandate,
+    imfLoanIds
   };
 }
 

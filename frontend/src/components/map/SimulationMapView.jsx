@@ -1,16 +1,19 @@
-import { useMemo, useState } from 'react';
-import useMapViewport from '../../hooks/useMapViewport';
-import { buildLegendEntries, buildSimulationMapModel } from '../../utils/simulationMapViewUi.js';
-import MapHatchPatterns from './MapHatchPatterns';
+import { useEffect, useMemo, useState } from 'react';
+import { useMultiplayer } from '../../context/MultiplayerContext';
+import useAirBaseBuilder from '../../hooks/useAirBaseBuilder';
+import useMapUnits from '../../hooks/useMapUnits';
+import { expandSelection } from '../../utils/mapUnitsUi';
+import MapAirBasePanel from './MapAirBasePanel';
+import MapUnitContextMenu from './MapUnitContextMenu';
+import MapUnitPanel from './MapUnitPanel';
+import { buildLegendEntries } from '../../utils/simulationMapViewUi.js';
+import { buildMapDecor } from '../../utils/mapEngine.js';
+import { buildRecordModel, buildRecordScene } from '../../utils/simulationMapSceneUi.js';
+import CanvasMapFrame from './CanvasMapFrame';
 import MapLegend from './MapLegend';
-import MapPoliticalLayer from './MapPoliticalLayer';
-import MapSvgFrame from './MapSvgFrame';
-import MapCityLayer from './MapCityLayer';
 import { buildCityMarkers } from '../../utils/cityEconomyUi';
-import { buildCityLabelObstacles } from '../../utils/mapLabelAvoidance.js';
 
 const LEGEND_STORAGE_KEY = 'armiskop.mapLegendVisible';
-const CITY_LABEL_ZOOM = 2;
 
 function readLegendPreference() {
   try {
@@ -20,7 +23,31 @@ function readLegendPreference() {
   }
 }
 
-function SimulationMapView({ record, title = '', onCitySelect = null }) {
+// Teziste izabrane grupe za "Prikazi na mapi".
+function resolveFocus(nodes, unitId) {
+  const members = [...expandSelection(nodes, [unitId])].map((id) => nodes.find((node) => node.id === id)).filter((node) => node?.x !== undefined);
+  if (!members.length) return null;
+  return { key: `unit-${unitId}`, x: members.reduce((sum, node) => sum + node.x, 0) / members.length, y: members.reduce((sum, node) => sum + node.y, 0) / members.length };
+}
+
+// Glavna mapa simulacije na Canvas-u (REQ-SW-335): detalji, tri nivoa zuma, bitke kao ikone i jedinice
+// sa naredjenjima (REQ-SW-351). onUnitsChange osvjezava jedinice posle naredjenja; focusUnitId ih istice.
+// Vazduhoplovne baze (REQ-SW-357): izgradnja sa mape, onAirBasesChange dobija novu listu baza.
+function SimulationMapView({
+  record, title = '', onCitySelect = null, onBattleSelect = null, simulationId = null, onUnitsChange = null, focusUnitId = null,
+  onAirBasesChange = null
+}) {
+  const { ownsState } = useMultiplayer();
+  const mapUnits = useMapUnits({ simulationId, record, canCommand: ownsState, onUnitsChange: onUnitsChange ?? (() => {}) });
+  const airBaseBuilder = useAirBaseBuilder({ simulationId, record, canCommand: ownsState, onAirBasesChange: onAirBasesChange ?? (() => {}) });
+  const [menu, setMenu] = useState(null);
+  const focus = useMemo(() => (focusUnitId ? resolveFocus(mapUnits.nodes, Number(focusUnitId)) : null), [focusUnitId, mapUnits.nodes]);
+  useEffect(() => {
+    if (focusUnitId) mapUnits.select([Number(focusUnitId)]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [focusUnitId]);
+  const ownStateIds = useMemo(() => new Set(record.states.filter((state) => ownsState(state.id)).map((state) => Number(state.id))), [record.states, ownsState]);
+  const selectedForRenderer = useMemo(() => new Set([...mapUnits.selectedIds, ...mapUnits.highlightIds]), [mapUnits.selectedIds, mapUnits.highlightIds]);
   const [mode, setMode] = useState('states');
   const [areCitiesVisible, setAreCitiesVisible] = useState(true);
   const cityMarkers = useMemo(() => buildCityMarkers(record.map, record.cities ?? []), [record]);
@@ -35,20 +62,21 @@ function SimulationMapView({ record, title = '', onCitySelect = null }) {
   });
   const [highlightKey, setHighlightKey] = useState(null);
   const hasConfederations = record.states.some((state) => state.isConfederation);
-  const model = useMemo(
-    () => buildSimulationMapModel({ map: record.map, states: record.states, battles: record.battles, mode }),
-    [record, mode]
-  );
+  const model = useMemo(() => buildRecordModel(record, mode), [record, mode]);
   const legend = useMemo(() => buildLegendEntries(record.states, mode), [record.states, mode]);
-  const viewport = useMapViewport(model.viewBox, `${record.map.seed}|${record.map.landCells.length}`);
-  const stateById = useMemo(() => new Map(record.states.map((state) => [String(state.id), state])), [record.states]);
-  const colorOf = (key) => stateById.get(String(key))?.color ?? '#6b7a74';
-  const nameOf = (key) => stateById.get(String(key))?.name ?? '';
-  const showCityLabels = viewport.zoomRatio >= CITY_LABEL_ZOOM;
-  const labelObstacles = useMemo(
-    () => (areCitiesVisible ? buildCityLabelObstacles(cityMarkers, viewport.unitsPerPixel, showCityLabels) : null),
-    [areCitiesVisible, cityMarkers, viewport.unitsPerPixel, showCityLabels]
+  const decor = useMemo(() => buildMapDecor(record.map, record.cities ?? [], record.map.decor ?? null), [record.map, record.cities]);
+  const scene = useMemo(
+    () => buildRecordScene({ record, model, decor, cityMarkers, units: mapUnits.nodes }),
+    [record, model, decor, cityMarkers, mapUnits.nodes]
   );
+  const handleSelect = (target, meta) => {
+    setMenu(null);
+    if (airBaseBuilder.handleMapClick(target)) return;
+    if (mapUnits.handleMapClick(target, meta) || !target) return;
+    if (target.kind === 'city') onCitySelect?.(target.city);
+    if (target.kind === 'battle') onBattleSelect?.(target.battle);
+  };
+  const handleContextMenu = (target, point) => setMenu(mapUnits.commandable.length ? { target, x: point.x, y: point.y } : null);
 
   return (
     <div className={`simulation-map-view ${isLegendVisible ? '' : 'legend-hidden'}`}>
@@ -78,6 +106,12 @@ function SimulationMapView({ record, title = '', onCitySelect = null }) {
               {areCitiesVisible ? `Sakrij gradove (${cityMarkers.length})` : `Prikazi gradove (${cityMarkers.length})`}
             </button>
           ) : null}
+          {airBaseBuilder.canBuild && simulationId ? (
+            <button type="button" className="button secondary" onClick={airBaseBuilder.toggle} aria-pressed={airBaseBuilder.isActive}
+              title="Nova vazduhoplovna baza na celiji tvoje drzave van grada">
+              {airBaseBuilder.isActive ? 'Prekini izgradnju baze' : `Gradi vazduhoplovnu bazu${record.airBases?.length ? ` (${record.airBases.length})` : ''}`}
+            </button>
+          ) : null}
           <button
             type="button"
             className="button secondary map-legend-toggle"
@@ -88,34 +122,26 @@ function SimulationMapView({ record, title = '', onCitySelect = null }) {
             {isLegendVisible ? 'Sakrij legendu' : 'Prikazi legendu'}
           </button>
         </div>
-        <MapSvgFrame
-          viewport={viewport}
+        <CanvasMapFrame
+          scene={scene}
+          fitKey={`${record.map.seed}|${record.map.landCells.length}`}
           className="simulation-map-frame"
           ariaLabel="Politicka mapa simulacije"
-          defs={<MapHatchPatterns pairs={model.hatchPairs} colorOf={colorOf} />}
+          highlightKey={highlightKey}
+          showCities={areCitiesVisible}
+          onSelect={handleSelect}
+          onHoverChange={(target) => setHighlightKey(target?.kind === 'state' ? target.stateKey : null)}
+          overlay={mapUnits.overlay}
+          selectedUnitIds={selectedForRenderer}
+          onBoxSelect={mapUnits.selectInBox}
+          onContextMenu={handleContextMenu}
+          focus={focus}
+          hint={airBaseBuilder.hint ?? mapUnits.hint}
+          airRangePoints={mapUnits.airRangePoints}
         >
-          <MapPoliticalLayer
-            unitsPerPixel={viewport.unitsPerPixel}
-            silhouette={model.silhouette}
-            paths={model.paths}
-            labels={model.labels}
-            hatchPaths={model.hatchPaths}
-            colorOf={colorOf}
-            nameOf={nameOf}
-            highlightKey={highlightKey}
-            onHover={setHighlightKey}
-            dimmed={highlightKey ? (owner) => owner !== highlightKey : null}
-            labelObstacles={labelObstacles}
-          />
-          {areCitiesVisible ? (
-            <MapCityLayer
-              markers={cityMarkers}
-              unitsPerPixel={viewport.unitsPerPixel}
-              showLabels={showCityLabels}
-              onSelect={onCitySelect}
-            />
-          ) : null}
-        </MapSvgFrame>
+          {airBaseBuilder.isActive ? <MapAirBasePanel builder={airBaseBuilder} /> : <MapUnitPanel units={mapUnits} onClose={mapUnits.clearSelection} />}
+          <MapUnitContextMenu menu={menu} ownStateIds={ownStateIds} onAction={mapUnits.issue} onClose={() => setMenu(null)} />
+        </CanvasMapFrame>
       </div>
       {isLegendVisible ? (
         <MapLegend entries={legend} highlightKey={highlightKey} onHover={setHighlightKey} hasHatch={model.hatchPaths.length > 0} />

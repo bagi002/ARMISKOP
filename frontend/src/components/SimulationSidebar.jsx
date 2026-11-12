@@ -1,70 +1,112 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { SIMULATION_NAV_GROUPS, simulationPath } from '../utils/simulationNavigation';
+import SidebarIcon from './SidebarIcon';
 
 const globalNavigationItems = [
-  { label: 'Pocetna aplikacije', to: '/' },
-  { label: 'Pregled simulacija', to: '/simulations' },
-  { label: 'Nova simulacija', to: '/simulations/new' }
+  { label: 'Pocetna aplikacije', to: '/', icon: 'home' },
+  { label: 'Pregled simulacija', to: '/simulations', icon: 'list' },
+  { label: 'Nova simulacija', to: '/simulations/new', icon: 'plus' }
 ];
 
-const simulationMenuItems = [
-  { key: 'home', label: 'Pocetna simulacije', implemented: true, routeSuffix: '' },
-  { key: 'states', label: 'Drzave u simulaciji', implemented: true, routeSuffix: '/states' },
-  { key: 'map', label: 'Mapa', implemented: true, routeSuffix: '/map' },
-  { key: 'cities', label: 'Gradovi', implemented: true, routeSuffix: '/cities' },
-  { key: 'factories', label: 'Fabrike', implemented: true, routeSuffix: '/factories' },
-  { key: 'armies', label: 'Vojske', implemented: true, routeSuffix: '/armies' },
-  { key: 'wars', label: 'Ratovi i bitke', implemented: true, routeSuffix: '/wars' },
-  { key: 'market', label: 'Vojni market', implemented: true, routeSuffix: '/market' },
-  { key: 'companies', label: 'Kompanije', implemented: true, routeSuffix: '/companies' },
-  { key: 'un', label: 'UN', implemented: true, routeSuffix: '/un' },
-  { key: 'statistics', label: 'Statistika', implemented: true, routeSuffix: '/statistics' },
-  { key: 'alliances', label: 'Savezi', implemented: false }
-];
+function SidebarItem({ to, icon, label, isActive }) {
+  return (
+    <Link to={to} className={`sidebar-item ${isActive ? 'active' : ''}`} aria-current={isActive ? 'page' : undefined} title={label}>
+      <SidebarIcon name={icon} />
+      <span className="sidebar-item-label">{label}</span>
+    </Link>
+  );
+}
 
-function SimulationSidebar({ mode = 'global', simulationId = null, activeItem = 'home' }) {
-  if (mode === 'simulation') {
-    const simulationRootPath = simulationId ? `/simulations/${simulationId}` : null;
+function SidebarQuickIcons({ group, simulationId }) {
+  return (
+    <div className="sidebar-group-quick">
+      {group.items.map((item) => (
+        <Link key={item.key} to={simulationPath(simulationId, item.routeSuffix)} className="sidebar-quick-item" title={item.label} aria-label={item.label}>
+          <SidebarIcon name={item.key} />
+        </Link>
+      ))}
+    </div>
+  );
+}
 
-    return (
-      <aside className="panel-card simulation-sidebar">
-        <h2>Meni</h2>
-        <ul className="sidebar-menu-list">
-          {simulationMenuItems.map((item) => (
-            <li key={item.label}>
-              {item.implemented && simulationRootPath ? (
-                <Link
-                  to={`${simulationRootPath}${item.routeSuffix}`}
-                  className={`sidebar-link sidebar-menu-link ${activeItem === item.key ? 'active-link' : ''}`}
-                >
-                  <span>{item.label}</span>
-                </Link>
-              ) : (
-                <button type="button" className="sidebar-menu-item upcoming" disabled>
-                  <span>{item.label}</span>
-                  <span className="sidebar-badge">Uskoro</span>
-                </button>
-              )}
+// Otvorena je samo grupa tekuce stranice i najvise jos jedna koju korisnik rasiri; ostale su red ikonica.
+function SidebarGroup({ group, simulationId, activeItem, isExpanded, onToggle }) {
+  const hasActive = group.items.some((item) => item.key === activeItem);
+  const isOpen = hasActive || isExpanded;
+  const listId = `sidebar-group-${group.key}`;
+  return (
+    <li className={`sidebar-group ${hasActive ? 'has-active' : ''} ${isOpen ? 'open' : ''}`}>
+      <button
+        type="button"
+        className="sidebar-group-toggle"
+        aria-expanded={isOpen}
+        aria-controls={listId}
+        disabled={hasActive}
+        title={hasActive ? 'Grupa tekuce stranice' : isOpen ? 'Skupi grupu' : 'Prosiri grupu'}
+        onClick={onToggle}
+      >
+        <span>{group.label}</span>
+        <svg className="sidebar-group-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6" /></svg>
+      </button>
+      {isOpen ? (
+        <ul id={listId} className="sidebar-group-items">
+          {group.items.map((item) => (
+            <li key={item.key}>
+              <SidebarItem
+                to={simulationPath(simulationId, item.routeSuffix)}
+                icon={item.key}
+                label={item.label}
+                isActive={activeItem === item.key}
+              />
             </li>
           ))}
-          <li>
-            <Link to="/" className="sidebar-link sidebar-menu-link sidebar-exit-link">
-              Napusti simulaciju
-            </Link>
-          </li>
         </ul>
+      ) : <SidebarQuickIcons group={group} simulationId={simulationId} />}
+    </li>
+  );
+}
+
+function SimulationSidebar({ mode = 'global', simulationId = null, activeItem = 'home' }) {
+  const [expandedKey, setExpandedKey] = useState(null);
+
+  if (mode === 'simulation' && simulationId) {
+    const toggle = (key) => setExpandedKey((current) => (current === key ? null : key));
+    return (
+      <aside className="panel-card simulation-sidebar">
+        <nav aria-label="Meni simulacije">
+          <ul className="sidebar-groups">
+            {SIMULATION_NAV_GROUPS.map((group) => (
+              <SidebarGroup
+                key={group.key}
+                group={group}
+                simulationId={simulationId}
+                activeItem={activeItem}
+                isExpanded={expandedKey === group.key}
+                onToggle={() => toggle(group.key)}
+              />
+            ))}
+          </ul>
+        </nav>
+        <div className="sidebar-footer">
+          <Link to="/" className="sidebar-item sidebar-exit">
+            <SidebarIcon name="exit" />
+            <span className="sidebar-item-label">Napusti simulaciju</span>
+          </Link>
+        </div>
       </aside>
     );
   }
 
   return (
     <aside className="panel-card simulation-sidebar">
-      <h2>Meni</h2>
-      <nav className="sidebar-nav" aria-label="Global Navigation">
-        {globalNavigationItems.map((item) => (
-          <Link key={item.to} to={item.to} className="sidebar-link">
-            {item.label}
-          </Link>
-        ))}
+      <nav aria-label="Globalna navigacija">
+        <p className="sidebar-heading">Meni</p>
+        <ul className="sidebar-group-items">
+          {globalNavigationItems.map((item) => (
+            <li key={item.to}><SidebarItem to={item.to} icon={item.icon} label={item.label} isActive={false} /></li>
+          ))}
+        </ul>
       </nav>
     </aside>
   );

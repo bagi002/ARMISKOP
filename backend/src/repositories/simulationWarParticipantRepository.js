@@ -4,6 +4,7 @@ import { listWarParticipantRows } from './simulationWarSharedRepository.js';
 import { ensureNoNonAggressionConflict } from './simulationPeaceObligationRepository.js';
 import { ensureNoUnWarEntryBan } from './simulationUnMeasureEnforcementRepository.js';
 import { bumpWarVersion, loadActiveWarContext, withTransaction } from './simulationWarWriteHelpers.js';
+import { recordWarJoined } from './diplomacy/diplomacyWarHooks.js';
 
 async function insertWarParticipant({ simulationId, warId, stateRow, side, simulation }) {
   await run(
@@ -55,37 +56,41 @@ async function loadEligibleStateRows(simulationId, stateIds) {
 }
 
 async function addWarParticipants(simulationId, warId, payload) {
-  return withTransaction(async () => {
-    const { simulation, warRow } = await loadActiveWarContext(simulationId, warId, payload.expectedVersion);
-    const stateRowById = await loadEligibleStateRows(simulationId, payload.participantIds);
-    const participantRows = await listWarParticipantRows(warId);
-    const activeStateIds = new Set(
-      participantRows
-        .filter((participant) => participant.status === 'active' && participant.state_id !== null)
-        .map((participant) => Number(participant.state_id))
-    );
+  return withTransaction(() => joinWarParticipants(simulationId, warId, payload));
+}
 
-    const opposingStateIds = participantRows
-      .filter((participant) => participant.status === 'active' && participant.side !== payload.side)
-      .map((participant) => participant.state_id);
-    await ensureNoNonAggressionConflict(simulationId, payload.participantIds, opposingStateIds, 'Ulazak u rat protiv ove strane');
-    await ensureNoUnWarEntryBan(simulationId, warId, payload.participantIds);
+// Bez sopstvene transakcije: koristi ga i odluka premijera o ulasku u rat (REQ-SW-444).
+async function joinWarParticipants(simulationId, warId, payload) {
+  const { simulation, warRow } = await loadActiveWarContext(simulationId, warId, payload.expectedVersion);
+  const stateRowById = await loadEligibleStateRows(simulationId, payload.participantIds);
+  const participantRows = await listWarParticipantRows(warId);
+  const activeStateIds = new Set(
+    participantRows
+      .filter((participant) => participant.status === 'active' && participant.state_id !== null)
+      .map((participant) => Number(participant.state_id))
+  );
 
-    for (const stateId of payload.participantIds) {
-      if (activeStateIds.has(stateId)) {
-        throw conflictError(
-          `${stateRowById.get(stateId).name} vec aktivno ucestvuje u ovom ratu.`,
-          'participant_already_active'
-        );
-      }
+  const opposingStateIds = participantRows
+    .filter((participant) => participant.status === 'active' && participant.side !== payload.side)
+    .map((participant) => participant.state_id);
+  await ensureNoNonAggressionConflict(simulationId, payload.participantIds, opposingStateIds, 'Ulazak u rat protiv ove strane');
+  await ensureNoUnWarEntryBan(simulationId, warId, payload.participantIds);
 
-      await insertWarParticipant({ simulationId, warId, stateRow: stateRowById.get(stateId), side: payload.side, simulation });
-      activeStateIds.add(stateId);
+  for (const stateId of payload.participantIds) {
+    if (activeStateIds.has(stateId)) {
+      throw conflictError(
+        `${stateRowById.get(stateId).name} vec aktivno ucestvuje u ovom ratu.`,
+        'participant_already_active'
+      );
     }
 
-    await bumpWarVersion(warId);
-    return Number(warRow.id);
-  });
+    await insertWarParticipant({ simulationId, warId, stateRow: stateRowById.get(stateId), side: payload.side, simulation });
+    activeStateIds.add(stateId);
+  }
+
+  await recordWarJoined(simulationId, warId, payload.participantIds, opposingStateIds);
+  await bumpWarVersion(warId);
+  return Number(warRow.id);
 }
 
 async function updateWarDetails(simulationId, warId, payload) {
@@ -105,4 +110,4 @@ async function updateWarDetails(simulationId, warId, payload) {
   });
 }
 
-export { addWarParticipants, insertWarParticipant, updateWarDetails };
+export { addWarParticipants, insertWarParticipant, joinWarParticipants, updateWarDetails };

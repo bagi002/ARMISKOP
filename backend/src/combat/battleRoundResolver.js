@@ -22,6 +22,11 @@ function resolveAutomaticCompletion({ frontPosition, battle, attackerWiped, defe
     return 'defender_forces_destroyed';
   }
 
+  // Bitka susreta (REQ-SW-354) nema front: kraj odredjuju pragovi snage posle runde.
+  if (battle.mode === 'contact') {
+    return null;
+  }
+
   if (frontPosition >= battle.targetTerritory) {
     return 'target_territory_taken';
   }
@@ -54,7 +59,7 @@ function resolveBattleRound({ battle, attackerStacks, defenderStacks }) {
     defender: resolveCarriedDamageAfterRound(attackerLosses)
   };
 
-  const { relativeAdvantage, shift } = resolveFrontShift({
+  const frontShift = resolveFrontShift({
     attackerPushPoints: resolveManeuverPush(points.attacker.groundPoints, attackerLosses.survivingStacks),
     defenderPushPoints: resolveManeuverPush(points.defender.groundPoints, defenderLosses.survivingStacks),
     attackerManeuverStrength: resolveManeuverStrength(attackerLosses.survivingStacks),
@@ -64,6 +69,8 @@ function resolveBattleRound({ battle, attackerStacks, defenderStacks }) {
     attackerCanOccupy: canOccupyTerritory(attackerLosses.survivingStacks),
     defenderCanOccupy: canOccupyTerritory(defenderLosses.survivingStacks)
   });
+  const { relativeAdvantage } = frontShift;
+  const shift = battle.mode === 'contact' ? 0 : frontShift.shift;
 
   const frontPositionBefore = battle.frontPosition;
   let frontPositionAfter = clampFrontPosition(

@@ -92,4 +92,4 @@ function smoothLoop(points, others, iterations) {
   return result;
 }
 
-export { smoothLoop };
+export { chaikinOpen, smoothLoop };

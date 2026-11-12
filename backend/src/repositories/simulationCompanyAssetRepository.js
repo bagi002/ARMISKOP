@@ -98,6 +98,30 @@ async function replanStockOrder({ simulationId, companyId, productId, quantity, 
   }
 }
 
+// Zapoceti nalozi za zalihu se skracuju na potrebnu kolicinu; komad u izradi se zavrsava (REQ-SW-223).
+async function trimStartedStockOrders(productId, keepUnits) {
+  const rows = await all(
+    `SELECT id, quantity, completed, carried_work FROM simulation_company_orders
+     WHERE product_id = ? AND status = 'open' AND contract_batch_id IS NULL AND (completed > 0 OR carried_work > 0) ORDER BY id;`,
+    [productId]
+  );
+  let allowed = Math.max(0, Math.floor(Number(keepUnits) || 0));
+  for (const row of rows) {
+    const remaining = Number(row.quantity) - Number(row.completed);
+    const kept = Math.max(Number(row.carried_work) > 0 ? 1 : 0, Math.min(remaining, allowed));
+    allowed = Math.max(0, allowed - kept);
+    if (kept === remaining) continue;
+    await run('UPDATE simulation_company_orders SET quantity = ?, status = ? WHERE id = ?;',
+      [Number(row.completed) + kept, kept > 0 ? 'open' : 'done', row.id]);
+  }
+}
+
+// Linija se prodaje tacno jednom; vraca false ako je vec prodata (REQ-SW-223).
+async function markLineSold(lineId) {
+  const result = await run("UPDATE simulation_company_lines SET state = 'sold' WHERE id = ? AND state != 'sold';", [lineId]);
+  return Number(result.changes) === 1;
+}
+
 function normalizeProjectRow(row) {
   let details = {};
   try {
@@ -145,7 +169,9 @@ export {
   listLines,
   listOpenOrders,
   listProjects,
+  markLineSold,
   replanStockOrder,
+  trimStartedStockOrders,
   updateLine,
   updateOrderProgress,
   updateProject

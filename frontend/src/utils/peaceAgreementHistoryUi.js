@@ -9,6 +9,7 @@ function collectAgreementCells(agreement) {
   (agreement.clauses ?? []).forEach((clause) => {
     (clause.territoryMovements ?? []).forEach((movement) => cells.transfer.push(...(movement.mapCells ?? [])));
     if (clause.type === 'demilitarized_zone') cells.demilitarized.push(...(clause.mapCells ?? []));
+    if (clause.type === 'state_restoration') cells.transfer.push(...(clause.mapCells ?? []));
   });
   return cells;
 }

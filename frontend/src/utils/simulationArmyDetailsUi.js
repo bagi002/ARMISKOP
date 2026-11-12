@@ -1,10 +1,13 @@
+import { validateUnitStaffing } from './armyUnitStaffingUi';
+
 const armyCategoryLabels = [
-  { key: 'armoredVehicleCount', label: 'Oklopna vozila', short: 'OV' },
-  { key: 'artilleryCount', label: 'Artiljerija', short: 'ART' },
-  { key: 'tankCount', label: 'Tenkovi', short: 'TNK' },
-  { key: 'pvoCount', label: 'PVO', short: 'PVO' },
-  { key: 'helicopterCount', label: 'Helikopteri', short: 'HEL' },
-  { key: 'airplaneCount', label: 'Avioni', short: 'AVI' }
+  { key: 'smallArmsCount', value: 'small_arms', label: 'Puske', short: 'PUS' },
+  { key: 'armoredVehicleCount', value: 'armored_vehicles', label: 'Oklopna vozila', short: 'OV' },
+  { key: 'artilleryCount', value: 'artillery', label: 'Artiljerija', short: 'ART' },
+  { key: 'tankCount', value: 'tanks', label: 'Tenkovi', short: 'TNK' },
+  { key: 'pvoCount', value: 'pvo', label: 'PVO', short: 'PVO' },
+  { key: 'helicopterCount', value: 'helicopters', label: 'Helikopteri', short: 'HEL' },
+  { key: 'airplaneCount', value: 'aircraft', label: 'Avioni', short: 'AVI' }
 ];
 
 const armyGroupTypeOptions = [
@@ -27,6 +30,10 @@ function validateArmyGroupDraft(draft) {
 
   if (!armyGroupTypeOptions.some((option) => option.value === draft.type)) {
     return 'Tip grupe nije validan.';
+  }
+
+  if (draft.type === 'unit' && draft.unitType && draft.personnel !== undefined && Number(draft.personnel) !== 0) {
+    return validateUnitStaffing(draft);
   }
 
   return '';

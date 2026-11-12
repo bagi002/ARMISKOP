@@ -1,0 +1,126 @@
+import { fitCamera, visibleWorldBox } from './mapCamera.js';
+import { paintDecorLayers } from './mapDecorPainter.js';
+import { paintCityLabels, paintRiverLabels, paintStateLabels } from './mapLabelPainter.js';
+import { paintAirBases, paintAirRanges } from './mapAirBasePainter.js';
+import { paintBattles, paintCities, paintHighlight, paintRadii, paintUnits } from './mapMarkerPainter.js';
+import { pickMapTarget } from './mapPick.js';
+import { createStaticLayerCache, paintStaticLayers } from './mapStaticLayer.js';
+import { resolveZoomLevel } from './mapZoomLevels.js';
+
+// MapRenderer (REQ-SW-335): setScene, setCamera, setOptions, resize, render, pick, getView, destroy.
+// Opcije: highlightKey, hover, showCities, minLayerRatio i overlay(ctx, view) za alate editora.
+// Ostatak aplikacije zna samo za ovaj interfejs, pa se Canvas 2D moze zamijeniti (npr. WebGL)
+// bez promjene drugih paketa. Crta se samo kada se nesto promijeni (requestAnimationFrame).
+function createCanvasMapRenderer(canvas) {
+  const ctx = canvas.getContext('2d');
+  const staticCache = createStaticLayerCache();
+  let scene = null;
+  let camera = null;
+  let viewport = { width: 0, height: 0, dpr: 1 };
+  let options = { highlightKey: null, hover: null, showCities: true, minLayerRatio: 0, overlay: null };
+  let frame = 0;
+
+  function buildView() {
+    if (!scene || !camera || !viewport.width || !viewport.height) return null;
+    const fit = fitCamera(scene.worldBox, viewport);
+    const zoomRatio = camera.scale / fit.scale;
+    return {
+      scene,
+      camera,
+      viewport,
+      scale: camera.scale,
+      fitScale: fit.scale,
+      zoomRatio,
+      // Editor detalja (minLayerRatio) prikazuje slojeve detalja i pri manjem zumu.
+      layerRatio: Math.max(zoomRatio, options.minLayerRatio ?? 0),
+      level: resolveZoomLevel(zoomRatio),
+      visible: visibleWorldBox(camera, viewport),
+      ...options
+    };
+  }
+
+  function paintWorld(view) {
+    const { dpr } = viewport;
+    const scale = camera.scale * dpr;
+    ctx.setTransform(scale, 0, 0, scale, (viewport.width / 2 - camera.cx * camera.scale) * dpr, (viewport.height / 2 - camera.cy * camera.scale) * dpr);
+    const bitmap = staticCache.get(scene, view.fitScale * dpr, scale, dpr);
+    if (bitmap) {
+      const box = scene.worldBox;
+      ctx.imageSmoothingEnabled = true;
+      ctx.drawImage(bitmap, box.x, box.y, box.width, box.height);
+    } else {
+      paintStaticLayers(ctx, scene, camera.scale);
+    }
+    paintDecorLayers(ctx, scene, view);
+    paintHighlight(ctx, scene, view.highlightKey, camera.scale);
+    paintRadii(ctx, scene, view);
+    paintAirRanges(ctx, scene, view);
+  }
+
+  function paintScreen(view) {
+    ctx.setTransform(viewport.dpr, 0, 0, viewport.dpr, 0, 0);
+    paintCities(ctx, scene, view);
+    paintAirBases(ctx, scene, view);
+    paintRiverLabels(ctx, scene, view);
+    paintStateLabels(ctx, scene, view);
+    paintCityLabels(ctx, scene, view);
+    paintUnits(ctx, scene, view);
+    paintBattles(ctx, scene, view);
+    // Sloj alata (npr. editor detalja) u pikselima ekrana.
+    if (view.overlay) {
+      ctx.save();
+      view.overlay(ctx, view);
+      ctx.restore();
+    }
+  }
+
+  function render() {
+    frame = 0;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const view = buildView();
+    if (!view) return;
+    paintWorld(view);
+    paintScreen(view);
+  }
+
+  function requestRender() {
+    if (!frame) frame = requestAnimationFrame(render);
+  }
+
+  return {
+    setScene(nextScene) {
+      scene = nextScene;
+      staticCache.clear();
+      requestRender();
+    },
+    setCamera(nextCamera) {
+      camera = nextCamera;
+      requestRender();
+    },
+    setOptions(nextOptions) {
+      options = { ...options, ...nextOptions };
+      requestRender();
+    },
+    resize(width, height, dpr = 1) {
+      viewport = { width, height, dpr };
+      canvas.width = Math.max(1, Math.round(width * dpr));
+      canvas.height = Math.max(1, Math.round(height * dpr));
+      staticCache.clear();
+      requestRender();
+    },
+    render,
+    pick(screenX, screenY) {
+      const view = buildView();
+      return view ? pickMapTarget(view, screenX, screenY) : null;
+    },
+    getView: buildView,
+    destroy() {
+      if (frame) cancelAnimationFrame(frame);
+      frame = 0;
+      staticCache.clear();
+    }
+  };
+}
+
+export { createCanvasMapRenderer };

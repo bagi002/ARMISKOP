@@ -1,0 +1,72 @@
+/* Kartice gradova na stranici drzave i imenik gradova (REQ-SW-259). */
+.state-cities-directory { display: grid; gap: 0.85rem; }
+
+.state-city-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 0.75rem; }
+.state-city-tiles.compact { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+.state-city-tile {
+  display: grid;
+  align-content: start;
+  gap: 0.45rem;
+  padding: 0.8rem 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 5%, var(--bg-secondary)), var(--bg-secondary));
+  cursor: pointer;
+  transition: border-color 0.12s ease, transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.state-city-tile:hover,
+.state-city-tile:focus-visible { border-color: var(--accent); box-shadow: 0 8px 20px var(--shadow); outline: none; transform: translateY(-2px); }
+.state-city-tile.locked { cursor: default; }
+.state-city-tile.locked:hover { border-color: var(--border); box-shadow: none; transform: none; }
+.state-city-tile.capital { border-top: 3px solid var(--accent); }
+.state-city-tile.occupied { border-color: color-mix(in srgb, var(--danger) 55%, var(--border)); }
+
+.state-city-tile.highlighted {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 45%, transparent);
+  animation: state-city-pulse 1.4s ease-out 2;
+}
+
+@keyframes state-city-pulse {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 60%, transparent); }
+  100% { box-shadow: 0 0 0 12px transparent; }
+}
+
+.state-city-tile-head { display: flex; align-items: center; gap: 0.4rem; min-width: 0; }
+.state-city-tile-name { display: flex; align-items: center; gap: 0.35rem; min-width: 0; margin-right: auto; }
+.state-city-tile-name strong { overflow: hidden; font-size: 1rem; text-overflow: ellipsis; white-space: nowrap; }
+.state-city-star { color: #e8c35a; }
+
+.state-city-flag {
+  flex: none;
+  padding: 0.05rem 0.45rem;
+  border: 1px solid color-mix(in srgb, var(--accent) 60%, var(--border));
+  border-radius: 999px;
+  color: var(--text-primary);
+  font-size: 0.66rem;
+  font-weight: 700;
+}
+
+.state-city-flag.bad { border-color: var(--danger); color: var(--danger); }
+.state-city-tile-state { display: flex; align-items: center; gap: 0.35rem; color: var(--text-secondary); font-size: 0.75rem; }
+
+.state-city-tile-pop { display: flex; align-items: baseline; gap: 0.5rem; }
+.state-city-tile-pop-value { font-size: 1.35rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.state-city-tile-change { color: var(--text-secondary); font-size: 0.78rem; }
+.state-city-tile-change.positive { color: var(--success); }
+.state-city-tile-change.negative { color: var(--danger); }
+
+.state-city-tile-size { height: 5px; overflow: hidden; border-radius: 999px; background: var(--bg-tertiary); }
+.state-city-tile-size > span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--accent), var(--accent-hover)); }
+
+.state-city-tile-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.35rem 0.7rem; margin: 0.15rem 0 0; }
+.state-city-tile-facts div { display: grid; }
+.state-city-tile-facts dt { color: var(--text-secondary); font-size: 0.68rem; letter-spacing: 0.04em; text-transform: uppercase; }
+.state-city-tile-facts dd { margin: 0; font-size: 0.88rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.state-city-tile-facts dd small { color: var(--text-secondary); font-weight: 400; }
+.state-city-tile-facts dd.positive { color: var(--success); }
+.state-city-tile-facts dd.negative { color: var(--danger); }
+
+.economy-city-row.highlighted { background: color-mix(in srgb, var(--accent) 16%, transparent); box-shadow: inset 3px 0 0 var(--accent); }

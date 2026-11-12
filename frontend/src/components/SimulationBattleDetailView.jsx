@@ -2,29 +2,24 @@ import BattleCasualtiesTab from './BattleCasualtiesTab';
 import BattleDetailHeader from './BattleDetailHeader';
 import BattleOverview from './BattleOverview';
 import BattleNavigation from './BattleNavigation';
-import BattleReinforcementModal from './BattleReinforcementModal';
 import BattleRoundsTab from './BattleRoundsTab';
 import BattleSidePanel from './BattleSidePanel';
 import BattleWithdrawalModal from './BattleWithdrawalModal';
 import SimulationSidebar from './SimulationSidebar';
-import { resolveSideForcesForParticipant, resolveUnForcesAvailableForBattleSide } from '../utils/battleParticipantUi';
+import { useMultiplayer } from '../context/MultiplayerContext';
+import { canActForBattleRole, ownsEngagement } from '../utils/multiplayerWarUi';
 
 function resolveSideParticipants(war, sideKey) {
   const side = sideKey === 'A' ? war.sideA : war.sideB;
   return side.participants.filter((participant) => participant.status === 'active');
 }
 
-function SimulationBattleDetailView({
-  detail,
-  warForces,
-  activeTab,
-  reinforcementSide,
-  withdrawalSide,
-  actionError,
-  isSaving,
-  actions
-}) {
+// Detalj bitke (REQ-SW-353, REQ-SW-360): pojacanja stizu kretanjem na mapi, ovdje ostaju povlacenje,
+// ime bitke, snaga strana prema pragovima, runde i gubici.
+function SimulationBattleDetailView({ detail, activeTab, withdrawalSide, actionError, isSaving, actions }) {
+  const multiplayer = useMultiplayer();
   const { simulation, war, battle, attacker, defender, rounds } = detail;
+  const canAct = (role) => canActForBattleRole(war, battle, role, multiplayer);
   const totalLostQuantity = attacker.losses.quantity + defender.losses.quantity;
   const tabs = [
     { key: 'overview', label: 'Pregled' },
@@ -32,16 +27,6 @@ function SimulationBattleDetailView({
     { key: 'rounds', label: 'Krugovi', count: rounds.length },
     { key: 'casualties', label: 'Gubici', count: totalLostQuantity }
   ];
-
-  const sides = { A: war.sideA, B: war.sideB };
-  const reinforcementForces = reinforcementSide
-    ? resolveSideForcesForParticipant(
-        sides,
-        warForces,
-        reinforcementSide === 'attacker' ? battle.attackerParticipantId : battle.defenderParticipantId,
-        { includeUnForces: resolveUnForcesAvailableForBattleSide(battle, reinforcementSide) }
-      )
-    : [];
 
   return (
     <div className="simulation-home-layout">
@@ -52,7 +37,10 @@ function SimulationBattleDetailView({
           war={war}
           battle={battle}
           isBusy={isSaving}
+          canConclude={canAct}
+          canRename={canAct('attacker') || canAct('defender')}
           onConclude={actions.concludeBattle}
+          onRename={actions.renameBattle}
         />
 
         {actionError ? <p role="alert" className="form-message error">{actionError}</p> : null}
@@ -60,7 +48,7 @@ function SimulationBattleDetailView({
         <BattleNavigation tabs={tabs} activeTab={activeTab} onSelect={actions.setActiveTab} />
         <section id={`battle-panel-${activeTab}`} role="tabpanel" tabIndex={0}
           aria-labelledby={`battle-tab-${activeTab}`} className="battle-tab-panel">
-        {activeTab === 'overview' ? <BattleOverview detail={detail} actions={actions} isBusy={isSaving} /> : null}
+        {activeTab === 'overview' ? <BattleOverview detail={detail} actions={actions} isBusy={isSaving} canAct={canAct} /> : null}
         {activeTab === 'forces' ? (
         <section className="battle-forces-panels">
           <BattleSidePanel
@@ -70,8 +58,7 @@ function SimulationBattleDetailView({
             stateName={battle.attackerStateName}
             participants={resolveSideParticipants(war, battle.attackerSide)}
             battleStatus={battle.status}
-            onReinforce={() => actions.openReinforcement('attacker')}
-            onWithdraw={() => actions.openWithdrawal('attacker')}
+            onWithdraw={canAct('attacker') ? () => actions.openWithdrawal('attacker') : null}
             isBusy={isSaving}
           />
           <BattleSidePanel
@@ -81,8 +68,7 @@ function SimulationBattleDetailView({
             stateName={battle.defenderStateName}
             participants={resolveSideParticipants(war, battle.defenderSide)}
             battleStatus={battle.status}
-            onReinforce={() => actions.openReinforcement('defender')}
-            onWithdraw={() => actions.openWithdrawal('defender')}
+            onWithdraw={canAct('defender') ? () => actions.openWithdrawal('defender') : null}
             isBusy={isSaving}
           />
         </section>
@@ -106,23 +92,12 @@ function SimulationBattleDetailView({
         </section>
       </div>
 
-      {reinforcementSide ? (
-        <BattleReinforcementModal
-          battle={battle}
-          side={reinforcementSide}
-          forces={reinforcementForces}
-          isSaving={isSaving}
-          errorMessage={actionError}
-          onClose={actions.closeReinforcement}
-          onSubmit={actions.sendReinforcements}
-        />
-      ) : null}
-
       {withdrawalSide ? (
         <BattleWithdrawalModal
           battle={battle}
           side={withdrawalSide}
           engagements={withdrawalSide === 'attacker' ? attacker.engagements : defender.engagements}
+          canWithdraw={(engagement) => ownsEngagement(engagement, multiplayer)}
           isSaving={isSaving}
           errorMessage={actionError}
           onClose={actions.closeWithdrawal}

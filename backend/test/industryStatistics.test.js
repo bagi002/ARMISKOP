@@ -73,7 +73,7 @@ test('statistika industrije: snimak kompanija i trzista na kraju poteza, porudzb
   let record = await getIndustryStatisticsRecord(simulationId);
   assert.deepEqual(record.turns, []);
   assert.equal(record.companies.length, 7);
-  assert.equal(record.market.categories.length, 7);
+  assert.equal(record.market.categories.length, 8);
 
   const { offers } = await getMarketOffers(simulationId, { stateId });
   const offer = offers.find((entry) => entry.freeStock >= 2);

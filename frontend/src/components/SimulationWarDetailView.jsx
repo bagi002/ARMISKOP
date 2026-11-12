@@ -1,4 +1,3 @@
-import BattleWizardModal from './BattleWizardModal';
 import PeaceAgreementModal from './PeaceAgreementModal';
 import SimulationSidebar from './SimulationSidebar';
 import WarBattlesPanel from './WarBattlesPanel';
@@ -13,26 +12,7 @@ import WarTimelinePanel from './WarTimelinePanel';
 import { formatPoints, formatTerritory, formatWarDate } from '../utils/simulationWarsUi';
 
 function WarDetailModals({ detail, modal, isSaving, actions }) {
-  const { war, sides, activeBattles, forces, territoryAvailability, availableParticipantOptions, confederationMembers } =
-    detail;
-
-  if (modal.name === 'battle') {
-    return (
-      <BattleWizardModal
-        simulationId={detail.simulation.id}
-        war={war}
-        sides={sides}
-        forces={forces}
-        territoryAvailability={territoryAvailability}
-        confederationMembers={confederationMembers}
-        isSaving={isSaving}
-        errorMessage={modal.error}
-        conflictCode={modal.conflictCode}
-        onClose={actions.closeModal}
-        onSubmit={actions.createBattle}
-      />
-    );
-  }
+  const { war, sides, activeBattles, availableParticipantOptions, confederationMembers } = detail;
 
   if (modal.name === 'participants') {
     return (
@@ -144,7 +124,7 @@ function SimulationWarDetailView({ detail, activeTab, modal, isSaving, actions }
                 war.status === 'active'
                   ? war.activeCeasefire
                     ? `Nove bitke su blokirane do ${formatWarDate(war.activeCeasefire.ceasefireUntilYear, war.activeCeasefire.ceasefireUntilMonth)}.`
-                    : 'Pokreni bitku akcijom u zaglavlju rata.'
+                    : 'Bitka nastaje kada se jedinice strana sretnu na mapi.'
                   : 'Zavrsen rat vise ne moze imati aktivne bitke.'
               }
             />

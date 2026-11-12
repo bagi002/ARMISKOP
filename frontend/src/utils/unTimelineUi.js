@@ -70,7 +70,7 @@ function buildUnTimeline(unOrganization) {
       year: request.requestedYear, month: request.requestedMonth, step: STEP.request, order: request.id
     })),
     ...(unOrganization.resolutions ?? []).flatMap(resolutionEvents),
-    ...(unOrganization.imfLoans ?? []).map((loan) => ({
+    ...(unOrganization.imfLoans ?? []).filter((loan) => loan.status === 'active' || loan.status === 'completed').map((loan) => ({
       id: `imf-${loan.id}`, group: 'imf', tone: 'imf', title: loan.toStateName, label: 'Odobren MMF kredit',
       detail: `${formatEur(loan.principalAmount)} · rezolucija br. ${loan.resolutionNumber}`,
       year: loan.approvedYear, month: loan.approvedMonth, step: STEP.imf, order: loan.id

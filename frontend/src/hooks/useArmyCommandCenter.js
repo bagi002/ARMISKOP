@@ -110,6 +110,8 @@ function useArmyCommandCenter(army) {
     selectedNode,
     selectedNodeId: selectedNode.id,
     setStructureSearchTerm,
+    stateColor: army?.stateColor ?? null,
+    simulationId: army?.simulationId ?? null,
     structureSearchTerm,
     toggleGroup
   };

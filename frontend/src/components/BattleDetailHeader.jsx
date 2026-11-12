@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import BattleRenameForm from './BattleRenameForm';
 import WarStatusBadge from './WarStatusBadge';
 import { formatTerritory, formatWarDate } from '../utils/simulationWarsUi';
 import { resolveConclusionHint } from '../utils/simulationBattleUi';
@@ -47,8 +48,52 @@ function ConcludeAction({ battle, role, isBusy, onConclude }) {
   );
 }
 
-function BattleDetailHeader({ simulationId, war, battle, isBusy, onConclude }) {
+function ContactFacts({ battle }) {
+  return battle.status === 'completed' ? (
+    <div>
+      <dt>Ishod</dt>
+      <dd>{battle.outcomeLabel} - {battle.completionReasonLabel}</dd>
+    </div>
+  ) : null;
+}
+
+function FrontFacts({ battle }) {
+  return (
+    <>
+      <div>
+        <dt>Ciljana teritorija</dt>
+        <dd>{battle.targetTerritory} km2</dd>
+      </div>
+      <div>
+        <dt>Zaledje napadaca</dt>
+        <dd>{battle.backlineTerritory} km2</dd>
+      </div>
+      <div>
+        <dt>Trenutni front</dt>
+        <dd className={battle.frontPosition >= 0 ? 'positive' : 'negative'}>{formatTerritory(battle.frontPosition)}</dd>
+      </div>
+      {battle.status === 'completed' ? (
+        <div>
+          <dt>Ishod</dt>
+          <dd>
+            {battle.outcomeLabel} - {battle.completionReasonLabel} ({formatTerritory(battle.territoryTransfer)})
+          </dd>
+        </div>
+      ) : (
+        <div>
+          <dt>Prag napadaca</dt>
+          <dd>{battle.attackerThreshold} km2</dd>
+        </div>
+      )}
+    </>
+  );
+}
+
+// Zaglavlje bitke. Bitka susreta (REQ-SW-354, REQ-SW-360) nema front u km2 ni rucni zavrsetak:
+// zavrsava se po pragovima snage ili povlacenjem jedne strane.
+function BattleDetailHeader({ simulationId, war, battle, isBusy, canConclude = () => true, canRename = false, onConclude, onRename = null }) {
   const isActive = battle.status === 'active';
+  const isContact = Boolean(battle.isContact);
 
   return (
     <section className="panel-card battle-detail-header">
@@ -78,7 +123,7 @@ function BattleDetailHeader({ simulationId, war, battle, isBusy, onConclude }) {
             completedLabel="Zavrsena"
             reason={battle.completionReasonLabel}
           />
-
+          {canRename && onRename ? <BattleRenameForm battle={battle} isBusy={isBusy} onRename={onRename} /> : null}
         </div>
       </div>
 
@@ -91,46 +136,27 @@ function BattleDetailHeader({ simulationId, war, battle, isBusy, onConclude }) {
           <dt>Odigrano krugova</dt>
           <dd>{battle.roundsPlayed}</dd>
         </div>
-        <div>
-          <dt>Ciljana teritorija</dt>
-          <dd>{battle.targetTerritory} km2</dd>
-        </div>
-        <div>
-          <dt>Zaledje napadaca</dt>
-          <dd>{battle.backlineTerritory} km2</dd>
-        </div>
-        <div>
-          <dt>Trenutni front</dt>
-          <dd className={battle.frontPosition >= 0 ? 'positive' : 'negative'}>{formatTerritory(battle.frontPosition)}</dd>
-        </div>
-        {battle.status === 'completed' ? (
-          <div>
-            <dt>Ishod</dt>
-            <dd>
-              {battle.outcomeLabel} - {battle.completionReasonLabel} ({formatTerritory(battle.territoryTransfer)})
-            </dd>
-          </div>
-        ) : (
-          <div>
-            <dt>Prag napadaca</dt>
-            <dd>{battle.attackerThreshold} km2</dd>
-          </div>
-        )}
+        {isContact ? <ContactFacts battle={battle} /> : <FrontFacts battle={battle} />}
       </dl>
 
-      {isActive ? (
+      {isActive && isContact ? (
+        <p className="battle-readonly-note">
+          Bitka se zavrsava kada napadac padne na prag svoje snage, branilac na svoj, ili kada jedna strana povuce sve jedinice.
+          Porazena strana se prinudno povlaci.
+        </p>
+      ) : null}
+      {isActive && !isContact ? (
         <details className="battle-conclusion-disclosure">
           <summary>Završetak bitke <span>Uslovi i potvrda prenosa teritorije</span></summary>
           <div className="battle-conclusion-options">
             <div><p>{resolveConclusionHint(battle, 'attacker')}</p>
-              <ConcludeAction battle={battle} role="attacker" isBusy={isBusy} onConclude={onConclude} /></div>
+              {canConclude('attacker') ? <ConcludeAction battle={battle} role="attacker" isBusy={isBusy} onConclude={onConclude} /> : null}</div>
             <div><p>{resolveConclusionHint(battle, 'defender')}</p>
-              <ConcludeAction battle={battle} role="defender" isBusy={isBusy} onConclude={onConclude} /></div>
+              {canConclude('defender') ? <ConcludeAction battle={battle} role="defender" isBusy={isBusy} onConclude={onConclude} /> : null}</div>
           </div>
         </details>
-      ) : (
-        <p className="battle-readonly-note">Zavrsena bitka je potpuno read-only i njeni rezultati su neizmenjivi.</p>
-      )}
+      ) : null}
+      {!isActive ? <p className="battle-readonly-note">Zavrsena bitka je potpuno read-only i njeni rezultati su neizmenjivi.</p> : null}
     </section>
   );
 }

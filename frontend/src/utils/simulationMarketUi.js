@@ -2,6 +2,16 @@ import { resolvePricePerPoint, resolveWeaponPoints } from './marketWeaponMetrics
 
 const marketWeaponCategoryOptions = [
   {
+    value: 'small_arms',
+    label: 'Puske',
+    step: 0.01,
+    limits: {
+      attack: { min: 0.3, max: 1.5 },
+      defense: { min: 0.2, max: 1.0 },
+      health: { min: 0.5, max: 2.0 }
+    }
+  },
+  {
     value: 'armored_vehicles',
     label: 'Oklopna vozila',
     limits: {

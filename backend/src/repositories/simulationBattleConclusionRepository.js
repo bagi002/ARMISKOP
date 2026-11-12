@@ -4,6 +4,10 @@ import { settleBattle } from './simulationBattleSettlementRepository.js';
 import { loadActiveBattleContext, withTransaction } from './simulationWarWriteHelpers.js';
 
 function ensureConclusionAllowed(battleRow, role) {
+  if (battleRow.origin === 'contact') {
+    throw conflictError('Bitka susreta se zavrsava po pragovima snage ili povlacenjem jedne strane.', 'contact_battle_conclusion');
+  }
+
   const eligibility = resolveConclusionEligibility({
     targetTerritory: Number(battleRow.target_territory),
     frontPosition: Number(battleRow.front_position)

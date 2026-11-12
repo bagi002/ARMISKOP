@@ -1,0 +1,78 @@
+import { useState } from 'react';
+import { answerProposal } from '../../api/simulationMultiplayerApi';
+import { useMultiplayer } from '../../context/MultiplayerContext';
+import { PROPOSAL_STATUS_LABELS, describeProposalWaiting, playerName, splitProposals } from '../../utils/multiplayerOwnershipUi';
+
+function ProposalRow({ proposal, players, actions }) {
+  return (
+    <li className={`multiplayer-proposal status-${proposal.status}`}>
+      <div>
+        <strong>{proposal.summary}</strong>
+        <span className="muted-text">
+          Predlaze {playerName(players, proposal.proposerPlayerId)}
+          {proposal.status === 'pending' ? ` · ceka: ${describeProposalWaiting(proposal, players)}` : ` · ${PROPOSAL_STATUS_LABELS[proposal.status]}`}
+          {proposal.resultMessage ? ` (${proposal.resultMessage})` : ''}
+        </span>
+      </div>
+      {actions}
+    </li>
+  );
+}
+
+function MultiplayerProposalsPanel() {
+  const { simulationId, player, players, status, refresh } = useMultiplayer();
+  const [busyId, setBusyId] = useState(null);
+  const [error, setError] = useState('');
+  const { awaitingMe, mine, recent } = splitProposals(status?.proposals ?? [], player?.id);
+
+  const answer = async (proposalId, decision) => {
+    setBusyId(proposalId);
+    setError('');
+    try {
+      const proposal = await answerProposal(simulationId, proposalId, decision);
+      if (proposal.status === 'failed') setError(`Predlog nije izvrsen: ${proposal.resultMessage}`);
+      await refresh();
+    } catch (requestError) {
+      setError(requestError.message);
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const button = (proposalId, decision, label, tone) => (
+    <button type="button" className={`button ${tone}`} disabled={busyId === proposalId} onClick={() => answer(proposalId, decision)}>{label}</button>
+  );
+
+  return (
+    <div className="multiplayer-proposals">
+      {error ? <p className="form-message error">{error}</p> : null}
+      <h3>Ceka tvoj odgovor</h3>
+      {awaitingMe.length === 0 ? <p className="muted-text">Nema predloga za tebe.</p> : (
+        <ul>
+          {awaitingMe.map((proposal) => (
+            <ProposalRow key={proposal.id} proposal={proposal} players={players}
+              actions={<span className="multiplayer-proposal-actions">{button(proposal.id, 'accept', 'Prihvati', 'primary')}{button(proposal.id, 'reject', 'Odbij', 'secondary')}</span>} />
+          ))}
+        </ul>
+      )}
+      {mine.length > 0 ? (
+        <>
+          <h3>Tvoji predlozi</h3>
+          <ul>
+            {mine.map((proposal) => (
+              <ProposalRow key={proposal.id} proposal={proposal} players={players} actions={button(proposal.id, 'reject', 'Povuci', 'ghost')} />
+            ))}
+          </ul>
+        </>
+      ) : null}
+      {recent.length > 0 ? (
+        <>
+          <h3>Nedavno zatvoreni</h3>
+          <ul>{recent.map((proposal) => <ProposalRow key={proposal.id} proposal={proposal} players={players} />)}</ul>
+        </>
+      ) : null}
+    </div>
+  );
+}
+
+export default MultiplayerProposalsPanel;

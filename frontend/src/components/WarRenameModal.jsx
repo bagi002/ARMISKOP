@@ -1,9 +1,14 @@
 import { useState } from 'react';
 import WarModalShell from './WarModalShell';
+import { useMultiplayer } from '../context/MultiplayerContext';
+import { canActForWarSide } from '../utils/multiplayerWarUi';
 
 function WarRenameModal({ war, isSaving, errorMessage, onClose, onSubmit }) {
   const [draft, setDraft] = useState({ name: war.name, sideAName: war.sideAName, sideBName: war.sideBName });
   const updateDraft = (changes) => setDraft((currentDraft) => ({ ...currentDraft, ...changes }));
+  const multiplayer = useMultiplayer();
+  const canRenameA = canActForWarSide(war.sideA, multiplayer);
+  const canRenameB = canActForWarSide(war.sideB, multiplayer);
 
   const handleSubmit = (event) => {
     event.preventDefault();
@@ -45,7 +50,7 @@ function WarRenameModal({ war, isSaving, errorMessage, onClose, onSubmit }) {
               value={draft.sideAName}
               onChange={(event) => updateDraft({ sideAName: event.target.value })}
               maxLength={80}
-              disabled={isSaving}
+              disabled={isSaving || !canRenameA}
               required
             />
           </label>
@@ -56,7 +61,7 @@ function WarRenameModal({ war, isSaving, errorMessage, onClose, onSubmit }) {
               value={draft.sideBName}
               onChange={(event) => updateDraft({ sideBName: event.target.value })}
               maxLength={80}
-              disabled={isSaving}
+              disabled={isSaving || !canRenameB}
               required
             />
           </label>
@@ -64,6 +69,7 @@ function WarRenameModal({ war, isSaving, errorMessage, onClose, onSubmit }) {
 
         <p className="war-modal-note">
           Izmena menja samo citljive nazive. Strane postojecih ucesnika i istorijski datumi ostaju nepromenjeni.
+          {multiplayer.isMultiplayer ? ' Naziv protivnicke strane menja njen igrac.' : ''}
         </p>
         {errorMessage ? <p className="form-message error">{errorMessage}</p> : null}
 

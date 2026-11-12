@@ -1,93 +1,53 @@
 import { run } from '../config/database.js';
 import { findSimulationById } from './simulationRepository.js';
-import {
-  ensureAdoptedResolutionApproval,
-  ensureImfLoanRecipient,
-  ensureResolutionNotUsedForImfLoan,
-  ensureStateInCrisis,
-  resolveImfRepaymentPlan
-} from './simulationUnImfLoanValidationRepository.js';
-import {
-  ensureSimulationExists,
-  findSimulationTimeline,
-  getUnOrganizationInSimulation
-} from './simulationUnSharedRepository.js';
-import { applyUnTreasuryDelta, readUnTreasuryBudget } from './simulationUnTreasuryRepository.js';
+import { ensureImfLoanParty, findImfLoan, resolveImfRepaymentPlan } from './simulationUnImfLoanValidationRepository.js';
+import { ensureSimulationExists, findSimulationTimeline } from './simulationUnSharedRepository.js';
 
-async function createUnImfLoan(simulationId, payload) {
+// Predlog MMF kredita se samo cuva; novac se isplacuje tek kada ga usvojena rezolucija navede (REQ-SW-257).
+async function proposeUnImfLoan(simulationId, payload) {
   await ensureSimulationExists(simulationId);
-  await ensureImfLoanRecipient(simulationId, payload.toStateId);
-  await ensureStateInCrisis(simulationId, payload.toStateId);
-  await ensureAdoptedResolutionApproval(simulationId, payload.resolutionId, payload.toStateId);
-  await ensureResolutionNotUsedForImfLoan(simulationId, payload.resolutionId);
+  await ensureImfLoanParty(simulationId, payload.proposerStateId, 'Drzava predlagac');
+  await ensureImfLoanParty(simulationId, payload.toStateId, 'Drzava korisnik');
 
   const timelineRow = await findSimulationTimeline(simulationId);
-  const unOrganizationRow = await getUnOrganizationInSimulation(simulationId);
-  const treasuryBudget = await readUnTreasuryBudget(simulationId, Number(unOrganizationRow.un_state_id));
+  const plan = resolveImfRepaymentPlan(payload.principalAmount, payload.interestPercent, payload.installmentCount);
 
-  if (treasuryBudget < payload.principalAmount) {
-    throw new Error('UN trezor nema dovoljno sredstava za odobrenje MMF kredita.');
-  }
-
-  const repaymentPlan = resolveImfRepaymentPlan(
-    payload.principalAmount,
-    payload.interestPercent,
-    payload.installmentCount
+  await run(
+    `
+      INSERT INTO simulation_un_imf_loans (
+        simulation_id, resolution_id, to_state_id, proposer_state_id, principal_amount, interest_percent,
+        installment_count, installment_amount, remaining_amount, paid_installments, status, proposed_year, proposed_month
+      )
+      VALUES (?, NULL, ?, ?, ?, ?, ?, ?, ?, 0, 'proposed', ?, ?);
+    `,
+    [
+      simulationId,
+      payload.toStateId,
+      payload.proposerStateId,
+      payload.principalAmount,
+      payload.interestPercent,
+      payload.installmentCount,
+      plan.installmentAmount,
+      plan.totalRepayment,
+      timelineRow?.current_year ?? null,
+      timelineRow?.current_month ?? null
+    ]
   );
-
-  await run('BEGIN TRANSACTION;');
-
-  try {
-    await applyUnTreasuryDelta(simulationId, Number(unOrganizationRow.un_state_id), -payload.principalAmount);
-
-    await run(
-      `
-        UPDATE simulation_states
-        SET starting_budget = starting_budget + ?
-        WHERE simulation_id = ? AND id = ?;
-      `,
-      [payload.principalAmount, simulationId, payload.toStateId]
-    );
-
-    await run(
-      `
-        INSERT INTO simulation_un_imf_loans (
-          simulation_id,
-          resolution_id,
-          to_state_id,
-          principal_amount,
-          interest_percent,
-          installment_count,
-          installment_amount,
-          remaining_amount,
-          paid_installments,
-          status,
-          approved_year,
-          approved_month
-        )
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, 'active', ?, ?);
-      `,
-      [
-        simulationId,
-        payload.resolutionId,
-        payload.toStateId,
-        payload.principalAmount,
-        payload.interestPercent,
-        payload.installmentCount,
-        repaymentPlan.installmentAmount,
-        repaymentPlan.totalRepayment,
-        Number(timelineRow?.current_year ?? null),
-        Number(timelineRow?.current_month ?? null)
-      ]
-    );
-
-    await run('COMMIT;');
-  } catch (error) {
-    await run('ROLLBACK;');
-    throw error;
-  }
 
   return findSimulationById(simulationId);
 }
 
-export { createUnImfLoan };
+// Predlagac povlaci predlog dok ga nijedna rezolucija na glasanju ne navodi.
+async function withdrawUnImfLoan(simulationId, loanId, proposerStateId) {
+  await ensureSimulationExists(simulationId);
+  const loanRow = await findImfLoan(simulationId, loanId);
+
+  if (loanRow.status !== 'proposed') throw new Error('Povuci se moze samo predlog MMF kredita na cekanju.');
+  if (loanRow.resolution_id !== null) throw new Error('Predlog je u rezoluciji koja je na glasanju i ne moze se povuci.');
+  if (Number(loanRow.proposer_state_id) !== Number(proposerStateId)) throw new Error('Predlog MMF kredita moze povuci samo drzava predlagac.');
+
+  await run("UPDATE simulation_un_imf_loans SET status = 'withdrawn' WHERE simulation_id = ? AND id = ?;", [simulationId, loanId]);
+  return findSimulationById(simulationId);
+}
+
+export { proposeUnImfLoan, withdrawUnImfLoan };

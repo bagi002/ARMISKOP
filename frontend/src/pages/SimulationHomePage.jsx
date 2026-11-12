@@ -6,8 +6,10 @@ import TopStatesPanel from '../components/TopStatesPanel';
 import BattleRoundApprovalModal from '../components/BattleRoundApprovalModal';
 import { fetchSimulationById } from '../api/simulationsApi';
 import useNextTurnApproval from '../hooks/useNextTurnApproval';
+import MultiplayerReadyButton from '../components/multiplayer/MultiplayerReadyButton';
+import { useMultiplayer } from '../context/MultiplayerContext';
 import { resolveCurrentMonthName, resolveCurrentYear } from '../utils/simulationDate';
-import { formatRoundedCurrency } from '../utils/displayNumber';
+import { formatRoundedCurrency, formatRoundedNumber } from '../utils/displayNumber';
 
 function SimulationHomePage() {
   const { simulationId } = useParams();
@@ -16,6 +18,7 @@ function SimulationHomePage() {
   const [error, setError] = useState('');
   const handleTurnAdvanced = useCallback((updatedSimulation) => setSimulation(updatedSimulation), []);
   const nextTurn = useNextTurnApproval(simulationId, handleTurnAdvanced);
+  const { isMultiplayer } = useMultiplayer();
 
   useEffect(() => {
     let isActive = true;
@@ -50,30 +53,15 @@ function SimulationHomePage() {
     };
   }, [simulationId]);
 
-  const sortedByBudget = useMemo(() => {
-    if (!simulation?.states) {
-      return [];
-    }
-
-    return [...simulation.states]
-      .sort((left, right) => right.startingBudgetEur - left.startingBudgetEur)
-      .slice(0, 3);
-  }, [simulation]);
-
-  const sortedByTerritory = useMemo(() => {
-    if (!simulation?.states) {
-      return [];
-    }
-
-    return [...simulation.states].sort((left, right) => right.territoryKm2 - left.territoryKm2).slice(0, 3);
-  }, [simulation]);
-
-  const sortedByPoints = useMemo(() => {
-    if (!simulation?.states) {
-      return [];
-    }
-
-    return [...simulation.states].sort((left, right) => right.points - left.points).slice(0, 3);
+  const top = useMemo(() => {
+    const states = simulation?.states ?? [];
+    const topBy = (read) => [...states].sort((left, right) => read(right) - read(left)).slice(0, 3);
+    return {
+      budget: topBy((state) => state.startingBudgetEur),
+      territory: topBy((state) => state.territoryKm2),
+      points: topBy((state) => state.points),
+      knowledge: topBy((state) => state.knowledgeIndex ?? 0)
+    };
   }, [simulation]);
 
   const currentMonthName = simulation ? resolveCurrentMonthName(simulation.currentMonth) : 'Januar';
@@ -107,16 +95,11 @@ function SimulationHomePage() {
         <PageHero
           title={simulation.name}
           description={`${currentMonthName} ${currentYear}.`}
-          titleAction={
-            <button
-              type="button"
-              className="button primary next-turn-button"
-              onClick={nextTurn.startNextTurn}
-              disabled={nextTurn.isAdvancing}
-            >
+          titleAction={isMultiplayer ? <MultiplayerReadyButton /> : (
+            <button type="button" className="button primary next-turn-button" onClick={nextTurn.startNextTurn} disabled={nextTurn.isAdvancing}>
               {nextTurn.isAdvancing ? 'Obrada poteza...' : 'Sledeci potez'}
             </button>
-          }
+          )}
         />
 
         {nextTurn.error ? <p className="form-message error">{nextTurn.error}</p> : null}
@@ -162,7 +145,7 @@ function SimulationHomePage() {
             <TopStatesPanel
               title="Top 3 drzave po budzetu"
               valueLabel="Budzet"
-              states={sortedByBudget}
+              states={top.budget}
               valueFormatter={(state) => <span className="value-inline">{formatRoundedCurrency(state.startingBudgetEur)}</span>}
             />
             <TopStatesPanel
@@ -172,7 +155,7 @@ function SimulationHomePage() {
                   Teritorija (km<sup>2</sup>)
                 </span>
               }
-              states={sortedByTerritory}
+              states={top.territory}
               valueFormatter={(state) => (
                 <span className="value-inline">
                   {state.territoryKm2.toLocaleString('sr-RS')} km<sup>2</sup>
@@ -182,8 +165,14 @@ function SimulationHomePage() {
             <TopStatesPanel
               title="Top 3 drzave po poenima"
               valueLabel="Skor"
-              states={sortedByPoints}
+              states={top.points}
               valueFormatter={(state) => <span className="value-inline">{state.points.toLocaleString('sr-RS')}</span>}
+            />
+            <TopStatesPanel
+              title="Top 3 drzave po indeksu znanja"
+              valueLabel="Indeks znanja"
+              states={top.knowledge}
+              valueFormatter={(state) => <span className="value-inline">{formatRoundedNumber(state.knowledgeIndex ?? 0)}</span>}
             />
           </section>
         </section>

@@ -1,0 +1,25 @@
+/* Mandati v2 (REQ-SW-380): opcije u panelu funkcije, istorija izmjena i traka odluka na cekanju. */
+.mandate-card { gap: 0.8rem; }
+.mandate-options { display: grid; gap: 0.6rem; }
+.mandate-option { display: grid; gap: 0.45rem; padding: 0.7rem 0.8rem; border: 1px solid var(--border); border-radius: 12px; background: var(--bg-tertiary); }
+.mandate-option.on { border-color: color-mix(in srgb, var(--success) 55%, var(--border)); }
+.mandate-option-head { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; }
+.mandate-option-head .dir-switch { flex: 1; border: none; padding: 0; background: transparent; }
+.mandate-option-title { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+.mandate-chip { padding: 0.05rem 0.5rem; border-radius: 999px; background: var(--bg-secondary); color: var(--text-secondary); font-size: 0.7rem; font-weight: 700; }
+.mandate-chip.on { background: color-mix(in srgb, var(--success) 16%, transparent); color: var(--success); }
+.mandate-option-last { margin: 0; font-size: 0.78rem; color: var(--text-secondary); }
+.mandate-option-editor { margin-top: 0.3rem; }
+.dir-card.embedded { display: grid; gap: 0.8rem; }
+.mandate-history-wrap summary { cursor: pointer; color: var(--text-secondary); font-size: 0.8rem; }
+.mandate-history { list-style: none; margin: 0.5rem 0 0; padding: 0; display: grid; gap: 0.4rem; font-size: 0.8rem; }
+.mandate-history li { display: grid; gap: 0.1rem; padding-bottom: 0.35rem; border-bottom: 1px dashed var(--border); }
+.mandate-history-meta { color: var(--text-secondary); font-size: 0.72rem; }
+
+.gov-pending { display: grid; gap: 0.5rem; margin-bottom: 1rem; padding: 0.8rem 1rem; border: 1px solid color-mix(in srgb, #e0a33a 55%, var(--border)); border-radius: 14px; background: color-mix(in srgb, #e0a33a 10%, var(--bg-secondary)); }
+.gov-pending h3 { margin: 0; font-size: 0.95rem; }
+.gov-pending ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+.gov-pending li { display: flex; align-items: center; justify-content: space-between; gap: 0.8rem; flex-wrap: wrap; }
+.gov-pending li > div:first-child { display: grid; gap: 0.1rem; }
+.gov-pending small { color: var(--text-secondary); }
+.gov-pending-actions { display: flex; gap: 0.4rem; }

@@ -1,5 +1,6 @@
 import { COMPANY_STATUS_LABELS } from '../../utils/companyUi';
 import { categoryLabel, formatMoney, formatPercent } from '../../utils/procurementUi';
+import { isProductWithdrawn } from '../../utils/productLifecycleUi';
 import CompanyMetrics from './CompanyMetrics';
 import CompanyAgentSection from './CompanyAgentSection';
 import CompanyContractsSection from './CompanyContractsSection';
@@ -9,6 +10,7 @@ import CompanyFinanceSection from './CompanyFinanceSection';
 import CompanyOverviewSection from './CompanyOverviewSection';
 import CompanyProductionSection from './CompanyProductionSection';
 import CompanyProductsSection from './CompanyProductsSection';
+import { useMultiplayer } from '../../context/MultiplayerContext';
 
 const SECTIONS = [
   { key: 'overview', label: 'Pregled', Component: CompanyOverviewSection },
@@ -24,11 +26,13 @@ const SECTIONS = [
 // Kartica jedne firme sa sekcijama (REQ-SW-172); GM izmene su u sekcijama „Agent“ i „Uredi“ (REQ-SW-173).
 function CompanyDetailView({ simulationId, section, detail, data, onSectionChange }) {
   const { company } = detail;
-  const active = SECTIONS.find((entry) => entry.key === section) ?? SECTIONS[0];
-  const tabs = SECTIONS.map((entry) => ({
+  const { isMultiplayer } = useMultiplayer();
+  const sections = isMultiplayer ? SECTIONS.filter((entry) => entry.key !== 'edit') : SECTIONS;
+  const active = sections.find((entry) => entry.key === section) ?? sections[0];
+  const tabs = sections.map((entry) => ({
     key: entry.key,
     label: entry.label,
-    count: entry.key === 'products' ? detail.products.filter((product) => product.phase !== 'archived').length : undefined
+    count: entry.key === 'products' ? detail.products.filter((product) => !isProductWithdrawn(product)).length : undefined
   }));
   const ActiveSection = active.Component;
 

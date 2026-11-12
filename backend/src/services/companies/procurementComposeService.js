@@ -21,8 +21,8 @@ import { createPackageBuilder, resolveMinimumAdvance } from './procurementPackag
 // Sastav i ocena ponude ugovora za jedan zahtev (REQ-SW-161, REQ-SW-162).
 function buildFreeTimeline(context, company, product) {
   const lines = context.lines.filter((line) => line.companyId === company.id && line.category === product.category && line.state !== 'sold');
-  const committed = context.orders
-    .filter((order) => order.companyId === company.id && order.contractBatchId)
+  const committed = [...context.orders, ...(context.negotiationHolds?.holdOrders ?? [])]
+    .filter((order) => order.companyId === company.id && (order.contractBatchId || order.negotiationId))
     .map((order) => {
       const orderProduct = context.productViews.find((entry) => entry.id === order.productId);
       return orderProduct?.category === product.category
@@ -42,7 +42,7 @@ function resolveContractObligations(contracts, stateId) {
 
 function resolveBuyerProfile(buyer, rating, requestValue, parameters, contractObligations) {
   const effectiveRating = rating ?? createInitialRating(resolvePublicRisk({
-    budget: buyer.budget, income: buyer.income, overdueObligations: buyer.obligations, contractObligations, sanctioned: buyer.marketBan
+    budget: buyer.budget, income: buyer.income, overdueObligations: buyer.obligations, contractObligations, sanctioned: buyer.marketBan, reputation: buyer.reputation
   }));
   const paymentProbability = resolveGuaranteedProbability(buyer, resolvePaymentProbability(effectiveRating));
   const coverage = resolveCoverage(requestValue, buyer.budget, buyer.income);
@@ -74,6 +74,7 @@ function prepareOffer(input) {
     currentTurn,
     quantity: input.quantity,
     product: { baseValue: product.baseValue, marketAdjustment: product.marketAdjustment },
+    governmentPriceFactor: buyer.governmentPriceFactor ?? 1,
     stock: { freeQuantity: product.freeStock, unitBaseValue: product.stockBaseValue },
     limits: context.limits,
     buyerTerms: profile.terms,

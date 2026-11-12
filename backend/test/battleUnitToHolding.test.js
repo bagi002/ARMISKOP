@@ -6,22 +6,34 @@ import {
   createStandardBattle,
   executeSimulationNextTurn,
   getBattleDetailRecord,
+  staffUnit,
   strongTank,
   weakTank
 } from './warBattleTestHarness.js';
 
 const { convertSimulationArmyGroupTypeRecord } = await import('../src/services/simulationArmyStructureService.js');
 
+// Oklopna jedinica od 200 naoruzanih vojnika dijeli se na jedinice od 100 ljudi sa po 100 pusaka.
 async function convertAttackerUnit(scenario, split) {
-  const [stack] = await all('SELECT id FROM simulation_army_weapon_stacks WHERE group_id = ?;', [scenario.attackerForce.groupId]);
+  const stackOf = async (category) => (await all(
+    'SELECT id FROM simulation_army_weapon_stacks WHERE group_id = ? AND category = ?;', [scenario.attackerForce.groupId, category]
+  ))[0];
+  const tanks = await stackOf('tanks');
+  const rifles = await stackOf('small_arms');
   return convertSimulationArmyGroupTypeRecord(scenario.simulationId, scenario.attackerForce.armyId, scenario.attackerForce.groupId, {
     targetType: 'holding',
-    units: split.map((quantity, index) => ({ name: `Bataljon ${index + 1}`, stacks: [{ stackId: stack.id, quantity }] }))
+    units: split.map((quantity, index) => ({
+      name: `Bataljon ${index + 1}`,
+      unitType: 'armored',
+      personnel: 200 / split.length,
+      stacks: [{ stackId: rifles.id, quantity: 200 / split.length }, { stackId: tanks.id, quantity }]
+    }))
   });
 }
 
 test('angazovana jedinica pretvorena u holding: bitku nastavljaju sve njene nove jedinice', async () => {
   const scenario = await buildWarScenario({ attackerStacks: [strongTank], defenderStacks: [weakTank] });
+  await staffUnit(scenario.simulationId, scenario.attackerForce.armyId, scenario.attackerForce.groupId);
   const { createdBattleId } = await createStandardBattle(scenario);
   const before = await getBattleDetailRecord(scenario.simulationId, scenario.warId, createdBattleId);
 
@@ -45,6 +57,7 @@ test('angazovana jedinica pretvorena u holding: bitku nastavljaju sve njene nove
 
 test('angazovana jedinica ne moze postati holding bez nove jedinice koja nastavlja borbu', async () => {
   const scenario = await buildWarScenario({ attackerStacks: [strongTank], defenderStacks: [weakTank] });
+  await staffUnit(scenario.simulationId, scenario.attackerForce.armyId, scenario.attackerForce.groupId);
   await createStandardBattle(scenario);
 
   await assert.rejects(() => convertAttackerUnit(scenario, []), /bar jednu novu jedinicu/);

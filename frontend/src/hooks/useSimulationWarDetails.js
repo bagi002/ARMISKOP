@@ -5,7 +5,7 @@ import {
   fetchSimulationWarDetail,
   updateSimulationWar
 } from '../api/simulationWarsApi';
-import { createSimulationBattle } from '../api/simulationBattlesApi';
+import { announceProposal } from '../utils/multiplayerSeat';
 
 const closedModalState = { name: null, error: '', conflictCode: null };
 
@@ -40,6 +40,11 @@ function useSimulationWarDetails(simulationId, warId) {
 
     try {
       const updatedDetail = await mutation();
+      if (updatedDetail?.pendingConsent) {
+        announceProposal(updatedDetail.proposal);
+        setModal(closedModalState);
+        return updatedDetail;
+      }
       setDetail(updatedDetail);
       setModal(closedModalState);
       return updatedDetail;
@@ -73,9 +78,7 @@ function useSimulationWarDetails(simulationId, warId) {
     signPeaceAgreement: (payload) =>
       runMutation(() =>
         createSimulationPeaceAgreement(simulationId, warId, { ...payload, expectedVersion: detail?.war.version })
-      ),
-    createBattle: (payload) =>
-      runMutation(() => createSimulationBattle(simulationId, warId, { ...payload, expectedVersion: detail?.war.version }))
+      )
   };
 
   return { detail, isLoading, error, activeTab, modal, isSaving, actions };

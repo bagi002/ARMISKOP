@@ -1,25 +1,17 @@
 import { Link } from 'react-router-dom';
 import WarStatusBadge from './WarStatusBadge';
-import {
-  formatTerritory,
-  formatWarDate,
-  formatWarDateAfterMonths,
-  formatWarDuration
-} from '../utils/simulationWarsUi';
+import { useMultiplayer } from '../context/MultiplayerContext';
+import { canActForWarSide } from '../utils/multiplayerWarUi';
+import { formatTerritory, formatWarDate, formatWarDuration } from '../utils/simulationWarsUi';
 
 function WarDetailHeader({ simulationId, simulation, war, onOpenModal }) {
+  const multiplayer = useMultiplayer();
   const isActive = war.status === 'active';
-  const canCreateBattle = war.cooldown.canCreateBattle && !war.activeCeasefire;
-  const cooldownEndDate = formatWarDateAfterMonths(
-    simulation.currentYear,
-    simulation.currentMonth,
-    Number(war.cooldown.turnsRemaining) * 3
-  );
-  const cooldownHint = war.activeCeasefire
+  const isPlayerInWar = canActForWarSide(war.sideA, multiplayer) || canActForWarSide(war.sideB, multiplayer);
+  // Bitke nastaju susretom jedinica na mapi (REQ-SW-353); primirje ih privremeno zaustavlja.
+  const battleHint = war.activeCeasefire
     ? `Prekid vatre "${war.activeCeasefire.name}" traje do ${formatWarDate(war.activeCeasefire.ceasefireUntilYear, war.activeCeasefire.ceasefireUntilMonth)}.`
-    : war.cooldown.canCreateBattle
-      ? 'Nova bitka je sada dozvoljena.'
-      : `Hladjenje: nova bitka je dozvoljena od ${cooldownEndDate}`;
+    : 'Nastaju kada se jedinice strana nadju na mapi na rastojanju susreta.';
 
   return (
     <section className="panel-card war-detail-header">
@@ -39,11 +31,11 @@ function WarDetailHeader({ simulationId, simulation, war, onOpenModal }) {
         </div>
         <div className="war-detail-title-actions">
           <WarStatusBadge status={war.status} reason={war.completionReasonLabel} />
-          {isActive ? (
+          {isActive && isPlayerInWar ? (
             <>
-              <button type="button" className="button primary" onClick={() => onOpenModal('battle')} disabled={!canCreateBattle}>
-                Pokreni bitku
-              </button>
+              <Link className="button primary" to={`/simulations/${simulationId}/map`} title="Bitke nastaju kretanjem jedinica na mapi">
+                Mapa i jedinice
+              </Link>
               <button type="button" className="button secondary" onClick={() => onOpenModal('participants')}>
                 Dodaj ucesnike
               </button>
@@ -90,8 +82,8 @@ function WarDetailHeader({ simulationId, simulation, war, onOpenModal }) {
           </div>
         ) : (
           <div>
-            <dt>Nova bitka</dt>
-            <dd className={canCreateBattle ? 'positive' : 'negative'}>{cooldownHint}</dd>
+            <dt>Nove bitke</dt>
+            <dd className={war.activeCeasefire ? 'negative' : 'positive'}>{battleHint}</dd>
           </div>
         )}
       </dl>

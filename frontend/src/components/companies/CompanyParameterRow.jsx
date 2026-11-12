@@ -11,7 +11,7 @@ function describeChange(parameter, timeline) {
 }
 
 // Jedan parametar agenta: vrednost, pocetna vrednost (nagib misije), korak, logicke granice i poslednja promena (REQ-SW-170).
-function CompanyParameterRow({ parameter, isTilted, timeline, isBusy, onSave }) {
+function CompanyParameterRow({ parameter, isTilted, timeline, isBusy, onSave, readOnly = false }) {
   const [draft, setDraft] = useState(null);
   const value = Number(draft?.value);
   const invalid = draft ? !Number.isFinite(value) || draft.value === '' || value < parameter.min || value > parameter.max : false;
@@ -55,7 +55,7 @@ function CompanyParameterRow({ parameter, isTilted, timeline, isBusy, onSave }) 
           </>
         )}
       </td>
-      <td className="companies-row-actions">
+      {readOnly ? null : <td className="companies-row-actions">
         {draft ? (
           <>
             <button type="button" className="button primary" onClick={save} disabled={isBusy || invalid}>Sacuvaj</button>
@@ -64,7 +64,7 @@ function CompanyParameterRow({ parameter, isTilted, timeline, isBusy, onSave }) 
         ) : (
           <button type="button" className="button ghost" onClick={() => setDraft({ value: parameter.value, reason: '' })} disabled={isBusy}>Postavi</button>
         )}
-      </td>
+      </td>}
     </tr>
   );
 }

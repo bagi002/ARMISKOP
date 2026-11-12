@@ -8,31 +8,20 @@ const stackColumns = [
   { key: 'attack', label: 'ATK', isNumeric: true },
   { key: 'defense', label: 'DEF', isNumeric: true },
   { key: 'health', label: 'HELTH', isNumeric: true },
-  { key: 'unitPoints', label: 'Poeni / jed.', isNumeric: true },
+  { key: 'unitPoints', label: 'Poeni / kom', isNumeric: true },
   { key: 'totalPoints', label: 'Ukupno poena', isNumeric: true },
   { key: 'purchaseYear', label: 'Godina', isNumeric: true },
   { key: 'conditionPercent', label: 'Stanje', isNumeric: true },
-  { key: 'actions', label: 'Akcije', isSortable: false }
+  { key: 'open', label: '', isSortable: false }
 ];
 
 function resolveSortIndicator(sortConfig, columnKey) {
-  if (sortConfig.key !== columnKey) {
-    return '↕';
-  }
-
+  if (sortConfig.key !== columnKey) return '↕';
   return sortConfig.direction === 'asc' ? '↑' : '↓';
 }
 
-function ArmyWeaponStackTable({
-  categoryStacks,
-  groupNameById,
-  sortConfig,
-  onSortChange,
-  onTransfer,
-  onArmyTransfer,
-  onModernize,
-  onRetire
-}) {
+// Tabela tipova naoruzanja jedne kategorije; klik na red bira tip za bocni panel akcija (REQ-SW-271).
+function ArmyWeaponStackTable({ categoryStacks, groupNameById, hideReadiness = false, selectedStackId, sortConfig, onSortChange, onSelectStack }) {
   const maxQuantity = resolveMaxStackQuantity(categoryStacks);
 
   return (
@@ -47,9 +36,7 @@ function ArmyWeaponStackTable({
                 ) : (
                   <button type="button" className="states-table-sort" onClick={() => onSortChange(column.key)}>
                     <span>{column.label}</span>
-                    <span className="sort-arrow" aria-hidden="true">
-                      {resolveSortIndicator(sortConfig, column.key)}
-                    </span>
+                    <span className="sort-arrow" aria-hidden="true">{resolveSortIndicator(sortConfig, column.key)}</span>
                   </button>
                 )}
               </th>
@@ -62,11 +49,10 @@ function ArmyWeaponStackTable({
               key={stack.id}
               stack={stack}
               groupNameById={groupNameById}
+              hideReadiness={hideReadiness}
+              isSelected={stack.id === selectedStackId}
               maxQuantity={maxQuantity}
-              onTransfer={onTransfer}
-              onArmyTransfer={onArmyTransfer}
-              onModernize={onModernize}
-              onRetire={onRetire}
+              onSelect={() => onSelectStack(stack)}
             />
           ))}
         </tbody>

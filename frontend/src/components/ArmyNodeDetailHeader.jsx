@@ -1,7 +1,14 @@
+import { Link } from 'react-router-dom';
 import { resolveGroupDeleteError } from '../utils/armyCommandCenterUi';
 import { resolveGroupTransferBlockReason } from '../utils/armyCrossTransferUi';
+import { resolveFormationAction, resolveFormationBadge } from '../utils/armyFormationUi';
 import { resolveArmyGroupDisplayName } from '../utils/armyGroupNameUi';
 import { formatRoundedNumber } from '../utils/displayNumber';
+import ArmyActionMenu from './ArmyActionMenu';
+import ArmyNodeCategoryPoints from './ArmyNodeCategoryPoints';
+import ArmyUnitCapacityPanel from './army/ArmyUnitCapacityPanel';
+import UnitSymbol from './units/UnitSymbol';
+import { describeSymbol, resolveGroupSymbolSpec } from '../utils/unitSymbolUi';
 
 function resolveNodeTypeLabel(node) {
   if (node.isArmyRoot) {
@@ -18,7 +25,10 @@ function ArmyNodeDetailHeader({
   onCreateChild,
   onConvertGroup,
   onDeleteGroup,
-  onGroupArmyTransfer
+  onGroupArmyTransfer,
+  onSetGroupFormation,
+  onRefillGroup,
+  onSetGroupPersonnel
 }) {
   const { breadcrumb, childGroups, selectNode, selectedNode } = commandCenter;
   const isHoldingScope = selectedNode.isArmyRoot || selectedNode.type === 'holding';
@@ -27,17 +37,23 @@ function ArmyNodeDetailHeader({
     ? ''
     : resolveGroupTransferBlockReason(selectedNode, commandCenter.index.groups);
   const selectedNodeName = resolveArmyGroupDisplayName(selectedNode);
+  const formationBadge = resolveFormationBadge(selectedNode);
+  const formationAction = resolveFormationAction(selectedNode);
+  const symbolSpec = selectedNode.isArmyRoot ? null : resolveGroupSymbolSpec(selectedNode, commandCenter.stateColor);
 
   const nodeStats = [
-    { key: 'total', label: 'Ukupno naoruzanja', value: formatRoundedNumber(selectedNode.totalWeaponCount ?? 0) },
-    { key: 'direct', label: 'Direktno u cvoru', value: formatRoundedNumber(selectedNode.directTotalWeaponCount ?? 0) },
+    { key: 'total', label: 'Naoruzanje', value: `${formatRoundedNumber(selectedNode.totalWeaponCount ?? 0)} kom` },
+    { key: 'direct', label: 'Direktno u cvoru', value: `${formatRoundedNumber(selectedNode.directTotalWeaponCount ?? 0)} kom` },
     { key: 'points', label: 'Poeni', value: formatRoundedNumber(selectedNode.points ?? 0) },
-    { key: 'children', label: 'Direktnih podcvorova', value: formatRoundedNumber(childGroups.length) }
+    { key: 'personnel', label: 'Ljudstvo', value: formatRoundedNumber(selectedNode.totalPersonnel ?? selectedNode.personnel ?? 0) },
+    { key: 'children', label: 'Podcvorova', value: formatRoundedNumber(childGroups.length) },
+    // Lokacija (REQ-SW-352): najblizi grad jedinici ili tezistu holdinga.
+    { key: 'location', label: 'Lokacija', value: selectedNode.locationName ?? (selectedNode.isDefault ? 'Glavni grad (Rezerva)' : '-') }
   ];
 
   return (
     <header className="armyv3-detail-head">
-      <nav className="armyv3-breadcrumb" aria-label="Putanja izabranog cvora">
+      {breadcrumb.length > 1 ? <nav className="armyv3-breadcrumb" aria-label="Putanja izabranog cvora">
         {breadcrumb.map((crumb, crumbIndex) => (
           <span key={crumb.id} className="armyv3-breadcrumb-item">
             {crumbIndex > 0 ? <span aria-hidden="true">›</span> : null}
@@ -51,72 +67,86 @@ function ArmyNodeDetailHeader({
             </button>
           </span>
         ))}
-      </nav>
+      </nav> : null}
 
       <div className="armyv3-detail-title-row">
         <div className="armyv3-detail-title">
-          <h2>Naoruzanje: {selectedNodeName}</h2>
+          {symbolSpec ? <UnitSymbol spec={symbolSpec} size="lg" title={describeSymbol(symbolSpec)} /> : null}
+          <h2>{selectedNodeName}</h2>
           <span className={`state-badge ${isHoldingScope ? 'confederation' : 'member'}`}>{resolveNodeTypeLabel(selectedNode)}</span>
           {selectedNode.isDefault ? <span className="state-badge member">Default grupa</span> : null}
+          {formationBadge ? (
+            <span className={`army-readiness-badge ${formationBadge.tone}`}>{formationBadge.label}</span>
+          ) : null}
         </div>
 
         <div className="armyv3-detail-actions">
-          <button type="button" className="button primary" onClick={() => onBuyWeapon(selectedNode)}>
-            {selectedNode.isArmyRoot ? 'Naruci naoruzanje' : `Naruci za: ${selectedNodeName}`}
-          </button>
+          {formationAction && !formationAction.disabledReason ? (
+            <button
+              type="button"
+              className="button secondary"
+              title={formationAction.title}
+              onClick={() => onSetGroupFormation(selectedNode, formationAction.action)}
+            >
+              {formationAction.label}
+            </button>
+          ) : null}
           {selectedNode.isArmyRoot ? null : (
-            <>
-              <button type="button" className="button ghost" onClick={() => onEditGroup(selectedNode)}>
-                Izmeni cvor
-              </button>
-              {selectedNode.type === 'holding' ? (
-                <button type="button" className="button ghost" onClick={() => onCreateChild(selectedNode)}>
-                  Dodaj podgrupu
-                </button>
-              ) : null}
-              <button
-                type="button"
-                className="button ghost"
-                title={
-                  selectedNode.type === 'holding'
-                    ? 'Pretvori holding grupu u jedinicu (naoruzanje podstabla se upija, podcvorovi se brisu)'
-                    : 'Pretvori jedinicu u holding grupu i rasporedi njeno naoruzanje u nove jedinice'
-                }
-                onClick={() => onConvertGroup(selectedNode)}
-              >
-                {selectedNode.type === 'holding' ? 'Pretvori u jedinicu' : 'Pretvori u holding'}
-              </button>
-              <button
-                type="button"
-                className="button ghost"
-                disabled={Boolean(groupTransferBlockReason)}
-                title={groupTransferBlockReason || 'Prebaci ovaj cvor sa celim podstablom u drugu vojsku'}
-                onClick={() => onGroupArmyTransfer(selectedNode)}
-              >
-                Prebaci u drugu vojsku
-              </button>
-              <button
-                type="button"
-                className="button secondary"
-                disabled={Boolean(deleteError)}
-                title={deleteError}
-                onClick={() => onDeleteGroup(selectedNode)}
-              >
-                Obrisi cvor
-              </button>
-            </>
+            <ArmyActionMenu
+              label="Uredi cvor"
+              items={[
+                { key: 'edit', icon: '✎', label: 'Izmeni', description: 'Naziv (sablon), nadredjena grupa, tip i ljudstvo', onClick: () => onEditGroup(selectedNode) },
+                selectedNode.type === 'holding'
+                  ? {
+                    key: 'child',
+                    icon: '+',
+                    label: 'Dodaj podgrupu',
+                    description: 'Nova grupa ili jedinica ispod ove',
+                    disabledReason: selectedNode.canAddChild === false ? 'Najvise 4 nivoa ispod vojske' : '',
+                    onClick: () => onCreateChild(selectedNode)
+                  }
+                  : null,
+                {
+                  key: 'convert',
+                  icon: '⇅',
+                  label: selectedNode.type === 'holding' ? 'Pretvori u jedinicu' : 'Pretvori u holding',
+                  description: selectedNode.type === 'holding'
+                    ? 'Naoruzanje podstabla se upija, podcvorovi se brisu'
+                    : 'Naoruzanje se rasporedjuje u nove jedinice',
+                  onClick: () => onConvertGroup(selectedNode)
+                },
+                { key: 'army', icon: '➜', label: 'Prebaci u drugu vojsku', description: 'Ceo cvor sa podstablom i naoruzanjem', disabledReason: groupTransferBlockReason, onClick: () => onGroupArmyTransfer(selectedNode) },
+                formationAction?.disabledReason
+                  ? { key: 'formation', icon: 'R', label: formationAction.label, disabledReason: formationAction.disabledReason, onClick: () => {} }
+                  : null,
+                { key: 'delete', icon: '✕', label: 'Obrisi cvor', description: 'Brise se samo prazan cvor', tone: 'is-danger', disabledReason: deleteError, onClick: () => onDeleteGroup(selectedNode) }
+              ]}
+            />
+          )}
+          {!selectedNode.isArmyRoot && selectedNode.locationName ? (
+            <Link className="button secondary" to={`/simulations/${commandCenter.simulationId}/map?unit=${selectedNode.id}`}>
+              Prikazi na mapi
+            </Link>
+          ) : null}
+          {selectedNode.isArmyRoot ? null : (
+            <button type="button" className="button primary" onClick={() => onBuyWeapon(selectedNode)}>
+              Naruci za ovaj cvor
+            </button>
           )}
         </div>
       </div>
 
-      <div className="armyv3-detail-stats">
+      <dl className="armyv3-detail-stats">
         {nodeStats.map((stat) => (
-          <article key={stat.key} className="armyv3-detail-stat">
-            <span>{stat.label}</span>
-            <strong>{stat.value}</strong>
-          </article>
+          <div key={stat.key} className="armyv3-detail-stat">
+            <dt>{stat.label}</dt>
+            <dd>{stat.value}</dd>
+          </div>
         ))}
-      </div>
+      </dl>
+
+      <ArmyNodeCategoryPoints node={selectedNode} />
+      <ArmyUnitCapacityPanel node={selectedNode} onRefillGroup={onRefillGroup} onSetPersonnel={onSetGroupPersonnel} />
     </header>
   );
 }

@@ -1,4 +1,6 @@
 import { run } from '../config/database.js';
+import { STATE_EXPENSE } from '../../../shared/economy/stateExpensePolicy.js';
+import { recordStateExpense } from './simulationStateExpenseRepository.js';
 import { applyCreditInstallmentRepayments } from './simulationTurnCreditMutationsRepository.js';
 import { applyTurnDegradationMutations } from './simulationTurnDegradationRepository.js';
 import { applyUnImfLoanRepayments } from './simulationTurnUnImfLoanMutationsRepository.js';
@@ -8,19 +10,18 @@ import { applyPeaceTributes } from './simulationPeaceObligationRepository.js';
 import { applyUnEconomicAid } from './simulationUnMeasureEnforcementRepository.js';
 import { syncSimulationCities } from './simulationCitySeedRepository.js';
 import { loadStateTurnIncomes } from './simulationStateIncomeRepository.js';
-import { TERRITORY_INCOME_PER_UNIT } from '../services/territoryIncomePolicy.js';
+import { STATE_INCOME } from '../../../shared/economy/stateIncomePolicy.js';
+import { recordStateIncome } from './simulationStateIncomeLedgerRepository.js';
 
 const NEXT_TURN_MONTH_INCREMENT = 3;
 
-async function applyTerritoryBudgetGain(simulationId) {
-  await run(
-    `
-      UPDATE simulation_states
-      SET starting_budget = starting_budget + (? * territories)
-      WHERE simulation_id = ? AND is_confederation = 0 AND is_un_entity = 0;
-    `,
-    [TERRITORY_INCOME_PER_UNIT, simulationId]
-  );
+// Prihod od priznate teritorije koju drzava drzi (REQ-SW-216), isti kao u bruto prihodu poteza.
+async function applyTerritoryBudgetGain(incomes) {
+  for (const entry of incomes.values()) {
+    if (entry.isConfederation || entry.territoryIncome <= 0) continue;
+    await run('UPDATE simulation_states SET starting_budget = starting_budget + ? WHERE id = ?;', [entry.territoryIncome, entry.stateId]);
+    await recordStateIncome(entry.stateId, STATE_INCOME.TERRITORY_INCOME, entry.territoryIncome);
+  }
 }
 
 // Clanica daje konfederaciji procenat svog bruto prihoda poteza (teritorija + porez + fabrike).
@@ -32,6 +33,8 @@ async function applyConfederationTurnContributions(simulationId, contributions) 
     await run('UPDATE simulation_states SET starting_budget = starting_budget + ? WHERE simulation_id = ? AND id = ?;', [
       contribution.amount, simulationId, contribution.confederationStateId
     ]);
+    await recordStateExpense(contribution.memberStateId, STATE_EXPENSE.CONFEDERATION_CONTRIBUTION, contribution.amount);
+    await recordStateIncome(contribution.confederationStateId, STATE_INCOME.CONFEDERATION_CONTRIBUTION, contribution.amount);
   }
 }
 
@@ -41,7 +44,7 @@ async function applyTurnStateBudgetMutations(simulationId) {
   await syncSimulationCities(simulationId);
   const turnIncomes = await loadStateTurnIncomes(simulationId);
 
-  await applyTerritoryBudgetGain(simulationId);
+  await applyTerritoryBudgetGain(turnIncomes.incomes);
   await applyConfederationTurnContributions(simulationId, turnIncomes.contributions);
   await applyCreditInstallmentRepayments(simulationId);
   await applyPeaceReparationInstallments(simulationId);

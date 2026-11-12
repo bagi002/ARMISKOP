@@ -47,12 +47,12 @@ function validateUnArmyDraft(draft) {
 }
 
 function validateUnImfLoanDraft(draft) {
-  if (!draft.toStateId) {
-    return 'Ciljna clanica za MMF kredit je obavezna.';
+  if (!draft.proposerStateId) {
+    return 'Drzava predlagac MMF kredita je obavezna.';
   }
 
-  if (!draft.resolutionId) {
-    return 'Usvojena rezolucija za MMF kredit je obavezna.';
+  if (!draft.toStateId) {
+    return 'Drzava korisnik MMF kredita je obavezna.';
   }
 
   const principalAmount = Number(draft.principalAmount);

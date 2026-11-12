@@ -1,9 +1,12 @@
 import { run } from '../../config/database.js';
 import { PAYMENT_TOLERANCE_TURNS } from '../../companies/companyConstants.js';
+import { STATE_EXPENSE } from '../../../../shared/economy/stateExpensePolicy.js';
 import { setContractStatus, updateInstallment } from '../../repositories/simulationProcurementContractRepository.js';
+import { recordStateExpense } from '../../repositories/simulationStateExpenseRepository.js';
 import { recordBuyerPayment } from '../companies/companyLearningService.js';
 import { creditBuyerPayment } from '../companies/contractFundsService.js';
 import { cancelContractInternal } from '../companies/contractService.js';
+import { hasBudgetFor } from '../../repositories/simulationStateBudgetPotRepository.js';
 
 // Dospele rate (REQ-SW-164): automatska naplata ako ima budzeta, inace pauza; posle tolerancije otkaz ostatka.
 // Placena rata odmah je na racunu firme (REQ-SW-190).
@@ -19,12 +22,16 @@ function sortDueInstallments(contracts, turn) {
 }
 
 async function payInstallment(simulationId, contract, installment, turn) {
+  // Rata se placa iz budzeta vojske ugovora (REQ-SW-383), bez rezerve za obaveze.
+  const budgetOptions = { armyId: contract.armyId ?? null };
+  if (!(await hasBudgetFor(contract.stateId, STATE_EXPENSE.WEAPON_PROCUREMENT, installment.amount, budgetOptions))) return false;
   const result = await run(
     'UPDATE simulation_states SET starting_budget = starting_budget - ? WHERE id = ? AND starting_budget >= ?;',
     [installment.amount, contract.stateId, installment.amount]
   );
   if (Number(result.changes) !== 1) return false;
 
+  await recordStateExpense(contract.stateId, STATE_EXPENSE.WEAPON_PROCUREMENT, installment.amount, budgetOptions);
   await updateInstallment(installment.id, { status: 'paid', paidTurn: turn });
   await creditBuyerPayment({ simulationId, contract, amount: installment.amount, turn, idempotencyKey: `installment:${installment.id}`, note: `rata ${installment.seq}` });
   return true;

@@ -1,0 +1,35 @@
+// Premijer (REQ-SW-411, REQ-SW-412): profil drzave na drzavi i budzetski ciklusi vlade.
+const STATE_COLUMNS = Object.freeze([
+  ['strategy_profile', "TEXT NOT NULL DEFAULT 'balanced'"],
+  ['strategy_profile_gm', "TEXT NOT NULL DEFAULT 'balanced'"],
+  ['strategy_calm_since', 'INTEGER'],
+  ['budget_override_until', 'INTEGER']
+]);
+
+async function ensurePremierSchema(run, all) {
+  const columns = await all('PRAGMA table_info(simulation_states);');
+  for (const [name, definition] of STATE_COLUMNS) {
+    if (!columns.some((column) => column.name === name)) await run(`ALTER TABLE simulation_states ADD COLUMN ${name} ${definition};`);
+  }
+  await run(`
+    CREATE TABLE IF NOT EXISTS simulation_budget_cycles (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      simulation_id INTEGER NOT NULL,
+      state_id INTEGER NOT NULL,
+      turn_number INTEGER NOT NULL,
+      trigger_text TEXT NOT NULL,
+      is_regular INTEGER NOT NULL DEFAULT 0,
+      applied INTEGER NOT NULL DEFAULT 0,
+      profile TEXT NOT NULL DEFAULT 'balanced',
+      forecast_json TEXT NOT NULL DEFAULT '{}',
+      proposals_json TEXT NOT NULL DEFAULT '[]',
+      decision_json TEXT NOT NULL DEFAULT '{}',
+      signature_json TEXT NOT NULL DEFAULT '{}',
+      FOREIGN KEY (simulation_id) REFERENCES simulations(id) ON DELETE CASCADE,
+      FOREIGN KEY (state_id) REFERENCES simulation_states(id) ON DELETE CASCADE
+    );
+  `);
+  await run('CREATE INDEX IF NOT EXISTS idx_budget_cycles_state ON simulation_budget_cycles(state_id, turn_number);');
+}
+
+export { ensurePremierSchema };

@@ -1,4 +1,5 @@
 import { ensureCompanyDemandSchema } from './companyDemandSchema.js';
+import { ensureTenderSchema } from './tenderSchema.js';
 
 // Tabele nabavke (REQ-SW-161..164): pregovori, ugovori, serije, rate, uplate, rezervacije i predaje.
 const PROCUREMENT_TABLES = [
@@ -71,6 +72,7 @@ const PROCUREMENT_TABLES = [
     delivered_turn INTEGER,
     late_turns INTEGER NOT NULL DEFAULT 0,
     penalty_paid REAL NOT NULL DEFAULT 0,
+    buyer_delay_turns INTEGER NOT NULL DEFAULT 0,
     UNIQUE (contract_id, seq),
     FOREIGN KEY (contract_id) REFERENCES simulation_procurement_contracts(id) ON DELETE CASCADE
   );`,
@@ -124,6 +126,7 @@ async function ensureProcurementSchema(run, all) {
     await run(statement);
   }
   await ensureCompanyDemandSchema(run);
+  await ensureTenderSchema(run, all);
   // Nabavna vrednost isporucene robe (COGS) za obracunsku dobit.
   const columns = await all('PRAGMA table_info(simulation_procurement_deliveries);');
   if (!columns.some((column) => column.name === 'cost')) {
@@ -151,6 +154,11 @@ async function ensureProcurementSchema(run, all) {
   // Raspored u jedinice bira se tek posle potpisa (REQ-SW-205).
   if (!contractColumns.some((column) => column.name === 'allocation_pending')) {
     await run('ALTER TABLE simulation_procurement_contracts ADD COLUMN allocation_pending INTEGER NOT NULL DEFAULT 0;');
+  }
+  // Potezi kasnjenja serije koje je izazvao kupac ne ulaze u penal firme (REQ-SW-223).
+  const batchColumns = await all('PRAGMA table_info(simulation_procurement_batches);');
+  if (!batchColumns.some((column) => column.name === 'buyer_delay_turns')) {
+    await run('ALTER TABLE simulation_procurement_batches ADD COLUMN buyer_delay_turns INTEGER NOT NULL DEFAULT 0;');
   }
 }
 

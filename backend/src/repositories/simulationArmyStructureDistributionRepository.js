@@ -1,5 +1,6 @@
 import { listArmyGroupRows } from './simulationArmyStructureShared.js';
 import { upsertWeaponStackInGroup } from './simulationArmyStructureWriteHelpers.js';
+import { capacityExceededError, findArmyReserveGroupId, planCapacityAwareDistribution } from './simulationArmyCapacityRepository.js';
 
 function resolveChildrenByParent(rows) {
   const map = new Map();
@@ -137,18 +138,31 @@ function resolveDistributionPlan(totalQuantity, unitGroupIds, requestedDistribut
   return resolveEvenDistributionPlan(totalQuantity, unitGroupIds);
 }
 
+// Bez rucne raspodele kolicina se dijeli do slobodnog mjesta svake jedinice (REQ-SW-318); ostatak po nacinu capacity.
 async function distributeWeaponStackAcrossUnits(
   simulationId,
   armyId,
   unitGroupIds,
   stackSignature,
   totalQuantity,
-  requestedDistribution = null
+  requestedDistribution = null,
+  { capacity = 'strict' } = {}
 ) {
-  const distributionPlan = resolveDistributionPlan(totalQuantity, unitGroupIds, requestedDistribution);
+  if (Array.isArray(requestedDistribution) && requestedDistribution.length > 0) {
+    for (const item of resolveDistributionPlan(totalQuantity, unitGroupIds, requestedDistribution)) {
+      await upsertWeaponStackInGroup(simulationId, armyId, item.groupId, stackSignature, item.quantity, { capacity });
+    }
+    return;
+  }
 
-  for (const item of distributionPlan) {
-    await upsertWeaponStackInGroup(simulationId, armyId, item.groupId, stackSignature, item.quantity);
+  const { plan, overflow } = await planCapacityAwareDistribution(simulationId, armyId, unitGroupIds, stackSignature.category, totalQuantity);
+  if (overflow > 0) {
+    const reserveGroupId = capacity === 'overflow' ? await findArmyReserveGroupId(simulationId, armyId) : null;
+    if (!reserveGroupId) throw capacityExceededError('holdinga', stackSignature.category, Number(totalQuantity) - overflow);
+    await upsertWeaponStackInGroup(simulationId, armyId, reserveGroupId, stackSignature, overflow, { capacity: 'skip' });
+  }
+  for (const item of plan) {
+    await upsertWeaponStackInGroup(simulationId, armyId, item.groupId, stackSignature, item.quantity, { capacity });
   }
 }
 

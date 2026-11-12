@@ -19,7 +19,8 @@ async function transferArmyWeaponStackToArmy(request, response) {
     });
   } catch (error) {
     response.status(resolveStatusCode(error.message)).json({
-      message: error.message
+      message: error.message,
+      code: error.code
     });
   }
 }
@@ -37,7 +38,8 @@ async function transferArmyWeaponStacksToArmy(request, response) {
     });
   } catch (error) {
     response.status(resolveStatusCode(error.message)).json({
-      message: error.message
+      message: error.message,
+      code: error.code
     });
   }
 }
@@ -56,7 +58,8 @@ async function transferArmyGroupToArmy(request, response) {
     });
   } catch (error) {
     response.status(resolveStatusCode(error.message)).json({
-      message: error.message
+      message: error.message,
+      code: error.code
     });
   }
 }

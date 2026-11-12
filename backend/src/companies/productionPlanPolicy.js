@@ -51,7 +51,24 @@ function resolveSalesStatus({ phase, freeStock, canProduce, adjustment }) {
   return Number(adjustment) <= -0.03 ? 'discounted' : 'regular';
 }
 
+// Povucen je proizvod koji vise nije u ponudi: arhiviran, rasprodat ili bez zalihe i bez proizvodnje (REQ-SW-222).
+const WITHDRAWN_SALES_STATUSES = new Set(['withdrawn', 'unavailable']);
+const LEGACY_WITHDRAWN_TURN = -9999;
+
+function isProductWithdrawn(product) {
+  return product.phase === 'archived' || WITHDRAWN_SALES_STATUSES.has(product.salesStatus);
+}
+
+// Potez povlacenja se upisuje samo pri prvom povlacenju i brise se ako se proizvod vrati u ponudu (REQ-SW-222).
+function resolveWithdrawnTurn({ withdrawn, previousTurn, currentTurn }) {
+  if (!withdrawn) return null;
+  return previousTurn === null || previousTurn === undefined ? currentTurn : previousTurn;
+}
+
 export {
+  LEGACY_WITHDRAWN_TURN,
+  isProductWithdrawn,
+  resolveWithdrawnTurn,
   isNewProductionProfitable,
   resolveBaselineDemand,
   resolveCategoryShareDemand,

@@ -1,0 +1,121 @@
+import { UPRISING_MAX_RADIUS, UPRISING_NATIONAL_SHARE, UPRISING_RADIUS_STEPS } from '../../../shared/economy/index.js';
+import { resolveUprisingThreshold } from '../../../shared/government/index.js';
+import { bonusesOf, loadSimulationGovernmentBonuses } from '../repositories/simulationGovernmentBonusRepository.js';
+import { createMapDomain } from '../models/simulationMapModel.js';
+import { planUprisingTerritory, resolveUprisingBlocker, selectUprisingCities } from '../models/simulationUprisingModel.js';
+import { listReservedBattleLocals } from '../repositories/simulationBattleMapPlacementRepository.js';
+import { listExileStateIds } from '../repositories/simulationCityEconomyContextRepository.js';
+import { loadCityCompositions } from '../repositories/simulationCityNationalityRepository.js';
+import { listSimulationCities } from '../repositories/simulationCityRepository.js';
+import { syncSimulationCities } from '../repositories/simulationCitySeedRepository.js';
+import { findSimulationMap } from '../repositories/simulationMapRepository.js';
+import {
+  applyUprisingTerritory,
+  insertUprising,
+  isStateInActiveWar,
+  listStateUprisings,
+  listUprisingStates
+} from '../repositories/simulationUprisingRepository.js';
+import { insertSimulationWar } from '../repositories/simulationWarRepository.js';
+import { findSimulationTimeline } from '../repositories/simulationWarSharedRepository.js';
+import { withTransaction } from '../repositories/simulationWarWriteHelpers.js';
+import { conflictError, notFoundError, validationError } from './warErrors.js';
+import { parsePositiveInteger } from './simulationEconomyValidation.js';
+
+const RADIUS_RULE = { steps: UPRISING_RADIUS_STEPS, maxRadius: UPRISING_MAX_RADIUS };
+
+async function loadUprisingContext(simulationId, stateId) {
+  const states = await listUprisingStates(simulationId);
+  const state = states.find((entry) => entry.id === stateId) ?? null;
+  if (!state) throw notFoundError('Drzava nije pronadjena u ovoj simulaciji.', 'state_not_found');
+  const map = await findSimulationMap(simulationId);
+  const exileStateIds = await listExileStateIds(simulationId, map);
+  const isExile = exileStateIds.has(stateId);
+  const blocker = map
+    ? resolveUprisingBlocker({ state, isExile, inActiveWar: await isStateInActiveWar(simulationId, stateId) })
+    : 'Simulacija nema mapu.';
+  const cities = await listSimulationCities(simulationId);
+  const compositions = await loadCityCompositions(simulationId);
+  const governmentBonuses = await loadSimulationGovernmentBonuses(simulationId);
+  const targets = states
+    .filter((target) => target.id !== stateId && !target.isConfederation && !target.isUnEntity && !exileStateIds.has(target.id))
+    .map((target) => {
+      // Red i mir u vladi ciljne drzave podize prag ustanka (REQ-SW-308).
+      const threshold = resolveUprisingThreshold(bonusesOf(governmentBonuses, target.id));
+      return {
+        stateId: target.id,
+        name: target.name,
+        color: target.color,
+        thresholdPercent: threshold * 100,
+        cities: selectUprisingCities(cities, compositions, { targetStateId: target.id, nationalityStateId: stateId, threshold })
+      };
+    })
+    .filter((target) => target.cities.length > 0);
+  return { state, map, isExile, blocker, cities, targets };
+}
+
+function presentTargets(targets) {
+  return targets.map((target) => ({ ...target, cities: target.cities.map(({ cell, ...city }) => city) }));
+}
+
+async function getUprisingOptionsRecord(simulationIdValue, stateIdValue) {
+  const simulationId = parsePositiveInteger(simulationIdValue, 'ID simulacije');
+  const stateId = parsePositiveInteger(stateIdValue, 'ID drzave');
+  const context = await loadUprisingContext(simulationId, stateId);
+  const reason = context.blocker
+    ?? (context.targets.length === 0 ? `Nijedna drzava nema grad sa vise od ${UPRISING_NATIONAL_SHARE * 100}% stanovnika ove nacionalnosti.` : null);
+  return {
+    isExile: context.isExile,
+    canLaunch: reason === null,
+    reason,
+    nationalSharePercent: UPRISING_NATIONAL_SHARE * 100,
+    radiusRule: RADIUS_RULE,
+    targets: presentTargets(context.targets),
+    history: await listStateUprisings(simulationId, stateId)
+  };
+}
+
+async function executeUprising(simulationId, stateId, targetStateId) {
+  const context = await loadUprisingContext(simulationId, stateId);
+  if (context.blocker) throw conflictError(context.blocker, 'uprising_not_allowed');
+  const target = context.targets.find((entry) => entry.stateId === targetStateId);
+  if (!target) {
+    throw validationError('Izabrana drzava nema nijedan grad sa vise od 80% stanovnika ove nacionalnosti.', 'uprising_target_invalid');
+  }
+
+  const domain = createMapDomain(context.map);
+  const plan = planUprisingTerritory({
+    domain,
+    holders: context.map.holders,
+    allCities: context.cities,
+    uprisingCities: target.cities,
+    targetStateId,
+    reserved: await listReservedBattleLocals(simulationId, domain)
+  });
+  if (plan.cityIds.length === 0) throw conflictError('Svi gradovi ustanka su u podrucju aktivne bitke.', 'uprising_cities_reserved');
+
+  await applyUprisingTerritory(context.map, plan.locals, { stateId, targetStateId });
+  const warId = await insertSimulationWar(simulationId, {
+    name: `Ustanak ${context.state.name} u ${target.name}`.slice(0, 120),
+    sideAName: context.state.name.slice(0, 80),
+    sideBName: target.name.slice(0, 80),
+    sideAParticipantIds: [stateId],
+    sideBParticipantIds: [targetStateId]
+  });
+  const simulation = await findSimulationTimeline(simulationId);
+  await insertUprising(simulationId, {
+    stateId, targetStateId, nationalityStateId: stateId, warId, turnNumber: simulation.turnNumber,
+    cityIds: plan.cityIds, cellCount: plan.locals.length
+  });
+  await syncSimulationCities(simulationId);
+  return { warId, cityIds: plan.cityIds, cellCount: plan.locals.length };
+}
+
+async function launchUprisingRecord(simulationIdValue, stateIdValue, payload = {}) {
+  const simulationId = parsePositiveInteger(simulationIdValue, 'ID simulacije');
+  const stateId = parsePositiveInteger(stateIdValue, 'ID drzave');
+  const targetStateId = parsePositiveInteger(payload?.targetStateId, 'Ciljna drzava');
+  return withTransaction(() => executeUprising(simulationId, stateId, targetStateId));
+}
+
+export { getUprisingOptionsRecord, launchUprisingRecord };

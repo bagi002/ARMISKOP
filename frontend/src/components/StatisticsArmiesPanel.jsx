@@ -22,13 +22,19 @@ function StatisticsArmiesPanel({ turns, armies, categories }) {
 
   return (
     <>
-      <section className="panel-card economy-card stats-card">
-        <h2>Poeni vojski kroz vreme</h2>
-        <StatisticsSeriesPicker
-          items={colored.map((army) => ({ id: army.id, label: army.label, color: army.color }))}
-          selectedIds={selectedIds}
-          onChange={setSelectedIds}
-        />
+      <section className="panel-card economy-card stats-card stats-workspace">
+        <header className="stats-workspace-head">
+          <h2>Poeni vojski kroz vreme</h2>
+          <p className="muted-text stats-metric-note">Zbir poena naoruzanja svake vojske na kraju poteza.</p>
+        </header>
+        <div className="stats-controls">
+          <StatisticsSeriesPicker
+            label="Vojske na grafikonu"
+            items={colored.map((army) => ({ id: army.id, label: army.label, color: army.color }))}
+            selectedIds={selectedIds}
+            onChange={setSelectedIds}
+          />
+        </div>
         <StatisticsLineChart
           turns={turns}
           lines={selected.map((army) => ({ key: army.id, label: army.label, color: army.color, values: seriesValues(army.series, readPoints) }))}
@@ -36,20 +42,25 @@ function StatisticsArmiesPanel({ turns, armies, categories }) {
           emptyText="Izaberi bar jednu vojsku."
         />
         {selected.length > 0 ? (
-          <StatisticsSummaryTable
-            nameLabel="Vojska"
-            format={formatRoundedNumber}
-            rows={selected.map((army) => ({ id: army.id, label: army.label, color: army.color, summary: summarizeValues(army.series, readPoints) }))}
-          />
+          <div className="stats-insights">
+            <StatisticsSummaryTable
+              nameLabel="Vojska"
+              format={formatRoundedNumber}
+              rows={selected.map((army) => ({ id: army.id, label: army.label, color: army.color, summary: summarizeValues(army.series, readPoints) }))}
+            />
+          </div>
         ) : null}
       </section>
       <section className="panel-card economy-card stats-card">
-        <div className="economy-toolbar">
+        <header className="stats-workspace-head is-row">
           <h2>Vojska po kategorijama</h2>
-          <select value={focusedId ?? ''} aria-label="Vojska" onChange={(event) => setFocusedId(Number(event.target.value))}>
-            {colored.map((army) => <option key={army.id} value={army.id}>{army.label}</option>)}
-          </select>
-        </div>
+          <label className="stats-select">
+            <span className="stats-control-label">Vojska</span>
+            <select value={focusedId ?? ''} onChange={(event) => setFocusedId(Number(event.target.value))}>
+              {colored.map((army) => <option key={army.id} value={army.id}>{army.label}</option>)}
+            </select>
+          </label>
+        </header>
         <StatisticsCategoryChart turns={turns} series={focused?.series} categories={categories} emptyText="Vojska nema snimaka." />
       </section>
     </>

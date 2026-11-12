@@ -1,0 +1,72 @@
+.uprising-panel {
+  display: grid;
+  gap: 1rem;
+}
+
+.uprising-head h2 {
+  margin: 0 0 0.35rem;
+}
+
+.uprising-head p {
+  margin: 0.25rem 0;
+}
+
+.uprising-rule {
+  font-size: 0.85rem;
+}
+
+.form-message.uprising-warning {
+  border-color: #7a6331;
+  background-color: rgba(176, 138, 52, 0.15);
+  color: #e3c98a;
+}
+
+.uprising-targets {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 0.6rem;
+}
+
+.uprising-target {
+  display: grid;
+  gap: 0.2rem;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid var(--border, #2f3b36);
+  border-left: 4px solid var(--target-color);
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.uprising-target span {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.uprising-target.selected {
+  background: rgba(255, 255, 255, 0.05);
+  box-shadow: 0 0 0 1px var(--target-color);
+}
+
+.uprising-target:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.uprising-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.uprising-history h3 {
+  margin: 0 0 0.35rem;
+  font-size: 1rem;
+}
+
+.uprising-history ul {
+  margin: 0;
+  padding-left: 1.1rem;
+  color: var(--text-secondary);
+}

@@ -49,3 +49,35 @@
   padding: 0.38rem 0.55rem;
   min-height: 34px;
 }
+
+/* NATO oznake jedinica (REQ-SW-334); elementi van okvira koriste boju teksta. */
+.unit-symbol {
+  display: inline-block;
+  flex: none;
+  vertical-align: middle;
+  color: var(--text-primary);
+  overflow: visible;
+}
+
+.unit-symbol text {
+  font-family: var(--font-main);
+}
+
+.army-tree-select .unit-symbol-sm {
+  margin-right: 0.15rem;
+}
+
+.armyv3-node-title .unit-symbol,
+.armyv3-detail-title .unit-symbol,
+.force-tree-identity .unit-symbol,
+.battle-engagement .unit-symbol {
+  margin-right: 0.35rem;
+}
+
+.force-tree-identity .unit-symbol {
+  align-self: center;
+}
+
+.battle-engagement > .unit-symbol {
+  justify-self: start;
+}

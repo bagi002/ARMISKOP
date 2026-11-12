@@ -16,8 +16,8 @@ async function insertSimulationMap(map) {
     `
       INSERT INTO simulation_maps (
         simulation_id, seed, generator_version, cell_km2, grid_cols, grid_rows,
-        land_cells, holders, officials, anchors
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+        land_cells, holders, officials, anchors, decor
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
     `,
     [
       map.simulationId,
@@ -29,7 +29,8 @@ async function insertSimulationMap(map) {
       JSON.stringify(map.landCells),
       JSON.stringify(map.holders),
       JSON.stringify(map.officials),
-      JSON.stringify(map.anchors ?? {})
+      JSON.stringify(map.anchors ?? {}),
+      map.decor ? JSON.stringify(map.decor) : null
     ]
   );
 }

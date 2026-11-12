@@ -45,7 +45,7 @@ async function requestContractOffer(simulationIdValue, payload) {
   const request = parseOfferRequest(payload);
   await ensureSimulationCompanies(simulationId);
   await validateArmyTarget(simulationId, request);
-  const context = await loadIndustryContext(simulationId);
+  const context = await loadIndustryContext(simulationId, { negotiationHolds: true });
   const { product, company, buyer } = resolveParticipants(context, request.productId, request.stateId);
   const offer = await buildContractOffer({
     context, company, product, buyer, quantity: request.quantity, desired: request.desired,
@@ -69,6 +69,7 @@ async function loadOpenNegotiation(simulationId, negotiationIdValue) {
   const negotiation = await findNegotiation(simulationId, parsePositiveInteger(negotiationIdValue, 'ID pregovora'));
   if (!negotiation) throw notFoundError('Pregovor nije pronadjen.', 'negotiation_not_found');
   if (negotiation.status !== 'offered') throw conflictError('Pregovor vise nije otvoren.', 'negotiation_closed');
+  if (negotiation.origin === 'tender') throw conflictError('Ponuda je deo tendera; izaberi je ili otkazi tender na kartici Tenderi.', 'tender_offer');
   return negotiation;
 }
 

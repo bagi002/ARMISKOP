@@ -2,12 +2,14 @@ import { PLANNING_HORIZON_TURNS, SETUP_SHARES } from './companyConstants.js';
 
 // Planer standardnog rasporeda (plan 3.3, 7.2): iz istog snimka kapaciteta i postojecih ugovora.
 // capacityByOffset[i] = bodovi rada kategorije u potezu currentTurn + 1 + i (samo izgradjene linije).
+// Konzervisana linija se racuna samo ako je jedina u kategoriji, jer se samo tada reaktivira (REQ-SW-223).
 function buildCapacityTimeline(lines, currentTurn, horizon = PLANNING_HORIZON_TURNS) {
+  const hasWorkable = lines.some((line) => ['active', 'idle', 'building'].includes(line.state));
   return Array.from({ length: horizon }, (_, index) => {
     const turn = Number(currentTurn) + 1 + index;
     return lines.reduce((sum, line) => {
       if (line.state === 'sold') return sum;
-      if (line.state === 'mothballed' && index < 2) return sum;
+      if (line.state === 'mothballed' && (hasWorkable || index < 2)) return sum;
       if (line.state === 'building' && Number(line.readyTurn) > turn) return sum;
       const ramp = line.state === 'building' && Number(line.readyTurn) === turn ? 0.5 : 1;
       return sum + Number(line.capacityPoints || 0) * ramp;
@@ -66,6 +68,12 @@ function resolveFirstAvailableTurn(freeTimeline, workPerUnit, needsSetup, curren
   return plan.schedule[0]?.turn ?? null;
 }
 
+// Najvise komada koje slobodan kapacitet moze da napravi u horizontu planiranja (REQ-SW-224).
+function resolveProducibleUnits(freeTimeline, workPerUnit, needsSetup, currentTurn) {
+  const plan = planProductionSchedule({ freeTimeline, workPerUnit, quantity: Number.MAX_SAFE_INTEGER, needsSetup, currentTurn });
+  return plan.schedule.reduce((sum, entry) => sum + entry.quantity, 0);
+}
+
 // Najvise maxBatches serija ravnomernih po kolicini, redom proizvodnje (REQ-SW-193);
 // serija se predaje u potezu kada je njen poslednji komad gotov.
 function compactSchedule(schedule, maxBatches = 4) {
@@ -85,4 +93,4 @@ function compactSchedule(schedule, maxBatches = 4) {
   return batches;
 }
 
-export { buildCapacityTimeline, compactSchedule, planProductionSchedule, resolveFirstAvailableTurn, subtractCommittedWork };
+export { buildCapacityTimeline, compactSchedule, planProductionSchedule, resolveFirstAvailableTurn, resolveProducibleUnits, subtractCommittedWork };

@@ -17,15 +17,23 @@ export async function createSimulationUnArmy(simulationId, payload) {
   });
 }
 
+// Predlog MMF kredita se cuva; isplacuje ga usvojena rezolucija koja ga navodi (REQ-SW-257).
 export async function createSimulationUnImfLoan(simulationId, payload) {
   return requestUnApi(simulationId, '/imf-loans', {
     body: {
+      proposerStateId: Number(payload.proposerStateId),
       toStateId: Number(payload.toStateId),
-      resolutionId: Number(payload.resolutionId),
       principalAmount: Number(payload.principalAmount),
       interestPercent: Number(payload.interestPercent),
       installmentCount: Number(payload.installmentCount)
     },
-    fallbackMessage: 'Doslo je do greske prilikom odobravanja MMF kredita.'
+    fallbackMessage: 'Doslo je do greske prilikom predlaganja MMF kredita.'
+  });
+}
+
+export async function withdrawSimulationUnImfLoan(simulationId, loan) {
+  return requestUnApi(simulationId, `/imf-loans/${loan.id}/withdraw`, {
+    body: { proposerStateId: Number(loan.proposerStateId) },
+    fallbackMessage: 'Doslo je do greske prilikom povlacenja predloga MMF kredita.'
   });
 }

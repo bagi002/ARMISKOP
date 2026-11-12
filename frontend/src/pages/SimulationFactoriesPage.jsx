@@ -5,6 +5,7 @@ import PageHero from '../components/PageHero';
 import SimulationSidebar from '../components/SimulationSidebar';
 import SimulationFactoriesTable from '../components/SimulationFactoriesTable';
 import { formatEur, formatPopulation, formatXp, statePath } from '../utils/cityEconomyUi';
+import { buildSimulationCrumbs } from '../utils/simulationNavigation';
 
 function matchesQuery(factory, query) {
   return !query || [factory.name, factory.cityName, factory.stateName]
@@ -82,7 +83,8 @@ function SimulationFactoriesPage() {
       <SimulationSidebar mode="simulation" simulationId={simulationId} activeItem="factories" />
       <div className="simulation-main-content city-page">
         <PageHero
-          title={`${record.simulation.name} - Fabrike`}
+          title="Fabrike"
+          crumbs={buildSimulationCrumbs(simulationId, record.simulation.name, 'factories')}
           description="Sve fabrike svih drzava. Klik na fabriku otvara njen grad (ulaganje XP poena), a klik na drzavu stranicu drzave."
         />
         <FactoriesSummary summary={record.summary} />

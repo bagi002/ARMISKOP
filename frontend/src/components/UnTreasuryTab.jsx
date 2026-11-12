@@ -6,12 +6,12 @@ import UnWorkspaceHead from './UnWorkspaceHead';
 import UnWorkspaceNav from './UnWorkspaceNav';
 
 // Trezor (REQ-SW-208): stalni finansijski sazetak + jedna izabrana celina; skrivene celine cuvaju nacrt forme.
-function UnTreasuryTab({ simulationId, unOrganization, armies, isBusy, actions, activeSection, onSectionChange }) {
+function UnTreasuryTab({ simulationId, unOrganization, armies, states = [], isBusy, actions, activeSection, onSectionChange }) {
   const unArmies = (armies ?? []).filter((army) => Number(army.stateId) === Number(unOrganization.armyStateId));
-  const activeLoanCount = (unOrganization.imfLoans ?? []).filter((loan) => loan.status === 'active').length;
+  const openLoanCount = (unOrganization.imfLoans ?? []).filter((loan) => loan.status === 'active' || loan.status === 'proposed').length;
   const navigationItems = [
     { key: 'inflows', label: 'Prilivi', hint: 'Transferi, takse i kazne', count: (unOrganization.recentBudgetTransfers ?? []).length },
-    { key: 'loans', label: 'MMF krediti', hint: 'Odobravanje i pracenje otplate', count: activeLoanCount },
+    { key: 'loans', label: 'MMF krediti', hint: 'Predlozi, odobreni krediti i otplate', count: openLoanCount },
     { key: 'armies', label: 'UN vojske', hint: 'Vojne strukture finansirane iz trezora', count: unArmies.length }
   ];
 
@@ -20,7 +20,7 @@ function UnTreasuryTab({ simulationId, unOrganization, armies, isBusy, actions, 
       <UnWorkspaceHead
         eyebrow="Trezor"
         title="Finansije organizacije"
-        description="Prilivi od transfera, taksi i kazni, MMF krediti clanicama i UN vojske."
+        description="Prilivi od transfera, taksi i kazni, MMF krediti i UN vojske."
       >
         <UnWorkspaceNav label="Radne celine trezora" items={navigationItems} activeItem={activeSection} onSelect={onSectionChange} />
       </UnWorkspaceHead>
@@ -31,7 +31,8 @@ function UnTreasuryTab({ simulationId, unOrganization, armies, isBusy, actions, 
           <UnTreasuryPanel unOrganization={unOrganization} isBusy={isBusy} onCreateTransfer={actions.createTransfer} />
         </div>
         <div className="un-workspace-view" hidden={activeSection !== 'loans'}>
-          <UnImfLoansPanel unOrganization={unOrganization} isBusy={isBusy} onCreateImfLoan={actions.createImfLoan} />
+          <UnImfLoansPanel unOrganization={unOrganization} states={states.filter((state) => !state.isUnEntity)} isBusy={isBusy}
+            onCreateImfLoan={actions.createImfLoan} onWithdrawImfLoan={actions.withdrawImfLoan} />
         </div>
         <div className="un-workspace-view" hidden={activeSection !== 'armies'}>
           <UnArmiesPanel simulationId={simulationId} unArmies={unArmies} treasuryBudget={unOrganization.treasuryBudget}

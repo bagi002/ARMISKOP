@@ -46,6 +46,8 @@ function SimulationArmyModals({
         mode={groupModal.mode}
         initialDraft={groupModal.initialDraft}
         parentGroupOptions={parentGroupOptions}
+        targetGroup={groupModal.targetGroup}
+        armyGroups={army?.groups ?? []}
         onSubmit={onGroupSubmit}
       />
 
@@ -54,6 +56,7 @@ function SimulationArmyModals({
         isOpen={Boolean(conversionGroup)}
         group={conversionGroup}
         conversionContext={conversionContext}
+        armyGroups={army?.groups ?? []}
         onSubmit={onGroupConversionSubmit}
       />
 

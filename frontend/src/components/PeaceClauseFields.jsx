@@ -1,10 +1,12 @@
 import { LumpSumFields, ReparationFields, TributeFields } from './PeaceClauseEconomyFields';
 import { ArmsLimitationFields, ConfederationFields, DisarmamentFields, NonAggressionFields } from './PeaceClauseSecurityFields';
 import { DemilitarizedZoneFields, TerritoryFields, TerritoryRestorationFields } from './PeaceClauseTerritoryFields';
+import StateRestorationFields from './PeaceClauseRestorationFields';
 
 const FIELDS_BY_TYPE = {
   territory_transfer: TerritoryFields,
   territory_restoration: TerritoryRestorationFields,
+  state_restoration: StateRestorationFields,
   demilitarized_zone: DemilitarizedZoneFields,
   reparation: ReparationFields,
   lump_sum_payment: LumpSumFields,

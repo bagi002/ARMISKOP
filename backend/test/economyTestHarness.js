@@ -6,6 +6,7 @@ process.env.ARMISKOP_DB_PATH = path.join(fs.mkdtempSync(path.join(os.tmpdir(), '
 
 const { all, initializeDatabase, run } = await import('../src/config/database.js');
 const { createSimulationRecord } = await import('../src/services/simulationService.js');
+const { syncStatePots } = await import('../src/repositories/simulationStateBudgetPotRepository.js');
 
 await initializeDatabase();
 
@@ -29,4 +30,12 @@ async function stateIdByName(simulationId, name) {
   return Number(row.id);
 }
 
-export { all, createEconomySimulation, run, stateIdByName };
+// Budzet drzave postavljen u testu; kase (REQ-SW-307) se uskladjuju kao posle promjene mimo knjiga.
+async function setStateBudget(stateIds, amount) {
+  for (const stateId of [stateIds].flat()) {
+    await run('UPDATE simulation_states SET starting_budget = ? WHERE id = ?;', [amount, stateId]);
+    await syncStatePots(stateId);
+  }
+}
+
+export { all, createEconomySimulation, run, setStateBudget, stateIdByName };

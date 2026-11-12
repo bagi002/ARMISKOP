@@ -17,12 +17,35 @@ function resolveHhi(shares) {
   return (shares ?? []).reduce((sum, share) => sum + Number(share) ** 2, 0);
 }
 
+const SUPPLY_SHORTAGE_SCORE = Object.freeze({ severe: 1, shortage: 0.6 });
+
+// Nestasica (REQ-SW-236): veca od cenovnog signala i stvarne nestasice ponude; rasprodajni popusti
+// ne smeju sakriti kategoriju u kojoj nema isporucive robe.
+function resolveShortageScore(input) {
+  const priceSignal = Math.min(1, Math.max(0, (Number(input.averageAdjustment || 0) + 0.05) / 0.15));
+  const supply = input.supply ?? {};
+  const supplySignal = supply.severe ? SUPPLY_SHORTAGE_SCORE.severe : supply.shortage ? SUPPLY_SHORTAGE_SCORE.shortage : 0;
+  return Math.max(priceSignal, supplySignal);
+}
+
+// Kategorija u kojoj niko ne moze da proizvodi je potpuno otvorena, bez obzira na ranije udele (REQ-SW-236).
+function resolveCompetitionScore(input) {
+  if (input.producers !== undefined && Number(input.producers) === 0) return 1;
+  return 1 - Math.min(1, Math.max(0, Number(input.hhi ?? 1)));
+}
+
+// Ispraznjena kategorija (REQ-SW-237): niko ne proizvodi niti moze proizvoditi, a nestasica je ozbiljna;
+// ostaci u rasprodaji ne zatvaraju prazninu.
+function isVacantCategory(input) {
+  return input.producers !== undefined && Number(input.producers) === 0 && Boolean(input.supply?.severe);
+}
+
 // A_c = 0,30 velicina + 0,20 rast + 0,20 nestasica + 0,15 (1 - HHI) + 0,15 signali; zatvoreni deo se oduzima.
 function resolveCategoryAttractiveness(input) {
   const size = Math.min(1, Math.max(0, Number(input.sizeShare || 0) * 3));
   const growth = Math.min(1, Math.max(0, (Number(input.growth || 0) + 0.2) / 0.6));
-  const shortage = Math.min(1, Math.max(0, (Number(input.averageAdjustment || 0) + 0.05) / 0.15));
-  const competition = 1 - Math.min(1, Math.max(0, Number(input.hhi ?? 1)));
+  const shortage = resolveShortageScore(input);
+  const competition = resolveCompetitionScore(input);
   const signals = Math.min(1, Math.max(0, Number(input.signal || 0)));
   const raw = 0.3 * size + 0.2 * growth + 0.2 * shortage + 0.15 * competition + 0.15 * signals;
   return Number((raw * (1 - Math.min(1, Math.max(0, Number(input.closedShare || 0))))).toFixed(4));
@@ -55,6 +78,7 @@ function resolveHarvestedCategories({ companyId, categories, products, lines, co
 export {
   PORTFOLIO_LABELS,
   classifyProduct,
+  isVacantCategory,
   resolveCategoryAttractiveness,
   resolveCategoryCapability,
   resolveHarvestedCategories,

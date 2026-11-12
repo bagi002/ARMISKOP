@@ -1,5 +1,10 @@
-import { buildArmyGroupTree } from '../models/armyStructureModel.js';
-import { createEmptyCategoryCounts } from '../models/armyWeaponStackModel.js';
+import { all } from '../config/database.js';
+import { attachGroupEngagements } from '../models/armyGroupEngagementModel.js';
+import { attachGroupLocations } from '../models/armyLocationModel.js';
+import { findSimulationMap } from './simulationMapRepository.js';
+import { addCategoryPoints, buildArmyGroupTree } from '../models/armyStructureModel.js';
+import { armyCategoryCountKeyByValue, createEmptyCategoryCounts } from '../models/armyWeaponStackModel.js';
+import { summarizeArmyUpkeep } from '../../../shared/weapons/armyReadinessPolicy.js';
 import {
   ensureSimulationExists,
   findArmyRow,
@@ -7,48 +12,43 @@ import {
   listArmyWeaponStackRows
 } from './simulationArmyStructureShared.js';
 import { loadUnPurchasePolicyForState } from './simulationUnPurchasePolicyRepository.js';
+import { loadArmyBudgetSummary } from '../services/armyBudget/armyBudgetReadService.js';
 
 function resolveArmyTotalsFromStacks(stacks) {
   const totals = createEmptyCategoryCounts();
   let totalWeaponCount = 0;
   let points = 0;
+  const categoryPoints = {};
 
   for (const stack of stacks) {
     const quantity = Number(stack.quantity ?? 0);
     const stackPoints = Number(stack.totalPoints ?? 0);
     totalWeaponCount += quantity;
     points += stackPoints;
+    addCategoryPoints(categoryPoints, stack.category, stackPoints);
 
-    if (stack.category === 'armored_vehicles') {
-      totals.armoredVehicleCount += quantity;
-    }
-
-    if (stack.category === 'artillery') {
-      totals.artilleryCount += quantity;
-    }
-
-    if (stack.category === 'tanks') {
-      totals.tankCount += quantity;
-    }
-
-    if (stack.category === 'pvo') {
-      totals.pvoCount += quantity;
-    }
-
-    if (stack.category === 'helicopters') {
-      totals.helicopterCount += quantity;
-    }
-
-    if (stack.category === 'aircraft') {
-      totals.airplaneCount += quantity;
-    }
+    const countKey = armyCategoryCountKeyByValue[stack.category];
+    if (countKey) totals[countKey] += quantity;
   }
 
   return {
     ...totals,
     totalWeaponCount,
-    points
+    points,
+    categoryPoints
   };
+}
+
+async function listActiveArmyEngagementRows(simulationId, armyId) {
+  return all(
+    `
+      SELECT e.group_id, e.battle_id, b.name AS battle_name
+      FROM simulation_battle_engagements e
+      INNER JOIN simulation_battles b ON b.id = e.battle_id
+      WHERE e.simulation_id = ? AND e.army_id = ? AND e.status = 'active' AND e.group_id IS NOT NULL;
+    `,
+    [simulationId, armyId]
+  );
 }
 
 async function findSimulationArmyStructureById(simulationId, armyId) {
@@ -60,13 +60,22 @@ async function findSimulationArmyStructureById(simulationId, armyId) {
     return null;
   }
 
-  const [groupRows, stackRows, unPurchasePolicy] = await Promise.all([
+  const [groupRows, stackRows, unPurchasePolicy, engagementRows, budget] = await Promise.all([
     listArmyGroupRows(simulationId, armyId),
     listArmyWeaponStackRows(simulationId, armyId),
-    loadUnPurchasePolicyForState(simulationId, armyRow.state_id)
+    loadUnPurchasePolicyForState(simulationId, armyRow.state_id),
+    listActiveArmyEngagementRows(simulationId, armyId),
+    loadArmyBudgetSummary(armyId)
   ]);
 
   const { groups, stacks } = buildArmyGroupTree(groupRows, stackRows);
+  attachGroupEngagements(groups, engagementRows);
+  const [map, cityRows] = await Promise.all([
+    findSimulationMap(simulationId),
+    all('SELECT id, name, state_id, map_cell FROM simulation_cities WHERE simulation_id = ? ORDER BY name;', [simulationId])
+  ]);
+  attachGroupLocations(groups, groupRows, map, cityRows);
+  const baseCity = cityRows.find((city) => Number(city.id) === Number(armyRow.base_city_id)) ?? null;
   const armyTotals = resolveArmyTotalsFromStacks(stacks);
   const defaultGroup = groups.find((group) => group.isDefault) ?? null;
 
@@ -75,8 +84,17 @@ async function findSimulationArmyStructureById(simulationId, armyId) {
     simulationId: armyRow.simulation_id,
     stateId: armyRow.state_id,
     stateName: armyRow.state_name,
+    stateColor: armyRow.state_color ?? null,
+    hasMap: Boolean(map),
+    baseCityId: baseCity ? Number(baseCity.id) : null,
+    baseCityName: baseCity?.name ?? null,
+    baseCityOptions: cityRows.filter((city) => Number(city.state_id) === Number(armyRow.state_id)).map((city) => ({ id: Number(city.id), name: city.name })),
     name: armyRow.name,
     points: armyTotals.points,
+    categoryPoints: armyTotals.categoryPoints,
+    personnel: groups.reduce((sum, group) => sum + (group.type === 'unit' ? group.personnel : 0), 0),
+    soldiers: groups.reduce((sum, group) => sum + (group.type === 'unit' ? group.totalSoldiers : 0), 0),
+    smallArmsCount: armyTotals.smallArmsCount,
     armoredVehicleCount: armyTotals.armoredVehicleCount,
     artilleryCount: armyTotals.artilleryCount,
     tankCount: armyTotals.tankCount,
@@ -87,6 +105,8 @@ async function findSimulationArmyStructureById(simulationId, armyId) {
     groups,
     weaponStacks: stacks,
     defaultGroupId: defaultGroup ? defaultGroup.id : null,
+    upkeep: summarizeArmyUpkeep(stacks),
+    budget,
     unPurchasePolicy,
     createdAt: armyRow.created_at
   };

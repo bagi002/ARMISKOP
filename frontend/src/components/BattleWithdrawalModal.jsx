@@ -14,13 +14,14 @@ function summarizeEngagement(engagement) {
   );
 }
 
-function BattleWithdrawalModal({ battle, side, engagements, isSaving, errorMessage, onClose, onSubmit }) {
+function BattleWithdrawalModal({ battle, side, engagements, canWithdraw = () => true, isSaving, errorMessage, onClose, onSubmit }) {
   const [selectedGroupIds, setSelectedGroupIds] = useState([]);
   const [localError, setLocalError] = useState('');
   const activeEngagements = useMemo(
     () => engagements.filter((engagement) => engagement.status === 'active' && engagement.groupId !== null),
     [engagements]
   );
+  const selectableEngagements = activeEngagements.filter(canWithdraw);
   const selectedIds = new Set(selectedGroupIds);
   const selectedEngagements = activeEngagements.filter((engagement) => selectedIds.has(engagement.groupId));
   const selectedSummary = selectedEngagements.reduce(
@@ -73,22 +74,22 @@ function BattleWithdrawalModal({ battle, side, engagements, isSaving, errorMessa
         </p>
 
         <div className="battle-withdrawal-toolbar">
-          <span>Aktivno angazovano: {activeEngagements.length}</span>
+          <span>Aktivno angazovano: {selectableEngagements.length}</span>
           <button
             type="button"
             className="button ghost small"
             onClick={() => {
-              setSelectedGroupIds(activeEngagements.map((engagement) => engagement.groupId));
+              setSelectedGroupIds(selectableEngagements.map((engagement) => engagement.groupId));
               setLocalError('');
             }}
-            disabled={isSaving || activeEngagements.length === 0}
+            disabled={isSaving || selectableEngagements.length === 0}
           >
             Izaberi sve
           </button>
         </div>
 
         <ul className="battle-withdrawal-list">
-          {activeEngagements.map((engagement) => {
+          {selectableEngagements.map((engagement) => {
             const summary = summarizeEngagement(engagement);
 
             return (
@@ -111,7 +112,7 @@ function BattleWithdrawalModal({ battle, side, engagements, isSaving, errorMessa
               </li>
             );
           })}
-          {activeEngagements.length === 0 ? <li className="muted-text">Nema jedinica dostupnih za povlacenje.</li> : null}
+          {selectableEngagements.length === 0 ? <li className="muted-text">Nema jedinica dostupnih za povlacenje.</li> : null}
         </ul>
 
         <div className="battle-reinforcement-summary">

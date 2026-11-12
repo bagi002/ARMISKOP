@@ -10,6 +10,7 @@ const peaceClauseLabels = {
   general: 'Opsta odredba (stari zapis)',
   territory_transfer: 'Korekcija teritorije',
   territory_restoration: 'Ponistavanje teritorijalnih promena',
+  state_restoration: 'Obnova drzave',
   reparation: 'Novcana reparacija u ratama',
   lump_sum_payment: 'Jednokratna isplata',
   income_tribute: 'Danak iz prihoda',

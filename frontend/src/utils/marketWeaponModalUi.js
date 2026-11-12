@@ -1,12 +1,17 @@
-function resolveAverageValue(min, max) {
-  return Math.round((min + max) / 2);
+function roundToStep(value, step = 1) {
+  const decimals = step < 1 ? Math.max(0, Math.round(-Math.log10(step))) : 0;
+  return Number(Number(value).toFixed(decimals));
 }
 
-function resolveNormalizedRangeValue(rawValue, range) {
+function resolveAverageValue(min, max, step = 1) {
+  return roundToStep((min + max) / 2, step);
+}
+
+function resolveNormalizedRangeValue(rawValue, range, step = 1) {
   const numericValue = Number(rawValue);
 
   if (!Number.isFinite(numericValue)) {
-    return resolveAverageValue(range.min, range.max);
+    return resolveAverageValue(range.min, range.max, step);
   }
 
   if (numericValue < range.min) {
@@ -17,7 +22,7 @@ function resolveNormalizedRangeValue(rawValue, range) {
     return range.max;
   }
 
-  return Math.round(numericValue);
+  return roundToStep(numericValue, step);
 }
 
 export { resolveAverageValue, resolveNormalizedRangeValue };

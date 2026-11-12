@@ -1,0 +1,52 @@
+.chronicle-archive-layout {
+  display: grid;
+  grid-template-columns: minmax(240px, 320px) 1fr;
+  gap: 1rem;
+  align-items: start;
+}
+
+.chronicle-archive {
+  display: grid;
+  gap: 0.7rem;
+}
+
+.chronicle-filters {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.chronicle-archive-item {
+  display: grid;
+  gap: 0.15rem;
+  width: 100%;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--border, #2f3b36);
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.chronicle-archive-item.active {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: var(--text-secondary);
+}
+
+.chronicle-date {
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.panel-card.chronicle-reader {
+  padding: 0.6rem;
+  background: #2b2822;
+}
+
+@media (max-width: 860px) {
+  .chronicle-archive-layout {
+    grid-template-columns: 1fr;
+  }
+}

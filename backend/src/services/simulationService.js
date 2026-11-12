@@ -6,6 +6,8 @@ import {
 } from '../repositories/simulationRepository.js';
 import { normalizeCreateSimulationStateDraft, parsePositiveInteger } from './simulationStatePayload.js';
 import { attachCreationColors, normalizeMapLayoutPayload } from './simulationMapPayload.js';
+import { normalizeMultiplayerCreation } from './multiplayer/multiplayerCreationPayload.js';
+import { loadStateKnowledge } from './education/knowledgeIndexService.js';
 
 function normalizeCreateSimulationPayload(payload) {
   if (!payload || typeof payload !== 'object') {
@@ -30,7 +32,8 @@ function normalizeCreateSimulationPayload(payload) {
     name: payload.name.trim(),
     startYear: payload.startYear,
     states: normalizedStates,
-    map: normalizeMapLayoutPayload(payload.map)
+    map: normalizeMapLayoutPayload(payload.map),
+    ...normalizeMultiplayerCreation(payload)
   };
 }
 
@@ -64,7 +67,11 @@ async function getSimulationRecordById(simulationIdValue) {
     throw new Error('Simulacija nije pronadjena.');
   }
 
-  return simulation;
+  const { byState } = await loadStateKnowledge(simulationId);
+  return {
+    ...simulation,
+    states: (simulation.states ?? []).map((state) => ({ ...state, knowledgeIndex: byState.get(Number(state.id))?.index ?? 0 }))
+  };
 }
 
 export {

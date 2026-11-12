@@ -1,0 +1,65 @@
+import { requestWarApi } from './simulationWarsApiClient';
+
+async function fetchStateFinances(simulationId, stateId) {
+  return requestWarApi(`/simulations/${simulationId}/states/${stateId}/finances`, {
+    fallbackMessage: 'Ekonomija drzave trenutno nije dostupna.'
+  });
+}
+
+async function saveStateBudgetShares(simulationId, stateId, shares) {
+  return requestWarApi(`/simulations/${simulationId}/states/${stateId}/budget-shares`, {
+    method: 'POST',
+    body: { shares },
+    fallbackMessage: 'Procenti budzeta nisu sacuvani.'
+  });
+}
+
+async function transferStateBudgetPot(simulationId, stateId, transfer) {
+  return requestWarApi(`/simulations/${simulationId}/states/${stateId}/budget-pots/transfer`, {
+    method: 'POST',
+    body: transfer,
+    fallbackMessage: 'Prenos izmedju budzeta nije uspeo.'
+  });
+}
+
+// Budzeti vojski unutar kase Vojska (REQ-SW-387).
+async function fetchArmyBudgets(simulationId, stateId) {
+  return requestWarApi(`/simulations/${simulationId}/states/${stateId}/army-budgets`, {
+    fallbackMessage: 'Budzeti vojski trenutno nisu dostupni.'
+  });
+}
+
+async function saveArmyBudgetShares(simulationId, stateId, shares) {
+  return requestWarApi(`/simulations/${simulationId}/states/${stateId}/army-budgets/shares`, {
+    method: 'POST',
+    body: { shares },
+    fallbackMessage: 'Procenti vojski nisu sacuvani.'
+  });
+}
+
+async function transferArmyBudget(simulationId, stateId, transfer) {
+  return requestWarApi(`/simulations/${simulationId}/states/${stateId}/army-budgets/transfer`, {
+    method: 'POST',
+    body: transfer,
+    fallbackMessage: 'Prenos izmedju budzeta vojski nije uspio.'
+  });
+}
+
+// Prijevremena otplata kredita drzave ili MMF-a (REQ-SW-429).
+async function repayStateDebt(simulationId, stateId, debt) {
+  return requestWarApi(`/simulations/${simulationId}/states/${stateId}/debts/repay`, {
+    method: 'POST',
+    body: debt,
+    fallbackMessage: 'Prijevremena otplata nije uspjela.'
+  });
+}
+
+export {
+  fetchArmyBudgets,
+  fetchStateFinances,
+  repayStateDebt,
+  saveArmyBudgetShares,
+  saveStateBudgetShares,
+  transferArmyBudget,
+  transferStateBudgetPot
+};

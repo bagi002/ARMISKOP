@@ -1,7 +1,8 @@
 import {
   createSimulationArmyRecord,
   deleteSimulationArmyRecord,
-  getSimulationArmyRecordById
+  getSimulationArmyRecordById,
+  renameSimulationArmyRecord
 } from '../services/simulationArmyService.js';
 import {
   modernizeSimulationArmyWeaponStackRecord,
@@ -47,6 +48,15 @@ async function deleteArmy(request, response) {
     response.status(resolveStatusCode(error.message)).json({
       message: error.message
     });
+  }
+}
+
+async function renameArmy(request, response) {
+  try {
+    const army = await renameSimulationArmyRecord(request.params.simulationId, request.params.armyId, request.body);
+    response.status(200).json({ data: army });
+  } catch (error) {
+    response.status(resolveStatusCode(error.message)).json({ message: error.message });
   }
 }
 
@@ -127,6 +137,7 @@ export {
   deleteArmy,
   getArmy,
   modernizeArmyWeaponStack,
+  renameArmy,
   retireArmyWeaponStack,
   sellArmyWeaponStack,
   transferArmyWeaponStack

@@ -2,6 +2,7 @@ const INCOME_SOURCES = [
   { key: 'territoryIncome', label: 'Teritorija', tone: 'territory' },
   { key: 'taxIncome', label: 'Porez gradova', tone: 'tax' },
   { key: 'factoryIncome', label: 'Fabrike', tone: 'factory' },
+  { key: 'diasporaIncome', label: 'Dijaspora', tone: 'diaspora' },
   { key: 'confederationIncome', label: 'Doprinosi clanica', tone: 'confederation' }
 ];
 

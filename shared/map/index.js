@@ -1,6 +1,6 @@
 export * from './constants.js';
 export { createRandomSeed } from './prng.js';
-export { createHexGrid, gridBounds, cellCenterX, cellCenterY } from './hexGrid.js';
+export { SQRT3, createHexGrid, gridBounds, cellAtPoint, cellCenterX, cellCenterY } from './hexGrid.js';
 export { createDomainContext, toNormalizedPoint, fromNormalizedPoint, findNearestLocal } from './domainContext.js';
 export { allocateCellQuotas, resolveTransferCellCount } from './cellQuotas.js';
 export { buildMapLayout, buildSubdivisionLayout, createContinentDomain, toAnchorMap } from './mapLayout.js';
@@ -16,9 +16,15 @@ export {
   collectOccupationZones, transferSelectionMessages, validateTransferSelection, zoneKey
 } from './peaceSettlement.js';
 export { buildPeaceTerritorialPlan, resolveOverrideShare } from './peaceTerritorialPlan.js';
+export { collectUprisingLocals, restorationSelectionMessages, validateRestorationSelection } from './uprisingArea.js';
 export { allocateLargestRemainder, orderLocalsFromOwner } from './peaceZoneOrdering.js';
 export { collectOwnerNeighbors, doOwnersBorder, resolveWishStatus } from './neighborStatus.js';
 export {
   MAP_PALETTE, isHexColor, mixColors, pickPaletteColor, readableTextColor, resolveCreationColors, shadeColor
 } from './colors.js';
 export { buildLayoutEntries, layoutKey, memberLayoutKey, subdivisionSeed } from './layoutEntries.js';
+export { buildMapDecor } from './mapDecor.js';
+export { DECOR_PARAMS, createDefaultDecorSettings, emptyDecorEdits, normalizeDecorSettings, roadKey } from './decorSettings.js';
+export { SETTLEMENT_CLASSES, resolveSettlementClass } from './settlementShapes.js';
+export { OUTER_INK, buildUnitSymbol, resolveFillColor } from './unitSymbols.js';
+export { DETACH_KM, groupUnitsForDisplay } from './unitDisplayGroups.js';

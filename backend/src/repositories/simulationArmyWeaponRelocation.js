@@ -5,7 +5,9 @@ import {
   resolveDistributionPlan
 } from './simulationArmyStructureDistributionRepository.js';
 import { ensureArmyGroupInSimulation } from './simulationArmyStructureShared.js';
+import { buildReserveTransitSource, ensureStackNotInTransit } from './simulationArmyReserveRepository.js';
 import { resolveStackMergeSignature, upsertWeaponStackInGroup } from './simulationArmyStructureWriteHelpers.js';
+import { sendExcessAfterRiflesLeft } from './simulationArmyExcessRepository.js';
 
 async function resolveWeaponRelocationTarget(simulationId, targetArmyId, targetGroupId, holdingDistribution) {
   const targetGroupRow = await ensureArmyGroupInSimulation(simulationId, targetArmyId, targetGroupId);
@@ -100,9 +102,14 @@ async function relocateWeaponStackQuantityInTransaction(
   quantity,
   holdingDistribution = null
 ) {
-  const stackSignature = resolveStackMergeSignature(sourceStack);
+  ensureStackNotInTransit(sourceStack);
+  const stackSignature = {
+    ...resolveStackMergeSignature(sourceStack),
+    transitSource: await buildReserveTransitSource(simulationId, sourceStack)
+  };
 
   await reduceSourceWeaponStack(sourceStack, quantity);
+  await sendExcessAfterRiflesLeft(simulationId, sourceStack);
 
   if (target.groupRow.group_type === 'holding') {
     await distributeWeaponStackAcrossUnits(

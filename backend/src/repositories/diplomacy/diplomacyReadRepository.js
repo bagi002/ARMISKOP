@@ -1,0 +1,95 @@
+import { all } from '../../config/database.js';
+import { collectOwnerNeighbors } from '../../../../shared/map/index.js';
+import { createMapDomain } from '../../models/simulationMapModel.js';
+import { findSimulationMap } from '../simulationMapRepository.js';
+import { listDiplomacyStates } from './diplomacyAccessRepository.js';
+import { ensureDiplomacySeeded } from './diplomacySeedRepository.js';
+import { findTurnNumber, listRelationEvents, listRelationRows } from './relationRepository.js';
+import { loadReputationMap, reputationOf } from './reputationRepository.js';
+import { listActiveTreaties, listStateTreaties } from './treatyRepository.js';
+import { listPendingOffers, listStateOffers } from './treatyOfferRepository.js';
+
+// Citanje diplomatije za stranicu Diplomatija i karticu Odnosi (REQ-SW-370, REQ-SW-371).
+const TOP_RELATIONS = 5;
+const CASUS_BELLI_TURNS = 12;
+
+async function loadStatesWithReputation(simulationId) {
+  const states = await listDiplomacyStates(simulationId);
+  const reputations = await loadReputationMap(simulationId);
+  return states.map((state) => ({ ...state, reputation: reputationOf(reputations, state.id) }));
+}
+
+function keepKnown(items, stateIds, keys) {
+  return items.filter((item) => keys.every((key) => item[key] === null || stateIds.has(item[key])));
+}
+
+async function listCasusBelli(simulationId, turn, stateId = null) {
+  const events = await listRelationEvents(simulationId, { kinds: ['ultimatum_rejected'], fromTurn: Math.max(0, turn - CASUS_BELLI_TURNS), limit: 100 });
+  return events
+    .filter((event) => stateId === null || event.stateBId === stateId || event.stateAId === stateId)
+    .map((event) => ({ holderStateId: event.stateBId, againstStateId: event.stateAId, turnNumber: event.turnNumber, reason: event.note }));
+}
+
+async function loadDiplomacyOverview(simulationId) {
+  await ensureDiplomacySeeded(simulationId);
+  const turnNumber = await findTurnNumber(simulationId);
+  const states = await loadStatesWithReputation(simulationId);
+  const stateIds = new Set(states.map((state) => state.id));
+  return {
+    turnNumber,
+    states,
+    relations: keepKnown(await listRelationRows(simulationId), stateIds, ['stateAId', 'stateBId']),
+    treaties: keepKnown(await listActiveTreaties(simulationId), stateIds, ['stateAId', 'stateBId']),
+    offers: keepKnown(await listPendingOffers(simulationId), stateIds, ['fromStateId', 'toStateId']),
+    events: keepKnown(await listRelationEvents(simulationId, { limit: 40 }), stateIds, ['stateAId', 'stateBId']),
+    casusBelli: await listCasusBelli(simulationId, turnNumber)
+  };
+}
+
+// Opcije forme ultimatuma: gradovi (bez glavnih) i savezi drugih drzava, i susjedi ove drzave.
+async function loadUltimatumOptions(simulationId, stateId, treaties) {
+  const cities = await all(
+    'SELECT id, name, state_id FROM simulation_cities WHERE simulation_id = ? AND is_capital = 0 AND state_id != ? ORDER BY name COLLATE NOCASE;',
+    [simulationId, stateId]
+  );
+  const map = await findSimulationMap(simulationId);
+  const neighbors = map ? collectOwnerNeighbors(createMapDomain(map), map.holders).get(stateId) : null;
+  return {
+    cities: cities.map((city) => ({ id: Number(city.id), name: city.name, stateId: Number(city.state_id) })),
+    alliances: treaties.filter((treaty) => treaty.kind === 'alliance').map((treaty) => [treaty.stateAId, treaty.stateBId]),
+    neighborStateIds: neighbors ? [...neighbors].map(Number) : []
+  };
+}
+
+async function loadStateRelations(simulationId, stateId) {
+  await ensureDiplomacySeeded(simulationId);
+  const turnNumber = await findTurnNumber(simulationId);
+  const states = await loadStatesWithReputation(simulationId);
+  const state = states.find((candidate) => candidate.id === stateId);
+  if (!state) return null;
+  const values = new Map();
+  (await listRelationRows(simulationId)).forEach((row) => {
+    if (row.stateAId === stateId) values.set(row.stateBId, row.value);
+    if (row.stateBId === stateId) values.set(row.stateAId, row.value);
+  });
+  const ranked = states
+    .filter((other) => other.id !== stateId)
+    .map((other) => ({ stateId: other.id, name: other.name, color: other.color, value: values.get(other.id) ?? 0 }))
+    .sort((left, right) => right.value - left.value || left.name.localeCompare(right.name));
+  const activeTreaties = await listActiveTreaties(simulationId);
+  return {
+    turnNumber,
+    state,
+    states,
+    best: ranked.slice(0, TOP_RELATIONS),
+    worst: ranked.slice(-TOP_RELATIONS).reverse(),
+    relations: ranked,
+    treaties: await listStateTreaties(simulationId, stateId),
+    offers: await listStateOffers(simulationId, stateId),
+    events: await listRelationEvents(simulationId, { stateId, limit: 40 }),
+    casusBelli: await listCasusBelli(simulationId, turnNumber, stateId),
+    ultimatumOptions: await loadUltimatumOptions(simulationId, stateId, activeTreaties)
+  };
+}
+
+export { listCasusBelli, loadDiplomacyOverview, loadStateRelations };

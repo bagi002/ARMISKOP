@@ -5,7 +5,8 @@ import {
   pickDefaultFactoryName,
   resolveFactoryBuildCost,
   resolveFactoryInvestmentCost,
-  resolveInfrastructureInvestmentCost
+  resolveInfrastructureInvestmentCost,
+  STATE_EXPENSE
 } from '../../../shared/economy/index.js';
 import {
   debitStateBudget,
@@ -21,6 +22,7 @@ import {
   updateFactoryName,
   updateFactoryXp
 } from '../repositories/simulationCityRepository.js';
+import { recordFactoryInvestment } from '../repositories/simulationFactoryInvestmentRepository.js';
 import { ensureCityCanBeCapital } from '../repositories/simulationStateCapitalRepository.js';
 import { withTransaction } from '../repositories/simulationWarWriteHelpers.js';
 import { buildCityRecord, loadCityOrThrow, loadEconomySimulation } from './simulationEconomyService.js';
@@ -33,10 +35,14 @@ import {
   normalizeInfrastructurePoints,
   parsePositiveInteger
 } from './simulationEconomyValidation.js';
+import { budgetShortageMessage } from '../repositories/simulationStateBudgetPotRepository.js';
+import { resolveGovernmentCostFactors } from '../../../shared/government/index.js';
+import { loadStateGovernmentBonuses } from '../repositories/simulationGovernmentBonusRepository.js';
+import { resolveInvestmentPayer } from './confederationInvestmentPayer.js';
 
-async function chargeState(stateId, amount, actionLabel) {
-  if (!(await debitStateBudget(stateId, amount))) {
-    throw conflictError(`Drzava nema dovoljno budzeta za ${actionLabel}.`, 'insufficient_budget');
+async function chargeState(stateId, amount, actionLabel, expenseCategory) {
+  if (!(await debitStateBudget(stateId, amount, expenseCategory))) {
+    throw conflictError(`Nema dovoljno sredstava za ${actionLabel}. ${budgetShortageMessage(expenseCategory)}`, 'insufficient_budget');
   }
 }
 
@@ -74,10 +80,18 @@ function setSimulationCityAsCapital(simulationId, cityId) {
   });
 }
 
+// Popusti vlade (REQ-SW-312) vaze za drzavu koja placa: vlasnika grada ili njegovu konfederaciju (REQ-SW-461).
+async function loadPayerFactors(payerId) {
+  return resolveGovernmentCostFactors(await loadStateGovernmentBonuses(payerId));
+}
+
 function investCityInfrastructure(simulationId, cityId, payload) {
-  return runCityAction(simulationId, cityId, async (_simulation, city) => {
+  return runCityAction(simulationId, cityId, async (simulation, city) => {
     const points = normalizeInfrastructurePoints(payload, MAX_INFRASTRUCTURE_POINTS_PER_ACTION);
-    await chargeState(city.stateId, resolveInfrastructureInvestmentCost(city.infrastructure, city.population, points), 'ulaganje u infrastrukturu');
+    const payerId = await resolveInvestmentPayer(simulation.id, city, payload);
+    const factors = await loadPayerFactors(payerId);
+    const cost = resolveInfrastructureInvestmentCost(city.infrastructure, city.population, points) * factors.infrastructure;
+    await chargeState(payerId, cost, 'ulaganje u infrastrukturu', STATE_EXPENSE.INFRASTRUCTURE_INVESTMENT);
     await updateCityInfrastructure(city.id, city.infrastructure + points);
   });
 }
@@ -90,7 +104,8 @@ function buildCityFactory(simulationId, cityId, payload) {
     if (isNameTaken(name, usedNames)) {
       throw conflictError(`Fabrika sa imenom "${name}" vec postoji u simulaciji.`, 'factory_name_taken');
     }
-    await chargeState(city.stateId, resolveFactoryBuildCost(factories.length), 'izgradnju fabrike');
+    const payerId = await resolveInvestmentPayer(simulation.id, city, payload);
+    await chargeState(payerId, resolveFactoryBuildCost(factories.length), 'izgradnju fabrike', STATE_EXPENSE.FACTORY_INVESTMENT);
     await insertFactory(simulation.id, city.id, { name, turnNumber: await findSimulationTurnNumber(simulation.id) });
   });
 }
@@ -98,10 +113,15 @@ function buildCityFactory(simulationId, cityId, payload) {
 // Ulaganje kupuje XP poene; nivo (i broj radnih mesta) raste kada XP predje prag sledeceg nivoa.
 async function investCityFactory(simulationId, cityId, factoryId, payload) {
   const points = normalizeFactoryXpPoints(payload, MAX_FACTORY_XP_PER_ACTION);
-  return runCityAction(simulationId, cityId, async (_simulation, city) => {
+  return runCityAction(simulationId, cityId, async (simulation, city) => {
     const factory = await loadFactoryOrThrow(city, factoryId);
-    await chargeState(city.stateId, resolveFactoryInvestmentCost(points), 'ulaganje u fabriku');
+    const discount = factory.engineerEffects?.development ?? 0;
+    const payerId = await resolveInvestmentPayer(simulation.id, city, payload);
+    const factors = await loadPayerFactors(payerId);
+    const cost = resolveFactoryInvestmentCost(points, discount) * factors.factoryXp;
+    await chargeState(payerId, cost, 'ulaganje u fabriku', STATE_EXPENSE.FACTORY_INVESTMENT);
     await updateFactoryXp(factory.id, factory.xp + points);
+    await recordFactoryInvestment(factory.id, cost, factory.xp, factory.xp + points);
   });
 }
 

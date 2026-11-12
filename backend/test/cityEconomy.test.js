@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { all, createEconomySimulation, run, stateIdByName } from './economyTestHarness.js';
+import { all, createEconomySimulation, run, stateIdByName, setStateBudget } from './economyTestHarness.js';
 
 const { getSimulationEconomyRecord, getSimulationCityRecord } = await import('../src/services/simulationEconomyService.js');
 const actions = await import('../src/services/simulationCityActionService.js');
@@ -123,7 +123,7 @@ test('fabrika: nedovoljan budzet, ulaganje XP poena i infrastruktura', async () 
 test('infrastruktura i nivo fabrike nemaju gornju granicu', async () => {
   const simulationId = await createEconomySimulation();
   const severId = await stateIdByName(simulationId, 'Sever');
-  await run('UPDATE simulation_states SET starting_budget = 100000000 WHERE id = ?;', [severId]);
+  await setStateBudget(severId, 100000000);
   const [city] = await all('SELECT id FROM simulation_cities WHERE state_id = ? AND is_capital = 1;', [severId]);
   await run('UPDATE simulation_cities SET infrastructure = 99 WHERE id = ?;', [city.id]);
   let record = await actions.investCityInfrastructure(simulationId, city.id, { points: 5 });

@@ -1,11 +1,12 @@
 import { PHASE_LABELS, POSITION_LABELS, PRODUCTION_STATUS_LABELS, VARIANT_LABELS,
   categoryLabel, formatInteger, formatMoney, formatPercent, formatSignedPercent, formatStats } from '../../utils/procurementUi';
+import { describeListing, formatListedDate } from '../../utils/productLifecycleUi';
 import CompanyMetrics from './CompanyMetrics';
 
 const PORTFOLIO_LABELS = { star: 'Zvezda', cash_cow: 'Stub', question: 'Upitnik', weak: 'Slab' };
 const SNI_PARTS = { gap: 'Tehnoloski zaostatak', shareLoss: 'Pad udjela', marginDrop: 'Pad marze', age: 'Starost' };
 
-function CompanyProductCard({ product, threshold }) {
+function CompanyProductCard({ product, threshold, timeline }) {
   return (
     <article className="panel-card companies-product-card">
       <header className="companies-card-head">
@@ -14,6 +15,7 @@ function CompanyProductCard({ product, threshold }) {
         <span className="procurement-badge">{PHASE_LABELS[product.phase] ?? product.phase}</span>
       </header>
       <p className="companies-product-price"><strong>{formatMoney(product.price)}</strong><span className="muted-text"> / komad iz proizvodnje</span></p>
+      <p className="muted-text companies-product-listed">Na trzistu od <strong>{formatListedDate(product, timeline)}</strong> · {describeListing(product)}</p>
       <CompanyMetrics items={[
         { label: 'Slobodno na stanju', value: formatInteger(product.freeStock) },
         { label: 'Rezervisano', value: formatInteger(product.reservedStock) },

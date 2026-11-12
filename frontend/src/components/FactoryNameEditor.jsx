@@ -1,7 +1,15 @@
 import { useState } from 'react';
 import { isNameTaken } from '../utils/economyEngine.js';
 
-function FactoryNameEditor({ name, otherNames, isBusy, onRename }) {
+function FactoryNameEditor({
+  name,
+  otherNames,
+  isBusy,
+  onRename,
+  entityLabel = 'fabriku',
+  takenMessage = 'Fabrika sa ovim imenom vec postoji u gradu.',
+  maxLength = 60
+}) {
   const [draftName, setDraftName] = useState(null);
   const isEditing = draftName !== null;
   const trimmedName = (draftName ?? '').trim();
@@ -15,8 +23,8 @@ function FactoryNameEditor({ name, otherNames, isBusy, onRename }) {
         <button
           type="button"
           className="city-factory-icon-button"
-          title="Preimenuj fabriku"
-          aria-label={`Preimenuj fabriku ${name}`}
+          title={`Preimenuj ${entityLabel}`}
+          aria-label={`Preimenuj ${entityLabel} ${name}`}
           onClick={() => setDraftName(name)}
         >
           ✎
@@ -39,8 +47,8 @@ function FactoryNameEditor({ name, otherNames, isBusy, onRename }) {
       <input
         type="text"
         value={draftName}
-        maxLength={60}
-        aria-label="Novo ime fabrike"
+        maxLength={maxLength}
+        aria-label={`Novo ime: ${entityLabel}`}
         aria-invalid={isTaken}
         onChange={(event) => setDraftName(event.target.value)}
         onKeyDown={(event) => event.key === 'Escape' && setDraftName(null)}
@@ -52,7 +60,7 @@ function FactoryNameEditor({ name, otherNames, isBusy, onRename }) {
         </button>
         <button type="button" className="button ghost" onClick={() => setDraftName(null)}>Odustani</button>
       </div>
-      {isTaken ? <p className="form-message error">Fabrika sa ovim imenom vec postoji u gradu.</p> : null}
+      {isTaken ? <p className="form-message error">{takenMessage}</p> : null}
     </form>
   );
 }

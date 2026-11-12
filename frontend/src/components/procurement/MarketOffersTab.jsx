@@ -1,48 +1,62 @@
 import { useMemo, useState } from 'react';
 import { OFFER_SORT_OPTIONS, filterAndSortOffers } from '../../utils/marketOffersUi';
-import { marketWeaponCategoryOptions } from '../../utils/simulationMarketUi';
+import { countByCategory } from '../../utils/weaponCategoryUi';
+import MarketCategoryChips from '../market/MarketCategoryChips';
+import WeaponOfferCard from '../market/WeaponOfferCard';
 import MarketOffersTable from './MarketOffersTable';
 
-// Kartica „Ponude“: svaka kupovina ide preko ugovora sa jednom kompanijom (REQ-SW-160, REQ-SW-161).
-function MarketOffersTab({ offers, companies, canRequest, onRequest }) {
+const VIEW_STORAGE_KEY = 'armiskop.market.view';
+
+function readView() {
+  try { return window.localStorage.getItem(VIEW_STORAGE_KEY) === 'table' ? 'table' : 'cards'; } catch { return 'cards'; }
+}
+
+// Kartica „Ponude“: kartice naoruzanja ili tabela; svaka kupovina ide preko ugovora (REQ-SW-160, REQ-SW-161, REQ-SW-256).
+function MarketOffersTab({ offers, companies, timeline, canRequest, onRequest }) {
   const [filters, setFilters] = useState({ search: '', category: 'all', companyId: 'all', onlyAvailable: false, sortKey: 'value_desc' });
+  const [view, setView] = useState(readView);
   const visible = useMemo(() => filterAndSortOffers(offers, filters), [offers, filters]);
+  const counts = useMemo(() => countByCategory(offers), [offers]);
   const update = (key, value) => setFilters((previous) => ({ ...previous, [key]: value }));
+  const changeView = (next) => {
+    setView(next);
+    try { window.localStorage.setItem(VIEW_STORAGE_KEY, next); } catch { /* localStorage nije dostupan */ }
+  };
 
   return (
-    <section className="panel-card market-overview-card">
-      <div className="market-toolbar">
-        <label className="market-search-label">
-          Pretraga
-          <input type="search" value={filters.search} placeholder="Naziv, porodica ili kompanija" onChange={(event) => update('search', event.target.value)} />
-        </label>
-        <label className="market-filter-label">
-          Kategorija
-          <select value={filters.category} onChange={(event) => update('category', event.target.value)}>
-            <option value="all">Sve kategorije</option>
-            {marketWeaponCategoryOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
-          </select>
-        </label>
-        <label className="market-filter-label">
-          Kompanija
-          <select value={filters.companyId} onChange={(event) => update('companyId', event.target.value)}>
-            <option value="all">Sve kompanije</option>
-            {companies.map((company) => <option key={company.id} value={company.id}>{company.name}</option>)}
-          </select>
-        </label>
-        <label className="market-filter-label">
-          Sortiranje
-          <select value={filters.sortKey} onChange={(event) => update('sortKey', event.target.value)}>
-            {OFFER_SORT_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
-          </select>
-        </label>
-        <label className="procurement-checkbox">
+    <section className="market-offers">
+      <MarketCategoryChips counts={counts} value={filters.category} onChange={(category) => update('category', category)} />
+      <div className="market-offers-toolbar">
+        <input type="search" className="market-offers-search" value={filters.search} placeholder="Trazi naziv, porodicu ili kompaniju" onChange={(event) => update('search', event.target.value)} />
+        <select value={filters.companyId} aria-label="Kompanija" onChange={(event) => update('companyId', event.target.value)}>
+          <option value="all">Sve kompanije</option>
+          {companies.map((company) => <option key={company.id} value={company.id}>{company.name}</option>)}
+        </select>
+        <select value={filters.sortKey} aria-label="Sortiranje" onChange={(event) => update('sortKey', event.target.value)}>
+          {OFFER_SORT_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+        </select>
+        <label className="market-offers-toggle">
           <input type="checkbox" checked={filters.onlyAvailable} onChange={(event) => update('onlyAvailable', event.target.checked)} />
-          Samo dostupno kupcu
+          Samo dostupno
         </label>
-        <p className="muted-text market-result-count">Prikazano: {visible.length} / {offers.length}</p>
+        <span className="market-offers-count">{visible.length} / {offers.length}</span>
+        <div className="market-view-switch" role="group" aria-label="Prikaz">
+          <button type="button" className={view === 'cards' ? 'active' : ''} onClick={() => changeView('cards')}>Kartice</button>
+          <button type="button" className={view === 'table' ? 'active' : ''} onClick={() => changeView('table')}>Tabela</button>
+        </div>
       </div>
-      <MarketOffersTable offers={visible} canRequest={canRequest} onRequest={onRequest} />
+
+      {visible.length === 0 ? <p className="panel-card muted-text">Nema ponuda za izabrane filtere.</p> : null}
+      {visible.length > 0 && view === 'cards' ? (
+        <div className="weapon-card-grid">
+          {visible.map((offer) => <WeaponOfferCard key={offer.id} offer={offer} timeline={timeline} canRequest={canRequest} onRequest={onRequest} />)}
+        </div>
+      ) : null}
+      {visible.length > 0 && view === 'table' ? (
+        <div className="panel-card market-overview-card">
+          <MarketOffersTable offers={visible} timeline={timeline} canRequest={canRequest} onRequest={onRequest} />
+        </div>
+      ) : null}
     </section>
   );
 }

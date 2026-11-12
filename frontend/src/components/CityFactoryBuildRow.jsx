@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { formatEur } from '../utils/cityEconomyUi';
 import { isNameTaken } from '../utils/economyEngine.js';
+import { shortageText } from '../utils/stateBudgetSpendUi';
 
 // draftName null znaci da se koristi predlog servera (osvezava se posle svake izgradnje).
 function CityFactoryBuildRow({ suggestedName, cityFactoryNames, buildCost, stateBudget, isBusy, onBuild }) {
@@ -34,7 +35,7 @@ function CityFactoryBuildRow({ suggestedName, cityFactoryNames, buildCost, state
         </button>
       ) : null}
       <button type="submit" className="button secondary" disabled={!canBuild || isBusy || trimmedName === '' || isTakenInCity}>
-        {isBusy ? 'Izgradnja...' : canBuild ? `Izgradi · ${formatEur(buildCost)}` : `Nedovoljno budzeta · ${formatEur(buildCost)}`}
+        {isBusy ? 'Izgradnja...' : canBuild ? `Izgradi · ${formatEur(buildCost)}` : `${shortageText('factory')} · ${formatEur(buildCost)}`}
       </button>
       {isTakenInCity ? <p className="form-message error">Fabrika sa ovim imenom vec postoji u gradu.</p> : null}
     </form>

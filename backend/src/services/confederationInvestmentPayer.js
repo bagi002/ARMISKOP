@@ -1,0 +1,32 @@
+import { resolveGovernmentCostFactors } from '../../../shared/government/index.js';
+import { findConfederationOfState } from '../repositories/confederationMembershipRepository.js';
+import { findStateBudget } from '../repositories/simulationCityRepository.js';
+import { loadStateGovernmentBonuses } from '../repositories/simulationGovernmentBonusRepository.js';
+import { loadPotBalances } from '../repositories/simulationStateBudgetPotRepository.js';
+import { conflictError } from './warErrors.js';
+
+const CONFEDERATION_PAYER = 'confederation';
+
+// Ulaganje u grad clanice moze platiti konfederacija iz svojih kasa (REQ-SW-461); podrazumevano placa vlasnik grada.
+async function resolveInvestmentPayer(simulationId, city, payload) {
+  if (payload?.payer !== CONFEDERATION_PAYER) return city.stateId;
+  const confederation = await findConfederationOfState(simulationId, city.stateId);
+  if (!confederation) {
+    throw conflictError(`${city.stateName ?? 'Drzava'} nije clanica konfederacije, pa ulaganje placa sama.`, 'payer_not_confederation');
+  }
+  return confederation.id;
+}
+
+// Podaci za izbor platioca na stranici grada; null kada vlasnik grada nije clanica konfederacije.
+async function loadConfederationPayer(simulationId, stateId) {
+  const confederation = await findConfederationOfState(simulationId, stateId);
+  if (!confederation) return null;
+  return {
+    ...confederation,
+    budget: await findStateBudget(confederation.id),
+    budgetPots: await loadPotBalances(confederation.id),
+    governmentCostFactors: resolveGovernmentCostFactors(await loadStateGovernmentBonuses(confederation.id))
+  };
+}
+
+export { CONFEDERATION_PAYER, loadConfederationPayer, resolveInvestmentPayer };

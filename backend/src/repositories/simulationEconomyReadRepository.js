@@ -1,4 +1,5 @@
 import { all } from '../config/database.js';
+import { budgetPotsColumn, parseBudgetPots } from '../models/stateBudgetPotsModel.js';
 
 async function findSimulationEconomyHeader(simulationId) {
   const [row] = await all(
@@ -24,7 +25,7 @@ async function findSimulationEconomyHeader(simulationId) {
 async function listEconomyStates(simulationId) {
   const rows = await all(
     `
-      SELECT id, name, color, starting_budget, territories
+      SELECT id, name, color, starting_budget, territories, ${budgetPotsColumn('simulation_states.id')}
       FROM simulation_states
       WHERE simulation_id = ? AND is_confederation = 0 AND is_un_entity = 0
       ORDER BY id ASC;
@@ -36,6 +37,7 @@ async function listEconomyStates(simulationId) {
     name: row.name,
     color: row.color,
     budget: Number(row.starting_budget),
+    budgetPots: parseBudgetPots(row.budget_pots),
     territoryKm2: Number(row.territories)
   }));
 }
@@ -45,6 +47,7 @@ async function findEconomyState(simulationId, stateId) {
   const [row] = await all(
     `
       SELECT s.id, s.name, s.color, s.starting_budget, s.territories, s.is_confederation, s.is_un_entity,
+        s.confederation_capital_city_id, ${budgetPotsColumn('s.id')},
         parent.id AS confederation_id, parent.name AS confederation_name
       FROM simulation_states s
       LEFT JOIN simulation_confederation_members link ON link.member_state_id = s.id
@@ -67,9 +70,11 @@ async function findEconomyState(simulationId, stateId) {
     name: row.name,
     color: row.color,
     budget: Number(row.starting_budget),
+    budgetPots: parseBudgetPots(row.budget_pots),
     territoryKm2: Number(row.territories),
     isConfederation: Number(row.is_confederation) === 1,
     isUnEntity: Number(row.is_un_entity) === 1,
+    confederationCapitalCityId: row.confederation_capital_city_id ? Number(row.confederation_capital_city_id) : null,
     confederation: row.confederation_id ? { id: Number(row.confederation_id), name: row.confederation_name } : null,
     members: members.map((member) => ({ id: Number(member.id), name: member.name, color: member.color }))
   };

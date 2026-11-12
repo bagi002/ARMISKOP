@@ -6,6 +6,7 @@ const ATTACK_PRICE = 120;
 const DEFENSE_PRICE = 90;
 const HEALTH_PRICE = 45;
 const CATEGORY_FACTORS = Object.freeze({
+  small_arms: 0.6,
   armored_vehicles: 1, artillery: 1, tanks: 1,
   pvo: 1.5, helicopters: 1.5, aircraft: 1.5
 });

@@ -53,6 +53,8 @@
 .companies-product-price { margin: 1rem 0; }
 .companies-product-price strong { font-size: 1.3rem; }
 .companies-product-status { font-size: .83rem; }
+.companies-product-listed { margin: -.5rem 0 .75rem; font-size: .8rem; }
+.companies-withdrawn-products { margin-top: 1rem; }
 .companies-demand-note { background: var(--bg-tertiary); border-left: 3px solid var(--accent); padding: .75rem; font-size: .83rem; line-height: 1.5; }
 .companies-demand-note span { display: block; margin-top: .25rem; color: var(--text-secondary); }
 .companies-product-specs { display: grid; gap: .55rem; }

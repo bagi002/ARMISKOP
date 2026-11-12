@@ -4,21 +4,25 @@ import {
   MAX_FACTORY_XP_PER_ACTION,
   MAX_INFRASTRUCTURE_POINTS_PER_ACTION,
   OCCUPIED_CITY_INCOME_PENALTY,
-  resolveCityIncome,
   resolveEmploymentAttraction,
-  resolveOccupiedCityIncome,
   resolveFactoryBuildCost,
   resolveFactoryCapacity,
   resolveFactoryCapacityGain,
   resolveFactoryInvestmentCost,
+  resolveFactoryEngineeredProfit,
+  resolveFactoryJobs,
   resolveFactoryLevel,
-  resolveFactoryPlannedProfit,
   resolveFactoryProfit,
   resolveFactoryProgress,
-  resolveFactoryStaffingPercent,
   resolveInfrastructureAttraction,
   resolveInfrastructureInvestmentCost
 } from '../../../shared/economy/index.js';
+import {
+  resolveFactoryDecayReduction,
+  resolveGovernmentCostFactors,
+  scaleByBonus
+} from '../../../shared/government/index.js';
+import { resolveCityEconomy } from './simulationCityEconomyModel.js';
 
 function mapCityRow(row) {
   return {
@@ -36,7 +40,8 @@ function mapCityRow(row) {
     lastDeaths: Number(row.last_deaths),
     lastTaxIncome: Number(row.last_tax_income),
     lastFactoryIncome: Number(row.last_factory_income),
-    lastMigration: Number(row.last_migration ?? 0)
+    lastMigration: Number(row.last_migration ?? 0),
+    lastWorldMigration: Number(row.last_world_migration ?? 0)
   };
 }
 
@@ -63,29 +68,44 @@ function groupFactoriesByCity(factories) {
   return byCity;
 }
 
-function presentFactory(factory, workers) {
-  const progress = resolveFactoryProgress(factory.xp);
+// Inzenjeri: racionalizacija smanjuje radna mesta, produktivnost dize profit, razvoj
+// pojeftinjuje XP poen, a odrzavanje usporava pad XP-a. Vlada drzave (REQ-SW-308) dodaje svoje umanjenje.
+function presentFactory(factory, workers, profit, bonuses = {}) {
+  const effects = factory.engineerEffects ?? {};
+  const progress = resolveFactoryProgress(factory.xp, resolveFactoryDecayReduction(effects.maintenance ?? 0, bonuses));
+  const jobs = resolveFactoryJobs(factory);
+  const costFactor = resolveGovernmentCostFactors(bonuses).factoryXp;
   return {
     ...factory,
     ...progress,
-    capacity: resolveFactoryCapacity(progress.level),
+    baseCapacity: resolveFactoryCapacity(progress.level),
+    capacity: jobs,
     workers,
-    staffingPercent: resolveFactoryStaffingPercent(workers, progress.level),
-    plannedProfit: resolveFactoryPlannedProfit(progress.level),
-    profit: resolveFactoryProfit(workers),
-    nextLevelCost: resolveFactoryInvestmentCost(progress.xpToNextLevel),
+    staffingPercent: jobs > 0 ? Math.min(100, (workers / jobs) * 100) : 0,
+    plannedProfit: scaleByBonus(resolveFactoryEngineeredProfit(factory, jobs), bonuses, 'factoryProfit'),
+    profit: profit ?? resolveFactoryProfit(workers),
+    governmentXpCostFactor: costFactor,
+    xpPointCost: resolveFactoryInvestmentCost(1, effects.development ?? 0) * costFactor,
+    nextLevelCost: resolveFactoryInvestmentCost(progress.xpToNextLevel, effects.development ?? 0) * costFactor,
     nextLevelCapacityGain: resolveFactoryCapacityGain(progress.level)
   };
 }
 
 // Grad sa procenom zaposlenosti i prihoda za sledeci potez.
-// occupation: { isOccupied, officialStateId } - okupiran grad daje vlasniku (napadacu) umanjen prihod.
-function presentCity(city, factories = [], occupation = {}) {
-  const isOccupied = Boolean(occupation.isOccupied);
-  const income = resolveOccupiedCityIncome(resolveCityIncome(city.population, factories), isOccupied);
-  const presentedFactories = factories.map((factory, index) => presentFactory(factory, income.workersByFactory[index]));
+// context: { map, compositions, exileStateIds } - okupiran grad daje vlasniku (napadacu) umanjen prihod
+// (osim uz vecinu stanovnika njegove nacionalnosti), a deo poreza ide vladama u egzilu.
+function presentCity(city, factories = [], context = {}) {
+  const { occupation, income } = resolveCityEconomy(city, factories, context);
+  const { isOccupied, penaltyApplied } = occupation;
+  const bonuses = context.governmentBonuses?.get(Number(city.stateId)) ?? {};
+  const presentedFactories = factories.map((factory, index) => ({
+    ...presentFactory(factory, income.workersByFactory[index], income.profitByFactory[index], bonuses),
+    ministerInvestment: context.ministerInvestments?.get(factory.id) ?? null
+  }));
   return {
     ...city,
+    governmentCostFactors: resolveGovernmentCostFactors(bonuses),
+    governmentIncomeBonus: income.governmentBonus ?? 0,
     employed: income.employed,
     unemployed: income.unemployed,
     unemploymentPercent: income.unemploymentPercent,
@@ -97,8 +117,10 @@ function presentCity(city, factories = [], occupation = {}) {
     isOccupied,
     occupiedFromStateId: isOccupied ? occupation.officialStateId : null,
     occupationPenalty: income.occupationPenalty,
+    occupationPenaltyExempt: isOccupied && !penaltyApplied,
+    diasporaTaxIncome: income.diasporaTax,
     plannedFactoryIncome: presentedFactories.reduce((sum, factory) => sum + factory.plannedProfit, 0)
-      * (isOccupied ? 1 - OCCUPIED_CITY_INCOME_PENALTY : 1),
+      * (penaltyApplied ? 1 - OCCUPIED_CITY_INCOME_PENALTY : 1),
     lastChange: city.lastBirths - city.lastDeaths + city.lastMigration,
     factoryCount: factories.length,
     factoryLevelTotal: presentedFactories.reduce((sum, factory) => sum + factory.level, 0),
@@ -128,11 +150,12 @@ function presentFactoryLimits() {
 }
 
 function presentCityCosts(city, factoryCount = 0) {
+  const infrastructureFactor = city.governmentCostFactors?.infrastructure ?? 1;
   return {
     ...presentFactoryLimits(),
     factoryBuildCost: resolveFactoryBuildCost(factoryCount),
     maxInfrastructurePointsPerAction: MAX_INFRASTRUCTURE_POINTS_PER_ACTION,
-    infrastructurePointCost: resolveInfrastructureInvestmentCost(city.infrastructure, city.population, 1)
+    infrastructurePointCost: resolveInfrastructureInvestmentCost(city.infrastructure, city.population, 1) * infrastructureFactor
   };
 }
 

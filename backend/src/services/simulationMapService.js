@@ -12,6 +12,9 @@ import { syncSimulationCitiesInTransaction } from '../repositories/simulationCit
 import { notFoundError } from './warErrors.js';
 import { normalizeAnchors, normalizeColorMap, normalizeSeed } from './simulationMapPayload.js';
 import { parsePositiveInteger } from './simulationStatePayload.js';
+import { buildVisibleMapUnits } from './movement/mapUnitsService.js';
+import { listAirBases } from '../repositories/airBases/airBaseRepository.js';
+import { loadBattleRules } from '../repositories/contactBattles/battleRulesRepository.js';
 
 async function loadSimulationOrThrow(simulationIdValue) {
   const simulationId = parsePositiveInteger(simulationIdValue, 'ID simulacije');
@@ -32,6 +35,7 @@ function publicMap(map) {
     holders: map.holders,
     officials: map.officials,
     anchors: map.anchors,
+    decor: map.decor ?? null,
     version: map.version
   };
 }
@@ -63,7 +67,12 @@ async function getSimulationMapRecord(simulationIdValue) {
     states: mapStatesForMap(stateRows),
     battles: map ? battleRows.map(mapBattleRow) : [],
     cities: map ? cities.map(publicMapCity) : [],
-    demilitarizedZones: map ? demilitarizedZones : []
+    demilitarizedZones: map ? demilitarizedZones : [],
+    // Jedinice na mapi (REQ-SW-351); grad i drzava se vide uz njih.
+    units: map ? await buildVisibleMapUnits(simulationId) : [],
+    // Vazduhoplovne baze i pravila bitaka (REQ-SW-357, REQ-SW-358): radijusi i domet na mapi.
+    airBases: map ? await listAirBases(simulationId) : [],
+    battleRules: await loadBattleRules(simulationId)
   };
 }
 

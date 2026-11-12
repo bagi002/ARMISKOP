@@ -1,6 +1,7 @@
 import { resolveCurrentMonthName } from './simulationDate';
 
 const categoryLabelByValue = {
+  small_arms: 'Puske',
   armored_vehicles: 'Oklopna vozila',
   artillery: 'Artiljerija',
   tanks: 'Tenkovi',

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { all, createEconomySimulation, run, stateIdByName } from './economyTestHarness.js';
+import { all, createEconomySimulation, run, stateIdByName, setStateBudget } from './economyTestHarness.js';
 
 const { getSimulationStateRecord } = await import('../src/services/simulationStateEconomyService.js');
 const { investStateFactories, investStateInfrastructure } = await import('../src/services/simulationStateActionService.js');
@@ -44,7 +44,7 @@ test('stranica drzave: spisak vojski i zbir naoruzanja po kategorijama', async (
   assert.deepEqual(record.armies.map((army) => army.name), ['Druga', 'Prva']);
   const unitPoints = (30 + 0.8 * 30 + 0.3 * 30) / 3;
   const tanks = record.armyCategories.find((category) => category.key === 'tanks');
-  assert.equal(record.armyCategories.length, 6);
+  assert.equal(record.armyCategories.length, 7);
   assert.equal(tanks.quantity, 6);
   assert.ok(Math.abs(tanks.points - 6 * unitPoints) < 1e-6);
   assert.equal(record.armyCategories.find((category) => category.key === 'pvo').quantity, 0);
@@ -74,7 +74,7 @@ test('grupno ulaganje u infrastrukturu svih gradova: jedna naplata ili nista', a
 test('stranica drzave prikazuje sve fabrike, a grupno ulaganje daje XP svakoj fabrici', async () => {
   const simulationId = await createEconomySimulation();
   const severId = await stateIdByName(simulationId, 'Sever');
-  await run('UPDATE simulation_states SET starting_budget = 10000000 WHERE id = ?;', [severId]);
+  await setStateBudget(severId, 10000000);
   await assert.rejects(investStateFactories(simulationId, severId, { points: 10 }), { code: 'state_has_no_factories' });
   const cities = await all('SELECT id FROM simulation_cities WHERE state_id = ? ORDER BY id LIMIT 2;', [severId]);
   for (const city of cities) await cityActions.buildCityFactory(simulationId, city.id, {});

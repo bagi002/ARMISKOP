@@ -26,6 +26,7 @@ export async function createSimulationUnResolution(simulationId, payload) {
       supersedesResolutionIds: payload.resolutionKind === 'new' ? [] : (payload.supersedesResolutionIds ?? []).map(Number),
       rules,
       measures: isRepeal ? [] : (payload.measures ?? []).map(buildMeasurePayload),
+      imfLoanIds: isRepeal ? [] : (payload.imfLoanIds ?? []).map(Number),
       warMandate: !isRepeal && payload.warMandate?.enabled
         ? { warId: Number(payload.warMandate.warId), side: payload.warMandate.side }
         : null

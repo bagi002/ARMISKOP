@@ -2,6 +2,7 @@ import { all, run } from '../config/database.js';
 import { findSimulationById } from './simulationRepository.js';
 import { findSimulationArmyStructureById } from './simulationArmyStructureReadRepository.js';
 import { isNameTaken } from '../../../shared/naming/index.js';
+import { demobilizeGroupPersonnel } from './simulationArmyGroupStaffingRepository.js';
 
 async function ensureSimulationExists(simulationId) {
   const [simulationRow] = await all(
@@ -136,6 +137,12 @@ async function deleteSimulationArmy(simulationId, armyId) {
     if (Boolean(Number(armyRow.has_weapons))) {
       throw new Error(`Vojska "${armyRow.name}" ne moze biti obrisana dok ima naoruzanje.`);
     }
+
+    const staffedGroups = await all(
+      'SELECT id, personnel FROM simulation_army_groups WHERE simulation_id = ? AND army_id = ? AND personnel > 0;',
+      [simulationId, armyId]
+    );
+    await demobilizeGroupPersonnel(simulationId, armyId, staffedGroups);
 
     const deleteResult = await run(
       `

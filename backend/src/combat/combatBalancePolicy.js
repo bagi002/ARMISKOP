@@ -1,5 +1,5 @@
 import {
-  AIRCRAFT, ARMORED_VEHICLES, ARTILLERY, HELICOPTERS, PVO, TANKS,
+  AIRCRAFT, ARMORED_VEHICLES, ARTILLERY, HELICOPTERS, PVO, SMALL_ARMS, TANKS,
   airTargetPriorities, canonicalizeCombatNumber, groundFundTargetCategories
 } from './combatCategories.js';
 
@@ -28,7 +28,7 @@ function readHealth(categoryTotals, category) {
 function resolveAircraftAirShare(opponentCategoryTotals) {
   const air = readHealth(opponentCategoryTotals, AIRCRAFT) + readHealth(opponentCategoryTotals, HELICOPTERS);
   if (air <= 0) return 0;
-  const ground = [ARMORED_VEHICLES, ARTILLERY, TANKS, PVO]
+  const ground = [SMALL_ARMS, ARMORED_VEHICLES, ARTILLERY, TANKS, PVO]
     .reduce((total, category) => total + readHealth(opponentCategoryTotals, category), 0);
   return canonicalizeCombatNumber(air / (air + ground));
 }

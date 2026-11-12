@@ -1,9 +1,11 @@
 import { formatUnEntityOptionLabel } from '../utils/simulationUnUi';
+import { useMultiplayer } from '../context/MultiplayerContext';
 import { setResolutionKind, toggleSupersededResolution, unResolutionKindOptions } from '../utils/simulationUnResolutionDraftUi';
 import { listResolutionTags, resolveResolutionTypeLabel } from '../utils/unResolutionArchiveUi';
 
 // Osnovni podaci i vrsta rezolucije: nova, izmena ili ukidanje jedne ili vise rezolucija (REQ-SW-203).
 function UnResolutionBasics({ draft, memberStates, supersedableResolutions, onDraftChange }) {
+  const { ownsState } = useMultiplayer();
   return (
     <div className="un-composer-basics">
       <div className="un-form-grid">
@@ -21,7 +23,7 @@ function UnResolutionBasics({ draft, memberStates, supersedableResolutions, onDr
           Predlagac
           <select value={draft.proposerStateId} onChange={(event) => onDraftChange({ ...draft, proposerStateId: event.target.value })}>
             <option value="">Izaberi clanicu</option>
-            {memberStates.map((memberState) => (
+            {memberStates.filter((memberState) => ownsState(memberState.stateId)).map((memberState) => (
               <option key={memberState.stateId} value={memberState.stateId}>
                 {formatUnEntityOptionLabel(memberState)}
               </option>

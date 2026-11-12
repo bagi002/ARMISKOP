@@ -8,10 +8,11 @@ import { marketWeaponCategoryOptions } from '../utils/simulationMarketUi';
 import ArmyContractAllocation from './ArmyContractAllocation';
 import ArmyPurchaseWorkspace from './ArmyPurchaseWorkspace';
 import ArmyPurchaseWeaponStats from './ArmyPurchaseWeaponStats';
+import ArmyTenderPanel from './ArmyTenderPanel';
 import NegotiationPanel from './procurement/NegotiationPanel';
 
 // Nabavka za vojsku preko ugovora sa kompanijom (REQ-SW-161, REQ-SW-162, REQ-SW-205):
-// izbor ponude -> zahtev -> pregovor -> potpis -> raspored u jedinice.
+// izbor ponude -> zahtev -> pregovor -> potpis -> raspored u jedinice; tender posle izbora ponude ide u isti raspored (REQ-SW-301).
 function ArmyWeaponStackModal({ isOpen, initialDraft, simulation, army, groups, onClose, onSubmit }) {
   const simulationId = simulation?.id;
   const [draft, setDraft] = useState(initialDraft);
@@ -23,6 +24,9 @@ function ArmyWeaponStackModal({ isOpen, initialDraft, simulation, army, groups, 
   const [sortKey, setSortKey] = useState('price_asc');
   const flow = useContractNegotiation(simulationId);
   const [reload, setReload] = useState(0);
+  const [mode, setMode] = useState('market');
+  const [tenderChanged, setTenderChanged] = useState(false);
+  const [tenderContract, setTenderContract] = useState(null);
   const dialogRef = useRef(null);
 
   useEffect(() => {
@@ -40,6 +44,9 @@ function ArmyWeaponStackModal({ isOpen, initialDraft, simulation, army, groups, 
     setDraft(initialDraft);
     setTerms(createEmptyTerms(''));
     setLoadError('');
+    setMode('market');
+    setTenderChanged(false);
+    setTenderContract(null);
     setIsLoadingOffers(true);
     setOffersData({ offers: [], timeline: null });
     flow.reset();
@@ -59,8 +66,10 @@ function ArmyWeaponStackModal({ isOpen, initialDraft, simulation, army, groups, 
 
   if (!isOpen) return null;
 
-  const needsAllocation = Boolean(flow.signedContract?.allocationPending);
-  const handleClose = () => { if (!flow.isBusy) return flow.signedContract ? onSubmit() : onClose(); };
+  const allocationContract = flow.signedContract?.allocationPending ? flow.signedContract : tenderContract;
+  const needsAllocation = Boolean(allocationContract);
+  const handleClose = () => { if (!flow.isBusy) return flow.signedContract || tenderChanged ? onSubmit() : onClose(); };
+  const showModeSwitch = !needsAllocation && !flow.negotiation;
   const handleSubmit = (event) => {
     event.preventDefault();
     if (flow.isBusy || !purchase.canSubmit) return;
@@ -83,17 +92,28 @@ function ArmyWeaponStackModal({ isOpen, initialDraft, simulation, army, groups, 
 
   return (
     <div className="modal-overlay" role="presentation" onClick={handleClose}>
-      <section ref={dialogRef} onKeyDown={handleKeyDown} className={`panel-card modal-card army-modal-card army-purchase-modal${needsAllocation ? ' is-allocation' : ''}`} role="dialog" aria-modal="true" aria-label="Nabavka naoruzanja"
+      <section ref={dialogRef} onKeyDown={handleKeyDown} className={`panel-card modal-card army-modal-card army-purchase-modal${needsAllocation ? ' is-allocation' : ''}${showModeSwitch ? ' has-mode-switch' : ''}`} role="dialog" aria-modal="true" aria-label="Nabavka naoruzanja"
         onClick={(event) => event.stopPropagation()}>
         <div className="modal-header">
           <div><h2>{title}</h2><p>{army?.name} · {purchase.budgetOwner.name}</p></div>
           <button type="button" className="button ghost" onClick={handleClose} disabled={flow.isBusy}>
-            {flow.signedContract ? 'Zatvori i osvezi vojsku' : 'Zatvori'}
+            {flow.signedContract || tenderChanged ? 'Zatvori i osvezi vojsku' : 'Zatvori'}
           </button>
         </div>
 
+        {showModeSwitch ? (
+          <div className="army-purchase-mode" role="tablist" aria-label="Nacin nabavke">
+            <button type="button" role="tab" aria-selected={mode === 'market'} className={`button ${mode === 'market' ? 'primary' : 'ghost'}`} onClick={() => setMode('market')}>
+              Ponude marketa
+            </button>
+            <button type="button" role="tab" aria-selected={mode === 'tender'} className={`button ${mode === 'tender' ? 'primary' : 'ghost'}`} onClick={() => setMode('tender')}>
+              Raspisi tender
+            </button>
+          </div>
+        ) : null}
+
         {needsAllocation ? (
-          <ArmyContractAllocation variant="modal" simulationId={simulationId} contract={flow.signedContract} groups={groups}
+          <ArmyContractAllocation variant="modal" simulationId={simulationId} contract={allocationContract} groups={groups}
             defaultGroupId={initialDraft.groupId} onDone={() => onSubmit()} onLater={() => onSubmit()} />
         ) : flow.negotiation ? (
           <div className="army-purchase-negotiation-body">
@@ -105,6 +125,9 @@ function ArmyWeaponStackModal({ isOpen, initialDraft, simulation, army, groups, 
             signedContract={flow.signedContract} timeline={offersData.timeline} isBusy={flow.isBusy} error={flow.error}
             onSign={flow.sign} onCounter={flow.counter} onCancel={flow.cancel} />
           </div>
+        ) : mode === 'tender' ? (
+          <ArmyTenderPanel simulationId={simulationId} army={army} timeline={offersData.timeline} initialCategory={selectedCategory}
+            onChanged={() => setTenderChanged(true)} onContractSigned={setTenderContract} />
         ) : (
           <ArmyPurchaseWorkspace purchase={purchase} draft={draft} groups={groups} army={army} terms={terms} onTermsChange={setTerms}
             timeline={offersData.timeline} selectedCategory={selectedCategory} onCategoryChange={setSelectedCategory}

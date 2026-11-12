@@ -2,20 +2,22 @@ import { CAPACITY_RULES } from './companyConstants.js';
 import { resolveInvestmentForPoints, resolveReferenceProduct } from './productCostPolicy.js';
 
 // Kapacitet (plan 5.6, 6.4): prosirenje u tri scenarija, zbirni limit rasta i stanja linija.
-function resolveGrowthRoom(lines, currentTurn) {
+function resolveGrowthRoom(lines, currentTurn, capShare = CAPACITY_RULES.growthCapPerFourTurns) {
   const turn = Number(currentTurn);
   const active = lines.filter((line) => line.state !== 'sold');
   const recent = active.filter((line) => Number(line.createdTurn ?? -99) > turn - 4);
   const baseline = active.reduce((sum, line) => sum + Number(line.capacityPoints || 0), 0)
     - recent.reduce((sum, line) => sum + Number(line.capacityPoints || 0), 0);
   const used = recent.reduce((sum, line) => sum + Number(line.capacityPoints || 0), 0);
-  return Math.max(0, baseline * CAPACITY_RULES.growthCapPerFourTurns - used);
+  return Math.max(0, baseline * capShare - used);
 }
 
 // Povrat ulaganja po scenariju: priprema, uhodavanje 50% pa puni rad.
 function resolvePaybackTurns({ investment, unitsPerTurn, unitMargin, maintenancePerTurn, demandShare = 1 }) {
-  const fullGain = Number(unitsPerTurn) * Number(demandShare) * Number(unitMargin) - Number(maintenancePerTurn);
-  const rampGain = Number(unitsPerTurn) * Math.min(Number(demandShare), 0.5) * Number(unitMargin) - Number(maintenancePerTurn);
+  // Nova linija ne moze prodati vise od sopstvenog ucinka, ma koliko optimizam bio visok.
+  const share = Math.min(1, Math.max(0, Number(demandShare)));
+  const fullGain = Number(unitsPerTurn) * share * Number(unitMargin) - Number(maintenancePerTurn);
+  const rampGain = Number(unitsPerTurn) * Math.min(share, 0.5) * Number(unitMargin) - Number(maintenancePerTurn);
 
   if (fullGain <= 0) return null;
 

@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import UnAvatar from './UnAvatar';
 import UnBallot from './UnBallot';
+import UnCloseVoteButton from './UnCloseVoteButton';
+import { useMultiplayer } from '../context/MultiplayerContext';
 import UnEntityBadge from './UnEntityBadge';
 import UnVoteProgress from './UnVoteProgress';
 import { formatUnEntityOptionLabel, formatUnInGameDate } from '../utils/simulationUnUi';
@@ -11,6 +13,8 @@ function UnAdmissionPanel({
   onRequestMembership, onVoteMembership, onCloseMembershipVote
 }) {
   const [candidateStateId, setCandidateStateId] = useState('');
+  const { ownsState } = useMultiplayer();
+  const ownCandidates = candidates.filter((candidate) => ownsState(candidate.stateId));
   const isAutomaticAdmission = memberStates.length <= 2;
 
   const handleRequestMembership = async () => {
@@ -31,7 +35,7 @@ function UnAdmissionPanel({
           Kandidat
           <select value={candidateStateId} onChange={(event) => setCandidateStateId(event.target.value)}>
             <option value="">Izaberi drzavu ili konfederaciju</option>
-            {candidates.map((candidate) => (
+            {ownCandidates.map((candidate) => (
               <option key={candidate.stateId} value={candidate.stateId}>{formatUnEntityOptionLabel(candidate)}</option>
             ))}
           </select>
@@ -55,9 +59,7 @@ function UnAdmissionPanel({
                   <small>zahtev od {formatUnInGameDate(request.requestedYear, request.requestedMonth)}</small>
                 </span>
               </div>
-              <button type="button" className="button secondary" disabled={isBusy} onClick={() => onCloseMembershipVote(request.id)}>
-                Zatvori glasanje
-              </button>
+              <UnCloseVoteButton isBusy={isBusy} onClose={() => onCloseMembershipVote(request.id)} />
             </header>
             <UnVoteProgress yesVotes={request.yesVotes} noVotes={request.noVotes}
               memberCount={memberStates.length} majorityThreshold={majorityThreshold} />

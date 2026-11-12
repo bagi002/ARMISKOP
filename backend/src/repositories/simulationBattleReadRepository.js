@@ -1,4 +1,6 @@
 import { all } from '../config/database.js';
+import { resolveStacksStrength } from '../../../shared/movement/index.js';
+import { loadBattleRules } from './contactBattles/battleRulesRepository.js';
 import { normalizeBattleRow, normalizeCasualtyRow, normalizeEngagementRow, normalizeRoundRow } from '../models/battleModel.js';
 import { normalizeWarRow } from '../models/warModel.js';
 import { buildSideForces } from './simulationBattleSideForcesModel.js';
@@ -110,7 +112,19 @@ async function findSimulationBattleDetail(simulationId, warId, battleId) {
     defender: buildSideForces({ ...sideContext, sideKey: 'defender', opponentStacks: attackerStacks }),
     strengthComparison: resolveStrengthComparison(battleRow, attackerStacks, defenderStacks, rounds),
     rounds,
-    casualties
+    casualties,
+    contact: battleRow.origin === 'contact' ? await buildContactSummary(battleRow, attackerStacks, defenderStacks) : null
+  };
+}
+
+// Bitka susreta (REQ-SW-354): trenutna i referentna snaga strana i pragovi poraza.
+async function buildContactSummary(battleRow, attackerStacks, defenderStacks) {
+  const rules = await loadBattleRules(Number(battleRow.simulation_id));
+  return {
+    centerCell: battleRow.map_center_cell === null ? null : Number(battleRow.map_center_cell),
+    radiusKm: rules.battleRadiusKm,
+    attacker: { strength: resolveStacksStrength(attackerStacks), reference: Number(battleRow.ref_attacker_points), breakRatio: rules.attackerBreakRatio },
+    defender: { strength: resolveStacksStrength(defenderStacks), reference: Number(battleRow.ref_defender_points), breakRatio: rules.defenderBreakRatio }
   };
 }
 

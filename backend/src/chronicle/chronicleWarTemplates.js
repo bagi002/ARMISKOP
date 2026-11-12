@@ -1,0 +1,70 @@
+import { battleLink, cityLink, formatNumber, listNames, stateLink, warLink } from './chronicleFormat.js';
+
+// Sabloni vesti o ratovima, bitkama, miru i ustancima (REQ-SW-241). Svaki tip ima vise varijanti.
+const WAR_END_REASONS = {
+  side_destroyed: 'jedna strana je unistena',
+  mutual_destruction: 'obe strane su iscrpljene do kraja',
+  territory_lost: 'jedna strana je izgubila svu teritoriju'
+};
+
+const BATTLE_OUTCOMES = { attacker_gain: 'napadac', defender_gain: 'branilac', attacker_won: 'napadac', defender_won: 'branilac' };
+
+// Uslovi mira (reparacije, teritorija, izlazak iz konfederacije) idu u detalje vesti.
+function withTerms(p, story) {
+  const terms = p.terms ?? [];
+  if (!terms.length) return story;
+  return { ...story, body: `${story.body} Sporazum ima ${terms.length === 1 ? 'jedan uslov' : `${terms.length} uslova`}.`, details: terms };
+}
+
+const warTemplates = {
+  war_start: [
+    (p) => ({ title: `Izbio rat: ${p.warName}`, body: `${p.sideA} i ${p.sideB} su od ovog poteza u ratu.` }),
+    (p) => ({ title: `${p.sideA} protiv ${p.sideB}`, body: `Objavljen je rat "${p.warName}". Diplomatija je zakazala.` }),
+    (p) => ({ title: `Novi sukob: ${p.warName}`, body: `Zavrseno je primirje izmedju strana ${p.sideA} i ${p.sideB}; pocinju borbe.` })
+  ],
+  war_end: [
+    (p) => ({ title: `Kraj rata: ${p.warName}`, body: `Rat izmedju strana ${p.sideA} i ${p.sideB} je zavrsen: ${WAR_END_REASONS[p.reason] ?? 'sukob je okoncan'}.` }),
+    (p) => ({ title: `${p.warName} je zavrsen`, body: `Oruzje je utihnulo; ${WAR_END_REASONS[p.reason] ?? 'sukob je okoncan'}.` })
+  ],
+  peace: [
+    (p) => withTerms(p, p.endedWar
+      ? { title: `Mir potpisan: ${p.warName}`, body: `Sporazum "${p.agreementName}" okoncao je rat izmedju strana ${p.sideA} i ${p.sideB}.` }
+      : { title: `Delimicni mir u ratu ${p.warName}`, body: `Potpisan je sporazum "${p.agreementName}", ali rat se nastavlja.` }),
+    (p) => withTerms(p, p.endedWar
+      ? { title: `${p.sideA} i ${p.sideB} sklopili mir`, body: `Sporazumom "${p.agreementName}" rat "${p.warName}" je zvanicno zavrsen.` }
+      : { title: `Sporazum usred rata`, body: `"${p.agreementName}" je potpisan u ratu "${p.warName}"; borbe na ostalim frontovima traju.` })
+  ],
+  battle_end: [
+    (p) => ({
+      title: `Zavrsena bitka: ${p.battleName}`,
+      body: p.settled
+        ? `Bitka izmedju strana ${p.attacker.name} i ${p.defender.name} je zatvorena zavrsetkom rata ili mirom.`
+        : `${BATTLE_OUTCOMES[p.outcome] ? `Prevagu je odneo ${BATTLE_OUTCOMES[p.outcome]}` : 'Nijedna strana nije odnela prevagu'}${p.territory > 0 ? `; promenilo je vlasnika ${formatNumber(p.territory)} km2 teritorije` : ''}.`
+    }),
+    (p) => ({
+      title: `${p.attacker.name} - ${p.defender.name}: kraj bitke`,
+      body: p.settled ? `Bitka "${p.battleName}" je okoncana diplomatski.` : `Bitka "${p.battleName}" je zavrsena${p.territory > 0 ? ` uz pomeranje granice za ${formatNumber(p.territory)} km2` : ' bez promene granica'}.`
+    })
+  ],
+  uprising: [
+    (p) => ({ title: `Ustanak protiv okupatora`, body: `Vlada ${p.state.name} podigla je ustanak protiv drzave ${p.target.name} (${p.cells} polja).` }),
+    (p) => ({ title: `${p.state.name} se vraca u borbu`, body: `Ustanak na ${p.cells} polja pod okupacijom drzave ${p.target.name} pokrenuo je novi rat.` })
+  ],
+  city_occupied: [
+    (p) => ({ title: `${p.state.name} zauzela ${listNames(p.cities)}`, body: `Gradovi drzave ${p.other.name} su pod okupacijom: ${listNames(p.cities)}.` }),
+    (p) => ({ title: `Pad grada: ${listNames(p.cities)}`, body: `Snage drzave ${p.state.name} usle su u ${listNames(p.cities)}.` })
+  ],
+  city_liberated: [
+    (p) => ({ title: `Oslobodjeno: ${listNames(p.cities)}`, body: `Drzava ${p.state.name} vratila je kontrolu nad gradovima: ${listNames(p.cities)}.` }),
+    (p) => ({ title: `${p.state.name} slavi oslobodjenje`, body: `Okupacija drzave ${p.other.name} je zavrsena u gradovima ${listNames(p.cities)}.` })
+  ]
+};
+
+function warEventLinks(type, p) {
+  if (type === 'battle_end' || type === 'battle_report') return [...battleLink(p.battleId, p.warId, p.battleName), ...stateLink(p.attacker), ...stateLink(p.defender)];
+  if (type === 'uprising') return [...stateLink(p.state), ...stateLink(p.target)];
+  if (type === 'city_occupied' || type === 'city_liberated') return [...stateLink(p.state), ...stateLink(p.other), ...p.cities.flatMap(cityLink)];
+  return warLink(p.warId, p.warName);
+}
+
+export { warEventLinks, warTemplates };

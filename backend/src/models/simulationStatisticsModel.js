@@ -51,6 +51,7 @@ function buildStateSnapshots(stateRows, populationRows, armySnapshots, membershi
     members.forEach((member) => mergeCategories(categories, member.categories));
     return {
       ...state,
+      memberIds: members.map((member) => member.stateId),
       territory: members.reduce((sum, member) => sum + member.territory, 0),
       population: members.reduce((sum, member) => sum + member.population, 0),
       categories,

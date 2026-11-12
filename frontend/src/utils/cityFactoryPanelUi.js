@@ -26,4 +26,16 @@ function summarizeCityFactories(city) {
   };
 }
 
-export { resolveFactoryStatus, summarizeCityFactories };
+// Profit je srazmeran popunjenosti radnih mesta: 600/1000 radnika = 60% punog profita (REQ-SW-114).
+function resolveFactoryOutput(factory) {
+  const planned = Number(factory.plannedProfit) || 0;
+  const profit = Number(factory.profit) || 0;
+  return {
+    profitPercent: planned > 0 ? Math.min(100, (profit / planned) * 100) : 0,
+    missingWorkers: Math.max(0, (Number(factory.capacity) || 0) - (Number(factory.workers) || 0)),
+    lostProfit: Math.max(0, planned - profit),
+    isFull: planned <= 0 || profit >= planned - 0.5
+  };
+}
+
+export { resolveFactoryOutput, resolveFactoryStatus, summarizeCityFactories };

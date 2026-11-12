@@ -4,6 +4,8 @@ import { conflictError } from '../services/warErrors.js';
 import { listActiveUnMeasures } from './simulationUnMeasureRepository.js';
 import { getUnOrganizationInSimulation } from './simulationUnSharedRepository.js';
 import { applyUnTreasuryDelta, readUnTreasuryBudget } from './simulationUnTreasuryRepository.js';
+import { STATE_INCOME } from '../../../shared/economy/stateIncomePolicy.js';
+import { recordStateIncome } from './simulationStateIncomeLedgerRepository.js';
 
 function findCoveredState(measures, stateIds) {
   const wanted = new Set(stateIds.filter(Boolean).map(Number));
@@ -68,6 +70,7 @@ async function applyUnEconomicAid(simulationId) {
         simulationId,
         state.stateId
       ]);
+      await recordStateIncome(state.stateId, STATE_INCOME.UN_AID, installment);
     }
     await run(
       `UPDATE simulation_un_resolution_measures

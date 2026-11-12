@@ -9,6 +9,7 @@ import {
   applyTerritoryTransferClause
 } from './simulationWarPeaceTerritoryRepository.js';
 import { OBLIGATION_CLAUSE_HANDLERS } from './simulationWarPeaceObligationClauseRepository.js';
+import { applyStateRestorationClause } from './simulationWarPeaceStateRestorationRepository.js';
 
 async function applyReparationClause(context, clause, sequenceNumber) {
   const debtor = resolveBoundParticipant(context.participantRowById, context.signatoryIds, clause.debtorParticipantId, 'Duznik reparacije');
@@ -90,6 +91,8 @@ async function applyPeaceClauses(context, clauses) {
       await applyTerritoryTransferClause(context, clause, sequenceNumber);
     } else if (clause.type === 'territory_restoration') {
       await applyTerritoryRestorationClause(context, sequenceNumber);
+    } else if (clause.type === 'state_restoration') {
+      await applyStateRestorationClause(context, clause, sequenceNumber);
     } else if (clause.type === 'reparation') {
       await applyReparationClause(context, clause, sequenceNumber);
     } else {

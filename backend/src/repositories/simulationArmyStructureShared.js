@@ -22,7 +22,9 @@ async function findArmyRow(simulationId, armyId) {
         sa.state_id,
         sa.name,
         sa.created_at,
-        owner_state.name AS state_name
+        sa.base_city_id,
+        owner_state.name AS state_name,
+        owner_state.color AS state_color
       FROM simulation_armies sa
       INNER JOIN simulation_states owner_state
         ON owner_state.id = sa.state_id
@@ -45,7 +47,8 @@ async function ensureArmyInSimulation(simulationId, armyId) {
 async function findArmyGroupRow(simulationId, armyId, groupId) {
   const [groupRow] = await all(
     `
-      SELECT id, simulation_id, army_id, parent_group_id, group_type, name, is_default
+      SELECT id, simulation_id, army_id, parent_group_id, group_type, name, is_default, formation_status, formation_ready_turn,
+        unit_type, personnel, auto_refill, name_is_auto, name_ordinal
       FROM simulation_army_groups
       WHERE simulation_id = ? AND army_id = ? AND id = ?;
     `,
@@ -66,7 +69,8 @@ async function ensureArmyGroupInSimulation(simulationId, armyId, groupId) {
 async function listArmyGroupRows(simulationId, armyId) {
   return all(
     `
-      SELECT id, simulation_id, army_id, parent_group_id, group_type, name, is_default
+      SELECT id, simulation_id, army_id, parent_group_id, group_type, name, is_default, formation_status, formation_ready_turn,
+        unit_type, personnel, auto_refill, name_is_auto, name_ordinal, map_cell
       FROM simulation_army_groups
       WHERE simulation_id = ? AND army_id = ?
       ORDER BY id ASC;
@@ -76,7 +80,7 @@ async function listArmyGroupRows(simulationId, armyId) {
 }
 const ARMY_WEAPON_STACK_COLUMNS = `id, simulation_id, army_id, group_id, market_weapon_id, name, category,
   attack, defense, health, price, quantity, purchase_year, purchase_month, modernization_level,
-  base_attack, base_defense, base_health, refit_months, created_at`;
+  base_attack, base_defense, base_health, refit_months, reserve_wear_months, transit_kind, transit_ready_turn, created_at`;
 
 async function listArmyWeaponStackRows(simulationId, armyId) {
   return all(
@@ -172,6 +176,7 @@ async function findArmyWeaponStackRow(simulationId, armyId, stackId) {
   return stackRow ?? null;
 }
 export {
+  ARMY_WEAPON_STACK_COLUMNS,
   ensureArmyGroupInSimulation,
   ensureArmyInSimulation,
   ensureSimulationExists,

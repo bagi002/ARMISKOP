@@ -8,6 +8,9 @@ import {
 } from './simulationArmyStructureShared.js';
 import { resolveDescendantGroupIds } from './simulationArmyStructureGroupTree.js';
 import { ensureTargetArmyForTransfer, ensureTargetHoldingGroupForTransfer } from './simulationArmyCrossTransferShared.js';
+import { applyGroupReserveTransition, ensureZoneNotChanging, findGroupZone } from './simulationArmyReserveRepository.js';
+import { ARMY_ZONE, resolveGroupZone, resolveGroupZones } from '../../../shared/weapons/armyReserveGroups.js';
+import { applyArmyGroupNaming, ensureArmyDepthAllowed } from './simulationArmyGroupNamingRepository.js';
 
 function resolveMovedGroupIds(groupRows, groupId) {
   return [Number(groupId), ...resolveDescendantGroupIds(groupRows, groupId)];
@@ -32,7 +35,7 @@ async function ensureGroupCanLeaveArmy(simulationId, armyId, groupId, groupRows,
   return groupRow;
 }
 
-async function moveGroupSubtreeToArmy(simulationId, movedGroupIds, targetArmyId, movedRootGroupId, targetParentGroupId) {
+async function moveGroupSubtreeToArmy(simulationId, sourceArmyId, movedGroupIds, targetArmyId, movedRootGroupId, targetParentGroupId) {
   const idPlaceholders = movedGroupIds.map(() => '?').join(', ');
 
   await run('BEGIN TRANSACTION;');
@@ -65,6 +68,8 @@ async function moveGroupSubtreeToArmy(simulationId, movedGroupIds, targetArmyId,
       [targetParentGroupId, simulationId, movedRootGroupId]
     );
 
+    await applyArmyGroupNaming(simulationId, sourceArmyId);
+    await applyArmyGroupNaming(simulationId, targetArmyId);
     await run('COMMIT;');
   } catch (error) {
     await run('ROLLBACK;');
@@ -80,14 +85,34 @@ async function transferSimulationArmyGroupToArmy(simulationId, armyId, groupId, 
   await ensureGroupCanLeaveArmy(simulationId, armyId, groupId, groupRows, movedGroupIds);
   await ensureTargetArmyForTransfer(simulationId, armyId, payload.targetArmyId);
   await ensureTargetHoldingGroupForTransfer(simulationId, payload.targetArmyId, payload.targetParentGroupId);
+  const wasZone = resolveGroupZone(resolveGroupZones(groupRows), groupId);
+  ensureZoneNotChanging(wasZone);
+  if (payload.targetParentGroupId !== null && payload.targetParentGroupId !== undefined) {
+    const targetZone = await findGroupZone(simulationId, payload.targetArmyId, payload.targetParentGroupId);
+    ensureZoneNotChanging(targetZone);
+    // Ljudi prelaze sa grupom i u drugu drzavu (REQ-SW-317), ali zona Rezerve nema ljude.
+    const movedPersonnel = groupRows.filter((row) => movedGroupIds.includes(Number(row.id))).reduce((sum, row) => sum + Number(row.personnel ?? 0), 0);
+    if (targetZone.zone === ARMY_ZONE.RESERVE && movedPersonnel > 0) {
+      throw new Error('Grupa sa ljudima ne moze u zonu Rezerve; prvo postavite 0 ljudi.');
+    }
+  }
+
+  const targetRows = await listArmyGroupRows(simulationId, payload.targetArmyId);
+  const movedRows = groupRows
+    .filter((row) => movedGroupIds.includes(Number(row.id)))
+    .map((row) => (Number(row.id) === Number(groupId) ? { ...row, parent_group_id: payload.targetParentGroupId ?? null } : row));
+  ensureArmyDepthAllowed(targetRows, [...targetRows, ...movedRows]);
 
   await moveGroupSubtreeToArmy(
     simulationId,
+    armyId,
     movedGroupIds,
     payload.targetArmyId,
     Number(groupId),
     payload.targetParentGroupId
   );
+  const isZone = await findGroupZone(simulationId, payload.targetArmyId, Number(groupId));
+  await applyGroupReserveTransition(simulationId, movedGroupIds, wasZone, isZone);
 
   return findSimulationArmyStructureById(simulationId, armyId);
 }

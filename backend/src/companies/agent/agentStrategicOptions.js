@@ -1,69 +1,57 @@
 import { CAPACITY_RULES, CATEGORY_ENTRY_COOLDOWN_TURNS, COMPANY_CATEGORIES, MAX_PARALLEL_PROJECTS } from '../companyConstants.js';
 import { buildExpansionOption, resolveGrowthRoom } from '../capacityPolicy.js';
 import { resolveReferenceProduct } from '../productCostPolicy.js';
-import { resolveCategoryAttractiveness, resolveCategoryCapability } from '../portfolioPolicy.js';
+import { isVacantCategory, resolveCategoryAttractiveness, resolveCategoryCapability } from '../portfolioPolicy.js';
 import { chooseSuccessorType, resolveProjectCost, resolveProjectTurns, resolveProjectedTech } from '../successorPolicy.js';
 import { resolveCategoryEntry, resolveResearchGain } from '../technologyPolicy.js';
 import { countProductionPortfolio, lineOptions, resolvePivotSalvage } from './agentAssetOptions.js';
 import { resolveOptionUtility } from './agentGoals.js';
+import { resolveBottleneck, resolveContractCoverage, resolveExpansionScale, summarizeCategoryLoad } from './capacityBottleneck.js';
 
-const percent = (value) => `${Math.round(Number(value) * 100)}%`;
 const CATEGORY_ENTRY_RISK = Object.freeze({ base: 0.1, costWeight: 0.2 });
+// Blag dodatak koristi rasta i profita za ulazak u ispraznjenu kategoriju (REQ-SW-237); prag, finansiranje i rizik ostaju.
+const VACANT_CATEGORY_BONUS = Object.freeze({ growth: 0.1, profit: 0.1 });
 // Istrazivanje ima smisla dok T nije daleko ispred proizvoda; dalje prednost ima razvoj (REQ-SW-199).
 const RESEARCH_MAX_TECH_LEAD = 0.15;
-
-// Usko grlo kategorije: rasprodaja ili zaostatak, ili planirano opterecenje linija iznad ciljne iskoriscenosti uz rast traznje.
-// Zaostatak je usko grlo tek kada novi kupac ceka bar BACKLOG_LEAD_TURNS do prve proizvodnje (REQ-SW-202).
-const BACKLOG_LEAD_TURNS = 3;
-function resolveBottleneck(snapshot, category, products, categoryPoints, params) {
-  const shortage = products.find((product) => Number(product.soldOutTurns) >= 3
-    || (Number(product.backlogTurns) >= 2 && Number(product.leadTimeTurns ?? 0) >= BACKLOG_LEAD_TURNS));
-  if (shortage) {
-    const reason = Number(shortage.soldOutTurns) >= 3
-      ? `${shortage.name} rasprodat ${shortage.soldOutTurns} poteza`
-      : `${shortage.name}: ugovoreni zaostatak ${Number(shortage.backlogTurns).toFixed(1)} poteza rada`;
-    return { product: shortage, reason };
-  }
-  const requested = products.find((product) => Number(product.demandBoost) > 0
-    && Number(product.forecast || 0) + Number(product.demandBoost) > Number(product.unitsPerTurn || 0) * params.targetUtilization);
-  if (requested) return { product: requested, reason: `${requested.name}: neispunjena traznja ${requested.unmetDemand4} kom. iz ${requested.demandSignalCount} signala kupaca` };
-  const load = products.reduce((sum, product) => sum + Number(product.forecast || 0) * Number(product.workPoints || 0), 0);
-  const utilization = categoryPoints > 0 ? load / categoryPoints : 0;
-  const stats = snapshot.market.categories[category] ?? {};
-  if (utilization < params.targetUtilization || Number(stats.ordersLast4 || 0) <= Number(stats.ordersPrev4 || 0)) return null;
-  const busiest = [...products].sort((left, right) => right.forecast * right.workPoints - left.forecast * left.workPoints)[0];
-  return busiest ? { product: busiest, reason: `opterecenje linija ${percent(utilization)} (cilj ${percent(params.targetUtilization)}) uz rast traznje` } : null;
-}
 
 // Strateske opcije sjednice uprave (plan 6.4, 6.6, 6.8, 5.4): pravila racunaju brojke i korisnost, agent bira po parametrima firme.
 function investmentOptions(snapshot, params, weights) {
   const options = [];
-  const growthRoom = resolveGrowthRoom(snapshot.lines, snapshot.turn);
-  // Usko grlo traje dok nova linija ne proradi; sledece prosirenje tek posle nje (REQ-SW-202).
-  const building = new Set(snapshot.lines.filter((line) => line.state === 'building').map((line) => line.category));
+  const baseRoom = resolveGrowthRoom(snapshot.lines, snapshot.turn);
 
-  for (const category of new Set(snapshot.lines.filter((line) => line.state !== 'sold' && !building.has(line.category)).map((line) => line.category))) {
+  for (const category of new Set(snapshot.lines.filter((line) => line.state !== 'sold').map((line) => line.category))) {
+    const load = summarizeCategoryLoad(snapshot, category);
+    // Usko grlo traje dok nova linija ne proradi; paralelna gradnja samo uz veliki nepokriven zaostatak (REQ-SW-202, REQ-SW-225).
+    const scale = resolveExpansionScale(load);
+    if (!scale.allowed) continue;
     const products = snapshot.products.filter((product) => product.category === category && product.phase !== 'clearance');
-    const categoryPoints = snapshot.lines.filter((line) => line.category === category && line.state !== 'sold')
-      .reduce((sum, line) => sum + Number(line.capacityPoints), 0);
-    const found = resolveBottleneck(snapshot, category, products, categoryPoints, params);
-    if (!found || growthRoom <= 0) continue;
+    const found = resolveBottleneck(snapshot, category, products, load, params);
+    if (!found) continue;
     const bottleneck = found.product;
-    const addPoints = Math.min(growthRoom, categoryPoints * 0.25);
-    const addUnits = Math.max(1, Math.floor(addPoints / bottleneck.workPoints));
+    const wanted = load.categoryPoints * scale.addShare;
+    // Ugovorima pokriveno prosirenje koristi veci limit rasta firme.
+    const coveredRoom = resolveGrowthRoom(snapshot.lines, snapshot.turn, CAPACITY_RULES.coveredGrowthCapPerFourTurns);
+    const growthRoom = resolveContractCoverage(load, Math.min(coveredRoom, wanted)) >= 0.5 ? coveredRoom : baseRoom;
+    if (growthRoom <= 0) continue;
+    const addPoints = Math.min(growthRoom, wanted);
+    const coverage = resolveContractCoverage(load, addPoints);
+    // Najblizi ceo komad u granici rasta, da mala linija skupog modela ne padne na jedan komad (REQ-SW-226).
+    const addUnits = Math.max(1, Math.min(Math.round(addPoints / bottleneck.workPoints), Math.floor(growthRoom / bottleneck.workPoints)));
     const option = buildExpansionOption({
       category, addUnitsPerTurn: addUnits, product: bottleneck, unitMargin: bottleneck.price - bottleneck.unitCost,
       optimism: params.optimismCorrection, growthRoom, workPoints: bottleneck.workPoints
     });
     const budget = snapshot.finance.freeCash * params.investmentShare;
     const payback = option.conservativePaybackTurns ?? 99;
+    // Kapacitet za vec potpisan posao nosi manji rizik od spekulativnog (REQ-SW-225).
+    const risk = 0.1 * payback / params.paybackTarget * (1 - 0.75 * coverage);
     options.push({
-      optionId: `invest:${category}`, type: 'START_LINE_INVESTMENT', ...option,
+      optionId: `invest:${category}`, type: 'START_LINE_INVESTMENT', ...option, contractCoverage: Number(coverage.toFixed(2)),
       readyTurn: snapshot.turn + CAPACITY_RULES.preparationTurns + 1,
       affordable: option.investment <= budget,
       recommended: option.fitsGrowthLimit && option.investment <= budget && payback <= params.paybackTarget,
-      utility: resolveOptionUtility({ benefits: { growth: 0.4, profit: payback <= params.paybackTarget ? 0.3 : -0.1 }, weights, risk: 0.1 * payback / params.paybackTarget, riskAversion: params.riskAversion }),
-      reason: `${found.reason}; povrat ${payback === 99 ? 'nije izvjestan' : `${payback} poteza`}`
+      utility: resolveOptionUtility({ benefits: { growth: 0.4, profit: payback <= params.paybackTarget ? 0.3 : -0.1 }, weights, risk, riskAversion: params.riskAversion }),
+      reason: `${found.reason}; povrat ${payback === 99 ? 'nije izvjestan' : `${payback} poteza`}${coverage > 0 ? `; ugovorima pokriveno ${Math.round(coverage * 100)}%` : ''}`
     });
   }
 
@@ -132,13 +120,15 @@ function categoryEntryOptions(snapshot, params, weights) {
     const cashCost = Math.max(0, cost - pivot.covered);
     // Rizik raste sa udelom troska u novcu firme, uz osnovnu neizvesnost novog trzista (REQ-SW-200).
     const risk = CATEGORY_ENTRY_RISK.base + CATEGORY_ENTRY_RISK.costWeight * Math.min(1, cashCost / Math.max(1, Number(snapshot.company.cash || 0)));
+    const vacant = isVacantCategory(stats);
+    const bonus = vacant ? VACANT_CATEGORY_BONUS : { growth: 0, profit: 0 };
     return {
       optionId: `enter:${category}`, type: 'ENTER_CATEGORY', category, cost, turns: resolveProjectTurns('category', entry.costMultiplier),
       entryLevel: entry.level, sourceCategory: entry.sourceCategory, attractiveness, capability, score,
-      salvageLines: pivot.lines, cashCost,
+      salvageLines: pivot.lines, cashCost, vacant,
       recommended: score >= params.categoryEntryThreshold && fundable && countProductionPortfolio(snapshot) < params.portfolioWidth,
-      utility: resolveOptionUtility({ benefits: { growth: score, innovation: 0.3, profit: 0.2 * attractiveness }, weights, risk, riskAversion: params.riskAversion }),
-      reason: `privlacnost ${attractiveness.toFixed(2)} x sposobnost ${capability.toFixed(2)}${pivot.lines.length > 0 ? `; prodaja ${pivot.lines.length} linije iz kategorija u zetvi` : ''}`
+      utility: resolveOptionUtility({ benefits: { growth: score + bonus.growth, innovation: 0.3, profit: 0.2 * attractiveness + bonus.profit }, weights, risk, riskAversion: params.riskAversion }),
+      reason: `privlacnost ${attractiveness.toFixed(2)} x sposobnost ${capability.toFixed(2)}${vacant ? '; trziste bez proizvodjaca uz ozbiljnu nestasicu' : ''}${pivot.lines.length > 0 ? `; prodaja ${pivot.lines.length} linije iz kategorija u zetvi` : ''}`
     };
   }).filter((option) => option.score >= params.categoryEntryThreshold * 0.8);
 }

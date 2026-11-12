@@ -4,6 +4,7 @@ import {
   createUnArmyRecord,
   createUnBudgetTransferRecord,
   createUnImfLoanRecord,
+  withdrawUnImfLoanRecord,
   createUnMembershipRequestRecord,
   createUnResolutionRecord,
   endUnMembershipRecord,
@@ -79,6 +80,10 @@ const createUnArmyController = createUnRequestHandler(
   201
 );
 
+const withdrawUnImfLoanController = createUnRequestHandler(
+  (request) => withdrawUnImfLoanRecord(request.params.simulationId, request.params.loanId, request.body)
+);
+
 const createUnImfLoanController = createUnRequestHandler(
   (request) => createUnImfLoanRecord(request.params.simulationId, request.body),
   201
@@ -90,6 +95,7 @@ export {
   createUnArmyController,
   createUnBudgetTransferController,
   createUnImfLoanController,
+  withdrawUnImfLoanController,
   createUnMembershipRequestController,
   createUnResolutionController,
   endUnMembershipController,

@@ -1,53 +1,25 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import UnImfLoanCard from './UnImfLoanCard';
 import UnImfLoanForm from './UnImfLoanForm';
+import { useMultiplayer } from '../context/MultiplayerContext';
 import { formatRoundedCurrency } from '../utils/displayNumber';
 import { formatUnInGameDate } from '../utils/simulationUnUi';
 
 function createEmptyImfLoanDraft() {
-  return {
-    toStateId: '',
-    resolutionId: '',
-    principalAmount: '',
-    interestPercent: '3',
-    installmentCount: '6'
-  };
+  return { proposerStateId: '', toStateId: '', principalAmount: '', interestPercent: '3', installmentCount: '6' };
 }
 
-function UnImfLoansPanel({ unOrganization, isBusy, onCreateImfLoan }) {
+// MMF: predlozi na cekanju (odobrava ih rezolucija), zatim aktivni i zatvoreni krediti i otplate (REQ-SW-031, REQ-SW-257).
+function UnImfLoansPanel({ unOrganization, states, isBusy, onCreateImfLoan, onWithdrawImfLoan }) {
   const [draft, setDraft] = useState(createEmptyImfLoanDraft());
   const [isLoanFormOpen, setIsLoanFormOpen] = useState(false);
+  const { ownsState } = useMultiplayer();
   const imfLoans = unOrganization.imfLoans ?? [];
-  const usedResolutionIds = useMemo(() => new Set(imfLoans.map((loan) => Number(loan.resolutionId))), [imfLoans]);
-  const pendingTransitionTargetIds = useMemo(
-    () =>
-      new Set(
-        (unOrganization.resolutions ?? [])
-          .filter((resolution) => resolution.status === 'pending')
-          .flatMap((resolution) => (resolution.supersedes ?? []).map((target) => Number(target.resolutionId)))
-      ),
-    [unOrganization.resolutions]
-  );
-  const availableResolutions = useMemo(() => {
-    const targetStateId = Number(draft.toStateId);
-
-    if (!Number.isInteger(targetStateId) || targetStateId <= 0) {
-      return [];
-    }
-
-    return (unOrganization.resolutions ?? []).filter(
-      (resolution) =>
-        resolution.isEnforced &&
-        (resolution.targetStateIds ?? []).includes(targetStateId) &&
-        !usedResolutionIds.has(Number(resolution.id)) &&
-        !pendingTransitionTargetIds.has(Number(resolution.id))
-    );
-  }, [draft.toStateId, pendingTransitionTargetIds, unOrganization.resolutions, usedResolutionIds]);
+  const proposals = imfLoans.filter((loan) => loan.status === 'proposed');
+  const decided = imfLoans.filter((loan) => loan.status !== 'proposed');
 
   const handleSubmit = async () => {
-    const isSuccess = await onCreateImfLoan(draft);
-
-    if (isSuccess) {
+    if (await onCreateImfLoan(draft)) {
       setDraft(createEmptyImfLoanDraft());
       setIsLoanFormOpen(false);
     }
@@ -59,43 +31,40 @@ function UnImfLoansPanel({ unOrganization, isBusy, onCreateImfLoan }) {
         <div>
           <h3>MMF krediti</h3>
           <p className="muted-text">
-            Kredit se odobrava clanici u krizi uz vazecu rezoluciju ciljanu na tu clanicu.
+            Kredit moze dobiti bilo koja drzava. Predlog se cuva, a novac se isplacuje iz UN trezora tek kada ga usvojena
+            rezolucija odobri (Rezolucije &gt; Predlog rezolucije &gt; Odobravanje MMF kredita).
           </p>
         </div>
-        <button
-          type="button"
-          className="button primary"
-          aria-expanded={isLoanFormOpen}
-          onClick={() => setIsLoanFormOpen((isOpen) => !isOpen)}
-        >
-          {isLoanFormOpen ? 'Zatvori formu' : 'Odobri novi kredit'}
+        <button type="button" className="button primary" aria-expanded={isLoanFormOpen} onClick={() => setIsLoanFormOpen((isOpen) => !isOpen)}>
+          {isLoanFormOpen ? 'Zatvori formu' : 'Predlozi kredit'}
         </button>
       </header>
 
       {isLoanFormOpen ? (
         <div className="un-action-form-panel">
-          <UnImfLoanForm
-            draft={draft}
-            memberStates={unOrganization.memberStates}
-            availableResolutions={availableResolutions}
-            isBusy={isBusy}
-            onDraftChange={setDraft}
-            onSubmit={handleSubmit}
-          />
+          <UnImfLoanForm draft={draft} states={states} isBusy={isBusy} onDraftChange={setDraft} onSubmit={handleSubmit} />
         </div>
       ) : null}
 
-      {imfLoans.length > 0 ? (
+      <h4 className="un-section-title">Predlozi na cekanju ({proposals.length})</h4>
+      {proposals.length > 0 ? (
         <div className="un-loan-grid">
-          {imfLoans.map((loan) => (
-            <UnImfLoanCard key={loan.id} loan={loan} />
+          {proposals.map((loan) => (
+            <UnImfLoanCard key={loan.id} loan={loan} isBusy={isBusy} onWithdraw={onWithdrawImfLoan}
+              canWithdraw={!loan.resolutionId && loan.proposerStateId !== null && ownsState(loan.proposerStateId)} />
           ))}
         </div>
       ) : (
-        <div className="un-empty-state">
-          <strong>Nema odobrenih MMF kredita</strong>
-          <p className="muted-text">Kada postoji odgovarajuca rezolucija, kredit se odobrava kroz akciju iznad.</p>
+        <p className="muted-text">Nema predloga. Predlozi kredit dugmetom iznad, pa ga uvrsti u rezoluciju.</p>
+      )}
+
+      <h4 className="un-section-title">Odobreni i zatvoreni krediti</h4>
+      {decided.length > 0 ? (
+        <div className="un-loan-grid">
+          {decided.map((loan) => <UnImfLoanCard key={loan.id} loan={loan} />)}
         </div>
+      ) : (
+        <p className="muted-text">Jos nijedan kredit nije odobren rezolucijom.</p>
       )}
 
       <h4 className="un-section-title">Poslednje otplate</h4>

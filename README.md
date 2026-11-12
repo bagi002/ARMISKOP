@@ -29,7 +29,11 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   - tri top tabele (budzet, teritorija, poeni) prikazane jednu pored druge
   - levim side menijem koji je kontekstualan:
     - van simulacije: globalna navigacija
-    - u simulaciji: meni modula + akcija "Napusti simulaciju"
+    - u simulaciji: meni modula u sklopivim grupama "Pregled", "Drzave i ekonomija", "Vojska" i "Diplomatija"
+      (otvorena je samo grupa aktivne stranice; ostale su red ikonica sa nazivom na prelaz misa, pa je svaka
+      stranica jedan klik daleko; klik na naslov rasiri grupu, najvise jednu dodatnu) + akcija "Napusti simulaciju"
+  - putanjom (breadcrumbs) na vrhu svake stranice simulacije: simulacija > grupa > stranica > entitet (REQ-SW-252)
+  - aplikacija je namenjena iskljucivo PC ekranima
   - jednolinijskim prikazom teksta stavki menija (bez prelamanja)
   - vizuelno istaknute stavke modula koje su jos uvek "Uskoro"
   - vecim i vizuelno istaknutim dugmetom "Sledeci potez" desno uz naziv simulacije
@@ -183,13 +187,9 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   - tabom "Mirovni sporazumi" koji za svaki sporazum prikazuje princip, poravnate zone i dugme
     "Prikazi na mapi" sa istaknutim pripojenim, vracenim i prenetim celijama
   - atomskim izvrsavanjem sporazuma: ako jedna odredba nije moguca, nijedan deo sporazuma se ne cuva
-  - wizardom za novu bitku u cetiri koraka: osnovni podaci i vodeci akteri, cilj i zaledje sa prikazom
-    raspolozivih i rezervisanih km2, izbor jedinica i holding grupa obe strane, pa pregled pre potvrde
-  - podrskom za konfederaciju kao vodeceg aktera bitke i za gradjanski rat protiv sopstvene clanice
-    (npr. SFRJ protiv Slovenije): posto konfederacija nema sopstvenu teritoriju, u prvom koraku wizarda
-    bira se njena clanica kao teritorijalni nosilac cilja ili zaledja, a clanica koja ratuje protiv
-    svoje konfederacije je oznacena kao nedostupna
-  - vracanjem korisnika na tacan korak wizarda kada server vrati konflikt (hladjenje, rezervacija, zakljucana jedinica)
+  - bitke vise ne nastaju wizardom: nastaju same kada se jedinice zaracenih drzava sretnu na mapi
+    (vidi "Bitke susreta i vazduhoplovne baze"); wizard, izbor granice i rezervacija granice su uklonjeni
+    (REQ-SW-359)
 - Stranica konkretne bitke (`/simulations/:simulationId/wars/:warId/battles/:battleId`) - REQ-028, REQ-029:
   - karticama Pregled, Jedinice, Krugovi i Gubici; Pregled objedinjuje front, sazetke strana i odnos snaga,
     detaljne tabele su u Jedinicama, a zavrsetak je izdvojen blok sa potvrdom; navigacija podrzava tastaturu
@@ -207,9 +207,9 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
     kada je akcija blokirana i aplikacionom potvrdom pre trajnog prenosa teritorije
   - paralelnim prikazom snaga obe strane: ucesnici, sazet spisak naziva angazovanih jedinica bez detalja
     njihovog naoruzanja ili gubitaka, kategorijski ATK/DEF/HELTH zbirovi i izracunati AIR i GROUND fondovi
-  - akcijom za slanje pojacanja koja nudi samo nezakljucane jedinice odgovarajuce strane: stablo (i u koraku
-    izbora snaga pri kreiranju bitke) prikazuje samo dostupne jedinice i holdinge, bez zauzetih i praznih; nedostupan
-    holding ostaje samo kao nadredjeni red ako ispod njega ima dostupnih jedinica
+  - pojacanja vise ne idu iz ovog ekrana: jedinica ulazi u bitku kada na mapi stigne u njen radijus
+    (ili naredjenjem "Pridruzi se bici"); bitka susreta ovdje pokazuje snagu strana prema pragovima,
+    mapu okoline i dugme "Promijeni ime" (REQ-SW-360)
   - akcijom "Povuci jedinice" za svaku stranu aktivne bitke: modal nudi samo njena aktivna angazovanja,
     podrzava izbor vise jedinica, prikazuje preostalo naoruzanje i poene i upozorava kada povlacenje
     poslednjih operativnih snaga zavrsava bitku i ponistava teritorijalni dobitak povucene strane
@@ -271,15 +271,25 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
     stranu, UN jedinice su oznacene u wizardu i detalju bitke, a njihovi gubici se racunaju strani
     koju podrzavaju i prikazuju zasebno u detalju rata
 - Stranica konkretne vojske (`/simulations/:simulationId/armies/:armyId`) - REQ-013:
-  - refaktorisan komandni centar: kompaktna komandna traka, org-chart cele vojske i naoruzanje izabranog cvora ispod dijagrama (sve preko cele sirine)
-  - komandna traka prikazuje naziv vojske, drzavu vlasnika i metrike (poeni, ukupno naoruzanja, holding grupe, jedinice, default grupa) uz akcije vojske
+  - zaglavlje (REQ-SW-270): "← Vojske", naziv i drzava vlasnik, dugme "Naruci naoruzanje" i 4 pokazatelja (borbeni poeni,
+    naoruzanje, struktura grupa/jedinica, odrzavanje po potezu)
+  - pod-kartice (REQ-SW-271, `?view=`): "Pregled" (jedan ekran: 6 kategorija sa poenima i udelom - klik otvara tabelu
+    kategorije `?view=weapons&cat=`, spremnost i odrzavanje sa pravilima ispisanim kao tekst, 6 najjacih jedinica, nabavke),
+    "Raspored" (kartica izabranog cvora sa akcijama + org-chart), "Naoruzanje" (lepljivo stablo jedinica levo, desno
+    kartice kategorija - bez izbora najjaca kategorija - i tabela) i "Nabavke" (ugovori vojske)
+  - klik na red tabele naoruzanja otvara bocni panel tipa: podaci (kolicina, poeni, ATK/DEF/HELTH, godina, stanje,
+    lokacija) i 4 dugmeta akcija (prebaci u drugu grupu, u drugu vojsku, modernizuj, povuci / prodaj); onemoguceno
+    dugme prikazuje razlog; ×, Escape ili klik van zatvara panel
+  - akcije izabranog cvora su u meniju "Uredi cvor" (ikonica, naslov, opis ili razlog zabrane)
   - akcija "Obrisi vojsku" potpuno je sakrivena dok vojska ima makar jedan stack naoruzanja; kada vojska ostane bez naoruzanja, akcija postaje vidljiva i nakon potvrde uklanja kompletnu vojsku i sve njene prazne grupe, uz nezavisnu backend proveru istog pravila
   - org-chart dijagram prikazuje celu organizaciju: koren "cela vojska" i kartice grupa/jedinica povezane linijama hijerarhije
   - nazivi cvorova tipa jedinica i holding grupa prikazuju se velikim slovima u karticama, breadcrumb putanji, detaljima, lokacijama naoruzanja i svim modalima bez promene izvorno unetog naziva; nazivi vojski ostaju nepromenjeni
   - kartica cvora prikazuje naziv, tip, ukupnu i direktnu kolicinu naoruzanja i poene, a na hover kartice se za svaku od 6 kategorija prikazuje "ima / planirano"
     (planirano = ima + nepredate serije otvorenih ugovora vojske, raspodeljene po jedinicama kao pri isporuci;
-    kategorija u kojoj je nesto naruceno je istaknuta, isto vazi i za karticu "Cela vojska")
-  - dijagram je u povrsini fiksne visine i pomera se prevlacenjem misa (drzi levi klik i vuci levo/desno/gore/dole)
+    kategorija u kojoj je nesto naruceno je istaknuta, isto vazi i za karticu "Cela vojska"); hover prikazuje i poene kategorije
+  - zaglavlje izabranog cvora (cela vojska, holding ili jedinica) uvek prikazuje "Poeni po kategorijama": zbirne poene
+    sa svim podcvorovima, broj komada i udeo u poenima cvora za svaku od 6 kategorija (REQ-SW-286)
+  - dijagram je visine po sadrzaju (sa gornjom granicom) i pomera se prevlacenjem misa (drzi levi klik i vuci levo/desno/gore/dole)
   - kartica holding grupe ili jedinice moze se prevuci na drugu holding grupu radi vizuelnog premestanja celog cvora sa podstablom; spustanje na "Cela vojska" premesta cvor na korenski nivo
   - tokom prevlacenja posebno su oznaceni izvor, dozvoljene mete i aktivna meta; jedinice, sopstveno podstablo i trenutni roditelj ne prihvataju spustanje
   - prevlacenje kartice premesta cvor, dok prevlacenje prazne povrsine i dalje pomera dijagram
@@ -288,9 +298,9 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   - kreiranje novih grupa/jedinica, izmena naziva i promjena holding grupe kojoj pripadaju
   - brisanje grupe/jedinice uz pravila validacije (holding bez podgrupa, jedinica bez naoruzanja); dugme je onemoguceno uz objasnjenje razloga
   - panel naoruzanja izabranog cvora prikazuje breadcrumb putanju, statistiku cvora (ukupno, direktno, poeni, broj direktnih podcvorova) i akcije nad cvorom
-  - naoruzanje je grupisano po kategorijama koje se mogu sazeti, sa zbirnom kolicinom, poenima i brojem tipova po kategoriji
+  - naoruzanje je podeljeno po kategorijama (kartice sa brojem komada; "Sve" prikazuje sve kategorije sa zbirom)
   - tabela tipova naoruzanja ima sortiranje po kolonama, sticky zaglavlje, desno poravnate brojeve, indikator udela kolicine i brze filtere po kategoriji
-  - u jednom trenutku je prikazano naoruzanje samo jednog cvora (izbor cvora u dijagramu)
+  - u jednom trenutku je prikazano naoruzanje samo jednog cvora (izbor cvora u stablu ili dijagramu)
   - red naoruzanja prikazuje kolicinu, ATK/DEF/HELTH, poene po jedinici i ukupne poene po tipu u posmatranom cvoru (poeni su zaokruzeni na ceo broj)
   - u svakom redu prikazuje se i godina kupovine (ako nije dostupna: "N/A") i nivo modernizacije (MOD 0-3)
   - za holding i korenski cvor, isti tip naoruzanja iz vise jedinica prikazuje se kao jedan objedinjeni red sa zbirnom kolicinom
@@ -308,6 +318,11 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   - nabavka naoruzanja iskljucivo ugovorom sa jednom od sedam AI kompanija ("Naruci naoruzanje"): modal prikazuje
     kartice kompanijskih ponuda sa istaknutim **poenima po komadu i ATK/DEF/HP**, pa cijenama sa stanja i
     iz proizvodnje, zalihom i rokom. Dostupni su pretraga po modelu/kompaniji i sortiranje po poenima.
+    Svaki model prikazuje **najvecu kolicinu koju kompanija moze da isporuci** (slobodna zaliha + slobodan
+    kapacitet linija u narednih 16 poteza, REQ-SW-224); kolicina u narudzbini je ogranicena na taj broj
+    (dugme "Postavi najvise"). Kolicina iznad maksimuma ili model bez slobodnog kapaciteta ("kapacitet zauzet")
+    ne blokiraju slanje: dugme postaje "Posalji upit", kompanija odbija ili nudi manje, a upit se biljezi kao
+    signal potraznje koji podstice prosirenje kapaciteta (REQ-SW-225).
     Sazetak racuna poene trazene kolicine po specifikaciji modela istom formulom kao vojska, a statistike
     ostaju vidljive i tokom pregovora. Zeljeni uslovi ugovora otvaraju se po potrebi. Modal trazi ponudu
     i u istom prozoru vodi pregovor i potpis; roba ulazi u vojsku kada se njen deo plati i preda
@@ -325,7 +340,8 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
     - sazetak (aktivni ugovori, komada u isporuci, preostale rate, dospelo neplaceno) i kalendar rata za 8 poteza
     - filter aktivne / zavrsene i otkazane; red prikazuje ugovor, proizvod, tip, kompaniju, preostalo, sledecu isporuku i ratu
     - "Upravljaj" otvara red sa novcem (placeno firmi / predato / placeno a nepredato / vraceno), serijama i ratama i akcijama:
-      uplata sledece ili svih rata, aneks (pomak 1-4 poteza) i otkaz ostatka (firma vraca placeno a nepredato, predato ostaje kupcu)
+      uplata sledece ili svih rata, aneks (pomak 1-4 poteza) i otkaz ostatka (firma vraca placeno a nepredato umanjeno za naknadu za otkaz od 10%
+        nepredate vrednosti, predato ostaje kupcu; REQ-SW-223)
     - svaka uplata drzave (avans pri potpisu, rata, ranija uplata) odmah je na racunu firme i firma je koristi kako zeli;
       koliko se placa na startu, a koliko kasnije, odredjuju uslovi dogovoreni u pregovoru (udeo avansa, rate po serijama)
     - firma avans vrednuje kroz plan novca ugovora: za svaki paket trazi najmanji avans uz koji moze finansirati
@@ -378,11 +394,39 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
     - poeni i brojevi naoruzanja se transferom automatski prenose sa izvorne na ciljnu vojsku
   - povlacenje naoruzanja iz upotrebe (delimicno ili potpuno)
   - automatsko kreiranje default grupe "Rezerva" tipa jedinica pri kreiranju svake vojske
+  - odrzavanje naoruzanja i rezerva (REQ-SW-266, REQ-SW-267):
+    - pri svakom obracunu poteza drzava placa odrzavanje svakog komada: 2,5% tekuce cene po potezu za aktivno
+      naoruzanje, 5 puta manje (0,5%) za naoruzanje u rezervi, 3 puta manje (0,83%) u rezervnom sastavu;
+      tekuca cena = (ATK x 120 + DEF x 90 + HELTH x 45) x faktor kategorije (1, a 1,5 za PVO, helikoptere i avione); iznos je rashod "Odrzavanje naoruzanja" (grupa Vojska)
+      na kartici "Ekonomija", a procena je u "Sledeci obracun poteza" i u tabeli "Odrzavanje naoruzanja" po tipu
+    - rezervu cine grupa "Rezerva" i celo njeno podstablo; naoruzanje u rezervi stari 50% brze (+1.5 mesec istrosenosti po potezu)
+    - premestanje u rezervu traje 1 potez, a iz rezerve 2 poteza (stack, grupa sa podstablom, i u drugu vojsku);
+      naoruzanje u prebacivanju je vec u ciljnoj grupi sa oznakom "Ide u rezervu" / "Izlazi iz rezerve - potez N",
+      ne moze se ponovo premestati, ne ulazi u bitke i odrzava se kao aktivno
+    - nova isporuka nabavke ide direktno u izabranu grupu bez cekanja
+    - komandna traka vojske prikazuje odrzavanje po potezu i podelu Aktivno / Rezerva / Rezervni sastav / U prebacivanju
+  - rezervni sastav jedinice (REQ-SW-268):
+    - dugme "Prebaci u rezervni sastav" / "Aktiviraj jedinicu" u zaglavlju izabranog cvora; vazi za jedinicu ili
+      holding grupu sa celim podstablom (ne za Rezervu, ni za grupu unutar drugog rezervnog sastava)
+    - ulazak i aktivacija traju po 2 poteza; tokom prelaza naoruzanje se odrzava kao aktivno i ne moze se premestati
+      u jedinicu niti iz nje
+    - naoruzanje u rezervnom sastavu placa 3 puta manje odrzavanje i stari samo 10% brze (+0.3 meseca po potezu)
+    - jedinica u rezervnom sastavu ili u prelazu ne moze se angazovati u bitci
+    - ni "Rezerva" ni jedinice u njoj ne ucestvuju u bitci (REQ-SW-299): ne nude se pri izboru snaga za bitku i
+      pojacanje, izbor nadredjene grupe ih preskace, a jedinica u aktivnoj bitci ne moze se premestiti pod Rezervu
+    - bitka bez odbrane (REQ-SW-306): ako odbrambena strana nema nijednu slobodnu aktivnu jedinicu, bitka se
+      ipak pokrece bez odbrambenih snaga (u multiplayeru i kada automatska odbrana nema jedinica). Do obracuna
+      branilac moze poslati pojacanje; inace se bitka u prvom obracunu zavrsava kao "unistena odbrana" u korist
+      napadaca. Ako strana ima slobodne jedinice, mora se izabrati bar jedna
+    - premestanje naoruzanja u stabilan rezervni sastav iz druge zone traje 2 poteza ("Ide u rezervni sastav")
   - backend model stackova podrzava REQ-014, REQ-017 i REQ-018
 - Stranica "Vojni market" (`/simulations/:simulationId/market?state=&tab=`), market ugovora sa sedam AI kompanija:
   - traka "Kupujes za": drzava kupac, budzet, obaveze narednih 8 poteza, dospelo neplaceno, UN zabrana
-  - kartica **Ponude**: proizvodi svih kompanija sa cenom sa stanja i iz proizvodnje, trzisnom korekcijom i razlogom,
-    zalihom i prvim rokom; pretraga, filteri (kategorija, kompanija, samo dostupno) i sortiranje; akcija "Zatrazi ponudu"
+  - kupac se bira automatski (poslednja izabrana drzava, inace prva; u multiplayeru samo drzave igraca), pa se odmah
+    moze naruciti; "Samo pregled" gasi narucivanje; precice "Otvoreni pregovori" i "Vojske drzave"
+  - kartica **Ponude**: kartice naoruzanja (ili tabela, prekidac Kartice / Tabela) sa animiranom siluetom kategorije,
+    oznakama Novo i trzisne korekcije, trakama ATK/DEF/HP, uslovima "Sa stanja" i "Proizvodnja" (cena, kolicina, rok)
+    i dugmetom **Naruci**; filteri kategorija sa ikonicama i brojem ponuda, pretraga, kompanija, samo dostupno, sortiranje
   - **svaka kupovina je ugovor sa jednom kompanijom**, i kada je roba na stanju; tendera nema. Zahtev sadrzi kolicinu,
     vojsku i grupu kupca i opcione zelje (avans, dinamika, rok, trazeni popust). Kompanija prema zalihi i kapacitetu nudi
     do tri varijante (npr. sve odmah sa stanja, deo odmah + serije iz proizvodnje, sve kasnije), sa serijama, cenom po
@@ -398,10 +442,33 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
     Zabrane kupovine i stvarni nedostatak robe, kapaciteta ili finansijske izvodljivosti i dalje vaze.
     Potpisuje se ponudjena kolicina; rucna raspodela djelimicne ponude proporcionalno se smanjuje na cijele
     komade i rasporedjuje po ugovorenim serijama.
+  - otvoren pregovor rezervise robu i kapacitet kao da je narudzba potpisana (REQ-SW-235): druge drzave vide
+    slobodnu zalihu umanjenu za rezervacije i oznaku "u pregovorima", a drzava koja je prva usla u pregovor moze
+    potpisati ponudu sa stanja i ako je neko drugi u medjuvremenu sklopio ugovor. Rezervacija nestaje potpisom,
+    odustajanjem, odbijanjem ili istekom ponude; proaktivna ponuda kompanije rezervise tek posle kontraponude.
   - upit iznad zalihe ili mogucnosti isporuke biljezi privatni signal agentu kompanije po verziji pregovora.
     Ponovljen isti kontrazahtjev ne pravi novi signal; za kupca/proizvod/potez uzima se najveci manjak.
     Poslednja 4 poteza uticu na plan dopune (25% manjka / 4, najvise jedan tekuci kapacitet ili prognoza po potezu)
     i razmatranje prosirenja ako opterecenje predje cilj. Ostaju ogranicenja novca, marze, povrata i rasta linija.
+  - prosirenje kapaciteta (REQ-SW-225): usko grlo se procenjuje za celu kategoriju (zbirni ugovoreni rad svih
+    modela na zajednickim linijama); kapacitet pun ceo horizont od 16 poteza je usko grlo, a ne "bez cekanja";
+    odbijeni upiti kupaca zamenjuju rast narudzbina i racunaju se kao rasprodatost. Prosirenje pokriveno
+    ugovorenim radom nosi do 75% manji rizik i sme da koristi limit rasta 50% za 4 poteza (inace 25%);
+    uz zaostatak od 8+ poteza nova linija je 50% kapaciteta kategorije i dozvoljene su dve paralelne gradnje.
+  - nestasica kategorije na celom trzistu (REQ-SW-226): slobodno isporucivo svih firmi u 16 poteza (zaliha +
+    slobodna proizvodnja, jednom po firmi jer modeli dele linije) poredi se sa traznjom poslednja 4 poteza
+    (potpisano + odbijeni upiti, najveci manjak po kupcu); ako pokriva manje od 8 poteza traznje to je nestasica,
+    a ispod 4 poteza ozbiljna. Svaka firma sa linijama u kategoriji to odmah tretira kao usko grlo (bez cekanja na
+    rasprodatost ili rast narudzbina), sa vecom linijom i manjim rizikom ulaganja.
+  - privlacnost ulaska u kategoriju (REQ-SW-236) koristi istu nestasicu ponude (ozbiljna = pun deo, obicna 0,6)
+    umesto samo korekcije cena, pa rasprodajni popusti ne skrivaju ispraznjeno trziste; kada u kategoriji niko
+    ne moze da proizvodi, deo "konkurencija" je pun bez obzira na ranije udele.
+  - ulazak u ispraznjenu kategoriju (REQ-SW-237: niko ne proizvodi niti moze proizvoditi, a nestasica je ozbiljna;
+    ostaci u rasprodaji se ne racunaju) dobija blag dodatak korisnosti (+0,1 rast i +0,1 profit); rizik, prag,
+    finansiranje i jedna kapitalna odluka po sjednici ostaju isti.
+  - prazna kategorija (REQ-SW-291): kada nijedna firma ne moze da proizvodi, racuna se bar kao obicna nestasica
+    (blago privlacnija za ulazak, bez prisilnog ulaska); firma koja je ranije proizvodila kategoriju ulazi ponovo
+    sa nivoom max(T, 80% najviseg dostignutog) i 20% jeftinijim ulaskom.
     Upiti nisu prodaja niti prihod; poslije potpisa racuna se samo neispunjeni ostatak zahtjeva.
   - kompanije drze zalihu na stanju i za modele koje niko jos nije narucio: planska traznja je najveca od
     prognoze modela, udjela traznje kategorije (narudzbine kategorije po potezu / broj ponuda) i osnovne traznje
@@ -423,6 +490,27 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   - firma u krizi: dodatnih -3% cene za zalihu iznad poteza prognoze, proaktivne ponude samo sa zalihe i odmah
     prodaje konzervisanu liniju ako je visak ili kategorija u zetvi; poslednja linija kategorije sa prodajom ostaje.
   - kartica **Pregovori**: moji pregovori i proaktivne ponude kompanija (za njih se pri potpisu bira vojska)
+  - kartica **Tenderi** (`?tab=tenders`, REQ-SW-287..292): drzava raspisuje tender (kategorija, kolicina, vojska,
+    opciono rok "isporuka za najvise N poteza", minimalni napad/odbrana/zdravlje i min. poena po jedinici) i odmah dobija ponude svih
+    kompanija; svaka ponuda pokazuje cenu po komadu, ukupnu cenu i avans zajedno i isporuku "za N-M poteza":
+    - ponuda iz proizvodnje (REQ-SW-300): firma nudi iste varijante kao kad direktno trazis ponudu za njen model
+      (svi modeli u ponudi koji ispunjavaju kriterijume, sve varijante do roka, i za manju kolicinu - "N od M kom");
+      odbijanje ima isti razlog kao direktna ponuda (npr. nema kapaciteta)
+    - ponuda sa razvojem: firma bez linije u kategoriji (npr. niko ne pravi avione) nudi razvoj modela i nove
+      linije; cena je 1,2 x osnovna vrednost + pola troska ulaska po komadu, a trazi veci avans (bar 30% troska
+      ulaska, najvise 60% ugovora); prva isporuka je 2 poteza posle zavrsetka razvoja
+    - ocena: 0,55 cena po komadu + 0,2 brzina + 0,15 kvalitet + 0,1 manji avans, srazmerno ponudjenoj kolicini; drzava bira "Izaberi", a ako ne izabere
+      do kraja poteza, posle obracuna se automatski bira najbolja ponuda koja prodje provere (budzet, UN, mir)
+    - izbor razvoja (REQ-SW-297): drzava odmah placa avans, firma pokrece ulazak u kategoriju i ugovor je odmah
+      potpisan (model "U razvoju", do 4 serije od drugog poteza posle razvoja, ostatak ratama po seriji); ugovor se
+      odmah vidi i rasporedjuje u "Nabavke vojske", a kada se model razvije krece proizvodnja serija ugovora
+    - tender se moze raspisati i sa stranice vojske (REQ-SW-293): "Naruci naoruzanje" -> "Raspisi tender"
+      (vojska i kategorija iz kataloga su unapred izabrane; ispod su tenderi te vojske sa ponudama)
+    - izbor ponude je zakljucen ugovor (REQ-SW-295) i odmah iskace isti prozor "Raspored naoruzanja" kao posle
+      potpisa obicnog ugovora (REQ-SW-301), i u nabavci vojske i na kartici Tenderi; "Rasporedi kasnije" ostavlja
+      ugovor da ceka raspored u "Nabavke vojske", a bez izbora isporuka ide u Rezervu
+    - panel "Tenderi u toku" na stranici vojske prikazuje tendere koji jos cekaju izbor ponude (REQ-SW-294);
+      zakljucen tender je obican ugovor u tabeli "Nabavke vojske" i u vesti "Nabavka naoruzanja" u hronici (REQ-SW-298)
   - potpisani ugovori se ne prate na marketu nego u panelu "Nabavke vojske" na stranici vojske
     (stari link `?tab=contracts` otvara karticu Ponude)
   - kartica **Pregled trzista**: porudzbine i rast po kategoriji, udeli kompanija, HHI, signali, najave, pouzdanost
@@ -435,9 +523,21 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
     - udeli kompanija i njihove porudzbine za izabranu kategoriju
     - porudzbine, isporuke, novac, prihodi i rashodi firmi vide se i za poteze pre ove funkcije; zaliha, cene ponuda i
       kapacitet pune se od prvog sledeceg poteza (snimak industrije na kraju poteza)
-  - kartica **Arhiva**: arhivirani proizvodi kompanija i stari katalog marketa (pre kompanija)
-  - kasnjenje kompanije nosi penal 1% vrednosti serije po potezu (najvise 5%); ako kupac ne plati ratu, ugovor se
-    pauzira, a posle tolerancije ostatak se otkazuje
+  - kartica **Povuceno naoruzanje** (REQ-SW-222): odvojena tabela povucenih proizvoda kompanija sa datumom
+    postavljanja na market, datumom povlacenja i vremenom na trzistu, a ispod nje stari katalog marketa (pre kompanija);
+    tabela Ponude ima kolonu "Na trzistu od" (pocetni katalog nosi datum ulaska kompanije i oznaku "od pocetka") i
+    sortiranje "Najnovije na trzistu"; proizvod bez zalihe i bez moguce proizvodnje smatra se povucenim;
+  - na kartici kompanije, sekcija Proizvodi prikazuje samo proizvode u ponudi, a povuceni su u tabeli "Povuceno
+    naoruzanje" ispod; potez povlacenja se cuva u `simulation_company_products.withdrawn_turn`, a proizvodi povuceni
+    pre ove izmene imaju oznaku "pre evidencije"
+  - kasnjenje kompanije nosi penal 1% vrednosti serije po potezu (najvise 5%); potezi kasnjenja koje je izazvao kupac
+    (neplacena rata, vojska ne moze da primi) ne ulaze u penal; ako kupac ne plati ratu, ugovor se pauzira i proizvodnja
+    za njega staje, a posle tolerancije ostatak se otkazuje i firma zadrzava naknadu od 20% nepredate vrednosti
+    (najvise koliko je uplaceno); gotovi komadi se vracaju u slobodnu zalihu (REQ-SW-223)
+  - zivotni ciklus proizvoda (REQ-SW-223): probna serija novog proizvoda se stvarno proizvodi; proizvod bez ijedne linije
+    u kategoriji ide u rasprodaju; dugo uspavan proizvod ili uspavan proizvod sa naslednikom automatski se povlaci;
+    zapoceti nalog za zalihu se skracuje kada zaliha vise nije potrebna; neiskoriscena linija se posle 4 poteza konzervise,
+    a osnovna zaliha se planira i iz kapaciteta konzervisanih linija
 - Meni **"Kompanije"** (`/simulations/:simulationId/companies/:companyId?/:section?`):
   - **Sve kompanije**: zbirni novac, prihod i dobit industrije, broj firmi za pracenje i pregledne kartice
     sa stanjem, prihodima, dobiti, pouzdanoscu isporuka i linkom za otvaranje firme. Strategija, tehnologija,
@@ -544,7 +644,8 @@ Opsezi parametara pri rucnom dodavanju proizvoda kompaniji (cena nema nezavisan 
     - cilj po odredbi: svako pravilo (UN taksa, embargo, zabrana kategorija, limiti) vazi za sve clanice ili za izabrane
       clanice, npr. UN taksa za sve, a embargo samo za jednu drzavu; sankcije pogadjaju samo clanicu koja krsi obavezu
       koja se na nju odnosi; mere imaju svoju listu clanica, a mandat se odnosi na rat
-    - MMF kredit i iskljucenje clanice traze vazecu rezoluciju sa bar jednim pravilom ciljanim na tu clanicu
+    - iskljucenje clanice trazi vazecu rezoluciju sa bar jednim pravilom ciljanim na tu clanicu
+    - odredba "Odobravanje MMF kredita": rezolucija navodi predloge MMF kredita na cekanju; usvojena ih isplacuje, odbijena vraca na cekanje
     - mere koje vaze odmah: embargo na market, zabrana kupovine po kategoriji, UN taksa u procentu bruto prihoda sledeceg poteza
     - obaveze clanice: najvise poena vojske, najvise teritorija i najvise komada po kategoriji,
       gde se maksimum unosi zasebno za svaku kategoriju naoruzanja
@@ -572,10 +673,11 @@ Opsezi parametara pri rucnom dodavanju proizvoda kompaniji (cena nema nezavisan 
     - zbir priliva po vrsti (rucni transferi, takse, kazne) i knjigu priliva / MMF otplata sa oznakom vrste; UN vojske kao kartice
     - stalni finansijski sazetak (iste kartice metrika kao zaglavlje) sa stanjem trezora, ocekivanom taksom u sledecem potezu i brojem aktivnih MMF kredita
     - sekundarnu navigaciju "Prilivi / MMF krediti / UN vojske", tako da je samo izabrana finansijska celina prikazana
-    - forme za novi transfer, MMF kredit i UN vojsku otvaraju se tek na zahtev korisnika
+    - forme za novi transfer, predlog MMF kredita i UN vojsku otvaraju se tek na zahtev korisnika
     - rucne transfere clanica ka UN i istoriju priliva u kojoj su rucni transfer, taksa i novcana kazna razlicito oznaceni
-    - MMF mehanizam: kredit samo clanici u krizi (budzet <= 0 ili aktivna zaduzenja), obavezna vazeca rezolucija sa pravilom ciljanim na tu clanicu,
-      isplata glavnice iz trezora i automatska otplata rata po potezu nazad u trezor
+    - MMF mehanizam: bilo koja drzava predlaze kredit bilo kojoj drzavi (bez uslova clanstva ili krize); predlog se cuva bez
+      isplate dok ga usvojena rezolucija ne odobri, a predlagac ga moze povuci dok nije u rezoluciji na glasanju; po usvajanju
+      glavnica ide iz trezora korisniku (ako trezor nema dovoljno, kredit je "Nije isplacen"), a rate se po potezu vracaju u trezor
     - MMF kredite prikazane u responzivnim karticama sa glavnicom, preostalim dugom, ratom, kamatom i napretkom otplate
     - kreiranje UN vojski i brzi link ka detalju svake vojske
   - jedinstveno stanje trezora: trezor i budzet UN entiteta su uvek ista vrednost; SQLite trigger sinhronizuje ogledalo pri svakoj promeni budzeta, pa kupovina i modernizacija naoruzanja UN vojske trajno umanjuju trezor
@@ -597,7 +699,7 @@ Opsezi parametara pri rucnom dodavanju proizvoda kompaniji (cena nema nezavisan 
 ## Teritorijalna mapa svijeta (REQ-031/032, REQ-SW-099..104)
 Mapa je samo vizualizacija: km2 drzava ostaju osnova za prihod, UN, rangiranja i bitke.
 - Jedan kontinent od heksagonalnih celija od 100 km2; velicina je zbir teritorija svih drzava, bez neutralne zemlje.
-- Kreiranje simulacije ima 4 koraka: "Podaci i drzave", "Raspored drzava na mapi", "Gradovi" i "Pregled".
+- Kreiranje simulacije ima 5 koraka: "Podaci i drzave", "Raspored drzava na mapi", "Gradovi", "Detalji mape" i "Pregled".
   U koraku rasporeda:
   - prevuci oznaku drzave i granice se odmah preracunavaju;
   - spusti oznaku na drugu drzavu da zamene mesta;
@@ -617,6 +719,32 @@ Mapa je samo vizualizacija: km2 drzava ostaju osnova za prihod, UN, rangiranja i
 - Pretvaranje drzave u konfederaciju (izmena drzave) prikazuje raspored clanica unutar teritorije drzave.
 - Nova drzava ima 0 km2 i nije na mapi; UN nema teritoriju.
 - Deterministicki engine je u `shared/map/` i koriste ga i backend i frontend (Web Worker), pa pregled uvek odgovara upisu.
+
+## Nova mapa: detalji i nivoi zuma (REQ-040, REQ-SW-335..341)
+- Kartica "Mapa" se crta na **Canvas 2D** (`frontend/src/utils/mapRenderer/`). Renderer je iza interfejsa
+  `MapRenderer` (`setScene`, `setCamera`, `setOptions`, `resize`, `render`, `pick`, `destroy`), pa se moze
+  zamijeniti WebGL-om bez izmjena ostatka. Mali uredjivaci (raspored drzava, mirovne mape, postavljanje bitke)
+  ostaju na SVG-u.
+- Kozmeticki detalji se generisu deterministicki iz `seed`-a, liste gradova i podesavanja detalja
+  (`shared/map/mapDecor.js`) i ne uticu na igru: rijeke tecu dolinama (priority-flood), glavna rijeka na ~320
+  celija, duge bar 9 celija, vijugaju glatko, pritoke se ulivaju, dio zavrsava u jezeru; talasi uz obalu; sume
+  ~22% kopna u vecim povrsinama (manje oko gradova); putevi (razapinjuce stablo + veza do najblizeg susjeda,
+  magistrala do glavnog grada), pruge izmedju velikih gradova, mostovi i naselja u 5 velicina. Stare simulacije
+  sa mapom dobijaju podrazumijevani izgled.
+- **Korak "Detalji mape" pri kreiranju** (izmedju "Gradovi" i "Pregled", REQ-SW-343/344): klizaci (broj,
+  duzina i vijugavost rijeka, jezera, pokrivenost i velicina suma, dodatni putevi, prag za prugu), "Novi
+  izgled", "Podrazumijevano", Ponisti/Ponovi (Ctrl+Z / Ctrl+Y) i alati: Uredi rijeku (prevuci tacke, klik na
+  liniju dodaje tacku), Nacrtaj rijeku (slobodno, od izvora ka usucu), Jezero, Suma +/− (cetka), Put (dva grada)
+  i Gumica. Shift + prevlacenje pomjera mapu. Podesavanja se cuvaju u `simulation_maps.decor`; uredjivanje
+  postoji samo pri kreiranju.
+- Tri nivoa zuma (oznaka gore lijevo): **Kontinent** (drzave, granice, imena, glavni gradovi, bitke kao ikone),
+  **Region** (gradovi i imena, putevi, rijeke, pruge) i **Detalj** (sume, naselja, imena rijeka, radijusi bitke
+  30 km i zauzimanja grada 10 km). Slojevi se pojavljuju postepeno kroz providnost.
+- Zum tockicem oko kursora, prevlacenje, dugmad +/−/⤢ (do 14x). Prelaz misem prikazuje oblacic i istice drzavu;
+  klik na svoj grad otvara grad, klik na ikonu bitke otvara bitku. Legenda i "Sakrij gradove" rade kao ranije.
+- Performanse: staticni sloj se kesira u offscreen canvas po stepenu zuma, detalji su Path2D napravljeni jednom
+  po sceni, a crta se samo kada se kamera ili isticanje promijene. Jedinice na mapi (paket N) ce se crtati NATO
+  oznakama i grupisati po nivou zuma (`groupUnitsForDisplay`: jedinica dalje od 30 km od tezista se crta posebno).
 
 ## Gradovi, stanovnistvo i ekonomija (REQ-SW-109..119)
 - Svaka teritorijalna drzava (obicna drzava ili clanica konfederacije) automatski dobija gradove:
@@ -646,18 +774,81 @@ Mapa je samo vizualizacija: km2 drzava ostaju osnova za prihod, UN, rangiranja i
   potezu) i sortabilna tabela svih fabrika svih drzava sa pretragom i filterom po drzavi (`?state=ID`).
   Klik na fabriku otvara njen grad, klik na drzavu stranicu drzave.
 - Stranica drzave (`/simulations/:id/states/:stateId`): otvara se klikom na red u tabeli "Drzave u simulaciji"
-  (dugme "✎ Uredi drzavu" u zaglavlju stranice otvara modal za izmenu i brisanje; tabela vise nema kolonu Akcije). Na vrhu je budzet, a pokazatelji su u tri kartice: Stanovnistvo
-  (promena u prethodnom potezu, traka zaposlenosti, glavni grad), Ekonomija (prihod po potezu sa strukturom
-  teritorija / porez / fabrike / doprinosi i BDP po stanovniku) i Industrija (fabrike, radna mesta, gubitak XP), a sadrzaj je u karticama: "Gradovi" (svi gradovi drzave), "Fabrike" (sve fabrike drzave),
-  "Vojska" (zbir naoruzanja po kategorijama - komadi i poeni - i spisak vojski sa brojem komada po kategoriji)
-  i "Grupno upravljanje" (isti broj poena infrastrukture svim gradovima i isti broj XP poena svim fabrikama).
+  (dugme "✎ Uredi drzavu" u zaglavlju stranice otvara modal za izmenu i brisanje; tabela vise nema kolonu Akcije).
+  Stranica je komandni centar (REQ-SW-259): baner u boji drzave (amblem, ime sa oznakama Konfederacija / UN /
+  U egzilu, glavni grad, broj gradova, teritorija, fabrike, veze ka konfederaciji/clanicama, blok "Riznica" sa
+  budzetom i prihodom po potezu, precice Mapa / Statistika / Uredi) i navigacija sekcija koja ostaje vidljiva pri
+  skrolovanju (ikonica, broj, "!" za fabrike u padu, okupaciju, egzil i odliv mozgova). Kartica "Pregled" staje
+  na jedan ekran: 4 pokazatelja (stanovnici, zaposlenost, indeks znanja, vojna moc; klik otvara karticu),
+  "Sta trazi paznju" (REQ-SW-255: Hitno / Paznja / Predlog, svaka stavka sa akcijom) uz brze akcije, i tri kratke
+  kartice - prihod po potezu po izvorima, 3 najveca grada i obrazovanje - svaka sa dugmetom ka detaljima.
+  Kartica "Stanovnistvo": zaposleni, nezaposleni, slobodna mesta, BDP po stanovniku prema svetu, glavni grad i
+  nacionalnosti. Kartica "Obrazovanje": ceo blok obrazovanja (vestine, indeks znanja, priliv/odliv inzenjera).
+  Kartica "Gradovi" je imenik: brzi filteri sa brojem (glavni grad,
+  okupirani, fabrike u padu, nezaposlenost > 25%, bez fabrika), pretraga, sortiranje i prikaz Tabela
+  (podrazumevano) / Kartice (`?tab=cities&filter=&sort=&view=cards`). Link "Drzava" (i putanja) sa stranice grada otvara ovaj imenik
+  (`?tab=cities&city=<id>`) sa istaknutim gradom sa kojeg se doslo. Ostale kartice: "Fabrike" (sve
+  fabrike drzave), "Vojska" (zbir naoruzanja po kategorijama - komadi i poeni - i spisak vojski sa brojem
+  komada po kategoriji) i "Upravljanje" (isti broj poena infrastrukture svim gradovima, isti broj XP poena
+  svim fabrikama, izbor glavnog grada i izmena podataka drzave).
   Za konfederaciju se prikazuju gradovi, fabrike i vojske clanica (i vojske same konfederacije). Grupna akcija naplacuje zbir cena jednom, atomski;
-  bez dovoljno budzeta nista se ne menja. Na kartici "Gradovi" drzava sa vise gradova (ne konfederacija i ne UN)
+  bez dovoljno budzeta nista se ne menja. Na kartici "Upravljanje" drzava sa vise gradova (ne konfederacija i ne UN)
   bira novi glavni grad iz padajuceg spiska ("Promeni glavni grad", bez troska).
-- Stranica grada (`/simulations/:id/cities/:cityId`): putanja (simulacija / drzave / drzava / grad), budzet drzave u
-  zaglavlju, promena imena, pokazatelji, panel infrastrukture i fabrike kao kartice (nivo, traka XP, radnici,
-  profit, gubitak XP, dugme "Do nivoa L+1" i proizvoljno ulaganje XP) sa karticom za izgradnju nove fabrike.
-  Posle svake akcije prikazuje se kratka potvrda. Grad koji nije glavni grad ima dugme "★ Proglasi glavnim gradom"
+- Kartica "Ekonomija" na stranici drzave (`?tab=economy`, REQ-SW-262 - REQ-SW-265, REQ-SW-269, REQ-SW-273, REQ-SW-307):
+  - na vrhu uvek traka: Budzet sada + Stize pri obracunu - Placa se pri obracunu = Budzet posle obracuna (procena);
+    ispod su pod-kartice (`?view=`), prikazuje se samo jedna tema:
+  - "Pregled": kratke liste sta stize pri obracunu (redovni prihodi, rate datih kredita, reparacije, danak) i sta
+    se placa (odrzavanje naoruzanja i univerziteta, rate kredita i reparacija, UN taksa i kazna, danak, doprinos
+    konfederaciji, rate nabavke), brzi pokazatelji koji vode na detalje i tabela "Po godinama" za tekucu i
+    prethodnu godinu (prihodi, rashodi, bilans; REQ-SW-273);
+  - "Budzeti" (REQ-SW-307): ukupan budzet podeljen je na kase Vojska, Obrazovanje, Industrija, Infrastruktura i
+    Spoljne obaveze, UN i krediti (zbir kasa = ukupan budzet; nema kase "Ostalo"). Drzava bira procente (celi
+    brojevi, zbir 100, podrazumevano 35/15/20/15/15) kojima se deli svako primanje; kase se akumuliraju. Rashod se
+    placa samo iz svoje kase (vojska: nabavka, kupovina, modernizacija, odrzavanje; obrazovanje: univerziteti;
+    industrija: fabrike; infrastruktura; spoljne obaveze: rate MMF i kredita, UN, transferi, konfederacija,
+    reparacije, danak, mir). Akcija igraca se odbija ako njena kasa nema dovoljno; rata ugovora o nabavci se tada
+    ne placa (ugovor se pauzira). Obavezni rashodi poteza se placaju uvek (kasa moze u minus). Svuda gde se trosi
+    novac kao raspolozivo se prikazuje samo kasa te akcije (stranica grada: Pregled = Infrastruktura, Fabrike =
+    Industrija, Univerziteti = Obrazovanje; grupne akcije drzave; kupovina, modernizacija, prodaja i trziste
+    naoruzanja = Vojska; transfer drugoj drzavi = Spoljne obaveze). Minimum procenta pokriva obaveze sledeceg
+    obracuna koje stanje kase ne pokriva (odrzavanje vojske, rate kredita...) i automatski se primenjuje na pocetku
+    svakog poteza i pri cuvanju procenata. Na vrhu kartice Ekonomija uvek je istaknuta traka "Namenski budzeti"
+    (raspodela novca, stanje i procenat svake kase, upozorenje za minus, dugme "Upravljaj budzetima"); pod-kartica
+    ima sazetak, obojenu karticu po budzetu (pokrivenost obaveza, klizac procenta, priliv i procena posle
+    obracuna), traku raspodele procenata i prenos sa brzim iznosima. U multiplayeru menja samo vlasnik drzave.
+    Tabele: `simulation_state_budget_pots`, `simulation_state_budget_shares`; postojece drzave dobijaju kase
+    automatski pri pokretanju backenda, a ranija kasa "Ostalo" se tada deli na preostale kase srazmerno procentima;
+  - "Prihodi" i "Rashodi": izbor godine (tekuca "u toku" i prethodna) i tabela Stavka / Iznos / Udeo /
+    poredjenje / Promena po grupama - od cega je zaradjeno i na sta je potroseno u godini (prihodi: redovni, od
+    drugih drzava, krediti i pomoc, ostalo; rashodi: vojska, razvoj, otplata dugova, spoljne obaveze, UN).
+    Godina zbira poteze ciji datum pada u tu godinu (4 poteza po godini); tekuca godina = knjizeno + procena
+    obracuna poteza u toku (oznaka "procena") i poredi se sa istim delom prosle godine ("Isti period lani"),
+    a prethodna sa celom godinom pre nje ("Godina pre"). Nepotpuna godina (evidencija uvedena usred godine)
+    ima napomenu sa brojem poteza.
+    Evidencija prihoda: `simulation_state_turn_incomes` (od `income_ledger_since_turn`);
+  - "Krediti": nas dug i koliko placamo po potezu, koliko nam drugi duguju i koliko nam stize po potezu
+    (1 rata = 1 potez), tabela MMF kredita, kredita drugih drzava i ratnih reparacija i tabela potrazivanja;
+  - "Odrzavanje vojske": ukupno po potezu i po spremnosti (aktivno, rezerva, rezervni sastav, u prelazu),
+    filter po kategoriji i tabela po tipu naoruzanja (kolicina, spremnost, cena po komadu, odrzavanje po komadu i
+    po potezu), plus zbir po vojsci kada ih ima vise;
+  - "UN" (procenat i procena takse/kazne, ukupno placeno: taksa, kazne, dobrovoljno, MMF);
+  - evidencija: svaki izdatak budzeta knjizi se u `simulation_state_turn_expenses` po kategoriji (nabavka,
+    kupovina i modernizacija naoruzanja, infrastruktura, fabrike, univerziteti i njihovo odrzavanje, UN taksa,
+    kazne i uplate, MMF i krediti drzava, transferi, doprinos konfederaciji, reparacije, danak, isplate iz mira).
+    Placanja obracuna poteza pripadaju potezu koji se zatvara, rate nabavke novom potezu, a akcije potezu u kom su
+    izvrsene. Potezi pre uvodjenja evidencije (`simulations.expense_ledger_since_turn`) nemaju podatke.
+- Stranica grada (`/simulations/:id/cities/:cityId`, REQ-SW-214): zaglavlje u boji drzave (putanja, amblem,
+  oznake Glavni grad / Okupiran, veza ka drzavi, "Preimenuj", brze veze) sa trakom pokazatelja (budzet drzave,
+  stanovnici, nezaposlenost, infrastruktura, prihod po potezu, fabrike); okupiran grad ima upozorenje. Ispod su
+  kartice (REQ-SW-253, izbor se cuva u URL-u `?tab=&factory=&university=`):
+  - "Pregled": "Stanovnistvo" (zaposleni / nezaposleni / slobodna mesta, privlacnost, tok prethodnog poteza),
+    "Nacionalnosti", panel infrastrukture (pokazatelji, brzi izbor poena, pregled novog nivoa) i zbirne
+    kartice fabrika i univerziteta sa dugmetom koje otvara njihovu karticu;
+  - "Fabrike" i "Univerziteti": traka sa zbirom, pravilima u "?" oblacicu i dugmetom za gradnju sa cenom,
+    tabela levo (red se bira misem ili tastaturom) i detalj izabranog objekta desno (dugme "Podigni na nivo
+    L+1" kao glavna akcija, cinjenice, proizvoljno ulaganje, inzenjeri ili diplomci); posle gradnje se bira
+    novoizgradjeni objekat.
+  Posle svake akcije prikazuje se kratka potvrda. Grad koji nije glavni grad ni okupiran ima dugme "★ Glavni grad"
   (prethodni glavni grad drzave gubi oznaku).
   - Okupacija (REQ-SW-130): cim front aktivne bitke obuhvati celiju grada (isto sto prikazuje mapa), grad nestaje sa spiska branioca i prelazi
     napadacu kao okupiran ("Okupiran (drzava)"). Napadac od njega dobija samo 30% poreza i profita fabrika
@@ -694,8 +885,10 @@ Mapa je samo vizualizacija: km2 drzava ostaju osnova za prihod, UN, rangiranja i
   fabrike ili vojske (bez skidanja budzeta).
 - Sledeci potez (posle postojecih budzetskih mutacija):
   - porez: 1 EUR po nezaposlenom i 2 EUR po zaposlenom stanovniku + profit fabrika, na stanju pre promena poteza;
-    profit fabrike je srazmeran popunjenosti (90% radnika = 90% planiranog profita), a kartica fabrike prikazuje
-    popunjenost i planirani profit;
+    profit fabrike je srazmeran popunjenosti (600 od 1.000 radnika = 60% punog profita); detalj fabrike to pise
+    eksplicitno (koliko radnika nedostaje i koliko profita se gubi po potezu), a lista uz profit prikazuje
+    "X% punog". Inzenjeri racionalizacije smanjuju broj potrebnih radnika, pa isti ljudi popunjavaju veci deo
+    fabrike i donose veci deo profita;
   - u svakom gradu umire 0.6% stanovnika;
   - rodjeni se racunaju na nivou celog sveta (stopa 0.3%-0.9%, ponovljiva po simulaciji i potezu) i dele se na
     sve gradove srazmerno `(infrastruktura/100)^2 x (1 - 0.75 x nezaposlenost) x sqrt(stanovnici)`, bez obzira
@@ -707,20 +900,547 @@ Mapa je samo vizualizacija: km2 drzava ostaju osnova za prihod, UN, rangiranja i
   - iseljavanje iz okupiranih gradova (REQ-SW-131): tokom rata iz okupiranog grada svaki potez odlazi 2% stanovnika
     u neokupirane gradove maticne drzave (srazmerno njihovoj velicini); ako ih nema, niko ne odlazi. Posle mira
     grad postaje punopravno vlasnistvo i iseljavanje prestaje;
+  - svetska selidba (REQ-SW-210): racuna se prosecna nezaposlenost sveta `A = nezaposleni / stanovnici` (svih
+    gradova). Iz grada sa nezaposlenoscu `u > A` odlazi `stanovnici x 0.5% x (u - A) / (100 - A)` (npr. pri A = 40%
+    grad sa 41% gubi skoro 0%, a grad sa 100% gubi 0.5%). Iseljeni se dele gradovima sa `u < A` srazmerno `A - u`
+    (vise ide tamo gde je nezaposlenost manja); broj iseljenih je tacno jednak broju useljenih. Dodaje se na
+    postojece migracije; stranica grada prikazuje i svetski deo migracije prethodnog poteza;
+  - ratna selidba (REQ-SW-304): dok traje rat, iz svakog grada drzave koja gubi rat odlazi 1% stanovnika, a iz
+    drzave koja pobedjuje (ili je rat izjednacen) 0.5%. Ko pobedjuje odredjuje vodeca strana rata (teritorija, pa
+    unisteni poeni); clanice konfederacije u ratu dele njen status, a drzava u vise ratova dobija najlosiji status.
+    Izbeglice odlaze u neokupirane gradove drzava koje pobedjuju ili nisu u ratu (ne u sopstvenu drzavu): drzava
+    dobija srazmerno jacini ekonomije (porez + profit fabrika njenih gradova), a unutar drzave po broju stanovnika.
+    Zadrzavaju nacionalnost i sabiraju se uz postojece migracije;
+  - nacionalnost (REQ-SW-209): svaki stanovnik ima nacionalnost drzave u kojoj je rodjen (rodjeni u okupiranom
+    gradu dobijaju nacionalnost zvanicnog vlasnika). Postojeci i novi gradovi pocinju sa nacionalnoscu zvanicnog
+    vlasnika; umrli se oduzimaju srazmerno sastavu, a migranti (sve vrste migracije) zadrzavaju nacionalnost.
+    Sastav se cuva u tabeli `simulation_city_nationalities`;
+  - prikaz nacionalnosti (REQ-SW-211): stranica grada i stranica drzave imaju karticu "Nacionalnosti" sa donut
+    grafikonom i listom (broj stanovnika i procenat po nacionalnosti, oznaka domace nacionalnosti); konfederacija
+    sabira gradove svojih clanica. Na stranici grada kartica je kompaktna (mali donut + lista) i stoji u levoj
+    koloni ispod kartice Stanovnistvo;
   - infrastruktura opada 2%, a fabrike gube XP; istorija poteza je u `simulation_economy_turns`.
   - porez gradova i profit fabrika ulaze u bruto prihod poteza, koji je osnovica doprinosa clanica konfederaciji
     i UN takse (REQ-SW-124); obracun je u `backend/src/services/territoryIncomePolicy.js`.
 - Pravila su u `shared/economy/` (plan gradova, stanovnistvo, infrastruktura, fabrike, zaposlenost), a polozaji
   gradova u `shared/map/cityPlacement.js`; iste funkcije koriste backend i frontend.
 
+## Univerziteti i inzenjeri (REQ-SW-244..251)
+- Univerzitet se gradi na stranici grada (kartica "Univerziteti"): prvi u gradu 150.000 EUR, svaki sledeci 50%
+  skuplji. Ima XP i nivo kao fabrika (400 EUR po XP poenu, pad 1,5% po potezu, nivo bez granice) i odrzavanje
+  2.500 + 1.500 x nivo EUR po potezu, koje se placa i kad je budzet prazan. Pri gradnji se bira pocetni profil
+  ("opsti" ili fokus na jednu vestinu). Posle osnivanja editor "Usmerenje" na kartici univerziteta (REQ-SW-260)
+  menja tezine vestina 0-10 u bilo kom trenutku, bez troska (brze postavke + klizaci, udeo uzivo): udeo vestine
+  medju diplomcima je tezina / zbir tezina, a prikazani profil se izvodi iz najvece tezine. U okupiranom gradu univerzitet
+  se ne gradi, a postojeci je zatvoren (bez odrzavanja i diplomaca, XP i dalje opada).
+- Svaki potez univerzitet ocekivano daje 0,2 x nivo^0,8 inzenjera (bez gornje granice); pocetni nivo je
+  1 + floor(nivo univerziteta x (0,3 + 0,4 x slucajno)). Inzenjer je drzavljanin drzave univerziteta, radi
+  40 poteza (10 godina) i onda se brise. U fabrici dobija 10 + 2 x nivo fabrike XP po potezu.
+- Vestine (efekat u fabrici = max x (1 - e^(-zbir nivoa / k)), bez ogranicenja broja inzenjera):
+  racionalizacija (do 40% manje radnih mesta uz isti osnovni profit), produktivnost (do 60% veci profit),
+  razvoj (do 50% jeftiniji XP poen fabrike, i u grupnom ulaganju drzave) i odrzavanje (do 80% manji pad XP-a).
+- Inzenjeri sami biraju fabriku u drzavi u kojoj rade (privlacnost raste sa nivoom i popunjenoscu, opada sa
+  brojem kolega, posebno iste vestine); posle 4 poteza mogu preci u bar 1,5 puta privlacniju fabriku. Kad grad
+  promeni vlasnika, ostaju samo drzavljani novog vlasnika. Iz drzave sa BDP po stanovniku ispod 75% svetskog
+  proseka ili indeksom znanja ispod 50% svetskog proseka inzenjeri mogu otici u bogatiju ili obrazovaniju
+  drzavu (odliv mozgova).
+- Indeks znanja (REQ-SW-261) je faktor rangiranja drzava: svaki univerzitet koji radi donosi 10 + 5 x nivo
+  (okupirani gradovi se ne racunaju), a svaki inzenjer koji radi u drzavi 2 + nivo; konfederacija ima zbir
+  clanica. Pri seljenju se najbolja ponuda u ciljnoj drzavi mnozi sa 0,75 + 0,25 x min(3, indeks / svetski
+  prosek), pa obrazovane drzave privlace inzenjere. Indeks se vidi u vitalnim znacima drzave i na kartici
+  "Obrazovanje" (rang, skala prema svetskom proseku sa zonom odliva, udeo univerziteta i inzenjera, mnozilac
+  privlacnosti), na stranici "Statistika" (pokazatelj "Indeks znanja") i u tabeli "Top 3 drzave po
+  indeksu znanja" na pocetnoj stranici simulacije. Pravila: `shared/education/knowledgeIndexPolicy.js`,
+  racunanje: `backend/src/services/education/knowledgeIndexService.js`.
+- Prikaz: red fabrike ima inicijale inzenjera u boji vestine i zbir efekata, a detalji fabrike efekat svake
+  vestine i snizenu cenu XP poena. Meni "Inzenjeri" (`/simulations/:id/engineers`) ima pokazatelje,
+  raspodelu po vestinama, filtere (drzava, status, vestina, sortiranje) sacuvane u URL-u, tabelu ili kartice
+  i bocni detalj sa doprinosom fabrici, projekcijom nivoa i karijerom. Pregled drzave ima karticu
+  "Obrazovanje" (vestine, univerziteti, odrzavanje, priliv i odliv, upozorenje o odlivu mozgova).
+- Meni "Univerziteti" (`/simulations/:id/universities`, REQ-SW-254) je lista svih univerziteta sveta: zbir
+  (broj, zatvoreni, diplomci po potezu, aktivni diplomci, odrzavanje, najvisi nivo), filteri po drzavi i profilu
+  i tabela sortirana klikom na zaglavlje (filteri u URL-u). Klik na univerzitet otvara njegov grad na kartici
+  "Univerziteti"; kartica "Obrazovanje" drzave vodi na listu filtriranu po drzavi.
+- Obe stranice imaju isti imenik (REQ-SW-258): kompaktna traka pokazatelja, cipovi vestina (inzenjeri) ili
+  profila (univerziteti) sa ikonicom i brojem, jedna alatna traka (pretraga, drzava, status, sortiranje,
+  broj prikazanih, "Tabela/Kartice") i tabela pune sirine. Tabela je podrazumevan (dominantan) prikaz na
+  obe stranice; `?view=cards` prikazuje kartice (univerziteti: profil, nivo sa napretkom, diplomci, odrzavanje,
+  oznaka "Zatvoren"). Izuzetak je vojni market, gde ostaju kartice naoruzanja.
+- Korak obrazovanja ide u sledecem potezu posle obracuna prihoda i ekonomije. Pravila su u `shared/education/`,
+  potez u `backend/src/services/educationTurn/`, API i citanje u `backend/src/services/education/`, a tabele su
+  `simulation_universities`, `simulation_engineers` i `simulation_education_turns`.
+- API: `POST /api/simulations/:id/cities/:cityId/universities` (`{ name, profile }`),
+  `POST .../universities/:universityId/invest` (`{ points }`), `PATCH .../universities/:universityId`
+  (`{ name?, profile?, skillWeights? }`; `skillWeights` = `{ rationalization, productivity, development,
+  maintenance }` sa celim brojevima 0-10), `GET /api/simulations/:id/universities`, `GET /api/simulations/:id/engineers`,
+  `GET /api/simulations/:id/engineers/:engineerId`.
+
+## Vlada drzave: premijer, ministri i perkovi (REQ-SW-308..311)
+- Svaka drzava (osim UN entiteta) na stranici drzave ima karticu **Vlada**: premijer i sedam ministarstava
+  (Odbrana, Obrazovanje, Industrija, Infrastruktura, Spoljni poslovi, Finansije, Unutrasnji poslovi).
+- Kartica prikazuje simbolicnu semu vlade: premijer na vrhu, ispod sedam ministarstava sa imenom ministra (ili
+  "Prazno") i oznakom "Upravlja" kada ministar sam upravlja. Klik na funkciju otvara bocni panel: ko je ministar,
+  sta daje drzavi, dugmad **Imenuj / Promeni / Razresi** (spisak kandidata sa pretragom; za svakog perk sa nivoom i
+  konkretan bonus koji bi dao na toj funkciji) i, za
+  industriju, infrastrukturu i obrazovanje, karticu "Upravljanje". Premijerov panel prikazuje i sve bonuse vlade.
+- Na funkciju se imenuje inzenjer koji **radi u toj drzavi**. Ministar napusta fabriku i trziste rada, ne seli se
+  i ne skuplja fabricko iskustvo; plate nema. Razresenje ga vraca na trziste, penzija oslobadja funkciju.
+- Svaki inzenjer ima jedan perk zauvek (19 perkova po ministarstvima), nivo 1-10. Prelaz L -> L+1 trazi 20*L perk XP;
+  po potezu: ministar u ministarstvu svog perka +10, premijer +8, ministar u drugom ministarstvu +4, rad u fabrici +1.
+- Snaga perka je `1 - e^(-L/4)`. Ministar bez perka svog ministarstva daje 1/3 osnovnog perka ministarstva.
+  Premijer mnozi doprinos svih ministara sa `1 + 0.25*snaga` i daje svoj perk na pola snage (isti perk se ne sabira).
+  Prvi potez na funkciji daje 50% bonusa.
+- Bonusi deluju na odrzavanje vojske, mobilizaciju, cenu nabavke, porez gradova, profit/propadanje/cenu XP fabrika,
+  infrastrukturu, univerzitete, pocetni nivo diplomaca, iseljavanje inzenjera i stanovnistva, privlacnost gradova,
+  UN porez, reparacije i danak, prodaju oruzja i kamatu kredita. **Integrator**: svakog poteza do 1% stanovnika drugih
+  nacionalnosti u zvanicnim gradovima drzave prelazi u nacionalnost drzave. **Red i mir**: prag ustanka protiv drzave
+  raste sa 80% do 92%, iseljavanje iz okupiranih gradova pada sa 2% do 1% po potezu.
+- Stranica Inzenjeri prikazuje perk, filtrira po perku ili ministarstvu, sortira po nivou perka i ima status "U vladi".
+- Pri pokretanju backenda postojeci inzenjeri automatski dobijaju perk (nivo 1 + floor(nivo/4)) i nastaje tabela
+  `simulation_government_posts`.
+- Kod: `shared/government/`, `backend/src/services/government/`, `backend/src/services/educationTurn/turnGovernment.js`,
+  `backend/src/repositories/simulationGovernment*.js`, `frontend/src/components/government/`.
+- API: `GET /api/simulations/:id/states/:stateId/government`, `POST .../government/appoint` (`{ post, engineerId }`),
+  `POST .../government/dismiss` (`{ post }`); `post` je `premier` ili kljuc ministarstva.
+
+### Mandati ministara: industrija, infrastruktura, obrazovanje (REQ-SW-312..314)
+- Na kartici Vlada klik na **Industriju**, **Infrastrukturu** ili **Obrazovanje** otvara panel sa karticom
+  "Upravljanje": prekidac (npr. "Ministar sam ulaze u fabrike") i cetiri kartice: **Pregled** (stil, koliko % kase sme
+  da potrosi, sta radi i sta ne radi, sta bi uradio sledeceg poteza), **Ciljevi** (ciljevi po prioritetu sa strelicama,
+  prag klizacem, "+ dodaj" za iskljucene), **Novac** (rezerva u kasi i ogranicenja po ulaganju) i **Gradovi**
+  (okupirani / rizik pobune, pretraga, za svaki grad Normalno / Prvo ovde / Nikad). Traka na dnu pokazuje sledeci potez,
+  a izmene se cuvaju dugmetom **Sacuvaj**. Kada je mandat ukljucen (bez ministra radi vrsilac duznosti), ministar svakog
+  poteza, **cim svi prilivi tog poteza (teritorija, porez, profit fabrika) stignu u kase**, a pre pada XP-a i odrzavanja
+  univerziteta, sam ulaze **samo iz kase svog ministarstva** (dakle i novac koji je tek stigao, do dozvoljenog %;
+  kartica "Novac" pokazuje stanje sada, procenu priliva i koliko sme ovog poteza),
+  istim putem placanja kao rucno ulaganje. Perk ministra ne menja nacin rada. Redosled u potezu: industrija,
+  infrastruktura, obrazovanje.
+- **Industrija**: stilovi Uravnotezen, Cuvar, Zaposljavac, Profiter; ciljevi Cuvanje nivoa, Zaposljavanje, Najbolji
+  povrat, Zavrsavanje nivoa, Fabrike sa inzenjerima i Nova fabrika (podrazumevano iskljucen, najvise jedna po potezu).
+  Cuvanje nivoa ulaze toliko da fabrika posle poteza uopste nije u fazi "Pada nivo", ne samo da ne padne nivo.
+- **Infrastruktura**: stilovi Uravnotezen, Cuvar, Graditelj; ciljevi Cuvanje infrastrukture (nadoknadi pad od 2%),
+  Podizanje zaostalih (do cilja, podrazumevano 50) i Vise rodjenih (gde evro najvise povecava privlacnost za rodjene,
+  do zadatog nivoa); najvise po gradu u potezu.
+- **Obrazovanje**: stilovi Uravnotezen, Cuvar, Razvoj; ciljevi Cuvanje nivoa, Zavrsavanje nivoa, Vise diplomaca i Novi
+  univerzitet (podrazumevano iskljucen, najvise jedan po potezu, u najvecem gradu bez univerziteta). Ministar uvek
+  ostavlja u kasi novac za odrzavanje univerziteta u tom potezu; zatvoreni univerziteti (okupirani gradovi) se preskacu.
+- Pregled za sledeci potez racuna se uzivo istim planerom kao potez (`shared/government/ministryDirectiveRegistry.js`)
+  dok menjas podesavanja; linija "Prosli potez" (i oznaka u detalju fabrike za industriju) pokazuju sta je ministar uradio.
+- Ovi mandati su od paketa A opcije `industry.invest`, `infrastructure.build` i `education.invest` (vidi "Mandati v2").
+- API: `GET` i `POST /api/simulations/:id/states/:stateId/government/directives/:ministry` (`{ directive }`),
+  `ministry` je `industry`, `infrastructure` ili `education`.
+
+### Mandati v2: opcije funkcija, dozvola premijeru, v.d. i odluke na cekanju (REQ-044, REQ-SW-373..380)
+- Svaka funkcija (premijer, sedam ministara i `general:<armyId>`) ima mandat sastavljen od **opcija**; svaka se
+  posebno ukljucuje i podesava. Klik na bilo koju funkciju na kartici Vlada otvara panel sa karticom "Upravljanje":
+  opcije kao kartice (prekidac, "sta radi", prosli potez, "Podesi" za opcije ulaganja), prekidac **Premijer smije
+  mijenjati** (samo kod ministara) i **Istorija izmjena** (ko: GM, igrac ili premijer; potez; sta je promijenjeno).
+- Opcije sada: `premier.tuneMinisters` (premijer smije mijenjati mandate ministara kojima je to dozvoljeno),
+  `industry.invest`, `infrastructure.build`, `education.invest`. Ostale funkcije opcije dobijaju sa paketima B-I.
+- GM (u multiplayeru vlasnik drzave) uvijek moze sve. Premijer mijenja opcije nekog ministra samo dok su ukljuceni
+  i njegova opcija `premier.tuneMinisters` i zastavica te funkcije; samu automatiku premijera donosi paket B.
+- **Vrsilac duznosti:** ukljucena opcija radi i kada funkcija nema nosioca, bez perka; izvjestaj tada nosi oznaku v.d.
+- **Odluke koje cekaju potvrdu:** opcije koje to traze (npr. objava rata u paketu F) prave zapis koji se pojavljuje u
+  traci na vrhu kartice Vlada (Potvrdi / Odbij). Zapis vidljiv u potezu T istice u obracunu poteza T + 1.
+- Pri prvom pokretanju backenda stare tabele `simulation_ministry_directives` i `simulation_ministry_reports` se
+  prepisu u `simulation_mandates` i `simulation_mandate_reports` i obrisu; nista se ne radi rucno.
+- API: `GET .../states/:stateId/government/mandates/:post`, `POST .../mandates/:post/options/:optionKey`
+  (`{ enabled?, params? }`), `POST .../mandates/:post/settings` (`{ premierMayTune }`),
+  `GET .../government/pending-decisions`, `POST .../pending-decisions/:decisionId/confirm|reject`.
+
+## Ljudstvo, tipovi jedinica, formacijska tablica i puske (REQ-037, REQ-SW-317..325)
+- Svaka jedinica van Rezerve ima **tip** (pjesadijska, motorizovana, mehanizovana, oklopna, artiljerijska, PVO,
+  vazduhoplovna, helikopterska, specijalna) i **50-1.500 ljudi** (podrazumijevano po tipu, npr. pjesadijska 600,
+  oklopna 450). Holding prikazuje zbir ljudi i izveden tip (vise od 50% ljudi jednog tipa, inace "Mjesovita").
+  Grupa "Rezerva" nema ljude ni ogranicenje.
+- **Formacijska tablica** (`shared/weapons/unitFormationPolicy.js`) daje maksimum po kategoriji na 100 ljudi
+  (`floor(ljudi / 100 x tablica)`). Premjestanje, prebacivanje izmedju vojski, kupovina od drzave i podjela
+  jedinice odbijaju visak (HTTP 409). Isporuke ugovora i pretvaranje holdinga u jedinicu salju visak u Rezervu.
+  Smanjenje ljudi ili pogibija salje visak u Rezervu uz uobicajen prelaz.
+- **Vojnici iz stanovnistva:** dodavanje ljudi odmah uzima stanovnike iz neokupiranih gradova drzave srazmjerno
+  velicini (konfederacija iz clanica, UN iz drzava clanica, drzava bez gradova iz dijaspore). Demobilizacija ih
+  vraca kao nezaposlene. Brisanje jedinice ili vojske demobilise ljude. Tabela drzava ima kolonu "U vojsci".
+- **Plate:** 2 EUR po vojniku po potezu (rezervni sastav 20%), rashod "Plate vojnika" iz vojne kase.
+- **Puske** (`small_arms`) su sedma kategorija naoruzanja: jeftine, slabe po komadu (ATK 0.3-1.5, DEF 0.2-1.0,
+  HELTH 0.5-2.0, dvije decimale), u kopnenom fondu borbe i mogu zauzimati teritoriju. Market bot ih nudi, a
+  kompanije ih proizvode kada manjak u formacijskim tablicama vojski pokaze nestasicu.
+- **Gubici u ljudima:** svaki izgubljen komad ubija posadu (puska 1, tenk 3, oklopno vozilo 2, artiljerija 2,
+  PVO 2, helikopter 2, avion 1).
+- **Popuna:** pregled jedinice ima trake "ima / maksimum / nedostaje" po kategoriji i dugme **Popuni iz Rezerve**
+  (holding popunjava sve jedinice ispod). Prekidac "Automatska popuna" u editoru jedinice radi isto svakog poteza.
+- Editor grupe ima tip jedinice, broj ljudi i automatsku popunu. Pretvaranje jedinice u holding trazi tip i ljude
+  za svaku novu jedinicu (zbir mora biti isti kao kod izvorne jedinice).
+- **Prelaz postojecih baza:** pri pokretanju backenda jednokratna migracija `army-personnel-v1` pravi backup
+  `backend/data/backups/armiskop-before-army-personnel-v1-*.sqlite`, zatvara aktivne bitke (razlog `army_reform`,
+  zauzeta teritorija ostaje), svo naoruzanje prebacuje u Rezervu i brise ostale grupe.
+- API: `POST /api/simulations/:id/armies/:armyId/groups` i `PATCH .../groups/:groupId` primaju
+  `{ unitType?, personnel?, autoRefill? }`; `POST .../groups/:groupId/convert` prima iste podatke po novoj
+  jedinici; `POST .../groups/:groupId/refill` popunjava cvor iz Rezerve.
+
+## Vojnik je covjek sa puskom (REQ-037, REQ-SW-345)
+- Broj vojnika jedinice je `min(ljudi, puske)`. Puske se ogranicavaju brojem ljudi, a tenkovi, oklopna vozila,
+  artiljerija, PVO, helikopteri i avioni brojem vojnika: jedinica bez pusaka nema mjesta ni za sta drugo.
+- Cim broj vojnika padne (puske premjestene, prodate, povucene, izgubljene u bici, manje ljudi, razoruzanje),
+  visak ostalog naoruzanja odmah ide u Rezervu; na kraju poteza se provjeravaju sve jedinice. Popuna iz Rezerve
+  prvo dopunjava puske.
+- Stranica drzave, tabela drzava i tabela vojski prikazuju samo **Vojnika** (bez kolone Puske). Unutar vojske
+  ostaju ljudi, puske i koliko pusaka fali.
+- Pretvaranje jedinice u holding (REQ-SW-342): naoruzanje se dijeli do tablice novih jedinica (puske prve,
+  najjace prvo); ono sto ne stane ide u Rezervu (kolona "U Rezervu"), a modal prije slanja javlja koja jedinica
+  prelazi tablicu. Dugmad "Ravnomerno rasporedi" i "Rasporedi po tablici".
+
+## Sabloni imenovanja jedinica (REQ-038, REQ-SW-326..330)
+- Naziv formacije zavisi od broja nivoa ispod nje (najduza grana): jedinica je **bataljon**, holding sa jednim
+  nivoom ispod **brigada**, sa dva **divizija**, sa tri **armija**. Holding se uvijek racuna kao bar jedan nivo,
+  pa nova prazna holding grupa dobija naziv brigade. Ispod vojske su najvise **4 nivoa**: promjena koja pravi
+  peti nivo vraca HTTP 409 sa kodom `army_depth_exceeded`. Grupa "Rezerva" je izuzeta.
+- Broj podjedinice je broj nadredjene sa dopisanim rednim brojem (1. brigada -> 11., 12. bataljon;
+  1. divizija -> 11. brigada -> 111. bataljon). Formacije na vrhu vojske imaju poseban brojac po nivou. Zauzet broj
+  na istom nivou ili zauzet redni broj brata daje sledeci slobodan.
+- Tip ulazi u naziv ("11. oklopni bataljon", "1. oklopna brigada", "12. bataljon PVO", "1. mjesovita divizija").
+  Tip holdinga je tip sa vise od 50% ljudi podstabla.
+- Posle svake promjene strukture (pravljenje, izmjena, premjestanje, brisanje, pretvaranje, prebacivanje u drugu
+  vojsku) automatski nazivi se preracunavaju navise i nanize. Rucno izmijenjen naziv se ne dira; editor prikazuje
+  "Sablon: ..." i dugme **Vrati na sablon**. Grupe postojece pri uvodjenju paketa ostaju sa rucnim nazivima.
+- Nove jedinice pri pretvaranju u holding bez upisanog naziva dobijaju naziv po sablonu.
+- API: `POST/PATCH /api/simulations/:id/armies/:armyId/groups[/:groupId]` primaju `nameIsAuto` (true = naziv po
+  sablonu, naziv moze biti prazan); struktura vojske za svaku grupu vraca `nameIsAuto`, `templateName`,
+  `nameLevel`, `nameDepth` i `canAddChild`.
+
+## Promjena imena vojske (REQ-013, REQ-SW-460)
+
+Na stranici vojske klikni olovku ✎ pored naslova, upiši novo ime i potvrdi sa **Sacuvaj** ili Enter (Escape odustaje). Ime je obavezno, ima najviše 60 znakova i mora biti jedinstveno među vojskama simulacije. API: `PATCH /api/simulations/:simulationId/armies/:armyId/name` sa `{ "name": "..." }`.
+
+## Jedinice na mapi i kretanje (REQ-041, REQ-SW-346..352)
+- Svaka jedinica ima celiju na mapi; holding je teziste svojih jedinica. Rezerva je u glavnom gradu i nije na mapi.
+  Nove jedinice (i one izasle iz Rezerve) nastaju u **baznom gradu** vojske (izbor u zaglavlju vojske,
+  podrazumijevano glavni grad). U rezervni sastav ulazi samo jedinica u gradu i tamo stoji.
+- Na mapi: klik na oznaku bira jedinicu/formaciju, **Shift + prevlacenje** bira okvirom, **desni klik** daje
+  "Kreni ovdje", "Napadni" i "Pridruzi se bici". Panel izabrane jedinice ima dugmad naredjenja (Kreni, Napadni,
+  Drzi poziciju, Pridruzi se bici, Povlacenje, Garnizon, Patrola; avijacija "Premjesti u bazu" i "Ukljuci u bitku") i
+  pokazuje za koliko poteza stize; putanja se crta sa brojem poteza dolaska.
+- Naredjenje formaciji dobijaju sve njene jedinice i idu brzinom najsporije, cuvajuci raspored; posebno
+  naredjenje izdvaja jedinicu. Brzine (celija/potez): pjesadija 6, motorizovana 12, mehanizovana i oklopna 10,
+  artiljerija, PVO i specijalna 8.
+- U miru vojska smije samo po svojoj teritoriji, u ratu i po neprijateljskoj i saveznickoj (ista strana rata).
+- Obracun poteza posle rundi bitaka: 12 koraka kretanja; posle svakog koraka **zona kontrole** (celije
+  neprijatelja oko jedinice, bez gradova i bez neprijateljskih jedinica, postaju okupirane), na kraju
+  **dzepovi** (odsjeceni dio bez jedinica i gradova pada neprijatelju sa najduzom granicom). Pad gradova i
+  bitke iz susreta opisani su u sledecem odjeljku (paket O).
+- Stranica vojske: "Lokacija" (najblizi grad) i "Prikazi na mapi" (`/simulations/:id/map?unit=<id>`).
+- API: `POST/DELETE /api/simulations/:id/armies/:armyId/groups/:groupId/order`,
+  `PATCH /api/simulations/:id/armies/:armyId/base-city`; mapa vraca `units`.
+
+## Bitke susreta i vazduhoplovne baze (REQ-042, REQ-SW-353..360)
+- **Nastanak:** posle svakog koraka kretanja, kada su kopnene jedinice dvije drzave u ratu (bez primirja) na
+  30 km ili manje (3 celije), nastaje bitka. Centar je celija izmedju najblizeg para, radijus 30 km; ucesnici su
+  sve jedinice strana tog rata u radijusu i staju. Branilac je strana koja drzi celiju centra. Jedinica koja
+  kasnije udje u radijus (i sa naredjenjem "Pridruzi se bici") se pridruzuje. Ime je "Bitka kod <najblizi grad>",
+  uz rimski broj kada se ponavlja ("Bitka kod Lipice II"); mijenja se dugmetom "Promijeni ime" u detalju bitke.
+- **Obracun:** jedna runda po potezu postojecim pravilima (predlog i odobravanje ostaju); bitka nastala u potezu N
+  ima prvu rundu u potezu N+1. Bitka ne mijenja teritoriju. Jedinica sa naredjenjem "Garnizon" u radijusu grada
+  ima +20% DEF.
+- **Kraj:** napadac gubi kada padne na 40% referentne snage (zbir borbenih poena pri ulasku, plus pojacanja),
+  branilac na 25%; ako padnu oba praga, gubi strana sa manjim odnosom. Bitka se zavrsava i kada jedna strana
+  povuce sve jedinice. Rucni zavrsetak sa prenosom teritorije ne postoji za bitke susreta.
+- **Prinudno povlacenje:** porazene jedinice idu na najblizu svoju ili saveznicku celiju bar 50 km od centra,
+  samo preko te teritorije; naredjenje se ne moze promijeniti dok ne stignu, a u povlacenju ne zauzimaju i ne
+  ulaze u bitke. Opkoljena jedinica se probija do najblize svoje teritorije i gubi 30% ljudi i naoruzanja;
+  drzava bez teritorije gubi jedinicu.
+- **Grad pada** kada je neprijateljska jedinica u radijusu 10 km, a u istom radijusu nema branilaca.
+- **Vazduhoplovne baze:** svaki grad je baza; dugme "Gradi vazduhoplovnu bazu" na mapi gradi bazu na svojoj
+  celiji van grada za 120.000 EUR iz vojne kase, odrzavanje 3.000 EUR po potezu. Domet grada i baze je 150 km
+  (crta se na nivou Detalj i oko baze izabrane avijacije). Baza na okupiranoj celiji prelazi okupatoru.
+  Avijacija ne ulazi sama u bitke: "Ukljuci u bitku" je ukljucuje odmah ako je bitka u dometu njene baze;
+  "Premjesti u bazu" prima grad ili vazduhoplovnu bazu.
+- **Pravila po simulaciji:** panel "Pravila bitaka" na stranici Ratovi i bitke (izmjena van multiplayera):
+  rastojanje susreta, radijusi bitke, grada i baze, pragovi poraza, dubina povlacenja, gubici proboja, bonus
+  garnizona.
+- **Prelaz:** pri prvom pokretanju servera migracija `contact-battles-v1` (uz backup u `backend/data/backups/`)
+  zatvara aktivne bitke starog modela razlogom "Prelaz na bitke susreta jedinica" i zadrzava teritoriju fronta.
+
+## Diplomatija (REQ-043, REQ-SW-361..372)
+- **Odnosi:** svaki par drzava ima odnos od -100 do +100 (start 0, susjedi -10 jednom kada simulacija ima mapu).
+  Svaki potez odnos opada 5% ka nuli. Dogadjaji: grant +5..+15 (prema udjelu u budzetu primaoca), otplacen kredit
+  +5, kredit u kasnjenju -20 (jednom po kreditu; kasnjenje = budzet duznika manji od rate), isti glas u UN +2,
+  sankcija UN -15 (svaki koji je glasao za), objava rata -60, mir +20, odbijen ultimatum -25, prihvacen -10,
+  okupiran grad -2 po potezu, odbijen poziv saveznika -40. Nivoi: neprijateljski, hladni, neutralni, dobri, savez.
+- **Reputacija:** 0..100 po drzavi (start 70). Krsenje pakta ili saveza -25 (i -5 odnosa sa svima), odbijen poziv
+  saveznika -15, ispunjen ugovor sa firmom +2. Niska reputacija povecava rizik kupca za firme (do +20%).
+- **Sporazumi:** pakt o nenapadanju (8..40 poteza, blokira objavu rata, +1/potez), pravo prolaza (4..40, smjer
+  obostrano ili jednostrano; jedinice prolaze kroz tudju teritoriju u miru), savez (bez roka, +2/potez, raskid uz
+  najavu od 2 poteza), trgovinski (8..40, 5% popusta pri prodaji naoruzanja izmedju drzava, +1/potez). Ponuda vazi
+  2 poteza. Objava rata drzavi sa kojom postoji pakt ili savez krsi sporazum; prolaz i trgovina se ponistavaju.
+- **Ultimatum:** zahtjev (granicne celije 1..40, grad koji nije prijestonica, novac, izlazak iz saveza) uz rok 1..2
+  poteza. Prihvatanje izvrsava zahtjev odmah; odbijanje ili istek daje povod za rat (vidi se u pregledu i hronici).
+- **Poziv saveznika:** kada se objavi rat drzavi koja ima saveznike, svaki saveznik dobija poziv sa rokom od 1
+  poteza. Prihvatanje ga uvodi u rat na strani napadnutog; odbijanje ili istek: odnos -40, reputacija -15.
+- **Ekrani:** stranica "Odnosi i sporazumi" (`/simulations/:id/diplomacy`): matrica odnosa, sporazumi, ponude,
+  povodi za rat, dogadjaji, forme za ponudu i ultimatum. Kartica "Odnosi" na stranici drzave: najbolji i najgori
+  odnosi, sporazumi, ponude, istorija.
+- **Ko odlucuje:** ponude salje i odgovara GM. U multiplayer simulacijama sve POST rute diplomatije su odbijene
+  (samo pregled); automatski dogadjaji i diplomatski korak poteza rade normalno. Ministar spoljnih poslova
+  preuzima ovo kada se uvede u vladu.
+- **Potez:** posle kretanja i teritorijalnih poraza: pocetni odnosi susjeda, istek sporazuma i najavljenih
+  raskida, istek ponuda (ultimatum = odbijen, poziv = odbijen), opadanje odnosa, bonusi sporazuma, kazna okupacije.
+- **API:** `GET /api/simulations/:id/diplomacy`, `GET .../diplomacy/states/:stateId`,
+  `POST .../diplomacy/offers` (`{ kind, senderStateId, receiverStateId, terms }`, kind = `non_aggression`,
+  `passage`, `alliance`, `trade`, `ultimatum`), `POST .../diplomacy/offers/:offerId/accept|reject|withdraw`,
+  `POST .../diplomacy/treaties/:treatyId/cancel` (najava raskida saveza).
+- **Hronika:** potpisani i raskinuti sporazumi, ultimatumi (poslat, prihvacen, odbijen), pozivi saveznika i krsenja
+  sporazuma ulaze u kategoriju politike.
+
+## Budzeti vojski i plate (REQ-045, REQ-SW-381..388)
+- **Model:** kasa Vojska drzave ostaje ukupan vojni novac i dijeli se na budzete vojski i nerasporedjeni dio
+  ministarstva odbrane (nerasporedjeno = kasa Vojska - zbir budzeta vojski). Budzet vojske moze otici u minus.
+  UN vojske nemaju budzete i trose iz UN trezora.
+- **Priliv:** svaka vojska ima procenat priliva (cijeli broj 0-100, zbir najvise 100); dio priliva koji stigne u
+  kasu Vojska odmah se dijeli vojskama, a ostatak ostaje nerasporedjen. Nova vojska dobija 0%.
+- **Placanje:** iz budzeta vojske idu plate njenih vojnika (2 EUR aktivan, 20% rezervni sastav), odrzavanje
+  njenog naoruzanja, rate i uplate ugovora te vojske, kupovina naoruzanja u tu vojsku i modernizacija. Plate i
+  odrzavanje se placaju i u minus; rata ceka ako budzet vojske ne pokriva ratu. Vazduhoplovne baze i ugovori bez
+  vojske placaju se iz nerasporedjenog dijela. Prenos iz kase Vojska u drugu kasu smije uzeti samo pozitivan
+  nerasporedjeni dio.
+- **Kupovina posle obaveza:** kupovina od druge drzave, modernizacija, uplata pri potpisu (i avans tendera) i
+  ranija uplata rata odbijaju se ako budzet vojske ne pokriva iznos plus obaveze vojske sledeceg obracuna
+  (plate, odrzavanje, rate do sledeceg poteza).
+- **Brisanje i prelaz:** brisanje vojske brise njen budzet i procenat (novac ostaje nerasporedjen). Pri prvom
+  pokretanju servera sa novim tabelama postojece vojske drzava dobijaju jednake procente, a postojeci novac
+  kase Vojska ostaje nerasporedjen; GM ga rasporedjuje prenosom.
+- **Ekrani:** stranica drzave, kartica Vojska, sekcija "Budzeti vojski": sazetak (kasa Vojska, nerasporedjeno,
+  obaveze, vojske u minusu), kartica po vojsci (stanje, pokrivenost u potezima, plate/odrzavanje/rate po potezu,
+  raspolozivo za kupovinu, potroseno proslog poteza, klizac procenta), traka raspodjele, "Jednako svima", cuvanje
+  procenata i prenos. Karta Vojska u Ekonomija -> Budzeti ima vezu "Budzeti vojski". Komandna traka vojske prikazuje "Budzet vojske"; forme kupovine i modernizacije prikazuju budzet
+  vojske posle obaveza.
+- **Ko odlucuje:** GM (u multiplayeru vlasnik drzave); kasnije ministar odbrane (paket H).
+
+## General - AI upravljanje vojskom (REQ-046, REQ-SW-389..402)
+- **Gdje:** stranica vojske, kartica **General** (`?view=general`). Svaka vojska (osim UN) ima generala; to je
+  mandat sa funkcijom `general:<armyId>` i 8 opcija sa prekidacem i parametrima: kretanje i borba, popuna iz
+  Rezerve, kupovina, reorganizacija, regrutacija, modernizacija, rezervni sastav i povlacenje naoruzanja.
+- **Ciljevi po prioritetu:** odbrana cijele drzave (podrazumijevano, 20% snaga u rezervi), odbrana granice ili
+  zone (grad + poluprecnik), napad na drzavu (do zadatog % njene teritorije), zauzimanje gradova, pomoc savezniku
+  (najvise zadati % snaga), strateska rezerva i oslobadjanje okupiranog. Strelicama se mijenja prioritet.
+- **Sektori:** iz ciljeva general racuna sektore fronta (celije uz neprijatelja ili metu, grupisane na 50 km) i
+  snagu protivnika u 100 km; slobodne jedinice salje na sektore po prioritetu, pojacava bitke, salje avijaciju,
+  povlaci jedinice pred slomom i drzi rezervu kod baze.
+- **Kada radi:** posle obracuna poteza (posle sjednice kompanija); naredjenja izvrsava sledeci potez. Dira samo
+  jedinice bez naredjenja ili sa svojim naredjenjem; rucna i prinudna naredjenja nikad. Trosi iz budzeta vojske
+  posle obaveza; kupljeno naoruzanje stize u Rezervu. Svaka opcija pise izvjestaj (radnje, preskoceno, potroseno).
+- **Ekran:** opcije sa "sta bih uradio sledeceg poteza", prosli potez i parametri; ciljevi (dodaj, izmijeni,
+  obrisi, prioritet); sektori; zahtjev za budzet po potezu (obavezno: plate, odrzavanje, rate; popuna: manjak
+  formacijske tablice; rast: snaga za ciljeve napada). Zahtjev se samo prikazuje (ministar odbrane - paket H).
+- **Mapa:** putanja naredjenja generala je narandzasta, gusce isprekidana i sa oznakom "AI"; NATO oznaka
+  jedinice dobija AI stanje, a panel jedinice "Naredjenje generala (AI)".
+- **API:** `GET /api/simulations/:id/armies/:armyId/general`, `POST .../general/goals` `{kind, params}`,
+  `POST .../general/goals/:goalId` `{params}`, `POST .../general/goals/:goalId/move` `{direction: up|down}`,
+  `DELETE .../general/goals/:goalId`; opcije: `POST .../states/:stateId/government/mandates/general:<armyId>/options/:optionKey`
+  `{enabled, params}`.
+
+## Ministar odbrane (REQ-047, REQ-SW-403..409)
+
+Ministar odbrane je AI funkcija drzave (post `defense` u mandatnom okviru). GM je ukljucuje u panelu **Ministarstvo odbrane → Upravljanje**, opciju po opciju. Svaka opcija ima prekidac, dugme **Podesi** sa parametrima, pregled onoga sto bi ministar uradio u sledecem potezu i liniju poslednjeg izvjestaja. API je postojeca mandatna ruta (`GET/POST /api/simulations/:id/states/:stateId/mandates/defense...`), a odgovor sada nosi i `preview` po opciji.
+
+Ministar radi posle COMMIT-a poteza, posle sjednice kompanija i prije generala. Opcije se izvrsavaju ovim redom:
+
+- **`defense.createArmy`**: ako drzava nema vojsku ili ima front koji nijedna vojska ne pokriva, pravi novu vojsku (najvise `maxArmies`). Ime je `Vojska <drzava>`, a ako je to ime zauzeto, `<N>. vojska <drzava>`. Nova vojska dobija bazni grad i 0 jedinica.
+- **`defense.generals`**: ukljucuje sve opcije generala na vojskama na kojima GM nikad nije dirao opcije generala. Ciljeve vojski postavlja iz ratova: svakog neprijatelja dobija vojska cija je baza najbliza neprijateljevom gradu. Branilac dobija `defend_border`, a agresor `attack_state` (do `maxTerritoryPercent`). Ako ima okupiranih gradova, dodaje `liberate`, a na kraju i `defend_state`. Ciljevi koje postavi ministar imaju `set_by = minister`, a na kartici General prikazana je oznaka „ministar odbrane”. Cim GM doda, izmijeni, pomjeri ili obrise cilj, ciljevi te vojske prelaze na GM-a i ministar ih vise ne dira.
+- **`defense.airBases`**: gradi vazduhoplovne baze (najvise `maxPerTurn` po potezu) na sopstvenoj celiji koja nije grad, najmanje 30 km od neprijateljskih celija, i to tamo gdje pokrivaju najvise nepokrivenih granicnih celija (najmanje `minUncoveredCells`). Sa `onlyAtWar` gradi samo za vrijeme rata.
+- **`defense.armyBudgets`**: dijeli vojnu kasu na vojske prema zahtjevima generala. Radi svakih `cycleTurns` poteza, a odmah (rebalans) kada se promijene ratovi ili vojske ili kada neka vojska ne pokriva obaveze. Redosljed raspodjele: obavezno, zatim popuna vojski u ratu, zatim popuna ostalih, pa rast po tezini (rat ×`warWeight`, napadni cilj ×`attackWeight`). Nerasporedjeni dio je najmanje `unassignedPercent` %, a veci dok se gradi baza. Sa `transferSurplus` visak iz nerasporedjenog dijela odmah se prenosi vojskama. Novac se nikad ne uzima vojskama.
+
+Izvjestaj ministra (radnje i preskoceno) cuva se kao i ostali mandatni izvjestaji. Kada funkcija nema nosioca, ministar radi kao v.d.
+
+Kada premijer u istom potezu primijeni novi budzet vlade, `defense.armyBudgets` odmah radi rebalans („rebalans: novi budzet vlade”).
+
+## Premijer, godisnji budzet, rat i mir iz vlade (REQ-048, REQ-049, REQ-SW-410..423)
+
+Premijer je AI funkcija drzave (post `premier`). GM ga ukljucuje u panelu **Vlada → Premijer → Upravljanje**, opciju po opciju, kao i ministra odbrane: prekidac, **Podesi**, pregled sledeceg poteza i poslednji izvjestaj. Kada funkcija nema nosioca, premijer radi kao v.d.
+
+Premijer radi posle COMMIT-a poteza u dvije faze. Prva faza je prije ministra odbrane:
+
+- **`premier.appoint`**: popunjava prazna ministarstva najboljim inzenjerom drzave (ocjena = snaga doprinosa na funkciji). Ministra mijenja samo kada je kandidat bar `minGainPercent` % bolji, a ministar je na funkciji bar `minTurnsInPost` poteza. Premijera bira GM.
+- **`premier.strategy`**: profil drzave (Uravnotezen, Militaristicki, Ekonomski, Razvojni) prelazi u Militaristicki kada je drzava u ratu ili joj je grad okupiran. Na profil koji je izabrao GM vraca se posle `calmTurns` mirnih poteza, ako nijedan susjed nema odnos ispod `relationFloor`.
+- **`premier.budget`**: svakih `cycleTurns` poteza (i vanredno uz `rebalanceOnEvents`: promjena neprijatelja, gubitak glavnog grada, UN mjere, krediti/reparacije/danak, novi premijer, kasa koja ne pokriva obaveze) skuplja predloge kasa i postavlja procente priliva.
+  - Za svaku kasu predlog ima tri dijela: obavezno (obaveze ciklusa umanjene za stanje kase), zeljeno (planeri ministara i zahtjevi vojski, najmanje tekuce obaveze, najvise 3× priliv) i obrazlozenje.
+  - Obavezno se pokriva prvo, a ostatak se dijeli po zeljenom × tezini profila.
+- **`premier.tuneMinisters`**: kod ministara kojima je GM dozvolio („Premijer smije mijenjati”) ukljucuje opcije i podesava stil ulaganja i parametre ministra odbrane prema profilu.
+
+Druga faza je posle generala:
+
+- **`premier.war`**: racuna ratnu napetost prema svakoj mogucoj meti, odnosno susjedu drzave ili njenog saveznika koji nije u ratu sa njom. Napetost se racuna iz odnosa, povoda, nadmoci uz granicu, profila, pakta, UN mjera i stanja kase Vojska.
+  - Iznad praga `minTension` predlaze rat sa sansom ((T − prag)/(100 − prag))² × `chancePercent` %. Bacanje je ponovljivo po potezu i paru drzava.
+  - Predlog je odluka na traci **Odluke koje cekaju potvrdu**. Potvrda odmah pravi rat (drzava je strana A).
+- **`premier.peace`**: kada drzava gubi teritoriju `losingTurns` poteza zaredom, izgubi vise od `lostTerritoryPercent` % od pocetka rata ili je kasa Vojska u minusu, nudi najjacem protivniku prekid vatre „status quo” na `ceasefireTurns` poteza (× 3 mjeseca).
+  - Ponuda je odluka drzave protivnika. Ako protivnik ima `premier.peace` sa `answerOffers`, njegov premijer odgovara u istom potezu: prihvata ako ne dobija teritoriju ili i sam gubi. Inace odgovara GM, a u multiplayeru vlasnik drzave.
+  - Rat sa vazecim prekidom vatre ne daje neprijatelje za kretanje, generale i ministra odbrane.
+
+Na kartici **Ekonomija → Budzeti** postoji blok **Budzet vlade**: izbor profila (GM), poslednji ciklus sa tabelom predloga (obavezno, zeljeno, tezina, bilo/novo, obrazlozenje) i dugme **Pregazi (zakljucaj procente)** / **Ukini pregazenje**. Rucna izmjena procenata dok je `premier.budget` ukljucen zakljucava budzet do sledeceg redovnog ciklusa; vanredni ciklusi tada samo prave predlog.
+
+API (pod `/api/simulations/:id/states/:stateId/government`):
+
+- `GET budget-cycle`
+- `POST strategy-profile {profile}`
+- `POST budget-override {active}`
+
+Odluke se potvrdjuju postojecim rutama `pending-decisions/:id/confirm|reject`.
+
+## Predsjednica vlade Niki (REQ-048, REQ-SW-457)
+
+U svakoj vladi premijer (predsjednica vlade) dobija ime **Niki**, a prezime ostaje. Ako država nema premijera, ime Niki dobija ministar sa najranijim imenovanjem. Pravilo se primjenjuje posle svakog imenovanja i razrješenja (GM, premijer, ministar unutrašnjih poslova) i jednom pri pokretanju backenda za postojeće vlade.
+
+## Glavni grad konfederacije (REQ-011, REQ-SW-459)
+
+Konfederacija ima svoj jedan glavni grad (npr. SFRJ: Beograd), odvojen od glavnih gradova republika. Na stranici konfederacije zvjezdicom ★ je oznacen samo glavni grad konfederacije, a glavni gradovi republika praznom zvjezdicom ☆. Glavni grad se mijenja bez troska na kartici **Upravljanje** stranice konfederacije; ako postane okupiran, automatski se bira najveci neokupirani glavni grad republike.
+
+## AI vlada gradi fabrike i univerzitete (REQ-048, REQ-SW-462)
+
+Drzava koju vodi AI premijer razvija se i od nule:
+
+- Ministar industrije (stilovi Uravnotezen i Zaposljavac) gradi novu fabriku u gradovima sa visokom nezaposlenoscu, najvise jednu po gradu u potezu, prvo u gradovima bez fabrike.
+- Ministar obrazovanja (stilovi Uravnotezen i Razvoj) gradi prvi univerzitet u najvecem gradu; iz njega stizu inzenjeri za ministre i premijera.
+- Premijer prvo podesava mandate ministara, pa pravi budzet, i ponovo primjenjuje stil kada stil dobije nove ciljeve (postojece AI drzave ih dobijaju same u sledecem potezu).
+- Nova ili rasformirana vojska pokrece vanredni budzetski ciklus.
+- AI vlada ne gomila novac: ministar u potezu smije potrositi 75-80% kase (Uravnotezen) ili 90-95% (aktivni stilovi), gradi novu fabriku kada dizanje nivoa ne prolazi ogranicenje po fabrici (podrazumijevano 150.000), a obrazovanje gradi univerzitete u vise gradova odjednom.
+
+## Mirnodopska snaga AI vojske (REQ-046, REQ-SW-463)
+
+General AI vojske i u miru gradi vojsku koliko drzava moze, da prati druge drzave:
+
+- Cilj je veci od osnovne odbrane (jedna jedinica na 400 celija) i prosjecne snage drugih drzava po celiji; najvise 3 nove jedinice po vojsci u potezu.
+- Kupovina za to nabavlja puske (market ili tender), a regrutacija od njih pravi nove jedinice ili javlja koliko pusaka ceka.
+- Zahtjev budzeta vojske cijeni kategoriju bez ponude referentnom cijenom, a premijer vojsci sa 0% udjela moze dati do 25% priliva ciklusa.
+- Drzava bez vojske dobija je preko ministra odbrane (`defense.createArmy`) cim su mandati ukljuceni.
+
+## Mirnodopski raspored jedinica generala (REQ-046, REQ-SW-469)
+
+Kada nema rata, AI general (Kretanje i borba) salje slobodne jedinice na granice sa stranim susjedima: svaka granica dobija bar jednu jedinicu, a vise ide tamo gdje je u blizini vise strane vojske. Rezerva ostaje u baznom gradu. Ponasanje se iskljucuje parametrom "U miru rasporedi jedinice uz granice".
+
+## Konfederacija u vojnim vijestima hronike (REQ-007, REQ-SW-468)
+
+Hronika racuna konfederaciju (npr. SFRJ) kao jednu vojnu silu: njena zajednicka vojska plus vojske republika. Vijesti o najjacoj vojsci, rekordima i rastu vojske zato vide i JNA, a republike se ne broje dvaput. Ekonomske vijesti ostaju po republikama.
+
+## Brza izmjena ljudstva jedinice (REQ-046, REQ-SW-467)
+
+Na stranici Raspored (i Naoruzanje) formacijska tablica izabrane jedinice ima red "Ljudstvo": upis broja ljudi (50-1.500), -50/+50, precice "Formacija" i "Po puskama" i Sacuvaj, bez otvaranja modala.
+
+## AI glasa o rezolucijama UN (REQ-051, REQ-SW-466)
+
+Ministar spoljnih poslova (UN politika) glasa o svakoj rezoluciji po sadrzaju: protiv mjera koje pogadjaju nas ili saveznike, za mjere protiv drzave sa kojom smo u ratu, po odnosu sa predlagacem (za od 20, protiv do -20), a u neutralnom odnosu za malu globalnu UN taksu (do 1%) i rezolucije koje nas ne pogadjaju. Pragovi su parametri mandata.
+
+## Manjak naoruzanja u jedinicama (REQ-046, REQ-SW-465)
+
+Pregled stranice vojske prikazuje po tipu naoruzanja koliko fali jedinicama (po formacijskim tablicama), koliko pokriva Rezerva, koliko stize iz ugovora i koliko jos treba nabaviti; klik otvara naoruzanje te kategorije.
+
+## Poeni vojske samo iz jedinica (REQ-018, REQ-SW-464)
+
+Poeni vojske i drzave (stranica drzave, statistika, hronika, UN) racunaju samo naoruzanje u jedinicama; Rezerva bez ljudstva ne donosi poene (tezina `RESERVE_POINTS_WEIGHT` u `shared/weapons/weaponPoints.js`, npr. `1 / 3` za trecinu).
+
+## Ulaganja konfederacije u republike (REQ-011, REQ-SW-461)
+
+Konfederacija gradove svojih clanica vidi kao svoje i ulaze u njih iz svojih kasa:
+
+- **Grad otvoren sa stranice konfederacije** (Pregled, Gradovi) prikazuje kase i popuste vlade konfederacije. Infrastruktura, gradnja i ulaganje u fabrike i univerzitete tada se placaju iz kasa konfederacije. Isti grad otvoren sa stranice republike placa republika.
+- **Grupna ulaganja** na kartici **Upravljanje** konfederacije (infrastruktura svih gradova, sve fabrike) obuhvataju gradove svih clanica.
+- **Ministri konfederacije** (industrija, infrastruktura, obrazovanje) sa ukljucenim mandatom ulazu svaki potez u gradove svih clanica. Odrzavanje univerziteta i dalje placaju republike.
+- U multiplayeru grad clanice moze otvoriti i igrac konfederacije; ulaganje koje placa konfederacija pokrece samo on.
+
+## Ministar finansija, unutrasnjih i spoljnih poslova (REQ-050, REQ-051, REQ-SW-424..442)
+
+Tri AI funkcije drzave (postovi `finance`, `interior`, `foreign`) GM ukljucuje u panelu **Vlada → funkcija → Upravljanje**, opciju po opciju: prekidac, **Podesi**, pregled sledeceg poteza i poslednji izvjestaj (isto kao premijer i ministar odbrane). Rade posle COMMIT-a poteza u tri faze:
+
+1. **Nasljednik** (prije premijera): `interior.successor` imenuje premijera kada ga drzava nema, inzenjera sa najvecom koordinacijom (ministra sa druge funkcije samo uz `allowMinisters`).
+2. **Finansije** (posle premijera 'before', prije ministra odbrane):
+   - `finance.forecast`: prognoza redovnog priliva = prosjek zadnjih `lookbackTurns` poteza + trend × `trendWeightPercent`. Kada je ukljucena, koriste je budzet premijera i ministar odbrane.
+   - `finance.transfers`: kasa koja ne pokriva obaveze sledeceg poteza dobija manjak iz kase sa najvecim viskom (najvise `maxDonorPercent` % davaoca, davalac zadrzava obaveze za `donorKeepTurns` poteza).
+   - `finance.repay`: kada je spoljna kasa iznad obaveza za `surplusTurns` poteza, otplacuje ostatak duga sa najvecom kamatom (pun ostatak uz ugovorenu kamatu, bez popusta).
+   - `finance.borrow`: kada kase ne pokrivaju obaveze za `coverTurns` poteza, trazi kredit od drzave sa najboljim odnosom (kamata 3-25 % po odnosu). Zahtjev je odluka drzave zajmodavca. Bez zajmodavca i uz `useImf` predlaze MMF kredit, a clanica UN uz njega i rezoluciju.
+   - `finance.lend`: visak spoljne kase nudi kao kredit drzavi sa manjkom (ponuda je odluka primaoca).
+3. **Spoljni i unutrasnji** (posle premijera 'after'):
+   - `foreign.treaties`: odgovara na ponude sporazuma po pragovima odnosa, predlaze sporazume (razmak 8 poteza), odgovara na ultimatume (popusta jacem posiljaocu do `maxMoneyPercent` %). Uz `sendUltimatums` salje ultimatum samo slabijem susjedu sa losim odnosom (novac = % njegovog priliva ili celije).
+   - `foreign.un`: trazi clanstvo, glasa o clanstvu i rezolucijama po odnosu prema predlagacu, predlaze sankcije protivniku u ratu, dobrovoljna uplata iz viska.
+   - `foreign.grants`: grant susjedu dok odnos ne dodje do `targetRelation`, samo iz viska spoljne kase.
+   - `foreign.confederation`: zahtjev za pristup konfederaciji sa dobrim odnosom (odluka konfederacije), izlazak kada odnos padne ispod `leaveRelation`, podesavanje procenta doprinosa.
+   - `foreign.peaceTerms`: sablon ponude mira premijera - 1 prekid vatre na N poteza, 2 status quo, 3 zadrzi okupirano, uz opcione reparacije (% bruto prihoda K poteza). Ponuda koja stigne ocjenjuje se po uslovima, a konacnu odluku donosi premijer.
+   - `interior.occupied`: gradove koje drzimo a nisu zvanicno nasi upisuje u mandate industrije, infrastrukture i obrazovanja kao "Prvo ovdje" (udio nase nacionalnosti iznad praga), "Normalno" ili "Nikad" (ispod praga ili rat sa zvanicnim vlasnikom).
+   - `interior.uprising`: vlada u egzilu pokrece ustanak kada meta ima dovoljno gradova iznad praga i procjena snage je povoljna.
+   - `foreign.consent` (na kraju faze): odgovara na odluke drugih drzava - zahtjev i ponuda kredita, pristup nasoj konfederaciji, poziv saveznika u rat. Bez ove opcije odluku donosi GM (u multiplayeru vlasnik drzave).
+
+**Prijevremena otplata (GM):** na kartici **Ekonomija → Krediti** aktivni MMF kredit ili kredit druge drzave ima dugme **Prijevremena otplata**. Ostatak duga (sa ugovorenom kamatom) placa se odmah iz spoljne kase. Kredit drzave ide zajmodavcu, a MMF kredit u UN trezor.
+
+API: `POST /api/simulations/:id/states/:stateId/debts/repay {kind: 'state_credit' | 'imf', id}`.
+
+## Samostalnost drzave (REQ-003, REQ-046, REQ-047, REQ-049, REQ-051, REQ-SW-443..453)
+
+Kada su ukljucene sve opcije upravljanja, drzava sama radi i radnje koje je ranije mogao samo GM. Nove opcije i parametri se podesavaju u istom panelu **Vlada → funkcija → Upravljanje**:
+
+- `premier.war`:
+  - `autoDeclare` (iskljuceno): objava rata ide odmah, bez potvrde GM-a.
+  - `joinWars` (iskljuceno): drzava bez neprijatelja ulazi u tudji rat na strani prijatelja sa odnosom bar `joinRelation` (70). Ne ulazi ako je na drugoj strani saveznik, prijatelj ili partner pakta o nenapadanju. Bez `autoDeclare` ulazak potvrdjuje GM (odluka `join_war`).
+- `foreign.treaties`: uz `cancelAlliances` (ukljuceno) otkazuje savez kada odnos padne ispod `cancelAllianceRelation` (0). Otkazni rok je 2 poteza.
+- `foreign.un`:
+  - `leaveUn` (iskljuceno): izlazi iz UN kada je pod bar `leaveUnMeasures` (2) mjera UN.
+  - `proposeRepeal` (iskljuceno): predlaze ukidanje usvojene rezolucije koja pogadja drzavu.
+  - `proposeWarMandate` (iskljuceno): predlaze ratni mandat UN protiv agresora (strana A) u ratu gdje smo mi ili saveznik napadnuti.
+  - U jednom trenutku drzava ima najvise jedan svoj prijedlog. Prednost ima ukidanje, pa mandat, pa sankcije.
+- `general.buy`:
+  - `useTenders` (ukljuceno): kada ponude na trzistu ne pokrivaju manjak formacije od bar `tenderMinQuantity` (20) komada, raspisuje tender sa rokom `tenderDeadlineTurns` (8). Najvise jedan otvoren tender po kategoriji.
+  - `cancelLate` (ukljuceno): otkazuje ostatak ugovora koji kasni bar `lateTurns` (3) poteza.
+- `general.retire`: uz `retireObsolete` (ukljuceno) povlaci zastarjelo naoruzanje iz rezerve, cija je snaga ispod `obsoletePercent` (40) % najbolje ponude na trzistu. Povlaci se samo visak iznad potreba formacija, od najslabijeg. Naoruzanje se ne prodaje.
+- `defense.armyBalance` (nova opcija ministra odbrane):
+  - `moveUnits`: prebacuje jedinice u vojske sa manje od `minUnits` (2) jedinica, od vojske sa najvise jedinica, dok davalac zadrzava bar `donorKeepUnits` (4).
+  - `deleteEmpty`: u miru brise praznu vojsku bez naoruzanja i otvorenih nabavki (nikad posljednju), a njen novac prebacuje vojsci sa najvise jedinica.
+- `education.focus` (nova opcija ministra obrazovanja): podesava tezine vjestina univerziteta prema nedostajucim vjestinama inzenjera drzave (`minWeight`, `changeThreshold`, `includeUnemployed`).
+
+## NATO oznake jedinica (REQ-039, REQ-SW-331..334)
+- Svaka grupa vojske ima NATO (APP-6) oznaku u boji drzave: okvir sa tamnijom ivicom, simbol tipa (pjesadijska X,
+  motorizovana X + linija, mehanizovana X + elipsa, oklopna elipsa, artiljerijska tacka, PVO luk + tacka,
+  vazduhoplovna propeler, helikopterska rotor, specijalna "SF", mjesovita dva dominantna simbola) i oznaka
+  velicine iznad okvira (II bataljon, X brigada, XX divizija, XXX armija). Rezerva nema oznaku velicine.
+- Stanja: rezervni sastav = isprekidan, providan okvir i katanac; u bici = ukrsteni macevi; povlacenje = strelica
+  unazad; AI = oznaka "AI" (povlacenje i AI stizu sa paketima kretanja i generala). Ispod okvira je broj formacije,
+  a u zaglavlju izabranog cvora i traka popunjenosti po formacijskoj tablici (zelena >= 75%, narandzasta >= 40%).
+- Oznaka se vidi u org semi, stablu vojske, zaglavlju cvora, izboru snaga za bitku i listi angazovanih jedinica.
+  Geometrija je jedna (`shared/map/unitSymbols.js`): SVG komponenta `UnitSymbol` i `paintUnitSymbol` za Canvas.
+- API: struktura vojske vraca `stateColor`, a grupe `nameNumber`, `dominantUnitTypes`, `fillRatio`,
+  `engagedBattleId`, `engagedBattleName`, `hasEngagedDescendant`; stablo snaga za bitku vraca `unitType`,
+  `dominantUnitTypes`, `nameLevel`, `nameNumber` i `stateColor` strane; angazovanja bitke `unitType` i `stateColor`.
+
+## Drzava bez teritorije, ustanak i obnova drzave (REQ-035, REQ-SW-215..221)
+- Okupacija: okupirani grad ima kaznu 70% na porez i profit fabrika, osim ako vise od 50% njegovih stanovnika
+  ima nacionalnost okupatora (`occupationPenaltyExempt`). Nepriznata teritorija koju drzava drzi ne donosi
+  prihod od teritorija.
+- Vlada u egzilu: svaka drzava koja ne drzi nijednu celiju, bez obzira na rat i bez roka. Svaki stanovnik njene
+  nacionalnosti placa drzavi domacinu 20% manje poreza (racunato posle kazne okupacije), a tih 20% ide vladi u
+  egzilu (`diasporaIncome` u ekonomiji drzave, `diasporaTaxIncome` po gradu). Kad drzava ponovo dobije grad,
+  najveci takav grad automatski postaje glavni.
+- Automatski kraj rata: kada sve drzave jedne strane ostanu bez teritorije, rat se zavrsava razlogom
+  `territory_lost`, a osvojena teritorija ostaje kakva jeste.
+- Ustanak (tab "Ustanak" na stranici drzave, samo vlada u egzilu koja nije u aktivnom ratu):
+  - izbija u svim gradovima izabrane ciljne drzave sa vise od 80% stanovnika nacionalnosti egzila;
+  - grad i krug oko njega prelaze u drzanje ustanicke drzave (nepriznato, kao okupirano); radijus zavisi od
+    broja stanovnika: do 20.000 je 1 prsten, do 60.000 su 2, a vise je 3 (najvise 37 celija po gradu);
+  - najveci oslobodjeni grad postaje glavni, automatski pocinje novi rat, a evidencija je u `simulation_uprisings`;
+  - API: `GET` i `POST /api/simulations/:simulationId/states/:stateId/uprising` (body `{ targetStateId }`).
+- Mirovna klauzula "Obnova drzave" (`state_restoration`): bilo koji potpisnik moze traziti obnovu drzave bez
+  teritorije na povezanim celijama ustupajuce strane; celije postaju zvanicna teritorija obnovljene drzave, a
+  najveci grad postaje glavni. Obnovljena drzava ne mora biti ucesnik rata.
+
 ## Statistika (REQ-SW-120..121)
 - Kartica "Statistika" (`/simulations/:id/statistics`) prikazuje kretanje kroz poteze na linijskim grafikonima.
-  - "Drzave": izbor pokazatelja (teritorija, stanovnistvo, poeni vojske, prihod po potezu, BDP po stanovniku) i drzava; tabela sa
+  - "Drzave": izbor pokazatelja (teritorija, stanovnistvo, poeni vojske, prihod po potezu, BDP po stanovniku,
+    indeks znanja) i drzava; tabela sa
     trenutnom vrednoscu i promenom od prethodnog poteza i od prvog snimka; grafikon vojske drzave po kategorijama
     naoruzanja (poeni ili broj komada). Konfederacija prikazuje zbir clanica, a prihod je njen sopstveni.
   - "Prihod po potezu" zamenjuje raniji prikaz stanja budzeta: to je bruto prihod ostvaren u tom potezu
     (teritorija + porez gradova + profit fabrika; konfederacija: doprinosi clanica). Upisuje se u snimak poteza
     tokom obracuna sledeceg poteza; potezi pre ove verzije nemaju vrednost i preskacu se na grafikonu.
+  - Raspored: izbor pokazatelja (kartice sa kratkim objasnjenjem), jedan red kontrola iznad grafikona
+    (raspodela / izbor serija sa Sve-Nijedna), grafikon i tabela promena ispod.
+  - Stanovnistvo po nacionalnosti (REQ-SW-213) je na istom grafikonu: pokazatelj "Stanovnistvo" + prekidac
+    "Po nacionalnosti", izbor drzave ili "Ceo svet", "Broj stanovnika" ili "Udeo %", linija za svaku
+    nacionalnost (do 8, ostale zbirno kao "Ostali"), donut poslednjeg snimka i tabela promena. Snimak
+    sastava se pravi zajedno sa ostalim snimcima poteza (tabela
+    `simulation_state_nationality_turn_stats`); potezi pre uvodjenja nacionalnosti nemaju vrednost.
   - "Vojske": ukupni poeni izabranih vojski kroz vreme i grafikon jedne vojske po kategorijama.
   - Prelaz misem preko grafikona prikazuje tacne vrednosti za taj potez.
   - Prikazuju se samo zavrseni potezi: snimak se pravi na kraju poteza (pre obracuna sledeceg), a trenutni
@@ -728,6 +1448,127 @@ Mapa je samo vizualizacija: km2 drzava ostaju osnova za prihod, UN, rangiranja i
 - Snimak stanja se upisuje na kraju svakog poteza (i pre obracuna, za trenutni potez); pri otvaranju statistike
   poslednja tacka se osvezava trenutnim stanjem. Postojece simulacije nemaju istoriju pre ove verzije -
   prvi snimak nastaje pri prvom otvaranju statistike ili sledecem potezu.
+
+## Hronika: vesti posle svakog poteza (REQ-SW-238..243, REQ-SW-272, REQ-SW-274..284, REQ-SW-302)
+- Posle svakog "Sledeceg poteza" iskace izdanje **Hronike sveta**: glavna vest (naslov velikim slovima),
+  do 8 sporednih vesti, do 16 kratkih vesti (ostale vesti poteza su u rubrikama i pretrazi arhive) i traka svetske statistike (stanovnistvo, nezaposlenost,
+  aktivni ratovi, ukupna vojna moc, trezor UN) sa promenom od prethodnog izdanja.
+- Izdanje izgleda kao novinska strana: zaglavlje lista (broj izdanja, datum, "Hronika Sveta"), berzanska traka
+  statistika, rubrike, naslovna vest sa inicijalom i tekstom u stupcima uz okvir "U brojkama", sporedne vesti
+  u stupcima i bocna kolona "Ukratko"; na uskom ekranu sve ide u jednu kolonu.
+- Rubrike: Naslovna, Ratovi, Ekonomija, Industrija, Politika i UN, Rekordi (sa brojem vesti); u multiplayeru i "Moje drzave".
+  Linkovi vode na drzavu, grad, rat, bitku, kompaniju ili UN; drzave drugih igraca su u multiplayeru samo tekst.
+- Ratni izvestaji (REQ-SW-243): za svaku bitku sa krugom u potezu izvestaj sa bojista (pomeraj fronta u km2,
+  procenat zauzetog cilja ili prodor u zaledje, prevlast u vazduhu, kopnena snaga, gubici obe strane i najvise
+  izgubljena oruzja), a za svaki rat sa borbama pregled stanja (trajanje, aktivne i zavrsene bitke, pomeraj
+  fronta, teritorijalni bilans strana, gubici u potezu i od pocetka rata, ko je u prednosti). Kartica "Ratovi"
+  prikazuje sve ratne vesti poteza; kada se bitka ili rat zavrse, izvestaj se pripaja vesti o zavrsetku.
+- Izvori vesti: zavrsene bitke, izvestaji sa bojista, objava i kraj rata, mirovni sporazumi, ustanci,
+  UN dogadjaji (vidi ispod), plus promene izmedju dva izdanja: novi lider po budzetu, teritoriji, vojnoj moci,
+  stanovnistvu, prihodu, BDP-u po stanovniku i indeksu znanja (vaznost 70 za teritoriju, vojsku i stanovnistvo,
+  50 za ostale), pragovi stanovnistva drzava i gradova, budzet ispod nule / izlazak iz minusa, teritorija +-5%, okupacija i
+  oslobodjenje gradova, premestanje prestonice, najveci grad sveta, drzava sa najmanjom nezaposlenoscu i
+  rekordni nivo fabrike. Konfederacije i UN nisu u rang listama. Vesti o obrazovanju (REQ-SW-251): diplomac
+  generacije, novi univerziteti i odliv mozgova. Vesti imaju okvir sa brojkama. Otvaranje univerziteta ima
+  vecu vaznost (55) od vesti o kupovini naoruzanja (ugovori najvise 35, isporuka 25, trgovina oruzjem od 25).
+- Nezaposlenost (REQ-SW-279): bez fiksnih pragova - vest kada drzava padne ispod polovine svetskog proseka
+  ili predje dvostruki svetski prosek.
+- Najveci rast poteza (REQ-SW-279): u svakom izdanju drzava koja je najvise ulozila u vojsku (rast poena),
+  najvise povecala prihod, BDP po stanovniku i indeks znanja.
+- Vojska (REQ-SW-274, REQ-SW-277): rast ili pad vojske za bar 500 poena ili 8%; jacanje i gubitak arsenala
+  po kategoriji oruzja (bar 5 komada i 20%, ili prvi put); nova ili rasformirana vojska; novi lider po rodu
+  oruzja (tenkovi, avioni, PVO...); spisak jedinica koje su iz rezervnog sastava presle u aktivni sastav,
+  jedna vest po drzavi sa jedinicom i vojskom (REQ-SW-302, link vodi na vojsku).
+- Fabrike, krediti i novac (REQ-SW-278): nove i zatvorene fabrike (vest po drzavi sa imenima i gradovima);
+  kompanija uzela ili vratila kredit; kredit izmedju drzava (iznos, kamata, rate) i bespovratna pomoc;
+  najvece ulaganje poteza u fabrike, infrastrukturu i univerzitete; modernizacija vojske samo kada najveci
+  ulagac potrosi bar 10% budzeta; trgovina oruzjem izmedju drzava (kupci i prodavci).
+- Najveca investicija u fabriku (REQ-SW-285): zasebna vest o fabrici sa najvecim ulaganjem poteza (grad,
+  drzava, iznos, nivo pre i posle, dobijeno iskustvo). Ulaganja se belezi u `simulation_factory_investments`
+  pri ulaganju iz grada ili drzave; starija ulaganja nisu zabelezena.
+- Industrija (REQ-SW-275, REQ-SW-282, rubrika "Industrija"): kompanija u krizi / izlazak iz krize, svi novi
+  proizvodi poteza u jednoj vesti, ugovori o nabavci potpisani od prethodnog izdanja (vest po drzavi kupcu),
+  nestasica u kategoriji, skok prosecne cene za 15%+, novi najveci proizvodjac kategorije, kompanija u novoj
+  kategoriji i najveca isporuka poteza.
+- Ratna diplomatija (REQ-SW-281): primirje i istek primirja, uslovi mira (reparacije, teritorija, izlazak iz
+  konfederacije) u detaljima, ulazak drzave u vec zapocet rat, izlazak iz rata bez mira, godisnjica rata i
+  najkrvavija bitka poteza.
+- Politika (REQ-SW-283): vlada u egzilu, osnivanje/pristupanje/napustanje/raspustanje konfederacije, uvodjenje
+  i ukidanje UN sankcija, isplacene reparacije, prazan trezor UN i promena vecinskog naroda u gradu.
+- Ekonomija i rekordi (REQ-SW-284): finansijska kriza (3 poteza u minusu), pad prihoda 3 poteza zaredom,
+  prezaduzenost, talas migracija, rekord svih vremena (granice 1, 2, 5 x 10^n), rekordni inzenjer i
+  univerzitet na nivou 5, 10, 15...
+- Uredjivacka pravila (REQ-SW-276, REQ-SW-280): naslovna ima glavnu vest, do 8 sporednih (najvise 3 iz iste
+  rubrike) i 16 kratkih, ostalo je u rubrikama; pri istoj vaznosti prednost ima veca vrednost; najveci rast
+  vojske se spaja sa vescu o jacanju vojske; vest koja se ponavlja 3+ poteza zaredom dobija +10 vaznosti i
+  oznaku "N. potez zaredom"; iznad glavne vesti je uvodnik. Nema stalnih pregleda.
+- Ratno vreme (REQ-SW-305): dok traje bar jedan aktivan rat, sve vesti rubrike Ratovi (bitke, front, mir,
+  gubici, modernizacija, trgovina oruzjem, aktivirane jedinice) i vesti o ugovorima za nabavku naoruzanja
+  dobijaju +15 vaznosti, pa cesce zavrse na naslovnoj nego u miru. Ogranicenje od 3 sporedne vesti iz iste
+  rubrike i dalje vazi.
+- Procenti u vestima se zaokruzuju na jednu decimalu; novcani iznosi imaju oznaku valute (EUR), a kategorije
+  naoruzanja srpske nazive (npr. "Oklopna vozila").
+- UN vesti (REQ-SW-272): ulazak drzave u UN i izlazak iz UN (istupanje ili iskljucenje) su **uvek glavna vest**
+  izdanja (sa brojem clanica); zatim zahtev za prijem i odbijen prijem, predlozena rezolucija (predlagac, na koga
+  se odnosi, mandat UN vojske, ukidanje ranije rezolucije), usvojena ili odbijena rezolucija sa glasovima za i
+  protiv, i odobreni MMF krediti (isplacen ili neisplacen zbog praznog trezora). Predlog odlucen u istom potezu
+  objavljuje se samo kao ishod glasanja.
+- Vest o usvojenoj rezoluciji (REQ-SW-315) sadrzi **ceo tekst rezolucije** kao zvanicni dokument UN: zaglavlje sa
+  brojem i naslovom, predlagac i opis, numerisani clanovi po odeljcima (ranije rezolucije, obaveze clanica,
+  ogranicenja, sankcije, mere, mandat UN vojske) i podnozje sa glasovima i datumom. U kratkim vestima tekst se
+  otvara klikom na "Tekst rezolucije"; pretraga arhive pretrazuje i tekst rezolucija.
+- Vesti o vladi (REQ-SW-316): kada drzava dobije novog premijera, hronika javlja da je imenovan **mandatar** i
+  prikazuje ceo **sastav vlade** (premijer i svih 7 ministarstava sa imenom, nivoom i perkom, upraznjena mesta i
+  oznaka "novo"). Imenovanja i odlasci ministara bez promene premijera izlaze kao jedna vest po drzavi, a odlazak
+  premijera bez naslednika kao posebna vest. Prvo izdanje posle ove izmene samo belezi postojece vlade.
+- Prvo izdanje nema vesti o promenama (nema sa cim da se poredi). Isti dogadjaj se nikad ne ponavlja
+  (jedinstven kljuc), a tekst svake vesti je stalan (varijanta se bira iz simulacije, poteza i dogadjaja).
+- Izdanje nastaje posle upisa poteza; ako generisanje ne uspe, potez ostaje upisan, a izdanje se napravi
+  pri prvom citanju. Procitano izdanje se pamti u pregledacu po simulaciji i igracu.
+- Meni "Hronika" (`/simulations/:id/chronicle`) je arhiva svih izdanja sa pretragom teksta i filterima po
+  kategoriji, drzavi i godini.
+- Implementacija: `backend/src/chronicle/`, `backend/src/services/chronicle/`,
+  `backend/src/repositories/simulationChronicle*Repository.js`, `frontend/src/components/chronicle/`,
+  `frontend/src/pages/SimulationChroniclePage.jsx`; tabele `simulation_chronicle_events` i `simulation_chronicle_editions`.
+
+## Multiplayer simulacija (REQ-036, REQ-SW-227..233)
+- Pri kreiranju simulacije bira se tip: **Obicna** (jedan igrac, radi kao do sada) ili **Multiplayer**
+  (2-8 igraca). Za multiplayer se unose imena igraca i svakoj drzavi se bira igrac; konfederacija i njene
+  clanice pripadaju istom igracu. Kreiranje nije moguce dok neka drzava nema igraca ili neki igrac nema drzavu.
+- Igra se na istoj mrezi (LAN): jedan racunar pokrece `./start.sh`, a ostali otvaraju
+  `http://<IP-tog-racunara>:5173`. Frontend sam salje zahteve na backend na istoj adresi (port 3001).
+- Pri ulasku u multiplayer simulaciju bira se "Kao koji igrac ulazis?"; izbor se pamti na tom racunaru
+  (dugme "Promeni" u traci igraca). PIN ne postoji.
+- Igrac otvara i menja samo svoje drzave, vojske i gradove (okupirani grad pripada okupatoru). Tudje drzave,
+  gradovi i vojske vide se u tabelama, statistici, na mapi i u ratovima, ali bez linka ka stranici.
+- U UN-u igrac predlaze, glasa, salje u trezor i istupa samo za svoje drzave. Glasanje o rezoluciji i prijemu
+  moze trajati kroz vise poteza; zatvara se samo automatski kada ZA dostigne 50% + 1, kada PROTIV onemoguci
+  vecinu ili kada glasaju sve clanice (nema dugmeta "Zatvori glasanje").
+- Kredit drzavi drugog igraca, mirovni sporazum sa drzavama drugih igraca i dodavanje drzave drugog igraca kao
+  saveznika u rat postaju **predlog** koji drugi igrac prihvata ili odbija u traci igraca ("Predlozi"). Grant
+  ide direktno; dodavanje tudje drzave na suprotnu stranu rata je napad i ne trazi pristanak.
+- "Sledeci potez" oznacava igraca spremnim (moze se povuci). Potez se izvrsava kada su svi spremni; bitke se
+  obracunavaju po podrazumevanom predlogu bez prozora za odobravanje. Traka igraca se osvezava na 4 sekunde i
+  kada je novi potez izvrsen, posle kratkog obavestenja sama ponovo ucitava stranicu kod svih igraca (bez klika;
+  dugme "Osvezi odmah" ucitava odmah).
+- Rat i bitka (REQ-SW-303): igrac pokrece napad samo svojom drzavom i bira samo svoje jedinice. Kada napadne
+  drzavu drugog igraca, odbranu automatski cine sve slobodne aktivne jedinice napadnute drzave (bez Rezerve,
+  rezervnog sastava i vec angazovanih jedinica); branilac ih posle moze povlaciti i slati pojacanja.
+  Pojacanja, povlacenje i zavrsetak bitke vide se i rade samo za stranu na kojoj igrac ima drzavu, i to samo
+  sa sopstvenim jedinicama; naziv protivnicke strane rata menja samo njen igrac.
+- AI kompanijama naoruzanja upravljaju iskljucivo njihovi agenti (REQ-SW-233): nema sekcije "Uredi", izmene
+  ciljeva, postavljanja parametara agenta ni GM podesavanja trzista; kompanije se mogu samo pratiti.
+- GM alati su iskljuceni (kreiranje/izmena/brisanje drzava, izrada mape).
+  Simulacija se i dalje moze obrisati sa liste simulacija.
+
+## Vizuelna tema (REQ-SW-234)
+
+- U zaglavlju, desno, nalazi se prekidac **Standardna / Roza**. Izbor se pamti u pregledacu.
+- "Roza" menja sve zelene nijanse interfejsa (iste svetline) u paletu: tamne pozadine u sljivu, akcenti u
+  malina-roza, svetli detalji u toplu breskva-roza; crvena za greske, plava UN tema,
+  zuta upozorenja i boje drzava na mapi ostaju iste. Povratak na "Standardna" vraca originalne boje odmah.
+- Implementacija: `frontend/src/components/VisualThemeToggle.jsx`, `frontend/src/utils/visualTheme.js`,
+  `frontend/src/utils/themeColorShift.js`, `frontend/src/styles/visual-theme.css`.
 
 ## Struktura repozitorijuma
 - `frontend/` - React SPA (Vite)
@@ -794,15 +1635,39 @@ Konkretan rezultat i backup status dokumentovani su u
 - Pravila kompanija, nabavke i ucenja parametara, teritorijalne osnovice, UN sankcijskih procenata i atomskog batch transfera: `cd backend && npm test`
 - Iste komande pokrivaju i borbeni model: AIR/GROUND formule, dozvoljene ciljeve, balans gubitaka
   gubitaka, pomeranje fronta, golden fixture krugove, kompletan zivotni ciklus rata i bitke i logiku wizarda
+- Univerziteti i inzenjeri: `cd backend && node --test test/educationPolicies.test.js test/education.test.js test/educationChronicle.test.js test/universitySkillWeights.test.js test/knowledgeIndex.test.js`
 - Integracioni testovi rata i bitke rade nad privremenom bazom preko `ARMISKOP_DB_PATH` i ne diraju `backend/data/armiskop.sqlite`
 
 ## API (inicijalni)
 - `GET /api/health` - provera statusa backend-a
 - `GET /api/simulations` - lista simulacija
 - `GET /api/simulations/:simulationId` - detalji simulacije (drzave, vojske i arhiva starog kataloga marketa)
+- `GET /api/simulations/:simulationId/multiplayer/status` - igraci, spremnost za trenutni potez i predlozi (multiplayer)
+- `POST|DELETE /api/simulations/:simulationId/multiplayer/ready` - igrac je spreman / povlaci spremnost; kada su svi spremni potez se izvrsava
+- `POST /api/simulations/:simulationId/multiplayer/proposals/:proposalId/accept|reject` - odgovor na predlog koji trazi pristanak
+- U multiplayeru svaki zahtev nosi zaglavlje `X-Player-Id`; nedozvoljena radnja vraca 403, a radnja koja trazi pristanak 202 `{ proposal, pendingConsent }`
 - `GET /api/simulations/:simulationId/next-turn/battle-preview` - predlog obracuna kruga svake aktivne bitke (bez upisa)
+- `GET /api/simulations/:simulationId/chronicle/editions?q=&category=&stateId=&year=` - arhiva izdanja hronike (filtrirano)
+- `GET /api/simulations/:simulationId/chronicle/editions/latest` - izdanje trenutnog poteza (pravi se ako nedostaje)
+- `GET /api/simulations/:simulationId/chronicle/editions/:turnNumber` - izdanje odredjenog poteza
 - `GET /api/simulations/:simulationId/economy` - stanovnistvo sveta, drzave i gradovi (nezaposlenost, procena prihoda)
 - `GET /api/simulations/:simulationId/states/:stateId/economy` - drzava sa pokazateljima (i `turnIncome`, `turnIncomeBreakdown`, `gdpPerCapita`) i spiskom gradova
+- `GET /api/simulations/:simulationId/states/:stateId/finances` - kartica "Ekonomija": rashodi i prihodi po kategorijama i grupama za tekuci, poslednji i prethodni potez (`expenses`, `incomes`), krediti i potrazivanja (`debts`), placanja UN (`un`), odlivi sledeceg obracuna (`obligations`), prilivi sledeceg obracuna (`incomeForecast`) i odrzavanje po naoruzanju (`armyUpkeep`); tekuci potez ima i `estimated` (procena po kategoriji); `budgets` (kase po budzetu: stanje, procenat, minimum, obaveze, ocekivani prihod)
+- `POST /api/simulations/:simulationId/states/:stateId/budget-shares` - procenti priliva po kasama `{ shares: { military, education, industry, infrastructure, foreign } }` (zbir 100; ispod minimuma se automatski podize)
+- `POST /api/simulations/:simulationId/states/:stateId/budget-pots/transfer` - prenos izmedju kasa iste drzave `{ from, to, amount }`
+- `GET /api/simulations/:simulationId/states/:stateId/army-budgets` - budzeti vojski: kasa Vojska, nerasporedjeni dio (`unassigned`), po vojsci procenat, stanje, obaveze (`salary`, `upkeep`, `installments`, `total`), `spendable`, `coverageTurns`, `lastTurnExpenses`
+- `POST /api/simulations/:simulationId/states/:stateId/army-budgets/shares` - procenti priliva vojski `{ shares: { armyId: percent } }` (zbir najvise 100)
+- `POST /api/simulations/:simulationId/states/:stateId/army-budgets/transfer` - prenos `{ fromArmyId | null, toArmyId | null, amount }` (null = nerasporedjeni dio)
+- `GET /api/simulations/:simulationId/states/:stateId/government` - vlada drzave (funkcije, doprinosi, bonusi, kandidati)
+- `POST /api/simulations/:simulationId/states/:stateId/government/appoint` - imenovanje `{ post, engineerId }`
+- `POST /api/simulations/:simulationId/states/:stateId/government/dismiss` - razresenje `{ post }`
+- `GET /api/simulations/:simulationId/states/:stateId/government/directives/:ministry` - mandat ministra (`industry`, `infrastructure`, `education`), ulaz za pregled i izvestaji
+- `POST /api/simulations/:simulationId/states/:stateId/government/directives/:ministry` - cuvanje mandata `{ directive }`
+- `GET /api/simulations/:simulationId/states/:stateId/government/mandates/:post` - mandat funkcije (opcije, v.d., dozvola premijeru, istorija)
+- `POST /api/simulations/:simulationId/states/:stateId/government/mandates/:post/options/:optionKey` - opcija `{ enabled?, params? }`
+- `POST /api/simulations/:simulationId/states/:stateId/government/mandates/:post/settings` - `{ premierMayTune }`
+- `GET /api/simulations/:simulationId/states/:stateId/government/pending-decisions` - odluke na cekanju i nedavno rijesene
+- `POST /api/simulations/:simulationId/states/:stateId/government/pending-decisions/:decisionId/confirm|reject`
 - `POST /api/simulations/:simulationId/states/:stateId/infrastructure` - ulaganje `{ points }` u sve gradove drzave
 - `POST /api/simulations/:simulationId/states/:stateId/factories/invest` - isti broj XP poena `{ points }` svakoj fabrici drzave
 - `GET /api/simulations/:simulationId/factories` - sve fabrike svih drzava sa zbirom
@@ -817,7 +1682,8 @@ Konkretan rezultat i backup status dokumentovani su u
 - `PATCH /api/simulations/:simulationId/cities/:cityId/factories/:factoryId` - preimenovanje fabrike `{ name }` (409 `factory_name_taken`)
 - `POST /api/simulations/:simulationId/cities/:cityId/factories/:factoryId/invest` - ulaganje XP poena `{ points }` u fabriku
 - `POST /api/simulations/:simulationId/next-turn` - izvrsavanje sledeceg poteza (odobreni obracun bitaka, budzet,
-  degradacija i datum); kada postoje bitke za obradu, telo mora sadrzati `battleRounds`:
+  degradacija i datum; posle upisa sednica uprave kompanija i izdanje hronike); kada postoje bitke za obradu,
+  telo mora sadrzati `battleRounds`:
 
 ```json
 {
@@ -845,9 +1711,11 @@ Konkretan rezultat i backup status dokumentovani su u
 - `PATCH /api/simulations/:simulationId/wars/:warId` - izmena naziva rata i citljivih naziva strana
 - `POST /api/simulations/:simulationId/wars/:warId/participants` - dodavanje novih aktera na izabranu stranu aktivnog rata
 - `POST /api/simulations/:simulationId/wars/:warId/peace-agreements` - delimicni/sveobuhvatni mir ili prekid vatre sa tipizovanim odredbama
-- `POST /api/simulations/:simulationId/wars/:warId/battles` - kreiranje bitke sa rezervacijom teritorije i angazovanjem jedinica
-- `GET /api/simulations/:simulationId/wars/:warId/battles/:battleId` - detalj bitke: front, snage, krugovi i gubici
-- `POST /api/simulations/:simulationId/wars/:warId/battles/:battleId/reinforcements` - pojacanje izabrane strane bitke
+- `GET /api/simulations/:simulationId/wars/:warId/battles/:battleId` - detalj bitke: snage, krugovi i gubici;
+  bitka susreta i `contact` (centar, radijus, snaga i referentna snaga strana, pragovi)
+- `PATCH /api/simulations/:simulationId/wars/:warId/battles/:battleId` - promjena imena bitke (`{ "name": "..." }`)
+- `GET|PUT /api/simulations/:simulationId/battle-rules` - pravila bitaka simulacije (PUT nije dozvoljen u multiplayeru)
+- `GET|POST /api/simulations/:simulationId/air-bases` - vazduhoplovne baze (`{ "stateId": 1, "cell": 1234 }`)
 - `POST /api/simulations/:simulationId/wars/:warId/battles/:battleId/withdrawals` - povlacenje izabranih aktivno angazovanih jedinica jedne strane
 - `POST /api/simulations/:simulationId/wars/:warId/battles/:battleId/conclude` - zavrsetak bitke na zahtev napadaca ili odbrane
 
@@ -924,6 +1792,7 @@ aktivne bitke. Teritorijalne i konfederalne promene nastaju odmah; reparacije po
 - `PATCH /api/simulations/:simulationId/armies/:armyId/groups/:groupId` - izmena grupe (naziv + parent holding grupa)
 - `DELETE /api/simulations/:simulationId/armies/:armyId/groups/:groupId` - brisanje grupe/jedinice uz pravila validacije
 - `POST /api/simulations/:simulationId/armies/:armyId/groups/:groupId/convert` - promena tipa cvora (jedinica <-> holding grupa) uz raspodelu ili upijanje naoruzanja
+- `POST /api/simulations/:simulationId/armies/:armyId/groups/:groupId/formation` - rezervni sastav jedinice/holdinga: `{ "action": "reserve" | "activate" }`, prelaz traje 2 poteza
 - `POST /api/simulations/:simulationId/armies/:armyId/groups/:groupId/transfer-to-army` - prebacivanje grupe sa celim podstablom i naoruzanjem u drugu vojsku
 - `POST /api/simulations/:simulationId/armies/:armyId/weapon-stacks/:stackId/transfer` - prebacivanje stacka u drugu grupu
 - `POST /api/simulations/:simulationId/armies/:armyId/weapon-stacks/:stackId/transfer-to-army` - prebacivanje stacka u grupu druge vojske
@@ -942,6 +1811,14 @@ aktivne bitke. Teritorijalne i konfederalne promene nastaju odmah; reparacije po
   `quantity`, `advanceShare` (0-1), `deliveryByTurn`, `requestedDiscount` (0-0.2) ili `scheduleKind` (najvise tri kruga)
 - `POST /api/simulations/:simulationId/negotiations/:negotiationId/sign` - potpis izabrane varijante (idempotentno)
 - `POST /api/simulations/:simulationId/negotiations/:negotiationId/cancel` - odustajanje od pregovora
+- `GET /api/simulations/:simulationId/tenders?stateId=` - tenderi sa ponudama kompanija
+- `POST /api/simulations/:simulationId/tenders` - raspisivanje `{ stateId, armyId, category, quantity, deadlineInTurns? | deadlineTurn?,
+  minAttack?, minDefense?, minHealth?, minPoints? }`; odgovor sadrzi rangirane ponude
+- `GET /api/simulations/:simulationId/tenders/:tenderId` - jedan tender
+- `POST /api/simulations/:simulationId/tenders/:tenderId/award` - izbor ponude `{ bidId }`
+- `POST /api/simulations/:simulationId/tenders/:tenderId/cancel` - otkaz otvorenog tendera
+- `POST /api/simulations/:simulationId/tenders/:tenderId/allocation` - raspored `{ groupId, holdingDistribution? }`
+  (pre ugovora pamti se na tenderu, posle ugovora rasporedjuje ugovor)
 - `GET /api/simulations/:simulationId/contracts?stateId=&companyId=&armyId=` - ugovori sa serijama i ratama
 - `GET /api/simulations/:simulationId/contracts/:contractId` - jedan ugovor
 - `POST /api/simulations/:simulationId/contracts/:contractId/prepay` - ranija uplata sledece (`{}`) ili svih rata (`{ "all": true }`)
@@ -965,7 +1842,8 @@ aktivne bitke. Teritorijalne i konfederalne promene nastaju odmah; reparacije po
 - `POST /api/simulations/:simulationId/un/resolutions/:resolutionId/close` - rucno zatvaranje glasanja o rezoluciji
 - `POST /api/simulations/:simulationId/un/transfers` - transfer budzeta clanice ka UN trezoru
 - `POST /api/simulations/:simulationId/un/armies` - kreiranje UN vojske
-- `POST /api/simulations/:simulationId/un/imf-loans` - odobravanje MMF kredita iz UN trezora (uz usvojenu ciljanu rezoluciju)
+- `POST /api/simulations/:simulationId/un/imf-loans` - predlog MMF kredita (`proposerStateId`, `toStateId`, glavnica, kamata, broj rata); isplata tek kroz rezoluciju (`imfLoanIds` u `POST /un/resolutions`)
+- `POST /api/simulations/:simulationId/un/imf-loans/:loanId/withdraw` - povlacenje predloga (`proposerStateId`)
 
 Primer payload-a za `POST /api/simulations`:
 
@@ -1023,27 +1901,19 @@ Napomena: obe strane moraju imati najmanje jednog ucesnika, isti ID se ne sme
 ponoviti niti pojaviti na obe strane, a svi ucesnici moraju biti drzave ili
 konfederacije iste simulacije.
 
-Primer payload-a za `POST /api/simulations/:simulationId/wars/:warId/battles`:
+Bitka se vise ne kreira preko API-ja: nastaje susretom jedinica na mapi (REQ-SW-353). Primer payload-a za
+`PUT /api/simulations/:simulationId/battle-rules` (salju se samo polja koja se mijenjaju; vrijednosti se
+ogranicavaju na dozvoljeni opseg):
 
 ```json
 {
-  "name": "Bitka za severni prevoj",
-  "attackerParticipantId": 4,
-  "defenderParticipantId": 7,
-  "targetTerritory": 120,
-  "backlineTerritory": 150,
-  "attackerGroupIds": [31, 44],
-  "defenderGroupIds": [58],
-  "expectedVersion": 3
+  "contactKm": 30,
+  "attackerBreakRatio": 0.4,
+  "defenderBreakRatio": 0.25,
+  "retreatKm": 50,
+  "airBaseRadiusKm": 150
 }
 ```
-
-Napomena: vodeci akteri moraju biti sa suprotnih strana aktivnog rata i mogu biti obicna drzava ili
-konfederacija. Ciljana teritorija ne sme biti veca od zaledja niti od raspolozive teritorije druge strane,
-obe strane moraju angazovati najmanje jednu nepraznu jedinicu sa kopnenom komponentom, a ista jedinica ne
-sme biti u dve aktivne bitke. Holding grupa se na backendu razvija u sve svoje potomke tipa jedinica.
-`attackerGroupIds` i `defenderGroupIds` mogu sadrzati i jedinice UN vojski (UN kontingent), ali samo za
-stranu rata iz vazeceg mandata UN rezolucije (inace `un_mandate_missing`) i samo za jednu stranu iste bitke.
 
 Primer povlacenja jedinica iz aktivne bitke:
 

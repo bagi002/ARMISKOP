@@ -27,11 +27,13 @@ function decideBoard(options, context) {
 
   options.filter((option) => option.type === 'STOP_NEW_PRODUCTION' && option.recommended)
     .forEach((option) => actions.push({ type: option.type, optionId: option.optionId, reason: option.reason }));
-  options.filter((option) => option.type === 'SELL_LINE' && option.recommended)
-    .forEach((option) => actions.push({ type: option.type, optionId: option.optionId, reason: option.reason }));
-
   const capital = bestByUtility(options.filter((option) => ['START_LINE_INVESTMENT', 'START_PRODUCT_DEVELOPMENT', 'ENTER_CATEGORY']
     .includes(option.type) && option.recommended && option.utility > 0));
+  // Linija koja finansira ulazak u kategoriju prodaje se samo kroz taj ulazak (REQ-SW-223).
+  const pivotLineIds = new Set((capital?.salvageLines ?? []).map((entry) => entry.lineId));
+  options.filter((option) => option.type === 'SELL_LINE' && option.recommended && !pivotLineIds.has(option.lineId))
+    .forEach((option) => actions.push({ type: option.type, optionId: option.optionId, reason: option.reason }));
+
   if (capital) actions.push({ type: capital.type, optionId: capital.optionId, reason: capital.reason });
 
   const research = bestByUtility(options.filter((option) => option.type === 'ALLOCATE_RESEARCH' && option.recommended && option.utility > 0 && option.amount <= context.researchBudget));

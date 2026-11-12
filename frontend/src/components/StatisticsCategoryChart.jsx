@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { CATEGORY_MODES, categoryLines } from '../utils/statisticsUi';
 import StatisticsLineChart from './StatisticsLineChart';
+import StatisticsSegmented from './StatisticsSegmented';
 
 // Kretanje poena ili broja komada po kategorijama naoruzanja za jednu drzavu ili vojsku.
 function StatisticsCategoryChart({ turns, series, categories, emptyText }) {
@@ -8,17 +9,8 @@ function StatisticsCategoryChart({ turns, series, categories, emptyText }) {
   const mode = CATEGORY_MODES.find((item) => item.key === modeKey);
   return (
     <>
-      <div className="stats-segmented" role="group" aria-label="Prikaz po kategorijama">
-        {CATEGORY_MODES.map((item) => (
-          <button
-            key={item.key}
-            type="button"
-            className={`stats-segment ${item.key === modeKey ? 'active' : ''}`}
-            onClick={() => setModeKey(item.key)}
-          >
-            {item.label}
-          </button>
-        ))}
+      <div className="stats-controls">
+        <StatisticsSegmented options={CATEGORY_MODES} activeKey={modeKey} onChange={setModeKey} label="Prikaz po kategorijama" />
       </div>
       <StatisticsLineChart
         turns={turns}

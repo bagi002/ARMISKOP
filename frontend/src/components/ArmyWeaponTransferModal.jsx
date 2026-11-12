@@ -3,6 +3,7 @@ import useHoldingDistributionDraft from '../hooks/useHoldingDistributionDraft';
 import ArmyHoldingDistributionPreview from './ArmyHoldingDistributionPreview';
 import ArmyGroupTargetOptions from './ArmyGroupTargetOptions';
 import { resolveArmyGroupDisplayName } from '../utils/armyGroupNameUi';
+import { resolveReserveMoveNote } from '../utils/armyReadinessUi';
 import { holdingDistributionTemplateOptions } from '../utils/armyHoldingDistributionUi';
 import { resolveAvailableTargetGroups, resolveSendingGroupIds } from '../utils/armyWeaponTransferUi';
 
@@ -51,6 +52,7 @@ function ArmyWeaponTransferModal({ isOpen, stack, groups, isSaving, errorMessage
     sendingGroupIds
   );
   const hasValidHoldingTarget = selectedTargetGroup?.type === 'holding' ? holdingDistributionDraft.isValid : true;
+  const reserveMoveNote = resolveReserveMoveNote(stack, selectedTargetGroup);
 
   if (!isOpen || !stack) {
     return null;
@@ -109,6 +111,8 @@ function ArmyWeaponTransferModal({ isOpen, stack, groups, isSaving, errorMessage
               <input type="number" min={1} max={stack.quantity} value={quantity} onChange={(event) => setQuantity(event.target.value)} />
             </label>
           </div>
+
+          {reserveMoveNote ? <p className="form-message army-reserve-move-note">{reserveMoveNote}</p> : null}
 
           {selectedTargetGroup?.type === 'holding' ? (
             <ArmyHoldingDistributionPreview

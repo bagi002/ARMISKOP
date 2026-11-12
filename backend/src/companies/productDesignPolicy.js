@@ -5,6 +5,7 @@ import { POSITION_LEVEL_OFFSETS } from './companyConstants.js';
 
 // Dizajn proizvoda: nivo L iz T i pozicije, udeli statistika oko L (+-0,2) i statistike u limitima kategorije.
 const WORK_FACTORS = Object.freeze({
+  small_arms: 1,
   armored_vehicles: 1, artillery: 1, tanks: 1, pvo: 1.5, helicopters: 1.5, aircraft: 1.5
 });
 const MIX_BIASES = Object.freeze({
@@ -36,9 +37,10 @@ function resolveDesignStats(category, level, mix = 'balanced') {
   }
 
   const shares = resolveDesignShares(level, mix);
+  const precision = 10 ** (constraints.statDecimals ?? 0);
   return Object.fromEntries(STAT_KEYS.map((key) => {
     const range = constraints[key];
-    return [key, Math.round(range.min + shares[key] * (range.max - range.min))];
+    return [key, Math.round((range.min + shares[key] * (range.max - range.min)) * precision) / precision];
   }));
 }
 
@@ -47,7 +49,7 @@ function resolveLevelFromStats(category, stats) {
   const constraints = marketWeaponCategoryConstraints[category];
   const shares = STAT_KEYS.map((key) => {
     const range = constraints[key];
-    return clampUnit((Number(stats[key]) - range.min) / Math.max(1, range.max - range.min));
+    return clampUnit((Number(stats[key]) - range.min) / Math.max(1e-6, range.max - range.min));
   });
   return Number((shares.reduce((sum, share) => sum + share, 0) / shares.length).toFixed(4));
 }

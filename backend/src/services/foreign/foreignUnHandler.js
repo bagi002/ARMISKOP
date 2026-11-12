@@ -1,0 +1,77 @@
+import { decideMembershipVote, decideResolutionVote, resolveSurplus, roundDown, summarizeResolution } from '../../../../shared/government/index.js';
+import { getSimulationUnSnapshot } from '../../repositories/simulationUnReadRepository.js';
+import { eur } from '../defense/defensePlanService.js';
+import { attempt } from '../general/generalReport.js';
+import { loadFinanceState } from '../finance/financeContext.js';
+import {
+  createUnBudgetTransferRecord, createUnMembershipRequestRecord, createUnResolutionRecord, endUnMembershipRecord, voteUnMembershipRequestRecord,
+  voteUnResolutionRecord
+} from '../simulationUnService.js';
+import { buildResolutionPayload, planLeaveUn, planUnProposal } from './foreignUnProposals.js';
+
+// UN politika (REQ-SW-437, REQ-SW-446, REQ-SW-447): clanstvo i izlazak, glasanje, predlozi rezolucija i dobrovoljne uplate.
+function hasVoted(item, stateId) {
+  return (item.votes ?? []).some((vote) => Number(vote.voterStateId) === stateId);
+}
+
+function planVotes(world, params, snapshot) {
+  const actions = [];
+  const notes = [];
+  snapshot.membershipRequests.filter((request) => request.status === 'pending' && request.stateId !== world.stateId && !hasVoted(request, world.stateId))
+    .forEach((request) => {
+      const verdict = decideMembershipVote(world.relationOf(world.stateId, request.stateId), params);
+      actions.push({ type: 'membershipVote', id: request.id, vote: verdict.vote, reason: `Clanstvo ${request.stateName}: ${verdict.vote === 'yes' ? 'za' : 'protiv'} (${verdict.reason})` });
+    });
+  snapshot.resolutions.filter((resolution) => resolution.status === 'pending' && !hasVoted(resolution, world.stateId)).forEach((resolution) => {
+    const verdict = decideResolutionVote({
+      ...summarizeResolution(resolution, world),
+      proposerRelation: world.relationOf(world.stateId, resolution.proposerStateId)
+    }, params);
+    if (verdict.vote === 'none') notes.push(`Rezolucija ${resolution.resolutionNumber}: uzdrzan (${verdict.reason}).`);
+    else actions.push({ type: 'resolutionVote', id: resolution.id, vote: verdict.vote, reason: `Rezolucija ${resolution.resolutionNumber} "${resolution.title}": ${verdict.vote === 'yes' ? 'za' : 'protiv'} (${verdict.reason})` });
+  });
+  return { actions, notes };
+}
+
+async function planUn(world, params) {
+  const snapshot = await getSimulationUnSnapshot(world.simulationId);
+  const member = snapshot.memberStates.some((entry) => entry.stateId === world.stateId);
+  if (!member) {
+    const pending = snapshot.membershipRequests.some((request) => request.stateId === world.stateId && request.status === 'pending');
+    if (!params.joinUn) return { actions: [], skipped: [], notes: ['Drzava nije clanica UN; trazenje clanstva nije ukljuceno.'] };
+    if (pending) return { actions: [], skipped: [], notes: ['Zahtjev za clanstvo u UN ceka glasanje.'] };
+    if (params.leaveUn && world.unMeasureCount >= params.leaveUnMeasures) {
+      return { actions: [], skipped: [], notes: [`Ne trazi clanstvo dok na nas vazi ${world.unMeasureCount} mjera UN.`] };
+    }
+    return { actions: [{ type: 'join', reason: 'Zahtjev za clanstvo u UN' }], skipped: [], notes: [] };
+  }
+  const leave = planLeaveUn(world, params);
+  if (leave) return { actions: [leave], skipped: [], notes: [] };
+  const { actions, notes } = planVotes(world, params, snapshot);
+  const proposal = await planUnProposal(world, params, snapshot);
+  if (proposal) actions.push(proposal);
+  if (params.contributionPercent > 0) {
+    const finance = await loadFinanceState(world.simulationId, world.stateId);
+    const amount = finance ? roundDown(resolveSurplus(finance.foreignBalance, finance.foreignMandatory, params.contributionKeepTurns) * params.contributionPercent / 100) : 0;
+    if (amount > 0) actions.push({ type: 'contribution', amount, reason: `Dobrovoljna uplata UN ${eur(amount)}` });
+    else notes.push(`Spoljna kasa nema visak iznad obaveza za ${params.contributionKeepTurns} poteza za uplatu UN.`);
+  }
+  return { actions, skipped: [], notes: actions.length || notes.length ? notes : ['Nema glasanja ni uplata.'] };
+}
+
+async function executeUn({ simulationId, world, plan, report }) {
+  for (const action of plan.actions) {
+    await attempt(report, action.reason, () => {
+      if (action.type === 'join') return createUnMembershipRequestRecord(simulationId, { stateId: world.stateId });
+      if (action.type === 'membershipVote') return voteUnMembershipRequestRecord(simulationId, action.id, { voterStateId: world.stateId, vote: action.vote });
+      if (action.type === 'resolutionVote') return voteUnResolutionRecord(simulationId, action.id, { voterStateId: world.stateId, vote: action.vote });
+      if (action.type === 'contribution') return createUnBudgetTransferRecord(simulationId, { fromStateId: world.stateId, amount: action.amount });
+      if (action.type === 'leave') return endUnMembershipRecord(simulationId, world.stateId, { mode: 'withdrawal' });
+      return createUnResolutionRecord(simulationId, buildResolutionPayload(world, action));
+    });
+  }
+}
+
+const UN_HANDLER = Object.freeze({ plan: planUn, execute: executeUn });
+
+export { UN_HANDLER };

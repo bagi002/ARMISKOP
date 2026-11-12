@@ -1,0 +1,78 @@
+import { run } from '../../config/database.js';
+import {
+  decayUniversityXp,
+  pickEngineerName,
+  resolveEngineerLevelThreshold,
+  resolveUniversityUpkeep,
+  rollEngineerStartLevel,
+  rollGraduateCount,
+  rollGraduateSkillByWeights
+} from '../../../../shared/education/index.js';
+import { STATE_EXPENSE } from '../../../../shared/economy/stateExpensePolicy.js';
+import { rollEngineerPerk, scaleByBonus } from '../../../../shared/government/index.js';
+import { bonusesOf } from '../../repositories/simulationGovernmentBonusRepository.js';
+import { boostStartLevel } from './turnGovernment.js';
+import { isCityOccupied } from '../../models/simulationCityOccupationModel.js';
+import { insertEngineer } from '../../repositories/simulationEngineerRepository.js';
+import { recordStateExpense } from '../../repositories/simulationStateExpenseRepository.js';
+import { updateUniversityXp } from '../../repositories/simulationUniversityRepository.js';
+
+// Odrzavanje se placa po nivou na pocetku poteza (budzet moze otici u minus), pa XP pada 1.5%.
+// Univerzitet u okupiranom gradu je zatvoren: ne placa se i ne daje diplomce, a XP i dalje pada.
+// Rektor u vladi drzave smanjuje odrzavanje (REQ-SW-308).
+async function chargeAndDecayUniversities(universities, cityById, map, stats, bonusMap = new Map()) {
+  const operating = [];
+  for (const university of universities) {
+    const city = cityById.get(university.cityId);
+    if (!city) continue;
+    if (!isCityOccupied(map, city)) {
+      const upkeep = scaleByBonus(resolveUniversityUpkeep(university.level), bonusesOf(bonusMap, city.stateId), 'universityUpkeep');
+      await run('UPDATE simulation_states SET starting_budget = starting_budget - ? WHERE id = ?;', [upkeep, city.stateId]);
+      await recordStateExpense(city.stateId, STATE_EXPENSE.UNIVERSITY_UPKEEP, upkeep);
+      stats.add(city.stateId, 'upkeep', upkeep);
+      operating.push({ ...university, stateId: city.stateId });
+    }
+    await updateUniversityXp(university.id, decayUniversityXp(university.xp));
+  }
+  return operating;
+}
+
+// Diplomci: slucajno ime, vestina po tezinama usmerenja, nivo po nivou univerziteta (Akademik ga podize),
+// nacionalnost drzave univerziteta i jedan perk zauvek (nivo 1, sklonost po vestini).
+async function graduateEngineers(simulationId, universities, turnNumber, random, stats, bonusMap = new Map()) {
+  const graduates = [];
+  for (const university of universities) {
+    const count = rollGraduateCount(university.level, random);
+    for (let index = 0; index < count; index += 1) {
+      const level = boostStartLevel(rollEngineerStartLevel(university.level, random), bonusMap, university.stateId, random);
+      const skill = rollGraduateSkillByWeights(university.skillWeights, random);
+      const engineer = {
+        ...pickEngineerName(random),
+        skill,
+        perkKey: rollEngineerPerk(skill, random),
+        perkXp: 0,
+        level,
+        xp: resolveEngineerLevelThreshold(level),
+        nationalityStateId: university.stateId,
+        homeStateId: university.stateId,
+        workStateId: university.stateId,
+        universityId: university.id,
+        universityName: university.name,
+        graduatedTurn: turnNumber,
+        arrivedStateTurn: turnNumber,
+        unemployedSince: turnNumber,
+        factoryId: null,
+        joinedFactoryTurn: null,
+        migrations: 0,
+        career: [{ turn: turnNumber, type: 'graduated', text: `Diplomirao na ${university.name}` }]
+      };
+      engineer.id = await insertEngineer(simulationId, engineer);
+      graduates.push(engineer);
+      stats.add(university.stateId, 'graduates');
+      stats.best(university.stateId, level);
+    }
+  }
+  return graduates;
+}
+
+export { chargeAndDecayUniversities, graduateEngineers };

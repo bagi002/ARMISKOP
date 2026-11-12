@@ -6,33 +6,30 @@ import CreateSimulationDetailsStep from '../components/CreateSimulationDetailsSt
 import CreateSimulationPreviewStep from '../components/CreateSimulationPreviewStep';
 import CreateSimulationCitiesStep from '../components/CreateSimulationCitiesStep';
 import MapLayoutEditor from '../components/map/MapLayoutEditor';
+import DecorEditorStep from '../components/map/DecorEditorStep';
 import useMapLayoutEditor from '../hooks/useMapLayoutEditor';
+import useDecorEditorState from '../hooks/useDecorEditorState';
 import { createSimulation } from '../api/simulationsApi';
+import useMultiplayerCreation from '../hooks/useMultiplayerCreation';
 import {
+  CREATION_STEP_DESCRIPTIONS as stepDescriptions,
   createEmptyCreationStateDraft,
   ensureTrailingCreationStateDraft,
   isCreationStateDraftComplete,
   resolveCreationStateDraftsForSubmit
 } from '../utils/simulationCreationUi';
-import { applyCreationColors, buildCreationMapModel, buildDefaultCreationColors } from '../utils/simulationCreationMapUi';
+import { buildCreationMapModel, buildDefaultCreationColors } from '../utils/simulationCreationMapUi';
+import { buildCreationPayload } from '../utils/simulationCreationPayload';
 import {
   buildCreationCityMarkers,
   buildCreationCityPlans,
   findDuplicateCityName,
-  resolveCityCellsForSubmit,
-  resolveCityNamesForSubmit,
   updateCityCellDraft,
   updateCityNameDraft
 } from '../utils/simulationCreationCitiesUi';
 
-const LAST_STEP = 3;
-
-const stepDescriptions = [
-  'Unesi osnovne parametre i drzave. Cim popunis jednu drzavu, automatski se otvara naredni red. Drzava moze odmah biti i konfederacija.',
-  'Kontinent je tacne velicine zbira svih teritorija. Prevlaci drzave, zamenjuj im mesta, zakljucaj polozaje, izaberi boje i sa kim moraju graniciti.',
-  'Svaka drzava dobija glavni grad i jos gradova prema velicini. Broj stanovnika i polozaj su automatski, a ti das imena.',
-  'Proveri mapu i podatke pre kreiranja. Mapa samo prikazuje teritorije i ne menja obracune u igri.'
-];
+const DECOR_STEP = 3;
+const LAST_STEP = 4;
 
 function CreateSimulationPage() {
   const navigate = useNavigate();
@@ -40,6 +37,7 @@ function CreateSimulationPage() {
   const [simulationName, setSimulationName] = useState('');
   const [startYear, setStartYear] = useState('2026');
   const [states, setStates] = useState([createEmptyCreationStateDraft()]);
+  const multiplayer = useMultiplayerCreation(setStates);
   const [isSaving, setIsSaving] = useState(false);
   const [message, setMessage] = useState({ type: '', text: '' });
   const statesForSubmit = useMemo(() => resolveCreationStateDraftsForSubmit(states), [states]);
@@ -50,6 +48,7 @@ function CreateSimulationPage() {
   const mapResult = editor.isResultCurrent ? editor.result : null;
   const cityPlans = useMemo(() => buildCreationCityPlans(entries, mapResult, cityNames), [entries, mapResult, cityNames]);
   const [cityCells, setCityCells] = useState({});
+  const decorEditor = useDecorEditorState({ isActive: step === DECOR_STEP });
   const cityMarkers = useMemo(
     () => buildCreationCityMarkers(cityPlans, mapResult, cityCells),
     [cityPlans, mapResult, cityCells]
@@ -86,6 +85,8 @@ function CreateSimulationPage() {
       setMessage({ type: 'error', text: 'Unesi naziv simulacije, pocetnu godinu i bar jednu kompletno popunjenu drzavu.' });
       return;
     }
+    const multiplayerError = step === 0 ? multiplayer.validate(statesForSubmit) : '';
+    if (multiplayerError) return setMessage({ type: 'error', text: multiplayerError });
     if (step === 0 && !hasTerritory) {
       setMessage({ type: 'error', text: 'Bar jedna drzava mora imati teritoriju da bi mapa mogla da se napravi.' });
       return;
@@ -109,17 +110,9 @@ function CreateSimulationPage() {
     }
     try {
       setIsSaving(true);
-      const response = await createSimulation({
-        name: simulationName,
-        startYear,
-        states: applyCreationColors(statesForSubmit, editor.state.colors),
-        map: {
-          seed: editor.state.seed,
-          anchors: editor.state.anchors,
-          cityNames: resolveCityNamesForSubmit(cityPlans),
-          cityCells: resolveCityCellsForSubmit(cityMarkers)
-        }
-      });
+      const response = await createSimulation(buildCreationPayload({
+        simulationName, startYear, multiplayer, statesForSubmit, editor, cityPlans, cityMarkers, decorSettings: decorEditor.settings
+      }));
       navigate(`/simulations/${response.id}`);
     } catch (error) {
       setMessage({ type: 'error', text: error.message });
@@ -131,7 +124,7 @@ function CreateSimulationPage() {
   return (
     <>
       <PageHero title="Kreiranje nove simulacije" description={stepDescriptions[step]} />
-      <section className={`panel-card ${step === 1 ? 'creation-map-card' : ''}`}>
+      <section className={`panel-card ${step === 1 || step === DECOR_STEP ? 'creation-map-card' : ''}`}>
         <CreationStepper
           activeIndex={step}
           onSelect={(index) => (index <= step ? setStep(index) : goNext())}
@@ -143,6 +136,7 @@ function CreateSimulationPage() {
               simulationName={simulationName}
               startYear={startYear}
               states={states}
+              multiplayer={multiplayer}
               onNameChange={setSimulationName}
               onYearChange={setStartYear}
               onStateChange={handleStateChange}
@@ -162,6 +156,16 @@ function CreateSimulationPage() {
               onAllCityPositionsReset={() => setCityCells({})}
             />
           ) : null}
+          {step === DECOR_STEP ? (
+            <DecorEditorStep
+              result={editor.result}
+              mapSeed={editor.state.seed}
+              colorOf={(key) => editor.state.colors[key] ?? '#6b7a74'}
+              nameOf={(key) => entries.find((entry) => entry.key === key)?.name ?? ''}
+              cityMarkers={cityMarkers}
+              editor={decorEditor}
+            />
+          ) : null}
           {step === LAST_STEP ? (
             <CreateSimulationPreviewStep
               simulationName={simulationName}
@@ -178,7 +182,7 @@ function CreateSimulationPage() {
             ) : null}
             {step < LAST_STEP ? (
               <button type="button" className="button primary" onClick={goNext} disabled={step >= 1 && !mapReady}>
-                {['Dalje: raspored na mapi', 'Dalje: gradovi', 'Dalje: pregled'][step]}
+                {['Dalje: raspored na mapi', 'Dalje: gradovi', 'Dalje: detalji mape', 'Dalje: pregled'][step]}
               </button>
             ) : (
               <button type="submit" className="button primary" disabled={isSaving || !mapReady || !detailsComplete}>

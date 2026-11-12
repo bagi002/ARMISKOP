@@ -1,0 +1,128 @@
+import { useMemo, useState } from 'react';
+import { cancelUnitOrder, issueUnitOrder } from '../api/simulationMovementApi';
+import { buildMapUnitNodes, expandSelection, resolvePendingPatrolPoint, resolveUnitRoute } from '../utils/mapUnitsUi';
+import { createUnitRouteOverlay } from '../utils/mapRenderer/unitRouteOverlay.js';
+
+// Izbor jedinica i naredjenja na mapi (REQ-SW-347, REQ-SW-351). pendingOrder ceka klik na cilj:
+// celija (Kreni, Povlacenje, Patrola x2), jedinica ili grad (Napadni), grad (Garnizon, Baza), bitka.
+const TARGET_HINTS = {
+  move: 'Klikni celiju na koju jedinica ide.',
+  retreat: 'Klikni celiju do koje se jedinica povlaci.',
+  attack: 'Klikni neprijateljsku jedinicu, grad ili celiju.',
+  garrison: 'Klikni grad za garnizon.',
+  rebase: 'Klikni grad ili vazduhoplovnu bazu u koju se avijacija premjesta.',
+  patrol: 'Klikni prvu tacku patrole.',
+  join_battle: 'Klikni ikonu bitke.'
+};
+
+// Avijacija ulazi u bitku samo iz dometa svoje baze (REQ-SW-357).
+const AIR_TARGET_HINTS = { join_battle: 'Klikni ikonu bitke u dometu baze (plavi krug).' };
+
+function cellOf(target) {
+  return target?.cell ?? target?.city?.cell ?? target?.unit?.cell ?? undefined;
+}
+
+function buildPayload(type, target, pending) {
+  if (type === 'attack' && target.kind === 'unit') return { type, targetGroupId: target.unitId };
+  if ((type === 'attack' || type === 'garrison' || type === 'rebase') && target.kind === 'city') return { type, targetCityId: target.city.id };
+  if (type === 'rebase' && target.kind === 'airBase') return { type, targetBaseId: target.airBase.id };
+  if (type === 'join_battle' && target.kind === 'battle') return { type, targetBattleId: target.battle.id };
+  if (type === 'patrol') return pending.firstCell === undefined || cellOf(target) === undefined ? null : { type, patrolCells: [pending.firstCell, cellOf(target)] };
+  if (cellOf(target) !== undefined && ['move', 'retreat', 'attack'].includes(type)) return { type, targetCell: cellOf(target) };
+  return null;
+}
+
+function useMapUnits({ simulationId, record, canCommand, onUnitsChange }) {
+  const [selectedIds, setSelectedIds] = useState(() => new Set());
+  const [pending, setPending] = useState(null);
+  const [message, setMessage] = useState('');
+  const [isBusy, setIsBusy] = useState(false);
+  const nodes = useMemo(() => buildMapUnitNodes(record.map, record.units ?? [], record.states), [record.map, record.units, record.states]);
+  const nodeById = useMemo(() => new Map(nodes.map((node) => [node.id, node])), [nodes]);
+  const selectedNodes = [...selectedIds].map((id) => nodeById.get(id)).filter(Boolean);
+  const highlightIds = useMemo(() => expandSelection(nodes, selectedIds), [nodes, selectedIds]);
+  const overlay = useMemo(() => createUnitRouteOverlay([
+    ...[...highlightIds].map((id) => resolveUnitRoute(record.map, nodeById.get(id))),
+    pending?.type === 'patrol' ? resolvePendingPatrolPoint(record.map, pending.firstCell) : null
+  ].filter(Boolean)), [highlightIds, nodeById, record.map, pending]);
+  const commandable = selectedNodes.filter((node) => canCommand(node.stateId));
+  const airRangePoints = useMemo(() => [...highlightIds].map((id) => nodeById.get(id))
+    .filter((node) => node?.isBaseBound && node.x !== undefined).map((node) => ({ x: node.x, y: node.y })), [highlightIds, nodeById]);
+  const isAirOnly = commandable.length > 0 && commandable.every((node) => node.isBaseBound);
+
+  // Naredjenje ide svakoj izabranoj grupi koja nije ispod druge izabrane (formacija ostaje zajedno).
+  const orderRoots = () => commandable.filter((node) => {
+    for (let parent = nodeById.get(node.parentId); parent; parent = nodeById.get(parent.parentId)) if (selectedIds.has(parent.id)) return false;
+    return true;
+  });
+
+  const run = async (work) => {
+    setIsBusy(true);
+    setMessage('');
+    try {
+      let units = null;
+      for (const node of orderRoots()) units = (await work(node))?.units ?? units;
+      if (units) onUnitsChange(units);
+    } catch (error) {
+      setMessage(error.message);
+    } finally {
+      setIsBusy(false);
+      setPending(null);
+    }
+  };
+
+  const issue = (payload) => run((node) => issueUnitOrder(simulationId, node.armyId, node.id, payload));
+  const startOrder = (type) => {
+    if (type === 'hold') return issue({ type });
+    setPending({ type });
+    return setMessage('');
+  };
+
+  // Klik na mapi: cilj zapocetog naredjenja ili izbor jedinice. Vraca true kada je klik potrosen.
+  const handleMapClick = (target, meta = {}) => {
+    if (pending) {
+      if (!target) return true;
+      const payload = buildPayload(pending.type, target, pending);
+      if (pending.type === 'patrol' && pending.firstCell === undefined && cellOf(target) !== undefined) {
+        setPending({ ...pending, firstCell: cellOf(target) });
+        return true;
+      }
+      if (payload) issue(payload); else setMessage('Taj cilj ne odgovara naredjenju.');
+      return true;
+    }
+    if (target?.kind === 'unit') {
+      setSelectedIds((current) => (meta.additive ? new Set([...current, target.unitId]) : new Set([target.unitId])));
+      return true;
+    }
+    if (!meta.additive) setSelectedIds(new Set());
+    return false;
+  };
+
+  const selectInBox = (rect) => setSelectedIds(new Set(nodes.filter((node) => node.x !== undefined
+    && node.x >= rect.minX && node.x <= rect.maxX && node.y >= rect.minY && node.y <= rect.maxY).map((node) => node.id)));
+
+  return {
+    nodes,
+    selectedIds,
+    selectedNodes,
+    commandable,
+    highlightIds,
+    overlay,
+    pending,
+    airRangePoints,
+    hint: pending ? (pending.type === 'patrol' && pending.firstCell !== undefined ? 'Klikni drugu tacku patrole.'
+      : (isAirOnly && AIR_TARGET_HINTS[pending.type]) || TARGET_HINTS[pending.type]) : null,
+    message,
+    isBusy,
+    select: (ids) => setSelectedIds(new Set(ids)),
+    clearSelection: () => setSelectedIds(new Set()),
+    startOrder,
+    cancelPending: () => setPending(null),
+    issue,
+    cancelOrders: () => run((node) => cancelUnitOrder(simulationId, node.armyId, node.id)),
+    handleMapClick,
+    selectInBox
+  };
+}
+
+export default useMapUnits;

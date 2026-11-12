@@ -1,6 +1,10 @@
 import { all } from '../../config/database.js';
 import { loadStateTurnIncomes } from '../../repositories/simulationStateIncomeRepository.js';
 import { resolveUnPolicyForMemberState } from '../../repositories/simulationUnPolicyReadRepository.js';
+import { budgetPotsColumn, parseBudgetPots } from '../../models/stateBudgetPotsModel.js';
+import { bonusFactor } from '../../../../shared/government/index.js';
+import { bonusesOf, loadSimulationGovernmentBonuses } from '../../repositories/simulationGovernmentBonusRepository.js';
+import { loadReputationMap, reputationOf } from '../../repositories/diplomacy/reputationRepository.js';
 
 // Javni podaci o kupcima i signali trzista (REQ-SW-168): samo citanje, bez uticaja na rat ili UN.
 async function loadTimeline(simulationId) {
@@ -32,12 +36,15 @@ async function loadObligationsByState(simulationId) {
 // Kupci: drzave i UN entitet (placa iz UN trezora, REQ-SW-206) sa budzetom, prihodom, ratom, UN ogranicenjima i obavezama.
 async function loadBuyerStates(simulationId) {
   const stateRows = await all(
-    'SELECT id, name, starting_budget, is_confederation, is_un_entity FROM simulation_states WHERE simulation_id = ? ORDER BY id;',
+    `SELECT id, name, starting_budget, is_confederation, is_un_entity, ${budgetPotsColumn('simulation_states.id')}
+     FROM simulation_states WHERE simulation_id = ? ORDER BY id;`,
     [simulationId]
   );
   const { incomes } = await loadStateTurnIncomes(simulationId);
   const atWar = await loadActiveWarStateIds(simulationId);
   const obligations = await loadObligationsByState(simulationId);
+  const governmentBonuses = await loadSimulationGovernmentBonuses(simulationId);
+  const reputations = await loadReputationMap(simulationId);
   const buyers = [];
 
   for (const row of stateRows) {
@@ -46,13 +53,17 @@ async function loadBuyerStates(simulationId) {
       id: Number(row.id),
       name: row.name,
       budget: Number(row.starting_budget || 0),
+      militaryBudget: parseBudgetPots(row.budget_pots)?.military ?? null,
       income: Number(incomes.get(Number(row.id))?.grossIncome || 0),
       isConfederation: Number(row.is_confederation) === 1,
       isUnEntity: Number(row.is_un_entity) === 1,
       atWar: atWar.has(Number(row.id)),
       marketBan: Boolean(policy.marketPurchaseBan),
       blockedCategories: [...(policy.blockedCategories ?? [])],
-      obligations: obligations.get(Number(row.id)) ?? 0
+      obligations: obligations.get(Number(row.id)) ?? 0,
+      reputation: reputationOf(reputations, row.id),
+      // Pregovarac nabavke u vladi kupca (REQ-SW-308) snizava cenu novih ugovora.
+      governmentPriceFactor: bonusFactor(bonusesOf(governmentBonuses, row.id), 'procurementPrice')
     });
   }
 

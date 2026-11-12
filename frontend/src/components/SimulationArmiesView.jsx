@@ -3,6 +3,8 @@ import PageHero from './PageHero';
 import SimulationArmiesTable from './SimulationArmiesTable';
 import SimulationSidebar from './SimulationSidebar';
 import { createEmptyArmyDraft } from '../utils/simulationArmiesUi';
+import { useMultiplayer } from '../context/MultiplayerContext';
+import { buildSimulationCrumbs } from '../utils/simulationNavigation';
 
 function SimulationArmiesView({
   simulation,
@@ -18,13 +20,15 @@ function SimulationArmiesView({
   onCloseCreate,
   onCreateSubmit
 }) {
+  const { ownsState } = useMultiplayer();
   return (
     <div className="simulation-home-layout">
       <SimulationSidebar mode="simulation" simulationId={simulationId} activeItem="armies" />
 
       <div className="simulation-main-content">
         <PageHero
-          title={`${simulation.name} - Vojske`}
+          title="Vojske"
+          crumbs={buildSimulationCrumbs(simulationId, simulation.name, 'armies')}
           description="Pregled svih vojski u simulaciji. Klik na vojsku otvara njenu strukturu i organizaciju."
           titleAction={
             <button type="button" className="button primary" onClick={onOpenCreate}>
@@ -47,7 +51,7 @@ function SimulationArmiesView({
       <ArmyEditorModal
         isOpen={isCreateModalOpen}
         initialDraft={createEmptyArmyDraft()}
-        states={simulation.states}
+        states={simulation.states.filter((state) => ownsState(state.id))}
         isSaving={isSaving}
         errorMessage={modalError}
         onClose={onCloseCreate}

@@ -6,6 +6,7 @@ import {
   findArmyWeaponStackRow
 } from './simulationArmyStructureShared.js';
 import { relocateWeaponStackQuantity, resolveWeaponRelocationTarget } from './simulationArmyWeaponRelocation.js';
+import { sendExcessAfterRiflesLeft } from './simulationArmyExcessRepository.js';
 
 async function findTransferableWeaponStack(simulationId, armyId, stackId, quantity, actionLabel) {
   const sourceStack = await findArmyWeaponStackRow(simulationId, armyId, stackId);
@@ -63,6 +64,7 @@ async function retireSimulationArmyWeaponStack(simulationId, armyId, stackId, pa
       [payload.quantity, stackId]
     );
   }
+  await sendExcessAfterRiflesLeft(simulationId, sourceStack);
 
   return findSimulationArmyStructureById(simulationId, armyId);
 }

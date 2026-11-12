@@ -12,13 +12,19 @@ const battleCompletionReasonLabels = {
   attacker_withdrawal: 'Povlacenje snaga napadaca',
   defender_withdrawal: 'Povlacenje snaga odbrane',
   peace_agreement: 'Mirovni sporazum',
-  war_completed: 'Zavrsetak rata'
+  war_completed: 'Zavrsetak rata',
+  army_reform: 'Reforma vojske (prelaz na ljudstvo)',
+  battle_reform: 'Prelaz na bitke susreta jedinica',
+  attacker_broken: 'Napadac pao ispod praga snage',
+  defender_broken: 'Branilac pao ispod praga snage'
 };
 
 const battleOutcomeLabels = {
   attacker_gain: 'Dobitak napadaca',
   defender_gain: 'Dobitak odbrane',
-  draw: 'Bez teritorijalne promene'
+  draw: 'Bez teritorijalne promene',
+  attacker_won: 'Pobeda napadaca',
+  defender_won: 'Pobeda odbrane'
 };
 
 function normalizeBattleRow(row) {
@@ -65,6 +71,11 @@ function normalizeBattleRow(row) {
     outcome: row.outcome ?? null,
     outcomeLabel: row.outcome ? battleOutcomeLabels[row.outcome] ?? row.outcome : null,
     territoryTransfer: Number(row.territory_transfer ?? 0),
+    // Bitka susreta (REQ-SW-353, REQ-SW-354): centar na mapi, referentna snaga strana i porazena strana.
+    isContact: row.origin === 'contact',
+    centerCell: row.map_center_cell === null || row.map_center_cell === undefined ? null : Number(row.map_center_cell),
+    referenceStrength: { attacker: Number(row.ref_attacker_points ?? 0), defender: Number(row.ref_defender_points ?? 0) },
+    loserRole: row.loser_role ?? null,
     version: Number(row.version),
     createdAt: row.created_at
   };
@@ -83,6 +94,8 @@ function normalizeEngagementRow(row) {
     armyName: row.current_army_name ?? row.army_name_snapshot,
     groupId: row.group_id === null ? null : Number(row.group_id),
     groupName: row.current_group_name ?? row.group_name_snapshot,
+    unitType: row.current_unit_type ?? null,
+    stateColor: row.state_color ?? null,
     isUnContingent: Number(row.is_un_contingent ?? 0) === 1,
     status: row.status,
     releaseReason: row.release_reason ?? null,

@@ -4,9 +4,24 @@ import { formatGdpPerCapita } from './stateGdpUi.js';
 const SERIES_PALETTE = ['#6fa8dc', '#e06666', '#93c47d', '#f6b26b', '#8e7cc3', '#76a5af', '#ffd966', '#c27ba0', '#a4c2f4', '#b6d7a8'];
 
 const STATE_METRICS = [
-  { key: 'territory', label: 'Teritorija', format: (value) => `${formatRoundedNumber(value)} km2` },
-  { key: 'population', label: 'Stanovnistvo', format: (value) => formatRoundedNumber(value) },
-  { key: 'armyPoints', label: 'Poeni vojske', format: (value) => formatRoundedNumber(value) },
+  {
+    key: 'territory',
+    label: 'Teritorija',
+    format: (value) => `${formatRoundedNumber(value)} km2`,
+    note: 'Povrsina koju drzava drzi na kraju poteza (konfederacija: zbir clanica).'
+  },
+  {
+    key: 'population',
+    label: 'Stanovnistvo',
+    format: (value) => formatRoundedNumber(value),
+    note: 'Stanovnici svih gradova drzave. "Po nacionalnosti" prikazuje sastav drzave ili celog sveta na istom grafikonu.'
+  },
+  {
+    key: 'armyPoints',
+    label: 'Poeni vojske',
+    format: (value) => formatRoundedNumber(value),
+    note: 'Zbir poena naoruzanja svih vojski drzave.'
+  },
   {
     key: 'income',
     label: 'Prihod po potezu',
@@ -20,6 +35,14 @@ const STATE_METRICS = [
     format: (value) => formatGdpPerCapita(value),
     note: 'Prihod po potezu podeljen brojem stanovnika drzave u tom potezu (konfederacija: doprinosi / stanovnici clanica). '
       + 'Potezi bez prihoda ili bez stanovnika nemaju vrednost.'
+  },
+  {
+    key: 'knowledgeIndex',
+    label: 'Indeks znanja',
+    format: (value) => formatRoundedNumber(value),
+    note: 'Univerziteti (10 + 5 po nivou, samo neokupirani gradovi) i inzenjeri koji rade u drzavi (2 + nivo). '
+      + 'Konfederacija: zbir clanica. Visok indeks privlaci inzenjere, a nizak (ispod 50% svetskog proseka) ih tera da odu. '
+      + 'Potezi pre uvodjenja ovog pokazatelja nemaju vrednost.'
   }
 ];
 

@@ -4,6 +4,7 @@ import {
   findSimulationArmyById
 } from '../repositories/simulationArmyRepository.js';
 import { ensureArmyNotEngaged } from '../repositories/simulationBattleLockRepository.js';
+import { renameSimulationArmy } from '../repositories/simulationArmyRenameRepository.js';
 
 function parsePositiveInteger(value, fieldLabel) {
   const parsed = Number(value);
@@ -52,6 +53,17 @@ async function getSimulationArmyRecordById(simulationIdValue, armyIdValue) {
   return army;
 }
 
+const MAX_ARMY_NAME_LENGTH = 60;
+
+async function renameSimulationArmyRecord(simulationIdValue, armyIdValue, payload) {
+  const simulationId = parsePositiveInteger(simulationIdValue, 'ID simulacije');
+  const armyId = parsePositiveInteger(armyIdValue, 'ID vojske');
+  const name = String(payload?.name ?? '').trim().replace(/\s+/g, ' ');
+  if (!name) throw new Error('Naziv vojske je obavezan.');
+  if (name.length > MAX_ARMY_NAME_LENGTH) throw new Error(`Naziv vojske moze imati najvise ${MAX_ARMY_NAME_LENGTH} znakova.`);
+  return renameSimulationArmy(simulationId, armyId, name);
+}
+
 async function deleteSimulationArmyRecord(simulationIdValue, armyIdValue) {
   const simulationId = parsePositiveInteger(simulationIdValue, 'ID simulacije');
   const armyId = parsePositiveInteger(armyIdValue, 'ID vojske');
@@ -61,4 +73,4 @@ async function deleteSimulationArmyRecord(simulationIdValue, armyIdValue) {
   return deleteSimulationArmy(simulationId, armyId);
 }
 
-export { createSimulationArmyRecord, deleteSimulationArmyRecord, getSimulationArmyRecordById };
+export { createSimulationArmyRecord, deleteSimulationArmyRecord, getSimulationArmyRecordById, renameSimulationArmyRecord };

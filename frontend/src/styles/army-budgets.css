@@ -1,0 +1,43 @@
+/* Budzeti vojski na kartici Vojska stranice drzave (REQ-SW-388) */
+.budget-pot-armies { margin-left: auto; padding: 0.2rem 0.7rem; font-size: 0.78rem; text-decoration: none; }
+.army-budgets-section { display: grid; gap: 1rem; }
+.army-budgets-view { --budget-warn: #e0a33a; display: grid; gap: 1rem; }
+.army-budget-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 0.8rem; }
+
+.army-budget-card {
+  display: grid;
+  gap: 0.6rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--army-color);
+  border-radius: 12px;
+  background: var(--bg-secondary);
+}
+.army-budget-card header { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.army-budget-card h3 { display: flex; align-items: center; gap: 0.45rem; margin: 0; font-size: 1rem; }
+.army-budget-card h3 i { width: 0.7rem; height: 0.7rem; border-radius: 3px; background: var(--army-color); }
+.army-budget-card h3 a { color: var(--text-primary); text-decoration: none; }
+.army-budget-card h3 a:hover { text-decoration: underline; }
+.army-budget-balance { font-size: 1.45rem; color: var(--text-primary); font-variant-numeric: tabular-nums; }
+.army-budget-balance.is-bad { color: var(--danger); }
+
+.army-budget-coverage .budget-meter span { display: block; height: 100%; background: var(--success); }
+.army-budget-coverage.is-warn .budget-meter span { background: var(--budget-warn); }
+.army-budget-coverage.is-bad .budget-meter span { background: var(--danger); }
+
+.army-budget-facts { display: grid; gap: 0.25rem; margin: 0; font-size: 0.82rem; }
+.army-budget-facts div { display: flex; justify-content: space-between; gap: 0.5rem; }
+.army-budget-facts dt { color: var(--text-secondary); }
+.army-budget-facts dd { margin: 0; color: var(--text-primary); font-variant-numeric: tabular-nums; }
+.army-budget-facts .is-strong dt,
+.army-budget-facts .is-strong dd { font-weight: 700; color: var(--text-primary); }
+
+.army-budget-share { display: grid; gap: 0.3rem; padding-top: 0.5rem; border-top: 1px solid var(--border); }
+.army-budget-share label { color: var(--text-secondary); font-size: 0.75rem; font-weight: 600; }
+.army-budget-share input[type='range'] { accent-color: var(--army-color); }
+
+.armyv3-kpi-hint { display: block; color: var(--text-secondary); font-size: 0.72rem; }
+
+@media (max-width: 900px) {
+  .army-budgets-view .budget-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

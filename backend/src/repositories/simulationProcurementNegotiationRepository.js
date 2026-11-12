@@ -91,6 +91,19 @@ async function expireNegotiations(simulationId, turn) {
   return rows.map((row) => Number(row.id));
 }
 
+// Otvoreni pregovori cija ponuda jos vazi; osnova za rezervaciju robe i kapaciteta (REQ-SW-235).
+async function listOpenNegotiationsForHolds(simulationId, turn) {
+  const rows = await all(
+    `SELECT id, company_id, product_id, state_id, origin, round, variants_json FROM simulation_procurement_negotiations
+     WHERE simulation_id = ? AND status = 'offered' AND expires_turn >= ?;`,
+    [simulationId, turn]
+  );
+  return rows.map((row) => ({
+    id: Number(row.id), companyId: Number(row.company_id), productId: Number(row.product_id), stateId: Number(row.state_id),
+    origin: row.origin, round: Number(row.round), variants: parseJson(row.variants_json, [])
+  }));
+}
+
 async function countOpenProactiveOffers(companyId) {
   const [row] = await all("SELECT COUNT(*) AS total FROM simulation_procurement_negotiations WHERE company_id = ? AND origin = 'proactive' AND status = 'offered';", [companyId]);
   return Number(row?.total ?? 0);
@@ -108,6 +121,7 @@ export {
   insertNegotiation,
   listLastProactiveTurns,
   listNegotiations,
+  listOpenNegotiationsForHolds,
   setNegotiationStatus,
   updateNegotiationOffer
 };

@@ -4,7 +4,7 @@ import { validateBoardDecision } from '../../companies/agent/agentActionValidato
 import { OFFER_VALIDITY_TURNS } from '../../companies/companyConstants.js';
 import { describeAdjustment } from '../../companies/marketPricePolicy.js';
 import { recordLedger } from '../../repositories/simulationCompanyRepository.js';
-import { cancelStockOrders, updateLine } from '../../repositories/simulationCompanyAssetRepository.js';
+import { cancelStockOrders, markLineSold } from '../../repositories/simulationCompanyAssetRepository.js';
 import { insertDecision } from '../../repositories/simulationCompanyMemoryRepository.js';
 import { updateProduct } from '../../repositories/simulationCompanyProductRepository.js';
 import { insertNegotiation } from '../../repositories/simulationProcurementNegotiationRepository.js';
@@ -41,7 +41,7 @@ async function applyAction(context, company, option, action) {
     case 'ALLOCATE_RESEARCH':
       return allocateResearch(context, company, option);
     case 'SELL_LINE':
-      await updateLine(option.lineId, { state: 'sold' });
+      if (!(await markLineSold(option.lineId))) return null;
       return recordLedger({ simulationId: context.simulationId, companyId: company.id, turn: context.timeline.turn, entryType: 'line_sale', amount: option.salvage, note: 'Prodaja konzervisane linije' });
     case 'SEND_PROACTIVE_OFFER':
       return sendProactiveOffer(context, company, option, action.reason);

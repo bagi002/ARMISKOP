@@ -3,16 +3,33 @@ import { resolveFactoryCapacity, resolveFactoryProfit } from './factoryPolicy.js
 const TAX_PER_UNEMPLOYED = 1;
 const TAX_PER_EMPLOYED = 2;
 
-// factories: [{ level }]; vraca radnike po fabrici istim redosledom.
+function engineerShare(factory, key) {
+  return Math.max(0, Math.min(0.95, Number(factory.engineerEffects?.[key]) || 0));
+}
+
+// Racionalizacija smanjuje broj radnih mesta fabrike za isti puni ucinak.
+function resolveFactoryJobs(factory) {
+  return Math.round(resolveFactoryCapacity(factory.level) * (1 - engineerShare(factory, 'rationalization')));
+}
+
+// Profit racuna radnike kao da ih ima workers / (1 - R) (najvise kapacitet), pa uvecava za produktivnost.
+function resolveFactoryEngineeredProfit(factory, workers) {
+  const capacity = resolveFactoryCapacity(factory.level);
+  const effective = Math.min(capacity, Math.max(0, workers) / (1 - engineerShare(factory, 'rationalization')));
+  return resolveFactoryProfit(effective) * (1 + engineerShare(factory, 'productivity'));
+}
+
+// factories: [{ level, engineerEffects? }]; vraca radnike i profit po fabrici istim redosledom.
 function resolveCityEmployment(population, factories = []) {
   const residents = Math.max(0, Math.floor(Number(population) || 0));
-  const capacities = factories.map((factory) => resolveFactoryCapacity(factory.level));
+  const capacities = factories.map(resolveFactoryJobs);
   const demand = capacities.reduce((sum, capacity) => sum + capacity, 0);
   const ratio = demand > residents && demand > 0 ? residents / demand : 1;
   const workersByFactory = capacities.map((capacity) => Math.floor(capacity * ratio));
   const employed = workersByFactory.reduce((sum, workers) => sum + workers, 0);
+  const profitByFactory = factories.map((factory, index) => resolveFactoryEngineeredProfit(factory, workersByFactory[index]));
 
-  return { employed, unemployed: residents - employed, workersByFactory, capacity: demand };
+  return { employed, unemployed: residents - employed, workersByFactory, profitByFactory, capacity: demand };
 }
 
 function resolveCityTax(employed, unemployed) {
@@ -27,7 +44,7 @@ function resolveUnemploymentPercent(employed, unemployed) {
 // Procena prihoda grada u sledecem potezu (porez + profit fabrika).
 function resolveCityIncome(population, factories = []) {
   const employment = resolveCityEmployment(population, factories);
-  const factoryIncome = employment.workersByFactory.reduce((sum, workers) => sum + resolveFactoryProfit(workers), 0);
+  const factoryIncome = employment.profitByFactory.reduce((sum, profit) => sum + profit, 0);
 
   return {
     ...employment,
@@ -43,5 +60,7 @@ export {
   resolveCityEmployment,
   resolveCityIncome,
   resolveCityTax,
+  resolveFactoryEngineeredProfit,
+  resolveFactoryJobs,
   resolveUnemploymentPercent
 };

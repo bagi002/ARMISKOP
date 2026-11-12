@@ -1,0 +1,21 @@
+import { Router } from 'express';
+import {
+  answerOffer,
+  getDiplomacy,
+  getStateRelations,
+  postOffer,
+  postTreatyCancel
+} from '../controllers/simulationDiplomacyController.js';
+
+// Diplomatija (REQ-SW-370): montira se pod /simulations/:simulationId.
+const diplomacyRoutes = Router({ mergeParams: true });
+
+diplomacyRoutes.get('/diplomacy', getDiplomacy);
+diplomacyRoutes.get('/diplomacy/states/:stateId', getStateRelations);
+diplomacyRoutes.post('/diplomacy/offers', postOffer);
+diplomacyRoutes.post('/diplomacy/offers/:offerId/accept', answerOffer('accept'));
+diplomacyRoutes.post('/diplomacy/offers/:offerId/reject', answerOffer('reject'));
+diplomacyRoutes.post('/diplomacy/offers/:offerId/withdraw', answerOffer('withdraw'));
+diplomacyRoutes.post('/diplomacy/treaties/:treatyId/cancel', postTreatyCancel);
+
+export default diplomacyRoutes;

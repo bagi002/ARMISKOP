@@ -133,6 +133,11 @@ function normalizePeaceClauses(value) {
     );
   }
 
+  const restoredIds = clauses.filter((clause) => clause.type === 'state_restoration').map((clause) => clause.restoredStateId);
+  if (new Set(restoredIds).size !== restoredIds.length) {
+    throw validationError('Sporazum moze obnoviti istu drzavu samo jednom.', 'duplicate_state_restoration');
+  }
+
   return clauses;
 }
 

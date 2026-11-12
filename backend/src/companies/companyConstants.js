@@ -1,11 +1,11 @@
 // Balansne konstante AI kompanija (plan reforme nabavke, Dodatak A). Jedna verzionisana politika.
 const COMPANY_POLICY_VERSION = 1;
 
-const COMPANY_CATEGORIES = Object.freeze(['armored_vehicles', 'artillery', 'tanks', 'pvo', 'helicopters', 'aircraft']);
+const COMPANY_CATEGORIES = Object.freeze(['small_arms', 'armored_vehicles', 'artillery', 'tanks', 'pvo', 'helicopters', 'aircraft']);
 
 // Standardni modul: referentnih komada po potezu (Dodatak A).
 const STANDARD_MODULE_UNITS = Object.freeze({
-  armored_vehicles: 24, artillery: 16, tanks: 12, pvo: 8, helicopters: 6, aircraft: 4
+  small_arms: 1200, armored_vehicles: 24, artillery: 16, tanks: 12, pvo: 8, helicopters: 6, aircraft: 4
 });
 
 const COST_RATES = Object.freeze({ material: 0.45, labor: 0.25 });
@@ -47,6 +47,12 @@ const CAPACITY_RULES = Object.freeze({
   expansionCostMultiplier: 2,
   preparationTurns: 2,
   growthCapPerFourTurns: 0.25,
+  // Prosirenje pokriveno ugovorima sme brze (REQ-SW-225).
+  coveredGrowthCapPerFourTurns: 0.5,
+  addShare: 0.25,
+  severeAddShare: 0.5,
+  severeBacklogTurns: 8,
+  maxParallelBuilds: 2,
   salvageShare: 0.3,
   minimumModuleShare: 0.25,
   entryModuleShare: 0.5,
@@ -80,6 +86,8 @@ const INDUSTRY_FACTOR_BOUNDS = Object.freeze({ min: 0.1, max: 0.6 });
 
 const TRIAL_SERIES_SHARE = 0.5;
 const PAYMENT_TOLERANCE_TURNS = 1;
+// Naknada pri otkazu iz uplacenog a nepredatog, kao udeo nepredate vrednosti (REQ-SW-223).
+const CONTRACT_CANCEL_FEES = Object.freeze({ buyer: 0.1, default: 0.2 });
 const OFFER_VALIDITY_TURNS = 1;
 const MAX_NEGOTIATION_ROUNDS = 3;
 const MAX_CONTRACT_VARIANTS = 3;
@@ -99,6 +107,7 @@ const DORMANCY_RULES = Object.freeze({
 
 export {
   BASE_STOCK_RULES,
+  CONTRACT_CANCEL_FEES,
   DORMANCY_RULES,
   CAPACITY_RULES,
   CATEGORY_ENTRY_COOLDOWN_TURNS,

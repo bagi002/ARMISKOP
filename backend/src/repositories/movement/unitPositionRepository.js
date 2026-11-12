@@ -1,0 +1,80 @@
+import { all, run } from '../../config/database.js';
+import { createHexGrid } from '../../../../shared/map/index.js';
+import { ARMY_ZONE, resolveGroupZone, resolveGroupZones } from '../../../../shared/weapons/armyReserveGroups.js';
+import { findSimulationMap } from '../simulationMapRepository.js';
+
+// Polozaj jedinica (REQ-SW-346): list ima celiju; holding je teziste; Rezerva i zona Rezerve nemaju polozaj.
+// Jedinica bez polozaja (nova, ili izasla iz Rezerve) nastaje u baznom gradu vojske (podrazumijevano
+// glavni grad). Jedinica u rezervnom sastavu stoji gdje je usla u sastav.
+async function listMovementGroupRows(simulationId) {
+  return all(
+    `SELECT g.id, g.army_id, g.parent_group_id, g.group_type, g.name, g.is_default, g.unit_type, g.personnel,
+       g.formation_status, g.formation_ready_turn, g.name_ordinal, g.map_cell, g.move_progress, g.map_order,
+       a.state_id, a.base_city_id, a.name AS army_name
+     FROM simulation_army_groups g INNER JOIN simulation_armies a ON a.id = g.army_id
+     WHERE g.simulation_id = ? ORDER BY g.id ASC;`,
+    [simulationId]
+  );
+}
+
+async function listMovementCities(simulationId) {
+  return all(
+    'SELECT id, state_id, name, map_cell, is_capital, population FROM simulation_cities WHERE simulation_id = ? ORDER BY id ASC;',
+    [simulationId]
+  );
+}
+
+async function loadMovementMap(simulationId) {
+  const map = await findSimulationMap(simulationId);
+  if (!map) return null;
+  const holderByCell = new Map(map.landCells.map((cell, local) => [Number(cell), Number(map.holders[local])]));
+  return { map, grid: createHexGrid(map.cols, map.rows), holderByCell };
+}
+
+// Bazni grad ako ga drzi neka od "svojih" drzava, inace glavni (pa najveci) grad svojih drzava.
+function resolveArmyBaseCell(army, cities, ownStates, holderByCell) {
+  const own = new Set(ownStates.map(Number));
+  const held = (city) => own.has(Number(holderByCell.get(Number(city.map_cell))));
+  const base = cities.find((city) => Number(city.id) === Number(army.base_city_id) && held(city));
+  if (base) return Number(base.map_cell);
+  const candidates = cities.filter(held).sort((left, right) => Number(right.is_capital) - Number(left.is_capital)
+    || (Number(left.state_id) === Number(army.state_id) ? -1 : 0) - (Number(right.state_id) === Number(army.state_id) ? -1 : 0)
+    || Number(right.population) - Number(left.population));
+  if (candidates[0]) return Number(candidates[0].map_cell);
+  for (const [cell, holder] of holderByCell) if (own.has(Number(holder))) return cell;
+  return null;
+}
+
+function isPositionedUnit(row, zones) {
+  return row.group_type === 'unit' && Number(row.is_default) !== 1 && resolveGroupZone(zones, row.id).zone !== ARMY_ZONE.RESERVE;
+}
+
+// Upisuje polozaj jedinicama koje ga nemaju i brise ga jedinicama u zoni Rezerve.
+async function ensureUnitPositions(simulationId, relations) {
+  const context = await loadMovementMap(simulationId);
+  if (!context) return;
+  const rows = await listMovementGroupRows(simulationId);
+  const zones = resolveGroupZones(rows);
+  const cities = await listMovementCities(simulationId);
+  for (const row of rows) {
+    const positioned = isPositionedUnit(row, zones);
+    if (!positioned && row.map_cell !== null) {
+      await run('UPDATE simulation_army_groups SET map_cell = NULL, map_order = NULL, move_progress = 0 WHERE id = ?;', [row.id]);
+    } else if (positioned && (row.map_cell === null || !context.holderByCell.has(Number(row.map_cell)))) {
+      const ownStates = relations.ownStates[String(row.state_id)] ?? [Number(row.state_id)];
+      const cell = resolveArmyBaseCell(row, cities, ownStates, context.holderByCell);
+      if (cell !== null) await run('UPDATE simulation_army_groups SET map_cell = ?, move_progress = 0 WHERE id = ?;', [cell, row.id]);
+    }
+  }
+}
+
+function parseOrder(value) {
+  if (!value) return null;
+  try {
+    return JSON.parse(value);
+  } catch {
+    return null;
+  }
+}
+
+export { ensureUnitPositions, isPositionedUnit, listMovementCities, listMovementGroupRows, loadMovementMap, parseOrder, resolveArmyBaseCell };

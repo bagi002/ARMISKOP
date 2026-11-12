@@ -5,6 +5,7 @@ import { allocateLargestRemainder } from '../economy/largestRemainder.js';
 const PEACE_CLAUSE_TYPES = [
   'territory_transfer',
   'territory_restoration',
+  'state_restoration',
   'reparation',
   'lump_sum_payment',
   'income_tribute',
@@ -18,6 +19,7 @@ const LEGACY_PEACE_CLAUSE_TYPES = ['general'];
 const PEACE_OBLIGATION_TYPES = ['income_tribute', 'arms_limitation', 'non_aggression', 'demilitarized_zone'];
 
 const PEACE_WEAPON_CATEGORIES = {
+  small_arms: 'Puske',
   armored_vehicles: 'Oklopna vozila',
   artillery: 'Artiljerija',
   tanks: 'Tenkovi',

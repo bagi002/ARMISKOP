@@ -12,7 +12,8 @@ async function setCapital(stateId, cityId) {
 }
 
 // Glavni grad drzave je njen najveci neokupirani grad kada ga nema (npr. napadac je zauzeo prethodni
-// glavni grad, koji je pri prelasku izgubio status). Okupirani grad nikada nije glavni grad napadaca.
+// glavni grad, koji je pri prelasku izgubio status). Okupirani grad je glavni samo dok drzava nema
+// nijedan neokupiran grad (npr. grad oslobodjen ustankom, REQ-SW-219).
 async function ensureStateCapitals(simulationId, map) {
   const rows = await all(
     'SELECT id, state_id, map_cell, is_capital, population FROM simulation_cities WHERE simulation_id = ?;',
@@ -34,8 +35,10 @@ async function ensureStateCapitals(simulationId, map) {
   const relocations = [];
   for (const [stateId, cities] of citiesByState) {
     const capital = cities.find((city) => city.isCapital) ?? null;
-    if (capital && !isCityOccupied(map, capital)) continue;
-    const next = pickLargestCity(cities.filter((city) => !isCityOccupied(map, city)));
+    const free = cities.filter((city) => !isCityOccupied(map, city));
+    const pool = free.length > 0 ? free : cities;
+    if (capital && pool.includes(capital)) continue;
+    const next = pickLargestCity(pool);
     if (!next) continue;
     await setCapital(stateId, next.id);
     relocations.push({ stateId, fromCityId: capital?.id ?? null, toCityId: next.id });

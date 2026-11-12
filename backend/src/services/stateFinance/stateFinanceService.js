@@ -1,0 +1,54 @@
+import { STATE_EXPENSE } from '../../../../shared/economy/stateExpensePolicy.js';
+import { runExclusive } from '../../middleware/writeMutex.js';
+import { summarizeDebts } from '../../models/stateFinanceModel.js';
+import { syncStatePots } from '../../repositories/simulationStateBudgetPotRepository.js';
+import { buildStateArmyUpkeepBreakdown } from '../../repositories/simulationArmyUpkeepBreakdownRepository.js';
+import { sumStateUnPayments } from '../../repositories/simulationStateFinanceReadRepository.js';
+import { loadStateTurnIncomes } from '../../repositories/simulationStateIncomeRepository.js';
+import { loadEconomySimulation } from '../simulationEconomyService.js';
+import { loadStateOrThrow } from '../simulationStateEconomyService.js';
+import { presentStateBudgets } from './stateBudgetPlanService.js';
+import { loadStateDebts } from './stateDebtsLoader.js';
+import { buildStateExpenseTurns } from './stateExpenseTurns.js';
+import { buildStateIncomeForecast, toAmounts } from './stateIncomeForecast.js';
+import { buildStateIncomeTurns } from './stateIncomeTurns.js';
+import { buildStateObligationForecast, buildStateUnStatus } from './stateObligationForecast.js';
+import { buildStateYearLedgers } from './stateYearLedgers.js';
+
+// Kartica "Ekonomija" na stranici drzave (REQ-SW-263..265, REQ-SW-269, REQ-SW-273): prihodi i rashodi po potezima
+// i po godinama (tekuci potez sa procenom obracuna), prilivi i odlivi sledeceg obracuna, krediti, UN i odrzavanje.
+async function getStateFinanceRecord(simulationIdValue, stateIdValue) {
+  const simulation = await loadEconomySimulation(simulationIdValue);
+  const state = await loadStateOrThrow(simulation.id, stateIdValue);
+  await runExclusive(() => syncStatePots(state.id));
+  const turnIncomes = await loadStateTurnIncomes(simulation.id);
+  const estimatedIncome = turnIncomes.incomes.get(state.id)?.grossIncome ?? null;
+  const debts = await loadStateDebts(simulation.id, state.id);
+  const unStatus = await buildStateUnStatus(simulation.id, state.id, turnIncomes.incomes);
+  const owed = [...debts.imf, ...debts.creditsTaken, ...debts.reparationsOwed];
+  const obligations = await buildStateObligationForecast({ simulation, stateId: state.id, turnIncomes, debts, unStatus });
+  const incomeForecast = await buildStateIncomeForecast({ simulation, stateId: state.id, turnIncomes, debts });
+  // Rate ugovora o nabavci dospevaju na pocetku sledeceg poteza i knjize se u njega, ne u potez u toku.
+  const expenseForecastAmounts = toAmounts(obligations.items, [STATE_EXPENSE.WEAPON_PROCUREMENT]);
+  const incomeForecastAmounts = toAmounts(incomeForecast.items);
+
+  return {
+    simulation: { id: simulation.id, turnNumber: simulation.turnNumber, currentYear: simulation.currentYear, currentMonth: simulation.currentMonth },
+    state: { id: state.id, name: state.name, budget: Number(state.budget ?? 0), isConfederation: state.isConfederation },
+    expenses: await buildStateExpenseTurns(simulation, state.id, estimatedIncome, expenseForecastAmounts),
+    incomes: await buildStateIncomeTurns(simulation, state.id, incomeForecastAmounts),
+    years: await buildStateYearLedgers(simulation, state.id, { incomeForecast: incomeForecastAmounts, expenseForecast: expenseForecastAmounts }),
+    debts: {
+      ...debts,
+      owedSummary: summarizeDebts(owed),
+      receivableSummary: summarizeDebts([...debts.creditsGiven, ...debts.reparationsReceived])
+    },
+    un: { ...unStatus, paid: await sumStateUnPayments(simulation.id, state.id) },
+    obligations,
+    incomeForecast,
+    budgets: await presentStateBudgets(state.id, { obligationItems: obligations.items, expectedIncome: incomeForecast.total }),
+    armyUpkeep: await buildStateArmyUpkeepBreakdown(simulation.id, state.id)
+  };
+}
+
+export { getStateFinanceRecord };

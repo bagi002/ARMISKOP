@@ -75,8 +75,34 @@ function allocateContract(simulationId, contractId, payload) {
   });
 }
 
+// Tenderi drzave: raspisivanje sa trenutnim ponudama, izbor ponude i otkaz (REQ-SW-287..289).
+function fetchTenders(simulationId, filters) {
+  return requestWarApi(`${base(simulationId)}/tenders${toQuery(filters)}`, { fallbackMessage: 'Tenderi nisu dostupni.' });
+}
+
+function createTender(simulationId, payload) {
+  return requestWarApi(`${base(simulationId)}/tenders`, { method: 'POST', body: payload, fallbackMessage: 'Tender nije raspisan.' });
+}
+
+function awardTender(simulationId, tenderId, bidId) {
+  return requestWarApi(`${base(simulationId)}/tenders/${tenderId}/award`, { method: 'POST', body: { bidId }, fallbackMessage: 'Ponuda nije izabrana.' });
+}
+
+function allocateTender(simulationId, tenderId, payload) {
+  return requestWarApi(`${base(simulationId)}/tenders/${tenderId}/allocation`, { method: 'POST', body: payload, fallbackMessage: 'Raspored nije sacuvan.' });
+}
+
+function cancelTender(simulationId, tenderId) {
+  return requestWarApi(`${base(simulationId)}/tenders/${tenderId}/cancel`, { method: 'POST', fallbackMessage: 'Tender nije otkazan.' });
+}
+
 export {
   allocateContract,
+  allocateTender,
+  awardTender,
+  cancelTender,
+  createTender,
+  fetchTenders,
   annexContract,
   cancelContract,
   cancelContractNegotiation,

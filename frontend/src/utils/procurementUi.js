@@ -1,5 +1,6 @@
 import { formatRoundedCurrency, formatRoundedNumber } from './displayNumber';
 import { marketWeaponCategoryOptions } from './simulationMarketUi';
+import { resolveSpendAmount } from './stateBudgetSpendUi.js';
 
 // Oznake i formatiranje za market ugovora i AI kompanije (REQ-SW-160..164, REQ-SW-172).
 const PHASE_LABELS = {
@@ -92,7 +93,7 @@ function formatStats(item) {
 
 function resolveBuyerBudget(simulation, stateId) {
   const state = simulation?.states?.find((entry) => Number(entry.id) === Number(stateId));
-  return Number(state?.startingBudgetEur ?? state?.startingBudget ?? 0);
+  return resolveSpendAmount(state?.budgetPots, 'weapons', state?.startingBudgetEur ?? state?.startingBudget ?? 0);
 }
 
 export {

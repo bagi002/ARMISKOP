@@ -48,12 +48,65 @@ export {
   resolveCityEmployment,
   resolveCityIncome,
   resolveCityTax,
+  resolveFactoryEngineeredProfit,
+  resolveFactoryJobs,
   resolveUnemploymentPercent
 } from './employmentPolicy.js';
 export { resolveGdpPerCapita } from './gdpPolicy.js';
-export { OCCUPIED_CITY_INCOME_PENALTY, resolveOccupiedCityIncome } from './occupationPolicy.js';
+export {
+  STATE_EXPENSE,
+  STATE_EXPENSE_CATEGORIES,
+  STATE_EXPENSE_GROUPS,
+  buildStateExpenseBreakdown,
+  buildStateExpenseGroups,
+  groupStateExpenseRows,
+  isStateExpenseCategory,
+  resolveStateExpenseLabel,
+  sumStateExpenseAmounts
+} from './stateExpensePolicy.js';
+export {
+  STATE_INCOME,
+  STATE_INCOME_CATEGORIES,
+  STATE_INCOME_GROUPS,
+  buildStateIncomeBreakdown,
+  buildStateIncomeGroups,
+  isStateIncomeCategory,
+  resolveRegularIncomeAmounts
+} from './stateIncomePolicy.js';
+export {
+  OCCUPATION_PENALTY_EXEMPT_SHARE,
+  OCCUPIED_CITY_INCOME_PENALTY,
+  isOccupationPenaltyApplied,
+  resolveNationalShare,
+  resolveOccupiedCityIncome
+} from './occupationPolicy.js';
+export {
+  EXILE_DIASPORA_TAX_SHARE,
+  UPRISING_MAX_RADIUS,
+  UPRISING_NATIONAL_SHARE,
+  UPRISING_RADIUS_STEPS,
+  isUprisingShare,
+  resolveUprisingRadius,
+  splitDiasporaTax
+} from './exilePolicy.js';
 export { OCCUPATION_EXODUS_RATE, allocateOccupationExodus } from './occupationMigrationPolicy.js';
 export { MIGRATION_MIN_GAP_PERCENT, MIGRATION_RATE, allocateStateMigrations } from './migrationPolicy.js';
+export {
+  WORLD_MIGRATION_MAX_RATE,
+  planWorldMigration,
+  resolveWorldEmigrationRate,
+  resolveWorldUnemploymentPercent
+} from './worldMigrationPolicy.js';
+export { buildMigrationChannels, groupFlows } from './migrationChannels.js';
+export { WAR_EMIGRATION_RATES, WAR_STATUS, planWarMigration, worseWarStatus } from './warMigrationPolicy.js';
+export {
+  addToComposition,
+  compositionTotal,
+  distributePool,
+  reconcileComposition,
+  resolveNationalityTurn,
+  takeFromComposition
+} from './nationalityPolicy.js';
 export {
   BIRTH_RATE_MAX,
   BIRTH_RATE_MIN,
@@ -65,3 +118,28 @@ export {
   resolveCityDeaths,
   resolveWorldBirthRate
 } from './populationPolicy.js';
+export {
+  BUDGET_KEYS,
+  DEFAULT_BUDGET_SHARES,
+  STATE_BUDGET,
+  STATE_BUDGET_CATEGORIES,
+  availableForExpense,
+  completeShares,
+  isStateBudgetKey,
+  planExpenseDraw,
+  resolveBudgetLabel,
+  resolveExpenseBudget,
+  splitIncomeByShares,
+  validateBudgetShares
+} from './stateBudgetPolicy.js';
+export {
+  equalArmyShares,
+  isMilitaryExpense,
+  resolveCoverageTurns,
+  resolveSpendableBalance,
+  resolveUnassignedBalance,
+  splitMilitaryIncome,
+  sumArmyShares,
+  validateArmyShares
+} from './armyBudgetPolicy.js';
+export { applyMinimumShares, resolveBudgetPlan, resolveMinimumShares, sumMandatoryByBudget } from './stateBudgetMinimumPolicy.js';

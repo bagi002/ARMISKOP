@@ -195,3 +195,80 @@
   gap: 0.5rem;
   margin-bottom: 0.4rem;
 }
+
+/* Korak "Detalji mape" (REQ-SW-344). */
+.decor-editor-step {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+.decor-editor-map {
+  height: calc(100vh - 14rem);
+  min-height: 520px;
+}
+
+.decor-editor-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  max-height: calc(100vh - 14rem);
+  overflow-y: auto;
+}
+
+.decor-editor-panel fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  margin: 0;
+  padding: 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.decor-editor-panel label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.85rem;
+}
+
+.decor-editor-panel .decor-editor-check {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.decor-editor-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.decor-editor-tool-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.35rem;
+}
+
+.decor-editor-tool-grid button {
+  padding: 0.4rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.decor-editor-tool-grid button.active {
+  background: var(--accent);
+  color: #ffffff;
+  border-color: var(--accent);
+}
+
+@media (max-width: 900px) {
+  .decor-editor-step {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

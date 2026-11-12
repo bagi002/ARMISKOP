@@ -2,11 +2,12 @@ import { useState } from 'react';
 import useContractActions from '../hooks/useContractActions';
 import { buildArmyObligations, isOpenContract, summarizeArmyContracts } from '../utils/armyProcurementUi';
 import { formatInteger, formatMoney, timelineFromSimulation } from '../utils/procurementUi';
+import ArmyPendingTenders from './ArmyPendingTenders';
 import ArmyProcurementRow from './ArmyProcurementRow';
 import ObligationsCalendar from './procurement/ObligationsCalendar';
 
 // "Nabavke vojske": pregled i korekcija ugovora ove vojske (REQ-SW-180) i raspored ugovora koji ga cekaju (REQ-SW-205).
-function ArmyProcurementPanel({ simulationId, simulation, armyContracts, groupNameById, groups = [] }) {
+function ArmyProcurementPanel({ simulationId, simulation, army, armyContracts, groupNameById, groups = [] }) {
   const timeline = timelineFromSimulation(simulation);
   const currentTurn = Number(timeline?.turn ?? 0);
   const { contracts, isLoading, error, reload } = armyContracts;
@@ -37,6 +38,7 @@ function ArmyProcurementPanel({ simulationId, simulation, armyContracts, groupNa
       {actions.error ? <p className="form-message error">{actions.error}</p> : null}
       {actions.message ? <p className="form-message success">{actions.message}</p> : null}
 
+      <ArmyPendingTenders simulationId={simulationId} army={army} groups={groups} currentTurn={currentTurn} reloadKey={contracts} />
       {summary.openCount > 0 ? <ObligationsCalendar title="Rate po potezima" obligations={buildArmyObligations(contracts, currentTurn)} timeline={timeline} /> : null}
 
       <div className="market-toolbar">

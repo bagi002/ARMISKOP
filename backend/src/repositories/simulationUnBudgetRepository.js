@@ -1,4 +1,6 @@
 import { run } from '../config/database.js';
+import { STATE_EXPENSE } from '../../../shared/economy/stateExpensePolicy.js';
+import { recordStateExpense } from './simulationStateExpenseRepository.js';
 import { createSimulationArmy } from './simulationArmyRepository.js';
 import { findSimulationById } from './simulationRepository.js';
 import {
@@ -9,6 +11,7 @@ import {
   getUnOrganizationInSimulation
 } from './simulationUnSharedRepository.js';
 import { applyUnTreasuryDelta } from './simulationUnTreasuryRepository.js';
+import { budgetShortageMessage, hasBudgetFor } from './simulationStateBudgetPotRepository.js';
 
 async function createUnBudgetTransfer(simulationId, payload) {
   await ensureSimulationExists(simulationId);
@@ -29,6 +32,9 @@ async function createUnBudgetTransfer(simulationId, payload) {
   if (availableBudget < payload.amount) {
     throw new Error('Clanica nema dovoljno budzeta za transfer ka UN.');
   }
+  if (!(await hasBudgetFor(payload.fromStateId, STATE_EXPENSE.UN_CONTRIBUTION, payload.amount))) {
+    throw new Error(budgetShortageMessage(STATE_EXPENSE.UN_CONTRIBUTION));
+  }
 
   const timelineRow = await findSimulationTimeline(simulationId);
   const unOrganizationRow = await getUnOrganizationInSimulation(simulationId);
@@ -48,6 +54,7 @@ async function createUnBudgetTransfer(simulationId, payload) {
     if (Number(budgetUpdateResult.changes ?? 0) !== 1) {
       throw new Error('Clanica nema dovoljno budzeta za transfer ka UN.');
     }
+    await recordStateExpense(payload.fromStateId, STATE_EXPENSE.UN_CONTRIBUTION, payload.amount);
 
     await applyUnTreasuryDelta(simulationId, Number(unOrganizationRow.un_state_id), payload.amount);
 

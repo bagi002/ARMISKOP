@@ -9,7 +9,8 @@ const weaponPurchaseSortOptions = [
   { value: 'value_desc', label: 'Vrednost za novac' },
   { value: 'attack_desc', label: 'ATK (vece prvo)' },
   { value: 'defense_desc', label: 'DEF (vece prvo)' },
-  { value: 'health_desc', label: 'HP (vece prvo)' }
+  { value: 'health_desc', label: 'HP (vece prvo)' },
+  { value: 'listed_desc', label: 'Najnovije na trzistu' }
 ];
 
 function resolveLeadTurns(offer) {
@@ -24,6 +25,8 @@ function resolveSortedOffers(offers, sortKey) {
     (resolveWeaponUnitPoints(right) || 0) - (resolveWeaponUnitPoints(left) || 0) || byId(left, right));
 
   if (sortKey === 'lead_asc') return sorted.sort((left, right) => resolveLeadTurns(left) - resolveLeadTurns(right) || byId(left, right));
+  if (sortKey === 'listed_desc') return sorted.sort((left, right) =>
+    Number(right.listedTurn ?? right.launchedTurn ?? 0) - Number(left.listedTurn ?? left.launchedTurn ?? 0) || byId(left, right));
   if (sortKey === 'value_desc') return sorted.sort((left, right) => right.valueForMoney - left.valueForMoney || byId(left, right));
   if (['attack_desc', 'health_desc', 'defense_desc'].includes(sortKey)) {
     const field = sortKey.replace('_desc', '');

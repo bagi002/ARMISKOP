@@ -4,7 +4,7 @@ import CompanyParameterRow from './CompanyParameterRow';
 
 // Parametri agenta po oblastima (REQ-SW-170, REQ-SW-173): granice su samo logicke, agent ih pomera korak po korak,
 // a GM moze direktno postaviti vrednost (agent je posle toga dalje koriguje).
-function CompanyParametersTable({ simulationId, companyId, parameters, mission, timeline, editor }) {
+function CompanyParametersTable({ simulationId, companyId, parameters, mission, timeline, editor, readOnly = false }) {
   const tiltKeys = new Set((mission?.tilt ?? []).map((entry) => entry.key));
   const handleSave = (parameter, draft) => editor.run(
     () => updateCompanyParameter(simulationId, companyId, parameter.key, {
@@ -27,13 +27,13 @@ function CompanyParametersTable({ simulationId, companyId, parameters, mission, 
       </p>
       <div className="market-table-wrap">
         <table className="procurement-mini-table companies-parameters-table">
-          <thead><tr><th>Parametar</th><th>Vrednost</th><th>Korak · granice</th><th>Menja</th><th>Poslednja promena</th><th /></tr></thead>
+          <thead><tr><th>Parametar</th><th>Vrednost</th><th>Korak · granice</th><th>Menja</th><th>Poslednja promena</th>{readOnly ? null : <th />}</tr></thead>
           {groups.map((group) => (
             <tbody key={group.key}>
-              <tr className="companies-group-row"><th colSpan={6}>{group.label}</th></tr>
+              <tr className="companies-group-row"><th colSpan={readOnly ? 5 : 6}>{group.label}</th></tr>
               {group.rows.map((parameter) => (
                 <CompanyParameterRow key={`${parameter.key}-${parameter.version}`} parameter={parameter} isTilted={tiltKeys.has(parameter.key)}
-                  timeline={timeline} isBusy={editor.isBusy} onSave={handleSave} />
+                  timeline={timeline} isBusy={editor.isBusy} onSave={handleSave} readOnly={readOnly} />
               ))}
             </tbody>
           ))}

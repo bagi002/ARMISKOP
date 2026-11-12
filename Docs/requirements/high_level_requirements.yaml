@@ -3,7 +3,7 @@
 
 - id: REQ-001
   name: Tehnologije u aplikaciji
-  status: In Progress
+  status: In Review
   description: >
     Web aplikacija ce koristiti sledeće tehnologije:
     - Frontend: React.js
@@ -14,7 +14,7 @@
 
 - id: REQ-002
   name: Stil i dizajn
-  status: In Progress
+  status: In Review
   description: >
     Aplikacija treba da ima moderan i oxzbiljan vojnicki dizajn prikagodjen PCu ne treba biti prilagodjena mobilnim uredjajima.
     - Boje trebaju biti tamne, sa akcentima u zelenoj i sivoj boji.
@@ -45,7 +45,7 @@
 
 - id: REQ-005
   name: Kreiranje nove simulacije
-  status: Finished
+  status: In Review
   description: >
     Na stranici za kreiranje nove simulacije, korisnik treba da moze da:
     - Unese naziv simulacije
@@ -330,7 +330,7 @@
 
 - id: REQ-023
   name: Savez
-  status: draft
+  status: In Review
   description: >
     Savez je skup drzava koje su se udruzile i koje imaju zajednicke ciljeve i interese
     Savez ima svoj naziv i svoj budzet i svoje teritorije koje su zbir teritorija svih drzava clanica saveza
@@ -342,19 +342,19 @@
 
 - id: REQ-024
   name: Stranica saveza
-  status: draft
+  status: In Review
   description: >
     Postoji stranica saveza
 
 - id: REQ-025
   name: Vojska saveza
-  status: draft
+  status: In Review
   description: >
     Vojska saveza
 
 - id: REQ-026
   name: AI bot za upravljanje vojskom
-  status: canelled
+  status: In Review
   description: >  
     AI bot moze da se ukljuci ili iskljuci za sranicu svake vosjke pojedinacno
     Ai bot treba da mzoe da se nakonfigurise za svaku vojsku pojedinacno 
@@ -459,3 +459,250 @@
     kao nepriznate; po zavrsetku rata i mirovnim sporazumom postaju zvanicne granice.
     Prenosi teritorije iz mirovnih sporazuma i podela drzave pri pretvaranju u
     konfederaciju prikazuju se na mapi.
+
+- id: REQ-033
+  name: Nacionalnost stanovnistva
+  status: In Review
+  description: >
+    Svaki stanovnik grada ima nacionalnost. Stanovnik je one nacionalnosti u cijoj
+    drzavi se rodi; rodjeni u okupiranom gradu su nacionalnosti zvanicnog vlasnika
+    grada. Na pocetku su svi stanovnici grada nacionalnosti zvanicnog vlasnika grada.
+    Nacionalnost se nikad ne menja: ne menja je ni osvajanje grada, ni mirovni
+    sporazum, ni selidba. Za svaki grad i svaku drzavu moze se videti sastav
+    stanovnistva po nacionalnostima (koliko i koliko u procentima stanovnika je
+    koje nacionalnosti), prikazan kruznim grafikonom i listom.
+
+- id: REQ-034
+  name: Selidba stanovnistva izmedju drzava
+  status: In Review
+  description: >
+    Svaki potez racuna se prosecna nezaposlenost celog sveta. Iz gradova sa
+    nezaposlenoscu iznad svetskog proseka stanovnici se iseljavaju: sto je
+    nezaposlenost grada veca u odnosu na prosek, iseljava se vise, najvise 0.5%
+    stanovnika grada (grad tik iznad proseka gotovo 0%, grad sa 100% nezaposlenosti
+    0.5%). Iseljeni se rasporedjuju u gradove sa nezaposlenoscu ispod svetskog
+    proseka, bez obzira na drzavu: sto je nezaposlenost grada manja, vise ljudi
+    tu dolazi. Broj iseljenih jednak je broju useljenih. Pri selidbi stanovnici
+    zadrzavaju svoju nacionalnost. Postojece selidbe (unutar drzave i iz
+    okupiranih gradova) ostaju i takodje cuvaju nacionalnost.
+
+- id: REQ-035
+  name: Drzava bez teritorije, ustanak i obnova drzave
+  status: In Review
+  description: >
+    Drzava nikada ne nestaje. Drzava bez gradova nema posebnu oznaku; kada ponovo
+    dobije grad, on automatski postaje glavni grad. Drzava koja nema nijednu
+    celiju teritorije je vlada u egzilu, bez obzira na to da li rat traje, i tako
+    ostaje bez vremenskog ogranicenja. Svaki stanovnik nacionalnosti vlade u
+    egzilu, ma gde ziveo, placa drzavi u kojoj zivi 20% manje poreza, a tih 20%
+    dobija vlada u egzilu (od poreza koji se stvarno naplati, posle kazne
+    okupacije). Rat se automatski zavrsava kada sve drzave jedne strane ostanu
+    bez teritorije, a zauzeta teritorija postaje zvanicna kao posle mira.
+    Okupirana (nepriznata) teritorija ne donosi prihod od teritorije. Okupator
+    nema kaznu okupacije za grad u kojem je vise od 50% stanovnika njegove
+    nacionalnosti. Vlada u egzilu koja vise ne ucestvuje u aktivnom ratu moze
+    besplatno pokrenuti ustanak svoje nacionalnosti u izabranoj drzavi: ustanak
+    izbija istovremeno u svim gradovima te drzave u kojima je vise od 80%
+    stanovnika te nacionalnosti; svaki takav grad sa malom kruznom teritorijom
+    oko sebe (poluprecnik zavisi od broja stanovnika, ali je ogranicen) prelazi
+    ustanickoj drzavi kao okupiran (nepriznat) do kraja rata, najveci oslobodjeni
+    grad postaje glavni i automatski pocinje rat izmedju ustanicke drzave i te
+    drzave. Novi ustanak je moguc tek kada se zavrsi rat. U mirovnom sporazumu
+    svaki potpisnik moze traziti obnovu drzave bez teritorije na teritoriji koju
+    bira na mapi iz zemlje strane koja ustupa; izabrane celije i gradovi postaju
+    zvanicna teritorija obnovljene drzave, a njen najveci grad postaje glavni.
+
+- id: REQ-036
+  name: Multiplayer simulacija
+  status: In Review
+  description: >
+    Pored obicne simulacije sa jednim igracem postoji multiplayer simulacija u
+    kojoj dva ili vise igraca na istoj mrezi upravljaju svojim drzavama. Pri
+    kreiranju se svaka drzava dodeljuje jednom igracu. Pri ulasku igrac bira
+    kao koji igrac ulazi. Igrac otvara i menja samo svoje drzave, vojske i
+    gradove (okupirani grad pripada okupatoru), a tudje vidi u tabelama. U UN-u
+    predlaze i glasa samo za svoje drzave. Kredit tudjoj drzavi, mirovni
+    sporazum i ulazak tudje drzave u rat mora prihvatiti drugi igrac. Sledeci
+    potez se izvrsava kada svi igraci kliknu sledeci potez, a bitke se obracunaju
+    po podrazumevanom predlogu bez pitanja. GM alati su iskljuceni. Obicna
+    simulacija ostaje nepromenjena.
+
+- id: REQ-037
+  name: Ljudstvo, tipovi jedinica, formacijska tablica i puske
+  status: In Review
+  description: >
+    Svaka jedinica ima tip (pjesadijska, motorizovana, mehanizovana, oklopna,
+    artiljerijska, PVO, vazduhoplovna, helikopterska, specijalna) i broj
+    ljudi. Na osnovu tipa i broja ljudi formacijska tablica odredjuje najvecu
+    kolicinu naoruzanja po kategoriji. Preko toga se naoruzanje ne moze
+    staviti, a visak ide u Rezervu. Vojnici se odmah uzimaju iz gradova
+    drzave srazmjerno velicini, primaju platu, a demobilisani se vracaju u
+    gradove. Uvodi se nova kategorija naoruzanja, puske, i vojnik bez puske ne
+    doprinosi borbi. Vojnik je covjek sa puskom: samo naoruzani vojnici
+    odredjuju koliko ostalog naoruzanja (tenkova, oklopnih vozila,
+    artiljerije...) jedinica moze imati, visak odmah ide u Rezervu, a na
+    stranici drzave i vojski vidi se samo broj vojnika. Jedinica se moze
+    automatski popuniti naoruzanjem iz Rezerve svoje vojske.
+
+- id: REQ-038
+  name: Sabloni imenovanja jedinica
+  status: In Review
+  description: >
+    Jedinice u vojsci dobijaju podrazumijevane nazive po sablonu. Naziv
+    zavisi od toga koliko nivoa ima ispod jedinice (bataljon, brigada,
+    divizija, armija; najvise 4 nivoa ispod vojske), a broj podjedinice
+    nastaje dopisivanjem rednog broja na broj nadredjene (1. brigada ->
+    11. bataljon). Kada se doda ili ukloni nivo, automatski nazivi se
+    mijenjaju navise i nanize. Predlozeni naziv se moze izmijeniti, a
+    izmijenjeni naziv sablon vise ne dira.
+
+- id: REQ-039
+  name: NATO oznake jedinica
+  status: In Review
+  description: >
+    Jedinice se na mapi i u pregledima prikazuju NATO oznakama u boji
+    drzave: simbol tipa jedinice, oznaka velicine (bataljon, brigada,
+    divizija, armija) i stanje (rezerva, bitka, povlacenje, AI).
+
+- id: REQ-040
+  name: Nova mapa sa detaljima i nivoima zuma
+  status: In Review
+  description: >
+    Mapa se prikazuje sa vise detalja: rijeke i jezera, sume, putevi i
+    pruge izmedju gradova i naselja cija velicina prati broj stanovnika.
+    Detalji su kozmeticki i ne uticu na igru. Mapa ima tri nivoa detalja
+    (kontinent, region, detalj) koji se smjenjuju pri zumiranju. Mapa mora
+    ostati glatka i sa velikim brojem jedinica. Pri kreiranju simulacije
+    detalji se podesavaju parametrima i rucno: rijeke se mogu nacrtati i
+    korigovati, a jezera, sume i putevi dodati ili obrisati.
+
+- id: REQ-041
+  name: Jedinice na mapi i kretanje
+  status: In Review
+  description: >
+    Svaka vojna jedinica ima polozaj na mapi i vidljiva je na mapi. Jedinica
+    dobija naredjenje (kreni, napadni, drzi poziciju, pridruzi se bici,
+    povlacenje, garnizon, patrola) i izvrsava ga kroz poteze brzinom koja
+    zavisi od tipa. Naredjenje formaciji vazi za sve njene podjedinice. U
+    miru se jedinice krecu samo po svojoj i teritoriji sa pravom prolaza ili
+    savezom, a u ratu i po neprijateljskoj. Teritorija u ratu mijenja
+    vlasnika iskljucivo kretanjem jedinica: celije oko jedinice bez
+    neprijatelja padaju, a odsjeceni dio neprijateljske teritorije bez
+    jedinica i gradova pada automatski. Grupa Rezerva je u glavnom gradu i
+    nije na mapi, a jedinice u rezervnom sastavu stoje u gradu i ne krecu
+    se.
+
+- id: REQ-042
+  name: Nove bitke (susret jedinica) i vazduhoplovne baze
+  status: In Review
+  description: >
+    Bitka nastaje automatski kada se jedinice drzava u ratu nadju na oko 30
+    km jedna od druge i dobija automatsko ime koje se moze mijenjati.
+    Druge jedinice joj se pridruzuju kada dodju u njen radijus, a avijacija
+    samo na izricito naredjenje, ako je bitka u dometu njene baze (grad ili
+    izgradjena vazduhoplovna baza). Bitka se obracunava jednom rundom po
+    potezu postojecim pravilima i ne mijenja teritoriju. Bitka se zavrsava
+    kada napadac padne na 40% ili branilac na 25% snage, a porazena strana
+    se prinudno povlaci bar 50 km preko svoje teritorije. Opkoljene jedinice
+    se probijaju uz velike gubitke. Grad pada kada neprijatelj udje u njegov
+    radijus, a u njemu nema branilaca.
+
+- id: REQ-043
+  name: Diplomatija (odnosi, reputacija, sporazumi i ultimatumi)
+  status: In Review
+  description: >
+    Izmedju svake dvije drzave postoji odnos od -100 do +100 koji mijenjaju
+    dogadjaji (krediti, grantovi, UN glasovi, sankcije, rat, mir, sporazumi)
+    i koji vremenom blijedi. Svaka drzava ima javnu reputaciju koju smanjuje
+    krsenje sporazuma. Drzave mogu sklapati pakt o nenapadanju, pravo
+    prolaza vojske, savez (obaveza ulaska u rat kada je saveznik napadnut,
+    bez zajednickog budzeta i vojske) i trgovinski sporazum, i slati
+    ultimatume. Postoji stranica Diplomatija i kartica Odnosi na stranici
+    drzave.
+
+- id: REQ-044
+  name: Zajednicki okvir upravljanja drzavom (mandati v2)
+  status: In Review
+  description: >
+    Svaka funkcija u vladi (premijer i svi ministri) i general svake vojske
+    imaju mandat sastavljen od opcija. Svaka opcija se posebno ukljucuje i
+    podesava. GM uvijek moze mijenjati mandate, a premijer samo kod ministara
+    kod kojih mu je GM to dozvolio. Mandat radi i kada funkcija nema nosioca,
+    preko vrsioca duznosti bez perka. Kada su sve opcije ukljucene, drzava
+    moze funkcionisati bez intervencije GM-a.
+
+- id: REQ-045
+  name: Budzeti vojski i plate
+  status: In Review
+  description: >
+    Vojna kasa drzave dijeli se na budzete vojski i jedan nerasporedjeni dio
+    ministarstva odbrane. Svaki priliv u vojnu kasu ide vojskama po
+    procentima. Iz budzeta vojske placaju se plate vojnika (vojnik u rezervi
+    20% plate), odrzavanje naoruzanja i nabavka, s tim da se kupuje samo
+    ono sto ostane posle plata i odrzavanja.
+
+- id: REQ-046
+  name: General (AI upravljanje vojskom)
+  status: In Review
+  description: >
+    Svaka vojska moze imati generala, AI upravljanje sa posebnim opcijama:
+    kretanje i borba, popuna iz rezerve, kupovina iz budzeta vojske,
+    reorganizacija, regrutacija, modernizacija, rezervni sastav i povlacenje
+    zastarjelog naoruzanja. Generalu se zadaju ciljevi (odbrana drzave ili
+    granice, napad, zauzimanje gradova, pomoc savezniku, strateska rezerva,
+    oslobadjanje), koje on pokusava ispuniti. General trazi budzet od
+    ministra odbrane.
+
+- id: REQ-047
+  name: Ministar odbrane
+  status: In Review
+  description: >
+    Ministar odbrane moze da rasporedjuje vojnu kasu na budzete vojski prema
+    zahtjevima, pravi vojsku kada drzava nema nijednu ili kada front nije
+    pokriven, ukljucuje i usmjerava generale vojski i gradi vazduhoplovne
+    baze. Svaka radnja je posebna opcija mandata.
+
+- id: REQ-048
+  name: Premijer i godisnji budzet
+  status: In Review
+  description: >
+    Drzava ima strateski profil (Uravnotezen, Militaristicki, Ekonomski,
+    Razvojni). Premijer jednom u N poteza, i vanredno kada pocne ili se
+    zavrsi rat, kasa ne pokriva obaveze, padne glavni grad, stignu UN
+    sankcije ili dodje novi premijer, prikuplja predloge budzeta ministara i
+    odredjuje procente kasa prema profilu. Odluka se primjenjuje odmah i ima
+    izvjestaj. GM je moze pregaziti do sledeceg ciklusa. Premijer imenuje
+    ministre iz inzenjera drzave i mijenja ih znatno boljim. Sve ovo su
+    opcije mandata premijera.
+
+- id: REQ-049
+  name: Rat i mir iz vlade
+  status: In Review
+  description: >
+    Premijer moze predloziti objavu rata drzavi sa kojom drzava ili njen
+    saveznik granici. Odluka zavisi od ratne napetosti (odnos, povod, vojna
+    nadmoc na granici, profil, sporazumi, UN, novac) i slucajnog faktora.
+    Objavu potvrdjuje GM (u multiplayeru vlasnik drzave). Premijer ima
+    konacnu odluku o trazenju i prihvatanju mira, a ministar spoljnih
+    poslova priprema uslove. Obje radnje su posebne opcije mandata.
+
+- id: REQ-050
+  name: Ministar finansija i ministar unutrasnjih poslova
+  status: In Review
+  description: >
+    Ministar finansija može da pravi prognozu priliva za budžet, uzima i
+    daje kredite, hitno prebacuje novac između kasa i prijevremeno
+    otplaćuje dugove. Ministar unutrašnjih poslova može da pokreće ustanak
+    vlade u egzilu, određuje odnos prema okupiranim gradovima i bira
+    premijera kada funkcija ostane prazna. Svaka od ovih radnji je posebna
+    opcija mandata.
+
+- id: REQ-051
+  name: Ministar spoljnih poslova
+  status: In Review
+  description: >
+    Ministar spoljnih poslova može da vodi sporazume i ultimatume, UN
+    politiku (članstvo, glasanje, rezolucije, uplate), sastavlja i ocjenjuje
+    jednostavne mirovne sporazume, odgovara na zahtjeve drugih država, daje
+    grantove i vodi odnos prema konfederaciji. Svaka radnja je posebna
+    opcija mandata.

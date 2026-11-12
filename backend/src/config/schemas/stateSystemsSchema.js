@@ -1,0 +1,28 @@
+import { ensureMultiplayerSchema } from './multiplayerSchema.js';
+import { ensureChronicleSchema } from './chronicleSchema.js';
+import { ensureStateBudgetSchema } from './stateBudgetSchema.js';
+import { ensureGovernmentSchema } from './governmentSchema.js';
+import { ensureMinistryDirectiveSchema } from './ministryDirectiveSchema.js';
+import { ensureDiplomacySchema } from './diplomacySchema.js';
+import { ensureArmyBudgetSchema } from './armyBudgetSchema.js';
+import { ensureGeneralSchema } from './generalSchema.js';
+import { ensurePremierSchema } from './premierSchema.js';
+import { ensureConfederationCapitalSchema } from './confederationCapitalSchema.js';
+
+// Seme sistema nad drzavom (multiplayer, hronika, budzetske kase, budzeti vojski, vlada, mandati ministara, diplomatija,
+// ciljevi generala, profil i budzet premijera, glavni grad konfederacije);
+// redosled je bitan.
+async function ensureStateSystemsSchema(run, all) {
+  await ensureMultiplayerSchema(run, all);
+  await ensureChronicleSchema(run);
+  await ensureStateBudgetSchema(run, all);
+  await ensureArmyBudgetSchema(run, all);
+  await ensureGovernmentSchema(run, all);
+  await ensureMinistryDirectiveSchema(run, all);
+  await ensureDiplomacySchema(run);
+  await ensureGeneralSchema(run, all);
+  await ensurePremierSchema(run, all);
+  await ensureConfederationCapitalSchema(run, all);
+}
+
+export { ensureStateSystemsSchema };

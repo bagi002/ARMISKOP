@@ -6,6 +6,7 @@ import PageHero from '../components/PageHero';
 import SimulationSidebar from '../components/SimulationSidebar';
 import StatisticsArmiesPanel from '../components/StatisticsArmiesPanel';
 import StatisticsStatesPanel from '../components/StatisticsStatesPanel';
+import { buildSimulationCrumbs } from '../utils/simulationNavigation';
 
 function SimulationStatisticsPage() {
   const { simulationId } = useParams();
@@ -23,6 +24,9 @@ function SimulationStatisticsPage() {
       isActive = false;
     };
   }, [simulationId]);
+
+  // Puske se ne prikazuju u tabelama: vojnik je covjek sa puskom, pa se broje vojnici (REQ-SW-345).
+  const tableCategories = (record?.categories ?? []).filter((category) => category.key !== 'small_arms');
 
   if (error) {
     return (
@@ -43,7 +47,8 @@ function SimulationStatisticsPage() {
       <SimulationSidebar mode="simulation" simulationId={simulationId} activeItem="statistics" />
       <div className="simulation-main-content city-page">
         <PageHero
-          title={`${record.simulation.name} - Statistika`}
+          title="Statistika"
+          crumbs={buildSimulationCrumbs(simulationId, record.simulation.name, 'statistics')}
           description={`Kretanje drzava i vojski kroz zavrsene poteze (${record.turns.length} snimaka). Snimak se pravi na kraju svakog poteza; trenutni potez se ne prikazuje dok se ne zavrsi. Predji misem preko grafikona za tacne vrednosti.`}
         />
         {record.turns.length === 0 ? (
@@ -61,8 +66,8 @@ function SimulationStatisticsPage() {
               onChange={(key) => setSearchParams(key === 'states' ? {} : { tab: key })}
             />
             {activeTab === 'states'
-              ? <StatisticsStatesPanel turns={record.turns} states={record.states} categories={record.categories} />
-              : <StatisticsArmiesPanel turns={record.turns} armies={record.armies} categories={record.categories} />}
+              ? <StatisticsStatesPanel turns={record.turns} states={record.states} categories={tableCategories} nationalities={record.nationalities} />
+              : <StatisticsArmiesPanel turns={record.turns} armies={record.armies} categories={tableCategories} />}
           </>
         )}
       </div>

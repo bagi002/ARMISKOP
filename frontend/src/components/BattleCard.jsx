@@ -46,17 +46,19 @@ function BattleCard({ battle, simulationId, warId }) {
         <strong>{battle.attackerStateName}</strong>
         {battle.attackerIsDelegated ? <span className="battle-territorial-note"> (teritorija: {battle.attackerTerritorialStateName})</span> : null}{' '}
         napada <strong>{battle.defenderStateName}</strong>
-        {battle.defenderIsDelegated ? <span className="battle-territorial-note"> (teritorija: {battle.defenderTerritorialStateName})</span> : null}{' '}
-        na {battle.targetTerritory} km2 uz zaledje od {battle.backlineTerritory} km2
+        {battle.defenderIsDelegated ? <span className="battle-territorial-note"> (teritorija: {battle.defenderTerritorialStateName})</span> : null}
+        {battle.isContact ? ' - bitka susreta na mapi' : ` na ${battle.targetTerritory} km2 uz zaledje od ${battle.backlineTerritory} km2`}
       </p>
 
-      <BattleFrontPreview battle={battle} />
+      {battle.isContact ? null : <BattleFrontPreview battle={battle} />}
 
       <dl className="battle-card-meta">
-        <div>
-          <dt>Front</dt>
-          <dd className={battle.frontPosition >= 0 ? 'positive' : 'negative'}>{formatTerritory(battle.frontPosition)}</dd>
-        </div>
+        {battle.isContact ? null : (
+          <div>
+            <dt>Front</dt>
+            <dd className={battle.frontPosition >= 0 ? 'positive' : 'negative'}>{formatTerritory(battle.frontPosition)}</dd>
+          </div>
+        )}
         <div>
           <dt>Krugova</dt>
           <dd>{battle.roundsPlayed}</dd>
@@ -81,15 +83,16 @@ function BattleCard({ battle, simulationId, warId }) {
           <div>
             <dt>Ishod</dt>
             <dd>
-              {battle.outcomeLabel} ({formatTerritory(battle.territoryTransfer)})
+              {battle.outcomeLabel}{battle.isContact ? '' : ` (${formatTerritory(battle.territoryTransfer)})`}
             </dd>
           </div>
-        ) : (
+        ) : null}
+        {battle.status !== 'completed' && !battle.isContact ? (
           <div>
             <dt>Prag napadaca</dt>
             <dd>{battle.attackerThreshold} km2</dd>
           </div>
-        )}
+        ) : null}
       </dl>
 
       <footer className="battle-card-footer">

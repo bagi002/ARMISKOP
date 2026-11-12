@@ -1,0 +1,102 @@
+import { MINISTRIES, PERKS, describePerkAtStrength, findPerk, projectAppointment, resolvePerkStrength } from './governmentEngine';
+
+// Prikaz vlade drzave (REQ-SW-308).
+const MINISTRY_COLORS = Object.freeze({
+  defense: '#b91c1c',
+  education: '#7c3aed',
+  industry: '#c2410c',
+  infrastructure: '#0f766e',
+  foreign: '#1d4ed8',
+  finance: '#a16207',
+  interior: '#334155'
+});
+
+const POST_ICONS = Object.freeze({
+  premier: '🏛', defense: '🛡', education: '🎓', industry: '🏭', infrastructure: '🏗', foreign: '🌐', finance: '💰', interior: '⚖'
+});
+
+const PREMIER_COLOR = '#475569';
+
+function postIcon(post) {
+  return POST_ICONS[post] ?? '•';
+}
+
+function postColor(post) {
+  return post === 'premier' ? PREMIER_COLOR : ministryColor(post);
+}
+
+function postShortLabel(post) {
+  if (post === 'premier') return 'Premijer';
+  return MINISTRIES.find((ministry) => ministry.key === post)?.short ?? post;
+}
+
+// Bonusi grupisani po ministarstvu ciji perk ih daje, redosledom ministarstava.
+function groupBonusTexts(bonusTexts) {
+  const ministryOf = (bonusKey) => PERKS.find((perk) => perk.effects.some((effect) => effect.bonus === bonusKey))?.ministry;
+  return MINISTRIES
+    .map((ministry) => ({
+      key: ministry.key,
+      label: ministry.short,
+      items: bonusTexts.filter((bonus) => ministryOf(bonus.key) === ministry.key)
+    }))
+    .filter((group) => group.items.length > 0);
+}
+
+function formatStrength(strength) {
+  return `${Math.round(Math.max(0, Number(strength) || 0) * 100)}%`;
+}
+
+function ministryColor(ministry) {
+  return MINISTRY_COLORS[ministry] ?? '#64748b';
+}
+
+// Sta perk inzenjera konkretno daje na njegovom trenutnom nivou (pun bonus, u ministarstvu tog perka).
+function perkEffectText(engineer) {
+  if (!engineer?.perkKey) return '';
+  return describePerkAtStrength(engineer.perkKey, resolvePerkStrength(engineer.perkLevel ?? 1));
+}
+
+function ministryShortLabel(ministry) {
+  return MINISTRIES.find((entry) => entry.key === ministry)?.short ?? ministry;
+}
+
+// Posledica imenovanja koju igrac treba da vidi pre potvrde.
+function appointmentWarning(candidate, post) {
+  if (candidate.governmentPost && candidate.governmentPost !== post) return `Napusta funkciju: ${candidate.governmentPostLabel}.`;
+  if (candidate.status === 'employed') return `Napusta fabriku ${candidate.factoryName}; fabrika gubi njegovu vestinu.`;
+  return '';
+}
+
+// Kandidati za funkciju sa procenom doprinosa (puna snaga, posle prvog poteza), najbolji prvi.
+function rankCandidates(record, post) {
+  const holderId = record.posts.find((entry) => entry.post === post)?.holder?.id ?? null;
+  return record.candidates
+    .filter((candidate) => candidate.id !== holderId)
+    .map((candidate) => {
+      const projection = projectAppointment(record.rawPosts, post, {
+        id: candidate.id, perkKey: candidate.perkKey, perkXp: candidate.perkXp, level: candidate.level
+      }, record.turnNumber);
+      const contribution = projection.contribution;
+      return {
+        candidate,
+        matching: Boolean(contribution?.matching) && (post === 'premier' || findPerk(candidate.perkKey)?.ministry === post),
+        strength: contribution?.strength ?? 0,
+        effectText: contribution?.perkKey ? describePerkAtStrength(contribution.perkKey, Math.min(1, contribution.strength)) : '',
+        coordination: projection.isPremier ? projection.coordination : null
+      };
+    })
+    .sort((left, right) => Number(right.matching) - Number(left.matching) || right.strength - left.strength);
+}
+
+export {
+  appointmentWarning,
+  formatStrength,
+  groupBonusTexts,
+  ministryColor,
+  ministryShortLabel,
+  perkEffectText,
+  postColor,
+  postIcon,
+  postShortLabel,
+  rankCandidates
+};

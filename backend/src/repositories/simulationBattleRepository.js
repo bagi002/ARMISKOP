@@ -135,7 +135,10 @@ async function createSimulationBattle(simulationId, warId, payload) {
       })
     });
     const attackerPlan = await buildSidePlan('Napadacka strana', attacker, payload.attackerGroupIds);
-    const defenderPlan = await buildSidePlan('Odbrambena strana', defender, payload.defenderGroupIds);
+    const isUndefended = payload.defenderGroupIds.length === 0;
+    const defenderPlan = isUndefended
+      ? { engagements: [], strength: null }
+      : await buildSidePlan('Odbrambena strana', defender, payload.defenderGroupIds);
 
     ensureSingleUnContingentSide({
       attackerEngagements: attackerPlan.engagements,
@@ -143,7 +146,7 @@ async function createSimulationBattle(simulationId, warId, payload) {
     });
 
     ensureSideStrength('Napadacka strana', attackerPlan.strength);
-    ensureSideStrength('Odbrambena strana', defenderPlan.strength);
+    if (!isUndefended) ensureSideStrength('Odbrambena strana', defenderPlan.strength);
 
     const battleId = await insertBattle(simulationId, warId, payload, leadingActors, territorialActors, simulation);
     if (mapPlacement) await updateBattleMapPlacement(battleId, mapPlacement);
@@ -156,8 +159,9 @@ async function createSimulationBattle(simulationId, warId, payload) {
   });
 }
 
-async function addBattleReinforcements(simulationId, warId, battleId, payload) {
-  return withTransaction(async () => {
+// Bez sopstvene transakcije: poziva se i iz obracuna poteza (pridruzivanje bici kretanjem, REQ-SW-349).
+async function applyBattleReinforcements(simulationId, warId, battleId, payload) {
+  {
     const { simulation, battleRow } = await loadActiveBattleContext(simulationId, warId, battleId, payload.expectedVersion);
     const participantRows = await listWarParticipantRows(warId);
     const attackerSide = battleRow.attacker_side;
@@ -191,7 +195,11 @@ async function addBattleReinforcements(simulationId, warId, battleId, payload) {
     await run('UPDATE simulation_battles SET version = version + 1 WHERE id = ?;', [battleId]);
 
     return Number(battleRow.id);
-  });
+  }
 }
 
-export { addBattleReinforcements, createSimulationBattle };
+async function addBattleReinforcements(simulationId, warId, battleId, payload) {
+  return withTransaction(() => applyBattleReinforcements(simulationId, warId, battleId, payload));
+}
+
+export { addBattleReinforcements, applyBattleReinforcements, createSimulationBattle };

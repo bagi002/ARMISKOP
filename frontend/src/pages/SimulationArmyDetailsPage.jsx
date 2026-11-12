@@ -2,6 +2,7 @@ import { Link, useParams } from 'react-router-dom';
 import SimulationArmyDetailsView from '../components/SimulationArmyDetailsView';
 import { createEmptyArmyGroupDraft } from '../utils/simulationArmyDetailsUi';
 import { resolveArmyGroupDisplayName } from '../utils/armyGroupNameUi';
+import { resolveFormationConfirmMessage } from '../utils/armyFormationUi';
 import useSimulationArmyDetails from '../hooks/useSimulationArmyDetails';
 
 function SimulationArmyDetailsPage() {
@@ -34,6 +35,9 @@ function SimulationArmyDetailsPage() {
     setIsWeaponModalOpen,
     setModalError,
     setModernizeStack,
+    setGroupFormation,
+    setGroupPersonnel,
+    refillGroup,
     setRetireStack,
     setTransferStack,
     simulation,
@@ -127,6 +131,15 @@ function SimulationArmyDetailsPage() {
 
         await deleteGroup(group.id);
       }}
+      onSetGroupFormation={async (group, action) => {
+        if (!window.confirm(resolveFormationConfirmMessage(group, action, resolveArmyGroupDisplayName(group)))) {
+          return;
+        }
+
+        await setGroupFormation(group.id, action);
+      }}
+      onRefillGroup={(group) => refillGroup(group.id)}
+      onSetGroupPersonnel={setGroupPersonnel}
       onOpenConvertGroup={(group) => {
         setModalError('');
         setConversionGroup(group);

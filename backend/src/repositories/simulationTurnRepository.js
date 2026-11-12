@@ -1,8 +1,18 @@
 import { all, run } from '../config/database.js';
 import { findSimulationById } from './simulationRepository.js';
+import { applyArmyReadinessTurnMutations } from './simulationArmyReadinessTurnRepository.js';
 import { resolveSimulationBattleTurn } from './simulationBattleTurnRepository.js';
 import { runProcurementTurn } from '../services/procurementTurn/procurementTurnService.js';
 import { applyTurnEconomyMutations } from './simulationEconomyTurnRepository.js';
+import { applyTurnEducationMutations } from '../services/educationTurn/educationTurnService.js';
+import { applyMinisterTurns } from '../services/government/ministerTurnService.js';
+import { expirePendingDecisions } from './government/pendingDecisionRepository.js';
+import { correctSimulationBudgetShares } from '../services/stateFinance/stateBudgetPlanService.js';
+import { syncSimulationPots } from './simulationStateBudgetPotRepository.js';
+import { applyMovementTurn } from './movement/movementTurnRepository.js';
+import { chargeAirBaseUpkeep } from './airBases/airBaseRepository.js';
+import { resolveTerritorialDefeats } from './simulationWarTerritorialDefeatRepository.js';
+import { applyDiplomacyTurn } from './diplomacy/diplomacyTurnRepository.js';
 import { recordIndustryTurnSnapshot } from './simulationIndustryStatisticsRepository.js';
 import { findSimulationTurn, recordTurnIncome, recordTurnSnapshot } from './simulationStatisticsRepository.js';
 import {
@@ -88,6 +98,8 @@ async function executeSimulationNextTurn(simulationId, { battleApprovals = null 
 
   try {
     const { nextYear, nextMonth, nextTurnNumber } = await resolveNextTurnTimeline(simulationId);
+    // Odluke koje cekaju potvrdu (REQ-SW-378) a nisu potvrdjene u svom potezu istice.
+    await expirePendingDecisions(simulationId, nextTurnNumber);
     await recordTurnSnapshot(simulationId);
     await recordIndustryTurnSnapshot(simulationId, await findSimulationTurn(simulationId));
 
@@ -96,14 +108,32 @@ async function executeSimulationNextTurn(simulationId, { battleApprovals = null 
       { turnNumber: nextTurnNumber, currentYear: nextYear, currentMonth: nextMonth },
       { battleApprovals }
     );
+    // Jedinice na mapi (REQ-SW-349, REQ-SW-350, REQ-SW-353, REQ-SW-355): 12 koraka kretanja, zona kontrole,
+    // pad gradova, nove bitke susreta i pridruzivanja, dzepovi, pa poraz bez teritorije.
+    const turnClock = { turnNumber: nextTurnNumber, currentYear: nextYear, currentMonth: nextMonth };
+    const movementResult = await applyMovementTurn(simulationId, turnClock);
+    if (movementResult.captured > 0) await resolveTerritorialDefeats(simulationId, turnClock);
+    // Diplomatija (REQ-SW-369): rokovi sporazuma, ultimatuma i poziva u rat, blijedjenje i bonusi odnosa.
+    await applyDiplomacyTurn(simulationId, turnClock);
+    // Kase budzeta (REQ-SW-307): procenti ispod minimuma obaveza koriguju se pre priliva i odliva poteza.
+    await syncSimulationPots(simulationId);
+    await correctSimulationBudgetShares(simulationId);
     const turnIncomes = await applyTurnStateBudgetMutations(simulationId);
-    await applyTurnEconomyMutations(simulationId, nextTurnNumber);
+    // Ministri sa mandatom (REQ-SW-312..314) ulazu cim su svi prilivi poteza (i porez i profit fabrika) u kasama,
+    // a pre pada XP-a fabrika i infrastrukture i odrzavanja univerziteta.
+    await applyTurnEconomyMutations(simulationId, nextTurnNumber, {
+      afterIncome: () => applyMinisterTurns(simulationId, nextTurnNumber - 1)
+    });
+    await applyTurnEducationMutations(simulationId, nextTurnNumber, turnIncomes);
     await recordTurnIncome(simulationId, nextTurnNumber - 1, turnIncomes);
+    await applyArmyReadinessTurnMutations(simulationId, nextTurnNumber, NEXT_TURN_MONTH_INCREMENT);
+    await chargeAirBaseUpkeep(simulationId);
     await applyTurnDegradationMutations(simulationId, { year: nextYear, month: nextMonth });
 
     await updateSimulationTimeline(simulationId, nextYear, nextMonth, nextTurnNumber);
     // AI kompanije: rate, proizvodnja, isporuke, troskovi i operativne politike za novi potez (REQ-SW-165).
     await runProcurementTurn(simulationId);
+    await syncSimulationPots(simulationId);
 
     await run('COMMIT;');
   } catch (error) {

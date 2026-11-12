@@ -21,7 +21,7 @@ function ComposerStep({ number, title, hint, children }) {
 }
 
 // Predlog rezolucije: koraci levo, zivi pregled i slanje desno (REQ-SW-203, REQ-SW-204).
-function UnResolutionComposer({ memberStates, resolutions, mandateWarOptions = [], majorityThreshold, isBusy, onCreateResolution, onCreated }) {
+function UnResolutionComposer({ memberStates, resolutions, mandateWarOptions = [], imfLoanProposals = [], majorityThreshold, isBusy, onCreateResolution, onCreated }) {
   const [draft, setDraft] = useState(createDefaultResolutionDraft());
   const pendingTargetIds = useMemo(
     () => new Set(
@@ -77,7 +77,8 @@ function UnResolutionComposer({ memberStates, resolutions, mandateWarOptions = [
 
           {hasProvisions(draft) ? (
             <ComposerStep number="2" title="Odredbe" hint="Dodaj samo ono sto je potrebno; potrebna je bar jedna odredba.">
-              <UnResolutionProvisions draft={draft} memberStates={memberStates} mandateWarOptions={mandateWarOptions} onDraftChange={setDraft} />
+              <UnResolutionProvisions draft={draft} memberStates={memberStates} mandateWarOptions={mandateWarOptions}
+                imfLoanProposals={imfLoanProposals} onDraftChange={setDraft} />
             </ComposerStep>
           ) : null}
         </div>
@@ -86,6 +87,7 @@ function UnResolutionComposer({ memberStates, resolutions, mandateWarOptions = [
           draft={draft}
           memberStates={memberStates}
           mandateWarOptions={mandateWarOptions}
+          imfLoanProposals={imfLoanProposals}
           supersedableResolutions={supersedableResolutions}
           majorityThreshold={majorityThreshold}
           isBusy={isBusy}

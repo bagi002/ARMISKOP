@@ -11,6 +11,9 @@ import StateEditorModal from './StateEditorModal';
 import { buildStateDebtSummaries, findStateDebtSummaryByStateId } from '../utils/stateDebtUi';
 import { validateStateBudgetTransferDraft } from '../utils/stateBudgetTransfersUi';
 import { createEditStateDraft, createEmptyStateDraft } from '../utils/simulationStatesUi';
+import { useMultiplayer } from '../context/MultiplayerContext';
+import { announceProposal } from '../utils/multiplayerSeat';
+import { buildSimulationCrumbs } from '../utils/simulationNavigation';
 
 function SimulationStatesView({
   simulation,
@@ -34,6 +37,7 @@ function SimulationStatesView({
   onSimulationChange
 }) {
   const navigate = useNavigate();
+  const multiplayer = useMultiplayer();
   const [isTransferModalOpen, setIsTransferModalOpen] = useState(false);
   const [isTransferSubmitting, setIsTransferSubmitting] = useState(false);
   const [transferError, setTransferError] = useState('');
@@ -57,7 +61,8 @@ function SimulationStatesView({
     try {
       setIsTransferSubmitting(true);
       const simulationResponse = await createSimulationStateBudgetTransfer(simulationId, transferDraft);
-      onSimulationChange(simulationResponse);
+      if (simulationResponse?.pendingConsent) announceProposal(simulationResponse.proposal);
+      else onSimulationChange(simulationResponse);
       setIsTransferModalOpen(false);
       setTransferError('');
     } catch (error) {
@@ -73,7 +78,8 @@ function SimulationStatesView({
 
       <div className="simulation-main-content">
         <PageHero
-          title={`${simulation.name} - Drzave u simulaciji`}
+          title="Drzave"
+          crumbs={buildSimulationCrumbs(simulationId, simulation.name, 'states')}
           description="Pregled svih drzava i konfederacija. Klik na red otvara stranicu drzave sa njenim gradovima, a dugme Uredi menja podatke drzave."
           titleAction={
             <div className="states-hero-actions">
@@ -87,9 +93,9 @@ function SimulationStatesView({
               >
                 Transfer budzeta
               </button>
-              <button type="button" className="button primary" onClick={onOpenCreate}>
-                Kreiraj drzavu
-              </button>
+              {multiplayer.isMultiplayer ? null : (
+                <button type="button" className="button primary" onClick={onOpenCreate}>Kreiraj drzavu</button>
+              )}
             </div>
           }
         />
@@ -116,7 +122,7 @@ function SimulationStatesView({
             states={sortedStates}
             sortConfig={sortConfig}
             onSortChange={onSortChange}
-            onStateOpen={(state) => navigate(statePath(simulationId, state.id))}
+            onStateOpen={(state) => (multiplayer.ownsState(state.id) ? navigate(statePath(simulationId, state.id)) : null)}
           />
         </section>
 
@@ -126,7 +132,7 @@ function SimulationStatesView({
           onDebtStateSelect={(stateId) => {
             const selectedState = sortedStates.find((state) => Number(state.id) === Number(stateId));
 
-            if (selectedState) {
+            if (selectedState && !multiplayer.isMultiplayer) {
               onStateSelect(selectedState);
             }
           }}
@@ -162,6 +168,7 @@ function SimulationStatesView({
       <StateBudgetTransferModal
         isOpen={isTransferModalOpen}
         states={sortedStates}
+        senderStates={sortedStates.filter((state) => multiplayer.ownsState(state.id))}
         isSubmitting={isTransferSubmitting}
         errorMessage={transferError}
         onClose={() => {

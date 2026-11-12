@@ -1,6 +1,14 @@
 import { resolveWeaponUnitPoints } from '../../../shared/weapons/weaponPoints.js';
 
+// Puske (REQ-SW-321) imaju statistike ispod 2, pa se zaokruzuju na dvije decimale.
 const marketWeaponCategoryConstraints = {
+  small_arms: {
+    label: 'Puske',
+    statDecimals: 2,
+    attack: { min: 0.3, max: 1.5 },
+    defense: { min: 0.2, max: 1.0 },
+    health: { min: 0.5, max: 2.0 }
+  },
   armored_vehicles: {
     label: 'Oklopna vozila',
     attack: { min: 10, max: 40 },

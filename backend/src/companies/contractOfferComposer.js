@@ -21,7 +21,11 @@ function priceBatch(input, batch, termsInput) {
     ...termsInput, turnsToDue: batch.dueTurn - input.currentTurn, financingRate: input.financingRate, contractLimit: input.limits.contractLimit
   });
   const baseValue = batch.fromStock ? input.stock.unitBaseValue : input.product.baseValue;
-  return { ...batch, ...resolveBatchPricing(baseValue, input.product.marketAdjustment, terms, input.limits) };
+  const pricing = resolveBatchPricing(baseValue, input.product.marketAdjustment, terms, input.limits);
+  // Pregovarac nabavke u vladi kupca (REQ-SW-308): faktor < 1 snizava jedinicnu cenu.
+  const factor = input.governmentPriceFactor ?? 1;
+  if (factor === 1) return { ...batch, ...pricing };
+  return { ...batch, ...pricing, unitPrice: Math.round(pricing.unitPrice * factor * 100) / 100, governmentPriceFactor: factor };
 }
 
 // Placanje: deo sa stanja pri potpisu u celosti, avans na ostalo, rate = vrednost serije * (1 - avans) u roku serije.

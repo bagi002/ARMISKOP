@@ -3,6 +3,7 @@ import { listContracts } from '../../repositories/simulationProcurementContractR
 import { parsePositiveInteger } from '../simulationWarValidation.js';
 import { loadContextFor } from './companyReadService.js';
 import { isMarketBuyer } from './marketIntelService.js';
+import { isProductWithdrawn } from '../../companies/productionPlanPolicy.js';
 
 // Ponude marketa u kontekstu kupca i javni pregled trzista (REQ-SW-160, REQ-SW-171).
 function toOffer(product, company) {
@@ -12,8 +13,11 @@ function toOffer(product, company) {
     phase: product.phase, productionStatus: product.productionStatus, salesStatus: product.salesStatus, baseValue: product.baseValue,
     marketAdjustment: product.marketAdjustment, targetAdjustment: product.targetAdjustment, adjustmentReason: product.adjustmentReason,
     price: product.price, stockPrice: product.stockPrice, valueForMoney: product.valueForMoney, freeStock: product.freeStock,
-    reservedStock: product.reservedStock, canProduce: product.canProduce, leadTimeTurns: product.leadTimeTurns,
+    reservedStock: product.reservedStock, heldStock: product.heldStock, negotiationHeldUnits: product.negotiationHeldUnits, canProduce: product.canProduce, leadTimeTurns: product.leadTimeTurns,
     firstProductionTurn: product.firstProductionTurn, unitsPerTurn: product.unitsPerTurn, ageTurns: product.ageTurns,
+    producibleUnits: product.producibleUnits, maxOrderQuantity: product.maxOrderQuantity, capacityFull: product.available && product.maxOrderQuantity <= 0,
+    launchedTurn: product.launchedTurn, listedTurn: product.listedTurn, listedBeforeStart: product.listedBeforeStart,
+    withdrawnTurn: product.withdrawnTurn ?? null,
     companyId: company.id, companyName: company.name, companyCode: company.code, companyStatus: company.status,
     reliability: company.finance.metrics.onTimeRate
   };
@@ -31,21 +35,28 @@ function buildBuyerContext(context, buyer, contracts) {
   });
   const overdue = contracts.flatMap((contract) => contract.installments).filter((entry) => entry.status === 'due' && entry.dueTurn <= turn)
     .reduce((sum, entry) => sum + entry.amount, 0);
-  return { ...buyer, obligations, overdue, obligationsTotal: obligations.reduce((sum, entry) => sum + entry.amount, 0) + overdue };
+  // Kupac placa naoruzanje iz budzeta Vojska (REQ-SW-307); UN entitet nema kase pa vazi ukupan trezor.
+  const budget = buyer.militaryBudget ?? buyer.budget;
+  return { ...buyer, budget, budgetLabel: buyer.militaryBudget === null ? 'Budzet' : 'Budzet Vojska', obligations, overdue, obligationsTotal: obligations.reduce((sum, entry) => sum + entry.amount, 0) + overdue };
 }
 
 async function getMarketOffers(simulationIdValue, query = {}) {
-  const context = await loadContextFor(simulationIdValue);
+  const context = await loadContextFor(simulationIdValue, { negotiationHolds: true });
   const stateId = query.stateId ? parsePositiveInteger(query.stateId, 'Drzava') : null;
   const buyer = stateId ? context.buyers.find((entry) => entry.id === stateId) ?? null : null;
   const companiesById = new Map(context.companies.map((company) => [company.id, company]));
   const contracts = buyer ? await listContracts(context.simulationId, { stateId: buyer.id, statuses: ['active', 'paused_payment', 'paused_delivery'] }) : [];
 
   const offers = context.productViews
-    .filter((product) => product.phase !== 'archived' && product.salesStatus !== 'withdrawn')
+    .filter((product) => !isProductWithdrawn(product))
     .map((product) => {
       const offer = toOffer(product, companiesById.get(product.companyId));
-      let unavailableReason = product.available ? null : 'Nema robe i proizvodnja je obustavljena.';
+      let unavailableReason = null;
+      if (!product.available) {
+        unavailableReason = product.heldStock > 0
+          ? 'Sva roba je rezervisana u otvorenim pregovorima, a proizvodnja je obustavljena.'
+          : 'Nema robe i proizvodnja je obustavljena.';
+      }
       if (buyer?.marketBan) unavailableReason = 'UN zabrana kupovine na marketu za ovu drzavu.';
       else if (buyer?.blockedCategories.includes(product.category)) unavailableReason = 'UN zabrana ove kategorije za ovu drzavu.';
       return { ...offer, unavailableReason };
@@ -61,7 +72,7 @@ async function getMarketOffers(simulationIdValue, query = {}) {
 }
 
 async function getMarketOverview(simulationIdValue) {
-  const context = await loadContextFor(simulationIdValue);
+  const context = await loadContextFor(simulationIdValue, { negotiationHolds: true });
   const companyNames = Object.fromEntries(context.companies.map((company) => [company.id, company.name]));
   return {
     timeline: context.timeline,
@@ -75,7 +86,8 @@ async function getMarketOverview(simulationIdValue) {
     announcements: await listAnnouncements(context.simulationId, 40),
     reliability: context.companies.map((company) => ({ companyId: company.id, companyName: company.name, onTimeRate: company.finance.metrics.onTimeRate, status: company.status })),
     signals: context.market.signals,
-    archived: context.productViews.filter((product) => product.phase === 'archived')
+    withdrawn: context.productViews.filter(isProductWithdrawn)
+      .sort((left, right) => (right.withdrawnTurn ?? -Infinity) - (left.withdrawnTurn ?? -Infinity) || right.id - left.id)
       .map((product) => toOffer(product, context.companies.find((company) => company.id === product.companyId)))
   };
 }

@@ -6,13 +6,14 @@ import {
   ARTILLERY,
   HELICOPTERS,
   PVO,
+  SMALL_ARMS,
   TANKS,
   canonicalizeCombatNumber
 } from './combatCategories.js';
 import { isRebalancedRuleset, normalizeCarriedDamage, resolveAircraftAirShare, resolveFrontPushPoints } from './combatBalancePolicy.js';
 import { MINIMUM_ADVANTAGE, resolveRelativeAdvantage } from './territoryPolicy.js';
 
-const groundCategories = [ARTILLERY, ARMORED_VEHICLES, TANKS, HELICOPTERS];
+const groundCategories = [SMALL_ARMS, ARTILLERY, ARMORED_VEHICLES, TANKS, HELICOPTERS];
 
 function readTotal(categoryTotals, category, field) {
   return Number(categoryTotals?.[category]?.[field] ?? 0) || 0;

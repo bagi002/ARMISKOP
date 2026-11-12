@@ -43,6 +43,7 @@ function UnResolutionsTab({ unOrganization, isBusy, actions, activeSection, onSe
             memberStates={memberStates}
             resolutions={unOrganization.resolutions}
             mandateWarOptions={unOrganization.mandateWarOptions ?? []}
+            imfLoanProposals={(unOrganization.imfLoans ?? []).filter((loan) => loan.status === 'proposed' && loan.resolutionId === null)}
             majorityThreshold={unOrganization.majorityThreshold}
             isBusy={isBusy}
             onCreateResolution={actions.createResolution}

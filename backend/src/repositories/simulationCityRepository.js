@@ -1,6 +1,10 @@
 import { all, run } from '../config/database.js';
 import { mapCityRow, mapFactoryRow } from '../models/simulationCityModel.js';
+import { attachFactoryEngineers } from '../models/simulationEngineerModel.js';
+import { listFactoryEngineerRowsByCity, listFactoryEngineerRowsBySimulation } from './simulationEngineerRepository.js';
+import { recordStateExpense } from './simulationStateExpenseRepository.js';
 import { resolveFactoryLevel } from '../../../shared/economy/index.js';
+import { hasBudgetFor } from './simulationStateBudgetPotRepository.js';
 
 const CITY_SELECT = `
   SELECT c.*, s.name AS state_name, s.color AS state_color
@@ -20,21 +24,21 @@ async function findSimulationCity(simulationId, cityId) {
   return row ? mapCityRow(row) : null;
 }
 
+// Fabrike uvek dolaze sa svojim inzenjerima i efektima vestina (prihod, pad XP-a, cena ulaganja).
 async function listSimulationFactories(simulationId) {
   const rows = await all('SELECT * FROM simulation_factories WHERE simulation_id = ? ORDER BY city_id ASC, id ASC;', [
     simulationId
   ]);
-  return rows.map(mapFactoryRow);
+  return attachFactoryEngineers(rows.map(mapFactoryRow), await listFactoryEngineerRowsBySimulation(simulationId));
 }
 
 async function listCityFactories(cityId) {
   const rows = await all('SELECT * FROM simulation_factories WHERE city_id = ? ORDER BY id ASC;', [cityId]);
-  return rows.map(mapFactoryRow);
+  return attachFactoryEngineers(rows.map(mapFactoryRow), await listFactoryEngineerRowsByCity(cityId));
 }
 
 async function findCityFactory(cityId, factoryId) {
-  const [row] = await all('SELECT * FROM simulation_factories WHERE city_id = ? AND id = ?;', [cityId, factoryId]);
-  return row ? mapFactoryRow(row) : null;
+  return (await listCityFactories(cityId)).find((factory) => factory.id === factoryId) ?? null;
 }
 
 async function listSimulationCityNames(simulationId, exceptCityId = null) {
@@ -97,13 +101,16 @@ async function findStateBudget(stateId) {
   return row ? Number(row.starting_budget) : null;
 }
 
-// Uslovno umanjenje: vraca false ako drzava nema dovoljno budzeta.
-async function debitStateBudget(stateId, amount) {
+// Uslovno umanjenje: vraca false ako drzava nema dovoljno budzeta; uspesno placanje ide u knjigu rashoda.
+async function debitStateBudget(stateId, amount, expenseCategory) {
+  if (!(await hasBudgetFor(stateId, expenseCategory, amount))) return false;
   const result = await run(
     'UPDATE simulation_states SET starting_budget = starting_budget - ? WHERE id = ? AND starting_budget >= ?;',
     [amount, stateId, amount]
   );
-  return Number(result.changes ?? 0) === 1;
+  if (Number(result.changes ?? 0) !== 1) return false;
+  await recordStateExpense(stateId, expenseCategory, amount);
+  return true;
 }
 
 async function findSimulationTurnNumber(simulationId) {

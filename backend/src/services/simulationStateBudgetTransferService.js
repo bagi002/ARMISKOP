@@ -78,4 +78,4 @@ async function createSimulationStateBudgetTransferRecord(simulationIdValue, payl
   return createSimulationStateBudgetTransfer(simulationId, normalizedPayload);
 }
 
-export { createSimulationStateBudgetTransferRecord };
+export { createSimulationStateBudgetTransferRecord, normalizeTransferPayload };

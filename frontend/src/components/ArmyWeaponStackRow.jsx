@@ -8,45 +8,56 @@ import {
   resolveStackUnitPoints
 } from '../utils/armyWeaponStackPresentationUi';
 import { formatRoundedNumber } from '../utils/displayNumber';
+import { resolveReadinessBadge, resolveShortReadinessLabel } from '../utils/armyReadinessUi';
 
 function resolveQuantityShare(quantity, maxQuantity) {
-  if (maxQuantity <= 0) {
-    return 0;
-  }
-
+  if (maxQuantity <= 0) return 0;
   return Math.max(4, Math.round((quantity / maxQuantity) * 100));
 }
 
-function ArmyWeaponStackRow({ stack, groupNameById, maxQuantity, onTransfer, onArmyTransfer, onModernize, onRetire }) {
-  const actionStack = stack.actionStack ?? stack;
-  const isActionable = Boolean(actionStack);
+// Red tipa naoruzanja u jednoj liniji; ceo red otvara bocni panel sa akcijama (REQ-SW-271).
+function ArmyWeaponStackRow({ stack, groupNameById, hideReadiness = false, isSelected = false, maxQuantity, onSelect }) {
   const modernizationLevel = Number(stack.modernizationLevel ?? 0);
-  const isModernizeDisabled = !isActionable || modernizationLevel >= MAX_MODERNIZATION_LEVEL;
   const quantity = Number(stack.quantity ?? 0);
+  const readinessBadge = resolveReadinessBadge(stack);
+  const isActive = (stack.readiness ?? 'active') === 'active';
+  const isActionable = Boolean(stack.actionStack ?? stack);
+  const onKeyDown = (event) => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      onSelect();
+    }
+  };
 
   return (
-    <tr className="armyv3-stack-row">
+    <tr
+      className={`armyv3-stack-row is-clickable${isActive ? '' : ' is-not-active'}${isSelected ? ' is-selected' : ''}`}
+      tabIndex={isActionable ? 0 : undefined}
+      title={isActive ? 'Klikni za detalje i akcije' : `${readinessBadge.label} · klikni za detalje i akcije`}
+      onClick={isActionable ? onSelect : undefined}
+      onKeyDown={isActionable ? onKeyDown : undefined}
+    >
       <td>
         <div className="armyv3-stack-name">
           <strong>{stack.name}</strong>
-          <span className="armyv3-mod-pips" title={`Modernizacija: ${modernizationLevel}/${MAX_MODERNIZATION_LEVEL}`}>
+          <span className="armyv3-mod-pips" aria-label={`Modernizacija ${modernizationLevel}/${MAX_MODERNIZATION_LEVEL}`}>
             {resolveModernizationPips(modernizationLevel).map((isFilled, pipIndex) => (
               <span key={`${stack.id}-pip-${pipIndex}`} className={isFilled ? 'is-filled' : ''} aria-hidden="true" />
             ))}
-            <span className="armyv3-mod-label">
-              MOD {modernizationLevel}/{MAX_MODERNIZATION_LEVEL}
-            </span>
           </span>
+          {isActive || hideReadiness ? null : (
+            <span className={`army-readiness-badge ${readinessBadge.tone}`}>{resolveShortReadinessLabel(stack)}</span>
+          )}
         </div>
-        {stack.isHoldingAggregated ? (
-          <p className="muted-text armyv3-stack-note">
-            {Number(stack.sourceGroupCount ?? 0) > 1
-              ? 'Objedinjeno iz vise jedinica; akcije se primenjuju na sve izvore.'
-              : 'Objedinjeno iz vise identicnih stackova; akcije se primenjuju na sve izvore.'}
-          </p>
-        ) : null}
       </td>
-      <td>{resolveStackLocationLabel(stack, groupNameById)}</td>
+      <td className="armyv3-stack-location">
+        <span className="armyv3-stack-location-text" title={resolveStackLocationLabel(stack, groupNameById)}>
+          {stack.isHoldingAggregated && Number(stack.sourceGroupCount ?? 0) > 1
+            ? `${formatRoundedNumber(stack.sourceGroupCount)} jedinica`
+            : resolveStackLocationLabel(stack, groupNameById)}
+        </span>
+        {stack.isHoldingAggregated ? <span className="armyv3-stack-merged" aria-label="objedinjeno iz vise izvora">⧉</span> : null}
+      </td>
       <td className="is-numeric">
         <div className="armyv3-quantity-cell">
           <strong>{formatRoundedNumber(quantity)}</strong>
@@ -59,47 +70,10 @@ function ArmyWeaponStackRow({ stack, groupNameById, maxQuantity, onTransfer, onA
       <td className="is-numeric">{formatRoundedNumber(stack.defense ?? 0)}</td>
       <td className="is-numeric">{formatRoundedNumber(stack.health ?? 0)}</td>
       <td className="is-numeric">{formatRoundedNumber(resolveStackUnitPoints(stack))}</td>
-      <td className="is-numeric">
-        <strong>{formatRoundedNumber(resolveStackTotalPoints(stack))}</strong>
-      </td>
+      <td className="is-numeric"><strong>{formatRoundedNumber(resolveStackTotalPoints(stack))}</strong></td>
       <td className="is-numeric">{stack.purchaseYearLabel ?? resolvePurchaseYearLabel(stack.purchaseYear)}</td>
-      <td className="is-numeric" title="Procenat baznih performansi posle istrosenosti">
-        {resolveConditionLabel(stack.conditionPercent)}
-      </td>
-      <td>
-        {isActionable ? (
-          <div className="army-table-actions armyv3-row-actions">
-            <button type="button" className="button ghost" title="Prebaci u drugu grupu" onClick={() => onTransfer(actionStack)}>
-              Prebaci
-            </button>
-            <button
-              type="button"
-              className="button ghost"
-              title="Prebaci u grupu druge vojske"
-              onClick={() => onArmyTransfer(actionStack)}
-            >
-              U drugu vojsku
-            </button>
-            <button
-              type="button"
-              className="button primary"
-              disabled={isModernizeDisabled}
-              title={isModernizeDisabled ? 'Maksimalni nivo modernizacije je dostignut.' : 'Modernizuj naoruzanje'}
-              onClick={() => onModernize(actionStack)}
-            >
-              Modernizuj
-            </button>
-            <button
-              type="button"
-              className="button secondary"
-              title="Povuci iz upotrebe ili prodaj trecoj strani / drugoj drzavi"
-              onClick={() => onRetire(actionStack)}
-            >
-              Povuci / prodaj
-            </button>
-          </div>
-        ) : null}
-      </td>
+      <td className="is-numeric">{resolveConditionLabel(stack.conditionPercent)}</td>
+      <td className="armyv3-row-open" aria-hidden="true">›</td>
     </tr>
   );
 }

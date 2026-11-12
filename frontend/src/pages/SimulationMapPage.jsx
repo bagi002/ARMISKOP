@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useMultiplayer } from '../context/MultiplayerContext';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { cityPath } from '../utils/cityEconomyUi';
 import { fetchSimulationById } from '../api/simulationsApi';
 import { fetchSimulationMap } from '../api/simulationMapApi';
@@ -10,6 +11,8 @@ import SimulationMapView from '../components/map/SimulationMapView';
 function SimulationMapPage() {
   const { simulationId } = useParams();
   const navigate = useNavigate();
+  const { ownsState } = useMultiplayer();
+  const [searchParams] = useSearchParams();
   const [simulation, setSimulation] = useState(null);
   const [record, setRecord] = useState(null);
   const [isCreating, setIsCreating] = useState(false);
@@ -52,7 +55,12 @@ function SimulationMapPage() {
             <SimulationMapView
               record={record}
               title={`${simulation.name} - Mapa`}
-              onCitySelect={(city) => navigate(cityPath(simulation.id, city.id))}
+              onCitySelect={(city) => (ownsState(city.stateId) ? navigate(cityPath(simulation.id, city.id)) : null)}
+              onBattleSelect={(battle) => navigate(`/simulations/${simulation.id}/wars/${battle.warId}/battles/${battle.id}`)}
+              simulationId={simulation.id}
+              onUnitsChange={(units) => setRecord((current) => ({ ...current, units }))}
+              onAirBasesChange={(airBases) => setRecord((current) => ({ ...current, airBases }))}
+              focusUnitId={searchParams.get('unit')}
             />
           ) : null}
           {!record.map && !isCreating ? (

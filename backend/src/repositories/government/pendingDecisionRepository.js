@@ -1,0 +1,84 @@
+import { all, run } from '../../config/database.js';
+import { PENDING_DECISION_STATUS } from '../../../../shared/government/index.js';
+
+// Odluke koje cekaju potvrdu GM-a ili vlasnika drzave (REQ-SW-378).
+function parseJson(value, fallback) {
+  try {
+    return JSON.parse(value);
+  } catch {
+    return fallback;
+  }
+}
+
+function mapDecisionRow(row) {
+  return {
+    id: Number(row.id),
+    stateId: Number(row.state_id),
+    stateName: row.state_name ?? null,
+    post: row.post,
+    optionKey: row.option_key,
+    kind: row.kind,
+    payload: parseJson(row.payload_json, {}),
+    summary: row.summary,
+    createdTurn: Number(row.created_turn),
+    expiresTurn: Number(row.expires_turn),
+    status: row.status,
+    resolvedTurn: row.resolved_turn === null ? null : Number(row.resolved_turn),
+    resultNote: row.result_note ?? null
+  };
+}
+
+const SELECT_DECISIONS = `SELECT d.*, s.name AS state_name FROM simulation_pending_decisions d
+  JOIN simulation_states s ON s.id = d.state_id`;
+
+async function insertPendingDecision({ simulationId, stateId, post, optionKey, kind, payload, summary, createdTurn, expiresTurn }) {
+  const result = await run(
+    `INSERT INTO simulation_pending_decisions
+       (simulation_id, state_id, post, option_key, kind, payload_json, summary, created_turn, expires_turn)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);`,
+    [simulationId, stateId, post, optionKey, kind, JSON.stringify(payload ?? {}), summary ?? '', createdTurn, expiresTurn]
+  );
+  return Number(result.lastID);
+}
+
+async function findPendingDecision(simulationId, decisionId) {
+  const [row] = await all(`${SELECT_DECISIONS} WHERE d.simulation_id = ? AND d.id = ?;`, [simulationId, decisionId]);
+  return row ? mapDecisionRow(row) : null;
+}
+
+async function listStatePendingDecisions(stateId, { limit = 10 } = {}) {
+  const pending = await all(
+    `${SELECT_DECISIONS} WHERE d.state_id = ? AND d.status = ? ORDER BY d.id;`,
+    [stateId, PENDING_DECISION_STATUS.PENDING]
+  );
+  const recent = await all(
+    `${SELECT_DECISIONS} WHERE d.state_id = ? AND d.status <> ? ORDER BY d.id DESC LIMIT ?;`,
+    [stateId, PENDING_DECISION_STATUS.PENDING, limit]
+  );
+  return { pending: pending.map(mapDecisionRow), recent: recent.map(mapDecisionRow) };
+}
+
+async function listOpenDecisionsByKind(simulationId, kind) {
+  const rows = await all(`${SELECT_DECISIONS} WHERE d.simulation_id = ? AND d.kind = ? AND d.status = ? ORDER BY d.id;`, [simulationId, kind, PENDING_DECISION_STATUS.PENDING]);
+  return rows.map(mapDecisionRow);
+}
+
+async function resolvePendingDecision(decisionId, { status, turnNumber, note = null }) {
+  await run(
+    'UPDATE simulation_pending_decisions SET status = ?, resolved_turn = ?, result_note = ? WHERE id = ? AND status = ?;',
+    [status, turnNumber, note, decisionId, PENDING_DECISION_STATUS.PENDING]
+  );
+}
+
+// U obracunu koji pravi potez turnNumber istice sve sto vazi najkasnije do tog poteza.
+async function expirePendingDecisions(simulationId, turnNumber) {
+  await run(
+    `UPDATE simulation_pending_decisions SET status = ?, resolved_turn = ?, result_note = 'Nije potvrdjena na vrijeme.'
+     WHERE simulation_id = ? AND status = ? AND expires_turn <= ?;`,
+    [PENDING_DECISION_STATUS.EXPIRED, turnNumber, simulationId, PENDING_DECISION_STATUS.PENDING, turnNumber]
+  );
+}
+
+export {
+  expirePendingDecisions, findPendingDecision, insertPendingDecision, listOpenDecisionsByKind, listStatePendingDecisions, resolvePendingDecision
+};

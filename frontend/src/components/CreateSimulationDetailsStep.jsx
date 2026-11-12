@@ -1,6 +1,7 @@
 import StateFieldset from './StateFieldset';
+import CreateSimulationPlayersSection from './CreateSimulationPlayersSection';
 
-function CreateSimulationDetailsStep({ simulationName, startYear, states, onNameChange, onYearChange, onStateChange, onDeleteState }) {
+function CreateSimulationDetailsStep({ simulationName, startYear, states, multiplayer, onNameChange, onYearChange, onStateChange, onDeleteState }) {
   return (
     <>
       <div className="form-grid">
@@ -44,6 +45,8 @@ function CreateSimulationDetailsStep({ simulationName, startYear, states, onName
           />
         ))}
       </div>
+
+      <CreateSimulationPlayersSection multiplayer={multiplayer} states={states} onStateChange={onStateChange} />
     </>
   );
 }

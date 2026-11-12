@@ -3,7 +3,8 @@ import { insertSimulationMap } from './simulationMapRepository.js';
 
 // entries: [{ key, stateId, km2, groupKey }]; raspored se racuna istim
 // deterministickim algoritmom kao pregled u koraku rasporeda.
-async function createSimulationMapFromLayout({ simulationId, seed, anchors, entries }) {
+// decor: normalizovana podesavanja detalja iz koraka "Detalji mape" ili null (REQ-SW-343).
+async function createSimulationMapFromLayout({ simulationId, seed, anchors, entries, decor = null }) {
   const territorial = entries.filter((entry) => entry.km2 > 0);
   if (territorial.length === 0) return null;
 
@@ -28,7 +29,8 @@ async function createSimulationMapFromLayout({ simulationId, seed, anchors, entr
     landCells: layout.continent.landCells,
     holders,
     officials: [...holders],
-    anchors: storedAnchors
+    anchors: storedAnchors,
+    decor
   };
   await insertSimulationMap(map);
   return map;

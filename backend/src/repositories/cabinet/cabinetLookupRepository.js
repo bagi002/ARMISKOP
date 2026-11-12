@@ -1,0 +1,77 @@
+import { all, run } from '../../config/database.js';
+
+// Upiti ministara finansija i spoljnih poslova (REQ-SW-427, REQ-SW-437, REQ-SW-441).
+async function listUnMemberIds(simulationId) {
+  const rows = await all('SELECT state_id FROM simulation_un_memberships WHERE simulation_id = ?;', [simulationId]);
+  return new Set(rows.map((row) => Number(row.state_id)));
+}
+
+async function findProposedImfLoanId(simulationId, stateId) {
+  const [row] = await all(
+    "SELECT id FROM simulation_un_imf_loans WHERE simulation_id = ? AND to_state_id = ? AND status = 'proposed' ORDER BY id DESC LIMIT 1;",
+    [simulationId, stateId]
+  );
+  return row ? Number(row.id) : null;
+}
+
+async function listConfederations(simulationId) {
+  const rows = await all(
+    'SELECT id, name FROM simulation_states WHERE simulation_id = ? AND is_confederation = 1 AND COALESCE(is_un_entity, 0) = 0 ORDER BY id;',
+    [simulationId]
+  );
+  return rows.map((row) => ({ id: Number(row.id), name: row.name }));
+}
+
+async function findConfederationMembership(simulationId, stateId) {
+  const [row] = await all(
+    `SELECT m.confederation_state_id, m.contribution_percent, s.name FROM simulation_confederation_members m
+     INNER JOIN simulation_states s ON s.id = m.confederation_state_id
+     WHERE m.simulation_id = ? AND m.member_state_id = ?;`,
+    [simulationId, stateId]
+  );
+  return row ? { confederationId: Number(row.confederation_state_id), name: row.name, contributionPercent: Number(row.contribution_percent) } : null;
+}
+
+async function insertConfederationMember(simulationId, confederationId, memberId, contributionPercent) {
+  await run(
+    `INSERT INTO simulation_confederation_members (simulation_id, confederation_state_id, member_state_id, contribution_percent)
+     VALUES (?, ?, ?, ?);`,
+    [simulationId, confederationId, memberId, contributionPercent]
+  );
+}
+
+async function deleteConfederationMember(simulationId, memberId) {
+  await run('DELETE FROM simulation_confederation_members WHERE simulation_id = ? AND member_state_id = ?;', [simulationId, memberId]);
+}
+
+async function updateConfederationContribution(simulationId, memberId, contributionPercent) {
+  await run(
+    'UPDATE simulation_confederation_members SET contribution_percent = ? WHERE simulation_id = ? AND member_state_id = ?;',
+    [contributionPercent, simulationId, memberId]
+  );
+}
+
+async function hasActiveBattle(simulationId, stateId) {
+  const [row] = await all(
+    "SELECT id FROM simulation_battles WHERE simulation_id = ? AND status = 'active' AND (attacker_state_id = ? OR defender_state_id = ?) LIMIT 1;",
+    [simulationId, stateId, stateId]
+  );
+  return Boolean(row);
+}
+
+async function findStateFlags(simulationId, stateId) {
+  const [row] = await all('SELECT id, name, is_confederation FROM simulation_states WHERE simulation_id = ? AND id = ?;', [simulationId, stateId]);
+  return row ? { id: Number(row.id), name: row.name, isConfederation: Number(row.is_confederation) === 1 } : null;
+}
+
+export {
+  deleteConfederationMember,
+  findConfederationMembership,
+  findProposedImfLoanId,
+  findStateFlags,
+  hasActiveBattle,
+  insertConfederationMember,
+  listConfederations,
+  listUnMemberIds,
+  updateConfederationContribution
+};

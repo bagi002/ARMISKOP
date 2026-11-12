@@ -1,0 +1,117 @@
+import {
+  DEFENSE_RUN_ORDER, planAirBases, planArmyBalance, planArmyBudgets, planArmyGoals, planCreateArmy, planEnableGenerals
+} from '../../../../shared/military/index.js';
+import { loadArmyBalanceInput } from '../../repositories/defense/defenseArmyBalanceRepository.js';
+import { AIR_BASE_CONSTRUCTION_COST } from '../../../../shared/movement/index.js';
+import { loadMandateOptionState } from '../../repositories/government/mandateRepository.js';
+import { findDefenseCycle } from '../../repositories/defense/defenseCycleRepository.js';
+import { hasAppliedBudgetCycle } from '../../repositories/premier/budgetCycleRepository.js';
+import { listSimulationArmyNames, loadDefenseWorld } from '../../repositories/defense/defenseWorldRepository.js';
+import { findSimulationTurnNumber } from '../../repositories/simulationArmyReserveRepository.js';
+import { loadDefenseBudgetInput } from './defenseBudgetInput.js';
+
+// Planovi ministra odbrane (REQ-SW-403..409): isti planeri za pregled i za obracun.
+const DEFENSE_POST = 'defense';
+
+function eur(value) {
+  return `${Math.round(Number(value) || 0).toLocaleString('sr-RS')} EUR`;
+}
+
+async function loadDefenseOptions(stateId) {
+  const options = {};
+  for (const key of DEFENSE_RUN_ORDER) {
+    const state = await loadMandateOptionState(stateId, key, DEFENSE_POST);
+    options[key] = { enabled: state.enabled, params: state.params };
+  }
+  return options;
+}
+
+function signatures(world) {
+  return {
+    enemySignature: [...world.enemies].sort((left, right) => left - right).join(','),
+    armySignature: world.armies.map((army) => army.armyId).sort((left, right) => left - right).join(',')
+  };
+}
+
+// Razlog raspodjele u ovom potezu ili null (REQ-SW-405).
+function resolveBudgetDue(cycle, turnNumber, params, signs, input, newGovernmentBudget) {
+  if (!cycle) return 'prva raspodjela';
+  if (turnNumber - cycle.lastCycleTurn >= params.cycleTurns) return 'redovan ciklus';
+  if (!params.rebalanceOnEvents) return null;
+  if (newGovernmentBudget && cycle.lastCycleTurn < turnNumber) return 'rebalans: novi budzet vlade';
+  if (cycle.enemySignature !== signs.enemySignature) return 'rebalans: promjena ratova';
+  if (cycle.armySignature !== signs.armySignature) return 'rebalans: promjena vojski';
+  if (input.armies.some((army) => army.balance < army.obligations)) return 'rebalans: vojska ne pokriva obaveze';
+  return null;
+}
+
+async function planBudgets(world, options) {
+  const params = options['defense.armyBudgets'].params;
+  const airPlan = options['defense.airBases'].enabled && world.hasMap ? planAirBases(world, options['defense.airBases'].params) : null;
+  const input = await loadDefenseBudgetInput(world, (airPlan?.actions.length ?? 0) * AIR_BASE_CONSTRUCTION_COST);
+  if (!input) return { actions: [], skipped: ['Drzava nema podijeljen budzet.'], notes: [] };
+  if (!input.armies.length) return { actions: [], skipped: ['Drzava nema vojsku.'], notes: [] };
+  const plan = planArmyBudgets(input, params);
+  const turnNumber = await findSimulationTurnNumber(world.simulationId);
+  const signs = signatures(world);
+  const cycle = await findDefenseCycle(world.stateId);
+  const due = resolveBudgetDue(cycle, turnNumber, params, signs, input, await hasAppliedBudgetCycle(world.stateId, turnNumber));
+  const actions = [
+    ...plan.lines.map((line) => ({
+      kind: 'share',
+      reason: `${line.name}: ${line.percent}% priliva (~${eur(line.perTurn)}/potez; zahtjev: obavezno ${eur(line.request.mandatory)}, `
+        + `popuna ${eur(line.request.fill)}, rast ${eur(line.request.growth)}; tezina ${line.weight})`
+    })),
+    ...plan.transfers.map((transfer) => ({ kind: 'transfer', reason: `Prenos ${eur(transfer.amount)} iz nerasporedjenog u ${transfer.name}` }))
+  ];
+  const nextTurn = cycle ? cycle.lastCycleTurn + params.cycleTurns : turnNumber;
+  const notes = [
+    `Ocekivani vojni priliv ${eur(input.income)}/potez; nerasporedjeno ${plan.unassignedPercent}% (stanje ${eur(input.unassignedBalance)}).`,
+    due ? `Raspodjela u ovom potezu (${due}).` : `Bez izmjena do poteza ${nextTurn} ili rebalansa.`
+  ];
+  return { actions, skipped: [], notes, budgetPlan: plan, due, turnNumber, signs };
+}
+
+async function planDefenseOption(key, world, options) {
+  if (!world) return { actions: [], skipped: ['UN nema ministra odbrane.'], notes: [] };
+  const params = options[key].params;
+  switch (key) {
+    case 'defense.createArmy':
+      return planCreateArmy(world, params, await listSimulationArmyNames(world.simulationId));
+    case 'defense.armyBalance':
+      return planArmyBalance(await loadArmyBalanceInput(world.simulationId, world.armies), params, world.enemies.size > 0);
+    case 'defense.generals': {
+      const generals = planEnableGenerals(world, params).map((action) => ({ ...action, kind: 'enable' }));
+      const goals = world.hasMap ? planArmyGoals(world, params) : { actions: [], notes: ['Simulacija nema mapu.'] };
+      return { actions: [...generals, ...goals.actions.map((action) => ({ ...action, kind: 'goals' }))], skipped: [], notes: goals.notes };
+    }
+    case 'defense.airBases':
+      return world.hasMap ? { skipped: [], ...planAirBases(world, params) } : { actions: [], skipped: ['Simulacija nema mapu.'], notes: [] };
+    case 'defense.armyBudgets':
+      return planBudgets(world, options);
+    default:
+      return { actions: [], skipped: [], notes: [] };
+  }
+}
+
+// Pregled "sta bih uradio sledeceg poteza" za panel mandata (REQ-SW-409).
+async function buildDefensePreview(simulationId, stateId) {
+  const options = await loadDefenseOptions(stateId);
+  const world = await loadDefenseWorld(simulationId, stateId);
+  const preview = {};
+  for (const key of DEFENSE_RUN_ORDER) {
+    try {
+      const plan = await planDefenseOption(key, world, options);
+      preview[key] = {
+        actions: plan.actions.map((action) => ({ text: action.reason })),
+        skipped: (plan.skipped ?? []).map((entry) => (typeof entry === 'string' ? entry : entry.text)),
+        notes: plan.notes ?? []
+      };
+    } catch (error) {
+      preview[key] = { actions: [], skipped: [`Greska pregleda: ${error.message}`], notes: [] };
+    }
+  }
+  return preview;
+}
+
+export { DEFENSE_POST, buildDefensePreview, eur, loadDefenseOptions, planDefenseOption };

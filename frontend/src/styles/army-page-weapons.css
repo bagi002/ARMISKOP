@@ -1,0 +1,134 @@
+/* Stranica vojske: Naoruzanje - stablo, kartice kategorija, tabela, bocni panel i meni akcija (REQ-SW-271). */
+.army-weapons-view { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 0.85rem; align-items: start; }
+
+@media (max-width: 1400px) {
+  .army-weapons-view { grid-template-columns: 215px minmax(0, 1fr); }
+  .armyv3-detail-card { padding: 0.85rem 0.8rem; }
+}
+
+.army-tree {
+  position: sticky;
+  top: 142px;
+  display: grid;
+  gap: 0.5rem;
+  max-height: calc(100vh - 160px);
+  padding: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg-secondary);
+  overflow: hidden;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+}
+
+.army-tree-search { width: 100%; padding: 0.42rem 0.6rem; }
+.army-tree-tools { display: flex; align-items: center; gap: 0.4rem; font-size: 0.76rem; }
+.army-tree-tools .muted-text { margin-right: auto; }
+.army-tree-tools button { padding: 0.15rem 0.5rem; border: 1px solid var(--border); border-radius: 6px; background: transparent; color: var(--text-secondary); font: inherit; cursor: pointer; }
+.army-tree-tools button:hover { color: var(--text-primary); border-color: var(--accent); }
+.army-tree-list, .army-tree-list ul { margin: 0; padding: 0; list-style: none; }
+.army-tree-list { overflow: auto; }
+
+.army-tree-row {
+  display: grid;
+  grid-template-columns: 1.1rem minmax(0, 1fr);
+  align-items: center;
+  padding-left: calc(var(--depth, 0) * 0.85rem);
+  border-radius: 7px;
+}
+
+.army-tree-row:hover { background: color-mix(in srgb, var(--accent) 8%, transparent); }
+.army-tree-row.is-selected { background: color-mix(in srgb, var(--accent) 22%, transparent); }
+.army-tree-row.is-selected .army-tree-name { color: var(--text-primary); font-weight: 700; }
+.army-tree-row.is-matched .army-tree-name { color: #e2c27a; }
+.army-tree-toggle { width: 1.1rem; padding: 0; border: 0; background: transparent; color: var(--text-secondary); font: inherit; font-size: 0.75rem; cursor: pointer; }
+.army-tree-toggle.is-leaf { cursor: default; }
+
+.army-tree-select {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.32rem 0.4rem 0.32rem 0.15rem;
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 0.84rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.army-tree-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.army-tree-count { color: var(--text-secondary); font-size: 0.76rem; font-variant-numeric: tabular-nums; }
+.army-tree-type { display: inline-block; width: 0.55rem; height: 0.55rem; border-radius: 2px; }
+.army-tree-type.is-army { background: #8fcdab; border-radius: 50%; }
+.army-tree-type.is-holding { background: #6889c0; }
+.army-tree-type.is-unit { background: #b89a45; border-radius: 50%; }
+.army-tree-flag { padding: 0 0.28rem; border-radius: 4px; background: rgba(32, 50, 82, 0.8); color: #a9c6f0; font-size: 0.64rem; font-weight: 700; }
+.army-tree-flag.is-transit { background: rgba(78, 58, 24, 0.8); color: #f6c87a; }
+.army-tree-legend { display: flex; flex-wrap: wrap; gap: 0.3rem 0.8rem; margin: 0; padding-top: 0.4rem; border-top: 1px solid var(--border); font-size: 0.72rem; }
+.army-tree-legend span { display: inline-flex; align-items: center; gap: 0.3rem; }
+
+.armyv3-detail-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 0.8rem; flex-wrap: wrap; }
+.army-category-tabs { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+
+.army-category-tabs button {
+  padding: 0.38rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 0.84rem;
+  cursor: pointer;
+}
+
+.army-category-tabs button b { margin-left: 0.25rem; color: var(--text-primary); font-variant-numeric: tabular-nums; }
+.army-category-tabs button:hover { border-color: var(--accent); color: var(--text-primary); }
+.army-category-tabs button.active { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 20%, transparent); color: var(--text-primary); }
+.armyv3-category-head { display: flex; align-items: baseline; gap: 0.8rem; margin-top: 0.3rem; }
+.armyv3-category-head h3 { margin: 0; font-size: 0.85rem; letter-spacing: 0.05em; text-transform: uppercase; }
+.armyv3-category-head .muted-text { font-size: 0.8rem; }
+
+.armyv3-stack-row.is-clickable { cursor: pointer; }
+.armyv3-stack-row.is-clickable:focus-visible td { outline: none; background: color-mix(in srgb, var(--accent) 16%, transparent); }
+.armyv3-stack-row.is-selected td { background: color-mix(in srgb, var(--accent) 22%, transparent); }
+.armyv3-row-open { width: 1%; color: var(--text-secondary); font-size: 1.1rem; text-align: right; }
+.armyv3-stack-row:hover .armyv3-row-open { color: var(--text-primary); }
+
+.army-drawer-layer { position: fixed; inset: 0; z-index: 50; background: rgba(0, 0, 0, 0.35); }
+
+.army-drawer {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  display: grid;
+  align-content: start;
+  gap: 0.85rem;
+  width: min(420px, 92vw);
+  padding: 1.1rem 1.2rem;
+  overflow-y: auto;
+  border-left: 1px solid var(--border);
+  background: var(--bg-secondary);
+  box-shadow: -18px 0 40px rgba(0, 0, 0, 0.45);
+  animation: army-drawer-in 0.16s ease-out;
+}
+
+@keyframes army-drawer-in { from { transform: translateX(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+.army-drawer-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.8rem; }
+.army-drawer-head h2 { margin: 0.1rem 0 0; font-size: 1.3rem; }
+.army-drawer-kicker { color: var(--text-secondary); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+.army-drawer-close { width: 2rem; height: 2rem; border: 1px solid var(--border); border-radius: 8px; background: transparent; color: var(--text-primary); font-size: 1.2rem; cursor: pointer; }
+.army-drawer-close:hover { border-color: var(--accent); }
+.army-drawer-tags { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.army-drawer-location { display: grid; gap: 0.2rem; margin: 0; font-size: 0.88rem; }
+.army-drawer-location small { color: var(--text-secondary); }
+.army-drawer-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; margin: 0; }
+.army-drawer-stats div { padding: 0.5rem 0.65rem; border: 1px solid color-mix(in srgb, var(--border) 70%, transparent); border-radius: 9px; }
+.army-drawer-stats dt { color: var(--text-secondary); font-size: 0.72rem; }
+.army-drawer-stats dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+.army-drawer-stats .is-strong dd { font-size: 1.15rem; }
+.army-drawer-subhead { margin: 0.2rem 0 0; color: var(--text-secondary); font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase; }
+.army-drawer-actions { display: grid; gap: 0.5rem; }

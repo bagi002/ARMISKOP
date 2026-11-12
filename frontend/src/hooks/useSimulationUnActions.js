@@ -13,7 +13,8 @@ import {
 import {
   createSimulationUnArmy,
   createSimulationUnImfLoan,
-  createSimulationUnTransfer
+  createSimulationUnTransfer,
+  withdrawSimulationUnImfLoan
 } from '../api/simulationUnTreasuryApi';
 import {
   buildResolutionRulesPayload,
@@ -106,9 +107,11 @@ function useSimulationUnActions(simulationId, setSimulation) {
     createImfLoan: (draft) =>
       runUnAction(
         () => createSimulationUnImfLoan(simulationId, draft),
-        'MMF kredit je odobren iz UN trezora.',
+        'Predlog MMF kredita je sacuvan; isplacuje se kada ga usvojena rezolucija odobri.',
         validateUnImfLoanDraft(draft)
-      )
+      ),
+    withdrawImfLoan: (loan) =>
+      runUnAction(() => withdrawSimulationUnImfLoan(simulationId, loan), 'Predlog MMF kredita je povucen.')
   };
 }
 

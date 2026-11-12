@@ -1,9 +1,11 @@
+import { refillSimulationArmyGroup } from '../repositories/simulationArmyRefillRepository.js';
 import {
   createSimulationArmyGroup,
   deleteSimulationArmyGroup,
   updateSimulationArmyGroup
 } from '../repositories/simulationArmyStructureGroupRepository.js';
 import { convertSimulationArmyGroupType } from '../repositories/simulationArmyStructureGroupConversionRepository.js';
+import { ensureEngagedGroupStaysActive, setSimulationArmyGroupFormation } from '../repositories/simulationArmyFormationRepository.js';
 import { normalizeConvertArmyGroupPayload } from './simulationArmyGroupConversionValidation.js';
 import { ensureGroupIdentityNotEngaged } from '../repositories/simulationBattleLockRepository.js';
 import { findActiveGroupEngagement } from '../repositories/simulationBattleEngagementConversionRepository.js';
@@ -35,6 +37,7 @@ async function updateSimulationArmyGroupRecord(simulationIdValue, armyIdValue, g
   const groupId = parsePositiveInteger(groupIdValue, 'ID grupe');
   const normalizedPayload = normalizeUpdateArmyGroupPayload(payload);
 
+  await ensureEngagedGroupStaysActive(simulationId, armyId, groupId, normalizedPayload.parentGroupId);
   return updateSimulationArmyGroup(simulationId, armyId, groupId, normalizedPayload);
 }
 
@@ -102,8 +105,24 @@ async function modernizeSimulationArmyWeaponStackRecord(simulationIdValue, armyI
   return modernizeSimulationArmyWeaponStack(simulationId, armyId, stackId, normalizedPayload);
 }
 
+async function setSimulationArmyGroupFormationRecord(simulationIdValue, armyIdValue, groupIdValue, payload) {
+  const simulationId = parsePositiveInteger(simulationIdValue, 'ID simulacije');
+  const armyId = parsePositiveInteger(armyIdValue, 'ID vojske');
+  const groupId = parsePositiveInteger(groupIdValue, 'ID grupe');
+  return setSimulationArmyGroupFormation(simulationId, armyId, groupId, { action: String(payload?.action ?? '') });
+}
+
+async function refillSimulationArmyGroupRecord(simulationIdValue, armyIdValue, groupIdValue) {
+  const simulationId = parsePositiveInteger(simulationIdValue, 'ID simulacije');
+  const armyId = parsePositiveInteger(armyIdValue, 'ID vojske');
+  const groupId = parsePositiveInteger(groupIdValue, 'ID grupe');
+  return refillSimulationArmyGroup(simulationId, armyId, groupId);
+}
+
 export {
   convertSimulationArmyGroupTypeRecord,
+  refillSimulationArmyGroupRecord,
+  setSimulationArmyGroupFormationRecord,
   createSimulationArmyGroupRecord,
   deleteSimulationArmyGroupRecord,
   modernizeSimulationArmyWeaponStackRecord,

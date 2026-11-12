@@ -127,18 +127,7 @@ function useSimulationArmyDetails(simulationId, armyId) {
     }
   };
 
-  const {
-    deleteGroup,
-    moveGroup,
-    submitArmyWeaponTransfer,
-    submitGroup,
-    submitGroupArmyTransfer,
-    submitGroupConversion,
-    submitModernize,
-    submitRetire,
-    submitTransfer,
-    submitWeaponStack
-  } = resolveArmyMutationHandlers({
+  const mutationHandlers = resolveArmyMutationHandlers({
     simulationId,
     armyId,
     army,
@@ -156,12 +145,12 @@ function useSimulationArmyDetails(simulationId, armyId) {
   });
 
   return {
+    ...mutationHandlers,
     actionError,
     army,
     armyTransferStack,
     closeAllModals,
     conversionGroup,
-    deleteGroup,
     error,
     groupArmyTransferGroup,
     groupModal,
@@ -170,7 +159,6 @@ function useSimulationArmyDetails(simulationId, armyId) {
     isSaving,
     isWeaponModalOpen,
     modalError,
-    moveGroup,
     modernizationPresets,
     modernizeStack,
     parentGroupOptions,
@@ -185,14 +173,6 @@ function useSimulationArmyDetails(simulationId, armyId) {
     setRetireStack,
     setTransferStack,
     simulation,
-    submitArmyWeaponTransfer,
-    submitGroup,
-    submitGroupArmyTransfer,
-    submitGroupConversion,
-    submitModernize,
-    submitRetire,
-    submitTransfer,
-    submitWeaponStack,
     transferStack
   };
 }

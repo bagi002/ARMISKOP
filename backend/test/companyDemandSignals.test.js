@@ -78,7 +78,8 @@ test('demand boosts replenishment and expansion consideration without turning in
   snapshot.lines = snapshot.lines.map((line) => ({ ...line, createdTurn: 0 }));
   const options = buildStrategicOptions(snapshot, snapshot.parameters, company.goals);
   const expansion = options.find((option) => option.type === 'START_LINE_INVESTMENT' && option.category === product.category);
-  assert.ok(expansion?.reason.includes('neispunjena traznja'));
+  // Upit od 5000 komada je i nestasica cele kategorije (REQ-SW-226).
+  assert.match(expansion?.reason ?? '', /neispunjena traznja|nestasica na trzistu/);
   snapshot.finance.freeCash = 0;
   const withoutMoney = buildStrategicOptions(snapshot, snapshot.parameters, company.goals)
     .find((option) => option.type === 'START_LINE_INVESTMENT' && option.category === product.category);

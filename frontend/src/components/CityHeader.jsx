@@ -1,87 +1,102 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { citiesPath, formatEur, statePath } from '../utils/cityEconomyUi';
+import { citiesPath, statePath } from '../utils/cityEconomyUi';
+import { buildCityKpis } from '../utils/cityPageUi';
 import { occupationBadgeLabel, occupationTitle } from '../utils/cityOccupationUi';
+import { resolveStateColor, resolveStateInitials } from '../utils/stateOverviewUi';
+import { buildSimulationCrumbs } from '../utils/simulationNavigation';
+import Breadcrumbs from './Breadcrumbs';
+import HeroKpiStrip from './HeroKpiStrip';
 
-function CityHeader({ simulationId, simulationName, city, stateBudget, isRenaming, onRename, isSettingCapital, onSetCapital }) {
+function CityRenameForm({ name, isRenaming, onRename, onCancel }) {
+  const [draftName, setDraftName] = useState(name);
+  return (
+    <form
+      className="city-rename-form"
+      onSubmit={async (event) => {
+        event.preventDefault();
+        if (await onRename(draftName.trim())) onCancel();
+      }}
+    >
+      <input
+        type="text"
+        value={draftName}
+        maxLength={60}
+        aria-label="Novo ime grada"
+        onChange={(event) => setDraftName(event.target.value)}
+        onKeyDown={(event) => event.key === 'Escape' && onCancel()}
+        autoFocus
+      />
+      <button type="submit" className="button primary" disabled={isRenaming || draftName.trim() === ''}>
+        {isRenaming ? 'Cuvanje...' : 'Sacuvaj'}
+      </button>
+      <button type="button" className="button ghost" onClick={onCancel}>Odustani</button>
+    </form>
+  );
+}
+
+// Zaglavlje stranice grada: identitet, akcije i kljucni pokazatelji (REQ-SW-214).
+function CityHeader({ simulationId, simulationName, city, budget, isRenaming, onRename, isSettingCapital, onSetCapital }) {
   const [isEditing, setIsEditing] = useState(false);
-  const [draftName, setDraftName] = useState(city.name);
-
-  const startEditing = () => {
-    setDraftName(city.name);
-    setIsEditing(true);
-  };
-
-  const submit = async (event) => {
-    event.preventDefault();
-    if (await onRename(draftName.trim())) setIsEditing(false);
-  };
+  const canBecomeCapital = !city.isCapital && !city.isOccupied;
+  const stateColor = resolveStateColor({ color: city.stateColor });
+  const stateCitiesPath = `${statePath(simulationId, city.stateId)}?tab=cities&city=${city.id}`;
 
   return (
-    <section className="hero-card city-header">
-      <div className="city-header-main">
-        <nav className="city-breadcrumb muted-text" aria-label="Putanja">
-          <Link to={`/simulations/${simulationId}`}>{simulationName}</Link>
-          <span aria-hidden="true">/</span>
-          <Link to={`/simulations/${simulationId}/states`}>Drzave</Link>
-          <span aria-hidden="true">/</span>
-          <Link to={statePath(simulationId, city.stateId)}>{city.stateName}</Link>
-          <span aria-hidden="true">/</span>
-          <span>{city.name}</span>
-        </nav>
-        {isEditing ? (
-          <form className="city-rename-form" onSubmit={submit}>
-            <input
-              type="text"
-              value={draftName}
-              maxLength={60}
-              aria-label="Novo ime grada"
-              onChange={(event) => setDraftName(event.target.value)}
-              onKeyDown={(event) => event.key === 'Escape' && setIsEditing(false)}
-              autoFocus
-            />
-            <button type="submit" className="button primary" disabled={isRenaming || draftName.trim() === ''}>
-              {isRenaming ? 'Cuvanje...' : 'Sacuvaj'}
-            </button>
-            <button type="button" className="button ghost" onClick={() => setIsEditing(false)}>Odustani</button>
-          </form>
-        ) : (
-          <div className="city-title-row">
-            <h1>{city.name}</h1>
-            {city.isCapital ? <span className="city-rank-badge capital">Glavni grad</span> : null}
-            {city.isOccupied ? <span className="city-rank-badge warning" title={occupationTitle(city)}>{occupationBadgeLabel(city)}</span> : null}
-            <button type="button" className="button ghost city-rename-button" onClick={startEditing} title="Promeni ime grada">
+    <section className="entity-hero city-hero" style={{ '--hero-color': stateColor }}>
+      <div className="entity-hero-top">
+        <Breadcrumbs
+          crumbs={buildSimulationCrumbs(simulationId, simulationName, 'cities', [
+            { label: city.stateName, to: stateCitiesPath },
+            { label: city.name }
+          ])}
+        />
+        <div className="entity-hero-links">
+          <Link to={stateCitiesPath} className="entity-hero-link">Drzava</Link>
+          <Link to={citiesPath(simulationId)} className="entity-hero-link">Gradovi</Link>
+          <Link to={`/simulations/${simulationId}/map`} className="entity-hero-link">Mapa</Link>
+        </div>
+      </div>
+      <div className="entity-hero-identity">
+        <span className="entity-hero-emblem" aria-hidden="true">{resolveStateInitials(city.name)}</span>
+        <div className="entity-hero-title">
+          {isEditing ? (
+            <CityRenameForm name={city.name} isRenaming={isRenaming} onRename={onRename} onCancel={() => setIsEditing(false)} />
+          ) : (
+            <div className="entity-hero-name-row">
+              <h1>{city.name}</h1>
+              {city.isCapital ? <span className="entity-hero-badge">★ Glavni grad</span> : null}
+              {city.isOccupied ? <span className="entity-hero-badge danger" title={occupationTitle(city)}>{occupationBadgeLabel(city)}</span> : null}
+            </div>
+          )}
+          <div className="entity-hero-relation">
+            <span>Grad drzave</span>
+            <Link to={stateCitiesPath} className="entity-hero-chip">
+              <span className="map-legend-swatch" style={{ background: stateColor }} />
+              {city.stateName}
+            </Link>
+          </div>
+        </div>
+        {isEditing ? null : (
+          <div className="entity-hero-actions">
+            <button type="button" className="button secondary" onClick={() => setIsEditing(true)} title="Promeni ime grada">
               ✎ Preimenuj
             </button>
-            {!city.isCapital && !city.isOccupied ? (
+            {canBecomeCapital ? (
               <button
                 type="button"
-                className="button ghost city-rename-button"
+                className="button secondary"
                 onClick={onSetCapital}
                 disabled={isSettingCapital}
                 title={`Proglasi ${city.name} glavnim gradom drzave ${city.stateName}`}
               >
-                {isSettingCapital ? 'Cuvanje...' : '★ Proglasi glavnim gradom'}
+                {isSettingCapital ? 'Cuvanje...' : '★ Glavni grad'}
               </button>
             ) : null}
           </div>
         )}
-        <Link to={statePath(simulationId, city.stateId)} className="economy-state-name">
-          <span className="map-legend-swatch" style={{ background: city.stateColor ?? '#6b7a74' }} />
-          {city.stateName}
-        </Link>
       </div>
-      <div className="city-header-side">
-        <div className="city-budget-chip" title="Drzava vlasnik placa sva ulaganja u ovaj grad">
-          <span className="muted-text">Budzet drzave</span>
-          <strong>{formatEur(stateBudget)}</strong>
-        </div>
-        <div className="hero-actions">
-          <Link to={statePath(simulationId, city.stateId)} className="button secondary">Drzava</Link>
-          <Link to={citiesPath(simulationId)} className="button secondary">Gradovi</Link>
-          <Link to={`/simulations/${simulationId}/map`} className="button secondary">Mapa</Link>
-        </div>
-      </div>
+      <HeroKpiStrip kpis={buildCityKpis(city, budget)} />
     </section>
   );
 }

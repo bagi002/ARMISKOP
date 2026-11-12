@@ -4,25 +4,18 @@ function battlesPath(simulationId, warId) {
   return `/simulations/${simulationId}/wars/${warId}/battles`;
 }
 
-async function createSimulationBattle(simulationId, warId, payload) {
-  return requestWarApi(battlesPath(simulationId, warId), {
-    method: 'POST',
-    body: payload,
-    fallbackMessage: 'Doslo je do greske prilikom kreiranja bitke.'
-  });
-}
-
 async function fetchSimulationBattleDetail(simulationId, warId, battleId) {
   return requestWarApi(`${battlesPath(simulationId, warId)}/${battleId}`, {
     fallbackMessage: 'Detalji bitke trenutno nisu dostupni.'
   });
 }
 
-async function addSimulationBattleReinforcements(simulationId, warId, battleId, payload) {
-  return requestWarApi(`${battlesPath(simulationId, warId)}/${battleId}/reinforcements`, {
-    method: 'POST',
-    body: payload,
-    fallbackMessage: 'Doslo je do greske prilikom slanja pojacanja.'
+// Ime bitke susreta se moze izmijeniti (REQ-SW-353).
+async function renameSimulationBattle(simulationId, warId, battleId, name) {
+  return requestWarApi(`${battlesPath(simulationId, warId)}/${battleId}`, {
+    method: 'PATCH',
+    body: { name },
+    fallbackMessage: 'Doslo je do greske prilikom promjene imena bitke.'
   });
 }
 
@@ -42,10 +35,4 @@ async function concludeSimulationBattle(simulationId, warId, battleId, payload) 
   });
 }
 
-export {
-  addSimulationBattleReinforcements,
-  concludeSimulationBattle,
-  createSimulationBattle,
-  fetchSimulationBattleDetail,
-  withdrawSimulationBattleUnits
-};
+export { concludeSimulationBattle, fetchSimulationBattleDetail, renameSimulationBattle, withdrawSimulationBattleUnits };

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { all, createEconomySimulation, run, stateIdByName } from './economyTestHarness.js';
+import { all, createEconomySimulation, run, stateIdByName, setStateBudget } from './economyTestHarness.js';
 
 const { executeSimulationNextTurn } = await import('../src/repositories/simulationTurnRepository.js');
 const { getSimulationCityRecord } = await import('../src/services/simulationEconomyService.js');
@@ -48,7 +48,7 @@ test('profit fabrike je srazmeran popunjenosti radnih mesta', () => {
 test('sledeci potez: stanovnici se sele unutar drzave ka gradu sa poslovima', async () => {
   const simulationId = await createEconomySimulation();
   const severId = await stateIdByName(simulationId, 'Sever');
-  await run('UPDATE simulation_states SET starting_budget = 100000000 WHERE id = ?;', [severId]);
+  await setStateBudget(severId, 100000000);
   const cities = await all('SELECT id, population FROM simulation_cities WHERE state_id = ? ORDER BY is_capital DESC, id;', [severId]);
   const [capital, small] = cities;
   await cityActions.buildCityFactory(simulationId, capital.id, { name: 'Veliki kombinat' });
@@ -59,20 +59,25 @@ test('sledeci potez: stanovnici se sele unutar drzave ka gradu sa poslovima', as
 
   await executeSimulationNextTurn(simulationId);
 
-  const after = await all('SELECT id, population, last_births, last_deaths, last_migration FROM simulation_cities WHERE state_id = ?;', [severId]);
+  const after = await all(
+    'SELECT id, population, last_births, last_deaths, last_migration, last_world_migration FROM simulation_cities WHERE state_id = ?;',
+    [severId]
+  );
   const byId = new Map(after.map((row) => [row.id, row]));
-  assert.equal(byId.get(small.id).last_migration, -expectedEmigrants);
-  assert.ok(byId.get(capital.id).last_migration > 0);
-  assert.equal(after.reduce((sum, row) => sum + row.last_migration, 0), 0);
+  const internalOf = (row) => row.last_migration - row.last_world_migration;
+  assert.equal(internalOf(byId.get(small.id)), -expectedEmigrants);
+  assert.ok(internalOf(byId.get(capital.id)) > 0);
+  assert.equal(after.reduce((sum, row) => sum + internalOf(row), 0), 0);
   const stateAfter = after.reduce((sum, row) => sum + row.population, 0);
   const naturalChange = after.reduce((sum, row) => sum + row.last_births - row.last_deaths, 0);
-  assert.equal(stateAfter, stateBefore + naturalChange);
+  const worldChange = after.reduce((sum, row) => sum + row.last_world_migration, 0);
+  assert.equal(stateAfter, stateBefore + naturalChange + worldChange);
   const [turn] = await all('SELECT migrants FROM simulation_economy_turns WHERE simulation_id = ?;', [simulationId]);
   assert.ok(turn.migrants >= expectedEmigrants);
   const record = await getSimulationCityRecord(simulationId, small.id);
-  assert.equal(record.city.lastMigration, -expectedEmigrants);
   const smallAfter = byId.get(small.id);
-  assert.equal(record.city.lastChange, smallAfter.last_births - smallAfter.last_deaths - expectedEmigrants);
+  assert.equal(record.city.lastMigration, smallAfter.last_migration);
+  assert.equal(record.city.lastChange, smallAfter.last_births - smallAfter.last_deaths + smallAfter.last_migration);
 
   const stateRecord = await getSimulationStateRecord(simulationId, severId);
   const stateCity = stateRecord.cities.find((city) => city.id === small.id);

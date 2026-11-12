@@ -1,6 +1,8 @@
 import { weaponPointsSql } from '../../../shared/weapons/weaponPoints.js';
 import { all } from '../config/database.js';
+import { resolveGroupSymbolFields } from '../models/armyGroupSymbolModel.js';
 import { buildArmyForceTree } from '../models/warForceTreeModel.js';
+import { ARMY_ZONE, resolveGroupZones } from '../../../shared/weapons/armyReserveGroups.js';
 
 async function listStateArmyRows(simulationId, stateIds) {
   if (stateIds.length === 0) {
@@ -29,7 +31,8 @@ async function listArmyGroupRows(simulationId, armyIds) {
 
   return all(
     `
-      SELECT id, army_id, parent_group_id, group_type, name
+      SELECT id, army_id, parent_group_id, group_type, name, is_default, formation_status, formation_ready_turn,
+        unit_type, personnel, name_ordinal
       FROM simulation_army_groups
       WHERE simulation_id = ? AND army_id IN (${placeholders})
       ORDER BY id ASC;
@@ -54,6 +57,14 @@ async function listGroupStackSummaries(simulationId, armyIds) {
     `,
     [simulationId, ...armyIds]
   );
+}
+
+async function listStateColorRows(stateIds) {
+  if (stateIds.length === 0) {
+    return [];
+  }
+
+  return all(`SELECT id, color FROM simulation_states WHERE id IN (${stateIds.map(() => '?').join(', ')});`, stateIds);
 }
 
 async function listEngagedGroupRows(simulationId) {
@@ -88,6 +99,12 @@ function indexRowsByArmyId(rows, resolveArmyId) {
   return rowsByArmyId;
 }
 
+// Rezerva i rezervni sastav (sa podstablom) ne mogu u bitku (REQ-SW-268, REQ-SW-299), pa se ne nude za izbor snaga.
+function filterBattleReadyGroups(groupRows) {
+  const zones = resolveGroupZones(groupRows);
+  return groupRows.filter((row) => zones.get(Number(row.id))?.zone === ARMY_ZONE.ACTIVE);
+}
+
 function toUnForceOwner(unEntity) {
   return {
     id: null,
@@ -105,12 +122,16 @@ async function listWarSideForces(simulationId, activeParticipants, unEntity = nu
   const stateIds = forceOwners.map((owner) => owner.stateId).filter((stateId) => stateId !== null);
   const armyRows = await listStateArmyRows(simulationId, stateIds);
   const armyIds = armyRows.map((armyRow) => Number(armyRow.id));
-  const [groupRows, summaryRows, engagementRows] = await Promise.all([
+  const [allGroupRows, summaryRows, engagementRows, colorRows] = await Promise.all([
     listArmyGroupRows(simulationId, armyIds),
     listGroupStackSummaries(simulationId, armyIds),
-    listEngagedGroupRows(simulationId)
+    listEngagedGroupRows(simulationId),
+    listStateColorRows(stateIds)
   ]);
+  const colorByStateId = new Map(colorRows.map((row) => [Number(row.id), row.color ?? null]));
+  const symbolByGroupId = resolveGroupSymbolFields(allGroupRows);
 
+  const groupRows = filterBattleReadyGroups(allGroupRows);
   const engagementByGroupId = new Map(
     engagementRows.map((row) => [Number(row.group_id), { battleId: Number(row.battle_id), battleName: row.battle_name }])
   );
@@ -122,6 +143,7 @@ async function listWarSideForces(simulationId, activeParticipants, unEntity = nu
     participantId: owner.id,
     stateId: owner.stateId,
     stateName: owner.stateName,
+    stateColor: colorByStateId.get(Number(owner.stateId)) ?? null,
     participantType: owner.participantType,
     isUnContingent: Boolean(owner.isUnContingent),
     mandateSide: owner.mandateSide ?? null,
@@ -132,7 +154,8 @@ async function listWarSideForces(simulationId, activeParticipants, unEntity = nu
           armyRow,
           groupRowsByArmyId.get(Number(armyRow.id)) ?? [],
           summaryRowsByArmyId.get(Number(armyRow.id)) ?? [],
-          engagementByGroupId
+          engagementByGroupId,
+          symbolByGroupId
         )
       )
   }));

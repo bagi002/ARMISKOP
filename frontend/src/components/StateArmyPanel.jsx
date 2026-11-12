@@ -1,10 +1,14 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { formatRoundedNumber } from '../utils/displayNumber.js';
 import { statePath } from '../utils/cityEconomyUi';
+import ArmyBudgetsPanel from './state/armyBudget/ArmyBudgetsPanel';
 
 // Zbir naoruzanja drzave po kategorijama i spisak njenih vojski (za konfederaciju i vojske clanica).
-function StateArmyPanel({ simulationId, armies, armyCategories, armyPoints, showState }) {
+// Puske se ne prikazuju: vojnik je covjek sa puskom, pa se vidi samo broj vojnika (REQ-SW-345).
+// Ispod spiska su budzeti vojski drzave (REQ-SW-388); UN vojske ih nemaju.
+function StateArmyPanel({ simulationId, stateId, armies, armyCategories: allCategories, armyPoints, armySoldiers = 0, showState, showBudgets = false }) {
   const navigate = useNavigate();
+  const armyCategories = allCategories.filter((category) => category.key !== 'small_arms');
   const armyPath = (armyId) => `/simulations/${simulationId}/armies/${armyId}`;
 
   return (
@@ -12,9 +16,14 @@ function StateArmyPanel({ simulationId, armies, armyCategories, armyPoints, show
       <section className="panel-card economy-card stats-card">
         <div className="economy-toolbar">
           <h2>Naoruzanje po kategorijama</h2>
-          <span className="muted-text">Ukupno {formatRoundedNumber(armyPoints)} poena u {armies.length} vojski</span>
+          <span className="muted-text">Ukupno {formatRoundedNumber(armyPoints)} poena u {armies.length} vojski (naoruzanje u jedinicama, bez Rezerve)</span>
         </div>
         <div className="economy-summary-grid city-stats-grid">
+          <div className="economy-summary-tile">
+            <span className="muted-text">Vojnika</span>
+            <strong>{formatRoundedNumber(armySoldiers)}</strong>
+            <span className="muted-text">ljudi sa puskom</span>
+          </div>
           {armyCategories.map((category) => (
             <div key={category.key} className="economy-summary-tile">
               <span className="muted-text">{category.label}</span>
@@ -33,12 +42,13 @@ function StateArmyPanel({ simulationId, armies, armyCategories, armyPoints, show
                 <th>Vojska</th>
                 {showState ? <th>Drzava</th> : null}
                 <th className="numeric">Poeni</th>
+                <th className="numeric">Vojnika</th>
                 {armyCategories.map((category) => <th key={category.key} className="numeric">{category.label}</th>)}
               </tr>
             </thead>
             <tbody>
               {armies.length === 0 ? (
-                <tr><td colSpan={armyCategories.length + (showState ? 3 : 2)} className="muted-text">Drzava jos nema vojski.</td></tr>
+                <tr><td colSpan={armyCategories.length + (showState ? 4 : 3)} className="muted-text">Drzava jos nema vojski.</td></tr>
               ) : armies.map((army) => (
                 <tr key={army.id} className="state-row economy-city-row" onClick={() => navigate(armyPath(army.id))}>
                   <td><Link to={armyPath(army.id)} onClick={(event) => event.stopPropagation()}>{army.name}</Link></td>
@@ -51,6 +61,7 @@ function StateArmyPanel({ simulationId, armies, armyCategories, armyPoints, show
                     </td>
                   ) : null}
                   <td className="numeric">{formatRoundedNumber(army.points)}</td>
+                  <td className="numeric">{formatRoundedNumber(army.soldiers ?? 0)}</td>
                   {armyCategories.map((category) => (
                     <td key={category.key} className="numeric">{formatRoundedNumber(army.categories[category.key]?.quantity ?? 0)}</td>
                   ))}
@@ -60,6 +71,15 @@ function StateArmyPanel({ simulationId, armies, armyCategories, armyPoints, show
           </table>
         </div>
       </section>
+      {showBudgets ? (
+        <section className="panel-card economy-card army-budgets-section">
+          <div className="economy-toolbar">
+            <h2>Budzeti vojski</h2>
+            <span className="muted-text">dio kase Vojska po vojskama</span>
+          </div>
+          <ArmyBudgetsPanel simulationId={simulationId} stateId={stateId} />
+        </section>
+      ) : null}
     </>
   );
 }

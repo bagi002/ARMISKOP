@@ -146,6 +146,18 @@ function removeTemporaryDatabase() {
   fs.rmSync(path.dirname(temporaryDatabasePath), { recursive: true, force: true });
 }
 
+// Jedinica po pravilima ljudstva (REQ-SW-317, REQ-SW-345): tip, ljudi i puske za naoruzane vojnike.
+async function staffUnit(simulationId, armyId, groupId, { unitType = 'armored', personnel = 200, rifles = personnel } = {}) {
+  await run('UPDATE simulation_army_groups SET unit_type = ?, personnel = ? WHERE id = ?;', [unitType, personnel, groupId]);
+  if (rifles <= 0) return;
+  await run(
+    `INSERT INTO simulation_army_weapon_stacks
+       (simulation_id, army_id, group_id, name, category, attack, defense, health, price, quantity, purchase_year)
+     VALUES (?, ?, ?, 'Puska test', 'small_arms', 1, 1, 1, 100, ?, 1950);`,
+    [simulationId, armyId, groupId, rifles]
+  );
+}
+
 export {
   createWarRecord,
   addBattleReinforcementRecords,
@@ -166,6 +178,7 @@ export {
   getWarDetailRecord,
   removeTemporaryDatabase,
   run,
+  staffUnit,
   stalemateTank,
   strongTank,
   weakTank,

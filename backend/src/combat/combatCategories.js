@@ -6,12 +6,14 @@ const PVO = 'pvo';
 const ARTILLERY = 'artillery';
 const ARMORED_VEHICLES = 'armored_vehicles';
 const TANKS = 'tanks';
+// Puske (REQ-SW-322) su kopneno naoruzanje: gadjaju kopno, meta su kopnenog fonda i zauzimaju teritoriju.
+const SMALL_ARMS = 'small_arms';
 
-const combatCategories = [ARMORED_VEHICLES, ARTILLERY, TANKS, PVO, HELICOPTERS, AIRCRAFT];
+const combatCategories = [SMALL_ARMS, ARMORED_VEHICLES, ARTILLERY, TANKS, PVO, HELICOPTERS, AIRCRAFT];
 
-const groundOccupationCategories = new Set([ARMORED_VEHICLES, TANKS]);
-const groundFundTargetCategories = new Set([ARMORED_VEHICLES, ARTILLERY, TANKS, HELICOPTERS, PVO]);
-const groundFundAttackCategories = [ARTILLERY, ARMORED_VEHICLES, TANKS, HELICOPTERS];
+const groundOccupationCategories = new Set([SMALL_ARMS, ARMORED_VEHICLES, TANKS]);
+const groundFundTargetCategories = new Set([SMALL_ARMS, ARMORED_VEHICLES, ARTILLERY, TANKS, HELICOPTERS, PVO]);
+const groundFundAttackCategories = [SMALL_ARMS, ARTILLERY, ARMORED_VEHICLES, TANKS, HELICOPTERS];
 const airDetectionCategories = new Set([AIRCRAFT, HELICOPTERS]);
 
 const airTargetPriorities = [[AIRCRAFT, HELICOPTERS]];
@@ -81,6 +83,7 @@ export {
   ARTILLERY,
   HELICOPTERS,
   PVO,
+  SMALL_ARMS,
   TANKS,
   airDetectionCategories,
   airTargetPriorities,

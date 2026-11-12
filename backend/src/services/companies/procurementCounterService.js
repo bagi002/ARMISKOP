@@ -35,7 +35,7 @@ async function counterContractOffer(simulationIdValue, negotiationIdValue, paylo
   const counter = parseCounterRequest(payload);
   const { quantity, desired } = applyCounter(negotiation, counter);
   const requestKey = hashRequest({ quantity, desired });
-  const context = await loadIndustryContext(simulationId);
+  const context = await loadIndustryContext(simulationId, { negotiationHolds: true, excludeNegotiationId: negotiation.id });
   const counterKey = hashRequest({ counter, turn: context.timeline.turn });
 
   if (requestKey === negotiation.requestKey || negotiation.lastCounter?.key === counterKey) return negotiation;

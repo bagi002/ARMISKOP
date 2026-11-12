@@ -11,7 +11,7 @@ function updateDemandForecast(previous, observedOrders, alpha, { censored = fals
   if (blocked) return round3(prior);
   if (censored && observed < prior) return round3(prior);
 
-  const weight = Math.min(0.5, Math.max(0.1, Number(alpha) || 0.25));
+  const weight = Math.min(0.9, Math.max(0.05, Number(alpha) || 0.25));
   return round3((1 - weight) * prior + weight * observed);
 }
 

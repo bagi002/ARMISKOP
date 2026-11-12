@@ -71,6 +71,9 @@ function executeProductionTurn({ lines, orders, productsById, budget }) {
 
       if (changeKind) {
         const setupPoints = Math.min(line.pointsLeft, Number(line.availablePoints) * (SETUP_SHARES[changeKind] ?? 0));
+        // Prebacivanje se ne placa za ostatak kapaciteta manji od komada ili cetvrtine linije (REQ-SW-223).
+        const workPerUnit = Math.max(1, Number(product.workPoints));
+        if (line.pointsLeft - setupPoints < Math.min(workPerUnit, Number(line.availablePoints) * 0.25)) continue;
         line.pointsLeft -= setupPoints;
         line.currentProductId = product.id;
         setups.push({ lineId: line.id, productId: product.id, category: product.category, points: setupPoints, kind: changeKind });

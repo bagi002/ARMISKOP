@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import EconomySortHeader from './EconomySortHeader';
+import OwnedLink from './multiplayer/OwnedLink';
+import { useMultiplayer } from '../context/MultiplayerContext';
 import FactoryXpMeter from './FactoryXpMeter';
 import {
   cityPath,
@@ -25,6 +27,7 @@ const allColumns = [
 // Sortabilna tabela fabrika; klik na red otvara grad u kome se fabrika nalazi.
 function SimulationFactoriesTable({ simulationId, factories, showState = true, emptyText = 'Nema fabrika za prikaz.' }) {
   const navigate = useNavigate();
+  const { ownsState } = useMultiplayer();
   const [sortConfig, setSortConfig] = useState({ key: 'xp', direction: 'desc' });
   const columns = showState ? allColumns : allColumns.filter((column) => column.key !== 'stateName');
   const rows = useMemo(
@@ -41,7 +44,7 @@ function SimulationFactoriesTable({ simulationId, factories, showState = true, e
           {rows.length === 0 ? (
             <tr><td colSpan={columns.length} className="muted-text">{emptyText}</td></tr>
           ) : rows.map((factory) => (
-            <tr key={factory.id} className="state-row economy-city-row" onClick={() => navigate(cityPath(simulationId, factory.cityId))}>
+            <tr key={factory.id} className="state-row economy-city-row" onClick={() => (ownsState(factory.stateId) ? navigate(cityPath(simulationId, factory.cityId)) : null)}>
               <td>
                 <span className="economy-state-name">
                   <strong>{factory.name}</strong>
@@ -49,15 +52,15 @@ function SimulationFactoriesTable({ simulationId, factories, showState = true, e
                 </span>
               </td>
               <td>
-                <Link to={cityPath(simulationId, factory.cityId)} onClick={stop}>{factory.cityName}</Link>
+                <OwnedLink owned={ownsState(factory.stateId)} to={cityPath(simulationId, factory.cityId)} onClick={stop}>{factory.cityName}</OwnedLink>
                 {factory.cityIsCapital ? <span className="muted-text"> ★</span> : null}
               </td>
               {showState ? (
                 <td>
-                  <Link to={statePath(simulationId, factory.stateId)} className="economy-state-name" onClick={stop}>
+                  <OwnedLink owned={ownsState(factory.stateId)} to={statePath(simulationId, factory.stateId)} className="economy-state-name" onClick={stop}>
                     <span className="map-legend-swatch" style={{ background: factory.stateColor ?? '#6b7a74' }} />
                     {factory.stateName}
-                  </Link>
+                  </OwnedLink>
                 </td>
               ) : null}
               <td className="factories-table-xp"><FactoryXpMeter factory={factory} compact /></td>

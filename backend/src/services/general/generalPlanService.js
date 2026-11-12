@@ -1,0 +1,81 @@
+import {
+  GENERAL_RUN_ORDER, buildBudgetRequest, hasSectorDeficit, planBuy, planModernize, planMoveFight, planRecruit, planRefill,
+  planReorganize, planReserveMoves, planRetire, resolveForceRifles
+} from '../../../../shared/military/index.js';
+import { generalPost } from '../../../../shared/government/index.js';
+import { loadMandateOptionState } from '../../repositories/government/mandateRepository.js';
+import { loadGeneralWorld } from '../../repositories/general/generalWorldRepository.js';
+import { loadGeneralArmy } from '../../repositories/general/generalArmyRepository.js';
+import { loadArmyBudgetSummary } from '../armyBudget/armyBudgetReadService.js';
+import { loadBestOffers } from './generalMarketService.js';
+import { resolveReferencePrices } from './generalReferencePrices.js';
+
+// Planovi generala (REQ-SW-391..399): isti planeri za pregled "sta bih uradio" i za obracun.
+const NEEDS_OFFERS = new Set(['general.buy', 'general.modernize', 'general.retire']);
+const NEEDS_WORLD = new Set(['general.moveFight', 'general.reserveMoves', 'general.reorganize']);
+// Kupovina i regrutacija citaju svijet za mirnodopsku snagu (REQ-SW-463), ali rade i bez mape.
+const USES_WORLD = new Set([...NEEDS_WORLD, 'general.buy', 'general.recruit']);
+
+async function loadGeneralOptions(stateId, armyId) {
+  const post = generalPost(armyId);
+  const options = {};
+  for (const key of GENERAL_RUN_ORDER) {
+    const state = await loadMandateOptionState(stateId, key, post);
+    options[key] = { enabled: state.enabled, params: state.params };
+  }
+  return options;
+}
+
+// Svjez kontekst; offers i world se ucitavaju samo kada trebaju.
+async function loadGeneralContext(simulationId, armyId, stateId, { offers = false, world = true } = {}) {
+  const worldData = world ? await loadGeneralWorld(simulationId, armyId) : null;
+  const engaged = worldData
+    ? new Map(worldData.armyUnits.filter((unit) => unit.engagedBattleId).map((unit) => [unit.id, unit.engagedBattleId]))
+    : null;
+  const army = await loadGeneralArmy(simulationId, armyId, engaged);
+  const budget = await loadArmyBudgetSummary(armyId);
+  army.spendable = Number(budget?.spendable ?? 0);
+  army.forceRifles = resolveForceRifles(worldData);
+  army.referencePrices = resolveReferencePrices();
+  if (offers) army.offers = await loadBestOffers(simulationId, stateId);
+  return { world: worldData, army, budget };
+}
+
+function wrap(actions, skipped = []) {
+  return { actions, skipped, notes: [] };
+}
+
+function planOption(key, context, params) {
+  const { world, army } = context;
+  if (NEEDS_WORLD.has(key) && !world) return { actions: [], skipped: ['Simulacija nema mapu.'], notes: [] };
+  switch (key) {
+    case 'general.retire': return wrap(planRetire(army, params));
+    case 'general.refill': return wrap(planRefill(army, params));
+    case 'general.recruit': return { ...planRecruit(army, params), notes: [] };
+    case 'general.reorganize': return wrap(planReorganize(army, world, params));
+    case 'general.modernize': return { ...planModernize(army, params), notes: [] };
+    case 'general.buy': return { ...planBuy(army, params), notes: [] };
+    case 'general.reserveMoves': {
+      world.sectorDeficit = hasSectorDeficit(world, context.defenseFactor ?? 1.2);
+      return wrap(planReserveMoves(army, world, params));
+    }
+    case 'general.moveFight': {
+      const plan = planMoveFight(world, params);
+      return { actions: plan.actions, skipped: [], notes: plan.notes, sectors: plan.sectors };
+    }
+    default: return wrap([]);
+  }
+}
+
+async function buildGeneralPreview(simulationId, armyId, stateId) {
+  const options = await loadGeneralOptions(stateId, armyId);
+  const context = await loadGeneralContext(simulationId, armyId, stateId, { offers: true });
+  context.defenseFactor = options['general.moveFight'].params.defenseFactor;
+  context.army.buyEnabled = options['general.buy'].enabled;
+  const plans = {};
+  for (const key of GENERAL_RUN_ORDER) plans[key] = planOption(key, context, options[key].params);
+  const budgetRequest = context.world ? buildBudgetRequest(context.army, context.world, context.budget?.obligations) : null;
+  return { options, plans, budgetRequest, budget: context.budget, world: context.world };
+}
+
+export { NEEDS_OFFERS, NEEDS_WORLD, USES_WORLD, buildGeneralPreview, loadGeneralContext, loadGeneralOptions, planOption };

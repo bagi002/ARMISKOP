@@ -99,4 +99,4 @@ function DemilitarizedZoneFields({ draft, update, territoryMap, isBusy }) {
   );
 }
 
-export { DemilitarizedZoneFields, TerritoryFields, TerritoryRestorationFields };
+export { DemilitarizedZoneFields, TerritorialCarrierSelect, TerritoryFields, TerritoryRestorationFields };

@@ -1,3 +1,4 @@
+import ArmyPurchaseCapacityNote from './ArmyPurchaseCapacityNote';
 import ArmyPurchaseDetailsPreview from './ArmyPurchaseDetailsPreview';
 import ArmyPurchaseWeaponStats from './ArmyPurchaseWeaponStats';
 import ArmyUnPurchaseLimitNotice from './ArmyUnPurchaseLimitNotice';
@@ -8,6 +9,7 @@ import { formatRoundedCurrency } from '../utils/displayNumber';
 function ArmyWeaponPurchaseSummary({ purchase, draft, groups, terms, onTermsChange, timeline, onFieldChange, onChangeModel, quantityRef, army }) {
   const weapon = purchase.selectedMarketWeapon;
   if (!weapon) return <aside className="army-purchase-order army-purchase-order-empty"><h3>Tvoja narudzbina</h3><p>Izaberi model iz liste.</p><small>Ovdje podesavas kolicinu i trazis ponudu kompanije; raspored u jedinice biras posle potpisa.</small></aside>;
+  const limit = purchase.maxOrderQuantity ?? 5000;
   const adjustQuantity = (delta) => onFieldChange('quantity', String(Math.max(1, Math.min(5000, (Number(draft.quantity) || 1) + delta))));
 
   return (
@@ -25,6 +27,7 @@ function ArmyWeaponPurchaseSummary({ purchase, draft, groups, terms, onTermsChan
           <input ref={quantityRef} id="army-purchase-quantity" type="number" min={1} max={5000} step={1} value={draft.quantity} onChange={(event) => onFieldChange('quantity', event.target.value)} />
           <button type="button" aria-label="Povecaj kolicinu" disabled={Number(draft.quantity) >= 5000} onClick={() => adjustQuantity(1)}>+</button>
           <span>komada</span></div>
+        <ArmyPurchaseCapacityNote weapon={weapon} limit={purchase.maxOrderQuantity} exceeds={purchase.exceedsCapacity} onMax={() => onFieldChange('quantity', String(Math.max(1, limit)))} />
         <p className="muted-text">Jedinice koje primaju naoruzanje biras posle potpisa ugovora.</p>
       </div>
       <ArmyPurchaseDetailsPreview purchase={purchase} />

@@ -1,6 +1,8 @@
-import { weaponPointsSql } from '../../../shared/weapons/weaponPoints.js';
+import { armyPointsSql } from '../../../shared/weapons/weaponPoints.js';
 import { all, run } from '../config/database.js';
 import { buildArmySnapshots, buildStateSnapshots } from '../models/simulationStatisticsModel.js';
+import { loadStateKnowledge } from '../services/education/knowledgeIndexService.js';
+import { recordStateNationalitySnapshot } from './simulationNationalityStatisticsRepository.js';
 
 async function findSimulationTurn(simulationId) {
   const [row] = await all(
@@ -22,7 +24,7 @@ async function loadCurrentSnapshots(simulationId) {
   );
   const armyRows = await all('SELECT id, state_id FROM simulation_armies WHERE simulation_id = ?;', [simulationId]);
   const weaponRows = await all(
-    `SELECT army_id, category, SUM(quantity) AS quantity, SUM(${weaponPointsSql()} * quantity) AS points
+    `SELECT army_id, category, SUM(quantity) AS quantity, SUM(${armyPointsSql()} * quantity) AS points
      FROM simulation_army_weapon_stacks WHERE simulation_id = ? GROUP BY army_id, category;`,
     [simulationId]
   );
@@ -39,13 +41,14 @@ async function recordTurnSnapshot(simulationId) {
   const turn = await findSimulationTurn(simulationId);
   if (!turn) return;
   const { states, armies } = await loadCurrentSnapshots(simulationId);
+  const { byState: knowledge } = await loadStateKnowledge(simulationId);
   for (const state of states) {
     await run(
       `INSERT OR REPLACE INTO simulation_state_turn_stats
-        (simulation_id, state_id, turn_number, year, month, territory, population, budget, army_points, category_stats)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);`,
+        (simulation_id, state_id, turn_number, year, month, territory, population, budget, army_points, category_stats, knowledge_index)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);`,
       [simulationId, state.stateId, turn.turnNumber, turn.year, turn.month, state.territory, state.population,
-        state.budget, state.armyPoints, JSON.stringify(state.categories)]
+        state.budget, state.armyPoints, JSON.stringify(state.categories), knowledge.get(state.stateId)?.index ?? 0]
     );
   }
   for (const army of armies) {
@@ -56,6 +59,7 @@ async function recordTurnSnapshot(simulationId) {
       [simulationId, army.armyId, turn.turnNumber, turn.year, turn.month, army.points, JSON.stringify(army.categories)]
     );
   }
+  await recordStateNationalitySnapshot(simulationId, turn.turnNumber);
 }
 
 // Bruto prihod ostvaren obracunom poteza upisuje se u snimak tog (upravo zavrsenog) poteza.
@@ -89,4 +93,11 @@ async function listArmyTurnStats(simulationId, beforeTurn) {
   );
 }
 
-export { findSimulationTurn, listArmyTurnStats, listStateTurnStats, recordTurnIncome, recordTurnSnapshot };
+export {
+  findSimulationTurn,
+  listArmyTurnStats,
+  listStateTurnStats,
+  loadCurrentSnapshots,
+  recordTurnIncome,
+  recordTurnSnapshot
+};

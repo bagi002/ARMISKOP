@@ -26,7 +26,7 @@ async function listGroupRowsForArmies(simulationId, armyIds) {
 
   return all(
     `
-      SELECT id, army_id, parent_group_id, group_type, name
+      SELECT id, army_id, parent_group_id, group_type, name, is_default, formation_status, formation_ready_turn
       FROM simulation_army_groups
       WHERE simulation_id = ? AND army_id IN (${placeholders})
       ORDER BY id ASC;
@@ -46,7 +46,7 @@ async function listStackRowsForGroups(simulationId, groupIds) {
     `
       SELECT id, army_id, group_id, name, category, attack, defense, health, quantity
       FROM simulation_army_weapon_stacks
-      WHERE simulation_id = ? AND group_id IN (${placeholders}) AND quantity > 0;
+      WHERE simulation_id = ? AND group_id IN (${placeholders}) AND quantity > 0 AND transit_kind IS NULL;
     `,
     [simulationId, ...groupIds]
   );

@@ -1,9 +1,14 @@
 import { all, run } from '../config/database.js';
+import { STATE_EXPENSE } from '../../../shared/economy/stateExpensePolicy.js';
+import { recordStateExpense } from './simulationStateExpenseRepository.js';
 import { resolveDisarmamentRemoval, resolveObligationEnd } from '../../../shared/peace/peaceClauseCatalog.js';
 import { createMapDomain } from '../models/simulationMapModel.js';
 import { conflictError, validationError } from '../services/warErrors.js';
 import { insertPeaceClause, resolveBoundParticipant } from './simulationWarPeaceClauseSharedRepository.js';
 import { findSimulationMap } from './simulationMapRepository.js';
+import { STATE_INCOME } from '../../../shared/economy/stateIncomePolicy.js';
+import { recordStateIncome } from './simulationStateIncomeLedgerRepository.js';
+import { sendSimulationExcessToReserve } from './simulationArmyExcessRepository.js';
 
 function bind(context, participantId, label) {
   return resolveBoundParticipant(context.participantRowById, context.signatoryIds, participantId, label);
@@ -42,6 +47,8 @@ async function applyLumpSumClause(context, clause, sequenceNumber) {
   }
   await run('UPDATE simulation_states SET starting_budget = starting_budget - ? WHERE id = ?;', [clause.amount, payer.state_id]);
   await run('UPDATE simulation_states SET starting_budget = starting_budget + ? WHERE id = ?;', [clause.amount, payee.state_id]);
+  await recordStateExpense(payer.state_id, STATE_EXPENSE.PEACE_PAYMENT, clause.amount);
+  await recordStateIncome(payee.state_id, STATE_INCOME.PEACE_PAYMENT, clause.amount);
   await insertPeaceClause(context.simulationId, context.agreementId, sequenceNumber, {
     type: clause.type,
     fromParticipantId: Number(payer.id),
@@ -83,6 +90,7 @@ async function applyDisarmamentClause(context, clause, sequenceNumber) {
     if (stack.remove >= stack.quantity) await run('DELETE FROM simulation_army_weapon_stacks WHERE id = ?;', [stack.id]);
     else await run('UPDATE simulation_army_weapon_stacks SET quantity = quantity - ? WHERE id = ?;', [stack.remove, stack.id]);
   }
+  if (clause.category === 'small_arms') await sendSimulationExcessToReserve(context.simulationId);
   await insertPeaceClause(context.simulationId, context.agreementId, sequenceNumber, {
     type: clause.type,
     fromParticipantId: Number(target.id),

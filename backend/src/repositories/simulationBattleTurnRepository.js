@@ -1,13 +1,15 @@
 import { all, run } from '../config/database.js';
 import { RoundAdjustmentError, applyRoundAdjustments } from '../combat/battleRoundAdjustmentPolicy.js';
 import { resolveRoundSnapshotToken } from '../combat/battleRoundProposalPolicy.js';
-import { resolveSideDestruction } from '../combat/warLifecyclePolicy.js';
 import { applyStackLosses, insertBattleCasualties, insertBattleRound } from './simulationBattleRoundWriteRepository.js';
-import { completeWar, settleBattle } from './simulationBattleSettlementRepository.js';
+import { applyCrewLosses } from './simulationBattlePersonnelLossRepository.js';
+import { settleBattle } from './simulationBattleSettlementRepository.js';
 import { computeBattleRound } from './simulationBattleRoundInput.js';
 import { syncSimulationCities } from './simulationCitySeedRepository.js';
 import { listPendingRoundBattleRows } from './simulationBattleRoundPreviewRepository.js';
-import { countActiveWeaponsForStates } from './simulationWarSharedRepository.js';
+import { resolveWarDestruction } from './simulationBattleWarDestructionRepository.js';
+import { resolveTerritorialDefeats } from './simulationWarTerritorialDefeatRepository.js';
+import { resolveContactRoundEnd } from './contactBattles/contactBattleEndRepository.js';
 import { conflictError, validationError } from '../services/warErrors.js';
 
 async function hasResolvedRound(battleId, resolvedTurnNumber) {
@@ -84,7 +86,9 @@ async function resolveSingleBattleRound(battleRow, simulation, battleApprovals =
     warSide: defenderWarSide,
     casualties: roundResult.defender.losses.casualties
   });
-  await applyStackLosses([...roundResult.attacker.losses.casualties, ...roundResult.defender.losses.casualties]);
+  const roundCasualties = [...roundResult.attacker.losses.casualties, ...roundResult.defender.losses.casualties];
+  await applyStackLosses(roundCasualties);
+  await applyCrewLosses(Number(battleRow.simulation_id), roundCasualties);
 
   const { carryOut } = roundResult.balance;
 
@@ -114,40 +118,6 @@ async function resolveSingleBattleRound(battleRow, simulation, battleApprovals =
   return roundResult;
 }
 
-async function listSideStateIds(warId, side) {
-  const rows = await all(
-    `
-      SELECT DISTINCT state_id
-      FROM simulation_war_participants
-      WHERE war_id = ? AND side = ? AND status = 'active' AND state_id IS NOT NULL;
-    `,
-    [warId, side]
-  );
-
-  return rows.map((row) => Number(row.state_id));
-}
-
-async function resolveWarDestruction(warId, simulation) {
-  const [sideAStateIds, sideBStateIds] = await Promise.all([listSideStateIds(warId, 'A'), listSideStateIds(warId, 'B')]);
-  const [sideAWeaponCount, sideBWeaponCount] = await Promise.all([
-    countActiveWeaponsForStates(sideAStateIds),
-    countActiveWeaponsForStates(sideBStateIds)
-  ]);
-  const destruction = resolveSideDestruction({ sideAWeaponCount, sideBWeaponCount });
-
-  if (!destruction.completionReason) {
-    return null;
-  }
-
-  await completeWar(warId, {
-    completionReason: destruction.completionReason,
-    simulation,
-    exitReason: 'side_destroyed'
-  });
-
-  return destruction;
-}
-
 async function settleCompletedRound(battleRow, roundResult, simulation) {
   if (!roundResult || !roundResult.completionReason) {
     return;
@@ -175,7 +145,12 @@ async function resolveSimulationBattleTurn(simulationId, simulation, { battleApp
   for (const battleRow of battleRows) {
     const roundResult = await resolveSingleBattleRound(battleRow, simulation, battleApprovals);
     affectedWarIds.add(Number(battleRow.war_id));
-    await settleCompletedRound(battleRow, roundResult, simulation);
+    // Bitka susreta (REQ-SW-354): kraj po pragovima snage, porazeni se prinudno povlace.
+    if (battleRow.origin === 'contact') {
+      if (roundResult) await resolveContactRoundEnd(Number(battleRow.id), simulation);
+    } else {
+      await settleCompletedRound(battleRow, roundResult, simulation);
+    }
   }
 
   for (const warId of [...affectedWarIds].sort((left, right) => left - right)) {
@@ -186,6 +161,7 @@ async function resolveSimulationBattleTurn(simulationId, simulation, { battleApp
     }
   }
   if (battleRows.length > 0) await syncSimulationCities(simulationId);
+  await resolveTerritorialDefeats(simulationId, simulation);
 }
 
 export { resolveSimulationBattleTurn, resolveSingleBattleRound };

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { formatRoundedCurrency } from '../utils/displayNumber';
+import { useMultiplayer } from '../context/MultiplayerContext';
 import { formatUnEntityOptionLabel, formatUnInGameDate } from '../utils/simulationUnUi';
 import { normalizeTransferType, resolveTransferTypeLabel, summarizeInflowsByType } from '../utils/unTreasuryUi';
 
@@ -8,6 +9,7 @@ function UnTreasuryPanel({ unOrganization, isBusy, onCreateTransfer }) {
   const [transferDraft, setTransferDraft] = useState({ fromStateId: '', amount: '' });
   const [isTransferFormOpen, setIsTransferFormOpen] = useState(false);
   const recentTransfers = unOrganization.recentBudgetTransfers ?? [];
+  const { ownsState } = useMultiplayer();
 
   const handleSubmit = async () => {
     const isSuccess = await onCreateTransfer(transferDraft);
@@ -38,7 +40,7 @@ function UnTreasuryPanel({ unOrganization, isBusy, onCreateTransfer }) {
               <select value={transferDraft.fromStateId}
                 onChange={(event) => setTransferDraft((previous) => ({ ...previous, fromStateId: event.target.value }))}>
                 <option value="">Izaberi clanicu</option>
-                {unOrganization.memberStates.map((memberState) => (
+                {unOrganization.memberStates.filter((memberState) => ownsState(memberState.stateId)).map((memberState) => (
                   <option key={memberState.stateId} value={memberState.stateId}>{formatUnEntityOptionLabel(memberState)}</option>
                 ))}
               </select>

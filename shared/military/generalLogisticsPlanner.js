@@ -1,0 +1,101 @@
+import {
+  PERSONNEL_LIMITS, SOLDIER_SALARY, WEAPON_CATEGORY_ORDER, resolveDefaultPersonnel, resolveStaffingFill, resolveUnitTypeLabel
+} from '../weapons/unitFormationPolicy.js';
+import { resolveReserveSoldierNeeds } from './generalReserveNeeds.js';
+
+// Popuna i regrutacija (REQ-SW-395). army.groups: { id, parentId, type, isDefault, unitType, personnel,
+// zone, phase, engagedBattleId, name, counts: { kategorija: komada }, capacity: { kategorija: maksimum } | null }.
+const UNARMED_TOLERANCE = 0.1;
+const MAX_NEW_UNITS = 3;
+
+function activeUnits(army) {
+  return army.groups.filter((group) => group.type === 'unit' && !group.isDefault && group.zone === 'active' && !group.phase);
+}
+
+function fillOf(group) {
+  if (!group.capacity) return null;
+  return resolveStaffingFill(WEAPON_CATEGORY_ORDER.map((category) => ({ current: group.counts[category] ?? 0, maximum: group.capacity[category] ?? 0 })));
+}
+
+function planRefill(army, params) {
+  const threshold = params.fillThresholdPercent / 100;
+  return activeUnits(army).map((group) => ({ group, fill: fillOf(group) }))
+    .filter(({ group, fill }) => fill !== null && fill < threshold && WEAPON_CATEGORY_ORDER.some((category) => (
+      (group.capacity[category] ?? 0) > (group.counts[category] ?? 0) && (army.reserveCounts[category] ?? 0) > 0
+    )))
+    .map(({ group, fill }) => ({ groupId: group.id, name: group.name, reason: `${group.name}: popunjenost ${Math.round(fill * 100)}%` }));
+}
+
+function clampPersonnel(value) {
+  return Math.min(PERSONNEL_LIMITS.max, Math.max(PERSONNEL_LIMITS.min, Math.floor(value)));
+}
+
+// Dopuna do min(velicina tipa, puske), otpustanje nenaoruzanih preko 10%, nova pjesadija od pusaka u Rezervi.
+function planRecruit(army, params) {
+  let salaryLeft = Math.max(0, army.spendable) * params.budgetSharePercent / 100;
+  const actions = [];
+  const skipped = [];
+  const units = activeUnits(army).filter((group) => !group.engagedBattleId);
+  // Nenaoruzani se otpustaju samo kada puske ne stizu (nema ih u Rezervi, u ugovorima, a kupovina je iskljucena).
+  const riflesExpected = army.buyEnabled || (army.reserveCounts.small_arms ?? 0) > 0 || (army.pendingByCategory.small_arms ?? 0) > 0;
+  (riflesExpected ? [] : units).forEach((group) => {
+    const rifles = group.counts.small_arms ?? 0;
+    const armedLimit = Math.ceil(rifles * (1 + UNARMED_TOLERANCE));
+    if (group.personnel > PERSONNEL_LIMITS.min && group.personnel > armedLimit) {
+      const personnel = clampPersonnel(armedLimit);
+      if (personnel < group.personnel) {
+        actions.push({ kind: 'staff', groupId: group.id, personnel, reason: `${group.name}: otpusteno ${group.personnel - personnel} nenaoruzanih` });
+      }
+    }
+  });
+  const additions = units.map((group) => {
+    const target = Math.min(resolveDefaultPersonnel(group.unitType), group.counts.small_arms ?? 0);
+    return { group, add: target >= PERSONNEL_LIMITS.min ? target - group.personnel : 0 };
+  }).filter((entry) => entry.add > 0).sort((left, right) => right.add - left.add);
+  additions.forEach(({ group, add }) => {
+    const affordable = Math.floor(salaryLeft / SOLDIER_SALARY.active);
+    const count = Math.min(add, affordable);
+    if (count <= 0) {
+      skipped.push(`${group.name}: nema budzeta za ${add} novih vojnika`);
+      return;
+    }
+    salaryLeft -= count * SOLDIER_SALARY.active;
+    actions.push({ kind: 'staff', groupId: group.id, personnel: clampPersonnel(group.personnel + count), reason: `${group.name}: +${count} vojnika (plata +${count * SOLDIER_SALARY.active}/potez)` });
+  });
+  return planNewUnits(army, params, salaryLeft, { actions, skipped });
+}
+
+// Nove jedinice od pusaka u Rezervi; tip prati tesko naoruzanje koje u Rezervi ceka vojnike, inace pjesadija.
+function planNewUnits(army, params, salaryStart, result) {
+  let salaryLeft = salaryStart;
+  let rifles = army.reserveCounts.small_arms ?? 0;
+  const needs = resolveReserveSoldierNeeds(army.reserveCounts);
+  const unitsOfType = new Map();
+  activeUnits(army).forEach((group) => unitsOfType.set(group.unitType, (unitsOfType.get(group.unitType) ?? 0) + 1));
+  // Potreba se dijeli brojem vec postojecih jedinica tipa, pa vojska dobija mjesavinu tipova.
+  const score = (entry) => entry.soldiers / (1 + (unitsOfType.get(entry.unitType) ?? 0));
+  for (let index = 0; index < MAX_NEW_UNITS && rifles >= params.newUnitMinRifles; index += 1) {
+    const need = needs.filter((entry) => entry.soldiers >= PERSONNEL_LIMITS.min).sort((left, right) => score(right) - score(left))[0];
+    const unitType = need?.unitType ?? 'infantry';
+    const personnel = Math.min(resolveDefaultPersonnel(unitType), rifles, Math.floor(salaryLeft / SOLDIER_SALARY.active));
+    if (personnel < PERSONNEL_LIMITS.min) {
+      result.skipped.push('Nova jedinica: nema budzeta za plate');
+      break;
+    }
+    const typeLabel = resolveUnitTypeLabel(unitType);
+    const label = typeLabel === typeLabel.toUpperCase() ? typeLabel : typeLabel.toLowerCase();
+    const why = need ? `, za ${need.category} u Rezervi` : '';
+    result.actions.push({ kind: 'newUnit', unitType, personnel, reason: `Nova ${label} jedinica: ${personnel} vojnika od ${rifles} pusaka u Rezervi${why}` });
+    rifles -= personnel;
+    salaryLeft -= personnel * SOLDIER_SALARY.active;
+    if (need) need.soldiers -= personnel;
+    unitsOfType.set(unitType, (unitsOfType.get(unitType) ?? 0) + 1);
+  }
+  if ((army.forceRifles ?? 0) > 0 && rifles < params.newUnitMinRifles && !result.actions.some((action) => action.kind === 'newUnit')) {
+    const pending = army.pendingByCategory?.small_arms ?? 0;
+    result.skipped.push(`Nova jedinica: u Rezervi ${rifles} pusaka (treba bar ${params.newUnitMinRifles}), u ugovorima ${pending}; vojska ceka puske za ${army.forceRifles} vojnika`);
+  }
+  return result;
+}
+
+export { activeUnits, planRecruit, planRefill };

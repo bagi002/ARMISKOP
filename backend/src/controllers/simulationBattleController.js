@@ -1,10 +1,4 @@
-import {
-  addBattleReinforcementRecords,
-  concludeBattleRecord,
-  createBattleRecord,
-  getBattleDetailRecord,
-  withdrawBattleUnitRecords
-} from '../services/simulationBattleService.js';
+import { concludeBattleRecord, getBattleDetailRecord, withdrawBattleUnitRecords } from '../services/simulationBattleService.js';
 import { resolveWarErrorResponse } from '../services/warErrors.js';
 
 async function respondWith(response, successStatus, work) {
@@ -17,26 +11,9 @@ async function respondWith(response, successStatus, work) {
   }
 }
 
-async function createBattle(request, response) {
-  await respondWith(response, 201, () =>
-    createBattleRecord(request.params.simulationId, request.params.warId, request.body)
-  );
-}
-
 async function getBattleDetail(request, response) {
   await respondWith(response, 200, () =>
     getBattleDetailRecord(request.params.simulationId, request.params.warId, request.params.battleId)
-  );
-}
-
-async function addBattleReinforcements(request, response) {
-  await respondWith(response, 201, () =>
-    addBattleReinforcementRecords(
-      request.params.simulationId,
-      request.params.warId,
-      request.params.battleId,
-      request.body
-    )
   );
 }
 
@@ -57,4 +34,6 @@ async function concludeBattle(request, response) {
   );
 }
 
-export { addBattleReinforcements, concludeBattle, createBattle, getBattleDetail, withdrawBattleUnits };
+// Bitke nastaju susretom jedinica na mapi, a pojacanja dolaze kretanjem (REQ-SW-353, REQ-SW-359):
+// wizard bitke i rucno pojacanje vise nemaju HTTP rute.
+export { concludeBattle, getBattleDetail, withdrawBattleUnits };

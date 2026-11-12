@@ -1,6 +1,6 @@
 .armyv3-node {
   position: relative;
-  width: 126px;
+  width: 140px;
   border: 1px solid rgba(93, 134, 111, 0.5);
   border-radius: 0.55rem;
   background: linear-gradient(150deg, rgba(28, 44, 37, 0.85), rgba(16, 25, 22, 0.8));
@@ -168,6 +168,8 @@
   font-size: 0.62rem;
   font-weight: 500;
 }
+
+.armyv3-node-category-points { color: #9fd0b2; font-size: 0.62rem; font-variant-numeric: tabular-nums; }
 
 .armyv3-node-category.has-planned {
   border-color: rgba(214, 178, 92, 0.65);

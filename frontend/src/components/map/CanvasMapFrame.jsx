@@ -1,0 +1,66 @@
+import useCanvasMap from '../../hooks/useCanvasMap';
+import { formatPopulation } from '../../utils/cityEconomyUi';
+import { resolveZoomLevel } from '../../utils/mapRenderer/mapZoomLevels.js';
+import MapZoomControls from './MapZoomControls';
+
+function describeHover(hover) {
+  if (hover.kind === 'city') {
+    const { city } = hover;
+    return `${city.name}${city.isCapital ? ' (glavni grad)' : ''} - ${formatPopulation(city.population)} stanovnika`;
+  }
+  if (hover.kind === 'battle') return `Bitka: ${hover.battle.name}`;
+  if (hover.kind === 'airBase') return `Vazduhoplovna baza: ${hover.airBase.name}`;
+  if (hover.kind === 'unit') {
+    const { unit, memberIds } = hover;
+    const members = memberIds.length > 1 ? ` · ${memberIds.length} jedinica` : '';
+    return `${unit.name}${members} · ${unit.personnel.toLocaleString('sr-RS')} ljudi`;
+  }
+  return hover.name;
+}
+
+// Okvir Canvas mape (REQ-SW-335, REQ-SW-341): platno, zum, nivo detalja i oblacic pri prelazu misem.
+// tool, overlay i minLayerRatio koristi editor detalja mape (REQ-SW-344); hint je kratko uputstvo.
+// Jedinice (REQ-SW-351): selectedUnitIds, onBoxSelect, onContextMenu, focus; children su plutajuci paneli.
+function CanvasMapFrame({
+  scene, fitKey, highlightKey = null, showCities = true, onSelect = null, onHoverChange = null, className = '', ariaLabel,
+  tool = null, overlay = null, minLayerRatio = 0, hint = null, selectedUnitIds = null, onBoxSelect = null,
+  onContextMenu = null, focus = null, airRangePoints = null, children = null
+}) {
+  const map = useCanvasMap(scene, {
+    fitKey, highlightKey, showCities, onSelect, onHoverChange, tool, overlay, minLayerRatio, selectedUnitIds, onBoxSelect, onContextMenu, focus,
+    airRangePoints
+  });
+  const level = resolveZoomLevel(map.zoomRatio);
+  const isClickable = map.hover && map.hover.kind !== 'state';
+
+  return (
+    <div className={`map-frame ${className}`}>
+      <canvas
+        ref={map.attachCanvas}
+        className={`map-canvas ${isClickable ? 'is-clickable' : ''} ${tool ? 'has-tool' : ''}`}
+        role="img"
+        aria-label={ariaLabel}
+        {...map.pointerHandlers}
+      />
+      <MapZoomControls viewport={map} />
+      <span className="map-zoom-level" title="Nivo detalja mape">
+        {level.label} · {map.zoomRatio.toFixed(1)}x
+      </span>
+      {hint ? <p className="map-frame-hint">{hint}</p> : null}
+      {map.box ? (
+        <span className="map-select-box" style={{
+          left: Math.min(map.box.x0, map.box.x1), top: Math.min(map.box.y0, map.box.y1),
+          width: Math.abs(map.box.x1 - map.box.x0), height: Math.abs(map.box.y1 - map.box.y0)
+        }} />
+      ) : null}
+      {children}
+      {map.hover && map.pointer ? (
+        <span className="map-canvas-tooltip" style={{ left: map.pointer.x + 14, top: map.pointer.y + 14 }}>
+          {describeHover(map.hover)}
+        </span>
+      ) : null}
+    </div>
+  );
+}
+
+export default CanvasMapFrame;

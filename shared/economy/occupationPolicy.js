@@ -1,9 +1,26 @@
-// Grad koji napadac drzi tokom rata (okupiran) daje napadacu samo deo prihoda: porez stanovnistva i
-// profit fabrika umanjeni su za kaznu okupacije. Branilac od tog grada nema prihod dok ga ne povrati.
 const OCCUPIED_CITY_INCOME_PENALTY = 0.7;
+const OCCUPATION_PENALTY_EXEMPT_SHARE = 0.5;
 
-function resolveOccupiedCityIncome(income, isOccupied) {
-  if (!isOccupied) return { ...income, occupationPenalty: 0 };
+// Udeo stanovnika nacionalnosti u sastavu grada (Map nationalityStateId -> broj), 0..1.
+function resolveNationalShare(composition, nationalityStateId) {
+  if (!composition) return 0;
+  let total = 0;
+  let own = 0;
+  for (const [stateId, count] of composition) {
+    const value = Math.max(0, Number(count) || 0);
+    total += value;
+    if (Number(stateId) === Number(nationalityStateId)) own += value;
+  }
+  return total > 0 ? own / total : 0;
+}
+
+// Kazna vazi za okupiran grad osim kada je vise od 50% stanovnika nacionalnosti okupatora.
+function isOccupationPenaltyApplied(isOccupied, occupierShare) {
+  return Boolean(isOccupied) && !(Number(occupierShare) > OCCUPATION_PENALTY_EXEMPT_SHARE);
+}
+
+function resolveOccupiedCityIncome(income, isPenalized) {
+  if (!isPenalized) return { ...income, occupationPenalty: 0 };
   const kept = 1 - OCCUPIED_CITY_INCOME_PENALTY;
   return {
     ...income,
@@ -13,4 +30,10 @@ function resolveOccupiedCityIncome(income, isOccupied) {
   };
 }
 
-export { OCCUPIED_CITY_INCOME_PENALTY, resolveOccupiedCityIncome };
+export {
+  OCCUPATION_PENALTY_EXEMPT_SHARE,
+  OCCUPIED_CITY_INCOME_PENALTY,
+  isOccupationPenaltyApplied,
+  resolveNationalShare,
+  resolveOccupiedCityIncome
+};

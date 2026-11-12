@@ -1,8 +1,10 @@
 import { useMemo, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import EconomySortHeader from './EconomySortHeader';
+import OwnedLink from './multiplayer/OwnedLink';
+import { useMultiplayer } from '../context/MultiplayerContext';
+import { useCityLink } from '../context/ConfederationViewContext';
 import {
-  cityPath,
   compareBySortKey,
   formatEur,
   formatInfrastructure,
@@ -26,8 +28,10 @@ const allColumns = [
 ];
 
 // Sortabilna tabela gradova; showState = false sakriva kolonu drzave (stranica drzave).
-function SimulationCitiesTable({ simulationId, cities, showState = true, emptyText = 'Nema gradova za prikaz.' }) {
+function SimulationCitiesTable({ simulationId, cities, showState = true, emptyText = 'Nema gradova za prikaz.', highlightId = '' }) {
   const navigate = useNavigate();
+  const { ownsState } = useMultiplayer();
+  const { cityHref, canOpenCity } = useCityLink();
   const [sortConfig, setSortConfig] = useState({ key: 'population', direction: 'desc' });
   const columns = showState ? allColumns : allColumns.filter((column) => column.key !== 'stateName');
   const rows = useMemo(
@@ -48,10 +52,10 @@ function SimulationCitiesTable({ simulationId, cities, showState = true, emptyTe
           {rows.length === 0 ? (
             <tr><td colSpan={columns.length} className="muted-text">{emptyText}</td></tr>
           ) : rows.map((city) => (
-            <tr key={city.id} className="state-row economy-city-row" onClick={() => navigate(cityPath(simulationId, city.id))}>
+            <tr key={city.id} className={`state-row economy-city-row ${String(city.id) === highlightId ? 'highlighted' : ''}`} onClick={() => (canOpenCity(city.stateId) ? navigate(cityHref(simulationId, city.id)) : null)}>
               <td className="economy-city-name-cell">
                 <span className="economy-state-name economy-city-name">
-                  <Link to={cityPath(simulationId, city.id)} onClick={(event) => event.stopPropagation()}>{city.name}</Link>
+                  <OwnedLink owned={canOpenCity(city.stateId)} to={cityHref(simulationId, city.id)} onClick={(event) => event.stopPropagation()}>{city.name}</OwnedLink>
                   {city.isCapital ? <span className="city-rank-badge capital">Glavni grad</span> : null}
                   {city.isOccupied ? <span className="city-rank-badge warning" title={occupationTitle(city)}>{occupationBadgeLabel(city, { short: true })}</span> : null}
                   {city.decliningFactoryCount > 0 ? (
@@ -63,14 +67,15 @@ function SimulationCitiesTable({ simulationId, cities, showState = true, emptyTe
               </td>
               {showState ? (
                 <td>
-                  <Link
+                  <OwnedLink
+                    owned={ownsState(city.stateId)}
                     to={statePath(simulationId, city.stateId)}
                     className="economy-state-name"
                     onClick={(event) => event.stopPropagation()}
                   >
                     <span className="map-legend-swatch" style={{ background: city.stateColor ?? '#6b7a74' }} />
                     {city.stateName}
-                  </Link>
+                  </OwnedLink>
                 </td>
               ) : null}
               <td className="numeric">{formatPopulation(city.population)}</td>
@@ -79,9 +84,12 @@ function SimulationCitiesTable({ simulationId, cities, showState = true, emptyTe
               <td className="numeric" title={`Ukupno ${city.factoryLevelTotal ?? 0} nivoa`}>
                 {city.factoryCount}{city.factoryCount > 0 ? <span className="muted-text"> · nv. {city.factoryLevelTotal}</span> : null}
               </td>
-              <td className="numeric" title={city.isOccupied ? `Kazna okupacije -${formatEur(city.occupationPenalty)}` : undefined}>
+              <td
+                className="numeric"
+                title={city.isOccupied && !city.occupationPenaltyExempt ? `Kazna okupacije -${formatEur(city.occupationPenalty)}` : undefined}
+              >
                 {formatEur(city.projectedIncome)}
-                {city.isOccupied ? <span className="negative"> -{OCCUPATION_PENALTY_PERCENT}%</span> : null}
+                {city.isOccupied && !city.occupationPenaltyExempt ? <span className="negative"> -{OCCUPATION_PENALTY_PERCENT}%</span> : null}
               </td>
               <td
                 className={`numeric ${city.lastChange > 0 ? 'positive' : ''} ${city.lastChange < 0 ? 'negative' : ''}`}

@@ -4,6 +4,10 @@ import {
   createEmptyCategoryCounts,
   normalizeArmyWeaponStackRow
 } from './armyWeaponStackModel.js';
+import { resolveStackReadiness, resolveStackUpkeep } from '../../../shared/weapons/armyReadinessPolicy.js';
+import { resolveGroupZone, resolveGroupZones } from '../../../shared/weapons/armyReserveGroups.js';
+import { attachGroupStaffing, normalizeGroupStaffing } from './armyGroupStaffingModel.js';
+import { attachGroupNaming } from './armyGroupNamingModel.js';
 
 function normalizeArmyGroupRow(row) {
   const parentGroupId = row.parent_group_id === null || row.parent_group_id === undefined ? null : Number(row.parent_group_id);
@@ -16,6 +20,7 @@ function normalizeArmyGroupRow(row) {
     type: row.group_type,
     name: row.name,
     isDefault: Boolean(Number(row.is_default ?? 0)),
+    ...normalizeGroupStaffing(row),
     weaponStacks: [],
     childGroupIds: [],
     depth: 0,
@@ -23,6 +28,8 @@ function normalizeArmyGroupRow(row) {
     points: 0,
     directTotalWeaponCount: 0,
     totalWeaponCount: 0,
+    directCategoryPoints: {},
+    categoryPoints: {},
     ...createEmptyCategoryCounts()
   };
 }
@@ -42,10 +49,15 @@ function assignArmyGroupChildren(groupsById) {
   return rootIds;
 }
 
+function addCategoryPoints(target, category, points) {
+  target[category] = (target[category] ?? 0) + Number(points ?? 0);
+}
+
 function addStackToGroup(group, stack) {
   group.weaponStacks.push(stack);
   group.directTotalWeaponCount += stack.quantity;
   group.directPoints += stack.totalPoints;
+  addCategoryPoints(group.directCategoryPoints, stack.category, stack.totalPoints);
 
   const countKey = armyCategoryCountKeyByValue[stack.category];
 
@@ -65,6 +77,7 @@ function computeGroupTotals(groupsById, group) {
   mergeCategoryCounts(aggregatedCounts, group);
   let totalWeapons = group.directTotalWeaponCount;
   let totalPoints = group.directPoints;
+  const categoryPoints = { ...group.directCategoryPoints };
 
   for (const childGroupId of group.childGroupIds) {
     const childGroup = groupsById.get(childGroupId);
@@ -77,6 +90,7 @@ function computeGroupTotals(groupsById, group) {
     mergeCategoryCounts(aggregatedCounts, childGroup);
     totalWeapons += childGroup.totalWeaponCount;
     totalPoints += childGroup.points;
+    Object.entries(childGroup.categoryPoints).forEach(([category, points]) => addCategoryPoints(categoryPoints, category, points));
   }
 
   for (const key of armyCategoryCountKeys) {
@@ -85,11 +99,29 @@ function computeGroupTotals(groupsById, group) {
 
   group.totalWeaponCount = totalWeapons;
   group.points = totalPoints;
+  group.categoryPoints = categoryPoints;
 }
 
 function buildArmyGroupTree(groupRows, stackRows) {
-  const groupsById = new Map(groupRows.map((row) => [row.id, normalizeArmyGroupRow(row)]));
-  const stacks = stackRows.map(normalizeArmyWeaponStackRow);
+  const zones = resolveGroupZones(groupRows);
+  const groupsById = new Map(groupRows.map((row) => {
+    const zone = resolveGroupZone(zones, row.id);
+    return [row.id, {
+      ...normalizeArmyGroupRow(row),
+      isReserve: zone.zone === 'reserve',
+      zone: zone.zone,
+      zonePhase: zone.phase,
+      zoneReadyTurn: zone.readyTurn,
+      zoneOwnerGroupId: zone.ownerGroupId,
+      formationStatus: row.formation_status ?? null,
+      formationReadyTurn: row.formation_ready_turn === null || row.formation_ready_turn === undefined ? null : Number(row.formation_ready_turn)
+    }];
+  }));
+  const stacks = stackRows.map((row) => {
+    const stack = normalizeArmyWeaponStackRow(row);
+    const readiness = resolveStackReadiness(resolveGroupZone(zones, stack.groupId), stack.transitKind);
+    return { ...stack, readiness, upkeepPerTurn: resolveStackUpkeep(stack, readiness) };
+  });
 
   for (const stack of stacks) {
     const group = groupsById.get(stack.groupId);
@@ -110,6 +142,8 @@ function buildArmyGroupTree(groupRows, stackRows) {
       computeGroupTotals(groupsById, rootGroup);
     }
   }
+  attachGroupStaffing(groupsById);
+  attachGroupNaming(groupsById, groupRows);
 
   const orderedGroups = [];
   const visited = new Set();
@@ -148,4 +182,4 @@ function buildArmyGroupTree(groupRows, stackRows) {
   };
 }
 
-export { buildArmyGroupTree };
+export { addCategoryPoints, buildArmyGroupTree };

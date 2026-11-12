@@ -1,23 +1,55 @@
-import { Link, useParams } from 'react-router-dom';
-import {
-  buildCityFactory,
-  investInCityFactory,
-  investInCityInfrastructure,
-  renameCityFactory,
-  renameSimulationCity,
-  setSimulationCityAsCapital
-} from '../api/simulationEconomyApi';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
+import { CONFEDERATION_PAYER, CONFEDERATION_PAYER_PARAM } from '../context/ConfederationViewContext';
 import useSimulationCity from '../hooks/useSimulationCity';
+import useCityActions from '../hooks/useCityActions';
+import { useCityPageSelection } from '../hooks/useCityPageSelection';
 import SimulationSidebar from '../components/SimulationSidebar';
 import CityHeader from '../components/CityHeader';
-import CityStatsGrid from '../components/CityStatsGrid';
-import CityInfrastructurePanel from '../components/CityInfrastructurePanel';
-import CityFactoriesPanel from '../components/CityFactoriesPanel';
-import { formatEur, formatXp } from '../utils/cityEconomyUi';
+import CityOccupationBanner from '../components/CityOccupationBanner';
+import EconomyTabs from '../components/EconomyTabs';
+import CityOverviewTab from '../components/city/CityOverviewTab';
+import CityFactoriesTab from '../components/city/CityFactoriesTab';
+import CityUniversitiesTab from '../components/city/CityUniversitiesTab';
+import { formatPopulation } from '../utils/cityEconomyUi';
+import { summarizeCityFactories } from '../utils/cityFactoryPanelUi';
+import { resolveCityTabBudget, resolveSpendAmount } from '../utils/stateBudgetSpendUi';
+
+function describeWorldMigration(worldMigration) {
+  if (worldMigration > 0) return `Prethodni potez svetskom selidbom doslo je ${formatPopulation(worldMigration)} stanovnika (nezaposlenost ispod svetskog proseka).`;
+  if (worldMigration < 0) return `Prethodni potez svetskom selidbom otislo je ${formatPopulation(-worldMigration)} stanovnika (nezaposlenost iznad svetskog proseka).`;
+  return 'Selidbom stanovnici zadrzavaju nacionalnost; rodjeni u gradu su nacionalnosti zvanicnog vlasnika grada.';
+}
+
+// Grad clanice otvoren sa stranice konfederacije: kase, popusti vlade i placanje su konfederacije (REQ-SW-461).
+function withPayer(record, payer) {
+  const confederation = record?.confederationPayer;
+  if (!confederation || payer !== 'confederation') return record;
+  return {
+    ...record,
+    city: { ...record.city, governmentCostFactors: confederation.governmentCostFactors },
+    stateBudget: confederation.budget,
+    stateBudgetPots: confederation.budgetPots
+  };
+}
+
+function cityTabs(city, universities) {
+  const atRisk = summarizeCityFactories(city).atRisk;
+  return [
+    { key: 'overview', label: 'Pregled' },
+    { key: 'factories', label: 'Fabrike', count: city.factories.length, alert: atRisk > 0 ? `${atRisk} fabrika blizu pada nivoa` : '' },
+    { key: 'universities', label: 'Univerziteti', count: universities.length }
+  ];
+}
 
 function SimulationCityPage() {
   const { simulationId, cityId } = useParams();
-  const { record, loadError, actionError, notice, busyAction, runAction } = useSimulationCity(simulationId, cityId);
+  const { record: loadedRecord, loadError, actionError, notice, busyAction, runAction } = useSimulationCity(simulationId, cityId);
+  const selection = useCityPageSelection();
+  const [searchParams] = useSearchParams();
+  const asConfederation = searchParams.get(CONFEDERATION_PAYER_PARAM) === CONFEDERATION_PAYER && Boolean(loadedRecord?.confederationPayer);
+  const payer = asConfederation ? CONFEDERATION_PAYER : 'state';
+  const record = withPayer(loadedRecord, payer);
+  const actions = useCityActions({ simulationId, cityId, record, runAction, selection, payer });
 
   if (loadError) {
     return (
@@ -33,66 +65,74 @@ function SimulationCityPage() {
     return <section className="panel-card"><p className="muted-text">Ucitavanje grada...</p></section>;
   }
 
-  const { city, costs, stateBudget, simulation } = record;
-  const factoryName = (factoryId) => city.factories.find((factory) => factory.id === factoryId)?.name ?? 'Fabrika';
+  const { city, costs, simulation } = record;
+  const spend = (action) => resolveSpendAmount(record.stateBudgetPots, action, record.stateBudget);
+  const universities = record.universities ?? [];
 
   return (
     <div className="simulation-home-layout">
       <SimulationSidebar mode="simulation" simulationId={simulationId} activeItem="cities" />
-      <div className="simulation-main-content city-page">
+      <div className="simulation-main-content city-page city-page-v2">
         <CityHeader
           key={city.id}
           simulationId={simulationId}
           simulationName={simulation.name}
           city={city}
-          stateBudget={stateBudget}
+          budget={resolveCityTabBudget(record, selection.tab)}
           isRenaming={busyAction === 'rename'}
-          onRename={(name) => runAction('rename', () => renameSimulationCity(simulationId, cityId, name), `Grad je preimenovan u "${name}".`)}
+          onRename={actions.renameCity}
           isSettingCapital={busyAction === 'capital'}
-          onSetCapital={() => runAction(
-            'capital',
-            () => setSimulationCityAsCapital(simulationId, cityId),
-            `${city.name} je novi glavni grad drzave ${city.stateName}.`
-          )}
+          onSetCapital={actions.setCapital}
         />
-        {actionError ? <p className="form-message error city-page-message">{actionError}</p> : null}
+        {actionError ? <p className="form-message error city-page-message" role="alert">{actionError}</p> : null}
         {notice ? <p className="form-message success city-page-message" role="status">{notice}</p> : null}
-        <CityStatsGrid city={city} />
-        <div className="city-panels-grid">
-          <CityInfrastructurePanel
+        <CityOccupationBanner city={city} />
+        <EconomyTabs tabs={cityTabs(city, universities)} activeKey={selection.tab} onChange={selection.selectTab} />
+
+        {selection.tab === 'overview' ? (
+          <CityOverviewTab
             city={city}
+            nationalities={record.nationalities}
+            universities={universities}
             costs={costs}
-            stateBudget={stateBudget}
-            isBusy={busyAction === 'infrastructure'}
-            onInvest={(points, cost) => runAction(
-              'infrastructure',
-              () => investInCityInfrastructure(simulationId, cityId, points),
-              `Infrastruktura je povecana za ${points} poena (${formatEur(cost)}).`
-            )}
-          />
-          <CityFactoriesPanel
-            city={city}
-            costs={costs}
-            stateBudget={stateBudget}
+            stateBudget={spend('infrastructure')}
             busyAction={busyAction}
-            suggestedFactoryName={record.suggestedFactoryName}
-            onBuild={(name) => runAction(
-              'build',
-              () => buildCityFactory(simulationId, cityId, name),
-              `Izgradjena je fabrika "${name}" (${formatEur(costs.factoryBuildCost)}).`
-            )}
-            onInvest={(factoryId, points, cost) => runAction(
-              `invest-${factoryId}`,
-              () => investInCityFactory(simulationId, cityId, factoryId, points),
-              `${factoryName(factoryId)} je dobila ${formatXp(points)} (${formatEur(cost)}).`
-            )}
-            onRename={(factoryId, name) => runAction(
-              `rename-factory-${factoryId}`,
-              () => renameCityFactory(simulationId, cityId, factoryId, name),
-              `Fabrika "${factoryName(factoryId)}" je preimenovana u "${name}".`
-            )}
+            populationFootnote={describeWorldMigration(city.lastWorldMigration)}
+            onInvestInfrastructure={actions.investInfrastructure}
+            onOpenTab={selection.selectTab}
           />
-        </div>
+        ) : null}
+
+        {selection.tab === 'factories' ? (
+          <CityFactoriesTab
+            city={city}
+            costs={costs}
+            stateBudget={spend('factory')}
+            busyAction={busyAction}
+            suggestedName={record.suggestedFactoryName}
+            selectedId={selection.factoryId}
+            onSelect={selection.selectFactory}
+            onBuild={actions.buildFactory}
+            onInvest={actions.investInFactory}
+            onRename={actions.renameFactory}
+          />
+        ) : null}
+
+        {selection.tab === 'universities' ? (
+          <CityUniversitiesTab
+            simulationId={simulationId}
+            universities={universities}
+            costs={record.universityCosts}
+            suggestedName={record.suggestedUniversityName}
+            stateBudget={spend('university')}
+            busyAction={busyAction}
+            selectedId={selection.universityId}
+            onSelect={selection.selectUniversity}
+            onBuild={actions.buildUniversity}
+            onInvest={actions.investInUniversity}
+            onUpdate={actions.updateUniversity}
+          />
+        ) : null}
       </div>
     </div>
   );

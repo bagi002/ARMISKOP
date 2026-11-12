@@ -1,6 +1,7 @@
 import { resolveDuplicateStackMergePlan } from '../../models/armyWeaponStackMergeModel.js';
 
-async function repairDuplicateArmyWeaponStacks(run, all) {
+// inTransaction: pozivalac vec drzi transakciju (SQLite ne dozvoljava ugnijezdenu), pa se ne otvara nova.
+async function repairDuplicateArmyWeaponStacks(run, all, { inTransaction = false } = {}) {
   const stackRows = await all(`
     SELECT
       id,
@@ -18,6 +19,9 @@ async function repairDuplicateArmyWeaponStacks(run, all) {
       purchase_year,
       purchase_month,
       refit_months,
+      reserve_wear_months,
+      transit_kind,
+      transit_ready_turn,
       modernization_level
     FROM simulation_army_weapon_stacks
     ORDER BY id;
@@ -28,7 +32,7 @@ async function repairDuplicateArmyWeaponStacks(run, all) {
     return { mergedStackCount: 0 };
   }
 
-  await run('BEGIN TRANSACTION;');
+  if (!inTransaction) await run('BEGIN TRANSACTION;');
 
   try {
     let mergedStackCount = 0;
@@ -49,10 +53,10 @@ async function repairDuplicateArmyWeaponStacks(run, all) {
       }
     }
 
-    await run('COMMIT;');
+    if (!inTransaction) await run('COMMIT;');
     return { mergedStackCount };
   } catch (error) {
-    await run('ROLLBACK;');
+    if (!inTransaction) await run('ROLLBACK;');
     throw error;
   }
 }
