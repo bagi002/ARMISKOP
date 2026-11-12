@@ -1324,7 +1324,7 @@ Kada se potpisani ugovor rasporedjuje u holding, podrazumijevana raspodjela je "
 
 ## Konfederacija u filterima lista (REQ-011, REQ-SW-479)
 
-Na listama Univerziteti, Fabrike, Gradovi i Inzenjeri filter po drzavi nudi i konfederaciju (npr. "SFR Jugoslavija (konfederacija)"); njen izbor prikazuje stavke svih republika clanica. Arhiva hronike moze da se filtrira i po konfederaciji.
+Stranica grada clanice uz "Grad drzave" prikazuje i link ka konfederaciji (REQ-SW-481). Na listama Univerziteti, Fabrike, Gradovi i Inzenjeri filter po drzavi nudi i konfederaciju (npr. "SFR Jugoslavija (konfederacija)"); njen izbor prikazuje stavke svih republika clanica. Arhiva hronike moze da se filtrira i po konfederaciji.
 
 ## Manjak ispod holdinga i "Modernizuj iz Rezerve" (REQ-037, REQ-SW-477, REQ-SW-478)
 

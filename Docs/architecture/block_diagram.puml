@@ -1836,4 +1836,9 @@ component "contractDeliveryService\n(distributeWeaponStackAcrossUnits, overflow)
 AllocUi480 --> Draft480
 Draft480 --> CapacityPlan480 : capacity.missing po kategoriji
 AllocUi480 --> Delivery480 : holdingDistribution = null (automatski) ili rucna
+
+' REQ-SW-481: Konfederacija u zaglavlju stranice grada
+component "CityHeader\n(Grad drzave + u konfederaciji)" as CityHeader481
+component "city record.confederationPayer\n(findConfederationOfState: id, name, color)" as CityConf481
+CityHeader481 --> CityConf481 : link ka stranici konfederacije
 @enduml

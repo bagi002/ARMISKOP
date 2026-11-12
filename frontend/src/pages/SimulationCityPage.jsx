@@ -78,6 +78,7 @@ function SimulationCityPage() {
           simulationId={simulationId}
           simulationName={simulation.name}
           city={city}
+          confederation={record.confederationPayer}
           budget={resolveCityTabBudget(record, selection.tab)}
           isRenaming={busyAction === 'rename'}
           onRename={actions.renameCity}

@@ -8451,4 +8451,10 @@ class UseHoldingDistributionDraft480 <<hook>> {
   +payloadDistribution : null | lista
 }
 UseHoldingDistributionDraft480 ..> ArmyHoldingDistributionUi480
+
+' REQ-SW-481: Konfederacija u zaglavlju stranice grada
+class CityHeader481 <<component>> {
+  +city
+  +confederation : {id, name, color} | null
+}
 @enduml

@@ -36,23 +36,27 @@ function CityRenameForm({ name, isRenaming, onRename, onCancel }) {
 }
 
 // Zaglavlje stranice grada: identitet, akcije i kljucni pokazatelji (REQ-SW-214).
-function CityHeader({ simulationId, simulationName, city, budget, isRenaming, onRename, isSettingCapital, onSetCapital }) {
+// confederation (REQ-SW-481): konfederacija drzave grada; uz drzavu se prikazuje i link ka njoj.
+function CityHeader({ simulationId, simulationName, city, confederation = null, budget, isRenaming, onRename, isSettingCapital, onSetCapital }) {
   const [isEditing, setIsEditing] = useState(false);
   const canBecomeCapital = !city.isCapital && !city.isOccupied;
   const stateColor = resolveStateColor({ color: city.stateColor });
   const stateCitiesPath = `${statePath(simulationId, city.stateId)}?tab=cities&city=${city.id}`;
+  const confederationPath = confederation ? statePath(simulationId, confederation.id) : null;
 
   return (
     <section className="entity-hero city-hero" style={{ '--hero-color': stateColor }}>
       <div className="entity-hero-top">
         <Breadcrumbs
           crumbs={buildSimulationCrumbs(simulationId, simulationName, 'cities', [
+            ...(confederation ? [{ label: confederation.name, to: confederationPath }] : []),
             { label: city.stateName, to: stateCitiesPath },
             { label: city.name }
           ])}
         />
         <div className="entity-hero-links">
           <Link to={stateCitiesPath} className="entity-hero-link">Drzava</Link>
+          {confederationPath ? <Link to={confederationPath} className="entity-hero-link">Konfederacija</Link> : null}
           <Link to={citiesPath(simulationId)} className="entity-hero-link">Gradovi</Link>
           <Link to={`/simulations/${simulationId}/map`} className="entity-hero-link">Mapa</Link>
         </div>
@@ -75,6 +79,15 @@ function CityHeader({ simulationId, simulationName, city, budget, isRenaming, on
               <span className="map-legend-swatch" style={{ background: stateColor }} />
               {city.stateName}
             </Link>
+            {confederation ? (
+              <>
+                <span>u konfederaciji</span>
+                <Link to={confederationPath} className="entity-hero-chip">
+                  <span className="map-legend-swatch" style={{ background: resolveStateColor({ color: confederation.color }) }} />
+                  {confederation.name}
+                </Link>
+              </>
+            ) : null}
           </div>
         </div>
         {isEditing ? null : (

@@ -2803,4 +2803,10 @@ else rucna raspodjela
   Alloc480 -> Service480 : allocate(groupId, holdingDistribution)
   Delivery480 -> Delivery480 : upsert sa capacity overflow (visak u Rezervu)
 end
+
+' REQ-SW-481: Konfederacija u zaglavlju stranice grada
+participant "SimulationCityPage" as Page481
+participant "CityHeader" as Header481
+Page481 -> Header481 : city, confederation = record.confederationPayer
+Header481 -> Header481 : chip drzave + chip konfederacije, breadcrumbs konfederacija > drzava > grad
 @enduml

@@ -2,12 +2,12 @@ import { all } from '../config/database.js';
 
 async function findConfederationOfState(simulationId, stateId) {
   const [row] = await all(
-    `SELECT c.id, c.name FROM simulation_confederation_members link
+    `SELECT c.id, c.name, c.color FROM simulation_confederation_members link
      INNER JOIN simulation_states c ON c.id = link.confederation_state_id
      WHERE link.simulation_id = ? AND link.member_state_id = ?;`,
     [simulationId, stateId]
   );
-  return row ? { id: Number(row.id), name: row.name } : null;
+  return row ? { id: Number(row.id), name: row.name, color: row.color ?? null } : null;
 }
 
 // confederationId -> [memberStateId] za sve konfederacije simulacije.

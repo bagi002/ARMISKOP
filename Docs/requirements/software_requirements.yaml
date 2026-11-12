@@ -9057,3 +9057,13 @@
     Uz svaku jedinicu prikazuje se slobodno mjesto ili "Nema mjesta po formacijskoj tablici".
     Sablon "Po slobodnom mjestu" je dostupan i u ostalim raspodjelama. Kada je odrediste jedinica
     bez dovoljno mjesta, raspored upozorava koliko ide u Rezervu.
+
+- id: REQ-SW-481
+  name: Konfederacija u zaglavlju stranice grada
+  status: In Review
+  refines: REQ-011
+  description: >
+    Kada je drzava grada clanica konfederacije, zaglavlje stranice grada uz "Grad drzave <drzava>"
+    prikazuje i "u konfederaciji <konfederacija>" kao link (sa bojom konfederacije) ka stranici
+    konfederacije, dugme "Konfederacija" pored "Drzava", a putanja (breadcrumbs) ide
+    konfederacija > drzava > grad. Podaci dolaze iz confederationPayer zapisa grada (id, ime, boja).
