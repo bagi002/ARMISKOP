@@ -1,4 +1,5 @@
 import { flattenCityFactories, presentFactoryLimits } from '../models/simulationCityModel.js';
+import { withConfederationFilterStates } from '../repositories/simulationConfederationFilterRepository.js';
 import { listPresentedCities, loadEconomySimulation } from './simulationEconomyService.js';
 
 function summarizeFactories(factories) {
@@ -24,7 +25,7 @@ async function getSimulationFactoriesRecord(simulationIdValue) {
   return {
     simulation,
     summary: summarizeFactories(factories),
-    states: [...states.values()].sort((left, right) => left.name.localeCompare(right.name, 'sr')),
+    states: await withConfederationFilterStates(simulation.id, [...states.values()]),
     limits: presentFactoryLimits(),
     factories
   };

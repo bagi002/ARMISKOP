@@ -4,7 +4,8 @@ import {
   deleteSimulationArmyGroupRecord,
   refillSimulationArmyGroupRecord,
   setSimulationArmyGroupFormationRecord,
-  updateSimulationArmyGroupRecord
+  updateSimulationArmyGroupRecord,
+  upgradeSimulationArmyGroupRecord
 } from '../services/simulationArmyStructureService.js';
 import { resolveStatusCode } from './simulationArmyControllerShared.js';
 
@@ -104,4 +105,13 @@ async function refillArmyGroup(request, response) {
   }
 }
 
-export { convertArmyGroupType, createArmyGroup, deleteArmyGroup, refillArmyGroup, setArmyGroupFormation, updateArmyGroup };
+async function upgradeArmyGroup(request, response) {
+  try {
+    const army = await upgradeSimulationArmyGroupRecord(request.params.simulationId, request.params.armyId, request.params.groupId);
+    response.status(200).json({ data: army });
+  } catch (error) {
+    response.status(resolveStatusCode(error.message)).json({ message: error.message });
+  }
+}
+
+export { convertArmyGroupType, createArmyGroup, deleteArmyGroup, refillArmyGroup, setArmyGroupFormation, updateArmyGroup, upgradeArmyGroup };

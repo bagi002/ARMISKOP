@@ -25,13 +25,16 @@ const DEFENSE_OPTION_SPECS = Object.freeze([
   {
     key: 'defense.generals',
     label: 'Generali i ciljevi',
-    summary: 'Ukljucuje generala na vojskama bez njega i postavlja ciljeve iz ratova (napad, odbrana granice, oslobadjanje, odbrana drzave).',
+    summary: 'Ukljucuje generala na vojskama bez njega i postavlja ciljeve iz ratova (napad, kontranapad kada je drzava jaca, odbrana granice, oslobadjanje, odbrana drzave) i pripremu napada kada premijer sprema rat.',
     paramSpecs: [
       flagSpec('enableGenerals', 'Ukljucuje generala na novim vojskama', true),
       flagSpec('attackWhenAggressor', 'Napada kada je drzava napadac', true),
       numberSpec('maxTerritoryPercent', 'Napad do % teritorije mete', 1, 100, 5, 30, '%'),
       numberSpec('reserveSharePercent', 'Rezerva pri odbrani drzave', 0, 80, 5, 20, '%'),
-      flagSpec('liberate', 'Oslobadja okupirane gradove', true)
+      flagSpec('liberate', 'Oslobadja okupirane gradove', true),
+      flagSpec('counterAttack', 'Kontranapad kada je drzava jaca', true),
+      numberSpec('counterAttackPercent', 'Kontranapad pri snazi bar', 100, 500, 10, 150, '% neprijatelja'),
+      flagSpec('prepareForWar', 'Priprema napada kada premijer sprema rat', true)
     ]
   },
   {

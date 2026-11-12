@@ -1,4 +1,5 @@
 import { normalizeUnitStaffingPayload } from './simulationArmyStaffingValidation.js';
+import { parseBranchKindPayload } from '../models/armyBranchRules.js';
 const supportedArmyGroupTypes = new Set(['holding', 'unit']);
 
 function parsePositiveInteger(value, fieldLabel) {
@@ -68,6 +69,7 @@ function normalizeCreateArmyGroupPayload(payload) {
     ...naming,
     type,
     parentGroupId: parseOptionalPositiveInteger(payload.parentGroupId, 'ID nadredjene grupe'),
+    branchKind: parseBranchKindPayload(payload.branchKind) ?? null,
     ...normalizeUnitStaffingPayload(payload)
   };
 }
@@ -80,6 +82,7 @@ function normalizeUpdateArmyGroupPayload(payload) {
   return {
     ...normalizeGroupNamePayload(payload),
     parentGroupId: parseOptionalPositiveInteger(payload.parentGroupId, 'ID nadredjene grupe'),
+    branchKind: parseBranchKindPayload(payload.branchKind),
     ...normalizeUnitStaffingPayload(payload)
   };
 }

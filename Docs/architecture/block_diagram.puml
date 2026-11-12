@@ -1610,10 +1610,10 @@ DefenseTurn403 ..> GeneralTurn391 : radi prije generala posle COMMIT
 DefenseUi409 --> MandateApi379 : GET mandates/defense (pregled), POST options/:key {enabled | params}
 GovUi308 *-- DefenseUi409
 ' REQ-SW-410..423: Premijer, godisnji budzet, rat i mir iz vlade (paketi B i F)
-database "simulation_budget_cycles\n(+ simulation_states.strategy_profile, strategy_profile_gm,\nstrategy_calm_since, budget_override_until)" as PremierDb412
-component "shared/government: premijer\n(premierOptions, strategyProfiles, budgetCyclePlanner, budgetTriggerPolicy,\nappointmentPlanner, premierTuningPolicy, warTensionPolicy, peacePolicy)" as PremierShared410
-component "Stanje i podaci premijera\n(repositories/premier: budgetCycleRepository, strategyRepository,\npremierWarRepository; services/premier/premierWorldService)" as PremierRepo410
-component "Premijer backend\n(services/premier: budgetProposalService, premierBudgetService,\npremierCabinetService, warTensionService, premierWarService,\npremierPeaceService, premierPlanService, premierTurnService.applyPremierTurns)" as PremierTurn410
+database "simulation_budget_cycles\n(+ simulation_states.strategy_profile, strategy_profile_gm,\nstrategy_calm_since, budget_override_until,\nwar_plan_target_id, war_plan_ready_turn)" as PremierDb412
+component "shared/government: premijer\n(premierOptions, strategyProfiles, budgetCyclePlanner, budgetTriggerPolicy,\nappointmentPlanner, premierTuningPolicy, warTensionPolicy, peacePolicy, warEndPolicy)" as PremierShared410
+component "Stanje i podaci premijera\n(repositories/premier: budgetCycleRepository, strategyRepository,\npremierWarRepository, warPlanRepository; services/premier/premierWorldService)" as PremierRepo410
+component "Premijer backend\n(services/premier: budgetProposalService, premierBudgetService,\npremierCabinetService, warTensionService, premierWarService,\npremierPeaceService, premierPeaceAnswerService, premierPeaceShared,\npremierPlanService, premierTurnService.applyPremierTurns)" as PremierTurn410
 component "Izvrsioci odluka\n(government/pendingDecisionExecutors: declare_war, peace_offer;\ngovernmentAppointment bez transakcije)" as PremierExec419
 component "API budzeta vlade\n(governmentBudgetService; government/budget-cycle,\nstrategy-profile, budget-override)" as PremierApi417
 component "Frontend: Ekonomija -> Budzeti -> Budzet vlade\n(GovernmentBudgetCard; panel funkcije Premijer, traka odluka)" as PremierUi417
@@ -1779,4 +1779,61 @@ World469 --> MoveFight469 : svijet generala
 MoveFight469 --> Peace469 : slobodni blokovi
 Peace469 --> MoveFight469 : jedinica -> granica
 MoveFight469 --> Orders469 : move na centar granice
+
+' REQ-SW-470/471: Vidovi vojske (KoV, RV i PVO, RM)
+component "ArmyGroupEditorModal\n(ArmyBranchField: Vid vojske)" as BranchUi470
+component "Army Group API\n(branchKind, armyBranchRules)" as BranchApi470
+database "simulation_army_groups.branch_kind" as BranchDb470
+component "armyHierarchyPolicy / unitNamingPolicy\n(vid izuzet iz naziva i nivoa)" as BranchNaming470
+component "mapUnitsService\n(vid nije na mapi)" as BranchMap470
+component "generalBranchExecutor\n(KoV + RV i PVO, premjestanje grupa)" as BranchGeneral471
+BranchUi470 --> BranchApi470 : create/update grupe
+BranchApi470 --> BranchDb470
+BranchDb470 --> BranchNaming470
+BranchDb470 --> BranchMap470
+BranchGeneral471 --> BranchApi470 : novi vid / parentGroupId vida
+
+' REQ-SW-472..476: AI drzava - kraj rata, priprema rata, kontranapad i kes faze
+component "warEndPolicy\n(pat, iscrpljenost, ponuda pobjednika,\nizbor protivnika, pauza ponuda)" as WarEnd472
+component "premierPeaceService + premierPeaceAnswerService\n(ponude loss | victory | stalemate;\njedan prihvacen mir po ratu i paru u potezu)" as PeaceFlow472
+database "simulation_states.war_plan_target_id,\nwar_plan_ready_turn (rat u pripremi)" as WarPlanDb474
+component "premierWarService\n(odluka -> priprema -> objava)" as WarPrep474
+component "defenseGoalPlanner\n(prepare_attack najblizoj vojsci;\nkontranapad po odnosu poena)" as DefenseGoals475
+component "generalSectorPlanner\n(prepare_attack: okupljanje na granici)" as Sectors474
+component "phaseCache\n(AsyncLocalStorage; mapa, susjedstvo, gradovi,\njedinice, poeni jednom po fazi)" as PhaseCache476
+PeaceFlow472 --> WarEnd472
+WarPrep474 --> WarPlanDb474 : save | clear
+DefenseGoals475 --> WarPlanDb474 : world.warPlan
+DefenseGoals475 --> Sectors474 : cilj prepare_attack
+PremierTurn410 --> PhaseCache476 : withPhaseCache
+CabinetRunner424 --> PhaseCache476 : withPhaseCache (ustanak, prihvacena ponuda brisu)
+
+' REQ-SW-477/478: Manjak ispod holdinga i modernizacija iz Rezerve
+component "ArmyUnitCapacityPanel\n(ArmyHoldingShortage, Modernizuj iz Rezerve)" as UpgradeUi478
+component "armyUnitShortageUi.buildHoldingShortage\n(podstablo holdinga)" as HoldingShortage477
+component "POST .../groups/:groupId/upgrade-from-reserve" as UpgradeApi478
+component "simulationArmyReserveUpgradeRepository\n(zamjena po poenu po komadu)" as UpgradeRepo478
+database "simulation_army_weapon_stacks" as UpgradeDb478
+UpgradeUi478 --> HoldingShortage477 : capacity jedinica u podstablu
+UpgradeUi478 --> UpgradeApi478 : Modernizuj iz Rezerve
+UpgradeApi478 --> UpgradeRepo478
+UpgradeRepo478 --> UpgradeDb478 : jedinica <-> Rezerva (prelaz)
+
+' REQ-SW-479: Konfederacija u filterima lista po drzavi
+component "Univerziteti / Fabrike / Gradovi / Inzenjeri\n(filter po drzavi)" as FilterPages479
+component "stateFilterUi\n(resolveStateFilterIds, matchesStateFilter)" as FilterUi479
+component "simulationConfederationFilterRepository\n(withConfederationFilterStates)" as FilterRepo479
+database "simulation_confederation_members" as FilterDb479
+FilterPages479 --> FilterUi479 : konfederacija -> clanice
+FilterPages479 --> FilterRepo479 : states (+ konfederacija, memberIds)
+FilterRepo479 --> FilterDb479
+
+' REQ-SW-480: Raspored kupljenog naoruzanja po slobodnom mjestu
+component "ArmyContractAllocation\n(ArmyPurchaseDistribution)" as AllocUi480
+component "useHoldingDistributionDraft\n(capacityDefault, isAutomatic)" as Draft480
+component "armyHoldingDistributionUi\n(createCapacityDistributionPlan)" as CapacityPlan480
+component "contractDeliveryService\n(distributeWeaponStackAcrossUnits, overflow)" as Delivery480
+AllocUi480 --> Draft480
+Draft480 --> CapacityPlan480 : capacity.missing po kategoriji
+AllocUi480 --> Delivery480 : holdingDistribution = null (automatski) ili rucna
 @enduml

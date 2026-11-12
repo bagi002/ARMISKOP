@@ -10,6 +10,7 @@ import EngineersTable from '../components/education/EngineersTable';
 import { useEngineerDetail, useSimulationEngineers } from '../hooks/useSimulationEngineers';
 import { filterEngineers, readEngineerFilters, withParam } from '../utils/engineerFilters';
 import { buildSimulationCrumbs } from '../utils/simulationNavigation';
+import { resolveStateFilterIds } from '../utils/stateFilterUi';
 
 function EngineersEmptyState({ simulationId }) {
   return (
@@ -39,7 +40,11 @@ function SimulationEngineersPage() {
   const closeDetail = useCallback(() => setParam('engineer', ''), [setParam]);
 
   const engineers = useMemo(
-    () => filterEngineers(record?.engineers ?? [], { ...readEngineerFilters(searchParams), query }),
+    () => filterEngineers(record?.engineers ?? [], {
+      ...readEngineerFilters(searchParams),
+      stateIds: resolveStateFilterIds(record?.states, searchParams.get('state') ?? ''),
+      query
+    }),
     [record, query, searchParams]
   );
 

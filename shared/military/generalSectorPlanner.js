@@ -2,7 +2,7 @@ import {
   CITY_THREAT_KM, THREAT_RADIUS_KM, clusterSectors, distanceKm, holderOf, nearestBy, resolveFrontCells, sumStrengthNear
 } from './generalGeometry.js';
 
-// Sektori iz ciljeva (REQ-SW-392, REQ-SW-393). Sektor: { goalId, priority, mode: defend | attack | support,
+// Sektori iz ciljeva (REQ-SW-392, REQ-SW-393, REQ-SW-474). Sektor: { goalId, priority, mode: defend | attack | support,
 // center, threat, target: { cityId } | { cell } | null, label }.
 const ATTACK_TARGET_KM = 150;
 
@@ -100,6 +100,12 @@ function goalSectors(world, goal, notes) {
       if (!nearest) return [];
       notes.push(`Napad: nema zajednicke granice, cilj je ${cityLabel(nearest.item)}.`);
       return cityAttackSectors(world, goal, [nearest.item], 'Napad');
+    }
+    case 'prepare_attack': {
+      // Okupljanje na granici drzave koja jos nije neprijatelj; bez mete napada sektor samo privlaci snage (REQ-SW-474).
+      const targetId = Number(params.targetStateId);
+      if (world.enemyStates.has(targetId)) return [];
+      return frontSectors(world, world.ownStates, new Set([targetId]), goal, 'attack', 'Priprema napada');
     }
     case 'capture_cities':
       return cityAttackSectors(world, goal, world.cities.filter((city) => (params.cityIds ?? []).includes(city.id)), 'Zauzmi');

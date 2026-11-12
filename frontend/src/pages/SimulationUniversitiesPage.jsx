@@ -11,6 +11,7 @@ import { formatEur } from '../utils/cityEconomyUi';
 import { describeGraduateRate } from '../utils/educationUi';
 import { withParam } from '../utils/engineerFilters';
 import { buildSimulationCrumbs } from '../utils/simulationNavigation';
+import { resolveStateFilterIds } from '../utils/stateFilterUi';
 import { countByProfile, filterUniversities, readUniversityFilters } from '../utils/universityWorldFilters';
 
 function useSimulationUniversities(simulationId) {
@@ -51,13 +52,14 @@ function SimulationUniversitiesPage() {
   const filters = readUniversityFilters(searchParams);
   const setParam = (key, value) => setSearchParams((current) => withParam(current, key, value), { replace: true });
   const all = record?.universities ?? [];
+  const stateIds = useMemo(() => resolveStateFilterIds(record?.states, searchParams.get('state') ?? ''), [record, searchParams]);
   const universities = useMemo(
-    () => filterUniversities(all, { ...readUniversityFilters(searchParams), query }),
-    [all, searchParams, query]
+    () => filterUniversities(all, { ...readUniversityFilters(searchParams), stateIds, query }),
+    [all, searchParams, stateIds, query]
   );
   const profileCounts = useMemo(
-    () => countByProfile(all, { stateId: searchParams.get('state') ?? '', query }),
-    [all, searchParams, query]
+    () => countByProfile(all, { stateIds, query }),
+    [all, stateIds, query]
   );
 
   if (error) {

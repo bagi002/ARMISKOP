@@ -20,6 +20,7 @@ function normalizeArmyGroupRow(row) {
     type: row.group_type,
     name: row.name,
     isDefault: Boolean(Number(row.is_default ?? 0)),
+    branchKind: row.branch_kind ?? null,
     ...normalizeGroupStaffing(row),
     weaponStacks: [],
     childGroupIds: [],

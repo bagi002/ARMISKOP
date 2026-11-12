@@ -14,10 +14,17 @@ function pickNaming(payload) {
   return typeof payload.nameIsAuto === 'boolean' ? { nameIsAuto: payload.nameIsAuto } : {};
 }
 
+// Vid vojske (REQ-SW-470): '' znaci obicna grupa; bez polja se vid ne mijenja.
+function pickBranch(payload) {
+  if (payload.branchKind === undefined) return {};
+  return { branchKind: payload.branchKind || null };
+}
+
 function normalizeCreateGroupPayload(payload) {
   return {
     name: payload.name?.trim(),
     ...pickNaming(payload),
+    ...pickBranch(payload),
     type: payload.type,
     parentGroupId: payload.parentGroupId ? Number(payload.parentGroupId) : null,
     ...(payload.type === 'unit' ? pickStaffing(payload) : {})
@@ -28,6 +35,7 @@ function normalizeUpdateGroupPayload(payload) {
   return {
     name: payload.name?.trim(),
     ...pickNaming(payload),
+    ...pickBranch(payload),
     parentGroupId: payload.parentGroupId ? Number(payload.parentGroupId) : null,
     ...pickStaffing(payload)
   };

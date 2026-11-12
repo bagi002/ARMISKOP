@@ -1,4 +1,4 @@
-// Tekstovi kartice General (REQ-SW-401).
+// Tekstovi kartice General (REQ-SW-401, REQ-SW-474).
 const SECTOR_MODE_LABELS = Object.freeze({ defend: 'Odbrana', attack: 'Napad', support: 'Pomoc' });
 
 const GOAL_FIELDS = Object.freeze({
@@ -8,7 +8,8 @@ const GOAL_FIELDS = Object.freeze({
   capture_cities: ['cityIds'],
   help_ally: ['allyStateId', 'sharePercent'],
   strategic_reserve: [],
-  liberate: []
+  liberate: [],
+  prepare_attack: ['targetStateId']
 });
 
 const GOAL_DEFAULTS = Object.freeze({
@@ -39,6 +40,8 @@ function describeGoal(goal, choices) {
       return 'Rezerva pokriva najugrozenije gradove';
     case 'liberate':
       return 'Vraca gradove koje drzi neprijatelj';
+    case 'prepare_attack':
+      return `Okuplja snage na granici prema ${nameById(choices?.states, params.targetStateId)}`;
     default:
       return '';
   }

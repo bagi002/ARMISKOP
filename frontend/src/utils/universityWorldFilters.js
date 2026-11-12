@@ -1,3 +1,5 @@
+import { matchesStateFilter } from './stateFilterUi';
+
 const UNIVERSITY_SORT_COLUMNS = Object.freeze({
   name: { label: 'Univerzitet', compare: (left, right) => left.name.localeCompare(right.name, 'sr') },
   city: { label: 'Grad', compare: (left, right) => left.cityName.localeCompare(right.cityName, 'sr') },
@@ -27,18 +29,18 @@ function matchesQuery(university, query) {
   return [university.name, university.cityName, university.stateName].some((text) => String(text ?? '').toLowerCase().includes(needle));
 }
 
-function filterUniversities(universities, { stateId, profile, sort, query = '' }) {
+function filterUniversities(universities, { stateIds = null, profile, sort, query = '' }) {
   return universities
-    .filter((university) => !stateId || String(university.stateId) === stateId)
+    .filter((university) => matchesStateFilter(stateIds, university.stateId))
     .filter((university) => !profile || university.profile === profile)
     .filter((university) => matchesQuery(university, query))
     .sort((left, right) => UNIVERSITY_SORT_COLUMNS[sort].compare(left, right) || left.id - right.id);
 }
 
 // Broj univerziteta po profilu racuna se posle filtera drzave i pretrage, pre filtera profila.
-function countByProfile(universities, { stateId, query = '' }) {
+function countByProfile(universities, { stateIds = null, query = '' }) {
   const visible = universities
-    .filter((university) => !stateId || String(university.stateId) === stateId)
+    .filter((university) => matchesStateFilter(stateIds, university.stateId))
     .filter((university) => matchesQuery(university, query));
   const counts = Object.fromEntries(UNIVERSITY_PROFILE_KEYS.map((key) => [key, 0]));
   visible.forEach((university) => { counts[university.profile] = (counts[university.profile] ?? 0) + 1; });

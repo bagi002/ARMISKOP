@@ -56,6 +56,7 @@ function SimulationArmyDetailsView(props) {
     onGroupArmyTransfer: props.onOpenGroupArmyTransfer,
     onSetGroupFormation: props.onSetGroupFormation,
     onRefillGroup: props.onRefillGroup,
+    onUpgradeGroup: props.onUpgradeGroup,
     onSetGroupPersonnel: props.onSetGroupPersonnel
   };
   const stackActions = {

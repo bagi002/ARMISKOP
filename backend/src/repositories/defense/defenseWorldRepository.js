@@ -6,8 +6,12 @@ import { listMovementCities, loadMovementMap, resolveArmyBaseCell } from '../mov
 import { listAirBases } from '../airBases/airBaseRepository.js';
 import { loadBattleRules } from '../contactBattles/battleRulesRepository.js';
 import { listArmyGoals } from '../general/generalGoalRepository.js';
+import { cachedInPhase } from '../cache/phaseCache.js';
+import { loadLatestArmyPoints } from '../premier/premierWarRepository.js';
+import { loadWarPlan } from '../premier/warPlanRepository.js';
 
-// Stanje drzave za planere ministra odbrane (REQ-SW-404..408): mapa, ratovi, gradovi, baze i vojske sa ciljevima.
+// Stanje drzave za planere ministra odbrane (REQ-SW-404..408, REQ-SW-474, REQ-SW-475): mapa, ratovi, gradovi, baze,
+// vojni poeni, rat u pripremi i vojske sa ciljevima. Mapa, gradovi, imena i pravila se kesiraju u fazi (REQ-SW-476).
 async function loadAggressorTargets(simulationId, stateId) {
   const rows = await all(
     `SELECT DISTINCT other.state_id FROM simulation_war_participants own
@@ -44,18 +48,20 @@ async function loadDefenseWorld(simulationId, stateId) {
   const [state] = await all('SELECT id, name, COALESCE(is_un_entity, 0) AS is_un FROM simulation_states WHERE simulation_id = ? AND id = ?;', [simulationId, stateId]);
   if (!state || Number(state.is_un) === 1) return null;
   const movement = await loadMovementRelations(simulationId);
-  const context = await loadMovementMap(simulationId);
+  const context = await cachedInPhase(`movementMap:${simulationId}`, () => loadMovementMap(simulationId));
   const holderByCell = context?.holderByCell ?? new Map();
   const ownStates = new Set((movement.relations.ownStates[String(stateId)] ?? [Number(stateId)]).map(Number));
-  const cityRows = await listMovementCities(simulationId);
-  const stateRows = await all('SELECT id, name FROM simulation_states WHERE simulation_id = ?;', [simulationId]);
-  const rules = await loadBattleRules(simulationId);
+  const cityRows = await cachedInPhase(`movementCities:${simulationId}`, () => listMovementCities(simulationId));
+  const stateRows = await cachedInPhase(`stateNames:${simulationId}`, () => all('SELECT id, name FROM simulation_states WHERE simulation_id = ?;', [simulationId]));
+  const rules = await cachedInPhase(`battleRules:${simulationId}`, () => loadBattleRules(simulationId));
   return {
     simulationId, stateId: Number(stateId), stateName: state.name, hasMap: Boolean(context),
     stateNames: new Map(stateRows.map((row) => [Number(row.id), row.name])),
     grid: context?.grid ?? null, holderByCell, ownStates,
     enemies: new Set((movement.relations.enemies[String(stateId)] ?? []).map(Number)),
     aggressorAgainst: await loadAggressorTargets(simulationId, stateId),
+    armyPoints: await cachedInPhase(`armyPoints:${simulationId}`, () => loadLatestArmyPoints(simulationId)),
+    warPlan: await loadWarPlan(stateId),
     cities: context ? cityRows.map((city) => {
       const holder = holderByCell.get(Number(city.map_cell));
       return {

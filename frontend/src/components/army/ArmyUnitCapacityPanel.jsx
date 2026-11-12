@@ -1,5 +1,6 @@
 import { formatRoundedNumber } from '../../utils/displayNumber';
 import { formatPersonnel } from '../../utils/armyUnitStaffingUi';
+import ArmyHoldingShortage from './ArmyHoldingShortage';
 import ArmyUnitPersonnelEditor from './ArmyUnitPersonnelEditor';
 
 function resolveBarTone(row) {
@@ -8,8 +9,9 @@ function resolveBarTone(row) {
   return 'is-full';
 }
 
-// Ljudstvo i formacijska tablica izabranog cvora sa popunom iz Rezerve (REQ-SW-318, REQ-SW-323, REQ-SW-325, REQ-SW-345).
-function ArmyUnitCapacityPanel({ node, onRefillGroup, onSetPersonnel }) {
+// Ljudstvo i formacijska tablica izabranog cvora sa popunom iz Rezerve (REQ-SW-318, REQ-SW-323, REQ-SW-325, REQ-SW-345),
+// manjkom ispod holdinga (REQ-SW-477) i modernizacijom iz Rezerve (REQ-SW-478).
+function ArmyUnitCapacityPanel({ node, index, onRefillGroup, onUpgradeGroup, onSetPersonnel }) {
   if (!node || node.isArmyRoot || node.isReserve) return null;
 
   const rows = (node.capacity ?? []).filter((row) => row.maximum > 0 || row.current > 0);
@@ -26,18 +28,31 @@ function ArmyUnitCapacityPanel({ node, onRefillGroup, onSetPersonnel }) {
           </span>
           {node.type === 'unit' && node.autoRefill ? <span className="army-readiness-badge is-active">Auto-popuna</span> : null}
         </div>
-        {onRefillGroup ? (
-          <button
-            type="button"
-            className="button secondary"
-            disabled={!canRefill}
-            title={canRefill ? 'Prebaci najbolje naoruzanje iz Rezerve do formacijske tablice' : 'Nema nedostajuceg naoruzanja'}
-            onClick={() => onRefillGroup(node)}
-          >
-            Popuni iz Rezerve
-          </button>
-        ) : null}
+        <div className="army-capacity-actions">
+          {onRefillGroup ? (
+            <button
+              type="button"
+              className="button secondary"
+              disabled={!canRefill}
+              title={canRefill ? 'Prebaci najbolje naoruzanje iz Rezerve do formacijske tablice' : 'Nema nedostajuceg naoruzanja'}
+              onClick={() => onRefillGroup(node)}
+            >
+              Popuni iz Rezerve
+            </button>
+          ) : null}
+          {onUpgradeGroup ? (
+            <button
+              type="button"
+              className="button secondary"
+              title="Zamijeni slabije naoruzanje u jedinici (ili jedinicama ispod holdinga) jacim iz Rezerve, po poenu po komadu"
+              onClick={() => onUpgradeGroup(node)}
+            >
+              Modernizuj iz Rezerve
+            </button>
+          ) : null}
+        </div>
       </header>
+      {node.type === 'holding' && index ? <ArmyHoldingShortage index={index} holdingId={node.id} /> : null}
       {node.type === 'unit' && onSetPersonnel ? <ArmyUnitPersonnelEditor key={node.id} unit={node} onSave={onSetPersonnel} /> : null}
 
       {rows.length > 0 ? (

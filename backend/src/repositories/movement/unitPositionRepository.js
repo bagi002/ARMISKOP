@@ -9,7 +9,7 @@ import { findSimulationMap } from '../simulationMapRepository.js';
 async function listMovementGroupRows(simulationId) {
   return all(
     `SELECT g.id, g.army_id, g.parent_group_id, g.group_type, g.name, g.is_default, g.unit_type, g.personnel,
-       g.formation_status, g.formation_ready_turn, g.name_ordinal, g.map_cell, g.move_progress, g.map_order,
+       g.formation_status, g.formation_ready_turn, g.name_ordinal, g.map_cell, g.move_progress, g.map_order, g.branch_kind,
        a.state_id, a.base_city_id, a.name AS army_name
      FROM simulation_army_groups g INNER JOIN simulation_armies a ON a.id = g.army_id
      WHERE g.simulation_id = ? ORDER BY g.id ASC;`,

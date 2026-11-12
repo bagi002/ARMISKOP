@@ -1,4 +1,5 @@
 import { profileIcon, profileLabel } from '../../utils/educationUi';
+import { stateFilterLabel } from '../../utils/stateFilterUi';
 import { UNIVERSITY_PROFILE_KEYS, UNIVERSITY_SORT_COLUMNS } from '../../utils/universityWorldFilters';
 import EducationSkillChips, { EducationViewToggle } from './EducationSkillChips';
 
@@ -26,7 +27,7 @@ function UniversitiesFiltersBar({ filters, profileCounts, states, query, onQuery
         />
         <select value={filters.stateId} aria-label="Filter po drzavi" onChange={(event) => onChange('state', event.target.value)}>
           <option value="">Sve drzave</option>
-          {states.map((state) => <option key={state.id} value={String(state.id)}>{state.name}</option>)}
+          {states.map((state) => <option key={state.id} value={String(state.id)}>{stateFilterLabel(state)}</option>)}
         </select>
         <select value={filters.sort} aria-label="Sortiranje" onChange={(event) => onChange('sort', event.target.value === 'level' ? '' : event.target.value)}>
           {Object.entries(UNIVERSITY_SORT_COLUMNS).map(([key, column]) => <option key={key} value={key}>Sortiraj: {column.label}</option>)}

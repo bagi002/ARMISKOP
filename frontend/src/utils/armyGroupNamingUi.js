@@ -11,6 +11,7 @@ function toNamingNodes(groups) {
     unitType: group.unitType ?? null,
     personnel: Number(group.personnel ?? 0),
     isDefault: Boolean(group.isDefault),
+    branchKind: group.branchKind ?? null,
     ordinal: group.nameOrdinal ?? null
   }));
 }

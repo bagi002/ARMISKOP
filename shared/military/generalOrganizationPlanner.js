@@ -37,17 +37,22 @@ function planMerges(units, world) {
   return actions;
 }
 
-function planGroupings(units) {
+// Grupisu se jedinice na vrhu vojske ili direktno u vidu vojske; novi holding ostaje pod istim roditeljem.
+function planGroupings(units, branchIds) {
   const byType = new Map();
-  units.filter((group) => group.parentId === null).forEach((group) => {
-    if (!byType.has(group.unitType)) byType.set(group.unitType, []);
-    byType.get(group.unitType).push(group);
+  units.filter((group) => group.parentId === null || branchIds.has(group.parentId)).forEach((group) => {
+    const key = `${group.parentId ?? 'root'}:${group.unitType}`;
+    if (!byType.has(key)) byType.set(key, []);
+    byType.get(key).push(group);
   });
   const actions = [];
-  for (const [unitType, list] of byType) {
+  for (const list of byType.values()) {
     for (let index = 0; index + GROUP_SIZE <= list.length && actions.length < MAX_GROUPINGS; index += GROUP_SIZE) {
       const chunk = list.slice(index, index + GROUP_SIZE);
-      actions.push({ kind: 'group', unitType, unitIds: chunk.map((group) => group.id), reason: `Novi holding od ${chunk.map((group) => group.name).join(', ')}` });
+      actions.push({
+        kind: 'group', unitType: chunk[0].unitType, parentGroupId: chunk[0].parentId, unitIds: chunk.map((group) => group.id),
+        reason: `Novi holding od ${chunk.map((group) => group.name).join(', ')}`
+      });
     }
   }
   return actions;
@@ -65,7 +70,8 @@ function planReorganize(army, world, params) {
   const rest = units.filter((group) => !touched.has(group.id));
   const splits = params.split ? planSplits(rest) : [];
   splits.forEach((action) => touched.add(action.groupId));
-  const groupings = params.group ? planGroupings(rest.filter((group) => !touched.has(group.id))) : [];
+  const branchIds = new Set(army.groups.filter((group) => group.branchKind).map((group) => group.id));
+  const groupings = params.group ? planGroupings(rest.filter((group) => !touched.has(group.id)), branchIds) : [];
   return [...merges, ...splits, ...groupings];
 }
 

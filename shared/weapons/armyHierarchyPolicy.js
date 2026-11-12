@@ -1,11 +1,12 @@
 import { resolveHoldingUnitType } from './unitFormationPolicy.js';
 
 // Stablo vojske za sablon naziva (REQ-SW-326, REQ-SW-328). Cvor: { id, parentId, type, unitType,
-// personnel, isDefault, ordinal }. Grupa "Rezerva" (isDefault) je izuzeta iz nivoa i brojanja.
+// personnel, isDefault, branchKind, ordinal }. Grupa "Rezerva" (isDefault) i vidovi vojske (branchKind,
+// REQ-SW-470) su izuzeti iz nivoa i brojanja; djeca vida su na vrhu stabla.
 const MAX_ARMY_DEPTH = 4;
 
 function buildHierarchy(nodes) {
-  const named = nodes.filter((node) => !node.isDefault);
+  const named = nodes.filter((node) => !node.isDefault && !node.branchKind);
   const byId = new Map(named.map((node) => [String(node.id), node]));
   const children = new Map();
   const roots = [];

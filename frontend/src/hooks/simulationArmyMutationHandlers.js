@@ -4,7 +4,8 @@ import {
   deleteSimulationArmyGroup,
   refillSimulationArmyGroup,
   setSimulationArmyGroupFormation,
-  updateSimulationArmyGroup
+  updateSimulationArmyGroup,
+  upgradeSimulationArmyGroupFromReserve
 } from '../api/armyStructureApi';
 import { fetchSimulationArmyById } from '../api/simulationsApi';
 import { validateArmyGroupDraft } from '../utils/simulationArmyDetailsUi';
@@ -90,6 +91,12 @@ function resolveArmyMutationHandlers(context) {
       useModalError: false
     });
 
+  const upgradeGroup = async (groupId) =>
+    runArmyMutation(() => upgradeSimulationArmyGroupFromReserve(simulationId, armyId, groupId), {
+      closeModals: false,
+      useModalError: false
+    });
+
   // Kupovina ide preko ugovora (REQ-SW-161); posle potpisa se osvezavaju vojska (isporuka sa stanja) i budzet.
   const submitWeaponStack = async () => {
     await runArmyMutation(() => fetchSimulationArmyById(simulationId, armyId), { refreshSimulation: true });
@@ -102,6 +109,7 @@ function resolveArmyMutationHandlers(context) {
     deleteGroup,
     moveGroup,
     refillGroup,
+    upgradeGroup,
     setGroupFormation,
     setGroupPersonnel,
     submitArmyWeaponTransfer,

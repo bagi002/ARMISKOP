@@ -6,6 +6,7 @@ import SimulationSidebar from '../components/SimulationSidebar';
 import SimulationCitiesTable from '../components/SimulationCitiesTable';
 import { formatPercent, formatPopulation, statePath } from '../utils/cityEconomyUi';
 import { buildSimulationCrumbs } from '../utils/simulationNavigation';
+import { matchesStateFilter, resolveStateFilterIds, stateFilterLabel } from '../utils/stateFilterUi';
 
 function matchesQuery(city, query) {
   return !query
@@ -33,8 +34,9 @@ function SimulationCitiesPage() {
 
   const cities = useMemo(() => {
     const normalizedQuery = query.trim().toLocaleLowerCase('sr');
+    const stateIds = resolveStateFilterIds(record?.states, stateFilter);
     return (record?.cities ?? []).filter((city) => (
-      (!stateFilter || String(city.stateId) === stateFilter) && matchesQuery(city, normalizedQuery)
+      matchesStateFilter(stateIds, city.stateId) && matchesQuery(city, normalizedQuery)
     ));
   }, [record, query, stateFilter]);
 
@@ -87,7 +89,7 @@ function SimulationCitiesPage() {
                   onChange={(event) => setSearchParams(event.target.value ? { state: event.target.value } : {})}
                 >
                   <option value="">Sve drzave</option>
-                  {record.states.map((state) => <option key={state.id} value={state.id}>{state.name}</option>)}
+                  {record.states.map((state) => <option key={state.id} value={state.id}>{stateFilterLabel(state)}</option>)}
                 </select>
                 {selectedState ? (
                   <Link to={statePath(simulationId, selectedState.id)} className="button ghost">Stranica drzave</Link>

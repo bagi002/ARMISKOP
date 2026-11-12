@@ -8,13 +8,27 @@ const GROUP_COLUMNS = [
   ['auto_refill', 'INTEGER NOT NULL DEFAULT 0'],
   // Sablon naziva (REQ-SW-327, REQ-SW-329): postojece grupe pri uvodjenju kolone ostaju rucne.
   ['name_is_auto', 'INTEGER NOT NULL DEFAULT 0'],
-  ['name_ordinal', 'INTEGER']
+  ['name_ordinal', 'INTEGER'],
+  // Vid vojske (REQ-SW-470): ground | air | navy, NULL = obicna grupa.
+  ['branch_kind', 'TEXT']
 ];
+
+// Postojeci holdinzi na vrhu vojske sa nazivom vida postaju vidovi pri uvodjenju kolone.
+async function markExistingBranches(run) {
+  await run(`UPDATE simulation_army_groups SET branch_kind = 'ground', name_is_auto = 0
+    WHERE group_type = 'holding' AND parent_group_id IS NULL AND is_default = 0 AND UPPER(TRIM(name)) IN ('KOV', 'KOPNENA VOJSKA');`);
+  await run(`UPDATE simulation_army_groups SET branch_kind = 'air', name_is_auto = 0
+    WHERE group_type = 'holding' AND parent_group_id IS NULL AND is_default = 0
+      AND UPPER(REPLACE(name, ' ', '')) IN ('RVIPVO', 'RV', 'PVO', 'RATNOVAZDUHOPLOVSTVOIPVO');`);
+  await run(`UPDATE simulation_army_groups SET branch_kind = 'navy', name_is_auto = 0
+    WHERE group_type = 'holding' AND parent_group_id IS NULL AND is_default = 0 AND UPPER(TRIM(name)) IN ('RM', 'RATNA MORNARICA');`);
+}
 
 async function ensureArmyGroupFormationColumns(run, groupColumns) {
   for (const [columnName, columnType] of GROUP_COLUMNS) {
     if (!groupColumns.some((column) => column.name === columnName)) {
       await run(`ALTER TABLE simulation_army_groups ADD COLUMN ${columnName} ${columnType};`);
+      if (columnName === 'branch_kind') await markExistingBranches(run);
     }
   }
 }

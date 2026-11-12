@@ -22,7 +22,7 @@ function SimulationChroniclePage() {
 
   useEffect(() => {
     fetchSimulationById(simulationId)
-      .then((simulation) => setStates((simulation.states ?? []).filter((state) => !state.isUnEntity && !state.isConfederation)))
+      .then((simulation) => setStates((simulation.states ?? []).filter((state) => !state.isUnEntity)))
       .catch(() => setStates([]));
     fetchChronicleArchive(simulationId)
       .then((record) => setYears([...new Set(record.editions.map((entry) => entry.year))]))

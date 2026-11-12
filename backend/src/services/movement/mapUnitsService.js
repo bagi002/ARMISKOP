@@ -58,7 +58,8 @@ async function buildVisibleMapUnits(simulationId, _viewer = null) {
   const symbolById = resolveGroupSymbolFields(rows);
   const countsByGroup = await listGroupCategoryCounts(simulationId);
   const engagedByGroup = await listEngagedBattles(simulationId);
-  const visible = rows.filter((row) => Number(row.is_default) !== 1 && resolveGroupZone(zones, row.id).zone !== ARMY_ZONE.RESERVE);
+  // Vid vojske (KoV, RV i PVO) nije formacija na mapi (REQ-SW-470); njegova djeca su na vrhu.
+  const visible = rows.filter((row) => Number(row.is_default) !== 1 && !row.branch_kind && resolveGroupZone(zones, row.id).zone !== ARMY_ZONE.RESERVE);
   const visibleIds = new Set(visible.map((row) => Number(row.id)));
   const speedOf = resolveSpeeds(visible.filter((row) => row.group_type === 'unit'));
   const staffing = new Map(visible.filter((row) => row.group_type === 'unit').map((row) => [Number(row.id), unitStaffing(row, countsByGroup.get(Number(row.id)) ?? {})]));

@@ -23,7 +23,8 @@ import {
   deleteArmyGroup,
   refillArmyGroup,
   setArmyGroupFormation,
-  updateArmyGroup
+  updateArmyGroup,
+  upgradeArmyGroup
 } from '../controllers/simulationArmyGroupController.js';
 import {
   transferArmyGroupToArmy,
@@ -138,6 +139,7 @@ simulationRoutes.patch('/:simulationId/armies/:armyId/groups/:groupId', updateAr
 simulationRoutes.post('/:simulationId/armies/:armyId/groups/:groupId/convert', convertArmyGroupType);
 simulationRoutes.post('/:simulationId/armies/:armyId/groups/:groupId/formation', setArmyGroupFormation);
 simulationRoutes.post('/:simulationId/armies/:armyId/groups/:groupId/refill', refillArmyGroup);
+simulationRoutes.post('/:simulationId/armies/:armyId/groups/:groupId/upgrade-from-reserve', upgradeArmyGroup);
 simulationRoutes.post('/:simulationId/armies/:armyId/groups/:groupId/order', postGroupOrder);
 simulationRoutes.delete('/:simulationId/armies/:armyId/groups/:groupId/order', deleteGroupOrder);
 simulationRoutes.patch('/:simulationId/armies/:armyId/base-city', patchArmyBaseCity);

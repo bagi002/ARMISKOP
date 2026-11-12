@@ -117,7 +117,7 @@ async function loadGeneralWorld(simulationId, armyId) {
     armyUnits: units.filter((unit) => unit.armyId === Number(armyId)),
     armyGroups: rows.filter((row) => Number(row.army_id) === Number(armyId)).map((row) => ({
       id: Number(row.id), parentId: row.parent_group_id === null ? null : Number(row.parent_group_id), type: row.group_type,
-      isDefault: Number(row.is_default) === 1, unitType: row.unit_type, name: row.name
+      isDefault: Number(row.is_default) === 1, isBranch: Boolean(row.branch_kind), unitType: row.unit_type, name: row.name
     })),
     battles: await loadArmyBattles(Number(armyId), engagements, rules),
     goals: await listArmyGoals(armyId),

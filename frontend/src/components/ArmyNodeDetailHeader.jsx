@@ -15,6 +15,10 @@ function resolveNodeTypeLabel(node) {
     return 'Cela vojska';
   }
 
+  if (node.branchKind) {
+    return 'Vid vojske (nije na mapi)';
+  }
+
   return node.type === 'holding' ? 'Holding grupa' : 'Jedinica';
 }
 
@@ -28,6 +32,7 @@ function ArmyNodeDetailHeader({
   onGroupArmyTransfer,
   onSetGroupFormation,
   onRefillGroup,
+  onUpgradeGroup,
   onSetGroupPersonnel
 }) {
   const { breadcrumb, childGroups, selectNode, selectedNode } = commandCenter;
@@ -146,7 +151,13 @@ function ArmyNodeDetailHeader({
       </dl>
 
       <ArmyNodeCategoryPoints node={selectedNode} />
-      <ArmyUnitCapacityPanel node={selectedNode} onRefillGroup={onRefillGroup} onSetPersonnel={onSetGroupPersonnel} />
+      <ArmyUnitCapacityPanel
+        node={selectedNode}
+        index={commandCenter.index}
+        onRefillGroup={onRefillGroup}
+        onUpgradeGroup={onUpgradeGroup}
+        onSetPersonnel={onSetGroupPersonnel}
+      />
     </header>
   );
 }

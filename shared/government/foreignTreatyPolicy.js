@@ -35,7 +35,6 @@ function pickTreatyProposal(candidates, params) {
 // demand: { type, amount?, isCapital?, cellCount? }; budget = ukupan budzet drzave koja odgovara.
 function decideUltimatum({ demand, senderPoints, ourPoints, budget }, params) {
   if (senderPoints <= 0) return { accept: false, reason: 'posiljalac nema vojsku' };
-  if (senderPoints <= 0) return { accept: false, reason: 'posiljalac nema vojsku' };
   const ratio = ourPoints > 0 ? (senderPoints / ourPoints) * 100 : Infinity;
   const ratioText = Number.isFinite(ratio) ? `ima ${Math.round(ratio)}% nasih poena` : 'ima vojsku, a mi nemamo';
   if (ratio < params.yieldStrengthPercent) return { accept: false, reason: `posiljalac ${ratioText}` };

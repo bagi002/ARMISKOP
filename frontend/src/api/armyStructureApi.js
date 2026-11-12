@@ -82,6 +82,15 @@ export async function refillSimulationArmyGroup(simulationId, armyId, groupId) {
   return parseApiResponse(response, 'Doslo je do greske prilikom popune iz Rezerve.');
 }
 
+// Zamjena slabijeg naoruzanja jacim iz Rezerve, po poenu po komadu (REQ-SW-478).
+export async function upgradeSimulationArmyGroupFromReserve(simulationId, armyId, groupId) {
+  const response = await fetch(`${API_BASE_URL}/simulations/${simulationId}/armies/${armyId}/groups/${groupId}/upgrade-from-reserve`, {
+    method: 'POST'
+  });
+
+  return parseApiResponse(response, 'Doslo je do greske prilikom modernizacije iz Rezerve.');
+}
+
 export async function deleteSimulationArmyGroup(simulationId, armyId, groupId) {
   const response = await fetch(`${API_BASE_URL}/simulations/${simulationId}/armies/${armyId}/groups/${groupId}`, {
     method: 'DELETE'

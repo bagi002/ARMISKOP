@@ -7600,6 +7600,7 @@ class MandateChangeRepository375 <<repository>> {
 class PendingDecisionRepository378 <<repository>> {
   +insertPendingDecision / findPendingDecision / listStatePendingDecisions
   +resolvePendingDecision / expirePendingDecisions(simulationId, turn)
+  +listDecisionsByKindSince(simulationId, kind, fromTurn)
 }
 class MandateWriteService375 <<service>> {
   +writeMandateOption({..., actor}) / writePremierMayTune({..., actor})
@@ -7694,7 +7695,7 @@ class GeneralOptions389 <<shared>> {
   +defaultGeneralParams(key) / normalizeGeneralParams(key, raw)
 }
 class GeneralGoals390 <<shared>> {
-  +GOAL_KINDS / DEFAULT_GOAL
+  +GOAL_KINDS (+ prepare_attack) / DEFAULT_GOAL
   +normalizeGoalParams(kind, raw) : {params} | {error}
   +resolveEffectiveGoals(goals) / isAttackGoal(kind)
 }
@@ -7790,7 +7791,7 @@ class DefenseArmyPlanner406 <<shared>> {
   +planEnableGenerals(world, params) / resolveFrontEnemies / armyCoversEnemy
 }
 class DefenseGoalPlanner407 <<shared>> {
-  +planArmyGoals(world, params) / isManaged(army)
+  +planArmyGoals(world, params) / isManaged(army) / resolveForceRatio(world)
 }
 class DefenseAirBasePlanner408 <<shared>> {
   +planAirBases(world, params)
@@ -7852,13 +7853,13 @@ class PremierTuningPolicy416 <<shared>> {
   +PROFILE_TUNING / planMinisterTuning({posts, profile}, params)
 }
 class WarTensionPolicy418 <<shared>> {
-  +computeWarTension(input) : {value, parts} / resolveWarChance / rollWarDecision / pickWarTarget
+  +computeWarTension(input) : {value, parts} (+ kazna slabosti, saveznici mete) / resolveWarChance / rollWarDecision / pickWarTarget
 }
 class PeacePolicy420 <<shared>> {
   +assessWar / isGainingTerritory / decideCeasefireOffer / ceasefireMonths
 }
 class PremierSchema410 <<schema>> {
-  +ensurePremierSchema : simulation_states.strategy_*, budget_override_until; simulation_budget_cycles
+  +ensurePremierSchema : simulation_states.strategy_*, budget_override_until, war_plan_target_id, war_plan_ready_turn; simulation_budget_cycles
 }
 class BudgetCycleRepository412 <<repository>> {
   +insertBudgetCycle / listBudgetCycles / loadBudgetCycleState / hasAppliedBudgetCycle
@@ -7889,8 +7890,7 @@ class PremierWarService419 <<service>> {
   +planPremierWar / executePremierWar : createPendingDecision(declare_war)
 }
 class PremierPeaceService420 <<service>> {
-  +planPremierPeace / executePremierPeace : createPendingDecision(peace_offer, drzava protivnika)
-  +answerPeaceOffers(simulationId)
+  +planPremierPeace / executePremierPeace : createPendingDecision(peace_offer: loss | victory | stalemate)
 }
 class PremierPlanService417 <<service>> {
   +PREMIER_HANDLERS / loadPremierOptions / planPremierOption / buildPremierPreview
@@ -7911,7 +7911,7 @@ class GovernmentBudgetCard417 <<frontend>>
 MandateRegistry373 ..> PremierOptions410 : opcije premier.*
 PremierOptions410 ..> OptionParamSpecs403
 PremierTurnService410 ..> PremierPlanService417
-PremierTurnService410 ..> PremierPeaceService420 : answerPeaceOffers (druga faza)
+PremierTurnService410 ..> PremierPeaceAnswerService421 : answerPeaceOffers (druga faza)
 PremierTurnService410 ..> MandateReportRepository377
 PremierPlanService417 ..> PremierWorldService410
 PremierPlanService417 ..> PremierBudgetService414
@@ -8326,4 +8326,129 @@ class GeneralWorld469 <<model>> {
 }
 GeneralMoveFightPlanner469 --> GeneralPeacePlanner469
 GeneralPeacePlanner469 ..> GeneralWorld469
+
+' REQ-SW-470/471: Vidovi vojske (KoV, RV i PVO, RM)
+class ArmyBranchPolicy470 <<shared>> {
+  +ARMY_BRANCHES
+  +REQUIRED_BRANCHES = [ground, air]
+  +normalizeBranchKind(value)
+  +resolveBranchLabel(kind)
+  +resolveUnitBranch(unitType)
+  +resolveGroupBranch(hierarchy, node)
+}
+class ArmyBranchRules470 <<model>> {
+  +parseBranchKindPayload(value)
+  +ensureBranchPlacement(branchKind, groupType, parentGroupId)
+  +resolveBranchName(branchKind, name)
+  +ensureNotBranchConversion(groupRow)
+}
+class ArmyHierarchyPolicy470 <<shared>> {
+  +buildHierarchy(nodes) : bez isDefault i branchKind
+}
+class GeneralBranchPlanner471 <<shared>> {
+  +planBranches(army) : branch_create | branch_assign
+}
+class GeneralBranchExecutor471 <<service>> {
+  +enforceArmyBranches(simulationId, armyId) : report | null
+}
+class ArmyBranchField470 <<component>> {
+  +value
+  +onChange(kind)
+}
+ArmyBranchRules470 ..> ArmyBranchPolicy470
+GeneralBranchPlanner471 ..> ArmyBranchPolicy470
+GeneralBranchPlanner471 ..> ArmyHierarchyPolicy470
+GeneralBranchExecutor471 --> GeneralBranchPlanner471
+ArmyBranchField470 ..> ArmyBranchPolicy470
+
+' REQ-SW-472..476: AI drzava - kraj rata, priprema rata, kontranapad i kes faze
+class WarEndPolicy472 <<shared>> {
+  +assessStalemate({history, warStartTurn, turnNumber}, params) : {stalled, reason}
+  +assessVictory({opponent, weHold, weLost}, params) : {victory, reason}
+  +buildStalemateTerms(params) / buildVictoryTerms(params)
+  +pickPeaceTarget(opponents, kind) / isOfferCoolingDown(offers, {warId, fromStateId, turnNumber})
+}
+class PremierPeaceShared420 <<service>> {
+  +sideOf / assessStateWar / countOccupation / loadOfferTerms / loadPeaceMap
+}
+class PremierPeaceAnswerService421 <<service>> {
+  +answerPeaceOffers(simulationId) : Map(stateId -> [tekst])
+  -decideOffer : settled par drzava, vlastita ponuda pobjednika
+}
+class WarPlanRepository474 <<repository>> {
+  +loadWarPlan(stateId) : {targetId, readyTurn} | null
+  +saveWarPlan(stateId, plan) / clearWarPlan(stateId)
+}
+class PhaseCache476 <<repository>> {
+  +withPhaseCache(task)
+  +cachedInPhase(key, loader)
+  +invalidatePhaseCache()
+}
+PremierPeaceService420 ..> WarEndPolicy472
+PremierPeaceService420 ..> PremierPeaceShared420
+PremierPeaceService420 ..> PendingDecisionRepository378 : listDecisionsByKindSince (pauza ponuda)
+PremierPeaceAnswerService421 ..> PremierPeaceShared420
+PremierPeaceAnswerService421 ..> PeacePolicy420
+PremierPeaceAnswerService421 ..> PeaceTermsPolicy438
+PremierPeaceAnswerService421 ..> PendingDecisionService378 : answerPendingDecision
+PremierPeaceShared420 ..> PremierWarRepository418
+PremierPeaceShared420 ..> PhaseCache476
+PremierWarService419 ..> WarPlanRepository474 : prepare | cancel | declare (clear)
+DefenseWorldRepository404 ..> WarPlanRepository474 : world.warPlan
+DefenseWorldRepository404 ..> PremierWarRepository418 : world.armyPoints
+DefenseWorldRepository404 ..> PhaseCache476 : mapa, gradovi, imena, pravila, poeni
+DefenseGoalPlanner407 ..> GeneralGoals390 : prepare_attack, attack_state (kontranapad)
+GeneralSectorPlanner392 ..> GeneralGoals390 : prepare_attack -> sektori napada bez mete
+PremierJoinWarService444 ..> PremierWarRepository418 : loadLatestArmyPoints (snaga strana)
+WarTensionService418 ..> PhaseCache476 : jedinice, nacionalnosti, poeni
+PremierWorldService410 ..> PhaseCache476 : susjedstvo
+PremierTurnService410 ..> PhaseCache476 : withPhaseCache
+CabinetRunner424 ..> PhaseCache476 : withPhaseCache
+
+' REQ-SW-477/478: Manjak ispod holdinga i modernizacija iz Rezerve
+class ArmyUnitShortageUi477 <<frontend util>> {
+  +buildUnitShortage(army, incoming)
+  +buildHoldingShortage(index, holdingId) : [{label, missing, unitCount, inReserve}]
+}
+class ArmyHoldingShortage477 <<component>> {
+  +index
+  +holdingId
+}
+class ArmyUnitCapacityPanel478 <<component>> {
+  +onRefillGroup(node)
+  +onUpgradeGroup(node)
+}
+class SimulationArmyReserveUpgradeRepository478 <<repository>> {
+  +upgradeGroupFromReserve(simulationId, armyId, groupId) : swappedCount
+  +upgradeSimulationArmyGroupFromReserve(simulationId, armyId, groupId) : army
+  -swapStacks(weakest, best, quantity)
+}
+ArmyHoldingShortage477 ..> ArmyUnitShortageUi477
+ArmyUnitCapacityPanel478 --> ArmyHoldingShortage477
+ArmyUnitCapacityPanel478 ..> SimulationArmyReserveUpgradeRepository478 : upgrade-from-reserve
+
+' REQ-SW-479: Konfederacija u filterima lista po drzavi
+class SimulationConfederationFilterRepository479 <<repository>> {
+  +listConfederationsWithMembers(simulationId)
+  +withConfederationFilterStates(simulationId, states)
+}
+class StateFilterUi479 <<frontend util>> {
+  +resolveStateFilterIds(states, stateId) : Set | null
+  +matchesStateFilter(stateIds, ...ids)
+  +stateFilterLabel(state)
+}
+StateFilterUi479 ..> SimulationConfederationFilterRepository479 : memberIds
+
+' REQ-SW-480: Raspored kupljenog naoruzanja po slobodnom mjestu
+class ArmyHoldingDistributionUi480 <<frontend util>> {
+  +resolveUnitCategoryRoom(group, category)
+  +createCapacityDistributionPlan(quantity, unitGroups, category) : {plan, overflow}
+}
+class UseHoldingDistributionDraft480 <<hook>> {
+  +capacityDefault
+  +isAutomatic
+  +overflowQuantity
+  +payloadDistribution : null | lista
+}
+UseHoldingDistributionDraft480 ..> ArmyHoldingDistributionUi480
 @enduml

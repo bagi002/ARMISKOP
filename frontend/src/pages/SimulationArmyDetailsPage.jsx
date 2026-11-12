@@ -38,6 +38,7 @@ function SimulationArmyDetailsPage() {
     setGroupFormation,
     setGroupPersonnel,
     refillGroup,
+    upgradeGroup,
     setRetireStack,
     setTransferStack,
     simulation,
@@ -139,6 +140,7 @@ function SimulationArmyDetailsPage() {
         await setGroupFormation(group.id, action);
       }}
       onRefillGroup={(group) => refillGroup(group.id)}
+      onUpgradeGroup={(group) => upgradeGroup(group.id)}
       onSetGroupPersonnel={setGroupPersonnel}
       onOpenConvertGroup={(group) => {
         setModalError('');

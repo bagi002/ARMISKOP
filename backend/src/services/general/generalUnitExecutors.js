@@ -56,8 +56,8 @@ async function newestGroupId(armyId, groupType) {
   return Number(row?.id) || null;
 }
 
-async function groupIntoHolding(simulationId, armyId, unitIds) {
-  await createSimulationArmyGroup(simulationId, armyId, { type: 'holding', parentGroupId: null, nameIsAuto: true });
+async function groupIntoHolding(simulationId, armyId, unitIds, parentGroupId = null) {
+  await createSimulationArmyGroup(simulationId, armyId, { type: 'holding', parentGroupId, nameIsAuto: true });
   const holdingId = await newestGroupId(armyId, 'holding');
   try {
     for (const unitId of unitIds) await updateSimulationArmyGroup(simulationId, armyId, unitId, { parentGroupId: holdingId });
@@ -77,7 +77,7 @@ async function executeReorganize({ simulationId, armyId, context, plan, report }
       const group = groupById.get(action.groupId);
       await attempt(report, action.reason, () => convertSimulationArmyGroupType(simulationId, armyId, action.groupId, splitPayload(group, context.army.stacks)));
     } else if (action.kind === 'group') {
-      await attempt(report, action.reason, () => groupIntoHolding(simulationId, armyId, action.unitIds));
+      await attempt(report, action.reason, () => groupIntoHolding(simulationId, armyId, action.unitIds, action.parentGroupId ?? null));
     }
   }
 }

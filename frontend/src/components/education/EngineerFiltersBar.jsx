@@ -1,5 +1,6 @@
 import { SORT_OPTIONS, STATUS_FILTERS } from '../../utils/engineerFilters';
 import { skillMeta } from '../../utils/educationUi';
+import { stateFilterLabel } from '../../utils/stateFilterUi';
 import EducationSkillChips, { EducationViewToggle } from './EducationSkillChips';
 import EngineerPerkSelect from '../government/EngineerPerkSelect';
 
@@ -28,7 +29,7 @@ function EngineerFiltersBar({ filters, skills, bySkill, states, perks = [], quer
         />
         <select value={filters.stateId} aria-label="Filter po drzavi" onChange={(event) => onChange('state', event.target.value)}>
           <option value="">Sve drzave</option>
-          {states.map((state) => <option key={state.id} value={state.id}>{state.name}</option>)}
+          {states.map((state) => <option key={state.id} value={state.id}>{stateFilterLabel(state)}</option>)}
         </select>
         <EngineerPerkSelect perks={perks} value={filters.perk} onChange={(perk) => onChange('perk', perk)} />
         <select value={filters.status} aria-label="Status" onChange={(event) => onChange('status', event.target.value)}>

@@ -8,6 +8,7 @@ export { hasSectorDeficit, planMoveFight } from './generalMoveFightPlanner.js';
 export { planRecruit, planRefill } from './generalLogisticsPlanner.js';
 export { planRetire } from './generalRetirePlanner.js';
 export { planReorganize, planReserveMoves } from './generalOrganizationPlanner.js';
+export { planBranches } from './generalBranchPlanner.js';
 export { planBuy, planModernize, resolveFormationGaps, resolveFormationNeeds } from './generalProcurementPlanner.js';
 export { buildBudgetRequest } from './generalBudgetRequest.js';
 export { CELLS_PER_BASE_UNIT, resolveForceRifles, resolveForceTarget } from './generalForceTarget.js';
@@ -19,6 +20,6 @@ export {
 } from './defenseOptions.js';
 export { armyWeight, planArmyBudgets } from './defenseBudgetPlanner.js';
 export { armyCoversEnemy, planCreateArmy, planEnableGenerals, resolveFrontEnemies, resolveNewArmyName } from './defenseArmyPlanner.js';
-export { isManaged, planArmyGoals } from './defenseGoalPlanner.js';
+export { isManaged, planArmyGoals, resolveForceRatio } from './defenseGoalPlanner.js';
 export { planAirBases } from './defenseAirBasePlanner.js';
 export { planArmyBalance } from './defenseArmyBalancePlanner.js';

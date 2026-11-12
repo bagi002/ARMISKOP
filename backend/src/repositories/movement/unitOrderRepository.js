@@ -96,6 +96,7 @@ async function issueGroupOrder(simulationId, armyId, groupId, payload = {}, { is
   const context = await loadMovementMap(simulationId);
   if (!context) throw orderError('Simulacija nema mapu.');
   const { rows, group, units } = await loadOrderGroup(simulationId, armyId, groupId);
+  if (group.branch_kind) throw orderError('Vid vojske nije formacija na mapi; naredjenje se daje njegovim jedinicama.');
   const airborne = type === 'join_battle' ? units.filter((row) => isBaseBound(row.unit_type)) : [];
   if (airborne.length) await withOrderTransaction(() => joinAirUnitsToBattle({
     simulationId, context, battleId: payload.targetBattleId, rows: airborne, membersOf: movement.membersOf

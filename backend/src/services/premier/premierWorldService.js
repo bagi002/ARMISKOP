@@ -1,6 +1,7 @@
 import { all } from '../../config/database.js';
 import { collectOwnerNeighbors } from '../../../../shared/map/index.js';
 import { createMapDomain } from '../../models/simulationMapModel.js';
+import { cachedInPhase } from '../../repositories/cache/phaseCache.js';
 import { loadDefenseWorld } from '../../repositories/defense/defenseWorldRepository.js';
 import { listRelationRows } from '../../repositories/diplomacy/relationRepository.js';
 import { listActiveTreaties } from '../../repositories/diplomacy/treatyRepository.js';
@@ -14,9 +15,12 @@ import { loadStateDebts } from '../stateFinance/stateDebtsLoader.js';
 // savezi, UN mjere, obaveze i nosilac funkcije premijera.
 const RESTRICTING_MEASURES = Object.freeze(['arms_trade_embargo', 'financial_sanctions', 'war_neutrality']);
 
-async function loadNeighbors(simulationId) {
-  const map = await findSimulationMap(simulationId);
-  return map ? collectOwnerNeighbors(createMapDomain(map), map.holders) : new Map();
+// Susjedstvo se racuna iz cijele mape, pa ga opcije i drzave jedne faze dijele (REQ-SW-476).
+function loadNeighbors(simulationId) {
+  return cachedInPhase(`neighbors:${simulationId}`, async () => {
+    const map = await findSimulationMap(simulationId);
+    return map ? collectOwnerNeighbors(createMapDomain(map), map.holders) : new Map();
+  });
 }
 
 function relationLookup(rows) {

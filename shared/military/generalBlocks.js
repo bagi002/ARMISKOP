@@ -28,13 +28,13 @@ function toBlock(id, units, kind) {
 }
 
 // Blok: holding cije su sva djeca slobodne kopnene jedinice (drze se zajedno), inace pojedinacna jedinica.
-// Avijacija je posebno (kind 'air').
+// Avijacija je posebno (kind 'air'). Vid vojske (KoV, RV i PVO) nikada nije blok (REQ-SW-470).
 function resolveFreeBlocks(world) {
   const unitById = new Map(world.armyUnits.map((unit) => [unit.id, unit]));
   const childrenOf = buildChildren(world.armyGroups);
   const used = new Set();
   const blocks = [];
-  world.armyGroups.filter((group) => group.type === 'holding' && !group.isDefault).forEach((holding) => {
+  world.armyGroups.filter((group) => group.type === 'holding' && !group.isDefault && !group.isBranch).forEach((holding) => {
     const children = childrenOf.get(holding.id) ?? [];
     const units = children.map((child) => unitById.get(child.id)).filter(Boolean);
     if (!units.length || units.length !== children.length) return;

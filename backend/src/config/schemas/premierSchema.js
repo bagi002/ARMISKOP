@@ -1,9 +1,11 @@
-// Premijer (REQ-SW-411, REQ-SW-412): profil drzave na drzavi i budzetski ciklusi vlade.
+// Premijer (REQ-SW-411, REQ-SW-412, REQ-SW-474): profil drzave, plan rata u pripremi i budzetski ciklusi vlade.
 const STATE_COLUMNS = Object.freeze([
   ['strategy_profile', "TEXT NOT NULL DEFAULT 'balanced'"],
   ['strategy_profile_gm', "TEXT NOT NULL DEFAULT 'balanced'"],
   ['strategy_calm_since', 'INTEGER'],
-  ['budget_override_until', 'INTEGER']
+  ['budget_override_until', 'INTEGER'],
+  ['war_plan_target_id', 'INTEGER'],
+  ['war_plan_ready_turn', 'INTEGER']
 ]);
 
 async function ensurePremierSchema(run, all) {

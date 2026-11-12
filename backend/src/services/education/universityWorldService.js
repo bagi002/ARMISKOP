@@ -7,6 +7,7 @@ import {
 import { all } from '../../config/database.js';
 import { isCityOccupied } from '../../models/simulationCityOccupationModel.js';
 import { listSimulationCities, findSimulationTurnNumber } from '../../repositories/simulationCityRepository.js';
+import { withConfederationFilterStates } from '../../repositories/simulationConfederationFilterRepository.js';
 import { listStateLabels } from '../../repositories/simulationEducationStatsRepository.js';
 import { findSimulationMap } from '../../repositories/simulationMapRepository.js';
 import { listSimulationUniversities } from '../../repositories/simulationUniversityRepository.js';
@@ -69,7 +70,7 @@ async function getSimulationUniversitiesRecord(simulationIdValue) {
     simulation,
     turnNumber: await findSimulationTurnNumber(simulation.id),
     summary: summarize(universities),
-    states: [...stateById.values()].filter((state) => stateIds.has(state.id)).sort((left, right) => left.name.localeCompare(right.name, 'sr')),
+    states: await withConfederationFilterStates(simulation.id, [...stateById.values()].filter((state) => stateIds.has(state.id))),
     universities
   };
 }

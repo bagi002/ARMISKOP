@@ -7,6 +7,7 @@ import {
 import { PERKS } from '../../../../shared/government/index.js';
 import { presentEngineer } from '../../models/simulationEngineerModel.js';
 import { findSimulationTurnNumber, listSimulationCities, listSimulationFactories } from '../../repositories/simulationCityRepository.js';
+import { withConfederationFilterStates } from '../../repositories/simulationConfederationFilterRepository.js';
 import { listEducationTurns, listStateLabels } from '../../repositories/simulationEducationStatsRepository.js';
 import { findSimulationEngineer, listSimulationEngineers } from '../../repositories/simulationEngineerRepository.js';
 import { listSimulationGovernmentPosts } from '../../repositories/simulationGovernmentRepository.js';
@@ -66,7 +67,7 @@ async function getSimulationEngineersRecord(simulationIdValue) {
     turnNumber: context.turnNumber,
     skills: ENGINEER_SKILLS,
     perks: PERKS.map((perk) => ({ key: perk.key, label: perk.label, ministry: perk.ministry })),
-    states: context.states.filter((state) => stateIds.has(state.id)).sort((left, right) => left.name.localeCompare(right.name, 'sr')),
+    states: await withConfederationFilterStates(simulation.id, context.states.filter((state) => stateIds.has(state.id))),
     summary: summarizeEngineers(engineers),
     flows: summarizeFlows(await listEducationTurns(simulation.id, context.turnNumber - FLOW_WINDOW_TURNS + 1)),
     engineers

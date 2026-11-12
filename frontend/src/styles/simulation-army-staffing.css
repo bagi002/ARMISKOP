@@ -40,6 +40,12 @@
   margin-left: 0.5rem;
 }
 
+.army-capacity-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
 .army-capacity-rows {
   display: grid;
   gap: 0.3rem;

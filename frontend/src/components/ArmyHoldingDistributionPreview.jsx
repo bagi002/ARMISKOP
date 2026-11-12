@@ -13,6 +13,7 @@ function ArmyHoldingDistributionPreview({
   onApplyDistributionTemplate,
   existingCategoryLabel,
   showUnitPoints = false,
+  showUnitRoom = false,
   totalAssignedQuantity,
   totalQuantity
 }) {
@@ -58,6 +59,11 @@ function ArmyHoldingDistributionPreview({
                     <small>
                       Trenutno u kategoriji {existingCategoryLabel}:{' '}
                       <strong>{Number(item.existingCategoryQuantity ?? 0).toLocaleString('sr-RS')}</strong>
+                    </small>
+                  ) : null}
+                  {showUnitRoom && Number.isFinite(item.room) ? (
+                    <small className={item.room > 0 ? '' : 'army-distribution-initial-zero'}>
+                      {item.room > 0 ? <>Slobodno mjesto: <strong>{Number(item.room).toLocaleString('sr-RS')}</strong></> : 'Nema mjesta po formacijskoj tablici'}
                     </small>
                   ) : null}
                   {showUnitPoints ? (

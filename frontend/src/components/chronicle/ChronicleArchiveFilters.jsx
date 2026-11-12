@@ -1,4 +1,5 @@
 import { CHRONICLE_CATEGORIES } from '../../utils/chronicleUi';
+import { stateFilterLabel } from '../../utils/stateFilterUi';
 
 const ARCHIVE_CATEGORIES = [
   ...CHRONICLE_CATEGORIES.filter((category) => category.key !== 'politics'),
@@ -18,7 +19,7 @@ function ChronicleArchiveFilters({ filters, onChange, states, years }) {
       </select>
       <select value={filters.stateId} onChange={update('stateId')} aria-label="Drzava">
         <option value="">Sve drzave</option>
-        {states.map((state) => <option key={state.id} value={state.id}>{state.name}</option>)}
+        {states.map((state) => <option key={state.id} value={state.id}>{stateFilterLabel(state)}</option>)}
       </select>
       <select value={filters.year} onChange={update('year')} aria-label="Godina">
         <option value="">Sve godine</option>

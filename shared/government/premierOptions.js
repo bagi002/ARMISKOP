@@ -43,25 +43,31 @@ const PREMIER_OPTION_SPECS = Object.freeze([
   {
     key: 'premier.war',
     label: 'Predlog objave rata',
-    summary: 'Racuna ratnu napetost prema susjedima i susjedima saveznika; kada je visoka, uz slucajni faktor predlaze rat koji GM potvrdjuje (ili ga sam objavljuje). Moze uci u tudji rat na strani prijatelja.',
+    summary: 'Racuna ratnu napetost prema susjedima i susjedima saveznika (slabija vojska i saveznici mete je smanjuju); kada je visoka, uz slucajni faktor odlucuje o ratu, ministar odbrane zadati broj poteza priprema vojsku na granici, pa predlaze rat koji GM potvrdjuje (ili ga sam objavljuje). Moze uci u tudji rat na strani prijatelja kada ta strana nije slabija.',
     needsConfirmation: true,
     paramSpecs: [
       numberSpec('minTension', 'Prag napetosti', 0, 100, 5, 40),
       numberSpec('chancePercent', 'Najveca sansa po potezu', 0, 100, 1, 25, '%'),
+      numberSpec('prepareTurns', 'Priprema vojske prije objave', 0, 8, 1, 2, 'poteza'),
       flagSpec('autoDeclare', 'Objavljuje rat bez potvrde GM-a', false),
       flagSpec('joinWars', 'Ulazi u tudji rat na strani prijatelja', false),
-      numberSpec('joinRelation', 'Prijatelj sa odnosom bar', -100, 100, 5, 70)
+      numberSpec('joinRelation', 'Prijatelj sa odnosom bar', -100, 100, 5, 70),
+      numberSpec('joinStrengthPercent', 'Strana prijatelja sa nama ima bar', 50, 300, 10, 100, '% snage protivnika')
     ]
   },
   {
     key: 'premier.peace',
     label: 'Trazenje i prihvatanje mira',
-    summary: 'Kada je rat izgubljen nudi protivniku prekid vatre "status quo"; odgovara na ponude mira koje stignu drzavi.',
+    summary: 'Kada je rat izgubljen nudi prekid vatre onome ko drzi najvise nase teritorije; kada protivnik gubi rat nudi mir "zadrzi okupirano"; kada front miruje ili rat predugo traje nudi prekid vatre. Odgovara na ponude mira koje stignu drzavi.',
     paramSpecs: [
       numberSpec('losingTurns', 'Gubi teritoriju zaredom', 1, 20, 1, 4, 'poteza'),
       numberSpec('lostTerritoryPercent', 'Ili izgubio od pocetka rata', 1, 100, 1, 20, '%'),
       numberSpec('ceasefireTurns', 'Trajanje prekida vatre', 1, 40, 1, 8, 'poteza'),
-      flagSpec('answerOffers', 'Sam odgovara na ponude mira', true)
+      flagSpec('answerOffers', 'Sam odgovara na ponude mira', true),
+      numberSpec('stalemateTurns', 'Pat: front miruje (0 = iskljuceno)', 0, 40, 1, 8, 'poteza'),
+      numberSpec('exhaustionTurns', 'Iscrpljenost: rat traje (0 = iskljuceno)', 0, 100, 1, 24, 'poteza'),
+      flagSpec('offerVictoryPeace', 'Pobjednik nudi mir "zadrzi okupirano"', true),
+      numberSpec('victoryReparationsPercent', 'Reparacije u ponudi pobjednika', 0, 50, 1, 0, '%')
     ]
   }
 ]);

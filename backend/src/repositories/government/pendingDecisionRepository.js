@@ -63,6 +63,12 @@ async function listOpenDecisionsByKind(simulationId, kind) {
   return rows.map(mapDecisionRow);
 }
 
+// Odluke jedne vrste napravljene od poteza fromTurn, u svim statusima (pauza ponuda mira, REQ-SW-472).
+async function listDecisionsByKindSince(simulationId, kind, fromTurn) {
+  const rows = await all(`${SELECT_DECISIONS} WHERE d.simulation_id = ? AND d.kind = ? AND d.created_turn >= ? ORDER BY d.id;`, [simulationId, kind, fromTurn]);
+  return rows.map(mapDecisionRow);
+}
+
 async function resolvePendingDecision(decisionId, { status, turnNumber, note = null }) {
   await run(
     'UPDATE simulation_pending_decisions SET status = ?, resolved_turn = ?, result_note = ? WHERE id = ? AND status = ?;',
@@ -80,5 +86,6 @@ async function expirePendingDecisions(simulationId, turnNumber) {
 }
 
 export {
-  expirePendingDecisions, findPendingDecision, insertPendingDecision, listOpenDecisionsByKind, listStatePendingDecisions, resolvePendingDecision
+  expirePendingDecisions, findPendingDecision, insertPendingDecision, listDecisionsByKindSince, listOpenDecisionsByKind, listStatePendingDecisions,
+  resolvePendingDecision
 };

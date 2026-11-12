@@ -1,3 +1,5 @@
+import { matchesStateFilter } from './stateFilterUi';
+
 const STATUS_FILTERS = Object.freeze([
   { value: '', label: 'Svi' },
   { value: 'employed', label: 'Zaposleni' },
@@ -45,10 +47,10 @@ function matchesPerk(engineer, perk) {
   return engineer.perkKey === perk;
 }
 
-function filterEngineers(engineers, { query, stateId, skill, perk, status, sort }) {
+function filterEngineers(engineers, { query, stateIds = null, skill, perk, status, sort }) {
   const normalizedQuery = String(query ?? '').trim().toLocaleLowerCase('sr');
   return engineers
-    .filter((engineer) => !stateId || String(engineer.workStateId) === stateId || String(engineer.nationalityStateId) === stateId)
+    .filter((engineer) => matchesStateFilter(stateIds, engineer.workStateId, engineer.nationalityStateId))
     .filter((engineer) => !skill || engineer.skill === skill)
     .filter((engineer) => matchesPerk(engineer, perk))
     .filter((engineer) => matchesStatus(engineer, status))

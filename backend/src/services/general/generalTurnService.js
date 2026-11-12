@@ -6,6 +6,7 @@ import { findSimulationTurnNumber } from '../../repositories/simulationArmyReser
 import { NEEDS_OFFERS, USES_WORLD, loadGeneralContext, loadGeneralOptions, planOption } from './generalPlanService.js';
 import { addSkipped, createGeneralReport, finalizeReport } from './generalReport.js';
 import { executeMoveFight, executeReorganize, executeReserveMoves } from './generalUnitExecutors.js';
+import { enforceArmyBranches } from './generalBranchExecutor.js';
 import { executeBuy, executeModernize, executeRecruit, executeRefill, executeRetire } from './generalLogisticsExecutors.js';
 
 // Obracun generala posle upisanog poteza (REQ-SW-391): svaka opcija sa svjezim stanjem, izvjestaj po opciji;
@@ -46,6 +47,14 @@ async function runArmyGeneral(simulationId, stateId, armyId, turnNumber) {
   const options = await loadGeneralOptions(stateId, armyId);
   const post = generalPost(armyId);
   const defenseFactor = options['general.moveFight'].params.defenseFactor;
+  const branchPlan = await enforceArmyBranches(simulationId, armyId).catch((error) => {
+    console.error(`General vojske ${armyId}, vidovi vojske:`, error);
+    return null;
+  });
+  // Vidovi se upisuju u izvjestaj reorganizacije; bez te opcije dobijaju svoj izvjestaj pod istim kljucem.
+  if (branchPlan && !options['general.reorganize'].enabled) {
+    await insertMandateReport({ simulationId, stateId, post, optionKey: 'general.reorganize', turnNumber, holderId: null, plan: branchPlan });
+  }
   for (const key of GENERAL_RUN_ORDER) {
     if (!options[key].enabled) continue;
     let plan;
@@ -56,6 +65,9 @@ async function runArmyGeneral(simulationId, stateId, armyId, turnNumber) {
     } catch (error) {
       console.error(`General vojske ${armyId}, opcija ${key}:`, error);
       plan = { available: 0, spent: 0, actions: [], skipped: [{ text: `Greska: ${error.message}` }] };
+    }
+    if (key === 'general.reorganize' && branchPlan) {
+      plan = { ...plan, actions: [...branchPlan.actions, ...plan.actions], skipped: [...branchPlan.skipped, ...plan.skipped] };
     }
     await insertMandateReport({ simulationId, stateId, post, optionKey: key, turnNumber, holderId: null, plan });
   }

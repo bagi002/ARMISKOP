@@ -1,4 +1,4 @@
-// Ciljevi generala (REQ-SW-390): vrste, parametri i normalizacija; lista je po prioritetu.
+// Ciljevi generala (REQ-SW-390, REQ-SW-474): vrste, parametri i normalizacija; lista je po prioritetu.
 const GOAL_KINDS = Object.freeze([
   { key: 'defend_state', label: 'Odbrana cijele drzave', attack: false },
   { key: 'defend_border', label: 'Odbrana granice ili zone', attack: false },
@@ -6,7 +6,8 @@ const GOAL_KINDS = Object.freeze([
   { key: 'capture_cities', label: 'Zauzmi gradove', attack: true },
   { key: 'help_ally', label: 'Pomoc savezniku', attack: false },
   { key: 'strategic_reserve', label: 'Strateska rezerva', attack: false },
-  { key: 'liberate', label: 'Oslobodi okupirano', attack: true }
+  { key: 'liberate', label: 'Oslobodi okupirano', attack: true },
+  { key: 'prepare_attack', label: 'Priprema napada', attack: true }
 ]);
 
 const GOAL_KIND_BY_KEY = new Map(GOAL_KINDS.map((kind) => [kind.key, kind]));
@@ -43,6 +44,11 @@ function normalizeGoalParams(kind, raw = {}) {
       if (!targetStateId) return { error: 'Izaberi drzavu koju vojska napada.' };
       const baselineCells = Math.max(0, Math.floor(Number(source.baselineCells) || 0));
       return { params: { targetStateId, maxTerritoryPercent: clampNumber(source.maxTerritoryPercent, 1, 100, 30), baselineCells } };
+    }
+    case 'prepare_attack': {
+      const targetStateId = positiveId(source.targetStateId);
+      if (!targetStateId) return { error: 'Izaberi drzavu cijoj granici vojska ide.' };
+      return { params: { targetStateId } };
     }
     case 'capture_cities': {
       const cityIds = idList(source.cityIds);

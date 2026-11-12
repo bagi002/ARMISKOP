@@ -32,3 +32,4 @@ export * from './foreignResolutionVotePolicy.js';
 export * from './foreignConsentPolicy.js';
 export * from './peaceTermsPolicy.js';
 export * from './educationFocusPolicy.js';
+export * from './warEndPolicy.js';

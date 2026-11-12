@@ -1,10 +1,11 @@
 import { all } from '../../config/database.js';
 import { PREMIER_AFTER_ORDER, PREMIER_BEFORE_ORDER, PREMIER_POST } from '../../../../shared/government/index.js';
+import { withPhaseCache } from '../../repositories/cache/phaseCache.js';
 import { insertMandateReport } from '../../repositories/government/mandateReportRepository.js';
 import { findSimulationTurnNumber } from '../../repositories/simulationCityRepository.js';
 import { addSkipped, createGeneralReport, finalizeReport } from '../general/generalReport.js';
 import { findPostHolder } from '../government/governmentHolder.js';
-import { answerPeaceOffers } from './premierPeaceService.js';
+import { answerPeaceOffers } from './premierPeaceAnswerService.js';
 import { PREMIER_HANDLERS, loadPremierOptions, planPremierOption } from './premierPlanService.js';
 import { loadPremierWorld } from './premierWorldService.js';
 
@@ -33,8 +34,13 @@ async function runPremierOption(simulationId, stateId, key, options, turnNumber)
   }
 }
 
-// Vraca Map(stateId -> Map(optionKey -> izvjestaj)); izvjestaji se upisuju na kraju faze.
-async function runPhase(simulationId, order, turnNumber) {
+// Vraca Map(stateId -> Map(optionKey -> izvjestaj)); izvjestaji se upisuju na kraju faze. Mapa i susjedstvo se
+// dijele kroz kes faze (REQ-SW-476); odgovori na ponude mira rade posle, sa svjezim stanjem.
+function runPhase(simulationId, order, turnNumber) {
+  return withPhaseCache(() => runStates(simulationId, order, turnNumber));
+}
+
+async function runStates(simulationId, order, turnNumber) {
   const reports = new Map();
   for (const row of await listPremierStates(simulationId)) {
     const stateId = Number(row.state_id);

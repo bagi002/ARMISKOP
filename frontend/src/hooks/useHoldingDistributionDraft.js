@@ -2,9 +2,11 @@ import { useEffect, useMemo, useState } from 'react';
 import { resolveDescendantUnitGroups, resolveEvenDistributionPlan } from '../utils/armyWeaponTreeUi';
 import {
   createBalancedCategoryPlan,
+  createCapacityDistributionPlan,
   createLowPointsDistributionPlan,
   createZeroDistributionPlan,
-  resolveUnitCategoryQuantity
+  resolveUnitCategoryQuantity,
+  resolveUnitCategoryRoom
 } from '../utils/armyHoldingDistributionUi';
 
 function resolveDraftByGroupId(unitGroups, distributionPlan) {
@@ -20,18 +22,22 @@ function resolveDraftByGroupId(unitGroups, distributionPlan) {
   return quantityByGroupId;
 }
 
+// capacityDefault (REQ-SW-480, kupovina): podrazumijevano po slobodnom mjestu u formacijskim tablicama; dok se
+// raspodjela rucno ne mijenja, salje se bez rucne raspodjele pa isporuka puni mjesta u trenutku predaje, visak u Rezervu.
 function useHoldingDistributionDraft(
   groups,
   holdingGroupId,
   totalQuantity,
   weaponCategory = null,
-  initialZeroGroupIds = null
+  initialZeroGroupIds = null,
+  { capacityDefault = false } = {}
 ) {
   const numericHoldingGroupId = Number(holdingGroupId);
   const parsedTotalQuantity = Number(totalQuantity);
   const normalizedTotalQuantity =
     Number.isInteger(parsedTotalQuantity) && parsedTotalQuantity > 0 ? parsedTotalQuantity : 0;
   const [draftByGroupId, setDraftByGroupId] = useState({});
+  const [isAutomaticDraft, setIsAutomaticDraft] = useState(true);
   const normalizedInitialZeroGroupIds = useMemo(
     () => new Set(Array.from(initialZeroGroupIds ?? []).map(Number)),
     [initialZeroGroupIds]
@@ -50,27 +56,34 @@ function useHoldingDistributionDraft(
     [normalizedInitialZeroGroupIds, unitGroups]
   );
 
-  const evenDistributionPlan = useMemo(
-    () => resolveEvenDistributionPlan(normalizedTotalQuantity, defaultRecipientUnitGroups),
-    [defaultRecipientUnitGroups, normalizedTotalQuantity]
+  const capacityPlan = useMemo(
+    () => (weaponCategory ? createCapacityDistributionPlan(normalizedTotalQuantity, defaultRecipientUnitGroups, weaponCategory) : null),
+    [defaultRecipientUnitGroups, normalizedTotalQuantity, weaponCategory]
+  );
+  const useCapacity = capacityDefault && Boolean(capacityPlan);
+
+  const defaultDistributionPlan = useMemo(
+    () => (useCapacity ? capacityPlan.plan : resolveEvenDistributionPlan(normalizedTotalQuantity, defaultRecipientUnitGroups)),
+    [capacityPlan, defaultRecipientUnitGroups, normalizedTotalQuantity, useCapacity]
   );
 
   useEffect(() => {
-    setDraftByGroupId(resolveDraftByGroupId(unitGroups, evenDistributionPlan));
-  }, [unitGroups, evenDistributionPlan]);
+    setDraftByGroupId(resolveDraftByGroupId(unitGroups, defaultDistributionPlan));
+    setIsAutomaticDraft(true);
+  }, [unitGroups, defaultDistributionPlan]);
+
+  const isAutomatic = useCapacity && isAutomaticDraft;
+  const overflowQuantity = isAutomatic ? capacityPlan.overflow : 0;
 
   const distributionPlan = useMemo(
     () =>
-      unitGroups.map((group) => {
-        const isInitiallyZero = normalizedInitialZeroGroupIds.has(Number(group.id));
-
-        return {
-          group,
-          quantity: Number(draftByGroupId[Number(group.id)] ?? 0),
-          existingCategoryQuantity: resolveUnitCategoryQuantity(group, weaponCategory),
-          isInitiallyZero
-        };
-      }),
+      unitGroups.map((group) => ({
+        group,
+        quantity: Number(draftByGroupId[Number(group.id)] ?? 0),
+        existingCategoryQuantity: resolveUnitCategoryQuantity(group, weaponCategory),
+        room: weaponCategory ? resolveUnitCategoryRoom(group, weaponCategory) : Infinity,
+        isInitiallyZero: normalizedInitialZeroGroupIds.has(Number(group.id))
+      })),
     [draftByGroupId, normalizedInitialZeroGroupIds, unitGroups, weaponCategory]
   );
 
@@ -79,15 +92,16 @@ function useHoldingDistributionDraft(
     [distributionPlan]
   );
 
-  const hasMatchingTotal = totalAssignedQuantity === normalizedTotalQuantity;
+  const hasMatchingTotal = totalAssignedQuantity + overflowQuantity === normalizedTotalQuantity;
   const hasPositiveDistribution = distributionPlan.some((item) => Number(item.quantity) > 0);
-  const isValid = unitGroups.length > 0 && hasMatchingTotal && hasPositiveDistribution;
+  const isValid = unitGroups.length > 0 && (isAutomatic || (hasMatchingTotal && hasPositiveDistribution));
 
   const updateUnitQuantity = (groupId, nextQuantityValue) => {
     const parsedQuantity = Number(nextQuantityValue);
     const normalizedQuantity =
       Number.isInteger(parsedQuantity) && parsedQuantity >= 0 ? parsedQuantity : 0;
 
+    setIsAutomaticDraft(false);
     setDraftByGroupId((previous) => ({
       ...previous,
       [Number(groupId)]: normalizedQuantity
@@ -95,11 +109,16 @@ function useHoldingDistributionDraft(
   };
 
   const resetEvenDistribution = () => {
-    setDraftByGroupId(resolveDraftByGroupId(unitGroups, evenDistributionPlan));
+    setDraftByGroupId(resolveDraftByGroupId(unitGroups, defaultDistributionPlan));
+    setIsAutomaticDraft(true);
   };
 
   const applyDistributionTemplate = (template) => {
-    let templatePlan = evenDistributionPlan;
+    let templatePlan = resolveEvenDistributionPlan(normalizedTotalQuantity, defaultRecipientUnitGroups);
+
+    if (template === 'capacity' && capacityPlan) {
+      templatePlan = capacityPlan.plan;
+    }
 
     if (template === 'zero') {
       templatePlan = createZeroDistributionPlan(unitGroups);
@@ -113,18 +132,21 @@ function useHoldingDistributionDraft(
       templatePlan = createLowPointsDistributionPlan(normalizedTotalQuantity, defaultRecipientUnitGroups);
     }
 
+    setIsAutomaticDraft(template === 'capacity');
     setDraftByGroupId(resolveDraftByGroupId(unitGroups, templatePlan));
   };
 
   const payloadDistribution = useMemo(
     () =>
-      distributionPlan
-        .filter((item) => Number(item.quantity) > 0)
-        .map((item) => ({
-          groupId: Number(item.group.id),
-          quantity: Number(item.quantity)
-        })),
-    [distributionPlan]
+      isAutomatic
+        ? null
+        : distributionPlan
+          .filter((item) => Number(item.quantity) > 0)
+          .map((item) => ({
+            groupId: Number(item.group.id),
+            quantity: Number(item.quantity)
+          })),
+    [distributionPlan, isAutomatic]
   );
 
   return {
@@ -132,7 +154,9 @@ function useHoldingDistributionDraft(
     defaultRecipientUnitGroups,
     distributionPlan,
     hasMatchingTotal,
+    isAutomatic,
     isValid,
+    overflowQuantity,
     payloadDistribution,
     resetEvenDistribution,
     totalAssignedQuantity,

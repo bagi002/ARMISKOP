@@ -1,4 +1,5 @@
 import { PREMIER_POST, pickUprisingTarget, projectAppointment } from '../../../../shared/government/index.js';
+import { invalidatePhaseCache } from '../../repositories/cache/phaseCache.js';
 import { listActiveWarSides, loadLatestArmyPoints } from '../../repositories/premier/premierWarRepository.js';
 import { listSimulationEngineers } from '../../repositories/simulationEngineerRepository.js';
 import { listStateGovernmentPosts } from '../../repositories/simulationGovernmentRepository.js';
@@ -56,6 +57,8 @@ async function planUprising(world, params) {
 async function executeUprising({ simulationId, world, plan, report }) {
   for (const action of plan.actions) {
     await attempt(report, action.reason, () => launchUprisingRecord(simulationId, world.stateId, { targetStateId: action.targetId }));
+    // Ustanak mijenja drzaoce celija; ostale drzave faze citaju svjezu mapu (REQ-SW-476).
+    invalidatePhaseCache();
   }
 }
 

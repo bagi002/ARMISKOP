@@ -1,5 +1,6 @@
 import { all } from '../../config/database.js';
 import { normalizeMandateParams } from '../../../../shared/government/index.js';
+import { withPhaseCache } from '../../repositories/cache/phaseCache.js';
 import { insertMandateReport } from '../../repositories/government/mandateReportRepository.js';
 import { loadMandateOptionState } from '../../repositories/government/mandateRepository.js';
 import { findSimulationTurnNumber } from '../../repositories/simulationCityRepository.js';
@@ -52,9 +53,7 @@ async function writeReports(simulationId, post, reports, turnNumber) {
   }
 }
 
-// Vraca Map(stateId -> Map(optionKey -> izvjestaj)); izvjestaji su vec upisani.
-async function runCabinetPhase(simulationId, { post, order, handlers }) {
-  const turnNumber = await findSimulationTurnNumber(simulationId);
+async function runStates(simulationId, { post, order, handlers }, turnNumber) {
   const reports = new Map();
   for (const row of await listPostStates(simulationId, post, order)) {
     const stateId = Number(row.state_id);
@@ -69,7 +68,15 @@ async function runCabinetPhase(simulationId, { post, order, handlers }) {
       console.error(`Drzava ${stateId}, funkcija ${post}:`, error);
     }
   }
-  await writeReports(simulationId, post, reports, turnNumber);
+  return reports;
+}
+
+// Vraca Map(stateId -> Map(optionKey -> izvjestaj)); izvjestaji su vec upisani. Mapa i susjedstvo se dijele kroz
+// kes faze (REQ-SW-476); radnja koja mijenja mapu (ustanak) ga brise.
+async function runCabinetPhase(simulationId, config) {
+  const turnNumber = await findSimulationTurnNumber(simulationId);
+  const reports = await withPhaseCache(() => runStates(simulationId, config, turnNumber));
+  await writeReports(simulationId, config.post, reports, turnNumber);
   return reports;
 }
 

@@ -5,6 +5,8 @@ import { createUnitStaffingDraft, resolveUnitStaffingPayload } from '../utils/ar
 import ArmyUnitStaffingFields from './ArmyUnitStaffingFields';
 import ArmyGroupNameField from './ArmyGroupNameField';
 import { suggestGroupName } from '../utils/armyGroupNamingUi';
+import { resolveBranchLabel } from '../../../shared/weapons/armyBranchPolicy.js';
+import ArmyBranchField from './army/ArmyBranchField';
 
 function ArmyGroupEditorModal({
   isOpen,
@@ -22,6 +24,7 @@ function ArmyGroupEditorModal({
   const [type, setType] = useState('unit');
   const [parentGroupId, setParentGroupId] = useState('');
   const [staffing, setStaffing] = useState(() => createUnitStaffingDraft(null));
+  const [branchKind, setBranchKind] = useState('');
 
   useEffect(() => {
     if (!isOpen) {
@@ -29,6 +32,7 @@ function ArmyGroupEditorModal({
     }
 
     setNaming({ name: initialDraft.name ?? '', nameIsAuto: mode === 'edit' ? Boolean(targetGroup?.nameIsAuto) : true });
+    setBranchKind(mode === 'edit' ? targetGroup?.branchKind ?? '' : '');
     setType(initialDraft.type ?? 'unit');
     setParentGroupId(initialDraft.parentGroupId ? String(initialDraft.parentGroupId) : '');
     setStaffing(createUnitStaffingDraft(mode === 'edit' ? targetGroup : null));
@@ -39,10 +43,12 @@ function ArmyGroupEditorModal({
   }
 
   const isEditMode = mode === 'edit';
+  const canBeBranch = type === 'holding' && !parentGroupId && !targetGroup?.isDefault;
+  const activeBranch = canBeBranch ? branchKind : '';
   const selectedParent = parentGroupOptions.find((group) => String(group.id) === parentGroupId) ?? null;
   const isReserveZone = isEditMode && targetGroup?.isDefault ? true : Boolean(selectedParent?.isReserve);
   const staffingDraft = type === 'unit' ? resolveUnitStaffingPayload(staffing, isReserveZone) : {};
-  const templateName = targetGroup?.isDefault && isEditMode
+  const templateName = (targetGroup?.isDefault && isEditMode) || activeBranch
     ? ''
     : suggestGroupName(
       armyGroups,
@@ -54,10 +60,11 @@ function ArmyGroupEditorModal({
     event.preventDefault();
 
     onSubmit({
-      name: naming.nameIsAuto ? templateName : naming.name.trim(),
-      nameIsAuto: naming.nameIsAuto,
+      name: naming.nameIsAuto && !activeBranch ? templateName : naming.name.trim() || resolveBranchLabel(activeBranch),
+      nameIsAuto: activeBranch ? false : naming.nameIsAuto,
       type,
       parentGroupId: parentGroupId ? Number(parentGroupId) : null,
+      ...(type === 'holding' ? { branchKind: activeBranch } : {}),
       ...(type === 'unit' ? resolveUnitStaffingPayload(staffing, isReserveZone) : {})
     });
   };
@@ -99,9 +106,20 @@ function ArmyGroupEditorModal({
               </select>
             </label>
 
+            {canBeBranch ? (
+              <ArmyBranchField
+                value={branchKind}
+                isSaving={isSaving}
+                onChange={(kind) => {
+                  setBranchKind(kind);
+                  if (kind && (naming.nameIsAuto || !naming.name.trim())) setNaming({ name: resolveBranchLabel(kind), nameIsAuto: false });
+                }}
+              />
+            ) : null}
+
             <label>
               Nadredjena grupa
-              <select value={parentGroupId} onChange={(event) => setParentGroupId(event.target.value)}>
+              <select value={parentGroupId} onChange={(event) => setParentGroupId(event.target.value)} disabled={Boolean(activeBranch)}>
                 <option value="">(root nivo)</option>
                 {parentGroupOptions.map((group) => (
                   <option key={group.id} value={group.id}>

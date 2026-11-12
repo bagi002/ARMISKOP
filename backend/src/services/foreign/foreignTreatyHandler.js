@@ -1,6 +1,7 @@
 import { BUDGET_KEYS } from '../../../../shared/economy/index.js';
 import { OFFER_KIND_LABELS, TREATY_KINDS, isTreatyKind } from '../../../../shared/diplomacy/index.js';
 import { decideTreatyOffer, decideUltimatum, pickTreatyProposal, pickUltimatumTarget } from '../../../../shared/government/index.js';
+import { invalidatePhaseCache } from '../../repositories/cache/phaseCache.js';
 import { listPendingOffers, listStateOffers } from '../../repositories/diplomacy/treatyOfferRepository.js';
 import { listRegularStateIds, loadLatestArmyPoints } from '../../repositories/premier/premierWarRepository.js';
 import { loadPotBalances } from '../../repositories/simulationStateBudgetPotRepository.js';
@@ -104,7 +105,11 @@ async function executeTreaties({ simulationId, world, plan, params, report }) {
   for (const action of plan.actions) {
     await attempt(report, action.reason, () => {
       if (action.type === 'cancel') return cancelDiplomacyTreaty(simulationId, action.treatyId, { stateId: world.stateId });
-      if (action.type === 'answer') return answerDiplomacyOffer(simulationId, action.offerId, action.answer);
+      if (action.type === 'answer') {
+        // Prihvacen ultimatum moze predati celije; ostale drzave faze citaju svjezu mapu (REQ-SW-476).
+        if (action.answer === 'accept') invalidatePhaseCache();
+        return answerDiplomacyOffer(simulationId, action.offerId, action.answer);
+      }
       if (action.type === 'ultimatum') return createDiplomacyOffer(simulationId, { fromStateId: world.stateId, toStateId: action.toStateId, kind: 'ultimatum', terms: action.terms });
       return createDiplomacyOffer(simulationId, { fromStateId: world.stateId, toStateId: action.toStateId, kind: action.kind, terms: { durationTurns: params.durationTurns, direction: 'mutual' } });
     });

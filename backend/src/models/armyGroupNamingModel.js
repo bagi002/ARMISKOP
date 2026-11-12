@@ -10,6 +10,7 @@ function toNamingNode(row) {
     unitType: row.unit_type ?? null,
     personnel: Number(row.personnel ?? 0),
     isDefault: Boolean(Number(row.is_default ?? 0)),
+    branchKind: row.branch_kind ?? null,
     ordinal: row.name_ordinal === null || row.name_ordinal === undefined ? null : Number(row.name_ordinal)
   };
 }

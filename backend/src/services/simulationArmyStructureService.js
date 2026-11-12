@@ -1,4 +1,5 @@
 import { refillSimulationArmyGroup } from '../repositories/simulationArmyRefillRepository.js';
+import { upgradeSimulationArmyGroupFromReserve } from '../repositories/simulationArmyReserveUpgradeRepository.js';
 import {
   createSimulationArmyGroup,
   deleteSimulationArmyGroup,
@@ -119,6 +120,13 @@ async function refillSimulationArmyGroupRecord(simulationIdValue, armyIdValue, g
   return refillSimulationArmyGroup(simulationId, armyId, groupId);
 }
 
+async function upgradeSimulationArmyGroupRecord(simulationIdValue, armyIdValue, groupIdValue) {
+  const simulationId = parsePositiveInteger(simulationIdValue, 'ID simulacije');
+  const armyId = parsePositiveInteger(armyIdValue, 'ID vojske');
+  const groupId = parsePositiveInteger(groupIdValue, 'ID grupe');
+  return upgradeSimulationArmyGroupFromReserve(simulationId, armyId, groupId);
+}
+
 export {
   convertSimulationArmyGroupTypeRecord,
   refillSimulationArmyGroupRecord,
@@ -128,5 +136,6 @@ export {
   modernizeSimulationArmyWeaponStackRecord,
   retireSimulationArmyWeaponStackRecord,
   transferSimulationArmyWeaponStackRecord,
-  updateSimulationArmyGroupRecord
+  updateSimulationArmyGroupRecord,
+  upgradeSimulationArmyGroupRecord
 };

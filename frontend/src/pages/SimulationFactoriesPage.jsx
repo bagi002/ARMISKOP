@@ -6,6 +6,7 @@ import SimulationSidebar from '../components/SimulationSidebar';
 import SimulationFactoriesTable from '../components/SimulationFactoriesTable';
 import { formatEur, formatPopulation, formatXp, statePath } from '../utils/cityEconomyUi';
 import { buildSimulationCrumbs } from '../utils/simulationNavigation';
+import { matchesStateFilter, resolveStateFilterIds, stateFilterLabel } from '../utils/stateFilterUi';
 
 function matchesQuery(factory, query) {
   return !query || [factory.name, factory.cityName, factory.stateName]
@@ -57,8 +58,9 @@ function SimulationFactoriesPage() {
 
   const factories = useMemo(() => {
     const normalizedQuery = query.trim().toLocaleLowerCase('sr');
+    const stateIds = resolveStateFilterIds(record?.states, stateFilter);
     return (record?.factories ?? []).filter((factory) => (
-      (!stateFilter || String(factory.stateId) === stateFilter) && matchesQuery(factory, normalizedQuery)
+      matchesStateFilter(stateIds, factory.stateId) && matchesQuery(factory, normalizedQuery)
     ));
   }, [record, query, stateFilter]);
 
@@ -105,7 +107,7 @@ function SimulationFactoriesPage() {
                 onChange={(event) => setSearchParams(event.target.value ? { state: event.target.value } : {})}
               >
                 <option value="">Sve drzave</option>
-                {record.states.map((state) => <option key={state.id} value={state.id}>{state.name}</option>)}
+                {record.states.map((state) => <option key={state.id} value={state.id}>{stateFilterLabel(state)}</option>)}
               </select>
               {selectedState ? <Link to={statePath(simulationId, selectedState.id)} className="button ghost">Stranica drzave</Link> : null}
             </div>

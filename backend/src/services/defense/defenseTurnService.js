@@ -1,5 +1,6 @@
 import { all } from '../../config/database.js';
 import { DEFENSE_RUN_ORDER } from '../../../../shared/military/index.js';
+import { withPhaseCache } from '../../repositories/cache/phaseCache.js';
 import { insertMandateReport } from '../../repositories/government/mandateReportRepository.js';
 import { loadDefenseWorld } from '../../repositories/defense/defenseWorldRepository.js';
 import { findSimulationTurnNumber } from '../../repositories/simulationArmyReserveRepository.js';
@@ -44,15 +45,18 @@ async function runStateDefense(simulationId, stateId, turnNumber) {
   }
 }
 
+// Mapa, gradovi i poeni se u fazi ne mijenjaju i dijele se kroz kes faze (REQ-SW-476).
 async function applyDefenseTurns(simulationId) {
   const turnNumber = await findSimulationTurnNumber(simulationId);
-  for (const row of await listDefenseStates(simulationId)) {
-    try {
-      await runStateDefense(simulationId, Number(row.state_id), turnNumber);
-    } catch (error) {
-      console.error(`Ministar odbrane drzave ${row.state_id} nije odradio potez:`, error);
+  await withPhaseCache(async () => {
+    for (const row of await listDefenseStates(simulationId)) {
+      try {
+        await runStateDefense(simulationId, Number(row.state_id), turnNumber);
+      } catch (error) {
+        console.error(`Ministar odbrane drzave ${row.state_id} nije odradio potez:`, error);
+      }
     }
-  }
+  });
 }
 
 export { applyDefenseTurns };

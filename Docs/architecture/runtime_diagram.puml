@@ -2702,4 +2702,105 @@ MoveFight469 -> Peace469 : planPeaceDeployment(svijet, slobodni blokovi)
 Peace469 --> MoveFight469 : po jedna jedinica za svaku granicu, ostatak po tezini
 MoveFight469 --> Turn469 : move naredjenja + napomena "Mir: granice ..."
 Turn469 -> Orders469 : issueGroupOrder(move, issuedBy general) osim istog naredjenja
+
+' REQ-SW-470/471: Vidovi vojske (KoV, RV i PVO, RM)
+participant "generalTurnService" as Turn471
+participant "generalBranchExecutor" as Branch471
+participant "simulationArmyStructureGroupRepository" as Groups471
+participant "applyArmyGroupNaming" as Naming470
+participant "mapUnitsService" as Map470
+Turn471 -> Branch471 : enforceArmyBranches(simulacija, vojska)
+Branch471 -> Branch471 : planBranches(vojska)
+Branch471 -> Groups471 : createSimulationArmyGroup(holding, branchKind, KoV / RV i PVO)
+Branch471 -> Groups471 : updateSimulationArmyGroup(grupa sa vrha, parentGroupId = vid)
+Groups471 -> Naming470 : nazivi bez vida (djeca vida su na vrhu)
+Branch471 --> Turn471 : radnje -> izvjestaj Reorganizacija
+Map470 -> Map470 : jedinice za mapu bez redova sa branch_kind
+
+' REQ-SW-472..476: AI drzava - kraj rata, priprema rata, kontranapad i kes faze
+participant "simulationNextTurnService" as Turn472
+participant "premierTurnService" as PremierTurn472
+participant "phaseCache" as Cache476
+participant "premierWarService" as War474
+participant "warPlanRepository" as Plan474
+participant "defenseTurnService\n+ defenseGoalPlanner" as Defense475
+participant "generalMoveFightPlanner\n+ generalSectorPlanner" as General474
+participant "premierPeaceService\n+ warEndPolicy" as Peace472
+participant "premierPeaceAnswerService" as Answer472
+participant "pendingDecisionService" as Pending472
+Turn472 -> PremierTurn472 : applyPremierTurns('after') (potez T)
+PremierTurn472 -> Cache476 : withPhaseCache(drzave)
+PremierTurn472 -> War474 : premier.war
+alt nema rata u pripremi i bacanje < sansa (napetost sa kaznom slabosti i saveznicima mete)
+  War474 -> Plan474 : saveWarPlan(meta, T + prepareTurns)
+else priprema istekla
+  War474 -> Plan474 : clearWarPlan
+  War474 -> Pending472 : createPendingDecision(declare_war) (+ answer uz autoDeclare)
+else meta vise nije moguca / napetost pala
+  War474 -> Plan474 : clearWarPlan (otkaz)
+end
+Turn472 -> Defense475 : applyDefenseTurns (potez T+1, kes faze)
+Defense475 -> Plan474 : world.warPlan
+Defense475 -> Defense475 : prepare_attack najblizoj vojsci; kontranapad kada poeni >= prag
+Turn472 -> General474 : applyGeneralTurns
+General474 -> General474 : prepare_attack -> okupljanje na granici (move), bez napada
+PremierTurn472 -> Peace472 : premier.peace
+alt rat izgubljen
+  Peace472 -> Pending472 : peace_offer(loss) onome ko drzi najvise nase teritorije
+else protivnik gubi, a drzimo njegove celije
+  Peace472 -> Pending472 : peace_offer(victory, "zadrzi okupirano" + reparacije)
+else pat ili iscrpljenost (bez pauze od 3 poteza)
+  Peace472 -> Pending472 : peace_offer(stalemate, prekid vatre)
+end
+PremierTurn472 -> Answer472 : answerPeaceOffers (van kesa faze)
+loop otvorene ponude
+  alt vec prihvacen mir za rat i par / imamo svoju ponudu pobjednika
+    Answer472 -> Pending472 : reject
+  else
+    Answer472 -> Pending472 : confirm | reject (decideCeasefireOffer + uslovi ministra)
+  end
+end
+
+' REQ-SW-477/478: Manjak ispod holdinga i modernizacija iz Rezerve
+participant "ArmyUnitCapacityPanel" as Panel478
+participant "simulationArmyGroupController" as Ctrl478
+participant "simulationArmyReserveUpgradeRepository" as Upgrade478
+participant "simulation_army_weapon_stacks" as Stacks478
+Panel478 -> Panel478 : buildHoldingShortage(index, holdingId) -> manjak po tipu
+Panel478 -> Ctrl478 : POST upgrade-from-reserve (jedinica ili holding)
+Ctrl478 -> Upgrade478 : upgradeSimulationArmyGroupFromReserve
+loop svaka jedinica (podstablo holdinga), svaka kategorija
+  Upgrade478 -> Stacks478 : najslabiji stek jedinice / najjaci stek Rezerve (bez prelaza)
+  alt komad iz Rezerve strogo jaci
+    Upgrade478 -> Stacks478 : smanji oba izvora za min kolicinu
+    Upgrade478 -> Stacks478 : upsert jaceg u jedinicu, slabijeg u Rezervu (prelaz)
+  end
+end
+Upgrade478 --> Panel478 : struktura vojske
+
+' REQ-SW-479: Konfederacija u filterima lista po drzavi
+participant "Stranica liste" as Page479
+participant "list servis (univerziteti, fabrike, ekonomija, inzenjeri)" as Service479
+participant "simulationConfederationFilterRepository" as Conf479
+Page479 -> Service479 : GET lista
+Service479 -> Conf479 : withConfederationFilterStates(simulacija, drzave liste)
+Conf479 --> Service479 : drzave + konfederacije sa clanicom u listi (memberIds)
+Service479 --> Page479 : record.states
+Page479 -> Page479 : resolveStateFilterIds(states, izbor) -> {konfederacija, clanice}
+Page479 -> Page479 : matchesStateFilter(stavka.stateId)
+
+' REQ-SW-480: Raspored kupljenog naoruzanja po slobodnom mjestu
+participant "ArmyContractAllocation" as Alloc480
+participant "useHoldingDistributionDraft" as Draft480
+participant "contractAllocationService" as Service480
+participant "simulationProcurementDeliveryRepository" as Delivery480
+Alloc480 -> Draft480 : holding + kategorija (capacityDefault)
+Draft480 -> Draft480 : createCapacityDistributionPlan -> plan + overflow (Rezerva)
+alt raspodjela nije rucno mijenjana
+  Alloc480 -> Service480 : allocate(groupId, holdingDistribution = null)
+  Delivery480 -> Delivery480 : planCapacityAwareDistribution pri isporuci, visak u Rezervu
+else rucna raspodjela
+  Alloc480 -> Service480 : allocate(groupId, holdingDistribution)
+  Delivery480 -> Delivery480 : upsert sa capacity overflow (visak u Rezervu)
+end
 @enduml

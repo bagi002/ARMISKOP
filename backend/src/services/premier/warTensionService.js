@@ -1,6 +1,7 @@
 import { STATE_BUDGET, sumMandatoryByBudget } from '../../../../shared/economy/index.js';
 import { clusterSectors, resolveFrontCells, sumStrengthNear } from '../../../../shared/military/generalGeometry.js';
 import { computeWarTension } from '../../../../shared/government/index.js';
+import { cachedInPhase } from '../../repositories/cache/phaseCache.js';
 import { listCasusBelli } from '../../repositories/diplomacy/diplomacyReadRepository.js';
 import { listRelationEvents } from '../../repositories/diplomacy/relationRepository.js';
 import {
@@ -13,7 +14,8 @@ import { loadStateTurnIncomes } from '../../repositories/simulationStateIncomeRe
 import { loadEconomySimulation } from '../simulationEconomyService.js';
 import { loadStateBudgetForecast } from '../stateFinance/stateBudgetPlanService.js';
 
-// Ratna napetost prema svakoj mogucoj meti (REQ-SW-418); world iz loadPremierWorld.
+// Ratna napetost prema svakoj mogucoj meti (REQ-SW-418); world iz loadPremierWorld. Jedinice, nacionalnosti i poeni
+// se u fazi ne mijenjaju i dijele se medju drzavama (REQ-SW-476).
 const CASUS_BELLI_TURNS = 12;
 const BORDER_RADIUS_KM = 100;
 const POOR_FUNDS_TURNS = 4;
@@ -44,10 +46,10 @@ async function loadTensionContext(world, turnNumber) {
     regular: await listRegularStateIds(simulationId),
     casusBelli: (await listCasusBelli(simulationId, turnNumber, world.stateId)).filter((entry) => entry.holderStateId === world.stateId),
     broken: await listRelationEvents(simulationId, { kinds: ['treaty_broken'], fromTurn, stateId: world.stateId, limit: 100 }),
-    compositions: await loadCityCompositions(simulationId),
+    compositions: await cachedInPhase(`compositions:${simulationId}`, () => loadCityCompositions(simulationId)),
     peaceReceivers: await listPeaceTerritoryReceivers(simulationId, world.stateId),
-    units: await listMapUnits(simulationId),
-    armyPoints: await loadLatestArmyPoints(simulationId),
+    units: await cachedInPhase(`mapUnits:${simulationId}`, () => listMapUnits(simulationId)),
+    armyPoints: await cachedInPhase(`armyPoints:${simulationId}`, () => loadLatestArmyPoints(simulationId)),
     nonAggression: await listActiveObligations(simulationId, 'non_aggression'),
     funds: await loadMilitaryFunds(world)
   };
@@ -82,19 +84,37 @@ function collectCasusBelli(world, context, targetId) {
   return reasons;
 }
 
-function resolveSuperiority(world, context, targetId) {
+function ratioOf(own, their) {
+  return their > 0 ? own / their : (own > 0 ? 2 : 1);
+}
+
+// Saveznici mete (savez iz diplomatije) koji nisu nasi: oni ulaze u rat kada je meta napadnuta.
+function targetAlliesOf(world, targetId) {
+  return world.treaties.filter((treaty) => treaty.kind === 'alliance' && [treaty.stateAId, treaty.stateBId].includes(targetId))
+    .map((treaty) => (treaty.stateAId === targetId ? treaty.stateBId : treaty.stateAId))
+    .filter((id) => id !== world.stateId && !world.ownStates.has(id) && !world.allies.has(id));
+}
+
+// Odnos poena prema meti zajedno sa njenim saveznicima (REQ-SW-418).
+function coalitionRatio(world, context, targetId, allies) {
+  const their = [targetId, ...allies].reduce((sum, id) => sum + (context.armyPoints.get(id) ?? 0), 0);
+  return ratioOf(context.armyPoints.get(world.stateId) ?? 0, their);
+}
+
+// Snaga na granici; bez zajednicke granice odnos ukupnih poena.
+function resolveFrontRatio(world, context, targetId) {
   const front = world.grid ? resolveFrontCells(world, new Set([world.stateId]), new Set([targetId])) : [];
-  if (!front.length) {
-    const own = context.armyPoints.get(world.stateId) ?? 0;
-    const their = context.armyPoints.get(targetId) ?? 0;
-    return their > 0 ? own / their : (own > 0 ? 2 : 1);
-  }
+  if (!front.length) return ratioOf(context.armyPoints.get(world.stateId) ?? 0, context.armyPoints.get(targetId) ?? 0);
   const centers = clusterSectors(world, front).map((sector) => sector.center);
   const near = (stateId) => context.units.filter((unit) => unit.stateId === stateId && centers.some((cell) => sumStrengthNear(world, [unit], cell, BORDER_RADIUS_KM) > 0))
     .reduce((sum, unit) => sum + unit.strength, 0);
-  const own = near(world.stateId);
-  const their = near(targetId);
-  return their > 0 ? own / their : (own > 0 ? 2 : 1);
+  return ratioOf(near(world.stateId), near(targetId));
+}
+
+// Nadmoc je manja od snage na granici i odnosa prema meti sa saveznicima.
+function resolveSuperiority(world, context, targetId) {
+  const allies = targetAlliesOf(world, targetId);
+  return { value: Math.min(resolveFrontRatio(world, context, targetId), coalitionRatio(world, context, targetId, allies)), allies: allies.length };
 }
 
 function hasPact(world, context, targetId) {
@@ -107,19 +127,23 @@ function hasPact(world, context, targetId) {
 async function computeTargetTensions(world, turnNumber, profile) {
   const context = await loadTensionContext(world, turnNumber);
   const poorFunds = context.funds.balance < POOR_FUNDS_TURNS * context.funds.mandatory;
-  return listTargets(world, context).map((targetId) => ({
-    targetId,
-    targetName: world.stateNames.get(targetId) ?? `Drzava ${targetId}`,
-    tension: computeWarTension({
-      relation: world.relationOf(world.stateId, targetId),
-      casusBelli: collectCasusBelli(world, context, targetId),
-      superiority: resolveSuperiority(world, context, targetId),
-      militaristic: profile === 'militaristic',
-      pact: hasPact(world, context, targetId),
-      unRestricted: world.unMeasureCount > 0,
-      poorFunds
-    })
-  })).sort((left, right) => right.tension.value - left.tension.value);
+  return listTargets(world, context).map((targetId) => {
+    const superiority = resolveSuperiority(world, context, targetId);
+    return {
+      targetId,
+      targetName: world.stateNames.get(targetId) ?? `Drzava ${targetId}`,
+      tension: computeWarTension({
+        relation: world.relationOf(world.stateId, targetId),
+        casusBelli: collectCasusBelli(world, context, targetId),
+        superiority: superiority.value,
+        targetAllies: superiority.allies,
+        militaristic: profile === 'militaristic',
+        pact: hasPact(world, context, targetId),
+        unRestricted: world.unMeasureCount > 0,
+        poorFunds
+      })
+    };
+  }).sort((left, right) => right.tension.value - left.tension.value);
 }
 
 export { computeTargetTensions, loadMilitaryFunds };

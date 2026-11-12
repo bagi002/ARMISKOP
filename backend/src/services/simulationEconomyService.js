@@ -24,6 +24,7 @@ import { buildCityEducation } from './education/universityReadService.js';
 import { parsePositiveInteger } from './simulationEconomyValidation.js';
 import { loadPotBalances } from '../repositories/simulationStateBudgetPotRepository.js';
 import { loadConfederationPayer } from './confederationInvestmentPayer.js';
+import { withConfederationFilterStates } from '../repositories/simulationConfederationFilterRepository.js';
 
 async function loadEconomySimulation(simulationIdValue) {
   const simulationId = parsePositiveInteger(simulationIdValue, 'ID simulacije');
@@ -110,7 +111,7 @@ async function getSimulationEconomyRecord(simulationIdValue) {
       projectedFactoryIncome: world.projectedFactoryIncome
     },
     lastTurn: await findLastEconomyTurn(simulation.id),
-    states,
+    states: await withConfederationFilterStates(simulation.id, states),
     cities: cities.map(withoutFactories)
   };
 }

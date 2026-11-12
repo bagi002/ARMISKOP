@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { allocateContract } from '../api/simulationProcurementApi';
 import useHoldingDistributionDraft from '../hooks/useHoldingDistributionDraft';
+import { resolveUnitCategoryRoom } from '../utils/armyHoldingDistributionUi';
 import { categoryLabel, formatInteger } from '../utils/procurementUi';
 import ArmyGroupTargetOptions from './ArmyGroupTargetOptions';
 import ArmyPurchaseDistribution from './ArmyPurchaseDistribution';
@@ -16,17 +17,20 @@ function ArmyContractAllocation({
   const [isBusy, setIsBusy] = useState(false);
   const [error, setError] = useState('');
   const group = groups.find((entry) => Number(entry.id) === Number(groupId)) ?? null;
-  const distribution = useHoldingDistributionDraft(groups, group?.type === 'holding' ? group.id : null, contract.quantity, contract.category);
+  const distribution = useHoldingDistributionDraft(
+    groups, group?.type === 'holding' ? group.id : null, contract.quantity, contract.category, null, { capacityDefault: true }
+  );
   const canConfirm = Boolean(group) && (group.type !== 'holding' || distribution.isValid) && !isBusy;
   const hint = !group ? 'Izaberi jedinicu ili holding.'
     : group.type === 'holding' && !distribution.isValid ? `Zbir raspodele mora biti ${formatInteger(contract.quantity)} kom.` : '';
+  const unitRoom = group?.type === 'unit' ? resolveUnitCategoryRoom(group, contract.category) : Infinity;
 
   const handleConfirm = async () => {
     if (!canConfirm) return;
     setIsBusy(true);
     setError('');
     try {
-      const payload = { groupId: Number(group.id), holdingDistribution: group.type === 'holding' ? distribution.payloadDistribution : undefined };
+      const payload = { groupId: Number(group.id), holdingDistribution: group.type === 'holding' ? distribution.payloadDistribution ?? undefined : undefined };
       const updated = submitAllocation ? await submitAllocation(payload) : await allocateContract(simulationId, contract.id, payload);
       onDone?.(updated);
     } catch (requestError) {
@@ -53,6 +57,13 @@ function ArmyContractAllocation({
             <ArmyGroupTargetOptions groups={groups} />
           </select>
         </label>
+        {unitRoom < contract.quantity ? (
+          <p className="form-message warning">
+            {unitRoom > 0
+              ? `Jedinica po formacijskoj tablici ima mjesta za ${formatInteger(unitRoom)} kom; ostatak ide u Rezervu.`
+              : `Jedinica po formacijskoj tablici nema mjesta za ${categoryLabel(contract.category)}; isporuka ide u Rezervu.`}
+          </p>
+        ) : null}
         <ArmyPurchaseDistribution group={group} distribution={distribution} quantity={contract.quantity} category={contract.category} />
         {error ? <p className="form-message error">{error}</p> : null}
       </div>

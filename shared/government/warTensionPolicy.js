@@ -2,19 +2,29 @@ import { createRandom } from '../map/prng.js';
 
 // Ratna napetost i predlog objave rata (REQ-SW-418, REQ-SW-419).
 const MAX_CASUS_BELLI = 2;
+// Slabija drzava gubi do 30 napetosti; puna kazna vec pri pola snage mete sa saveznicima (REQ-SW-418).
+const WEAKNESS_PENALTY = 30;
 
 function round(value) {
   return Math.round(value * 10) / 10;
 }
 
-// input = { relation, casusBelli: [razlozi], superiority, militaristic, pact, unRestricted, poorFunds }.
+function superiorityLabel(input) {
+  const allies = Number(input.targetAllies) || 0;
+  return `nadmoc ${round(input.superiority)}x${allies ? ` (sa ${allies} saveznika mete)` : ''}`;
+}
+
+// input = { relation, casusBelli: [razlozi], superiority, targetAllies?, militaristic, pact, unRestricted, poorFunds }.
+// superiority je manji od odnosa snaga na granici i odnosa poena prema meti sa saveznicima.
 // Vraca { value (0..100), parts: [{ label, value }] }.
 function computeWarTension(input) {
   const casus = Math.min(MAX_CASUS_BELLI, input.casusBelli.length);
+  const weakness = Math.min(1, 2 * Math.max(0, 1 - input.superiority));
   const parts = [
     { label: `odnos ${input.relation}`, value: 0.35 * Math.max(0, -input.relation) },
     { label: casus ? `povod: ${input.casusBelli.join(', ')}` : 'bez povoda', value: 15 * casus },
-    { label: `nadmoc ${round(input.superiority)}x`, value: 20 * Math.min(1, Math.max(0, input.superiority - 1)) },
+    { label: superiorityLabel(input), value: 20 * Math.min(1, Math.max(0, input.superiority - 1)) },
+    { label: `slabija vojska (${round(input.superiority)}x)`, value: -WEAKNESS_PENALTY * weakness },
     { label: 'Militaristicki profil', value: input.militaristic ? 10 : 0 },
     { label: 'pakt o nenapadanju', value: input.pact ? -25 : 0 },
     { label: 'UN mjera protiv drzave', value: input.unRestricted ? -20 : 0 },

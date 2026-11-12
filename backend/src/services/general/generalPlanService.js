@@ -1,5 +1,5 @@
 import {
-  GENERAL_RUN_ORDER, buildBudgetRequest, hasSectorDeficit, planBuy, planModernize, planMoveFight, planRecruit, planRefill,
+  GENERAL_RUN_ORDER, buildBudgetRequest, hasSectorDeficit, planBranches, planBuy, planModernize, planMoveFight, planRecruit, planRefill,
   planReorganize, planReserveMoves, planRetire, resolveForceRifles
 } from '../../../../shared/military/index.js';
 import { generalPost } from '../../../../shared/government/index.js';
@@ -52,7 +52,8 @@ function planOption(key, context, params) {
     case 'general.retire': return wrap(planRetire(army, params));
     case 'general.refill': return wrap(planRefill(army, params));
     case 'general.recruit': return { ...planRecruit(army, params), notes: [] };
-    case 'general.reorganize': return wrap(planReorganize(army, world, params));
+    // Vidove izvrsava enforceArmyBranches prije opcija; ovdje su samo u pregledu plana.
+    case 'general.reorganize': return wrap([...planBranches(army), ...planReorganize(army, world, params)]);
     case 'general.modernize': return { ...planModernize(army, params), notes: [] };
     case 'general.buy': return { ...planBuy(army, params), notes: [] };
     case 'general.reserveMoves': {

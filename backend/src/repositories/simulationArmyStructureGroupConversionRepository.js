@@ -18,6 +18,7 @@ import { changeStatePersonnel, findArmyStateId } from './simulationArmyPersonnel
 import { findSimulationTurnNumber } from './simulationArmyReserveRepository.js';
 import { findArmyReserveGroupId } from './simulationArmyCapacityRepository.js';
 import { applyArmyGroupNaming, ensureArmyDepthAllowed } from './simulationArmyGroupNamingRepository.js';
+import { ensureNotBranchConversion } from '../models/armyBranchRules.js';
 
 async function inTransaction(work) {
   await run('BEGIN TRANSACTION;');
@@ -180,6 +181,7 @@ async function convertSimulationArmyGroupType(simulationId, armyId, groupId, pay
     return convertUnitToHoldingGroup(simulationId, armyId, groupRow, payload);
   }
 
+  ensureNotBranchConversion(groupRow);
   return convertHoldingToUnitGroup(simulationId, armyId, groupRow, payload);
 }
 

@@ -7814,9 +7814,10 @@
     podrazumijevano 20%), odbrana granice prema drzavi X ili zone (grad i
     radijus u km), napad na drzavu X (do N% njene teritorije; broj celija
     mete se pamti pri zadavanju), zauzimanje gradova (lista), pomoc
-    savezniku (saveznik, udio snage), strateska rezerva i oslobadjanje
-    okupiranih gradova. Cilj se dodaje, mijenja, brise i pomjera gore/dole.
-    Vojska bez ciljeva ponasa se kao da ima "odbrana cijele drzave".
+    savezniku (saveznik, udio snage), strateska rezerva, oslobadjanje
+    okupiranih gradova i priprema napada na drzavu X (REQ-SW-474). Cilj se
+    dodaje, mijenja, brise i pomjera gore/dole. Vojska bez ciljeva ponasa se
+    kao da ima "odbrana cijele drzave".
 
 - id: REQ-SW-391
   name: Obracun generala i rucna naredjenja
@@ -8052,10 +8053,13 @@
     ciljevima koje je sam postavio; svaka izmjena ciljeva od strane GM-a
     preuzima tu vojsku. Ciljevi iz ratova: svaki neprijatelj ide najblizoj
     vojsci (bazni grad do najblizeg grada neprijatelja); kada je drzava
-    napadac (strana A), cilj je napad do zadatog procenta teritorije, inace
-    odbrana granice; oslobadjanje kada drzava ima okupirane gradove; na
-    kraju uvijek odbrana cijele drzave sa zadatom rezervom. Lista se
-    mijenja samo kada se razlikuje od postojece.
+    napadac (strana A) ili kada kontranapada (REQ-SW-475), cilj je napad do
+    zadatog procenta teritorije, inace odbrana granice; priprema napada na
+    metu rata koji premijer sprema (REQ-SW-474); oslobadjanje kada drzava ima
+    okupirane gradove, i to vojsci ciji je bazni grad najblizi nekom
+    okupiranom gradu; na kraju uvijek odbrana cijele drzave sa zadatom
+    rezervom. Redoslijed: odbrana granica, napadi, priprema, oslobadjanje,
+    odbrana drzave. Lista se mijenja samo kada se razlikuje od postojece.
 
 - id: REQ-SW-408
   name: Gradnja vazduhoplovnih baza
@@ -8207,27 +8211,33 @@
     Za drzavu i svaku mogucu metu (drzava sa kojom ona ili njen saveznik
     granici, koja nije njena, nije UN i nije vec neprijatelj) napetost je
     0.35 x max(0, -odnos) + 15 x povod (0..2) + 20 x min(1, max(0, nadmoc -
-    1)) + 10 (Militaristicki profil) - 25 (pakt o nenapadanju iz diplomatije
-    ili mira) - 20 (drzava je pod UN mjerom) - 15 (kasa Vojska < 4 poteza
-    obaveza), ogranicena na 0..100. Povod: nasa nacionalnost bar 50% nekog
-    njihovog grada; nasa teritorija koju drze ili im je pripala mirom;
-    napali su naseg saveznika; odbili su nas ultimatum ili prekrsili
-    sporazum prema nama (zadnjih 12 poteza). Nadmoc: snaga nasih jedinica u
-    100 km od zajednicke granice kroz njihovu; bez granice odnos ukupnih
-    vojnih poena drzava.
+    1)) - 30 x min(1, 2 x max(0, 1 - nadmoc)) + 10 (Militaristicki profil) -
+    25 (pakt o nenapadanju iz diplomatije ili mira) - 20 (drzava je pod UN
+    mjerom) - 15 (kasa Vojska < 4 poteza obaveza), ogranicena na 0..100.
+    Slabija drzava tako gubi do 30 napetosti, punu kaznu vec na pola snage
+    mete. Povod: nasa nacionalnost bar 50% nekog njihovog grada; nasa
+    teritorija koju drze ili im je pripala mirom; napali su naseg saveznika;
+    odbili su nas ultimatum ili prekrsili sporazum prema nama (zadnjih 12
+    poteza). Nadmoc je manja od dva odnosa: snaga nasih jedinica u 100 km od
+    zajednicke granice kroz njihovu (bez granice odnos ukupnih vojnih poena)
+    i nasi vojni poeni kroz zbir poena mete i njenih saveznika (savez iz
+    diplomatije, bez nas i nasih saveznika), jer saveznici ulaze u rat kada
+    je meta napadnuta. Stavka nadmoci navodi broj saveznika mete.
 
 - id: REQ-SW-419
   name: Predlog objave rata
   status: In Review
   refines: REQ-049
   description: >
-    premier.war za metu sa najvecom napetoscu iznad praga (40) predlaze rat
-    sa vjerovatnocom ((T - 40) / 60)^2 x 25%, ponovljivo po simulaciji,
-    potezu i paru drzava. Predlog je odluka koja ceka potvrdu (vrsta
-    declare_war, istice posle jednog poteza); drzava ima najvise jedan
-    otvoren predlog. Potvrda odmah pravi rat (drzava strana A, meta strana
-    B) postojecim tokom, sa pozivima saveznicima mete; zabrana (npr. pakt iz
-    mira) daje status "nije izvrsena".
+    premier.war za metu sa najvecom napetoscu iznad praga (40) odlucuje o
+    ratu sa vjerovatnocom ((T - 40) / 60)^2 x 25%, ponovljivo po simulaciji,
+    potezu i paru drzava. Uz "Priprema vojske prije objave" vecu od 0
+    odluka prvo pravi rat u pripremi (REQ-SW-474), a predlog objave dolazi
+    kada priprema istekne; uz 0 predlog ide odmah. Predlog je odluka koja
+    ceka potvrdu (vrsta declare_war, istice posle jednog poteza); drzava ima
+    najvise jedan otvoren predlog. Potvrda odmah pravi rat (drzava strana A,
+    meta strana B) postojecim tokom, sa pozivima saveznicima mete; zabrana
+    (npr. pakt iz mira) daje status "nije izvrsena".
 
 - id: REQ-SW-420
   name: Trazenje mira
@@ -8236,11 +8246,16 @@
   description: >
     premier.peace smatra rat izgubljenim kada drzava gubi teritoriju zadati
     broj poteza zaredom (4), izgubila je vise od zadatog procenta teritorije
-    od pocetka rata (20%) ili je kasa Vojska u minusu. Tada nudi najjacoj
-    drzavi protivnicke strane prekid vatre "status quo" od zadatog broja
-    poteza (8), kao odluku koja ceka odgovor te drzave (vrsta peace_offer).
-    Za jedan rat postoji najvise jedna otvorena ponuda drzave. Bez opcije
-    ministra spoljnih poslova ovo je jedini oblik ponude.
+    od pocetka rata (20%) ili je kasa Vojska u minusu. Tada nudi prekid
+    vatre "status quo" od zadatog broja poteza (8) protivniku koji drzi
+    najvise nase zvanicne teritorije (pa najjacem po vojnim poenima), kao
+    odluku koja ceka odgovor te drzave (vrsta peace_offer). Kada rat nije
+    izgubljen, drzava nudi mir pobjednika (REQ-SW-473), a inace prekid vatre
+    zbog pata ili iscrpljenosti (REQ-SW-472). Za jedan rat postoji najvise
+    jedna otvorena ponuda drzave; drzava ne nudi dok vazi prekid vatre ni
+    dok ceka da odgovori na ponudu protivnika u tom ratu. Bez opcije
+    ministra spoljnih poslova ponuda gubitnika je prekid vatre. Ponuda nosi
+    vrstu (gubitak, pobjeda, pat) i uslove.
 
 - id: REQ-SW-421
   name: Odgovor na ponudu mira
@@ -8251,9 +8266,12 @@
     ukljucenu opciju premier.peace sa odgovaranjem, njen premijer u istom
     potezu prihvata kada ne dobija teritoriju zadnjih zadati broj poteza ili
     i sama gubi rat, a inace odbija; bez toga odgovara GM (u multiplayeru
-    vlasnik) na traci odluka. Prihvatanje pravi sporazum o prekidu vatre
-    (potpisnici obje drzave, trajanje u mjesecima = potezi x 3) postojecim
-    tokom mira.
+    vlasnik) na traci odluka. Premijer odbija ponudu drzave kojoj je sam
+    ponudio mir pobjednika u istom ratu, i svaku dalju ponudu za rat i par
+    drzava za koje je u istom potezu vec prihvacena ponuda (nema dva
+    sporazuma iz jednog poteza). Prihvatanje pravi sporazum postojecim tokom
+    mira (prekid vatre: potpisnici obje drzave, trajanje u mjesecima =
+    potezi x 3; mir po sablonu: REQ-SW-438).
 
 - id: REQ-SW-422
   name: Prekid vatre zaustavlja kretanje
@@ -8522,15 +8540,19 @@
   refines: REQ-049
   description: >
     Opcija premier.war ima parametre "Ulazi u tudji rat na strani prijatelja"
-    (podrazumijevano iskljucen) i "Prijatelj sa odnosom bar" (podrazumijevano
-    70). Drzava koja nije ni u jednom ratu ulazi u aktivan rat na strani
-    drzave sa odnosom bar praga, ako na drugoj strani nema nase drzave,
-    saveznika, drzave sa odnosom bar praga ni drzave sa kojom imamo pakt o
-    nenapadanju; bira se prijatelj sa najboljim odnosom, najvise jedan
-    ulazak po potezu i samo kada ne postoji objava rata u istom potezu.
-    Ulazak je odluka join_war koja ceka potvrdu GM-a, a uz "bez potvrde GM-a"
-    premijer je sam potvrdjuje; izvrsilac dodaje drzavu kao ucesnika na
-    stranu prijatelja istim pravilima kao GM (nenapadanje, zabrana UN).
+    (podrazumijevano iskljucen), "Prijatelj sa odnosom bar" (podrazumijevano
+    70) i "Strana prijatelja sa nama ima bar" (podrazumijevano 100% snage
+    protivnika). Drzava koja nije ni u jednom ratu i ne sprema rat ulazi u
+    aktivan rat na strani drzave sa odnosom bar praga, ako na drugoj strani
+    nema nase drzave, saveznika, drzave sa odnosom bar praga ni drzave sa
+    kojom imamo pakt o nenapadanju, i ako zbir vojnih poena strane prijatelja
+    i nase drzave dostize zadati procenat zbira druge strane (preslabe strane
+    se navode u napomenama); bira se prijatelj sa najboljim odnosom, najvise
+    jedan ulazak po potezu i samo kada ne postoji odluka o ratu u istom
+    potezu. Ulazak je odluka join_war koja ceka potvrdu GM-a, a uz "bez
+    potvrde GM-a" premijer je sam potvrdjuje; izvrsilac dodaje drzavu kao
+    ucesnika na stranu prijatelja istim pravilima kao GM (nenapadanje,
+    zabrana UN).
 
 - id: REQ-SW-445
   name: Najava raskida saveza pri losem odnosu
@@ -8878,3 +8900,160 @@
     gradu, jedinice vec na granici (do 15 km) se ne pomjeraju, a isto naredjenje se ne ponavlja.
     Izvjestaj navodi granice (susjed i najblizi svoj grad) i broj rasporedjenih jedinica. Parametar
     "U miru rasporedi jedinice uz granice" (podrazumijevano ukljuceno) iskljucuje ovo ponasanje.
+
+- id: REQ-SW-470
+  name: Vidovi vojske (KoV, RV i PVO, RM)
+  status: In Review
+  refines: REQ-038
+  description: >
+    Holding grupa na vrhu vojske moze biti vid vojske (kolona branch_kind: ground = KoV, air = RV i
+    PVO, navy = RM). Vid se bira u modalu grupe (polje "Vid vojske", samo za holding bez nadredjene
+    grupe); uvijek je na vrhu vojske, ima rucni naziv (podrazumijevano skracenica vida), ne moze
+    postati jedinica i ne moze biti Rezerva. Vid ne ulazi u sablon naziva ni u broj nivoa: njegova
+    djeca se imenuju i broje kao da su na vrhu vojske (brigada u KoV je "1. pjesadijska brigada",
+    ne "21."), pa vid ne trosi jedan od 4 nivoa. Vid se ne prikazuje na mapi (njegove formacije su
+    na vrhu), ne prima naredjenja kretanja i nikada nije blok generala. Pri uvodjenju kolone postojeci
+    holdinzi na vrhu vojske nazvani KOV/Kopnena vojska, RV i PVO/RV/PVO ili RM/Ratna mornarica
+    postaju odgovarajuci vid. Na stranici vojske tip cvora je "Vid vojske (nije na mapi)".
+
+- id: REQ-SW-471
+  name: General drzi vidove vojske
+  status: In Review
+  refines: REQ-046
+  description: >
+    Svaki potez AI general, prije svojih opcija i nezavisno od njih, obezbjedjuje vidove vojske: ako
+    vojska nema KoV ili RV i PVO, pravi ih (holding na vrhu, rucni naziv), a svaku grupu na vrhu
+    vojske (osim Rezerve i vidova) premjesta u njen vid: RV i PVO kada su sve njene jedinice
+    vazduhoplovne, helikopterske ili PVO, inace KoV. Radnje se upisuju u izvjestaj opcije
+    Reorganizacija (i u pregled plana). Grupisanje jedinica u holding (Reorganizacija) radi i sa
+    jedinicama direktno u vidu i novi holding ostaje u istom vidu.
+
+- id: REQ-SW-472
+  name: Mir zbog pata ili iscrpljenosti
+  status: In Review
+  refines: REQ-049
+  description: >
+    Opcija premier.peace ima parametre "Pat: front miruje" (podrazumijevano 8
+    poteza, 0 iskljucuje) i "Iscrpljenost: rat traje" (podrazumijevano 24
+    poteza, 0 iskljucuje). Rat koji drzava nije izgubila i u kom ne nudi mir
+    pobjednika je u patu kada traje bar zadati broj poteza, a teritorija
+    drzave se za tih zadnjih poteza promijenila najvise 1%; iscrpljenost vazi
+    kada rat traje bar zadati broj poteza, bez obzira na front. Tada premijer
+    nudi prekid vatre (zadati broj poteza, bez reparacija) protivniku koji
+    drzi najvise nase teritorije, pa najjacem. Posle ponude pata ili pobjede
+    drzava u tom ratu ne nudi ponovo 3 poteza (pauza vazi i kada je ponuda
+    odbijena ili istekla). Napomene izvjestaja navode zasto ponude nema.
+
+- id: REQ-SW-473
+  name: Ponuda mira pobjednika
+  status: In Review
+  refines: REQ-049
+  description: >
+    Opcija premier.peace ima parametre "Pobjednik nudi mir "zadrzi
+    okupirano"" (podrazumijevano ukljuceno) i "Reparacije u ponudi
+    pobjednika" (0-50%, podrazumijevano 0). Kada drzava ne gubi rat, a neki
+    protivnik ga gubi po istim pravilima (REQ-SW-420, njegova teritorija i
+    njegova kasa Vojska) i drzimo bar jednu njegovu zvanicnu celiju, premijer
+    tom protivniku (kada ih je vise, onome cije celije drzimo najvise) nudi
+    mir "zadrzi okupirano" sa zadatim reparacijama na 8 poteza. Ponuda je
+    odluka peace_offer sa vrstom "pobjeda"; prihvatanje pravi mir postojecim
+    tokom (REQ-SW-438), a drzava koja nudi izlazi iz rata.
+
+- id: REQ-SW-474
+  name: Priprema rata prije objave
+  status: In Review
+  refines: REQ-049
+  description: >
+    Opcija premier.war ima parametar "Priprema vojske prije objave" (0-8,
+    podrazumijevano 2 poteza). Kada premijer odluci o ratu (REQ-SW-419),
+    drzava dobija rat u pripremi (meta i potez objave, kolone
+    war_plan_target_id i war_plan_ready_turn na drzavi). Ministar odbrane uz
+    opciju "Priprema napada kada premijer sprema rat" (podrazumijevano
+    ukljuceno) vojsci najblizoj meti dodaje cilj "Priprema napada" na tu
+    drzavu; general za taj cilj pravi sektore napada na zajednickoj granici
+    bez mete napada, pa slobodne jedinice samo okuplja na granici (najmanje
+    jedna jedinica, inace dok ne postignu nadmoc napada), bez napada dok meta
+    nije neprijatelj. Premijer u pripremi ne ulazi u tudji rat. Kada potez
+    objave dodje, premijer pravi predlog ili objavu rata i brise pripremu;
+    pripremu otkazuje kada meta vise nije moguca ili napetost nije iznad
+    praga. Izvjestaj i pregled navode pripremu i potez objave.
+
+- id: REQ-SW-475
+  name: Kontranapad branioca
+  status: In Review
+  refines: REQ-047
+  description: >
+    Opcija defense.generals ima parametre "Kontranapad kada je drzava jaca"
+    (podrazumijevano ukljuceno) i "Kontranapad pri snazi bar"
+    (podrazumijevano 150% neprijatelja). Snaga je odnos zbira vojnih poena
+    svojih drzava i zbira poena svih neprijatelja u poslednjem upisanom
+    potezu. Kada drzava nije napadac, a odnos dostize prag, vojska dodijeljena
+    neprijatelju dobija cilj napada (do zadatog procenta teritorije) umjesto
+    odbrane granice; zapoceti kontranapad ministar zadrzava dok je odnos bar
+    100%. Napomena izvjestaja navodi odnos snaga.
+
+- id: REQ-SW-476
+  name: Kes stanja u AI fazama poteza
+  status: In Review
+  refines: REQ-044
+  description: >
+    Faze premijera, ministra odbrane i ostalih ministara dijele kes jedne
+    faze: mapa, susjedstvo drzava, gradovi, imena drzava, pravila bitke,
+    jedinice na mapi, nacionalnosti gradova i vojni poeni citaju se jednom po
+    fazi umjesto za svaku opciju svake drzave. Ratovi, sporazumi, odnosi,
+    kase, vojske i odluke se i dalje citaju svjeze. Radnja koja mijenja mapu
+    u fazi (pokrenut ustanak, prihvacena ponuda sporazuma ili ultimatuma)
+    brise kes. Odgovori na ponude mira i saglasnosti rade van kesa, a van
+    faza (pregledi) kes ne postoji.
+
+- id: REQ-SW-477
+  name: Manjak naoruzanja ispod holdinga
+  status: In Review
+  refines: REQ-037
+  description: >
+    Kada je na stranici vojske izabran holding bilo kog nivoa (i vid vojske), panel formacijske
+    tablice prikazuje po tipu naoruzanja zbir onoga sto nedostaje svim jedinicama u podstablu
+    tog holdinga (po njihovim formacijskim tablicama), broj jedinica sa manjkom, koliko od toga
+    trenutno ima u Rezervi vojske i koliko jos treba nabaviti. Prikazuju se samo tipovi kojima
+    nesto fali; bez manjka panel javlja da jedinicama ispod cvora nista ne nedostaje.
+
+- id: REQ-SW-478
+  name: Modernizacija jedinice ili holdinga iz Rezerve
+  status: In Review
+  refines: REQ-037
+  description: >
+    Panel formacijske tablice jedinice ili holdinga ima dugme "Modernizuj iz Rezerve". Za jedinicu
+    (ili svaku jedinicu u podstablu holdinga, osim onih u Rezervi i onih koje se formiraju ili
+    rasformiraju) po svakoj kategoriji naoruzanja najslabiji komadi jedinice (poen po komadu:
+    napad, odbrana i izdrzljivost) mijenjaju se komad za komad za najjace komade iste kategorije
+    iz Rezerve, dok god je komad iz Rezerve strogo jaci. Zamijenjeni komadi idu u Rezervu, broj
+    komada u jedinici se ne mijenja, pa formacijska tablica i broj vojnika sa puskom ostaju isti.
+    Komadi u prelazu (rezerva) se ne diraju, a prebaceni komadi ulaze u uobicajeni prelaz izmedju
+    Rezerve i aktivnog sastava. Ovo nije proces modernizacije (nadogradnje) naoruzanja, vec samo
+    preraspodjela postojeceg naoruzanja. Endpoint je
+    POST /simulations/:id/armies/:armyId/groups/:groupId/upgrade-from-reserve.
+
+- id: REQ-SW-479
+  name: Konfederacija u filterima lista po drzavi
+  status: In Review
+  refines: REQ-011
+  description: >
+    Liste Univerziteti, Fabrike, Gradovi i Inzenjeri u filteru po drzavi prikazuju i konfederaciju
+    (oznaka "(konfederacija)") kada je u listi bar jedna njena clanica, iako konfederacija nema
+    svoje gradove. Izbor konfederacije prikazuje stavke konfederacije i svih njenih clanica; izbor
+    clanice i dalje prikazuje samo nju. Backend uz konfederaciju salje memberIds. Filter arhive
+    hronike vise ne izbacuje konfederacije, pa se mogu traziti vijesti o konfederaciji (npr. vojna moc).
+
+- id: REQ-SW-480
+  name: Raspored kupljenog naoruzanja po slobodnom mjestu
+  status: In Review
+  refines: REQ-013
+  description: >
+    Kod rasporeda potpisanog ugovora (ili tendera) u holding, podrazumijevana raspodjela je "Po
+    slobodnom mjestu": naoruzanje ide samo u jedinice koje po formacijskoj tablici imaju mjesta za tu
+    kategoriju (npr. tenkovi ne idu u pjesadijske jedinice), ravnomjerno do slobodnog mjesta, a ostatak
+    se prikazuje kao "ide u Rezervu". Dok korisnik rucno ne promijeni raspodjelu, ugovor se cuva bez
+    rucne raspodjele, pa isporuka puni slobodna mjesta u trenutku predaje i visak salje u Rezervu.
+    Uz svaku jedinicu prikazuje se slobodno mjesto ili "Nema mjesta po formacijskoj tablici".
+    Sablon "Po slobodnom mjestu" je dostupan i u ostalim raspodjelama. Kada je odrediste jedinica
+    bez dovoljno mjesta, raspored upozorava koliko ide u Rezervu.
