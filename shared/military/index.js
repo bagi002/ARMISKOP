@@ -12,6 +12,7 @@ export { planBranches } from './generalBranchPlanner.js';
 export { planBuy, planModernize, resolveFormationGaps, resolveFormationNeeds } from './generalProcurementPlanner.js';
 export { buildBudgetRequest } from './generalBudgetRequest.js';
 export { CELLS_PER_BASE_UNIT, resolveForceRifles, resolveForceTarget } from './generalForceTarget.js';
+export { FORCE_MIX, REQUIRED_TYPES, applyForcePlan, planForceUnits, resolveForceWeapons, unitWeapons } from './generalForceMix.js';
 export { HEAVY_UNIT_TYPES, resolveReserveSoldierNeeds, sumReserveSoldierNeeds } from './generalReserveNeeds.js';
 // Ministar odbrane (REQ-SW-403..408).
 export { defaultSpecParams, normalizeSpecParams } from './optionParamSpecs.js';

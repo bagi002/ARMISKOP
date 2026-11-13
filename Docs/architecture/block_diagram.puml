@@ -1911,4 +1911,11 @@ component "General Market Service\n(buyBestAvailable: najbolja ponuda + do 3 alt
 component "Procurement Compose Service\n(marza po cijeni prije vladinog popusta; REQ-SW-497)" as ProcCompose497
 GeneralMarket497 --> ProcCompose497
 
+' REQ-SW-498: razvoj cijele vojske po sastavu
+component "General Force Mix\n(FORCE_MIX, obavezni RV i PVO, planForceUnits, resolveForceWeapons; REQ-SW-498)" as ForceMix498
+component "General Procurement Planner\n(oprema planiranih rodova, kljucno naoruzanje prvo; REQ-SW-498)" as Procurement498
+component "General Logistics Planner\n(planNewUnits: rod iz plana sastava kad oprema stigne; REQ-SW-498)" as Logistics498
+ForceMix498 --> Procurement498
+ForceMix498 --> Logistics498
+
 @enduml

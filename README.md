@@ -2197,3 +2197,5 @@ Formacija koja ima i jedinice u rezervnom sastavu moze dobiti naredjenje: krecu 
 General salje u rezervni sastav i jedinice van grada (na svojoj teritoriji, daleko od prijetnje), a u zahtjevu za budzet racuna samo snagu aktivnog sastava (REQ-SW-496).
 
 General u miru drzi stabilan raspored po granicnim sektorima (bez premjestanja iz poteza u potez), a pri kupovini pokusava i do 3 alternativna proizvoda iste kategorije; popust vladinog pregovaraca nabavke vise ne izaziva odbijanje ponude (REQ-SW-497).
+
+General razvija cijelu vojsku po ciljnom sastavu rodova: svaka vojska dobija vazduhoplovnu (RV) i PVO jedinicu, a ostale nove jedinice su rod koji najvise zaostaje. General prvo kupuje kljucno naoruzanje tih rodova, a regrutacija pravi jedinicu kada oprema stigne u Rezervu (REQ-SW-498).

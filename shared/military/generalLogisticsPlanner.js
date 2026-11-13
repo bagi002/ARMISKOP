@@ -1,7 +1,7 @@
 import {
-  PERSONNEL_LIMITS, SOLDIER_SALARY, WEAPON_CATEGORY_ORDER, resolveDefaultPersonnel, resolveStaffingFill, resolveUnitTypeLabel
+  PERSONNEL_LIMITS, SOLDIER_SALARY, STAFFING_TABLE, WEAPON_CATEGORY_ORDER, resolveDefaultPersonnel, resolveStaffingFill, resolveUnitTypeLabel
 } from '../weapons/unitFormationPolicy.js';
-import { resolveReserveSoldierNeeds } from './generalReserveNeeds.js';
+import { HEAVY_UNIT_TYPES, resolveReserveSoldierNeeds } from './generalReserveNeeds.js';
 
 // Popuna i regrutacija (REQ-SW-395). army.groups: { id, parentId, type, isDefault, unitType, personnel,
 // zone, phase, engagedBattleId, name, counts: { kategorija: komada }, capacity: { kategorija: maksimum } | null }.
@@ -65,30 +65,51 @@ function planRecruit(army, params) {
   return planNewUnits(army, params, salaryLeft, { actions, skipped });
 }
 
-// Nove jedinice od pusaka u Rezervi; tip prati tesko naoruzanje koje u Rezervi ceka vojnike, inace pjesadija.
+// Rod iz plana sastava (army.forceUnits, REQ-SW-498) cije kljucno naoruzanje je stiglo u Rezervu; { unitType, capacity }.
+function plannedType(queue, reserve) {
+  for (const unitType of queue) {
+    if (unitType === 'infantry') return { unitType, capacity: Infinity };
+    const key = HEAVY_UNIT_TYPES.find((entry) => entry.unitType === unitType)?.category;
+    const perHundred = key ? STAFFING_TABLE[unitType][key] : 0;
+    const capacity = perHundred > 0 ? Math.floor(((reserve[key] ?? 0) * 100) / perHundred) : 0;
+    if (capacity >= PERSONNEL_LIMITS.min) return { unitType, capacity };
+  }
+  return null;
+}
+
+// Nove jedinice od pusaka u Rezervi: prvo rodovi iz plana sastava, pa tesko naoruzanje koje ceka vojnike;
+// pjesadija samo kada je u planu ili plana nema (puske za RV i PVO ne postaju pjesadija).
 function planNewUnits(army, params, salaryStart, result) {
   let salaryLeft = salaryStart;
-  let rifles = army.reserveCounts.small_arms ?? 0;
-  const needs = resolveReserveSoldierNeeds(army.reserveCounts);
+  const reserve = { ...army.reserveCounts };
+  let rifles = reserve.small_arms ?? 0;
+  const queue = [...(army.forceUnits ?? [])];
   const unitsOfType = new Map();
   activeUnits(army).forEach((group) => unitsOfType.set(group.unitType, (unitsOfType.get(group.unitType) ?? 0) + 1));
   // Potreba se dijeli brojem vec postojecih jedinica tipa, pa vojska dobija mjesavinu tipova.
   const score = (entry) => entry.soldiers / (1 + (unitsOfType.get(entry.unitType) ?? 0));
   for (let index = 0; index < MAX_NEW_UNITS && rifles >= params.newUnitMinRifles; index += 1) {
-    const need = needs.filter((entry) => entry.soldiers >= PERSONNEL_LIMITS.min).sort((left, right) => score(right) - score(left))[0];
-    const unitType = need?.unitType ?? 'infantry';
-    const personnel = Math.min(resolveDefaultPersonnel(unitType), rifles, Math.floor(salaryLeft / SOLDIER_SALARY.active));
+    const planned = plannedType(queue, reserve);
+    const need = planned ? null : resolveReserveSoldierNeeds(reserve)
+      .filter((entry) => entry.soldiers >= PERSONNEL_LIMITS.min).sort((left, right) => score(right) - score(left))[0];
+    if (!planned && !need && army.forceUnits?.length && !queue.includes('infantry')) break;
+    const unitType = planned?.unitType ?? need?.unitType ?? 'infantry';
+    const personnel = Math.min(resolveDefaultPersonnel(unitType), rifles, planned?.capacity ?? Infinity, Math.floor(salaryLeft / SOLDIER_SALARY.active));
     if (personnel < PERSONNEL_LIMITS.min) {
       result.skipped.push('Nova jedinica: nema budzeta za plate');
       break;
     }
     const typeLabel = resolveUnitTypeLabel(unitType);
     const label = typeLabel === typeLabel.toUpperCase() ? typeLabel : typeLabel.toLowerCase();
-    const why = need ? `, za ${need.category} u Rezervi` : '';
+    const why = planned ? ', po sastavu vojske' : need ? `, za ${need.category} u Rezervi` : '';
     result.actions.push({ kind: 'newUnit', unitType, personnel, reason: `Nova ${label} jedinica: ${personnel} vojnika od ${rifles} pusaka u Rezervi${why}` });
     rifles -= personnel;
     salaryLeft -= personnel * SOLDIER_SALARY.active;
-    if (need) need.soldiers -= personnel;
+    // Naoruzanje dodijeljeno ovoj jedinici ne trazi jos jednu jedinicu u istom potezu.
+    WEAPON_CATEGORY_ORDER.forEach((category) => {
+      reserve[category] = Math.max(0, (reserve[category] ?? 0) - Math.ceil(((STAFFING_TABLE[unitType]?.[category] ?? 0) * personnel) / 100));
+    });
+    if (planned) queue.splice(queue.indexOf(unitType), 1);
     unitsOfType.set(unitType, (unitsOfType.get(unitType) ?? 0) + 1);
   }
   if ((army.forceRifles ?? 0) > 0 && rifles < params.newUnitMinRifles && !result.actions.some((action) => action.kind === 'newUnit')) {

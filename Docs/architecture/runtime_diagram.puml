@@ -2956,4 +2956,12 @@ group REQ-SW-497 general u miru i kupovina
   Backend -> Backend : composeOffer -> ocjena marze po listUnitPrice, kupac placa snizenu cijenu
 end
 
+' REQ-SW-498: razvoj cijele vojske po sastavu
+group REQ-SW-498 general razvija sve rodove
+  Backend -> Backend : loadGeneralContext -> ponude -> applyForcePlan (obavezni RV/PVO + rod koji zaostaje)
+  Backend -> Backend : planBuy -> kljucno naoruzanje planiranih rodova prvo, pa ostala oprema
+  Backend -> Backend : planRecruit -> nova jedinica planiranog roda kad oprema stigne u Rezervu
+  Backend -> Backend : buildBudgetRequest -> popuna ukljucuje opremu planiranih jedinica
+end
+
 @enduml

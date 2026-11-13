@@ -1,5 +1,5 @@
 import { STATE_BUDGET, resolveUnassignedBalance, splitIncomeByShares } from '../../../../shared/economy/index.js';
-import { buildBudgetRequest, isAttackGoal, resolveForceRifles } from '../../../../shared/military/index.js';
+import { buildBudgetRequest, isAttackGoal, applyForcePlan } from '../../../../shared/military/index.js';
 import { loadBudgetShares, loadPotBalances, syncStatePots } from '../../repositories/simulationStateBudgetPotRepository.js';
 import { loadStateTurnIncomes } from '../../repositories/simulationStateIncomeRepository.js';
 import { listStateArmyBudgets } from '../../repositories/armyBudget/armyBudgetPotRepository.js';
@@ -25,7 +25,7 @@ async function loadArmyRequest(simulationId, armyId, offers, obligations) {
   if (!world) return { mandatory: obligations.total, fill: 0, growth: 0 };
   const army = await loadGeneralArmy(simulationId, armyId);
   army.offers = offers;
-  army.forceRifles = resolveForceRifles(world);
+  applyForcePlan(army, world);
   army.referencePrices = resolveReferencePrices();
   const request = buildBudgetRequest(army, world, obligations);
   return { mandatory: request.mandatory, fill: request.fill, growth: request.growth };

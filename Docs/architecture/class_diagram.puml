@@ -8680,4 +8680,14 @@ class ContractOfferComposer497 <<module>> {
 }
 GeneralMarketService497 --> ContractOfferComposer497
 
+' REQ-SW-498: razvoj cijele vojske po sastavu
+class GeneralForceMix498 <<module>> {
+  +FORCE_MIX : udio rodova
+  +REQUIRED_TYPES : aviation, air_defense
+  +planForceUnits(army, world) : rodovi novih jedinica
+  +resolveForceWeapons(army, world) : { units, weapons }
+  +applyForcePlan(army, world) : forceUnits, forceWeapons, forceRifles
+}
+GeneralForceMix498 --> GeneralMarketService497
+
 @enduml

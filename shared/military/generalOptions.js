@@ -27,7 +27,7 @@ const GENERAL_OPTION_SPECS = Object.freeze([
   {
     key: 'general.buy',
     label: 'Kupovina naoruzanja',
-    summary: 'Kupuje naoruzanje koje nedostaje formacijskoj tablici, samo iz budzeta vojske koji ostane posle obaveza; raspisuje tender kada market nema dovoljno i otkazuje ugovore koji kasne.',
+    summary: 'Kupuje naoruzanje koje nedostaje formacijskoj tablici i opremu novih jedinica po sastavu vojske (prvo RV i PVO), samo iz budzeta vojske koji ostane posle obaveza; raspisuje tender kada market nema dovoljno i otkazuje ugovore koji kasne.',
     paramSpecs: [
       numberSpec('budgetSharePercent', 'Najvise % raspolozivog budzeta', 5, 100, 5, 50, '%'),
       numberSpec('maxQuantityPerOrder', 'Najvise komada po ugovoru', 1, 5000, 1, 500),
@@ -51,7 +51,7 @@ const GENERAL_OPTION_SPECS = Object.freeze([
   {
     key: 'general.recruit',
     label: 'Regrutacija',
-    summary: 'Dopunjava ljude do broja pusaka i velicine tipa, otpusta nenaoruzane i od pusaka u Rezervi pravi nove jedinice (tip prema teskom naoruzanju u Rezervi, inace pjesadija).',
+    summary: 'Dopunjava ljude do broja pusaka i velicine tipa, otpusta nenaoruzane i od pusaka u Rezervi pravi nove jedinice po sastavu vojske (svaka vojska ima RV i PVO, rod koji najvise zaostaje), inace prema teskom naoruzanju u Rezervi.',
     paramSpecs: [
       numberSpec('budgetSharePercent', 'Najvise % raspolozivog budzeta za nove plate', 0, 100, 5, 20, '%'),
       numberSpec('newUnitMinRifles', 'Najmanje pusaka u Rezervi za novu jedinicu', 50, 1500, 50, 300)

@@ -1,6 +1,6 @@
 import { WEAPON_CATEGORY_ORDER } from '../weapons/unitFormationPolicy.js';
 import { activeUnits } from './generalLogisticsPlanner.js';
-import { sumReserveSoldierNeeds } from './generalReserveNeeds.js';
+import { HEAVY_UNIT_TYPES, sumReserveSoldierNeeds } from './generalReserveNeeds.js';
 
 const MAX_TENDER_QUANTITY = 5000;
 
@@ -39,7 +39,8 @@ function planModernize(army, params) {
 }
 
 // Potreba po kategoriji: manjak formacijske tablice aktivnih jedinica; puske dobijaju i vojnike koje trazi tesko
-// naoruzanje iz Rezerve (nove jedinice, REQ-SW-397) i nove jedinice mirnodopske snage (army.forceRifles, REQ-SW-463).
+// naoruzanje iz Rezerve (nove jedinice, REQ-SW-397), a nove jedinice po sastavu vojske (army.forceWeapons,
+// REQ-SW-463, REQ-SW-498) traze naoruzanje svog roda.
 function resolveFormationNeeds(army) {
   const needs = Object.fromEntries(WEAPON_CATEGORY_ORDER.map((category) => [category, 0]));
   activeUnits(army).forEach((group) => {
@@ -48,7 +49,9 @@ function resolveFormationNeeds(army) {
       needs[category] += Math.max(0, (group.capacity[category] ?? 0) - (group.counts[category] ?? 0));
     });
   });
-  needs.small_arms += sumReserveSoldierNeeds(army.reserveCounts) + (army.forceRifles ?? 0);
+  needs.small_arms += sumReserveSoldierNeeds(army.reserveCounts);
+  if (army.forceWeapons) WEAPON_CATEGORY_ORDER.forEach((category) => { needs[category] += army.forceWeapons[category] ?? 0; });
+  else needs.small_arms += army.forceRifles ?? 0;
   return needs;
 }
 
@@ -82,12 +85,20 @@ function planTender(army, params, category, rest, budget) {
   };
 }
 
+// Kljucno naoruzanje planiranih rodova (army.forceUnits, REQ-SW-498) kupuje se prvo, inace ga puske i oklop
+// uvijek pretekne u budzetu i RV/PVO nikad ne nastanu.
+function resolveBuyOrder(army) {
+  const first = (army.forceUnits ?? []).map((unitType) => HEAVY_UNIT_TYPES.find((entry) => entry.unitType === unitType)?.category)
+    .filter(Boolean);
+  return [...new Set([...first, ...WEAPON_CATEGORY_ORDER])];
+}
+
 function planBuy(army, params) {
   let budget = Math.max(0, army.spendable) * params.budgetSharePercent / 100;
   const gaps = resolveFormationGaps(army);
   const actions = planCancelLate(army, params);
   const skipped = [];
-  for (const category of WEAPON_CATEGORY_ORDER) {
+  for (const category of resolveBuyOrder(army)) {
     if (gaps[category] <= 0) continue;
     const offer = army.offers[category];
     const quantity = offer ? Math.min(gaps[category], offer.maxQuantity, params.maxQuantityPerOrder, Math.floor(budget / offer.price)) : 0;

@@ -9310,3 +9310,20 @@
     pokusanih proizvoda. (3) Popust pregovaraca nabavke u vladi kupca (REQ-SW-308) snosi firma: kupac
     placa snizenu cijenu, a firma ocjenjuje minimalnu marzu po cijeni prije popusta, pa bonus vise ne
     dovodi do odbijanja ponude zbog cijene.
+
+- id: REQ-SW-498
+  name: Razvoj cijele vojske generala po sastavu (RV, PVO i ostali rodovi)
+  status: In Review
+  refines: REQ-013
+  description: >
+    General razvija sve rodove vojske, ne samo pjesadiju. Ciljni sastav (FORCE_MIX) daje udio rodova:
+    pjesadija 26%, mehanizovane 16%, oklopne 10%, artiljerija 12%, PVO 12%, avijacija 14%, helikopteri 10%
+    (motorizovane i specijalne se broje kao pjesadija). Svaka vojska mora imati bar jednu vazduhoplovnu
+    (RV) i jednu PVO jedinicu; one se planiraju i kada mirnodopska snaga (REQ-SW-463) nema manjak. Ostale
+    nove jedinice ovog poteza (najvise 3) su rod koji najvise zaostaje za ciljnim udjelom. Rod cije kljucno
+    naoruzanje nema ponudu na marketu, a nema ga u Rezervi ni u ugovorima, ne ulazi u plan. Kupovina trazi
+    cijelu opremu planiranih jedinica po formacijskoj tablici roda (i zahtjev za budzet je racuna u popuni),
+    a kljucno naoruzanje planiranih rodova kupuje prvo. Regrutacija pravi novu jedinicu planiranog roda
+    cim njeno kljucno naoruzanje stigne u Rezervu (velicina do kapaciteta tog naoruzanja); puske namijenjene
+    RV i PVO ne postaju pjesadija dok pjesadija nije u planu. Naoruzanje dodijeljeno novoj jedinici u istom
+    potezu ne trazi jos jednu jedinicu.

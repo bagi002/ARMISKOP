@@ -1,6 +1,6 @@
 import {
   GENERAL_RUN_ORDER, buildBudgetRequest, hasSectorDeficit, planBranches, planBuy, planModernize, planMoveFight, planRecruit, planRefill,
-  planReorganize, planReserveMoves, planRetire, resolveForceRifles
+  planReorganize, planReserveMoves, planRetire, applyForcePlan
 } from '../../../../shared/military/index.js';
 import { generalPost } from '../../../../shared/government/index.js';
 import { loadMandateOptionState } from '../../repositories/government/mandateRepository.js';
@@ -11,7 +11,8 @@ import { loadBestOffers } from './generalMarketService.js';
 import { resolveReferencePrices } from './generalReferencePrices.js';
 
 // Planovi generala (REQ-SW-391..399): isti planeri za pregled "sta bih uradio" i za obracun.
-const NEEDS_OFFERS = new Set(['general.buy', 'general.modernize', 'general.retire']);
+// Regrutacija cita ponude da plan sastava (REQ-SW-498) bude isti kao pri kupovini.
+const NEEDS_OFFERS = new Set(['general.buy', 'general.modernize', 'general.retire', 'general.recruit']);
 const NEEDS_WORLD = new Set(['general.moveFight', 'general.reserveMoves', 'general.reorganize']);
 // Kupovina i regrutacija citaju svijet za mirnodopsku snagu (REQ-SW-463), ali rade i bez mape.
 const USES_WORLD = new Set([...NEEDS_WORLD, 'general.buy', 'general.recruit']);
@@ -35,9 +36,9 @@ async function loadGeneralContext(simulationId, armyId, stateId, { offers = fals
   const army = await loadGeneralArmy(simulationId, armyId, engaged);
   const budget = await loadArmyBudgetSummary(armyId);
   army.spendable = Number(budget?.spendable ?? 0);
-  army.forceRifles = resolveForceRifles(worldData);
   army.referencePrices = resolveReferencePrices();
   if (offers) army.offers = await loadBestOffers(simulationId, stateId);
+  applyForcePlan(army, worldData);
   return { world: worldData, army, budget };
 }
 
