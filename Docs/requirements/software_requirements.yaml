@@ -9294,3 +9294,19 @@
     radijusu grada, jer jedinica van grada sama krece do najblizeg svog grada (REQ-SW-494). Zahtjev
     generala za budzet rasta (REQ-SW-399) racuna prisutnu snagu sektora samo od jedinica aktivnog
     sastava, kao i raspored po sektorima i manjak sektora, jer rezervni sastav ne ide u bitke.
+
+- id: REQ-SW-497
+  name: Stabilan mirnodopski raspored generala i kupovina uz alternativne ponude
+  status: In Review
+  refines: REQ-013
+  description: >
+    (1) Mirnodopski raspored generala (REQ-SW-397) je stabilan iz poteza u potez: glavni granicni sektor
+    prema susjedu bira se po najduzem dijelu granice (ne po trenutnom polozaju stranih jedinica), tezina
+    sektora je osnovna tezina plus ukupna snaga susjeda, a blok cije je naredjenje ili polozaj unutar 40 km
+    od centra nekog sektora ostaje dodijeljen tom sektoru. Svaki sektor dobija bar jedan blok (najblizi
+    slobodan ili preuzet od sektora sa vise blokova), ostatak se dijeli po tezini. Blokovi koji su vec
+    stigli ne dobijaju novo naredjenje. (2) Kupovina generala za svaku kategoriju pokusava najbolju
+    ponudu pa do 3 alternativna proizvoda iste kategorije; preskocena kupovina navodi odbijanja svih
+    pokusanih proizvoda. (3) Popust pregovaraca nabavke u vladi kupca (REQ-SW-308) snosi firma: kupac
+    placa snizenu cijenu, a firma ocjenjuje minimalnu marzu po cijeni prije popusta, pa bonus vise ne
+    dovodi do odbijanja ponude zbog cijene.

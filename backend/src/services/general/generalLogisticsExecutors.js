@@ -6,7 +6,7 @@ import { modernizeSimulationArmyWeaponStack } from '../../repositories/simulatio
 import { withTransaction } from '../../repositories/simulationWarWriteHelpers.js';
 import { cancelContractRemainder } from '../companies/contractService.js';
 import { createTender } from '../companies/tenderService.js';
-import { buyIntoReserve } from './generalMarketService.js';
+import { buyBestAvailable } from './generalMarketService.js';
 import { attempt } from './generalReport.js';
 import { newestGroupId } from './generalUnitExecutors.js';
 
@@ -79,16 +79,17 @@ async function executeBuy({ simulationId, armyId, stateId, context, plan, params
       continue;
     }
     try {
-      const result = await buyIntoReserve(simulationId, {
-        stateId, armyId, reserveGroupId: context.army.reserveGroupId, productId: action.productId, quantity: action.quantity, budget
+      const offer = context.army.offers?.[action.category] ?? { productId: action.productId, name: action.name };
+      const result = await buyBestAvailable(simulationId, {
+        offer, quantity: action.quantity, stateId, armyId, reserveGroupId: context.army.reserveGroupId, budget
       });
       if (result.skipped) {
-        report.skipped.push({ text: `${action.name}: ${result.skipped}` });
+        report.skipped.push({ text: `Kupovina nije uspjela - ${result.skipped}` });
         continue;
       }
       budget -= result.cost;
       report.spent += result.cost;
-      report.actions.push({ text: `${action.name} x${result.quantity}: ugovor ${Math.round(result.total)} (sada ${Math.round(result.cost)}), isporuka u Rezervu` });
+      report.actions.push({ text: `${result.name} x${result.quantity}: ugovor ${Math.round(result.total)} (sada ${Math.round(result.cost)}), isporuka u Rezervu` });
     } catch (error) {
       report.skipped.push({ text: `${action.name}: ${error.message}` });
     }

@@ -25,7 +25,10 @@ function priceBatch(input, batch, termsInput) {
   // Pregovarac nabavke u vladi kupca (REQ-SW-308): faktor < 1 snizava jedinicnu cenu.
   const factor = input.governmentPriceFactor ?? 1;
   if (factor === 1) return { ...batch, ...pricing };
-  return { ...batch, ...pricing, unitPrice: Math.round(pricing.unitPrice * factor * 100) / 100, governmentPriceFactor: factor };
+  return {
+    ...batch, ...pricing, unitPrice: Math.round(pricing.unitPrice * factor * 100) / 100,
+    listUnitPrice: pricing.unitPrice, governmentPriceFactor: factor
+  };
 }
 
 // Placanje: deo sa stanja pri potpisu u celosti, avans na ostalo, rate = vrednost serije * (1 - avans) u roku serije.

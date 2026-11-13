@@ -33,6 +33,13 @@ function buildFreeTimeline(context, company, product) {
   return { lines, free: subtractCommittedWork(buildCapacityTimeline(lines, context.timeline.turn), committed) };
 }
 
+// Popust vladinog pregovaraca (REQ-SW-308) firma snosi: marza se ocenjuje po ceni pre popusta.
+function atListPrice(pkg) {
+  if (!pkg.batches.some((batch) => batch.listUnitPrice != null)) return pkg;
+  const batches = pkg.batches.map((batch) => (batch.listUnitPrice != null ? { ...batch, unitPrice: batch.listUnitPrice } : batch));
+  return { ...pkg, batches, totalValue: batches.reduce((sum, batch) => sum + batch.quantity * batch.unitPrice, 0) };
+}
+
 function resolveContractObligations(contracts, stateId) {
   return contracts.filter((contract) => contract.stateId === stateId && !['completed', 'cancelled'].includes(contract.status))
     .flatMap((contract) => contract.installments ?? [])
@@ -86,7 +93,7 @@ function prepareOffer(input) {
       : { schedule: [], unscheduled: quantity })
   };
   const flags = { newBuyer: !input.rating, idleCapacity: lines.some((line) => line.state === 'idle'), existingCustomer: input.isExistingCustomer };
-  const evaluate = (pkg) => evaluatePackage(pkg, {
+  const evaluate = (pkg) => evaluatePackage(atListPrice(pkg), {
     paymentProbability: profile.paymentProbability, unitCost: product.unitCost, forecast: product.forecast, freeStock: product.freeStock,
     marketPrice: product.price, currentTurn, strategicFlags: flags, strategicWeight: parameters.strategicWeight,
     minContractMargin: parameters.minContractMargin, setupCost: resolveSetupCost(product.category, setupPoints, product.learningFactor),

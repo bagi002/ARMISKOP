@@ -2,23 +2,31 @@ import { getMarketOffers } from '../companies/marketOfferReadService.js';
 import { cancelContractNegotiation, requestContractOffer } from '../companies/procurementService.js';
 import { signContractOffer } from '../companies/procurementSignService.js';
 
-// Market za generala (REQ-SW-397): najbolja ponuda po kategoriji i kupovina u Rezervu vojske.
+// Market za generala (REQ-SW-397): najbolja ponuda po kategoriji i kupovina u Rezervu vojske. Uz najbolju
+// ponudu idu i sledece po redu (alternatives), za slucaj da kompanija odbije posao (REQ-SW-497).
+const MAX_ALTERNATIVES = 3;
+
 function scoreOffer(offer) {
   return offer.combatPoints / offer.price;
 }
 
+function toOfferEntry(offer) {
+  return { productId: offer.id, name: offer.name, price: offer.price, points: offer.combatPoints, maxQuantity: offer.maxOrderQuantity };
+}
+
 async function loadBestOffers(simulationId, stateId) {
   const market = await getMarketOffers(simulationId, { stateId });
-  const best = {};
+  const byCategory = new Map();
   market.offers.filter((offer) => !offer.unavailableReason && offer.maxOrderQuantity > 0 && offer.price > 0 && offer.combatPoints > 0)
     .forEach((offer) => {
-      const current = best[offer.category];
-      if (!current || scoreOffer(offer) > current.points / current.price) {
-        best[offer.category] = {
-          productId: offer.id, name: offer.name, price: offer.price, points: offer.combatPoints, maxQuantity: offer.maxOrderQuantity
-        };
-      }
+      if (!byCategory.has(offer.category)) byCategory.set(offer.category, []);
+      byCategory.get(offer.category).push(offer);
     });
+  const best = {};
+  for (const [category, offers] of byCategory) {
+    const ranked = [...offers].sort((left, right) => scoreOffer(right) - scoreOffer(left) || left.price - right.price);
+    best[category] = { ...toOfferEntry(ranked[0]), alternatives: ranked.slice(1, 1 + MAX_ALTERNATIVES).map(toOfferEntry) };
+  }
   return best;
 }
 
@@ -43,4 +51,17 @@ async function buyIntoReserve(simulationId, { stateId, armyId, reserveGroupId, p
   }
 }
 
-export { buyIntoReserve, loadBestOffers };
+// Najbolja ponuda, pa sledece po redu dok neka kompanija ne prihvati posao; vraca rezultat i naziv proizvoda.
+async function buyBestAvailable(simulationId, { offer, quantity, ...request }) {
+  const candidates = [offer, ...(offer.alternatives ?? [])];
+  const refusals = [];
+  for (const candidate of candidates) {
+    const amount = Math.min(quantity, candidate.maxQuantity ?? quantity);
+    const result = await buyIntoReserve(simulationId, { ...request, productId: candidate.productId, quantity: amount });
+    if (!result.skipped) return { ...result, name: candidate.name };
+    refusals.push(`${candidate.name}: ${result.skipped}`);
+  }
+  return { skipped: refusals.join('; ') };
+}
+
+export { buyBestAvailable, buyIntoReserve, loadBestOffers };

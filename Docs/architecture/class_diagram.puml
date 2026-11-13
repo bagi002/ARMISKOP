@@ -8665,4 +8665,19 @@ class GeneralBudgetRequest496 <<module>> {
   +buildBudgetRequest(army, world, obligations) : rast iz snage aktivnog sastava
 }
 
+' REQ-SW-497: stabilan mirnodopski raspored i kupovina uz alternative
+class GeneralPeacePlanner497 <<module>> {
+  +planPeaceDeployment(army, world) : ljepljivi blokovi, bar jedan po sektoru
+  -mainBorderSector(world, cells) : najduzi dio granice
+  -currentSectorOf(world, block, sectors) : sektor unutar 40 km
+}
+class GeneralMarketService497 <<module>> {
+  +loadBestOffers(simulationId, stateId) : najbolja + alternatives[3]
+  +buyBestAvailable(simulationId, request) : ugovor ili skipped
+}
+class ContractOfferComposer497 <<module>> {
+  -priceBatch() : unitPrice * governmentPriceFactor, listUnitPrice
+}
+GeneralMarketService497 --> ContractOfferComposer497
+
 @enduml

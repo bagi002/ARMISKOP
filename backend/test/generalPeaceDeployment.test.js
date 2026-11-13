@@ -51,3 +51,20 @@ test('mirnodopski raspored se moze iskljuciti i ne vazi u ratu', () => {
   const war = planMoveFight(buildWorld({ enemies: [2] }), params);
   assert.ok(!war.actions.some((action) => action.reason.includes('mirnodopsko')));
 });
+
+// REQ-SW-497: granica i dodjela ne skacu kada se strane jedinice pomjere, a stigle jedinice ostaju.
+test('mirnodopski raspored je stabilan iz poteza u potez', () => {
+  const first = planMoveFight(buildWorld({ neighborUnits: [unit(50, 2, cellOf(22, 2), 900, 20)] }), params);
+  const moved = planMoveFight(buildWorld({ neighborUnits: [unit(50, 2, cellOf(38, 38), 900, 20)] }), params);
+  const targets = (plan) => plan.actions.map((action) => `${action.groupId}:${action.payload.targetCell}`).sort();
+  assert.deepEqual(targets(moved), targets(first));
+
+  const world = buildWorld({ neighborUnits: [unit(50, 2, cellOf(22, 2), 900, 20)] });
+  const plan = planMoveFight(world, params);
+  plan.actions.forEach((action) => {
+    const own = world.armyUnits.find((entry) => entry.id === action.groupId);
+    own.cell = action.payload.targetCell;
+    own.order = { type: 'hold', completedFrom: 'move', issuedBy: 'general', target: { cell: action.payload.targetCell } };
+  });
+  assert.equal(planMoveFight(world, params).actions.length, 0, 'stigle jedinice se ne pomjeraju');
+});

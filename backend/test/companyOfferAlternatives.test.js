@@ -78,3 +78,20 @@ test('signing a partial quantity preserves proportional manual allocation with i
   assert.equal(original[0].quantity, 60);
   assert.equal(scaleHoldingDistribution(null, 7), null);
 });
+
+test('vladin popust snizava cenu kupcu, a firma pamti cenu pre popusta za ocenu marze (REQ-SW-497)', () => {
+  const base = packages({ quantity: 4, stock: 4 });
+  const reduced = composeContractPackages({ ...packagesInput(), governmentPriceFactor: 0.9 });
+  const batch = reduced[0].batches[0];
+  assert.equal(batch.listUnitPrice, base[0].batches[0].unitPrice);
+  assert.ok(batch.unitPrice < batch.listUnitPrice);
+});
+
+function packagesInput() {
+  return {
+    currentTurn: 10, quantity: 4, product: { baseValue: 1000, marketAdjustment: 0 }, stock: { freeQuantity: 4, unitBaseValue: 1000 },
+    limits: resolvePriceLimits({}), buyerTerms: { minAdvance: 0.3, maxInstallments: 4, maxTermTurns: 12 },
+    preferredAdvance: 0.3, loyaltyDiscount: 0, negotiatedDiscount: 0, desired: { deliveryByTurn: 11 },
+    planProduction: () => ({ schedule: [], unscheduled: 0 })
+  };
+}

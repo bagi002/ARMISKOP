@@ -2195,3 +2195,5 @@ U rezervni sastav moze se prebaciti bilo koja jedinica. Jedinica van grada sama 
 Formacija koja ima i jedinice u rezervnom sastavu moze dobiti naredjenje: krecu se jedinice koje nisu u rezervnom sastavu, a ostale ostaju na mjestu (REQ-SW-495).
 
 General salje u rezervni sastav i jedinice van grada (na svojoj teritoriji, daleko od prijetnje), a u zahtjevu za budzet racuna samo snagu aktivnog sastava (REQ-SW-496).
+
+General u miru drzi stabilan raspored po granicnim sektorima (bez premjestanja iz poteza u potez), a pri kupovini pokusava i do 3 alternativna proizvoda iste kategorije; popust vladinog pregovaraca nabavke vise ne izaziva odbijanje ponude (REQ-SW-497).

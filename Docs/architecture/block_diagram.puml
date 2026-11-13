@@ -1905,4 +1905,10 @@ component "Unit Order Repository\n(loadOrderGroup izostavlja jedinice u rezervno
 component "General Planners\n(planReserveMoves: svoja teritorija umjesto radijusa grada;\nbuildBudgetRequest: snaga samo aktivnog sastava; REQ-SW-496)" as GeneralPlanners496
 GeneralPlanners496 --> FormationMarch494
 
+' REQ-SW-497: stabilan mirnodopski raspored i kupovina uz alternative
+component "General Peace Planner\n(sektor po najduzoj granici, ljepljivi blokovi 40 km; REQ-SW-497)" as PeacePlanner497
+component "General Market Service\n(buyBestAvailable: najbolja ponuda + do 3 alternative; REQ-SW-497)" as GeneralMarket497
+component "Procurement Compose Service\n(marza po cijeni prije vladinog popusta; REQ-SW-497)" as ProcCompose497
+GeneralMarket497 --> ProcCompose497
+
 @enduml

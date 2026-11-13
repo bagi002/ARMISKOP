@@ -2949,4 +2949,11 @@ group REQ-SW-496 general i rezervni sastav
   Backend -> Backend : buildBudgetRequest -> rast iz snage aktivnog sastava
 end
 
+' REQ-SW-497: stabilan mirnodopski raspored i kupovina uz alternative
+group REQ-SW-497 general u miru i kupovina
+  Backend -> Backend : planPeaceDeployment -> ljepljivi blokovi ostaju u svom sektoru, novo naredjenje samo za slobodne
+  Backend -> Backend : executeBuy -> buyBestAvailable (najbolja ponuda, pa alternative)
+  Backend -> Backend : composeOffer -> ocjena marze po listUnitPrice, kupac placa snizenu cijenu
+end
+
 @enduml
