@@ -89,6 +89,7 @@
 @import './simulation-map-view.css';
 @import './simulation-map-editor.css';
 @import './simulation-map-widgets.css';
+@import './map-unit-depth.css';
 @import './simulation-economy.css';
 @import './simulation-state-stats.css';
 @import './simulation-economy-map.css';

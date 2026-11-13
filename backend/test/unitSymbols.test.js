@@ -45,18 +45,24 @@ test('popunjenost i dominantni tipovi', () => {
   ]), ['armored', 'infantry']);
 });
 
-test('grupisanje: formacija u tezistu, jedinica dalje od 30 km posebno', () => {
+test('grupisanje: formacija izabranog nivoa upija sve svoje jedinice, i udaljene (REQ-SW-493)', () => {
   const far = 70 / MAP_KM_PER_UNIT;
   const nodes = [
     { id: 1, parentId: null, level: 2 },
     { id: 11, parentId: 1, level: 1 },
     { id: 111, parentId: 11, level: 0, x: 0, y: 0 },
     { id: 112, parentId: 11, level: 0, x: 1, y: 0 },
-    { id: 113, parentId: 11, level: 0, x: far, y: 0 }
+    { id: 113, parentId: 11, level: 0, x: far, y: 0 },
+    { id: 12, parentId: 1, level: 0, x: 2, y: 0 }
   ];
   const brigades = groupUnitsForDisplay(nodes, 1);
+  assert.equal(brigades.length, 2);
   const group = brigades.find((entry) => entry.nodeId === 11);
-  assert.equal(group.count, 2);
-  assert.ok(brigades.some((entry) => entry.nodeId === 113 && !entry.isGroup));
-  assert.equal(groupUnitsForDisplay(nodes, 0).length, 3);
+  assert.equal(group.count, 3);
+  assert.ok(Math.abs(group.x - (1 + far) / 3) < 1e-9);
+  assert.ok(brigades.some((entry) => entry.nodeId === 12 && !entry.isGroup));
+  const divisions = groupUnitsForDisplay(nodes, 2);
+  assert.equal(divisions.length, 1);
+  assert.equal(divisions[0].count, 4);
+  assert.equal(groupUnitsForDisplay(nodes, 0).length, 4);
 });
