@@ -36,4 +36,31 @@ function resolveZoomLevel(zoomRatio) {
   return ZOOM_LEVELS.find((level) => zoomRatio < level.maxRatio) ?? ZOOM_LEVELS[ZOOM_LEVELS.length - 1];
 }
 
-export { LAYER_FADES, ZOOM_LEVELS, layerAlpha, resolveZoomLevel };
+// Dubina jedinica na mapi bira se sa strane (REQ-SW-490); vrijednost je najnizi nivo formacije koji se crta
+// (0 bataljon .. 3 armija), 'auto' zadrzava staro ponasanje po zumu.
+const UNIT_DEPTH_AUTO = 'auto';
+const UNIT_DEPTH_OPTIONS = Object.freeze([
+  { value: 0, label: 'Bataljoni', short: 'II' },
+  { value: 1, label: 'Brigade', short: 'X' },
+  { value: 2, label: 'Divizije', short: 'XX' },
+  { value: 3, label: 'Armije', short: 'XXX' },
+  { value: UNIT_DEPTH_AUTO, label: 'Po zumu', short: 'Auto' }
+]);
+const DEFAULT_UNIT_DEPTH = 1;
+
+function normalizeUnitDepth(value) {
+  if (value === UNIT_DEPTH_AUTO) return UNIT_DEPTH_AUTO;
+  const depth = Number(value);
+  return UNIT_DEPTH_OPTIONS.some((option) => option.value === depth) ? depth : DEFAULT_UNIT_DEPTH;
+}
+
+function resolveMinUnitLevel(zoomRatio, unitDepth = UNIT_DEPTH_AUTO) {
+  return unitDepth === UNIT_DEPTH_AUTO || unitDepth === undefined || unitDepth === null
+    ? resolveZoomLevel(zoomRatio).minUnitLevel
+    : Number(unitDepth);
+}
+
+export {
+  DEFAULT_UNIT_DEPTH, LAYER_FADES, UNIT_DEPTH_AUTO, UNIT_DEPTH_OPTIONS, ZOOM_LEVELS,
+  layerAlpha, normalizeUnitDepth, resolveMinUnitLevel, resolveZoomLevel
+};

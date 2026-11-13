@@ -68,13 +68,16 @@ async function buildUnits(simulationId) {
   return rows.filter((row) => isPositionedUnit(row, zones) && row.map_cell !== null).map((row) => {
     const isActive = resolveGroupZone(zones, row.id).zone === ARMY_ZONE.ACTIVE;
     const ground = isActive && !isBaseBound(row.unit_type);
+    const order = parseOrder(row.map_order);
+    // Rezervni sastav stoji, osim pokreta ka gradu pri ulasku u sastav (REQ-SW-494).
+    const keepsOrder = isActive || order?.formationMarch === true;
     return {
       id: Number(row.id),
       stateId: Number(row.state_id),
       unitType: row.unit_type,
       cell: Number(row.map_cell),
       progress: Number(row.move_progress) || 0,
-      order: isActive ? parseOrder(row.map_order) : null,
+      order: keepsOrder ? order : null,
       engaged: engaged.has(Number(row.id)),
       canCapture: ground && Number(row.personnel) > 0,
       canFight: ground && armed.has(Number(row.id))

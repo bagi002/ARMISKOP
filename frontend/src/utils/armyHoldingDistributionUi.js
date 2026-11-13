@@ -1,3 +1,5 @@
+import { fillByEliteTiers } from '../../../shared/weapons/unitElitePolicy.js';
+
 const categoryCountKeyByValue = {
   small_arms: 'smallArmsCount',
   armored_vehicles: 'armoredVehicleCount',
@@ -160,22 +162,12 @@ function resolveUnitCategoryRoom(group, category) {
   return Math.max(0, Number(group.capacity.find((row) => row.category === category)?.missing ?? 0));
 }
 
-// Isti raspored kao isporuka bez rucne raspodjele: ravnomjerno do slobodnog mjesta, ostatak (overflow) u Rezervu.
+// Isti raspored kao isporuka bez rucne raspodjele: do slobodnog mjesta, prvo najelitnije jedinice
+// (REQ-SW-489), u nivou ravnomjerno; ostatak (overflow) u Rezervu.
 function createCapacityDistributionPlan(quantity, unitGroups, category) {
-  let remaining = normalizeTemplateQuantity(quantity);
-  const entries = unitGroups.map((group) => ({ group, room: resolveUnitCategoryRoom(group, category), quantity: 0 }));
-  let open = entries.filter((entry) => entry.room > 0);
-  while (remaining > 0 && open.length > 0) {
-    const share = Math.max(1, Math.floor(remaining / open.length));
-    for (const entry of open) {
-      const take = Math.min(share, entry.room - entry.quantity, remaining);
-      entry.quantity += take;
-      remaining -= take;
-      if (remaining === 0) break;
-    }
-    open = open.filter((entry) => entry.room - entry.quantity > 0);
-  }
-  return { plan: entries.map(({ group, quantity: assigned }) => ({ group, quantity: assigned })), overflow: remaining };
+  const entries = unitGroups.map((group) => ({ group, room: resolveUnitCategoryRoom(group, category), eliteLevel: group.eliteLevel, quantity: 0 }));
+  const overflow = fillByEliteTiers(entries, normalizeTemplateQuantity(quantity));
+  return { plan: entries.map(({ group, quantity: assigned }) => ({ group, quantity: assigned })), overflow };
 }
 
 export {

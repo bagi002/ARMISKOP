@@ -50,8 +50,9 @@ function useMapUnits({ simulationId, record, canCommand, onUnitsChange }) {
     .filter((node) => node?.isBaseBound && node.x !== undefined).map((node) => ({ x: node.x, y: node.y })), [highlightIds, nodeById]);
   const isAirOnly = commandable.length > 0 && commandable.every((node) => node.isBaseBound);
 
-  // Naredjenje ide svakoj izabranoj grupi koja nije ispod druge izabrane (formacija ostaje zajedno).
-  const orderRoots = () => commandable.filter((node) => {
+  // Naredjenje ide svakoj izabranoj grupi koja nije ispod druge izabrane (formacija ostaje zajedno);
+  // jedinice u rezervnom sastavu stoje, pa ih backend izostavlja iz formacije (REQ-SW-495).
+  const orderRoots = () => commandable.filter((node) => node.zone !== 'formation').filter((node) => {
     for (let parent = nodeById.get(node.parentId); parent; parent = nodeById.get(parent.parentId)) if (selectedIds.has(parent.id)) return false;
     return true;
   });

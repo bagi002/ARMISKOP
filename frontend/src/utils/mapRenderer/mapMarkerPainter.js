@@ -1,7 +1,7 @@
 import { MAP_KM_PER_UNIT, buildUnitSymbol, groupUnitsForDisplay } from '../mapEngine.js';
 import { worldToScreen } from './mapCamera.js';
 import { layerAlpha } from './mapZoomLevels.js';
-import { paintUnitSymbol } from './unitSymbolCanvas.js';
+import { paintUnitSymbol, resolvePlateRect } from './unitSymbolCanvas.js';
 
 // Isticanje drzave, radijusi, gradovi, bitke i jedinice (REQ-SW-340, REQ-SW-341). Radijusi bitke i
 // grada dolaze iz pravila bitaka simulacije (REQ-SW-358).
@@ -122,15 +122,18 @@ function paintUnits(ctx, scene, view) {
   for (const entry of resolveUnitEntries(scene, view)) {
     const { unit } = entry;
     const point = worldToScreen(view.camera, view.viewport, entry.x, entry.y);
+    const number = entry.isGroup && entry.count > 1 ? `${unit.symbolSpec.number ?? ''} (${entry.count})` : unit.symbolSpec.number;
+    const symbol = buildUnitSymbol({ ...unit.symbolSpec, number });
+    const placement = { x: point.x, y: point.y, scale: UNIT_SYMBOL_SCALE };
     if (isEntrySelected(entry, selected)) {
+      const rect = resolvePlateRect(symbol, placement);
       ctx.save();
       ctx.strokeStyle = '#9be7ff';
       ctx.lineWidth = 3;
-      ctx.strokeRect(point.x - 16, point.y - 12, 32, 24);
+      ctx.strokeRect(rect.x - 2, rect.y - 2, rect.w + 4, rect.h + 4);
       ctx.restore();
     }
-    const number = entry.isGroup && entry.count > 1 ? `${unit.symbolSpec.number ?? ''} (${entry.count})` : unit.symbolSpec.number;
-    paintUnitSymbol(ctx, buildUnitSymbol({ ...unit.symbolSpec, number }), { x: point.x, y: point.y, scale: UNIT_SYMBOL_SCALE });
+    paintUnitSymbol(ctx, symbol, { ...placement, plate: true });
   }
 }
 

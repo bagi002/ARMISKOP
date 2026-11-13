@@ -26,6 +26,7 @@ import {
   updateArmyGroup,
   upgradeArmyGroup
 } from '../controllers/simulationArmyGroupController.js';
+import { pullArmyGroupFromLessElite, setArmyGroupEliteLevel } from '../controllers/simulationArmyEliteController.js';
 import {
   transferArmyGroupToArmy,
   transferArmyWeaponStacksToArmy,
@@ -140,6 +141,8 @@ simulationRoutes.post('/:simulationId/armies/:armyId/groups/:groupId/convert', c
 simulationRoutes.post('/:simulationId/armies/:armyId/groups/:groupId/formation', setArmyGroupFormation);
 simulationRoutes.post('/:simulationId/armies/:armyId/groups/:groupId/refill', refillArmyGroup);
 simulationRoutes.post('/:simulationId/armies/:armyId/groups/:groupId/upgrade-from-reserve', upgradeArmyGroup);
+simulationRoutes.put('/:simulationId/armies/:armyId/groups/:groupId/elite', setArmyGroupEliteLevel);
+simulationRoutes.post('/:simulationId/armies/:armyId/groups/:groupId/pull-from-less-elite', pullArmyGroupFromLessElite);
 simulationRoutes.post('/:simulationId/armies/:armyId/groups/:groupId/order', postGroupOrder);
 simulationRoutes.delete('/:simulationId/armies/:armyId/groups/:groupId/order', deleteGroupOrder);
 simulationRoutes.patch('/:simulationId/armies/:armyId/base-city', patchArmyBaseCity);

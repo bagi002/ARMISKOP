@@ -1877,4 +1877,32 @@ component "Army Turn Costs\n(army.turnCosts iz loadArmyObligation; pokazatelj Tr
 ' REQ-SW-487: aktivni i rezervni sastav
 component "Army Zone SQL\n(podstabla Rezerve i rezervnog sastava; poeni rezervnog sastava 60%,\nvojnici aktivni / rezervni sastav u tabelama; REQ-SW-487)" as ArmyZoneSql487
 
+' REQ-SW-488, REQ-SW-489: elitnost jedinica
+component "Unit Elite\n(elitnost 1-4 na traci formacije; isporuka prvo elitnijim jedinicama;\nUzmi jace iz manje elitnih - zamjena komad za komad; rezervni sastav i uz prebacivanje; REQ-SW-488, REQ-SW-489)" as UnitElite489
+
+' REQ-SW-490: nivo jedinica na mapi
+component "Map Unit Depth Control\n(izbor Bataljoni / Brigade / Divizije / Armije / Po zumu sa strane mape;\nnezavisno od zuma, pamti se u pregledacu; REQ-SW-490)" as MapUnitDepth490
+
+' REQ-SW-491: sadrzaj preko cijele sirine prozora
+component "App Layout Container\n(.container: cijela sirina prozora, mali razmak uz ivice; REQ-SW-491)" as AppContainer491
+
+' REQ-SW-492: uocljivost oznaka jedinica
+component "Unit Symbol Canvas\n(tamna podloga + bijeli prsten oko okvira u boji drzave; REQ-SW-492)" as UnitPlate492
+
+' REQ-SW-493: strogo grupisanje po dubini i prelaz na raspored
+component "Map Unit Panel\n(Otvori u rasporedu vojske -> /armies/:armyId?view=structure&node=:id; REQ-SW-493)" as MapUnitPanel493
+component "Unit Display Groups\n(sve jedinice ulaze u formaciju izabranog nivoa, bez izdvajanja; REQ-SW-493)" as StrictGroups493
+
+' REQ-SW-494: ulazak u rezervni sastav sa bilo kog mjesta
+component "Formation March Repository\n(jedinica van grada -> Garnizon/Premjesti u bazu do najblizeg svog grada, formationMarch; REQ-SW-494)" as FormationMarch494
+component "Movement Turn\n(zona rezervnog sastava zadrzava samo formationMarch naredjenje; REQ-SW-494)" as MovementTurn494
+FormationMarch494 --> MovementTurn494
+
+' REQ-SW-495: kretanje formacije sa jedinicama u rezervnom sastavu
+component "Unit Order Repository\n(loadOrderGroup izostavlja jedinice u rezervnom sastavu; REQ-SW-495)" as OrderGroup495
+
+' REQ-SW-496: general i rezervni sastav van grada
+component "General Planners\n(planReserveMoves: svoja teritorija umjesto radijusa grada;\nbuildBudgetRequest: snaga samo aktivnog sastava; REQ-SW-496)" as GeneralPlanners496
+GeneralPlanners496 --> FormationMarch494
+
 @enduml

@@ -1,10 +1,13 @@
 import {
+  pullSimulationArmyGroupFromLessElite,
   refillSimulationArmyGroup,
+  setSimulationArmyGroupEliteLevel,
   transferSimulationArmyWeaponStack,
   upgradeSimulationArmyGroupFromReserve
 } from '../api/armyStructureApi';
+import { resolveEliteLabel } from '../../../shared/weapons/unitElitePolicy.js';
 import { resolveArmyGroupDisplayName } from '../utils/armyGroupNameUi';
-import { describeRefill, describeReserveSend, describeUpgrade } from '../utils/armyNoticeUi';
+import { describeEliteLevel, describeElitePull, describeRefill, describeReserveSend, describeUpgrade } from '../utils/armyNoticeUi';
 import { resolveReserveTransferPlan } from '../utils/armyQuickTransferUi';
 
 const QUICK_ACTION_OPTIONS = Object.freeze({ closeModals: false, useModalError: false });
@@ -38,6 +41,15 @@ function resolveArmyQuickActionHandlers({ simulationId, armyId, army, runArmyMut
   const upgradeNode = (node) =>
     runForNode(node, upgradeSimulationArmyGroupFromReserve, describeUpgrade(node, resolveArmyGroupDisplayName(node)));
 
+  const pullNodeFromLessElite = (node) =>
+    runForNode(node, pullSimulationArmyGroupFromLessElite, describeElitePull(node, resolveArmyGroupDisplayName(node)));
+
+  const setGroupEliteLevel = (group, eliteLevel) =>
+    runArmyMutation(
+      () => setSimulationArmyGroupEliteLevel(simulationId, armyId, group.id, eliteLevel),
+      { ...QUICK_ACTION_OPTIONS, successMessage: describeEliteLevel(resolveArmyGroupDisplayName(group), resolveEliteLabel(eliteLevel)) }
+    );
+
   const sendStackToReserve = (stack) => {
     const reserveGroupId = army?.defaultGroupId ?? null;
     const plan = resolveReserveTransferPlan(stack, reserveGroupId);
@@ -59,7 +71,7 @@ function resolveArmyQuickActionHandlers({ simulationId, armyId, army, runArmyMut
     );
   };
 
-  return { refillNode, sendStackToReserve, upgradeNode };
+  return { pullNodeFromLessElite, refillNode, sendStackToReserve, setGroupEliteLevel, upgradeNode };
 }
 
 export { resolveArmyQuickActionHandlers };

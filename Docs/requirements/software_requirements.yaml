@@ -9177,3 +9177,120 @@
     formationSoldierCount, stranica drzave armyFormationSoldiers. Tabela vojski, tabela drzava i
     panel vojski na stranici drzave prikazuju kolone "Aktivni vojnici" i "Rez. sastav" (sortiraju
     se), a panel ima i dvije plocice umjesto jedne "Vojnika".
+
+- id: REQ-SW-488
+  name: Ulazak u rezervni sastav dok je naoruzanje u prebacivanju
+  status: In Review
+  refines: REQ-013
+  description: >
+    Jedinica ili holding moze uci u rezervni sastav i kada u njegovom podstablu ima naoruzanja u
+    prebacivanju (npr. iz Rezerve u aktivno). Prebacivanje se zavrsava u svom roku i naoruzanje je
+    tada u zoni grupe, odnosno u rezervnom sastavu. I dalje vazi: grupa sa Rezervom u podstablu,
+    podstablo koje vec ima rezervni sastav, jedinica u aktivnoj bici i jedinica van radijusa grada
+    ne mogu u rezervni sastav.
+
+- id: REQ-SW-489
+  name: Elitnost jedinice (4 nivoa), raspored novog naoruzanja i preuzimanje iz manje elitnih
+  status: In Review
+  refines: REQ-013
+  description: >
+    (1) Svaka jedinica van Rezerve ima elitnost 1-4 (Redovna, Veteranska, Elitna, Gardijska;
+    kolona elite_level, podrazumijevano 1); postavlja se na traci formacije izabrane jedinice
+    (PUT .../groups/:groupId/elite { eliteLevel }), a na kartici borbenog rasporeda se prikazuju
+    zvjezdice za nivo iznad 1.
+    (2) Automatski raspored isporuke i kupovine po slobodnom mjestu (backend planCapacityAwareDistribution
+    i frontend createCapacityDistributionPlan, zajednicko fillByEliteTiers) puni prvo jedinice
+    najviseg nivoa elitnosti, u nivou ravnomjerno, pa sledeci nivo; ostatak ide u Rezervu kao ranije.
+    Kada su sve jedinice istog nivoa raspored je isti kao prije.
+    (3) Akcija "Uzmi jace iz manje elitnih" (POST .../groups/:groupId/pull-from-less-elite, jedinica
+    ili holding; holding obradjuje svoje jedinice od najelitnije) mijenja najslabije naoruzanje
+    jedinice (poen po komadu) za jace iste kategorije iz jedinica iste vojske sa nizim nivoom
+    elitnosti, iste zone spremnosti i bez prelaza zone, van aktivne bitke; slabije ide donorskoj
+    jedinici, komad za komad, pa se broj komada nigdje ne mijenja. Naoruzanje u prebacivanju se
+    ne dira. Obavjestenje prikazuje dobitak poena.
+
+- id: REQ-SW-490
+  name: Izbor nivoa jedinica na mapi sa strane umjesto po zumu
+  status: In Review
+  refines: REQ-013
+  description: >
+    Na svakoj Canvas mapi sa jedinicama, uz lijevu ivicu je izbor nivoa jedinica: Bataljoni (II),
+    Brigade (X), Divizije (XX), Armije (XXX) i Po zumu. Izabrani nivo je najnizi nivo formacije koji
+    se crta (groupUnitsForDisplay sa minLevel = izabrani nivo); manje jedinice se spajaju u
+    nadredjenu formaciju tog nivoa, a samostalne jedinice se crtaju same, nezavisno od zuma. "Po zumu"
+    zadrzava staro ponasanje (Kontinent divizije, Region brigade, Detalj bataljoni). Podrazumijevano
+    su Brigade; izbor se pamti u pregledacu (localStorage). Isti nivo vazi za crtanje i za klik na
+    oznaku jedinice. Slojevi mape (gradovi, reke, putevi) i dalje zavise od zuma.
+    Jedinica se spaja samo u nadredjenu formaciju tacno izabranog nivoa: bataljon direktno pod
+    divizijom (bez brigade) na nivou Brigade crta se kao bataljon, ne kao divizija; bez takve
+    formacije crta se najvisa formacija ispod izabranog nivoa na putanji (ili ona sama).
+
+- id: REQ-SW-491
+  name: Sadrzaj aplikacije preko cijele sirine prozora
+  status: In Review
+  refines: REQ-013
+  description: >
+    Zaglavlje i sadrzaj svih stranica (.container) zauzimaju cijelu sirinu prozora, sa malim
+    unutrasnjim razmakom uz ivice (0.6-1.4rem, zavisno od sirine), umjesto ranije sirine od najvise
+    1640px centrirane sa praznim prostorom lijevo i desno. Mapa, stranica vojske, borbeni raspored i
+    tabele tako dobijaju svu raspolozivu sirinu; izbor teme ostaje uz desnu ivicu zaglavlja.
+
+- id: REQ-SW-492
+  name: Uocljivost oznaka jedinica na mapi
+  status: In Review
+  refines: REQ-013
+  description: >
+    Okvir oznake jedinice zadrzava boju drzave, ali se na mapi svaka oznaka crta na tamnoj
+    poluprozirnoj podlozi sa svijetlom ivicom i sjenkom, a oko okvira ide bijeli prsten. Podloga
+    obuhvata i oznaku esalona, broj jedinice i ikone stanja, pa su oni citljivi na svakoj boji
+    drzave. Okvir izabrane jedinice prati granice podloge. Pregledi oznaka van mape (SVG) se ne mijenjaju.
+
+- id: REQ-SW-493
+  name: Strogo grupisanje po dubini i prelaz sa mape na raspored vojske
+  status: In Review
+  refines: REQ-013
+  description: >
+    Na izabranom nivou dubine svaka jedinica koja ima nadredjenu formaciju tog nivoa ne crta se posebno,
+    nego ulazi u tu formaciju, bez obzira na udaljenost od ostalih jedinica (nema izdvojenog prikaza;
+    npr. kada su izabrane Brigade vidi se samo brigada, a ne njeni bataljoni, i analogno za ostale
+    nivoe). Formacija se crta u tezistu svih svojih jedinica na mapi. Panel
+    izabrane jedinice na mapi ima dugme "Otvori u rasporedu vojske" koje otvara stranicu vojske te
+    jedinice na kartici Raspored sa izabranim cvorom (?view=structure&node=<id>); dugme se prikazuje
+    samo za jedinice vojske kojom igrac komanduje.
+
+- id: REQ-SW-494
+  name: Ulazak u rezervni sastav sa bilo kog mjesta na mapi
+  status: In Review
+  refines: REQ-013
+  description: >
+    U rezervni sastav moze se prebaciti bilo koja jedinica ili holding, ne samo jedinice u radijusu grada
+    (mijenja ogranicenje iz REQ-SW-346/REQ-SW-355). Jedinica koja je vec u radijusu grada staje odmah.
+    Jedinica van grada dobija naredjenje ka najblizem gradu koji drzi njena drzava (konfederacija:
+    clanice, UN: clanice UN-a) do kojeg postoji put: kopnena "Garnizon", vazduhoplovna i helikopterska
+    "Premjesti u bazu". Naredjenje nosi oznaku formationMarch: kretanje ga izvrsava i u zoni rezervnog
+    sastava, jedinica pritom ne zauzima teritoriju i ne pokrece bitke, a igrac ni general ga ne mogu
+    promijeniti ni otkazati. Ako ni do jednog od 6 najblizih gradova nema puta, ulazak se odbija sa
+    porukom. Prelaz u rezervni sastav traje kao i do sada (2 poteza), nezavisno od trajanja pokreta.
+
+- id: REQ-SW-495
+  name: Kretanje formacije sa jedinicama u rezervnom sastavu
+  status: In Review
+  refines: REQ-013
+  description: >
+    Naredjenje formaciji (holdingu) koja ima i jedinice u rezervnom sastavu vise se ne odbija: naredjenje
+    dobijaju sve njene jedinice na mapi koje nisu u rezervnom sastavu, a jedinice u rezervnom sastavu
+    ostaju gdje jesu (i zadrzavaju eventualni pokret ka gradu iz REQ-SW-494). Otkazivanje naredjenja
+    formaciji takodje vazi samo za te jedinice. Naredjenje se odbija samo kada su sve jedinice izabrane
+    grupe u rezervnom sastavu. Na mapi se dugmad naredjenja prikazuju kad god je izabrana bar jedna
+    grupa van rezervnog sastava; grupe u rezervnom sastavu se pri slanju naredjenja preskacu.
+
+- id: REQ-SW-496
+  name: Uskladjivanje generala sa rezervnim sastavom van grada
+  status: In Review
+  refines: REQ-013
+  description: >
+    Opcija generala "rezervni sastav" (REQ-SW-398) salje u rezervni sastav slobodan kopneni blok daleko
+    od prijetnje kada su mu sve jedinice na teritoriji svojih drzava; vise ne trazi da jedinice vec budu u
+    radijusu grada, jer jedinica van grada sama krece do najblizeg svog grada (REQ-SW-494). Zahtjev
+    generala za budzet rasta (REQ-SW-399) racuna prisutnu snagu sektora samo od jedinica aktivnog
+    sastava, kao i raspored po sektorima i manjak sektora, jer rezervni sastav ne ide u bitke.

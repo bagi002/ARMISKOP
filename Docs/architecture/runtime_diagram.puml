@@ -2891,4 +2891,62 @@ group REQ-SW-487 aktivni i rezervni sastav
   Frontend -> Frontend : kolone "Aktivni vojnici" i "Rez. sastav" u tabelama
 end
 
+' REQ-SW-488, REQ-SW-489: rezervni sastav uz prebacivanje, elitnost jedinica
+group REQ-SW-488 / REQ-SW-489 elitnost jedinica
+  Frontend -> Backend : POST .../groups/:groupId/formation { reserve } (bez provjere prebacivanja)
+  Frontend -> Backend : PUT .../groups/:groupId/elite { eliteLevel 1-4 }
+  Backend -> Backend : UPDATE simulation_army_groups.elite_level
+  Frontend -> Backend : POST .../groups/:groupId/pull-from-less-elite
+  Backend -> Backend : donori = jedinice nize elitnosti, ista zona, van bitke\nswapStacks(najslabije u jedinici, najjace kod donora) dok ima dobitka
+  Backend -> Backend : isporuka: planCapacityAwareDistribution -> fillByEliteTiers (najelitniji nivo prvi)
+  Backend --> Frontend : vojska; obavjestenje sa dobitkom poena
+end
+
+' REQ-SW-490: nivo jedinica na mapi bira se sa strane
+group REQ-SW-490 nivo jedinica na mapi
+  Frontend -> Frontend : MapUnitDepthControl -> unitDepth (0-3 | auto), localStorage
+  Frontend -> Frontend : useCanvasMap -> renderer.setOptions({ unitDepth })
+  Frontend -> Frontend : buildView: minUnitLevel = resolveMinUnitLevel(zoomRatio, unitDepth)
+  Frontend -> Frontend : paintUnits / pickMapTarget -> groupUnitsForDisplay(units, minUnitLevel)
+end
+
+' REQ-SW-491: sadrzaj preko cijele sirine (samo CSS, bez promjene toka podataka)
+group REQ-SW-491 cijela sirina prozora
+  Frontend -> Frontend : AppLayout -> .container (width 100%, padding-inline uz ivice)
+end
+
+' REQ-SW-492: oznake jedinica na podlozi
+group REQ-SW-492 uocljive oznake jedinica
+  Frontend -> Frontend : paintUnits -> buildUnitSymbol -> paintUnitSymbol(plate: true)
+  Frontend -> Frontend : izabrana jedinica -> resolvePlateRect -> okvir oko podloge
+end
+
+' REQ-SW-493: izdvojene jedinice i prelaz na raspored
+group REQ-SW-493 strogo grupisanje i raspored
+  Frontend -> Frontend : groupUnitsForDisplay -> formacija izabranog nivoa u tezistu svih jedinica
+  Frontend -> Frontend : MapUnitPanel "Otvori u rasporedu vojske" -> /armies/:armyId?view=structure&node=:id
+end
+
+' REQ-SW-494: ulazak u rezervni sastav sa bilo kog mjesta
+group REQ-SW-494 rezervni sastav van grada
+  Frontend -> Backend : POST /armies/:armyId/groups/:groupId/formation {action: reserve}
+  Backend -> Backend : sendSubtreeToCities: jedinica van grada -> issueGroupOrder(garrison|rebase, formationMarch)
+  Backend -> Backend : jedinice u gradu -> clearUnitOrders; formation_status = entering
+  Backend -> Backend : applyMovementTurn: zona sastava zadrzava formationMarch, bez zauzimanja i bitaka
+end
+
+' REQ-SW-495: kretanje formacije sa jedinicama u rezervnom sastavu
+group REQ-SW-495 formacija sa rezervnim sastavom
+  Frontend -> Backend : POST /armies/:armyId/groups/:groupId/order (holding)
+  Backend -> Backend : loadOrderGroup: jedinice van rezervnog sastava (sve u sastavu -> greska)
+  Backend -> Backend : putanje i naredjenja samo za te jedinice
+end
+
+' REQ-SW-496: general i rezervni sastav van grada
+group REQ-SW-496 general i rezervni sastav
+  Backend -> Backend : planReserveMoves -> blok na svojoj teritoriji, daleko od prijetnje
+  Backend -> Backend : executeReserveMoves -> setSimulationArmyGroupFormation (jedinice van grada krecu ka gradu)
+  Backend -> Backend : buildBudgetRequest -> rast iz snage aktivnog sastava
+end
+
 @enduml

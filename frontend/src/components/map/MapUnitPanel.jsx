@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { ORDER_LABELS } from '../../../../shared/movement/index.js';
 import { resolveUnitTypeLabel } from '../../../../shared/weapons/unitFormationPolicy.js';
 import { describeSymbol } from '../../utils/unitSymbolUi';
@@ -36,16 +37,23 @@ function describeOrder(node) {
   return `${label} · cilj za ~${Math.ceil((steps - (node.progress ?? 0)) / node.speed)} pot.`;
 }
 
-function MapUnitPanel({ units, onClose }) {
+// Raspored vojske sa izabranim cvorom (REQ-SW-493); tudja vojska se ne otvara.
+function resolveStructurePath(simulationId, node, commandable) {
+  if (!simulationId || !node.armyId || !commandable.some((entry) => entry.id === node.id)) return null;
+  return `/simulations/${simulationId}/armies/${node.armyId}?view=structure&node=${node.id}`;
+}
+
+function MapUnitPanel({ units, simulationId = null, onClose }) {
   const { selectedNodes, commandable, pending } = units;
   if (!selectedNodes.length) return null;
   const node = selectedNodes[0];
   const isGroup = selectedNodes.length > 1;
+  const structurePath = isGroup ? null : resolveStructurePath(simulationId, node, commandable);
   const airborneOnly = commandable.length > 0 && commandable.every((entry) => entry.isBaseBound);
   const orders = airborneOnly ? AIR_ORDERS : GROUND_ORDERS;
   const hintOf = (type) => (airborneOnly && AIR_ORDER_HINTS[type]) || ORDER_HINTS[type];
   const labelOf = (type) => (airborneOnly && AIR_ORDER_LABELS[type]) || ORDER_LABELS[type];
-  const canCommand = commandable.length > 0 && commandable.every((entry) => entry.zone !== 'formation');
+  const canCommand = commandable.some((entry) => entry.zone !== 'formation');
 
   return (
     <aside className="map-unit-panel" aria-label="Izabrana jedinica">
@@ -65,7 +73,18 @@ function MapUnitPanel({ units, onClose }) {
           <div><dt>Naredjenje</dt><dd>{node.type === 'unit' ? describeOrder(node) : 'Formacija'}</dd></div>
         </dl>
       )}
-      {node.zone === 'formation' ? <p className="muted-text">Rezervni sastav: stoji u gradu i ne krece se.</p> : null}
+      {structurePath ? (
+        <Link className="button secondary map-unit-structure-link" to={structurePath} title="Otvori ovu jedinicu na stranici vojske, kartica Raspored">
+          Otvori u rasporedu vojske
+        </Link>
+      ) : null}
+      {node.zone === 'formation' ? (
+        <p className="muted-text">
+          {node.order?.formationMarch
+            ? 'Rezervni sastav: ide ka najblizem gradu svoje drzave i tamo ostaje; naredjenje se ne moze mijenjati.'
+            : 'Rezervni sastav: stoji u gradu i ne krece se.'}
+        </p>
+      ) : null}
       {node.order?.issuedBy === 'general' ? (
         <p className="muted-text"><span className="map-unit-general-badge">Naredjenje generala (AI)</span> Rucno naredjenje ga zamjenjuje i general ga ne dira.</p>
       ) : null}

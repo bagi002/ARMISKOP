@@ -2170,3 +2170,28 @@ Pregled vojske prikazuje sve troskove po potezu: pokazatelj "Troskovi / potez" (
 
 ## Aktivni i rezervni sastav u tabelama (REQ-018, REQ-SW-487)
 Tabela vojski, tabela drzava i panel vojski na stranici drzave prikazuju vojnike odvojeno: "Aktivni vojnici" i "Rez. sastav". Naoruzanje jedinica u rezervnom sastavu ulazi u poene vojske i drzave sa 60% (Rezerva i dalje sa 0%), jer rezervni sastav ne ide u bitke dok se ne aktivira. Poeni na stranici same vojske ostaju nominalni.
+
+## Elitnost jedinica (REQ-013, REQ-SW-488, REQ-SW-489)
+Svaka jedinica ima elitnost od 1 do 4 (Redovna, Veteranska, Elitna, Gardijska), koja se bira na traci formacije izabrane jedinice; na borbenom rasporedu se vidi kao zvjezdice. Novo naoruzanje bez rucne raspodjele prvo popunjava najelitnije jedinice, pa sledeci nivo. Dugme "Uzmi jace iz manje elitnih" mijenja najslabije naoruzanje jedinice za jace iste kategorije iz jedinica nize elitnosti (ista zona, van bitke), a slabije im vraca komad za komad. Jedinica moze uci u rezervni sastav i dok joj naoruzanje jos stize; ono po dolasku postaje dio rezervnog sastava.
+
+- `PUT /api/simulations/:simulationId/armies/:armyId/groups/:groupId/elite` - `{ "eliteLevel": 1-4 }`
+- `POST /api/simulations/:simulationId/armies/:armyId/groups/:groupId/pull-from-less-elite` - zamjena iz manje elitnih jedinica
+
+## Nivo jedinica na mapi (REQ-013, REQ-SW-490)
+Uz lijevu ivicu mape bira se koji nivo jedinica se vidi: Bataljoni, Brigade, Divizije, Armije ili Po zumu. Izabrani nivo vazi pri svakom zumu (manje jedinice se spajaju u formaciju tog nivoa); "Po zumu" vraca staro ponasanje. Podrazumijevano su Brigade, a izbor se pamti u pregledacu.
+
+## Cijela sirina prozora (REQ-013, REQ-SW-491)
+Sve stranice koriste cijelu sirinu prozora (mali razmak uz ivice), bez praznog prostora lijevo i desno, pa mapa, stranica vojske i tabele imaju vise mjesta.
+
+## Uocljive oznake jedinica na mapi (REQ-013, REQ-SW-492)
+Oznaka jedinice zadrzava boju drzave, ali se crta na tamnoj podlozi sa bijelim prstenom oko okvira, pa se jasno vidi i na teritoriji iste boje.
+
+## Grupisanje po dubini i prelaz na raspored (REQ-013, REQ-SW-493)
+Na izabranom nivou dubine (npr. Brigade) vidi se samo formacija tog nivoa; njene jedinice se ne prikazuju posebno ni kada su daleko od ostatka formacije. U panelu izabrane jedinice na mapi dugme "Otvori u rasporedu vojske" otvara tu jedinicu na kartici Raspored stranice vojske.
+
+## Rezervni sastav sa bilo kog mjesta (REQ-013, REQ-SW-494)
+U rezervni sastav moze se prebaciti bilo koja jedinica. Jedinica van grada sama krece ka najblizem gradu svoje drzave (kopnena kao garnizon, avijacija premjestanjem u bazu) i tamo ostaje; to naredjenje se ne moze mijenjati, a usput ne zauzima teritoriju i ne ulazi u bitke.
+
+Formacija koja ima i jedinice u rezervnom sastavu moze dobiti naredjenje: krecu se jedinice koje nisu u rezervnom sastavu, a ostale ostaju na mjestu (REQ-SW-495).
+
+General salje u rezervni sastav i jedinice van grada (na svojoj teritoriji, daleko od prijetnje), a u zahtjevu za budzet racuna samo snagu aktivnog sastava (REQ-SW-496).

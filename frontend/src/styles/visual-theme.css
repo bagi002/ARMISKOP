@@ -4,7 +4,7 @@
 
 .visual-theme-toggle {
   position: absolute;
-  right: 0;
+  right: clamp(0.6rem, 1.2vw, 1.4rem);
   top: 50%;
   transform: translateY(-50%);
   display: inline-flex;

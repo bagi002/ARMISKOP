@@ -67,6 +67,8 @@ function resolveArmyPageHandlers(details) {
     onRefillNode: details.refillNode,
     onUpgradeNode: details.upgradeNode,
     onSetGroupPersonnel: details.setGroupPersonnel,
+    onSetGroupElite: details.setGroupEliteLevel,
+    onPullFromLessElite: details.pullNodeFromLessElite,
     onMoveGroup: details.moveGroup,
     onDismissNotice: details.clearNotice,
     onCloseModals: details.closeAllModals,

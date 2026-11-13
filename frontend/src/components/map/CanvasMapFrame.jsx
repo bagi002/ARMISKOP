@@ -1,7 +1,20 @@
+import { useState } from 'react';
 import useCanvasMap from '../../hooks/useCanvasMap';
 import { formatPopulation } from '../../utils/cityEconomyUi';
-import { resolveZoomLevel } from '../../utils/mapRenderer/mapZoomLevels.js';
+import { normalizeUnitDepth, resolveZoomLevel } from '../../utils/mapRenderer/mapZoomLevels.js';
+import MapUnitDepthControl from './MapUnitDepthControl';
 import MapZoomControls from './MapZoomControls';
+
+const UNIT_DEPTH_STORAGE_KEY = 'armiskop.map.unitDepth';
+
+function readStoredUnitDepth() {
+  try {
+    const stored = window.localStorage.getItem(UNIT_DEPTH_STORAGE_KEY);
+    return stored === null ? normalizeUnitDepth(undefined) : normalizeUnitDepth(stored);
+  } catch (_error) {
+    return normalizeUnitDepth(undefined);
+  }
+}
 
 function describeHover(hover) {
   if (hover.kind === 'city') {
@@ -26,10 +39,16 @@ function CanvasMapFrame({
   tool = null, overlay = null, minLayerRatio = 0, hint = null, selectedUnitIds = null, onBoxSelect = null,
   onContextMenu = null, focus = null, airRangePoints = null, children = null
 }) {
+  const [unitDepth, setUnitDepth] = useState(readStoredUnitDepth);
+  const changeUnitDepth = (value) => {
+    setUnitDepth(value);
+    try { window.localStorage.setItem(UNIT_DEPTH_STORAGE_KEY, String(value)); } catch (_error) { /* izbor vazi do osvjezavanja */ }
+  };
   const map = useCanvasMap(scene, {
     fitKey, highlightKey, showCities, onSelect, onHoverChange, tool, overlay, minLayerRatio, selectedUnitIds, onBoxSelect, onContextMenu, focus,
-    airRangePoints
+    airRangePoints, unitDepth
   });
+  const hasUnits = (scene?.units?.length ?? 0) > 0;
   const level = resolveZoomLevel(map.zoomRatio);
   const isClickable = map.hover && map.hover.kind !== 'state';
 
@@ -43,6 +62,7 @@ function CanvasMapFrame({
         {...map.pointerHandlers}
       />
       <MapZoomControls viewport={map} />
+      {hasUnits ? <MapUnitDepthControl value={unitDepth} onChange={changeUnitDepth} /> : null}
       <span className="map-zoom-level" title="Nivo detalja mape">
         {level.label} · {map.zoomRatio.toFixed(1)}x
       </span>

@@ -1,8 +1,5 @@
-import { all, run } from '../config/database.js';
-import { createHexGrid } from '../../../shared/map/index.js';
-import { isWithinKm } from '../../../shared/movement/index.js';
-import { loadBattleRules } from './contactBattles/battleRulesRepository.js';
-import { findSimulationMap } from './simulationMapRepository.js';
+import { run } from '../config/database.js';
+import { clearUnitOrders, sendSubtreeToCities } from './simulationArmyFormationMarchRepository.js';
 import { FORMATION_TRANSITION_TURNS } from '../../../shared/weapons/armyReadinessPolicy.js';
 import { ARMY_ZONE, FORMATION_STATUS, resolveGroupZone, resolveGroupZones } from '../../../shared/weapons/armyReserveGroups.js';
 import { listLockedGroupIds } from './simulationBattleEngagementQueries.js';
@@ -18,7 +15,7 @@ import {
   listArmyGroupRows
 } from './simulationArmyStructureShared.js';
 
-async function ensureSubtreeReadyForFormation(simulationId, groupRows, groupId) {
+async function ensureSubtreeReadyForFormation(groupRows, groupId) {
   const descendantIds = [...resolveDescendantGroupIds(groupRows, groupId)];
   const subtreeIds = [Number(groupId), ...descendantIds];
   const descendants = groupRows.filter((row) => descendantIds.includes(Number(row.id)));
@@ -28,15 +25,7 @@ async function ensureSubtreeReadyForFormation(simulationId, groupRows, groupId) 
   if (descendants.some((row) => row.formation_status)) {
     throw new Error('U podstablu vec postoji rezervni sastav; prvo ga aktiviraj.');
   }
-  const placeholders = subtreeIds.map(() => '?').join(', ');
-  const [transit] = await all(
-    `SELECT COUNT(*) AS count FROM simulation_army_weapon_stacks
-     WHERE simulation_id = ? AND transit_kind IS NOT NULL AND group_id IN (${placeholders});`,
-    [simulationId, ...subtreeIds]
-  );
-  if (Number(transit?.count ?? 0) > 0) {
-    throw new Error('Sacekaj da se zavrsi prebacivanje naoruzanja u ovoj grupi.');
-  }
+  // Naoruzanje u prebacivanju ne smeta (REQ-SW-488): po dolasku je u zoni grupe, dakle u rezervnom sastavu.
   if ((await listLockedGroupIds(subtreeIds)).size > 0) {
     throw new Error('Jedinica angazovana u aktivnoj bici ne moze u rezervni sastav.');
   }
@@ -47,25 +36,10 @@ async function writeFormationStatus(groupId, status, readyTurn) {
 }
 
 // Jedinica ili holding ulazi u rezervni sastav ili se aktivira; oba prelaza traju 2 poteza (REQ-SW-268).
-// U rezervni sastav ulazi samo jedinica u radijusu grada (REQ-SW-346, REQ-SW-355); u sastavu stoji tu.
-async function ensureSubtreeInCities(simulationId, groupRows, groupId) {
-  const cells = (await all('SELECT map_cell FROM simulation_cities WHERE simulation_id = ?;', [simulationId])).map((row) => Number(row.map_cell));
-  const map = await findSimulationMap(simulationId);
-  const grid = map ? createHexGrid(map.cols, map.rows) : null;
-  const { cityRadiusKm } = await loadBattleRules(simulationId);
-  const cityCells = { has: (cell) => cells.includes(cell) || (grid !== null && cells.some((city) => isWithinKm(grid, city, cell, cityRadiusKm))) };
-  const childrenOf = (id) => groupRows.filter((row) => Number(row.parent_group_id) === id);
-  const units = [];
-  const visit = (row) => (row.group_type === 'unit' ? units.push(row) : childrenOf(Number(row.id)).forEach(visit));
-  visit(groupRows.find((row) => Number(row.id) === groupId));
-  const outside = units.filter((row) => row.map_cell !== null && row.map_cell !== undefined && !cityCells.has(Number(row.map_cell)));
-  if (outside.length) throw new Error(`U rezervni sastav ulazi samo jedinica u radijusu grada (van grada: ${outside.map((row) => row.name).join(', ')}).`);
-  return units.map((row) => Number(row.id));
-}
-
+// Jedinica van grada krece ka najblizem svom gradu i tamo stoji (REQ-SW-494).
 async function setSimulationArmyGroupFormation(simulationId, armyId, groupId, { action }) {
   await ensureSimulationExists(simulationId);
-  await ensureArmyInSimulation(simulationId, armyId);
+  const armyRow = await ensureArmyInSimulation(simulationId, armyId);
   const groupRow = await ensureArmyGroupInSimulation(simulationId, armyId, groupId);
   const groupRows = await listArmyGroupRows(simulationId, armyId);
   const zone = resolveGroupZone(resolveGroupZones(groupRows), groupId);
@@ -74,10 +48,10 @@ async function setSimulationArmyGroupFormation(simulationId, armyId, groupId, { 
   if (action === 'reserve') {
     if (zone.zone === ARMY_ZONE.RESERVE) throw new Error('Grupa u "Rezervi" ne moze biti rezervni sastav.');
     if (zone.zone === ARMY_ZONE.FORMATION) throw new Error('Grupa je vec rezervni sastav ili je deo rezervnog sastava.');
-    await ensureSubtreeReadyForFormation(simulationId, groupRows, Number(groupId));
-    const unitIds = await ensureSubtreeInCities(simulationId, groupRows, Number(groupId));
+    await ensureSubtreeReadyForFormation(groupRows, Number(groupId));
+    const stoppedIds = await sendSubtreeToCities(simulationId, Number(armyId), Number(armyRow.state_id), groupRows, Number(groupId));
     await writeFormationStatus(Number(groupId), FORMATION_STATUS.ENTERING, readyTurn);
-    for (const unitId of unitIds) await run('UPDATE simulation_army_groups SET map_order = NULL, move_progress = 0 WHERE id = ?;', [unitId]);
+    await clearUnitOrders(stoppedIds);
   } else if (action === 'activate') {
     if (groupRow.formation_status !== FORMATION_STATUS.RESERVE) {
       throw new Error('Aktivirati se moze samo grupa koja je rezervni sastav (bez prelaza u toku).');

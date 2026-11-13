@@ -139,7 +139,7 @@ function SimulationMapView({
           hint={airBaseBuilder.hint ?? mapUnits.hint}
           airRangePoints={mapUnits.airRangePoints}
         >
-          {airBaseBuilder.isActive ? <MapAirBasePanel builder={airBaseBuilder} /> : <MapUnitPanel units={mapUnits} onClose={mapUnits.clearSelection} />}
+          {airBaseBuilder.isActive ? <MapAirBasePanel builder={airBaseBuilder} /> : <MapUnitPanel units={mapUnits} simulationId={simulationId} onClose={mapUnits.clearSelection} />}
           <MapUnitContextMenu menu={menu} ownStateIds={ownStateIds} onAction={mapUnits.issue} onClose={() => setMenu(null)} />
         </CanvasMapFrame>
       </div>

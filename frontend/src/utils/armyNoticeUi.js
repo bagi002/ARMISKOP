@@ -37,6 +37,19 @@ function describeUpgrade(node, nodeName) {
   };
 }
 
+function describeElitePull(node, nodeName) {
+  return (before, after) => {
+    const gain = resolveNodePoints(after, node) - resolveNodePoints(before, node);
+    return gain >= 0.5
+      ? `Iz manje elitnih jedinica: "${nodeName}" +${formatRoundedNumber(gain)} poena (slabije naoruzanje vraceno njima).`
+      : `Manje elitne jedinice nemaju jace naoruzanje za "${nodeName}".`;
+  };
+}
+
+function describeEliteLevel(nodeName, label) {
+  return `"${nodeName}" je sada ${label.toLowerCase()} jedinica.`;
+}
+
 function describeGroupMove(groupId, targetParentGroupId) {
   return (_before, after) => {
     const group = findGroup(after, groupId);
@@ -50,4 +63,4 @@ function describeReserveSend(stackName, quantity) {
   return `U Rezervu: ${formatRoundedNumber(quantity)} kom "${stackName}".`;
 }
 
-export { describeGroupMove, describeRefill, describeReserveSend, describeUpgrade };
+export { describeEliteLevel, describeElitePull, describeGroupMove, describeRefill, describeReserveSend, describeUpgrade };

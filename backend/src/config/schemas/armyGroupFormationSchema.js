@@ -10,7 +10,9 @@ const GROUP_COLUMNS = [
   ['name_is_auto', 'INTEGER NOT NULL DEFAULT 0'],
   ['name_ordinal', 'INTEGER'],
   // Vid vojske (REQ-SW-470): ground | air | navy, NULL = obicna grupa.
-  ['branch_kind', 'TEXT']
+  ['branch_kind', 'TEXT'],
+  // Elitnost jedinice (REQ-SW-489): 1 Redovna .. 4 Gardijska.
+  ['elite_level', 'INTEGER NOT NULL DEFAULT 1']
 ];
 
 // Postojeci holdinzi na vrhu vojske sa nazivom vida postaju vidovi pri uvodjenju kolone.

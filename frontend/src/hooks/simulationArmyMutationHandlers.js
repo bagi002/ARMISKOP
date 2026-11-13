@@ -109,13 +109,15 @@ function resolveArmyMutationHandlers(context) {
 
   const { submitModernize, submitRetire, submitTransfer } = resolveArmyWeaponMutationHandlers(context);
   const { submitArmyWeaponTransfer, submitGroupArmyTransfer } = resolveArmyCrossTransferHandlers(context);
-  const { refillNode, sendStackToReserve, upgradeNode } = resolveArmyQuickActionHandlers(context);
+  const { pullNodeFromLessElite, refillNode, sendStackToReserve, setGroupEliteLevel, upgradeNode } = resolveArmyQuickActionHandlers(context);
 
   return {
     deleteGroup,
     moveGroup,
+    pullNodeFromLessElite,
     refillNode,
     sendStackToReserve,
+    setGroupEliteLevel,
     setGroupFormation,
     setGroupPersonnel,
     submitArmyWeaponTransfer,

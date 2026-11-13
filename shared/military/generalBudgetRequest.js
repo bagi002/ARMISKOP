@@ -28,7 +28,8 @@ function resolveFillCost(army) {
 
 function resolveGrowthCost(army, world) {
   const { sectors } = buildGoalSectors(world, resolveEffectiveGoals(world.goals));
-  const own = world.armyUnits.filter((unit) => unit.cell !== null);
+  // Rezervni sastav ne ide u bitke, pa ne ulazi u prisutnu snagu sektora (REQ-SW-496).
+  const own = world.armyUnits.filter((unit) => unit.cell !== null && unit.zone === 'active');
   const ppp = averagePricePerPoint(army.offers);
   const lines = sectors.filter((sector) => sector.mode === 'attack').map((sector) => {
     const missingPoints = Math.max(0, sector.threat * GROWTH_SUPERIORITY - sumStrengthNear(world, own, sector.center, THREAT_RADIUS_KM));

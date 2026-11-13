@@ -81,6 +81,8 @@ function ArmyNodeHeader({ commandCenter, nodeActions, isSaving = false, activeCa
         onRefillNode={nodeActions.onRefillNode}
         onUpgradeNode={nodeActions.onUpgradeNode}
         onSetGroupPersonnel={nodeActions.onSetGroupPersonnel}
+        onSetGroupElite={nodeActions.onSetGroupElite}
+        onPullFromLessElite={nodeActions.onPullFromLessElite}
       />
       <ArmyNodeCategoryTiles node={selectedNode} formation={formation} activeCategory={activeCategory} onSelectCategory={onSelectCategory} />
     </header>

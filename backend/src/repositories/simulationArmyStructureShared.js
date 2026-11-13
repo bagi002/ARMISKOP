@@ -48,7 +48,7 @@ async function findArmyGroupRow(simulationId, armyId, groupId) {
   const [groupRow] = await all(
     `
       SELECT id, simulation_id, army_id, parent_group_id, group_type, name, is_default, formation_status, formation_ready_turn,
-        unit_type, personnel, auto_refill, name_is_auto, name_ordinal, branch_kind
+        unit_type, personnel, auto_refill, name_is_auto, name_ordinal, branch_kind, elite_level
       FROM simulation_army_groups
       WHERE simulation_id = ? AND army_id = ? AND id = ?;
     `,
@@ -70,7 +70,7 @@ async function listArmyGroupRows(simulationId, armyId) {
   return all(
     `
       SELECT id, simulation_id, army_id, parent_group_id, group_type, name, is_default, formation_status, formation_ready_turn,
-        unit_type, personnel, auto_refill, name_is_auto, name_ordinal, map_cell, branch_kind
+        unit_type, personnel, auto_refill, name_is_auto, name_ordinal, map_cell, branch_kind, elite_level
       FROM simulation_army_groups
       WHERE simulation_id = ? AND army_id = ?
       ORDER BY id ASC;

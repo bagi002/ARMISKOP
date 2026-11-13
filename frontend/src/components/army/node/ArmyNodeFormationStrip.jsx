@@ -1,6 +1,7 @@
 import ArmyFillRing from '../ArmyFillRing';
 import ArmyHoldingShortage from '../ArmyHoldingShortage';
 import ArmyUnitPersonnelEditor from '../ArmyUnitPersonnelEditor';
+import ArmyUnitEliteControl from './ArmyUnitEliteControl';
 import { formatFillPercent } from '../../../utils/armyNodeFormationUi';
 import { formatRoundedNumber } from '../../../utils/displayNumber';
 
@@ -20,14 +21,20 @@ function resolveSummary(node, formation) {
 
 // Traka formacije izabranog cvora: popunjenost, popuna i modernizacija iz Rezerve (REQ-SW-323, REQ-SW-478),
 // ljudstvo jedinice (REQ-SW-467) i manjak po tipu ispod holdinga ili cijele vojske (REQ-SW-477, REQ-SW-483).
-function ArmyNodeFormationStrip({ node, index, formation, isSaving = false, onRefillNode, onUpgradeNode, onSetGroupPersonnel }) {
+function ArmyNodeFormationStrip({
+  node, index, formation, isSaving = false, onRefillNode, onUpgradeNode, onSetGroupPersonnel, onSetGroupElite, onPullFromLessElite
+}) {
   const isUnit = node.type === 'unit';
+  const unitControls = isUnit && !node.isDefault ? (
+    <>
+      {onSetGroupPersonnel ? <ArmyUnitPersonnelEditor key={node.id} unit={node} onSave={onSetGroupPersonnel} /> : null}
+      {onSetGroupElite ? (
+        <ArmyUnitEliteControl unit={node} isSaving={isSaving} onSetGroupElite={onSetGroupElite} onPullFromLessElite={onPullFromLessElite} />
+      ) : null}
+    </>
+  ) : null;
   if (!formation) {
-    return isUnit && !node.isDefault && onSetGroupPersonnel ? (
-      <section className="army-formation-strip" aria-label="Ljudstvo jedinice">
-        <ArmyUnitPersonnelEditor key={node.id} unit={node} onSave={onSetGroupPersonnel} />
-      </section>
-    ) : null;
+    return unitControls ? <section className="army-formation-strip" aria-label="Ljudstvo i elitnost jedinice">{unitControls}</section> : null;
   }
 
   const canRefill = formation.missing > 0;
@@ -67,7 +74,7 @@ function ArmyNodeFormationStrip({ node, index, formation, isSaving = false, onRe
         </div>
       </div>
 
-      {isUnit && onSetGroupPersonnel ? <ArmyUnitPersonnelEditor key={node.id} unit={node} onSave={onSetGroupPersonnel} /> : null}
+      {unitControls}
       {!isUnit && formation.missing > 0 ? (
         <details className="army-formation-shortage">
           <summary>Manjak po tipu naoruzanja ispod ovog cvora</summary>

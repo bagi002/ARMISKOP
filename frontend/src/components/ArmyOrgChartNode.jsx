@@ -5,6 +5,7 @@ import { resolveChildGroups } from '../utils/armyCommandCenterUi';
 import { resolveFormationBadge } from '../utils/armyFormationUi';
 import { resolveArmyGroupDisplayName } from '../utils/armyGroupNameUi';
 import { formatRoundedNumber } from '../utils/displayNumber';
+import { resolveEliteLabel } from '../../../shared/weapons/unitElitePolicy.js';
 
 function resolveNodeClassName({ isDragged, isHolding, isMatched, isSelected, dropTargetState }) {
   const classNames = ['armyv3-node', isHolding ? 'is-holding' : 'is-unit'];
@@ -62,6 +63,9 @@ function ArmyOrgChartNode({ group, commandCenter, incomingByNode, dragAndDrop, o
             <strong>{resolveArmyGroupDisplayName(group)}</strong>
             <span className={`state-badge ${isHolding ? 'confederation' : 'member'}`}>{isHolding ? 'Holding' : 'Jedinica'}</span>
             {group.isDefault ? <span className="state-badge member">Default</span> : null}
+            {!isHolding && !group.isDefault && Number(group.eliteLevel ?? 1) > 1 ? (
+              <span className="state-badge member" title={`Elitnost: ${resolveEliteLabel(group.eliteLevel)}`}>{'★'.repeat(Number(group.eliteLevel))}</span>
+            ) : null}
             {formationBadge && Number(group.zoneOwnerGroupId) === groupId ? (
               <span className={`army-readiness-badge ${formationBadge.tone}`}>{formationBadge.label}</span>
             ) : null}

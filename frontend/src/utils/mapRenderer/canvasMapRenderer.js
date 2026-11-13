@@ -5,7 +5,7 @@ import { paintAirBases, paintAirRanges } from './mapAirBasePainter.js';
 import { paintBattles, paintCities, paintHighlight, paintRadii, paintUnits } from './mapMarkerPainter.js';
 import { pickMapTarget } from './mapPick.js';
 import { createStaticLayerCache, paintStaticLayers } from './mapStaticLayer.js';
-import { resolveZoomLevel } from './mapZoomLevels.js';
+import { resolveMinUnitLevel, resolveZoomLevel } from './mapZoomLevels.js';
 
 // MapRenderer (REQ-SW-335): setScene, setCamera, setOptions, resize, render, pick, getView, destroy.
 // Opcije: highlightKey, hover, showCities, minLayerRatio i overlay(ctx, view) za alate editora.
@@ -33,7 +33,7 @@ function createCanvasMapRenderer(canvas) {
       zoomRatio,
       // Editor detalja (minLayerRatio) prikazuje slojeve detalja i pri manjem zumu.
       layerRatio: Math.max(zoomRatio, options.minLayerRatio ?? 0),
-      level: resolveZoomLevel(zoomRatio),
+      level: { ...resolveZoomLevel(zoomRatio), minUnitLevel: resolveMinUnitLevel(zoomRatio, options.unitDepth) },
       visible: visibleWorldBox(camera, viewport),
       ...options
     };

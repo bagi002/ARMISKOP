@@ -79,7 +79,8 @@ function minDistance(world, cell, cells) {
   return cells.reduce((best, other) => Math.min(best, distanceKm(world, cell, other)), Infinity);
 }
 
-// Blok ide u rezervni sastav kada su mu sve jedinice u radijusu svog grada i daleko od prijetnje.
+// Blok ide u rezervni sastav kada su mu sve jedinice na svojoj teritoriji i daleko od prijetnje; jedinica
+// van grada sama krece do najblizeg svog grada (REQ-SW-494, REQ-SW-496).
 function planReserveMoves(army, world, params) {
   const enemyCells = world.units.filter((unit) => world.enemyStates.has(unit.stateId) && unit.cell !== null).map((unit) => unit.cell);
   const threatCells = [...enemyCells, ...resolveFrontCells(world, world.ownStates, world.enemyStates)];
@@ -92,7 +93,7 @@ function planReserveMoves(army, world, params) {
     }
   });
   if (world.sectorDeficit) return actions;
-  const ownCityCells = world.cities.filter((city) => world.ownStates.has(world.holderByCell.get(city.cell))).map((city) => city.cell);
+  const isOwnCell = (cell) => world.ownStates.has(world.holderByCell.get(cell));
   const activeStrength = world.armyUnits.filter((unit) => unit.zone === 'active').reduce((sum, unit) => sum + unit.strength, 0);
   let remaining = activeStrength;
   const keep = activeStrength * params.keepActivePercent / 100;
@@ -100,7 +101,7 @@ function planReserveMoves(army, world, params) {
     .map((block) => ({ block, far: minDistance(world, block.cell, threatCells) }))
     .filter(({ block, far }) => far > params.farKm && block.unitIds.every((id) => {
       const unit = world.armyUnits.find((entry) => entry.id === id);
-      return minDistance(world, unit.cell, ownCityCells) <= world.rules.cityRadiusKm;
+      return isOwnCell(unit.cell);
     }))
     .sort((left, right) => right.far - left.far);
   for (const { block, far } of blocks) {

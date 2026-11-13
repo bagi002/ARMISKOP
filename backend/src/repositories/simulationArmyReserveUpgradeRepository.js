@@ -91,4 +91,4 @@ async function upgradeSimulationArmyGroupFromReserve(simulationId, armyId, group
   return findSimulationArmyStructureById(simulationId, armyId);
 }
 
-export { upgradeGroupFromReserve, upgradeSimulationArmyGroupFromReserve };
+export { swapStacks, upgradeGroupFromReserve, upgradeSimulationArmyGroupFromReserve };

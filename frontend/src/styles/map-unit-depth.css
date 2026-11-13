@@ -1,0 +1,49 @@
+/* Izbor dubine jedinica sa strane mape (REQ-SW-490) */
+.map-unit-depth {
+  position: absolute;
+  left: 0.6rem;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.35rem;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 8px;
+  background: rgba(14, 22, 20, 0.86);
+}
+
+.map-unit-depth-title {
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.map-unit-depth button {
+  display: grid;
+  justify-items: center;
+  gap: 0.05rem;
+  min-width: 4.4rem;
+  padding: 0.3rem 0.4rem;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.82);
+  cursor: pointer;
+}
+
+.map-unit-depth button:hover { background: rgba(255, 255, 255, 0.08); }
+.map-unit-depth button.is-active { border-color: #4f9e6d; background: rgba(79, 158, 109, 0.28); color: #ffffff; }
+.map-unit-depth button strong { font-size: 0.8rem; letter-spacing: 0.04em; }
+.map-unit-depth button small { font-size: 0.66rem; color: rgba(255, 255, 255, 0.65); }
+
+/* Prelaz sa panela jedinice na raspored vojske (REQ-SW-493) */
+.map-unit-structure-link {
+  display: block;
+  width: 100%;
+  margin: 0.35rem 0;
+  text-align: center;
+}

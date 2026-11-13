@@ -7,6 +7,7 @@ import {
   resolveUnitCapacity,
   resolveUnitTypeLabel
 } from '../../../shared/weapons/unitFormationPolicy.js';
+import { normalizeEliteLevel } from '../../../shared/weapons/unitElitePolicy.js';
 import { armyCategoryCountKeyByValue, armyCategoryLabelByValue } from './armyWeaponStackModel.js';
 
 // Ljudstvo i kapacitet grupa za prikaz (REQ-SW-317, REQ-SW-318): jedinica ima svoje ljude i kapacitet,
@@ -15,7 +16,8 @@ function normalizeGroupStaffing(row) {
   return {
     unitType: row.unit_type ?? null,
     personnel: Math.max(0, Number(row.personnel ?? 0)),
-    autoRefill: Boolean(Number(row.auto_refill ?? 0))
+    autoRefill: Boolean(Number(row.auto_refill ?? 0)),
+    eliteLevel: normalizeEliteLevel(row.elite_level)
   };
 }
 

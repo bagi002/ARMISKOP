@@ -1,6 +1,7 @@
 import { all } from '../config/database.js';
 import { ARMY_ZONE, resolveGroupZone, resolveGroupZones } from '../../../shared/weapons/armyReserveGroups.js';
 import { resolveUnitCapacity } from '../../../shared/weapons/unitFormationPolicy.js';
+import { fillByEliteTiers } from '../../../shared/weapons/unitElitePolicy.js';
 import { armyCategoryLabelByValue } from '../models/armyWeaponStackModel.js';
 
 // Formacijska tablica (REQ-SW-318): maksimum vazi za jedinice van zone Rezerve i broji i naoruzanje u prelazu.
@@ -9,7 +10,7 @@ const CAPACITY_EXCEEDED_MARKER = 'preko formacijske tablice';
 
 async function listCapacityGroupRows(simulationId, armyId) {
   return all(
-    `SELECT id, name, parent_group_id, group_type, is_default, formation_status, formation_ready_turn, unit_type, personnel
+    `SELECT id, name, parent_group_id, group_type, is_default, formation_status, formation_ready_turn, unit_type, personnel, elite_level
      FROM simulation_army_groups WHERE simulation_id = ? AND army_id = ?;`,
     [simulationId, armyId]
   );
@@ -60,25 +61,17 @@ function capacityExceededError(groupName, category, free) {
   return error;
 }
 
-// Ravnomjerna raspodjela po jedinicama holdinga do slobodnog mjesta svake jedinice; ostatak vraca kao overflow.
+// Raspodjela po jedinicama holdinga do slobodnog mjesta: prvo najelitnije jedinice, u nivou elitnosti
+// ravnomjerno (REQ-SW-489); ostatak vraca kao overflow.
 async function planCapacityAwareDistribution(simulationId, armyId, unitGroupIds, category, totalQuantity) {
+  const eliteById = new Map((await listCapacityGroupRows(simulationId, armyId)).map((row) => [Number(row.id), row.elite_level]));
   const free = [];
   for (const groupId of unitGroupIds) {
-    free.push({ groupId: Number(groupId), room: await resolveFreeCapacity(simulationId, armyId, groupId, category), quantity: 0 });
+    const room = await resolveFreeCapacity(simulationId, armyId, groupId, category);
+    free.push({ groupId: Number(groupId), room, eliteLevel: eliteById.get(Number(groupId)), quantity: 0 });
   }
-  let remaining = Number(totalQuantity);
-  let open = free.filter((entry) => entry.room > 0);
-  while (remaining > 0 && open.length > 0) {
-    const share = Math.max(1, Math.floor(remaining / open.length));
-    for (const entry of open) {
-      const take = Math.min(share, entry.room - entry.quantity, remaining);
-      entry.quantity += take;
-      remaining -= take;
-      if (remaining === 0) break;
-    }
-    open = open.filter((entry) => entry.room - entry.quantity > 0);
-  }
-  return { plan: free.filter((entry) => entry.quantity > 0).map(({ groupId, quantity }) => ({ groupId, quantity })), overflow: remaining };
+  const overflow = fillByEliteTiers(free, totalQuantity);
+  return { plan: free.filter((entry) => entry.quantity > 0).map(({ groupId, quantity }) => ({ groupId, quantity })), overflow };
 }
 
 export {

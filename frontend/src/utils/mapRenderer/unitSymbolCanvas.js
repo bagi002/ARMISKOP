@@ -56,12 +56,49 @@ function paintItem(ctx, item, outerInk) {
   }
 }
 
-function paintUnitSymbol(ctx, symbol, { x, y, scale, outerInk = '#e8eeec' }) {
+const PLATE_PAD = 3;
+
+// Granice podloge u pikselima ekrana (za okvir izabrane jedinice i pogodak).
+function resolvePlateRect(symbol, { x, y, scale }) {
+  const { box } = symbol;
+  return {
+    x: x - 30 * scale + (box.x - PLATE_PAD) * scale,
+    y: y - 20 * scale + (box.y - PLATE_PAD) * scale,
+    w: (box.width + PLATE_PAD * 2) * scale,
+    h: (box.height + PLATE_PAD * 2) * scale
+  };
+}
+
+// Tamna podloga i svijetli prsten oko okvira: oznaka ostaje uocljiva i kada je
+// boja okvira ista kao boja drzave ispod nje (REQ-SW-492).
+function paintPlate(ctx, symbol) {
+  const { box } = symbol;
+  ctx.save();
+  ctx.globalAlpha = 1;
+  ctx.shadowColor = 'rgba(0, 0, 0, 0.55)';
+  ctx.shadowBlur = 6;
+  ctx.beginPath();
+  const args = [box.x - PLATE_PAD, box.y - PLATE_PAD, box.width + PLATE_PAD * 2, box.height + PLATE_PAD * 2];
+  if (ctx.roundRect) ctx.roundRect(...args, 6); else ctx.rect(...args);
+  ctx.fillStyle = 'rgba(12, 18, 16, 0.78)';
+  ctx.fill();
+  ctx.shadowColor = 'transparent';
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+  ctx.lineWidth = 1.6;
+  ctx.stroke();
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(-2, -2, 64, 44);
+  ctx.restore();
+}
+
+function paintUnitSymbol(ctx, symbol, { x, y, scale, outerInk = '#e8eeec', plate = false }) {
   ctx.save();
   ctx.translate(x - 30 * scale, y - 20 * scale);
   ctx.scale(scale, scale);
+  if (plate) paintPlate(ctx, symbol);
   for (const item of symbol.items) paintItem(ctx, item, outerInk);
   ctx.restore();
 }
 
-export { paintUnitSymbol };
+export { paintUnitSymbol, resolvePlateRect };

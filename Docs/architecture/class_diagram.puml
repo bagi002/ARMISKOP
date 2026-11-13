@@ -8576,4 +8576,93 @@ class ArmyModel487 <<model>> {
 WeaponPoints487 --> ArmyZoneSql487
 ArmySoldiersSql487 --> ArmyZoneSql487
 
+' REQ-SW-488, REQ-SW-489: elitnost jedinica
+class UnitElitePolicy489 <<shared>> {
+  +UNIT_ELITE_LEVELS (1 Redovna, 2 Veteranska, 3 Elitna, 4 Gardijska)
+  +normalizeEliteLevel(value)
+  +fillByEliteTiers(entries, quantity)
+}
+class ArmyEliteSwapRepository489 <<repository>> {
+  +setSimulationArmyGroupEliteLevel(simulationId, armyId, groupId, eliteLevel)
+  +pullSimulationArmyGroupFromLessElite(simulationId, armyId, groupId)
+}
+class ArmyCapacityRepository489 <<repository>> {
+  +planCapacityAwareDistribution(): po nivoima elitnosti
+}
+class ArmyUnitEliteControl489 <<React>> {
+  +izbor elitnosti + "Uzmi jace iz manje elitnih"
+}
+class ArmyFormationRepository488 <<repository>> {
+  +ensureSubtreeReadyForFormation(): bez provjere prebacivanja
+}
+ArmyEliteSwapRepository489 --> UnitElitePolicy489
+ArmyCapacityRepository489 --> UnitElitePolicy489
+ArmyUnitEliteControl489 --> UnitElitePolicy489
+
+' REQ-SW-490: nivo jedinica na mapi
+class MapZoomLevels490 <<frontend util>> {
+  +UNIT_DEPTH_OPTIONS (Bataljoni, Brigade, Divizije, Armije, Po zumu)
+  +normalizeUnitDepth(value)
+  +resolveMinUnitLevel(zoomRatio, unitDepth)
+}
+class MapUnitDepthControl490 <<React>> {
+  +izbor nivoa uz lijevu ivicu mape
+}
+class CanvasMapFrame490 <<React>> {
+  +unitDepth (localStorage armiskop.map.unitDepth)
+}
+CanvasMapFrame490 --> MapUnitDepthControl490
+MapUnitDepthControl490 --> MapZoomLevels490
+
+' REQ-SW-491: raspored stranice preko cijele sirine
+class AppLayout491 <<React>> {
+  +header .container (cijela sirina)
+  +main .container.page-content (cijela sirina)
+}
+
+' REQ-SW-492: podloga oznake jedinice na mapi
+class UnitSymbolCanvas492 <<module>> {
+  +paintUnitSymbol(ctx, symbol, {x, y, scale, plate})
+  +resolvePlateRect(symbol, {x, y, scale}) : rect
+}
+class MapMarkerPainter492 <<module>> {
+  +paintUnits(ctx, scene, view)
+}
+MapMarkerPainter492 --> UnitSymbolCanvas492 : plate: true
+
+' REQ-SW-493: strogo grupisanje po dubini i prelaz na raspored
+class UnitDisplayGroups493 <<module>> {
+  +groupUnitsForDisplay(nodes, minLevel) : [{nodeId, x, y, memberIds, count, isGroup}]
+}
+class MapUnitPanel493 <<React>> {
+  +resolveStructurePath(simulationId, node, commandable) : string | null
+}
+MapMarkerPainter492 --> UnitDisplayGroups493
+
+' REQ-SW-494: ulazak u rezervni sastav sa bilo kog mjesta
+class SimulationArmyFormationMarchRepository494 <<repository>> {
+  +sendSubtreeToCities(simulationId, armyId, armyStateId, groupRows, groupId) : stoppedUnitIds
+  +clearUnitOrders(unitIds)
+  -marchToNearestCity(simulationId, armyId, unit, cityContext)
+}
+class UnitOrderRepository494 <<repository>> {
+  +issueGroupOrder(simulationId, armyId, groupId, payload, {issuedBy, orderExtra})
+}
+SimulationArmyFormationMarchRepository494 --> UnitOrderRepository494 : orderExtra {formationMarch: true}
+
+' REQ-SW-495: kretanje formacije sa jedinicama u rezervnom sastavu
+class UseMapUnits495 <<hook>> {
+  -orderRoots() : izabrane grupe van rezervnog sastava
+}
+UnitOrderRepository494 : -loadOrderGroup() : jedinice formacije van rezervnog sastava
+UseMapUnits495 --> UnitOrderRepository494
+
+' REQ-SW-496: general i rezervni sastav van grada
+class GeneralOrganizationPlanner496 <<module>> {
+  +planReserveMoves(army, world, params) : blokovi na svojoj teritoriji
+}
+class GeneralBudgetRequest496 <<module>> {
+  +buildBudgetRequest(army, world, obligations) : rast iz snage aktivnog sastava
+}
+
 @enduml

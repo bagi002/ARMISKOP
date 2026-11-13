@@ -49,6 +49,7 @@ function resolveFormationConfirmMessage(group, action, groupName) {
   }
   const scope = group.type === 'holding' ? 'Holding sa celim podstablom' : 'Jedinica';
   return `${scope} "${groupName}" ulazi u rezervni sastav za ${FORMATION_TRANSITION_TURNS} poteza. `
+    + 'Jedinica van grada krece ka najblizem gradu svoje drzave i tamo ostaje (naredjenje se ne moze mijenjati). '
     + 'Tokom prelaza i u rezervnom sastavu ne ide u bitke, a naoruzanje se ne premesta dok prelaz traje. Nastaviti?';
 }
 

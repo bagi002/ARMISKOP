@@ -91,6 +91,25 @@ export async function upgradeSimulationArmyGroupFromReserve(simulationId, armyId
   return parseApiResponse(response, 'Doslo je do greske prilikom modernizacije iz Rezerve.');
 }
 
+// Elitnost jedinice 1-4 i zamjena slabijeg naoruzanja jacim iz manje elitnih jedinica (REQ-SW-489).
+export async function setSimulationArmyGroupEliteLevel(simulationId, armyId, groupId, eliteLevel) {
+  const response = await fetch(`${API_BASE_URL}/simulations/${simulationId}/armies/${armyId}/groups/${groupId}/elite`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ eliteLevel: Number(eliteLevel) })
+  });
+
+  return parseApiResponse(response, 'Doslo je do greske prilikom promjene elitnosti jedinice.');
+}
+
+export async function pullSimulationArmyGroupFromLessElite(simulationId, armyId, groupId) {
+  const response = await fetch(`${API_BASE_URL}/simulations/${simulationId}/armies/${armyId}/groups/${groupId}/pull-from-less-elite`, {
+    method: 'POST'
+  });
+
+  return parseApiResponse(response, 'Doslo je do greske prilikom preuzimanja naoruzanja iz manje elitnih jedinica.');
+}
+
 export async function deleteSimulationArmyGroup(simulationId, armyId, groupId) {
   const response = await fetch(`${API_BASE_URL}/simulations/${simulationId}/armies/${armyId}/groups/${groupId}`, {
     method: 'DELETE'
