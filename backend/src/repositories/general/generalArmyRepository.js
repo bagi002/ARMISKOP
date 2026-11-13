@@ -22,6 +22,7 @@ function modernizationQuote(stack) {
   return { unitCost: quote.unitCost, pointsGain: resolveWeaponUnitPoints(quote.after) - resolveWeaponUnitPoints(base) };
 }
 
+// Neisporuceno: serije ugovora, ponude van tendera i otvoren tender jednom (ne svaka ponuda na njega, REQ-SW-499).
 async function loadPendingByCategory(armyId) {
   const rows = await all(
     `SELECT p.category, SUM(b.quantity) AS quantity FROM simulation_procurement_batches b
@@ -32,8 +33,13 @@ async function loadPendingByCategory(armyId) {
      UNION ALL
      SELECT p.category, SUM(n.quantity) AS quantity FROM simulation_procurement_negotiations n
      INNER JOIN simulation_company_products p ON p.id = n.product_id
-     WHERE n.army_id = ? AND n.status = 'offered' GROUP BY p.category;`,
-    [armyId, armyId]
+     WHERE n.army_id = ? AND n.status = 'offered'
+       AND NOT EXISTS (SELECT 1 FROM simulation_procurement_tender_bids tb WHERE tb.negotiation_id = n.id)
+     GROUP BY p.category
+     UNION ALL
+     SELECT category, SUM(quantity) AS quantity FROM simulation_procurement_tenders
+     WHERE army_id = ? AND status = 'open' GROUP BY category;`,
+    [armyId, armyId, armyId]
   );
   const pending = {};
   rows.forEach((row) => addCount(pending, row.category, Number(row.quantity) || 0));

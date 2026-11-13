@@ -17,13 +17,25 @@ function fillOf(group) {
   return resolveStaffingFill(WEAPON_CATEGORY_ORDER.map((category) => ({ current: group.counts[category] ?? 0, maximum: group.capacity[category] ?? 0 })));
 }
 
+// Prag vazi po kategoriji (REQ-SW-499): ukupna popunjenost je u komadima, pa bi puske sakrile prazno tesko
+// naoruzanje. Popunjavaju se i jedinice rezervnog sastava (nisu u bici ni u fazi ulaska/izlaska).
 function planRefill(army, params) {
   const threshold = params.fillThresholdPercent / 100;
-  return activeUnits(army).map((group) => ({ group, fill: fillOf(group) }))
-    .filter(({ group, fill }) => fill !== null && fill < threshold && WEAPON_CATEGORY_ORDER.some((category) => (
-      (group.capacity[category] ?? 0) > (group.counts[category] ?? 0) && (army.reserveCounts[category] ?? 0) > 0
-    )))
-    .map(({ group, fill }) => ({ groupId: group.id, name: group.name, reason: `${group.name}: popunjenost ${Math.round(fill * 100)}%` }));
+  const units = army.groups.filter((group) => group.type === 'unit' && !group.isDefault && !group.phase && !group.engagedBattleId
+    && (group.zone === 'active' || group.zone === 'formation'))
+    .sort((left, right) => Number(left.zone !== 'active') - Number(right.zone !== 'active'));
+  return units.map((group) => ({
+    group,
+    fill: fillOf(group),
+    lacking: !group.capacity ? [] : WEAPON_CATEGORY_ORDER.filter((category) => {
+      const maximum = group.capacity[category] ?? 0;
+      return maximum > 0 && (group.counts[category] ?? 0) < maximum * threshold && (army.reserveCounts[category] ?? 0) > 0;
+    })
+  })).filter(({ lacking }) => lacking.length > 0)
+    .map(({ group, fill, lacking }) => ({
+      groupId: group.id, name: group.name,
+      reason: `${group.name}: popunjenost ${Math.round(fill * 100)}%, fali ${lacking.join(', ')}`
+    }));
 }
 
 function clampPersonnel(value) {

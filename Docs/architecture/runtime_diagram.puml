@@ -2964,4 +2964,11 @@ group REQ-SW-498 general razvija sve rodove
   Backend -> Backend : buildBudgetRequest -> popuna ukljucuje opremu planiranih jedinica
 end
 
+' REQ-SW-499: popuna po kategoriji, neisporuceno, paritet prema susjedima
+group REQ-SW-499 njega vojske
+  Backend -> Backend : loadGeneralArmy -> pendingByCategory (ugovori + ponude van tendera + otvoren tender)
+  Backend -> Backend : planRefill -> jedinice kojima neka kategorija fali, aktivni pa rezervni sastav
+  Backend -> Backend : resolveForceTarget -> paritet po celiji ili prema susjedima (konfederacija)
+end
+
 @enduml

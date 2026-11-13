@@ -1,9 +1,24 @@
 import { resolveDefaultPersonnel } from '../weapons/unitFormationPolicy.js';
+import { borderCellsByNeighbor, friendlyStates } from './generalPeacePlanner.js';
 
 // Mirnodopska snaga AI vojske (REQ-SW-463): drzava drzi bar osnovnu odbranu i prati prosjecnu snagu drugih drzava
 // po celiji teritorije, koliko joj budzet dozvoljava. Manjak se pokriva puskama za nove pjesadijske jedinice.
 const CELLS_PER_BASE_UNIT = 400;
 const MAX_NEW_UNITS_PER_TURN = 3;
+// Udio prosjecne snage stranih susjeda koji drzava drzi (REQ-SW-499): prosjek po celiji cijele mape je nizak
+// kada mapa ima mnogo slabih drzava, pa slaba drzava uz jake susjede ne bi rasla.
+const NEIGHBOR_PARITY_SHARE = 0.5;
+
+// Clanica konfederacije nema svoju vojsku, pa susjed je sila koja drzi vojsku: konfederacija ili drzava sama.
+function resolveNeighborParity(world) {
+  if (!world.grid || !world.holderByCell) return 0;
+  const powers = new Set([...borderCellsByNeighbor(world, friendlyStates(world)).keys()]
+    .map((id) => world.confederationOf?.get(Number(id)) ?? Number(id))
+    .filter((id) => !world.ownStates.has(id)));
+  if (powers.size === 0) return 0;
+  const total = world.units.filter((unit) => powers.has(Number(unit.stateId))).reduce((sum, unit) => sum + unit.strength, 0);
+  return NEIGHBOR_PARITY_SHARE * (total / powers.size);
+}
 
 function sumBy(units, pick) {
   const totals = new Map();
@@ -24,7 +39,7 @@ function resolveForceTarget(world) {
     foreignCells += cells;
     foreignTotal += foreignStrength.get(Number(stateId)) ?? 0;
   });
-  const parityStrength = foreignCells > 0 ? (foreignTotal / foreignCells) * ownCells : 0;
+  const parityStrength = Math.max(foreignCells > 0 ? (foreignTotal / foreignCells) * ownCells : 0, resolveNeighborParity(world));
   const foreignUnitCount = world.units.filter((unit) => !world.ownStates.has(unit.stateId)).length;
   const unitStrength = ownUnits.length > 0 ? ownStrength / ownUnits.length : foreignUnitCount > 0 ? foreignTotal / foreignUnitCount : 0;
   const parityUnits = unitStrength > 0 ? Math.ceil(Math.max(0, parityStrength - ownStrength) / unitStrength) : 0;

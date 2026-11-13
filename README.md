@@ -2199,3 +2199,5 @@ General salje u rezervni sastav i jedinice van grada (na svojoj teritoriji, dale
 General u miru drzi stabilan raspored po granicnim sektorima (bez premjestanja iz poteza u potez), a pri kupovini pokusava i do 3 alternativna proizvoda iste kategorije; popust vladinog pregovaraca nabavke vise ne izaziva odbijanje ponude (REQ-SW-497).
 
 General razvija cijelu vojsku po ciljnom sastavu rodova: svaka vojska dobija vazduhoplovnu (RV) i PVO jedinicu, a ostale nove jedinice su rod koji najvise zaostaje. General prvo kupuje kljucno naoruzanje tih rodova, a regrutacija pravi jedinicu kada oprema stigne u Rezervu (REQ-SW-498).
+
+General popunjava jedinice iz Rezerve kada im fali bilo koja kategorija naoruzanja (i u rezervnom sastavu), ponude na tender ne broji kao isporuke, a mirnodopsku snagu mjeri i prema jacini stranih susjeda; susjedna clanica konfederacije vrijedi koliko vojska konfederacije (REQ-SW-499).

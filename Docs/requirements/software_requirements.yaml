@@ -9327,3 +9327,19 @@
     cim njeno kljucno naoruzanje stigne u Rezervu (velicina do kapaciteta tog naoruzanja); puske namijenjene
     RV i PVO ne postaju pjesadija dok pjesadija nije u planu. Naoruzanje dodijeljeno novoj jedinici u istom
     potezu ne trazi jos jednu jedinicu.
+
+- id: REQ-SW-499
+  name: Popuna po kategoriji, tacno neisporuceno i paritet prema susjedima
+  status: In Review
+  refines: REQ-013
+  description: >
+    (1) Popuna iz Rezerve (REQ-SW-395) primjenjuje prag po kategoriji naoruzanja: jedinica se popunjava
+    kada je bilo koja kategorija ispod praga formacijske tablice, a Rezerva ima tu kategoriju (ukupna
+    popunjenost u komadima je skrivala prazno tesko naoruzanje iza punih pusaka). Popunjavaju se i
+    jedinice rezervnog sastava koje nisu u bici ni u fazi, poslije jedinica aktivnog sastava.
+    (2) Neisporucena kolicina vojske broji serije ugovora, ponude van tendera i otvoren tender jednom po
+    njegovoj kolicini; ponude firmi na tender se ne broje (ranije je deset ponuda na tender od 500 komada
+    davalo 5000 komada "u ugovorima" i zaustavljalo kupovinu). (3) Mirnodopska snaga (REQ-SW-463) uzima
+    veci od dva pariteta: prosjek stranih drzava po celiji i polovinu prosjecne snage stranih susjeda.
+    Susjed clanica konfederacije racuna se kao konfederacija, jer ona drzi vojsku; svijet generala nosi
+    mapu clanica u konfederaciju (confederationOf).

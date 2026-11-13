@@ -1918,4 +1918,12 @@ component "General Logistics Planner\n(planNewUnits: rod iz plana sastava kad op
 ForceMix498 --> Procurement498
 ForceMix498 --> Logistics498
 
+' REQ-SW-499: popuna po kategoriji, neisporuceno, paritet prema susjedima
+component "General Logistics Planner\n(planRefill: prag po kategoriji, i rezervni sastav; REQ-SW-499)" as Refill499
+component "General Army Repository\n(loadPendingByCategory: tender jednom, bez ponuda na tender; REQ-SW-499)" as Pending499
+component "General Force Target\n(paritet: max(po celiji, 0.5 x prosjek susjeda), konfederacija drzi vojsku; REQ-SW-499)" as ForceTarget499
+component "General World Repository\n(confederationOf: clanica -> konfederacija; REQ-SW-499)" as World499
+World499 --> ForceTarget499
+Pending499 --> Refill499
+
 @enduml

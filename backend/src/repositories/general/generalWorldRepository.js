@@ -106,6 +106,9 @@ async function loadGeneralWorld(simulationId, armyId) {
   return {
     simulationId, armyId: Number(armyId), stateId, armyName: army.name, grid: context.grid, holderByCell: context.holderByCell,
     relations: movement.relations, ownStates, enemyStates: resolveEnemyStates(movement.relations, stateId),
+    confederationOf: new Map([...movement.membersOf].flatMap(([confederationId, members]) => (
+      [...members].map((memberId) => [Number(memberId), Number(confederationId)])
+    ))),
     isAllowed: createCellAccess(context.holderByCell, movement.relations, stateId), rules,
     baseCell: resolveArmyBaseCell(army, cityRows, [...ownStates], context.holderByCell),
     cities: cityRows.map((city) => ({

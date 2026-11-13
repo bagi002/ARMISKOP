@@ -8690,4 +8690,14 @@ class GeneralForceMix498 <<module>> {
 }
 GeneralForceMix498 --> GeneralMarketService497
 
+' REQ-SW-499: popuna po kategoriji, neisporuceno, paritet prema susjedima
+class GeneralForceTarget499 <<module>> {
+  -resolveNeighborParity(world) : 0.5 x prosjecna snaga stranih susjeda
+  +resolveForceTarget(world) : missingUnits
+}
+class GeneralWorld499 <<data>> {
+  +confederationOf : Map(clanica -> konfederacija)
+}
+GeneralForceTarget499 --> GeneralWorld499
+
 @enduml

@@ -113,4 +113,4 @@ function planPeaceDeployment(world, pool) {
   return { assignments, sectors };
 }
 
-export { planPeaceDeployment };
+export { borderCellsByNeighbor, friendlyStates, planPeaceDeployment };
