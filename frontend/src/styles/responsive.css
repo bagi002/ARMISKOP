@@ -53,10 +53,6 @@
     grid-template-columns: 1fr;
   }
 
-  .armyv3-commandbar {
-    align-items: flex-start;
-  }
-
   .armyv3-detail-stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -147,7 +143,6 @@
   }
 
   .armyv3-chart-tools,
-  .armyv3-detail-actions,
   .armyv3-detail-toolbar {
     flex-direction: column;
     align-items: stretch;

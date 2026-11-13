@@ -27,6 +27,8 @@ function resolveArmyCrossTransferHandlers({
       return;
     }
 
+    const successMessage = `U drugu vojsku prebaceno ${Number(draft.quantity).toLocaleString('sr-RS')} kom "${armyTransferStack.name}".`;
+
     if (isAggregatedStack(armyTransferStack)) {
       let transferPlan = [];
 
@@ -37,19 +39,20 @@ function resolveArmyCrossTransferHandlers({
         return;
       }
 
-      await runArmyMutation(() =>
-        transferSimulationArmyWeaponStacksToArmy(simulationId, armyId, {
+      await runArmyMutation(
+        () => transferSimulationArmyWeaponStacksToArmy(simulationId, armyId, {
           ...draft,
           transfers: transferPlan.map((chunk) => ({
             stackId: chunk.stackId,
             quantity: chunk.quantity
           }))
-        })
+        }),
+        { successMessage }
       );
       return;
     }
 
-    await runArmyMutation(() => transferSimulationArmyWeaponStackToArmy(simulationId, armyId, armyTransferStack.id, draft));
+    await runArmyMutation(() => transferSimulationArmyWeaponStackToArmy(simulationId, armyId, armyTransferStack.id, draft), { successMessage });
   };
 
   const submitGroupArmyTransfer = async (draft) => {
@@ -63,7 +66,9 @@ function resolveArmyCrossTransferHandlers({
       return;
     }
 
-    await runArmyMutation(() => transferSimulationArmyGroupToArmy(simulationId, armyId, groupArmyTransferGroup.id, draft));
+    await runArmyMutation(() => transferSimulationArmyGroupToArmy(simulationId, armyId, groupArmyTransferGroup.id, draft), {
+      successMessage: 'Cvor je prebacen u drugu vojsku.'
+    });
   };
 
   return { submitArmyWeaponTransfer, submitGroupArmyTransfer };

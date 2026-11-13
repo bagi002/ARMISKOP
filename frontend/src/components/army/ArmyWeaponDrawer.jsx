@@ -17,7 +17,7 @@ function Stat({ label, value, strong = false }) {
 }
 
 // Bocni panel izabranog tipa naoruzanja: podaci i akcije; Escape ili klik van zatvara (REQ-SW-271).
-function ArmyWeaponDrawer({ stack, groupNameById, onClose, ...actions }) {
+function ArmyWeaponDrawer({ stack, groupNameById, reserveGroupId = null, onClose, ...actions }) {
   useEffect(() => {
     const onKey = (event) => { if (event.key === 'Escape') onClose(); };
     document.addEventListener('keydown', onKey);
@@ -62,7 +62,9 @@ function ArmyWeaponDrawer({ stack, groupNameById, onClose, ...actions }) {
         <h3 className="army-drawer-subhead">Akcije</h3>
         <ArmyWeaponActions
           stack={stack}
+          reserveGroupId={reserveGroupId}
           onTransfer={runAndClose(actions.onTransfer)}
+          onSendToReserve={runAndClose(actions.onSendToReserve)}
           onArmyTransfer={runAndClose(actions.onArmyTransfer)}
           onModernize={runAndClose(actions.onModernize)}
           onRetire={runAndClose(actions.onRetire)}

@@ -9,7 +9,7 @@
 @import './simulation-state-transfers.css';
 @import './simulation-armies.css';
 @import './simulation-army-tree.css';
-@import './simulation-army-command.css';
+@import './army-page-banner.css';
 @import './simulation-army-readiness.css';
 @import './simulation-army-orgchart.css';
 @import './simulation-army-drag-drop.css';
@@ -24,6 +24,8 @@
 @import './army-unit-shortage.css';
 @import './army-page-weapons.css';
 @import './army-page-actions.css';
+@import './army-page-node.css';
+@import './army-page-quick.css';
 @import './simulation-army-conversion.css';
 @import './simulation-army-staffing.css';
 @import './simulation-army-cross-transfer.css';

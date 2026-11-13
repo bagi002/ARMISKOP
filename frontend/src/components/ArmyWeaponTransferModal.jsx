@@ -2,12 +2,15 @@ import { useEffect, useMemo, useState } from 'react';
 import useHoldingDistributionDraft from '../hooks/useHoldingDistributionDraft';
 import ArmyHoldingDistributionPreview from './ArmyHoldingDistributionPreview';
 import ArmyGroupTargetOptions from './ArmyGroupTargetOptions';
+import ArmyTransferQuickTargets from './army/ArmyTransferQuickTargets';
+import { rememberRecentTargetId } from '../utils/armyQuickTransferUi';
 import { resolveArmyGroupDisplayName } from '../utils/armyGroupNameUi';
 import { resolveReserveMoveNote } from '../utils/armyReadinessUi';
 import { holdingDistributionTemplateOptions } from '../utils/armyHoldingDistributionUi';
 import { resolveAvailableTargetGroups, resolveSendingGroupIds } from '../utils/armyWeaponTransferUi';
 
-function ArmyWeaponTransferModal({ isOpen, stack, groups, isSaving, errorMessage, onClose, onSubmit }) {
+// initialTargetGroupId dolazi iz prevlacenja reda na stablo; precice cilja i kolicine su iz REQ-SW-484.
+function ArmyWeaponTransferModal({ isOpen, stack, groups, armyId, reserveGroupId = null, initialTargetGroupId = null, isSaving, errorMessage, onClose, onSubmit }) {
   const [targetGroupId, setTargetGroupId] = useState('');
   const [quantity, setQuantity] = useState(1);
 
@@ -17,10 +20,10 @@ function ArmyWeaponTransferModal({ isOpen, stack, groups, isSaving, errorMessage
     }
 
     const availableGroups = resolveAvailableTargetGroups(groups, stack);
-    const availableGroup = availableGroups[0] ?? null;
+    const availableGroup = availableGroups.find((group) => Number(group.id) === Number(initialTargetGroupId)) ?? availableGroups[0] ?? null;
     setTargetGroupId(availableGroup ? String(availableGroup.id) : '');
     setQuantity(stack.quantity ?? 1);
-  }, [groups, isOpen, stack]);
+  }, [groups, initialTargetGroupId, isOpen, stack]);
 
   const sourceGroupId = Number(stack?.groupId ?? 0);
   const availableGroups = useMemo(() => resolveAvailableTargetGroups(groups, stack), [groups, stack]);
@@ -60,6 +63,7 @@ function ArmyWeaponTransferModal({ isOpen, stack, groups, isSaving, errorMessage
 
   const handleSubmit = (event) => {
     event.preventDefault();
+    rememberRecentTargetId(armyId, targetGroupId);
     onSubmit({
       targetGroupId: Number(targetGroupId),
       quantity: Number(quantity),
@@ -108,9 +112,15 @@ function ArmyWeaponTransferModal({ isOpen, stack, groups, isSaving, errorMessage
 
             <label>
               Kolicina
-              <input type="number" min={1} max={stack.quantity} value={quantity} onChange={(event) => setQuantity(event.target.value)} />
+              <span className="army-quantity-field">
+                <input type="number" min={1} max={stack.quantity} value={quantity} onChange={(event) => setQuantity(event.target.value)} />
+                <button type="button" className="army-quick-chip" onClick={() => setQuantity(stack.quantity)}>Sve</button>
+                <button type="button" className="army-quick-chip" onClick={() => setQuantity(Math.max(1, Math.ceil(Number(stack.quantity) / 2)))}>Pola</button>
+              </span>
             </label>
           </div>
+
+          <ArmyTransferQuickTargets armyId={armyId} groups={availableGroups} reserveGroupId={reserveGroupId} targetGroupId={targetGroupId} onPick={setTargetGroupId} />
 
           {reserveMoveNote ? <p className="form-message army-reserve-move-note">{reserveMoveNote}</p> : null}
 

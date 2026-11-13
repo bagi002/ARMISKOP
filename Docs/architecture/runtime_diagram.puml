@@ -1947,7 +1947,7 @@ ReadinessTurn266 -> Stacks267 : rezerva: reserve_wear_months += 1.5
 ReadinessTurn266 -> Stacks267 : transit_ready_turn <= T+1: brisanje oznake i spajanje sa identicnim stackom
 Turn262 -> Turn262 : starenje po starosti - refit + reserve_wear_months
 ' REQ-SW-268: rezervni sastav jedinice
-participant "ArmyNodeDetailHeader" as Header268
+participant "ArmyNodeActions" as Header268
 participant "simulationArmyFormationRepository" as FormationRepo268
 database "simulation_army_groups" as Groups268
 participant "simulationBattleEngagementRepository" as Battle268
@@ -2255,7 +2255,7 @@ else dozvoljeno
 end
 note right of NamingRepo329 : pretvaranje u holding imenuje nove jedinice prije snimka angazmana u bitci;\nprebacivanje u drugu vojsku preimenuje obje vojske
 ' REQ-SW-331..334: NATO oznake jedinica (paket L)
-participant "ArmyOrgChartNode / ArmyTreeNavItem /\nArmyNodeDetailHeader / BattleForceSelectionTree / BattleSidePanel" as SymbolUi334
+participant "ArmyOrgChartNode / ArmyTreeNavItem /\nArmyNodeHeader / BattleForceSelectionTree / BattleSidePanel" as SymbolUi334
 participant "simulationArmyStructureReadRepository\n+ simulationWarForcesReadRepository" as SymbolRepo333
 participant "unitSymbolUi + UnitSymbol" as SymbolView334
 participant "shared/map/unitSymbols" as Symbols331
@@ -2762,7 +2762,7 @@ loop otvorene ponude
 end
 
 ' REQ-SW-477/478: Manjak ispod holdinga i modernizacija iz Rezerve
-participant "ArmyUnitCapacityPanel" as Panel478
+participant "ArmyNodeFormationStrip" as Panel478
 participant "simulationArmyGroupController" as Ctrl478
 participant "simulationArmyReserveUpgradeRepository" as Upgrade478
 participant "simulation_army_weapon_stacks" as Stacks478
@@ -2809,4 +2809,77 @@ participant "SimulationCityPage" as Page481
 participant "CityHeader" as Header481
 Page481 -> Header481 : city, confederation = record.confederationPayer
 Header481 -> Header481 : chip drzave + chip konfederacije, breadcrumbs konfederacija > drzava > grad
+
+' REQ-SW-482, REQ-SW-483: baner, navigacija i sazeto zaglavlje cvora (samo UI)
+participant "SimulationArmyDetailsView" as View482
+participant "ArmyBanner / ArmyViewNav" as Banner482
+participant "ArmyNodeHeader" as NodeHeader483
+participant "armyNodeFormationUi" as FormationUi483
+View482 -> Banner482 : vojska, simulacija, brojevi grupa i jedinica, bedzevi pod-kartica
+Banner482 -> View482 : openView(pod-kartica) -> ?view=
+View482 -> NodeHeader483 : izabrani cvor (Raspored i Naoruzanje)
+NodeHeader483 -> FormationUi483 : buildNodeFormation(index, cvor)
+FormationUi483 --> NodeHeader483 : zbir tablica jedinica ispod cvora (cela vojska: sve jedinice van Rezerve)
+NodeHeader483 -> NodeHeader483 : traka formacije + plocice kategorija (buildNodeCategoryTiles)
+NodeHeader483 -> View482 : klik na plocicu -> ?view=weapons&cat=<kategorija>
+
+' REQ-SW-484: brze akcije nad naoruzanjem i prevlacenje na stablo
+participant "ArmyWeaponStackRow" as Row484
+participant "ArmyTreeNavItem" as Tree484
+participant "useArmyStackDrag" as Drag484
+participant "armyPageHandlers" as Handlers484
+participant "armyQuickActionHandlers" as Quick484
+participant "ArmyWeaponTransferModal" as Modal484
+participant "Backend API" as Api484
+Row484 -> Handlers484 : U Rezervu (red)
+Handlers484 -> Handlers484 : resolveReserveSendState + potvrda (napomena o prelazu)
+Handlers484 -> Quick484 : sendStackToReserve(red)
+loop svaki izvorni stek koji nije u Rezervi
+  Quick484 -> Api484 : POST .../weapon-stacks/:stackId/transfer {targetGroupId: Rezerva, quantity}
+end
+Api484 --> Quick484 : struktura vojske
+Row484 -> Drag484 : dragstart (red)
+Drag484 -> Tree484 : oznaci dozvoljene ciljeve (resolveStackDropTargetIds)
+Tree484 -> Drag484 : drop (grupa)
+Drag484 -> Handlers484 : onOpenTransfer(red, ciljna grupa)
+Handlers484 -> Modal484 : stack + initialTargetGroupId
+Modal484 -> Modal484 : precice kolicine (Sve / Pola) i cilja (Rezerva, poslednji ciljevi)
+Modal484 -> Api484 : POST .../weapon-stacks/:stackId/transfer (postojeci tok)
+NodeHeader483 -> Quick484 : Popuni / Modernizuj iz Rezerve (cvor)
+alt cela vojska
+  loop korenske grupe osim Rezerve
+    Quick484 -> Api484 : POST .../groups/:groupId/refill | upgrade-from-reserve
+  end
+else grupa ili jedinica
+  Quick484 -> Api484 : POST .../groups/:groupId/refill | upgrade-from-reserve
+end
+
+' REQ-SW-485: izabrani cvor u URL-u i obavjestenje o ishodu
+participant "useArmyCommandCenter" as Center485
+participant "useSimulationArmyDetails.runArmyMutation" as Run485
+participant "armyNoticeUi" as NoticeUi485
+participant "ArmyNoticeToast" as Toast485
+Tree484 -> Center485 : selectNode(cvor)
+Center485 -> View482 : onSelectNode -> ?node=<id> (bez parametra: cela vojska)
+View482 -> Center485 : requestedNodeId iz URL-a
+Center485 -> Center485 : nepostojeci cvor -> cela vojska; rasiri nadredjene grupe
+Quick484 -> Run485 : runner + successMessage(prije, posle)
+Run485 -> Api484 : zahtjevi akcije
+alt uspjeh
+  Run485 -> NoticeUi485 : uporedi vojsku prije i posle (kolicina u Rezervi, poeni cvora)
+  NoticeUi485 --> Run485 : tekst ishoda
+  Run485 -> Toast485 : uspjeh (nestaje posle nekoliko sekundi)
+else greska
+  Run485 -> Toast485 : greska (ostaje do zatvaranja)
+  Run485 -> Api484 : GET vojska (osvjezi posle prekinutog lanca zahtjeva)
+end
+' REQ-SW-486: troskovi vojske po potezu
+group REQ-SW-486 troskovi vojske po potezu
+  Frontend -> Backend : GET /simulations/:id/armies/:armyId
+  Backend -> Backend : findSimulationArmyStructureById\n+ loadArmyObligation(simulationId, stateId, armyId)
+  Backend --> Frontend : army.turnCosts { salary, upkeep, installments, total }
+  Frontend -> Frontend : ArmyVitals "Troskovi / potez" + ArmyTurnCostsCard + ArmyBanner (bez budzeta)
+  Frontend -> Frontend : ArmyNodeFormationStrip prikazuje ArmyUnitPersonnelEditor i bez formacije
+end
+
 @enduml

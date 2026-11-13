@@ -4,11 +4,11 @@ import { resolveArmyGroupDisplayName } from './armyGroupNameUi';
 
 // Pod-kartice stranice vojske (?view=) (REQ-SW-271).
 const ARMY_VIEWS = Object.freeze([
-  { key: 'overview', label: 'Pregled' },
-  { key: 'structure', label: 'Raspored' },
-  { key: 'weapons', label: 'Naoruzanje' },
-  { key: 'procurement', label: 'Nabavke' },
-  { key: 'general', label: 'General' }
+  { key: 'overview', label: 'Pregled', icon: 'overview' },
+  { key: 'structure', label: 'Raspored', icon: 'structure' },
+  { key: 'weapons', label: 'Naoruzanje', icon: 'list' },
+  { key: 'procurement', label: 'Nabavke', icon: 'market' },
+  { key: 'general', label: 'General', icon: 'general' }
 ]);
 
 const ALL_CATEGORIES = 'all';

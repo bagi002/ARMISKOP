@@ -1,4 +1,5 @@
 import { MAX_MODERNIZATION_LEVEL } from '../../utils/armyWeaponStackPresentationUi';
+import { resolveQuickReserveLabel } from '../../utils/armyQuickTransferUi';
 import { resolveTransferBlockReason } from '../../utils/armyReadinessUi';
 
 function ActionButton({ icon, title, description, disabledReason, tone = '', onClick }) {
@@ -13,15 +14,18 @@ function ActionButton({ icon, title, description, disabledReason, tone = '', onC
   );
 }
 
-// Cetiri akcije nad tipom naoruzanja kao velika dugmad sa opisom ili razlogom zabrane (REQ-SW-271).
-function ArmyWeaponActions({ stack, onTransfer, onArmyTransfer, onModernize, onRetire }) {
+// Akcije nad tipom naoruzanja kao velika dugmad sa opisom ili razlogom zabrane (REQ-SW-271, REQ-SW-484).
+function ArmyWeaponActions({ stack, reserveGroupId = null, onTransfer, onSendToReserve, onArmyTransfer, onModernize, onRetire }) {
   const actionStack = stack.actionStack ?? stack;
   const level = Number(stack.modernizationLevel ?? 0);
   const transferBlock = resolveTransferBlockReason(stack);
+  const reserve = resolveQuickReserveLabel(stack, reserveGroupId);
   return (
     <div className="army-drawer-actions">
       <ActionButton icon="⇄" title="Prebaci u drugu grupu" description="Premesti komade u drugu grupu ili jedinicu ove vojske"
         disabledReason={transferBlock} onClick={() => onTransfer(actionStack)} />
+      <ActionButton icon="R" title="Posalji u Rezervu" description={reserve.description}
+        disabledReason={reserve.disabledReason} onClick={() => onSendToReserve(stack)} />
       <ActionButton icon="➜" title="Prebaci u drugu vojsku" description="Premesti komade u grupu druge vojske"
         disabledReason={transferBlock} onClick={() => onArmyTransfer(actionStack)} />
       <ActionButton icon="⬆" title={`Modernizuj (${level}/${MAX_MODERNIZATION_LEVEL})`} description="Poboljsaj karakteristike za sledeci nivo modernizacije"

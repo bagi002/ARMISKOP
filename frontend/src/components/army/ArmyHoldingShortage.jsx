@@ -1,7 +1,8 @@
 import { buildHoldingShortage } from '../../utils/armyUnitShortageUi';
 import { formatRoundedNumber } from '../../utils/displayNumber';
 
-// Koliko cega fali u jedinicama ispod izabranog holdinga, po tipu naoruzanja (REQ-SW-477).
+// Koliko cega fali u jedinicama ispod izabranog holdinga, po tipu naoruzanja (REQ-SW-477);
+// holdingId null prikazuje manjak cijele vojske (REQ-SW-483).
 function ArmyHoldingShortage({ index, holdingId }) {
   const rows = buildHoldingShortage(index, holdingId);
 

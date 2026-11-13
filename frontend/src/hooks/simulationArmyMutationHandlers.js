@@ -2,15 +2,19 @@ import {
   convertSimulationArmyGroupType,
   createSimulationArmyGroup,
   deleteSimulationArmyGroup,
-  refillSimulationArmyGroup,
   setSimulationArmyGroupFormation,
-  updateSimulationArmyGroup,
-  upgradeSimulationArmyGroupFromReserve
+  updateSimulationArmyGroup
 } from '../api/armyStructureApi';
 import { fetchSimulationArmyById } from '../api/simulationsApi';
+import { resolveArmyGroupDisplayName } from '../utils/armyGroupNameUi';
+import { describeGroupMove } from '../utils/armyNoticeUi';
+import { formatRoundedNumber } from '../utils/displayNumber';
 import { validateArmyGroupDraft } from '../utils/simulationArmyDetailsUi';
 import { resolveArmyCrossTransferHandlers } from './armyCrossTransferMutationHandlers';
+import { resolveArmyQuickActionHandlers } from './armyQuickActionHandlers';
 import { resolveArmyWeaponMutationHandlers } from './armyWeaponMutationHandlers';
+
+const INLINE_ACTION_OPTIONS = Object.freeze({ closeModals: false, useModalError: false });
 
 function resolveArmyMutationHandlers(context) {
   const { simulationId, armyId, army, groupModal, conversionGroup, setModalError, runArmyMutation } = context;
@@ -23,20 +27,24 @@ function resolveArmyMutationHandlers(context) {
     }
 
     if (groupModal.mode === 'edit' && groupModal.targetGroup) {
-      await runArmyMutation(() =>
-        updateSimulationArmyGroup(simulationId, armyId, groupModal.targetGroup.id, {
-          name: draft.name,
-          nameIsAuto: draft.nameIsAuto,
-          parentGroupId: draft.parentGroupId,
-          unitType: draft.unitType,
-          personnel: draft.personnel,
-          autoRefill: draft.autoRefill
-        })
+      await runArmyMutation(
+        () =>
+          updateSimulationArmyGroup(simulationId, armyId, groupModal.targetGroup.id, {
+            name: draft.name,
+            nameIsAuto: draft.nameIsAuto,
+            parentGroupId: draft.parentGroupId,
+            unitType: draft.unitType,
+            personnel: draft.personnel,
+            autoRefill: draft.autoRefill
+          }),
+        { successMessage: 'Izmjene cvora su sacuvane.' }
       );
       return;
     }
 
-    await runArmyMutation(() => createSimulationArmyGroup(simulationId, armyId, draft));
+    await runArmyMutation(() => createSimulationArmyGroup(simulationId, armyId, draft), {
+      successMessage: 'Novi cvor je dodat u vojsku.'
+    });
   };
 
   const submitGroupConversion = async (payload) => {
@@ -45,7 +53,9 @@ function resolveArmyMutationHandlers(context) {
       return;
     }
 
-    await runArmyMutation(() => convertSimulationArmyGroupType(simulationId, armyId, conversionGroup.id, payload));
+    await runArmyMutation(() => convertSimulationArmyGroupType(simulationId, armyId, conversionGroup.id, payload), {
+      successMessage: `Tip cvora "${resolveArmyGroupDisplayName(conversionGroup)}" je promijenjen.`
+    });
   };
 
   const moveGroup = async (groupId, targetParentGroupId) =>
@@ -62,40 +72,35 @@ function resolveArmyMutationHandlers(context) {
           parentGroupId: targetParentGroupId
         });
       },
-      { closeModals: false, useModalError: false }
+      { ...INLINE_ACTION_OPTIONS, successMessage: describeGroupMove(groupId, targetParentGroupId) }
     );
 
-  const deleteGroup = async (groupId) =>
-    runArmyMutation(() => deleteSimulationArmyGroup(simulationId, armyId, groupId), {
-      closeModals: false,
-      useModalError: false
+  const deleteGroup = async (group) =>
+    runArmyMutation(() => deleteSimulationArmyGroup(simulationId, armyId, group.id), {
+      ...INLINE_ACTION_OPTIONS,
+      successMessage: `Cvor "${resolveArmyGroupDisplayName(group)}" je obrisan.`
     });
 
-  const setGroupFormation = async (groupId, action) =>
-    runArmyMutation(() => setSimulationArmyGroupFormation(simulationId, armyId, groupId, action), {
-      closeModals: false,
-      useModalError: false
+  const setGroupFormation = async (group, action) =>
+    runArmyMutation(() => setSimulationArmyGroupFormation(simulationId, armyId, group.id, action), {
+      ...INLINE_ACTION_OPTIONS,
+      successMessage: `"${resolveArmyGroupDisplayName(group)}": ${action === 'activate' ? 'pokrenuta je aktivacija' : 'pokrenut je prelazak u rezervni sastav'}.`
     });
 
   // Brza izmjena ljudstva jedinice sa stranice Raspored (REQ-SW-467).
   const setGroupPersonnel = async (group, personnel) =>
-    runArmyMutation(() => updateSimulationArmyGroup(simulationId, armyId, group.id, {
-      name: group.name,
-      parentGroupId: group.parentGroupId,
-      personnel
-    }), { closeModals: false, useModalError: false });
-
-  const refillGroup = async (groupId) =>
-    runArmyMutation(() => refillSimulationArmyGroup(simulationId, armyId, groupId), {
-      closeModals: false,
-      useModalError: false
-    });
-
-  const upgradeGroup = async (groupId) =>
-    runArmyMutation(() => upgradeSimulationArmyGroupFromReserve(simulationId, armyId, groupId), {
-      closeModals: false,
-      useModalError: false
-    });
+    runArmyMutation(
+      () =>
+        updateSimulationArmyGroup(simulationId, armyId, group.id, {
+          name: group.name,
+          parentGroupId: group.parentGroupId,
+          personnel
+        }),
+      {
+        ...INLINE_ACTION_OPTIONS,
+        successMessage: `Ljudstvo "${resolveArmyGroupDisplayName(group)}": ${formatRoundedNumber(personnel)} ljudi.`
+      }
+    );
 
   // Kupovina ide preko ugovora (REQ-SW-161); posle potpisa se osvezavaju vojska (isporuka sa stanja) i budzet.
   const submitWeaponStack = async () => {
@@ -104,12 +109,13 @@ function resolveArmyMutationHandlers(context) {
 
   const { submitModernize, submitRetire, submitTransfer } = resolveArmyWeaponMutationHandlers(context);
   const { submitArmyWeaponTransfer, submitGroupArmyTransfer } = resolveArmyCrossTransferHandlers(context);
+  const { refillNode, sendStackToReserve, upgradeNode } = resolveArmyQuickActionHandlers(context);
 
   return {
     deleteGroup,
     moveGroup,
-    refillGroup,
-    upgradeGroup,
+    refillNode,
+    sendStackToReserve,
     setGroupFormation,
     setGroupPersonnel,
     submitArmyWeaponTransfer,
@@ -119,7 +125,8 @@ function resolveArmyMutationHandlers(context) {
     submitModernize,
     submitRetire,
     submitTransfer,
-    submitWeaponStack
+    submitWeaponStack,
+    upgradeNode
   };
 }
 

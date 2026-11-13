@@ -1,4 +1,5 @@
 import ArmyWeaponStackRow from './ArmyWeaponStackRow';
+import { resolveReserveSendState } from '../utils/armyQuickTransferUi';
 import { resolveMaxStackQuantity } from '../utils/armyWeaponStackPresentationUi';
 
 const stackColumns = [
@@ -12,7 +13,7 @@ const stackColumns = [
   { key: 'totalPoints', label: 'Ukupno poena', isNumeric: true },
   { key: 'purchaseYear', label: 'Godina', isNumeric: true },
   { key: 'conditionPercent', label: 'Stanje', isNumeric: true },
-  { key: 'open', label: '', isSortable: false }
+  { key: 'open', label: 'Brzo', isSortable: false }
 ];
 
 function resolveSortIndicator(sortConfig, columnKey) {
@@ -20,8 +21,9 @@ function resolveSortIndicator(sortConfig, columnKey) {
   return sortConfig.direction === 'asc' ? '↑' : '↓';
 }
 
-// Tabela tipova naoruzanja jedne kategorije; klik na red bira tip za bocni panel akcija (REQ-SW-271).
-function ArmyWeaponStackTable({ categoryStacks, groupNameById, hideReadiness = false, selectedStackId, sortConfig, onSortChange, onSelectStack }) {
+// Tabela tipova naoruzanja jedne kategorije; klik na red bira tip za bocni panel akcija (REQ-SW-271),
+// a red ima brze akcije i moze se prevuci na stablo (REQ-SW-484).
+function ArmyWeaponStackTable({ categoryStacks, groupNameById, hideReadiness = false, isSaving = false, reserveGroupId = null, selectedStackId, sortConfig, stackDrag = null, onSortChange, onSelectStack, onQuickTransfer, onSendToReserve }) {
   const maxQuantity = resolveMaxStackQuantity(categoryStacks);
 
   return (
@@ -51,8 +53,13 @@ function ArmyWeaponStackTable({ categoryStacks, groupNameById, hideReadiness = f
               groupNameById={groupNameById}
               hideReadiness={hideReadiness}
               isSelected={stack.id === selectedStackId}
+              isSaving={isSaving}
               maxQuantity={maxQuantity}
+              reserveState={resolveReserveSendState(stack, reserveGroupId)}
+              dragProps={stackDrag ? stackDrag.getRowDragProps(stack) : {}}
               onSelect={() => onSelectStack(stack)}
+              onQuickTransfer={() => onQuickTransfer(stack)}
+              onSendToReserve={() => onSendToReserve(stack)}
             />
           ))}
         </tbody>

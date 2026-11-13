@@ -5706,7 +5706,8 @@
     grupa/jedinica" je u dijagramu, "Prebaci u drugu vojsku" u akcijama
     cvora). Dijagram ima jednu kratku uputu ispod naslova, visinu po
     sadrzaju (najmanje 300px, najvise kao do sada uz skrol), a oznaka faze
-    rezervnog sastava na kartici se prelama unutar kartice.
+    rezervnog sastava na kartici se prelama unutar kartice. Izgled zaglavlja
+    je zamijenjen banerom iz REQ-SW-482; pravila za dijagram ostaju.
 
 - id: REQ-SW-271
   name: UI - stranica vojske sa pod-karticama, stablom jedinica i bocnim panelom naoruzanja
@@ -5754,6 +5755,8 @@
     pretvaranje, prebacivanje u drugu vojsku, brisanje); dugme rezervnog
     sastava je vidljivo kada je dostupno, a "Naruci za ovaj cvor" samo za
     grupe i jedinice. Izbor cvora je zajednicki za Raspored i Naoruzanje.
+    Izgled zaglavlja cvora i kartica kategorija mijenja REQ-SW-483, brze
+    akcije u redu tabele dodaje REQ-SW-484, a izbor cvora je u URL-u (REQ-SW-485).
 
 - id: REQ-SW-272
   name: Hronika - UN vesti (clanstvo, rezolucije, MMF)
@@ -9067,3 +9070,93 @@
     prikazuje i "u konfederaciji <konfederacija>" kao link (sa bojom konfederacije) ka stranici
     konfederacije, dugme "Konfederacija" pored "Drzava", a putanja (breadcrumbs) ide
     konfederacija > drzava > grad. Podaci dolaze iz confederationPayer zapisa grada (id, ime, boja).
+
+- id: REQ-SW-482
+  name: UI - baner vojske, vitalni pokazatelji i navigacija sa ikonicama
+  status: In Review
+  refines: REQ-013
+  description: >
+    Novi izgled vrha stranice vojske (zamjenjuje zaglavlje iz REQ-SW-270), samo korisnicki interfejs,
+    u istom vizuelnom jeziku kao stranica drzave (REQ-SW-259). (1) Baner u boji drzave vlasnika:
+    putanja (breadcrumbs), linkovi Drzava i Mapa, amblem sa inicijalima vojske, naziv sa izmjenom
+    imena (REQ-SW-460), red cinjenica (drzava vlasnik kao link, "N grupa · M jedinica", ljudstvo,
+    bazni grad) i desno kutija "Budzet vojske" (stanje, raspolozivo posle obaveza; bez budzeta
+    odrzavanje po potezu) sa glavnom akcijom "Naruci naoruzanje" i "Obrisi vojsku" kada je vojska
+    prazna. (2) Lepljiva navigacija pod-kartica (Pregled, Raspored, Naoruzanje, Nabavke, General)
+    ima ikonice, broj i oznaku upozorenja (dospele neplacene rate). (3) Na vrhu pod-kartice Pregled
+    je pet plocica pokazatelja sa ikonicom, vrijednoscu i objasnjenjem: Borbeni poeni (najjaca
+    kategorija), Naoruzanje (broj tipova i komadi na putu), Popunjenost jedinica (prsten sa
+    procentom, koliko komada fali u koliko jedinica), Ljudstvo (koliko ih je sa puskom) i Odrzavanje
+    po potezu; klik otvara Naoruzanje ili Raspored cele vojske. Pokazatelji nisu na ostalim
+    pod-karticama da tabela naoruzanja bude sto vise na ekranu.
+
+- id: REQ-SW-483
+  name: UI - sazeto zaglavlje cvora sa trakom formacije i plocicama kategorija
+  status: In Review
+  refines: REQ-013
+  description: >
+    Zaglavlje izabranog cvora na pod-karticama Raspored i Naoruzanje (mijenja prikaz iz REQ-SW-271,
+    REQ-SW-286, REQ-SW-467, REQ-SW-477 i REQ-SW-478, bez promjene pravila) je sazeto da tabela
+    naoruzanja bude vidljiva bez skrolovanja. (1) Red naslova: NATO oznaka, naziv, tip, oznake
+    (Rezerva, rezervni sastav) i akcije kao dugmad: "Izmeni", "+ Podgrupa" (holding), rezervni sastav,
+    "Jos" (pretvaranje, prebacivanje u drugu vojsku, brisanje sa razlogom zabrane), "Na mapi" i
+    "Naruci za ovaj cvor"; za cijelu vojsku "Nova grupa/jedinica". (2) Red cinjenica u jednoj liniji:
+    naoruzanje (i direktno u cvoru), poeni, ljudstvo i vojnici sa puskom, broj podcvorova, lokacija.
+    (3) Traka formacije: prsten popunjenosti, tekst "nedostaje N kom u M jedinica" (i visak), dugmad
+    "Popuni iz Rezerve" i "Modernizuj iz Rezerve", red "Ljudstvo" za jedinicu i sklopiva lista manjka
+    po tipu za holding. Traka postoji i za cijelu vojsku: zbir svih jedinica van Rezerve, a dugmad
+    popunjavaju odnosno modernizuju sve korenske grupe redom. (4) Jedan red plocica kategorija
+    zamjenjuje odvojene blokove "Poeni po kategorijama", redove formacijske tablice i kartice
+    kategorija: plocica prikazuje naziv, komade (uz maksimum po formaciji kada postoji), traku
+    popunjenosti ili udjela u poenima, poene i oznaku manjka ili viska. Klik na plocicu bira
+    kategoriju tabele naoruzanja (na Rasporedu otvara Naoruzanje za tu kategoriju); plocica "Sve"
+    prikazuje sve kategorije.
+
+- id: REQ-SW-484
+  name: UI - brze akcije nad naoruzanjem i prevlacenje na stablo
+  status: In Review
+  refines: REQ-013
+  description: >
+    Ceste operacije nad naoruzanjem traze manje koraka, bez novih pravila i bez promjene API-ja.
+    (1) Red tabele naoruzanja ima dugmad "Prebaci" (otvara modal premjestanja) i "U Rezervu"
+    (posle potvrde premjesta cijelu kolicinu reda u grupu Rezerva; kod objedinjenog reda samo dio
+    koji nije vec u Rezervi); klik na ostatak reda i dalje otvara bocni panel, koji takodje ima
+    akciju "U Rezervu". Dugme je onemoguceno sa razlogom kada je naoruzanje u prelazu ili vec u
+    Rezervi. (2) Red tabele se moze prevuci na grupu ili jedinicu u stablu lijevo: dozvoljeni
+    ciljevi se oznacavaju, a pustanje otvara modal premjestanja sa vec izabranim ciljem. (3) Modal
+    premjestanja ima precice kolicine "Sve" i "Pola" i precice cilja: Rezerva i do tri poslednja
+    cilja koristena u toj vojsci (pamte se u pregledacu do zatvaranja kartice). (4) Stablo ima
+    dugme "+ Nova" (pravi podgrupu izabranog holdinga, inace korenski cvor), traku popunjenosti
+    uz jedinice kojima fali naoruzanje i samo siri nadredjene grupe izabranog cvora. (5) Dvoklik na
+    karticu u dijagramu Rasporeda otvara Naoruzanje tog cvora.
+
+- id: REQ-SW-485
+  name: UI - izabrani cvor u URL-u i obavjestenja o ishodu akcija
+  status: In Review
+  refines: REQ-013
+  description: >
+    (1) Izabrani cvor stranice vojske cuva se u URL-u (?node=<id grupe>, bez parametra je cijela
+    vojska), pa ostaje posle osvjezavanja i povratka sa druge stranice; nepostojeci cvor se tretira
+    kao cijela vojska. Izbor je i dalje zajednicki za Raspored i Naoruzanje. (2) Akcije bez modala
+    (popuna i modernizacija iz Rezerve, slanje u Rezervu, premjestanje cvora, brisanje cvora,
+    rezervni sastav, izmjena ljudstva) i uspjesno zatvoreni modali prikazuju obavjestenje u donjem
+    desnom uglu sa ishodom: koliko je komada prebaceno, promjena poena posle modernizacije ili
+    poruka da Rezerva nema sta da da. Uspjesno obavjestenje nestaje samo posle nekoliko sekundi,
+    a greska ostaje dok se ne zatvori. Dok akcija traje, dugmad brzih akcija su onemogucena.
+
+- id: REQ-SW-486
+  name: Svi troskovi vojske po potezu i brza izmjena ljudstva u novom zaglavlju cvora
+  status: In Review
+  refines: REQ-013
+  description: >
+    (1) Zapis vojske (GET vojske) uvijek sadrzi turnCosts = { salary, upkeep, installments, total }
+    za sledeci obracun, iz istog izvora kao obaveze budzeta vojske (loadArmyObligation): plate
+    vojnika (2 EUR po vojniku, rezervni sastav 5x manje, Rezerva bez plata), odrzavanje naoruzanja
+    sa faktorom vlade i rate ugovora koje dospjevaju do sledeceg poteza. Vazi i za vojsku bez
+    sopstvenog budzeta. Odrzavanje vazduhoplovnih baza ide na teret drzave i nije dio troskova vojske.
+    (2) Na Pregledu vojske pokazatelj "Troskovi / potez" prikazuje ukupan iznos sa podjelom
+    "plate · odrzavanje · rate"; kartica "Troskovi po potezu" prikazuje svaku stavku sa pravilom i
+    ukupno. Baner vojske bez budzeta prikazuje ukupne troskove po potezu umjesto samog odrzavanja.
+    (3) Brza izmjena ljudstva jedinice (REQ-SW-467) je u traci formacije ispod zaglavlja izabranog
+    cvora na Rasporedu i Naoruzanju, i prikazuje se za svaku jedinicu van Rezerve i kada jedinica
+    nema formaciju.

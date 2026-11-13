@@ -65,9 +65,12 @@ class SimulationArmyDetailsPage {
 }
 
 class SimulationArmyDetailsView {
-  +renderArmyCommandBar()
+  +renderArmyBanner()
+  +renderArmyViewNav()
+  +openView(key, {cat, node}) : jedna izmjena URL-a (?view=, ?cat=, ?node=)
   +renderArmyOrgChart()
   +renderNodeDetailPanel()
+  +renderNoticeToast()
   +resolvePurchaseTargetGroupId()
   +renderArmyModals()
 }
@@ -331,12 +334,11 @@ class ArmyWeaponRetireModal {
   +submitRetireDraft()
 }
 
-class ArmyCommandBar {
-  +renderArmyIdentity()
-  +renderKeyMetrics()
-  +renderArmyActions()
-  +renderInterArmyTransferAction()
-  +resolveGroupTransferBlockReason(selectedNode)
+class ArmyBanner {
+  +renderBreadcrumbsAndLinks()
+  +renderArmyIdentity() : amblem, naziv, cinjenice, bazni grad
+  +renderTreasury() : budzet vojske ili odrzavanje po potezu
+  +renderArmyActions() : Naruci naoruzanje, brisanje prazne vojske
 }
 
 class ArmyDeleteAction {
@@ -379,11 +381,12 @@ class ArmyNodeCategoryCounts {
   +poeni kategorije iz node.categoryPoints (REQ-SW-286)
 }
 
-class ArmyNodeCategoryPoints {
-  +props: node
-  +po kategoriji: zbirni poeni podstabla, komada, udeo u poenima cvora + traka (REQ-SW-286)
+class ArmyNodeCategoryTiles {
+  +props: node, formation, activeCategory, onSelectCategory
+  +plocica po kategoriji: komadi / maksimum formacije, poeni, udeo ili manjak + traka (REQ-SW-286, REQ-SW-483)
+  +klik bira kategoriju tabele naoruzanja
 }
-ArmyNodeDetailHeader --> ArmyNodeCategoryPoints
+ArmyNodeHeader --> ArmyNodeCategoryTiles
 
 class ArmyPlannedWeaponsUi {
   +buildIncomingByNode(contracts, groups, defaultGroupId, rootNodeId): Map
@@ -391,19 +394,19 @@ class ArmyPlannedWeaponsUi {
 }
 
 class ArmyNodeDetailPanel {
+  +renderNodeHeader()
   +renderWeaponSearch()
-  +renderCategoryFilterChips()
-  +renderCollapsibleCategorySections()
+  +renderCategorySections()
   +renderCategoryTotals()
   +renderEmptyState()
 }
 
-class ArmyNodeDetailHeader {
+class ArmyNodeHeader {
   +renderBreadcrumb()
-  +renderNodeStats()
-  +renderNodeActions()
-  +renderGroupTypeConversionAction()
-  +resolveDeleteRestriction()
+  +renderTitleWithActions() : ArmyNodeActions
+  +renderFacts() : naoruzanje, poeni, ljudstvo, podcvorovi, lokacija
+  +renderFormationStrip() : ArmyNodeFormationStrip
+  +renderCategoryTiles() : ArmyNodeCategoryTiles
 }
 
 class ArmyWeaponStackTable {
@@ -2858,8 +2861,8 @@ SimulationMarketPage --> SimulationMarketView
 SimulationUnPage --> SimulationUnView
 SimulationArmyDetailsView --> SimulationSidebar
 SimulationArmyDetailsView --> UseArmyCommandCenterHook
-SimulationArmyDetailsView --> ArmyCommandBar
-ArmyCommandBar --> ArmyDeleteAction
+SimulationArmyDetailsView --> ArmyBanner
+ArmyBanner --> ArmyDeleteAction
 ArmyDeleteAction --> SimulationsApi
 SimulationArmyDetailsView --> ArmyOrgChart
 SimulationArmyDetailsView --> ArmyNodeDetailPanel
@@ -2871,7 +2874,7 @@ ArmyOrgChart --> ArmyNodeCategoryCounts
 ArmyOrgChartNode --> ArmyNodeCategoryCounts
 SimulationArmyDetailsView --> UseArmyContractsHook : jedno ucitavanje ugovora
 SimulationArmyDetailsView --> ArmyPlannedWeaponsUi
-ArmyNodeDetailPanel --> ArmyNodeDetailHeader
+ArmyNodeDetailPanel --> ArmyNodeHeader
 ArmyNodeDetailPanel --> UseArmyStackTableViewHook
 ArmyNodeDetailPanel --> ArmyWeaponStackTable
 ArmyWeaponStackTable --> ArmyWeaponStackRow
@@ -2882,8 +2885,8 @@ HoldingWeaponDetailsUi --> HoldingWeaponAggregateLabelsUi : godina kupovine i st
 ArmyOrgChartNode --> ArmyCommandCenterUiUtils
 ArmyOrgChartNode --> ArmyGroupNameUiUtils
 UseArmyTreeDragAndDropHook --> ArmyCommandCenterUiUtils
-ArmyNodeDetailHeader --> ArmyCommandCenterUiUtils
-ArmyNodeDetailHeader --> ArmyGroupNameUiUtils
+ArmyNodeHeader --> ArmyCommandCenterUiUtils
+ArmyNodeHeader --> ArmyGroupNameUiUtils
 ArmyNodeDetailPanel --> ArmyGroupNameUiUtils
 UseArmyStackTableViewHook --> ArmyWeaponStackPresentationUiUtils
 ArmyWeaponStackRow --> ArmyWeaponStackPresentationUiUtils
@@ -2934,8 +2937,7 @@ ArmyGroupArmyTransferModal --> ArmyGroupNameUiUtils
 ArmyTransferTargetPicker --> ArmyGroupNameUiUtils
 ArmyGroupArmyTransferModal --> UseArmyTransferTargetsHook
 ArmyGroupArmyTransferModal --> ArmyCrossTransferUi
-ArmyCommandBar --> ArmyCrossTransferUi
-ArmyNodeDetailHeader --> ArmyCrossTransferUi
+ArmyNodeHeader --> ArmyCrossTransferUi
 ArmyCrossTransferUi --> ArmyWeaponTreeUiUtils
 UseArmyTransferTargetsHook --> SimulationsApi
 SimulationArmyMutationHandlers --> ArmyCrossTransferMutationHandlers
@@ -6460,7 +6462,7 @@ class ArmyFormationUi268 <<frontend/utils>> {
   +resolveFormationAction(group): Prebaci u rezervni sastav / Aktiviraj jedinicu
   +resolveFormationConfirmMessage(group, action, name)
 }
-class ArmyNodeDetailHeader268 <<React>> {
+class ArmyNodeActions268 <<React>> {
   dugme rezervnog sastava + oznaka faze
 }
 SimulationArmyGroupController268 --> SimulationArmyFormationRepository268 : preko simulationArmyStructureService
@@ -6468,13 +6470,13 @@ SimulationArmyFormationRepository268 --> ArmyReserveGroups267 : resolveGroupZone
 SimulationArmyFormationRepository268 --> ArmyReadinessPolicy266 : FORMATION_TRANSITION_TURNS
 SimulationArmyReadinessTurnRepository266 --> SimulationArmyFormationRepository268 : completeFormationTransitions
 SimulationBattleEngagementRepository268 --> ArmyReserveGroups267
-ArmyNodeDetailHeader268 --> ArmyFormationUi268
+ArmyNodeActions268 --> ArmyFormationUi268
 ArmyOrgChartNode --> ArmyFormationUi268 : oznaka na kartici
 ' REQ-SW-270: zaglavlje stranice vojske i dijagram
-class ArmyCommandBar270 <<React>> {
-  "← Vojske", naziv, drzava, Naruci naoruzanje, 4 pokazatelja
+class ArmyHeader270 <<React>> {
+  zaglavlje iz REQ-SW-270; izgled zamijenjen banerom (REQ-SW-482)
 }
-ArmyCommandBar ..> ArmyCommandBar270 : izgled
+ArmyBanner ..> ArmyHeader270 : izgled
 ' REQ-SW-271: pod-kartice, stablo jedinica i bocni panel naoruzanja
 class ArmyPageViewsUi271 <<frontend util>> {
   +ARMY_VIEWS: overview | structure | weapons | procurement
@@ -6515,13 +6517,13 @@ SimulationArmyDetailsView --> ArmyWeaponsView271 : ?cat=
 SimulationArmyDetailsView --> ArmyProcurementPanel : view=procurement
 SimulationArmyDetailsView ..> ArmyPageViewsUi271
 ArmyOverviewView271 ..> ArmyPageViewsUi271
-ArmyStructureView271 --> ArmyNodeDetailHeader
+ArmyStructureView271 --> ArmyNodeHeader
 ArmyStructureView271 --> ArmyOrgChart
 ArmyWeaponsView271 --> ArmyTreeNav271
 ArmyWeaponsView271 --> ArmyNodeDetailPanel
 ArmyNodeDetailPanel --> UseArmyStackTableView271
 ArmyNodeDetailPanel --> ArmyWeaponDrawer271 : klik na red
-ArmyNodeDetailHeader --> ArmyActionMenu271 : Uredi cvor
+ArmyNodeHeader --> ArmyActionMenu271 : Uredi cvor
 ' REQ-SW-269: sledeci obracun, prilivi od kredita i odrzavanje po naoruzanju
 class StateIncomeForecast269 {
   +buildStateIncomeForecast({simulation, stateId, turnIncomes, debts}): redovni, rate datih kredita, reparacije, danak
@@ -7112,7 +7114,7 @@ class StateArmyStatsModel317 {
   +enrichStatesWithArmyStats(states, armies)
 }
 class ArmyUnitStaffingFields325 <<frontend>>
-class ArmyUnitCapacityPanel325 <<frontend>>
+class ArmyNodeFormationStrip325 <<frontend>>
 class ArmyUnitStaffingUi325 <<frontend>> {
   +createUnitStaffingDraft(group)
   +resolveUnitStaffingPayload(staffing, isReserveZone)
@@ -7134,7 +7136,7 @@ SimulationArmyFormationGapRepository321 ..> SimulationArmyCapacityRepository318
 ArmyGroupStaffingModel317 ..> UnitFormationPolicy317
 ArmyUnitStaffingFields325 ..> UnitFormationPolicy317
 ArmyUnitStaffingFields325 ..> ArmyUnitStaffingUi325
-ArmyUnitCapacityPanel325 ..> ArmyUnitStaffingUi325 : formatPersonnel
+ArmyNodeFormationStrip325 ..> ArmyUnitStaffingUi325 : formatPersonnel
 ' REQ-SW-326..330: Sabloni imenovanja jedinica (paket K)
 class ArmyHierarchyPolicy326 <<shared>> {
   +MAX_ARMY_DEPTH = 4
@@ -8282,10 +8284,10 @@ class ArmyUnitPersonnelEditor467 <<component>> {
   +onSave(unit, personnel)
   -shift(delta)
 }
-class ArmyUnitCapacityPanel467 <<component>> {
+class ArmyNodeFormationStrip467 <<component>> {
   +onSetPersonnel(unit, personnel)
 }
-ArmyUnitCapacityPanel467 *-- ArmyUnitPersonnelEditor467
+ArmyNodeFormationStrip467 *-- ArmyUnitPersonnelEditor467
 
 ' REQ-SW-468: Hronika - konfederacija kao jedna vojna sila
 class ChronicleMilitaryPowers468 <<module>> {
@@ -8414,7 +8416,7 @@ class ArmyHoldingShortage477 <<component>> {
   +index
   +holdingId
 }
-class ArmyUnitCapacityPanel478 <<component>> {
+class ArmyNodeFormationStrip478 <<component>> {
   +onRefillGroup(node)
   +onUpgradeGroup(node)
 }
@@ -8424,8 +8426,8 @@ class SimulationArmyReserveUpgradeRepository478 <<repository>> {
   -swapStacks(weakest, best, quantity)
 }
 ArmyHoldingShortage477 ..> ArmyUnitShortageUi477
-ArmyUnitCapacityPanel478 --> ArmyHoldingShortage477
-ArmyUnitCapacityPanel478 ..> SimulationArmyReserveUpgradeRepository478 : upgrade-from-reserve
+ArmyNodeFormationStrip478 --> ArmyHoldingShortage477
+ArmyNodeFormationStrip478 ..> SimulationArmyReserveUpgradeRepository478 : upgrade-from-reserve
 
 ' REQ-SW-479: Konfederacija u filterima lista po drzavi
 class SimulationConfederationFilterRepository479 <<repository>> {
@@ -8457,4 +8459,101 @@ class CityHeader481 <<component>> {
   +city
   +confederation : {id, name, color} | null
 }
+
+' REQ-SW-482..485: novi izgled stranice vojske (samo frontend)
+class ArmyVitals482 <<React>> {
+  pet pokazatelja na Pregledu: poeni, naoruzanje, popunjenost (ArmyFillRing), ljudstvo, odrzavanje
+}
+class ArmyNodeActions483 <<React>> {
+  Izmeni, + Podgrupa, rezervni sastav, Jos (ArmyActionMenu), Na mapi, Naruci za ovaj cvor
+  cela vojska: Nova grupa/jedinica
+}
+class ArmyNodeFormationStrip483 <<React>> {
+  +props: node, index, formation, isSaving
+  prsten popunjenosti, Popuni / Modernizuj iz Rezerve, ArmyUnitPersonnelEditor, ArmyHoldingShortage
+}
+class ArmyNodeFormationUi483 <<frontend util>> {
+  +buildNodeFormation(index, node) : {rows, fillRatio, missing, excess, unitsShort, unitCount} | null
+  +buildNodeCategoryTiles(node, formation)
+  +resolveFillTone(fillRatio)
+  +formatFillPercent(fillRatio)
+}
+class UseArmyStackDrag484 <<hook>> {
+  +getRowDragProps(stack)
+  +getTreeDropProps(groupId)
+  +resolveDropState(groupId) : idle | available | active | blocked
+  +isDragging
+}
+class ArmyQuickTransferUi484 <<frontend util>> {
+  +resolveReserveTransferPlan(stack, reserveGroupId)
+  +resolveReserveSendState(stack, reserveGroupId) : {quantity, disabledReason}
+  +resolveStackDropTargetIds(groups, stack) : Set
+  +readRecentTargetIds(armyId)
+  +rememberRecentTargetId(armyId, groupId)
+}
+class ArmyQuickActionHandlers484 <<frontend handlers>> {
+  +refillNode(node) : cvor ili sve korenske grupe osim Rezerve
+  +upgradeNode(node)
+  +sendStackToReserve(stack)
+}
+class ArmyPageHandlers484 <<frontend handlers>> {
+  +resolveArmyPageHandlers(details) : otvaranje modala, potvrde, brze akcije
+}
+class ArmyTransferQuickTargets484 <<React>> {
+  precice cilja: Rezerva + poslednji ciljevi
+}
+class UseArmyNotice485 <<hook>> {
+  +notice : {id, tone, text} | null
+  +showNotice(tone, text)
+  +clearNotice()
+}
+class ArmyNoticeUi485 <<frontend util>> {
+  +describeRefill(nodeName)
+  +describeUpgrade(node, nodeName)
+  +describeGroupMove(groupId, targetParentGroupId)
+  +describeReserveSend(stackName, quantity)
+}
+class ArmyNoticeToast485 <<React>> {
+  uspjeh nestaje sam, greska ostaje do zatvaranja
+}
+class UseArmyDetailsLoader485 <<hook>> {
+  +army, simulation, isLoading, error
+}
+SimulationArmyDetailsPage --> ArmyPageHandlers484
+SimulationArmyDetailsView --> ArmyNoticeToast485
+ArmyOverviewView271 --> ArmyVitals482
+ArmyVitals482 ..> ArmyNodeFormationUi483
+ArmyNodeHeader --> ArmyNodeActions483
+ArmyNodeHeader --> ArmyNodeFormationStrip483
+ArmyNodeHeader ..> ArmyNodeFormationUi483
+ArmyNodeActions483 --> ArmyCrossTransferUi
+ArmyStructureView271 --> ArmyNodeHeader
+ArmyWeaponsView271 --> UseArmyStackDrag484
+ArmyTreeNav271 ..> UseArmyStackDrag484 : cilj prevlacenja
+ArmyWeaponStackRow ..> UseArmyStackDrag484 : izvor prevlacenja
+UseArmyStackDrag484 ..> ArmyQuickTransferUi484
+ArmyWeaponStackTable ..> ArmyQuickTransferUi484 : stanje dugmeta "U Rezervu"
+ArmyWeaponTransferModal --> ArmyTransferQuickTargets484
+ArmyTransferQuickTargets484 ..> ArmyQuickTransferUi484
+SimulationArmyMutationHandlers --> ArmyQuickActionHandlers484
+ArmyQuickActionHandlers484 --> ArmyStructureApi : refill, upgrade-from-reserve, transfer
+ArmyQuickActionHandlers484 ..> ArmyNoticeUi485
+UseSimulationArmyDetailsHook --> UseArmyNotice485
+UseSimulationArmyDetailsHook --> UseArmyDetailsLoader485
+UseArmyCommandCenterHook ..> SimulationArmyDetailsView : selectNode -> ?node=
+' REQ-SW-486: troskovi vojske po potezu
+class ArmyTurnCostsUi486 <<frontend util>> {
+  +TURN_COST_ROWS
+  +resolveArmyTurnCosts(army)
+  +describeTurnCosts(costs)
+}
+class ArmyTurnCostsCard486 <<React>> {
+  +plate, odrzavanje, rate i ukupno po potezu
+}
+class SimulationArmyStructureRead486 <<repository>> {
+  +findSimulationArmyStructureById(): army.turnCosts
+}
+ArmyTurnCostsCard486 --> ArmyTurnCostsUi486
+note right of SimulationArmyStructureRead486 : turnCosts = loadArmyObligation(simulationId, stateId, armyId)
+
 @enduml

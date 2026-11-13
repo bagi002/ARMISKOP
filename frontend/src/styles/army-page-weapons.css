@@ -1,23 +1,23 @@
 /* Stranica vojske: Naoruzanje - stablo, kartice kategorija, tabela, bocni panel i meni akcija (REQ-SW-271). */
-.army-weapons-view { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 0.85rem; align-items: start; }
+.army-weapons-view { display: grid; grid-template-columns: 272px minmax(0, 1fr); gap: 0.85rem; align-items: start; }
 
 @media (max-width: 1400px) {
-  .army-weapons-view { grid-template-columns: 215px minmax(0, 1fr); }
+  .army-weapons-view { grid-template-columns: 232px minmax(0, 1fr); }
   .armyv3-detail-card { padding: 0.85rem 0.8rem; }
 }
 
 .army-tree {
   position: sticky;
-  top: 142px;
-  display: grid;
+  top: calc(var(--army-sticky-top, 82px) + 62px);
+  display: flex;
+  flex-direction: column;
   gap: 0.5rem;
-  max-height: calc(100vh - 160px);
+  max-height: calc(100vh - var(--army-sticky-top, 82px) - 80px);
   padding: 0.75rem;
   border: 1px solid var(--border);
   border-radius: 12px;
   background: var(--bg-secondary);
   overflow: hidden;
-  grid-template-rows: auto auto minmax(0, 1fr) auto;
 }
 
 .army-tree-search { width: 100%; padding: 0.42rem 0.6rem; }
@@ -26,7 +26,7 @@
 .army-tree-tools button { padding: 0.15rem 0.5rem; border: 1px solid var(--border); border-radius: 6px; background: transparent; color: var(--text-secondary); font: inherit; cursor: pointer; }
 .army-tree-tools button:hover { color: var(--text-primary); border-color: var(--accent); }
 .army-tree-list, .army-tree-list ul { margin: 0; padding: 0; list-style: none; }
-.army-tree-list { overflow: auto; }
+.army-tree-list { flex: 1 1 auto; min-height: 0; overflow: auto; }
 
 .army-tree-row {
   display: grid;
@@ -44,10 +44,10 @@
 .army-tree-toggle.is-leaf { cursor: default; }
 
 .army-tree-select {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  display: flex;
   align-items: center;
   gap: 0.4rem;
+  min-width: 0;
   padding: 0.32rem 0.4rem 0.32rem 0.15rem;
   border: 0;
   background: transparent;
@@ -58,7 +58,8 @@
   cursor: pointer;
 }
 
-.army-tree-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.army-tree-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.army-tree-select > :not(.army-tree-name) { flex: 0 0 auto; }
 .army-tree-count { color: var(--text-secondary); font-size: 0.76rem; font-variant-numeric: tabular-nums; }
 .army-tree-type { display: inline-block; width: 0.55rem; height: 0.55rem; border-radius: 2px; }
 .army-tree-type.is-army { background: #8fcdab; border-radius: 50%; }
@@ -70,22 +71,6 @@
 .army-tree-legend span { display: inline-flex; align-items: center; gap: 0.3rem; }
 
 .armyv3-detail-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 0.8rem; flex-wrap: wrap; }
-.army-category-tabs { display: flex; flex-wrap: wrap; gap: 0.3rem; }
-
-.army-category-tabs button {
-  padding: 0.38rem 0.75rem;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: transparent;
-  color: var(--text-secondary);
-  font: inherit;
-  font-size: 0.84rem;
-  cursor: pointer;
-}
-
-.army-category-tabs button b { margin-left: 0.25rem; color: var(--text-primary); font-variant-numeric: tabular-nums; }
-.army-category-tabs button:hover { border-color: var(--accent); color: var(--text-primary); }
-.army-category-tabs button.active { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 20%, transparent); color: var(--text-primary); }
 .armyv3-category-head { display: flex; align-items: baseline; gap: 0.8rem; margin-top: 0.3rem; }
 .armyv3-category-head h3 { margin: 0; font-size: 0.85rem; letter-spacing: 0.05em; text-transform: uppercase; }
 .armyv3-category-head .muted-text { font-size: 0.8rem; }

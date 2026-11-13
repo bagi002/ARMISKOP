@@ -45,6 +45,8 @@ function resolveArmyWeaponMutationHandlers({
       return;
     }
 
+    const successMessage = `Prebaceno ${Number(draft.quantity).toLocaleString('sr-RS')} kom "${transferStack.name}".`;
+
     if (isAggregatedStack(transferStack)) {
       const excludedGroupIds = new Set([Number(draft.targetGroupId)]);
       const transferPlan = resolveStackSplitPlan(transferStack.sourceStacks, Number(draft.quantity), excludedGroupIds);
@@ -64,11 +66,11 @@ function resolveArmyWeaponMutationHandlers({
         }
 
         return updatedArmy;
-      });
+      }, { successMessage, refetchOnError: true });
       return;
     }
 
-    await runArmyMutation(() => transferSimulationArmyWeaponStack(simulationId, armyId, transferStack.id, draft));
+    await runArmyMutation(() => transferSimulationArmyWeaponStack(simulationId, armyId, transferStack.id, draft), { successMessage });
   };
 
   const submitModernize = async (draft) => {
@@ -108,16 +110,15 @@ function resolveArmyWeaponMutationHandlers({
               quantity: chunk.quantity
             })
           ),
-        {
-          refreshSimulation: true
-        }
+        { refreshSimulation: true, refetchOnError: true, successMessage: `Modernizovano ${Number(draft.quantity).toLocaleString('sr-RS')} kom: "${draft.name}".` }
       );
       await refreshModernizationPresets?.();
       return;
     }
 
     await runArmyMutation(() => modernizeSimulationArmyWeaponStack(simulationId, armyId, modernizeStack.id, draft), {
-      refreshSimulation: true
+      refreshSimulation: true,
+      successMessage: `Modernizovano ${Number(draft.quantity).toLocaleString('sr-RS')} kom: "${draft.name}".`
     });
     await refreshModernizationPresets?.();
   };
@@ -134,7 +135,11 @@ function resolveArmyWeaponMutationHandlers({
       ? () => runAggregatedMutation(retireStack, Number(draft.quantity), (chunk) => sell(chunk.stackId, chunk.quantity))
       : () => sell(retireStack.id, Number(draft.quantity));
 
-    await runArmyMutation(runner, { refreshSimulation: true });
+    await runArmyMutation(runner, {
+      refreshSimulation: true,
+      refetchOnError: true,
+      successMessage: `Prodato ${Number(draft.quantity).toLocaleString('sr-RS')} kom "${retireStack.name}".`
+    });
   };
 
   const submitRetire = async (draft) => {
@@ -153,18 +158,20 @@ function resolveArmyWeaponMutationHandlers({
       return;
     }
 
+    const successMessage = `Povuceno iz upotrebe ${Number(draft.quantity).toLocaleString('sr-RS')} kom "${retireStack.name}".`;
+
     if (isAggregatedStack(retireStack)) {
-      await runArmyMutation(() =>
-        runAggregatedMutation(retireStack, Number(draft.quantity), (chunk) =>
-          retireSimulationArmyWeaponStack(simulationId, armyId, chunk.stackId, {
-            quantity: chunk.quantity
-          })
-        )
+      await runArmyMutation(
+        () =>
+          runAggregatedMutation(retireStack, Number(draft.quantity), (chunk) =>
+            retireSimulationArmyWeaponStack(simulationId, armyId, chunk.stackId, { quantity: chunk.quantity })
+          ),
+        { successMessage, refetchOnError: true }
       );
       return;
     }
 
-    await runArmyMutation(() => retireSimulationArmyWeaponStack(simulationId, armyId, retireStack.id, draft));
+    await runArmyMutation(() => retireSimulationArmyWeaponStack(simulationId, armyId, retireStack.id, draft), { successMessage });
   };
 
   return { submitModernize, submitRetire, submitTransfer };

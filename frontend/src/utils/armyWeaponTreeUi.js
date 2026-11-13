@@ -42,6 +42,23 @@ function resolveSubtreeGroupIds(childrenByParent, rootGroupId) {
   return groupIds;
 }
 
+// Nadredjene grupe cvora, od najblize ka korenu.
+function resolveAncestorGroupIds(groupsById, groupId) {
+  const ancestorIds = [];
+  const visited = new Set([Number(groupId)]);
+  let current = groupsById.get(Number(groupId)) ?? null;
+
+  while (current && current.parentGroupId !== null) {
+    const parentId = Number(current.parentGroupId);
+    if (visited.has(parentId) || !groupsById.has(parentId)) break;
+    visited.add(parentId);
+    ancestorIds.push(parentId);
+    current = groupsById.get(parentId);
+  }
+
+  return ancestorIds;
+}
+
 function groupStacksByCategory(stacks) {
   const grouped = new Map();
 
@@ -119,6 +136,7 @@ function resolveEvenDistributionPlan(quantity, unitGroups) {
 export {
   buildChildrenByParent,
   groupStacksByCategory,
+  resolveAncestorGroupIds,
   resolveDescendantUnitGroups,
   resolveEvenDistributionPlan,
   resolveSubtreeGroupIds

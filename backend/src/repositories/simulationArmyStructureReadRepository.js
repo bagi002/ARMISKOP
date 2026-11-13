@@ -13,6 +13,7 @@ import {
 } from './simulationArmyStructureShared.js';
 import { loadUnPurchasePolicyForState } from './simulationUnPurchasePolicyRepository.js';
 import { loadArmyBudgetSummary } from '../services/armyBudget/armyBudgetReadService.js';
+import { loadArmyObligation } from './armyBudget/armyBudgetObligationRepository.js';
 
 function resolveArmyTotalsFromStacks(stacks) {
   const totals = createEmptyCategoryCounts();
@@ -60,12 +61,13 @@ async function findSimulationArmyStructureById(simulationId, armyId) {
     return null;
   }
 
-  const [groupRows, stackRows, unPurchasePolicy, engagementRows, budget] = await Promise.all([
+  const [groupRows, stackRows, unPurchasePolicy, engagementRows, budget, turnCosts] = await Promise.all([
     listArmyGroupRows(simulationId, armyId),
     listArmyWeaponStackRows(simulationId, armyId),
     loadUnPurchasePolicyForState(simulationId, armyRow.state_id),
     listActiveArmyEngagementRows(simulationId, armyId),
-    loadArmyBudgetSummary(armyId)
+    loadArmyBudgetSummary(armyId),
+    loadArmyObligation(simulationId, armyRow.state_id, armyId)
   ]);
 
   const { groups, stacks } = buildArmyGroupTree(groupRows, stackRows);
@@ -106,6 +108,8 @@ async function findSimulationArmyStructureById(simulationId, armyId) {
     weaponStacks: stacks,
     defaultGroupId: defaultGroup ? defaultGroup.id : null,
     upkeep: summarizeArmyUpkeep(stacks),
+    // Svi troskovi vojske za sledeci obracun (REQ-SW-486): plate, odrzavanje i dospjele rate ugovora.
+    turnCosts,
     budget,
     unPurchasePolicy,
     createdAt: armyRow.created_at

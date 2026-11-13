@@ -19,7 +19,7 @@ function resolveArmyRootClassName(isSelected, dropTargetState) {
   return classNames.join(' ');
 }
 
-function ArmyOrgChart({ commandCenter, incomingByNode, isSaving, onCreateRootGroup, onMoveGroup }) {
+function ArmyOrgChart({ commandCenter, incomingByNode, isSaving, onCreateRootGroup, onMoveGroup, onOpenNode }) {
   const {
     collapseAll,
     expandAll,
@@ -45,7 +45,7 @@ function ArmyOrgChart({ commandCenter, incomingByNode, isSaving, onCreateRootGro
           <p className="muted-text armyv3-chart-hint">
             {matchedGroupIds
               ? `Pogodaka u strukturi: ${formatRoundedNumber(matchedGroupIds.size)} (oznaceni su u dijagramu)`
-              : 'Klik bira cvor · prevlacenje kartice premesta grupu · prevlacenje pozadine pomera dijagram'}
+              : 'Klik bira cvor · dvoklik otvara naoruzanje · prevlacenje kartice premesta grupu · prevlacenje pozadine pomera dijagram'}
           </p>
         </div>
 
@@ -87,6 +87,7 @@ function ArmyOrgChart({ commandCenter, incomingByNode, isSaving, onCreateRootGro
                   className="armyv3-node-select"
                   aria-pressed={isRootSelected}
                   onClick={() => selectNode(ARMY_ROOT_NODE_ID)}
+                  onDoubleClick={onOpenNode ? () => onOpenNode(ARMY_ROOT_NODE_ID) : undefined}
                 >
                   <span className="armyv3-node-title">
                     <strong>{rootNode.name}</strong>
@@ -121,6 +122,7 @@ function ArmyOrgChart({ commandCenter, incomingByNode, isSaving, onCreateRootGro
                       commandCenter={commandCenter}
                       incomingByNode={incomingByNode}
                       dragAndDrop={dragAndDrop}
+                      onOpenNode={onOpenNode}
                     />
                   ))}
                 </ul>

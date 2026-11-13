@@ -1,50 +1,41 @@
 import { useState } from 'react';
-import ArmyNodeDetailHeader from './ArmyNodeDetailHeader';
 import ArmyWeaponStackTable from './ArmyWeaponStackTable';
 import ArmyWeaponDrawer from './army/ArmyWeaponDrawer';
+import ArmyNodeHeader from './army/node/ArmyNodeHeader';
 import useArmyStackTableView from '../hooks/useArmyStackTableView';
 import { resolveCategoryTotals } from '../utils/armyWeaponStackPresentationUi';
 import { resolveArmyGroupDisplayName } from '../utils/armyGroupNameUi';
 import { formatRoundedNumber } from '../utils/displayNumber';
 
-function CategoryTabs({ tableView, onCategoryChange }) {
-  const tabs = [
-    { label: tableView.allCategoriesValue, title: 'Sve', quantity: tableView.categoryOptions.reduce((sum, option) => sum + option.quantity, 0) },
-    ...tableView.categoryOptions.map((option) => ({ label: option.label, title: option.label, quantity: option.quantity }))
-  ];
-  return (
-    <div className="army-category-tabs" role="tablist" aria-label="Kategorija naoruzanja">
-      {tabs.map((tab) => (
-        <button
-          key={tab.label}
-          type="button"
-          role="tab"
-          aria-selected={!tableView.isSearching && tableView.activeCategory === tab.label}
-          className={!tableView.isSearching && tableView.activeCategory === tab.label ? 'active' : ''}
-          onClick={() => onCategoryChange(tab.label)}
-        >
-          {tab.title} <b>{formatRoundedNumber(tab.quantity)}</b>
-        </button>
-      ))}
-    </div>
-  );
-}
-
-// Naoruzanje izabranog cvora: kartice kategorija, pretraga, tabela; klik na red otvara bocni panel (REQ-SW-036, REQ-SW-271).
-function ArmyNodeDetailPanel({ commandCenter, groupNameById, requestedCategory, onCategoryChange, nodeActions, stackActions }) {
+// Naoruzanje izabranog cvora: sazeto zaglavlje sa plocicama kategorija, pretraga i tabela; klik na red
+// otvara bocni panel, a brze akcije su u samom redu (REQ-SW-036, REQ-SW-271, REQ-SW-483, REQ-SW-484).
+function ArmyNodeDetailPanel({ commandCenter, groupNameById, requestedCategory, reserveGroupId, isSaving = false, stackDrag = null, onCategoryChange, nodeActions, stackActions }) {
   const { detailStacks, selectedNode } = commandCenter;
   const tableView = useArmyStackTableView(detailStacks, selectedNode.id, requestedCategory);
   const [selectedStackId, setSelectedStackId] = useState(null);
   const selectedStack = detailStacks.find((stack) => stack.id === selectedStackId) ?? null;
   const readinessKinds = new Set(detailStacks.map((stack) => stack.readiness ?? 'active'));
   const showGroupHeads = tableView.categoryGroups.length > 1;
+  const selectCategory = (category) => {
+    tableView.setSearchTerm('');
+    onCategoryChange(category);
+  };
 
   return (
     <section className="panel-card armyv3-detail-card">
-      <ArmyNodeDetailHeader commandCenter={commandCenter} {...nodeActions} />
+      <ArmyNodeHeader
+        commandCenter={commandCenter}
+        nodeActions={nodeActions}
+        isSaving={isSaving}
+        activeCategory={tableView.isSearching ? null : tableView.activeCategory}
+        onSelectCategory={selectCategory}
+      />
 
       <div className="armyv3-detail-toolbar">
-        <CategoryTabs tableView={tableView} onCategoryChange={onCategoryChange} />
+        <span className="muted-text armyv3-detail-count">
+          {formatRoundedNumber(tableView.visibleStackCount)} od {formatRoundedNumber(tableView.totalStackCount)} tipova
+          {stackDrag ? ' · red se moze prevuci na jedinicu u stablu' : ''}
+        </span>
         <input
           type="search"
           className="armyv3-detail-search"
@@ -77,17 +68,22 @@ function ArmyNodeDetailPanel({ commandCenter, groupNameById, requestedCategory, 
               categoryStacks={categoryStacks}
               groupNameById={groupNameById}
               hideReadiness={readinessKinds.size === 1}
+              isSaving={isSaving}
+              reserveGroupId={reserveGroupId}
               selectedStackId={selectedStackId}
               sortConfig={tableView.sortConfig}
+              stackDrag={stackDrag}
               onSortChange={tableView.toggleSort}
               onSelectStack={(stack) => setSelectedStackId(stack.id)}
+              onQuickTransfer={(stack) => stackActions.onTransfer(stack.actionStack ?? stack)}
+              onSendToReserve={stackActions.onSendToReserve}
             />
           </section>
         );
       })}
 
       {selectedStack ? (
-        <ArmyWeaponDrawer stack={selectedStack} groupNameById={groupNameById} onClose={() => setSelectedStackId(null)} {...stackActions} />
+        <ArmyWeaponDrawer stack={selectedStack} groupNameById={groupNameById} reserveGroupId={reserveGroupId} onClose={() => setSelectedStackId(null)} {...stackActions} />
       ) : null}
     </section>
   );

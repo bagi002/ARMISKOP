@@ -26,6 +26,8 @@ const ICON_PATHS = Object.freeze({
   coins: 'M12 9c4 0 7-1.3 7-3s-3-3-7-3-7 1.3-7 3 3 3 7 3z M5 6v6c0 1.7 3 3 7 3s7-1.3 7-3V6 M5 12v6c0 1.7 3 3 7 3s7-1.3 7-3v-6',
   alert: 'M12 3l10 18H2L12 3z M12 10v5 M12 18h.01',
   government: 'M3 21h18 M4 10h16 M12 3l9 5H3l9-5z M6 10v8 M10 10v8 M14 10v8 M18 10v8',
+  structure: 'M9 3h6v4H9z M12 7v4 M5 15v-4h14v4 M12 11v4 M3 15h4v5H3z M10 15h4v5h-4z M17 15h4v5h-4z',
+  general: 'M12 3l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.8L12 3z',
   knowledge: 'M9 18h6 M10 21h4 M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z'
 });
 

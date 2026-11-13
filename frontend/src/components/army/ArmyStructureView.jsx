@@ -1,22 +1,29 @@
-import ArmyNodeDetailHeader from '../ArmyNodeDetailHeader';
 import ArmyOrgChart from '../ArmyOrgChart';
+import ArmyNodeHeader from './node/ArmyNodeHeader';
 
-// Pod-kartica "Raspored": izabrani cvor sa akcijama iznad dijagrama, pa ceo dijagram vojske (REQ-SW-271).
-function ArmyStructureView({ commandCenter, incomingByNode, isSaving, nodeActions, onCreateRootGroup, onMoveGroup, onOpenWeapons }) {
+// Pod-kartica "Raspored": sazeto zaglavlje izabranog cvora iznad dijagrama cele vojske (REQ-SW-271, REQ-SW-483).
+// Plocica kategorije i dvoklik na karticu dijagrama otvaraju Naoruzanje tog cvora (REQ-SW-484).
+function ArmyStructureView({ commandCenter, incomingByNode, isSaving, nodeActions, onMoveGroup, onOpenWeapons }) {
   return (
     <div className="army-structure-view">
       <section className="panel-card army-selection-card">
-        <ArmyNodeDetailHeader commandCenter={commandCenter} {...nodeActions} />
-        <button type="button" className="button ghost army-selection-open" onClick={onOpenWeapons}>
-          Naoruzanje ovog cvora →
-        </button>
+        <ArmyNodeHeader
+          commandCenter={commandCenter}
+          nodeActions={nodeActions}
+          isSaving={isSaving}
+          onSelectCategory={(category) => onOpenWeapons({ cat: category })}
+          extraAction={(
+            <button type="button" className="button ghost" onClick={() => onOpenWeapons()}>Naoruzanje cvora →</button>
+          )}
+        />
       </section>
       <ArmyOrgChart
         commandCenter={commandCenter}
         incomingByNode={incomingByNode}
         isSaving={isSaving}
-        onCreateRootGroup={onCreateRootGroup}
+        onCreateRootGroup={nodeActions.onCreateRootGroup}
         onMoveGroup={onMoveGroup}
+        onOpenNode={(nodeId) => onOpenWeapons({ node: nodeId })}
       />
     </div>
   );

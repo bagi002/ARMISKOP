@@ -16,6 +16,7 @@ function SimulationArmyModals({
   groupModal,
   isWeaponModalOpen,
   transferStack,
+  transferTargetGroupId,
   armyTransferStack,
   groupArmyTransferGroup,
   modernizeStack,
@@ -75,6 +76,9 @@ function SimulationArmyModals({
         isOpen={Boolean(transferStack)}
         stack={transferStack}
         groups={army.groups}
+        armyId={army.id}
+        reserveGroupId={army.defaultGroupId}
+        initialTargetGroupId={transferTargetGroupId}
         onSubmit={onTransferSubmit}
       />
 

@@ -1,0 +1,87 @@
+/* Stranica vojske: sazeto zaglavlje cvora, traka formacije i plocice kategorija (REQ-SW-483). */
+.army-node-head { display: grid; gap: 0.6rem; min-width: 0; }
+.army-node-title-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 0.8rem; }
+.army-node-title { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; min-width: 0; }
+.army-node-title h2 { margin: 0; font-size: 1.3rem; line-height: 1.15; }
+.army-node-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; }
+.army-node-actions .button { padding: 0.42rem 0.75rem; font-size: 0.84rem; white-space: nowrap; }
+
+.army-node-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 1.5rem;
+  margin: 0;
+  padding: 0.45rem 0.75rem;
+  border: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--bg-primary) 45%, transparent);
+}
+
+.army-node-facts > div { display: flex; align-items: baseline; gap: 0.4rem; }
+.army-node-facts dt { color: var(--text-secondary); font-size: 0.76rem; }
+.army-node-facts dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+.army-node-facts dd small { color: var(--text-secondary); font-size: 0.76rem; font-weight: 400; }
+
+.army-formation-strip {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--border));
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--accent) 7%, transparent);
+}
+
+.army-formation-main { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0.75rem; }
+.army-formation-text { display: grid; gap: 0.1rem; min-width: 0; }
+.army-formation-text strong { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; font-size: 0.95rem; }
+.army-formation-text .muted-text { font-size: 0.8rem; }
+.army-formation-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.4rem; }
+.army-formation-actions .button { padding: 0.4rem 0.75rem; font-size: 0.82rem; white-space: nowrap; }
+.army-formation-strip .army-personnel-editor { margin: 0; }
+.army-formation-shortage summary { color: var(--text-secondary); font-size: 0.82rem; font-weight: 600; cursor: pointer; }
+.army-formation-shortage summary:hover { color: var(--text-primary); }
+.army-formation-note, .army-capacity-note { margin: 0; font-size: 0.78rem; }
+
+.army-cat-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 0.45rem; }
+
+.army-cat-tile {
+  display: grid;
+  align-content: start;
+  gap: 0.2rem;
+  min-width: 0;
+  padding: 0.5rem 0.65rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--bg-primary) 45%, transparent);
+  color: var(--text-primary);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.12s ease, background-color 0.12s ease;
+}
+
+.army-cat-tile:hover:not(:disabled) { border-color: var(--accent-hover); }
+.army-cat-tile:focus-visible { outline: 2px solid var(--accent-hover); outline-offset: 1px; }
+.army-cat-tile:disabled { cursor: default; opacity: 0.6; }
+.army-cat-tile.active { border-color: var(--accent-hover); background: color-mix(in srgb, var(--accent) 24%, transparent); box-shadow: inset 0 -2px 0 var(--accent-hover); }
+.army-cat-label { overflow: hidden; color: var(--text-secondary); font-size: 0.68rem; font-weight: 700; letter-spacing: 0.05em; text-overflow: ellipsis; text-transform: uppercase; white-space: nowrap; }
+.army-cat-tile strong { font-size: 1.1rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.army-cat-tile strong small { color: var(--text-secondary); font-size: 0.74rem; font-weight: 400; }
+.army-cat-bar { height: 4px; overflow: hidden; border-radius: 999px; background: var(--bg-tertiary); }
+.army-cat-bar > span { display: block; height: 100%; background: var(--accent); }
+.army-cat-tile.is-full .army-cat-bar > span { background: #5fa36d; }
+.army-cat-tile.is-missing .army-cat-bar > span { background: #c9a227; }
+.army-cat-tile.is-over .army-cat-bar > span { background: #d0533f; }
+.army-cat-meta { overflow: hidden; color: var(--text-secondary); font-size: 0.72rem; font-variant-numeric: tabular-nums; text-overflow: ellipsis; white-space: nowrap; }
+.army-cat-meta em { font-style: normal; }
+.army-cat-tile.is-missing .army-cat-meta em { color: #e2c27a; font-weight: 600; }
+.army-cat-tile.is-over .army-cat-meta em { color: var(--danger); font-weight: 600; }
+
+.army-structure-view { display: grid; gap: 0.85rem; }
+.army-selection-card { padding: 0.85rem 1rem; }
+.armyv3-detail-count { font-size: 0.8rem; }
+
+@media (max-width: 900px) {
+  .army-formation-main { grid-template-columns: auto minmax(0, 1fr); }
+  .army-formation-actions { grid-column: 1 / -1; justify-content: flex-start; }
+}

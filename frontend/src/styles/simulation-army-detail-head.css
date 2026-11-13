@@ -1,8 +1,4 @@
-.armyv3-detail-head {
-  display: grid;
-  gap: 0.55rem;
-}
-
+/* Putanja izabranog cvora i red statistike (koristi ga i modal prebacivanja grupe u drugu vojsku). */
 .armyv3-breadcrumb {
   display: flex;
   flex-wrap: wrap;
@@ -35,31 +31,6 @@
   text-decoration: none;
 }
 
-.armyv3-detail-title-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 0.6rem;
-}
-
-.armyv3-detail-title {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-
-.armyv3-detail-title h2 {
-  margin: 0;
-}
-
-.armyv3-detail-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.45rem;
-}
-
 .armyv3-detail-stats {
   display: flex;
   flex-wrap: wrap;
@@ -70,31 +41,3 @@
 .armyv3-detail-stat { display: flex; align-items: baseline; gap: 0.4rem; }
 .armyv3-detail-stat dt { color: var(--text-secondary); font-size: 0.78rem; }
 .armyv3-detail-stat dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
-
-.armyv3-category-points { display: grid; gap: 0.35rem; }
-.armyv3-category-points h3 {
-  margin: 0;
-  color: var(--text-secondary);
-  font-size: 0.72rem;
-  letter-spacing: 0.05rem;
-  text-transform: uppercase;
-}
-.armyv3-category-points-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
-  gap: 0.4rem;
-}
-.armyv3-category-points-card {
-  display: grid;
-  gap: 0.12rem;
-  border: 1px solid rgba(84, 122, 100, 0.45);
-  border-radius: 0.4rem;
-  background: rgba(20, 32, 27, 0.7);
-  padding: 0.35rem 0.5rem;
-}
-.armyv3-category-points-card.is-empty { opacity: 0.5; }
-.armyv3-category-points-label { color: var(--text-secondary); font-size: 0.72rem; }
-.armyv3-category-points-card strong { font-size: 1rem; font-variant-numeric: tabular-nums; }
-.armyv3-category-points-meta { color: var(--text-secondary); font-size: 0.7rem; font-variant-numeric: tabular-nums; }
-.armyv3-category-points-bar { height: 3px; border-radius: 2px; background: rgba(84, 122, 100, 0.25); overflow: hidden; }
-.armyv3-category-points-bar span { display: block; height: 100%; background: #7eb092; }

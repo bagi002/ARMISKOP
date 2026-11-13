@@ -1,69 +1,31 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { fetchSimulationArmyById, fetchSimulationById } from '../api/simulationsApi';
 import { createEmptyArmyGroupDraft } from '../utils/simulationArmyDetailsUi';
 import { resolveArmyGroupDisplayName } from '../utils/armyGroupNameUi';
 import { resolveParentGroupOptions } from './simulationArmyDetailsHelpers';
 import { resolveArmyMutationHandlers } from './simulationArmyMutationHandlers';
+import useArmyDetailsLoader from './useArmyDetailsLoader';
+import useArmyNotice from './useArmyNotice';
 import useWeaponModernizationPresets from './useWeaponModernizationPresets';
 
+const CLOSED_GROUP_MODAL = Object.freeze({ isOpen: false, mode: 'create', targetGroup: null });
+
 function useSimulationArmyDetails(simulationId, armyId) {
-  const [simulation, setSimulation] = useState(null);
-  const [army, setArmy] = useState(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState('');
+  const { army, error, isLoading, setArmy, setSimulation, simulation } = useArmyDetailsLoader(simulationId, armyId);
+  const { clearNotice, notice, showNotice } = useArmyNotice();
   const [isSaving, setIsSaving] = useState(false);
   const [modalError, setModalError] = useState('');
-  const [actionError, setActionError] = useState('');
-  const [groupModal, setGroupModal] = useState({
-    isOpen: false,
-    mode: 'create',
-    targetGroup: null,
-    initialDraft: createEmptyArmyGroupDraft()
-  });
+  const [groupModal, setGroupModal] = useState({ ...CLOSED_GROUP_MODAL, initialDraft: createEmptyArmyGroupDraft() });
   const [isWeaponModalOpen, setIsWeaponModalOpen] = useState(false);
-  const [transferStack, setTransferStack] = useState(null);
+  // Premjestanje unutar vojske: red naoruzanja i (kod prevlacenja na stablo) unaprijed izabran cilj (REQ-SW-484).
+  const [transferRequest, setTransferRequest] = useState({ stack: null, targetGroupId: null });
   const [armyTransferStack, setArmyTransferStack] = useState(null);
   const [groupArmyTransferGroup, setGroupArmyTransferGroup] = useState(null);
   const [modernizeStack, setModernizeStack] = useState(null);
   const [retireStack, setRetireStack] = useState(null);
   const [conversionGroup, setConversionGroup] = useState(null);
   const { modernizationPresets, refreshModernizationPresets } = useWeaponModernizationPresets(simulationId);
-
-  useEffect(() => {
-    let isActive = true;
-    setIsLoading(true);
-    setError('');
-
-    async function loadArmyDetails() {
-      try {
-        const [simulationResponse, armyResponse] = await Promise.all([
-          fetchSimulationById(simulationId),
-          fetchSimulationArmyById(simulationId, armyId)
-        ]);
-
-        if (!isActive) {
-          return;
-        }
-
-        setSimulation(simulationResponse);
-        setArmy(armyResponse);
-        setError('');
-      } catch (loadError) {
-        if (isActive) {
-          setError(loadError.message);
-        }
-      } finally {
-        if (isActive) {
-          setIsLoading(false);
-        }
-      }
-    }
-
-    loadArmyDetails();
-    return () => {
-      isActive = false;
-    };
-  }, [armyId, simulationId]);
+  const transferStack = transferRequest.stack;
 
   const groupNameById = useMemo(
     () => new Map((army?.groups ?? []).map((group) => [group.id, resolveArmyGroupDisplayName(group)])),
@@ -84,9 +46,9 @@ function useSimulationArmyDetails(simulationId, armyId) {
   };
 
   const closeAllModals = () => {
-    setGroupModal({ isOpen: false, mode: 'create', targetGroup: null, initialDraft: createEmptyArmyGroupDraft() });
+    setGroupModal({ ...CLOSED_GROUP_MODAL, initialDraft: createEmptyArmyGroupDraft() });
     setIsWeaponModalOpen(false);
-    setTransferStack(null);
+    setTransferRequest({ stack: null, targetGroupId: null });
     setArmyTransferStack(null);
     setGroupArmyTransferGroup(null);
     setModernizeStack(null);
@@ -95,19 +57,21 @@ function useSimulationArmyDetails(simulationId, armyId) {
     setModalError('');
   };
 
+  // successMessage: tekst ili funkcija (vojska prije, vojska posle); refetchOnError osvjezava vojsku
+  // kada lanac vise zahtjeva pukne na pola (REQ-SW-485).
   const runArmyMutation = async (runner, options = {}) => {
-    const { closeModals = true, useModalError = true, refreshSimulation = false } = options;
+    const { closeModals = true, useModalError = true, refreshSimulation = false, successMessage = null, refetchOnError = false } = options;
+    const previousArmy = army;
 
     try {
       setIsSaving(true);
-      setActionError('');
+      clearNotice();
       const updatedArmy = await runner();
       setArmy(updatedArmy);
 
       if (refreshSimulation) {
         try {
-          const refreshedSimulation = await fetchSimulationById(simulationId);
-          setSimulation(refreshedSimulation);
+          setSimulation(await fetchSimulationById(simulationId));
         } catch (_refreshError) {
           // Operacija je uspesna; prikaz budzeta ostaje na poslednjem poznatom stanju ako osvezavanje ne uspe.
         }
@@ -116,11 +80,22 @@ function useSimulationArmyDetails(simulationId, armyId) {
       if (closeModals) {
         closeAllModals();
       }
+
+      const message = typeof successMessage === 'function' ? successMessage(previousArmy, updatedArmy) : successMessage;
+      if (message) showNotice('success', message);
     } catch (saveError) {
       if (useModalError) {
         setModalError(saveError.message);
       } else {
-        setActionError(saveError.message);
+        showNotice('error', saveError.message);
+      }
+
+      if (refetchOnError) {
+        try {
+          setArmy(await fetchSimulationArmyById(simulationId, armyId));
+        } catch (_refetchError) {
+          // Prikaz ostaje na poslednjem poznatom stanju.
+        }
       }
     } finally {
       setIsSaving(false);
@@ -146,9 +121,9 @@ function useSimulationArmyDetails(simulationId, armyId) {
 
   return {
     ...mutationHandlers,
-    actionError,
     army,
     armyTransferStack,
+    clearNotice,
     closeAllModals,
     conversionGroup,
     error,
@@ -161,6 +136,7 @@ function useSimulationArmyDetails(simulationId, armyId) {
     modalError,
     modernizationPresets,
     modernizeStack,
+    notice,
     parentGroupOptions,
     retireStack,
     setArmyTransferStack,
@@ -171,9 +147,10 @@ function useSimulationArmyDetails(simulationId, armyId) {
     setConversionGroup,
     setModernizeStack: openModernizeStack,
     setRetireStack,
-    setTransferStack,
+    setTransferRequest,
     simulation,
-    transferStack
+    transferStack,
+    transferTargetGroupId: transferRequest.targetGroupId
   };
 }
 

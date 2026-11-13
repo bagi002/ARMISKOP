@@ -26,11 +26,11 @@ function buildUnitShortage(army, incoming) {
 }
 
 // Manjak u podstablu jednog holdinga (REQ-SW-477): zbir "nedostaje" jedinica ispod cvora po tipu,
-// broj jedinica sa manjkom i koliko od toga trenutno ima u Rezervi vojske.
+// broj jedinica sa manjkom i koliko od toga trenutno ima u Rezervi vojske. holdingId null = cijela vojska (REQ-SW-483).
 function buildHoldingShortage(index, holdingId) {
   const groups = Array.isArray(index?.groups) ? index.groups : [];
-  const subtree = resolveSubtreeGroupIds(index?.childrenByParent ?? new Map(), holdingId);
-  const units = groups.filter((group) => subtree.has(Number(group.id)) && group.type === 'unit' && !group.isDefault && Array.isArray(group.capacity));
+  const subtree = holdingId === null ? null : resolveSubtreeGroupIds(index?.childrenByParent ?? new Map(), holdingId);
+  const units = groups.filter((group) => (!subtree || subtree.has(Number(group.id))) && group.type === 'unit' && !group.isDefault && Array.isArray(group.capacity));
   const reserve = groups.find((group) => group.isDefault) ?? null;
   return armyCategoryLabels.map((category) => {
     const missingByUnit = units.map((unit) => Number(unit.capacity.find((row) => row.category === category.value)?.missing ?? 0));

@@ -1,0 +1,65 @@
+import {
+  refillSimulationArmyGroup,
+  transferSimulationArmyWeaponStack,
+  upgradeSimulationArmyGroupFromReserve
+} from '../api/armyStructureApi';
+import { resolveArmyGroupDisplayName } from '../utils/armyGroupNameUi';
+import { describeRefill, describeReserveSend, describeUpgrade } from '../utils/armyNoticeUi';
+import { resolveReserveTransferPlan } from '../utils/armyQuickTransferUi';
+
+const QUICK_ACTION_OPTIONS = Object.freeze({ closeModals: false, useModalError: false });
+
+// Cvorovi nad kojima se akcija izvrsava: izabrani cvor, a za cijelu vojsku sve korenske grupe osim Rezerve.
+function resolveActionGroups(army, node) {
+  if (!node.isArmyRoot) return [node];
+  return (army?.groups ?? []).filter((group) => group.parentGroupId === null && !group.isDefault);
+}
+
+// Brze akcije bez modala: popuna i modernizacija iz Rezerve i slanje reda naoruzanja u Rezervu
+// (REQ-SW-323, REQ-SW-478, REQ-SW-483, REQ-SW-484). Koriste postojece API pozive, jedan za drugim.
+function resolveArmyQuickActionHandlers({ simulationId, armyId, army, runArmyMutation }) {
+  const runForNode = (node, request, successMessage) => {
+    const groups = resolveActionGroups(army, node);
+    return runArmyMutation(
+      async () => {
+        let updatedArmy = army;
+        for (const group of groups) {
+          updatedArmy = await request(simulationId, armyId, group.id);
+        }
+        return updatedArmy;
+      },
+      { ...QUICK_ACTION_OPTIONS, successMessage, refetchOnError: groups.length > 1 }
+    );
+  };
+
+  const refillNode = (node) =>
+    runForNode(node, refillSimulationArmyGroup, describeRefill(resolveArmyGroupDisplayName(node)));
+
+  const upgradeNode = (node) =>
+    runForNode(node, upgradeSimulationArmyGroupFromReserve, describeUpgrade(node, resolveArmyGroupDisplayName(node)));
+
+  const sendStackToReserve = (stack) => {
+    const reserveGroupId = army?.defaultGroupId ?? null;
+    const plan = resolveReserveTransferPlan(stack, reserveGroupId);
+    const quantity = plan.reduce((sum, chunk) => sum + chunk.quantity, 0);
+    if (!reserveGroupId || quantity <= 0) return Promise.resolve();
+
+    return runArmyMutation(
+      async () => {
+        let updatedArmy = army;
+        for (const chunk of plan) {
+          updatedArmy = await transferSimulationArmyWeaponStack(simulationId, armyId, chunk.stackId, {
+            targetGroupId: reserveGroupId,
+            quantity: chunk.quantity
+          });
+        }
+        return updatedArmy;
+      },
+      { ...QUICK_ACTION_OPTIONS, successMessage: describeReserveSend(stack.name, quantity), refetchOnError: plan.length > 1 }
+    );
+  };
+
+  return { refillNode, sendStackToReserve, upgradeNode };
+}
+
+export { resolveArmyQuickActionHandlers };

@@ -2164,3 +2164,6 @@ Analiza borbenih racunica i predlozi rebalansa (bez izmene pravila):
 primeri: `node backend/scripts/analysis/battleBalanceProbe.js` (bez aplikacije i baze).
 
 Detalji primenjenog rebalansa i UI provera: [battle_balance_v2.md](Docs/reports/battle_balance_v2.md).
+
+## Troskovi vojske po potezu (REQ-013, REQ-SW-486)
+Pregled vojske prikazuje sve troskove po potezu: pokazatelj "Troskovi / potez" (ukupno, sa podjelom plate · odrzavanje · rate) i karticu "Troskovi po potezu" sa platama vojnika, odrzavanjem naoruzanja i ratama ugovora koje dospjevaju do sledeceg poteza. Baner vojske bez sopstvenog budzeta prikazuje ukupne troskove umjesto samog odrzavanja. Brza izmjena broja ljudi jedinice nalazi se u traci formacije ispod zaglavlja izabrane jedinice na Rasporedu i Naoruzanju.

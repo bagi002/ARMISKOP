@@ -9,6 +9,7 @@ import {
   resolveNodeStackScope,
   resolveStructureSearchResult
 } from '../utils/armyCommandCenterUi';
+import { resolveAncestorGroupIds } from '../utils/armyWeaponTreeUi';
 import { resolveAggregatedDetailStacks } from '../utils/holdingWeaponDetailsUi';
 
 function toggleIdInSet(previousIds, nodeId) {
@@ -24,8 +25,8 @@ function toggleIdInSet(previousIds, nodeId) {
   return nextIds;
 }
 
-function useArmyCommandCenter(army) {
-  const [selectedNodeId, setSelectedNodeId] = useState(ARMY_ROOT_NODE_ID);
+// requestedNodeId dolazi iz URL-a (?node=); nepostojeci cvor je cijela vojska (REQ-SW-485).
+function useArmyCommandCenter(army, requestedNodeId = null, onSelectNode = () => {}) {
   const [expandedGroupIds, setExpandedGroupIds] = useState(new Set());
   const [structureSearchTerm, setStructureSearchTerm] = useState('');
 
@@ -52,10 +53,18 @@ function useArmyCommandCenter(army) {
     initializedArmyIdRef.current = armyId;
   }, [armyId, index]);
 
+  const requestedGroupId = requestedNodeId === null || requestedNodeId === '' ? NaN : Number(requestedNodeId);
+  const selectedNodeId = index.groupsById.has(requestedGroupId) ? requestedGroupId : ARMY_ROOT_NODE_ID;
+
+  // Izabrani cvor mora biti vidljiv u stablu i dijagramu: sire se njegove nadredjene grupe.
   useEffect(() => {
-    if (selectedNodeId !== ARMY_ROOT_NODE_ID && !index.groupsById.has(Number(selectedNodeId))) {
-      setSelectedNodeId(ARMY_ROOT_NODE_ID);
-    }
+    if (selectedNodeId === ARMY_ROOT_NODE_ID) return;
+    const ancestorIds = resolveAncestorGroupIds(index.groupsById, selectedNodeId);
+    if (ancestorIds.length === 0) return;
+    setExpandedGroupIds((previousIds) => {
+      if (ancestorIds.every((ancestorId) => previousIds.has(ancestorId))) return previousIds;
+      return new Set([...previousIds, ...ancestorIds]);
+    });
   }, [index, selectedNodeId]);
 
   const searchResult = useMemo(() => resolveStructureSearchResult(index, structureSearchTerm), [index, structureSearchTerm]);
@@ -90,7 +99,7 @@ function useArmyCommandCenter(army) {
 
   const detailStacks = useMemo(() => resolveAggregatedDetailStacks(nodeStacks), [nodeStacks]);
 
-  const selectNode = (nodeId) => setSelectedNodeId(nodeId === ARMY_ROOT_NODE_ID ? ARMY_ROOT_NODE_ID : Number(nodeId));
+  const selectNode = (nodeId) => onSelectNode(nodeId === ARMY_ROOT_NODE_ID ? ARMY_ROOT_NODE_ID : Number(nodeId));
 
   const toggleGroup = (groupId) => setExpandedGroupIds((previousIds) => toggleIdInSet(previousIds, groupId));
   const expandAll = () => setExpandedGroupIds(resolveExpandableGroupIds(index));

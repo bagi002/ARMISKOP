@@ -61,6 +61,8 @@ function resolveArmyRootNode(army) {
     totalWeaponCount: Number(army?.totalWeaponCount ?? 0),
     directTotalWeaponCount: 0,
     personnel: Number(army?.personnel ?? 0),
+    totalPersonnel: Number(army?.personnel ?? 0),
+    totalSoldiers: Number(army?.soldiers ?? 0),
     smallArmsCount: Number(army?.smallArmsCount ?? 0),
     armoredVehicleCount: Number(army?.armoredVehicleCount ?? 0),
     artilleryCount: Number(army?.artilleryCount ?? 0),

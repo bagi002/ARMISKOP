@@ -35,20 +35,20 @@ node "Frontend (React SPA)" as Frontend {
   component "State Budget Transfers Panel\n(pregled aktivnih i zatvorenih kredita)" as StateBudgetTransfersPanel
   component "Armies Page\n(sortabilna tabela + poeni zaokruzeni na ceo broj + kreiranje vojske)" as ArmiesPage
   component "Army Modal\n(ime + izbor drzave)" as ArmyModal
-  component "Army Details Page\n(zaglavlje + pod-kartice Pregled / Raspored / Naoruzanje / Nabavke)" as ArmyDetailsPage
-  component "Army Command Bar\n(← Vojske + naziv + drzava + Naruci naoruzanje + 4 pokazatelja (poeni/naoruzanje/struktura/odrzavanje) + traka spremnosti + vidljivo brisanje samo prazne vojske)" as ArmyCommandBar
+  component "Army Details Page\n(baner + lepljiva navigacija + pod-kartice Pregled / Raspored / Naoruzanje / Nabavke / General; ?view=, ?cat=, ?node=)" as ArmyDetailsPage
+  component "Army Banner\n(baner u boji drzave: putanja, amblem, naziv, cinjenice, bazni grad, budzet vojske + Naruci naoruzanje + brisanje samo prazne vojske; REQ-SW-482)" as ArmyBanner482
   component "Army Delete Action\n(potpuno skrivena dok postoji naoruzanje + potvrda + povratak na listu posle brisanja)" as ArmyDeleteAction
   component "Army Org Chart\n(org-chart cele vojske sa korenom 'cela vojska' + pretraga cvorova + rasiri/skupi sve + drag-to-pan povrsine + drag-and-drop premestanje cvorova)" as ArmyOrgChart
-  component "Army Node Category Points\n(zaglavlje izabranog cvora: zbirni poeni po kategoriji sa podstablom,\nkomada i udeo u poenima, REQ-SW-286)" as ArmyNodeCategoryPoints286
+  component "Army Node Category Tiles\n(jedan red plocica kategorija cvora: komadi / maksimum formacije, poeni, manjak;\nklik bira kategoriju tabele; REQ-SW-286, REQ-SW-483)" as ArmyNodeCategoryTiles483
   component "Army Org Chart Node\n(kartica cvora: naziv, tip, metrike + po kategorijama na hover 'ima / planirano' i poeni\n(planirano = ima + nepredate serije otvorenih ugovora) + drag izvor/drop meta + sazimanje podredjenih)" as ArmyOrgChartNode
-  component "Army Node Detail Panel\n(naoruzanje izabranog cvora: kartice kategorija + pretraga + tabela jedne kategorije + bocni panel)" as ArmyNodeDetailPanel
-  component "Army Node Detail Header\n(breadcrumb + statistika cvora + kupovina u cvor + meni Uredi cvor: izmena/podgrupa/pretvaranje/druga vojska/brisanje)" as ArmyNodeDetailHeader
+  component "Army Node Detail Panel\n(naoruzanje izabranog cvora: sazeto zaglavlje + pretraga + tabela jedne kategorije + bocni panel)" as ArmyNodeDetailPanel
+  component "Army Node Header\n(breadcrumb + naslov sa akcijama (Izmeni, + Podgrupa, Jos, Naruci) + cinjenice u jednoj liniji\n+ traka formacije + plocice kategorija; REQ-SW-483)" as ArmyNodeHeader483
   component "Army Weapon Stack Table\n(sortabilna tabela tipova naoruzanja sa sticky zaglavljem i desno poravnatim brojcanim kolonama)" as ArmyWeaponStackTable
-  component "Army Weapon Stack Row\n(jedna linija: naziv + MOD tackice + lokacija + kolicina sa trakom + ATK/DEF/HELTH + poeni + godina + stanje; klik otvara bocni panel)" as ArmyWeaponStackRow
-  component "Army Action Menu\n(meni Uredi cvor: ikonica, naslov, opis ili razlog zabrane)" as ArmyActionMenu270
+  component "Army Weapon Stack Row\n(jedna linija: naziv + MOD tackice + lokacija + kolicina sa trakom + ATK/DEF/HELTH + poeni + godina + stanje;\nklik otvara bocni panel, dugmad Prebaci / U Rezervu, red se prevlaci na stablo; REQ-SW-484)" as ArmyWeaponStackRow
+  component "Army Action Menu\n(meni Jos: ikonica, naslov, opis ili razlog zabrane)" as ArmyActionMenu270
   component "Army View Nav + Pregled / Raspored / Naoruzanje / Nabavke\n(?view=, ?cat=; REQ-SW-271)" as ArmyViews271
-  component "Army Tree Nav\n(lepljivo stablo jedinica, izbor cvora)" as ArmyTreeNav271
-  component "Army Weapon Drawer\n(bocni panel tipa naoruzanja + 4 dugmeta akcija)" as ArmyWeaponDrawer271
+  component "Army Tree Nav\n(lepljivo stablo jedinica, izbor cvora, + Nova, traka popunjenosti, cilj prevlacenja naoruzanja)" as ArmyTreeNav271
+  component "Army Weapon Drawer\n(bocni panel tipa naoruzanja + dugmad akcija, ukljucujuci Posalji u Rezervu)" as ArmyWeaponDrawer271
   component "Army Group Modal\n(create + edit parent + brisanje pravila)" as ArmyGroupModal
   component "Army Group Convert Modal\n(jedinica -> holding: nove jedinice + raspodela naoruzanja, ili bez jedinica kada nema stackova; holding -> jedinica: upijanje podstabla uz potvrdu)" as ArmyGroupConvertModal
   component "Army Group Conversion UI Utility\n(nacrt novih jedinica + ravnomerna raspodela + kontrola nerasporedjene kolicine + payload konverzije)" as ArmyGroupConversionUiUtils
@@ -284,13 +284,13 @@ StatesPage --> StateBudgetTransfersPanel : Pregled transfera/kredita + zbir zadu
 StatesPage --> StatesUiUtils : Sortiranje i validacija drafta
 ArmiesPage --> ArmyModal : Kreiranje vojske
 ArmiesPage --> ArmiesUiUtils : Sortiranje i validacija drafta
-ArmyDetailsPage --> ArmyCommandBar : Identitet vojske, kljucne metrike i akcije
-ArmyCommandBar --> ArmyDeleteAction : Brisanje cele vojske bez naoruzanja
+ArmyDetailsPage --> ArmyBanner482 : Identitet vojske, budzet i glavna akcija
+ArmyBanner482 --> ArmyDeleteAction : Brisanje cele vojske bez naoruzanja
 ArmyDeleteAction --> ApiClient : DELETE /simulations/:id/armies/:armyId
 ArmyDetailsPage --> ArmyOrgChart : Dijagram cele organizacije vojske
 ArmyDetailsPage --> ArmyNodeDetailPanel : Naoruzanje izabranog cvora ispod dijagrama
 ArmyOrgChart --> ArmyOrgChartNode : Rekurzivne kartice grupa i jedinica
-ArmyNodeDetailHeader --> ArmyNodeCategoryPoints286 : Zbirni poeni po kategoriji izabranog cvora
+ArmyNodeHeader483 --> ArmyNodeCategoryTiles483 : Plocice kategorija izabranog cvora
 ProcContractsBlock --> ArmyOrgChart : Isti ugovori vojske -> planirano po cvoru i kategoriji
 ArmyOrgChart --> DragScrollHook : Prevlacenje misem po dijagramu (drag-to-pan)
 ArmyOrgChart --> ArmyTreeDragDropHook : Drag stanje + premestanje cvora
@@ -299,7 +299,7 @@ ArmyOrgChartNode --> ArmyGroupNameUiUtils : Naziv jedinice/holding grupe velikim
 ArmyTreeDragDropHook --> ArmyCommandCenterUiUtils : Provera holding cilja i zastita od ciklusa/no-op poteza
 ArmyTreeDragDropHook --> ArmyDetailsPage : onMoveGroup(groupId, targetParentGroupId)
 ArmyOrgChartNode --> ArmyNodeDetailPanel : Izbor cvora menja prikaz naoruzanja
-ArmyNodeDetailPanel --> ArmyNodeDetailHeader : Breadcrumb, statistika i akcije cvora
+ArmyNodeDetailPanel --> ArmyNodeHeader483 : Breadcrumb, cinjenice, formacija i akcije cvora
 ArmyNodeDetailPanel --> ArmyGroupNameUiUtils : Nazivi jedinica/holdinga u detalju i praznom stanju
 ArmyNodeDetailPanel --> ArmyStackTableViewHook : Pretraga, filter kategorije, sortiranje i sazimanje kategorija
 ArmyNodeDetailPanel --> ArmyWeaponStackTable : Tabela stackova po kategoriji
@@ -308,7 +308,7 @@ ArmyWeaponStackRow --> ArmyWeaponDrawer271 : klik na red
 ArmyDetailsPage --> ArmyViews271 : pod-kartice
 ArmyViews271 --> ArmyTreeNav271 : Naoruzanje
 ArmyViews271 --> ArmyNodeDetailPanel : Naoruzanje izabranog cvora
-ArmyNodeDetailHeader --> ArmyActionMenu270 : Uredi cvor
+ArmyNodeHeader483 --> ArmyActionMenu270 : Jos
 ArmyWeaponStackRow --> ArmyStackPresentationUiUtils : Poeni po jedinici/ukupno + lokacija + godina + MOD pips
 ArmyDetailsPage --> ArmyGroupModal : Kreiranje/izmena grupa + promena parenta
 ArmyDetailsPage --> ArmyWeaponModal : Zahtev za ugovor u izabrani cvor (koren = default grupa) + okvirna vrednost i budzet
@@ -330,7 +330,7 @@ ArmyGroupCrossTransferModal --> ArmyGroupNameUiUtils : Izvorna jedinica i izbor 
 ArmyWeaponCrossTransferModal --> ArmyTransferTargetsHook : Lista vojski + struktura ciljne vojske
 ArmyGroupCrossTransferModal --> ArmyTransferTargetsHook : Lista vojski + struktura ciljne vojske
 ArmyGroupCrossTransferModal --> ArmyCrossTransferUiUtils : Sazetak podstabla i holding opcije cilja
-ArmyCommandBar --> ArmyCrossTransferUiUtils : Dostupnost akcije transfera izabranog cvora
+ArmyNodeHeader483 --> ArmyCrossTransferUiUtils : Dostupnost akcije transfera izabranog cvora
 ArmyDetailsPage --> ArmyModernizeModal : Modernizacija stacka (do nivoa 3)
 ArmyWeaponModal --> ArmyBudgetOwnerUiUtils : Raspolozivi budzet kupovine (UN trezor za UN vojsku)
 ArmyModernizeModal --> ArmyBudgetOwnerUiUtils : Raspolozivi budzet modernizacije (UN trezor za UN vojsku)
@@ -1265,7 +1265,7 @@ ArmyReadinessUi266 ..> ReadinessPolicy266
 database "simulation_army_groups\n(formation_status, formation_ready_turn)" as Groups268
 component "simulationArmyFormationRepository\n(ulazak/aktivacija 2 poteza, kraj prelaza)" as FormationRepo268
 component "POST /armies/:armyId/groups/:groupId/formation\n(simulationArmyGroupController)" as FormationApi268
-component "Dugme i oznaka rezervnog sastava\n(ArmyNodeDetailHeader, ArmyOrgChartNode, armyFormationUi)" as FormationUi268
+component "Dugme i oznaka rezervnog sastava\n(ArmyNodeActions, ArmyOrgChartNode, armyFormationUi)" as FormationUi268
 component "Angazovanje u bitci\n(ensureUnitsNotInFormation)" as Battle268
 FormationUi268 --> FormationApi268
 FormationApi268 --> FormationRepo268
@@ -1400,7 +1400,7 @@ component "Plate vojnika\n(simulationArmySalaryRepository, rashod soldier_salary
 component "Borba\n(combatCategories: small_arms u kopnenom fondu i zauzimanju;\nsimulationBattlePersonnelLossRepository: gubici posade)" as Combat322
 component "Puske kao kategorija trzista\n(marketWeaponModel statDecimals, kompanije, bot katalog, cene;\nsimulationArmyFormationGapRepository -> nestasica u marketStatsBuilder)" as Rifles321
 component "Migracija army-personnel-v1\n(armyPersonnelMigrationService: backup, zatvaranje bitaka, sve u Rezervu)" as Migration324
-component "Frontend: ljudstvo i tablica\n(ArmyUnitStaffingFields, ArmyGroupConvertUnitsEditor, ArmyUnitCapacityPanel,\nkolone Puske / Ljudstvo / U vojsci, SmallArmsArt)" as StaffUi325
+component "Frontend: ljudstvo i tablica\n(ArmyUnitStaffingFields, ArmyGroupConvertUnitsEditor, ArmyNodeFormationStrip,\nkolone Puske / Ljudstvo / U vojsci, SmallArmsArt)" as StaffUi325
 Personnel317 --> StaffDb317 : regrutacija / demobilizacija
 Personnel317 --> StaffShared317
 Capacity318 --> StaffShared317 : kapacitet = tip x ljudi
@@ -1557,7 +1557,7 @@ component "Seme i prelaz budzeta vojski\n(armyBudgetSchema: jednaki procenti pos
 component "Budzeti vojski backend\n(armyBudget/: armyBudgetPotRepository, armyBudgetLedgerRepository,\narmyBudgetObligationRepository)" as ArmyBudget381
 component "Provjera vojnog izdatka\n(armyBudgetGuard.ensureMilitaryBudget: budzet vojske - obaveze,\nbez vojske nerasporedjeni dio)" as ArmyBudgetGuard384
 component "API budzeta vojski\n(armyBudgetReadService, armyBudgetActionService,\nsimulationStateFinanceController: army-budgets, shares, transfer)" as ArmyBudgetApi387
-component "Frontend budzeti vojski (stranica drzave -> Vojska)\n(StateArmyPanel -> ArmyBudgetsPanel, ArmyBudgetCard, ArmyBudgetAllocationBar,\nArmyBudgetTransferForm, useArmyBudgets, armyBudgetUi; ArmyCommandBar 'Budzet vojske';\narmyBudgetOwnerUi -> forme kupovine i modernizacije)" as ArmyBudgetUi388
+component "Frontend budzeti vojski (stranica drzave -> Vojska)\n(StateArmyPanel -> ArmyBudgetsPanel, ArmyBudgetCard, ArmyBudgetAllocationBar,\nArmyBudgetTransferForm, useArmyBudgets, armyBudgetUi; ArmyBanner 'Budzet vojske';\narmyBudgetOwnerUi -> forme kupovine i modernizacije)" as ArmyBudgetUi388
 ArmyBudget381 --> ArmyBudgetDb381
 ArmyBudget381 --> ArmyBudgetPolicy381
 ArmyBudgetSchema385 --> ArmyBudgetDb381
@@ -1809,7 +1809,7 @@ PremierTurn410 --> PhaseCache476 : withPhaseCache
 CabinetRunner424 --> PhaseCache476 : withPhaseCache (ustanak, prihvacena ponuda brisu)
 
 ' REQ-SW-477/478: Manjak ispod holdinga i modernizacija iz Rezerve
-component "ArmyUnitCapacityPanel\n(ArmyHoldingShortage, Modernizuj iz Rezerve)" as UpgradeUi478
+component "ArmyNodeFormationStrip\n(ArmyHoldingShortage, Modernizuj iz Rezerve)" as UpgradeUi478
 component "armyUnitShortageUi.buildHoldingShortage\n(podstablo holdinga)" as HoldingShortage477
 component "POST .../groups/:groupId/upgrade-from-reserve" as UpgradeApi478
 component "simulationArmyReserveUpgradeRepository\n(zamjena po poenu po komadu)" as UpgradeRepo478
@@ -1841,4 +1841,37 @@ AllocUi480 --> Delivery480 : holdingDistribution = null (automatski) ili rucna
 component "CityHeader\n(Grad drzave + u konfederaciji)" as CityHeader481
 component "city record.confederationPayer\n(findConfederationOfState: id, name, color)" as CityConf481
 CityHeader481 --> CityConf481 : link ka stranici konfederacije
+
+' REQ-SW-482..485: novi izgled stranice vojske (samo frontend, bez promjene API-ja)
+component "ArmyVitals\n(pet pokazatelja na Pregledu: poeni, naoruzanje, popunjenost, ljudstvo, odrzavanje)" as ArmyVitals482
+component "ArmyViewNav\n(lepljiva navigacija sa ikonicama, brojem i upozorenjem;\nzajednicki stilovi sa stranicom drzave)" as ArmyViewNav482
+component "ArmyNodeFormationStrip\n(prsten popunjenosti, Popuni / Modernizuj iz Rezerve,\nljudstvo jedinice, manjak po tipu)" as FormationStrip483
+component "armyNodeFormationUi\n(buildNodeFormation, buildNodeCategoryTiles:\nzbir formacijskih tablica jedinica ispod cvora ili cele vojske)" as NodeFormationUi483
+component "useArmyStackDrag\n(red tabele -> cvor stabla)" as StackDrag484
+component "armyQuickActionHandlers\n(refillNode, upgradeNode, sendStackToReserve:\npostojeci API pozivi jedan za drugim)" as QuickActions484
+component "armyQuickTransferUi\n(plan slanja u Rezervu, dozvoljeni ciljevi prevlacenja,\nposlednji ciljevi u sessionStorage)" as QuickTransferUi484
+component "ArmyTransferQuickTargets\n(precice cilja u modalu premjestanja)" as QuickTargets484
+component "useArmyNotice + ArmyNoticeToast\n(obavjestenje o ishodu akcije)" as Notice485
+component "armyNoticeUi\n(poruke iz razlike stanja vojske prije i posle)" as NoticeUi485
+component "useArmyCommandCenter\n(izabrani cvor iz ?node=, sirenje nadredjenih grupa)" as CommandCenter485
+ArmyDetailsPage --> ArmyViewNav482 : pod-kartice
+ArmyDetailsPage --> ArmyVitals482 : Pregled
+ArmyVitals482 --> NodeFormationUi483 : popunjenost cele vojske
+ArmyNodeHeader483 --> FormationStrip483
+ArmyNodeHeader483 --> NodeFormationUi483 : formacija i plocice cvora
+FormationStrip483 --> QuickActions484 : Popuni / Modernizuj iz Rezerve (cvor ili cela vojska)
+ArmyWeaponStackRow --> QuickActions484 : U Rezervu (posle potvrde)
+ArmyWeaponStackRow --> StackDrag484 : prevlacenje reda
+ArmyTreeNav271 --> StackDrag484 : cilj prevlacenja -> modal premjestanja sa izabranim ciljem
+StackDrag484 --> QuickTransferUi484
+QuickActions484 --> QuickTransferUi484
+QuickActions484 --> ApiClient : POST .../groups/:groupId/refill | upgrade-from-reserve, POST .../weapon-stacks/:stackId/transfer
+QuickTargets484 --> QuickTransferUi484 : poslednji ciljevi
+QuickActions484 --> NoticeUi485 : poruka o ishodu
+NoticeUi485 --> Notice485
+ArmyDetailsPage --> Notice485
+ArmyDetailsPage --> CommandCenter485 : ?node=
+' REQ-SW-486: troskovi vojske po potezu
+component "Army Turn Costs\n(army.turnCosts iz loadArmyObligation; pokazatelj Troskovi / potez,\nkartica Troskovi po potezu, baner bez budzeta; REQ-SW-486)" as ArmyTurnCosts486
+
 @enduml

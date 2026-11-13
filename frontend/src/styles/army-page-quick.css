@@ -1,0 +1,85 @@
+/* Stranica vojske: brze akcije u redu tabele, prevlacenje na stablo i precice modala (REQ-SW-484),
+   obavjestenje o ishodu akcije (REQ-SW-485). */
+.armyv3-row-quick { width: 1%; text-align: right; white-space: nowrap; }
+.armyv3-row-quick .armyv3-row-open { display: inline-block; width: auto; margin-left: 0.45rem; }
+
+.army-quick-btn {
+  padding: 0.14rem 0.45rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+  opacity: 0.55;
+  transition: opacity 0.12s ease, border-color 0.12s ease, background-color 0.12s ease;
+}
+
+.army-quick-btn + .army-quick-btn { margin-left: 0.25rem; }
+.armyv3-stack-row:hover .army-quick-btn:not(:disabled),
+.armyv3-stack-row:focus-within .army-quick-btn:not(:disabled) { opacity: 1; }
+.army-quick-btn:hover:not(:disabled) { border-color: var(--accent-hover); background: color-mix(in srgb, var(--accent) 20%, transparent); color: var(--text-primary); }
+.army-quick-btn:focus-visible { outline: 2px solid var(--accent-hover); outline-offset: 1px; }
+.army-quick-btn:disabled { cursor: not-allowed; opacity: 0.25; }
+
+.army-tree-top { display: flex; gap: 0.4rem; }
+.army-tree-top .army-tree-search { flex: 1 1 auto; min-width: 0; }
+.army-tree-create { padding: 0.35rem 0.6rem; font-size: 0.8rem; white-space: nowrap; }
+.army-tree-fill { display: inline-block; flex: 0 0 auto; width: 26px; height: 4px; overflow: hidden; border-radius: 999px; background: var(--bg-tertiary); }
+.army-tree-fill > span { display: block; height: 100%; background: #5fa36d; }
+.army-tree-fill.warn > span { background: #c9a227; }
+.army-tree-fill.bad > span { background: var(--danger); }
+
+.army-tree-drop-hint { margin: 0; padding: 0.3rem 0.5rem; border-radius: 7px; background: color-mix(in srgb, var(--success) 16%, transparent); font-size: 0.76rem; text-align: center; }
+.army-tree.is-stack-dragging .army-tree-row.is-drop-available { background: color-mix(in srgb, var(--success) 9%, transparent); outline: 1px dashed color-mix(in srgb, var(--success) 70%, transparent); outline-offset: -1px; }
+.army-tree.is-stack-dragging .army-tree-row.is-drop-active { background: color-mix(in srgb, var(--success) 26%, transparent); outline: 2px solid var(--success); outline-offset: -2px; }
+.army-tree.is-stack-dragging .army-tree-row.is-drop-blocked { opacity: 0.4; }
+
+.army-quick-targets { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; font-size: 0.82rem; }
+.army-quantity-field { display: flex; align-items: center; gap: 0.35rem; }
+.army-quantity-field input { flex: 1 1 auto; min-width: 0; }
+
+.army-quick-chip {
+  padding: 0.22rem 0.65rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.army-quick-chip:hover { border-color: var(--accent-hover); color: var(--text-primary); }
+.army-quick-chip.active { border-color: var(--accent-hover); background: color-mix(in srgb, var(--accent) 24%, transparent); color: var(--text-primary); }
+
+.army-notice {
+  position: fixed;
+  right: 1.4rem;
+  bottom: 1.4rem;
+  z-index: 70;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.65rem;
+  max-width: min(460px, calc(100vw - 2rem));
+  padding: 0.7rem 0.8rem;
+  border: 1px solid color-mix(in srgb, var(--success) 60%, var(--border));
+  border-radius: 12px;
+  background: var(--bg-secondary);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.55);
+  animation: army-notice-in 0.18s ease-out;
+}
+
+@keyframes army-notice-in { from { transform: translateY(10px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+.army-notice.is-error { border-color: var(--danger); }
+.army-notice p { margin: 0; font-size: 0.88rem; line-height: 1.35; }
+.army-notice-icon { display: grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: color-mix(in srgb, var(--success) 25%, transparent); color: var(--success); font-weight: 800; }
+.army-notice.is-error .army-notice-icon { background: color-mix(in srgb, var(--danger) 25%, transparent); color: var(--danger); }
+.army-notice-close { border: 0; background: transparent; color: var(--text-secondary); font-size: 1.2rem; line-height: 1; cursor: pointer; }
+.army-notice-close:hover { color: var(--text-primary); }

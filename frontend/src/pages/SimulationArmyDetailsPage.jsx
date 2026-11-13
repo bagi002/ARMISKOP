@@ -1,57 +1,12 @@
 import { Link, useParams } from 'react-router-dom';
 import SimulationArmyDetailsView from '../components/SimulationArmyDetailsView';
-import { createEmptyArmyGroupDraft } from '../utils/simulationArmyDetailsUi';
-import { resolveArmyGroupDisplayName } from '../utils/armyGroupNameUi';
-import { resolveFormationConfirmMessage } from '../utils/armyFormationUi';
+import { resolveArmyPageHandlers } from '../hooks/armyPageHandlers';
 import useSimulationArmyDetails from '../hooks/useSimulationArmyDetails';
 
 function SimulationArmyDetailsPage() {
   const { simulationId, armyId } = useParams();
-
-  const {
-    actionError,
-    army,
-    armyTransferStack,
-    closeAllModals,
-    conversionGroup,
-    deleteGroup,
-    error,
-    groupArmyTransferGroup,
-    groupModal,
-    groupNameById,
-    isLoading,
-    isSaving,
-    isWeaponModalOpen,
-    modalError,
-    moveGroup,
-    modernizationPresets,
-    modernizeStack,
-    parentGroupOptions,
-    retireStack,
-    setArmyTransferStack,
-    setConversionGroup,
-    setGroupArmyTransferGroup,
-    setGroupModal,
-    setIsWeaponModalOpen,
-    setModalError,
-    setModernizeStack,
-    setGroupFormation,
-    setGroupPersonnel,
-    refillGroup,
-    upgradeGroup,
-    setRetireStack,
-    setTransferStack,
-    simulation,
-    submitArmyWeaponTransfer,
-    submitGroup,
-    submitGroupArmyTransfer,
-    submitGroupConversion,
-    submitModernize,
-    submitRetire,
-    submitTransfer,
-    submitWeaponStack,
-    transferStack
-  } = useSimulationArmyDetails(simulationId, armyId);
+  const details = useSimulationArmyDetails(simulationId, armyId);
+  const { army, error, isLoading, simulation } = details;
 
   if (isLoading) {
     return (
@@ -78,103 +33,22 @@ function SimulationArmyDetailsPage() {
       army={army}
       simulation={simulation}
       simulationId={simulationId}
-      actionError={actionError}
-      groupNameById={groupNameById}
-      parentGroupOptions={parentGroupOptions}
-      groupModal={groupModal}
-      isWeaponModalOpen={isWeaponModalOpen}
-      transferStack={transferStack}
-      armyTransferStack={armyTransferStack}
-      groupArmyTransferGroup={groupArmyTransferGroup}
-      modernizeStack={modernizeStack}
-      modernizationPresets={modernizationPresets}
-      conversionGroup={conversionGroup}
-      retireStack={retireStack}
-      modalError={modalError}
-      isSaving={isSaving}
-      onOpenCreateGroup={() => {
-        setModalError('');
-        setGroupModal({ isOpen: true, mode: 'create', targetGroup: null, initialDraft: createEmptyArmyGroupDraft() });
-      }}
-      onMoveGroup={moveGroup}
-      onOpenAddWeapon={() => {
-        setModalError('');
-        setIsWeaponModalOpen(true);
-      }}
-      onOpenEditGroup={(group) => {
-        setModalError('');
-        setGroupModal({
-          isOpen: true,
-          mode: 'edit',
-          targetGroup: group,
-          initialDraft: {
-            name: group.name,
-            type: group.type,
-            parentGroupId: group.parentGroupId
-          }
-        });
-      }}
-      onOpenCreateChild={(group) => {
-        setModalError('');
-        setGroupModal({
-          isOpen: true,
-          mode: 'create',
-          targetGroup: group,
-          initialDraft: createEmptyArmyGroupDraft(group.id)
-        });
-      }}
-      onDeleteGroup={async (group) => {
-        const confirmationMessage = `Obrisati grupu/jedinicu "${resolveArmyGroupDisplayName(group)}"?`;
-
-        if (!window.confirm(confirmationMessage)) {
-          return;
-        }
-
-        await deleteGroup(group.id);
-      }}
-      onSetGroupFormation={async (group, action) => {
-        if (!window.confirm(resolveFormationConfirmMessage(group, action, resolveArmyGroupDisplayName(group)))) {
-          return;
-        }
-
-        await setGroupFormation(group.id, action);
-      }}
-      onRefillGroup={(group) => refillGroup(group.id)}
-      onUpgradeGroup={(group) => upgradeGroup(group.id)}
-      onSetGroupPersonnel={setGroupPersonnel}
-      onOpenConvertGroup={(group) => {
-        setModalError('');
-        setConversionGroup(group);
-      }}
-      onOpenTransfer={(stack) => {
-        setModalError('');
-        setTransferStack(stack);
-      }}
-      onOpenArmyTransfer={(stack) => {
-        setModalError('');
-        setArmyTransferStack(stack);
-      }}
-      onOpenGroupArmyTransfer={(group) => {
-        setModalError('');
-        setGroupArmyTransferGroup(group);
-      }}
-      onOpenModernize={(stack) => {
-        setModalError('');
-        setModernizeStack(stack);
-      }}
-      onOpenRetire={(stack) => {
-        setModalError('');
-        setRetireStack(stack);
-      }}
-      onCloseModals={closeAllModals}
-      onGroupSubmit={submitGroup}
-      onAddWeaponSubmit={submitWeaponStack}
-      onTransferSubmit={submitTransfer}
-      onArmyTransferSubmit={submitArmyWeaponTransfer}
-      onGroupArmyTransferSubmit={submitGroupArmyTransfer}
-      onGroupConversionSubmit={submitGroupConversion}
-      onModernizeSubmit={submitModernize}
-      onRetireSubmit={submitRetire}
+      notice={details.notice}
+      groupNameById={details.groupNameById}
+      parentGroupOptions={details.parentGroupOptions}
+      groupModal={details.groupModal}
+      isWeaponModalOpen={details.isWeaponModalOpen}
+      transferStack={details.transferStack}
+      transferTargetGroupId={details.transferTargetGroupId}
+      armyTransferStack={details.armyTransferStack}
+      groupArmyTransferGroup={details.groupArmyTransferGroup}
+      modernizeStack={details.modernizeStack}
+      modernizationPresets={details.modernizationPresets}
+      conversionGroup={details.conversionGroup}
+      retireStack={details.retireStack}
+      modalError={details.modalError}
+      isSaving={details.isSaving}
+      {...resolveArmyPageHandlers(details)}
     />
   );
 }

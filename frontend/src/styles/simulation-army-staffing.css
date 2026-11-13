@@ -1,4 +1,4 @@
-/* Ljudstvo, formacijska tablica i popuna jedinica (REQ-SW-325). */
+/* Ljudstvo jedinica u modalima i brza izmjena ljudstva (REQ-SW-325, REQ-SW-467). */
 .army-staffing-checkbox {
   display: inline-flex;
   align-items: center;
@@ -17,72 +17,6 @@
 
 .army-conversion-unit > label:first-child {
   flex: 1 1 14rem;
-}
-
-.army-capacity-panel {
-  display: grid;
-  gap: 0.5rem;
-  margin-top: 0.75rem;
-  padding: 0.6rem 0.75rem;
-  border: 1px solid rgba(88, 133, 110, 0.35);
-  border-radius: 8px;
-}
-
-.army-capacity-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-}
-
-.army-capacity-head .army-readiness-badge {
-  margin-left: 0.5rem;
-}
-
-.army-capacity-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-}
-
-.army-capacity-rows {
-  display: grid;
-  gap: 0.3rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.army-capacity-row {
-  display: grid;
-  grid-template-columns: 8rem minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 0.6rem;
-  font-size: 0.85rem;
-}
-
-.army-capacity-bar {
-  height: 0.5rem;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.08);
-  overflow: hidden;
-}
-
-.army-capacity-bar > span {
-  display: block;
-  height: 100%;
-  background: #5fa36d;
-}
-
-.army-capacity-row.is-missing .army-capacity-bar > span { background: #c9a227; }
-.army-capacity-row.is-over .army-capacity-bar > span { background: #d0533f; }
-.army-capacity-value em { font-style: normal; opacity: 0.75; }
-
-.army-staffing-badge {
-  font-size: 0.75rem;
-  opacity: 0.8;
-  white-space: nowrap;
 }
 
 /* Sablon naziva (REQ-SW-330). */
