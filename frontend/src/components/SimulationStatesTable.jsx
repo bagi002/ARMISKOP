@@ -19,7 +19,8 @@ const sortableColumns = [
   { key: 'territoryKm2', label: 'Teritorija' },
   { key: 'population', label: 'Stanovnistvo' },
   { key: 'points', label: 'Poeni' },
-  { key: 'soldierCount', label: 'Vojnika' },
+  { key: 'activeSoldierCount', label: 'Aktivni vojnici' },
+  { key: 'formationSoldierCount', label: 'Rez. sastav' },
   { key: 'armoredVehicleCount', label: 'Oklopna' },
   { key: 'artilleryCount', label: 'Artiljerija' },
   { key: 'tankCount', label: 'Tenkovi' },
@@ -131,7 +132,8 @@ function SimulationStatesTable({ states, sortConfig, onSortChange, onStateOpen }
                   <td>{formatTerritory(state.territoryKm2)}</td>
                   <td>{formatRoundedNumber(state.population ?? 0)}</td>
                   <td>{formatPoints(state.points)}</td>
-                  <td>{formatRoundedNumber(state.soldierCount ?? 0)}</td>
+                  <td>{formatRoundedNumber(state.activeSoldierCount ?? 0)}</td>
+                  <td>{formatRoundedNumber(state.formationSoldierCount ?? 0)}</td>
                   <td>{state.armoredVehicleCount ?? 0}</td>
                   <td>{state.artilleryCount ?? 0}</td>
                   <td>{state.tankCount ?? 0}</td>

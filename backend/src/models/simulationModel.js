@@ -30,6 +30,8 @@ function normalizeStateRow(row) {
     contributionPercent: null,
     allianceLabel: null,
     soldierCount: 0,
+    activeSoldierCount: 0,
+    formationSoldierCount: 0,
     smallArmsCount: 0,
     armoredVehicleCount: 0,
     artilleryCount: 0,

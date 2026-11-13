@@ -64,7 +64,7 @@ function SimulationStatePage() {
     return <section className="panel-card"><p className="muted-text">Ucitavanje drzave...</p></section>;
   }
 
-  const { simulation, state, cities, factories, armies, armyCategories, armyPoints, armySoldiers, education } = record;
+  const { simulation, state, cities, factories, armies, armyCategories, armyPoints, armySoldiers, armyFormationSoldiers, education } = record;
   const tabs = buildTabs(state, cities, factories, armies, education);
   const requestedTab = searchParams.get('tab');
   const activeTab = tabs.some((tab) => tab.key === requestedTab) ? requestedTab : 'overview';
@@ -103,7 +103,7 @@ function SimulationStatePage() {
         ) : null}
         {activeTab === 'armies' ? (
           <StateArmyPanel simulationId={simulationId} stateId={stateId} armies={armies} armyCategories={armyCategories} armyPoints={armyPoints}
-            armySoldiers={armySoldiers} showState={showMembers} showBudgets={!state.isUnEntity} />
+            armySoldiers={armySoldiers} armyFormationSoldiers={armyFormationSoldiers} showState={showMembers} showBudgets={!state.isUnEntity} />
         ) : null}
         {activeTab === 'economy' ? <StateEconomyTab simulationId={simulationId} stateId={stateId} refreshKey={state.budget} /> : null}
         {activeTab === 'government' ? <StateGovernmentTab simulationId={simulationId} stateId={stateId} /> : null}

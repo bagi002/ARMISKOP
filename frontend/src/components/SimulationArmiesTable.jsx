@@ -4,7 +4,8 @@ const sortableArmyColumns = [
   { key: 'name', label: 'Naziv vojske' },
   { key: 'stateName', label: 'Drzava' },
   { key: 'points', label: 'Poeni' },
-  { key: 'soldiers', label: 'Vojnika' },
+  { key: 'activeSoldiers', label: 'Aktivni vojnici' },
+  { key: 'formationSoldiers', label: 'Rez. sastav' },
   { key: 'armoredVehicleCount', label: 'Oklopna' },
   { key: 'artilleryCount', label: 'Artiljerija' },
   { key: 'tankCount', label: 'Tenkovi' },
@@ -56,7 +57,8 @@ function SimulationArmiesTable({ armies, sortConfig, onSortChange, onArmySelect 
                 <td>{army.name}</td>
                 <td>{army.stateName}</td>
                 <td>{formatPoints(army.points)}</td>
-                <td title="Vojnik je covjek sa puskom">{(army.soldiers ?? 0).toLocaleString('sr-RS')}</td>
+                <td title="Vojnik je covjek sa puskom">{(army.activeSoldiers ?? 0).toLocaleString('sr-RS')}</td>
+                <td title="Vojnici jedinica u rezervnom sastavu">{(army.formationSoldiers ?? 0).toLocaleString('sr-RS')}</td>
                 <td>{(army.armoredVehicleCount ?? 0).toLocaleString('sr-RS')}</td>
                 <td>{(army.artilleryCount ?? 0).toLocaleString('sr-RS')}</td>
                 <td>{(army.tankCount ?? 0).toLocaleString('sr-RS')}</td>

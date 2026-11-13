@@ -94,7 +94,8 @@ async function buildStateRecord(simulation, state) {
     armies,
     armyCategories: summarizeArmyCategories(armies),
     armyPoints: armies.reduce((sum, army) => sum + army.points, 0),
-    armySoldiers: armies.reduce((sum, army) => sum + army.soldiers, 0)
+    armySoldiers: armies.reduce((sum, army) => sum + army.soldiers, 0),
+    armyFormationSoldiers: armies.reduce((sum, army) => sum + army.formationSoldiers, 0)
   };
 }
 

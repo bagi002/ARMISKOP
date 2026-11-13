@@ -2167,3 +2167,6 @@ Detalji primenjenog rebalansa i UI provera: [battle_balance_v2.md](Docs/reports/
 
 ## Troskovi vojske po potezu (REQ-013, REQ-SW-486)
 Pregled vojske prikazuje sve troskove po potezu: pokazatelj "Troskovi / potez" (ukupno, sa podjelom plate · odrzavanje · rate) i karticu "Troskovi po potezu" sa platama vojnika, odrzavanjem naoruzanja i ratama ugovora koje dospjevaju do sledeceg poteza. Baner vojske bez sopstvenog budzeta prikazuje ukupne troskove umjesto samog odrzavanja. Brza izmjena broja ljudi jedinice nalazi se u traci formacije ispod zaglavlja izabrane jedinice na Rasporedu i Naoruzanju.
+
+## Aktivni i rezervni sastav u tabelama (REQ-018, REQ-SW-487)
+Tabela vojski, tabela drzava i panel vojski na stranici drzave prikazuju vojnike odvojeno: "Aktivni vojnici" i "Rez. sastav". Naoruzanje jedinica u rezervnom sastavu ulazi u poene vojske i drzave sa 60% (Rezerva i dalje sa 0%), jer rezervni sastav ne ide u bitke dok se ne aktivira. Poeni na stranici same vojske ostaju nominalni.

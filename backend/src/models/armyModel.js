@@ -29,6 +29,13 @@ function normalizePoints(value) {
   return Number.isFinite(points) ? points : 0;
 }
 
+// Vojnici aktivnog i rezervnog sastava (REQ-SW-487).
+function splitSoldiers(soldiers, formationSoldiers) {
+  const total = normalizeNonNegativeInteger(soldiers);
+  const formation = Math.min(total, normalizeNonNegativeInteger(formationSoldiers));
+  return { activeSoldiers: total - formation, formationSoldiers: formation };
+}
+
 function normalizeArmyRow(row) {
   const categoryCounts = normalizeArmyCategoryCounts(row);
 
@@ -41,6 +48,7 @@ function normalizeArmyRow(row) {
     points: normalizePoints(row.points),
     personnel: normalizeNonNegativeInteger(row.personnel),
     soldiers: normalizeNonNegativeInteger(row.soldiers),
+    ...splitSoldiers(row.soldiers, row.formation_soldiers),
     ...categoryCounts,
     totalWeaponCount: resolveTotalWeaponCount(categoryCounts),
     createdAt: row.created_at
@@ -135,4 +143,4 @@ function normalizeArmyDetails(armyRow, groupRows = []) {
   };
 }
 
-export { normalizeArmyDetails, normalizeArmyRow };
+export { normalizeArmyDetails, normalizeArmyRow, splitSoldiers };

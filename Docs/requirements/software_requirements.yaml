@@ -9160,3 +9160,20 @@
     (3) Brza izmjena ljudstva jedinice (REQ-SW-467) je u traci formacije ispod zaglavlja izabranog
     cvora na Rasporedu i Naoruzanju, i prikazuje se za svaku jedinicu van Rezerve i kada jedinica
     nema formaciju.
+
+- id: REQ-SW-487
+  name: Aktivni i rezervni sastav u tabelama vojnika i modifikator poena rezervnog sastava
+  status: In Review
+  refines: REQ-018
+  description: >
+    (1) Poeni vojske i drzave (zajednicki SQL izraz armyPointsSql: lista vojski, tabela drzava,
+    stranica drzave, statistika, UN metrike, procjena snage) racunaju naoruzanje jedinica u
+    rezervnom sastavu sa tezinom FORMATION_POINTS_WEIGHT = 0.6, jer rezervni sastav ne ide u bitke
+    dok se ne aktivira (2 poteza). Zona se odredjuje kao u resolveGroupZones: oznacena grupa sa
+    cijelim podstablom (i u fazi ulaska i aktivacije); Rezerva sa podstablom i dalje ima tezinu 0 i
+    ima prednost. Poeni na stranici same vojske ostaju nominalni.
+    (2) Vojnici (ljudi sa puskom) se dijele na aktivni sastav i rezervni sastav: vojska dobija
+    activeSoldiers i formationSoldiers (soldiers ostaje ukupno), drzava activeSoldierCount i
+    formationSoldierCount, stranica drzave armyFormationSoldiers. Tabela vojski, tabela drzava i
+    panel vojski na stranici drzave prikazuju kolone "Aktivni vojnici" i "Rez. sastav" (sortiraju
+    se), a panel ima i dvije plocice umjesto jedne "Vojnika".

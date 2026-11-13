@@ -1874,4 +1874,7 @@ ArmyDetailsPage --> CommandCenter485 : ?node=
 ' REQ-SW-486: troskovi vojske po potezu
 component "Army Turn Costs\n(army.turnCosts iz loadArmyObligation; pokazatelj Troskovi / potez,\nkartica Troskovi po potezu, baner bez budzeta; REQ-SW-486)" as ArmyTurnCosts486
 
+' REQ-SW-487: aktivni i rezervni sastav
+component "Army Zone SQL\n(podstabla Rezerve i rezervnog sastava; poeni rezervnog sastava 60%,\nvojnici aktivni / rezervni sastav u tabelama; REQ-SW-487)" as ArmyZoneSql487
+
 @enduml

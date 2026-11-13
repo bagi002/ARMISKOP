@@ -14,7 +14,7 @@ import { listSimulationStateBudgetTransferRows } from './simulationStateBudgetTr
 import { loadStateEconomySnapshots } from './simulationStateIncomeRepository.js';
 import { listSimulationPlayers } from './simulationPlayerRepository.js';
 import { budgetPotsColumn } from '../models/stateBudgetPotsModel.js';
-import { armySoldiersSql } from './simulationArmySoldiersSql.js';
+import { armyFormationSoldiersSql, armySoldiersSql } from './simulationArmySoldiersSql.js';
 
 const EMPTY_STATE_ECONOMY = { population: 0, turnIncome: 0, gdpPerCapita: null };
 
@@ -77,6 +77,7 @@ async function getSimulationById(simulationId) {
         COALESCE(aws.small_arms_count, 0) AS small_arms_count,
         COALESCE((SELECT SUM(g.personnel) FROM simulation_army_groups g WHERE g.army_id = sa.id), 0) AS personnel,
         ${armySoldiersSql('sa.id')} AS soldiers,
+        ${armyFormationSoldiersSql('sa.id')} AS formation_soldiers,
         COALESCE(aws.armored_vehicle_count, 0) AS armored_vehicle_count,
         COALESCE(aws.artillery_count, 0) AS artillery_count,
         COALESCE(aws.tank_count, 0) AS tank_count,

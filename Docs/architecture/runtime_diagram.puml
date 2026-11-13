@@ -2882,4 +2882,13 @@ group REQ-SW-486 troskovi vojske po potezu
   Frontend -> Frontend : ArmyNodeFormationStrip prikazuje ArmyUnitPersonnelEditor i bez formacije
 end
 
+' REQ-SW-487: aktivni i rezervni sastav, poeni rezervnog sastava 60%
+group REQ-SW-487 aktivni i rezervni sastav
+  Frontend -> Backend : GET simulacije / drzave
+  Backend -> Backend : armyPointsSql: Rezerva x0, rezervni sastav x0.6 (FORMATION_GROUP_IDS_SQL, rekurzivno podstablo)
+  Backend -> Backend : armySoldiersSql + armyFormationSoldiersSql -> splitSoldiers
+  Backend --> Frontend : activeSoldiers / formationSoldiers, activeSoldierCount / formationSoldierCount
+  Frontend -> Frontend : kolone "Aktivni vojnici" i "Rez. sastav" u tabelama
+end
+
 @enduml

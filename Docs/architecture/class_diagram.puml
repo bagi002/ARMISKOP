@@ -8556,4 +8556,24 @@ class SimulationArmyStructureRead486 <<repository>> {
 ArmyTurnCostsCard486 --> ArmyTurnCostsUi486
 note right of SimulationArmyStructureRead486 : turnCosts = loadArmyObligation(simulationId, stateId, armyId)
 
+' REQ-SW-487: aktivni i rezervni sastav
+class ArmyZoneSql487 <<shared>> {
+  +RESERVE_GROUP_IDS_SQL
+  +FORMATION_GROUP_IDS_SQL
+}
+class WeaponPoints487 <<shared>> {
+  +RESERVE_POINTS_WEIGHT = 0
+  +FORMATION_POINTS_WEIGHT = 0.6
+  +armyPointsSql(prefix)
+}
+class ArmySoldiersSql487 <<repository helper>> {
+  +armySoldiersSql(armyId)
+  +armyFormationSoldiersSql(armyId)
+}
+class ArmyModel487 <<model>> {
+  +splitSoldiers(soldiers, formationSoldiers)
+}
+WeaponPoints487 --> ArmyZoneSql487
+ArmySoldiersSql487 --> ArmyZoneSql487
+
 @enduml
