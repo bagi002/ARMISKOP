@@ -10,6 +10,7 @@ import {
   resolvePostLabel
 } from '../../../../shared/government/index.js';
 import { presentEngineer } from '../../models/simulationEngineerModel.js';
+import { loadGovernmentWorkStateIds } from '../../repositories/confederationMembershipRepository.js';
 import { listPremierMayTune, listStateMandateRows } from '../../repositories/government/mandateRepository.js';
 import { listStatePendingDecisions } from '../../repositories/government/pendingDecisionRepository.js';
 import { listSimulationEngineers } from '../../repositories/simulationEngineerRepository.js';
@@ -54,8 +55,9 @@ async function getStateGovernmentRecord(simulationIdValue, stateIdValue) {
   const state = await loadStateOrThrow(simulation.id, stateIdValue);
   const government = await loadStateGovernment(state.id);
   const context = await loadEngineerContext(simulation.id);
+  const workStateIds = await loadGovernmentWorkStateIds(simulation.id, state.id);
   const candidates = (await listSimulationEngineers(simulation.id))
-    .filter((engineer) => engineer.workStateId === state.id)
+    .filter((engineer) => workStateIds.has(engineer.workStateId))
     .map((engineer) => presentEngineer(engineer, context));
   const presented = new Map(candidates.map((engineer) => [engineer.id, engineer]));
   return {

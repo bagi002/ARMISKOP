@@ -81,11 +81,15 @@ function attachFactoryEngineers(factories, engineerRows) {
   });
 }
 
-// context: { turnNumber, factoryById: Map, stateById: Map(id -> { name, color }), postByEngineerId?: Map(id -> post) }.
+// context: { turnNumber, factoryById: Map, stateById: Map(id -> { name, color }), postByEngineerId?: Map(id -> post),
+//   confederationOf?: Map(memberStateId -> confederationId) }.
 function presentEngineer(engineer, context) {
   const factory = engineer.factoryId === null ? null : context.factoryById.get(engineer.factoryId) ?? null;
   const state = (id) => context.stateById.get(id) ?? { name: 'Nepoznata drzava', color: null };
   const governmentPost = context.postByEngineerId?.get(engineer.id) ?? null;
+  const scopeOf = (id) => context.confederationOf?.get(id) ?? id;
+  const confederationId = context.confederationOf?.get(engineer.workStateId) ?? null;
+  const governmentStateId = governmentPost ? context.governmentStateByEngineerId?.get(engineer.id) ?? engineer.workStateId : null;
   return {
     ...engineer,
     ...presentEngineerPerk(engineer),
@@ -93,12 +97,17 @@ function presentEngineer(engineer, context) {
     status: governmentPost ? 'government' : factory ? 'employed' : 'unemployed',
     governmentPost,
     governmentPostLabel: governmentPost ? resolvePostLabel(governmentPost) : null,
-    isEmigrant: engineer.workStateId !== engineer.homeStateId,
+    governmentStateId,
+    governmentStateName: governmentStateId === null ? null : state(governmentStateId).name,
+    isEmigrant: scopeOf(engineer.workStateId) !== scopeOf(engineer.homeStateId),
     nationalityName: state(engineer.nationalityStateId).name,
     nationalityColor: state(engineer.nationalityStateId).color,
     homeStateName: state(engineer.homeStateId).name,
     workStateName: state(engineer.workStateId).name,
     workStateColor: state(engineer.workStateId).color,
+    confederationId,
+    confederationName: confederationId === null ? null : state(confederationId).name,
+    confederationColor: confederationId === null ? null : state(confederationId).color,
     factoryName: factory?.name ?? null,
     factoryLevel: factory?.level ?? null,
     cityId: factory?.cityId ?? null,

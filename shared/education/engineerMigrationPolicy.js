@@ -4,6 +4,7 @@ import {
   createJobBoard,
   currentAttraction,
   findBestFactory,
+  ownScope,
   removeFromBoard
 } from './engineerJobBoard.js';
 import { isKnowledgeDrainRisk, resolveKnowledgePull } from './knowledgeIndexPolicy.js';
@@ -30,16 +31,17 @@ function isBrainDrainRisk(gdpPerCapita, worldGdpPerCapita) {
 
 // Drzava sa vecim BDP-om po stanovniku ili vecim indeksom znanja; ponuda se mnozi indeksom znanja cilja
 // (0,75-1,5) i mora biti bar 2 x privlacnost posla kod kuce (REQ-SW-261).
-function findMigrationTarget(board, engineer, home, states, worldKnowledge) {
+// Drzave iste konfederacije (scopeOf, REQ-SW-512) nisu cilj seljenja: to je isto trziste rada.
+function findMigrationTarget(board, engineer, home, states, worldKnowledge, scopeOf) {
   const homeAttraction = currentAttraction(board, engineer);
   const homeKnowledge = home.knowledgeIndex ?? 0;
   let best = null;
   states.forEach((state) => {
-    if (state.id === home.id) return;
+    if (state.id === home.id || scopeOf(state.id) === scopeOf(home.id)) return;
     const richer = state.gdpPerCapita !== null && home.gdpPerCapita !== null && state.gdpPerCapita > home.gdpPerCapita;
     const smarter = (state.knowledgeIndex ?? 0) > homeKnowledge;
     if (!richer && !smarter) return;
-    const offer = findBestFactory(board, engineer, state.id);
+    const offer = findBestFactory(board, engineer, scopeOf(state.id));
     if (!offer || offer.score <= 0) return;
     const score = offer.score * resolveKnowledgePull(state.knowledgeIndex ?? 0, worldKnowledge);
     if (score < MIGRATION_MIN_ATTRACTION_RATIO * homeAttraction) return;
@@ -60,16 +62,16 @@ function isHomeAtRisk(home, worldGdpPerCapita, worldKnowledge) {
 // emigrationFactors (opciono): Map(stateId -> mnozilac sanse odlaska), npr. Cuvar kadrova u vladi (REQ-SW-308).
 // Vraca [{ engineerId, fromStateId, toStateId, fromFactoryId, toFactoryId }].
 function planEngineerMigration({
-  engineers, factories, states, worldGdpPerCapita, worldKnowledge = null, turnNumber, random, emigrationFactors = null
+  engineers, factories, states, worldGdpPerCapita, worldKnowledge = null, turnNumber, random, emigrationFactors = null, scopeOf = ownScope
 }) {
-  const board = createJobBoard(factories, engineers);
+  const board = createJobBoard(factories, engineers, scopeOf);
   const stateById = new Map(states.map((state) => [state.id, state]));
   const moves = [];
   [...engineers].sort(compareEngineerPriority).forEach((original) => {
     const home = stateById.get(original.workStateId);
     if (!home || !isHomeAtRisk(home, worldGdpPerCapita, worldKnowledge)) return;
     if (turnNumber - original.arrivedStateTurn < MIGRATION_MIN_TURNS_IN_STATE) return;
-    const target = findMigrationTarget(board, original, home, states, worldKnowledge);
+    const target = findMigrationTarget(board, original, home, states, worldKnowledge, scopeOf);
     if (!target) return;
     const baseChance = original.factoryId === null ? MIGRATION_CHANCE_UNEMPLOYED : MIGRATION_CHANCE_EMPLOYED;
     const chance = baseChance * (emigrationFactors?.get(home.id) ?? 1);
@@ -79,7 +81,7 @@ function planEngineerMigration({
     moves.push({
       engineerId: original.id,
       fromStateId: home.id,
-      toStateId: target.state.id,
+      toStateId: target.factory.stateId,
       fromFactoryId: original.factoryId,
       toFactoryId: target.factory.id
     });

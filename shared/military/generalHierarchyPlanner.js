@@ -1,0 +1,119 @@
+import { resolveLevelNoun } from '../weapons/unitNamingPolicy.js';
+import { buildArmyTree, canJoin, descendantsOf, isManeuver, nodeDistance } from './generalHierarchyTree.js';
+
+// Rast hijerarhije vojske (REQ-SW-517). U svakom vidu general, nivo po nivo: rasformira formacije sa
+// najvise jednom podjedinicom, slobodne cvorove pripaja najblizoj nepopunjenoj formaciji viseg nivoa i od
+// ostatka (po 3, po blizini) formira nove. Visi nivo nastaje tek kada vid ima dovoljno jedinica; radijus
+// divizije je dvostruki, a armije cetvorostruki radijus brigade.
+const GROUP_SIZE = 3;
+const MAX_CHILDREN = 4;
+const MAX_ACTIONS = 6;
+const MAX_LEVEL = 3;
+const DEFAULT_BRIGADE_KM = 150;
+
+// Brigada: manevarske jedinice i najvise jedna jedinica podrske; bez manevarskih (i u RV i PVO) samo jedan tip.
+function fitsBrigade(types, branchKind) {
+  if (types.length > MAX_CHILDREN) return false;
+  if (branchKind === 'air' || types.every((type) => !isManeuver(type))) return new Set(types).size === 1;
+  return types.filter((type) => !isManeuver(type)).length <= 1;
+}
+
+function levelNoun(level, members) {
+  return resolveLevelNoun(level, members[0]?.units[0]?.unitType ?? null);
+}
+
+function planDissolves(tree, touched) {
+  const holdings = tree.branches.flatMap(descendantsOf)
+    .filter((node) => node.type === 'holding' && node.children.length <= 1 && !node.formationStatus)
+    .filter((node) => node.children.every((child) => child.movable));
+  holdings.forEach((node) => descendantsOf(node).concat(node).forEach((entry) => touched.add(entry.id)));
+  return holdings.sort((left, right) => left.level - right.level).map((node) => ({
+    kind: 'dissolve', groupId: node.id,
+    reason: `Rasformiranje: ${node.name} (${node.children.length ? 'ostala je jedna podjedinica' : 'nema podjedinica'})`
+  }));
+}
+
+function nearest(ctx, origin, candidates, level) {
+  return candidates.map((node) => ({ node, km: nodeDistance(ctx.world, origin, node) }))
+    .filter((entry) => entry.km <= ctx.radiusKm[level]).sort((left, right) => left.km - right.km).map((entry) => entry.node);
+}
+
+function planAttaches(ctx, branch, level, loose) {
+  const parents = descendantsOf(branch).filter((node) => node.type === 'holding' && node.level === level + 1
+    && !ctx.touched.has(node.id) && node.children.every((child) => child.level === level));
+  loose.forEach((node) => {
+    if (ctx.actions.length >= MAX_ACTIONS) return;
+    const open = parents.filter((parent) => parent.children.length < MAX_CHILDREN && canJoin(node, parent)
+      && (level > 0 || fitsBrigade([...parent.children, node].map((child) => child.unitType), branch.branchKind)));
+    const [target] = nearest(ctx, node, open, level);
+    if (!target) return;
+    target.children.push(node);
+    target.cells.push(...node.cells);
+    ctx.touched.add(node.id);
+    ctx.actions.push({ kind: 'attach', groupId: node.id, parentGroupId: target.id, reason: `Pripajanje: ${node.name} u ${target.name}` });
+  });
+}
+
+function emitGroup(ctx, branch, level, members) {
+  members.forEach((node) => ctx.touched.add(node.id));
+  ctx.actions.push({
+    kind: 'group', parentGroupId: branch.id, memberIds: members.map((node) => node.id), level: level + 1,
+    reason: `Nova ${levelNoun(level + 1, members)}: ${members.map((node) => node.name).join(', ')}`
+  });
+}
+
+function formTriples(ctx, branch, level, pool, sameKind) {
+  const left = [...pool];
+  while (left.length >= GROUP_SIZE && ctx.actions.length < MAX_ACTIONS) {
+    const seed = left.shift();
+    const near = nearest(ctx, seed, left.filter((node) => sameKind(node, seed)), level).slice(0, GROUP_SIZE - 1);
+    if (near.length < GROUP_SIZE - 1) continue;
+    near.forEach((node) => left.splice(left.indexOf(node), 1));
+    emitGroup(ctx, branch, level, [seed, ...near]);
+  }
+}
+
+// Mjesovita brigada: 2-3 manevarske jedinice i najbliza jedinica podrske; ostatak podrske u brigade istog tipa.
+function formBrigades(ctx, branch, pool) {
+  const sameType = (left, right) => left.unitType === right.unitType;
+  if (branch.branchKind === 'air') return formTriples(ctx, branch, 0, pool, sameType);
+  const maneuver = pool.filter((node) => isManeuver(node.unitType));
+  const support = pool.filter((node) => !isManeuver(node.unitType));
+  while (maneuver.length >= 2 && ctx.actions.length < MAX_ACTIONS) {
+    const seed = maneuver.shift();
+    const near = nearest(ctx, seed, maneuver, 0).slice(0, GROUP_SIZE - 1);
+    const [backup] = nearest(ctx, seed, support, 0);
+    const members = [seed, ...near, ...(backup ? [backup] : [])];
+    if (!near.length || members.length < GROUP_SIZE) continue;
+    near.forEach((node) => maneuver.splice(maneuver.indexOf(node), 1));
+    if (backup) support.splice(support.indexOf(backup), 1);
+    emitGroup(ctx, branch, 0, members);
+  }
+  formTriples(ctx, branch, 0, support, sameType);
+}
+
+function planBranch(ctx, branch, minUnits) {
+  const unitCount = descendantsOf(branch).filter((node) => node.type === 'unit').length;
+  for (let level = 0; level < MAX_LEVEL; level += 1) {
+    const loose = () => branch.children.filter((node) => node.level === level && node.movable
+      && !ctx.touched.has(node.id) && node.zoneClass !== 'empty');
+    planAttaches(ctx, branch, level, loose());
+    if (unitCount < minUnits[level]) break;
+    if (level === 0) formBrigades(ctx, branch, loose());
+    else formTriples(ctx, branch, level, loose(), () => true);
+  }
+}
+
+// excluded: jedinice koje ovaj potez vec spajaju ili razbijaju.
+function planHierarchy(army, world, params = {}, excluded = new Set()) {
+  const tree = buildArmyTree(army, world);
+  const touched = new Set(excluded);
+  const dissolves = planDissolves(tree, touched);
+  const brigadeKm = params.brigadeKm ?? DEFAULT_BRIGADE_KM;
+  const ctx = { world, touched, actions: [], radiusKm: [brigadeKm, brigadeKm * 2, brigadeKm * 4] };
+  const minUnits = [GROUP_SIZE, params.divisionMinUnits ?? 12, params.armyMinUnits ?? 36];
+  tree.branches.forEach((branch) => planBranch(ctx, branch, minUnits));
+  return [...dissolves, ...ctx.actions];
+}
+
+export { GROUP_SIZE, MAX_CHILDREN, fitsBrigade, planHierarchy };

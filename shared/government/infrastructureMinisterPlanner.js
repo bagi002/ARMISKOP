@@ -1,6 +1,8 @@
 import { INFRASTRUCTURE_DECAY_RATE } from '../economy/infrastructurePolicy.js';
 import { INFRASTRUCTURE_DIRECTIVE_POLICY } from './infrastructureDirectivePolicy.js';
-import { isCityEligible, labelPlanEntries, priorityFirst, resolveMinisterBudget } from './ministryDirectiveCore.js';
+import {
+  SURPLUS_GOAL, isCityEligible, labelPlanEntries, priorityFirst, resolveMinisterBudget, runSurplusStage
+} from './ministryDirectiveCore.js';
 
 // Planer ministra infrastrukture (REQ-SW-313). cities: [{ id, name, population, infrastructure, isOccupied,
 // ownSharePercent, costFactor }]. Cena poena kao rucno ulaganje: 0.1 * max(P, 1000) * (1 + L/100) * popust vlade.
@@ -94,6 +96,8 @@ function runBirths(plan, goal) {
 }
 
 const GOAL_RUNNERS = Object.freeze({ keep_level: runKeepLevel, raise_low: runRaiseLow, births: runBirths });
+// Ulaganje viska (REQ-SW-506): infrastruktura po najvise rodjenih po evru, preko praga cilja "Rodjeni".
+const SURPLUS_INFRASTRUCTURE_LEVEL = 200;
 
 function planInfrastructureMinister({ cities = [], pot = 0, directive }) {
   const available = resolveMinisterBudget(directive, pot);
@@ -101,6 +105,7 @@ function planInfrastructureMinister({ cities = [], pot = 0, directive }) {
   directive.goals.filter((goal) => goal.enabled && GOAL_RUNNERS[goal.key]).forEach((goal) => {
     if (plan.remaining > 0) GOAL_RUNNERS[goal.key](plan, goal, directive);
   });
+  runSurplusStage(plan, pot, directive, (stage) => runBirths(stage, { key: SURPLUS_GOAL, threshold: SURPLUS_INFRASTRUCTURE_LEVEL }));
   return {
     pot,
     available,

@@ -1,0 +1,58 @@
+import { useMemo, useState } from 'react';
+import { METRIC_GROUPS, metricsOfGroup } from '../../utils/statisticsExtraMetrics';
+import { STATE_METRICS } from '../../utils/statisticsUi';
+import { buildLeaders, buildOverviewRows, sortOverviewRows } from '../../utils/statisticsOverviewUi';
+import StatisticsSegmented from '../StatisticsSegmented';
+import StatisticsLeaderCards from './StatisticsLeaderCards';
+import StatisticsOverviewTable from './StatisticsOverviewTable';
+
+// Kartica "Pregled" (REQ-SW-500, REQ-SW-510): lideri po pokazateljima i rang lista drzava, po grupi pokazatelja.
+function StatisticsOverviewPanel({ states, onOpenState }) {
+  const [sort, setSort] = useState({ key: 'armyPoints', direction: 'desc' });
+  const [groupKey, setGroupKey] = useState('all');
+  const [withConfederations, setWithConfederations] = useState(true);
+  const hasConfederations = states.some((state) => state.isConfederation);
+  const metrics = metricsOfGroup(STATE_METRICS, groupKey);
+  const rows = useMemo(
+    () => buildOverviewRows(states, STATE_METRICS, { includeConfederations: withConfederations }),
+    [states, withConfederations]
+  );
+  const leaders = useMemo(() => buildLeaders(rows, metrics), [rows, metrics]);
+  const onSort = (key) => setSort((current) => ({
+    key, direction: current.key === key ? (current.direction === 'desc' ? 'asc' : 'desc') : (key === 'name' ? 'asc' : 'desc')
+  }));
+
+  return (
+    <>
+      <section className="panel-card economy-card stats-card">
+        <header className="stats-workspace-head">
+          <h2>Ko vodi</h2>
+          <StatisticsSegmented options={METRIC_GROUPS} activeKey={groupKey} onChange={setGroupKey} label="Grupa pokazatelja" />
+          <p className="muted-text stats-metric-note">Lider po svakom pokazatelju na kraju poslednjeg poteza i drzava sa najvecim rastom od prethodnog poteza. Klik na drzavu otvara njen grafikon.</p>
+        </header>
+        <StatisticsLeaderCards leaders={leaders} onOpenState={onOpenState} />
+      </section>
+      <section className="panel-card economy-card stats-card">
+        <header className="stats-workspace-head is-row">
+          <h2>Rang lista drzava</h2>
+          {hasConfederations ? (
+            <label className="stats-toggle">
+              <input type="checkbox" checked={withConfederations} onChange={(event) => setWithConfederations(event.target.checked)} />
+              Prikazi konfederacije (zbir clanica; vojsku drzi konfederacija)
+            </label>
+          ) : null}
+        </header>
+        <p className="muted-text stats-metric-note">Ispod vrijednosti je mjesto na rang listi i promjena od prethodnog poteza. Klik na zaglavlje sortira, klik na red otvara drzavu.</p>
+        <StatisticsOverviewTable
+          rows={sortOverviewRows(rows, sort.key, sort.direction)}
+          metrics={metrics}
+          sort={sort}
+          onSort={onSort}
+          onOpenState={onOpenState}
+        />
+      </section>
+    </>
+  );
+}
+
+export default StatisticsOverviewPanel;

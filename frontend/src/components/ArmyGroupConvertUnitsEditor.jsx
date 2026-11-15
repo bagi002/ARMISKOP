@@ -78,8 +78,9 @@ function ArmyGroupConvertUnitsEditor({
       </div>
 
       {hasPersonnel ? (
-        <p className={personnelSum === sourcePersonnel ? 'form-message success' : 'form-message error'}>
-          Rasporedjeno ljudi: {formatRoundedNumber(personnelSum)} / {formatRoundedNumber(sourcePersonnel)}
+        <p className={personnelSum >= sourcePersonnel ? 'form-message success' : 'form-message error'}>
+          Rasporedjeno ljudi: {formatRoundedNumber(personnelSum)} / najmanje {formatRoundedNumber(sourcePersonnel)}
+          {personnelSum > sourcePersonnel ? ` (+${formatRoundedNumber(personnelSum - sourcePersonnel)} novih regruta)` : ''}
         </p>
       ) : null}
 

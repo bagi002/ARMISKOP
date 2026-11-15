@@ -1,8 +1,9 @@
 import { MAX_FACTORY_XP_PER_ACTION } from '../economy/factoryPolicy.js';
 import { findIndustryGoal } from './industryDirectivePolicy.js';
-import { isCityEligible, labelPlanEntries, resolveMinisterBudget } from './ministryDirectiveCore.js';
+import { isCityEligible, labelPlanEntries, resolveMinisterBudget, runSurplusStage } from './ministryDirectiveCore.js';
 import { runEngineerFactories, runFinishLevel, runKeepLevel } from './industryPlannerLevelGoals.js';
 import { runBestReturn, runEmployment, runNewFactory } from './industryPlannerGrowthGoals.js';
+import { runIndustrySurplus } from './industryPlannerSurplus.js';
 import { applyXp, investmentCost } from './industryPlannerMath.js';
 
 // Planer ministra industrije (REQ-SW-312): od gradova drzave, kase Industrija i mandata pravi listu ulaganja.
@@ -32,13 +33,15 @@ function createPlan(cities, directive, available) {
     canInvest(factory, xp) {
       const cost = investmentCost(factory, xp);
       if (xp <= 0 || xp > MAX_FACTORY_XP_PER_ACTION || cost > plan.remaining + 1e-6) return false;
-      return directive.maxPerFactory <= 0 || factory.spent + cost <= directive.maxPerFactory + 1e-6;
+      // Jedan pun nivo u potezu prolazi i kada je skuplji od ogranicenja (REQ-SW-506), da kasa ne ostane zarobljena.
+      return directive.maxPerFactory <= 0 || !factory.raised || factory.spent + cost <= directive.maxPerFactory + 1e-6;
     },
     invest(city, factory, xp, goal, reason, extra = {}) {
       if (!plan.canInvest(factory, xp)) return false;
       const cost = investmentCost(factory, xp);
       const levelBefore = factory.level;
       applyXp(factory, xp);
+      factory.raised = factory.raised || factory.level > levelBefore;
       factory.spent += cost;
       plan.remaining -= cost;
       plan.actions.push({
@@ -68,6 +71,7 @@ function planIndustryMinister({ cities = [], pot = 0, directive }) {
     if (plan.remaining <= 0) return;
     GOAL_RUNNERS[goal.key](plan, goal);
   });
+  runSurplusStage(plan, pot, directive, runIndustrySurplus);
   const spent = available - plan.remaining;
   return {
     pot,

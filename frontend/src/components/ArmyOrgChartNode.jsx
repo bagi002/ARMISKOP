@@ -29,7 +29,7 @@ function resolveNodeClassName({ isDragged, isHolding, isMatched, isSelected, dro
   return classNames.join(' ');
 }
 
-function ArmyOrgChartNode({ group, commandCenter, incomingByNode, dragAndDrop, onOpenNode }) {
+function ArmyOrgChartNode({ group, commandCenter, incomingByNode, dragAndDrop, onOpenNode, onNodeMenu }) {
   const { expandedGroupIds, index, matchedGroupIds, selectNode, selectedNodeId, toggleGroup } = commandCenter;
 
   const groupId = Number(group.id);
@@ -53,9 +53,13 @@ function ArmyOrgChartNode({ group, commandCenter, incomingByNode, dragAndDrop, o
           type="button"
           className="armyv3-node-select"
           aria-pressed={isSelected}
-          title="Klik bira cvor, dvoklik otvara naoruzanje, prevlacenje premesta"
+          title="Klik bira cvor, desni klik otvara upravljanje cvorom, dvoklik otvara naoruzanje, prevlacenje premesta"
           onClick={() => selectNode(groupId)}
           onDoubleClick={onOpenNode ? () => onOpenNode(groupId) : undefined}
+          onContextMenu={onNodeMenu ? (event) => {
+            event.preventDefault();
+            onNodeMenu(groupId);
+          } : undefined}
           {...dragAndDrop.getDragSourceProps(groupId)}
         >
           <span className="armyv3-node-title">
@@ -119,6 +123,7 @@ function ArmyOrgChartNode({ group, commandCenter, incomingByNode, dragAndDrop, o
               incomingByNode={incomingByNode}
               dragAndDrop={dragAndDrop}
               onOpenNode={onOpenNode}
+              onNodeMenu={onNodeMenu}
             />
           ))}
         </ul>

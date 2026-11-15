@@ -74,14 +74,15 @@ function planCancelLate(army, params) {
   }));
 }
 
-// Tender (REQ-SW-448) kada market nema ponudu ili ne moze isporuciti cijeli manjak; jedan otvoren tender po kategoriji.
+// Tender (REQ-SW-448, REQ-SW-504) samo kada market nema nijednu ponudu kategorije; jedan otvoren tender po
+// kategoriji. General odmah bira ponudu tendera pri izvrsenju.
 function planTender(army, params, category, rest, budget) {
   if (!params.useTenders || rest < params.tenderMinQuantity || budget <= 0) return null;
   if ((army.openTenderCategories ?? []).includes(category)) return null;
   const quantity = Math.min(rest, params.maxQuantityPerOrder, MAX_TENDER_QUANTITY);
   return {
     kind: 'tender', category, quantity, deadlineInTurns: params.tenderDeadlineTurns, name: `Tender ${category}`,
-    reason: `Tender ${category} x${quantity} (market ne pokriva manjak ${rest}), rok ${params.tenderDeadlineTurns} poteza`
+    reason: `Tender ${category} x${quantity} (na marketu nema ponude za manjak ${rest}), rok ${params.tenderDeadlineTurns} poteza`
   };
 }
 
@@ -93,28 +94,68 @@ function resolveBuyOrder(army) {
   return [...new Set([...first, ...WEAPON_CATEGORY_ORDER])];
 }
 
+// Manjak kategorije se pokriva redom ponuda (najbolja, pa alternative, REQ-SW-515): jedna ponuda cesto daje samo
+// nekoliko komada po ugovoru. Svaka radnja nosi svoju ponudu i neiskoristene alternative za slucaj odbijanja.
+function planCategoryBuys(category, offer, gap, params, budget) {
+  const candidates = [offer, ...(offer.alternatives ?? [])];
+  const buys = [];
+  let rest = gap;
+  let left = budget;
+  for (const candidate of candidates) {
+    const quantity = Math.min(rest, candidate.maxQuantity ?? rest, params.maxQuantityPerOrder, Math.floor(left / candidate.price));
+    if (quantity <= 0) continue;
+    rest -= quantity;
+    left -= quantity * candidate.price;
+    buys.push({
+      kind: 'buy', category, productId: candidate.productId, quantity, estimate: quantity * candidate.price, name: candidate.name,
+      offer: candidate, reason: `${candidate.name} x${quantity} za manjak ${gap} (${category})`
+    });
+    if (rest <= 0) break;
+  }
+  const used = new Set(buys.map((buy) => buy.productId));
+  const spare = candidates.filter((candidate) => !used.has(candidate.productId)).map(({ alternatives: _alternatives, ...entry }) => entry);
+  buys.forEach((buy) => { buy.offer = { ...buy.offer, alternatives: spare }; });
+  return { buys, spent: budget - left };
+}
+
+// Tender za rod bez ponude (army.forceTenders, REQ-SW-515): naoruzanje jedne jedinice, bez praga kolicine.
+function planForceTender(params, entry, budget) {
+  if (!params.useTenders || budget <= 0) return null;
+  return {
+    kind: 'tender', category: entry.category, quantity: entry.quantity, deadlineInTurns: params.tenderDeadlineTurns, name: `Tender ${entry.category}`,
+    reason: `Tender ${entry.category} x${entry.quantity}: na marketu nema ponude, a vojsci treba rod ${entry.unitType}`
+  };
+}
+
 function planBuy(army, params) {
   let budget = Math.max(0, army.spendable) * params.budgetSharePercent / 100;
   const gaps = resolveFormationGaps(army);
   const actions = planCancelLate(army, params);
   const skipped = [];
+  const tendered = new Set();
   for (const category of resolveBuyOrder(army)) {
     if (gaps[category] <= 0) continue;
     const offer = army.offers[category];
-    const quantity = offer ? Math.min(gaps[category], offer.maxQuantity, params.maxQuantityPerOrder, Math.floor(budget / offer.price)) : 0;
-    if (quantity > 0) {
-      budget -= quantity * offer.price;
-      actions.push({
-        kind: 'buy', category, productId: offer.productId, quantity, estimate: quantity * offer.price, name: offer.name,
-        reason: `${offer.name} x${quantity} za manjak ${gaps[category]} (${category})`
-      });
+    if (offer) {
+      const { buys, spent } = planCategoryBuys(category, offer, gaps[category], params, budget);
+      budget -= spent;
+      actions.push(...buys);
+      if (!buys.length) skipped.push(`${offer.name}: nema budzeta (manjak ${gaps[category]})`);
+      continue;
     }
-    const supply = offer ? Math.min(gaps[category], offer.maxQuantity, params.maxQuantityPerOrder) : 0;
-    const tender = planTender(army, params, category, gaps[category] - supply, budget);
-    if (tender) actions.push(tender);
-    else if (!offer) skipped.push(`${category}: nema ponude na marketu`);
-    else if (quantity <= 0) skipped.push(`${offer.name}: nema budzeta (manjak ${gaps[category]})`);
+    const tender = planTender(army, params, category, gaps[category], budget);
+    if (tender) {
+      actions.push(tender);
+      tendered.add(category);
+    } else {
+      const open = (army.openTenderCategories ?? []).includes(category);
+      skipped.push(`${category}: nema ponude na marketu${open ? ', tender je vec otvoren' : ''}`);
+    }
   }
+  (army.forceTenders ?? []).filter((entry) => !tendered.has(entry.category)).forEach((entry) => {
+    const tender = planForceTender(params, entry, budget);
+    if (tender) actions.push(tender);
+  });
   return { actions, skipped };
 }
 

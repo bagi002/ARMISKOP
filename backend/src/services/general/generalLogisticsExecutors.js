@@ -5,6 +5,7 @@ import { retireSimulationArmyWeaponStack } from '../../repositories/simulationAr
 import { modernizeSimulationArmyWeaponStack } from '../../repositories/simulationArmyStructureWeaponModernizationRepository.js';
 import { withTransaction } from '../../repositories/simulationWarWriteHelpers.js';
 import { cancelContractRemainder } from '../companies/contractService.js';
+import { awardBestBid } from '../companies/tenderDeadlineService.js';
 import { createTender } from '../companies/tenderService.js';
 import { buyBestAvailable } from './generalMarketService.js';
 import { attempt } from './generalReport.js';
@@ -20,7 +21,10 @@ async function executeRetire({ simulationId, armyId, plan, report }) {
 async function executeRefill({ simulationId, armyId, plan, report }) {
   for (const action of plan.actions) {
     const moved = await attempt(report, action.reason, () => withTransaction(() => refillGroupFromReserve(simulationId, armyId, action.groupId)));
-    if (moved !== null && report.actions.length) report.actions[report.actions.length - 1].text += ` (premjesteno ${moved} komada)`;
+    if (moved === null || !report.actions.length) continue;
+    // Bez premjestenog komada (jedinica nema mjesta, Rezervu su uzele prethodne) radnja se ne prijavljuje.
+    if (moved === 0 || moved === true) report.actions.pop();
+    else report.actions[report.actions.length - 1].text += ` (premjesteno ${moved} komada)`;
   }
 }
 
@@ -62,9 +66,18 @@ async function executeProcurementAction({ simulationId, armyId, stateId, action,
     await attempt(report, action.reason, () => cancelContractRemainder(simulationId, action.contractId));
     return;
   }
-  await attempt(report, action.reason, () => createTender(simulationId, {
+  const tender = await attempt(report, action.reason, () => createTender(simulationId, {
     stateId, armyId, category: action.category, quantity: action.quantity, deadlineInTurns: action.deadlineInTurns
   }));
+  if (!tender || tender === true) return;
+  // General odmah bira ponudu (REQ-SW-504); bez vazece ponude tender ostaje otvoren do roka (REQ-SW-289).
+  const bid = await awardBestBid(simulationId, tender, { autoAwarded: false, preferProducts: true });
+  if (!bid) {
+    report.skipped.push({ text: `Tender ${action.category}: nijedna ponuda nije prihvatljiva, tender ceka rok` });
+    return;
+  }
+  const what = bid.kind === 'development' ? `razvoj novog modela (${bid.companyName ?? 'kompanija'})` : `${bid.productName ?? 'proizvod'} (${bid.companyName ?? 'kompanija'})`;
+  report.actions.push({ text: `Tender ${action.category}: izabrana ponuda ${what} x${bid.quantity}, ugovor ${Math.round(bid.totalValue)}` });
 }
 
 async function executeBuy({ simulationId, armyId, stateId, context, plan, params, report }) {
@@ -79,7 +92,7 @@ async function executeBuy({ simulationId, armyId, stateId, context, plan, params
       continue;
     }
     try {
-      const offer = context.army.offers?.[action.category] ?? { productId: action.productId, name: action.name };
+      const offer = action.offer ?? context.army.offers?.[action.category] ?? { productId: action.productId, name: action.name };
       const result = await buyBestAvailable(simulationId, {
         offer, quantity: action.quantity, stateId, armyId, reserveGroupId: context.army.reserveGroupId, budget
       });

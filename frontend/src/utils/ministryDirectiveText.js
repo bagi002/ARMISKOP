@@ -19,7 +19,11 @@ const GOAL_RULES = Object.freeze({
     keep_level: { on: () => 'Cuva univerzitete od pada nivoa', off: 'Ne spasava univerzitete od pada nivoa' },
     finish_level: { on: (t) => `Dovrsava univerzitete kojima fali do ${t}% nivoa`, off: 'Ne dovrsava zapocete nivoe' },
     more_graduates: { on: (t) => `Dize nivoe za vise diplomaca (najvise do nivoa ${t})`, off: 'Ne dize nivoe radi diplomaca' },
-    new_university: { on: (t) => `Gradi univerzitet u najvecem gradu bez njega (od ${formatPopulation(t)} st.)`, off: 'Ne gradi nove univerzitete' }
+    new_university: { on: (t) => `Gradi univerzitet u najvecem gradu bez njega (od ${formatPopulation(t)} st.)`, off: 'Ne gradi nove univerzitete' },
+    labor_shortage: {
+      on: (t) => `Kada nezaposlenost padne do ${t}%, dize univerzitete do nivoa 30 i gradi ih i u manjim gradovima`,
+      off: 'Ne ulaze dodatno u univerzitete kada nestane nezaposlenih'
+    }
   }
 });
 
@@ -43,7 +47,8 @@ const PLAN_TEXT = Object.freeze({
     keep_level: (g) => `Cuva nivo ${g.count} univerziteta`,
     finish_level: (g) => `Dovrsava ${g.count} nivoa univerziteta`,
     more_graduates: (g) => `Dize ${g.count} nivoa univerziteta${graduatesText(g.graduates)}`,
-    new_university: () => 'Gradi novi univerzitet'
+    new_university: () => 'Gradi novi univerzitet',
+    labor_shortage: (g) => `Manjak radnika: ${g.count} ulaganja u univerzitete${graduatesText(g.graduates)}`
   }
 });
 

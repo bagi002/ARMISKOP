@@ -1,6 +1,8 @@
-// Glas AI ministra spoljnih poslova o rezoluciji UN (REQ-SW-466): sadrzaj rezolucije (koga pogadja), pa odnos sa
-// predlagacem. Neutralna drzava glasa po interesu umjesto da bude uzdrzana.
+// Glas AI ministra spoljnih poslova o rezoluciji UN (REQ-SW-466, REQ-SW-519): prvo sadrzaj (koga mjera pogadja,
+// protiv koje strane u ratu ide UN vojska ili obaveza ulaska u rat, kome ide pomoc i da li je placa UN trezor),
+// pa odnos sa predlagacem. Neutralna drzava glasa po interesu umjesto da bude uzdrzana.
 const AID_MEASURE = 'economic_aid';
+const WAR_SIDE_MEASURE = 'war_entry';
 
 function burdenTargets(resolution) {
   const fromMeasures = (resolution.measures ?? []).filter((measure) => measure.measureType !== AID_MEASURE)
@@ -10,34 +12,101 @@ function burdenTargets(resolution) {
   return new Set([...fromMeasures, ...fromRules, ...(resolution.targetStateIds ?? []).map(Number)]);
 }
 
-// world: { stateId, ownStates: Set, allies: Set, enemies: Set }.
-function summarizeResolution(resolution, world) {
+// Drzave na strani protiv koje ide mandat UN vojske ili obaveza ulaska u rat. wars: [{ warId, sides: { A, B } }].
+function opposedStates(resolution, wars) {
+  const picks = (resolution.measures ?? []).filter((measure) => measure.measureType === WAR_SIDE_MEASURE && measure.warSide)
+    .map((measure) => ({ warId: measure.warId, side: measure.warSide }));
+  if (resolution.warMandate?.side) picks.push({ warId: resolution.warMandate.warId, side: resolution.warMandate.side });
+  return new Set(picks.flatMap(({ warId, side }) => {
+    const war = wars.find((entry) => Number(entry.warId) === Number(warId));
+    return war ? war.sides[side === 'A' ? 'B' : 'A'] ?? [] : [];
+  }).map(Number));
+}
+
+function aidOf(resolution) {
+  const measures = (resolution.measures ?? []).filter((measure) => measure.measureType === AID_MEASURE);
+  return {
+    recipients: [...new Set(measures.flatMap((measure) => (measure.states ?? []).map((entry) => Number(entry.stateId))))],
+    total: measures.reduce((sum, measure) => sum + Number(measure.amountPerState ?? 0) * (measure.states ?? []).length, 0)
+  };
+}
+
+// Bogatstvo najbogatijeg primaoca prema prosjeku clanica (budzet drzave); null bez podataka.
+function resolveWealthRatio(recipients, budgets) {
+  if (!budgets?.size || !recipients.length) return null;
+  const average = [...budgets.values()].reduce((sum, value) => sum + value, 0) / budgets.size;
+  if (!(average > 0)) return null;
+  return Math.max(...recipients.map((id) => budgets.get(id) ?? 0)) / average;
+}
+
+const extreme = (values, pick) => (values.length ? pick(...values) : null);
+
+// world: { stateId, ownStates, allies, enemies, relationOf }; un: { wars, budgets: Map stateId -> budzet, treasuryBudget }.
+function summarizeResolution(resolution, world, un = {}) {
+  const has = (set, ids) => ids.some((id) => set?.has(id));
+  const relationTo = (id) => Number(world.relationOf?.(world.stateId, id) ?? 0);
   const targets = [...burdenTargets(resolution)];
+  const opposed = [...opposedStates(resolution, un.wars ?? [])];
+  const aid = aidOf(resolution);
+  const neutral = (id) => !world.ownStates.has(id) && !world.allies.has(id) && !world.enemies?.has(id);
   const globalRules = (resolution.rules ?? []).filter((rule) => rule.targetScope === 'global');
-  const globalTax = globalRules.filter((rule) => rule.type === 'un_tax').reduce((sum, rule) => sum + Number(rule.amount ?? 0), 0);
   return {
     isOurs: Number(resolution.proposerStateId) === world.stateId,
-    targetsUs: targets.some((id) => world.ownStates.has(id)),
-    targetsAlly: targets.some((id) => world.allies.has(id)),
-    targetsEnemy: targets.some((id) => world.enemies?.has(id)),
-    globalTaxPercent: globalTax,
+    targetsUs: has(world.ownStates, targets), targetsAlly: has(world.allies, targets), targetsEnemy: has(world.enemies, targets),
+    opposesUs: has(world.ownStates, opposed), opposesAlly: has(world.allies, opposed), opposesEnemy: has(world.enemies, opposed),
+    targetRelation: extreme([...targets, ...opposed].filter(neutral).map(relationTo), Math.max),
+    aidToUs: has(world.ownStates, aid.recipients), aidToAlly: has(world.allies, aid.recipients), aidToEnemy: has(world.enemies, aid.recipients),
+    aidRelation: extreme(aid.recipients.filter(neutral).map(relationTo), Math.max),
+    aidTotal: aid.total,
+    treasuryBudget: un.treasuryBudget ?? null,
+    aidWealthRatio: resolveWealthRatio(aid.recipients, un.budgets),
+    globalTaxPercent: globalRules.filter((rule) => rule.type === 'un_tax').reduce((sum, rule) => sum + Number(rule.amount ?? 0), 0),
     globalOther: globalRules.some((rule) => rule.type !== 'un_tax')
   };
 }
 
-// summary iz summarizeResolution + proposerRelation i relationToTargets (najlosiji odnos sa pogodjenim drzavama).
-function decideResolutionVote(summary, params) {
-  const relation = Math.round(summary.proposerRelation ?? 0);
-  if (summary.isOurs) return { vote: 'yes', reason: 'nasa rezolucija' };
+const money = (value) => `${Math.round(value).toLocaleString('de-DE')} EUR`;
+
+// Interes drzave bez obzira na predlagaca: null kada sadrzaj ne odlucuje.
+function decideByContent(summary, params) {
   if (summary.targetsUs) return { vote: 'no', reason: 'mjera pogadja nas' };
-  if (summary.targetsAlly) return { vote: 'no', reason: 'mjera pogadja saveznika' };
-  if (summary.targetsEnemy) return { vote: 'yes', reason: 'mjera pogadja drzavu sa kojom smo u ratu' };
-  if (relation >= params.resolutionVoteRelation) return { vote: 'yes', reason: `odnos sa predlagacem ${relation}` };
-  if (relation <= params.resolutionAgainstRelation) return { vote: 'no', reason: `los odnos sa predlagacem ${relation}` };
+  if (summary.opposesUs) return { vote: 'no', reason: 'UN bi stao na stranu naseg protivnika u ratu' };
+  if (summary.targetsAlly || summary.opposesAlly) return { vote: 'no', reason: 'mjera pogadja saveznika' };
+  if (summary.aidToUs) return { vote: 'yes', reason: 'pomoc nama' };
+  if (summary.aidToEnemy) return { vote: 'no', reason: 'pomoc drzavi sa kojom smo u ratu' };
   if (summary.globalOther) return { vote: 'no', reason: 'ogranicenje za sve clanice pogadja i nas' };
   if (summary.globalTaxPercent > params.acceptUnTaxPercent) {
     return { vote: 'no', reason: `UN taksa ${summary.globalTaxPercent}% je veca od prihvatljivih ${params.acceptUnTaxPercent}%` };
   }
+  if (summary.targetsEnemy || summary.opposesEnemy) return { vote: 'yes', reason: 'mjera pogadja drzavu sa kojom smo u ratu' };
+  if (summary.targetRelation !== null && summary.targetRelation >= params.resolutionVoteRelation) {
+    return { vote: 'no', reason: `mjera pogadja prijateljsku drzavu (odnos ${Math.round(summary.targetRelation)})` };
+  }
+  if (summary.aidTotal <= 0) return null;
+  if (summary.aidToAlly || (summary.aidRelation ?? -Infinity) >= params.resolutionVoteRelation) return { vote: 'yes', reason: 'pomoc prijateljskoj drzavi' };
+  if (summary.treasuryBudget !== null && summary.aidTotal > summary.treasuryBudget) {
+    return { vote: 'no', reason: `UN trezor (${money(summary.treasuryBudget)}) ne pokriva pomoc od ${money(summary.aidTotal)}` };
+  }
+  if (summary.aidWealthRatio !== null && summary.aidWealthRatio >= params.aidMaxWealthRatio) {
+    return { vote: 'no', reason: `primalac je bogatiji od prosjeka clanica (${summary.aidWealthRatio.toFixed(1)}x), pomoc placaju clanice` };
+  }
+  return null;
+}
+
+// summary iz summarizeResolution + proposerRelation.
+function decideResolutionVote(summary, params) {
+  const relation = Math.round(summary.proposerRelation ?? 0);
+  if (summary.isOurs) return { vote: 'yes', reason: 'nasa rezolucija' };
+  const byContent = decideByContent(summary, { aidMaxWealthRatio: 1, ...params });
+  if (byContent) return byContent;
+  if (relation >= params.resolutionVoteRelation) return { vote: 'yes', reason: `odnos sa predlagacem ${relation}` };
+  if (relation <= params.resolutionAgainstRelation) return { vote: 'no', reason: `los odnos sa predlagacem ${relation}` };
+  if (summary.targetRelation !== null && summary.targetRelation !== 0) {
+    return summary.targetRelation > 0
+      ? { vote: 'no', reason: `mjera pogadja drzavu sa kojom imamo dobar odnos (${Math.round(summary.targetRelation)})` }
+      : { vote: 'yes', reason: `mjera pogadja drzavu sa kojom imamo los odnos (${Math.round(summary.targetRelation)})` };
+  }
+  if (summary.aidTotal > 0) return { vote: 'yes', reason: 'pomoc siromasnijoj drzavi koju UN trezor moze da plati' };
   if (summary.globalTaxPercent > 0) return { vote: 'yes', reason: `UN taksa ${summary.globalTaxPercent}% je prihvatljiva` };
   return { vote: 'yes', reason: `ne pogadja nas ni saveznike (odnos sa predlagacem ${relation})` };
 }

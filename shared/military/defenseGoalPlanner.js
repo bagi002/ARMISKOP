@@ -26,14 +26,25 @@ function nearestArmyTo(world, managed, cells) {
   return [...managed].sort((left, right) => km(left) - km(right) || left.armyId - right.armyId)[0] ?? null;
 }
 
-// Odnos vojnih poena svojih drzava prema svim neprijateljima (REQ-SW-475); bez neprijateljskih poena Infinity.
-function resolveForceRatio(world) {
-  const points = world.armyPoints ?? new Map();
-  const sum = (ids) => [...ids].reduce((total, id) => total + (points.get(Number(id)) ?? 0), 0);
+function ratioOf(world, values) {
+  const sum = (ids) => [...ids].reduce((total, id) => total + (values.get(Number(id)) ?? 0), 0);
   const enemy = sum(world.enemies);
   const own = sum(world.ownStates);
   if (enemy > 0) return own / enemy;
   return own > 0 ? Infinity : 1;
+}
+
+// Odnos svojih drzava prema svim neprijateljima po vojnim poenima (REQ-SW-475) i po ljudstvu (REQ-SW-505);
+// bez neprijateljske vojske Infinity. Bez podataka o ljudstvu vazi samo odnos poena.
+function resolveForceRatios(world) {
+  const points = ratioOf(world, world.armyPoints ?? new Map());
+  const personnel = world.armyPersonnel ? ratioOf(world, world.armyPersonnel) : null;
+  return { points, personnel, combined: personnel === null ? points : Math.min(points, personnel) };
+}
+
+// Odnos za odluku o napadu: slabiji od odnosa poena i ljudstva (napada se kada je drzava jaca po oba).
+function resolveForceRatio(world) {
+  return resolveForceRatios(world).combined;
 }
 
 function hasAttackGoal(army, enemyId) {
@@ -79,10 +90,16 @@ function describeGoals(world, goals) {
   }).join(', ');
 }
 
-function ratioNote(world, ratio, params) {
+function percentText(ratio) {
+  return Number.isFinite(ratio) ? `${Math.round(ratio * 100)}%` : 'neprijatelj bez vojske';
+}
+
+function ratioNote(world, params) {
   if (!world.enemies.size) return [];
-  const text = Number.isFinite(ratio) ? `${Math.round(ratio * 100)}%` : 'neprijatelj bez vojske';
-  return [`Snaga prema neprijateljima: ${text}${params.counterAttack ? ` (kontranapad od ${params.counterAttackPercent}%)` : ''}.`];
+  const ratios = resolveForceRatios(world);
+  const parts = ratios.personnel === null ? percentText(ratios.points)
+    : `poeni ${percentText(ratios.points)}, ljudstvo ${percentText(ratios.personnel)}`;
+  return [`Snaga prema neprijateljima: ${parts}${params.counterAttack ? ` (kontranapad od ${params.counterAttackPercent}% po oba)` : ''}.`];
 }
 
 // Vraca { actions: [{ armyId, name, goals, reason }], notes }.
@@ -112,8 +129,8 @@ function planArmyGoals(world, params) {
     if (sameGoals(army.goals, desired)) return;
     actions.push({ armyId: army.armyId, name: army.name, goals: desired, reason: `${army.name}: ${describeGoals(world, desired)}` });
   });
-  const notes = ratioNote(world, ratio, params);
+  const notes = ratioNote(world, params);
   return { actions, notes: actions.length ? notes : [...notes, 'Ciljevi vojski su vec u skladu sa ratovima.'] };
 }
 
-export { isManaged, planArmyGoals, resolveForceRatio };
+export { isManaged, planArmyGoals, resolveForceRatio, resolveForceRatios };

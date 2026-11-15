@@ -2971,4 +2971,186 @@ group REQ-SW-499 njega vojske
   Backend -> Backend : resolveForceTarget -> paritet po celiji ili prema susjedima (konfederacija)
 end
 
+' REQ-SW-500: preuredjena stranica Statistika
+group REQ-SW-500 statistika
+  Frontend -> Backend : GET /simulations/:id/statistics
+  Frontend -> Frontend : applyPeriod (6 / 12 / svi potezi)
+  Frontend -> Frontend : Pregled -> buildOverviewRows + buildLeaders
+  Frontend -> Frontend : klik na drzavu -> ?tab=states&state=&metric= (drzava na grafikonu i po kategorijama)
+end
+
+
+' REQ-SW-501: premjestanje rezervnog sastava u svoj grad
+group REQ-SW-501 rezervni sastav se premjesta
+  Frontend -> Backend : POST /armies/:armyId/groups/:groupId/order (garrison | rebase, sve u rezervnom sastavu)
+  Backend -> Backend : loadOrderGroup -> reserveOnly; assertReserveOrderType + assertReserveTarget (svoj grad)
+  Backend -> Backend : naredjenje { reserveMove, friendlyOnly }
+  Backend -> Backend : runMovementTurn -> buildUnits (speedFactor 0.5) -> applyFormationSpeeds
+  Frontend -> Backend : GET map units
+  Backend -> Backend : buildVisibleMapUnits -> isHiddenReserveTransit skriva jedinicu na putu (osim faze leaving)
+end
+
+
+' REQ-SW-502: Raspored preko celog prostora, upravljanje cvorom desnim klikom
+group REQ-SW-502 upravljanje cvorom
+  Frontend -> Frontend : ArmyOrgChart onContextMenu -> onNodeMenu(nodeId)
+  Frontend -> Frontend : ArmyStructureView: selectNode(nodeId) + ArmyNodePopup (ArmyNodeHeader sa akcijama)
+  Frontend -> Frontend : akcija -> modal preko prozora; ✕ / Escape / klik van -> zatvaranje
+end
+
+
+' REQ-SW-503..505: trka u naoruzanju, tender generala, odnos snaga ministra
+group REQ-SW-503 trka u naoruzanju
+  Backend -> Backend : loadGeneralWorld -> jedinice sa personnel i categories
+  Backend -> Backend : resolveArmsRace -> snaga, ljudstvo, kategorije (po celiji i prema susjedima)
+  Backend -> Backend : resolveForceTarget -> max(manjak snage, ljudstva, kategorija, osnove)
+  Backend -> Backend : planForceUnits -> rod sa najvecim zaostatkom; isObtainable (ponuda ili Rezerva+ugovori >= min jedinica)
+end
+group REQ-SW-504 tender generala
+  Backend -> Backend : planBuy -> tender samo bez ponude na marketu
+  Backend -> Backend : executeBuy -> createTender -> awardBestBid (proizvod prije razvoja, pa ocjena)
+end
+group REQ-SW-505 odnos snaga ministra
+  Backend -> Backend : loadDefenseWorld -> armyPoints + armyPersonnel
+  Backend -> Backend : planArmyGoals -> resolveForceRatios (min poena i ljudstva) za kontranapad
+end
+
+
+' REQ-SW-506..509: ulaganje viska kase ministara, vodstvo vojske
+group REQ-SW-506 ulaganje viska ministara
+  Backend -> Backend : applyMinisterTurns -> planMinistry -> ciljevi mandata
+  Backend -> Backend : runSurplusStage(min(ostatak, 25% kase)) -> Ulaganje viska (nivoi, novi objekti)
+  Backend -> Backend : executor -> debitStateBudget po akciji
+end
+group REQ-SW-507 budzet premijera
+  Backend -> Backend : loadBudgetInput -> ministryDesire (investSurplus false)
+  Backend -> Backend : planStateBudget -> splitByNeed: neto zelja (zeljeno - visak kase) po kasi
+  Backend -> Backend : priliv preko zelja -> kase sa invests (ministar ulaze visak) po tezini profila
+end
+group REQ-SW-508/509 vodstvo vojske
+  Backend -> Backend : planArmyBudgets -> transferSurplus: ostatak nerasporedjenog vojskama po tezini
+  Backend -> Backend : loadGeneralContext -> applyForcePlan(allowLead) -> canAffordLead -> cilj 1.1 x najjaci susjed
+  Backend -> Backend : loadArmyRequest -> applyForcePlan(allowLead false) (zahtjev budzeta bez vodstva)
+end
+
+' REQ-SW-510: dodatni pokazatelji statistike
+group REQ-SW-510 dodatni pokazatelji
+  Backend -> Backend : recordTurnSnapshot -> loadStateStatisticsExtras (zaposlenost gradova, fabrike, univerziteti, vojnici)
+  Backend -> Backend : getSimulationStatisticsRecord -> rashodi iz knjige rashoda, saldo = prihod - rashodi
+  Frontend -> Frontend : izbor grupe pokazatelja; nezaposlenost: manje je bolje (rang, lider, napredak)
+end
+
+' REQ-SW-511: povratak sa grada na karticu Gradovi sa filterima
+group REQ-SW-511 povratak na Gradovi
+  Frontend -> Frontend : StateCitiesDirectory -> buildCitiesReturnPath(tab=cities, filter, sort, view, q)
+  Frontend -> Frontend : klik na grad -> cityHref + ?from=<kartica Gradovi>
+  Frontend -> Frontend : CityHeader Drzava/Konfederacija -> resolveStateReturnPath (+city=id) ili ?tab=cities
+end
+
+' REQ-SW-512: trziste inzenjera i vlada na nivou konfederacije
+group REQ-SW-512 konfederacijsko trziste inzenjera
+  Backend -> Backend : educationTurnService: loadConfederationOfMembers -> scopeOf(drzava) = konfederacija ili drzava
+  Backend -> Backend : applyEngineerMarket: resolveForcedJobLoss(scopeOf), runJobMarketRound(scopeOf) -> workStateId = drzava fabrike
+  Backend -> Backend : planEngineerMigration(scopeOf): cilj samo van konfederacije
+  Backend -> Backend : vlada konfederacije: kandidati iz loadGovernmentWorkStateIds (konfederacija + clanice)
+end
+
+' REQ-SW-513: vazduhoplovni nazivi nivoa
+group REQ-SW-513 nazivi avijacije
+  Backend -> Backend : start: renameAutoAirFormations (samo name_is_auto = 1)
+  Backend -> Backend : applyArmyGroupNaming -> formatTemplateName(broj, nivo, tip): avijacija/helikopteri -> eskadrila/puk/divizija/korpus
+end
+
+' REQ-SW-514: slobodan broj ljudi pri pretvaranju u holding
+group REQ-SW-514 pretvaranje u holding
+  Frontend -> Frontend : validatePersonnelSplit: zbir >= ljudi izvorne jedinice
+  Frontend -> Backend : POST pretvaranje (units sa ljudima i naoruzanjem)
+  Backend -> Backend : resolveSplitStaffing -> { units, recruits = zbir - izvorni }
+  Backend -> Backend : transakcija: nove jedinice, naoruzanje, changeStatePersonnel(+recruits) (bez stanovnika -> ROLLBACK)
+end
+
+' REQ-SW-515/516: ispravke AI generala i ministra odbrane
+group REQ-SW-515 nabavka i regrutacija generala
+  Backend -> Backend : applyForcePlan -> forceTenders (RV/PVO ili rod u zaostatku bez ponude, bez otvorenog tendera)
+  Backend -> Backend : planBuy: planCategoryBuys(ponuda, alternative) + planForceTender -> executeBuy(action.offer)
+  Backend -> Backend : planRefill: Rezerva se trosi redom; executeRefill ne prijavljuje 0 komada
+  Backend -> Backend : planRecruit: puske cekaju planirane rodove, visak -> pjesadija
+end
+group REQ-SW-516 konfederacija kod ministra odbrane
+  Backend -> Backend : resolveFrontEnemies / planAirBases preko world.ownStates
+end
+
+' REQ-SW-517: rast hijerarhije vojske kod generala
+group REQ-SW-517 general.reorganize: hijerarhija raste sa vojskom
+  Backend -> Backend : planReorganize: merge, split (splitArmyUnit: jedinica pored izvorne)
+  Backend -> Backend : planHierarchy: buildArmyTree po vidovima (KoV, RV i PVO)
+  Backend -> Backend : dissolve formacija sa <= 1 podjedinicom (odozdo nagore)
+  loop nivo 0 (bataljon) -> 1 (brigada) -> 2 (divizija)
+    Backend -> Backend : attach slobodnog cvora u najblizu formaciju sa < 4 podjedinice (radijus nivoa, canJoin)
+    alt vid ima dovoljno jedinica (3 / divisionMinUnits / armyMinUnits)
+      Backend -> Backend : group po 3 po blizini (kopno: mjesovita brigada, RV i PVO: isti tip)
+    end
+  end
+  Backend -> Backend : executeReorganize: dissolveHolding / attachToHolding / groupIntoHolding, nazivi po sablonu
+end
+
+' REQ-SW-518: rast vojske iz viska novca
+group REQ-SW-518 kupovina i regrutacija: rast iz viska novca
+  Backend -> Backend : runGeneralOption(growth = resolveGrowth(options)) -> loadGeneralContext
+  Backend -> Backend : applyForcePlan: osnovni plan / vodstvo
+  Backend -> Backend : growWithSurplus: visak = spendable - surplusReserveTurns x obaveze
+  loop do surplusMaxUnits jedinica
+    Backend -> Backend : resolveForceWeapons(minUnits = n); cijena plana <= 50% viska ? prihvati : stani
+  end
+  Backend -> Backend : planBuy / planRecruit sa sirim army.forceUnits; napomena "Rast iz viska novca"
+end
+
+' REQ-SW-519: AI glasanje o rezolucijama UN
+group REQ-SW-519 ministar spoljnih poslova glasa o rezoluciji
+  Backend -> Backend : planUn: getSimulationUnSnapshot + listActiveWarSides
+  Backend -> Backend : summarizeResolution(resolution, world, { wars, treasuryBudget, budgets })
+  Backend -> Backend : decideByContent: nas/saveznik/rat/globalno/prijatelj, pomoc (trezor, bogatstvo primaoca)
+  Backend -> Backend : bez odluke po sadrzaju: odnos sa predlagacem, pa odnos sa pogodjenom drzavom
+  Backend -> Backend : voteUnResolutionRecord(yes | no)
+end
+
+' REQ-SW-520: zastita od dvostrukog obracuna poteza
+group REQ-SW-520 jedan obracun po potezu
+  SimHome261 -> Backend : GET /next-turn/battle-preview -> { turnNumber, battles }
+  SimHome261 -> Backend : POST /next-turn { battleRounds?, expectedTurnNumber: turnNumber }
+  alt obracun iste simulacije vec traje
+    Backend --> SimHome261 : 409 turn_in_progress
+  else trenutni potez != expectedTurnNumber
+    Backend --> SimHome261 : 409 turn_already_processed
+  else
+    Backend -> Backend : runNextTurn: upis poteza + AI faze, pa oslobodi zakljucavanje
+    Backend --> SimHome261 : 200 simulacija
+  end
+  SimHome261 -> SimHome261 : na 409 osvezi simulaciju, bez ponavljanja zahteva
+end
+
+' REQ-SW-521: spremnost vojske prema susjedima
+group REQ-SW-521 general.reserveMoves
+  Backend -> Backend : borderCellsByNeighbor (strani susjedi), resolveActiveTarget
+  Backend -> Backend : cilj = min(ukupno, max(keepActivePercent * ukupno, matchNeighborPercent * spremni najjaci blok / broj vojski))
+  alt spremno < cilj (ili neprijatelj blizu / manjak sektora)
+    Backend -> Backend : activate rezervni sastav najblizi granici dok se ne dostigne cilj
+  else
+    Backend -> Backend : reserve samo blokovi iznad cilja, najdalji od granice prvi
+  end
+end
+
+' REQ-SW-522: univerziteti prema trzistu rada
+group REQ-SW-522 ministar obrazovanja i trziste rada
+  Backend -> Backend : education.focus: loadStateLaborMarket -> resolveRationalizationFactor
+  Backend -> Backend : resolveNeededSkillWeights(..., { rationalizationFactor }) -> tezine univerziteta
+  Backend -> Backend : planEducationMinister: summarizeLaborMarket(cities)
+  alt nezaposlenost <= prag cilja Manjak radnika
+    Backend -> Backend : runLaborShortage: nivoi univerziteta do 30, univerziteti u gradovima od 10.000
+  else
+    Backend -> Backend : preskace cilj sa stanjem trzista rada
+  end
+  Backend -> Backend : loadBudgetInput: zelja kase obrazovanja = plan ministra -> premijer dize udio obrazovanja
+end
+
 @enduml

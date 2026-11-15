@@ -110,7 +110,7 @@ test('prelazak: tek posle 4 poteza, uz G >= 1.5 i sansu min(30%, 20% x (G - 1))'
   const fresh = education.runJobMarketRound({ engineers: [{ id: 1, ...base, joinedFactoryTurn: 8 }], factories, turnNumber: 10, random: () => 0 });
   assert.equal(fresh.changes.length, 0);
   const settled = education.runJobMarketRound({ engineers: [{ id: 1, ...base, joinedFactoryTurn: 2 }], factories, turnNumber: 10, random: () => 0 });
-  assert.deepEqual(settled.changes, [{ engineerId: 1, fromFactoryId: 1, toFactoryId: 2 }]);
+  assert.deepEqual(settled.changes, [{ engineerId: 1, fromFactoryId: 1, toFactoryId: 2, toStateId: 1 }]);
 });
 
 test('prinudni gubitak posla: zatvorena fabrika i promena vlasnika grada', () => {

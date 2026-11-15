@@ -41,6 +41,7 @@ const FOREIGN_OPTION_SPECS = Object.freeze([
       numberSpec('resolutionVoteRelation', 'Za rezoluciju predlagaca sa odnosom bar', -100, 100, 5, 20),
       numberSpec('resolutionAgainstRelation', 'Protiv rezolucije predlagaca sa odnosom do', -100, 100, 5, -20),
       numberSpec('acceptUnTaxPercent', 'Prihvata UN taksu za sve do', 0, 20, 0.5, 1, '%'),
+      numberSpec('aidMaxWealthRatio', 'Protiv pomoci drzavi bogatijoj od prosjeka clanica x', 0.5, 5, 0.1, 1),
       flagSpec('proposeSanctions', 'Predlaze sankcije protivniku u ratu', false),
       numberSpec('contributionPercent', 'Dobrovoljna uplata', 0, 50, 1, 0, '% viska'),
       numberSpec('contributionKeepTurns', 'Visak iznad obaveza za', 0, 20, 1, 4, 'poteza')

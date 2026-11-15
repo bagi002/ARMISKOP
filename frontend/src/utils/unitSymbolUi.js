@@ -44,7 +44,7 @@ function resolveEngagementSymbolSpec(engagement) {
 }
 
 function describeSymbol(spec) {
-  const parts = [resolveUnitTypeLabel(spec.unitType), spec.level === null || spec.isReserveGroup ? null : resolveLevelNoun(spec.level)];
+  const parts = [resolveUnitTypeLabel(spec.unitType), spec.level === null || spec.isReserveGroup ? null : resolveLevelNoun(spec.level, spec.unitType)];
   if (spec.states.reserve) parts.push('rezervni sastav');
   if (spec.states.battle) parts.push('u bici');
   if (spec.states.retreat) parts.push('povlacenje');

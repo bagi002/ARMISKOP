@@ -1,10 +1,11 @@
 import { ENGINEER_SKILLS } from '../../../../shared/education/index.js';
-import { resolveNeededSkillWeights, weightsDiffer } from '../../../../shared/government/index.js';
+import { describeLabor, resolveNeededSkillWeights, resolveRationalizationFactor, weightsDiffer } from '../../../../shared/government/index.js';
 import { countStateFactories, listStateUniversities, loadStateSkillLevels } from '../../repositories/education/educationFocusRepository.js';
 import { attempt } from '../general/generalReport.js';
+import { loadStateLaborMarket } from '../government/ministryPlannerInput.js';
 import { updateCityUniversity } from './universityActionService.js';
 
-// Ministar obrazovanja: tezine vjestina univerziteta prema potrebama fabrika (REQ-SW-452).
+// Ministar obrazovanja: tezine vjestina univerziteta prema potrebama fabrika (REQ-SW-452) i trzistu rada (REQ-SW-522).
 function describeWeights(weights) {
   return ENGINEER_SKILLS.map((skill) => `${skill.label} ${weights[skill.key]}`).join(', ');
 }
@@ -14,8 +15,13 @@ async function planEducationFocus(world, params) {
   if (!universities.length) return { actions: [], skipped: [], notes: ['Drzava nema univerzitet.'] };
   const levels = await loadStateSkillLevels(world.simulationId, world.stateId, params.includeUnemployed);
   const factoryCount = await countStateFactories(world.simulationId, world.stateId);
-  const target = resolveNeededSkillWeights(levels, factoryCount, params);
-  const notes = [`Potrebne tezine: ${describeWeights(target)} (${factoryCount} fabrika).`];
+  const labor = await loadStateLaborMarket(world.simulationId, world.stateId);
+  const rationalizationFactor = resolveRationalizationFactor(labor, params.rationalizationUnemploymentPercent ?? 5);
+  const target = resolveNeededSkillWeights(levels, factoryCount, params, { rationalizationFactor });
+  const notes = [
+    `Potrebne tezine: ${describeWeights(target)} (${factoryCount} fabrika).`,
+    `Trziste rada: ${describeLabor(labor)}; korist racionalizacije x${rationalizationFactor.toFixed(2)}.`
+  ];
   const actions = universities.filter((university) => weightsDiffer(university.skillWeights, target, params.changeThreshold))
     .map((university) => ({
       universityId: university.id, cityId: university.cityId, skillWeights: target,

@@ -3,7 +3,7 @@ import { GENERAL_RUN_ORDER } from '../../../../shared/military/index.js';
 import { generalPost } from '../../../../shared/government/index.js';
 import { insertMandateReport } from '../../repositories/government/mandateReportRepository.js';
 import { findSimulationTurnNumber } from '../../repositories/simulationArmyReserveRepository.js';
-import { NEEDS_OFFERS, USES_WORLD, loadGeneralContext, loadGeneralOptions, planOption } from './generalPlanService.js';
+import { NEEDS_OFFERS, USES_WORLD, loadGeneralContext, loadGeneralOptions, planOption, resolveGrowth } from './generalPlanService.js';
 import { addSkipped, createGeneralReport, finalizeReport } from './generalReport.js';
 import { executeMoveFight, executeReorganize, executeReserveMoves } from './generalUnitExecutors.js';
 import { enforceArmyBranches } from './generalBranchExecutor.js';
@@ -32,8 +32,8 @@ async function listGeneralArmies(simulationId) {
   );
 }
 
-async function runGeneralOption({ simulationId, stateId, armyId, key, params, defenseFactor, buyEnabled }) {
-  const context = await loadGeneralContext(simulationId, armyId, stateId, { offers: NEEDS_OFFERS.has(key), world: USES_WORLD.has(key) });
+async function runGeneralOption({ simulationId, stateId, armyId, key, params, defenseFactor, buyEnabled, growth = null }) {
+  const context = await loadGeneralContext(simulationId, armyId, stateId, { offers: NEEDS_OFFERS.has(key), world: USES_WORLD.has(key), growth });
   context.defenseFactor = defenseFactor;
   context.army.buyEnabled = buyEnabled;
   const plan = planOption(key, context, params);
@@ -60,7 +60,8 @@ async function runArmyGeneral(simulationId, stateId, armyId, turnNumber) {
     let plan;
     try {
       plan = await runGeneralOption({
-        simulationId, stateId, armyId, key, params: options[key].params, defenseFactor, buyEnabled: options['general.buy'].enabled
+        simulationId, stateId, armyId, key, params: options[key].params, defenseFactor, buyEnabled: options['general.buy'].enabled,
+        growth: resolveGrowth(options)
       });
     } catch (error) {
       console.error(`General vojske ${armyId}, opcija ${key}:`, error);

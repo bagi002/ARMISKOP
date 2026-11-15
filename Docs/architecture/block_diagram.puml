@@ -1926,4 +1926,139 @@ component "General World Repository\n(confederationOf: clanica -> konfederacija;
 World499 --> ForceTarget499
 Pending499 --> Refill499
 
+' REQ-SW-500: preuredjena stranica Statistika
+component "Simulation Statistics Page\n(Pregled / Drzave / Vojske, period; REQ-SW-500)" as StatsPage500
+component "Statistics Overview Panel\n(Ko vodi + rang lista drzava; REQ-SW-500)" as StatsOverview500
+component "statisticsOverviewUi\n(applyPeriod, buildOverviewRows, buildLeaders, topIds; REQ-SW-500)" as StatsOverviewUi500
+StatsPage500 --> StatsOverview500
+StatsOverview500 --> StatsOverviewUi500
+
+
+' REQ-SW-501: premjestanje rezervnog sastava u svoj grad
+component "Reserve Transit Policy\n(pola brzine, samo garnizon/baza, skriven na putu; REQ-SW-501)" as ReserveTransit501
+component "Map Units Service\n(skriva rezervni sastav na putu do grada; REQ-SW-501)" as MapUnits501
+OrderGroup495 --> ReserveTransit501
+MapUnits501 --> ReserveTransit501
+
+
+' REQ-SW-502: Raspored preko celog prostora, upravljanje cvorom desnim klikom
+component "Army Structure View\n(org-chart preko celog prostora; REQ-SW-502)" as StructureView502
+component "Army Node Popup\n(zaglavlje i akcije cvora na desni klik; REQ-SW-502)" as NodePopup502
+StructureView502 --> NodePopup502
+
+
+' REQ-SW-503..505: trka u naoruzanju, tender generala, odnos snaga ministra
+component "Arms Race Policy\n(snaga, ljudstvo i kategorije prema susjedima; REQ-SW-503)" as ArmsRace503
+component "General Force Target / Mix\n(manjak po svim mjerama, prednost rodu koji zaostaje; REQ-SW-503)" as ForceMix503
+component "Tender Deadline Service\n(awardBestBid: general bira ponudu odmah; REQ-SW-504)" as TenderAward504
+component "Defense Goal Planner\n(odnos snaga po poenima i ljudstvu; REQ-SW-505)" as DefenseRatio505
+ForceMix503 --> ArmsRace503
+
+
+' REQ-SW-506..509: ulaganje viska kase ministara, vodstvo vojske
+component "Ministry Directive Core\n(investSurplus, runSurplusStage do 25% kase po potezu; REQ-SW-506)" as SurplusCore506
+component "Industry / Education / Infrastructure Planner\n(faza Ulaganje viska, jedan pun nivo preko ogranicenja; REQ-SW-506)" as SurplusPlanners506
+component "Budget Cycle Planner\n(neto zelja bez viska kase, ostatak priliva kasama koje ulazu; REQ-SW-507)" as BudgetCycle507
+component "General Force Mix\n(vodstvo: 1.1 x najjaci susjed iz viska; REQ-SW-508)" as Lead508
+component "Defense Budget Planner\n(ostatak nerasporedjenog vojskama po tezini; REQ-SW-509)" as DefenseTransfer509
+SurplusPlanners506 --> SurplusCore506
+Lead508 --> ArmsRace503
+DefenseTransfer509 --> Lead508
+
+' REQ-SW-510: dodatni pokazatelji statistike
+component "Statistics Extras Repository\n(nezaposlenost, fabrike, univerziteti, infrastruktura, vojnici, rashodi; REQ-SW-510)" as StatsExtras510
+component "Statistics Extra Metrics UI\n(grupe pokazatelja, manje je bolje; REQ-SW-510)" as StatsMetrics510
+StatsOverview500 --> StatsMetrics510
+
+' REQ-SW-511: povratak sa grada na karticu Gradovi sa filterima
+component "City Return Path\n(?from= kartica Gradovi sa filterima; REQ-SW-511)" as CityReturn511
+component "State Cities Directory\n(filteri i pretraga u URL-u, CityReturnProvider; REQ-SW-511)" as CitiesDirectory511
+component "City Header\n(Drzava/Konfederacija -> povratna adresa; REQ-SW-511)" as CityHeader511
+CitiesDirectory511 --> CityReturn511
+CityHeader511 --> CityReturn511
+
+' REQ-SW-512: trziste inzenjera i vlada na nivou konfederacije
+component "Engineer Job Board\n(openByScope, scopeOf; REQ-SW-512)" as JobBoard512
+component "Engineer Market / Migration Policy\n(podrucje = konfederacija; REQ-SW-512)" as MarketPolicy512
+component "Confederation Membership Repository\n(loadConfederationOfMembers, loadGovernmentWorkStateIds; REQ-SW-512)" as Membership512
+component "Government Candidates\n(read, appoint, premijer, MUP; REQ-SW-512)" as GovCandidates512
+MarketPolicy512 --> JobBoard512
+MarketPolicy512 ..> Membership512 : scopeOf (educationTurnService)
+GovCandidates512 --> Membership512
+
+' REQ-SW-513: vazduhoplovni nazivi nivoa
+component "Unit Naming Policy\n(AIR_LEVELS eskadrila/puk/divizija/korpus; REQ-SW-513)" as AirNaming513
+component "Army Group Formation Schema\n(preimenovanje automatskih naziva avijacije; REQ-SW-513)" as AirRename513
+component "Unit Symbol UI\n(naziv nivoa po tipu; REQ-SW-513)" as SymbolUi513
+SymbolUi513 --> AirNaming513
+
+' REQ-SW-514: slobodan broj ljudi pri pretvaranju u holding
+component "Group Conversion Repository\n(zbir >= izvorni, visak regrutuje; REQ-SW-514)" as Conversion514
+component "Army Personnel Repository\n(changeStatePersonnel; REQ-SW-319)" as Personnel514
+component "Army Group Convert Modal\n(najmanje Y ljudi, novi regruti; REQ-SW-514)" as ConvertModal514
+Conversion514 --> Personnel514
+ConvertModal514 ..> Conversion514 : API pretvaranja
+
+' REQ-SW-515/516: ispravke AI generala i ministra odbrane
+component "General Force Mix\n(forceTenders za rod bez ponude; REQ-SW-515)" as ForceMix515
+component "General Procurement Planner\n(ponuda + alternative, tender roda; REQ-SW-515)" as Procurement515
+component "General Logistics Planner\n(popuna trosi Rezervu, visak pusaka; REQ-SW-515)" as Logistics515
+component "Defense Army / Air Base Planner\n(ownStates konfederacije; REQ-SW-516)" as DefenseConfed516
+Procurement515 --> ForceMix515
+Logistics515 --> ForceMix515
+
+' REQ-SW-517: rast hijerarhije vojske kod generala
+component "General Hierarchy Planner\n(brigada -> divizija -> armija po blizini i rastu; REQ-SW-517)" as Hierarchy517
+component "General Hierarchy Tree\n(nivoi, zone, udaljenost cvorova; REQ-SW-517)" as HierarchyTree517
+component "General Hierarchy Executors\n(nova formacija, pripajanje, rasformiranje; REQ-SW-517)" as HierarchyExec517
+component "General Unit Split Repository\n(jedinica pored izvorne; REQ-SW-517)" as Split517
+component "Army Structure Group Repository\n(premjestanje, brisanje, nazivi)" as Structure517
+Hierarchy517 --> HierarchyTree517
+HierarchyExec517 --> Structure517
+Split517 --> Structure517
+HierarchyExec517 ..> Hierarchy517 : akcije plana
+
+' REQ-SW-518: rast vojske iz viska novca
+component "General Force Surplus\n(visak iznad rezerve -> dodatne jedinice; REQ-SW-518)" as Surplus518
+component "General Force Mix\n(plan sastava, minUnits; REQ-SW-498)" as ForceMix518
+component "General Plan Service\n(parametri kupovine -> growth; REQ-SW-518)" as PlanService518
+component "Army Budget Read Service\n(spendable, obaveze po potezu)" as ArmyBudget518
+ForceMix518 --> Surplus518
+PlanService518 --> ForceMix518
+PlanService518 --> ArmyBudget518
+
+' REQ-SW-519: AI glasanje o rezolucijama UN
+component "Foreign Resolution Vote Policy\n(sadrzaj prije predlagaca, pomoc, rat; REQ-SW-519)" as Vote519
+component "Foreign UN Handler\n(glasanje AI ministra spoljnih poslova)" as UnHandler519
+component "UN Read Repository\n(rezolucije, trezor, budzeti clanica)" as UnRead519
+component "Premier War Repository\n(strane aktivnih ratova)" as Wars519
+UnHandler519 --> Vote519
+UnHandler519 --> UnRead519
+UnHandler519 --> Wars519
+
+' REQ-SW-520: zastita od dvostrukog obracuna poteza
+component "Simulation Turn Guard\n(zakljucavanje po simulaciji + expectedTurnNumber; REQ-SW-520)" as Guard520
+component "Simulation Next Turn Service\n(upis poteza + AI faze)" as NextTurn520
+component "useNextTurnApproval\n(ref zastita, salje expectedTurnNumber)" as Hook520
+Hook520 --> NextTurn520 : POST /next-turn
+NextTurn520 --> Guard520
+
+' REQ-SW-521: spremnost vojske prema susjedima
+component "General Reserve Planner\n(aktivacija do cilja, visak u rezervni sastav; REQ-SW-521)" as Reserve521
+component "General Neighbor Threat\n(blok konfederacije, cilj spremne snage)" as Threat521
+component "General Peace Planner\n(granice, snaga susjeda po bloku)" as Peace521
+Reserve521 --> Threat521
+Reserve521 --> Peace521
+Peace521 --> Threat521
+
+' REQ-SW-522: univerziteti prema trzistu rada
+component "Labor Market Policy\n(nezaposlenost, nepopunjena mjesta, mnozilac racionalizacije; REQ-SW-522)" as Labor522
+component "Education Focus Handler\n(tezine vjestina univerziteta)" as Focus522
+component "Education Minister Planner\n(cilj Manjak radnika)" as EduPlanner522
+component "Ministry Planner Input\n(loadStateLaborMarket)" as Input522
+Focus522 --> Input522
+Focus522 --> Labor522
+EduPlanner522 --> Labor522
+Input522 --> Labor522
+
 @enduml

@@ -1,0 +1,87 @@
+/* Statistika: traka stranice, Pregled (lideri i rang lista) i promjene u tabelama (REQ-SW-500) */
+.stats-page-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem 1rem;
+}
+
+.stats-page-bar .economy-tabs { margin-bottom: 0; }
+.stats-period { display: inline-flex; align-items: center; gap: 0.5rem; }
+
+.stats-leaders {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 0.7rem;
+}
+
+.stats-leader-card {
+  display: grid;
+  align-content: start;
+  gap: 0.3rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--bg-primary) 45%, transparent);
+  padding: 0.75rem 0.85rem;
+}
+
+.stats-leader-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border: none;
+  background: none;
+  padding: 0;
+  color: var(--text-primary);
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+
+.stats-leader-name:hover { text-decoration: underline; }
+
+.stats-leader-name i {
+  display: inline-block;
+  flex: none;
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+}
+
+.stats-leader-value { font-size: 1.15rem; }
+.stats-leader-mover { color: var(--text-secondary); font-size: 0.8rem; }
+
+.stats-sort {
+  border: none;
+  background: none;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.stats-sort.active { color: var(--success); }
+.stats-overview-row { cursor: pointer; }
+.stats-overview-row:hover td { background: color-mix(in srgb, var(--success) 8%, transparent); }
+.stats-overview-table .stats-cell-value { display: block; font-weight: 600; }
+.stats-overview-table .stats-cell-meta { display: flex; justify-content: flex-end; gap: 0.45rem; }
+.stats-cell-meta { font-size: 0.75rem; }
+.stats-rank { color: var(--text-secondary); }
+.stats-cell-meta .positive, .stats-leader-mover .positive { color: var(--success); }
+.stats-cell-meta .negative { color: var(--danger, #e06666); }
+
+.stats-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+@media (max-width: 760px) {
+  .stats-period { flex: 1 1 100%; }
+}

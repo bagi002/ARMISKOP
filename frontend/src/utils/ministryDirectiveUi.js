@@ -17,8 +17,10 @@ const MONEY_FIELDS = Object.freeze({
 });
 
 function goalRule(ministry, goal) {
-  const rule = GOAL_RULES[ministry][goal.key];
-  const threshold = goal.threshold ?? findMinistryDirectiveSpec(ministry).policy.findGoal(goal.key)?.threshold?.value;
+  const meta = findMinistryDirectiveSpec(ministry).policy.findGoal(goal.key);
+  const rule = GOAL_RULES[ministry]?.[goal.key];
+  if (!rule) return goal.enabled ? meta?.label ?? goal.key : `Ne radi: ${meta?.label ?? goal.key}`;
+  const threshold = goal.threshold ?? meta?.threshold?.value;
   return goal.enabled ? rule.on(threshold) : rule.off;
 }
 

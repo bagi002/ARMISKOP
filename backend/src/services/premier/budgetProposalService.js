@@ -45,8 +45,8 @@ async function ministryDesire(ministry, context, stateId, cap, currentIncome) {
   const option = await loadMandateOptionState(stateId, findDirectiveOption(ministry).key, ministry);
   if (!option.enabled) return { desired: currentIncome, reasons: ['bez mandata ministra: zadrzava sadasnji priliv'] };
   const input = await buildMinistryInput(ministry, context, stateId);
-  const plan = planMinistry(ministry, { ...input, pot: cap + (input.upkeep ?? 0) }, { ...option.params, enabled: true, budgetSharePercent: 100, reserve: 0 });
-  return { desired: Math.min(cap, plan.spent), reasons: topGoalReasons(plan) };
+  const plan = planMinistry(ministry, { ...input, pot: cap + (input.upkeep ?? 0) }, { ...option.params, enabled: true, budgetSharePercent: 100, reserve: 0, investSurplus: false });
+  return { desired: Math.min(cap, plan.spent), reasons: topGoalReasons(plan), invests: option.params?.investSurplus !== false };
 }
 
 // Ulaz odluke premijera (planStateBudget) ili null kada drzava nema podijeljen budzet; world iz loadPremierWorld.
@@ -74,6 +74,7 @@ async function loadBudgetInput(world, cycleTurns, profile) {
     const running = Math.min(cap, Math.max(0, mandatoryNext[key]) * cycleTurns);
     proposals[key] = {
       desired: Math.max(desire.desired, running),
+      invests: Boolean(desire.invests),
       reasons: [...obligationReasons(forecast.obligationItems, key), ...desire.reasons].slice(0, 3)
     };
   }

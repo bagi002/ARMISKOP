@@ -78,6 +78,13 @@
 .army-cat-tile.is-over .army-cat-meta em { color: var(--danger); font-weight: 600; }
 
 .army-structure-view { display: grid; gap: 0.85rem; }
+.army-structure-view .armyv3-chart-scroll { height: calc(100vh - 230px); min-height: 420px; max-height: none; }
+
+/* Iskacuci prozor upravljanja cvorom (REQ-SW-502), ispod modala akcija (z-index 12). */
+.army-node-popup-overlay { position: fixed; inset: 0; z-index: 11; display: grid; place-items: center; padding: 1rem; background: rgba(3, 6, 5, 0.55); }
+.army-node-popup { position: relative; width: min(980px, 100%); max-height: calc(100vh - 2rem); overflow: auto; padding: 1rem 1.1rem; box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55); }
+.army-node-popup-close { position: absolute; top: 0.5rem; right: 0.5rem; z-index: 1; }
+.army-node-popup .army-node-head { padding-right: 2.4rem; }
 .army-selection-card { padding: 0.85rem 1rem; }
 .armyv3-detail-count { font-size: 0.8rem; }
 

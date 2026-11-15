@@ -1,6 +1,6 @@
 import { resolveUniversityUpkeep } from '../../../../shared/education/index.js';
 import { STATE_EXPENSE, availableForExpense, resolveExpenseBudget } from '../../../../shared/economy/index.js';
-import { resolveFactoryDecayReduction, resolveGovernmentCostFactors, scaleByBonus } from '../../../../shared/government/index.js';
+import { resolveFactoryDecayReduction, resolveGovernmentCostFactors, scaleByBonus, summarizeLaborMarket } from '../../../../shared/government/index.js';
 import { loadCityCompositions } from '../../repositories/simulationCityNationalityRepository.js';
 import { loadConfederationMembers } from '../../repositories/confederationMembershipRepository.js';
 import { bonusesOf, loadSimulationGovernmentBonuses } from '../../repositories/simulationGovernmentBonusRepository.js';
@@ -33,6 +33,9 @@ function baseCity(city, compositions) {
     isCapital: Boolean(city.isCapital),
     population: city.population,
     unemploymentPercent: city.unemploymentPercent,
+    employed: Number(city.employed) || 0,
+    unemployed: Number(city.unemployed) || 0,
+    jobCapacity: Number(city.jobCapacity) || 0,
     infrastructure: Number(city.infrastructure) || 0,
     isOccupied: Boolean(city.isOccupied),
     ownSharePercent: ownSharePercent(city, compositions, stateId)
@@ -76,6 +79,12 @@ async function loadMinistryPot(stateId, ministry) {
   return balances ? availableForExpense(balances, POT_EXPENSE[ministry]) : 0;
 }
 
+// Trziste rada gradova koje ministri drzave pokrivaju (REQ-SW-522).
+async function loadStateLaborMarket(simulationId, stateId) {
+  const context = { presentedCities: await listPresentedCities(simulationId), confederationMembers: await loadConfederationMembers(simulationId) };
+  return summarizeLaborMarket(coveredCities(context, Number(stateId)).map((city) => ({ ...city, isOccupied: Boolean(city.isOccupied) })));
+}
+
 // input = { cities, pot, upkeep? } za planMinistry (isti oblik u potezu i u odgovoru za UI).
 async function buildMinistryInput(ministry, context, stateIdValue) {
   const stateId = Number(stateIdValue);
@@ -101,4 +110,4 @@ async function buildMinistryInput(ministry, context, stateIdValue) {
   return { pot, upkeep, cities };
 }
 
-export { buildMinistryInput, loadMinistryContext, resolveMinistryPotKey };
+export { buildMinistryInput, loadMinistryContext, loadStateLaborMarket, resolveMinistryPotKey };

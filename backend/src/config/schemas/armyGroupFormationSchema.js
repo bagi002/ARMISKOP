@@ -26,6 +26,26 @@ async function markExistingBranches(run) {
     WHERE group_type = 'holding' AND parent_group_id IS NULL AND is_default = 0 AND UPPER(TRIM(name)) IN ('RM', 'RATNA MORNARICA');`);
 }
 
+// Automatski nazivi avijacije i helikoptera po starom sablonu dobijaju vazduhoplovne nivoe (REQ-SW-513).
+const AIR_NAME_RENAMES = [
+  ['vazduhoplovni bataljon', 'vazduhoplovna eskadrila'],
+  ['helikopterski bataljon', 'helikopterska eskadrila'],
+  ['vazduhoplovna brigada', 'vazduhoplovni puk'],
+  ['helikopterska brigada', 'helikopterski puk'],
+  ['vazduhoplovna armija', 'vazduhoplovni korpus'],
+  ['helikopterska armija', 'helikopterski korpus']
+];
+
+async function renameAutoAirFormations(run) {
+  for (const [from, to] of AIR_NAME_RENAMES) {
+    await run(
+      `UPDATE simulation_army_groups SET name = SUBSTR(name, 1, LENGTH(name) - ?) || ?
+       WHERE name_is_auto = 1 AND name LIKE ?;`,
+      [from.length, to, `%. ${from}`]
+    );
+  }
+}
+
 async function ensureArmyGroupFormationColumns(run, groupColumns) {
   for (const [columnName, columnType] of GROUP_COLUMNS) {
     if (!groupColumns.some((column) => column.name === columnName)) {
@@ -33,6 +53,7 @@ async function ensureArmyGroupFormationColumns(run, groupColumns) {
       if (columnName === 'branch_kind') await markExistingBranches(run);
     }
   }
+  await renameAutoAirFormations(run);
 }
 
 export { ensureArmyGroupFormationColumns };

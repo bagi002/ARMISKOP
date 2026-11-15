@@ -23,6 +23,11 @@ function resolveDesiredCap(mandatoryCycle, currentIncomeCycle, totalIncomeCycle 
   return Math.max(scaled, money(totalIncomeCycle) * DESIRED_FLOOR_SHARE);
 }
 
+// Visak kase iznad obaveza ciklusa (REQ-SW-506): zelja koju vec pokriva stanje kase ne trazi nov priliv.
+function resolveBalanceSurplus(input, key) {
+  return Math.max(0, money(input.balances[key]) - money(input.mandatoryNext[key]) * input.cycleTurns);
+}
+
 function mandatoryPercents(needs, incomeCycle) {
   const raw = BUDGET_KEYS.map((key) => (needs[key] > 0 ? Math.min(100, Math.ceil((needs[key] / incomeCycle) * 100)) : 0));
   const total = raw.reduce((sum, value) => sum + value, 0);
@@ -34,6 +39,21 @@ function splitRemaining(remaining, weighted, current) {
   const basis = total > 0 ? weighted : current;
   const basisTotal = basis.reduce((sum, value) => sum + value, 0);
   return basis.map((value) => (basisTotal > 0 ? (remaining * value) / basisTotal : remaining / basis.length));
+}
+
+// Kasa dobija svoju neto zelju (zeljeno - visak kase); priliv preko svih zelja ide samo kasama ciji ministar
+// ulaze visak (invests), po tezini profila (REQ-SW-507). Kada zelje premasuju priliv, dijeli se srazmjerno.
+function splitByNeed(remaining, lines, incomeCycle, current) {
+  const net = lines.map((line) => Math.max(0, line.desired - line.fromBalance));
+  const netPercents = net.map((value) => (value / incomeCycle) * 100);
+  const wanted = netPercents.reduce((sum, value) => sum + value, 0);
+  const investing = lines.map((line) => (line.invests ? line.weight : 0));
+  const investTotal = investing.reduce((sum, value) => sum + value, 0);
+  if (wanted >= remaining || investTotal <= 0) {
+    return { split: splitRemaining(remaining, net.map((value, index) => value * lines[index].weight), current), leftover: 0 };
+  }
+  const leftover = remaining - wanted;
+  return { split: netPercents.map((percent, index) => percent + (leftover * investing[index]) / investTotal), leftover };
 }
 
 // input = { cycleTurns, expectedIncome, shares, balances, mandatoryNext: { [kasa]: iznos }, profile,
@@ -50,7 +70,9 @@ function planStateBudget(input) {
     label: resolveBudgetLabel(key),
     mandatory: needs[key],
     desired: money(input.proposals[key]?.desired),
+    fromBalance: Math.min(money(input.proposals[key]?.desired), resolveBalanceSurplus(input, key)),
     weight: resolveProfileWeight(input.profile, key),
+    invests: Boolean(input.proposals[key]?.invests),
     reasons: input.proposals[key]?.reasons ?? [],
     currentShare: current[key],
     share: current[key]
@@ -58,7 +80,7 @@ function planStateBudget(input) {
   if (incomeCycle <= 0) return { shares: current, lines, notes: ['Nema ocekivanog priliva; procenti ostaju isti.'] };
   const mandatory = mandatoryPercents(needs, incomeCycle);
   const remaining = 100 - mandatory.reduce((sum, value) => sum + value, 0);
-  const split = splitRemaining(remaining, lines.map((line) => line.desired * line.weight), BUDGET_KEYS.map((key) => current[key]));
+  const { split, leftover } = splitByNeed(remaining, lines, incomeCycle, BUDGET_KEYS.map((key) => current[key]));
   const parts = allocateLargestRemainder(100, BUDGET_KEYS.map((key, index) => mandatory[index] + split[index]));
   const decided = Object.fromEntries(BUDGET_KEYS.map((key, index) => [key, parts[index]]));
   const minimums = resolveMinimumShares({ mandatory: input.mandatoryNext, balances: input.balances, expectedIncome: input.expectedIncome });
@@ -68,6 +90,14 @@ function planStateBudget(input) {
     `Prognoza priliva za ${input.cycleTurns} poteza: ${Math.round(incomeCycle).toLocaleString('sr-RS')} EUR.`,
     `Obavezno pokriva ${100 - remaining}% priliva; ostatak ${remaining}% ide po zelji x tezini profila.`
   ];
+  const covered = lines.filter((line) => line.fromBalance > 0);
+  if (covered.length > 0) {
+    notes.push(`Zelju vec pokriva visak u kasi: ${covered.map((line) => `${line.label} ${Math.round(line.fromBalance).toLocaleString('sr-RS')} EUR`).join(', ')}.`);
+  }
+  if (leftover > 0) {
+    const names = lines.filter((line) => line.invests).map((line) => line.label).join(', ');
+    notes.push(`Priliv preko svih zelja (${Math.round(leftover)}%) ide ministarstvima koja ga ulazu: ${names}.`);
+  }
   return { shares, lines, notes };
 }
 

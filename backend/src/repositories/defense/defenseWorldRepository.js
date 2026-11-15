@@ -24,6 +24,17 @@ async function loadAggressorTargets(simulationId, stateId) {
   return new Set(rows.map((row) => Number(row.state_id)));
 }
 
+// Ljudstvo jedinica po drzavi vojske, za odnos snaga ministra (REQ-SW-505).
+async function loadArmyPersonnel(simulationId) {
+  const rows = await all(
+    `SELECT a.state_id, SUM(g.personnel) AS personnel FROM simulation_army_groups g
+     INNER JOIN simulation_armies a ON a.id = g.army_id
+     WHERE g.simulation_id = ? AND g.group_type = 'unit' AND COALESCE(g.is_default, 0) = 0 GROUP BY a.state_id;`,
+    [simulationId]
+  );
+  return new Map(rows.map((row) => [Number(row.state_id), Number(row.personnel) || 0]));
+}
+
 async function loadGeneralTouched(stateId) {
   const rows = await all("SELECT DISTINCT army_id FROM simulation_mandates WHERE state_id = ? AND army_id IS NOT NULL AND option_key LIKE 'general.%';", [stateId]);
   return new Set(rows.map((row) => Number(row.army_id)));
@@ -61,6 +72,7 @@ async function loadDefenseWorld(simulationId, stateId) {
     enemies: new Set((movement.relations.enemies[String(stateId)] ?? []).map(Number)),
     aggressorAgainst: await loadAggressorTargets(simulationId, stateId),
     armyPoints: await cachedInPhase(`armyPoints:${simulationId}`, () => loadLatestArmyPoints(simulationId)),
+    armyPersonnel: await cachedInPhase(`armyPersonnel:${simulationId}`, () => loadArmyPersonnel(simulationId)),
     warPlan: await loadWarPlan(stateId),
     cities: context ? cityRows.map((city) => {
       const holder = holderByCell.get(Number(city.map_cell));

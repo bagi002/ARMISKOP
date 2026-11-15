@@ -60,15 +60,16 @@ function resolveStackDistribution(groupStackRows, units) {
   return { stackRowsById, reserveAllocations };
 }
 
-// Ljudi izvorne jedinice se dijele novim jedinicama (zbir mora biti isti, REQ-SW-317); bez novih jedinica se demobilisu.
+// Ljudi izvorne jedinice se dijele novim jedinicama (REQ-SW-317, REQ-SW-514): zbir ne smije biti manji od
+// izvornog, visak se regrutuje; bez novih jedinica se ljudi demobilisu.
 function resolveSplitStaffing(groupRow, units, zone) {
   const staffed = units.map((unit) => ({ ...unit, ...resolveTargetStaffing({ unitType: groupRow.unit_type, personnel: 0 }, unit, zone) }));
   const total = staffed.reduce((sum, unit) => sum + unit.personnel, 0);
   const source = Number(groupRow.personnel ?? 0);
-  if (staffed.length > 0 && total !== source) {
-    throw new Error(`Zbir ljudi novih jedinica (${total}) mora biti jednak broju ljudi jedinice (${source}).`);
+  if (staffed.length > 0 && total < source) {
+    throw new Error(`Zbir ljudi novih jedinica (${total}) ne smije biti manji od broja ljudi jedinice (${source}).`);
   }
-  return staffed;
+  return { units: staffed, recruits: staffed.length > 0 ? total - source : 0 };
 }
 
 async function convertUnitToHoldingGroup(simulationId, armyId, groupRow, payload) {
@@ -84,7 +85,7 @@ async function convertUnitToHoldingGroup(simulationId, armyId, groupRow, payload
     ...payload.units.map((_unit, index) => ({ id: -1 - index, parent_group_id: groupRow.id, group_type: 'unit', is_default: 0 }))
   ]);
   const zone = resolveGroupZone(resolveGroupZones(groupRows), groupRow.id);
-  const units = resolveSplitStaffing(groupRow, payload.units, zone);
+  const { units, recruits } = resolveSplitStaffing(groupRow, payload.units, zone);
   const reserveGroupId = reserveAllocations.length > 0 ? await findArmyReserveGroupId(simulationId, armyId) : null;
   if (reserveAllocations.length > 0 && (!reserveGroupId || units.length === 0)) {
     throw new Error('Naoruzanje mora biti u celosti rasporedjeno: vojska nema Rezervu ili nema novih jedinica.');
@@ -94,6 +95,7 @@ async function convertUnitToHoldingGroup(simulationId, armyId, groupRow, payload
 
   await inTransaction(async () => {
     if (units.length === 0) await changeStatePersonnel(simulationId, await findArmyStateId(simulationId, armyId), -Number(groupRow.personnel ?? 0));
+    if (recruits > 0) await changeStatePersonnel(simulationId, await findArmyStateId(simulationId, armyId), recruits);
     await run(
       "UPDATE simulation_army_groups SET group_type = 'holding', unit_type = NULL, personnel = 0, auto_refill = 0 WHERE simulation_id = ? AND army_id = ? AND id = ?;",
       [simulationId, armyId, groupRow.id]

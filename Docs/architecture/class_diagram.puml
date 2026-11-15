@@ -8700,4 +8700,298 @@ class GeneralWorld499 <<data>> {
 }
 GeneralForceTarget499 --> GeneralWorld499
 
+' REQ-SW-500: preuredjena stranica Statistika
+class StatisticsOverviewUi500 <<module>> {
+  +PERIODS
+  +applyPeriod(record, periodKey) : { turns, states, armies }
+  +buildOverviewRows(states, metrics, opts) : redovi sa rangom i promjenom
+  +sortOverviewRows(rows, key, direction)
+  +buildLeaders(rows, metrics) : lider i najveci rast
+  +topIds(items, readValue, count)
+}
+class StatisticsOverviewPanel500 <<component>> {
+  +states
+  +onOpenState(stateId, metricKey)
+}
+StatisticsOverviewPanel500 --> StatisticsOverviewUi500
+
+
+' REQ-SW-501: premjestanje rezervnog sastava u svoj grad
+class ReserveTransitPolicy501 <<module>> {
+  +RESERVE_SPEED_FACTOR : 0.5
+  +RESERVE_ORDER_TYPES : garrison, rebase
+  +resolveReserveSpeedFactor(zone) : number
+  +isHiddenReserveTransit(zone, order, cell) : boolean
+}
+class OrderTargetResolver501 <<module>> {
+  +assertReserveOrderType(type)
+  +assertReserveTarget(context, relations, armyStateId, cell)
+}
+class MapUnitsService501 <<service>> {
+  +buildVisibleMapUnits(simulationId) : bez rezervnog sastava na putu
+}
+UnitOrderRepository494 : -loadOrderGroup() : reserveOnly za grupu samo od rezervnog sastava
+UnitOrderRepository494 --> OrderTargetResolver501
+OrderTargetResolver501 --> ReserveTransitPolicy501
+MapUnitsService501 --> ReserveTransitPolicy501
+
+
+' REQ-SW-502: Raspored preko celog prostora, upravljanje cvorom desnim klikom
+class ArmyStructureView502 <<component>> {
+  -isPopupOpen : boolean
+  -openNodeMenu(nodeId)
+}
+class ArmyNodePopup502 <<component>> {
+  +commandCenter
+  +nodeActions
+  +onOpenWeapons(extra)
+  +onClose()
+}
+class ArmyOrgChart502 <<component>> {
+  +onNodeMenu(nodeId) : desni klik na karticu
+}
+ArmyStructureView502 --> ArmyOrgChart502
+ArmyStructureView502 --> ArmyNodePopup502
+
+
+' REQ-SW-503..505: trka u naoruzanju, tender generala, odnos snaga ministra
+class ArmsRacePolicy503 <<module>> {
+  +RACE_DIMENSIONS : snaga, ljudstvo, tenkovi, oklop, artiljerija, PVO, helikopteri, avioni
+  +resolveArmsRace(world) : [{ key, own, target, gap, ratio, perUnit }]
+  +describeRaceLag(race) : string
+}
+class GeneralForceTarget503 <<module>> {
+  +resolveForceTarget(world) : missingUnits, race
+}
+class GeneralForceMix503 <<module>> {
+  -resolveRaceLags(race)
+  -isObtainable(army, unitType) : ponuda ili min jedinica
+  +applyForcePlan(army, world) : forceRaceLag
+}
+class TenderDeadlineService504 <<service>> {
+  +awardBestBid(simulationId, tender, { autoAwarded, preferProducts }) : bid | null
+}
+class GeneralLogisticsExecutors504 <<service>> {
+  -executeProcurementAction() : createTender + awardBestBid
+}
+class DefenseGoalPlanner505 <<module>> {
+  +resolveForceRatios(world) : { points, personnel, combined }
+}
+GeneralForceTarget503 --> ArmsRacePolicy503
+GeneralForceMix503 --> GeneralForceTarget503
+GeneralLogisticsExecutors504 --> TenderDeadlineService504
+
+' REQ-SW-506..509: ulaganje viska kase ministara, vodstvo vojske
+class MinistryDirectiveCore506 <<module>> {
+  +SURPLUS_GOAL = 'invest_surplus'
+  +SURPLUS_TURN_SHARE = 0.25
+  +normalize(input) : investSurplus
+  +runSurplusStage(plan, pot, directive, runner)
+}
+class IndustryPlannerSurplus506 <<module>> {
+  +runIndustrySurplus(plan) : nivoi po povratu, nove fabrike
+}
+class EducationInfrastructurePlanners506 <<module>> {
+  -runSurplus(plan) : univerziteti do nivoa 30 / gradovi od 10000
+  -runBirths(plan, { invest_surplus, 200 })
+}
+class BudgetCyclePlanner507 <<module>> {
+  -resolveBalanceSurplus(input, key)
+  -splitByNeed(remaining, lines, incomeCycle, current) : neto zelje + ostatak kasama koje ulazu
+  +planStateBudget(input) : lines[].fromBalance, lines[].invests
+}
+class GeneralForceMix508 <<module>> {
+  -canAffordLead(army, weapons) : popuna <= 50% spendable
+  +applyForcePlan(army, world, { allowLead }) : forceLead
+}
+class ArmsRacePolicy508 <<module>> {
+  +LEAD_MARGIN = 1.1
+  +resolveArmsRace(world, { lead })
+}
+class DefenseBudgetPlanner509 <<module>> {
+  -planTransfers() : ostatak po tezini vojski
+}
+IndustryPlannerSurplus506 --> MinistryDirectiveCore506
+EducationInfrastructurePlanners506 --> MinistryDirectiveCore506
+GeneralForceMix508 --> ArmsRacePolicy508
+
+' REQ-SW-510: dodatni pokazatelji statistike
+class StatisticsExtrasModel510 <<module>> {
+  +buildStateStatisticsExtras({ cities, employment, ... }) : Map(stateId -> pokazatelji)
+}
+class StatisticsExtrasRepository510 <<repository>> {
+  +loadStateStatisticsExtras(simulationId)
+  +loadStateTurnExpenseTotals(simulationId, beforeTurn)
+}
+class StatisticsExtraMetrics510 <<module>> {
+  +METRIC_GROUPS
+  +EXTRA_STATE_METRICS
+  +metricsOfGroup(metrics, groupKey)
+}
+StatisticsExtrasRepository510 --> StatisticsExtrasModel510
+
+' REQ-SW-511: povratak sa grada na karticu Gradovi sa filterima
+class CityReturnPath511 <<module>> {
+  +withReturnPath(href, returnTo)
+  +buildCitiesReturnPath(pathname, searchParams)
+  +resolveStateReturnPath(searchParams, simulationId, stateId, cityId)
+}
+class ConfederationViewContext511 <<context>> {
+  +CityReturnProvider({ returnTo })
+  +useCityLink() : cityHref sa ?from=
+}
+ConfederationViewContext511 --> CityReturnPath511
+
+' REQ-SW-512: trziste inzenjera i vlada na nivou konfederacije
+class EngineerJobBoard512 <<module>> {
+  +ownScope(stateId)
+  +createJobBoard(factories, engineers, scopeOf)
+  +findBestFactory(board, engineer, scopeId, excludeFactoryId)
+}
+class EngineerJobMarketPolicy512 <<module>> {
+  +resolveForcedJobLoss(engineers, factoryById, scopeOf)
+  +runJobMarketRound({ ..., scopeOf }) : changes sa toStateId
+}
+class EngineerMigrationPolicy512 <<module>> {
+  +planEngineerMigration({ ..., scopeOf })
+}
+class ConfederationMembershipRepository512 <<repository>> {
+  +loadConfederationOfMembers(simulationId) : Map clanica -> konfederacija
+  +loadGovernmentWorkStateIds(simulationId, stateId) : Set
+}
+EngineerJobMarketPolicy512 --> EngineerJobBoard512
+EngineerMigrationPolicy512 --> EngineerJobBoard512
+
+' REQ-SW-513: vazduhoplovni nazivi nivoa
+class UnitNamingPolicy513 <<module>> {
+  +AIR_LEVELS : eskadrila, puk, divizija, korpus
+  +resolveLevelNoun(level, unitType)
+  +formatTemplateName(number, level, unitType)
+}
+class ArmyGroupFormationSchema513 <<schema>> {
+  -renameAutoAirFormations(run)
+}
+
+' REQ-SW-514: slobodan broj ljudi pri pretvaranju u holding
+class GroupConversionRepository514 <<repository>> {
+  -resolveSplitStaffing(groupRow, units, zone) : { units, recruits }
+  +convertSimulationArmyGroupType(simulationId, armyId, groupId, payload)
+}
+class ArmyGroupConversionUi514 <<module>> {
+  +validatePersonnelSplit(units, sourcePersonnel) : zbir >= izvorni
+}
+
+' REQ-SW-515/516: ispravke AI generala i ministra odbrane
+class GeneralForceMix515 <<module>> {
+  +resolveForceTenders(army, world) : [{ unitType, category, quantity }]
+  +applyForcePlan(army, world, options) : army.forceTenders
+}
+class GeneralProcurementPlanner515 <<module>> {
+  -planCategoryBuys(category, offer, gap, params, budget)
+  -planForceTender(params, entry, budget)
+  +planBuy(army, params)
+}
+class DefenseAirBasePlanner516 <<module>> {
+  -isOwn(world, stateId) : ownStates
+  +planAirBases(world, params)
+}
+GeneralProcurementPlanner515 --> GeneralForceMix515
+
+' REQ-SW-517: rast hijerarhije vojske kod generala
+class GeneralHierarchyTree517 <<module>> {
+  +buildArmyTree(army, world) : { nodes, branches } (level, cells, zoneClass, movable, statusHeld)
+  +canJoin(node, target) : boolean
+  +nodeDistance(world, left, right) : km
+}
+class GeneralHierarchyPlanner517 <<module>> {
+  +fitsBrigade(types, branchKind) : boolean
+  +planHierarchy(army, world, params, excluded) : [dissolve | attach | group]
+}
+class GeneralOrganizationPlanner517 <<module>> {
+  +planReorganize(army, world, params) : merge + split + planHierarchy
+}
+class GeneralHierarchyExecutors517 <<service>> {
+  +groupIntoHolding(simulationId, armyId, memberIds, parentGroupId)
+  +attachToHolding(simulationId, armyId, groupId, parentGroupId)
+  +dissolveHolding(simulationId, armyId, holdingId)
+}
+class GeneralUnitSplitRepository517 <<repository>> {
+  +splitArmyUnit(simulationId, armyId, groupId) : nova jedinica pod istim nadredjenim
+}
+GeneralHierarchyPlanner517 --> GeneralHierarchyTree517
+GeneralOrganizationPlanner517 --> GeneralHierarchyPlanner517
+GeneralHierarchyExecutors517 ..> GeneralHierarchyPlanner517 : izvrsava akcije
+
+' REQ-SW-518: rast vojske iz viska novca
+class GeneralForceSurplus518 <<module>> {
+  +resolveSurplus(army, growth) : spendable - rezerva x obaveze
+  +resolvePlanCost(army, weapons) : cijena po najboljim ponudama
+  +growWithSurplus(army, plan, growth, resolvePlan) : { plan, grown }
+}
+class GeneralForceMix518 <<module>> {
+  +planForceUnits(army, world, { lead, minUnits })
+  +applyForcePlan(army, world, { allowLead, growth }) : army.forceGrowth
+}
+class GeneralPlanService518 <<service>> {
+  +resolveGrowth(options) : parametri kupovine ili null
+  +loadGeneralContext(simulationId, armyId, stateId, { offers, world, growth })
+}
+GeneralForceMix518 --> GeneralForceSurplus518
+GeneralPlanService518 --> GeneralForceMix518
+
+' REQ-SW-519: AI glasanje o rezolucijama UN
+class ForeignResolutionVotePolicy519 <<module>> {
+  -opposedStates(resolution, wars) : strana protiv koje ide mandat / war_entry
+  -aidOf(resolution) : { recipients, total }
+  -resolveWealthRatio(recipients, budgets)
+  +summarizeResolution(resolution, world, un) : sadrzaj, pomoc, rat
+  +decideResolutionVote(summary, params) : sadrzaj, pa predlagac
+}
+class ForeignUnHandler519 <<service>> {
+  -planVotes(world, params, snapshot, wars) : un = { wars, treasuryBudget, budgets }
+}
+ForeignUnHandler519 --> ForeignResolutionVotePolicy519
+
+' REQ-SW-520: zastita od dvostrukog obracuna poteza
+class SimulationTurnGuard520 <<module>> {
+  -activeTurns : Set<simulationId>
+  +parseExpectedTurnNumber(payload) : broj | null
+  +runTurnExclusive(simulationId, expectedTurnNumber, execute)
+}
+class SimulationNextTurnService520 <<service>> {
+  +executeSimulationNextTurnRecord(simulationId, payload)
+  -runNextTurn(simulationId, battleApprovals) : upis + AI faze
+}
+SimulationNextTurnService520 --> SimulationTurnGuard520
+
+' REQ-SW-521: spremnost vojske prema susjedima
+class GeneralNeighborThreat521 <<module>> {
+  +blocKey(world, stateId) : konfederacija ili drzava
+  +blocStrength(world, stateId, { readyOnly })
+  +strongestThreat(world, neighborIds) : { key, name, strength }
+  +resolveActiveTarget(world, neighborIds, params) : { total, ready, target, threat }
+}
+class GeneralReservePlanner521 <<module>> {
+  -planActivations(army, world, params, borderCells, readiness)
+  -planReserveEntries(world, params, borderCells, readiness)
+  +planReserveMoves(army, world, params) : { actions, notes }
+}
+GeneralReservePlanner521 --> GeneralNeighborThreat521
+
+' REQ-SW-522: univerziteti prema trzistu rada
+class LaborMarketPolicy522 <<module>> {
+  +summarizeLaborMarket(cities) : { residents, unemployed, jobs, unfilledJobs, unemploymentPercent, shortagePercent }
+  +resolveRationalizationFactor(labor, thresholdPercent) : 0..2
+  +describeLabor(labor)
+}
+class EducationFocusPolicy522 <<module>> {
+  +resolveNeededSkillWeights(levels, factoryCount, params, { rationalizationFactor })
+}
+class EducationMinisterPlanner522 <<module>> {
+  -runLaborShortage(plan, goal, directive)
+  -runWiderGrowth(plan, directive, goalKey, label)
+}
+EducationFocusPolicy522 ..> LaborMarketPolicy522
+EducationMinisterPlanner522 --> LaborMarketPolicy522
+
 @enduml

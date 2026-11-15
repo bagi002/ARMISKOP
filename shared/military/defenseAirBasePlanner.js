@@ -4,11 +4,16 @@ import { distanceKm, holderOf } from './generalGeometry.js';
 // Gradnja vazduhoplovnih baza (REQ-SW-408): pokrivanje granice radijusom gradova i baza.
 const MIN_ENEMY_DISTANCE_KM = 30;
 
+// Svoje celije: drzava sama, a za konfederaciju i njene clanice (world.ownStates).
+function isOwn(world, stateId) {
+  return stateId !== null && stateId !== undefined && (world.ownStates?.has(Number(stateId)) || Number(stateId) === world.stateId);
+}
+
 function resolveBorder(world, onlyAtWar) {
   const border = [];
   const enemyCells = new Set();
   for (const [cell, holder] of world.holderByCell) {
-    if (Number(holder) !== world.stateId) continue;
+    if (!isOwn(world, holder)) continue;
     let isBorder = false;
     for (let direction = 0; direction < 6; direction += 1) {
       const next = neighborIndex(world.grid, Number(cell), direction);
@@ -23,8 +28,8 @@ function resolveBorder(world, onlyAtWar) {
 }
 
 function coverageSources(world) {
-  const cities = world.cities.filter((city) => city.holderStateId === world.stateId).map((city) => city.cell);
-  const bases = world.airBases.filter((base) => base.stateId === world.stateId).map((base) => base.cell);
+  const cities = world.cities.filter((city) => isOwn(world, city.holderStateId)).map((city) => city.cell);
+  const bases = world.airBases.filter((base) => isOwn(world, base.stateId)).map((base) => base.cell);
   return [...cities, ...bases];
 }
 
@@ -36,7 +41,7 @@ function pickBestCell(world, uncovered, enemyCells, blocked) {
   let best = null;
   for (const [cell, holder] of world.holderByCell) {
     const id = Number(cell);
-    if (Number(holder) !== world.stateId || blocked.has(id)) continue;
+    if (!isOwn(world, holder) || blocked.has(id)) continue;
     if (enemyCells.some((enemy) => distanceKm(world, enemy, id) < MIN_ENEMY_DISTANCE_KM)) continue;
     const covers = uncovered.filter((target) => distanceKm(world, id, target) <= world.airBaseRadiusKm);
     if (covers.length && (!best || covers.length > best.covers.length)) best = { cell: id, covers };

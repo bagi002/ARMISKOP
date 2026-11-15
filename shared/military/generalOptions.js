@@ -27,25 +27,31 @@ const GENERAL_OPTION_SPECS = Object.freeze([
   {
     key: 'general.buy',
     label: 'Kupovina naoruzanja',
-    summary: 'Kupuje naoruzanje koje nedostaje formacijskoj tablici i opremu novih jedinica po sastavu vojske (prvo RV i PVO), samo iz budzeta vojske koji ostane posle obaveza; raspisuje tender kada market nema dovoljno i otkazuje ugovore koji kasne.',
+    summary: 'Kupuje naoruzanje koje nedostaje formacijskoj tablici i opremu novih jedinica po sastavu vojske (prvo RV i PVO), samo iz budzeta vojske koji ostane posle obaveza; raspisuje tender samo kada na marketu nema ponude za kategoriju i odmah bira najbolju ponudu (prvo gotov proizvod), a otkazuje ugovore koji kasne. Visak novca iznad sigurnosne rezerve trosi na dodatne nove jedinice, i iznad cilja susjeda.',
     paramSpecs: [
       numberSpec('budgetSharePercent', 'Najvise % raspolozivog budzeta', 5, 100, 5, 50, '%'),
       numberSpec('maxQuantityPerOrder', 'Najvise komada po ugovoru', 1, 5000, 1, 500),
-      flagSpec('useTenders', 'Tender kada market nema dovoljno', true),
+      flagSpec('useTenders', 'Tender kada na marketu nema ponude', true),
       numberSpec('tenderMinQuantity', 'Tender za manjak od bar', 1, 5000, 1, 20),
       numberSpec('tenderDeadlineTurns', 'Rok isporuke tendera', 2, 40, 1, 8, 'poteza'),
       flagSpec('cancelLate', 'Otkazuje ugovore koji kasne', true),
-      numberSpec('lateTurns', 'Otkazuje kada serija kasni bar', 1, 20, 1, 3, 'poteza')
+      numberSpec('lateTurns', 'Otkazuje kada serija kasni bar', 1, 20, 1, 3, 'poteza'),
+      flagSpec('surplusGrowth', 'Visak novca trosi na nove jedinice (i iznad cilja)', true),
+      numberSpec('surplusReserveTurns', 'Sigurnosna rezerva', 2, 60, 1, 10, 'poteza obaveza'),
+      numberSpec('surplusMaxUnits', 'Najvise novih jedinica u planu iz viska', 3, 12, 1, 6)
     ]
   },
   {
     key: 'general.reorganize',
     label: 'Reorganizacija',
-    summary: 'Spaja oslabljene jedinice, grupise slobodne jedinice u holdinge i razbija prevelike jedinice.',
+    summary: 'Spaja oslabljene jedinice, razbija prevelike i kako vojska raste gradi hijerarhiju po blizini: mjesovite brigade (manevarske jedinice uz podrsku), pa divizije i armije; dopunjava nepopunjene formacije i rasformira one sa jednom podjedinicom.',
     paramSpecs: [
       flagSpec('merge', 'Spaja oslabljene jedinice', true),
-      flagSpec('group', 'Grupise jedinice u holding (po 3)', true),
-      flagSpec('split', 'Razbija prevelike jedinice', true)
+      flagSpec('group', 'Gradi hijerarhiju (brigade, divizije, armije)', true),
+      flagSpec('split', 'Razbija prevelike jedinice', true),
+      numberSpec('brigadeKm', 'Radijus brigade (divizija x2, armija x4)', 30, 400, 10, 150, 'km'),
+      numberSpec('divisionMinUnits', 'Divizije kada vid ima bar', 6, 200, 1, 12, 'jedinica'),
+      numberSpec('armyMinUnits', 'Armije kada vid ima bar', 18, 500, 1, 36, 'jedinica')
     ]
   },
   {
@@ -69,10 +75,11 @@ const GENERAL_OPTION_SPECS = Object.freeze([
   {
     key: 'general.reserveMoves',
     label: 'Rezervni sastav',
-    summary: 'Salje jedinice daleko od prijetnje u rezervni sastav i aktivira ih kada prijetnja raste.',
+    summary: 'Drzi spremnu bar zadati udio ukupne snage i bar zadati udio spremne snage najjaceg susjeda; manjak aktivira rezervni sastav najblizi granici, a u rezervni sastav ide samo visak daleko od granice i rata.',
     paramSpecs: [
-      numberSpec('farKm', 'Udaljenost od prijetnje', 50, 1000, 10, 300, 'km'),
-      numberSpec('keepActivePercent', 'Udio snage koji ostaje aktivan', 0, 100, 5, 50, '%'),
+      numberSpec('farKm', 'Udaljenost od rata', 50, 1000, 10, 300, 'km'),
+      numberSpec('keepActivePercent', 'Udio ukupne snage koji ostaje spreman', 0, 100, 5, 50, '%'),
+      numberSpec('matchNeighborPercent', 'Spremno bar % najjaceg susjeda', 0, 200, 5, 60, '%'),
       numberSpec('activateKm', 'Aktivira kada je neprijatelj blize od', 20, 800, 10, 200, 'km')
     ]
   },

@@ -7,12 +7,18 @@ export { isGeneralFree, isOrderFree, isSameGeneralOrder, resolveFreeBlocks } fro
 export { hasSectorDeficit, planMoveFight } from './generalMoveFightPlanner.js';
 export { planRecruit, planRefill } from './generalLogisticsPlanner.js';
 export { planRetire } from './generalRetirePlanner.js';
-export { planReorganize, planReserveMoves } from './generalOrganizationPlanner.js';
+export { planReorganize } from './generalOrganizationPlanner.js';
+export { planReserveMoves } from './generalReservePlanner.js';
+export { resolveActiveTarget } from './generalNeighborThreat.js';
 export { planBranches } from './generalBranchPlanner.js';
+export { fitsBrigade, planHierarchy } from './generalHierarchyPlanner.js';
 export { planBuy, planModernize, resolveFormationGaps, resolveFormationNeeds } from './generalProcurementPlanner.js';
 export { buildBudgetRequest } from './generalBudgetRequest.js';
 export { CELLS_PER_BASE_UNIT, resolveForceRifles, resolveForceTarget } from './generalForceTarget.js';
-export { FORCE_MIX, REQUIRED_TYPES, applyForcePlan, planForceUnits, resolveForceWeapons, unitWeapons } from './generalForceMix.js';
+export { RACE_DIMENSIONS, describeRaceLag, resolveArmsRace } from './armsRacePolicy.js';
+export {
+  FORCE_MIX, REQUIRED_TYPES, applyForcePlan, planForceUnits, resolveForceTenders, resolveForceWeapons, unitWeapons
+} from './generalForceMix.js';
 export { HEAVY_UNIT_TYPES, resolveReserveSoldierNeeds, sumReserveSoldierNeeds } from './generalReserveNeeds.js';
 // Ministar odbrane (REQ-SW-403..408).
 export { defaultSpecParams, normalizeSpecParams } from './optionParamSpecs.js';
@@ -21,6 +27,6 @@ export {
 } from './defenseOptions.js';
 export { armyWeight, planArmyBudgets } from './defenseBudgetPlanner.js';
 export { armyCoversEnemy, planCreateArmy, planEnableGenerals, resolveFrontEnemies, resolveNewArmyName } from './defenseArmyPlanner.js';
-export { isManaged, planArmyGoals, resolveForceRatio } from './defenseGoalPlanner.js';
+export { isManaged, planArmyGoals, resolveForceRatio, resolveForceRatios } from './defenseGoalPlanner.js';
 export { planAirBases } from './defenseAirBasePlanner.js';
 export { planArmyBalance } from './defenseArmyBalancePlanner.js';

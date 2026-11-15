@@ -90,4 +90,4 @@ function runNewFactory(plan, goal) {
   if (unaffordable > 0) plan.skip('new_factory', `${unaffordable} gradova ceka novu fabriku: nema dovoljno novca u ovom potezu.`);
 }
 
-export { runBestReturn, runEmployment, runNewFactory };
+export { MAX_STEPS, citiesByUnemployment, runBestReturn, runEmployment, runNewFactory };

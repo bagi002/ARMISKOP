@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { formatRoundedNumber } from '../utils/displayNumber.js';
 import { paletteColor, seriesValues, summarizeValues } from '../utils/statisticsUi';
+import { topIds } from '../utils/statisticsOverviewUi';
 import StatisticsCategoryChart from './StatisticsCategoryChart';
 import StatisticsLineChart from './StatisticsLineChart';
 import StatisticsSeriesPicker from './StatisticsSeriesPicker';
@@ -11,8 +12,9 @@ const readPoints = (point) => point.points;
 
 function StatisticsArmiesPanel({ turns, armies, categories }) {
   const colored = armies.map((army, index) => ({ ...army, color: paletteColor(index), label: `${army.name} (${army.stateName})` }));
-  const [selectedIds, setSelectedIds] = useState(() => armies.slice(0, DEFAULT_SELECTION).map((army) => army.id));
-  const [focusedId, setFocusedId] = useState(() => armies[0]?.id ?? null);
+  // Najjace vojske su podrazumijevani izbor (REQ-SW-500), a ne prve po redu.
+  const [selectedIds, setSelectedIds] = useState(() => topIds(armies, readPoints, DEFAULT_SELECTION));
+  const [focusedId, setFocusedId] = useState(() => topIds(armies, readPoints, 1)[0] ?? armies[0]?.id ?? null);
   const selected = colored.filter((army) => selectedIds.includes(army.id));
   const focused = colored.find((army) => army.id === Number(focusedId)) ?? null;
 
@@ -33,6 +35,7 @@ function StatisticsArmiesPanel({ turns, armies, categories }) {
             items={colored.map((army) => ({ id: army.id, label: army.label, color: army.color }))}
             selectedIds={selectedIds}
             onChange={setSelectedIds}
+            presets={[{ key: 'top5', label: 'Top 5', ids: topIds(armies, readPoints, 5) }]}
           />
         </div>
         <StatisticsLineChart

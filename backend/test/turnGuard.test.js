@@ -1,0 +1,42 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+
+process.env.ARMISKOP_DB_PATH = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'armiskop-turn-guard-')), 'guard.sqlite');
+
+const { initializeDatabase, run } = await import('../src/config/database.js');
+const { parseExpectedTurnNumber, runTurnExclusive } = await import('../src/services/simulationTurnGuard.js');
+
+await initializeDatabase();
+const inserted = await run(
+  "INSERT INTO simulations (name, start_year, current_year, current_month, turn_number, mode) VALUES ('G', 2030, 2030, 1, 4, 'single');"
+);
+const simulationId = Number(inserted.lastID);
+
+test('parseExpectedTurnNumber prihvata izostavljen ili nenegativan ceo broj', () => {
+  assert.equal(parseExpectedTurnNumber({}), null);
+  assert.equal(parseExpectedTurnNumber({ expectedTurnNumber: 3 }), 3);
+  assert.throws(() => parseExpectedTurnNumber({ expectedTurnNumber: -1 }), { code: 'invalid_expected_turn' });
+  assert.throws(() => parseExpectedTurnNumber({ expectedTurnNumber: 'x' }), { code: 'invalid_expected_turn' });
+});
+
+test('drugi istovremeni obracun iste simulacije se odbija', async () => {
+  let release;
+  const first = runTurnExclusive(simulationId, null, () => new Promise((resolve) => { release = resolve; }));
+  await assert.rejects(runTurnExclusive(simulationId, null, async () => 'drugi'), { code: 'turn_in_progress' });
+  release('prvi');
+  assert.equal(await first, 'prvi');
+  assert.equal(await runTurnExclusive(simulationId, null, async () => 'treci'), 'treci');
+});
+
+test('zastareli ocekivani potez se odbija, tacan prolazi', async () => {
+  await assert.rejects(runTurnExclusive(simulationId, 3, async () => 'x'), { code: 'turn_already_processed' });
+  assert.equal(await runTurnExclusive(simulationId, 4, async () => 'ok'), 'ok');
+});
+
+test('greska obracuna oslobadja zakljucavanje', async () => {
+  await assert.rejects(runTurnExclusive(simulationId, null, async () => { throw new Error('pad'); }), /pad/);
+  assert.equal(await runTurnExclusive(simulationId, null, async () => 'opet'), 'opet');
+});

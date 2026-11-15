@@ -29,6 +29,7 @@
 
 .state-color-dot { width: 0.6rem; height: 0.6rem; flex: none; border-radius: 50%; }
 .engineer-emigrant { color: var(--skill-development); font-size: 0.72rem; }
+.engineer-confederation { display: inline-flex; align-items: center; gap: 0.25rem; color: var(--text-secondary); font-size: 0.72rem; }
 .engineer-unemployed { color: var(--danger); font-size: 0.82rem; }
 
 .engineer-level-cell,

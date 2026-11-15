@@ -1,5 +1,7 @@
 import { useState } from 'react';
+import { METRIC_GROUPS, metricsOfGroup } from '../utils/statisticsExtraMetrics';
 import { STATE_METRICS, seriesValues, summarizeValues } from '../utils/statisticsUi';
+import { topIds } from '../utils/statisticsOverviewUi';
 import { NATIONALITY_MODES, WORLD_KEY } from '../utils/statisticsNationalityUi';
 import StatisticsCategoryChart from './StatisticsCategoryChart';
 import StatisticsLineChart from './StatisticsLineChart';
@@ -16,18 +18,32 @@ const BREAKDOWNS = [
   { key: 'nationality', label: 'Po nacionalnosti' }
 ];
 
-function StatisticsStatesPanel({ turns, states, categories, nationalities }) {
-  const [metricKey, setMetricKey] = useState('territory');
+const metricReader = (key) => (point) => point[key];
+
+// initialStateId/initialMetricKey: drzava i pokazatelj otvoreni iz Pregleda (REQ-SW-500).
+function StatisticsStatesPanel({ turns, states, categories, nationalities, initialStateId = null, initialMetricKey = null }) {
+  const [metricKey, setMetricKey] = useState(() => (STATE_METRICS.some((item) => item.key === initialMetricKey) ? initialMetricKey : 'armyPoints'));
   const [breakdown, setBreakdown] = useState('states');
   const [scope, setScope] = useState(WORLD_KEY);
   const [shareMode, setShareMode] = useState('count');
-  const [selectedIds, setSelectedIds] = useState(() => states.filter((state) => !state.isConfederation).slice(0, DEFAULT_SELECTION).map((state) => state.id));
-  const [focusedId, setFocusedId] = useState(() => states[0]?.id ?? null);
+  const [selectedIds, setSelectedIds] = useState(() => {
+    const top = topIds(states, metricReader(metricKey), DEFAULT_SELECTION);
+    return initialStateId && !top.includes(initialStateId) ? [initialStateId, ...top].slice(0, DEFAULT_SELECTION) : top;
+  });
+  const [focusedId, setFocusedId] = useState(() => initialStateId ?? topIds(states, metricReader('armyPoints'), 1)[0] ?? states[0]?.id ?? null);
   const metric = STATE_METRICS.find((item) => item.key === metricKey);
+  const [groupKey, setGroupKey] = useState('all');
+  const groupMetrics = metricsOfGroup(STATE_METRICS, groupKey);
+  const changeGroup = (key) => {
+    setGroupKey(key);
+    const visible = metricsOfGroup(STATE_METRICS, key);
+    if (!visible.some((item) => item.key === metricKey)) setMetricKey(visible[0].key);
+  };
   const isPopulation = metricKey === 'population';
   const byNationality = isPopulation && breakdown === 'nationality';
   const selected = states.filter((state) => selectedIds.includes(state.id));
-  const readValue = (point) => point[metricKey];
+  const readValue = metricReader(metricKey);
+  const presets = [{ key: 'top5', label: 'Top 5', ids: topIds(states, readValue, 5) }];
   const focused = states.find((state) => state.id === Number(focusedId)) ?? null;
 
   return (
@@ -35,7 +51,8 @@ function StatisticsStatesPanel({ turns, states, categories, nationalities }) {
       <section className="panel-card economy-card stats-card stats-workspace">
         <header className="stats-workspace-head">
           <h2>Drzave kroz vreme</h2>
-          <StatisticsMetricTabs metrics={STATE_METRICS} activeKey={metricKey} onChange={setMetricKey} />
+          <StatisticsSegmented options={METRIC_GROUPS} activeKey={groupKey} onChange={changeGroup} label="Grupa pokazatelja" />
+          <StatisticsMetricTabs metrics={groupMetrics} activeKey={metricKey} onChange={setMetricKey} />
           {metric.note ? <p className="muted-text stats-metric-note">{metric.note}</p> : null}
         </header>
         <div className="stats-controls">
@@ -59,6 +76,7 @@ function StatisticsStatesPanel({ turns, states, categories, nationalities }) {
               items={states.map((state) => ({ id: state.id, label: state.name, color: state.color ?? DEFAULT_COLOR, hint: state.isConfederation ? 'Konfederacija (zbir clanica)' : undefined }))}
               selectedIds={selectedIds}
               onChange={setSelectedIds}
+              presets={presets}
             />
           )}
         </div>

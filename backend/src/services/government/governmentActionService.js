@@ -1,6 +1,7 @@
 import { isGovernmentPost, resolvePostLabel } from '../../../../shared/government/index.js';
 import { run } from '../../config/database.js';
 import { applyGovernmentLeaderName } from '../../repositories/government/governmentLeaderNameRepository.js';
+import { loadGovernmentWorkStateIds } from '../../repositories/confederationMembershipRepository.js';
 import { withTransaction } from '../../repositories/simulationWarWriteHelpers.js';
 import { findSimulationTurnNumber } from '../../repositories/simulationCityRepository.js';
 import { findSimulationEngineer } from '../../repositories/simulationEngineerRepository.js';
@@ -33,8 +34,8 @@ async function appointGovernmentMember(simulationIdValue, stateIdValue, payload)
   const { simulation, state, turnNumber } = await loadGovernmentContext(simulationIdValue, stateIdValue);
   const engineer = await findSimulationEngineer(simulation.id, engineerId);
   if (!engineer) throw notFoundError('Inzenjer nije pronadjen u ovoj simulaciji.', 'engineer_not_found');
-  if (engineer.workStateId !== state.id) {
-    throw conflictError('Clan vlade mora da radi u ovoj drzavi.', 'engineer_not_in_state');
+  if (!(await loadGovernmentWorkStateIds(simulation.id, state.id)).has(engineer.workStateId)) {
+    throw conflictError('Clan vlade mora da radi u ovoj drzavi (za konfederaciju: u nekoj clanici).', 'engineer_not_in_state');
   }
   const posts = await listStateGovernmentPosts(state.id);
   if (posts.some((entry) => entry.post === post && entry.engineer.id === engineer.id)) {

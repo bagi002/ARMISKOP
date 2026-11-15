@@ -1,5 +1,6 @@
 import { decideMembershipVote, decideResolutionVote, resolveSurplus, roundDown, summarizeResolution } from '../../../../shared/government/index.js';
 import { getSimulationUnSnapshot } from '../../repositories/simulationUnReadRepository.js';
+import { listActiveWarSides } from '../../repositories/premier/premierWarRepository.js';
 import { eur } from '../defense/defensePlanService.js';
 import { attempt } from '../general/generalReport.js';
 import { loadFinanceState } from '../finance/financeContext.js';
@@ -14,9 +15,13 @@ function hasVoted(item, stateId) {
   return (item.votes ?? []).some((vote) => Number(vote.voterStateId) === stateId);
 }
 
-function planVotes(world, params, snapshot) {
+function planVotes(world, params, snapshot, wars) {
   const actions = [];
   const notes = [];
+  const un = {
+    wars, treasuryBudget: snapshot.treasuryBudget,
+    budgets: new Map(snapshot.memberStates.map((member) => [member.stateId, member.budget]))
+  };
   snapshot.membershipRequests.filter((request) => request.status === 'pending' && request.stateId !== world.stateId && !hasVoted(request, world.stateId))
     .forEach((request) => {
       const verdict = decideMembershipVote(world.relationOf(world.stateId, request.stateId), params);
@@ -24,7 +29,7 @@ function planVotes(world, params, snapshot) {
     });
   snapshot.resolutions.filter((resolution) => resolution.status === 'pending' && !hasVoted(resolution, world.stateId)).forEach((resolution) => {
     const verdict = decideResolutionVote({
-      ...summarizeResolution(resolution, world),
+      ...summarizeResolution(resolution, world, un),
       proposerRelation: world.relationOf(world.stateId, resolution.proposerStateId)
     }, params);
     if (verdict.vote === 'none') notes.push(`Rezolucija ${resolution.resolutionNumber}: uzdrzan (${verdict.reason}).`);
@@ -47,7 +52,7 @@ async function planUn(world, params) {
   }
   const leave = planLeaveUn(world, params);
   if (leave) return { actions: [leave], skipped: [], notes: [] };
-  const { actions, notes } = planVotes(world, params, snapshot);
+  const { actions, notes } = planVotes(world, params, snapshot, await listActiveWarSides(world.simulationId));
   const proposal = await planUnProposal(world, params, snapshot);
   if (proposal) actions.push(proposal);
   if (params.contributionPercent > 0) {

@@ -3,6 +3,7 @@ import { all, run } from '../config/database.js';
 import { buildArmySnapshots, buildStateSnapshots } from '../models/simulationStatisticsModel.js';
 import { loadStateKnowledge } from '../services/education/knowledgeIndexService.js';
 import { recordStateNationalitySnapshot } from './simulationNationalityStatisticsRepository.js';
+import { loadStateStatisticsExtras } from './simulationStatisticsExtrasRepository.js';
 
 async function findSimulationTurn(simulationId) {
   const [row] = await all(
@@ -42,13 +43,18 @@ async function recordTurnSnapshot(simulationId) {
   if (!turn) return;
   const { states, armies } = await loadCurrentSnapshots(simulationId);
   const { byState: knowledge } = await loadStateKnowledge(simulationId);
+  const extras = await loadStateStatisticsExtras(simulationId);
   for (const state of states) {
+    const extra = extras.get(state.stateId) ?? {};
     await run(
       `INSERT OR REPLACE INTO simulation_state_turn_stats
-        (simulation_id, state_id, turn_number, year, month, territory, population, budget, army_points, category_stats, knowledge_index)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);`,
+        (simulation_id, state_id, turn_number, year, month, territory, population, budget, army_points, category_stats, knowledge_index,
+         unemployment_percent, factory_count, university_count, infrastructure_avg, soldiers)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);`,
       [simulationId, state.stateId, turn.turnNumber, turn.year, turn.month, state.territory, state.population,
-        state.budget, state.armyPoints, JSON.stringify(state.categories), knowledge.get(state.stateId)?.index ?? 0]
+        state.budget, state.armyPoints, JSON.stringify(state.categories), knowledge.get(state.stateId)?.index ?? 0,
+        extra.unemploymentPercent ?? null, extra.factoryCount ?? null, extra.universityCount ?? null,
+        extra.infrastructureAvg ?? null, extra.soldiers ?? null]
     );
   }
   for (const army of armies) {

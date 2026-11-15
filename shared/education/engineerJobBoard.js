@@ -7,17 +7,22 @@ function resolveFactoryAttractionBase(factory) {
   return FACTORY_ATTRACTION_PER_LEVEL * Math.max(1, Number(factory.level) || 1) + FACTORY_ATTRACTION_PER_STAFFING * staffing;
 }
 
+// Podrucje trzista inzenjera (REQ-SW-512): konfederacija za drzavu clanicu, inace sama drzava.
+const ownScope = (stateId) => stateId;
+
 // Stanje rasporeda: broj inzenjera po fabrici i po fabrici i vestini. Okupirane fabrike se ne nude.
-function createJobBoard(factories, engineers) {
+// Otvorene fabrike su grupisane po podrucju (scopeOf drzave fabrike).
+function createJobBoard(factories, engineers, scopeOf = ownScope) {
   const factoryById = new Map(factories.map((factory) => [factory.id, factory]));
-  const openByState = new Map();
+  const openByScope = new Map();
   factories.forEach((factory) => {
     if (factory.isOccupied) return;
-    if (!openByState.has(factory.stateId)) openByState.set(factory.stateId, []);
-    openByState.get(factory.stateId).push(factory);
+    const scope = scopeOf(factory.stateId);
+    if (!openByScope.has(scope)) openByScope.set(scope, []);
+    openByScope.get(scope).push(factory);
   });
-  openByState.forEach((list) => list.sort((left, right) => left.id - right.id));
-  const board = { factoryById, openByState, counts: new Map(), skillCounts: new Map() };
+  openByScope.forEach((list) => list.sort((left, right) => left.id - right.id));
+  const board = { factoryById, openByScope, counts: new Map(), skillCounts: new Map() };
   engineers.forEach((engineer) => {
     if (engineer.factoryId !== null && factoryById.has(engineer.factoryId)) addToBoard(board, engineer, engineer.factoryId);
   });
@@ -48,10 +53,10 @@ function resolveAttraction(board, engineer, factory) {
   return resolveFactoryAttractionBase(factory) / (1 + others + sameSkill);
 }
 
-// Najprivlacnija otvorena fabrika drzave za inzenjera (pri jednakom P manji ID fabrike).
-function findBestFactory(board, engineer, stateId, excludeFactoryId = null) {
+// Najprivlacnija otvorena fabrika podrucja za inzenjera (pri jednakom P manji ID fabrike).
+function findBestFactory(board, engineer, scopeId, excludeFactoryId = null) {
   let best = null;
-  (board.openByState.get(stateId) ?? []).forEach((factory) => {
+  (board.openByScope.get(scopeId) ?? []).forEach((factory) => {
     if (factory.id === excludeFactoryId) return;
     const score = resolveAttraction(board, engineer, factory);
     if (!best || score > best.score) best = { factory, score };
@@ -77,6 +82,7 @@ export {
   createJobBoard,
   currentAttraction,
   findBestFactory,
+  ownScope,
   removeFromBoard,
   resolveAttraction,
   resolveFactoryAttractionBase

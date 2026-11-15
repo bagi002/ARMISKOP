@@ -1,5 +1,6 @@
 import { neighborIndex } from '../map/hexGrid.js';
 import { clusterSectors, distanceKm, holderOf, nearestBy } from './generalGeometry.js';
+import { blocStrength } from './generalNeighborThreat.js';
 
 // Mirnodopski raspored (REQ-SW-469): bez neprijatelja general drzi slobodne kopnene jedinice uz granice
 // sa stranim susjedima; snaga se dijeli po vojsci susjeda, a svaka granica dobija bar jednu jedinicu.
@@ -30,9 +31,10 @@ function borderCellsByNeighbor(world, friendly) {
   return byNeighbor;
 }
 
-// Ukupna snaga susjeda, nezavisno od toga gdje su mu jedinice ovog poteza (stabilan raspored, REQ-SW-497).
+// Ukupna snaga susjeda, nezavisno od toga gdje su mu jedinice ovog poteza (stabilan raspored, REQ-SW-497);
+// clanica konfederacije nosi snagu cijele konfederacije (REQ-SW-521).
 function neighborStrength(world, neighborId) {
-  return world.units.filter((unit) => Number(unit.stateId) === Number(neighborId)).reduce((sum, unit) => sum + unit.strength, 0);
+  return blocStrength(world, neighborId);
 }
 
 // Glavni sektor granice: najduzi dio granice; ne zavisi od kretanja stranih jedinica, pa ne skace iz poteza u potez.

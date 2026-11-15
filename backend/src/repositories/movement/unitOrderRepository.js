@@ -4,7 +4,7 @@ import { ARMY_ZONE, resolveGroupZone, resolveGroupZones } from '../../../../shar
 import { withdrawBattleUnits } from '../simulationBattleWithdrawalRepository.js';
 import { findSimulationTurnNumber } from '../simulationArmyReserveRepository.js';
 import { loadMovementRelations } from './movementRelationsRepository.js';
-import { orderError, resolveFormationTargets, resolveOrderTarget } from './orderTargetResolver.js';
+import { assertReserveOrderType, assertReserveTarget, orderError, resolveFormationTargets, resolveOrderTarget } from './orderTargetResolver.js';
 import { joinAirUnitsToBattle } from './airStrikeRepository.js';
 import { listAirBases } from '../airBases/airBaseRepository.js';
 import {
@@ -43,13 +43,15 @@ async function loadOrderGroup(simulationId, armyId, groupId) {
   const placed = collectUnitRows(rows, group).filter((row) => isPositionedUnit(row, zones) && row.map_cell !== null);
   if (!placed.length) throw orderError('Nijedna jedinica ove grupe nije na mapi.');
   // Jedinice u rezervnom sastavu ostaju gdje jesu; naredjenje dobijaju ostale jedinice formacije (REQ-SW-495).
-  const units = placed.filter((row) => resolveGroupZone(zones, row.id).zone !== ARMY_ZONE.FORMATION);
-  if (!units.length) throw orderError('Jedinica u rezervnom sastavu stoji u gradu i ne krece se.');
+  // Grupa samo od rezervnog sastava se moze premjestiti u svoj grad (reserveOnly, REQ-SW-501).
+  const active = placed.filter((row) => resolveGroupZone(zones, row.id).zone !== ARMY_ZONE.FORMATION);
+  const reserveOnly = active.length === 0;
+  const units = reserveOnly ? placed : active;
   // Prinudno povlacenje (REQ-SW-356) se ne moze otkazati ni promijeniti dok se ne izvrsi.
   if (units.some((row) => parseOrder(row.map_order)?.forced)) {
     throw orderError('Jedinica je u prinudnom povlacenju posle poraza; naredjenje se ne moze mijenjati dok ne stigne.');
   }
-  return { rows, group, units };
+  return { rows, group, units, reserveOnly };
 }
 
 function pickMovers(type, units) {
@@ -96,8 +98,9 @@ async function issueGroupOrder(simulationId, armyId, groupId, payload = {}, { is
   await ensureUnitPositions(simulationId, movement.relations);
   const context = await loadMovementMap(simulationId);
   if (!context) throw orderError('Simulacija nema mapu.');
-  const { rows, group, units } = await loadOrderGroup(simulationId, armyId, groupId);
+  const { rows, group, units, reserveOnly } = await loadOrderGroup(simulationId, armyId, groupId);
   if (group.branch_kind) throw orderError('Vid vojske nije formacija na mapi; naredjenje se daje njegovim jedinicama.');
+  if (reserveOnly) assertReserveOrderType(type);
   const airborne = type === 'join_battle' ? units.filter((row) => isBaseBound(row.unit_type)) : [];
   if (airborne.length) await withOrderTransaction(() => joinAirUnitsToBattle({
     simulationId, context, battleId: payload.targetBattleId, rows: airborne, membersOf: movement.membersOf
@@ -110,6 +113,8 @@ async function issueGroupOrder(simulationId, armyId, groupId, payload = {}, { is
     simulationId, context, relations: movement.relations, armyStateId: group.state_id, type, payload, rows, cities, isAllowed,
     airBases: type === 'rebase' ? await listAirBases(simulationId) : []
   });
+  if (reserveOnly) assertReserveTarget({ context, relations: movement.relations, armyStateId: group.state_id, cell });
+  const extra = reserveOnly ? { ...(orderExtra ?? {}), reserveMove: true, friendlyOnly: true } : orderExtra;
   const engagements = type === 'retreat' ? await listActiveEngagements(simulationId, movers.map((row) => Number(row.id))) : [];
   const engagedIds = new Set(engagements.map((row) => Number(row.group_id)));
   const models = movers.filter((row) => !engagedIds.has(Number(row.id))).map((row) => ({ id: Number(row.id), cell: Number(row.map_cell) }));
@@ -121,7 +126,7 @@ async function issueGroupOrder(simulationId, armyId, groupId, payload = {}, { is
     const unitTarget = targets ? targets.get(unit.id) : type === 'rebase' ? cell : null;
     const path = needsPath ? findHexPath(context.grid, unit.cell, unitTarget, isAllowed) : null;
     if (needsPath && !path) throw orderError('Nema puta do cilja po teritoriji na koju vojska smije.');
-    return { id: unit.id, order: { type, target, unitTarget, path, formationId, issuedTurn, patrolIndex: 0, ...(issuedBy ? { issuedBy } : {}), ...(orderExtra ?? {}) } };
+    return { id: unit.id, order: { type, target, unitTarget, path, formationId, issuedTurn, patrolIndex: 0, ...(issuedBy ? { issuedBy } : {}), ...(extra ?? {}) } };
   });
 
   if (engagements.length) await withdrawFromBattles(simulationId, engagements);
@@ -145,7 +150,8 @@ async function withOrderTransaction(work) {
 }
 
 async function cancelGroupOrder(simulationId, armyId, groupId) {
-  const { units } = await loadOrderGroup(simulationId, armyId, groupId);
+  const { units, reserveOnly } = await loadOrderGroup(simulationId, armyId, groupId);
+  if (reserveOnly) throw orderError('Rezervni sastav ne staje van grada; izaberi drugi svoj grad.');
   for (const row of units) await run('UPDATE simulation_army_groups SET map_order = NULL, move_progress = 0 WHERE id = ?;', [row.id]);
 }
 

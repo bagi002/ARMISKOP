@@ -7,7 +7,10 @@ import {
   resolveUniversityBuildCost
 } from '../education/universityPolicy.js';
 import { EDUCATION_DIRECTIVE_POLICY } from './educationDirectivePolicy.js';
-import { isCityEligible, labelPlanEntries, priorityFirst, resolveMinisterBudget } from './ministryDirectiveCore.js';
+import { describeLabor, summarizeLaborMarket } from './laborMarketPolicy.js';
+import {
+  SURPLUS_GOAL, isCityEligible, labelPlanEntries, priorityFirst, resolveMinisterBudget, runSurplusStage
+} from './ministryDirectiveCore.js';
 
 // Planer ministra obrazovanja (REQ-SW-314). cities: [{ id, name, population, isOccupied, ownSharePercent,
 // universities: [{ id, name, xp, level }] }]; upkeep: odrzavanje univerziteta u ovom potezu (ministar ga ne dira).
@@ -21,6 +24,7 @@ function createPlan(cities, directive, available) {
   const eligible = cities.filter((city) => isCityEligible(city, directive));
   const plan = {
     remaining: available,
+    labor: summarizeLaborMarket(cities),
     cities: eligible,
     universities: eligible.flatMap((city) => city.universities
       .filter(() => !city.isOccupied)
@@ -30,10 +34,12 @@ function createPlan(cities, directive, available) {
     invest(uni, xp, goal, reason, extra = {}) {
       const cost = xp * UNIVERSITY_XP_POINT_COST;
       if (xp <= 0 || xp > MAX_UNIVERSITY_XP_PER_ACTION || cost > plan.remaining + 1e-6) return false;
-      if (directive.maxPerUniversity > 0 && uni.spent + cost > directive.maxPerUniversity + 1e-6) return false;
+      // Jedan pun nivo u potezu prolazi i preko ogranicenja (REQ-SW-506), da kasa ne ostane zarobljena.
+      if (directive.maxPerUniversity > 0 && uni.raised && uni.spent + cost > directive.maxPerUniversity + 1e-6) return false;
       const levelBefore = uni.level;
       uni.xp += xp;
       uni.level = resolveFactoryLevel(uni.xp);
+      uni.raised = uni.raised || uni.level > levelBefore;
       uni.spent += cost;
       plan.remaining -= cost;
       plan.actions.push({
@@ -91,7 +97,7 @@ function explainNoGraduates(plan, goal, directive) {
   }
   const cheapest = below.map((uni) => ({ uni, cost: xpToLevelUp(uni) * UNIVERSITY_XP_POINT_COST })).sort((l, r) => l.cost - r.cost)[0];
   const step = `Sledeci nivo univerziteta ${cheapest.uni.name} (${cheapest.uni.level} -> ${cheapest.uni.level + 1}) kosta oko ${eur(cheapest.cost)}`;
-  if (directive.maxPerUniversity > 0 && cheapest.cost > directive.maxPerUniversity) {
+  if (directive.maxPerUniversity > 0 && cheapest.uni.raised && cheapest.uni.spent + cheapest.cost > directive.maxPerUniversity) {
     plan.skip(goal.key, `${step}, vise od ogranicenja po univerzitetu (${eur(directive.maxPerUniversity)}).`);
     return;
   }
@@ -129,11 +135,40 @@ function runNewUniversity(plan, goal) {
   if (waiting.length > 0) plan.skip(goal.key, `Nema dovoljno novca za univerzitet u gradu ${waiting.map((city) => city.name).join(', ')}.`);
 }
 
+// Ulaganje viska (REQ-SW-506): nivoi univerziteta preko praga cilja, pa univerziteti i u manjim gradovima.
+const SURPLUS_UNIVERSITY_LEVEL = 30;
+const SURPLUS_UNIVERSITY_POPULATION = 10000;
+
+function runWiderGrowth(plan, directive, goalKey, label) {
+  runMoreGraduates(plan, { key: goalKey, threshold: SURPLUS_UNIVERSITY_LEVEL }, directive);
+  if (plan.remaining <= 0) return;
+  const building = new Set(plan.actions.filter((action) => action.type === 'build').map((action) => action.cityId));
+  plan.cities
+    .filter((city) => !city.isOccupied && city.universities.length === 0 && !building.has(city.id)
+      && city.population >= SURPLUS_UNIVERSITY_POPULATION)
+    .sort((left, right) => right.population - left.population)
+    .forEach((city) => plan.build(city, resolveUniversityBuildCost(0), goalKey, `${label}: grad bez univerziteta (${city.population} stanovnika)`));
+}
+
+function runSurplus(plan, directive) {
+  runWiderGrowth(plan, directive, SURPLUS_GOAL, 'Visak kase');
+}
+
+// Manjak radnika (REQ-SW-522): bez nezaposlenih rast trazi inzenjere (racionalizacija, produktivnost), ne nove fabrike.
+function runLaborShortage(plan, goal, directive) {
+  if (plan.labor.residents <= 0 || plan.labor.unemploymentPercent > goal.threshold) {
+    plan.skip(goal.key, `Trziste rada: ${describeLabor(plan.labor)}, iznad praga ${goal.threshold}%.`);
+    return;
+  }
+  runWiderGrowth(plan, directive, goal.key, `Manjak radnika (${describeLabor(plan.labor)})`);
+}
+
 const GOAL_RUNNERS = Object.freeze({
   keep_level: runKeepLevel,
   finish_level: runFinishLevel,
   more_graduates: runMoreGraduates,
-  new_university: runNewUniversity
+  new_university: runNewUniversity,
+  labor_shortage: runLaborShortage
 });
 
 function planEducationMinister({ cities = [], pot = 0, upkeep = 0, directive }) {
@@ -142,6 +177,7 @@ function planEducationMinister({ cities = [], pot = 0, upkeep = 0, directive }) 
   directive.goals.filter((goal) => goal.enabled && GOAL_RUNNERS[goal.key]).forEach((goal) => {
     if (plan.remaining > 0) GOAL_RUNNERS[goal.key](plan, goal, directive);
   });
+  runSurplusStage(plan, pot - upkeep, directive, (stage) => runSurplus(stage, directive));
   return {
     pot,
     upkeep,

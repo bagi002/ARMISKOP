@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
-import { useCityLink } from '../../context/ConfederationViewContext';
+import { useEffect, useMemo, useRef } from 'react';
+import { useLocation, useSearchParams } from 'react-router-dom';
+import { CityReturnProvider, useCityLink } from '../../context/ConfederationViewContext';
+import { buildCitiesReturnPath } from '../../utils/cityReturnPath';
 import { withParam } from '../../utils/engineerFilters';
 import { CITY_FILTERS, CITY_SORTS, countCityFilters, filterStateCities, readCityDirectory } from '../../utils/stateCityDirectory';
 import { EducationViewToggle } from '../education/EducationSkillChips';
@@ -8,10 +9,13 @@ import SimulationCitiesTable from '../SimulationCitiesTable';
 import StateCityTile from './StateCityTile';
 
 // Kartica "Gradovi": brzi filteri sa brojem, pretraga, sortiranje, kartice ili tabela; grad iz ?city= je istaknut (REQ-SW-259).
+// Filteri i pretraga (?q=) su u URL-u, a otvoreni grad nosi povratnu adresu ove kartice (REQ-SW-511).
 function StateCitiesDirectory({ simulationId, cities, showState }) {
   const [searchParams, setSearchParams] = useSearchParams();
-  const [query, setQuery] = useState('');
+  const { pathname } = useLocation();
+  const query = searchParams.get('q') ?? '';
   const { canOpenCity } = useCityLink();
+  const returnTo = buildCitiesReturnPath(pathname, searchParams);
   const directory = readCityDirectory(searchParams);
   const highlightRef = useRef(null);
   const sectionRef = useRef(null);
@@ -34,6 +38,7 @@ function StateCitiesDirectory({ simulationId, cities, showState }) {
   }
 
   return (
+    <CityReturnProvider returnTo={returnTo}>
     <section ref={sectionRef} className="panel-card state-cities-directory">
       <div className="education-chips" role="group" aria-label="Brzi filteri gradova">
         {CITY_FILTERS.map((option) => (
@@ -52,7 +57,7 @@ function StateCitiesDirectory({ simulationId, cities, showState }) {
       </div>
       <div className="education-toolbar">
         <input type="search" className="education-search" value={query} placeholder="Trazi grad" aria-label="Pretraga gradova"
-          onChange={(event) => setQuery(event.target.value)} />
+          onChange={(event) => setParam('q', event.target.value)} />
         <select value={directory.sort} aria-label="Sortiranje" onChange={(event) => setParam('sort', event.target.value === 'population' ? '' : event.target.value)}>
           {Object.entries(CITY_SORTS).map(([key, option]) => <option key={key} value={key}>Sortiraj: {option.label}</option>)}
         </select>
@@ -83,6 +88,7 @@ function StateCitiesDirectory({ simulationId, cities, showState }) {
         </div>
       ) : null}
     </section>
+    </CityReturnProvider>
   );
 }
 

@@ -18,24 +18,32 @@ function fillOf(group) {
 }
 
 // Prag vazi po kategoriji (REQ-SW-499): ukupna popunjenost je u komadima, pa bi puske sakrile prazno tesko
-// naoruzanje. Popunjavaju se i jedinice rezervnog sastava (nisu u bici ni u fazi ulaska/izlaska).
+// naoruzanje. Popunjavaju se i jedinice rezervnog sastava (nisu u bici ni u fazi ulaska/izlaska). Rezerva se
+// trosi redom jedinica (REQ-SW-515), pa jedinica kojoj nista ne ostane ne dobija praznu radnju.
 function planRefill(army, params) {
   const threshold = params.fillThresholdPercent / 100;
+  const reserve = { ...army.reserveCounts };
   const units = army.groups.filter((group) => group.type === 'unit' && !group.isDefault && !group.phase && !group.engagedBattleId
     && (group.zone === 'active' || group.zone === 'formation'))
     .sort((left, right) => Number(left.zone !== 'active') - Number(right.zone !== 'active'));
-  return units.map((group) => ({
-    group,
-    fill: fillOf(group),
-    lacking: !group.capacity ? [] : WEAPON_CATEGORY_ORDER.filter((category) => {
+  const actions = [];
+  units.forEach((group) => {
+    if (!group.capacity) return;
+    const lacking = WEAPON_CATEGORY_ORDER.filter((category) => {
       const maximum = group.capacity[category] ?? 0;
-      return maximum > 0 && (group.counts[category] ?? 0) < maximum * threshold && (army.reserveCounts[category] ?? 0) > 0;
-    })
-  })).filter(({ lacking }) => lacking.length > 0)
-    .map(({ group, fill, lacking }) => ({
+      return maximum > 0 && (group.counts[category] ?? 0) < maximum * threshold && (reserve[category] ?? 0) > 0;
+    });
+    if (!lacking.length) return;
+    lacking.forEach((category) => {
+      const gap = Math.max(0, (group.capacity[category] ?? 0) - (group.counts[category] ?? 0));
+      reserve[category] = Math.max(0, (reserve[category] ?? 0) - gap);
+    });
+    actions.push({
       groupId: group.id, name: group.name,
-      reason: `${group.name}: popunjenost ${Math.round(fill * 100)}%, fali ${lacking.join(', ')}`
-    }));
+      reason: `${group.name}: popunjenost ${Math.round(fillOf(group) * 100)}%, fali ${lacking.join(', ')}`
+    });
+  });
+  return actions;
 }
 
 function clampPersonnel(value) {
@@ -104,9 +112,18 @@ function planNewUnits(army, params, salaryStart, result) {
     const planned = plannedType(queue, reserve);
     const need = planned ? null : resolveReserveSoldierNeeds(reserve)
       .filter((entry) => entry.soldiers >= PERSONNEL_LIMITS.min).sort((left, right) => score(right) - score(left))[0];
-    if (!planned && !need && army.forceUnits?.length && !queue.includes('infantry')) break;
+    // Puske cekaju tesko naoruzanje planiranih rodova; samo visak preko njihovih vojnika postaje pjesadija (REQ-SW-515).
+    const surplus = rifles - queue.reduce((sum, type) => sum + resolveDefaultPersonnel(type), 0);
+    const waiting = !planned && !need && army.forceUnits?.length && !queue.includes('infantry');
+    if (waiting && surplus < params.newUnitMinRifles) {
+      if (!result.actions.some((action) => action.kind === 'newUnit')) {
+        result.skipped.push(`Nova jedinica: ${rifles} pusaka u Rezervi ceka tesko naoruzanje za ${queue.map(resolveUnitTypeLabel).join(', ')}`);
+      }
+      break;
+    }
     const unitType = planned?.unitType ?? need?.unitType ?? 'infantry';
-    const personnel = Math.min(resolveDefaultPersonnel(unitType), rifles, planned?.capacity ?? Infinity, Math.floor(salaryLeft / SOLDIER_SALARY.active));
+    const rifleLimit = waiting ? surplus : rifles;
+    const personnel = Math.min(resolveDefaultPersonnel(unitType), rifleLimit, planned?.capacity ?? Infinity, Math.floor(salaryLeft / SOLDIER_SALARY.active));
     if (personnel < PERSONNEL_LIMITS.min) {
       result.skipped.push('Nova jedinica: nema budzeta za plate');
       break;

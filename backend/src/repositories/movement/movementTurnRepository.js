@@ -1,5 +1,5 @@
 import { all, run } from '../../config/database.js';
-import { isBaseBound } from '../../../../shared/movement/index.js';
+import { isBaseBound, resolveReserveSpeedFactor } from '../../../../shared/movement/index.js';
 import { ARMY_ZONE, resolveGroupZone, resolveGroupZones } from '../../../../shared/weapons/armyReserveGroups.js';
 import { runMovementTurn } from '../../models/movementTurnModel.js';
 import { moveTerritoryKm2 } from '../simulationAlliedTerritoryRepository.js';
@@ -66,11 +66,13 @@ async function buildUnits(simulationId) {
   ]);
   const zones = resolveGroupZones(rows);
   return rows.filter((row) => isPositionedUnit(row, zones) && row.map_cell !== null).map((row) => {
-    const isActive = resolveGroupZone(zones, row.id).zone === ARMY_ZONE.ACTIVE;
+    const zone = resolveGroupZone(zones, row.id);
+    const isActive = zone.zone === ARMY_ZONE.ACTIVE;
     const ground = isActive && !isBaseBound(row.unit_type);
     const order = parseOrder(row.map_order);
-    // Rezervni sastav stoji, osim pokreta ka gradu pri ulasku u sastav (REQ-SW-494).
-    const keepsOrder = isActive || order?.formationMarch === true;
+    // Rezervni sastav stoji, osim pokreta ka gradu pri ulasku u sastav (REQ-SW-494) i premjestanja
+    // u svoj grad, koje ide duplo sporije (REQ-SW-501).
+    const keepsOrder = isActive || order?.formationMarch === true || order?.reserveMove === true;
     return {
       id: Number(row.id),
       stateId: Number(row.state_id),
@@ -78,6 +80,7 @@ async function buildUnits(simulationId) {
       cell: Number(row.map_cell),
       progress: Number(row.move_progress) || 0,
       order: keepsOrder ? order : null,
+      speedFactor: resolveReserveSpeedFactor(zone),
       engaged: engaged.has(Number(row.id)),
       canCapture: ground && Number(row.personnel) > 0,
       canFight: ground && armed.has(Number(row.id))

@@ -51,8 +51,10 @@ function useMapUnits({ simulationId, record, canCommand, onUnitsChange }) {
   const isAirOnly = commandable.length > 0 && commandable.every((node) => node.isBaseBound);
 
   // Naredjenje ide svakoj izabranoj grupi koja nije ispod druge izabrane (formacija ostaje zajedno);
-  // jedinice u rezervnom sastavu stoje, pa ih backend izostavlja iz formacije (REQ-SW-495).
-  const orderRoots = () => commandable.filter((node) => node.zone !== 'formation').filter((node) => {
+  // jedinice u rezervnom sastavu stoje, pa ih backend izostavlja iz formacije (REQ-SW-495); izbor samo
+  // od rezervnog sastava se premjesta u svoj grad (REQ-SW-501).
+  const isReserveOnly = commandable.length > 0 && commandable.every((node) => node.zone === 'formation');
+  const orderRoots = () => commandable.filter((node) => isReserveOnly || node.zone !== 'formation').filter((node) => {
     for (let parent = nodeById.get(node.parentId); parent; parent = nodeById.get(parent.parentId)) if (selectedIds.has(parent.id)) return false;
     return true;
   });
@@ -107,6 +109,7 @@ function useMapUnits({ simulationId, record, canCommand, onUnitsChange }) {
     selectedIds,
     selectedNodes,
     commandable,
+    isReserveOnly,
     highlightIds,
     overlay,
     pending,

@@ -3,6 +3,7 @@ import { resolveGdpPerCapita } from '../../../../shared/economy/index.js';
 import { resolveFactoryJobs } from '../../../../shared/economy/employmentPolicy.js';
 import { isEngineerRetiring, resolveWorldGdpPerCapita, resolveWorldKnowledgeAverage } from '../../../../shared/education/index.js';
 import { isCityOccupied } from '../../models/simulationCityOccupationModel.js';
+import { loadConfederationOfMembers } from '../../repositories/confederationMembershipRepository.js';
 import { listSimulationCities, listSimulationFactories } from '../../repositories/simulationCityRepository.js';
 import {
   deleteEngineers,
@@ -85,9 +86,11 @@ async function applyTurnEducationMutations(simulationId, turnNumber, turnIncomes
   const factories = buildMarketFactories(await listSimulationFactories(simulationId), cityById, map);
   const knowledgeByState = computeKnowledgeByState({ universities, engineers, cityById, map });
   const { states, worldGdpPerCapita, worldKnowledge } = buildMigrationStates(turnIncomes, cities, await listStateNamesById(simulationId), knowledgeByState);
+  const confederationOf = await loadConfederationOfMembers(simulationId);
   applyEngineerMarket({
     engineers: marketEngineers, factories, states, worldGdpPerCapita, worldKnowledge, turnNumber, random, stats,
-    emigrationFactors: buildEmigrationFactors(bonusMap)
+    emigrationFactors: buildEmigrationFactors(bonusMap),
+    scopeOf: (stateId) => confederationOf.get(Number(stateId)) ?? Number(stateId)
   });
   applyEngineerExperience(marketEngineers, new Map(factories.map((factory) => [factory.id, factory])), turnNumber);
   applyPerkExperience(engineers, postByEngineerId, turnNumber);

@@ -45,4 +45,4 @@ async function mergeArmyUnits(simulationId, armyId, keepId, mergeId) {
   });
 }
 
-export { mergeArmyUnits };
+export { ensureNotEngaged, mergeArmyUnits };

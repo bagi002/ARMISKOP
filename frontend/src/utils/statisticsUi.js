@@ -1,29 +1,41 @@
 import { formatRoundedCurrency, formatRoundedNumber } from './displayNumber.js';
 import { formatGdpPerCapita } from './stateGdpUi.js';
+import { EXTRA_STATE_METRICS } from './statisticsExtraMetrics.js';
 
 const SERIES_PALETTE = ['#6fa8dc', '#e06666', '#93c47d', '#f6b26b', '#8e7cc3', '#76a5af', '#ffd966', '#c27ba0', '#a4c2f4', '#b6d7a8'];
 
 const STATE_METRICS = [
   {
     key: 'territory',
+    group: 'society',
     label: 'Teritorija',
     format: (value) => `${formatRoundedNumber(value)} km2`,
     note: 'Povrsina koju drzava drzi na kraju poteza (konfederacija: zbir clanica).'
   },
   {
     key: 'population',
+    group: 'society',
     label: 'Stanovnistvo',
     format: (value) => formatRoundedNumber(value),
     note: 'Stanovnici svih gradova drzave. "Po nacionalnosti" prikazuje sastav drzave ili celog sveta na istom grafikonu.'
   },
   {
     key: 'armyPoints',
+    group: 'military',
     label: 'Poeni vojske',
     format: (value) => formatRoundedNumber(value),
     note: 'Zbir poena naoruzanja svih vojski drzave.'
   },
   {
+    key: 'budget',
+    group: 'economy',
+    label: 'Stanje kase',
+    format: (value) => formatRoundedCurrency(value),
+    note: 'Novac drzave na kraju poteza. Pad znaci da drzava trosi vise nego sto zaradjuje.'
+  },
+  {
     key: 'income',
+    group: 'economy',
     label: 'Prihod po potezu',
     format: (value) => formatRoundedCurrency(value),
     note: 'Bruto prihod ostvaren u potezu: teritorija, porez gradova i profit fabrika. Konfederacija prikazuje doprinose '
@@ -31,6 +43,7 @@ const STATE_METRICS = [
   },
   {
     key: 'gdpPerCapita',
+    group: 'economy',
     label: 'BDP po stanovniku',
     format: (value) => formatGdpPerCapita(value),
     note: 'Prihod po potezu podeljen brojem stanovnika drzave u tom potezu (konfederacija: doprinosi / stanovnici clanica). '
@@ -38,12 +51,14 @@ const STATE_METRICS = [
   },
   {
     key: 'knowledgeIndex',
+    group: 'society',
     label: 'Indeks znanja',
     format: (value) => formatRoundedNumber(value),
     note: 'Univerziteti (10 + 5 po nivou, samo neokupirani gradovi) i inzenjeri koji rade u drzavi (2 + nivo). '
       + 'Konfederacija: zbir clanica. Visok indeks privlaci inzenjere, a nizak (ispod 50% svetskog proseka) ih tera da odu. '
       + 'Potezi pre uvodjenja ovog pokazatelja nemaju vrednost.'
-  }
+  },
+  ...EXTRA_STATE_METRICS
 ];
 
 function hasValue(value) {

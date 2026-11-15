@@ -9,6 +9,9 @@ export { resolvePockets } from './pocketPolicy.js';
 export { advanceUnitStep } from './movementStep.js';
 export { ORDER_TYPES, ORDER_LABELS, isMovingOrder, isRetreatOrder } from './unitOrders.js';
 export {
+  RESERVE_ORDER_TYPES, RESERVE_SPEED_FACTOR, isHiddenReserveTransit, isReserveZone, resolveReserveSpeedFactor
+} from './reserveTransitPolicy.js';
+export {
   AIR_BASE_CONSTRUCTION_COST, AIR_BASE_UPKEEP_PER_TURN, BATTLE_RULE_LIMITS, DEFAULT_BATTLE_RULES,
   CELL_SPACING_KM, cellDistanceKm, isWithinKm, normalizeBattleRules
 } from './battleRules.js';

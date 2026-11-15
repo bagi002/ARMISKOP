@@ -62,3 +62,30 @@ test('angazovana jedinica ne moze postati holding bez nove jedinice koja nastavl
 
   await assert.rejects(() => convertAttackerUnit(scenario, []), /bar jednu novu jedinicu/);
 });
+
+// REQ-SW-514: zbir ljudi novih jedinica je proizvoljan dok nije manji od izvornog; visak se regrutuje
+// (scenario nema stanovnika, pa regrutacija viska ponistava cijelo pretvaranje).
+test('pretvaranje u holding: manje ljudi se odbija, visak ide na regrutaciju', async () => {
+  const scenario = await buildWarScenario({ attackerStacks: [strongTank], defenderStacks: [weakTank] });
+  await staffUnit(scenario.simulationId, scenario.attackerForce.armyId, scenario.attackerForce.groupId);
+  const { armyId, groupId } = scenario.attackerForce;
+  const rows = await all('SELECT id, category, quantity FROM simulation_army_weapon_stacks WHERE group_id = ?;', [groupId]);
+  const rifles = rows.find((row) => row.category === 'small_arms');
+  const others = rows.filter((row) => row !== rifles).map((row) => ({ stackId: row.id, quantity: Number(row.quantity) }));
+  const convert = (personnel) => {
+    let riflesLeft = Number(rifles.quantity);
+    const units = personnel.map((count, index) => {
+      const quantity = Math.min(count, riflesLeft);
+      riflesLeft -= quantity;
+      return { unitType: 'armored', personnel: count, stacks: [{ stackId: rifles.id, quantity }, ...(index === 0 ? others : [])] };
+    });
+    return convertSimulationArmyGroupTypeRecord(scenario.simulationId, armyId, groupId, { targetType: 'holding', units });
+  };
+  await assert.rejects(() => convert([100, 50]), /ne smije biti manji/);
+  await assert.rejects(() => convert([150, 250]), /regrutaciju \(potrebno 200/);
+  const [unit] = await all('SELECT group_type, personnel FROM simulation_army_groups WHERE id = ?;', [groupId]);
+  assert.deepEqual({ ...unit }, { group_type: 'unit', personnel: 200 });
+  const army = await convert([120, 80]);
+  const children = army.groups.filter((group) => Number(group.parentId ?? group.parentGroupId) === groupId);
+  assert.deepEqual(children.map((group) => group.personnel).sort((a, b) => a - b), [80, 120]);
+});

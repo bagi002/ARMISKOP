@@ -19,7 +19,16 @@ function resolveArmyRootClassName(isSelected, dropTargetState) {
   return classNames.join(' ');
 }
 
-function ArmyOrgChart({ commandCenter, incomingByNode, isSaving, onCreateRootGroup, onMoveGroup, onOpenNode }) {
+// Desni klik na karticu poziva onNodeMenu (iskacuci prozor upravljanja cvorom, REQ-SW-502).
+function nodeMenuHandler(onNodeMenu, nodeId) {
+  if (!onNodeMenu) return undefined;
+  return (event) => {
+    event.preventDefault();
+    onNodeMenu(nodeId);
+  };
+}
+
+function ArmyOrgChart({ commandCenter, incomingByNode, isSaving, onCreateRootGroup, onMoveGroup, onOpenNode, onNodeMenu }) {
   const {
     collapseAll,
     expandAll,
@@ -45,7 +54,7 @@ function ArmyOrgChart({ commandCenter, incomingByNode, isSaving, onCreateRootGro
           <p className="muted-text armyv3-chart-hint">
             {matchedGroupIds
               ? `Pogodaka u strukturi: ${formatRoundedNumber(matchedGroupIds.size)} (oznaceni su u dijagramu)`
-              : 'Klik bira cvor · dvoklik otvara naoruzanje · prevlacenje kartice premesta grupu · prevlacenje pozadine pomera dijagram'}
+              : 'Desni klik otvara upravljanje cvorom · dvoklik otvara naoruzanje · prevlacenje kartice premesta grupu · prevlacenje pozadine pomera dijagram'}
           </p>
         </div>
 
@@ -88,6 +97,7 @@ function ArmyOrgChart({ commandCenter, incomingByNode, isSaving, onCreateRootGro
                   aria-pressed={isRootSelected}
                   onClick={() => selectNode(ARMY_ROOT_NODE_ID)}
                   onDoubleClick={onOpenNode ? () => onOpenNode(ARMY_ROOT_NODE_ID) : undefined}
+                  onContextMenu={nodeMenuHandler(onNodeMenu, ARMY_ROOT_NODE_ID)}
                 >
                   <span className="armyv3-node-title">
                     <strong>{rootNode.name}</strong>
@@ -123,6 +133,7 @@ function ArmyOrgChart({ commandCenter, incomingByNode, isSaving, onCreateRootGro
                       incomingByNode={incomingByNode}
                       dragAndDrop={dragAndDrop}
                       onOpenNode={onOpenNode}
+                      onNodeMenu={onNodeMenu}
                     />
                   ))}
                 </ul>

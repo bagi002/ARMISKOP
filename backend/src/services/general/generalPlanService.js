@@ -3,6 +3,7 @@ import {
   planReorganize, planReserveMoves, planRetire, applyForcePlan
 } from '../../../../shared/military/index.js';
 import { generalPost } from '../../../../shared/government/index.js';
+import { resolveUnitTypeLabel } from '../../../../shared/weapons/unitFormationPolicy.js';
 import { loadMandateOptionState } from '../../repositories/government/mandateRepository.js';
 import { loadGeneralWorld } from '../../repositories/general/generalWorldRepository.js';
 import { loadGeneralArmy } from '../../repositories/general/generalArmyRepository.js';
@@ -27,8 +28,14 @@ async function loadGeneralOptions(stateId, armyId) {
   return options;
 }
 
-// Svjez kontekst; offers i world se ucitavaju samo kada trebaju.
-async function loadGeneralContext(simulationId, armyId, stateId, { offers = false, world = true } = {}) {
+// Parametri rasta iz viska novca (REQ-SW-518) su opcije kupovine; bez kupovine nema ni rasta.
+function resolveGrowth(options) {
+  const buy = options?.['general.buy'];
+  return buy?.enabled ? buy.params : null;
+}
+
+// Svjez kontekst; offers i world se ucitavaju samo kada trebaju. growth: parametri kupovine ili null.
+async function loadGeneralContext(simulationId, armyId, stateId, { offers = false, world = true, growth = null } = {}) {
   const worldData = world ? await loadGeneralWorld(simulationId, armyId) : null;
   const engaged = worldData
     ? new Map(worldData.armyUnits.filter((unit) => unit.engagedBattleId).map((unit) => [unit.id, unit.engagedBattleId]))
@@ -38,8 +45,17 @@ async function loadGeneralContext(simulationId, armyId, stateId, { offers = fals
   army.spendable = Number(budget?.spendable ?? 0);
   army.referencePrices = resolveReferencePrices();
   if (offers) army.offers = await loadBestOffers(simulationId, stateId);
-  applyForcePlan(army, worldData);
+  applyForcePlan(army, worldData, { growth: growth && { ...growth, obligations: Number(budget?.obligations?.total ?? 0) } });
   return { world: worldData, army, budget };
+}
+
+// Trka u naoruzanju (REQ-SW-503): mjere u kojima drzava zaostaje i plan rodova koji ih sustize.
+function raceNotes(army) {
+  const plan = army.forceUnits?.length ? `; plan novih jedinica: ${army.forceUnits.map((type) => resolveUnitTypeLabel(type) ?? type).join(', ')}` : '';
+  const lead = army.forceGrowth ? [`Rast iz viska novca: vojska raste i iznad cilja susjeda${plan}.`]
+    : army.forceLead ? [`Vodstvo: visak novca vojske - cilj je biti najjaci u susjedstvu${plan}.`] : [];
+  if (!army.forceRaceLag) return lead;
+  return [...lead, `Trka u naoruzanju - zaostajemo (imamo/cilj): ${army.forceRaceLag}${plan}.`];
 }
 
 function wrap(actions, skipped = []) {
@@ -52,14 +68,15 @@ function planOption(key, context, params) {
   switch (key) {
     case 'general.retire': return wrap(planRetire(army, params));
     case 'general.refill': return wrap(planRefill(army, params));
-    case 'general.recruit': return { ...planRecruit(army, params), notes: [] };
+    case 'general.recruit': return { ...planRecruit(army, params), notes: raceNotes(army) };
     // Vidove izvrsava enforceArmyBranches prije opcija; ovdje su samo u pregledu plana.
     case 'general.reorganize': return wrap([...planBranches(army), ...planReorganize(army, world, params)]);
     case 'general.modernize': return { ...planModernize(army, params), notes: [] };
-    case 'general.buy': return { ...planBuy(army, params), notes: [] };
+    case 'general.buy': return { ...planBuy(army, params), notes: raceNotes(army) };
     case 'general.reserveMoves': {
       world.sectorDeficit = hasSectorDeficit(world, context.defenseFactor ?? 1.2);
-      return wrap(planReserveMoves(army, world, params));
+      const plan = planReserveMoves(army, world, params);
+      return { actions: plan.actions, skipped: [], notes: plan.notes };
     }
     case 'general.moveFight': {
       const plan = planMoveFight(world, params);
@@ -71,7 +88,7 @@ function planOption(key, context, params) {
 
 async function buildGeneralPreview(simulationId, armyId, stateId) {
   const options = await loadGeneralOptions(stateId, armyId);
-  const context = await loadGeneralContext(simulationId, armyId, stateId, { offers: true });
+  const context = await loadGeneralContext(simulationId, armyId, stateId, { offers: true, growth: resolveGrowth(options) });
   context.defenseFactor = options['general.moveFight'].params.defenseFactor;
   context.army.buyEnabled = options['general.buy'].enabled;
   const plans = {};
@@ -80,4 +97,4 @@ async function buildGeneralPreview(simulationId, armyId, stateId) {
   return { options, plans, budgetRequest, budget: context.budget, world: context.world };
 }
 
-export { NEEDS_OFFERS, NEEDS_WORLD, USES_WORLD, buildGeneralPreview, loadGeneralContext, loadGeneralOptions, planOption };
+export { NEEDS_OFFERS, NEEDS_WORLD, USES_WORLD, buildGeneralPreview, loadGeneralContext, loadGeneralOptions, planOption, resolveGrowth };

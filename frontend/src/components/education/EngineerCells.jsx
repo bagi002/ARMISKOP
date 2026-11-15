@@ -8,10 +8,10 @@ function EngineerWorkplace({ simulationId, engineer }) {
   if (engineer.status === 'government') {
     return (
       <span className="engineer-workplace">
-        <Link to={`${statePath(simulationId, engineer.workStateId)}?tab=government`} onClick={(event) => event.stopPropagation()}>
+        <Link to={`${statePath(simulationId, engineer.governmentStateId ?? engineer.workStateId)}?tab=government`} onClick={(event) => event.stopPropagation()}>
           {engineer.governmentPostLabel}
         </Link>
-        <small className="muted-text">Vlada drzave {engineer.workStateName}</small>
+        <small className="muted-text">Vlada drzave {engineer.governmentStateName ?? engineer.workStateName}</small>
       </span>
     );
   }
@@ -31,6 +31,12 @@ function EngineerStateCell({ engineer }) {
     <span className="engineer-state-cell">
       <span className="state-color-dot" style={{ background: engineer.workStateColor ?? 'var(--border)' }} aria-hidden="true" />
       {engineer.workStateName}
+      {engineer.confederationId !== null && engineer.confederationId !== undefined ? (
+        <small className="engineer-confederation" title={`Konfederacija: ${engineer.confederationName}`}>
+          <span className="state-color-dot" style={{ background: engineer.confederationColor ?? 'var(--border)' }} aria-hidden="true" />
+          {engineer.confederationName}
+        </small>
+      ) : null}
       {engineer.isEmigrant ? <small className="engineer-emigrant" title={`Drzavljanin: ${engineer.nationalityName}`}>iz: {engineer.homeStateName}</small> : null}
     </span>
   );

@@ -40,10 +40,22 @@ test('kupovina trazi avione i PVO za planirane jedinice', () => {
 test('regrutacija od pristiglih aviona pravi vazduhoplovnu jedinicu, a puske za RV ne postaju pjesadija', () => {
   const params = { budgetSharePercent: 100, newUnitMinRifles: 50 };
   const kit = unitWeapons('aviation');
-  const ready = applyForcePlan(army(['infantry'], { spendable: 1e9, reserveCounts: { ...kit, small_arms: 2000 } }), null);
+  const planned = unitWeapons('aviation').small_arms + unitWeapons('air_defense').small_arms;
+  const ready = applyForcePlan(army(['infantry'], { spendable: 1e9, reserveCounts: { ...kit, small_arms: planned } }), null);
   const created = planRecruit(ready, params).actions.filter((action) => action.kind === 'newUnit');
   assert.equal(created[0].unitType, 'aviation');
   assert.ok(created.every((action) => action.unitType !== 'infantry'));
-  const waiting = applyForcePlan(army(['infantry'], { spendable: 1e9, reserveCounts: { small_arms: 2000 } }), null);
-  assert.equal(planRecruit(waiting, params).actions.filter((action) => action.kind === 'newUnit').length, 0);
+  const waiting = applyForcePlan(army(['infantry'], { spendable: 1e9, reserveCounts: { small_arms: planned } }), null);
+  const waitPlan = planRecruit(waiting, params);
+  assert.equal(waitPlan.actions.filter((action) => action.kind === 'newUnit').length, 0);
+  assert.ok(waitPlan.skipped.some((text) => text.includes('ceka tesko naoruzanje')));
+});
+
+// REQ-SW-515: puske preko vojnika planiranih rodova ne leze u Rezervi, nego postaju pjesadija.
+test('visak pusaka preko planiranih rodova postaje pjesadija', () => {
+  const params = { budgetSharePercent: 100, newUnitMinRifles: 50 };
+  const planned = unitWeapons('aviation').small_arms + unitWeapons('air_defense').small_arms;
+  const surplus = applyForcePlan(army(['infantry'], { spendable: 1e9, reserveCounts: { small_arms: planned + 400 } }), null);
+  const created = planRecruit(surplus, params).actions.filter((action) => action.kind === 'newUnit');
+  assert.deepEqual(created.map((action) => [action.unitType, action.personnel]), [['infantry', 400]]);
 });

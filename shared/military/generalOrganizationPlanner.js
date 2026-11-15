@@ -1,12 +1,12 @@
 import { resolveDefaultPersonnel } from '../weapons/unitFormationPolicy.js';
-import { isGeneralFree, resolveFreeBlocks } from './generalBlocks.js';
-import { distanceKm, resolveFrontCells } from './generalGeometry.js';
+import { isGeneralFree } from './generalBlocks.js';
+import { distanceKm } from './generalGeometry.js';
+import { planHierarchy } from './generalHierarchyPlanner.js';
 import { activeUnits } from './generalLogisticsPlanner.js';
 
-// Reorganizacija (REQ-SW-396) i rezervni sastav (REQ-SW-398).
+// Reorganizacija (REQ-SW-396, REQ-SW-517); rezervni sastav je u generalReservePlanner.js. Razbijanje pravi jedinicu
+// pored izvorne (ista formacija), pa ne dodaje nivo hijerarhiji.
 const MERGE_KM = 30;
-const GROUP_SIZE = 3;
-const MAX_GROUPINGS = 2;
 
 function freeUnitsOf(army, world) {
   const unitById = new Map(world.armyUnits.map((unit) => [unit.id, unit]));
@@ -37,27 +37,6 @@ function planMerges(units, world) {
   return actions;
 }
 
-// Grupisu se jedinice na vrhu vojske ili direktno u vidu vojske; novi holding ostaje pod istim roditeljem.
-function planGroupings(units, branchIds) {
-  const byType = new Map();
-  units.filter((group) => group.parentId === null || branchIds.has(group.parentId)).forEach((group) => {
-    const key = `${group.parentId ?? 'root'}:${group.unitType}`;
-    if (!byType.has(key)) byType.set(key, []);
-    byType.get(key).push(group);
-  });
-  const actions = [];
-  for (const list of byType.values()) {
-    for (let index = 0; index + GROUP_SIZE <= list.length && actions.length < MAX_GROUPINGS; index += GROUP_SIZE) {
-      const chunk = list.slice(index, index + GROUP_SIZE);
-      actions.push({
-        kind: 'group', unitType: chunk[0].unitType, parentGroupId: chunk[0].parentId, unitIds: chunk.map((group) => group.id),
-        reason: `Novi holding od ${chunk.map((group) => group.name).join(', ')}`
-      });
-    }
-  }
-  return actions;
-}
-
 function planSplits(units) {
   return units.filter((group) => group.personnel >= 2 * resolveDefaultPersonnel(group.unitType))
     .map((group) => ({ kind: 'split', groupId: group.id, reason: `Razbijanje ${group.name} (${group.personnel} ljudi) na dvije jedinice` }));
@@ -70,46 +49,8 @@ function planReorganize(army, world, params) {
   const rest = units.filter((group) => !touched.has(group.id));
   const splits = params.split ? planSplits(rest) : [];
   splits.forEach((action) => touched.add(action.groupId));
-  const branchIds = new Set(army.groups.filter((group) => group.branchKind).map((group) => group.id));
-  const groupings = params.group ? planGroupings(rest.filter((group) => !touched.has(group.id)), branchIds) : [];
-  return [...merges, ...splits, ...groupings];
+  const hierarchy = params.group ? planHierarchy(army, world, params, touched) : [];
+  return [...merges, ...splits, ...hierarchy];
 }
 
-function minDistance(world, cell, cells) {
-  return cells.reduce((best, other) => Math.min(best, distanceKm(world, cell, other)), Infinity);
-}
-
-// Blok ide u rezervni sastav kada su mu sve jedinice na svojoj teritoriji i daleko od prijetnje; jedinica
-// van grada sama krece do najblizeg svog grada (REQ-SW-494, REQ-SW-496).
-function planReserveMoves(army, world, params) {
-  const enemyCells = world.units.filter((unit) => world.enemyStates.has(unit.stateId) && unit.cell !== null).map((unit) => unit.cell);
-  const threatCells = [...enemyCells, ...resolveFrontCells(world, world.ownStates, world.enemyStates)];
-  const actions = [];
-  army.groups.filter((group) => group.formationStatus === 'reserve').forEach((group) => {
-    const cells = world.armyUnits.filter((unit) => unit.formationOwnerId === group.id && unit.cell !== null).map((unit) => unit.cell);
-    const near = cells.some((cell) => minDistance(world, cell, enemyCells) <= params.activateKm);
-    if (near || world.sectorDeficit) {
-      actions.push({ kind: 'activate', groupId: group.id, reason: near ? `${group.name}: neprijatelj blize od ${params.activateKm} km` : `${group.name}: sektor fronta ima manjak snage` });
-    }
-  });
-  if (world.sectorDeficit) return actions;
-  const isOwnCell = (cell) => world.ownStates.has(world.holderByCell.get(cell));
-  const activeStrength = world.armyUnits.filter((unit) => unit.zone === 'active').reduce((sum, unit) => sum + unit.strength, 0);
-  let remaining = activeStrength;
-  const keep = activeStrength * params.keepActivePercent / 100;
-  const blocks = resolveFreeBlocks(world).filter((block) => block.kind === 'ground')
-    .map((block) => ({ block, far: minDistance(world, block.cell, threatCells) }))
-    .filter(({ block, far }) => far > params.farKm && block.unitIds.every((id) => {
-      const unit = world.armyUnits.find((entry) => entry.id === id);
-      return isOwnCell(unit.cell);
-    }))
-    .sort((left, right) => right.far - left.far);
-  for (const { block, far } of blocks) {
-    if (remaining - block.strength < keep) continue;
-    remaining -= block.strength;
-    actions.push({ kind: 'reserve', groupId: block.id, reason: `Rezervni sastav: ${Number.isFinite(far) ? `${Math.round(far)} km` : 'daleko'} od prijetnje` });
-  }
-  return actions;
-}
-
-export { planReorganize, planReserveMoves };
+export { planReorganize };

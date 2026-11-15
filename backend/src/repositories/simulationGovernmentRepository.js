@@ -45,7 +45,8 @@ async function deleteGovernmentPostsByEngineers(engineerIds) {
   }
 }
 
-// Ministar mora da radi u drzavi cijoj vladi pripada; inace funkcija ostaje prazna.
+// Ministar mora da radi u drzavi cijoj vladi pripada (za konfederaciju: u njoj ili nekoj clanici,
+// REQ-SW-512); inace funkcija ostaje prazna.
 async function deleteMismatchedGovernmentPosts(simulationId) {
   await run(
     `DELETE FROM simulation_government_posts
@@ -54,6 +55,11 @@ async function deleteMismatchedGovernmentPosts(simulationId) {
          SELECT g.engineer_id FROM simulation_government_posts g
          INNER JOIN simulation_engineers e ON e.id = g.engineer_id
          WHERE g.simulation_id = ? AND e.work_state_id <> g.state_id
+           AND NOT EXISTS (
+             SELECT 1 FROM simulation_confederation_members m
+             WHERE m.simulation_id = g.simulation_id
+               AND m.confederation_state_id = g.state_id AND m.member_state_id = e.work_state_id
+           )
        );`,
     [simulationId, simulationId]
   );

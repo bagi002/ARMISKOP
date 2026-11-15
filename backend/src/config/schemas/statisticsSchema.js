@@ -60,6 +60,11 @@ async function ensureStatisticsSchema(run, all) {
   if (!columns.some((column) => column.name === 'knowledge_index')) {
     await run('ALTER TABLE simulation_state_turn_stats ADD COLUMN knowledge_index REAL;');
   }
+  // Dodatni pokazatelji (REQ-SW-510); NULL za poteze pre uvodjenja kolona.
+  for (const [name, type] of [['unemployment_percent', 'REAL'], ['factory_count', 'INTEGER'], ['university_count', 'INTEGER'],
+    ['infrastructure_avg', 'REAL'], ['soldiers', 'INTEGER']]) {
+    if (!columns.some((column) => column.name === name)) await run(`ALTER TABLE simulation_state_turn_stats ADD COLUMN ${name} ${type};`);
+  }
   await ensureStateExpenseSchema(run, all);
   await ensureStateIncomeSchema(run, all);
 }

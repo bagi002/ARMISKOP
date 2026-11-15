@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { citiesPath, statePath } from '../utils/cityEconomyUi';
+import { resolveStateReturnPath } from '../utils/cityReturnPath';
 import { buildCityKpis } from '../utils/cityPageUi';
 import { occupationBadgeLabel, occupationTitle } from '../utils/cityOccupationUi';
 import { resolveStateColor, resolveStateInitials } from '../utils/stateOverviewUi';
@@ -41,8 +42,12 @@ function CityHeader({ simulationId, simulationName, city, confederation = null, 
   const [isEditing, setIsEditing] = useState(false);
   const canBecomeCapital = !city.isCapital && !city.isOccupied;
   const stateColor = resolveStateColor({ color: city.stateColor });
-  const stateCitiesPath = `${statePath(simulationId, city.stateId)}?tab=cities&city=${city.id}`;
-  const confederationPath = confederation ? statePath(simulationId, confederation.id) : null;
+  const [searchParams] = useSearchParams();
+  // Povratak na karticu Gradovi sa filterima sa kojih je grad otvoren (REQ-SW-511), inace kartica Gradovi.
+  const citiesTabPath = (stateId) => resolveStateReturnPath(searchParams, simulationId, stateId, city.id)
+    ?? `${statePath(simulationId, stateId)}?tab=cities&city=${city.id}`;
+  const stateCitiesPath = citiesTabPath(city.stateId);
+  const confederationPath = confederation ? citiesTabPath(confederation.id) : null;
 
   return (
     <section className="entity-hero city-hero" style={{ '--hero-color': stateColor }}>

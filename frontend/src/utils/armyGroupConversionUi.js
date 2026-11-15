@@ -29,7 +29,7 @@ function createGroupConversionDraft(unitType = DEFAULT_UNIT_TYPE) {
   return { units: [createConversionUnitDraft('', unitType), createConversionUnitDraft('', unitType)] };
 }
 
-// Ljudi izvorne jedinice dijele se novim jedinicama; zbir mora ostati isti (REQ-SW-317).
+// Ljudi izvorne jedinice dijele se novim jedinicama; zbir ne smije biti manji, visak se regrutuje (REQ-SW-514).
 function applyEvenPersonnelSplit(units, totalPersonnel) {
   const shares = resolveEvenQuantities(totalPersonnel, units.length);
   return units.map((unit, index) => ({ ...unit, personnel: String(shares[index] ?? 0) }));
@@ -46,8 +46,8 @@ function validatePersonnelSplit(units, sourcePersonnel) {
     if (error) return error;
   }
   const sum = resolvePersonnelSplitSum(units);
-  if (units.length > 0 && sum !== sourcePersonnel) {
-    return `Zbir ljudi novih jedinica (${sum}) mora biti jednak broju ljudi jedinice (${sourcePersonnel}).`;
+  if (units.length > 0 && sum < sourcePersonnel) {
+    return `Zbir ljudi novih jedinica (${sum}) ne smije biti manji od broja ljudi jedinice (${sourcePersonnel}).`;
   }
   return '';
 }

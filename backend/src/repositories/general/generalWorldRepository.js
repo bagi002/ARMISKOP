@@ -25,6 +25,18 @@ async function loadGroupStrengths(simulationId) {
   return new Map([...byGroup].map(([groupId, stacks]) => [groupId, resolveStacksStrength(stacks)]));
 }
 
+// Komada po kategoriji svake grupe, za trku u naoruzanju (REQ-SW-503).
+async function loadGroupCategories(simulationId) {
+  const rows = await all('SELECT group_id, category, SUM(quantity) AS quantity FROM simulation_army_weapon_stacks WHERE simulation_id = ? GROUP BY group_id, category;', [simulationId]);
+  const byGroup = new Map();
+  rows.forEach((row) => {
+    const key = Number(row.group_id);
+    if (!byGroup.has(key)) byGroup.set(key, {});
+    byGroup.get(key)[row.category] = Number(row.quantity) || 0;
+  });
+  return byGroup;
+}
+
 async function loadEngagements(simulationId) {
   const rows = await all(
     "SELECT group_id, battle_id, side, army_id FROM simulation_battle_engagements WHERE simulation_id = ? AND status = 'active' AND group_id IS NOT NULL;",
@@ -33,12 +45,13 @@ async function loadEngagements(simulationId) {
   return rows.map((row) => ({ groupId: Number(row.group_id), battleId: Number(row.battle_id), side: row.side, armyId: Number(row.army_id) }));
 }
 
-function toUnit(row, zones, strengths, engagedByGroup) {
+function toUnit(row, zones, strengths, engagedByGroup, categories) {
   const zone = resolveGroupZone(zones, row.id);
   return {
     id: Number(row.id), armyId: Number(row.army_id), stateId: Number(row.state_id), name: row.name,
     parentId: row.parent_group_id === null ? null : Number(row.parent_group_id), unitType: row.unit_type,
     cell: row.map_cell === null ? null : Number(row.map_cell), strength: strengths.get(Number(row.id)) ?? 0,
+    personnel: Number(row.personnel) || 0, categories: categories.get(Number(row.id)) ?? {},
     order: parseOrder(row.map_order), engagedBattleId: engagedByGroup.get(Number(row.id)) ?? null,
     zone: zone.zone, phase: zone.phase, formationOwnerId: zone.ownerGroupId, baseBound: isBaseBound(row.unit_type)
   };
@@ -98,8 +111,9 @@ async function loadGeneralWorld(simulationId, armyId) {
   const strengths = await loadGroupStrengths(simulationId);
   const engagements = await loadEngagements(simulationId);
   const engagedByGroup = new Map(engagements.map((entry) => [entry.groupId, entry.battleId]));
+  const categories = await loadGroupCategories(simulationId);
   const units = rows.filter((row) => row.group_type === 'unit' && Number(row.is_default) !== 1 && row.map_cell !== null)
-    .map((row) => toUnit(row, zones, strengths, engagedByGroup));
+    .map((row) => toUnit(row, zones, strengths, engagedByGroup, categories));
   const ownStates = resolveOwnStates(movement.relations, stateId);
   const cityRows = await listMovementCities(simulationId);
   const rules = await loadBattleRules(simulationId);

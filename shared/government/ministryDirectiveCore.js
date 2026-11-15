@@ -1,5 +1,9 @@
 // Zajednicko za mandate ministara (REQ-SW-312, REQ-SW-313): stilovi, ciljevi po prioritetu, filteri gradova i budzet.
 const CUSTOM_STYLE = 'custom';
+// Ulaganje viska (REQ-SW-506): posle ciljeva ministar ulaze ostatak kase, najvise ovaj udio kase po potezu.
+const SURPLUS_GOAL = 'invest_surplus';
+const SURPLUS_LABEL = 'Ulaganje viska';
+const SURPLUS_TURN_SHARE = 0.25;
 
 function clampNumber(value, min, max, fallback) {
   const number = Number(value);
@@ -17,8 +21,9 @@ function normalizeIdList(value) {
 function createDirectivePolicy({ goals, styles, defaultStyle, defaults = {}, normalizeExtra = () => ({}) }) {
   const findGoal = (key) => goals.find((goal) => goal.key === key) ?? null;
 
-  // Svaki cilj tacno jednom; zadati redosled, pa ostali iz kataloga (iskljuceni).
-  function normalizeGoals(input) {
+  // Svaki cilj tacno jednom; zadati redosled, pa ostali iz kataloga. Cilj koji nedostaje (dodat poslije
+  // cuvanja mandata) ukljucen je samo ako ga sadrzi stil mandata.
+  function normalizeGoals(input, styleGoals = []) {
     const seen = new Set();
     const list = [];
     (Array.isArray(input) ? input : []).forEach((entry) => {
@@ -31,7 +36,7 @@ function createDirectivePolicy({ goals, styles, defaultStyle, defaults = {}, nor
       list.push({ key: meta.key, enabled: Boolean(entry.enabled), threshold });
     });
     goals.filter((meta) => !seen.has(meta.key)).forEach((meta) => {
-      list.push({ key: meta.key, enabled: false, threshold: meta.threshold?.value ?? null });
+      list.push({ key: meta.key, enabled: styleGoals.includes(meta.key), threshold: meta.threshold?.value ?? null });
     });
     return list;
   }
@@ -82,7 +87,8 @@ function createDirectivePolicy({ goals, styles, defaultStyle, defaults = {}, nor
       uprisingRiskPercent: Math.round(clampNumber(source.uprisingRiskPercent, 1, 99, base.uprisingRiskPercent)),
       priorityCityIds: normalizeIdList(source.priorityCityIds).filter((id) => !excludedCityIds.includes(id)),
       excludedCityIds,
-      goals: normalizeGoals(source.goals ?? base.goals),
+      investSurplus: source.investSurplus === undefined ? true : Boolean(source.investSurplus),
+      goals: normalizeGoals(source.goals ?? base.goals, styles[source.style]?.goals ?? []),
       ...normalizeExtra(source, base)
     };
   }
@@ -112,15 +118,31 @@ function priorityFirst(directive, compare) {
 }
 
 function labelPlanEntries(entries, findGoal) {
-  return entries.map((entry) => ({ ...entry, goalLabel: findGoal(entry.goal)?.label ?? entry.goal }));
+  return entries.map((entry) => ({
+    ...entry, goalLabel: findGoal(entry.goal)?.label ?? (entry.goal === SURPLUS_GOAL ? SURPLUS_LABEL : entry.goal)
+  }));
+}
+
+// Faza ulaganja viska: runner(plan) trosi plan.remaining, ograniceno na SURPLUS_TURN_SHARE kase u potezu.
+function runSurplusStage(plan, pot, directive, runner) {
+  if (directive.investSurplus === false || plan.remaining <= 0) return;
+  const limit = Math.min(plan.remaining, Math.max(0, Number(pot) || 0) * SURPLUS_TURN_SHARE);
+  const kept = plan.remaining - limit;
+  plan.remaining = limit;
+  runner(plan);
+  plan.remaining += kept;
 }
 
 export {
   CUSTOM_STYLE,
+  SURPLUS_GOAL,
+  SURPLUS_LABEL,
+  SURPLUS_TURN_SHARE,
   clampNumber,
   createDirectivePolicy,
   isCityEligible,
   labelPlanEntries,
   priorityFirst,
-  resolveMinisterBudget
+  resolveMinisterBudget,
+  runSurplusStage
 };

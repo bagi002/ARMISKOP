@@ -28,6 +28,10 @@ const AIR_ORDER_HINTS = Object.freeze({
 
 const AIR_ORDER_LABELS = Object.freeze({ join_battle: 'Ukljuci u bitku' });
 
+// Rezervni sastav (REQ-SW-501): samo premjestanje u svoj grad, duplo sporije i nevidljivo do dolaska.
+const RESERVE_ORDER_LABEL = 'Premjesti u grad';
+const RESERVE_ORDER_HINT = 'Premjesti u grad: klikni svoj grad. Rezervni sastav ide duplo sporije i ne vidi se na mapi dok ne stigne, osim ako ga u medjuvremenu prebacis u aktivni sastav.';
+
 function describeOrder(node) {
   const { order } = node;
   if (!order) return 'Bez naredjenja';
@@ -50,10 +54,11 @@ function MapUnitPanel({ units, simulationId = null, onClose }) {
   const isGroup = selectedNodes.length > 1;
   const structurePath = isGroup ? null : resolveStructurePath(simulationId, node, commandable);
   const airborneOnly = commandable.length > 0 && commandable.every((entry) => entry.isBaseBound);
-  const orders = airborneOnly ? AIR_ORDERS : GROUND_ORDERS;
-  const hintOf = (type) => (airborneOnly && AIR_ORDER_HINTS[type]) || ORDER_HINTS[type];
-  const labelOf = (type) => (airborneOnly && AIR_ORDER_LABELS[type]) || ORDER_LABELS[type];
-  const canCommand = commandable.some((entry) => entry.zone !== 'formation');
+  const reserveOnly = units.isReserveOnly;
+  const orders = reserveOnly ? [airborneOnly ? 'rebase' : 'garrison'] : airborneOnly ? AIR_ORDERS : GROUND_ORDERS;
+  const hintOf = (type) => (reserveOnly && RESERVE_ORDER_HINT) || (airborneOnly && AIR_ORDER_HINTS[type]) || ORDER_HINTS[type];
+  const labelOf = (type) => (reserveOnly && RESERVE_ORDER_LABEL) || (airborneOnly && AIR_ORDER_LABELS[type]) || ORDER_LABELS[type];
+  const canCommand = commandable.length > 0;
 
   return (
     <aside className="map-unit-panel" aria-label="Izabrana jedinica">
@@ -81,8 +86,8 @@ function MapUnitPanel({ units, simulationId = null, onClose }) {
       {node.zone === 'formation' ? (
         <p className="muted-text">
           {node.order?.formationMarch
-            ? 'Rezervni sastav: ide ka najblizem gradu svoje drzave i tamo ostaje; naredjenje se ne moze mijenjati.'
-            : 'Rezervni sastav: stoji u gradu i ne krece se.'}
+            ? 'Rezervni sastav: ide ka najblizem gradu svoje drzave i tamo ostaje; moze se preusmjeriti u drugi svoj grad.'
+            : 'Rezervni sastav: moze se samo premjestiti u svoj grad, duplo sporije i nevidljivo na mapi do dolaska.'}
         </p>
       ) : null}
       {node.order?.issuedBy === 'general' ? (
@@ -98,8 +103,10 @@ function MapUnitPanel({ units, simulationId = null, onClose }) {
               {labelOf(type)}
             </button>
           ))}
-          <button type="button" disabled={units.isBusy} onClick={units.cancelOrders}
-            title="Otkazi naredjenje: jedinica staje i ostaje bez naredjenja.">Otkazi naredjenje</button>
+          {reserveOnly ? null : (
+            <button type="button" disabled={units.isBusy} onClick={units.cancelOrders}
+              title="Otkazi naredjenje: jedinica staje i ostaje bez naredjenja.">Otkazi naredjenje</button>
+          )}
           {pending ? <button type="button" onClick={units.cancelPending} title="Prekini izbor cilja; naredjenje se ne daje.">Odustani od cilja</button> : null}
         </div>
       ) : commandable.length === 0 ? <p className="muted-text">Tudja jedinica: naredjenja daje njen vlasnik.</p> : null}

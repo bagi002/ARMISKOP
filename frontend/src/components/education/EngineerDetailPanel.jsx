@@ -17,11 +17,16 @@ function EngineerFacts({ simulationId, engineer }) {
       <div><dt>Univerzitet</dt><dd>{engineer.universityName || '-'} <small className="muted-text">(potez {engineer.graduatedTurn})</small></dd></div>
       <div><dt>Drzavljanstvo</dt><dd><Link to={statePath(simulationId, engineer.nationalityStateId)}>{engineer.nationalityName}</Link></dd></div>
       <div><dt>Radi u drzavi</dt><dd><Link to={statePath(simulationId, engineer.workStateId)}>{engineer.workStateName}</Link></dd></div>
+      {engineer.confederationId ? (
+        <div><dt>Konfederacija</dt><dd><Link to={statePath(simulationId, engineer.confederationId)}>{engineer.confederationName}</Link></dd></div>
+      ) : null}
       <div>
         <dt>Posao</dt>
         <dd>
           {engineer.status === 'government' ? (
-            <Link to={`${statePath(simulationId, engineer.workStateId)}?tab=government`}>{engineer.governmentPostLabel} (vlada)</Link>
+            <Link to={`${statePath(simulationId, engineer.governmentStateId ?? engineer.workStateId)}?tab=government`}>
+              {engineer.governmentPostLabel} (vlada {engineer.governmentStateName ?? engineer.workStateName})
+            </Link>
           ) : null}
           {engineer.status === 'employed'
             ? <Link to={cityPath(simulationId, engineer.cityId)}>{engineer.factoryName} ({engineer.cityName})</Link>

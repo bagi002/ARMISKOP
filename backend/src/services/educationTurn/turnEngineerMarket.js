@@ -18,12 +18,14 @@ function hire(engineer, factory, turnNumber) {
 }
 
 // Gubitak posla, krug zaposljavanja i prelasci (5.7), pa seljenje (5.8). Menja inzenjere u mestu.
+// scopeOf (REQ-SW-512): drzava -> podrucje trzista (konfederacija za clanicu); bez njega podrucje je drzava.
 function applyEngineerMarket({
-  engineers, factories, states, worldGdpPerCapita, worldKnowledge = null, turnNumber, random, stats, emigrationFactors = null
+  engineers, factories, states, worldGdpPerCapita, worldKnowledge = null, turnNumber, random, stats, emigrationFactors = null,
+  scopeOf = (stateId) => stateId
 }) {
   const factoryById = new Map(factories.map((factory) => [factory.id, factory]));
   const byId = new Map(engineers.map((engineer) => [engineer.id, engineer]));
-  resolveForcedJobLoss(engineers, factoryById).forEach((result) => {
+  resolveForcedJobLoss(engineers, factoryById, scopeOf).forEach((result) => {
     const engineer = byId.get(result.id);
     if (result.workStateId !== engineer.workStateId) engineer.workStateId = result.workStateId;
     if (!result.lostJob) return;
@@ -33,15 +35,16 @@ function applyEngineerMarket({
     engineer.unemployedSince = turnNumber;
   });
 
-  runJobMarketRound({ engineers, factories, turnNumber, random }).changes.forEach((change) => {
+  runJobMarketRound({ engineers, factories, turnNumber, random, scopeOf }).changes.forEach((change) => {
     const engineer = byId.get(change.engineerId);
     const factory = factoryById.get(change.toFactoryId);
     note(engineer, turnNumber, change.fromFactoryId === null ? 'hired' : 'switched',
       change.fromFactoryId === null ? `Zaposlen u fabrici ${factory.name}` : `Presao u fabriku ${factory.name}`);
     hire(engineer, factory, turnNumber);
+    engineer.workStateId = change.toStateId ?? engineer.workStateId;
   });
 
-  const migrationInput = { engineers, factories, states, worldGdpPerCapita, worldKnowledge, turnNumber, random, emigrationFactors };
+  const migrationInput = { engineers, factories, states, worldGdpPerCapita, worldKnowledge, turnNumber, random, emigrationFactors, scopeOf };
   planEngineerMigration(migrationInput).forEach((move) => {
     const engineer = byId.get(move.engineerId);
     const factory = factoryById.get(move.toFactoryId);

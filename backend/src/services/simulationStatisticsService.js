@@ -10,6 +10,8 @@ import {
   listArmyTurnStats,
   listStateTurnStats
 } from '../repositories/simulationStatisticsRepository.js';
+import { findExpenseLedgerSinceTurn } from '../repositories/simulationStateExpenseRepository.js';
+import { loadStateTurnExpenseTotals } from '../repositories/simulationStatisticsExtrasRepository.js';
 import { parsePositiveInteger } from './simulationEconomyValidation.js';
 import { notFoundError } from './warErrors.js';
 
@@ -21,6 +23,23 @@ function groupSeries(rows, keyOf, createEntry, mapPoint) {
     byKey.get(key).series.push(mapPoint(row));
   });
   return [...byKey.values()];
+}
+
+const nullableNumber = (value) => (value === null || value === undefined ? null : Number(value));
+
+// Dodatni pokazatelji (REQ-SW-510); rashod i saldo samo za poteze od pocetka knjige rashoda.
+function mapStateExtras(row, income, expenseTotals, ledgerSince) {
+  const turn = Number(row.turn_number);
+  const expenses = turn >= ledgerSince ? expenseTotals.get(`${Number(row.state_id)}:${turn}`) ?? 0 : null;
+  return {
+    unemploymentPercent: nullableNumber(row.unemployment_percent),
+    factoryCount: nullableNumber(row.factory_count),
+    universityCount: nullableNumber(row.university_count),
+    infrastructureAvg: nullableNumber(row.infrastructure_avg),
+    soldiers: nullableNumber(row.soldiers),
+    expenses,
+    balance: expenses === null || income === null ? null : income - expenses
+  };
 }
 
 function collectTurns(rows) {
@@ -44,6 +63,8 @@ async function getSimulationStatisticsRecord(simulationIdValue) {
   const armyRows = await listArmyTurnStats(simulationId, currentTurn);
   const nationalityRows = await listStateNationalityTurnStats(simulationId, currentTurn);
   const nationalitiesByState = groupNationalityTurnRows(nationalityRows);
+  const expenseTotals = await loadStateTurnExpenseTotals(simulationId, currentTurn);
+  const ledgerSince = await findExpenseLedgerSinceTurn(simulationId);
   return {
     simulation,
     turns: collectTurns([...stateRows, ...armyRows]),
@@ -64,6 +85,7 @@ async function getSimulationStatisticsRecord(simulationIdValue) {
           gdpPerCapita: resolveGdpPerCapita(income, row.population),
           knowledgeIndex: row.knowledge_index === null || row.knowledge_index === undefined ? null : Number(row.knowledge_index),
           armyPoints: Number(row.army_points),
+          ...mapStateExtras(row, income, expenseTotals, ledgerSince),
           categories: parseCategoryStats(row.category_stats),
           nationalities: nationalitiesByState.get(Number(row.state_id))?.get(Number(row.turn_number)) ?? null
         };

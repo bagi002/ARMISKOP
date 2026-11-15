@@ -10,6 +10,7 @@ import { applyCabinetTurns } from './cabinet/cabinetTurnService.js';
 import { listNextTurnBattleProposals } from '../repositories/simulationBattleRoundPreviewRepository.js';
 import { conflictError, validationError } from './warErrors.js';
 import { ensureObjectPayload, parsePositiveInteger } from './simulationWarValidation.js';
+import { parseExpectedTurnNumber, runTurnExclusive } from './simulationTurnGuard.js';
 
 function normalizeLossEntries(value, label) {
   if (value === undefined) {
@@ -82,6 +83,7 @@ async function getNextTurnBattlePreviewRecord(simulationIdValue) {
 
   return {
     simulationId,
+    turnNumber: timeline.nextTurnNumber - 1,
     nextYear: timeline.nextYear,
     nextMonth: timeline.nextMonth,
     battles: await listNextTurnBattleProposals(simulationId, timeline.nextTurnNumber)
@@ -89,10 +91,15 @@ async function getNextTurnBattlePreviewRecord(simulationIdValue) {
 }
 
 // Preko API-ja sledeci potez sa aktivnim bitkama zahteva korisnicki odobren obracun svake bitke.
+// Isti potez se ne obracunava dvaput: zakljucavanje po simulaciji + ocekivani broj poteza (REQ-SW-520).
 async function executeSimulationNextTurnRecord(simulationIdValue, payloadValue) {
   const simulationId = parsePositiveInteger(simulationIdValue, 'ID simulacije');
   const battleApprovals = normalizeBattleApprovals(payloadValue);
+  const expectedTurnNumber = parseExpectedTurnNumber(payloadValue);
+  return runTurnExclusive(simulationId, expectedTurnNumber, () => runNextTurn(simulationId, battleApprovals));
+}
 
+async function runNextTurn(simulationId, battleApprovals) {
   if (!battleApprovals) {
     const { nextTurnNumber } = await resolveNextTurnTimeline(simulationId);
     const pendingBattles = await listNextTurnBattleProposals(simulationId, nextTurnNumber);

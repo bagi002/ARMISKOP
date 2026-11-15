@@ -1,6 +1,6 @@
 import { all } from '../../config/database.js';
 import { cellAtPoint, cellCenterX, cellCenterY } from '../../../../shared/map/index.js';
-import { findNearestAllowedCell, resolveEnemyStates } from '../../../../shared/movement/index.js';
+import { RESERVE_ORDER_TYPES, findNearestAllowedCell, resolveEnemyStates } from '../../../../shared/movement/index.js';
 
 // Cilj naredjenja (REQ-SW-347) kao celija mape; greske su poruke za korisnika.
 function orderError(message) {
@@ -90,6 +90,18 @@ async function resolveOrderTarget({ simulationId, context, relations, armyStateI
   throw orderError('Nepoznato naredjenje.');
 }
 
+// Rezervni sastav se premjesta samo u grad koji drzi neka od "svojih" drzava (REQ-SW-501).
+function assertReserveOrderType(type) {
+  if (!RESERVE_ORDER_TYPES.includes(type)) {
+    throw orderError('Jedinica u rezervnom sastavu se samo premjesta u svoj grad: "Garnizon" (avijacija "Premjesti u bazu").');
+  }
+}
+
+function assertReserveTarget({ context, relations, armyStateId, cell }) {
+  const own = new Set((relations.ownStates[String(armyStateId)] ?? [armyStateId]).map(Number));
+  if (!own.has(Number(context.holderByCell.get(cell)))) throw orderError('Rezervni sastav se premjesta samo u grad svoje drzave.');
+}
+
 // Formacija zadrzava raspored: svaka jedinica cilja tacku cilja + svoj pomak od tezista formacije.
 function resolveFormationTargets(grid, units, targetCell, isAllowed) {
   if (units.length <= 1 || targetCell === null) return new Map(units.map((unit) => [unit.id, targetCell]));
@@ -104,4 +116,4 @@ function resolveFormationTargets(grid, units, targetCell, isAllowed) {
   }));
 }
 
-export { battleCell, orderError, resolveFormationTargets, resolveOrderTarget };
+export { assertReserveOrderType, assertReserveTarget, battleCell, orderError, resolveFormationTargets, resolveOrderTarget };

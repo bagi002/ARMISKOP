@@ -20,6 +20,12 @@ const EDUCATION_GOALS = Object.freeze([
     threshold: { label: 'Najvise do nivoa', value: 10, min: 2, max: 40 }
   },
   {
+    key: 'labor_shortage',
+    label: 'Manjak radnika',
+    description: 'Kada nezaposlenost drzave padne do praga, fabrikama vise trebaju inzenjeri nego radnici: dize univerzitete za diplomce preko praga cilja "Vise diplomaca" i gradi univerzitete i u manjim gradovima (REQ-SW-522).',
+    threshold: { label: 'Nezaposlenost do (%)', value: 3, min: 0, max: 30 }
+  },
+  {
     key: 'new_university',
     label: 'Novi univerzitet',
     description: 'Gradi najvise jedan univerzitet po potezu, u najvecem neokupiranom gradu bez univerziteta.',
@@ -28,9 +34,9 @@ const EDUCATION_GOALS = Object.freeze([
 ]);
 
 const EDUCATION_STYLES = Object.freeze({
-  balanced: { label: 'Uravnotezen', hint: 'cuva, polako dize i gradi', budgetSharePercent: 75, goals: ['keep_level', 'finish_level', 'new_university', 'more_graduates'] },
+  balanced: { label: 'Uravnotezen', hint: 'cuva, polako dize i gradi', budgetSharePercent: 75, goals: ['keep_level', 'finish_level', 'new_university', 'more_graduates', 'labor_shortage'] },
   keeper: { label: 'Cuvar', hint: 'samo cuva nivoe', budgetSharePercent: 30, goals: ['keep_level'] },
-  developer: { label: 'Razvoj', hint: 'sto vise diplomaca', budgetSharePercent: 95, goals: ['keep_level', 'new_university', 'more_graduates', 'finish_level'] }
+  developer: { label: 'Razvoj', hint: 'sto vise diplomaca', budgetSharePercent: 95, goals: ['keep_level', 'labor_shortage', 'new_university', 'more_graduates', 'finish_level'] }
 });
 
 const EDUCATION_DIRECTIVE_POLICY = createDirectivePolicy({

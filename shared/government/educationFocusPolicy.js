@@ -3,15 +3,17 @@ import { collectParamLabels, flagSpec, numberSpec } from '../military/optionPara
 
 // Usmerenje univerziteta prema potrebama (REQ-SW-452). Efekat vjestine u fabrici je Max x (1 - e^(-S / K)):
 // korist sledeceg inzenjera je (Max / K) x e^(-S / K), gdje je S prosjecan zbir nivoa te vjestine po fabrici drzave.
+// Korist racionalizacije se mnozi stanjem trzista rada (REQ-SW-522, resolveRationalizationFactor).
 const EDUCATION_OPTION_SPECS = Object.freeze([
   {
     key: 'education.focus',
     label: 'Usmerenje univerziteta',
-    summary: 'Podesava tezine vjestina na univerzitetima drzave prema tome koja vjestina najvise fali fabrikama (zaposleni i nezaposleni inzenjeri drzave).',
+    summary: 'Podesava tezine vjestina na univerzitetima drzave prema tome koja vjestina najvise fali fabrikama (zaposleni i nezaposleni inzenjeri drzave); racionalizaciju dize kada nestaje nezaposlenih, a gasi dok ih ima mnogo.',
     paramSpecs: [
       numberSpec('minWeight', 'Najmanja tezina vjestine', 0, 10, 1, 1),
       numberSpec('changeThreshold', 'Mijenja kada se tezina razlikuje bar', 1, 10, 1, 2),
-      flagSpec('includeUnemployed', 'Racuna i nezaposlene inzenjere', true)
+      flagSpec('includeUnemployed', 'Racuna i nezaposlene inzenjere', true),
+      numberSpec('rationalizationUnemploymentPercent', 'Racionalizacija tek ispod nezaposlenosti (0 = uvijek)', 0, 50, 1, 5, '%')
     ]
   }
 ]);
@@ -21,10 +23,12 @@ const EDUCATION_PARAM_LABELS = Object.freeze(collectParamLabels(EDUCATION_OPTION
 const MAX_WEIGHT = 10;
 
 // levelBySkill: { vjestina: zbir nivoa inzenjera drzave }; factoryCount: broj fabrika drzave.
-function resolveNeededSkillWeights(levelBySkill, factoryCount, params) {
+function resolveNeededSkillWeights(levelBySkill, factoryCount, params, { rationalizationFactor = 1 } = {}) {
   const factories = Math.max(1, factoryCount);
   const gains = ENGINEER_SKILLS.map((skill) => ({
-    key: skill.key, gain: (skill.max / skill.k) * Math.exp(-((levelBySkill[skill.key] ?? 0) / factories) / skill.k)
+    key: skill.key,
+    gain: (skill.max / skill.k) * Math.exp(-((levelBySkill[skill.key] ?? 0) / factories) / skill.k)
+      * (skill.key === 'rationalization' ? rationalizationFactor : 1)
   }));
   const top = Math.max(...gains.map((entry) => entry.gain));
   return Object.fromEntries(gains.map((entry) => [

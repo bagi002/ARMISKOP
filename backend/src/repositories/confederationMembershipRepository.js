@@ -25,4 +25,19 @@ async function loadConfederationMembers(simulationId) {
   return members;
 }
 
-export { findConfederationOfState, loadConfederationMembers };
+// memberStateId -> confederationId (podrucje trzista inzenjera, REQ-SW-512).
+async function loadConfederationOfMembers(simulationId) {
+  const confederationOf = new Map();
+  (await loadConfederationMembers(simulationId)).forEach((members, confederationId) => {
+    members.forEach((memberId) => confederationOf.set(memberId, confederationId));
+  });
+  return confederationOf;
+}
+
+// Drzave u kojima moze da radi clan vlade drzave stateId: ona sama, a za konfederaciju i sve clanice (REQ-SW-512).
+async function loadGovernmentWorkStateIds(simulationId, stateId) {
+  const members = (await loadConfederationMembers(simulationId)).get(Number(stateId)) ?? [];
+  return new Set([Number(stateId), ...members]);
+}
+
+export { findConfederationOfState, loadConfederationMembers, loadConfederationOfMembers, loadGovernmentWorkStateIds };

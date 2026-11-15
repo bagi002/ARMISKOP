@@ -25,7 +25,7 @@ async function loadArmyRequest(simulationId, armyId, offers, obligations) {
   if (!world) return { mandatory: obligations.total, fill: 0, growth: 0 };
   const army = await loadGeneralArmy(simulationId, armyId);
   army.offers = offers;
-  applyForcePlan(army, world);
+  applyForcePlan(army, world, { allowLead: false });
   army.referencePrices = resolveReferencePrices();
   const request = buildBudgetRequest(army, world, obligations);
   return { mandatory: request.mandatory, fill: request.fill, growth: request.growth };

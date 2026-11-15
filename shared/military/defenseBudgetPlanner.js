@@ -63,7 +63,8 @@ function perTurnTiers(armies, weights, cycle) {
   ];
 }
 
-// Jednokratni prenos viska nerasporedjenog: manjak za obaveze, popuna (rat pa ostali), rast.
+// Jednokratni prenos viska nerasporedjenog: manjak za obaveze, popuna (rat pa ostali), rast, pa ostatak po
+// tezini vojski (REQ-SW-507) da novac ne lezi u kasi; vojska ga trosi kroz vodstvo generala.
 function planTransfers(input, armies, weights, unassignedPercent) {
   const surplus = (Number(input.unassignedBalance) || 0) - (Number(input.reserveCost) || 0)
     - (Math.max(0, Number(input.militaryBalance) || 0) * unassignedPercent) / 100;
@@ -77,7 +78,9 @@ function planTransfers(input, armies, weights, unassignedPercent) {
     { needs: fillGap.map((gap, index) => (armies[index].atWar ? 0 : gap)), weights: ones },
     { needs: armies.map((army, index) => Math.max(0, army.request.growth - Math.max(0, spendable[index] - army.request.fill))), weights }
   ];
-  const { alloc } = allocateTiers(armies.length, tiers, surplus);
+  const { alloc, left } = allocateTiers(armies.length, tiers, surplus);
+  const weightSum = weights.reduce((sum, weight) => sum + weight, 0);
+  if (weightSum > 0) weights.forEach((weight, index) => { alloc[index] += (left * weight) / weightSum; });
   return armies.map((army, index) => ({ armyId: army.armyId, name: army.name, amount: roundMoney(alloc[index]) }))
     .filter((transfer) => transfer.amount >= 1);
 }

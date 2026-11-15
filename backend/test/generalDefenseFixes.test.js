@@ -1,0 +1,66 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {
+  applyForcePlan, planAirBases, planBuy, planRefill, resolveFrontEnemies, unitWeapons
+} from '../../shared/military/index.js';
+
+// REQ-SW-515: ispravke AI generala i ministra odbrane.
+function unit(id, unitType, extra = {}) {
+  return { id, parentId: null, type: 'unit', isDefault: false, unitType, personnel: 600, zone: 'active', counts: {}, capacity: null, ...extra };
+}
+
+const BUY_PARAMS = { budgetSharePercent: 100, maxQuantityPerOrder: 500, useTenders: true, tenderMinQuantity: 20, tenderDeadlineTurns: 8 };
+
+test('obavezna avijacija bez ponude na marketu dobija tender za naoruzanje jedne jedinice', () => {
+  const offers = { small_arms: { productId: 1, name: 'Puska', price: 1, maxQuantity: 9999 }, pvo: { productId: 2, name: 'PVO', price: 1, maxQuantity: 99 } };
+  const army = applyForcePlan({
+    groups: [unit(1, 'infantry')], reserveCounts: { aircraft: 1 }, pendingByCategory: {}, spendable: 1e6, offers, openTenderCategories: []
+  }, null);
+  assert.deepEqual(army.forceTenders.map((entry) => [entry.category, entry.quantity]), [['aircraft', unitWeapons('aviation').aircraft - 1]]);
+  const tenders = planBuy(army, BUY_PARAMS).actions.filter((action) => action.kind === 'tender');
+  assert.deepEqual(tenders.map((action) => action.category), ['aircraft']);
+  const open = applyForcePlan({ ...army, openTenderCategories: ['aircraft'] }, null);
+  assert.equal(open.forceTenders.length, 0);
+});
+
+test('manjak preko kolicine najbolje ponude kupuje se i od alternativa', () => {
+  const offers = {
+    tanks: {
+      productId: 1, name: 'A', price: 10, maxQuantity: 3,
+      alternatives: [{ productId: 2, name: 'B', price: 12, maxQuantity: 5 }, { productId: 3, name: 'C', price: 15, maxQuantity: 99 }]
+    }
+  };
+  const army = {
+    groups: [unit(1, 'armored', { capacity: { tanks: 10 } })], reserveCounts: {}, pendingByCategory: {}, spendable: 1e6, offers,
+    forceWeapons: {}, forceUnits: []
+  };
+  const buys = planBuy(army, BUY_PARAMS).actions.filter((action) => action.kind === 'buy');
+  assert.deepEqual(buys.map((action) => [action.productId, action.quantity]), [[1, 3], [2, 5], [3, 2]]);
+  assert.deepEqual(buys[0].offer.alternatives, []);
+});
+
+test('popuna ne planira jedinicu kojoj prethodne uzmu svo naoruzanje iz Rezerve', () => {
+  const army = {
+    reserveCounts: { pvo: 2 },
+    groups: [
+      unit(1, 'air_defense', { name: 'Prva', capacity: { pvo: 5 }, counts: {} }),
+      unit(2, 'air_defense', { name: 'Druga', capacity: { pvo: 5 }, counts: {} })
+    ]
+  };
+  assert.deepEqual(planRefill(army, { fillThresholdPercent: 90 }).map((action) => action.name), ['Prva']);
+});
+
+// Red od 3 celije: clanice 2 i 3 konfederacije 1, pa neprijatelj 9.
+function confederationWorld() {
+  return {
+    stateId: 1, ownStates: new Set([1, 2, 3]), enemies: new Set([9]), grid: { cols: 3, rows: 1 },
+    holderByCell: new Map([[0, 2], [1, 3], [2, 9]]), cities: [{ id: 5, cell: 0, holderStateId: 2 }], airBases: [], airBaseRadiusKm: 0
+  };
+}
+
+test('konfederacija vidi front i granicu preko celija svojih clanica', () => {
+  const world = confederationWorld();
+  assert.deepEqual([...resolveFrontEnemies(world)], [9]);
+  const plan = planAirBases(world, { onlyAtWar: true, maxPerTurn: 1, minUncoveredCells: 99 });
+  assert.notEqual(plan.notes[0], 'Nema granice prema neprijatelju.');
+});

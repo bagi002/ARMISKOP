@@ -9,12 +9,13 @@ function stateName(world, stateId) {
   return world.stateNames?.get(Number(stateId)) ?? `#${stateId}`;
 }
 
-// Neprijatelji sa kojima drzava ima zajednicku granicu.
+// Neprijatelji sa kojima drzava ima zajednicku granicu; teritoriju konfederacije drze clanice (world.ownStates).
 function resolveFrontEnemies(world) {
   const found = new Set();
   if (!world.enemies.size) return found;
+  const own = world.ownStates ?? new Set([world.stateId]);
   for (const [cell, holder] of world.holderByCell) {
-    if (Number(holder) !== world.stateId) continue;
+    if (!own.has(Number(holder))) continue;
     for (let direction = 0; direction < 6; direction += 1) {
       const next = neighborIndex(world.grid, Number(cell), direction);
       const other = next >= 0 ? holderOf(world, next) : null;

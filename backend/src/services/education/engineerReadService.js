@@ -6,6 +6,7 @@ import {
 } from '../../../../shared/education/index.js';
 import { PERKS } from '../../../../shared/government/index.js';
 import { presentEngineer } from '../../models/simulationEngineerModel.js';
+import { loadConfederationOfMembers } from '../../repositories/confederationMembershipRepository.js';
 import { findSimulationTurnNumber, listSimulationCities, listSimulationFactories } from '../../repositories/simulationCityRepository.js';
 import { withConfederationFilterStates } from '../../repositories/simulationConfederationFilterRepository.js';
 import { listEducationTurns, listStateLabels } from '../../repositories/simulationEducationStatsRepository.js';
@@ -30,6 +31,8 @@ async function loadEngineerContext(simulationId) {
     factoryById: new Map(factories.map((factory) => [factory.id, factory])),
     stateById: new Map(states.map((state) => [state.id, state])),
     postByEngineerId: new Map(posts.map((post) => [post.engineer.id, post.post])),
+    governmentStateByEngineerId: new Map(posts.map((post) => [post.engineer.id, post.stateId])),
+    confederationOf: await loadConfederationOfMembers(simulationId),
     states
   };
 }

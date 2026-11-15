@@ -4,7 +4,16 @@ import { buildHierarchy, resolveDepths, resolveEffectiveType, resolveHeights } f
 // rednog broja na broj nadredjene, poseban brojac po nivou na vrhu vojske.
 const LEVEL_NOUNS = Object.freeze(['bataljon', 'brigada', 'divizija', 'armija']);
 
-// [bataljon, brigada/divizija/armija]
+// Avijacija i helikopteri (REQ-SW-513): eskadrila, puk, divizija, korpus; rod odredjuje oblik pridjeva.
+const AIR_LEVELS = Object.freeze([
+  { noun: 'eskadrila', feminine: true },
+  { noun: 'puk', feminine: false },
+  { noun: 'divizija', feminine: true },
+  { noun: 'korpus', feminine: false }
+]);
+const AIR_UNIT_TYPES = new Set(['aviation', 'helicopter']);
+
+// [muski rod, zenski rod]
 const TYPE_ADJECTIVES = Object.freeze({
   infantry: ['pjesadijski', 'pjesadijska'],
   motorized: ['motorizovani', 'motorizovana'],
@@ -17,14 +26,24 @@ const TYPE_ADJECTIVES = Object.freeze({
   mixed: [null, 'mjesovita']
 });
 
-function resolveLevelNoun(level) {
-  return LEVEL_NOUNS[Math.min(Math.max(0, level), LEVEL_NOUNS.length - 1)];
+function clampLevel(level) {
+  return Math.min(Math.max(0, level), LEVEL_NOUNS.length - 1);
+}
+
+function resolveLevelForm(level, unitType) {
+  const index = clampLevel(level);
+  if (AIR_UNIT_TYPES.has(unitType)) return AIR_LEVELS[index];
+  return { noun: LEVEL_NOUNS[index], feminine: index > 0 };
+}
+
+function resolveLevelNoun(level, unitType = null) {
+  return resolveLevelForm(level, unitType).noun;
 }
 
 function formatTemplateName(number, level, unitType) {
-  const noun = resolveLevelNoun(level);
+  const { noun, feminine } = resolveLevelForm(level, unitType);
   if (unitType === 'air_defense') return `${number}. ${noun} PVO`;
-  const adjective = TYPE_ADJECTIVES[unitType]?.[level === 0 ? 0 : 1] ?? null;
+  const adjective = TYPE_ADJECTIVES[unitType]?.[feminine ? 1 : 0] ?? null;
   return [`${number}.`, adjective, noun].filter(Boolean).join(' ');
 }
 
@@ -81,4 +100,4 @@ function planArmyGroupNames(nodes) {
   return plan;
 }
 
-export { LEVEL_NOUNS, formatTemplateName, planArmyGroupNames, resolveLevelNoun };
+export { AIR_LEVELS, LEVEL_NOUNS, formatTemplateName, planArmyGroupNames, resolveLevelNoun };

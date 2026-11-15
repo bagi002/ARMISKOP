@@ -7906,10 +7906,10 @@
     general.reorganize spaja dvije slobodne aktivne jedinice istog tipa i
     istog nadredjenog, obje ispod polovine podrazumijevane velicine i u 30
     km (ljudi i naoruzanje u vecu, manja se brise, u jednoj transakciji),
-    grupise po tri slobodne jedinice istog tipa bez nadredjenog u novi
-    holding i razbija jedinicu sa bar dvostrukom podrazumijevanom velicinom
-    na dvije jedinice u holdingu (ljudi i naoruzanje pola-pola). Nazivi
-    slijede sablone imenovanja.
+    gradi hijerarhiju vojske po REQ-SW-517 i razbija jedinicu sa bar
+    dvostrukom podrazumijevanom velicinom na dvije jedinice pod istim
+    nadredjenim (nova jedinica pored izvorne, ljudi i naoruzanje pola-pola),
+    pa razbijanje ne dodaje nivo. Nazivi slijede sablone imenovanja.
 
 - id: REQ-SW-397
   name: Modernizacija i kupovina
@@ -7932,9 +7932,10 @@
   description: >
     general.reserveMoves salje u rezervni sastav slobodne aktivne blokove
     cije su sve jedinice u radijusu svog grada i dalje od zadate udaljenosti
-    od neprijateljskih jedinica i fronta, dok aktivno ne ostane zadati udio
-    snage vojske. Rezervni sastav vojske se aktivira kada je neprijatelj
-    blize od rastojanja aktivacije ili kada sektor fronta ima manjak snage.
+    od neprijateljskih jedinica i fronta, dok spremna snaga ne padne na cilj
+    iz REQ-SW-521. Rezervni sastav vojske se aktivira kada je neprijatelj
+    blize od rastojanja aktivacije, kada sektor fronta ima manjak snage ili
+    kada je spremna snaga ispod cilja (REQ-SW-521).
 
 - id: REQ-SW-399
   name: Zahtjev generala za budzet
@@ -8863,7 +8864,8 @@
     resolutionAgainstRelation (-20) protiv. U neutralnom odnosu: globalno ogranicenje (embargo,
     limit) je protiv, globalna UN taksa do acceptUnTaxPercent (1%) je za, a veca protiv; rezolucija
     koja ne pogadja nas ni saveznike je za. Pravila sa ciljem drzave i ciljevi rezolucije se
-    racunaju kao pogodjene drzave, kao i mjere osim ekonomske pomoci.
+    racunaju kao pogodjene drzave, kao i mjere osim ekonomske pomoci. Sadrzaj rezolucije ima
+    prednost nad odnosom sa predlagacem po REQ-SW-519.
 
 - id: REQ-SW-467
   name: Brza izmjena ljudstva jedinice na stranici Raspored
@@ -9343,3 +9345,328 @@
     veci od dva pariteta: prosjek stranih drzava po celiji i polovinu prosjecne snage stranih susjeda.
     Susjed clanica konfederacije racuna se kao konfederacija, jer ona drzi vojsku; svijet generala nosi
     mapu clanica u konfederaciju (confederationOf).
+
+- id: REQ-SW-500
+  name: Preuredjena stranica Statistika - Pregled, period i korisnije tabele
+  status: In Review
+  refines: REQ-003
+  description: >
+    Stranica Statistika (REQ-SW-121) ima kartice Pregled (podrazumijevana), Drzave i Vojske i izbor
+    perioda (6 poteza, 12 poteza, svi potezi) koji vazi za sve kartice; promjene "od pocetka" racunaju se
+    od pocetka perioda. Pregled ima kartice "Ko vodi" (za svaki pokazatelj lider na kraju poslednjeg poteza
+    i drzava sa najvecim rastom u procentima od prethodnog poteza) i rang listu svih drzava sa svim
+    pokazateljima u jednoj tabeli: vrijednost, mjesto na rang listi i promjena u %, sortiranje klikom na
+    zaglavlje, a konfederacije se prikazuju oznacene (vojsku drze one, ne clanice) i mogu se sakriti.
+    Klik na drzavu otvara karticu Drzave sa tom drzavom na grafikonu i u prikazu po kategorijama, uz
+    izabrani pokazatelj (URL ?tab=states&state=&metric=). Novi pokazatelj "Stanje kase" prikazuje novac
+    drzave na kraju poteza. Grafikoni drzava i vojski podrazumijevano prikazuju najjacih 8 po trenutnoj
+    vrijednosti (ne prve po redu), uz brzi izbor "Top 5". Tabela uz grafikon ima rang, udio medju
+    izabranima i promjene apsolutno i u procentima.
+
+- id: REQ-SW-501
+  name: Premjestanje jedinica rezervnog sastava u svoj grad
+  status: In Review
+  refines: REQ-013
+  description: >
+    Jedinica (ili formacija cije su sve jedinice) u rezervnom sastavu moze dobiti samo naredjenje
+    premjestanja u grad koji drzi njena drzava ili saveznik u njenoj konfederaciji: kopnena "Garnizon",
+    avijacija "Premjesti u bazu"; ostala naredjenja i otkazivanje se odbijaju. Naredjenje se oznacava
+    kao reserveMove i ide samo preko svoje i saveznicke teritorije. Jedinica rezervnog sastava se krece
+    duplo sporije (brzina x 0,5, i pri pokretu ka gradu iz REQ-SW-494) i ne zauzima teritoriju niti
+    ulazi u bitke. Dok je na putu (pokretno naredjenje, a celija nije cilj) ne prikazuje se na mapi ni
+    jednom korisniku; vidi se kada stigne u grad ili kada se zatrazi njena aktivacija (faza leaving).
+    Na mapi panel jedinice u rezervnom sastavu nudi samo dugme "Premjesti u grad". Pokret ka gradu iz
+    REQ-SW-494 se moze preusmjeriti u drugi svoj grad. Formacija sa jedinicama u oba sastava i dalje
+    postupa po REQ-SW-495.
+
+- id: REQ-SW-502
+  name: Raspored preko celog prostora i upravljanje cvorom desnim klikom
+  status: In Review
+  refines: REQ-013
+  description: >
+    Na kartici Raspored stranice vojske dijagram rasporeda (org-chart) zauzima ceo prostor ispod
+    navigacije (visina prozora umjesto ogranicenog okvira), a kartica izabranog cvora vise nije iznad
+    dijagrama. Desni klik na karticu cvora u dijagramu (cela vojska, holding ili jedinica) bira taj cvor
+    i otvara iskacuci prozor sa zaglavljem cvora iz REQ-SW-483: putanja, naziv i oznake, sve akcije
+    upravljanja (izmjena, nova podgrupa, pretvaranje, brisanje, prenos, rezervni sastav i dr.),
+    cinjenice, formacijska traka (popuna, modernizacija, ljudstvo, elitnost) i plocice kategorija, uz
+    dugme "Naoruzanje cvora". Modal pokrenute akcije se otvara preko prozora. Prozor se zatvara na ✕,
+    tipkom Escape ili klikom van prozora. Klik i dalje bira cvor, dvoklik otvara Naoruzanje, a
+    prevlacenje premjesta grupu; uputstvo iznad dijagrama pominje desni klik.
+
+- id: REQ-SW-503
+  name: Trka u naoruzanju po snazi, ljudstvu i kategorijama
+  status: In Review
+  refines: REQ-046
+  description: >
+    Mirnodopski cilj vojske generala (REQ-SW-463, REQ-SW-499) ne mjeri se samo snagom (poeni), nego i
+    ljudstvom i svakom kategorijom teskog naoruzanja posebno (tenkovi, oklopna vozila, artiljerija, PVO,
+    helikopteri, avioni) u jedinicama na mapi. Za svaku mjeru cilj je veci od prosjeka drugih drzava po
+    celiji teritorije i polovine prosjeka stranih susjeda (susjedna clanica konfederacije vrijedi koliko
+    konfederacija). Manjak novih jedinica je najveci od manjka snage, ljudstva (jedinica pjesadije),
+    kategorija (jedinica roda kome je kategorija kljucna) i osnovne odbrane, najvise 3 po potezu. Plan
+    sastava (REQ-SW-498) daje prednost rodu cija kategorija najvise zaostaje (ljudstvo -> pjesadija),
+    srazmjerno zaostatku, a posle svakog izbora zaostatak se smanjuje za doprinos jedne jedinice. Rod je
+    dostupan samo kada za njegovo kljucno naoruzanje postoji ponuda na marketu ili kada Rezerva i ugovori
+    pokrivaju bar najmanju jedinicu (50 ljudi), pa plan bez ponude ne blokira novac vojske. Kupovina i
+    regrutacija u biljeskama pokazuju mjere u kojima drzava zaostaje (imamo/cilj) i plan novih jedinica.
+
+- id: REQ-SW-504
+  name: Tender generala samo bez ponude na marketu, uz izbor ponude
+  status: In Review
+  refines: REQ-046
+  description: >
+    General (general.buy) raspisuje tender (REQ-SW-448) samo kada na marketu nema nijedne ponude za
+    kategoriju koja mu nedostaje, i to za ceo manjak (do granice narudzbe); kada ponuda postoji, kupuje
+    sa marketa i bez tendera, cak i ako ponuda ne pokriva ceo manjak. Drzava i dalje ima najvise jedan
+    otvoren tender po kategoriji; tada kupovina navodi da je tender vec otvoren. Odmah posle raspisivanja
+    general bira ponudu: prvo gotov proizvod, pa razvoj novog modela, a unutar toga po ocjeni tendera;
+    ako ponuda vise ne vazi bira sledecu. Bez prihvatljive ponude tender ostaje otvoren i bira se
+    automatski na roku (REQ-SW-289). Izvjestaj generala navodi izabranu ponudu, kolicinu i vrijednost
+    ugovora.
+
+- id: REQ-SW-505
+  name: Odnos snaga ministra odbrane po poenima i ljudstvu
+  status: In Review
+  refines: REQ-047
+  description: >
+    Ministar odbrane racuna odnos snaga svojih drzava prema neprijateljima (REQ-SW-475) i po vojnim poenima
+    i po ljudstvu jedinica vojski. Za odluku o kontranapadu vazi slabiji od ta dva odnosa (napada se samo
+    kada je drzava jaca po oba); bez podataka o ljudstvu vazi odnos poena. Biljeska ciljeva navodi oba
+    odnosa ("poeni X%, ljudstvo Y%"). Popuna i rast vojski u raspodjeli budzeta prate plan sastava
+    generala iz REQ-SW-503, jer zahtjev vojske ukljucuje opremu planiranih jedinica.
+
+- id: REQ-SW-506
+  name: Ministri ulazu visak kase (industrija, obrazovanje, infrastruktura)
+  status: In Review
+  refines: REQ-003
+  description: >
+    Posle ciljeva mandata (REQ-SW-312, REQ-SW-313, REQ-SW-314) ministar ulaze ostatak svog budzeta poteza
+    u fazi "Ulaganje viska" (cilj invest_surplus), da novac ne lezi u kasi. Faza trosi najvise 25% kase
+    ministarstva po potezu (i ne vise od budzeta poteza po stilu), pa se visak trosi postepeno. Industrija:
+    nivoi fabrika po najboljem povratu bez praga povrata, pa nove fabrike u gradovima sa nezaposlenima
+    (najvise jedna po gradu, do ogranicenja cijene nove fabrike). Obrazovanje: nivoi univerziteta po
+    najvise diplomaca po evru do nivoa 30, pa univerziteti u gradovima od 10000 stanovnika bez univerziteta.
+    Infrastruktura: poeni po najvise rodjenih po evru do nivoa 200. Ogranicenje ulaganja po fabrici i po
+    univerzitetu u potezu uvijek dozvoljava jedan pun nivo, i kada je nivo skuplji od ogranicenja, da kasa
+    ne ostane zarobljena. Mandat ima polje investSurplus (podrazumijevano ukljuceno). Zelja ministarstva u
+    predlogu budzeta (REQ-SW-413) racuna se bez faze viska.
+
+- id: REQ-SW-507
+  name: Premijer umanjuje zelju kase koju vec pokriva visak
+  status: In Review
+  refines: REQ-048
+  description: >
+    U odluci o procentima budzeta (REQ-SW-414) dio zelje kase koji vec pokriva stanje kase iznad obaveza
+    ciklusa (stanje - obaveze sledeceg obracuna x duzina ciklusa) ne trazi nov priliv: tezina kase za
+    raspodjelu ostatka je (zeljeno - pokriveno viskom) x tezina profila. Kada su sve neto zelje manje od
+    priliva, svaka kasa dobija tacno svoju neto zelju, a priliv preko svih zelja ide samo kasama ciji
+    ministar ulaze visak (predlog nosi invests: industrija, obrazovanje, infrastruktura sa aktivnim
+    mandatom i ukljucenim ulaganjem viska), po tezini profila; vojska i spoljni poslovi ne dobijaju priliv
+    koji im ne treba. Kada neto zelje premasuju priliv, dijeli se srazmjerno zelji x tezini. Linija kase
+    nosi fromBalance i invests, a biljeske odluke navode kase pokrivene viskom i kome ide priliv preko zelja.
+
+- id: REQ-SW-508
+  name: Vodstvo vojske sa viskom novca
+  status: In Review
+  refines: REQ-046
+  description: >
+    Kada vojska ima visak novca, general posle sustizanja drugih drzava (REQ-SW-503) nastavlja
+    naoruzavanje da bi bio najjaci: cilj snage postaje 1.1 x snaga najjace susjedne sile (bez susjeda:
+    najjace strane drzave). Vodstvo vazi samo ako cijela popuna plana sa vodstvom (cijene ponuda na
+    marketu) staje u 50% raspolozivog novca vojske, a nove jedinice su i dalje ogranicene na 3 po potezu,
+    pa se ne trosi ceo budzet na vojsku. Zahtjev budzeta vojske (REQ-SW-404, REQ-SW-413) ne racuna
+    vodstvo, pa vodstvo ne povecava trazeni budzet. Biljeske kupovine i regrutacije navode vodstvo.
+
+- id: REQ-SW-509
+  name: Ministar odbrane prenosi ceo visak nerasporedjenog vojskama
+  status: In Review
+  refines: REQ-047
+  description: >
+    Pri prenosu viska nerasporedjenog novca (transferSurplus, REQ-SW-405), posle obaveza, popune i rasta,
+    ostatak viska iznad rezerve nerasporedjenog ide vojskama srazmjerno tezini (rat, napad), da novac ne
+    lezi u kasi Vojska; vojske ga trose kroz vodstvo generala (REQ-SW-508).
+
+- id: REQ-SW-510
+  name: Dodatni pokazatelji statistike drzava i grupe pokazatelja
+  status: In Review
+  refines: REQ-003
+  description: >
+    Snimak poteza drzave (REQ-SW-121) cuva i nezaposlenost (udio stanovnika gradova bez posla u fabrikama),
+    broj fabrika, broj univerziteta, prosjecnu infrastrukturu gradova ponderisanu stanovnicima i broj
+    vojnika svih vojski drzave (covjek sa puskom, i rezervni sastav); konfederacija dobija zbir clanica.
+    Statistika racuna i rashode po potezu iz knjige rashoda (REQ-SW-262) i saldo poteza (prihod - rashodi);
+    potezi prije uvodjenja pokazatelja ili knjige nemaju vrijednost. Pokazatelji su podijeljeni u grupe
+    (Drzava i drustvo, Ekonomija, Vojska); Pregled (REQ-SW-500) i grafikon drzava imaju izbor grupe (Svi,
+    ili jedna grupa). Za nezaposlenost je manje bolje: rang i lider su najniza vrijednost, napredak je
+    najveci pad, a porast je u tabeli oznacen kao los.
+
+- id: REQ-SW-511
+  name: Povratak sa grada na karticu Gradovi sa istim filterima
+  status: In Review
+  refines: REQ-003
+  description: >
+    Grad otvoren sa kartice Gradovi stranice drzave ili konfederacije (REQ-SW-259) nosi povratnu adresu
+    te kartice (?from=) sa svim filterima: brzi filter, sortiranje, prikaz (tabela/kartice) i pretraga
+    (pretraga je sada u URL-u kao ?q=). Na stranici grada linkovi "Drzava" i "Konfederacija", cipovi i
+    putanja vode nazad na tu adresu sa istaknutim gradom (?city=). Bez povratne adrese (grad otvoren
+    drugdje) oba linka vode na karticu Gradovi drzave odnosno konfederacije, a ne na pocetnu karticu.
+    Povratna adresa vazi samo ako je interna adresa iste simulacije i te drzave; promjena kartice grada
+    je ne brise.
+
+- id: REQ-SW-512
+  name: Trziste inzenjera i vlada na nivou konfederacije
+  status: In Review
+  refines: REQ-011
+  description: >
+    Za inzenjera cija je drzava rada clanica konfederacije podrucje trzista rada je cijela konfederacija,
+    a ne drzava: diplomac, nezaposleni i inzenjer koji mijenja posao biraju najbolju fabriku iz bilo koje
+    clanice (REQ-SW-305 pravila privlacnosti i prioriteta ostaju ista), a drzava rada inzenjera postaje
+    drzava izabrane fabrike. Grad koji predje u drugu clanicu iste konfederacije ne prekida posao. Seljenje
+    (brain drain) vazi samo prema drzavama van konfederacije; prelazak izmedju clanica nije emigracija.
+    Inzenjer drzave van konfederacije ostaje na trzistu svoje drzave. Vlada konfederacije bira clanove
+    (rucno, premijer i ministar unutrasnjih poslova) medju inzenjerima koji rade u konfederaciji ili bilo
+    kojoj clanici; ciscenje funkcija ne brise takve clanove. Vlade clanica i dalje biraju samo inzenjere
+    koji rade u svojoj drzavi. Prikaz inzenjera pored drzave rada nosi i oznaku (zastavicu) konfederacije,
+    a clan vlade pokazuje drzavu cijoj vladi pripada.
+
+- id: REQ-SW-513
+  name: Vazduhoplovni nazivi nivoa za avijaciju i helikoptere
+  status: In Review
+  refines: REQ-038
+  description: >
+    Sablon naziva formacija (REQ-SW-326) za cvor tipa avijacija ili helikopteri koristi vazduhoplovne
+    nivoe: 0 eskadrila, 1 puk, 2 divizija, 3 korpus, sa pridjevom u rodu naziva nivoa (npr.
+    "11. vazduhoplovna eskadrila", "1. vazduhoplovni puk", "12. helikopterska eskadrila",
+    "1. helikopterski korpus"). Kopnene jedinice, PVO i mjesoviti holdinzi zadrzavaju bataljon, brigadu,
+    diviziju i armiju. Opis simbola jedinice koristi isti naziv nivoa. Pri pokretanju backenda postojeci
+    automatski nazivi avijacije i helikoptera po starom sablonu se preimenuju; rucni nazivi ostaju.
+
+- id: REQ-SW-514
+  name: Slobodan broj ljudi pri pretvaranju jedinice u holding
+  status: In Review
+  refines: REQ-037
+  description: >
+    Pri pretvaranju jedinice sa ljudima u holding (REQ-SW-317) svaka nova jedinica dobija proizvoljan broj
+    ljudi u granicama tipa (50-1.500); zbir ljudi novih jedinica ne smije biti manji od broja ljudi
+    izvorne jedinice, a moze biti veci. Visak (zbir - izvorni broj) se regrutuje iz stanovnistva drzave
+    (REQ-SW-319) u istoj transakciji; ako nema dovoljno stanovnika, cijelo pretvaranje se odbija i jedinica
+    ostaje nepromijenjena. Postojece naoruzanje se i dalje dijeli novim jedinicama po formacijskoj tablici,
+    a ostatak ide u Rezervu (REQ-SW-342). Prozor pretvaranja prikazuje "Rasporedjeno ljudi: X / najmanje Y"
+    i broj novih regruta kada je zbir veci.
+
+- id: REQ-SW-515
+  name: Ispravke nabavke, regrutacije i popune AI generala
+  status: In Review
+  refines: REQ-046
+  description: >
+    (1) Rod ciji kljucni komad nema ponudu na marketu (najcesce avioni i helikopteri), a vojsci treba (obavezni
+    RV ili PVO koji ne postoji, ili rod koji zaostaje u trci u naoruzanju, REQ-SW-503), dobija tender za naoruzanje
+    jedne jedinice umanjeno za Rezervu i ugovore, bez praga najmanje kolicine; tender se ne raspisuje dok je
+    tender te kategorije drzave otvoren. (2) Manjak kategorije se kupuje redom od najbolje ponude pa alternativa
+    (do 3), dok se manjak ili budzet ne potrose, jer jedna ponuda cesto daje samo nekoliko komada po ugovoru;
+    svaka radnja kupuje svoj proizvod, a pri odbijanju prelazi na neiskoristene alternative. (3) Popuna iz
+    Rezerve trosi Rezervu redom jedinica u planu, a radnja bez premjestenog komada se ne prijavljuje. (4) Pri
+    regrutaciji puske cekaju tesko naoruzanje planiranih rodova uz poruku zasto; puske preko vojnika planiranih
+    rodova (podrazumijevana velicina) postaju nova pjesadija (dopuna REQ-SW-498).
+
+- id: REQ-SW-516
+  name: Front i granica konfederacije kod ministra odbrane
+  status: In Review
+  refines: REQ-047
+  description: >
+    Ministar odbrane konfederacije trazi front (neprijatelji uz granicu, REQ-SW-406) i granicu za vazduhoplovne
+    baze (REQ-SW-408) preko celija koje drze njene clanice (ownStates), a ne samo celija sa vlasnikom
+    konfederacijom; gradovi i baze clanica pokrivaju granicu. Za samostalnu drzavu ponasanje je isto.
+
+- id: REQ-SW-517
+  name: Rast hijerarhije vojske kod generala
+  status: In Review
+  refines: REQ-046
+  description: >
+    general.reorganize u svakom vidu vojske (KoV, RV i PVO) gradi hijerarhiju koja raste sa brojem jedinica:
+    bataljon (eskadrila) -> brigada (puk) -> divizija -> armija (korpus), najvise 4 nivoa. Svaki potez, nivo po
+    nivo i najvise 6 izmjena strukture: (1) formacija sa najvise jednom podjedinicom (koja nije u rezervnom
+    sastavu kao cjelina) se rasformira, podjedinica ide nadredjenom; (2) slobodan cvor na vrhu vida se pripaja
+    najblizoj formaciji jednog nivoa vise sa manje od 4 podjedinice u radijusu; (3) od ostatka nastaju nove
+    formacije po 3, po blizini. Kopnena brigada je mjesovita: 2-3 manevarske jedinice (pjesadija, motorizovana,
+    mehanizovana, oklopna, specijalna) i najbliza jedinica podrske (artiljerija); preostala podrska cini brigade
+    istog tipa. U RV i PVO puk cine jedinice istog tipa, a avijacija vezana za baze nema ogranicenje udaljenosti.
+    Radijus brigade je parametar (podrazumijevano 150 km), divizije dvostruki, armije cetvorostruki. Divizije
+    nastaju tek kada vid ima bar divisionMinUnits jedinica (podrazumijevano 12), armije bar armyMinUnits (36).
+    Premjesta se jedinica koja nije u bici ni u fazi ulaska/izlaska iz rezervnog sastava; naredjenja se ne
+    diraju. Aktivne jedinice i jedinice u rezervnom sastavu mogu u novu formaciju, a u formaciju koja je u
+    rezervnom sastavu kao cjelina ulazi samo cvor iste zone. Blok za kretanje ostaje formacija ciji su svi
+    clanovi slobodne jedinice (brigada).
+
+- id: REQ-SW-518
+  name: Rast vojske iz viska novca kod generala
+  status: In Review
+  refines: REQ-046
+  description: >
+    Kada je kupovina generala ukljucena i opcija surplusGrowth aktivna (podrazumijevano da), visak novca vojske je
+    raspolozivo umanjeno za sigurnosnu rezervu od surplusReserveTurns poteza obaveza (plate, odrzavanje, rate;
+    podrazumijevano 10). Polovina viska placa dodatne nove jedinice po sastavu vojske (REQ-SW-498), i iznad cilja
+    susjeda i vodstva (REQ-SW-503, REQ-SW-507): plan se siri jedinicu po jedinicu do surplusMaxUnits (podrazumijevano
+    6) dok cijena kupovine plana po najboljim ponudama (umanjena za Rezervu i ugovore) staje u polovinu viska;
+    skuplja sljedeca jedinica ceka da se visak skupi. Kupovina i regrutacija koriste isti siri plan, a izvjestaj
+    navodi "Rast iz viska novca". Zahtjev budzeta ministru odbrane ne racuna ovaj rast.
+
+- id: REQ-SW-519
+  name: AI glasanje o rezolucijama UN - pomoc, rat i interes prije predlagaca
+  status: In Review
+  refines: REQ-051
+  description: >
+    AI ministar spoljnih poslova prvo odlucuje po sadrzaju rezolucije, a tek onda po odnosu sa predlagacem.
+    Protiv: mjera ili pravilo protiv nas ili saveznika; mandat UN vojske ili obaveza ulaska u rat (war_entry) na
+    strani protiv nas ili saveznika; pomoc drzavi sa kojom smo u ratu; globalno ogranicenje i UN taksa veca od
+    acceptUnTaxPercent, i kada je predlagac prijatelj; mjera protiv drzave sa kojom imamo odnos bar
+    resolutionVoteRelation. Za: pomoc nama, savezniku ili drzavi sa odnosom bar resolutionVoteRelation; mjera,
+    mandat ili obaveza rata protiv drzave sa kojom smo u ratu. Ekonomska pomoc neutralnoj drzavi je protiv kada
+    ukupan iznos premasuje UN trezor ili kada je primalac bogatiji od prosjeka clanica UN (budzet drzave) bar
+    aidMaxWealthRatio puta (podrazumijevano 1), jer pomoc placaju clanice. Inace odlucuje odnos sa predlagacem
+    (REQ-SW-466), pa odnos sa pogodjenom drzavom (dobar je protiv, los za); pomoc siromasnijoj drzavi koju trezor
+    moze da plati je za.
+
+- id: REQ-SW-520
+  name: Zastita od dvostrukog obracuna poteza
+  status: In Review
+  refines: REQ-007
+  description: >
+    Obracun sledeceg poteza (upis poteza i sve AI faze posle njega) izvrsava se najvise jednom istovremeno po
+    simulaciji; drugi zahtev dok obracun traje dobija 409 turn_in_progress. Predlog obracuna bitaka vraca trenutni
+    broj poteza (turnNumber), a frontend ga salje kao expectedTurnNumber; ako se trenutni potez razlikuje, server
+    odbija zahtev sa 409 turn_already_processed i ne obracunava novi potez. Frontend blokira ponovno pokretanje dok
+    je zahtev u toku i na ove greske osvezava simulaciju umesto da ponavlja zahtev. Polje je opciono, pa
+    multiplayer obracun (svi spremni) radi kao ranije, uz isto zakljucavanje.
+
+- id: REQ-SW-521
+  name: Spremnost vojske prema susjedima - rezervni sastav
+  status: In Review
+  refines: REQ-046
+  description: >
+    general.reserveMoves drzi spremnu snagu vojske (aktivne jedinice i rezervni sastav u aktivaciji) bar na cilju:
+    vece od keepActivePercent ukupne snage (aktivno + rezervni sastav) i matchNeighborPercent (podrazumijevano 60%)
+    spremne snage najjaceg stranog susjeda ili neprijatelja, podijeljeno na broj vojski drzave, a najvise ukupna
+    snaga. Udio se racuna od ukupne, ne od trenutno aktivne snage, pa vojska ne prepolovljava aktivnu snagu svakog
+    poteza. Konfederacija i njene clanice su jedan blok: snaga vojske konfederacije se racuna i kada granicu drze
+    clanice (isto vazi za tezinu granice u mirnodopskom rasporedu, REQ-SW-469). Kada je spremna snaga ispod cilja,
+    aktivira se rezervni sastav najblizi stranoj granici dok cilj ne bude dostignut; u istom potezu nista ne ide u
+    rezervni sastav. U rezervni sastav ide samo blok ciji odlazak ne spusta spremnu snagu ispod cilja, najudaljeniji
+    od strane granice prvi. Izvjestaj navodi spremnu i ukupnu snagu, cilj i najjaceg susjeda.
+
+- id: REQ-SW-522
+  name: Univerziteti prema trzistu rada - racionalizacija i manjak radnika
+  status: In Review
+  refines: REQ-003
+  description: >
+    Trziste rada drzave (gradovi koje ministri drzave pokrivaju, bez okupiranih) daje nezaposlenost i udio
+    nepopunjenih radnih mjesta. Racionalizacija smanjuje radna mjesta za isti ucinak, pa dok ima nezaposlenih ne dize
+    profit. Zato education.focus mnozi korist racionalizacije: 0 kada je nezaposlenost na pragu
+    rationalizationUnemploymentPercent (podrazumijevano 5%) ili iznad, linearno do 1 pri 0%, a do 2 kada fali radnika
+    (20% nepopunjenih mjesta daje punu dvostruku korist); prag 0 iskljucuje uticaj. Izvjestaj navodi stanje trzista
+    rada i mnozilac. Mandat ministra obrazovanja dobija cilj "Manjak radnika" (stilovi Uravnotezen i Razvoj): kada je
+    nezaposlenost drzave do praga (podrazumijevano 3%), dize univerzitete za vise diplomaca do nivoa 30 i gradi
+    univerzitete u gradovima od 10.000 stanovnika; inace navodi stanje trzista rada. Posto zelja kase obrazovanja
+    proizlazi iz plana ministra, premijer tada daje obrazovanju veci udio budzeta. Sacuvan mandat ministra kome
+    nedostaje cilj dodat kasnije dobija taj cilj ukljucen ako ga sadrzi stil mandata.

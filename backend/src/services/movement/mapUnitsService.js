@@ -1,5 +1,7 @@
 import { all } from '../../config/database.js';
-import { isBaseBound, resolveFormationSpeed, resolveUnitSpeed } from '../../../../shared/movement/index.js';
+import {
+  isBaseBound, isHiddenReserveTransit, resolveFormationSpeed, resolveReserveSpeedFactor, resolveUnitSpeed
+} from '../../../../shared/movement/index.js';
 import { ARMY_ZONE, resolveGroupZone, resolveGroupZones } from '../../../../shared/weapons/armyReserveGroups.js';
 import {
   WEAPON_CATEGORY_ORDER, resolveArmedSoldiers, resolveStaffingFill, resolveUnitCapacity
@@ -59,9 +61,12 @@ async function buildVisibleMapUnits(simulationId, _viewer = null) {
   const countsByGroup = await listGroupCategoryCounts(simulationId);
   const engagedByGroup = await listEngagedBattles(simulationId);
   // Vid vojske (KoV, RV i PVO) nije formacija na mapi (REQ-SW-470); njegova djeca su na vrhu.
-  const visible = rows.filter((row) => Number(row.is_default) !== 1 && !row.branch_kind && resolveGroupZone(zones, row.id).zone !== ARMY_ZONE.RESERVE);
+  // Rezervni sastav na putu do grada se ne vidi dok ne stigne ili ne krene u aktivni sastav (REQ-SW-501).
+  const visible = rows.filter((row) => Number(row.is_default) !== 1 && !row.branch_kind && resolveGroupZone(zones, row.id).zone !== ARMY_ZONE.RESERVE
+    && !(row.group_type === 'unit' && isHiddenReserveTransit(resolveGroupZone(zones, row.id), parseOrder(row.map_order), row.map_cell)));
   const visibleIds = new Set(visible.map((row) => Number(row.id)));
-  const speedOf = resolveSpeeds(visible.filter((row) => row.group_type === 'unit'));
+  const baseSpeedOf = resolveSpeeds(visible.filter((row) => row.group_type === 'unit'));
+  const speedOf = (row) => baseSpeedOf(row) * resolveReserveSpeedFactor(resolveGroupZone(zones, row.id));
   const staffing = new Map(visible.filter((row) => row.group_type === 'unit').map((row) => [Number(row.id), unitStaffing(row, countsByGroup.get(Number(row.id)) ?? {})]));
   const unitsUnder = (id) => visible.filter((row) => row.group_type === 'unit' && isDescendant(rows, row, id));
 

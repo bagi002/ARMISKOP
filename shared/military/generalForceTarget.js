@@ -1,53 +1,36 @@
 import { resolveDefaultPersonnel } from '../weapons/unitFormationPolicy.js';
-import { borderCellsByNeighbor, friendlyStates } from './generalPeacePlanner.js';
+import { resolveArmsRace } from './armsRacePolicy.js';
 
-// Mirnodopska snaga AI vojske (REQ-SW-463): drzava drzi bar osnovnu odbranu i prati prosjecnu snagu drugih drzava
-// po celiji teritorije, koliko joj budzet dozvoljava. Manjak se pokriva puskama za nove pjesadijske jedinice.
+// Mirnodopska snaga AI vojske (REQ-SW-463, REQ-SW-499, REQ-SW-503): drzava drzi bar osnovnu odbranu i prati
+// druge drzave po snazi, ljudstvu i svakoj kategoriji teskog naoruzanja (resolveArmsRace), koliko joj budzet
+// dozvoljava. Manjak je broj novih jedinica: najveci od manjka snage, ljudstva i kategorija.
 const CELLS_PER_BASE_UNIT = 400;
 const MAX_NEW_UNITS_PER_TURN = 3;
-// Udio prosjecne snage stranih susjeda koji drzava drzi (REQ-SW-499): prosjek po celiji cijele mape je nizak
-// kada mapa ima mnogo slabih drzava, pa slaba drzava uz jake susjede ne bi rasla.
-const NEIGHBOR_PARITY_SHARE = 0.5;
 
-// Clanica konfederacije nema svoju vojsku, pa susjed je sila koja drzi vojsku: konfederacija ili drzava sama.
-function resolveNeighborParity(world) {
-  if (!world.grid || !world.holderByCell) return 0;
-  const powers = new Set([...borderCellsByNeighbor(world, friendlyStates(world)).keys()]
-    .map((id) => world.confederationOf?.get(Number(id)) ?? Number(id))
-    .filter((id) => !world.ownStates.has(id)));
-  if (powers.size === 0) return 0;
-  const total = world.units.filter((unit) => powers.has(Number(unit.stateId))).reduce((sum, unit) => sum + unit.strength, 0);
-  return NEIGHBOR_PARITY_SHARE * (total / powers.size);
+function unitsForGap(entry, perUnit) {
+  return perUnit > 0 && entry.gap > 0 ? Math.ceil(entry.gap / perUnit) : 0;
 }
 
-function sumBy(units, pick) {
-  const totals = new Map();
-  units.forEach((unit) => totals.set(pick(unit), (totals.get(pick(unit)) ?? 0) + unit.strength));
-  return totals;
-}
-
-// world: loadGeneralWorld (units, ownStates, cellCounts, stateArmyCount). Vraca manjak jedinica drzave i ovoj vojsci.
-function resolveForceTarget(world) {
+// world: loadGeneralWorld (units, ownStates, cellCounts, stateArmyCount). Vraca manjak jedinica drzave i ovoj vojsci;
+// options.lead (REQ-SW-507) cilja snagu najjaceg susjeda (vodstvo).
+function resolveForceTarget(world, options = {}) {
+  const race = resolveArmsRace(world, options);
+  const byKey = new Map(race.map((entry) => [entry.key, entry]));
   const ownCells = [...world.ownStates].reduce((sum, id) => sum + (world.cellCounts.get(Number(id)) ?? 0), 0);
   const ownUnits = world.units.filter((unit) => unit.stateId === world.stateId);
-  const ownStrength = ownUnits.reduce((sum, unit) => sum + unit.strength, 0);
-  const foreignStrength = sumBy(world.units.filter((unit) => !world.ownStates.has(unit.stateId)), (unit) => unit.stateId);
-  let foreignCells = 0;
-  let foreignTotal = 0;
-  world.cellCounts.forEach((cells, stateId) => {
-    if (world.ownStates.has(Number(stateId)) || cells <= 0) return;
-    foreignCells += cells;
-    foreignTotal += foreignStrength.get(Number(stateId)) ?? 0;
-  });
-  const parityStrength = Math.max(foreignCells > 0 ? (foreignTotal / foreignCells) * ownCells : 0, resolveNeighborParity(world));
-  const foreignUnitCount = world.units.filter((unit) => !world.ownStates.has(unit.stateId)).length;
-  const unitStrength = ownUnits.length > 0 ? ownStrength / ownUnits.length : foreignUnitCount > 0 ? foreignTotal / foreignUnitCount : 0;
-  const parityUnits = unitStrength > 0 ? Math.ceil(Math.max(0, parityStrength - ownStrength) / unitStrength) : 0;
+  const strength = byKey.get('strength');
+  const foreignUnits = world.units.filter((unit) => !world.ownStates.has(unit.stateId));
+  const foreignStrength = foreignUnits.reduce((sum, unit) => sum + unit.strength, 0);
+  const unitStrength = ownUnits.length > 0 ? strength.own / ownUnits.length : foreignUnits.length > 0 ? foreignStrength / foreignUnits.length : 0;
+  const parityUnits = unitsForGap(strength, unitStrength);
+  const personnelUnits = unitsForGap(byKey.get('personnel'), resolveDefaultPersonnel('infantry'));
+  const categoryUnits = race.filter((entry) => entry.key !== 'strength' && entry.key !== 'personnel')
+    .reduce((best, entry) => Math.max(best, unitsForGap(entry, entry.perUnit)), 0);
   const baseUnits = Math.max(0, Math.max(1, Math.round(ownCells / CELLS_PER_BASE_UNIT)) - ownUnits.length);
-  const missingUnits = Math.max(parityUnits, baseUnits);
+  const missingUnits = Math.max(parityUnits, personnelUnits, categoryUnits, baseUnits);
   const armyCount = Math.max(1, world.stateArmyCount ?? 1);
   return {
-    ownCells, ownUnits: ownUnits.length, parityStrength, ownStrength, missingUnits,
+    ownCells, ownUnits: ownUnits.length, parityStrength: strength.target, ownStrength: strength.own, missingUnits, race,
     armyMissingUnits: Math.min(MAX_NEW_UNITS_PER_TURN, Math.ceil(missingUnits / armyCount))
   };
 }

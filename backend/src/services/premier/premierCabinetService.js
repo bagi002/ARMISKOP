@@ -1,6 +1,7 @@
 import {
   MINISTRY_KEYS, listMandateOptions, planAppointments, planMinisterTuning, planStrategyProfile, resolveProfileLabel
 } from '../../../../shared/government/index.js';
+import { loadGovernmentWorkStateIds } from '../../repositories/confederationMembershipRepository.js';
 import { listPremierMayTune, loadMandateOptionState } from '../../repositories/government/mandateRepository.js';
 import { loadStateStrategy, saveCalmSince, saveStrategyProfile } from '../../repositories/premier/strategyRepository.js';
 import { listSimulationEngineers } from '../../repositories/simulationEngineerRepository.js';
@@ -13,8 +14,9 @@ import { applyPremierMandateChange } from '../government/mandateWriteService.js'
 // Imenovanja, strateski profil i podesavanje ministara (REQ-SW-411, REQ-SW-415, REQ-SW-416).
 async function planPremierAppoint(world, params, turnNumber) {
   const posts = await listStateGovernmentPosts(world.stateId);
+  const workStateIds = await loadGovernmentWorkStateIds(world.simulationId, world.stateId);
   const candidates = (await listSimulationEngineers(world.simulationId))
-    .filter((engineer) => engineer.workStateId === world.stateId)
+    .filter((engineer) => workStateIds.has(engineer.workStateId))
     .map((engineer) => ({ ...engineer, name: `${engineer.firstName} ${engineer.lastName}` }));
   const plan = planAppointments({ posts, candidates, turnNumber }, params);
   return { actions: plan.actions, skipped: [], notes: plan.notes, posts, candidates };

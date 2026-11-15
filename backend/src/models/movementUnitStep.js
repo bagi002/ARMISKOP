@@ -21,7 +21,8 @@ function applyFormationSpeeds(units) {
   });
   units.forEach((unit) => {
     const key = unit.order?.formationId;
-    unit.speed = key === null || key === undefined ? resolveUnitSpeed(unit.unitType) : resolveFormationSpeed(typesByFormation.get(key));
+    const speed = key === null || key === undefined ? resolveUnitSpeed(unit.unitType) : resolveFormationSpeed(typesByFormation.get(key));
+    unit.speed = speed * (unit.speedFactor ?? 1);
   });
 }
 
