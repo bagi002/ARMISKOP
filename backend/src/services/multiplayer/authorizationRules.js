@@ -34,6 +34,10 @@ const USE_READY = 'U multiplayer simulaciji potez se pokrece kada svi igraci ozn
 const RULE_DEFINITIONS = [
   ['GET', '/states/:stateId/economy', paramState()],
   ['GET', '/states/:stateId/finances', paramState()],
+  ['GET', '/states/:stateId/confederation-members', paramState()],
+  ['PUT', '/states/:stateId/confederation-contributions', paramState()],
+  ['POST', '/states/:stateId/confederation-members', paramState()],
+  ['GET', '/pending-decisions/open', allowAny],
   ['GET', '/states/:stateId/army-budgets', paramState()],
   ['GET', '/states/:stateId/uprising', paramState()],
   ['GET', '/armies/:armyId', paramArmy],

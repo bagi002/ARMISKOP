@@ -60,6 +60,7 @@ function SimulationArmyDetailsView(props) {
     onCreateChild: props.onOpenCreateGroup,
     onConvertGroup: props.onOpenConvertGroup,
     onDeleteGroup: props.onDeleteGroup,
+    onDisbandUnit: props.onDisbandUnit,
     onGroupArmyTransfer: props.onOpenGroupArmyTransfer,
     onSetGroupFormation: props.onSetGroupFormation,
     onRefillNode: props.onRefillNode,

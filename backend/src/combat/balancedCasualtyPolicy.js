@@ -10,15 +10,14 @@ function compareTargets(a, b) {
     || a.lostQuantity / a.quantity - b.lostQuantity / b.quantity
     || Number(a.stackId ?? a.workingId) - Number(b.stackId ?? b.workingId);
 }
-// Izlozenost W = pocetna kolicina * HELTH * (Qmax / Q): udeo HELTH-a strane, slabije naoruzanje teze.
+// Izlozenost W = pocetna kolicina * HELTH (battle-v6, REQ-SW-106): gubici prate udeo HELTH-a
+// u domenu. Bez Qmax/Q — puške vise nisu stit koji mora nestati prije teškog naoruzanja.
 function resolveExposureWeights(stacks) {
   const weights = {};
 
   for (const domain of domains) {
     const legal = stacks.filter((stack) => targets[domain].has(stack.category));
-    const maxQuality = Math.max(0, ...legal.map((stack) => stack.quality));
-    weights[domain] = new Map(legal.map((stack) => [stack.workingId,
-      stack.quantity * stack.health * (maxQuality / Math.max(stack.quality, Number.EPSILON))]));
+    weights[domain] = new Map(legal.map((stack) => [stack.workingId, stack.quantity * stack.health]));
   }
 
   return weights;

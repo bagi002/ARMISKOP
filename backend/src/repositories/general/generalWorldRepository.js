@@ -1,49 +1,23 @@
 import { all } from '../../config/database.js';
 import {
-  createCellAccess, isBaseBound, resolveEnemyStates, resolveOwnStates, resolveStacksStrength
+  createCellAccess, isBaseBound, resolveEnemyStates, resolveOwnStates
 } from '../../../../shared/movement/index.js';
 import { resolveGroupZone, resolveGroupZones } from '../../../../shared/weapons/armyReserveGroups.js';
 import { resolveCityOfficialStateId } from '../../models/simulationCityOccupationModel.js';
-import { loadMovementRelations } from '../movement/movementRelationsRepository.js';
-import {
-  ensureUnitPositions, listMovementCities, listMovementGroupRows, loadMovementMap, parseOrder, resolveArmyBaseCell
-} from '../movement/unitPositionRepository.js';
-import { listAirBases } from '../airBases/airBaseRepository.js';
-import { loadBattleRules } from '../contactBattles/battleRulesRepository.js';
+import { parseOrder, resolveArmyBaseCell } from '../movement/unitPositionRepository.js';
 import { resolveSideStrengths } from '../contactBattles/contactBattleEndRepository.js';
 import { listArmyGoals } from './generalGoalRepository.js';
+import { resolveUnMandateAccess } from '../un/unMandateEnemyRepository.js';
+import {
+  loadEngagements,
+  loadGroupCategories,
+  loadGroupStrengths,
+  loadSharedGroupRows,
+  loadSharedMovement
+} from './generalWorldShared.js';
 
 // Svijet planera generala (REQ-SW-391..394): mapa, jedinice sa snagom i naredjenjima, bitke vojske i ciljevi.
-async function loadGroupStrengths(simulationId) {
-  const rows = await all('SELECT group_id, attack, defense, health, quantity FROM simulation_army_weapon_stacks WHERE simulation_id = ?;', [simulationId]);
-  const byGroup = new Map();
-  rows.forEach((row) => {
-    const key = Number(row.group_id);
-    if (!byGroup.has(key)) byGroup.set(key, []);
-    byGroup.get(key).push(row);
-  });
-  return new Map([...byGroup].map(([groupId, stacks]) => [groupId, resolveStacksStrength(stacks)]));
-}
-
-// Komada po kategoriji svake grupe, za trku u naoruzanju (REQ-SW-503).
-async function loadGroupCategories(simulationId) {
-  const rows = await all('SELECT group_id, category, SUM(quantity) AS quantity FROM simulation_army_weapon_stacks WHERE simulation_id = ? GROUP BY group_id, category;', [simulationId]);
-  const byGroup = new Map();
-  rows.forEach((row) => {
-    const key = Number(row.group_id);
-    if (!byGroup.has(key)) byGroup.set(key, {});
-    byGroup.get(key)[row.category] = Number(row.quantity) || 0;
-  });
-  return byGroup;
-}
-
-async function loadEngagements(simulationId) {
-  const rows = await all(
-    "SELECT group_id, battle_id, side, army_id FROM simulation_battle_engagements WHERE simulation_id = ? AND status = 'active' AND group_id IS NOT NULL;",
-    [simulationId]
-  );
-  return rows.map((row) => ({ groupId: Number(row.group_id), battleId: Number(row.battle_id), side: row.side, armyId: Number(row.army_id) }));
-}
+// Skupi dijeljeni citanja idu kroz phase cache (REQ-SW-476/562).
 
 function toUnit(row, zones, strengths, engagedByGroup, categories) {
   const zone = resolveGroupZone(zones, row.id);
@@ -63,14 +37,21 @@ async function loadArmyBattles(armyId, engagements, rules) {
     if (!ownByBattle.has(entry.battleId)) ownByBattle.set(entry.battleId, { side: entry.side, groupIds: [] });
     ownByBattle.get(entry.battleId).groupIds.push(entry.groupId);
   });
+  if (!ownByBattle.size) return [];
+  const battleIds = [...ownByBattle.keys()];
+  const placeholders = battleIds.map(() => '?').join(', ');
+  const battleRows = await all(
+    `SELECT * FROM simulation_battles WHERE id IN (${placeholders}) AND status = 'active';`,
+    battleIds
+  );
   const battles = [];
-  for (const [battleId, own] of ownByBattle) {
-    const [row] = await all("SELECT * FROM simulation_battles WHERE id = ? AND status = 'active';", [battleId]);
-    if (!row || row.map_center_cell === null || row.map_center_cell === undefined) continue;
-    const strengths = await resolveSideStrengths(battleId);
+  for (const row of battleRows) {
+    const own = ownByBattle.get(Number(row.id));
+    if (!own || row.map_center_cell === null || row.map_center_cell === undefined) continue;
+    const strengths = await resolveSideStrengths(Number(row.id));
     const isAttacker = own.side === 'attacker';
     battles.push({
-      id: battleId, name: row.name, cell: Number(row.map_center_cell),
+      id: Number(row.id), name: row.name, cell: Number(row.map_center_cell),
       ourStrength: isAttacker ? strengths.attacker : strengths.defender,
       enemyStrength: isAttacker ? strengths.defender : strengths.attacker,
       ourReference: Number(isAttacker ? row.ref_attacker_points : row.ref_defender_points) || 0,
@@ -87,11 +68,6 @@ function countCells(holderByCell) {
   return counts;
 }
 
-async function loadStateNames(simulationId) {
-  const rows = await all('SELECT id, name FROM simulation_states WHERE simulation_id = ?;', [simulationId]);
-  return Object.fromEntries(rows.map((row) => [Number(row.id), row.name]));
-}
-
 async function countStateArmies(simulationId, stateId) {
   const [row] = await all('SELECT COUNT(*) AS total FROM simulation_armies WHERE simulation_id = ? AND state_id = ?;', [simulationId, stateId]);
   return Number(row?.total) || 1;
@@ -101,12 +77,10 @@ async function countStateArmies(simulationId, stateId) {
 async function loadGeneralWorld(simulationId, armyId) {
   const [army] = await all('SELECT id, state_id, base_city_id, name FROM simulation_armies WHERE simulation_id = ? AND id = ?;', [simulationId, armyId]);
   if (!army) return null;
-  const movement = await loadMovementRelations(simulationId);
-  await ensureUnitPositions(simulationId, movement.relations);
-  const context = await loadMovementMap(simulationId);
-  if (!context) return null;
+  const shared = await loadSharedMovement(simulationId);
+  if (!shared.context) return null;
   const stateId = Number(army.state_id);
-  const rows = await listMovementGroupRows(simulationId);
+  const rows = await loadSharedGroupRows(simulationId);
   const zones = resolveGroupZones(rows);
   const strengths = await loadGroupStrengths(simulationId);
   const engagements = await loadEngagements(simulationId);
@@ -114,22 +88,34 @@ async function loadGeneralWorld(simulationId, armyId) {
   const categories = await loadGroupCategories(simulationId);
   const units = rows.filter((row) => row.group_type === 'unit' && Number(row.is_default) !== 1 && row.map_cell !== null)
     .map((row) => toUnit(row, zones, strengths, engagedByGroup, categories));
-  const ownStates = resolveOwnStates(movement.relations, stateId);
-  const cityRows = await listMovementCities(simulationId);
-  const rules = await loadBattleRules(simulationId);
+  const { movement, context, cityRows, rules, airBases, stateNames } = shared;
+  let relations = movement.relations;
+  let enemyStates = resolveEnemyStates(movement.relations, stateId);
+  const [stateRow] = await all('SELECT COALESCE(is_un_entity, 0) AS is_un FROM simulation_states WHERE id = ?;', [stateId]);
+  // UN: neprijatelji/saveznici i prolaz samo iz vazecih mandata rezolucija (REQ-SW-552).
+  if (Number(stateRow?.is_un) === 1) {
+    const access = await resolveUnMandateAccess(simulationId);
+    enemyStates = new Set(access.enemyIds);
+    relations = {
+      ...movement.relations,
+      enemies: { ...movement.relations.enemies, [String(stateId)]: access.enemyIds },
+      allies: { ...movement.relations.allies, [String(stateId)]: access.allyIds }
+    };
+  }
+  const ownStates = resolveOwnStates(relations, stateId);
   return {
     simulationId, armyId: Number(armyId), stateId, armyName: army.name, grid: context.grid, holderByCell: context.holderByCell,
-    relations: movement.relations, ownStates, enemyStates: resolveEnemyStates(movement.relations, stateId),
+    relations, ownStates, enemyStates,
     confederationOf: new Map([...movement.membersOf].flatMap(([confederationId, members]) => (
       [...members].map((memberId) => [Number(memberId), Number(confederationId)])
     ))),
-    isAllowed: createCellAccess(context.holderByCell, movement.relations, stateId), rules,
+    isAllowed: createCellAccess(context.holderByCell, relations, stateId), rules,
     baseCell: resolveArmyBaseCell(army, cityRows, [...ownStates], context.holderByCell),
     cities: cityRows.map((city) => ({
       id: Number(city.id), stateId: Number(city.state_id), name: city.name, cell: Number(city.map_cell),
       officialStateId: resolveCityOfficialStateId(context.map, { cell: city.map_cell })
     })),
-    airBases: await listAirBases(simulationId),
+    airBases,
     units,
     armyUnits: units.filter((unit) => unit.armyId === Number(armyId)),
     armyGroups: rows.filter((row) => Number(row.army_id) === Number(armyId)).map((row) => ({
@@ -140,7 +126,7 @@ async function loadGeneralWorld(simulationId, armyId) {
     goals: await listArmyGoals(armyId),
     cellCounts: countCells(context.holderByCell),
     stateArmyCount: await countStateArmies(simulationId, stateId),
-    stateNames: await loadStateNames(simulationId),
+    stateNames,
     sectorDeficit: false
   };
 }

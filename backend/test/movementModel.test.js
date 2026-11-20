@@ -58,3 +58,32 @@ test('napad na jedinicu prati njenu celiju; putanja i potezi dolaska', () => {
   const path = findHexPath(grid, 0, 19, () => true);
   assert.deepEqual(resolveArrivalTurns(path.length, 6).map((mark) => mark.turn), [1, 2, 3, 4]);
 });
+
+// REQ-SW-568: posle mira jedinica na tudjoj teritoriji bez prolaza sama ide kuci.
+test('u miru jedinica na zabranjenoj teritoriji automatski krece ka svojoj', () => {
+  const holders = freshHolders();
+  const units = [unit(1, 30, null)];
+  assert.equal(holders.get(30), 2);
+  runMovementTurn(units, context(peace, holders));
+  assert.ok(units[0].order?.illegalStayReturn, 'dobija prinudni povratak');
+  assert.equal(units[0].order.forced, true);
+  assert.ok(units[0].cell < 30, 'pomjera se ka lijevoj (svojoj) polovini');
+  assert.equal(units[0].order.unitTarget, 19);
+});
+
+test('u ratu jedinica na neprijateljskoj teritoriji ne dobija auto-povratak', () => {
+  const holders = freshHolders();
+  const units = [unit(1, 30, null)];
+  runMovementTurn(units, context(war, holders));
+  assert.equal(units[0].cell, 30);
+  assert.equal(units[0].order, null);
+});
+
+test('sa pravom prolaza jedinica smije ostati na tudjoj teritoriji', () => {
+  const holders = freshHolders();
+  const withPassage = { ...peace, passage: { 1: [2] } };
+  const units = [unit(1, 30, null)];
+  runMovementTurn(units, context(withPassage, holders));
+  assert.equal(units[0].cell, 30);
+  assert.equal(units[0].order, null);
+});

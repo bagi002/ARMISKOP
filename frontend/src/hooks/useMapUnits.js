@@ -81,13 +81,30 @@ function useMapUnits({ simulationId, record, canCommand, onUnitsChange }) {
     return setMessage('');
   };
 
+  // Kada je cilj Garnizon/Baza a klik je pao na oznaku u gradu, tretira se kao klik na taj grad.
+  const resolvePendingTarget = (target) => {
+    if (!target || !pending) return target;
+    if (pending.type !== 'garrison' && pending.type !== 'rebase') return target;
+    if (target.kind === 'city' || (pending.type === 'rebase' && target.kind === 'airBase')) return target;
+    const cell = cellOf(target);
+    if (cell === undefined) return target;
+    const city = (record.cities ?? []).find((entry) => Number(entry.cell) === Number(cell));
+    if (city) return { kind: 'city', city, key: `city-${city.id}` };
+    if (pending.type === 'rebase') {
+      const airBase = (record.airBases ?? []).find((entry) => Number(entry.cell) === Number(cell));
+      if (airBase) return { kind: 'airBase', airBase, key: `airBase-${airBase.id}` };
+    }
+    return target;
+  };
+
   // Klik na mapi: cilj zapocetog naredjenja ili izbor jedinice. Vraca true kada je klik potrosen.
   const handleMapClick = (target, meta = {}) => {
     if (pending) {
       if (!target) return true;
-      const payload = buildPayload(pending.type, target, pending);
-      if (pending.type === 'patrol' && pending.firstCell === undefined && cellOf(target) !== undefined) {
-        setPending({ ...pending, firstCell: cellOf(target) });
+      const resolved = resolvePendingTarget(target);
+      const payload = buildPayload(pending.type, resolved, pending);
+      if (pending.type === 'patrol' && pending.firstCell === undefined && cellOf(resolved) !== undefined) {
+        setPending({ ...pending, firstCell: cellOf(resolved) });
         return true;
       }
       if (payload) issue(payload); else setMessage('Taj cilj ne odgovara naredjenju.');
@@ -109,6 +126,7 @@ function useMapUnits({ simulationId, record, canCommand, onUnitsChange }) {
     selectedIds,
     selectedNodes,
     commandable,
+    isAirOnly,
     isReserveOnly,
     highlightIds,
     overlay,

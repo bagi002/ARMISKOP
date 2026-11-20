@@ -21,7 +21,7 @@ test('sadrzaj rezolucije: mjera protiv nas ili saveznika je protiv, protiv nepri
 test('odnos sa predlagacem odlucuje kada rezolucija ne pogadja nas', () => {
   assert.equal(vote({}, 40), 'yes');
   assert.equal(vote({}, -40), 'no');
-  assert.equal(vote({}), 'yes');
+  assert.equal(vote({}), 'none');
   assert.equal(vote({ rules: [{ type: 'market_embargo', targetScope: 'global' }] }), 'no');
 });
 

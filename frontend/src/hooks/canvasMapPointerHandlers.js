@@ -7,7 +7,7 @@ const BOX_MIN_PX = 5;
 // alat editora koristi lijevo dugme, Shift + prevlacenje crta okvir izbora (onBoxSelect), desni klik
 // daje kontekstni meni (onContextMenu).
 function createCanvasMapPointerHandlers(ctx) {
-  const { refs, tool, onSelect, onBoxSelect, onContextMenu, applyCamera, updateHover, setBox } = ctx;
+  const { refs, tool, onSelect, onBoxSelect, onContextMenu, applyCamera, updateHover, setBox, pickOptions } = ctx;
 
   const localPoint = (event) => {
     const rect = refs.canvasRef.current.getBoundingClientRect();
@@ -19,7 +19,8 @@ function createCanvasMapPointerHandlers(ctx) {
     const world = screenToWorld(view.camera, view.viewport, point.x, point.y);
     return { x: world.x, y: world.y, screenX: point.x, screenY: point.y, scale: view.camera.scale };
   };
-  const pickAt = (point) => refs.rendererRef.current?.pick(point.x, point.y) ?? null;
+  const resolvePickOptions = () => (typeof pickOptions === 'function' ? pickOptions() : (pickOptions ?? {}));
+  const pickAt = (point) => refs.rendererRef.current?.pick(point.x, point.y, resolvePickOptions()) ?? null;
 
   const finishBox = (event) => {
     const box = refs.boxRef.current;

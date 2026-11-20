@@ -5,10 +5,11 @@ import {
 
 // Istorijske konstante ostaju za citanje ranijih krugova; novi obracun koristi glatku DEF krivu.
 const MINIMUM_PENETRATION_RATIO = 0.2; // Samo za istorijske prikaze/testove starog obracuna.
-const COMBAT_RULESET_VERSION = 'battle-v5';
-// v2-v5 dele domene i DEF krivu; v3 menja tempo, v4 srazmerne gubitke, srecu i indeks poena,
-// v5 deli ATK aviona srazmerno vazdusnim ciljevima protivnika umesto fiksnih 50%.
-const REBALANCED_RULESET_VERSIONS = new Set(['battle-v2', 'battle-v3', 'battle-v4', COMBAT_RULESET_VERSION]);
+const COMBAT_RULESET_VERSION = 'battle-v6';
+// v2-v6 dele domene i DEF krivu; v3 menja tempo, v4 srazmerne gubitke, srecu i indeks poena,
+// v5 deli ATK aviona srazmerno vazdusnim ciljevima protivnika umesto fiksnih 50%,
+// v6: izlozenost samo qty*HELTH (bez Qmax/Q) da teško naoruzanje strada srazmerno.
+const REBALANCED_RULESET_VERSIONS = new Set(['battle-v2', 'battle-v3', 'battle-v4', 'battle-v5', COMBAT_RULESET_VERSION]);
 const DEFENSE_CURVE_WEIGHT = 4;
 // Kopneno utvrdjenje pripada strani na sopstvenoj teritoriji.
 const DEFENDER_FORTIFICATION_MULTIPLIER = 1.15;

@@ -38,12 +38,14 @@ function resolveCapacityRows(group) {
   });
 }
 
+// Jedinica obicno nema djecu; ako ih ima (korumpirano stablo), saberi i njih (REQ-SW-541).
 function collectUnits(groupsById, group) {
-  if (group.type === 'unit') return [group];
-  return group.childGroupIds.flatMap((childId) => {
+  const nested = group.childGroupIds.flatMap((childId) => {
     const child = groupsById.get(childId);
     return child ? collectUnits(groupsById, child) : [];
   });
+  if (group.type === 'unit') return [group, ...nested];
+  return nested;
 }
 
 // Popunjenost i dominantni tipovi za NATO oznaku (REQ-SW-333); kapacitet jedinica se racuna prvi.

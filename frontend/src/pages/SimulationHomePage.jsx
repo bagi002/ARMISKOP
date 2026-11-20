@@ -6,7 +6,9 @@ import TopStatesPanel from '../components/TopStatesPanel';
 import BattleRoundApprovalModal from '../components/BattleRoundApprovalModal';
 import { fetchSimulationById } from '../api/simulationsApi';
 import useNextTurnApproval from '../hooks/useNextTurnApproval';
+import usePendingDecisionQueue from '../hooks/usePendingDecisionQueue';
 import MultiplayerReadyButton from '../components/multiplayer/MultiplayerReadyButton';
+import PendingDecisionQueueModal from '../components/government/PendingDecisionQueueModal';
 import { useMultiplayer } from '../context/MultiplayerContext';
 import { resolveCurrentMonthName, resolveCurrentYear } from '../utils/simulationDate';
 import { formatRoundedCurrency, formatRoundedNumber } from '../utils/displayNumber';
@@ -18,6 +20,7 @@ function SimulationHomePage() {
   const [error, setError] = useState('');
   const handleTurnAdvanced = useCallback((updatedSimulation) => setSimulation(updatedSimulation), []);
   const nextTurn = useNextTurnApproval(simulationId, handleTurnAdvanced);
+  const pendingQueue = usePendingDecisionQueue(simulationId);
   const { isMultiplayer } = useMultiplayer();
 
   useEffect(() => {
@@ -115,6 +118,16 @@ function SimulationHomePage() {
             onClose={nextTurn.cancel}
           />
         ) : null}
+
+        {!nextTurn.preview && pendingQueue.queue.length > 0 ? (
+          <PendingDecisionQueueModal
+            simulationId={simulationId}
+            queue={pendingQueue.queue}
+            onResolved={pendingQueue.resolveCurrent}
+            onClose={pendingQueue.dismiss}
+          />
+        ) : null}
+        {pendingQueue.error ? <p className="form-message error">{pendingQueue.error}</p> : null}
 
         <section className="simulation-overview-grid">
           <article className="panel-card summary-panel">

@@ -1,6 +1,13 @@
-// Raspored jedinica izmedju vojski i brisanje prazne vojske (REQ-SW-451). armies: [{ armyId, name, unitCount,
-// units: [{ id, name, movable }], weaponCount, openProcurement, balance }]; atWar: drzava ima neprijatelja.
-// U miru se prazna vojska ne puni kada je ukljuceno brisanje prazne vojske.
+// Raspored jedinica izmedju vojski i brisanje prazne vojske (REQ-SW-451, REQ-SW-559). armies: [{ armyId, name, unitCount,
+// units: [{ id, name, movable }], weaponCount, openProcurement, balance, atWar?, hasAttackGoal? }];
+// atWar: drzava ima neprijatelja. U miru se prazna vojska ne puni kada je ukljuceno brisanje prazne vojske.
+function donorPriority(army) {
+  // Mirnodopske / bez napada prvo; ne guliti front koji napada.
+  if (army.hasAttackGoal) return 2;
+  if (army.atWar) return 1;
+  return 0;
+}
+
 function planUnitMoves(armies, params, skipEmpty) {
   if (!params.moveUnits || armies.length < 2) return [];
   const counts = new Map(armies.map((army) => [army.armyId, army.unitCount]));
@@ -10,7 +17,9 @@ function planUnitMoves(armies, params, skipEmpty) {
   needy.forEach((target) => {
     while (counts.get(target.armyId) < params.minUnits) {
       const donor = armies.filter((army) => army.armyId !== target.armyId && counts.get(army.armyId) > params.donorKeepUnits
-        && pools.get(army.armyId).length > 0).sort((left, right) => counts.get(right.armyId) - counts.get(left.armyId))[0];
+        && pools.get(army.armyId).length > 0)
+        .sort((left, right) => donorPriority(left) - donorPriority(right)
+          || counts.get(right.armyId) - counts.get(left.armyId))[0];
       if (!donor) break;
       const unit = pools.get(donor.armyId).shift();
       counts.set(donor.armyId, counts.get(donor.armyId) - 1);

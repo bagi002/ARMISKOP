@@ -40,6 +40,22 @@ test('general pravi KoV i RV i PVO i premjesta grupe sa vrha u njihov vid', () =
   assert.equal(planBranches(done).length, 0);
 });
 
+// REQ-SW-531: nove / zaboravljene jedinice na vrhu idu u KoV ili RV i PVO i kada vidovi vec postoje.
+test('postojeći vidovi primaju orfan jedinice sa vrha (helikopter u RV, oklop u KoV)', () => {
+  const army = {
+    groups: [
+      { id: 1, parentId: null, type: 'holding', branchKind: 'ground', name: 'KoV' },
+      { id: 2, parentId: null, type: 'holding', branchKind: 'air', name: 'RV i PVO' },
+      { id: 592, parentId: null, type: 'unit', unitType: 'helicopter', personnel: 300, name: '1. helikopterska eskadrila' },
+      { id: 593, parentId: null, type: 'unit', unitType: 'armored', personnel: 380, name: '2. oklopni bataljon' }
+    ]
+  };
+  const assigned = Object.fromEntries(
+    planBranches(army).filter((action) => action.kind === 'branch_assign').map((action) => [action.groupId, action.branchKind])
+  );
+  assert.deepEqual(assigned, { 592: 'air', 593: 'ground' });
+});
+
 test('vid vojske nikada nije blok za kretanje', () => {
   const unit = (id, parentId) => ({ id, parentId, cell: 5, strength: 100, zone: 'active', phase: null, engagedBattleId: null, order: null, baseBound: false });
   const world = {

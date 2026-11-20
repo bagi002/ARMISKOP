@@ -61,4 +61,60 @@ function ConfederationFields({ draft, update, participants, confederationMembers
   );
 }
 
-export { ArmsLimitationFields, ConfederationFields, DisarmamentFields, NonAggressionFields };
+function ConfederationTerritoryAssignFields({ draft, update, participants, confederationMembers, territoryMap, isBusy }) {
+  const confederations = participants.filter((participant) => participant.participantType === 'confederation');
+  const selected = confederations.find((participant) => Number(participant.id) === Number(draft.confederationParticipantId));
+  const members = selected ? confederationMembers[selected.stateId] ?? [] : [];
+
+  return (
+    <div className="peace-clause-fields">
+      <ParticipantSelect
+        label="Konfederacija (federalni holder)"
+        value={draft.confederationParticipantId}
+        participants={confederations}
+        onChange={(value) => update('confederationParticipantId', value)}
+        isBusy={isBusy}
+      />
+      <ParticipantSelect
+        label="Ucesnik primaoc"
+        value={draft.toParticipantId}
+        participants={participants}
+        onChange={(value) => {
+          update('toParticipantId', value);
+          update('toStateId', '');
+        }}
+        isBusy={isBusy}
+      />
+      {members.length ? (
+        <label>
+          Ciljna republika (opciono, clanica)
+          <select value={draft.toStateId} onChange={(event) => update('toStateId', event.target.value)} disabled={isBusy}>
+            <option value="">Ucesnik primaoc</option>
+            {members.map((member) => <option key={member.stateId} value={member.stateId}>{member.name}</option>)}
+          </select>
+        </label>
+      ) : null}
+      <label className="peace-clause-check">
+        <input
+          type="checkbox"
+          checked={draft.recognize !== false}
+          disabled={isBusy}
+          onChange={(event) => update('recognize', event.target.checked)}
+        />
+        Odmah priznaj teritoriju
+      </label>
+      <p className="muted-text">
+        Celije se biraju u koraku Teritorija / cetkom (lokalni izbor {draft.mapLocals?.length ?? 0}
+        {territoryMap ? '' : '; mapa nije ucitana'}).
+      </p>
+    </div>
+  );
+}
+
+export {
+  ArmsLimitationFields,
+  ConfederationFields,
+  ConfederationTerritoryAssignFields,
+  DisarmamentFields,
+  NonAggressionFields
+};

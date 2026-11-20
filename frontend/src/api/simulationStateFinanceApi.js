@@ -54,11 +54,20 @@ async function repayStateDebt(simulationId, stateId, debt) {
   });
 }
 
+async function saveConfederationContributions(simulationId, stateId, body) {
+  return requestWarApi(`/simulations/${simulationId}/states/${stateId}/confederation-contributions`, {
+    method: 'PUT',
+    body,
+    fallbackMessage: 'Doprinosi clanica nisu sacuvani.'
+  });
+}
+
 export {
   fetchArmyBudgets,
   fetchStateFinances,
   repayStateDebt,
   saveArmyBudgetShares,
+  saveConfederationContributions,
   saveStateBudgetShares,
   transferArmyBudget,
   transferStateBudgetPot

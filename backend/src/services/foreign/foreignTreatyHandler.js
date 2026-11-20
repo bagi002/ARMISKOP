@@ -18,6 +18,10 @@ function nameOf(world, id) {
   return world.stateNames.get(id) ?? `Drzava ${id}`;
 }
 
+function enemyOfAlly(world, otherId) {
+  return [...world.allies].some((allyId) => Number(world.relationOf(allyId, otherId) ?? 0) <= -60);
+}
+
 async function planAnswers(world, params, pending) {
   const actions = [];
   const points = await loadLatestArmyPoints(world.simulationId);
@@ -26,7 +30,10 @@ async function planAnswers(world, params, pending) {
   for (const offer of pending.filter((entry) => entry.toStateId === world.stateId)) {
     const from = nameOf(world, offer.fromStateId);
     if (isTreatyKind(offer.kind)) {
-      const verdict = decideTreatyOffer(offer.kind, world.relationOf(world.stateId, offer.fromStateId), params);
+      const verdict = decideTreatyOffer(offer.kind, world.relationOf(world.stateId, offer.fromStateId), params, {
+        isEnemy: world.enemies.has(offer.fromStateId),
+        enemyOfAlly: enemyOfAlly(world, offer.fromStateId)
+      });
       actions.push({ type: 'answer', offerId: offer.id, answer: verdict.accept ? 'accept' : 'reject', reason: `${OFFER_KIND_LABELS[offer.kind]} od ${from}: ${verdict.accept ? 'prihvacen' : 'odbijen'} (${verdict.reason})` });
     } else if (offer.kind === 'ultimatum' && params.answerUltimatums) {
       const demand = { type: offer.terms.demand, amount: Number(offer.terms.amount) || 0, isCapital: offer.terms.cityId === world.capital?.id };
@@ -49,9 +56,25 @@ function blockedKindsFor(world, otherId, pending, history, turnNumber) {
   return blocked;
 }
 
+function sharedEnemyCount(world, otherId) {
+  let count = 0;
+  for (const enemyId of world.enemies) {
+    if (Number(world.relationOf(otherId, enemyId) ?? 0) <= -40) count += 1;
+  }
+  return count;
+}
+
 async function planProposal(world, params, pending, history, turnNumber, regular) {
+  const neighbors = world.neighborsOf?.(world.stateId) ?? new Set();
   const candidates = regular.filter((id) => !world.enemies.has(id)).map((id) => ({
-    stateId: id, name: nameOf(world, id), relation: world.relationOf(world.stateId, id), blockedKinds: blockedKindsFor(world, id, pending, history, turnNumber)
+    stateId: id,
+    name: nameOf(world, id),
+    relation: world.relationOf(world.stateId, id),
+    blockedKinds: blockedKindsFor(world, id, pending, history, turnNumber),
+    sharesBorder: neighbors.has?.(id) || neighbors.has(id),
+    sharedEnemyCount: sharedEnemyCount(world, id),
+    isEnemy: false,
+    enemyOfAlly: enemyOfAlly(world, id)
   }));
   const pick = pickTreatyProposal(candidates, params);
   if (!pick) return null;

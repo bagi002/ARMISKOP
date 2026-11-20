@@ -1,10 +1,21 @@
 import StateBulkActionsPanel from '../StateBulkActionsPanel';
 import StateCapitalPicker from '../StateCapitalPicker';
+import AdmitConfederationMemberCard from '../confederation/AdmitConfederationMemberCard';
+import AssignTerritoryCard from '../confederation/AssignTerritoryCard';
+import IndependenceActions from '../confederation/IndependenceActions';
 import DashCard from './DashCard';
+import FoundCityCard from './FoundCityCard';
+import PeacekeepingContributeCard from './PeacekeepingContributeCard';
 
 // Kartica "Upravljanje": grupna ulaganja levo, glavni grad i podaci drzave desno.
-function StateManageTab({ record, busyAction, onInvestInfrastructure, onInvestFactories, onChangeCapital, onEdit, isOpeningEditor }) {
-  const { state, cities, factories, limits } = record;
+function StateManageTab({
+  simulationId, record, busyAction, onInvestInfrastructure, onInvestFactories, onChangeCapital, onEdit, isOpeningEditor, onRefresh
+}) {
+  const { state, cities, factories, limits, armies = [] } = record;
+  // Konfederacija ima canInvestMembers, ne canManage — admin akcije (primi clanicu, formiraj republiku) idu preko toga.
+  const canAdminConfederation = Boolean(state.isConfederation && state.canInvestMembers);
+  const canFoundCity = Boolean(!state.isUnEntity && (state.canManage || state.canInvestMembers));
+  const canPeacekeeping = Boolean(!state.isUnEntity && state.canManage);
   return (
     <div className="state-manage-grid">
       <div className="state-manage-main">
@@ -23,6 +34,39 @@ function StateManageTab({ record, busyAction, onInvestInfrastructure, onInvestFa
             <p className="muted-text">Gradove i fabrike vode republike clanice; konfederacija bira samo svoj glavni grad.</p>
           </DashCard>
         )}
+        {canFoundCity ? (
+          <FoundCityCard simulationId={simulationId} stateId={state.id} onDone={onRefresh} />
+        ) : null}
+        {canAdminConfederation ? (
+          <AdmitConfederationMemberCard
+            simulationId={simulationId}
+            stateId={state.id}
+            onDone={onRefresh}
+          />
+        ) : null}
+        {canAdminConfederation ? (
+          <AssignTerritoryCard
+            simulationId={simulationId}
+            confederationStateId={state.id}
+            members={state.members ?? []}
+            onDone={onRefresh}
+          />
+        ) : null}
+        <IndependenceActions
+          simulationId={simulationId}
+          state={state}
+          canManage={Boolean(state.canManage || canAdminConfederation)}
+          onDone={onRefresh}
+        />
+        {canPeacekeeping ? (
+          <PeacekeepingContributeCard
+            simulationId={simulationId}
+            stateId={state.id}
+            armies={armies}
+            canManage={canPeacekeeping}
+            onDone={onRefresh}
+          />
+        ) : null}
       </div>
       <div className="state-manage-side">
         <DashCard title={state.isConfederation ? 'Glavni grad konfederacije' : 'Glavni grad'} meta="bez troska">

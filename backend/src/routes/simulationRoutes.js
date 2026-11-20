@@ -21,6 +21,7 @@ import {
   convertArmyGroupType,
   createArmyGroup,
   deleteArmyGroup,
+  disbandArmyUnit,
   refillArmyGroup,
   setArmyGroupFormation,
   updateArmyGroup,
@@ -47,8 +48,18 @@ import { createStateBudgetTransfer } from '../controllers/simulationStateBudgetT
 import { createState, deleteState, updateState } from '../controllers/simulationStateController.js';
 import { getStateUprising, launchStateUprising } from '../controllers/simulationUprisingController.js';
 import {
-  getArmyBudgets, getStateFinances, postArmyBudgetShares, postArmyBudgetTransfer, postDebtEarlyRepayment, postStateBudgetTransfer, putStateBudgetShares
+  getIndependenceCrises,
+  postDeclareIndependence,
+  postFormRepublic,
+  postIndependenceResponse,
+  postTransferTerritory
+} from '../controllers/simulationIndependenceController.js';
+import {
+  getArmyBudgets, getStateFinances, postArmyBudgetShares, postArmyBudgetTransfer, postDebtEarlyRepayment, postStateBudgetTransfer, putConfederationContributions, putStateBudgetShares
 } from '../controllers/simulationStateFinanceController.js';
+import {
+  getConfederationMembership, postAdmitConfederationMember
+} from '../controllers/confederationMembershipController.js';
 import { createSimulationMap, getSimulationMap } from '../controllers/simulationMapController.js';
 import {
   createCityFactory,
@@ -65,11 +76,13 @@ import {
   setCityAsCapital,
   setStateCapital
 } from '../controllers/simulationEconomyController.js';
+import { postFoundCity } from '../controllers/simulationCityFoundController.js';
 import { getIndustryStatistics, getSimulationStatistics } from '../controllers/simulationStatisticsController.js';
 import { getChronicleByTurn, getLatestChronicle, listChronicle } from '../controllers/simulationChronicleController.js';
 import {
   closeUnMembershipRequestController,
   closeUnResolutionController,
+  contributePeacekeepingController,
   createUnArmyController,
   createUnBudgetTransferController,
   createUnImfLoanController,
@@ -117,17 +130,26 @@ simulationRoutes.get('/:simulationId/statistics', getSimulationStatistics);
 simulationRoutes.get('/:simulationId/statistics/industry', getIndustryStatistics);
 simulationRoutes.get('/:simulationId/states/:stateId/economy', getSimulationStateEconomy);
 simulationRoutes.get('/:simulationId/states/:stateId/finances', getStateFinances);
+simulationRoutes.put('/:simulationId/states/:stateId/confederation-contributions', putConfederationContributions);
+simulationRoutes.get('/:simulationId/states/:stateId/confederation-members', getConfederationMembership);
+simulationRoutes.post('/:simulationId/states/:stateId/confederation-members', postAdmitConfederationMember);
 simulationRoutes.post('/:simulationId/states/:stateId/budget-shares', putStateBudgetShares);
 simulationRoutes.post('/:simulationId/states/:stateId/budget-pots/transfer', postStateBudgetTransfer);
 simulationRoutes.post('/:simulationId/states/:stateId/debts/repay', postDebtEarlyRepayment);
 simulationRoutes.get('/:simulationId/states/:stateId/army-budgets', getArmyBudgets);
 simulationRoutes.post('/:simulationId/states/:stateId/army-budgets/shares', postArmyBudgetShares);
 simulationRoutes.post('/:simulationId/states/:stateId/army-budgets/transfer', postArmyBudgetTransfer);
+simulationRoutes.post('/:simulationId/states/:stateId/cities', postFoundCity);
 simulationRoutes.post('/:simulationId/states/:stateId/capital', setStateCapital);
 simulationRoutes.post('/:simulationId/states/:stateId/infrastructure', investInStateInfrastructure);
 simulationRoutes.post('/:simulationId/states/:stateId/factories/invest', investInStateFactories);
 simulationRoutes.get('/:simulationId/states/:stateId/uprising', getStateUprising);
 simulationRoutes.post('/:simulationId/states/:stateId/uprising', launchStateUprising);
+simulationRoutes.post('/:simulationId/states/:stateId/declare-independence', postDeclareIndependence);
+simulationRoutes.get('/:simulationId/states/:stateId/independence-crises', getIndependenceCrises);
+simulationRoutes.post('/:simulationId/independence-crises/:crisisId/respond', postIndependenceResponse);
+simulationRoutes.post('/:simulationId/states/:stateId/form-republic', postFormRepublic);
+simulationRoutes.post('/:simulationId/states/:stateId/transfer-territory', postTransferTerritory);
 simulationRoutes.post('/:simulationId/states', createState);
 simulationRoutes.patch('/:simulationId/states/:stateId', updateState);
 simulationRoutes.delete('/:simulationId/states/:stateId', deleteState);
@@ -139,6 +161,7 @@ simulationRoutes.post('/:simulationId/armies/:armyId/groups', createArmyGroup);
 simulationRoutes.patch('/:simulationId/armies/:armyId/groups/:groupId', updateArmyGroup);
 simulationRoutes.post('/:simulationId/armies/:armyId/groups/:groupId/convert', convertArmyGroupType);
 simulationRoutes.post('/:simulationId/armies/:armyId/groups/:groupId/formation', setArmyGroupFormation);
+simulationRoutes.post('/:simulationId/armies/:armyId/groups/:groupId/disband', disbandArmyUnit);
 simulationRoutes.post('/:simulationId/armies/:armyId/groups/:groupId/refill', refillArmyGroup);
 simulationRoutes.post('/:simulationId/armies/:armyId/groups/:groupId/upgrade-from-reserve', upgradeArmyGroup);
 simulationRoutes.put('/:simulationId/armies/:armyId/groups/:groupId/elite', setArmyGroupEliteLevel);
@@ -193,6 +216,7 @@ simulationRoutes.post('/:simulationId/un/resolutions/:resolutionId/votes', voteU
 simulationRoutes.post('/:simulationId/un/resolutions/:resolutionId/close', closeUnResolutionController);
 simulationRoutes.post('/:simulationId/un/transfers', createUnBudgetTransferController);
 simulationRoutes.post('/:simulationId/un/armies', createUnArmyController);
+simulationRoutes.post('/:simulationId/un/peacekeeping/contribute', contributePeacekeepingController);
 simulationRoutes.post('/:simulationId/un/imf-loans', createUnImfLoanController);
 simulationRoutes.post('/:simulationId/un/imf-loans/:loanId/withdraw', withdrawUnImfLoanController);
 simulationRoutes.get('/:simulationId', getSimulation);

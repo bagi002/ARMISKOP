@@ -115,6 +115,14 @@ function SimulationStatesTable({ states, sortConfig, onSortChange, onStateOpen }
                     <div className="state-name-cell">
                       <div className="state-name-main">
                         <strong>{state.name}</strong>
+                        {state.aiGoverned ? (
+                          <span
+                            className="state-badge ai-governed"
+                            title="AI premijer i ministri: sve opcije upravljanja ukljucene"
+                          >
+                            AI
+                          </span>
+                        ) : null}
                         {state.isConfederation ? (
                           <span className="state-badge confederation-affiliation" style={confederationTagStyle ?? undefined}>
                             Konfederacija

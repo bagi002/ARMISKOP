@@ -29,7 +29,7 @@ node "Frontend (React SPA)" as Frontend {
   component "Battle Reinforcement Modal\n(dodatne nezakljucane jedinice/holdinzi aktivnih ucesnika)" as BattleReinforcementModal
   component "Battle Withdrawal Modal\n(visestruki izbor aktivno angazovanih jedinica + upozorenje za zavrsetak bitke)" as BattleWithdrawalModal
   component "Battle Front Scale\n(-zaledje .. 0 .. 50% .. ciljana teritorija + privremena kontrola)" as BattleFrontScale
-  component "States Page\n(toolbar metrika + sortabilna tabela + poeni zaokruzeni na ceo broj + vojne kategorije + tag 'Konfederacija' + tag imena konfederacije kod clanica u istoj boji + tabela zaduzenja po drzavama + konverzija drzave u konfederaciju)" as StatesPage
+  component "States Page\n(toolbar metrika + sortabilna tabela + poeni zaokruzeni na ceo broj + vojne kategorije + tag 'Konfederacija' + tag imena konfederacije kod clanica u istoj boji + oznaka AI vlade REQ-SW-543 + tabela zaduzenja po drzavama + konverzija drzave u konfederaciju)" as StatesPage
   component "State Modal\n(kreiranje/uredjivanje/brisanje + pregled zaduzenja + podela teritorije obicne drzave u clanice konfederacije)" as StateModal
   component "State Budget Transfer Modal\n(bespovratno + kredit)" as StateBudgetTransferModal
   component "State Budget Transfers Panel\n(pregled aktivnih i zatvorenih kredita)" as StateBudgetTransfersPanel
@@ -179,7 +179,8 @@ node "Backend (Node.js + Express)" as Backend {
   component "Simulation State Budget Transfer Read Repository" as StateBudgetTransferReadRepository
   component "Simulation State Shared Repository" as StateSharedRepository
   component "Simulation Army Repository" as ArmyRepository
-  component "Simulation Army Structure Read Repository\n(detalji vojske + unPurchasePolicy drzave vlasnika: UN embargo i limiti po kategoriji)" as ArmyStructureReadRepository
+  component "Simulation Army Structure Read Repository\n(detalji vojske + unPurchasePolicy; repair unit-with-children REQ-SW-541)" as ArmyStructureReadRepository
+  component "Simulation Army Unit Child Repair\n(jedinica sa djecom -> holding + residual unit)" as ArmyUnitChildRepair541
   component "Simulation Army Structure Group Repository" as ArmyStructureGroupRepository
   component "Simulation Army Structure Group Conversion Repository\n(jedinica <-> holding u jednoj transakciji)" as ArmyStructureGroupConversionRepository
   component "Simulation Army Structure Group Tree Utility\n(potomci cvora u strukturi vojske)" as ArmyStructureGroupTree
@@ -204,7 +205,8 @@ node "Backend (Node.js + Express)" as Backend {
   component "Simulation UN Resolution Repository" as UnResolutionRepository
   component "Simulation UN Resolution Lifecycle\n(validacija svih ciljeva izmene/ukidanja + atomski prestanak vazenja ciljeva posle usvajanja,\nobaveze ulaska u rat i zamena mandata, REQ-SW-203)" as UnResolutionLifecycle
   component "Simulation UN Supersession Repository\n(veze rezolucije ka rezolucijama koje menja ili ukida;\notvoreni predlog po cilju)" as UnSupersessionRepository
-  component "Simulation UN Budget Repository" as UnBudgetRepository
+  component "Simulation UN Budget Repository\n(+ UN AI general / mandate goals REQ-SW-552)" as UnBudgetRepository
+component "UnArmyGeneralService\n(prepareUnArmyGenerals, ensureUnArmyExists REQ-SW-558)" as UnArmyGeneral552
   component "Simulation UN IMF Loan Repository" as UnImfLoanRepository
   component "Simulation UN Policy Repository" as UnPolicyRepository
   component "Simulation UN Compliance Repository\n(efektivna ogranicenja, obaveze, prekrsaji i sankcije po clanici;\nsamo pravila upucena svim clanicama ili toj clanici, REQ-SW-204)" as UnComplianceRepository
@@ -671,7 +673,7 @@ ArmyStructureWeaponModernizationRepository --> WeaponAgingPolicy : +20% baze, re
 WeaponAgingMigration --> WeaponAgingPolicy
 WeaponAgingMigration --> DB : Jednokratno pri pokretanju, marker weapon-aging-v2
 CombatResolver --> CombatFortunePolicy : Faktor srece po strani i domenu
-BalancedCasualtyPolicy --> WeaponPoints : Kvalitet cilja; srazmerna izlozenost W = qty x HELTH x Qmax/Q
+BalancedCasualtyPolicy --> WeaponPoints : Kvalitet cilja (tie-break); srazmerna izlozenost W = qty x HELTH (battle-v6)
 MarketService --> WeaponPoints : Poeni ponude
 ArmyStructureWriteHelpers --> WeaponAgingPolicy : Bazni parametri i datum kupovine
 
@@ -1233,7 +1235,7 @@ ExpenseRepo262 --> ExpenseDb262
 ExpenseRepo262 --> ExpensePolicy262
 ' REQ-SW-263 / REQ-SW-264: kartica Ekonomija
 component "stateFinanceService\n(rashodi po potezima, krediti, UN, obaveze)" as FinanceSvc263
-component "StateEconomyTab\n(sledeci obracun, prihodi i rashodi po godinama, krediti, odrzavanje naoruzanja, UN)" as EconomyTab263
+component "StateEconomyTab\n(pregled, budzeti, Doprinosi REQ-SW-533,\nprihodi/rashodi, krediti, UN)" as EconomyTab263
 FinanceSvc263 --> ExpenseRepo262
 FinanceSvc263 --> ExpensePolicy262
 EconomyTab263 ..> FinanceSvc263 : GET /states/:stateId/finances
@@ -1392,7 +1394,7 @@ MinUi312 --> MinService312 : GET/POST directives/:ministry
 MinUi312 --> MinPlanner312 : pregled za sledeci potez
 ' REQ-SW-317..325: Ljudstvo, tipovi jedinica, formacijska tablica i puske (paket J)
 database "simulation_army_groups\n(unit_type, personnel, auto_refill)\nsimulation_cities.population" as StaffDb317
-component "shared/weapons/unitFormationPolicy\n(UNIT_TYPES, STAFFING_TABLE, CREW_PER_WEAPON, SOLDIER_SALARY,\nresolveUnitCapacity, resolveHoldingUnitType, resolveCrewLosses)" as StaffShared317
+component "shared/weapons/unitFormationPolicy\n(UNIT_TYPES, STAFFING_TABLE, CREW_PER_WEAPON, SOLDIER_SALARY,\nresolveUnitCapacity, resolveHoldingUnitType, resolveCrewLosses)\n+ general.recruit remobilizacija do formacije (REQ-SW-561)" as StaffShared317
 component "Ljudstvo backend\n(simulationArmyGroupStaffingRepository, simulationArmyPersonnelRepository,\narmyPersonnelSourcePolicy: gradovi drzave / clanice konfederacije / clanice UN / dijaspora)" as Personnel317
 component "Formacijska tablica\n(simulationArmyCapacityRepository, upsertWeaponStackInGroup capacity strict|overflow|skip,\nsimulationArmyExcessRepository -> visak u Rezervu)" as Capacity318
 component "Popuna iz Rezerve\n(simulationArmyRefillRepository: rucno POST groups/:groupId/refill + auto-popuna u potezu)" as Refill323
@@ -1441,7 +1443,8 @@ component "shared/map/mapDecor\n(terrainField, riverNetwork, landscapeDecor, roa
 component "shared/map/hexGrid.cellAtPoint + unitDisplayGroups.groupUnitsForDisplay" as MapShared340
 component "Frontend: MapRenderer\n(canvasMapRenderer: setScene/setCamera/setOptions/resize/render/pick)" as Renderer335
 component "Frontend: slojevi\n(mapStaticLayer kes po stepenu zuma, mapDecorPainter,\nmapMarkerPainter, mapLabelPainter, mapZoomLevels)" as Layers340
-component "Frontend: scena i interakcija\n(mapScene, mapScenePaths, mapPick, mapCamera, useCanvasMap, CanvasMapFrame)" as Scene341
+component "Frontend: scena i interakcija\n(mapScene, mapPick preferCity, showDecor prekidac,\nmapCamera, useCanvasMap, CanvasMapFrame)" as Scene341
+component "Army: Raspusti jedinicu\n(disband -> Rezerva + demobilizacija)" as Disband539
 component "SimulationMapView (glavna mapa)" as MapView335
 component "Mali uredjivaci (SVG)\n(MapLayoutEditor, PeaceTerritoryMap, BattleMapPlacement, CreationCitiesMap)" as SvgEditors335
 MapView335 --> Scene341
@@ -1477,8 +1480,8 @@ DecorEditor344 --> DecorDb343 : POST simulations (map.decor)
 MapView335 --> DecorDb343 : record.map.decor
 ' REQ-SW-346..352: Jedinice na mapi i kretanje (paket N)
 database "simulation_army_groups\n(map_cell, move_progress, map_order)\nsimulation_armies.base_city_id" as MovementDb346
-component "shared/movement\n(unitSpeedPolicy, hexPathfinding A*, territoryAccess,\nmovementStep, zoneOfControl, pocketPolicy, unitOrders)" as MovementShared348
-component "Backend kretanje\n(movement/: movementRelationsRepository, unitPositionRepository,\norderTargetResolver, unitOrderRepository, movementTurnRepository;\nmodels/movementTurnModel)" as Movement349
+component "shared/movement\n(unitSpeedPolicy, hexPathfinding A*, territoryAccess,\nmovementStep, zoneOfControl, pocketPolicy, unitOrders,\nillegalStayReturnPolicy REQ-SW-568)" as MovementShared348
+component "Backend kretanje\n(movement/: movementRelationsRepository, unitPositionRepository,\norderTargetResolver, unitOrderRepository, movementTurnRepository;\nmodels/movementTurnModel + auto-povratak sa zabranjene teritorije)" as Movement349
 component "Servisi i API\n(mapUnitsService.buildVisibleMapUnits, movementActionService,\nsimulationMovementController: order, base-city)" as MovementApi347
 component "Frontend jedinice na mapi\n(useMapUnits, mapUnitsUi, MapUnitPanel, MapUnitContextMenu,\nunitRouteOverlay, canvasMapPointerHandlers)" as MovementUi351
 component "Frontend stranica vojske\n(ArmyBaseCitySelect, Lokacija, Prikazi na mapi)" as ArmyLocationUi352
@@ -1494,7 +1497,9 @@ MovementUi351 --> Symbols331 : NATO oznake
 ArmyLocationUi352 --> MovementApi347 : PATCH base-city
 ' REQ-SW-353..360: Bitke susreta i vazduhoplovne baze (paket O)
 database "simulation_battles\n(origin, map_center_cell, ref_*_points, loser_role)\nsimulations.battle_rules\nsimulation_air_bases" as ContactDb353
-component "shared/movement\n(battleRules, battleContact, contactBattlePolicy,\nretreatPolicy, cityFallPolicy)" as ContactShared353
+component "shared/movement\n(battleRules, battleContact, cityFallPolicy,\ncityFallFormationEscape + airEscape,\nconfederationCapture — plijen rata)" as ContactShared353
+component "City Fall Air Escape\n(avijacija/helikopteri sa palog grada/baze;\nREQ-SW-567)" as AirEscape567
+AirEscape567 --> ContactShared353
 component "Backend bitke susreta\n(contactBattles/: battleRulesRepository, contactBattleContextRepository,\ncontactBattleCreateRepository, contactBattleEndRepository,\ncontactRetreatRepository, garrisonBonusRepository)" as ContactBattles353
 component "Vazduhoplovne baze\n(airBases/airBaseRepository, movement/airStrikeRepository)" as AirBases357
 component "API bitaka susreta\n(contactBattleActionService, simulationContactBattleController:\nbattle-rules, air-bases, PATCH battle)" as ContactApi358
@@ -1540,7 +1545,7 @@ component "shared/government\n(mandateRegistry: funkcije i opcije, canPremierTun
 component "Prelaz mandata ministarstava\n(mandateLegacyMigration: stare tabele -> opcije, pa brisanje)" as MandateMigration374
 component "Mandati backend\n(government/: mandateRepository, mandateChangeRepository,\nmandateReportRepository, pendingDecisionRepository;\nmandateWriteService, mandateService, pendingDecisionService, governmentHolder)" as Mandate375
 component "API mandata\n(governmentRoutes, simulationGovernmentController:\nmandates/:post, options/:optionKey, settings, pending-decisions)" as MandateApi379
-component "Frontend Upravljanje\n(MandateSection, MandateOptionCard, MandateHistory,\nPendingDecisionsBar, useMandate, mandateUi)" as MandateUi380
+component "Frontend Upravljanje\n(MandateSection, MandateOptionCard, MandateHistory,\nPendingDecisionsBar, PendingDecisionQueueModal,\nuseMandate, mandateUi)" as MandateUi380
 Mandate375 --> MandateShared373
 Mandate375 --> MandateDb374
 MandateMigration374 --> MandateDb374
@@ -1597,7 +1602,7 @@ GeneralMap402 ..> GeneralExec393 : order.issuedBy = general
 database "simulation_defense_cycles\n(+ simulation_general_goals.set_by)" as DefenseDb405
 component "shared/military: opcije i planeri ministra odbrane\n(optionParamSpecs, defenseOptions, defenseBudgetPlanner,\ndefenseArmyPlanner, defenseGoalPlanner, defenseAirBasePlanner)" as DefenseShared403
 component "Stanje drzave za ministra\n(repositories/defense: defenseWorldRepository, defenseCycleRepository)" as DefenseRepo404
-component "Ministar odbrane backend\n(services/defense: defenseBudgetInput, defensePlanService,\ndefenseExecutors, defenseTurnService.applyDefenseTurns)" as DefenseTurn403
+component "Ministar odbrane backend\n(services/defense: defenseBudgetInput, defensePlanService,\ndefenseExecutors, defenseTurnService; bez auto Full AI REQ-SW-566)\n+ general front/UN treasury REQ-SW-560\n+ seedOstrvoAlfa.js (REQ-SW-564)" as DefenseTurn403
 component "Panel funkcije Odbrana\n(MandateOptionCard, MandateOptionDetails, MandateParamsEditor,\nMandatePlanList, useMandate.saveParams; GeneralGoalsCard oznaka ministra)" as DefenseUi409
 DefenseRepo404 --> DefenseDb405
 DefenseTurn403 --> DefenseRepo404
@@ -1613,10 +1618,10 @@ GovUi308 *-- DefenseUi409
 database "simulation_budget_cycles\n(+ simulation_states.strategy_profile, strategy_profile_gm,\nstrategy_calm_since, budget_override_until,\nwar_plan_target_id, war_plan_ready_turn)" as PremierDb412
 component "shared/government: premijer\n(premierOptions, strategyProfiles, budgetCyclePlanner, budgetTriggerPolicy,\nappointmentPlanner, premierTuningPolicy, warTensionPolicy, peacePolicy, warEndPolicy)" as PremierShared410
 component "Stanje i podaci premijera\n(repositories/premier: budgetCycleRepository, strategyRepository,\npremierWarRepository, warPlanRepository; services/premier/premierWorldService)" as PremierRepo410
-component "Premijer backend\n(services/premier: budgetProposalService, premierBudgetService,\npremierCabinetService, warTensionService, premierWarService,\npremierPeaceService, premierPeaceAnswerService, premierPeaceShared,\npremierPlanService, premierTurnService.applyPremierTurns)" as PremierTurn410
+component "Premijer backend\n(services/premier: budgetProposalService +35%/invests funded REQ-SW-549,\nbudgetCyclePlanner civil leftover REQ-SW-549,\npremierBudgetService, premierCabinetService,\nwarTensionService activeWars REQ-SW-548,\npremierWarService, premierPeaceService exhausted concede,\npremierPeaceAnswerService meaningful lead,\npremierPeaceShared, premierPlanService, applyPremierTurns)" as PremierTurn410
 component "Izvrsioci odluka\n(government/pendingDecisionExecutors: declare_war, peace_offer;\ngovernmentAppointment bez transakcije)" as PremierExec419
 component "API budzeta vlade\n(governmentBudgetService; government/budget-cycle,\nstrategy-profile, budget-override)" as PremierApi417
-component "Frontend: Ekonomija -> Budzeti -> Budzet vlade\n(GovernmentBudgetCard; panel funkcije Premijer, traka odluka)" as PremierUi417
+component "Frontend: Budzet vlade uklonjen sa Ekonomija -> Budzeti\n(profil/ciklus ostaju na mandatu premijera / Vlada; REQ-SW-417)" as PremierUi417
 PremierRepo410 --> PremierDb412
 PremierTurn410 --> PremierRepo410
 PremierTurn410 --> PremierShared410
@@ -1664,12 +1669,20 @@ InteriorTurn430 --> GovService308 : imenovanje premijera (nasljednik)
 InteriorTurn430 --> Mandate375 : direktive okupiranih gradova (industrija, infrastruktura, obrazovanje)
 InteriorTurn430 --> Uprising035 : ustanak vlade u egzilu
 ForeignTurn434 --> UnService : clanstvo, glasanja, sankcije, doprinos
-ForeignTurn434 --> ConfederationMemberRepository : izlazak, doprinos
-ForeignTurn434 --> Mandate375 : odgovori na odluke (foreign.consent), zahtjev za pristup konfederaciji
+ForeignTurn434 --> ConfederationMemberRepository : doprinos
+ForeignTurn434 --> Independence523 : declare_independence umjesto tihog izlaska
+ForeignTurn434 --> Mandate375 : odgovori na odluke (foreign.consent), zahtjev za pristup, independence_response
 ForeignTurn434 --> CabinetLookup424
 Mandate375 --> CabinetExec439 : potvrda odluke
 CabinetExec439 --> BudgetPots307 : isplata kredita (applyStateBudgetTransfer)
 CabinetExec439 --> ConfederationMemberRepository : prijem clanice
+component "Independence Service\n(proglasenje, rat/mirni odgovor, prolaz, split)" as Independence523
+component "Secession Unit Split\n(postotak jedinica -> vojska republike)" as SecessionSplit526
+component "Confederation Republic\n(nova clanica na federalnim celijama)" as ConfedRepublic528
+Independence523 --> SecessionSplit526
+Independence523 --> ConfedRepublic528
+Independence523 --> ConfederationMemberRepository
+PeaceClauseRepository --> ConfedRepublic528 : confederation_territory_assign
 PremierExec419 --> CabinetShared424 : uslovi mira iz sablona (peaceTermsPolicy)
 PremierTurn410 --> CabinetShared424 : prognoza priliva (finance.forecast)
 DefenseTurn403 --> FinanceTurn424 : prognoza priliva (loadExpectedIncome)
@@ -1679,7 +1692,7 @@ BudgetUi307 *-- LoansUi429
 ' REQ-SW-443..453: Samostalnost drzave (radnje koje je ranije radio samo GM)
 package "Samostalnost drzave (REQ-SW-443..453)" {
   component "premierWarService + premierJoinWarService\n(autoDeclare: premijer sam potvrdjuje declare_war;\njoin_war na strani prijatelja, REQ-SW-443, REQ-SW-444)" as PremierAuto443
-  component "foreignTreatyHandler (najava raskida saveza, REQ-SW-445)\nforeignUnProposals (izlazak iz UN, mandat UN vojske,\nukidanje rezolucija, sankcije, REQ-SW-446, REQ-SW-447)" as ForeignAuto445
+  component "foreignTreatyHandler (najava raskida saveza, REQ-SW-445)\nforeignUnProposals + foreignUnProposalPolicy\n(mandat/strana/missionMode, sankcije, embargo, PK, ukidanje, REQ-SW-446/447/565)" as ForeignAuto445
   component "generalProcurementPlanner + generalRetirePlanner\n(tender, otkaz ugovora koji kasni, zastarjelo iz Rezerve;\nnove jedinice po teskom naoruzanju, REQ-SW-448..450, REQ-SW-453)\ngeneralProcurementRepository" as GeneralAuto448
   component "defenseArmyBalancePlanner + defenseArmyBalanceRepository\n(defense.armyBalance: prebacivanje jedinica, brisanje prazne vojske, REQ-SW-451)" as DefenseAuto451
   component "educationFocusPolicy + educationFocusHandler\n+ educationFocusRepository (education.focus, REQ-SW-452)" as EducationAuto452
@@ -1707,9 +1720,9 @@ BattleFix454 --> ContactShared353 : cityFallPolicy (canFight branilac)
 NextTurnService --> NextTurnService : runPhase: izolovane faze posle upisa (REQ-SW-455)
 MapServiceBlock --> MapLock456 : getSimulationMap pod zakljucavanjem
 
-' REQ-SW-457: Predsjednica vlade se zove Niki
-component "governmentLeaderNameRepository\n(applyGovernmentLeaderName: premijer ili najranije\nimenovani ministar dobija ime Niki)" as LeaderName457
-GovService308 --> LeaderName457 : posle imenovanja / razrjesenja
+' REQ-SW-557: uklonjeno forsiranje imena Niki
+component "governmentLeaderNameRepository\n(clearForcedNikiNames; REQ-SW-557)" as LeaderName557
+GovSchema --> LeaderName557 : pri pokretanju sheme
 
 ' REQ-SW-458: Podjela jedinice zadrzava poziciju i tablicu
 component "Group Conversion Helpers\n(createChildUnitGroup sa map_cell izvorne jedinice,\nfindGroupMapCell)" as ConversionHelpers458
@@ -1717,8 +1730,22 @@ ArmyStructureGroupConversionRepository --> ConversionHelpers458 : nove jedinice 
 
 ' REQ-SW-459: Jedan glavni grad konfederacije
 component "Confederation Capital\n(model: applyConfederationCapital,\nrepository: setConfederationCapitalCity,\nschema: confederation_capital_city_id)" as ConfederationCapital459
-component "State Manage Tab\n(izbor glavnog grada konfederacije)" as StateManageTab459
+component "State Manage Tab\n(glavni grad, Novi grad REQ-SW-542,\nPrimi clanicu, Raspodjela teritorije REQ-SW-544,\nnezavisnost)" as StateManageTab459
 StateManageTab459 --> ConfederationCapital459 : POST /states/:stateId/capital
+StateManageTab459 --> EconomyTab263 : doprinosi na Ekonomiji (REQ-SW-533)
+
+' REQ-SW-544: raspodjela teritorije van mira
+component "Territory Transfer\n(confederationTerritoryTransferRepository,\nPOST .../transfer-territory)" as TerritoryTransfer544
+component "Assign Territory UI\n(AssignTerritoryCard, AssignTerritoryModal)" as AssignTerritoryUi544
+AssignTerritoryUi544 --> TerritoryTransfer544
+StateManageTab459 --> AssignTerritoryUi544
+
+' REQ-SW-542: Osnivanje novog grada
+component "City Found\n(simulationCityFoundRepository,\nPOST .../states/:stateId/cities)" as CityFound542
+component "Found City UI\n(FoundCityCard, FoundCityModal,\nklik na mapu)" as FoundCityUi542
+FoundCityUi542 --> CityFound542 : POST cities { name, cell }
+StateManageTab459 --> FoundCityUi542
+CityFound542 --> ConfederationCapital459 : prvi grad = glavni
 
 ' REQ-SW-460: Promjena imena vojske
 component "Army Name Editor\n(naslov stranice vojske)" as ArmyNameEditor460
@@ -1773,12 +1800,14 @@ Powers468 --> Detectors468 : states + vojna moc sveta
 ' REQ-SW-469: Mirnodopski raspored jedinica generala
 component "generalWorldRepository\n(mapa, jedinice, stateNames)" as World469
 component "generalMoveFightPlanner\n(bez sektora -> mir)" as MoveFight469
-component "generalPeacePlanner\n(granice po susjedu, tezina po stranoj snazi)" as Peace469
+component "generalPeacePlanner\n(gradovi + rezervni sastav garrison; REQ-SW-530)" as Peace469
+component "generalAirPlanner\n(rebase mir/rat; REQ-SW-535)" as Air535
+Peace469 --> Air535
 component "unitOrderRepository\n(naredjenje move, issuedBy general)" as Orders469
 World469 --> MoveFight469 : svijet generala
-MoveFight469 --> Peace469 : slobodni blokovi
-Peace469 --> MoveFight469 : jedinica -> granica
-MoveFight469 --> Orders469 : move na centar granice
+MoveFight469 --> Peace469 : slobodne jedinice (brigade rastavljene)
+Peace469 --> MoveFight469 : jedinica -> grad
+MoveFight469 --> Orders469 : move na grad
 
 ' REQ-SW-470/471: Vidovi vojske (KoV, RV i PVO, RM)
 component "ArmyGroupEditorModal\n(ArmyBranchField: Vid vojske)" as BranchUi470
@@ -1800,7 +1829,7 @@ database "simulation_states.war_plan_target_id,\nwar_plan_ready_turn (rat u prip
 component "premierWarService\n(odluka -> priprema -> objava)" as WarPrep474
 component "defenseGoalPlanner\n(prepare_attack najblizoj vojsci;\nkontranapad po odnosu poena)" as DefenseGoals475
 component "generalSectorPlanner\n(prepare_attack: okupljanje na granici)" as Sectors474
-component "phaseCache\n(AsyncLocalStorage; mapa, susjedstvo, gradovi,\njedinice, poeni jednom po fazi)" as PhaseCache476
+component "phaseCache\n(AsyncLocalStorage; mapa, susjedstvo, gradovi,\njedinice, poeni, stekovi generala)\n+ SQLite WAL (REQ-SW-476/562)" as PhaseCache476
 PeaceFlow472 --> WarEnd472
 WarPrep474 --> WarPlanDb474 : save | clear
 DefenseGoals475 --> WarPlanDb474 : world.warPlan
@@ -1935,8 +1964,8 @@ StatsOverview500 --> StatsOverviewUi500
 
 
 ' REQ-SW-501: premjestanje rezervnog sastava u svoj grad
-component "Reserve Transit Policy\n(pola brzine, samo garnizon/baza, skriven na putu; REQ-SW-501)" as ReserveTransit501
-component "Map Units Service\n(skriva rezervni sastav na putu do grada; REQ-SW-501)" as MapUnits501
+component "Reserve Transit Policy\n(pola brzine, samo garnizon/baza, prikaz u originCell na putu; REQ-SW-501)" as ReserveTransit501
+component "Map Units Service\n(rezervni sastav na putu u gradu/celiji polaska; REQ-SW-501)" as MapUnits501
 OrderGroup495 --> ReserveTransit501
 MapUnits501 --> ReserveTransit501
 
@@ -2028,7 +2057,7 @@ PlanService518 --> ForceMix518
 PlanService518 --> ArmyBudget518
 
 ' REQ-SW-519: AI glasanje o rezolucijama UN
-component "Foreign Resolution Vote Policy\n(sadrzaj prije predlagaca, pomoc, rat; REQ-SW-519)" as Vote519
+component "Foreign Resolution Vote Policy\n(sadrzaj prije predlagaca, pomoc, rat, PK, uzdrzan; REQ-SW-519/565)" as Vote519
 component "Foreign UN Handler\n(glasanje AI ministra spoljnih poslova)" as UnHandler519
 component "UN Read Repository\n(rezolucije, trezor, budzeti clanica)" as UnRead519
 component "Premier War Repository\n(strane aktivnih ratova)" as Wars519
@@ -2037,11 +2066,15 @@ UnHandler519 --> UnRead519
 UnHandler519 --> Wars519
 
 ' REQ-SW-520: zastita od dvostrukog obracuna poteza
-component "Simulation Turn Guard\n(zakljucavanje po simulaciji + expectedTurnNumber; REQ-SW-520)" as Guard520
+component "Simulation Turn Guard\n(zakljucavanje + expectedTurnNumber; REQ-SW-520)" as Guard520
 component "Simulation Next Turn Service\n(upis poteza + AI faze)" as NextTurn520
-component "useNextTurnApproval\n(ref zastita, salje expectedTurnNumber)" as Hook520
+component "Turn Timeline CAS\n(UPDATE ... WHERE turn_number = from)" as Cas520
+component "useNextTurnApproval\n(modul+ref, detail>1 ignore, expectedTurnNumber)" as Hook520
+component "Multiplayer Turn Service\n(expectedTurnNumber pri svi-spremni)" as Mp520
 Hook520 --> NextTurn520 : POST /next-turn
+Mp520 --> NextTurn520
 NextTurn520 --> Guard520
+NextTurn520 --> Cas520
 
 ' REQ-SW-521: spremnost vojske prema susjedima
 component "General Reserve Planner\n(aktivacija do cilja, visak u rezervni sastav; REQ-SW-521)" as Reserve521
@@ -2051,14 +2084,49 @@ Reserve521 --> Threat521
 Reserve521 --> Peace521
 Peace521 --> Threat521
 
-' REQ-SW-522: univerziteti prema trzistu rada
-component "Labor Market Policy\n(nezaposlenost, nepopunjena mjesta, mnozilac racionalizacije; REQ-SW-522)" as Labor522
-component "Education Focus Handler\n(tezine vjestina univerziteta)" as Focus522
+' REQ-SW-522 / REQ-SW-553: univerziteti prema trzistu rada
+component "Labor Market Policy\n(0% nezaposlenosti = factor 2;\nREQ-SW-522/553)" as Labor522
+component "Education Focus Handler\n(tezine; racionalizacija na max pri 0%)" as Focus522
 component "Education Minister Planner\n(cilj Manjak radnika)" as EduPlanner522
+component "Premier Tuning\n(0% → obrazovanje Razvoj)" as Premier553
 component "Ministry Planner Input\n(loadStateLaborMarket)" as Input522
 Focus522 --> Input522
 Focus522 --> Labor522
 EduPlanner522 --> Labor522
+Premier553 --> Labor522
 Input522 --> Labor522
 
 @enduml
+
+' REQ-SW-556: tipovi misije mandata
+component "War mandate mission modes\n(full_support / restore / defend; REQ-SW-556)" as Mandate556
+component "planUnMandateGoals\n(ciljevi po tipu misije)" as Goals556
+Mandate556 --> Goals556
+
+' REQ-SW-554 / REQ-SW-555: mirovna misija i UN freeMap
+component "Peacekeeping provision\n(durationTurns; REQ-SW-554)" as Peace554
+component "Contribute battalion\n(transfer + contingent loan)" as Contribute554
+component "Return expired/revoked\ncontingents" as Return554
+component "UN freeMap access\n(any held cell; REQ-SW-555)" as FreeMap555
+Peace554 --> Contribute554
+Contribute554 --> Return554
+FreeMap555 -[hidden]-> Peace554
+
+' REQ-SW-531: Vidovi poslije regrutacije + teritorijalne formacije
+component "Recruit -> branch parent\n(KoV / RV i PVO; REQ-SW-531)" as Recruit531
+component "executeReorganize\n(branch_assign; REQ-SW-531)" as Reorg531
+component "Peace blocks\n(brigada cijela u grad; REQ-SW-531)" as PeaceBlock531
+Recruit531 --> Reorg531
+Peace469 --> PeaceBlock531
+
+' REQ-SW-506: limity se skidaju u fazi viska
+component "runSurplusStage\n(lift maxPerCity/Factory/University; REQ-SW-506)" as SurplusCaps506
+
+' REQ-SW-532: zategnuto trziste rada
+component "Industry labor tight\n(samo keep_level; REQ-SW-532)" as LaborTight532
+component "Premier tuning\n(industrija Cuvar, obrazovanje Razvoj; REQ-SW-532)" as PremierLabor532
+component "Idle pot transfer\n(samo industrija -> edu; REQ-SW-532)" as IdlePot532
+component "Infra targets formula\n(raise_low/births = f(avg,style); REQ-SW-532)" as InfraFormula532
+LaborTight532 --> PremierLabor532
+LaborTight532 --> IdlePot532
+PremierLabor532 --> InfraFormula532

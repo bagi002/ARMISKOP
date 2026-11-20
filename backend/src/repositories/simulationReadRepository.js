@@ -15,6 +15,7 @@ import { loadStateEconomySnapshots } from './simulationStateIncomeRepository.js'
 import { listSimulationPlayers } from './simulationPlayerRepository.js';
 import { budgetPotsColumn } from '../models/stateBudgetPotsModel.js';
 import { armyFormationSoldiersSql, armySoldiersSql } from './simulationArmySoldiersSql.js';
+import { loadFullyAiGovernedByStateId } from './government/mandateRepository.js';
 
 const EMPTY_STATE_ECONOMY = { population: 0, turnIncome: 0, gdpPerCapita: null };
 
@@ -114,8 +115,13 @@ async function getSimulationById(simulationId) {
   const armies = armyRows.map(normalizeArmyRow);
   const statesWithArmyStats = enrichStatesWithArmyStats(normalizedStates, armies);
   const economyByState = await loadStateEconomySnapshots(simulationId);
+  const aiGovernedByState = await loadFullyAiGovernedByStateId(simulationId);
   const states = enrichStatesWithConfederations(statesWithArmyStats, membershipRows)
-    .map((state) => ({ ...state, ...(economyByState.get(Number(state.id)) ?? EMPTY_STATE_ECONOMY) }));
+    .map((state) => ({
+      ...state,
+      ...(economyByState.get(Number(state.id)) ?? EMPTY_STATE_ECONOMY),
+      aiGoverned: aiGovernedByState.get(Number(state.id)) === true
+    }));
   const unOrganization = await getSimulationUnSnapshot(simulationId);
   const [mapRow] = await all('SELECT 1 AS present FROM simulation_maps WHERE simulation_id = ?;', [simulationId]);
 

@@ -38,9 +38,11 @@ async function insertResolutionRecord(simulationId, payload, resolutionNumber, t
         created_month,
         rules_version,
         war_mandate_war_id,
-        war_mandate_side
+        war_mandate_side,
+        war_mandate_mission_mode,
+        peacekeeping_duration_turns
       )
-      VALUES (?, ?, ?, ?, ?, 'pending', ?, NULL, NULL, 'global', NULL, ?, ?, 1, ?, ?);
+      VALUES (?, ?, ?, ?, ?, 'pending', ?, NULL, NULL, 'global', NULL, ?, ?, 1, ?, ?, ?, ?);
     `,
     [
       simulationId,
@@ -52,7 +54,9 @@ async function insertResolutionRecord(simulationId, payload, resolutionNumber, t
       timelineRow?.current_year === undefined ? null : Number(timelineRow.current_year),
       timelineRow?.current_month === undefined ? null : Number(timelineRow.current_month),
       payload.warMandate?.warId ?? null,
-      payload.warMandate?.side ?? null
+      payload.warMandate?.side ?? null,
+      payload.warMandate?.missionMode ?? null,
+      payload.peacekeepingMission?.durationTurns ?? null
     ]
   );
 

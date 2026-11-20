@@ -33,6 +33,7 @@ function createEditStateDraft(state) {
     memberBudgets: state.isConfederation
       ? state.memberStates.map((member) => ({
           stateId: member.id,
+          name: member.name,
           contributionPercent: member.contributionPercent
         }))
       : [],
@@ -140,13 +141,18 @@ function validateStateDraft(draft, options = {}) {
     return validateStateConversionDraft(draft, editedState);
   }
 
+  // Postojeca konfederacija: clanstvo i doprinosi se ne ureduju u ovom modalu.
+  if (isExistingConfederation) {
+    return '';
+  }
+
   if (!isConfederation) {
     return '';
   }
 
   const seenMembers = new Set();
 
-  for (const member of draft.memberBudgets) {
+  for (const member of draft.memberBudgets ?? []) {
     if (!Number.isInteger(member.stateId) || member.stateId <= 0) {
       return 'Svaka clanica mora imati ispravno izabranu drzavu.';
     }

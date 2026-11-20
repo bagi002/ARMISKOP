@@ -32,6 +32,17 @@ test('susret: jedinice drzava u ratu na 30 km stvaraju bitku i staju; branilac d
   assert.ok(units[0].cell < 65, 'napadac stoji kod bitke');
 });
 
+test('avijacija u dometu baze automatski ulazi u bitku susreta (REQ-SW-538)', () => {
+  const air = unit(9, 2, 70, null, {
+    unitType: 'fighter', canCapture: false, canFight: false, canJoinBattle: true, isAir: true
+  });
+  const units = [unit(1, 1, 58, move(70)), unit(2, 2, 65, null), air];
+  const { created } = runMovementTurn(units, context());
+  assert.equal(created.length, 1);
+  assert.deepEqual(created[0].units.map((entry) => entry.unitId).sort(), [1, 2, 9]);
+  assert.ok(air.engaged);
+});
+
 test('povlacenje ne pokrece bitku i ne zauzima teritoriju', () => {
   const holderByCell = holders();
   const units = [unit(1, 1, 58, { ...move(70), type: 'retreat' }), unit(2, 2, 66, null)];

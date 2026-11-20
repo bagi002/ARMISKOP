@@ -1,6 +1,7 @@
 import { STATE_BUDGET } from '../../../../shared/economy/index.js';
 import {
-  decideAllianceCall, decideConfederationJoin, decideCreditOffer, decideCreditRequest, normalizeMandateParams, resolveShortfall
+  decideAllianceCall, decideConfederationJoin, decideCreditOffer, decideCreditRequest, decideIndependenceResponse,
+  normalizeMandateParams, resolveShortfall
 } from '../../../../shared/government/index.js';
 import { all } from '../../config/database.js';
 import { listRelationRows } from '../../repositories/diplomacy/relationRepository.js';
@@ -57,6 +58,32 @@ function push(texts, stateId, text) {
   texts.set(stateId, [...(texts.get(stateId) ?? []), text]);
 }
 
+async function answerIndependenceCrises(simulationId, consent, relationOf, texts) {
+  for (const decision of await listOpenDecisionsByKind(simulationId, 'independence_response')) {
+    const params = consent.get(decision.stateId);
+    if (!params) continue;
+    try {
+      const verdict = decideIndependenceResponse({
+        relation: relationOf(decision.stateId, Number(decision.payload.republicId))
+      }, params);
+      await answerPendingDecision(
+        simulationId,
+        decision.stateId,
+        decision.id,
+        verdict.response,
+        `Ministar spoljnih poslova: ${verdict.reason}.`,
+        {
+          passageTurns: verdict.passageTurns ?? params.independencePassageTurns,
+          splitPercent: verdict.splitPercent ?? params.independenceSplitPercent
+        }
+      );
+      push(texts, decision.stateId, `Nezavisnost ${decision.payload.republicName}: ${verdict.response} (${verdict.reason})`);
+    } catch (error) {
+      push(texts, decision.stateId, `Nezavisnost ${decision.payload.republicName}: greska (${error.message})`);
+    }
+  }
+}
+
 async function answerDecisions(simulationId, consent, relationOf, texts) {
   for (const kind of Object.keys(DECISION_LABELS)) {
     for (const decision of await listOpenDecisionsByKind(simulationId, kind)) {
@@ -71,6 +98,7 @@ async function answerDecisions(simulationId, consent, relationOf, texts) {
       }
     }
   }
+  await answerIndependenceCrises(simulationId, consent, relationOf, texts);
 }
 
 async function answerAllianceCalls(simulationId, consent, relationOf, texts) {

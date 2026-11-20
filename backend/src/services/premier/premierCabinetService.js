@@ -9,6 +9,7 @@ import { listStateGovernmentPosts } from '../../repositories/simulationGovernmen
 import { withTransaction } from '../../repositories/simulationWarWriteHelpers.js';
 import { attempt } from '../general/generalReport.js';
 import { appointEngineerToPost } from '../government/governmentAppointment.js';
+import { loadStateInfrastructureLevels, loadStateLaborMarket } from '../government/ministryPlannerInput.js';
 import { applyPremierMandateChange } from '../government/mandateWriteService.js';
 
 // Imenovanja, strateski profil i podesavanje ministara (REQ-SW-411, REQ-SW-415, REQ-SW-416).
@@ -74,7 +75,11 @@ async function loadTunablePosts(stateId) {
 
 async function planPremierTuning(world, params) {
   const strategy = await loadStateStrategy(world.stateId);
-  const plan = planMinisterTuning({ posts: await loadTunablePosts(world.stateId), profile: strategy.profile }, params);
+  const labor = await loadStateLaborMarket(world.simulationId, world.stateId);
+  const infrastructure = await loadStateInfrastructureLevels(world.simulationId, world.stateId);
+  const plan = planMinisterTuning({
+    posts: await loadTunablePosts(world.stateId), profile: strategy.profile, labor, infrastructure
+  }, params);
   return { actions: plan.actions, skipped: [], notes: plan.notes };
 }
 

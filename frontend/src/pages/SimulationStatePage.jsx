@@ -110,10 +110,12 @@ function SimulationStatePage() {
         {activeTab === 'relations' ? <StateRelationsTab simulationId={simulationId} stateId={stateId} /> : null}
         {activeTab === 'manage' ? (
           <StateManageTab
+            simulationId={simulationId}
             record={record}
             busyAction={busyAction}
             onEdit={editor.open}
             isOpeningEditor={editor.isOpening}
+            onRefresh={() => runAction('refresh', () => fetchSimulationStateEconomy(simulationId, stateId), 'Stanje drzave je osvezeno.')}
             onInvestInfrastructure={(points, cost) => runAction(
               'bulk-infrastructure',
               () => investInStateInfrastructure(simulationId, stateId, points),

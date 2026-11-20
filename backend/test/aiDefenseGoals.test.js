@@ -68,6 +68,17 @@ test('oslobadjanje dobija vojska najbliza okupiranom gradu', () => {
   assert.ok(!actions.find((action) => action.armyId === 10).goals.some((goal) => goal.kind === 'liberate'));
 });
 
+test('oslobadjanje ide ispred napada na neprijatelja (REQ-SW-550)', () => {
+  const occupied = { id: 5, cell: cellOf(30, 30), holderStateId: 2, officialStateId: 1 };
+  const world = defenseWorld({
+    enemies: [2], points: { 1: 300, 2: 100 }, aggressor: [2],
+    armies: [army(10, cellOf(28, 30))], cities: [occupied, enemyCity]
+  });
+  const goals = planArmyGoals(world, params).actions[0].goals.map((goal) => goal.kind);
+  assert.ok(goals.includes('liberate') && goals.includes('attack_state'));
+  assert.ok(goals.indexOf('liberate') < goals.indexOf('attack_state'));
+});
+
 test('cilj pripreme napada trazi drzavu', () => {
   assert.ok(normalizeGoalParams('prepare_attack', {}).error);
   assert.deepEqual(normalizeGoalParams('prepare_attack', { targetStateId: 2 }).params, { targetStateId: 2 });

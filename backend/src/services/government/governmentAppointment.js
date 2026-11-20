@@ -1,7 +1,5 @@
 import { appendCareerEntry } from '../../../../shared/education/index.js';
 import { resolvePostLabel } from '../../../../shared/government/index.js';
-import { run } from '../../config/database.js';
-import { applyGovernmentLeaderName } from '../../repositories/government/governmentLeaderNameRepository.js';
 import { updateEngineerState } from '../../repositories/simulationEngineerRepository.js';
 import {
   deleteGovernmentPost,
@@ -38,7 +36,6 @@ async function appointEngineerToPost({ simulationId, state, post, engineer, post
     unemployedSince: null,
     career: appendCareerEntry(engineer.career, { turn: turnNumber, type: 'government', text: `Imenovan: ${label} (${state.name})` })
   });
-  await applyGovernmentLeaderName(run, { simulationId });
 }
 
 export { appointEngineerToPost, releaseEngineer };

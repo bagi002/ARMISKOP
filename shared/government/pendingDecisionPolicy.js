@@ -1,4 +1,6 @@
-// Odluke koje cekaju potvrdu (REQ-SW-378): statusi i rok (vidljiva u potezu T, istice u obracunu poteza T + 1).
+// Odluke koje cekaju potvrdu (REQ-SW-378, REQ-SW-534): statusi i rok.
+// Vidljiva u potezu T (expires = T + VALID_TURNS); nakon sledeceg poteza jos ceka ljudski odgovor
+// (istice tek pri ulasku u potez strogo poslije expires_turn). "Cekaj sledeci potez" pomjera expires.
 const PENDING_DECISION_STATUS = Object.freeze({
   PENDING: 'pending',
   CONFIRMED: 'confirmed',

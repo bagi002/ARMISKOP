@@ -127,8 +127,11 @@ async function updateSimulationState(simulationId, stateId, payload) {
     }
 
     if (currentType === 'confederation') {
-      await replaceConfederationMembers(simulationId, stateId, payload.memberBudgets);
-    } else if (payload.memberBudgets.length > 0) {
+      // null = clanstvo se ne mijenja iz edit modala (doprinosi / primi clanicu / nezavisnost).
+      if (payload.memberBudgets !== null) {
+        await replaceConfederationMembers(simulationId, stateId, payload.memberBudgets);
+      }
+    } else if (payload.memberBudgets !== null && payload.memberBudgets.length > 0) {
       throw new Error('Obicna drzava ne moze imati clanice konfederacije.');
     }
 

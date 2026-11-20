@@ -36,13 +36,13 @@ function normalizeUpdateStatePayload(payload) {
   }
 
   const type = payload.type === undefined ? undefined : normalizeStateType(payload.type);
-  const memberBudgets = normalizeMemberBudgets(payload.memberBudgets);
+  const memberBudgets = normalizeMemberBudgets(payload.memberBudgets, { optionalSkip: true });
   const conversionMembers = normalizeNewConfederationMemberDrafts(payload.conversionMembers, {
     required: false,
     labelPrefix: 'Nova clanica konfederacije'
   });
 
-  if (type === 'standard' && memberBudgets.length > 0) {
+  if (type === 'standard' && memberBudgets !== null && memberBudgets.length > 0) {
     throw new Error('Obicna drzava ne moze imati clanice konfederacije.');
   }
 

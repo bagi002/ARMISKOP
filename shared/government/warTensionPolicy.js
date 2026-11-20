@@ -14,12 +14,16 @@ function superiorityLabel(input) {
   return `nadmoc ${round(input.superiority)}x${allies ? ` (sa ${allies} saveznika mete)` : ''}`;
 }
 
-// input = { relation, casusBelli: [razlozi], superiority, targetAllies?, militaristic, pact, unRestricted, poorFunds }.
+// input = { relation, casusBelli: [razlozi], superiority, targetAllies?, militaristic, pact,
+// unRestricted, poorFunds, activeWars? }.
 // superiority je manji od odnosa snaga na granici i odnosa poena prema meti sa saveznicima.
 // Vraca { value (0..100), parts: [{ label, value }] }.
+const SECOND_WAR_PENALTY = 30;
+
 function computeWarTension(input) {
   const casus = Math.min(MAX_CASUS_BELLI, input.casusBelli.length);
   const weakness = Math.min(1, 2 * Math.max(0, 1 - input.superiority));
+  const activeWars = Math.max(0, Number(input.activeWars) || 0);
   const parts = [
     { label: `odnos ${input.relation}`, value: 0.35 * Math.max(0, -input.relation) },
     { label: casus ? `povod: ${input.casusBelli.join(', ')}` : 'bez povoda', value: 15 * casus },
@@ -28,7 +32,12 @@ function computeWarTension(input) {
     { label: 'Militaristicki profil', value: input.militaristic ? 10 : 0 },
     { label: 'pakt o nenapadanju', value: input.pact ? -25 : 0 },
     { label: 'UN mjera protiv drzave', value: input.unRestricted ? -20 : 0 },
-    { label: 'kasa Vojska < 4 poteza obaveza', value: input.poorFunds ? -15 : 0 }
+    { label: 'kasa Vojska < 4 poteza obaveza', value: input.poorFunds ? -15 : 0 },
+    // Vec u ratu: -30 po aktivnom ratu (max 2) — smanjuje sansu za drugi front (REQ-SW-548).
+    {
+      label: activeWars ? `vec u ratu (${activeWars})` : 'nije u ratu',
+      value: activeWars ? -SECOND_WAR_PENALTY * Math.min(2, activeWars) : 0
+    }
   ].filter((part) => part.value !== 0 || part.label.startsWith('odnos'));
   const total = parts.reduce((sum, part) => sum + part.value, 0);
   return { value: round(Math.min(100, Math.max(0, total))), parts: parts.map((part) => ({ ...part, value: round(part.value) })) };

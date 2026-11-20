@@ -1,6 +1,24 @@
-/* Kartica "Ekonomija" na stranici drzave (REQ-SW-263..265, REQ-SW-269). */
+/* Kartica "Ekonomija" na stranici drzave (REQ-SW-263..265, REQ-SW-269, REQ-SW-533). */
 .state-economy-tab,
 .state-economy-view { display: grid; gap: 1rem; }
+
+.confederation-contribution-tiles { margin-bottom: 0.25rem; }
+.confederation-contributions-note { margin: 0 0 0.85rem; }
+.confederation-contributions-table td,
+.confederation-contributions-table th { vertical-align: middle; }
+.confederation-contributions-table tfoot th {
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border);
+  font-weight: 700;
+}
+.confederation-contribution-input {
+  display: inline-grid;
+  grid-template-columns: 5.5rem auto;
+  gap: 0.35rem;
+  align-items: center;
+}
+.confederation-contribution-input input { width: 100%; }
+.confederation-contribution-input span { color: var(--text-secondary); font-size: 0.85rem; }
 .state-economy-note { margin: 0; font-size: 0.78rem; }
 .state-obligations-warning { margin: 0; }
 

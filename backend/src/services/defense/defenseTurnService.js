@@ -8,9 +8,9 @@ import { addSkipped, createGeneralReport, finalizeReport } from '../general/gene
 import { findPostHolder } from '../government/governmentHolder.js';
 import { DEFENSE_POST, loadDefenseOptions, planDefenseOption } from './defensePlanService.js';
 import { DEFENSE_EXECUTORS } from './defenseExecutors.js';
-
 // Obracun ministra odbrane posle upisanog poteza, prije generala (REQ-SW-403): svaka opcija sa svjezim stanjem,
 // izvjestaj po opciji; greska opcije ili drzave ne obara potez.
+// Napomena: Full AI bootstrap se NE radi ovdje — igrac sa vojskom ne smije dobiti AI (REQ-SW-559).
 async function listDefenseStates(simulationId) {
   return all(
     `SELECT DISTINCT m.state_id FROM simulation_mandates m

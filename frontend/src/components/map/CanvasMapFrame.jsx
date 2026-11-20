@@ -35,9 +35,9 @@ function describeHover(hover) {
 // tool, overlay i minLayerRatio koristi editor detalja mape (REQ-SW-344); hint je kratko uputstvo.
 // Jedinice (REQ-SW-351): selectedUnitIds, onBoxSelect, onContextMenu, focus; children su plutajuci paneli.
 function CanvasMapFrame({
-  scene, fitKey, highlightKey = null, showCities = true, onSelect = null, onHoverChange = null, className = '', ariaLabel,
+  scene, fitKey, highlightKey = null, showCities = true, showDecor = true, onSelect = null, onHoverChange = null, className = '', ariaLabel,
   tool = null, overlay = null, minLayerRatio = 0, hint = null, selectedUnitIds = null, onBoxSelect = null,
-  onContextMenu = null, focus = null, airRangePoints = null, children = null
+  onContextMenu = null, focus = null, airRangePoints = null, pickOptions = null, children = null
 }) {
   const [unitDepth, setUnitDepth] = useState(readStoredUnitDepth);
   const changeUnitDepth = (value) => {
@@ -45,8 +45,8 @@ function CanvasMapFrame({
     try { window.localStorage.setItem(UNIT_DEPTH_STORAGE_KEY, String(value)); } catch (_error) { /* izbor vazi do osvjezavanja */ }
   };
   const map = useCanvasMap(scene, {
-    fitKey, highlightKey, showCities, onSelect, onHoverChange, tool, overlay, minLayerRatio, selectedUnitIds, onBoxSelect, onContextMenu, focus,
-    airRangePoints, unitDepth
+    fitKey, highlightKey, showCities, showDecor, onSelect, onHoverChange, tool, overlay, minLayerRatio, selectedUnitIds, onBoxSelect, onContextMenu, focus,
+    airRangePoints, unitDepth, pickOptions
   });
   const hasUnits = (scene?.units?.length ?? 0) > 0;
   const level = resolveZoomLevel(map.zoomRatio);

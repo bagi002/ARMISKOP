@@ -86,7 +86,15 @@ async function createUnArmyRecord(simulationIdValue, payload) {
     throw new Error('Naziv UN vojske je obavezan.');
   }
 
-  return createUnArmy(simulationId, { name });
+  const result = await createUnArmy(simulationId, { name });
+  // AI general + ciljevi iz mandata odmah po kreiranju (REQ-SW-552).
+  try {
+    const { prepareUnArmyGenerals } = await import('./un/unArmyGeneralService.js');
+    await prepareUnArmyGenerals(simulationId);
+  } catch (error) {
+    console.error('UN general nije ukljucen pri kreiranju vojske:', error);
+  }
+  return result;
 }
 
 // Predlog MMF kredita: bilo koja drzava predlaze kredit bilo kojoj drzavi; odobrava ga rezolucija (REQ-SW-257).
@@ -116,9 +124,19 @@ async function withdrawUnImfLoanRecord(simulationIdValue, loanIdValue, payload) 
   return withdrawUnImfLoan(simulationId, loanId, proposerStateId);
 }
 
+async function contributePeacekeepingRecord(simulationIdValue, payload) {
+  const simulationId = parsePositiveInteger(simulationIdValue, 'ID simulacije');
+  const { contributePeacekeepingBattalion } = await import('./un/unPeacekeepingService.js');
+  const result = await contributePeacekeepingBattalion(simulationId, payload);
+  const { findSimulationById } = await import('../repositories/simulationRepository.js');
+  const simulation = await findSimulationById(simulationId);
+  return { ...simulation, peacekeepingContribution: result };
+}
+
 export {
   closeUnMembershipRequestRecord,
   closeUnResolutionRecord,
+  contributePeacekeepingRecord,
   createUnArmyRecord,
   createUnBudgetTransferRecord,
   createUnImfLoanRecord,

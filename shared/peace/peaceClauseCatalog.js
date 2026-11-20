@@ -13,7 +13,8 @@ const PEACE_CLAUSE_TYPES = [
   'arms_limitation',
   'non_aggression',
   'demilitarized_zone',
-  'confederation_withdrawal'
+  'confederation_withdrawal',
+  'confederation_territory_assign'
 ];
 const LEGACY_PEACE_CLAUSE_TYPES = ['general'];
 const PEACE_OBLIGATION_TYPES = ['income_tribute', 'arms_limitation', 'non_aggression', 'demilitarized_zone'];

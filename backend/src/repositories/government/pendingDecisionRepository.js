@@ -63,6 +63,14 @@ async function listOpenDecisionsByKind(simulationId, kind) {
   return rows.map(mapDecisionRow);
 }
 
+async function listOpenPendingDecisions(simulationId) {
+  const rows = await all(
+    `${SELECT_DECISIONS} WHERE d.simulation_id = ? AND d.status = ? ORDER BY d.id;`,
+    [simulationId, PENDING_DECISION_STATUS.PENDING]
+  );
+  return rows.map(mapDecisionRow);
+}
+
 // Odluke jedne vrste napravljene od poteza fromTurn, u svim statusima (pauza ponuda mira, REQ-SW-472).
 async function listDecisionsByKindSince(simulationId, kind, fromTurn) {
   const rows = await all(`${SELECT_DECISIONS} WHERE d.simulation_id = ? AND d.kind = ? AND d.created_turn >= ? ORDER BY d.id;`, [simulationId, kind, fromTurn]);
@@ -76,16 +84,30 @@ async function resolvePendingDecision(decisionId, { status, turnNumber, note = n
   );
 }
 
-// U obracunu koji pravi potez turnNumber istice sve sto vazi najkasnije do tog poteza.
+async function deferPendingDecision(decisionId, expiresTurn) {
+  await run(
+    'UPDATE simulation_pending_decisions SET expires_turn = ? WHERE id = ? AND status = ?;',
+    [expiresTurn, decisionId, PENDING_DECISION_STATUS.PENDING]
+  );
+}
+
+// Istice tek pri ulasku u potez strogo poslije expires_turn (REQ-SW-534).
 async function expirePendingDecisions(simulationId, turnNumber) {
   await run(
     `UPDATE simulation_pending_decisions SET status = ?, resolved_turn = ?, result_note = 'Nije potvrdjena na vrijeme.'
-     WHERE simulation_id = ? AND status = ? AND expires_turn <= ?;`,
+     WHERE simulation_id = ? AND status = ? AND expires_turn < ?;`,
     [PENDING_DECISION_STATUS.EXPIRED, turnNumber, simulationId, PENDING_DECISION_STATUS.PENDING, turnNumber]
   );
 }
 
 export {
-  expirePendingDecisions, findPendingDecision, insertPendingDecision, listDecisionsByKindSince, listOpenDecisionsByKind, listStatePendingDecisions,
+  deferPendingDecision,
+  expirePendingDecisions,
+  findPendingDecision,
+  insertPendingDecision,
+  listDecisionsByKindSince,
+  listOpenDecisionsByKind,
+  listOpenPendingDecisions,
+  listStatePendingDecisions,
   resolvePendingDecision
 };

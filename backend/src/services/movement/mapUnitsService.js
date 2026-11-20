@@ -1,6 +1,6 @@
 import { all } from '../../config/database.js';
 import {
-  isBaseBound, isHiddenReserveTransit, resolveFormationSpeed, resolveReserveSpeedFactor, resolveUnitSpeed
+  isBaseBound, resolveFormationSpeed, resolveReserveDisplayCell, resolveReserveSpeedFactor, resolveUnitSpeed
 } from '../../../../shared/movement/index.js';
 import { ARMY_ZONE, resolveGroupZone, resolveGroupZones } from '../../../../shared/weapons/armyReserveGroups.js';
 import {
@@ -61,9 +61,9 @@ async function buildVisibleMapUnits(simulationId, _viewer = null) {
   const countsByGroup = await listGroupCategoryCounts(simulationId);
   const engagedByGroup = await listEngagedBattles(simulationId);
   // Vid vojske (KoV, RV i PVO) nije formacija na mapi (REQ-SW-470); njegova djeca su na vrhu.
-  // Rezervni sastav na putu do grada se ne vidi dok ne stigne ili ne krene u aktivni sastav (REQ-SW-501).
-  const visible = rows.filter((row) => Number(row.is_default) !== 1 && !row.branch_kind && resolveGroupZone(zones, row.id).zone !== ARMY_ZONE.RESERVE
-    && !(row.group_type === 'unit' && isHiddenReserveTransit(resolveGroupZone(zones, row.id), parseOrder(row.map_order), row.map_cell)));
+  // Rezervni sastav na putu ostaje vidljiv u celiji/gradu polaska do dolaska (REQ-SW-501).
+  const visible = rows.filter((row) => Number(row.is_default) !== 1 && !row.branch_kind
+    && resolveGroupZone(zones, row.id).zone !== ARMY_ZONE.RESERVE);
   const visibleIds = new Set(visible.map((row) => Number(row.id)));
   const baseSpeedOf = resolveSpeeds(visible.filter((row) => row.group_type === 'unit'));
   const speedOf = (row) => baseSpeedOf(row) * resolveReserveSpeedFactor(resolveGroupZone(zones, row.id));
@@ -74,6 +74,7 @@ async function buildVisibleMapUnits(simulationId, _viewer = null) {
     const id = Number(row.id);
     const symbol = symbolById.get(id) ?? {};
     const zone = resolveGroupZone(zones, id);
+    const order = row.group_type === 'unit' ? parseOrder(row.map_order) : null;
     const units = row.group_type === 'unit' ? [row] : unitsUnder(id);
     const parts = units.map((unit) => staffing.get(Number(unit.id))).filter(Boolean);
     return {
@@ -91,10 +92,12 @@ async function buildVisibleMapUnits(simulationId, _viewer = null) {
       personnel: units.reduce((sum, unit) => sum + Number(unit.personnel || 0), 0),
       soldiers: parts.reduce((sum, part) => sum + part.soldiers, 0),
       fill: resolveStaffingFill(parts.flatMap((part) => part.capacityRows)),
-      cell: row.group_type === 'unit' && row.map_cell !== null ? Number(row.map_cell) : null,
+      cell: row.group_type === 'unit' && row.map_cell !== null
+        ? resolveReserveDisplayCell(zone, order, row.map_cell)
+        : null,
       progress: Number(row.move_progress) || 0,
       zone: zone.zone,
-      order: row.group_type === 'unit' ? parseOrder(row.map_order) : null,
+      order,
       speed: row.group_type === 'unit' ? speedOf(row) : null,
       isBaseBound: row.group_type === 'unit' && isBaseBound(row.unit_type),
       engagedBattleId: engagedByGroup.get(id) ?? null

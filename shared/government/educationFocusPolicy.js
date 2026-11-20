@@ -1,14 +1,15 @@
 import { ENGINEER_SKILLS } from '../education/engineerSkillPolicy.js';
 import { collectParamLabels, flagSpec, numberSpec } from '../military/optionParamSpecs.js';
+import { MAX_RATIONALIZATION_BOOST } from './laborMarketPolicy.js';
 
 // Usmerenje univerziteta prema potrebama (REQ-SW-452). Efekat vjestine u fabrici je Max x (1 - e^(-S / K)):
 // korist sledeceg inzenjera je (Max / K) x e^(-S / K), gdje je S prosjecan zbir nivoa te vjestine po fabrici drzave.
-// Korist racionalizacije se mnozi stanjem trzista rada (REQ-SW-522, resolveRationalizationFactor).
+// Korist racionalizacije se mnozi stanjem trzista rada (REQ-SW-522/553, resolveRationalizationFactor).
 const EDUCATION_OPTION_SPECS = Object.freeze([
   {
     key: 'education.focus',
     label: 'Usmerenje univerziteta',
-    summary: 'Podesava tezine vjestina na univerzitetima drzave prema tome koja vjestina najvise fali fabrikama (zaposleni i nezaposleni inzenjeri drzave); racionalizaciju dize kada nestaje nezaposlenih, a gasi dok ih ima mnogo.',
+    summary: 'Podesava tezine vjestina na univerzitetima drzave prema tome koja vjestina najvise fali fabrikama (zaposleni i nezaposleni inzenjeri drzave); racionalizaciju gasi dok ima nezaposlenih, a pri 0% nezaposlenosti stavlja profil racionalizacije na maksimum (najjaci signal).',
     paramSpecs: [
       numberSpec('minWeight', 'Najmanja tezina vjestine', 0, 10, 1, 1),
       numberSpec('changeThreshold', 'Mijenja kada se tezina razlikuje bar', 1, 10, 1, 2),
@@ -21,9 +22,16 @@ const EDUCATION_OPTION_SPECS = Object.freeze([
 const EDUCATION_RUN_ORDER = Object.freeze(['education.focus']);
 const EDUCATION_PARAM_LABELS = Object.freeze(collectParamLabels(EDUCATION_OPTION_SPECS));
 const MAX_WEIGHT = 10;
+const FULL_RATIONALIZATION_FACTOR = 1 + MAX_RATIONALIZATION_BOOST;
 
 // levelBySkill: { vjestina: zbir nivoa inzenjera drzave }; factoryCount: broj fabrika drzave.
+// Pri punom mnozilacu (0% nezaposlenosti) profil ide cijeli na racionalizaciju (REQ-SW-553).
 function resolveNeededSkillWeights(levelBySkill, factoryCount, params, { rationalizationFactor = 1 } = {}) {
+  if (rationalizationFactor >= FULL_RATIONALIZATION_FACTOR) {
+    return Object.fromEntries(ENGINEER_SKILLS.map((skill) => [
+      skill.key, skill.key === 'rationalization' ? MAX_WEIGHT : params.minWeight
+    ]));
+  }
   const factories = Math.max(1, factoryCount);
   const gains = ENGINEER_SKILLS.map((skill) => ({
     key: skill.key,

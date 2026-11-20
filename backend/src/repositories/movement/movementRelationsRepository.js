@@ -75,25 +75,39 @@ async function loadMovementRelations(simulationId) {
   });
 
   const passage = await loadPassageMap(simulationId);
+  // Pravo prolaza dato konfederaciji vazi i za vojske njenih clanica (povlacenje posle nezavisnosti).
+  for (const [confederationId, members] of membersOf) {
+    const owners = passage[String(confederationId)] ?? [];
+    if (!owners.length) continue;
+    members.forEach((memberId) => {
+      const key = String(memberId);
+      passage[key] = [...new Set([...(passage[key] ?? []), ...owners])];
+    });
+  }
 
+  const confederationOf = new Map();
+  for (const [confederationId, members] of membersOf) {
+    members.forEach((memberId) => confederationOf.set(Number(memberId), Number(confederationId)));
+  }
+
+  const unIds = stateRows.filter((row) => Number(row.is_un_entity) === 1).map((row) => Number(row.id));
   return {
-    relations: { enemies, allies, ownStates, passage },
+    // freeMapStates: UN smije na cijelu mapu; borba samo po mandatu (REQ-SW-555).
+    relations: { enemies, allies, ownStates, passage, freeMapStates: unIds },
     isConfederation: new Set(stateRows.filter((row) => Number(row.is_confederation) === 1).map((row) => Number(row.id))),
-    isUnEntity: new Set(stateRows.filter((row) => Number(row.is_un_entity) === 1).map((row) => Number(row.id))),
-    membersOf
+    isUnEntity: new Set(unIds),
+    membersOf,
+    confederationOf
   };
 }
 
-// Kome pripadaju celije koje vojska zauzme: drzava sama, konfederacija clanici sa najvise celija, UN nikome.
-function createCaptureResolver(context, holderByCell) {
-  const cellCount = new Map();
-  holderByCell.forEach((holder) => cellCount.set(Number(holder), (cellCount.get(Number(holder)) ?? 0) + 1));
+// Kome pripadaju celije koje vojska zauzme: drzava sama, konfederacija privremeno sebi (REQ-SW-527), UN nikome.
+// Clanica u ratu konfederacije ne drzi plijen — federalizeCaptureChanges preusmjerava na konfederaciju.
+function createCaptureResolver(context) {
   return (stateId) => {
     const id = Number(stateId);
     if (context.isUnEntity.has(id)) return null;
-    if (!context.isConfederation.has(id)) return id;
-    const members = context.membersOf.get(id) ?? [];
-    return [...members].sort((left, right) => (cellCount.get(right) ?? 0) - (cellCount.get(left) ?? 0) || left - right)[0] ?? null;
+    return id;
   };
 }
 

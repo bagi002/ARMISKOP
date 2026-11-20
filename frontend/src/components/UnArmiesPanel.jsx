@@ -3,10 +3,12 @@ import { Link } from 'react-router-dom';
 import { formatRoundedCurrency } from '../utils/displayNumber';
 
 // UN vojske (REQ-SW-208): kartice vojski sa poenima i brzim ulazom u detalj; forma nove vojske na zahtev.
-function UnArmiesPanel({ simulationId, unArmies, treasuryBudget, isBusy, onCreateArmy }) {
+function UnArmiesPanel({ simulationId, unArmies, treasuryBudget, isBusy, onCreateArmy, peacekeeping = null }) {
   const [armyName, setArmyName] = useState('');
   const [isCreateFormOpen, setIsCreateFormOpen] = useState(false);
   const totalPoints = unArmies.reduce((total, army) => total + Number(army.points ?? 0), 0);
+  const contingents = peacekeeping?.contingents ?? [];
+  const auth = peacekeeping?.authorization ?? null;
 
   const handleSubmit = async () => {
     const isSuccess = await onCreateArmy({ name: armyName });
@@ -64,6 +66,30 @@ function UnArmiesPanel({ simulationId, unArmies, treasuryBudget, isBusy, onCreat
           <p className="muted-text">Kreiraj vojsku, pa joj kupi naoruzanje iz trezora na stranici vojske.</p>
         </div>
       )}
+
+      {auth || contingents.length ? (
+        <div className="un-peacekeeping-block">
+          <h4>Mirovna misija</h4>
+          {auth ? (
+            <p className="muted-text">
+              Ovlascenje rezolucije #{auth.resolutionNumber}: clanice salju bataljon na {auth.durationTurns} poteza.
+              UN snage se kreću po cijeloj mapi; borba samo uz mandat.
+            </p>
+          ) : null}
+          {contingents.length ? (
+            <ul className="un-peacekeeping-list">
+              {contingents.map((row) => (
+                <li key={row.id}>
+                  {row.contributorStateName}: {row.groupName ?? `grupa ${row.groupId}`} → {row.unArmyName}
+                  {' '}(povratak potez {row.returnTurn})
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="muted-text">Nema aktivnih kontingenata. Clanice salju bataljon sa stranice drzave.</p>
+          )}
+        </div>
+      ) : null}
     </section>
   );
 }

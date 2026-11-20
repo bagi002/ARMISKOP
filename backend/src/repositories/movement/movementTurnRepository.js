@@ -5,12 +5,14 @@ import { runMovementTurn } from '../../models/movementTurnModel.js';
 import { moveTerritoryKm2 } from '../simulationAlliedTerritoryRepository.js';
 import { syncSimulationCities } from '../simulationCitySeedRepository.js';
 import { saveMapOwnership } from '../simulationMapRepository.js';
-import { syncAirBaseOwners } from '../airBases/airBaseRepository.js';
+import { listAirBases, syncAirBaseOwners } from '../airBases/airBaseRepository.js';
 import { loadBattleRules } from '../contactBattles/battleRulesRepository.js';
 import { loadContactBattleContext } from '../contactBattles/contactBattleContextRepository.js';
 import { createContactBattle, joinContactBattle } from '../contactBattles/contactBattleCreateRepository.js';
 import { findSimulationTurnNumber } from '../simulationArmyReserveRepository.js';
 import { createCaptureResolver, loadMovementRelations } from './movementRelationsRepository.js';
+import { applyCityFallFormationEscapes } from './cityFallFormationEscapeRepository.js';
+import { applyCityFallAirEscapes } from './cityFallAirEscapeRepository.js';
 import {
   ensureUnitPositions, isPositionedUnit, listMovementCities, listMovementGroupRows, loadMovementMap, parseOrder
 } from './unitPositionRepository.js';
@@ -68,7 +70,9 @@ async function buildUnits(simulationId) {
   return rows.filter((row) => isPositionedUnit(row, zones) && row.map_cell !== null).map((row) => {
     const zone = resolveGroupZone(zones, row.id);
     const isActive = zone.zone === ARMY_ZONE.ACTIVE;
-    const ground = isActive && !isBaseBound(row.unit_type);
+    const air = isActive && isBaseBound(row.unit_type);
+    const ground = isActive && !air;
+    const hasArms = armed.has(Number(row.id));
     const order = parseOrder(row.map_order);
     // Rezervni sastav stoji, osim pokreta ka gradu pri ulasku u sastav (REQ-SW-494) i premjestanja
     // u svoj grad, koje ide duplo sporije (REQ-SW-501).
@@ -82,8 +86,11 @@ async function buildUnits(simulationId) {
       order: keepsOrder ? order : null,
       speedFactor: resolveReserveSpeedFactor(zone),
       engaged: engaged.has(Number(row.id)),
+      isAir: air,
       canCapture: ground && Number(row.personnel) > 0,
-      canFight: ground && armed.has(Number(row.id))
+      canFight: ground && hasArms,
+      // Avijacija i helikopteri ulaze u bitku automatski u dometu baze (REQ-SW-538).
+      canJoinBattle: (ground || air) && hasArms
     };
   });
 }
@@ -129,7 +136,8 @@ async function applyMovementTurn(simulationId, simulationClock = null) {
     grid: context.grid,
     holderByCell: context.holderByCell,
     relations: movement.relations,
-    captureStateOf: createCaptureResolver(movement, context.holderByCell),
+    captureStateOf: createCaptureResolver(movement),
+    confederationOf: movement.confederationOf,
     rules,
     ...battleContext,
     ...buildCityContext(cities, context.holderByCell)
@@ -140,12 +148,40 @@ async function applyMovementTurn(simulationId, simulationClock = null) {
       [unit.cell, unit.progress, unit.order ? JSON.stringify(unit.order) : null, unit.id]);
   }
   await persistTerritory(context.map, context.holderByCell, result.changes);
+  const cityCells = new Set(cities.map((city) => Number(city.map_cell)));
+  const airBases = await listAirBases(simulationId);
+  const airBaseCells = new Set(airBases.map((base) => Number(base.cell)));
+  const fallenCities = result.changes.filter((change) => change.city || cityCells.has(Number(change.cell)));
+  const fallenAirCells = result.changes.filter((change) => {
+    const cell = Number(change.cell);
+    return cityCells.has(cell) || airBaseCells.has(cell) || Boolean(change.city);
+  });
+  let evacuated = 0;
+  if (fallenCities.length) {
+    const escape = await applyCityFallFormationEscapes(simulationId, {
+      fallenCities,
+      grid: context.grid,
+      holderByCell: context.holderByCell,
+      relations: movement.relations
+    });
+    evacuated = escape.evacuated;
+  }
+  // Aktivna avijacija/helikopteri ne smiju ostati u okupiranom gradu ili izgubljenoj bazi (REQ-SW-567).
+  if (fallenAirCells.length) {
+    const airEscape = await applyCityFallAirEscapes(simulationId, {
+      fallenCells: fallenAirCells,
+      grid: context.grid,
+      holderByCell: context.holderByCell,
+      relations: movement.relations
+    });
+    evacuated += airEscape.evacuated;
+  }
   if (result.changes.length) {
     await syncSimulationCities(simulationId);
     await syncAirBaseOwners(simulationId, context.holderByCell);
   }
   const battles = await persistBattles(simulationId, simulation, result, { mapContext: context, cities, membersOf: movement.membersOf });
-  return { captured: result.changes.length, ...battles };
+  return { captured: result.changes.length, evacuated, ...battles };
 }
 
 export { applyMovementTurn };

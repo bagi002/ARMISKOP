@@ -30,19 +30,23 @@ const FOREIGN_OPTION_SPECS = Object.freeze([
   {
     key: 'foreign.un',
     label: 'UN politika',
-    summary: 'Clanstvo i izlazak iz UN, glasanje o clanstvu i rezolucijama, predlog sankcija protivniku, mandata UN vojske protiv agresora i ukidanja rezolucija protiv nas, dobrovoljne uplate.',
+    summary: 'Clanstvo i izlazak iz UN, glasanje o clanstvu i rezolucijama, predlog sankcija, mandata UN vojske, mirovne misije (bataljon pod UN) i ukidanja rezolucija protiv nas, dobrovoljne uplate.',
     paramSpecs: [
       flagSpec('joinUn', 'Trazi clanstvo', true),
       flagSpec('leaveUn', 'Izlazi iz UN pod mjerama UN', false),
       numberSpec('leaveUnMeasures', 'Izlazi kada na nas vazi bar', 1, 10, 1, 2, 'mjera UN'),
-      flagSpec('proposeWarMandate', 'Trazi mandat UN vojske protiv agresora', false),
-      flagSpec('proposeRepeal', 'Predlaze ukidanje rezolucija protiv nas', false),
+      flagSpec('proposeWarMandate', 'Trazi mandat UN vojske (nasa strana)', true),
+      flagSpec('proposePeacekeeping', 'Predlaze mirovnu misiju (slanje bataljona u UN)', true),
+      numberSpec('peacekeepingDurationTurns', 'Trajanje mirovne misije', 1, 60, 1, 12, 'poteza'),
+      flagSpec('proposeRepeal', 'Predlaze ukidanje rezolucija protiv nas', true),
+      flagSpec('autoProposeInConflict', 'U ratu predlaze i kad su pojedine zastavice iskljucene', true),
       numberSpec('membershipVoteRelation', 'Za clanstvo drzave sa odnosom bar', -100, 100, 5, 0),
       numberSpec('resolutionVoteRelation', 'Za rezoluciju predlagaca sa odnosom bar', -100, 100, 5, 20),
       numberSpec('resolutionAgainstRelation', 'Protiv rezolucije predlagaca sa odnosom do', -100, 100, 5, -20),
       numberSpec('acceptUnTaxPercent', 'Prihvata UN taksu za sve do', 0, 20, 0.5, 1, '%'),
       numberSpec('aidMaxWealthRatio', 'Protiv pomoci drzavi bogatijoj od prosjeka clanica x', 0.5, 5, 0.1, 1),
-      flagSpec('proposeSanctions', 'Predlaze sankcije protivniku u ratu', false),
+      flagSpec('proposeSanctions', 'Predlaze sankcije/embargo protivniku u ratu', true),
+      flagSpec('proposeEmbargo', 'Predlaze embargo na oruzje (ako nema sankcija)', true),
       numberSpec('contributionPercent', 'Dobrovoljna uplata', 0, 50, 1, 0, '% viska'),
       numberSpec('contributionKeepTurns', 'Visak iznad obaveza za', 0, 20, 1, 4, 'poteza')
     ]
@@ -70,7 +74,9 @@ const FOREIGN_OPTION_SPECS = Object.freeze([
       numberSpec('creditMaxPercent', 'Kredit najvise od spoljne kase', 1, 100, 5, 30, '%'),
       numberSpec('creditKeepTurns', 'Posle kredita ostaju obaveze za', 0, 20, 1, 4, 'poteza'),
       numberSpec('maxCreditInterestPercent', 'Prihvata kredit sa kamatom do', 0, 100, 1, 20, '%'),
-      numberSpec('confederationRelation', 'Prima u konfederaciju sa odnosom bar', -100, 100, 5, 50)
+      numberSpec('confederationRelation', 'Prima u konfederaciju sa odnosom bar', -100, 100, 5, 50),
+      numberSpec('independencePassageTurns', 'Mirna nezavisnost: prolaz', 4, 12, 1, 4, 'poteza'),
+      numberSpec('independenceSplitPercent', 'Mirna nezavisnost: raspad jedinica', 10, 50, 1, 30, '%')
     ]
   },
   {
@@ -87,12 +93,12 @@ const FOREIGN_OPTION_SPECS = Object.freeze([
   {
     key: 'foreign.confederation',
     label: 'Konfederacija',
-    summary: 'Trazi pristup konfederaciji sa dobrim odnosom, izlazi kada odnos padne i podesava procenat doprinosa clanice.',
+    summary: 'Trazi pristup konfederaciji sa dobrim odnosom, proglasava nezavisnost kada odnos padne i podesava procenat doprinosa clanice.',
     paramSpecs: [
       flagSpec('joinConfederation', 'Trazi pristup', true),
       numberSpec('joinRelation', 'Pristup kod odnosa bar', -100, 100, 5, 60),
       numberSpec('contributionPercent', 'Procenat doprinosa', 0, 100, 1, 10, '%'),
-      numberSpec('leaveRelation', 'Izlazi kada je odnos ispod', -100, 100, 5, -20)
+      numberSpec('leaveRelation', 'Nezavisnost kada je odnos ispod', -100, 100, 5, -20)
     ]
   }
 ]);

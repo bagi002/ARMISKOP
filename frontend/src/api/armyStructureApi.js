@@ -118,6 +118,14 @@ export async function deleteSimulationArmyGroup(simulationId, armyId, groupId) {
   return parseApiResponse(response, 'Doslo je do greske prilikom brisanja grupe.');
 }
 
+export async function disbandSimulationArmyUnit(simulationId, armyId, groupId) {
+  const response = await fetch(`${API_BASE_URL}/simulations/${simulationId}/armies/${armyId}/groups/${groupId}/disband`, {
+    method: 'POST'
+  });
+
+  return parseApiResponse(response, 'Doslo je do greske prilikom raspustanja jedinice.');
+}
+
 export async function transferSimulationArmyWeaponStack(simulationId, armyId, stackId, payload) {
   const holdingDistribution = Array.isArray(payload.holdingDistribution)
     ? payload.holdingDistribution.map((item) => ({

@@ -115,7 +115,10 @@ function SimulationStatesView({
 
           <div className="states-legend">
             <span className="state-badge confederation-affiliation">Konfederacija</span>
-            <p className="muted-text">Tag konfederacije i njenih clanica je iste boje za tu konfederaciju.</p>
+            <span className="state-badge ai-governed">AI</span>
+            <p className="muted-text">
+              Tag konfederacije i njenih clanica je iste boje. Oznaka AI = premijer i ministri imaju sve opcije ukljucene.
+            </p>
           </div>
 
           <SimulationStatesTable

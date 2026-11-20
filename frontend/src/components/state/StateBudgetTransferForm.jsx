@@ -54,10 +54,10 @@ function StateBudgetTransferForm({ simulationId, stateId, categories, onChanged 
         <PotSelect label="U budzet" value={to} categories={categories} onChange={setTo} />
         <label className="budget-transfer-amount">
           <span>Iznos (EUR)</span>
-          <input type="number" min="0" step="1000" value={amount} onChange={(event) => setAmount(event.target.value)} />
+          <input type="number" min="0" step="0.01" value={amount} onChange={(event) => setAmount(event.target.value)} />
           <div className="budget-transfer-quick">
             {QUICK_SHARES.map((share) => (
-              <button key={share} type="button" onClick={() => setAmount(String(Math.floor(available * share)))} disabled={available <= 0}>
+              <button key={share} type="button" onClick={() => setAmount(String(Math.round(available * share * 100) / 100))} disabled={available <= 0}>
                 {share === 1 ? 'Sve' : `${share * 100}%`}
               </button>
             ))}

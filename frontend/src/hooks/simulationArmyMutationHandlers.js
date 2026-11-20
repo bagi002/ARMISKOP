@@ -2,6 +2,7 @@ import {
   convertSimulationArmyGroupType,
   createSimulationArmyGroup,
   deleteSimulationArmyGroup,
+  disbandSimulationArmyUnit,
   setSimulationArmyGroupFormation,
   updateSimulationArmyGroup
 } from '../api/armyStructureApi';
@@ -81,6 +82,12 @@ function resolveArmyMutationHandlers(context) {
       successMessage: `Cvor "${resolveArmyGroupDisplayName(group)}" je obrisan.`
     });
 
+  const disbandUnit = async (group) =>
+    runArmyMutation(() => disbandSimulationArmyUnit(simulationId, armyId, group.id), {
+      ...INLINE_ACTION_OPTIONS,
+      successMessage: `Jedinica "${resolveArmyGroupDisplayName(group)}" je raspustena: ljudstvo demobilisano, naoruzanje u Rezervi.`
+    });
+
   const setGroupFormation = async (group, action) =>
     runArmyMutation(() => setSimulationArmyGroupFormation(simulationId, armyId, group.id, action), {
       ...INLINE_ACTION_OPTIONS,
@@ -113,6 +120,7 @@ function resolveArmyMutationHandlers(context) {
 
   return {
     deleteGroup,
+    disbandUnit,
     moveGroup,
     pullNodeFromLessElite,
     refillNode,

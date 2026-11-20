@@ -1,4 +1,4 @@
-const ECONOMY_VIEWS = Object.freeze([
+const ECONOMY_VIEWS_BASE = Object.freeze([
   { key: 'overview', label: 'Pregled' },
   { key: 'budgets', label: 'Budzeti' },
   { key: 'income', label: 'Prihodi' },
@@ -8,8 +8,19 @@ const ECONOMY_VIEWS = Object.freeze([
   { key: 'un', label: 'UN' }
 ]);
 
-function resolveEconomyView(value) {
-  return ECONOMY_VIEWS.some((view) => view.key === value) ? value : 'overview';
+const CONFEDERATION_CONTRIBUTIONS_VIEW = Object.freeze({ key: 'contributions', label: 'Doprinosi' });
+
+function resolveEconomyViews(isConfederation = false) {
+  if (!isConfederation) return ECONOMY_VIEWS_BASE;
+  const views = [...ECONOMY_VIEWS_BASE];
+  views.splice(1, 0, CONFEDERATION_CONTRIBUTIONS_VIEW);
+  return views;
+}
+
+const ECONOMY_VIEWS = ECONOMY_VIEWS_BASE;
+
+function resolveEconomyView(value, isConfederation = false) {
+  return resolveEconomyViews(isConfederation).some((view) => view.key === value) ? value : 'overview';
 }
 
 const COMPARISON_LABELS = Object.freeze({ same_period: 'Isti period lani', previous_year: 'Godina pre' });
@@ -99,6 +110,7 @@ export {
   isEstimatedItem,
   resolveComparisonLabel,
   resolveEconomyView,
+  resolveEconomyViews,
   resolveSettlement,
   resolveSignTone,
   resolveYearEmptyText,

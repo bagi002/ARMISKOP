@@ -1,4 +1,6 @@
 // Saglasnost na zahtjeve drugih drzava i konfederacija (REQ-SW-439, REQ-SW-441): ciste funkcije.
+import { decideIndependenceResponse } from '../confederation/index.js';
+
 function verdict(accept, reason) {
   return { accept, reason };
 }
@@ -39,7 +41,10 @@ function decideConfederationJoin({ relation }, params) {
 function planConfederation({ membership, candidates, pendingJoin }, params) {
   if (membership) {
     if (membership.relation < params.leaveRelation) {
-      return { action: 'leave', reason: `${membership.name}: odnos ${Math.round(membership.relation)} < ${params.leaveRelation}, izlazak iz konfederacije` };
+      return {
+        action: 'declare_independence',
+        reason: `${membership.name}: odnos ${Math.round(membership.relation)} < ${params.leaveRelation}, proglasenje nezavisnosti`
+      };
     }
     if (Math.round(membership.contributionPercent) !== Math.round(params.contributionPercent)) {
       return { action: 'contribution', reason: `${membership.name}: doprinos ${membership.contributionPercent}% -> ${params.contributionPercent}%` };
@@ -53,4 +58,11 @@ function planConfederation({ membership, candidates, pendingJoin }, params) {
   return { action: 'join', target: best, reason: `${best.name}: zahtjev za pristup (odnos ${Math.round(best.relation)}, doprinos ${params.contributionPercent}%)` };
 }
 
-export { decideAllianceCall, decideConfederationJoin, decideCreditOffer, decideCreditRequest, planConfederation };
+export {
+  decideAllianceCall,
+  decideConfederationJoin,
+  decideCreditOffer,
+  decideCreditRequest,
+  decideIndependenceResponse,
+  planConfederation
+};

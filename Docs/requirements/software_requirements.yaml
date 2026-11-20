@@ -1186,8 +1186,8 @@
     rasporedjuju po odnosu izgubljena/pocetna kolicina stacka, uz stabilni ID.
     Grupisanje u organizacione jedinice ne menja zbir gubitaka po modelu.
     Od battle-v4 izbor mete unutar domena zamenjuje REQ-SW-106 (srazmerna
-    izlozenost), a prethodno pravilo najnizeg kvaliteta vazi samo za
-    istorijske krugove.
+    izlozenost; od battle-v6 W = qty*HELTH bez Qmax/Q), a prethodno pravilo
+    najnizeg kvaliteta vazi samo za istorijske krugove.
     Jedan fizicki primerak moze se izgubiti samo jednom. Obe strane zadrzavaju
     puni vatreni ucinak iz pocetnog snapshot-a u tom krugu. Neiskorisceni poeni
     se prenose iskljucivo postojecim pravilom REQ-SW-088.
@@ -2002,7 +2002,7 @@
     evidentirana. Zahtev ne uvodi tacku 8 analize: prenos ostaje po REQ-SW-088.
     Verzija novih pravila je deo tokena odobrenja i balance snapshot-a; vec
     odigrani krugovi, bitke i korisnicka baza ne rekalkulisu se retroaktivno.
-    Krugovi battle-v2, battle-v3, battle-v4 i battle-v5 prikazuju se kao rebalansirani obracun
+    Krugovi battle-v2..battle-v6 prikazuju se kao rebalansirani obracun
     (v2 uz oznaku starog tempa); predlog izracunat po drugoj verziji ne moze
     biti odobren.
 
@@ -2145,16 +2145,17 @@
   refines: REQ-029
   description: >
     Od battle-v4 unutar domena (AIR/GROUND) meta se ne bira strogo od najnizeg
-    kvaliteta. Svaki legalni stack ima tezinu izlozenosti
-    W = pocetna kolicina * HELTH * (Qmax / Q), gde je Q poeni jedinice po
-    REQ-SW-021 a Qmax najveci Q legalnih meta domena. Sledeci unisteni primerak
-    je iz dozvoljenog stacka (dovoljno poena fonda i dovoljno preostale
-    granice gubitaka) sa najmanjim odnosom (vec izgubljeni HELTH stacka +
-    pola HELTH-a primerka) / W; nerešeno odlucuje nizi kvalitet pa stabilni
-    ID. Tako svaki stack gubi priblizno srazmerno svom udelu HELTH-a, a slabije
-    naoruzanje je izlozenije. Izbor domena, granica gubitaka, izuzetak jednog
-    cilja i prenos ostaju po REQ-SW-097 i REQ-SW-088. Raspodela je
-    deterministicka za isti ulaz.
+    kvaliteta. Od battle-v6 tezinu izlozenosti cini
+    W = pocetna kolicina * HELTH (bez faktora Qmax/Q iz v4/v5), tako da
+    gubitak HELTH-a prati udeo HELTH-a stacka u domenu: teško naoruzanje
+    strada srazmerno svom udelu, a puske vise nisu stit koji mora nestati
+    prije tenkova i artiljerije. Sledeci unisteni primerak je iz dozvoljenog
+    stacka (dovoljno poena fonda i dovoljno preostale granice gubitaka) sa
+    najmanjim odnosom (vec izgubljeni HELTH stacka + pola HELTH-a primerka)
+    / W; nerešeno odlucuje nizi kvalitet pa stabilni ID. Izbor domena,
+    granica gubitaka, izuzetak jednog cilja i prenos ostaju po REQ-SW-097 i
+    REQ-SW-088. Raspodela je deterministicka za isti ulaz. Stari krugovi
+    battle-v4/v5 cuvaju istorijski snapshot sa starom formulom Qmax/Q.
 
 - id: REQ-SW-107
   name: Ograniceni faktor srece borbenog kruga
@@ -6701,12 +6702,13 @@
     ljude ni ogranicenje; premjestanje jedinice sa ljudima u zonu Rezerve se
     odbija. Holding nema svoje ljude: prikazuje zbir ljudi podjedinica i
     izvedeni tip (tip koji ima vise od 50% ljudi, inace "mjesovita").
-    Pretvaranje jedinice u holding trazi tip i broj ljudi za svaku novu
-    jedinicu, a zbir mora biti jednak broju ljudi izvorne jedinice (ljudi se ne
-    regrutuju ni demobilisu). Pretvaranje holdinga u jedinicu sabira ljude
-    podjedinica (tip bira korisnik, podrazumijevano izvedeni tip), a visak
-    naoruzanja ide u Rezervu. Prebacivanje grupe drugoj vojsci nosi i ljude.
-    Brisanje jedinice ili vojske prvo demobilise njene ljude.
+    Jedinica ne smije imati podgrupe (REQ-SW-541). Pretvaranje jedinice u
+    holding trazi tip i broj ljudi za svaku novu jedinicu, a zbir mora biti
+    jednak broju ljudi izvorne jedinice (ljudi se ne regrutuju ni demobilisu).
+    Pretvaranje holdinga u jedinicu sabira ljude podjedinica (tip bira korisnik,
+    podrazumijevano izvedeni tip), a visak naoruzanja ide u Rezervu.
+    Prebacivanje grupe drugoj vojsci nosi i ljude. Brisanje jedinice ili vojske
+    prvo demobilise njene ljude.
 
 - id: REQ-SW-318
   name: Formacijska tablica i ogranicenje naoruzanja
@@ -7046,7 +7048,8 @@
     (groupUnitsForDisplay): na nivou gdje formacija nije prikazana
     pojedinacno njene podjedinice se crtaju kao jedan znak formacije u
     tezistu sa brojem podjedinica, a podjedinica dalje od 30 km od tezista
-    se crta posebno.
+    se crta posebno. Kozmeticki detalji se mogu iskljuciti dugmetom
+    (REQ-SW-537) nezavisno od zuma.
     Jedinica bez nadredjene formacije dovoljnog nivoa crta se kao najvisa
     formacija iznad nje (npr. brigada bez divizije na nivou Kontinent).
 - id: REQ-SW-341
@@ -7229,13 +7232,19 @@
     poljima NATO oznake, ljudima, vojnicima, popunjenoscu, celijom,
     naredjenjem sa putanjom, brzinom i angazovanjem. Mapa crta oznake u boji
     drzave (vise jedinica u celiji se rasporedi oko centra) i grupise ih po
-    nivou zuma. Klik na oznaku bira jedinicu ili formaciju, Shift +
-    prevlacenje bira okvirom, desni klik daje "Kreni ovdje", "Napadni" na
-    tudjoj jedinici ili gradu i "Pridruzi se bici". Panel izabrane jedinice
-    pokazuje oznaku, naziv, tip, vojnike i ljude, popunjenost, naredjenje sa
-    brojem poteza do cilja i dugmad naredjenja; dugme zapocinje izbor cilja
-    klikom na mapi. Putanja izabranih jedinica se crta sa oznakom poteza
-    dolaska. Tudje jedinice se vide, ali naredjenja daje samo vlasnik.
+    nivou zuma.     Klik na oznaku bira jedinicu ili formaciju (pogodak prati istu podlogu
+    oznake kao crtanje, ne mali fiksni okvir), Shift + prevlacenje bira
+    okvirom, desni klik daje "Kreni ovdje", "Napadni" na tudjoj jedinici ili
+    gradu i "Pridruzi se bici". Za izabranu samo avijaciju/helikoptere nema
+    "Kreni ovdje"; desni klik na svoj grad ili vazduhoplovnu bazu daje
+    "Rebaziraj ovdje" (REQ-SW-540), a grad ima prednost nad oznakom. Dok
+    traje izbor cilja Garnizon ili Premjesti u bazu, klik na oznaku jedinice
+    u gradu racuna se kao klik na taj grad (grad ima prednost nad oznakom).
+    Panel izabrane jedinice pokazuje oznaku, naziv, tip, vojnike i ljude,
+    popunjenost, naredjenje sa brojem poteza do cilja i dugmad naredjenja;
+    dugme zapocinje izbor cilja klikom na mapi. Putanja izabranih jedinica
+    se crta sa oznakom poteza dolaska. Tudje jedinice se vide, ali naredjenja
+    daje samo vlasnik.
 
 - id: REQ-SW-352
   name: Lokacija jedinica na stranici vojske
@@ -7258,12 +7267,14 @@
     kopnene jedinice sa naoruzanjem dvije drzave u aktivnom ratu bez
     primirja, na rastojanju do contactKm (30 km, oko 3 celije), pokrecu
     bitku. Parovi se obradjuju od najblizeg; centar bitke je celija izmedju
-    para (map_center_cell), a ucesnici su sve jedinice strana tog rata u
-    radijusu bitke (battleRadiusKm, 30 km) koje nisu vec angazovane ni u
-    povlacenju; staju i cekaju obracun. Branilac je strana koja drzi celiju
-    centra, napadac druga. Jedinica koja kasnije udje u radijus aktivne
-    bitke, a pripada nekoj njenoj strani (i jedinica sa naredjenjem
-    "Pridruzi se bici"), pridruzuje joj se. Strane rata ukljucuju clanice
+    para (map_center_cell), a ucesnici su sve naoruzane jedinice strana tog
+    rata u radijusu bitke koje nisu vec angazovane ni u povlacenju ni u
+    rezervnom sastavu: kopnene u battleRadiusKm (30 km), avijacija i
+    helikopteri kada je centar u airBaseRadiusKm njihove baze (REQ-SW-538);
+    staju i cekaju obracun. Branilac je strana koja drzi celiju centra,
+    napadac druga. Jedinica koja kasnije udje u taj radijus automatski se
+    pridruzuje (naredjenje "Pridruzi se bici" / "Ukljuci u bitku" ostaje
+    za rucni ulazak u istom potezu). Strane rata ukljucuju clanice
     konfederacija. Bitka se upisuje sa origin = 'contact', bez km2 fronta i
     zaledja, a ime je "Bitka kod <najblizi grad>" uz rimski broj kada se
     ime ponavlja ("Bitka kod Lipice II"). Ime se mijenja preko
@@ -7303,7 +7314,8 @@
     radijusu nema jedinica drzava u ratu sa osvajacem. Jedinice u povlacenju
     ne zauzimaju i ne brane. Konfederacija zauzima za svoju clanicu, UN ne
     zauzima. Okupacija i uskladjivanje gradova idu postojecim pravilima
-    (REQ-SW-130).
+    (REQ-SW-130). Jedinice u rezervnom sastavu na palom gradu se
+    evakuisu po REQ-SW-536.
 
 - id: REQ-SW-356
   name: Prinudno povlacenje i proboj iz okruzenja
@@ -7337,9 +7349,9 @@
     air_base_construction), a odrzavanje je 3.000 EUR po potezu po bazi
     (air_base_upkeep). Baza na okupiranoj celiji prelazi drzavi koja drzi
     celiju. Grad i baza imaju isti domet airBaseRadiusKm (150 km, oko 14
-    celija). Avijacija i helikopteri ne ulaze sami u bitke: naredjenje
-    "Pridruzi se bici" (u panelu avijacije "Ukljuci u bitku") ih odmah
-    ukljucuje ako je centar bitke u dometu njihove baze, inace 400.
+    celija). Avijacija i helikopteri ulaze u bitku automatski kada je
+    centar bitke u dometu njihove baze (REQ-SW-538); naredjenje "Ukljuci u
+    bitku" i dalje odmah ukljucuje u istom potezu (inace 400 van dometa).
     "Premjesti u bazu" prima grad ili vazduhoplovnu bazu svoje drzave
     (targetCityId ili targetBaseId). Mapa crta baze (romb u boji drzave),
     domet baza na nivou Detalj i uvijek domet baze izabrane avijacije, a
@@ -7755,6 +7767,8 @@
     GM (u multiplayeru vlasnik drzave) prebacuje novac izmedju
     nerasporedjenog dijela i budzeta vojske ili izmedju dvije vojske iste
     drzave. Izvor mora imati pozitivno stanje koje pokriva iznos.
+    Iznos smije biti bilo koji pozitivan iznos do stanja izvora (korak 0.01 EUR);
+    UI ne smije forsirati korak od 1000 EUR. Dugme "Sve" upisuje tacno stanje izvora.
 
 - id: REQ-SW-387
   name: API budzeta vojski
@@ -7880,9 +7894,10 @@
     vazduhoplovne baze kada je ispod praga avijacije. Kada je snaga strane
     blizu praga poraza (prag + 0.1 referentne snage) i pojacanje ne stize,
     slobodne jedinice vojske u bici dobijaju dobrovoljno povlacenje na svoju
-    celiju udaljenu bar dubinu povlacenja od bitke. Slobodna avijacija se
-    premjesta u svoj grad ili bazu najblizu glavnom sektoru kada je van
-    dometa.
+    celiju udaljenu bar dubinu povlacenja od bitke.     Slobodna avijacija van dometa sektora premjesta se (rebase) u svoj grad
+    ili vazduhoplovnu bazu najblizu sektoru koji ima najmanje vazduhoplovnog
+    pokrica (prijetnja kao sekundarni kljuc); ne gomila se sva na jedan
+    glavni sektor ako ima vise frontova (REQ-SW-535).
 
 - id: REQ-SW-395
   name: Popuna, regrutacija i povlacenje naoruzanja
@@ -7892,11 +7907,13 @@
     general.retire povlaci stekove cije je stanje ispod praga (jedinice van
     bitke). general.refill popunjava iz Rezerve aktivne jedinice cija je
     popunjenost formacijske tablice ispod praga. general.recruit dopunjava
-    ljude jedinice do min(podrazumijevana velicina tipa, puske u jedinici),
-    otpusta nenaoruzane preko 10% samo kada puske ne mogu stici (kupovina
-    iskljucena, Rezerva i neisporuceni ugovori bez pusaka), ogranicava nove plate udjelom
-    raspolozivog budzeta vojske i od pusaka u Rezervi (najmanje zadati
-    broj) pravi novu pjesadijsku jedinicu koju odmah popunjava.
+    ljude jedinice do formacijske velicine kada stizu puske (Rezerva/ugovor/
+    kupovina), inace do min(formacija, puske u jedinici); posle staff-a
+    odmah refill (REQ-SW-561); otpusta nenaoruzane preko 10% samo kada
+    puske ne mogu stici (kupovina iskljucena, Rezerva i neisporuceni ugovori
+    bez pusaka), ogranicava nove plate udjelom raspolozivog budzeta vojske
+    i od pusaka u Rezervi (najmanje zadati broj) pravi novu pjesadijsku
+    jedinicu koju odmah popunjava.
 
 - id: REQ-SW-396
   name: Reorganizacija
@@ -8188,24 +8205,21 @@
   refines: REQ-048
   description: >
     premier.tuneMinisters radi samo kod ministara kojima je GM dozvolio
-    ("Premijer smije mijenjati"). Uz parametar "ukljucuje opcije" ukljucuje
-    sve iskljucene opcije tih ministara koje ne traze potvrdu. Uz parametar
-    "podesava po profilu" postavlja stil ulaganja ministara industrije,
-    infrastrukture i prosvete i parametre ministra odbrane (baze i u miru,
-    najvise vojski) prema tabeli profila. Svaka izmjena ide kroz upis
-    premijera i vidi se u istoriji mandata.
+    ("Premijer smije mijenjati") i samo nad vec ukljucenim opcijama: ne pali
+    nove AI opcije ministara (REQ-SW-566). Uz "podesava po profilu" postavlja
+    stil ulaganja ministara industrije, infrastrukture i prosvete i parametre
+    ministra odbrane (baze i u miru, najvise vojski) prema tabeli profila.
+    Svaka izmjena ide kroz upis premijera i vidi se u istoriji mandata.
 
 - id: REQ-SW-417
   name: Ekran budzeta vlade i profila
   status: In Review
   refines: REQ-048
   description: >
-    Kartica Ekonomija, Budzeti ima blok "Budzet vlade": izbor profila
-    (trenutni i GM profil), poslednji ciklus (potez, okidac, primijenjen ili
-    samo predlog), tabelu predloga (obavezno, zeljeno, tezina, stari i novi
-    procenat, obrazlozenje), zakljucavanje i dugmad "Pregazi do sledeceg
-    ciklusa" i "Ukini pregazenje". Dugmad i izbor profila ima samo onaj ko
-    smije mijenjati procente.
+    Blok "Budzet vlade" (profil, ciklus, predlozi, pregazenje) uklonjen je sa
+    stranice Ekonomija → Budzeti; ta stranica ostaje za kase, procente i prenos.
+    Profil i godisnji budzet i dalje se vode kroz mandat premijera (Vlada /
+    API), ne kao posebna kartica na Budzetima.
 
 - id: REQ-SW-418
   name: Ratna napetost
@@ -8510,10 +8524,11 @@
     konfederaciji sa najboljim odnosom bar praga; zahtjev je odluka koju
     potvrdjuje konfederacija (njen foreign.consent, inace GM ili vlasnik),
     a potvrda je upisuje kao clanicu sa zadatim procentom doprinosa.
-    Clanica izlazi kada odnos sa konfederacijom padne ispod praga (ne dok
-    je teritorijalni nosilac aktivne bitke) i podesava svoj procenat
-    doprinosa prema parametru. Sve su to dijelovi opcije
-    foreign.confederation.
+    Clanica ne izlazi tihim brisanjem clanstva: kada odnos sa konfederacijom
+    padne ispod praga (ne dok je teritorijalni nosilac aktivne bitke)
+    pokrece proglasenje nezavisnosti (REQ-SW-523) umjesto prostog izlaska.
+    Podesava svoj procenat doprinosa prema parametru. Sve su to dijelovi
+    opcije foreign.confederation.
 
 - id: REQ-SW-442
   name: Pregled i odluke ministra spoljnih poslova
@@ -8727,12 +8742,10 @@
   status: In Review
   refines: REQ-048
   description: >
-    U svakoj vladi drzave premijer (predsjednica vlade) ima ime Niki;
-    drzava bez premijera dobija ime Niki za ministra sa najranijim
-    imenovanjem. Prezime ostaje. Pravilo se primjenjuje posle svakog
-    imenovanja (GM, premijer, ministar unutrasnjih poslova), posle
-    razrjesenja i uklanjanja ministara koji vise ne rade u drzavi, i
-    jednom pri pokretanju baze za postojece vlade.
+    UKLONJENO (REQ-SW-557): forsiranje imena "Niki" za premijera / lidera
+    vlade se vise ne primjenjuje. Inzenjeri i ministri zadrzavaju ime iz
+    baze imena (pickEngineerName). Pri pokretanju sheme postojeci inzenjeri
+    sa first_name "Niki" dobijaju novo ime iz baze.
 
 - id: REQ-SW-458
   name: Podjela jedinice zadrzava poziciju i tablicu
@@ -8897,14 +8910,9 @@
   refines: REQ-046
   description: >
     Kada vojska nema neprijatelja u aktivnom ratu i ciljevi ne daju nijedan sektor, opcija
-    general.moveFight rasporedjuje slobodne kopnene jedinice uz granice. Za svakog stranog susjeda
-    (bez svojih drzava, konfederacije i saveznika) bira se glavni sektor granice: onaj sa najvise
-    strane snage u 250 km, a pri jednakoj snazi najduzi dio granice. Tezina granice je 50 plus
-    strana snaga u 250 km. Svaka granica prvo dobija najblizu slobodnu jedinicu, a ostale idu
-    granici kojoj najvise fali do udjela po tezini. Rezerva (udio iz cilja odbrane) ostaje u baznom
-    gradu, jedinice vec na granici (do 15 km) se ne pomjeraju, a isto naredjenje se ne ponavlja.
-    Izvjestaj navodi granice (susjed i najblizi svoj grad) i broj rasporedjenih jedinica. Parametar
-    "U miru rasporedi jedinice uz granice" (podrazumijevano ukljuceno) iskljucuje ovo ponasanje.
+    general.moveFight rasporedjuje slobodne kopnene jedinice po svojim gradovima (REQ-SW-530).
+    Parametar "U miru rasporedi jedinice po gradovima" (podrazumijevano ukljuceno) iskljucuje
+    ovo ponasanje. U ratu vazi sektorski raspored fronta, ne mirnodopski.
 
 - id: REQ-SW-470
   name: Vidovi vojske (KoV, RV i PVO, RM)
@@ -9002,14 +9010,15 @@
   status: In Review
   refines: REQ-044
   description: >
-    Faze premijera, ministra odbrane i ostalih ministara dijele kes jedne
-    faze: mapa, susjedstvo drzava, gradovi, imena drzava, pravila bitke,
-    jedinice na mapi, nacionalnosti gradova i vojni poeni citaju se jednom po
-    fazi umjesto za svaku opciju svake drzave. Ratovi, sporazumi, odnosi,
-    kase, vojske i odluke se i dalje citaju svjeze. Radnja koja mijenja mapu
-    u fazi (pokrenut ustanak, prihvacena ponuda sporazuma ili ultimatuma)
-    brise kes. Odgovori na ponude mira i saglasnosti rade van kesa, a van
-    faza (pregledi) kes ne postoji.
+    Faze premijera, ministra odbrane, ostalih ministara i generala dijele
+    kes jedne faze: mapa, susjedstvo drzava, gradovi, imena drzava, pravila
+    bitke, jedinice na mapi, nacionalnosti gradova, vojni poeni, snage/
+    kategorije stekova i market ponude citaju se jednom po fazi umjesto za
+    svaku opciju svake drzave/vojske. Ratovi, sporazumi, odnosi, kase,
+    vojske i odluke se i dalje citaju svjeze. Radnja koja mijenja mapu ili
+    (kod generala) naoruzanje/naredjenja u fazi brise kes. Odgovori na
+    ponude mira i saglasnosti rade van kesa, a van faza (pregledi) kes ne
+    postoji.
 
 - id: REQ-SW-477
   name: Manjak naoruzanja ispod holdinga
@@ -9302,16 +9311,14 @@
   status: In Review
   refines: REQ-013
   description: >
-    (1) Mirnodopski raspored generala (REQ-SW-397) je stabilan iz poteza u potez: glavni granicni sektor
-    prema susjedu bira se po najduzem dijelu granice (ne po trenutnom polozaju stranih jedinica), tezina
-    sektora je osnovna tezina plus ukupna snaga susjeda, a blok cije je naredjenje ili polozaj unutar 40 km
-    od centra nekog sektora ostaje dodijeljen tom sektoru. Svaki sektor dobija bar jedan blok (najblizi
-    slobodan ili preuzet od sektora sa vise blokova), ostatak se dijeli po tezini. Blokovi koji su vec
-    stigli ne dobijaju novo naredjenje. (2) Kupovina generala za svaku kategoriju pokusava najbolju
-    ponudu pa do 3 alternativna proizvoda iste kategorije; preskocena kupovina navodi odbijanja svih
-    pokusanih proizvoda. (3) Popust pregovaraca nabavke u vladi kupca (REQ-SW-308) snosi firma: kupac
-    placa snizenu cijenu, a firma ocjenjuje minimalnu marzu po cijeni prije popusta, pa bonus vise ne
-    dovodi do odbijanja ponude zbog cijene.
+    (1) Mirnodopski raspored generala (REQ-SW-530) je stabilan iz poteza u potez: tezine gradova ne
+    zavise od trenutnog polozaja stranih jedinica (snaga susjeda je ukupna), a jedinica sa naredjenjem
+    generala ka gradu ostaje dodijeljena tom gradu (do 40 km). Prazni gradovi se prvo pokrivaju, ostatak
+    ide po broju jedinica pa tezini. Jedinice stigle ne dobijaju novo naredjenje. (2) Kupovina generala
+    za svaku kategoriju pokusava najbolju ponudu pa do 3 alternativna proizvoda iste kategorije;
+    preskocena kupovina navodi odbijanja svih pokusanih proizvoda. (3) Popust pregovaraca nabavke u
+    vladi kupca (REQ-SW-308) snosi firma: kupac placa snizenu cijenu, a firma ocjenjuje minimalnu marzu
+    po cijeni prije popusta, pa bonus vise ne dovodi do odbijanja ponude zbog cijene.
 
 - id: REQ-SW-498
   name: Razvoj cijele vojske generala po sastavu (RV, PVO i ostali rodovi)
@@ -9373,11 +9380,11 @@
     avijacija "Premjesti u bazu"; ostala naredjenja i otkazivanje se odbijaju. Naredjenje se oznacava
     kao reserveMove i ide samo preko svoje i saveznicke teritorije. Jedinica rezervnog sastava se krece
     duplo sporije (brzina x 0,5, i pri pokretu ka gradu iz REQ-SW-494) i ne zauzima teritoriju niti
-    ulazi u bitke. Dok je na putu (pokretno naredjenje, a celija nije cilj) ne prikazuje se na mapi ni
-    jednom korisniku; vidi se kada stigne u grad ili kada se zatrazi njena aktivacija (faza leaving).
-    Na mapi panel jedinice u rezervnom sastavu nudi samo dugme "Premjesti u grad". Pokret ka gradu iz
-    REQ-SW-494 se moze preusmjeriti u drugi svoj grad. Formacija sa jedinicama u oba sastava i dalje
-    postupa po REQ-SW-495.
+    ulazi u bitke. Dok je na putu (pokretno naredjenje, a stvarna celija nije cilj) na mapi se
+    prikazuje u celiji/gradu polaska (originCell u naredjenju), ne nestaje; vidi se na cilju kada
+    stigne, a pri aktivaciji (faza leaving) na stvarnoj celiji. Na mapi panel jedinice u rezervnom
+    sastavu nudi samo dugme "Premjesti u grad". Pokret ka gradu iz REQ-SW-494 se moze preusmjeriti
+    u drugi svoj grad. Formacija sa jedinicama u oba sastava i dalje postupa po REQ-SW-495.
 
 - id: REQ-SW-502
   name: Raspored preko celog prostora i upravljanje cvorom desnim klikom
@@ -9449,8 +9456,10 @@
     najvise diplomaca po evru do nivoa 30, pa univerziteti u gradovima od 10000 stanovnika bez univerziteta.
     Infrastruktura: poeni po najvise rodjenih po evru do nivoa 200. Ogranicenje ulaganja po fabrici i po
     univerzitetu u potezu uvijek dozvoljava jedan pun nivo, i kada je nivo skuplji od ogranicenja, da kasa
-    ne ostane zarobljena. Mandat ima polje investSurplus (podrazumijevano ukljuceno). Zelja ministarstva u
-    predlogu budzeta (REQ-SW-413) racuna se bez faze viska.
+    ne ostane zarobljena. U fazi viska se privremeno skidaju i limiti maxPerCity / maxPerFactory /
+    maxPerUniversity, da kasa ne raste bez kraja kada su obicni ciljevi vec ispunjeni (npr. svi gradovi
+    iznad raise_low, a maxPerCity x broj gradova manji od priliva). Mandat ima polje investSurplus
+    (podrazumijevano ukljuceno). Zelja ministarstva u predlogu budzeta (REQ-SW-413) racuna se bez faze viska.
 
 - id: REQ-SW-507
   name: Premijer umanjuje zelju kase koju vec pokriva visak
@@ -9636,9 +9645,10 @@
     Obracun sledeceg poteza (upis poteza i sve AI faze posle njega) izvrsava se najvise jednom istovremeno po
     simulaciji; drugi zahtev dok obracun traje dobija 409 turn_in_progress. Predlog obracuna bitaka vraca trenutni
     broj poteza (turnNumber), a frontend ga salje kao expectedTurnNumber; ako se trenutni potez razlikuje, server
-    odbija zahtev sa 409 turn_already_processed i ne obracunava novi potez. Frontend blokira ponovno pokretanje dok
-    je zahtev u toku i na ove greske osvezava simulaciju umesto da ponavlja zahtev. Polje je opciono, pa
-    multiplayer obracun (svi spremni) radi kao ranije, uz isto zakljucavanje.
+    odbija zahtev sa 409 turn_already_processed i ne obracunava novi potez. Upis datuma/poteza u bazi je uslovljen
+    trenutnim turn_number (CAS): drugi upis istog poteza ne mijenja red i baca turn_already_processed. Multiplayer
+    "svi spremni" salje expectedTurnNumber trenutnog poteza. Frontend drzi modulsku i ref zastitu po simulaciji,
+    ignorise drugi klik u nizu (dblclick detail>1) i na 409 samo osvezava simulaciju umesto da ponavlja zahtev.
 
 - id: REQ-SW-521
   name: Spremnost vojske prema susjedima - rezervni sastav
@@ -9663,10 +9673,676 @@
     Trziste rada drzave (gradovi koje ministri drzave pokrivaju, bez okupiranih) daje nezaposlenost i udio
     nepopunjenih radnih mjesta. Racionalizacija smanjuje radna mjesta za isti ucinak, pa dok ima nezaposlenih ne dize
     profit. Zato education.focus mnozi korist racionalizacije: 0 kada je nezaposlenost na pragu
-    rationalizationUnemploymentPercent (podrazumijevano 5%) ili iznad, linearno do 1 pri 0%, a do 2 kada fali radnika
-    (20% nepopunjenih mjesta daje punu dvostruku korist); prag 0 iskljucuje uticaj. Izvjestaj navodi stanje trzista
-    rada i mnozilac. Mandat ministra obrazovanja dobija cilj "Manjak radnika" (stilovi Uravnotezen i Razvoj): kada je
-    nezaposlenost drzave do praga (podrazumijevano 3%), dize univerzitete za vise diplomaca do nivoa 30 i gradi
-    univerzitete u gradovima od 10.000 stanovnika; inace navodi stanje trzista rada. Posto zelja kase obrazovanja
-    proizlazi iz plana ministra, premijer tada daje obrazovanju veci udio budzeta. Sacuvan mandat ministra kome
-    nedostaje cilj dodat kasnije dobija taj cilj ukljucen ako ga sadrzi stil mandata.
+    rationalizationUnemploymentPercent (podrazumijevano 5%) ili iznad, linearno do punog maksimuma 2 pri 0%
+    nezaposlenosti (najjaci signal; REQ-SW-553); nepopunjena radna mjesta drze maksimum (20% = puni boost);
+    prag 0 iskljucuje uticaj. Izvjestaj navodi stanje trzista rada i mnozilac. Mandat ministra obrazovanja
+    dobija cilj "Manjak radnika" (stilovi Uravnotezen i Razvoj): kada je nezaposlenost drzave do praga
+    (podrazumijevano 3%), dize univerzitete za vise diplomaca do nivoa 30 i gradi univerzitete u gradovima
+    od 10.000 stanovnika; inace navodi stanje trzista rada. Posto zelja kase obrazovanja proizlazi iz plana
+    ministra, premijer tada daje obrazovanju veci udio budzeta. Sacuvan mandat ministra kome nedostaje cilj
+    dodat kasnije dobija taj cilj ukljucen ako ga sadrzi stil mandata.
+
+- id: REQ-SW-523
+  name: Proglasenje nezavisnosti clanice konfederacije
+  status: In Review
+  refines: REQ-011
+  description: >
+    Clanica konfederacije moze proglasiti nezavisnost (GM / vlasnik na stranici
+    drzave, ili AI preko foreign.confederation kada odnos padne ispod praga).
+    Proglasenje odmah brise clanstvo (vise nije clanica) i otvara krizu
+    nezavisnosti koja ceka odgovor maticne konfederacije. Nema referenduma ni
+    posebnih uslova pored clanstva i zabrane dok je clanica teritorijalni
+    nosilac aktivne bitke. Postojeci tihi izlazak (brisanje reda clanice kao
+    jedina radnja) se zamjenjuje ovim tokom; mirovna odredba
+    confederation_withdrawal ostaje za zavrsetak rata.
+
+- id: REQ-SW-524
+  name: Odgovor konfederacije na nezavisnost (rat ili mirno)
+  status: In Review
+  refines: REQ-011
+  description: >
+    Konfederacija odgovara na krizu nezavisnosti na jedan od dva nacina.
+    Rat: objavljuje se rat konfederacija vs republika (gradjanski rat po
+    pravilima ucesnika konfederacije). Mirno rjesenje: konfederacija daje
+    republici N poteza prava prolaza (podrazumijevano 4, opseg 4-12) kako bi
+    federalne i preostale trupe sa teritorije republike mogle da se povuku,
+    uz klauzulu raspada jedinica (REQ-SW-526). Odgovor je odluka
+    independence_response na traci vlade konfederacije; AI sa foreign.consent
+    bira rat kada je odnos sa republikom ispod 0, inace mirno rjesenje samo
+    ako su u mandatu uneseni N i procenat raspada (bez podrazumijevanih
+    vrijednosti u formi odgovora). Dok kriza ceka odgovor, republika je vec
+    van konfederacije. Mirni odgovor trazi obavezan unos N (4-12) i procenta
+    raspada (10-50).
+
+- id: REQ-SW-525
+  name: Pravo prolaza za povlacenje posle mirne nezavisnosti
+  status: In Review
+  refines: REQ-043
+  description: >
+    Pri mirnom odgovoru na nezavisnost automatski se upisuje aktivni sporazum
+    prava prolaza na N poteza (obavezan unos, 4-12), jednosmjerno u korist
+    konfederacije (i njenih preostalih clanica) preko teritorije republike.
+    Po isteku N poteza primjenjuje se REQ-SW-530.
+
+- id: REQ-SW-526
+  name: Raspad federalnih jedinica na teritoriji nove republike
+  status: In Review
+  refines: REQ-011
+  description: >
+    Pri mirnom odgovoru na nezavisnost, za svaku vojnu jedinicu vojske
+    konfederacije (ili preostale clanice) koja se zatekne na celiji ciji je
+    holder republika, odvaja se uneseni postotak ljudstva i naoruzanja
+    (obavezan unos, 10-50) u novu jedinicu istog tipa. Nova jedinica se
+    prebacuje u izabranu vojsku republike (ako republika nema vojsku, kreira
+    se jedna podrazumijevana). Izvorna jedinica zadrzava ostatak. Ako bi
+    odvojeni dio pao ispod minimalnog ljudstva formacije, jedinica se ne
+    dijeli. Split se izvrsava odmah pri mirnom odgovoru, prije ili uz upis
+    prava prolaza.
+
+- id: REQ-SW-527
+  name: Privremena direktna kontrola osvojene teritorije od strane konfederacije
+  status: In Review
+  refines: REQ-032
+  description: >
+    Kada se u ratu konfederacije osvaja teritorija neprijatelja (zona kontrole,
+    pad grada, dzepovi ili bitka), holder tih celija postaje sama konfederacija,
+    a ne clanica (ni nosioc bitke, ni clanica sa najduzom granicom dzepa).
+    Zvanicni vlasnik ostaje nepriznat do mira (srafura / okupacija).
+    Konfederacija ne dobija prihod od nepriznate teritorije. Celije ciji je
+    holder konfederacija ne postaju zvanicno njene automatski na kraju rata
+    (finalize ne priznaje konfederaciju kao official); raspodjeljuju se
+    mirovnim sporazumom republikama clanicama ili formiranjem nove republike
+    (REQ-SW-528, REQ-SW-529). Staro pravilo da osvajanje ide clanici-nosiocu
+    sa najvise celija vise ne vazi za federalno osvajanje.
+
+- id: REQ-SW-528
+  name: Formiranje nove republike na osvojenoj / federalnoj teritoriji
+  status: In Review
+  refines: REQ-011
+  description: >
+    Konfederacija moze formirati novu republiku-clanicu sa stranice drzave,
+    tab Upravljanje (dugme "Formiraj republiku...", kartica vidljiva kada
+    canInvestMembers; canManage je namjerno false za konfederacije). Otvara
+    se iskakuci prozor sa mapom: obavezan je izbor bar jedne celije cetkom.
+    Dozvoljene su celije koje drzi sama konfederacija i celije bilo koje
+    njene clanice. Kreira se standardna drzava, upisuje se kao clanica sa
+    zadatim doprinosom, a izabrane celije prelaze na novu republiku i kao
+    holder i kao official (podrazumevano priznanje; bez toga bi gradovi
+    bili prikazani kao okupirani). Postojece stanovnistvo zadrzava
+    nacionalnost; novorodjeni u gradu nove republike dobijaju nacionalnost
+    zvanicnog vlasnika grada. Formiranje je administrativna cjelina, ne
+    etnicka podjela.
+
+- id: REQ-SW-530
+  name: Prisilno povlacenje po isteku prolaza nezavisnosti
+  status: In Review
+  refines: REQ-043
+  description: >
+    Kada istekne sporazum prava prolaza nastao mirnim odgovorom na
+    nezavisnost, federalne jedinice koje su jos na teritoriji republike
+    trpe: 50% snage (ljudstvo i naoruzanje) svake takve jedinice odvaja se
+    u novu jedinicu vojske republike, a preostalih 50% se prinudno povlaci
+    na svoju ili federalnu teritoriju (bazna / glavna celija). Ako jedinica
+    ne moze da se podijeli zbog minimalnog ljudstva, cijela se povlaci.
+    Kriza nezavisnosti tada prelazi u status resolved.
+
+- id: REQ-SW-529
+  name: Raspodjela federalne teritorije u mirovnom sporazumu
+  status: In Review
+  refines: REQ-030
+  description: >
+    U mirovnom sporazumu postoji odredba confederation_territory_assign:
+    bira se konfederacija-ucesnik i ciljna republika (postojeca clanica ili
+    novoformirana), te celije ili zona koju konfederacija trenutno drzi kao
+    holder; te celije prelaze na republiku (holder i, po principu mira,
+    official). Time se federalni plijen raspodjeljuje clanicama tek u miru,
+    a ne tokom rata.
+
+- id: REQ-SW-530
+  name: Mirnodopski raspored AI po gradovima (kao rucni raspored)
+  status: In Review
+  refines: REQ-046
+  description: >
+    U miru general.moveFight ne gomila jedinice na jednoj granici ni u prijestolnici.
+    Slobodni kopneni blokovi idu po svojim gradovima (holder u ownStates / konfederaciji):
+    formacija (brigada/holding) ostaje zajedno u istom gradu (REQ-SW-531); prvo se pokrivaju
+    prazni gradovi, zatim gradovi sa najmanje jedinica; tezina grada je osnovna plus snaga
+    stranih susjeda cija je granica u 80 km, pa granicni gradovi imaju prednost pri visku. Jedinica ostaje u gradu samo ako vec ima naredjenje generala ka tom gradu
+    (do 40 km); inace se rasporedjuje iznova, ukljucujuci gomilu u baznom gradu.
+    U miru se ne izdvaja udio snage u rezervu prijestolnice. Jedinice stigle do 15 km
+    od grada se ne pomjeraju. Pored aktivnih, u miru se rasporedjuje i stabilan rezervni
+    sastav (zone formation, bez faze prelaza): dobija garnizon u dodijeljeni svoj grad
+    (REQ-SW-501), ne obicni move. Izvjestaj navodi pokrivene gradove, broj jedinica i
+    koliko ih je iz rezervnog sastava. U ratu ili kada je mirnodopski prekidac iskljucen
+    ponasanje ne vazi.
+
+
+- id: REQ-SW-531
+  name: Vidovi vojske poslije regrutacije i teritorijalne formacije u miru
+  status: In Review
+  refines: REQ-046
+  description: >
+    Nove jedinice AI regrutacije nastaju odmah pod odgovarajucim vidom (KoV ili RV i PVO po tipu
+    jedinice), a ne na vrhu vojske. Izvrsavanje reorganizacije primjenjuje i branch_create /
+    branch_assign iz planBranches, pa orfan jedinice sa vrha (npr. helikopter, oklop) ulaze u vid
+    u istom potezu. Mirnodopski raspored (REQ-SW-530) drzi formaciju (brigada/holding) kao jedan
+    blok: sva djeca idu u isti grad (teritorijalna odrednica), ne rastavljaju se po drzavi; prazni
+    gradovi i granicni ponderi i dalje vaze za raspodjelu blokova.
+
+- id: REQ-SW-532
+  name: Uredi drzavu bez Dodaj/Ukloni clanicu
+  status: In Review
+  refines: REQ-011
+  description: >
+    Modal "Uredi drzavu" za postojecu konfederaciju prikazuje samo pregled clanica (bez dugmadi
+    Dodaj clanicu i Ukloni). Clanstvo se ne mijenja cuvanjem edit modala. Nova clanica se prima
+    na kartici Upravljanje (Primi clanicu — postojeca slobodna drzava) ili formiranjem republike
+    na mapi; izlazak iz konfederacije ide iskljucivo preko toka nezavisnosti (REQ-SW-523).
+    Pri kreiranju nove konfederacije i dalje je dozvoljen izbor clanica u create modalu.
+
+- id: REQ-SW-533
+  name: Doprinosi clanica na Ekonomiji konfederacije
+  status: In Review
+  refines: REQ-011
+  description: >
+    Procenat budzeta koji clanica daje konfederaciji po potezu ureduje se na zasebnoj pod-kartici
+    "Doprinosi" u Ekonomiji konfederacije (ne u Pregledu i ne u modalu Uredi drzavu). Prikaz
+    ukljucuje za svaku republiku: bruto prihod poteza (procena), % doprinosa i ocekivani iznos
+    transfera, plus ukupan priliv konfederaciji. API omogucava cuvanje liste doprinosa po clanici;
+    vrijednosti ostaju u opsegu 0-100 i primjenjuju se u obracunu poteza kao i do sada.
+
+- id: REQ-SW-534
+  name: Red odluka na cekanju posle sledeceg poteza
+  status: In Review
+  refines: REQ-003
+  description: >
+    Nakon uspjesnog "Sledeci potez", sve jos otvorene odluke na cekanju (one koje AI sa
+    foreign.consent ili drugim automatizmom nije rijesio) iskacu jedna po jedna kao modal.
+    Na svakoj odluci igrac moze odgovoriti (Potvrdi/Odbij ili rat/mirno za nezavisnost) ili
+    izabrati "Cekaj sledeci potez" sto pomjera expires_turn na trenutniPotez + 1. Odluke istice
+    tek pri ulasku u potez strogo poslije expires_turn, tako da red posle poteza stigne da se
+    prikaze prije isteka.
+
+
+- id: REQ-SW-532
+  name: AI ministri i premijer prema zategnutom trzistu rada
+  status: In Review
+  refines: REQ-003
+  description: >
+    Kada je nezaposlenost drzave na pragu cilja zaposljavanja industrije ili ispod
+    (podrazumijevano 3–5%), trziste rada je zategnuto: ministar industrije radi samo
+    cuvanje nivoa fabrika i ne izvrsava employment / best_return / finish_level /
+    new_factory / engineer_factories ni fazu ulaganja viska (ne siri kapacitet dok
+    fali radnika). Ministar obrazovanja (cilj Manjak radnika, stil Razvoj) jace ulaze
+    u univerzitete; education.focus dize racionalizaciju prema trzistu rada (REQ-SW-522).
+    Premijer pri podesavanju mandata (premier.tuneMinisters) u tom stanju postavlja
+    industriju na stil Cuvar a obrazovanje na Razvoj. Predlog budzeta (REQ-SW-413/507)
+    industriji tada daje manju zelju i invests=false, pa priliv preko zelja ide
+    obrazovanju umjesto da se gomila u industriji. Posle ulaganja industrije u istom
+    potezu zaglavljeni visak kase Industrija (iznad rezerve za cuvanje nivoa za 2
+    poteza) prenosi se u Obrazovanje. Infrastruktura se ne tretira isto: i dalje
+    raste: premijer pri premier.tuneMinisters racuna raise_low i births po obrascu
+    iz stanja gradova (ne fiksni prag) — raise_low = max(prosjek+razmak,
+    najslabiji+25) zaokruzeno navise na 5, births = raise_low + dodatak; razmak
+    zavisi od stila (balanced +15/+30, builder +25/+40). MaxPerCity podrazumijevano
+    150000. Kada nezaposlenost poraste iznad praga, vracaju se obicni stilovi
+    profila i industrija opet smije rasti.
+
+- id: REQ-SW-535
+  name: AI raspored avijacije u miru i ratu
+  status: In Review
+  refines: REQ-046
+  description: >
+    U miru general.moveFight (uz mirnodopski prekidac) rasporedjuje slobodnu
+    avijaciju i helikoptere (baseBound) rebase-om po svojim gradovima i
+    vazduhoplovnim bazama: prvo prazni postovi, zatim po tezini (granicni
+    imaju prednost), sticky ako vec ima naredjenje generala rebase ka tom
+    mjestu; stigli (do 15 km) se ne pomjeraju. U ratu avijacija koja nije u
+    dometu nijednog frontovskog sektora (airBaseRadiusKm) ide u grad/bazu
+    najblizu sektoru sa najmanje vazduhoplovnog pokrica. Kopneni mirnodopski
+    raspored (REQ-SW-530) i bitke (REQ-SW-394) ostaju nepromijenjeni u
+    smislu kopnenih blokova.
+
+- id: REQ-SW-536
+  name: Evakuacija rezervnog sastava pri padu grada
+  status: In Review
+  refines: REQ-042
+  description: >
+    Kada grad padne (resolveCityFalls / REQ-SW-355), svaka jedinica u
+    rezervnom sastavu (zona formation, ukljucujuci ulazak/izlazak) na celiji
+    tog grada koja pripada gubitnickoj strani (drzava koja je drzala grad
+    ili njene ownStates) pretrpi gubitak od 50% ljudstva i naoruzanja
+    (uništeno, ne prenosi se napadacu), odmah se aktivira (formation_status
+    se brise bez 2-poteznog prelaza) i premjesta u najblizi neokupirani grad
+    svojih drzava (holder == zvanicni vlasnik grada, holder u ownStates,
+    iskljucujuci pali grad). Ako takvog grada nema, ide u najblizi grad koji
+    jos drzi (holder u ownStates); ako ni toga nema, ostaje bez celije
+    (kao bez polozaja). Naredjenje se brise. Rezervni sastav i dalje ne
+    brani grad (canFight samo aktivne naoruzane kopnene).
+
+- id: REQ-SW-537
+  name: Prekidac kozmetickih detalja na mapi
+  status: In Review
+  refines: REQ-040
+  description: >
+    Na glavnoj mapi simulacije igrac moze jednim dugmetom ukljuciti ili
+    iskljuciti kozmeticke detalje (rijeke, sume, putevi, pruge, talasi,
+    naselja, imena rijeka). Iskljuceno ne dira gradove, jedinice, bitke,
+    granice ni boje drzava. Izbor se pamti u localStorage. Zum i nivoi
+    (REQ-SW-340) ostaju; prekidac samo forsira sakrivanje detalja.
+
+- id: REQ-SW-538
+  name: Automatsko pridruzivanje svih jedinica u krugu bitke
+  status: In Review
+  refines: REQ-042
+  description: >
+    Sve naoruzane aktivne jedinice strane rata koje se nadju u krugu bitke
+    automatski ulaze u tu bitku (pri nastanku i kasnije pri kretanju):
+    kopnene u battleRadiusKm od centra, avijacija i helikopteri kada je
+    centar u airBaseRadiusKm njihove baze. Ne ulaze jedinice u povlacenju,
+    rezervnom sastavu, bez naoruzanja ili vec angazovane. Rucno "Pridruzi
+    se bici" / "Ukljuci u bitku" ostaje za ulazak u istom potezu bez cekanja
+    sledeceg koraka kretanja. Ovo zamjenjuje ranije pravilo da avijacija
+    ulazi samo izricitim naredjenjem.
+
+- id: REQ-SW-539
+  name: Raspustanje jedinice (ljudstvo van, naoruzanje u Rezervu)
+  status: In Review
+  refines: REQ-013
+  description: >
+    Na stranici vojske, za izabranu jedinicu (ne holding, ne Rezervu) postoji
+    akcija "Raspusti jedinicu" (POST
+    /api/simulations/:simulationId/armies/:armyId/groups/:groupId/disband).
+    Ljudstvo se demobilise (vraca se u bazen stanovnistva drzave), sve
+    naoruzanje jedinice (ukljucujuci ono u prelazu) prelazi u grupu Rezerva
+    vojske uz uobicajeni prelaz zone, a cvor jedinice se brise. Zabranjeno
+    je za jedinicu u aktivnoj bici, za Rezervu i za holding. Postojece
+    "Obrisi cvor" i dalje brise samo prazan cvor bez naoruzanja.
+
+- id: REQ-SW-540
+  name: Desni klik avijacije — Rebaziraj ovdje umjesto Kreni ovdje
+  status: In Review
+  refines: REQ-041
+  description: >
+    Kada su na mapi izabrane samo vazduhoplovne ili helikopterske jedinice,
+    kontekstni meni (desni klik) ne nudi "Kreni ovdje". Na svom gradu ili
+    vazduhoplovnoj bazi nudi "Rebaziraj ovdje" (naredjenje rebase). Pri
+    desnom kliku i izboru cilja za takvu selekciju grad ima prednost nad
+    oznakom jedinice (preferCity), da se lako pogodi grad ispod oznake.
+    "Ukljuci u bitku" na ikoni bitke ostaje. Kopnene jedinice zadrzavaju
+    "Kreni ovdje" / "Napadni".
+
+- id: REQ-SW-541
+  name: Jedinica ne smije imati podgrupe; popravka korumpiranog stabla
+  status: In Review
+  refines: REQ-013
+  description: >
+    Cvor tipa unit ne smije imati djeci; roditelj nove jedinice mora biti
+    holding (createChildUnitGroup i ensureValidParentGroup). Ako u bazi postoji
+    jedinica sa podgrupama, pri ucitavanju rasporeda vojske automatski se
+    popravlja: taj cvor postaje holding, a njegovi direktni ljudi i naoruzanje
+    prelaze u novu jedinicu ispod njega; postojece podjedinice ostaju. Prikaz
+    ljudstva (totalPersonnel) sabira sve jedinice u podstablu, ukljucujuci
+    slucaj korumpiranog stabla prije popravke, tako da LJUDI na formaciji nije
+    manji od zbira podjedinica.
+
+- id: REQ-SW-542
+  name: Osnivanje novog grada na drzanoj teritoriji
+  status: In Review
+  refines: REQ-010
+  description: >
+    Igrac moze na Upravljanju drzave (obicna ili konfederacija, ne UN entitet)
+    osnovati novi grad: modal sa unosom imena i jednim klikom na mapu bira
+    celiju. Celija mora biti kopno koje drzi ta drzava (holder; sme i
+    okupirana), bez postojeceg grada i bez vazduhoplovne baze. Nema cene,
+    cooldowna ni minimuma. Grad nastaje sa 0 stanovnika, 0 infrastrukture,
+    bez fabrika; ako je prvi grad drzave, postaje glavni. Dalje se ponasa kao
+    obican grad (natalitet, migracije, porez, pad grada). AI nikada ne osniva
+    gradove. POST
+    /api/simulations/:simulationId/states/:stateId/cities { name, cell }.
+
+- id: REQ-SW-543
+  name: Oznaka AI vlade na listi drzava
+  status: In Review
+  refines: REQ-010
+  description: >
+    Na stranici "Drzave u simulaciji" pored naziva drzave prikazuje se mala
+    oznaka "AI" kada premijer i sva ministarstva imaju ukljucene sve svoje
+    opcije upravljanja (pun AI mandat). Generali nisu uslov. Oznaka je
+    informativna; klik na red i ostali podaci liste ostaju nepromijenjeni.
+    Payload simulacije nosi polje aiGoverned po drzavi.
+
+- id: REQ-SW-544
+  name: Raspodjela federalne teritorije van mira
+  status: In Review
+  refines: REQ-011
+  description: >
+    Na Upravljanju konfederacije (canInvestMembers) postoji kartica
+    "Raspodjela teritorije": modal sa izborom clanice, smjerom (predaj
+    federalne celije republici ili oduzmi celije republici u federalnu
+    kontrolu) i cetkom na mapi. Radi i mimo mirovnog sporazuma
+    (dopuna REQ-SW-529). Official granica se azurira samo gdje je izvor
+    bio zvanicni vlasnik; okupirane celije (npr. federalni plijen)
+    ostaju okupirane i pod novom republikom. POST
+    /api/simulations/:id/states/:stateId/transfer-territory
+    { memberStateId, direction: to_member|from_member, cellIds, recognize }.
+
+- id: REQ-SW-546
+  name: Preimenovanje konfederacije ne brise clanice
+  status: In Review
+  refines: REQ-011
+  description: >
+    PATCH drzave-konfederacije koji ne salje listu clanica (samo ime/boja)
+    ne smije obrisati simulation_confederation_members. Frontend ne smije
+    podrazumijevati memberBudgets = []; backend pri optionalSkip tretira
+    prazan niz kao "ne diraj clanstvo".
+
+- id: REQ-SW-547
+  name: AI mir, avijacija i ratni budzet
+  status: In Review
+  refines: REQ-048
+  description: >
+    Drugo jacanje AI igre: (1) premijer bez prednosti na terenu i dalje
+    prihvata stagnaciju, ali ako weHold > theyHold odbija slab prekid vatre
+    (cekaju bolji uslovi); (2) foreign.peaceTerms odbija sablon ceasefire
+    dok drzimo prednost; (3) general u ratu rebalansira avijaciju sa sektora
+    sa visak-pokrica ka deficitarnim; (4) predlog vojne kase u ratu trazi
+    +35% zelje (cap i dalje vazi).
+
+- id: REQ-SW-548
+  name: Dubinska AI igra (mir, budzet, front, drugi rat)
+  status: In Review
+  refines: REQ-048
+  description: >
+    Treci paket jacanja AI: (1) pobjednik/stalemate-prednost trazi reparacije
+    (reparationsPayer=receiver), gubitnik ih placa; (2) iscrpljenost iza nudi
+    keep_occupied bez reparacija da se AI-AI pat zavrsi; prednost mora biti
+    stvarna (hasMeaningfulLead) da se odbije CF; (3) u ratu militaryDesire
+    invests=true i odbrambeni sektori traze rast budzeta; zaglavljeni visak
+    industrije moze ici Vojsci; (4) napetost -30 po aktivnom ratu i snaga
+    trenutnih neprijatelja u coalitionRatio; (5) general: odbrana prije
+    napada, odlaze neostvariv napad, committed snaga na frontu, napad samo
+    blizu sektora, beznadezne bitke se ne hrane.
+
+- id: REQ-SW-549
+  name: Premijer ne hrani kase koje ne trose
+  status: In Review
+  refines: REQ-048
+  description: >
+    Neutroseni budzet: (1) priliv preko svih zelja ide samo ulagacima viska;
+    ako niko nema invests, fallback na civilna ministarstva (industrija,
+    infrastruktura, obrazovanje) — nikad Vojska ni Spoljni (dopuna
+    REQ-SW-507); (2) u ratu Vojska ima invests samo dok surplus kase nije
+    vec >2x zelje; (3) obrazovanje u fazi viska ulaze djelimicni XP kad pun
+    nivo ne stane u 25% kase; (4) zaglavljeni visak industrije u miru ide
+    obrazovanju i infrastrukturi, u ratu i Vojsci.
+
+- id: REQ-SW-550
+  name: AI general prvo oslobadja zvanicnu teritoriju
+  status: In Review
+  refines: REQ-046
+  description: >
+    Ministar odbrane stavlja cilj liberate ispred attack_state. Planer
+    sektora oznacava oslobadjanje (gradovi sa official u ownStates pod
+    neprijateljem); assignSectors puni liberate sektore prije ostalih
+    napada. Fokus je vracanje izgubljene zvanicne teritorije prije
+    osvajanja nove.
+
+- id: REQ-SW-551
+  name: UN hover prikazuje ko je glasao
+  status: In Review
+  refines: REQ-021
+  description: >
+    Na traci ZA/PROTIV (otvorena glasanja i arhiva odbijenih/usvojenih)
+    hover (title) nabraja imena drzava koje su glasale ZA i PROTIV iz
+    resolution.votes; podaci vec postoje u payloadu.
+
+- id: REQ-SW-552
+  name: UN vojska AI general po mandatu rezolucije
+  status: In Review
+  refines: REQ-020
+  description: >
+    Svaka UN vojska uvijek ima ukljucenog AI generala (sve general.* opcije).
+    Ciljevi i neprijatelji dolaze iskljucivo iz vazecih usvojenih mandata
+    rezolucija (warMandate side A/B): napad na drzave na suprotnoj strani
+    rata; bez mandata nema napada (samo mirnodopski raspored). Priprema
+    (enable + sync ciljeva) radi prije poteza generala i pri kreiranju UN
+    vojske. Rucna izmjena ciljeva nije dozvoljena. Dopuna REQ-SW-126/127.
+
+- id: REQ-SW-553
+  name: Nezaposlenost 0% - najjaci signal za univerzitete i racionalizaciju
+  status: In Review
+  refines: REQ-003
+  description: >
+    Kada je nezaposlenost drzave 0%, to je najjaci moguci znak za (1) ulaganje
+    u univerzitete (premijer stavlja obrazovanje na stil Razvoj, industriju
+    na Cuvar; cilj Manjak radnika trosi kasu na nivoe i nove univerzitete) i
+    (2) profil vjestina racionalizacije na univerzitetima: resolveRationalizationFactor
+    daje pun maksimum 2 vec pri 0% nezaposlenosti (bez obzira da li ima
+    nepopunjenih radnih mjesta), pa education.focus stavlja racionalizaciju
+    na najvecu tezinu. Linearno izmedju praga i 0%. Dopuna REQ-SW-522/532.
+
+- id: REQ-SW-554
+  name: Mirovna misija - slanje bataljona u UN vojsku
+  status: In Review
+  refines: REQ-021
+  description: >
+    Odredba UN rezolucije "Mirovna misija" (peacekeepingMission) omogucava
+    aktivnim clanicama da posalju jedan bataljon (list unit grupa, bez
+    default Rezerve) pod komandu UN vojske na period durationTurns (1-60,
+    podrazumijevano 12). Usvojena, neukinuta rezolucija sa tom odredbom drzi
+    ovlascenje na snazi; clanica bira svoju vojsku/bataljon i ciljnu UN
+    vojsku (API contribute). Prebacaj koristi postojeći transfer grupe
+    (REQ-SW-317) i cuva zapis kontingenta (contributor, source army, group,
+    un army, start/return turn, resolution). Po isteku perioda ili ukidanju
+    rezolucije bataljon se vraca donoru; ako je unisten u bitci, kontingent
+    se oznacava lost. UI: odredba u paleti "Rat i bezbednost", kartica na
+    stranici drzave za slanje, pregled aktivnih kontingenata na UN. Dopuna
+    REQ-SW-203.
+
+- id: REQ-SW-555
+  name: UN snage slobodno na mapi, borba samo po mandatu
+  status: In Review
+  refines: REQ-020
+  description: >
+    UN vojske smiju se kretati i drzati na bilo kojoj drzanoj celiji mape
+    (freeMap za is_un_entity), nezavisno od clanstva i rata. Ulazak u borbu
+    i dalje samo po vazecem mandatu UN vojske (REQ-SW-126/127/552): bez
+    mandata nema napada ni kontingenta u bitci; sa mandatom AI ciljevi i
+    angazovanje samo na odobrenoj strani. UN i dalje ne zauzima teritoriju
+    (capture null). Dopuna REQ-SW-089 i REQ-SW-348.
+
+- id: REQ-SW-556
+  name: Tipovi misije mandata UN vojske
+  status: In Review
+  refines: REQ-021
+  description: >
+    Mandat UN vojske (warMandate) pored rata i strane nosi tip misije
+    (missionMode): full_support (podrazumijevano) — napad na protivnike
+    odobrene strane; restore_territory — samo oslobadjanje zvanicnih
+    gradova te strane (bez napada na maticnu teritoriju neprijatelja);
+    defend_only — odbrana granice / kontingenta bez napada i oslobadjanja.
+    AI general gradi ciljeve prema tipu (planUnMandateGoals); dozvola
+    angazovanja u bitci i dalje prati stranu mandata (REQ-SW-127). Forma
+    predloga i prikaz rezolucije pokazuju tip misije. Dopuna REQ-SW-126/552.
+
+- id: REQ-SW-557
+  name: Uklonjeno forsiranje imena Niki za lidera vlade
+  status: In Review
+  refines: REQ-048
+  description: >
+    Uklanja REQ-SW-457: premijer i ministri vise ne dobijaju forsiranu
+    first_name "Niki". Imena ostaju iz ENGINEER_FIRST_NAMES. Pri migraciji
+    sheme svi inzenjeri sa imenom Niki se preimenuju u slucajno ime iz baze.
+
+- id: REQ-SW-558
+  name: Automatsko formiranje UN vojske uz mandat ili mirovnu misiju
+  status: In Review
+  refines: REQ-020
+  description: >
+    UN nema vladu ni defense.createArmy, pa usvajanje mandata (warMandate)
+    ili mirovne misije (peacekeepingMission) ne otvara vojsku samo od sebe.
+    Pri usvajanju takve rezolucije, pri pripremi UN generala dok je mandat
+    ili mirovna misija na snazi, i pri slanju kontingenta, sistem osigurava
+    bar jednu UN vojsku (naziv "UN Force", ili "UN Force N" ako je zauzet).
+    Rucno kreiranje preko trezora i dalje radi. Dopuna REQ-SW-552/554.
+
+- id: REQ-SW-559
+  name: Bolje AI odluke ministra odbrane i generala
+  status: In Review
+  refines: REQ-048
+  description: >
+    Jacanje vojne AI: (1) automatski Full AI bootstrap pri obracunu poteza je
+    uklonjen — vojna kasa/vojska same ne ukljucuju AI; bootstrapStateMilitaryAi
+    ostaje samo za eksplicitne seed/skripte; (2) ministar preuzima prazne ciljeve
+    i GM-only defend_state; (3) kontranapad gleda snagu vs tog neprijatelja;
+    (4) neprijatelji se dijele medju vojskama po opterecenju, ne svi na najblizu;
+    (5) defend_state sam ne pokriva front za createArmy; (6) armyBalance prvo
+    uzima iz mirnodopskih vojski, ne sa napada; (7) general bez nadmoci odlaze
+    napad ali drzi liniju umjesto praznog fronta. Dopuna REQ-SW-403/407/451/545/548.
+
+- id: REQ-SW-560
+  name: Generali drze front; UN trosi trezor na formiranje
+  status: In Review
+  refines: REQ-048
+  description: >
+    (1) AI general smije prepisati legacy naredjenja bez issuedBy i svoja;
+    igraceva HTTP naredjenja imaju issuedBy=player i ostaju zakljucana.
+    (2) Ratni sektori biraju centar po lokalnoj prijetnji i rasporedjuju
+    jedinice po najslabije pokrivenim celijama fronta (ne sve u jedan seed).
+    (3) U miru granicni gradovi imaju 3x tezinu; ljepljivost ne drzi snagu
+    u unutrasnjosti dok ima granicnih postaja. (4) UN vojska za AI kupovinu
+    i regrutaciju koristi trezor (starting_budget) kao spendable, jer nema
+    army budget pot. Dopuna REQ-SW-391/392/530/558.
+
+- id: REQ-SW-561
+  name: Mobilizacija ljudstva u oslabljene jedinice
+  status: In Review
+  refines: REQ-046
+  description: >
+    general.recruit dopunjava ljudstvo oslabljene aktivne jedinice do
+    formacijske velicine tipa kada su puske dostupne (Rezerva, ugovor ili
+    kupovina ukljucena), a ne samo kada jedinica vec ima vise pusaka nego
+    ljudi. Posle uspesnog staff-a executor odmah radi refill iz Rezerve do
+    novog kapaciteta (puske prate ljude, REQ-SW-345). Bez izvora pusaka
+    ostaje staro pravilo min(formacija, puske u jedinici). Dopuna REQ-SW-395.
+
+- id: REQ-SW-562
+  name: Ubrzanje obracuna poteza bez promjene AI
+  status: In Review
+  refines: REQ-044
+  description: >
+    Obracun poteza zadrzava isti redosled faza i iste AI odluke, ali smanjuje
+    ponavljanje skupih citanja: (1) faza generala koristi phase cache kao
+    odbrana/premijer (mapa, gradovi, stekovi, engazmani, market); kes se
+    brise posle opcije koja je nesto upisala. (2) Opcije mandata generala
+    se citaju jednim upitom po vojsci. (3) SQLite WAL + synchronous NORMAL.
+    (4) Opciono mjerenje faza sa ARMISKOP_TURN_TIMING=1. Dopuna REQ-SW-476.
+
+- id: REQ-SW-563
+  name: Mir ne zamrzava pobjedu zbog kase ili starog gubitka
+  status: In Review
+  refines: REQ-049
+  description: >
+    AI mir: (1) kasa Vojska u minusu sama ne oznacava poraz niti forsira
+    prihvatanje prekida vatre. (2) Stvarna prednost na terenu (hasMeaningfulLead)
+    ima prednost — pobjednik odbija prazan CF i kad je kasa u minusu.
+    (3) Drzava ne nudi "rat je izgubljen" dok osvaja teritoriju natrag ili
+    dok drzi prednost, cak i ako je od pocetka rata izgubila vise od praga
+    (npr. rani gubitak pa kontranapad). Dopuna REQ-SW-420/421/547/548.
+
+- id: REQ-SW-564
+  name: Scenarij Ostrvo ALFA (1965)
+  status: In Review
+  refines: REQ-031
+  description: >
+    Skripta backend/scripts/seedOstrvoAlfa.js kreira simulaciju "Ostrvo ALFA"
+    (startYear 1965) sa ostrvskom mapom po uzoru na SIMULA (seed y1qtho),
+    bez Republike Katalonije. Drzave: Severno Carstvo (najveca, Full AI),
+    Kraljevina Konkordija (Full AI), Knezevina Lakonija (najmanja, igrac —
+    mandati iskljuceni), Kraljevina Marutanija (juzna, Full AI). Za AI
+    drzave se kreira vojska i poziva bootstrapStateMilitaryAi (premijer,
+    ministri, generali). Dopuna REQ-SW-001/559.
+
+- id: REQ-SW-565
+  name: Jacanje AI UN predloga, glasanja i sporazuma
+  status: In Review
+  refines: REQ-051
+  description: >
+    AI ministar spoljnih poslova aktivno koristi UN i diplomatiju: (1) podrazumijevano
+    ukljuceni predlozi mandata, sankcija/embarga, ukidanja i mirovne misije; u ratu
+    autoProposeInConflict predlaze i kad su pojedine zastavice iskljucene. (2) Mandat
+    UN vojske ide na nasu stranu (ne uvijek B) sa missionMode po odnosu snaga
+    (defend_only / restore_territory / full_support). (3) Predlaze se i arms embargo
+    i peacekeepingMission. (4) Glasanje: mirovna misija u ratu je za; prazna/niska
+    interes rezolucija je uzdrzan (none), ne automatski za. (5) Clanstvo UN odbija
+    neprijatelja / neprijatelja saveznika. (6) Sporazumi: preferira susjede i
+    zajednicke neprijatelje; savez sa neprijateljem se odbija. (7) Mir: vojna nadmoc
+    smanjuje prihvatanje praznog CF i u patu favorizuje keep_occupied.
+    Dopuna REQ-SW-435/437/446/466/519/554/556.
+
+- id: REQ-SW-566
+  name: Bez automatskog paljenja AI premijera i ministara
+  status: In Review
+  refines: REQ-048
+  description: >
+    Sistem ne pali AI opcije premijera ni ministara sam od sebe: (1) obracun
+    poteza ne radi Full AI bootstrap; (2) premier.tuneMinisters ne ukljucuje
+    iskljucene opcije ministara — samo podesava parametre vec ukljucenih;
+    (3) defense.generals podrazumijevano ne ukljucuje generale na novim
+    vojskama (enableGenerals=false). Full AI ostaje samo eksplicitno (seed
+    ili rucni prekidaci mandata). Dopuna REQ-SW-416/559.
+
+- id: REQ-SW-567
+  name: Evakuacija vazduhoplovstva pri padu grada i gubitku baze
+  status: In Review
+  refines: REQ-042
+  description: >
+    Kada grad padne ili neprijatelj zauzme celiju vazduhoplovne baze, sve
+    avijacijske i helikopterske jedinice (isBaseBound) gubitnicke strane
+    (ownStates bivseg drzaoca) koje jos stoje na toj celiji — ukljucujuci
+    aktivne, ne samo rezervni sastav — trpe isti gubitak od 50% ljudstva i
+    naoruzanja kao pri evakuaciji rezervnog sastava (REQ-SW-536), gube
+    naredjenje i premjestaju se u najblizi neokupirani grad svojih drzava;
+    ako ga nema, u najblizi grad koji jos drze; ako ni toga, u najblizu
+    vazduhoplovnu bazu koju jos drze (holder u ownStates). Ako nema ni
+    odredista, ostaju bez celije. Vlasnistvo same baze i dalje prelazi
+    okupatoru (REQ-SW-357); neprijateljsko vazduhoplovstvo ne smije ostati
+    u okupiranom gradu ni na izgubljenoj bazi. Rezervni sastav avijacije
+    na palom gradu i dalje prvo obradjuje REQ-SW-536; ovo pokriva jedinice
+    koje ostanu na celiji posle toga.
+
+- id: REQ-SW-568
+  name: Automatski povratak jedinica sa zabranjene teritorije
+  status: In Review
+  refines: REQ-041
+  description: >
+    Na pocetku koraka kretanja u obracunu poteza (prije 12 koraka), svaka
+    kopnena jedinica na mapi koja stoji na celiji na koju po
+    territoryAccess (REQ-SW-348/366) nema pravo (nije svoja, nije prolaz/
+    savez, a van rata nije ni neprijateljska) automatski dobija prinudno
+    naredjenje povlacenja ka najblizoj dozvoljenoj celiji. Ako put postoji
+    preko dozvoljenih celija, ide tim putem; ako je odsjecena u tudjoj
+    unutrasnjosti, probija se preko bilo kojeg kopna do najblize dozvoljene
+    celije (bez gubitaka od proboja). Naredjenje je forced/illegalStayReturn
+    i ne moze se otkazati ni zamijeniti dok jedinica ne stigne (kao
+    prinudno povlacenje iz bitke). Ne dira avijaciju/helikoptere, jedinice
+    u aktivnoj bici, ni jedinice koje vec imaju kretanje ka dozvoljenoj
+    celiji ili aktivno prinudno povlacenje iz bitke. U ratu pravilo ne
+    tjera jedinice sa neprijateljske teritorije jer je ona dozvoljena.
+    Jezgro: shared/movement/illegalStayReturnPolicy; primjena u
+    movementTurnModel.runMovementTurn.
+
+- id: REQ-SW-545
+  name: Jacanje AI igre (premijer, mir, napetost, generali)
+  status: In Review
+  refines: REQ-048
+  description: >
+    AI bolje vodi drzavu: (1) u patu rata ako drzimo vise neprijateljske
+    teritorije nego oni nase, premijer nudi keep_occupied umjesto praznog
+    prekida vatre; (2) napetost rata racuna snagu nasih saveznika, ne samo
+    sopstvene vojske; (3) militaristicki profil ne gasi industriju/infrastrukturu
+    u keeper (industrija profiteer, infrastruktura balanced); (4) general
+    moveFight prvo puni sektore sa najvecim deficitom snage, ne samo redom
+    najblize.
+

@@ -20,6 +20,7 @@ import {
   applyTurnStateBudgetMutations,
   NEXT_TURN_MONTH_INCREMENT
 } from './simulationTurnMutationsRepository.js';
+import { conflictError } from '../services/warErrors.js';
 
 function normalizeYear(value, fallbackValue) {
   const parsedYear = Number(value);
@@ -65,15 +66,23 @@ async function findSimulationTimelineRow(simulationId) {
   return simulationRow ?? null;
 }
 
-async function updateSimulationTimeline(simulationId, nextYear, nextMonth, nextTurnNumber) {
-  await run(
+// Upis samo ako je turn_number jos uvijek onaj koji smo procitali (REQ-SW-520).
+async function updateSimulationTimeline(simulationId, nextYear, nextMonth, nextTurnNumber, fromTurnNumber) {
+  const result = await run(
     `
       UPDATE simulations
       SET current_year = ?, current_month = ?, turn_number = ?
-      WHERE id = ?;
+      WHERE id = ? AND turn_number = ?;
     `,
-    [nextYear, nextMonth, nextTurnNumber, simulationId]
+    [nextYear, nextMonth, nextTurnNumber, simulationId, fromTurnNumber]
   );
+
+  if (Number(result.changes) !== 1) {
+    throw conflictError(
+      `Potez ${fromTurnNumber} je vec obracunat (trenutni potez nije ${fromTurnNumber}).`,
+      'turn_already_processed'
+    );
+  }
 }
 
 async function resolveNextTurnTimeline(simulationId) {
@@ -88,7 +97,12 @@ async function resolveNextTurnTimeline(simulationId) {
   const currentTurnNumber = Math.max(0, Number(simulationRow.turn_number) || 0);
   const { nextYear, nextMonth } = resolveNextDate(currentYear, currentMonth);
 
-  return { nextYear, nextMonth, nextTurnNumber: currentTurnNumber + 1 };
+  return {
+    currentTurnNumber,
+    nextYear,
+    nextMonth,
+    nextTurnNumber: currentTurnNumber + 1
+  };
 }
 
 // battleApprovals (Map battleId -> odobrenje) zadaje korisnicki odobren obracun bitaka;
@@ -97,7 +111,7 @@ async function executeSimulationNextTurn(simulationId, { battleApprovals = null 
   await run('BEGIN TRANSACTION;');
 
   try {
-    const { nextYear, nextMonth, nextTurnNumber } = await resolveNextTurnTimeline(simulationId);
+    const { currentTurnNumber, nextYear, nextMonth, nextTurnNumber } = await resolveNextTurnTimeline(simulationId);
     // Odluke koje cekaju potvrdu (REQ-SW-378) a nisu potvrdjene u svom potezu istice.
     await expirePendingDecisions(simulationId, nextTurnNumber);
     await recordTurnSnapshot(simulationId);
@@ -130,7 +144,7 @@ async function executeSimulationNextTurn(simulationId, { battleApprovals = null 
     await chargeAirBaseUpkeep(simulationId);
     await applyTurnDegradationMutations(simulationId, { year: nextYear, month: nextMonth });
 
-    await updateSimulationTimeline(simulationId, nextYear, nextMonth, nextTurnNumber);
+    await updateSimulationTimeline(simulationId, nextYear, nextMonth, nextTurnNumber, currentTurnNumber);
     // AI kompanije: rate, proizvodnja, isporuke, troskovi i operativne politike za novi potez (REQ-SW-165).
     await runProcurementTurn(simulationId);
     await syncSimulationPots(simulationId);
@@ -144,4 +158,4 @@ async function executeSimulationNextTurn(simulationId, { battleApprovals = null 
   return findSimulationById(simulationId);
 }
 
-export { executeSimulationNextTurn, resolveNextTurnTimeline };
+export { executeSimulationNextTurn, resolveNextTurnTimeline, updateSimulationTimeline };

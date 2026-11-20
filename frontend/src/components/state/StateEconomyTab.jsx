@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { fetchStateFinances } from '../../api/simulationStateFinanceApi';
-import { ECONOMY_VIEWS, resolveEconomyView } from '../../utils/stateEconomyViewUi';
+import { resolveEconomyView, resolveEconomyViews } from '../../utils/stateEconomyViewUi';
 import StateArmyUpkeepCard from './StateArmyUpkeepCard';
 import StateBudgetPotsCard from './StateBudgetPotsCard';
 import StateBudgetPotsStrip from './StateBudgetPotsStrip';
@@ -10,6 +10,7 @@ import StateEconomyOverview from './StateEconomyOverview';
 import StateLedgerView from './StateLedgerView';
 import StateLoansCard from './StateLoansCard';
 import StateUnPaymentsCard from './StateUnPaymentsCard';
+import ConfederationContributionsCard from './ConfederationContributionsCard';
 
 function renderView(view, record, openView, budgetProps) {
   if (view === 'budgets') return <StateBudgetPotsCard {...budgetProps} budgets={record.budgets} />;
@@ -17,16 +18,28 @@ function renderView(view, record, openView, budgetProps) {
   if (view === 'loans') return <StateLoansCard {...budgetProps} debts={record.debts} />;
   if (view === 'upkeep') return <StateArmyUpkeepCard upkeep={record.armyUpkeep} />;
   if (view === 'un') return <StateUnPaymentsCard un={record.un} lastTurn={record.expenses.last} />;
+  if (view === 'contributions') {
+    return (
+      <ConfederationContributionsCard
+        simulationId={budgetProps.simulationId}
+        stateId={budgetProps.stateId}
+        members={record.confederationMembers ?? []}
+        contributionsTotal={record.confederationContributionsTotal ?? 0}
+        onChanged={budgetProps.onChanged}
+      />
+    );
+  }
   return <StateEconomyOverview record={record} onOpenView={openView} />;
 }
 
-// Kartica "Ekonomija" (REQ-SW-263..265, REQ-SW-269): traka budzeta i sledeceg obracuna, pa jedna tema po
-// pod-kartici (pregled, budzeti, prihodi, rashodi, krediti, odrzavanje vojske, UN; izbor u URL-u ?view=).
+// Kartica "Ekonomija" (REQ-SW-263..265, REQ-SW-269, REQ-SW-533): traka budzeta i jedna tema po pod-kartici.
 function StateEconomyTab({ simulationId, stateId, refreshKey }) {
   const [record, setRecord] = useState(null);
   const [error, setError] = useState('');
   const [searchParams, setSearchParams] = useSearchParams();
-  const view = resolveEconomyView(searchParams.get('view'));
+  const isConfederation = Boolean(record?.state?.isConfederation);
+  const views = useMemo(() => resolveEconomyViews(isConfederation), [isConfederation]);
+  const view = resolveEconomyView(searchParams.get('view'), isConfederation);
 
   const openView = (key) => {
     const next = new URLSearchParams(searchParams);
@@ -57,7 +70,7 @@ function StateEconomyTab({ simulationId, stateId, refreshKey }) {
       <StateBudgetStrip record={record} />
       {view === 'budgets' ? null : <StateBudgetPotsStrip budgets={record.budgets} onOpen={() => openView('budgets')} />}
       <nav className="state-economy-nav" aria-label="Teme ekonomije">
-        {ECONOMY_VIEWS.map((option) => (
+        {views.map((option) => (
           <button key={option.key} type="button" className={view === option.key ? 'active' : ''} aria-current={view === option.key ? 'page' : undefined} onClick={() => openView(option.key)}>
             {option.label}
           </button>

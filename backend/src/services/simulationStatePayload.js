@@ -84,13 +84,19 @@ function normalizeContributionPercent(value, fieldLabel) {
   return parsed;
 }
 
-function normalizeMemberBudgets(memberBudgets) {
+// optionalSkip: za PATCH postojece konfederacije — null znaci "ne diraj clanstvo" (REQ-SW-532).
+// Prazan niz pri optionalSkip takodje ne dira clanstvo (izbjegava slucajno brisanje pri preimenovanju).
+function normalizeMemberBudgets(memberBudgets, { optionalSkip = false } = {}) {
   if (memberBudgets === undefined || memberBudgets === null) {
-    return [];
+    return optionalSkip ? null : [];
   }
 
   if (!Array.isArray(memberBudgets)) {
     throw new Error('Clanice konfederacije moraju biti prosledjene kao lista.');
+  }
+
+  if (optionalSkip && memberBudgets.length === 0) {
+    return null;
   }
 
   return memberBudgets.map((memberDraft, index) => {
@@ -179,6 +185,7 @@ function normalizeCreateSimulationStateDraft(stateDraft, index) {
 }
 
 export {
+  normalizeContributionPercent,
   normalizeCreateSimulationStateDraft,
   normalizeMemberBudgets,
   normalizeNewConfederationMemberDrafts,

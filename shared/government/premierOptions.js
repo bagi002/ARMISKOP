@@ -34,9 +34,8 @@ const PREMIER_OPTION_SPECS = Object.freeze([
   {
     key: 'premier.tuneMinisters',
     label: 'Podesava mandate ministara',
-    summary: 'Kod ministara kojima je dozvoljeno ("Premijer smije mijenjati") ukljucuje opcije i podesava ih prema profilu drzave.',
+    summary: 'Kod ministara kojima je dozvoljeno ("Premijer smije mijenjati") podesava parametre vec ukljucenih opcija prema profilu; ne pali nove AI opcije.',
     paramSpecs: [
-      flagSpec('enableOptions', 'Ukljucuje opcije ministara', true),
       flagSpec('tuneByProfile', 'Podesava po profilu', true)
     ]
   },

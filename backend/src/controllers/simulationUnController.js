@@ -1,6 +1,7 @@
 import {
   closeUnMembershipRequestRecord,
   closeUnResolutionRecord,
+  contributePeacekeepingRecord,
   createUnArmyRecord,
   createUnBudgetTransferRecord,
   createUnImfLoanRecord,
@@ -89,9 +90,15 @@ const createUnImfLoanController = createUnRequestHandler(
   201
 );
 
+const contributePeacekeepingController = createUnRequestHandler(
+  (request) => contributePeacekeepingRecord(request.params.simulationId, request.body),
+  201
+);
+
 export {
   closeUnMembershipRequestController,
   closeUnResolutionController,
+  contributePeacekeepingController,
   createUnArmyController,
   createUnBudgetTransferController,
   createUnImfLoanController,

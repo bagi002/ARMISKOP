@@ -14,6 +14,7 @@ import {
 import { loadUnPurchasePolicyForState } from './simulationUnPurchasePolicyRepository.js';
 import { loadArmyBudgetSummary } from '../services/armyBudget/armyBudgetReadService.js';
 import { loadArmyObligation } from './armyBudget/armyBudgetObligationRepository.js';
+import { repairArmyUnitNodesWithChildren } from './simulationArmyUnitChildRepairRepository.js';
 
 function resolveArmyTotalsFromStacks(stacks) {
   const totals = createEmptyCategoryCounts();
@@ -60,6 +61,8 @@ async function findSimulationArmyStructureById(simulationId, armyId) {
   if (!armyRow) {
     return null;
   }
+
+  await repairArmyUnitNodesWithChildren(simulationId, armyId);
 
   const [groupRows, stackRows, unPurchasePolicy, engagementRows, budget, turnCosts] = await Promise.all([
     listArmyGroupRows(simulationId, armyId),

@@ -1,6 +1,6 @@
 import {
-  OFFER_COOLDOWN_TURNS, assessStalemate, assessVictory, buildStalemateTerms, buildVictoryTerms, describePeaceTerms, isOfferCoolingDown,
-  pickPeaceTarget
+  OFFER_COOLDOWN_TURNS, assessStalemate, assessVictory, buildStalemateTerms, buildVictoryTerms, describePeaceTerms,
+  isOfferCoolingDown, pickPeaceTarget, shouldOfferDefeatPeace
 } from '../../../../shared/government/index.js';
 import { cachedInPhase } from '../../repositories/cache/phaseCache.js';
 import { listDecisionsByKindSince, listOpenDecisionsByKind } from '../../repositories/government/pendingDecisionRepository.js';
@@ -32,8 +32,15 @@ async function findVictory(ctx, war, opponents) {
 
 async function resolveOffer(ctx, war, history, assessment) {
   const opponents = opponentsOf(ctx, war);
-  if (assessment.lost) {
-    return { kind: 'loss', target: pickPeaceTarget(opponents, 'loss'), reasons: assessment.reasons, terms: await loadOfferTerms(ctx.world.stateId, ctx.params.ceasefireTurns) };
+  const lossTarget = pickPeaceTarget(opponents, 'loss');
+  // Ne nudi "izgubljen rat" dok se teritorija vraca ili dok drzimo prednost na terenu (REQ-SW-563).
+  if (shouldOfferDefeatPeace(assessment, history, lossTarget, ctx.params)) {
+    return {
+      kind: 'loss',
+      target: lossTarget,
+      reasons: assessment.reasons,
+      terms: await loadOfferTerms(ctx.world.stateId, ctx.params.ceasefireTurns)
+    };
   }
   if (ctx.params.offerVictoryPeace) {
     const victory = await findVictory(ctx, war, opponents);
@@ -41,7 +48,22 @@ async function resolveOffer(ctx, war, history, assessment) {
   }
   const stalemate = assessStalemate({ history, warStartTurn: war.startTurn, turnNumber: ctx.turnNumber }, ctx.params);
   if (!stalemate.stalled) return { note: stalemate.reason };
-  return { kind: 'stalemate', target: pickPeaceTarget(opponents, 'stalemate'), reasons: [stalemate.reason], terms: buildStalemateTerms(ctx.params) };
+  const target = pickPeaceTarget(opponents, 'stalemate');
+  const ourPoints = ctx.points.get(ctx.world.stateId) ?? 0;
+  return {
+    kind: 'stalemate',
+    target,
+    reasons: [stalemate.reason],
+    terms: buildStalemateTerms(
+      ctx.params,
+      target ? { weHold: target.weHold, theyHold: target.theyHold } : {},
+      {
+        exhausted: Boolean(stalemate.exhausted),
+        ourPoints,
+        theirPoints: target?.points ?? 0
+      }
+    )
+  };
 }
 
 function lossNote(war, assessment) {

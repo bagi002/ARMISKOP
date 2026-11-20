@@ -1,9 +1,9 @@
 import { neighborIndex } from '../map/hexGrid.js';
 import { holderOf } from './generalGeometry.js';
 
-// Pravljenje vojske i generali ministra odbrane (REQ-SW-406, REQ-SW-407). world: stanje drzave iz backend-a
+// Pravljenje vojske i generali ministra odbrane (REQ-SW-406, REQ-SW-407, REQ-SW-559). world: stanje drzave iz backend-a
 // ({ stateId, stateName, stateNames, grid, holderByCell, cities, enemies, aggressorAgainst, armies }).
-const COVERING_KINDS = new Set(['defend_state']);
+// defend_state sam ne pokriva konkretan front — inace se nikad ne pravi druga vojska.
 
 function stateName(world, stateId) {
   return world.stateNames?.get(Number(stateId)) ?? `#${stateId}`;
@@ -26,9 +26,9 @@ function resolveFrontEnemies(world) {
 }
 
 function goalCoversEnemy(world, goal, enemyId) {
-  if (COVERING_KINDS.has(goal.kind)) return true;
   const params = goal.params ?? {};
-  if ((goal.kind === 'defend_border' || goal.kind === 'attack_state') && Number(params.targetStateId) === enemyId) return true;
+  if ((goal.kind === 'defend_border' || goal.kind === 'attack_state' || goal.kind === 'prepare_attack')
+    && Number(params.targetStateId) === enemyId) return true;
   if (goal.kind === 'capture_cities') {
     return (params.cityIds ?? []).some((cityId) => world.cities.find((city) => city.id === Number(cityId))?.holderStateId === enemyId);
   }
@@ -36,7 +36,9 @@ function goalCoversEnemy(world, goal, enemyId) {
 }
 
 function armyCoversEnemy(world, army, enemyId) {
-  return army.goals.length === 0 || army.goals.some((goal) => goalCoversEnemy(world, goal, enemyId));
+  // Prazni ciljevi = jos nije rasporedjeno; ne racunaj kao pokriven front (REQ-SW-559).
+  if (!army.goals.length) return false;
+  return army.goals.some((goal) => goalCoversEnemy(world, goal, enemyId));
 }
 
 function resolveNewArmyName(stateLabel, takenNames) {

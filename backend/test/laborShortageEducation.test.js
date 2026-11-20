@@ -18,24 +18,27 @@ function directive() {
   return EDUCATION_DIRECTIVE_POLICY.normalize({ enabled: true, style: 'balanced', budgetSharePercent: 100, investSurplus: false, maxPerUniversity: 0 });
 }
 
-test('racionalizacija se gasi uz nezaposlenost, a raste kada fali radnika', () => {
+test('racionalizacija se gasi uz nezaposlenost; 0% je najjaci signal (REQ-SW-553)', () => {
   const high = summarizeLaborMarket([city(1, { employed: 800, unemployed: 200, jobCapacity: 800 })]);
   const low = summarizeLaborMarket([city(1, { employed: 990, unemployed: 10, jobCapacity: 990 })]);
+  const zero = summarizeLaborMarket([city(1, { employed: 1000, unemployed: 0, jobCapacity: 1000 })]);
   const shortage = summarizeLaborMarket([city(1, { employed: 1000, unemployed: 0, jobCapacity: 1250 })]);
   assert.equal(resolveRationalizationFactor(high, 5), 0);
-  assert.ok(Math.abs(resolveRationalizationFactor(low, 5) - 0.8) < 1e-9);
+  assert.ok(Math.abs(resolveRationalizationFactor(low, 5) - 1.6) < 1e-9, '1% od 5% praga → 0.8 x 2');
+  assert.equal(resolveRationalizationFactor(zero, 5), 2, '0% nezaposlenosti = pun maksimum');
   assert.equal(resolveRationalizationFactor(shortage, 5), 2);
   assert.equal(resolveRationalizationFactor(high, 0), 1, 'prag 0 iskljucuje uticaj');
 });
 
-test('usmjerenje univerziteta daje racionalizaciji najvecu tezinu tek kada fali radnika', () => {
+test('usmjerenje univerziteta na 0% nezaposlenosti stavlja cijeli profil na racionalizaciju', () => {
   const params = { minWeight: 1 };
   const flooded = resolveNeededSkillWeights({}, 10, params, { rationalizationFactor: 0 });
-  const neutral = resolveNeededSkillWeights({}, 10, params);
-  const tight = resolveNeededSkillWeights({}, 10, params, { rationalizationFactor: 2 });
+  const zeroJobless = resolveNeededSkillWeights({}, 10, params, { rationalizationFactor: 2 });
   assert.equal(flooded.rationalization, 1);
-  assert.ok(tight.rationalization > neutral.rationalization);
-  assert.ok(tight.rationalization > tight.productivity);
+  assert.equal(zeroJobless.rationalization, 10);
+  assert.equal(zeroJobless.productivity, 1);
+  assert.equal(zeroJobless.development, 1);
+  assert.equal(zeroJobless.maintenance, 1);
 });
 
 test('bez nezaposlenih ministar obrazovanja dize univerzitete preko praga vise diplomaca', () => {
@@ -45,6 +48,15 @@ test('bez nezaposlenih ministar obrazovanja dize univerzitete preko praga vise d
   assert.ok(labor.length > 0);
   assert.ok(labor.every((action) => action.goalLabel === 'Manjak radnika'));
   assert.ok(labor.some((action) => action.levelAfter > 10));
+});
+
+test('nezaposlenost 0% trosi kasu na univerzitete (najjaci signal, REQ-SW-553)', () => {
+  const cities = [city(1, { employed: 50000, unemployed: 0, jobCapacity: 50000, universities: [uni(1, 10)] })];
+  const plan = planMinistry('education', { pot: 5000000, upkeep: 0, cities }, directive());
+  const labor = plan.actions.filter((action) => action.goal === 'labor_shortage');
+  assert.ok(labor.length > 0);
+  assert.ok(labor.some((action) => action.levelAfter > 10));
+  assert.ok(plan.spent > 0);
 });
 
 test('uz nezaposlenost cilj manjka radnika ne trosi novac', () => {

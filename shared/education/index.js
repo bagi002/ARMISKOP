@@ -97,5 +97,5 @@ export {
   sumKnowledge
 } from './knowledgeIndexPolicy.js';
 export {
-  ENGINEER_FIRST_NAMES, ENGINEER_LAST_NAMES, GOVERNMENT_LEADER_FIRST_NAME, pickEngineerName
+  ENGINEER_FIRST_NAMES, ENGINEER_LAST_NAMES, pickEngineerName
 } from '../naming/engineerNamePolicy.js';

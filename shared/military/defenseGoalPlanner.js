@@ -5,8 +5,22 @@ const DEFAULT_BORDER_RADIUS_KM = 80;
 const GOAL_KEY_PARAMS = ['targetStateId', 'maxTerritoryPercent', 'reserveSharePercent'];
 const COUNTER_KEEP_RATIO = 1;
 
+// Ministar preuzima vojsku: prazni ciljevi, ili samo GM mirnodopski defend_state (REQ-SW-559).
 function isManaged(army) {
-  return army.goals.every((goal) => goal.setBy === 'minister');
+  if (!army.goals.length) return true;
+  if (army.goals.every((goal) => goal.setBy === 'minister')) return true;
+  return army.goals.every((goal) => goal.setBy === 'gm' && goal.kind === 'defend_state');
+}
+
+function forceRatioVersus(world, enemyId) {
+  const own = [...world.ownStates].reduce((total, id) => total + (world.armyPoints?.get(Number(id)) ?? 0), 0);
+  const enemyPoints = world.armyPoints?.get(Number(enemyId)) ?? 0;
+  const points = enemyPoints > 0 ? own / enemyPoints : (own > 0 ? Infinity : 1);
+  if (!world.armyPersonnel) return points;
+  const ownMen = [...world.ownStates].reduce((total, id) => total + (world.armyPersonnel.get(Number(id)) ?? 0), 0);
+  const enemyMen = world.armyPersonnel.get(Number(enemyId)) ?? 0;
+  const personnel = enemyMen > 0 ? ownMen / enemyMen : (ownMen > 0 ? Infinity : 1);
+  return Math.min(points, personnel);
 }
 
 function enemyDistance(world, army, enemyId) {
@@ -16,7 +30,10 @@ function enemyDistance(world, army, enemyId) {
 }
 
 function occupiedCityCells(world) {
-  return world.cities.filter((city) => city.officialStateId === world.stateId && city.holderStateId !== null && !world.ownStates.has(city.holderStateId))
+  // Zvanicna teritorija nase drzave ili clanice (konfederacija) pod neprijateljskim holderom.
+  return world.cities.filter((city) => world.ownStates.has(city.officialStateId)
+    && city.holderStateId !== null
+    && !world.ownStates.has(city.holderStateId))
     .map((city) => city.cell);
 }
 
@@ -51,19 +68,42 @@ function hasAttackGoal(army, enemyId) {
   return army.goals.some((goal) => goal.kind === 'attack_state' && Number(goal.params?.targetStateId) === Number(enemyId));
 }
 
-// Napad kada je drzava napadac ili kontranapad kada je jaca; zapoceti kontranapad traje dok je drzava bar jednako jaka.
-function shouldAttack(world, army, enemyId, params, ratio) {
+// Napad kada je drzava napadac ili kontranapad vs tog neprijatelja; zapoceti kontranapad traje dok je bar jednako jaka.
+function shouldAttack(world, army, enemyId, params, ratioVsEnemy) {
   if (params.attackWhenAggressor && world.aggressorAgainst.has(enemyId)) return true;
   if (!params.counterAttack) return false;
-  if (ratio >= params.counterAttackPercent / 100) return true;
-  return hasAttackGoal(army, enemyId) && ratio >= COUNTER_KEEP_RATIO;
+  if (ratioVsEnemy >= params.counterAttackPercent / 100) return true;
+  return hasAttackGoal(army, enemyId) && ratioVsEnemy >= COUNTER_KEEP_RATIO;
 }
 
-function warGoal(world, army, enemyId, params, ratio) {
-  if (shouldAttack(world, army, enemyId, params, ratio)) {
+function warGoal(world, army, enemyId, params) {
+  const ratioVsEnemy = forceRatioVersus(world, enemyId);
+  if (shouldAttack(world, army, enemyId, params, ratioVsEnemy)) {
     return { kind: 'attack_state', params: { targetStateId: enemyId, maxTerritoryPercent: params.maxTerritoryPercent } };
   }
   return { kind: 'defend_border', params: { targetStateId: enemyId, cityId: null, radiusKm: DEFAULT_BORDER_RADIUS_KM } };
+}
+
+// Raspodjela neprijatelja: najblizi frontovi prvi, zatim vojska sa manje zadataka u blizini (REQ-SW-559).
+function assignEnemiesToArmies(world, managed) {
+  const assigned = new Map(managed.map((army) => [army.armyId, []]));
+  const jobs = [...world.enemies].map((enemyId) => {
+    const ranked = managed
+      .map((army) => ({ army, km: enemyDistance(world, army, enemyId) }))
+      .sort((left, right) => left.km - right.km || left.army.armyId - right.army.armyId);
+    return { enemyId, ranked };
+  }).sort((left, right) => left.ranked[0].km - right.ranked[0].km || left.enemyId - right.enemyId);
+
+  jobs.forEach(({ enemyId, ranked }) => {
+    const nearestKm = ranked[0].km;
+    const pool = ranked.filter((entry) => entry.km <= nearestKm * 1.5 + 80);
+    pool.sort((left, right) => assigned.get(left.army.armyId).length - assigned.get(right.army.armyId).length
+      || left.km - right.km
+      || left.army.armyId - right.army.armyId);
+    const pick = pool[0];
+    assigned.get(pick.army.armyId).push({ enemyId, km: pick.km });
+  });
+  return assigned;
 }
 
 // Meta rata koji premijer priprema (REQ-SW-474), dok jos nije neprijatelj.
@@ -106,24 +146,20 @@ function ratioNote(world, params) {
 function planArmyGoals(world, params) {
   const managed = world.armies.filter(isManaged);
   if (!managed.length) return { actions: [], notes: world.armies.length ? ['Ciljeve svih vojski postavio je GM.'] : [] };
-  const ratio = resolveForceRatio(world);
-  const assigned = new Map(managed.map((army) => [army.armyId, []]));
-  [...world.enemies].forEach((enemyId) => {
-    const ranked = managed.map((army) => ({ army, km: enemyDistance(world, army, enemyId) })).sort((left, right) => left.km - right.km);
-    assigned.get(ranked[0].army.armyId).push({ enemyId, km: ranked[0].km });
-  });
+  const assigned = assignEnemiesToArmies(world, managed);
   const occupied = params.liberate ? occupiedCityCells(world) : [];
   const liberateArmyId = occupied.length ? nearestArmyTo(world, managed, occupied).armyId : null;
   const preparedId = resolvePreparedTarget(world, params);
   const prepareArmyId = preparedId ? [...managed].sort((left, right) => enemyDistance(world, left, preparedId) - enemyDistance(world, right, preparedId))[0].armyId : null;
   const actions = [];
   managed.forEach((army) => {
-    const war = assigned.get(army.armyId).sort((left, right) => left.km - right.km).map(({ enemyId }) => warGoal(world, army, enemyId, params, ratio));
+    const war = assigned.get(army.armyId).sort((left, right) => left.km - right.km).map(({ enemyId }) => warGoal(world, army, enemyId, params));
+    // Oslobadjanje zvanicne teritorije ima prioritet nad osvajanje nove (REQ-SW-550).
     const desired = [
       ...war.filter((goal) => goal.kind === 'defend_border'),
+      ...(army.armyId === liberateArmyId ? [{ kind: 'liberate', params: {} }] : []),
       ...war.filter((goal) => goal.kind === 'attack_state'),
       ...(army.armyId === prepareArmyId ? [{ kind: 'prepare_attack', params: { targetStateId: preparedId } }] : []),
-      ...(army.armyId === liberateArmyId ? [{ kind: 'liberate', params: {} }] : []),
       { kind: 'defend_state', params: { reserveSharePercent: params.reserveSharePercent } }
     ];
     if (sameGoals(army.goals, desired)) return;
@@ -133,4 +169,4 @@ function planArmyGoals(world, params) {
   return { actions, notes: actions.length ? notes : [...notes, 'Ciljevi vojski su vec u skladu sa ratovima.'] };
 }
 
-export { isManaged, planArmyGoals, resolveForceRatio, resolveForceRatios };
+export { assignEnemiesToArmies, forceRatioVersus, isManaged, planArmyGoals, resolveForceRatio, resolveForceRatios };

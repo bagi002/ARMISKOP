@@ -1,6 +1,5 @@
 import { all, run } from '../config/database.js';
 import { mapEngineerRow } from '../models/simulationEngineerModel.js';
-import { applyGovernmentLeaderName } from './government/governmentLeaderNameRepository.js';
 
 // Funkcije u vladi (REQ-SW-308) sa podacima inzenjera koji ih vrsi.
 const POST_SELECT = `
@@ -63,7 +62,6 @@ async function deleteMismatchedGovernmentPosts(simulationId) {
        );`,
     [simulationId, simulationId]
   );
-  await applyGovernmentLeaderName(run, { simulationId });
 }
 
 export {

@@ -18,7 +18,8 @@ const peaceClauseLabels = {
   arms_limitation: 'Ogranicenje naoruzanja',
   non_aggression: 'Pakt o nenapadanju',
   demilitarized_zone: 'Demilitarizovana zona',
-  confederation_withdrawal: 'Istupanje iz konfederacije'
+  confederation_withdrawal: 'Istupanje iz konfederacije',
+  confederation_territory_assign: 'Raspodjela federalne teritorije'
 };
 
 const territorialPrincipleLabels = {

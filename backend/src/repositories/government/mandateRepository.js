@@ -1,5 +1,11 @@
 import { all, run } from '../../config/database.js';
-import { findMandateOption, normalizeMandateParams, parseMandatePost } from '../../../../shared/government/index.js';
+import {
+  GOVERNMENT_POSTS,
+  findMandateOption,
+  isFullyAiGoverned,
+  normalizeMandateParams,
+  parseMandatePost
+} from '../../../../shared/government/index.js';
 
 // Opcije mandata i zastavica "Premijer smije mijenjati" (REQ-SW-374, REQ-SW-375).
 function parseJson(value, fallback) {
@@ -85,12 +91,37 @@ async function savePremierMayTune({ simulationId, stateId, post, premierMayTune 
   );
 }
 
+// Map(stateId -> boolean): true ako premijer i svi ministri imaju sve opcije ukljucene (REQ-SW-543).
+async function loadFullyAiGovernedByStateId(simulationId) {
+  const placeholders = GOVERNMENT_POSTS.map(() => '?').join(',');
+  const rows = await all(
+    `SELECT state_id, post, SUM(CASE WHEN enabled = 1 THEN 1 ELSE 0 END) AS enabled
+     FROM simulation_mandates
+     WHERE simulation_id = ? AND post IN (${placeholders})
+     GROUP BY state_id, post;`,
+    [simulationId, ...GOVERNMENT_POSTS]
+  );
+  const countsByState = new Map();
+  rows.forEach((row) => {
+    const stateId = Number(row.state_id);
+    const counts = countsByState.get(stateId) ?? {};
+    counts[row.post] = Number(row.enabled) || 0;
+    countsByState.set(stateId, counts);
+  });
+  const flags = new Map();
+  for (const [stateId, counts] of countsByState) {
+    flags.set(stateId, isFullyAiGoverned(counts));
+  }
+  return flags;
+}
+
 export {
   findPremierMayTune,
   listEnabledMandates,
   listPostMandateRows,
   listPremierMayTune,
   listStateMandateRows,
+  loadFullyAiGovernedByStateId,
   loadMandateOptionState,
   saveMandateOptionRow,
   savePremierMayTune

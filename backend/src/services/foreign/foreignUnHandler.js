@@ -24,7 +24,21 @@ function planVotes(world, params, snapshot, wars) {
   };
   snapshot.membershipRequests.filter((request) => request.status === 'pending' && request.stateId !== world.stateId && !hasVoted(request, world.stateId))
     .forEach((request) => {
-      const verdict = decideMembershipVote(world.relationOf(world.stateId, request.stateId), params);
+      const applicantId = Number(request.stateId);
+      const opposedInWar = (leftIds, rightId) => wars.some((war) => {
+        const onA = (war.sides.A ?? []).includes(rightId);
+        const onB = (war.sides.B ?? []).includes(rightId);
+        if (!onA && !onB) return false;
+        const theirSide = onA ? 'A' : 'B';
+        const other = theirSide === 'A' ? 'B' : 'A';
+        return leftIds.some((id) => (war.sides[other] ?? []).includes(id));
+      });
+      const verdict = decideMembershipVote(world.relationOf(world.stateId, applicantId), params, {
+        isEnemy: world.enemies.has(applicantId),
+        isAlly: world.allies.has(applicantId),
+        enemyOfAlly: opposedInWar([...world.allies], applicantId),
+        atWarWithApplicant: opposedInWar([...world.ownStates], applicantId)
+      });
       actions.push({ type: 'membershipVote', id: request.id, vote: verdict.vote, reason: `Clanstvo ${request.stateName}: ${verdict.vote === 'yes' ? 'za' : 'protiv'} (${verdict.reason})` });
     });
   snapshot.resolutions.filter((resolution) => resolution.status === 'pending' && !hasVoted(resolution, world.stateId)).forEach((resolution) => {

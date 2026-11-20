@@ -4,6 +4,7 @@ import UnProvisionCard from './UnProvisionCard';
 import UnResolutionImfLoans from './UnResolutionImfLoans';
 import UnProvisionPalette from './UnProvisionPalette';
 import UnRuleTargetPicker from './UnRuleTargetPicker';
+import UnPeacekeepingFields from './UnPeacekeepingFields';
 import UnWarMandateFields from './UnWarMandateFields';
 import { setClauseValue, unClauseGroups, unRuleTypeCatalog } from '../utils/simulationUnUi';
 import { resolveMeasureOption } from '../utils/simulationUnMeasureUi';
@@ -12,6 +13,7 @@ import {
   countDraftProvisions,
   removeResolutionMeasure,
   resolveRuleTarget,
+  setPeacekeepingDraft,
   setRuleTarget,
   setWarMandateDraft,
   updateResolutionMeasure
@@ -86,13 +88,28 @@ function UnResolutionProvisions({ draft, memberStates, mandateWarOptions, imfLoa
             tone="mandate"
             badge="Mandat"
             title="Mandat UN vojske u ratu"
-            hint="UN vojske smeju da podrze samo izabranu stranu rata; novi mandat za isti rat gasi raniji."
-            onRemove={() => onDraftChange(setWarMandateDraft(draft, { enabled: false, warId: '', side: '' }))}
+            hint="UN vojske podrzavaju izabranu stranu; tip misije ogranicava napad (puna podrska, samo povrat, samo odbrana)."
+            onRemove={() => onDraftChange(setWarMandateDraft(draft, { enabled: false, warId: '', side: '', missionMode: 'full_support' }))}
           >
             <UnWarMandateFields
               mandate={draft.warMandate}
               mandateWarOptions={mandateWarOptions}
               onChange={(patch) => onDraftChange(setWarMandateDraft(draft, patch))}
+            />
+          </UnProvisionCard>
+        ) : null}
+
+        {draft.peacekeepingMission?.enabled ? (
+          <UnProvisionCard
+            tone="mandate"
+            badge="Misija"
+            title="Mirovna misija"
+            hint="Clanice salju bataljon pod UN komandu na ogranicen period."
+            onRemove={() => onDraftChange(setPeacekeepingDraft(draft, { enabled: false, durationTurns: 12 }))}
+          >
+            <UnPeacekeepingFields
+              mission={draft.peacekeepingMission}
+              onChange={(patch) => onDraftChange(setPeacekeepingDraft(draft, patch))}
             />
           </UnProvisionCard>
         ) : null}

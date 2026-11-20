@@ -1,9 +1,12 @@
-// Gdje se vojska smije kretati (REQ-SW-348, REQ-SW-366). relations (serijalizabilno, isto na serveru i klijentu):
-// { enemies: { drzava: [drzave] }, allies: { drzava: [drzave] }, ownStates: { drzavaVojske: [drzave] },
-//   passage: { drzava: [drzave] } }. U miru svoja teritorija i teritorija iz prava prolaza ili saveza;
-// u ratu jos i teritorija neprijatelja i drzava na istoj strani rata.
+// Gdje se vojska smije kretati (REQ-SW-348, REQ-SW-366, REQ-SW-555). relations (serijalizabilno):
+// { enemies, allies, ownStates, passage, freeMapStates? }. U miru svoja + prolaz/savez;
+// u ratu jos neprijatelji i saveznici. freeMapStates (UN): bilo koja drzana celija.
 function listOf(map, stateId) {
   return (map?.[String(stateId)] ?? []).map(Number);
+}
+
+function hasFreeMap(relations, armyStateId) {
+  return (relations.freeMapStates ?? []).map(Number).includes(Number(armyStateId));
 }
 
 function resolveOwnStates(relations, armyStateId) {
@@ -28,6 +31,12 @@ function resolveAllowedHolders(relations, armyStateId) {
 
 // holderByCell: Map celija -> drzava koja je drzi; vraca isAllowed(cell) za A*.
 function createCellAccess(holderByCell, relations, armyStateId) {
+  if (hasFreeMap(relations, armyStateId)) {
+    return (cell) => {
+      const holder = holderByCell.get(cell);
+      return holder !== undefined && holder !== null;
+    };
+  }
   const allowed = resolveAllowedHolders(relations, armyStateId);
   return (cell) => {
     const holder = holderByCell.get(cell);

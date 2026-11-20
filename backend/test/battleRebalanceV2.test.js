@@ -53,8 +53,18 @@ test('ista oprema u drugim grupama ima iste gubitke po modelu', () => {
   const together = allocateSideCasualties([low, high], funds);
   const apart = allocateSideCasualties([low, { ...high, groupId: 2 }], funds);
   for (const cat of ['armored_vehicles', 'tanks']) assert.equal(lost(together, cat), lost(apart, cat));
-  assert.equal(lost(together, 'armored_vehicles'), 10);
-  assert.equal(lost(together, 'tanks'), 0);
+  // HELTH udeo ~100:1000 — gubici prate udeo, ne „prvo sve oklopna pa tenkovi“.
+  assert.equal(lost(together, 'armored_vehicles'), 2);
+  assert.equal(lost(together, 'tanks'), 1);
+});
+
+test('puske ne gutaju sav GROUND fond prije teškog naoruzanja (REQ-SW-106 battle-v6)', () => {
+  const rifles = w(1, 'small_arms', 1, 1, 1, 1000, 1);
+  const tanks = w(2, 'tanks', 50, 50, 100, 10, 2);
+  const result = allocateSideCasualties([rifles, tanks], { airPoints: 0, groundPoints: 200 });
+  assert.ok(lost(result, 'tanks') >= 1, 'tenkovi moraju stradati dok ima pusaka');
+  assert.ok(lost(result, 'small_arms') > 0, 'puske i dalje gube udeo');
+  assert.ok(lost(result, 'small_arms') < 200, 'ne sme otici skoro sav fond samo u puske');
 });
 
 test('velicina cilja ne povecava tempo, a mali manevar ogranicava ogromnu podrsku', () => {

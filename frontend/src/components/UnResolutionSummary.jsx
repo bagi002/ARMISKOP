@@ -1,6 +1,7 @@
 import UnRuleList from './UnRuleList';
 import { describeWarMandate } from '../utils/simulationUnUi';
 import { describeUnMeasure } from '../utils/simulationUnMeasureUi';
+import { describePeacekeepingMission } from '../utils/simulationUnPeacekeepingUi';
 
 function describeSupersedes(resolution) {
   const targets = (resolution.supersedes ?? []).map((target) => `#${target.resolutionNumber} · ${target.title}`).join('; ');
@@ -34,7 +35,12 @@ function UnResolutionSummary({ resolution }) {
       ))}
       {resolution.warMandate ? <h5 className="un-summary-heading">Mandat UN vojske</h5> : null}
       {resolution.warMandate ? <p className="un-summary-line">{describeWarMandate(resolution.warMandate)}</p> : null}
-      {resolution.resolutionKind !== 'repeal' && !hasRules && !resolution.measures?.length && !resolution.warMandate ? (
+      {resolution.peacekeepingMission ? <h5 className="un-summary-heading">Mirovna misija</h5> : null}
+      {resolution.peacekeepingMission ? (
+        <p className="un-summary-line">{describePeacekeepingMission(resolution.peacekeepingMission)}</p>
+      ) : null}
+      {resolution.resolutionKind !== 'repeal' && !hasRules && !resolution.measures?.length
+        && !resolution.warMandate && !resolution.peacekeepingMission ? (
         <p className="muted-text">Rezolucija nema odredbi.</p>
       ) : null}
     </div>

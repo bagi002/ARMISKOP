@@ -114,6 +114,21 @@ function normalizeStateRestorationClause(clause) {
   };
 }
 
+function normalizeConfederationTerritoryAssignClause(clause) {
+  const mapCells = normalizeOptionalMapCells(clause.mapCells);
+  if (mapCells.length === 0) {
+    throw validationError('Raspodjela federalne teritorije zahteva bar jednu celiju.', 'confederation_territory_empty');
+  }
+  return {
+    type: 'confederation_territory_assign',
+    confederationParticipantId: parsePositiveInteger(clause.confederationParticipantId, 'Konfederacija'),
+    toParticipantId: parsePositiveInteger(clause.toParticipantId, 'Republika primaoc'),
+    toStateId: clause.toStateId ? parsePositiveInteger(clause.toStateId, 'Ciljna republika') : null,
+    mapCells,
+    recognize: clause.recognize !== false
+  };
+}
+
 const EXTENDED_CLAUSE_NORMALIZERS = {
   state_restoration: normalizeStateRestorationClause,
   lump_sum_payment: normalizeLumpSumClause,
@@ -121,7 +136,8 @@ const EXTENDED_CLAUSE_NORMALIZERS = {
   disarmament: normalizeDisarmamentClause,
   arms_limitation: normalizeArmsLimitationClause,
   non_aggression: normalizeNonAggressionClause,
-  demilitarized_zone: normalizeDemilitarizedZoneClause
+  demilitarized_zone: normalizeDemilitarizedZoneClause,
+  confederation_territory_assign: normalizeConfederationTerritoryAssignClause
 };
 
 export { EXTENDED_CLAUSE_NORMALIZERS, parsePositiveMoney };

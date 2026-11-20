@@ -36,7 +36,8 @@ function UnResolutionVotesPanel({ resolutions, memberStates, majorityThreshold, 
             </span>
             <span className="un-disclosure-meta">
               <UnVoteProgress compact yesVotes={resolution.yesVotes} noVotes={resolution.noVotes}
-                memberCount={memberStates.length} majorityThreshold={majorityThreshold} />
+                memberCount={memberStates.length} majorityThreshold={majorityThreshold}
+                votes={resolution.votes} />
               <small>ZA {resolution.yesVotes} · PROTIV {resolution.noVotes} · prag {majorityThreshold}</small>
             </span>
           </summary>
@@ -49,7 +50,8 @@ function UnResolutionVotesPanel({ resolutions, memberStates, majorityThreshold, 
             <div className="un-vote-detail-ballot">
               <h4 className="un-section-title">Glasanje</h4>
               <UnVoteProgress yesVotes={resolution.yesVotes} noVotes={resolution.noVotes}
-                memberCount={memberStates.length} majorityThreshold={majorityThreshold} />
+                memberCount={memberStates.length} majorityThreshold={majorityThreshold}
+                votes={resolution.votes} />
               <UnBallot members={memberStates} votes={resolution.votes} isBusy={isBusy}
                 onVote={(voterStateId, vote) => actions.voteResolution(resolution.id, voterStateId, vote)} />
               <div className="un-card-actions">

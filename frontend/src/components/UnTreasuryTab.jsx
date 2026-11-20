@@ -36,6 +36,7 @@ function UnTreasuryTab({ simulationId, unOrganization, armies, states = [], isBu
         </div>
         <div className="un-workspace-view" hidden={activeSection !== 'armies'}>
           <UnArmiesPanel simulationId={simulationId} unArmies={unArmies} treasuryBudget={unOrganization.treasuryBudget}
+            peacekeeping={unOrganization.peacekeeping}
             isBusy={isBusy} onCreateArmy={actions.createArmy} />
         </div>
       </div>

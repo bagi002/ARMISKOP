@@ -2,7 +2,8 @@ import {
   BUDGET_KEYS, STATE_BUDGET, resolveExpenseBudget, splitIncomeByShares, sumMandatoryByBudget
 } from '../../../../shared/economy/index.js';
 import {
-  findDirectiveOption, planMinistry, resolveCycleMandatory, resolveDesiredCap
+  DEFAULT_LABOR_TIGHT_PERCENT, findDirectiveOption, isLaborTight, planMinistry,
+  resolveCycleMandatory, resolveDesiredCap, resolveMilitaryDesire, summarizeLaborMarket
 } from '../../../../shared/government/index.js';
 import { loadMandateOptionState } from '../../repositories/government/mandateRepository.js';
 import { loadBudgetShares, loadPotBalances, syncStatePots } from '../../repositories/simulationStateBudgetPotRepository.js';
@@ -27,12 +28,19 @@ function obligationReasons(items, potKey) {
     .map((item) => `${item.label} ${eur(item.amount)}/potez`);
 }
 
-async function militaryDesire(world, cap) {
+async function militaryDesire(world, cap, balance = 0, mandatoryNext = 0, cycleTurns = 1) {
   const input = world ? await loadDefenseBudgetInput(world, 0) : null;
-  if (!input?.armies.length) return { desired: 0, reasons: ['Drzava nema vojsku.'] };
+  if (!input?.armies.length) return { desired: 0, reasons: ['Drzava nema vojsku.'], invests: false };
   const fill = input.armies.reduce((sum, army) => sum + army.request.fill, 0);
   const growth = input.armies.reduce((sum, army) => sum + army.request.growth, 0);
-  return { desired: Math.min(cap, fill + growth), reasons: [`popuna vojski ${eur(fill)}`, `rast vojski ${eur(growth)}`] };
+  const atWar = Boolean(world?.enemies?.size);
+  const surplus = Math.max(0, (Number(balance) || 0) - Math.max(0, Number(mandatoryNext) || 0) * cycleTurns);
+  const resolved = resolveMilitaryDesire({ fill, growth, atWar, cap, surplus });
+  const reasons = [`popuna vojski ${eur(fill)}`, `rast vojski ${eur(growth)}`];
+  if (resolved.boosted) reasons.push('rat: +35% zelje za vojsku');
+  if (resolved.funded) reasons.push('kasa Vojska vec pokriva zelju viskom: bez priliva preko zelja');
+  else if (resolved.invests) reasons.push('rat: visak priliva moze ici Vojsci');
+  return { desired: resolved.desired, reasons, invests: resolved.invests };
 }
 
 function topGoalReasons(plan) {
@@ -41,12 +49,41 @@ function topGoalReasons(plan) {
   return [...byGoal].sort((left, right) => right[1] - left[1]).map(([label, cost]) => `${label} ${eur(cost)}`);
 }
 
-async function ministryDesire(ministry, context, stateId, cap, currentIncome) {
+// Kasa sa vecim viskom od 2x zelje ne prima priliv preko zelja — ide ministarstvima koja jos trose (REQ-SW-532).
+function potAlreadyFunded(desired, balance, mandatoryNext, cycleTurns) {
+  const surplus = Math.max(0, (Number(balance) || 0) - Math.max(0, Number(mandatoryNext) || 0) * cycleTurns);
+  return surplus > Math.max(desired, 1) * 2;
+}
+
+function resolveMinistryInvests(ministry, option, input, plan, desired, balance, mandatoryNext, cycleTurns) {
+  if (option.params?.investSurplus === false) return false;
+  if (plan.idleCash || plan.laborTight) return false;
+  if (potAlreadyFunded(desired, balance, mandatoryNext, cycleTurns)) return false;
+  if (ministry === 'industry') {
+    const employment = (option.params?.goals ?? []).find((goal) => goal.key === 'employment' && goal.enabled);
+    const threshold = Number(employment?.threshold);
+    const labor = summarizeLaborMarket(input.cities ?? []);
+    if (isLaborTight(labor, Number.isFinite(threshold) ? threshold : DEFAULT_LABOR_TIGHT_PERCENT)) return false;
+  }
+  return true;
+}
+
+async function ministryDesire(ministry, context, stateId, cap, currentIncome, balance, mandatoryNext, cycleTurns) {
   const option = await loadMandateOptionState(stateId, findDirectiveOption(ministry).key, ministry);
   if (!option.enabled) return { desired: currentIncome, reasons: ['bez mandata ministra: zadrzava sadasnji priliv'] };
   const input = await buildMinistryInput(ministry, context, stateId);
   const plan = planMinistry(ministry, { ...input, pot: cap + (input.upkeep ?? 0) }, { ...option.params, enabled: true, budgetSharePercent: 100, reserve: 0, investSurplus: false });
-  return { desired: Math.min(cap, plan.spent), reasons: topGoalReasons(plan), invests: option.params?.investSurplus !== false };
+  const desired = Math.min(cap, plan.spent);
+  const invests = resolveMinistryInvests(ministry, option, input, plan, desired, balance, mandatoryNext, cycleTurns);
+  const reasons = topGoalReasons(plan);
+  if (!invests && (plan.laborTight || plan.idleCash)) {
+    reasons.unshift(ministry === 'industry'
+      ? 'trziste rada zategnuto: priliv viska ide obrazovanju'
+      : 'kasa ima zaglavljeni visak: priliv viska ide obrazovanju');
+  } else if (!invests && potAlreadyFunded(desired, balance, mandatoryNext, cycleTurns)) {
+    reasons.unshift('kasa vec pokriva zelju viskom: bez novog priliva za ulaganje');
+  }
+  return { desired, reasons, invests };
 }
 
 // Ulaz odluke premijera (planStateBudget) ili null kada drzava nema podijeljen budzet; world iz loadPremierWorld.
@@ -68,8 +105,13 @@ async function loadBudgetInput(world, cycleTurns, profile) {
       resolveCycleMandatory(mandatoryNext[key], balances[key], cycleTurns), currentIncome, Math.max(0, expectedIncome) * cycleTurns
     );
     let desire = { desired: 0, reasons: ['bez ministra spoljnih poslova: samo obaveze'] };
-    if (key === STATE_BUDGET.MILITARY) desire = await militaryDesire(world, cap);
-    else if (MINISTRY_OF_POT[key]) desire = await ministryDesire(MINISTRY_OF_POT[key], context, world.stateId, cap, currentIncome);
+    if (key === STATE_BUDGET.MILITARY) {
+      desire = await militaryDesire(world, cap, balances[key], mandatoryNext[key], cycleTurns);
+    } else if (MINISTRY_OF_POT[key]) {
+      desire = await ministryDesire(
+        MINISTRY_OF_POT[key], context, world.stateId, cap, currentIncome, balances[key], mandatoryNext[key], cycleTurns
+      );
+    }
     // Zeljeno pokriva bar tekuce obaveze ciklusa, da priliv ne trosi rezervu kase.
     const running = Math.min(cap, Math.max(0, mandatoryNext[key]) * cycleTurns);
     proposals[key] = {

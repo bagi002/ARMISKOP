@@ -45,12 +45,29 @@ function retreatActions(world, battle) {
   return actions;
 }
 
+function reachableGround(world, pool, battle, maxKm) {
+  return pool
+    .filter((block) => block.kind === 'ground' && distanceKm(world, block.cell, battle.cell) <= maxKm)
+    .reduce((sum, block) => sum + block.strength, 0);
+}
+
 function planBattles(world, pool, params) {
   const actions = [];
   const notes = [];
   for (const battle of world.battles) {
     let our = battle.ourStrength;
     let reinforced = false;
+    // Bez nade da stignemo bar 0.5 odnosa: ne hraniti bitku; povuci ako smije (REQ-SW-548).
+    const reachable = reachableGround(world, pool, battle, params.reinforceKm);
+    if (ratioOf(our + reachable, battle.enemyStrength) < 0.5) {
+      notes.push(`Bitka ${battle.name ?? `#${battle.id}`}: beznadezna (dostupno ${Math.round(our + reachable)} vs ${Math.round(battle.enemyStrength)})`);
+      if (params.allowRetreat) {
+        const retreats = retreatActions(world, battle);
+        actions.push(...retreats);
+        if (!retreats.length) notes.push(`Bitka ${battle.name ?? `#${battle.id}`}: povlacenje nije moguce (rucna naredjenja).`);
+      }
+      continue;
+    }
     while (ratioOf(our, battle.enemyStrength) < params.reinforceRatio) {
       const found = takeNearest(world, pool, battle.cell, params.reinforceKm, 'ground');
       if (!found) break;

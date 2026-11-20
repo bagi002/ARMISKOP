@@ -22,7 +22,9 @@ function ArmyGeneralView({ simulationId, armyId }) {
           <span className="mandate-chip">{enabledCount} / {record.options.length} ukljuceno</span>
         </header>
         <p className="dir-hint">
-          General radi posle obracuna poteza i samo sa jedinicama bez rucnog naredjenja; njegova naredjenja na mapi su oznacena sa AI.
+          {record.mandateDriven
+            ? 'UN vojska: AI general uvijek ukljucen; ciljevi i neprijatelji dolaze iskljucivo iz vazecih mandata rezolucija.'
+            : 'General radi posle obracuna poteza i samo sa jedinicama bez rucnog naredjenja; njegova naredjenja na mapi su oznacena sa AI.'}
           Rucno naredjenje jedinici uvijek ima prednost.
         </p>
         <div className="mandate-options">

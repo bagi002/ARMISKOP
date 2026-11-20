@@ -107,6 +107,12 @@ const TEXT_BUILDERS = {
   confederation_withdrawal: (clause, participants, confederationMembers) => {
     const confederation = clause.confederationStateName || clause.fromStateName || participantName(participants, clause.confederationParticipantId);
     return `${memberName(clause, participants, confederationMembers)} istupa iz konfederacije ${confederation}.`;
+  },
+  confederation_territory_assign: (clause, participants) => {
+    const confederation = clause.fromStateName || participantName(participants, clause.confederationParticipantId);
+    const receiver = clause.toStateName || participantName(participants, clause.toParticipantId);
+    const cells = clause.mapCells?.length ?? clause.parameters?.cellCount ?? 0;
+    return `${confederation} ustupa federalnu teritoriju (${cells} celija) republici ${receiver}.`;
   }
 };
 

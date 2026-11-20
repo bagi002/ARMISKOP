@@ -6,8 +6,8 @@ import { listWarParticipantRows } from '../simulationWarSharedRepository.js';
 import { findSimulationTurnNumber } from '../simulationArmyReserveRepository.js';
 import { orderError } from './orderTargetResolver.js';
 
-// Avijacija ulazi u bitku samo izricitim naredjenjem, ako je bitka u dometu njene baze (REQ-SW-357).
-// rows: vazduhoplovne i helikopterske jedinice (map_cell je baza, state_id drzava vojske).
+// Rucni ulazak avijacije u bitku u istom potezu (REQ-SW-357, REQ-SW-538); automatski ulazak ide
+// pri kretanju kada je centar u dometu baze. rows: vazduhoplovne/helikopterske (map_cell = baza).
 async function joinAirUnitsToBattle({ simulationId, context, battleId, rows, membersOf }) {
   const [battle] = await all(
     "SELECT id, war_id, attacker_side, map_center_cell FROM simulation_battles WHERE simulation_id = ? AND id = ? AND status = 'active';",

@@ -112,7 +112,12 @@ async function runNextTurn(simulationId, battleApprovals) {
     }
   }
 
-  await executeSimulationNextTurn(simulationId, { battleApprovals: battleApprovals ?? new Map() });
+  {
+    const timing = process.env.ARMISKOP_TURN_TIMING === '1';
+    const started = timing ? Date.now() : 0;
+    await executeSimulationNextTurn(simulationId, { battleApprovals: battleApprovals ?? new Map() });
+    if (timing) console.info(`[turn-timing] Osnovni obracun poteza: ${Date.now() - started}ms`);
+  }
   // Potez je vec upisan: greska jedne AI faze ne preskace ostale (REQ-SW-455).
   // Neizabrani tenderi dobijaju najbolju ponudu pre sjednice uprave (REQ-SW-289).
   await runPhase('Tenderi nisu obradjeni', () => processTenderDeadlines(simulationId));
@@ -138,10 +143,14 @@ async function runNextTurn(simulationId, battleApprovals) {
 }
 
 async function runPhase(label, phase) {
+  const timing = process.env.ARMISKOP_TURN_TIMING === '1';
+  const started = timing ? Date.now() : 0;
   try {
     await phase();
   } catch (error) {
     console.error(`${label}:`, error);
+  } finally {
+    if (timing) console.info(`[turn-timing] ${label}: ${Date.now() - started}ms`);
   }
 }
 

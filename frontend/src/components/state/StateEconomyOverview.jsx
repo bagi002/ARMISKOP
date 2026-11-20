@@ -41,6 +41,14 @@ function StateEconomyOverview({ record, onOpenView }) {
         </DashCard>
       </div>
       <div className="state-facts">
+        {record.state.isConfederation ? (
+          <Fact
+            label="Doprinosi clanica (procena)"
+            value={formatEur(record.confederationContributionsTotal ?? 0)}
+            tone="is-in"
+            onClick={() => onOpenView('contributions')}
+          />
+        ) : null}
         <Fact label="Odrzavanje vojske po potezu" value={formatEur(armyUpkeep.summary.perTurn)} tone="is-out" onClick={() => onOpenView('upkeep')} />
         <Fact label="Nas dug" value={formatEur(debts.owedSummary.remainingAmount)} tone={debts.owedSummary.remainingAmount > 0 ? 'is-out' : ''} onClick={() => onOpenView('loans')} />
         <Fact label="Drugi nam duguju" value={formatEur(debts.receivableSummary.remainingAmount)} tone={debts.receivableSummary.remainingAmount > 0 ? 'is-in' : ''} onClick={() => onOpenView('loans')} />

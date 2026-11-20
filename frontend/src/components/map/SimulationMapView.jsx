@@ -14,10 +14,19 @@ import MapLegend from './MapLegend';
 import { buildCityMarkers } from '../../utils/cityEconomyUi';
 
 const LEGEND_STORAGE_KEY = 'armiskop.mapLegendVisible';
+const DECOR_STORAGE_KEY = 'armiskop.mapDecorVisible';
 
 function readLegendPreference() {
   try {
     return window.localStorage.getItem(LEGEND_STORAGE_KEY) !== 'false';
+  } catch {
+    return true;
+  }
+}
+
+function readDecorPreference() {
+  try {
+    return window.localStorage.getItem(DECOR_STORAGE_KEY) !== 'false';
   } catch {
     return true;
   }
@@ -50,11 +59,20 @@ function SimulationMapView({
   const selectedForRenderer = useMemo(() => new Set([...mapUnits.selectedIds, ...mapUnits.highlightIds]), [mapUnits.selectedIds, mapUnits.highlightIds]);
   const [mode, setMode] = useState('states');
   const [areCitiesVisible, setAreCitiesVisible] = useState(true);
+  const [areDetailsVisible, setAreDetailsVisible] = useState(readDecorPreference);
   const cityMarkers = useMemo(() => buildCityMarkers(record.map, record.cities ?? []), [record]);
   const [isLegendVisible, setIsLegendVisible] = useState(readLegendPreference);
   const toggleLegend = () => setIsLegendVisible((visible) => {
     try {
       window.localStorage.setItem(LEGEND_STORAGE_KEY, String(!visible));
+    } catch {
+      // Podesavanje prikaza nije kriticno ako localStorage nije dostupan.
+    }
+    return !visible;
+  });
+  const toggleDetails = () => setAreDetailsVisible((visible) => {
+    try {
+      window.localStorage.setItem(DECOR_STORAGE_KEY, String(!visible));
     } catch {
       // Podesavanje prikaza nije kriticno ako localStorage nije dostupan.
     }
@@ -106,6 +124,15 @@ function SimulationMapView({
               {areCitiesVisible ? `Sakrij gradove (${cityMarkers.length})` : `Prikazi gradove (${cityMarkers.length})`}
             </button>
           ) : null}
+          <button
+            type="button"
+            className="button secondary"
+            onClick={toggleDetails}
+            aria-pressed={areDetailsVisible}
+            title={areDetailsVisible ? 'Sakrij rijeke, sume, puteve i naselja' : 'Prikazi rijeke, sume, puteve i naselja'}
+          >
+            {areDetailsVisible ? 'Sakrij detalje' : 'Prikazi detalje'}
+          </button>
           {airBaseBuilder.canBuild && simulationId ? (
             <button type="button" className="button secondary" onClick={airBaseBuilder.toggle} aria-pressed={airBaseBuilder.isActive}
               title="Nova vazduhoplovna baza na celiji tvoje drzave van grada">
@@ -129,6 +156,7 @@ function SimulationMapView({
           ariaLabel="Politicka mapa simulacije"
           highlightKey={highlightKey}
           showCities={areCitiesVisible}
+          showDecor={areDetailsVisible}
           onSelect={handleSelect}
           onHoverChange={(target) => setHighlightKey(target?.kind === 'state' ? target.stateKey : null)}
           overlay={mapUnits.overlay}
@@ -138,9 +166,20 @@ function SimulationMapView({
           focus={focus}
           hint={airBaseBuilder.hint ?? mapUnits.hint}
           airRangePoints={mapUnits.airRangePoints}
+          pickOptions={() => ({
+            preferCity: mapUnits.pending?.type === 'garrison'
+              || mapUnits.pending?.type === 'rebase'
+              || mapUnits.isAirOnly
+          })}
         >
           {airBaseBuilder.isActive ? <MapAirBasePanel builder={airBaseBuilder} /> : <MapUnitPanel units={mapUnits} simulationId={simulationId} onClose={mapUnits.clearSelection} />}
-          <MapUnitContextMenu menu={menu} ownStateIds={ownStateIds} onAction={mapUnits.issue} onClose={() => setMenu(null)} />
+          <MapUnitContextMenu
+            menu={menu}
+            ownStateIds={ownStateIds}
+            airborneOnly={mapUnits.isAirOnly}
+            onAction={mapUnits.issue}
+            onClose={() => setMenu(null)}
+          />
         </CanvasMapFrame>
       </div>
       {isLegendVisible ? (

@@ -1,4 +1,4 @@
-// Sporazumi, ultimatumi i UN glasanje ministra spoljnih poslova (REQ-SW-435..437): ciste funkcije.
+// Sporazumi, ultimatumi i UN glasanje ministra spoljnih poslova (REQ-SW-435..437, REQ-SW-565): ciste funkcije.
 const TREATY_THRESHOLDS = Object.freeze({
   non_aggression: 'nonAggressionRelation',
   trade: 'tradeRelation',
@@ -13,20 +13,35 @@ function treatyThreshold(kind, params) {
   return params[TREATY_THRESHOLDS[kind]] ?? 100;
 }
 
-function decideTreatyOffer(kind, relation, params) {
+function decideTreatyOffer(kind, relation, params, context = {}) {
+  // Ne prihvataj savez sa neprijateljem naseg saveznika / dok smo u ratu sa njim.
+  if (kind === 'alliance' && (context.isEnemy || context.enemyOfAlly)) {
+    return { accept: false, reason: context.isEnemy ? 'ratujemo protiv predlagaca' : 'predlagac ratuje protiv naseg saveznika' };
+  }
   const needed = treatyThreshold(kind, params) - params.acceptMargin;
   const accept = relation >= needed;
   return { accept, reason: `odnos ${Math.round(relation)} ${accept ? '>=' : '<'} ${needed}` };
 }
 
-// candidates: [{ stateId, name, relation, blockedKinds: Set }]; vraca najbolji predlog ili null.
+// Score: margin odnosa + bonus za granicu i zajednicke neprijatelje (savez).
+function scoreTreatyCandidate(candidate, kind, params) {
+  const margin = candidate.relation - treatyThreshold(kind, params);
+  let score = margin;
+  if (candidate.sharesBorder) score += 8;
+  if (kind === 'alliance') score += Math.min(20, (candidate.sharedEnemyCount ?? 0) * 10);
+  if (kind === 'alliance' && (candidate.isEnemy || candidate.enemyOfAlly)) return null;
+  return score;
+}
+
+// candidates: [{ stateId, name, relation, blockedKinds, sharesBorder?, sharedEnemyCount?, isEnemy?, enemyOfAlly? }].
 function pickTreatyProposal(candidates, params) {
   let best = null;
   candidates.forEach((candidate) => {
     PROPOSAL_ORDER.forEach((kind) => {
       if (candidate.blockedKinds.has(kind) || candidate.relation < treatyThreshold(kind, params)) return;
-      const margin = candidate.relation - treatyThreshold(kind, params);
-      if (!best || margin > best.margin) best = { ...candidate, kind, margin };
+      const score = scoreTreatyCandidate(candidate, kind, params);
+      if (score === null) return;
+      if (!best || score > best.score) best = { ...candidate, kind, margin: score, score };
     });
   });
   return best;
@@ -54,7 +69,17 @@ function pickUltimatumTarget(neighbors, ourPoints, params) {
   return eligible[0] ?? null;
 }
 
-function decideMembershipVote(relation, params) {
+// context: { isEnemy?, isAlly?, enemyOfAlly?, atWarWithApplicant? }.
+function decideMembershipVote(relation, params, context = {}) {
+  if (context.isEnemy || context.atWarWithApplicant) {
+    return { vote: 'no', reason: 'aplikant ratuje protiv nas' };
+  }
+  if (context.enemyOfAlly) {
+    return { vote: 'no', reason: 'aplikant ratuje protiv naseg saveznika' };
+  }
+  if (context.isAlly) {
+    return { vote: 'yes', reason: 'saveznik' };
+  }
   return relation >= params.membershipVoteRelation
     ? { vote: 'yes', reason: `odnos ${Math.round(relation)}` }
     : { vote: 'no', reason: `odnos ${Math.round(relation)}` };

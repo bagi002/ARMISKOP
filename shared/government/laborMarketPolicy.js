@@ -1,7 +1,8 @@
-// Trziste rada drzave (REQ-SW-522). Racionalizacija smanjuje radna mjesta za isti ucinak: dok ima nezaposlenih
-// fabrike su popunjene, pa ona ne dize profit i samo pravi nezaposlene; vrijedi tek kada radnika fali.
+// Trziste rada drzave (REQ-SW-522, REQ-SW-532). Racionalizacija smanjuje radna mjesta za isti ucinak: dok ima
+// nezaposlenih fabrike su popunjene, pa ona ne dize profit i samo pravi nezaposlene; vrijedi tek kada radnika fali.
 const SHORTAGE_FULL_BOOST_PERCENT = 20;
 const MAX_RATIONALIZATION_BOOST = 1;
+const DEFAULT_LABOR_TIGHT_PERCENT = 3;
 
 // cities: [{ employed, unemployed, jobCapacity, isOccupied? }]; okupirani gradovi se ne racunaju.
 function summarizeLaborMarket(cities = []) {
@@ -19,15 +20,21 @@ function summarizeLaborMarket(cities = []) {
   };
 }
 
-// Mnozilac koristi racionalizacije: 0 pri nezaposlenosti od praga navise, 1 pri 0%, do 2 kada fali radnika.
-// Prag 0 iskljucuje uticaj trzista rada (mnozilac 1).
+// Mnozilac koristi racionalizacije (REQ-SW-522, REQ-SW-553):
+// 0 na pragu nezaposlenosti i iznad; linearno do punog maksimuma (2) pri 0% nezaposlenosti —
+// nula nezaposlenih je najjaci znak za racionalizaciju i ulaganje u univerzitete.
+// Nepopunjena radna mjesta drze maksimum. Prag 0 iskljucuje uticaj (mnozilac 1).
 function resolveRationalizationFactor(labor, thresholdPercent) {
   const threshold = Number(thresholdPercent) || 0;
   if (threshold <= 0 || !labor || labor.residents <= 0) return 1;
+  if (labor.unemploymentPercent >= threshold) return 0;
+  const tightness = 1 - labor.unemploymentPercent / threshold;
+  const fromUnemployment = tightness * (1 + MAX_RATIONALIZATION_BOOST);
   if (labor.shortagePercent > 0) {
-    return 1 + MAX_RATIONALIZATION_BOOST * Math.min(1, labor.shortagePercent / SHORTAGE_FULL_BOOST_PERCENT);
+    const fromShortage = 1 + MAX_RATIONALIZATION_BOOST * Math.min(1, labor.shortagePercent / SHORTAGE_FULL_BOOST_PERCENT);
+    return Math.min(1 + MAX_RATIONALIZATION_BOOST, Math.max(fromUnemployment, fromShortage));
   }
-  return Math.max(0, 1 - labor.unemploymentPercent / threshold);
+  return fromUnemployment;
 }
 
 function describeLabor(labor) {
@@ -35,4 +42,25 @@ function describeLabor(labor) {
   return labor.shortagePercent > 0 ? `${base}, nepopunjeno ${labor.shortagePercent.toFixed(1)}% radnih mjesta` : base;
 }
 
-export { describeLabor, resolveRationalizationFactor, summarizeLaborMarket };
+// Trziste je zategnuto: nema smisla siriti fabrike; treba inzenjeri / racionalizacija (REQ-SW-532).
+function isLaborTight(labor, thresholdPercent = DEFAULT_LABOR_TIGHT_PERCENT) {
+  const threshold = Number(thresholdPercent);
+  if (!labor || labor.residents <= 0 || !Number.isFinite(threshold)) return false;
+  return labor.unemploymentPercent <= threshold;
+}
+
+// Nula nezaposlenih = najjaci signal za univerzitete i profil racionalizacije (REQ-SW-553).
+function laborZeroUnemployment(labor) {
+  return Boolean(labor && labor.residents > 0 && labor.unemploymentPercent <= 0);
+}
+
+export {
+  DEFAULT_LABOR_TIGHT_PERCENT,
+  describeLabor,
+  isLaborTight,
+  laborZeroUnemployment,
+  MAX_RATIONALIZATION_BOOST,
+  resolveRationalizationFactor,
+  SHORTAGE_FULL_BOOST_PERCENT,
+  summarizeLaborMarket
+};

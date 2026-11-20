@@ -68,9 +68,13 @@ function planRecruit(army, params) {
       }
     }
   });
+  // Oslabljene jedinice: prvo ljudi do formacije (puske stizu refill-om posle staff), inace min(formacija, puske) (REQ-SW-561).
   const additions = units.map((group) => {
-    const target = Math.min(resolveDefaultPersonnel(group.unitType), group.counts.small_arms ?? 0);
-    return { group, add: target >= PERSONNEL_LIMITS.min ? target - group.personnel : 0 };
+    const formation = resolveDefaultPersonnel(group.unitType);
+    const rifles = group.counts.small_arms ?? 0;
+    const target = Math.min(formation, riflesExpected ? formation : rifles);
+    const add = target > group.personnel && target >= PERSONNEL_LIMITS.min ? target - group.personnel : 0;
+    return { group, add };
   }).filter((entry) => entry.add > 0).sort((left, right) => right.add - left.add);
   additions.forEach(({ group, add }) => {
     const affordable = Math.floor(salaryLeft / SOLDIER_SALARY.active);

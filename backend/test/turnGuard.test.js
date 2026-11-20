@@ -6,8 +6,9 @@ import path from 'node:path';
 
 process.env.ARMISKOP_DB_PATH = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'armiskop-turn-guard-')), 'guard.sqlite');
 
-const { initializeDatabase, run } = await import('../src/config/database.js');
+const { all, initializeDatabase, run } = await import('../src/config/database.js');
 const { parseExpectedTurnNumber, runTurnExclusive } = await import('../src/services/simulationTurnGuard.js');
+const { updateSimulationTimeline } = await import('../src/repositories/simulationTurnRepository.js');
 
 await initializeDatabase();
 const inserted = await run(
@@ -39,4 +40,12 @@ test('zastareli ocekivani potez se odbija, tacan prolazi', async () => {
 test('greska obracuna oslobadja zakljucavanje', async () => {
   await assert.rejects(runTurnExclusive(simulationId, null, async () => { throw new Error('pad'); }), /pad/);
   assert.equal(await runTurnExclusive(simulationId, null, async () => 'opet'), 'opet');
+});
+
+test('CAS upis timeline odbija drugi pomak istog poteza', async () => {
+  await updateSimulationTimeline(simulationId, 2030, 4, 5, 4);
+  await assert.rejects(updateSimulationTimeline(simulationId, 2030, 7, 5, 4), { code: 'turn_already_processed' });
+  const [row] = await all('SELECT turn_number, current_month FROM simulations WHERE id = ?;', [simulationId]);
+  assert.equal(Number(row.turn_number), 5);
+  assert.equal(Number(row.current_month), 4);
 });

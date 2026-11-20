@@ -7,7 +7,7 @@ import GeneralGoalForm from './GeneralGoalForm';
 // oznaka "ministar odbrane" za ciljeve koje je postavio ministar (REQ-SW-409).
 function GeneralGoalsCard({ record, busy, onAdd, onUpdate, onMove, onDelete }) {
   const [editing, setEditing] = useState(null);
-  const { goals, choices, sectors } = record;
+  const { goals, choices, sectors, mandateDriven } = record;
   const close = () => setEditing(null);
   const submit = async (payload) => {
     const ok = editing === 'new' ? await onAdd(payload) : await onUpdate(editing, payload.params);
@@ -18,8 +18,16 @@ function GeneralGoalsCard({ record, busy, onAdd, onUpdate, onMove, onDelete }) {
     <section className="panel-card army-card general-card">
       <header className="army-card-head">
         <h2>Ciljevi</h2>
-        <button type="button" className="button ghost" disabled={busy || editing !== null} onClick={() => setEditing('new')}>Dodaj cilj</button>
+        {mandateDriven ? null : (
+          <button type="button" className="button ghost" disabled={busy || editing !== null} onClick={() => setEditing('new')}>Dodaj cilj</button>
+        )}
       </header>
+      {mandateDriven ? (
+        <p className="dir-hint">
+          UN vojska: ciljeve postavlja vazeci mandat rezolucije (napad samo na stranu naspram mandata).
+          Rucna izmjena nije dozvoljena.
+        </p>
+      ) : null}
       {goals.length === 0 ? <p className="dir-hint">Nema zadatih ciljeva - general brani cijelu drzavu (20% snaga u rezervi).</p> : null}
       <ol className="general-goals">
         {goals.map((goal, index) => (
@@ -31,22 +39,28 @@ function GeneralGoalsCard({ record, busy, onAdd, onUpdate, onMove, onDelete }) {
                 <span className="general-goal-text">
                   <strong>
                     {index + 1}. {goal.label}
-                    {goal.setBy === 'minister' ? <span className="mandate-chip" title="Izmjena GM-a preuzima ciljeve od ministra">ministar odbrane</span> : null}
+                    {mandateDriven ? (
+                      <span className="mandate-chip" title="Iz vazecih UN rezolucija o mandatu">mandat UN</span>
+                    ) : goal.setBy === 'minister' ? (
+                      <span className="mandate-chip" title="Izmjena GM-a preuzima ciljeve od ministra">ministar odbrane</span>
+                    ) : null}
                   </strong>
                   <small>{describeGoal(goal, choices)}</small>
                 </span>
-                <span className="general-goal-actions">
-                  <button type="button" className="button ghost" title="Vise prioriteta" disabled={busy || index === 0} onClick={() => onMove(goal.id, 'up')}>↑</button>
-                  <button type="button" className="button ghost" title="Manje prioriteta" disabled={busy || index === goals.length - 1} onClick={() => onMove(goal.id, 'down')}>↓</button>
-                  <button type="button" className="button ghost" disabled={busy || editing !== null} onClick={() => setEditing(goal.id)}>Izmijeni</button>
-                  <button type="button" className="button ghost danger" disabled={busy} onClick={() => onDelete(goal.id)}>Obrisi</button>
-                </span>
+                {mandateDriven ? null : (
+                  <span className="general-goal-actions">
+                    <button type="button" className="button ghost" title="Vise prioriteta" disabled={busy || index === 0} onClick={() => onMove(goal.id, 'up')}>↑</button>
+                    <button type="button" className="button ghost" title="Manje prioriteta" disabled={busy || index === goals.length - 1} onClick={() => onMove(goal.id, 'down')}>↓</button>
+                    <button type="button" className="button ghost" disabled={busy || editing !== null} onClick={() => setEditing(goal.id)}>Izmijeni</button>
+                    <button type="button" className="button ghost danger" disabled={busy} onClick={() => onDelete(goal.id)}>Obrisi</button>
+                  </span>
+                )}
               </>
             )}
           </li>
         ))}
       </ol>
-      {editing === 'new' ? <GeneralGoalForm choices={choices} ownStateId={record.stateId} busy={busy} onSubmit={submit} onCancel={close} /> : null}
+      {editing === 'new' && !mandateDriven ? <GeneralGoalForm choices={choices} ownStateId={record.stateId} busy={busy} onSubmit={submit} onCancel={close} /> : null}
       <h3 className="general-subtitle">Sektori fronta</h3>
       {sectors.length === 0 ? <p className="dir-hint">Nema sektora - nijedan cilj trenutno nema neprijatelja ni metu.</p> : (
         <ul className="general-sectors">

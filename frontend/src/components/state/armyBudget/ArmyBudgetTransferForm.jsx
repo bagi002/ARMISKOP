@@ -54,9 +54,9 @@ function ArmyBudgetTransferForm({ view, onTransfer }) {
       <SourceSelect label="U" value={to} view={view} onChange={setTo} />
       <label className="budget-transfer-amount">
         <span>Iznos (EUR)</span>
-        <input type="number" min="0" step="1000" value={amount} onChange={(event) => setAmount(event.target.value)} />
+        <input type="number" min="0" step="0.01" value={amount} onChange={(event) => setAmount(event.target.value)} />
         <div className="budget-transfer-quick">
-          <button type="button" onClick={() => setAmount(String(Math.floor(available)))} disabled={available <= 0}>Sve</button>
+          <button type="button" onClick={() => setAmount(String(Math.round(available * 100) / 100))} disabled={available <= 0}>Sve</button>
         </div>
       </label>
       <button type="submit" className="button" disabled={!canSubmit}>Prebaci</button>

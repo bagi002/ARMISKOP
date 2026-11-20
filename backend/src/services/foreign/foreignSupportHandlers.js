@@ -2,7 +2,7 @@ import {
   buildPeaceTerms, describePeaceTerms, pickGrantTarget, planConfederation, resolveSurplus, roundDown
 } from '../../../../shared/government/index.js';
 import {
-  deleteConfederationMember, findConfederationMembership, findStateFlags, hasActiveBattle, listConfederations, updateConfederationContribution
+  findConfederationMembership, findStateFlags, hasActiveBattle, listConfederations, updateConfederationContribution
 } from '../../repositories/cabinet/cabinetLookupRepository.js';
 import { listOpenDecisionsByKind } from '../../repositories/government/pendingDecisionRepository.js';
 import { listRegularStateIds, loadLatestArmyPoints } from '../../repositories/premier/premierWarRepository.js';
@@ -12,6 +12,7 @@ import { attempt } from '../general/generalReport.js';
 import { createPendingDecision } from '../government/pendingDecisionService.js';
 import { loadFinanceState } from '../finance/financeContext.js';
 import { createSimulationStateBudgetTransferRecord } from '../simulationStateBudgetTransferService.js';
+import { declareIndependence } from '../confederation/independenceService.js';
 
 // Grantovi, konfederacija i sablon mira (REQ-SW-438, REQ-SW-440, REQ-SW-441).
 async function planGrants(world, params) {
@@ -47,7 +48,7 @@ async function planConfederationOption(world, params) {
   const pendingJoin = (await listOpenDecisionsByKind(world.simulationId, 'confederation_join')).some((decision) => Number(decision.payload.memberId) === world.stateId);
   const decision = planConfederation({ membership, candidates, pendingJoin }, params);
   if (!decision.action) return { actions: [], skipped: [], notes: [decision.reason] };
-  if (decision.action === 'leave' && await hasActiveBattle(world.simulationId, world.stateId)) {
+  if (decision.action === 'declare_independence' && await hasActiveBattle(world.simulationId, world.stateId)) {
     return { actions: [], skipped: [`${decision.reason}: odlozeno, drzava je u aktivnoj bitci.`], notes: [] };
   }
   return { actions: [{ ...decision, membership }], skipped: [], notes: [] };
@@ -55,10 +56,16 @@ async function planConfederationOption(world, params) {
 
 async function executeConfederation({ simulationId, world, plan, params, report, turnNumber }) {
   for (const action of plan.actions) {
-    await attempt(report, action.reason, () => {
-      if (action.action === 'leave') return withTransaction(() => deleteConfederationMember(simulationId, world.stateId));
-      if (action.action === 'contribution') return withTransaction(() => updateConfederationContribution(simulationId, world.stateId, params.contributionPercent));
-      return withTransaction(() => createPendingDecision({
+    await attempt(report, action.reason, async () => {
+      if (action.action === 'declare_independence') {
+        await declareIndependence(simulationId, world.stateId);
+        return;
+      }
+      if (action.action === 'contribution') {
+        await withTransaction(() => updateConfederationContribution(simulationId, world.stateId, params.contributionPercent));
+        return;
+      }
+      await withTransaction(() => createPendingDecision({
         simulationId, stateId: action.target.stateId, post: 'foreign', optionKey: 'foreign.consent', kind: 'confederation_join',
         payload: { memberId: world.stateId, memberName: world.stateName, confederationName: action.target.name, contributionPercent: params.contributionPercent },
         summary: `${world.stateName} trazi pristup konfederaciji ${action.target.name} uz doprinos ${params.contributionPercent}%.`,

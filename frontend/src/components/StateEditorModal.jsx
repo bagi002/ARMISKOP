@@ -3,6 +3,7 @@ import { filterGeneratedMemberDrafts } from '../utils/generatedConfederationMemb
 import { resolveInitialConversionMembers, resolveInitialMemberBudgets } from '../utils/simulationStatesUi';
 import ConfederationGeneratedMembersEditor from './ConfederationGeneratedMembersEditor';
 import ConfederationMembersEditor from './ConfederationMembersEditor';
+import ConfederationMembersReadonly from './ConfederationMembersReadonly';
 import StateDebtSnapshot from './StateDebtSnapshot';
 import ConfederationSplitMap from './map/ConfederationSplitMap';
 import { memberLayoutKey } from '../utils/mapEngine.js';
@@ -12,7 +13,7 @@ function StateEditorModal({
   isOpen,
   mode,
   initialDraft,
-  availableMemberStates,
+  availableMemberStates = [],
   isSaving,
   isDeleting = false,
   debtSummary = null,
@@ -51,8 +52,17 @@ function StateEditorModal({
     [initialDraft.type, mode]
   );
   const canConvertToConfederation = mode === 'edit' && initialDraft.type === 'standard';
-  const usesExistingMembersEditor = (mode === 'create' && type === 'confederation') || isExistingConfederation;
+  const usesCreateMembersEditor = mode === 'create' && type === 'confederation';
   const usesConversionEditor = canConvertToConfederation && type === 'confederation';
+  const readonlyMembers = useMemo(() => {
+    if (!isExistingConfederation) return [];
+    return (initialDraft.memberBudgets ?? []).map((entry) => ({
+      stateId: entry.stateId,
+      name: entry.name
+        ?? availableMemberStates.find((state) => Number(state.id) === Number(entry.stateId))?.name
+        ?? `Drzava #${entry.stateId}`
+    }));
+  }, [availableMemberStates, initialDraft.memberBudgets, isExistingConfederation]);
 
   const submitLabel = mode === 'create' ? 'Kreiraj drzavu' : 'Sacuvaj izmene';
   const modalTitle = mode === 'create' ? 'Kreiraj drzavu' : 'Uredi drzavu';
@@ -78,7 +88,10 @@ function StateEditorModal({
       name: name.trim(),
       type,
       color: color || null,
-      memberBudgets: usesExistingMembersEditor ? normalizedMembers : [],
+      // Postojeca konfederacija: clanstvo se ne salje (doprinosi / primi / nezavisnost).
+      ...(isExistingConfederation
+        ? {}
+        : { memberBudgets: usesCreateMembersEditor ? normalizedMembers : [] }),
       conversionMembers: usesConversionEditor ? normalizedConversionMembers : [],
       ...(usesConversionEditor && splitLayout ? { conversionMapAnchors: splitLayout.anchors } : {})
     });
@@ -145,7 +158,11 @@ function StateEditorModal({
 
           {mode === 'edit' ? <StateDebtSnapshot debtSummary={debtSummary} /> : null}
 
-          {usesExistingMembersEditor ? (
+          {isExistingConfederation ? (
+            <ConfederationMembersReadonly members={readonlyMembers} />
+          ) : null}
+
+          {usesCreateMembersEditor ? (
             <ConfederationMembersEditor
               memberBudgets={memberBudgets}
               availableMemberStates={availableMemberStates}

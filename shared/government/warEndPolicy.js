@@ -14,23 +14,39 @@ function territoryBefore(history, turnNumber) {
   return before.length ? before[before.length - 1].territory : null;
 }
 
-// input = { history, warStartTurn, turnNumber }; vraca { stalled, reason }.
+// input = { history, warStartTurn, turnNumber }; vraca { stalled, exhausted, reason }.
 // Iscrpljenost: rat traje bar exhaustionTurns; pat: teritorija se za stalemateTurns poteza promijenila najvise 1%.
 function assessStalemate({ history, warStartTurn, turnNumber }, params) {
   const duration = turnNumber - warStartTurn;
   if (params.exhaustionTurns > 0 && duration >= params.exhaustionTurns) {
-    return { stalled: true, reason: `rat traje ${duration} poteza (iscrpljenost od ${params.exhaustionTurns})` };
+    return {
+      stalled: true,
+      exhausted: true,
+      reason: `rat traje ${duration} poteza (iscrpljenost od ${params.exhaustionTurns})`
+    };
   }
-  if (params.stalemateTurns <= 0) return { stalled: false, reason: 'pat pozicija nije ukljucena' };
-  if (duration < params.stalemateTurns) return { stalled: false, reason: `rat traje tek ${duration} poteza` };
+  if (params.stalemateTurns <= 0) return { stalled: false, exhausted: false, reason: 'pat pozicija nije ukljucena' };
+  if (duration < params.stalemateTurns) {
+    return { stalled: false, exhausted: false, reason: `rat traje tek ${duration} poteza` };
+  }
   const now = history[history.length - 1]?.territory ?? null;
   const past = territoryBefore(history, turnNumber - params.stalemateTurns);
-  if (now === null || past === null || past <= 0) return { stalled: false, reason: 'nema istorije teritorije' };
+  if (now === null || past === null || past <= 0) {
+    return { stalled: false, exhausted: false, reason: 'nema istorije teritorije' };
+  }
   const change = (Math.abs(now - past) / past) * 100;
   if (change > STALEMATE_CHANGE_PERCENT) {
-    return { stalled: false, reason: `teritorija promijenjena ${round(change)}% za ${params.stalemateTurns} poteza` };
+    return {
+      stalled: false,
+      exhausted: false,
+      reason: `teritorija promijenjena ${round(change)}% za ${params.stalemateTurns} poteza`
+    };
   }
-  return { stalled: true, reason: `front miruje ${params.stalemateTurns} poteza (promjena teritorije ${round(change)}%)` };
+  return {
+    stalled: true,
+    exhausted: false,
+    reason: `front miruje ${params.stalemateTurns} poteza (promjena teritorije ${round(change)}%)`
+  };
 }
 
 // opponent = assessWar protivnika; weHold = celije protivnika koje drzimo; weLost = i mi gubimo rat.
@@ -47,12 +63,44 @@ function buildVictoryTerms(params) {
     template: 'keep_occupied',
     ceasefireTurns: params.ceasefireTurns,
     reparationsPercent: params.victoryReparationsPercent,
-    reparationsTurns: VICTORY_REPARATIONS_TURNS
+    reparationsTurns: VICTORY_REPARATIONS_TURNS,
+    // Pobjednik trazi; gubitnik (primalac) placa (REQ-SW-548).
+    reparationsPayer: 'receiver'
   };
 }
 
-function buildStalemateTerms(params) {
-  return { template: 'ceasefire', ceasefireTurns: params.ceasefireTurns, reparationsPercent: 0, reparationsTurns: 0 };
+// Pat: prednost → keep_occupied + reparacije od gubitnika; iscrpljenost iza → ustupak keep_occupied
+// bez reparacija da se AI-AI rat zavrsi (REQ-SW-545, REQ-SW-548).
+// Vojna nadmoc uz bar neku okupaciju takodje traži keep_occupied (REQ-SW-565).
+function buildStalemateTerms(params, occupation = {}, { exhausted = false, ourPoints = 0, theirPoints = 0 } = {}) {
+  const weHold = Math.max(0, Number(occupation.weHold) || 0);
+  const theyHold = Math.max(0, Number(occupation.theyHold) || 0);
+  const forceLead = Number(ourPoints) > 0 && Number(ourPoints) >= Math.max(1, Number(theirPoints)) * 1.25;
+  if (exhausted && weHold < theyHold) {
+    return {
+      template: 'keep_occupied',
+      ceasefireTurns: params.ceasefireTurns,
+      reparationsPercent: 0,
+      reparationsTurns: 0,
+      reparationsPayer: 'sender'
+    };
+  }
+  if (weHold > theyHold || (forceLead && weHold > 0 && weHold >= theyHold)) {
+    return {
+      template: 'keep_occupied',
+      ceasefireTurns: params.ceasefireTurns,
+      reparationsPercent: Math.max(0, Math.round((Number(params.victoryReparationsPercent) || 0) / 2)),
+      reparationsTurns: VICTORY_REPARATIONS_TURNS,
+      reparationsPayer: 'receiver'
+    };
+  }
+  return {
+    template: 'ceasefire',
+    ceasefireTurns: params.ceasefireTurns,
+    reparationsPercent: 0,
+    reparationsTurns: 0,
+    reparationsPayer: 'sender'
+  };
 }
 
 // opponents: [{ stateId, weHold, theyHold, points }]. Gubitnik i pat nude onome ko drzi najvise nasih celija,

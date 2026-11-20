@@ -2,7 +2,11 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createHexGrid } from '../../shared/map/index.js';
 import {
-  RESERVE_ORDER_TYPES, isHiddenReserveTransit, resolveReserveSpeedFactor
+  RESERVE_ORDER_TYPES,
+  isHiddenReserveTransit,
+  isReserveTransitAway,
+  resolveReserveDisplayCell,
+  resolveReserveSpeedFactor
 } from '../../shared/movement/index.js';
 import { runMovementTurn } from '../src/models/movementTurnModel.js';
 
@@ -18,9 +22,17 @@ const context = () => ({
   cityCellsByState: new Map(),
   anchorCellByState: new Map([[1, 40]])
 });
-const garrison = (target) => ({ type: 'garrison', unitTarget: target, path: null, formationId: null, target: { cell: target }, reserveMove: true });
+const garrison = (target, originCell = null) => ({
+  type: 'garrison',
+  unitTarget: target,
+  path: null,
+  formationId: null,
+  target: { cell: target },
+  reserveMove: true,
+  ...(originCell === null ? {} : { originCell })
+});
 const unit = (id, cell, extra = {}) => ({
-  id, stateId: 1, unitType: 'infantry', cell, progress: 0, order: garrison(cell + 18), engaged: false, canCapture: false, ...extra
+  id, stateId: 1, unitType: 'infantry', cell, progress: 0, order: garrison(cell + 18, cell), engaged: false, canCapture: false, ...extra
 });
 
 test('rezervni sastav ide duplo sporije od aktivne jedinice', () => {
@@ -37,14 +49,16 @@ test('brzina: faktor 0,5 samo za zonu rezervnog sastava', () => {
   assert.deepEqual([...RESERVE_ORDER_TYPES], ['garrison', 'rebase']);
 });
 
-test('na putu se ne vidi; vidi se po dolasku ili kad krene u aktivni sastav', () => {
-  const order = garrison(30);
+test('na putu se prikazuje u polazistu; na cilju i pri aktivaciji na stvarnoj celiji', () => {
+  const order = garrison(30, 12);
   const reserve = { zone: 'formation', phase: null };
-  assert.equal(isHiddenReserveTransit(reserve, order, 12), true);
-  assert.equal(isHiddenReserveTransit({ zone: 'formation', phase: 'entering' }, order, 12), true);
-  assert.equal(isHiddenReserveTransit(reserve, { ...order, path: [30] }, 30), false, 'stigla u grad');
-  assert.equal(isHiddenReserveTransit({ zone: 'formation', phase: 'leaving' }, order, 12), false, 'aktivacija');
-  assert.equal(isHiddenReserveTransit({ zone: 'active', phase: null }, order, 12), false);
-  assert.equal(isHiddenReserveTransit(reserve, null, 12), false);
-  assert.equal(isHiddenReserveTransit(reserve, { type: 'hold', unitTarget: null }, 12), false);
+  assert.equal(isReserveTransitAway(reserve, order, 20), true);
+  assert.equal(isHiddenReserveTransit(reserve, order, 20), true);
+  assert.equal(resolveReserveDisplayCell(reserve, order, 20), 12, 'prikaz u gradu/celiji polaska');
+  assert.equal(resolveReserveDisplayCell(reserve, { ...order, path: [30] }, 30), 30, 'stigla u grad');
+  assert.equal(resolveReserveDisplayCell({ zone: 'formation', phase: 'leaving' }, order, 20), 20, 'aktivacija');
+  assert.equal(resolveReserveDisplayCell({ zone: 'active', phase: null }, order, 20), 20);
+  assert.equal(resolveReserveDisplayCell(reserve, null, 20), 20);
+  assert.equal(resolveReserveDisplayCell(reserve, { type: 'hold', unitTarget: null }, 20), 20);
+  assert.equal(resolveReserveDisplayCell(reserve, garrison(30), 20), 20, 'bez originCell ostaje stvarna celija');
 });

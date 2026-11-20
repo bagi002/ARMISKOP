@@ -106,10 +106,11 @@ function planInfrastructureMinister({ cities = [], pot = 0, directive }) {
     if (plan.remaining > 0) GOAL_RUNNERS[goal.key](plan, goal, directive);
   });
   runSurplusStage(plan, pot, directive, (stage) => runBirths(stage, { key: SURPLUS_GOAL, threshold: SURPLUS_INFRASTRUCTURE_LEVEL }));
+  const spent = available - plan.remaining;
   return {
     pot,
     available,
-    spent: available - plan.remaining,
+    spent,
     remaining: plan.remaining,
     eligibleCityCount: plan.cities.length,
     excludedCityCount: cities.length - plan.cities.length,

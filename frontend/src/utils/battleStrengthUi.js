@@ -107,7 +107,8 @@ const rebalancedRulesetLabels = {
   'battle-v2': 'Rebalansirani obračun (tempo v2)',
   'battle-v3': 'Rebalansirani obračun (bez srece)',
   'battle-v4': 'Rebalansirani obračun sa srecom',
-  'battle-v5': 'Rebalansirani obračun, avioni srazmerno ciljevima'
+  'battle-v5': 'Rebalansirani obračun, avioni srazmerno ciljevima',
+  'battle-v6': 'Rebalansirani obračun, gubici srazmerno HELTH-u'
 };
 
 function formatFortuneFactor(factor) {

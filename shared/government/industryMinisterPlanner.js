@@ -1,12 +1,15 @@
 import { MAX_FACTORY_XP_PER_ACTION } from '../economy/factoryPolicy.js';
 import { findIndustryGoal } from './industryDirectivePolicy.js';
-import { isCityEligible, labelPlanEntries, resolveMinisterBudget, runSurplusStage } from './ministryDirectiveCore.js';
+import {
+  DEFAULT_LABOR_TIGHT_PERCENT, describeLabor, isLaborTight, summarizeLaborMarket
+} from './laborMarketPolicy.js';
+import { SURPLUS_GOAL, isCityEligible, labelPlanEntries, resolveMinisterBudget, runSurplusStage } from './ministryDirectiveCore.js';
 import { runEngineerFactories, runFinishLevel, runKeepLevel } from './industryPlannerLevelGoals.js';
 import { runBestReturn, runEmployment, runNewFactory } from './industryPlannerGrowthGoals.js';
 import { runIndustrySurplus } from './industryPlannerSurplus.js';
 import { applyXp, investmentCost } from './industryPlannerMath.js';
 
-// Planer ministra industrije (REQ-SW-312): od gradova drzave, kase Industrija i mandata pravi listu ulaganja.
+// Planer ministra industrije (REQ-SW-312, REQ-SW-532): od gradova drzave, kase Industrija i mandata pravi listu ulaganja.
 // cities: [{ id, name, population, isOccupied, ownSharePercent, factories: [{ id, name, xp, level, engineerEffects,
 // xpPointCost, decayReduction }] }]. Isti planer koriste potez (izvrsenje) i pregled u UI-u.
 const GOAL_RUNNERS = Object.freeze({
@@ -17,6 +20,18 @@ const GOAL_RUNNERS = Object.freeze({
   engineer_factories: runEngineerFactories,
   new_factory: runNewFactory
 });
+
+// Ciljevi koji sire kapacitet / traznju za radnicima — dok je trziste zategnuto ostaju iskljuceni
+// (ukljucujuci employment: model fabrika moze jos vidjeti "nezaposlene" dok je realno trziste zategnuto).
+const CAPACITY_GOALS = Object.freeze(new Set([
+  'employment', 'best_return', 'finish_level', 'new_factory', 'engineer_factories'
+]));
+
+function resolveTightThreshold(directive) {
+  const employment = (directive.goals ?? []).find((goal) => goal.key === 'employment' && goal.enabled);
+  const threshold = Number(employment?.threshold);
+  return Number.isFinite(threshold) ? threshold : DEFAULT_LABOR_TIGHT_PERCENT;
+}
 
 function cloneCity(city) {
   return { ...city, factories: city.factories.map((factory) => ({ ...factory, spent: 0 })) };
@@ -67,17 +82,30 @@ function createPlan(cities, directive, available) {
 function planIndustryMinister({ cities = [], pot = 0, directive }) {
   const available = resolveMinisterBudget(directive, pot);
   const plan = createPlan(cities, directive, available);
+  plan.labor = summarizeLaborMarket(plan.cities);
+  const tightThreshold = resolveTightThreshold(directive);
+  const tight = isLaborTight(plan.labor, tightThreshold);
+  if (tight) {
+    plan.skip(SURPLUS_GOAL, `Trziste rada zategnuto (${describeLabor(plan.labor)} <= ${tightThreshold}%): rast fabrika odlozen, treba obrazovanje / racionalizacija.`);
+  }
   directive.goals.filter((goal) => goal.enabled && GOAL_RUNNERS[goal.key]).forEach((goal) => {
     if (plan.remaining <= 0) return;
+    if (tight && CAPACITY_GOALS.has(goal.key)) {
+      plan.skip(goal.key, `Trziste rada zategnuto (${describeLabor(plan.labor)}): ${findIndustryGoal(goal.key)?.label ?? goal.key} odlozen.`);
+      return;
+    }
     GOAL_RUNNERS[goal.key](plan, goal);
   });
-  runSurplusStage(plan, pot, directive, runIndustrySurplus);
+  if (!tight) runSurplusStage(plan, pot, directive, runIndustrySurplus);
   const spent = available - plan.remaining;
   return {
     pot,
     available,
     spent,
     remaining: plan.remaining,
+    // Signal za premjestaj kase i predlog budzeta: industrija ne prima priliv viska ni ne drzi idle novac.
+    idleCash: tight,
+    laborTight: tight,
     eligibleCityCount: plan.cities.length,
     excludedCityCount: cities.length - plan.cities.length,
     actions: labelPlanEntries(plan.actions, findIndustryGoal),

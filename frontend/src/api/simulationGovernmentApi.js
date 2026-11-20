@@ -60,40 +60,34 @@ async function saveMandateSettings(simulationId, stateId, post, settings) {
   });
 }
 
-async function answerPendingDecision(simulationId, stateId, decisionId, answer) {
+async function answerPendingDecision(simulationId, stateId, decisionId, answer, extras = {}) {
   return requestWarApi(`${governmentPath(simulationId, stateId)}/pending-decisions/${decisionId}/${answer}`, {
     method: 'POST',
-    fallbackMessage: answer === 'confirm' ? 'Potvrda odluke nije uspela.' : 'Odbijanje odluke nije uspelo.'
+    body: extras,
+    fallbackMessage: answer === 'confirm' || answer === 'war'
+      ? 'Potvrda odluke nije uspela.'
+      : 'Odbijanje odluke nije uspelo.'
   });
 }
 
-async function fetchGovernmentBudget(simulationId, stateId) {
-  return requestWarApi(`${governmentPath(simulationId, stateId)}/budget-cycle`, {
-    fallbackMessage: 'Budzet vlade trenutno nije dostupan.'
+async function fetchOpenPendingDecisions(simulationId) {
+  return requestWarApi(`/simulations/${simulationId}/pending-decisions/open`, {
+    fallbackMessage: 'Odluke na cekanju nisu dostupne.'
   });
 }
 
-async function saveStrategyProfile(simulationId, stateId, profile) {
-  return requestWarApi(`${governmentPath(simulationId, stateId)}/strategy-profile`, {
+async function deferPendingDecision(simulationId, stateId, decisionId) {
+  return requestWarApi(`${governmentPath(simulationId, stateId)}/pending-decisions/${decisionId}/defer`, {
     method: 'POST',
-    body: { profile },
-    fallbackMessage: 'Cuvanje profila nije uspelo.'
-  });
-}
-
-async function saveBudgetOverride(simulationId, stateId, active) {
-  return requestWarApi(`${governmentPath(simulationId, stateId)}/budget-override`, {
-    method: 'POST',
-    body: { active },
-    fallbackMessage: 'Izmjena zakljucavanja budzeta nije uspjela.'
+    body: {},
+    fallbackMessage: 'Odlaganje odluke nije uspjelo.'
   });
 }
 
 export {
   answerPendingDecision,
-  fetchGovernmentBudget,
-  saveBudgetOverride,
-  saveStrategyProfile,
+  deferPendingDecision,
+  fetchOpenPendingDecisions,
   appointGovernmentMember,
   dismissGovernmentMember,
   fetchMandate,

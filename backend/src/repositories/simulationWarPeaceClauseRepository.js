@@ -10,6 +10,7 @@ import {
 } from './simulationWarPeaceTerritoryRepository.js';
 import { OBLIGATION_CLAUSE_HANDLERS } from './simulationWarPeaceObligationClauseRepository.js';
 import { applyStateRestorationClause } from './simulationWarPeaceStateRestorationRepository.js';
+import { assignConfederationTerritory } from './confederation/confederationRepublicRepository.js';
 
 async function applyReparationClause(context, clause, sequenceNumber) {
   const debtor = resolveBoundParticipant(context.participantRowById, context.signatoryIds, clause.debtorParticipantId, 'Duznik reparacije');
@@ -82,6 +83,40 @@ async function applyConfederationClause(context, clause, sequenceNumber) {
   });
 }
 
+async function applyConfederationTerritoryAssignClause(context, clause, sequenceNumber) {
+  const confederation = resolveBoundParticipant(
+    context.participantRowById,
+    context.signatoryIds,
+    clause.confederationParticipantId,
+    'Konfederacija'
+  );
+  if (confederation.participant_type !== 'confederation') {
+    throw validationError('Izabrani potpisnik nije konfederacija.', 'peace_clause_not_confederation');
+  }
+  const receiver = resolveBoundParticipant(
+    context.participantRowById,
+    context.signatoryIds,
+    clause.toParticipantId,
+    'Primaoc federalne teritorije'
+  );
+  const toStateId = clause.toStateId ?? Number(receiver.state_id);
+  const result = await assignConfederationTerritory(context.simulationId, {
+    confederationStateId: Number(confederation.state_id),
+    toStateId,
+    cellIds: clause.mapCells,
+    recognize: clause.recognize !== false
+  });
+  await insertPeaceClause(context.simulationId, context.agreementId, sequenceNumber, {
+    type: clause.type,
+    confederationParticipantId: Number(confederation.id),
+    toParticipantId: Number(receiver.id),
+    fromStateName: confederation.state_name_snapshot,
+    toStateName: receiver.state_name_snapshot,
+    mapCells: clause.mapCells,
+    parameters: { toStateId, cellCount: result.cellCount, km2: result.km2 }
+  });
+}
+
 async function applyPeaceClauses(context, clauses) {
   for (const [index, clause] of clauses.entries()) {
     const sequenceNumber = index + 1;
@@ -93,6 +128,8 @@ async function applyPeaceClauses(context, clauses) {
       await applyTerritoryRestorationClause(context, sequenceNumber);
     } else if (clause.type === 'state_restoration') {
       await applyStateRestorationClause(context, clause, sequenceNumber);
+    } else if (clause.type === 'confederation_territory_assign') {
+      await applyConfederationTerritoryAssignClause(context, clause, sequenceNumber);
     } else if (clause.type === 'reparation') {
       await applyReparationClause(context, clause, sequenceNumber);
     } else {

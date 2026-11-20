@@ -41,6 +41,8 @@ async function findDescendantUnitGroupIds(simulationId, armyId, holdingGroupId) 
     for (const childRow of childrenByParent.get(currentId) ?? []) {
       if (childRow.group_type === 'unit') {
         unitGroupIds.push(Number(childRow.id));
+        // Korumpirano stablo: jedinica sa podjedinicama (REQ-SW-541).
+        queue.push(Number(childRow.id));
         continue;
       }
 

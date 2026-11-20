@@ -44,13 +44,26 @@ async function releaseBattleEngagements(battleId, turnNumber, releaseReason = 'b
   );
 }
 
+// Ako stranu rata vodi konfederacija, plijen ide njoj privremeno (REQ-SW-527), ne nosiocu.
+async function resolveFederalBeneficiary(battleRow, carrierStateId, gainingRole) {
+  const side = resolveGainingWarSide(battleRow, gainingRole);
+  if (!side || carrierStateId === null) return carrierStateId;
+  const [row] = await all(
+    `SELECT p.state_id FROM simulation_war_participants p
+     WHERE p.war_id = ? AND p.side = ? AND p.status = 'active' AND p.participant_type = 'confederation'
+     ORDER BY p.id LIMIT 1;`,
+    [Number(battleRow.war_id), side]
+  );
+  return row ? Number(row.state_id) : carrierStateId;
+}
+
 // Bitka susreta (REQ-SW-354) ne mijenja teritoriju; prekinuta (rat, mir, povlacenje) zavrsava bez pobjednika.
 async function settleBattle(battleRow, { completionReason, simulation, allowTerritoryOverride = false }) {
   if (battleRow.origin === 'contact') return settleContactBattle(battleRow, { completionReason, simulation });
   const frontPosition = allowTerritoryOverride ? Number(battleRow.front_position)
     : normalizeDefeatedFront(Number(battleRow.front_position), completionReason);
   const settlement = resolveTerritorySettlement(frontPosition);
-  const gainingStateId =
+  const carrierGainingId =
     settlement.gainingRole === 'attacker'
       ? battleRow.attacker_state_id
       : settlement.gainingRole === 'defender'
@@ -62,6 +75,7 @@ async function settleBattle(battleRow, { completionReason, simulation, allowTerr
       : settlement.losingRole === 'defender'
         ? battleRow.defender_state_id
         : null;
+  const gainingStateId = await resolveFederalBeneficiary(battleRow, carrierGainingId, settlement.gainingRole);
 
   const transferredTerritory = await applyTerritoryTransfer(gainingStateId, losingStateId, settlement.amount);
   let alliedReturns = [];

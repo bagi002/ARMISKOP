@@ -3,8 +3,11 @@ export {
   GENERAL_OPTION_SPECS, GENERAL_PARAM_LABELS, GENERAL_RUN_ORDER, defaultGeneralParams, findGeneralOptionSpec, normalizeGeneralParams
 } from './generalOptions.js';
 export { DEFAULT_GOAL, GOAL_KINDS, isAttackGoal, normalizeGoalParams, resolveEffectiveGoals, resolveGoalLabel } from './generalGoals.js';
-export { isGeneralFree, isOrderFree, isSameGeneralOrder, resolveFreeBlocks } from './generalBlocks.js';
+export {
+  isGeneralFree, isOrderFree, isPeaceFormationFree, isSameGeneralOrder, resolveFreeBlocks
+} from './generalBlocks.js';
 export { hasSectorDeficit, planMoveFight } from './generalMoveFightPlanner.js';
+export { buildAirPosts, planPeaceAirDeployment, planWarAirRebase } from './generalAirPlanner.js';
 export { planRecruit, planRefill } from './generalLogisticsPlanner.js';
 export { planRetire } from './generalRetirePlanner.js';
 export { planReorganize } from './generalOrganizationPlanner.js';
@@ -27,6 +30,10 @@ export {
 } from './defenseOptions.js';
 export { armyWeight, planArmyBudgets } from './defenseBudgetPlanner.js';
 export { armyCoversEnemy, planCreateArmy, planEnableGenerals, resolveFrontEnemies, resolveNewArmyName } from './defenseArmyPlanner.js';
-export { isManaged, planArmyGoals, resolveForceRatio, resolveForceRatios } from './defenseGoalPlanner.js';
+export {
+  assignEnemiesToArmies, forceRatioVersus, isManaged, planArmyGoals, resolveForceRatio, resolveForceRatios
+} from './defenseGoalPlanner.js';
+export { planUnMandateGoals } from './unMandateGoalPolicy.js';
 export { planAirBases } from './defenseAirBasePlanner.js';
 export { planArmyBalance } from './defenseArmyBalancePlanner.js';
+export { isMilitaryAiOrphan } from './defenseAiOrphanPolicy.js';

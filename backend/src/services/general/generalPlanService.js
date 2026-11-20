@@ -2,9 +2,10 @@ import {
   GENERAL_RUN_ORDER, buildBudgetRequest, hasSectorDeficit, planBranches, planBuy, planModernize, planMoveFight, planRecruit, planRefill,
   planReorganize, planReserveMoves, planRetire, applyForcePlan
 } from '../../../../shared/military/index.js';
-import { generalPost } from '../../../../shared/government/index.js';
+import { findMandateOption, generalPost } from '../../../../shared/government/index.js';
 import { resolveUnitTypeLabel } from '../../../../shared/weapons/unitFormationPolicy.js';
-import { loadMandateOptionState } from '../../repositories/government/mandateRepository.js';
+import { cachedInPhase } from '../../repositories/cache/phaseCache.js';
+import { listPostMandateRows } from '../../repositories/government/mandateRepository.js';
 import { loadGeneralWorld } from '../../repositories/general/generalWorldRepository.js';
 import { loadGeneralArmy } from '../../repositories/general/generalArmyRepository.js';
 import { loadArmyBudgetSummary } from '../armyBudget/armyBudgetReadService.js';
@@ -20,10 +21,17 @@ const USES_WORLD = new Set([...NEEDS_WORLD, 'general.buy', 'general.recruit']);
 
 async function loadGeneralOptions(stateId, armyId) {
   const post = generalPost(armyId);
+  const rows = await listPostMandateRows(stateId, post);
+  const byKey = new Map(rows.map((row) => [row.optionKey, row]));
   const options = {};
   for (const key of GENERAL_RUN_ORDER) {
-    const state = await loadMandateOptionState(stateId, key, post);
-    options[key] = { enabled: state.enabled, params: state.params };
+    const stored = byKey.get(key);
+    if (stored) {
+      options[key] = { enabled: stored.enabled, params: stored.params };
+      continue;
+    }
+    const option = findMandateOption(key);
+    options[key] = { enabled: false, params: option ? option.defaultParams() : {} };
   }
   return options;
 }
@@ -44,7 +52,9 @@ async function loadGeneralContext(simulationId, armyId, stateId, { offers = fals
   const budget = await loadArmyBudgetSummary(armyId);
   army.spendable = Number(budget?.spendable ?? 0);
   army.referencePrices = resolveReferencePrices();
-  if (offers) army.offers = await loadBestOffers(simulationId, stateId);
+  if (offers) {
+    army.offers = await cachedInPhase(`generalOffers:${simulationId}:${stateId}`, () => loadBestOffers(simulationId, stateId));
+  }
   applyForcePlan(army, worldData, { growth: growth && { ...growth, obligations: Number(budget?.obligations?.total ?? 0) } });
   return { world: worldData, army, budget };
 }

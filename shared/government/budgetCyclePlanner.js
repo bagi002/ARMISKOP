@@ -1,7 +1,14 @@
 import { allocateLargestRemainder } from '../economy/largestRemainder.js';
 import { applyMinimumShares, resolveMinimumShares } from '../economy/stateBudgetMinimumPolicy.js';
-import { BUDGET_KEYS, completeShares, resolveBudgetLabel } from '../economy/stateBudgetPolicy.js';
+import { BUDGET_KEYS, STATE_BUDGET, completeShares, resolveBudgetLabel } from '../economy/stateBudgetPolicy.js';
 import { resolveProfileWeight } from './strategyProfiles.js';
+
+// Civilna ministarstva smiju primati priliv preko zelja; vojska i spoljni ne (REQ-SW-507, REQ-SW-549).
+const CIVIL_INVEST_KEYS = Object.freeze(new Set([
+  STATE_BUDGET.EDUCATION,
+  STATE_BUDGET.INDUSTRY,
+  STATE_BUDGET.INFRASTRUCTURE
+]));
 
 // Budzet vlade (REQ-SW-413, REQ-SW-414): predlozi kasa za ciklus i odluka premijera o procentima.
 const DESIRED_CAP_FACTOR = 3;
@@ -41,19 +48,41 @@ function splitRemaining(remaining, weighted, current) {
   return basis.map((value) => (basisTotal > 0 ? (remaining * value) / basisTotal : remaining / basis.length));
 }
 
+function resolveInvestWeights(lines) {
+  const investing = lines.map((line) => (line.invests ? line.weight : 0));
+  if (investing.some((weight) => weight > 0)) return { weights: investing, fallback: false };
+  // Niko ne ulaze visak: ipak ne ostavljaj priliv Vojsci/Spoljnim — idi civilnim po tezini profila.
+  return {
+    weights: lines.map((line) => (CIVIL_INVEST_KEYS.has(line.key) ? Math.max(line.weight, 0.01) : 0)),
+    fallback: true
+  };
+}
+
 // Kasa dobija svoju neto zelju (zeljeno - visak kase); priliv preko svih zelja ide samo kasama ciji ministar
-// ulaze visak (invests), po tezini profila (REQ-SW-507). Kada zelje premasuju priliv, dijeli se srazmjerno.
+// ulaze visak (invests), po tezini profila (REQ-SW-507). Bez investora → civilna ministarstva (REQ-SW-549).
+// Vojska i spoljni nikad ne dobijaju priliv preko zelja. Kada zelje premasuju priliv, dijeli se srazmjerno.
 function splitByNeed(remaining, lines, incomeCycle, current) {
   const net = lines.map((line) => Math.max(0, line.desired - line.fromBalance));
   const netPercents = net.map((value) => (value / incomeCycle) * 100);
   const wanted = netPercents.reduce((sum, value) => sum + value, 0);
-  const investing = lines.map((line) => (line.invests ? line.weight : 0));
-  const investTotal = investing.reduce((sum, value) => sum + value, 0);
-  if (wanted >= remaining || investTotal <= 0) {
-    return { split: splitRemaining(remaining, net.map((value, index) => value * lines[index].weight), current), leftover: 0 };
+  if (wanted >= remaining) {
+    return {
+      split: splitRemaining(remaining, net.map((value, index) => value * lines[index].weight), current),
+      leftover: 0,
+      investFallback: false
+    };
   }
+  const { weights: investing, fallback } = resolveInvestWeights(lines);
+  const investTotal = investing.reduce((sum, value) => sum + value, 0);
   const leftover = remaining - wanted;
-  return { split: netPercents.map((percent, index) => percent + (leftover * investing[index]) / investTotal), leftover };
+  if (investTotal <= 0) {
+    return { split: netPercents, leftover, investFallback: false };
+  }
+  return {
+    split: netPercents.map((percent, index) => percent + (leftover * investing[index]) / investTotal),
+    leftover,
+    investFallback: fallback
+  };
 }
 
 // input = { cycleTurns, expectedIncome, shares, balances, mandatoryNext: { [kasa]: iznos }, profile,
@@ -80,7 +109,9 @@ function planStateBudget(input) {
   if (incomeCycle <= 0) return { shares: current, lines, notes: ['Nema ocekivanog priliva; procenti ostaju isti.'] };
   const mandatory = mandatoryPercents(needs, incomeCycle);
   const remaining = 100 - mandatory.reduce((sum, value) => sum + value, 0);
-  const { split, leftover } = splitByNeed(remaining, lines, incomeCycle, BUDGET_KEYS.map((key) => current[key]));
+  const { split, leftover, investFallback } = splitByNeed(
+    remaining, lines, incomeCycle, BUDGET_KEYS.map((key) => current[key])
+  );
   const parts = allocateLargestRemainder(100, BUDGET_KEYS.map((key, index) => mandatory[index] + split[index]));
   const decided = Object.fromEntries(BUDGET_KEYS.map((key, index) => [key, parts[index]]));
   const minimums = resolveMinimumShares({ mandatory: input.mandatoryNext, balances: input.balances, expectedIncome: input.expectedIncome });
@@ -95,8 +126,13 @@ function planStateBudget(input) {
     notes.push(`Zelju vec pokriva visak u kasi: ${covered.map((line) => `${line.label} ${Math.round(line.fromBalance).toLocaleString('sr-RS')} EUR`).join(', ')}.`);
   }
   if (leftover > 0) {
-    const names = lines.filter((line) => line.invests).map((line) => line.label).join(', ');
-    notes.push(`Priliv preko svih zelja (${Math.round(leftover)}%) ide ministarstvima koja ga ulazu: ${names}.`);
+    const names = (investFallback
+      ? lines.filter((line) => CIVIL_INVEST_KEYS.has(line.key))
+      : lines.filter((line) => line.invests)
+    ).map((line) => line.label).join(', ');
+    notes.push(investFallback
+      ? `Priliv preko svih zelja (${Math.round(leftover)}%) ide civilnim ministarstvima (nema ulagaca viska): ${names}.`
+      : `Priliv preko svih zelja (${Math.round(leftover)}%) ide ministarstvima koja ga ulazu: ${names}.`);
   }
   return { shares, lines, notes };
 }

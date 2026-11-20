@@ -3,6 +3,7 @@ import UnRuleList from './UnRuleList';
 import { describeImfLoan } from './UnResolutionImfLoans';
 import { buildResolutionRulesPayload, describeWarMandateDraft, validateResolutionDraft } from '../utils/simulationUnUi';
 import { describeUnMeasureDraft } from '../utils/simulationUnMeasureUi';
+import { describePeacekeepingDraft } from '../utils/simulationUnPeacekeepingUi';
 import { countDraftProvisions, hasProvisions, unResolutionKindOptions } from '../utils/simulationUnResolutionDraftUi';
 
 function describeSupersededDraft(draft, supersedableResolutions) {
@@ -39,6 +40,7 @@ function UnResolutionPreview({ draft, memberStates, mandateWarOptions, imfLoanPr
             <p key={measure.key} className="un-preview-line">{describeUnMeasureDraft(measure, memberStates, mandateWarOptions)}</p>
           ))}
           {draft.warMandate.enabled ? <p className="un-preview-line">{describeWarMandateDraft(draft.warMandate, mandateWarOptions)}</p> : null}
+          {draft.peacekeepingMission?.enabled ? <p className="un-preview-line">{describePeacekeepingDraft(draft.peacekeepingMission)}</p> : null}
           {imfLoanProposals.filter((loan) => draft.imfLoanIds.includes(String(loan.id))).map((loan) => (
             <p key={loan.id} className="un-preview-line">MMF kredit #{loan.id} · {describeImfLoan(loan)}</p>
           ))}

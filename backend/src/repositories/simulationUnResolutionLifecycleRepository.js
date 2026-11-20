@@ -66,7 +66,11 @@ async function markTargetResolutionRevoked(simulationId, targetResolutionId, tra
 // (obaveza ulaska u rat, isplata MMF kredita) i mandat zamenjuje raniji mandat istog rata.
 async function applyAdoptedResolutionEffect(simulationId, resolutionId, timelineRow) {
   const [resolutionRow] = await all(
-    'SELECT id, status, war_mandate_side FROM simulation_un_resolutions WHERE simulation_id = ? AND id = ?;',
+    `
+      SELECT id, status, war_mandate_side, peacekeeping_duration_turns
+      FROM simulation_un_resolutions
+      WHERE simulation_id = ? AND id = ?;
+    `,
     [simulationId, resolutionId]
   );
 
@@ -77,6 +81,13 @@ async function applyAdoptedResolutionEffect(simulationId, resolutionId, timeline
   for (const targetResolutionId of await listUnSupersessionTargetIds(simulationId, resolutionId)) {
     await ensureResolutionCanBeSuperseded(simulationId, targetResolutionId, resolutionId);
     await markTargetResolutionRevoked(simulationId, targetResolutionId, resolutionId, timelineRow);
+    // Ukidanje mirovne misije vraca bataljone donorima (REQ-SW-554).
+    try {
+      const { returnContingentsForRevokedResolution } = await import('../services/un/unPeacekeepingService.js');
+      await returnContingentsForRevokedResolution(simulationId, targetResolutionId);
+    } catch (error) {
+      console.error('Povratak mirovnih kontingenata nije uspio:', error);
+    }
   }
 
   await applyUnWarEntryObligations(simulationId, resolutionId);
@@ -84,6 +95,16 @@ async function applyAdoptedResolutionEffect(simulationId, resolutionId, timeline
 
   if (resolutionRow.war_mandate_side) {
     await revokeSupersededWarMandates(simulationId, resolutionId, timelineRow);
+  }
+
+  // Mandat ili mirovna misija zahtijevaju bar jednu UN vojsku (REQ-SW-558).
+  if (resolutionRow.war_mandate_side || resolutionRow.peacekeeping_duration_turns != null) {
+    try {
+      const { ensureUnArmyExists } = await import('../services/un/unArmyGeneralService.js');
+      await ensureUnArmyExists(simulationId);
+    } catch (error) {
+      console.error('Automatsko kreiranje UN vojske nije uspjelo:', error);
+    }
   }
 }
 

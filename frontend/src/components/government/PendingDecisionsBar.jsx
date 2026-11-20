@@ -1,17 +1,18 @@
 import { useState } from 'react';
 import { answerPendingDecision } from '../../api/simulationGovernmentApi';
 import { resolveMandatePostLabel } from '../../utils/governmentEngine';
+import PendingDecisionActions from './PendingDecisionActions';
 
-// Traka "Odluke koje cekaju potvrdu" na vrhu kartice Vlada (REQ-SW-378, REQ-SW-380); prikazuje se samo kada ima zapisa.
+// Traka "Odluke koje cekaju potvrdu" (REQ-SW-378, REQ-SW-380, REQ-SW-524).
 function PendingDecisionsBar({ simulationId, stateId, decisions, canEdit, onAnswered }) {
   const [busyId, setBusyId] = useState(null);
   const [error, setError] = useState('');
   if (!decisions?.length) return null;
 
-  const answer = async (decision, kind) => {
+  const answer = async (decision, kind, extras = {}) => {
     setBusyId(decision.id);
     try {
-      await answerPendingDecision(simulationId, stateId, decision.id, kind);
+      await answerPendingDecision(simulationId, stateId, decision.id, kind, extras);
       setError('');
       onAnswered?.();
     } catch (answerError) {
@@ -31,12 +32,12 @@ function PendingDecisionsBar({ simulationId, stateId, decisions, canEdit, onAnsw
               <strong>{decision.summary || decision.kind}</strong>
               <small>{resolveMandatePostLabel(decision.post)} · istice u obracunu poteza {decision.expiresTurn}</small>
             </div>
-            {canEdit ? (
-              <div className="gov-pending-actions">
-                <button type="button" className="button primary" disabled={busyId !== null} onClick={() => answer(decision, 'confirm')}>Potvrdi</button>
-                <button type="button" className="button ghost" disabled={busyId !== null} onClick={() => answer(decision, 'reject')}>Odbij</button>
-              </div>
-            ) : null}
+            <PendingDecisionActions
+              decision={decision}
+              busy={busyId !== null}
+              canEdit={canEdit}
+              onAnswer={(kind, extras) => answer(decision, kind, extras)}
+            />
           </li>
         ))}
       </ul>

@@ -2,8 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { computeWarTension } from '../../shared/government/warTensionPolicy.js';
 import {
-  assessStalemate, assessVictory, buildVictoryTerms, isOfferCoolingDown, pickPeaceTarget
+  assessStalemate, assessVictory, buildStalemateTerms, buildVictoryTerms, isOfferCoolingDown, pickPeaceTarget
 } from '../../shared/government/warEndPolicy.js';
+import { decideCeasefireOffer } from '../../shared/government/peacePolicy.js';
+import { evaluatePeaceTerms } from '../../shared/government/peaceTermsPolicy.js';
 import { decideUltimatum } from '../../shared/government/foreignTreatyPolicy.js';
 
 // AI drzava: slabost u napetosti, pat, iscrpljenost i ponuda pobjednika (REQ-SW-418, REQ-SW-472, REQ-SW-473).
@@ -54,7 +56,22 @@ test('pobjednik nudi mir kada protivnik gubi rat, a mi drzimo njegovu teritoriju
   assert.equal(assessVictory({ opponent: lost, weHold: 0, weLost: false }, peaceParams).victory, false);
   assert.equal(assessVictory({ opponent: { lost: false, reasons: [] }, weHold: 12, weLost: false }, peaceParams).victory, false);
   assert.equal(assessVictory({ opponent: lost, weHold: 12, weLost: false }, { ...peaceParams, offerVictoryPeace: false }).victory, false);
-  assert.deepEqual(buildVictoryTerms(peaceParams), { template: 'keep_occupied', ceasefireTurns: 8, reparationsPercent: 5, reparationsTurns: 8 });
+  assert.deepEqual(buildVictoryTerms(peaceParams), {
+    template: 'keep_occupied',
+    ceasefireTurns: 8,
+    reparationsPercent: 5,
+    reparationsTurns: 8,
+    reparationsPayer: 'receiver'
+  });
+});
+
+test('pat sa prednoscu na terenu nudi zadrzi okupirano (REQ-SW-545)', () => {
+  const even = buildStalemateTerms(peaceParams, { weHold: 2, theyHold: 2 });
+  assert.equal(even.template, 'ceasefire');
+  const ahead = buildStalemateTerms(peaceParams, { weHold: 10, theyHold: 2 });
+  assert.equal(ahead.template, 'keep_occupied');
+  assert.equal(ahead.reparationsPercent, 3);
+  assert.equal(ahead.reparationsPayer, 'receiver');
 });
 
 test('gubitnik nudi onome ko drzi najvise nase teritorije, pobjednik onome cije drzimo najvise', () => {
@@ -77,4 +94,32 @@ test('posle ponude pata drzava ceka tri poteza', () => {
 test('ultimatum bez vojske posiljaoca se odbija', () => {
   const verdict = decideUltimatum({ demand: { type: 'money', amount: 1 }, senderPoints: 0, ourPoints: 10, budget: 100 }, { yieldStrengthPercent: 150, maxMoneyPercent: 10 });
   assert.deepEqual(verdict, { accept: false, reason: 'posiljalac nema vojsku' });
+});
+
+const ceasefireParams = { losingTurns: 3, lostTerritoryPercent: 20 };
+
+test('premijer sa prednoscu na terenu odbija stagnacijski prekid vatre (REQ-SW-547)', () => {
+  const history = flat(1, 10, 100);
+  const assessment = { lost: false, reasons: [] };
+  const ahead = decideCeasefireOffer({ history, assessment, weHold: 12, theyHold: 2 }, ceasefireParams);
+  assert.equal(ahead.accept, false);
+  assert.match(ahead.reason, /prednost na terenu/);
+  const even = decideCeasefireOffer({ history, assessment, weHold: 0, theyHold: 0 }, ceasefireParams);
+  assert.equal(even.accept, true);
+});
+
+test('foreign odbija prazan ceasefire dok drzimo prednost (REQ-SW-547)', () => {
+  const params = { acceptReparationsPercent: 20, rejectKeepOccupied: true };
+  const reject = evaluatePeaceTerms(
+    { template: 'ceasefire', ceasefireTurns: 4, reparationsPercent: 0, reparationsTurns: 0 },
+    { weHold: 8, theyHold: 1, weLost: false },
+    params
+  );
+  assert.equal(reject.verdict, 'reject');
+  const keep = evaluatePeaceTerms(
+    { template: 'keep_occupied', ceasefireTurns: 4, reparationsPercent: 0, reparationsTurns: 0 },
+    { weHold: 8, theyHold: 1, weLost: false },
+    params
+  );
+  assert.equal(keep.verdict, 'favorable');
 });

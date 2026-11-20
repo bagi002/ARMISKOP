@@ -5,6 +5,7 @@ import {
   resolveUnResolutionStatusTone
 } from '../utils/simulationUnUi';
 import { listResolutionTags, resolveArchiveGroup, resolveResolutionTypeLabel } from '../utils/unResolutionArchiveUi';
+import { formatVoteTooltip } from '../utils/unVoteTooltipUi';
 
 function resolveDecisionDate(resolution) {
   if (resolution.isRevoked) {
@@ -49,7 +50,13 @@ function UnResolutionArchiveCard({ resolution }) {
         </span>
         <span className="un-disclosure-meta">
           <span className={`un-status ${tone}`}>{resolveUnResolutionStatusLabel(resolution)}</span>
-          <span className="un-archive-votes" title={`ZA ${resolution.yesVotes} · PROTIV ${resolution.noVotes}`}>
+          <span
+            className="un-archive-votes"
+            title={formatVoteTooltip(resolution.votes, {
+              yesVotes: resolution.yesVotes,
+              noVotes: resolution.noVotes
+            })}
+          >
             {totalVotes > 0 ? (
               <span className="un-archive-votes-track">
                 <span className="un-archive-votes-fill" style={{ width: `${yesShare}%` }} />

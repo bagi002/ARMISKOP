@@ -1,5 +1,7 @@
 import { LumpSumFields, ReparationFields, TributeFields } from './PeaceClauseEconomyFields';
-import { ArmsLimitationFields, ConfederationFields, DisarmamentFields, NonAggressionFields } from './PeaceClauseSecurityFields';
+import {
+  ArmsLimitationFields, ConfederationFields, ConfederationTerritoryAssignFields, DisarmamentFields, NonAggressionFields
+} from './PeaceClauseSecurityFields';
 import { DemilitarizedZoneFields, TerritoryFields, TerritoryRestorationFields } from './PeaceClauseTerritoryFields';
 import StateRestorationFields from './PeaceClauseRestorationFields';
 
@@ -14,7 +16,8 @@ const FIELDS_BY_TYPE = {
   disarmament: DisarmamentFields,
   arms_limitation: ArmsLimitationFields,
   non_aggression: NonAggressionFields,
-  confederation_withdrawal: ConfederationFields
+  confederation_withdrawal: ConfederationFields,
+  confederation_territory_assign: ConfederationTerritoryAssignFields
 };
 
 // Parametri izabrane vrste odredbe (REQ-SW-141): svaka vrsta ima sopstvena, obavezna polja.

@@ -2,7 +2,12 @@ import { appointGovernmentMember, dismissGovernmentMember } from '../services/go
 import { getStateGovernmentRecord } from '../services/government/governmentReadService.js';
 import { getMandateRecord, saveMandateOptionRecord, saveMandateSettingsRecord } from '../services/government/mandateService.js';
 import { getMinistryDirectiveRecord, saveMinistryDirectiveRecord } from '../services/government/ministryDirectiveService.js';
-import { answerPendingDecision, getPendingDecisionsRecord } from '../services/government/pendingDecisionService.js';
+import {
+  answerPendingDecision,
+  deferPendingDecisionRecord,
+  getOpenPendingDecisionsForSimulation,
+  getPendingDecisionsRecord
+} from '../services/government/pendingDecisionService.js';
 import {
   getGovernmentBudgetRecord, saveBudgetOverrideRecord, saveStrategyProfileRecord
 } from '../services/premier/governmentBudgetService.js';
@@ -48,8 +53,22 @@ const postMandateSettings = respond((request) => saveMandateSettingsRecord(
 ));
 
 const getPendingDecisions = respond((request) => getPendingDecisionsRecord(request.params.simulationId, request.params.stateId));
+const getOpenPendingDecisions = respond((request) => getOpenPendingDecisionsForSimulation(request.params.simulationId));
 const answerDecision = (answer) => respond((request) =>
-  answerPendingDecision(request.params.simulationId, request.params.stateId, request.params.decisionId, answer));
+  answerPendingDecision(
+    request.params.simulationId,
+    request.params.stateId,
+    request.params.decisionId,
+    answer,
+    request.body?.reason ?? null,
+    {
+      passageTurns: request.body?.passageTurns,
+      splitPercent: request.body?.splitPercent,
+      targetArmyId: request.body?.targetArmyId
+    }
+  ));
+const deferDecision = respond((request) =>
+  deferPendingDecisionRecord(request.params.simulationId, request.params.stateId, request.params.decisionId));
 
 const getGovernmentBudget = respond((request) => getGovernmentBudgetRecord(request.params.simulationId, request.params.stateId));
 const postStrategyProfile = respond((request) =>
@@ -59,9 +78,11 @@ const postBudgetOverride = respond((request) =>
 
 export {
   answerDecision,
+  deferDecision,
   getGovernmentBudget,
   getMandate,
   getMinistryDirective,
+  getOpenPendingDecisions,
   getPendingDecisions,
   getStateGovernment,
   postGovernmentAppoint,

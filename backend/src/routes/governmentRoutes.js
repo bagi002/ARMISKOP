@@ -1,9 +1,11 @@
 import { Router } from 'express';
 import {
   answerDecision,
+  deferDecision,
   getGovernmentBudget,
   getMandate,
   getMinistryDirective,
+  getOpenPendingDecisions,
   getPendingDecisions,
   getStateGovernment,
   postBudgetOverride,
@@ -19,6 +21,7 @@ import {
 const governmentRoutes = Router({ mergeParams: true });
 const base = '/states/:stateId/government';
 
+governmentRoutes.get('/pending-decisions/open', getOpenPendingDecisions);
 governmentRoutes.get(base, getStateGovernment);
 governmentRoutes.post(`${base}/appoint`, postGovernmentAppoint);
 governmentRoutes.post(`${base}/dismiss`, postGovernmentDismiss);
@@ -30,6 +33,9 @@ governmentRoutes.post(`${base}/mandates/:post/settings`, postMandateSettings);
 governmentRoutes.get(`${base}/pending-decisions`, getPendingDecisions);
 governmentRoutes.post(`${base}/pending-decisions/:decisionId/confirm`, answerDecision('confirm'));
 governmentRoutes.post(`${base}/pending-decisions/:decisionId/reject`, answerDecision('reject'));
+governmentRoutes.post(`${base}/pending-decisions/:decisionId/war`, answerDecision('war'));
+governmentRoutes.post(`${base}/pending-decisions/:decisionId/peaceful`, answerDecision('peaceful'));
+governmentRoutes.post(`${base}/pending-decisions/:decisionId/defer`, deferDecision);
 governmentRoutes.get(`${base}/budget-cycle`, getGovernmentBudget);
 governmentRoutes.post(`${base}/strategy-profile`, postStrategyProfile);
 governmentRoutes.post(`${base}/budget-override`, postBudgetOverride);

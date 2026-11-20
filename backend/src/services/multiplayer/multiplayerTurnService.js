@@ -28,11 +28,15 @@ async function executeWhenAllReady(simulationId) {
   const status = await getMultiplayerStatus(simulationId);
   if (!status.allReady) return { executed: false, status };
   const battleRounds = await loadDefaultBattleRounds(simulationId);
-  await executeSimulationNextTurnRecord(simulationId, { battleRounds });
+  // expectedTurnNumber sprecava drugi "svi spremni" zahtev da obradi vec pomjeren potez (REQ-SW-520).
+  await executeSimulationNextTurnRecord(simulationId, {
+    battleRounds,
+    expectedTurnNumber: status.turnNumber
+  });
   return { executed: true, status: await getMultiplayerStatus(simulationId) };
 }
 
-// Poziva se pod globalnim zakljucavanjem izmena, pa potez ne moze biti pokrenut dvaput.
+// Svi spremni pokrecu jedan obracun; drugi konkurentni poziv dobija turn_in_progress / turn_already_processed.
 async function markReady(simulationId, playerId) {
   const turnNumber = await findTurnNumber(simulationId);
   await markPlayerReady(simulationId, playerId, turnNumber);

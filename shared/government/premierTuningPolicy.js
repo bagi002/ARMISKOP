@@ -1,16 +1,21 @@
 import { DEFENSE_PARAM_LABELS } from '../military/defenseOptions.js';
 import { resolvePostLabel } from './governmentCatalog.js';
+import {
+  applyInfrastructureTargets, resolveInfrastructureTargets, summarizeInfrastructureLevels
+} from './infrastructureTuningPolicy.js';
+import { DEFAULT_LABOR_TIGHT_PERCENT, isLaborTight, laborZeroUnemployment } from './laborMarketPolicy.js';
 import { MINISTRY_DIRECTIVES } from './ministryDirectiveRegistry.js';
 import { resolveProfileLabel } from './strategyProfiles.js';
 
-// Premijer podesava mandate ministara po profilu (REQ-SW-416): stil ulaganja ministara i parametri odbrane.
+// Premijer podesava mandate ministara po profilu (REQ-SW-416, REQ-SW-532): stil ulaganja ministara i parametri odbrane.
 const PROFILE_TUNING = Object.freeze({
   balanced: {
     styles: { industry: 'balanced', infrastructure: 'balanced', education: 'balanced' },
     params: { 'defense.airBases': { onlyAtWar: true }, 'defense.createArmy': { maxArmies: 4 } }
   },
+  // Industrija i infrastruktura rade u ratu (ne keeper) da se ne ugusi proizvodnja (REQ-SW-545).
   militaristic: {
-    styles: { industry: 'keeper', infrastructure: 'keeper', education: 'keeper' },
+    styles: { industry: 'profiteer', infrastructure: 'balanced', education: 'keeper' },
     params: { 'defense.airBases': { onlyAtWar: false }, 'defense.createArmy': { maxArmies: 6 } }
   },
   economic: {
@@ -23,9 +28,24 @@ const PROFILE_TUNING = Object.freeze({
   }
 });
 
+// Pri zategnutom trzistu rada: industrija cuva nivoe, obrazovanje jaca diplomce / racionalizaciju.
+// Nezaposlenost 0% = najjaci signal (REQ-SW-553): obrazovanje na Razvoj, industrija Cuvar.
+function resolveTuning(profile, labor) {
+  const base = PROFILE_TUNING[profile] ?? PROFILE_TUNING.balanced;
+  if (!isLaborTight(labor, DEFAULT_LABOR_TIGHT_PERCENT)) return base;
+  return {
+    styles: { ...base.styles, industry: 'keeper', education: 'developer' },
+    params: base.params
+  };
+}
+
 const enabledGoalKeys = (params) => (params.goals ?? []).filter((goal) => goal.enabled).map((goal) => goal.key).join(',');
 
-// Ogranicenja ulaganja (max*) ispod podrazumijevanih premijer podize, da ministar ne gomila novac koji ne smije da potrosi.
+function goalThresholdsKey(params) {
+  return JSON.stringify((params.goals ?? []).map((goal) => [goal.key, goal.threshold]));
+}
+
+// Ogranicenja ulaganja (max*) ispod podrazumijevanih premijer podize, da ministar ne gomila novac.
 function liftCaps(params, defaults) {
   const lifted = Object.entries(defaults)
     .filter(([key, value]) => key.startsWith('max') && typeof value === 'number' && value > 0)
@@ -33,12 +53,40 @@ function liftCaps(params, defaults) {
   return { params: { ...params, ...Object.fromEntries(lifted) }, changed: lifted.length > 0 };
 }
 
-// Isti stil se ponovo primjenjuje kada se njegovi ciljevi razlikuju od sacuvanih (npr. stil dobio novi cilj).
-function tuneOption(option, tuning) {
+function tuneInfrastructureParams(params, policy, style, infrastructure) {
+  const styled = policy.applyStyle(params, style);
+  const caps = liftCaps(styled, policy.defaultDirective());
+  const levels = infrastructure?.count
+    ? infrastructure
+    : summarizeInfrastructureLevels([]);
+  const targets = resolveInfrastructureTargets(levels, style);
+  const applied = applyInfrastructureTargets(caps.params, targets);
+  const next = applied.params;
+  const changed = caps.changed || applied.changed;
+  const sameStyle = params.style === style && params.budgetSharePercent === next.budgetSharePercent;
+  if (!changed && sameStyle && enabledGoalKeys(params) === enabledGoalKeys(next) && goalThresholdsKey(params) === goalThresholdsKey(next)) {
+    return null;
+  }
+  const extras = [
+    caps.changed ? 'podignuta ogranicenja ulaganja' : null,
+    applied.changed && targets
+      ? `ciljevi po stanju gradova (raise_low ${targets.raise_low}, births ${targets.births})`
+      : null
+  ].filter(Boolean);
+  return {
+    params: next,
+    what: `stil "${policy.styles[style]?.label ?? style}"${extras.length ? `, ${extras.join(', ')}` : ''}`
+  };
+}
+
+function tuneOption(option, tuning, infrastructure) {
   if (option.directiveMinistry) {
     const style = tuning.styles[option.directiveMinistry];
     if (!style) return null;
     const policy = MINISTRY_DIRECTIVES[option.directiveMinistry].policy;
+    if (option.directiveMinistry === 'infrastructure') {
+      return tuneInfrastructureParams(option.params, policy, style, infrastructure);
+    }
     const { params, changed } = liftCaps(policy.applyStyle(option.params, style), policy.defaultDirective());
     const sameStyle = option.params.style === style && option.params.budgetSharePercent === params.budgetSharePercent;
     if (!changed && sameStyle && enabledGoalKeys(option.params) === enabledGoalKeys(params)) return null;
@@ -50,32 +98,47 @@ function tuneOption(option, tuning) {
   return { params: { ...option.params, ...wanted }, what: what.join(', ') };
 }
 
-// posts: [{ post, options: [{ key, label, enabled, params, needsConfirmation, directiveMinistry }] }] - samo ministri
-// kojima premijer smije mijenjati mandat. Vraca { actions: [{ post, optionKey, enabled?, params?, reason }], notes }.
-function planMinisterTuning({ posts, profile }, params) {
-  const tuning = PROFILE_TUNING[profile] ?? PROFILE_TUNING.balanced;
+// posts: [{ post, options: [...] }]; labor; infrastructure: summarizeInfrastructureLevels ili null.
+// Vraca { actions: [{ post, optionKey, enabled?, params?, reason }], notes }.
+function planMinisterTuning({ posts, profile, labor = null, infrastructure = null }, params) {
+  const tuning = resolveTuning(profile, labor);
+  const tight = isLaborTight(labor, DEFAULT_LABOR_TIGHT_PERCENT);
+  const levels = infrastructure?.count ? infrastructure : null;
+  const infraTargets = levels
+    ? resolveInfrastructureTargets(levels, tuning.styles.infrastructure)
+    : null;
   const actions = [];
+  // Ne pali AI opcije ministara automatski (REQ-SW-566): premijer samo podesava
+  // parametre vec ukljucenih opcija; ukljucivanje radi GM/igrac rucno.
   posts.forEach(({ post, options }) => {
     options.forEach((option) => {
-      const change = {};
-      const parts = [];
-      if (params.enableOptions && !option.enabled && !option.needsConfirmation) {
-        change.enabled = true;
-        parts.push('ukljucena');
-      }
-      const tuned = params.tuneByProfile ? tuneOption(option, tuning) : null;
-      if (tuned) {
-        change.params = tuned.params;
-        parts.push(tuned.what);
-      }
-      if (!parts.length) return;
-      actions.push({ post, optionKey: option.key, ...change, reason: `${resolvePostLabel(post)}, ${option.label}: ${parts.join('; ')}` });
+      if (!option.enabled) return;
+      if (!params.tuneByProfile) return;
+      const tuned = tuneOption(option, tuning, levels);
+      if (!tuned) return;
+      actions.push({
+        post,
+        optionKey: option.key,
+        params: tuned.params,
+        reason: `${resolvePostLabel(post)}, ${option.label}: ${tuned.what}`
+      });
     });
   });
+  const zeroJobless = laborZeroUnemployment(labor);
   const notes = posts.length
-    ? [`Profil ${resolveProfileLabel(profile)}; ministri kojima premijer smije mijenjati mandat: ${posts.length}.`]
+    ? [
+      `Profil ${resolveProfileLabel(profile)}; ministri kojima premijer smije mijenjati mandat: ${posts.length}.`,
+      ...(zeroJobless
+        ? ['Nezaposlenost 0%: najjaci signal — industrija → Cuvar, obrazovanje → Razvoj (univerziteti + racionalizacija).']
+        : tight
+          ? ['Trziste rada zategnuto: industrija → Cuvar, obrazovanje → Razvoj (vise univerziteta / racionalizacija).']
+          : []),
+      ...(infraTargets
+        ? [`Infrastruktura po obrascu: prosjek ${levels.avg.toFixed(1)}, cilj raise_low ${infraTargets.raise_low}, births ${infraTargets.births}.`]
+        : [])
+    ]
     : ['GM nije dozvolio premijeru da mijenja mandat nijednog ministra.'];
   return { actions, notes };
 }
 
-export { PROFILE_TUNING, planMinisterTuning };
+export { PROFILE_TUNING, planMinisterTuning, resolveTuning };

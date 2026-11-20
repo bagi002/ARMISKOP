@@ -4,8 +4,8 @@ import { createSimulationArmyGroup, updateSimulationArmyGroup } from '../../repo
 import { loadGeneralArmy } from '../../repositories/general/generalArmyRepository.js';
 import { attempt, createGeneralReport, finalizeReport } from './generalReport.js';
 
-// Obavezni vidovi vojske (REQ-SW-470): general svaki potez, nezavisno od opcija, pravi KoV i RV i PVO i
-// premjesta grupe sa vrha vojske u njihov vid. Vraca izvjestaj ili null kada nema promjena.
+// Obavezni vidovi vojske (REQ-SW-470, REQ-SW-531): general pravi KoV i RV i PVO i premjesta grupe
+// sa vrha vojske u njihov vid (i poslije regrutacije / u reorganizaciji).
 async function findBranchIds(simulationId, armyId) {
   const rows = await all(
     'SELECT id, branch_kind FROM simulation_army_groups WHERE simulation_id = ? AND army_id = ? AND branch_kind IS NOT NULL ORDER BY id ASC;',
@@ -18,23 +18,29 @@ async function findBranchIds(simulationId, armyId) {
   return byKind;
 }
 
-async function enforceArmyBranches(simulationId, armyId) {
-  const army = await loadGeneralArmy(simulationId, armyId, new Map());
-  const actions = planBranches(army);
-  if (!actions.length) return null;
-  const report = createGeneralReport(0);
-  for (const action of actions.filter((entry) => entry.kind === 'branch_create')) {
+async function applyBranchActions(simulationId, armyId, actions, report) {
+  const branchActions = actions.filter((entry) => entry.kind === 'branch_create' || entry.kind === 'branch_assign');
+  if (!branchActions.length) return;
+  for (const action of branchActions.filter((entry) => entry.kind === 'branch_create')) {
     await attempt(report, action.reason, () => createSimulationArmyGroup(simulationId, armyId, {
       type: 'holding', parentGroupId: null, name: action.name, nameIsAuto: false, branchKind: action.branchKind
     }));
   }
   const branchIds = await findBranchIds(simulationId, armyId);
-  for (const action of actions.filter((entry) => entry.kind === 'branch_assign')) {
+  for (const action of branchActions.filter((entry) => entry.kind === 'branch_assign')) {
     const parentGroupId = branchIds.get(action.branchKind);
     if (!parentGroupId) continue;
     await attempt(report, action.reason, () => updateSimulationArmyGroup(simulationId, armyId, action.groupId, { parentGroupId }));
   }
+}
+
+async function enforceArmyBranches(simulationId, armyId) {
+  const army = await loadGeneralArmy(simulationId, armyId, new Map());
+  const actions = planBranches(army);
+  if (!actions.length) return null;
+  const report = createGeneralReport(0);
+  await applyBranchActions(simulationId, armyId, actions, report);
   return finalizeReport(report, []);
 }
 
-export { enforceArmyBranches };
+export { applyBranchActions, enforceArmyBranches, findBranchIds };

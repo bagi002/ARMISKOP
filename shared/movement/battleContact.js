@@ -1,12 +1,24 @@
 import { cellAtPoint, cellCenterX, cellCenterY } from '../map/hexGrid.js';
 import { cellDistanceKm, isWithinKm } from './battleRules.js';
 
-// Kontakt jedinica posle koraka kretanja (REQ-SW-353). Pristupa samo podacima, bez baze.
-// units: [{ id, stateId, cell, engaged, canFight, retreating }] - engaged se postavlja ovdje.
+// Kontakt jedinica posle koraka kretanja (REQ-SW-353, REQ-SW-538). Pristupa samo podacima, bez baze.
+// units: [{ id, stateId, cell, engaged, canFight, canJoinBattle, isAir, retreating }]
+// - canFight: pokrece susret i brani grad (kopnene naoruzane)
+// - canJoinBattle: ulazi u bitku u radijusu (kopnene + avijacija/helikopteri)
 // battles: [{ key, warId, centerCell, attackerStates: Set, defenderStates: Set }] - nove se dodaju.
 // wars: [{ warId, A: Set, B: Set }] - samo ratovi u kojima su bitke dozvoljene (bez primirja).
-function isCandidate(unit) {
+function isContactCandidate(unit) {
   return unit.canFight && !unit.engaged && !unit.retreating;
+}
+
+function isJoinCandidate(unit) {
+  const canJoin = unit.canJoinBattle !== undefined ? unit.canJoinBattle : unit.canFight;
+  return canJoin && !unit.engaged && !unit.retreating;
+}
+
+function isInBattleRange(grid, unit, centerCell, rules) {
+  const radius = unit.isAir ? rules.airBaseRadiusKm : rules.battleRadiusKm;
+  return isWithinKm(grid, unit.cell, centerCell, radius);
 }
 
 function sideOf(war, stateId) {
@@ -30,15 +42,17 @@ function roleIn(battle, stateId) {
   return null;
 }
 
-// Jedinica koja udje u radijus aktivne bitke, a pripada nekoj njenoj strani, pridruzuje joj se.
+// Jedinica koja udje u radijus aktivne bitke (avijacija: domet baze), a pripada strani, pridruzuje se.
 function resolveJoins({ grid, units, battles, rules }) {
   const joins = [];
-  for (const unit of units.filter(isCandidate)) {
+  for (const unit of units.filter(isJoinCandidate)) {
     let best = null;
     for (const battle of battles) {
+      if (!isInBattleRange(grid, unit, battle.centerCell, rules)) continue;
+      const role = roleIn(battle, unit.stateId);
+      if (!role) continue;
       const distance = cellDistanceKm(grid, unit.cell, battle.centerCell);
-      const role = isWithinKm(grid, unit.cell, battle.centerCell, rules.battleRadiusKm) ? roleIn(battle, unit.stateId) : null;
-      if (role && (!best || distance < best.distance)) best = { battle, role, distance };
+      if (!best || distance < best.distance) best = { battle, role, distance };
     }
     if (!best) continue;
     unit.engaged = true;
@@ -80,10 +94,11 @@ function listContactPairs(grid, candidates, wars, rules) {
   return pairs.sort((a, b) => a.distance - b.distance || a.left.id - b.left.id || a.right.id - b.right.id);
 }
 
-// Nova bitka: centar izmedju najblizeg para, ucesnici su sve jedinice strana tog rata u radijusu.
+// Nova bitka: centar izmedju najblizeg para, ucesnici su sve jedinice strana tog rata u radijusu
+// (avijacija ulazi ako je centar u dometu baze, REQ-SW-538).
 function resolveNewBattles({ grid, holderByCell, units, battles, wars, rules, nextKey }) {
   const created = [];
-  const pairs = listContactPairs(grid, units.filter(isCandidate), wars, rules);
+  const pairs = listContactPairs(grid, units.filter(isContactCandidate), wars, rules);
   for (const { left, right, war, leftSide } of pairs) {
     if (left.engaged || right.engaged) continue;
     const centerCell = resolveCenterCell(grid, holderByCell, left, right);
@@ -98,8 +113,8 @@ function resolveNewBattles({ grid, holderByCell, units, battles, wars, rules, ne
       defenderStates: war[defenderSide],
       units: []
     };
-    const members = units.filter((unit) => isCandidate(unit) && (unit === left || unit === right
-      || isWithinKm(grid, unit.cell, centerCell, rules.battleRadiusKm)));
+    const members = units.filter((unit) => isJoinCandidate(unit) && (unit === left || unit === right
+      || isInBattleRange(grid, unit, centerCell, rules)));
     for (const unit of members) {
       const role = roleIn(battle, unit.stateId);
       if (!role) continue;

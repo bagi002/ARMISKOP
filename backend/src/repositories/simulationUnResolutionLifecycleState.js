@@ -5,28 +5,32 @@ function resolveResolutionKind(row, supersedes) {
   return supersedes.length > 0 ? 'amendment' : 'new';
 }
 
-function resolveProvisionTypes(rules, measures, hasWarMandate) {
+function resolveProvisionTypes(rules, measures, hasWarMandate, hasPeacekeeping) {
   return [
     ...(rules.length > 0 ? ['rules'] : []),
     ...new Set(measures.map((measure) => measure.measureType)),
-    ...(hasWarMandate ? ['war_mandate'] : [])
+    ...(hasWarMandate ? ['war_mandate'] : []),
+    ...(hasPeacekeeping ? ['peacekeeping'] : [])
   ];
 }
 
 function resolveUnResolutionLifecycleState(row, rules, measures = [], supersedes = []) {
   const isPolicy = (row.resolution_type ?? 'policy') === 'policy';
   const hasWarMandate = isPolicy && Boolean(row.war_mandate_side);
+  const hasPeacekeeping = isPolicy && row.peacekeeping_duration_turns != null;
   const isRevoked = Number(row.is_revoked ?? 0) === 1;
   const hasPermanentEffects = isPolicy && rules.length > 0;
   const isMandateInForce = hasWarMandate && row.mandate_war_status === 'active';
   const isMeasureInForce = measures.some((measure) => measure.isInForce);
+  const isPeacekeepingInForce = hasPeacekeeping && row.status === 'adopted' && !isRevoked;
 
   return {
     resolutionKind: resolveResolutionKind(row, supersedes),
-    provisionTypes: resolveProvisionTypes(rules, measures, hasWarMandate),
+    provisionTypes: resolveProvisionTypes(rules, measures, hasWarMandate, hasPeacekeeping),
     isRevoked,
     hasPermanentEffects,
-    isEnforced: row.status === 'adopted' && !isRevoked && (hasPermanentEffects || isMandateInForce || isMeasureInForce)
+    isEnforced: row.status === 'adopted' && !isRevoked
+      && (hasPermanentEffects || isMandateInForce || isMeasureInForce || isPeacekeepingInForce)
   };
 }
 

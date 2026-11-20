@@ -3,6 +3,7 @@ import { issueGroupOrder } from '../../repositories/movement/unitOrderRepository
 import { setSimulationArmyGroupFormation } from '../../repositories/simulationArmyFormationRepository.js';
 import { mergeArmyUnits } from '../../repositories/general/generalUnitMergeRepository.js';
 import { splitArmyUnit } from '../../repositories/general/generalUnitSplitRepository.js';
+import { applyBranchActions } from './generalBranchExecutor.js';
 import { attachToHolding, dissolveHolding, groupIntoHolding, newestGroupId } from './generalHierarchyExecutors.js';
 import { attempt } from './generalReport.js';
 
@@ -34,6 +35,8 @@ const REORGANIZE_HANDLERS = Object.freeze({
 });
 
 async function executeReorganize({ simulationId, armyId, plan, report }) {
+  // branch_create / branch_assign iz planBranches (nove jedinice na vrhu poslije regrutacije, REQ-SW-531).
+  await applyBranchActions(simulationId, armyId, plan.actions, report);
   for (const action of plan.actions) {
     const handler = REORGANIZE_HANDLERS[action.kind];
     if (handler) await attempt(report, action.reason, () => handler(simulationId, armyId, action));

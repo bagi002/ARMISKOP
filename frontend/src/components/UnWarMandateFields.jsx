@@ -1,11 +1,14 @@
+import { UN_WAR_MANDATE_MISSION_MODES } from '../../../shared/un/warMandateMissionPolicy.js';
+
 function resolveSideName(war, side) {
   return side === 'A' ? war.sideAName : war.sideBName;
 }
 
-// Mandat UN vojske kao odredba rezolucije (REQ-SW-203).
+// Mandat UN vojske: rat, strana i tip misije (REQ-SW-203, REQ-SW-556).
 function UnWarMandateFields({ mandate, mandateWarOptions, onChange }) {
   const selectedWar = mandateWarOptions.find((war) => Number(war.warId) === Number(mandate.warId)) ?? null;
   const activeMandate = selectedWar?.activeMandate ?? null;
+  const missionMode = mandate.missionMode || 'full_support';
 
   if (mandateWarOptions.length === 0) {
     return <p className="muted-text">Trenutno nema aktivnih ratova za koje bi UN vojske mogle dobiti mandat.</p>;
@@ -40,10 +43,31 @@ function UnWarMandateFields({ mandate, mandateWarOptions, onChange }) {
         </label>
       ) : null}
 
+      {selectedWar ? (
+        <label>
+          Tip misije
+          <select value={missionMode} onChange={(event) => onChange({ missionMode: event.target.value })}>
+            {UN_WAR_MANDATE_MISSION_MODES.map((mode) => (
+              <option key={mode.key} value={mode.key}>
+                {mode.label}
+              </option>
+            ))}
+          </select>
+        </label>
+      ) : null}
+
+      {selectedWar ? (
+        <p className="muted-text un-war-mandate-note">
+          {UN_WAR_MANDATE_MISSION_MODES.find((mode) => mode.key === missionMode)?.hint}
+        </p>
+      ) : null}
+
       {activeMandate ? (
         <p className="muted-text un-war-mandate-note">
           Vazeci mandat: rezolucija #{activeMandate.resolutionNumber} za stranu {activeMandate.side} (
-          {resolveSideName(selectedWar, activeMandate.side)}). Usvajanjem novog mandata on prestaje da vazi.
+          {resolveSideName(selectedWar, activeMandate.side)}
+          {activeMandate.missionMode ? `, ${activeMandate.missionMode}` : ''}
+          ). Usvajanjem novog mandata on prestaje da vazi.
         </p>
       ) : null}
     </div>

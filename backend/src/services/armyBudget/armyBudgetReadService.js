@@ -6,6 +6,7 @@ import {
   sumArmyShares
 } from '../../../../shared/economy/index.js';
 import { loadPotBalances, syncStatePots } from '../../repositories/simulationStateBudgetPotRepository.js';
+import { all } from '../../config/database.js';
 import {
   findBudgetArmy,
   listArmyTurnExpenses,
@@ -78,10 +79,33 @@ async function getStateArmyBudgets(simulationIdValue, stateIdValue) {
   return presentStateArmyBudgets(simulation.id, state.id, military);
 }
 
-// Budzet jedne vojske za detalj vojske; null za vojsku UN-a.
+// Budzet jedne vojske; UN vojske trose iz trezora (starting_budget UN entiteta) (REQ-SW-560).
+async function loadUnArmyTreasurySummary(armyId) {
+  const [row] = await all(
+    `
+      SELECT a.id, a.state_id, a.simulation_id, COALESCE(s.starting_budget, 0) AS treasury,
+             COALESCE(s.is_un_entity, 0) AS is_un
+      FROM simulation_armies a
+      JOIN simulation_states s ON s.id = a.state_id
+      WHERE a.id = ?;
+    `,
+    [armyId]
+  );
+  if (!row || Number(row.is_un) !== 1) return null;
+  const balance = Number(row.treasury) || 0;
+  return {
+    balance,
+    percent: 100,
+    obligations: EMPTY_OBLIGATIONS,
+    spendable: balance,
+    coverageTurns: null,
+    isUnTreasury: true
+  };
+}
+
 async function loadArmyBudgetSummary(armyId) {
   const army = await findBudgetArmy(armyId);
-  if (!army) return null;
+  if (!army) return loadUnArmyTreasurySummary(armyId);
   const balances = await loadPotBalances(army.stateId);
   if (!balances) return null;
   const obligations = await loadArmyObligation(army.simulationId, army.stateId, army.armyId);

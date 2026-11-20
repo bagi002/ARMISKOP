@@ -4,6 +4,7 @@ import { repayDebtEarlyRecord } from '../services/stateFinance/earlyRepaymentSer
 import { WarError } from '../services/warErrors.js';
 import { getStateArmyBudgets } from '../services/armyBudget/armyBudgetReadService.js';
 import { transferArmyBudget, updateArmyBudgetShares } from '../services/armyBudget/armyBudgetActionService.js';
+import { updateConfederationContributionsRecord } from '../services/confederation/confederationMembershipAdminService.js';
 
 function respond(handler) {
   return async (request, response) => {
@@ -33,6 +34,9 @@ const postArmyBudgetShares = respond((request) =>
 const postArmyBudgetTransfer = respond((request) =>
   transferArmyBudget(request.params.simulationId, request.params.stateId, request.body));
 
+const putConfederationContributions = respond((request) =>
+  updateConfederationContributionsRecord(request.params.simulationId, request.params.stateId, request.body));
+
 export {
   getArmyBudgets,
   getStateFinances,
@@ -40,5 +44,6 @@ export {
   postArmyBudgetTransfer,
   postDebtEarlyRepayment,
   postStateBudgetTransfer,
+  putConfederationContributions,
   putStateBudgetShares
 };

@@ -137,7 +137,7 @@
 
 - id: REQ-010
   name: Stranica "Drzave u simulaciji"
-  status: In Progress
+  status: In Review
   description: >
     Na kartici "Drzave u simulaciji", korisnik treba da moze da vidi listu svih drzava u simulaciji sa sledecim informacijama:
     - Naziv drzave

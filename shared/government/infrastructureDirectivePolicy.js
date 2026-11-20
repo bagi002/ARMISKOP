@@ -11,13 +11,14 @@ const INFRASTRUCTURE_GOALS = Object.freeze([
     key: 'raise_low',
     label: 'Podizanje zaostalih',
     description: 'Dize gradove sa infrastrukturom ispod cilja do cilja; prvo najslabiji.',
-    threshold: { label: 'Cilj infrastrukture', value: 50, min: 5, max: 300 }
+    // Default kao SFRJ (~90): ispod toga AI i dalje gradi, ne staje na starom pragu 50 (REQ-SW-532).
+    threshold: { label: 'Cilj infrastrukture', value: 90, min: 5, max: 300 }
   },
   {
     key: 'births',
     label: 'Vise rodjenih',
     description: 'Ostatak ulaze gde svaki evro najvise povecava privlacnost grada za rodjene, najvise do zadatog nivoa.',
-    threshold: { label: 'Najvise do nivoa', value: 120, min: 10, max: 500 }
+    threshold: { label: 'Najvise do nivoa', value: 130, min: 10, max: 500 }
   }
 ]);
 
@@ -31,7 +32,8 @@ const INFRASTRUCTURE_DIRECTIVE_POLICY = createDirectivePolicy({
   goals: INFRASTRUCTURE_GOALS,
   styles: INFRASTRUCTURE_STYLES,
   defaultStyle: 'balanced',
-  defaults: { maxPerCity: 50000 },
+  // Limit po gradu dovoljno visok da 8+ gradova moze dizi nivoe u istom potezu (ne 8x50k).
+  defaults: { maxPerCity: 150000 },
   normalizeExtra: (source, base) => ({ maxPerCity: clampNumber(source.maxPerCity, 0, 1e12, base.maxPerCity) })
 });
 

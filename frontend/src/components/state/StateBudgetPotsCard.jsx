@@ -11,7 +11,6 @@ import {
   summarizePots
 } from '../../utils/stateBudgetPotsUi';
 import DashCard from './DashCard';
-import GovernmentBudgetCard from './GovernmentBudgetCard';
 import StateBudgetAllocationBar from './StateBudgetAllocationBar';
 import StateBudgetPotTile from './StateBudgetPotTile';
 import StateBudgetTransferForm from './StateBudgetTransferForm';
@@ -93,8 +92,6 @@ function StateBudgetPotsCard({ simulationId, stateId, budgets, onChanged }) {
         </div>
         {message ? <p className={`form-message ${message.tone}`}>{message.text}</p> : null}
       </DashCard>
-
-      <GovernmentBudgetCard simulationId={simulationId} stateId={stateId} canEdit={canEdit} refreshKey={budgets} />
 
       {canEdit ? <StateBudgetTransferForm simulationId={simulationId} stateId={stateId} categories={categories} onChanged={onChanged} /> : null}
 

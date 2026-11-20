@@ -2,6 +2,7 @@ import {
   convertSimulationArmyGroupTypeRecord,
   createSimulationArmyGroupRecord,
   deleteSimulationArmyGroupRecord,
+  disbandSimulationArmyUnitRecord,
   refillSimulationArmyGroupRecord,
   setSimulationArmyGroupFormationRecord,
   updateSimulationArmyGroupRecord,
@@ -53,6 +54,25 @@ async function deleteArmyGroup(request, response) {
 
     response.status(200).json({
       data: army
+    });
+  } catch (error) {
+    response.status(resolveStatusCode(error.message)).json({
+      message: error.message,
+      code: error.code
+    });
+  }
+}
+
+async function disbandArmyUnit(request, response) {
+  try {
+    const result = await disbandSimulationArmyUnitRecord(
+      request.params.simulationId,
+      request.params.armyId,
+      request.params.groupId
+    );
+    response.status(200).json({
+      data: result.army,
+      meta: { weaponsMoved: result.weaponsMoved, personnelReleased: result.personnelReleased }
     });
   } catch (error) {
     response.status(resolveStatusCode(error.message)).json({
@@ -114,4 +134,13 @@ async function upgradeArmyGroup(request, response) {
   }
 }
 
-export { convertArmyGroupType, createArmyGroup, deleteArmyGroup, refillArmyGroup, setArmyGroupFormation, updateArmyGroup, upgradeArmyGroup };
+export {
+  convertArmyGroupType,
+  createArmyGroup,
+  deleteArmyGroup,
+  disbandArmyUnit,
+  refillArmyGroup,
+  setArmyGroupFormation,
+  updateArmyGroup,
+  upgradeArmyGroup
+};

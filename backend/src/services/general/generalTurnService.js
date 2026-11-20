@@ -1,6 +1,7 @@
 import { all } from '../../config/database.js';
 import { GENERAL_RUN_ORDER } from '../../../../shared/military/index.js';
 import { generalPost } from '../../../../shared/government/index.js';
+import { invalidatePhaseCache, withPhaseCache } from '../../repositories/cache/phaseCache.js';
 import { insertMandateReport } from '../../repositories/government/mandateReportRepository.js';
 import { findSimulationTurnNumber } from '../../repositories/simulationArmyReserveRepository.js';
 import { NEEDS_OFFERS, USES_WORLD, loadGeneralContext, loadGeneralOptions, planOption, resolveGrowth } from './generalPlanService.js';
@@ -8,6 +9,7 @@ import { addSkipped, createGeneralReport, finalizeReport } from './generalReport
 import { executeMoveFight, executeReorganize, executeReserveMoves } from './generalUnitExecutors.js';
 import { enforceArmyBranches } from './generalBranchExecutor.js';
 import { executeBuy, executeModernize, executeRecruit, executeRefill, executeRetire } from './generalLogisticsExecutors.js';
+import { prepareUnArmyGenerals } from '../un/unArmyGeneralService.js';
 
 // Obracun generala posle upisanog poteza (REQ-SW-391): svaka opcija sa svjezim stanjem, izvjestaj po opciji;
 // greska opcije ili vojske ne obara potez.
@@ -40,6 +42,8 @@ async function runGeneralOption({ simulationId, stateId, armyId, key, params, de
   const report = createGeneralReport(context.army.spendable);
   addSkipped(report, plan.skipped);
   await EXECUTORS[key]({ simulationId, armyId, stateId, context, plan, params, report });
+  // Mutacija naoruzanja/naredjenja: sljedeca opcija mora vidjeti svjeze stekove (REQ-SW-562).
+  if ((report.actions?.length ?? 0) > 0 || (report.spent ?? 0) > 0) invalidatePhaseCache();
   return finalizeReport(report, plan.notes);
 }
 
@@ -76,13 +80,29 @@ async function runArmyGeneral(simulationId, stateId, armyId, turnNumber) {
 
 async function applyGeneralTurns(simulationId) {
   const turnNumber = await findSimulationTurnNumber(simulationId);
-  for (const row of await listGeneralArmies(simulationId)) {
-    try {
-      await runArmyGeneral(simulationId, Number(row.state_id), Number(row.army_id), turnNumber);
-    } catch (error) {
-      console.error(`General vojske ${row.army_id} nije odradio potez:`, error);
-    }
+  // Mirovni kontingenti: istekao period → povratak donoru (REQ-SW-554).
+  try {
+    const { returnExpiredPeacekeepingContingents } = await import('../un/unPeacekeepingService.js');
+    await returnExpiredPeacekeepingContingents(simulationId);
+  } catch (error) {
+    console.error('Povratak mirovnih kontingenata nije uspio:', error);
   }
+  // UN vojske: ukljuci AI generala i ciljeve iz mandata prije izvrsenja (REQ-SW-552).
+  try {
+    await prepareUnArmyGenerals(simulationId);
+  } catch (error) {
+    console.error('Priprema UN generala nije uspjela:', error);
+  }
+  // Mapa, stekovi i gradovi se dijele dok opcija nista ne promijeni (REQ-SW-476/562).
+  await withPhaseCache(async () => {
+    for (const row of await listGeneralArmies(simulationId)) {
+      try {
+        await runArmyGeneral(simulationId, Number(row.state_id), Number(row.army_id), turnNumber);
+      } catch (error) {
+        console.error(`General vojske ${row.army_id} nije odradio potez:`, error);
+      }
+    }
+  });
 }
 
 export { applyGeneralTurns };

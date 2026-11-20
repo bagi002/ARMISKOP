@@ -4,8 +4,15 @@ import { THREAT_RADIUS_KM, sumStrengthNear } from './generalGeometry.js';
 import { buildGoalSectors } from './generalSectorPlanner.js';
 import { pricePerPoint, resolveFormationGaps } from './generalProcurementPlanner.js';
 
-// Zahtjev generala za budzet po potezu (REQ-SW-399): obavezno, popuna i rast.
+// Zahtjev generala za budzet po potezu (REQ-SW-399, REQ-SW-548): obavezno, popuna i rast.
 const GROWTH_SUPERIORITY = 1.5;
+const DEFENSE_GROWTH_FACTOR = 1.2;
+
+function growthFactorFor(sector) {
+  if (sector.mode === 'attack') return GROWTH_SUPERIORITY;
+  if (sector.mode === 'defend') return DEFENSE_GROWTH_FACTOR;
+  return 0;
+}
 
 function roundMoney(value) {
   return Math.round(Math.max(0, value) * 100) / 100;
@@ -31,8 +38,9 @@ function resolveGrowthCost(army, world) {
   // Rezervni sastav ne ide u bitke, pa ne ulazi u prisutnu snagu sektora (REQ-SW-496).
   const own = world.armyUnits.filter((unit) => unit.cell !== null && unit.zone === 'active');
   const ppp = averagePricePerPoint(army.offers);
-  const lines = sectors.filter((sector) => sector.mode === 'attack').map((sector) => {
-    const missingPoints = Math.max(0, sector.threat * GROWTH_SUPERIORITY - sumStrengthNear(world, own, sector.center, THREAT_RADIUS_KM));
+  const lines = sectors.filter((sector) => growthFactorFor(sector) > 0).map((sector) => {
+    const factor = growthFactorFor(sector);
+    const missingPoints = Math.max(0, sector.threat * factor - sumStrengthNear(world, own, sector.center, THREAT_RADIUS_KM));
     return { label: sector.label, missingPoints: Math.round(missingPoints), cost: missingPoints * ppp };
   }).filter((line) => line.missingPoints > 0);
   return { total: lines.reduce((sum, line) => sum + line.cost, 0), lines, pricePerPoint: ppp };

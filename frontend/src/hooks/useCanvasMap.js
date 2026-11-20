@@ -15,9 +15,9 @@ function resolveFit(sceneRef, viewportRef) {
 // airRangePoints [{ x, y }]: baze izabrane avijacije ciji se domet uvijek crta (REQ-SW-357).
 // unitDepth: izabrana dubina jedinica (0-3 ili 'auto'), nezavisno od zuma (REQ-SW-490).
 function useCanvasMap(scene, {
-  fitKey, highlightKey = null, showCities = true, onSelect = null, onHoverChange = null, tool = null, overlay = null,
+  fitKey, highlightKey = null, showCities = true, showDecor = true, onSelect = null, onHoverChange = null, tool = null, overlay = null,
   minLayerRatio = 0, selectedUnitIds = null, onBoxSelect = null, onContextMenu = null, focus = null, airRangePoints = null,
-  unitDepth = null
+  unitDepth = null, pickOptions = null
 }) {
   const rendererRef = useRef(null);
   const sceneRef = useRef(scene);
@@ -90,9 +90,9 @@ function useCanvasMap(scene, {
   }, [fitKey]);
 
   useEffect(() => {
-    optionsRef.current = { highlightKey, showCities, hover, overlay, minLayerRatio, selectedUnitIds, airRangePoints, unitDepth };
+    optionsRef.current = { highlightKey, showCities, showDecor, hover, overlay, minLayerRatio, selectedUnitIds, airRangePoints, unitDepth };
     rendererRef.current?.setOptions(optionsRef.current);
-  }, [highlightKey, showCities, hover, overlay, minLayerRatio, selectedUnitIds, airRangePoints, unitDepth]);
+  }, [highlightKey, showCities, showDecor, hover, overlay, minLayerRatio, selectedUnitIds, airRangePoints, unitDepth]);
 
   useEffect(() => {
     if (!canvasElement) return undefined;
@@ -120,7 +120,7 @@ function useCanvasMap(scene, {
 
   const pointerHandlers = createCanvasMapPointerHandlers({
     refs: { canvasRef, rendererRef, cameraRef, panRef, toolActiveRef, boxRef },
-    tool, onSelect, onBoxSelect, onContextMenu, applyCamera, updateHover, setBox
+    tool, onSelect, onBoxSelect, onContextMenu, applyCamera, updateHover, setBox, pickOptions
   });
 
   // Fokus na tacku mape (npr. "Prikazi na mapi"): centar kamere i bar nivo Region.

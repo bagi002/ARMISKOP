@@ -1,6 +1,6 @@
-// Glas AI ministra spoljnih poslova o rezoluciji UN (REQ-SW-466, REQ-SW-519): prvo sadrzaj (koga mjera pogadja,
-// protiv koje strane u ratu ide UN vojska ili obaveza ulaska u rat, kome ide pomoc i da li je placa UN trezor),
-// pa odnos sa predlagacem. Neutralna drzava glasa po interesu umjesto da bude uzdrzana.
+// Glas AI ministra spoljnih poslova o rezoluciji UN (REQ-SW-466, REQ-SW-519, REQ-SW-565):
+// prvo sadrzaj (mjere, mandat, pomoc, mirovna misija, IMF), pa odnos sa predlagacem.
+// Prazna/niska-interes rezolucija → uzdrzan umjesto automatskog "za".
 const AID_MEASURE = 'economic_aid';
 const WAR_SIDE_MEASURE = 'war_entry';
 
@@ -41,7 +41,11 @@ function resolveWealthRatio(recipients, budgets) {
 
 const extreme = (values, pick) => (values.length ? pick(...values) : null);
 
-// world: { stateId, ownStates, allies, enemies, relationOf }; un: { wars, budgets: Map stateId -> budzet, treasuryBudget }.
+function hasImfLoans(resolution) {
+  return Array.isArray(resolution.imfLoanIds) && resolution.imfLoanIds.length > 0;
+}
+
+// world: { stateId, ownStates, allies, enemies, relationOf }; un: { wars, budgets, treasuryBudget }.
 function summarizeResolution(resolution, world, un = {}) {
   const has = (set, ids) => ids.some((id) => set?.has(id));
   const relationTo = (id) => Number(world.relationOf?.(world.stateId, id) ?? 0);
@@ -50,6 +54,7 @@ function summarizeResolution(resolution, world, un = {}) {
   const aid = aidOf(resolution);
   const neutral = (id) => !world.ownStates.has(id) && !world.allies.has(id) && !world.enemies?.has(id);
   const globalRules = (resolution.rules ?? []).filter((rule) => rule.targetScope === 'global');
+  const peacekeeping = Boolean(resolution.peacekeepingMission);
   return {
     isOurs: Number(resolution.proposerStateId) === world.stateId,
     targetsUs: has(world.ownStates, targets), targetsAlly: has(world.allies, targets), targetsEnemy: has(world.enemies, targets),
@@ -61,7 +66,10 @@ function summarizeResolution(resolution, world, un = {}) {
     treasuryBudget: un.treasuryBudget ?? null,
     aidWealthRatio: resolveWealthRatio(aid.recipients, un.budgets),
     globalTaxPercent: globalRules.filter((rule) => rule.type === 'un_tax').reduce((sum, rule) => sum + Number(rule.amount ?? 0), 0),
-    globalOther: globalRules.some((rule) => rule.type !== 'un_tax')
+    globalOther: globalRules.some((rule) => rule.type !== 'un_tax'),
+    peacekeeping,
+    hasImf: hasImfLoans(resolution),
+    atWar: Boolean(world.enemies?.size)
   };
 }
 
@@ -82,6 +90,10 @@ function decideByContent(summary, params) {
   if (summary.targetRelation !== null && summary.targetRelation >= params.resolutionVoteRelation) {
     return { vote: 'no', reason: `mjera pogadja prijateljsku drzavu (odnos ${Math.round(summary.targetRelation)})` };
   }
+  // Mirovna misija: u ratu za (stabilizacija), van rata samo ako nije los predlagac (odlucuje kasnije).
+  if (summary.peacekeeping && summary.atWar) {
+    return { vote: 'yes', reason: 'mirovna misija dok smo u ratu' };
+  }
   if (summary.aidTotal <= 0) return null;
   if (summary.aidToAlly || (summary.aidRelation ?? -Infinity) >= params.resolutionVoteRelation) return { vote: 'yes', reason: 'pomoc prijateljskoj drzavi' };
   if (summary.treasuryBudget !== null && summary.aidTotal > summary.treasuryBudget) {
@@ -91,6 +103,13 @@ function decideByContent(summary, params) {
     return { vote: 'no', reason: `primalac je bogatiji od prosjeka clanica (${summary.aidWealthRatio.toFixed(1)}x), pomoc placaju clanice` };
   }
   return null;
+}
+
+function hasSubstance(summary) {
+  return summary.targetsUs || summary.targetsAlly || summary.targetsEnemy
+    || summary.opposesUs || summary.opposesAlly || summary.opposesEnemy
+    || summary.aidTotal > 0 || summary.globalTaxPercent > 0 || summary.globalOther
+    || summary.peacekeeping || summary.hasImf || summary.targetRelation !== null;
 }
 
 // summary iz summarizeResolution + proposerRelation.
@@ -108,6 +127,16 @@ function decideResolutionVote(summary, params) {
   }
   if (summary.aidTotal > 0) return { vote: 'yes', reason: 'pomoc siromasnijoj drzavi koju UN trezor moze da plati' };
   if (summary.globalTaxPercent > 0) return { vote: 'yes', reason: `UN taksa ${summary.globalTaxPercent}% je prihvatljiva` };
+  if (summary.peacekeeping) return { vote: 'yes', reason: 'mirovna misija (nizak trošak, stabilizacija)' };
+  if (summary.hasImf) {
+    return relation >= 0
+      ? { vote: 'yes', reason: 'IMF kredit uz prihvatljiv odnos sa predlagacem' }
+      : { vote: 'no', reason: 'IMF kredit uz los odnos sa predlagacem' };
+  }
+  // Bez sadrzaja i bez jasnog odnosa: uzdrzan umjesto automatskog "za" (REQ-SW-565).
+  if (!hasSubstance(summary) && relation > params.resolutionAgainstRelation && relation < params.resolutionVoteRelation) {
+    return { vote: 'none', reason: `nizak interes (odnos sa predlagacem ${relation})` };
+  }
   return { vote: 'yes', reason: `ne pogadja nas ni saveznike (odnos sa predlagacem ${relation})` };
 }
 

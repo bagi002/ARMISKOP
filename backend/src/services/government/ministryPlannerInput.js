@@ -1,6 +1,9 @@
 import { resolveUniversityUpkeep } from '../../../../shared/education/index.js';
 import { STATE_EXPENSE, availableForExpense, resolveExpenseBudget } from '../../../../shared/economy/index.js';
-import { resolveFactoryDecayReduction, resolveGovernmentCostFactors, scaleByBonus, summarizeLaborMarket } from '../../../../shared/government/index.js';
+import {
+  resolveFactoryDecayReduction, resolveGovernmentCostFactors, scaleByBonus,
+  summarizeInfrastructureLevels, summarizeLaborMarket
+} from '../../../../shared/government/index.js';
 import { loadCityCompositions } from '../../repositories/simulationCityNationalityRepository.js';
 import { loadConfederationMembers } from '../../repositories/confederationMembershipRepository.js';
 import { bonusesOf, loadSimulationGovernmentBonuses } from '../../repositories/simulationGovernmentBonusRepository.js';
@@ -85,6 +88,14 @@ async function loadStateLaborMarket(simulationId, stateId) {
   return summarizeLaborMarket(coveredCities(context, Number(stateId)).map((city) => ({ ...city, isOccupied: Boolean(city.isOccupied) })));
 }
 
+// Prosjek infrastrukture za premijerov obrazac ciljeva (REQ-SW-532).
+async function loadStateInfrastructureLevels(simulationId, stateId) {
+  const context = { presentedCities: await listPresentedCities(simulationId), confederationMembers: await loadConfederationMembers(simulationId) };
+  return summarizeInfrastructureLevels(coveredCities(context, Number(stateId)).map((city) => ({
+    infrastructure: city.infrastructure, isOccupied: Boolean(city.isOccupied)
+  })));
+}
+
 // input = { cities, pot, upkeep? } za planMinistry (isti oblik u potezu i u odgovoru za UI).
 async function buildMinistryInput(ministry, context, stateIdValue) {
   const stateId = Number(stateIdValue);
@@ -110,4 +121,6 @@ async function buildMinistryInput(ministry, context, stateIdValue) {
   return { pot, upkeep, cities };
 }
 
-export { buildMinistryInput, loadMinistryContext, loadStateLaborMarket, resolveMinistryPotKey };
+export {
+  buildMinistryInput, loadMinistryContext, loadStateInfrastructureLevels, loadStateLaborMarket, resolveMinistryPotKey
+};

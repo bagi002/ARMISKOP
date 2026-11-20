@@ -840,6 +840,7 @@ class SimulationMarketWithdrawnTable {
 class StateEditorModal {
   +renderStateTypeSelector()
   +renderConfederationMembersEditor()
+  +renderConfederationMembersReadonly()
   +renderConfederationConversionEditor()
   +submitStateDraft()
   +submitStateDelete()
@@ -854,6 +855,29 @@ class ConfederationGeneratedMembersEditor {
 class ConfederationMembersEditor {
   +renderExistingMemberRows()
   +addExistingMemberDraft()
+}
+
+class ConfederationMembersReadonly532 <<frontend>> {
+  +renderMemberNameList()
+}
+
+class ConfederationContributionsCard533 <<frontend>> {
+  +renderMemberIncomeTable()
+  +saveContributions()
+}
+
+class AdmitConfederationMemberCard532 <<frontend>> {
+  +admitExistingState()
+}
+
+class PendingDecisionQueueModal534 <<frontend>> {
+  +renderOneByOne()
+  +deferToNextTurn()
+}
+
+class ConfederationMembershipAdminService532 <<service>> {
+  +updateConfederationContributionsRecord()
+  +admitConfederationMemberRecord()
 }
 
 class StateDebtSnapshot {
@@ -1259,6 +1283,11 @@ class SimulationArmyStructureGroupRepository {
   +updateSimulationArmyGroup(simulationId, armyId, groupId, payload)
   +deleteSimulationArmyGroup(simulationId, armyId, groupId)
 }
+
+class SimulationArmyGroupDisbandRepository539 <<backend>> {
+  +disbandSimulationArmyUnit(simulationId, armyId, groupId)
+}
+SimulationArmyStructureService ..> SimulationArmyGroupDisbandRepository539
 
 class SimulationArmyStructureGroupConversionRepository {
   +convertSimulationArmyGroupType(simulationId, armyId, groupId, payload)
@@ -2612,8 +2641,8 @@ package "Wars and Battles" {
   }
 
   class CombatBalancePolicy {
-    +COMBAT_RULESET_VERSION: battle-v5
-    +REBALANCED_RULESET_VERSIONS: battle-v2..battle-v5
+    +COMBAT_RULESET_VERSION: battle-v6
+    +REBALANCED_RULESET_VERSIONS: battle-v2..battle-v6
     +resolveAircraftAirShare(opponentTotals): HELTH avijacije / HELTH svih ciljeva protivnika
     +isRebalancedRuleset(version): boolean
     +DEFENSE_CURVE_WEIGHT: 4
@@ -3065,8 +3094,22 @@ SimulationHomePage --> TopStatesPanel
 CreateSimulationPage --> StateFieldset
 StateFieldset --> ConfederationGeneratedMembersEditor
 StateEditorModal --> ConfederationMembersEditor
+StateEditorModal --> ConfederationMembersReadonly532
 StateEditorModal --> ConfederationGeneratedMembersEditor
 ConfederationGeneratedMembersEditor --> GeneratedConfederationMembersUiUtils
+StateEconomyTab263 --> ConfederationContributionsCard533
+StateManageTab255 --> AdmitConfederationMemberCard532
+SimulationHomePage --> PendingDecisionQueueModal534
+class PendingDecisionActions534 <<frontend>> {
+  +renderConfirmReject()
+  +renderIndependenceAnswer()
+  +renderDefer()
+}
+PendingDecisionQueueModal534 --> PendingDecisionActions534
+PendingDecisionsBar380 --> PendingDecisionActions534
+ConfederationContributionsCard533 ..> ConfederationMembershipAdminService532
+AdmitConfederationMemberCard532 ..> ConfederationMembershipAdminService532
+PendingDecisionService378 --> PendingDecisionRepository378 : listOpenPendingDecisions / deferPendingDecision
 CreateSimulationPage --> SimulationCreationUiUtils
 SimulationCreationUiUtils --> GeneratedConfederationMembersUiUtils
 SimulationStatesUiUtils --> GeneratedConfederationMembersUiUtils
@@ -3783,7 +3826,7 @@ class CombatFortunePolicy {
   +applySideFortune(points, factors)
 }
 class BalancedCasualtyExposure <<balancedCasualtyPolicy>> {
-  -resolveExposureWeights(stacks): W = qty * HELTH * Qmax / Q
+  -resolveExposureWeights(stacks): W = qty * HELTH (battle-v6)
   -exposureRatio(stack, domain, exposure)
 }
 SimulationTurnDegradationRepository --> WeaponAgingPolicy : stanje = f(starost - refit)
@@ -6170,6 +6213,8 @@ StateEconomyPanel255 --> DashCard255
 StateCitiesSnapshot255 --> DashCard255
 StateManageTab255 --> StateBulkActionsPanel
 StateManageTab255 --> StateCapitalPicker
+StateManageTab255 --> FoundCityCard542
+StateManageTab255 --> AssignTerritoryCard544
 
 ' REQ-SW-256: vojni market sa karticama naoruzanja
 class UseMarketBuyer256 <<React hook>> {
@@ -7106,6 +7151,10 @@ class SimulationArmyFormationGapRepository321 {
 class ArmyGroupStaffingModel317 {
   +normalizeGroupStaffing(row)
   +attachGroupStaffing(groupsById)
+  ' collectUnits: unit + nested (REQ-SW-541)
+}
+class SimulationArmyUnitChildRepair541 {
+  +repairArmyUnitNodesWithChildren(simulationId, armyId)
 }
 class ArmyPersonnelMigrationService324 {
   +runArmyPersonnelMigration()
@@ -7134,6 +7183,8 @@ SimulationBattlePersonnelLossRepository322 ..> SimulationArmyPersonnelRepository
 SimulationBattlePersonnelLossRepository322 ..> SimulationArmyExcessRepository318
 SimulationArmyFormationGapRepository321 ..> SimulationArmyCapacityRepository318
 ArmyGroupStaffingModel317 ..> UnitFormationPolicy317
+SimulationArmyUnitChildRepair541 ..> SimulationArmyStructureGroupConversionHelpers458
+SimulationArmyStructureReadRepository --> SimulationArmyUnitChildRepair541 : pri ucitavanju rasporeda
 ArmyUnitStaffingFields325 ..> UnitFormationPolicy317
 ArmyUnitStaffingFields325 ..> ArmyUnitStaffingUi325
 ArmyNodeFormationStrip325 ..> ArmyUnitStaffingUi325 : formatPersonnel
@@ -7274,7 +7325,8 @@ class MapStaticLayer341 <<frontend>> {
   +paintStaticLayers(ctx, scene, pixelsPerUnit)
 }
 class MapPick341 <<frontend>> {
-  +pickMapTarget(view, x, y) : battle | city | state
+  +pickMapTarget(view, x, y, options?) : unit | battle | city | airBase | state
+  ' options.preferCity: Garnizon/Baza — grad ima prednost nad oznakom (REQ-SW-351)
 }
 class UseCanvasMap341 <<frontend>>
 class CanvasMapFrame341 <<frontend>>
@@ -7358,6 +7410,11 @@ class TerritoryAccess348 <<shared>> {
   +createCellAccess(holderByCell, relations, armyStateId)
   +resolveAllowedHolders() / resolveEnemyStates() / resolveOwnStates()
 }
+class IllegalStayReturnPolicy568 <<shared>> {
+  +needsIllegalStayReturn(unit, isAllowed)
+  +resolveIllegalStayReturnPlan({grid, holderByCell, isAllowed, startCell})
+  +buildIllegalStayReturnOrder(plan)
+}
 class ZoneOfControl350 <<shared>> {
   +resolveZoneOfControl({grid, holderByCell, units, cityCells, relations, captureStateOf})
 }
@@ -7366,10 +7423,23 @@ class PocketPolicy350 <<shared>> {
 }
 class MovementTurnModel349 {
   +runMovementTurn(units, context) : {changes, joins}
+  +assignIllegalStayReturns(units, access) ' REQ-SW-568
 }
 class MovementRelationsRepository348 {
   +loadMovementRelations(simulationId)
-  +createCaptureResolver(context, holderByCell)
+  +createCaptureResolver(context)
+}
+class IndependenceService523 {
+  +declareIndependence(simulationId, republicStateId)
+  +respondIndependenceCrisis(simulationId, crisisId, payload)
+  +respondIndependenceByDecision(simulationId, decision, answer, extras)
+}
+class SecessionUnitSplitRepository526 {
+  +applySecessionUnitSplits(simulationId, params)
+}
+class ConfederationRepublicRepository528 {
+  +createConfederationRepublic(simulationId, confederationStateId, payload)
+  +assignConfederationTerritory(simulationId, payload)
 }
 class UnitPositionRepository346 {
   +ensureUnitPositions(simulationId, relations)
@@ -7401,6 +7471,8 @@ MovementTurnModel349 ..> ZoneOfControl350
 MovementTurnModel349 ..> PocketPolicy350
 MovementTurnModel349 ..> HexPathfinding348
 MovementTurnModel349 ..> UnitSpeedPolicy348
+MovementTurnModel349 ..> IllegalStayReturnPolicy568
+IllegalStayReturnPolicy568 ..> TerritoryAccess348
 MovementTurnRepository349 ..> MovementTurnModel349
 MovementTurnRepository349 ..> MovementRelationsRepository348
 MovementTurnRepository349 ..> UnitPositionRepository346
@@ -7431,6 +7503,30 @@ class ContactBattlePolicy354 <<shared>> {
 class CityFallPolicy355 <<shared>> {
   +resolveCityFalls({grid, holderByCell, units, cityCells, relations, captureStateOf, rules})
 }
+' REQ-SW-538: resolveJoins/resolveNewBattles — canJoinBattle; avijacija airBaseRadiusKm
+class ConfederationCapturePolicy527 <<shared>> {
+  +resolveFederalCaptureTarget(to, from, {confederationOf, relations})
+  +federalizeCaptureChanges(changes, context)
+}
+MovementTurnModel349 ..> ConfederationCapturePolicy527
+class CityFallFormationEscape536 <<shared>> {
+  +CITY_FALL_FORMATION_LOSS_PERCENT = 50
+  +CITY_FALL_AIR_LOSS_PERCENT = 50
+  +applyPercentLoss(value, percent)
+  +resolveNearestEscapeCityCell({grid, fromCell, cities, holderByCell, ownStateIds, excludeCells})
+  +resolveNearestEscapeAirCell({grid, fromCell, cities, airBases, holderByCell, ownStateIds, excludeCells})
+}
+class CityFallFormationEscapeRepo536 <<backend>> {
+  +applyCityFallFormationEscapes(simulationId, {fallenCities, grid, holderByCell, relations})
+}
+class CityFallAirEscapeRepo567 <<backend>> {
+  +applyCityFallAirEscapes(simulationId, {fallenCells, grid, holderByCell, relations})
+  +listAirUnitsOnCells(simulationId, cells, loserStateIds)
+}
+CityFallFormationEscapeRepo536 ..> CityFallFormationEscape536
+CityFallAirEscapeRepo567 ..> CityFallFormationEscape536
+MovementTurnRepository349 ..> CityFallFormationEscapeRepo536 : posle pada grada
+MovementTurnRepository349 ..> CityFallAirEscapeRepo567 : avijacija/helikopteri
 class RetreatPolicy356 <<shared>> {
   +resolveRetreatPlan({grid, holderByCell, friendlyStates, startCell, centerCell, minKm})
 }
@@ -7713,6 +7809,7 @@ class GeneralBattlePlanner394 <<shared>> {
 }
 class GeneralLogisticsPlanner395 <<shared>> {
   +planRetire / planRefill / planRecruit
+  ' REQ-SW-561: recruit do formacije kad stizu puske; executor refill posle staff
 }
 class GeneralOrganizationPlanner396 <<shared>> {
   +planReorganize(army, world, params) / planReserveMoves(army, world, params)
@@ -7794,6 +7891,16 @@ class DefenseArmyPlanner406 <<shared>> {
 }
 class DefenseGoalPlanner407 <<shared>> {
   +planArmyGoals(world, params) / isManaged(army) / resolveForceRatio(world)
+  +forceRatioVersus(world, enemyId) / assignEnemiesToArmies(world, managed)
+}
+class DefenseAiBootstrap559 <<service>> {
+  +bootstrapStateMilitaryAi(simulationId, stateId, turnNumber)
+  +ensureDefenseAiBootstrap(simulationId)
+  +listOrphanMilitaryStates(simulationId)
+}
+class GeneralFrontPolicy560 <<module>> {
+  +isOrderFree(order) / pickFrontPost / resolveSectorCenter
+  +loadUnArmyTreasurySummary(armyId)
 }
 class DefenseAirBasePlanner408 <<shared>> {
   +planAirBases(world, params)
@@ -7813,6 +7920,7 @@ class DefensePlanService409 <<service>> {
 class DefenseTurnService403 <<service>> {
   +applyDefenseTurns(simulationId)
 }
+DefenseTurnService403 ..> DefenseAiBootstrap559
 class MandateOptionDetails409 <<frontend>>
 class MandateParamsEditor409 <<frontend>>
 MandateRegistry373 ..> DefenseOptions403 : opcije defense.*
@@ -7951,7 +8059,7 @@ StateBudgetActionService307 ..> GovernmentBudgetService417 : lockGovernmentBudge
 GovernmentBudgetService417 ..> StrategyRepository411
 GovernmentBudgetService417 ..> BudgetCycleRepository412
 MandateService379 ..> PremierPlanService417 : pregled za post premier
-StateBudgetPotsCard307 *-- GovernmentBudgetCard417
+' GovernmentBudgetCard417 uklonjen sa Budzeta (REQ-SW-417)
 ' REQ-SW-424..442: Ministar finansija, ministar unutrasnjih i ministar spoljnih poslova (paketi C i E)
 class FinanceOptions424 <<shared>> {
   +FINANCE_OPTION_SPECS (forecast, transfers, repay, borrow, lend) / FINANCE_RUN_ORDER
@@ -8087,11 +8195,17 @@ StateLoansCard429 ..> EarlyRepaymentService429 : POST debts/repay
 class PremierJoinWarService444 <<service>> {
   +planJoinWar(world, params)
 }
+class ForeignUnProposalPolicy565 <<shared>> {
+  +pickUnProposal(world, params, snapshot, wars, points)
+  +buildUnResolutionPayload(world, action)
+  +ourWarSide / pickMissionMode / wantsProposal
+}
 class ForeignUnProposals446 <<service>> {
   +planUnProposal(world, params, snapshot)
   +planLeaveUn(world, params)
   +buildResolutionPayload(world, action)
 }
+ForeignUnProposals446 ..> ForeignUnProposalPolicy565
 class GeneralRetirePlanner450 <<shared>> {
   +planRetire(army, params)
 }
@@ -8128,7 +8242,7 @@ PremierWarService419 ..> PendingDecisionService378 : answerPendingDecision (auto
 PendingDecisionExecutors419 ..> SimulationWarParticipantRepository : join_war -> joinWarParticipants
 ForeignTreatyHandler435 ..> DiplomacyOfferService370 : cancelDiplomacyTreaty
 ForeignUnHandler437 ..> ForeignUnProposals446
-ForeignUnProposals446 ..> SimulationUnService : repeal / warMandate / sanctions
+ForeignUnProposals446 ..> SimulationUnService : repeal / warMandate / sanctions / embargo / peacekeeping
 GeneralRetirePlanner450 ..> GeneralProcurementPlanner397 : resolveFormationNeeds
 GeneralArmyRepository395 ..> GeneralProcurementRepository448
 GeneralPlanService391 ..> GeneralRetirePlanner450
@@ -8155,17 +8269,16 @@ ContactRetreatRepository356 : +bez avijacije (isBaseBound) (REQ-SW-454)
 UnitOrderRepository347 : +retreat angazovanih -> withdrawBattleUnits(assignRetreat) (REQ-SW-454)
 InteriorPolicy431 : +classifyOccupiedCity({sharePercent, atWar}) (rat = Nikad)
 
-' REQ-SW-457: Predsjednica vlade se zove Niki
-class GovernmentLeaderNameRepository457 <<repository>> {
-  +applyGovernmentLeaderName(runSql, {simulationId?})
+' REQ-SW-557: uklonjeno forsiranje imena Niki
+class GovernmentLeaderNameRepository557 <<repository>> {
+  +clearForcedNikiNames(runSql, {simulationId?})
+  +applyGovernmentLeaderName → clearForcedNikiNames
 }
-class EngineerNamePolicy457 <<shared>> {
-  +GOVERNMENT_LEADER_FIRST_NAME = 'Niki'
+class EngineerNamePolicy557 <<shared>> {
+  +ENGINEER_FIRST_NAMES / pickEngineerName
+  ' bez GOVERNMENT_LEADER_FIRST_NAME
 }
-GovernmentLeaderNameRepository457 ..> EngineerNamePolicy457
-GovernmentAppointment415 ..> GovernmentLeaderNameRepository457 : posle imenovanja
-GovernmentActionService308 ..> GovernmentLeaderNameRepository457 : posle razrjesenja
-SimulationGovernmentRepository308 ..> GovernmentLeaderNameRepository457 : deleteMismatchedGovernmentPosts
+GovernmentLeaderNameRepository557 ..> EngineerNamePolicy557
 
 ' REQ-SW-458: Podjela jedinice zadrzava poziciju i tablicu
 class SimulationArmyStructureGroupConversionHelpers458 <<repository>> {
@@ -8275,8 +8388,8 @@ class ArmyUnitShortageCard465 <<component>> {
 ArmyUnitShortageCard465 ..> ArmyUnitShortageUi465
 ' REQ-SW-466: AI glasa o rezolucijama UN po sadrzaju
 class ForeignResolutionVotePolicy466 <<policy>> {
-  +summarizeResolution(resolution, world) : targetsUs, targetsAlly, targetsEnemy, globalTaxPercent, globalOther
-  +decideResolutionVote(summary, params) : yes | no
+  +summarizeResolution(resolution, world) : targetsUs, targetsAlly, targetsEnemy, globalTaxPercent, globalOther, peacekeeping
+  +decideResolutionVote(summary, params) : yes | no | none
 }
 ' REQ-SW-467: Brza izmjena ljudstva jedinice na stranici Raspored
 class ArmyUnitPersonnelEditor467 <<component>> {
@@ -8311,10 +8424,11 @@ ChronicleMilitaryPowers468 ..> StateSnapshot468
 class GeneralPeacePlanner469 <<module>> {
   +planPeaceDeployment(world, pool) : { assignments, sectors }
   -borderCellsByNeighbor(world, friendly)
-  -mainBorderSector(world, friendly, cells)
-  -foreignStrengthNear(world, friendly, cell)
-  -NEIGHBOR_BASE_WEIGHT = 50
-  -PEACE_THREAT_KM = 250
+  -buildCityPosts(world)
+  -expandGroundUnits(world, pool)
+  -CITY_BASE_WEIGHT = 40
+  -BORDER_CITY_KM = 80
+  -STICKY_KM = 40
 }
 class GeneralMoveFightPlanner469 <<module>> {
   +planMoveFight(world, params)
@@ -8406,6 +8520,8 @@ WarTensionService418 ..> PhaseCache476 : jedinice, nacionalnosti, poeni
 PremierWorldService410 ..> PhaseCache476 : susjedstvo
 PremierTurnService410 ..> PhaseCache476 : withPhaseCache
 CabinetRunner424 ..> PhaseCache476 : withPhaseCache
+GeneralTurnService391 ..> PhaseCache476 : withPhaseCache (REQ-SW-562)
+DefenseTurnService403 ..> PhaseCache476 : withPhaseCache
 
 ' REQ-SW-477/478: Manjak ispod holdinga i modernizacija iz Rezerve
 class ArmyUnitShortageUi477 <<frontend util>> {
@@ -8721,7 +8837,8 @@ class ReserveTransitPolicy501 <<module>> {
   +RESERVE_SPEED_FACTOR : 0.5
   +RESERVE_ORDER_TYPES : garrison, rebase
   +resolveReserveSpeedFactor(zone) : number
-  +isHiddenReserveTransit(zone, order, cell) : boolean
+  +isReserveTransitAway / resolveReserveDisplayCell(zone, order, cell) : originCell na putu
+  +isHiddenReserveTransit(zone, order, cell) : alias za isReserveTransitAway
 }
 class OrderTargetResolver501 <<module>> {
   +assertReserveOrderType(type)
@@ -8962,7 +9079,16 @@ class SimulationNextTurnService520 <<service>> {
   +executeSimulationNextTurnRecord(simulationId, payload)
   -runNextTurn(simulationId, battleApprovals) : upis + AI faze
 }
+class SimulationTurnRepository520 <<repository>> {
+  +updateSimulationTimeline(id, year, month, nextTurn, fromTurn) : CAS
+  +resolveNextTurnTimeline(id) : currentTurnNumber + next*
+}
+class MultiplayerTurnService520 <<service>> {
+  +executeWhenAllReady(simulationId) : expectedTurnNumber = status.turnNumber
+}
 SimulationNextTurnService520 --> SimulationTurnGuard520
+SimulationNextTurnService520 --> SimulationTurnRepository520
+MultiplayerTurnService520 --> SimulationNextTurnService520
 
 ' REQ-SW-521: spremnost vojske prema susjedima
 class GeneralNeighborThreat521 <<module>> {
@@ -8978,11 +9104,14 @@ class GeneralReservePlanner521 <<module>> {
 }
 GeneralReservePlanner521 --> GeneralNeighborThreat521
 
-' REQ-SW-522: univerziteti prema trzistu rada
+' REQ-SW-522 / REQ-SW-553: univerziteti prema trzistu rada
 class LaborMarketPolicy522 <<module>> {
   +summarizeLaborMarket(cities) : { residents, unemployed, jobs, unfilledJobs, unemploymentPercent, shortagePercent }
   +resolveRationalizationFactor(labor, thresholdPercent) : 0..2
+  +laborZeroUnemployment(labor) : boolean
+  +isLaborTight(labor, thresholdPercent)
   +describeLabor(labor)
+  ' 0% nezaposlenosti = factor 2 (najjaci signal; REQ-SW-553)
 }
 class EducationFocusPolicy522 <<module>> {
   +resolveNeededSkillWeights(levels, factoryCount, params, { rationalizationFactor })
@@ -8991,7 +9120,252 @@ class EducationMinisterPlanner522 <<module>> {
   -runLaborShortage(plan, goal, directive)
   -runWiderGrowth(plan, directive, goalKey, label)
 }
+class PremierTuningPolicy553 <<module>> {
+  +resolveTuning(profile, labor)
+  +planMinisterTuning(...)
+  ' 0% / zategnuto → education developer, industry keeper
+}
 EducationFocusPolicy522 ..> LaborMarketPolicy522
 EducationMinisterPlanner522 --> LaborMarketPolicy522
+PremierTuningPolicy553 --> LaborMarketPolicy522
 
 @enduml
+
+' REQ-SW-556: tipovi misije mandata
+class WarMandateMissionPolicy556 <<module>> {
+  +UN_WAR_MANDATE_MISSION_MODES
+  +normalizeWarMandateMissionMode(value)
+}
+class UnMandateGoalPolicy556 <<module>> {
+  +planUnMandateGoals(mandates, wars)
+  ' full_support | restore_territory | defend_only
+}
+UnMandateGoalPolicy556 --> WarMandateMissionPolicy556
+
+' REQ-SW-554 / REQ-SW-555
+class PeacekeepingPolicy554 <<module>> {
+  +normalizePeacekeepingMission(value)
+  +PEACEKEEPING_LIMITS
+}
+class UnPeacekeepingService554 <<service>> {
+  +contributePeacekeepingBattalion(...)
+  +returnExpiredPeacekeepingContingents(...)
+  +returnContingentsForRevokedResolution(...)
+}
+class TerritoryAccess555 <<module>> {
+  +createCellAccess(..., freeMapStates)
+}
+UnPeacekeepingService554 --> PeacekeepingPolicy554
+UnPeacekeepingService554 ..> TerritoryAccess555
+
+' REQ-SW-530: Mirnodopski raspored po gradovima
+class GeneralPeacePlanner530 <<module>> {
+  +planPeaceDeployment(world, pool)
+  -ownCities / buildCityPosts / expandGroundUnits
+  -currentPostOf samo uz issuedBy general
+}
+class GeneralBlocks530 <<module>> {
+  +resolveFreeBlocks(world, { includeFormation })
+  +isPeaceFormationFree(unit)
+}
+
+' REQ-SW-535
+class GeneralAirPlanner535 <<module>> {
+  +planPeaceAirDeployment(world, airBlocks)
+  +planWarAirRebase(world, airBlocks, sectors)
+  +buildAirPosts(world)
+}
+class GeneralMoveFightPlanner530 <<module>> {
+  -peaceOrders
+  -u miru reserveShare = 0
+}
+GeneralMoveFightPlanner530 --> GeneralPeacePlanner530
+
+' REQ-SW-531: Vidovi poslije regrutacije + teritorijalne formacije
+class GeneralBranchExecutor531 <<module>> {
+  +applyBranchActions(simulationId, armyId, actions, report)
+  +enforceArmyBranches(simulationId, armyId)
+}
+class GeneralLogisticsExecutors531 <<module>> {
+  -branchParentId(army, unitType)
+  +executeRecruit(...)
+}
+class GeneralPeacePlanner531 <<module>> {
+  +planPeaceDeployment : holding ostaje jedan blok
+}
+GeneralLogisticsExecutors531 --> GeneralBranchExecutor531
+
+' REQ-SW-506: limity se skidaju u fazi viska
+class MinistryDirectiveCore506 <<module>> {
+  +runSurplusStage(plan, pot, directive, runner)
+  -liftSurplusCaps(directive)
+  -SURPLUS_TURN_SHARE = 0.25
+}
+
+' REQ-SW-532
+class LaborMarketPolicy532 <<module>> {
+  +isLaborTight(labor, thresholdPercent)
+  +DEFAULT_LABOR_TIGHT_PERCENT = 3
+}
+class IndustryMinisterPlanner532 <<module>> {
+  -CAPACITY_GOALS
+  +planIndustryMinister : skip rast kad tight, idleCash
+}
+class PremierTuningPolicy532 <<module>> {
+  +resolveTuning(profile, labor)
+  +planMinisterTuning(..., infrastructure)
+}
+class InfrastructureTuningPolicy532 <<module>> {
+  +summarizeInfrastructureLevels(cities)
+  +resolveInfrastructureTargets(levels, style)
+  +applyInfrastructureTargets(params, targets)
+}
+class IdlePotTransferPolicy532 <<module>> {
+  +planIdleInvestTransfers(input)
+  +keepSpentFromPlan(plan)
+  +resolveIdleAmount(...)
+}
+class BudgetProposal532 <<module>> {
+  +ministryDesire : industry invests=false kad tight
+}
+class MinisterIdleTransfer532 <<module>> {
+  +redistributeIdleIndustryCash(stateId, plan, report)
+}
+
+' REQ-SW-542: osnivanje novog grada
+class CityFoundRepository542 {
+  +createFoundedCity(simulationId, stateId, { name, cell })
+}
+class CityFoundController542 {
+  +postFoundCity(request, response)
+}
+class FoundCityCard542 <<React>> {
+  Upravljanje: Novi grad
+}
+class FoundCityModal542 <<React>> {
+  ime + PeaceTerritoryMap klik
+}
+class SimulationCityFoundApi542 <<frontend api>> {
+  +foundSimulationCity(simulationId, stateId, payload)
+}
+CityFoundController542 --> CityFoundRepository542
+FoundCityCard542 --> FoundCityModal542
+FoundCityModal542 --> SimulationCityFoundApi542
+SimulationCityFoundApi542 --> CityFoundController542 : POST .../cities
+
+' REQ-SW-543: oznaka AI vlade na listi drzava
+class AiGovernancePolicy543 <<module>> {
+  +isFullyAiGoverned(enabledCountByPost)
+  +resolveExpectedOptionCounts()
+}
+class MandateRepository543 {
+  +loadFullyAiGovernedByStateId(simulationId)
+}
+class SimulationStatesTable543 <<React>> {
+  state-badge.ai-governed "AI"
+}
+MandateRepository543 --> AiGovernancePolicy543
+SimulationStatesTable543 ..> MandateRepository543 : aiGoverned u payloadu simulacije
+
+' REQ-SW-544: raspodjela federalne teritorije van mira
+class TerritoryTransferRepository544 {
+  +transferConfederationTerritory(simulationId, confederationStateId, payload)
+}
+class AssignTerritoryCard544 <<React>> {
+  Upravljanje: Raspodjela teritorije
+}
+class AssignTerritoryModal544 <<React>> {
+  clanica + smjer + cetka
+}
+AssignTerritoryCard544 --> AssignTerritoryModal544
+AssignTerritoryModal544 --> TerritoryTransferRepository544 : POST transfer-territory
+
+' REQ-SW-545: jacanje AI igre
+class WarEndPolicy545 <<module>> {
+  +buildStalemateTerms(params, occupation)
+}
+class PremierTuningPolicy545 <<module>> {
+  militaristic: industry profiteer
+}
+class WarTensionService545 {
+  +coalitionRatio : nasi saveznici
+}
+class GeneralMoveFightPlanner545 <<module>> {
+  +assignSectors : deficit-first
+}
+
+' REQ-SW-547: AI mir / avijacija / ratni budzet
+class PeacePolicy547 <<module>> {
+  +decideCeasefireOffer(weHold, theyHold)
+}
+class PeaceTermsPolicy547 <<module>> {
+  +evaluatePeaceTerms: ceasefire+ahead -> reject
+}
+class GeneralAirPlanner547 <<module>> {
+  +planWarAirRebase: surplus rebalance
+}
+class BudgetProposalService547 {
+  +militaryDesire: atWar +35%
+}
+
+' REQ-SW-548: dubinska AI igra
+class WarEndPolicy548 <<module>> {
+  +buildVictoryTerms reparationsPayer
+  +buildStalemateTerms exhausted concede
+}
+class OccupationLeadPolicy548 <<module>> {
+  +hasMeaningfulLead
+}
+class MilitaryDesirePolicy548 <<module>> {
+  +resolveMilitaryDesire invests
+}
+class WarTensionPolicy548 <<module>> {
+  +computeWarTension activeWars
+}
+class GeneralMoveFightPlanner548 <<module>> {
+  +assignSectors defend-first / skip attack
+}
+class GeneralBattlePlanner548 <<module>> {
+  +planBattles hopeless skip
+}
+
+' REQ-SW-549: neutroseni budzet
+class BudgetCyclePlanner549 <<module>> {
+  +splitByNeed civil fallback
+}
+class MilitaryDesirePolicy549 <<module>> {
+  +resolveMilitaryDesire funded check
+}
+class EducationMinisterPlanner549 <<module>> {
+  +runPartialSurplusXp
+}
+
+' REQ-SW-550: liberate first
+class DefenseGoalPlanner550 <<module>> {
+  +planArmyGoals liberate before attack
+}
+class GeneralMoveFightPlanner550 <<module>> {
+  +assignSectors liberate first
+}
+
+' REQ-SW-551: UN vote tooltip
+class UnVoteTooltipUi551 <<module>> {
+  +formatVoteTooltip(votes)
+}
+class UnResolutionArchiveCard551 <<React>> {
+  title = formatVoteTooltip
+}
+
+' REQ-SW-552: UN AI general po mandatu
+class UnMandateGoalPolicy552 <<module>> {
+  +planUnMandateGoals(mandates, wars)
+}
+class UnArmyGeneralService552 {
+  +prepareUnArmyGenerals(simulationId)
+  +ensureUnArmyExists(simulationId)
+  +simulationNeedsUnArmy(simulationId)
+  +listUnArmies(simulationId)
+}
+class GeneralWorldRepository552 {
+  +UN enemyStates from mandate
+}

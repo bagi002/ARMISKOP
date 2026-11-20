@@ -27,7 +27,9 @@ const clauseTypeOptions = [
   { value: 'non_aggression', group: 'Bezbednost', label: 'Pakt o nenapadanju',
     effect: 'Dve drzave ne mogu voditi bitku, objaviti rat niti uci u rat jedna protiv druge dok pakt traje.' },
   { value: 'confederation_withdrawal', group: 'Politika', label: 'Istupanje iz konfederacije',
-    effect: 'Clanica odmah napusta konfederaciju.' }
+    effect: 'Clanica odmah napusta konfederaciju.' },
+  { value: 'confederation_territory_assign', group: 'Politika', label: 'Raspodjela federalne teritorije',
+    effect: 'Celije koje konfederacija privremeno drzi prelaze na izabranu republiku.' }
 ];
 
 const weaponCategoryOptions = Object.entries(PEACE_WEAPON_CATEGORIES).map(([value, label]) => ({ value, label }));
@@ -46,7 +48,10 @@ const EMPTY_DRAFTS = {
   disarmament: { participantId: '', category: 'tanks', percent: '25' },
   arms_limitation: { participantId: '', category: 'tanks', maxQuantity: '', durationMonths: '24' },
   non_aggression: { firstParticipantId: '', secondParticipantId: '', durationMonths: '24' },
-  confederation_withdrawal: { confederationParticipantId: '', memberStateId: '' }
+  confederation_withdrawal: { confederationParticipantId: '', memberStateId: '' },
+  confederation_territory_assign: {
+    confederationParticipantId: '', toParticipantId: '', toStateId: '', mapLocals: [], recognize: true
+  }
 };
 
 function createEmptyClauseDraft(type = 'territory_transfer') {
@@ -109,7 +114,11 @@ const VALIDATORS = {
   },
   non_aggression: (clause) => (sameOrMissing(clause.firstParticipantId, clause.secondParticipantId)
     ? 'Izaberi dve razlicite drzave pakta.' : durationError(clause.durationMonths)),
-  confederation_withdrawal: (clause) => (clause.confederationParticipantId && clause.memberStateId ? '' : 'Izaberi konfederaciju i clanicu koja istupa.')
+  confederation_withdrawal: (clause) => (clause.confederationParticipantId && clause.memberStateId ? '' : 'Izaberi konfederaciju i clanicu koja istupa.'),
+  confederation_territory_assign: (clause) => {
+    if (!clause.confederationParticipantId || !clause.toParticipantId) return 'Izaberi konfederaciju i primaoca.';
+    return clause.mapLocals?.length > 0 ? '' : 'Izaberi celije federalne teritorije na mapi.';
+  }
 };
 
 function validatePeaceClauseDraft(clause, participants = [], existingClauses = []) {
@@ -139,6 +148,13 @@ const PAYLOADS = {
   non_aggression: (clause) => ({ firstParticipantId: toId(clause.firstParticipantId), secondParticipantId: toId(clause.secondParticipantId),
     durationMonths: toId(clause.durationMonths) }),
   confederation_withdrawal: (clause) => ({ confederationParticipantId: toId(clause.confederationParticipantId), memberStateId: toId(clause.memberStateId) }),
+  confederation_territory_assign: (clause, toCells) => ({
+    confederationParticipantId: toId(clause.confederationParticipantId),
+    toParticipantId: toId(clause.toParticipantId),
+    toStateId: clause.toStateId ? toId(clause.toStateId) : null,
+    mapCells: toCells ? toCells(clause.mapLocals) : [],
+    recognize: clause.recognize !== false
+  }),
   territory_transfer: (clause, toCells) => ({
     fromParticipantId: toId(clause.fromParticipantId),
     toParticipantId: toId(clause.toParticipantId),
@@ -166,7 +182,8 @@ function clauseParticipantIds(clause) {
     disarmament: [clause.participantId],
     arms_limitation: [clause.participantId],
     non_aggression: [clause.firstParticipantId, clause.secondParticipantId],
-    confederation_withdrawal: [clause.confederationParticipantId]
+    confederation_withdrawal: [clause.confederationParticipantId],
+    confederation_territory_assign: [clause.confederationParticipantId, clause.toParticipantId]
   }[clause.type];
   return ids ?? [];
 }

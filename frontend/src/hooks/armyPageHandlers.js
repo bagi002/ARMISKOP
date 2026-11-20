@@ -42,6 +42,13 @@ function resolveArmyPageHandlers(details) {
       if (!window.confirm(`Obrisati grupu/jedinicu "${resolveArmyGroupDisplayName(group)}"?`)) return;
       await details.deleteGroup(group);
     },
+    onDisbandUnit: async (group) => {
+      const name = resolveArmyGroupDisplayName(group);
+      if (!window.confirm(
+        `Raspustiti jedinicu "${name}"?\n\nLjudstvo se demobilise, a sve naoruzanje prelazi u Rezervu. Jedinica se brise.`
+      )) return;
+      await details.disbandUnit(group);
+    },
     onSetGroupFormation: async (group, action) => {
       if (!window.confirm(resolveFormationConfirmMessage(group, action, resolveArmyGroupDisplayName(group)))) return;
       await details.setGroupFormation(group, action);

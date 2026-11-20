@@ -17,6 +17,7 @@ import {
   ensureUnTreasurySynchronizationSchema
 } from './unSchemaTreasuryTables.js';
 import { ensureUnImfLoanSchema } from './unImfLoanSchema.js';
+import { ensureUnPeacekeepingSchema } from './unPeacekeepingSchema.js';
 
 async function ensureUnTables(run, all) {
   await ensureStateUnEntityFlagSchema(run, all);
@@ -32,6 +33,7 @@ async function ensureUnTables(run, all) {
   await ensureUnBudgetTransferFineSupport(run, all);
   await ensureUnImfLoanSchema(run, all);
   await ensureUnTreasurySynchronizationSchema(run);
+  await ensureUnPeacekeepingSchema(run);
 }
 
 export { ensureUnTables };

@@ -47,9 +47,13 @@ async function loadOrderGroup(simulationId, armyId, groupId) {
   const active = placed.filter((row) => resolveGroupZone(zones, row.id).zone !== ARMY_ZONE.FORMATION);
   const reserveOnly = active.length === 0;
   const units = reserveOnly ? placed : active;
-  // Prinudno povlacenje (REQ-SW-356) se ne moze otkazati ni promijeniti dok se ne izvrsi.
-  if (units.some((row) => parseOrder(row.map_order)?.forced)) {
-    throw orderError('Jedinica je u prinudnom povlacenju posle poraza; naredjenje se ne moze mijenjati dok ne stigne.');
+  // Prinudno povlacenje iz bitke (REQ-SW-356) ili sa zabranjene teritorije (REQ-SW-568) se ne mijenja.
+  const forced = units.map((row) => parseOrder(row.map_order)).filter((order) => order?.forced);
+  if (forced.length) {
+    const illegal = forced.some((order) => order.illegalStayReturn);
+    throw orderError(illegal
+      ? 'Jedinica se automatski vraca sa teritorije bez prava prolaza; naredjenje se ne moze mijenjati dok ne stigne.'
+      : 'Jedinica je u prinudnom povlacenju posle poraza; naredjenje se ne moze mijenjati dok ne stigne.');
   }
   return { rows, group, units, reserveOnly };
 }
@@ -126,7 +130,21 @@ async function issueGroupOrder(simulationId, armyId, groupId, payload = {}, { is
     const unitTarget = targets ? targets.get(unit.id) : type === 'rebase' ? cell : null;
     const path = needsPath ? findHexPath(context.grid, unit.cell, unitTarget, isAllowed) : null;
     if (needsPath && !path) throw orderError('Nema puta do cilja po teritoriji na koju vojska smije.');
-    return { id: unit.id, order: { type, target, unitTarget, path, formationId, issuedTurn, patrolIndex: 0, ...(issuedBy ? { issuedBy } : {}), ...(extra ?? {}) } };
+    return {
+      id: unit.id,
+      order: {
+        type,
+        target,
+        unitTarget,
+        path,
+        formationId,
+        issuedTurn,
+        patrolIndex: 0,
+        originCell: unit.cell,
+        ...(issuedBy ? { issuedBy } : {}),
+        ...(extra ?? {})
+      }
+    };
   });
 
   if (engagements.length) await withdrawFromBattles(simulationId, engagements);

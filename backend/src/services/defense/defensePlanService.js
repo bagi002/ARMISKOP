@@ -79,7 +79,11 @@ async function planDefenseOption(key, world, options) {
     case 'defense.createArmy':
       return planCreateArmy(world, params, await listSimulationArmyNames(world.simulationId));
     case 'defense.armyBalance':
-      return planArmyBalance(await loadArmyBalanceInput(world.simulationId, world.armies), params, world.enemies.size > 0);
+      return planArmyBalance(
+        await loadArmyBalanceInput(world.simulationId, world.armies, { atWar: world.enemies.size > 0 }),
+        params,
+        world.enemies.size > 0
+      );
     case 'defense.generals': {
       const generals = planEnableGenerals(world, params).map((action) => ({ ...action, kind: 'enable' }));
       const goals = world.hasMap ? planArmyGoals(world, params) : { actions: [], notes: ['Simulacija nema mapu.'] };

@@ -95,10 +95,19 @@ function targetAlliesOf(world, targetId) {
     .filter((id) => id !== world.stateId && !world.ownStates.has(id) && !world.allies.has(id));
 }
 
-// Odnos poena prema meti zajedno sa njenim saveznicima (REQ-SW-418).
+// Odnos poena: mi + nasi saveznici naspram mete + njenih saveznika + trenutnih neprijatelja
+// (snaga vec vezana na drugim frontovima, REQ-SW-418, REQ-SW-545, REQ-SW-548).
 function coalitionRatio(world, context, targetId, allies) {
-  const their = [targetId, ...allies].reduce((sum, id) => sum + (context.armyPoints.get(id) ?? 0), 0);
-  return ratioOf(context.armyPoints.get(world.stateId) ?? 0, their);
+  const ourIds = [world.stateId, ...world.allies, ...world.ownStates];
+  const our = [...new Set(ourIds.map(Number))].reduce((sum, id) => sum + (context.armyPoints.get(id) ?? 0), 0);
+  const enemyIds = [...(world.enemies ?? [])].map(Number);
+  const their = [...new Set([targetId, ...allies, ...enemyIds])]
+    .reduce((sum, id) => sum + (context.armyPoints.get(id) ?? 0), 0);
+  return ratioOf(our, their);
+}
+
+function countActiveWars(world, context) {
+  return context.wars.filter((war) => war.sides.A.includes(world.stateId) || war.sides.B.includes(world.stateId)).length;
 }
 
 // Snaga na granici; bez zajednicke granice odnos ukupnih poena.
@@ -127,6 +136,7 @@ function hasPact(world, context, targetId) {
 async function computeTargetTensions(world, turnNumber, profile) {
   const context = await loadTensionContext(world, turnNumber);
   const poorFunds = context.funds.balance < POOR_FUNDS_TURNS * context.funds.mandatory;
+  const activeWars = countActiveWars(world, context);
   return listTargets(world, context).map((targetId) => {
     const superiority = resolveSuperiority(world, context, targetId);
     return {
@@ -140,7 +150,8 @@ async function computeTargetTensions(world, turnNumber, profile) {
         militaristic: profile === 'militaristic',
         pact: hasPact(world, context, targetId),
         unRestricted: world.unMeasureCount > 0,
-        poorFunds
+        poorFunds,
+        activeWars
       })
     };
   }).sort((left, right) => right.tension.value - left.tension.value);

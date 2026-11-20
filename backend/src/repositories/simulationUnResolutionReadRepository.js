@@ -35,8 +35,14 @@ function mapWarMandate(row) {
     warStatus: row.mandate_war_status ?? 'completed',
     side: row.war_mandate_side,
     sideName: (row.war_mandate_side === 'A' ? row.mandate_war_side_a_name : row.mandate_war_side_b_name)
-      ?? `Strana ${row.war_mandate_side}`
+      ?? `Strana ${row.war_mandate_side}`,
+    missionMode: row.war_mandate_mission_mode ?? 'full_support'
   };
+}
+
+function mapPeacekeepingMission(row) {
+  if (row.peacekeeping_duration_turns == null) return null;
+  return { durationTurns: Number(row.peacekeeping_duration_turns) };
 }
 
 const RESOLUTION_SELECT = `
@@ -92,6 +98,7 @@ function mapResolutionRow(row, { votes, rules, measures, supersedes }) {
       : row.revoked_by_stored_resolution_type === 'repeal' ? 'repeal' : 'amendment',
     ...collectRuleTargets(rules),
     warMandate: mapWarMandate(row),
+    peacekeepingMission: mapPeacekeepingMission(row),
     measures,
     rules,
     ruleGroups: groupResolutionRules(rules),

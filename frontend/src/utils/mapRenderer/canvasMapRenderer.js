@@ -17,7 +17,7 @@ function createCanvasMapRenderer(canvas) {
   let scene = null;
   let camera = null;
   let viewport = { width: 0, height: 0, dpr: 1 };
-  let options = { highlightKey: null, hover: null, showCities: true, minLayerRatio: 0, overlay: null };
+  let options = { highlightKey: null, hover: null, showCities: true, showDecor: true, minLayerRatio: 0, overlay: null };
   let frame = 0;
 
   function buildView() {
@@ -51,7 +51,7 @@ function createCanvasMapRenderer(canvas) {
     } else {
       paintStaticLayers(ctx, scene, camera.scale);
     }
-    paintDecorLayers(ctx, scene, view);
+    if (view.showDecor !== false) paintDecorLayers(ctx, scene, view);
     paintHighlight(ctx, scene, view.highlightKey, camera.scale);
     paintRadii(ctx, scene, view);
     paintAirRanges(ctx, scene, view);
@@ -61,7 +61,7 @@ function createCanvasMapRenderer(canvas) {
     ctx.setTransform(viewport.dpr, 0, 0, viewport.dpr, 0, 0);
     paintCities(ctx, scene, view);
     paintAirBases(ctx, scene, view);
-    paintRiverLabels(ctx, scene, view);
+    if (view.showDecor !== false) paintRiverLabels(ctx, scene, view);
     paintStateLabels(ctx, scene, view);
     paintCityLabels(ctx, scene, view);
     paintUnits(ctx, scene, view);
@@ -110,9 +110,9 @@ function createCanvasMapRenderer(canvas) {
       requestRender();
     },
     render,
-    pick(screenX, screenY) {
+    pick(screenX, screenY, options = {}) {
       const view = buildView();
-      return view ? pickMapTarget(view, screenX, screenY) : null;
+      return view ? pickMapTarget(view, screenX, screenY, options) : null;
     },
     getView: buildView,
     destroy() {

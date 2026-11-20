@@ -1,6 +1,6 @@
 import { normalizeUnRules } from '../repositories/simulationUnRuleCatalog.js';
 import { UN_MEASURE_LIMITS, UN_RESOLUTION_KINDS } from '../../../shared/un/unMeasureCatalog.js';
-import { normalizeUnMeasures, normalizeWarMandate } from './simulationUnMeasureValidation.js';
+import { normalizePeacekeepingMission, normalizeUnMeasures, normalizeWarMandate } from './simulationUnMeasureValidation.js';
 
 function parsePositiveInteger(value, label) {
   const normalizedValue = Number(value);
@@ -63,14 +63,16 @@ function normalizeResolutionPayload(payload) {
   });
   const measures = normalizeUnMeasures(payload.measures);
   const warMandate = normalizeWarMandate(payload.warMandate);
+  const peacekeepingMission = normalizePeacekeepingMission(payload.peacekeepingMission);
   const imfLoanIds = parseImfLoanIds(payload.imfLoanIds);
-  const provisionCount = rules.length + measures.length + (warMandate ? 1 : 0) + imfLoanIds.length;
+  const provisionCount = rules.length + measures.length + (warMandate ? 1 : 0)
+    + (peacekeepingMission ? 1 : 0) + imfLoanIds.length;
 
   if (resolutionKind === 'repeal' && provisionCount > 0) {
     throw new Error('Rezolucija o ukidanju ne moze sadrzati odredbe; za nova pravila izaberi vrstu "izmena".');
   }
   if (resolutionKind !== 'repeal' && provisionCount === 0) {
-    throw new Error('Rezolucija mora sadrzati bar jednu odredbu (pravilo, meru, mandat UN vojske ili MMF kredit).');
+    throw new Error('Rezolucija mora sadrzati bar jednu odredbu (pravilo, meru, mandat, mirovnu misiju ili MMF kredit).');
   }
 
   return {
@@ -83,6 +85,7 @@ function normalizeResolutionPayload(payload) {
     rules,
     measures,
     warMandate,
+    peacekeepingMission,
     imfLoanIds
   };
 }

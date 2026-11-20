@@ -90,7 +90,15 @@ async function ensureUnResolutionRevocationSchema(run, all) {
     { name: 'revoked_by_resolution_id', definition: 'INTEGER REFERENCES simulation_un_resolutions(id) ON DELETE SET NULL' },
     { name: 'rules_version', definition: 'INTEGER NOT NULL DEFAULT 0' },
     { name: 'war_mandate_war_id', definition: 'INTEGER REFERENCES simulation_wars(id) ON DELETE SET NULL' },
-    { name: 'war_mandate_side', definition: "TEXT CHECK (war_mandate_side IS NULL OR war_mandate_side IN ('A', 'B'))" }
+    { name: 'war_mandate_side', definition: "TEXT CHECK (war_mandate_side IS NULL OR war_mandate_side IN ('A', 'B'))" },
+    {
+      name: 'war_mandate_mission_mode',
+      definition: "TEXT CHECK (war_mandate_mission_mode IS NULL OR war_mandate_mission_mode IN ('full_support', 'restore_territory', 'defend_only'))"
+    },
+    {
+      name: 'peacekeeping_duration_turns',
+      definition: 'INTEGER CHECK (peacekeeping_duration_turns IS NULL OR (peacekeeping_duration_turns >= 1 AND peacekeeping_duration_turns <= 60))'
+    }
   ];
 
   for (const addedColumn of addedColumns) {

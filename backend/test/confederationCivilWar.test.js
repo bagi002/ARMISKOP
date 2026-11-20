@@ -134,7 +134,7 @@ test('konfederacija bez izabranog nosioca i sa tudjom clanicom se odbija', async
   );
 });
 
-test('gradjanski rat prenosi teritoriju sa clanice na teritorijalnog nosioca konfederacije', async () => {
+test('gradjanski rat privremeno prenosi teritoriju na konfederaciju (REQ-SW-527)', async () => {
   const scenario = await buildFederationScenario();
   await createBattleRecord(
     scenario.simulationId,
@@ -153,9 +153,9 @@ test('gradjanski rat prenosi teritoriju sa clanice na teritorijalnog nosioca kon
   const [slovenia] = await all('SELECT territories FROM simulation_states WHERE id = ?;', [scenario.sloveniaId]);
   const [federation] = await all('SELECT territories FROM simulation_states WHERE id = ?;', [scenario.federationId]);
 
-  assert.equal(Number(serbia.territories), 88346 + battle.territoryTransfer, 'osvojena teritorija ide nosiocu, ne konfederaciji');
+  assert.equal(Number(serbia.territories), 88346, 'nosioc ne dobija federalni plijen');
   assert.equal(Number(slovenia.territories), 20261 - battle.territoryTransfer, 'clanica koja se otcepila gubi teritoriju');
-  assert.equal(Number(federation.territories), 0, 'konfederacija i dalje nema sopstveni teritorijalni zapis');
+  assert.equal(Number(federation.territories), battle.territoryTransfer, 'osvojena teritorija ide konfederaciji privremeno');
   assert.equal(battle.completionReason, 'target_territory_taken');
   assert.ok(battle.roundsPlayed > 1, 'granica gubitaka sprecava odluku bitke u jednom krugu');
   assert.equal(detail.war.status, 'active', 'odbrana zadrzava rezerve pa rat nije zavrsen');

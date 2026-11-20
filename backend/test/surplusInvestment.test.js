@@ -37,6 +37,29 @@ test('ministri obrazovanja i infrastrukture ulazu visak kase', () => {
   assert.ok(surplusCost(infrastructure) > 0);
 });
 
+// REQ-SW-506/532: limity po gradu ne smiju zarobiti kasu dok su ciljevi vec ispunjeni (kao Rumunija).
+test('visak infrastrukture nije zarobljen maxPerCity kada su gradovi vec iznad raise_low', () => {
+  const cities = [
+    city(1, 160000, { infrastructure: 60 }),
+    city(2, 100000, { infrastructure: 55 }),
+    city(3, 80000, { infrastructure: 54 }),
+    city(4, 60000, { infrastructure: 62 })
+  ];
+  const pot = 1000000;
+  const directive = keeperOf('infrastructure', {
+    maxPerCity: 50000,
+    goals: [
+      { key: 'keep_level', enabled: true, threshold: null },
+      { key: 'raise_low', enabled: true, threshold: 50 },
+      { key: 'births', enabled: false, threshold: 120 }
+    ]
+  });
+  const plan = planMinistry('infrastructure', { pot, cities }, directive);
+  assert.ok(plan.spent > cities.length * 50000, `spent ${Math.round(plan.spent)} mora preci ${cities.length * 50000}`);
+  assert.ok(surplusCost(plan) > 100000);
+  assert.ok(Math.abs(surplusCost(plan) - pot * SURPLUS_TURN_SHARE) < 1, 'visak trosi do 25% kase');
+});
+
 test('kasa sa viskom dobija manji udio novog priliva', () => {
   const zero = Object.fromEntries(BUDGET_KEYS.map((key) => [key, 0]));
   const input = {

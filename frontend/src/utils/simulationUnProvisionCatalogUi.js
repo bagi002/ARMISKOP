@@ -1,12 +1,13 @@
 import { UN_MEASURE_LIMITS } from '../../../shared/un/unMeasureCatalog.js';
 import { unRuleTypeCatalog } from './simulationUnRuleCatalogUi';
 import { resolveMeasureOption } from './simulationUnMeasureUi';
-import { addResolutionMeasure, setWarMandateDraft } from './simulationUnResolutionDraftUi';
+import { addResolutionMeasure, setPeacekeepingDraft, setWarMandateDraft } from './simulationUnResolutionDraftUi';
 import { toggleClauseType } from './simulationUnRuleUi';
 
 const rule = (kind, ruleType) => ({ id: `${kind}:${ruleType}`, source: 'rule', kind, ruleType, label: unRuleTypeCatalog[ruleType].label });
 const measure = (measureType) => ({ id: `measure:${measureType}`, source: 'measure', measureType, label: resolveMeasureOption(measureType).label });
 const mandate = { id: 'mandate', source: 'mandate', label: 'Mandat UN vojske' };
+const peacekeeping = { id: 'peacekeeping', source: 'peacekeeping', label: 'Mirovna misija' };
 
 // Paleta odredbi grupisana po temi (REQ-SW-204); jedna rezolucija moze kombinovati stavke iz svih grupa.
 const unProvisionGroups = [
@@ -16,7 +17,7 @@ const unProvisionGroups = [
     title: 'Naoruzanje i trgovina',
     items: [rule('restriction', 'market_embargo'), rule('restriction', 'category_embargo'), measure('arms_trade_embargo')]
   },
-  { key: 'war', title: 'Rat i bezbednost', items: [measure('war_entry'), measure('war_neutrality'), mandate] },
+  { key: 'war', title: 'Rat i bezbednost', items: [measure('war_entry'), measure('war_neutrality'), mandate, peacekeeping] },
   {
     key: 'limits',
     title: 'Obaveze clanica',
@@ -32,6 +33,7 @@ const unProvisionGroups = [
 function isProvisionItemAdded(draft, item) {
   if (item.source === 'rule') return draft.clauses[item.kind].enabled.includes(item.ruleType);
   if (item.source === 'mandate') return draft.warMandate.enabled;
+  if (item.source === 'peacekeeping') return Boolean(draft.peacekeepingMission?.enabled);
   return false;
 }
 
@@ -50,6 +52,7 @@ function resolveProvisionItemBlocker(draft, item, mandateWarOptions) {
 function addProvisionItem(draft, item) {
   if (item.source === 'rule') return toggleClauseType(draft, item.kind, item.ruleType);
   if (item.source === 'measure') return addResolutionMeasure(draft, item.measureType);
+  if (item.source === 'peacekeeping') return setPeacekeepingDraft(draft, { enabled: true, durationTurns: 12 });
   return setWarMandateDraft(draft, { enabled: true });
 }
 

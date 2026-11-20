@@ -15,7 +15,7 @@ const GENERAL_OPTION_SPECS = Object.freeze([
       numberSpec('airRatio', 'Avijacija kada je odnos ispod', 0.3, 3, 0.05, 1.2),
       numberSpec('reinforceKm', 'Domet pojacanja', 20, 400, 10, 120, 'km'),
       flagSpec('allowRetreat', 'Dobrovoljno povlacenje pred porazom', true),
-      flagSpec('peaceBorderWatch', 'U miru rasporedi jedinice uz granice', true)
+      flagSpec('peaceBorderWatch', 'U miru rasporedi jedinice po gradovima', true)
     ]
   },
   {

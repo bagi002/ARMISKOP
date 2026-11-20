@@ -56,13 +56,14 @@ async function updateFactoryName(factoryId, name) {
 }
 
 async function insertCity(simulationId, stateId, city) {
-  await run(
+  const result = await run(
     `
       INSERT INTO simulation_cities (simulation_id, state_id, name, map_cell, is_capital, population, infrastructure)
       VALUES (?, ?, ?, ?, ?, ?, ?);
     `,
     [simulationId, stateId, city.name, city.cell, city.isCapital ? 1 : 0, city.population, city.infrastructure]
   );
+  return Number(result.lastID);
 }
 
 async function updateCityName(cityId, name) {

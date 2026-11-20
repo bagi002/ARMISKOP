@@ -1,4 +1,5 @@
 import { SOLDIER_SALARY } from '../../../../shared/weapons/unitFormationPolicy.js';
+import { resolveUnitBranch } from '../../../../shared/weapons/armyBranchPolicy.js';
 import { refillGroupFromReserve } from '../../repositories/simulationArmyRefillRepository.js';
 import { createSimulationArmyGroup, updateSimulationArmyGroup } from '../../repositories/simulationArmyStructureGroupRepository.js';
 import { retireSimulationArmyWeaponStack } from '../../repositories/simulationArmyStructureWeaponMovementRepository.js';
@@ -10,6 +11,11 @@ import { createTender } from '../companies/tenderService.js';
 import { buyBestAvailable } from './generalMarketService.js';
 import { attempt } from './generalReport.js';
 import { newestGroupId } from './generalUnitExecutors.js';
+
+function branchParentId(army, unitType) {
+  const kind = resolveUnitBranch(unitType);
+  return army.groups.find((group) => group.branchKind === kind)?.id ?? null;
+}
 
 // Izvrsioci generala za naoruzanje i ljude (REQ-SW-395, REQ-SW-397).
 async function executeRetire({ simulationId, armyId, plan, report }) {
@@ -33,13 +39,22 @@ async function executeRecruit({ simulationId, armyId, context, plan, report }) {
   for (const action of plan.actions) {
     if (action.kind === 'staff') {
       const group = groupById.get(action.groupId);
-      const done = await attempt(report, action.reason, () => updateSimulationArmyGroup(simulationId, armyId, action.groupId, {
-        parentGroupId: group?.parentId ?? null, personnel: action.personnel
-      }));
+      const done = await attempt(report, action.reason, async () => {
+        await updateSimulationArmyGroup(simulationId, armyId, action.groupId, {
+          parentGroupId: group?.parentId ?? null, personnel: action.personnel
+        });
+        // Posle dopune ljudi: puske iz Rezerve do novog kapaciteta (REQ-SW-561).
+        if (group && action.personnel > group.personnel) {
+          await withTransaction(() => refillGroupFromReserve(simulationId, armyId, action.groupId));
+        }
+      });
       if (done && group) report.spent += Math.max(0, action.personnel - group.personnel) * SOLDIER_SALARY.active;
     } else if (action.kind === 'newUnit') {
+      const parentGroupId = branchParentId(context.army, action.unitType);
       const done = await attempt(report, action.reason, async () => {
-        await createSimulationArmyGroup(simulationId, armyId, { type: 'unit', parentGroupId: null, unitType: action.unitType, personnel: action.personnel, nameIsAuto: true });
+        await createSimulationArmyGroup(simulationId, armyId, {
+          type: 'unit', parentGroupId, unitType: action.unitType, personnel: action.personnel, nameIsAuto: true
+        });
         const unitId = await newestGroupId(armyId, 'unit');
         await withTransaction(() => refillGroupFromReserve(simulationId, armyId, unitId));
       });

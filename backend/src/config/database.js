@@ -139,6 +139,11 @@ async function ensureSimulationTimelineSchema() {
 
 async function initializeDatabase() {
   await run('PRAGMA foreign_keys = ON;');
+  // Brze lokalne upise bez promjene semantike (REQ-SW-562): WAL + NORMAL sync.
+  await run('PRAGMA journal_mode = WAL;');
+  await run('PRAGMA synchronous = NORMAL;');
+  await run('PRAGMA temp_store = MEMORY;');
+  await run('PRAGMA busy_timeout = 5000;');
 
   await run(`
     CREATE TABLE IF NOT EXISTS simulations (

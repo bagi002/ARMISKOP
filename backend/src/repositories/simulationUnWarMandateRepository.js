@@ -6,7 +6,8 @@ function mapMandateRow(row) {
     resolutionNumber: Number(row.resolution_number),
     title: row.title,
     warId: Number(row.war_mandate_war_id),
-    side: row.war_mandate_side
+    side: row.war_mandate_side,
+    missionMode: row.war_mandate_mission_mode ?? 'full_support'
   };
 }
 
@@ -14,7 +15,7 @@ function mapMandateRow(row) {
 async function findActiveUnWarMandate(simulationId, warId) {
   const [row] = await all(
     `
-      SELECT id, resolution_number, title, war_mandate_war_id, war_mandate_side
+      SELECT id, resolution_number, title, war_mandate_war_id, war_mandate_side, war_mandate_mission_mode
       FROM simulation_un_resolutions
       WHERE simulation_id = ?
         AND war_mandate_war_id = ?
@@ -28,6 +29,32 @@ async function findActiveUnWarMandate(simulationId, warId) {
   );
 
   return row ? mapMandateRow(row) : null;
+}
+
+// Svi vazeci mandati UN vojske u simulaciji (REQ-SW-552).
+async function listActiveUnWarMandates(simulationId) {
+  const rows = await all(
+    `
+      SELECT id, resolution_number, title, war_mandate_war_id, war_mandate_side, war_mandate_mission_mode
+      FROM simulation_un_resolutions
+      WHERE simulation_id = ?
+        AND war_mandate_war_id IS NOT NULL
+        AND war_mandate_side IS NOT NULL
+        AND status = 'adopted'
+        AND is_revoked = 0
+      ORDER BY decided_year DESC, decided_month DESC, id DESC;
+    `,
+    [Number(simulationId)]
+  );
+  const seenWars = new Set();
+  const mandates = [];
+  rows.forEach((row) => {
+    const warId = Number(row.war_mandate_war_id);
+    if (seenWars.has(warId)) return;
+    seenWars.add(warId);
+    mandates.push(mapMandateRow(row));
+  });
+  return mandates;
 }
 
 async function ensureWarMandateCanBeProposed(simulationId, warId, side) {
@@ -133,6 +160,7 @@ async function listUnMandateWarOptions(simulationId) {
 export {
   ensureWarMandateCanBeProposed,
   findActiveUnWarMandate,
+  listActiveUnWarMandates,
   listUnMandateWarOptions,
   revokeSupersededWarMandates
 };

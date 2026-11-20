@@ -10,12 +10,36 @@ function unitsOfStates(world, states) {
   return world.units.filter((unit) => states.has(unit.stateId) && unit.armyId !== world.armyId);
 }
 
+// Centar sektora = celija sa najvecom lokalnom prijetnjom (ne prva po indeksu), da se front ne napusta (REQ-SW-560).
+function resolveSectorCenter(world, cells, threatUnits) {
+  if (!cells.length) return null;
+  let best = cells[0];
+  let bestThreat = -1;
+  cells.forEach((cell) => {
+    const threat = sumStrengthNear(world, threatUnits, cell, THREAT_RADIUS_KM);
+    if (threat > bestThreat || (threat === bestThreat && cell < best)) {
+      best = cell;
+      bestThreat = threat;
+    }
+  });
+  return best;
+}
+
 function frontSectors(world, ownSet, threatSet, goal, mode, label) {
   const threatUnits = unitsOfStates(world, threatSet);
-  return clusterSectors(world, resolveFrontCells(world, ownSet, threatSet)).map((sector) => ({
-    goalId: goal.id, priority: goal.priority, mode, center: sector.center, label,
-    threat: sumStrengthNear(world, threatUnits, sector.center, THREAT_RADIUS_KM), target: null
-  }));
+  return clusterSectors(world, resolveFrontCells(world, ownSet, threatSet)).map((sector) => {
+    const center = resolveSectorCenter(world, sector.cells, threatUnits) ?? sector.center;
+    return {
+      goalId: goal.id,
+      priority: goal.priority,
+      mode,
+      center,
+      cells: sector.cells,
+      label,
+      threat: sumStrengthNear(world, threatUnits, center, THREAT_RADIUS_KM),
+      target: null
+    };
+  });
 }
 
 function cityLabel(city) {
@@ -47,11 +71,13 @@ function capturedPercent(world, goal) {
   return Math.max(0, ((baseline - current) / baseline) * 100);
 }
 
-function cityAttackSectors(world, goal, cities, label) {
+function cityAttackSectors(world, goal, cities, label, { liberate = false } = {}) {
   const enemyUnits = unitsOfStates(world, world.enemyStates);
   return cities.filter((city) => world.enemyStates.has(holderOf(world, city.cell))).map((city) => ({
     goalId: goal.id, priority: goal.priority, mode: 'attack', center: city.cell, label: `${label}: ${cityLabel(city)}`,
-    threat: sumStrengthNear(world, enemyUnits, city.cell, THREAT_RADIUS_KM), target: { cityId: city.id, cell: city.cell, name: city.name }
+    threat: sumStrengthNear(world, enemyUnits, city.cell, THREAT_RADIUS_KM),
+    target: { cityId: city.id, cell: city.cell, name: city.name },
+    liberate: Boolean(liberate)
   }));
 }
 
@@ -109,8 +135,19 @@ function goalSectors(world, goal, notes) {
     }
     case 'capture_cities':
       return cityAttackSectors(world, goal, world.cities.filter((city) => (params.cityIds ?? []).includes(city.id)), 'Zauzmi');
-    case 'liberate':
-      return cityAttackSectors(world, goal, world.cities.filter((city) => city.officialStateId === world.stateId), 'Oslobodi');
+    case 'liberate': {
+      // Zvanicni gradovi ownStates / ili listi iz mandata (REQ-SW-550, REQ-SW-556).
+      const officialIds = (params.officialStateIds ?? []).length
+        ? new Set(params.officialStateIds.map(Number))
+        : world.ownStates;
+      return cityAttackSectors(
+        world,
+        goal,
+        world.cities.filter((city) => officialIds.has(Number(city.officialStateId))),
+        'Oslobodi',
+        { liberate: true }
+      );
+    }
     case 'help_ally': {
       const allyId = Number(params.allyStateId);
       const allyEnemies = new Set((world.relations.enemies[String(allyId)] ?? []).map(Number));

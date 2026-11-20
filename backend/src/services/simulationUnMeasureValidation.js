@@ -1,4 +1,6 @@
 import { UN_MEASURE_LIMITS, isUnMeasureType, isUnWarMeasureType } from '../../../shared/un/unMeasureCatalog.js';
+import { normalizePeacekeepingMission } from '../../../shared/un/peacekeepingPolicy.js';
+import { normalizeWarMandateMissionMode } from '../../../shared/un/warMandateMissionPolicy.js';
 
 const MEASURE_LABELS = Object.freeze({
   war_entry: 'Obaveza ulaska u rat',
@@ -86,13 +88,17 @@ function normalizeUnMeasures(value) {
   });
 }
 
-// Mandat UN vojske je odredba bez trajnih pravila: rat i strana koju UN vojske podrzavaju.
+// Mandat UN vojske: rat, strana i tip misije (REQ-SW-126, REQ-SW-556).
 function normalizeWarMandate(value) {
   if (value === undefined || value === null) return null;
   if (value.side !== 'A' && value.side !== 'B') {
     throw new Error('Strana rata za mandat UN vojske mora biti "A" ili "B".');
   }
-  return { warId: parseId(value.warId, 'Rat za mandat UN vojske'), side: value.side };
+  return {
+    warId: parseId(value.warId, 'Rat za mandat UN vojske'),
+    side: value.side,
+    missionMode: normalizeWarMandateMissionMode(value.missionMode)
+  };
 }
 
-export { MEASURE_LABELS, normalizeUnMeasures, normalizeWarMandate };
+export { MEASURE_LABELS, normalizePeacekeepingMission, normalizeUnMeasures, normalizeWarMandate };

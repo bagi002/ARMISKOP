@@ -1,8 +1,10 @@
 import { PENDING_DECISION_STATUS, findMandateOption, resolvePendingExpiry } from '../../../../shared/government/index.js';
 import { run } from '../../config/database.js';
 import {
+  deferPendingDecision,
   findPendingDecision,
   insertPendingDecision,
+  listOpenPendingDecisions,
   listStatePendingDecisions,
   resolvePendingDecision
 } from '../../repositories/government/pendingDecisionRepository.js';
@@ -12,6 +14,7 @@ import { loadEconomySimulation } from '../simulationEconomyService.js';
 import { loadStateOrThrow } from '../simulationStateEconomyService.js';
 import { conflictError, notFoundError, WarError } from '../warErrors.js';
 import { PENDING_DECISION_EXECUTORS } from './pendingDecisionExecutors.js';
+import { respondIndependenceByDecision } from '../confederation/independenceService.js';
 
 // Odluke koje cekaju potvrdu (REQ-SW-378). Paketi registruju izvrsioca po vrsti: execute(simulationId, decision, turnNumber)
 // vraca opis ishoda ili baca gresku (tada odluka dobija status failed sa razlogom).
@@ -44,6 +47,15 @@ async function getPendingDecisionsRecord(simulationIdValue, stateIdValue) {
   return { turnNumber, ...(await listStatePendingDecisions(state.id)) };
 }
 
+async function getOpenPendingDecisionsForSimulation(simulationIdValue) {
+  const simulation = await loadEconomySimulation(simulationIdValue);
+  const turnNumber = await findSimulationTurnNumber(simulation.id);
+  return {
+    turnNumber,
+    pending: await listOpenPendingDecisions(simulation.id)
+  };
+}
+
 async function loadOpenDecision(simulationId, stateId, decisionIdValue) {
   const decision = await findPendingDecision(simulationId, Number(decisionIdValue));
   if (!decision || decision.stateId !== stateId) throw notFoundError('Odluka nije pronadjena.', 'pending_decision_not_found');
@@ -67,18 +79,57 @@ async function runExecutor(simulationId, decision, turnNumber) {
   }
 }
 
-// reason: opciono obrazlozenje onoga ko odgovara (npr. premijer drzave kojoj je ponuda upucena).
-async function answerPendingDecision(simulationIdValue, stateIdValue, decisionIdValue, answer, reason = null) {
+async function runIndependenceAnswer(simulationId, decision, answer, extras) {
+  await run('SAVEPOINT pending_decision_execute;');
+  try {
+    const result = await respondIndependenceByDecision(simulationId, decision, answer, extras);
+    await run('RELEASE pending_decision_execute;');
+    const note = result.response === 'war'
+      ? `Objavljen rat #${result.warId} protiv ${result.republicName}.`
+      : `Mirno rjesenje: prolaz ${result.passageTurns} poteza, raspad ${result.splitPercent}% (${result.splitCount} jedinica).`;
+    return { status: PENDING_DECISION_STATUS.CONFIRMED, note };
+  } catch (error) {
+    await run('ROLLBACK TO pending_decision_execute;');
+    await run('RELEASE pending_decision_execute;');
+    if (!(error instanceof WarError)) throw error;
+    return { status: PENDING_DECISION_STATUS.FAILED, note: error.message };
+  }
+}
+
+// reason: opciono obrazlozenje; extras: passageTurns/splitPercent/targetArmyId za mirni odgovor na nezavisnost.
+async function answerPendingDecision(simulationIdValue, stateIdValue, decisionIdValue, answer, reason = null, extras = {}) {
   const { simulation, state, turnNumber } = await loadDecisionContext(simulationIdValue, stateIdValue);
   await withTransaction(async () => {
     const decision = await loadOpenDecision(simulation.id, state.id, decisionIdValue);
-    const outcome = answer === 'confirm'
-      ? await runExecutor(simulation.id, decision, turnNumber)
-      : { status: PENDING_DECISION_STATUS.REJECTED, note: null };
+    let outcome;
+    if (decision.kind === 'independence_response' && ['war', 'peaceful', 'confirm', 'reject'].includes(answer)) {
+      outcome = await runIndependenceAnswer(simulation.id, decision, answer, extras);
+    } else if (answer === 'confirm') {
+      outcome = await runExecutor(simulation.id, decision, turnNumber);
+    } else {
+      outcome = { status: PENDING_DECISION_STATUS.REJECTED, note: null };
+    }
     const note = [reason, outcome.note].filter(Boolean).join(' ') || null;
     await resolvePendingDecision(decision.id, { status: outcome.status, turnNumber, note });
   });
   return getPendingDecisionsRecord(simulation.id, state.id);
 }
 
-export { answerPendingDecision, createPendingDecision, getPendingDecisionsRecord, registerPendingDecisionExecutor };
+// "Cekaj sledeci potez": pomjera istek na trenutniPotez + 1 (REQ-SW-534).
+async function deferPendingDecisionRecord(simulationIdValue, stateIdValue, decisionIdValue) {
+  const { simulation, state, turnNumber } = await loadDecisionContext(simulationIdValue, stateIdValue);
+  await withTransaction(async () => {
+    const decision = await loadOpenDecision(simulation.id, state.id, decisionIdValue);
+    await deferPendingDecision(decision.id, turnNumber + 1);
+  });
+  return getPendingDecisionsRecord(simulation.id, state.id);
+}
+
+export {
+  answerPendingDecision,
+  createPendingDecision,
+  deferPendingDecisionRecord,
+  getOpenPendingDecisionsForSimulation,
+  getPendingDecisionsRecord,
+  registerPendingDecisionExecutor
+};

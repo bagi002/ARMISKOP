@@ -69,10 +69,15 @@ function normalizeSimulationStatePayload(stateDraft) {
 }
 
 function normalizeSimulationStateUpdatePayload(stateDraft) {
+  // null/undefined = ne diraj clanstvo (postojeća konfederacija, samo ime/boja).
+  // Prazan niz bi obrisao sve clanice — zato se ne smije podrazumijevati [].
+  const memberBudgets = stateDraft.memberBudgets === undefined || stateDraft.memberBudgets === null
+    ? null
+    : stateDraft.memberBudgets.map(normalizeConfederationMemberPayload);
   return {
     name: stateDraft.name?.trim(),
     type: stateDraft.type,
-    memberBudgets: (stateDraft.memberBudgets ?? []).map(normalizeConfederationMemberPayload),
+    memberBudgets,
     conversionMembers: (stateDraft.conversionMembers ?? []).map(normalizeGeneratedMemberPayload),
     ...(stateDraft.conversionMapAnchors ? { conversionMapAnchors: stateDraft.conversionMapAnchors } : {}),
     ...(stateDraft.color ? { color: stateDraft.color } : {})

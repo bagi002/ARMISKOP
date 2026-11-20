@@ -6,9 +6,15 @@ import {
 import { loadMovementMap } from '../../repositories/movement/unitPositionRepository.js';
 import { findSimulationTurnNumber } from '../../repositories/simulationArmyReserveRepository.js';
 import { withTransaction } from '../../repositories/simulationWarWriteHelpers.js';
-import { notFoundError, validationError } from '../warErrors.js';
+import { conflictError, notFoundError, validationError } from '../warErrors.js';
 import { parsePositiveInteger } from '../simulationWarValidation.js';
 import { getGeneralRecord, loadGeneralArmyContext } from './generalReadService.js';
+
+function assertGoalsEditable(context) {
+  if (context.isUnArmy) {
+    throw conflictError('Ciljeve UN vojske odredjuje mandat rezolucije.', 'un_goals_mandate_only');
+  }
+}
 
 // Izmjene ciljeva generala (REQ-SW-390, REQ-SW-400).
 async function countStateCells(simulationId, stateId) {
@@ -51,6 +57,7 @@ async function resolveGoalParams(simulationId, kind, rawParams, previous = null)
 
 async function addGeneralGoal(simulationIdValue, armyIdValue, payload) {
   const context = await loadGeneralArmyContext(simulationIdValue, armyIdValue);
+  assertGoalsEditable(context);
   const kind = String(payload?.kind ?? '');
   const params = await resolveGoalParams(context.simulationId, kind, payload?.params);
   const turnNumber = await findSimulationTurnNumber(context.simulationId);
@@ -69,6 +76,7 @@ async function loadGoalOrThrow(armyId, goalIdValue) {
 
 async function updateGeneralGoal(simulationIdValue, armyIdValue, goalIdValue, payload) {
   const context = await loadGeneralArmyContext(simulationIdValue, armyIdValue);
+  assertGoalsEditable(context);
   const goal = await loadGoalOrThrow(context.armyId, goalIdValue);
   const params = await resolveGoalParams(context.simulationId, goal.kind, payload?.params, goal);
   await withTransaction(async () => {
@@ -80,6 +88,7 @@ async function updateGeneralGoal(simulationIdValue, armyIdValue, goalIdValue, pa
 
 async function moveGeneralGoal(simulationIdValue, armyIdValue, goalIdValue, payload) {
   const context = await loadGeneralArmyContext(simulationIdValue, armyIdValue);
+  assertGoalsEditable(context);
   const goal = await loadGoalOrThrow(context.armyId, goalIdValue);
   const direction = payload?.direction;
   if (direction !== 'up' && direction !== 'down') throw validationError('Smjer mora biti "up" ili "down".', 'invalid_direction');
@@ -92,6 +101,7 @@ async function moveGeneralGoal(simulationIdValue, armyIdValue, goalIdValue, payl
 
 async function deleteGeneralGoal(simulationIdValue, armyIdValue, goalIdValue) {
   const context = await loadGeneralArmyContext(simulationIdValue, armyIdValue);
+  assertGoalsEditable(context);
   const goal = await loadGoalOrThrow(context.armyId, goalIdValue);
   await withTransaction(async () => {
     await deleteArmyGoal(context.armyId, goal.id);

@@ -1,6 +1,4 @@
 import { isGovernmentPost, resolvePostLabel } from '../../../../shared/government/index.js';
-import { run } from '../../config/database.js';
-import { applyGovernmentLeaderName } from '../../repositories/government/governmentLeaderNameRepository.js';
 import { loadGovernmentWorkStateIds } from '../../repositories/confederationMembershipRepository.js';
 import { withTransaction } from '../../repositories/simulationWarWriteHelpers.js';
 import { findSimulationTurnNumber } from '../../repositories/simulationCityRepository.js';
@@ -53,7 +51,6 @@ async function dismissGovernmentMember(simulationIdValue, stateIdValue, payload)
   await withTransaction(async () => {
     await deleteGovernmentPost(state.id, post);
     await releaseEngineer(holder.engineer, turnNumber, `Razresen sa funkcije: ${resolvePostLabel(post)}`);
-    await applyGovernmentLeaderName(run, { simulationId: simulation.id });
   });
   return getStateGovernmentRecord(simulation.id, state.id);
 }

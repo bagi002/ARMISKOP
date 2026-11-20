@@ -5,7 +5,10 @@ import { resolveGroupTransferBlockReason } from '../../../utils/armyCrossTransfe
 import { resolveFormationAction } from '../../../utils/armyFormationUi';
 
 // Akcije izabranog cvora: ceste su dugmad, rijetke u meniju "Jos" sa opisom ili razlogom zabrane (REQ-SW-483).
-function ArmyNodeActions({ commandCenter, isSaving = false, extraAction = null, onCreateRootGroup, onBuyWeapon, onEditGroup, onCreateChild, onConvertGroup, onDeleteGroup, onGroupArmyTransfer, onSetGroupFormation }) {
+function ArmyNodeActions({
+  commandCenter, isSaving = false, extraAction = null, onCreateRootGroup, onBuyWeapon, onEditGroup, onCreateChild,
+  onConvertGroup, onDeleteGroup, onDisbandUnit, onGroupArmyTransfer, onSetGroupFormation
+}) {
   const { childGroups, index, selectedNode: node, simulationId } = commandCenter;
 
   if (node.isArmyRoot) {
@@ -18,6 +21,7 @@ function ArmyNodeActions({ commandCenter, isSaving = false, extraAction = null, 
   }
 
   const isHolding = node.type === 'holding';
+  const isUnit = node.type === 'unit' && !node.isDefault;
   const formationAction = resolveFormationAction(node);
   const canAddChild = node.canAddChild !== false;
   const menuItems = [
@@ -38,6 +42,16 @@ function ArmyNodeActions({ commandCenter, isSaving = false, extraAction = null, 
     },
     formationAction?.disabledReason
       ? { key: 'formation', icon: 'R', label: formationAction.label, disabledReason: formationAction.disabledReason, onClick: () => {} }
+      : null,
+    isUnit
+      ? {
+        key: 'disband',
+        icon: '⚑',
+        label: 'Raspusti jedinicu',
+        description: 'Ljudstvo se demobilise, naoruzanje ide u Rezervu',
+        tone: 'is-danger',
+        onClick: () => onDisbandUnit?.(node)
+      }
       : null,
     {
       key: 'delete',

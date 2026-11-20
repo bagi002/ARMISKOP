@@ -3,7 +3,7 @@ import { generalPost, listMandateOptions } from '../../../../shared/government/i
 import { GOAL_KINDS, resolveGoalLabel } from '../../../../shared/military/index.js';
 import { listMandateReports } from '../../repositories/government/mandateReportRepository.js';
 import { listArmyGoals } from '../../repositories/general/generalGoalRepository.js';
-import { conflictError, notFoundError } from '../warErrors.js';
+import { notFoundError } from '../warErrors.js';
 import { parsePositiveInteger } from '../simulationWarValidation.js';
 import { buildGeneralPreview } from './generalPlanService.js';
 
@@ -17,8 +17,14 @@ async function loadGeneralArmyContext(simulationIdValue, armyIdValue) {
     [simulationId, armyId]
   );
   if (!army) throw notFoundError('Vojska nije pronadjena u ovoj simulaciji.', 'army_not_found');
-  if (Number(army.is_un_entity) === 1) throw conflictError('UN vojska nema generala.', 'general_not_available');
-  return { simulationId, armyId, stateId: Number(army.state_id), armyName: army.name };
+  // UN vojska ima AI generala sa ciljevima iz mandata rezolucije (REQ-SW-552).
+  return {
+    simulationId,
+    armyId,
+    stateId: Number(army.state_id),
+    armyName: army.name,
+    isUnArmy: Number(army.is_un_entity) === 1
+  };
 }
 
 function presentPlan(plan) {
@@ -41,7 +47,7 @@ async function loadGoalChoices(simulationId, world) {
 }
 
 async function getGeneralRecord(simulationIdValue, armyIdValue) {
-  const { simulationId, armyId, stateId, armyName } = await loadGeneralArmyContext(simulationIdValue, armyIdValue);
+  const { simulationId, armyId, stateId, armyName, isUnArmy } = await loadGeneralArmyContext(simulationIdValue, armyIdValue);
   const post = generalPost(armyId);
   const preview = await buildGeneralPreview(simulationId, armyId, stateId);
   const options = [];
@@ -63,6 +69,8 @@ async function getGeneralRecord(simulationIdValue, armyIdValue) {
     armyName,
     stateId,
     post,
+    isUnArmy,
+    mandateDriven: Boolean(isUnArmy),
     options,
     goals: goals.map((goal) => ({ ...goal, label: resolveGoalLabel(goal.kind) })),
     sectors: (preview.plans['general.moveFight']?.sectors ?? []).map((sector) => ({

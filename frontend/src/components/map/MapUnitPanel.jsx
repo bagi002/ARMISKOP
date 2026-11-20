@@ -15,7 +15,7 @@ const ORDER_HINTS = Object.freeze({
   move: 'Kreni: klikni celiju na mapi. Jedinica ide najkracim putem po dozvoljenoj teritoriji, a kad stigne drzi poziciju.',
   attack: 'Napadni: klikni neprijateljsku jedinicu (jedinica je prati), grad ili celiju. Na oko 30 km od neprijatelja nastaje bitka.',
   hold: 'Drzi poziciju: jedinica odmah staje i ostaje gdje jeste. Cilj se ne bira.',
-  join_battle: 'Pridruzi se bici: klikni ikonu bitke. Jedinica ide do bitke i ulazi u nju kada stigne u njen radijus.',
+  join_battle: 'Pridruzi se bici: klikni ikonu bitke. Jedinica ide do bitke; u krugu bitke ulazi automatski.',
   retreat: 'Povlacenje: klikni celiju. Jedinica u bici je odmah napusta i ide do te tacke; u povlacenju ne zauzima teritoriju.',
   garrison: 'Garnizon: klikni svoj grad. Jedinica ide u grad i ostaje u njemu; u bici u gradu ima vecu odbranu.',
   patrol: 'Patrola: klikni prvu, pa drugu tacku. Jedinica ide naizmjenicno izmedju njih (P1 i P2 na mapi).',
@@ -23,14 +23,14 @@ const ORDER_HINTS = Object.freeze({
 });
 
 const AIR_ORDER_HINTS = Object.freeze({
-  join_battle: 'Ukljuci u bitku: klikni bitku u dometu baze (plavi krug). Avijacija ulazi odmah, bez kretanja.'
+  join_battle: 'Ukljuci u bitku: klikni bitku u dometu baze (plavi krug). Ulazi odmah; inace automatski u potezu ako je bitka u dometu.'
 });
 
 const AIR_ORDER_LABELS = Object.freeze({ join_battle: 'Ukljuci u bitku' });
 
-// Rezervni sastav (REQ-SW-501): samo premjestanje u svoj grad, duplo sporije i nevidljivo do dolaska.
+// Rezervni sastav (REQ-SW-501): samo premjestanje u svoj grad, duplo sporije; na mapi ostaje u polazistu do dolaska.
 const RESERVE_ORDER_LABEL = 'Premjesti u grad';
-const RESERVE_ORDER_HINT = 'Premjesti u grad: klikni svoj grad. Rezervni sastav ide duplo sporije i ne vidi se na mapi dok ne stigne, osim ako ga u medjuvremenu prebacis u aktivni sastav.';
+const RESERVE_ORDER_HINT = 'Premjesti u grad: klikni svoj grad. Rezervni sastav ide duplo sporije; dok putuje prikazuje se u gradu/celiji polaska, a na cilju kad stigne.';
 
 function describeOrder(node) {
   const { order } = node;
@@ -86,8 +86,8 @@ function MapUnitPanel({ units, simulationId = null, onClose }) {
       {node.zone === 'formation' ? (
         <p className="muted-text">
           {node.order?.formationMarch
-            ? 'Rezervni sastav: ide ka najblizem gradu svoje drzave i tamo ostaje; moze se preusmjeriti u drugi svoj grad.'
-            : 'Rezervni sastav: moze se samo premjestiti u svoj grad, duplo sporije i nevidljivo na mapi do dolaska.'}
+            ? 'Rezervni sastav: ide ka najblizem gradu svoje drzave i tamo ostaje; dok putuje vidi se u polazistu, moze se preusmjeriti u drugi svoj grad.'
+            : 'Rezervni sastav: moze se samo premjestiti u svoj grad, duplo sporije; dok putuje prikazuje se u gradu polaska.'}
         </p>
       ) : null}
       {node.order?.issuedBy === 'general' ? (
@@ -111,7 +111,11 @@ function MapUnitPanel({ units, simulationId = null, onClose }) {
         </div>
       ) : commandable.length === 0 ? <p className="muted-text">Tudja jedinica: naredjenja daje njen vlasnik.</p> : null}
       {units.message ? <p className="form-message error">{units.message}</p> : null}
-      <p className="muted-text map-unit-help">Shift + prevlacenje bira vise jedinica; desni klik: "Kreni ovdje" ili "Napadni".</p>
+      <p className="muted-text map-unit-help">
+        {airborneOnly
+          ? 'Desni klik na svoj grad ili bazu: "Rebaziraj ovdje"; na bitku: "Ukljuci u bitku".'
+          : 'Shift + prevlacenje bira vise jedinica; desni klik: "Kreni ovdje" ili "Napadni".'}
+      </p>
     </aside>
   );
 }

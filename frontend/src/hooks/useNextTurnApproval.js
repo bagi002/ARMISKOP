@@ -6,6 +6,9 @@ import { announceTurnAdvanced } from '../utils/chronicleUi';
 
 const TURN_CONFLICT_CODES = new Set(['turn_in_progress', 'turn_already_processed']);
 
+// Prezivljava remount (Strict Mode / HMR): isti simulacijski ID ne pokrece dva obracuna odjednom (REQ-SW-520).
+const advancingSimulations = new Set();
+
 // Sledeci potez sa aktivnim bitkama prvo prikazuje predlog obracuna koji korisnik koriguje i odobrava.
 // Zahtev nosi broj poteza koji je korisnik video, pa server ne obracunava isti potez dvaput (REQ-SW-520).
 function useNextTurnApproval(simulationId, onAdvanced) {
@@ -15,6 +18,7 @@ function useNextTurnApproval(simulationId, onAdvanced) {
   const [draft, setDraft] = useState({});
   const [approvalError, setApprovalError] = useState('');
   const inFlight = useRef(false);
+  const lockKey = String(simulationId ?? '');
 
   const openPreview = useCallback((nextPreview) => {
     setPreview(nextPreview);
@@ -43,21 +47,28 @@ function useNextTurnApproval(simulationId, onAdvanced) {
     [onAdvanced, simulationId]
   );
 
-  const runGuarded = useCallback(async (task) => {
-    if (inFlight.current) return;
-    inFlight.current = true;
-    setIsAdvancing(true);
-    try {
-      await task();
-    } finally {
-      inFlight.current = false;
-      setIsAdvancing(false);
-    }
-  }, []);
+  const runGuarded = useCallback(
+    async (task) => {
+      if (inFlight.current || advancingSimulations.has(lockKey)) return;
+      inFlight.current = true;
+      advancingSimulations.add(lockKey);
+      setIsAdvancing(true);
+      try {
+        await task();
+      } finally {
+        inFlight.current = false;
+        advancingSimulations.delete(lockKey);
+        setIsAdvancing(false);
+      }
+    },
+    [lockKey]
+  );
 
   const startNextTurn = useCallback(
-    () =>
-      runGuarded(async () => {
+    (event) => {
+      // Drugi klik u nizu (dblclick) ne smije pokrenuti jos jedan potez dok UI jos nije osvezen.
+      if (event?.detail > 1) return;
+      return runGuarded(async () => {
         setError('');
         setApprovalError('');
         try {
@@ -71,13 +82,15 @@ function useNextTurnApproval(simulationId, onAdvanced) {
           setError(requestError.message);
           await resolveTurnConflict(requestError).catch(() => false);
         }
-      }),
+      });
+    },
     [advance, openPreview, resolveTurnConflict, runGuarded, simulationId]
   );
 
   const approve = useCallback(
-    () =>
-      runGuarded(async () => {
+    (event) => {
+      if (event?.detail > 1) return;
+      return runGuarded(async () => {
         const validationMessage = validateApprovalDraft(preview.battles, draft);
         if (validationMessage) {
           setApprovalError(validationMessage);
@@ -96,7 +109,8 @@ function useNextTurnApproval(simulationId, onAdvanced) {
             setApprovalError(requestError.message);
           }
         }
-      }),
+      });
+    },
     [advance, draft, openPreview, preview, resolveTurnConflict, runGuarded, simulationId]
   );
 

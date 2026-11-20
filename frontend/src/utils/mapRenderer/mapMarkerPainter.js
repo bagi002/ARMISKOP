@@ -6,7 +6,7 @@ import { paintUnitSymbol, resolvePlateRect } from './unitSymbolCanvas.js';
 // Isticanje drzave, radijusi, gradovi, bitke i jedinice (REQ-SW-340, REQ-SW-341). Radijusi bitke i
 // grada dolaze iz pravila bitaka simulacije (REQ-SW-358).
 const BATTLE_ICON_PX = 11;
-const UNIT_SYMBOL_SCALE = 0.42;
+export const UNIT_SYMBOL_SCALE = 0.42;
 
 // U koordinatama mape: ostale drzave se zatamnjuju, istaknuta dobija okvir.
 function paintHighlight(ctx, scene, highlightKey, scale) {

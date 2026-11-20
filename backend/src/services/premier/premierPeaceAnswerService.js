@@ -4,7 +4,7 @@ import {
 import { findSimulationMap } from '../../repositories/simulationMapRepository.js';
 import { loadMandateOptionState } from '../../repositories/government/mandateRepository.js';
 import { listOpenDecisionsByKind } from '../../repositories/government/pendingDecisionRepository.js';
-import { listActiveWarSides } from '../../repositories/premier/premierWarRepository.js';
+import { listActiveWarSides, loadLatestArmyPoints } from '../../repositories/premier/premierWarRepository.js';
 import { answerPendingDecision } from '../government/pendingDecisionService.js';
 import { assessStateWar, countOccupation } from './premierPeaceShared.js';
 
@@ -35,13 +35,27 @@ function hasOwnVictoryOffer(offers, decision) {
     && Number(offer.payload.warId) === Number(decision.payload.warId));
 }
 
-async function decideOffer(simulationId, decision, war, params, { offers, settled }) {
+async function decideOffer(simulationId, decision, war, params, { offers, settled, points }) {
   if (settled.has(pairKey(war.warId, decision.stateId, Number(decision.payload.fromStateId)))) {
     return { accept: false, reason: 'u ovom potezu je vec prihvacena druga ponuda za ovaj rat' };
   }
   if (hasOwnVictoryOffer(offers, decision)) return { accept: false, reason: 'cekamo odgovor na nasu ponudu mira "zadrzi okupirano"' };
   const { history, assessment } = await assessStateWar(simulationId, decision.stateId, war, params);
-  return combineWithTerms(simulationId, decision, assessment, decideCeasefireOffer({ history, assessment }, params));
+  const map = await findSimulationMap(simulationId);
+  const fromId = Number(decision.payload.fromStateId);
+  const occupation = countOccupation(map, decision.stateId, fromId);
+  return combineWithTerms(
+    simulationId,
+    decision,
+    assessment,
+    decideCeasefireOffer({
+      history,
+      assessment,
+      ...occupation,
+      ourPoints: points?.get(decision.stateId) ?? 0,
+      theirPoints: points?.get(fromId) ?? 0
+    }, params)
+  );
 }
 
 function isExecuted(record, decisionId) {
@@ -56,13 +70,14 @@ async function answerPeaceOffers(simulationId) {
   const settled = new Set();
   const wars = await listActiveWarSides(simulationId);
   const offers = await listOpenDecisionsByKind(simulationId, 'peace_offer');
+  const points = await loadLatestArmyPoints(simulationId);
   for (const decision of offers) {
     const option = await loadMandateOptionState(decision.stateId, 'premier.peace', 'premier');
     const params = normalizePremierParams('premier.peace', option.params);
     if (!option.enabled || !params.answerOffers) continue;
     const war = wars.find((entry) => entry.warId === Number(decision.payload.warId));
     if (!war) continue;
-    const verdict = await decideOffer(simulationId, decision, war, params, { offers, settled });
+    const verdict = await decideOffer(simulationId, decision, war, params, { offers, settled, points });
     const record = await answerPendingDecision(simulationId, decision.stateId, decision.id, verdict.accept ? 'confirm' : 'reject', `Premijer: ${verdict.reason}.`);
     if (verdict.accept && isExecuted(record, decision.id)) settled.add(pairKey(war.warId, decision.stateId, Number(decision.payload.fromStateId)));
     const text = `Ponuda drzave ${decision.payload.fromStateName}: ${verdict.accept ? 'prihvacena' : 'odbijena'} (${verdict.reason})`;

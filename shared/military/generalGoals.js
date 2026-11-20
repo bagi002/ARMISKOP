@@ -61,8 +61,10 @@ function normalizeGoalParams(kind, raw = {}) {
       return { params: { allyStateId, sharePercent: clampNumber(source.sharePercent, 5, 100, 30) } };
     }
     case 'strategic_reserve':
-    case 'liberate':
       return { params: {} };
+    case 'liberate':
+      // optional officialStateIds: UN restore_territory mandat (REQ-SW-556); inace ownStates u planeru.
+      return { params: { officialStateIds: idList(source.officialStateIds) } };
     default:
       return { error: 'Nepoznata vrsta cilja.' };
   }

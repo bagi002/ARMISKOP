@@ -52,6 +52,13 @@
   color: #ebdcae;
 }
 
+.state-badge.ai-governed {
+  border-color: #5a9e78;
+  background: rgba(56, 130, 94, 0.22);
+  color: #b8e6c8;
+  letter-spacing: 0.06rem;
+}
+
 .states-table-wrap {
   overflow: auto;
   border-radius: 0.7rem;
@@ -170,4 +177,18 @@
 
 .member-delete-button {
   align-self: end;
+}
+
+.confederation-members-readonly {
+  margin: 0;
+  padding-left: 1.2rem;
+  display: grid;
+  gap: 0.25rem;
+}
+
+.admit-member-form {
+  display: grid;
+  grid-template-columns: minmax(180px, 1.2fr) minmax(100px, 0.5fr) auto;
+  gap: 0.7rem;
+  align-items: end;
 }

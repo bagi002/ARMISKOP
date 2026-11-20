@@ -10,6 +10,10 @@ import {
 import { readUnBudgetTransfers, readUnImfInstallments, readUnImfLoans } from './simulationUnTreasuryReadRepository.js';
 import { readUnTreasuryBudget } from './simulationUnTreasuryRepository.js';
 import { listUnMandateWarOptions } from './simulationUnWarMandateRepository.js';
+import {
+  findActivePeacekeepingAuthorization,
+  listActivePeacekeepingContingents
+} from './un/unPeacekeepingRepository.js';
 
 function mapMemberState(memberRow) {
   return {
@@ -53,7 +57,11 @@ async function getSimulationUnSnapshot(simulationId) {
     recentBudgetTransfers: await readUnBudgetTransfers(simulationId),
     mandateWarOptions: await listUnMandateWarOptions(simulationId),
     imfLoans: await readUnImfLoans(simulationId),
-    recentImfInstallments: await readUnImfInstallments(simulationId)
+    recentImfInstallments: await readUnImfInstallments(simulationId),
+    peacekeeping: {
+      authorization: await findActivePeacekeepingAuthorization(simulationId),
+      contingents: await listActivePeacekeepingContingents(simulationId)
+    }
   };
 }
 

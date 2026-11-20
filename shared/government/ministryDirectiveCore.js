@@ -123,13 +123,32 @@ function labelPlanEntries(entries, findGoal) {
   }));
 }
 
+// Limiti po gradu/fabrici/univerzitetu za ciljeve; u fazi viska se skidaju da kasa ne ostane zarobljena
+// (npr. infrastruktura: 8 gradova x 50k = 400k/potez dok kasa raste preko miliona).
+const SURPLUS_CAP_KEYS = Object.freeze(['maxPerCity', 'maxPerFactory', 'maxPerUniversity']);
+
+function liftSurplusCaps(directive) {
+  const saved = {};
+  SURPLUS_CAP_KEYS.forEach((key) => {
+    if (directive[key] === undefined) return;
+    saved[key] = directive[key];
+    directive[key] = 0;
+  });
+  return saved;
+}
+
 // Faza ulaganja viska: runner(plan) trosi plan.remaining, ograniceno na SURPLUS_TURN_SHARE kase u potezu.
 function runSurplusStage(plan, pot, directive, runner) {
   if (directive.investSurplus === false || plan.remaining <= 0) return;
   const limit = Math.min(plan.remaining, Math.max(0, Number(pot) || 0) * SURPLUS_TURN_SHARE);
   const kept = plan.remaining - limit;
   plan.remaining = limit;
-  runner(plan);
+  const savedCaps = liftSurplusCaps(directive);
+  try {
+    runner(plan);
+  } finally {
+    Object.assign(directive, savedCaps);
+  }
   plan.remaining += kept;
 }
 

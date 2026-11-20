@@ -45,8 +45,12 @@ function buildPeacePayload(terms, from, to, names) {
       ceasefireDurationMonths: ceasefireMonths(terms.ceasefireTurns), clauses: [], territorialPrinciple: null, occupationDecisions: [], expectedVersion: null
     };
   }
+  // reparationsPayer: receiver = primalac placa (pobjednik trazi); inace salje placa (REQ-SW-548).
+  const receiverPays = terms.reparationsPayer === 'receiver';
+  const debtor = receiverPays ? to : from;
+  const creditor = receiverPays ? from : to;
   const clauses = terms.reparationsPercent > 0 ? [{
-    type: 'income_tribute', debtorParticipantId: from.id, creditorParticipantId: to.id,
+    type: 'income_tribute', debtorParticipantId: debtor.id, creditorParticipantId: creditor.id,
     percent: Math.min(50, Math.max(1, Math.round(terms.reparationsPercent))), durationMonths: Math.min(240, Math.max(1, terms.reparationsTurns) * 3)
   }] : [];
   return {

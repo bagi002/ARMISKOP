@@ -1,3 +1,5 @@
+import { describeWarMandateMissionMode } from '../../../shared/un/warMandateMissionPolicy.js';
+
 function describeWarMandateDraft(mandate, mandateWarOptions) {
   const war = (mandateWarOptions ?? []).find((option) => Number(option.warId) === Number(mandate.warId));
 
@@ -6,11 +8,12 @@ function describeWarMandateDraft(mandate, mandateWarOptions) {
   }
 
   const sideName = mandate.side === 'A' ? war.sideAName : war.sideBName;
+  const mission = describeWarMandateMissionMode(mandate.missionMode || 'full_support');
   const replaced = war.activeMandate
     ? ` Dosadasnji mandat (rezolucija #${war.activeMandate.resolutionNumber}) prestaje da vazi.`
     : '';
 
-  return `Mandat UN vojskama: rat "${war.warName}", strana ${mandate.side} (${sideName}), dok je rat aktivan.${replaced}`;
+  return `Mandat UN vojskama: rat "${war.warName}", strana ${mandate.side} (${sideName}), misija "${mission}", dok je rat aktivan.${replaced}`;
 }
 
 function describeWarMandate(warMandate) {
@@ -19,7 +22,8 @@ function describeWarMandate(warMandate) {
   }
 
   const warState = warMandate.warStatus === 'active' ? '' : ' (rat je zavrsen)';
-  return `Mandat UN vojskama: rat "${warMandate.warName}", strana ${warMandate.side} (${warMandate.sideName})${warState}`;
+  const mission = describeWarMandateMissionMode(warMandate.missionMode || 'full_support');
+  return `Mandat UN vojskama: rat "${warMandate.warName}", strana ${warMandate.side} (${warMandate.sideName}), misija "${mission}"${warState}`;
 }
 
 export { describeWarMandate, describeWarMandateDraft };

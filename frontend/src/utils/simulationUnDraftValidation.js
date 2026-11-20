@@ -93,12 +93,21 @@ function validateProvisions(draft) {
     if (!draft.warMandate.side) return 'Izaberi stranu rata koju UN vojske podrzavaju.';
   }
 
+  if (draft.peacekeepingMission?.enabled) {
+    const turns = Number(draft.peacekeepingMission.durationTurns);
+    if (!Number.isInteger(turns) || turns < 1 || turns > 60) {
+      return 'Trajanje mirovne misije mora biti cio broj od 1 do 60 poteza.';
+    }
+  }
+
   const ruleError = validateRuleClauses(draft);
   if (ruleError) return ruleError;
 
   const ruleCount = unClauseGroups.reduce((sum, clauseGroup) => sum + draft.clauses[clauseGroup.kind].enabled.length, 0);
-  if (ruleCount + draft.measures.length + (draft.warMandate.enabled ? 1 : 0) + (draft.imfLoanIds?.length ?? 0) === 0) {
-    return 'Rezolucija mora sadrzati bar jednu odredbu: trajno pravilo, meru, mandat UN vojske ili MMF kredit.';
+  const provisionCount = ruleCount + draft.measures.length + (draft.warMandate.enabled ? 1 : 0)
+    + (draft.peacekeepingMission?.enabled ? 1 : 0) + (draft.imfLoanIds?.length ?? 0);
+  if (provisionCount === 0) {
+    return 'Rezolucija mora sadrzati bar jednu odredbu: pravilo, meru, mandat, mirovnu misiju ili MMF kredit.';
   }
 
   return '';

@@ -24,7 +24,7 @@ test('podrazumijevani ministar obrazovanja gradi prvi univerzitet', () => {
 test('premijer ponovo primjenjuje isti stil kada stil dobije novi cilj', () => {
   const stale = { ...directiveOf('industry'), goals: directiveOf('industry').goals.map((goal) => ({ ...goal, enabled: goal.key === 'keep_level' })) };
   const posts = [{ post: 'industry', options: [{ key: 'industry.invest', label: 'Ulaganje', enabled: true, params: stale, directiveMinistry: 'industry' }] }];
-  const { actions } = planMinisterTuning({ posts, profile: 'balanced' }, { enableOptions: true, tuneByProfile: true });
+  const { actions } = planMinisterTuning({ posts, profile: 'balanced' }, { tuneByProfile: true });
   assert.equal(actions.length, 1);
   assert.ok(actions[0].params.goals.find((goal) => goal.key === 'new_factory').enabled);
 });
@@ -39,7 +39,7 @@ test('nova fabrika se gradi kada dizanje nivoa prelazi ogranicenje po fabrici', 
 test('premijer podize ogranicenja ulaganja ispod podrazumijevanih i novi udio stila', () => {
   const stale = { ...directiveOf('industry'), maxPerFactory: 50000, budgetSharePercent: 60 };
   const posts = [{ post: 'industry', options: [{ key: 'industry.invest', label: 'Ulaganje', enabled: true, params: stale, directiveMinistry: 'industry' }] }];
-  const { actions } = planMinisterTuning({ posts, profile: 'balanced' }, { enableOptions: true, tuneByProfile: true });
+  const { actions } = planMinisterTuning({ posts, profile: 'balanced' }, { tuneByProfile: true });
   assert.equal(actions[0].params.maxPerFactory, 150000);
   assert.equal(actions[0].params.budgetSharePercent, 80);
 });

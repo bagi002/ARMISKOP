@@ -1,11 +1,13 @@
 import { FACTORY_BASE_WORKERS, resolveFactoryBuildCost } from '../economy/factoryPolicy.js';
+import { DEFAULT_LABOR_TIGHT_PERCENT, describeLabor, isLaborTight } from './laborMarketPolicy.js';
 import { SURPLUS_GOAL } from './ministryDirectiveCore.js';
 import { MAX_STEPS, citiesByUnemployment } from './industryPlannerGrowthGoals.js';
 import { allFactories, byPriority } from './industryPlannerLevelGoals.js';
 import { investmentCost, levelUpGain, levelUpJobs, xpToSafeLevelUp } from './industryPlannerMath.js';
 
-// Ulaganje viska ministra industrije (REQ-SW-506): posle ciljeva mandata ostatak kase ide u nivoe fabrika
-// po najboljem povratu (bez praga povrata), pa u nove fabrike u gradovima sa nezaposlenima.
+// Ulaganje viska ministra industrije (REQ-SW-506, REQ-SW-532): posle ciljeva mandata ostatak kase ide u nivoe
+// fabrika po najboljem povratu (bez praga povrata), pa u nove fabrike u gradovima sa nezaposlenima.
+// Dok je trziste zategnuto visak se ne trosi na sirenje kapaciteta.
 function investInFactories(plan) {
   for (let step = 0; step < MAX_STEPS; step += 1) {
     const best = allFactories(plan)
@@ -35,6 +37,10 @@ function buildNewFactories(plan) {
 }
 
 function runIndustrySurplus(plan) {
+  if (plan.labor && isLaborTight(plan.labor, DEFAULT_LABOR_TIGHT_PERCENT)) {
+    plan.skip(SURPLUS_GOAL, `Trziste rada zategnuto (${describeLabor(plan.labor)}): visak ne siri fabrike.`);
+    return;
+  }
   investInFactories(plan);
   if (plan.remaining > 0) buildNewFactories(plan);
 }

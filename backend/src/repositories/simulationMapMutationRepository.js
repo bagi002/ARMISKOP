@@ -108,10 +108,18 @@ async function finalizeMapWarChanges(simulationId) {
   if (!map) return 0;
 
   const pairs = await loadActiveOpposingPairs(simulationId);
+  const confederationIds = new Set(
+    (await all(
+      'SELECT id FROM simulation_states WHERE simulation_id = ? AND is_confederation = 1;',
+      [simulationId]
+    )).map((row) => Number(row.id))
+  );
   let changed = 0;
   map.holders.forEach((holder, local) => {
     const official = map.officials[local];
     if (holder === official || pairs.has(`${holder}:${official}`)) return;
+    // Federalni plijen ostaje nepriznat dok se ne raspodijeli u miru (REQ-SW-527).
+    if (confederationIds.has(Number(holder))) return;
     map.officials[local] = holder;
     changed += 1;
   });

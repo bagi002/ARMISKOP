@@ -1,3 +1,5 @@
+import { ensureIndependenceSchema } from './independenceSchema.js';
+
 async function ensureConfederationMembershipSchema(run) {
   await run(`
     CREATE TABLE IF NOT EXISTS simulation_confederation_members (
@@ -19,6 +21,8 @@ async function ensureConfederationMembershipSchema(run) {
     CREATE INDEX IF NOT EXISTS idx_confederation_members_simulation
     ON simulation_confederation_members(simulation_id, confederation_state_id);
   `);
+
+  await ensureIndependenceSchema(run);
 }
 
 export { ensureConfederationMembershipSchema };

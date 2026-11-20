@@ -7,12 +7,16 @@ import { ensureDiplomacySeeded } from './diplomacySeedRepository.js';
 import { adjustRelation, applyDiplomacyEvent, decayRelations } from './relationRepository.js';
 import { endTreaty, listActiveTreaties } from './treatyRepository.js';
 import { listPendingOffers, resolveOffer } from './treatyOfferRepository.js';
+import { applySecessionPassageExpiry } from '../confederation/secessionPassageExpiryRepository.js';
 
 // Diplomatski korak poteza (REQ-SW-369): rokovi sporazuma i ponuda, blijedjenje, bonusi sporazuma i okupacija.
 async function expireTreaties(simulationId, turn) {
   for (const treaty of await listActiveTreaties(simulationId)) {
     if (treaty.endTurn === null || treaty.endTurn > turn) continue;
     const noticed = treaty.noticeTurn !== null;
+    if (treaty.kind === 'passage' && treaty.terms?.secessionWithdrawal) {
+      await applySecessionPassageExpiry(simulationId, treaty);
+    }
     await endTreaty(treaty.id, noticed ? 'cancelled' : 'expired', turn, noticed ? 'notice' : 'term');
     await applyDiplomacyEvent(simulationId, {
       turn, stateAId: treaty.stateAId, stateBId: treaty.stateBId, kind: 'treaty_expired',

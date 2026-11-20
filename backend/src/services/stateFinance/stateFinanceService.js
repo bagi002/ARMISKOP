@@ -14,6 +14,20 @@ import { buildStateIncomeForecast, toAmounts } from './stateIncomeForecast.js';
 import { buildStateIncomeTurns } from './stateIncomeTurns.js';
 import { buildStateObligationForecast, buildStateUnStatus } from './stateObligationForecast.js';
 import { buildStateYearLedgers } from './stateYearLedgers.js';
+import { listConfederationMemberRows } from '../../repositories/confederation/confederationMemberAdminRepository.js';
+import { resolvePercentageContribution } from '../territoryIncomePolicy.js';
+
+function presentConfederationMembers(members, turnIncomes) {
+  return members.map((member) => {
+    const estimatedGrossIncome = Number(turnIncomes.incomes.get(member.stateId)?.grossIncome ?? 0);
+    const estimatedContribution = resolvePercentageContribution(estimatedGrossIncome, member.contributionPercent);
+    return {
+      ...member,
+      estimatedGrossIncome,
+      estimatedContribution
+    };
+  });
+}
 
 // Kartica "Ekonomija" na stranici drzave (REQ-SW-263..265, REQ-SW-269, REQ-SW-273): prihodi i rashodi po potezima
 // i po godinama (tekuci potez sa procenom obracuna), prilivi i odlivi sledeceg obracuna, krediti, UN i odrzavanje.
@@ -31,6 +45,9 @@ async function getStateFinanceRecord(simulationIdValue, stateIdValue) {
   // Rate ugovora o nabavci dospevaju na pocetku sledeceg poteza i knjize se u njega, ne u potez u toku.
   const expenseForecastAmounts = toAmounts(obligations.items, [STATE_EXPENSE.WEAPON_PROCUREMENT]);
   const incomeForecastAmounts = toAmounts(incomeForecast.items);
+  const confederationMembers = state.isConfederation
+    ? presentConfederationMembers(await listConfederationMemberRows(simulation.id, state.id), turnIncomes)
+    : [];
 
   return {
     simulation: { id: simulation.id, turnNumber: simulation.turnNumber, currentYear: simulation.currentYear, currentMonth: simulation.currentMonth },
@@ -47,7 +64,12 @@ async function getStateFinanceRecord(simulationIdValue, stateIdValue) {
     obligations,
     incomeForecast,
     budgets: await presentStateBudgets(state.id, { obligationItems: obligations.items, expectedIncome: incomeForecast.total }),
-    armyUpkeep: await buildStateArmyUpkeepBreakdown(simulation.id, state.id)
+    armyUpkeep: await buildStateArmyUpkeepBreakdown(simulation.id, state.id),
+    confederationMembers,
+    confederationContributionsTotal: confederationMembers.reduce(
+      (sum, member) => sum + Number(member.estimatedContribution ?? 0),
+      0
+    )
   };
 }
 

@@ -1,0 +1,84 @@
+// Politika proglasenja nezavisnosti i odgovora konfederacije (REQ-SW-523..526, REQ-SW-530).
+const INDEPENDENCE_STATUS = Object.freeze({
+  AWAITING: 'awaiting_response',
+  WAR: 'war',
+  PEACEFUL: 'peaceful',
+  RESOLVED: 'resolved'
+});
+
+const PASSAGE_TURNS = Object.freeze({ min: 4, max: 12 });
+const SPLIT_PERCENT = Object.freeze({ min: 10, max: 50 });
+const EXPIRY_SPLIT_PERCENT = 50;
+const WAR_RELATION_THRESHOLD = 0;
+
+function requirePassageTurns(value) {
+  const number = Number(value);
+  if (!Number.isInteger(number) || number < PASSAGE_TURNS.min || number > PASSAGE_TURNS.max) {
+    return {
+      error: `Broj poteza prolaza mora biti cio broj od ${PASSAGE_TURNS.min} do ${PASSAGE_TURNS.max} (obavezan unos).`
+    };
+  }
+  return { value: number };
+}
+
+function requireSplitPercent(value) {
+  const number = Number(value);
+  if (!Number.isInteger(number) || number < SPLIT_PERCENT.min || number > SPLIT_PERCENT.max) {
+    return {
+      error: `Procenat raspada jedinica mora biti cio broj od ${SPLIT_PERCENT.min} do ${SPLIT_PERCENT.max} (obavezan unos).`
+    };
+  }
+  return { value: number };
+}
+
+// AI: los odnos -> rat; mirno samo ako su u mandatu uneseni N i %.
+function decideIndependenceResponse({ relation }, params = {}) {
+  const warBelow = params.warRelationThreshold ?? WAR_RELATION_THRESHOLD;
+  if (relation < warBelow) {
+    return {
+      response: 'war',
+      reason: `odnos ${Math.round(relation)} < ${warBelow}, rat`
+    };
+  }
+  const turns = requirePassageTurns(params.independencePassageTurns ?? params.passageTurns);
+  const percent = requireSplitPercent(params.independenceSplitPercent ?? params.splitPercent);
+  if (turns.error || percent.error) {
+    return {
+      response: 'war',
+      reason: `odnos ${Math.round(relation)} dozvoljava mir, ali nisu uneseni uslovi prolaza/raspada u mandatu`
+    };
+  }
+  return {
+    response: 'peaceful',
+    passageTurns: turns.value,
+    splitPercent: percent.value,
+    reason: `odnos ${Math.round(relation)} >= ${warBelow}, mirno rjesenje`
+  };
+}
+
+function splitPersonnel(personnel, percent) {
+  const total = Math.max(0, Math.floor(Number(personnel) || 0));
+  const ratio = Math.min(100, Math.max(0, Number(percent) || 0));
+  const leaving = Math.floor((total * ratio) / 100);
+  return { kept: total - leaving, leaving };
+}
+
+function splitQuantity(quantity, percent) {
+  const total = Math.max(0, Math.floor(Number(quantity) || 0));
+  const ratio = Math.min(100, Math.max(0, Number(percent) || 0));
+  const leaving = Math.floor((total * ratio) / 100);
+  return { kept: total - leaving, leaving };
+}
+
+export {
+  EXPIRY_SPLIT_PERCENT,
+  INDEPENDENCE_STATUS,
+  PASSAGE_TURNS,
+  SPLIT_PERCENT,
+  WAR_RELATION_THRESHOLD,
+  decideIndependenceResponse,
+  requirePassageTurns,
+  requireSplitPercent,
+  splitPersonnel,
+  splitQuantity
+};

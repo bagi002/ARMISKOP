@@ -150,8 +150,27 @@ function runWiderGrowth(plan, directive, goalKey, label) {
     .forEach((city) => plan.build(city, resolveUniversityBuildCost(0), goalKey, `${label}: grad bez univerziteta (${city.population} stanovnika)`));
 }
 
+// Djelimicni XP ka sledecem nivou: pun nivo cesto ne stane u ostatak 25% kase (REQ-SW-549).
+function runPartialSurplusXp(plan) {
+  for (let step = 0; step < MAX_GRADUATE_STEPS && plan.remaining >= UNIVERSITY_XP_POINT_COST; step += 1) {
+    const best = plan.universities
+      .filter((uni) => uni.level < SURPLUS_UNIVERSITY_LEVEL)
+      .map((uni) => {
+        const need = xpToLevelUp(uni);
+        const xp = Math.min(need, Math.floor(plan.remaining / UNIVERSITY_XP_POINT_COST), MAX_UNIVERSITY_XP_PER_ACTION);
+        return { uni, xp };
+      })
+      .filter((entry) => entry.xp > 0)
+      .sort((left, right) => left.uni.level - right.uni.level
+        || left.uni.id - right.uni.id)[0];
+    if (!best) break;
+    if (!plan.invest(best.uni, best.xp, SURPLUS_GOAL, `Visak kase: djelimicni XP ka nivou ${best.uni.level + 1}`)) break;
+  }
+}
+
 function runSurplus(plan, directive) {
   runWiderGrowth(plan, directive, SURPLUS_GOAL, 'Visak kase');
+  if (plan.remaining >= UNIVERSITY_XP_POINT_COST) runPartialSurplusXp(plan);
 }
 
 // Manjak radnika (REQ-SW-522): bez nezaposlenih rast trazi inzenjere (racionalizacija, produktivnost), ne nove fabrike.

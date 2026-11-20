@@ -36,6 +36,7 @@ const RESOLUTION_TYPE_LABELS = Object.freeze({
   repeal: 'Ukidanje',
   rules: 'Trajna pravila',
   war_mandate: 'Mandat UN vojske',
+  peacekeeping: 'Mirovna misija',
   ...Object.fromEntries(unMeasureTypeOptions.map((option) => [option.value, option.label]))
 });
 

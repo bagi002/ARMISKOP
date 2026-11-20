@@ -208,7 +208,7 @@ loop Svaka aktivna bitka tacno jednom
   CasualtyAllocator -> CombatBalancePolicy: Granica gubitaka = max(35% angazovanog HELTH-a, najslabiji primerak)
   CasualtyAllocator -> CombatBalancePolicy: Cena unistenja = HELTH; GROUND fond na helikopter = 2 x HELTH
   loop Dok fond i preostala granica gubitaka mogu platiti HELTH dozvoljenog primerka
-    CasualtyAllocator -> CasualtyAllocator: Izaberi slabije ostvaren domen, zatim stack sa najmanjim (izgubljeni HELTH + HELTH/2) / W, W = qty x HELTH x Qmax/Q; jedan izuzetak ako pocetni limit blokira sve ciljeve
+    CasualtyAllocator -> CasualtyAllocator: Izaberi slabije ostvaren domen, zatim stack sa najmanjim (izgubljeni HELTH + HELTH/2) / W, W = qty x HELTH (battle-v6); jedan izuzetak ako pocetni limit blokira sve ciljeve
   end
   CasualtyAllocator --> CombatResolver: Red unistenih primeraka + potroseni i istekli poeni + granica gubitaka
   CombatResolver -> CombatBalancePolicy: Novi carry = min(istekli poeni, HELTH najtezeg preostalog cilja)
@@ -1089,8 +1089,21 @@ else Ponistavanje dotadasnjih teritorijalnih promena
   PeaceTerritoryRepository -> DB: Saberi zavrsene bitke (uz allied_returns) + ranije audit prenose + vracene zone; neto promena po drzavi
   PeaceTerritoryRepository -> DB: Proveri sve neto dobitnike + deterministicki UPDATE + INSERT restoration audit prenosa
 else Ostale odredbe
-  PeaceClauseRepository -> DB: Opsti tekst / plan reparacija / istupanje clanice
+  PeaceClauseRepository -> DB: Opsti tekst / plan reparacija / istupanje clanice / raspodjela federalne teritorije (REQ-SW-529)
 end
+
+' REQ-SW-523..528: Proglasenje nezavisnosti i federalni plijen
+participant "IndependenceService523" as Indep523
+participant "SecessionUnitSplit526" as Split526
+participant "ConfederationRepublic528" as Republic528
+User -> StateManageTab: Proglasi nezavisnost / Formiraj republiku
+StateManageTab -> Indep523: declareIndependence | createConfederationRepublic
+Indep523 -> DB: DELETE clanstvo + INSERT kriza + pending independence_response
+Pending378 -> Indep523: war | peaceful (passage N + split %)
+Indep523 -> Split526: applySecessionUnitSplits na teritoriji republike
+Indep523 -> Diplomacy361: insertTreaty(passage, N poteza)
+Movement349 -> MovementRelations348: createCaptureResolver -> holder = konfederacija (REQ-SW-527)
+finalizeMapWarChanges -> DB: ne priznaje official=konfederacija dok se ne raspodijeli
 PeaceAgreementRepository -> DB: COMMIT agreement/parties/clauses/battle/territory/reparation/membership/war
 DB --> WarService: Azuriran rat
 WarService -> WarDetailReadRepository: Osvezen detalj rata posle sporazuma
@@ -2324,6 +2337,7 @@ end
 Orders347 --> MapUnitsUi351 : jedinice mape (putanja, brzina)
 Turn349 -> Turn349 : runde bitaka
 Turn349 -> Movement349 : applyMovementTurn
+Movement349 -> Movement349 : assignIllegalStayReturns (REQ-SW-568: sa zabranjene teritorije ka svojoj/prolazu)
 loop 12 koraka
   Movement349 -> Movement349 : napredak brzina/12, nova putanja ako je put zatvoren, dolazak
   Movement349 -> Movement349 : zona kontrole (prsten 1 celije, bez gradova i neprijateljskih jedinica)
@@ -2396,7 +2410,11 @@ alt premijer mijenja (paket B)
 end
 MandateUi380 -> Pending378 : POST pending-decisions/:id/confirm | reject
 Pending378 -> Pending378 : izvrsilac vrste (SAVEPOINT); greska -> failed sa razlogom
-Turn349 -> Pending378 : expirePendingDecisions (na pocetku obracuna; neodgovorene -> expired)
+Turn349 -> Pending378 : expirePendingDecisions (expires_turn < novi potez; REQ-SW-534)
+participant "PendingDecisionQueueModal" as PendingQueue534
+Turn349 -> PendingQueue534 : posle poteza GET pending-decisions/open
+PendingQueue534 -> Pending378 : confirm|reject|war|peaceful | defer (expires = turn+1)
+PendingQueue534 -> PendingQueue534 : jedna odluka po modalu dok red nije prazan
 MinTurn312 -> MinTurn312 : ukljucena opcija radi i bez ministra (v.d.), izvjestaj bez nosioca
 ' REQ-SW-381..388: Budzeti vojski i plate (paket G)
 participant "armyBudgetLedgerRepository\n+ armyBudgetPotRepository" as ArmyBudget381
@@ -2417,7 +2435,7 @@ Turn307 -> Ledger307 : rata ugovora iz budzeta vojske ugovora (bez rezerve; inac
 Action307 -> PotRepo307 : baza / ugovor bez vojske -> nerasporedjeni dio
 ArmyBudgetUi388 -> ArmyBudget381 : GET army-budgets (kasa Vojska, nerasporedjeno, vojske: procenat, stanje, obaveze, pokrivenost, prosli potez)
 ArmyBudgetUi388 -> ArmyBudget381 : POST army-budgets/shares {shares} (zbir <= 100)
-ArmyBudgetUi388 -> ArmyBudget381 : POST army-budgets/transfer {fromArmyId|null, toArmyId|null, amount}
+ArmyBudgetUi388 -> ArmyBudget381 : POST army-budgets/transfer {fromArmyId|null, toArmyId|null, amount} (bilo koji iznos do stanja, step 0.01)
 PotRepo307 -> PotRepo307 : prenos iz kase Vojska u drugu kasu najvise pozitivan nerasporedjeni dio
 ' REQ-SW-389..402: General - AI upravljanje vojskom (paket I)
 participant "generalTurnService" as GeneralTurn391
@@ -2465,7 +2483,7 @@ DefenseUi409 -> DefensePlan404 : POST mandates/defense/options/:key {enabled | p
 participant "premierTurnService" as PremierTurn410
 participant "premierPlanService\n(loadPremierWorld + planeri)" as PremierPlan417
 participant "pendingDecisionExecutors" as PremierExec419
-participant "GovernmentBudgetCard" as PremierUi417
+' GovernmentBudgetCard uklonjen sa Ekonomija→Budzeti (REQ-SW-417); API budget-cycle ostaje
 Turn349 -> PremierTurn410 : applyPremierTurns(simulationId, 'before') posle sjednice kompanija, prije applyDefenseTurns
 loop drzave sa ukljucenom opcijom premier.*
   loop appoint, strategy, budget, tuneMinisters
@@ -2490,7 +2508,6 @@ loop otvorene ponude mira drzava sa premier.peace + answerOffers
 end
 PremierTurn410 -> PremierTurn410 : insertMandateReport(post premier, po opciji)
 note right of PremierExec419 : GM (u multiplayeru vlasnik) potvrdjuje declare_war;\nrat sa vazecim prekidom vatre ne daje neprijatelje kretanju
-PremierUi417 -> PremierPlan417 : GET government/budget-cycle; POST strategy-profile; POST budget-override {active}
 ' REQ-SW-424..442: Ministar finansija, ministar unutrasnjih i ministar spoljnih poslova (paketi C i E)
 participant "cabinetTurnService\n+ cabinetRunner" as Cabinet424
 participant "finance handleri\n(financeBudgetHandlers, financeCreditHandlers)" as Finance424
@@ -2586,11 +2603,10 @@ end
 Movement349 -> Movement349 : resolveCityFalls: brane samo canFight jedinice
 NextTurnService -> NextTurnService : runPhase(...) za svaku fazu posle upisa (REQ-SW-455)
 
-' REQ-SW-457: Predsjednica vlade se zove Niki
-participant "governmentLeaderNameRepository" as LeaderName457
-GovAction308 -> GovRepo308 : imenovanje ili razrjesenje
-GovAction308 -> LeaderName457 : applyGovernmentLeaderName(simulationId)
-LeaderName457 -> LeaderName457 : po drzavi: premijer, inace najranije imenovani ministar -> first_name = 'Niki'
+' REQ-SW-557: uklonjeno forsiranje imena Niki
+participant "governmentLeaderNameRepository" as LeaderName557
+GovSchema -> LeaderName557 : clearForcedNikiNames pri startu sheme
+LeaderName557 -> LeaderName557 : first_name Niki -> ime iz ENGINEER_FIRST_NAMES
 
 ' REQ-SW-458: Podjela jedinice zadrzava poziciju i tablicu
 participant "simulationArmyStructureGroupConversionRepository" as Conversion458
@@ -2697,10 +2713,10 @@ participant "generalMoveFightPlanner" as MoveFight469
 participant "generalPeacePlanner" as Peace469
 participant "unitOrderRepository" as Orders469
 Turn469 -> MoveFight469 : planMoveFight(svijet, parametri)
-MoveFight469 -> MoveFight469 : rezerva u bazu; nema neprijatelja ni sektora
-MoveFight469 -> Peace469 : planPeaceDeployment(svijet, slobodni blokovi)
-Peace469 --> MoveFight469 : po jedna jedinica za svaku granicu, ostatak po tezini
-MoveFight469 --> Turn469 : move naredjenja + napomena "Mir: granice ..."
+MoveFight469 -> MoveFight469 : u miru bez rezerve u bazi; nema neprijatelja ni sektora
+MoveFight469 -> Peace469 : planPeaceDeployment(svijet, slobodne jedinice)
+Peace469 --> MoveFight469 : jedinice po gradovima (prazni pa granicni)
+MoveFight469 --> Turn469 : move naredjenja + napomena "Mir: raspored po gradovima ..."
 Turn469 -> Orders469 : issueGroupOrder(move, issuedBy general) osim istog naredjenja
 
 ' REQ-SW-470/471: Vidovi vojske (KoV, RV i PVO, RM)
@@ -2876,7 +2892,7 @@ end
 ' REQ-SW-486: troskovi vojske po potezu
 group REQ-SW-486 troskovi vojske po potezu
   Frontend -> Backend : GET /simulations/:id/armies/:armyId
-  Backend -> Backend : findSimulationArmyStructureById\n+ loadArmyObligation(simulationId, stateId, armyId)
+  Backend -> Backend : findSimulationArmyStructureById\n(repairArmyUnitNodesWithChildren REQ-SW-541)\n+ loadArmyObligation(simulationId, stateId, armyId)
   Backend --> Frontend : army.turnCosts { salary, upkeep, installments, total }
   Frontend -> Frontend : ArmyVitals "Troskovi / potez" + ArmyTurnCostsCard + ArmyBanner (bez budzeta)
   Frontend -> Frontend : ArmyNodeFormationStrip prikazuje ArmyUnitPersonnelEditor i bez formacije
@@ -2919,6 +2935,137 @@ end
 group REQ-SW-492 uocljive oznake jedinica
   Frontend -> Frontend : paintUnits -> buildUnitSymbol -> paintUnitSymbol(plate: true)
   Frontend -> Frontend : izabrana jedinica -> resolvePlateRect -> okvir oko podloge
+end
+
+' REQ-SW-351: Garnizon/Baza — klik na oznaku u gradu bira grad
+group REQ-SW-351 preferCity za Garnizon i Premjesti u bazu
+  Frontend -> Frontend : SimulationMapView pickOptions preferCity dok je pending garrison|rebase
+  Frontend -> Frontend : pickMapTarget(..., {preferCity}) — grad prije oznake jedinice
+  Frontend -> Frontend : useMapUnits resolvePendingTarget — unit/celija u gradu -> city
+end
+
+' REQ-SW-536: rezervni sastav pri padu grada
+group REQ-SW-536 evakuacija rezervnog sastava
+  Backend -> Backend : resolveCityFalls -> fallenCities
+  Backend -> Backend : applyCityFallFormationEscapes: -50% ljudstvo/naoruzanje
+  Backend -> Backend : formation_status = NULL (odmah aktivna)
+  Backend -> Backend : map_cell = najblizi neokupirani grad (ownStates)
+end
+
+' REQ-SW-567: vazduhoplovstvo pri padu grada / gubitku baze
+group REQ-SW-567 evakuacija avijacije i helikoptera
+  Backend -> Backend : fallenCities + fallen air-base cells
+  Backend -> Backend : applyCityFallAirEscapes: isBaseBound na celiji, -50%
+  Backend -> Backend : map_cell = najblizi grad ili vazduhoplovna baza (ownStates)
+  Backend -> Backend : syncAirBaseOwners (baza prelazi okupatoru)
+end
+
+' REQ-SW-527: federalni plijen na konfederaciju
+group REQ-SW-527 federalizeCaptureChanges
+  Backend -> Backend : ZoC / pad grada / dzepovi -> federalizeCaptureChanges
+  Backend -> Backend : clanica + rat konfederacije sa from -> holder = konfederacija
+end
+
+' REQ-SW-538: automatsko pridruzivanje u krugu bitke
+group REQ-SW-538 auto join battle radius
+  Backend -> Backend : resolveJoins / resolveNewBattles
+  Backend -> Backend : kopnene canJoinBattle u battleRadiusKm
+  Backend -> Backend : avijacija canJoinBattle u airBaseRadiusKm
+end
+
+' REQ-SW-539: raspustanje jedinice
+group REQ-SW-539 disband unit
+  Frontend -> Backend : POST .../groups/:groupId/disband
+  Backend -> Backend : stacks -> Rezerva (prelaz zone)
+  Backend -> Backend : demobilize personnel; DELETE group
+end
+
+' REQ-SW-540: avijacija — Rebaziraj ovdje
+group REQ-SW-540 air context rebase
+  Frontend -> Frontend : MapUnitContextMenu airborneOnly: bez Kreni ovdje
+  Frontend -> Frontend : vlastiti grad/baza -> Rebaziraj ovdje (rebase)
+  Frontend -> Frontend : preferCity dok je selekcija samo avijacija
+end
+
+' REQ-SW-542: osnivanje novog grada
+group REQ-SW-542 found city
+  Frontend -> Frontend : StateManageTab -> FoundCityCard / FoundCityModal\n(ime + klik na PeaceTerritoryMap)
+  Frontend -> Backend : POST /states/:stateId/cities { name, cell }
+  Backend -> Backend : createFoundedCity: kopno, holder=state,\nbez grada/baze, pop=0, infra=0, bez cene
+  Backend -> Frontend : 201 { cityId, name, cell, isCapital }
+end
+
+' REQ-SW-543: oznaka AI vlade na listi drzava
+group REQ-SW-543 ai governed badge
+  Frontend -> Backend : GET /simulations/:id
+  Backend -> Backend : loadFullyAiGovernedByStateId\n(isFullyAiGoverned: sve opcije premijera+ministara)
+  Backend -> Frontend : states[].aiGoverned
+  Frontend -> Frontend : SimulationStatesTable badge "AI"
+end
+
+' REQ-SW-544: raspodjela federalne teritorije van mira
+group REQ-SW-544 transfer territory
+  Frontend -> Frontend : StateManageTab -> AssignTerritoryCard/Modal\n(to_member | from_member + cetka)
+  Frontend -> Backend : POST /states/:stateId/transfer-territory
+  Backend -> Backend : transferConfederationTerritory\n(holder+official, sync cities)
+  Backend -> Frontend : { cellCount, km2, direction, simulation }
+end
+
+' REQ-SW-545: jacanje AI igre
+group REQ-SW-545 ai play
+  Backend -> Backend : buildStalemateTerms: weHold>theyHold -> keep_occupied
+  Backend -> Backend : coalitionRatio: nasi saveznici u snazi
+  Backend -> Backend : militaristic: industry profiteer, infra balanced
+  Backend -> Backend : assignSectors: sort by deficit first
+end
+
+' REQ-SW-547: AI mir / avijacija / ratni budzet
+group REQ-SW-547 ai play 2
+  Backend -> Backend : decideCeasefireOffer: weHold>theyHold -> reject
+  Backend -> Backend : evaluatePeaceTerms: ceasefire + prednost -> reject
+  Backend -> Backend : planWarAirRebase: surplus -> under-covered
+  Backend -> Backend : militaryDesire: atWar +35%
+end
+
+' REQ-SW-548: dubinska AI igra
+group REQ-SW-548 ai play 3
+  Backend -> Backend : reparationsPayer=receiver (pobjednik trazi)
+  Backend -> Backend : exhausted+iza -> keep_occupied ustupak
+  Backend -> Backend : hasMeaningfulLead; military invests; defend growth
+  Backend -> Backend : activeWars -30; odbrana>napad; beznadezne bitke
+end
+
+' REQ-SW-549: neutroseni budzet
+group REQ-SW-549 unspent budget
+  Backend -> Backend : splitByNeed: leftover -> invests / civil fallback
+  Backend -> Backend : militaryDesire: invests samo dok nije funded
+  Backend -> Backend : education surplus: djelimicni XP
+  Backend -> Backend : idle industry -> edu+infra (+vojska u ratu)
+end
+
+' REQ-SW-550: liberate prije napada
+group REQ-SW-550 liberate first
+  Backend -> Backend : planArmyGoals: liberate before attack_state
+  Backend -> Backend : assignSectors: liberate sectors first
+end
+
+' REQ-SW-551: UN vote hover
+group REQ-SW-551 un vote tooltip
+  Frontend -> Frontend : formatVoteTooltip(votes) on archive + tally title
+end
+
+' REQ-SW-552: UN AI general po mandatu
+group REQ-SW-552 un army AI
+  Backend -> Backend : prepareUnArmyGenerals (enable + goals)
+  Backend -> Backend : planUnMandateGoals from warMandate
+  Backend -> Backend : loadGeneralWorld: UN enemies = mandate foes
+  Backend -> Backend : applyGeneralTurns runs UN armies
+end
+
+' REQ-SW-537: prekidac detalja mape
+group REQ-SW-537 Sakrij/Prikazi detalje
+  Frontend -> Frontend : SimulationMapView areDetailsVisible -> showDecor
+  Frontend -> Frontend : canvasMapRenderer: bez paintDecorLayers / riverLabels kad showDecor=false
 end
 
 ' REQ-SW-493: izdvojene jedinice i prelaz na raspored
@@ -2987,7 +3134,7 @@ group REQ-SW-501 rezervni sastav se premjesta
   Backend -> Backend : naredjenje { reserveMove, friendlyOnly }
   Backend -> Backend : runMovementTurn -> buildUnits (speedFactor 0.5) -> applyFormationSpeeds
   Frontend -> Backend : GET map units
-  Backend -> Backend : buildVisibleMapUnits -> isHiddenReserveTransit skriva jedinicu na putu (osim faze leaving)
+  Backend -> Backend : buildVisibleMapUnits -> resolveReserveDisplayCell (prikaz u originCell dok je na putu)
 end
 
 
@@ -3116,6 +3263,7 @@ end
 
 ' REQ-SW-520: zastita od dvostrukog obracuna poteza
 group REQ-SW-520 jedan obracun po potezu
+  SimHome261 -> SimHome261 : ignore detail>1; modul+ref lock po simulationId
   SimHome261 -> Backend : GET /next-turn/battle-preview -> { turnNumber, battles }
   SimHome261 -> Backend : POST /next-turn { battleRounds?, expectedTurnNumber: turnNumber }
   alt obracun iste simulacije vec traje
@@ -3123,10 +3271,16 @@ group REQ-SW-520 jedan obracun po potezu
   else trenutni potez != expectedTurnNumber
     Backend --> SimHome261 : 409 turn_already_processed
   else
-    Backend -> Backend : runNextTurn: upis poteza + AI faze, pa oslobodi zakljucavanje
-    Backend --> SimHome261 : 200 simulacija
+    Backend -> Backend : runNextTurn; UPDATE timeline WHERE turn_number = from (CAS)
+    alt CAS changes != 1
+      Backend --> SimHome261 : 409 turn_already_processed
+    else
+      Backend -> Backend : AI faze, pa oslobodi zakljucavanje
+      Backend --> SimHome261 : 200 simulacija
+    end
   end
   SimHome261 -> SimHome261 : na 409 osvezi simulaciju, bez ponavljanja zahteva
+  note right of Backend : multiplayer svi-spremni takodje salje expectedTurnNumber
 end
 
 ' REQ-SW-521: spremnost vojske prema susjedima
@@ -3140,9 +3294,17 @@ group REQ-SW-521 general.reserveMoves
   end
 end
 
-' REQ-SW-522: univerziteti prema trzistu rada
-group REQ-SW-522 ministar obrazovanja i trziste rada
+' REQ-SW-522 / REQ-SW-553: univerziteti prema trzistu rada
+group REQ-SW-522/553 ministar obrazovanja i trziste rada
   Backend -> Backend : education.focus: loadStateLaborMarket -> resolveRationalizationFactor
+  alt nezaposlenost 0% (REQ-SW-553)
+    Backend -> Backend : factor = 2 (najjaci signal) -> racionalizacija na max tezinu
+    Backend -> Backend : premijer: obrazovanje Razvoj, industrija Cuvar; Manjak radnika trosi kasu
+  else nezaposlenost izmedju 0 i praga
+    Backend -> Backend : factor linearno 0..2; tezine po koristi
+  else
+    Backend -> Backend : factor = 0 (racionalizacija na min)
+  end
   Backend -> Backend : resolveNeededSkillWeights(..., { rationalizationFactor }) -> tezine univerziteta
   Backend -> Backend : planEducationMinister: summarizeLaborMarket(cities)
   alt nezaposlenost <= prag cilja Manjak radnika
@@ -3154,3 +3316,130 @@ group REQ-SW-522 ministar obrazovanja i trziste rada
 end
 
 @enduml
+
+' REQ-SW-556: tip misije mandata
+group REQ-SW-556 tip misije mandata UN
+  Backend -> Backend : warMandate { warId, side, missionMode }
+  alt full_support
+    Backend -> Backend : planUnMandateGoals → attack_state + defend_state
+  else restore_territory
+    Backend -> Backend : liberate(officialStateIds=saveznici) + defend_state
+  else defend_only
+    Backend -> Backend : defend_border + defend_state (bez napada)
+  end
+end
+
+' REQ-SW-554 / REQ-SW-555: mirovna misija
+group REQ-SW-554/555 mirovna misija i UN kretanje
+  User -> Backend : predlog rezolucije sa peacekeepingMission(durationTurns)
+  Backend -> Backend : usvajanje: ovlascenje aktivno
+  Backend -> Backend : ensureUnArmyExists (REQ-SW-558)
+  User -> Backend : POST /un/peacekeeping/contribute (bataljon)
+  Backend -> Backend : ensureUnArmyExists pa transferSimulationArmyGroupToArmy → UN
+  Backend -> Backend : potez: returnExpired; ukidanje rezolucije → povratak
+  Backend -> Backend : createCellAccess: freeMapStates (UN) → bilo koja drzana celija
+  Backend -> Backend : borba i dalje samo uz warMandate (REQ-SW-127/552)
+end
+
+' REQ-SW-558: auto UN vojska
+group REQ-SW-558 automatsko formiranje UN vojske
+  Backend -> Backend : usvajanje warMandate ili peacekeepingMission
+  Backend -> Backend : ensureUnArmyExists → createUnArmy("UN Force") ako nema
+  Backend -> Backend : prepareUnArmyGenerals: isto dok je mandat/misija aktivna
+end
+
+' REQ-SW-559: bolje AI odbrane i generala
+group REQ-SW-559 AI odbrana i generali
+  note over Backend : Full AI bootstrap uklonjen iz applyDefenseTurns (vojska != AI)
+  Backend -> Backend : planArmyGoals: per-enemy ratio + raspodjela frontova
+  Backend -> Backend : planCreateArmy: defend_state ne pokriva front
+  Backend -> Backend : planArmyBalance: donor mir > rat > napad
+  Backend -> Backend : planMoveFight: bez nadmoci → drzi liniju
+end
+
+' REQ-SW-566: bez auto-paljenja AI premijer/ministri
+group REQ-SW-566 no auto AI light
+  Backend -> Backend : planMinisterTuning: samo vec ukljucene opcije (ne enable)
+  Backend -> Backend : enableGenerals default false
+  Backend -> Backend : ensureDefenseAiBootstrap no-op
+end
+
+' REQ-SW-560: front + UN trezor
+group REQ-SW-560 front i UN formiranje
+  Backend -> Backend : isOrderFree: legacy/general free; player locked
+  Backend -> Backend : frontSectors center = max threat; pickFrontPost
+  Backend -> Backend : peace: border weight x3; no hinterland sticky
+  Backend -> Backend : loadArmyBudgetSummary UN → treasury spendable
+end
+
+' REQ-SW-561: mobilizacija u oslabljene jedinice
+group REQ-SW-561 remobilizacija
+  Backend -> Backend : planRecruit: do formacije ako Rezerva/ugovor/kupovina
+  Backend -> Backend : executeRecruit staff → refillGroupFromReserve
+end
+
+' REQ-SW-562: ubrzanje poteza
+group REQ-SW-562 turn perf
+  Backend -> Backend : applyGeneralTurns withPhaseCache
+  Backend -> Backend : invalidatePhaseCache posle mutacije
+  Backend -> Backend : SQLite WAL; ARMISKOP_TURN_TIMING
+end
+
+' REQ-SW-563: mir vs prednost
+group REQ-SW-563 peace lead
+  Backend -> Backend : assessWar: kasa != poraz
+  Backend -> Backend : decideCeasefire: lead prije lost
+  Backend -> Backend : shouldOfferDefeatPeace: ne dok osvaja
+end
+
+' REQ-SW-564: scenarij Ostrvo ALFA
+group REQ-SW-564 Ostrvo ALFA seed
+  User -> Backend : node backend/scripts/seedOstrvoAlfa.js
+  Backend -> SimulationService : createSimulationRecord(Ostrvo ALFA, 1965, 4 drzave, seed y1qtho)
+  Backend -> Backend : createSimulationArmyRecord po drzavi
+  Backend -> Backend : bootstrapStateMilitaryAi (Severno, Konkordija, Marutanija)
+  note right : Lakonija ostaje igrac (bez AI mandata)
+end
+
+' REQ-SW-565: AI UN predlozi / glas / sporazumi
+group REQ-SW-565 AI UN i sporazumi
+  Backend -> Backend : pickUnProposal (mandat strana+missionMode, sankcije, embargo, PK, ukidanje)
+  Backend -> Backend : decideResolutionVote (PK, IMF, uzdrzan pri niskom interesu)
+  Backend -> Backend : decideMembershipVote (neprijatelj / saveznik)
+  Backend -> Backend : pickTreatyProposal (granica + zajednicki neprijatelji)
+  Backend -> Backend : mir: force lead odbija CF; pat keep_occupied uz nadmoc
+end
+
+' REQ-SW-530: Mirnodopski raspored po gradovima
+participant "generalPeacePlanner" as Peace530
+Peace530 -> Peace530 : buildCityPosts; sticky; aktivni + formation
+Peace530 -> Peace530 : formation -> garrison u grad (REQ-SW-501)
+
+' REQ-SW-535: Avijacija mir/rat
+participant "generalAirPlanner" as Air535
+Air535 -> Air535 : mir: rebase po gradovima/bazama
+Air535 -> Air535 : rat: rebase ka sektoru bez pokrica
+
+' REQ-SW-531: Vidovi poslije regrutacije + teritorijalne formacije
+participant "executeRecruit" as Rec531
+participant "executeReorganize / applyBranchActions" as Reorg531
+participant "generalPeacePlanner" as Peace531rt
+Rec531 -> Rec531 : nova jedinica pod KoV ili RV i PVO
+Reorg531 -> Reorg531 : branch_assign orfan sa vrha
+Peace531rt -> Peace531rt : holding blok = jedan grad
+
+' REQ-SW-506: limity se skidaju u fazi viska
+participant "runSurplusStage" as Surplus506
+Surplus506 -> Surplus506 : liftSurplusCaps pa ulaganje do 25% kase
+
+' REQ-SW-532
+participant "planIndustryMinister" as Ind532
+participant "planMinisterTuning" as Tune532
+participant "planIdleInvestTransfers" as Idle532
+participant "budgetProposalService" as Prop532
+Ind532 -> Ind532 : isLaborTight -> samo keep_level, idleCash
+Tune532 -> Tune532 : tight -> industry keeper, education developer
+Tune532 -> Tune532 : infra raise_low/births = f(prosjek, stil)
+Prop532 -> Prop532 : industry invests=false (priliv viska -> edu)
+Idle532 -> Idle532 : samo industry visak -> education
+

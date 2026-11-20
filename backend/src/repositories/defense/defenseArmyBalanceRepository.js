@@ -13,12 +13,13 @@ async function countOpenProcurement(armyId) {
   return Number(row?.total) || 0;
 }
 
-// [{ armyId, name, units: [{ id, name, movable }], unitCount, weaponCount, openProcurement, balance }].
-async function loadArmyBalanceInput(simulationId, armies) {
+// [{ armyId, name, units, unitCount, weaponCount, openProcurement, balance, atWar, hasAttackGoal }].
+async function loadArmyBalanceInput(simulationId, armies, { atWar = false } = {}) {
   const result = [];
   for (const entry of armies) {
     const army = await loadGeneralArmy(simulationId, entry.armyId);
     const units = army.groups.filter((group) => group.type === 'unit' && !group.isDefault);
+    const goals = entry.goals ?? [];
     result.push({
       armyId: entry.armyId, name: entry.name,
       units: units.map((group) => ({
@@ -28,7 +29,9 @@ async function loadArmyBalanceInput(simulationId, armies) {
       unitCount: units.length,
       weaponCount: army.stacks.reduce((sum, stack) => sum + stack.quantity, 0),
       openProcurement: await countOpenProcurement(entry.armyId),
-      balance: (await findBudgetArmy(entry.armyId))?.balance ?? 0
+      balance: (await findBudgetArmy(entry.armyId))?.balance ?? 0,
+      atWar: Boolean(atWar),
+      hasAttackGoal: goals.some((goal) => goal.kind === 'attack_state' || goal.kind === 'liberate')
     });
   }
   return result;
