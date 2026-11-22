@@ -37,7 +37,7 @@ function CompaniesView({ simulationId, companyId, section, view, data, onSection
   };
 
   return (
-    <div className={`dossier-page companies-${browseMode}`}>
+    <div className={`dossier-page companies-${browseMode}`} data-tour="page-companies">
       <SectionHeader
         eyebrow="Industrija naoruzanja"
         title="Kompanije"

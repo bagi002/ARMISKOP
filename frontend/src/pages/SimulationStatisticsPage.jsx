@@ -47,7 +47,7 @@ function SimulationStatisticsPage() {
 
   const lastTurn = record.turns.at(-1);
   return (
-    <div className="dossier-page stats-page">
+    <div className="dossier-page stats-page" data-tour="page-statistics">
       <SectionHeader
         as="h1"
         eyebrow={`${record.simulation.name} · Statistika`}

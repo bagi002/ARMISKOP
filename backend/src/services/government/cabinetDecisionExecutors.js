@@ -80,7 +80,9 @@ const CABINET_DECISION_EXECUTORS = Object.freeze({
   confederation_rights_demand: executeConfederationRightsDemand,
   confederation_rights_propose: executeConfederationRightsPropose,
   // Depesa sa odgovorom KF samo se procita (REQ-SW-664).
-  confederation_rights_answer: async () => 'Odgovor procitan.'
+  confederation_rights_answer: async () => 'Odgovor procitan.',
+  // Depesa sa odgovorom na ponudu sporazuma samo se procita (REQ-SW-681).
+  treaty_offer_answer: async () => 'Odgovor procitan.'
 });
 
 export { CABINET_DECISION_EXECUTORS };

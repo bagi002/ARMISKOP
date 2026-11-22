@@ -6,6 +6,8 @@
   border-radius: 0;
   background: var(--ui-surface-raised);
   display: grid;
+  /* Kolona ne smije da se siri na min-content sadrzaja (npr. dug cip "Na mapi · grad"), inace sadrzaj izlazi iz kartice. */
+  grid-template-columns: minmax(0, 1fr);
   transition: border-color var(--ui-dur-fast) ease, transform var(--ui-dur-fast) ease;
 }
 
@@ -54,7 +56,9 @@
   cursor: pointer;
   padding: 0.38rem 0.42rem;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.3rem;
+  min-width: 0;
 }
 
 .armyv3-node-select:hover {

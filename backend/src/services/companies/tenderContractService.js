@@ -9,6 +9,8 @@ import { insertProduct } from '../../repositories/simulationCompanyProductReposi
 import { applyContractMoney, insertContract, insertPayment } from '../../repositories/simulationProcurementContractRepository.js';
 import { insertNegotiation, setNegotiationStatus } from '../../repositories/simulationProcurementNegotiationRepository.js';
 import { updateTender } from '../../repositories/simulationTenderRepository.js';
+import { findArmyDefaultGroupId } from '../../repositories/simulationArmyStructureShared.js';
+import { conflictError } from '../warErrors.js';
 import { resolveProjectName } from '../procurementTurn/turnProjects.js';
 
 // Ugovor sa tendera sa razvojem (REQ-SW-290, REQ-SW-297): potpisuje se pri izboru ponude, za model koji je u razvoju.
@@ -78,10 +80,18 @@ async function persistTenderContract({ context, company, tender, bid, productId,
     simulationId: context.simulationId, companyId: company.id, productId, stateId: tender.stateId, armyId: tender.armyId, quantity: bid.quantity,
     status: 'offered', variants: [variant], message: `Ugovor iz tendera #${tender.id}`, origin: 'tender', createdTurn: turn, expiresTurn: turn
   });
+  // Bez izabrane jedinice oprema ide u Rezervu (REQ-SW-205) — ne ceka rucni raspored.
+  let groupId = tender.groupId ?? null;
+  let holdingDistribution = tender.holdingDistribution ?? null;
+  if (!groupId) {
+    groupId = await findArmyDefaultGroupId(context.simulationId, tender.armyId);
+    if (!groupId) throw conflictError('Vojska nema grupu Rezerva za prijem opreme.', 'reserve_missing');
+    holdingDistribution = null;
+  }
   const { contractId, batchIds } = await insertContract({
     simulationId: context.simulationId, companyId: company.id, productId, negotiationId, stateId: tender.stateId, armyId: tender.armyId,
-    groupId: tender.groupId ?? null, holdingDistribution: tender.holdingDistribution ?? null, quantity: bid.quantity, totalValue: bid.totalValue,
-    signedTurn: turn, allocationPending: !tender.groupId,
+    groupId, holdingDistribution, quantity: bid.quantity, totalValue: bid.totalValue,
+    signedTurn: turn, allocationPending: false,
     terms: { variantKey: 'tender', label: 'Tender', advanceShare: bid.advanceShare, discount: 0, payments, tenderId: tender.id, developmentReadyTurn: readyTurn },
     batches, installments
   });

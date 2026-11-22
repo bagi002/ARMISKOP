@@ -2,7 +2,7 @@
 .rel-page { min-width: 0; }
 .rel-page .ui-muted { color: var(--ui-dim); }
 /* Podvlaka taba viri 1px, pa bi overflow-x napravio i uspravnu traku. */
-.rel-page > .ui-tabs { margin-bottom: 0; overflow-y: hidden; padding-bottom: 1px; }
+.rel-page > .ui-tabs { margin-bottom: 0; }
 .rel-overview { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: stretch; gap: var(--ui-space-3); }
 .rel-brief, .rel-attention { min-width: 0; padding: var(--ui-space-3); }
 .rel-brief .ui-panel-head, .rel-attention .ui-panel-head { margin-bottom: var(--ui-space-2); }

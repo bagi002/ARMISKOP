@@ -14,7 +14,7 @@ function ModeGuide({ mode }) {
   };
 
   return (
-    <GamePanel className="hq-guide" eyebrow="Brifing" title={guide.title} accent="blue">
+    <GamePanel className="hq-guide" data-tour="hq-guide" eyebrow="Brifing" title={guide.title} accent="blue">
       <dl className="hq-guide-list">
         {guide.items.map((item) => (
           <div key={item.key}>

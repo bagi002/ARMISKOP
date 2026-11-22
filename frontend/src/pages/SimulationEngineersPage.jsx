@@ -54,7 +54,7 @@ function SimulationEngineersPage() {
   const List = filters.view === 'cards' ? EngineerCardsGrid : EngineersTable;
 
   return (
-    <div className={`dossier-page engineers-page ${filters.engineerId ? 'with-detail' : ''}`}>
+    <div className={`dossier-page engineers-page ${filters.engineerId ? 'with-detail' : ''}`} data-tour="page-engineers">
         <SectionHeader eyebrow={`Obrazovanje · potez ${record.turnNumber}`} title="Inzenjeri" as="h1"
           description="Svi inzenjeri sveta. Izaberi inzenjera za karijeru i doprinos fabrici; klik na zaglavlje sortira tabelu." />
         <EngineersOverview summary={record.summary} flows={record.flows} />

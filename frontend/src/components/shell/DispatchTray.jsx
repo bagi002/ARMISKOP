@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useMultiplayer } from '../../context/MultiplayerContext';
 import usePendingDecisionQueue from '../../hooks/usePendingDecisionQueue';
+import { TOUR } from '../../tutorial/tutorialTargets';
 import { OPEN_DISPATCH_EVENT, formatDispatchCount } from '../../utils/dispatchUi';
 import { resolveMandatePostLabel } from '../../utils/governmentEngine';
 import DecisionDossier from '../government/DecisionDossier';
@@ -41,7 +42,7 @@ function DispatchTray({ simulationId }) {
   return (
     <>
       <button type="button" className={`gs-dispatch-button${count ? ' has-items' : ''}`} onClick={() => setIsOpen((value) => !value)}
-        aria-expanded={isOpen} aria-controls="gs-dispatch-drawer" aria-label={`Depese: ${count}`}>
+        aria-expanded={isOpen} aria-controls="gs-dispatch-drawer" aria-label={`Depese: ${count}`} data-tour={TOUR.dispatch}>
         <svg viewBox="0 0 20 16" width="18" height="14" aria-hidden="true"><path d="M1 1h18v14H1zM1 1l9 7 9-7" fill="none" stroke="currentColor" strokeWidth="1.6" /></svg>
         {count ? <span className="gs-dispatch-count">{formatDispatchCount(count)}</span> : null}
       </button>

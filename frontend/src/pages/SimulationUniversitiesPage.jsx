@@ -62,7 +62,7 @@ function SimulationUniversitiesPage() {
   }
 
   return (
-    <div className="dossier-page universities-world-page">
+    <div className="dossier-page universities-world-page" data-tour="page-universities">
         <SectionHeader eyebrow={`Obrazovanje · potez ${record.turnNumber}`} title="Univerziteti" as="h1"
           description="Svi univerziteti sveta. Ime univerziteta otvara njegov grad; klik na zaglavlje sortira tabelu." />
         <UniversitiesSummary summary={record.summary} />

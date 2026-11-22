@@ -33,7 +33,7 @@ function SimulationWarsView({ snapshot, visibleWars, scopedWars = snapshot.wars,
       : canCreateWar ? 'Novi rat mozes dodati dugmetom "Kreiraj rat".' : 'Za rat su potrebne najmanje dvije drzave ili konfederacije.';
 
   return (
-    <div className="dossier-page wars-page">
+    <div className="dossier-page wars-page" data-tour="page-wars">
       <SectionHeader eyebrow={`${simulation.name} · Ratna soba`} title="Ratovi i bitke" as="h1"
         description="Bitke nastaju kada se jedinice zaracenih drzava sretnu na mapi; otvori rat da pratis bitke i potpisujes mir."
         actions={<GameButton variant="primary" onClick={actions.openCreate} disabled={!canCreateWar}>Kreiraj rat</GameButton>} />

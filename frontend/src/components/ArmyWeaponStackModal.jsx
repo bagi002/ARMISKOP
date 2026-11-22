@@ -78,7 +78,7 @@ function ArmyWeaponStackModal({ isOpen, initialDraft, simulation, army, groups, 
       desired: toDesiredTerms(terms)
     });
   };
-  const title = needsAllocation ? 'Raspored naoruzanja' : flow.negotiation ? 'Pregovor o ugovoru' : 'Naruci naoruzanje';
+  const title = needsAllocation ? 'Oprema u Rezervu' : flow.negotiation ? 'Pregovor o ugovoru' : 'Naruci naoruzanje';
 
   return (
     <GameModal isOpen eyebrow="Vojska · nabavka" title={title} subtitle={`${army?.name ?? ''} · ${purchase.budgetOwner.name}`}

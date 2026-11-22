@@ -35,7 +35,7 @@ function SimulationMapPage() {
 
   if (!record.map) {
     return (
-      <GamePanel eyebrow="Mapa" title="Ova partija jos nema mapu" className="map-empty-panel">
+      <GamePanel eyebrow="Mapa" title="Ova partija jos nema mapu" className="map-empty-panel" data-tour="page-map">
         {isCreating ? (
           <LegacyMapCreator simulationId={simulationId} states={record.states} onCreated={setRecord} />
         ) : (
@@ -49,7 +49,7 @@ function SimulationMapPage() {
   }
 
   return (
-    <div className="map-screen">
+    <div className="map-screen" data-tour="page-map">
       <SimulationMapView
         record={record}
         onBattleSelect={(battle) => navigate(`/simulations/${simulationId}/wars/${battle.warId}/battles/${battle.id}`)}

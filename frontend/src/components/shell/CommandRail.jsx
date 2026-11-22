@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import SidebarIcon from '../SidebarIcon';
+import { TOUR } from '../../tutorial/tutorialTargets';
 import { buildRailGroups } from '../../utils/gameShellUi';
 import { resolveNavHref } from '../../utils/simulationNavigation';
 
@@ -21,7 +22,7 @@ function CommandRail({
 }) {
   const classes = ['gs-rail', isCollapsed ? 'is-collapsed' : '', isOpen ? 'is-open' : ''].filter(Boolean).join(' ');
   return (
-    <aside id="gs-rail" className={classes}>
+    <aside id="gs-rail" className={classes} data-tour={TOUR.rail}>
       <nav aria-label="Komandni meni">
         {(RAIL_GROUPS[navProfile] ?? RAIL_GROUPS.full).map((group) => (
           <section key={group.key} className="gs-rail-group">
@@ -36,6 +37,7 @@ function CommandRail({
                       className={`gs-rail-item${isActive ? ' is-active' : ''}`}
                       aria-current={isActive ? 'page' : undefined}
                       title={item.shortcut ? `${item.label} (${item.shortcut})` : item.label}
+                      data-tour={TOUR.nav(item.key)}
                     >
                       <SidebarIcon name={item.key} />
                       <span className="gs-rail-label">{item.label}</span>
@@ -49,7 +51,7 @@ function CommandRail({
         ))}
       </nav>
       <div className="gs-rail-foot">
-        <button type="button" className="gs-rail-item" onClick={onPause} title="Meni pauze (Esc)">
+        <button type="button" className="gs-rail-item" onClick={onPause} title="Meni pauze (Esc)" data-tour={TOUR.railPause}>
           <SidebarIcon name="exit" />
           <span className="gs-rail-label">Meni pauze</span>
           <kbd className="gs-rail-key">Esc</kbd>

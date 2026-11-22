@@ -12,6 +12,7 @@ import { useMultiplayer } from '../context/MultiplayerContext';
 import useHeadquarters from '../hooks/useHeadquarters';
 import { buildHeadquartersTiles } from '../utils/headquartersUi';
 import { withFetchRetry } from '../utils/fetchRetry.js';
+import { TOUR } from '../tutorial/tutorialTargets';
 
 function useSimulationRecord(simulationId) {
   const [record, setRecord] = useState({ simulation: null, isLoading: true, error: '' });
@@ -64,9 +65,9 @@ function SimulationHomePage() {
   // Igrac (REQ-SW-602): prvo moja drzava, otvorene odluke, moji ratovi i Ready (u hero-u); globalne top liste
   // i objasnjenje moda ostaju ispod, a top liste samo u GM-u.
   return (
-    <div className="hq-root">
+    <div className="hq-root" data-tour={TOUR.hq}>
       <HeadquartersHero simulation={simulation} simulationId={simulationId} />
-      <section className="hq-tiles" aria-label={isPlayer ? 'Stanje mojih drzava' : 'Stanje svijeta'}>
+      <section className="hq-tiles" aria-label={isPlayer ? 'Stanje mojih drzava' : 'Stanje svijeta'} data-tour={TOUR.hqTiles}>
         {tiles.map((tile) => <StatTile key={tile.key} label={tile.label} value={tile.value} tone={tile.tone} />)}
       </section>
       {isPlayer ? null : <ModeGuide mode={simulation.mode} />}

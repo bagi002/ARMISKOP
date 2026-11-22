@@ -15,10 +15,12 @@ _Nema prijava._
 
 _Nema prijava._
 
-### Closed (46)
+### Closed (48)
 
 | Fajl | Tip | Naslov | Stranica |
 | --- | --- | --- | --- |
+| [`2026-11-22_22-31-05-249_bug_mijesto-opreme.md`](./closed/2026-11-22_22-31-05-249_bug_mijesto-opreme.md) | bug | Mijesto opreme | `/simulations/245/armies/255?view=procurement` |
+| [`2026-11-22_22-16-55-918_improvement_obavestenje.md`](./closed/2026-11-22_22-16-55-918_improvement_obavestenje.md) | improvement | Obavestenje | `/simulations/245/states/1059?tab=relations&with=1061` |
 | [`2026-11-22_21-59-32-245_bug_ai-odnsoi-clanice.md`](./closed/2026-11-22_21-59-32-245_bug_ai-odnsoi-clanice.md) | bug | Ai odnsoi clanice | `/simulations/245/states/1059?tab=relations&panel=confederation` |
 | [`2026-11-22_21-48-28-318_improvement_nudjenje-kredita.md`](./closed/2026-11-22_21-48-28-318_improvement_nudjenje-kredita.md) | improvement | NUdjenje kredita | `/simulations/245` |
 | [`2026-11-22_21-43-42-118_bug_prikaz.md`](./closed/2026-11-22_21-43-42-118_bug_prikaz.md) | bug | Prikaz | `/simulations/245/states/1059?tab=relations&with=1058&panel=confederation` |

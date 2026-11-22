@@ -2,6 +2,7 @@ import { PENDING_DECISION_STATUS_LABELS, findMandateOption, resolveMandatePostLa
 import { formatStrength, postColor, postIcon, postShortLabel } from './governmentUi.js';
 import { RIGHTS_ANSWER_KIND, describeRightsAnswer } from '../../../shared/confederation/index.js';
 import { describeChangeActor, describeChangeLine } from './mandateUi.js';
+import { OFFER_ANSWER_KIND, describeOfferAnswer } from '../../../shared/diplomacy/index.js';
 
 // Vlada "Moje drzave" (REQ-SW-624): kartice kabineta, kartice odluka koje cekaju premijera,
 // vremenska linija resora i poredjenje kandidata. Sve funkcije su ciste (bez Reacta).
@@ -72,6 +73,12 @@ function describeDeadline(expiresTurn, turnNumber) {
   return { text: `Rok: jos ${left} ${left === 1 ? 'potez' : 'poteza'} (potez ${expiresTurn})`, urgent: false };
 }
 
+function describeConsequence(decision) {
+  if (decision.kind === RIGHTS_ANSWER_KIND) return describeRightsAnswer(decision.payload);
+  if (decision.kind === OFFER_ANSWER_KIND) return describeOfferAnswer(decision.payload);
+  return KIND_CONSEQUENCE[decision.kind] ?? DEFAULT_CONSEQUENCE;
+}
+
 // Kartica odluke: ko predlaze, sta, posljedica i rok.
 function describePendingDecision(decision, record) {
   const post = record?.posts?.find((entry) => entry.post === decision.post);
@@ -82,9 +89,7 @@ function describePendingDecision(decision, record) {
     proposer: `${office} · ${post?.holder?.fullName ?? 'v.d.'}`,
     option: findMandateOption(decision.optionKey)?.label ?? '',
     color: postColor(decision.post),
-    consequence: decision.kind === RIGHTS_ANSWER_KIND
-      ? describeRightsAnswer(decision.payload)
-      : KIND_CONSEQUENCE[decision.kind] ?? DEFAULT_CONSEQUENCE,
+    consequence: describeConsequence(decision),
     deadline: describeDeadline(decision.expiresTurn, record?.turnNumber)
   };
 }

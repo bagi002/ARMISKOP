@@ -5,6 +5,8 @@ import useShellKeyboard from '../../hooks/useShellKeyboard';
 import useSeatTurnRefresh from '../../hooks/useSeatTurnRefresh';
 import useShellSimulation from '../../hooks/useShellSimulation';
 import useTurnTransition from '../../hooks/useTurnTransition';
+import { useTutorial } from '../../tutorial/TutorialContext';
+import { TOUR } from '../../tutorial/tutorialTargets';
 import { capturePauseContext } from '../../utils/feedbackUi';
 import { isHeadquartersPath, resolveActiveNavKey, summarizeHud } from '../../utils/gameShellUi';
 import { resolveNavProfile } from '../../utils/simulationNavigation';
@@ -40,6 +42,7 @@ function storeCollapsed(value) {
 function GameShell({ simulationId, children, overlay }) {
   const { pathname, search } = useLocation();
   const multiplayer = useMultiplayer();
+  const tutorial = useTutorial();
   const { simulation, replace } = useShellSimulation(simulationId);
   const [contentKey, setContentKey] = useState(0);
   const [isPaused, setPaused] = useState(false);
@@ -48,9 +51,10 @@ function GameShell({ simulationId, children, overlay }) {
   const [isCollapsed, setCollapsed] = useState(readCollapsed);
 
   const openPause = useCallback(() => {
+    if (tutorial.isActive) return;
     setPauseContext(capturePauseContext(pathname, search));
     setPaused(true);
-  }, [pathname, search]);
+  }, [pathname, search, tutorial.isActive]);
   const closePause = useCallback(() => {
     setPaused(false);
     setPauseContext(null);
@@ -67,9 +71,18 @@ function GameShell({ simulationId, children, overlay }) {
     return !value;
   });
 
+  const ensureRailExpanded = useCallback(() => {
+    setCollapsed(false);
+    storeCollapsed(false);
+    setRailOpen(true);
+  }, []);
+  useEffect(() => {
+    tutorial.registerRailExpand?.(ensureRailExpanded);
+  }, [ensureRailExpanded, tutorial.registerRailExpand]);
+
   const navProfile = resolveNavProfile(multiplayer.mode);
   useShellKeyboard(simulationId, {
-    isPaused,
+    isPaused: isPaused || tutorial.isActive,
     onPause: openPause,
     ownedStates: multiplayer.ownedStates,
     navProfile
@@ -81,7 +94,7 @@ function GameShell({ simulationId, children, overlay }) {
   }, [pathname]);
 
   return (
-    <div className={`gs-root${isCollapsed ? ' rail-collapsed' : ''}`}>
+    <div className={`gs-root${isCollapsed ? ' rail-collapsed' : ''}`} data-tour={TOUR.shell}>
       <GameHud
         summary={summarizeHud(simulation, multiplayer)}
         simulationId={simulationId}
@@ -103,12 +116,12 @@ function GameShell({ simulationId, children, overlay }) {
           onPause={openPause}
         />
         {isRailOpen ? <button type="button" className="gs-rail-scrim" aria-label="Zatvori komandni meni" onClick={() => setRailOpen(false)} /> : null}
-        <main className="gs-content" key={contentKey}>
+        <main className="gs-content" key={contentKey} data-tour={TOUR.content}>
           <ShellTurnContext.Provider value={handleAdvanced}>{children}</ShellTurnContext.Provider>
         </main>
       </div>
       {overlay}
-      {isPaused ? <PauseMenu onResume={closePause} pageContext={pauseContext} /> : null}
+      {isPaused ? <PauseMenu onResume={closePause} pageContext={pauseContext} onStartTutorial={tutorial.restart} /> : null}
       <TurnProcessingOverlay active={Boolean(multiplayer.status?.processing)} />
       <TurnTransition transition={turnTransition.transition} onDismiss={turnTransition.dismiss} />
     </div>

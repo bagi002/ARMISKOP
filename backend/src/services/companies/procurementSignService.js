@@ -21,6 +21,7 @@ import { loadIndustryContext } from './companyContextService.js';
 import { recordBuyerPayment, recordNegotiationOutcome, recordPreferenceSample } from './companyLearningService.js';
 import { creditBuyerPayment } from './contractFundsService.js';
 import { deliverContractBatch } from './contractDeliveryService.js';
+import { findArmyDefaultGroupId } from '../../repositories/simulationArmyStructureShared.js';
 import { validateArmyTarget } from './procurementService.js';
 import { parseSignRequest } from './procurementValidation.js';
 import { ensureMilitaryBudget } from '../armyBudget/armyBudgetGuard.js';
@@ -28,7 +29,7 @@ import { ensureMilitaryBudget } from '../armyBudget/armyBudgetGuard.js';
 // Potpis tacne verzije ponude (REQ-SW-164): sve provere ponovo, naplata, rezervacija, nalozi i predaja sa stanja.
 // Uplata pri potpisu (avans i roba sa stanja) odmah je na racunu firme (REQ-SW-190).
 // Mirovni limit uracunava vec ugovorene a nepredate komade, da paralelni ugovori ne budu zaobilaznica.
-// Bez izabrane jedinice ugovor ceka raspored (REQ-SW-205) i predaja pri potpisu se odlaze do rasporeda.
+// Bez izabrane jedinice oprema ide u Rezervu vojske (REQ-SW-205) — bez koraka pitanja gdje rasporediti.
 async function pendingCategoryQuantity(simulationId, stateId, category) {
   const [row] = await all(
     `SELECT COALESCE(SUM(b.quantity), 0) AS total FROM simulation_procurement_batches b
@@ -63,6 +64,20 @@ function resolveTarget(negotiation, request) {
   if (negotiation.armyId) return { armyId: negotiation.armyId, groupId: negotiation.groupId, holdingDistribution: negotiation.holdingDistribution };
   if (!request.armyId) throw validationError('Za ovu ponudu izaberi vojsku koja prima opremu.', 'army_required');
   return { armyId: request.armyId, groupId: request.groupId ?? null, holdingDistribution: request.holdingDistribution ?? null };
+}
+
+async function ensureReserveGroupTarget(simulationId, target) {
+  if (target.groupId) return { ...target, allocationPending: false };
+  const reserveId = await findArmyDefaultGroupId(simulationId, target.armyId);
+  if (!reserveId) {
+    throw conflictError('Vojska nema grupu Rezerva za prijem opreme.', 'reserve_missing');
+  }
+  return {
+    ...target,
+    groupId: reserveId,
+    holdingDistribution: null,
+    allocationPending: false
+  };
 }
 
 async function persistContract({ simulationId, negotiation, variant, target, product, timeline }) {
@@ -114,12 +129,14 @@ async function signContractOffer(simulationIdValue, negotiationIdValue, payload,
   const variant = negotiation.variants.find((entry) => entry.id === request.variantId);
   if (!variant) throw validationError('Izabrana varijanta ne postoji u ovoj ponudi.', 'variant_not_found');
   const product = context.productViews.find((entry) => entry.id === negotiation.productId);
-  const target = resolveTarget(negotiation, request);
+  let target = await ensureReserveGroupTarget(simulationId, resolveTarget(negotiation, request));
   if (variant.quantity < negotiation.quantity) {
-    target.holdingDistribution = scaleHoldingDistribution(target.holdingDistribution, variant.quantity);
+    target = {
+      ...target,
+      holdingDistribution: scaleHoldingDistribution(target.holdingDistribution, variant.quantity)
+    };
   }
   await validateArmyTarget(simulationId, { ...target, stateId: negotiation.stateId });
-  target.allocationPending = !target.groupId;
   if (variant.batches.some((batch) => batch.fromStock) && product.freeStock < variant.batches.filter((batch) => batch.fromStock).reduce((sum, batch) => sum + batch.quantity, 0)) {
     const reason = product.heldStock > 0 ? ' Deo zalihe je rezervisan u otvorenim pregovorima drugih drzava.' : '';
     throw conflictError(`Kompanija vise nema tu kolicinu na stanju; zatrazi novu ponudu.${reason}`, 'offer_changed');

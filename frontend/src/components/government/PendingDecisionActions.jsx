@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { PASSAGE_TURNS, RIGHTS_ANSWER_KIND, SPLIT_PERCENT } from '../../../../shared/confederation/index.js';
+import { OFFER_ANSWER_KIND } from '../../../../shared/diplomacy/index.js';
 import { GameButton } from '../ui';
 import RightsProposeActions from './RightsProposeActions';
 
@@ -79,7 +80,7 @@ function PendingDecisionActions({ decision, busy, canEdit, onAnswer, onDefer = n
   if (!canEdit) return null;
   const deferButton = <DeferButton show={showDefer} busy={busy} onDefer={onDefer} />;
   if (decision.kind === 'independence_response') return <IndependenceActions busy={busy} onAnswer={onAnswer} deferButton={deferButton} />;
-  if (decision.kind === RIGHTS_ANSWER_KIND) {
+  if (decision.kind === RIGHTS_ANSWER_KIND || decision.kind === OFFER_ANSWER_KIND) {
     return (
       <div className="gov-decision-actions">
         <div className="gov-decision-buttons">

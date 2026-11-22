@@ -29,7 +29,7 @@ function EndTurnButton() {
   });
 
   return (
-    <div className="gs-turn">
+    <div className="gs-turn" data-tour="end-turn">
       <TurnProcessingOverlay active={ready.isBusy} />
       <GameButton variant="primary" className="gs-end-turn" shortcut="Enter" onClick={ready.toggle} disabled={ready.isBusy || ready.isReady || !ready.canAct}>
         {ready.isBusy || ready.isReady ? 'Obrada poteza...' : 'Zavrsi potez'}

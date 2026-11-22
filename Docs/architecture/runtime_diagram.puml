@@ -4466,3 +4466,47 @@ Tune532 -> Tune532 : infra raise_low/births = f(prosjek, stil)
 Prop532 -> Prop532 : industry invests=false (priliv viska -> edu)
 Idle532 -> Idle532 : samo industry visak -> education
 
+
+' REQ-SW-681: odgovor na ponudu drzave igraca stize kao depesa
+actor "Igrac (posiljalac)" as Player681
+participant "diplomacyOfferService" as Offer681
+participant "runNextTurn" as Turn681
+participant "answerAiStateOffers /\nsettleDueOffers" as Answer681
+participant "offerAnswerRepository" as Notice681
+participant "pendingDecision" as Pend681
+Player681 -> Offer681 : POST /diplomacy/offers
+Offer681 --> Player681 : "AI odgovara u sljedecem obracunu,\nigrac/GM do roka; odgovor stize kao depesa"
+Turn681 -> Answer681 : AI accept/reject ili istek roka
+Turn681 -> Notice681 : insertCurrentOfferAnswers (prije hronike)
+Notice681 -> Pend681 : treaty_offer_answer (jednom po ponudi)
+Pend681 --> Player681 : depesa -> Procitano
+
+== REQ-SW-682 / REQ-SW-683 / REQ-SW-684: First-play tutorijal ==
+actor "Igrac" as Player682
+participant "SimulationMultiplayerGate" as Gate682
+participant "TutorialHost" as Host682
+participant "tutorialProgressUi" as Store682
+participant "TutorialSpotlight" as Spot682
+participant "Router" as Nav682
+Player682 -> Gate682 : ulazak u partiju (seat/lobby gotov)
+Gate682 -> Host682 : mount
+Host682 -> Store682 : shouldOfferTutorial(simulationId)
+alt prvi ulazak
+  Host682 --> Player682 : modal Zelis li tutorijal?
+  alt Da
+    Player682 -> Host682 : accept
+    Host682 -> Store682 : acceptTutorial / in_progress
+    loop koraci kataloga
+      Host682 -> Nav682 : navigate(route) ako treba
+      Host682 -> Spot682 : spotlight data-tour + copy
+      Player682 -> Host682 : Dalje / Nazad / Preskoci
+    end
+    Host682 -> Store682 : completeTutorial
+  else Ne
+    Player682 -> Host682 : decline
+    Host682 -> Store682 : declineTutorial
+  end
+else Pauza > Tutorijal
+  Player682 -> Host682 : restart
+  Host682 -> Store682 : restartTutorial
+end

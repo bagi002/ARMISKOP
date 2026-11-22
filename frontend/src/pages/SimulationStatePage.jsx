@@ -76,7 +76,7 @@ function SimulationStatePage() {
 
   return (
     <ConfederationViewProvider confederationId={state.isConfederation ? state.id : null}>
-      <div className="sc-page state-page state-command" style={{ '--state-color': resolveStateColor(state) }}>
+      <div className="sc-page state-page state-command" style={{ '--state-color': resolveStateColor(state) }} data-tour="page-state">
         <StateCommandHeader simulationId={simulationId} simulationName={simulation.name} state={state} isMine={isMine}
           memberViewer={isMemberViewer}
           ownedLinks={isMine ? buildOwnedStateLinks(multiplayer.ownedStates, stateId, simulationId) : []} tiles={tiles}
@@ -85,7 +85,7 @@ function SimulationStatePage() {
         {/* Clanica ne gradi ambasadu u KF (REQ-SW-659); EmbassyCard se ne nudi na pregledu roditeljske KF. */}
         <div className="sc-layout">
           <StateSectionRail groups={groupStateSections(sections)} activeKey={activeKey} onSelect={selectSection}
-            money={buildRailMoney({ state, settlement })} />
+            money={buildRailMoney({ state, settlement })} data-tour="page-state-rail" />
           <div className="sc-content">
             <StateSectionView key={section.key} section={section} simulationId={simulationId} stateId={stateId} record={record}
               finances={finances} statistics={statistics} summary={headquarters.summary} summaryError={headquarters.summaryError} isMine={isMine}

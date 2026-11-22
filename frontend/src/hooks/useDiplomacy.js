@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import {
   answerDiplomacyOffer, answerUnificationOffer, cancelDiplomacyTreaty, sendDiplomacyOffer, sendUnificationOffer
 } from '../api/simulationDiplomacyApi';
+import { OFFER_VALID_TURNS, describeOfferWait } from '../../../shared/diplomacy/index.js';
 
 const ANSWER_NOTICES = { accept: 'Ponuda je prihvacena.', reject: 'Ponuda je odbijena.', withdraw: 'Ponuda je povucena.' };
 
@@ -44,7 +45,7 @@ function useDiplomacy(load, deps, { onUnified = null } = {}) {
     notice,
     busy,
     reload,
-    sendOffer: (simulationId, offer) => run(() => sendDiplomacyOffer(simulationId, offer), offer.kind === 'ultimatum' ? 'Ultimatum je poslat.' : 'Ponuda je poslata.'),
+    sendOffer: (simulationId, offer) => run(() => sendDiplomacyOffer(simulationId, offer), offer.kind === 'ultimatum' ? 'Ultimatum je poslat. Odgovor ili istek roka stize ti kao depesa.' : describeOfferWait(OFFER_VALID_TURNS)),
     answerOffer: (simulationId, offer, answer) => run(() => answerDiplomacyOffer(simulationId, offer.id, answer), ANSWER_NOTICES[answer]),
     sendUnification: (simulationId, fromStateId, toStateId) => run(
       () => sendUnificationOffer(simulationId, fromStateId, toStateId), 'Ponuda ujedinjenja je poslata.'

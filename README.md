@@ -165,7 +165,8 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
       diplomatski pregled); GM zadrzava pun meni ukljucujuci Fabrike i Kompanije
     - precice: 1 Srediste, 2 Mapa, 3 Drzave/Moja drzava, 4 Vojske/Moje vojske, 5 Ratovi, 6 Diplomatija, 7 UN,
       8 Hronika, 9 Statistika, M Mapa
-    - **Esc** otvara meni pauze: Nastavi, **Podrska** (bug / unapredjenje / predlog; pamti stranicu i upisuje MD u `Docs/feedback/open/`; tabla statusa u `Docs/feedback/README.md`; `in-progress/` za razjasnjenje/odobrenje; `closed/` uz opis fixa, REQ-SW-636), Podesavanja (tema), Ucitaj partiju, Glavni meni
+    - **Esc** otvara meni pauze: Nastavi, **Tutorijal** (ponovni vođeni obilazak), **Podrska** (bug / unapredjenje / predlog; pamti stranicu i upisuje MD u `Docs/feedback/open/`; tabla statusa u `Docs/feedback/README.md`; `in-progress/` za razjasnjenje/odobrenje; `closed/` uz opis fixa, REQ-SW-636), Podesavanja (tema), Ucitaj partiju, Glavni meni
+    - **First-play tutorijal** (REQ-SW-682..684): pri prvom ulasku u partiju (ovaj pregledac je jos nije otvarao) nudi se vođeni spotlight obilazak Sredista, HUD-a, komandne trake i glavnih ekrana; odabir se pamti u localStorage po partiji; ModeGuide (pravila moda) ostaje odvojen
     - **Feedback board** (REQ-SW-639): zaseban link `http://localhost:3001/feedback-board/` (ispisuje ga `./start.sh`) — pregled open/in-progress/closed iz MD, opis tiketa, za in-progress unos napomene i potvrda rješenja
     - posle poteza ekran sam ucitava nove podatke, bez osvjezavanja stranice
   - slojem **"igraj kao drzava"** (REQ-SW-573): u svakom modu sa igracima (GM multiplayer, Single player, Multiplayer)
@@ -521,7 +522,7 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
     ostaju vidljive i tokom pregovora. Zeljeni uslovi ugovora otvaraju se po potrebi. Modal trazi ponudu
     i u istom prozoru vodi pregovor i potpis; roba ulazi u vojsku kada se njen deo plati i preda
   - jedinica koja prima naoruzanje bira se tek posle potpisa ugovora: zahtev za ponudu sadrzi samo vojsku, a odmah posle
-    potpisa isti prozor prikazuje korak "Rasporedi naoruzanje" (jedinica ili holding, uz raspodelu po jedinicama);
+    potpisa oprema ide u Rezervu vojske (bez pitanja gdje rasporediti; odatle se dalje rasporedjuje);
     podrazumevano je izabran cvor iz kog je nabavka pokrenuta, a na nivou cele vojske "Rezerva"
   - "Rasporedi kasnije" zatvara prozor; ugovor u panelu "Nabavke vojske" nosi oznaku "Ceka raspored" i dugme
     "Rasporedi u jedinice". Roba sa stanja se ne predaje dok raspored ne bude izabran; ako ga nema do obracuna
@@ -702,9 +703,8 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
       odmah vidi i rasporedjuje u "Nabavke vojske", a kada se model razvije krece proizvodnja serija ugovora
     - tender se moze raspisati i sa stranice vojske (REQ-SW-293): "Naruci naoruzanje" -> "Raspisi tender"
       (vojska i kategorija iz kataloga su unapred izabrane; ispod su tenderi te vojske sa ponudama)
-    - izbor ponude je zakljucen ugovor (REQ-SW-295) i odmah iskace isti prozor "Raspored naoruzanja" kao posle
-      potpisa obicnog ugovora (REQ-SW-301), i u nabavci vojske i na kartici Tenderi; "Rasporedi kasnije" ostavlja
-      ugovor da ceka raspored u "Nabavke vojske", a bez izbora isporuka ide u Rezervu
+    - izbor ponude je zakljucen ugovor (REQ-SW-295); oprema ide u Rezervu vojske bez pitanja gdje rasporediti
+      (REQ-SW-205 / REQ-SW-301), i u nabavci vojske i na kartici Tenderi
     - panel "Tenderi u toku" na stranici vojske prikazuje tendere koji jos cekaju izbor ponude (REQ-SW-294);
       zakljucen tender je obican ugovor u tabeli "Nabavke vojske" i u vesti "Nabavka naoruzanja" u hronici (REQ-SW-298)
   - potpisani ugovori se ne prate na marketu nego u panelu "Nabavke vojske" na stranici vojske
@@ -2178,7 +2178,7 @@ aktivne bitke. Teritorijalne i konfederalne promene nastaju odmah; reparacije po
 - `POST /api/simulations/:simulationId/contracts/:contractId/prepay` - ranija uplata sledece (`{}`) ili svih rata (`{ "all": true }`)
 - `POST /api/simulations/:simulationId/contracts/:contractId/annex` - aneks: preostale serije i rate kasnije za `shiftTurns` (1-4)
 - `POST /api/simulations/:simulationId/contracts/:contractId/cancel` - otkaz ostatka ugovora
-- `POST /api/simulations/:simulationId/contracts/:contractId/allocation` - raspored potpisanog ugovora: `{ groupId, holdingDistribution? }` (samo dok ugovor ceka raspored i nijedna serija nije predata)
+- `POST /api/simulations/:simulationId/contracts/:contractId/allocation` - legacy raspored ugovora koji jos ceka cilj: `{ groupId, holdingDistribution? }` (novi potpisi idu u Rezervu automatski, REQ-SW-205)
 - `GET /api/simulations/:simulationId/companies` - pregled industrije (sedam kompanija)
 - `GET /api/simulations/:simulationId/companies/:companyId` - kartica kompanije (proizvodi, linije, ugovori, finansije, parametri, istorija, eksperimenti, dnevnik)
 - `PATCH /api/simulations/:simulationId/companies/:companyId` - GM: naziv i stil oznaka

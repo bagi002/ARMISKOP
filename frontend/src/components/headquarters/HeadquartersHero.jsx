@@ -1,5 +1,6 @@
 import { Chip } from '../ui';
 import TurnControl from '../shell/TurnControl';
+import { TOUR } from '../../tutorial/tutorialTargets';
 import { resolveGameMode } from '../../utils/gameModeUi';
 import { resolveCurrentMonthName, resolveCurrentYear } from '../../utils/simulationDate';
 
@@ -7,7 +8,7 @@ import { resolveCurrentMonthName, resolveCurrentYear } from '../../utils/simulat
 function HeadquartersHero({ simulation, simulationId }) {
   const mode = resolveGameMode(simulation.mode);
   return (
-    <header className="hq-hero ui-panel is-chamfered accent-gold">
+    <header className="hq-hero ui-panel is-chamfered accent-gold" data-tour={TOUR.hqHero}>
       <div className="hq-hero-text">
         <span className="ui-eyebrow">Srediste · Potez {Number(simulation.turnNumber) || 0}</span>
         <h1 className="ui-title">{simulation.name}</h1>

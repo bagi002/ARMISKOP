@@ -1,5 +1,6 @@
 import { Chip, GameButton } from '../ui';
 import { useMultiplayer } from '../../context/MultiplayerContext';
+import { TOUR } from '../../tutorial/tutorialTargets';
 import { formatRoundedCurrency } from '../../utils/displayNumber';
 import { resolveGameMode } from '../../utils/gameModeUi';
 import DispatchTray from './DispatchTray';
@@ -49,7 +50,7 @@ function RoleChip() {
 function GameHud({ summary, simulationId, onAdvanced, onPause, onToggleRail, isRailOpen, showTurnControl = true }) {
   const mode = resolveGameMode(summary?.mode);
   return (
-    <header className="gs-hud">
+    <header className="gs-hud" data-tour={TOUR.hud}>
       <button type="button" className="gs-hud-menu" onClick={onToggleRail} aria-expanded={isRailOpen} aria-controls="gs-rail" aria-label="Komandni meni">
         <span aria-hidden="true">☰</span>
       </button>
@@ -68,7 +69,7 @@ function GameHud({ summary, simulationId, onAdvanced, onPause, onToggleRail, isR
         <MyStateButton simulationId={simulationId} />
         <DispatchTray simulationId={simulationId} />
         {showTurnControl ? <TurnControl simulationId={simulationId} onAdvanced={onAdvanced} /> : null}
-        <GameButton variant="ghost" size="small" onClick={onPause} shortcut="Esc" aria-label="Pauza">Pauza</GameButton>
+        <GameButton variant="ghost" size="small" onClick={onPause} shortcut="Esc" aria-label="Pauza" data-tour={TOUR.pause}>Pauza</GameButton>
       </div>
     </header>
   );

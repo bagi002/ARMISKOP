@@ -7,7 +7,9 @@
 .army-fill-bar.bad .army-fill-value { fill: var(--ui-red); }
 .army-fill-bar.warn .army-fill-value { fill: var(--ui-amber); }
 .army-banner-fill { width: 170px; }
-.army-node-status { display: flex; gap: var(--ui-space-2); flex-wrap: wrap; }
+.army-node-status { display: flex; gap: var(--ui-space-2); flex-wrap: wrap; min-width: 0; }
+/* Cip u uskoj kartici cvora (npr. "Na mapi · Banja Luka") lomi red umjesto da izadje van kartice. */
+.army-node-status .ui-chip { max-width: 100%; white-space: normal; overflow-wrap: anywhere; letter-spacing: 0.06em; line-height: 1.3; }
 .armyv3-node-select > .army-fill-bar { width: 100%; margin-top: var(--ui-space-2); }
 .army-tree-fill-indicator { width: 32px; min-width: 32px; }
 .army-vitals { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--ui-space-3); }

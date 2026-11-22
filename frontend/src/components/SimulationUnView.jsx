@@ -31,7 +31,7 @@ function SimulationUnView({ simulation, simulationId, unActions }) {
   });
 
   return (
-    <div className="dossier-page un-page">
+    <div className="dossier-page un-page" data-tour="page-un">
       <UnHeader simulationName={simulation.name} metrics={overview.metrics} />
       <UnMainNav tabs={overview.tabs} activeTab={activeTab} onSelect={(tabKey) => navigate(tabKey)} />
       <UnFeedbackBanner feedback={unActions.feedback} onDismiss={unActions.clearFeedback} />

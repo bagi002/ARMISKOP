@@ -61,7 +61,7 @@ function SimulationChroniclePage() {
   const sortedStates = useMemo(() => [...states].sort((a, b) => a.name.localeCompare(b.name)), [states]);
 
   return (
-    <div className="dossier-page chronicle-page">
+    <div className="dossier-page chronicle-page" data-tour="page-chronicle">
       <SectionHeader
         as="h1"
         eyebrow={`Hronika · ${describeArchiveCount(editions)}`}

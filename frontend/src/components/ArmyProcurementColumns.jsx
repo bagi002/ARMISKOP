@@ -4,7 +4,7 @@ import { GameButton } from './ui';
 
 function actionLabel(contract, isExpanded) {
   if (isExpanded) return 'Zatvori';
-  if (isOpenContract(contract) && contract.allocationPending) return 'Rasporedi u jedinice';
+  if (isOpenContract(contract) && contract.allocationPending) return 'Smjesti u Rezervu';
   return isOpenContract(contract) ? 'Upravljaj' : 'Detalji';
 }
 

@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useMultiplayer } from '../../context/MultiplayerContext';
+import { TOUR } from '../../tutorial/tutorialTargets';
 import { buildOwnedStateRows, countOpenItems } from '../../utils/headquartersUi';
 import { EmptyState, GamePanel } from '../ui';
 import OpenItemsList from './OpenItemsList';
@@ -13,7 +14,7 @@ function MyStatePanel({ simulation, simulationId, summary, error }) {
   const openCount = countOpenItems(summary);
 
   return (
-    <GamePanel className="hq-my-state" eyebrow={summary ? `${openCount} otvorenih stavki` : 'Moja drzava'} title={rows.length > 1 ? 'Moje drzave' : 'Moja drzava'} accent="gold">
+    <GamePanel className="hq-my-state" data-tour={TOUR.hqMyState} eyebrow={summary ? `${openCount} otvorenih stavki` : 'Moja drzava'} title={rows.length > 1 ? 'Moje drzave' : 'Moja drzava'} accent="gold">
       {error ? <p className="form-message error" role="alert">{error}</p> : null}
       {rows.length === 0 ? <EmptyState title="Bez drzave" message="Ovaj igrac jos ne vodi nijednu drzavu." /> : (
         <ul className="hq-state-list">

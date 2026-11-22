@@ -57,7 +57,7 @@ function SimulationDiplomacyPage() {
   ) : null;
 
   return (
-    <div className="dossier-page ministry-page">
+    <div className="dossier-page ministry-page" data-tour="page-diplomacy">
       <SectionHeader
         as="h1"
         eyebrow={`Diplomatija · potez ${record.turnNumber}`}

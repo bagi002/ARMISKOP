@@ -29,6 +29,7 @@ function ConfirmProvider({ children }) {
         title={request?.title ?? 'Potvrda'}
         message={String(request?.message ?? '').split(/\n\s*\n/).map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
         confirmLabel={request?.confirmLabel ?? 'Potvrdi'}
+        cancelLabel={request?.cancelLabel ?? 'Odustani'}
         tone={request?.tone}
         onConfirm={() => settle(true)}
         onCancel={() => settle(false)}

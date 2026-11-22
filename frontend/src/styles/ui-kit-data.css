@@ -3,6 +3,10 @@
   display: flex;
   gap: var(--ui-space-1);
   overflow-x: auto;
+  /* overflow-x: auto implicitno pravi i overflow-y: auto; zlatna linija aktivnog taba (::after, bottom -1px)
+     bi tada izazvala vertikalni scrollbar. Zakljucaj Y i ostavi 1px mjesta za liniju. */
+  overflow-y: hidden;
+  padding-bottom: 1px;
   border-bottom: 1px solid var(--ui-line);
   margin-bottom: var(--ui-space-4);
 }

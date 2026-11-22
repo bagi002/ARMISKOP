@@ -58,7 +58,7 @@
 
 - id: REQ-006
   name: Pocetna stranica simulacije
-  status: Finished
+  status: In Review
   description: >
     Na pocetnoj stranici simulacije, korisnik treba da moze da vidi:
     - Naziv simulacije

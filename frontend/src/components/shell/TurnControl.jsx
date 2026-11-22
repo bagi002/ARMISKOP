@@ -13,7 +13,7 @@ function GmTurnControl({ simulationId, onAdvanced }) {
   const nextTurn = useNextTurnApproval(simulationId, onAdvanced);
 
   return (
-    <div className="gs-turn">
+    <div className="gs-turn" data-tour="end-turn">
       <TurnProcessingOverlay active={nextTurn.isProcessing} />
       <GameButton variant="primary" onClick={nextTurn.startNextTurn} disabled={nextTurn.isAdvancing}>
         {nextTurn.isAdvancing ? 'Obrada poteza...' : 'Sledeci potez'}
@@ -43,7 +43,7 @@ function TurnControl({ simulationId, onAdvanced }) {
   if (!multiplayer.usesReadyTurn) return <GmTurnControl simulationId={simulationId} onAdvanced={advanced} />;
   if (!multiplayer.player) return null;
   if (multiplayer.autoSeat) return <EndTurnButton />;
-  return <div className="gs-turn"><MultiplayerReadyButton className="ui-button variant-primary" /></div>;
+  return <div className="gs-turn" data-tour="end-turn"><MultiplayerReadyButton className="ui-button variant-primary" /></div>;
 }
 
 export default TurnControl;

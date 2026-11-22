@@ -10,6 +10,7 @@ import { applyPremierTurns } from './premier/premierTurnService.js';
 import { applyCabinetTurns } from './cabinet/cabinetTurnService.js';
 import { applyUnificationTurn } from './diplomacy/unificationTurnService.js';
 import { applyAiStateTurn } from './multiplayer/aiStateTurnService.js';
+import { insertCurrentOfferAnswers } from '../repositories/diplomacy/offerAnswerRepository.js';
 import { listNextTurnBattleProposals } from '../repositories/simulationBattleRoundPreviewRepository.js';
 import { conflictError, validationError } from './warErrors.js';
 import { ensureObjectPayload, parsePositiveInteger } from './simulationWarValidation.js';
@@ -146,6 +147,8 @@ async function runNextTurn(simulationId, battleApprovals) {
   await runPhase('Pregovori o miru nisu obradjeni', () => applyPeaceNegotiationTurn(simulationId));
   // Ujedinjenja posle svih petlji po drzavama, prije hronike (REQ-SW-643).
   await runPhase('Ujedinjenja nisu obradjena', () => applyUnificationTurn(simulationId));
+  // Odgovor ili istek roka svake ponude drzave igraca stize kao depesa (REQ-SW-681).
+  await runPhase('Depese o odgovorima na ponude nisu poslate', () => insertCurrentOfferAnswers(simulationId));
   // Izdanje hronike; greska ne obara vec upisan potez, izdanje se dopuni pri prvom citanju (REQ-SW-240).
   await runPhase('Hronika nije generisana', () => generateChronicleEdition(simulationId));
   return findSimulationById(simulationId);

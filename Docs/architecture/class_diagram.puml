@@ -11078,3 +11078,57 @@ class UnArmyGeneralService552 {
 class GeneralWorldRepository552 {
   +UN enemyStates from mandate
 }
+
+' REQ-SW-681: odgovor na ponudu drzave igraca stize kao depesa
+class OfferAnswerPolicy681 <<module>> {
+  +OFFER_ANSWER_KIND = 'treaty_offer_answer'
+  +describeOfferOutcome(status)
+  +describeOfferAnswer(payload)
+  +describeOfferWait(deadlineTurns)
+}
+class OfferAnswerRepository681 <<module>> {
+  +insertOfferAnswers(simulationId, turnNumber)
+  +insertCurrentOfferAnswers(simulationId)
+}
+class CabinetDecisionExecutors681 <<module>> {
+  +treaty_offer_answer() : 'Odgovor procitan.'
+}
+OfferAnswerRepository681 ..> OfferAnswerPolicy681
+CabinetDecisionExecutors681 ..> OfferAnswerPolicy681
+
+' REQ-SW-682 / REQ-SW-683 / REQ-SW-684: first-play tutorial
+class TutorialProgressUi682 <<module>> {
+  +TUTORIAL_CONTENT_VERSION
+  +readProgress(simulationId)
+  +shouldOfferTutorial(simulationId)
+  +acceptTutorial(simulationId)
+  +declineTutorial(simulationId)
+  +completeTutorial(simulationId)
+  +skipTutorial(simulationId)
+  +restartTutorial(simulationId)
+}
+class TutorialTargets683 <<module>> {
+  +TOUR
+  +tourSelector(id)
+  +queryTourTarget(id)
+}
+class TutorialSteps684 <<module>> {
+  +resolveTutorialSteps(navProfile)
+}
+class UseTutorialController683 <<hook>> {
+  +phase offer|running|idle
+  +step, next, back, skipAll, accept, decline, restart
+}
+class TutorialHost682 <<React>> {
+  +offer modal + spotlight overlay
+}
+class TutorialSpotlight683 <<React>>
+class TutorialOfferModal682 <<React>>
+TutorialHost682 --> UseTutorialController683
+UseTutorialController683 --> TutorialProgressUi682
+UseTutorialController683 --> TutorialSteps684
+UseTutorialController683 --> TutorialTargets683
+TutorialHost682 --> TutorialSpotlight683
+TutorialHost682 --> TutorialOfferModal682
+GameShell572 --> TutorialHost682
+PauseMenu572 --> TutorialHost682 : restart

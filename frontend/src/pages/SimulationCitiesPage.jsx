@@ -69,7 +69,7 @@ function SimulationCitiesPage() {
 
   // Gradovi (REQ-SW-587, REQ-SW-632): StatTile + DataTable; ?mine=1 = Moji gradovi.
   return (
-    <div className="dossier-page">
+    <div className="dossier-page" data-tour="page-cities">
       <SectionHeader
         eyebrow="Registar"
         title={mineOnly ? 'Moji gradovi' : 'Gradovi'}

@@ -10,6 +10,7 @@ const DECISION_LABELS = Object.freeze({
   confederation_rights_demand: 'Zahtjevi clanica',
   confederation_rights_propose: 'Predlog uslova konfederaciji',
   confederation_rights_answer: 'Odgovori konfederacije',
+  treaty_offer_answer: 'Odgovori na moje ponude',
   independence_response: 'Proglasenja nezavisnosti',
   declare_war: 'Predlozi rata',
   join_war: 'Predlozi ulaska u rat',

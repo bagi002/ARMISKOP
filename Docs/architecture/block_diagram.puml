@@ -2698,3 +2698,25 @@ component "Infra targets formula\n(raise_low/births = f(avg,style); REQ-SW-532)"
 LaborTight532 --> PremierLabor532
 LaborTight532 --> IdlePot532
 PremierLabor532 --> InfraFormula532
+
+' REQ-SW-681: odgovor na ponudu drzave igraca stize kao depesa
+component "simulationNextTurnService\n(faza depesa o ponudama)" as Turn681
+component "offerAnswerRepository\n(depesa odgovora; REQ-SW-681)" as OfferAnswer681
+component "offerAnswerPolicy (shared)" as OfferPolicy681
+component "DispatchTray / PendingDecisionActions\n(Procitano)" as OfferUi681
+Turn681 --> OfferAnswer681
+OfferAnswer681 --> OfferPolicy681
+OfferUi681 --> OfferPolicy681
+OfferUi681 --> OfferAnswer681 : pending decisions API
+
+' REQ-SW-682 / REQ-SW-683 / REQ-SW-684: first-play interactive tutorial
+component "TutorialHost (offer + spotlight; REQ-SW-682/683)" as TutorialHost682
+component "tutorialSteps katalog (REQ-SW-684)" as TutorialSteps684
+component "tutorialProgressUi (localStorage po partiji)" as TutorialProgress682
+component "data-tour anchors (shell + stranice)" as TutorialAnchors683
+GameShell572 --> TutorialHost682
+TutorialHost682 --> TutorialSteps684
+TutorialHost682 --> TutorialProgress682
+TutorialHost682 --> TutorialAnchors683
+TutorialHost682 --> UiKit571
+PauseMenu572 --> TutorialHost682 : Ponovi tutorijal

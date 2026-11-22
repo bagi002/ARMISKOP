@@ -66,7 +66,7 @@ function SimulationFactoriesPage() {
 
   // Fabrike u stilu dosijea (REQ-SW-587): StatTile sazetak i DataTable sa izabranim redom.
   return (
-    <div className="dossier-page">
+    <div className="dossier-page" data-tour="page-factories">
       <SectionHeader eyebrow="Registar" title="Fabrike" as="h1"
         description="Sve fabrike svih drzava. Klik bira fabriku, drugi klik (ili Enter) otvara njen grad (ulaganje XP poena)." />
       <FactoriesSummary summary={record.summary} />

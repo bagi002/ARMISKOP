@@ -17,7 +17,7 @@ function SimulationArmiesView({ simulation, armies, isCreateModalOpen, isSaving,
   const summary = summarizeArmies(visibleArmies);
   const setMineFilter = (onlyMine) => setSearchParams(onlyMine ? { mine: '1' } : {}, { replace: true });
   return (
-    <div className="dossier-page">
+    <div className="dossier-page" data-tour="page-armies">
       <SectionHeader
         eyebrow="Oruzane snage"
         title={mineOnly ? 'Moje vojske' : 'Vojske'}

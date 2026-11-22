@@ -4244,31 +4244,19 @@
     Izmenjeno sa REQ-SW-257: MMF kredit ne trazi ciljanu rezoluciju, vec ga rezolucija odobrava kao odredbu.
 
 - id: REQ-SW-205
-  name: Raspored naoruzanja u jedinice tek posle potpisa ugovora
+  name: Nabavljena oprema ide u Rezervu bez pitanja
   status: In Review
   refines: REQ-013
   description: >
-    Pri narucivanju naoruzanja za vojsku zahtev za ponudu i potpis sadrze samo
-    vojsku; izbor jedinice ili holdinga i rucna raspodela po jedinicama
-    uklanjaju se iz koraka zahteva (i na stranici vojske i na marketu). Ugovor
-    potpisan bez jedinice dobija oznaku "ceka raspored" (kolona
-    allocation_pending u simulation_procurement_contracts, polje
-    allocationPending u API-ju) i predaja robe sa stanja pri potpisu se
-    odlaze. Odmah posle potpisa isti prozor prikazuje korak "Rasporedi
-    naoruzanje": izbor jedinice ili holdinga (podrazumevano Rezerva vojske;
-    odatle se dalje rasporedjuje) i, za holding, raspodela po jedinicama sa
-    istim sablonima kao ranije; zbir mora biti tacno kolicina ugovora. Potvrda
-    (POST /simulations/:simulationId/contracts/:contractId/allocation sa
-    groupId i opcionim holdingDistribution) dozvoljena je samo za otvoren
-    ugovor koji ceka raspored i nema predatu seriju; proverava da jedinica
-    pripada vojsci ugovora i da raspodela obuhvata samo jedinice izabranog
-    holdinga, cuva cilj, skida oznaku i odmah predaje dospele pripremljene
-    serije. "Rasporedi kasnije" zatvara prozor; raspored se tada bira u panelu
-    "Nabavke vojske" (oznaka "Ceka raspored" i dugme "Rasporedi u jedinice" u
-    redu ugovora), a na marketu odmah ispod potvrde potpisa. Ako raspored nije
-    izabran do predaje, obracun poteza predaje robu u Rezervu vojske, skida
-    oznaku i ne naplacuje firmi penal za kasnjenje nastalo cekanjem
-    rasporeda.
+    Pri narucivanju naoruzanja za vojsku zahtev i potpis sadrze vojsku; izbor
+    jedinice se ne trazi od igraca. Ugovor ili tender potpisan bez groupId
+    automatski dobija cilj default grupe "Rezerva" te vojske
+    (allocation_pending = 0) i predaja robe sa stanja ide odmah u Rezervu.
+    API POST .../contracts/:id/allocation ostaje za rijetke legacy ugovore
+    koji jos cekaju raspored (UI ih tiho smjesta u Rezervu). Dalji raspored
+    iz Rezerve u jedinice je odvojen (oruzje / stablo vojske). Ako grupa
+    nestane do predaje, obracun poteza i dalje predaje u Rezervu bez penala
+    firmi.
 - id: REQ-SW-206
   name: Nabavka naoruzanja za UN vojsku ugovorom iz UN trezora
   status: In Review
@@ -12698,3 +12686,62 @@
     /diplomacy/states/:stateId vraca wars, confederationWars, pairEvents (20
     po paru), kontekst svakog odnosa i awaiting (samo vlasniku i GM). Aktivni
     sporazumi i ponude na cekanju se ne odsijecaju limitom istorije.
+
+- id: REQ-SW-681
+  name: Odgovor na ponudu drzave igraca stize kao depesa
+  status: In Review
+  refines: REQ-043
+  description: >
+    Svaka ponuda (sporazum, ultimatum, poziv saveznika) koju posalje drzava
+    igraca mora dobiti ishod i igrac mora biti obavijesten. AI drzava odgovara
+    u sljedecem obracunu poteza (REQ-SW-576, sto ostane bez odgovora se
+    odbija); igrac ili GM najkasnije do roka ponude (OFFER_VALID_TURNS = 2),
+    posle cega ponuda istice. Na kraju obracuna poteza (posle AI drzava,
+    pregovora i ujedinjenja, prije hronike) svaka ponuda drzave igraca
+    zatvorena u tekucem ili proslom potezu kao prihvacena, odbijena ili
+    istekla pravi posiljaocu tacno jednu depesu treaty_offer_answer (resor
+    spoljnih poslova) sa vrstom ponude, primaocem, ishodom, potezom i
+    napomenom (npr. sta je ultimatum donio). Povucena ponuda ne pravi depesu.
+    Depesa iskače kao i ostale (DispatchTray) i zatvara se sa "Procitano";
+    ponovni poziv ne pravi duplikat. Poruka posle slanja ponude kaze ko i
+    kada odgovara i da odgovor ili istek roka stize kao depesa.
+
+
+- id: REQ-SW-682
+  name: First-play tutorijal - ponuda i perzistencija
+  status: In Review
+  refines: REQ-002
+  description: >
+    Pri prvom ulasku u partiju koju ovaj pregledac jos nije otvarao (poslije
+    izbora sjedista / cekaonice kada postoje), sistem nudi modal "Zelis li
+    tutorijal?" sa Da i Ne. Odabir se pamti u localStorage po simulationId
+    (armiskop:tutorial:v1:{id}): declined, completed, skipped ili in_progress.
+    Ponuda se ne ponavlja za istu partiju; iz menija pauze stavka "Tutorijal"
+    pokrece tour ponovo. ModeGuide (REQ-SW-584) ostaje odvojen brifing pravila
+    moda. Nema server sync-a.
+
+- id: REQ-SW-683
+  name: First-play tutorijal - spotlight engine
+  status: In Review
+  refines: REQ-006
+  description: >
+    Interaktivni vođeni tour: dim overlay sa spotlight cutout-om oko elementa
+    oznacenog data-tour, kartica sa naslovom, 1-3 recenice, progress N/M i
+    dugmadima Nazad, Dalje i Preskoci. Esc trazi potvrdu pa prekida cijeli
+    tour. Dok traje tour, Esc ne otvara meni pauze. Koraci sa rutom navigiraju
+    na stranicu i cekaju mount targeta; nedostajuci target se soft-skipuje.
+    Vizuelni jezik prati UI kit (--ui-* tokeni, vojni panel).
+
+- id: REQ-SW-684
+  name: First-play tutorijal - katalog koraka
+  status: In Review
+  refines: REQ-036
+  description: >
+    Katalog koraka je jedini izvor copy-ja (tutorialSteps.js, verzija
+    TUTORIAL_CONTENT_VERSION). Pokriva Srediste, HUD, komandnu traku, hero /
+    potez, Moju drzavu, depese, mapu, hroniku, statistiku, gradove,
+    univerzitete, inzenjere, vojske, vojni market, ratove, odnose, UN i pauzu.
+    Play profil koristi precice Moja drzava / Moji gradovi / Moje vojske; full
+    (GM) profil umjesto toga obilazi Fabrike i Kompanije gdje postoje.
+    Nova stavka u simulationNavigation zahtijeva data-tour anchor i korak u
+    katalogu. Tour ne forsira game akcije (kupovina, zavrsetak poteza).

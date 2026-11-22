@@ -4,7 +4,7 @@ import SidebarIcon from '../SidebarIcon';
 // Lijeva navigacija sekcija "Moje drzave" (REQ-SW-621): grupe Komanda / Drzava / Teritorija / Sila, bedz broja,
 // "!" upozorenja i Alt+broj precica; strelice gore/dolje, Home i End pomjeraju fokus. Na dnu je novac
 // (riznica i budzet poslije obracuna), vidljiv dok se sekcija skroluje.
-function StateSectionRail({ groups, activeKey, onSelect, money }) {
+function StateSectionRail({ groups, activeKey, onSelect, money, ...rest }) {
   const itemRefs = useRef([]);
   const flat = groups.flatMap((group) => group.items);
 
@@ -19,7 +19,7 @@ function StateSectionRail({ groups, activeKey, onSelect, money }) {
   };
 
   return (
-    <nav className="sc-rail" aria-label="Sekcije drzave">
+    <nav className="sc-rail" aria-label="Sekcije drzave" {...rest}>
       {groups.map((group) => (
         <div key={group.key} className="sc-rail-group" role="group" aria-label={group.label}>
           <span className="sc-rail-group-label">{group.label}</span>

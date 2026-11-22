@@ -32,7 +32,7 @@ function SimulationMarketView({
   const activeTab = tabs.some((tab) => tab.key === requestedTab) ? requestedTab : 'offers';
 
   return (
-    <div className="dossier-page market-page">
+    <div className="dossier-page market-page" data-tour="page-market">
       <SectionHeader eyebrow={`${simulation?.name ?? ''} · Nabavka`} title="Vojni market" as="h1"
         description="Izaberi naoruzanje i klikni Naruci: kompanija salje ponudu, a ti pregovaras o ceni, avansu i roku." />
 

@@ -3,8 +3,10 @@ import { Outlet, useLocation } from 'react-router-dom';
 import SimulationMultiplayerGate from '../components/multiplayer/SimulationMultiplayerGate';
 import ChroniclePopup from '../components/chronicle/ChroniclePopup';
 import GameShell from '../components/shell/GameShell';
+import TutorialHost from '../components/tutorial/TutorialHost';
 import { GameButton } from '../components/ui';
 import { MultiplayerProvider } from '../context/MultiplayerContext';
+import { TutorialProvider } from '../tutorial/TutorialContext';
 import { rememberLastSimulation } from '../utils/continueSimulationUi';
 
 // Rezervni okvir za ekrane van partije (lista i nova igra su ekrani glavnog menija, REQ-SW-579/584) (REQ-SW-572).
@@ -23,6 +25,7 @@ function MenuPageFrame() {
 }
 
 // Partija dobija ljusku igre (HUD + komandna traka + pauza) umjesto zaglavlja i bocnog menija sajta.
+// TutorialProvider / TutorialHost: first-play obilazak poslije gate-a (REQ-SW-682).
 function AppLayout() {
   const { pathname } = useLocation();
   const simulationMatch = /^\/simulations\/(\d+)(?:\/.*)?$/.exec(pathname);
@@ -37,11 +40,14 @@ function AppLayout() {
 
   return (
     <MultiplayerProvider simulationId={simulationId}>
-      <GameShell simulationId={simulationId} overlay={<ChroniclePopup simulationId={simulationId} />}>
-        <SimulationMultiplayerGate>
-          <Outlet />
-        </SimulationMultiplayerGate>
-      </GameShell>
+      <TutorialProvider simulationId={simulationId}>
+        <GameShell simulationId={simulationId} overlay={<ChroniclePopup simulationId={simulationId} />}>
+          <SimulationMultiplayerGate>
+            <Outlet />
+            <TutorialHost />
+          </SimulationMultiplayerGate>
+        </GameShell>
+      </TutorialProvider>
     </MultiplayerProvider>
   );
 }
