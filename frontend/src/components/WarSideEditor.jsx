@@ -64,7 +64,7 @@ function WarSideEditor({
       </label>
 
       <div className="war-side-participants" aria-live="polite">
-        {selectedParticipants.length === 0 ? <p className="muted-text">Nijedan akter nije dodat.</p> : null}
+        {selectedParticipants.length === 0 ? <p className="ui-muted">Nijedan akter nije dodat.</p> : null}
         {selectedParticipants.map((participant) => (
           <span
             key={participant.id}

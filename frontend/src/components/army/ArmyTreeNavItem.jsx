@@ -1,7 +1,8 @@
+import ArmyFillBar from './ArmyFillBar';
 import { resolveChildGroups } from '../../utils/armyCommandCenterUi';
 import { resolveFormationBadge } from '../../utils/armyFormationUi';
 import { resolveArmyGroupDisplayName } from '../../utils/armyGroupNameUi';
-import { formatFillPercent, resolveFillTone } from '../../utils/armyNodeFormationUi';
+import { formatFillPercent } from '../../utils/armyNodeFormationUi';
 import { formatRoundedNumber } from '../../utils/displayNumber';
 import { resolveStaffingBadge } from '../../utils/armyUnitStaffingUi';
 import { describeSymbol, resolveGroupSymbolSpec } from '../../utils/unitSymbolUi';
@@ -35,7 +36,7 @@ function ArmyTreeNavItem({ group, depth, commandCenter, stackDrag }) {
 
   return (
     <li role="treeitem" aria-expanded={children.length > 0 ? isExpanded : undefined} aria-selected={isSelected}>
-      <div className={resolveRowClassName({ isSelected, isMatched, dropState })} style={{ '--depth': depth }} {...(stackDrag ? stackDrag.getTreeDropProps(groupId) : {})}>
+      <div className={resolveRowClassName({ isSelected, isMatched, dropState })} {...(stackDrag ? stackDrag.getTreeDropProps(groupId) : {})}>
         {children.length > 0 ? (
           <button type="button" className="army-tree-toggle" aria-label={isExpanded ? 'Skupi' : 'Rasiri'} onClick={() => toggleGroup(groupId)}>
             {isExpanded ? '▾' : '▸'}
@@ -47,9 +48,7 @@ function ArmyTreeNavItem({ group, depth, commandCenter, stackDrag }) {
           <span className="army-tree-name" title={resolveArmyGroupDisplayName(group)}>{resolveArmyGroupDisplayName(group)}</span>
           {badge ? <span className={`army-tree-flag ${badge.tone}`} aria-label={badge.label}>R</span> : null}
           {showFill ? (
-            <span className={`army-tree-fill ${resolveFillTone(fillRatio)}`} aria-label={`Popunjenost ${formatFillPercent(fillRatio)}`}>
-              <span style={{ width: `${Math.round(fillRatio * 100)}%` }} />
-            </span>
+            <ArmyFillBar ratio={fillRatio} showLabel={false} className="army-tree-fill-indicator" />
           ) : null}
           <span className="army-tree-count">{formatRoundedNumber(group.totalWeaponCount ?? 0)}</span>
         </button>

@@ -21,19 +21,19 @@
 
 .factory-level-badge {
   padding: 0.15rem 0.55rem;
-  border-radius: 999px;
-  background: rgba(62, 127, 88, 0.3);
+  border-radius: 0;
+  background: color-mix(in srgb, var(--ui-green-deep) 30%, transparent);
   font-size: 0.8rem;
   font-weight: 700;
   white-space: nowrap;
 }
 
 .factory-level-badge.warn {
-  background: rgba(216, 178, 74, 0.3);
+  background: color-mix(in srgb, var(--ui-gold) 30%, transparent);
 }
 
 .factory-level-badge.bad {
-  background: rgba(200, 70, 70, 0.35);
+  background: color-mix(in srgb, var(--ui-red-bright) 35%, transparent);
 }
 
 .quick-points-form {
@@ -61,9 +61,9 @@
 
 .city-chip {
   padding: 0.2rem 0.6rem;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: var(--bg-tertiary);
+  border: 1px solid var(--ui-forest);
+  border-radius: 0;
+  background: var(--ui-surface-raised);
   font-size: 0.8rem;
   white-space: nowrap;
 }
@@ -71,7 +71,7 @@
 .economy-tabs {
   display: flex;
   gap: 0.3rem;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--ui-forest);
   overflow-x: auto;
 }
 
@@ -83,25 +83,25 @@
   border: none;
   border-bottom: 3px solid transparent;
   background: transparent;
-  color: var(--text-secondary);
+  color: var(--ui-dim);
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
 }
 
 .economy-tab:hover {
-  color: var(--text-primary);
+  color: var(--ui-ink);
 }
 
 .economy-tab.active {
-  border-bottom-color: var(--success);
-  color: var(--text-primary);
+  border-bottom-color: var(--ui-green);
+  color: var(--ui-ink);
 }
 
 .economy-tab-count {
   padding: 0.05rem 0.45rem;
-  border-radius: 999px;
-  background: var(--bg-tertiary);
+  border-radius: 0;
+  background: var(--ui-surface-raised);
   font-size: 0.75rem;
 }
 
@@ -111,17 +111,13 @@
   width: 1.1rem;
   height: 1.1rem;
   border-radius: 50%;
-  background: var(--danger);
-  color: #fff;
+  background: var(--ui-red);
+  color: var(--ui-white);
   font-size: 0.72rem;
 }
 
 .economy-tab-hint {
   margin: 0 0 0.6rem;
-}
-
-.factories-table-xp {
-  min-width: 210px;
 }
 
 .state-capital-picker {

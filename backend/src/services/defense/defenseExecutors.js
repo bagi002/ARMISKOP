@@ -1,11 +1,14 @@
 import { GENERAL_RUN_ORDER } from '../../../../shared/military/index.js';
+import { generalPost } from '../../../../shared/government/index.js';
 import { AIR_BASE_CONSTRUCTION_COST } from '../../../../shared/movement/index.js';
+import { all } from '../../config/database.js';
 import { createSimulationArmy } from '../../repositories/simulationArmyRepository.js';
 import { buildAirBase } from '../../repositories/airBases/airBaseRepository.js';
 import { addToArmyPot, saveArmyShares } from '../../repositories/armyBudget/armyBudgetPotRepository.js';
 import { deleteArmyMandates } from '../../repositories/defense/defenseArmyBalanceRepository.js';
 import { saveDefenseCycle } from '../../repositories/defense/defenseCycleRepository.js';
 import { listArmyGoals, replaceArmyGoals } from '../../repositories/general/generalGoalRepository.js';
+import { loadMandateOptionState } from '../../repositories/government/mandateRepository.js';
 import { findSimulationTurnNumber } from '../../repositories/simulationArmyReserveRepository.js';
 import { withTransaction } from '../../repositories/simulationWarWriteHelpers.js';
 import { attempt } from '../general/generalReport.js';
@@ -14,12 +17,38 @@ import { deleteSimulationArmyRecord } from '../simulationArmyService.js';
 import { resolveGoalParams } from '../general/generalGoalService.js';
 import { writeMandateOption } from '../government/mandateWriteService.js';
 
-// Izvrsenje planova ministra odbrane (REQ-SW-405..408); radnja koja ne uspije ide u preskoceno.
+// Izvrsenje planova ministra odbrane (REQ-SW-405..408, REQ-SW-637); radnja koja ne uspije ide u preskoceno.
 const MINISTER_ACTOR = Object.freeze({ actor: 'defense', playerId: null });
 
+async function shouldEnableGeneralsOnNewArmy(stateId) {
+  const generals = await loadMandateOptionState(stateId, 'defense.generals', 'defense');
+  return Boolean(generals.enabled && generals.params.enableGenerals);
+}
+
+async function enableGeneral(simulationId, stateId, post) {
+  const turnNumber = await findSimulationTurnNumber(simulationId);
+  await withTransaction(async () => {
+    for (const optionKey of GENERAL_RUN_ORDER) {
+      await writeMandateOption({ simulationId, stateId, post, optionKey, enabled: true, params: undefined, actor: MINISTER_ACTOR, turnNumber });
+    }
+  });
+}
+
+// Nova vojska odmah dobija generala u istom potezu (svijet za defense.generals jos nema tu vojsku).
 async function executeCreateArmy({ simulationId, stateId, plan, report }) {
+  const enableOnCreate = await shouldEnableGeneralsOnNewArmy(stateId);
   for (const action of plan.actions) {
-    await attempt(report, action.reason, () => createSimulationArmy(simulationId, { stateId, name: action.name }));
+    await attempt(report, action.reason, async () => {
+      await createSimulationArmy(simulationId, { stateId, name: action.name });
+      if (!enableOnCreate) return;
+      const [army] = await all(
+        'SELECT id FROM simulation_armies WHERE simulation_id = ? AND state_id = ? AND name = ?;',
+        [simulationId, stateId, action.name]
+      );
+      if (!army) return;
+      await enableGeneral(simulationId, stateId, generalPost(army.id));
+      report.actions.push({ text: `${action.name}: ukljucen general (svih 8 opcija)` });
+    });
   }
 }
 
@@ -41,15 +70,6 @@ async function executeArmyBalance({ simulationId, plan, report }) {
       await deleteArmyMandates(action.armyId);
     });
   }
-}
-
-async function enableGeneral(simulationId, stateId, post) {
-  const turnNumber = await findSimulationTurnNumber(simulationId);
-  await withTransaction(async () => {
-    for (const optionKey of GENERAL_RUN_ORDER) {
-      await writeMandateOption({ simulationId, stateId, post, optionKey, enabled: true, params: undefined, actor: MINISTER_ACTOR, turnNumber });
-    }
-  });
 }
 
 async function replaceGoals(simulationId, stateId, armyId, goals) {

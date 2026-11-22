@@ -1,3 +1,4 @@
+import { ensureUnAllowedByConfederation } from './confederation/confederationRulesGuard.js';
 import { all, run } from '../config/database.js';
 import { findSimulationById } from './simulationRepository.js';
 import { admitUnMember } from './simulationUnMembershipDecisionRepository.js';
@@ -23,6 +24,8 @@ async function createUnMembershipRequest(simulationId, payload) {
   if (await findActiveUnMembership(simulationId, payload.stateId)) {
     throw new Error('Izabrani kandidat je vec clanica UN.');
   }
+  // Pravila konfederacije: republika bez prava na UN ne moze traziti clanstvo (REQ-SW-611).
+  await ensureUnAllowedByConfederation(simulationId, Number(payload.stateId));
 
   const [pendingRequestRow] = await all(
     `

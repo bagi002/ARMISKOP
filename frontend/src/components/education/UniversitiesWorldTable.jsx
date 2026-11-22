@@ -1,71 +1,48 @@
+import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { formatEur } from '../../utils/cityEconomyUi';
 import { describeGraduateRate, profileIcon, profileLabel } from '../../utils/educationUi';
-import { UNIVERSITY_SORT_COLUMNS } from '../../utils/universityWorldFilters';
+import { UNIVERSITY_TABLE_COLUMNS, resolveUniversityInitialSort } from '../../utils/educationTablesUi';
+import { Chip, DataTable, FillBar } from '../ui';
 
-function SortHeader({ columnKey, activeSort, onSort, className }) {
-  const isActive = columnKey === activeSort;
-  return (
-    <th className={className} aria-sort={isActive ? 'descending' : 'none'}>
-      <button type="button" className={`table-sort-button ${isActive ? 'active' : ''}`} onClick={() => onSort(columnKey)}>
-        {UNIVERSITY_SORT_COLUMNS[columnKey].label}{isActive ? ' ▾' : ''}
-      </button>
-    </th>
-  );
-}
+// Univerziteti sveta kao DataTable (REQ-SW-589); ime vodi na karticu "Univerziteti" grada sa izabranim univerzitetom.
+// Pocetno sortiranje dolazi iz URL-a (?sort=), isto kao za prikaz kartica.
+function UniversitiesWorldTable({ simulationId, universities, sort }) {
+  const columns = useMemo(() => {
+    const renderers = {
+      name: (university) => (
+        <span className="dossier-cell-name">
+          {university.isClosed ? <Chip tone="red">Zatvoren</Chip> : null}
+          <Link to={`/simulations/${simulationId}/cities/${university.cityId}?tab=universities&university=${university.id}`}>{university.name}</Link>
+        </span>
+      ),
+      cityName: (university) => <Link to={`/simulations/${simulationId}/cities/${university.cityId}`}>{university.cityName}</Link>,
+      stateName: (university) => (
+        <span className="dossier-cell-name">
+          <span className="map-legend-swatch" style={{ background: university.stateColor ?? 'var(--ui-dim)' }} />
+          <Link to={`/simulations/${simulationId}/states/${university.stateId}`}>{university.stateName}</Link>
+        </span>
+      ),
+      level: (university) => (
+        <span className="asset-level-cell">
+          <span>Nv. {university.level}{university.dropsNextTurn ? ' ↓' : ''}</span>
+          <FillBar
+            ratio={Math.max(0, Math.min(1, university.progressPercent / 100))}
+            label="Napredak nivoa"
+            tone={university.dropsNextTurn ? 'warn' : ''}
+            className="mini-track"
+          />
+        </span>
+      ),
+      profile: (university) => <span className={`university-card-profile skill-${university.profile}`}>{profileIcon(university.profile)} {profileLabel(university.profile)}</span>,
+      expectedGraduates: (university) => (university.isClosed ? 'zatvoren (okupacija)' : describeGraduateRate(university.expectedGraduates)),
+      activeGraduates: (university) => university.activeGraduates,
+      upkeep: (university) => (university.isClosed ? '-' : `−${formatEur(university.upkeep)}`)
+    };
+    return UNIVERSITY_TABLE_COLUMNS.map((column) => ({ ...column, render: renderers[column.key] }));
+  }, [simulationId]);
 
-// Tabela svih univerziteta sveta; ime vodi na karticu "Univerziteti" grada sa izabranim univerzitetom.
-function UniversitiesWorldTable({ simulationId, universities, sort, onSort }) {
-  const header = (key, className) => <SortHeader columnKey={key} activeSort={sort} onSort={onSort} className={className} />;
-  return (
-    <div className="selectable-table-wrap">
-      <table className="selectable-table universities-world-table" aria-label="Univerziteti sveta">
-        <thead>
-          <tr>
-            {header('name')}
-            {header('city')}
-            {header('state')}
-            {header('level')}
-            <th>Profil</th>
-            {header('graduates')}
-            {header('active', 'numeric')}
-            {header('upkeep', 'numeric')}
-          </tr>
-        </thead>
-        <tbody>
-          {universities.map((university) => (
-            <tr key={university.id} className={university.isClosed ? 'bad' : ''}>
-              <td>
-                <span className="asset-name-cell">
-                  <span className={`status-dot ${university.isClosed ? 'bad' : 'good'}`} aria-label={university.isClosed ? 'Zatvoren' : 'Radi'} />
-                  <Link to={`/simulations/${simulationId}/cities/${university.cityId}?tab=universities&university=${university.id}`}>
-                    {university.name}
-                  </Link>
-                </span>
-              </td>
-              <td><Link to={`/simulations/${simulationId}/cities/${university.cityId}`}>{university.cityName}</Link></td>
-              <td>
-                <span className="asset-name-cell">
-                  <span className="state-color-swatch" style={{ background: university.stateColor ?? 'var(--border)' }} aria-hidden="true" />
-                  <Link to={`/simulations/${simulationId}/states/${university.stateId}`}>{university.stateName}</Link>
-                </span>
-              </td>
-              <td>
-                <span className="asset-level-cell">
-                  <span>Nv. {university.level}{university.dropsNextTurn ? ' ↓' : ''}</span>
-                  <span className="mini-track"><span style={{ width: `${Math.max(0, Math.min(100, university.progressPercent))}%` }} /></span>
-                </span>
-              </td>
-              <td><span className={`university-card-profile skill-${university.profile}`}>{profileIcon(university.profile)} {profileLabel(university.profile)}</span></td>
-              <td>{university.isClosed ? 'zatvoren (okupacija)' : describeGraduateRate(university.expectedGraduates)}</td>
-              <td className="numeric">{university.activeGraduates}</td>
-              <td className="numeric">{university.isClosed ? '-' : `−${formatEur(university.upkeep)}`}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
+  return <DataTable key={sort} columns={columns} rows={universities} initialSort={resolveUniversityInitialSort(sort)} label="Univerziteti sveta" emptyTitle="Nema univerziteta" />;
 }
 
 export default UniversitiesWorldTable;

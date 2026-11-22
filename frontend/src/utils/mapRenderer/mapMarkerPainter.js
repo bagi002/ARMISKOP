@@ -24,6 +24,32 @@ function paintHighlight(ctx, scene, highlightKey, scale) {
   ctx.stroke(highlighted.path);
 }
 
+// Magla rata (REQ-SW-616): celije van vidokruga igraca su zatamnjene i blago srafirane; granice ostaju vidljive.
+function paintFog(ctx, scene, scale) {
+  if (!scene.fogPath) return;
+  ctx.save();
+  ctx.fillStyle = 'rgba(10, 14, 20, 0.58)';
+  ctx.fill(scene.fogPath, 'evenodd');
+  ctx.clip(scene.fogPath, 'evenodd');
+  ctx.strokeStyle = 'rgba(190, 205, 215, 0.07)';
+  ctx.lineWidth = 1 / scale;
+  const box = scene.worldBox;
+  const step = 14 / scale;
+  ctx.beginPath();
+  for (let offset = -box.height; offset < box.width; offset += step) {
+    ctx.moveTo(box.x + offset, box.y);
+    ctx.lineTo(box.x + offset + box.height, box.y + box.height);
+  }
+  ctx.stroke();
+  ctx.restore();
+  ctx.save();
+  ctx.strokeStyle = 'rgba(200, 215, 225, 0.35)';
+  ctx.lineWidth = 1.2 / scale;
+  ctx.setLineDash([3 / scale, 3 / scale]);
+  ctx.stroke(scene.fogPath);
+  ctx.restore();
+}
+
 function paintRadii(ctx, scene, view) {
   const alpha = layerAlpha('radii', view.layerRatio);
   if (alpha <= 0.01) return;
@@ -76,12 +102,23 @@ function paintCities(ctx, scene, view) {
   ctx.globalAlpha = 1;
 }
 
-function paintBattleIcon(ctx, x, y, isHovered) {
+// Ikona bitke (REQ-SW-616): prsten u bojama napadaca (lijevo) i branioca (desno), ukrsteni maceve.
+function paintBattleIcon(ctx, battle, x, y, isHovered) {
+  const ring = BATTLE_ICON_PX + 3;
+  ctx.lineWidth = 4;
+  ctx.strokeStyle = battle.attackerColor ?? '#ffb4a8';
+  ctx.beginPath();
+  ctx.arc(x, y, ring, Math.PI / 2, Math.PI * 1.5);
+  ctx.stroke();
+  ctx.strokeStyle = battle.defenderColor ?? '#ffb4a8';
+  ctx.beginPath();
+  ctx.arc(x, y, ring, -Math.PI / 2, Math.PI / 2);
+  ctx.stroke();
   ctx.beginPath();
   ctx.arc(x, y, BATTLE_ICON_PX, 0, Math.PI * 2);
-  ctx.fillStyle = 'rgba(122, 22, 22, 0.88)';
+  ctx.fillStyle = 'rgba(122, 22, 22, 0.92)';
   ctx.fill();
-  ctx.strokeStyle = isHovered ? '#ffffff' : '#ffb4a8';
+  ctx.strokeStyle = isHovered ? '#ffffff' : '#1b0d0d';
   ctx.lineWidth = isHovered ? 2.5 : 1.5;
   ctx.stroke();
   ctx.strokeStyle = '#ffffff';
@@ -99,7 +136,7 @@ function paintBattleIcon(ctx, x, y, isHovered) {
 function paintBattles(ctx, scene, view) {
   for (const battle of scene.battles) {
     const point = worldToScreen(view.camera, view.viewport, battle.x, battle.y);
-    paintBattleIcon(ctx, point.x, point.y, view.hover?.kind === 'battle' && view.hover.battle.id === battle.id);
+    paintBattleIcon(ctx, battle, point.x, point.y, view.hover?.kind === 'battle' && view.hover.battle.id === battle.id);
   }
 }
 
@@ -116,7 +153,8 @@ function isEntrySelected(entry, selected) {
   return Boolean(selected?.size) && (selected.has(entry.nodeId) || entry.memberIds.some((id) => selected.has(id)));
 }
 
-// Jedinice na mapi (REQ-SW-351); formacije se grupisu po nivou zuma, izabrane dobijaju svijetli okvir.
+// Jedinice na mapi (REQ-SW-351); formacije se grupisu po nivou zuma, izabrane dobijaju svijetli okvir,
+// sjenka odvaja oznaku od boje drzave (REQ-SW-616).
 function paintUnits(ctx, scene, view) {
   const selected = view.selectedUnitIds;
   for (const entry of resolveUnitEntries(scene, view)) {
@@ -133,8 +171,13 @@ function paintUnits(ctx, scene, view) {
       ctx.strokeRect(rect.x - 2, rect.y - 2, rect.w + 4, rect.h + 4);
       ctx.restore();
     }
+    ctx.save();
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.55)';
+    ctx.shadowBlur = 6;
+    ctx.shadowOffsetY = 1;
     paintUnitSymbol(ctx, symbol, { ...placement, plate: true });
+    ctx.restore();
   }
 }
 
-export { paintBattles, paintCities, paintHighlight, paintRadii, paintUnits, resolveUnitEntries };
+export { paintBattles, paintCities, paintFog, paintHighlight, paintRadii, paintUnits, resolveUnitEntries };

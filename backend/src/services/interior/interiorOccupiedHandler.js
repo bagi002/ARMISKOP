@@ -4,6 +4,7 @@ import {
 import { loadMandateOptionState } from '../../repositories/government/mandateRepository.js';
 import { listActiveWarSides } from '../../repositories/premier/premierWarRepository.js';
 import { loadCityCompositions } from '../../repositories/simulationCityNationalityRepository.js';
+import { findTitularNationalityId } from '../../repositories/nationality/nationalityCatalogRepository.js';
 import { withTransaction } from '../../repositories/simulationWarWriteHelpers.js';
 import { attempt } from '../general/generalReport.js';
 import { writeMandateOption } from '../government/mandateWriteService.js';
@@ -12,10 +13,10 @@ import { writeMandateOption } from '../government/mandateWriteService.js';
 const DIRECTIVE_MINISTRIES = Object.freeze(['industry', 'infrastructure', 'education']);
 const INTERIOR_ACTOR = Object.freeze({ actor: 'interior', playerId: null });
 
-function sharePercent(composition, stateId) {
+function sharePercent(composition, nationalityId) {
   if (!composition) return 0;
   const total = [...composition.values()].reduce((sum, value) => sum + value, 0);
-  return total > 0 ? ((composition.get(stateId) ?? 0) / total) * 100 : 0;
+  return total > 0 ? ((composition.get(nationalityId) ?? 0) / total) * 100 : 0;
 }
 
 function isAtWarWith(wars, stateId, otherId) {
@@ -29,12 +30,13 @@ function createOccupiedHandler() {
       && city.officialStateId !== null && !world.ownStates.has(city.officialStateId));
     if (!occupied.length) return { actions: [], skipped: [], notes: ['Drzava ne drzi tudje gradove.'] };
     const compositions = await loadCityCompositions(world.simulationId);
+    const nationalityId = await findTitularNationalityId(world.simulationId, world.stateId);
     const wars = await listActiveWarSides(world.simulationId);
     const rules = occupied.map((city) => ({
       cityId: city.id,
       name: city.name,
       ...classifyOccupiedCity({
-        sharePercent: sharePercent(compositions.get(city.id), world.stateId),
+        sharePercent: sharePercent(compositions.get(city.id), nationalityId),
         atWar: isAtWarWith(wars, world.stateId, city.officialStateId)
       }, params)
     }));

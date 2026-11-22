@@ -1,0 +1,42 @@
+{
+  "id": "skandinavija",
+  "note": "Procjene oko 2000.",
+  "nationalities": [
+    {"id": "sve", "name": "Svedjani", "color": "#2f6fb0"},
+    {"id": "nor", "name": "Norvezani", "color": "#b5363d"},
+    {"id": "fin", "name": "Finci", "color": "#d8d2c2"},
+    {"id": "ost", "name": "Ostali", "color": "#8a94a3"},
+    {"id": "sam", "name": "Sami", "color": "#4fa3a0"}
+  ],
+  "fertility": {"sam": 1.1, "ost": 1.3},
+  "stateNationalities": {
+    "Svedska": "sve",
+    "Norveska": "nor",
+    "Finska": "fin"
+  },
+  "cities": {
+    "Stokholm": {"sve": 81, "fin": 5, "ost": 14},
+    "Geteborg": {"sve": 82, "fin": 2.5, "nor": 1, "ost": 14.5},
+    "Malme": {"sve": 76, "fin": 1, "ost": 23},
+    "Upsala": {"sve": 86, "fin": 3, "ost": 11},
+    "Linseping": {"sve": 90, "fin": 1.5, "ost": 8.5},
+    "Sundsval": {"sve": 94, "fin": 2, "ost": 4},
+    "Umeo": {"sve": 92, "fin": 2, "sam": 0.5, "ost": 5.5},
+    "Lulea": {"sve": 88, "fin": 7, "sam": 1, "ost": 4},
+    "Kiruna": {"sve": 75, "fin": 14, "sam": 9, "ost": 2},
+    "Oslo": {"nor": 81, "sve": 2, "ost": 17},
+    "Bergen": {"nor": 92, "ost": 8},
+    "Trondhajm": {"nor": 93, "sam": 0.5, "ost": 6.5},
+    "Stavanger": {"nor": 90, "ost": 10},
+    "Bude": {"nor": 94, "sam": 2, "ost": 4},
+    "Tromse": {"nor": 87, "sam": 8, "fin": 1.5, "ost": 3.5},
+    "Kristijansand": {"nor": 92, "ost": 8},
+    "Helsinki": {"fin": 87, "sve": 7, "ost": 6},
+    "Tampere": {"fin": 97, "sve": 0.5, "ost": 2.5},
+    "Turku": {"fin": 90, "sve": 5.5, "ost": 4.5},
+    "Oulu": {"fin": 98, "sam": 0.5, "ost": 1.5},
+    "Jivaskila": {"fin": 97.5, "ost": 2.5},
+    "Kuopio": {"fin": 98.5, "ost": 1.5},
+    "Rovaniemi": {"fin": 97.5, "sam": 1.5, "ost": 1}
+  }
+}

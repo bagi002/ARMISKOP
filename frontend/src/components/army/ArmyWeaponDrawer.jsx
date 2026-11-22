@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { GameModal } from '../ui';
 import {
   MAX_MODERNIZATION_LEVEL,
   resolveConditionLabel,
@@ -18,26 +18,12 @@ function Stat({ label, value, strong = false }) {
 
 // Bocni panel izabranog tipa naoruzanja: podaci i akcije; Escape ili klik van zatvara (REQ-SW-271).
 function ArmyWeaponDrawer({ stack, groupNameById, reserveGroupId = null, onClose, ...actions }) {
-  useEffect(() => {
-    const onKey = (event) => { if (event.key === 'Escape') onClose(); };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [onClose]);
-
   const level = Number(stack.modernizationLevel ?? 0);
   const readiness = resolveReadinessBadge(stack);
   const runAndClose = (handler) => (target) => { onClose(); handler(target); };
 
   return (
-    <div className="army-drawer-layer" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
-      <aside className="army-drawer" role="dialog" aria-label={stack.name}>
-        <header className="army-drawer-head">
-          <div>
-            <span className="army-drawer-kicker">{stack.categoryLabel ?? stack.category}</span>
-            <h2>{stack.name}</h2>
-          </div>
-          <button type="button" className="army-drawer-close" aria-label="Zatvori" onClick={onClose}>×</button>
-        </header>
+    <GameModal isOpen size="side" eyebrow={stack.categoryLabel ?? stack.category} title={stack.name} onClose={onClose}>
         <div className="army-drawer-tags">
           <span className={`army-readiness-badge ${readiness.tone}`} title={readiness.title}>{readiness.label}</span>
           <span className="armyv3-mod-pips" title={`Modernizacija ${level}/${MAX_MODERNIZATION_LEVEL}`}>
@@ -46,7 +32,7 @@ function ArmyWeaponDrawer({ stack, groupNameById, reserveGroupId = null, onClose
           </span>
         </div>
         <p className="army-drawer-location">
-          <span className="muted-text">Lokacija:</span> {resolveStackLocationLabel(stack, groupNameById)}
+          <span className="ui-muted">Lokacija:</span> {resolveStackLocationLabel(stack, groupNameById)}
           {stack.isHoldingAggregated ? <small>Objedinjeno iz vise izvora; akcija se primenjuje na sve.</small> : null}
         </p>
         <dl className="army-drawer-stats">
@@ -69,8 +55,7 @@ function ArmyWeaponDrawer({ stack, groupNameById, reserveGroupId = null, onClose
           onModernize={runAndClose(actions.onModernize)}
           onRetire={runAndClose(actions.onRetire)}
         />
-      </aside>
-    </div>
+    </GameModal>
   );
 }
 

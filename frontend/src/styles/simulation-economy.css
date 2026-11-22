@@ -18,10 +18,10 @@
   display: grid;
   gap: 0.25rem;
   padding: 0.85rem 1rem;
-  border: 1px solid var(--border);
-  border-left: 4px solid var(--accent);
+  border: 1px solid var(--ui-forest);
+  border-left: 4px solid var(--ui-green-deep);
   border-radius: 10px;
-  background: var(--bg-tertiary);
+  background: var(--ui-surface-raised);
 }
 
 .economy-summary-tile strong {
@@ -30,13 +30,13 @@
 
 .economy-summary-tile.positive strong,
 .economy-table td.positive {
-  color: var(--success);
+  color: var(--ui-green);
 }
 
 .economy-summary-tile.negative strong,
 .economy-table td.negative,
 .city-action-cost.negative {
-  color: var(--danger);
+  color: var(--ui-red);
 }
 
 .economy-table {
@@ -50,7 +50,7 @@
 }
 
 .economy-table a {
-  color: var(--success);
+  color: var(--ui-green);
 }
 
 .economy-state-name {
@@ -59,44 +59,15 @@
   gap: 0.5rem;
 }
 
-.economy-table td.economy-city-name-cell {
-  min-width: 11rem;
-}
-
-.economy-city-name {
-  flex-wrap: wrap;
-  row-gap: 0.3rem;
-}
-
-.economy-city-name a {
-  white-space: nowrap;
-}
-
-.economy-city-name .city-rank-badge {
-  white-space: nowrap;
-}
-
 .economy-state-name .map-legend-swatch {
   width: 0.95rem;
   height: 0.95rem;
-}
-
-.economy-search {
-  max-width: 360px;
-}
-
-.economy-section-heading,
-.economy-toolbar {
+}.economy-toolbar {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
   gap: 0.8rem;
   flex-wrap: wrap;
-}
-
-.economy-section-heading h2 span {
-  font-size: 0.95rem;
-  font-weight: 400;
 }
 
 .economy-toolbar {
@@ -107,25 +78,9 @@
   cursor: pointer;
 }
 
-.economy-filters {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  flex-wrap: wrap;
-}
-
 .city-rank-badge.warning {
-  border-color: var(--danger);
-  color: #f2b3b3;
-}
-
-.states-table-actions {
-  white-space: nowrap;
-}
-
-.states-table-actions .button {
-  padding: 0.25rem 0.7rem;
-  font-size: 0.85rem;
+  border-color: var(--ui-red);
+  color: var(--ui-blush);
 }
 
 /* Stranica drzave */
@@ -156,18 +111,17 @@
 .city-rank-badge {
   display: inline-block;
   padding: 0.15rem 0.5rem;
-  border: 1px solid var(--border);
+  border: 1px solid var(--ui-forest);
   border-radius: 999px;
   font-size: 0.72rem;
   letter-spacing: 0.03rem;
   text-transform: uppercase;
-  color: var(--text-secondary);
+  color: var(--ui-dim);
   white-space: nowrap;
 }
 
 .city-rank-badge.capital {
-  border-color: #c8a44a;
-  background: rgba(200, 164, 74, 0.16);
-  color: #f1dc9f;
+  border-color: var(--ui-amber);
+  background: color-mix(in srgb, var(--ui-amber) 16%, transparent);
+  color: var(--ui-gold-pale);
 }
-

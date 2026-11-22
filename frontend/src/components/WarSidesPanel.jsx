@@ -1,4 +1,5 @@
 import { formatPoints, formatWarDate } from '../utils/simulationWarsUi';
+import { DataTable } from './ui';
 
 function ParticipantRow({ participant }) {
   return (
@@ -29,15 +30,11 @@ function ParticipantRow({ participant }) {
   );
 }
 
-function CategoryLossRow({ entry }) {
-  return (
-    <tr>
-      <th scope="row">{entry.label}</th>
-      <td>{entry.quantity}</td>
-      <td>{formatPoints(entry.points)}</td>
-    </tr>
-  );
-}
+const lossColumns = [
+  { key: 'label', label: 'Kategorija', rowHeader: true },
+  { key: 'quantity', label: 'Komada' },
+  { key: 'points', label: 'Poena', render: (entry) => formatPoints(entry.points) }
+];
 
 function WarSideColumn({ side, sideKey, isLeading }) {
   return (
@@ -70,23 +67,15 @@ function WarSideColumn({ side, sideKey, isLeading }) {
         </p>
       ) : null}
 
-      <table className="war-losses-table">
-        <caption>
-          Gubici strane: {side.losses.quantity} kom. / {formatPoints(side.losses.points)} poena
-        </caption>
-        <thead>
-          <tr>
-            <th scope="col">Kategorija</th>
-            <th scope="col">Komada</th>
-            <th scope="col">Poena</th>
-          </tr>
-        </thead>
-        <tbody>
-          {Object.values(side.losses.byCategory).map((entry) => (
-            <CategoryLossRow key={entry.category} entry={entry} />
-          ))}
-        </tbody>
-      </table>
+      <DataTable
+        className="war-losses-table"
+        caption={`Gubici strane: ${side.losses.quantity} kom. / ${formatPoints(side.losses.points)} poena`}
+        columns={lossColumns}
+        rows={Object.values(side.losses.byCategory)}
+        rowKey="category"
+        emptyTitle="Nema gubitaka"
+        emptyMessage="Strana jos nema evidentiranih gubitaka."
+      />
     </section>
   );
 }

@@ -81,6 +81,11 @@ async function applyConfederationClause(context, clause, sequenceNumber) {
     memberStateId: clause.memberStateId,
     memberStateName: membership.name
   });
+  // Ako je ostala jedna clanica van rata: zakazi raspad za +5 poteza (REQ-SW-667).
+  const { scheduleConfederationCollapseIfSingleton } = await import(
+    '../services/confederation/confederationCollapseService.js'
+  );
+  await scheduleConfederationCollapseIfSingleton(context.simulationId, Number(confederation.state_id));
 }
 
 async function applyConfederationTerritoryAssignClause(context, clause, sequenceNumber) {

@@ -1,8 +1,41 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { saveConfederationContributions } from '../../api/simulationStateFinanceApi';
+import { useMultiplayer } from '../../context/MultiplayerContext';
 import { formatEur } from '../../utils/cityEconomyUi';
 import DashCard from './DashCard';
+import { DataTable, EmptyState, GameButton } from '../ui';
+
+function buildContributionColumns({ simulationId, canEdit, busy, onPercentChange }) {
+  return [
+    {
+      key: 'name',
+      label: 'Republika',
+      render: (row) => <Link className="state-link" to={`/simulations/${simulationId}/states/${row.stateId}`}>{row.name}</Link>
+    },
+    { key: 'estimatedGrossIncome', label: 'Bruto prihod', cellClassName: () => 'is-in', render: (row) => formatEur(row.estimatedGrossIncome) },
+    {
+      key: 'contributionPercent',
+      label: 'Doprinos (%)',
+      render: (row) => (canEdit ? (
+        <label className="confederation-contribution-input">
+          <input
+            type="number"
+            min="0"
+            max="100"
+            step="0.01"
+            value={row.contributionPercent}
+            disabled={busy}
+            aria-label={`Doprinos ${row.name}`}
+            onChange={(event) => onPercentChange(row.stateId, event.target.value)}
+          />
+          <span>%</span>
+        </label>
+      ) : <span>{row.contributionPercent}%</span>)
+    },
+    { key: 'estimatedContribution', label: 'Daje konfederaciji', cellClassName: () => 'is-in', render: (row) => <strong>{formatEur(row.estimatedContribution)}</strong> }
+  ];
+}
 
 function estimateContribution(grossIncome, percent) {
   const income = Number(grossIncome);
@@ -12,13 +45,17 @@ function estimateContribution(grossIncome, percent) {
 }
 
 // Zasebna kartica Ekonomije: doprinosi clanica, bruto prihod i ocekivani iznos (REQ-SW-533).
+// Clanica KF samo cita (REQ-SW-651); izmjene samo vlasnik konfederacije.
 function ConfederationContributionsCard({
   simulationId,
   stateId,
   members = [],
   contributionsTotal = 0,
-  onChanged
+  onChanged,
+  rulesCard = null
 }) {
+  const { ownsState } = useMultiplayer();
+  const canEdit = ownsState ? ownsState(Number(stateId)) : true;
   const [drafts, setDrafts] = useState(() =>
     members.map((member) => ({
       stateId: member.stateId,
@@ -56,13 +93,22 @@ function ConfederationContributionsCard({
     return (
       <div className="state-economy-view">
         <DashCard title="Doprinosi clanica" meta="po potezu">
-          <p className="muted-text">Konfederacija nema clanice.</p>
+          <EmptyState title="Nema clanica" message="Konfederacija nema clanice." />
         </DashCard>
       </div>
     );
   }
 
+  const changePercent = (memberStateId, value) => {
+    if (!canEdit) return;
+    setDrafts((prev) => prev.map((entry) => (
+      entry.stateId === memberStateId ? { ...entry, contributionPercent: value } : entry
+    )));
+    setSaved(false);
+  };
+
   const save = async () => {
+    if (!canEdit) return;
     setBusy(true);
     setError('');
     setSaved(false);
@@ -97,71 +143,38 @@ function ConfederationContributionsCard({
 
       <DashCard
         title="Doprinosi clanica"
-        meta="% bruto prihoda poteza → iznos"
+        meta={canEdit ? '% bruto prihoda poteza → iznos' : 'samo pregled'}
         className="confederation-contributions-card"
       >
-        <p className="muted-text confederation-contributions-note">
+        <p className="ui-muted confederation-contributions-note">
           Procena koristi trenutni bruto prihod republike (teritorija + porez + fabrike).
           Stvarni transfer ide u obracunu sledeceg poteza.
         </p>
-        <table className="state-econ-table confederation-contributions-table">
-          <thead>
-            <tr>
-              <th>Republika</th>
-              <th>Bruto prihod</th>
-              <th>Doprinos (%)</th>
-              <th>Daje konfederaciji</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((row, index) => (
-              <tr key={row.stateId}>
-                <td>
-                  <Link className="state-link" to={`/simulations/${simulationId}/states/${row.stateId}`}>
-                    {row.name}
-                  </Link>
-                </td>
-                <td className="is-in">{formatEur(row.estimatedGrossIncome)}</td>
-                <td>
-                  <label className="confederation-contribution-input">
-                    <input
-                      type="number"
-                      min="0"
-                      max="100"
-                      step="0.01"
-                      value={row.contributionPercent}
-                      disabled={busy}
-                      aria-label={`Doprinos ${row.name}`}
-                      onChange={(event) => {
-                        const value = event.target.value;
-                        setDrafts((prev) => prev.map((entry, rowIndex) => (
-                          rowIndex === index ? { ...entry, contributionPercent: value } : entry
-                        )));
-                        setSaved(false);
-                      }}
-                    />
-                    <span>%</span>
-                  </label>
-                </td>
-                <td className="is-in"><strong>{formatEur(row.estimatedContribution)}</strong></td>
-              </tr>
-            ))}
-          </tbody>
-          <tfoot>
+        <DataTable
+          className="state-econ-table confederation-contributions-table"
+          label="Doprinosi clanica"
+          columns={buildContributionColumns({ simulationId, canEdit, busy, onPercentChange: changePercent })}
+          rows={rows}
+          rowKey="stateId"
+          footer={(
             <tr>
               <th colSpan={3}>Ukupno od clanica</th>
               <th className="is-in">{formatEur(draftTotal)}</th>
             </tr>
-          </tfoot>
-        </table>
-        <div className="form-actions">
-          <button type="button" className="button primary" disabled={busy} onClick={save}>
-            {busy ? 'Cuvanje...' : 'Sacuvaj doprinose'}
-          </button>
-        </div>
-        {saved ? <p className="muted-text">Doprinosi su sacuvani.</p> : null}
+          )}
+        />
+        {canEdit ? (
+          <div className="form-actions">
+            <GameButton variant="primary" disabled={busy} onClick={save}>
+              {busy ? 'Cuvanje...' : 'Sacuvaj doprinose'}
+            </GameButton>
+          </div>
+        ) : null}
+        {saved ? <p className="ui-muted">Doprinosi su sacuvani.</p> : null}
         {error ? <p className="form-message error">{error}</p> : null}
       </DashCard>
+      {/* Pravila republika (REQ-SW-611): UN, vojska i limit vojski uz doprinos. */}
+      {rulesCard}
     </div>
   );
 }

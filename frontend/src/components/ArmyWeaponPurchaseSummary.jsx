@@ -28,7 +28,7 @@ function ArmyWeaponPurchaseSummary({ purchase, draft, groups, terms, onTermsChan
           <button type="button" aria-label="Povecaj kolicinu" disabled={Number(draft.quantity) >= 5000} onClick={() => adjustQuantity(1)}>+</button>
           <span>komada</span></div>
         <ArmyPurchaseCapacityNote weapon={weapon} limit={purchase.maxOrderQuantity} exceeds={purchase.exceedsCapacity} onMax={() => onFieldChange('quantity', String(Math.max(1, limit)))} />
-        <p className="muted-text">Jedinice koje primaju naoruzanje biras posle potpisa ugovora.</p>
+        <p className="ui-muted">Jedinice koje primaju naoruzanje biras posle potpisa ugovora.</p>
       </div>
       <ArmyPurchaseDetailsPreview purchase={purchase} />
       <ArmyUnPurchaseLimitNotice policy={army?.unPurchasePolicy} category={weapon.category} categoryLabel={categoryLabel(weapon.category)}

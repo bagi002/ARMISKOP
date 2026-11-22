@@ -1,6 +1,9 @@
+import ArmyFillBar from './ArmyFillBar';
 import { ARMY_ROOT_NODE_ID } from '../../utils/armyCommandCenterUi';
 import { formatRoundedNumber } from '../../utils/displayNumber';
 import ArmyTreeNavItem from './ArmyTreeNavItem';
+import { GameButton } from '../ui';
+
 
 // Leva kolona pod-kartice Naoruzanje: pretraga, "+ Nova" i stablo grupa/jedinica sa izborom cvora;
 // redovi su ciljevi za prevlacenje naoruzanja iz tabele (REQ-SW-271, REQ-SW-484).
@@ -21,25 +24,21 @@ function ArmyTreeNav({ commandCenter, stackDrag = null, onCreateNode }) {
           onChange={(event) => setStructureSearchTerm(event.target.value)}
         />
         {onCreateNode ? (
-          <button
-            type="button"
-            className="button secondary army-tree-create"
-            title={createsChild ? 'Nova grupa ili jedinica ispod izabranog holdinga' : 'Nova grupa ili jedinica na korenskom nivou vojske'}
-            onClick={() => onCreateNode(createsChild ? selectedNode : null)}
+          <GameButton className="army-tree-create" title={createsChild ? 'Nova grupa ili jedinica ispod izabranog holdinga' : 'Nova grupa ili jedinica na korenskom nivou vojske'} onClick={() => onCreateNode(createsChild ? selectedNode : null)}
           >
             + Nova
-          </button>
+          </GameButton>
         ) : null}
       </div>
       <div className="army-tree-tools">
-        <span className="muted-text">{matchedGroupIds ? `${matchedGroupIds.size} pogodaka` : `${index.groups.length} cvorova`}</span>
+        <span className="ui-muted">{matchedGroupIds ? `${matchedGroupIds.size} pogodaka` : `${index.groups.length} cvorova`}</span>
         <button type="button" onClick={expandAll}>Rasiri</button>
         <button type="button" onClick={collapseAll}>Skupi</button>
       </div>
       {stackDrag?.isDragging ? <p className="army-tree-drop-hint">Pusti red na oznacenu grupu ili jedinicu</p> : null}
       <ul className="army-tree-list" role="tree">
         <li role="treeitem" aria-selected={isRootSelected}>
-          <div className={`army-tree-row is-root${isRootSelected ? ' is-selected' : ''}`} style={{ '--depth': 0 }}>
+          <div className={`army-tree-row is-root${isRootSelected ? ' is-selected' : ''}`}>
             <span className="army-tree-toggle is-leaf" aria-hidden="true" />
             <button type="button" className="army-tree-select" onClick={() => selectNode(ARMY_ROOT_NODE_ID)}>
               <i className="army-tree-type is-army" aria-hidden="true" />
@@ -52,11 +51,11 @@ function ArmyTreeNav({ commandCenter, stackDrag = null, onCreateNode }) {
           </ul>
         </li>
       </ul>
-      <p className="army-tree-legend muted-text">
+      <p className="army-tree-legend ui-muted">
         <span><i className="army-tree-type is-holding" /> grupa</span>
         <span><i className="army-tree-type is-unit" /> jedinica</span>
         <span><b className="army-tree-flag is-formation">R</b> rezervni sastav</span>
-        <span><span className="army-tree-fill warn"><span style={{ width: '60%' }} /></span> popunjenost</span>
+        <span><ArmyFillBar ratio={0.6} showLabel={false} className="army-tree-fill-indicator" /> popunjenost</span>
       </p>
     </aside>
   );

@@ -1,7 +1,20 @@
 import { COMPANY_STATUS_LABELS } from '../../utils/companyUi';
 import { categoryLabel, formatInteger, formatMoney, formatPercent, formatTurn } from '../../utils/procurementUi';
+import { DataTable, EmptyState, GamePanel } from '../ui';
+import StatusChip from './StatusChip';
 
 const ANNOUNCEMENT_LABELS = { expansion: 'Prosirenje kapaciteta', family: 'Nova porodica', category: 'Ulazak u kategoriju' };
+
+function registerColumns(timeline) {
+  return [
+    { key: 'turn', label: 'Potez', render: (event) => formatTurn(event.turn, timeline) },
+    { key: 'companyName', label: 'Kompanija' },
+    { key: 'productName', label: 'Proizvod' },
+    { key: 'stateName', label: 'Kupac' },
+    { key: 'quantity', label: 'Kom', align: 'right', render: (event) => formatInteger(event.quantity) },
+    { key: 'value', label: 'Vrednost', align: 'right', render: (event) => formatMoney(event.value) }
+  ];
+}
 
 // Najave kompanija, pouzdanost isporuka i javni registar isporuka (REQ-SW-171).
 function MarketActivityPanels({ overview }) {
@@ -9,52 +22,35 @@ function MarketActivityPanels({ overview }) {
 
   return (
     <div className="procurement-activity-grid">
-      <section className="panel-card">
-        <h3>Najave kompanija</h3>
-        {overview.announcements.length === 0 ? <p className="muted-text">Nema najava.</p> : (
+      <GamePanel title="Najave kompanija">
+        {overview.announcements.length === 0 ? <EmptyState title="Nema najava" /> : (
           <ul className="procurement-feed">
             {overview.announcements.map((entry) => (
               <li key={entry.id}>
                 <strong>{entry.companyName}</strong>: {ANNOUNCEMENT_LABELS[entry.kind] ?? entry.kind} · {categoryLabel(entry.category)}
-                <span className="muted-text"> · ocekivano {formatTurn(entry.expectedTurn, timeline)}{entry.status !== 'announced' ? ' · ostvareno' : ''}</span>
+                <span className="ui-muted"> · ocekivano {formatTurn(entry.expectedTurn, timeline)}{entry.status !== 'announced' ? ' · ostvareno' : ''}</span>
               </li>
             ))}
           </ul>
         )}
-      </section>
+      </GamePanel>
 
-      <section className="panel-card">
-        <h3>Pouzdanost isporuka (12 poteza)</h3>
-        <ul className="procurement-feed">
-          {overview.reliability.map((entry) => (
-            <li key={entry.companyId}>
-              <strong>{entry.companyName}</strong>: na vreme {formatPercent(entry.onTimeRate, 0)}
-              <span className={`procurement-badge status-${entry.status}`}>{COMPANY_STATUS_LABELS[entry.status] ?? entry.status}</span>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section className="panel-card procurement-register">
-        <h3>Registar isporuka</h3>
-        {overview.register.length === 0 ? <p className="muted-text">Jos nema isporuka.</p> : (
-          <table className="procurement-mini-table">
-            <thead><tr><th>Potez</th><th>Kompanija</th><th>Proizvod</th><th>Kupac</th><th>Kom</th><th>Vrednost</th></tr></thead>
-            <tbody>
-              {overview.register.map((event) => (
-                <tr key={event.id}>
-                  <td>{formatTurn(event.turn, timeline)}</td>
-                  <td>{event.companyName}</td>
-                  <td>{event.productName}</td>
-                  <td>{event.stateName}</td>
-                  <td>{formatInteger(event.quantity)}</td>
-                  <td>{formatMoney(event.value)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+      <GamePanel title="Pouzdanost isporuka (12 poteza)">
+        {overview.reliability.length === 0 ? <EmptyState title="Nema podataka o isporukama" /> : (
+          <ul className="procurement-feed">
+            {overview.reliability.map((entry) => (
+              <li key={entry.companyId}>
+                <strong>{entry.companyName}</strong>: na vreme {formatPercent(entry.onTimeRate, 0)}{' '}
+                <StatusChip status={entry.status} label={COMPANY_STATUS_LABELS[entry.status]} />
+              </li>
+            ))}
+          </ul>
         )}
-      </section>
+      </GamePanel>
+
+      <GamePanel title="Registar isporuka" className="procurement-register">
+        <DataTable label="Registar isporuka" columns={registerColumns(timeline)} rows={overview.register} emptyTitle="Jos nema isporuka" />
+      </GamePanel>
     </div>
   );
 }

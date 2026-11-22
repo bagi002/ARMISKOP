@@ -1,3 +1,4 @@
+import { ensureMapTemplateSchema } from './mapTemplateSchema.js';
 async function addMissingColumns(run, all, table, columns) {
   const existing = new Set((await all(`PRAGMA table_info(${table});`)).map((column) => column.name));
   for (const [name, definition] of columns) {
@@ -37,6 +38,7 @@ async function ensureMapSchema(run, all) {
     ['map_backline_cells', 'TEXT'],
     ['allied_returns', 'TEXT']
   ]);
+  await ensureMapTemplateSchema(run);
 }
 
 export { ensureMapSchema };

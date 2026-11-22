@@ -1,97 +1,10 @@
-.battle-review {
-  gap: 1rem;
-}
-
-.battle-review-summary,
-.battle-review-side {
-  border: 1px solid rgba(79, 118, 96, 0.45);
-  border-radius: 0.65rem;
-  padding: 0.9rem;
-  background: rgba(20, 32, 27, 0.5);
-}
-
-.battle-review-side.attacker {
-  border-left: 3px solid #6c9b79;
-}
-
-.battle-review-side.defender {
-  border-left: 3px solid #a47765;
-}
-
-.battle-review-summary h4 {
-  margin: 0 0 0.5rem;
-}
-
-.battle-review-summary ul {
-  margin: 0 0 0.6rem;
-  padding-left: 1.1rem;
-  display: grid;
-  gap: 0.3rem;
-  font-size: 0.9rem;
-}
-
-.battle-review-risk {
-  color: #ddc98d;
-}
-
-.battle-review-side header {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.6rem;
-  margin-bottom: 0.5rem;
-}
-
-.battle-review-side header h4 {
-  margin: 0;
-}
-
-.battle-review-side dl {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.4rem 0.7rem;
-  margin: 0 0 0.6rem;
-}
-
-.battle-review-side dt {
-  color: var(--text-secondary);
-  font-size: 0.74rem;
-}
-
-.battle-review-side dd {
-  margin: 0;
-  font-weight: 700;
-}
-
-.battle-review-units {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 0.25rem;
-  font-size: 0.82rem;
-}
-
-.battle-review-units li {
-  display: flex;
-  justify-content: space-between;
-  gap: 0.6rem;
-  border-top: 1px solid rgba(78, 113, 94, 0.25);
-  padding-top: 0.25rem;
-}
-
+/* Pojacanja u bitci (REQ-SW-629); stari pregled carobnjaka bitke uklonjen. */
 .battle-reinforcement-summary {
   display: flex;
   flex-wrap: wrap;
   gap: 0.9rem;
-  border: 1px solid rgba(79, 118, 96, 0.4);
-  border-radius: 0.55rem;
+  border: 1px solid var(--ui-line);
   padding: 0.6rem 0.8rem;
-  background: rgba(20, 32, 27, 0.5);
+  background: var(--ui-surface);
   font-size: 0.87rem;
-}
-
-.battle-review-territorial {
-  color: #ddc98d;
-  font-size: 0.8rem;
 }

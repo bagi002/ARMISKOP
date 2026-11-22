@@ -1,0 +1,27 @@
+/* Pregovori o miru (REQ-SW-609, REQ-SW-629): kartice kita sa rundama i odlukama. */
+.peace-negotiation-list { display: grid; gap: var(--ui-space-3); }
+.peace-negotiation.status-open { border-left: 3px solid var(--ui-gold); }
+.peace-negotiation.status-accepted { border-left: 3px solid var(--ui-green); }
+.peace-negotiation.status-rejected,
+.peace-negotiation.status-failed { border-left: 3px solid var(--ui-red); }
+.peace-negotiation-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: var(--ui-space-2); }
+.peace-negotiation-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.peace-negotiation-step {
+  display: grid; gap: 2px; padding: 8px 10px 8px 14px; border: 1px solid var(--ui-line); background: var(--ui-bg);
+  color: var(--ui-ink-soft);
+}
+.peace-negotiation-step.is-current { border-color: var(--ui-gold); }
+.peace-negotiation-step-title { color: var(--ui-ink); font: 600 14px var(--ui-font-display); letter-spacing: 0.04em; }
+.peace-negotiation-step-name { font-size: 13px; }
+.peace-negotiation-step-status { color: var(--ui-dim); font: 12px var(--ui-font-mono); text-transform: uppercase; letter-spacing: 0.08em; }
+.peace-negotiation-step.status-countered .peace-negotiation-step-status { color: var(--ui-blue); }
+.peace-negotiation-step.status-accepted .peace-negotiation-step-status { color: var(--ui-green); }
+.peace-negotiation-step.status-rejected .peace-negotiation-step-status { color: var(--ui-red); }
+.peace-negotiation-waiting { margin: 0; }
+.peace-negotiation-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-space-2); }
+
+/* Ratni hub (REQ-SW-610): oznaka pregovora na kartici rata i status posljednje runde bitke. */
+.war-card-peace { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+.battle-card-round { margin: 0; color: var(--ui-ink-soft); font: 13px var(--ui-font-mono); }
+.wars-overview-card .dossier-tabs { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--ui-space-2); }
+.battle-rules-toolbar { display: flex; justify-content: flex-end; margin-bottom: var(--ui-space-2); }

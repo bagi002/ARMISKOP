@@ -1,0 +1,47 @@
+/* Ekran "Mape" glavnog menija i mini-pregled mape (REQ-SW-578). */
+.mm-map-tile { gap: 8px; outline: none; }
+.map-preview {
+  width: 100%; aspect-ratio: 16 / 10; display: block; background: color-mix(in srgb, var(--ui-bg) 60%, transparent);
+  border: 1px solid var(--ui-line);
+}
+.map-preview path { stroke: var(--ui-bg); stroke-width: 0.6; }
+.map-preview .map-preview-coast { fill: none; stroke: var(--ui-gold-soft); stroke-width: 1.2; }
+.map-preview.is-loading { background: linear-gradient(90deg, var(--ui-surface), var(--ui-surface-raised), var(--ui-surface)); background-size: 200% 100%; animation: map-preview-pulse 1.4s linear infinite; }
+.mm-map-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--ui-dim); font: 12px var(--ui-font-mono); }
+.mm-maps-loading { color: var(--ui-dim); font-family: var(--ui-font-mono); }
+@keyframes map-preview-pulse { from { background-position: 200% 0; } to { background-position: 0 0; } }
+@media (prefers-reduced-motion: reduce) { .map-preview.is-loading { animation: none; } }
+
+/* Legenda vlasnika na mapi partije (REQ-SW-582). */
+.map-legend-owners { display: flex; flex-wrap: wrap; gap: 4px; margin: 0 0 8px; }
+
+/* Ekran "Izaberi komandanta" (REQ-SW-583). */
+.seat-picker { display: grid; gap: 16px; }
+.seat-picker-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+.seat-card {
+  display: grid; gap: 8px; justify-items: start; padding: 16px; text-align: left; cursor: pointer;
+  background: var(--ui-surface); color: var(--ui-ink); border: 1px solid var(--ui-line); border-left: 4px solid var(--seat-color);
+  transition: transform var(--ui-dur-fast) var(--ui-ease), border-color var(--ui-dur-fast);
+}
+.seat-card.is-selected, .seat-card:focus-visible { border-color: var(--ui-gold); border-left-color: var(--seat-color); transform: translateX(6px); outline: none; background: var(--ui-surface-selected); }
+.seat-card.is-busy { opacity: 0.8; }
+.seat-card-name { font: 600 1.2rem var(--ui-font-display); text-transform: uppercase; letter-spacing: 0.08em; }
+.seat-card-states { color: var(--ui-dim); font: 12px var(--ui-font-mono); }
+@media (prefers-reduced-motion: reduce) { .seat-card { transition: none; } .seat-card.is-selected { transform: none; } }
+
+/* Ekran "Ucitaj partiju" (REQ-SW-584, UI-03): partije lijevo kao meni, brifing izabrane desno. */
+.mm-load-grid { display: grid; grid-template-columns: minmax(280px, 520px) minmax(0, 1fr); gap: 3rem; align-items: start; }
+.mm-load-grid .mm-list { max-height: 62vh; overflow-y: auto; padding-right: 6px; }
+.mm-load-briefing { justify-self: end; align-self: start; width: min(420px, 100%); margin-bottom: 0; display: grid; gap: 0.6rem; }
+.mm-load-chips, .mm-load-players { display: flex; flex-wrap: wrap; gap: 6px; }
+.mm-load-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 0.4rem; }
+@media (max-width: 900px) {
+  .mm-load-grid { grid-template-columns: 1fr; gap: 1.5rem; }
+  .mm-load-briefing { justify-self: stretch; width: 100%; }
+}
+/* Cekaonica (REQ-SW-617) */
+.lobby-status { margin: 0; padding: 8px 12px; border-left: 3px solid var(--ui-line-strong); background: var(--ui-surface); font: 13px var(--ui-font-mono); }
+.lobby-status.is-complete { border-left-color: var(--ui-gold); color: var(--ui-gold); }
+.lobby-seat { cursor: default; }
+.lobby-seat.is-missing { opacity: 0.6; border-style: dashed; }
+.lobby-actions { display: flex; flex-wrap: wrap; gap: 8px; }

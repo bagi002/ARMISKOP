@@ -22,7 +22,7 @@ function ArmyTenderPanel({ simulationId, army, timeline, initialCategory, onChan
         <TenderForm armies={[army]} buyerStateId={army.stateId} timeline={timeline} initialCategory={initialCategory}
           isBusy={busyKey === 'create'} onSubmit={create} />
       </section>
-      {error ? <p className="form-message error">{error}</p> : null}
+      {error ? <p className="so-note is-error">{error}</p> : null}
       {armyTenders.map((tender) => (
         <div key={tender.id} className="army-tender-entry">
           <TenderCard tender={tender} busyKey={busyKey} onAward={handleAward} onCancel={cancel} />

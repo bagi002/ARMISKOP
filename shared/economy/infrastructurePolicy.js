@@ -28,7 +28,9 @@ function resolveInfrastructureInvestmentCost(level, population, points) {
 }
 
 export {
+  INFRASTRUCTURE_COST_PER_RESIDENT,
   INFRASTRUCTURE_DECAY_RATE,
+  INFRASTRUCTURE_MIN_COST_POPULATION,
   MAX_INFRASTRUCTURE_POINTS_PER_ACTION,
   clampInfrastructure,
   decayInfrastructure,

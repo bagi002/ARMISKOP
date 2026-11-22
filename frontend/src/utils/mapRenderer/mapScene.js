@@ -20,7 +20,8 @@ function battlePosition(grid, battle) {
 
 // units: [{ id, parentId, level, x?, y?, symbolSpec }] - prazno dok jedinice nisu na mapi.
 // airBases: [{ id, stateId, cell, name }]; rules: pravila bitaka simulacije (radijusi u km).
-function buildMapScene({ map, model, decor, cityMarkers, battles = [], airBases = [], rules = null, colorOf, nameOf, units = [] }) {
+// fogPath: SVG d celija pod maglom rata (REQ-SW-616) ili null.
+function buildMapScene({ map, model, decor, cityMarkers, battles = [], airBases = [], rules = null, colorOf, nameOf, units = [], fogPath = null }) {
   sceneCounter += 1;
   const grid = createHexGrid(map.cols, map.rows);
   const hatchById = new Map(model.hatchPaths.map((hatch) => [hatch.id, hatch.d]));
@@ -29,6 +30,7 @@ function buildMapScene({ map, model, decor, cityMarkers, battles = [], airBases 
     grid,
     worldBox: model.viewBox,
     silhouette: new Path2D(model.silhouette),
+    fogPath: fogPath ? new Path2D(fogPath) : null,
     states: Object.keys(model.paths).map((key) => ({
       key,
       path: new Path2D(model.paths[key]),
@@ -45,7 +47,11 @@ function buildMapScene({ map, model, decor, cityMarkers, battles = [], airBases 
     cities: cityMarkers,
     battles: battles.map((battle) => {
       const position = battlePosition(grid, battle);
-      return position ? { ...battle, ...position } : null;
+      return position ? {
+        ...battle, ...position,
+        attackerColor: battle.attackerStateId === null ? null : colorOf(String(battle.attackerStateId)),
+        defenderColor: battle.defenderStateId === null ? null : colorOf(String(battle.defenderStateId))
+      } : null;
     }).filter(Boolean),
     airBases: airBases.map((base) => ({
       ...base,

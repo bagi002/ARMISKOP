@@ -1,0 +1,23 @@
+/* Proizvodi kompanije: toolbar, mreza kartica i specifikacije (REQ-SW-222, REQ-SW-633). */
+.companies-products-section { display: grid; gap: var(--ui-space-3); }
+.companies-product-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 370px), 1fr)); gap: var(--ui-space-3); align-items: start; }
+.companies-product-card { display: grid; gap: var(--ui-space-3); }
+.companies-product-card h4 { margin: 0.4rem 0 0; font-size: 1.1rem; }
+.companies-product-card .companies-card-head { justify-content: space-between; }
+.companies-product-price { margin: 0; }
+.companies-product-price strong { font-size: 1.3rem; }
+.companies-product-status { margin: 0; font-size: 0.83rem; }
+.companies-product-listed { margin: 0; font-size: 0.8rem; }
+.companies-withdrawn-products { margin-top: var(--ui-space-3); }
+.companies-demand-note { margin: 0; padding: 0.75rem; border-left: 3px solid var(--ui-gold); background: var(--ui-surface-raised); font-size: 0.83rem; line-height: 1.5; }
+.companies-demand-note span { display: block; margin-top: 0.25rem; color: var(--ui-dim); }
+.companies-product-specs { display: grid; gap: 0.55rem; }
+.companies-product-specs > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.25rem 0.75rem; }
+.companies-product-specs dt { color: var(--ui-dim); }
+.companies-product-specs dd { margin: 0; font-weight: 600; }
+
+@media (max-width: 640px) {
+  .companies-section-grid, .companies-grid { grid-template-columns: 1fr; }
+  .companies-disclosure > summary > span { display: block; margin: 0.4rem 0 0; }
+  .co-toolbar input[type='search'] { min-width: 0; width: 100%; }
+}

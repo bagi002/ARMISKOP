@@ -20,6 +20,21 @@ function createHatchPattern(ctx, holderColor, officialColor) {
   return pattern;
 }
 
+// Obod okupirane teritorije (REQ-SW-616): isprekidana crvena linija sa tamnim podmetacem, da se
+// front i zauzeto vide i bez citanja srafure.
+function paintOccupationEdges(ctx, scene, px) {
+  if (!scene.hatches.length) return;
+  ctx.save();
+  ctx.strokeStyle = 'rgba(20, 6, 6, 0.7)';
+  ctx.lineWidth = px(3.2);
+  for (const hatch of scene.hatches) ctx.stroke(hatch.path);
+  ctx.strokeStyle = '#ff6b5a';
+  ctx.lineWidth = px(1.6);
+  ctx.setLineDash([px(6), px(4)]);
+  for (const hatch of scene.hatches) ctx.stroke(hatch.path);
+  ctx.restore();
+}
+
 // ctx je u koordinatama mape; pixelsPerUnit pretvara debljine linija iz piksela.
 function paintStaticLayers(ctx, scene, pixelsPerUnit) {
   const px = (value) => value / pixelsPerUnit;
@@ -51,6 +66,7 @@ function paintStaticLayers(ctx, scene, pixelsPerUnit) {
   ctx.strokeStyle = '#0a1417';
   ctx.lineWidth = px(2);
   ctx.stroke(scene.silhouette);
+  paintOccupationEdges(ctx, scene, px);
 }
 
 function resolveTierScale(fitPixelsPerUnit, pixelsPerUnit) {

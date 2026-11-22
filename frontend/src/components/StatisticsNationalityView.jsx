@@ -9,6 +9,7 @@ import {
   resolveNationalitySeries
 } from '../utils/statisticsNationalityUi';
 import NationalityDonut from './NationalityDonut';
+import { EmptyState } from './ui';
 import StatisticsLineChart from './StatisticsLineChart';
 import StatisticsSummaryTable from './StatisticsSummaryTable';
 
@@ -20,12 +21,12 @@ function StatisticsNationalityView({ turns, states, nationalities, scope, modeKe
   const isWorld = scope === WORLD_KEY;
   const series = resolveNationalitySeries(states, scope);
   if (series.length === 0) {
-    return <p className="city-empty-note muted-text">Jos nema snimaka sa nacionalnoscu. Podaci se pojavljuju posle sledeceg poteza.</p>;
+    return <EmptyState title="Nema snimaka" message="Jos nema snimaka sa nacionalnoscu. Podaci se pojavljuju posle sledeceg poteza." />;
   }
 
   const groups = resolveNationalityGroups(series, nationalities ?? []);
   const lines = buildNationalityLines(series, groups, modeKey);
-  const latest = buildLatestSlices(series, groups, isWorld ? null : scope);
+  const latest = buildLatestSlices(series, groups, isWorld ? null : states.find((state) => String(state.id) === String(scope))?.nationalityId ?? null);
 
   return (
     <>
@@ -41,7 +42,7 @@ function StatisticsNationalityView({ turns, states, nationalities, scope, modeKe
             centerValue={isWorld ? String(Object.keys(series.at(-1).nationalities).length) : formatPercent(latest.homePercent, 0)}
             centerLabel={isWorld ? 'nacija' : 'domaci'}
           />
-          <figcaption className="muted-text">Sastav u poslednjem snimku</figcaption>
+          <figcaption className="so-note">Sastav u poslednjem snimku</figcaption>
         </figure>
         <StatisticsSummaryTable
           nameLabel="Nacionalnost"

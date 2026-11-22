@@ -1,6 +1,7 @@
 import { ENGINEER_SKILLS } from '../../../../shared/education/index.js';
 import { formatShare, marginalGain, skillMeta } from '../../utils/educationUi';
 import { EngineerAvatar, SkillChip } from './EducationBadges';
+import { FillBar } from '../ui';
 
 const SAMPLE_LEVEL = 3;
 
@@ -12,7 +13,7 @@ function FactoryEngineerEffects({ factory }) {
     <section className="factory-engineer-effects" aria-label="Inzenjeri fabrike">
       <header>
         <strong>Inzenjeri</strong>
-        <span className="muted-text">
+        <span className="ui-muted">
           {engineers.length > 0 ? `${engineers.length} u fabrici · bez ogranicenja broja` : 'Inzenjeri sami dolaze iz univerziteta drzave'}
         </span>
       </header>
@@ -34,14 +35,13 @@ function FactoryEngineerEffects({ factory }) {
           return (
             <li key={skill.key} className={`skill-${skill.key}`}>
               <span className="factory-effect-label"><span aria-hidden="true">{meta.icon}</span> {meta.label}</span>
-              <span
+              <FillBar
                 className="factory-effect-track"
-                title={`${formatShare(value)} od najvise ${formatShare(skill.max, 0)} (zbir nivoa ${effects.levelSums?.[skill.key] ?? 0})`}
-              >
-                <span style={{ width: `${(value / skill.max) * 100}%` }} />
-              </span>
+                ratio={value / skill.max}
+                label={`${meta.label}: ${formatShare(value)} od ${formatShare(skill.max, 0)}`}
+              />
               <span className="factory-effect-value">{formatShare(value)}</span>
-              <small className="muted-text">sledeci nivoa {SAMPLE_LEVEL}: +{formatShare(marginalGain(effects, skill.key, SAMPLE_LEVEL))}</small>
+              <small className="ui-muted">sledeci nivoa {SAMPLE_LEVEL}: +{formatShare(marginalGain(effects, skill.key, SAMPLE_LEVEL))}</small>
             </li>
           );
         })}

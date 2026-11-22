@@ -1,35 +1,17 @@
-import { useEffect } from 'react';
 import ArmyNodeHeader from './node/ArmyNodeHeader';
+import { GameButton, GameModal } from '../ui';
 
-// Iskacuci prozor upravljanja cvorom na kartici Raspored (REQ-SW-502): otvara se desnim klikom na
-// karticu u dijagramu i sadrzi zaglavlje cvora sa svim akcijama. Ispod je modala akcija, pa se
-// akcija otvara preko njega; zatvara se na ✕, Escape ili klik van prozora.
+// Bocni panel cvora (REQ-SW-502): uvijek zatvoriv (Esc / klik van / ESC dugme) da backdrop ne
+// blokira cijeli UI dok traje druga radnja; akcije i dalje zatvaraju panel prije svog modala.
 function ArmyNodePopup({ commandCenter, nodeActions, isSaving, onOpenWeapons, onClose }) {
-  useEffect(() => {
-    const onKeyDown = (event) => {
-      if (event.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [onClose]);
-
-  return (
-    <div className="army-node-popup-overlay" role="presentation" onClick={onClose}>
-      <section className="panel-card army-node-popup" role="dialog" aria-modal="true" aria-label="Upravljanje cvorom"
-        onClick={(event) => event.stopPropagation()}>
-        <button type="button" className="button ghost army-node-popup-close" onClick={onClose} aria-label="Zatvori">✕</button>
-        <ArmyNodeHeader
-          commandCenter={commandCenter}
-          nodeActions={nodeActions}
-          isSaving={isSaving}
-          onSelectCategory={(category) => onOpenWeapons({ cat: category })}
-          extraAction={(
-            <button type="button" className="button ghost" onClick={() => onOpenWeapons()}>Naoruzanje cvora →</button>
-          )}
-        />
-      </section>
-    </div>
-  );
+  const closeThen = (handler) => (...args) => { onClose(); return handler(...args); };
+  const actions = Object.fromEntries(Object.entries(nodeActions).map(([key, handler]) =>
+    [key, typeof handler === 'function' ? closeThen(handler) : handler]));
+  return <GameModal isOpen size="side" eyebrow="Raspored vojske" title="Detalji cvora" onClose={onClose}
+    footer={<GameButton disabled={isSaving} onClick={closeThen(onOpenWeapons)}>Naoruzanje cvora →</GameButton>}>
+    <ArmyNodeHeader commandCenter={commandCenter} nodeActions={actions} isSaving={isSaving}
+      onSelectCategory={(category) => closeThen(onOpenWeapons)({ cat: category })} />
+  </GameModal>;
 }
 
 export default ArmyNodePopup;

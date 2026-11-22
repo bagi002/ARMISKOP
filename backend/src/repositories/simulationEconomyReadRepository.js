@@ -27,7 +27,7 @@ async function listEconomyStates(simulationId) {
     `
       SELECT id, name, color, starting_budget, territories, ${budgetPotsColumn('simulation_states.id')}
       FROM simulation_states
-      WHERE simulation_id = ? AND is_confederation = 0 AND is_un_entity = 0
+      WHERE simulation_id = ? AND is_confederation = 0 AND is_un_entity = 0 AND absorbed_into_state_id IS NULL
       ORDER BY id ASC;
     `,
     [simulationId]
@@ -52,7 +52,7 @@ async function findEconomyState(simulationId, stateId) {
       FROM simulation_states s
       LEFT JOIN simulation_confederation_members link ON link.member_state_id = s.id
       LEFT JOIN simulation_states parent ON parent.id = link.confederation_state_id
-      WHERE s.simulation_id = ? AND s.id = ?;
+      WHERE s.simulation_id = ? AND s.id = ? AND s.absorbed_into_state_id IS NULL;
     `,
     [simulationId, stateId]
   );

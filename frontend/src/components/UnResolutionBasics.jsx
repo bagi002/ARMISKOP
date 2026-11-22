@@ -53,7 +53,7 @@ function UnResolutionBasics({ draft, memberStates, supersedableResolutions, onDr
           <span className="un-field-label">
             {draft.resolutionKind === 'repeal' ? 'Rezolucije koje se ukidaju' : 'Rezolucije koje se menjaju'}
           </span>
-          {supersedableResolutions.length === 0 ? <p className="muted-text">Nema rezolucija na snazi koje se mogu menjati.</p> : null}
+          {supersedableResolutions.length === 0 ? <p className="ui-muted">Nema rezolucija na snazi koje se mogu menjati.</p> : null}
           {supersedableResolutions.map((resolution) => {
             const isSelected = draft.supersedesResolutionIds.includes(String(resolution.id));
             return (

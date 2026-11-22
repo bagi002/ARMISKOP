@@ -1,7 +1,7 @@
-import { useState } from 'react';
 import { PARAMETER_HINTS, formatParameterValue } from '../../utils/companyAgentUi';
 import { PARAMETER_OWNER_LABELS, SOURCE_LABELS } from '../../utils/companyUi';
 import { formatTurn } from '../../utils/procurementUi';
+import { Chip, GameButton } from '../ui';
 
 function describeChange(parameter, timeline) {
   if (parameter.source === 'initial') return 'nije menjan';
@@ -10,63 +10,84 @@ function describeChange(parameter, timeline) {
   return parts.join(' · ');
 }
 
-// Jedan parametar agenta: vrednost, pocetna vrednost (nagib misije), korak, logicke granice i poslednja promena (REQ-SW-170).
-function CompanyParameterRow({ parameter, isTilted, timeline, isBusy, onSave, readOnly = false }) {
-  const [draft, setDraft] = useState(null);
-  const value = Number(draft?.value);
-  const invalid = draft ? !Number.isFinite(value) || draft.value === '' || value < parameter.min || value > parameter.max : false;
+function isInvalid(parameter, draft) {
+  if (!draft) return false;
+  const value = Number(draft.value);
+  return !Number.isFinite(value) || draft.value === '' || value < parameter.min || value > parameter.max;
+}
 
-  const save = async () => {
-    const saved = await onSave(parameter, { ...draft, value });
-    if (saved) setDraft(null);
-  };
-
-  return (
-    <tr className={draft ? 'companies-edit-row' : ''}>
-      <td>
-        <strong>{parameter.label}</strong>
-        {isTilted ? <span className="procurement-badge">misija</span> : null}
-        <span className="muted-text procurement-subline" title={parameter.key}>{PARAMETER_HINTS[parameter.key] ?? ''}</span>
-      </td>
-      <td>
-        {draft ? (
+// Kolone DataTable-a za parametre agenta (REQ-SW-170, REQ-SW-633): vrednost, pocetna vrednost (nagib misije), korak,
+// logicke granice i poslednja promena; nacrt izmjene (draft) po parametru drzi roditelj.
+function buildParameterColumns({ drafts, setDraft, tiltKeys, timeline, isBusy, onSave, readOnly = false }) {
+  const columns = [
+    {
+      key: 'label', label: 'Parametar',
+      render: (parameter) => (
+        <>
+          <strong>{parameter.label}</strong>
+          {tiltKeys.has(parameter.key) ? <Chip tone="gold">misija</Chip> : null}
+          <span className="ui-muted procurement-subline" title={parameter.key}>{PARAMETER_HINTS[parameter.key] ?? ''}</span>
+        </>
+      )
+    },
+    {
+      key: 'value', label: 'Vrednost',
+      render: (parameter) => {
+        const draft = drafts[parameter.key];
+        return draft ? (
           <input type="number" step={parameter.step || 'any'} min={parameter.min} max={parameter.max} value={draft.value}
-            aria-label={`Nova vrednost: ${parameter.label}`} onChange={(event) => setDraft({ ...draft, value: event.target.value })} />
+            aria-label={`Nova vrednost: ${parameter.label}`} onChange={(event) => setDraft(parameter.key, { ...draft, value: event.target.value })} />
         ) : (
           <>
             <strong>{formatParameterValue(parameter.value)}</strong>
-            <span className="muted-text procurement-subline">pocetno {formatParameterValue(parameter.initial)}</span>
+            <span className="ui-muted procurement-subline">pocetno {formatParameterValue(parameter.initial)}</span>
           </>
-        )}
-      </td>
-      <td>
-        ±{formatParameterValue(parameter.step)}
-        <span className="muted-text procurement-subline">{formatParameterValue(parameter.min)} do {formatParameterValue(parameter.max)}</span>
-      </td>
-      <td>{PARAMETER_OWNER_LABELS[parameter.changedBy] ?? parameter.changedBy}</td>
-      <td>
-        {draft ? (
-          <input type="text" placeholder="Razlog (upisuje se u istoriju)" value={draft.reason} maxLength={200}
-            onChange={(event) => setDraft({ ...draft, reason: event.target.value })} />
+        );
+      }
+    },
+    {
+      key: 'step', label: 'Korak · granice',
+      render: (parameter) => (
+        <>
+          ±{formatParameterValue(parameter.step)}
+          <span className="ui-muted procurement-subline">{formatParameterValue(parameter.min)} do {formatParameterValue(parameter.max)}</span>
+        </>
+      )
+    },
+    { key: 'changedBy', label: 'Menja', render: (parameter) => PARAMETER_OWNER_LABELS[parameter.changedBy] ?? parameter.changedBy },
+    {
+      key: 'lastChange', label: 'Poslednja promena',
+      render: (parameter) => {
+        const draft = drafts[parameter.key];
+        return draft ? (
+          <input type="text" placeholder="Razlog (upisuje se u istoriju)" value={draft.reason} maxLength={200} aria-label={`Razlog: ${parameter.label}`}
+            onChange={(event) => setDraft(parameter.key, { ...draft, reason: event.target.value })} />
         ) : (
           <>
             {describeChange(parameter, timeline)}
-            {parameter.source !== 'initial' && parameter.reason ? <span className="muted-text procurement-subline">{parameter.reason}</span> : null}
+            {parameter.source !== 'initial' && parameter.reason ? <span className="ui-muted procurement-subline">{parameter.reason}</span> : null}
           </>
-        )}
-      </td>
-      {readOnly ? null : <td className="companies-row-actions">
-        {draft ? (
-          <>
-            <button type="button" className="button primary" onClick={save} disabled={isBusy || invalid}>Sacuvaj</button>
-            <button type="button" className="button ghost" onClick={() => setDraft(null)} disabled={isBusy}>Odustani</button>
-          </>
-        ) : (
-          <button type="button" className="button ghost" onClick={() => setDraft({ value: parameter.value, reason: '' })} disabled={isBusy}>Postavi</button>
-        )}
-      </td>}
-    </tr>
-  );
+        );
+      }
+    }
+  ];
+  if (readOnly) return columns;
+  columns.push({
+    key: 'actions', label: 'Radnje', className: 'companies-row-actions',
+    render: (parameter) => {
+      const draft = drafts[parameter.key];
+      if (!draft) {
+        return <GameButton variant="ghost" onClick={() => setDraft(parameter.key, { value: parameter.value, reason: '' })} disabled={isBusy}>Postavi</GameButton>;
+      }
+      return (
+        <>
+          <GameButton variant="primary" onClick={() => onSave(parameter, { ...draft, value: Number(draft.value) })} disabled={isBusy || isInvalid(parameter, draft)}>Sacuvaj</GameButton>
+          <GameButton variant="ghost" onClick={() => setDraft(parameter.key, null)} disabled={isBusy}>Odustani</GameButton>
+        </>
+      );
+    }
+  });
+  return columns;
 }
 
-export default CompanyParameterRow;
+export default buildParameterColumns;

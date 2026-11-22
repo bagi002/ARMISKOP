@@ -16,7 +16,10 @@ const RELATION_DELTAS = Object.freeze({
   ultimatumAccepted: -10,
   occupiedCityPerTurn: -2,
   allianceRefused: -40,
-  pactBreakWithEveryone: -5
+  pactBreakWithEveryone: -5,
+  // Odbijen zahtjev republike za prava/budzet (REQ-SW-614 / REQ-SW-667): blaza kazna da
+  // 2–3 odbijanja ne gurnu clanicu ispod leaveRelation (-20) i ne raspade KF.
+  rightsDemandRejected: -6
 });
 
 const GRANT_MIN_DELTA = 5;

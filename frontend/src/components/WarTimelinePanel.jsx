@@ -1,4 +1,5 @@
 import { formatWarDate } from '../utils/simulationWarsUi';
+import { EmptyState } from './ui';
 
 const eventToneByType = {
   war_started: 'start',
@@ -12,12 +13,7 @@ const eventToneByType = {
 
 function WarTimelinePanel({ timeline }) {
   if (timeline.length === 0) {
-    return (
-      <div className="wars-empty-state">
-        <strong>Hronologija je prazna.</strong>
-        <span>Dogadjaji se beleze od pocetka rata.</span>
-      </div>
-    );
+    return <EmptyState title="Hronologija je prazna" message="Dogadjaji se beleze od pocetka rata." />;
   }
 
   return (

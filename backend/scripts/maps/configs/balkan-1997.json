@@ -1,0 +1,980 @@
+{
+  "id": "balkan-1997",
+  "name": "Balkan 1997",
+  "description": "Stvarna geografija Balkana 1997 (Natural Earth 1:10m + dejtonski entiteti): nezavisne drzave bivse Jugoslavije, BiH kao konfederacija Republike Srpske i Federacije BiH (Brcko i koridor pod RS, Gorazde spojeno sa Federacijom), Madjarska, Bugarska, Grcka, Albanija i Rumunija. 1 celija = 100 km²; svaka teritorija je povezana, bez eksklava i udaljenih ostrva.",
+  "suggestedStartYear": 1997,
+  "seed": "natural-earth-balkan-1997",
+  "bbox": [
+    13.0,
+    34.8,
+    30.0,
+    48.6
+  ],
+  "forestShare": 0.22,
+  "minPiece": 1,
+  "states": [
+    {
+      "name": "Slovenija",
+      "iso": [
+        "SVN"
+      ],
+      "color": "#3f9b8f",
+      "startingBudgetEur": 280000,
+      "cities": [
+        [
+          "Ljubljana",
+          46.056,
+          14.508
+        ],
+        [
+          "Maribor",
+          46.554,
+          15.646
+        ],
+        [
+          "Koper",
+          45.548,
+          13.73
+        ]
+      ]
+    },
+    {
+      "name": "Hrvatska",
+      "iso": [
+        "HRV"
+      ],
+      "color": "#2c5aa0",
+      "startingBudgetEur": 420000,
+      "cities": [
+        [
+          "Zagreb",
+          45.815,
+          15.982
+        ],
+        [
+          "Split",
+          43.508,
+          16.44
+        ],
+        [
+          "Rijeka",
+          45.327,
+          14.442
+        ],
+        [
+          "Osijek",
+          45.555,
+          18.695
+        ]
+      ]
+    },
+    {
+      "name": "BiH",
+      "type": "confederation",
+      "color": "#c9a227",
+      "startingBudgetEur": 160000,
+      "memberStates": [
+        {
+          "name": "Republika Srpska",
+          "geojson": "bih-entities-1997.geojson",
+          "match": {
+            "id": "RS"
+          },
+          "color": "#b0618f",
+          "startingBudgetEur": 140000,
+          "contributionPercent": 50,
+          "cities": [
+            [
+              "Banja Luka",
+              44.772,
+              17.191
+            ],
+            [
+              "Bijeljina",
+              44.759,
+              19.216
+            ],
+            [
+              "Trebinje",
+              42.712,
+              18.344
+            ]
+          ]
+        },
+        {
+          "name": "Federacija BiH",
+          "geojson": "bih-entities-1997.geojson",
+          "match": {
+            "id": "FBIH"
+          },
+          "color": "#5f9e5a",
+          "startingBudgetEur": 180000,
+          "contributionPercent": 50,
+          "cities": [
+            [
+              "Sarajevo",
+              43.856,
+              18.413
+            ],
+            [
+              "Tuzla",
+              44.538,
+              18.67
+            ],
+            [
+              "Mostar",
+              43.343,
+              17.808
+            ]
+          ]
+        }
+      ],
+      "iso": [
+        "BIH"
+      ]
+    },
+    {
+      "name": "Srbija",
+      "iso": [
+        "SRB",
+        "KOS"
+      ],
+      "color": "#c8553d",
+      "startingBudgetEur": 520000,
+      "cities": [
+        [
+          "Beograd",
+          44.817,
+          20.457
+        ],
+        [
+          "Pristina",
+          42.663,
+          21.166
+        ],
+        [
+          "Novi Sad",
+          45.255,
+          19.845
+        ],
+        [
+          "Nis",
+          43.321,
+          21.896
+        ],
+        [
+          "Kragujevac",
+          44.013,
+          20.912
+        ]
+      ]
+    },
+    {
+      "name": "Crna Gora",
+      "iso": [
+        "MNE"
+      ],
+      "color": "#8b5a3c",
+      "startingBudgetEur": 110000,
+      "cities": [
+        [
+          "Podgorica",
+          42.441,
+          19.263
+        ],
+        [
+          "Niksic",
+          42.773,
+          18.944
+        ]
+      ]
+    },
+    {
+      "name": "Makedonija",
+      "iso": [
+        "MKD"
+      ],
+      "color": "#d6c043",
+      "startingBudgetEur": 130000,
+      "cities": [
+        [
+          "Skopje",
+          41.998,
+          21.425
+        ],
+        [
+          "Bitola",
+          41.031,
+          21.334
+        ],
+        [
+          "Ohrid",
+          41.123,
+          20.802
+        ]
+      ]
+    },
+    {
+      "name": "Bugarska",
+      "iso": [
+        "BGR"
+      ],
+      "color": "#7b5ea7",
+      "startingBudgetEur": 450000,
+      "cities": [
+        [
+          "Sofija",
+          42.697,
+          23.322
+        ],
+        [
+          "Plovdiv",
+          42.135,
+          24.745
+        ],
+        [
+          "Varna",
+          43.214,
+          27.915
+        ],
+        [
+          "Burgas",
+          42.505,
+          27.462
+        ],
+        [
+          "Ruse",
+          43.856,
+          25.971
+        ],
+        [
+          "Stara Zagora",
+          42.426,
+          25.626
+        ]
+      ]
+    },
+    {
+      "name": "Grcka",
+      "iso": [
+        "GRC"
+      ],
+      "color": "#3f86c0",
+      "startingBudgetEur": 1400000,
+      "cities": [
+        [
+          "Atina",
+          37.984,
+          23.728
+        ],
+        [
+          "Solun",
+          40.64,
+          22.944
+        ],
+        [
+          "Patras",
+          38.246,
+          21.735
+        ],
+        [
+          "Larisa",
+          39.64,
+          22.419
+        ],
+        [
+          "Kavala",
+          40.937,
+          24.406
+        ],
+        [
+          "Janjina",
+          39.665,
+          20.852
+        ]
+      ]
+    },
+    {
+      "name": "Albanija",
+      "iso": [
+        "ALB"
+      ],
+      "color": "#8e2f66",
+      "startingBudgetEur": 160000,
+      "cities": [
+        [
+          "Tirana",
+          41.328,
+          19.818
+        ],
+        [
+          "Drac",
+          41.323,
+          19.455
+        ],
+        [
+          "Skadar",
+          42.068,
+          19.512
+        ]
+      ]
+    },
+    {
+      "name": "Rumunija",
+      "iso": [
+        "ROU"
+      ],
+      "color": "#d08a2e",
+      "startingBudgetEur": 900000,
+      "cities": [
+        [
+          "Bukurest",
+          44.426,
+          26.103
+        ],
+        [
+          "Konstanca",
+          44.16,
+          28.635
+        ],
+        [
+          "Jasi",
+          47.158,
+          27.601
+        ],
+        [
+          "Temisvar",
+          45.749,
+          21.227
+        ],
+        [
+          "Kluz",
+          46.771,
+          23.59
+        ],
+        [
+          "Galac",
+          45.435,
+          28.008
+        ],
+        [
+          "Brasov",
+          45.658,
+          25.601
+        ],
+        [
+          "Krajova",
+          44.33,
+          23.795
+        ]
+      ]
+    },
+    {
+      "name": "Madjarska",
+      "iso": [
+        "HUN"
+      ],
+      "color": "#8f9e45",
+      "startingBudgetEur": 600000,
+      "cities": [
+        [
+          "Budimpesta",
+          47.498,
+          19.04
+        ],
+        [
+          "Debrecin",
+          47.531,
+          21.639
+        ],
+        [
+          "Miskolc",
+          48.103,
+          20.778
+        ],
+        [
+          "Segedin",
+          46.253,
+          20.148
+        ],
+        [
+          "Pecuj",
+          46.072,
+          18.233
+        ]
+      ]
+    }
+  ],
+  "scenario": {
+    "startingInfrastructure": 50,
+    "relations": [
+      {
+        "a": "Srbija",
+        "b": "Crna Gora",
+        "value": 55
+      },
+      {
+        "a": "Srbija",
+        "b": "Republika Srpska",
+        "value": 60
+      },
+      {
+        "a": "Crna Gora",
+        "b": "Republika Srpska",
+        "value": 30
+      },
+      {
+        "a": "Hrvatska",
+        "b": "Federacija BiH",
+        "value": 30
+      },
+      {
+        "a": "Republika Srpska",
+        "b": "Federacija BiH",
+        "value": -45
+      },
+      {
+        "a": "Srbija",
+        "b": "Federacija BiH",
+        "value": -35
+      },
+      {
+        "a": "Hrvatska",
+        "b": "Republika Srpska",
+        "value": -40
+      },
+      {
+        "a": "Srbija",
+        "b": "Hrvatska",
+        "value": -30
+      },
+      {
+        "a": "Srbija",
+        "b": "Albanija",
+        "value": -45
+      },
+      {
+        "a": "Crna Gora",
+        "b": "Albanija",
+        "value": -15
+      },
+      {
+        "a": "Makedonija",
+        "b": "Albanija",
+        "value": -10
+      },
+      {
+        "a": "Makedonija",
+        "b": "Grcka",
+        "value": -15
+      },
+      {
+        "a": "Makedonija",
+        "b": "Bugarska",
+        "value": -5
+      },
+      {
+        "a": "Makedonija",
+        "b": "Srbija",
+        "value": 5
+      },
+      {
+        "a": "Srbija",
+        "b": "Grcka",
+        "value": 35
+      },
+      {
+        "a": "Grcka",
+        "b": "Albanija",
+        "value": -5
+      },
+      {
+        "a": "Grcka",
+        "b": "Bugarska",
+        "value": 20
+      },
+      {
+        "a": "Bugarska",
+        "b": "Rumunija",
+        "value": 20
+      },
+      {
+        "a": "Bugarska",
+        "b": "Srbija",
+        "value": 0
+      },
+      {
+        "a": "Rumunija",
+        "b": "Srbija",
+        "value": 15
+      },
+      {
+        "a": "Rumunija",
+        "b": "Madjarska",
+        "value": 15
+      },
+      {
+        "a": "Madjarska",
+        "b": "Srbija",
+        "value": -10
+      },
+      {
+        "a": "Madjarska",
+        "b": "Hrvatska",
+        "value": 25
+      },
+      {
+        "a": "Madjarska",
+        "b": "Slovenija",
+        "value": 30
+      },
+      {
+        "a": "Slovenija",
+        "b": "Hrvatska",
+        "value": -5
+      }
+    ],
+    "treaties": [],
+    "armies": {
+      "BiH": [],
+      "Republika Srpska": [
+        {
+          "name": "Policija Republike Srpske",
+          "personnel": 500,
+          "unitType": "special"
+        }
+      ],
+      "Federacija BiH": [
+        {
+          "name": "Policija Federacije BiH",
+          "personnel": 500,
+          "unitType": "special"
+        }
+      ],
+      "Slovenija": [],
+      "Hrvatska": [],
+      "Srbija": [],
+      "Crna Gora": [],
+      "Makedonija": [],
+      "Bugarska": [],
+      "Grcka": [],
+      "Albanija": [],
+      "Rumunija": [],
+      "Madjarska": []
+    },
+    "armyNames": {
+      "BiH": [
+        "OS BiH"
+      ],
+      "Republika Srpska": [
+        "Policija Republike Srpske"
+      ],
+      "Federacija BiH": [
+        "Policija Federacije BiH"
+      ],
+      "Slovenija": [
+        "Slovenska vojska"
+      ],
+      "Hrvatska": [
+        "Hrvatska vojska"
+      ],
+      "Srbija": [
+        "Vojska Srbije"
+      ],
+      "Crna Gora": [
+        "Vojska Crne Gore"
+      ],
+      "Makedonija": [
+        "Armija Republike Makedonije"
+      ],
+      "Bugarska": [
+        "Bugarska armija"
+      ],
+      "Grcka": [
+        "Grcka vojska"
+      ],
+      "Albanija": [
+        "Oruzane snage Albanije"
+      ],
+      "Rumunija": [
+        "Rumunska armija"
+      ],
+      "Madjarska": [
+        "Madjarska vojska"
+      ]
+    },
+    "confederationRules": {
+      "Republika Srpska": {
+        "armyAllowed": true,
+        "armyLimit": 500,
+        "unAllowed": false,
+        "powerBias": -40,
+        "independenceDesire": 75,
+        "stanceLocked": true
+      },
+      "Federacija BiH": {
+        "armyAllowed": true,
+        "armyLimit": 500,
+        "unAllowed": false,
+        "powerBias": 50,
+        "independenceDesire": 0,
+        "stanceLocked": true
+      }
+    },
+    "unMembers": [
+      "Slovenija",
+      "Hrvatska",
+      "BiH",
+      "Makedonija",
+      "Bugarska",
+      "Grcka",
+      "Albanija",
+      "Rumunija",
+      "Madjarska"
+    ]
+  },
+  "countriesResolution": "10m",
+  "borderFixes": [
+    {
+      "to": "Republika Srpska",
+      "why": "Brcko 1997: grad i Posavski koridor drzi RS (Distrikt tek od 1999/2000)",
+      "line": [
+        [
+          44.92,
+          18.45
+        ],
+        [
+          44.872,
+          18.81
+        ],
+        [
+          44.82,
+          19.05
+        ]
+      ]
+    },
+    {
+      "to": "Federacija BiH",
+      "why": "Gorazde: dejtonski koridor prema Sarajevu",
+      "line": [
+        [
+          43.82,
+          18.36
+        ],
+        [
+          43.69,
+          18.62
+        ],
+        [
+          43.667,
+          18.976
+        ]
+      ]
+    },
+    {
+      "to": "Hrvatska",
+      "why": "Dubrovacko primorje i Konavle: pojas uzi od celije",
+      "line": [
+        [
+          42.82,
+          17.82
+        ],
+        [
+          42.65,
+          18.09
+        ],
+        [
+          42.55,
+          18.3
+        ]
+      ]
+    },
+    {
+      "to": "Federacija BiH",
+      "why": "Neum: izlaz BiH na more",
+      "line": [
+        [
+          42.98,
+          17.69
+        ],
+        [
+          42.923,
+          17.615
+        ]
+      ]
+    },
+    {
+      "to": "Hrvatska",
+      "why": "Vukovar: grad na Dunavu pripada Hrvatskoj",
+      "line": [
+        [
+          45.351,
+          18.998
+        ]
+      ]
+    },
+    {
+      "to": "Republika Srpska",
+      "why": "Zaledje Dubrovnika: usamljena celija FBiH odsjecena sirinom heksagona",
+      "line": [
+        [
+          42.65,
+          18.24
+        ]
+      ]
+    },
+    {
+      "to": "Republika Srpska",
+      "why": "Bez eksklava: Orasje pripojeno Posavskom koridoru RS",
+      "line": [
+        [
+          45.01,
+          18.66
+        ],
+        [
+          45.03,
+          18.69
+        ]
+      ]
+    },
+    {
+      "to": "Republika Srpska",
+      "why": "Bez eksklava: Odzak pripojen Posavskom koridoru RS",
+      "line": [
+        [
+          45.09,
+          18.31
+        ],
+        [
+          45.01,
+          18.33
+        ]
+      ]
+    },
+    {
+      "to": "Hrvatska",
+      "why": "Bez eksklava: Peljesac spaja Dubrovnik sa ostatkom Hrvatske, Neum ostaje FBiH",
+      "line": [
+        [
+          43.12,
+          17.45
+        ],
+        [
+          43.02,
+          17.4
+        ],
+        [
+          42.96,
+          17.36
+        ],
+        [
+          42.84,
+          17.62
+        ],
+        [
+          42.82,
+          17.82
+        ]
+      ]
+    },
+    {
+      "to": "Grcka",
+      "why": "Bez eksklava: Krf spojen sa Grckom preko uskog moreuza",
+      "line": [
+        [
+          39.62,
+          19.92
+        ],
+        [
+          39.5,
+          20.1
+        ],
+        [
+          39.5,
+          20.3
+        ]
+      ]
+    },
+    {
+      "to": "Hrvatska",
+      "why": "Bez eksklava: Peljesac obilazi Neumski zaliv",
+      "line": [
+        [
+          42.821,
+          17.446
+        ]
+      ]
+    },
+    {
+      "to": "Federacija BiH",
+      "why": "Neumski zaliv je kopno: zatvoreno more se crta kao krug, a prolaz bi odsjekao Dubrovnik",
+      "line": [
+        [
+          42.905,
+          17.506
+        ]
+      ]
+    },
+    {
+      "to": "Republika Srpska",
+      "why": "Sirina RS: Brcko",
+      "line": [
+        [
+          44.757,
+          18.74
+        ]
+      ]
+    },
+    {
+      "to": "Republika Srpska",
+      "why": "Sirina RS: Semberija - Zvornik",
+      "line": [
+        [
+          44.588,
+          19.019
+        ],
+        [
+          44.504,
+          18.955
+        ],
+        [
+          44.42,
+          18.891
+        ]
+      ]
+    },
+    {
+      "to": "Republika Srpska",
+      "why": "Sirina RS: juzno od Gorazda",
+      "line": [
+        [
+          43.578,
+          18.794
+        ]
+      ]
+    },
+    {
+      "to": "Republika Srpska",
+      "why": "Sirina RS: Foca - Cajnice, pomak granice Crne Gore za dvije celije",
+      "line": [
+        [
+          43.494,
+          18.998
+        ],
+        [
+          43.494,
+          19.131
+        ]
+      ]
+    },
+    {
+      "to": "Grcka",
+      "why": "Krfski moreuz: juzni dio spojen sa kopnom",
+      "line": [
+        [
+          39.623,
+          20.02
+        ],
+        [
+          39.623,
+          20.146
+        ]
+      ]
+    },
+    {
+      "sea": true,
+      "why": "Velebitski kanal: prolaz na more",
+      "line": [
+        [
+          44.336,
+          15.183
+        ]
+      ]
+    },
+    {
+      "sea": true,
+      "why": "Krfski moreuz: sjeverni prolaz na more",
+      "line": [
+        [
+          39.791,
+          19.891
+        ]
+      ]
+    },
+    {
+      "sea": true,
+      "why": "Eubejski zaliv: prolaz Oreos na more",
+      "line": [
+        [
+          38.95,
+          22.889
+        ]
+      ]
+    },
+    {
+      "sea": true,
+      "why": "Korintski zaliv: prolaz Rio na more",
+      "line": [
+        [
+          38.36,
+          21.708
+        ]
+      ]
+    }
+  ],
+  "decor": {
+    "borderRivers": true,
+    "riverNames": {
+      "Evros": "Marica",
+      "Drau": "Drava",
+      "Haliacmon": "Alijakmon",
+      "Strymnas": "Struma",
+      "Mures": "Moris",
+      "Drin": "Drim",
+      "Ialomita": "Jalomica",
+      "Bratul Sfintu Gheorghe": "Dunav (Sveti Djordje)",
+      "Bratul Sulina": "Dunav (Sulina)",
+      "Borcea": "Dunav (Borca)"
+    },
+    "skipRivers": [
+      "Soroksari Duna",
+      "Ferenc Csatorna"
+    ],
+    "longLakes": [
+      {
+        "center": [
+          46.85,
+          17.75
+        ],
+        "radiusKm": 45,
+        "circles": [
+          [
+            46.74,
+            17.35,
+            0.8
+          ],
+          [
+            46.8,
+            17.52,
+            0.8
+          ],
+          [
+            46.86,
+            17.7,
+            0.8
+          ],
+          [
+            46.93,
+            17.88,
+            0.8
+          ],
+          [
+            47.0,
+            18.06,
+            0.8
+          ]
+        ]
+      }
+    ]
+  }
+}

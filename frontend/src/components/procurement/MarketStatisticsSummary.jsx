@@ -1,5 +1,6 @@
 import { formatRoundedCurrency } from '../../utils/displayNumber';
 import { formatIndex, formatPercent, formatUnits, lastValue, sumLast } from '../../utils/industryStatisticsUi';
+import { DataTable, GamePanel } from '../ui';
 
 function resolveLeader(companies, categoryKey) {
   let leader = null;
@@ -13,52 +14,43 @@ function resolveLeader(companies, categoryKey) {
 
 const show = (value, format) => (value === null || value === undefined ? '-' : format(value));
 
+function summaryColumns(companies) {
+  const flow = (key) => (category) => formatUnits(sumLast(category.series, key));
+  const state = (key, format) => (category) => show(lastValue(category.series, key), format);
+  return [
+    { key: 'label', label: 'Kategorija' },
+    { key: 'orders', label: 'Porudzbine', align: 'right', render: flow('orderUnits') },
+    { key: 'value', label: 'Vrednost', align: 'right', render: (category) => formatRoundedCurrency(sumLast(category.series, 'orderValue')) },
+    {
+      key: 'unitPrice', label: 'Cena / kom', align: 'right',
+      render: (category) => {
+        const units = sumLast(category.series, 'orderUnits');
+        return category.key !== 'all' && units > 0 ? formatRoundedCurrency(sumLast(category.series, 'orderValue') / units) : '-';
+      }
+    },
+    { key: 'delivered', label: 'Isporuceno', align: 'right', render: flow('deliveredUnits') },
+    { key: 'offers', label: 'Ponude', align: 'right', render: state('offerCount', String) },
+    { key: 'stock', label: 'Zaliha', align: 'right', render: state('stockUnits', formatUnits) },
+    { key: 'backlog', label: 'Zaostalo', align: 'right', render: state('backlogUnits', formatUnits) },
+    { key: 'hhi', label: 'HHI', align: 'right', render: state('hhi', formatIndex) },
+    {
+      key: 'leader', label: 'Lider (udeo)',
+      render: (category) => {
+        const leader = resolveLeader(companies, category.key);
+        return leader ? `${leader.name} (${formatPercent(leader.share)})` : '-';
+      }
+    }
+  ];
+}
+
 // Presek trzista po kategoriji za poslednja 4 zavrsena poteza (REQ-SW-182).
 function MarketStatisticsSummary({ categories, companies }) {
   return (
-    <section className="panel-card economy-card stats-card">
-      <h2>Presek trzista - poslednja 4 poteza</h2>
-      <p className="muted-text">Tokovi su zbir poslednja 4 zavrsena poteza; ponuda, zaliha, zaostale narudzbine i HHI su stanje na kraju poslednjeg poteza.</p>
-      <div className="states-table-wrap">
-        <table className="states-table economy-table">
-          <thead>
-            <tr>
-              <th>Kategorija</th>
-              <th className="numeric">Porudzbine</th>
-              <th className="numeric">Vrednost</th>
-              <th className="numeric">Cena / kom</th>
-              <th className="numeric">Isporuceno</th>
-              <th className="numeric">Ponude</th>
-              <th className="numeric">Zaliha</th>
-              <th className="numeric">Zaostalo</th>
-              <th className="numeric">HHI</th>
-              <th>Lider (udeo)</th>
-            </tr>
-          </thead>
-          <tbody>
-            {categories.map((category) => {
-              const units = sumLast(category.series, 'orderUnits');
-              const value = sumLast(category.series, 'orderValue');
-              const leader = resolveLeader(companies, category.key);
-              return (
-                <tr key={category.key} className={category.key === 'all' ? 'stats-total-row' : ''}>
-                  <td>{category.label}</td>
-                  <td className="numeric">{formatUnits(units)}</td>
-                  <td className="numeric">{formatRoundedCurrency(value)}</td>
-                  <td className="numeric">{category.key !== 'all' && units > 0 ? formatRoundedCurrency(value / units) : '-'}</td>
-                  <td className="numeric">{formatUnits(sumLast(category.series, 'deliveredUnits'))}</td>
-                  <td className="numeric">{show(lastValue(category.series, 'offerCount'), String)}</td>
-                  <td className="numeric">{show(lastValue(category.series, 'stockUnits'), formatUnits)}</td>
-                  <td className="numeric">{show(lastValue(category.series, 'backlogUnits'), formatUnits)}</td>
-                  <td className="numeric">{show(lastValue(category.series, 'hhi'), formatIndex)}</td>
-                  <td>{leader ? `${leader.name} (${formatPercent(leader.share)})` : '-'}</td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
-    </section>
+    <GamePanel title="Presek trzista - poslednja 4 poteza">
+      <p className="ui-muted">Tokovi su zbir poslednja 4 zavrsena poteza; ponuda, zaliha, zaostale narudzbine i HHI su stanje na kraju poslednjeg poteza.</p>
+      <DataTable label="Presek trzista" columns={summaryColumns(companies)} rows={categories} rowKey="key"
+        rowClassName={(category) => (category.key === 'all' ? 'procurement-total-row' : undefined)} emptyTitle="Nema kategorija" />
+    </GamePanel>
   );
 }
 

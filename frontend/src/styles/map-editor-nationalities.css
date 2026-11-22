@@ -1,0 +1,26 @@
+/* Korak Nacionalnosti editora mapa (REQ-SW-644). */
+.me-nations h4 { margin: 0 0 10px; color: var(--ui-gold); font: 600 1rem var(--ui-font-display); }
+.me-nation-row { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 8px; align-items: center; margin-bottom: 6px; }
+.me-nation-row input[type='color'] { width: 44px; height: 32px; padding: 0; border: 1px solid var(--ui-forest); background: transparent; }
+.me-nation-name, .me-nation-select, .me-share-row input {
+  min-width: 0; padding: 6px 8px; border: 1px solid var(--ui-forest); background: var(--ui-surface-raised); color: var(--ui-ink);
+}
+.me-nation-name:focus, .me-nation-select:focus, .me-share-row input:focus { border-color: var(--ui-gold); outline: none; }
+.me-nation-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.me-nation-titular {
+  display: grid; grid-template-columns: minmax(0, 1fr) 240px; gap: 12px; align-items: center;
+  padding: 6px 0; border-bottom: 1px solid var(--ui-forest); color: var(--ui-ink);
+}
+.me-nation-cities { margin-bottom: 10px; }
+.me-nation-cities h3 { margin: 0 0 6px; font: 600 1.05rem var(--ui-font-display); }
+.me-nation-city { border-top: 1px solid var(--ui-forest); }
+.me-nation-city-head {
+  display: flex; justify-content: space-between; gap: 12px; width: 100%; padding: 8px 4px;
+  border: 0; background: transparent; color: var(--ui-ink); cursor: pointer; text-align: left;
+}
+.me-nation-city-head:hover, .me-nation-city-head[aria-expanded='true'] { color: var(--ui-gold); }
+.me-nation-city-body { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; padding: 4px 4px 12px; }
+.me-shares { display: grid; align-content: start; gap: 6px; }
+.me-share-row { display: grid; grid-template-columns: minmax(0, 1fr) 84px auto; gap: 6px; align-items: center; color: var(--ui-ink); }
+.me-share-total { color: var(--ui-dim); font: 12px var(--ui-font-mono); }
+.me-share-total.is-invalid { color: var(--ui-red); }

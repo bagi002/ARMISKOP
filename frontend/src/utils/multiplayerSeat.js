@@ -15,6 +15,34 @@ function writeSeat(simulationId, playerId) {
   globalThis.dispatchEvent?.(new CustomEvent(SEAT_EVENT, { detail: { simulationId: Number(simulationId), playerId } }));
 }
 
+// Nasumicna oznaka ovog pregledaca (REQ-SW-583); bez naloga, samo da se vidi ko drzi sjediste.
+const CLIENT_KEY = 'armiskop.client-id';
+let memoryClientId = null;
+
+function createClientId() {
+  if (globalThis.crypto?.randomUUID) return globalThis.crypto.randomUUID();
+  return `c-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
+}
+
+// Bez localStorage-a (privatni prozor, blokirano skladiste) oznaka zivi u memoriji do zatvaranja stranice.
+function readClientId() {
+  try {
+    const storage = globalThis.localStorage;
+    if (storage) {
+      const stored = storage.getItem(CLIENT_KEY);
+      if (stored) return stored;
+      const created = memoryClientId ?? createClientId();
+      storage.setItem(CLIENT_KEY, created);
+      memoryClientId = created;
+      return created;
+    }
+  } catch {
+    // Pada se na memorijsku oznaku ispod.
+  }
+  memoryClientId = memoryClientId ?? createClientId();
+  return memoryClientId;
+}
+
 function resolveRequestUrl(input) {
   if (typeof input === 'string') return input;
   return input?.url ?? String(input ?? '');
@@ -26,10 +54,11 @@ function installMultiplayerFetch() {
   const originalFetch = globalThis.fetch.bind(globalThis);
   const wrappedFetch = (input, init = {}) => {
     const match = SIMULATION_URL_PATTERN.exec(resolveRequestUrl(input));
-    const playerId = match ? readSeat(match[1]) : null;
-    if (!playerId) return originalFetch(input, init);
+    if (!match) return originalFetch(input, init);
+    const playerId = readSeat(match[1]);
     const headers = new Headers(init.headers ?? (typeof input === 'object' ? input.headers : undefined));
-    headers.set('X-Player-Id', String(playerId));
+    headers.set('X-Client-Id', readClientId());
+    if (playerId) headers.set('X-Player-Id', String(playerId));
     return originalFetch(input, { ...init, headers });
   };
   wrappedFetch.armiskopMultiplayer = true;
@@ -40,4 +69,21 @@ function announceProposal(proposal) {
   globalThis.dispatchEvent?.(new CustomEvent(PROPOSAL_EVENT, { detail: proposal }));
 }
 
-export { PROPOSAL_EVENT, SEAT_EVENT, announceProposal, installMultiplayerFetch, readSeat, writeSeat };
+// Zahtjev za meko osvjezavanje posle poteza (REQ-SW-577).
+const TURN_REFRESH_EVENT = 'armiskop:turn-refresh';
+
+function requestTurnRefresh() {
+  globalThis.dispatchEvent?.(new CustomEvent(TURN_REFRESH_EVENT));
+}
+
+export {
+  PROPOSAL_EVENT,
+  SEAT_EVENT,
+  TURN_REFRESH_EVENT,
+  announceProposal,
+  installMultiplayerFetch,
+  readClientId,
+  readSeat,
+  requestTurnRefresh,
+  writeSeat
+};

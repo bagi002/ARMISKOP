@@ -9,6 +9,8 @@ import { formatTerritory } from '../../utils/simulationWarsUi';
 import PeaceMapToolbar from '../PeaceMapToolbar';
 import PeaceTerritoryMap from '../map/PeaceTerritoryMap';
 import WarModalShell from '../WarModalShell';
+import { GameButton, LoadingState } from '../ui';
+
 
 const BRUSH_MODES = [['add', 'Dodaj'], ['remove', 'Ukloni'], ['pan', 'Pomeri mapu']];
 const TO_MEMBER = 'to_member';
@@ -86,7 +88,6 @@ function AssignTerritoryModal({
     <WarModalShell
       kicker="Konfederacija"
       title="Raspodjela teritorije"
-      titleId="assign-territory-title"
       isBusy={busy}
       onClose={onClose}
       className="assign-territory-modal"
@@ -132,7 +133,7 @@ function AssignTerritoryModal({
           </label>
         </div>
 
-        {mapState.status === 'loading' ? <p className="muted-text">Ucitavanje mape...</p> : null}
+        {mapState.status === 'loading' ? <LoadingState message="Ucitavanje mape..." /> : null}
         {mapState.status === 'none' ? <p className="form-message error">Simulacija nema mapu.</p> : null}
         {mapState.status === 'error' ? <p className="form-message error">{mapState.error}</p> : null}
         {mapState.status === 'ready' && context ? (
@@ -145,9 +146,9 @@ function AssignTerritoryModal({
               canUndo={stroke.canUndo && !busy}
               onUndo={stroke.undo}
             >
-              <button type="button" className="button ghost" onClick={() => stroke.recordChange([])} disabled={busy || mapLocals.length === 0}>
+              <GameButton variant="ghost" onClick={() => stroke.recordChange([])} disabled={busy || mapLocals.length === 0}>
                 Ocisti izbor
-              </button>
+              </GameButton>
             </PeaceMapToolbar>
             <PeaceTerritoryMap
               record={mapState.record}
@@ -173,15 +174,10 @@ function AssignTerritoryModal({
         {error ? <p className="form-message error">{error}</p> : null}
       </div>
       <div className="modal-actions">
-        <button type="button" className="button ghost" onClick={onClose} disabled={busy}>Odustani</button>
-        <button
-          type="button"
-          className="button primary"
-          disabled={busy || !memberStateId || mapLocals.length === 0}
-          onClick={submit}
-        >
+        <GameButton variant="ghost" onClick={onClose} disabled={busy}>Odustani</GameButton>
+        <GameButton variant="primary" disabled={busy || !memberStateId || mapLocals.length === 0} onClick={submit}>
           Primijeni
-        </button>
+        </GameButton>
       </div>
     </WarModalShell>
   );

@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router-dom';
 import { createSimulationStateBudgetTransfer } from '../api/simulationsApi';
 import { statePath } from '../utils/cityEconomyUi';
 import PageHero from './PageHero';
-import SimulationSidebar from './SimulationSidebar';
 import StateBudgetTransferModal from './StateBudgetTransferModal';
 import StateBudgetTransfersPanel from './StateBudgetTransfersPanel';
 import SimulationStatesTable from './SimulationStatesTable';
@@ -12,6 +11,7 @@ import { buildStateDebtSummaries, findStateDebtSummaryByStateId } from '../utils
 import { validateStateBudgetTransferDraft } from '../utils/stateBudgetTransfersUi';
 import { createEditStateDraft, createEmptyStateDraft } from '../utils/simulationStatesUi';
 import { useMultiplayer } from '../context/MultiplayerContext';
+import { GameButton, LockedAction } from './ui';
 import { announceProposal } from '../utils/multiplayerSeat';
 import { buildSimulationCrumbs } from '../utils/simulationNavigation';
 
@@ -74,41 +74,40 @@ function SimulationStatesView({
 
   return (
     <div className="simulation-home-layout">
-      <SimulationSidebar mode="simulation" simulationId={simulationId} activeItem="states" />
-
       <div className="simulation-main-content">
         <PageHero
           title="Drzave"
           crumbs={buildSimulationCrumbs(simulationId, simulation.name, 'states')}
-          description="Pregled svih drzava i konfederacija. Klik na red otvara stranicu drzave sa njenim gradovima, a dugme Uredi menja podatke drzave."
+          description={
+            multiplayer.usesSeats
+              ? 'Klik na svoju drzavu otvara Moju drzavu; klik na tudju otvara diplomatski pregled (odnosi, ugovori, snaga).'
+              : 'Pregled svih drzava i konfederacija. Klik na red otvara stranicu drzave; dugme Uredi menja podatke (GM).'
+          }
           titleAction={
             <div className="states-hero-actions">
-              <button
-                type="button"
-                className="button secondary"
-                onClick={() => {
+              <GameButton onClick={() => {
                   setTransferError('');
                   setIsTransferModalOpen(true);
                 }}
               >
                 Transfer budzeta
-              </button>
-              {multiplayer.isMultiplayer ? null : (
-                <button type="button" className="button primary" onClick={onOpenCreate}>Kreiraj drzavu</button>
-              )}
+              </GameButton>
+              {multiplayer.canUseGmTools ? (
+                <GameButton variant="primary" onClick={onOpenCreate}>Kreiraj drzavu</GameButton>
+              ) : <LockedAction size="normal">Kreiraj drzavu</LockedAction>}
             </div>
           }
         />
 
         <section className="panel-card states-overview-card">
           <div className="states-toolbar">
-            <p className="muted-text">
+            <p className="ui-muted">
               Ukupno drzava: <strong>{sortedStates.length}</strong>
             </p>
-            <p className="muted-text">
+            <p className="ui-muted">
               Konfederacija: <strong>{confederationCount}</strong>
             </p>
-            <p className="muted-text">
+            <p className="ui-muted">
               Clanica konfederacija: <strong>{memberStatesCount}</strong>
             </p>
           </div>
@@ -116,7 +115,7 @@ function SimulationStatesView({
           <div className="states-legend">
             <span className="state-badge confederation-affiliation">Konfederacija</span>
             <span className="state-badge ai-governed">AI</span>
-            <p className="muted-text">
+            <p className="ui-muted">
               Tag konfederacije i njenih clanica je iste boje. Oznaka AI = premijer i ministri imaju sve opcije ukljucene.
             </p>
           </div>
@@ -125,7 +124,7 @@ function SimulationStatesView({
             states={sortedStates}
             sortConfig={sortConfig}
             onSortChange={onSortChange}
-            onStateOpen={(state) => (multiplayer.ownsState(state.id) ? navigate(statePath(simulationId, state.id)) : null)}
+            onStateOpen={(state) => navigate(statePath(simulationId, state.id))}
           />
         </section>
 
@@ -135,7 +134,7 @@ function SimulationStatesView({
           onDebtStateSelect={(stateId) => {
             const selectedState = sortedStates.find((state) => Number(state.id) === Number(stateId));
 
-            if (selectedState && !multiplayer.isMultiplayer) {
+            if (selectedState && multiplayer.canUseGmTools) {
               onStateSelect(selectedState);
             }
           }}
@@ -147,6 +146,7 @@ function SimulationStatesView({
         mode="create"
         initialDraft={createEmptyStateDraft()}
         availableMemberStates={createMemberOptions}
+        nationalities={simulation.nationalities}
         isSaving={isSaving}
         errorMessage={modalError}
         onClose={onCloseModals}
@@ -159,6 +159,7 @@ function SimulationStatesView({
         mode="edit"
         initialDraft={stateToEdit ? createEditStateDraft(stateToEdit) : createEmptyStateDraft()}
         availableMemberStates={editMemberOptions}
+        nationalities={simulation.nationalities}
         isSaving={isSaving}
         isDeleting={isDeleting}
         debtSummary={selectedStateDebtSummary}

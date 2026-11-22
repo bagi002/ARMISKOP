@@ -6,8 +6,10 @@ import { buildPeaceOverlayPaths } from '../../utils/peaceTerritorySelectionUi';
 import { brushLocalsAt, brushOutlinePolygons } from '../../utils/peaceMapBrushUi';
 import PeaceTerritoryMap from '../map/PeaceTerritoryMap';
 import WarModalShell from '../WarModalShell';
+import { GameButton, LoadingState } from '../ui';
 
 // Modal osnivanja grada: ime + jedan klik na drzanu praznu celiju (REQ-SW-542).
+// Konfederacija smije na federalnoj ili clanickoj teritoriji.
 function FoundCityModal({ simulationId, stateId, onClose, onCreated }) {
   const mapState = useSimulationMapRecord(simulationId);
   const context = useMemo(() => buildPeaceMapContext(mapState.record), [mapState.record]);
@@ -15,6 +17,14 @@ function FoundCityModal({ simulationId, stateId, onClose, onCreated }) {
   const [local, setLocal] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+
+  const allowedHolders = useMemo(() => {
+    const ids = new Set([Number(stateId)]);
+    for (const state of mapState.record?.states ?? []) {
+      if (Number(state.confederationId) === Number(stateId)) ids.add(Number(state.id));
+    }
+    return ids;
+  }, [mapState.record, stateId]);
 
   const airBaseLocals = useMemo(() => {
     if (!context || !mapState.record?.airBases) return new Set();
@@ -38,7 +48,7 @@ function FoundCityModal({ simulationId, stateId, onClose, onCreated }) {
 
   const isAllowed = (candidate) => {
     if (!context) return false;
-    if (Number(context.holders[candidate]) !== Number(stateId)) return false;
+    if (!allowedHolders.has(Number(context.holders[candidate]))) return false;
     if (cityLocals.has(candidate) || airBaseLocals.has(candidate)) return false;
     return true;
   };
@@ -51,7 +61,9 @@ function FoundCityModal({ simulationId, stateId, onClose, onCreated }) {
       return;
     }
     if (!isAllowed(picked)) {
-      setError('Celija mora biti prazna i pod kontrolom ove drzave.');
+      setError(allowedHolders.size > 1
+        ? 'Celija mora biti prazna i pod kontrolom konfederacije ili clanice.'
+        : 'Celija mora biti prazna i pod kontrolom ove drzave.');
       return;
     }
     setLocal(picked);
@@ -75,20 +87,22 @@ function FoundCityModal({ simulationId, stateId, onClose, onCreated }) {
   };
 
   const selection = local === null ? [] : [local];
+  const holderIds = [...allowedHolders];
 
   return (
     <WarModalShell
       kicker="Upravljanje"
-      title="Osnovaj grad"
-      titleId="found-city-title"
+      title="Osnuj grad"
       isBusy={busy}
       onClose={onClose}
       className="found-city-modal"
     >
       <div className="modal-body">
-        <p className="muted-text">
-          Unesi ime i klikni na praznu celiju koju drzi ova drzava (svoja ili okupirana). Grad pocinje bez
-          stanovnika i infrastrukture; nema cene.
+        <p className="ui-muted">
+          {allowedHolders.size > 1
+            ? 'Unesi ime i klikni na praznu celiju koju drzi konfederacija ili clanica (svoja ili okupirana).'
+            : 'Unesi ime i klikni na praznu celiju koju drzi ova drzava (svoja ili okupirana).'}
+          {' '}Grad pocinje bez stanovnika i infrastrukture; nema cene.
         </p>
         <label className="field-block">
           <span>Naziv grada</span>
@@ -100,8 +114,8 @@ function FoundCityModal({ simulationId, stateId, onClose, onCreated }) {
             holders={context.holders}
             officials={context.officials}
             overlay={buildPeaceOverlayPaths(context, { selection })}
-            involvedStateIds={[Number(stateId)]}
-            stateLegendIds={[Number(stateId)]}
+            involvedStateIds={holderIds}
+            stateLegendIds={holderIds}
             legend={['selected']}
             onMapClick={handleMapClick}
             brushPolygons={brushOutlinePolygons(context, selection)}
@@ -109,7 +123,7 @@ function FoundCityModal({ simulationId, stateId, onClose, onCreated }) {
             ariaLabel="Izbor mesta za novi grad"
           />
         ) : (
-          <p className="muted-text">Ucitavanje mape…</p>
+          <LoadingState message="Ucitavanje mape…" />
         )}
         <p className="map-panel-status">
           {local === null ? 'Klikni celiju na mapi.' : `Izabrana celija #${context?.map.landCells[local]}.`}
@@ -117,15 +131,10 @@ function FoundCityModal({ simulationId, stateId, onClose, onCreated }) {
         {error ? <p className="form-message error">{error}</p> : null}
       </div>
       <div className="modal-actions">
-        <button type="button" className="button ghost" onClick={onClose} disabled={busy}>Odustani</button>
-        <button
-          type="button"
-          className="button primary"
-          disabled={busy || !name.trim() || local === null}
-          onClick={submit}
-        >
-          Osnovaj grad
-        </button>
+        <GameButton variant="ghost" onClick={onClose} disabled={busy}>Odustani</GameButton>
+        <GameButton variant="primary" disabled={busy || !name.trim() || local === null} onClick={submit}>
+          Osnuj grad
+        </GameButton>
       </div>
     </WarModalShell>
   );

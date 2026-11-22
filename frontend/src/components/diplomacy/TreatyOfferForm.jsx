@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import { PASSAGE_DIRECTIONS, TREATY_KINDS } from '../../utils/diplomacyUi';
+import { GameButton } from '../ui';
+
 
 // "Ponudi sporazum" (REQ-SW-364): vrsta, druga drzava, trajanje i smjer prava prolaza.
-function TreatyOfferForm({ stateId, states, busy, onSubmit, onCancel }) {
+function TreatyOfferForm({ initialTargetId, stateId, states, busy, onSubmit, onCancel }) {
   const targets = states.filter((state) => state.id !== stateId);
   const [kind, setKind] = useState('non_aggression');
-  const [toStateId, setToStateId] = useState(targets[0]?.id ?? '');
+  const [toStateId, setToStateId] = useState(targets.find((state) => state.id === initialTargetId)?.id ?? targets[0]?.id ?? '');
   const [durationTurns, setDurationTurns] = useState(TREATY_KINDS.non_aggression.minTurns);
   const [direction, setDirection] = useState('mutual');
   const definition = TREATY_KINDS[kind];
@@ -43,7 +45,7 @@ function TreatyOfferForm({ stateId, states, busy, onSubmit, onCancel }) {
           <input type="number" min={definition.minTurns} max={definition.maxTurns} value={durationTurns}
             onChange={(event) => setDurationTurns(event.target.value)} />
         </label>
-      ) : <p className="muted-text">Savez nema rok; raskida se najavom 2 poteza unaprijed.</p>}
+      ) : <p className="ui-muted">Savez nema rok; raskida se najavom 2 poteza unaprijed.</p>}
       {kind === 'passage' ? (
         <label>
           Prolaz vojske
@@ -52,10 +54,10 @@ function TreatyOfferForm({ stateId, states, busy, onSubmit, onCancel }) {
           </select>
         </label>
       ) : null}
-      <p className="muted-text">Ponuda vazi 2 poteza; odgovor daje GM na stranici Diplomatija ili u kartici Odnosi.</p>
+      <p className="ui-muted">Ponuda vazi 2 poteza; odgovor daje GM na stranici Diplomatija ili u kartici Odnosi.</p>
       <div className="diplomacy-form-actions">
-        <button type="submit" className="button" disabled={busy || !toStateId}>Posalji ponudu</button>
-        <button type="button" className="button secondary" onClick={onCancel}>Odustani</button>
+        <GameButton type="submit" disabled={busy || !toStateId}>Posalji ponudu</GameButton>
+        <GameButton onClick={onCancel}>Odustani</GameButton>
       </div>
     </form>
   );

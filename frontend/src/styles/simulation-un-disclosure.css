@@ -11,7 +11,7 @@
 }
 
 .un-disclosure-card.is-rejected {
-  border-color: rgba(140, 88, 88, 0.4);
+  border-color: color-mix(in srgb, var(--ui-red-deep) 40%, transparent);
 }
 
 .un-disclosure-card.is-revoked {
@@ -35,7 +35,7 @@
 
 .un-disclosure-card > summary::after {
   content: '+';
-  color: var(--success);
+  color: var(--ui-green);
   font-size: 1.2rem;
   font-weight: 700;
   text-align: center;
@@ -63,7 +63,7 @@
 
 .un-disclosure-title small,
 .un-disclosure-meta small {
-  color: var(--text-secondary);
+  color: var(--ui-dim);
   font-size: 0.76rem;
 }
 

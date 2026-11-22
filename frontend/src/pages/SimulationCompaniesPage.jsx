@@ -1,4 +1,5 @@
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { EmptyState, LoadingState, GameButton } from '../components/ui';
 import CompaniesView from '../components/companies/CompaniesView';
 import useCompaniesData from '../hooks/useCompaniesData';
 
@@ -10,16 +11,13 @@ function SimulationCompaniesPage() {
   const data = useCompaniesData(simulationId, companyId);
 
   if (data.isLoading && !data.industry) {
-    return <section className="panel-card"><p className="muted-text">Ucitavanje kompanija...</p></section>;
+    return <LoadingState message="Ucitavanje kompanija..." />;
   }
 
   if (!data.industry) {
     return (
-      <section className="panel-card">
-        <h1>Kompanije nisu dostupne</h1>
-        <p className="form-message error">{data.error || 'Doslo je do greske prilikom ucitavanja podataka.'}</p>
-        <Link to={`/simulations/${simulationId}`} className="button secondary">Nazad na pocetnu simulacije</Link>
-      </section>
+      <EmptyState title="Kompanije nisu dostupne" message={data.error || 'Doslo je do greske prilikom ucitavanja podataka.'}
+        action={<GameButton to={`/simulations/${simulationId}`}>Nazad na srediste</GameButton>} />
     );
   }
 

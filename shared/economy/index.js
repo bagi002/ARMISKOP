@@ -143,3 +143,5 @@ export {
   validateArmyShares
 } from './armyBudgetPolicy.js';
 export { applyMinimumShares, resolveBudgetPlan, resolveMinimumShares, sumMandatoryByBudget } from './stateBudgetMinimumPolicy.js';
+export * from './birthSharePolicy.js';
+export * from './kinSupportPolicy.js';

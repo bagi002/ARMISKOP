@@ -2,14 +2,15 @@ import { useEffect, useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { fetchChronicleArchive, fetchChronicleEdition } from '../api/simulationChronicleApi';
 import { fetchSimulationById } from '../api/simulationsApi';
-import PageHero from '../components/PageHero';
-import SimulationSidebar from '../components/SimulationSidebar';
 import ChronicleArchiveFilters from '../components/chronicle/ChronicleArchiveFilters';
+import ChronicleArchiveList from '../components/chronicle/ChronicleArchiveList';
 import ChronicleEditionView from '../components/chronicle/ChronicleEditionView';
-import { editionDateLabel } from '../utils/chronicleUi';
+import { EmptyState, ErrorState, LoadingState, GamePanel, SectionHeader } from '../components/ui';
+import { describeArchiveCount } from '../utils/chronicleArchiveUi';
 
 const EMPTY_FILTERS = { q: '', category: '', stateId: '', year: '' };
 
+// Hronika (REQ-SW-591, UI-10): arhiva i filteri su panel igre, a izdanje zadrzava novinski izgled (namjeran kontrast).
 function SimulationChroniclePage() {
   const { simulationId } = useParams();
   const [filters, setFilters] = useState(EMPTY_FILTERS);
@@ -60,41 +61,26 @@ function SimulationChroniclePage() {
   const sortedStates = useMemo(() => [...states].sort((a, b) => a.name.localeCompare(b.name)), [states]);
 
   return (
-    <div className="simulation-home-layout">
-      <SimulationSidebar mode="simulation" simulationId={simulationId} activeItem="chronicle" />
-      <div className="simulation-main-content chronicle-page">
-        <PageHero
-          title="Hronika"
-          description="Vesti posle svakog poteza: ratovi, ekonomija, politika, UN i rekordi. Izaberi izdanje iz arhive ili pretrazi vesti."
-        />
-        {error ? <p className="form-message error">{error}</p> : null}
-        <div className="chronicle-archive-layout">
-          <aside className="panel-card chronicle-archive">
-            <ChronicleArchiveFilters filters={filters} onChange={setFilters} states={sortedStates} years={years} />
-            {editions === null ? <p className="muted-text">Ucitavanje arhive...</p> : null}
-            {editions?.length === 0 ? <p className="muted-text">Nema izdanja za izabrane filtere.</p> : null}
-            <ul className="chronicle-archive-list">
-              {(editions ?? []).map((entry) => (
-                <li key={entry.turnNumber}>
-                  <button
-                    type="button"
-                    className={`chronicle-archive-item ${entry.turnNumber === selectedTurn ? 'active' : ''}`}
-                    onClick={() => setSelectedTurn(entry.turnNumber)}
-                  >
-                    <span className="chronicle-date">{editionDateLabel(entry)}</span>
-                    <strong>{entry.headline}</strong>
-                    {entry.matchingTitles.map((title) => <span key={title} className="muted-text">{title}</span>)}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </aside>
-          <section className="panel-card chronicle-reader">
-            {edition ? <ChronicleEditionView key={edition.turnNumber} edition={edition} simulationId={simulationId} /> : (
-              <p className="muted-text">Izaberi izdanje iz arhive.</p>
-            )}
-          </section>
-        </div>
+    <div className="dossier-page chronicle-page">
+      <SectionHeader
+        as="h1"
+        eyebrow={`Hronika · ${describeArchiveCount(editions)}`}
+        title="Hronika"
+        description="Vijesti poslije svakog poteza: ratovi, ekonomija, politika, UN i rekordi. Izaberi izdanje iz arhive (strelice gore i dolje) ili pretrazi vijesti."
+      />
+      {error ? <ErrorState title="Hronika nije ucitana" message={error} /> : null}
+      <div className="chronicle-archive-layout">
+        <GamePanel as="aside" eyebrow="Arhiva" title="Izdanja" className="chronicle-archive">
+          <ChronicleArchiveFilters filters={filters} onChange={setFilters} states={sortedStates} years={years} />
+          {editions === null ? <LoadingState message="Ucitavanje arhive..." /> : null}
+          {editions?.length === 0 ? <EmptyState title="Nema izdanja" message="Nema izdanja za izabrane filtere." /> : null}
+          {editions?.length ? <ChronicleArchiveList editions={editions} selectedTurn={selectedTurn} onSelect={setSelectedTurn} /> : null}
+        </GamePanel>
+        <section className="chronicle-reader" aria-label="Izdanje hronike">
+          {edition ? <ChronicleEditionView key={edition.turnNumber} edition={edition} simulationId={simulationId} /> : (
+            <EmptyState title="Izaberi izdanje" message="Izdanje hronike izlazi poslije svakog obracunatog poteza." />
+          )}
+        </section>
       </div>
     </div>
   );

@@ -11,6 +11,7 @@ function normalizeGeneratedMemberPayload(memberDraft) {
     startingBudgetEur: Number(memberDraft.startingBudgetEur),
     territoryKm2: Number(memberDraft.territoryKm2),
     contributionPercent: Number(memberDraft.contributionPercent),
+    ...(memberDraft.nationalityId ? { nationalityId: Number(memberDraft.nationalityId) } : {}),
     ...(memberDraft.color ? { color: memberDraft.color } : {})
   };
 }
@@ -41,7 +42,8 @@ function normalizeCreateSimulationPayload(payload) {
   return {
     name: payload.name?.trim(),
     startYear: Number(payload.startYear),
-    ...(payload.mode === 'multiplayer' ? { mode: payload.mode, players: payload.players } : {}),
+    ...(payload.mode ? { mode: payload.mode } : {}),
+    ...(Array.isArray(payload.players) ? { players: payload.players } : {}),
     states: payload.states.map((state) => ({
       ...normalizeCreateSimulationStatePayload(state),
       ...(Number.isInteger(state.playerIndex) ? { playerIndex: state.playerIndex } : {})
@@ -63,6 +65,7 @@ function normalizeSimulationStatePayload(stateDraft) {
   return {
     name: stateDraft.name?.trim(),
     type: stateDraft.type,
+    ...(stateDraft.nationalityId ? { nationalityId: Number(stateDraft.nationalityId) } : {}),
     memberBudgets: (stateDraft.memberBudgets ?? []).map(normalizeConfederationMemberPayload),
     ...(stateDraft.color ? { color: stateDraft.color } : {})
   };

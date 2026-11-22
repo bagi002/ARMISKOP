@@ -1,6 +1,6 @@
 import { allocateLargestRemainder } from './largestRemainder.js';
 
-// Nacionalni sastav grada je Map(nationalityStateId -> broj stanovnika); zbir je broj stanovnika grada (REQ-SW-209).
+// Nacionalni sastav grada je Map(nationalityId -> broj stanovnika); zbir je broj stanovnika grada (REQ-SW-209).
 
 function compositionTotal(composition) {
   let total = 0;
@@ -78,15 +78,15 @@ function applyMigrationChannel(working, arrivals, groups) {
 }
 
 // Potez sastava: umrli srazmerno, zatim kanali selidbe redom (useljeni stizu posle svih odlazaka),
-// pa rodjeni kao nacionalnost zvanicnog vlasnika grada. Vraca nove sastave i tokove po kanalu.
-function resolveNationalityTurn({ compositions, deaths, births, birthNationalities, channels }) {
+// pa rodjeni po shemi grada (birthCompositions, REQ-SW-642). Vraca nove sastave i tokove po kanalu.
+function resolveNationalityTurn({ compositions, deaths, birthCompositions, channels }) {
   const working = compositions.map((composition) => new Map(composition));
   const arrivals = working.map(() => new Map());
   working.forEach((composition, index) => addToComposition(composition, takeFromComposition(composition, deaths[index]), -1));
   const flows = channels.map((groups) => applyMigrationChannel(working, arrivals, groups));
   working.forEach((composition, index) => {
     addToComposition(composition, arrivals[index]);
-    if (births[index] > 0) addToComposition(composition, new Map([[birthNationalities[index], births[index]]]));
+    addToComposition(composition, birthCompositions[index] ?? new Map());
   });
   return { compositions: working, flows };
 }

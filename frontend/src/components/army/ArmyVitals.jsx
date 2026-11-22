@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import SidebarIcon from '../SidebarIcon';
+import { StatTile } from '../ui';
 import ArmyFillRing from './ArmyFillRing';
 import { ARMY_ROOT_NODE_ID } from '../../utils/armyCommandCenterUi';
 import { buildNodeFormation, formatFillPercent } from '../../utils/armyNodeFormationUi';
@@ -10,13 +10,8 @@ import { describeTurnCosts, resolveArmyTurnCosts } from '../../utils/armyTurnCos
 function Vital({ icon, label, value, hint, hintTone = '', tone = '', gauge = null, title, onClick }) {
   const Tag = onClick ? 'button' : 'div';
   return (
-    <Tag type={onClick ? 'button' : undefined} className={`state-vital ${onClick ? 'clickable' : ''} ${tone}`} title={title} onClick={onClick}>
-      <span className="state-vital-icon"><SidebarIcon name={icon} /></span>
-      <span className="state-vital-body">
-        <span className="state-vital-label">{label}</span>
-        <strong className="state-vital-value">{value}</strong>
-        <span className={`state-vital-hint ${hintTone}`}>{hint}</span>
-      </span>
+    <Tag type={onClick ? 'button' : undefined} className="army-vital" title={title} onClick={onClick}>
+      <StatTile label={label} value={value} hint={hint} tone={tone === 'warn' ? 'gold' : 'neutral'} />
       {gauge}
     </Tag>
   );
@@ -39,7 +34,7 @@ function ArmyVitals({ army, commandCenter, incoming, onOpenView }) {
   const openRoot = (view) => onOpenView(view, { node: ARMY_ROOT_NODE_ID });
 
   return (
-    <section className="state-vitals army-vitals" aria-label="Glavni pokazatelji vojske">
+    <section className="army-vitals" aria-label="Glavni pokazatelji vojske">
       <Vital icon="armies" label="Borbeni poeni" value={formatRoundedNumber(army.points ?? 0)}
         hint={strongest ? `najvise ${strongest.label.toLowerCase()} (${formatRoundedNumber(strongest.share)}%)` : 'bez naoruzanja u jedinicama'}
         title="Otvori naoruzanje cele vojske, sve kategorije" onClick={() => onOpenView('weapons', { node: ARMY_ROOT_NODE_ID, cat: ALL_CATEGORIES })} />

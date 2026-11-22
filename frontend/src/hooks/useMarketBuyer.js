@@ -19,7 +19,7 @@ function storeBuyer(simulationId, value) {
 function useMarketBuyer(simulationId, requestedState, allBuyers, onSelect) {
   const multiplayer = useMultiplayer();
   const buyers = useMemo(
-    () => (multiplayer.isMultiplayer ? (allBuyers ?? []).filter((buyer) => multiplayer.ownsState(buyer.id)) : allBuyers ?? []),
+    () => (multiplayer.usesSeats ? (allBuyers ?? []).filter((buyer) => multiplayer.ownsState(buyer.id)) : allBuyers ?? []),
     [allBuyers, multiplayer]
   );
   const buyerStateId = requestedState === NO_BUYER ? '' : requestedState;

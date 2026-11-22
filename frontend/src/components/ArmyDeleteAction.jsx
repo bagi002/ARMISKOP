@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { deleteSimulationArmy } from '../api/simulationsApi';
+import { GameButton, useConfirm } from './ui';
 
 function isArmyEmpty(army) {
   const weaponStacks = Array.isArray(army.weaponStacks) ? army.weaponStacks : [];
@@ -11,6 +12,7 @@ function ArmyDeleteAction({ army, simulationId }) {
   const navigate = useNavigate();
   const [isDeleting, setIsDeleting] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
+  const confirm = useConfirm();
 
   if (!isArmyEmpty(army)) {
     return null;
@@ -21,9 +23,12 @@ function ArmyDeleteAction({ army, simulationId }) {
       return;
     }
 
-    const isConfirmed = globalThis.confirm(
-      `Obrisati kompletnu vojsku "${army.name}" i sve njene prazne grupe?`
-    );
+    const isConfirmed = await confirm({
+      title: 'Obrisati vojsku?',
+      message: `Obrisati kompletnu vojsku "${army.name}" i sve njene prazne grupe?`,
+      confirmLabel: 'Obrisi vojsku',
+      tone: 'red'
+    });
 
     if (!isConfirmed) {
       return;
@@ -43,15 +48,9 @@ function ArmyDeleteAction({ army, simulationId }) {
 
   return (
     <div className="armyv3-delete-action">
-      <button
-        type="button"
-        className="button danger"
-        disabled={isDeleting}
-        title="Obrisi kompletnu vojsku i sve njene prazne grupe"
-        onClick={handleDelete}
-      >
+      <GameButton variant="danger" size="small" disabled={isDeleting} title="Obrisi kompletnu vojsku i sve njene prazne grupe" onClick={handleDelete}>
         {isDeleting ? 'Brisanje...' : 'Obrisi vojsku'}
-      </button>
+      </GameButton>
       {errorMessage ? <small className="form-message error">{errorMessage}</small> : null}
     </div>
   );

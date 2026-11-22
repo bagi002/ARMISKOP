@@ -10,6 +10,8 @@ import DirectiveMoneyTab from './DirectiveMoneyTab';
 import DirectiveOverviewTab from './DirectiveOverviewTab';
 import DirectiveSwitch from './DirectiveSwitch';
 import DirectiveTabs from './DirectiveTabs';
+import LoadingState from '../../ui/LoadingState'
+import ErrorState from '../../ui/ErrorState';
 
 const TOGGLE_TEXT = Object.freeze({
   industry: 'Ministar sam ulaze u fabrike',
@@ -27,14 +29,14 @@ function buildTabs(draft, plan, cityCount) {
 }
 
 // Uredjivac opcije ulaganja (REQ-SW-312..314, REQ-SW-380): prekidac, kartice Pregled / Ciljevi / Novac / Gradovi i traka sa cuvanjem.
-// embedded = unutar kartice opcije mandata (bez sopstvenog okvira i naslova).
-function MinistryManagementSection({ simulationId, stateId, ministry, canEdit, embedded = false, refreshKey, onSaved }) {
+// Prikazuje se unutar reda smjernice resora (REQ-SW-624).
+function MinistryManagementSection({ simulationId, stateId, ministry, canEdit, refreshKey, onSaved }) {
   const directive = useMinistryDirective(simulationId, stateId, ministry, refreshKey);
   const [tab, setTab] = useState('overview');
   const { record, draft, draftPlan } = directive;
   const spec = findMinistryDirectiveSpec(ministry);
   if (!record || !draft) {
-    return <section className={embedded ? 'dir-card embedded' : 'gov-drawer-card'}>{directive.error ? <p className="form-message error">{directive.error}</p> : <p className="muted-text">Ucitavanje...</p>}</section>;
+    return <section className="dir-card">{directive.error ? <ErrorState message={directive.error} /> : <LoadingState message="Ucitavanje..." />}</section>;
   }
   const cities = record.input.cities;
   const save = async () => {
@@ -44,11 +46,10 @@ function MinistryManagementSection({ simulationId, stateId, ministry, canEdit, e
   const lastReport = record.reports[0];
 
   return (
-    <section className={embedded ? 'dir-card embedded' : 'gov-drawer-card dir-card'}>
-      {embedded ? null : <h4 className="gov-drawer-label">Upravljanje</h4>}
+    <section className="dir-card">
       <DirectiveSwitch checked={draft.enabled} disabled={!canEdit} onChange={(enabled) => directive.update({ enabled })}
         title={TOGGLE_TEXT[ministry]} description={`Svakog poteza, cim stigne prihod, trosi samo kasu ${spec.potLabel} (sada ${formatEur(record.input.potNow ?? record.input.pot)}${record.input.potIncoming > 0 ? `, stize jos oko ${formatEur(record.input.potIncoming)}` : ''}).`} />
-      {draft.enabled && !record.minister ? <p className="ind-note">Nema ministra: radi vrsilac duznosti, bez perka.</p> : null}
+      {draft.enabled && !record.minister ? <p className="gov-note">Nema ministra: radi vrsilac duznosti, bez perka.</p> : null}
 
       {draft.enabled ? (
         <>
@@ -64,7 +65,7 @@ function MinistryManagementSection({ simulationId, stateId, ministry, canEdit, e
       ) : <p className="dir-hint">Ukljuci da bi ministar svakog poteza sam trosio kasu po tvojim pravilima.</p>}
 
       {lastReport ? <p className="ind-last-turn">Prosli potez ({lastReport.turnNumber}): {formatEur(lastReport.spent)} u {lastReport.actions.length} ulaganja.</p> : null}
-      {directive.error ? <p className="form-message error">{directive.error}</p> : null}
+      {directive.error ? <p className="so-note is-error" role="alert">{directive.error}</p> : null}
       <DirectiveFooter enabled={draft.enabled} plan={draftPlan} dirty={directive.dirty} busy={directive.busy} canEdit={canEdit}
         notice={directive.dirty ? '' : directive.notice} onReset={directive.reset} onSave={save} />
     </section>

@@ -6,7 +6,7 @@ function ContractTermsFields({ terms, onChange, timeline, showQuantity = false }
   const deadlineOptions = resolveDeadlineOptions(timeline, terms.deliveryByTurn);
 
   return (
-    <div className="form-grid procurement-terms-grid">
+    <div className="co-fields procurement-terms-grid">
       {showQuantity ? (
         <label>
           Kolicina
@@ -17,6 +17,11 @@ function ContractTermsFields({ terms, onChange, timeline, showQuantity = false }
         Avans (%)
         <input type="number" min={0} max={100} step={5} value={terms.advancePercent ?? ''} placeholder="po ponudi"
           onChange={(event) => update('advancePercent', event.target.value)} />
+      </label>
+      <label>
+        Trazeni popust (%)
+        <input type="number" min={0} max={20} step={1} value={terms.discountPercent ?? ''} placeholder="0"
+          onChange={(event) => update('discountPercent', event.target.value)} />
       </label>
       <label>
         Dinamika isporuke
@@ -32,11 +37,6 @@ function ContractTermsFields({ terms, onChange, timeline, showQuantity = false }
           <option value="">Bez roka (po ponudi kompanije)</option>
           {deadlineOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
         </select>
-      </label>
-      <label>
-        Trazeni popust (%)
-        <input type="number" min={0} max={20} step={1} value={terms.discountPercent ?? ''} placeholder="0"
-          onChange={(event) => update('discountPercent', event.target.value)} />
       </label>
     </div>
   );

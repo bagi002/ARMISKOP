@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { renameArmy } from '../api/armyNameApi';
+import { GameButton } from './ui';
+
 
 const MAX_ARMY_NAME_LENGTH = 60;
 
@@ -39,7 +41,7 @@ function ArmyNameEditor({ army, simulationId }) {
     return (
       <h1 className="army-name-heading">
         {name}
-        <button type="button" className="button ghost army-name-edit" onClick={open} title="Promijeni ime vojske" aria-label="Promijeni ime vojske">✎</button>
+        <GameButton variant="ghost" className="army-name-edit" onClick={open} title="Promijeni ime vojske" aria-label="Promijeni ime vojske">✎</GameButton>
       </h1>
     );
   }
@@ -54,8 +56,8 @@ function ArmyNameEditor({ army, simulationId }) {
         onKeyDown={(event) => { if (event.key === 'Escape') setIsEditing(false); }}
         aria-label="Novo ime vojske"
       />
-      <button type="submit" className="button primary" disabled={isSaving || !draft.trim()}>{isSaving ? 'Cuvanje...' : 'Sacuvaj'}</button>
-      <button type="button" className="button ghost" onClick={() => setIsEditing(false)} disabled={isSaving}>Odustani</button>
+      <GameButton variant="primary" type="submit" disabled={isSaving || !draft.trim()}>{isSaving ? 'Cuvanje...' : 'Sacuvaj'}</GameButton>
+      <GameButton variant="ghost" onClick={() => setIsEditing(false)} disabled={isSaving}>Odustani</GameButton>
       {error ? <span className="form-message error">{error}</span> : null}
     </form>
   );

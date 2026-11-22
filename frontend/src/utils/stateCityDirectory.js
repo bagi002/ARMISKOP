@@ -23,14 +23,14 @@ function withIncome(city) {
   return { ...city, projectedIncome: (city.projectedTaxIncome ?? 0) + (city.projectedFactoryIncome ?? 0), factoryLevelTotal: city.factoryLevelTotal ?? 0 };
 }
 
-// ?filter=&sort=&view=cards&city=<id> (podrazumevano tabela) (city = grad sa cije stranice se doslo, istaknut u listi).
+// ?filter=&sort=&view=cards&city=<id> (podrazumevano kartice) (city = grad sa cije stranice se doslo, istaknut u listi).
 function readCityDirectory(searchParams) {
   const filter = searchParams.get('filter') ?? '';
   const sort = searchParams.get('sort') ?? 'population';
   return {
     filter: CITY_FILTERS.some((option) => option.key === filter) ? filter : '',
     sort: CITY_SORTS[sort] ? sort : 'population',
-    view: searchParams.get('view') === 'cards' ? 'cards' : 'table',
+    view: searchParams.get('view') === 'table' ? 'table' : 'cards',
     highlightId: searchParams.get('city') ?? ''
   };
 }

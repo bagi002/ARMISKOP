@@ -1,5 +1,6 @@
 import { answerDiplomacyOffer, cancelDiplomacyTreaty, createDiplomacyOffer } from '../services/diplomacy/diplomacyOfferService.js';
 import { getDiplomacyOverviewRecord, getStateRelationsRecord } from '../services/diplomacy/diplomacyReadService.js';
+import { answerUnificationOffer, createUnificationOffer } from '../services/diplomacy/unificationService.js';
 import { WarError } from '../services/warErrors.js';
 
 // Diplomatija (REQ-SW-370): izmjene vracaju osvjezen pregled.
@@ -20,7 +21,11 @@ function respond(handler) {
 const overview = (request) => getDiplomacyOverviewRecord(request.params.simulationId);
 
 const getDiplomacy = respond(overview);
-const getStateRelations = respond((request) => getStateRelationsRecord(request.params.simulationId, request.params.stateId));
+const getStateRelations = respond((request) => getStateRelationsRecord(
+  request.params.simulationId,
+  request.params.stateId,
+  { player: request.multiplayer?.player }
+));
 const postOffer = respond(async (request) => {
   await createDiplomacyOffer(request.params.simulationId, request.body);
   return overview(request);
@@ -34,4 +39,14 @@ const postTreatyCancel = respond(async (request) => {
   return overview(request);
 });
 
-export { answerOffer, getDiplomacy, getStateRelations, postOffer, postTreatyCancel };
+// Ujedinjenje (REQ-SW-643).
+const postUnification = respond(async (request) => {
+  await createUnificationOffer(request.params.simulationId, request.body);
+  return overview(request);
+});
+const answerUnification = (answer) => respond(async (request) => {
+  await answerUnificationOffer(request.params.simulationId, request.params.unificationId, answer);
+  return overview(request);
+});
+
+export { answerOffer, answerUnification, getDiplomacy, getStateRelations, postOffer, postTreatyCancel, postUnification };

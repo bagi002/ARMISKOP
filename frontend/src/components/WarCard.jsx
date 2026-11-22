@@ -2,10 +2,15 @@ import { Link } from 'react-router-dom';
 import WarParticipantChips from './WarParticipantChips';
 import WarStatusBadge from './WarStatusBadge';
 import { formatPoints, formatTerritory, formatWarDate, formatWarDuration } from '../utils/simulationWarsUi';
+import { resolveWarSideColor } from '../utils/warRoomUi';
+import { describeWarPeace } from '../utils/warHubUi';
+import { Chip, GameButton } from './ui';
 
+// Strana rata u boji svoje vodece drzave (REQ-SW-590).
 function WarCardSide({ side, sideKey, isLeading }) {
   return (
-    <section className={`war-card-side side-${sideKey.toLowerCase()} ${isLeading ? 'leading' : ''}`}>
+    <section className={`war-card-side side-${sideKey.toLowerCase()} ${isLeading ? 'leading' : ''}`}
+      style={{ '--side-color': resolveWarSideColor(side.participants, sideKey) }}>
       <div className="war-card-side-heading">
         <span className="war-side-tag">Strana {sideKey}</span>
         <strong>{side.name}</strong>
@@ -15,7 +20,19 @@ function WarCardSide({ side, sideKey, isLeading }) {
   );
 }
 
-function WarCard({ war, simulationId }) {
+// Pregovori o miru (REQ-SW-610): oznaka na kartici i da li cekaju moj odgovor (link na tab Pregovori).
+function WarPeaceChips({ war, playerId }) {
+  const peace = describeWarPeace(war, playerId);
+  if (!peace) return null;
+  return (
+    <span className="war-card-peace">
+      <Chip tone="green">{peace.label}</Chip>
+      {peace.awaitingMe ? <Chip tone="gold">Ceka tvoj odgovor</Chip> : null}
+    </span>
+  );
+}
+
+function WarCard({ war, simulationId, playerId = null }) {
   return (
     <article className={`war-card status-${war.status}`}>
       <header className="war-card-header">
@@ -26,10 +43,9 @@ function WarCard({ war, simulationId }) {
           </h3>
         </div>
         <div className="war-card-header-actions">
+          <WarPeaceChips war={war} playerId={playerId} />
           <WarStatusBadge status={war.status} reason={war.completionReasonLabel} />
-          <Link to={`/simulations/${simulationId}/wars/${war.id}`} className="button secondary small">
-            Otvori detalje
-          </Link>
+          <GameButton size="small" to={`/simulations/${simulationId}/wars/${war.id}`}>Otvori ratnu sobu</GameButton>
         </div>
       </header>
 

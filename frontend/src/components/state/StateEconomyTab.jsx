@@ -1,82 +1,96 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
-import { fetchStateFinances } from '../../api/simulationStateFinanceApi';
-import { resolveEconomyView, resolveEconomyViews } from '../../utils/stateEconomyViewUi';
-import StateArmyUpkeepCard from './StateArmyUpkeepCard';
-import StateBudgetPotsCard from './StateBudgetPotsCard';
-import StateBudgetPotsStrip from './StateBudgetPotsStrip';
-import StateBudgetStrip from './StateBudgetStrip';
-import StateEconomyOverview from './StateEconomyOverview';
-import StateLedgerView from './StateLedgerView';
-import StateLoansCard from './StateLoansCard';
-import StateUnPaymentsCard from './StateUnPaymentsCard';
+import { useMemo } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { useMultiplayer } from '../../context/MultiplayerContext';
+import { resolveEconomyView, resolveEconomyViews, resolveLedgerKind } from '../../utils/stateEconomyViewUi';
+import { buildEconomyKpis, resolveShortage } from '../../utils/stateMoneyFlowUi';
+import { ErrorState, GameButton, GameTabs, LoadingState, StatTile } from '../ui';
 import ConfederationContributionsCard from './ConfederationContributionsCard';
+import ConfederationRulesCard from './ConfederationRulesCard';
+import StateBudgetPotsCard from './StateBudgetPotsCard';
+import StateLoansCard from './StateLoansCard';
+import StateLastTurnSpendCard from './economy/StateLastTurnSpendCard';
+import StateMoneyFlowView from './economy/StateMoneyFlowView';
+import StateObligationsView from './economy/StateObligationsView';
 
-function renderView(view, record, openView, budgetProps) {
-  if (view === 'budgets') return <StateBudgetPotsCard {...budgetProps} budgets={record.budgets} />;
-  if (view === 'income' || view === 'expense') return <StateLedgerView key={view} record={record} kind={view} />;
-  if (view === 'loans') return <StateLoansCard {...budgetProps} debts={record.debts} />;
-  if (view === 'upkeep') return <StateArmyUpkeepCard upkeep={record.armyUpkeep} />;
-  if (view === 'un') return <StateUnPaymentsCard un={record.un} lastTurn={record.expenses.last} />;
-  if (view === 'contributions') {
+function renderView(view, record, props) {
+  const { simulationId, stateId, onChanged, ledgerKind, hideLastTurn } = props;
+  if (view === 'budgets') return <StateBudgetPotsCard simulationId={simulationId} stateId={stateId} budgets={record.budgets} onChanged={onChanged} />;
+  if (view === 'debts') return <StateLoansCard simulationId={simulationId} stateId={stateId} debts={record.debts} onChanged={onChanged} />;
+  if (view === 'obligations') return <StateObligationsView record={record} />;
+  if (view === 'confederation') {
     return (
-      <ConfederationContributionsCard
-        simulationId={budgetProps.simulationId}
-        stateId={budgetProps.stateId}
-        members={record.confederationMembers ?? []}
-        contributionsTotal={record.confederationContributionsTotal ?? 0}
-        onChanged={budgetProps.onChanged}
-      />
+      <ConfederationContributionsCard simulationId={simulationId} stateId={stateId} members={record.confederationMembers ?? []}
+        contributionsTotal={record.confederationContributionsTotal ?? 0} onChanged={onChanged}
+        rulesCard={<ConfederationRulesCard simulationId={simulationId} stateId={stateId} />} />
     );
   }
-  return <StateEconomyOverview record={record} onOpenView={openView} />;
+  return <StateMoneyFlowView key={ledgerKind} record={record} initialLedgerKind={ledgerKind} hideLastTurn={hideLastTurn} />;
 }
 
-// Kartica "Ekonomija" (REQ-SW-263..265, REQ-SW-269, REQ-SW-533): traka budzeta i jedna tema po pod-kartici.
-function StateEconomyTab({ simulationId, stateId, refreshKey }) {
-  const [record, setRecord] = useState(null);
-  const [error, setError] = useState('');
+// Sekcija "Ekonomija" (REQ-SW-623; ranije REQ-SW-263..265, 269, 533): pokazatelji obracuna, upozorenje o manjku
+// sa akcijama i cetiri teme (Tok novca, Budzeti, Dugovi i krediti, Obaveze; za konfederaciju i Konfederacija).
+// Clanica KF (REQ-SW-651): samo Tok novca i Budzeti, sve read-only.
+// Finansije ucitava stranica drzave (REQ-SW-621, useStateFinances).
+function StateEconomyTab({ simulationId, stateId, finances }) {
+  const { record, error, reload } = finances;
   const [searchParams, setSearchParams] = useSearchParams();
+  const multiplayer = useMultiplayer();
   const isConfederation = Boolean(record?.state?.isConfederation);
-  const views = useMemo(() => resolveEconomyViews(isConfederation), [isConfederation]);
-  const view = resolveEconomyView(searchParams.get('view'), isConfederation);
+  const memberReadOnly = Boolean(
+    multiplayer.usesSeats
+    && !multiplayer.ownsState?.(Number(stateId))
+    && multiplayer.isMemberOfConfederation?.(Number(stateId))
+  );
+  const viewOptions = useMemo(
+    () => ({ memberReadOnly }),
+    [memberReadOnly]
+  );
+  const views = useMemo(() => resolveEconomyViews(isConfederation, viewOptions), [isConfederation, viewOptions]);
+  const view = resolveEconomyView(searchParams.get('view'), isConfederation, viewOptions);
+  const ledgerKind = resolveLedgerKind(searchParams.get('ledger'), searchParams.get('view'));
 
   const openView = (key) => {
     const next = new URLSearchParams(searchParams);
-    if (key === 'overview') next.delete('view'); else next.set('view', key);
+    next.delete('ledger');
+    if (key === 'flow') next.delete('view'); else next.set('view', key);
     setSearchParams(next, { replace: true });
   };
 
-  const load = useCallback(async () => {
-    try {
-      setRecord(await fetchStateFinances(simulationId, stateId));
-      setError('');
-    } catch (loadError) {
-      setError(loadError.message);
-    }
-  }, [simulationId, stateId]);
-
-  useEffect(() => {
-    load();
-  }, [load, refreshKey]);
-
   if (!record) {
-    return <section className="panel-card">{error ? <p className="form-message error">{error}</p> : <p className="muted-text">Ucitavanje ekonomije...</p>}</section>;
+    return error
+      ? <ErrorState message={error} action={<GameButton onClick={reload}>Pokusaj ponovo</GameButton>} />
+      : <LoadingState message="Ucitavanje ekonomije..." />;
   }
+  const shortage = resolveShortage(record);
 
   return (
-    <div className="state-economy-tab">
-      {error ? <p className="form-message error">{error}</p> : null}
-      <StateBudgetStrip record={record} />
-      {view === 'budgets' ? null : <StateBudgetPotsStrip budgets={record.budgets} onOpen={() => openView('budgets')} />}
-      <nav className="state-economy-nav" aria-label="Teme ekonomije">
-        {views.map((option) => (
-          <button key={option.key} type="button" className={view === option.key ? 'active' : ''} aria-current={view === option.key ? 'page' : undefined} onClick={() => openView(option.key)}>
-            {option.label}
-          </button>
-        ))}
-      </nav>
-      {renderView(view, record, openView, { simulationId, stateId, onChanged: load })}
+    <div className="se-tab">
+      {error ? <p className="so-note is-error" role="alert">{error}</p> : null}
+      <div className="se-kpis">
+        {buildEconomyKpis(record).map((kpi) => <StatTile key={kpi.key} label={kpi.label} value={kpi.value} hint={kpi.hint} tone={kpi.tone} trend={kpi.trend} />)}
+      </div>
+      {shortage ? (
+        <div className="se-shortage" role="alert">
+          <span className="se-shortage-mark" aria-hidden="true">!</span>
+          <div><strong>Budzet ne pokriva sljedeci obracun.</strong> <span>{shortage.text} Rate ce kasniti ili ce budzet otici u minus.</span></div>
+          <Link className="so-link" to={{ search: '?tab=economy&view=budgets' }}>Raspodjela budzeta ›</Link>
+          {memberReadOnly ? null : <Link className="so-link" to={{ search: '?tab=economy&view=debts' }}>Dugovi i krediti ›</Link>}
+        </div>
+      ) : null}
+      {isConfederation ? (
+        <StateLastTurnSpendCard expenses={record.expenses} isConfederation />
+      ) : null}
+      <div className="se-nav">
+        <GameTabs tabs={views.map((option) => ({ key: option.key, label: option.label, badge: null, alert: null }))}
+          activeKey={view} onChange={openView} label="Teme ekonomije" />
+      </div>
+      {renderView(view, record, {
+        simulationId,
+        stateId,
+        onChanged: reload,
+        ledgerKind,
+        hideLastTurn: isConfederation
+      })}
     </div>
   );
 }

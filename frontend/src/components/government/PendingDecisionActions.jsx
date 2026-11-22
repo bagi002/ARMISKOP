@@ -1,88 +1,107 @@
 import { useState } from 'react';
-import { PASSAGE_TURNS, SPLIT_PERCENT } from '../../../../shared/confederation/index.js';
+import { PASSAGE_TURNS, RIGHTS_ANSWER_KIND, SPLIT_PERCENT } from '../../../../shared/confederation/index.js';
+import { GameButton } from '../ui';
+import RightsProposeActions from './RightsProposeActions';
 
-// Akcije na jednoj odluci na cekanju (traka vlade i red cekanja posle poteza).
-function PendingDecisionActions({
-  decision,
-  busy,
-  canEdit,
-  onAnswer,
-  onDefer = null,
-  showDefer = false
-}) {
-  const [peacefulDraft, setPeacefulDraft] = useState({ passageTurns: '', splitPercent: '' });
+function NumberField({ label, min, max, value, busy, onChange }) {
+  return (
+    <label className="gov-decision-field">
+      <span>{label}</span>
+      <input type="number" min={min} max={max} placeholder="obavezno" value={value} disabled={busy} onChange={(event) => onChange(event.target.value)} />
+    </label>
+  );
+}
 
-  if (!canEdit) return null;
+function DeferButton({ show, busy, onDefer }) {
+  if (!show || typeof onDefer !== 'function') return null;
+  return <GameButton variant="ghost" disabled={busy} onClick={onDefer}>Cekaj sljedeci potez</GameButton>;
+}
 
-  const turns = Number(peacefulDraft.passageTurns);
-  const percent = Number(peacefulDraft.splitPercent);
-  const canPeaceful = Number.isInteger(turns) && turns >= PASSAGE_TURNS.min && turns <= PASSAGE_TURNS.max
+// Nezavisnost republike: rat ili mirno rjesenje (prolaz i raspad jedinica su obavezni).
+function IndependenceActions({ busy, onAnswer, deferButton }) {
+  const [draft, setDraft] = useState({ passageTurns: '', splitPercent: '' });
+  const turns = Number(draft.passageTurns);
+  const percent = Number(draft.splitPercent);
+  const canPeaceful = draft.passageTurns !== '' && draft.splitPercent !== ''
+    && Number.isInteger(turns) && turns >= PASSAGE_TURNS.min && turns <= PASSAGE_TURNS.max
     && Number.isInteger(percent) && percent >= SPLIT_PERCENT.min && percent <= SPLIT_PERCENT.max;
+  return (
+    <div className="gov-decision-actions has-fields">
+      <NumberField label={`Prolaz (poteza, ${PASSAGE_TURNS.min}-${PASSAGE_TURNS.max})`} min={PASSAGE_TURNS.min} max={PASSAGE_TURNS.max}
+        value={draft.passageTurns} busy={busy} onChange={(passageTurns) => setDraft((prev) => ({ ...prev, passageTurns }))} />
+      <NumberField label={`Raspad jedinica (%, ${SPLIT_PERCENT.min}-${SPLIT_PERCENT.max})`} min={SPLIT_PERCENT.min} max={SPLIT_PERCENT.max}
+        value={draft.splitPercent} busy={busy} onChange={(splitPercent) => setDraft((prev) => ({ ...prev, splitPercent }))} />
+      <div className="gov-decision-buttons">
+        <GameButton variant="primary" disabled={busy || !canPeaceful} title={!canPeaceful ? 'Unesi broj poteza prolaza i procenat raspada' : undefined}
+          onClick={() => onAnswer('peaceful', { passageTurns: turns, splitPercent: percent })}>Mirno rjesenje</GameButton>
+        <GameButton variant="danger" disabled={busy} onClick={() => onAnswer('war')}>Objavi rat</GameButton>
+        {deferButton}
+      </div>
+    </div>
+  );
+}
 
-  if (decision.kind === 'independence_response') {
+// Zahtjev republike (REQ-SW-614): Prihvati trazeni doprinos, Kontra sa drugim doprinosom ili Odbij.
+function RightsDemandActions({ decision, busy, onAnswer, deferButton }) {
+  const requested = decision.payload?.contributionPercent ?? null;
+  const [counter, setCounter] = useState(null);
+  const counterValid = counter !== null && counter !== '' && Number(counter) >= 0 && Number(counter) <= 100;
+  const accept = () => onAnswer('confirm', requested === null ? {} : { contributionPercent: Number(requested) });
+  return (
+    <div className={`gov-decision-actions${counter !== null ? ' has-fields' : ''}`}>
+      {counter !== null ? (
+        <label className="gov-decision-field">
+          <span>Kontra: doprinos (%)</span>
+          <input type="number" min={0} max={100} value={counter} disabled={busy} onChange={(event) => setCounter(event.target.value)} />
+        </label>
+      ) : null}
+      <div className="gov-decision-buttons">
+        {counter === null ? (
+          <>
+            <GameButton variant="primary" disabled={busy} onClick={accept}>Prihvati</GameButton>
+            {requested !== null ? <GameButton disabled={busy} onClick={() => setCounter(String(requested))}>Kontra</GameButton> : null}
+          </>
+        ) : (
+          <>
+            <GameButton variant="primary" disabled={busy || !counterValid} onClick={() => onAnswer('confirm', { contributionPercent: Number(counter) })}>Posalji kontru</GameButton>
+            <GameButton variant="ghost" disabled={busy} onClick={() => setCounter(null)}>Nazad</GameButton>
+          </>
+        )}
+        <GameButton variant="ghost" disabled={busy} onClick={() => onAnswer('reject')}>Odbij</GameButton>
+        {deferButton}
+      </div>
+    </div>
+  );
+}
+
+// Akcije na jednoj odluci na cekanju (kartica odluke u Vladi i dosije depese, REQ-SW-624, REQ-SW-575).
+function PendingDecisionActions({ decision, busy, canEdit, onAnswer, onDefer = null, showDefer = false }) {
+  if (!canEdit) return null;
+  const deferButton = <DeferButton show={showDefer} busy={busy} onDefer={onDefer} />;
+  if (decision.kind === 'independence_response') return <IndependenceActions busy={busy} onAnswer={onAnswer} deferButton={deferButton} />;
+  if (decision.kind === RIGHTS_ANSWER_KIND) {
     return (
-      <div className="gov-pending-actions gov-pending-independence">
-        <label>
-          Prolaz (poteza, {PASSAGE_TURNS.min}-{PASSAGE_TURNS.max})
-          <input
-            type="number"
-            min={PASSAGE_TURNS.min}
-            max={PASSAGE_TURNS.max}
-            placeholder="obavezno"
-            value={peacefulDraft.passageTurns}
-            disabled={busy}
-            onChange={(event) => setPeacefulDraft((prev) => ({ ...prev, passageTurns: event.target.value }))}
-          />
-        </label>
-        <label>
-          Raspad jedinica (%, {SPLIT_PERCENT.min}-{SPLIT_PERCENT.max})
-          <input
-            type="number"
-            min={SPLIT_PERCENT.min}
-            max={SPLIT_PERCENT.max}
-            placeholder="obavezno"
-            value={peacefulDraft.splitPercent}
-            disabled={busy}
-            onChange={(event) => setPeacefulDraft((prev) => ({ ...prev, splitPercent: event.target.value }))}
-          />
-        </label>
-        <button type="button" className="button danger" disabled={busy} onClick={() => onAnswer('war')}>
-          Objavi rat
-        </button>
-        <button
-          type="button"
-          className="button primary"
-          disabled={busy || !canPeaceful}
-          title={!canPeaceful ? 'Unesi broj poteza prolaza i procenat raspada' : undefined}
-          onClick={() => onAnswer('peaceful', {
-            passageTurns: Number(peacefulDraft.passageTurns),
-            splitPercent: Number(peacefulDraft.splitPercent)
-          })}
-        >
-          Mirno rjesenje
-        </button>
-        {showDefer && typeof onDefer === 'function' ? (
-          <button type="button" className="button ghost" disabled={busy} onClick={onDefer}>
-            Cekaj sledeci potez
-          </button>
-        ) : null}
+      <div className="gov-decision-actions">
+        <div className="gov-decision-buttons">
+          <GameButton variant="primary" disabled={busy} onClick={() => onAnswer('confirm')}>Procitano</GameButton>
+          {deferButton}
+        </div>
       </div>
     );
   }
-
+  if (decision.kind === 'confederation_rights_demand') {
+    return <RightsDemandActions decision={decision} busy={busy} onAnswer={onAnswer} deferButton={deferButton} />;
+  }
+  if (decision.kind === 'confederation_rights_propose') {
+    return <RightsProposeActions decision={decision} busy={busy} onAnswer={onAnswer} deferButton={deferButton} />;
+  }
   return (
-    <div className="gov-pending-actions">
-      <button type="button" className="button primary" disabled={busy} onClick={() => onAnswer('confirm')}>
-        Potvrdi
-      </button>
-      <button type="button" className="button ghost" disabled={busy} onClick={() => onAnswer('reject')}>
-        Odbij
-      </button>
-      {showDefer && typeof onDefer === 'function' ? (
-        <button type="button" className="button secondary" disabled={busy} onClick={onDefer}>
-          Cekaj sledeci potez
-        </button>
-      ) : null}
+    <div className="gov-decision-actions">
+      <div className="gov-decision-buttons">
+        <GameButton variant="primary" disabled={busy} onClick={() => onAnswer('confirm')}>Prihvati</GameButton>
+        <GameButton variant="ghost" disabled={busy} onClick={() => onAnswer('reject')}>Odbij</GameButton>
+        {deferButton}
+      </div>
     </div>
   );
 }

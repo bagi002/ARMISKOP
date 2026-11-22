@@ -5,21 +5,27 @@ import {
   listReadyPlayerIds,
   markPlayerReady
 } from '../../repositories/simulationTurnReadinessRepository.js';
+import { listPlayersWithoutState } from '../../repositories/unification/unificationRepository.js';
+import { findCompletedTurnNumber, isTurnProcessing } from '../simulationTurnGuard.js';
 import { executeSimulationNextTurnRecord } from '../simulationNextTurnService.js';
 import { loadDefaultBattleRounds } from './defaultBattleApprovals.js';
 import { listProposals } from './multiplayerProposalService.js';
 
 async function getMultiplayerStatus(simulationId) {
-  const turnNumber = await findTurnNumber(simulationId);
+  const turnNumber = await findCompletedTurnNumber(simulationId);
   const [players, readyIds, proposals] = await Promise.all([
     listSimulationPlayers(simulationId),
     listReadyPlayerIds(simulationId, turnNumber),
     listProposals(simulationId)
   ]);
+  // Igrac ciju je posljednju drzavu pripojio drugi ostaje posmatrac i ne ceka se (REQ-SW-643).
+  const observers = await listPlayersWithoutState(simulationId);
+  const active = players.filter((player) => !observers.has(player.id));
   return {
     turnNumber,
-    players: players.map((player) => ({ ...player, ready: readyIds.includes(player.id) })),
-    allReady: players.length > 0 && players.every((player) => readyIds.includes(player.id)),
+    processing: isTurnProcessing(simulationId),
+    players: players.map((player) => ({ ...player, ready: observers.has(player.id) || readyIds.includes(player.id) })),
+    allReady: active.length > 0 && active.every((player) => readyIds.includes(player.id)),
     proposals
   };
 }

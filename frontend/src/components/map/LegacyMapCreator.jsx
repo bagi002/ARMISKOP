@@ -3,6 +3,8 @@ import useMapLayoutEditor from '../../hooks/useMapLayoutEditor';
 import { createSimulationMap } from '../../api/simulationMapApi';
 import { formatMapKm2 } from '../../utils/mapUi.js';
 import MapLayoutEditor from './MapLayoutEditor';
+import { GameButton } from '../ui';
+
 
 function buildLegacyModel(states) {
   const entries = states.filter((state) => !state.isConfederation && state.territoryKm2 > 0).map((state) => ({
@@ -58,9 +60,9 @@ function LegacyMapCreator({ simulationId, states, onCreated }) {
       </div>
       <MapLayoutEditor editor={editor} entries={model.entries} groups={model.groups} />
       <div className="form-actions">
-        <button type="button" className="button primary" onClick={handleCreate} disabled={!ready || isSaving}>
+        <GameButton variant="primary" onClick={handleCreate} disabled={!ready || isSaving}>
           {isSaving ? 'Pravim mapu...' : 'Napravi mapu'}
-        </button>
+        </GameButton>
       </div>
       {error ? <p className="form-message error">{error}</p> : null}
     </div>

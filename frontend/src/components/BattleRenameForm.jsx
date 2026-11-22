@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { resolveBattleRename } from '../utils/battleContactUi';
+import { GameButton } from './ui';
+
 
 // Ime bitke se daje automatski ("Bitka kod <grad>"), a moze se izmijeniti (REQ-SW-353).
 function BattleRenameForm({ battle, isBusy, onRename }) {
@@ -8,9 +10,9 @@ function BattleRenameForm({ battle, isBusy, onRename }) {
 
   if (draft === null) {
     return (
-      <button type="button" className="button ghost small" disabled={isBusy} onClick={() => setDraft(battle.name)}>
+      <GameButton variant="ghost" size="small" disabled={isBusy} onClick={() => setDraft(battle.name)}>
         Promijeni ime
-      </button>
+      </GameButton>
     );
   }
 
@@ -29,9 +31,9 @@ function BattleRenameForm({ battle, isBusy, onRename }) {
         <span>Ime bitke</span>
         <input type="text" value={draft} maxLength={120} autoFocus onChange={(event) => setDraft(event.target.value)} />
       </label>
-      <button type="submit" className="button primary small" disabled={isBusy}>Sacuvaj</button>
-      <button type="button" className="button ghost small" disabled={isBusy} onClick={() => { setDraft(null); setError(''); }}>Odustani</button>
-      {error ? <span className="form-message error">{error}</span> : null}
+      <GameButton variant="primary" size="small" type="submit" disabled={isBusy}>Sacuvaj</GameButton>
+      <GameButton variant="ghost" size="small" disabled={isBusy} onClick={() => { setDraft(null); setError(''); }}>Odustani</GameButton>
+      {error ? <span className="so-note is-error" role="alert">{error}</span> : null}
     </form>
   );
 }

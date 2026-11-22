@@ -1,0 +1,191 @@
+/* Glavni meni: ekran "Nova igra", podesavanja i brifing posljednje partije (REQ-SW-569). */
+.mm-screen-head h2 {
+  margin: 0.5rem 0 0.2rem;
+  font-family: var(--mm-display);
+  font-size: 1.7rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.mm-screen-head p {
+  margin: 0 0 1.4rem;
+  color: var(--mm-dim);
+}
+
+.mm-back {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--mm-gold);
+  font-family: var(--mm-mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.mm-tiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+  max-width: 1200px;
+}
+
+.mm-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-height: 300px;
+  padding: 1.5rem 1.25rem;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--ui-green) 14%, transparent);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--ui-bg-raised) 88%, transparent), color-mix(in srgb, var(--ui-bg) 92%, transparent));
+  color: var(--ui-ink-soft);
+  text-decoration: none;
+  outline: none;
+  clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 18px 100%, 0 calc(100% - 18px));
+  backdrop-filter: blur(4px);
+  transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+  animation: mm-item-in 0.5s ease-out backwards;
+  animation-delay: var(--mm-delay, 0ms);
+}
+
+.mm-tile::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 0;
+  height: 3px;
+  background: var(--mm-gold);
+  transition: width 0.25s ease;
+}
+
+.mm-tile.is-selected {
+  transform: translateY(-6px);
+  border-color: color-mix(in srgb, var(--ui-gold) 70%, transparent);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--ui-panel) 92%, transparent), color-mix(in srgb, var(--ui-bg) 94%, transparent));
+  color: var(--ui-white);
+}
+
+.mm-tile.is-selected::after { width: 100%; }
+
+.mm-tile.is-disabled {
+  opacity: 0.45;
+  filter: grayscale(0.6);
+  cursor: not-allowed;
+}
+
+.mm-tile .mm-badge {
+  position: absolute;
+  top: 1rem;
+  right: 1.4rem;
+}
+
+.mm-mode-icon {
+  width: 64px;
+  height: 64px;
+  margin-bottom: 0.5rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  color: var(--mm-green);
+}
+
+.mm-tile.is-selected .mm-mode-icon { color: var(--mm-gold); }
+
+.mm-tile-title {
+  font-family: var(--mm-display);
+  font-size: 1.5rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.mm-tile-players {
+  color: var(--mm-gold);
+  font-family: var(--mm-mono);
+  font-size: 0.78rem;
+}
+
+.mm-tile-summary {
+  color: var(--mm-dim);
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+.mm-briefing {
+  justify-self: end;
+  align-self: end;
+  width: min(360px, 100%);
+  margin-bottom: 2rem;
+  padding: 1.25rem 1.4rem;
+  border: 1px solid color-mix(in srgb, var(--ui-green) 16%, transparent);
+  border-left: 3px solid var(--mm-gold);
+  background: color-mix(in srgb, var(--ui-bg) 78%, transparent);
+  backdrop-filter: blur(6px);
+  animation: mm-item-in 0.8s 0.3s ease-out backwards;
+}
+
+.mm-briefing.is-loading { min-height: 180px; opacity: 0.4; }
+
+.mm-briefing-eyebrow,
+.mm-briefing-mode,
+.mm-briefing dt,
+.mm-briefing-action {
+  font-family: var(--mm-mono);
+  text-transform: uppercase;
+}
+
+.mm-briefing-eyebrow { color: var(--mm-gold); font-size: 0.72rem; letter-spacing: 0.2em; }
+
+.mm-briefing h3 {
+  margin: 0.4rem 0 0.4rem;
+  font-family: var(--mm-display);
+  font-size: 1.5rem;
+  letter-spacing: 0.06em;
+  overflow-wrap: anywhere;
+}
+
+.mm-briefing p { margin: 0; color: var(--mm-dim); line-height: 1.5; }
+
+.mm-briefing-mode {
+  display: inline-block;
+  padding: 0.1rem 0.5rem;
+  border: 1px solid color-mix(in srgb, var(--ui-green) 40%, transparent);
+  color: var(--mm-green);
+  font-size: 0.72rem;
+}
+
+.mm-briefing-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.8rem;
+  margin: 1.1rem 0;
+}
+
+.mm-briefing dt { color: var(--mm-dim); font-size: 0.68rem; }
+.mm-briefing dd { margin: 0.15rem 0 0; font-family: var(--mm-display); font-size: 1.15rem; }
+
+.mm-briefing-action {
+  color: var(--mm-gold);
+  font-size: 0.8rem;
+  letter-spacing: 0.15em;
+  text-decoration: none;
+}
+
+.mm-briefing-action:hover { text-decoration: underline; }
+
+@media (max-width: 1100px) {
+  .mm-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 900px) {
+  .mm-briefing { justify-self: stretch; width: 100%; margin-bottom: 0; }
+}
+
+@media (max-width: 640px) {
+  .mm-tiles { grid-template-columns: 1fr; }
+  .mm-tile { min-height: 0; }
+}

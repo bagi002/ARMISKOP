@@ -6,6 +6,8 @@ import { useMultiplayer } from '../context/MultiplayerContext';
 import UnEntityBadge from './UnEntityBadge';
 import UnVoteProgress from './UnVoteProgress';
 import { formatUnEntityOptionLabel, formatUnInGameDate } from '../utils/simulationUnUi';
+import { GameButton } from './ui';
+
 
 // Prijem clanica (REQ-SW-208): levo podnosenje zahteva sa pravilom prijema, desno otvorena glasanja.
 function UnAdmissionPanel({
@@ -40,10 +42,10 @@ function UnAdmissionPanel({
             ))}
           </select>
         </label>
-        <button type="button" className="button primary" disabled={!candidateStateId || isBusy} onClick={handleRequestMembership}>
+        <GameButton variant="primary" disabled={!candidateStateId || isBusy} onClick={handleRequestMembership}>
           Podnesi zahtev
-        </button>
-        <small className="muted-text">{candidates.length} kandidata van UN-a</small>
+        </GameButton>
+        <small className="ui-muted">{candidates.length} kandidata van UN-a</small>
       </aside>
 
       <section className="un-split-main">
@@ -69,7 +71,7 @@ function UnAdmissionPanel({
         )) : (
           <div className="un-empty-state">
             <strong>Nema otvorenih glasanja</strong>
-            <p className="muted-text">Kada drzava podnese zahtev, glasacki listic se pojavljuje ovde.</p>
+            <p className="ui-muted">Kada drzava podnese zahtev, glasacki listic se pojavljuje ovde.</p>
           </div>
         )}
       </section>

@@ -1,7 +1,7 @@
 import { useCallback } from 'react';
 import { useSearchParams } from 'react-router-dom';
 
-const CITY_TABS = ['overview', 'factories', 'universities'];
+const CITY_TABS = ['overview', 'factories', 'universities', 'infrastructure'];
 const NEW_ITEM = 'new';
 const LATEST_ITEM = 'latest';
 

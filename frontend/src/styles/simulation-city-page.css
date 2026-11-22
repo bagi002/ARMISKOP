@@ -12,63 +12,38 @@
 .city-layout-main { display: grid; align-content: start; gap: 1rem; min-width: 0; }
 
 .city-page-v2 .city-panel { display: grid; gap: 0.85rem; }
-.city-page-v2 .city-panel h2 { margin: 0; font-size: 1.1rem; }
-
-.city-count-pill {
-  display: inline-grid;
-  place-items: center;
-  min-width: 1.6rem;
-  margin-left: 0.3rem;
-  border-radius: 999px;
-  background: var(--bg-tertiary);
-  padding: 0.05rem 0.5rem;
-  color: var(--text-secondary);
-  font-size: 0.8rem;
-  vertical-align: middle;
-}
 
 .city-occupation-banner {
   display: grid;
   gap: 0.2rem;
-  border: 1px solid color-mix(in srgb, var(--danger) 55%, var(--border));
-  border-left: 4px solid var(--danger);
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--danger) 12%, var(--bg-secondary));
+  border: 1px solid color-mix(in srgb, var(--ui-red) 55%, var(--ui-line));
+  border-left: 4px solid var(--ui-red);
+  background: color-mix(in srgb, var(--ui-red) 12%, var(--ui-panel));
   padding: 0.75rem 1rem;
   font-size: 0.9rem;
 }
 
-.city-occupation-banner strong { color: color-mix(in srgb, var(--danger) 70%, white); }
-
-.city-population-total { font-size: 1.6rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.city-occupation-banner strong { color: color-mix(in srgb, var(--ui-red) 70%, var(--ui-white)); }
 
 .city-employment { display: grid; gap: 0.5rem; }
 
-.city-employment-bar {
-  display: flex;
-  height: 10px;
-  overflow: hidden;
-  border-radius: 999px;
-  background: var(--bg-primary);
-}
-
-.city-employment-bar .employed { background: var(--success); }
-.city-employment-bar .unemployed { background: color-mix(in srgb, var(--danger) 75%, transparent); }
+.city-employment-bar svg { height: 10px; }
+.city-employment-bar .ui-segment-value.employed { fill: var(--ui-green); }
+.city-employment-bar .ui-segment-value.unemployed { fill: color-mix(in srgb, var(--ui-red) 75%, transparent); }
 
 .city-employment-legend { display: grid; gap: 0.3rem; margin: 0; padding: 0; list-style: none; font-size: 0.86rem; }
-.city-employment-legend li { display: grid; grid-template-columns: 0.7rem minmax(0, 1fr) auto; align-items: center; gap: 0.5rem; color: var(--text-secondary); }
-.city-employment-legend strong { color: var(--text-primary); font-variant-numeric: tabular-nums; }
-.city-employment-legend i { width: 0.7rem; height: 0.7rem; border-radius: 3px; }
-.city-employment-legend i.employed { background: var(--success); }
-.city-employment-legend i.unemployed { background: color-mix(in srgb, var(--danger) 75%, transparent); }
-.city-employment-legend i.vacant { border: 1px dashed var(--text-secondary); }
+.city-employment-legend li { display: grid; grid-template-columns: 0.7rem minmax(0, 1fr) auto; align-items: center; gap: 0.5rem; color: var(--ui-dim); }
+.city-employment-legend strong { color: var(--ui-ink); font-variant-numeric: tabular-nums; }
+.city-employment-legend i { width: 0.7rem; height: 0.7rem; }
+.city-employment-legend i.employed { background: var(--ui-green); }
+.city-employment-legend i.unemployed { background: color-mix(in srgb, var(--ui-red) 75%, transparent); }
+.city-employment-legend i.vacant { border: 1px dashed var(--ui-dim); }
 
 .city-attraction {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 0.15rem 0.6rem;
-  border-radius: 10px;
-  background: var(--bg-primary);
+  background: var(--ui-bg-raised);
   padding: 0.6rem 0.75rem;
   font-size: 0.86rem;
 }
@@ -77,45 +52,47 @@
 .city-attraction small { grid-column: 1 / -1; font-size: 0.76rem; }
 
 .city-flow { display: grid; gap: 0.4rem; }
-.city-flow-title { color: var(--text-secondary); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+.city-flow-title { color: var(--ui-dim); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
 .city-flow dl { display: grid; gap: 0.25rem; margin: 0; }
 .city-flow dl div { display: flex; justify-content: space-between; gap: 0.75rem; font-size: 0.88rem; }
-.city-flow dt { color: var(--text-secondary); }
+.city-flow dt { color: var(--ui-dim); }
 .city-flow dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
-.city-flow dl .total { margin-top: 0.2rem; border-top: 1px solid var(--border); padding-top: 0.35rem; }
-.city-flow dl .total dt { color: var(--text-primary); font-weight: 700; }
-.city-flow dd.positive { color: var(--success); }
-.city-flow dd.negative { color: var(--danger); }
+.city-flow dl .total { margin-top: 0.2rem; border-top: 1px solid var(--ui-line); padding-top: 0.35rem; }
+.city-flow dl .total dt { color: var(--ui-ink); font-weight: 700; }
+.city-flow dd.positive { color: var(--ui-green); }
+.city-flow dd.negative { color: var(--ui-red); }
 
-.city-infra-stats {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.5rem;
-  margin: 0;
-}
-
-.city-infra-stats div { display: grid; gap: 0.1rem; border-radius: 10px; background: var(--bg-primary); padding: 0.5rem 0.7rem; }
-.city-infra-stats dt { color: var(--text-secondary); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; }
-.city-infra-stats dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
-.city-infra-stats dd.negative { color: var(--danger); }
+.city-infra-tab { display: grid; gap: 1rem; max-width: 880px; }
+.city-infra-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; margin-bottom: 0.7rem; }
 
 .city-infra-submit {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: end;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
   gap: 0.8rem;
 }
 
 .city-infra-points { display: grid; gap: 0.3rem; font-size: 0.85rem; }
 .city-infra-points input { width: 110px; }
-.city-infra-preview { display: grid; gap: 0.15rem; padding-bottom: 0.25rem; font-size: 0.9rem; }
+.city-infra-preview {
+  display: grid;
+  gap: 0.15rem;
+  flex: 1 1 12rem;
+  min-width: 0;
+  padding-bottom: 0.25rem;
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
+.city-infra-stats .ui-stat-value {
+  overflow-wrap: anywhere;
+}
 
 @media (max-width: 1100px) {
   .city-layout { grid-template-columns: minmax(0, 1fr); }
-  .city-layout-aside { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); align-items: start; }
+  .city-layout-aside { grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); align-items: start; }
 }
 
 @media (max-width: 640px) {
   .city-infra-stats { grid-template-columns: minmax(0, 1fr); }
-  .city-infra-submit { grid-template-columns: minmax(0, 1fr); }
 }

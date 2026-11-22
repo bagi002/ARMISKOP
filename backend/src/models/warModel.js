@@ -31,7 +31,9 @@ function normalizeParticipantRow(row) {
     exitedMonth: row.exited_month === null ? null : Number(row.exited_month),
     exitReason: row.exit_reason ?? null,
     exitReasonLabel: row.exit_reason ? participantExitReasonLabels[row.exit_reason] ?? row.exit_reason : null,
-    peaceAgreementId: row.peace_agreement_id === null ? null : Number(row.peace_agreement_id)
+    peaceAgreementId: row.peace_agreement_id === null ? null : Number(row.peace_agreement_id),
+    // Boja drzave za strane u bojama na karticama ratova (REQ-SW-590); null kada upit ne nosi boju.
+    stateColor: row.state_color ?? null
   };
 }
 

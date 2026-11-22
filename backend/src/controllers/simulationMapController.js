@@ -14,7 +14,7 @@ function sendMapError(response, error) {
 // Citanje mape upisuje pozicije jedinica i sinhronizuje gradove, pa ceka izmene drugih zahtjeva (REQ-SW-456).
 async function getSimulationMap(request, response) {
   try {
-    response.status(200).json({ data: await runExclusive(() => getSimulationMapRecord(request.params.simulationId)) });
+    response.status(200).json({ data: await runExclusive(() => getSimulationMapRecord(request.params.simulationId, { playerId: request.multiplayer?.playerId ?? null })) });
   } catch (error) {
     sendMapError(response, error);
   }

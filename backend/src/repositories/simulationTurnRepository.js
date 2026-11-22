@@ -6,6 +6,7 @@ import { runProcurementTurn } from '../services/procurementTurn/procurementTurnS
 import { applyTurnEconomyMutations } from './simulationEconomyTurnRepository.js';
 import { applyTurnEducationMutations } from '../services/educationTurn/educationTurnService.js';
 import { applyMinisterTurns } from '../services/government/ministerTurnService.js';
+import { insertRightsAnswers } from './confederation/rightsAnswerRepository.js';
 import { expirePendingDecisions } from './government/pendingDecisionRepository.js';
 import { correctSimulationBudgetShares } from '../services/stateFinance/stateBudgetPlanService.js';
 import { syncSimulationPots } from './simulationStateBudgetPotRepository.js';
@@ -71,7 +72,7 @@ async function updateSimulationTimeline(simulationId, nextYear, nextMonth, nextT
   const result = await run(
     `
       UPDATE simulations
-      SET current_year = ?, current_month = ?, turn_number = ?
+      SET current_year = ?, current_month = ?, turn_number = ?, last_turn_at = CURRENT_TIMESTAMP
       WHERE id = ? AND turn_number = ?;
     `,
     [nextYear, nextMonth, nextTurnNumber, simulationId, fromTurnNumber]
@@ -114,6 +115,7 @@ async function executeSimulationNextTurn(simulationId, { battleApprovals = null 
     const { currentTurnNumber, nextYear, nextMonth, nextTurnNumber } = await resolveNextTurnTimeline(simulationId);
     // Odluke koje cekaju potvrdu (REQ-SW-378) a nisu potvrdjene u svom potezu istice.
     await expirePendingDecisions(simulationId, nextTurnNumber);
+    await insertRightsAnswers(simulationId, nextTurnNumber);
     await recordTurnSnapshot(simulationId);
     await recordIndustryTurnSnapshot(simulationId, await findSimulationTurn(simulationId));
 

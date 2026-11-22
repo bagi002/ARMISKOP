@@ -1,5 +1,4 @@
-// Nacionalni sastav gradova (REQ-SW-209), svetska selidba (REQ-SW-210) i ustanci (REQ-SW-220). Sastav postojecih gradova
-// se popunjava pri prvoj sinhronizaciji gradova (syncSimulationCities), ne ovde.
+// Svetska selidba (REQ-SW-210) i ustanci (REQ-SW-220). Katalog, sastav i sheme rodjenih: nationalityModelSchema.js.
 async function addColumnIfMissing(run, all, table, column, definition) {
   const columns = await all(`PRAGMA table_info(${table});`);
   if (!columns.some((entry) => entry.name === column)) {
@@ -8,18 +7,6 @@ async function addColumnIfMissing(run, all, table, column, definition) {
 }
 
 async function ensureNationalitySchema(run, all) {
-  await run(`
-    CREATE TABLE IF NOT EXISTS simulation_city_nationalities (
-      simulation_id INTEGER NOT NULL,
-      city_id INTEGER NOT NULL,
-      nationality_state_id INTEGER NOT NULL,
-      population INTEGER NOT NULL CHECK (population > 0),
-      PRIMARY KEY (city_id, nationality_state_id),
-      FOREIGN KEY (simulation_id) REFERENCES simulations(id) ON DELETE CASCADE,
-      FOREIGN KEY (city_id) REFERENCES simulation_cities(id) ON DELETE CASCADE
-    );
-  `);
-  await run('CREATE INDEX IF NOT EXISTS idx_city_nationalities_simulation ON simulation_city_nationalities(simulation_id);');
   await addColumnIfMissing(run, all, 'simulation_cities', 'last_world_migration', 'INTEGER NOT NULL DEFAULT 0');
   await addColumnIfMissing(run, all, 'simulation_economy_turns', 'world_migrants', 'INTEGER NOT NULL DEFAULT 0');
   await run(`

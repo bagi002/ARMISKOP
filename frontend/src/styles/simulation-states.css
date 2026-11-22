@@ -35,46 +35,46 @@
 }
 
 .state-badge.confederation {
-  border-color: #688fc0;
-  background: rgba(85, 128, 183, 0.2);
-  color: #cfe0ff;
+  border-color: var(--ui-steel);
+  background: color-mix(in srgb, var(--ui-steel) 20%, transparent);
+  color: var(--ui-blue-pale);
 }
 
 .state-badge.confederation-affiliation {
-  border-color: var(--state-badge-border, #688fc0);
-  background: var(--state-badge-bg, rgba(85, 128, 183, 0.2));
-  color: var(--state-badge-text, #cfe0ff);
+  border-color: var(--state-badge-border, var(--ui-steel));
+  background: var(--state-badge-bg, color-mix(in srgb, var(--ui-steel) 20%, transparent));
+  color: var(--state-badge-text, var(--ui-blue-pale));
 }
 
 .state-badge.member {
-  border-color: #7d6a2f;
-  background: rgba(111, 92, 40, 0.2);
-  color: #ebdcae;
+  border-color: var(--ui-gold-deep);
+  background: color-mix(in srgb, var(--ui-muted) 20%, transparent);
+  color: var(--ui-gold-pale);
 }
 
 .state-badge.ai-governed {
-  border-color: #5a9e78;
-  background: rgba(56, 130, 94, 0.22);
-  color: #b8e6c8;
+  border-color: var(--ui-green-mid);
+  background: color-mix(in srgb, var(--ui-green-deep) 22%, transparent);
+  color: var(--ui-ink-soft);
   letter-spacing: 0.06rem;
 }
 
 .states-table-wrap {
   overflow: auto;
   border-radius: 0.7rem;
-  border: 1px solid rgba(86, 129, 105, 0.35);
+  border: 1px solid color-mix(in srgb, var(--ui-moss) 35%, transparent);
 }
 
 .states-table {
   width: 100%;
   border-collapse: collapse;
   min-width: 1180px;
-  background: linear-gradient(180deg, rgba(20, 30, 27, 0.7), rgba(11, 17, 15, 0.8));
+  background: linear-gradient(180deg, color-mix(in srgb, var(--ui-bg-raised) 70%, transparent), color-mix(in srgb, var(--ui-bg-raised) 80%, transparent));
 }
 
 .states-table th,
 .states-table td {
-  border-bottom: 1px solid rgba(88, 123, 101, 0.45);
+  border-bottom: 1px solid color-mix(in srgb, var(--ui-moss) 45%, transparent);
   padding: 0.62rem 0.55rem;
   text-align: left;
   vertical-align: middle;
@@ -84,7 +84,7 @@
 }
 
 .states-table th {
-  color: var(--text-secondary);
+  color: var(--ui-dim);
   font-size: 0.86rem;
   letter-spacing: 0.03rem;
   text-transform: uppercase;
@@ -119,7 +119,7 @@
 }
 
 .sort-arrow {
-  color: #8a9c90;
+  color: var(--ui-dim);
   font-size: 0.75rem;
 }
 
@@ -129,7 +129,7 @@
 }
 
 .state-row:hover {
-  background: rgba(58, 86, 70, 0.3);
+  background: color-mix(in srgb, var(--ui-forest) 30%, transparent);
 }
 
 .state-name-cell {
@@ -165,9 +165,9 @@
 }
 
 .member-budget-row {
-  border: 1px solid #4b6e5c;
+  border: 1px solid var(--ui-moss);
   border-radius: 0.6rem;
-  background: rgba(24, 35, 31, 0.55);
+  background: color-mix(in srgb, var(--ui-panel) 55%, transparent);
   padding: 0.7rem;
   display: grid;
   grid-template-columns: minmax(220px, 1.2fr) minmax(220px, 1fr) auto;

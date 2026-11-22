@@ -1,16 +1,17 @@
 // Dopune snimka hronike: nacionalni sastav gradova i istorija koja zavisi od prethodnog snimka (REQ-SW-283).
 const RECORD_METRICS = ['budget', 'armyPoints', 'income'];
 
-// Vecinska nacionalnost i broj stanovnika koji nisu nacionalnosti drzave vlasnika.
-function attachCityNationalities(cityMap, nationalitiesByCity) {
+// Vecinska nacionalnost i broj stanovnika koji nisu titularne nacionalnosti drzave vlasnika. Polje se zove
+// majorityNationality, jer je majority u starim izdanjima bio ID drzave (REQ-SW-641).
+function attachCityNationalities(cityMap, nationalitiesByCity, nationalityByState = new Map()) {
   Object.entries(cityMap).forEach(([cityId, city]) => {
     const groups = nationalitiesByCity.get(Number(cityId)) ?? [];
     if (!groups.length) return;
     const total = groups.reduce((sum, group) => sum + group.population, 0);
     const majority = [...groups].sort((a, b) => b.population - a.population || a.nationalityId - b.nationalityId)[0];
-    city.majority = majority.nationalityId;
+    city.majorityNationality = majority.nationalityId;
     city.majorityShare = total > 0 ? Math.round((majority.population / total) * 1000) / 10 : null;
-    city.foreign = groups.filter((group) => group.nationalityId !== Number(city.stateId)).reduce((sum, group) => sum + group.population, 0);
+    city.foreign = groups.filter((group) => group.nationalityId !== nationalityByState.get(Number(city.stateId))).reduce((sum, group) => sum + group.population, 0);
   });
 }
 

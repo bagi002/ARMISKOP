@@ -1,4 +1,5 @@
-import { Link, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
+import { EmptyState, LoadingState, GameButton, useConfirm } from '../components/ui';
 import SimulationArmyDetailsView from '../components/SimulationArmyDetailsView';
 import { resolveArmyPageHandlers } from '../hooks/armyPageHandlers';
 import useSimulationArmyDetails from '../hooks/useSimulationArmyDetails';
@@ -6,25 +7,15 @@ import useSimulationArmyDetails from '../hooks/useSimulationArmyDetails';
 function SimulationArmyDetailsPage() {
   const { simulationId, armyId } = useParams();
   const details = useSimulationArmyDetails(simulationId, armyId);
+  const confirm = useConfirm();
   const { army, error, isLoading, simulation } = details;
 
-  if (isLoading) {
-    return (
-      <section className="panel-card">
-        <p className="muted-text">Ucitavanje detalja vojske...</p>
-      </section>
-    );
-  }
+  if (isLoading) return <LoadingState message="Ucitavanje vojske..." />;
 
   if (error || !simulation || !army) {
     return (
-      <section className="panel-card">
-        <h1>Detalji vojske nisu dostupni</h1>
-        <p className="form-message error">{error || 'Doslo je do greske prilikom ucitavanja podataka.'}</p>
-        <Link to={`/simulations/${simulationId}/armies`} className="button secondary">
-          Nazad na listu vojski
-        </Link>
-      </section>
+      <EmptyState title="Vojska nije dostupna" message={error || 'Doslo je do greske prilikom ucitavanja podataka.'}
+        action={<GameButton to={`/simulations/${simulationId}/armies`}>Nazad na vojske</GameButton>} />
     );
   }
 
@@ -48,7 +39,7 @@ function SimulationArmyDetailsPage() {
       retireStack={details.retireStack}
       modalError={details.modalError}
       isSaving={details.isSaving}
-      {...resolveArmyPageHandlers(details)}
+      {...resolveArmyPageHandlers(details, { confirm })}
     />
   );
 }

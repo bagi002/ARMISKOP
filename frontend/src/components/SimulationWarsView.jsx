@@ -1,11 +1,10 @@
 import BattleRulesPanel from './BattleRulesPanel';
-import PageHero from './PageHero';
-import SimulationSidebar from './SimulationSidebar';
 import WarCard from './WarCard';
 import WarEditorModal from './WarEditorModal';
 import WarMetricTiles from './WarMetricTiles';
 import { formatPoints, formatTerritory } from '../utils/simulationWarsUi';
-import { buildSimulationCrumbs } from '../utils/simulationNavigation';
+import { buildWarHubTabs, summarizeWarHub } from '../utils/warHubUi';
+import { EmptyState, GameButton, GamePanel, GameTabs, SectionHeader } from './ui';
 
 const sortOptions = [
   { value: 'start:desc', label: 'Najnoviji pocetak' },
@@ -18,114 +17,63 @@ const sortOptions = [
   { value: 'losses:desc', label: 'Najveci gubici' }
 ];
 
-function SimulationWarsView({ snapshot, visibleWars, controls, modal, actions }) {
+const EMPTY_TITLES = Object.freeze({ active: 'Nema aktivnih ratova', peace: 'Nema pregovora o miru u toku', completed: 'Nema zavrsenih ratova' });
+const MINE_TABS = [{ key: 'mine', label: 'Moji ratovi' }, { key: 'all', label: 'Svi ratovi' }];
+
+// Ratna soba / ratni hub (REQ-SW-590, REQ-SW-610): pokazatelji kao StatTile, tabovi Aktivni / Mir u toku / Istorija,
+// u modu sa sjedistima "Moji ratovi" kao podrazumijevani prikaz; kartice ratova sa oznakom pregovora.
+function SimulationWarsView({ snapshot, visibleWars, scopedWars = snapshot.wars, playerId = null, controls, modal, actions }) {
   const { simulation, metrics, participantOptions } = snapshot;
+  const hub = summarizeWarHub(scopedWars);
+  const mine = controls.mineOnly;
   const canCreateWar = participantOptions.length >= 2;
+  const emptyMessage = controls.searchTerm
+    ? 'Promijeni pojam pretrage.'
+    : controls.activeTab === 'peace' ? 'Ponudu mira otvara dugme "Ponudi mir" u ratnoj sobi.'
+      : canCreateWar ? 'Novi rat mozes dodati dugmetom "Kreiraj rat".' : 'Za rat su potrebne najmanje dvije drzave ili konfederacije.';
 
   return (
-    <div className="simulation-home-layout">
-      <SimulationSidebar mode="simulation" simulationId={simulation.id} activeItem="wars" />
-      <div className="simulation-main-content">
-        <PageHero
-          title="Ratovi i bitke"
-          crumbs={buildSimulationCrumbs(simulation.id, simulation.name, 'wars')}
-          description="Komandni pregled svih sukoba u simulaciji. Bitke nastaju kada se jedinice zaracenih drzava sretnu na mapi; otvori rat da bi pratio bitke i potpisivao mir."
-          titleAction={
-            <button type="button" className="button primary" onClick={actions.openCreate} disabled={!canCreateWar}>
-              Kreiraj rat
-            </button>
-          }
-        />
+    <div className="dossier-page wars-page">
+      <SectionHeader eyebrow={`${simulation.name} · Ratna soba`} title="Ratovi i bitke" as="h1"
+        description="Bitke nastaju kada se jedinice zaracenih drzava sretnu na mapi; otvori rat da pratis bitke i potpisujes mir."
+        actions={<GameButton variant="primary" onClick={actions.openCreate} disabled={!canCreateWar}>Kreiraj rat</GameButton>} />
 
-        <WarMetricTiles
-          ariaLabel="Metrike ratova"
-          tiles={[
-            { label: 'Aktivni ratovi', value: metrics.activeWars, hint: `${metrics.totalWars} ukupno`, tone: 'active' },
-            { label: 'Aktivne bitke', value: metrics.activeBattles, hint: 'U svim ratovima', tone: 'attacker' },
-            {
-              label: 'Ukupni gubici',
-              value: formatPoints(metrics.totalLostQuantity),
-              hint: 'Komada naoruzanja',
-              tone: 'danger'
-            },
-            {
-              label: 'Pomerena teritorija',
-              value: formatTerritory(metrics.totalTerritoryMoved),
-              hint: 'Zbir zavrsenih bitaka',
-              tone: 'neutral'
-            }
-          ]}
-        />
+      <WarMetricTiles
+        ariaLabel="Metrike ratova"
+        tiles={[
+          { label: mine ? 'Moji aktivni ratovi' : 'Aktivni ratovi', value: hub.activeWars, hint: `${scopedWars.length} ukupno`, tone: 'active' },
+          { label: 'Mir u toku', value: hub.peaceWars, hint: 'Otvoreni pregovori', tone: 'success' },
+          { label: 'Aktivne bitke', value: hub.activeBattles, hint: mine ? 'U mojim ratovima' : 'U svim ratovima', tone: 'attacker' },
+          { label: 'Gubici', value: formatPoints(hub.totalLostQuantity), hint: 'Komada naoruzanja', tone: 'danger' },
+          ...(mine ? [] : [{ label: 'Pomjerena teritorija', value: formatTerritory(metrics.totalTerritoryMoved), hint: 'Zbir zavrsenih bitaka', tone: 'neutral' }])
+        ]}
+      />
 
-        <section className="panel-card wars-overview-card">
-          <div className="wars-tabs" role="tablist" aria-label="Status rata">
-            <button
-              type="button"
-              role="tab"
-              aria-selected={controls.activeTab === 'active'}
-              className={controls.activeTab === 'active' ? 'active' : ''}
-              onClick={() => actions.setActiveTab('active')}
-            >
-              Aktivni ratovi <span>{metrics.activeWars}</span>
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={controls.activeTab === 'completed'}
-              className={controls.activeTab === 'completed' ? 'active' : ''}
-              onClick={() => actions.setActiveTab('completed')}
-            >
-              Zavrseni ratovi <span>{metrics.completedWars}</span>
-            </button>
+      <GamePanel chamfered={false} className="wars-overview-card">
+        <div className="dossier-tabs">
+          <GameTabs tabs={buildWarHubTabs(scopedWars)} activeKey={controls.activeTab} onChange={actions.setActiveTab} label="Status rata" />
+          {controls.usesSeats ? (
+            <GameTabs tabs={MINE_TABS} activeKey={mine ? 'mine' : 'all'} onChange={(key) => actions.setMineOnly(key === 'mine')} label="Koji ratovi" />
+          ) : null}
+        </div>
+        <div className="dossier-toolbar">
+          <input type="search" className="dossier-search" value={controls.searchTerm} aria-label="Pretraga ratova"
+            onChange={(event) => actions.setSearchTerm(event.target.value)} placeholder="Naziv rata, strane ili ucesnika" />
+          <select className="dossier-select" aria-label="Sortiranje" value={`${controls.sortKey}:${controls.sortDirection}`}
+            onChange={(event) => actions.setSort(event.target.value)}>
+            {sortOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+          </select>
+        </div>
+        {visibleWars.length ? (
+          <div className="wars-list">
+            {visibleWars.map((war) => <WarCard key={war.id} war={war} simulationId={simulation.id} playerId={playerId} />)}
           </div>
+        ) : (
+          <EmptyState title={EMPTY_TITLES[controls.activeTab] ?? 'Nema ratova'} message={emptyMessage} />
+        )}
+      </GamePanel>
 
-          <div className="wars-toolbar">
-            <label>
-              Pretraga
-              <input
-                type="search"
-                value={controls.searchTerm}
-                onChange={(event) => actions.setSearchTerm(event.target.value)}
-                placeholder="Naziv rata, strane ili ucesnika"
-              />
-            </label>
-            <label>
-              Sortiranje
-              <select
-                value={`${controls.sortKey}:${controls.sortDirection}`}
-                onChange={(event) => actions.setSort(event.target.value)}
-              >
-                {sortOptions.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
-            </label>
-          </div>
-
-          {visibleWars.length ? (
-            <div className="wars-list">
-              {visibleWars.map((war) => (
-                <WarCard key={war.id} war={war} simulationId={simulation.id} />
-              ))}
-            </div>
-          ) : (
-            <div className="wars-empty-state">
-              <strong>Nema {controls.activeTab === 'active' ? 'aktivnih' : 'zavrsenih'} ratova za izabrani prikaz.</strong>
-              <span>
-                {controls.searchTerm
-                  ? 'Promeni pojam pretrage.'
-                  : canCreateWar
-                    ? 'Novi rat mozes dodati akcijom u zaglavlju.'
-                    : 'Za rat su potrebne najmanje dve drzave ili konfederacije u simulaciji.'}
-              </span>
-            </div>
-          )}
-        </section>
-
-        <BattleRulesPanel simulationId={simulation.id} />
-      </div>
+      <BattleRulesPanel simulationId={simulation.id} />
 
       <WarEditorModal
         isOpen={modal.isOpen}

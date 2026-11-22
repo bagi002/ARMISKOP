@@ -36,7 +36,7 @@ function UnResolutionProvisions({ draft, memberStates, mandateWarOptions, imfLoa
       {countDraftProvisions(draft) === 0 ? (
         <div className="un-empty-state">
           <strong>Rezolucija jos nema odredbi</strong>
-          <p className="muted-text">Izaberi iz palete iznad; odredbe se slobodno kombinuju, npr. UN taksa + ekonomska pomoc + zabrana ulaska u rat.</p>
+          <p className="ui-muted">Izaberi iz palete iznad; odredbe se slobodno kombinuju, npr. UN taksa + ekonomska pomoc + zabrana ulaska u rat.</p>
         </div>
       ) : null}
 

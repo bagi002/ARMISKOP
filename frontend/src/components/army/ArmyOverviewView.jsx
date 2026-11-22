@@ -7,11 +7,12 @@ import ArmyReadinessCard from './ArmyReadinessCard';
 import ArmyTurnCostsCard from './ArmyTurnCostsCard';
 import ArmyUnitsCard from './ArmyUnitsCard';
 import ArmyUnitShortageCard from './ArmyUnitShortageCard';
+import ArmyAttentionCard from './ArmyAttentionCard';
 import ArmyVitals from './ArmyVitals';
 import { buildUnitShortage } from '../../utils/armyUnitShortageUi';
 
 // Pod-kartica "Pregled": pokazatelji (REQ-SW-482), kategorije, spremnost, jedinice i nabavke (REQ-SW-271).
-function ArmyOverviewView({ army, simulation, commandCenter, armyContracts, incomingByNode, onOpenView }) {
+function ArmyOverviewView({ army, simulation, commandCenter, armyContracts, incomingByNode, onOpenView, isSaving, onModernize, onRetire }) {
   const categories = useMemo(() => buildCategorySummary(army, incomingByNode.get(ARMY_ROOT_NODE_ID)), [army, incomingByNode]);
   const units = useMemo(() => buildUnitRanking(commandCenter.index), [commandCenter.index]);
   const shortage = useMemo(() => buildUnitShortage(army, incomingByNode.get(ARMY_ROOT_NODE_ID)), [army, incomingByNode]);
@@ -23,6 +24,8 @@ function ArmyOverviewView({ army, simulation, commandCenter, armyContracts, inco
   return (
     <div className="army-overview">
       <ArmyVitals army={army} commandCenter={commandCenter} incoming={incomingByNode.get(ARMY_ROOT_NODE_ID)} onOpenView={onOpenView} />
+      <ArmyAttentionCard army={army} currentYear={simulation?.currentYear ?? simulation?.startYear} onOpenView={onOpenView}
+        isSaving={isSaving} onModernize={onModernize} onRetire={onRetire} />
       <ArmyCategoryCards categories={categories} onOpenCategory={openCategory} />
       <ArmyUnitShortageCard rows={shortage} unitCount={unitCount} onOpenCategory={openCategory} />
       <div className="army-overview-row">

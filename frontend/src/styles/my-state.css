@@ -1,0 +1,7 @@
+/* Srediste igraca (REQ-SW-602): panel moje drzave je siri od depesa. */
+.hq-columns.is-player { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
+
+/* Preuzimanje republike (REQ-SW-612) u listi "Odluke i upozorenja" na Pregledu moje drzave (REQ-SW-622). */
+.player-state-takeover { display: grid; gap: var(--ui-space-2); margin-top: var(--ui-space-3); padding-top: var(--ui-space-3); border-top: 1px solid var(--ui-line); }
+.player-state-takeover-copy { margin: 0; color: var(--ui-ink-soft); }
+.player-state-takeover-label { max-width: 320px; }

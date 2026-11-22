@@ -1,19 +1,11 @@
+import { toGameTabs } from '../utils/dossierUi';
+import { GameTabs } from './ui';
+
+// Prikazi rata kao GameTabs (REQ-SW-590): broj bitaka, sporazuma i dogadjaja kao badge.
 function WarDetailTabs({ tabs, activeTab, onSelect }) {
   return (
-    <div className="wars-tabs" role="tablist" aria-label="Prikazi rata">
-      {tabs.map((tab) => (
-        <button
-          key={tab.key}
-          type="button"
-          role="tab"
-          aria-selected={activeTab === tab.key}
-          className={activeTab === tab.key ? 'active' : ''}
-          onClick={() => onSelect(tab.key)}
-        >
-          {tab.label}
-          {tab.count === undefined ? null : <span>{tab.count}</span>}
-        </button>
-      ))}
+    <div className="dossier-tabs">
+      <GameTabs tabs={toGameTabs(tabs)} activeKey={activeTab} onChange={onSelect} label="Prikazi rata" />
     </div>
   );
 }

@@ -1,23 +1,35 @@
-import { formatMoney, formatTurn } from '../../utils/procurementUi';
+import { buildObligationTimeline } from '../../utils/procurementTone';
+import { formatMoney, formatTurnDate, formatTurnDistance } from '../../utils/procurementUi';
+import { GamePanel } from '../ui';
 
-// Kalendar rata po potezima (REQ-SW-180): obligations = [{ turn, amount }].
+// Kalendar rata po potezima (REQ-SW-180): datum i udaljenost odvojeno, prazni potezi bez trake.
 function ObligationsCalendar({ title, obligations, timeline }) {
   if (!obligations?.length) return null;
-  const maxAmount = Math.max(1, ...obligations.map((entry) => entry.amount));
+  const entries = buildObligationTimeline(obligations);
 
   return (
-    <div className="procurement-calendar">
-      <h3>{title}</h3>
-      <div className="procurement-calendar-grid">
-        {obligations.map((entry) => (
-          <div key={entry.turn} className="procurement-calendar-cell">
-            <span className="muted-text">{formatTurn(entry.turn, timeline)}</span>
-            <div className="procurement-calendar-bar" style={{ height: `${Math.round((entry.amount / maxAmount) * 48)}px` }} />
-            <strong>{entry.amount > 0 ? formatMoney(entry.amount) : '-'}</strong>
-          </div>
+    <GamePanel className="procurement-calendar" title={title} chamfered={false} aria-label={title}>
+      <ol className="procurement-timeline">
+        {entries.map((entry) => (
+          <li key={entry.turn} className={entry.isEmpty ? 'is-empty' : ''}>
+            <div className="procurement-timeline-when">
+              <b>{formatTurnDate(entry.turn, timeline)}</b>
+              <small>{formatTurnDistance(entry.turn, timeline)}</small>
+            </div>
+            <div className="procurement-timeline-body">
+              <strong>{entry.isEmpty ? '—' : formatMoney(entry.amount)}</strong>
+              {entry.isEmpty ? null : (
+                <svg className="procurement-timeline-bar" viewBox="0 0 100 6" preserveAspectRatio="none" role="img"
+                  aria-label={`${entry.percent}% najvece obaveze`}>
+                  <rect className="bar-track" x="0" y="0" width="100" height="6" />
+                  <rect className="bar-fill" x="0" y="0" width={entry.percent} height="6" />
+                </svg>
+              )}
+            </div>
+          </li>
         ))}
-      </div>
-    </div>
+      </ol>
+    </GamePanel>
   );
 }
 

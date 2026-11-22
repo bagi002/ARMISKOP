@@ -65,16 +65,18 @@ function isExecuted(record, decisionId) {
 
 // Druga faza: premijeri sa premier.peace i odgovaranjem rjesavaju ponude upucene njihovoj drzavi.
 // Vraca Map(stateId -> [tekst]) za izvjestaje opcije premier.peace.
-async function answerPeaceOffers(simulationId) {
+// forceStateIds (REQ-SW-574): AI drzave u partiji sa igracima odgovaraju uvijek, i bez ukljucene opcije.
+async function answerPeaceOffers(simulationId, { forceStateIds = null } = {}) {
   const answered = new Map();
   const settled = new Set();
   const wars = await listActiveWarSides(simulationId);
   const offers = await listOpenDecisionsByKind(simulationId, 'peace_offer');
   const points = await loadLatestArmyPoints(simulationId);
   for (const decision of offers) {
+    if (forceStateIds && !forceStateIds.has(decision.stateId)) continue;
     const option = await loadMandateOptionState(decision.stateId, 'premier.peace', 'premier');
     const params = normalizePremierParams('premier.peace', option.params);
-    if (!option.enabled || !params.answerOffers) continue;
+    if (!forceStateIds && (!option.enabled || !params.answerOffers)) continue;
     const war = wars.find((entry) => entry.warId === Number(decision.payload.warId));
     if (!war) continue;
     const verdict = await decideOffer(simulationId, decision, war, params, { offers, settled, points });

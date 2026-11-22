@@ -3,6 +3,8 @@ import DirectiveSwitch from '../../government/directive/DirectiveSwitch';
 import { describeReport } from '../../../utils/armyGeneralUi';
 import MandateParamsEditor from '../../government/mandate/MandateParamsEditor';
 import MandatePlanList from '../../government/mandate/MandatePlanList';
+import { GameButton } from '../../ui';
+
 
 // Opcija generala: prekidac, sta radi, sta bi uradio sledeceg poteza, prosli potez i parametri (REQ-SW-401).
 function GeneralOptionCard({ option, busy, onToggle, onSaveParams }) {
@@ -14,9 +16,9 @@ function GeneralOptionCard({ option, busy, onToggle, onSaveParams }) {
     <article className={`mandate-option general-option ${option.enabled ? 'on' : ''}`}>
       <div className="mandate-option-head">
         <DirectiveSwitch checked={option.enabled} disabled={busy} onChange={onToggle} title={option.label} />
-        <button type="button" className="button ghost" onClick={() => setOpen((value) => !value)}>
+        <GameButton variant="ghost" onClick={() => setOpen((value) => !value)}>
           {open ? 'Zatvori' : `Detalji${previewCount ? ` (${previewCount})` : ''}`}
-        </button>
+        </GameButton>
       </div>
       <p className="dir-hint">{option.summary}</p>
       <p className="mandate-option-last">{describeReport(lastReport)}</p>

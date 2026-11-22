@@ -10,6 +10,9 @@ import {
   listSimulationEngineers,
   updateEngineerState
 } from '../../repositories/simulationEngineerRepository.js';
+import { releaseDiplomat } from '../../repositories/embassy/embassyLifecycleRepository.js';
+import { listDiplomats, loadDiplomatEngineerIds } from '../../repositories/embassy/embassyRepository.js';
+import { loadStateNationalityMap } from '../../repositories/nationality/nationalityCatalogRepository.js';
 import { findSimulationMap } from '../../repositories/simulationMapRepository.js';
 import { listSimulationUniversities } from '../../repositories/simulationUniversityRepository.js';
 import { listStateNamesById } from '../../repositories/simulationEconomyReadRepository.js';
@@ -58,6 +61,13 @@ function buildMigrationStates(turnIncomes, cities, stateNames, knowledgeByState 
   };
 }
 
+async function retireDiplomats(simulationId, retiring, turnNumber) {
+  const ids = new Set(retiring.map((engineer) => engineer.id));
+  for (const diplomat of await listDiplomats(simulationId)) {
+    if (ids.has(diplomat.engineer.id)) await releaseDiplomat(simulationId, diplomat, turnNumber, 'penzija');
+  }
+}
+
 // Obrazovanje u potezu (posle prihoda fabrika): odrzavanje i pad XP-a univerziteta, penzija (brisanje),
 // diplomci, krug zaposljavanja, seljenje i iskustvo inzenjera; zbir po drzavi za statistiku i hroniku.
 async function applyTurnEducationMutations(simulationId, turnNumber, turnIncomes = null) {
@@ -76,12 +86,15 @@ async function applyTurnEducationMutations(simulationId, turnNumber, turnIncomes
   const retiring = existing.filter((engineer) => isEngineerRetiring(engineer.graduatedTurn, turnNumber));
   retiring.forEach((engineer) => stats.add(engineer.workStateId, 'retirements'));
   await vacateRetiringPosts(retiring, postByEngineerId);
+  await retireDiplomats(simulationId, retiring, turnNumber);
   await deleteEngineers(retiring.map((engineer) => engineer.id));
   const retiringIds = new Set(retiring.map((engineer) => engineer.id));
-  const graduates = await graduateEngineers(simulationId, operating, turnNumber, random, stats, bonusMap);
+  const nationalityByState = await loadStateNationalityMap(simulationId);
+  const graduates = await graduateEngineers(simulationId, operating, turnNumber, random, stats, bonusMap, nationalityByState);
   const engineers = [...existing.filter((engineer) => !retiringIds.has(engineer.id)), ...graduates];
-  // Clanovi vlade nisu na trzistu rada, ne sele se i ne rade u fabrikama.
-  const marketEngineers = engineers.filter((engineer) => !postByEngineerId.has(engineer.id));
+  // Clanovi vlade i diplomate (REQ-SW-653) nisu na trzistu rada, ne sele se i ne rade u fabrikama.
+  const diplomatIds = await loadDiplomatEngineerIds(simulationId);
+  const marketEngineers = engineers.filter((engineer) => !postByEngineerId.has(engineer.id) && !diplomatIds.has(engineer.id));
 
   const factories = buildMarketFactories(await listSimulationFactories(simulationId), cityById, map);
   const knowledgeByState = computeKnowledgeByState({ universities, engineers, cityById, map });
@@ -90,10 +103,11 @@ async function applyTurnEducationMutations(simulationId, turnNumber, turnIncomes
   applyEngineerMarket({
     engineers: marketEngineers, factories, states, worldGdpPerCapita, worldKnowledge, turnNumber, random, stats,
     emigrationFactors: buildEmigrationFactors(bonusMap),
+    nationalityOfState: (stateId) => nationalityByState.get(Number(stateId)) ?? null,
     scopeOf: (stateId) => confederationOf.get(Number(stateId)) ?? Number(stateId)
   });
   applyEngineerExperience(marketEngineers, new Map(factories.map((factory) => [factory.id, factory])), turnNumber);
-  applyPerkExperience(engineers, postByEngineerId, turnNumber);
+  applyPerkExperience(engineers, postByEngineerId, turnNumber, diplomatIds);
 
   for (const engineer of engineers) await updateEngineerState(engineer);
   await writeEducationStats(simulationId, turnNumber, stats, engineers);

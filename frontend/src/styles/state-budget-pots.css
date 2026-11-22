@@ -1,30 +1,30 @@
 /* Namenski budzeti drzave (REQ-SW-307): traka na vrhu ekonomije i pod-kartica "Budzeti". */
 .budget-pots-strip,
-.budget-pots-view { --budget-warn: #e0a33a; }
+.budget-pots-view { --budget-warn: var(--ui-amber); }
 .budget-pots-view { display: grid; gap: 1rem; }
 
-.budget-pill { display: inline-flex; align-items: center; padding: 0.2rem 0.65rem; border-radius: 999px; background: var(--bg-tertiary); color: var(--text-secondary); font-size: 0.75rem; font-weight: 600; white-space: nowrap; }
-.budget-pill.is-good { background: color-mix(in srgb, var(--success) 18%, transparent); color: var(--success); }
-.budget-pill.is-bad { background: color-mix(in srgb, var(--danger) 18%, transparent); color: var(--danger); }
+.budget-pill { display: inline-flex; align-items: center; padding: 0.2rem 0.65rem; border-radius: 999px; background: var(--ui-surface-raised); color: var(--ui-dim); font-size: 0.75rem; font-weight: 600; white-space: nowrap; }
+.budget-pill.is-good { background: color-mix(in srgb, var(--ui-green) 18%, transparent); color: var(--ui-green); }
+.budget-pill.is-bad { background: color-mix(in srgb, var(--ui-red) 18%, transparent); color: var(--ui-red); }
 .budget-pill.is-warn { background: color-mix(in srgb, var(--budget-warn) 20%, transparent); color: var(--budget-warn); }
 .budget-pots-strip .is-bad,
-.budget-pots-view .is-bad { color: var(--danger); }
-.budget-pots-view .is-good { color: var(--success); }
+.budget-pots-view .is-bad { color: var(--ui-red); }
+.budget-pots-view .is-good { color: var(--ui-green); }
 .budget-pots-view small.is-warn { color: var(--budget-warn); }
 
 /* Traka na vrhu kartice Ekonomija. */
-.budget-pots-strip { display: grid; gap: 0.75rem; padding: 1rem 1.1rem; border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--border)); border-radius: 14px; background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 8%, var(--bg-secondary)), var(--bg-secondary)); }
+.budget-pots-strip { display: grid; gap: 0.75rem; padding: 1rem 1.1rem; border: 1px solid color-mix(in srgb, var(--ui-green-deep) 45%, var(--ui-forest)); border-radius: 14px; background: linear-gradient(135deg, color-mix(in srgb, var(--ui-green-deep) 8%, var(--ui-panel)), var(--ui-panel)); }
 .budget-pots-strip-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1rem; }
 .budget-pots-strip-head > div { display: grid; gap: 0.1rem; margin-right: auto; }
 .budget-pots-strip-head h2 { margin: 0; font-size: 1.05rem; }
-.budget-pots-strip-head small { color: var(--text-secondary); font-size: 0.78rem; }
-.budget-stack-bar { display: flex; height: 12px; border-radius: 999px; background: var(--bg-tertiary); overflow: hidden; }
+.budget-pots-strip-head small { color: var(--ui-dim); font-size: 0.78rem; }
+.budget-stack-bar { display: flex; height: 12px; border-radius: 999px; background: var(--ui-surface-raised); overflow: hidden; }
 .budget-stack-bar > span { height: 100%; }
 .budget-pots-chips { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.5rem; }
-.budget-pot-chip { display: grid; gap: 0.15rem; padding: 0.55rem 0.7rem; border: 1px solid var(--border); border-left: 4px solid var(--pot-color); border-radius: 10px; background: var(--bg-secondary); color: var(--text-secondary); font: inherit; text-align: left; cursor: pointer; }
+.budget-pot-chip { display: grid; gap: 0.15rem; padding: 0.55rem 0.7rem; border: 1px solid var(--ui-forest); border-left: 4px solid var(--pot-color); border-radius: 10px; background: var(--ui-panel); color: var(--ui-dim); font: inherit; text-align: left; cursor: pointer; }
 .budget-pot-chip:hover { border-color: var(--pot-color); }
 .budget-pot-chip span { display: flex; align-items: center; gap: 0.35rem; overflow: hidden; font-size: 0.74rem; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
-.budget-pot-chip strong { color: var(--text-primary); font-size: 1rem; font-variant-numeric: tabular-nums; }
+.budget-pot-chip strong { color: var(--ui-ink); font-size: 1rem; font-variant-numeric: tabular-nums; }
 .budget-pot-chip small { font-size: 0.7rem; }
 .budget-pot-chip i,
 .budget-pot-tile h3 i,
@@ -32,72 +32,72 @@
 
 /* Sazetak pod-kartice. */
 .budget-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.6rem; }
-.budget-summary-tile { display: grid; gap: 0.2rem; padding: 0.8rem 1rem; border: 1px solid var(--border); border-radius: 12px; background: var(--bg-secondary); }
-.budget-summary-tile span { color: var(--text-secondary); font-size: 0.72rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
-.budget-summary-tile strong { color: var(--text-primary); font-size: 1.3rem; font-variant-numeric: tabular-nums; }
-.budget-summary-tile small { color: var(--text-secondary); font-size: 0.72rem; }
-.budget-summary-tile.is-good strong { color: var(--success); }
-.budget-summary-tile.is-bad strong { color: var(--danger); }
+.budget-summary-tile { display: grid; gap: 0.2rem; padding: 0.8rem 1rem; border: 1px solid var(--ui-forest); border-radius: 12px; background: var(--ui-panel); }
+.budget-summary-tile span { color: var(--ui-dim); font-size: 0.72rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
+.budget-summary-tile strong { color: var(--ui-ink); font-size: 1.3rem; font-variant-numeric: tabular-nums; }
+.budget-summary-tile small { color: var(--ui-dim); font-size: 0.72rem; }
+.budget-summary-tile.is-good strong { color: var(--ui-green); }
+.budget-summary-tile.is-bad strong { color: var(--ui-red); }
 .budget-summary-tile.is-warn { border-color: var(--budget-warn); }
 .budget-summary-tile.is-warn strong { color: var(--budget-warn); }
 
 /* Kartice budzeta. */
 .budget-pots-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.8rem; }
-.budget-pot-tile { display: grid; align-content: start; gap: 0.6rem; padding: 0.95rem 1rem; border: 1px solid var(--border); border-top: 4px solid var(--pot-color); border-radius: 12px; background: var(--bg-secondary); }
+.budget-pot-tile { display: grid; align-content: start; gap: 0.6rem; padding: 0.95rem 1rem; border: 1px solid var(--ui-forest); border-top: 4px solid var(--pot-color); border-radius: 12px; background: var(--ui-panel); }
 .budget-pot-tile.is-below-minimum { border-color: var(--budget-warn); border-top-color: var(--pot-color); box-shadow: 0 0 0 1px color-mix(in srgb, var(--budget-warn) 35%, transparent); }
 .budget-pot-tile header { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
 .budget-pot-tile h3 { display: flex; align-items: center; gap: 0.45rem; margin: 0; font-size: 0.95rem; }
-.budget-pot-balance { color: var(--text-primary); font-size: 1.55rem; font-variant-numeric: tabular-nums; line-height: 1.1; }
-.budget-pot-pays { margin: 0; color: var(--text-secondary); font-size: 0.75rem; }
+.budget-pot-balance { color: var(--ui-ink); font-size: 1.55rem; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.budget-pot-pays { margin: 0; color: var(--ui-dim); font-size: 0.75rem; }
 
-.budget-pot-coverage { display: grid; gap: 0.25rem; padding: 0.55rem 0.65rem; border-radius: 8px; background: var(--bg-tertiary); font-size: 0.78rem; }
-p.budget-pot-coverage { margin: 0; color: var(--text-secondary); }
-.budget-pot-coverage-head { display: flex; justify-content: space-between; gap: 0.5rem; color: var(--text-secondary); }
-.budget-pot-coverage-head strong { color: var(--text-primary); font-variant-numeric: tabular-nums; }
-.budget-pot-coverage small { color: var(--text-secondary); }
-.budget-meter { height: 6px; border-radius: 999px; background: color-mix(in srgb, var(--border) 70%, transparent); overflow: hidden; }
-.budget-meter > span { display: block; height: 100%; border-radius: 999px; background: var(--success); }
+.budget-pot-coverage { display: grid; gap: 0.25rem; padding: 0.55rem 0.65rem; border-radius: 8px; background: var(--ui-surface-raised); font-size: 0.78rem; }
+p.budget-pot-coverage { margin: 0; color: var(--ui-dim); }
+.budget-pot-coverage-head { display: flex; justify-content: space-between; gap: 0.5rem; color: var(--ui-dim); }
+.budget-pot-coverage-head strong { color: var(--ui-ink); font-variant-numeric: tabular-nums; }
+.budget-pot-coverage small { color: var(--ui-dim); }
+.budget-meter { height: 6px; border-radius: 999px; background: color-mix(in srgb, var(--ui-forest) 70%, transparent); overflow: hidden; }
+.budget-meter > span { display: block; height: 100%; border-radius: 999px; background: var(--ui-green); }
 .budget-pot-coverage.is-warn .budget-meter > span { background: var(--budget-warn); }
-.budget-pot-coverage.is-bad .budget-meter > span { background: var(--danger); }
-.budget-pot-coverage.is-bad small { color: var(--danger); }
+.budget-pot-coverage.is-bad .budget-meter > span { background: var(--ui-red); }
+.budget-pot-coverage.is-bad small { color: var(--ui-red); }
 .budget-pot-coverage.is-warn small { color: var(--budget-warn); }
 
 .budget-pot-share { display: grid; gap: 0.25rem; }
-.budget-pot-share label { color: var(--text-secondary); font-size: 0.74rem; font-weight: 600; }
+.budget-pot-share label { color: var(--ui-dim); font-size: 0.74rem; font-weight: 600; }
 .budget-pot-share-row { display: flex; align-items: center; gap: 0.6rem; }
 .budget-pot-share-row input[type='range'] { flex: 1; accent-color: var(--pot-color); }
 .budget-pot-share-value { display: inline-flex; align-items: center; gap: 0.2rem; font-weight: 700; }
 .budget-pot-share-value input { width: 3.6rem; padding: 0.25rem 0.35rem; text-align: right; }
 .budget-pot-share small { font-size: 0.72rem; }
 
-.budget-pot-forecast { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin: 0; padding-top: 0.55rem; border-top: 1px dashed var(--border); }
+.budget-pot-forecast { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin: 0; padding-top: 0.55rem; border-top: 1px dashed var(--ui-forest); }
 .budget-pot-forecast div { display: grid; gap: 0.1rem; }
-.budget-pot-forecast dt { color: var(--text-secondary); font-size: 0.7rem; }
-.budget-pot-forecast dd { margin: 0; color: var(--text-primary); font-weight: 700; font-variant-numeric: tabular-nums; }
+.budget-pot-forecast dt { color: var(--ui-dim); font-size: 0.7rem; }
+.budget-pot-forecast dd { margin: 0; color: var(--ui-ink); font-weight: 700; font-variant-numeric: tabular-nums; }
 
 /* Raspodela priliva. */
 .budget-allocation { display: grid; gap: 0.6rem; }
-.budget-allocation-bar { display: flex; height: 28px; border: 1px dashed var(--border); border-radius: 8px; background: var(--bg-tertiary); overflow: hidden; }
-.budget-allocation-bar > span { display: grid; place-items: center; height: 100%; color: #10141a; font-size: 0.75rem; font-weight: 700; transition: width 0.15s ease; }
-.budget-allocation-legend { display: flex; flex-wrap: wrap; gap: 0.35rem 1rem; margin: 0; padding: 0; list-style: none; color: var(--text-secondary); font-size: 0.78rem; }
+.budget-allocation-bar { display: flex; height: 28px; border: 1px dashed var(--ui-forest); border-radius: 8px; background: var(--ui-surface-raised); overflow: hidden; }
+.budget-allocation-bar > span { display: grid; place-items: center; height: 100%; color: var(--ui-bg-raised); font-size: 0.75rem; font-weight: 700; transition: width 0.15s ease; }
+.budget-allocation-legend { display: flex; flex-wrap: wrap; gap: 0.35rem 1rem; margin: 0; padding: 0; list-style: none; color: var(--ui-dim); font-size: 0.78rem; }
 .budget-allocation-legend li { display: flex; align-items: center; gap: 0.35rem; }
-.budget-allocation-legend b { color: var(--text-primary); }
+.budget-allocation-legend b { color: var(--ui-ink); }
 .budget-allocation-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-top: 0.75rem; }
 .budget-allocation-buttons { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-left: auto; }
 
 /* Prenos. */
 .budget-transfer { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.75rem; }
-.budget-transfer label { display: grid; gap: 0.25rem; color: var(--text-secondary); font-size: 0.75rem; font-weight: 600; }
+.budget-transfer label { display: grid; gap: 0.25rem; color: var(--ui-dim); font-size: 0.75rem; font-weight: 600; }
 .budget-transfer label small { font-weight: 400; }
 .budget-transfer-pot { min-width: 12rem; padding-left: 0.6rem; border-left: 4px solid var(--pot-color); }
-.budget-transfer-swap { align-self: center; padding: 0.35rem 0.6rem; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-tertiary); color: var(--text-primary); font-size: 1.1rem; cursor: pointer; }
+.budget-transfer-swap { align-self: center; padding: 0.35rem 0.6rem; border: 1px solid var(--ui-forest); border-radius: 8px; background: var(--ui-surface-raised); color: var(--ui-ink); font-size: 1.1rem; cursor: pointer; }
 .budget-transfer-amount input { width: 11rem; }
 .budget-transfer-quick { display: flex; gap: 0.3rem; }
-.budget-transfer-quick button { padding: 0.15rem 0.5rem; border: 1px solid var(--border); border-radius: 999px; background: transparent; color: var(--text-secondary); font: inherit; font-size: 0.7rem; cursor: pointer; }
-.budget-transfer-quick button:hover:not(:disabled) { border-color: var(--accent); color: var(--text-primary); }
+.budget-transfer-quick button { padding: 0.15rem 0.5rem; border: 1px solid var(--ui-forest); border-radius: 999px; background: transparent; color: var(--ui-dim); font: inherit; font-size: 0.7rem; cursor: pointer; }
+.budget-transfer-quick button:hover:not(:disabled) { border-color: var(--ui-green-deep); color: var(--ui-ink); }
 
-.budget-rules { padding: 0.7rem 0.9rem; border: 1px solid var(--border); border-radius: 10px; background: var(--bg-secondary); color: var(--text-secondary); font-size: 0.8rem; }
-.budget-rules summary { color: var(--text-primary); font-weight: 600; cursor: pointer; }
+.budget-rules { padding: 0.7rem 0.9rem; border: 1px solid var(--ui-forest); border-radius: 10px; background: var(--ui-panel); color: var(--ui-dim); font-size: 0.8rem; }
+.budget-rules summary { color: var(--ui-ink); font-weight: 600; cursor: pointer; }
 .budget-rules ul { margin: 0.5rem 0 0; padding-left: 1.1rem; display: grid; gap: 0.3rem; }
 
 @media (max-width: 1100px) {
@@ -111,5 +111,5 @@ p.budget-pot-coverage { margin: 0; color: var(--text-secondary); }
   .budget-summary { grid-template-columns: minmax(0, 1fr); }
 }
 
-.state-bulk-budget { margin: 0 0 0.5rem; color: var(--text-secondary); font-size: 0.82rem; }
-.state-bulk-budget strong { color: var(--accent); font-variant-numeric: tabular-nums; }
+.state-bulk-budget { margin: 0 0 0.5rem; color: var(--ui-dim); font-size: 0.82rem; }
+.state-bulk-budget strong { color: var(--ui-green-deep); font-variant-numeric: tabular-nums; }

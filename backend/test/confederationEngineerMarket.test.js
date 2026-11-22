@@ -7,7 +7,7 @@ const education = await import('../../shared/education/index.js');
 const scopeOf = (stateId) => ([1, 2].includes(stateId) ? 10 : stateId);
 const engineer = (id, workStateId, extra = {}) => ({
   id, level: 3, skill: 'productivity', graduatedTurn: 1, workStateId, homeStateId: workStateId,
-  nationalityStateId: workStateId, factoryId: null, joinedFactoryTurn: null, ...extra
+  nationalityId: 100 + workStateId, factoryId: null, joinedFactoryTurn: null, ...extra
 });
 
 test('konfederacija: diplomac iz clanice dobija posao u fabrici druge clanice', () => {

@@ -28,12 +28,12 @@
 }
 
 .tender-bid-won td {
-  background: rgba(90, 170, 120, 0.12);
+  background: color-mix(in srgb, var(--ui-green-mid) 12%, transparent);
 }
 
 .tender-declined summary {
   cursor: pointer;
-  color: var(--text-secondary, #a9b1bd);
+  color: var(--ui-dim, var(--ui-slate));
 }
 
 .tender-declined ul {
@@ -42,7 +42,7 @@
 }
 
 /* Izbor nacina nabavke u modalu vojske (REQ-SW-293). */
-.army-purchase-modal.has-mode-switch.panel-card {
+.army-purchase-modal.has-mode-switch {
   grid-template-rows: auto auto minmax(0, 1fr);
 }
 
@@ -50,7 +50,7 @@
   display: flex;
   gap: 0.5rem;
   padding: 0.6rem 1.3rem;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--ui-line);
 }
 
 .army-tender-panel {
@@ -65,9 +65,9 @@
 
 .procurement-status.status-open,
 .procurement-status.status-won,
-.procurement-status.status-awarded { border-color: var(--accent); color: var(--success); }
-.procurement-status.status-development { border-color: #b8984f; color: #e0c27a; }
-.procurement-status.status-lost { border-color: var(--danger); color: #e39a9a; }
+.procurement-status.status-awarded { border-color: var(--ui-green-deep); color: var(--ui-green); }
+.procurement-status.status-development { border-color: var(--ui-amber); color: var(--ui-gold-bright); }
+.procurement-status.status-lost { border-color: var(--ui-red); color: var(--ui-red); }
 
 .tender-bid-price span {
   display: block;
@@ -76,8 +76,8 @@
 
 /* Tenderi u toku u panelu nabavki vojske (REQ-SW-294). */
 .army-pending-tenders {
-  border: 1px solid var(--border);
-  border-radius: 0.6rem;
+  border: 1px solid var(--ui-line);
+  border-radius: 0;
   padding: 0.7rem 0.9rem;
 }
 

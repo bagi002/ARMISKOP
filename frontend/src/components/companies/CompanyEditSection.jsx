@@ -4,10 +4,13 @@ import useCompanyEditor from '../../hooks/useCompanyEditor';
 import { createEmptyMarketWeaponDraft, marketWeaponCategoryOptions, validateMarketWeaponDraft } from '../../utils/simulationMarketUi';
 import MarketWeaponModal from '../MarketWeaponModal';
 import { CompanyCashForm, CompanyIdentityForm, CompanyStockForm } from './CompanyGmForms';
+import useActionToasts from '../../hooks/useActionToasts';
+import { ErrorState, GameButton, GamePanel } from '../ui';
 
 // Sekcija „Uredi“ (REQ-SW-173): GM menja identitet, novac i zalihu i rucno dodaje proizvod u kategoriji sa linijom.
 function CompanyEditSection({ simulationId, detail, setDetail, onIndustryChanged }) {
   const editor = useCompanyEditor(setDetail, onIndustryChanged);
+  useActionToasts({ notice: editor.message });
   const [isProductModalOpen, setIsProductModalOpen] = useState(false);
   const { company } = detail;
   const lineCategories = new Set(detail.lines.filter((line) => line.state !== 'sold').map((line) => line.category));
@@ -25,17 +28,15 @@ function CompanyEditSection({ simulationId, detail, setDetail, onIndustryChanged
 
   return (
     <>
-      {editor.error && !isProductModalOpen ? <p className="form-message error">{editor.error}</p> : null}
-      {editor.message ? <p className="form-message success">{editor.message}</p> : null}
+      {editor.error && !isProductModalOpen ? <ErrorState message={editor.error} /> : null}
       <div className="companies-section-grid">
         <CompanyIdentityForm key={`identity-${company.name}-${company.style}`} simulationId={simulationId} company={company} editor={editor} />
         <CompanyCashForm simulationId={simulationId} company={company} editor={editor} />
         <CompanyStockForm simulationId={simulationId} company={company} products={detail.products} editor={editor} />
-        <section className="panel-card">
-          <h3>Rucno dodavanje proizvoda</h3>
-          <p className="muted-text">Cena se racuna iz statistika; proizvod se moze dodati samo u kategoriji u kojoj firma ima liniju.</p>
-          <button type="button" className="button primary" disabled={categoryOptions.length === 0} onClick={() => setIsProductModalOpen(true)}>Dodaj proizvod</button>
-        </section>
+        <GamePanel eyebrow="GM" title="Rucno dodavanje proizvoda" chamfered={false} className="co-form">
+          <p className="so-note">Cena se racuna iz statistika; proizvod se moze dodati samo u kategoriji u kojoj firma ima liniju.</p>
+          <GameButton variant="primary" disabled={categoryOptions.length === 0} onClick={() => setIsProductModalOpen(true)}>Dodaj proizvod</GameButton>
+        </GamePanel>
       </div>
       <MarketWeaponModal
         simulationId={simulationId}

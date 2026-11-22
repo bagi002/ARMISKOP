@@ -27,7 +27,14 @@ const EVENT_KIND_LABELS = Object.freeze({
   ultimatum_sent: 'Ultimatum',
   ultimatum_accepted: 'Ultimatum prihvacen',
   ultimatum_rejected: 'Ultimatum odbijen',
-  contract_fulfilled: 'Ispunjen ugovor'
+  unification: 'Ujedinjenje',
+  contract_fulfilled: 'Ispunjen ugovor',
+  embassy_built: 'Ambasada izgradjena',
+  embassy_upgraded: 'Ambasada prosirena',
+  diplomat_sent: 'Poslat diplomata',
+  diplomat_recalled: 'Diplomata se vratio',
+  rights_demand_rejected: 'Odbijeni uslovi clanice',
+  confederation_member_attitude: 'Stav KF prema clanici'
 });
 
 const OFFER_STATUS_LABELS = Object.freeze({
@@ -52,8 +59,9 @@ function formatSigned(value) {
   return number > 0 ? `+${number}` : String(number);
 }
 
-function stateNameMap(states) {
-  return new Map((states ?? []).map((state) => [state.id, state.name]));
+// formerStates: ujedinjene drzave, samo za istoriju (REQ-SW-643).
+function stateNameMap(states, formerStates = []) {
+  return new Map([...(formerStates ?? []), ...(states ?? [])].map((state) => [state.id, state.name]));
 }
 
 function describeUltimatum(terms, names, cityNames) {

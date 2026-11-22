@@ -1,5 +1,5 @@
-import { resolveTransferBlockReason } from './armyReadinessUi';
-import { resolveAvailableTargetGroups } from './armyWeaponTransferUi';
+import { resolveTransferBlockReason } from './armyReadinessUi.js';
+import { resolveAvailableTargetGroups } from './armyWeaponTransferUi.js';
 
 const RECENT_TARGET_LIMIT = 3;
 

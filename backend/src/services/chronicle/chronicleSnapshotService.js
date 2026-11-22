@@ -12,6 +12,7 @@ import {
   listChronicleStateRows,
   listTurnIncomes
 } from '../../repositories/simulationChronicleWorldRepository.js';
+import { listNationalities, loadStateNationalityMap } from '../../repositories/nationality/nationalityCatalogRepository.js';
 import { listPresentedCities } from '../simulationEconomyService.js';
 import { attachCityNationalities } from './chronicleSnapshotExtras.js';
 import { attachConfederationMilitary, compactArsenal } from './chronicleMilitaryPowers.js';
@@ -101,11 +102,13 @@ async function buildChronicleSnapshot(simulationId, turnNumber) {
       population: city.population
     };
   });
-  attachCityNationalities(cityMap, await listCityNationalities(simulationId));
+  attachCityNationalities(cityMap, await listCityNationalities(simulationId), await loadStateNationalityMap(simulationId));
 
   return {
     states,
     stateNames: Object.fromEntries(stateRows.map((row) => [row.id, row.name])),
+    unifiedStateIds: stateRows.filter((row) => row.absorbed_into_state_id).map((row) => Number(row.id)),
+    nationalityNames: Object.fromEntries((await listNationalities(simulationId)).map((entry) => [entry.id, entry.name])),
     cities: cityMap,
     factories,
     industry: await loadChronicleIndustry(simulationId),

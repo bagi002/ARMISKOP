@@ -1,40 +1,40 @@
 import { BATCH_STATUS_LABELS, INSTALLMENT_STATUS_LABELS, formatInteger, formatMoney, formatTurn } from '../../utils/procurementUi';
+import { DataTable } from '../ui';
+
+function batchColumns(timeline) {
+  return [
+    { key: 'seq', label: 'Serija', render: (batch) => `${batch.seq}${batch.fromStock ? ' (stanje)' : ''}` },
+    { key: 'dueTurn', label: 'Rok', render: (batch) => formatTurn(batch.dueTurn, timeline) },
+    { key: 'quantity', label: 'Kom', align: 'right', render: (batch) => formatInteger(batch.quantity) },
+    { key: 'readyQuantity', label: 'Spremno', align: 'right', render: (batch) => formatInteger(batch.readyQuantity) },
+    {
+      key: 'status', label: 'Status',
+      render: (batch) => `${BATCH_STATUS_LABELS[batch.status] ?? batch.status}${batch.deliveredTurn ? ` ${formatTurn(batch.deliveredTurn, timeline)}` : ''}`
+    },
+    { key: 'lateTurns', label: 'Kasni', align: 'right', render: (batch) => (batch.lateTurns > 0 ? `${batch.lateTurns} pot.` : '-') },
+    { key: 'penaltyPaid', label: 'Penal', align: 'right', render: (batch) => (batch.penaltyPaid > 0 ? formatMoney(batch.penaltyPaid) : '-') }
+  ];
+}
+
+function installmentColumns(timeline) {
+  return [
+    { key: 'seq', label: 'Rata' },
+    { key: 'dueTurn', label: 'Dospeva', render: (item) => formatTurn(item.dueTurn, timeline) },
+    { key: 'amount', label: 'Iznos', align: 'right', render: (item) => formatMoney(item.amount) },
+    {
+      key: 'status', label: 'Status',
+      render: (item) => `${INSTALLMENT_STATUS_LABELS[item.status] ?? item.status}${item.paidTurn ? ` ${formatTurn(item.paidTurn, timeline)}` : ''}`
+    }
+  ];
+}
 
 // Serije isporuke i rate ugovora (REQ-SW-163, REQ-SW-164).
 function ContractScheduleTables({ contract, timeline }) {
   return (
     <div className="procurement-schedule-grid">
-      <table className="procurement-mini-table">
-        <thead><tr><th>Serija</th><th>Rok</th><th>Kom</th><th>Spremno</th><th>Status</th><th>Kasni</th><th>Penal</th></tr></thead>
-        <tbody>
-          {contract.batches.map((batch) => (
-            <tr key={batch.id}>
-              <td>{batch.seq}{batch.fromStock ? ' (stanje)' : ''}</td>
-              <td>{formatTurn(batch.dueTurn, timeline)}</td>
-              <td>{formatInteger(batch.quantity)}</td>
-              <td>{formatInteger(batch.readyQuantity)}</td>
-              <td>{BATCH_STATUS_LABELS[batch.status] ?? batch.status}{batch.deliveredTurn ? ` ${formatTurn(batch.deliveredTurn, timeline)}` : ''}</td>
-              <td>{batch.lateTurns > 0 ? `${batch.lateTurns} pot.` : '-'}</td>
-              <td>{batch.penaltyPaid > 0 ? formatMoney(batch.penaltyPaid) : '-'}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      <table className="procurement-mini-table">
-        <thead><tr><th>Rata</th><th>Dospeva</th><th>Iznos</th><th>Status</th></tr></thead>
-        <tbody>
-          {contract.installments.length === 0 ? (
-            <tr><td colSpan={4} className="muted-text">Placeno u celosti pri potpisu.</td></tr>
-          ) : contract.installments.map((installment) => (
-            <tr key={installment.id}>
-              <td>{installment.seq}</td>
-              <td>{formatTurn(installment.dueTurn, timeline)}</td>
-              <td>{formatMoney(installment.amount)}</td>
-              <td>{INSTALLMENT_STATUS_LABELS[installment.status] ?? installment.status}{installment.paidTurn ? ` ${formatTurn(installment.paidTurn, timeline)}` : ''}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <DataTable label="Serije isporuke" columns={batchColumns(timeline)} rows={contract.batches} emptyTitle="Nema serija isporuke" />
+      <DataTable label="Rate ugovora" columns={installmentColumns(timeline)} rows={contract.installments}
+        emptyTitle="Placeno u celosti pri potpisu" />
     </div>
   );
 }

@@ -1,9 +1,9 @@
 /* Raspored potpisanog ugovora u jedinice (REQ-SW-205). */
-.army-purchase-modal.is-allocation.panel-card {
+.ui-modal.army-purchase-modal.is-allocation {
   width: min(720px, 100%);
   height: auto;
-  grid-template-rows: auto auto;
 }
+.ui-modal.army-purchase-modal.is-allocation .ui-modal-body { display: block; overflow: auto; padding: var(--ui-space-4); }
 
 .army-contract-allocation {
   display: flex;
@@ -12,9 +12,9 @@
 }
 
 .army-contract-allocation.is-inline {
-  border: 1px solid #b8984f;
-  border-radius: 10px;
-  background: var(--bg-tertiary);
+  border: 1px solid var(--ui-amber);
+  border-radius: 0;
+  background: var(--ui-surface-raised);
 }
 
 .army-contract-allocation-body {
@@ -31,7 +31,7 @@
   padding: 1.15rem 1.3rem;
 }
 
-.army-contract-allocation-lead { margin: 0; color: var(--text-secondary); font-size: 0.85rem; }
+.army-contract-allocation-lead { margin: 0; color: var(--ui-dim); font-size: 0.85rem; }
 
 .army-contract-allocation-facts {
   display: grid;
@@ -42,11 +42,11 @@
 
 .army-contract-allocation-facts div {
   padding: 0.55rem 0.7rem;
-  border: 1px solid var(--border);
-  border-radius: 0.5rem;
+  border: 1px solid var(--ui-line);
+  border-radius: 0;
 }
 
-.army-contract-allocation-facts dt { font-size: 0.7rem; color: var(--text-secondary); text-transform: uppercase; }
+.army-contract-allocation-facts dt { font-size: 0.7rem; color: var(--ui-dim); text-transform: uppercase; }
 .army-contract-allocation-facts dd { margin: 0.2rem 0 0; font-weight: 600; overflow-wrap: anywhere; }
 
 .army-contract-allocation-target { display: flex; flex-direction: column; gap: 0.35rem; max-width: 26rem; }
@@ -57,16 +57,16 @@
   align-items: center;
   gap: 0.6rem;
   padding: 0.8rem 1.2rem;
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--ui-line);
 }
 
-.army-contract-allocation-actions small { margin-right: auto; color: var(--text-secondary); }
-.army-contract-allocation-actions .button { flex: 0 0 auto; }
+.army-contract-allocation-actions small { margin-right: auto; color: var(--ui-dim); }
+.army-contract-allocation-actions .ui-button { flex: 0 0 auto; }
 
 .procurement-status.status-allocation {
   margin-left: 0.35rem;
-  border-color: #b8984f;
-  color: #e0c27a;
+  border-color: var(--ui-amber);
+  color: var(--ui-gold-bright);
 }
 
 @media (max-width: 640px) {

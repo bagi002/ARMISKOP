@@ -4,6 +4,8 @@ import UnResolutionSummary from './UnResolutionSummary';
 import UnVoteProgress from './UnVoteProgress';
 import { formatUnInGameDate } from '../utils/simulationUnUi';
 import { listResolutionTags, resolveResolutionTypeLabel } from '../utils/unResolutionArchiveUi';
+import { GameButton } from './ui';
+
 
 // Glasanja o rezolucijama (REQ-SW-208): sazeta kartica sa trakom glasanja; detalji i listic na zahtev.
 function UnResolutionVotesPanel({ resolutions, memberStates, majorityThreshold, isBusy, actions, onCompose }) {
@@ -11,8 +13,8 @@ function UnResolutionVotesPanel({ resolutions, memberStates, majorityThreshold, 
     return (
       <div className="un-empty-state">
         <strong>Nema otvorenih glasanja</strong>
-        <p className="muted-text">Kada clanica predlozi rezoluciju, glasanje se pojavljuje ovde.</p>
-        {onCompose ? <button type="button" className="button primary" onClick={onCompose}>Pripremi novi predlog</button> : null}
+        <p className="ui-muted">Kada clanica predlozi rezoluciju, glasanje se pojavljuje ovde.</p>
+        {onCompose ? <GameButton variant="primary" onClick={onCompose}>Pripremi novi predlog</GameButton> : null}
       </div>
     );
   }

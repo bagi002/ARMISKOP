@@ -40,3 +40,4 @@ export * from './warEndPolicy.js';
 export * from './occupationLeadPolicy.js';
 export * from './militaryDesirePolicy.js';
 export * from './aiGovernancePolicy.js';
+export * from './creditOfferPolicy.js';

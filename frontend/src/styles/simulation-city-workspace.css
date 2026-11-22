@@ -32,14 +32,7 @@
   min-width: 0;
 }
 
-.asset-detail {
-  display: grid;
-  gap: 0.85rem;
-  padding: 0.95rem 1rem;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  background: var(--bg-tertiary);
-}
+.asset-detail { display: grid; gap: 0.85rem; background: var(--ui-surface-raised); }
 
 .asset-detail-head {
   display: flex;
@@ -49,36 +42,27 @@
   gap: 0.5rem;
 }
 
-.asset-detail-head h3 { margin: 0; font-size: 1rem; }
 .asset-detail-head .city-factory-title { flex: 1 1 200px; }
 .asset-detail .city-factory-title .city-factory-icon-button { opacity: 1; }
-
-.asset-status {
-  padding: 0.15rem 0.55rem;
-  border-radius: 999px;
-  font-size: 0.75rem;
-  background: color-mix(in srgb, var(--success) 18%, transparent);
-  color: var(--success);
-}
-
-.asset-status.warn { background: color-mix(in srgb, #d2ad5a 18%, transparent); color: #d2ad5a; }
-.asset-status.bad { background: color-mix(in srgb, var(--danger) 18%, transparent); color: var(--danger); }
 
 .asset-detail-primary {
   display: grid;
   gap: 0.5rem;
   padding: 0.75rem;
-  border-radius: 8px;
-  background: var(--bg-secondary);
+  background: var(--ui-panel);
 }
 
-.asset-detail-primary .button { justify-self: start; }
+.asset-detail-primary .ui-button { justify-self: start; }
+
+.asset-decisions { display: grid; gap: 0.7rem; }
+.asset-decision { display: grid; gap: 0.4rem; justify-items: start; }
 
 .asset-detail-section { display: grid; gap: 0.45rem; }
 
-.asset-detail-section h3 {
+.asset-detail-section h3,
+.asset-detail-section h4 {
   margin: 0;
-  color: var(--text-secondary);
+  color: var(--ui-dim);
   font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 0.04em;
@@ -92,25 +76,24 @@
   margin: 0;
 }
 
-.asset-facts dt { color: var(--text-secondary); font-size: 0.75rem; }
+.asset-facts dt { color: var(--ui-dim); font-size: 0.75rem; }
 .asset-facts dd { margin: 0; font-weight: 600; }
 .asset-profit-low,
-.asset-profit-share { color: #d9a441; }
+.asset-profit-share { color: var(--ui-amber); }
 
 .asset-output-note {
   margin: 0.6rem 0 0;
   padding: 0.55rem 0.75rem;
-  border-left: 3px solid #d9a441;
-  border-radius: 6px;
-  background: rgba(217, 164, 65, 0.1);
+  border-left: 3px solid var(--ui-amber);
+  background: color-mix(in srgb, var(--ui-amber) 10%, transparent);
   font-size: 0.82rem;
   line-height: 1.45;
 }
 
 .asset-output-note.is-full {
-  border-left-color: var(--success);
-  background: rgba(112, 192, 143, 0.08);
-  color: var(--text-secondary);
+  border-left-color: var(--ui-green);
+  background: color-mix(in srgb, var(--ui-green) 8%, transparent);
+  color: var(--ui-dim);
 }
 
 .asset-profit-share {
@@ -135,26 +118,20 @@
   flex: none;
   width: 0.6rem;
   height: 0.6rem;
-  border-radius: 50%;
-  background: var(--success);
+  background: var(--ui-green);
 }
 
-.status-dot.warn { background: #d2ad5a; }
-.status-dot.bad { background: var(--danger); }
+.status-dot.warn { background: var(--ui-gold); }
+.status-dot.bad { background: var(--ui-red); }
 
-.mini-track {
-  display: block;
-  height: 4px;
-  overflow: hidden;
-  border-radius: 999px;
-  background: var(--bg-secondary);
-}
-
-.mini-track > span { display: block; height: 100%; background: var(--accent); }
+.mini-track { display: block; }
+.mini-track.ui-fill-bar { height: auto; background: transparent; }
+.mini-track.ui-fill-bar .ui-fill-value { fill: var(--ui-green-deep); }
+.mini-track.ui-fill-bar svg { height: 4px; }
 
 .asset-summary-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
   gap: 1rem;
 }
 
@@ -167,7 +144,7 @@
   gap: 0.5rem;
 }
 
-.asset-summary-card h2 { margin: 0; font-size: 1.05rem; }
+.asset-summary-card h3 { margin: 0; }
 
 .asset-summary-card dl {
   display: grid;
@@ -176,10 +153,10 @@
   margin: 0;
 }
 
-.asset-summary-card dt { color: var(--text-secondary); font-size: 0.75rem; }
+.asset-summary-card dt { color: var(--ui-dim); font-size: 0.75rem; }
 .asset-summary-card dd { margin: 0; font-weight: 600; }
 
-.asset-summary-warning { margin: 0; color: #d2ad5a; font-size: 0.8rem; }
+.asset-summary-warning { margin: 0; color: var(--ui-gold); font-size: 0.8rem; }
 
 @media (max-width: 1200px) {
   .asset-master-detail { grid-template-columns: minmax(0, 1fr); }

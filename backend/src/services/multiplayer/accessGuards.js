@@ -8,10 +8,11 @@ import {
   findStatePlayer,
   findTenderPlayer,
   listGroupPlayers,
-  listWarParticipantOwners
+  listWarParticipantOwners,
+  playerOwnsConfederationMember
 } from '../../repositories/simulationOwnershipRepository.js';
 
-const GM_DISABLED = 'GM alati su iskljuceni u multiplayer simulaciji.';
+const GM_DISABLED = 'GM alati su iskljuceni u ovoj partiji.';
 const NOT_OWNER = 'Ovim upravlja drugi igrac.';
 
 function toIds(value) {
@@ -35,6 +36,14 @@ function ownedBy(finder, pick) {
 }
 
 const paramState = (key = 'stateId') => ownedBy(findStatePlayer, (ctx) => ctx.params[key]);
+// Citanje budzeta/ekonomije KF: vlasnik KF ili igrac clanice (REQ-SW-651); mutacije ostaju paramState.
+const paramStateOrConfederationMember = (key = 'stateId') => async (ctx) => {
+  const denial = await paramState(key)(ctx);
+  if (!denial) return null;
+  const stateId = Number(ctx.params[key]);
+  if (!Number.isInteger(stateId) || stateId <= 0) return denial;
+  return (await playerOwnsConfederationMember(ctx.simulationId, stateId, ctx.playerId)) ? null : denial;
+};
 const bodyStates = (key) => ownedBy(findStatePlayer, (ctx) => ctx.body?.[key]);
 const paramArmy = ownedBy(findArmyPlayer, (ctx) => ctx.params.armyId);
 const paramCity = ownedBy(findCityPlayer, (ctx) => ctx.params.cityId);
@@ -107,6 +116,7 @@ export {
   paramContract,
   paramNegotiation,
   paramState,
+  paramStateOrConfederationMember,
   paramTender,
   playerInBattle,
   playerInWar,

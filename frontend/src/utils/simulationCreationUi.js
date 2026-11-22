@@ -3,7 +3,7 @@ import {
   filterGeneratedMemberDrafts,
   isGeneratedMemberDraftComplete,
   isGeneratedMemberDraftMeaningful
-} from './generatedConfederationMembersUi';
+} from './generatedConfederationMembersUi.js';
 
 function createEmptyCreationStateDraft() {
   return {

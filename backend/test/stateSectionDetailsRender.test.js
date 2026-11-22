@@ -1,0 +1,84 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { fileURLToPath } from 'node:url';
+import { React, loadFrontendModule, renderInRouter } from './frontendRenderHarness.js';
+
+// Statičko renderovanje komponenti, bez aplikacije, HTTP servera ili baze.
+const component = (name) => loadFrontendModule(fileURLToPath(new URL(`../../frontend/src/components/${name}.jsx`, import.meta.url))).default;
+const render = (name, props, location) => renderInRouter(React.createElement(component(name), props), location);
+const state = { id: 1, population: 200, employed: 100, unemployed: 100, budget: 1000000, budgetPots: { industry: 0 },
+  factoryXpDecay: 10, canManage: true, canChangeCapital: true };
+const city = { id: 1, stateId: 1, name: 'Grad A', population: 200, infrastructure: 50, factoryCount: 1,
+  factoryLevelTotal: 2, unemploymentPercent: 50, lastChange: 0, isCapital: false, isOccupied: false };
+const factory = { id: 1, stateId: 1, cityId: 1, name: 'Fabrika A', cityName: 'Grad A', level: 2, xp: 100,
+  progressPercent: 40, xpIntoLevel: 40, xpForNextLevel: 100, xpToNextLevel: 60, xpDecay: 10,
+  workers: 100, capacity: 100, profit: 200, plannedProfit: 200, staffingPercent: 100, dropsNextTurn: true };
+const record = { state, cities: [city], factories: [factory], limits: { maxFactoryXpPerAction: 1000, maxInfrastructurePointsPerAction: 25 } };
+const manage = { busyAction: '', onInvestFactories() {}, onInvestInfrastructure() {}, onChangeCapital() {}, onRefresh() {} };
+
+test('Narod ima pokazatelje i putanju za univerzitet; bez gradova prikazuje prazno stanje', () => {
+  const html = render('state/StatePeopleTab', { simulationId: 1, record });
+  for (const label of ['Stanovnici', 'Zaposlenost', 'Indeks znanja', 'BDP po stanovniku', 'Odluke', 'Otvori univerzitet']) assert.ok(html.includes(label), label);
+  assert.match(html, /href="\/simulations\/1\/cities\/1\?tab=universities"/);
+  const empty = render('state/StatePeopleTab', { simulationId: 1, record: { ...record, cities: [] } });
+  assert.match(empty, /Nema dostupnog grada/);
+  assert.doesNotMatch(empty, /href=.*tab=universities/);
+});
+
+test('Gradovi: pločica ima zasebnu vezu i akciju glavnog grada; okupacija blokira akciju', () => {
+  const props = { simulationId: 1, cities: [city], state, onChangeCapital() {} };
+  const html = render('state/StateCitiesDirectory', props, '/simulations/1/states/1?tab=cities&sort=name');
+  assert.match(html, /Proglasi glavnim gradom/);
+  assert.match(html, /from=%2Fsimulations%2F1%2Fstates%2F1%3Ftab%3Dcities%26sort%3Dname/);
+  const occupied = render('state/StateCitiesDirectory', { ...props, cities: [{ ...city, isOccupied: true }] });
+  assert.doesNotMatch(occupied, /Proglasi glavnim gradom/);
+  assert.match(occupied, /okupiran/);
+});
+
+test('Fabrike: cijena i namjenska kasa stoje iznad XP i pada; prazna kasa blokira ulaganje i uz bogatu riznicu', () => {
+  const html = render('state/StateFactoriesTab', { simulationId: 1, record, manage });
+  assert.ok(html.indexOf('Odluke') < html.indexOf('Izvjestaj'));
+  assert.match(html, /nedovoljno budzeta/);
+  assert.match(html, /disabled=""[^>]*>[^<]*Ulozi u sve fabrike/);
+  assert.match(html, /Pada nivo/);
+  assert.match(html, /factory-xp-meter/);
+  assert.match(html, /<table/);
+});
+
+test('Vojske: popuna, aktivni i rezervni vojnici, bitke i link; prazne vojske imaju poruku', () => {
+  const html = render('state/StateArmyCard', { simulationId: 1, army: { id: 7, name: 'Armija',
+    soldiers: 50, activeSoldiers: 40, formationSoldiers: 10, points: 400 }, detail: { readiness: 50, activeBattleCount: 2 }, canOpen: true });
+  assert.match(html, /Popuna puskom: 50%/);
+  assert.match(html, /U bitci · 2/);
+  assert.match(html, /href="\/simulations\/1\/armies\/7"/);
+  assert.match(render('state/StateArmyCards', { simulationId: 1, armies: [] }), /Nema vojski/);
+});
+
+test('Odnosi: traka pokriva -100 do 100, samo aktivni sporazumi, akcije samo vlasniku', () => {
+  const props = { simulationId: 1, stateId: 1, relations: [{ stateId: 2, name: 'B', value: -75 }],
+    treaties: [{ id: 1, kind: 'alliance', status: 'active', stateAId: 1, stateBId: 2 },
+      { id: 2, kind: 'trade', status: 'ended', stateAId: 1, stateBId: 2 }], canAct: true, onAction() {} };
+  const html = render('diplomacy/StateRelationsDirectory', props);
+  assert.match(html, /aria-valuemin="-100" aria-valuemax="100" aria-valuenow="-75"/);
+  assert.match(html, /37.5%/);
+  assert.match(html, /Savez/);
+  assert.doesNotMatch(html, /Trgovinski/);
+  assert.match(html, /Ponudi sporazum/);
+  assert.doesNotMatch(render('diplomacy/StateRelationsDirectory', { ...props, canAct: false }), /Ponudi sporazum/);
+});
+
+test('Diplomatska forma bira primaoca iz reda i cuva postojeći podrazumijevani izbor', () => {
+  const props = { stateId: 1, states: [{ id: 1, name: 'A' }, { id: 2, name: 'B' }, { id: 3, name: 'C' }], initialTargetId: 3 };
+  for (const name of ['TreatyOfferForm', 'UltimatumForm']) {
+    assert.match(render(`diplomacy/${name}`, props), /value="3" selected="">C/);
+    assert.match(render(`diplomacy/${name}`, { ...props, initialTargetId: undefined }), /value="2" selected="">B/);
+  }
+});
+
+test('nedostupni vojni detalji ne prikazuju lazno Van bitke ili nultu popunu', () => {
+  const props = { simulationId: 1, army: { id: 7, name: 'Armija', points: 100, activeSoldiers: 20, formationSoldiers: 0 }, canOpen: true };
+  assert.match(render('state/StateArmyCard', props), /Ucitavanje popune i bitaka/);
+  const failed = render('state/StateArmyCard', { ...props, detail: { error: 'Greska' } });
+  assert.match(failed, /Detalji nisu dostupni/);
+  assert.doesNotMatch(failed, /Van bitke|Popuna puskom: 0%/);
+});

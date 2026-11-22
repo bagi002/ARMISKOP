@@ -24,11 +24,28 @@ async function listUprisingEvents(simulationId, fromTurn) {
   }));
 }
 
+// Ujedinjenje u potezu ide u izdanje tog poteza, a rucno prihvaceno izmedju poteza u sledece (REQ-SW-643);
+// kljuc po ID-ju sprjecava da ista vijest izadje dvaput.
+async function listUnificationEvents(simulationId, fromTurn) {
+  const rows = await all(
+    "SELECT * FROM simulation_unifications WHERE simulation_id = ? AND status = 'accepted' AND resolved_turn >= ?;",
+    [simulationId, fromTurn]
+  );
+  return rows.map((row) => ({
+    key: `unification:${row.id}`,
+    type: 'state_unification',
+    category: 'politics',
+    importance: 90,
+    payload: { state: { id: row.host_state_id, name: row.host_name }, absorbedName: row.absorbed_name }
+  }));
+}
+
 // Pocetak perioda = godina x 12 + mesec prethodnog poteza; dogadjaji sa datumom u periodu ulaze u izdanje.
 async function listPoliticsChronicleEvents(simulationId, turn) {
   const fromTurn = Math.max(0, turn.turnNumber - 1);
   const previousMonthIndex = turn.year * 12 + turn.month - 3;
   return [
+    ...(await listUnificationEvents(simulationId, fromTurn)),
     ...(await listUprisingEvents(simulationId, fromTurn)),
     ...(await listUnChronicleEvents(simulationId, previousMonthIndex))
   ];

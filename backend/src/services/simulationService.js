@@ -8,6 +8,8 @@ import { normalizeCreateSimulationStateDraft, parsePositiveInteger } from './sim
 import { attachCreationColors, normalizeMapLayoutPayload } from './simulationMapPayload.js';
 import { normalizeMultiplayerCreation } from './multiplayer/multiplayerCreationPayload.js';
 import { loadStateKnowledge } from './education/knowledgeIndexService.js';
+import { normalizeNationalitySetup } from './nationality/nationalitySetupPayload.js';
+import { START_YEAR_MESSAGE, isValidStartYear } from '../../../shared/game/index.js';
 
 function normalizeCreateSimulationPayload(payload) {
   if (!payload || typeof payload !== 'object') {
@@ -18,8 +20,8 @@ function normalizeCreateSimulationPayload(payload) {
     throw new Error('Naziv simulacije je obavezan.');
   }
 
-  if (!Number.isInteger(payload.startYear) || payload.startYear < 1900 || payload.startYear > 2500) {
-    throw new Error('Pocetna godina mora biti ceo broj izmedju 1900 i 2500.');
+  if (!isValidStartYear(payload.startYear)) {
+    throw new Error(START_YEAR_MESSAGE);
   }
 
   if (!Array.isArray(payload.states) || payload.states.length === 0) {
@@ -33,6 +35,8 @@ function normalizeCreateSimulationPayload(payload) {
     startYear: payload.startYear,
     states: normalizedStates,
     map: normalizeMapLayoutPayload(payload.map),
+    nationalitySetup: normalizeNationalitySetup(payload.nationalitySetup, normalizedStates),
+    ...(payload.ownershipByKey ? { ownershipByKey: payload.ownershipByKey } : {}),
     ...normalizeMultiplayerCreation(payload)
   };
 }

@@ -1,7 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
-import { Link, useParams, useSearchParams } from 'react-router-dom';
-import PageHero from '../components/PageHero';
-import SimulationSidebar from '../components/SimulationSidebar';
+import { useParams, useSearchParams } from 'react-router-dom';
+import { EmptyState, LoadingState, GameButton, GamePanel, SectionHeader } from '../components/ui';
 import EngineerCardsGrid from '../components/education/EngineerCardsGrid';
 import EngineerDetailPanel from '../components/education/EngineerDetailPanel';
 import EngineerFiltersBar from '../components/education/EngineerFiltersBar';
@@ -9,20 +8,13 @@ import EngineersOverview from '../components/education/EngineersOverview';
 import EngineersTable from '../components/education/EngineersTable';
 import { useEngineerDetail, useSimulationEngineers } from '../hooks/useSimulationEngineers';
 import { filterEngineers, readEngineerFilters, withParam } from '../utils/engineerFilters';
-import { buildSimulationCrumbs } from '../utils/simulationNavigation';
 import { resolveStateFilterIds } from '../utils/stateFilterUi';
 
 function EngineersEmptyState({ simulationId }) {
   return (
-    <div className="engineers-empty">
-      <span className="engineers-empty-icon" aria-hidden="true">🎓</span>
-      <h2>Jos nema inzenjera</h2>
-      <p className="muted-text">
-        Inzenjere skoluju univerziteti. Izgradi univerzitet na stranici grada: vec od prvog nivoa povremeno daje diplomca,
-        a vise nivoa znaci vise inzenjera i visi pocetni nivo.
-      </p>
-      <Link to={`/simulations/${simulationId}/cities`} className="button primary">Izaberi grad</Link>
-    </div>
+    <EmptyState title="Jos nema inzenjera"
+      message="Inzenjere skoluju univerziteti. Izgradi univerzitet na stranici grada: vec od prvog nivoa povremeno daje diplomca, a vise nivoa znaci vise inzenjera i visi pocetni nivo."
+      action={<GameButton variant="primary" to={`/simulations/${simulationId}/cities`}>Izaberi grad</GameButton>} />
   );
 }
 
@@ -50,32 +42,24 @@ function SimulationEngineersPage() {
 
   if (error) {
     return (
-      <section className="panel-card">
-        <h1>Inzenjeri nisu dostupni</h1>
-        <p className="form-message error">{error}</p>
-        <Link to={`/simulations/${simulationId}`} className="button secondary">Nazad na pocetnu simulacije</Link>
-      </section>
+      <EmptyState title="Inzenjeri nisu dostupni" message={error}
+        action={<GameButton to={`/simulations/${simulationId}`}>Nazad na srediste</GameButton>} />
     );
   }
 
   if (!record) {
-    return <section className="panel-card"><p className="muted-text">Ucitavanje inzenjera...</p></section>;
+    return <LoadingState message="Ucitavanje inzenjera..." />;
   }
 
   const List = filters.view === 'cards' ? EngineerCardsGrid : EngineersTable;
 
   return (
-    <div className="simulation-home-layout">
-      <SimulationSidebar mode="simulation" simulationId={simulationId} activeItem="engineers" />
-      <div className={`simulation-main-content city-page engineers-page ${filters.engineerId ? 'with-detail' : ''}`}>
-        <PageHero
-          title="Inzenjeri"
-          crumbs={buildSimulationCrumbs(simulationId, record.simulation.name, 'engineers')}
-          description={`Svi inzenjeri sveta u potezu ${record.turnNumber}. Izaberi inzenjera za karijeru i doprinos fabrici.`}
-        />
+    <div className={`dossier-page engineers-page ${filters.engineerId ? 'with-detail' : ''}`}>
+        <SectionHeader eyebrow={`Obrazovanje · potez ${record.turnNumber}`} title="Inzenjeri" as="h1"
+          description="Svi inzenjeri sveta. Izaberi inzenjera za karijeru i doprinos fabrici; klik na zaglavlje sortira tabelu." />
         <EngineersOverview summary={record.summary} flows={record.flows} />
         <div className="engineers-workspace">
-          <section className="panel-card education-directory">
+          <GamePanel chamfered={false} className="education-directory">
             {record.engineers.length === 0 ? <EngineersEmptyState simulationId={simulationId} /> : (
               <>
                 <EngineerFiltersBar
@@ -92,10 +76,10 @@ function SimulationEngineersPage() {
                 />
                 {engineers.length > 0
                   ? <List simulationId={simulationId} engineers={engineers} selectedId={filters.engineerId} onSelect={(id) => setParam('engineer', id)} />
-                  : <p className="education-empty-note muted-text">Nijedan inzenjer ne odgovara filterima.</p>}
+                  : <EmptyState title="Nema pogodaka" message="Nijedan inzenjer ne odgovara filterima." />}
               </>
             )}
-          </section>
+          </GamePanel>
           {filters.engineerId ? (
             <EngineerDetailPanel
               simulationId={simulationId}
@@ -106,7 +90,6 @@ function SimulationEngineersPage() {
             />
           ) : null}
         </div>
-      </div>
     </div>
   );
 }

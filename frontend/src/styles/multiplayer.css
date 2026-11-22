@@ -26,27 +26,6 @@
   gap: 0.5rem;
 }
 
-.multiplayer-readiness {
-  display: inline-flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-  margin-left: auto;
-}
-
-.multiplayer-pill {
-  display: inline-block;
-  padding: 0.15rem 0.6rem;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  color: var(--text-secondary);
-  font-size: 0.85rem;
-}
-
-.multiplayer-pill.ready {
-  border-color: var(--success);
-  color: var(--success);
-}
-
 .multiplayer-ready {
   display: inline-flex;
   align-items: center;
@@ -54,9 +33,9 @@
 }
 
 .multiplayer-ready .is-ready {
-  background: var(--bg-tertiary);
-  border-color: var(--success);
-  color: var(--success);
+  background: var(--ui-surface-raised);
+  border-color: var(--ui-green);
+  color: var(--ui-green);
 }
 
 .multiplayer-turn-banner {
@@ -65,7 +44,7 @@
   justify-content: space-between;
   gap: 1rem;
   padding: 0.6rem 1rem;
-  border-color: var(--success);
+  border-color: var(--ui-green);
 }
 
 .multiplayer-inbox h3 {
@@ -87,9 +66,9 @@
   align-items: center;
   gap: 1rem;
   padding: 0.5rem 0.75rem;
-  border: 1px solid var(--border);
+  border: 1px solid var(--ui-forest);
   border-radius: 8px;
-  background: var(--bg-secondary);
+  background: var(--ui-panel);
 }
 
 .multiplayer-proposal > div {
@@ -99,84 +78,12 @@
 
 .multiplayer-proposal.status-rejected,
 .multiplayer-proposal.status-failed {
-  border-color: var(--danger);
+  border-color: var(--ui-red);
 }
 
 .multiplayer-proposal-actions {
   display: inline-flex;
   gap: 0.4rem;
-}
-
-.multiplayer-seat-picker {
-  max-width: 640px;
-  margin: 2rem auto;
-  display: grid;
-  gap: 1rem;
-}
-
-.multiplayer-seat-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-  gap: 0.75rem;
-}
-
-.multiplayer-seat-card {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  padding: 1rem;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  background: var(--bg-secondary);
-  color: var(--text-primary);
-  cursor: pointer;
-  font: inherit;
-}
-
-.multiplayer-seat-card:hover {
-  border-color: var(--accent-hover);
-  background: var(--bg-tertiary);
-}
-
-.multiplayer-mode-toggle {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-bottom: 0.75rem;
-}
-
-.multiplayer-creation-grid {
-  display: grid;
-  grid-template-columns: minmax(220px, 1fr) minmax(280px, 2fr);
-  gap: 1rem;
-  align-items: start;
-}
-
-.multiplayer-player-list {
-  display: grid;
-  gap: 0.5rem;
-}
-
-.multiplayer-player-row {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.multiplayer-player-row input {
-  flex: 1;
-}
-
-.multiplayer-assignment-table {
-  width: 100%;
-  border-collapse: collapse;
-}
-
-.multiplayer-assignment-table th,
-.multiplayer-assignment-table td {
-  padding: 0.35rem 0.5rem;
-  border-bottom: 1px solid var(--border);
-  text-align: left;
 }
 
 .multiplayer-access-denied {
@@ -186,6 +93,6 @@
 }
 
 .owned-link-locked {
-  color: var(--text-secondary);
+  color: var(--ui-dim);
   cursor: default;
 }

@@ -13,7 +13,7 @@ function CityFactoriesSummary({ summary }) {
         <dt>Zaposleni</dt>
         <dd>
           {formatPopulation(summary.employed)} / {formatPopulation(summary.jobCapacity)}{' '}
-          <span className="muted-text">({formatPercent(summary.staffingPercent, 0)})</span>
+          <span className="ui-muted">({formatPercent(summary.staffingPercent, 0)})</span>
         </dd>
       </div>
       <div>

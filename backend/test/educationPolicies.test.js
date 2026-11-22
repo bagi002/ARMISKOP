@@ -87,7 +87,7 @@ test('trziste inzenjera: najbolji biraju prvi, privlacnost opada sa brojem i ist
     { id: 3, stateId: 1, level: 9, staffingPercent: 100, isOccupied: true }
   ];
   const engineer = (id, level, skill, extra = {}) => ({
-    id, level, skill, graduatedTurn: 1, workStateId: 1, nationalityStateId: 1, factoryId: null, joinedFactoryTurn: null, ...extra
+    id, level, skill, graduatedTurn: 1, workStateId: 1, nationalityId: 101, factoryId: null, joinedFactoryTurn: null, ...extra
   });
   const engineers = [engineer(1, 2, 'productivity'), engineer(2, 6, 'productivity'), engineer(3, 4, 'productivity')];
   const { changes } = education.runJobMarketRound({ engineers, factories, turnNumber: 2, random: () => 0 });
@@ -106,7 +106,7 @@ test('prelazak: tek posle 4 poteza, uz G >= 1.5 i sansu min(30%, 20% x (G - 1))'
     { id: 1, stateId: 1, level: 1, staffingPercent: 0, isOccupied: false },
     { id: 2, stateId: 1, level: 8, staffingPercent: 100, isOccupied: false }
   ];
-  const base = { level: 3, skill: 'development', graduatedTurn: 1, workStateId: 1, nationalityStateId: 1, factoryId: 1 };
+  const base = { level: 3, skill: 'development', graduatedTurn: 1, workStateId: 1, nationalityId: 101, factoryId: 1 };
   const fresh = education.runJobMarketRound({ engineers: [{ id: 1, ...base, joinedFactoryTurn: 8 }], factories, turnNumber: 10, random: () => 0 });
   assert.equal(fresh.changes.length, 0);
   const settled = education.runJobMarketRound({ engineers: [{ id: 1, ...base, joinedFactoryTurn: 2 }], factories, turnNumber: 10, random: () => 0 });
@@ -116,10 +116,10 @@ test('prelazak: tek posle 4 poteza, uz G >= 1.5 i sansu min(30%, 20% x (G - 1))'
 test('prinudni gubitak posla: zatvorena fabrika i promena vlasnika grada', () => {
   const factoryById = new Map([[1, { id: 1, stateId: 2 }]]);
   const result = education.resolveForcedJobLoss([
-    { id: 1, factoryId: 1, workStateId: 1, nationalityStateId: 1 },
-    { id: 2, factoryId: 1, workStateId: 1, nationalityStateId: 2 },
-    { id: 3, factoryId: 9, workStateId: 1, nationalityStateId: 1 }
-  ], factoryById);
+    { id: 1, factoryId: 1, workStateId: 1, nationalityId: 101 },
+    { id: 2, factoryId: 1, workStateId: 1, nationalityId: 102 },
+    { id: 3, factoryId: 9, workStateId: 1, nationalityId: 101 }
+  ], factoryById, undefined, (stateId) => 100 + stateId);
   assert.equal(result[0].lostJob, true);
   assert.equal(result[1].lostJob, false);
   assert.equal(result[1].workStateId, 2);

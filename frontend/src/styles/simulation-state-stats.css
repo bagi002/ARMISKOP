@@ -4,9 +4,9 @@
   flex-direction: column;
   gap: 0.75rem;
   padding: 1rem 1.1rem;
-  border: 1px solid var(--border);
+  border: 1px solid var(--ui-forest);
   border-radius: 12px;
-  background: var(--bg-tertiary);
+  background: var(--ui-surface-raised);
 }
 
 .state-stats-card-head {
@@ -21,10 +21,10 @@
   font-size: 0.8rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--text-secondary);
+  color: var(--ui-dim);
 }
 
-.state-stats-card-head .muted-text {
+.state-stats-card-head :is(.muted-text, .ui-muted) {
   font-size: 0.82rem;
 }
 
@@ -44,18 +44,18 @@
   font-size: 0.85rem;
   padding: 0.1rem 0.5rem;
   border-radius: 999px;
-  border: 1px solid var(--border);
-  color: var(--text-secondary);
+  border: 1px solid var(--ui-forest);
+  color: var(--ui-dim);
 }
 
 .state-stats-delta.positive {
-  color: var(--success);
-  border-color: color-mix(in srgb, var(--success) 45%, transparent);
+  color: var(--ui-green);
+  border-color: color-mix(in srgb, var(--ui-green) 45%, transparent);
 }
 
 .state-stats-delta.negative {
-  color: var(--danger);
-  border-color: color-mix(in srgb, var(--danger) 45%, transparent);
+  color: var(--ui-red);
+  border-color: color-mix(in srgb, var(--ui-red) 45%, transparent);
 }
 
 .state-stats-bar {
@@ -63,7 +63,7 @@
   height: 8px;
   overflow: hidden;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--text-secondary) 22%, transparent);
+  background: color-mix(in srgb, var(--ui-dim) 22%, transparent);
 }
 
 .state-stats-bar-part {
@@ -73,27 +73,27 @@
 .state-stats-bar-part.employed,
 .state-stats-dot.tax,
 .state-stats-bar-part.tax {
-  background: var(--success);
+  background: var(--ui-green);
 }
 
 .state-stats-bar-part.territory,
 .state-stats-dot.territory {
-  background: #6fa8dc;
+  background: var(--ui-blue);
 }
 
 .state-stats-bar-part.factory,
 .state-stats-dot.factory {
-  background: #f6b26b;
+  background: var(--ui-gold);
 }
 
 .state-stats-bar-part.diaspora,
 .state-stats-dot.diaspora {
-  background: #c27ba0;
+  background: var(--ui-red);
 }
 
 .state-stats-bar-part.confederation,
 .state-stats-dot.confederation {
-  background: #8e7cc3;
+  background: var(--ui-purple);
 }
 
 .state-stats-bar-caption {
@@ -102,16 +102,16 @@
   justify-content: space-between;
   gap: 0.25rem 0.75rem;
   font-size: 0.85rem;
-  color: var(--text-secondary);
+  color: var(--ui-dim);
 }
 
 .state-stats-bar-caption .negative,
 .state-stats-facts dd.negative {
-  color: var(--danger);
+  color: var(--ui-red);
 }
 
 .state-stats-bar-caption .positive {
-  color: var(--success);
+  color: var(--ui-green);
 }
 
 .state-stats-legend {
@@ -130,7 +130,7 @@
   gap: 0.5rem;
 }
 
-.state-stats-legend li .muted-text {
+.state-stats-legend li :is(.muted-text, .ui-muted) {
   text-align: right;
 }
 
@@ -145,7 +145,7 @@
   gap: 0.4rem;
   margin: auto 0 0;
   padding-top: 0.7rem;
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--ui-forest);
 }
 
 .state-stats-facts div {
@@ -155,7 +155,7 @@
 }
 
 .state-stats-facts dt {
-  color: var(--text-secondary);
+  color: var(--ui-dim);
 }
 
 .state-stats-facts dd {
@@ -165,7 +165,7 @@
 }
 
 .state-stats-facts a {
-  color: var(--success);
+  color: var(--ui-green);
 }
 
 .state-stats-note {
@@ -175,5 +175,5 @@
 
 .state-stats-note.negative,
 .economy-table td .negative {
-  color: var(--danger);
+  color: var(--ui-red);
 }

@@ -2,7 +2,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
-  border: 1px solid rgba(96, 141, 116, 0.45);
+  border: 1px solid color-mix(in srgb, var(--ui-green-mid) 45%, transparent);
   border-radius: 999px;
   padding: 0.08rem 0.5rem;
   font-size: 0.68rem;
@@ -11,26 +11,26 @@
 }
 
 .army-readiness-badge.is-active {
-  color: #9fd8b5;
-  background: rgba(36, 72, 52, 0.45);
+  color: var(--ui-green);
+  background: color-mix(in srgb, var(--ui-forest) 45%, transparent);
 }
 
 .army-readiness-badge.is-reserve {
-  color: #b7c4cf;
-  border-color: rgba(140, 158, 174, 0.5);
-  background: rgba(48, 58, 68, 0.5);
+  color: var(--ui-blue-pale);
+  border-color: color-mix(in srgb, var(--ui-dim) 50%, transparent);
+  background: color-mix(in srgb, var(--ui-forest) 50%, transparent);
 }
 
 .army-readiness-badge.is-formation {
-  color: #a9c6f0;
-  border-color: rgba(110, 150, 210, 0.55);
-  background: rgba(32, 50, 82, 0.5);
+  color: var(--ui-blue-pale);
+  border-color: color-mix(in srgb, var(--ui-steel) 55%, transparent);
+  background: color-mix(in srgb, var(--ui-panel) 50%, transparent);
 }
 
 .army-readiness-badge.is-transit {
-  color: #f6c87a;
-  border-color: rgba(214, 166, 82, 0.55);
-  background: rgba(78, 58, 24, 0.5);
+  color: var(--ui-gold-bright);
+  border-color: color-mix(in srgb, var(--ui-amber) 55%, transparent);
+  background: color-mix(in srgb, var(--ui-umber) 50%, transparent);
 }
 
 .armyv3-stack-name .army-readiness-badge {
@@ -40,9 +40,9 @@
 .armyv3-node .army-readiness-badge { white-space: normal; line-height: 1.2; font-size: 0.6rem; }
 
 .army-reserve-move-note {
-  color: #f6c87a;
-  border: 1px solid rgba(214, 166, 82, 0.45);
-  background: rgba(78, 58, 24, 0.35);
+  color: var(--ui-gold-bright);
+  border: 1px solid color-mix(in srgb, var(--ui-amber) 45%, transparent);
+  background: color-mix(in srgb, var(--ui-umber) 35%, transparent);
   border-radius: 6px;
   padding: 0.45rem 0.6rem;
 }

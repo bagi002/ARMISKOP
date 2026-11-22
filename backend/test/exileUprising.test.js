@@ -7,6 +7,7 @@ const { findSimulationMap, saveMapOwnership } = await import('../src/repositorie
 const { loadStateTurnIncomes } = await import('../src/repositories/simulationStateIncomeRepository.js');
 const { syncSimulationCitiesInTransaction } = await import('../src/repositories/simulationCitySeedRepository.js');
 const { getSimulationStateRecord } = await import('../src/services/simulationStateEconomyService.js');
+const { nationalityOf } = await import('./nationalityTestFactory.js');
 const { getUprisingOptionsRecord, launchUprisingRecord } = await import('../src/services/simulationUprisingService.js');
 const { resolveTerritorialDefeats } = await import('../src/repositories/simulationWarTerritorialDefeatRepository.js');
 
@@ -48,7 +49,7 @@ test('okupator bez kazne kada je vecina stanovnika grada njegove nacionalnosti',
   const { simulationId, severId, jugId } = await setup();
   const [city] = await listCities(jugId);
   await occupyAll(simulationId, jugId, severId);
-  await run('UPDATE simulation_city_nationalities SET nationality_state_id = ? WHERE city_id = ?;', [severId, city.id]);
+  await run('UPDATE simulation_city_population_nationalities SET nationality_id = ? WHERE city_id = ?;', [await nationalityOf(severId), city.id]);
 
   const sever = await getSimulationStateRecord(simulationId, severId);
   const presented = sever.cities.find((entry) => entry.id === city.id);

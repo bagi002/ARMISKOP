@@ -18,7 +18,13 @@ function resolveCreditInstallmentDue(transferRow) {
   return Math.min(remainingAmount, installmentAmount);
 }
 
-async function applyCreditInstallmentRepayments(simulationId) {
+// Porez, profit i dijaspora ovog poteza knjize se poslije rate, ali pripadaju istom potezu (REQ-SW-362).
+function resolvePendingIncome(entry) {
+  if (!entry) return 0;
+  return Number(entry.taxIncome ?? 0) + Number(entry.factoryIncome ?? 0) + Number(entry.diasporaIncome ?? 0);
+}
+
+async function applyCreditInstallmentRepayments(simulationId, incomes = new Map()) {
   const activeCreditRows = await all(
     `
       SELECT
@@ -48,7 +54,8 @@ async function applyCreditInstallmentRepayments(simulationId) {
     }
 
     const [borrower] = await all('SELECT starting_budget FROM simulation_states WHERE id = ?;', [transferRow.to_state_id]);
-    if (Number(borrower?.starting_budget ?? 0) < dueAmount) await recordCreditDefault(simulationId, transferRow);
+    const available = Number(borrower?.starting_budget ?? 0) + resolvePendingIncome(incomes.get(Number(transferRow.to_state_id)));
+    if (available < dueAmount) await recordCreditDefault(simulationId, transferRow);
 
     await run(
       `

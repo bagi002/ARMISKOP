@@ -7,6 +7,9 @@ import ArmyGroupNameField from './ArmyGroupNameField';
 import { suggestGroupName } from '../utils/armyGroupNamingUi';
 import { resolveBranchLabel } from '../../../shared/weapons/armyBranchPolicy.js';
 import ArmyBranchField from './army/ArmyBranchField';
+import GameModal from './ui/GameModal';
+import { GameButton } from './ui';
+
 
 function ArmyGroupEditorModal({
   isOpen,
@@ -70,20 +73,7 @@ function ArmyGroupEditorModal({
   };
 
   return (
-    <div className="modal-overlay" role="presentation" onClick={onClose}>
-      <section
-        className="panel-card modal-card army-modal-card"
-        role="dialog"
-        aria-modal="true"
-        aria-label={isEditMode ? 'Izmeni grupu' : 'Kreiraj grupu'}
-        onClick={(event) => event.stopPropagation()}
-      >
-        <div className="modal-header">
-          <h2>{isEditMode ? 'Izmeni grupu/jedinicu' : 'Kreiraj novu grupu/jedinicu'}</h2>
-          <button type="button" className="button ghost" onClick={onClose} disabled={isSaving}>
-            Zatvori
-          </button>
-        </div>
+    <GameModal isOpen eyebrow="Vojska" title={isEditMode ? 'Izmeni grupu/jedinicu' : 'Kreiraj novu grupu/jedinicu'} onClose={onClose} className="army-modal-card">
 
         <form className="simulation-form" onSubmit={handleSubmit}>
           <div className="form-grid army-modal-grid">
@@ -134,16 +124,15 @@ function ArmyGroupEditorModal({
             ) : null}
           </div>
 
-          {errorMessage ? <p className="form-message error">{errorMessage}</p> : null}
+          {errorMessage ? <p className="so-note is-error">{errorMessage}</p> : null}
 
           <div className="form-actions">
-            <button type="submit" className="button primary" disabled={isSaving}>
+            <GameButton variant="primary" type="submit" disabled={isSaving}>
               {isSaving ? 'Cuvanje...' : isEditMode ? 'Sacuvaj izmene' : 'Kreiraj grupu'}
-            </button>
+            </GameButton>
           </div>
         </form>
-      </section>
-    </div>
+    </GameModal>
   );
 }
 

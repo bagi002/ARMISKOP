@@ -1,5 +1,7 @@
 import { resolveArmyGroupDisplayName } from '../utils/armyGroupNameUi';
 import { formatRoundedNumber } from '../utils/displayNumber';
+import { GameButton } from './ui';
+
 
 function ArmyHoldingDistributionPreview({
   unitGroups,
@@ -33,21 +35,16 @@ function ArmyHoldingDistributionPreview({
               <div className="army-distribution-templates" aria-label="Sabloni raspodele">
                 <span>Sabloni:</span>
                 {distributionTemplates.map((template) => (
-                  <button
-                    key={template.value}
-                    type="button"
-                    className="button ghost"
-                    title={template.title}
-                    onClick={() => onApplyDistributionTemplate(template.value)}
+                  <GameButton variant="ghost" key={template.value} title={template.title} onClick={() => onApplyDistributionTemplate(template.value)}
                   >
                     {template.label}
-                  </button>
+                  </GameButton>
                 ))}
               </div>
             ) : editable && onResetEvenDistribution ? (
-              <button type="button" className="button ghost" onClick={onResetEvenDistribution}>
+              <GameButton variant="ghost" onClick={onResetEvenDistribution}>
                 Vrati ravnomerno
-              </button>
+              </GameButton>
             ) : null}
           </div>
           <ul className={editable ? 'army-distribution-list editable' : 'army-distribution-list'}>
@@ -98,7 +95,7 @@ function ArmyHoldingDistributionPreview({
           ) : null}
         </>
       ) : (
-        <p className="form-message error">{emptyMessage}</p>
+        <p className="so-note is-error">{emptyMessage}</p>
       )}
     </div>
   );

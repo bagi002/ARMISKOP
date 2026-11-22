@@ -35,4 +35,20 @@ async function cancelDiplomacyTreaty(simulationId, treatyId, stateId) {
   });
 }
 
-export { answerDiplomacyOffer, cancelDiplomacyTreaty, fetchDiplomacy, fetchStateRelations, sendDiplomacyOffer };
+async function sendUnificationOffer(simulationId, fromStateId, toStateId) {
+  return requestWarApi(`/simulations/${simulationId}/diplomacy/unifications`, {
+    method: 'POST',
+    body: { fromStateId, toStateId },
+    fallbackMessage: 'Ponuda ujedinjenja nije poslata.'
+  });
+}
+
+async function answerUnificationOffer(simulationId, unificationId, answer) {
+  return requestWarApi(`/simulations/${simulationId}/diplomacy/unifications/${unificationId}/${answer}`, {
+    method: 'POST',
+    body: {},
+    fallbackMessage: 'Odgovor na ujedinjenje nije sacuvan.'
+  });
+}
+
+export { answerDiplomacyOffer, answerUnificationOffer, cancelDiplomacyTreaty, fetchDiplomacy, fetchStateRelations, sendDiplomacyOffer, sendUnificationOffer };

@@ -1,117 +1,70 @@
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { fetchStateRelations } from '../../api/simulationDiplomacyApi';
 import { useMultiplayer } from '../../context/MultiplayerContext';
+import useActionToasts from '../../hooks/useActionToasts';
 import useDiplomacy from '../../hooks/useDiplomacy';
-import { formatRelation, relationTone, stateNameMap } from '../../utils/diplomacyUi';
-import DiplomacyEventList from './DiplomacyEventList';
-import OfferList from './OfferList';
-import TreatyList from './TreatyList';
-import TreatyOfferForm from './TreatyOfferForm';
-import UltimatumForm from './UltimatumForm';
+import useRelationsRefresh from '../../hooks/useRelationsRefresh';
+import { canSendFrom } from '../../utils/diplomacyAccessUi';
+import { stateNameMap } from '../../utils/diplomacyUi';
+import { announceOpenItemsChanged } from '../../utils/dispatchUi';
+import { ErrorState, LoadingState } from '../ui';
+import RelationActionModal from './relations/RelationActionModal';
+import RelationsWorkspace from './relations/RelationsWorkspace';
 
-function RelationRanking({ simulationId, title, entries }) {
-  return (
-    <section className="panel-card">
-      <h3>{title}</h3>
-      <ul className="diplomacy-ranking">
-        {entries.map((entry) => (
-          <li key={entry.stateId}>
-            <Link to={`/simulations/${simulationId}/states/${entry.stateId}?tab=relations`}>{entry.name}</Link>
-            <span className={`diplomacy-pill tone-${relationTone(entry.value)}`}>{formatRelation(entry.value)}</span>
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
-
-// Kartica "Odnosi" (REQ-SW-371): reputacija, najbolji i najgori odnosi, sporazumi, ponude, povodi i istorija.
+// Kartica "Odnosi" (REQ-SW-680): podaci i radnje; raspored je u relations/RelationsWorkspace.
 function StateRelationsTab({ simulationId, stateId }) {
   const numericStateId = Number(stateId);
-  const { isMultiplayer } = useMultiplayer();
-  const diplomacy = useDiplomacy(() => fetchStateRelations(simulationId, stateId), [simulationId, stateId]);
-  const [form, setForm] = useState(null);
+  const access = useMultiplayer();
+  const navigate = useNavigate();
+  const diplomacy = useDiplomacy(() => fetchStateRelations(simulationId, stateId), [simulationId, stateId], {
+    onUnified: async (offer) => {
+      await access?.reloadOwnership?.();
+      if (offer.absorbedStateId !== numericStateId) return true;
+      navigate(`/simulations/${simulationId}/states/${offer.hostStateId}?tab=relations`, { replace: true });
+      return false;
+    }
+  });
   const { record } = diplomacy;
-  const names = useMemo(() => stateNameMap(record?.states), [record]);
-  const cityNames = useMemo(() => new Map((record?.ultimatumOptions?.cities ?? []).map((city) => [city.id, city.name])), [record]);
-  const canAct = !isMultiplayer;
+  useActionToasts({ notice: diplomacy.notice, error: record ? diplomacy.error : '' });
+  useRelationsRefresh(simulationId, access?.status?.turnNumber, diplomacy.reload);
+  const [form, setForm] = useState(null);
+  const names = useMemo(() => stateNameMap(record?.states, record?.formerStates), [record]);
+  const canAct = canSendFrom(numericStateId, access);
 
-  if (!record) {
-    return <section className="panel-card">{diplomacy.error ? <p className="form-message error">{diplomacy.error}</p> : <p className="muted-text">Ucitavanje odnosa...</p>}</section>;
+  // Pri prelasku na drugu drzavu stari zapis se ne prikazuje pod novom adresom.
+  if (!record || record.state.id !== numericStateId) {
+    return diplomacy.error ? <ErrorState message={diplomacy.error} /> : <LoadingState message="Ucitavanje odnosa..." />;
   }
 
-  const submitOffer = async (offer) => {
-    if (await diplomacy.sendOffer(simulationId, offer)) setForm(null);
+  // Odgovor mijenja i broj otvorenih stavki na Stabu i u navigaciji drzave.
+  const andAnnounce = (work) => async (...args) => {
+    const succeeded = await work(...args);
+    if (succeeded) announceOpenItemsChanged(simulationId);
+    return succeeded;
+  };
+  const handlers = {
+    openForm: (kind, targetId) => setForm({ kind, targetId }),
+    reload: diplomacy.reload,
+    answerOffer: andAnnounce((offer, answer) => diplomacy.answerOffer(simulationId, offer, answer)),
+    answerUnification: andAnnounce((offer, answer) => diplomacy.answerUnification(simulationId, offer, answer)),
+    cancelAlliance: (treaty, actingId) => diplomacy.cancelAlliance(simulationId, treaty, actingId)
   };
 
   return (
-    <div className="state-detail-tab diplomacy-tab">
-      <section className="panel-card diplomacy-tab-head">
-        <div>
-          <h2>Odnosi drzave {record.state.name}</h2>
-          <p className="muted-text">Reputacija: <strong>{Math.round(record.state.reputation)}</strong> / 100 (pocetna 70)</p>
-        </div>
-        {canAct ? (
-          <div className="diplomacy-form-actions">
-            <button type="button" className="button" onClick={() => setForm('treaty')}>Ponudi sporazum</button>
-            <button type="button" className="button danger" onClick={() => setForm('ultimatum')}>Ultimatum</button>
-          </div>
-        ) : <p className="muted-text">U multiplayeru je diplomatija samo za citanje.</p>}
-      </section>
-      {diplomacy.error ? <p className="form-message error" role="alert">{diplomacy.error}</p> : null}
-      {diplomacy.notice ? <p className="form-message success" role="status">{diplomacy.notice}</p> : null}
-      {form === 'treaty' ? (
-        <section className="panel-card">
-          <h3>Ponudi sporazum</h3>
-          <TreatyOfferForm stateId={numericStateId} states={record.states} busy={diplomacy.busy} onSubmit={submitOffer} onCancel={() => setForm(null)} />
-        </section>
+    <>
+      <RelationsWorkspace simulationId={simulationId} stateId={numericStateId} record={record} access={access}
+        canAct={canAct} busy={diplomacy.busy} handlers={handlers} />
+      {form && canAct ? (
+        <RelationActionModal form={form} record={record} names={names} busy={diplomacy.busy} onClose={() => setForm(null)}
+          onSendOffer={async (offer) => {
+            if (await diplomacy.sendOffer(simulationId, offer)) setForm(null);
+          }}
+          onSendUnification={async (targetId) => {
+            if (await diplomacy.sendUnification(simulationId, numericStateId, targetId)) setForm(null);
+          }} />
       ) : null}
-      {form === 'ultimatum' ? (
-        <section className="panel-card">
-          <h3>Ultimatum</h3>
-          <UltimatumForm stateId={numericStateId} states={record.states} options={record.ultimatumOptions} busy={diplomacy.busy}
-            onSubmit={submitOffer} onCancel={() => setForm(null)} />
-        </section>
-      ) : null}
-      <div className="diplomacy-columns">
-        <RelationRanking simulationId={simulationId} title="Najbolji odnosi" entries={record.best} />
-        <RelationRanking simulationId={simulationId} title="Najgori odnosi" entries={record.worst} />
-      </div>
-      <div className="diplomacy-columns">
-        <section className="panel-card">
-          <h3>Sporazumi</h3>
-          <TreatyList treaties={record.treaties} names={names} canAct={canAct} busy={diplomacy.busy} actingStateId={numericStateId}
-            onCancelAlliance={(treaty, actingId) => diplomacy.cancelAlliance(simulationId, treaty, actingId)} />
-        </section>
-        <section className="panel-card">
-          <h3>Ponude i ultimatumi</h3>
-          <OfferList offers={record.offers} names={names} cityNames={cityNames} canAct={canAct} busy={diplomacy.busy}
-            onAnswer={(offer, answer) => diplomacy.answerOffer(simulationId, offer, answer)} emptyText="Nema ponuda." />
-        </section>
-      </div>
-      <div className="diplomacy-columns">
-        <section className="panel-card">
-          <h3>Povodi za rat</h3>
-          {record.casusBelli.length === 0 ? <p className="muted-text">Nema povoda.</p> : (
-            <ul className="diplomacy-list">
-              {record.casusBelli.map((entry) => (
-                <li key={`${entry.holderStateId}:${entry.againstStateId}:${entry.turnNumber}`} className="diplomacy-item">
-                  <div>
-                    <strong>{names.get(entry.holderStateId)} ima povod protiv: {names.get(entry.againstStateId)}</strong>
-                    <span className="muted-text">Potez {entry.turnNumber}: {entry.reason}</span>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-        <section className="panel-card">
-          <h3>Istorija odnosa</h3>
-          <DiplomacyEventList events={record.events} names={names} />
-        </section>
-      </div>
-    </div>
+    </>
   );
 }
 

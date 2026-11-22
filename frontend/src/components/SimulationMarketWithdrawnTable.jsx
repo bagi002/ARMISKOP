@@ -1,51 +1,28 @@
-import {
-  formatMarketListedDate,
-  formatMarketWithdrawnDate,
-  resolveMarketWithdrawalReasonLabel
-} from '../utils/simulationMarketHistoryUi';
+import { formatMarketListedDate, formatMarketWithdrawnDate, resolveMarketWithdrawalReasonLabel } from '../utils/simulationMarketHistoryUi';
 import { formatRoundedNumber } from '../utils/displayNumber';
+import { Chip, DataTable } from './ui';
 
+const REASON_TONES = { manual: 'gold', automatic: 'blue' };
+
+const COLUMNS = [
+  { key: 'name', label: 'Naziv', sortable: true },
+  { key: 'categoryLabel', label: 'Kategorija', sortable: true },
+  { key: 'soldCopies', label: 'Prodati primerci', align: 'right', sortable: true, render: (weapon) => formatRoundedNumber(weapon.soldCopies ?? 0) },
+  { key: 'listed', label: 'Datum postavljanja', render: (weapon) => formatMarketListedDate(weapon.listedYear, weapon.listedMonth) },
+  { key: 'withdrawn', label: 'Datum povlacenja', render: (weapon) => formatMarketWithdrawnDate(weapon.withdrawnYear, weapon.withdrawnMonth) },
+  {
+    key: 'withdrawalReason', label: 'Tip povlacenja',
+    render: (weapon) => (
+      <Chip tone={REASON_TONES[(weapon.withdrawalReason ?? '').toLowerCase()] ?? 'neutral'}>
+        {resolveMarketWithdrawalReasonLabel(weapon.withdrawalReason)}
+      </Chip>
+    )
+  }
+];
+
+// Stari katalog povucenog oruzja (pre kompanija) kao tabela kita.
 function SimulationMarketWithdrawnTable({ weapons }) {
-  return (
-    <div className="market-table-wrap">
-      <table className="market-table market-withdrawn-table">
-        <thead>
-          <tr>
-            <th scope="col">Naziv</th>
-            <th scope="col">Kategorija</th>
-            <th scope="col">Prodati primerci</th>
-            <th scope="col">Datum postavljanja</th>
-            <th scope="col">Datum povlacenja</th>
-            <th scope="col">Tip povlacenja</th>
-          </tr>
-        </thead>
-        <tbody>
-          {weapons.length === 0 ? (
-            <tr>
-              <td colSpan={6} className="muted-text">
-                Trenutno nema povucenog naoruzanja.
-              </td>
-            </tr>
-          ) : (
-            weapons.map((weapon) => (
-              <tr key={`withdrawn-market-weapon-${weapon.id}`}>
-                <td>{weapon.name}</td>
-                <td>{weapon.categoryLabel}</td>
-                <td>{formatRoundedNumber(weapon.soldCopies ?? 0)}</td>
-                <td>{formatMarketListedDate(weapon.listedYear, weapon.listedMonth)}</td>
-                <td>{formatMarketWithdrawnDate(weapon.withdrawnYear, weapon.withdrawnMonth)}</td>
-                <td>
-                  <span className={`market-withdrawal-badge ${(weapon.withdrawalReason ?? 'unknown').toLowerCase()}`}>
-                    {resolveMarketWithdrawalReasonLabel(weapon.withdrawalReason)}
-                  </span>
-                </td>
-              </tr>
-            ))
-          )}
-        </tbody>
-      </table>
-    </div>
-  );
+  return <DataTable label="Povuceno naoruzanje starog marketa" columns={COLUMNS} rows={weapons} emptyTitle="Nema povucenog naoruzanja" emptyMessage="Trenutno nema povucenog naoruzanja." />;
 }
 
 export default SimulationMarketWithdrawnTable;

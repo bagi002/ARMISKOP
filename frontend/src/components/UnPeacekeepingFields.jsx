@@ -3,7 +3,7 @@ import { PEACEKEEPING_LIMITS } from '../../../shared/un/peacekeepingPolicy.js';
 // Odredba mirovne misije: traje koliko poteza bataljon ostaje pod UN (REQ-SW-554).
 function UnPeacekeepingFields({ mission, onChange }) {
   return (
-    <div className="un-form-grid">
+    <div className="un-war-kit-grid">
       <label>
         Trajanje misije (poteza)
         <input
@@ -14,7 +14,7 @@ function UnPeacekeepingFields({ mission, onChange }) {
           onChange={(event) => onChange({ durationTurns: Number(event.target.value) || PEACEKEEPING_LIMITS.defaultDurationTurns })}
         />
       </label>
-      <p className="muted-text">
+      <p className="ui-muted">
         Usvajanjem clanice mogu poslati bataljon u UN vojsku na taj broj poteza. UN snage se na mapi
         kreću slobodno; u borbu ulaze samo uz mandat.
       </p>

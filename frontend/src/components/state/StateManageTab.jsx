@@ -6,8 +6,10 @@ import IndependenceActions from '../confederation/IndependenceActions';
 import DashCard from './DashCard';
 import FoundCityCard from './FoundCityCard';
 import PeacekeepingContributeCard from './PeacekeepingContributeCard';
+import { GameButton } from '../ui';
 
-// Kartica "Upravljanje": grupna ulaganja levo, glavni grad i podaci drzave desno.
+
+// Kartica "Upravljanje": grupna ulaganja levo, glavni grad i podaci drzave desno; "Uredi drzavu" samo uz GM alate (REQ-SW-621).
 function StateManageTab({
   simulationId, record, busyAction, onInvestInfrastructure, onInvestFactories, onChangeCapital, onEdit, isOpeningEditor, onRefresh
 }) {
@@ -31,7 +33,7 @@ function StateManageTab({
           />
         ) : (
           <DashCard title="Konfederacija">
-            <p className="muted-text">Gradove i fabrike vode republike clanice; konfederacija bira samo svoj glavni grad.</p>
+            <p className="ui-muted">Gradove i fabrike vode republike clanice; konfederacija bira samo svoj glavni grad.</p>
           </DashCard>
         )}
         {canFoundCity ? (
@@ -73,15 +75,17 @@ function StateManageTab({
           {cities.length > 1 ? (
             <StateCapitalPicker cities={cities} isBusy={busyAction === 'capital'} onChange={onChangeCapital} />
           ) : (
-            <p className="muted-text">Drzava ima samo jedan grad, pa je on glavni grad.</p>
+            <p className="ui-muted">Drzava ima samo jedan grad, pa je on glavni grad.</p>
           )}
         </DashCard>
-        <DashCard title="Podaci drzave">
-          <p className="muted-text">Ime, boja na mapi, tip drzave i clanice konfederacije.</p>
-          <button type="button" className="button secondary" onClick={onEdit} disabled={isOpeningEditor}>
-            {isOpeningEditor ? 'Ucitavanje...' : '✎ Uredi drzavu'}
-          </button>
-        </DashCard>
+        {onEdit ? (
+          <DashCard title="Podaci drzave">
+            <p className="ui-muted">Ime, boja na mapi, tip drzave i clanice konfederacije.</p>
+            <GameButton onClick={onEdit} disabled={isOpeningEditor}>
+              {isOpeningEditor ? 'Ucitavanje...' : '✎ Uredi drzavu'}
+            </GameButton>
+          </DashCard>
+        ) : null}
       </div>
     </div>
   );

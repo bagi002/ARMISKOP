@@ -4,7 +4,7 @@ import { PERSONNEL_LIMITS, UNIT_TYPES, resolveDefaultPersonnel } from '../../../
 function ArmyUnitStaffingFields({ staffing, isReserveZone, onChange }) {
   if (isReserveZone) {
     return (
-      <p className="muted-text army-staffing-hint">
+      <p className="ui-muted army-staffing-hint">
         Jedinica u zoni Rezerve nema ljude; tip i ljudstvo se postavljaju kada izadje iz Rezerve.
       </p>
     );

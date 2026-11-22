@@ -1,28 +1,12 @@
-function WarModalShell({ kicker, title, titleId, isBusy, onClose, className = '', children, headerAside = null }) {
+import GameModal from './ui/GameModal';
+
+// Omotac ratnih i upravljackih modala (REQ-SW-590): GameModal sa nadnaslovom (kicker); dok radnja traje
+// (isBusy) modal se ne zatvara. `className` nosi sirinu modala (npr. carobnjak mira).
+function WarModalShell({ kicker, title, isBusy, onClose, className = '', children }) {
   return (
-    <div className="modal-overlay" role="presentation" onClick={onClose}>
-      <section
-        className={`panel-card modal-card ${className}`}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={titleId}
-        onClick={(event) => event.stopPropagation()}
-      >
-        <div className="modal-header">
-          <div>
-            {kicker ? <p className="war-modal-kicker">{kicker}</p> : null}
-            <h2 id={titleId}>{title}</h2>
-          </div>
-          <div className="war-modal-header-aside">
-            {headerAside}
-            <button type="button" className="button ghost" onClick={onClose} disabled={isBusy}>
-              Zatvori
-            </button>
-          </div>
-        </div>
-        {children}
-      </section>
-    </div>
+    <GameModal isOpen eyebrow={kicker} title={title} onClose={isBusy ? undefined : onClose} className={className}>
+      {children}
+    </GameModal>
   );
 }
 

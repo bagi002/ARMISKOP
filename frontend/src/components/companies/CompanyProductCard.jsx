@@ -1,6 +1,7 @@
 import { PHASE_LABELS, POSITION_LABELS, PRODUCTION_STATUS_LABELS, VARIANT_LABELS,
   categoryLabel, formatInteger, formatMoney, formatPercent, formatSignedPercent, formatStats } from '../../utils/procurementUi';
 import { describeListing, formatListedDate } from '../../utils/productLifecycleUi';
+import { Chip, GamePanel } from '../ui';
 import CompanyMetrics from './CompanyMetrics';
 
 const PORTFOLIO_LABELS = { star: 'Zvezda', cash_cow: 'Stub', question: 'Upitnik', weak: 'Slab' };
@@ -8,14 +9,14 @@ const SNI_PARTS = { gap: 'Tehnoloski zaostatak', shareLoss: 'Pad udjela', margin
 
 function CompanyProductCard({ product, threshold, timeline }) {
   return (
-    <article className="panel-card companies-product-card">
+    <GamePanel as="article" chamfered={false} className="companies-product-card">
       <header className="companies-card-head">
-        <div><p className="companies-eyebrow muted-text">{categoryLabel(product.category)} · {VARIANT_LABELS[product.variant] ?? product.variant}</p>
+        <div><span className="ui-eyebrow">{categoryLabel(product.category)} · {VARIANT_LABELS[product.variant] ?? product.variant}</span>
           <h4>{product.name}{product.isManual ? ' · GM' : ''}</h4></div>
-        <span className="procurement-badge">{PHASE_LABELS[product.phase] ?? product.phase}</span>
+        <Chip>{PHASE_LABELS[product.phase] ?? product.phase}</Chip>
       </header>
-      <p className="companies-product-price"><strong>{formatMoney(product.price)}</strong><span className="muted-text"> / komad iz proizvodnje</span></p>
-      <p className="muted-text companies-product-listed">Na trzistu od <strong>{formatListedDate(product, timeline)}</strong> · {describeListing(product)}</p>
+      <p className="companies-product-price"><strong>{formatMoney(product.price)}</strong><span className="ui-muted"> / komad iz proizvodnje</span></p>
+      <p className="ui-muted companies-product-listed">Na trzistu od <strong>{formatListedDate(product, timeline)}</strong> · {describeListing(product)}</p>
       <CompanyMetrics items={[
         { label: 'Slobodno na stanju', value: formatInteger(product.freeStock) },
         { label: 'Rezervisano', value: formatInteger(product.reservedStock) },
@@ -37,14 +38,14 @@ function CompanyProductCard({ product, threshold, timeline }) {
           <div><dt>Korekcija / cilj</dt><dd>{formatSignedPercent(product.marketAdjustment)} / {formatSignedPercent(product.targetAdjustment)}</dd></div>
           <div><dt>Udio / portfolio</dt><dd>{product.share === undefined ? '-' : formatPercent(product.share, 0)} / {PORTFOLIO_LABELS[product.portfolioClass] ?? '-'}</dd></div>
         </dl>
-        {product.adjustmentReason ? <p className="muted-text">{product.adjustmentReason}</p> : null}
+        {product.adjustmentReason ? <p className="so-note">{product.adjustmentReason}</p> : null}
         <p>Potreba za nasljednikom: <strong>{product.sni === undefined ? '-' : formatPercent(product.sni, 0)}</strong>
-          {Number(product.sni) >= threshold ? <span className="procurement-badge warning">iznad praga</span> : null}</p>
-        {product.sniParts ? <p className="muted-text">{Object.entries(SNI_PARTS).map(([key, label]) => `${label}: ${formatPercent(product.sniParts[key] ?? 0, 0)}`).join(' · ')}</p> : null}
-        {product.successorExists ? <p className="muted-text">Nasljednik je vec razvijen.</p> : null}
-        {product.stopRecommended ? <p className="muted-text">Predlog agenta: obustava nove proizvodnje.</p> : null}
+          {Number(product.sni) >= threshold ? <Chip tone="gold">iznad praga</Chip> : null}</p>
+        {product.sniParts ? <p className="so-note">{Object.entries(SNI_PARTS).map(([key, label]) => `${label}: ${formatPercent(product.sniParts[key] ?? 0, 0)}`).join(' · ')}</p> : null}
+        {product.successorExists ? <p className="so-note">Nasljednik je vec razvijen.</p> : null}
+        {product.stopRecommended ? <p className="so-note">Predlog agenta: obustava nove proizvodnje.</p> : null}
       </details>
-    </article>
+    </GamePanel>
   );
 }
 

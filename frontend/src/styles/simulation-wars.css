@@ -1,64 +1,4 @@
-.war-metrics-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.8rem;
-}
-
-.war-metric-tile {
-  position: relative;
-  border: 1px solid #466c59;
-  border-radius: 0.75rem;
-  background: linear-gradient(145deg, rgba(35, 58, 47, 0.75), rgba(18, 29, 25, 0.9));
-  padding: 0.9rem 0.9rem 0.9rem 1.1rem;
-  display: grid;
-  gap: 0.25rem;
-  overflow: hidden;
-}
-
-.war-metric-tile::before {
-  content: '';
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: 4px;
-  background: #6c9b79;
-}
-
-.war-metric-tile.tone-attacker::before {
-  background: #c08a5c;
-}
-
-.war-metric-tile.tone-danger::before {
-  background: var(--danger);
-}
-
-.war-metric-tile.tone-side-a::before {
-  background: #6c9b79;
-}
-
-.war-metric-tile.tone-side-b::before {
-  background: #a47765;
-}
-
-.war-metric-label,
-.war-card-kicker,
-.war-side-tag {
-  color: var(--text-secondary);
-  font-size: 0.76rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06rem;
-}
-
-.war-metric-value {
-  font-size: 1.5rem;
-  line-height: 1.1;
-}
-
-.war-metric-hint {
-  color: var(--text-secondary);
-  font-size: 0.8rem;
-}
-
+/* Ratna soba (REQ-SW-590): lista ratova i bitaka; tabovi su GameTabs, pokazatelji StatTile. */
 .wars-overview-card,
 .wars-list,
 .battles-list {
@@ -66,44 +6,14 @@
   gap: 1rem;
 }
 
-.wars-tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-  border-bottom: 1px solid rgba(78, 113, 94, 0.5);
+.war-card-kicker,
+.war-side-tag {
+  color: var(--ui-dim);
+  font: 11px var(--ui-font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
 }
 
-.wars-tabs button {
-  border: none;
-  border-bottom: 2px solid transparent;
-  padding: 0.7rem 0.85rem;
-  background: transparent;
-  color: var(--text-secondary);
-  cursor: pointer;
-  font-weight: 700;
-  font-size: 0.92rem;
-  transition: color 0.15s ease, border-color 0.15s ease;
-}
-
-.wars-tabs button:hover {
-  color: var(--text-primary);
-}
-
-.wars-tabs button.active {
-  border-bottom-color: var(--accent-hover);
-  color: var(--text-primary);
-}
-
-.wars-tabs span {
-  margin-left: 0.35rem;
-  border-radius: 999px;
-  background: rgba(77, 126, 96, 0.3);
-  padding: 0.12rem 0.45rem;
-  font-size: 0.8rem;
-}
-
-.wars-toolbar {
-  display: grid;
-  grid-template-columns: minmax(280px, 1fr) minmax(220px, 0.35fr);
-  gap: 0.8rem;
-}
+/* Strana rata u zaglavlju ratne sobe: oznaka u boji vodece drzave. */
+.war-side-pill { border-color: var(--side-color); }
+.war-room .dossier-relation .war-versus { font-size: 0.9rem; }

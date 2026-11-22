@@ -1,0 +1,153 @@
+import { useEffect, useMemo, useState } from 'react';
+import { isScenarioEmpty } from '../../../shared/game/mapScenario.js';
+import { describeNationalityStartProblem } from '../../../shared/game/scenarioNationalities.js';
+import { citiesToSlots, describeNationalityDraftProblem, slotsToCities } from '../utils/mapNationalityDraftUi';
+import useDecorEditorState from './useDecorEditorState';
+import useMapLayoutEditor from './useMapLayoutEditor';
+import { buildMapSavePayload, describeDraftProblem, isDraftDirty } from '../utils/mapDraftUi';
+import {
+  emptyScenario,
+  listScenarioStateNames,
+  renameScenarioStateKey,
+  syncScenarioToStates
+} from '../utils/mapScenarioDraftUi';
+import {
+  applyGeographyKm2, buildStateKeyMap, freezeGeography, geographyTerritoryKm2, remapGeographyKeys
+} from '../utils/geographyEditUi';
+import { buildCreationMapModel, buildDefaultCreationColors } from '../utils/simulationCreationMapUi';
+import {
+  ensureTrailingCreationStateDraft,
+  createEmptyCreationStateDraft,
+  isCreationStateDraftComplete,
+  resolveCreationStateDraftsForSubmit
+} from '../utils/simulationCreationUi';
+import {
+  buildCreationCityMarkers,
+  buildCreationCityPlans,
+  findDuplicateCityName,
+  updateCityCellDraft,
+  updateCityNameDraft
+} from '../utils/simulationCreationCitiesUi';
+
+// Stanje nacrta mape (REQ-SW-585), izdvojeno iz starog carobnjaka kreiranja: drzave, raspored (worker),
+// gradovi, dekor i scenario (REQ-SW-607). `initial` je nacrt iz templateToDraft; hook se montira jednom po mapi.
+function useMapDraft(initial, { stepKey }) {
+  const [name, setName] = useState(initial.name);
+  const [description, setDescription] = useState(initial.description);
+  const [startYear, setStartYear] = useState(initial.startYear);
+  const [states, setStates] = useState(initial.states);
+  const [cityNames, setCityNames] = useState(initial.cityNames);
+  const [cityCells, setCityCells] = useState(initial.cityCells);
+  const [scenario, setScenario] = useState(() => initial.scenario ?? emptyScenario());
+  const [cityNationalities, setCityNationalities] = useState(() => citiesToSlots(initial.scenario, initial.cityNames));
+  const [baseline, setBaseline] = useState(null);
+
+  const draftStates = useMemo(() => resolveCreationStateDraftsForSubmit(states), [states]);
+  const draftModel = useMemo(() => buildCreationMapModel(draftStates), [draftStates]);
+  const defaultColors = useMemo(() => buildDefaultCreationColors(draftStates), [draftStates]);
+  const editor = useMapLayoutEditor({
+    entries: draftModel.entries,
+    initialGeography: initial.geography ?? null,
+    initialColors: { ...defaultColors, ...initial.colors },
+    initialSeed: initial.seed,
+    initialAnchors: initial.anchors,
+    enabled: stepKey !== 'states'
+  });
+  const geography = editor.state.geography;
+  const statesForSubmit = useMemo(
+    () => (geography ? applyGeographyKm2(draftStates, geographyTerritoryKm2(geography)) : draftStates),
+    [draftStates, geography]
+  );
+  const { entries, groups } = useMemo(
+    () => (geography ? buildCreationMapModel(statesForSubmit) : draftModel),
+    [geography, statesForSubmit, draftModel]
+  );
+  const decorEditor = useDecorEditorState({ isActive: stepKey === 'decor', initialSettings: initial.decor });
+  const mapResult = editor.isResultCurrent ? editor.result : null;
+  const cityPlans = useMemo(() => buildCreationCityPlans(entries, mapResult, cityNames), [entries, mapResult, cityNames]);
+  const cityMarkers = useMemo(() => buildCreationCityMarkers(cityPlans, mapResult, cityCells), [cityPlans, mapResult, cityCells]);
+  const scenarioForSave = useMemo(() => {
+    const synced = syncScenarioToStates(scenario, statesForSubmit);
+    return { ...synced, cities: synced.nationalities?.length ? slotsToCities(cityNationalities, cityPlans) : {} };
+  }, [scenario, statesForSubmit, cityNationalities, cityPlans]);
+  const nationalityProblem = useMemo(() => describeNationalityDraftProblem(scenarioForSave, statesForSubmit), [scenarioForSave, statesForSubmit]);
+  const startProblem = useMemo(
+    () => describeNationalityStartProblem(scenarioForSave, listScenarioStateNames(statesForSubmit)),
+    [scenarioForSave, statesForSubmit]
+  );
+
+  useEffect(() => {
+    editor.actions.mergeDefaultColors(defaultColors);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [defaultColors]);
+
+  const detailsComplete = statesForSubmit.length > 0 && statesForSubmit.every(isCreationStateDraftComplete);
+  const hasTerritory = entries.some((entry) => entry.km2 > 0);
+  const mapReady = Boolean(editor.result) && editor.isResultCurrent && !editor.isComputing;
+  const duplicateCityName = findDuplicateCityName(cityPlans);
+  const payload = useMemo(() => buildMapSavePayload({
+    name, description, startYear, statesForSubmit, colors: editor.state.colors, seed: editor.state.seed,
+    anchors: editor.state.anchors, cityPlans, cityMarkers, decor: decorEditor.settings, geography,
+    scenario: isScenarioEmpty(scenarioForSave) ? null : scenarioForSave
+  }), [name, description, startYear, statesForSubmit, editor.state, cityPlans, cityMarkers, decorEditor.settings, geography, scenarioForSave]);
+  const signature = useMemo(() => JSON.stringify(payload), [payload]);
+
+  useEffect(() => {
+    if (initial.isSaved && baseline === null && mapReady) setBaseline(signature);
+  }, [baseline, initial.isSaved, mapReady, signature]);
+
+  const remapScenarioNames = (previousStates, nextStates) => {
+    setScenario((current) => {
+      let next = current;
+      previousStates.forEach((oldState, index) => {
+        const neu = nextStates[index];
+        if (!neu) return;
+        const oldName = String(oldState?.name ?? '').trim();
+        const newName = String(neu.name ?? '').trim();
+        if (oldName && newName && oldName !== newName) next = renameScenarioStateKey(next, oldName, newName);
+        const oldMembers = oldState?.memberStates ?? [];
+        const newMembers = neu.memberStates ?? [];
+        oldMembers.forEach((oldMember, memberIndex) => {
+          const newMember = newMembers[memberIndex];
+          const from = String(oldMember?.name ?? '').trim();
+          const to = String(newMember?.name ?? '').trim();
+          if (from && to && from !== to) next = renameScenarioStateKey(next, from, to);
+        });
+      });
+      return next;
+    });
+  };
+
+  const facts = { name, statesForSubmit, detailsComplete, hasTerritory, duplicateCityName, mapReady };
+  return {
+    name, setName, description, setDescription, startYear, setStartYear,
+    states, entries, groups, statesForSubmit, editor, decorEditor, cityPlans, cityMarkers, cityNames, payload,
+    scenario, setScenario, cityNationalities, setCityNationalities, nationalityProblem, startProblem,
+    problem: describeDraftProblem(facts) || nationalityProblem,
+    layoutProblem: describeDraftProblem({ ...facts, forStep: 'layout' }),
+    isDirty: isDraftDirty({ signature, baseline, name, states }),
+    markSaved: () => setBaseline(signature),
+    geography,
+    freezeGeography: () => editor.actions.setGeography(freezeGeography(editor.result)),
+    releaseGeography: () => editor.actions.setGeography(null),
+    changeState: (index, field, value) => {
+      const next = ensureTrailingCreationStateDraft(states.map((entry, current) => (current === index ? { ...entry, [field]: value } : entry)));
+      if (field === 'name' || field === 'memberStates') remapScenarioNames(states, next);
+      if (geography) editor.actions.remapGeography((current) => remapGeographyKeys(current, buildStateKeyMap(states, next)));
+      setStates(next);
+    },
+    deleteState: (index) => {
+      const filtered = states.filter((_, current) => current !== index);
+      const next = ensureTrailingCreationStateDraft(filtered.length ? filtered : [createEmptyCreationStateDraft()]);
+      if (geography) editor.actions.remapGeography((current) => remapGeographyKeys(current, buildStateKeyMap(states, next, index)));
+      setStates(next);
+      setScenario((current) => syncScenarioToStates(current, resolveCreationStateDraftsForSubmit(next)));
+    },
+    renameCity: (key, index, value) => setCityNames((previous) => updateCityNameDraft(previous, key, index, value)),
+    moveCity: (marker, cell) => setCityCells((previous) => updateCityCellDraft(previous, marker.ownerKey, marker.index, cell)),
+    resetCity: (key, index) => setCityCells((previous) => updateCityCellDraft(previous, key, index, undefined)),
+    resetAllCities: () => setCityCells({})
+  };
+}
+
+export default useMapDraft;

@@ -1,0 +1,77 @@
+import { Link } from 'react-router-dom';
+import {
+  describeControl,
+  describeLeverageEffects,
+  describeLeverageMode,
+  describeStrength,
+  signed
+} from '../../utils/memberStanceUi';
+import { Chip, FillBar } from '../ui';
+import DashCard from '../state/DashCard';
+import MemberStanceGauges from './MemberStanceGauges';
+
+// Stav svih clanica konfederacije (REQ-SW-673): red po clanici — ime, oba faktora, snaga, odnos, stav KF.
+function MemberStanceRow({ simulationId, member, isCurrent }) {
+  const control = describeControl(member);
+  const strength = describeStrength(member.strength);
+  const mode = describeLeverageMode(member.leverageMode);
+  return (
+    <li className={`stance-member${isCurrent ? ' is-current' : ''}`}>
+      <div className="stance-member-name">
+        <Link to={`/simulations/${simulationId}/states/${member.stateId}?tab=relations&panel=confederation`}>
+          {member.name}
+        </Link>
+        <span className="stance-member-chips">
+          {control ? <Chip tone={control.tone} title={control.hint}>{control.label}</Chip> : null}
+          {member.stanceLocked ? <Chip tone="neutral" title="Stav se ne mijenja dok je clanica">Stalan stav</Chip> : null}
+          {isCurrent ? <Chip tone="gold">Ova drzava</Chip> : null}
+        </span>
+      </div>
+      <MemberStanceGauges powerBias={member.powerBias} independenceDesire={member.independenceDesire} compact />
+      <dl className="stance-member-facts">
+        <div title="60% udio stanovnistva u KF + 40% vojska prema vojsci KF">
+          <dt>Snaga</dt>
+          <dd>
+            <span>{member.strength} <small>{strength.label}</small></span>
+            <FillBar ratio={member.strength / 100} label="Snaga clanice" className="stance-strength-bar" />
+          </dd>
+        </div>
+        <div>
+          <dt>Odnos ka KF</dt>
+          <dd className={member.relationToConfederation < 0 ? 'tone-text-red' : 'tone-text-green'}>
+            {signed(member.relationToConfederation)}
+          </dd>
+        </div>
+        <div title={describeLeverageEffects(member)}>
+          <dt>Stav KF</dt>
+          <dd className={`stance-mode tone-text-${mode.tone}`}>{mode.label}</dd>
+        </div>
+      </dl>
+    </li>
+  );
+}
+
+function ConfederationMembersStanceCard({ simulationId, stateId, record, title = 'Stav clanica' }) {
+  if (!record?.members?.length) return null;
+  const separatists = record.members.filter((member) => member.independenceDesire >= 70).length;
+  return (
+    <DashCard
+      title={title}
+      meta={`${record.members.length} clanica · ${separatists} separatistickih · ${record.year}`}
+      className="confederation-members-stance-card"
+    >
+      <p className="stance-intro">
+        Poredano od najvece sklonosti odcjepljenju. Jaka separatisticka clanica dobija ustupke i mir,
+        slaba separatisticka cvrst stav, slaba lojalna stroza prava.
+      </p>
+      <ul className="stance-member-list">
+        {record.members.map((member) => (
+          <MemberStanceRow key={member.stateId} simulationId={simulationId} member={member}
+            isCurrent={Number(member.stateId) === Number(stateId)} />
+        ))}
+      </ul>
+    </DashCard>
+  );
+}
+
+export default ConfederationMembersStanceCard;

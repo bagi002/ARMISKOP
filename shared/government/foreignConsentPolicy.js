@@ -1,5 +1,11 @@
 // Saglasnost na zahtjeve drugih drzava i konfederacija (REQ-SW-439, REQ-SW-441): ciste funkcije.
 import { decideIndependenceResponse } from '../confederation/index.js';
+import { resolveMemberLeaveFloor } from '../confederation/memberLeveragePolicy.js';
+import {
+  DEFAULT_MEMBER_STANCE,
+  LOYAL_DESIRE_MAX,
+  normalizeMemberStance
+} from '../confederation/memberStancePolicy.js';
 
 function verdict(accept, reason) {
   return { accept, reason };
@@ -37,19 +43,48 @@ function decideConfederationJoin({ relation }, params) {
     : verdict(false, `odnos ${Math.round(relation)} < ${params.confederationRelation}`);
 }
 
-// membership: { confederationId, name, relation, contributionPercent } ili null; candidates: [{ stateId, name, relation }].
-function planConfederation({ membership, candidates, pendingJoin }, params) {
+function resolveMemberStance(membership) {
+  return normalizeMemberStance(membership?.stance ?? membership).stance ?? DEFAULT_MEMBER_STANCE;
+}
+
+// membership moze nositi kontinuum stava (REQ-SW-668 / REQ-SW-669) i snagu clanice 0..100 (REQ-SW-671).
+// kinStates: samostalne drzave iste titularne nacije [{ stateId, name, relation }] (REQ-SW-645).
+function planConfederation({ membership, candidates, pendingJoin, kinStates = [] }, params) {
   if (membership) {
-    if (membership.relation < params.leaveRelation) {
+    const stance = resolveMemberStance(membership);
+    if (stance.independenceDesire <= LOYAL_DESIRE_MAX) {
       return {
-        action: 'declare_independence',
-        reason: `${membership.name}: odnos ${Math.round(membership.relation)} < ${params.leaveRelation}, proglasenje nezavisnosti`
+        action: null,
+        reason: `Clanica ${membership.name} ima nisku zelju za nezavisnoscu (${stance.independenceDesire}%).`
       };
     }
-    if (Math.round(membership.contributionPercent) !== Math.round(params.contributionPercent)) {
-      return { action: 'contribution', reason: `${membership.name}: doprinos ${membership.contributionPercent}% -> ${params.contributionPercent}%` };
+
+    const leaveFloor = resolveMemberLeaveFloor({
+      stance,
+      strength: membership.strength,
+      leaveRelation: params.leaveRelation
+    });
+    if (leaveFloor !== null && membership.relation < leaveFloor) {
+      return {
+        action: 'declare_independence',
+        reason: `${membership.name}: odnos ${Math.round(membership.relation)} < ${leaveFloor} (zelja ${stance.independenceDesire}%), proglasenje nezavisnosti`
+      };
     }
-    return { action: null, reason: `Clanica konfederacije ${membership.name}, doprinos ${membership.contributionPercent}%.` };
+
+    const allowKinExit = params.leaveForKinState !== false
+      && stance.powerBias <= 0
+      && stance.independenceDesire > LOYAL_DESIRE_MAX;
+    if (allowKinExit && kinStates.length > 0) {
+      const kin = [...kinStates].sort((left, right) => right.relation - left.relation)[0];
+      return {
+        action: 'declare_independence',
+        reason: `${membership.name}: postoji samostalna ${kin.name} iste nacionalnosti (odnos ${Math.round(kin.relation)}), tezi nezavisnosti radi ujedinjenja`
+      };
+    }
+    return {
+      action: null,
+      reason: `Clanica konfederacije ${membership.name}, doprinos ${membership.contributionPercent}%, zelja nezavisnosti ${stance.independenceDesire}%.`
+    };
   }
   if (!params.joinConfederation) return { action: null, reason: 'Pristup konfederaciji nije ukljucen.' };
   if (pendingJoin) return { action: null, reason: 'Zahtjev za pristup vec ceka odgovor.' };

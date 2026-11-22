@@ -1,12 +1,16 @@
 import PercentStepper from './PercentStepper';
+import { DataTable } from './ui';
 
-function CategoryLossCell({ entry, label, onStep, isBusy }) {
-  if (!entry) {
-    return <td className="round-category-cell empty">-</td>;
-  }
+function resolveCellClass(entry) {
+  if (!entry) return 'round-category-cell empty';
+  return `round-category-cell ${entry.percent !== 100 ? 'adjusted' : ''}`.trim();
+}
+
+function CategoryLossContent({ entry, label, onStep, isBusy }) {
+  if (!entry) return '-';
 
   return (
-    <td className={`round-category-cell ${entry.percent !== 100 ? 'adjusted' : ''}`}>
+    <>
       <div className="round-category-loss">
         <strong>{entry.lost}</strong>
         <span>
@@ -18,53 +22,56 @@ function CategoryLossCell({ entry, label, onStep, isBusy }) {
       ) : (
         <span className="round-category-none">bez gubitaka</span>
       )}
-    </td>
+    </>
   );
 }
 
+function buildSideColumn({ key, title, name, className, onStep, isBusy }) {
+  return {
+    key,
+    label: `${title} - ${name}`,
+    className,
+    cellClassName: (row) => resolveCellClass(row[key]),
+    render: (row) => (
+      <CategoryLossContent
+        entry={row[key]}
+        label={`${key === 'attacker' ? 'Napad' : 'Odbrana'}, ${row.label}`}
+        onStep={(delta) => onStep(key, row.category, delta)}
+        isBusy={isBusy}
+      />
+    )
+  };
+}
+
 function BattleRoundCategoryLossTable({ summary, attackerName, defenderName, onStep, isBusy }) {
+  const columns = [
+    { key: 'label', label: 'Kategorija', rowHeader: true },
+    buildSideColumn({ key: 'attacker', title: 'Gubici napada', name: attackerName, className: 'attacker', onStep, isBusy }),
+    buildSideColumn({ key: 'defender', title: 'Gubici odbrane', name: defenderName, className: 'defender', onStep, isBusy })
+  ];
+
   return (
-    <div className="round-category-table-wrap">
-      <table className="round-category-table">
-        <thead>
-          <tr>
-            <th scope="col">Kategorija</th>
-            <th scope="col" className="attacker">Gubici napada - {attackerName}</th>
-            <th scope="col" className="defender">Gubici odbrane - {defenderName}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {summary.categories.map((row) => (
-            <tr key={row.category}>
-              <th scope="row">{row.label}</th>
-              <CategoryLossCell
-                entry={row.attacker}
-                label={`Napad, ${row.label}`}
-                onStep={(delta) => onStep('attacker', row.category, delta)}
-                isBusy={isBusy}
-              />
-              <CategoryLossCell
-                entry={row.defender}
-                label={`Odbrana, ${row.label}`}
-                onStep={(delta) => onStep('defender', row.category, delta)}
-                isBusy={isBusy}
-              />
-            </tr>
-          ))}
-        </tbody>
-        <tfoot>
-          <tr>
-            <th scope="row">Ukupno</th>
-            <td>
-              <strong>{summary.attacker.lostQuantity}</strong> kom. (predlog {summary.attacker.proposedQuantity})
-            </td>
-            <td>
-              <strong>{summary.defender.lostQuantity}</strong> kom. (predlog {summary.defender.proposedQuantity})
-            </td>
-          </tr>
-        </tfoot>
-      </table>
-    </div>
+    <DataTable
+      className="round-category-table"
+      wrapClassName="round-category-table-wrap"
+      label="Gubici po kategorijama"
+      columns={columns}
+      rows={summary.categories}
+      rowKey="category"
+      footer={(
+        <tr>
+          <th scope="row">Ukupno</th>
+          <td>
+            <strong>{summary.attacker.lostQuantity}</strong> kom. (predlog {summary.attacker.proposedQuantity})
+          </td>
+          <td>
+            <strong>{summary.defender.lostQuantity}</strong> kom. (predlog {summary.defender.proposedQuantity})
+          </td>
+        </tr>
+      )}
+      emptyTitle="Nema kategorija"
+      emptyMessage="Krug nema gubitaka po kategorijama."
+    />
   );
 }
 

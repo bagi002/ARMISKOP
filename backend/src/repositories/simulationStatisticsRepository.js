@@ -16,7 +16,7 @@ async function findSimulationTurn(simulationId) {
 async function loadCurrentSnapshots(simulationId) {
   const stateRows = await all(
     `SELECT id, is_confederation, starting_budget, territories FROM simulation_states
-     WHERE simulation_id = ? AND is_un_entity = 0;`,
+     WHERE simulation_id = ? AND is_un_entity = 0 AND absorbed_into_state_id IS NULL;`,
     [simulationId]
   );
   const populationRows = await all(

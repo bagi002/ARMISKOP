@@ -96,7 +96,9 @@ async function listSimulationWars(simulationId) {
   const [stateRows, warRows, participantRows, battleRows, lossTotals, battleCounts, destroyedPoints] = await Promise.all([
     listSimulationStateRows(simulationId),
     all('SELECT * FROM simulation_wars WHERE simulation_id = ? ORDER BY start_turn_number DESC, id DESC;', [simulationId]),
-    all('SELECT * FROM simulation_war_participants WHERE simulation_id = ? ORDER BY war_id ASC, side ASC, id ASC;', [
+    all(`SELECT p.*, s.color AS state_color FROM simulation_war_participants p
+      LEFT JOIN simulation_states s ON s.id = p.state_id
+      WHERE p.simulation_id = ? ORDER BY p.war_id ASC, p.side ASC, p.id ASC;`, [
       simulationId
     ]),
     listSimulationBattleRows(simulationId),

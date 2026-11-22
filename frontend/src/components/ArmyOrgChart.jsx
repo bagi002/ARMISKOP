@@ -1,9 +1,12 @@
+import GamePanel from './ui/GamePanel';
 import ArmyNodeCategoryCounts from './ArmyNodeCategoryCounts';
 import ArmyOrgChartNode from './ArmyOrgChartNode';
 import useDragScroll from '../hooks/useDragScroll';
 import useArmyTreeDragAndDrop from '../hooks/useArmyTreeDragAndDrop';
 import { ARMY_ROOT_NODE_ID } from '../utils/armyCommandCenterUi';
 import { formatRoundedNumber } from '../utils/displayNumber';
+import { GameButton } from './ui';
+
 
 function resolveArmyRootClassName(isSelected, dropTargetState) {
   const classNames = ['armyv3-node', 'is-army'];
@@ -47,11 +50,11 @@ function ArmyOrgChart({ commandCenter, incomingByNode, isSaving, onCreateRootGro
   const rootDropTargetState = dragAndDrop.resolveDropTargetState(ARMY_ROOT_NODE_ID);
 
   return (
-    <section className="panel-card armyv3-chart-card">
+    <GamePanel chamfered={false} className="armyv3-chart-card">
       <header className="armyv3-chart-head">
         <div className="armyv3-chart-title">
           <h2>Borbeni raspored</h2>
-          <p className="muted-text armyv3-chart-hint">
+          <p className="ui-muted armyv3-chart-hint">
             {matchedGroupIds
               ? `Pogodaka u strukturi: ${formatRoundedNumber(matchedGroupIds.size)} (oznaceni su u dijagramu)`
               : 'Desni klik otvara upravljanje cvorom · dvoklik otvara naoruzanje · prevlacenje kartice premesta grupu · prevlacenje pozadine pomera dijagram'}
@@ -67,15 +70,15 @@ function ArmyOrgChart({ commandCenter, incomingByNode, isSaving, onCreateRootGro
             aria-label="Pretraga strukture vojske"
             onChange={(event) => setStructureSearchTerm(event.target.value)}
           />
-          <button type="button" className="button ghost" onClick={expandAll}>
+          <GameButton variant="ghost" onClick={expandAll}>
             Rasiri sve
-          </button>
-          <button type="button" className="button ghost" onClick={collapseAll}>
+          </GameButton>
+          <GameButton variant="ghost" onClick={collapseAll}>
             Skupi sve
-          </button>
-          <button type="button" className="button primary" onClick={onCreateRootGroup}>
+          </GameButton>
+          <GameButton variant="primary" onClick={onCreateRootGroup}>
             Nova grupa/jedinica
-          </button>
+          </GameButton>
         </div>
       </header>
 
@@ -144,11 +147,11 @@ function ArmyOrgChart({ commandCenter, incomingByNode, isSaving, onCreateRootGro
       </div>
 
       {index.rootGroups.length === 0 ? (
-        <p className="muted-text armyv3-chart-empty">
+        <p className="ui-muted armyv3-chart-empty">
           Vojska trenutno nema grupa. Kreiraj prvu grupu ili jedinicu preko akcije "Nova grupa/jedinica".
         </p>
       ) : null}
-    </section>
+    </GamePanel>
   );
 }
 

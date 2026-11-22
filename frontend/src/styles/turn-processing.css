@@ -1,0 +1,25 @@
+/* Obrada poteza preko cijele igre (REQ-SW-666): iznad hronike (100) i prelaznog ekrana (90). */
+.gs-turn-processing {
+  position: fixed; inset: 0; z-index: 110; display: grid; place-items: center;
+  background: var(--ui-overlay); cursor: progress;
+}
+/* Dugme i ljuska mogu traziti ekran istovremeno; vidi se samo jedan. */
+.gs-turn-processing ~ .gs-turn-processing { display: none; }
+.gs-turn-processing-card { display: grid; justify-items: center; gap: 18px; text-align: center; }
+.gs-turn-processing-card h2 {
+  margin: 0; font: 600 3rem/1 var(--ui-font-display); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ui-gold);
+}
+.gs-turn-processing-card p { margin: 0; color: var(--ui-dim); font: 14px var(--ui-font-mono); }
+.gs-hourglass { width: 112px; height: 154px; animation: gs-hourglass-flip 3s ease-in-out infinite; }
+.gs-hourglass-frame { fill: none; stroke: var(--ui-gold); stroke-width: 3; stroke-linecap: round; }
+.gs-hourglass-top, .gs-hourglass-bottom { fill: var(--ui-gold); transform-box: fill-box; transform-origin: bottom; }
+.gs-hourglass-top { animation: gs-sand-drain 3s linear infinite; }
+.gs-hourglass-bottom { animation: gs-sand-fill 3s linear infinite; }
+.gs-hourglass-stream { stroke: var(--ui-gold); stroke-width: 2; stroke-dasharray: 3 3; animation: gs-sand-flow 0.4s linear infinite; }
+@keyframes gs-hourglass-flip { 0%, 85% { transform: rotate(0deg); } 100% { transform: rotate(180deg); } }
+@keyframes gs-sand-drain { 0% { transform: scaleY(1); } 85%, 100% { transform: scaleY(0); } }
+@keyframes gs-sand-fill { 0% { transform: scaleY(0); } 85%, 100% { transform: scaleY(1); } }
+@keyframes gs-sand-flow { to { stroke-dashoffset: -6; } }
+@media (prefers-reduced-motion: reduce) {
+  .gs-hourglass, .gs-hourglass * { animation: none; }
+}

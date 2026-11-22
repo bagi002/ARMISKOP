@@ -7,6 +7,8 @@ import PeacePartiesStep from './PeacePartiesStep';
 import PeaceStepNav, { PEACE_STEPS } from './PeaceStepNav';
 import PeaceTerritoryStep from './PeaceTerritoryStep';
 import WarModalShell from './WarModalShell';
+import { GameButton } from './ui';
+import { formatPeaceStepLabel, resolvePeaceEscape } from '../utils/peaceWizardUi';
 
 function resolveStepCompletion(form) {
   const { draft, consequences } = form;
@@ -19,9 +21,19 @@ function resolveStepCompletion(form) {
   };
 }
 
+// Natpisi po namjeni (REQ-SW-609): GM potpisuje, igrac salje ponudu ili kontra-ponudu u pregovoru.
+const PURPOSE_TEXT = Object.freeze({
+  sign: { title: 'Mirovni sporazum', submit: 'Potpisi sporazum', confirm: 'Potvrdi i potpisi', busy: 'Potpisivanje...', question: 'Potvrdi potpisivanje' },
+  propose: { title: 'Ponuda mira', submit: 'Posalji ponudu', confirm: 'Potvrdi i posalji', busy: 'Slanje...', question: 'Potvrdi ponudu' },
+  counter: { title: 'Kontra-ponuda mira', submit: 'Posalji kontra-ponudu', confirm: 'Potvrdi kontra-ponudu', busy: 'Slanje...', question: 'Potvrdi kontra-ponudu' }
+});
+
 // Mirovni sporazum u koracima (REQ-SW-138); teritorija i mapa po REQ-SW-134..136.
-function PeaceAgreementModal({ simulationId, war, sides, activeBattles, confederationMembers, isSaving, errorMessage, onClose, onSubmit }) {
-  const form = usePeaceAgreementForm({ simulationId, war, sides, activeBattles, confederationMembers });
+function PeaceAgreementModal({
+  simulationId, war, sides, activeBattles, confederationMembers, isSaving, errorMessage, onClose, onSubmit, purpose = 'sign', initialBody = null
+}) {
+  const text = PURPOSE_TEXT[purpose] ?? PURPOSE_TEXT.sign;
+  const form = usePeaceAgreementForm({ simulationId, war, sides, activeBattles, confederationMembers, initialBody });
   const [step, setStep] = useState('basics');
   const [isConfirming, setIsConfirming] = useState(false);
   const resetConfirm = () => setIsConfirming(false);
@@ -32,6 +44,18 @@ function PeaceAgreementModal({ simulationId, war, sides, activeBattles, confeder
   const completion = resolveStepCompletion(form);
   const stepIndex = PEACE_STEPS.findIndex((entry) => entry.key === step);
   const isReview = step === 'review';
+
+  const goBack = () => {
+    resetConfirm();
+    setStep(PEACE_STEPS[Math.max(0, stepIndex - 1)].key);
+  };
+  // Esc / ESC dugme: korak nazad kao u carobnjaku nove igre; zatvaranje tek sa prvog koraka.
+  const handleEscape = () => {
+    const action = resolvePeaceEscape({ isConfirming, stepIndex });
+    if (action === 'cancel-confirm') resetConfirm();
+    else if (action === 'back') goBack();
+    else onClose();
+  };
 
   const handleSubmit = (event) => {
     event.preventDefault();
@@ -48,9 +72,9 @@ function PeaceAgreementModal({ simulationId, war, sides, activeBattles, confeder
   };
 
   return (
-    <WarModalShell kicker="Diplomatija" title="Mirovni sporazum" titleId="peace-agreement-title" isBusy={isSaving} onClose={onClose}
+    <WarModalShell kicker={`Diplomatija · ${formatPeaceStepLabel(stepIndex)}`} title={text.title} isBusy={isSaving} onClose={handleEscape}
       className="peace-agreement-modal">
-      <form className="simulation-form" onSubmit={handleSubmit}>
+      <form className="war-kit-form" onSubmit={handleSubmit}>
         <PeaceStepNav activeStep={step} completion={completion} isBusy={isSaving} onSelect={(key) => {
           setStep(key);
           resetConfirm();
@@ -73,7 +97,7 @@ function PeaceAgreementModal({ simulationId, war, sides, activeBattles, confeder
                 resetConfirm();
               }}
             />
-            {!consequences.clausesHaveSigningActors ? <p className="form-message error">Svaki akter izvrsive odredbe mora biti potpisnik.</p> : null}
+            {!consequences.clausesHaveSigningActors ? <p className="so-note is-error" role="alert">Svaki akter izvrsive odredbe mora biti potpisnik.</p> : null}
           </>
         ) : null}
         {isReview ? (
@@ -94,28 +118,23 @@ function PeaceAgreementModal({ simulationId, war, sides, activeBattles, confeder
           />
         ) : null}
 
-        {isReview && !canSubmit ? <p className="war-modal-note">Dopuni korake bez oznake ✓ pre potpisivanja.</p> : null}
-        {errorMessage ? <p className="form-message error">{errorMessage}</p> : null}
+        {isReview && !canSubmit ? <p className="so-note">Dopuni korake bez oznake ✓ prije slanja.</p> : null}
+        {errorMessage ? <p className="so-note is-error" role="alert">{errorMessage}</p> : null}
 
-        <div className="form-actions">
+        <div className="ui-modal-actions">
           {isConfirming ? (
             <span className="peace-confirm-question">
-              Potvrdi potpisivanje: {consequences.isCeasefire
+              {text.question}: {consequences.isCeasefire
                 ? `prekid vatre traje ${form.draft.ceasefireDurationMonths} meseci`
                 : `${consequences.effectiveExitingIds.length} ucesnika izlazi, ${consequences.affectedBattles.length} bitaka se zavrsava${consequences.willEndWar ? ', rat se zavrsava' : ''}, zona: ${form.projection.results.length}`}; odredbi: {clauses.length}.
             </span>
           ) : null}
-          <button type="submit" className={`button ${isConfirming ? 'danger' : 'primary'}`} disabled={isSaving || (isReview && !canSubmit)}>
-            {isSaving ? 'Potpisivanje...' : !isReview ? 'Dalje' : isConfirming ? 'Potvrdi i potpisi' : 'Potpisi sporazum'}
-          </button>
-          <button
-            type="button"
-            className="button ghost"
-            onClick={isConfirming ? resetConfirm : stepIndex > 0 ? () => setStep(PEACE_STEPS[stepIndex - 1].key) : onClose}
-            disabled={isSaving}
-          >
+          <GameButton type="submit" variant={isConfirming ? 'danger' : 'primary'} disabled={isSaving || (isReview && !canSubmit)} shortcut="Enter">
+            {isSaving ? text.busy : !isReview ? 'Dalje' : isConfirming ? text.confirm : text.submit}
+          </GameButton>
+          <GameButton variant="ghost" onClick={handleEscape} disabled={isSaving} shortcut="Esc">
             {isConfirming || stepIndex > 0 ? 'Nazad' : 'Odustani'}
-          </button>
+          </GameButton>
         </div>
       </form>
     </WarModalShell>

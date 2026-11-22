@@ -1,4 +1,6 @@
 import { formatEur } from '../../../utils/cityEconomyUi';
+import { GameButton } from '../../ui';
+
 
 // Traka na dnu: sta bi ministar uradio sledeceg poteza i cuvanje izmena.
 function DirectiveFooter({ enabled, plan, dirty, busy, canEdit, notice, onReset, onSave }) {
@@ -11,8 +13,8 @@ function DirectiveFooter({ enabled, plan, dirty, busy, canEdit, notice, onReset,
       </span>
       {canEdit && dirty ? (
         <>
-          <button type="button" className="button ghost" disabled={busy} onClick={onReset}>Ponisti</button>
-          <button type="button" className="button primary" disabled={busy} onClick={onSave}>{busy ? 'Cuvanje...' : 'Sacuvaj'}</button>
+          <GameButton variant="ghost" disabled={busy} onClick={onReset}>Ponisti</GameButton>
+          <GameButton variant="primary" disabled={busy} onClick={onSave}>{busy ? 'Cuvanje...' : 'Sacuvaj'}</GameButton>
         </>
       ) : <small>{notice || 'Sve je sacuvano'}</small>}
     </div>

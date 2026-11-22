@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { formatTurnLabel } from '../utils/statisticsUi';
+import { EmptyState } from './ui';
 
 const WIDTH = 820;
 const HEIGHT = 280;
@@ -16,7 +17,7 @@ function resolveRange(lines, turns) {
 // Visesserijski linijski grafikon po potezima; lines: [{ key, label, color, values: Map(turn -> vrednost) }].
 function StatisticsLineChart({ turns, lines, formatValue, emptyText = 'Nema podataka za prikaz.' }) {
   const [hoverIndex, setHoverIndex] = useState(null);
-  if (turns.length === 0 || lines.length === 0) return <p className="city-empty-note muted-text">{emptyText}</p>;
+  if (turns.length === 0 || lines.length === 0) return <EmptyState title="Nema serija" message={emptyText} />;
 
   const { min, max } = resolveRange(lines, turns);
   const plotWidth = WIDTH - PAD.left - PAD.right;

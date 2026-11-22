@@ -1,9 +1,10 @@
-import { Link } from 'react-router-dom';
 import { ENGINEER_SKILLS } from '../../../../shared/education/index.js';
 import { formatEur } from '../../utils/cityEconomyUi';
 import { SKILL_COLORS } from '../../utils/educationUi';
 import NationalityDonut from '../NationalityDonut';
 import StateKnowledgeIndex from './StateKnowledgeIndex';
+import { GameButton, GamePanel } from '../ui';
+
 
 function buildSkillSlices(bySkill, total) {
   return ENGINEER_SKILLS
@@ -11,23 +12,28 @@ function buildSkillSlices(bySkill, total) {
     .filter((slice) => slice.percent > 0);
 }
 
-// Diplomci (gore) i odlazak u penziju/inostranstvo (dole) za poslednjih 12 poteza.
+// Diplomci (gore) i odlazak u penziju/inostranstvo (dole) za poslednjih 12 poteza (SVG, REQ-SW-630).
 function EducationHistory({ history }) {
   if (history.length === 0) return null;
   const peak = Math.max(1, ...history.map((entry) => Math.max(entry.graduates + entry.immigrants, entry.retirements + entry.emigrants)));
+  const barWidth = 100 / history.length;
   return (
-    <div className="state-education-history" aria-label="Priliv i odliv inzenjera po potezu">
-      {history.map((entry) => (
-        <span
-          key={entry.turnNumber}
-          className="state-education-history-bar"
-          title={`Potez ${entry.turnNumber}: +${entry.graduates} diplomaca, +${entry.immigrants} doselilo, −${entry.retirements} penzija, −${entry.emigrants} odselilo`}
-        >
-          <span className="inflow" style={{ height: `${((entry.graduates + entry.immigrants) / peak) * 50}%` }} />
-          <span className="outflow" style={{ height: `${((entry.retirements + entry.emigrants) / peak) * 50}%` }} />
-        </span>
-      ))}
-    </div>
+    <svg className="state-education-history" viewBox="0 0 100 100" preserveAspectRatio="none" aria-label="Priliv i odliv inzenjera po potezu">
+      {history.map((entry, index) => {
+        const inflow = ((entry.graduates + entry.immigrants) / peak) * 45;
+        const outflow = ((entry.retirements + entry.emigrants) / peak) * 45;
+        const x = index * barWidth + barWidth * 0.15;
+        const width = barWidth * 0.7;
+        return (
+          <g key={entry.turnNumber} className="state-education-history-bar">
+            <title>{`Potez ${entry.turnNumber}: +${entry.graduates} diplomaca, +${entry.immigrants} doselilo, −${entry.retirements} penzija, −${entry.emigrants} odselilo`}</title>
+            <rect className="inflow" x={x} y={50 - inflow} width={width} height={inflow} />
+            <rect className="outflow" x={x} y={50} width={width} height={outflow} />
+          </g>
+        );
+      })}
+      <line className="state-education-history-axis" x1="0" y1="50" x2="100" y2="50" />
+    </svg>
   );
 }
 
@@ -35,7 +41,7 @@ function BrainDrainNote({ gdp, knowledge }) {
   const knowledgeRisk = Boolean(knowledge?.isRisk);
   if (!knowledgeRisk && (gdp.gdpPerCapita === null || gdp.threshold === null)) return null;
   if (!gdp.isRisk && !knowledgeRisk) {
-    return <p className="muted-text state-education-safe">BDP po stanovniku i indeks znanja su iznad praga odliva mozgova.</p>;
+    return <p className="ui-muted state-education-safe">BDP po stanovniku i indeks znanja su iznad praga odliva mozgova.</p>;
   }
   return (
     <p className="state-education-risk">
@@ -50,7 +56,7 @@ function StateEducationCard({ simulationId, stateId, education }) {
   if (!education) return null;
   const slices = buildSkillSlices(education.bySkill, education.engineerCount);
   return (
-    <article className="state-stats-card state-education-card">
+    <GamePanel chamfered={false} eyebrow="Izvjestaj" className="state-education-card">
       <header className="state-stats-card-head">
         <h3>Obrazovanje</h3>
         {education.gdp.isRisk || education.knowledge?.isRisk ? <span className="city-rank-badge warning">odliv mozgova</span> : null}
@@ -78,14 +84,14 @@ function StateEducationCard({ simulationId, stateId, education }) {
       <EducationHistory history={education.history} />
       <BrainDrainNote gdp={education.gdp} knowledge={education.knowledge} />
       <div className="state-education-links">
-        <Link to={`/simulations/${simulationId}/universities?state=${stateId}`} className="button ghost state-education-link">
+        <GameButton variant="ghost" className="state-education-link" to={`/simulations/${simulationId}/universities?state=${stateId}`}>
           Univerziteti drzave
-        </Link>
-        <Link to={`/simulations/${simulationId}/engineers?state=${stateId}`} className="button ghost state-education-link">
+        </GameButton>
+        <GameButton variant="ghost" className="state-education-link" to={`/simulations/${simulationId}/engineers?state=${stateId}`}>
           Inzenjeri drzave
-        </Link>
+        </GameButton>
       </div>
-    </article>
+    </GamePanel>
   );
 }
 

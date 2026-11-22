@@ -4,6 +4,8 @@ import {
   fetchConfederationMembership
 } from '../../api/simulationConfederationMembershipApi';
 import DashCard from '../state/DashCard';
+import { GameButton } from '../ui';
+
 
 // Primi postojecu slobodnu drzavu u konfederaciju (umjesto Dodaj u edit modalu, REQ-SW-532).
 function AdmitConfederationMemberCard({ simulationId, stateId, onDone }) {
@@ -76,9 +78,9 @@ function AdmitConfederationMemberCard({ simulationId, stateId, onDone }) {
               onChange={(event) => setContributionPercent(event.target.value)}
             />
           </label>
-          <button type="button" className="button primary" disabled={busy || !memberStateId} onClick={submit}>
+          <GameButton variant="primary" disabled={busy || !memberStateId} onClick={submit}>
             {busy ? 'Prihvatanje...' : 'Primi clanicu'}
-          </button>
+          </GameButton>
         </div>
       )}
       {error ? <p className="form-message error">{error}</p> : null}

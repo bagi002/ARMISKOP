@@ -13,13 +13,10 @@ const { createWarRecord, createPeaceAgreementRecord, addWarParticipantRecords, g
   '../src/services/simulationWarService.js'
 );
 const {
-  createBattleRecord,
-  concludeBattleRecord,
-  getBattleDetailRecord,
-  addBattleReinforcementRecords,
-  withdrawBattleUnitRecords
+  createBattleRecord, concludeBattleRecord, getBattleDetailRecord, addBattleReinforcementRecords, withdrawBattleUnitRecords
 } = await import('../src/services/simulationBattleService.js');
 const { executeSimulationNextTurn } = await import('../src/repositories/simulationTurnRepository.js');
+const { assignTestNationality } = await import('./nationalityTestFactory.js');
 const { deleteSimulationStateRecord } = await import('../src/services/simulationStateService.js');
 
 await initializeDatabase();
@@ -47,9 +44,14 @@ async function createState(simulationId, name, territories) {
     'INSERT INTO simulation_states (simulation_id, name, starting_budget, territories) VALUES (?, ?, 1000000, ?);',
     [simulationId, name, territories]
   );
+  await assignTestNationality(simulationId, Number(result.lastID));
 
   return Number(result.lastID);
 }
+
+// Testovi rade direktan INSERT vojske (bez createArmyRecord), pa budzet vojske treba rucno:
+// nabavka/modernizacija/prodaja drzavi placaju iz simulation_army_budget_pots (REQ-SW-383).
+const TEST_ARMY_BUDGET = 10_000_000;
 
 async function createArmyWithUnit(simulationId, stateId, armyName, unitName, stacks) {
   const armyResult = await run('INSERT INTO simulation_armies (simulation_id, state_id, name) VALUES (?, ?, ?);', [
@@ -58,6 +60,16 @@ async function createArmyWithUnit(simulationId, stateId, armyName, unitName, sta
     armyName
   ]);
   const armyId = Number(armyResult.lastID);
+  await run(
+    `INSERT INTO simulation_army_budget_pots (army_id, simulation_id, state_id, balance) VALUES (?, ?, ?, ?)
+     ON CONFLICT (army_id) DO UPDATE SET balance = excluded.balance;`,
+    [armyId, simulationId, stateId, TEST_ARMY_BUDGET]
+  );
+  await run(
+    `INSERT INTO simulation_army_budget_shares (army_id, state_id, percent) VALUES (?, ?, 100)
+     ON CONFLICT (army_id) DO UPDATE SET percent = excluded.percent, state_id = excluded.state_id;`,
+    [armyId, stateId]
+  );
   const groupResult = await run(
     "INSERT INTO simulation_army_groups (simulation_id, army_id, parent_group_id, group_type, name) VALUES (?, ?, NULL, 'unit', ?);",
     [simulationId, armyId, unitName]
@@ -85,6 +97,7 @@ async function createConfederation(simulationId, name, memberStateIds) {
     [simulationId, name]
   );
   const confederationId = Number(result.lastID);
+  await assignTestNationality(simulationId, confederationId);
 
   for (const memberStateId of memberStateIds) {
     await run(

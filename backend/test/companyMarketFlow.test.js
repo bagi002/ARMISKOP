@@ -36,13 +36,30 @@ test('seed creates exactly seven companies with unique real designations and arc
   await ensureSimulationCompanies(simulationId);
   const companies = await all('SELECT * FROM simulation_companies WHERE simulation_id = ?;', [simulationId]);
   assert.equal(companies.length, 7);
-  const products = await all('SELECT family, name FROM simulation_company_products WHERE simulation_id = ?;', [simulationId]);
+  const products = await all('SELECT family, name, category FROM simulation_company_products WHERE simulation_id = ?;', [simulationId]);
   assert.ok(products.length >= 7);
   assert.equal(new Set(products.map((product) => product.family)).size, products.length);
+  const rifleProducts = products.filter((product) => product.category === 'small_arms');
+  assert.ok(rifleProducts.length >= 2, 'Vektor i Orion moraju seedovati puske na startu');
   const [legacy] = await all('SELECT is_withdrawn FROM simulation_market_weapons WHERE simulation_id = ?;', [simulationId]);
   assert.equal(legacy.is_withdrawn, 1);
   const overview = await getIndustryOverview(simulationId);
   assert.equal(overview.companies.length, 7);
+});
+
+test('existing companies without rifle lines get small_arms backfilled from profiles', async () => {
+  const simulationId = await createSimulation('Backfill puske');
+  await createState(simulationId, 'Kupac', 40000);
+  await ensureSimulationCompanies(simulationId);
+  await run("DELETE FROM simulation_company_inventory WHERE simulation_id = ? AND product_id IN (SELECT id FROM simulation_company_products WHERE simulation_id = ? AND category = 'small_arms');", [simulationId, simulationId]);
+  await run("DELETE FROM simulation_company_products WHERE simulation_id = ? AND category = 'small_arms';", [simulationId]);
+  await run("DELETE FROM simulation_company_lines WHERE simulation_id = ? AND category = 'small_arms';", [simulationId]);
+  await run("DELETE FROM simulation_company_competencies WHERE company_id IN (SELECT id FROM simulation_companies WHERE simulation_id = ?) AND category = 'small_arms';", [simulationId]);
+  const before = await all("SELECT id FROM simulation_company_products WHERE simulation_id = ? AND category = 'small_arms';", [simulationId]);
+  assert.equal(before.length, 0);
+  await ensureSimulationCompanies(simulationId);
+  const after = await all("SELECT id FROM simulation_company_products WHERE simulation_id = ? AND category = 'small_arms';", [simulationId]);
+  assert.ok(after.length >= 2, 'backfill mora vratiti puske Vektoru i Orionu');
 });
 
 test('stock purchase goes through a contract, delivers at signing and moves escrow to the company once', async () => {

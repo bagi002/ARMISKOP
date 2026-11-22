@@ -37,7 +37,7 @@
 
 .un-loan-resolution {
   margin: 0;
-  color: var(--text-secondary);
+  color: var(--ui-dim);
   font-size: 0.82rem;
 }
 
@@ -55,7 +55,7 @@
 }
 
 .un-loan-facts dt {
-  color: var(--text-secondary);
+  color: var(--ui-dim);
   font-size: 0.72rem;
 }
 
@@ -68,7 +68,7 @@
 .un-loan-progress {
   display: grid;
   gap: 0.28rem;
-  color: var(--text-secondary);
+  color: var(--ui-dim);
   font-size: 0.76rem;
 }
 
@@ -82,10 +82,10 @@
 .un-loan-card.is-proposed { border-style: dashed; }
 .un-loan-card.is-unfunded,
 .un-loan-card.is-withdrawn { border-color: rgb(var(--un-neutral-rgb) / 0.42); opacity: 0.8; }
-.un-loan-card > .button { justify-self: start; }
+.un-loan-card > .ui-button { justify-self: start; }
 .un-loan-proposer { margin: 0; font-size: 0.78rem; }
-.un-status.proposed { border-color: rgba(120, 158, 182, 0.5); background: rgba(58, 86, 106, 0.3); color: #cfe0ff; }
-.un-status.unfunded { border-color: rgba(176, 97, 97, 0.55); background: rgba(118, 67, 67, 0.24); color: #dca6a6; }
+.un-status.proposed { border-color: color-mix(in srgb, var(--ui-dim) 50%, transparent); background: color-mix(in srgb, var(--ui-blue-deep) 30%, transparent); color: var(--ui-ink); }
+.un-status.unfunded { border-color: color-mix(in srgb, var(--ui-copper) 55%, transparent); background: color-mix(in srgb, var(--ui-red-deep) 24%, transparent); color: var(--ui-red); }
 .un-status.withdrawn { border-color: rgb(var(--un-neutral-rgb) / 0.5); background: rgb(var(--un-neutral-rgb) / 0.4); }
 
 .un-imf-provision { display: grid; gap: 0.5rem; margin-top: 0.75rem; padding: 0.75rem; border: 1px dashed rgb(var(--un-accent-deep-rgb) / 0.5); border-radius: 0.7rem; }
@@ -94,4 +94,45 @@
 .un-imf-provision-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.35rem; }
 .un-imf-provision-list label { display: flex; gap: 0.55rem; align-items: flex-start; cursor: pointer; }
 .un-imf-provision-list span { display: grid; gap: 0.1rem; }
-.un-imf-provision-list small { color: var(--text-secondary); }
+.un-imf-provision-list small { color: var(--ui-dim); }
+
+.un-composer-step {
+  display: grid;
+  gap: 0.7rem;
+  border-top: 1px solid rgb(var(--un-line-rgb) / 0.3);
+  padding-top: 0.85rem;
+}
+
+.un-composer-step-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+}
+
+.un-composer-step-head > span {
+  display: grid;
+  flex: 0 0 1.75rem;
+  width: 1.75rem;
+  height: 1.75rem;
+  place-items: center;
+  border: 1px solid rgb(var(--un-accent-rgb) / 0.58);
+  border-radius: 999px;
+  background: rgb(var(--un-accent-deep-rgb) / 0.3);
+  color: var(--ui-ink);
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+.un-composer-step-head h4,
+.un-composer-step-head p {
+  margin: 0;
+}
+
+.un-composer-step-head h4 {
+  font-size: 0.98rem;
+}
+
+.un-composer-step-head p {
+  margin-top: 0.12rem;
+  font-size: 0.8rem;
+}

@@ -1,30 +1,18 @@
 @media (max-width: 920px) {
-  .panel-grid {
-    grid-template-columns: 1fr;
-  }
 
   .form-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .simulation-list-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .app-main-layout,
   .simulation-home-layout {
     grid-template-columns: 1fr;
-  }
-
-  .top-tables-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .modal-form-grid {
     grid-template-columns: 1fr;
   }
 
-  .market-form-grid {
+  .market-fields {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
@@ -32,8 +20,8 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .market-form-grid label:first-child,
-  .market-form-grid label:nth-child(2) {
+  .market-fields label:first-child,
+  .market-fields label:nth-child(2) {
     grid-column: span 1;
   }
 
@@ -64,15 +52,6 @@
     max-width: none;
   }
 
-  .army-table-actions {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .army-budget-metrics {
-    grid-template-columns: 1fr;
-  }
-
   .army-distribution-header,
   .army-distribution-item {
     flex-direction: column;
@@ -89,34 +68,23 @@
   }
 }
 
-@media (max-width: 640px) {
-  .header-content,
-  .hero-actions,
-  .states-hero-actions,
-  .states-section-header,
-  .states-toolbar,
-  .states-transfers-header,
-  .state-debt-snapshot-header,
-  .members-editor-header,
-  .states-legend,
-  .market-toolbar,
-  .market-section-header,
-  .armies-toolbar {
+@media (max-width: 640px) {.hero-actions,
+.states-hero-actions,
+.states-section-header,
+.states-toolbar,
+.states-transfers-header,
+.state-debt-snapshot-header,
+.members-editor-header,
+.states-legend,
+.market-toolbar,
+.market-section-header {
     flex-direction: column;
     align-items: flex-start;
   }
 
-  .brand-frame {
-    width: 100%;
-    justify-content: center;
-  }
-
   .form-grid {
     grid-template-columns: 1fr;
-  }
-
-  .summary-stat-grid,
-  .top-tables-grid {
+  }.summary-stat-grid {
     grid-template-columns: 1fr;
   }
 
@@ -124,7 +92,7 @@
     grid-template-columns: 1fr;
   }
 
-  .market-form-grid {
+  .market-fields {
     grid-template-columns: 1fr;
   }
 

@@ -4,7 +4,7 @@
   gap: 0.55rem;
 }
 
-.state-transfer-modal-card {
+.ui-modal.state-transfer-modal {
   width: min(1040px, calc(100% - 1rem));
 }
 
@@ -13,9 +13,9 @@
 }
 
 .transfer-credit-preview {
-  border: 1px solid #466753;
+  border: 1px solid var(--ui-muted);
   border-radius: 0.6rem;
-  background: rgba(21, 33, 27, 0.5);
+  background: color-mix(in srgb, var(--ui-bg-raised) 50%, transparent);
   padding: 0.75rem 0.8rem;
   display: grid;
   gap: 0.35rem;
@@ -23,7 +23,7 @@
 
 .transfer-credit-preview p {
   margin: 0;
-  color: var(--text-secondary);
+  color: var(--ui-dim);
 }
 
 .states-transfers-card {
@@ -50,7 +50,7 @@
 .states-transfers-table-wrap {
   overflow: auto;
   border-radius: 0.65rem;
-  border: 1px solid rgba(79, 120, 95, 0.42);
+  border: 1px solid color-mix(in srgb, var(--ui-moss) 42%, transparent);
 }
 
 .states-transfers-table {
@@ -61,7 +61,7 @@
 
 .states-transfers-table th,
 .states-transfers-table td {
-  border-bottom: 1px solid rgba(74, 108, 89, 0.45);
+  border-bottom: 1px solid color-mix(in srgb, var(--ui-moss) 45%, transparent);
   padding: 0.54rem 0.5rem;
   text-align: left;
   font-size: 0.86rem;
@@ -71,7 +71,7 @@
 .states-transfers-table th {
   text-transform: uppercase;
   letter-spacing: 0.03rem;
-  color: var(--text-secondary);
+  color: var(--ui-dim);
 }
 
 .states-transfers-table tbody tr:last-child td {
@@ -85,24 +85,24 @@
 .states-debt-state-button {
   border: none;
   background: transparent;
-  color: #c7ddcd;
+  color: var(--ui-ink-soft);
   font: inherit;
   cursor: pointer;
   padding: 0;
   text-align: left;
   text-decoration: underline;
-  text-decoration-color: rgba(153, 190, 167, 0.6);
+  text-decoration-color: color-mix(in srgb, var(--ui-green) 60%, transparent);
 }
 
 .states-debt-state-button:hover {
-  color: #e0f2e6;
+  color: var(--ui-ink);
 }
 
 .state-debt-snapshot {
-  border: 1px solid rgba(79, 120, 95, 0.42);
+  border: 1px solid color-mix(in srgb, var(--ui-moss) 42%, transparent);
   border-radius: 0.65rem;
   padding: 0.75rem 0.8rem;
-  background: rgba(18, 28, 23, 0.56);
+  background: color-mix(in srgb, var(--ui-bg-raised) 56%, transparent);
   display: grid;
   gap: 0.65rem;
 }
@@ -123,7 +123,7 @@
 .state-debt-details-wrap {
   overflow: auto;
   border-radius: 0.6rem;
-  border: 1px solid rgba(79, 120, 95, 0.38);
+  border: 1px solid color-mix(in srgb, var(--ui-moss) 38%, transparent);
 }
 
 .state-debt-details-table {
@@ -134,7 +134,7 @@
 
 .state-debt-details-table th,
 .state-debt-details-table td {
-  border-bottom: 1px solid rgba(74, 108, 89, 0.45);
+  border-bottom: 1px solid color-mix(in srgb, var(--ui-moss) 45%, transparent);
   padding: 0.52rem 0.48rem;
   text-align: left;
   font-size: 0.84rem;
@@ -144,7 +144,7 @@
 .state-debt-details-table th {
   text-transform: uppercase;
   letter-spacing: 0.03rem;
-  color: var(--text-secondary);
+  color: var(--ui-dim);
 }
 
 .state-debt-details-table tbody tr:last-child td {

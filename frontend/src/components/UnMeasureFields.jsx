@@ -17,7 +17,7 @@ function UnMeasureFields({ measure, memberStates, warOptions, onChange }) {
     <div className="un-measure-fields">
       {isUnWarMeasureType(measureType) ? (
         warOptions.length === 0 ? (
-          <p className="muted-text">Trenutno nema aktivnih ratova na koje bi se mera odnosila.</p>
+          <p className="ui-muted">Trenutno nema aktivnih ratova na koje bi se mera odnosila.</p>
         ) : (
           <div className="un-form-grid">
             <label>

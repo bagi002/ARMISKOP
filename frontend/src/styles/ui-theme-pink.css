@@ -1,0 +1,24 @@
+/* Tema "Roza" (REQ-SW-234, REQ-SW-593): zelene nijanse tokena prelaze u rozu, sljivu i breskvu.
+   Vrijednosti su izracunate istim pravilom kao ranije pomjeranje boja u pregledacu; boje drzava se ne diraju. */
+:root[data-theme='pink'] {
+  --ui-bg: rgb(10, 5, 10);
+  --ui-surface: rgba(13, 7, 13, 0.82);
+  --ui-surface-raised: rgba(32, 17, 33, 0.88);
+  --ui-overlay: rgba(5, 2, 6, 0.78);
+  --ui-ink: rgb(237, 230, 230);
+  --ui-ink-soft: rgb(213, 200, 202);
+  --ui-dim: rgb(167, 139, 149);
+  --ui-muted: rgb(111, 89, 102);
+  --ui-green: rgb(221, 114, 143);
+  --ui-green-soft: rgba(221, 114, 143, 0.14);
+  --ui-line: rgba(235, 105, 139, 0.16);
+  --ui-glow: rgba(235, 105, 139, 0.25);
+  --ui-bg-raised: rgb(27, 15, 27);
+  --ui-panel: rgb(45, 24, 45);
+  --ui-moss: rgb(129, 68, 105);
+  --ui-green-mid: rgb(166, 97, 129);
+  --ui-green-deep: rgb(145, 44, 110);
+  --ui-forest: rgb(89, 35, 86);
+  --ui-cyan: rgb(245, 105, 114);
+  --ui-teal: rgb(203, 28, 83);
+}

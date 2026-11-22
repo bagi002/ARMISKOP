@@ -13,6 +13,8 @@ import {
 } from '../utils/mapEditorHistory.js';
 
 function buildRequest(mode, entries, present, subdivision) {
+  // Rucna geografija (REQ-SW-594): celije i vlasnici se crtaju kakvi jesu, bez generatora.
+  if (present.geography) return { mode: 'fixed', geography: present.geography };
   const layoutEntries = entries.filter((entry) => entry.km2 > 0).map((entry) => ({
     key: entry.key, km2: entry.km2, groupKey: entry.groupKey ?? null
   }));
@@ -23,17 +25,19 @@ function buildRequest(mode, entries, present, subdivision) {
   return { mode: 'continent', seed: present.seed, entries: layoutEntries, anchors: present.anchors, wishes: present.wishes };
 }
 
-// Stanje koraka rasporeda: seed, polozaji, zakljucane drzave, zeljeni susedi,
+// Stanje koraka rasporeda: seed, polozaji, zakljucane drzave, zeljeni susedi, rucna geografija (REQ-SW-594),
 // boje i istorija za ponisti/ponovi. Granice racuna pozadinski worker.
 function useMapLayoutEditor({
-  entries, initialColors, initialSeed = null, initialAnchors = {}, mode = 'continent', subdivision = null, enabled = true
+  entries, initialColors, initialSeed = null, initialAnchors = {}, initialGeography = null, mode = 'continent', subdivision = null,
+  enabled = true
 }) {
   const [history, setHistory] = useState(() => createHistory({
     seed: initialSeed ?? createRandomSeed(),
     anchors: initialAnchors,
     locked: [],
     wishes: [],
-    colors: initialColors
+    colors: initialColors,
+    geography: initialGeography
   }));
   const [highlightKey, setHighlightKey] = useState(null);
   const present = history.present;
@@ -87,6 +91,9 @@ function useMapLayoutEditor({
     })),
     newShape: () => commit((state) => ({ ...state, seed: createRandomSeed() })),
     mergeDefaultColors: (defaults) => replace((state) => ({ ...state, colors: { ...defaults, ...state.colors } })),
+    // Rucna geografija: zamrzni generisani raspored, potez cetke, preslikaj kljuceve, vrati generator.
+    setGeography: (geography) => commit((state) => ({ ...state, geography })),
+    remapGeography: (remap) => replace((state) => (state.geography ? { ...state, geography: remap(state.geography) } : state)),
     undo: () => setHistory(undoHistory),
     redo: () => setHistory(redoHistory)
   }), [commit, replace, entries]);

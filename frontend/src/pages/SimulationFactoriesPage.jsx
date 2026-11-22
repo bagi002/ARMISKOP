@@ -1,11 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useParams, useSearchParams } from 'react-router-dom';
+import { useParams, useSearchParams } from 'react-router-dom';
 import { fetchSimulationFactories } from '../api/simulationEconomyApi';
-import PageHero from '../components/PageHero';
-import SimulationSidebar from '../components/SimulationSidebar';
+import { EmptyState, LoadingState, GameButton, GamePanel, SectionHeader, StatTile } from '../components/ui';
 import SimulationFactoriesTable from '../components/SimulationFactoriesTable';
 import { formatEur, formatPopulation, formatXp, statePath } from '../utils/cityEconomyUi';
-import { buildSimulationCrumbs } from '../utils/simulationNavigation';
 import { matchesStateFilter, resolveStateFilterIds, stateFilterLabel } from '../utils/stateFilterUi';
 
 function matchesQuery(factory, query) {
@@ -14,26 +12,14 @@ function matchesQuery(factory, query) {
 }
 
 function FactoriesSummary({ summary }) {
-  const tiles = [
-    { label: 'Fabrike', value: summary.factoryCount, hint: `ukupno ${summary.levelTotal} nivoa` },
-    { label: 'Radnici', value: formatPopulation(summary.workers), hint: `od ${formatPopulation(summary.capacity)} radnih mesta` },
-    { label: 'Profit po potezu', value: formatEur(summary.profit), hint: 'procena za sledeci potez', tone: 'positive' },
-    {
-      label: 'Gubitak XP po potezu',
-      value: formatXp(summary.xpDecay),
-      hint: summary.decliningCount > 0 ? `${summary.decliningCount} fabrika pada nivo` : 'nijedna fabrika ne pada nivo',
-      tone: summary.decliningCount > 0 ? 'negative' : ''
-    }
-  ];
   return (
-    <div className="economy-summary-grid city-stats-grid">
-      {tiles.map((tile) => (
-        <div key={tile.label} className={`economy-summary-tile ${tile.tone ?? ''}`}>
-          <span className="muted-text">{tile.label}</span>
-          <strong>{tile.value}</strong>
-          <span className="muted-text">{tile.hint}</span>
-        </div>
-      ))}
+    <div className="dossier-tiles">
+      <StatTile label="Fabrike" value={String(summary.factoryCount)} hint={`ukupno ${summary.levelTotal} nivoa`} />
+      <StatTile label="Radnici" value={formatPopulation(summary.workers)} hint={`od ${formatPopulation(summary.capacity)} radnih mjesta`} />
+      <StatTile label="Profit po potezu" value={formatEur(summary.profit)} hint="procjena za sledeci potez" tone="green" />
+      <StatTile label="Gubitak XP po potezu" value={formatXp(summary.xpDecay)}
+        hint={summary.decliningCount > 0 ? `${summary.decliningCount} fabrika pada nivo` : 'nijedna fabrika ne pada nivo'}
+        tone={summary.decliningCount > 0 ? 'red' : 'neutral'} trend={summary.decliningCount > 0 ? 'down' : undefined} />
     </div>
   );
 }
@@ -66,62 +52,42 @@ function SimulationFactoriesPage() {
 
   if (error) {
     return (
-      <section className="panel-card">
-        <h1>Fabrike nisu dostupne</h1>
-        <p className="form-message error">{error}</p>
-        <Link to={`/simulations/${simulationId}`} className="button secondary">Nazad na pocetnu simulacije</Link>
-      </section>
+      <EmptyState title="Fabrike nisu dostupne" message={error}
+        action={<GameButton to={`/simulations/${simulationId}`}>Nazad na srediste</GameButton>} />
     );
   }
 
   if (!record) {
-    return <section className="panel-card"><p className="muted-text">Ucitavanje fabrika...</p></section>;
+    return <LoadingState message="Ucitavanje fabrika..." />;
   }
 
   const selectedState = record.states.find((state) => String(state.id) === stateFilter);
+  const countLabel = factories.length === record.factories.length ? `${factories.length} fabrika` : `${factories.length} od ${record.factories.length} fabrika`;
 
+  // Fabrike u stilu dosijea (REQ-SW-587): StatTile sazetak i DataTable sa izabranim redom.
   return (
-    <div className="simulation-home-layout">
-      <SimulationSidebar mode="simulation" simulationId={simulationId} activeItem="factories" />
-      <div className="simulation-main-content city-page">
-        <PageHero
-          title="Fabrike"
-          crumbs={buildSimulationCrumbs(simulationId, record.simulation.name, 'factories')}
-          description="Sve fabrike svih drzava. Klik na fabriku otvara njen grad (ulaganje XP poena), a klik na drzavu stranicu drzave."
+    <div className="dossier-page">
+      <SectionHeader eyebrow="Registar" title="Fabrike" as="h1"
+        description="Sve fabrike svih drzava. Klik bira fabriku, drugi klik (ili Enter) otvara njen grad (ulaganje XP poena)." />
+      <FactoriesSummary summary={record.summary} />
+      <GamePanel chamfered={false} className="dossier-table-panel">
+        <div className="dossier-toolbar">
+          <input type="search" className="dossier-search" value={query} onChange={(event) => setQuery(event.target.value)}
+            placeholder="Pretrazi po fabrici, gradu ili drzavi" aria-label="Pretraga fabrika" />
+          <select className="dossier-select" value={stateFilter} aria-label="Filter po drzavi"
+            onChange={(event) => setSearchParams(event.target.value ? { state: event.target.value } : {})}>
+            <option value="">Sve drzave</option>
+            {record.states.map((state) => <option key={state.id} value={state.id}>{stateFilterLabel(state)}</option>)}
+          </select>
+          {selectedState ? <GameButton variant="ghost" size="small" to={statePath(simulationId, selectedState.id)}>Stranica drzave</GameButton> : null}
+          <span className="dossier-count">{countLabel}</span>
+        </div>
+        <SimulationFactoriesTable
+          simulationId={simulationId}
+          factories={factories}
+          emptyText={record.factories.length === 0 ? 'U partiji jos nema fabrika. Fabrike se grade na stranici grada.' : 'Nijedna fabrika ne odgovara pretrazi.'}
         />
-        <FactoriesSummary summary={record.summary} />
-        <section className="panel-card economy-card">
-          <div className="economy-toolbar">
-            <div className="economy-filters">
-              <input
-                type="search"
-                className="economy-search"
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-                placeholder="Pretrazi po fabrici, gradu ili drzavi"
-                aria-label="Pretraga fabrika"
-              />
-              <select
-                value={stateFilter}
-                aria-label="Filter po drzavi"
-                onChange={(event) => setSearchParams(event.target.value ? { state: event.target.value } : {})}
-              >
-                <option value="">Sve drzave</option>
-                {record.states.map((state) => <option key={state.id} value={state.id}>{stateFilterLabel(state)}</option>)}
-              </select>
-              {selectedState ? <Link to={statePath(simulationId, selectedState.id)} className="button ghost">Stranica drzave</Link> : null}
-            </div>
-            <span className="muted-text">
-              {factories.length === record.factories.length ? `${factories.length} fabrika` : `${factories.length} od ${record.factories.length} fabrika`}
-            </span>
-          </div>
-          <SimulationFactoriesTable
-            simulationId={simulationId}
-            factories={factories}
-            emptyText={record.factories.length === 0 ? 'U simulaciji jos nema fabrika. Fabrike se grade na stranici grada.' : 'Nijedna fabrika ne odgovara pretrazi.'}
-          />
-        </section>
-      </div>
+      </GamePanel>
     </div>
   );
 }

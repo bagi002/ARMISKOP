@@ -1,25 +1,25 @@
 import { useState } from 'react';
 import useMandate from '../../../hooks/useMandate';
+import { ErrorState, GamePanel, LoadingState } from '../../ui';
 import DirectiveSwitch from '../directive/DirectiveSwitch';
 import MinistryManagementSection from '../directive/MinistryManagementSection';
-import MandateHistory from './MandateHistory';
 import MandateOptionCard from './MandateOptionCard';
 import MandateOptionDetails from './MandateOptionDetails';
+import MinistryTimeline from './MinistryTimeline';
 
 function premierHint(record) {
   return record.premierTuneEnabled
-    ? 'Premijer moze ukljucivati, iskljucivati i podesavati opcije ovog ministra.'
+    ? 'Premijer moze ukljucivati, iskljucivati i podesavati smjernice ovog ministra.'
     : 'Premijeru trenutno nije ukljucena opcija "Podesava mandate ministara", pa ova dozvola miruje.';
 }
 
-// Kartica "Upravljanje" u panelu funkcije (REQ-SW-380): opcije mandata, dozvola premijeru, v.d. i istorija.
-function MandateSection({ simulationId, stateId, post, canEdit, refreshKey, onChanged }) {
+// Smjernice i istorija resora (REQ-SW-624; ranije REQ-SW-380): lista smjernica sa stanjem i uredjivacem,
+// dozvola premijeru, v.d. i vremenska linija izmjena i odluka.
+function MandateSection({ simulationId, stateId, post, canEdit, decisions = [], refreshKey, onChanged }) {
   const mandate = useMandate(simulationId, stateId, post, refreshKey);
   const [expanded, setExpanded] = useState(null);
   const { record } = mandate;
-  if (!record) {
-    return <section className="gov-drawer-card">{mandate.error ? <p className="form-message error">{mandate.error}</p> : <p className="muted-text">Ucitavanje...</p>}</section>;
-  }
+  if (!record) return mandate.error ? <ErrorState message={mandate.error} /> : <LoadingState message="Ucitavanje smjernica..." />;
   const changed = async (action) => {
     if (await action()) onChanged?.();
   };
@@ -29,41 +29,38 @@ function MandateSection({ simulationId, stateId, post, canEdit, refreshKey, onCh
   };
 
   return (
-    <section className="gov-drawer-card mandate-card">
-      <h4 className="gov-drawer-label">Upravljanje</h4>
-      {record.acting ? <p className="ind-note">Funkcija je prazna: ukljucene opcije vodi vrsilac duznosti, bez perka.</p> : null}
-      {record.isMinisterPost ? (
-        <DirectiveSwitch checked={record.premierMayTune} disabled={!canEdit || mandate.busy}
-          onChange={(value) => changed(() => mandate.setPremierMayTune(value))}
-          title="Premijer smije mijenjati" description={premierHint(record)} />
-      ) : null}
-      {record.options.length === 0 ? (
-        <p className="dir-hint">Ova funkcija jos nema opcija; stizu sa narednim paketima (budzet, finansije, spoljni poslovi).</p>
-      ) : (
-        <div className="mandate-options">
-          {record.options.map((option) => (
-            <MandateOptionCard key={option.key} option={option} canEdit={canEdit} busy={mandate.busy}
-              expanded={expanded === option.key}
-              onExpand={() => setExpanded((current) => (current === option.key ? null : option.key))}
-              onToggle={(enabled) => changed(() => mandate.toggleOption(option.key, enabled))}>
-              {option.directiveMinistry ? (
-                <MinistryManagementSection simulationId={simulationId} stateId={stateId} ministry={option.directiveMinistry}
-                  canEdit={canEdit} embedded refreshKey={refreshKey} onSaved={directiveSaved} />
-              ) : null}
-              {!option.directiveMinistry && option.paramSpecs?.length ? (
-                <MandateOptionDetails option={option} canEdit={canEdit} busy={mandate.busy}
-                  onSaveParams={(params) => changed(() => mandate.saveParams(option.key, params))} />
-              ) : null}
-            </MandateOptionCard>
-          ))}
-        </div>
-      )}
-      {mandate.error ? <p className="form-message error">{mandate.error}</p> : null}
-      <details className="mandate-history-wrap">
-        <summary>Istorija izmjena ({record.changes.length})</summary>
-        <MandateHistory changes={record.changes} />
-      </details>
-    </section>
+    <>
+      <GamePanel className="gov-directives" eyebrow="Smjernice → stanje → izmijeni" title="Kako resor radi sam" chamfered={false}>
+        {record.acting ? <p className="gov-note">Funkcija je prazna: ukljucene smjernice vodi vrsilac duznosti, bez perka.</p> : null}
+        {record.isMinisterPost ? (
+          <DirectiveSwitch checked={record.premierMayTune} disabled={!canEdit || mandate.busy}
+            onChange={(value) => changed(() => mandate.setPremierMayTune(value))}
+            title="Premijer smije mijenjati" description={premierHint(record)} />
+        ) : null}
+        {record.options.length === 0 ? <p className="so-note">Ova funkcija jos nema smjernica.</p> : (
+          <ul className="gov-directive-list">
+            {record.options.map((option) => (
+              <MandateOptionCard key={option.key} option={option} canEdit={canEdit} busy={mandate.busy} expanded={expanded === option.key}
+                onExpand={() => setExpanded((current) => (current === option.key ? null : option.key))}
+                onToggle={(enabled) => changed(() => mandate.toggleOption(option.key, enabled))}>
+                {option.directiveMinistry ? (
+                  <MinistryManagementSection simulationId={simulationId} stateId={stateId} ministry={option.directiveMinistry}
+                    canEdit={canEdit} refreshKey={refreshKey} onSaved={directiveSaved} />
+                ) : null}
+                {!option.directiveMinistry && option.paramSpecs?.length ? (
+                  <MandateOptionDetails option={option} canEdit={canEdit} busy={mandate.busy}
+                    onSaveParams={(params) => changed(() => mandate.saveParams(option.key, params))} />
+                ) : null}
+              </MandateOptionCard>
+            ))}
+          </ul>
+        )}
+        {mandate.error ? <p className="so-note is-error" role="alert">{mandate.error}</p> : null}
+      </GamePanel>
+      <GamePanel className="gov-history" eyebrow="Istorija resora" title="Vremenska linija" chamfered={false}>
+        <MinistryTimeline changes={record.changes} decisions={decisions} post={post} />
+      </GamePanel>
+    </>
   );
 }
 

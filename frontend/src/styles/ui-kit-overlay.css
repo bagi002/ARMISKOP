@@ -1,0 +1,183 @@
+/* Dizajn sistem igre: modal (dosije), potvrda, tooltip i obavjestenja (REQ-SW-571). */
+.ui-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  padding: var(--ui-space-3);
+  background: var(--ui-overlay);
+  backdrop-filter: blur(3px);
+  animation: ui-fade var(--ui-dur-fast) ease-out backwards;
+}
+
+.ui-modal {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  width: min(640px, 100%);
+  max-height: calc(100dvh - 2rem);
+  border: 1px solid var(--ui-line);
+  border-top: 3px solid var(--ui-gold);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--ui-bg-raised) 97%, transparent), color-mix(in srgb, var(--ui-bg) 98%, transparent));
+  color: var(--ui-ink);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--ui-chamfer)), calc(100% - var(--ui-chamfer)) 100%, 0 100%);
+  animation: ui-enter var(--ui-dur) var(--ui-ease) backwards;
+}
+
+.ui-modal.size-wide { width: min(980px, 100%); }
+.ui-modal.tone-red { border-top-color: var(--ui-red); }
+
+/* Bocni panel (REQ-SW-624, REQ-SW-502): uz desnu ivicu, pune visine. Backdrop je samo
+   vizuelni sloj (pointer-events: none) da HUD, traka i pod-kartice ostanu klikabilni;
+   sam panel prima dogadjaje, a zatvara se Esc / ESC dugmetom. */
+.ui-modal-backdrop.is-side {
+  place-items: stretch end;
+  padding: 0;
+  pointer-events: none;
+  background: color-mix(in srgb, var(--ui-overlay) 55%, transparent);
+}
+.ui-modal.size-side {
+  width: min(560px, 100%); height: 100dvh; max-height: none; border-top: 0; border-left: 3px solid var(--ui-gold);
+  clip-path: none; animation: ui-slide var(--ui-dur) var(--ui-ease) backwards;
+  pointer-events: auto;
+}
+
+.ui-modal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--ui-space-3);
+  padding: var(--ui-space-4) var(--ui-space-4) var(--ui-space-3);
+  border-bottom: 1px solid var(--ui-line);
+}
+
+.ui-modal-close {
+  padding: 0.2rem 0.5rem;
+  border: 1px solid var(--ui-line);
+  background: none;
+  color: var(--ui-dim);
+  font-family: var(--ui-font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+}
+
+.ui-modal-close:hover,
+.ui-modal-close:focus-visible { border-color: var(--ui-line-strong); color: var(--ui-ink); outline: none; }
+
+.ui-modal-body { overflow: auto; padding: var(--ui-space-4); line-height: 1.55; }
+
+.ui-modal-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--ui-space-2);
+  flex-wrap: wrap;
+  padding: var(--ui-space-3) var(--ui-space-4);
+  border-top: 1px solid var(--ui-line);
+}
+
+/* Akcije unutar tijela ratnog/mirovnog GameModal-a (REQ-SW-629). */
+.ui-modal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--ui-space-2);
+  margin-top: var(--ui-space-3);
+}
+
+.war-kit-form { display: grid; gap: var(--ui-space-3); }
+.war-kit-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+  gap: var(--ui-space-2) var(--ui-space-3);
+}
+.war-kit-inline { display: flex; flex-wrap: wrap; gap: var(--ui-space-2); align-items: center; }
+
+.ui-tooltip { position: relative; display: inline-flex; }
+
+.ui-tooltip-bubble {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  z-index: 30;
+  width: max-content;
+  max-width: 260px;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--ui-line-strong);
+  background: var(--ui-bg);
+  color: var(--ui-ink);
+  font-size: 0.8rem;
+  line-height: 1.4;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, 4px);
+  transition: opacity var(--ui-dur-fast), transform var(--ui-dur-fast);
+}
+
+.ui-tooltip:hover .ui-tooltip-bubble,
+.ui-tooltip:focus-within .ui-tooltip-bubble { opacity: 1; transform: translate(-50%, 0); }
+
+.ui-toasts {
+  position: fixed;
+  right: var(--ui-space-4);
+  top: calc(var(--ui-space-4) + 3.5rem);
+  bottom: auto;
+  z-index: 50;
+  display: grid;
+  gap: var(--ui-space-2);
+  width: min(300px, calc(100vw - 2rem));
+  pointer-events: none;
+}
+
+.ui-toast {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--ui-space-3);
+  padding: var(--ui-space-2) var(--ui-space-3);
+  border: 1px solid var(--ui-line);
+  border-left: 3px solid var(--ui-dim);
+  background: color-mix(in srgb, var(--ui-bg) 92%, transparent);
+  color: var(--ui-ink);
+  font-size: 0.82rem;
+  pointer-events: auto;
+  animation: ui-slide var(--ui-dur) var(--ui-ease) backwards;
+}
+
+.ui-toast.tone-gold { border-left-color: var(--ui-gold); }
+.ui-toast.tone-green { border-left-color: var(--ui-green); }
+.ui-toast.tone-red { border-left-color: var(--ui-red); }
+.ui-toast.tone-blue { border-left-color: var(--ui-blue); }
+.ui-toast strong { display: block; font-family: var(--ui-font-display); letter-spacing: 0.08em; text-transform: uppercase; }
+
+@keyframes ui-fade { from { opacity: 0; } to { opacity: 1; } }
+
+@keyframes ui-slide {
+  from { opacity: 0; transform: translateX(16px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@media (max-width: 640px) {
+  .ui-modal-foot .ui-button { flex: 1; }
+  .ui-toasts { right: var(--ui-space-3); left: var(--ui-space-3); width: auto; }
+}
+
+/* Stranica "Pregled komponenti" (samo dev). */
+.ui-showcase {
+  min-height: 100vh;
+  padding: clamp(1rem, 4vw, 3rem);
+  background: var(--ui-bg);
+  color: var(--ui-ink);
+}
+
+.ui-showcase-stack { display: grid; gap: var(--ui-space-4); max-width: 1200px; }
+.ui-showcase-row { display: flex; flex-wrap: wrap; gap: var(--ui-space-2); align-items: center; }
+.ui-showcase-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--ui-space-3); }
+.ui-showcase p { margin: 0; color: var(--ui-dim); }
+
+/* Zakljucana radnja (REQ-SW-573): vidljiva, ali jasno nedostupna. */
+.ui-locked-action { gap: 6px; border-style: dashed; }
+.ui-locked-action .ui-lock-icon { display: inline-flex; color: var(--ui-gold); }
+.ui-locked-action[aria-disabled='true'] { opacity: 0.7; }
+.ui-modal-subtitle { margin: 4px 0 0; color: var(--ui-dim); font: 12px var(--ui-font-mono); }

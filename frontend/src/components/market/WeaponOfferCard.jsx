@@ -1,17 +1,17 @@
 import { PHASE_LABELS, POSITION_LABELS, categoryLabel, formatInteger, formatMoney, formatSignedPercent } from '../../utils/procurementUi';
+import { barPercent } from '../../utils/procurementTone';
 import { buildStatBars, categoryTone, isNewListing } from '../../utils/weaponCategoryUi';
+import { Chip, GameButton, GamePanel } from '../ui';
 import WeaponCategoryArt from './WeaponCategoryArt';
 
-// Kartica ponude: slika kategorije, statistike, uslovi isporuke i dugme „Naruci“ (REQ-SW-256).
+// Kartica ponude kita: slika kategorije, statistike, cijena i rok isporuke i dugme „Naruci“ (REQ-SW-256).
 function OfferBadges({ offer, timeline }) {
   const adjustment = Number(offer.marketAdjustment ?? 0);
   return (
     <div className="weapon-card-badges">
-      {isNewListing(offer, timeline) ? <span className="weapon-badge new">Novo</span> : null}
+      {isNewListing(offer, timeline) ? <Chip tone="gold">Novo</Chip> : null}
       {Math.abs(adjustment) >= 0.005 ? (
-        <span className={`weapon-badge ${adjustment < 0 ? 'discount' : 'surcharge'}`} title={offer.adjustmentReason ?? ''}>
-          {formatSignedPercent(adjustment)}
-        </span>
+        <Chip tone={adjustment < 0 ? 'green' : 'red'} title={offer.adjustmentReason ?? ''}>{formatSignedPercent(adjustment)}</Chip>
       ) : null}
     </div>
   );
@@ -23,7 +23,10 @@ function StatBars({ offer }) {
       {buildStatBars(offer).map((stat) => (
         <li key={stat.key} className={`stat-${stat.key}`}>
           <span className="weapon-stat-label">{stat.label}</span>
-          <span className="weapon-stat-track"><span style={{ width: `${Math.round(stat.share * 100)}%` }} /></span>
+          <svg className="weapon-stat-track" viewBox="0 0 100 6" preserveAspectRatio="none" role="img" aria-label={`${stat.label} ${formatInteger(stat.value)}`}>
+            <rect className="bar-track" x="0" y="0" width="100" height="6" />
+            <rect className="bar-fill" x="0" y="0" width={barPercent(stat.share, 1)} height="6" />
+          </svg>
           <strong>{formatInteger(stat.value)}</strong>
         </li>
       ))}
@@ -52,16 +55,16 @@ function SupplyOptions({ offer }) {
 function OrderButton({ offer, canRequest, onRequest }) {
   if (offer.unavailableReason) return <p className="weapon-card-blocked">{offer.unavailableReason}</p>;
   return (
-    <button type="button" className="button primary weapon-order-button" disabled={!canRequest} title={canRequest ? '' : 'Izaberi drzavu kupca'} onClick={() => onRequest(offer)}>
+    <GameButton variant="primary" className="weapon-order-button" disabled={!canRequest} title={canRequest ? '' : 'Izaberi drzavu kupca'} onClick={() => onRequest(offer)}>
       Naruci
-    </button>
+    </GameButton>
   );
 }
 
 function WeaponOfferCard({ offer, timeline, canRequest, onRequest }) {
   const held = Number(offer.negotiationHeldUnits ?? 0);
   return (
-    <article className={`weapon-card tone-${categoryTone(offer.category)} ${offer.unavailableReason ? 'is-blocked' : ''}`}>
+    <GamePanel as="article" className={`weapon-card tone-${categoryTone(offer.category)} ${offer.unavailableReason ? 'is-blocked' : ''}`.trim()}>
       <div className="weapon-card-art">
         <span className="weapon-card-category">{categoryLabel(offer.category)}</span>
         <OfferBadges offer={offer} timeline={timeline} />
@@ -73,16 +76,16 @@ function WeaponOfferCard({ offer, timeline, canRequest, onRequest }) {
           <p>{offer.companyName} · {offer.family}</p>
         </header>
         <div className="weapon-card-tags">
-          <span>{POSITION_LABELS[offer.position] ?? offer.position}</span>
-          <span>{PHASE_LABELS[offer.phase] ?? offer.phase}</span>
-          <span title="Borbeni poeni po jedinici">BP {formatInteger(offer.combatPoints)}</span>
-          {held > 0 ? <span className="held" title="Jedinice zadrzane u otvorenim pregovorima">{formatInteger(held)} u pregovoru</span> : null}
+          <Chip>{POSITION_LABELS[offer.position] ?? offer.position}</Chip>
+          <Chip>{PHASE_LABELS[offer.phase] ?? offer.phase}</Chip>
+          <Chip title="Borbeni poeni po jedinici">BP {formatInteger(offer.combatPoints)}</Chip>
+          {held > 0 ? <Chip tone="red" title="Jedinice zadrzane u otvorenim pregovorima">{formatInteger(held)} u pregovoru</Chip> : null}
         </div>
         <StatBars offer={offer} />
         <SupplyOptions offer={offer} />
         <OrderButton offer={offer} canRequest={canRequest} onRequest={onRequest} />
       </div>
-    </article>
+    </GamePanel>
   );
 }
 

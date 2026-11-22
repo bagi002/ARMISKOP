@@ -8,6 +8,7 @@ import {
 } from '../../../../shared/education/index.js';
 import { formatRoundedNumber } from '../../utils/displayNumber';
 import SidebarIcon from '../SidebarIcon';
+import { SegmentFillBar, StatTile } from '../ui';
 
 const SCALE_MAX = KNOWLEDGE_PULL_MAX_RATIO * 100;
 const SCALE_TICKS = [
@@ -17,8 +18,8 @@ const SCALE_TICKS = [
   { percent: SCALE_MAX, label: `${SCALE_MAX}%+` }
 ];
 
-function position(percent) {
-  return `${(Math.min(SCALE_MAX, Math.max(0, percent)) / SCALE_MAX) * 100}%`;
+function scaleX(percent) {
+  return (Math.min(SCALE_MAX, Math.max(0, percent)) / SCALE_MAX) * 100;
 }
 
 function average(total, count) {
@@ -33,14 +34,18 @@ function resolveTone(percent) {
 
 // Skala prema svetskom proseku: zona odliva (< 50%), oko proseka i zona najvece privlacnosti (do 300%).
 function KnowledgeScale({ percent }) {
+  const pinX = percent === null ? null : scaleX(percent);
   return (
     <div className="knowledge-scale" aria-hidden="true">
-      <div className="knowledge-scale-track">
-        <span className="knowledge-zone drain" style={{ width: position(50) }} />
-        {percent === null ? null : <span className="knowledge-pin" style={{ left: position(percent) }} />}
-      </div>
+      <svg className="knowledge-scale-svg" viewBox="0 0 100 10" preserveAspectRatio="none">
+        <rect className="knowledge-scale-track" width="100" height="8" y="1" />
+        <rect className="knowledge-zone drain" width={scaleX(50)} height="8" y="1" />
+        {pinX === null ? null : <circle className="knowledge-pin" cx={pinX} cy="5" r="4" />}
+      </svg>
       <div className="knowledge-scale-ticks">
-        {SCALE_TICKS.map((tick) => <span key={tick.percent} style={{ left: position(tick.percent) }}>{tick.label}</span>)}
+        {SCALE_TICKS.map((tick) => (
+          <span key={tick.percent} className={`tick-${tick.percent}`}>{tick.label}</span>
+        ))}
       </div>
     </div>
   );
@@ -57,7 +62,7 @@ function KnowledgeSource({ kind, label, count, levels, points, share }) {
   );
 }
 
-// Indeks znanja (REQ-SW-261): vrednost, rang, polozaj prema svetskom proseku, izvori i efekat na seljenje inzenjera.
+// Indeks znanja (REQ-SW-261, REQ-SW-630): StatTile + SVG skala, izvori i efekat na seljenje.
 function StateKnowledgeIndex({ knowledge }) {
   if (!knowledge) return null;
   const percent = knowledge.ratio === null ? null : knowledge.ratio * 100;
@@ -69,30 +74,41 @@ function StateKnowledgeIndex({ knowledge }) {
 
   return (
     <section id="state-knowledge" className={`state-knowledge ${tone}`} aria-label="Indeks znanja">
+      <div className="state-knowledge-tiles">
+        <StatTile
+          label="Indeks znanja"
+          value={formatRoundedNumber(knowledge.index)}
+          hint={knowledge.rank ? `#${knowledge.rank} od ${knowledge.rankedCount}` : 'bez ranga'}
+          tone={tone === 'bad' ? 'red' : tone === 'good' ? 'green' : 'neutral'}
+        />
+        <StatTile
+          label="% svetskog proseka"
+          value={percent === null ? '—' : `${Math.round(percent)}%`}
+          hint={percent === null ? 'svetski prosek jos ne postoji' : `prosek ${formatRoundedNumber(knowledge.worldAverage)}`}
+          tone={tone === 'bad' ? 'red' : tone === 'good' ? 'green' : 'neutral'}
+        />
+      </div>
       <header className="state-knowledge-head">
         <span className="state-knowledge-icon"><SidebarIcon name="knowledge" /></span>
-        <span className="state-knowledge-label">Indeks znanja</span>
-        {knowledge.rank ? <span className="state-knowledge-rank">#{knowledge.rank} od {knowledge.rankedCount}</span> : null}
+        <span className="state-knowledge-label">Polozaj prema svetskom proseku</span>
       </header>
-      <div className="state-knowledge-main">
-        <strong className="state-knowledge-value">{formatRoundedNumber(knowledge.index)}</strong>
-        <span className={`state-knowledge-ratio ${tone}`}>
-          {percent === null ? 'svetski prosek jos ne postoji' : `${Math.round(percent)}% svetskog proseka (${formatRoundedNumber(knowledge.worldAverage)})`}
-        </span>
-      </div>
       <KnowledgeScale percent={percent} />
       {knowledge.index > 0 ? (
         <>
-          <div className="knowledge-split" aria-hidden="true">
-            <span className="university" style={{ width: `${universityShare}%` }} />
-            <span className="engineer" style={{ width: `${100 - universityShare}%` }} />
-          </div>
+          <SegmentFillBar
+            className="knowledge-split"
+            label="Izvori indeksa znanja"
+            segments={[
+              { key: 'university', className: 'university', width: universityShare },
+              { key: 'engineer', className: 'engineer', width: 100 - universityShare }
+            ]}
+          />
           <ul className="knowledge-sources">
             <KnowledgeSource kind="university" label="Univerziteti" count={knowledge.universityCount} levels={knowledge.universityLevels} points={universityPoints} share={universityShare} />
             <KnowledgeSource kind="engineer" label="Inzenjeri" count={knowledge.engineerCount} levels={knowledge.engineerLevels} points={engineerPoints} share={100 - universityShare} />
           </ul>
         </>
-      ) : <p className="muted-text state-knowledge-empty">Drzava nema univerzitete koji rade ni inzenjere.</p>}
+      ) : <p className="ui-muted state-knowledge-empty">Drzava nema univerzitete koji rade ni inzenjere.</p>}
       <p className={`state-knowledge-effect ${tone}`}>
         {tone === 'bad'
           ? 'Ispod praga od 50% proseka: inzenjeri traze obrazovanije drzave.'

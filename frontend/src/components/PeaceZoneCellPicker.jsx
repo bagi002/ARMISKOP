@@ -6,6 +6,8 @@ import { applyBrushSelection, buildPeaceOverlayPaths } from '../utils/peaceTerri
 import { PEACE_CLAUSE_LIMITS } from '../../../shared/peace/peaceClauseCatalog.js';
 import PeaceMapToolbar from './PeaceMapToolbar';
 import PeaceTerritoryMap from './map/PeaceTerritoryMap';
+import { GameButton } from './ui';
+
 
 const BRUSH_MODES = [['add', 'Dodaj'], ['remove', 'Ukloni'], ['pan', 'Pomeri mapu']];
 
@@ -38,9 +40,9 @@ function PeaceZoneCellPicker({ draft, update, territoryMap, isBusy }) {
         canUndo={stroke.canUndo && !isBusy}
         onUndo={stroke.undo}
       >
-        <button type="button" className="button ghost" onClick={() => stroke.recordChange([])} disabled={isBusy || selection.length === 0}>
+        <GameButton variant="ghost" onClick={() => stroke.recordChange([])} disabled={isBusy || selection.length === 0}>
           Ocisti zonu
-        </button>
+        </GameButton>
       </PeaceMapToolbar>
       <PeaceTerritoryMap
         record={record}

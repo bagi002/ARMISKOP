@@ -1,9 +1,12 @@
-import { useEffect, useMemo, useState } from 'react';
+import ArmyModalFooter from './army/ArmyModalFooter';
+import { useId, useEffect, useMemo, useState } from 'react';
 import ArmyWeaponModernizeNameField from './ArmyWeaponModernizeNameField';
 import { resolveModernizationCost } from '../utils/weaponModernizationCostUi';
 import { formatRoundedNumber } from '../utils/displayNumber';
 import { resolveDefaultModernizedName, resolveModernizationSuggestions } from '../utils/weaponModernizationPresetUi';
 import { resolveArmyBudgetOwner } from '../utils/armyBudgetOwnerUi';
+import GameModal from './ui/GameModal';
+
 
 const MAX_MODERNIZATION_LEVEL = 3;
 
@@ -18,6 +21,7 @@ function ArmyWeaponModernizeModal({
   onClose,
   onSubmit
 }) {
+  const formId = useId();
   const [quantity, setQuantity] = useState(1);
   const [name, setName] = useState('');
 
@@ -69,34 +73,24 @@ function ArmyWeaponModernizeModal({
 
   const handleSubmit = (event) => {
     event.preventDefault();
+    if (isSaving || !canSubmit) return;
     onSubmit({ quantity: normalizedQuantity, name: normalizedName });
   };
 
   return (
-    <div className="modal-overlay" role="presentation" onClick={onClose}>
-      <section
-        className="panel-card modal-card army-modal-card"
-        role="dialog"
-        aria-modal="true"
-        aria-label="Modernizacija naoruzanja"
-        onClick={(event) => event.stopPropagation()}
-      >
-        <div className="modal-header">
-          <h2>Modernizuj naoruzanje</h2>
-          <button type="button" className="button ghost" onClick={onClose} disabled={isSaving}>
-            Zatvori
-          </button>
-        </div>
+    <GameModal isOpen eyebrow="Vojska" title="Modernizuj naoruzanje" onClose={onClose} className="army-modal-card"
+      footer={<ArmyModalFooter formId={formId} isSaving={isSaving} disabled={!canSubmit}
+        label={'Potvrdi modernizaciju'} summary={`${normalizedQuantity} kom. · MOD ${modernizationLevel}/3 → ${Math.min(3, modernizationLevel + 1)}/3 · cijena ${formatRoundedNumber(modernizationCost)} EUR`} onClose={onClose} />}>
 
-        <form className="simulation-form" onSubmit={handleSubmit}>
-          <p className="muted-text">
+        <form id={formId} className="simulation-form" onSubmit={handleSubmit}>
+          <p className="ui-muted">
             {stack.name} ({stack.categoryLabel}) - dostupno: <strong>{(stack.quantity ?? 0).toLocaleString('sr-RS')}</strong>
           </p>
-          <p className="muted-text">
+          <p className="ui-muted">
             Nivo modernizacije: <strong>{modernizationLevel}/3</strong>
             {isMaxModernized ? ' (maksimum dostignut)' : ` -> nakon akcije: ${modernizationLevel + 1}/3`}
           </p>
-          <p className="muted-text">
+          <p className="ui-muted">
             Modernizacija podize bazne performanse za 20% i podmladjuje naoruzanje do 4 godine istrosenosti.
           </p>
 
@@ -122,7 +116,7 @@ function ArmyWeaponModernizeModal({
             </label>
           </div>
 
-          <div className="army-weapon-preview muted-text">
+          <div className="army-weapon-preview ui-muted">
             {!stack.isHoldingAggregated ? (
               <p>
                 Cena modernizacije po jedinici:{' '}
@@ -148,17 +142,12 @@ function ArmyWeaponModernizeModal({
             ) : null}
           </div>
 
-          {priceError ? <p className="form-message error">{priceError}</p> : null}
-          {errorMessage ? <p className="form-message error">{errorMessage}</p> : null}
+          {priceError ? <p className="so-note is-error">{priceError}</p> : null}
+          {errorMessage ? <p className="so-note is-error">{errorMessage}</p> : null}
 
-          <div className="form-actions">
-            <button type="submit" className="button primary" disabled={isSaving || !canSubmit}>
-              {isSaving ? 'Cuvanje...' : 'Potvrdi modernizaciju'}
-            </button>
-          </div>
+
         </form>
-      </section>
-    </div>
+    </GameModal>
   );
 }
 

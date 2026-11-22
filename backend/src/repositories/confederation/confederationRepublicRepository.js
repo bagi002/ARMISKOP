@@ -2,6 +2,7 @@ import { all, run } from '../../config/database.js';
 import { applyHolderTransferKeepingOccupation } from '../../../../shared/confederation/index.js';
 import { pickPaletteColor, shadeColor } from '../../../../shared/map/index.js';
 import { insertConfederationMember } from '../cabinet/cabinetLookupRepository.js';
+import { requireNationalityId, setTitularNationality } from '../nationality/nationalityCatalogRepository.js';
 import { findSimulationMap, saveMapOwnership } from '../simulationMapRepository.js';
 import { syncSimulationCities } from '../simulationCitySeedRepository.js';
 import { moveTerritoryKm2 } from '../simulationAlliedTerritoryRepository.js';
@@ -30,7 +31,7 @@ async function listConfederationHeldLocals(map, confederationStateId) {
 }
 
 async function createConfederationRepublic(simulationId, confederationStateId, {
-  name, contributionPercent = 10, cellIds = [], recognize = true, color = null
+  name, contributionPercent = 10, cellIds = [], recognize = true, color = null, nationalityId: nationalityValue
 }) {
   const [confederation] = await all(
     'SELECT id, name, color, is_confederation FROM simulation_states WHERE simulation_id = ? AND id = ?;',
@@ -42,6 +43,7 @@ async function createConfederationRepublic(simulationId, confederationStateId, {
   const trimmed = String(name ?? '').trim();
   if (!trimmed) throw new Error('Naziv nove republike je obavezan.');
 
+  const nationalityId = await requireNationalityId(simulationId, nationalityValue, 'Nova republika');
   const wantedCells = [...new Set((cellIds ?? []).map(Number).filter((cell) => Number.isFinite(cell)))];
   if (!wantedCells.length) {
     throw new Error('Obavezan je izbor bar jedne celije na mapi za novu republiku.');
@@ -85,6 +87,7 @@ async function createConfederationRepublic(simulationId, confederationStateId, {
     [simulationId, trimmed, republicColor]
   );
   const republicId = Number(insert.lastID);
+  await setTitularNationality(republicId, nationalityId);
   await insertConfederationMember(simulationId, confederationStateId, republicId, Number(contributionPercent));
 
   // Administrativno formiranje: zvanicna granica prati samo tamo gdje je izvor bio

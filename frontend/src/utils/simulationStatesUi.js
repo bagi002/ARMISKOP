@@ -17,6 +17,7 @@ function resolveStatesSortableValue(state, key) {
 function createEmptyStateDraft() {
   return {
     name: '',
+    nationalityId: '',
     type: 'standard',
     memberBudgets: [],
     conversionMembers: [createEmptyGeneratedMemberDraft()]
@@ -28,6 +29,7 @@ function createEditStateDraft(state) {
     id: state.id,
     color: state.color ?? '',
     name: state.name,
+    nationalityId: state.nationalityId ?? '',
     territoryKm2: state.territoryKm2,
     type: state.isConfederation ? 'confederation' : 'standard',
     memberBudgets: state.isConfederation
@@ -68,7 +70,8 @@ function resolveInitialConversionMembers(initialDraft) {
     name: member.name ?? '',
     startingBudgetEur: String(member.startingBudgetEur ?? ''),
     territoryKm2: String(member.territoryKm2 ?? ''),
-    contributionPercent: String(member.contributionPercent ?? '')
+    contributionPercent: String(member.contributionPercent ?? ''),
+    nationalityId: member.nationalityId ?? ''
   }));
 }
 
@@ -116,6 +119,10 @@ function validateStateConversionDraft(draft, editedState) {
     return membersError;
   }
 
+  if (filterGeneratedMemberDrafts(draft.conversionMembers).some((member) => !member.nationalityId)) {
+    return 'Svaka nova clanica mora imati izabranu postojecu nacionalnost.';
+  }
+
   const territoryTotal = calculateGeneratedMemberTerritoryTotal(draft.conversionMembers ?? []);
   const expectedTerritory = Number(editedState?.territoryKm2 ?? 0);
 
@@ -131,6 +138,10 @@ function validateStateDraft(draft, options = {}) {
 
   if (!draft.name) {
     return 'Naziv drzave je obavezan.';
+  }
+
+  if (mode === 'create' && !draft.nationalityId) {
+    return 'Izaberi postojecu nacionalnost nove drzave.';
   }
 
   const isExistingConfederation = mode === 'edit' && Boolean(editedState?.isConfederation);

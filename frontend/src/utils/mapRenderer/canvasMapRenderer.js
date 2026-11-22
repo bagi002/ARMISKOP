@@ -2,13 +2,13 @@ import { fitCamera, visibleWorldBox } from './mapCamera.js';
 import { paintDecorLayers } from './mapDecorPainter.js';
 import { paintCityLabels, paintRiverLabels, paintStateLabels } from './mapLabelPainter.js';
 import { paintAirBases, paintAirRanges } from './mapAirBasePainter.js';
-import { paintBattles, paintCities, paintHighlight, paintRadii, paintUnits } from './mapMarkerPainter.js';
+import { paintBattles, paintCities, paintFog, paintHighlight, paintRadii, paintUnits } from './mapMarkerPainter.js';
 import { pickMapTarget } from './mapPick.js';
 import { createStaticLayerCache, paintStaticLayers } from './mapStaticLayer.js';
 import { resolveMinUnitLevel, resolveZoomLevel } from './mapZoomLevels.js';
 
 // MapRenderer (REQ-SW-335): setScene, setCamera, setOptions, resize, render, pick, getView, destroy.
-// Opcije: highlightKey, hover, showCities, minLayerRatio i overlay(ctx, view) za alate editora.
+// Scena moze nositi fogPath (magla rata, REQ-SW-616). Opcije: highlightKey, hover, showCities, minLayerRatio i overlay(ctx, view) za alate editora.
 // Ostatak aplikacije zna samo za ovaj interfejs, pa se Canvas 2D moze zamijeniti (npr. WebGL)
 // bez promjene drugih paketa. Crta se samo kada se nesto promijeni (requestAnimationFrame).
 function createCanvasMapRenderer(canvas) {
@@ -52,6 +52,7 @@ function createCanvasMapRenderer(canvas) {
       paintStaticLayers(ctx, scene, camera.scale);
     }
     if (view.showDecor !== false) paintDecorLayers(ctx, scene, view);
+    paintFog(ctx, scene, camera.scale);
     paintHighlight(ctx, scene, view.highlightKey, camera.scale);
     paintRadii(ctx, scene, view);
     paintAirRanges(ctx, scene, view);

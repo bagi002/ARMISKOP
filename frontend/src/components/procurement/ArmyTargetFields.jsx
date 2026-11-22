@@ -9,7 +9,7 @@ function ArmyTargetFields({ armies, stateId, value, onChange }) {
   }, [stateId, stateArmies.length]);
 
   return (
-    <div className="form-grid">
+    <div className="co-fields procurement-army-target">
       <label>
         Vojska kupca
         <select value={value.armyId} onChange={(event) => onChange({ armyId: event.target.value })}>
@@ -17,7 +17,7 @@ function ArmyTargetFields({ armies, stateId, value, onChange }) {
           {stateArmies.map((army) => <option key={army.id} value={army.id}>{army.name}</option>)}
         </select>
       </label>
-      <p className="muted-text">Jedinice koje primaju naoruzanje biras posle potpisa ugovora.</p>
+      <p className="ui-muted">Jedinice koje primaju naoruzanje biras posle potpisa ugovora.</p>
     </div>
   );
 }

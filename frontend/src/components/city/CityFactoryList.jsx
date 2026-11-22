@@ -1,12 +1,12 @@
 import { formatEur, formatPopulation } from '../../utils/cityEconomyUi';
 import { resolveFactoryOutput, resolveFactoryStatus } from '../../utils/cityFactoryPanelUi';
 import { EngineerAvatar } from '../education/EducationBadges';
-import SelectableTable from './SelectableTable';
+import { DataTable, FillBar } from '../ui';
 
 const VISIBLE_AVATARS = 4;
 
 function EngineerStack({ engineers }) {
-  if (engineers.length === 0) return <span className="muted-text">-</span>;
+  if (engineers.length === 0) return <span className="ui-muted">-</span>;
   return (
     <span className="factory-engineers-avatars">
       {engineers.slice(0, VISIBLE_AVATARS).map((engineer) => <EngineerAvatar key={engineer.id} engineer={engineer} size="sm" />)}
@@ -35,20 +35,20 @@ const COLUMNS = [
     render: (factory) => (
       <span className="asset-level-cell">
         <span>Nv. {factory.level}</span>
-        <span className="mini-track"><span style={{ width: `${Math.max(0, Math.min(100, factory.progressPercent))}%` }} /></span>
+        <FillBar className="mini-track" ratio={factory.progressPercent / 100} label={`Napredak nivoa ${factory.name}`} />
       </span>
     )
   },
   {
     key: 'workers',
     label: 'Radnici',
-    className: 'numeric',
-    render: (factory) => <>{formatPopulation(factory.workers)} <span className="muted-text">/ {formatPopulation(factory.capacity)}</span></>
+    align: 'right',
+    render: (factory) => <>{formatPopulation(factory.workers)} <span className="ui-muted">/ {formatPopulation(factory.capacity)}</span></>
   },
   {
     key: 'profit',
     label: 'Profit / potez',
-    className: 'numeric',
+    align: 'right',
     render: (factory) => {
       const output = resolveFactoryOutput(factory);
       return (
@@ -64,13 +64,16 @@ const COLUMNS = [
 
 function CityFactoryList({ factories, selectedId, onSelect }) {
   return (
-    <SelectableTable
-      ariaLabel="Fabrike grada"
+    <DataTable
+      label="Fabrike grada"
       columns={COLUMNS}
       rows={factories}
-      selectedId={selectedId}
-      onSelect={onSelect}
+      rowKey={(factory) => String(factory.id)}
+      selectedKey={String(selectedId)}
+      onSelect={(factory) => onSelect(String(factory.id))}
       rowClassName={(factory) => resolveFactoryStatus(factory).tone}
+      emptyTitle="Nema fabrika"
+      emptyMessage="U gradu jos nema fabrika, pa su svi stanovnici nezaposleni."
     />
   );
 }

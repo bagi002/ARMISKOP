@@ -1,18 +1,16 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useMultiplayer } from '../context/MultiplayerContext';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
+import { EmptyState, LoadingState, GameButton } from '../components/ui';
 import { createSimulationArmy, fetchSimulationById } from '../api/simulationsApi';
 import SimulationArmiesView from '../components/SimulationArmiesView';
-import { initialArmiesSortConfig, resolveArmiesSortableValue, validateArmyDraft } from '../utils/simulationArmiesUi';
+import { validateArmyDraft } from '../utils/simulationArmiesUi';
 
 function SimulationArmiesPage() {
   const navigate = useNavigate();
-  const multiplayer = useMultiplayer();
   const { simulationId } = useParams();
   const [simulation, setSimulation] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
-  const [sortConfig, setSortConfig] = useState(initialArmiesSortConfig);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [modalError, setModalError] = useState('');
@@ -45,38 +43,11 @@ function SimulationArmiesPage() {
     };
   }, [simulationId]);
 
-  const sortedArmies = useMemo(() => {
-    const armies = simulation?.armies ?? [];
-
-    return [...armies].sort((left, right) => {
-      const leftValue = resolveArmiesSortableValue(left, sortConfig.key);
-      const rightValue = resolveArmiesSortableValue(right, sortConfig.key);
-
-      if (typeof leftValue === 'string' || typeof rightValue === 'string') {
-        const comparison = String(leftValue ?? '').localeCompare(String(rightValue ?? ''), 'sr', { sensitivity: 'base' });
-        return sortConfig.direction === 'asc' ? comparison : -comparison;
-      }
-
-      const comparison = Number(leftValue ?? 0) - Number(rightValue ?? 0);
-      return sortConfig.direction === 'asc' ? comparison : -comparison;
-    });
-  }, [simulation, sortConfig]);
-
-  const handleSortChange = (columnKey) => {
-    setSortConfig((previous) => {
-      if (previous.key === columnKey) {
-        return {
-          key: columnKey,
-          direction: previous.direction === 'asc' ? 'desc' : 'asc'
-        };
-      }
-
-      return {
-        key: columnKey,
-        direction: 'asc'
-      };
-    });
-  };
+  // Boja drzave za kolonu "Drzava"; sortiranje radi DataTable (REQ-SW-588).
+  const armies = useMemo(() => {
+    const colors = new Map((simulation?.states ?? []).map((state) => [Number(state.id), state.color]));
+    return (simulation?.armies ?? []).map((army) => ({ ...army, stateColor: colors.get(Number(army.stateId)) ?? null }));
+  }, [simulation]);
 
   const closeCreateModal = () => {
     setIsCreateModalOpen(false);
@@ -103,37 +74,23 @@ function SimulationArmiesPage() {
     }
   };
 
-  if (isLoading) {
-    return (
-      <section className="panel-card">
-        <p className="muted-text">Ucitavanje vojski u simulaciji...</p>
-      </section>
-    );
-  }
+  if (isLoading) return <LoadingState message="Ucitavanje vojski..." />;
 
   if (error || !simulation) {
     return (
-      <section className="panel-card">
-        <h1>Vojske nisu dostupne</h1>
-        <p className="form-message error">{error || 'Doslo je do greske prilikom ucitavanja podataka.'}</p>
-        <Link to={`/simulations/${simulationId}`} className="button secondary">
-          Nazad na pocetnu simulacije
-        </Link>
-      </section>
+      <EmptyState title="Vojske nisu dostupne" message={error || 'Doslo je do greske prilikom ucitavanja podataka.'}
+        action={<GameButton to={`/simulations/${simulationId}`}>Nazad na srediste</GameButton>} />
     );
   }
 
   return (
     <SimulationArmiesView
       simulation={simulation}
-      simulationId={simulationId}
-      armies={sortedArmies}
-      sortConfig={sortConfig}
+      armies={armies}
       isCreateModalOpen={isCreateModalOpen}
       isSaving={isSaving}
       modalError={modalError}
-      onSortChange={handleSortChange}
-      onArmySelect={(army) => (multiplayer.ownsState(army.stateId) ? navigate(`/simulations/${simulationId}/armies/${army.id}`) : null)}
+      onArmyOpen={(army) => navigate(`/simulations/${simulationId}/armies/${army.id}`)}
       onOpenCreate={() => {
         setModalError('');
         setIsCreateModalOpen(true);

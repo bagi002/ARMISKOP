@@ -1,9 +1,11 @@
+import { normalizeGameMode } from '../../../shared/game/gameModes.js';
 import { run } from '../config/database.js';
 import { layoutKey } from '../../../shared/map/index.js';
 import { insertGeneratedConfederationMemberStates } from './simulationConfederationMemberRepository.js';
 import { createSimulationMapFromLayout } from './simulationMapBuildRepository.js';
 import { seedStateCities } from './simulationCitySeedRepository.js';
 import { findSimulationById, listSimulations } from './simulationReadRepository.js';
+import { seedCityNationalities, seedStateNationalities } from './nationality/nationalityCreationRepository.js';
 import { assignCreationPlayers } from './simulationPlayerRepository.js';
 
 async function insertCreationStates(simulationId, states) {
@@ -84,17 +86,19 @@ async function createSimulation(payload) {
         INSERT INTO simulations (name, start_year, current_year, current_month, turn_number, mode)
         VALUES (?, ?, ?, 1, 0, ?);
       `,
-      [payload.name, payload.startYear, payload.startYear, payload.mode ?? 'single']
+      [payload.name, payload.startYear, payload.startYear, normalizeGameMode(payload.mode)]
     );
 
     const simulationId = simulationInsert.lastID;
     const entries = await insertCreationStates(simulationId, payload.states);
     await assignCreationPlayers(simulationId, payload, entries);
     await insertUnOrganization(simulationId);
+    const nationalities = await seedStateNationalities(simulationId, payload.nationalitySetup);
 
     if (payload.map) {
       const map = await createSimulationMapFromLayout({
-        simulationId, seed: payload.map.seed, anchors: payload.map.anchors, entries, decor: payload.map.decor
+        simulationId, seed: payload.map.seed, anchors: payload.map.anchors, entries, decor: payload.map.decor,
+        geography: payload.map.geography
       });
       await seedStateCities(simulationId, map, entries.map((entry) => ({
         stateId: entry.stateId,
@@ -105,6 +109,7 @@ async function createSimulation(payload) {
       })));
     }
 
+    await seedCityNationalities(simulationId, payload.nationalitySetup, nationalities);
     await run('COMMIT;');
     return findSimulationById(simulationId);
   } catch (error) {

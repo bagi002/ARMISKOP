@@ -1,0 +1,102 @@
+/* Dizajn sistem igre: tokeni izvuceni iz glavnog menija (REQ-SW-571), prosireni u UI-12 (REQ-SW-593).
+   Jedino mjesto sa bojama (uz ui-theme-pink.css). Stari aliasi uklonjeni (REQ-SW-620 / US-UX-1). */
+:root {
+  --ui-bg: #060908;
+  --ui-surface: rgba(8, 12, 11, 0.82);
+  --ui-surface-raised: rgba(20, 30, 26, 0.88);
+  --ui-surface-selected: rgba(48, 44, 26, 0.92);
+  --ui-overlay: rgba(3, 5, 4, 0.78);
+  --ui-shadow: color-mix(in srgb, var(--ui-bg) 40%, transparent);
+
+  --ui-ink: #e6ede8;
+  --ui-ink-soft: #c9d4cd;
+  --ui-dim: #8fa396;
+  --ui-muted: #5d6b63;
+
+  --ui-gold: #d8b25a;
+  --ui-gold-soft: rgba(216, 178, 90, 0.18);
+  --ui-green: #7fd0a0;
+  --ui-green-soft: rgba(127, 208, 160, 0.14);
+  --ui-red: #e07a6e;
+  --ui-red-soft: rgba(224, 122, 110, 0.14);
+  --ui-blue: #6ea8ff;
+  --ui-blue-soft: rgba(110, 168, 255, 0.14);
+
+  --ui-line: rgba(120, 220, 160, 0.16);
+  --ui-line-strong: rgba(216, 178, 90, 0.7);
+  --ui-glow: rgba(120, 220, 160, 0.25);
+
+  /* Prosirena paleta (REQ-SW-593, UI-12): svaka boja u stilovima je jedan od ovih tokena.
+     Boje drzava i igraca dolaze iz podataka (inline stil), ne iz CSS-a. */
+  /* Osnova i neutralne */
+  --ui-black: #000000;
+  --ui-white: #ffffff;
+  --ui-bg-raised: #111916;
+  --ui-panel: #1c2924;
+  --ui-moss: #4f7660;
+  /* Zlatna */
+  --ui-gold-bright: #f1c75b;
+  --ui-gold-pale: #e6d398;
+  --ui-gold-deep: #8c763e;
+  --ui-amber: #e0a33a;
+  --ui-umber: #55401c;
+  /* Zelena */
+  --ui-green-mid: #6c9b79;
+  --ui-green-deep: #3e7f58;
+  --ui-forest: #2d4f3c;
+  /* Crvena i topla */
+  --ui-red-deep: #8c3b3b;
+  --ui-red-bright: #e04848;
+  --ui-blush: #e3a3a3;
+  --ui-orange: #ff8a65;
+  --ui-copper: #a47765;
+  /* Plava i hladna */
+  --ui-blue-pale: #b9d4ec;
+  --ui-blue-deep: #23487a;
+  --ui-steel: #5f8cc0;
+  --ui-slate: #9fb3cf;
+  --ui-cyan: #78dce6;
+  --ui-teal: #3a9cad;
+  /* Ljubicasta */
+  --ui-violet: #c9a0ff;
+  --ui-purple: #8e6bd1;
+  --ui-magenta: #ec6ec8;
+  /* Oznaka branioca u bitkama */
+  --ui-defender: var(--ui-copper);
+
+  /* Novinski papir hronike (namjeran kontrast prema igri) */
+  --paper-bg: #f5f0e4;
+  --paper-ink: #1c1a16;
+  --paper-muted: #5d574b;
+  --paper-rule: #2a2620;
+  --paper-soft-rule: #cfc6b2;
+  --paper-accent: #8c1d18;
+
+  --ui-font-display: 'Oswald', 'Bahnschrift', 'Arial Narrow', sans-serif;
+  --ui-font-mono: 'Share Tech Mono', 'Consolas', 'DejaVu Sans Mono', monospace;
+  --ui-font-body: 'Open Sans', 'Segoe UI', sans-serif;
+
+  --ui-chamfer: 14px;
+  --ui-space-1: 0.25rem;
+  --ui-space-2: 0.5rem;
+  --ui-space-3: 0.85rem;
+  --ui-space-4: 1.25rem;
+  --ui-space-5: 2rem;
+
+  --ui-dur-fast: 0.18s;
+  --ui-dur: 0.3s;
+  --ui-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@keyframes ui-enter {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [class^='ui-'],
+  [class*=' ui-'] {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -49,8 +49,8 @@ function ArmyPendingTenders({ simulationId, army, groups = [], currentTurn, relo
           <li key={tender.id}>
             <strong>Tender #{tender.id}: {formatInteger(tender.quantity)} kom · {categoryLabel(tender.category)}</strong>
             <span className={`procurement-status status-${tender.status}`}>{tender.status === 'open' ? 'Otvoren tender' : 'Ugovor - model u razvoju'}</span>
-            <p className="muted-text">{describeTender(tender, currentTurn)}</p>
-            {tender.status === 'development' && !tender.contractId && !tender.allocationPending ? <p className="muted-text">Raspored: <strong>{tender.groupName ?? 'izabran'}</strong></p> : null}
+            <p className="ui-muted">{describeTender(tender, currentTurn)}</p>
+            {tender.status === 'development' && !tender.contractId && !tender.allocationPending ? <p className="ui-muted">Raspored: <strong>{tender.groupName ?? 'izabran'}</strong></p> : null}
             {tender.status === 'development' && !tender.contractId && tender.allocationPending ? (
               <ArmyTenderAllocation simulationId={simulationId} tender={tender} groups={groups} onDone={() => setRefresh((value) => value + 1)} />
             ) : null}

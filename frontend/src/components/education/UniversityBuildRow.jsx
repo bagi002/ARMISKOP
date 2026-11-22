@@ -3,6 +3,8 @@ import { formatEur } from '../../utils/cityEconomyUi';
 import { isNameTaken } from '../../utils/economyEngine.js';
 import { PROFILE_OPTIONS } from '../../utils/educationUi';
 import { shortageText } from '../../utils/stateBudgetSpendUi';
+import { GameButton } from '../ui';
+
 
 // draftName null znaci da se koristi predlog servera (osvezava se posle svake izgradnje).
 function UniversityBuildRow({ suggestedName, cityUniversityNames, costs, stateBudget, isBusy, onBuild }) {
@@ -13,7 +15,7 @@ function UniversityBuildRow({ suggestedName, cityUniversityNames, costs, stateBu
   const isTaken = isNameTaken(name, cityUniversityNames);
 
   if (!costs.canBuild) {
-    return <p className="city-empty-note muted-text">Grad je okupiran: univerzitet se ne moze graditi dok okupacija traje.</p>;
+    return <p className="city-empty-note so-note">Grad je okupiran: univerzitet se ne moze graditi dok okupacija traje.</p>;
   }
 
   return (
@@ -34,13 +36,24 @@ function UniversityBuildRow({ suggestedName, cityUniversityNames, costs, stateBu
         placeholder={suggestedName}
         onChange={(event) => setDraftName(event.target.value)}
       />
-      <select value={profile} aria-label="Profil novog univerziteta" onChange={(event) => setProfile(event.target.value)}>
-        {PROFILE_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
-      </select>
-      <button type="submit" className="button secondary" disabled={!canAfford || isBusy || name === '' || isTaken}>
-        {isBusy ? 'Izgradnja...' : canAfford ? `Izgradi · ${formatEur(costs.buildCost)}` : `${shortageText('university')} · ${formatEur(costs.buildCost)}`}
-      </button>
-      {isTaken ? <p className="form-message error">Univerzitet sa ovim imenom vec postoji u gradu.</p> : null}
+      <label className="university-build-profile">
+        <span>Usmerenje</span>
+        <select
+          value={profile}
+          aria-label="Usmerenje novog univerziteta"
+          title={PROFILE_OPTIONS.find((option) => option.value === profile)?.title ?? ''}
+          onChange={(event) => setProfile(event.target.value)}
+        >
+          {PROFILE_OPTIONS.map((option) => (
+            <option key={option.value} value={option.value} title={option.title}>{option.label}</option>
+          ))}
+        </select>
+      </label>
+      <GameButton type="submit" disabled={!canAfford || isBusy || name === '' || isTaken}>
+        {isBusy ? 'Izgradnja...' : canAfford ? 'Izgradi' : shortageText('university')}
+      </GameButton>
+      <span className={`city-action-cost ${canAfford ? '' : 'negative'}`}>{formatEur(costs.buildCost)}</span>
+      {isTaken ? <p className="so-note is-error">Univerzitet sa ovim imenom vec postoji u gradu.</p> : null}
     </form>
   );
 }

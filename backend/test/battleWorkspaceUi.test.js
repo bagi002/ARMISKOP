@@ -26,7 +26,9 @@ function loadComponent(filename) {
   const localRequire = (specifier) => {
     if (!specifier.startsWith('.')) return requireFrontend(specifier);
     const resolved = path.resolve(path.dirname(absolute), specifier);
-    const file = [resolved, `${resolved}.jsx`, `${resolved}.js`].find((candidate) => fs.existsSync(candidate));
+    // Uvoz foldera (npr. './ui') ide na njegov index.js.
+    const file = [`${resolved}.jsx`, `${resolved}.js`, path.join(resolved, 'index.js'), resolved]
+      .find((candidate) => fs.existsSync(candidate) && fs.statSync(candidate).isFile());
     return loadComponent(file);
   };
   new Function('require', 'module', 'exports', code)(localRequire, module, module.exports);
@@ -41,25 +43,26 @@ function render(detail, activeTab = 'overview') {
 }
 
 test.after(removeTemporaryDatabase);
-test('pregled bitke renderuje stvarni API model, povezane kartice i akcije bez punih tabela', async () => {
+test('ratna soba bitke (REQ-SW-627) renderuje stvarni API model: zaglavlje, front, odluke, runde, gubici i jedinice', async () => {
   const scenario = await buildWarScenario({ attackerStacks: [strongTank], defenderStacks: [weakTank] });
   await createStandardBattle(scenario);
   const [{ id }] = await all('SELECT id FROM simulation_battles ORDER BY id DESC LIMIT 1');
   const detail = await getBattleDetailRecord(scenario.simulationId, scenario.warId, id);
   const html = render(detail);
-  assert.match(html, /Stanje pred naredni krug/);
-  assert.match(html, /Prodor manevarskih snaga/);
-  assert.match(html, /aria-controls="battle-panel-overview"/);
-  assert.match(html, /aria-labelledby="battle-tab-overview"/);
-  assert.match(html, /Pošalji pojačanje/);
-  assert.match(html, /Završetak bitke/);
-  assert.doesNotMatch(html, /battle-category-table/);
+  for (const text of ['Ratna soba', 'Napadacka', 'VS', 'Odbrambena', 'Teritorija u igri', 'Prva runda jos nije odigrana',
+    'Linija fronta i odnos snaga', 'Prodor manevarskih snaga', 'Sta mogu uraditi', 'Pojacaj', 'Povuci se', 'Zavrsi bitku', 'Ponudi mir',
+    'Nijedna runda jos nije odigrana', 'Nema gubitaka']) {
+    assert.match(html, new RegExp(text), text);
+  }
+  assert.match(html, /wars\/\d+\?peace=1/);
+  assert.doesNotMatch(html, /panel-card|muted-text|form-message/, 'bez starih klasa');
+  assert.equal((html.match(/style="/g) ?? []).length, 1, 'jedini inline stil je boja zajednickog zaglavlja dosijea');
+  assert.doesNotMatch(html, /Naoruzanje po kategorijama/);
   const forces = render(detail, 'forces');
-  assert.match(forces, /battle-table-scroll/);
-  assert.match(forces, /battle-category-table/);
-  assert.doesNotMatch(forces, /Stanje pred naredni krug/);
-  assert.match(render(detail, 'rounds'), /Nijedan borbeni krug/);
-  assert.match(render(detail, 'casualties'), /Gubici/);
-  const completed = render({ ...detail, battle: { ...detail.battle, status: 'completed' } });
-  assert.doesNotMatch(completed, /Pošalji pojačanje|Stanje pred naredni krug|Završetak bitke/);
+  assert.match(forces, /Naoruzanje po kategorijama: Napadacka/);
+  assert.match(forces, /Angazovane jedinice/);
+  assert.doesNotMatch(forces, /Sta mogu uraditi/);
+  const completed = render({ ...detail, battle: { ...detail.battle, status: 'completed', outcomeLabel: 'Nerijeseno' } });
+  assert.doesNotMatch(completed, /Povuci se|Zavrsi bitku|Ponudi mir/);
+  assert.match(completed, /samo za citanje/);
 });

@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { withFetchRetry } from '../utils/fetchRetry.js';
 
 const NOTICE_DURATION_MS = 4000;
 
 // Ucitava zapis (grad, drzava) i izvrsava akcije koje vracaju osvezen zapis, uz kratku potvrdu uspeha.
+// Prolazni 404 tokom obracuna poteza se retry-uje; stari zapis ostaje dok novi ne stigne (soft refresh).
 function useEconomyRecord(load, reloadKey) {
   const [record, setRecord] = useState(null);
   const [loadError, setLoadError] = useState('');
@@ -15,12 +17,18 @@ function useEconomyRecord(load, reloadKey) {
 
   useEffect(() => {
     let isActive = true;
-    setRecord(null);
     setLoadError('');
     setActionError('');
-    loadRef.current()
-      .then((response) => isActive && setRecord(response))
-      .catch((error) => isActive && setLoadError(error.message));
+    withFetchRetry(() => loadRef.current())
+      .then((response) => {
+        if (!isActive) return;
+        setRecord(response);
+        setLoadError('');
+      })
+      .catch((error) => {
+        if (!isActive) return;
+        setLoadError(error.message);
+      });
     return () => {
       isActive = false;
     };

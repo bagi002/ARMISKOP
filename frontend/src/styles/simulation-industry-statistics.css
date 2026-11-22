@@ -7,7 +7,7 @@
 }
 
 .stats-segmented.is-wrapping .stats-segment {
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--ui-forest);
 }
 
 .stats-sort {
@@ -22,12 +22,12 @@
 }
 
 .stats-sort.active {
-  color: var(--text-primary);
+  color: var(--ui-ink);
   text-decoration: underline;
 }
 
 .stats-best {
-  color: #e2c27a;
+  color: var(--ui-gold-bright);
   font-weight: 700;
 }
 
@@ -38,5 +38,5 @@
 
 .stats-total-row td {
   font-weight: 700;
-  border-bottom: 2px solid var(--border);
+  border-bottom: 2px solid var(--ui-forest);
 }

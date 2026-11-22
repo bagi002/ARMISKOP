@@ -1,12 +1,11 @@
-/* Detalj univerziteta na stranici grada */
+/* Detalj univerziteta i usmerenje (REQ-SW-260, REQ-SW-630). */
 .university-detail.closed { border-style: dashed; }
 
 .university-closed-note {
   margin: 0;
   padding: 0.45rem 0.6rem;
-  border-left: 3px solid var(--danger);
-  border-radius: 4px;
-  background: color-mix(in srgb, var(--danger) 12%, transparent);
+  border-left: 3px solid var(--ui-red);
+  background: color-mix(in srgb, var(--ui-red) 12%, transparent);
   font-size: 0.8rem;
 }
 
@@ -28,12 +27,11 @@
   display: grid;
   gap: 0.1rem;
   padding: 0.5rem 0.6rem;
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--bg-primary) 55%, transparent);
+  background: color-mix(in srgb, var(--ui-bg-raised) 55%, transparent);
 }
 
 .university-output dt {
-  color: var(--text-secondary);
+  color: var(--ui-dim);
   font-size: 0.7rem;
   text-transform: uppercase;
   letter-spacing: 0.02em;
@@ -47,16 +45,9 @@
 
 .university-output small { font-size: 0.7rem; }
 
-.university-skill-bar {
-  display: flex;
-  height: 0.5rem;
-  overflow: hidden;
-  border-radius: 999px;
-  background: var(--bg-tertiary);
-}
-
-.university-skill-bar > span { background: var(--skill-color); transition: width 0.15s ease; }
-.university-skill-bar.tall { height: 0.7rem; }
+.university-skill-bar.ui-segment-bar svg { height: 0.5rem; }
+.university-skill-bar.tall.ui-segment-bar svg { height: 0.7rem; }
+.university-skill-bar .ui-segment-value { fill: var(--skill-color, var(--ui-green)); }
 
 .university-skill-legend {
   display: flex;
@@ -85,10 +76,27 @@
   gap: 0.45rem;
 }
 
-.university-graduates a { color: var(--text-primary); }
+.university-graduates a { color: var(--ui-ink); }
 .university-graduates small { margin-left: auto; }
 
-.university-build-row select { flex: 0 1 220px; }
+.university-build-row {
+  flex-wrap: wrap;
+  align-items: end;
+}
+
+.university-build-profile {
+  display: grid;
+  gap: 0.25rem;
+  min-width: min(12rem, 100%);
+  flex: 1 1 12rem;
+  font-size: 0.85rem;
+}
+
+.university-build-profile select {
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+}
 
 @media (max-width: 900px) {
   .university-output { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -99,13 +107,11 @@
   .university-output { grid-template-columns: minmax(0, 1fr); }
 }
 
-/* Usmerenje diplomaca (REQ-SW-260) */
 .university-focus { display: grid; gap: 0.6rem; }
 .university-focus-head { display: flex; align-items: baseline; gap: 0.6rem; }
 .university-focus-head h3 { margin: 0; }
 .university-focus-presets { display: flex; flex-wrap: wrap; gap: 0.35rem; }
 .university-focus-presets .education-chip { padding: 0.25rem 0.6rem; font-size: 0.78rem; }
-.panel-card ul.university-focus-rows:not(.sidebar-groups):not(.sidebar-group-items),
 .university-focus-rows { display: grid; gap: 0.35rem; margin: 0; padding: 0; list-style: none; line-height: normal; }
 
 .university-focus-rows li {
@@ -118,6 +124,6 @@
 
 .university-focus-skill { color: var(--skill-color); font-weight: 600; }
 .university-focus-rows input[type='range'] { width: 100%; accent-color: var(--skill-color); }
-.university-focus-weight { color: var(--text-secondary); text-align: right; font-variant-numeric: tabular-nums; }
+.university-focus-weight { color: var(--ui-dim); text-align: right; font-variant-numeric: tabular-nums; }
 .university-focus-share { text-align: right; font-variant-numeric: tabular-nums; }
 .university-focus-actions { display: flex; gap: 0.5rem; }

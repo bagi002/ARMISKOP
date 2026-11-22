@@ -1,93 +1,63 @@
 import { Link } from 'react-router-dom';
 import WarStatusBadge from './WarStatusBadge';
+import DossierHeader from './dossier/DossierHeader';
 import { useMultiplayer } from '../context/MultiplayerContext';
 import { canActForWarSide } from '../utils/multiplayerWarUi';
-import { formatTerritory, formatWarDate, formatWarDuration } from '../utils/simulationWarsUi';
+import { formatWarDate, formatWarDuration } from '../utils/simulationWarsUi';
+import { resolveWarSideColor } from '../utils/warRoomUi';
+import { GameButton } from './ui';
 
+function SideTag({ side, sideKey }) {
+  return (
+    <span className="dossier-member war-side-pill" style={{ '--side-color': resolveWarSideColor(side?.participants, sideKey) }}>
+      <span className="map-legend-swatch" style={{ background: 'var(--side-color)' }} />
+      {side?.name ?? `Strana ${sideKey}`}
+    </span>
+  );
+}
+
+// Ratna soba: dosije rata (REQ-SW-590) sa stranama u bojama vodecih drzava, cinjenicama kao StatTile i komandama.
 function WarDetailHeader({ simulationId, simulation, war, onOpenModal }) {
   const multiplayer = useMultiplayer();
   const isActive = war.status === 'active';
   const isPlayerInWar = canActForWarSide(war.sideA, multiplayer) || canActForWarSide(war.sideB, multiplayer);
   // Bitke nastaju susretom jedinica na mapi (REQ-SW-353); primirje ih privremeno zaustavlja.
   const battleHint = war.activeCeasefire
-    ? `Prekid vatre "${war.activeCeasefire.name}" traje do ${formatWarDate(war.activeCeasefire.ceasefireUntilYear, war.activeCeasefire.ceasefireUntilMonth)}.`
-    : 'Nastaju kada se jedinice strana nadju na mapi na rastojanju susreta.';
+    ? `Prekid vatre "${war.activeCeasefire.name}" do ${formatWarDate(war.activeCeasefire.ceasefireUntilYear, war.activeCeasefire.ceasefireUntilMonth)}`
+    : 'susretom jedinica na mapi';
+  const tiles = [
+    { key: 'start', label: 'Pocetak', value: formatWarDate(war.startYear, war.startMonth), tone: 'neutral' },
+    { key: 'duration', label: 'Trajanje', value: formatWarDuration(war.durationMonths), tone: 'neutral' },
+    { key: 'leader', label: 'Vodi', value: war.leadingSideName, tone: war.leadingSide ? 'gold' : 'neutral' },
+    war.status === 'completed'
+      ? { key: 'end', label: 'Zavrsetak', value: formatWarDate(war.endYear, war.endMonth), hint: war.completionReasonLabel, tone: 'neutral' }
+      : { key: 'battles', label: 'Nove bitke', value: war.activeCeasefire ? 'Blokirane' : 'Moguce', hint: battleHint, tone: war.activeCeasefire ? 'red' : 'green' }
+  ];
+  const actions = (
+    <>
+      <WarStatusBadge status={war.status} reason={war.completionReasonLabel} />
+      {isActive && isPlayerInWar ? (
+        <>
+          <GameButton variant="primary" size="small" to={`/simulations/${simulationId}/map`} title="Bitke nastaju kretanjem jedinica na mapi">Mapa i jedinice</GameButton>
+          <GameButton size="small" onClick={() => onOpenModal('participants')}>Dodaj ucesnike</GameButton>
+          <GameButton size="small" onClick={() => onOpenModal('edit')}>Izmijeni rat</GameButton>
+          <GameButton variant="danger" size="small" onClick={() => onOpenModal('peace')}>{multiplayer.usesSeats ? 'Ponudi mir' : 'Mirovni sporazum'}</GameButton>
+        </>
+      ) : null}
+    </>
+  );
 
   return (
-    <section className="panel-card war-detail-header">
-      <div className="war-detail-breadcrumbs">
-        <Link to={`/simulations/${simulationId}/wars`}>Ratovi i bitke</Link>
-        <span aria-hidden="true">/</span>
-        <span>{war.name}</span>
-      </div>
-
-      <div className="war-detail-title-row">
-        <div>
-          <p className="war-card-kicker">Rat #{war.id}</p>
-          <h1>{war.name}</h1>
-          <p className="war-detail-subtitle">
-            {war.sideAName} protiv {war.sideBName}
-          </p>
-        </div>
-        <div className="war-detail-title-actions">
-          <WarStatusBadge status={war.status} reason={war.completionReasonLabel} />
-          {isActive && isPlayerInWar ? (
-            <>
-              <Link className="button primary" to={`/simulations/${simulationId}/map`} title="Bitke nastaju kretanjem jedinica na mapi">
-                Mapa i jedinice
-              </Link>
-              <button type="button" className="button secondary" onClick={() => onOpenModal('participants')}>
-                Dodaj ucesnike
-              </button>
-              <button type="button" className="button secondary" onClick={() => onOpenModal('edit')}>
-                Izmeni rat
-              </button>
-              <button type="button" className="button danger" onClick={() => onOpenModal('peace')}>
-                Mirovni sporazum
-              </button>
-            </>
-          ) : null}
-        </div>
-      </div>
-
-      <dl className="war-detail-facts">
-        <div>
-          <dt>Pocetak</dt>
-          <dd>{formatWarDate(war.startYear, war.startMonth)}</dd>
-        </div>
-        <div>
-          <dt>Trajanje</dt>
-          <dd>{formatWarDuration(war.durationMonths)}</dd>
-        </div>
-        <div>
-          <dt>Vodi</dt>
-          <dd className={`war-leader war-leader-${war.leadingSide ?? 'draw'}`}>{war.leadingSideName}</dd>
-        </div>
-        <div>
-          <dt>Neto teritorija strane A</dt>
-          <dd>{formatTerritory(war.netTerritoryForSideA)}</dd>
-        </div>
-        <div>
-          <dt>Bitke</dt>
-          <dd>
-            {war.activeBattleCount} aktivnih / {war.completedBattleCount} zavrsenih
-          </dd>
-        </div>
-        {war.status === 'completed' ? (
-          <div>
-            <dt>Zavrsetak</dt>
-            <dd>
-              {formatWarDate(war.endYear, war.endMonth)} - {war.completionReasonLabel}
-            </dd>
-          </div>
-        ) : (
-          <div>
-            <dt>Nove bitke</dt>
-            <dd className={war.activeCeasefire ? 'negative' : 'positive'}>{battleHint}</dd>
-          </div>
-        )}
-      </dl>
-    </section>
+    <DossierHeader
+      color={resolveWarSideColor(war.sideA?.participants, 'A')}
+      emblem="⚔"
+      eyebrow={`${simulation?.name ?? ''} · Ratna soba · Rat #${war.id}`}
+      title={war.name}
+      relation={<><SideTag side={war.sideA} sideKey="A" /><span className="war-versus">VS</span><SideTag side={war.sideB} sideKey="B" /></>}
+      links={<Link to={`/simulations/${simulationId}/wars`}>Ratovi i bitke</Link>}
+      actions={actions}
+      tiles={tiles}
+    />
   );
 }
 

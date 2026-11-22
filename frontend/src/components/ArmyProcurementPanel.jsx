@@ -1,10 +1,14 @@
 import { useState } from 'react';
 import useContractActions from '../hooks/useContractActions';
-import { buildArmyObligations, isOpenContract, summarizeArmyContracts } from '../utils/armyProcurementUi';
+import { buildArmyObligations, isOpenContract, summarizeArmyContracts, summarizeContract } from '../utils/armyProcurementUi';
 import { formatInteger, formatMoney, timelineFromSimulation } from '../utils/procurementUi';
 import ArmyPendingTenders from './ArmyPendingTenders';
-import ArmyProcurementRow from './ArmyProcurementRow';
+import ArmyProcurementDetail from './ArmyProcurementDetail';
+import { buildArmyProcurementColumns } from './ArmyProcurementColumns';
 import ObligationsCalendar from './procurement/ObligationsCalendar';
+import useActionToasts from '../hooks/useActionToasts';
+import { DataTable, ErrorState, GameButton, GamePanel, LoadingState } from './ui';
+
 
 // "Nabavke vojske": pregled i korekcija ugovora ove vojske (REQ-SW-180) i raspored ugovora koji ga cekaju (REQ-SW-205).
 function ArmyProcurementPanel({ simulationId, simulation, army, armyContracts, groupNameById, groups = [] }) {
@@ -12,18 +16,21 @@ function ArmyProcurementPanel({ simulationId, simulation, army, armyContracts, g
   const currentTurn = Number(timeline?.turn ?? 0);
   const { contracts, isLoading, error, reload } = armyContracts;
   const actions = useContractActions(simulationId, reload);
+  useActionToasts({ notice: actions.message, error: actions.error });
   const [filter, setFilter] = useState('open');
   const [expandedId, setExpandedId] = useState(null);
   const summary = summarizeArmyContracts(contracts, currentTurn);
   const visible = contracts.filter((contract) => (filter === 'open') === isOpenContract(contract));
   const toggle = (contractId) => setExpandedId((current) => (current === contractId ? null : contractId));
+  const expanded = visible.find((contract) => contract.id === expandedId) ?? null;
+  const columns = buildArmyProcurementColumns({ timeline, expandedId, onToggle: toggle });
 
   return (
-    <section className="panel-card army-procurement-panel">
+    <GamePanel className="army-procurement-panel">
       <header className="army-procurement-head">
         <div>
           <h2>Nabavke vojske</h2>
-          <p className="muted-text">Ugovori sa kompanijama za ovu vojsku. Otvori ugovor da uplatis rate, pomeris isporuke aneksom ili otkazes ostatak.</p>
+          <p className="ui-muted">Ugovori sa kompanijama za ovu vojsku. Otvori ugovor da uplatis rate, pomeris isporuke aneksom ili otkazes ostatak.</p>
         </div>
         <dl className="procurement-buyer-facts">
           <div><dt>Aktivni ugovori</dt><dd>{summary.openCount}</dd></div>
@@ -33,43 +40,39 @@ function ArmyProcurementPanel({ simulationId, simulation, army, armyContracts, g
         </dl>
       </header>
 
-      {summary.overdue > 0 ? <p className="form-message error">Ima dospelih neplacenih rata; ugovor se pauzira, a posle jednog poteza tolerancije neisporuceni ostatak se otkazuje.</p> : null}
-      {error ? <p className="form-message error">{error}</p> : null}
-      {actions.error ? <p className="form-message error">{actions.error}</p> : null}
-      {actions.message ? <p className="form-message success">{actions.message}</p> : null}
+      {summary.overdue > 0 ? <p className="so-note is-error">Ima dospelih neplacenih rata; ugovor se pauzira, a posle jednog poteza tolerancije neisporuceni ostatak se otkazuje.</p> : null}
+      {error ? <ErrorState title="Nabavke nisu ucitane" message={error} /> : null}
 
       <ArmyPendingTenders simulationId={simulationId} army={army} groups={groups} currentTurn={currentTurn} reloadKey={contracts} />
       {summary.openCount > 0 ? <ObligationsCalendar title="Rate po potezima" obligations={buildArmyObligations(contracts, currentTurn)} timeline={timeline} /> : null}
 
       <div className="market-toolbar">
         <div className="procurement-segmented">
-          <button type="button" className={`button ${filter === 'open' ? 'secondary' : 'ghost'}`} onClick={() => setFilter('open')}>Aktivne ({summary.openCount})</button>
-          <button type="button" className={`button ${filter === 'closed' ? 'secondary' : 'ghost'}`} onClick={() => setFilter('closed')}>Zavrsene i otkazane ({summary.closedCount})</button>
+          <GameButton onClick={() => setFilter('open')} variant={filter === 'open' ? 'secondary' : 'ghost'}>Aktivne ({summary.openCount})</GameButton>
+          <GameButton onClick={() => setFilter('closed')} variant={filter === 'closed' ? 'secondary' : 'ghost'}>Zavrsene i otkazane ({summary.closedCount})</GameButton>
         </div>
       </div>
 
-      {isLoading ? <p className="muted-text">Ucitavanje nabavki...</p> : null}
-      {!isLoading && visible.length === 0 ? (
-        <p className="muted-text">{filter === 'open' ? 'Vojska nema aktivnih nabavki. Novu nabavku pokreni dugmetom za kupovinu naoruzanja.' : 'Nema zavrsenih ni otkazanih ugovora.'}</p>
+      {isLoading ? <LoadingState message="Ucitavanje nabavki..." /> : null}
+      {!isLoading ? (
+        <DataTable
+          label="Ugovori vojske"
+          columns={columns}
+          rows={visible}
+          wrapClassName="market-table-wrap"
+          className="army-procurement-table"
+          selectedKey={expandedId ?? undefined}
+          onSelect={(contract) => toggle(contract.id)}
+          rowClassName={(contract) => (summarizeContract(contract, currentTurn).overdue > 0 ? 'army-procurement-row has-overdue' : 'army-procurement-row')}
+          emptyTitle={filter === 'open' ? 'Nema aktivnih nabavki' : 'Nema zavrsenih ugovora'}
+          emptyMessage={filter === 'open' ? 'Novu nabavku pokreni dugmetom za kupovinu naoruzanja.' : 'Nema zavrsenih ni otkazanih ugovora.'}
+        />
       ) : null}
-      {visible.length > 0 ? (
-        <div className="market-table-wrap">
-          <table className="procurement-mini-table army-procurement-table">
-            <thead>
-              <tr><th>Ugovor</th><th>Proizvod</th><th>Tip</th><th>Kompanija</th><th>Preostalo</th><th>Sledeca isporuka</th><th>Sledeca rata</th><th>Status</th><th /></tr>
-            </thead>
-            <tbody>
-              {visible.map((contract) => (
-                <ArmyProcurementRow key={contract.id} contract={contract} timeline={timeline}
-                  groupName={groupNameById?.get(contract.groupId)}
-                  isExpanded={expandedId === contract.id} onToggle={() => toggle(contract.id)} actions={actions}
-                  allocation={{ simulationId, groups, onDone: reload }} />
-              ))}
-            </tbody>
-          </table>
-        </div>
+      {expanded ? (
+        <ArmyProcurementDetail contract={expanded} timeline={timeline} groupName={groupNameById?.get(expanded.groupId)}
+          actions={actions} allocation={{ simulationId, groups, onDone: reload }} />
       ) : null}
-    </section>
+    </GamePanel>
   );
 }
 

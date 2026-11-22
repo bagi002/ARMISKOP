@@ -1,3 +1,4 @@
+import ArmyFillBar from '../ArmyFillBar';
 import { buildNodeCategoryTiles } from '../../../utils/armyNodeFormationUi';
 import { ALL_CATEGORIES } from '../../../utils/armyPageViewsUi';
 import { formatRoundedNumber } from '../../../utils/displayNumber';
@@ -51,7 +52,7 @@ function ArmyNodeCategoryTiles({ node, formation, activeCategory = null, onSelec
               {formatRoundedNumber(tile.count)}
               {tile.maximum > 0 ? <small> / {formatRoundedNumber(tile.maximum)}</small> : null}
             </strong>
-            <span className="army-cat-bar" aria-hidden="true"><span style={{ width: `${barWidth}%` }} /></span>
+            <ArmyFillBar ratio={barWidth / 100} label={tile.maximum > 0 ? "Popuna kategorije" : "Udio u poenima"} showLabel={false} />
             <span className="army-cat-meta">{formatRoundedNumber(tile.points)} p · <em>{resolveTileNote(tile)}</em></span>
           </button>
         );

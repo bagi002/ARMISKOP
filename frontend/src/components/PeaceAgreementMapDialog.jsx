@@ -5,6 +5,7 @@ import { buildPeaceOverlayPaths } from '../utils/peaceTerritorySelectionUi';
 import { collectAgreementCells } from '../utils/peaceAgreementHistoryUi';
 import PeaceTerritoryMap from './map/PeaceTerritoryMap';
 import WarModalShell from './WarModalShell';
+import LoadingState from './ui/LoadingState';
 
 // Celije koje je sporazum promenio, istaknute na trenutnoj mapi (REQ-SW-137).
 function PeaceAgreementMapDialog({ simulationId, agreement, onClose }) {
@@ -14,11 +15,11 @@ function PeaceAgreementMapDialog({ simulationId, agreement, onClose }) {
   const legend = Object.keys(cells).filter((key) => cells[key].length > 0);
 
   return (
-    <WarModalShell kicker="Mirovni sporazum" title={agreement.name} titleId="peace-agreement-map-title" isBusy={false} onClose={onClose}
+    <WarModalShell kicker="Mirovni sporazum" title={agreement.name} isBusy={false} onClose={onClose}
       className="peace-agreement-map-dialog">
-      {status === 'loading' ? <p className="muted-text">Ucitavanje mape...</p> : null}
-      {status === 'none' ? <p className="muted-text">Simulacija nema mapu.</p> : null}
-      {status === 'error' ? <p className="form-message error">Mapa nije ucitana.</p> : null}
+      {status === 'loading' ? <LoadingState message="Ucitavanje mape..." /> : null}
+      {status === 'none' ? <p className="ui-muted">Simulacija nema mapu.</p> : null}
+      {status === 'error' ? <p className="so-note is-error" role="alert">Mapa nije ucitana.</p> : null}
       {status === 'ready' && context ? (
         <>
           <PeaceTerritoryMap
@@ -27,8 +28,8 @@ function PeaceAgreementMapDialog({ simulationId, agreement, onClose }) {
             legend={legend}
             ariaLabel="Teritorijalne promene sporazuma"
           />
-          {legend.length === 0 ? <p className="muted-text">Za ovaj sporazum nema zapisa celija (stariji sporazum ili bez promene teritorije).</p> : null}
-          <p className="muted-text">Mapa prikazuje danasnje granice; istaknute su celije koje je sporazum promenio.</p>
+          {legend.length === 0 ? <p className="ui-muted">Za ovaj sporazum nema zapisa celija (stariji sporazum ili bez promene teritorije).</p> : null}
+          <p className="ui-muted">Mapa prikazuje danasnje granice; istaknute su celije koje je sporazum promenio.</p>
         </>
       ) : null}
     </WarModalShell>

@@ -1,0 +1,62 @@
+import { useState } from 'react';
+import { GameButton } from '../ui';
+
+// Predlog uslova clanice ka KF (REQ-SW-662): doprinos i prava, zatim salje premijeru.
+function RightsProposeActions({ decision, busy, onAnswer, deferButton }) {
+  const current = Number(decision.payload?.currentContributionPercent ?? decision.payload?.contributionPercent ?? 0);
+  const currentRules = decision.payload?.currentRules ?? decision.payload?.rules ?? {
+    unAllowed: true, armyAllowed: true, armyLimit: null
+  };
+  const [contribution, setContribution] = useState(String(current));
+  const [unAllowed, setUnAllowed] = useState(Boolean(currentRules.unAllowed));
+  const [armyAllowed, setArmyAllowed] = useState(Boolean(currentRules.armyAllowed));
+  const [armyLimit, setArmyLimit] = useState(
+    currentRules.armyLimit == null ? '' : String(currentRules.armyLimit)
+  );
+  const percent = Number(contribution);
+  const valid = contribution !== '' && Number.isFinite(percent) && percent >= 0 && percent <= 100;
+
+  const submit = () => {
+    if (!valid) return;
+    onAnswer('confirm', {
+      contributionPercent: percent,
+      rules: {
+        unAllowed,
+        armyAllowed,
+        armyLimit: armyAllowed && armyLimit !== '' ? Number(armyLimit) : null
+      }
+    });
+  };
+
+  return (
+    <div className="gov-decision-actions has-fields">
+      <label className="gov-decision-field">
+        <span>Doprinos KF (%)</span>
+        <input type="number" min={0} max={100} value={contribution} disabled={busy}
+          onChange={(event) => setContribution(event.target.value)} />
+      </label>
+      <label className="gov-decision-check">
+        <input type="checkbox" checked={unAllowed} disabled={busy} onChange={(event) => setUnAllowed(event.target.checked)} />
+        <span>Dozvoli clanstvo u UN</span>
+      </label>
+      <label className="gov-decision-check">
+        <input type="checkbox" checked={armyAllowed} disabled={busy} onChange={(event) => setArmyAllowed(event.target.checked)} />
+        <span>Dozvoli sopstvenu vojsku</span>
+      </label>
+      {armyAllowed ? (
+        <label className="gov-decision-field">
+          <span>Limit vojnika (prazno = bez limita)</span>
+          <input type="number" min={0} value={armyLimit} disabled={busy}
+            onChange={(event) => setArmyLimit(event.target.value)} />
+        </label>
+      ) : null}
+      <div className="gov-decision-buttons">
+        <GameButton variant="primary" disabled={busy || !valid} onClick={submit}>Posalji premijeru KF</GameButton>
+        <GameButton variant="ghost" disabled={busy} onClick={() => onAnswer('reject')}>Preskoci ovaj put</GameButton>
+        {deferButton}
+      </div>
+    </div>
+  );
+}
+
+export default RightsProposeActions;

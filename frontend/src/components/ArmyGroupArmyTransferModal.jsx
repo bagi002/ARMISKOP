@@ -1,9 +1,12 @@
-import { useEffect, useMemo, useState } from 'react';
+import ArmyModalFooter from './army/ArmyModalFooter';
+import { useId, useEffect, useMemo, useState } from 'react';
 import ArmyTransferTargetPicker from './ArmyTransferTargetPicker';
 import useArmyTransferTargets from '../hooks/useArmyTransferTargets';
 import { resolveGroupTransferSummary, resolveHoldingGroupOptions } from '../utils/armyCrossTransferUi';
 import { formatRoundedNumber } from '../utils/displayNumber';
 import { resolveArmyGroupDisplayName } from '../utils/armyGroupNameUi';
+import GameModal from './ui/GameModal';
+
 
 function ArmyGroupArmyTransferModal({
   isOpen,
@@ -16,6 +19,7 @@ function ArmyGroupArmyTransferModal({
   onClose,
   onSubmit
 }) {
+  const formId = useId();
   const [targetParentGroupId, setTargetParentGroupId] = useState('');
   const targets = useArmyTransferTargets(simulationId, simulation, sourceArmy?.id, isOpen);
   const { targetArmyGroups, targetArmyId } = targets;
@@ -45,6 +49,7 @@ function ArmyGroupArmyTransferModal({
 
   const handleSubmit = (event) => {
     event.preventDefault();
+    if (isSaving || !targetArmyId) return;
     onSubmit({
       targetArmyId: Number(targetArmyId),
       targetParentGroupId: targetParentGroupId ? Number(targetParentGroupId) : null
@@ -52,23 +57,12 @@ function ArmyGroupArmyTransferModal({
   };
 
   return (
-    <div className="modal-overlay" role="presentation" onClick={onClose}>
-      <section
-        className="panel-card modal-card army-modal-card"
-        role="dialog"
-        aria-modal="true"
-        aria-label="Prebaci grupu u drugu vojsku"
-        onClick={(event) => event.stopPropagation()}
-      >
-        <div className="modal-header">
-          <h2>Prebaci u drugu vojsku: {groupDisplayName}</h2>
-          <button type="button" className="button ghost" onClick={onClose} disabled={isSaving}>
-            Zatvori
-          </button>
-        </div>
+    <GameModal isOpen eyebrow="Vojska" title={`Prebaci u drugu vojsku: ${groupDisplayName}`} onClose={onClose} className="army-modal-card"
+      footer={<ArmyModalFooter formId={formId} isSaving={isSaving} disabled={!targetArmyId}
+        label={'Prebaci u drugu vojsku'} summary={`${groupDisplayName} i cijelo podstablo → ${targets.targetArmy?.name ?? 'izaberi vojsku'}. Izvorna vojska gubi te jedinice i opremu.`} onClose={onClose} />}>
 
-        <form className="simulation-form" onSubmit={handleSubmit}>
-          <p className="muted-text">
+        <form id={formId} className="simulation-form" onSubmit={handleSubmit}>
+          <p className="ui-muted">
             {group.type === 'holding' ? 'Holding grupa' : 'Jedinica'} <strong>{groupDisplayName}</strong> prebacuje se iz vojske{' '}
             <strong>{sourceArmy?.name}</strong> sa celim podstablom: svim podgrupama, jedinicama i njihovim naoruzanjem.
           </p>
@@ -92,16 +86,11 @@ function ArmyGroupArmyTransferModal({
             groupEmptyMessage="Izabrana vojska nema holding grupa, pa ce prebacena grupa postati korenska grupa te vojske."
           />
 
-          {errorMessage ? <p className="form-message error">{errorMessage}</p> : null}
+          {errorMessage ? <p className="so-note is-error">{errorMessage}</p> : null}
 
-          <div className="form-actions">
-            <button type="submit" className="button primary" disabled={isSaving || !targetArmyId}>
-              {isSaving ? 'Cuvanje...' : 'Prebaci u drugu vojsku'}
-            </button>
-          </div>
+
         </form>
-      </section>
-    </div>
+    </GameModal>
   );
 }
 

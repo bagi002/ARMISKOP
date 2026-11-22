@@ -4,7 +4,7 @@ import { saveMapOwnership } from './simulationMapRepository.js';
 
 async function listUprisingStates(simulationId) {
   const rows = await all(
-    'SELECT id, name, color, is_confederation, is_un_entity FROM simulation_states WHERE simulation_id = ? ORDER BY name ASC;',
+    'SELECT id, name, color, is_confederation, is_un_entity FROM simulation_states WHERE simulation_id = ? AND absorbed_into_state_id IS NULL ORDER BY name ASC;',
     [simulationId]
   );
   return rows.map((row) => ({
@@ -39,9 +39,9 @@ async function applyUprisingTerritory(map, locals, { stateId, targetStateId }) {
 
 async function insertUprising(simulationId, values) {
   const result = await run(
-    `INSERT INTO simulation_uprisings (simulation_id, state_id, target_state_id, nationality_state_id, war_id, turn_number, city_ids, cell_count)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?);`,
-    [simulationId, values.stateId, values.targetStateId, values.nationalityStateId, values.warId, values.turnNumber,
+    `INSERT INTO simulation_uprisings (simulation_id, state_id, target_state_id, nationality_state_id, nationality_id, war_id, turn_number, city_ids, cell_count)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);`,
+    [simulationId, values.stateId, values.targetStateId, values.stateId, values.nationalityId, values.warId, values.turnNumber,
       JSON.stringify(values.cityIds), values.cellCount]
   );
   return Number(result.lastID);

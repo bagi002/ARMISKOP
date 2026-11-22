@@ -2,7 +2,6 @@ import { useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import ArmyProcurementPanel from './ArmyProcurementPanel';
 import SimulationArmyModals from './SimulationArmyModals';
-import SimulationSidebar from './SimulationSidebar';
 import ArmyBanner from './army/ArmyBanner';
 import ArmyNoticeToast from './army/ArmyNoticeToast';
 import ArmyOverviewView from './army/ArmyOverviewView';
@@ -51,7 +50,8 @@ function SimulationArmyDetailsView(props) {
   );
   const contractSummary = summarizeArmyContracts(armyContracts.contracts, Number(timelineFromSimulation(simulation)?.turn ?? 0));
   const holdingCount = army.groups.filter((group) => group.type === 'holding').length;
-  const purchaseTargetGroupId = commandCenter.selectedNode.isArmyRoot ? army.defaultGroupId : commandCenter.selectedNode.id;
+  // Nabavka uvijek defaultuje raspored u Rezervu; odatle se dalje rasporedjuje (REQ-SW-205).
+  const purchaseTargetGroupId = army.defaultGroupId;
 
   const nodeActions = {
     onCreateRootGroup: () => props.onOpenCreateGroup(null),
@@ -85,14 +85,12 @@ function SimulationArmyDetailsView(props) {
 
   return (
     <div className="simulation-home-layout">
-      <SimulationSidebar mode="simulation" simulationId={simulationId} activeItem="armies" />
-
       <div className="simulation-main-content armyv3-page">
-        <ArmyBanner army={army} simulation={simulation} simulationId={simulationId} holdingCount={holdingCount} unitCount={army.groups.length - holdingCount} onOpenAddWeapon={props.onOpenAddWeapon} />
+        <ArmyBanner commandCenter={commandCenter} army={army} simulation={simulation} simulationId={simulationId} holdingCount={holdingCount} unitCount={army.groups.length - holdingCount} onOpenAddWeapon={props.onOpenAddWeapon} />
         <ArmyViewNav view={view} badges={badges} onChange={openView} />
 
         {view === 'overview' ? (
-          <ArmyOverviewView army={army} simulation={simulation} commandCenter={commandCenter} armyContracts={armyContracts} incomingByNode={incomingByNode} onOpenView={openView} />
+          <ArmyOverviewView army={army} simulation={simulation} commandCenter={commandCenter} armyContracts={armyContracts} incomingByNode={incomingByNode} onOpenView={openView} isSaving={isSaving} onModernize={stackActions.onModernize} onRetire={stackActions.onRetire} />
         ) : null}
         {view === 'structure' ? (
           <ArmyStructureView commandCenter={commandCenter} incomingByNode={incomingByNode} isSaving={isSaving} nodeActions={nodeActions}

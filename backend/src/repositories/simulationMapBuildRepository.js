@@ -1,14 +1,20 @@
-import { MAP_CELL_KM2, MAP_GENERATOR_VERSION, buildMapLayout } from '../../../shared/map/index.js';
+import { MAP_CELL_KM2, MAP_GENERATOR_VERSION, buildMapLayout, computeGeographyAnchors, normalizeFixedGeography } from '../../../shared/map/index.js';
 import { insertSimulationMap } from './simulationMapRepository.js';
 
 // entries: [{ key, stateId, km2, groupKey }]; raspored se racuna istim
 // deterministickim algoritmom kao pregled u koraku rasporeda.
 // decor: normalizovana podesavanja detalja iz koraka "Detalji mape" ili null (REQ-SW-343).
-async function createSimulationMapFromLayout({ simulationId, seed, anchors, entries, decor = null }) {
+// Gotova geografija (REQ-SW-594): celije i vlasnici dolaze iz predefinisane mape, bez generatora.
+function layoutFromGeography(geography, territorial) {
+  const fixed = normalizeFixedGeography(geography, new Set(territorial.map((entry) => entry.key)));
+  return { continent: { cols: fixed.cols, rows: fixed.rows, landCells: fixed.landCells }, keys: fixed.holders, anchors: computeGeographyAnchors(fixed) };
+}
+
+async function createSimulationMapFromLayout({ simulationId, seed, anchors, entries, decor = null, geography = null }) {
   const territorial = entries.filter((entry) => entry.km2 > 0);
   if (territorial.length === 0) return null;
 
-  const layout = buildMapLayout({
+  const layout = geography ? layoutFromGeography(geography, territorial) : buildMapLayout({
     seed,
     states: territorial.map((entry) => ({ key: entry.key, km2: entry.km2, groupKey: entry.groupKey ?? null })),
     anchors

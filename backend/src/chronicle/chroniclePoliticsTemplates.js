@@ -47,6 +47,10 @@ const politicsTemplates = {
     (p) => ({ title: `${p.debtor.name} isplatila ratne reparacije`, body: `Drzava ${p.creditor.name} primila je i poslednju ratu; ukupno ${formatMoney(p.total)}.` }),
     (p) => ({ title: `Ratni dug izmiren`, body: `${p.debtor.name} je do kraja isplatila reparacije drzavi ${p.creditor.name} (${formatMoney(p.total)}).` })
   ],
+  state_unification: [
+    (p) => ({ title: `Ujedinjenje: ${p.state.name}`, body: `${p.absorbedName} se ujedinila sa drzavom ${p.state.name}. Teritorija, gradovi, vojska i obaveze sada su njeni; stanovnici zadrzavaju nacionalnost.` }),
+    (p) => ({ title: `${p.absorbedName} i ${p.state.name} su jedna drzava`, body: `Dvije drzave istog naroda su se ujedinile pod imenom ${p.state.name}.` })
+  ],
   un_treasury_empty: [
     (p) => ({ title: `Trezor UN je prazan`, body: `Ujedinjene nacije vise nemaju sredstava; pomoc i krediti cekaju nove uplate.`, details: [`Pre: ${formatMoney(p.previous)}`, `Sada: ${formatMoney(p.value)}`] }),
     (p) => ({ title: `UN bez novca`, body: `Trezor je pao na ${formatMoney(p.value)}; isplate se odlazu.` })
@@ -54,9 +58,9 @@ const politicsTemplates = {
   city_majority: [
     (p) => ({
       title: `${p.city.name}: nova vecina`,
-      body: `U gradu drzave ${p.state.name} najbrojniji su sada pripadnici naroda drzave ${p.nationality.name}${p.share !== null ? ` (${p.share}%)` : ''}, umesto naroda drzave ${p.previous.name}.`
+      body: `U gradu drzave ${p.state.name} najbrojnija nacionalnost je sada ${p.nationality.name}${p.share !== null ? ` (${p.share}%)` : ''}; ranije: ${p.previous.name}.`
     }),
-    (p) => ({ title: `Promena sastava stanovnistva: ${p.city.name}`, body: `Vecinu u gradu cine pripadnici naroda drzave ${p.nationality.name}.` })
+    (p) => ({ title: `Promena sastava stanovnistva: ${p.city.name}`, body: `Najbrojnija nacionalnost u gradu je sada ${p.nationality.name}.` })
   ]
 };
 

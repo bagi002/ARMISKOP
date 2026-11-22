@@ -14,7 +14,7 @@ function GdpFact({ gdp }) {
   const ratio = (gdp.gdpPerCapita / gdp.worldGdpPerCapita) * 100;
   return (
     <Fact label="BDP po stanovniku" tone={ratio < 75 ? 'negative' : ''} title={`Svetski prosek ${formatGdpPerCapita(gdp.worldGdpPerCapita)}`}>
-      {formatGdpPerCapita(gdp.gdpPerCapita)} <small className="muted-text">({formatShare(ratio)} sveta)</small>
+      {formatGdpPerCapita(gdp.gdpPerCapita)} <small className="ui-muted">({formatShare(ratio)} sveta)</small>
     </Fact>
   );
 }

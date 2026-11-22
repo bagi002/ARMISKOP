@@ -7,21 +7,21 @@ const ARCHIVE_CATEGORIES = [
   { key: 'un', label: 'UN' }
 ];
 
-// Pretraga arhive: tekst, kategorija vesti, drzava i godina.
+// Pretraga arhive: tekst, kategorija vesti, drzava i godina (polja u stilu igre, REQ-SW-591).
 function ChronicleArchiveFilters({ filters, onChange, states, years }) {
   const update = (key) => (event) => onChange({ ...filters, [key]: event.target.value });
   return (
     <div className="chronicle-filters">
-      <input type="search" placeholder="Pretraga vesti" value={filters.q} onChange={update('q')} aria-label="Pretraga vesti" />
-      <select value={filters.category} onChange={update('category')} aria-label="Kategorija">
+      <input className="dossier-search" type="search" placeholder="Pretraga vesti" value={filters.q} onChange={update('q')} aria-label="Pretraga vesti" />
+      <select className="dossier-select" value={filters.category} onChange={update('category')} aria-label="Kategorija">
         <option value="">Sve kategorije</option>
         {ARCHIVE_CATEGORIES.map((category) => <option key={category.key} value={category.key}>{category.label}</option>)}
       </select>
-      <select value={filters.stateId} onChange={update('stateId')} aria-label="Drzava">
+      <select className="dossier-select" value={filters.stateId} onChange={update('stateId')} aria-label="Drzava">
         <option value="">Sve drzave</option>
         {states.map((state) => <option key={state.id} value={state.id}>{stateFilterLabel(state)}</option>)}
       </select>
-      <select value={filters.year} onChange={update('year')} aria-label="Godina">
+      <select className="dossier-select" value={filters.year} onChange={update('year')} aria-label="Godina">
         <option value="">Sve godine</option>
         {years.map((year) => <option key={year} value={year}>{year}</option>)}
       </select>

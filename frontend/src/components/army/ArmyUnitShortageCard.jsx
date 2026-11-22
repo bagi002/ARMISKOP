@@ -1,15 +1,16 @@
+import GamePanel from '../ui/GamePanel';
 import { formatRoundedNumber } from '../../utils/displayNumber';
 
 // Lak pregled koliko kog naoruzanja fali jedinicama (REQ-SW-465); klik otvara naoruzanje te kategorije.
 function ArmyUnitShortageCard({ rows, unitCount, onOpenCategory }) {
   return (
-    <section className="panel-card army-card army-shortage-card">
+    <GamePanel chamfered={false} className="army-card army-shortage-card">
       <header className="army-card-head">
         <h2>Manjak naoruzanja u jedinicama</h2>
-        <span className="muted-text">po formacijskim tablicama {formatRoundedNumber(unitCount)} jedinica</span>
+        <span className="ui-muted">po formacijskim tablicama {formatRoundedNumber(unitCount)} jedinica</span>
       </header>
-      {unitCount === 0 ? <p className="muted-text">Vojska jos nema jedinica.</p> : null}
-      {unitCount > 0 && rows.length === 0 ? <p className="muted-text">Sve jedinice su popunjene.</p> : null}
+      {unitCount === 0 ? <p className="ui-muted">Vojska jos nema jedinica.</p> : null}
+      {unitCount > 0 && rows.length === 0 ? <p className="ui-muted">Sve jedinice su popunjene.</p> : null}
       {rows.length > 0 ? (
         <ul className="army-shortage-list">
           {rows.map((row) => (
@@ -31,9 +32,9 @@ function ArmyUnitShortageCard({ rows, unitCount, onOpenCategory }) {
         </ul>
       ) : null}
       {rows.some((row) => row.value === 'small_arms') ? (
-        <p className="muted-text army-card-note">Mjesto za ostalo naoruzanje jedinica otvaraju tek vojnici sa puskom, pa se taj manjak vidi kada puske stignu.</p>
+        <p className="ui-muted army-card-note">Mjesto za ostalo naoruzanje jedinica otvaraju tek vojnici sa puskom, pa se taj manjak vidi kada puske stignu.</p>
       ) : null}
-    </section>
+    </GamePanel>
   );
 }
 

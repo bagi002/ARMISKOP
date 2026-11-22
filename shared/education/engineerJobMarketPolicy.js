@@ -18,16 +18,20 @@ function resolveSwitchChance(gain) {
   return Math.min(JOB_SWITCH_MAX_CHANCE, JOB_SWITCH_CHANCE_PER_GAIN * (gain - 1));
 }
 
+function isCompatriot(engineer, nationalityId) {
+  return nationalityId !== null && nationalityId !== undefined && engineer.nationalityId === nationalityId;
+}
+
 // Prinudni gubitak posla: zatvorena fabrika ili grad pod drugom drzavom (ostaje samo inzenjer
-// nacionalnosti nove drzave, koji prelazi da radi za nju). Grad koji ostaje u istoj konfederaciji
+// ciju nacionalnost nova drzava ima kao titularnu (REQ-SW-641), koji prelazi da radi za nju). Grad koji ostaje u istoj konfederaciji
 // (scopeOf, REQ-SW-512) ne prekida posao; drzava rada postaje drzava fabrike.
-function resolveForcedJobLoss(engineers, factoryById, scopeOf = ownScope) {
+function resolveForcedJobLoss(engineers, factoryById, scopeOf = ownScope, nationalityOfState = () => null) {
   return engineers.map((engineer) => {
     if (engineer.factoryId === null) return { ...engineer, lostJob: false };
     const factory = factoryById.get(engineer.factoryId);
     if (!factory) return { ...engineer, factoryId: null, lostJob: true };
     if (factory.stateId === engineer.workStateId) return { ...engineer, lostJob: false };
-    if (scopeOf(factory.stateId) === scopeOf(engineer.workStateId) || factory.stateId === engineer.nationalityStateId) {
+    if (scopeOf(factory.stateId) === scopeOf(engineer.workStateId) || isCompatriot(engineer, nationalityOfState(factory.stateId))) {
       return { ...engineer, workStateId: factory.stateId, lostJob: false };
     }
     return { ...engineer, factoryId: null, lostJob: true };

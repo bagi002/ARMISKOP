@@ -24,7 +24,7 @@ async function getStateInSimulation(simulationId, stateId) {
     `
       SELECT id, simulation_id, name, starting_budget, territories, is_confederation, color
       FROM simulation_states
-      WHERE simulation_id = ? AND id = ? AND is_un_entity = 0;
+      WHERE simulation_id = ? AND id = ? AND is_un_entity = 0 AND absorbed_into_state_id IS NULL;
     `,
     [simulationId, stateId]
   );
@@ -57,7 +57,7 @@ async function getStateDeletionSnapshot(simulationId, stateId) {
           ELSE COALESCE(ss.territories, 0)
         END AS total_territories
       FROM simulation_states ss
-      WHERE ss.simulation_id = ? AND ss.id = ? AND ss.is_un_entity = 0;
+      WHERE ss.simulation_id = ? AND ss.id = ? AND ss.is_un_entity = 0 AND ss.absorbed_into_state_id IS NULL;
     `,
     [simulationId, stateId]
   );
@@ -87,7 +87,7 @@ async function validateConfederationMembers(simulationId, confederationStateId, 
     `
       SELECT id, name, is_confederation
       FROM simulation_states
-      WHERE simulation_id = ? AND id IN (${inClause}) AND is_un_entity = 0;
+      WHERE simulation_id = ? AND id IN (${inClause}) AND is_un_entity = 0 AND absorbed_into_state_id IS NULL;
     `,
     [simulationId, ...memberIds]
   );
@@ -148,6 +148,13 @@ async function replaceConfederationMembers(simulationId, confederationStateId, m
       `,
       [simulationId, confederationStateId, member.stateId, member.contributionPercent]
     );
+  }
+
+  if (memberBudgets.length === 1) {
+    const { scheduleConfederationCollapseIfSingleton } = await import(
+      '../services/confederation/confederationCollapseService.js'
+    );
+    await scheduleConfederationCollapseIfSingleton(simulationId, confederationStateId);
   }
 }
 

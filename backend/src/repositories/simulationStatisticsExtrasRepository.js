@@ -12,7 +12,7 @@ function countByCity(rows) {
 
 // Map(stateId -> { unemploymentPercent, factoryCount, universityCount, infrastructureAvg, soldiers }) (REQ-SW-510).
 async function loadStateStatisticsExtras(simulationId) {
-  const stateRows = await all('SELECT id FROM simulation_states WHERE simulation_id = ? AND is_un_entity = 0;', [simulationId]);
+  const stateRows = await all('SELECT id FROM simulation_states WHERE simulation_id = ? AND is_un_entity = 0 AND absorbed_into_state_id IS NULL;', [simulationId]);
   const cities = await listSimulationCities(simulationId);
   const factories = await listSimulationFactories(simulationId);
   const factoriesByCity = groupFactoriesByCity(factories);

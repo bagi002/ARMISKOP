@@ -33,7 +33,7 @@ function mapEngineerRow(row) {
     skill: row.skill,
     level: Number(row.level),
     xp: Number(row.xp),
-    nationalityStateId: Number(row.nationality_state_id),
+    nationalityId: nullableNumber(row.nationality_id),
     homeStateId: Number(row.home_state_id),
     workStateId: Number(row.work_state_id),
     universityId: nullableNumber(row.university_id),
@@ -82,26 +82,29 @@ function attachFactoryEngineers(factories, engineerRows) {
 }
 
 // context: { turnNumber, factoryById: Map, stateById: Map(id -> { name, color }), postByEngineerId?: Map(id -> post),
-//   confederationOf?: Map(memberStateId -> confederationId) }.
+//   nationalityById?: Map(id -> { name, color }), confederationOf?: Map(memberStateId -> confederationId) }.
 function presentEngineer(engineer, context) {
   const factory = engineer.factoryId === null ? null : context.factoryById.get(engineer.factoryId) ?? null;
   const state = (id) => context.stateById.get(id) ?? { name: 'Nepoznata drzava', color: null };
   const governmentPost = context.postByEngineerId?.get(engineer.id) ?? null;
   const scopeOf = (id) => context.confederationOf?.get(id) ?? id;
   const confederationId = context.confederationOf?.get(engineer.workStateId) ?? null;
+  const diplomat = context.diplomatByEngineerId?.get(engineer.id) ?? null;
   const governmentStateId = governmentPost ? context.governmentStateByEngineerId?.get(engineer.id) ?? engineer.workStateId : null;
   return {
     ...engineer,
     ...presentEngineerPerk(engineer),
     fullName: `${engineer.firstName} ${engineer.lastName}`,
-    status: governmentPost ? 'government' : factory ? 'employed' : 'unemployed',
+    status: governmentPost ? 'government' : diplomat ? 'diplomat' : factory ? 'employed' : 'unemployed',
+    embassyHostStateId: diplomat?.hostStateId ?? null,
+    embassyHostStateName: diplomat ? state(diplomat.hostStateId).name : null,
     governmentPost,
     governmentPostLabel: governmentPost ? resolvePostLabel(governmentPost) : null,
     governmentStateId,
     governmentStateName: governmentStateId === null ? null : state(governmentStateId).name,
     isEmigrant: scopeOf(engineer.workStateId) !== scopeOf(engineer.homeStateId),
-    nationalityName: state(engineer.nationalityStateId).name,
-    nationalityColor: state(engineer.nationalityStateId).color,
+    nationalityName: context.nationalityById?.get(engineer.nationalityId)?.name ?? 'Nepoznata nacionalnost',
+    nationalityColor: context.nationalityById?.get(engineer.nationalityId)?.color ?? null,
     homeStateName: state(engineer.homeStateId).name,
     workStateName: state(engineer.workStateId).name,
     workStateColor: state(engineer.workStateId).color,

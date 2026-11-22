@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { categoryLabel } from '../../utils/procurementUi';
 import { splitProductsByAvailability } from '../../utils/productLifecycleUi';
+import { EmptyState, GamePanel } from '../ui';
 import WithdrawnProductsTable from '../procurement/WithdrawnProductsTable';
 import CompanyProductCard from './CompanyProductCard';
 
@@ -16,20 +17,18 @@ function CompanyProductsSection({ detail }) {
 
   return (
     <section className="companies-products-section">
-      <header className="panel-card companies-product-toolbar">
-        <div><h3>Ponuda kompanije</h3><p className="muted-text">{active.length} proizvoda u ponudi · Zalihe, kapacitet i interesovanje kupaca</p></div>
-        <label>Pretrazi proizvode<input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Naziv ili kategorija" /></label>
-      </header>
+      <GamePanel eyebrow="Ponuda" title="Ponuda kompanije" chamfered={false} className="companies-product-toolbar">
+        <div className="co-toolbar">
+          <p className="so-note">{active.length} proizvoda u ponudi · Zalihe, kapacitet i interesovanje kupaca</p>
+          <label>Pretrazi proizvode<input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Naziv ili kategorija" /></label>
+        </div>
+      </GamePanel>
       {active.length ? <div className="companies-product-grid">
         {active.map((product) => <CompanyProductCard key={product.id} product={product} threshold={threshold} timeline={detail.timeline} />)}
-      </div> : <p className="panel-card muted-text" role="status">Nema proizvoda u ponudi koji odgovaraju pretrazi.</p>}
-      <section className="panel-card companies-withdrawn-products">
-        <div className="market-history-header">
-          <h3>Povuceno naoruzanje</h3>
-          <p className="muted-text">Ukupno: {withdrawn.length}</p>
-        </div>
+      </div> : <GamePanel chamfered={false}><EmptyState title="Nema proizvoda" message="Nema proizvoda u ponudi koji odgovaraju pretrazi." /></GamePanel>}
+      <GamePanel eyebrow="Arhiva" title={`Povuceno naoruzanje (${withdrawn.length})`} chamfered={false} className="companies-withdrawn-products">
         <WithdrawnProductsTable products={withdrawn} timeline={detail.timeline} showCompany={false} />
-      </section>
+      </GamePanel>
     </section>
   );
 }

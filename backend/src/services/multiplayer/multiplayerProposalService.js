@@ -8,6 +8,7 @@ import {
 } from '../../repositories/simulationMultiplayerProposalRepository.js';
 import { createSimulationStateBudgetTransferRecord } from '../simulationStateBudgetTransferService.js';
 import { addWarParticipantRecords, createPeaceAgreementRecord } from '../simulationWarService.js';
+import { mapStateNames } from '../../repositories/simulationPlayerRepository.js';
 import { budgetTransferConsent, peaceConsent, warParticipantsConsent } from './consentRules.js';
 
 const CONSENT_RESOLVERS = {
@@ -35,13 +36,15 @@ function forbidden(message) {
 async function proposeIfConsentNeeded(kind, ctx) {
   const consent = await CONSENT_RESOLVERS[kind](ctx);
   if (consent.denial) throw forbidden(consent.denial);
-  if (consent.requiredPlayerIds.length === 0) return null;
+  const requiredAiStateIds = consent.requiredAiStateIds ?? [];
+  if (consent.requiredPlayerIds.length === 0 && requiredAiStateIds.length === 0) return null;
   return insertProposal(ctx.simulationId, {
     kind,
     payload: consent.payload,
     summary: consent.summary,
     proposerPlayerId: ctx.playerId,
     requiredPlayerIds: consent.requiredPlayerIds,
+    requiredAiStateIds,
     createdTurn: await currentTurn(ctx.simulationId)
   });
 }
@@ -51,6 +54,12 @@ async function loadPendingProposal(simulationId, proposalId) {
   if (!proposal) throw Object.assign(new Error('Predlog nije pronadjen.'), { statusCode: 404 });
   if (proposal.status !== 'pending') throw new Error('Predlog je vec zatvoren.');
   return proposal;
+}
+
+// Predlog se izvrsava tek kada su pristali svi igraci i sve AI drzave (AI odlucuje u obracunu poteza, REQ-SW-574).
+function isFullyApproved(proposal) {
+  return proposal.requiredPlayerIds.every((id) => proposal.approvedPlayerIds.includes(id))
+    && proposal.requiredAiStateIds.every((id) => proposal.aiApprovedStateIds.includes(id));
 }
 
 async function executeProposal(simulationId, proposal) {
@@ -69,7 +78,7 @@ async function acceptProposal(simulationId, playerId, proposalId) {
   if (!proposal.requiredPlayerIds.includes(playerId)) throw forbidden('Ovaj predlog ne ceka tvoj pristanak.');
   const approved = [...new Set([...proposal.approvedPlayerIds, playerId])];
   await saveApprovals(simulationId, proposal.id, approved);
-  const complete = proposal.requiredPlayerIds.every((id) => approved.includes(id));
+  const complete = isFullyApproved({ ...proposal, approvedPlayerIds: approved });
   return complete ? executeProposal(simulationId, { ...proposal, approvedPlayerIds: approved }) : findProposal(simulationId, proposal.id);
 }
 
@@ -84,8 +93,17 @@ async function rejectProposal(simulationId, playerId, proposalId) {
   return findProposal(simulationId, proposal.id);
 }
 
-function listProposals(simulationId) {
-  return listRecentProposals(simulationId);
+// Inbox prikazuje i AI drzave koje jos odlucuju, sa imenom.
+async function listProposals(simulationId) {
+  const proposals = await listRecentProposals(simulationId);
+  if (!proposals.some((proposal) => proposal.requiredAiStateIds.length)) return proposals;
+  const names = await mapStateNames(simulationId);
+  return proposals.map((proposal) => ({
+    ...proposal,
+    requiredAiStates: proposal.requiredAiStateIds.map((id) => ({
+      id, name: names.get(id) ?? `Drzava ${id}`, approved: proposal.aiApprovedStateIds.includes(id)
+    }))
+  }));
 }
 
-export { acceptProposal, listProposals, proposeIfConsentNeeded, rejectProposal };
+export { acceptProposal, executeProposal, isFullyApproved, listProposals, proposeIfConsentNeeded, rejectProposal };

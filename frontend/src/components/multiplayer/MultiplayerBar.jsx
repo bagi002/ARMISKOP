@@ -1,74 +1,50 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { useMultiplayer } from '../../context/MultiplayerContext';
-import { PROPOSAL_EVENT } from '../../utils/multiplayerSeat';
+import { PROPOSAL_EVENT, requestTurnRefresh } from '../../utils/multiplayerSeat';
 import { splitProposals } from '../../utils/multiplayerOwnershipUi';
 import MultiplayerProposalsPanel from './MultiplayerProposalsPanel';
-import MultiplayerReadyButton from './MultiplayerReadyButton';
+import { GameButton, useToast } from '../ui';
 
-function useProposalNotice() {
-  const [notice, setNotice] = useState('');
+// Poslat predlog drugom igracu javlja se kao Toast (REQ-SW-592).
+function useProposalToast() {
+  const { notify } = useToast();
   useEffect(() => {
-    let timer = null;
-    const onProposal = (event) => {
-      setNotice(`Predlog "${event.detail?.summary ?? ''}" je poslat i ceka pristanak drugog igraca.`);
-      clearTimeout(timer);
-      timer = setTimeout(() => setNotice(''), 8000);
-    };
+    const onProposal = (event) => notify({
+      tone: 'gold', title: 'Predlog poslat', message: `"${event.detail?.summary ?? ''}" ceka pristanak drugog igraca.`, duration: 8000
+    });
     globalThis.addEventListener(PROPOSAL_EVENT, onProposal);
-    return () => {
-      clearTimeout(timer);
-      globalThis.removeEventListener(PROPOSAL_EVENT, onProposal);
-    };
-  }, []);
-  return notice;
+    return () => globalThis.removeEventListener(PROPOSAL_EVENT, onProposal);
+  }, [notify]);
 }
 
-const AUTO_RELOAD_DELAY_MS = 1500;
-
-// Kada su svi igraci potvrdili i potez je izvrsen, stranica se sama ponovo ucitava sa novim podacima (REQ-SW-232).
-function useAutoReloadOnTurn(turnChanged, acknowledgeTurn) {
-  useEffect(() => {
-    if (!turnChanged) return undefined;
-    const timer = setTimeout(() => {
-      acknowledgeTurn();
-      globalThis.location.reload();
-    }, AUTO_RELOAD_DELAY_MS);
-    return () => clearTimeout(timer);
-  }, [turnChanged]); // eslint-disable-line react-hooks/exhaustive-deps
-}
-
+// Dugme spremnosti i cipovi spremnosti su u HUD-u ljuske (REQ-SW-572, REQ-SW-577); traka ostaje za identitet i predloge.
+// Novi potez se ucitava meko u ljusci (useSeatTurnRefresh), bez ponovnog ucitavanja stranice; inbox stanje je u kontekstu.
 function MultiplayerBar() {
-  const { player, status, leaveSeat, turnChanged, acknowledgeTurn } = useMultiplayer();
-  useAutoReloadOnTurn(turnChanged, acknowledgeTurn);
-  const [isInboxOpen, setIsInboxOpen] = useState(false);
-  const notice = useProposalNotice();
+  const { player, status, leaveSeat, turnChanged, isInboxOpen, setInboxOpen, autoSeat, ownedStates } = useMultiplayer();
+  useProposalToast();
   const awaitingCount = splitProposals(status?.proposals ?? [], player?.id).awaitingMe.length;
+  // Single player (REQ-SW-580): "Igras kao <drzava>", bez promjene sjedista; predlozi samo ako postoje (prema AI drzavama).
+  const hasProposals = (status?.proposals ?? []).length > 0;
+  const identity = autoSeat && ownedStates?.length ? ownedStates.map((state) => state.name).join(', ') : player.name;
 
   return (
     <div className="multiplayer-bar-wrapper">
       <div className="panel-card multiplayer-bar">
         <span className="multiplayer-identity">
           <span className="multiplayer-player-dot" style={{ background: player.color ?? '#888' }} aria-hidden="true" />
-          Igras kao <strong>{player.name}</strong>
-          <button type="button" className="button ghost" onClick={leaveSeat}>Promeni</button>
+          Igras kao <strong>{identity}</strong>
+          {autoSeat ? null : <GameButton variant="ghost" onClick={leaveSeat}>Promeni</GameButton>}
         </span>
-        <span className="multiplayer-readiness" aria-label="Spremnost igraca">
-          {(status?.players ?? []).map((entry) => (
-            <span key={entry.id} className={`multiplayer-pill ${entry.ready ? 'ready' : ''}`} title={entry.ready ? 'Spreman' : 'Jos igra'}>
-              {entry.name} {entry.ready ? '✓' : '…'}
-            </span>
-          ))}
-        </span>
-        <button type="button" className={`button ${awaitingCount > 0 ? 'primary' : 'secondary'}`} onClick={() => setIsInboxOpen((open) => !open)}>
-          Predlozi{awaitingCount > 0 ? ` (${awaitingCount})` : ''}
-        </button>
-        <MultiplayerReadyButton className="button primary" />
+        {!autoSeat || hasProposals ? (
+          <GameButton onClick={() => setInboxOpen((open) => !open)} variant={awaitingCount > 0 ? 'primary' : 'secondary'}>
+            Predlozi{awaitingCount > 0 ? ` (${awaitingCount})` : ''}
+          </GameButton>
+        ) : null}
       </div>
-      {notice ? <p className="form-message success multiplayer-notice">{notice}</p> : null}
       {turnChanged ? (
         <div className="panel-card multiplayer-turn-banner">
           <span>Novi potez je izvrsen. Ucitavam nove podatke...</span>
-          <button type="button" className="button ghost" onClick={() => { acknowledgeTurn(); globalThis.location.reload(); }}>Osvezi odmah</button>
+          <GameButton variant="ghost" onClick={requestTurnRefresh}>Osvezi odmah</GameButton>
         </div>
       ) : null}
       {isInboxOpen ? <div className="panel-card multiplayer-inbox"><MultiplayerProposalsPanel /></div> : null}

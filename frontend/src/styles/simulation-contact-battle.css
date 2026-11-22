@@ -1,18 +1,4 @@
 /* Bitke susreta, vazduhoplovne baze i pravila bitaka (REQ-SW-357, REQ-SW-358, REQ-SW-360). */
-.battle-contact-strength { display: grid; gap: .9rem; }
-.battle-contact-strength header { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; flex-wrap: wrap; }
-.battle-contact-strength h3 { margin: 0; }
-.battle-contact-side { display: grid; gap: .35rem; }
-.battle-contact-side p { margin: 0; font-size: .8rem; }
-.battle-contact-side-head { display: flex; gap: .6rem; align-items: baseline; flex-wrap: wrap; }
-.battle-contact-side-head span { font-size: .7rem; text-transform: uppercase; letter-spacing: .12em; color: #afc8b3; }
-.battle-contact-side.defender .battle-contact-side-head span { color: #ddbaa9; }
-.battle-contact-side-head em { margin-left: auto; font-style: normal; color: var(--text-secondary); }
-.battle-contact-track { position: relative; height: .7rem; border-radius: 999px; background: #0f1813; border: 1px solid #ffffff1a; overflow: hidden; }
-.battle-contact-fill { position: absolute; inset: 0 auto 0 0; background: #6c9b79; border-radius: 999px; }
-.battle-contact-side.defender .battle-contact-fill { background: #a47765; }
-.battle-contact-threshold { position: absolute; top: -2px; bottom: -2px; width: 2px; background: #f2b84b; }
-.battle-contact-result { margin: 0; padding: .6rem .8rem; border-radius: .6rem; background: #f2b84b14; border: 1px solid #f2b84b40; }
 
 .battle-surroundings { display: grid; gap: .6rem; }
 .battle-surroundings header { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; flex-wrap: wrap; }
@@ -27,13 +13,13 @@
 .battle-rules-panel header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
 .battle-rules-panel h2 { margin: 0; font-size: 1.1rem; }
 .battle-rules-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: .6rem 1rem; margin: 0; }
-.battle-rules-grid dt { font-size: .75rem; color: var(--text-secondary); }
+.battle-rules-grid dt { font-size: .75rem; color: var(--ui-dim); }
 .battle-rules-grid dd { margin: .15rem 0 0; font-weight: 600; }
 .battle-rules-grid input { width: 100%; }
 .battle-rules-actions { display: flex; gap: .5rem; margin-top: .8rem; }
 
 .map-air-base-panel p { margin: .4rem 0; }
-.form-message.warning { color: #f2b84b; }
+.form-message.warning { color: var(--ui-gold-bright); }
 
 @media (max-width: 760px) {
   .battle-surroundings-frame { height: 260px; }

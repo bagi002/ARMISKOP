@@ -4,8 +4,18 @@ import { formatRoundedNumber } from '../../utils/displayNumber';
 import { formatUpkeepRateLabel } from '../../utils/armyReadinessUi';
 import { resolveReadinessMix } from '../../utils/stateArmyUpkeepUi';
 import DashCard from './DashCard';
+import { DataTable, EmptyState, GameButton } from '../ui';
 
 const COLLAPSED_ROWS = 10;
+const upkeepColumns = [
+  { key: 'name', label: 'Naoruzanje', render: (weapon) => <strong>{weapon.name}</strong> },
+  { key: 'categoryLabel', label: 'Kategorija' },
+  { key: 'quantity', label: 'Kolicina', render: (weapon) => formatRoundedNumber(weapon.quantity) },
+  { key: 'readiness', label: 'Spremnost', render: (weapon) => <small>{resolveReadinessMix(weapon.readiness)}</small> },
+  { key: 'unitPrice', label: 'Cena po komadu', render: (weapon) => formatEur(weapon.unitPrice) },
+  { key: 'upkeepPerUnit', label: 'Odrzavanje po komadu', render: (weapon) => formatEur(weapon.upkeepPerUnit) },
+  { key: 'upkeep', label: 'Odrzavanje po potezu', render: (weapon) => <strong>{formatEur(weapon.upkeep)}</strong> }
+];
 const BUCKETS = [
   { key: 'active', label: 'Aktivno' },
   { key: 'reserve', label: 'Rezerva' },
@@ -20,7 +30,7 @@ function StateArmyUpkeepCard({ upkeep }) {
   if (!upkeep || upkeep.weapons.length === 0) {
     return (
       <DashCard title="Odrzavanje naoruzanja" className="state-upkeep-card">
-        <p className="muted-text">Drzava nema naoruzanja u vojskama.</p>
+        <EmptyState title="Nema naoruzanja" message="Drzava nema naoruzanja u vojskama." />
       </DashCard>
     );
   }
@@ -47,36 +57,23 @@ function StateArmyUpkeepCard({ upkeep }) {
           </button>
         ))}
       </div>
-      <div className="state-debt-table-wrap">
-        <table className="state-econ-table state-upkeep-table">
-          <thead>
-            <tr>
-              <th>Naoruzanje</th><th>Kategorija</th><th>Kolicina</th><th>Spremnost</th>
-              <th>Cena po komadu</th><th>Odrzavanje po komadu</th><th>Odrzavanje po potezu</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((weapon) => (
-              <tr key={`${weapon.category}-${weapon.name}`}>
-                <td><strong>{weapon.name}</strong></td>
-                <td>{weapon.categoryLabel}</td>
-                <td>{formatRoundedNumber(weapon.quantity)}</td>
-                <td><small>{resolveReadinessMix(weapon.readiness)}</small></td>
-                <td>{formatEur(weapon.unitPrice)}</td>
-                <td>{formatEur(weapon.upkeepPerUnit)}</td>
-                <td><strong>{formatEur(weapon.upkeep)}</strong></td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <DataTable
+        className="state-econ-table state-upkeep-table"
+        wrapClassName="state-debt-table-wrap"
+        label="Odrzavanje naoruzanja"
+        columns={upkeepColumns}
+        rows={rows}
+        rowKey={(weapon) => `${weapon.category}-${weapon.name}`}
+        emptyTitle="Nema naoruzanja"
+        emptyMessage="Nijedan tip naoruzanja ne odgovara izabranoj kategoriji."
+      />
       {filtered.length > COLLAPSED_ROWS ? (
-        <button type="button" className="button ghost state-upkeep-more" onClick={() => setShowAll(!showAll)}>
+        <GameButton variant="ghost" className="state-upkeep-more" onClick={() => setShowAll(!showAll)}>
           {showAll ? 'Prikazi manje' : `Prikazi sve (${filtered.length})`}
-        </button>
+        </GameButton>
       ) : null}
       {armies.length > 1 ? (
-        <p className="muted-text state-economy-note">
+        <p className="ui-muted state-economy-note">
           Po vojsci: {armies.map((army) => `${army.name} ${formatEur(army.upkeep)}`).join(' | ')}
         </p>
       ) : null}

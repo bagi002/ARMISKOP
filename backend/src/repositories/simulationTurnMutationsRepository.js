@@ -46,7 +46,7 @@ async function applyTurnStateBudgetMutations(simulationId) {
 
   await applyTerritoryBudgetGain(turnIncomes.incomes);
   await applyConfederationTurnContributions(simulationId, turnIncomes.contributions);
-  await applyCreditInstallmentRepayments(simulationId);
+  await applyCreditInstallmentRepayments(simulationId, turnIncomes.incomes);
   await applyPeaceReparationInstallments(simulationId);
   await applyPeaceTributes(simulationId, turnIncomes.incomes);
   await applyUnMemberTaxContributions(simulationId, turnIncomes.incomes);

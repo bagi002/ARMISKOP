@@ -41,8 +41,12 @@ function armyCoversEnemy(world, army, enemyId) {
   return army.goals.some((goal) => goalCoversEnemy(world, goal, enemyId));
 }
 
-function resolveNewArmyName(stateLabel, takenNames) {
+function resolveNewArmyName(stateLabel, takenNames, plannedNames = []) {
   const taken = new Set(takenNames.map((name) => String(name).trim().toLowerCase()));
+  for (const planned of plannedNames) {
+    const name = String(planned ?? '').trim();
+    if (name && !taken.has(name.toLowerCase())) return name;
+  }
   const base = `Vojska ${stateLabel}`;
   if (!taken.has(base.toLowerCase())) return base;
   for (let number = 2; ; number += 1) {
@@ -51,7 +55,7 @@ function resolveNewArmyName(stateLabel, takenNames) {
   }
 }
 
-function planCreateArmy(world, params, takenNames) {
+function planCreateArmy(world, params, takenNames, plannedNames = []) {
   const empty = { actions: [], skipped: [], notes: [] };
   if (world.armies.length >= params.maxArmies) {
     return { ...empty, notes: [`Drzava vec ima ${world.armies.length} vojski (najvise ${params.maxArmies}).`] };
@@ -63,7 +67,7 @@ function planCreateArmy(world, params, takenNames) {
     if (uncovered.length) reason = `Front prema ${uncovered.map((id) => stateName(world, id)).join(', ')} ne pokriva nijedna vojska`;
   }
   if (!reason) return { ...empty, notes: ['Sve vojske i frontovi su pokriveni.'] };
-  const name = resolveNewArmyName(world.stateName, takenNames);
+  const name = resolveNewArmyName(world.stateName, takenNames, plannedNames);
   return { ...empty, actions: [{ name, reason: `${name}: ${reason}` }] };
 }
 

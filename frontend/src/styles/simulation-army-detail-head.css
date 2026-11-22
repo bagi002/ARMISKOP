@@ -11,7 +11,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
-  color: var(--text-secondary);
+  color: var(--ui-dim);
 }
 
 .armyv3-breadcrumb-link {
@@ -19,13 +19,13 @@
   background: transparent;
   padding: 0;
   font: inherit;
-  color: #9fd3b4;
+  color: var(--ui-green);
   cursor: pointer;
   text-decoration: underline dotted;
 }
 
 .armyv3-breadcrumb-link:disabled {
-  color: var(--text-primary);
+  color: var(--ui-ink);
   font-weight: 700;
   cursor: default;
   text-decoration: none;
@@ -39,5 +39,124 @@
 }
 
 .armyv3-detail-stat { display: flex; align-items: baseline; gap: 0.4rem; }
-.armyv3-detail-stat dt { color: var(--text-secondary); font-size: 0.78rem; }
+.armyv3-detail-stat dt { color: var(--ui-dim); font-size: 0.78rem; }
 .armyv3-detail-stat dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+.armyv3-detail-card {
+  display: grid;
+  align-content: start;
+  gap: 0.8rem;
+  min-width: 0;
+  background:
+    radial-gradient(circle at top left, color-mix(in srgb, var(--ui-moss) 14%, transparent), transparent 45%),
+    linear-gradient(145deg, color-mix(in srgb, var(--ui-bg-raised) 94%, transparent), color-mix(in srgb, var(--ui-bg-raised) 95%, transparent));
+}
+
+.armyv3-detail-search {
+  flex: 0 1 280px;
+  padding: 0.42rem 0.65rem;
+}
+
+.armyv3-empty-block {
+  margin: 0;
+  border: 1px dashed color-mix(in srgb, var(--ui-green-mid) 45%, transparent);
+  border-radius: 0.7rem;
+  background: color-mix(in srgb, var(--ui-bg-raised) 60%, transparent);
+  padding: 0.9rem;
+}
+
+.armyv3-category-block {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.army-un-limit-notice {
+  display: grid;
+  gap: 0.45rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--ui-blue-deep);
+  background-color: color-mix(in srgb, var(--ui-blue-deep) 18%, transparent);
+  padding: 0.72rem 0.8rem;
+  color: var(--ui-ink);
+}
+
+.army-un-limit-notice p {
+  margin: 0;
+}
+
+.army-un-limit-notice.is-exceeded,
+.army-un-limit-notice.is-blocked {
+  border-color: var(--ui-red-deep);
+  background-color: color-mix(in srgb, var(--ui-red-deep) 16%, transparent);
+}
+
+.army-un-limit-notice.is-blocked strong,
+.army-un-limit-warning {
+  color: var(--ui-blush);
+}
+
+.army-un-limit-figures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.2rem;
+  margin: 0;
+}
+
+.army-un-limit-figures dt {
+  font-size: 0.75rem;
+  color: var(--ui-dim);
+}
+
+.army-un-limit-figures dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.army-un-limit-source,
+.army-un-limit-hint {
+  font-size: 0.8rem;
+  color: var(--ui-dim);
+}
+
+.army-sale-modes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.army-sale-factor {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.army-sale-factor input[type='range'] {
+  width: 100%;
+  accent-color: var(--ui-green);
+}
+
+.army-sale-quote {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 0.5rem;
+  margin: 0;
+}
+
+.army-sale-quote > div {
+  padding: 0.5rem 0.7rem;
+  border: 1px solid color-mix(in srgb, var(--ui-white) 10%, transparent);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--ui-white) 3%, transparent);
+}
+
+.army-sale-quote dt {
+  font-size: 0.75rem;
+  opacity: 0.7;
+}
+
+.army-sale-quote dd {
+  margin: 0.15rem 0 0;
+}
+
+.army-sale-quote > div.is-negative dd {
+  color: var(--ui-orange);
+}

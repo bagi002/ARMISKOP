@@ -15,6 +15,7 @@ import { listPremierMayTune, listStateMandateRows } from '../../repositories/gov
 import { listStatePendingDecisions } from '../../repositories/government/pendingDecisionRepository.js';
 import { listSimulationEngineers } from '../../repositories/simulationEngineerRepository.js';
 import { loadStateGovernment } from '../../repositories/simulationGovernmentBonusRepository.js';
+import { loadDiplomatEngineerIds } from '../../repositories/embassy/embassyRepository.js';
 import { loadEngineerContext } from '../education/engineerReadService.js';
 import { loadEconomySimulation } from '../simulationEconomyService.js';
 import { loadStateOrThrow } from '../simulationStateEconomyService.js';
@@ -56,10 +57,12 @@ async function getStateGovernmentRecord(simulationIdValue, stateIdValue) {
   const government = await loadStateGovernment(state.id);
   const context = await loadEngineerContext(simulation.id);
   const workStateIds = await loadGovernmentWorkStateIds(simulation.id, state.id);
+  const diplomatIds = await loadDiplomatEngineerIds(simulation.id);
   const candidates = (await listSimulationEngineers(simulation.id))
-    .filter((engineer) => workStateIds.has(engineer.workStateId))
+    .filter((engineer) => workStateIds.has(engineer.workStateId) && !diplomatIds.has(engineer.id))
     .map((engineer) => presentEngineer(engineer, context));
   const presented = new Map(candidates.map((engineer) => [engineer.id, engineer]));
+  const decisions = state.isUnEntity ? { pending: [], recent: [] } : await listStatePendingDecisions(state.id, { limit: 30 });
   return {
     simulation,
     state: { id: state.id, name: state.name, color: state.color ?? null },
@@ -76,7 +79,9 @@ async function getStateGovernmentRecord(simulationIdValue, stateIdValue) {
     bonusTexts: listBonusTexts(government.bonuses),
     candidates,
     ...(await loadMandateSummary(state.id)),
-    pendingDecisions: state.isUnEntity ? [] : (await listStatePendingDecisions(state.id)).pending
+    pendingDecisions: decisions.pending,
+    // Rijesene odluke (najnovije prvo) za vremensku liniju resora (REQ-SW-624).
+    recentDecisions: decisions.recent
   };
 }
 

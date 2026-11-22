@@ -11,9 +11,30 @@ async function ownerByStateJoin(sql, params) {
 
 function findStatePlayer(simulationId, stateId) {
   return ownerByStateJoin(
-    'SELECT player_id FROM simulation_states WHERE simulation_id = ? AND id = ? AND is_un_entity = 0;',
+    'SELECT player_id FROM simulation_states WHERE simulation_id = ? AND id = ? AND is_un_entity = 0 AND absorbed_into_state_id IS NULL;',
     [simulationId, stateId]
   );
+}
+
+// Da li je stateId konfederacija i da li igrac vodi bar jednu njenu clanicu (REQ-SW-651).
+async function playerOwnsConfederationMember(simulationId, confederationStateId, playerId) {
+  if (!Number.isInteger(playerId) || playerId <= 0) return false;
+  const [conf] = await all(
+    `SELECT id FROM simulation_states
+     WHERE simulation_id = ? AND id = ? AND is_confederation = 1
+       AND is_un_entity = 0 AND absorbed_into_state_id IS NULL;`,
+    [simulationId, confederationStateId]
+  );
+  if (!conf) return false;
+  const [row] = await all(
+    `SELECT ss.id FROM simulation_confederation_members link
+     INNER JOIN simulation_states ss ON ss.id = link.member_state_id
+     WHERE link.simulation_id = ? AND link.confederation_state_id = ?
+       AND ss.player_id = ? AND ss.absorbed_into_state_id IS NULL
+     LIMIT 1;`,
+    [simulationId, confederationStateId, playerId]
+  );
+  return Boolean(row);
 }
 
 function findArmyPlayer(simulationId, armyId) {
@@ -132,7 +153,8 @@ export {
   findContractPlayer,
   findNegotiationPlayer,
   findStatePlayer,
-  findTenderPlayer,
   listGroupPlayers,
-  listWarParticipantOwners
+  listWarParticipantOwners,
+  playerOwnsConfederationMember,
+  findTenderPlayer
 };

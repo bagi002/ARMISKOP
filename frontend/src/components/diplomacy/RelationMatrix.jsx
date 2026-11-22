@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
+import StateOwnerChip from '../StateOwnerChip';
 import { formatRelation, relationTone } from '../../utils/diplomacyUi';
 
 // Matrica odnosa svih drzava (REQ-SW-371); bez zapisa odnos je 0.
@@ -13,7 +14,7 @@ function RelationMatrix({ simulationId, states, relations }) {
     return map;
   }, [relations]);
 
-  if (!states?.length) return <p className="muted-text">Simulacija nema drzava.</p>;
+  if (!states?.length) return <p className="ui-muted">Simulacija nema drzava.</p>;
 
   return (
     <div className="diplomacy-matrix-scroll">
@@ -30,8 +31,8 @@ function RelationMatrix({ simulationId, states, relations }) {
           {states.map((row) => (
             <tr key={row.id}>
               <th scope="row">
-                <Link to={`/simulations/${simulationId}/states/${row.id}?tab=relations`}>{row.name}</Link>
-                <span className="muted-text"> rep. {Math.round(row.reputation)}</span>
+                <Link to={`/simulations/${simulationId}/states/${row.id}?tab=relations`}>{row.name}</Link> <StateOwnerChip stateId={row.id} />
+                <span className="ui-muted"> rep. {Math.round(row.reputation)}</span>
               </th>
               {states.map((column) => {
                 if (column.id === row.id) return <td key={column.id} className="diplomacy-cell self">-</td>;

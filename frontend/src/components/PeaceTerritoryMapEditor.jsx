@@ -90,7 +90,7 @@ function PeaceTerritoryMapEditor({ form, isBusy }) {
       <p className="map-panel-status">
         {hoveredZone ? describeHoveredZone(hoveredZone, nameOf, map.context.map.cellKm2) : toolHint}
       </p>
-      <p className="muted-text peace-map-hint">
+      <p className="ui-muted peace-map-hint">
         Tockic mise zumira, Shift + prevlacenje (ili alat "Pomeri mapu") pomera mapu, Ctrl+Z ponistava poslednju izmenu na mapi.
       </p>
     </div>

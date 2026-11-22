@@ -17,9 +17,8 @@
 .city-factory-icon-button {
   flex: none;
   border: 1px solid transparent;
-  border-radius: 6px;
   background: transparent;
-  color: var(--text-secondary);
+  color: var(--ui-dim);
   padding: 0.15rem 0.4rem;
   font-size: 0.85rem;
   cursor: pointer;
@@ -27,8 +26,8 @@
 
 .city-factory-icon-button:hover,
 .city-factory-icon-button[aria-expanded='true'] {
-  border-color: var(--border);
-  color: var(--text-primary);
+  border-color: var(--ui-line);
+  color: var(--ui-ink);
 }
 
 .city-factory-title .city-factory-icon-button {
@@ -47,17 +46,12 @@
 
 .city-factory-rename input[aria-invalid='true'],
 .city-factory-build-row input[aria-invalid='true'] {
-  border-color: var(--danger);
+  border-color: var(--ui-red);
 }
 
 .city-factory-rename-actions {
   display: flex;
   gap: 0.3rem;
-}
-
-.city-factory-rename .form-message,
-.city-factory-build-row .form-message {
-  margin: 0;
 }
 
 .city-factory-row-extra {
@@ -76,7 +70,7 @@
 }
 
 .city-factory-details dt {
-  color: var(--text-secondary);
+  color: var(--ui-dim);
   font-size: 0.74rem;
 }
 
@@ -90,12 +84,11 @@
   align-items: center;
   gap: 0.5rem;
   padding: 0.6rem 0.8rem;
-  border: 1px dashed var(--border);
-  border-radius: 8px;
+  border: 1px solid var(--ui-line);
 }
 
 .city-factory-build-label {
-  color: var(--success);
+  color: var(--ui-green);
   font-weight: 700;
 }
 
@@ -104,7 +97,7 @@
   min-width: 0;
 }
 
-.city-factory-build-row .form-message {
+.city-factory-build-row .so-note {
   flex-basis: 100%;
 }
 
@@ -124,7 +117,7 @@
 
   .city-factory-cell[data-label]::before {
     content: attr(data-label);
-    color: var(--text-secondary);
+    color: var(--ui-dim);
     font-size: 0.7rem;
     text-transform: uppercase;
   }

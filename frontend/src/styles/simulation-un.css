@@ -29,9 +29,4 @@
   .un-category-amount-grid {
     grid-template-columns: 1fr;
   }
-
-  .un-clause-chip {
-    width: 100%;
-    justify-content: space-between;
-  }
 }

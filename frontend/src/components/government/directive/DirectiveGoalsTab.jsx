@@ -38,7 +38,7 @@ function DirectiveGoalsTab({ policy, goals, canEdit, onChange }) {
   return (
     <div className="dir-tab-body">
       <p className="dir-hint">Ministar ide redom: prvo cilj 1 dok ima novca, pa cilj 2 i tako dalje.</p>
-      {active.length === 0 ? <p className="ind-note">Nijedan cilj nije ukljucen: ministar nece nista trositi.</p> : null}
+      {active.length === 0 ? <p className="gov-note">Nijedan cilj nije ukljucen: ministar nece nista trositi.</p> : null}
       <ol className="dir-goals">
         {active.map((goal, index) => {
           const meta = policy.findGoal(goal.key);

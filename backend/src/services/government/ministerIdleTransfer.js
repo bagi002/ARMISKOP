@@ -2,6 +2,7 @@ import { resolveBudgetLabel } from '../../../../shared/economy/index.js';
 import {
   IDLE_TRANSFER_KEYS, keepSpentFromPlan, planIdleInvestTransfers
 } from '../../../../shared/government/index.js';
+import { findMemberRules } from '../../repositories/confederation/confederationRulesRepository.js';
 import { listActiveWarSides } from '../../repositories/premier/premierWarRepository.js';
 import {
   loadPotBalances, transferBetweenPots
@@ -21,9 +22,12 @@ async function redistributeIdleMinistryCash(stateId, ministry, plan, report, { s
   const balances = await loadPotBalances(stateId);
   if (!balances) return;
   const atWar = await stateIsAtWar(simulationId, stateId);
+  const rules = simulationId ? await findMemberRules(simulationId, stateId) : null;
+  const armyDenied = rules && rules.armyAllowed === false;
   const labels = Object.fromEntries(IDLE_TRANSFER_KEYS.map((key) => [key, resolveBudgetLabel(key)]));
   // U miru: obrazovanje + infrastruktura; u ratu Vojska prima dio samo ako jos treba (REQ-SW-549).
-  const receiverWeights = atWar
+  // Clanica bez prava na vojsku ne prima priliv u kasa Vojska.
+  const receiverWeights = atWar && !armyDenied
     ? { military: 2, education: 1, infrastructure: 1 }
     : { education: 2, infrastructure: 1 };
   const { actions, notes } = planIdleInvestTransfers({

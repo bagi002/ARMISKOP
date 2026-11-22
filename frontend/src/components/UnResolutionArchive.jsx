@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react';
 import UnResolutionArchiveCard from './UnResolutionArchiveCard';
 import UnResolutionArchiveToolbar from './UnResolutionArchiveToolbar';
+import { GameButton } from './ui';
+
 import {
   ARCHIVE_GROUPS,
   countArchiveGroups,
@@ -28,7 +30,7 @@ function ArchiveGroupSection({ group }) {
         <h4>
           {group.label} <span className="un-archive-tab-count">{group.resolutions.length}</span>
         </h4>
-        <p className="muted-text">{group.hint}</p>
+        <p className="ui-muted">{group.hint}</p>
       </header>
       <ArchiveCardList resolutions={group.resolutions} />
     </section>
@@ -52,7 +54,7 @@ function UnResolutionArchive({ resolutions }) {
         </header>
         <div className="un-empty-state">
           <strong>Arhiva je prazna</strong>
-          <p className="muted-text">Zavrsene rezolucije ce se pojaviti ovde.</p>
+          <p className="ui-muted">Zavrsene rezolucije ce se pojaviti ovde.</p>
         </div>
       </section>
     );
@@ -62,7 +64,7 @@ function UnResolutionArchive({ resolutions }) {
     <section className="un-block un-archive">
       <header className="un-block-head">
         <h3>Arhiva rezolucija</h3>
-        <p className="muted-text">
+        <p className="ui-muted">
           Trajne rezolucije su na snazi dok ih druga rezolucija ne zameni ili ukine. Zamena postaje nova aktivna
           rezolucija, dok jednokratno ukidanje ostaje usvojeno ali nije aktivno.
         </p>
@@ -83,9 +85,9 @@ function UnResolutionArchive({ resolutions }) {
           <strong>Nema rezolucija za izabrane filtere</strong>
           {isFiltered ? (
             <p>
-              <button type="button" className="button ghost" onClick={() => setFilters(DEFAULT_FILTERS)}>
+              <GameButton variant="ghost" onClick={() => setFilters(DEFAULT_FILTERS)}>
                 Prikazi celu arhivu
-              </button>
+              </GameButton>
             </p>
           ) : null}
         </div>

@@ -16,9 +16,9 @@
 }
 
 .form-message.uprising-warning {
-  border-color: #7a6331;
-  background-color: rgba(176, 138, 52, 0.15);
-  color: #e3c98a;
+  border-color: var(--ui-gold-deep);
+  background-color: color-mix(in srgb, var(--ui-gold-deep) 15%, transparent);
+  color: var(--ui-gold-pale);
 }
 
 .uprising-targets {
@@ -31,7 +31,7 @@
   display: grid;
   gap: 0.2rem;
   padding: 0.7rem 0.85rem;
-  border: 1px solid var(--border, #2f3b36);
+  border: 1px solid var(--ui-forest, var(--ui-forest));
   border-left: 4px solid var(--target-color);
   border-radius: 8px;
   background: transparent;
@@ -42,11 +42,11 @@
 
 .uprising-target span {
   font-size: 0.85rem;
-  color: var(--text-secondary);
+  color: var(--ui-dim);
 }
 
 .uprising-target.selected {
-  background: rgba(255, 255, 255, 0.05);
+  background: color-mix(in srgb, var(--ui-white) 5%, transparent);
   box-shadow: 0 0 0 1px var(--target-color);
 }
 
@@ -68,5 +68,5 @@
 .uprising-history ul {
   margin: 0;
   padding-left: 1.1rem;
-  color: var(--text-secondary);
+  color: var(--ui-dim);
 }

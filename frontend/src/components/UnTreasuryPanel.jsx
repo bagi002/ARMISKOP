@@ -3,6 +3,8 @@ import { formatRoundedCurrency } from '../utils/displayNumber';
 import { useMultiplayer } from '../context/MultiplayerContext';
 import { formatUnEntityOptionLabel, formatUnInGameDate } from '../utils/simulationUnUi';
 import { normalizeTransferType, resolveTransferTypeLabel, summarizeInflowsByType } from '../utils/unTreasuryUi';
+import { GameButton } from './ui';
+
 
 // Prilivi u trezor (REQ-SW-208): zbir po vrsti, knjiga priliva i forma transfera na zahtev.
 function UnTreasuryPanel({ unOrganization, isBusy, onCreateTransfer }) {
@@ -24,12 +26,11 @@ function UnTreasuryPanel({ unOrganization, isBusy, onCreateTransfer }) {
       <header className="un-card-head">
         <div>
           <h3>Prilivi u trezor</h3>
-          <p className="muted-text">Rucni transferi clanica, naplacene takse i novcane kazne.</p>
+          <p className="ui-muted">Rucni transferi clanica, naplacene takse i novcane kazne.</p>
         </div>
-        <button type="button" className="button primary" aria-expanded={isTransferFormOpen}
-          onClick={() => setIsTransferFormOpen((isOpen) => !isOpen)}>
+        <GameButton variant="primary" aria-expanded={isTransferFormOpen} onClick={() => setIsTransferFormOpen((isOpen) => !isOpen)}>
           {isTransferFormOpen ? 'Zatvori formu' : 'Novi transfer'}
-        </button>
+        </GameButton>
       </header>
 
       {isTransferFormOpen ? (
@@ -50,10 +51,9 @@ function UnTreasuryPanel({ unOrganization, isBusy, onCreateTransfer }) {
               <input type="number" min="0" step="1" value={transferDraft.amount} placeholder="15000"
                 onChange={(event) => setTransferDraft((previous) => ({ ...previous, amount: event.target.value }))} />
             </label>
-            <button type="button" className="button primary" onClick={handleSubmit}
-              disabled={isBusy || !transferDraft.fromStateId || !transferDraft.amount}>
+            <GameButton variant="primary" onClick={handleSubmit} disabled={isBusy || !transferDraft.fromStateId || !transferDraft.amount}>
               Prebaci u trezor
-            </button>
+            </GameButton>
           </div>
         </div>
       ) : null}
@@ -86,7 +86,7 @@ function UnTreasuryPanel({ unOrganization, isBusy, onCreateTransfer }) {
       ) : (
         <div className="un-empty-state">
           <strong>Trezor jos nije primio uplate</strong>
-          <p className="muted-text">Takse i kazne stizu automatski svakog poteza; rucni transfer se salje iznad.</p>
+          <p className="ui-muted">Takse i kazne stizu automatski svakog poteza; rucni transfer se salje iznad.</p>
         </div>
       )}
     </section>

@@ -1,17 +1,23 @@
-/* Indeks znanja na kartici "Obrazovanje" i u vitalnim znacima drzave (REQ-SW-261). */
+/* Indeks znanja na kartici "Obrazovanje" (REQ-SW-261, REQ-SW-630): StatTile + SVG skala. */
 .state-knowledge {
-  --knowledge-tone: var(--accent);
+  --knowledge-tone: var(--ui-green-deep);
   display: grid;
   gap: 0.6rem;
   padding: 0.8rem 0.9rem;
-  border: 1px solid var(--border);
+  border: 1px solid var(--ui-line);
   border-left: 3px solid var(--knowledge-tone);
-  border-radius: 10px;
-  background: linear-gradient(135deg, color-mix(in srgb, var(--knowledge-tone) 10%, transparent), transparent 60%);
+  background: color-mix(in srgb, var(--knowledge-tone) 8%, transparent);
 }
 
-.state-knowledge.warn { --knowledge-tone: #e0a43a; }
-.state-knowledge.bad { --knowledge-tone: var(--danger); }
+.state-knowledge.warn { --knowledge-tone: var(--ui-amber); }
+.state-knowledge.bad { --knowledge-tone: var(--ui-red); }
+.state-knowledge.good { --knowledge-tone: var(--ui-green); }
+
+.state-knowledge-tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--ui-space-3);
+}
 
 .state-knowledge-head { display: flex; align-items: center; gap: 0.5rem; }
 
@@ -20,7 +26,6 @@
   place-items: center;
   width: 1.7rem;
   height: 1.7rem;
-  border-radius: 8px;
   background: color-mix(in srgb, var(--knowledge-tone) 18%, transparent);
   color: var(--knowledge-tone);
 }
@@ -32,66 +37,27 @@
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--text-secondary);
+  color: var(--ui-dim);
 }
 
-.state-knowledge-rank {
-  margin-left: auto;
-  padding: 0.15rem 0.55rem;
-  border: 1px solid color-mix(in srgb, var(--knowledge-tone) 45%, var(--border));
-  border-radius: 999px;
-  color: var(--text-primary);
-  font-size: 0.75rem;
-  font-weight: 600;
-}
-
-.state-knowledge-main { display: flex; align-items: baseline; gap: 0.7rem; flex-wrap: wrap; }
-.state-knowledge-value { font-size: 2rem; line-height: 1; color: var(--text-primary); font-variant-numeric: tabular-nums; }
-.state-knowledge-ratio { font-size: 0.82rem; color: var(--text-secondary); }
-.state-knowledge-ratio.good { color: var(--success); }
-.state-knowledge-ratio.bad { color: var(--danger); }
-
-.knowledge-scale { display: grid; gap: 0.25rem; padding: 0 0.35rem; }
-
-.knowledge-scale-track {
-  position: relative;
-  height: 8px;
-  border-radius: 999px;
-  background: linear-gradient(90deg,
-    color-mix(in srgb, var(--border) 70%, transparent),
-    color-mix(in srgb, var(--knowledge-tone) 55%, transparent));
-}
-
+.knowledge-scale { display: grid; gap: 0.25rem; }
+.knowledge-scale-svg { display: block; width: 100%; height: 10px; }
+.knowledge-scale-track { fill: var(--ui-surface-raised); }
 .knowledge-zone.drain {
-  position: absolute;
-  inset: 0 auto 0 0;
-  border-radius: 999px 0 0 999px;
-  background: repeating-linear-gradient(135deg,
-    color-mix(in srgb, var(--danger) 45%, transparent) 0 4px, transparent 4px 8px);
+  fill: color-mix(in srgb, var(--ui-red) 35%, transparent);
+}
+.knowledge-pin { fill: var(--knowledge-tone); stroke: var(--ui-bg-raised); stroke-width: 1.5; }
+
+.knowledge-scale-ticks {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.68rem;
+  color: var(--ui-dim);
 }
 
-.knowledge-pin {
-  position: absolute;
-  top: 50%;
-  width: 16px;
-  height: 16px;
-  border: 3px solid var(--bg-primary, #111);
-  border-radius: 50%;
-  background: var(--knowledge-tone);
-  box-shadow: 0 0 0 1px var(--knowledge-tone), 0 2px 6px rgba(0, 0, 0, 0.35);
-  transform: translate(-50%, -50%);
-}
+.knowledge-split .ui-segment-value.university { fill: var(--ui-green-deep); }
+.knowledge-split .ui-segment-value.engineer { fill: var(--ui-blue); }
 
-.knowledge-scale-ticks { position: relative; height: 1rem; font-size: 0.68rem; color: var(--text-secondary); }
-.knowledge-scale-ticks span { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
-.knowledge-scale-ticks span:first-child { transform: none; }
-.knowledge-scale-ticks span:last-child { transform: translateX(-100%); }
-
-.knowledge-split { display: flex; height: 6px; overflow: hidden; border-radius: 999px; background: var(--border); }
-.knowledge-split .university { background: var(--accent); }
-.knowledge-split .engineer { background: #6fa8dc; }
-
-.panel-card ul.knowledge-sources:not(.sidebar-groups):not(.sidebar-group-items),
 .knowledge-sources {
   display: grid;
   gap: 0.3rem;
@@ -109,20 +75,20 @@
   font-size: 0.8rem;
 }
 
-.knowledge-source-dot { width: 0.6rem; height: 0.6rem; border-radius: 3px; background: var(--accent); }
-.knowledge-source.engineer .knowledge-source-dot { background: #6fa8dc; }
-.knowledge-source-name b { color: var(--text-primary); }
-.knowledge-source-meta { color: var(--text-secondary); font-size: 0.74rem; }
-.knowledge-source-points { min-width: 5.5rem; text-align: right; font-variant-numeric: tabular-nums; color: var(--text-primary); }
+.knowledge-source-dot { width: 0.6rem; height: 0.6rem; background: var(--ui-green-deep); }
+.knowledge-source.engineer .knowledge-source-dot { background: var(--ui-blue); }
+.knowledge-source-name b { color: var(--ui-ink); }
+.knowledge-source-meta { color: var(--ui-dim); font-size: 0.74rem; }
+.knowledge-source-points { min-width: 5.5rem; text-align: right; font-variant-numeric: tabular-nums; color: var(--ui-ink); }
 
 .state-knowledge-empty { margin: 0; font-size: 0.8rem; }
 
 .state-knowledge-effect {
   margin: 0;
   padding-top: 0.5rem;
-  border-top: 1px dashed var(--border);
-  color: var(--text-secondary);
+  border-top: 1px dashed var(--ui-line);
+  color: var(--ui-dim);
   font-size: 0.78rem;
 }
 
-.state-knowledge-effect.bad { color: var(--danger); }
+.state-knowledge-effect.bad { color: var(--ui-red); }

@@ -245,3 +245,8 @@ backend/data/*.sqlite
 backend/data/*.sqlite-journal
 backend/data/*.sqlite-shm
 backend/data/*.sqlite-wal
+
+# Natural Earth download cache for map builds (keep bih-entities-*.geojson)
+backend/scripts/maps/data/ne_*.geojson
+backend/scripts/maps/data/ne_*.zip
+backend/scripts/maps/data/bih-adm1*

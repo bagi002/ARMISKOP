@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { GOAL_FIELDS, goalDraft, goalParamsFromDraft } from '../../../utils/armyGeneralUi';
+import { GameButton } from '../../ui';
+
 
 const NUMBER_FIELDS = Object.freeze({
   reserveSharePercent: { label: 'Rezerva', unit: '%', min: 0, max: 80 },
@@ -67,8 +69,8 @@ function GeneralGoalForm({ choices, ownStateId, goal = null, busy, onSubmit, onC
       )}
       {(GOAL_FIELDS[draft.kind] ?? []).map(renderField)}
       <div className="general-params-actions">
-        <button type="button" className="button ghost" onClick={onCancel}>Odustani</button>
-        <button type="submit" className="button" disabled={busy}>{goal ? 'Sacuvaj cilj' : 'Dodaj cilj'}</button>
+        <GameButton variant="ghost" onClick={onCancel}>Odustani</GameButton>
+        <GameButton type="submit" disabled={busy}>{goal ? 'Sacuvaj cilj' : 'Dodaj cilj'}</GameButton>
       </div>
     </form>
   );

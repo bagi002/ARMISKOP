@@ -2,15 +2,19 @@ import { useState } from 'react';
 import { answerProposal } from '../../api/simulationMultiplayerApi';
 import { useMultiplayer } from '../../context/MultiplayerContext';
 import { PROPOSAL_STATUS_LABELS, describeProposalWaiting, playerName, splitProposals } from '../../utils/multiplayerOwnershipUi';
+import { GameButton } from '../ui';
 
-function ProposalRow({ proposal, players, actions }) {
+
+function ProposalRow({ proposal, players, actions, showAiLabels }) {
   return (
     <li className={`multiplayer-proposal status-${proposal.status}`}>
       <div>
         <strong>{proposal.summary}</strong>
         <span className="muted-text">
           Predlaze {playerName(players, proposal.proposerPlayerId)}
-          {proposal.status === 'pending' ? ` · ceka: ${describeProposalWaiting(proposal, players)}` : ` · ${PROPOSAL_STATUS_LABELS[proposal.status]}`}
+          {proposal.status === 'pending'
+            ? ` · ceka: ${describeProposalWaiting(proposal, players, { showAiLabels })}`
+            : ` · ${PROPOSAL_STATUS_LABELS[proposal.status]}`}
           {proposal.resultMessage ? ` (${proposal.resultMessage})` : ''}
         </span>
       </div>
@@ -20,10 +24,11 @@ function ProposalRow({ proposal, players, actions }) {
 }
 
 function MultiplayerProposalsPanel() {
-  const { simulationId, player, players, status, refresh } = useMultiplayer();
+  const { simulationId, player, players, status, refresh, canUseGmTools } = useMultiplayer();
   const [busyId, setBusyId] = useState(null);
   const [error, setError] = useState('');
   const { awaitingMe, mine, recent } = splitProposals(status?.proposals ?? [], player?.id);
+  const showAiLabels = Boolean(canUseGmTools);
 
   const answer = async (proposalId, decision) => {
     setBusyId(proposalId);
@@ -40,7 +45,7 @@ function MultiplayerProposalsPanel() {
   };
 
   const button = (proposalId, decision, label, tone) => (
-    <button type="button" className={`button ${tone}`} disabled={busyId === proposalId} onClick={() => answer(proposalId, decision)}>{label}</button>
+    <GameButton disabled={busyId === proposalId} onClick={() => answer(proposalId, decision)} variant={tone}>{label}</GameButton>
   );
 
   return (
@@ -50,7 +55,7 @@ function MultiplayerProposalsPanel() {
       {awaitingMe.length === 0 ? <p className="muted-text">Nema predloga za tebe.</p> : (
         <ul>
           {awaitingMe.map((proposal) => (
-            <ProposalRow key={proposal.id} proposal={proposal} players={players}
+            <ProposalRow key={proposal.id} proposal={proposal} players={players} showAiLabels={showAiLabels}
               actions={<span className="multiplayer-proposal-actions">{button(proposal.id, 'accept', 'Prihvati', 'primary')}{button(proposal.id, 'reject', 'Odbij', 'secondary')}</span>} />
           ))}
         </ul>
@@ -60,7 +65,8 @@ function MultiplayerProposalsPanel() {
           <h3>Tvoji predlozi</h3>
           <ul>
             {mine.map((proposal) => (
-              <ProposalRow key={proposal.id} proposal={proposal} players={players} actions={button(proposal.id, 'reject', 'Povuci', 'ghost')} />
+              <ProposalRow key={proposal.id} proposal={proposal} players={players} showAiLabels={showAiLabels}
+                actions={button(proposal.id, 'reject', 'Povuci', 'ghost')} />
             ))}
           </ul>
         </>
@@ -68,7 +74,7 @@ function MultiplayerProposalsPanel() {
       {recent.length > 0 ? (
         <>
           <h3>Nedavno zatvoreni</h3>
-          <ul>{recent.map((proposal) => <ProposalRow key={proposal.id} proposal={proposal} players={players} />)}</ul>
+          <ul>{recent.map((proposal) => <ProposalRow key={proposal.id} proposal={proposal} players={players} showAiLabels={showAiLabels} />)}</ul>
         </>
       ) : null}
     </div>

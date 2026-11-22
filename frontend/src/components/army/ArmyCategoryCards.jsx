@@ -1,12 +1,14 @@
+import ArmyFillBar from './ArmyFillBar';
+import GamePanel from '../ui/GamePanel';
 import { formatRoundedNumber } from '../../utils/displayNumber';
 
 // Sest kategorija cele vojske; klik otvara Naoruzanje filtrirano na kategoriju (REQ-SW-271).
 function ArmyCategoryCards({ categories, onOpenCategory }) {
   return (
-    <section className="panel-card army-card">
+    <GamePanel chamfered={false} className="army-card">
       <header className="army-card-head">
         <h2>Naoruzanje po kategorijama</h2>
-        <span className="muted-text">klik otvara tabelu kategorije</span>
+        <span className="ui-muted">klik otvara tabelu kategorije</span>
       </header>
       <div className="army-category-grid">
         {categories.map((category) => (
@@ -19,7 +21,7 @@ function ArmyCategoryCards({ categories, onOpenCategory }) {
           >
             <span className="army-category-label">{category.label}</span>
             <strong>{formatRoundedNumber(category.quantity)} <small>kom</small></strong>
-            <span className="army-category-bar" aria-hidden="true"><span style={{ width: `${Math.min(100, category.share)}%` }} /></span>
+            <ArmyFillBar ratio={category.share / 100} label="Udio u poenima" showLabel={false} />
             <span className="army-category-meta">
               {formatRoundedNumber(category.points)} poena · {formatRoundedNumber(category.share)}%
             </span>
@@ -29,7 +31,7 @@ function ArmyCategoryCards({ categories, onOpenCategory }) {
           </button>
         ))}
       </div>
-    </section>
+    </GamePanel>
   );
 }
 

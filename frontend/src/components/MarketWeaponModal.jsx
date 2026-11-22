@@ -4,6 +4,8 @@ import MarketRangeField from './MarketRangeField';
 import MarketWeaponPriceHint from './MarketWeaponPriceHint';
 import { marketWeaponCategoryByValue, marketWeaponCategoryOptions, resolveWeaponPoints } from '../utils/simulationMarketUi';
 import { resolveAverageValue, resolveNormalizedRangeValue } from '../utils/marketWeaponModalUi';
+import { GameButton, GameModal } from './ui';
+
 // Forma naoruzanja sa cenom iz statistika; koristi je GM za rucno dodavanje proizvoda kompaniji (REQ-SW-173).
 function MarketWeaponModal({
   simulationId, isOpen, initialDraft, isSaving, errorMessage, onClose, onSubmit,
@@ -67,101 +69,83 @@ function MarketWeaponModal({
     });
   };
 
-  if (!isOpen) {
-    return null;
-  }
-
   return (
-    <div className="modal-overlay" role="presentation" onClick={onClose}>
-      <section
-        className="panel-card modal-card market-modal-card"
-        role="dialog"
-        aria-modal="true"
-        aria-label={title}
-        onClick={(event) => event.stopPropagation()}
-      >
-        <div className="modal-header">
-          <h2>{title}</h2>
-          <button type="button" className="button ghost" onClick={onClose} disabled={isSaving}>
-            Zatvori
-          </button>
-        </div>
-        <form className="simulation-form market-form" onSubmit={handleSubmit}>
-          <section className="market-form-section">
-            <h3>Osnovni podaci</h3>
-            <div className="form-grid market-form-grid">
+    <GameModal isOpen={isOpen} eyebrow="Trziste · naoruzanje" title={title} onClose={isSaving ? undefined : onClose} size="wide" className="market-modal">
+      <form className="market-form" onSubmit={handleSubmit}>
+        <section className="market-form-section">
+          <h3>Osnovni podaci</h3>
+          <div className="co-fields market-fields">
+            <label>
+              Naziv naoruzanja
+              <input
+                type="text"
+                value={name}
+                onChange={(event) => setName(event.target.value)}
+                placeholder="npr. M-84A"
+                required
+              />
+            </label>
+            <label>
+              Kategorija
+              <select value={category} onChange={(event) => setCategory(event.target.value)}>
+                {(categoryOptions ?? Object.values(marketWeaponCategoryByValue)).map((item) => (
+                  <option key={item.value} value={item.value}>
+                    {item.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            {showQuantity ? (
               <label>
-                Naziv naoruzanja
-                <input
-                  type="text"
-                  value={name}
-                  onChange={(event) => setName(event.target.value)}
-                  placeholder="npr. M-84A"
-                  required
-                />
+                Pocetna zaliha (kom)
+                <input type="number" min={0} step={1} value={quantity} onChange={(event) => setQuantity(event.target.value)} />
               </label>
-              <label>
-                Kategorija
-                <select value={category} onChange={(event) => setCategory(event.target.value)}>
-                  {(categoryOptions ?? Object.values(marketWeaponCategoryByValue)).map((item) => (
-                    <option key={item.value} value={item.value}>
-                      {item.label}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              {showQuantity ? (
-                <label>
-                  Pocetna zaliha (kom)
-                  <input type="number" min={0} step={1} value={quantity} onChange={(event) => setQuantity(event.target.value)} />
-                </label>
-              ) : null}
-            </div>
-          </section>
-          <section className="market-form-section">
-            <div className="market-section-header">
-              <h3>Parametri</h3>
-              <button type="button" className="button secondary" onClick={handleFillRecommendedValues} disabled={isSaving}>
-                Popuni srednje vrednosti
-              </button>
-            </div>
-            <div className="market-ranges-grid">
-              <MarketRangeField
-                label="ATK"
-                value={attack}
-                onChange={setAttack}
-                min={selectedCategory.limits.attack.min}
-                max={selectedCategory.limits.attack.max}
-                step={statStep}
-              />
-              <MarketRangeField
-                label="DEF"
-                value={defense}
-                onChange={setDefense}
-                min={selectedCategory.limits.defense.min}
-                max={selectedCategory.limits.defense.max}
-                step={statStep}
-              />
-              <MarketRangeField
-                label="HELTH"
-                value={health}
-                onChange={setHealth}
-                min={selectedCategory.limits.health.min}
-                max={selectedCategory.limits.health.max}
-                step={statStep}
-              />
-            </div>
-            <MarketWeaponPriceHint points={currentPoints} price={quote.price} error={quote.error} />
-          </section>
-          {errorMessage ? <p className="form-message error">{errorMessage}</p> : null}
-          <div className="form-actions">
-            <button type="submit" className="button primary" disabled={isSaving || quote.price === null || Boolean(quote.error)}>
-              {isSaving ? 'Cuvanje...' : submitLabel}
-            </button>
+            ) : null}
           </div>
-        </form>
-      </section>
-    </div>
+        </section>
+        <section className="market-form-section">
+          <div className="market-section-header">
+            <h3>Parametri</h3>
+            <GameButton size="small" onClick={handleFillRecommendedValues} disabled={isSaving}>
+              Popuni srednje vrednosti
+            </GameButton>
+          </div>
+          <div className="market-ranges-grid">
+            <MarketRangeField
+              label="ATK"
+              value={attack}
+              onChange={setAttack}
+              min={selectedCategory.limits.attack.min}
+              max={selectedCategory.limits.attack.max}
+              step={statStep}
+            />
+            <MarketRangeField
+              label="DEF"
+              value={defense}
+              onChange={setDefense}
+              min={selectedCategory.limits.defense.min}
+              max={selectedCategory.limits.defense.max}
+              step={statStep}
+            />
+            <MarketRangeField
+              label="HELTH"
+              value={health}
+              onChange={setHealth}
+              min={selectedCategory.limits.health.min}
+              max={selectedCategory.limits.health.max}
+              step={statStep}
+            />
+          </div>
+          <MarketWeaponPriceHint points={currentPoints} price={quote.price} error={quote.error} />
+        </section>
+        {errorMessage ? <p className="so-note is-error">{errorMessage}</p> : null}
+        <div className="co-actions">
+          <GameButton type="submit" variant="primary" disabled={isSaving || quote.price === null || Boolean(quote.error)}>
+            {isSaving ? 'Cuvanje...' : submitLabel}
+          </GameButton>
+        </div>
+      </form>
+    </GameModal>
   );
 }
 

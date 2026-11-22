@@ -16,7 +16,7 @@ function resolveIncomeTerritories(row, unrecognizedCells, map, exileStateIds) {
 async function loadIncomeInputs(simulationId) {
   const stateRows = await all(
     `SELECT id, is_confederation, territories FROM simulation_states
-     WHERE simulation_id = ? AND is_un_entity = 0;`,
+     WHERE simulation_id = ? AND is_un_entity = 0 AND absorbed_into_state_id IS NULL;`,
     [simulationId]
   );
   const membershipRows = await all(

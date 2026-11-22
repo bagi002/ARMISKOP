@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import { GameButton } from '../../ui';
+
 
 // Genericki uredjivac parametara opcije mandata iz paramSpecs (broj ili prekidac) (REQ-SW-401, REQ-SW-409).
 function MandateParamsEditor({ specs, params, busy, onSave }) {
@@ -28,8 +30,8 @@ function MandateParamsEditor({ specs, params, busy, onSave }) {
         </label>
       ))}
       <div className="general-params-actions">
-        <button type="button" className="button ghost" disabled={!dirty || busy} onClick={() => setDraft(params)}>Ponisti</button>
-        <button type="button" className="button" disabled={!dirty || busy} onClick={() => onSave(draft)}>Sacuvaj parametre</button>
+        <GameButton variant="ghost" disabled={!dirty || busy} onClick={() => setDraft(params)}>Ponisti</GameButton>
+        <GameButton disabled={!dirty || busy} onClick={() => onSave(draft)}>Sacuvaj parametre</GameButton>
       </div>
     </div>
   );

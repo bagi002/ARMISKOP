@@ -4,10 +4,12 @@ import { cellCenterX, cellCenterY, createHexGrid } from '../../utils/mapEngine.j
 import { buildMapUnitNodes } from '../../utils/mapUnitsUi';
 import { buildRecordModel, buildRecordScene } from '../../utils/simulationMapSceneUi.js';
 import CanvasMapFrame from './CanvasMapFrame';
+import { GamePanel, LoadingState } from '../ui';
 
 const SURROUNDINGS_ZOOM = 5;
 
-// Mapa okoline bitke susreta (REQ-SW-360): centar bitke, radijus i ucesnici istaknuti okvirom.
+// Mapa okoline bitke susreta (REQ-SW-360, REQ-SW-627): ista scena kao glavna mapa (ikonica bitke u bojama strana),
+// centar bitke, radijus i ucesnici istaknuti okvirom; panel kita u ratnoj sobi.
 function BattleSurroundingsMap({ simulationId, centerCell, engagedGroupIds }) {
   const { status, record, error } = useSimulationMapRecord(simulationId);
   const nodes = useMemo(() => (record?.map ? buildMapUnitNodes(record.map, record.units ?? [], record.states) : []), [record]);
@@ -19,15 +21,12 @@ function BattleSurroundingsMap({ simulationId, centerCell, engagedGroupIds }) {
   }, [record, centerCell]);
   const selected = useMemo(() => new Set(engagedGroupIds), [engagedGroupIds]);
 
-  if (status === 'loading') return <p className="muted-text">Ucitavanje mape okoline...</p>;
-  if (status === 'error') return <p className="form-message error">{error}</p>;
+  if (status === 'loading') return <LoadingState message="Ucitavanje mape okoline..." />;
+  if (status === 'error') return <p className="so-note is-error" role="alert">{error}</p>;
   if (!scene) return null;
   return (
-    <section className="panel-card battle-surroundings">
-      <header>
-        <h3>Okolina bitke</h3>
-        <span className="muted-text">Ucesnici su oznaceni svijetlim okvirom; crveni krug je radijus bitke.</span>
-      </header>
+    <GamePanel className="br-map" eyebrow="Okolina bitke" title="Mapa fronta" chamfered={false}>
+      <p className="so-note">Ucesnici su oznaceni svijetlim okvirom; crveni krug je radijus bitke.</p>
       <CanvasMapFrame
         scene={scene}
         fitKey={`${record.map.seed}|battle`}
@@ -36,7 +35,7 @@ function BattleSurroundingsMap({ simulationId, centerCell, engagedGroupIds }) {
         selectedUnitIds={selected}
         focus={focus}
       />
-    </section>
+    </GamePanel>
   );
 }
 

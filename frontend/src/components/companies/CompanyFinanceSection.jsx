@@ -1,9 +1,10 @@
 import { useMemo } from 'react';
 import { LEDGER_LABELS } from '../../utils/companyUi';
 import { formatMoney, formatTurn } from '../../utils/procurementUi';
+import { DataTable, GamePanel } from '../ui';
 import CompanyBusinessHistory from './CompanyBusinessHistory';
 
-// Finansije: likvidnost, razvojni fond, kredit, tok novca po potezima i knjiga (REQ-SW-159, REQ-SW-170).
+// Finansije: likvidnost, razvojni fond, kredit, tok novca po potezima i knjiga (REQ-SW-159, REQ-SW-170, REQ-SW-633).
 function buildCashflowTable(cashflow) {
   const turns = [...new Set(cashflow.map((entry) => entry.turn))].sort((left, right) => left - right).slice(-8);
   const types = [...new Set(cashflow.map((entry) => entry.entryType))];
@@ -15,15 +16,30 @@ function buildCashflowTable(cashflow) {
   return { turns, rows, totals };
 }
 
+const moneyCell = (value) => <span className={value < 0 ? 'procurement-negative' : ''}>{value ? formatMoney(value) : '-'}</span>;
+
 function CompanyFinanceSection({ simulationId, detail }) {
   const { company, cashflow, ledger, timeline } = detail;
   const finance = company.finance;
   const table = useMemo(() => buildCashflowTable(cashflow), [cashflow]);
+  const cashColumns = useMemo(() => [
+    { key: 'item', label: 'Stavka', render: (row) => (row.isTotal ? 'Neto' : LEDGER_LABELS[row.type] ?? row.type) },
+    ...table.turns.map((turn, index) => ({
+      key: `turn-${turn}`, label: formatTurn(turn, timeline), align: 'right',
+      render: (row) => (row.isTotal ? <span className={row.values[index] < 0 ? 'procurement-negative' : ''}>{formatMoney(row.values[index])}</span> : moneyCell(row.values[index]))
+    }))
+  ], [table, timeline]);
+  const cashRows = useMemo(() => [...table.rows, { type: 'net-total', isTotal: true, values: table.totals }], [table]);
+  const ledgerColumns = [
+    { key: 'turn', label: 'Potez', render: (entry) => formatTurn(entry.turn, timeline) },
+    { key: 'entryType', label: 'Stavka', render: (entry) => LEDGER_LABELS[entry.entryType] ?? entry.entryType },
+    { key: 'amount', label: 'Iznos', align: 'right', render: (entry) => <span className={entry.amount < 0 ? 'procurement-negative' : ''}>{formatMoney(entry.amount)}</span> },
+    { key: 'note', label: 'Opis' }
+  ];
 
   return (
     <>
-      <section className="panel-card">
-        <h3>Stanje</h3>
+      <GamePanel eyebrow="Finansije" title="Stanje" chamfered={false}>
         <dl className="procurement-variant-facts">
           <div><dt>Novac</dt><dd>{formatMoney(company.cash)}</dd></div>
           <div><dt>Slobodan novac</dt><dd>{formatMoney(finance.freeCash)}</dd></div>
@@ -34,50 +50,21 @@ function CompanyFinanceSection({ simulationId, detail }) {
           <div><dt>Kredit (povuceno / limit)</dt><dd>{formatMoney(company.creditDrawn)} / {formatMoney(finance.creditLimit)}</dd></div>
           <div><dt>Zaostali troskovi</dt><dd className={company.dueDebt > 0 ? 'procurement-negative' : ''}>{formatMoney(company.dueDebt)}</dd></div>
         </dl>
-        <p className="muted-text">Firma nema vlasnika: sav visak novca ide u razvoj novog naoruzanja i linija.</p>
-      </section>
+        <p className="so-note">Firma nema vlasnika: sav visak novca ide u razvoj novog naoruzanja i linija.</p>
+      </GamePanel>
 
       <CompanyBusinessHistory simulationId={simulationId} companyId={company.id} />
 
-      <section className="panel-card">
-        <h3>Tok novca po potezima</h3>
-        <div className="market-table-wrap">
-          <table className="procurement-mini-table">
-            <thead><tr><th>Stavka</th>{table.turns.map((turn) => <th key={turn}>{formatTurn(turn, timeline)}</th>)}</tr></thead>
-            <tbody>
-              {table.rows.map((row) => (
-                <tr key={row.type}>
-                  <td>{LEDGER_LABELS[row.type] ?? row.type}</td>
-                  {row.values.map((value, index) => <td key={table.turns[index]} className={value < 0 ? 'procurement-negative' : ''}>{value ? formatMoney(value) : '-'}</td>)}
-                </tr>
-              ))}
-              <tr className="companies-total-row">
-                <td>Neto</td>
-                {table.totals.map((value, index) => <td key={table.turns[index]} className={value < 0 ? 'procurement-negative' : ''}>{formatMoney(value)}</td>)}
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </section>
+      <GamePanel eyebrow="Finansije" title="Tok novca po potezima" chamfered={false}>
+        <DataTable columns={cashColumns} rows={cashRows} rowKey="type" label="Tok novca po potezima" emptyTitle="Nema toka novca"
+          rowClassName={(row) => (row.isTotal ? 'companies-total-row' : undefined)} />
+      </GamePanel>
 
-      <section className="panel-card">
-        <h3>Knjiga (poslednjih {ledger.length})</h3>
+      <GamePanel eyebrow="Finansije" title={`Knjiga (poslednjih ${ledger.length})`} chamfered={false}>
         <div className="companies-scroll-box">
-          <table className="procurement-mini-table">
-            <thead><tr><th>Potez</th><th>Stavka</th><th>Iznos</th><th>Opis</th></tr></thead>
-            <tbody>
-              {ledger.map((entry) => (
-                <tr key={entry.id}>
-                  <td>{formatTurn(entry.turn, timeline)}</td>
-                  <td>{LEDGER_LABELS[entry.entryType] ?? entry.entryType}</td>
-                  <td className={entry.amount < 0 ? 'procurement-negative' : ''}>{formatMoney(entry.amount)}</td>
-                  <td>{entry.note}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <DataTable columns={ledgerColumns} rows={ledger} label="Knjiga firme" emptyTitle="Knjiga je prazna" />
         </div>
-      </section>
+      </GamePanel>
     </>
   );
 }

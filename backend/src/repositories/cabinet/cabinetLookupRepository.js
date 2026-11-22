@@ -16,7 +16,7 @@ async function findProposedImfLoanId(simulationId, stateId) {
 
 async function listConfederations(simulationId) {
   const rows = await all(
-    'SELECT id, name FROM simulation_states WHERE simulation_id = ? AND is_confederation = 1 AND COALESCE(is_un_entity, 0) = 0 ORDER BY id;',
+    'SELECT id, name FROM simulation_states WHERE simulation_id = ? AND is_confederation = 1 AND COALESCE(is_un_entity, 0) = 0 AND absorbed_into_state_id IS NULL ORDER BY id;',
     [simulationId]
   );
   return rows.map((row) => ({ id: Number(row.id), name: row.name }));
@@ -24,12 +24,31 @@ async function listConfederations(simulationId) {
 
 async function findConfederationMembership(simulationId, stateId) {
   const [row] = await all(
-    `SELECT m.confederation_state_id, m.contribution_percent, s.name FROM simulation_confederation_members m
+    `SELECT m.confederation_state_id, m.contribution_percent,
+            m.power_focus, m.independence_stance, m.power_bias, m.independence_desire, s.name
+       FROM simulation_confederation_members m
      INNER JOIN simulation_states s ON s.id = m.confederation_state_id
      WHERE m.simulation_id = ? AND m.member_state_id = ?;`,
     [simulationId, stateId]
   );
-  return row ? { confederationId: Number(row.confederation_state_id), name: row.name, contributionPercent: Number(row.contribution_percent) } : null;
+  if (!row) return null;
+  const powerBias = Number(row.power_bias ?? 0);
+  const independenceDesire = Number(row.independence_desire ?? 40);
+  return {
+    confederationId: Number(row.confederation_state_id),
+    name: row.name,
+    contributionPercent: Number(row.contribution_percent),
+    powerBias,
+    independenceDesire,
+    powerFocus: row.power_focus || 'republic',
+    independence: row.independence_stance || 'open',
+    stance: {
+      powerBias,
+      independenceDesire,
+      powerFocus: row.power_focus || 'republic',
+      independence: row.independence_stance || 'open'
+    }
+  };
 }
 
 async function insertConfederationMember(simulationId, confederationId, memberId, contributionPercent) {

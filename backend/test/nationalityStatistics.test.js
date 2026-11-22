@@ -5,6 +5,7 @@ import { all, createEconomySimulation, run, stateIdByName, setStateBudget } from
 const { executeSimulationNextTurn } = await import('../src/repositories/simulationTurnRepository.js');
 const { getSimulationStatisticsRecord } = await import('../src/services/simulationStatisticsService.js');
 const cityActions = await import('../src/services/simulationCityActionService.js');
+const { nationalityOf } = await import('./nationalityTestFactory.js');
 const economy = await import('../../shared/economy/index.js');
 const { buildStateNationalitySnapshots } = await import('../src/models/simulationNationalityStatisticsModel.js');
 
@@ -16,9 +17,9 @@ test('snimak nacionalnosti: konfederacija sabira sastav clanica', () => {
   const snapshots = buildStateNationalitySnapshots(
     [{ id: 1, is_confederation: 0 }, { id: 2, is_confederation: 0 }, { id: 3, is_confederation: 1 }],
     [
-      { state_id: 1, nationality_state_id: 1, population: 100 },
-      { state_id: 1, nationality_state_id: 2, population: 5 },
-      { state_id: 2, nationality_state_id: 2, population: 50 }
+      { state_id: 1, nationality_id: 1, population: 100 },
+      { state_id: 1, nationality_id: 2, population: 5 },
+      { state_id: 2, nationality_id: 2, population: 50 }
     ],
     [{ confederation_state_id: 3, member_state_id: 1 }, { confederation_state_id: 3, member_state_id: 2 }]
   );
@@ -40,12 +41,14 @@ test('statistika: stanovnistvo drzave po nacionalnosti kroz poteze', async () =>
   await executeSimulationNextTurn(simulationId);
   await executeSimulationNextTurn(simulationId);
 
+  const severNation = await nationalityOf(severId);
+  const jugNation = await nationalityOf(jugId);
   const record = await getSimulationStatisticsRecord(simulationId);
-  assert.deepEqual(record.nationalities.map((entry) => entry.id).sort(), [severId, jugId].sort());
+  assert.deepEqual(record.nationalities.map((entry) => entry.id).sort(), [severNation, jugNation].sort());
   const sever = record.states.find((state) => state.id === severId);
   const [first, second] = sever.series;
   assert.equal(sumValues(first.nationalities), first.population);
-  assert.equal(first.nationalities[jugId], undefined);
+  assert.equal(first.nationalities[jugNation], undefined);
   assert.equal(sumValues(second.nationalities), second.population);
-  assert.ok(second.nationalities[jugId] > 0);
+  assert.ok(second.nationalities[jugNation] > 0);
 });

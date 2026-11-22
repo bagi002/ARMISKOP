@@ -13,7 +13,7 @@ function EngineerCardsGrid({ simulationId, engineers, selectedId, onSelect }) {
             <div
               role="button"
               tabIndex={0}
-              className={`engineer-card skill-${engineer.skill} ${isSelected ? 'selected' : ''}`}
+              className={`ui-panel engineer-card skill-${engineer.skill} ${isSelected ? 'selected' : ''}`}
               aria-pressed={isSelected}
               title={skillMeta(engineer.skill).effect}
               onClick={() => onSelect(String(engineer.id))}

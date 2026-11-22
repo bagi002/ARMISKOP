@@ -6,9 +6,13 @@ import { buildPeaceMapContext } from '../../utils/peaceTerritoryUi';
 import { applyBrushSelection, buildPeaceOverlayPaths } from '../../utils/peaceTerritorySelectionUi';
 import { BRUSH_OPTIONS, brushOutlinePolygons } from '../../utils/peaceMapBrushUi';
 import { formatTerritory } from '../../utils/simulationWarsUi';
+import useNationalityCatalog from '../../hooks/useNationalityCatalog';
+import NationalitySelect from '../NationalitySelect';
 import PeaceMapToolbar from '../PeaceMapToolbar';
 import PeaceTerritoryMap from '../map/PeaceTerritoryMap';
 import WarModalShell from '../WarModalShell';
+import { GameButton, LoadingState } from '../ui';
+
 
 const BRUSH_MODES = [['add', 'Dodaj'], ['remove', 'Ukloni'], ['pan', 'Pomeri mapu']];
 
@@ -22,6 +26,8 @@ function FormRepublicModal({ simulationId, confederationStateId, memberStateIds 
   );
 
   const [name, setName] = useState('');
+  const catalog = useNationalityCatalog(simulationId);
+  const [nationalityId, setNationalityId] = useState('');
   const [contribution, setContribution] = useState(10);
   const [recognize, setRecognize] = useState(true);
   const [mapLocals, setMapLocals] = useState([]);
@@ -47,12 +53,13 @@ function FormRepublicModal({ simulationId, confederationStateId, memberStateIds 
   });
 
   const submit = async () => {
-    if (!name.trim() || mapLocals.length === 0 || !context) return;
+    if (!name.trim() || !nationalityId || mapLocals.length === 0 || !context) return;
     setBusy(true);
     try {
       const cellIds = mapLocals.map((local) => Number(context.map.landCells[local]));
       const result = await formConfederationRepublic(simulationId, confederationStateId, {
         name: name.trim(),
+        nationalityId: Number(nationalityId),
         contributionPercent: Number(contribution),
         recognize,
         cellIds
@@ -71,20 +78,20 @@ function FormRepublicModal({ simulationId, confederationStateId, memberStateIds 
     <WarModalShell
       kicker="Konfederacija"
       title="Nova republika"
-      titleId="form-republic-title"
       isBusy={busy}
       onClose={onClose}
       className="form-republic-modal"
     >
       <div className="modal-body">
         <p className="muted-text">
-          Oznaci celije konfederacije ili clanica. Stanovnistvo zadrzava nacionalnost; novorodjeni ulaze u narod nove republike.
+          Oznaci celije konfederacije ili clanica. Stanovnistvo zadrzava nacionalnost, a novorodjeni prate shemu svog grada.
         </p>
         <div className="state-independence-form">
           <label>
             Naziv
             <input value={name} disabled={busy} onChange={(event) => setName(event.target.value)} />
           </label>
+          <NationalitySelect nationalities={catalog.nationalities} value={nationalityId} disabled={busy} onChange={setNationalityId} />
           <label>
             Doprinos (%)
             <input type="number" min="0" max="100" value={contribution} disabled={busy}
@@ -96,7 +103,7 @@ function FormRepublicModal({ simulationId, confederationStateId, memberStateIds 
           </label>
         </div>
 
-        {mapState.status === 'loading' ? <p className="muted-text">Ucitavanje mape...</p> : null}
+        {mapState.status === 'loading' ? <LoadingState message="Ucitavanje mape..." /> : null}
         {mapState.status === 'none' ? <p className="form-message error">Simulacija nema mapu.</p> : null}
         {mapState.status === 'error' ? <p className="form-message error">{mapState.error}</p> : null}
         {mapState.status === 'ready' && context ? (
@@ -109,9 +116,9 @@ function FormRepublicModal({ simulationId, confederationStateId, memberStateIds 
               canUndo={stroke.canUndo && !busy}
               onUndo={stroke.undo}
             >
-              <button type="button" className="button ghost" onClick={() => stroke.recordChange([])} disabled={busy || mapLocals.length === 0}>
+              <GameButton variant="ghost" onClick={() => stroke.recordChange([])} disabled={busy || mapLocals.length === 0}>
                 Ocisti izbor
-              </button>
+              </GameButton>
             </PeaceMapToolbar>
             <PeaceTerritoryMap
               record={mapState.record}
@@ -130,18 +137,14 @@ function FormRepublicModal({ simulationId, confederationStateId, memberStateIds 
             </p>
           </div>
         ) : null}
+        {catalog.error ? <p className="form-message error">{catalog.error}</p> : null}
         {error ? <p className="form-message error">{error}</p> : null}
       </div>
       <div className="modal-actions">
-        <button type="button" className="button ghost" onClick={onClose} disabled={busy}>Odustani</button>
-        <button
-          type="button"
-          className="button primary"
-          disabled={busy || !name.trim() || mapLocals.length === 0}
-          onClick={submit}
-        >
+        <GameButton variant="ghost" onClick={onClose} disabled={busy}>Odustani</GameButton>
+        <GameButton variant="primary" disabled={busy || !name.trim() || !nationalityId || mapLocals.length === 0} onClick={submit}>
           Formiraj republiku
-        </button>
+        </GameButton>
       </div>
     </WarModalShell>
   );

@@ -22,20 +22,20 @@
 }
 
 .paper-kicker.economy {
-  color: #2f6b34;
+  color: var(--ui-green-deep);
 }
 
 .paper-kicker.politics,
 .paper-kicker.un {
-  color: #23487a;
+  color: var(--ui-blue-deep);
 }
 
 .paper-kicker.record {
-  color: #7a5a12;
+  color: var(--paper-muted);
 }
 
 .paper-kicker.industry {
-  color: #5a3d7a;
+  color: var(--ui-blue-deep);
 }
 
 .paper-editorial {
@@ -114,7 +114,7 @@
   margin-top: 0.5rem;
   padding: 0.55rem 0.7rem;
   border-top: 3px solid var(--paper-rule);
-  background: rgba(0, 0, 0, 0.04);
+  background: color-mix(in srgb, var(--ui-black) 4%, transparent);
   font-family: Arial, Helvetica, sans-serif;
 }
 

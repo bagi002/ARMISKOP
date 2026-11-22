@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import useTenders from '../../hooks/useTenders';
 import { tenderContractForAllocation } from '../../utils/tenderAllocationUi';
+import { EmptyState, ErrorState, GamePanel } from '../ui';
 import TenderAllocationModal from './TenderAllocationModal';
 import TenderCard from './TenderCard';
 import TenderForm from './TenderForm';
@@ -13,14 +14,13 @@ function MarketTendersTab({ simulationId, buyerStateId, armies, timeline, onChan
 
   return (
     <div className="tender-tab">
-      <section className="panel-card">
-        <h2>Raspisi tender</h2>
+      <GamePanel title="Raspisi tender">
         {buyerStateId ? (
           <TenderForm armies={armies} buyerStateId={buyerStateId} timeline={timeline} isBusy={busyKey === 'create'} onSubmit={create} />
-        ) : <p className="muted-text">Izaberi drzavu kupca da bi raspisao tender.</p>}
-      </section>
-      {error ? <p className="form-message error">{error}</p> : null}
-      {tenders.length === 0 ? <section className="panel-card"><p className="muted-text">Nema raspisanih tendera.</p></section> : null}
+        ) : <p className="ui-muted">Izaberi drzavu kupca da bi raspisao tender.</p>}
+      </GamePanel>
+      {error ? <ErrorState title="Tender nije obradjen" message={error} /> : null}
+      {tenders.length === 0 ? <EmptyState title="Nema raspisanih tendera" message="Raspisani tenderi i ponude kompanija pojavljuju se ovdje." /> : null}
       {tenders.map((tender) => (
         <TenderCard key={tender.id} tender={tender} busyKey={busyKey} onAward={handleAward} onCancel={cancel} />
       ))}

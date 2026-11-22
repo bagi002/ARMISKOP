@@ -11,11 +11,11 @@
 }
 
 .city-breadcrumb a {
-  color: var(--text-secondary);
+  color: var(--ui-dim);
 }
 
 .city-breadcrumb a:hover {
-  color: var(--success);
+  color: var(--ui-green);
 }
 
 .city-rename-form {
@@ -44,7 +44,7 @@
 .city-level-value {
   font-size: 1.6rem;
   font-weight: 700;
-  color: var(--success);
+  color: var(--ui-green);
 }
 
 .city-invest-form {
@@ -54,33 +54,39 @@
 
 .city-quick-points {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(78px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
   gap: 0.45rem;
 }
 
 .city-quick-point {
   display: grid;
   gap: 0.1rem;
+  min-width: 0;
   padding: 0.45rem 0.4rem;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--bg-primary);
-  color: var(--text-primary);
+  border: 1px solid var(--ui-line);
+  background: var(--ui-bg-raised);
+  color: var(--ui-ink);
   cursor: pointer;
+}
+
+.city-quick-point strong,
+.city-quick-point span {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .city-quick-point span {
   font-size: 0.72rem;
-  color: var(--text-secondary);
+  color: var(--ui-dim);
 }
 
 .city-quick-point.active {
-  border-color: var(--accent-hover);
-  background: rgba(62, 127, 88, 0.25);
+  border-color: var(--ui-green-mid);
+  background: color-mix(in srgb, var(--ui-green-deep) 25%, transparent);
 }
 
 .city-quick-point.unaffordable span {
-  color: var(--danger);
+  color: var(--ui-red);
 }
 
 .city-action-form {
@@ -109,8 +115,54 @@
 
 .city-empty-note {
   padding: 1rem;
-  border: 1px dashed var(--border);
-  border-radius: 10px;
+  border: 1px solid var(--ui-line);
   text-align: center;
 }
 
+/* Zajednicki metri i objasnjenja ekonomije grada */
+.creation-city-row input[aria-invalid='true'] {
+  border-color: var(--ui-red, var(--ui-red-bright));
+}
+
+.city-rules summary {
+  cursor: pointer;
+  font-size: 0.85rem;
+  color: var(--ui-dim);
+}
+
+.city-rules p {
+  margin-top: 0.4rem;
+}
+
+/* Zbirna traka fabrika/univerziteta na stranici grada */
+.city-factory-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.6rem;
+  margin: 0;
+  padding: 0.55rem 0.8rem;
+  background: var(--ui-bg-raised);
+  font-size: 0.85rem;
+}
+
+.city-factory-summary div {
+  display: grid;
+  gap: 0.1rem;
+}
+
+.city-factory-summary dt {
+  color: var(--ui-dim);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.02rem;
+}
+
+.city-factory-summary dd {
+  margin: 0;
+  font-weight: 700;
+}
+
+.city-factory-summary .warn dd,
+.city-factory-summary .warn dt {
+  color: var(--ui-gold);
+}

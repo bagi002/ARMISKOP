@@ -5,7 +5,9 @@ import {
   buildPersonnelPool,
   poolCapacity
 } from '../models/armyPersonnelSourcePolicy.js';
+import { ensureSoldiersAllowedByConfederation } from './confederation/confederationRulesGuard.js';
 import { loadCityCompositions, writeCityComposition } from './simulationCityNationalityRepository.js';
+import { loadStateNationalityMap } from './nationality/nationalityCatalogRepository.js';
 import { findSimulationMap } from './simulationMapRepository.js';
 
 // Regrutacija i demobilizacija (REQ-SW-319). Poziva se unutar transakcije pozivaoca.
@@ -46,11 +48,13 @@ async function resolveSourceStateIds(simulationId, stateId) {
 async function loadPersonnelPool(simulationId, stateId) {
   const cities = await all('SELECT id, state_id, map_cell, population FROM simulation_cities WHERE simulation_id = ?;', [simulationId]);
   const compositions = await loadCityCompositions(simulationId);
+  const nationalityByState = await loadStateNationalityMap(simulationId);
   const pool = buildPersonnelPool({
     cities,
     compositions,
     sourceStateIds: await resolveSourceStateIds(simulationId, stateId),
-    nationalityStateId: Number(stateId),
+    nationalityId: nationalityByState.get(Number(stateId)),
+    nationalityByState,
     map: await findSimulationMap(simulationId)
   });
   return { pool, compositions };
@@ -67,6 +71,7 @@ async function applyPoolChange(simulationId, pool, compositions, allocations, si
 async function recruitStatePersonnel(simulationId, stateId, count) {
   const needed = Math.max(0, Math.floor(Number(count) || 0));
   if (needed === 0) return;
+  await ensureSoldiersAllowedByConfederation(simulationId, stateId, needed);
   const { pool, compositions } = await loadPersonnelPool(simulationId, stateId);
   const available = poolCapacity(pool);
   if (available < needed) {

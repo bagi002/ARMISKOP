@@ -1,0 +1,114 @@
+import { useEffect, useState } from 'react';
+import { fetchConfederationRules, saveConfederationRules } from '../../api/simulationStateFinanceApi';
+import { useMultiplayer } from '../../context/MultiplayerContext';
+import { buildRuleDrafts, describeRuleRow, draftsToPayload, validateRuleDrafts } from '../../utils/confederationRulesUi';
+import { DataTable, GameButton, useToast } from '../ui';
+import DashCard from './DashCard';
+import MemberStanceGauges from '../diplomacy/MemberStanceGauges';
+
+function buildRuleColumns({ disabled, change }) {
+  return [
+    { key: 'name', label: 'Republika' },
+    {
+      key: 'unAllowed',
+      label: 'Smije u UN',
+      render: (draft) => (
+        <input type="checkbox" checked={draft.unAllowed} disabled={disabled} aria-label={`${draft.name} smije u UN`}
+          onChange={(event) => change(draft.stateId, 'unAllowed', event.target.checked)} />
+      )
+    },
+    {
+      key: 'armyAllowed',
+      label: 'Smije vojsku',
+      render: (draft) => (
+        <input type="checkbox" checked={draft.armyAllowed} disabled={disabled} aria-label={`${draft.name} smije imati vojsku`}
+          onChange={(event) => change(draft.stateId, 'armyAllowed', event.target.checked)} />
+      )
+    },
+    {
+      key: 'armyLimit',
+      label: 'Najvise vojnika',
+      render: (draft) => (
+        <input type="number" min="0" max="100000" step="100" placeholder="bez limita" value={draft.armyLimit}
+          aria-label={`${draft.name} najvise vojnika`}
+          disabled={disabled || !draft.armyAllowed} onChange={(event) => change(draft.stateId, 'armyLimit', event.target.value)} />
+      )
+    },
+    {
+      key: 'stance',
+      label: 'Stav clanice (automatski)',
+      render: (draft) => (
+        <MemberStanceGauges powerBias={draft.powerBias} independenceDesire={draft.independenceDesire} compact />
+      )
+    },
+    { key: 'state', label: 'Stanje', cellClassName: () => 'ui-muted', render: describeRuleRow }
+  ];
+}
+
+// Pravila republika (REQ-SW-611 / REQ-SW-669): UN i vojska; stav clanice je samo prikaz (postavlja se automatski).
+function ConfederationRulesCard({ simulationId, stateId }) {
+  const { ownsState } = useMultiplayer();
+  const { notify } = useToast();
+  const canEdit = ownsState ? ownsState(Number(stateId)) : true;
+  const [drafts, setDrafts] = useState([]);
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    fetchConfederationRules(simulationId, stateId)
+      .then((record) => active && setDrafts(buildRuleDrafts(record.members)))
+      .catch((loadError) => active && setError(loadError.message));
+    return () => {
+      active = false;
+    };
+  }, [simulationId, stateId]);
+
+  const change = (memberId, field, value) => setDrafts((current) => current.map((draft) => (
+    draft.stateId === memberId ? { ...draft, [field]: value } : draft
+  )));
+
+  const save = async () => {
+    const problem = validateRuleDrafts(drafts);
+    if (problem) {
+      setError(problem);
+      return;
+    }
+    setBusy(true);
+    setError('');
+    try {
+      const record = await saveConfederationRules(simulationId, stateId, draftsToPayload(drafts));
+      setDrafts(buildRuleDrafts(record.members));
+      notify({ tone: 'green', title: 'Pravila republika', message: 'Pravila su sacuvana.' });
+    } catch (saveError) {
+      setError(saveError.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (!drafts.length && !error) return null;
+  return (
+    <DashCard title="Pravila republika" meta="UN · vojska · stav clanica" className="confederation-rules-card">
+      <p className="ui-muted">
+        Zabrana vazi za nove korake: republika ne moze traziti clanstvo u UN niti praviti vojsku bez dozvole,
+        niti regrutovati preko limita. Postojece vojske i clanstva ostaju. Stav clanice (KF ↔ republika i zelja
+        za nezavisnoscu) se ne zadaje rucno: pomjera se sam na prihvatu/odbijanju zahtjeva i promjeni doprinosa,
+        a AI clanicu vodi i raspored scenarija.
+      </p>
+      <DataTable
+        className="state-econ-table confederation-rules-table"
+        label="Pravila republika"
+        columns={buildRuleColumns({ disabled: !canEdit || busy, change })}
+        rows={drafts}
+        rowKey="stateId"
+        emptyTitle="Nema republika"
+        emptyMessage="Konfederacija nema republika za pravila."
+      />
+      {error ? <p className="form-message error" role="alert">{error}</p> : null}
+      {canEdit ? <div className="form-actions"><GameButton variant="primary" disabled={busy} onClick={save}>Sacuvaj pravila</GameButton></div> : null}
+    </DashCard>
+  );
+}
+
+export default ConfederationRulesCard;

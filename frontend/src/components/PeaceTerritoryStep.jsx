@@ -32,7 +32,7 @@ function ExchangeSummary({ exchange }) {
   if (!exchange) return null;
   const { sideNames } = exchange;
   return (
-    <p className="war-modal-note">
+    <p className="so-note">
       {sideNames.A} drzi {formatTerritory(exchange.heldA)} zemlje protivnika, {sideNames.B} drzi {formatTerritory(exchange.heldB)}.
       {' '}Razmenjuje se po {formatTerritory(exchange.exchanged)}; ostaje {sideNames.A} {formatTerritory(exchange.keptA)}, {sideNames.B} {formatTerritory(exchange.keptB)}.
     </p>
@@ -73,7 +73,7 @@ function PeaceTerritoryStep({ form, nameOf, isBusy }) {
   if (consequences.isCeasefire) {
     return (
       <section className="peace-step-body">
-        <p className="war-modal-note">
+        <p className="so-note">
           Prekid vatre ne menja granice: okupirane zone ostaju srafirane kao linija razgranicenja, a frontovi aktivnih
           bitaka se zamrzavaju do isteka prekida.
         </p>
@@ -107,7 +107,7 @@ function PeaceTerritoryStep({ form, nameOf, isBusy }) {
       <h5 className="peace-step-subtitle">Okupacione zone (linija razgranicenja ide od granice zvanicne drzave)</h5>
       <PeaceZoneList zones={projection.results} nameOf={nameOf} cellKm2={cellKm2} onShareChange={changeShare} isBusy={isBusy} />
       {form.unassignedCells > 0 ? (
-        <p className="form-message error">
+        <p className="so-note is-error" role="alert">
           Nerasporedjeno: {formatTerritory(form.unassignedCells * cellKm2)}. Srafirane celije rasporedi pre potpisivanja.
         </p>
       ) : null}
@@ -118,7 +118,7 @@ function PeaceTerritoryStep({ form, nameOf, isBusy }) {
           <PeaceCityChanges map={map} finalHolders={form.territoryMap.holders} nameOf={nameOf} />
         </>
       ) : null}
-      {map.status === 'none' ? <p className="muted-text">Simulacija nema mapu; menja se samo zvanicni status km2.</p> : null}
+      {map.status === 'none' ? <p className="ui-muted">Simulacija nema mapu; menja se samo zvanicni status km2.</p> : null}
     </section>
   );
 }

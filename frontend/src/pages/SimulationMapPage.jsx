@@ -1,31 +1,24 @@
 import { useEffect, useState } from 'react';
-import { useMultiplayer } from '../context/MultiplayerContext';
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { cityPath } from '../utils/cityEconomyUi';
-import { fetchSimulationById } from '../api/simulationsApi';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { fetchSimulationMap } from '../api/simulationMapApi';
-import SimulationSidebar from '../components/SimulationSidebar';
 import LegacyMapCreator from '../components/map/LegacyMapCreator';
 import SimulationMapView from '../components/map/SimulationMapView';
+import { EmptyState, LoadingState, GameButton, GamePanel } from '../components/ui';
 
+// Mapa kao glavni ekran (REQ-SW-586, UI-05): zauzima cijeli prostor ljuske; ime partije je u HUD-u.
+// Klik na grad ili drzavu otvara plutajuci panel (stranica grada je dugme "Otvori grad").
 function SimulationMapPage() {
   const { simulationId } = useParams();
   const navigate = useNavigate();
-  const { ownsState } = useMultiplayer();
   const [searchParams] = useSearchParams();
-  const [simulation, setSimulation] = useState(null);
   const [record, setRecord] = useState(null);
   const [isCreating, setIsCreating] = useState(false);
   const [error, setError] = useState('');
 
   useEffect(() => {
     let isActive = true;
-    Promise.all([fetchSimulationById(simulationId), fetchSimulationMap(simulationId)])
-      .then(([simulationResponse, mapResponse]) => {
-        if (!isActive) return;
-        setSimulation(simulationResponse);
-        setRecord(mapResponse);
-      })
+    fetchSimulationMap(simulationId)
+      .then((mapResponse) => isActive && setRecord(mapResponse))
       .catch((loadError) => isActive && setError(loadError.message));
     return () => {
       isActive = false;
@@ -34,49 +27,37 @@ function SimulationMapPage() {
 
   if (error) {
     return (
-      <section className="panel-card">
-        <h1>Mapa nije dostupna</h1>
-        <p className="form-message error">{error}</p>
-        <Link to={`/simulations/${simulationId}`} className="button secondary">Nazad na pocetnu simulacije</Link>
-      </section>
+      <EmptyState title="Mapa nije dostupna" message={error}
+        action={<GameButton to={`/simulations/${simulationId}`}>Nazad na srediste</GameButton>} />
+    );
+  }
+  if (!record) return <LoadingState message="Ucitavanje mape..." />;
+
+  if (!record.map) {
+    return (
+      <GamePanel eyebrow="Mapa" title="Ova partija jos nema mapu" className="map-empty-panel">
+        {isCreating ? (
+          <LegacyMapCreator simulationId={simulationId} states={record.states} onCreated={setRecord} />
+        ) : (
+          <>
+            <p className="map-float-note">Napravi mapu od trenutnih teritorija drzava; drzave rasporedjujes istim alatom kao u editoru mapa.</p>
+            <GameButton variant="primary" onClick={() => setIsCreating(true)}>Napravi mapu</GameButton>
+          </>
+        )}
+      </GamePanel>
     );
   }
 
-  if (!simulation || !record) {
-    return <section className="panel-card"><p className="muted-text">Ucitavanje mape...</p></section>;
-  }
-
   return (
-    <div className="simulation-home-layout">
-      <SimulationSidebar mode="simulation" simulationId={simulation.id} activeItem="map" />
-      <div className="simulation-main-content">
-        <section className="panel-card simulation-map-card">
-          {record.map ? (
-            <SimulationMapView
-              record={record}
-              title={`${simulation.name} - Mapa`}
-              onCitySelect={(city) => (ownsState(city.stateId) ? navigate(cityPath(simulation.id, city.id)) : null)}
-              onBattleSelect={(battle) => navigate(`/simulations/${simulation.id}/wars/${battle.warId}/battles/${battle.id}`)}
-              simulationId={simulation.id}
-              onUnitsChange={(units) => setRecord((current) => ({ ...current, units }))}
-              onAirBasesChange={(airBases) => setRecord((current) => ({ ...current, airBases }))}
-              focusUnitId={searchParams.get('unit')}
-            />
-          ) : null}
-          {!record.map && !isCreating ? (
-            <div className="map-empty-state">
-              <h2>Ova simulacija jos nema mapu</h2>
-              <p className="muted-text">
-                Napravi mapu od trenutnih teritorija drzava. Rasporedices drzave istim alatom kao pri kreiranju simulacije.
-              </p>
-              <button type="button" className="button primary" onClick={() => setIsCreating(true)}>Napravi mapu</button>
-            </div>
-          ) : null}
-          {!record.map && isCreating ? (
-            <LegacyMapCreator simulationId={simulation.id} states={record.states} onCreated={setRecord} />
-          ) : null}
-        </section>
-      </div>
+    <div className="map-screen">
+      <SimulationMapView
+        record={record}
+        onBattleSelect={(battle) => navigate(`/simulations/${simulationId}/wars/${battle.warId}/battles/${battle.id}`)}
+        simulationId={Number(simulationId)}
+        onUnitsChange={(units) => setRecord((current) => ({ ...current, units }))}
+        onAirBasesChange={(airBases, fog) => setRecord((current) => ({ ...current, airBases, ...(fog !== undefined ? { fog } : {}) }))}
+        focusUnitId={searchParams.get('unit')}
+      />
     </div>
   );
 }

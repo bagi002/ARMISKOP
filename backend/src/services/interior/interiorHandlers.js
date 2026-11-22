@@ -1,6 +1,7 @@
 import { PREMIER_POST, pickUprisingTarget, projectAppointment } from '../../../../shared/government/index.js';
 import { invalidatePhaseCache } from '../../repositories/cache/phaseCache.js';
 import { loadGovernmentWorkStateIds } from '../../repositories/confederationMembershipRepository.js';
+import { loadDiplomatEngineerIds } from '../../repositories/embassy/embassyRepository.js';
 import { listActiveWarSides, loadLatestArmyPoints } from '../../repositories/premier/premierWarRepository.js';
 import { listSimulationEngineers } from '../../repositories/simulationEngineerRepository.js';
 import { listStateGovernmentPosts } from '../../repositories/simulationGovernmentRepository.js';
@@ -17,8 +18,9 @@ async function planSuccessor(world, params, turnNumber) {
   if (posts.some((entry) => entry.post === PREMIER_POST)) return { actions: [], skipped: [], notes: ['Drzava ima premijera.'] };
   const busy = new Set(posts.map((entry) => entry.engineer?.id));
   const workStateIds = await loadGovernmentWorkStateIds(world.simulationId, world.stateId);
+  const diplomatIds = await loadDiplomatEngineerIds(world.simulationId);
   const candidates = (await listSimulationEngineers(world.simulationId))
-    .filter((engineer) => workStateIds.has(engineer.workStateId) && (params.allowMinisters || !busy.has(engineer.id)))
+    .filter((engineer) => workStateIds.has(engineer.workStateId) && !diplomatIds.has(engineer.id) && (params.allowMinisters || !busy.has(engineer.id)))
     .map((engineer) => ({
       ...engineer,
       name: `${engineer.firstName} ${engineer.lastName}`,

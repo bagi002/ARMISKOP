@@ -11,6 +11,7 @@ function StateEditorDialog({ simulationId, editor }) {
       mode="edit"
       initialDraft={createEditStateDraft(editor.editedState)}
       availableMemberStates={editor.memberOptions}
+      nationalities={editor.simulation.nationalities}
       isSaving={editor.isSaving}
       isDeleting={editor.isDeleting}
       debtSummary={editor.debtSummary}

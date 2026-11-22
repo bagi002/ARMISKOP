@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { declareIndependence } from '../../api/simulationIndependenceApi';
 import FormRepublicModal from './FormRepublicModal';
+import { GameButton } from '../ui';
+
 
 // Proglasenje nezavisnosti (clanica) i formiranje republike (konfederacija) — REQ-SW-523, REQ-SW-528.
 function IndependenceActions({ simulationId, state, canManage, onDone }) {
@@ -31,14 +33,10 @@ function IndependenceActions({ simulationId, state, canManage, onDone }) {
           Clanica konfederacije {state.confederation.name}. Proglasenje odmah prekida clanstvo; maticna
           konfederacija zatim bira rat ili mirno povlacenje.
         </p>
-        <button
-          type="button"
-          className="button danger"
-          disabled={busy}
-          onClick={() => run(() => declareIndependence(simulationId, state.id))}
+        <GameButton variant="danger" disabled={busy} onClick={() => run(() => declareIndependence(simulationId, state.id))}
         >
           Proglasi nezavisnost
-        </button>
+        </GameButton>
         {error ? <p className="form-message error">{error}</p> : null}
       </section>
     );
@@ -54,9 +52,9 @@ function IndependenceActions({ simulationId, state, canManage, onDone }) {
           Otvori mapu i oznaci celije konfederacije ili clanica. Formiranje je administrativno; nacionalnost
           postojeceg stanovnistva se ne mijenja.
         </p>
-        <button type="button" className="button primary" disabled={busy} onClick={() => setShowFormRepublic(true)}>
+        <GameButton variant="primary" disabled={busy} onClick={() => setShowFormRepublic(true)}>
           Formiraj republiku...
-        </button>
+        </GameButton>
         {error ? <p className="form-message error">{error}</p> : null}
       </section>
       {showFormRepublic ? (

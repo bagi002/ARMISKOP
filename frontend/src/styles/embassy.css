@@ -1,0 +1,28 @@
+/* Ambasade i razlog promjene odnosa (REQ-SW-652..654). */
+.embassy-panel, .embassy-section { display: grid; gap: 0.55rem; align-content: start; }
+.embassy-columns { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 1.2rem; }
+@media (max-width: 720px) {
+  .embassy-columns { grid-template-columns: minmax(0, 1fr); }
+}
+.embassy-section { padding-top: 0.6rem; border-top: 1px solid var(--ui-line); }
+.embassy-section h4, .embassy-section p, .embassy-relation { margin: 0; }
+.embassy-section > .ui-button { justify-self: start; }
+.embassy-levels { display: flex; gap: 4px; }
+.embassy-levels i { flex: 1; height: 8px; background: var(--ui-surface-raised); }
+.embassy-levels i.is-built { background: var(--ui-gold); }
+.embassy-list { display: grid; gap: 0.4rem; margin: 0; padding: 0; list-style: none; }
+.embassy-list li, .embassy-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.embassy-row { align-items: end; }
+.embassy-field { display: grid; gap: 0.25rem; min-width: 0; }
+.embassy-field select { max-width: 100%; }
+.embassy-sender { margin-bottom: 0.8rem; }
+.embassy-shortage { color: var(--ui-red); }
+.relation-forecast { display: flex; flex-wrap: wrap; gap: 0.15rem 0.6rem; margin: 0.35rem 0 0; color: var(--ui-dim); font-size: 0.78rem; }
+.relation-forecast.is-up strong { color: var(--ui-green); }
+.relation-forecast.is-down strong { color: var(--ui-red); }
+.hosted-embassy-list { display: grid; gap: 0.7rem; margin: 0; padding: 0; list-style: none; }
+.hosted-embassy { display: grid; gap: 0.4rem; padding: 0.55rem 0.8rem; border-left: 4px solid var(--embassy-color); background: var(--ui-surface-raised); }
+.hosted-embassy-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
+.hosted-embassy-head .ui-muted { margin-left: auto; }
+.hosted-embassy a { color: var(--ui-ink); }
+.hosted-embassy p { margin: 0; }

@@ -1,3 +1,4 @@
+import { resolveStateArmyDenial } from '../../repositories/confederation/confederationRulesGuard.js';
 import {
   DEFENSE_RUN_ORDER, planAirBases, planArmyBalance, planArmyBudgets, planArmyGoals, planCreateArmy, planEnableGenerals
 } from '../../../../shared/military/index.js';
@@ -8,6 +9,7 @@ import { findDefenseCycle } from '../../repositories/defense/defenseCycleReposit
 import { hasAppliedBudgetCycle } from '../../repositories/premier/budgetCycleRepository.js';
 import { listSimulationArmyNames, loadDefenseWorld } from '../../repositories/defense/defenseWorldRepository.js';
 import { findSimulationTurnNumber } from '../../repositories/simulationArmyReserveRepository.js';
+import { loadPlannedArmyNames } from '../maps/plannedArmyNames.js';
 import { loadDefenseBudgetInput } from './defenseBudgetInput.js';
 
 // Planovi ministra odbrane (REQ-SW-403..409): isti planeri za pregled i za obracun.
@@ -76,8 +78,17 @@ async function planDefenseOption(key, world, options) {
   if (!world) return { actions: [], skipped: ['UN nema ministra odbrane.'], notes: [] };
   const params = options[key].params;
   switch (key) {
-    case 'defense.createArmy':
-      return planCreateArmy(world, params, await listSimulationArmyNames(world.simulationId));
+    case 'defense.createArmy': {
+      // Konfederacija moze zabraniti republici vojsku ili ograniciti broj vojski (REQ-SW-611).
+      const denial = await resolveStateArmyDenial(world.simulationId, world.stateId);
+      if (denial) return { actions: [], skipped: [denial], notes: [] };
+      return planCreateArmy(
+        world,
+        params,
+        await listSimulationArmyNames(world.simulationId),
+        await loadPlannedArmyNames(world.simulationId, world.stateName)
+      );
+    }
     case 'defense.armyBalance':
       return planArmyBalance(
         await loadArmyBalanceInput(world.simulationId, world.armies, { atWar: world.enemies.size > 0 }),

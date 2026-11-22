@@ -1,3 +1,4 @@
+import { ensureArmyAllowedByConfederation } from './confederation/confederationRulesGuard.js';
 import { all, run } from '../config/database.js';
 import { findSimulationById } from './simulationRepository.js';
 import { findSimulationArmyStructureById } from './simulationArmyStructureReadRepository.js';
@@ -24,7 +25,7 @@ async function getStateInSimulation(simulationId, stateId) {
     `
       SELECT id, name
       FROM simulation_states
-      WHERE simulation_id = ? AND id = ?;
+      WHERE simulation_id = ? AND id = ? AND absorbed_into_state_id IS NULL;
     `,
     [simulationId, stateId]
   );
@@ -60,6 +61,8 @@ async function createSimulationArmy(simulationId, payload) {
   if (!stateRow) {
     throw new Error('Drzava nije pronadjena u ovoj simulaciji.');
   }
+  // Pravila konfederacije: republika bez prava na vojsku ili preko limita ne dobija novu vojsku (REQ-SW-611).
+  await ensureArmyAllowedByConfederation(simulationId, Number(payload.stateId));
 
   await run('BEGIN TRANSACTION;');
 

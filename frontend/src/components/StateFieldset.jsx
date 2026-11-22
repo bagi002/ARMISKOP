@@ -1,4 +1,6 @@
 import ConfederationGeneratedMembersEditor from './ConfederationGeneratedMembersEditor';
+import { GameButton } from './ui';
+
 
 function StateFieldset({ index, stateDraft, onChange, onDelete, canDelete }) {
   const updateField = (field, value) => {
@@ -66,9 +68,9 @@ function StateFieldset({ index, stateDraft, onChange, onDelete, canDelete }) {
       ) : null}
 
       <div className="fieldset-actions">
-        <button type="button" className="button ghost" onClick={() => onDelete(index)} disabled={!canDelete}>
+        <GameButton variant="ghost" onClick={() => onDelete(index)} disabled={!canDelete}>
           Obrisi drzavu
-        </button>
+        </GameButton>
       </div>
     </fieldset>
   );

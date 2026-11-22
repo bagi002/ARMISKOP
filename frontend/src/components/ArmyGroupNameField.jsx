@@ -1,3 +1,4 @@
+import { GameButton } from './ui';
 // Naziv grupe po sablonu ili rucni (REQ-SW-330): izmjena pretvara naziv u rucni.
 function ArmyGroupNameField({ name, nameIsAuto, templateName, isSaving, onChange }) {
   const value = nameIsAuto ? templateName : name;
@@ -17,14 +18,11 @@ function ArmyGroupNameField({ name, nameIsAuto, templateName, isSaving, onChange
       {!nameIsAuto && templateName ? (
         <span className="army-name-template-hint">
           Sablon: {templateName}
-          <button
-            type="button"
-            className="button ghost"
-            onClick={() => onChange({ name: templateName, nameIsAuto: true })}
+          <GameButton variant="ghost" onClick={() => onChange({ name: templateName, nameIsAuto: true })}
             disabled={isSaving}
           >
             Vrati na sablon
-          </button>
+          </GameButton>
         </span>
       ) : null}
     </label>

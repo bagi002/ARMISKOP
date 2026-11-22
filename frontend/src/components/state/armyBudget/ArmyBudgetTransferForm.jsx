@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { formatEur } from '../../../utils/cityEconomyUi';
+import { GameButton } from '../../ui';
+
 
 const UNASSIGNED = '';
 
@@ -59,7 +61,7 @@ function ArmyBudgetTransferForm({ view, onTransfer }) {
           <button type="button" onClick={() => setAmount(String(Math.round(available * 100) / 100))} disabled={available <= 0}>Sve</button>
         </div>
       </label>
-      <button type="submit" className="button" disabled={!canSubmit}>Prebaci</button>
+      <GameButton type="submit" disabled={!canSubmit}>Prebaci</GameButton>
       {from === to ? <p className="form-message error">Izaberi razlicit izvor i cilj.</p> : null}
       {tooMuch ? <p className="form-message error">U izvoru je dostupno najvise {formatEur(available)}.</p> : null}
       {message ? <p className={`form-message ${message.tone}`}>{message.text}</p> : null}

@@ -1,13 +1,18 @@
-import { Link, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { useMultiplayer } from '../../context/MultiplayerContext';
+import { EmptyState, GamePanel, GameButton } from '../ui';
 
-function AccessDenied({ simulationId, backPath, backLabel }) {
+// Tudja vojska (REQ-SW-573 / REQ-SW-580): jasno objasnjenje umjesto prazne stranice.
+// Tudja drzava vise nije blokada — otvara diplomatski pregled (REQ-SW-615).
+function AccessDenied({ simulationId, backPath, backLabel, title = 'Tudja drzava' }) {
   return (
-    <section className="panel-card multiplayer-access-denied">
-      <h1>Ovim upravlja drugi igrac</h1>
-      <p className="muted-text">U multiplayer simulaciji otvaras samo svoje drzave, vojske i gradove. Tudje podatke vidis u tabelama i statistici.</p>
-      <Link to={`/simulations/${simulationId}${backPath}`} className="button secondary">{backLabel}</Link>
-    </section>
+    <GamePanel className="multiplayer-access-denied">
+      <EmptyState
+        title={title}
+        message="U ovoj partiji otvaras samo svoje vojske i gradove. Tudje drzave vidis kao diplomatski pregled; vojske u tabelama."
+        action={<GameButton to={`/simulations/${simulationId}${backPath}`}>{backLabel}</GameButton>}
+      />
+    </GamePanel>
   );
 }
 
@@ -15,9 +20,10 @@ function AccessDenied({ simulationId, backPath, backLabel }) {
 function OwnedEntityRoute({ kind, children }) {
   const params = useParams();
   const multiplayer = useMultiplayer();
-  if (!multiplayer.isMultiplayer) return children;
-  if (kind === 'state' && !multiplayer.ownsState(params.stateId)) {
-    return <AccessDenied simulationId={params.simulationId} backPath="/states" backLabel="Nazad na drzave" />;
+  if (!multiplayer.usesSeats) return children;
+  // Drzava: svoja = puna stranica, tudja = DiplomaticStateView u SimulationStateEntry (REQ-SW-615).
+  if (kind === 'army' && multiplayer.isForeignArmy?.(params.armyId)) {
+    return <AccessDenied simulationId={params.simulationId} backPath="/armies" backLabel="Nazad na vojske" title="Tudja vojska" />;
   }
   return children;
 }

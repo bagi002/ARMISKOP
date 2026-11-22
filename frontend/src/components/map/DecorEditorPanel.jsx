@@ -1,5 +1,7 @@
 import { DECOR_PARAMS } from '../../utils/mapEngine.js';
 import { countEdits, removeFeature, setParam, updateManualRiver } from '../../utils/decorEditor/decorEditorEdits.js';
+import { GameButton } from '../ui';
+
 
 // Lijevi panel koraka "Detalji mape" (REQ-SW-343, REQ-SW-344): parametri, alati i izabrana rijeka.
 const DECOR_TOOLS = [
@@ -25,10 +27,10 @@ function DecorEditorPanel({ editor, toolKey, onToolChange, brushSize, onBrushSiz
   return (
     <aside className="decor-editor-panel">
       <div className="decor-editor-actions">
-        <button type="button" className="button secondary" onClick={editor.newLook} title="Novi raspored rijeka i suma (rucne izmjene ostaju)">Novi izgled</button>
-        <button type="button" className="button ghost" onClick={editor.undo} disabled={!editor.canUndo} title="Ctrl+Z">Ponisti</button>
-        <button type="button" className="button ghost" onClick={editor.redo} disabled={!editor.canRedo} title="Ctrl+Y">Ponovi</button>
-        <button type="button" className="button ghost" onClick={editor.reset}>Podrazumijevano</button>
+        <GameButton onClick={editor.newLook} title="Novi raspored rijeka i suma (rucne izmjene ostaju)">Novi izgled</GameButton>
+        <GameButton variant="ghost" onClick={editor.undo} disabled={!editor.canUndo} title="Ctrl+Z">Ponisti</GameButton>
+        <GameButton variant="ghost" onClick={editor.redo} disabled={!editor.canRedo} title="Ctrl+Y">Ponovi</GameButton>
+        <GameButton variant="ghost" onClick={editor.reset}>Podrazumijevano</GameButton>
       </div>
 
       <fieldset className="decor-editor-params">
@@ -82,10 +84,10 @@ function DecorEditorPanel({ editor, toolKey, onToolChange, brushSize, onBrushSiz
                 onChange={(event) => editor.commit((current) => updateManualRiver(current, selectedRiver.key, { name: event.target.value }))} />
             </label>
           ) : <p className="muted-text">Generisana rijeka: pomjeri bilo koju tacku i postaje rucna (onda joj mozes dati ime).</p>}
-          <button type="button" className="button secondary" onClick={() => {
+          <GameButton onClick={() => {
             editor.commit((current) => removeFeature(current, { kind: 'river', item: selectedRiver }));
             onSelect(null);
-          }}>Obrisi rijeku</button>
+          }}>Obrisi rijeku</GameButton>
         </fieldset>
       ) : null}
 

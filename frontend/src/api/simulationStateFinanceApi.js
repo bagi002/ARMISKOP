@@ -62,8 +62,25 @@ async function saveConfederationContributions(simulationId, stateId, body) {
   });
 }
 
+// Pravila republika konfederacije (REQ-SW-611).
+async function fetchConfederationRules(simulationId, stateId) {
+  return requestWarApi(`/simulations/${simulationId}/states/${stateId}/confederation-rules`, {
+    fallbackMessage: 'Pravila republika nisu dostupna.'
+  });
+}
+
+async function saveConfederationRules(simulationId, stateId, members) {
+  return requestWarApi(`/simulations/${simulationId}/states/${stateId}/confederation-rules`, {
+    method: 'PUT',
+    body: { members },
+    fallbackMessage: 'Pravila republika nisu sacuvana.'
+  });
+}
+
 export {
   fetchArmyBudgets,
+  fetchConfederationRules,
+  saveConfederationRules,
   fetchStateFinances,
   repayStateDebt,
   saveArmyBudgetShares,

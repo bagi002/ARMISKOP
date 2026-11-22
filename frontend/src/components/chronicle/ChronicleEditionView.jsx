@@ -56,7 +56,7 @@ function ChronicleEditionView({ edition, simulationId, onNavigate }) {
   const [tab, setTab] = useState('all');
   const sections = [
     ...CHRONICLE_CATEGORIES.map(({ key, label }) => ({ key, label })),
-    ...(multiplayer.isMultiplayer ? [{ key: 'mine', label: 'Moje drzave' }] : [])
+    ...(multiplayer.usesSeats ? [{ key: 'mine', label: 'Moje drzave' }] : [])
   ].map((section) => ({ ...section, count: storiesForTab(edition, section.key, multiplayer.ownsState).length }));
   const tabs = [{ key: 'all', label: 'Naslovna' }, ...sections];
   const active = sections.find((section) => section.key === tab);

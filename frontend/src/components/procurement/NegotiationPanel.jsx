@@ -5,6 +5,9 @@ import ArmyTargetFields from './ArmyTargetFields';
 import ContractAllocationLoader from './ContractAllocationLoader';
 import ContractVariantCard from './ContractVariantCard';
 import NegotiationCounterForm from './NegotiationCounterForm';
+import { ErrorState, GameButton } from '../ui';
+import ProcurementNotice from './ProcurementNotice';
+import StatusChip from './StatusChip';
 
 // Pregovor sa jednom kompanijom: poruka kompanije, varijante, kontraponuda, potpis (REQ-SW-161, REQ-SW-162)
 // i raspored u jedinice posle potpisa (REQ-SW-205).
@@ -19,12 +22,12 @@ function NegotiationPanel({ simulationId, armies = [], negotiation, signedContra
       <header className="procurement-negotiation-head">
         <div>
           <h3>{negotiation.companyName}: {negotiation.productName}</h3>
-          <p className="muted-text">
+          <p className="ui-muted">
             Kupac {negotiation.stateName} · {formatInteger(negotiation.quantity)} kom · krug {negotiation.round}
             {isOpen ? ` · vazi do ${formatTurn(negotiation.expiresTurn, timeline)}` : ''}
           </p>
         </div>
-        <span className={`procurement-status status-${negotiation.status}`}>{NEGOTIATION_STATUS_LABELS[negotiation.status] ?? negotiation.status}</span>
+        <StatusChip status={negotiation.status} label={NEGOTIATION_STATUS_LABELS[negotiation.status]} />
       </header>
 
       <blockquote className="procurement-company-message">
@@ -33,16 +36,16 @@ function NegotiationPanel({ simulationId, armies = [], negotiation, signedContra
       </blockquote>
 
       {signedContract ? (
-        <p className="form-message success">
+        <ProcurementNotice tone="green">
           Ugovor #{signedContract.id} je potpisan ({formatMoney(signedContract.totalValue)}). Pregled, uplate, aneks i otkaz su na stranici vojske u panelu „Nabavke vojske“.
-        </p>
+        </ProcurementNotice>
       ) : null}
       {signedContract?.allocationPending ? <ContractAllocationLoader simulationId={simulationId} contract={signedContract} /> : null}
-      {error ? <p className="form-message error">{error}</p> : null}
+      {error ? <ErrorState title="Radnja nije izvrsena" message={error} /> : null}
 
       {needsTarget ? (
         <div className="procurement-target-box">
-          <p className="muted-text">Ovo je ponuda kompanije; pre potpisa izaberi vojsku koja prima opremu.</p>
+          <p className="ui-muted">Ovo je ponuda kompanije; pre potpisa izaberi vojsku koja prima opremu.</p>
           <ArmyTargetFields simulationId={simulationId} armies={armies} stateId={negotiation.stateId} value={target} onChange={setTarget} />
         </div>
       ) : null}
@@ -63,8 +66,8 @@ function NegotiationPanel({ simulationId, armies = [], negotiation, signedContra
       {isOpen && !signedContract ? (
         <>
           <NegotiationCounterForm negotiation={negotiation} timeline={timeline} isBusy={isBusy} onCounter={onCounter} />
-          <div className="form-actions">
-            <button type="button" className="button ghost" disabled={isBusy} onClick={onCancel}>Odustani od pregovora</button>
+          <div className="co-actions">
+            <GameButton variant="ghost" disabled={isBusy} onClick={onCancel}>Odustani od pregovora</GameButton>
           </div>
         </>
       ) : null}

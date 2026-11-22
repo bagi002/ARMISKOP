@@ -1,3 +1,4 @@
+import { resolveStateUnDenial } from '../../repositories/confederation/confederationRulesGuard.js';
 import { decideMembershipVote, decideResolutionVote, resolveSurplus, roundDown, summarizeResolution } from '../../../../shared/government/index.js';
 import { getSimulationUnSnapshot } from '../../repositories/simulationUnReadRepository.js';
 import { listActiveWarSides } from '../../repositories/premier/premierWarRepository.js';
@@ -58,6 +59,9 @@ async function planUn(world, params) {
   if (!member) {
     const pending = snapshot.membershipRequests.some((request) => request.stateId === world.stateId && request.status === 'pending');
     if (!params.joinUn) return { actions: [], skipped: [], notes: ['Drzava nije clanica UN; trazenje clanstva nije ukljuceno.'] };
+    // Konfederacija moze zabraniti republici clanstvo u UN (REQ-SW-611).
+    const unDenial = await resolveStateUnDenial(world.simulationId, world.stateId);
+    if (unDenial) return { actions: [], skipped: [unDenial], notes: [] };
     if (pending) return { actions: [], skipped: [], notes: ['Zahtjev za clanstvo u UN ceka glasanje.'] };
     if (params.leaveUn && world.unMeasureCount >= params.leaveUnMeasures) {
       return { actions: [], skipped: [], notes: [`Ne trazi clanstvo dok na nas vazi ${world.unMeasureCount} mjera UN.`] };

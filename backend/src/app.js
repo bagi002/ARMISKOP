@@ -1,8 +1,13 @@
 import cors from 'cors';
 import express from 'express';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import feedbackRoutes from './routes/feedbackRoutes.js';
 import simulationRoutes from './routes/simulationRoutes.js';
+import mapRoutes from './routes/mapRoutes.js';
 
 const app = express();
+const publicDir = path.join(path.dirname(fileURLToPath(import.meta.url)), '../public');
 
 const allowedStaticOrigins = new Set(['http://localhost:5173', 'http://127.0.0.1:5173']);
 const lanOriginPattern =
@@ -34,7 +39,8 @@ const corsOptions = {
 
 app.use(cors(corsOptions));
 app.options('*', cors(corsOptions));
-app.use(express.json());
+// Mape sa rucnom geografijom (REQ-SW-594) nose hiljade celija, pa je granica tijela veca od podrazumijevanih 100 KB.
+app.use(express.json({ limit: '5mb' }));
 
 app.get('/api/health', (_request, response) => {
   response.status(200).json({
@@ -44,6 +50,10 @@ app.get('/api/health', (_request, response) => {
 });
 
 app.use('/api/simulations', simulationRoutes);
+app.use('/api/maps', mapRoutes);
+app.use('/api/feedback', feedbackRoutes);
+// REQ-SW-639: zaseban HTML board pracenja prijava (nije dio igre).
+app.use('/feedback-board', express.static(path.join(publicDir, 'feedback-board'), { index: 'index.html' }));
 
 app.use((error, _request, response, _next) => {
   response.status(500).json({

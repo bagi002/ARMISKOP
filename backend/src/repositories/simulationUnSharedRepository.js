@@ -71,7 +71,7 @@ async function getStateInSimulation(simulationId, stateId, options = { allowUnEn
         is_confederation,
         is_un_entity
       FROM simulation_states
-      WHERE simulation_id = ? AND id = ?;
+      WHERE simulation_id = ? AND id = ? AND absorbed_into_state_id IS NULL;
     `,
     [simulationId, stateId]
   );
@@ -92,7 +92,7 @@ async function listStandardStateRows(simulationId) {
     `
       SELECT id, name, starting_budget, territories, is_confederation, is_un_entity
       FROM simulation_states
-      WHERE simulation_id = ? AND is_un_entity = 0
+      WHERE simulation_id = ? AND is_un_entity = 0 AND absorbed_into_state_id IS NULL
       ORDER BY name COLLATE NOCASE ASC;
     `,
     [simulationId]

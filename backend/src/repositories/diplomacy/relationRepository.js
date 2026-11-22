@@ -27,6 +27,19 @@ async function adjustRelation(simulationId, left, right, delta, turn) {
   );
 }
 
+// Pocetni odnos iz scenarija mape (REQ-SW-606): apsolutna vrijednost para, bez dogadjaja i reputacije.
+async function setRelationValue(simulationId, left, right, value, turn) {
+  if (left === null || right === null || Number(left) === Number(right)) return;
+  const [a, b] = relationPair(left, right);
+  const clamped = Math.max(RELATION_MIN, Math.min(RELATION_MAX, Math.round(Number(value) * 100) / 100));
+  await run(
+    `INSERT INTO simulation_relations (simulation_id, state_a_id, state_b_id, value, updated_turn)
+     VALUES (?, ?, ?, ?, ?)
+     ON CONFLICT (simulation_id, state_a_id, state_b_id) DO UPDATE SET value = excluded.value, updated_turn = excluded.updated_turn;`,
+    [simulationId, a, b, clamped, turn]
+  );
+}
+
 // Upis dogadjaja; ref_key sprjecava ponovnu primjenu istog dogadjaja. Vraca da li je primijenjen.
 async function applyDiplomacyEvent(simulationId, event) {
   const turn = event.turn ?? (await findTurnNumber(simulationId));
@@ -100,4 +113,4 @@ async function listRelationEvents(simulationId, { stateId = null, limit = 40, fr
   return rows.map(mapEventRow);
 }
 
-export { adjustRelation, applyDiplomacyEvent, decayRelations, findTurnNumber, listRelationEvents, listRelationRows };
+export { adjustRelation, applyDiplomacyEvent, decayRelations, findTurnNumber, listRelationEvents, listRelationRows, mapEventRow, setRelationValue };

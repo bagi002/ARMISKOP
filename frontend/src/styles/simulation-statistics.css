@@ -1,4 +1,4 @@
-/* Kartica "Statistika": grafikoni kroz vreme (REQ-SW-121, REQ-SW-213) */
+/* Statistika: grafikoni kroz vrijeme (REQ-SW-121, REQ-SW-213), boje i osi na tokenima dizajn sistema (REQ-SW-591). */
 .stats-card { display: grid; gap: 0.9rem; }
 .stats-card h2 { margin: 0; }
 
@@ -13,22 +13,21 @@
 }
 
 .stats-metric-tab {
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  background: var(--bg-tertiary);
+  border: 1px solid var(--ui-line);
+  background: var(--ui-surface-raised);
   padding: 0.5rem 0.95rem;
-  color: var(--text-secondary);
+  color: var(--ui-dim);
   font-weight: 700;
   cursor: pointer;
   transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
 }
 
-.stats-metric-tab:hover { color: var(--text-primary); }
+.stats-metric-tab:hover { color: var(--ui-ink); }
 
 .stats-metric-tab.active {
-  border-color: var(--success);
-  background: color-mix(in srgb, var(--success) 18%, var(--bg-tertiary));
-  color: var(--text-primary);
+  border-color: var(--ui-gold);
+  background: color-mix(in srgb, var(--ui-gold) 18%, var(--ui-surface-raised));
+  color: var(--ui-ink);
 }
 
 .stats-controls {
@@ -36,17 +35,15 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 0.7rem 1rem;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--bg-primary) 45%, transparent);
+  border: 1px solid var(--ui-line);
+  background: color-mix(in srgb, var(--ui-bg) 45%, transparent);
   padding: 0.7rem 0.85rem;
 }
 
 .stats-control-label {
-  color: var(--text-secondary);
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
+  color: var(--ui-dim);
+  font: 11px var(--ui-font-mono);
+  letter-spacing: 0.12em;
   text-transform: uppercase;
 }
 
@@ -56,53 +53,53 @@
 .stats-segmented {
   display: inline-flex;
   overflow: hidden;
-  border: 1px solid var(--border);
-  border-radius: 8px;
+  border: 1px solid var(--ui-line);
 }
 
 .stats-segmented.is-wrapping { flex-wrap: wrap; }
 
 .stats-segment {
   border: none;
-  border-right: 1px solid var(--border);
+  border-right: 1px solid var(--ui-line);
   background: transparent;
   padding: 0.4rem 0.8rem;
-  color: var(--text-secondary);
-  font-weight: 600;
+  color: var(--ui-dim);
+  font: 600 13px var(--ui-font-body);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
   cursor: pointer;
 }
 
 .stats-segment:last-child { border-right: none; }
-.stats-segment.active { background: rgba(62, 127, 88, 0.3); color: var(--text-primary); }
+.stats-segment.active { background: var(--ui-gold-soft); color: var(--ui-gold); box-shadow: inset 0 -2px 0 var(--ui-gold); }
+.stats-segment:focus-visible { outline: 1px solid var(--ui-gold); outline-offset: -1px; }
 
 .stats-picker { display: grid; flex: 1 1 100%; gap: 0.5rem; }
 .stats-picker-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.8rem; font-size: 0.85rem; }
 .stats-picker-actions { display: flex; gap: 0.3rem; margin-left: auto; }
-.stats-picker-actions .button { padding: 0.2rem 0.6rem; font-size: 0.8rem; }
+.stats-picker-actions .ui-button { padding: 0.2rem 0.6rem; font-size: 0.8rem; }
 .stats-picker-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; max-height: 6.6rem; overflow-y: auto; }
 
 .stats-chip {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  border: 1px solid var(--border);
-  border-radius: 999px;
+  border: 1px solid var(--ui-line);
   background: transparent;
   padding: 0.25rem 0.65rem;
-  color: var(--text-secondary);
+  color: var(--ui-dim);
   font-size: 0.82rem;
   cursor: pointer;
   opacity: 0.6;
 }
 
-.stats-chip.active { background: var(--bg-tertiary); color: var(--text-primary); opacity: 1; }
+.stats-chip.active { background: var(--ui-surface-raised); color: var(--ui-ink); opacity: 1; }
 
 .stats-chip i,
 .stats-tooltip i {
   display: inline-block;
   width: 0.65rem;
   height: 0.65rem;
-  border-radius: 50%;
 }
 
 .stats-insights { display: grid; gap: 1.2rem; }
@@ -111,10 +108,10 @@
 
 .stats-chart { position: relative; }
 .stats-chart svg { display: block; width: 100%; height: auto; }
-.stats-grid-line { stroke: var(--border); stroke-width: 1; opacity: 0.6; }
-.stats-axis-label { fill: var(--text-secondary); font-size: 11px; }
-.stats-line { fill: none; stroke-width: 2.2; stroke-linejoin: round; }
-.stats-hover-line { stroke: var(--text-secondary); stroke-dasharray: 4 3; }
+.stats-grid-line { stroke: var(--ui-line); stroke-width: 1; opacity: 0.6; }
+.stats-axis-label { fill: var(--ui-dim); font: 11px var(--ui-font-mono); }
+.stats-line { fill: none; stroke-width: 2; stroke-linejoin: round; }
+.stats-hover-line { stroke: var(--ui-dim); stroke-dasharray: 4 3; }
 .stats-hover-zone { fill: transparent; cursor: crosshair; }
 
 .stats-tooltip {
@@ -124,10 +121,8 @@
   display: grid;
   gap: 0.2rem;
   max-width: 280px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--bg-primary);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+  border: 1px solid var(--ui-line);
+  background: var(--ui-bg);
   padding: 0.55rem 0.75rem;
   font-size: 0.8rem;
   pointer-events: none;

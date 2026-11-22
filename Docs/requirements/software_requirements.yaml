@@ -2384,8 +2384,8 @@
     REQ-SW-113. Po gradu se cuvaju rodjeni i umrli poslednjeg poteza, a po
     potezu zapis sveta (stanovnistvo pre, rodjeni, umrli, stopa, porez,
     profit fabrika) u simulation_economy_turns.
-    Umrli se oduzimaju srazmerno nacionalnom sastavu grada, a rodjeni su
-    nacionalnosti zvanicnog vlasnika grada (REQ-SW-209).
+    Umrli se oduzimaju srazmerno nacionalnom sastavu grada, a rodjeni se
+    dijele po shemi rodjenih grada (REQ-SW-209, REQ-SW-642).
 
 - id: REQ-SW-116
   name: Kartica "Gradovi" (tabela svih gradova)
@@ -3270,16 +3270,21 @@
     sa zbirom 1 i najvise 0,6 po cilju, nagib pocetnih parametara, pozicije
     proizvoda po kategoriji i profil novih proizvoda), stil oznaka
     (istocni/zapadni/evropski), primarnu kategoriju (T = 0,45, 70% kapaciteta) i
-    sekundarnu (T = 0,35, 30%). Pocetni kapacitet industrije po potezu je k_ind
-    (podrazumevano 0,30) puta zbir prihoda nekonfederalnih drzava pri
-    inicijalizaciji, podeljen na sedam firmi i preracunat u bodove rada preko
-    referentnog proizvoda kategorije; najmanja linija je 25% standardnog modula.
-    Pocetni novac je varijabilni trosak dva poteza pocetnog kapaciteta plus
-    jedna nadogradnja primarne kategorije, a pocetna zaliha jedan potez
-    proizvodnje po proizvodu (bez prihoda). Seed je idempotentan: ponovljena
-    inicijalizacija, migracija ili citanje ne prave osmu kompaniju niti
-    dopunjavaju zalihu. Stanje firme (stabilna, oprez, kriza) racuna se iz
-    slobodnog novca i operativne rezerve.
+    sekundarnu (T = 0,35, 30%). C02 Vektor (ekonomski lider) i C04 Orion
+    (rast) imaju secondary kategoriju small_arms (Puske) tako da na startu
+    simulacije postoji dnevna ponuda pusaka bez cekanja nestasice. Ostale
+    firme zadrzavaju postojece primarne/sekundarne kategorije. Pocetni
+    kapacitet industrije po potezu je k_ind (podrazumevano 0,30) puta zbir
+    prihoda nekonfederalnih drzava pri inicijalizaciji, podeljen na sedam
+    firmi i preracunat u bodove rada preko referentnog proizvoda kategorije;
+    najmanja linija je 25% standardnog modula. Pocetni novac je varijabilni
+    trosak dva poteza pocetnog kapaciteta plus jedna nadogradnja primarne
+    kategorije, a pocetna zaliha jedan potez proizvodnje po proizvodu (bez
+    prihoda). Seed je idempotentan: ponovljena inicijalizacija, migracija ili
+    citanje ne prave osmu kompaniju niti dopunjavaju zalihu; postojece
+    simulacije bez linije za kategoriju iz trenutnog profila dobijaju tu
+    liniju i proizvode jednokratnim backfill-om. Stanje firme (stabilna,
+    oprez, kriza) racuna se iz slobodnog novca i operativne rezerve.
 
 - id: REQ-SW-157
   name: Proizvodi kompanija, tehnologija, dizajn i stvarne oznake naoruzanja
@@ -3814,7 +3819,9 @@
     (GET .../contracts?armyId=) i zamenjuje karticu ugovora sa marketa.
     Zaglavlje sazima aktivne ugovore, komade u isporuci, preostale rate i
     dospelo neplaceno (upozorenje). Kalendar prikazuje rate vojske za narednih
-    8 poteza. Filter bira aktivne ili zavrsene i otkazane ugovore. Tabela ima
+    8 poteza kao vremensku liniju: datum (MM/YYYY) i udaljenost odvojeno,
+    prazni potezi bez trake. Filter bira aktivne ili zavrsene i otkazane
+    ugovore. Tabela ima
     kolone ugovor, proizvod, tip, kompanija, preostalo, sledeca isporuka,
     sledeca rata i status; klik na red ili "Upravljaj" otvara detalj u istom
     redu: novac (vrednost, placeno, predato, escrow, vraceno, penali), serije i
@@ -4248,9 +4255,9 @@
     allocation_pending u simulation_procurement_contracts, polje
     allocationPending u API-ju) i predaja robe sa stanja pri potpisu se
     odlaze. Odmah posle potpisa isti prozor prikazuje korak "Rasporedi
-    naoruzanje": izbor jedinice ili holdinga (podrazumevano cvor iz kog je
-    nabavka pokrenuta) i, za holding, raspodela po jedinicama sa istim
-    sablonima kao ranije; zbir mora biti tacno kolicina ugovora. Potvrda
+    naoruzanje": izbor jedinice ili holdinga (podrazumevano Rezerva vojske;
+    odatle se dalje rasporedjuje) i, za holding, raspodela po jedinicama sa
+    istim sablonima kao ranije; zbir mora biti tacno kolicina ugovora. Potvrda
     (POST /simulations/:simulationId/contracts/:contractId/allocation sa
     groupId i opcionim holdingDistribution) dozvoljena je samo za otvoren
     ugovor koji ceka raspored i nema predatu seriju; proverava da jedinica
@@ -4330,16 +4337,17 @@
   refines: REQ-033
   description: >
     Za svaki grad cuva se broj stanovnika po nacionalnosti u tabeli
-    simulation_city_nationalities (simulation_id, city_id, nationality_state_id,
-    population); nacionalnost je id drzave. Zbir nacionalnosti grada uvek je
+    simulation_city_population_nationalities (simulation_id, city_id, nationality_id,
+    population); nacionalnost je zapis kataloga partije (REQ-SW-641), ne drzava. Zbir nacionalnosti grada uvek je
     jednak population grada. Usaglasavanje se radi pri svakoj sinhronizaciji
     gradova (syncSimulationCities): grad bez zapisa dobija ceo broj stanovnika
-    kao nacionalnost zvanicnog vlasnika celije grada (officials; ako ga nema,
-    drzava koja drzi grad), visak stanovnika se dodaje toj nacionalnosti, a
+    kao titularnu nacionalnost zvanicnog vlasnika celije grada (officials; ako
+    ga nema, drzave koja drzi grad), visak stanovnika se dodaje toj nacionalnosti, a
     manjak se oduzima srazmerno sastavu (metod najveceg ostatka). Tako postojece
-    simulacije i novi gradovi dobijaju pocetnu nacionalnost. Svaki potez:
-    umrli (REQ-SW-115) se oduzimaju srazmerno sastavu grada; rodjeni su
-    nacionalnosti zvanicnog vlasnika grada (i u okupiranom gradu); odseljeni
+    simulacije i novi gradovi dobijaju pocetnu nacionalnost (grad iz scenarija
+    dobija sastav scenarija). Svaki potez:
+    umrli (REQ-SW-115) se oduzimaju srazmerno sastavu grada; rodjeni se
+    dijele po shemi rodjenih grada (REQ-SW-642), koju okupacija ne mijenja; odseljeni
     u svakoj selidbi (unutar drzave REQ-SW-123, iz okupacije REQ-SW-131, svetska
     REQ-SW-210) se uzimaju srazmerno trenutnom sastavu izvornog grada, sabiraju u
     zajednicki skup selidbe (po drzavi, po maticnoj drzavi, ceo svet) i iz njega
@@ -4374,12 +4382,12 @@
   refines: REQ-033
   description: >
     Stranica grada i stranica drzave prikazuju karticu "Stanovnistvo po
-    nacionalnosti": kruzni (donut) grafikon u bojama drzava cije su
-    nacionalnosti i listu nacionalnosti sa brojem stanovnika i procentom,
+    nacionalnosti": kruzni (donut) grafikon u bojama nacionalnosti
+    iz kataloga i listu nacionalnosti sa brojem stanovnika i procentom,
     poredanu od najbrojnije. Za drzavu se sabiraju svi gradovi koje drzava
     drzi. Male nacionalnosti preko osme se u grafikonu spajaju u "Ostali".
-    Uz sastav se prikazuje udeo domace nacionalnosti (nacionalnost zvanicnog
-    vlasnika grada, odnosno same drzave). Stranica grada pokazuje i koliko je
+    Uz sastav se prikazuje udeo domace nacionalnosti (titularna zvanicnog
+    vlasnika grada, odnosno same drzave i njenih clanica). Stranica grada pokazuje i koliko je
     stanovnika prethodnog poteza doslo ili otislo svetskom selidbom. Na
     stranici grada kartica je kompaktna ("Nacionalnosti") i stoji u levoj
     koloni ispod kartice "Stanovnistvo" (REQ-SW-214): mali donut (oko 96 px) sa udelom
@@ -4419,21 +4427,22 @@
     Snimak zavrsnog stanja poteza (REQ-SW-120) za svaku drzavu cuva i broj
     stanovnika po nacionalnosti (zbir sastava gradova koje drzava drzi,
     REQ-SW-209; konfederacija = zbir clanica) u tabeli
-    simulation_state_nationality_turn_stats. Prikazuje se na postojecem
+    simulation_population_nationality_stats. Prikazuje se na postojecem
     grafikonu "Drzave kroz vreme" u Statistici (REQ-SW-121): kada je izabran
     pokazatelj "Stanovnistvo", prekidac "Po drzavama" / "Po nacionalnosti"
     menja raspodelu; "Po nacionalnosti" umesto izbora drzava nudi izbor
     drzave ili "Ceo svet" (zbir svih drzava koje nisu konfederacije) i
     prikaz "Broj stanovnika" ili "Udeo %", a isti grafikon kroz poteze
     prikazuje po jednu liniju za svaku nacionalnost
-    (boja drzave nacionalnosti; do 8 najbrojnijih, ostale zbirno kao
+    (ime i boja nacionalnosti; do 8 najbrojnijih, ostale zbirno kao
     "Ostali"), donut sastava u poslednjem snimku i tabela nacionalnosti sa
     trenutnom vrednoscu, promenom od prethodnog poteza i od prvog snimka.
     Potezi pre uvodjenja nacionalnosti nemaju vrednost; dok nema nijednog
     snimka sa nacionalnoscu, grafikon prikazuje poruku da se podaci pojavljuju
     posle sledeceg poteza. Brisanje drzave brise i njene snimke.
+    Domaci udio u donutu je titularna izabrane drzave (nationalityId u seriji).
     API: GET /simulations/:id/statistics dodaje nationalities [{ id, name,
-    color }] i u svakoj tacki serije drzave nationalities { stateId: broj }
+    color }] i u svakoj tacki serije drzave nationalities { nationalityId: broj }
     (ili null ako snimak nema nacionalnosti).
 
 - id: REQ-SW-214
@@ -4457,7 +4466,9 @@
     ukupno) i kompaktna kartica "Nacionalnosti" (REQ-SW-211); desno panel
     "Infrastruktura" (nivo, privlacnost, pad sledeceg poteza i cena poena
     kao pokazatelji, brzi izbor poena sa cenom, unos i pregled novog nivoa;
-    objasnjenje u rasklopivom delu "Kako radi infrastruktura?") i panel
+    cijena je u preview redu, dugme "Ulozi" bez dugog EUR teksta u labeli;
+    celije i preview imaju overflow-wrap da se vidi cijeli iznos; odgovor
+    posle ulaganja ucitava mapu bez decor JSON-a radi brzeg odziva) i panel
     "Fabrike" (REQ-SW-155). Na uskim ekranima kolone idu jedna ispod druge.
     Zamenjuje raniju mrezu od sedam plocica pokazatelja (REQ-SW-112).
 
@@ -4467,7 +4478,7 @@
   refines: REQ-035
   description: >
     Kazna okupacije od 70% (REQ-SW-130) ne primenjuje se na okupiran grad u
-    kojem je vise od 50% stanovnika nacionalnosti drzave koja ga drzi
+    kojem je vise od 50% stanovnika titularne nacionalnosti drzave koja ga drzi
     (shared/economy OCCUPATION_PENALTY_EXEMPT_SHARE = 0.5,
     isOccupationPenaltyApplied). Grad i dalje ostaje okupiran (oznaka,
     iseljavanje iz okupacije, ne moze biti rucno izabran za glavni grad), ali
@@ -4500,7 +4511,7 @@
     nijednu celiju (holders). Stanje vazi bez obzira na rat, nema rok i drzava
     se nikad ne brise: zadrzava budzet, vojske i clanstva. U svakom gradu se,
     od poreza koji se stvarno naplati (posle kazne okupacije, REQ-SW-130 i
-    REQ-SW-215), za svaku nacionalnost vlade u egzilu izdvaja 20% srazmerno
+    REQ-SW-215), za svaku titularnu nacionalnost vlade u egzilu izdvaja 20% srazmerno
     udelu stanovnika te nacionalnosti u gradu (shared/economy
     EXILE_DIASPORA_TAX_SHARE = 0.2, splitDiasporaTax). Taj iznos ne dobija
     drzava koja drzi grad, vec vlada u egzilu. Primer: porez grada 1.000 EUR,
@@ -4509,9 +4520,10 @@
     prihoda, bruto prihod poteza (novi izvor diasporaIncome, ulazi u
     grossIncome) i stvarno knjizenje u budzet pri potezu. Stranica drzave u
     raspodeli prihoda prikazuje izvor "Dijaspora" i vraca isExile; API grada
-    vraca diasporaTaxIncome (deo poreza koji ide vladama u egzilu). Posto se
-    deca radjaju sa nacionalnoscu zvanicnog vlasnika grada, broj stanovnika
-    nacionalnosti vlade u egzilu, pa i njen prihod, vremenom opada.
+    vraca diasporaTaxIncome (deo poreza koji ide vladama u egzilu). Vlade u
+    egzilu iste titularne nacionalnosti dijele taj iznos jednako. Broj
+    stanovnika te nacionalnosti dalje zavisi od shema rodjenih gradova
+    (REQ-SW-642). Ujedinjena drzava nije vlada u egzilu (REQ-SW-643).
 
 - id: REQ-SW-218
   name: Automatski kraj rata kada strana ostane bez teritorije
@@ -4550,8 +4562,8 @@
     izabranoj drzavi. Uslovi: drzava pokretac nije konfederacija ni UN, ne
     drzi nijednu celiju i nije aktivan ucesnik nijednog aktivnog rata (rat u
     kojem je ucestvovala, ukljucujuci rat prethodnog ustanka, je zavrsen);
-    ciljna drzava nije ona sama, nije konfederacija ni UN i ima bar jedan grad
-    u kojem je vise od 80% stanovnika nacionalnosti pokretaca
+    ciljna drzava nije ona sama ni drzava iste titularne nacionalnosti, nije konfederacija ni UN i ima bar jedan grad
+    u kojem je vise od 80% stanovnika titularne nacionalnosti pokretaca
     (UPRISING_NATIONAL_SHARE = 0.8). Ustanak je besplatan i izbija
     istovremeno u svim takvim gradovima ciljne drzave. Svaki grad dobija
     kruznu teritoriju: prstenove heksagona oko celije grada, poluprecnik
@@ -4578,6 +4590,8 @@
     prikazuje panel "Ustanak": uslove, izbor ciljne drzave, spisak gradova
     koji ce ustati (udeo nacionalnosti, broj stanovnika, prstenovi) i dugme
     za pokretanje sa potvrdom; posle pokretanja vodi na novi rat.
+    Ustanak koji finansira drzava sponzor koristi isti tok sa pragom vecine
+    od 50% i uplatom sponzora (REQ-SW-649).
 
 - id: REQ-SW-221
   name: Odredba mirovnog sporazuma "Obnova drzave"
@@ -4831,12 +4845,17 @@
     UN glasanja ostaju otvorena, REQ-SW-231), a svaka aktivna bitka se obracunava tacno po
     podrazumevanom predlogu kruga (front i gubici iz predloga), bez prozora za
     odobravanje. Sve izmene u multiplayeru se serijalizuju jer dele jednu SQLite
-    konekciju. Traka multiplayera na svim stranicama simulacije prikazuje ko
+    konekciju; writeMutex je reentrantan dok isti vlasnik drzi katanac
+    (multiplayerGate do kraja HTTP odgovora), pa ugnjezdeni runExclusive ne
+    deadlockuje (npr. cuvanje doprinosa konfederacije). Traka multiplayera na svim stranicama simulacije prikazuje ko
     igra, ko je spreman i predloge; stanje se osvezava na svake 4 sekunde.
     Kada traka vidi novi broj poteza (kod svih igraca, i kod onoga ciji je
     pristanak pokrenuo potez), prikazuje obavestenje "Novi potez je izvrsen.
     Ucitavam nove podatke..." i posle 1,5 sekunde sama ponovo ucitava
-    stranicu, bez klika; dugme "Osvezi odmah" ucitava odmah.
+    stranicu, bez klika; dugme "Osvezi odmah" ucitava odmah. Dopuna REQ-SW-577:
+    stranica se vise ne ucitava ponovo; ljuska partije meko osvjezava podatke
+    odmah po novom potezu, a "Osvezi odmah" je ponovni pokusaj tog osvjezavanja.
+    Spremnost igraca je u HUD-u, a ne na traci.
 
 - id: REQ-SW-233
   name: AI kompanije naoruzanja bez upravljanja u multiplayeru
@@ -4870,7 +4889,8 @@
     nezelene boje (crvena za greske, plava UN tema, zuta upozorenja, neutralne)
     ostaju iste. Boje drzava i ostale boje iz podataka (mapa, grafikoni) se ne
     menjaju. Povratak na "Standardna" vraca originalne boje bez osvezavanja
-    stranice.
+    stranice. Dopuna REQ-SW-572: zaglavlje aplikacije vise ne postoji, pa se
+    tema bira u "Podesavanja" glavnog menija i menija pauze u partiji.
 
 - id: REQ-SW-235
   name: Otvoreni pregovori rezervisu robu i kapacitet kompanije
@@ -5203,6 +5223,10 @@
     Svaka stranica simulacije prikazuje putanju izvedenu iz iste
     konfiguracije (simulacija > grupa > stranica > entitet), sa poslednjom
     stavkom oznacenom kao trenutna stranica. Aplikacija je iskljucivo za PC.
+    Dopuna REQ-SW-572: meni simulacije prikazuje komandna traka ljuske partije
+    (iste grupe i stavke iz simulationNavigation, aktivna stavka po putanji,
+    precice 1-9 i M, sklapanje u ikone); "Napusti simulaciju" je zamijenjen
+    menijem pauze (Esc). Putanja ostaje kao nadnaslov u zaglavlju ekrana.
 
 - id: REQ-SW-253
   name: UI - stranica grada u karticama sa listom i detaljem
@@ -5377,15 +5401,20 @@
     fabrike, rast, ime) i prikaz tabela (podrazumevano, dominantan prikaz)
     ili kartice; filter, sortiranje i prikaz su u URL-u
     (?tab=cities&filter=&sort=&view=cards). Istaknut grad se skroluje i u
-    tabeli i u karticama. Kartica grada
-    prikazuje ime, glavni grad, okupaciju, stanovnike sa promenom, velicinu
-    prema najvecem gradu, nezaposlenost, infrastrukturu, fabrike i prihod i
-    otvara grad (u multiplayeru samo gradove igraca). Linkovi ka drzavi sa
-    stranice grada (putanja, "Drzava", oznaka drzave) vode na
-    ?tab=cities&city=<id>: otvara se imenik gradova, a grad sa kojeg se doslo
-    je istaknut (oznaka "odavde ste dosli", pulsiranje, skrol do njega; u
-    tabeli istaknut red). Boje dolaze iz promenljivih teme; aplikacija je
-    iskljucivo za PC.
+    tabeli i u karticama. Iznad imenika je kompaktna traka odluka (dugmad
+    "Ulozi u infrastrukturu", "Osnuj grad", teritorija/nezavisnost) koja
+    otvara GameModal; puni paneli vise ne guraju imenik ispod pregleda.
+    Kartica grada prikazuje ime, glavni grad, okupaciju, stanovnike,
+    trake zaposlenosti i infrastrukture (0..max u simulaciji), broj i nivo
+    univerziteta kao kod fabrika, te stanovnike sa
+    promenom, velicinu prema najvecem gradu, nezaposlenost, infrastrukturu,
+    fabrike i prihod; klik bilo gdje na karticu (ne samo na ime) otvara grad
+    (u multiplayeru samo gradove igraca; dugme "Proglasi glavnim" ne
+    navigira). Linkovi ka drzavi sa stranice grada (putanja, "Drzava",
+    oznaka drzave) vode na ?tab=cities&city=<id>: otvara se imenik gradova,
+    a grad sa kojeg se doslo je istaknut (oznaka "odavde ste dosli",
+    pulsiranje, skrol do njega; u tabeli istaknut red). Boje dolaze iz
+    promenljivih teme; aplikacija je iskljucivo za PC.
 
 - id: REQ-SW-260
   name: Usmerenje univerziteta posle osnivanja (tezine vestina)
@@ -5404,8 +5433,10 @@
     svog profila. Kartica univerziteta na stranici grada ima editor
     "Usmerenje": brze postavke (Ravnomerno i fokus na svaku vestinu),
     klizac 0-10 po vestini sa tezinom i udelom uzivo, i dugmad "Sacuvaj" i
-    "Ponisti"; editor vidi samo vlasnik u multiplayeru. Tezine se cuvaju u
-    koloni skill_weights (JSON) tabele simulation_universities.
+    "Ponisti"; editor vidi samo vlasnik u multiplayeru (tudji grad: pregled
+    bez Sacuvaj). Pri gradnji select "Usmerenje" prikazuje kratke nazive
+    vestina (puni opis u title), bez seckanja dugih labela. Tezine se cuvaju
+    u koloni skill_weights (JSON) tabele simulation_universities.
 
 - id: REQ-SW-261
   name: Indeks znanja drzave
@@ -5979,7 +6010,9 @@
     80); osnivanje (70), pristupanje (60), napustanje (60) i raspustanje
     (65) konfederacije; uvodjenje (55) i ukidanje (45) UN sankcija;
     potpuno isplacene ratne reparacije (35); prazan trezor UN (40); i
-    promenu vecinske nacionalnosti grada (40). Reparacije se uvek placaju
+    promenu vecinske nacionalnosti grada (40; imena iz kataloga, polje snimka
+    majorityNationality) i ujedinjenje drzava (90, REQ-SW-643), koje nije
+    vlada u egzilu. Reparacije se uvek placaju
     po rati, pa vest o kasnjenju ne postoji; UN nema novcane kazne.
 
 - id: REQ-SW-284
@@ -6747,10 +6780,10 @@
     Izvor: obicna drzava - svoji zvanicni neokupirani gradovi; konfederacija -
     takvi gradovi drzava clanica; UN - gradovi drzava clanica UN-a (clanica
     konfederacija se siri na njene clanice); drzava bez gradova - dijaspora:
-    gradovi sa stanovnicima njene nacionalnosti, srazmjerno broju te
+    gradovi sa stanovnicima njene titularne nacionalnosti, srazmjerno broju te
     nacionalnosti, uzimajuci samo tu nacionalnost. Ako izvor nema dovoljno
     ljudi, radnja se odbija. Smanjenje broja ljudi (demobilizacija) vraca
-    vojnike u iste izvore srazmjerno velicini sa nacionalnoscu drzave (u
+    vojnike u iste izvore srazmjerno velicini sa titularnom nacionalnoscu drzave grada (u
     dijaspori ta nacionalnost); bez ijednog izvora vojnici nestaju. Pokazatelji
     drzave imaju broj ljudi "U vojsci".
     Pokazatelji drzave i vojske prikazuju "Vojnika" (ljudi sa puskom,
@@ -6779,12 +6812,14 @@
     AKM, M16, G3, FAL, AK-74, HK416...), kompanije (standardni modul 1.200
     komada, faktor rada 1, srodnost sa oklopnim vozilima i artiljerijom),
     tenderi, UN ogranicenja, mirovne klauzule, statistike drzava i vojski i
-    sve tabele i filteri u frontendu. Kompanije ne dobijaju posebnu firmu:
+    sve tabele i filteri u frontendu. Na startu simulacije C02 Vektor i C04
+    Orion imaju small_arms kao sekundarnu kategoriju (REQ-SW-156), pa market
+    odmah nudi puske. Nema osme specijalizovane firmi samo za puske;
     formacijski manjak svih vojski (maksimum tablice minus postojece
-    naoruzanje u jedinicama van Rezerve, umanjen za Rezervu) racuna se kao
-    nezadovoljena traznja kategorije rasporedjena na horizont planiranja, pa
-    prazna kategorija sa manjkom postaje ozbiljna nestasica i firme ulaze u nju
-    postojecim pravilom ulaska u kategoriju.
+    naoruzanje u jedinicama van Rezerve, umanjen za Rezervu) i dalje racuna
+    se kao nezadovoljena traznja rasporedjena na horizont planiranja, pa
+    ostale firme mogu uci u kategoriju postojecim pravilom ulaska kada je
+    nestasica ozbiljna.
 
 - id: REQ-SW-322
   name: Puske u borbi i gubici u ljudima
@@ -7423,7 +7458,8 @@
     budzetu primaoca (5 + 10 x min(1, udio / 0,2)). Otplacen kredit daje +5
     (zajmodavac i duznik). Kredit nije vracen kada duznik pri dospijecu rate
     nema budzet bar u visini rate: jednom po kreditu -20, a rata se i dalje
-    naplacuje. Pri zatvaranju UN rezolucije drzave sa istim glasom (za ili
+    naplacuje. U raspoloziv budzet se racunaju porez, profit fabrika i porez
+    dijaspore istog poteza, iako se knjize poslije rate. Pri zatvaranju UN rezolucije drzave sa istim glasom (za ili
     protiv) dobijaju +2, a usvojena rezolucija protiv drzave (target_scope
     state) daje -15 izmedju nje i svake drzave koja je glasala za. Objava
     rata i ulazak u rat daju -60 izmedju svake drzave jedne i druge strane.
@@ -7524,7 +7560,8 @@
     rok (i najavljene raskide saveza), obradjuje istekle ultimatume (kao
     odbijene), pozive u rat (kao odbijene) i ostale ponude (istekle),
     smanjuje odnose 5% prema nuli, dodaje bonuse aktivnih sporazuma i
-    kaznu okupiranih gradova.
+    kaznu okupiranih gradova, pa ucinak diplomata u ambasadama
+    (REQ-SW-653).
 
 - id: REQ-SW-370
   name: API diplomatije
@@ -7549,10 +7586,12 @@
     /simulations/:id/diplomacy) sa matricom odnosa u boji, listom
     reputacija, aktivnim sporazumima (najava raskida saveza), ponudama na
     cekanju (Prihvati, Odbij, Povuci) i posljednjim dogadjajima. Stranica
-    drzave dobija karticu "Odnosi" sa reputacijom, 5 najboljih i najgorih
-    odnosa, sporazumima, ponudama, povodima, istorijom i dugmadima "Ponudi
+    drzave dobija karticu "Odnosi" (raspored: REQ-SW-680) sa reputacijom,
+    svim odnosima, sporazumima, ponudama, povodima, istorijom i dugmadima "Ponudi
     sporazum" i "Ultimatum" (forma sa vrstom, trajanjem ili rokom i
-    zahtjevom). U multiplayeru se dugmad ne prikazuju.
+    zahtjevom). U multiplayeru se dugmad ne prikazuju. Dopuna REQ-SW-576: u
+    partiji sa igracima dugmad vidi vlasnik drzave (primalac odgovara,
+    posiljalac povlaci, strana saveza najavljuje raskid); GM sve kao ranije.
 
 - id: REQ-SW-372
   name: Vijesti hronike o diplomatiji
@@ -8068,9 +8107,11 @@
   status: In Review
   refines: REQ-047
   description: >
-    defense.generals ukljucuje svih osam opcija generala sa podrazumijevanim
-    parametrima na vojskama na kojima GM jos nije dirao nijednu opciju
-    generala. Ministar postavlja ciljeve samo vojskama bez ciljeva ili sa
+    defense.generals (kad je enableGenerals ukljucen, podrazumijevano da) ukljucuje
+    svih osam opcija generala sa podrazumijevanim parametrima na vojskama na
+    kojima GM jos nije dirao nijednu opciju generala. Nova vojska iz
+    defense.createArmy dobija generala odmah u istom potezu (REQ-SW-637).
+    Ministar postavlja ciljeve samo vojskama bez ciljeva ili sa
     ciljevima koje je sam postavio; svaka izmjena ciljeva od strane GM-a
     preuzima tu vojsku. Ciljevi iz ratova: svaki neprijatelj ide najblizoj
     vojsci (bazni grad do najblizeg grada neprijatelja); kada je drzava
@@ -8233,7 +8274,8 @@
     25 (pakt o nenapadanju iz diplomatije ili mira) - 20 (drzava je pod UN
     mjerom) - 15 (kasa Vojska < 4 poteza obaveza), ogranicena na 0..100.
     Slabija drzava tako gubi do 30 napetosti, punu kaznu vec na pola snage
-    mete. Povod: nasa nacionalnost bar 50% nekog njihovog grada; nasa
+    mete. Povod: nasa titularna nacionalnost bar 50% nekog njihovog grada (ne
+    vazi za metu iste titularne nacionalnosti); nasa
     teritorija koju drze ili im je pripala mirom; napali su naseg saveznika;
     odbili su nas ultimatum ili prekrsili sporazum prema nama (zadnjih 12
     poteza). Nadmoc je manja od dva odnosa: snaga nasih jedinica u 100 km od
@@ -8406,7 +8448,7 @@
   description: >
     Opcija interior.occupied gleda gradove koje drzava drzi, a zvanicno
     nisu njeni (jedini koje ministri vide kao okupirane). "Prvo ovdje"
-    kada je udio nase nacionalnosti bar gornji prag ili dobijamo rat sa
+    kada je udio nase titularne nacionalnosti bar gornji prag ili dobijamo rat sa
     zvanicnim vlasnikom; "Nikad" kada gubimo taj rat ili je udio ispod
     donjeg praga; inace "Normalno". Ministar upisuje te gradove u
     prioritetne ili iskljucene gradove mandata ministara industrije,
@@ -8527,8 +8569,9 @@
     Clanica ne izlazi tihim brisanjem clanstva: kada odnos sa konfederacijom
     padne ispod praga (ne dok je teritorijalni nosilac aktivne bitke)
     pokrece proglasenje nezavisnosti (REQ-SW-523) umjesto prostog izlaska.
-    Podesava svoj procenat doprinosa prema parametru. Sve su to dijelovi
-    opcije foreign.confederation.
+    Clanica takodje tezi nezavisnosti kada postoji samostalna drzava iste
+    titularne nacionalnosti (REQ-SW-645). Podesava svoj procenat doprinosa
+    prema parametru. Sve su to dijelovi opcije foreign.confederation.
 
 - id: REQ-SW-442
   name: Pregled i odluke ministra spoljnih poslova
@@ -9394,12 +9437,17 @@
     Na kartici Raspored stranice vojske dijagram rasporeda (org-chart) zauzima ceo prostor ispod
     navigacije (visina prozora umjesto ogranicenog okvira), a kartica izabranog cvora vise nije iznad
     dijagrama. Desni klik na karticu cvora u dijagramu (cela vojska, holding ili jedinica) bira taj cvor
-    i otvara iskacuci prozor sa zaglavljem cvora iz REQ-SW-483: putanja, naziv i oznake, sve akcije
-    upravljanja (izmjena, nova podgrupa, pretvaranje, brisanje, prenos, rezervni sastav i dr.),
-    cinjenice, formacijska traka (popuna, modernizacija, ljudstvo, elitnost) i plocice kategorija, uz
-    dugme "Naoruzanje cvora". Modal pokrenute akcije se otvara preko prozora. Prozor se zatvara na ✕,
-    tipkom Escape ili klikom van prozora. Klik i dalje bira cvor, dvoklik otvara Naoruzanje, a
-    prevlacenje premjesta grupu; uputstvo iznad dijagrama pominje desni klik.
+    i otvara bocni GameModal (size=side) sa zaglavljem cvora iz REQ-SW-483: putanja, naziv i oznake,
+    sve akcije upravljanja (izmjena, nova podgrupa, pretvaranje, brisanje, prenos, rezervni sastav i
+    dr.), cinjenice, formacijska traka (popuna, modernizacija, ljudstvo, elitnost) i plocice kategorija,
+    uz dugme "Naoruzanje cvora". Modal pokrenute akcije se otvara tek nakon zatvaranja panela.
+    Panel detalja je GameModal size=side: backdrop ne gutuje klikove (HUD, traka, pod-kartice
+    Pregled/Raspored/Naoruzanje ostaju klikabilni), zatvara se Esc / ESC dugmetom i pri odlasku
+    sa kartice Raspored. Uvijek je zatvoriv i dok traje cuvanje; dugmad akcija su disabled.
+    Modali akcija vojske takodje zadrzavaju onClose tokom cuvanja. Prevlačenje pozadine pomera
+    dijagram, ali ne zapocinje na dugmadima/kartici cvora; pointer capture se cisti na window
+    pointerup/cancel/blur. Klik i dalje bira cvor, dvoklik otvara Naoruzanje, a prevlacenje
+    kartice premjesta grupu; uputstvo iznad dijagrama pominje desni klik.
 
 - id: REQ-SW-503
   name: Trka u naoruzanju po snazi, ljudstvu i kategorijama
@@ -9537,7 +9585,8 @@
     (rucno, premijer i ministar unutrasnjih poslova) medju inzenjerima koji rade u konfederaciji ili bilo
     kojoj clanici; ciscenje funkcija ne brise takve clanove. Vlade clanica i dalje biraju samo inzenjere
     koji rade u svojoj drzavi. Prikaz inzenjera pored drzave rada nosi i oznaku (zastavicu) konfederacije,
-    a clan vlade pokazuje drzavu cijoj vladi pripada.
+    a clan vlade pokazuje drzavu cijoj vladi pripada. Inzenjer kome fabrika predje drugoj drzavi
+    zadrzava posao i kada je njegova nacionalnost (REQ-SW-641) titularna te drzave.
 
 - id: REQ-SW-513
   name: Vazduhoplovni nazivi nivoa za avijaciju i helikoptere
@@ -9769,8 +9818,9 @@
     zadatim doprinosom, a izabrane celije prelaze na novu republiku i kao
     holder i kao official (podrazumevano priznanje; bez toga bi gradovi
     bili prikazani kao okupirani). Postojece stanovnistvo zadrzava
-    nacionalnost; novorodjeni u gradu nove republike dobijaju nacionalnost
-    zvanicnog vlasnika grada. Formiranje je administrativna cjelina, ne
+    nacionalnost; novorodjeni prate shemu svog grada (REQ-SW-642).
+    Igrac obavezno bira titularnu nacionalnost republike iz postojeceg
+    kataloga partije (REQ-SW-641). Formiranje je administrativna cjelina, ne
     etnicka podjela.
 
 - id: REQ-SW-530
@@ -9861,7 +9911,8 @@
     Na svakoj odluci igrac moze odgovoriti (Potvrdi/Odbij ili rat/mirno za nezavisnost) ili
     izabrati "Cekaj sledeci potez" sto pomjera expires_turn na trenutniPotez + 1. Odluke istice
     tek pri ulasku u potez strogo poslije expires_turn, tako da red posle poteza stigne da se
-    prikaze prije isteka.
+    prikaze prije isteka. Dopuna REQ-SW-575: red je u ladici depesa u HUD-u, odluka se otvara
+    kao dosije (GameModal), a red se sam otvara jednom po potezu u svim modovima.
 
 
 - id: REQ-SW-532
@@ -9991,14 +10042,16 @@
   status: In Review
   refines: REQ-010
   description: >
-    Igrac moze na Upravljanju drzave (obicna ili konfederacija, ne UN entitet)
-    osnovati novi grad: modal sa unosom imena i jednim klikom na mapu bira
-    celiju. Celija mora biti kopno koje drzi ta drzava (holder; sme i
-    okupirana), bez postojeceg grada i bez vazduhoplovne baze. Nema cene,
-    cooldowna ni minimuma. Grad nastaje sa 0 stanovnika, 0 infrastrukture,
-    bez fabrika; ako je prvi grad drzave, postaje glavni. Dalje se ponasa kao
-    obican grad (natalitet, migracije, porez, pad grada). AI nikada ne osniva
-    gradove. POST
+    Igrac moze na Upravljanju / Gradovima drzave (obicna ili konfederacija,
+    ne UN entitet) osnovati novi grad: modal sa unosom imena i jednim klikom
+    na mapu bira celiju. Celija mora biti kopno koje drzi ta drzava (holder;
+    sme i okupirana), a za konfederaciju i teritorija clanice; bez postojeceg
+    grada i bez vazduhoplovne baze. Vlasnik novog grada je holder celije
+    (clanica ili federalna KF). Nema cene, cooldowna ni minimuma. Grad
+    nastaje sa 0 stanovnika, 0 infrastrukture, bez fabrika; ako je prvi grad
+    vlasnika, postaje glavni. "Moji gradovi" (?mine=1) ukljucuje gradove
+    clanica kada igrac vodi konfederaciju (ownsCityState). AI nikada ne
+    osniva gradove. POST
     /api/simulations/:simulationId/states/:stateId/cities { name, cell }.
 
 - id: REQ-SW-543
@@ -10252,17 +10305,18 @@
     (npr. rani gubitak pa kontranapad). Dopuna REQ-SW-420/421/547/548.
 
 - id: REQ-SW-564
-  name: Scenarij Ostrvo ALFA (1965)
+  name: Scenarij Balkan 1960
   status: In Review
   refines: REQ-031
   description: >
-    Skripta backend/scripts/seedOstrvoAlfa.js kreira simulaciju "Ostrvo ALFA"
-    (startYear 1965) sa ostrvskom mapom po uzoru na SIMULA (seed y1qtho),
-    bez Republike Katalonije. Drzave: Severno Carstvo (najveca, Full AI),
-    Kraljevina Konkordija (Full AI), Knezevina Lakonija (najmanja, igrac —
-    mandati iskljuceni), Kraljevina Marutanija (juzna, Full AI). Za AI
-    drzave se kreira vojska i poziva bootstrapStateMilitaryAi (premijer,
-    ministri, generali). Dopuna REQ-SW-001/559.
+    Skripta backend/scripts/seedBalkan1960.js kreira simulaciju "Balkan 1960"
+    (startYear 1960) sa ugradjenom mapom SFRJ i sedam susjeda. Drzave: SFRJ
+    (igrac — mandati iskljuceni), Italija, Austrija, Madjarska, Rumunija,
+    Bugarska, Grcka i Albanija (Full AI). Za AI drzave se kreira vojska i
+    poziva bootstrapStateMilitaryAi (premijer, ministri, generali). Dopuna
+    REQ-SW-001/559. Dopuna REQ-SW-578: drzave, gradovi, budzeti, boje,
+    polozaji i seed citaju se iz ugradjene mape "balkan-1960"; skripta
+    odredjuje samo ko je igrac (SFRJ).
 
 - id: REQ-SW-565
   name: Jacanje AI UN predloga, glasanja i sporazuma
@@ -10288,10 +10342,10 @@
   description: >
     Sistem ne pali AI opcije premijera ni ministara sam od sebe: (1) obracun
     poteza ne radi Full AI bootstrap; (2) premier.tuneMinisters ne ukljucuje
-    iskljucene opcije ministara — samo podesava parametre vec ukljucenih;
-    (3) defense.generals podrazumijevano ne ukljucuje generale na novim
-    vojskama (enableGenerals=false). Full AI ostaje samo eksplicitno (seed
-    ili rucni prekidaci mandata). Dopuna REQ-SW-416/559.
+    iskljucene opcije ministara — samo podesava parametre vec ukljucenih.
+    Full AI ostaje samo eksplicitno (seed ili rucni prekidaci mandata).
+    Ukljucivanje generala na vojskama kada je defense.generals ukljucen
+    regulise REQ-SW-637 (enableGenerals). Dopuna REQ-SW-416/559.
 
 - id: REQ-SW-567
   name: Evakuacija vazduhoplovstva pri padu grada i gubitku baze
@@ -10346,3 +10400,2301 @@
     moveFight prvo puni sektore sa najvecim deficitom snage, ne samo redom
     najblize.
 
+
+- id: REQ-SW-569
+  name: Pocetna stranica kao glavni meni igre
+  status: In Review
+  refines: REQ-004
+  description: >
+    Pocetna stranica (/) je glavni meni igre preko cijelog ekrana, bez
+    zaglavlja aplikacije i bocnog menija (ruta / je van AppLayout-a).
+    Pozadina je ukrasna animirana takticka mapa (heks mreza, teritorije,
+    animirana linija fronta, strelice napada, jedinice, radar), sakrivena od
+    citaca ekrana i bez animacija kada je ukljuceno prefers-reduced-motion.
+    Lijevo je naslov ARMISKOP i vertikalni meni: "Nastavi" (samo kada postoji
+    bar jedna partija; posljednja otvorena partija iz localStorage, koju upisuje
+    AppLayout pri otvaranju rute simulacije, a ako je nema ili je obrisana,
+    najnovija sa liste; detalj: ime, potez, datum, broj drzava), "Nova igra"
+    (otvara ekran izbora moda), "Ucitaj partiju" (/simulations), "Mape"
+    (katalog ugradjenih mapa, dopuna REQ-SW-578), "Editor mapa"
+    (neaktivna stavka sa oznakom "Uskoro" dok editor ne postoji) i
+    "Podesavanja" (vizuelna tema, REQ-SW-234). Meni radi misem i tastaturom:
+    strelice/W/S biraju i preskacu neaktivne stavke, Enter potvrdjuje, Esc
+    vraca u glavni meni. Ekran "Nova igra" prikazuje cetiri moda (GM, GM
+    multiplayer, Single player, Multiplayer) kao plocice sa ikonom, brojem
+    igraca i opisom. GM multiplayer je danasnji multiplayer (igraci dijele
+    sve drzave izmedju sebe), a Multiplayer je novi mod u kome igraci vode
+    svoje drzave, a ostale vodi AI. Modovi koje danasnji wizard podrzava (GM =
+    obicna, GM multiplayer = multiplayer) vode na /simulations/new?mode=<mod>,
+    a Single player i Multiplayer su oznaceni "Uskoro". Wizard preuzima ?mode= kao pocetni izbor tipa simulacije.
+    Dopuna REQ-SW-579: sva cetiri moda vode u novu igru iz mape; Single player i
+    Multiplayer nose oznaku "Beta" umjesto "Uskoro". Desno
+    je brifing posljednje partije (ime, mod, potez, datum, broj drzava) ili
+    poruka da partija jos nema. U podnozju su verzija i precice tastature.
+    Sacuvani mod 'single' se prikazuje kao GM, a 'multiplayer' kao GM
+    multiplayer. GET /api/simulations vraca i
+    currentYear, currentMonth i turnNumber. Na uskom ekranu meni i brifing
+    idu jedan ispod drugog, a plocice modova u 2 pa 1 kolonu. Dopuna
+    REQ-SW-003.
+
+- id: REQ-SW-570
+  name: Cetiri moda igre i tabela sposobnosti
+  status: In Review
+  refines: REQ-036
+  description: >
+    Simulacija ima jedan mod od cetiri: gm (GM sandbox, nekadasnja "obicna"
+    simulacija), gm_multiplayer (igraci na mrezi dijele sve drzave izmedju
+    sebe, nekadasnji "multiplayer"), single_player (jedan igrac, ostale drzave
+    AI) i multiplayer (igraci vode svoje drzave, ostale drzave AI). Pravila
+    modova su u jednoj tabeli sposobnosti shared/game/gameModes.js
+    (resolveModeCapabilities): usesSeats, minPlayers, maxPlayers, gmTools,
+    turnTrigger, battleApproval, aiStatesWithoutPlayer i
+    everyStateNeedsPlayer; backend i frontend odlucuju po sposobnosti, a ne
+    po imenu moda. Jednokratna migracija baze (marker game-modes-v1 u
+    armiskop_data_migrations) prepisuje 'single', NULL i prazno u 'gm', a
+    'multiplayer' u 'gm_multiplayer'; poslije nje 'multiplayer' znaci novi mod
+    sa AI drzavama. Citanje iz baze normalizuje nepoznatu vrijednost u gm.
+    Kreiranje: bez moda ili sa starim 'single' daje gm, nepoznat mod daje 400;
+    broj igraca se provjerava po sposobnosti (single_player tacno 1,
+    gm_multiplayer i multiplayer 2-8); u gm_multiplayer svaka drzava mora imati
+    igraca, a u single_player i multiplayer drzava bez igraca je AI drzava
+    (player_id NULL); svaki igrac mora imati bar jednu drzavu.
+    multiplayerGate i MultiplayerContext primjenjuju pravila vlasnistva na
+    svaki mod sa sjedistima; za upise gate drzi globalni writeMutex do kraja
+    odgovora, a runExclusive unutar tog zahtjeva je reentrantan (bez
+    deadlocka). Wizard kreiranja nudi GM i GM multiplayer (ostali
+    modovi stizu sa novim tokom kreiranja). Dopuna REQ-SW-579: tabela dobija
+    sposobnost maxStatesPerPlayer (single_player 1, ostali bez ogranicenja), a
+    nova igra iz mape kreira sva cetiri moda. Lista partija prikazuje oznaku moda
+    u boji za svaki od cetiri moda. Ponasanje AI drzava i Single playera nije
+    dio ovog zahtjeva.
+
+- id: REQ-SW-571
+  name: Dizajn sistem igre (tokeni i bazne UI komponente)
+  status: In Review
+  refines: REQ-002
+  description: >
+    Vizuelni jezik glavnog menija (REQ-SW-569) postaje dizajn sistem cijele
+    igre. styles/ui-tokens.css definise tokene --ui-*: pozadine i povrsine,
+    tekst (ink, soft, dim, muted), akcente (zlatna za izbor i primarnu akciju,
+    zelena za svoje, crvena za neprijatelja, plava), linije, fontove (Oswald za
+    naslove, Share Tech Mono za podatke, Open Sans za tekst), zasjecene uglove,
+    razmake i trajanja animacija; uz prefers-reduced-motion ui-* animacije su
+    iskljucene. Stari aliasi (--accent, --bg-*, --text-*) uklonjeni su u
+    REQ-SW-620; svi ekrani koriste --ui-* direktno. Bazne komponente u
+    components/ui: GamePanel (zasjeceni uglovi, akcent zlatna/zelena/crvena),
+    SectionHeader, GameButton (primary, secondary, ghost, danger, malo, prikaz
+    precice, link sa `to`), Chip (tonovi neutral, gold, green, red, blue, ai i
+    boja igraca), StatTile (oznaka, vrijednost, trend), GameTabs (WAI-ARIA
+    tabovi: strelice, Home, End), DataTable (sortiranje klikom na zaglavlje uz
+    aria-sort, prazne vrijednosti uvijek na kraju, izabran red mis/Enter,
+    prazno stanje), GameModal (portal, Esc i klik van zatvaraju, fokus ostaje
+    u modalu i vraca se pri zatvaranju), ConfirmDialog (zamjena za
+    window.confirm; Enter potvrdjuje, Esc odustaje), Tooltip (hover i fokus),
+    EmptyState, LoadingState, ErrorState i obavjestenja (ToastProvider +
+    useToast: najvise 4 istovremeno, nestaju posle 4,5 s). Glavni meni koristi
+    nove tokene bez promjene izgleda. Ruta /dev/ui ("Pregled komponenti") sa
+    svim komponentama i prekidacem teme postoji samo u dev rezimu.
+
+- id: REQ-SW-572
+  name: Ljuska partije (HUD, komandna traka i meni pauze)
+  status: In Review
+  refines: REQ-002
+  description: >
+    Partija (/simulations/:id/...) se prikazuje u ljusci igre umjesto
+    zaglavlja sajta i bocnog menija. Gore je HUD: ARMISKOP i mod partije, ime
+    partije, potez, mjesec i godina, budzet (u GM-u zbir svih drzava bez UN-a,
+    u modu sa sjedistima zbir drzava igraca), uloga (GM ili cip igraca u
+    njegovoj boji), dugme "Sledeci potez" i "Pauza". "Sledeci potez" radi sa
+    svakog ekrana partije: u GM-u sa predlogom obracuna bitaka i redom odluka
+    na cekanju (ranije samo na pocetnoj simulacije), a u modu sa sjedistima
+    kao dugme spremnosti igraca (multiplayer traka ga vise ne duplira). Posle
+    poteza HUD dobija novu simulaciju, a sadrzaj ekrana se ponovo montira i
+    ucitava svjeze podatke bez reload-a stranice; hronika ostaje otvorena.
+    Lijevo je komandna traka sa grupama i svim stavkama menija simulacije,
+    ikonom, nazivom i precicom; aktivna stavka prati putanju (detalji pripadaju
+    svojoj listi). Traka se sklapa u ikone (pamti se u localStorage), a na
+    sirini do 920 px postaje fioka koju otvara dugme u HUD-u. Precice: 1
+    Pocetna, 2 Mapa, 3 Drzave, 4 Vojske, 5 Ratovi, 6 Diplomatija, 7 UN, 8
+    Hronika, 9 Statistika, M Mapa; Esc otvara meni pauze. Precice i Esc ne rade
+    dok se kuca u polje, dok je otvoren modal ili uz Ctrl/Alt/Meta. Meni pauze
+    je u stilu glavnog menija (Nastavi, Podesavanja sa temom, Ucitaj partiju,
+    Glavni meni), radi strelicama, Enter i Esc, i zatvara se pri promjeni
+    ekrana. PageHero (naslov svih ekrana) koristi dizajn sistem REQ-SW-571 sa
+    putanjom kao nadnaslovom; Breadcrumbs su u istom stilu. Ekrani van
+    partije (/simulations, /simulations/new) nemaju zaglavlje sajta ni
+    globalni meni, nego traku sa "‹ Glavni meni". Uklonjeni su
+    SimulationSidebar, VisualThemeToggle i njihovi stilovi.
+
+- id: REQ-SW-573
+  name: Sloj "igraj kao drzava" - sposobnosti partije umjesto zastavice multiplayera
+  status: In Review
+  refines: REQ-036
+  description: >
+    Kontekst partije u frontendu (MultiplayerContext) vise ne izlaze golu
+    zastavicu isMultiplayer, nego sposobnosti izvedene iz tabele modova
+    (REQ-SW-570) preko resolvePlayCapabilities(mode, player): usesSeats (mod
+    sa sjedistima i pravilima vlasnistva), canUseGmTools (gmTools 'all', ili
+    'gm_seat' samo za igraca oznacenog kao GM - prikljucak za US-12) i
+    usesReadyTurn (potez se pokrece oznakom "Spreman"). Predikati vlasnistva
+    ownsState, ownsCityState, ownsArmy i ownedByOtherPlayer prave se jednom
+    funkcijom buildOwnershipPredicates: u GM partiji je sve "moje", u svakom
+    modu sa sjedistima samo drzave izabranog igraca; drzava bez igraca (AI) nije
+    "drugi igrac". GM alati (kreiranje i izmjena drzave, pravila bitaka, rucno
+    zatvaranje UN glasanja, diplomatske ponude, podesavanja trzista i kompanija)
+    prikazuju se po canUseGmTools; filteri vlasnistva (kupac na trzistu, izbor
+    jedinica u ratu, hronika "Moje drzave", zastita ruta, HUD budzet) po
+    usesSeats; kontrola poteza po usesReadyTurn. Kada GM alat nije dostupan,
+    dugme ne nestaje tiho nego ostaje vidljivo kao zakljucano (LockedAction:
+    katanac, aria-disabled i tooltip "Samo GM" ili "Tudja drzava"), a otvaranje
+    tudje drzave prikazuje panel "Tudja drzava" u stilu igre. Backend:
+    authorizeMultiplayerRequest prima objekat igraca (player), a igrac sa
+    isGm prolazi bez provjere vlasnistva (prikljucak za US-12); poruke zabrane
+    su neutralne ("U ovoj partiji...") jer vaze za sve modove sa sjedistima.
+    Ponasanje GM i GM multiplayer partija se ne mijenja.
+
+- id: REQ-SW-574
+  name: AI drzave u partijama sa igracima - pristanak, rat i odluke bez ljudi
+  status: In Review
+  refines: REQ-036
+  description: >
+    U modu sa sposobnoscu aiStatesWithoutPlayer (single_player, multiplayer)
+    drzava bez igraca koja nije UN je AI drzava (aiStateControl:
+    isAiControlledState, listAiControlledStateIds, filterAiStates); u GM i GM
+    multiplayer partiji AI drzava ne postoji. Pristanak: kada predlog igraca
+    (kredit, ulazak u rat kao saveznik, mirovni sporazum) trazi pristanak AI
+    drzave, ona se vise ne preskace, nego predlog pamti required_ai_state_ids i
+    ceka AI odluku; predlog se izvrsava tek kada su pristali svi igraci i sve AI
+    drzave. AI odlucuje u fazi "AI drzave" obracuna sledeceg poteza
+    (aiStateTurnService) po tabeli vrsta: kredit - pravilo ponude kredita
+    (kamata do praga saglasnosti i stvarna potreba za novcem); saveznik -
+    pravilo poziva saveznika (najbolji odnos prema strani i puna vojna kasa);
+    mir - odgovor premijera na prekid vatre (premier.peace), uz odbijanje
+    svakog ustupka (predaja ili pripajanje teritorije, reparacije, isplata,
+    razoruzanje) dok AI drzava ne gubi rat (shared/game/aiStateConsent.js);
+    nepoznata vrsta ili greska pravila - odbijeno. Jedno AI odbijanje zatvara
+    predlog sa porukom "AI drzava X odbija: razlog". Rat: AI drzava objavljuje
+    rat i ulazi u rat kao da je autoDeclare ukljucen, bez ljudske potvrde; u GM
+    partiji potvrda i dalje ide GM-u. Odluke na cekanju AI drzava nikad ne
+    ostaju ljudima: u istoj fazi premijer odgovara na ponude mira i pravilo
+    saglasnosti na zahtjeve drugih drzava (i bez ukljucenih opcija, sa
+    podrazumijevanim parametrima), sopstveni predlozi vlade se potvrdjuju, a
+    sve sto i dalje ceka se odbija. bootstrapAiState(simulationId, stateId)
+    pravi vojsku ako je nema i pali sve opcije vlade i generala; poziva ga samo
+    tok kreiranja partije (US-10), pa REQ-SW-566 ostaje na snazi. UI: kontekst
+    partije izlaze isAiState, a AI drzava nosi cip "AI" u tabeli drzava,
+    legendi mape i matrici odnosa; inbox predloga prikazuje AI drzave koje jos
+    odlucuju ("Beta (AI, sledeci potez)").
+
+- id: REQ-SW-575
+  name: Odluke na cekanju samo za moje drzave i ladica depesa u HUD-u
+  status: In Review
+  refines: REQ-036
+  description: >
+    GET /pending-decisions/open u partiji sa sjedistima trazi izabranog igraca
+    (pravilo seatedPlayer umjesto allowAny; bez igraca 403) i vraca samo odluke
+    drzava tog igraca; GM partija i igrac oznacen kao GM sjediste dobijaju sve
+    odluke. Odgovor na odluku tudje drzave (confirm, reject, war, peaceful,
+    defer) ostaje pod paramState i vraca 403. Frontend: red odluka vise nije
+    modal na "Sledeci potez", nego ladica depesa u HUD-u (DispatchTray): ikona
+    sa zlatnim brojacem (9+), lista desno sortirana po isticanju (EmptyState
+    kada nema odluka; ladica se renderuje portalom na document.body da
+    backdrop-filter HUD-a ne skrati fixed panel), a svaka odluka se otvara kao
+    dosije DecisionDossier (GameModal; drzava, predlagac, rok, posljedica;
+    Enter potvrdjuje osim na kontrolama i za odgovor na nezavisnost, Esc
+    zatvara).     usePendingDecisionQueue ucitava red pri montiranju, posle poteza
+    u GM-u i kada se promijeni potez iz statusa partije sa igracima; posle
+    novog poteza red se sam otvori jednom po potezu (zapamceno u
+    sessionStorage) i vodi odluku po odluku, pa radi i posle osvjezavanja
+    stranice u multiplayeru. Posle odgovora na depesu/odluku
+    (OPEN_ITEMS_CHANGED_EVENT) Stab i Pregled ponovo citaju
+    command-summary da broj "Odluke na cekanju" ne ostane lazan; lista
+    otvorenih stavki prikazuje samo stavke sa brojem > 0. U partiji sa
+    igracima ladica radi tek kada je izabrano sjediste.
+
+- id: REQ-SW-576
+  name: Diplomatija za vlasnika drzave
+  status: In Review
+  refines: REQ-036
+  description: >
+    U partiji sa igracima diplomatija vise nije samo za citanje. Pravila
+    pristupa: POST /diplomacy/offers - posiljalac (fromStateId) je drzava
+    igraca; accept i reject ponude - primalac ponude je drzava igraca
+    (paramOffer('to')); withdraw - posiljalac je drzava igraca
+    (paramOffer('from')); POST /diplomacy/treaties/:treatyId/cancel - drzava
+    koja najavljuje raskid (stateId u tijelu, inace prva strana) je strana
+    sporazuma i drzava igraca (paramTreaty). Ostale diplomatske izmjene nemaju
+    pravilo i ostaju zabranjene; GM partija nema ogranicenja.
+    Ujedinjenje (REQ-SW-643): salje vlasnik domacina, odgovara vlasnik
+    drzave koja se pripaja, povlaci domacin. Ponuda AI drzavi
+    dobija odgovor u fazi "AI drzave" istog obracuna (aiDiplomacyService):
+    sporazume i ultimatume rjesava pravilo ministra spoljnih poslova
+    (foreign.treaties, podrazumijevani parametri i uvijek ukljucen odgovor na
+    ultimatume), a sto ostane bez odgovora se odbija. UI (diplomacyAccessUi):
+    Prihvati i Odbij vidi primalac, Povuci posiljalac (osim poziva saveznika),
+    Najavi raskid strana saveza koja je moja, Ponudi sporazum i Ultimatum
+    vlasnik drzave; GM vidi sve. Status ponude i sporazuma je cip u boji
+    (ceka - zlatna, prihvacena/aktivan - zelena, odbijena/prekrsen - crvena),
+    akcije su GameButton; poruka "diplomatija samo za citanje" je uklonjena.
+
+- id: REQ-SW-577
+  name: Novi potez bez ponovnog ucitavanja stranice i prelazni ekran poteza
+  status: In Review
+  refines: REQ-036
+  description: >
+    U partiji sa igracima (GM multiplayer, Single player, Multiplayer) novi potez
+    vise ne radi location.reload(). Kada status partije (osvjezava se na 4 s, ili
+    odmah iz odgovora na poslednje "Spreman") pokaze novi broj poteza, ljuska
+    partije (useSeatTurnRefresh) ponovo ucita vlasnistvo i simulaciju, ponovo
+    montira sadrzaj ekrana, potvrdi potez i objavi TURN_ADVANCED_EVENT, pa se
+    hronika i red odluka (ladica depesa) otvaraju kao u GM-u. Ruta, izabrano
+    sjediste i otvoren inbox predloga (stanje u MultiplayerProvideru) ostaju.
+    Ako ucitavanje ne uspije, potez ostaje nepotvrdjen i banner "Novi potez"
+    nudi "Osvezi odmah" (TURN_REFRESH_EVENT, ponovni pokusaj). Isti put koristi
+    i GM potez. Ucitavanje Sredista / drzave / ekonomije retry-uje prolazni
+    404 (withFetchRetry) umjesto da odmah pokaze "ne postoji"; vlasnistvo
+    pri gresci zadrzava posljednje uspjesno stanje (ne pada u GM). Sync
+    gradova na GET ekonomije/mape ide kroz writeMutex. Posle svakog poteza
+    prikazuje se prelazni ekran preko cijele igre: "POTEZ N · mjesec godina"
+    (Oswald) i do 5 kljucnih promjena mojih drzava, u GM-u svih (budzet,
+    teritorija, vojna snaga, vojnici, nestale drzave; bez promjena "bez
+    vecih promjena"); traje 2,6 s, a preskace se klikom, Enter, Esc ili
+    razmakom (turnTransitionUi, useTurnTransition). HUD prikazuje spremnost
+    igraca kao cipove u boji igraca sa kvacicom; traka multiplayera vise
+    nema svoje cipove spremnosti.
+
+- id: REQ-SW-578
+  name: Format mape (MapTemplate v1) i ugradjeni katalog mapa
+  status: In Review
+  refines: REQ-031
+  description: >
+    Mapa je scenarij: geografija (seed generatora i polozaji drzava), drzave,
+    gradovi, budzeti i boje. Format MapTemplate v1 (JSON): id (mala slova,
+    brojevi, crtice), name, description, suggestedStartYear,
+    recommendedPlayers {min, max}, generatorVersion, seed, states [{ key, name,
+    type, startingBudgetEur, territoryKm2, color, anchor {x, y}, cities [ime],
+    cityCells?, memberStates? (clanice konfederacije sa istim poljima i
+    contributionPercent) }], decor. Kljucevi rasporeda su kao pri kreiranju
+    partije (s0, s1, s4m0). Ugradjene mape su fajlovi
+    backend/src/presets/maps/*.json: Balkan 1960 (FNRJ + susjedi), Balkan
+    1997 (bez Jugoslavije, BiH konfederacija RS+FBiH, Madjarska; REQ-SW-640),
+    Westeros (6 kraljevstava glavnog kopna, bez ostrva i Essosa); mapa
+    Sjeverna kraljevstva je uklonjena iz kataloga (REQ-SW-595).
+    Sablon se provjerava postojecim pravilima kreiranja
+    (normalizeCreateSimulationStateDraft, normalizeMapLayoutPayload) uz provjeru
+    omotaca (id, ime, bar dvije drzave, raspon igraca); neispravan fajl se
+    preskace uz poruku, a katalog se ponovo ucitava kada se fajl presets/maps
+    promijeni, doda ili obrise (bez restarta). toCreationPayload(template, overrides) pravi tijelo za
+    kreiranje partije. API: GET /api/maps vraca sazetke (id, ime, opis,
+    predlozena godina, broj drzava i teritorija, ukupno km2, preporuceni broj
+    igraca, izvor builtin|custom, outdated = generatorVersion razlicit od
+    trenutnog generatora, startProblem = zasto mapa ne moze pokrenuti partiju, REQ-SW-641); GET /api/maps/:mapId vraca sazetak i pun sablon
+    (404 za nepostojecu mapu). Ista mapa uvijek daje isti raspored celija.
+    Glavni meni dobija stavku "Mape": plocice kao na ekranu "Nova igra" sa
+    mini-pregledom mape (crta se na frontendu iz seed-a i polozaja preko
+    istog workera rasporeda; slike se ne cuvaju), imenom, brojem drzava,
+    velicinom, preporucenim brojem igraca, oznakom "Ugradjena" i upozorenjem
+    "Zastarjela"; strelice biraju, Esc vraca nazad. Igranje na izabranoj mapi
+    dolazi sa novim kreiranjem partije (US-10).
+
+- id: REQ-SW-579
+  name: Nova igra iz mape - mod, mapa, drzave, brifing
+  status: In Review
+  refines: REQ-036
+  description: >
+    /simulations/new je niz ekrana glavnog menija (bez okvira aplikacije):
+    1) Mod - cetiri plocice (?mode= sa pocetne preskace ovaj korak); 2) Mapa -
+    katalog ugradjenih mapa sa mini-pregledom (REQ-SW-578); bez mape nema
+    dalje; 3) Drzave - GM: po drzavi "Rucno (GM)" (podrazumijevano) ili "Full
+    AI"; Single player: izbor tacno jedne drzave, ostale su AI; Multiplayer:
+    2-8 igraca (ime, boja), svaka drzava je igrac ili AI, svaki igrac ima bar
+    jednu drzavu; GM multiplayer: 2-8 igraca i svaka drzava mora imati igraca
+    (nema AI drzava; GM sjediste je opciono prosirenje US-12); 4) Brifing - ime
+    partije (podrazumijevano ime mape), pocetna godina (podrazumijevano
+    predlozena godina mape) i ko vodi sta, pa "Kreiraj partiju". Gore je
+    oznaka koraka u mono fontu; Esc = korak nazad (sa prvog u glavni meni),
+    Enter = dalje. Generator kontinenta, gradovi i dekor nisu dio toka (stari
+    carobnjak ostaje u kodu kao osnova editora mapa, US-09). Pravila dodjele su
+    u shared/game/stateControl.js (defaultStateControl, validateStateControl)
+    i koriste ih i frontend i backend; tabela modova dobija maxStatesPerPlayer
+    (single_player 1). POST /api/simulations prima { name, startYear, mode,
+    mapTemplateId, players, stateControl: { s<indeks>: indeksIgraca | 'ai' |
+    'manual' } }: server ucitava sablon (nepoznata mapa -> 400 "Izaberi mapu iz
+    kataloga"), provjerava dodjelu, kreira partiju (prazno ime -> ime mape), pa
+    u modu sa sjedistima pravi vojsku za svaku teritorijalnu drzavu (clanice
+    konfederacije umjesto same konfederacije), a AI drzave (i njihove
+    konfederacije) dobijaju mandate preko bootstrapAiState; u GM-u vojsku i
+    mandate dobijaju samo Full AI drzave. Igracke i rucne drzave nemaju AI
+    mandat. Ako pripremanje drzava ne uspije, upravo kreirana partija se brise,
+    pa kreiranje uspijeva ili ne ostavlja nista. Mapa bez nacionalnosti ili bez titularne neke drzave ne moze dalje u
+    carobnjaku, a server vraca 400 (REQ-SW-641). Stari payload (states + map)
+    ostaje za seed skripte i testove, uz obavezan nationalitySetup.
+
+- id: REQ-SW-580
+  name: Single player - jedna drzava protiv AI svijeta
+  status: In Review
+  refines: REQ-036
+  description: >
+    Single player koristi motor sjedista sa jednim igracem. Sposobnost
+    autoSeat (usesSeats i maxPlayers = 1) znaci da MultiplayerProvider sam
+    zauzima jedino sjediste (resolveAutoSeat), pa nema ekrana izbora igraca.
+    Traka partije prikazuje "Igras kao <drzava>" (drzave igraca iz
+    listOwnedStates), bez promjene sjedista i bez dugmeta "Predlozi" dok nema
+    predloga (predlozi prema AI drzavama se vide u istom panelu kada postoje).
+    HUD nema cipove spremnosti, a umjesto dugmeta spremnosti ima veliko zlatno
+    "Zavrsi potez" (precica Enter ili razmak kada fokus nije na kontroli, polju
+    ili prozoru, isEndTurnKey): to je POST /multiplayer/ready jedinog igraca,
+    pa backend odmah izvrsava potez sa podrazumijevanim obracunom bitaka, bez
+    modala. HUD ima i dugme "Moja drzava". Posle poteza vazi meko osvjezavanje,
+    prelazni ekran, hronika i ladica depesa (REQ-SW-575, REQ-SW-577). GM alati
+    nisu aktivni (REQ-SW-573). Tudje drzave i vojske se ne otvaraju u UI-u
+    (OwnedEntityRoute za drzavu i vojsku; vojska iz tekuceg poteza koju UI jos
+    ne zna ide na provjeru backenda), a backend vraca 403 za tudje drzave,
+    vojske i gradove. Igrac smije ukljucivati mandate svoje drzave; pri
+    kreiranju njegova drzava nema nijedan AI mandat. Dugme spremnosti u
+    partijama sa vise igraca i "Zavrsi potez" dijele logiku (useReadyToggle).
+    Dopuna REQ-SW-583: automatsko sjediste se zauzima i na backendu (force).
+
+- id: REQ-SW-581
+  name: GM multiplayer - regresija i oznaka igraca uz drzavu
+  status: In Review
+  refines: REQ-036
+  description: >
+    GM multiplayer (gm_multiplayer) je danasnji multiplayer: igraci dijele sve
+    drzave izmedju sebe, nema AI drzava, GM alata ni GM sjedista (GM sjediste
+    ostaje opciono prosirenje, prikljucak player.isGm iz REQ-SW-573 postoji, ali
+    se ne koristi). Partija kreirana kroz novu igru iz mape (REQ-SW-579) radi kao
+    i ranije: igrac mijenja samo svoje drzave, GM alati i rucni potez vracaju
+    403, potez krece kada su svi igraci spremni, kredit i diplomatske ponude
+    cekaju odgovor drugog igraca (ne AI-ja), red odluka je po igracu, a faza AI
+    drzava ne radi nista. UI: u partiji sa igracima uz ime drzave u tabeli
+    drzava, legendi mape i matrici odnosa stoji cip vlasnika (StateOwnerChip):
+    "AI" za AI drzavu ili ime igraca u njegovoj boji ("Ti" za sopstvene
+    drzave); u GM partiji nema oznake. Spremnost igraca je u HUD-u kao cipovi u
+    boji igraca (REQ-SW-577).
+
+- id: REQ-SW-582
+  name: Multiplayer sa AI drzavama i legenda vlasnika na mapi
+  status: In Review
+  refines: REQ-036
+  description: >
+    U modu multiplayer drzava ne mora imati igraca: drzave bez igraca su AI
+    drzave (REQ-SW-574), i kroz novu igru iz mape (REQ-SW-579) i kroz stari
+    nacin kreiranja (drzave sa playerIndex, bez indeksa = AI). U
+    gm_multiplayer pravilo "svaka drzava ima igraca" ostaje. Regresija: potez
+    krece kada su svi igraci spremni (spremnost se moze povuci), bez modala
+    bitaka; predlog drugom igracu ceka njegov pristanak, a predlog AI drzavi
+    rjesava AI u obracunu poteza; igrac ne upravlja AI drzavama ni glasa u
+    UN-u u njihovo ime (403); stare partije se citaju kroz migraciju modova
+    (REQ-SW-570). Mapa partije sa igracima ima legendu vlasnika iznad legende
+    drzava: igraci u svojim bojama (sopstveni "(ti)") i "AI drzave" kada ih
+    ima (buildOwnerLegend); uz svaku drzavu stoji cip vlasnika (REQ-SW-581).
+
+- id: REQ-SW-583
+  name: Zauzimanje sjedista na LAN-u i ekran "Izaberi komandanta"
+  status: In Review
+  refines: REQ-036
+  description: >
+    Bez naloga i account servera: svaki pregledac ima nasumicnu oznaku
+    (clientId u localStorage, u memoriji kada skladiste nije dostupno) i salje
+    je kao X-Client-Id uz svaki zahtjev ka simulaciji. simulation_players
+    dobija claimed_client_id i last_seen_at (ms). Sjediste je "zauzeto" kada
+    ga drzi drugi klijent koji se javio u posljednjih 30 s, "moje" kada ga
+    drzim ja, a inace "slobodno" (shared/game/seatClaim.js). API: GET
+    /multiplayer/seats (igraci sa stanjem zauzetosti), POST
+    /multiplayer/seats/:playerId/claim { force } (aktivno tudje sjediste bez
+    force -> 409 seat_busy sa podacima) i DELETE .../claim (oslobadja samo
+    sopstveno sjediste); obje izmjene rade i prije izbora igraca. Provjera
+    stanja partije (svake 4 s) je heartbeat: obnavlja moje zauzimanje, zauzima
+    slobodno sjediste izabranog igraca i javlja seat.state; kada je 'busy'
+    (drugi racunar je preuzeo sjediste), klijent napusta sjediste i prikazuje
+    poruku. Izbor sjedista je ekran "Izaberi komandanta" u stilu glavnog menija:
+    kartice igraca (boja, ime, drzave) sa oznakom Slobodno / Zauzeto (aktivan
+    prije X s) / Ti, strelice biraju, Enter zauzima, a zauzeto sjediste trazi
+    potvrdu "Ipak udji" (ConfirmDialog). "Promeni" na traci oslobadja
+    sjediste. Mutacije igraca se i dalje ne vezuju za clientId (LAN povjerenje).
+
+- id: REQ-SW-584
+  name: Ucitaj partiju i Stab (pocetna partije za igraca)
+  status: In Review
+  refines: REQ-036
+  description: >
+    Lista partija je ekran "Ucitaj partiju" glavnog menija (/simulations
+    otvara isti meni): partije lijevo kao meni (strelice, Enter ucitava,
+    Delete pita za brisanje kroz ConfirmDialog), brifing izabrane partije
+    desno (mod kao Chip u boji moda, ime mape, potez, datum, broj drzava,
+    igraci sa brojem drzava, vrijeme posljednjeg poteza). Kada ovaj racunar
+    ima zapamceno sjediste u partiji sa sjedistima, akcija je "Nastavi kao
+    <igrac>" i vodi direktno u partiju. GET /api/simulations vraca mapName,
+    lastPlayedAt (posljednji obracunat potez, inace kreiranje) i players, a
+    lista je sortirana po lastPlayedAt; simulations dobija map_name (upisuje
+    ga kreiranje iz kataloga mapa) i last_turn_at (upisuje ga obracun
+    poteza). Pocetna partije je "Stab": hero sa imenom, modom, mapom,
+    potezom i datumom i jedinim dugmetom za potez na toj stranici (HUD ga
+    na Stabu ne prikazuje; na ostalim ekranima ostaje u HUD-u), StatTile
+    plocice (igrac: moj budzet, prihod, snaga vojske, teritorija, aktivni
+    ratovi; GM: cijeli svijet), objasnjenje pravila po modu (Spreman /
+    Zavrsi potez, bitke bez modala, predlozi, AI drzave; zatvara se jednom i
+    pamti po modu u localStorage; GM ga nema), panel "Moja drzava" za
+    igraca (drzave sa budzetom, teritorijom i snagom, broj odluka na
+    cekanju -> ladica depesa, predloga za moj pristanak -> inbox, dolaznih
+    ponuda -> diplomatija, aktivni ratovi sa linkovima), depese posljednjeg
+    poteza (naslovi hronike) i globalne top 3 liste. GET
+    /multiplayer/command-summary (trazi izabranog igraca) vraca stateIds,
+    wars, confederationTakeover i counts { incomingOffers, proposalsAwaiting,
+    pendingDecisions, peaceOffers } samo za drzave igraca. U GM partiji
+    (bez sjedista) isti endpoint vraca prazan sazetak (200), a bez izabranog
+    igraca u partiji sa sjedistima vraca 403. Frontend zove endpoint samo kada
+    je sjediste zapamceno (X-Player-Id).
+
+- id: REQ-SW-585
+  name: Editor mapa kao zasebna sekcija (moje mape)
+  status: In Review
+  refines: REQ-031
+  description: >
+    Mape se prave i cuvaju bez partije. Tabela map_templates (id, name,
+    description, payload_json, generator_version, created_at, updated_at)
+    cuva sablon MapTemplate v1; ID moje mape u katalogu je "moja-<id>".
+    API: GET /api/maps vraca ugradjene i moje mape (source builtin/custom),
+    GET /api/maps/:id vraca i sablon, POST /api/maps (nova), PUT
+    /api/maps/:id (izmjena), DELETE /api/maps/:id i POST
+    /api/maps/:id/duplicate ("Dupliraj kao moju", ime "<ime> (kopija)").
+    Ugradjena mapa se ne mijenja i ne brise (403 builtin_map_readonly).
+    Editor salje isto tijelo kao kreiranje partije (drzave sa bojama + map
+    { seed, anchors, cityNames, cityCells, decor }) uz ime, opis i
+    predlozenu godinu; backend ga pretvara u sablon (polozaj, gradovi i
+    celije gradova na svakoj teritoriji, kljucevi s<i> i s<i>m<j>),
+    preporuceni broj igraca 1..min(8, broj drzava), i provjerava istim
+    pravilima kao ugradjene mape. Nova igra (REQ-SW-579) prihvata i moju
+    mapu. Frontend: /maps je ekran "Mape" glavnog menija (moje mape prve;
+    Nova mapa, Uredi, Dupliraj, Obrisi uz ConfirmDialog; Enter uredjuje,
+    Delete brise), "Editor mapa" u glavnom meniju vodi na /maps/new, a
+    /maps/:id/edit otvara mapu. Editor je alat preko cijelog ekrana bez
+    ljuske partije: gore ime, oznaka nesacuvanih izmjena, Sacuvaj (Ctrl+S)
+    i Izadji (Esc); lijevo koraci Drzave / Raspored / Gradovi / Dekor /
+    Nacionalnosti (REQ-SW-644) / Scenario (REQ-SW-607) / Pregled (postojece komponente carobnjaka); desno svojstva (ime, opis,
+    godina, brojke, prva prepreka za cuvanje). Stanje nacrta je hook
+    useMapDraft (izdvojen iz starog carobnjaka, koji je uklonjen). Izlaz sa
+    nesacuvanim izmjenama pita za potvrdu. Postojeca mapa moze biti osnova
+    nove mape: ugradjena mapa se otvara u editoru ("Uredi kao novu"), dobija
+    ime "<ime> (izmjena)" i oznaku "Zasnovano na", a cuvanje uvijek pravi
+    novu moju mapu (POST), dok original ostaje netaknut. Moja mapa se cuva
+    na mjestu (PUT) ili preko "Sacuvaj kao novu" (POST, ime "<ime>
+    (izmjena)", otvorena mapa ostaje kako je bila sacuvana); poslije
+    cuvanja nove mape editor nastavlja rad na njoj.
+
+- id: REQ-SW-586
+  name: Mapa kao glavni ekran (UI-05)
+  status: In Review
+  refines: REQ-040
+  description: >
+    Ekran mape zauzima cijeli prostor ljuske partije (bez kartice i
+    naslova; ime partije je u HUD-u). Preko mape plutaju: traka alata u
+    mono fontu (Drzave/Konfederacije, Gradovi, Detalji, Gradi bazu,
+    Legenda, broj celija), legenda kao panel igre sa vlasnicima u bojama
+    igraca i AI drzavama, i plutajuci paneli u stilu GamePanel: izabrana
+    jedinica (naredjenja kao ranije), gradnja vazduhoplovne baze i novi
+    panel izabrane drzave (teritorija, broj gradova, glavni grad, "Otvori
+    drzavu") ili grada (stanovnici, drzava, "Otvori grad"); linkovi samo
+    za vlasnika (US-03). Klik na grad vise ne vodi odmah na stranicu
+    grada nego otvara panel sa dugmetom "Otvori grad". Esc zatvara jedno
+    po jedno, od najuzeg: kontekstni meni, izbor cilja naredjenja,
+    gradnju baze, izbor jedinica, panel drzave/grada; tek kada na mapi
+    nema sta da se zatvori, Esc otvara meni pauze ljuske. Sve postojece
+    akcije (naredjenja, bitke, baze, zum, dubina jedinica, fokus jedinice
+    iz ?unit=) rade kao ranije.
+
+- id: REQ-SW-587
+  name: Drzava, grad, gradovi i fabrike u stilu dosijea (UI-06)
+  status: In Review
+  refines: REQ-003
+  description: >
+    Stranice drzave i grada imaju zaglavlje dosijea (DossierHeader): traka i
+    amblem u boji drzave, nadnaslov "<partija> · Dosije drzave/grada", naziv
+    sa oznakama kao Chip (konfederacija, UN, egzil, glavni grad, okupacija,
+    vlasnik drzave), veze (Drzave/Drzava, Konfederacija, Gradovi, Mapa,
+    Statistika), akcije kao GameButton (Uredi, Preimenuj, Glavni grad) i red
+    StatTile plocica: drzava - riznica sa prihodom po potezu, gradovi
+    (okupirani crveno), teritorija, fabrike; grad - isti pokazatelji kao ranije
+    (budzet kartice, stanovnici, nezaposlenost, infrastruktura, prihod,
+    fabrike) sa tonom i trendom. Tabovi stranica drzave i grada su GameTabs
+    (broj kao badge, upozorenje kao crveni "!", strelice/Home/End),
+    lijepljeni ispod HUD-a. Tabele gradova i fabrika (stranice Gradovi i
+    Fabrike i kartice drzave) su DataTable: sortiranje klikom na zaglavlje,
+    prvi klik ili Enter bira red, drugi na izabranom redu otvara grad (samo
+    vlasnik); linkovi na grad i drzavu u celijama ostaju. Stranice Gradovi i
+    Fabrike imaju SectionHeader, sazetak kao StatTile i alatnu traku
+    (pretraga, filter drzave, "Dosije drzave", broj redova) u GamePanel.
+    Greske i ucitavanje koriste EmptyState. Mehanike se ne mijenjaju.
+
+- id: REQ-SW-588
+  name: Vojska u stilu igre (UI-07)
+  status: In Review
+  refines: REQ-013
+  description: >
+    Lista vojski ima SectionHeader sa dugmetom "Kreiraj vojsku" (samo kada
+    igrac ima drzavu), sazetak kao StatTile (vojske, poeni, aktivni vojnici,
+    rezervni sastav) i DataTable sa sortiranjem svih kolona, bojom i
+    vlasnikom drzave; prvi klik ili Enter bira vojsku, drugi otvara njenu
+    strukturu (samo vlasnik). Stranica vojske ima zaglavlje dosijea u boji
+    drzave (ime sa promjenom imena, drzava, vlasnik, bazni grad, StatTile:
+    budzet vojske ili troskovi po potezu, sastav, ljudstvo, borbena moc;
+    akcije "Obrisi vojsku" i "Naruci naoruzanje") i pod-kartice kao
+    GameTabs (broj i upozorenje). Kartice organizacione seme koriste tokene:
+    boja roda gore (holding plavo, jedinica zeleno, vojska zlatno) i zlatna
+    linija izbora; izabrani red stabla i tabele naoruzanja je zlatno
+    oznacen, a tabele naoruzanja imaju mono zaglavlja. Svi modali vojske i
+    nabavke (kreiranje vojske, grupa, prebacivanja, modernizacija,
+    povlacenje, pretvaranje, nabavka/tender, zahtjev za ponudu, raspored
+    ugovora) su GameModal (Esc, fokus u modalu, zatvaranje onemoguceno dok
+    radnja traje). Potvrde vojske (brisanje grupe i vojske, raspustanje
+    jedinice, promjena sastava, slanje u Rezervu) idu kroz ConfirmDialog
+    preko useConfirm (ConfirmProvider u korijenu aplikacije) umjesto
+    window.confirm. Mehanike se ne mijenjaju.
+
+- id: REQ-SW-589
+  name: Trziste, kompanije i obrazovanje u stilu igre (UI-08)
+  status: In Review
+  refines: REQ-022
+  description: >
+    Stranice Vojni market, Kompanije, Univerziteti i Inzenjeri imaju
+    SectionHeader (nadnaslov u mono fontu), greske i ucitavanje kroz
+    EmptyState. Market: kartice marketa su GameTabs (broj kao badge), a
+    kartice oruzja zadrzavaju "art" sa novim okvirom (tamni panel, zasjeceni
+    ugao, linija u boji kategorije, mono oznake i bedzevi, trake statistike
+    bez zaobljenja). Kompanije: traka kompanija je ui-tabs od linkova
+    (aria-current, izbor ostaje u URL-u), pokazatelji kompanija i industrije
+    (CompanyMetrics) su StatTile, pregled industrije u GamePanel, a
+    poredjenje kompanija je DataTable sa sortiranjem svih kolona i zlatno
+    istaknutom najboljom vrijednoscu. Univerziteti i inzenjeri: sazetak je
+    StatTile (zatvoreni univerziteti, odrzavanje i nezaposleni crveno),
+    imenik u GamePanel, tabele su DataTable sa sortiranjem; tabela
+    univerziteta pocinje od sortiranja iz URL-a (?sort=, isto kao kartice),
+    a red inzenjera se bira klikom ili Enter i otvara bocni detalj.
+    HeroKpiStrip i stari stilovi tabova kompanija su uklonjeni.
+    Mehanike se ne mijenjaju.
+
+- id: REQ-SW-590
+  name: Ratovi, bitke i mir kao ratna soba (UI-09)
+  status: In Review
+  refines: REQ-030
+  description: >
+    Ucesnici rata nose boju drzave (stateColor iz simulation_states uz listu
+    ratova i detalj rata). Lista ratova ima SectionHeader "Ratna soba" sa
+    dugmetom "Kreiraj rat", pokazatelje kao StatTile, Aktivni/Zavrseni kao
+    GameTabs i kartice ratova u stilu igre: strana A i B u boji vodece
+    drzave (prvi aktivni ucesnik sa bojom, inace crveno/plavo), zlatna linija
+    strane koja vodi, cipovi ucesnika sa bojom drzave, "Otvori ratnu sobu".
+    Detalj rata ima zaglavlje dosijea (strane u bojama, VS, cinjenice kao
+    StatTile, komande kao GameButton) i prikaze kao GameTabs. Detalj bitke je
+    takticki pregled: zaglavlje u panelu igre sa crvenom linijom, tabovi
+    bitke u stilu igre uz istu ARIA vezu tab-panel. Svi modali koji koriste
+    WarModalShell (rat, ucesnici, preimenovanje, obracun bitaka, povlacenje,
+    mir, mapa mira, osnivanje grada, konfederacije) su GameModal. Carobnjak
+    mira ima traku koraka kao nova igra i oznaku "Korak N / 5"; Esc prvo
+    povlaci potvrdu potpisa, zatim vraca korak nazad, a zatvara carobnjak
+    tek na prvom koraku. Mehanike se ne mijenjaju.
+
+- id: REQ-SW-591
+  name: Diplomatija, UN, hronika i statistika u stilu igre (UI-10)
+  status: In Review
+  refines: REQ-043
+  description: >
+    Stranica Diplomatija postaje "Ministarstvo spoljnih poslova": SectionHeader
+    sa potezom i dugmetom "Posalji ponudu" (vodi u karticu Odnosi izabrane
+    drzave, samo vlasniku), izbor drzave iz cije perspektive se gleda (igrac
+    bira samo svoje drzave, GM sve, posmatrac bez drzava gleda sve samo za
+    citanje), StatTile plocice (reputacija, prijatelji >= +15, neprijatelji
+    <= -15, aktivni sporazumi i ponude izabrane drzave sa brojem onih koje
+    cekaju njen odgovor) i GameTabs Drzave / Matrica / Ponude / Sporazumi /
+    Dogadjaji / Povodi za rat. Tab Drzave je mreza kartica drugih drzava:
+    traka u boji drzave, odnos prema izabranoj drzavi (vrijednost, nivo i
+    skala -100..+100; prijateljski/dobri zeleno, neutralni bez boje, hladni
+    zlatno, neprijateljski crveno), reputacija i aktivni sporazumi para, a
+    dugme "Dosije" samo kad je stranica drzave dozvoljena (GM ili moja).
+    Ponude i sporazumi ostaju depese sa cipovima statusa i GameButton
+    akcijama (REQ-SW-576). UN: boje UN teme se izvode iz tokena (plavi akcent
+    --ui-blue), zaglavlje je DossierHeader sa UN amblemom, metrike (i u
+    nadzoru i trezoru) su StatTile, glavni tabovi GameTabs sa brojem stavki i
+    crvenim "!" za clanice koje krse rezolucije; GameTabs dobija opis taba
+    (hint) kao tooltip. Hronika: arhiva i filteri su panel igre, izdanja se
+    biraju i strelicama gore/dolje, Home i End, a izdanje zadrzava novinski
+    izgled u tamnom okviru. Statistika: SectionHeader, GameTabs, EmptyState,
+    osi i kontrole na tokenima i kategorijska paleta grafikona od 8 boja u
+    fiksnom redu, provjerena na tamnoj podlozi (svjetlina, hroma, razlikovanje
+    za daltoniste, kontrast >= 3:1); drzave i dalje nose svoju boju.
+    Mehanike se ne mijenjaju.
+
+- id: REQ-SW-592
+  name: Modali, potvrde, obavjestenja, forme i tabele u stilu igre (UI-11)
+  status: In Review
+  refines: REQ-002
+  description: >
+    Svi modali su GameModal (Esc, klik van i ESC dugme zatvaraju, fokus ostaje
+    unutra, bez zatvaranja dok radnja traje): forma naoruzanja na trzistu,
+    transfer budzeta, uredjivanje drzave (osnovna polja izdvojena u
+    StateEditorBasicFields) i izdanje hronike posle poteza (novine ostaju
+    unutra; modal hronike je iznad prelaznog ekrana poteza, a
+    useChronicleAutoOpen otvara izdanje odmah po zavrsenom obracunu i gasi
+    prelazni ekran, REQ-SW-665). Stari modals.css i selektor .modal-overlay su uklonjeni.
+    Sve potvrde idu kroz useConfirm/ConfirmDialog (ustanak, prijevremena
+    otplata duga); frontend ne sadrzi window.confirm ni alert(. Ishod akcije
+    (uspjeh i greska) na stranicama drzave, grada, diplomatije, kartice
+    Odnosi, nabavki vojske i u panelu ministarstva prikazuje se kao Toast
+    (useActionToasts, toast samo kada se poruka pojavi ili promijeni);
+    uspjesni toastovi traju ~2,2 s i stoje gore desno (ne zaklanjaju forme
+    ulaganja); greske duze. Uspjeh u urednicima kompanija i politike trzista
+    je Toast, a greske validacije forme ostaju uz formu. Poslat predlog u
+    multiplayeru je zlatni Toast. forms.css je na tokenima: polja (input, select, textarea,
+    checkbox, range, color), grupe polja i poruke u formi kao depese sa
+    trakom u boji. Dugmad su GameButton (REQ-SW-618). Svaka stara tabela
+    dobija osnovni izgled DataTable-a (tables.css sa :where(), pa posebna
+    pravila tabela imaju prednost). Mehanike se ne mijenjaju.
+
+- id: REQ-SW-593
+  name: Ciscenje i konsolidacija stilova na tokenima (UI-12)
+  status: In Review
+  refines: REQ-002
+  description: >
+    Jedino mjesto sa bojama u CSS-u su ui-tokens.css i ui-theme-pink.css.
+    Paleta tokena je prosirena (neutralne, zlatne, zelene, crvene, plave,
+    ljubicaste nijanse, --ui-defender za branioca u bitkama i --paper-* za
+    novine hronike), a svaka ranije tvrdo upisana boja u stilovima je
+    zamijenjena najblizim tokenom (OKLab), uz providnost preko color-mix.
+    Stari nazivi (--bg-*, --text-*, --accent, --border, --success, --danger)
+    su aliasi tokena u base.css. Tema "Roza" je skup tokena pod
+    :root[data-theme='pink'] (vrijednosti izracunate ranijim pravilom
+    pomjeranja zelenih nijansi); visualTheme samo postavlja data-theme i
+    pamti izbor, bez prepravljanja stilova u pregledacu. Mrtva pravila (klase
+    koje nijedna komponenta ne koristi) su obrisana, fajlovi preko 200 linija
+    podijeljeni, a susjedni mali fajlovi iste oblasti spojeni bez promjene
+    redosleda pravila. Grid kolone sa auto-fit/auto-fill ne prelaze sirinu
+    roditelja. Igra je iskljucivo za PC, pa se raspored za uski ekran i
+    telefon ne provjerava. Boje u canvas crtanju mape i paletama grafikona
+    u JS-u nisu dio ovog zahtjeva. Mehanike se ne mijenjaju.
+
+- id: REQ-SW-594
+  name: Rucna (stvarna) geografija mape i cetka u editoru mapa
+  status: In Review
+  refines: REQ-031
+  description: >
+    MapTemplate moze nositi gotovu geografiju: geography { cols, rows,
+    landCells, holders } gdje je holders kljuc rasporeda (s0, s0m1...) za
+    svaku celiju kopna. Takva mapa se ne generise iz seed-a: kreiranje
+    partije upisuje tacno te celije i vlasnike (polozaji drzava su tezista
+    njihovih celija), a gradovi idu na zadate celije. Validacija: celije u
+    mrezi i bez ponavljanja, svaki kljuc je teritorija mape, a povrsina
+    teritorije je tacno broj celija x 100 km². Ugradjena mapa "Balkan 1960"
+    ima stvarnu geografiju (Natural Earth, prenesena iz ranije partije
+    "Balkan 1975"): FNR Jugoslavija kao konfederacija sest republika, NR
+    Bugarska, Kraljevina Grcka, NR Albanija i NR Rumunija; 44 grada na
+    stvarnim mjestima, Dunav i druge rijeke; Grcka bez ostrva. Katalog oznacava
+    takve mape (fixedGeography, cip "Stvarna geografija"), a mini-pregled ih
+    crta kakve jesu. U editoru mapa, korak Raspored za mapu sa rucnom
+    geografijom ima cetku nad celijama: Dodijeli drzavi (pomjera granicu),
+    Dodaj kopno, Napravi more; velicina 1/7/19/37 celija; potez se prikazuje
+    dok traje i primjenjuje se kao jedan korak istorije (Ponisti/Ponovi,
+    Ctrl+Z/Y); Shift + prevlacenje pomjera mapu. Generisani kontinent se
+    dugmetom "Rucno uredjivanje" zamrzava u rucnu geografiju, a "Vrati
+    generator" (uz potvrdu) je odbacuje. Povrsine drzava u nacrtu racunaju se
+    iz celija; brisanje drzave ili clanice pomjera kljuceve celija, a celije
+    obrisane teritorije postaju more. Server pri cuvanju sam racuna povrsine iz
+    celija i odbija nepoznate kljuceve; granica JSON tijela je 5 MB.
+
+- id: REQ-SW-595
+  name: Nove mape sa stvarnom geografijom i pocetna godina od 1. godine
+  status: In Review
+  refines: REQ-031
+  description: >
+    Katalog ima ugradjene mape sa stvarnom geografijom: Balkan 1960, Balkan
+    1997 (REQ-SW-640), Srednja Evropa 2000 (Njemacka, Poljska, Ceska,
+    Slovacka, Austrija, Madjarska, Svicarska), Zapadna Evropa 2000
+    (Francuska, Spanija, Portugal, Belgija, Holandija, Luksemburg, Svicarska),
+    Skandinavija 2000 (Svedska, Norveska, Finska), plus Westeros i Srebrno
+    more; mapa Sjeverna kraljevstva je uklonjena. Stvarne mape pravi alat
+    backend/scripts/maps/buildRealMapPreset.js iz Natural Earth podataka:
+    sinusoidna jednakopovrsinska projekcija, celija od 100 km² pripada
+    drzavi u cijoj granici joj je centar, zadrzava se najveca kopnena
+    cjelina (bez ostrva), mali odvojeni komadi drzave prelaze susjedu,
+    gradovi (stvarne koordinate) idu na najblizu celiju svoje drzave,
+    rijeke i jezera iz Natural Earth su rucni dekor, a sume generator.
+    Konfiguracija (bbox, drzave, ISO, boja, budzet, gradovi; opciono
+    type confederation sa memberStates i lokalnim geojson+match) je JSON u
+    backend/scripts/maps/configs. Pocetna godina partije i mape je od 1 do
+    2500 (shared/game/startYear.js); tako radi i Westeros (298).
+
+- id: REQ-SW-596
+  name: Test harness budzeta vojske i UI politike bitke
+  status: In Review
+  refines: REQ-001
+  description: >
+    Automatski testovi koji direktno INSERT-uju vojsku (warBattleTestHarness
+    createArmyWithUnit) odmah upisuju simulation_army_budget_pots i udio 100%,
+    jer nabavka, modernizacija i prodaja drzavi placaju iz budzeta vojske
+    (REQ-SW-383), ne iz golong starting_budget. Frontend moduli
+    battleForceSelectionUi, battleWizardUi, battleMapPlacementUi i
+    battleWizardConflictUi ostaju u repou jer ih UI i backend UI-testovi
+    koriste za izbor snaga i wizard bitke. Pregled bitke u testu ocekuju
+    akciju "Povuci jedinice" (pojacanje ide sa mape), u skladu sa trenutnim
+    BattleOverview UI.
+
+- id: REQ-SW-597
+  name: Modularizacija fajlova preko 200 linija (UN politika, nezavisnost, rute, obrazovanje, bitke, baza)
+  status: In Review
+  refines: REQ-001
+  description: >
+    Fajlovi koji su prelazili 200 linija podijeljeni su u manje module bez
+    promjene javnog API-ja ni ponasanja. foreignUnProposalPolicy ostaje ulaz
+    (pickUnProposal + re-export), a logika je u foreignUnProposalHelpers i
+    foreignUnProposalPlans. independenceService je barrel: declare u
+    independenceDeclareService, odgovori u independenceRespondService, zajednicko
+    u independenceServiceShared. simulationRoutes registruje armiju/oruzje preko
+    simulationArmyRoutes i ratove/UN preko simulationWarUnRoutes. educationMinisterPlanner
+    ostaje planEducationMinister; ciljevi i visak su u educationMinisterGoals i
+    educationMinisterSurplus. createSimulationBattle je u
+    simulationBattleCreateRepository, a simulationBattleRepository i dalje
+    izvozi createSimulationBattle, addBattleReinforcements i
+    applyBattleReinforcements. database.js zadrzava initializeDatabase i
+    re-export run/all/getDatabasePath; konekcija je u databaseConnection, a
+    osnovne CREATE/ALTER u databaseCoreSchema. Test modularityLimits potvrdjuje
+    da navedeni moduli i njihovi dijelovi imaju najvise 200 linija.
+
+- id: REQ-SW-598
+  name: Meni partije po modu igre (pun za GM, suzen za igraca)
+  status: In Review
+  refines: REQ-002
+  description: >
+    Dopuna REQ-SW-572: komandna traka partije bira profil menija po
+    sposobnosti moda navProfile u shared/game/gameModes.js (REQ-SW-570),
+    a ne po imenu moda. GM i GM multiplayer imaju profil "full" (svih 15
+    stavki). Single player i Multiplayer imaju profil "play": grupa
+    "Drzave i ekonomija" se zove "Drzave"; Fabrike i Kompanije ostaju
+    skrivene u traci (direktni link i dalje radi). Gradovi, Univerziteti i
+    Inzenjeri su u play meniju (REQ-SW-632). Suzen meni ima Srediste, Mapu,
+    Hroniku, Statistiku, Moju drzavu, Moje gradove, liste Drzava/Gradova,
+    Univerzitete, Inzenjere, Moje vojske, listu Vojski, Vojni market, Ratove
+    i bitke, Odnose i sporazume i UN (REQ-SW-599, REQ-SW-600, REQ-SW-615,
+    REQ-SW-632); precice 1-9 i M rade isto u oba profila. simulationNavigation
+    izlaze resolveNavProfile(mode) i buildNavGroups(profile),
+    gameShellUi.buildRailGroups(profile), a GameShell prosljedjuje profil iz
+    moda partije u CommandRail (dok se vlasnistvo ucitava, vazi pun meni).
+
+- id: REQ-SW-599
+  name: Linkovi Moja drzava i Moje vojske u play meniju
+  status: In Review
+  refines: REQ-002
+  description: >
+    U profilu menija "play" (Single player i Multiplayer) stavka "Moja
+    drzava" (kljuc my-state) vodi na prvu drzavu koju igrac posjeduje
+    (/simulations/:id/states/:stateId); ako jos nema vlasnistva, pada na
+    listu /states. Stavka "Moje vojske" (kljuc my-armies) vodi na
+    /armies?mine=1. Pored toga play meni zadrzava "Drzave" (/states) i
+    "Vojske" (/armies) da igrac vidi i tudje (REQ-SW-615): tuđa drzava
+    otvara diplomatski pregled, tuđa vojska ostaje samo u listi. GM/GM-MP
+    imaju samo "Drzave" i "Vojske". resolveNavHref i CommandRail koriste
+    ownedStates iz MultiplayerContext.
+
+- id: REQ-SW-600
+  name: Srediste umjesto Stab kao pocetni ekran partije
+  status: In Review
+  refines: REQ-002
+  description: >
+    Pocetni ekran partije (ranije "Stab") zove se "Srediste": neutralan
+    naziv za sredisnji pregled partije koji obuhvata i drzavu i vojsku, ne
+    samo vojni pojam. Naziv je u komandnoj traci, hero eyebrow-u
+    ("Srediste · Potez N"), tekstu ucitavanja, brifingu glavnog menija i
+    dugmadima "Nazad na srediste". Ruta ostaje /simulations/:id.
+
+- id: REQ-SW-601
+  name: Ekran Moja drzava (hub drzave igraca) - zamijenjen sa REQ-SW-613
+  status: In Review
+  refines: REQ-036
+  description: >
+    Zamijenjeno sa REQ-SW-613: poseban hub /simulations/:id/my-state je
+    uklonjen; "Moja drzava" je postojeca stranica igraceve drzave
+    (/states/:stateId) sa trakom igraca. Adresa /my-state samo preusmjerava
+    na prvu igracevu drzavu (ili listu drzava). Zajednicka lista otvorenih
+    stavki i ratova (OpenItemsList) ostaje i koristi se na Sredistu i u
+    traci igraca.
+
+- id: REQ-SW-602
+  name: Srediste fokusirano na drzavu igraca
+  status: In Review
+  refines: REQ-036
+  description: >
+    Dopuna REQ-SW-584: kada je korisnik igrac (mod sa sjedistima i izabrano
+    sjediste), Srediste prvo prikazuje hero sa Ready dugmetom, plocice
+    njegovih drzava i siri panel "Moja drzava" (drzave igraca vode na ekran
+    Moja drzava, REQ-SW-601; zatim otvorene odluke, predlozi, ponude i
+    njegovi aktivni ratovi) uz depese posljednjeg poteza; objasnjenje moda
+    je ispod. Globalne top liste (top 3 po budzetu, teritoriji, snazi i
+    znanju) prikazuju se samo u GM-u. Otvorene stavke i ratovi su zajednicka
+    komponenta OpenItemsList za Srediste i ekran Moja drzava. GM izgled
+    Sredista je nepromijenjen.
+
+- id: REQ-SW-603
+  name: Kompanije samo za pregled u SP/MP
+  status: In Review
+  refines: REQ-002
+  description: >
+    Kada igrac nema canUseGmTools (Single player i Multiplayer), stranica
+    Kompanije je samo pregled: lista firmi (status, novac, kapacitet) i
+    read-only kartica sa sekcijama Pregled i Proizvodi (cijene, zalihe,
+    kapacitet kategorije). Nema GM workspace-a: bez sekcija Agent, Uredi,
+    Proizvodnja, Ugovori, Finansije i Razvoj, bez taba Statistika i bez
+    GM podesavanja trzista. CompaniesView koristi klasu companies-browse
+    umjesto companies-workspace. GM i GM multiplayer zadrzavaju puni alat
+    (sve sekcije, statistika, MarketPolicyEditor). Pravila su u
+    companyAccessUi (resolveCompanySectionKeys); CompaniesView i
+    CompanyDetailView citaju canUseGmTools iz MultiplayerContext.
+
+- id: REQ-SW-604
+  name: Bez AI oznaka u Single player i Multiplayer
+  status: In Review
+  refines: REQ-002
+  description: >
+    U Single player i Multiplayer (bez canUseGmTools) UI ne oznacava drzave
+    bez igraca kao "AI", da svijet izgleda zivo. StateOwnerChip ne prikazuje
+    cip "AI" (cip "Ti" i ime drugog igraca ostaju). buildOwnerLegend i
+    MapLegend ne dodaju stavku "AI drzave" dok showAiStates nije true
+    (MapLegend ga ukljucuje samo uz canUseGmTools). modeGuideUi za SP/MP
+    govori o "ostalim drzavama" bez rijeci AI; gameModeUi summary i players
+    copy za SP/MP takodje bez AI oznake. GM i GM multiplayer zadrzavaju
+    cip "AI" i legendu "AI drzave". Mehanika AI vlada (REQ-SW-574) se ne
+    mijenja.
+
+- id: REQ-SW-605
+  name: Nova igra s izabranom mapom iz kataloga
+  status: In Review
+  refines: REQ-031
+  description: >
+    Na ekranu Mape (katalog) primarni CTA plocice je "Nova igra"
+    (/simulations/new?map=<id>); "Uredi" / "Uredi kao novu" je sekundarno
+    dugme, a Enter na plocici takodje pokrece Novu igru. Wizard nove igre
+    (REQ-SW-579) cita ?map=<id>, unaprijed ucitava sablon i preskace korak
+    izbora mape (naprijed i nazad); traka koraka oznacava Mapu kao zavrsenu
+    i prikazuje ime mape. ?mode= i ?map= mogu zajedno (pocetak na koraku
+    Drzave). resolveMapActions izlaze newGamePath/newGameLabel;
+    resolveWizardStepIndex i resolveInitialWizardStep u newGameWizardUi
+    upravljaju preskokom.
+
+- id: REQ-SW-606
+  name: Scenario mape (pocetne vojske, odnosi i sporazumi)
+  status: In Review
+  refines: REQ-031
+  description: >
+    MapTemplate ima opciono polje scenario sa pocetnim uslovima partije, po
+    imenu drzave (drzave, clanice i sama konfederacija). armies: za svaku
+    navedenu drzavu TACAN spisak vojski { name, budgetSharePercent?,
+    personnel?, unitType? }; prazna lista znaci drzavu bez vojske (npr.
+    republike SFRJ), a drzava koje nema u scenariju dobija podrazumijevanu
+    vojsku "Vojska <ime>" kao do sada (mod sa sjedistima ili Full AI).
+    Opciono personnel (50-1500) uz unitType pravi jedinicu van Rezerve pri
+    startu; bez personnel vojske su prazne. Imena vojski su jedinstvena u
+    scenariju (do 60 znakova, najvise 12 vojski po drzavi), a udjeli
+    budzeta su cijeli brojevi 0-100 sa zbirom do 100% po drzavi (upisuju
+    se u udjele budzeta vojski). relations: [{ a, b, value }] pocetni odnos
+    para -100..100 koji zamjenjuje pocetnih -10 susjeda. treaties:
+    [{ kind, a, b, terms? }] sporazumi aktivni od pocetnog poteza, sa istim
+    pravilima trajanja i smjera prolaza kao diplomatske ponude. Pravilo je
+    zajednicko u shared/game/mapScenario.js (normalizeMapScenario,
+    pruneMapScenario, scenarioDefinesArmies); validateMapTemplate ga
+    provjerava za ugradjene i moje mape, pa los scenario daje 400 pri
+    cuvanju. Kreiranje partije iz mape (scenarioApplyService) pravi vojske
+    scenarija u svakom modu (i za rucnu GM drzavu), AI drzavi iz scenarija
+    bez vojske ne dogeneriše vojsku (bootstrapAiState createArmy: false, ali
+    vlada i mandati se pale), zatim upisuje odnose (posle pocetnih odnosa
+    susjeda) i sporazume. Greska scenarija brise partiju kao i ostale
+    pripreme. Editor mapa prenosi scenario osnovne mape pri cuvanju; stavke
+    za preimenovane ili obrisane drzave otpadaju. Uredjivanje scenarija u
+    editoru je REQ-SW-607; scenariji ugradjenih mapa su REQ-SW-608;
+    pravila konfederacije po republici ce prosiriti scenario.
+    Polja armyNames i startingInfrastructure (jednaka infrastruktura) su
+    dio REQ-SW-608.
+
+- id: REQ-SW-607
+  name: Editor mapa - korak Scenario
+  status: In Review
+  refines: REQ-031
+  description: >
+    Editor mapa (REQ-SW-585) ima korak "Scenario" izmedju Nacionalnosti (REQ-SW-644) i Pregleda.
+    Autor po drzavi, konfederaciji i clanici bira rezim vojski: podrazumijevano
+    (nema unosa u scenario.armies), bez vojske (prazna lista) ili zadate vojske
+    (ime do 60 znakova i opciono udio budzeta 0-100%). Za konfederacije korak
+    prikazuje udio budzeta clanica (contributionPercent iz nacrta drzava).
+    Detaljna KF pravila (UN, limit vojske) nisu dio ovog koraka (zaseban
+    zahtjev). Nacrt scenarija zivi u useMapDraft; preimenovanje drzave/clanice
+    premjesta kljuceve scenarija, a brisanje i syncScenarioToStates uklanjaju
+    nepostojeca imena. Cuvanje salje scenario samo ako nije prazan
+    (isScenarioEmpty). UI: MapEditorScenarioStep, MapEditorScenarioArmyCard,
+    mapScenarioDraftUi.
+
+- id: REQ-SW-608
+  name: Scenariji ugradjenih mapa (prazan start)
+  status: In Review
+  refines: REQ-031
+  description: >
+    Ugradjene mape Balkan 1960, Srednja Evropa, Zapadna Evropa i Skandinavija
+    nose scenario sa istorijski smislenim pocetnim uslovima. Na pocetku partije
+    nijedna drzava (ni clanica konfederacije) nema vojsku: scenario.armies
+    navodi sve drzave sa praznom listom.     Scenario.armyNames zadaje imena koja AI createArmy bira redom (preko
+    loadPlannedArmyNames / resolveNewArmyName) umjesto generickog
+    "Vojska <drzava>"; ne kreira zapise vojski pri startu. Niko nema
+    fabrike ni univerzitete na startu (ne sjemeju se).
+    startingInfrastructure je isti cijeli broj za sve gradove partije
+    (podrazumijevano 50), pa svi imaju jednaku infrastrukturu. Validacija je
+    u shared/game/mapScenario.js (+ mapScenarioNames.js); primjena jednake
+    infrastrukture u scenarioApplyService. Testovi: builtinMapScenarios.test.js
+    i katalog.
+
+- id: REQ-SW-609
+  name: Pregovor o miru sa kontra-ponudama (SP/MP)
+  status: In Review
+  refines: REQ-030
+  description: >
+    U partiji sa sjedistima mir je pregovor: lanac rundi u jednom ratu. Runda
+    nosi uslove mira (isti oblik kao mirovni sporazum: obim, potpisnici, ko
+    izlazi, prekid vatre, teritorijalni princip, zone i odredbe), posiljaoca
+    (igrac ili AI drzava) i ko mora odgovoriti: vlasnici svih potpisnika i
+    drzava koje izlaze iz rata osim posiljaoca (igraci i AI drzave). Na
+    rundu se odgovara sa Prihvati, Odbij ili Kontra-ponuda (nova runda sa
+    izmijenjenim uslovima upucena ostalima); posiljalac moze povuci rundu
+    koja ceka. Najvise 6 rundi: na posljednju se samo prihvata ili odbija.
+    Kada svi prihvate, mir se potpisuje istim putem kao mirovni sporazum
+    (neuspjeh = pregovor "Nije potpisano"); odbijanje zatvara pregovor; rat
+    koji se u medjuvremenu zavrsi cini pregovor zastarjelim (na radnji ili
+    u obracunu poteza). Isti protokol vazi za sve strane: igrac otvara
+    pregovor dugmetom "Ponudi mir" (ruta mirovnog sporazuma u partiji sa
+    sjedistima pravi pregovor umjesto predloga; GM i dalje potpisuje
+    direktno); AI premijer drzavi igraca nudi mir kao pregovor (ne kao
+    odluku u depesama), uz pauzu od 3 poteza po ratu; AI drzava na kraju
+    poteza odgovara na rundu: prihvata po pravilu pristanka na mir
+    (REQ-SW-574), a ako odbija samo zbog tereta (teritorija, novac,
+    razoruzanje) i sama bi prihvatila iste uslove bez njih, salje
+    kontra-ponudu (bez tih odredbi; teritorijalni teret -> prekid vatre od
+    12 mjeseci). AI prema AI i dalje koristi odluku peace_offer. Stranica
+    rata ima tab "Pregovori" (runde kao koraci, uslovi tekuce runde, ko jos
+    odgovara, jedna odluka za igraca), a kontra-ponuda otvara carobnjak
+    mira popunjen uslovima tekuce runde. Srediste broji "Ponude mira za
+    mene". Tabele simulation_peace_negotiations i
+    simulation_peace_negotiation_rounds; pravila u
+    shared/peace/negotiationPolicy.js; API GET/POST
+    /wars/:warId/peace-negotiations[/:id/accept|reject|counter|withdraw].
+
+- id: REQ-SW-610
+  name: Ratni hub (aktivni, mir u toku, istorija; moji ratovi; bitke sa rundom)
+  status: In Review
+  refines: REQ-019
+  description: >
+    Stranica Ratovi i bitke ima tabove Aktivni, Mir u toku (aktivni ratovi
+    sa otvorenim pregovorom o miru, REQ-SW-609) i Istorija (zavrseni
+    ratovi); izabrani tab je u adresi (?tab=active|peace|completed), pa
+    stavka Sredista "Ponude mira za mene" vodi na /wars?tab=peace. U partiji
+    sa sjedistima igrac podrazumijevano vidi "Moji ratovi" (ratovi u kojima
+    ucestvuje neka njegova drzava) uz prekidac "Svi ratovi"; pokazatelji
+    (aktivni ratovi, mir u toku, aktivne bitke, gubici) racunaju se za
+    izabrani skup. GM vidi sve kao do sada. Kartica rata ima oznaku
+    "Pregovor o miru u toku" i "Ceka tvoj odgovor" kada tekuca runda ceka
+    igraca. Lista ratova sa backenda nosi openNegotiationCount,
+    peaceAwaitingPlayerIds i metrics.peaceWars (warHubService). Stranica
+    rata spaja aktivne i zavrsene bitke u jedan tab "Bitke" (aktivne prve, u
+    SP/MP bitke mojih drzava na vrhu i oznaka "Moja bitka"); kartica bitke
+    prikazuje status posljednje runde ("Runda N: napad napreduje / odbrana
+    potiskuje X km2 / front miruje", ili "Prva runda jos nije odigrana"),
+    iz posljednje runde koju detalj rata dodaje svakoj bitki (lastRound).
+    Tabovi rata: Pregled, Bitke, Pregovori (SP/MP), Mirovni sporazumi,
+    Hronologija. Logika prikaza je u frontend/src/utils/warHubUi.js.
+
+- id: REQ-SW-611
+  name: Pravila konfederacije po republici (UN, vojska, limit vojnika)
+  status: In Review
+  refines: REQ-011
+  description: >
+    Premijer konfederacije (igrac koji je vodi, u GM-u GM) za svaku republiku
+    odredjuje: smije li traziti clanstvo u UN, smije li imati sopstvenu
+    vojsku i najvise koliko vojnika (0-100000, prazno = bez ogranicenja).
+    Udio budzeta je postojeci doprinos clanice (REQ-SW-533) u istoj pod-kartici
+    Ekonomije "Doprinosi i pravila" (kartica "Pravila republika", tabela sa
+    stanjem: broj vojnika/vojski i clanstvo u UN). Pravila su kolone
+    un_allowed / army_allowed / army_limit u simulation_confederation_members
+    (army_limit = max vojnika; podrazumijevano sve dozvoljeno, pa stare
+    partije rade kao ranije; jednokratna migracija pretvara stare limte
+    broja vojski 1-12 u vojnike x5000). API GET/PUT
+    /states/:stateId/confederation-rules, a u partiji sa igracima PUT smije
+    samo vlasnik konfederacije. Provjere su na zajednickim mjestima upisa,
+    pa vaze za igraca, GM-a i AI ministre: nova vojska republike
+    (createSimulationArmy) se odbija bez prava na vojsku; regrutacija
+    (recruitStatePersonnel) se odbija ako bi prekoracila limit vojnika;
+    zahtjev za UN (createUnMembershipRequest) bez prava na UN; AI ministar
+    odbrane i ministar spoljnih poslova ne planiraju zabranjenu radnju
+    (razlog u izvjestaju). Kad je armyAllowed=false, AI premijer ne zeli
+    priliv u kasa Vojska (militaryDesire=0) i idle transfer industrije u
+    ratu ne ide Vojsci. Zabrana ne brise postojece vojske ni clanstvo
+    u UN. Scenario mape moze nositi confederationRules { "<clanica>": {
+    unAllowed, armyAllowed, armyLimit } }: kljuc mora biti clanica
+    konfederacije; prazne vojske scenarija ne krse limit vojnika; nova igra
+    upisuje pravila posle vojski scenarija, a editor ih zadrzava i pri
+    preimenovanju clanice. Pravila su u shared/confederation/memberRulesPolicy.js.
+
+- id: REQ-SW-612
+  name: Igram konfederaciju ili jednu republiku
+  status: In Review
+  refines: REQ-011
+  description: >
+    Pri kreiranju partije (SP, MP, GM-MP) igrac bira slot: cijelu konfederaciju
+    (sN) ili jednu clanicu (sNmM) ili obicnu drzavu. Default u SP je konfederacija
+    (prvi slot). Kada vodi KF, player_id ima samo KF, a sve republike su AI
+    (mandati). Kada vodi republiku, player_id ima samo ta clanica; KF i ostale
+    republike su AI. Isti igrac ne smije istovremeno voditi KF i republiku.
+    stateControl salje kljuceve rasporeda; pravilo je u
+    shared/game/confederationPlay.js; dodjela u assignCreationPlayers preko
+    ownershipByKey. U single_player i multiplayer igrac koji vodi KF moze
+    jednom u partiji preuzeti AI republiku (POST /multiplayer/confederation-takeover):
+    player_id prelazi na republiku, KF postaje AI (bootstrap), a
+    confederation_takeover_used na igracu sprecava ponavljanje. UI: wizard
+    prikazuje KF i republike kao odvojene kartice; "Moja drzava" nudi panel
+    preuzimanja dok je dostupno (od REQ-SW-613 u traci igraca na stranici
+    njegove drzave; posle prelaza igrac ide na stranicu republike).
+
+- id: REQ-SW-613
+  name: Moja drzava je postojeca stranica drzave
+  status: In Review
+  refines: REQ-036
+  description: >
+    Stavka menija "Moja drzava" (profil play, REQ-SW-599) i drzave na
+    panelu Sredista vode na stranicu prve igraceve drzave
+    /simulations/:id/states/:stateId (bez vlasnistva na listu drzava), a ne
+    na poseban hub. Na svojoj drzavi u partiji sa sjedistima igrac vidi:
+    zaglavlje "Moja drzava" (umjesto imena partije i rijeci "dosije");
+    prekidac "Moje drzave" kada vodi vise drzava (npr. konfederaciju i
+    republiku); panel "Ceka me" sa otvorenim odlukama, predlozima,
+    ponudama, ponudama mira i ratovima (command-summary, OpenItemsList) i
+    panel jednokratnog preuzimanja AI republike (REQ-SW-612) dok je
+    dostupan. Dugme "Uredi" (GM izmjena imena, boje i clanica) vidi se samo
+    uz GM alate. U GM-u stranica drzave ostaje pun alat. Rijec "dosije"
+    nestaje iz igrackog teksta: "Stranica drzave" na Gradovima i Fabrikama,
+    "Odnosi" na karticama ministarstva spoljnih poslova. Privremeni hub
+    (SimulationMyStatePage, MyStateSections, useMyStateHub, myStateHubUi) je
+    uklonjen; /my-state je preusmjerenje (MyStateRedirect). Logika je u
+    frontend/src/utils/playerStateUi.js, traka u PlayerStateBar.
+
+- id: REQ-SW-614
+  name: AI republika trazi budzet/prava svake 2 godine
+  status: In Review
+  refines: REQ-011
+  description: >
+    AI clanica konfederacije (foreign.confederation) u januaru svake druge
+    godine od startne godine salje premijeru KF pending odluku
+    confederation_rights_demand: nizi ili drugi doprinos (vise budzeta
+    republici) i/ili prava (UN, vojska, uklanjanje limolta vojski) koje sada
+    nema. Igrac-clanica ne salje automatski; dobija confederation_rights_propose
+    (REQ-SW-662). Agresivnost paketa zavisi od odnosa clanice ka KF i koliko
+    prava vec ima. Zahtjev ceka potvrdu ili odbijanje premijera (igrac vidi
+    odluku u depesama; AI KF odgovara preko foreign.consent). Zahtjev koji
+    trazi unAllowed=true AI KF odbija dok odnos nije bar 95. Pri potvrdi
+    premijer moze dati kontra-doprinos. Odbijanje pogorsava odnos
+    (RELATION_DELTAS.rightsDemandRejected). Pravilo:
+    shared/confederation/rightsDemandPolicy.js; izvrsilac u
+    cabinetDecisionExecutors; AI settle u INCOMING_KINDS.
+
+- id: REQ-SW-615
+  name: Tudje drzave za igraca kao diplomatski pregled
+  status: In Review
+  refines: REQ-036
+  description: >
+    U SP/MP (partija sa sjedistima) play meni ima i listu "Drzave" (/states)
+    i "Vojske" (/armies), pored precica Moja drzava / Moje vojske (REQ-SW-599).
+    Klik na tudju drzavu (lista, mapa, Ministarstvo) otvara
+    /simulations/:id/states/:stateId kao diplomatski pregled: ime i boja,
+    reputacija, odnos prema igracevoj drzavi, aktivni sporazumi para, javna
+    snaga (poeni, vojnici, stanovnistvo, budzet, teritorija) i etnicka
+    raspodjela stanovnistva (REQ-SW-647) — bez GM tabova i bez poziva
+    owner-only economy API. Lista vojski bez mine=1 prikazuje i tudje
+    (samo pregled u tabeli; detalj ostaje vlasniku). Svoja drzava otvara
+    punu stranicu "Moja drzava" (REQ-SW-613). U GM-u lista i stranica
+    ostaju admin alat. OwnedEntityRoute ne blokira tudju drzavu; grananje je
+    u SimulationStateEntry -> DiplomaticStateView. UI kit bez panel-grida.
+    Logika: diplomaticStateUi.js, simulationNavigation PLAY_OWNED_SHORTCUTS.
+
+- id: REQ-SW-616
+  name: Mapa za igraca - magla rata i citljiviji izgled
+  status: In Review
+  refines: REQ-040
+  description: >
+    Magla rata: u modovima single_player i multiplayer (sposobnost
+    fogOfWar u shared/game/gameModes.js; GM i GM multiplayer je nemaju)
+    GET /map za igraca iz x-player-id vraca fog.visibleCells i samo ono sto
+    igrac vidi. Vidokrug (koraci heksa po kopnu, shared/map/fogOfWar.js):
+    teritorija koju drze moje drzave +2, moje jedinice +3, moje vazduhoplovne
+    baze +5, zone mojih bitaka +1; konfederacija i njene clanice dijele
+    vidokrug. Tudja jedinica ostaje samo kada joj je celija vidljiva (njena
+    formacija s njom), tudja baza kada je u vidokrugu, tudja bitka kada joj
+    je neka celija vidljiva; bitke mojih drzava uvijek. Granice drzava,
+    zvanicna okupacija i gradovi ostaju poznati; napredak fronta u bitci van
+    vidokruga se ne crta dok bitka traje. Odgovori naredjenja jedinicama i
+    lista/gradnja vazduhoplovnih baza prolaze kroz istu maglu
+    (mapFogActionService), pa igrac ni kroz API ne dobija tudje jedinice.
+    Mapa crta celije pod maglom zatamnjeno sa blagom srafurom i isprekidanom
+    ivicom (mapFogUi.buildFogPath, mapMarkerPainter.paintFog); traka alata
+    pokazuje "Magla rata · vidis N% kopna", legenda objasnjava vidokrug.
+    Za igraca (SP/MP) traka ima i "Moja drzava" (kamera na glavni grad prve
+    moje drzave ili clanice, zum 2x) i legenda stavlja moje drzave na vrh.
+    Citljivost za sve modove: okupirana teritorija ima crvenu isprekidanu
+    ivicu, ikona bitke prsten u bojama napadaca (lijevo) i branioca
+    (desno) sa vecom zonom klika, oblacic bitke navodi ko koga napada,
+    oznake jedinica imaju sjenku. Filter "Samo moje" se ne radi (zamijenjen
+    maglom rata).
+
+- id: REQ-SW-617
+  name: Cekaonica - partija krece kada svi igraci zauzmu sjedista
+  status: In Review
+  refines: REQ-036
+  description: >
+    Partija sa vise od jednog sjedista (multiplayer i gm_multiplayer) nema
+    klasicni host/join: svaki igrac na svom racunaru ucita istu partiju
+    (nova igra ili "Nastavi"), izabere svoje sjediste (REQ-SW-583) i ulazi u
+    cekaonicu. Broj igraca je broj sjedista koji je kreator zadao pri
+    pravljenju partije. GET /multiplayer/lobby (i heartbeat mog sjedista)
+    vraca sjedista sa prisutan/ceka se/ti, presentCount, total i isComplete;
+    isComplete je tacno kada je svako sjediste zauzeto aktivnim klijentom
+    (javio se u posljednjih 30 s) i kada su svi klijenti razliciti. Jedan
+    racunar drzi jedno sjediste: novo zauzimanje oslobadja ostala sjedista
+    istog klijenta. Cekaonica se osvjezava svake 2 s; kada je puna, svi
+    igraci posle kratke pauze (1,5 s) ulaze u simulaciju. Ulazak se pamti
+    dok je stranica otvorena (navigacija unutar partije ne vraca u
+    cekaonicu), a osvjezavanje ili "Nastavi" ponovo prolazi kroz cekaonicu.
+    Single player ulazi odmah. Iz cekaonice igrac moze promijeniti sjediste
+    ili ucitati drugu partiju. Logika: shared/game/lobbyStatus.js,
+    lobbyService.js, MultiplayerLobby.jsx. Spectator i host-GM alati
+    (taskovi 29/30) se ne rade.
+
+- id: REQ-SW-618
+  name: Stara dugmad i panel-grid zamijenjeni UI kitom
+  status: In Review
+  refines: REQ-002
+  description: >
+    Sva interaktivna dugmad u partiji i meniju koriste GameButton
+    (components/ui, klase .ui-button / variant-* / size-small) umjesto starog
+    className="button primary|secondary|ghost|danger". CSS selektori koji su
+    ciljali .button sada ciljaju .ui-button; stari blok stilova .button u
+    forms.css je uklonjen. Neiskorisceni .panel-grid (layout/responsive) je
+    obrisan. Posebne ikone/toggle klase (npr. city-factory-icon-button,
+    gs-dispatch-button, map-lock-button) nisu GameButton jer nisu kit dugmad.
+    Mehanike se ne mijenjaju. Test: uiKitButtons.test.js.
+
+- id: REQ-SW-619
+  name: MP/SP osvjezavanje bez punog reload-a (provjera refetch tokova)
+  status: In Review
+  refines: REQ-036
+  description: >
+    Provjera i ucvrscivanje REQ-SW-577: u frontendu nema punog reload-a
+    stranice (API location.reload/assign/replace, window.location.href,
+    document.location, navigate(0)). Novi potez u SP/MP ide mekim putem:
+    status (poll STATUS_POLL_MS = 4 s ili odmah iz odgovora na /ready) ->
+    turnChanged -> useSeatTurnRefresh (reloadOwnership, fetch simulacije,
+    onAdvanced/contentKey remount, acknowledgeTurn, TURN_ADVANCED_EVENT);
+    pri gresci banner "Novi potez" nudi "Osvezi odmah" (TURN_REFRESH_EVENT).
+    Ruta, sjediste i inbox predloga ostaju; hronika je overlay van remounta.
+    softRefreshUi.js opisuje ugovor; regresija softRefreshUi.test.js.
+    Mehanike se ne mijenjaju.
+
+- id: REQ-SW-620
+  name: Jedan vizuelni jezik (tokeni, tabele, ucitavanje)
+  status: In Review
+  refines: REQ-002
+  description: >
+    US-UX-1: svi ekrani igre dijele isti vizuelni jezik. Stari CSS tokeni
+    (--text-primary/secondary, --bg-primary/secondary/tertiary, --accent,
+    --accent-hover, --danger, --success, --border, --shadow, --font-main)
+    zamijenjeni su odgovarajucim --ui-* tokenima po mapi u
+    Docs/analysis/ui_token_replacement_map.md; aliasi u base.css su
+    uklonjeni. Jedino mjesto sa bojama ostaju ui-tokens.css i
+    ui-theme-pink.css, pa roze tema mijenja i nekadasnje "stare" ekrane.
+    Test stylesConsolidation.test.js zabranjuje stare tokene van fajlova
+    tokena. UI kit dobija LoadingState i ErrorState (isti ritam kao
+    EmptyState); stranice i paneli koriste LoadingState umjesto rasutih
+    "Ucitavanje..." tekstova. Ručne <table> na igrackim ekranima (drzava,
+    vojska, bitke, rat, mir, statistika) prelaze na DataTable; kompanije
+    i nabavka zadrzavaju tabele ali koriste --ui-* tokene. Raspored
+    ekrana se ne mijenja osim boja, tabela i stanja ucitavanja/praznine.
+    Mehanike se ne mijenjaju.
+
+- id: REQ-SW-621
+  name: Moja drzava - okvir ekrana (zaglavlje i navigacija sekcija)
+  status: In Review
+  refines: REQ-003
+  description: >
+    Task 32 (US-UX-2): stranica drzave (/simulations/:id/states/:stateId,
+    igraceva i GM) ima novi okvir. Zaglavlje (StateCommandHeader): traka,
+    amblem i sjaj u boji drzave, ime i oznake (vlasnik, Konfederacija, UN,
+    U egzilu), glavni grad i clanstvo/clanice, prekidac mojih drzava
+    (konfederacija / republika, ranije u PlayerStateBar), "Uredi" samo uz GM
+    alate i cetiri StatTile plocice: Riznica sa razlikom prema proslom
+    potezu (serija /statistics), Poslije obracuna (budzet + stize - placa
+    se; crveno kada je < 0), Teritorija (trend) i Gradovi (okupirani).
+    Linkovi Drzave/Mapa/Statistika su uklonjeni (ima ih meni). Umjesto 11
+    tabova u redu lijeva sticky navigacija (StateSectionRail) u grupama
+    Komanda (Pregled, Ustanak u egzilu), Drzava (Ekonomija, Vlada, Narod =
+    Stanovnistvo + Obrazovanje), Teritorija (Gradovi, Fabrike,
+    Upravljanje samo uz canUseGmTools) i Sila (Ministarstvo odbrane / MO,
+    Odnosi), sa bedzom broja, "!" upozorenja
+    (budzet poslije obracuna u minusu, okupacija, fabrike u padu, odliv
+    mozgova, odluke koje cekaju) i sazetkom novca na dnu koji ostaje vidljiv
+    dok se sekcija skroluje. Tastatura: strelice/Home/End u navigaciji, [ i ]
+    prethodna/sljedeca sekcija, Alt+1..9 direktno (cifre bez Alt ostaju
+    ljusci). ?tab= kljucevi ostaju; stari ?tab=education vodi na Narod.
+    Svaka sekcija ima zajednicki naslov (grupa, ime, opis ili upozorenje).
+    Finansije se ucitavaju jednom na nivou stranice (useStateFinances) i
+    dijele ih zaglavlje, navigacija i Ekonomija; "Ceka me" i preuzimanje
+    republike su na Pregledu. "Uredi drzavu" u Upravljanju samo uz GM alate.
+    Sadrzaj sekcija se ne mijenja (taskovi 33-36). Logika:
+    stateSectionsUi.js, stateCommandHeaderUi.js; stil state-shell.css.
+
+- id: REQ-SW-622
+  name: Moja drzava - Pregled kao komandni pult poteza
+  status: In Review
+  refines: REQ-003
+  description: >
+    Task 33 (US-UX-2): sekcija Pregled "Moje drzave" ima pet cjelina i staje
+    na jedan ekran 1920x1080. (1) "Odluke i upozorenja" - jedna lista umjesto
+    "Ceka me" i "Sta trazi paznju": ponude mira, odluke vlade (otvara
+    depese), predlozi za pristanak (inbox), diplomatske ponude, manjak budzeta
+    sljedeceg obracuna i upozorenja drzave (fabrike u padu, okupacija,
+    nezaposlenost, pad stanovnistva, odliv mozgova, nema univerziteta),
+    sortirano Hitno -> Paznja -> Predlog, svaka sa jednom akcijom (link,
+    sekcija sa pogledom npr. Ekonomija -> Budzeti, depese ili inbox); prazno:
+    "Drzava je stabilna". Preuzimanje republike (REQ-SW-612) je dodatak
+    liste. (2) "Novac ovog obracuna": jednacina budzet + stize - placa se =
+    poslije, trake po kategoriji srazmerne vecem toku i precice na raspodjelu
+    budzeta i ekonomiju. (3) Pet pokazatelja sa trendom (stanovnici,
+    zaposlenost, indeks znanja sa rangom, vojna moc, BDP po stanovniku):
+    vrijednost iz zapisa drzave, razlika prema proslom potezu i linija
+    posljednjih 12 poteza iz /statistics; konfederacija sabira clanice
+    (zbir ili prosjek ponderisan stanovnistvom); klik otvara sekciju.
+    (4) "Moja teritorija": SVG mini mapa isjecena oko celija mojih drzava,
+    tudje drzave prigusene, okupirano isprekidano crveno, gradovi i glavni
+    grad, "Glavna mapa". (5) "Ratovi i odnosi": aktivni ratovi mojih drzava
+    (protivnik, Vodis/Gubis/Izjednaceno, pomak fronta, bitke, pregovor),
+    najbolji i najgori odnos na traci -100..100, broj saveza i sporazuma.
+    Uklonjeni su Brze akcije, stare kartice Pregleda (vitali, ekonomija,
+    gradovi, obrazovanje) i traka PlayerStateBar. Mapa, ratovi i odnosi se
+    ucitavaju nezavisno; greska jednog dijela ne rusi Pregled. Logika:
+    stateCommandUi, stateTrendsUi, stateSettlementUi, stateMiniMapUi,
+    stateStandingUi; stil state-overview.css.
+
+- id: REQ-SW-623
+  name: Moja drzava - Ekonomija (tok novca, budzeti, dugovi, obaveze)
+  status: In Review
+  refines: REQ-003
+  description: >
+    Task 34 (US-UX-2): sekcija Ekonomija ima red od cetiri pokazatelja
+    (Stize pri obracunu, Placa se pri obracunu, Saldo obracuna, Nas dug sa
+    ratom po potezu), crveni banner kada budzet ne pokriva sljedeci obracun
+    (iznos manjka i akcije "Raspodjela budzeta" i "Dugovi i krediti") i
+    cetiri teme umjesto osam pod-pogleda: (1) Tok novca - paneli "Stize" i
+    "Placa se" sa trakom po kategoriji (sirina prema vecem toku) i
+    spiskom stavki, prihodi i rashodi po godinama kao parovi traka sa
+    bilansom i legendom (godina u toku prugasto kao procjena; klik bira
+    godinu) i knjiga prihoda/rashoda izabrane godine (DataTable) sa
+    prekidacima vrste i godine; (2) Budzeti - pokazatelji, raspodjela
+    priliva sa pregledom "Sta se mijenja pri cuvanju" (procenat i priliv
+    po potezu za svaki promijenjen budzet), kartice budzeta sa klizacem i
+    pokrivenoscu obaveza, prenos izmedju budzeta u GameModal-u;
+    (3) Dugovi i krediti - pokazatelji duga i potrazivanja i dvije tabele
+    sa prijevremenom otplatom; (4) Obaveze - odrzavanje vojske i placanja
+    UN. Konfederacija ima i temu Konfederacija (doprinosi i pravila
+    republika). Stari ?view= kljucevi se preusmjeravaju (overview, income,
+    expense -> flow uz knjigu te vrste; loans -> debts; upkeep, un ->
+    obligations; contributions -> confederation). Kartice DashCard dobijaju
+    izgled panela igre. Podaci i API /finances se ne mijenjaju. Logika:
+    stateEconomyViewUi (teme), stateMoneyFlowUi; stil state-economy.css.
+- id: REQ-SW-624
+  name: Moja drzava - Vlada (odluke premijera, kabinet, resor)
+  status: In Review
+  refines: REQ-003
+  description: >
+    Task 35 (US-UX-2): sekcija Vlada ima red od cetiri pokazatelja
+    (Popunjena mjesta, Koordinacija premijera, Odluke na cekanju, Resori
+    pod mandatom). Odluke koje cekaju premijera su na vrhu kao kartice:
+    ko predlaze (funkcija i ime nosioca ili v.d.), sta, opcija mandata,
+    posljedica po vrsti odluke i rok (crveno kada istice ovaj potez);
+    Prihvati / Odbij su na kartici, zahtjev republike ima i Kontra (drugi
+    doprinos), nezavisnost Mirno rjesenje (prolaz i raspad) ili Objavi
+    rat - odluka se rjesava bez odlaska na drugi ekran; bez odluka stoji
+    mirna poruka. Kabinet zadrzava izgled seme vlade (REQ-SW-311) u stilu
+    kita: premijer na vrhu, linija grananja i ministri u jednom redu kao
+    okrugli portreti (inicijali u boji resora sa ikonom, funkcija, ime,
+    tanka traka kompetencije = nivo perka; stil i doprinos u opisu na
+    prelaz misem); oznaka "AI vodi" / "Igrac" samo u GM partiji
+    (canUseGmTools); prazno mjesto je isprekidan krug sa "Imenuj" i odmah
+    otvara izbor kandidata; ispod "Vlada daje drzavi".
+    Resor se otvara kao bocni panel kita (GameModal size="side"):
+    nosilac sa kompetencijom, smjernice kao lista "smjernica -> stanje ->
+    izmijeni" (uredjivac ulaganja i parametri u redu), vremenska linija
+    resora (izmjene smjernica i rijesene odluke te funkcije, najnovije
+    prvo) i izbor kandidata kao lista sa poredjenjem (snaga na funkciji
+    u %, traka prema najboljem, razlika prema sadasnjem nosiocu,
+    posljedica imenovanja). Zapis vlade (GET /government) dobija
+    recentDecisions (do 30 rijesenih odluka drzave). government.css i
+    government-directive.css koriste samo --ui-* tokene i boju resora iz
+    podataka (--gov-color). Logika: governmentCabinetUi.
+
+- id: REQ-SW-625
+  name: Moja drzava - Narod, Gradovi, Fabrike, Vojska i Odnosi
+  status: In Review
+  refines: REQ-003
+  description: >
+    Task 36: preostale sekcije drzave koriste raspored pokazatelji,
+    Odluke, Izvjestaj i UI kit. Narod spaja stanovnistvo i obrazovanje:
+    stanovnici, zaposlenost, BDP po stanovniku, indeks znanja, nacionalnosti
+    kao prsten sa legendom, univerziteti i rizik odliva mozgova sa izborom
+    dostupnog neokupiranog grada i akcijom Otvori univerzitet.
+    Gradovi podrazumijevano prikazuju plocice sa stanovnicima,
+    infrastrukturom, fabrikama i okupacijom; filteri, sortiranje, tabela
+    i povratna adresa ostaju. Promjena glavnog grada je akcija na plocici,
+    dostupna vlasniku drzave/konfederacije ili GM, samo za neokupiran grad.
+    Fabrike imaju pokazatelje i panel grupnog ulaganja sa cijenom unaprijed,
+    popustima inzenjera i vlade, provjerom industrijske kase i postojecih
+    limita; ispod je DataTable sa nivoom, XP trakom i upozorenjem pada.
+    Vojska ima kartice (BP, aktivni i rezervni vojnici, popuna puskom,
+    broj aktivnih bitaka, link armije) i traku raspodjele priliva budzeta.
+    Popuna je udio naoruzanih vojnika u ljudstvu jedinica; bez ljudstva
+    nema procenta. useStateArmyDetails ucitava postojece detalje svojih
+    vojski (personnel, soldiers, groups.engagedBattleId), do cetiri zahtjeva
+    paralelno; greska jedne kartice ne skriva ostale, nepoznato stanje nije
+    prikazano kao nula ili Van bitke. API i mehanike ostaju nepromijenjeni. Odnosi prikazuju sve drzave sa trakom
+    -100 do 100, oznakama sporazuma i ponudom/ultimatumom uz drzavu;
+    forma unaprijed bira tu drzavu. Ponude, sporazumi i istorija ostaju.
+    Upravljanje se prikazuje samo uz canUseGmTools; igracke teritorijalne
+    akcije ostaju u Gradovima, a mirovni kontingenti u Vojsci.
+    components/state i components/diplomacy nemaju stare panel-card,
+    panel-grid, muted-text ni button klase; stilovi koriste --ui-* tokene.
+
+- id: REQ-SW-626
+  name: Stranica armije - vojni pregled, sema i naoruzanje
+  status: In Review
+  refines: REQ-013
+  description: >
+    Task 37: ArmyBanner u boji drzave prikazuje BP, vojnike, novac vojske,
+    formacijsku popunu kao traku i aktivne bitke. Pregled koristi UI kit,
+    pokazatelje i listu Sta fali: jedinice sa popunom ispod 70%, oprema sa
+    stanjem ispod 70% ili nemodernizovana oprema kupljena prije najmanje
+    20 godina. Svaka stavka otvara odgovarajucu jedinicu/kategoriju ili
+    postojecu akciju. Municija nije modelirana i ne prikazuje se izmisljen
+    manjak. Modernost je prikazana postojecim nivoom modernizacije MOD 0-3;
+    starost i stanje ostaju odvojeni podaci.
+    Sema cuva NATO oznake, drag-and-drop, pretragu i sazimanje, a cvor
+    dodaje traku formacijske popune, oznake U bitci i Na mapi, te dugme
+    Detalji dostupno tastaturom. Detalji cvora i oruzja koriste GameModal
+    size=side. Akcija zatvara bocni panel prije otvaranja modala akcije.
+    Tabela oruzja po kategoriji ima jedan meni Akcije po redu: transfer
+    unutar/izmedju vojski, Rezerva, modernizacija i povlacenje/prodaja;
+    zabrane i objedinjeni redovi zadrzavaju postojeca pravila.
+    Modali transfera, modernizacije, povlacenja/prodaje i konverzije imaju
+    pregled posljedice i zajednicko podnozje sa potvrdom i odustajanjem;
+    dok se cuva dugmad potvrde su disabled, a Esc / zatvaranje ostaju dostupni
+    da backdrop ne blokira pod-kartice i ostatak UI.
+    Obuhvaceni Army* i army/ koriste UI kit bez starih klasa; dinamicke
+    trake koriste SVG/progress a dubina stabla CSS, bez inline stilova
+    osim boje drzave. Kupovina, tenderi i nabavke nisu obuhvaceni.
+    API, troskovi i mehanike se ne mijenjaju.
+- id: REQ-SW-627
+  name: Detalj bitke kao ratna soba
+  status: In Review
+  refines: REQ-030
+  description: >
+    Task 38 (US-UX-4): ekran bitke ima dva prikaza (Ratna soba i
+    Jedinice). Zaglavlje (DossierHeader) postavlja napadaca i branioca u
+    bojama drzava jedan naspram drugog (boja drzave koja se bori, inace
+    boja strane rata), sa plocicama Status, Runde (opis posljednje runde
+    isti kao describeLastRound u ratnom hubu), Teritorija u igri (ciljana
+    teritorija i zaledje; bitka susreta "Nema") i Pocetak. Front i odnos
+    snaga su jedna traka: polozaj fronta (km2) na SVG skali od zaledja do
+    ciljane teritorije sa oznakama i opisom, ili u bitki susreta snaga
+    strana prema pragu poraza; ispod odnos snaga po domenu (kopno, vazduh,
+    prodor) kao suprotstavljeni stubici u bojama strana sa presudom i
+    procjenom sljedeceg kruga. Panel Odluke za uloge kojima igrac smije da
+    djeluje: Pojacaj (mapa), Povuci se (BattleWithdrawalModal), Zavrsi
+    bitku (potvrda kita; nema je u bitki susreta) i Ponudi mir (stranica
+    rata sa ?peace=1 odmah otvara mirovni sporazum aktivnog rata), svaka
+    sa posljedicom ispod dugmeta; posmatrac vidi napomenu, zavrsena bitka
+    ishod. Runde su vremenska linija (runda -> pomak fronta -> gubici
+    strana iz te runde po casualties.roundId), gubici su jedna DataTable
+    po kategoriji, mala mapa okoline bitke susreta je panel kita sa
+    scenom glavne mape. Jedinice: po strani fondovi, naoruzanje po
+    kategoriji (DataTable) i angazovane/oslobodjene jedinice. Battle*
+    komponente detalja nemaju starih klasa ni inline stilova (dinamicke
+    trake su SVG; i pregled fronta na kartici bitke i traka udjela u
+    odobravanju kruga). API i mehanike se ne mijenjaju. Logika:
+    battleRoomUi; stil battle-room.css.
+- id: REQ-SW-628
+  name: Izmisljeni rucno nacrtani kontinent oko Srebrnog mora
+  status: In Review
+  refines: REQ-031
+  description: >
+    Task 27: nova ugradjena mapa "Srebrno more: Carstvo i kraljevine" (id srebrno-more),
+    originalan izmisljeni kontinent umjesto rekreacije tudjeg djela.
+    Geografija je rucno nacrtana u normalizovanim koordinatama
+    (scripts/maps/fantasy/srebrnoMoreGeography.js): obala sa fjordovima na
+    sjeveru, poluostrvom na zapadu, pustinjom na jugu, stepom na istoku i
+    zalivom na jugoistoku, unutrasnje Srebrno more u srcu kontinenta,
+    devet imenovanih rijeka i cetiri jezera. Granice drzava nastaju od
+    rucno postavljenih jezgara (tacka i tezina) uz deterministicko
+    talasanje obale i granica; svaka teritorija je jedan komad. Skripta
+    scripts/maps/buildFantasyMapPreset.js prevodi crtez u heksagone
+    (mreza 120x96, ~565.000 km2) i upisuje presets/maps/srebrno-more.json; igra
+    je ne pokrece. Drzave (fantasy/srebrnoMoreRealms.js): Zlatno Carstvo je
+    konfederacija (carstvo) cije su clanice kraljevine Zlatograd, Primorje,
+    Podgorje i Dubrava; nezavisne su Snježna Krajina, Teokratija
+    Elarion, Kneževina Gvozdena Gora, Kaganat Širokopolje, Republika Zlatni Zaliv i
+    Sultanat Pješčara - 10 teritorija od ~39.000 do ~82.000 km2, svaka sa 4-5
+    gradova. Scenario: pocetne vojske sa imenima i udjelima budzeta
+    (Carstvo dvije legije, kraljevine po jednu gardu), planirana imena
+    vojski, pocetni odnosi (bliske kraljevine, stara neprijateljstva
+    Carstva sa Pješčarom i Snježnom Krajinom), savez Snježna Krajina-Gvozdena Gora, trgovinski
+    sporazum Carstvo-Zlatni Zaliv, pakt o nenapadanju Širokopolje-Pješčara,
+    pravila kraljevina (najvise jedna vojska, bez sopstvenog clanstva u
+    UN) i jednaka infrastruktura 45. Westeros ostaje u katalogu.
+
+- id: REQ-SW-629
+  name: Mir, pregovori i ratni modali u UI kitu
+  status: In Review
+  refines: REQ-030
+  description: >
+    Task 42 (UX-5): carobnjak mira (PeaceAgreementModal preko WarModalShell /
+    GameModal), koraci PeaceStepNav, odredbe i posljedice, te ratni modali
+    (uredi rat, ucesnici, preimenuj, odobravanje kruga bitke, povlacenje) koriste
+    UI kit bez starih klasa (panel-card, muted-text, form-message, form-actions,
+    simulation-form, war-modal-note). Napomene su so-note; akcije ui-modal-actions;
+    forme war-kit-form. Pregovori (PeaceNegotiationPanel) su kartice GamePanel sa
+    Prihvati / Odbij / Kontra kao odluke Vlade, EmptyState / ErrorState za prazno
+    i gresku. Pravila bitaka (BattleRulesPanel) su GamePanel. Prazne liste bitaka,
+    hronologije i sporazuma koriste EmptyState. Mrtva pravila starog carobnjaka
+    bitke uklonjena iz simulation-battle-wizard.css i simulation-battle-review.css;
+    CSS mira/rata ima ravne ivice. API i mehanike se ne mijenjaju.
+
+- id: REQ-SW-630
+  name: Obrazovanje, inzenjeri i nacionalnosti u UI kitu
+  status: In Review
+  refines: REQ-002
+  description: >
+    Task 43 (UX-5): univerziteti (svjetska lista/kartice, detalj grada, usmerenje,
+    gradnja) i inzenjeri (tabela/kartice, bocni dosije) koriste UI kit (GamePanel,
+    DataTable, EmptyState, ErrorState, StatTile, FillBar, SegmentFillBar) bez
+    starih klasa (panel-card, muted-text, form-message, dash-subhead). Indeks
+    znanja je StatTile plus SVG skala i SegmentFillBar izvora; trake napretka
+    (XP, karijera, nivo univerziteta, efekti fabrike, usmerenje, istorija) su SVG
+    bez inline width/height/left. NationalityCard je GamePanel sa EmptyState;
+    boje drzava/nacionalnosti ostaju jedini dozvoljeni inline stil. Inzenjer
+    dosije koristi DossierHeader (nivo, posao, perk) i perk sa nivoom. CSS
+    obrazovanja/inzenjera/nacionalnosti ima ravne ivice. API i mehanike
+    (REQ-SW-244..261, REQ-SW-211) se ne mijenjaju.
+
+- id: REQ-SW-631
+  name: Statistika i hronika u UI kitu
+  status: In Review
+  refines: REQ-002
+  description: >
+    Task 45 (UX-5): paneli Statistike (Pregled, Drzave, Vojske, nacionalnosti,
+    MetricsPanel) koriste GamePanel + DataTable; "Ko vodi" je StatTile; prazna
+    stanja EmptyState, greske ErrorState. Linijski grafik i StatisticsSeriesPicker
+    po pravilima grafika (jedna osa, legenda, boje entiteta); bez starih klasa
+    (panel-card, muted-text, form-message) i bez inline stilova osim boja
+    entiteta. Hronika: arhiva na zajednickoj vremenskoj liniji (chronicle-timeline,
+    kao BattleRoundTimeline); izdanje zadrzava novinski izgled. CSS statistike
+    i arhive ima ravne ivice. API i mehanike (REQ-SW-121, REQ-SW-500, REQ-SW-213,
+    REQ-SW-591) se ne mijenjaju.
+
+- id: REQ-SW-632
+  name: Play meni - Gradovi, Univerziteti i Inzenjeri
+  status: In Review
+  refines: REQ-002
+  description: >
+    Dopuna REQ-SW-598/599: u profilu "play" (SP/MP) komandna traka ponovo
+    prikazuje Gradove, Univerzitete i Inzenjere. Uz listu "Gradovi" (/cities)
+    stoji precica "Moji gradovi" (/cities?mine=1) koja filtrira gradove
+    igracevih drzava (isti obrazac kao Moje vojske); na stranici Gradovi
+    postoji prekidac Svi/Moji. Fabrike i Kompanije ostaju skrivene u play
+    meniju. resolveActiveNavKey prepoznaje cities?mine=1 kao my-cities.
+    API i mehanike se ne mijenjaju.
+
+- id: REQ-SW-633
+  name: Kompanije u novom izgledu (UI kit)
+  status: In Review
+  refines: REQ-002
+  description: >
+    Task 39 (UX-5): sav UI kompanija (components/companies, SimulationCompaniesPage)
+    koristi UI kit. CompaniesView ima GameTabs traku (Sve kompanije, Statistika,
+    po jedna za firmu) i ErrorState; CompanyDetailView je DossierHeader
+    (inicijali, status Chip, StatTile pokazatelji) + GameTabs sekcije. Pregled
+    industrije ima kartice firmi (GamePanel as=article: inicijali, specijalnost,
+    kapacitet, pokazatelji, FillBar ciljeva) i rang listu kao DataTable;
+    ranije rucne tabele (poslovanje, pregled, proizvodnja, razvoj, finansije,
+    dnevnik odluka, ucenje, parametri agenta, tezine ciljeva) su DataTable, a
+    trake su FillBar (SVG). GM forme (CompanyGmForms, MarketPolicyEditor,
+    CompanyGoalsEditor) su GamePanel forme (so-note, co-actions); prazna stanja
+    EmptyState, greske ErrorState ili so-note is-error. Bez klasa panel-card,
+    muted-text, form-message, simulation-form, form-actions, form-grid,
+    empty-state, dash-subhead. CSS kompanija ima ravne ivice i podijeljen je
+    u dva fajla do 200 linija. API i mehanike (REQ-SW-172, REQ-SW-173,
+    REQ-SW-603, REQ-SW-182, REQ-SW-184) se ne mijenjaju.
+
+- id: REQ-SW-634
+  name: Trziste oruzja, tenderi i ugovori u novom izgledu (UI kit)
+  status: In Review
+  refines: REQ-002
+  description: >
+    Task 40 (UX-5): UI trzista, tendera i ugovora (SimulationMarketView, procurement/*,
+    MarketWeapon*, ArmyProcurement*, ArmyPendingTenders, ArmyContractAllocation,
+    ArmyTenderPanel) koristi UI kit. Trziste ima GameTabs (Ponude, Pregovori,
+    Tenderi, Pregled, Statistika, Arhiva); kartice ponude, tendera i ugovora su
+    GamePanel; ugovori vojske su DataTable (ArmyProcurementColumns) sa detaljem
+    izabranog ugovora u GamePanel (ArmyProcurementDetail); prazna stanja su
+    EmptyState, greske ErrorState ili so-note is-error. Kalendar obaveza
+    (ObligationsCalendar) je GamePanel sa vremenskom linijom. Forme koriste
+    co-fields / co-actions. Modal zahteva za ponudu (ContractRequestModal) ima
+    sirinu do 720px (pregovor do 920px); procurement-terms-grid je do 3 stupca
+    sa minmax(0,1fr) i full-width input/select (bez auto-fit preklapanja);
+    Vojska kupca (procurement-army-target) staplja select i napomenu vertikalno.
+    Bez klasa panel-card, muted-text, form-message, simulation-form,
+    form-actions, form-grid, empty-state, dash-subhead i bez rucnih tabela.
+    CSS trzista, tendera, nabavke i raspodjele ugovora ima ravne ivice (bez
+    pilula) i --ui-line umjesto --ui-forest/--ui-moss. API i mehanike
+    (REQ-SW-160..162, REQ-SW-171, REQ-SW-180, REQ-SW-205) se ne mijenjaju.
+
+- id: REQ-SW-635
+  name: Stranica grada u novom izgledu (UI kit)
+  status: In Review
+  refines: REQ-002
+  description: >
+    Task 44 (UX-5): stranica grada (SimulationCityPage, components/city, CityHeader,
+    CityPopulationCard, CityInfrastructurePanel, CityFactoryBuildRow, FactoryXpMeter)
+    koristi UI kit. Zaglavlje je DossierHeader (StatTile pokazatelji, Chip oznake
+    glavnog grada i okupacije). GameTabs ima cetiri kartice: Pregled, Fabrike,
+    Univerziteti i Infrastruktura (?tab=infrastructure); Pregled ima sazetke
+    infrastrukture, fabrika i univerziteta kao GamePanel kartice sa dugmetom ka
+    kartici, a ulaganje u infrastrukturu je na kartici Infrastruktura. Liste
+    fabrika i univerziteta su DataTable sa selectedKey/onSelect i EmptyState
+    (SelectableTable i simulation-selectable-table.css su obrisani). Stanovnistvo
+    je GamePanel sa SegmentFillBar trakom zaposlenosti, XP trake su FillBar (SVG,
+    bez inline width). Gradnja fabrike/univerziteta, podizanje nivoa i ulaganje
+    nalaze se u GamePanel panelu "Odluke" sa cijenom prikazanom uz akciju. Bez
+    klasa panel-card, muted-text, form-message, simulation-form, form-actions,
+    form-grid, empty-state, dash-subhead i bez rucnih tabela. CSS simulation-city*
+    ima ravne ivice (bez pilula) i --ui-line umjesto --ui-forest, fajlovi do 200
+    linija. API i mehanike (REQ-SW-214, REQ-SW-587) se ne mijenjaju.
+
+- id: REQ-SW-636
+  name: Korisnicka podrska iz menija pauze (prijava bugova)
+  status: In Review
+  refines: REQ-002
+  description: >
+    Esc i dalje otvara meni pauze (REQ-SW-572). U meniju pauze postoji stavka
+    "Podrska" koja otvara formu korisnicke podrske: tip (bug, unapredjenje,
+    predlog), naslov, opis problema i predlog resenja. Pri otvaranju pauze
+    ljuska pamti stranicu (pathname + search, opcioni simulationId) sa koje je
+    korisnik digao prijavu; ta putanja se prikazuje u formi i salje uz prijavu.
+    POST /api/feedback upisuje jedan Markdown fajl u Docs/feedback/open/
+    (datum, tip, stranica, naslov, problem, predlog). Za tip bug forma salje i
+    isjecak konzole pregledaca (prstenasti bafer log/warn/error) u odeljak
+    "Konzola pregledaca". Folderi: open (nove), in-progress (nejasni bugovi
+    uz "Potrebna razjasnjenja"; svi predlozi i nesigurni improvements uz
+    "Analiza" cekaju odobrenje coveka — ne rade se instant), closed (reseno
+    + "Sta je uradjeno"). Docs/feedback/README.md drzi centralnu status
+    tablu (open / in-progress / closed) koja se osvjezava pri upisu i
+    premjestanju. Novi bug na vec zatvorenu temu nosi "Povezani tiket" i
+    "Zasto prvi fix nije drzao". Esc u formi vraca na meni pauze; Esc na
+    glavnom meniju pauze zatvara pauzu. Bez autentifikacije; namijenjeno
+    lokalnom razvoju i prikupljanju prijava u repo folderu. HTML tabla
+    pracenja: REQ-SW-639.
+
+- id: REQ-SW-639
+  name: HTML tabla pracenja korisnickih prijava
+  status: In Review
+  refines: REQ-002
+  description: >
+    Zaseban lokalni HTML board (nije dio igre) na GET /feedback-board/ koji
+    cita stanje iz Docs/feedback/{open,in-progress,closed}/*.md. start.sh
+    ispisuje link http://localhost:3001/feedback-board/. Board prikazuje
+    tabele po statusu i otvara detalj tiketa (problem, predlog, analize,
+    konzola). Za open: premjestanje u in-progress uz opcioni opis. Za
+    in-progress: unos opisa (odobrenje / napomena) i potvrda resenja
+    (obavezno polje "Sta je uradjeno") koja premjesta tiket u closed/ i
+    osvjezava README tablu. API: GET /api/feedback (lista), GET
+    /api/feedback/:status/:file (detalj), POST .../move, POST .../note,
+    POST .../resolve. Bez autentifikacije; samo lokalni razvoj.
+
+- id: REQ-SW-637
+  name: Ministar odbrane pali generala na novoj i postojecoj vojsci
+  status: In Review
+  refines: REQ-047
+  description: >
+    Kada je defense.generals ukljucen, parametar enableGenerals je
+    podrazumijevano true. (1) defense.createArmy nakon pravljenja vojske odmah
+    ukljucuje svih osam opcija generala te vojske (jer plan defense.generals u
+    istom potezu jos ne vidi novu vojsku). (2) defense.generals i dalje ukljucuje
+    generale na postojecim vojskama bez GM diranja (generalTouched=false).
+    Scenario mape smije ostaviti prazan spisak vojski na startu; kad AI kasnije
+    napravi vojsku, general se pali regularno. Dopuna REQ-SW-406/407/566.
+
+- id: REQ-SW-640
+  name: Scenarij Balkan 1997 (bez Jugoslavije, BiH konfederacija, Madjarska)
+  status: In Review
+  refines: REQ-031
+  description: >
+    Ugradjena mapa "balkan-1997" (suggestedStartYear 1997) sa stvarnom
+    geografijom: nezavisne drzave bivse Jugoslavije (Slovenija, Hrvatska,
+    Srbija ukljucujuci Kosovo, Crna Gora, Makedonija), BiH kao konfederacija
+    clanica Republika Srpska i Federacija BiH (Dayton / geoBoundaries ADM1
+    poligoni, Brcko i Posavski koridor 1997 pod RS), plus Madjarska, Bugarska, Grcka,
+    Albanija i Rumunija. Nema FNR/SFR Jugoslavije. Alat
+    buildRealMapPreset.js podrzava type confederation i clanice sa lokalnim
+    geojson+match pored Natural Earth iso[]. Konfiguracija:
+    backend/scripts/maps/configs/balkan-1997.json; entiteti BiH u
+    backend/scripts/maps/data/bih-entities-1997.geojson. Scenario: prazne
+    vojske, planirana imena, infrastruktura 50. Seed
+    backend/scripts/seedBalkan1997.js pravi partiju sa BiH kao igracem
+    (ostale Full AI). Dopuna REQ-SW-578/594/595.
+    Granice: drzave su iz Natural Earth 1:10m (countriesResolution), BiH se
+    crta po drzavnoj granici pa dijeli na entitete (bez rupa i preklapanja),
+    a mjesta uza od celije su imenovane borderFixes u konfiguraciji. Svaka
+    teritorija je tacno jedan povezan komad, bez eksklava (zahtjev korisnika):
+    RS je povezana preko Brckog, Orasje i Odzak su pripojeni RS, Gorazde je
+    spojeno sa Sarajevom, Dubrovnik sa Hrvatskom preko Peljesca, Krf je
+    spojen sa Grckom. RS je vidljivo spojena: nema suzenja od jedne celije
+    izmedju svojih djelova (pomak je po jedna celija). Mapa nema zatvorenih
+    celija mora, jer se crtaju kao krugovi u kopnu: zalivi i moreuzi imaju
+    prolaz na otvoreno more, a Neumski zaliv je kopno (uz spojen Dubrovnik
+    ne moze imati prolaz). Katalog (REQ-SW-578) ucitava izmijenjen preset
+    bez restarta backenda. Broj navedenih gradova jednak je broju
+    koji partija pravi po povrsini (resolveCityCount). Susjedne teritorije
+    imaju razlicite boje. Dekor: granicne rijeke, domaca imena rijeka,
+    Balaton kao izduzeno jezero. Scenario: pocetni odnosi 1997 (procjena za
+    igru); entiteti RS/FBiH smiju samo specijalne jedinice policije do 500
+    vojnika (armyAllowed true, armyLimit 500, scenario.armies sa personnel
+    500 / unitType special) i bez prava na UN; BiH (konfederacija) je
+    pocetna UN clanica (scenario.unMembers; Srbija i Crna Gora nisu).
+    Planirana imena vojski: OS BiH, Policija Republike Srpske, Policija
+    Federacije BiH, Vojska Srbije, Vojska Crne Gore, Slovenska/Hrvatska
+    vojska, Armija Republike Makedonije, Bugarska/Rumunska armija, Grcka
+    vojska, Oruzane snage Albanije, Madjarska vojska. AI KF maksimalno
+    opire UN za republike (REQ-SW-614).
+
+- id: REQ-SW-641
+  name: Nacionalnost kao zaseban entitet i titularna nacionalnost drzave
+  status: In Review
+  refines: REQ-033
+  description: >
+    Nacionalnost ima samo naziv i opcionu boju (uz tehnicki kljuc). Katalog zivi
+    u scenariju mape (scenario.nationalities [{ id, name, color? }]) i pri
+    kreiranju partije se slika u simulation_nationalities; tokom igre se ne
+    siri i nema API za dodavanje. Svaka drzava, i konfederacija, ima tacno
+    jednu titularnu (scenario.stateNationalities po imenu drzave ->
+    simulation_states.nationality_id); UN je nema. "Svoja" nacija drzave je
+    svuda titularna: kazna okupacije, egzil, ustanak, povod za rat, udio za
+    ministre, asimilacija Integratora, regrutacija, inzenjeri, statistika i
+    hronika. Nema zamjene sa ID-jem drzave. Validacija (shared/game
+    scenarioNationalities): kljucevi iz kataloga, jedinstveni nazivi, poznate
+    drzave i gradovi, procenti sa zbirom 100. Sablon bez kataloga ili bez
+    titularne neke drzave moze da se otvori i sacuva, ali partija ne pocinje:
+    katalog mapa vraca startProblem, a POST /api/simulations 400. Svako
+    kreiranje (i seed skripte) nosi nationalitySetup.
+    Nove drzave: igrac uvijek bira postojecu (POST /states nationalityId,
+    conversionMembers[].nationalityId, form-republic nationalityId);
+    konfederacija nastala pretvaranjem zadrzava svoju. Automatsko stvaranje
+    drzave danas ne postoji; pravilo za buduci automatski put je titularna
+    konfederacije osnivaca, a za drzavu van konfederacije najbrojnija
+    nacionalnost njene teritorije, uvijek iz kataloga.
+    Stare partije: jednokratna migracija nationality-entity-v1 pravi kopiju
+    baze (VACUUM INTO u data/backups), zatim samo dodaje - svaka drzava dobija
+    nacionalnost svog imena i boje, sastav i statistika se prepisuju u nove
+    tabele, inzenjeri i ustanci dobijaju nationality_id, a shema rodjenih je
+    100% titularna zvanicnog vlasnika. Stare tabele i kolone se ne mijenjaju.
+    Zato stara partija ne dobija realne nacije mape niti parove za
+    ujedinjenje; za to je potrebna nova partija.
+
+- id: REQ-SW-642
+  name: Shema rodjenih grada i ulaganje u udio nacionalnosti
+  status: In Review
+  refines: REQ-033
+  description: >
+    Grad ima dva odvojena pojma: sastav zivih (REQ-SW-209) i shemu rodjenih
+    (simulation_city_birth_shares: nationality_id, percent, zbir 100). Scenario
+    ih zadaje u cities.<ime grada>.nationalities i .birthNationalities; bez
+    unosa i za nov grad vazi 100% titularna vlasnika, a kasnija promjena
+    vlasnika ne mijenja shemu. Rodjeni grada u potezu se dijele po shemi:
+    cijeli dio po procentu, a ostatak deterministickim pomjerajem po potezu i
+    gradu, pa i mala manjina dugorocno dobija svoj udio.
+    Ulaganje: POST /simulations/:id/cities/:cityId/birth-share { points: 1-100,
+    payer? }. Ulaze drzava koja drzi grad (zvanicno ili okupacijom) ili njena
+    konfederacija, kao kod infrastrukture, i to uvijek u svoju titularnu
+    naciju. Udio raste za poene do 100%, ostali se smanjuju srazmjerno. Cijena
+    je 0.2 x max(stanovnici, 1000) x (1 + udio / 100) po procentnom poenu
+    (zbir samo za dobijeni udio), uz popust vlade za infrastrukturu, iz kase
+    Infrastruktura. Stranica grada: traka i lista udjela rodjenih pored
+    nacionalnog sastava i forma ulaganja u kartici Infrastruktura.
+    API grada: birthScheme { entries, investors { state, confederation },
+    maxPointsPerAction }. U tudjem gradu drzava ulaze po trostrukoj cijeni
+    posebnom radnjom (REQ-SW-650).
+
+- id: REQ-SW-643
+  name: Ujedinjenje drzava
+  status: In Review
+  refines: REQ-043
+  description: >
+    Diplomatska akcija "Ponudi ujedinjenje" (nije konfederacija, savez ni
+    aneksija). Predlagac je domacin. Uslovi, provjereni pri slanju i
+    prihvatanju: ista titularna nacionalnost; odnos najmanje +60 (iznad praga
+    "Prijateljski" +50); nisu u ratu jedna protiv druge; nijedna nije
+    konfederacija ni njena clanica (clanica mora prvo steci nezavisnost,
+    REQ-SW-645, pa tek onda ujedinjenje); drzava koja se
+    pripaja nije ni u jednom aktivnom ratu (domacin smije biti); domacin ima
+    teritoriju. Ponuda vazi 2 poteza.
+    Odgovor: vlasnik drzave koja se pripaja odmah; AI drzava ili ministar
+    spoljnih sa ukljucenom opcijom foreign.treaties u fazi na kraju poteza
+    (poslije svih petlji po drzavama). AI prihvata kada domacin nije slabiji
+    (poeni vojske, a bez obje vojske teritorija).
+    Ishod, u jednoj transakciji i trajan: na domacina prelaze celije
+    (holders i officials; okupacija trecih ostaje), km2, gradovi, vojske,
+    baze, novac po kasama, generali, inzenjeri, aktivni dugovi, reparacije,
+    MMF krediti, obaveze mira, nezavrsena nabavka i aktivne UN mjere;
+    medjusobni dugovi i sporazumi se gase, a ostali sporazumi prelaze osim
+    duplikata i sporazuma sa protivnikom domacina u ratu. Udjeli vojnih
+    budzeta se vagaju teritorijom. Vlada, UN clanstvo, ponude i odluke na
+    cekanju pripojene prestaju. Sastav i sheme rodjenih se ne mijenjaju.
+    Red pripojene drzave ostaje samo za istoriju (REQ-035: ne brise se) sa
+    absorbed_into_state_id: nema je u listama, AI, UN, diplomatiji ni egzilu,
+    a radnja nad njom vraca 409 state_unified.
+    Multiplayer: domacin i njegov igrac preuzimaju sve; potvrde spremnosti
+    tekuceg poteza se ponistavaju; igrac bez ijedne drzave postaje posmatrac
+    i ne ceka se za potez. Hronika (vaznost 90) i istorija odnosa biljeze
+    ujedinjenje. API: POST /diplomacy/unifications { fromStateId, toStateId },
+    POST /diplomacy/unifications/:id/accept|reject|withdraw; pregled i Odnosi
+    vracaju unifications, formerStates i (Odnosi) unificationOptions sa
+    razlogom zabrane.
+
+- id: REQ-SW-644
+  name: Nacionalnosti u editoru i ugradjenim mapama
+  status: In Review
+  refines: REQ-031
+  description: >
+    Editor mapa ima korak "Nacionalnosti" izmedju Dekora i Scenarija: katalog
+    (naziv, boja), titularna svake drzave, konfederacije i clanice, te po
+    gradu sastav zivih i shema rodjenih sa zbirom; prazna mapa podrazumijeva
+    100% titularnu vlasnika, a dugme "Napravi po drzavi gdje nedostaje"
+    popunjava katalog samo na izricit klik. Los zbir sprecava cuvanje;
+    nedostajuca titularna samo pocetak partije. Unos grada prati mjesto grada
+    u spisku kroz preimenovanje, a titularna prati preimenovanje drzave.
+    Carobnjak oznacava mapu koja ne moze poceti i pored drzave prikazuje
+    njenu nacionalnost.
+    Izvor podataka ugradjenih mapa je scripts/maps/nationalities/<id>.json
+    (zivi sastav + faktori nataliteta); shema rodjenih = sastav x faktor,
+    normalizovano. applyPresetNationalities.js upisuje blok scenarija, a oba
+    generatora mapa ga ukljucuju. Balkan 1960: FNRJ su Jugosloveni bez vecine,
+    NR BiH Muslimani, manjine po gradu; gradski procenti su procjene uz
+    popise 1961/1956, ne popisne tabele. Balkan 1997: BiH Bosanci i
+    Hercegovci, RS i Srbija Srbi, Federacija Bosnjaci. Ostale ugradjene mape
+    prolaze istu validaciju; Westeros samo minimalno (jedna nacija po drzavi).
+
+- id: REQ-SW-645
+  name: Clanica KF tezi nezavisnosti radi ujedinjenja sa kin-drzavom
+  status: In Review
+  refines: REQ-043
+  description: >
+    Clanica konfederacije ne moze se ujediniti dok je clanica (REQ-SW-643):
+    poruka zabrane je da mora prvo steci nezavisnost. AI clanica sa
+    foreign.confederation (parametar leaveForKinState, podrazumijevano
+    ukljucen) prirodno tezi nezavisnosti kada u partiji postoji bar jedna
+    samostalna drzava (nije UN, nije KF, nije clanica KF) sa istom
+    titularnom nacionalnoscu: planConfederation tada bira
+    declare_independence (isti tok REQ-SW-523), uz razlog koji navodi
+    kin-drzavu. Los odnos sa KF i dalje ima prednost (leaveRelation).
+    Igrac/GM i dalje moze rucno proglasiti nezavisnost. Posle nezavisnosti
+    ujedinjenje ide obicnim uslovima (ista nacija, odnos +60, ...).
+    Shared: foreignConsentPolicy.planConfederation(kinStates);
+    backend: foreignKinStates.listKinStandaloneStates.
+
+- id: REQ-SW-646
+  name: Pregled obaveza clanice ka KF i pocetne UN clanice scenarija
+  status: In Review
+  refines: REQ-011
+  description: >
+    Na kartici Odnosi (/states/:id?tab=relations) clanica konfederacije vidi
+    DashCard "Obaveze ka konfederaciji": doprinos %, da li KF dozvoljava UN
+    i vojsku (i limit vojnika), trenutno UN clanstvo, odnos ka KF i datum
+    sljedeceg dvogodisnjeg zahtjeva (januar svake 2. godine od starta,
+    REQ-SW-614). Link na ime KF vodi na pregled budzeta KF
+    (?tab=economy&view=budgets; REQ-SW-651, samo citanje). Podaci stizu u
+    GET diplomacy/states/:stateId kao confederationMembership. Scenario mape
+    moze navesti unMembers (lista imena drzava); applyTemplateScenario ih
+    upisuje u simulation_un_memberships pri startu (npr. Balkan 1997: BiH da,
+    entiteti ne).
+
+- id: REQ-SW-647
+  name: Etnicka raspodjela u diplomatskom pregledu drzave
+  status: In Review
+  refines: REQ-036
+  description: >
+    Diplomatski pregled tudje drzave (REQ-SW-615) prikazuje NationalityCard
+    sa etnickom raspodjelom stanovnistva (udio i broj po nacionalnosti,
+    domaci udio = titularna). Podaci dolaze iz GET
+    /simulations/:id/diplomacy/states/:stateId kao polje nationalities
+    (isti oblik kao economy.nationalities), bez poziva owner-only economy
+    API-ja. Za konfederaciju zbir je stanovnistvo gradova clanica.
+    Servis: loadStateNationalitySummary (dijeli se sa economy).
+
+- id: REQ-SW-648
+  name: Raspad konfederacije na jednu clanicu
+  status: In Review
+  refines: REQ-011
+  description: >
+    Kada konfederacija ostane sa tacno jednom clanicom, ne raspada se odmah.
+    Prvo se rijesi status sa drzavom koja je otišla (independence_response:
+    rat ili mir). Ako KF nije u ratu, zakazuje se raspad za 5 poteza mira
+    (simulation_confederation_collapse_schedule). Ako je u ratu, raspored se
+    ne drzi dok traje rat; posle mira opet ide rok od 5 poteza. Tek tada
+    novac, vojske, teritorija/gradovi, UN stolica i igracevo sjediste
+    prelaze na preostalu clanicu (mergeStates); KF dobija
+    absorbed_into_state_id. Servis: scheduleConfederationCollapseIfSingleton,
+    processDueConfederationCollapses (diplomatski korak),
+    collapseConfederationIfSingleton.
+
+- id: REQ-SW-649
+  name: Vlada u egzilu i ustanak koje finansira drzava iste nacionalnosti
+  status: In Review
+  refines: REQ-035
+  description: >
+    Drzava (i konfederacija, ne UN i ne vlada u egzilu) ciji pripadnici
+    titularne nacionalnosti zive u drzavi druge titularne nacionalnosti moze
+    osnovati vladu u egzilu: novu drzavu bez teritorije, svoje nacionalnosti,
+    koju vodi igrac sponzora. Pri osnivanju bira hostStateId drzave dijaspore
+    (REQ-SW-657). Pocetna uplata je najmanje 10.000 EUR; sponzor
+    kasnije moze uplacivati i kada pokret dobije teritoriju. Sve uplate su
+    grant iz kase Spoljne obaveze i postuju UN finansijske sankcije. Sponzor
+    istovremeno ima najvise jedan svoj pokret u egzilu. Za njega vazi porez
+    dijaspore kao za svaku vladu u egzilu (REQ-SW-217).
+    Sponzor moze finansirati ustanak u izabranoj drzavi druge titularne
+    nacionalnosti: ustaju gradovi sa vise od 50% te nacionalnosti, a Red i
+    mir domacina podize prag za isti broj poena kao i kod 80%. Rat i
+    teritorija su kao u ustanku vlade u egzilu (REQ-SW-220). Vodi ga postojeci
+    pokret u egzilu ili novi, nastao u istoj transakciji. Sponzor placa
+    max(20.000, 0.5 x stanovnici gradova koji ustaju) EUR, a iznos ide
+    pokretu. Sponzor ne postaje ucesnik rata. Neuspjeh ne ostavlja ni uplatu,
+    ni drzavu, ni rat. Ujedinjenjem sponzora veza prelazi na domacina.
+    AI ovu radnju ne pokrece. API: GET
+    /simulations/:id/states/:stateId/national-support; POST .../government
+    { name, amount, hostStateId }, .../funds { movementStateId, amount },
+    .../uprising { targetStateId, name? }; samo vlasnik drzave sponzora. UI:
+    Odnosi, kartica "Sunarodnici u drugim drzavama". Tabela
+    simulation_kin_movements.
+
+- id: REQ-SW-650
+  name: Ulaganje u svoju nacionalnost u gradovima druge drzave
+  status: In Review
+  refines: REQ-033
+  description: >
+    Drzava ili konfederacija (ne UN) moze podici udio svoje titularne
+    nacionalnosti u shemi rodjenih grada koji drzi druga drzava. Cijena je
+    tacno 3 x cijena domaceg ulaganja (REQ-SW-642) za isti grad, udio i broj
+    poena, iz kase Infrastruktura i uz isti popust vlade platioca. Tudji grad
+    je svaki koji platilac ne drzi; konfederaciji grad njene clanice nije
+    tudji. Okupiran grad je domaci za okupatora, a tudji za zvanicnog
+    vlasnika. Sastav zivih se ne mijenja; udio moze do 100%. API: POST
+    /simulations/:id/states/:stateId/national-support/birth-share
+    { cityId, points }, samo vlasnik drzave koja placa. UI: ista kartica,
+    tabela tudjih gradova sa cijenom prije ulaganja.
+
+- id: REQ-SW-651
+  name: Clanica pregleda budzet konfederacije (samo citanje)
+  status: In Review
+  refines: REQ-011
+  description: >
+    Igrac koji vodi clanicu konfederacije moze otvoriti stranicu roditeljske
+    KF i vidjeti kako KF raspolaze budzetom: Tok novca (gdje je koliko novca)
+    i Budzeti (raspodjela priliva po kasama). Ne moze mijenjati procente,
+    doprinose, pravila republika ni otplate. U SP/MP to nije diplomatski
+    pregled (izuzetak od REQ-SW-615): GET /states/:id/economy i
+    /finances (i confederation-members) dozvoljavaju vlasnika KF ili igraca
+    koji posjeduje clanicu te KF (paramStateOrConfederationMember);
+    PUT/POST ostaju paramState (samo vlasnik KF). UI: sekcija samo
+    Ekonomija, teme flow+budgets, chip "Samo pregled"; StateBudgetPotsCard
+    i ConfederationContributionsCard/Rules vec gate-uju edit preko
+    ownsState. Link sa Obaveza ka KF vodi na ?tab=economy&view=budgets.
+
+- id: REQ-SW-652
+  name: Ambasada u drugoj drzavi
+  status: In Review
+  refines: REQ-043
+  description: >
+    Drzava ili konfederacija (ne UN) u svakoj drugoj drzavi moze imati jednu
+    ambasadu, osim unutar iste konfederacije (REQ-SW-659). Gradi je i u nju
+    ulaze sa stranice te drzave: diplomatski pregled tudje drzave
+    (REQ-SW-615), a na punoj stranici (GM ili druga drzava istog igraca)
+    kartica Odnosi. Kada igrac ima vise drzava, bira cija je ambasada. Nivo
+    je 1-5; prelazak na nivo L kosta 15.000 x L EUR iz kase Spoljne obaveze
+    (rashod embassy_investment). Nivo L ima L mjesta za diplomate i mnozi
+    ucinak svakog sa 1 + 0,25 x (L - 1). Zahtjev nosi expectedLevel protiv
+    duple naplate. U ratu izmedju te dvije drzave ambasada ostaje, ali se
+    ne moze ulagati ni slati. Ujedinjenjem prelazi na domacina: od dvije za
+    isti par ostaje veca, a ambasada u samom sebi se zatvara. API: GET
+    /simulations/:id/states/:stateId/embassies/:hostId, POST .../invest
+    { expectedLevel }; samo vlasnik drzave stateId. Tabela simulation_embassies.
+
+- id: REQ-SW-653
+  name: Inzenjer kao diplomata u ambasadi
+  status: In Review
+  refines: REQ-043
+  description: >
+    Inzenjer koji radi za drzavu (za KF: i za clanicu), nije u vladi ni u
+    drugoj ambasadi, moze se poslati u njenu ambasadu ako ima mjesta.
+    Napusta fabriku i trziste rada, ne seli se i nije kandidat za vladu dok
+    se ne opozove; perk napreduje kao u ministarstvu spoljnih poslova.
+    Sposobnost = min(3, 1,5 + 0,25 x (nivo - 1) + snaga perka Diplomata).
+    Svaki potez, poslije blijedjenja, sporazuma i okupacije, odnos para raste
+    za sposobnost x mnozilac ambasade (REQ-SW-652); prvi potez 50%. Ucinci
+    vise diplomata i ambasada obje strane se sabiraju, odnos ostaje do +100.
+    Diplomata se vraca na trziste rada kada se opozove, odmah pri ratu te dvije
+    drzave, kada vise ne radi za drzavu, kada se ambasada zatvori
+    ujedinjenjem, a penzijom prazni mjesto. Slanje i povratak idu u istoriju
+    odnosa. AI ne salje diplomate. API: POST .../embassies/:hostId/diplomats
+    { engineerId } i .../diplomats/recall { engineerId }. Tabela
+    simulation_embassy_diplomats.
+
+- id: REQ-SW-654
+  name: Razlog promjene odnosa u sljedecem potezu
+  status: In Review
+  refines: REQ-043
+  description: >
+    Kartica Odnosi za svaku drzavu i panel Ambasada prikazuju ocekivanu
+    promjenu odnosa u sljedecem potezu i njene stalne razloge: blijedjenje 5%
+    ka nuli, aktivni sporazumi (bez onih koji tada isticu), okupirani gradovi
+    i diplomate. Racun prati redoslijed i ogranicenja diplomatskog koraka
+    (REQ-SW-369); buduci dogadjaji (rat, kredit, glasanje) se ne predvidjaju.
+    Kartica Odnosi pokazuje i sopstvenu ambasadu (nivo, broj diplomata) sa
+    linkom na nju. GET /diplomacy/states/:stateId vraca relations[].forecast
+    i relations[].embassy.
+
+- id: REQ-SW-655
+  name: Pregled stranih ambasada i diplomata u drzavi
+  status: In Review
+  refines: REQ-043
+  description: >
+    Kartica Odnosi drzave prikazuje sve strane ambasade u njoj: drzavu cija
+    je, nivo, potez gradnje, popunjenost, zbir ucinka po potezu i svakog
+    diplomatu (ime sa linkom na dosije inzenjera, nivo, perk, potez slanja,
+    ucinak). Spisak vidi vlasnik domacina na svojoj drzavi i GM; kada nema
+    ambasada prikazuje se prazno stanje. GET /diplomacy/states/:stateId
+    vraca hostedEmbassies.
+
+- id: REQ-SW-656
+  name: Clanica vidi potrosnju konfederacije po potezu
+  status: In Review
+  refines: REQ-011
+  description: >
+    Igrac koji vodi clanicu konfederacije na Stabu vidi obavjestenje "Moja
+    konfederacija" sa ukupnim rashodom roditeljske KF u zatvorenom potezu
+    (command-summary.parentConfederations) i linkom na
+    /states/:kfId?tab=economy. Na Toku novca KF (i svake drzave) kartica
+    "Prosli potez" / "Konfederacija — prosli potez" prikazuje ukupno,
+    prihod, saldo i grupe rashoda iz expenses.last (REQ-SW-651 clanica
+    vec smije citati finances). Ne broji se u otvorene stavke na cekanju.
+
+- id: REQ-SW-657
+  name: Izbor drzave dijaspore pri osnivanju vlade u egzilu
+  status: In Review
+  refines: REQ-035
+  description: >
+    Pri POST .../national-support/government sponzor mora poslati hostStateId.
+    Dozvoljene su samo drzave u kojima zivi njegova titularna nacionalnost
+    (udio > 0) a cija titularna nacionalnost nije ista kao sponzorova.
+    GET national-support vraca hosts[] sa kinPopulation i gradovima (udio i
+    broj stanovnika). UI: KinMovementSection bira host kao kod ustanka i
+    prikazuje stanovnistvo nacije po gradu. host_state_id se cuva u
+    simulation_kin_movements.
+
+- id: REQ-SW-658
+  name: Preglednost kartice Odnosi
+  status: In Review
+  refines: REQ-043
+  description: >
+    Kartica Odnosi odvaja ono sto trazi akciju od izvjestaja: dolazne ponude i
+    ujedinjenja su iznad liste drzava, a kartica Obaveze ka KF ne duplira
+    ista prava u listi ispod jedne recenice. Raspored stranice, red drzave,
+    detalj i mjesto izvjestaja definise REQ-SW-680 (zamijenio je tanke redove
+    sa "Vise" i sklopljene izvjestaje).
+
+- id: REQ-SW-659
+  name: Nema ambasada unutar konfederacije
+  status: In Review
+  refines: REQ-043
+  description: >
+    Clanice iste konfederacije ne grade ambasade jedna u drugoj. Clanica ne
+    gradi ambasadu u roditeljskoj KF, niti KF u svojoj clanici. loadEmbassyPair
+    postavlja blocker embassy_confederation; invest i slanje diplomata su
+    odbijeni. GET diplomacy relations[].embassyBlocker i LockedAction na
+    Odnosima; pregled roditeljske KF (clanica) ne nudi EmbassyCard.
+
+- id: REQ-SW-660
+  name: Detaljne akcije potrosnje proslog poteza
+  status: In Review
+  refines: REQ-011
+  description: >
+    GET finances.expenses.last.actions nabroja konkretne stavke zatvorenog
+    poteza: ulaganja u fabrike (grad), AI mandate akcije (grad/fakultet),
+    rashode po vojsci i uplate nabavke (vojska/proizvod). Detalj (akcije
+    iznad grupa) otvara se iz kompaknog reda preko modala (REQ-SW-663).
+    Clanica KF vidi akcije roditeljske KF preko istog API-ja (REQ-SW-651).
+    Stavke bez detalja ostaju u zbirnim grupama.
+
+- id: REQ-SW-663
+  name: Kompaktan pregled potrosnje proslog poteza
+  status: In Review
+  refines: REQ-011
+  description: >
+    UI "Prosli potez" / "KF — prosli potez" je jedan tanki red (ukupno, broj
+    poteza, broj akcija, dugme Detalji), ne pun DashCard. Detalji (KPI, lista
+    akcija, grupe rashoda) otvaraju se u GameModal. Na Toku novca vlastite
+    drzave i na Ekonomiji KF clanice/vlasnika isti obrazac; KF kartica iznad
+    tabova ne zauzima cijeli panel.
+
+- id: REQ-SW-661
+  name: Predlozi sporazuma iskaču na Sredistu
+  status: In Review
+  refines: REQ-043
+  description: >
+    Na Sredistu (SimulationHomePage) dolazni predlozi sporazuma i ujedinjenja
+    za drzave igraca iskaču kao dosije (OfferDossier), jedan po jedan, jednom
+    po potezu; Prihvati/Odbij zovu postojece diplomacy API-je. command-summary
+    vraca incomingMail[]. Stavka "Dolazne diplomatske ponude" otvara taj red
+    umjesto odlaska na Diplomatiju. Depese/pisma (pending decisions) i dalje
+    iskaču preko DispatchTray DecisionDossier (REQ-SW-575).
+
+- id: REQ-SW-662
+  name: Igrac-clanica predlaze uslove KF svake 2 godine
+  status: In Review
+  refines: REQ-011
+  description: >
+    U januaru godine start+2k (isti puls kao REQ-SW-614) svaka clanica koju
+    vodi igrac dobija pending decision confederation_rights_propose (depesa).
+    Forma bira doprinos % i prava (UN, vojska, limit); potvrda kreira
+    confederation_rights_demand na KF. AI clanice i dalje salju demand
+    direktno premijeru; AI put za igrac-clanicu se ne salje automatski.
+    createPlayerRightsProposals posle foreign faze kabineta.
+
+- id: REQ-SW-664
+  name: Tok i odgovor na predlog uslova konfederaciji
+  status: In Review
+  refines: REQ-011
+  description: >
+    Igrac-clanica mora znati kada i kako dobija odgovor na predlog uslova
+    (REQ-SW-662). Forma predloga prije slanja objasnjava: AI KF odgovara u
+    sljedecem obracunu poteza, igrac ili GM do isteka roka, a odgovor stize
+    kao depesa. Kartica Obaveze ka konfederaciji prikazuje posljednji zahtjev
+    clanice ka trenutnoj KF: sta je trazeno, potez slanja, kada se ceka odgovor,
+    odnosno ishod, potez i obrazlozenje; osvjezava se posle poteza i posle
+    odgovora na depesu. API Odnosa vraca pregovor samo vlasniku clanice i GM. Svako
+    zatvaranje zahtjeva (potvrdjen, odbijen, neizvrsen, istekao rok) pravi
+    igracu-clanici tacno jednu depesu confederation_rights_answer sa ishodom,
+    trazenim uslovima i obrazlozenjem, koju zatvara sa "Procitano".
+
+- id: REQ-SW-665
+  name: Hronika odmah po zavrsenom obracunu poteza
+  status: In Review
+  refines: REQ-036
+  description: >
+    Dok traje obracun poteza (osnovni obracun, AI faze i hronika), status
+    partije sa igracima vraca potez od kojeg je obracun poceo, pa dugme ostaje
+    "Obrada poteza..." i novi potez se ne objavljuje prerano. Kada je cio
+    obracun gotov, status objavljuje novi potez, a hronika se otvara odmah,
+    bez cekanja prelaznog ekrana (REQ-SW-577); otvorena hronika gasi prelazni
+    ekran. Kada nema novog izdanja, prelazni ekran radi kao ranije.
+
+- id: REQ-SW-666
+  name: Ekran obrade poteza
+  status: In Review
+  refines: REQ-036
+  description: >
+    Dok traje obracun poteza, preko cijele igre stoji ekran "Obrada poteza" sa
+    animiranim pjescanim satom u bojama teme (bez animacije uz
+    prefers-reduced-motion). Pojavljuje se odmah igracu koji je pokrenuo
+    obracun (GM, Single player, poslednji spreman u Multiplayeru), a ostalima
+    i posle osvjezavanja stranice iz polja processing u statusu partije.
+    Blokira klik i precice igre (ne i F5 / Ctrl+R), a nestaje kada obracun
+    zavrsi ili padne; tada se otvara hronika (REQ-SW-665).
+
+- id: REQ-SW-667
+  name: Odgodjeni raspad KF i blaza kazna za odbijene zahtjeve
+  status: In Review
+  refines: REQ-011
+  description: >
+    Raspad KF na jednu clanicu (REQ-SW-648) ide tek posle odgovora na
+    nezavisnost i 5 poteza mira (ne u ratu). AI ne trazi UN u
+    confederation_rights_demand dok odnos nije bar
+    UN_MEMBERSHIP_RELATION_FLOOR (95). Kazna rightsDemandRejected je -6.
+
+- id: REQ-SW-668
+  name: Stav clanice i AI balans premijera KF
+  status: In Review
+  refines: REQ-011
+  description: >
+    Svaka clanica (ne KF) ima kontinuirani stav (REQ-SW-669) iz kojeg se
+    izvode powerFocus i independence za AI. AI clanice: niska zelja za
+    nezavisnoscu ne napusta; jaka teznja ka KF ne trazi nizi doprinos ni
+    sira prava. AI premijer KF (foreign.consent) balansira zahtjeve: daje
+    sto manje prava (UN skoro nikad, vojni ustupci strozi), ali ako je klima
+    masovno "jace republike" popusta vise; ako bi odbijanje gurnulo clanicu
+    ispod leaveRelation, prihvata uz minimalnu kontru radi opstanka KF.
+    Cilj KF je uvijek da ostane konfederacija. Balkan 1997: FBiH maksimalno
+    za jaku BiH (+50, 0%); RS zeli odcjepljenje (-40, 75%, separatist);
+    oba stava su trajna (REQ-SW-675). Pragove odluka KF dodatno pomjera snaga clanice
+    (REQ-SW-671).
+
+- id: REQ-SW-669
+  name: Kontinuum ciljeva clanice (KF/republika i nezavisnost)
+  status: In Review
+  refines: REQ-011
+  description: >
+    Svaka clanica ima dva kontinuirana cilja: powerBias od -50 do +50
+    (− = zeli jacu republiku / vise za republiku; + = zeli jacu KF / vise za
+    konfederaciju) i independenceDesire od 0 do 100% (zelja republike za
+    nezavisnoscu). Scenario ih sije (i raspored, REQ-SW-670). Ne postavljaju
+    se rucno: nema PUT confederation-goals, a snimanje Pravila republika KF
+    zadrzava sacuvani stav (prikazuje ga samo za citanje). Vrijednosti se
+    automatski pomjeraju na interakcijama clanica–KF (prihvat/odbijanje
+    zahtjeva za prava, promjena doprinosa) i rasporedom AI clanice. Diskretni powerFocus / independence_stance
+    ostaju izvedeni za kompatibilnost AI. Kolone power_bias /
+    independence_desire u simulation_confederation_members.
+
+- id: REQ-SW-670
+  name: Scenario raspored stava clanice (samo AI clanica)
+  status: In Review
+  refines: REQ-011
+  description: >
+    Scenario mape u confederationRules po clanici moze zadati stanceSchedule:
+    listu raspona godina { fromYear, toYear (prazno = do kraja), powerBias
+    i/ili independenceDesire, note }. Rasponi se ne smiju preklapati (najvise
+    12). Pri startu partije pocetni stav clanice je cilj raspona aktivnog u
+    godini starta (inace powerBias / independenceDesire iz pravila). Raspored
+    se cuva u koloni stance_schedule (JSON) u simulation_confederation_members.
+    U svakom potezu (faza foreign, prije saglasnosti) AI clanica sa aktivnim
+    rasponom se postepeno pomjera ka cilju najvise 3 boda powerBias i 3 boda
+    independenceDesire po potezu (glatki prelaz umjesto skoka na granici
+    godine). Van svih raspona raspored ne forsira nista. AI vodi clanicu:
+    u modovima sa AI drzavama drzava bez igraca; u GM modovima drzava bez
+    igraca sa ukljucenim mandatom foreign.confederation. Clanica koju vodi
+    igrac se nikad ne pomjera rasporedom (stav se mijenja samo driftom, REQ-SW-669);
+    drift iz interakcija i dalje vazi za sve.
+
+- id: REQ-SW-671
+  name: Uticaj stava i snage clanice na odnos i odluke KF
+  status: In Review
+  refines: REQ-011
+  description: >
+    Snaga clanice 0..100 gleda se SAMO u odnosu na ostale clanice KF (ne
+    prema vojsci KF entiteta): 50 * (0.6 * demografska tezina + 0.4 *
+    vojna tezina), gdje je demografska tezina udio stanovnistva clanice
+    medju clanicama puta broj clanica (1 = prosjecna, max 2), a vojna
+    tezina udio vojnika clanice medju svim clanicama puta broj clanica
+    (1 = prosjecna, max 2). Separatizam 0..1 = 0.7 * zelja/100 +
+    0.3 * (50 - powerBias)/100. Iz njih KF (cilj: opstanak konfederacije)
+    racuna kontinuirane pomake: prag prihvatanja prava (slaba lojalna do
+    +12 stroze, jaka separatisticka do -20 blaze; zahtjev samo za budzet
+    pola pomaka), prag rizika secesije u decideRightsDemand (jaka
+    separatisticka do +15, KF ranije prihvata uz minimalnu kontru), prag
+    rata na proglasenje nezavisnosti (slaba separatisticka vise rata, jaka
+    vise mira, do +-20) i godisnji pomak odnosa KF->clanica od -2 do +2
+    (dogadjaj confederation_member_attitude, jednom godisnje, samo KF bez
+    igraca). AI clanica u planConfederation proglasava nezavisnost ispod
+    praga koji raste sa zeljom, teznjom ka republici (-powerBias * 0.2) i
+    snagom clanice. Razlog odluke KF navodi rezim (ustupci / cvrst stav /
+    stroza prava / partnerstvo).
+
+- id: REQ-SW-672
+  name: Istorijski stavovi clanica u Balkan scenarijima i popravka partija
+  status: In Review
+  refines: REQ-011
+  description: >
+    Balkan 1960 (FNR Jugoslavija) dobija raspored stava svih sest republika
+    po istorijskim periodima: Srbija i Crna Gora jaka federacija i niska
+    zelja za nezavisnoscu; Slovenija i Hrvatska rastuca teznja ka republici
+    (Hrvatsko proljece 1967-1971, kriza posle 1981) i separatizam od 1991;
+    Makedonija od 1990, BiH od 1991-1992. Balkan 1997 (preset i
+    scripts/maps/configs): FBiH +50 / 0%, RS -40 / 75%, trajno i bez
+    rasporeda (REQ-SW-675).
+    Aktivne partije cija KF i clanice odgovaraju presetu jednokratno dobijaju
+    raspored i stav za tekucu godinu partije (migracija
+    confederation-stance-schedule-balkan-v1); ostale partije se ne diraju.
+    Seed skripte Balkan 1960 / 1997 upisuju pravila i raspored iz scenarija.
+
+- id: REQ-SW-673
+  name: Odnosi - tab Konfederacija sa stavom svih clanica
+  status: In Review
+  refines: REQ-011
+  description: >
+    GET /diplomacy/states/:stateId vraca confederationMembers za KF i za
+    njenu clanicu: po clanici powerBias, independenceDesire, snagu (0..100),
+    separatizam, rezim KF (ustupci / cvrst stav / stroza prava /
+    partnerstvo / balans), pomake pragova, odnos ka KF, ko vodi clanicu
+    (igrac / AI) i da li je stav stalan; raspored scenarija se ne salje i
+    ne prikazuje (REQ-SW-675);
+    clanice su poredane od najvece sklonosti odcjepljenju. Clanica na tabu
+    Konfederacija vidi zaglavlje (KF sa linkom, doprinos, odnos, snaga,
+    sljedeci pregovor), tri kartice: Tvoj stav (dva mjeraca: KF↔republika
+    od sredine i zelja za nezavisnoscu sa zonama lojalna ≤15 / otvorena /
+    separatisticka ≥70, bez klizaca), Stav KF prema tebi (rezim i sta znaci:
+    prag prava, prag rata, godisnji odnos) i Prava (doprinos, UN, vojska,
+    status pregovora), pa sve clanice KF. Na samoj KF tab se zove Clanice:
+    zaglavlje sa brojem clanica, separatistickih, prosjecnom zeljom i
+    najvecim rizikom, pa sve clanice. Pravila republika na Ekonomiji KF
+    prikazuju stav clanica istim mjeracima, samo za citanje.
+
+- id: REQ-SW-674
+  name: Jedna ponuda kredita po primaocu
+  status: In Review
+  refines: REQ-050
+  description: >
+    AI ministar finansija (finance.lend) ne nudi kredit drzavi koja: vec ima
+    ponudu kredita na cekanju (od bilo koga), je dobila ponudu u posljednja
+    4 poteza, vec trazi kredit (otvoren credit_request), ili je odbila / pustila
+    da istekne ponudu bas tog zajmodavca u posljednjih 12 poteza. Zajmodavci
+    se obradjuju redom, pa drugi zajmodavac u istom potezu vidi ponudu
+    prvog i bira sljedecu drzavu u manjku (najbolji odnos, pa najveci manjak)
+    ili ne nudi nista. Izvjestaj opcije navodi zasto je drzava preskocena.
+
+- id: REQ-SW-675
+  name: Trajan stav clanice iz scenarija i skriven raspored
+  status: In Review
+  refines: REQ-011
+  description: >
+    Pravilo clanice u scenariju moze imati stanceLocked: true. Tada je
+    powerBias / independenceDesire stalan dok je drzava clanica: ne pomjeraju
+    ga prihvat/odbijanje zahtjeva, promjena doprinosa ni raspored (raspored
+    se ne cuva); kolona stance_locked u simulation_confederation_members.
+    AI clanica igra po tom stavu (npr. bez zelje za nezavisnoscu ne trazi
+    nizi doprinos ni sira prava i ne napusta KF). Balkan 1997: Federacija BiH
+    +50 / 0%, Republika Srpska -40 / 75%, obje trajno. Aktivne partije sa
+    BiH dobijaju to jednokratno (confederation-stance-locked-balkan-v1).
+    Raspored scenarija (REQ-SW-670) je interna mehanika AI: ne salje se u
+    API i ne prikazuje se nigdje u UI; clanica sa stalnim stavom ima oznaku
+    "Stalan stav".
+
+- id: REQ-SW-680
+  name: Odnosi - stanje, lista drzava i detalj
+  status: In Review
+  refines: REQ-043
+  description: >
+    Kartica Odnosi bez klika pokazuje: sa kim je drzava u ratu (i preko svoje
+    konfederacije), sa kim ima koje sporazume, stanje prema konfederaciji,
+    reputaciju i sve sto ceka odgovor vlasnika (ponude, ujedinjenja,
+    diplomatske odluke, pregovori o miru, predlozi za pristanak), sa radnjom
+    na mjestu; iste odluke su grupisane. Ispod su tabovi Drzave,
+    Konfederacija, Ambasade, Sunarodnici i Istorija. Tab Drzave je lista sa
+    detaljem izabrane drzave. Red pokazuje rat, povod, vezu konfederacije,
+    sve aktivne sporazume sa rokom, ambasadu, susjedstvo, odnos i promjenu u
+    sljedecem potezu. Detalj na jednom mjestu daje prognozu (svim gledaocima),
+    radnje sa napisanim razlogom zabrane, rat, sporazume, povode i istoriju
+    para. Lista ima pretragu, filtere sa brojem, sortiranje i strelice
+    gore/dolje; izbor je u adresi i prezivljava novi potez. GET
+    /diplomacy/states/:stateId vraca wars, confederationWars, pairEvents (20
+    po paru), kontekst svakog odnosa i awaiting (samo vlasniku i GM). Aktivni
+    sporazumi i ponude na cekanju se ne odsijecaju limitom istorije.

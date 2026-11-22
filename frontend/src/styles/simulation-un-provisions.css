@@ -21,15 +21,15 @@
 }
 
 .un-palette-group.group-limits {
-  border-top-color: #6f8fbe;
+  border-top-color: var(--ui-blue);
 }
 
 .un-palette-group.group-sanctions {
-  border-top-color: var(--danger);
+  border-top-color: var(--ui-red);
 }
 
 .un-palette-group.group-war {
-  border-top-color: #c9a35a;
+  border-top-color: var(--ui-gold);
 }
 
 .un-palette-group h5 {
@@ -37,7 +37,7 @@
   font-size: 0.78rem;
   text-transform: uppercase;
   letter-spacing: 0.04rem;
-  color: var(--text-secondary);
+  color: var(--ui-dim);
 }
 
 .un-palette-items {
@@ -50,7 +50,7 @@
   border: 1px dashed rgb(var(--un-line-rgb) / 0.6);
   border-radius: 999px;
   background: transparent;
-  color: var(--text-primary);
+  color: var(--ui-ink);
   padding: 0.25rem 0.65rem;
   font: inherit;
   font-size: 0.82rem;
@@ -84,19 +84,19 @@
 }
 
 .un-provision-card.tone-limit {
-  border-left-color: #6f8fbe;
+  border-left-color: var(--ui-blue);
 }
 
 .un-provision-card.tone-sanction {
-  border-left-color: var(--danger);
+  border-left-color: var(--ui-red);
 }
 
 .un-provision-card.tone-measure {
-  border-left-color: #c9a35a;
+  border-left-color: var(--ui-gold);
 }
 
 .un-provision-card.tone-mandate {
-  border-left-color: #9a86d8;
+  border-left-color: var(--ui-purple);
 }
 
 .un-provision-card-head {
@@ -112,7 +112,7 @@
 .un-provision-badge {
   border-radius: 999px;
   background: rgb(var(--un-accent-deep-rgb) / 0.3);
-  color: var(--text-primary);
+  color: var(--ui-ink);
   padding: 0.08rem 0.5rem;
   font-size: 0.68rem;
   text-transform: uppercase;
@@ -121,36 +121,36 @@
 }
 
 .un-provision-badge.tone-limit {
-  background: rgba(85, 128, 183, 0.25);
+  background: color-mix(in srgb, var(--ui-steel) 25%, transparent);
 }
 
 .un-provision-badge.tone-sanction {
-  background: rgba(118, 67, 67, 0.35);
+  background: color-mix(in srgb, var(--ui-red-deep) 35%, transparent);
 }
 
 .un-provision-badge.tone-measure {
-  background: rgba(201, 163, 90, 0.22);
+  background: color-mix(in srgb, var(--ui-amber) 22%, transparent);
 }
 
 .un-provision-badge.tone-mandate {
-  background: rgba(154, 134, 216, 0.25);
+  background: color-mix(in srgb, var(--ui-purple) 25%, transparent);
 }
 
 .un-provision-remove {
   border: 0;
   background: transparent;
-  color: var(--text-secondary);
+  color: var(--ui-dim);
   font: inherit;
   font-size: 0.8rem;
   cursor: pointer;
 }
 
 .un-provision-remove:hover {
-  color: var(--danger);
+  color: var(--ui-red);
 }
 
 .un-provision-hint {
   margin: 0;
   font-size: 0.84rem;
-  color: var(--text-secondary);
+  color: var(--ui-dim);
 }

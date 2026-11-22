@@ -1,76 +1,47 @@
+import { useMemo, useState } from 'react';
 import { formatRoundedNumber } from '../utils/displayNumber';
+import { resolveRowActivation } from '../utils/dossierUi';
+import { ARMY_TABLE_COLUMNS, initialArmiesSortConfig } from '../utils/simulationArmiesUi';
+import StateOwnerChip from './StateOwnerChip';
+import { DataTable } from './ui';
 
-const sortableArmyColumns = [
-  { key: 'name', label: 'Naziv vojske' },
-  { key: 'stateName', label: 'Drzava' },
-  { key: 'points', label: 'Poeni' },
-  { key: 'activeSoldiers', label: 'Aktivni vojnici' },
-  { key: 'formationSoldiers', label: 'Rez. sastav' },
-  { key: 'armoredVehicleCount', label: 'Oklopna' },
-  { key: 'artilleryCount', label: 'Artiljerija' },
-  { key: 'tankCount', label: 'Tenkovi' },
-  { key: 'pvoCount', label: 'PVO' },
-  { key: 'helicopterCount', label: 'Helikopteri' },
-  { key: 'airplaneCount', label: 'Avioni' }
-];
+const count = (value) => Number(value ?? 0).toLocaleString('sr-RS');
 
-function resolveSortIndicator(sortConfig, columnKey) {
-  if (sortConfig.key !== columnKey) {
-    return '-';
-  }
+// Lista vojski (REQ-SW-588): DataTable sa sortiranjem; klik bira vojsku, drugi klik (ili Enter) otvara njenu strukturu.
+function SimulationArmiesTable({
+  armies,
+  canOpen,
+  onArmyOpen,
+  emptyTitle = 'Nema vojski',
+  emptyMessage = 'U ovoj partiji jos nema vojski.'
+}) {
+  const [selectedKey, setSelectedKey] = useState(null);
+  const columns = useMemo(() => {
+    const renderers = {
+      name: (army) => <strong>{army.name}</strong>,
+      stateName: (army) => (
+        <span className="dossier-cell-name">
+          <span className="map-legend-swatch" style={{ background: army.stateColor ?? 'var(--ui-dim)' }} />
+          {army.stateName}
+          <StateOwnerChip stateId={army.stateId} />
+        </span>
+      ),
+      points: (army) => formatRoundedNumber(army.points),
+      activeSoldiers: (army) => <span title="Vojnik je covjek sa puskom">{count(army.activeSoldiers)}</span>,
+      formationSoldiers: (army) => <span title="Vojnici jedinica u rezervnom sastavu">{count(army.formationSoldiers)}</span>
+    };
+    return ARMY_TABLE_COLUMNS.map((column) => ({ ...column, render: renderers[column.key] ?? ((army) => count(army[column.key])) }));
+  }, []);
 
-  return sortConfig.direction === 'asc' ? '^' : 'v';
-}
+  const onSelect = (army) => {
+    const action = resolveRowActivation({ selectedKey, rowKey: army.id, canOpen: canOpen(army) });
+    if (action === 'open') onArmyOpen(army);
+    else setSelectedKey(army.id);
+  };
 
-function formatPoints(value) {
-  return formatRoundedNumber(value);
-}
-
-function SimulationArmiesTable({ armies, sortConfig, onSortChange, onArmySelect }) {
   return (
-    <div className="armies-table-wrap">
-      <table className="armies-table">
-        <thead>
-          <tr>
-            {sortableArmyColumns.map((column) => (
-              <th key={column.key} scope="col">
-                <button type="button" className="states-table-sort" onClick={() => onSortChange(column.key)}>
-                  <span>{column.label}</span>
-                  <span className="sort-arrow" aria-hidden="true">
-                    {resolveSortIndicator(sortConfig, column.key)}
-                  </span>
-                </button>
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {armies.length === 0 ? (
-            <tr>
-              <td colSpan={sortableArmyColumns.length} className="muted-text">
-                U ovoj simulaciji trenutno nema kreiranih vojski.
-              </td>
-            </tr>
-          ) : (
-            armies.map((army) => (
-              <tr key={army.id} className="army-row" onClick={() => onArmySelect(army)}>
-                <td>{army.name}</td>
-                <td>{army.stateName}</td>
-                <td>{formatPoints(army.points)}</td>
-                <td title="Vojnik je covjek sa puskom">{(army.activeSoldiers ?? 0).toLocaleString('sr-RS')}</td>
-                <td title="Vojnici jedinica u rezervnom sastavu">{(army.formationSoldiers ?? 0).toLocaleString('sr-RS')}</td>
-                <td>{(army.armoredVehicleCount ?? 0).toLocaleString('sr-RS')}</td>
-                <td>{(army.artilleryCount ?? 0).toLocaleString('sr-RS')}</td>
-                <td>{(army.tankCount ?? 0).toLocaleString('sr-RS')}</td>
-                <td>{(army.pvoCount ?? 0).toLocaleString('sr-RS')}</td>
-                <td>{(army.helicopterCount ?? 0).toLocaleString('sr-RS')}</td>
-                <td>{(army.airplaneCount ?? 0).toLocaleString('sr-RS')}</td>
-              </tr>
-            ))
-          )}
-        </tbody>
-      </table>
-    </div>
+    <DataTable columns={columns} rows={armies} initialSort={initialArmiesSortConfig} selectedKey={selectedKey} onSelect={onSelect}
+      emptyTitle={emptyTitle} emptyMessage={emptyMessage} label="Vojske" />
   );
 }
 

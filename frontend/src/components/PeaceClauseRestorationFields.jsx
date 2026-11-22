@@ -38,11 +38,11 @@ function StateRestorationFields({ draft, update, participants, sides, confederat
         </label>
       </div>
       {isReady && candidates.length === 0 ? (
-        <p className="war-modal-note">Posle ovog sporazuma nijedna drzava nije bez teritorije.</p>
+        <p className="so-note">Posle ovog sporazuma nijedna drzava nije bez teritorije.</p>
       ) : null}
       {isReady
         ? <PeaceRestorationMapPicker draft={draft} update={update} territoryMap={territoryMap} donorStateId={donorStateId} isBusy={isBusy} />
-        : <p className="form-message error">Obnova drzave zahteva mapu simulacije.</p>}
+        : <p className="so-note is-error" role="alert">Obnova drzave zahteva mapu simulacije.</p>}
     </>
   );
 }

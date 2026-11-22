@@ -5,6 +5,8 @@ import { buildResolutionRulesPayload, describeWarMandateDraft, validateResolutio
 import { describeUnMeasureDraft } from '../utils/simulationUnMeasureUi';
 import { describePeacekeepingDraft } from '../utils/simulationUnPeacekeepingUi';
 import { countDraftProvisions, hasProvisions, unResolutionKindOptions } from '../utils/simulationUnResolutionDraftUi';
+import { GameButton } from './ui';
+
 
 function describeSupersededDraft(draft, supersedableResolutions) {
   const targets = supersedableResolutions
@@ -27,7 +29,7 @@ function UnResolutionPreview({ draft, memberStates, mandateWarOptions, imfLoanPr
       <header className="un-preview-head">
         <span className="un-tag">{kindOption?.label}</span>
         <strong>{draft.title.trim() || 'Rezolucija bez naziva'}</strong>
-        <small className="muted-text">Predlagac: {proposer?.stateName ?? 'nije izabran'}</small>
+        <small className="ui-muted">Predlagac: {proposer?.stateName ?? 'nije izabran'}</small>
       </header>
 
       {draft.resolutionKind !== 'new' ? <p className="un-preview-note">{describeSupersededDraft(draft, supersedableResolutions)}</p> : null}
@@ -44,19 +46,19 @@ function UnResolutionPreview({ draft, memberStates, mandateWarOptions, imfLoanPr
           {imfLoanProposals.filter((loan) => draft.imfLoanIds.includes(String(loan.id))).map((loan) => (
             <p key={loan.id} className="un-preview-line">MMF kredit #{loan.id} · {describeImfLoan(loan)}</p>
           ))}
-          {countDraftProvisions(draft) === 0 ? <p className="muted-text">Jos nema odredbi.</p> : null}
+          {countDraftProvisions(draft) === 0 ? <p className="ui-muted">Jos nema odredbi.</p> : null}
         </section>
       ) : (
-        <p className="muted-text">Ukidanje nema odredbi.</p>
+        <p className="ui-muted">Ukidanje nema odredbi.</p>
       )}
 
       <div className={`un-preview-status ${validationError ? 'is-blocked' : 'is-ready'}`}>
         {validationError || 'Predlog je spreman za glasanje.'}
       </div>
-      <p className="muted-text">Predlagac automatski glasa ZA; za usvajanje je potrebno {majorityThreshold} glasova ZA.</p>
-      <button type="button" className="button primary" disabled={isBusy || Boolean(validationError)} onClick={onSubmit}>
+      <p className="ui-muted">Predlagac automatski glasa ZA; za usvajanje je potrebno {majorityThreshold} glasova ZA.</p>
+      <GameButton variant="primary" disabled={isBusy || Boolean(validationError)} onClick={onSubmit}>
         Predlozi rezoluciju
-      </button>
+      </GameButton>
     </aside>
   );
 }

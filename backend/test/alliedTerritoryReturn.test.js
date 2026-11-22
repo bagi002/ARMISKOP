@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { all, run } from './economyTestHarness.js';
 
-const { createSimulationRecord } = await import('../src/services/simulationService.js');
+const { createSimulationRecord } = await import('./nationalityTestFactory.js');
 const { createWarRecord } = await import('../src/services/simulationWarService.js');
 const { findSimulationMap, saveMapOwnership } = await import('../src/repositories/simulationMapRepository.js');
 const { settleBattle } = await import('../src/repositories/simulationBattleSettlementRepository.js');

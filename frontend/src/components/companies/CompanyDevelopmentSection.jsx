@@ -1,70 +1,57 @@
 import { PROJECT_STATUS_LABELS, PROJECT_TYPE_LABELS } from '../../utils/companyUi';
 import { categoryLabel, formatMoney, formatTurn } from '../../utils/procurementUi';
+import { DataTable, EmptyState, FillBar, GamePanel } from '../ui';
 
 const ANNOUNCEMENT_LABELS = { expansion: 'Prosirenje kapaciteta', family: 'Nova porodica', category: 'Ulazak u kategoriju' };
 
-// Razvoj: tehnoloski nivo po kategorijama, razvojni projekti i javne najave (REQ-SW-166, REQ-SW-167).
+// Razvoj: tehnoloski nivo po kategorijama, razvojni projekti i javne najave (REQ-SW-166, REQ-SW-167, REQ-SW-633).
 function CompanyDevelopmentSection({ detail }) {
   const { competencies, projects, announcements, products, timeline } = detail;
   const productName = (productId) => products.find((product) => product.id === productId)?.name ?? '-';
 
+  const techColumns = [
+    { key: 'category', label: 'Kategorija', render: (entry) => categoryLabel(entry.category) },
+    {
+      key: 'techLevel', label: 'Tehnoloski nivo',
+      render: (entry) => (
+        <span className="co-bar-cell"><FillBar ratio={entry.techLevel} label={`Tehnoloski nivo: ${categoryLabel(entry.category)}`} />{Math.round(entry.techLevel * 100)}</span>
+      )
+    },
+    { key: 'hasLines', label: 'Linije', render: (entry) => (entry.hasLines ? 'Da' : 'Ne') }
+  ];
+  const projectColumns = [
+    { key: 'type', label: 'Projekat', render: (project) => PROJECT_TYPE_LABELS[project.projectType] ?? project.projectType },
+    { key: 'category', label: 'Kategorija', render: (project) => categoryLabel(project.category) },
+    { key: 'base', label: 'Osnova', render: (project) => (project.baseProductId ? productName(project.baseProductId) : '-') },
+    { key: 'cost', label: 'Trosak', render: (project) => formatMoney(project.cost) },
+    { key: 'startTurn', label: 'Pocetak', render: (project) => formatTurn(project.startTurn, timeline) },
+    { key: 'readyTurn', label: 'Gotovo', render: (project) => formatTurn(project.readyTurn, timeline) },
+    { key: 'status', label: 'Status', render: (project) => PROJECT_STATUS_LABELS[project.status] ?? project.status },
+    { key: 'result', label: 'Rezultat', render: (project) => (project.resultProductId ? productName(project.resultProductId) : '-') }
+  ];
+
   return (
     <div className="companies-section-grid">
-      <section className="panel-card">
-        <h3>Tehnologija po kategorijama</h3>
-        <table className="procurement-mini-table">
-          <thead><tr><th>Kategorija</th><th>Tehnoloski nivo</th><th>Linije</th></tr></thead>
-          <tbody>
-            {competencies.map((entry) => (
-              <tr key={entry.category}>
-                <td>{categoryLabel(entry.category)}</td>
-                <td>
-                  <div className="companies-kpi-bar"><span style={{ width: `${Math.round(entry.techLevel * 100)}%` }} /></div>
-                  {Math.round(entry.techLevel * 100)}
-                </td>
-                <td>{entry.hasLines ? 'Da' : 'Ne'}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </section>
+      <GamePanel eyebrow="Razvoj" title="Tehnologija po kategorijama" chamfered={false}>
+        <DataTable columns={techColumns} rows={competencies} rowKey="category" label="Tehnologija po kategorijama" emptyTitle="Nema kategorija" />
+      </GamePanel>
 
-      <section className="panel-card">
-        <h3>Najave</h3>
-        {announcements.length === 0 ? <p className="muted-text">Nema najava.</p> : (
+      <GamePanel eyebrow="Razvoj" title="Najave" chamfered={false}>
+        {announcements.length === 0 ? <EmptyState title="Nema najava" /> : (
           <ul className="procurement-feed">
             {announcements.map((entry) => (
               <li key={entry.id}>
                 {ANNOUNCEMENT_LABELS[entry.kind] ?? entry.kind} · {categoryLabel(entry.category)}
-                <span className="muted-text"> · {formatTurn(entry.expectedTurn, timeline)}{entry.status !== 'announced' ? ' · ostvareno' : ''}</span>
+                <span className="ui-muted"> · {formatTurn(entry.expectedTurn, timeline)}{entry.status !== 'announced' ? ' · ostvareno' : ''}</span>
               </li>
             ))}
           </ul>
         )}
-      </section>
+      </GamePanel>
 
-      <section className="panel-card companies-wide">
-        <h3>Razvojni projekti</h3>
-        {projects.length === 0 ? <p className="muted-text">Nema razvojnih projekata.</p> : (
-          <table className="procurement-mini-table">
-            <thead><tr><th>Projekat</th><th>Kategorija</th><th>Osnova</th><th>Trosak</th><th>Pocetak</th><th>Gotovo</th><th>Status</th><th>Rezultat</th></tr></thead>
-            <tbody>
-              {projects.map((project) => (
-                <tr key={project.id}>
-                  <td>{PROJECT_TYPE_LABELS[project.projectType] ?? project.projectType}</td>
-                  <td>{categoryLabel(project.category)}</td>
-                  <td>{project.baseProductId ? productName(project.baseProductId) : '-'}</td>
-                  <td>{formatMoney(project.cost)}</td>
-                  <td>{formatTurn(project.startTurn, timeline)}</td>
-                  <td>{formatTurn(project.readyTurn, timeline)}</td>
-                  <td>{PROJECT_STATUS_LABELS[project.status] ?? project.status}</td>
-                  <td>{project.resultProductId ? productName(project.resultProductId) : '-'}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
-      </section>
+      <GamePanel eyebrow="Razvoj" title="Razvojni projekti" chamfered={false} className="companies-wide">
+        <DataTable columns={projectColumns} rows={projects} label="Razvojni projekti" emptyTitle="Nema razvojnih projekata" />
+      </GamePanel>
     </div>
   );
 }

@@ -8,6 +8,7 @@ import {
 import { loadMandateOptionState } from '../../repositories/government/mandateRepository.js';
 import { loadBudgetShares, loadPotBalances, syncStatePots } from '../../repositories/simulationStateBudgetPotRepository.js';
 import { loadStateTurnIncomes } from '../../repositories/simulationStateIncomeRepository.js';
+import { findMemberRules } from '../../repositories/confederation/confederationRulesRepository.js';
 import { loadDefenseBudgetInput } from '../defense/defenseBudgetInput.js';
 import { eur } from '../defense/defensePlanService.js';
 import { buildMinistryInput, loadMinistryContext } from '../government/ministryPlannerInput.js';
@@ -29,6 +30,12 @@ function obligationReasons(items, potKey) {
 }
 
 async function militaryDesire(world, cap, balance = 0, mandatoryNext = 0, cycleTurns = 1) {
+  if (world) {
+    const rules = await findMemberRules(world.simulationId, world.stateId);
+    if (rules && rules.armyAllowed === false) {
+      return { desired: 0, reasons: ['Konfederacija ne dozvoljava vojsku: bez vojnog budzeta.'], invests: false };
+    }
+  }
   const input = world ? await loadDefenseBudgetInput(world, 0) : null;
   if (!input?.armies.length) return { desired: 0, reasons: ['Drzava nema vojsku.'], invests: false };
   const fill = input.armies.reduce((sum, army) => sum + army.request.fill, 0);

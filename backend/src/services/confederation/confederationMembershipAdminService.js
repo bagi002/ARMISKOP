@@ -1,5 +1,5 @@
-import { runExclusive } from '../../middleware/writeMutex.js';
 import { all } from '../../config/database.js';
+import { runExclusive } from '../../middleware/writeMutex.js';
 import {
   findConfederationMembership,
   insertConfederationMember,
@@ -35,14 +35,24 @@ async function updateConfederationContributionsRecord(simulationIdValue, stateId
     )
   }));
 
+  const { applyContributionStanceDrift } = await import('./memberStanceService.js');
+
+  // runExclusive je reentrantan pod multiplayerGate ALS scope-om; u GM-u sam uzima katanac.
   await runExclusive(() => withTransaction(async () => {
     const members = await listConfederationMemberRows(simulation.id, state.id);
-    const memberIds = new Set(members.map((member) => member.stateId));
+    const byId = new Map(members.map((member) => [member.stateId, member]));
     for (const entry of normalized) {
-      if (!memberIds.has(entry.memberStateId)) {
+      const current = byId.get(entry.memberStateId);
+      if (!current) {
         throw new Error(`Drzava #${entry.memberStateId} nije clanica ove konfederacije.`);
       }
       await updateConfederationContribution(simulation.id, entry.memberStateId, entry.contributionPercent);
+      await applyContributionStanceDrift(
+        simulation.id,
+        entry.memberStateId,
+        current.contributionPercent,
+        entry.contributionPercent
+      );
     }
   }));
 

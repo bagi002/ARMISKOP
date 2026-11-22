@@ -79,7 +79,7 @@ function TerritoryFields({ draft, update, participants, sides, confederationMemb
 
 function TerritoryRestorationFields() {
   return (
-    <p className="war-modal-note">
+    <p className="so-note">
       Sistem ce vratiti neto teritorijalne promene nastale u ovom ratu do potpisivanja, ukljucujuci zavrsene bitke,
       ranije mirovne prenose i vec priznate zone. Za okupirane zone ovog sporazuma koristi korak Teritorija.
     </p>
@@ -94,7 +94,7 @@ function DemilitarizedZoneFields({ draft, update, territoryMap, isBusy }) {
       </div>
       {territoryMap?.map.status === 'ready'
         ? <PeaceZoneCellPicker draft={draft} update={update} territoryMap={territoryMap} isBusy={isBusy} />
-        : <p className="form-message error">Demilitarizovana zona zahteva mapu simulacije.</p>}
+        : <p className="so-note is-error" role="alert">Demilitarizovana zona zahteva mapu simulacije.</p>}
     </>
   );
 }

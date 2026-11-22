@@ -147,6 +147,7 @@ function normalizeNewConfederationMemberDrafts(memberDrafts, options = {}) {
     return {
       name,
       startingBudgetEur: normalizeBudgetValue(resolveBudgetValue(memberDraft), `Pocetni budzet za ${rowLabel}`),
+      ...(memberDraft.nationalityId !== undefined ? { nationalityId: memberDraft.nationalityId } : {}),
       territoryKm2: normalizeTerritoryValue(resolveTerritoryValue(memberDraft), `Teritorija za ${rowLabel}`),
       contributionPercent: normalizeContributionPercent(
         memberDraft.contributionPercent,

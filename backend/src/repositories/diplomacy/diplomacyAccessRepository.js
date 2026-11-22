@@ -34,7 +34,7 @@ async function areStatesAtWar(simulationId, left, right) {
 
 async function listDiplomacyStates(simulationId) {
   const rows = await all(
-    'SELECT id, name, color, is_confederation FROM simulation_states WHERE simulation_id = ? AND is_un_entity = 0 ORDER BY name COLLATE NOCASE;',
+    'SELECT id, name, color, is_confederation FROM simulation_states WHERE simulation_id = ? AND is_un_entity = 0 AND absorbed_into_state_id IS NULL ORDER BY name COLLATE NOCASE;',
     [simulationId]
   );
   return rows.map((row) => ({ id: Number(row.id), name: row.name, color: row.color ?? null, isConfederation: Number(row.is_confederation) === 1 }));

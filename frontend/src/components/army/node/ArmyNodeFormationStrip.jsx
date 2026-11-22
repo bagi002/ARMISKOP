@@ -4,6 +4,8 @@ import ArmyUnitPersonnelEditor from '../ArmyUnitPersonnelEditor';
 import ArmyUnitEliteControl from './ArmyUnitEliteControl';
 import { formatFillPercent } from '../../../utils/armyNodeFormationUi';
 import { formatRoundedNumber } from '../../../utils/displayNumber';
+import { GameButton } from '../../ui';
+
 
 function resolveSummary(node, formation) {
   const parts = [];
@@ -50,27 +52,17 @@ function ArmyNodeFormationStrip({
             Popunjenost formacije {formatFillPercent(formation.fillRatio)}
             {isUnit && node.autoRefill ? <span className="army-readiness-badge is-active">Auto-popuna</span> : null}
           </strong>
-          <span className="muted-text">{typeLabel} · {resolveSummary(node, formation)}</span>
+          <span className="ui-muted">{typeLabel} · {resolveSummary(node, formation)}</span>
         </div>
         <div className="army-formation-actions">
-          <button
-            type="button"
-            className="button secondary"
-            disabled={!canRefill || isSaving}
-            title={canRefill ? 'Prebaci najbolje naoruzanje iz Rezerve do formacijske tablice' : 'Nema nedostajuceg naoruzanja'}
-            onClick={() => onRefillNode(node)}
+          <GameButton disabled={!canRefill || isSaving} title={canRefill ? 'Prebaci najbolje naoruzanje iz Rezerve do formacijske tablice' : 'Nema nedostajuceg naoruzanja'} onClick={() => onRefillNode(node)}
           >
             Popuni iz Rezerve
-          </button>
-          <button
-            type="button"
-            className="button secondary"
-            disabled={isSaving}
-            title="Zamijeni slabije naoruzanje u jedinicama jacim iz Rezerve, po poenu po komadu"
-            onClick={() => onUpgradeNode(node)}
+          </GameButton>
+          <GameButton disabled={isSaving} title="Zamijeni slabije naoruzanje u jedinicama jacim iz Rezerve, po poenu po komadu" onClick={() => onUpgradeNode(node)}
           >
             Modernizuj iz Rezerve
-          </button>
+          </GameButton>
         </div>
       </div>
 
@@ -82,7 +74,7 @@ function ArmyNodeFormationStrip({
         </details>
       ) : null}
       {lacksRifles ? (
-        <p className="muted-text army-formation-note">
+        <p className="ui-muted army-formation-note">
           Mjesto za ostalo naoruzanje racuna se samo po vojnicima sa puskom; visak ide u Rezervu. Dopuni puske da bi jedinice mogle da prime ostalo.
         </p>
       ) : null}

@@ -1,3 +1,4 @@
+import GamePanel from '../ui/GamePanel';
 import { formatUpkeepRateLabel } from '../../utils/armyReadinessUi';
 import { formatRoundedNumber } from '../../utils/displayNumber';
 
@@ -14,18 +15,18 @@ function ArmyReadinessCard({ upkeep }) {
   const total = buckets.reduce((sum, bucket) => sum + Number(bucket.quantity ?? 0), 0);
 
   return (
-    <section className="panel-card army-card">
+    <GamePanel chamfered={false} className="army-card">
       <header className="army-card-head">
         <h2>Spremnost i odrzavanje</h2>
         <strong className="army-card-head-value negative">−{formatRoundedNumber(upkeep?.perTurn ?? 0)} EUR / potez</strong>
       </header>
-      <p className="muted-text army-card-note">Odrzavanje: {formatUpkeepRateLabel()}</p>
+      <p className="ui-muted army-card-note">Odrzavanje: {formatUpkeepRateLabel()}</p>
       {total > 0 ? (
-        <div className="army-readiness-bar" role="img" aria-label="Podela naoruzanja po spremnosti">
-          {buckets.filter((bucket) => bucket.quantity > 0).map((bucket) => (
-            <span key={bucket.key} className={bucket.tone} style={{ width: `${(bucket.quantity / total) * 100}%` }} />
-          ))}
-        </div>
+        <svg className="army-readiness-bar" viewBox="0 0 100 10" preserveAspectRatio="none" role="img" aria-label="Podela naoruzanja po spremnosti">
+          {buckets.map((bucket, index) => <rect key={bucket.key} className={bucket.tone} height="10"
+            x={buckets.slice(0, index).reduce((sum, entry) => sum + entry.quantity, 0) / total * 100}
+            width={bucket.quantity / total * 100} />)}
+        </svg>
       ) : null}
       <ul className="army-readiness-list">
         {buckets.map((bucket) => (
@@ -40,7 +41,7 @@ function ArmyReadinessCard({ upkeep }) {
           </li>
         ))}
       </ul>
-    </section>
+    </GamePanel>
   );
 }
 

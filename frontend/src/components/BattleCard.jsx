@@ -2,6 +2,8 @@ import { Link } from 'react-router-dom';
 import WarStatusBadge from './WarStatusBadge';
 import { formatPoints, formatTerritory, formatWarDate } from '../utils/simulationWarsUi';
 import { resolveFrontScalePercent } from '../utils/simulationBattleUi';
+import { describeLastRound } from '../utils/warHubUi';
+import { Chip, GameButton } from './ui';
 
 function BattleFrontPreview({ battle }) {
   const originPercent = resolveFrontScalePercent(0, battle.targetTerritory, battle.backlineTerritory);
@@ -11,16 +13,12 @@ function BattleFrontPreview({ battle }) {
   const width = Math.abs(currentPercent - originPercent);
 
   return (
-    <div className="battle-front-preview" aria-hidden="true">
-      <div className="battle-front-preview-track">
-        <span className="battle-front-preview-origin" style={{ left: `${originPercent}%` }} />
-        <span
-          className={`battle-front-preview-fill ${isAttackerAhead ? 'attacker' : 'defender'}`}
-          style={{ left: `${left}%`, width: `${width}%` }}
-        />
-        <span className={`battle-front-preview-head ${isAttackerAhead ? 'attacker' : 'defender'}`} style={{ left: `${currentPercent}%` }} />
-      </div>
-    </div>
+    <svg className="battle-front-preview" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true">
+      <rect className="battle-front-preview-track" x="0" y="2" width="100" height="6" />
+      <rect className={`battle-front-preview-fill ${isAttackerAhead ? 'attacker' : 'defender'}`} x={left} y="2" width={width} height="6" />
+      <rect className="battle-front-preview-origin" x={Math.max(0, originPercent - 0.3)} y="0" width="0.6" height="10" />
+      <rect className={`battle-front-preview-head ${isAttackerAhead ? 'attacker' : 'defender'}`} x={Math.max(0, Math.min(99, currentPercent - 0.6))} y="0" width="1.2" height="10" />
+    </svg>
   );
 }
 
@@ -34,6 +32,7 @@ function BattleCard({ battle, simulationId, warId }) {
             <Link to={`/simulations/${simulationId}/wars/${warId}/battles/${battle.id}`}>{battle.name}</Link>
           </h4>
         </div>
+        {battle.isMine ? <Chip tone="gold">Moja bitka</Chip> : null}
         <WarStatusBadge
           status={battle.status}
           activeLabel="U toku"
@@ -51,6 +50,8 @@ function BattleCard({ battle, simulationId, warId }) {
       </p>
 
       {battle.isContact ? null : <BattleFrontPreview battle={battle} />}
+      {/* Status posljednje runde (REQ-SW-610). */}
+      {describeLastRound(battle, formatTerritory) ? <p className="battle-card-round">{describeLastRound(battle, formatTerritory)}</p> : null}
 
       <dl className="battle-card-meta">
         {battle.isContact ? null : (
@@ -96,9 +97,9 @@ function BattleCard({ battle, simulationId, warId }) {
       </dl>
 
       <footer className="battle-card-footer">
-        <Link to={`/simulations/${simulationId}/wars/${warId}/battles/${battle.id}`} className="button secondary small">
+        <GameButton size="small" to={`/simulations/${simulationId}/wars/${warId}/battles/${battle.id}`}>
           Otvori bitku
-        </Link>
+        </GameButton>
         {battle.status === 'completed' && battle.completionReasonLabel ? (
           <span className="battle-card-reason">{battle.completionReasonLabel}</span>
         ) : null}

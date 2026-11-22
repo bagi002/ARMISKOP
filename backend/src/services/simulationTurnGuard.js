@@ -2,7 +2,8 @@ import { findTurnNumber } from '../repositories/simulationTurnReadinessRepositor
 import { conflictError, validationError } from './warErrors.js';
 
 // Obracun poteza (commit + sve AI faze) se izvrsava najvise jednom istovremeno po simulaciji.
-const activeTurns = new Set();
+// Vrijednost je potez od kojeg je obracun poceo: expectedTurnNumber pozivaoca (REQ-SW-665).
+const activeTurns = new Map();
 
 function parseExpectedTurnNumber(payloadValue) {
   const value = payloadValue?.expectedTurnNumber;
@@ -29,13 +30,25 @@ async function runTurnExclusive(simulationId, expectedTurnNumber, execute) {
   if (activeTurns.has(simulationId)) {
     throw conflictError('Potez se vec obracunava; sacekaj da se zavrsi.', 'turn_in_progress');
   }
-  activeTurns.add(simulationId);
+  activeTurns.set(simulationId, null);
   try {
     await ensureExpectedTurn(simulationId, expectedTurnNumber);
+    activeTurns.set(simulationId, expectedTurnNumber);
     return await execute();
   } finally {
     activeTurns.delete(simulationId);
   }
 }
 
-export { parseExpectedTurnNumber, runTurnExclusive };
+// Novi broj je upisan odmah posle osnovnog obracuna, a AI faze i hronika tek slijede:
+// igracima se objavljuje tek kada je cio obracun gotov (REQ-SW-665).
+async function findCompletedTurnNumber(simulationId) {
+  const current = await findTurnNumber(simulationId);
+  return activeTurns.get(Number(simulationId)) ?? current;
+}
+
+function isTurnProcessing(simulationId) {
+  return activeTurns.has(Number(simulationId));
+}
+
+export { findCompletedTurnNumber, isTurnProcessing, parseExpectedTurnNumber, runTurnExclusive };

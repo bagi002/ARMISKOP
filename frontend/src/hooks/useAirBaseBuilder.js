@@ -3,7 +3,7 @@ import { buildSimulationAirBase } from '../api/simulationBattleRulesApi';
 import { resolveAirBaseSite } from '../utils/airBaseUi';
 
 // Izgradnja vazduhoplovne baze sa mape (REQ-SW-357): ukljuci nacin rada, klikni svoju celiju van grada,
-// pa potvrdi cijenu. onAirBasesChange dobija novu listu baza.
+// pa potvrdi cijenu. onAirBasesChange dobija novu listu baza i maglu rata (REQ-SW-616; nova baza siri vidokrug).
 function useAirBaseBuilder({ simulationId, record, canCommand, onAirBasesChange }) {
   const [isActive, setIsActive] = useState(false);
   const [site, setSite] = useState(null);
@@ -32,7 +32,7 @@ function useAirBaseBuilder({ simulationId, record, canCommand, onAirBasesChange 
     setMessage('');
     try {
       const response = await buildSimulationAirBase(simulationId, site.stateId, site.cell);
-      onAirBasesChange(response.airBases ?? []);
+      onAirBasesChange(response.airBases ?? [], response.fog);
       setSite(null);
       setIsActive(false);
     } catch (error) {

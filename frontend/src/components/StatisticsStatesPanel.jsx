@@ -3,6 +3,7 @@ import { METRIC_GROUPS, metricsOfGroup } from '../utils/statisticsExtraMetrics';
 import { STATE_METRICS, seriesValues, summarizeValues } from '../utils/statisticsUi';
 import { topIds } from '../utils/statisticsOverviewUi';
 import { NATIONALITY_MODES, WORLD_KEY } from '../utils/statisticsNationalityUi';
+import { GamePanel } from './ui';
 import StatisticsCategoryChart from './StatisticsCategoryChart';
 import StatisticsLineChart from './StatisticsLineChart';
 import StatisticsMetricTabs from './StatisticsMetricTabs';
@@ -20,7 +21,7 @@ const BREAKDOWNS = [
 
 const metricReader = (key) => (point) => point[key];
 
-// initialStateId/initialMetricKey: drzava i pokazatelj otvoreni iz Pregleda (REQ-SW-500).
+// initialStateId/initialMetricKey: drzava i pokazatelj otvoreni iz Pregleda (REQ-SW-500, REQ-SW-631).
 function StatisticsStatesPanel({ turns, states, categories, nationalities, initialStateId = null, initialMetricKey = null }) {
   const [metricKey, setMetricKey] = useState(() => (STATE_METRICS.some((item) => item.key === initialMetricKey) ? initialMetricKey : 'armyPoints'));
   const [breakdown, setBreakdown] = useState('states');
@@ -48,12 +49,11 @@ function StatisticsStatesPanel({ turns, states, categories, nationalities, initi
 
   return (
     <>
-      <section className="panel-card economy-card stats-card stats-workspace">
+      <GamePanel chamfered={false} className="economy-card stats-card stats-workspace" title="Drzave kroz vreme">
         <header className="stats-workspace-head">
-          <h2>Drzave kroz vreme</h2>
           <StatisticsSegmented options={METRIC_GROUPS} activeKey={groupKey} onChange={changeGroup} label="Grupa pokazatelja" />
           <StatisticsMetricTabs metrics={groupMetrics} activeKey={metricKey} onChange={setMetricKey} />
-          {metric.note ? <p className="muted-text stats-metric-note">{metric.note}</p> : null}
+          {metric.note ? <p className="so-note stats-metric-note">{metric.note}</p> : null}
         </header>
         <div className="stats-controls">
           {isPopulation ? <StatisticsSegmented options={BREAKDOWNS} activeKey={breakdown} onChange={setBreakdown} label="Raspodela stanovnistva" /> : null}
@@ -101,10 +101,9 @@ function StatisticsStatesPanel({ turns, states, categories, nationalities, initi
             ) : null}
           </>
         )}
-      </section>
-      <section className="panel-card economy-card stats-card">
+      </GamePanel>
+      <GamePanel chamfered={false} className="economy-card stats-card" title="Vojska drzave po kategorijama">
         <header className="stats-workspace-head is-row">
-          <h2>Vojska drzave po kategorijama</h2>
           <label className="stats-select">
             <span className="stats-control-label">Drzava</span>
             <select value={focusedId ?? ''} onChange={(event) => setFocusedId(Number(event.target.value))}>
@@ -113,7 +112,7 @@ function StatisticsStatesPanel({ turns, states, categories, nationalities, initi
           </label>
         </header>
         <StatisticsCategoryChart turns={turns} series={focused?.series} categories={categories} emptyText="Drzava nema snimaka." />
-      </section>
+      </GamePanel>
     </>
   );
 }

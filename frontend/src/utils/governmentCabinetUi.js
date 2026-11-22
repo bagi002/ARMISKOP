@@ -1,0 +1,134 @@
+import { PENDING_DECISION_STATUS_LABELS, findMandateOption, resolveMandatePostLabel } from './governmentEngine.js';
+import { formatStrength, postColor, postIcon, postShortLabel } from './governmentUi.js';
+import { RIGHTS_ANSWER_KIND, describeRightsAnswer } from '../../../shared/confederation/index.js';
+import { describeChangeActor, describeChangeLine } from './mandateUi.js';
+
+// Vlada "Moje drzave" (REQ-SW-624): kartice kabineta, kartice odluka koje cekaju premijera,
+// vremenska linija resora i poredjenje kandidata. Sve funkcije su ciste (bez Reacta).
+
+const KIND_CONSEQUENCE = Object.freeze({
+  independence_response: 'Rat otvara sukob sa republikom; mirno rjesenje trazi prolaz jedinica i procenat raspada.',
+  confederation_rights_demand: 'Prihvatanjem republika dobija trazena prava; kontrom mijenjas doprinos koji placa.',
+  confederation_rights_propose: 'Posalji premijeru KF trazeni doprinos i prava; odbijanjem preskaces ovaj dvogodisnji ciklus. Odgovor stize kao depesa: AI premijer odgovara u sljedecem potezu, igrac ili GM do isteka roka. Stanje pratis na kartici Odnosi.'
+});
+const DEFAULT_CONSEQUENCE = 'Prihvacena se izvrsava pri obracunu poteza; odbijena ili istekla se ne izvrsava.';
+const DECISION_TONES = Object.freeze({ confirmed: 'green', rejected: 'red', expired: 'neutral', failed: 'red', pending: 'gold' });
+
+function initialsOf(holder) {
+  return `${holder?.firstName?.[0] ?? holder?.fullName?.[0] ?? ''}${holder?.lastName?.[0] ?? ''}`.toUpperCase();
+}
+
+function seatEffect(post) {
+  if (post.isPremier && post.coordination) return `Jaca sve ministre za ${formatStrength(post.coordination - 1)}`;
+  return post.contribution?.effectText ?? '';
+}
+
+// Kartica jednog mjesta u kabinetu; control (AI vodi / igrac) samo kada je trazeno (GM).
+function buildCabinetSeat(post, { managed = false, showControl = false } = {}) {
+  const { holder } = post;
+  const level = Math.max(0, Math.min(10, Number(holder?.perkLevel) || 0));
+  return {
+    key: post.post,
+    label: post.label,
+    role: postShortLabel(post.post),
+    icon: postIcon(post.post),
+    color: postColor(post.post),
+    isPremier: Boolean(post.isPremier),
+    vacant: !holder,
+    initials: holder ? initialsOf(holder) : '',
+    name: holder?.fullName ?? (post.isPremier ? 'Bez premijera' : 'Upraznjeno'),
+    style: holder ? (holder.perkLabel ? `Perk ${holder.perkLabel}` : 'bez perka') : (managed ? 'vodi v.d. po mandatu' : 'resor ne daje bonus'),
+    competence: holder ? { percent: level * 10, text: `${level}/10` } : null,
+    effect: seatEffect(post),
+    weak: Boolean(post.contribution && !post.contribution.matching && !post.isPremier),
+    control: showControl ? (managed ? { label: 'AI vodi', tone: 'blue' } : { label: 'Igrac', tone: 'neutral' }) : null
+  };
+}
+
+function buildCabinet(record, { showControl = false } = {}) {
+  const seats = (record?.posts ?? []).map((post) => buildCabinetSeat(post, { managed: Boolean(record.managed?.[post.post]), showControl }));
+  const [premier = null, ...ministers] = seats;
+  return { premier, ministers };
+}
+
+// Pokazatelji iznad kabineta: popunjenost, koordinacija, odluke i resori pod mandatom.
+function buildCabinetKpis(record) {
+  const posts = record?.posts ?? [];
+  const filled = posts.filter((post) => post.holder).length;
+  const managed = posts.filter((post) => record.managed?.[post.post]).length;
+  const pending = record?.pendingDecisions?.length ?? 0;
+  const coordination = Number(record?.coordination) || 1;
+  return [
+    { key: 'filled', label: 'Popunjena mjesta', value: `${filled}/${posts.length}`, hint: filled < posts.length ? 'prazan resor ne daje bonus' : 'kabinet je pun', tone: filled < posts.length ? 'gold' : 'green' },
+    { key: 'coordination', label: 'Koordinacija premijera', value: coordination > 1 ? `+${formatStrength(coordination - 1)}` : '—', hint: 'jaca bonuse svih ministara', tone: coordination > 1 ? 'green' : 'neutral' },
+    { key: 'pending', label: 'Odluke na cekanju', value: pending ? String(pending) : 'Nema', hint: pending ? 'cekaju tvoj odgovor' : 'nista ne ceka', tone: pending ? 'red' : 'neutral' },
+    { key: 'managed', label: 'Resori pod mandatom', value: `${managed}/${posts.length}`, hint: 'sami rade po smjernicama', tone: managed ? 'blue' : 'neutral' }
+  ];
+}
+
+function describeDeadline(expiresTurn, turnNumber) {
+  const left = Number(expiresTurn) - Number(turnNumber ?? 0);
+  if (left <= 0) return { text: 'Rok: ovaj potez', urgent: true };
+  return { text: `Rok: jos ${left} ${left === 1 ? 'potez' : 'poteza'} (potez ${expiresTurn})`, urgent: false };
+}
+
+// Kartica odluke: ko predlaze, sta, posljedica i rok.
+function describePendingDecision(decision, record) {
+  const post = record?.posts?.find((entry) => entry.post === decision.post);
+  const office = post?.label ?? resolveMandatePostLabel(decision.post);
+  return {
+    id: decision.id,
+    title: decision.summary || findMandateOption(decision.optionKey)?.label || decision.kind,
+    proposer: `${office} · ${post?.holder?.fullName ?? 'v.d.'}`,
+    option: findMandateOption(decision.optionKey)?.label ?? '',
+    color: postColor(decision.post),
+    consequence: decision.kind === RIGHTS_ANSWER_KIND
+      ? describeRightsAnswer(decision.payload)
+      : KIND_CONSEQUENCE[decision.kind] ?? DEFAULT_CONSEQUENCE,
+    deadline: describeDeadline(decision.expiresTurn, record?.turnNumber)
+  };
+}
+
+// Vremenska linija resora: izmjene mandata i rijesene odluke funkcije, najnovije prvo.
+function buildMinistryTimeline({ changes = [], decisions = [], post }) {
+  const fromChanges = changes.map((change) => ({
+    key: `c${change.id}`,
+    turn: Number(change.turnNumber) || 0,
+    tag: 'Smjernica',
+    tone: 'blue',
+    title: change.optionKey ? findMandateOption(change.optionKey)?.label ?? change.optionKey : 'Mandat',
+    text: describeChangeLine(change),
+    actor: describeChangeActor(change)
+  }));
+  const fromDecisions = decisions.filter((decision) => decision.post === post).map((decision) => ({
+    key: `d${decision.id}`,
+    turn: Number(decision.resolvedTurn ?? decision.createdTurn) || 0,
+    tag: PENDING_DECISION_STATUS_LABELS[decision.status] ?? decision.status,
+    tone: DECISION_TONES[decision.status] ?? 'neutral',
+    title: decision.summary || decision.kind,
+    text: decision.resultNote ?? '',
+    actor: ''
+  }));
+  return [...fromChanges, ...fromDecisions].sort((left, right) => right.turn - left.turn || right.key.localeCompare(left.key));
+}
+
+// Poredjenje kandidata: kompetencija, snaga na ovoj funkciji i razlika prema sadasnjem nosiocu.
+function buildCandidateRows(ranked, post) {
+  const current = post?.holder ? Number(post.contribution?.strength) || 0 : 0;
+  const best = Math.max(0, ...ranked.map((entry) => entry.strength));
+  return ranked.map((entry) => {
+    const strength = Number(entry.strength) || 0;
+    const delta = Math.round((strength - current) * 100);
+    return {
+      ...entry,
+      level: Number(entry.candidate.perkLevel) || 0,
+      strengthPercent: Math.round(strength * 100),
+      barPercent: best > 0 ? Math.round((strength / best) * 100) : 0,
+      delta,
+      deltaText: post?.holder ? `${delta > 0 ? '+' : delta < 0 ? '−' : '±'}${Math.abs(delta)}% od sadasnjeg` : 'popunjava prazno mjesto',
+      isBest: strength > 0 && strength === best
+    };
+  });
+}
+
+export { buildCabinet, buildCabinetKpis, buildCabinetSeat, buildCandidateRows, buildMinistryTimeline, describeDeadline, describePendingDecision };

@@ -1,58 +1,36 @@
+import { useMemo } from 'react';
 import { EngineerAvatar, SkillChip } from './EducationBadges';
 import { CareerMeter, EngineerLevelCell, EngineerStateCell, EngineerWorkplace } from './EngineerCells';
 import EngineerPerkChip from '../government/EngineerPerkChip';
+import { ENGINEER_TABLE_COLUMNS } from '../../utils/educationTablesUi';
+import { DataTable } from '../ui';
 
-// Red se bira klikom ili tastaturom (Enter/razmak) i otvara bocni detalj (REQ-SW-258).
+// Inzenjeri kao DataTable (REQ-SW-258, REQ-SW-589): sortiranje klikom na zaglavlje, izabrani red (klik ili Enter) otvara bocni detalj.
 function EngineersTable({ simulationId, engineers, selectedId, onSelect }) {
+  const columns = useMemo(() => {
+    const renderers = {
+      fullName: (engineer) => (
+        <span className="engineer-name-cell">
+          <EngineerAvatar engineer={engineer} size="sm" />
+          <span>
+            <strong>{engineer.fullName}</strong>
+            <small className="ui-muted">{engineer.universityName}</small>
+          </span>
+        </span>
+      ),
+      skill: (engineer) => <SkillChip skill={engineer.skill} />,
+      level: (engineer) => <EngineerLevelCell engineer={engineer} />,
+      perk: (engineer) => <EngineerPerkChip engineer={engineer} />,
+      workStateName: (engineer) => <EngineerStateCell engineer={engineer} />,
+      workplace: (engineer) => <EngineerWorkplace simulationId={simulationId} engineer={engineer} />,
+      remainingTurns: (engineer) => <CareerMeter remainingTurns={engineer.remainingTurns} />
+    };
+    return ENGINEER_TABLE_COLUMNS.map((column) => ({ ...column, render: renderers[column.key] }));
+  }, [simulationId]);
+
   return (
-    <div className="selectable-table-wrap">
-      <table className="selectable-table engineers-table" aria-label="Inzenjeri">
-        <thead>
-          <tr>
-            <th>Inzenjer</th>
-            <th>Vestina</th>
-            <th>Nivo</th>
-            <th>Perk</th>
-            <th>Drzava</th>
-            <th>Posao</th>
-            <th>Karijera</th>
-          </tr>
-        </thead>
-        <tbody>
-          {engineers.map((engineer) => (
-            <tr
-              key={engineer.id}
-              className={String(engineer.id) === selectedId ? 'selected' : ''}
-              tabIndex={0}
-              aria-selected={String(engineer.id) === selectedId}
-              onClick={() => onSelect(String(engineer.id))}
-              onKeyDown={(event) => {
-                if (event.key === 'Enter' || event.key === ' ') {
-                  event.preventDefault();
-                  onSelect(String(engineer.id));
-                }
-              }}
-            >
-              <td data-label="Inzenjer">
-                <span className="engineer-name-cell">
-                  <EngineerAvatar engineer={engineer} size="sm" />
-                  <span>
-                    <strong>{engineer.fullName}</strong>
-                    <small className="muted-text">{engineer.universityName}</small>
-                  </span>
-                </span>
-              </td>
-              <td data-label="Vestina"><SkillChip skill={engineer.skill} /></td>
-              <td data-label="Nivo"><EngineerLevelCell engineer={engineer} /></td>
-              <td data-label="Perk"><EngineerPerkChip engineer={engineer} /></td>
-              <td data-label="Drzava"><EngineerStateCell engineer={engineer} /></td>
-              <td data-label="Posao"><EngineerWorkplace simulationId={simulationId} engineer={engineer} /></td>
-              <td data-label="Karijera"><CareerMeter remainingTurns={engineer.remainingTurns} /></td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+    <DataTable columns={columns} rows={engineers} selectedKey={selectedId ? Number(selectedId) : undefined}
+      onSelect={(engineer) => onSelect(String(engineer.id))} label="Inzenjeri" emptyTitle="Nema inzenjera" />
   );
 }
 

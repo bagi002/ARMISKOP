@@ -15,22 +15,14 @@ import DashCard from '../DashCard';
 import ArmyBudgetAllocationBar from './ArmyBudgetAllocationBar';
 import ArmyBudgetCard from './ArmyBudgetCard';
 import ArmyBudgetTransferForm from './ArmyBudgetTransferForm';
+import { GameButton, StatTile, ErrorState, LoadingState, EmptyState } from '../../ui';
 
-function SummaryTile({ label, value, hint, tone = '' }) {
-  return (
-    <div className={`budget-summary-tile ${tone}`}>
-      <span>{label}</span>
-      <strong>{value}</strong>
-      {hint ? <small>{hint}</small> : null}
-    </div>
-  );
-}
 
 // Budzeti vojski na kartici Vojska stranice drzave (REQ-SW-388): sazetak, raspodjela priliva, kartica po vojsci, prenos.
 function ArmyBudgetsPanel({ simulationId, stateId }) {
   const { ownsState } = useMultiplayer();
   const canEdit = ownsState(stateId);
-  const { view, error, loading, saveShares, transfer } = useArmyBudgets(simulationId, stateId);
+  const { view, error, saveShares, transfer } = useArmyBudgets(simulationId, stateId);
   const [draft, setDraft] = useState({});
   const [message, setMessage] = useState(null);
   const [saving, setSaving] = useState(false);
@@ -40,7 +32,7 @@ function ArmyBudgetsPanel({ simulationId, stateId }) {
   if (!view) {
     return (
       <DashCard title="Budzeti vojski">
-        <p className={error ? 'form-message error' : 'muted-text'}>{error || (loading ? 'Ucitavanje...' : '')}</p>
+        <>{error ? <ErrorState message={error} /> : <LoadingState message="Ucitavanje budzeta vojski..." />}</>
       </DashCard>
     );
   }
@@ -65,24 +57,17 @@ function ArmyBudgetsPanel({ simulationId, stateId }) {
   return (
     <div className="army-budgets-view">
       <section className="budget-summary">
-        <SummaryTile label="Kasa Vojska" value={formatEur(view.military)} hint="budzeti vojski + nerasporedjeno" />
-        <SummaryTile label="Nerasporedjeno" value={formatEur(view.unassigned.balance)} hint={`ministarstvo odbrane, ${view.unassigned.percent}% priliva`}
-          tone={view.unassigned.balance < 0 ? 'is-bad' : ''} />
-        <SummaryTile label="Obaveze vojski / potez" value={`-${formatEur(obligations)}`} hint="plate, odrzavanje, rate" tone="is-bad" />
-        <SummaryTile label="Upozorenja" value={negative.length ? `${negative.length}` : 'Nema'}
+        <StatTile label="Kasa Vojska" value={formatEur(view.military)} hint="budzeti vojski + nerasporedjeno" />
+        <StatTile label="Nerasporedjeno" value={formatEur(view.unassigned.balance)} hint={`ministarstvo odbrane, ${view.unassigned.percent}% priliva`}
+          tone={view.unassigned.balance < 0 ? 'red' : 'neutral'} />
+        <StatTile label="Obaveze vojski / potez" value={`-${formatEur(obligations)}`} hint="plate, odrzavanje, rate" tone="red" />
+        <StatTile label="Upozorenja" value={negative.length ? `${negative.length}` : 'Nema'}
           hint={negative.length ? `u minusu: ${negative.map((army) => army.name).join(', ')}` : 'nijedna vojska nije u minusu'}
-          tone={negative.length ? 'is-bad' : ''} />
+          tone={negative.length ? 'red' : 'neutral'} />
       </section>
 
-      {view.armies.length === 0 ? <DashCard title="Budzeti vojski"><p className="muted-text">Drzava nema vojski.</p></DashCard> : (
+      {view.armies.length === 0 ? <EmptyState title="Nema vojski" message="Nerasporedjenom kasom upravlja ministarstvo odbrane." /> : (
         <>
-          <div className="army-budget-grid">
-            {view.armies.map((army, index) => (
-              <ArmyBudgetCard key={army.armyId} simulationId={simulationId} army={army} color={resolveArmyColor(index)}
-                share={draft[army.armyId]} canEdit={canEdit} onShareChange={changeShare} />
-            ))}
-          </div>
-
           <DashCard title="Raspodjela priliva kase Vojska" meta={canEdit ? null : 'samo vlasnik drzave mijenja procente'} className="budget-allocation-card">
             <ArmyBudgetAllocationBar armies={view.armies} draft={draft} total={total} />
             <div className="budget-allocation-actions">
@@ -90,14 +75,21 @@ function ArmyBudgetsPanel({ simulationId, stateId }) {
               {dirty ? <span className="budget-pill is-warn">Nesacuvane izmjene</span> : null}
               {canEdit ? (
                 <div className="budget-allocation-buttons">
-                  <button type="button" className="button ghost" onClick={() => setDraft(equalSharesDraft(view))}>Jednako svima</button>
-                  <button type="button" className="button ghost" onClick={() => setDraft(sharesDraftFromView(view))} disabled={!dirty}>Ponisti</button>
-                  <button type="button" className="button" onClick={save} disabled={!dirty || total > 100 || saving}>{saving ? 'Cuvanje...' : 'Sacuvaj procente'}</button>
+                  <GameButton variant="ghost" onClick={() => setDraft(equalSharesDraft(view))}>Jednako svima</GameButton>
+                  <GameButton variant="ghost" onClick={() => setDraft(sharesDraftFromView(view))} disabled={!dirty}>Ponisti</GameButton>
+                  <GameButton variant="primary" onClick={save} disabled={!dirty || total > 100 || saving}>{saving ? 'Cuvanje...' : 'Sacuvaj procente'}</GameButton>
                 </div>
               ) : null}
             </div>
             {message ? <p className={`form-message ${message.tone}`}>{message.text}</p> : null}
           </DashCard>
+
+          <div className="army-budget-grid">
+            {view.armies.map((army, index) => (
+              <ArmyBudgetCard key={army.armyId} simulationId={simulationId} army={army} color={resolveArmyColor(index)}
+                share={draft[army.armyId]} canEdit={canEdit} onShareChange={changeShare} />
+            ))}
+          </div>
 
           {canEdit ? (
             <DashCard title="Prenos novca" meta="kasa Vojska se ne mijenja" className="budget-transfer-card">

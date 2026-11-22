@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import WarModalShell from './WarModalShell';
 import WarSideEditor from './WarSideEditor';
+import { GameButton } from './ui';
+
 
 function WarParticipantsModal({ war, availableParticipantOptions, isSaving, errorMessage, onClose, onSubmit }) {
   const [side, setSide] = useState('A');
@@ -20,12 +22,11 @@ function WarParticipantsModal({ war, availableParticipantOptions, isSaving, erro
     <WarModalShell
       kicker="Prosirenje sukoba"
       title="Dodaj ucesnike u rat"
-      titleId="war-participants-title"
       isBusy={isSaving}
       onClose={onClose}
       className="war-participants-modal"
     >
-      <form className="simulation-form" onSubmit={handleSubmit}>
+      <form className="war-kit-form" onSubmit={handleSubmit}>
         <div className="war-side-toggle" role="radiogroup" aria-label="Strana rata">
           {[
             { key: 'A', label: war.sideAName },
@@ -57,19 +58,19 @@ function WarParticipantsModal({ war, availableParticipantOptions, isSaving, erro
           onParticipantsChange={setParticipantIds}
         />
 
-        <p className="war-modal-note">
+        <p className="so-note">
           Novi ucesnici ulaze u rat na trenutni datum simulacije. Clanice konfederacije ne ulaze automatski, niti konfederacija ulazi
           zbog clanice. Postojeci ucesnici se ne mogu prebaciti na suprotnu stranu.
         </p>
-        {errorMessage ? <p className="form-message error">{errorMessage}</p> : null}
+        {errorMessage ? <p className="so-note is-error" role="alert">{errorMessage}</p> : null}
 
-        <div className="form-actions">
-          <button type="submit" className="button primary" disabled={isSaving || participantIds.length === 0}>
+        <div className="ui-modal-actions">
+          <GameButton variant="primary" type="submit" disabled={isSaving || participantIds.length === 0}>
             {isSaving ? 'Dodavanje...' : `Dodaj na stranu ${side}`}
-          </button>
-          <button type="button" className="button ghost" onClick={onClose} disabled={isSaving}>
+          </GameButton>
+          <GameButton variant="ghost" onClick={onClose} disabled={isSaving}>
             Odustani
-          </button>
+          </GameButton>
         </div>
       </form>
     </WarModalShell>

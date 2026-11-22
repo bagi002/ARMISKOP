@@ -1,19 +1,41 @@
 import { useState } from 'react';
 import { answerPendingDecision } from '../../api/simulationGovernmentApi';
-import { resolveMandatePostLabel } from '../../utils/governmentEngine';
+import { announceOpenItemsChanged } from '../../utils/dispatchUi';
+import { describePendingDecision } from '../../utils/governmentCabinetUi';
+import { GamePanel } from '../ui';
 import PendingDecisionActions from './PendingDecisionActions';
 
-// Traka "Odluke koje cekaju potvrdu" (REQ-SW-378, REQ-SW-380, REQ-SW-524).
-function PendingDecisionsBar({ simulationId, stateId, decisions, canEdit, onAnswered }) {
+function DecisionCard({ decision, record, busy, canEdit, onAnswer }) {
+  const card = describePendingDecision(decision, record);
+  return (
+    <li className={`gov-decision${card.deadline.urgent ? ' is-urgent' : ''}`} style={{ '--gov-color': card.color }}>
+      <div className="gov-decision-head">
+        <span className="gov-decision-from">{card.proposer}</span>
+        <span className="gov-decision-deadline">{card.deadline.text}</span>
+      </div>
+      <strong className="gov-decision-title">{card.title}</strong>
+      {card.option ? <span className="gov-decision-option">Opcija mandata: {card.option}</span> : null}
+      <p className="gov-decision-consequence">{card.consequence}</p>
+      {canEdit
+        ? <PendingDecisionActions decision={decision} busy={busy} canEdit onAnswer={onAnswer} />
+        : <span className="so-note">Odgovara vlasnik drzave.</span>}
+    </li>
+  );
+}
+
+// Odluke koje cekaju premijera (REQ-SW-624; ranije REQ-SW-378, REQ-SW-380, REQ-SW-524): kartice sa predlagacem,
+// posljedicom i rokom; Prihvati / Odbij / Kontra su na kartici, bez odlaska na drugi ekran.
+function PendingDecisionsBar({ simulationId, stateId, record, canEdit, onAnswered }) {
   const [busyId, setBusyId] = useState(null);
   const [error, setError] = useState('');
-  if (!decisions?.length) return null;
+  const decisions = record?.pendingDecisions ?? [];
 
   const answer = async (decision, kind, extras = {}) => {
     setBusyId(decision.id);
     try {
       await answerPendingDecision(simulationId, stateId, decision.id, kind, extras);
       setError('');
+      announceOpenItemsChanged(simulationId);
       onAnswered?.();
     } catch (answerError) {
       setError(answerError.message);
@@ -22,27 +44,24 @@ function PendingDecisionsBar({ simulationId, stateId, decisions, canEdit, onAnsw
     }
   };
 
+  if (!decisions.length) {
+    return (
+      <div className="so-calm gov-decisions-calm">
+        <span className="so-calm-mark" aria-hidden="true">✓</span>
+        <p>Nijedna odluka ne ceka premijera. Ministri sa mandatom rade sami; odluke koje traze potvrdu stizu ovdje.</p>
+      </div>
+    );
+  }
   return (
-    <section className="gov-pending">
-      <h3>Odluke koje cekaju potvrdu</h3>
-      <ul>
+    <GamePanel className="gov-decisions" eyebrow={`Ceka tebe · ${decisions.length}`} title="Odluke koje cekaju premijera" accent="red" chamfered={false}>
+      <ul className="gov-decision-list">
         {decisions.map((decision) => (
-          <li key={decision.id}>
-            <div>
-              <strong>{decision.summary || decision.kind}</strong>
-              <small>{resolveMandatePostLabel(decision.post)} · istice u obracunu poteza {decision.expiresTurn}</small>
-            </div>
-            <PendingDecisionActions
-              decision={decision}
-              busy={busyId !== null}
-              canEdit={canEdit}
-              onAnswer={(kind, extras) => answer(decision, kind, extras)}
-            />
-          </li>
+          <DecisionCard key={decision.id} decision={decision} record={record} busy={busyId !== null} canEdit={canEdit}
+            onAnswer={(kind, extras) => answer(decision, kind, extras)} />
         ))}
       </ul>
-      {error ? <p className="form-message error">{error}</p> : null}
-    </section>
+      {error ? <p className="so-note is-error" role="alert">{error}</p> : null}
+    </GamePanel>
   );
 }
 

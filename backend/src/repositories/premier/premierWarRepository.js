@@ -68,7 +68,7 @@ async function listCeasefireWarIds(simulationId, turnNumber) {
 }
 
 async function listRegularStateIds(simulationId) {
-  const rows = await all('SELECT id FROM simulation_states WHERE simulation_id = ? AND COALESCE(is_un_entity, 0) = 0;', [simulationId]);
+  const rows = await all('SELECT id FROM simulation_states WHERE simulation_id = ? AND COALESCE(is_un_entity, 0) = 0 AND absorbed_into_state_id IS NULL;', [simulationId]);
   return new Set(rows.map((row) => Number(row.id)));
 }
 

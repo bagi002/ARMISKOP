@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import useContractNegotiation from '../../hooks/useContractNegotiation';
+import { ErrorState, GameModal } from '../ui';
 import ContractRequestForm from './ContractRequestForm';
 import NegotiationPanel from './NegotiationPanel';
 
@@ -17,43 +18,41 @@ function ContractRequestModal({ simulationId, offer, existingNegotiation, buyerS
   const title = flow.negotiation ? 'Pregovor o ugovoru' : `Zahtev za ponudu: ${offer?.name ?? ''}`;
 
   return (
-    <div className="modal-overlay" role="presentation" onClick={onClose}>
-      <section className="panel-card modal-card procurement-modal" role="dialog" aria-modal="true" aria-label={title}
-        onClick={(event) => event.stopPropagation()}>
-        <div className="modal-header">
-          <h2>{title}</h2>
-          <button type="button" className="button ghost" onClick={onClose} disabled={flow.isBusy}>Zatvori</button>
-        </div>
-
-        {flow.negotiation ? (
-          <NegotiationPanel
+    <GameModal
+      isOpen
+      eyebrow="Nabavka"
+      title={title}
+      onClose={flow.isBusy ? undefined : onClose}
+      className={`procurement-modal${flow.negotiation ? ' is-negotiation' : ''}`}
+    >
+      {flow.negotiation ? (
+        <NegotiationPanel
+          simulationId={simulationId}
+          armies={armies}
+          negotiation={flow.negotiation}
+          signedContract={flow.signedContract}
+          timeline={timeline}
+          isBusy={flow.isBusy}
+          error={flow.error}
+          onSign={flow.sign}
+          onCounter={flow.counter}
+          onCancel={flow.cancel}
+        />
+      ) : (
+        <>
+          <ContractRequestForm
             simulationId={simulationId}
+            offer={offer}
+            buyerStateId={buyerStateId}
             armies={armies}
-            negotiation={flow.negotiation}
-            signedContract={flow.signedContract}
             timeline={timeline}
             isBusy={flow.isBusy}
-            error={flow.error}
-            onSign={flow.sign}
-            onCounter={flow.counter}
-            onCancel={flow.cancel}
+            onSubmit={flow.request}
           />
-        ) : (
-          <>
-            <ContractRequestForm
-              simulationId={simulationId}
-              offer={offer}
-              buyerStateId={buyerStateId}
-              armies={armies}
-              timeline={timeline}
-              isBusy={flow.isBusy}
-              onSubmit={flow.request}
-            />
-            {flow.error ? <p className="form-message error">{flow.error}</p> : null}
-          </>
-        )}
-      </section>
-    </div>
+          {flow.error ? <ErrorState title="Zahtjev nije poslat" message={flow.error} /> : null}
+        </>
+      )}
+    </GameModal>
   );
 }
 

@@ -1,0 +1,106 @@
+/* Detalj bitke kao ratna soba (REQ-SW-627). Boje strana dolaze iz podataka kao SVG fill. */
+.br-page { display: grid; gap: var(--ui-space-4); }
+.br-grid {
+  display: grid; gap: var(--ui-space-4); align-items: start;
+  grid-template-columns: minmax(0, 1.6fr) minmax(300px, 1fr);
+  grid-template-areas: 'band decisions' 'rounds losses' 'map map';
+}
+.br-band { grid-area: band; }
+.br-decisions { grid-area: decisions; }
+.br-rounds { grid-area: rounds; }
+.br-losses { grid-area: losses; }
+.br-map { grid-area: map; }
+.br-grid > .ui-panel, .br-forces > .ui-panel { display: grid; align-content: start; gap: var(--ui-space-3); min-width: 0; }
+.br-swatch { flex: none; vertical-align: -1px; }
+
+/* Zaglavlje: strane jedna naspram druge */
+.br-side-pill { display: inline-flex; align-items: baseline; gap: 6px; padding: 4px 10px; border: 1px solid var(--ui-line); background: var(--ui-surface); }
+.br-side-pill small { color: var(--ui-dim); font: 10px var(--ui-font-mono); text-transform: uppercase; letter-spacing: 0.12em; }
+.br-side-pill strong { font: 600 1rem var(--ui-font-display); letter-spacing: 0.02em; }
+.br-side-pill em { color: var(--ui-dim); font-size: 0.78rem; font-style: normal; }
+
+/* Front */
+.br-front { display: grid; gap: var(--ui-space-2); }
+.br-front-narrative { margin: 0; color: var(--ui-ink-soft); font-size: 0.9rem; }
+.br-front-narrative strong { color: var(--ui-ink); }
+.br-front-narrative.tone-attacker strong { color: var(--ui-red-bright); }
+.br-front-narrative.tone-defender strong { color: var(--ui-blue); }
+.br-front-svg { display: block; width: 100%; height: 34px; }
+.br-front-track { fill: var(--ui-bg-raised); stroke: var(--ui-line); stroke-width: 0.2; }
+.br-front-tick { stroke: var(--ui-dim); stroke-width: 0.25; vector-effect: non-scaling-stroke; }
+.br-front-tick.tone-attacker { stroke: var(--ui-red); }
+.br-front-tick.tone-defender { stroke: var(--ui-blue); }
+.br-front-head { fill: var(--ui-gold-bright); }
+.br-front-markers { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 0; padding: 0; list-style: none; color: var(--ui-dim); font-size: 0.76rem; }
+.br-front-markers li { padding-left: 6px; border-left: 2px solid var(--ui-line-strong); }
+.br-front-markers li.tone-attacker { border-left-color: var(--ui-red); }
+.br-front-markers li.tone-defender { border-left-color: var(--ui-blue); }
+.br-front-markers b { display: block; color: var(--ui-ink); font: 600 0.86rem var(--ui-font-display); }
+
+/* Bitka susreta: snaga prema pragu */
+.br-contact { display: grid; gap: var(--ui-space-2); }
+.br-contact-side { display: grid; gap: 4px; }
+.br-contact-label { display: flex; align-items: center; gap: 6px; color: var(--ui-ink-soft); font-size: 0.86rem; }
+.br-contact-side.is-broken .br-contact-label b { color: var(--ui-red); }
+.br-contact-svg { display: block; width: 100%; height: 16px; }
+.br-contact-threshold { fill: var(--ui-ink); }
+
+/* Odnos snaga: suprotstavljeni stubici */
+.br-duel { display: grid; gap: 6px; padding-top: var(--ui-space-3); border-top: 1px solid var(--ui-line); }
+.br-duel ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.br-duel-row { display: grid; grid-template-columns: minmax(150px, 1.1fr) 70px minmax(0, 2fr) 70px; align-items: center; gap: 10px; }
+.br-duel-label { display: grid; gap: 1px; font-size: 0.88rem; }
+.br-duel-label small { color: var(--ui-dim); font-size: 0.76rem; }
+.br-duel-row.leader-attacker .br-duel-label small { color: var(--ui-red-bright); }
+.br-duel-row.leader-defender .br-duel-label small { color: var(--ui-blue); }
+.br-duel-value { font: 600 0.95rem var(--ui-font-display); text-align: right; }
+.br-duel-value:last-child { text-align: left; }
+.br-duel-svg { display: block; width: 100%; height: 14px; }
+.br-duel-mid { stroke: var(--ui-bg); stroke-width: 0.6; }
+.br-estimate { margin: 0; padding: 6px 8px; border-left: 2px solid var(--ui-gold); color: var(--ui-ink-soft); font-size: 0.86rem; }
+
+/* Odluke */
+.br-decision-group { display: grid; gap: 6px; padding: var(--ui-space-2) 0; border-top: 1px solid var(--ui-line); }
+.br-decision-group:first-of-type { border-top: 0; padding-top: 0; }
+.br-decision-group ul, .br-decision-peace { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.br-decision { display: grid; grid-template-columns: 120px minmax(0, 1fr); align-items: center; gap: 10px; }
+.br-decision .ui-button { justify-content: center; }
+.br-decision small { color: var(--ui-dim); font-size: 0.8rem; line-height: 1.35; }
+.br-decision-peace { padding-top: var(--ui-space-2); border-top: 1px dashed var(--ui-line-strong); }
+
+/* Runde: vremenska linija */
+.br-timeline { display: grid; margin: 0; padding: 0; list-style: none; }
+.br-timeline li { position: relative; display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: var(--ui-space-3); padding-bottom: 14px; }
+.br-timeline li::before { content: ''; position: absolute; left: 102px; top: 6px; bottom: 0; width: 1px; background: var(--ui-line); }
+.br-timeline li::after { content: ''; position: absolute; left: 98px; top: 3px; width: 9px; height: 9px; border-radius: 50%; background: var(--ui-dim); }
+.br-timeline li.tone-attacker::after { background: var(--ui-red); }
+.br-timeline li.tone-defender::after { background: var(--ui-blue); }
+.br-timeline-when { display: grid; gap: 2px; }
+.br-timeline-when b { font: 600 0.95rem var(--ui-font-display); }
+.br-timeline-when small, .br-timeline-body small { color: var(--ui-dim); font: 11px var(--ui-font-mono); }
+.br-timeline-body { display: grid; gap: 2px; padding-left: 16px; font-size: 0.86rem; }
+.br-timeline li.tone-attacker .br-timeline-body strong { color: var(--ui-red-bright); }
+.br-timeline li.tone-defender .br-timeline-body strong { color: var(--ui-blue); }
+
+/* Jedinice */
+.br-forces { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ui-space-4); align-items: start; }
+.br-force.is-attacker { border-top: 3px solid var(--ui-red); }
+.br-force.is-defender { border-top: 3px solid var(--ui-blue); }
+.br-force-meta { display: flex; align-items: center; gap: 6px; margin: 0; color: var(--ui-dim); font-size: 0.84rem; }
+.br-force-funds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 0; }
+.br-force-funds div { padding: 6px 8px; border: 1px solid var(--ui-line); background: var(--ui-surface); }
+.br-force-funds dt { color: var(--ui-dim); font: 10px var(--ui-font-mono); text-transform: uppercase; letter-spacing: 0.12em; }
+.br-force-funds dd { margin: 2px 0 0; font: 600 1.05rem var(--ui-font-display); }
+.br-force .is-empty { opacity: 0.45; }
+.br-force-head { display: flex; align-items: center; justify-content: space-between; gap: var(--ui-space-2); }
+.br-engagements { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.br-engagement { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border: 1px solid var(--ui-line); background: var(--ui-surface); }
+.br-engagement > span { display: grid; flex: 1; min-width: 0; }
+.br-engagement small { color: var(--ui-dim); font-size: 0.76rem; }
+.br-engagement.is-released { opacity: 0.65; }
+.br-released summary { color: var(--ui-gold); cursor: pointer; font: 11px var(--ui-font-mono); text-transform: uppercase; letter-spacing: 0.08em; }
+
+@media (max-width: 1280px) {
+  .br-grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'band' 'decisions' 'rounds' 'losses' 'map'; }
+  .br-forces { grid-template-columns: minmax(0, 1fr); }
+}

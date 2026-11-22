@@ -8,6 +8,7 @@ import {
   listActiveWarSides, listMapUnits, listPeaceTerritoryReceivers, listRegularStateIds, loadLatestArmyPoints
 } from '../../repositories/premier/premierWarRepository.js';
 import { loadCityCompositions } from '../../repositories/simulationCityNationalityRepository.js';
+import { loadStateNationalityMap } from '../../repositories/nationality/nationalityCatalogRepository.js';
 import { listActiveObligations } from '../../repositories/simulationPeaceObligationRepository.js';
 import { loadPotBalances } from '../../repositories/simulationStateBudgetPotRepository.js';
 import { loadStateTurnIncomes } from '../../repositories/simulationStateIncomeRepository.js';
@@ -47,6 +48,7 @@ async function loadTensionContext(world, turnNumber) {
     casusBelli: (await listCasusBelli(simulationId, turnNumber, world.stateId)).filter((entry) => entry.holderStateId === world.stateId),
     broken: await listRelationEvents(simulationId, { kinds: ['treaty_broken'], fromTurn, stateId: world.stateId, limit: 100 }),
     compositions: await cachedInPhase(`compositions:${simulationId}`, () => loadCityCompositions(simulationId)),
+    titular: await cachedInPhase(`titular:${simulationId}`, () => loadStateNationalityMap(simulationId)),
     peaceReceivers: await listPeaceTerritoryReceivers(simulationId, world.stateId),
     units: await cachedInPhase(`mapUnits:${simulationId}`, () => listMapUnits(simulationId)),
     armyPoints: await cachedInPhase(`armyPoints:${simulationId}`, () => loadLatestArmyPoints(simulationId)),
@@ -63,11 +65,14 @@ function listTargets(world, context) {
 }
 
 function hasMinority(world, context, targetId) {
+  const nationalityId = context.titular.get(world.stateId);
+  // Nasi u drzavi iste titularne nacije nisu manjina, pa ni povod (REQ-SW-641).
+  if (nationalityId === undefined || context.titular.get(targetId) === nationalityId) return false;
   return world.cities.some((city) => {
     if (city.holderStateId !== targetId) return false;
     const composition = context.compositions.get(city.id);
     const total = composition ? [...composition.values()].reduce((sum, value) => sum + value, 0) : 0;
-    return total > 0 && (composition.get(world.stateId) ?? 0) / total >= MINORITY_SHARE;
+    return total > 0 && (composition.get(nationalityId) ?? 0) / total >= MINORITY_SHARE;
   });
 }
 

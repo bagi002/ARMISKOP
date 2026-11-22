@@ -5,31 +5,20 @@
   gap: 0.4rem;
 }
 
-.army-tree-spacer {
-  flex: 0 0 calc(var(--tree-depth) * 18px);
-}
-
 .army-tree-toggle {
   flex: 0 0 auto;
   width: 24px;
   height: 24px;
-  border: 1px solid #507865;
+  border: 1px solid var(--ui-moss);
   border-radius: 0.45rem;
-  background: rgba(35, 55, 46, 0.65);
-  color: #d6e9df;
+  background: color-mix(in srgb, var(--ui-panel) 65%, transparent);
+  color: var(--ui-ink);
   cursor: pointer;
 }
 
 .army-tree-toggle:hover {
-  border-color: #7eb092;
-  background: rgba(52, 82, 68, 0.7);
-}
-
-.army-tree-leaf {
-  flex: 0 0 auto;
-  width: 24px;
-  text-align: center;
-  color: #7ea792;
+  border-color: var(--ui-dim);
+  background: color-mix(in srgb, var(--ui-forest) 70%, transparent);
 }
 
 .army-group-name {
@@ -39,43 +28,24 @@
   flex-wrap: wrap;
 }
 
-.army-table-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem;
-}
-
-.army-table-actions .button {
-  padding: 0.38rem 0.55rem;
-  min-height: 34px;
-}
-
 /* NATO oznake jedinica (REQ-SW-334); elementi van okvira koriste boju teksta. */
 .unit-symbol {
   display: inline-block;
   flex: none;
   vertical-align: middle;
-  color: var(--text-primary);
+  color: var(--ui-ink);
   overflow: visible;
 }
 
 .unit-symbol text {
-  font-family: var(--font-main);
+  font-family: var(--ui-font-body);
 }
 
 .army-tree-select .unit-symbol-sm {
   margin-right: 0.15rem;
-}
-
-.armyv3-node-title .unit-symbol,
-.armyv3-detail-title .unit-symbol,
-.force-tree-identity .unit-symbol,
+}.armyv3-node-title .unit-symbol,
 .battle-engagement .unit-symbol {
   margin-right: 0.35rem;
-}
-
-.force-tree-identity .unit-symbol {
-  align-self: center;
 }
 
 .battle-engagement > .unit-symbol {

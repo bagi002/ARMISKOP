@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import AssignTerritoryModal from './AssignTerritoryModal';
+import { GameButton } from '../ui';
+
 
 // Kartica Upravljanje: predaja / oduzimanje teritorije clanici van mira (REQ-SW-544).
 function AssignTerritoryCard({ simulationId, confederationStateId, members = [], onDone }) {
@@ -13,14 +15,10 @@ function AssignTerritoryCard({ simulationId, confederationStateId, members = [],
           Predaj federalne celije republici ili oduzmi teritoriju republici u federalnu kontrolu — i van
           mirovnog sporazuma.
         </p>
-        <button
-          type="button"
-          className="button primary"
-          disabled={!members.length}
-          onClick={() => setOpen(true)}
+        <GameButton variant="primary" disabled={!members.length} onClick={() => setOpen(true)}
         >
           Raspodijeli teritoriju...
-        </button>
+        </GameButton>
         {!members.length ? (
           <p className="muted-text">Nema clanica kojima se moze dodijeliti teritorija.</p>
         ) : null}

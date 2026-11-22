@@ -1,18 +1,18 @@
 /* Gradovi na mapi i korak "Gradovi" pri kreiranju simulacije. */
 .map-city-dot {
-  fill: #f4f1e6;
-  stroke: #1b2420;
+  fill: var(--ui-ink);
+  stroke: var(--ui-panel);
   stroke-width: 1.5px;
   vector-effect: non-scaling-stroke;
 }
 
 .map-city.capital .map-city-dot {
-  fill: #f1c75b;
+  fill: var(--ui-gold-bright);
 }
 
 .map-city-ring {
   fill: none;
-  stroke: #f1c75b;
+  stroke: var(--ui-gold-bright);
   stroke-width: 1.5px;
   vector-effect: non-scaling-stroke;
 }
@@ -23,7 +23,7 @@
 
 .map-city.interactive:hover .map-city-dot,
 .map-city.interactive:focus .map-city-dot {
-  stroke: #ffffff;
+  stroke: var(--ui-white);
   stroke-width: 2.5px;
 }
 
@@ -38,7 +38,7 @@
 
 .map-city.draggable:hover .map-city-dot,
 .map-city.dragging .map-city-dot {
-  stroke: #ffffff;
+  stroke: var(--ui-white);
   stroke-width: 2.5px;
 }
 
@@ -47,13 +47,13 @@
 }
 
 .map-city.moved .map-city-dot {
-  stroke: #7fd3ff;
+  stroke: var(--ui-cyan);
   stroke-dasharray: 2 1.5;
 }
 
 .map-city-label {
-  fill: #ffffff;
-  stroke: rgba(0, 0, 0, 0.6);
+  fill: var(--ui-white);
+  stroke: color-mix(in srgb, var(--ui-black) 60%, transparent);
   stroke-width: 3px;
   paint-order: stroke;
   text-anchor: middle;
@@ -85,7 +85,7 @@
 .creation-city-state {
   display: grid;
   gap: 0.45rem;
-  border: 1px solid var(--border);
+  border: 1px solid var(--ui-forest);
   border-radius: 10px;
   padding: 0.6rem 0.8rem 0.8rem;
 }
@@ -106,10 +106,10 @@
 }
 
 .creation-city-reset {
-  border: 1px solid #7fd3ff;
+  border: 1px solid var(--ui-cyan);
   border-radius: 999px;
   background: transparent;
-  color: #7fd3ff;
+  color: var(--ui-cyan);
   font-size: 0.75rem;
   padding: 0.1rem 0.5rem;
   cursor: pointer;
@@ -123,4 +123,9 @@
 
 .creation-cities-map {
   height: min(70vh, 720px);
+}
+
+/* Uski ekran (UI-12): lista gradova iznad mape. */
+@media (max-width: 900px) {
+  .creation-cities-step { grid-template-columns: 1fr; }
 }

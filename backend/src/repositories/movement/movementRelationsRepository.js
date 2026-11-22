@@ -23,7 +23,7 @@ async function loadMovementRelations(simulationId) {
        INNER JOIN simulation_states s ON s.id = m.confederation_state_id WHERE s.simulation_id = ?;`,
       [simulationId]
     ),
-    all('SELECT id, is_confederation, is_un_entity FROM simulation_states WHERE simulation_id = ?;', [simulationId]),
+    all('SELECT id, is_confederation, is_un_entity FROM simulation_states WHERE simulation_id = ? AND absorbed_into_state_id IS NULL;', [simulationId]),
     all('SELECT state_id FROM simulation_un_memberships WHERE simulation_id = ?;', [simulationId])
   ]);
 

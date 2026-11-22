@@ -1,8 +1,10 @@
 import { clauseTypeOptions } from '../utils/peaceClauseDraftUi';
 import { resolveClauseText } from '../utils/peaceClauseTextUi';
+import { GameButton } from './ui';
+
 
 function PeaceClauseList({ clauses, participants = [], confederationMembers = {}, onRemove = null }) {
-  if (clauses.length === 0) return <p className="muted-text">Nema dodatnih odredbi.</p>;
+  if (clauses.length === 0) return <p className="ui-muted">Nema dodatnih odredbi.</p>;
 
   return (
     <ol className="peace-clause-list">
@@ -18,7 +20,7 @@ function PeaceClauseList({ clauses, participants = [], confederationMembers = {}
               <span>{resolveClauseText(clause, participants, confederationMembers)}</span>
             </div>
             {onRemove ? (
-              <button type="button" className="button ghost" onClick={() => onRemove(index)}>Ukloni</button>
+              <GameButton variant="ghost" onClick={() => onRemove(index)}>Ukloni</GameButton>
             ) : null}
           </li>
         );

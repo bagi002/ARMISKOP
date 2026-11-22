@@ -1,13 +1,9 @@
 import BattleCard from './BattleCard';
+import { EmptyState } from './ui';
 
 function WarBattlesPanel({ battles, simulationId, warId, emptyTitle, emptyHint }) {
   if (battles.length === 0) {
-    return (
-      <div className="wars-empty-state">
-        <strong>{emptyTitle}</strong>
-        <span>{emptyHint}</span>
-      </div>
-    );
+    return <EmptyState title={emptyTitle} message={emptyHint} />;
   }
 
   return (

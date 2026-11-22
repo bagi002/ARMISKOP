@@ -1,0 +1,41 @@
+/* Rucna geografija u editoru mapa (REQ-SW-594): mapa sa cetkom lijevo, panel alata desno. */
+.geo-editor { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: var(--ui-space-3); min-height: 0; height: 100%; outline: none; }
+.geo-main { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 6px; min-height: 0; }
+.geo-frame { min-height: 420px; }
+.geo-status { margin: 0; color: var(--ui-dim); font: 12px var(--ui-font-mono); }
+
+.geo-stroke polygon { fill: var(--geo-stroke-fill); fill-opacity: 0.75; stroke: var(--ui-ink); stroke-width: 0.08; pointer-events: none; }
+.geo-hover polygon { fill: none; stroke: var(--ui-gold); stroke-width: 0.14; pointer-events: none; }
+.geo-hover.is-sea polygon { stroke: var(--ui-blue); }
+
+.geo-panel { display: grid; align-content: start; gap: var(--ui-space-3); padding: var(--ui-space-3); background: var(--ui-surface); border: 1px solid var(--ui-line); overflow-y: auto; }
+.geo-section { display: grid; gap: 8px; }
+.geo-hint, .geo-note { margin: 0; color: var(--ui-dim); font-size: 0.82rem; }
+.geo-note { padding: 8px 10px; border-left: 3px solid var(--ui-gold); background: var(--ui-gold-soft); color: var(--ui-ink-soft); }
+
+.geo-segmented { display: flex; flex-wrap: wrap; border: 1px solid var(--ui-line); }
+.geo-segment {
+  flex: 1 1 auto; padding: 6px 8px; border: 0; border-right: 1px solid var(--ui-line); background: transparent; color: var(--ui-dim);
+  font: 600 12px var(--ui-font-body); text-transform: uppercase; letter-spacing: 0.05em; cursor: pointer;
+}
+.geo-segment:last-child { border-right: 0; }
+.geo-segment:hover { color: var(--ui-ink); }
+.geo-segment.is-active { background: var(--ui-gold-soft); color: var(--ui-gold); box-shadow: inset 0 -2px 0 var(--ui-gold); }
+
+.geo-territories { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; max-height: 340px; overflow-y: auto; }
+.geo-territory {
+  display: grid; grid-template-columns: 14px minmax(0, 1fr) auto; align-items: center; gap: 8px; width: 100%; padding: 6px 8px;
+  border: 1px solid transparent; border-left: 3px solid transparent; background: transparent; color: var(--ui-ink); text-align: left; cursor: pointer;
+}
+.geo-territory:hover { background: var(--ui-surface-raised); }
+.geo-territory.is-active { border-color: var(--ui-line); border-left-color: var(--ui-gold); background: var(--ui-surface-selected); }
+.geo-swatch { width: 12px; height: 12px; transform: rotate(45deg); }
+.geo-territory-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.geo-territory-km2 { color: var(--ui-dim); font: 11px var(--ui-font-mono); }
+.geo-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.geo-layout-wrap { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: var(--ui-space-2); min-height: 0; height: 100%; }
+.geo-freeze-bar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 12px;
+  border: 1px solid var(--ui-line); border-left: 3px solid var(--ui-gold); background: var(--ui-surface); color: var(--ui-ink-soft); font-size: 0.85rem;
+}

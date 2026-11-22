@@ -5,7 +5,7 @@ import { NEW_ITEM, resolveSelection } from '../../hooks/useCityPageSelection';
 import UniversityBuildRow from '../education/UniversityBuildRow';
 import UniversityCard from '../education/UniversityCard';
 import { UniversityRules } from './CityRules';
-import SelectableTable from './SelectableTable';
+import { DataTable, GameButton, GamePanel } from '../ui';
 
 const COLUMNS = [
   {
@@ -21,17 +21,17 @@ const COLUMNS = [
   { key: 'level', label: 'Nivo', render: (university) => `Nv. ${university.level}` },
   { key: 'profile', label: 'Profil', render: (university) => profileLabel(university.profile) },
   { key: 'graduates', label: 'Diplomci', render: (university) => (university.isClosed ? 'zatvoren' : describeGraduateRate(university.expectedGraduates)) },
-  { key: 'upkeep', label: 'Odrzavanje', className: 'numeric', render: (university) => (university.isClosed ? '-' : `−${formatEur(university.upkeep)}`) }
+  { key: 'upkeep', label: 'Odrzavanje', align: 'right', render: (university) => (university.isClosed ? '-' : `−${formatEur(university.upkeep)}`) }
 ];
 
 // Kartica "Univerziteti": lista levo i detalj izabranog univerziteta desno (ili forma za gradnju).
-function CityUniversitiesTab({ simulationId, universities, costs, suggestedName, stateBudget, busyAction, selectedId, onSelect, onBuild, onInvest, onUpdate }) {
+function CityUniversitiesTab({ simulationId, universities, costs, suggestedName, stateBudget, busyAction, selectedId, onSelect, onBuild, onInvest, onUpdate, stateId }) {
   const names = universities.map((university) => university.name);
   const selection = resolveSelection(universities, selectedId);
   const totalUpkeep = universities.filter((university) => !university.isClosed).reduce((sum, university) => sum + university.upkeep, 0);
 
   return (
-    <section className="panel-card economy-card asset-workspace">
+    <GamePanel className="asset-workspace">
       <div className="asset-toolbar">
         <dl className="city-factory-summary">
           <div><dt>Univerziteti</dt><dd>{universities.length}</dd></div>
@@ -39,42 +39,34 @@ function CityUniversitiesTab({ simulationId, universities, costs, suggestedName,
           <div><dt>Aktivni diplomci</dt><dd>{universities.reduce((sum, university) => sum + university.activeGraduates, 0)}</dd></div>
         </dl>
         <div className="asset-toolbar-actions">
-          <Link to={`/simulations/${simulationId}/universities`} className="button ghost">Svi univerziteti sveta</Link>
+          <GameButton variant="ghost" to={`/simulations/${simulationId}/universities`}>Svi univerziteti sveta</GameButton>
           <UniversityRules />
           {costs.canBuild ? (
-            <button
-              type="button"
-              className={`button ${selection.isNew ? 'primary' : 'secondary'}`}
-              aria-pressed={selection.isNew}
-              onClick={() => onSelect(NEW_ITEM)}
+            <GameButton aria-pressed={selection.isNew} onClick={() => onSelect(NEW_ITEM)} variant={selection.isNew ? 'primary' : 'secondary'}
             >
               + Novi univerzitet · {formatEur(costs.buildCost)}
-            </button>
+            </GameButton>
           ) : null}
         </div>
       </div>
 
       <div className="asset-master-detail">
         <div className="asset-master">
-          {universities.length > 0 ? (
-            <SelectableTable
-              ariaLabel="Univerziteti grada"
-              columns={COLUMNS}
-              rows={universities}
-              selectedId={selection.item?.id ?? ''}
-              onSelect={onSelect}
-            />
-          ) : (
-            <p className="city-empty-note muted-text">
-              Grad nema univerzitet. Univerzitet skoluje inzenjere koji fabrikama drzave smanjuju broj potrebnih radnika,
-              povecavaju profit, pojeftinjuju razvoj ili usporavaju zastarevanje.
-            </p>
-          )}
+          <DataTable
+            label="Univerziteti grada"
+            columns={COLUMNS}
+            rows={universities}
+            rowKey={(university) => String(university.id)}
+            selectedKey={String(selection.item?.id ?? '')}
+            onSelect={(university) => onSelect(String(university.id))}
+            emptyTitle="Grad nema univerzitet"
+            emptyMessage="Univerzitet skoluje inzenjere koji fabrikama drzave smanjuju broj potrebnih radnika, povecavaju profit, pojeftinjuju razvoj ili usporavaju zastarevanje."
+          />
         </div>
         <div className="asset-detail-slot">
           {selection.isNew ? (
-            <article className="asset-detail" aria-label="Novi univerzitet">
-              <header className="asset-detail-head"><h3>Novi univerzitet</h3></header>
+            <GamePanel as="article" className="asset-detail" aria-label="Novi univerzitet" title="Novi univerzitet">
+              <GamePanel title="Odluke" chamfered={false} className="asset-decisions">
               <UniversityBuildRow
                 suggestedName={suggestedName ?? ''}
                 cityUniversityNames={names}
@@ -83,7 +75,8 @@ function CityUniversitiesTab({ simulationId, universities, costs, suggestedName,
                 isBusy={busyAction === 'build-university'}
                 onBuild={onBuild}
               />
-            </article>
+              </GamePanel>
+            </GamePanel>
           ) : (
             <UniversityCard
               simulationId={simulationId}
@@ -94,11 +87,12 @@ function CityUniversitiesTab({ simulationId, universities, costs, suggestedName,
               busyAction={busyAction}
               onInvest={onInvest}
               onUpdate={onUpdate}
+              stateId={stateId ?? selection.item.stateId}
             />
           )}
         </div>
       </div>
-    </section>
+    </GamePanel>
   );
 }
 

@@ -1,3 +1,5 @@
+import { GameButton } from './ui';
+import NationalitySelect from './NationalitySelect';
 import {
   calculateGeneratedMemberTerritoryTotal,
   ensureTrailingGeneratedMemberDraft
@@ -8,6 +10,7 @@ function ConfederationGeneratedMembersEditor({
   title,
   description,
   territoryTarget = null,
+  nationalities = null,
   onChange
 }) {
   const rows = ensureTrailingGeneratedMemberDraft(memberDrafts ?? []);
@@ -32,7 +35,7 @@ function ConfederationGeneratedMembersEditor({
     <div className="generated-members-section">
       <div className="generated-members-header">
         <h3>{title}</h3>
-        <p className="muted-text">{description}</p>
+        <p className="ui-muted">{description}</p>
       </div>
 
       {hasTerritoryTarget ? (
@@ -48,7 +51,7 @@ function ConfederationGeneratedMembersEditor({
           </span>
         </div>
       ) : (
-        <p className="muted-text">
+        <p className="ui-muted">
           Ukupna teritorija clanica: <strong>{territoryTotal.toLocaleString('sr-RS')} km^2</strong>
         </p>
       )}
@@ -102,14 +105,16 @@ function ConfederationGeneratedMembersEditor({
             />
           </label>
 
-          <button
-            type="button"
-            className="button ghost member-delete-button"
-            onClick={() => handleDeleteMember(index)}
+          {nationalities ? (
+            <NationalitySelect nationalities={nationalities} value={memberDraft.nationalityId} label="Nacionalnost clanice"
+              onChange={(value) => handleMemberChange(index, 'nationalityId', value)} />
+          ) : null}
+
+          <GameButton variant="ghost" className="member-delete-button" onClick={() => handleDeleteMember(index)}
             disabled={rows.length === 1}
           >
             Ukloni
-          </button>
+          </GameButton>
         </div>
       ))}
     </div>

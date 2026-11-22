@@ -1,0 +1,76 @@
+/* Nabavka: forme, napomene i „sta se mijenja“ (US-UX-5, polja dolaze iz forms.css). */
+.procurement-form,
+.procurement-stack { display: grid; gap: var(--ui-space-3); min-width: 0; }
+
+/* Fiksno do 3 stupca: selecti se ne preklapaju u sirokom modalu. */
+.co-fields.procurement-terms-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--ui-space-3);
+  min-width: 0;
+}
+.co-fields.procurement-terms-grid > label { min-width: 0; }
+.co-fields.procurement-terms-grid :is(input, select) {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+@media (max-width: 560px) {
+  .co-fields.procurement-terms-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Vojska kupca: select i napomena jedan ispod drugog, ne u dva stupca. */
+.co-fields.procurement-army-target {
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ui-space-2);
+  min-width: 0;
+}
+.co-fields.procurement-army-target select {
+  width: 100%;
+  max-width: 28rem;
+  min-width: 0;
+  box-sizing: border-box;
+}
+.co-fields.procurement-army-target .ui-muted { margin: 0; }
+
+.procurement-notice {
+  margin: 0;
+  padding: var(--ui-space-2) var(--ui-space-3);
+  border: 1px solid var(--ui-line);
+  border-left: 3px solid var(--ui-line-strong);
+  background: var(--ui-surface);
+  color: var(--ui-ink);
+  font-size: 0.88rem;
+}
+
+.procurement-notice.tone-green { border-left-color: var(--ui-green); background: var(--ui-green-soft); color: var(--ui-green); }
+.procurement-notice.tone-gold { border-left-color: var(--ui-gold); background: var(--ui-gold-soft); color: var(--ui-gold); }
+.procurement-notice.tone-red { border-left-color: var(--ui-red); background: var(--ui-red-soft); color: var(--ui-red); }
+
+.procurement-change-summary {
+  display: grid;
+  gap: var(--ui-space-2);
+  padding: var(--ui-space-3);
+  border: 1px dashed var(--ui-line-strong);
+  background: var(--ui-surface-raised);
+}
+
+.procurement-change-summary h4 {
+  margin: 0;
+  color: var(--ui-gold);
+  font: 0.72rem var(--ui-font-mono);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.procurement-change-summary p { margin: 0; }
+
+.procurement-change-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--ui-space-2);
+}
+
+.procurement-change-row > span:first-child { color: var(--ui-dim); font: 0.72rem var(--ui-font-mono); letter-spacing: 0.1em; text-transform: uppercase; }
+.procurement-change-row strong { color: var(--ui-gold); }

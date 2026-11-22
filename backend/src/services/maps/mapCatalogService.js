@@ -1,0 +1,60 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { summarizeMapTemplate, validateMapTemplate } from './mapTemplateFormat.js';
+
+// Katalog ugradjenih mapa (REQ-SW-578): JSON fajlovi u presets/maps, ucitani i provjereni do izmjene fajla
+// (regenerisana mapa se vidi bez restarta: node --watch ne prati JSON; REQ-SW-640).
+// Neispravan fajl se preskace uz poruku, da jedna losa mapa ne obori katalog.
+const PRESET_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../presets/maps');
+
+function createTemplateLoader(directory) {
+  let cache = null;
+  let cachedSignature = '';
+  return () => {
+    const files = fs.readdirSync(directory).filter((name) => name.endsWith('.json')).sort();
+    const signature = files.map((file) => {
+      const stats = fs.statSync(path.join(directory, file), { throwIfNoEntry: false });
+      return `${file}:${stats?.mtimeMs}:${stats?.size}`;
+    }).join('|');
+    if (cache && signature === cachedSignature) return cache;
+    const templates = new Map();
+    for (const file of files) {
+      try {
+        const template = validateMapTemplate(JSON.parse(fs.readFileSync(path.join(directory, file), 'utf8')));
+        templates.set(template.id, template);
+      } catch (error) {
+        console.error(`Mapa ${file} nije ucitana: ${error.message}`);
+      }
+    }
+    cache = templates;
+    cachedSignature = signature;
+    return cache;
+  };
+}
+
+const loadBuiltinTemplates = createTemplateLoader(PRESET_DIR);
+
+function listMapCatalog() {
+  return [...loadBuiltinTemplates().values()].map((template) => summarizeMapTemplate(template, 'builtin'));
+}
+
+function getMapTemplate(mapId) {
+  const template = loadBuiltinTemplates().get(String(mapId));
+  if (!template) throw Object.assign(new Error('Mapa nije pronadjena.'), { statusCode: 404 });
+  return { ...summarizeMapTemplate(template, 'builtin'), template };
+}
+
+// Lookup po id ili prikaznom imenu (simulations.map_name cuva template.name).
+function findMapTemplateByName(mapName) {
+  const needle = String(mapName ?? '').trim().toLowerCase();
+  if (!needle) return null;
+  for (const template of loadBuiltinTemplates().values()) {
+    if (template.id === needle || String(template.name).trim().toLowerCase() === needle) {
+      return template;
+    }
+  }
+  return null;
+}
+
+export { PRESET_DIR, createTemplateLoader, findMapTemplateByName, getMapTemplate, listMapCatalog };

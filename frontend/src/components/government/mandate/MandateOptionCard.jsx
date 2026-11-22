@@ -1,38 +1,33 @@
 import { describeLastReport } from '../../../utils/mandateUi';
+import { Chip, GameButton } from '../../ui';
 import DirectiveSwitch from '../directive/DirectiveSwitch';
 
-// Opcija mandata kao kartica (REQ-SW-380, REQ-SW-409): prekidac, "sta radi", prosli potez i parametri na klik.
-// Opcije ulaganja se ukljucuju u svom uredjivacu (nacrt + cuvanje), pa ovdje imaju samo oznaku stanja;
-// opcije sa opisom parametara (ministar odbrane) imaju prekidac i uredjivac parametara sa pregledom.
+// Smjernica resora kao red "smjernica → stanje → izmijeni" (REQ-SW-624; ranije REQ-SW-380, REQ-SW-409).
+// Opcije ulaganja se ukljucuju u svom uredjivacu (nacrt + cuvanje), pa u redu imaju samo oznaku stanja;
+// ostale opcije imaju prekidac, a one sa parametrima i uredjivac na "Izmijeni".
 function MandateOptionCard({ option, canEdit, busy, expanded, onToggle, onExpand, children }) {
   const hasDirective = Boolean(option.directiveMinistry);
   const hasEditor = hasDirective || Boolean(option.paramSpecs?.length);
   const previewCount = option.preview?.actions?.length ?? 0;
+  const editLabel = expanded ? 'Zatvori' : hasDirective && !option.enabled ? 'Ukljuci i podesi' : `Izmijeni${previewCount ? ` (${previewCount})` : ''}`;
   return (
-    <article className={`mandate-option ${option.enabled ? 'on' : ''}`}>
-      <div className="mandate-option-head">
-        {hasDirective ? (
-          <div className="mandate-option-title">
-            <strong>{option.label}</strong>
-            <span className={`mandate-chip ${option.enabled ? 'on' : ''}`}>{option.enabled ? 'Ukljuceno' : 'Iskljuceno'}</span>
-          </div>
-        ) : (
-          <DirectiveSwitch checked={option.enabled} disabled={!canEdit || busy} onChange={onToggle} title={option.label} />
-        )}
-        {hasEditor ? (
-          <button type="button" className={`button ${hasDirective && !option.enabled && !expanded ? 'secondary' : 'ghost'}`} onClick={onExpand}>
-            {expanded ? 'Zatvori' : hasDirective && !option.enabled ? 'Ukljuci i podesi' : `Podesi${previewCount ? ` (${previewCount})` : ''}`}
-          </button>
-        ) : null}
+    <li className={`gov-directive${option.enabled ? ' is-on' : ''}${expanded ? ' is-open' : ''}`}>
+      <div className="gov-directive-row">
+        <span className="gov-directive-text">
+          <strong>{option.label}</strong>
+          <small>{option.summary}</small>
+          {hasEditor ? <small className="gov-directive-last">{describeLastReport(option.lastReport)}</small> : null}
+          {option.needsConfirmation ? <small className="gov-directive-last">Odluke ove smjernice cekaju tvoju potvrdu.</small> : null}
+        </span>
+        <span className="gov-directive-state">
+          {hasDirective
+            ? <Chip tone={option.enabled ? 'green' : 'neutral'}>{option.enabled ? 'Ukljuceno' : 'Iskljuceno'}</Chip>
+            : <DirectiveSwitch checked={option.enabled} disabled={!canEdit || busy} onChange={onToggle} title={option.enabled ? 'Ukljuceno' : 'Iskljuceno'} />}
+        </span>
+        {hasEditor ? <GameButton size="small" variant={expanded ? 'ghost' : 'secondary'} onClick={onExpand}>{editLabel}</GameButton> : <span />}
       </div>
-      <p className="dir-hint">{option.summary}</p>
-      {hasDirective && !option.enabled && !expanded ? (
-        <p className="dir-hint">Opcija se ukljucuje u uredjivacu: otvori ga, ukljuci prekidac, podesi ciljeve i sacuvaj.</p>
-      ) : null}
-      {option.needsConfirmation ? <p className="dir-hint">Odluke ove opcije cekaju tvoju potvrdu.</p> : null}
-      {hasEditor ? <p className="mandate-option-last">{describeLastReport(option.lastReport)}</p> : null}
-      {expanded ? <div className="mandate-option-editor">{children}</div> : null}
-    </article>
+      {expanded ? <div className="gov-directive-editor">{children}</div> : null}
+    </li>
   );
 }
 

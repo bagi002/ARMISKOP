@@ -7,13 +7,13 @@ function filterOwnCandidates(candidates, ownsState) {
   };
 }
 
-// U multiplayeru igrac ne vidi za izbor jedinice drzava drugih igraca; u obicnoj simulaciji filter ne menja nista.
+// U partiji sa igracima igrac ne vidi za izbor jedinice drzava drugih igraca; u obicnoj simulaciji filter ne menja nista.
 function filterSelectableForces(forces, multiplayer) {
   return forces.filter((force) => !multiplayer.ownedByOtherPlayer(force.stateId));
 }
 
 function filterOwnForces(forces, multiplayer) {
-  return multiplayer.isMultiplayer ? forces.filter((force) => multiplayer.ownsState(force.stateId)) : forces;
+  return multiplayer.usesSeats ? forces.filter((force) => multiplayer.ownsState(force.stateId)) : forces;
 }
 
 function isAutoDefense(sides, defenderParticipantId, multiplayer) {
@@ -22,7 +22,7 @@ function isAutoDefense(sides, defenderParticipantId, multiplayer) {
 }
 
 function canActForWarSide(side, multiplayer) {
-  if (!multiplayer.isMultiplayer) return true;
+  if (!multiplayer.usesSeats) return true;
   return side.participants.some((participant) => participant.status === 'active' && multiplayer.ownsState(participant.stateId));
 }
 
@@ -33,7 +33,7 @@ function canActForBattleRole(war, battle, role, multiplayer) {
 }
 
 function ownsEngagement(engagement, multiplayer) {
-  return !multiplayer.isMultiplayer || multiplayer.ownsState(engagement.stateId);
+  return !multiplayer.usesSeats || multiplayer.ownsState(engagement.stateId);
 }
 
 export {

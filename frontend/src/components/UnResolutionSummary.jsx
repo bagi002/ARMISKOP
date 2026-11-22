@@ -20,10 +20,10 @@ function UnResolutionSummary({ resolution }) {
 
   return (
     <div className="un-resolution-summary">
-      {supersedesText ? <p className="muted-text">{supersedesText}</p> : null}
+      {supersedesText ? <p className="ui-muted">{supersedesText}</p> : null}
       <p>{resolution.description}</p>
       {resolution.revokedByResolutionNumber ? (
-        <p className="muted-text">
+        <p className="ui-muted">
           {supersededByLabel} #{resolution.revokedByResolutionNumber} · {resolution.revokedByResolutionTitle}
         </p>
       ) : null}
@@ -41,7 +41,7 @@ function UnResolutionSummary({ resolution }) {
       ) : null}
       {resolution.resolutionKind !== 'repeal' && !hasRules && !resolution.measures?.length
         && !resolution.warMandate && !resolution.peacekeepingMission ? (
-        <p className="muted-text">Rezolucija nema odredbi.</p>
+        <p className="ui-muted">Rezolucija nema odredbi.</p>
       ) : null}
     </div>
   );

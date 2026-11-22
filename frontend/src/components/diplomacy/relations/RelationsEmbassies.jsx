@@ -1,0 +1,46 @@
+import { embassyPath } from '../../../utils/embassyUi';
+import EmbassyCard from '../../embassy/EmbassyCard';
+import HostedEmbassiesCard from '../../embassy/HostedEmbassiesCard';
+import { GameButton, GamePanel } from '../../ui';
+
+function OwnEmbassies({ simulationId, stateId, relations, access, canAct }) {
+  const own = relations.filter((entry) => entry.embassy);
+  return (
+    <GamePanel chamfered={false} eyebrow={`Ukupno: ${own.length}`} title="Ambasade ove drzave u svijetu">
+      {own.length ? (
+        <ul className="rel-plain">
+          {own.map((entry) => (
+            <li key={entry.stateId} className="rel-embassy">
+              <strong>{entry.name}</strong>
+              <span className="rel-dim">nivo {entry.embassy.level} · diplomata {entry.embassy.diplomats}</span>
+              {canAct ? (
+                <GameButton size="small" to={embassyPath(simulationId, {
+                  hostId: entry.stateId,
+                  senderId: stateId,
+                  hasFullPage: !access.usesSeats || access.ownsState(entry.stateId)
+                })}>
+                  Vodi
+                </GameButton>
+              ) : null}
+            </li>
+          ))}
+        </ul>
+      ) : <p className="rel-dim">Ova drzava nema ambasada. Otvara se iz detalja drzave na tabu Drzave.</p>}
+    </GamePanel>
+  );
+}
+
+function RelationsEmbassies({ simulationId, stateId, record, access, canAct, onChanged }) {
+  return (
+    <div className="sc-stack">
+      {canAct ? <EmbassyCard key={stateId} simulationId={simulationId} hostId={stateId} onChanged={onChanged} /> : null}
+      <div className="diplomacy-columns">
+        <OwnEmbassies simulationId={simulationId} stateId={stateId} relations={record.relations} access={access} canAct={canAct} />
+        <HostedEmbassiesCard simulationId={simulationId} embassies={record.hostedEmbassies ?? []}
+          title={access.usesSeats && canAct ? 'Strane ambasade u mojoj drzavi' : `Strane ambasade: ${record.state.name}`} />
+      </div>
+    </div>
+  );
+}
+
+export default RelationsEmbassies;

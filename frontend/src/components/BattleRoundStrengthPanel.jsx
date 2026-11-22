@@ -1,5 +1,6 @@
 import { buildStrengthMetricRows, formatShareRatio, resolveAirVerdict, resolveDomainVerdict } from '../utils/battleStrengthUi';
 import { formatPoints } from '../utils/simulationWarsUi';
+import { DataTable } from './ui';
 
 function ShareBar({ shares }) {
   if (!shares) {
@@ -7,42 +8,51 @@ function ShareBar({ shares }) {
   }
 
   return (
-    <div className="round-strength-bar" role="img" aria-label={`Napad ${shares.attacker}%, odbrana ${shares.defender}%`}>
-      <span className="attacker" style={{ width: `${shares.attacker}%` }} />
-      <span className="defender" style={{ width: `${shares.defender}%` }} />
-    </div>
+    <svg className="round-strength-bar" viewBox="0 0 100 10" preserveAspectRatio="none" role="img" aria-label={`Napad ${shares.attacker}%, odbrana ${shares.defender}%`}>
+      <rect className="attacker" x="0" y="0" width={shares.attacker} height="10" />
+      <rect className="defender" x={shares.attacker} y="0" width={shares.defender} height="10" />
+    </svg>
   );
 }
 
-function DomainRows({ title, domainLabel, comparison, verdict = null }) {
-  const rows = buildStrengthMetricRows(comparison);
+// Ravan spisak: red domena (naslov + presuda) pa redovi pokazatelja tog domena.
+function buildDomainRows(id, title, domainLabel, comparison, verdict = null) {
+  return [
+    {
+      id: `${id}-domain`,
+      isDomain: true,
+      title,
+      leader: comparison.leader,
+      verdict: verdict ?? resolveDomainVerdict(comparison.attacker.fund, comparison.defender.fund, comparison.leader, domainLabel)
+    },
+    ...buildStrengthMetricRows(comparison).map((row) => ({ ...row, id: `${id}-${row.key}` }))
+  ];
+}
 
-  return (
-    <>
-      <tr className="round-strength-domain">
-        <th scope="rowgroup" colSpan={2}>
-          {title}
-        </th>
-        <td colSpan={3} className={`round-strength-verdict leader-${comparison.leader}`}>
-          {verdict ?? resolveDomainVerdict(comparison.attacker.fund, comparison.defender.fund, comparison.leader, domainLabel)}
-        </td>
-      </tr>
-      {rows.map((row) => (
-        <tr key={row.key} className={row.key === 'fund' ? 'fund' : ''}>
-          <td />
-          <th scope="row">{row.label}</th>
-          <td className="value attacker">{formatPoints(row.attacker)}</td>
-          <td className="ratio">
-            <div className="ratio-inner">
-              <ShareBar shares={row.shares} />
-              <span>{formatShareRatio(row.shares)}</span>
-            </div>
-          </td>
-          <td className="value defender">{formatPoints(row.defender)}</td>
-        </tr>
-      ))}
-    </>
-  );
+function buildColumns(attackerName, defenderName) {
+  return [
+    { key: 'metric', label: 'Domen', rowHeader: true, render: (row) => (row.isDomain ? row.title : row.label) },
+    {
+      key: 'attacker',
+      label: `Napad - ${attackerName}`,
+      className: 'attacker',
+      colSpan: (row) => (row.isDomain ? 3 : 1),
+      cellClassName: (row) => (row.isDomain ? `round-strength-verdict leader-${row.leader}` : 'value'),
+      render: (row) => (row.isDomain ? row.verdict : formatPoints(row.attacker))
+    },
+    {
+      key: 'ratio',
+      label: 'Odnos napad : odbrana',
+      cellClassName: () => 'ratio',
+      render: (row) => (
+        <div className="ratio-inner">
+          <ShareBar shares={row.shares} />
+          <span>{formatShareRatio(row.shares)}</span>
+        </div>
+      )
+    },
+    { key: 'defender', label: `Odbrana - ${defenderName}`, className: 'defender', cellClassName: () => 'value defender', render: (row) => formatPoints(row.defender) }
+  ];
 }
 
 // Snaga obe strane pred ovaj krug po domenu borbe, sa odnosom u procentima (napad : odbrana).
@@ -51,31 +61,23 @@ function BattleRoundStrengthPanel({ comparison, attackerName, defenderName }) {
     return null;
   }
 
+  const rows = [
+    ...buildDomainRows('ground', 'Kopno', 'na kopnu', comparison.ground),
+    ...buildDomainRows('air', 'Vazduh', 'u vazduhu', comparison.air, resolveAirVerdict(comparison.air))
+  ];
+
   return (
     <section className="round-strength-panel">
       <h4>Snaga pred krug</h4>
-      <div className="round-strength-table-wrap">
-        <table className="round-strength-table">
-          <thead>
-            <tr>
-              <th scope="col" colSpan={2}>
-                Domen
-              </th>
-              <th scope="col" className="attacker">
-                Napad - {attackerName}
-              </th>
-              <th scope="col">Odnos napad : odbrana</th>
-              <th scope="col" className="defender">
-                Odbrana - {defenderName}
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            <DomainRows title="Kopno" domainLabel="na kopnu" comparison={comparison.ground} />
-            <DomainRows title="Vazduh" domainLabel="u vazduhu" comparison={comparison.air} verdict={resolveAirVerdict(comparison.air)} />
-          </tbody>
-        </table>
-      </div>
+      <DataTable
+        className="round-strength-table"
+        wrapClassName="round-strength-table-wrap"
+        label="Snaga pred krug"
+        columns={buildColumns(attackerName, defenderName)}
+        rows={rows}
+        rowClassName={(row) => (row.isDomain ? 'round-strength-domain' : row.key === 'fund' ? 'fund' : undefined)}
+        emptyTitle="Nema podataka o snazi"
+      />
       <p className="round-strength-note">
         Avioni dijele napad između vazdušnih i kopnenih ciljeva srazmerno HELTH-u protivničkih aviona i helikoptera
         u odnosu na sve njegove ciljeve.

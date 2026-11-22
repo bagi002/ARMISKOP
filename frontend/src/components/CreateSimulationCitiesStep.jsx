@@ -1,6 +1,8 @@
 import CreationCitiesMap from './map/CreationCitiesMap';
 import { formatPopulation } from '../utils/cityEconomyUi';
 import { nameKey } from '../utils/economyEngine.js';
+import { GameButton } from './ui';
+
 
 function CreateSimulationCitiesStep({
   plans,
@@ -24,22 +26,22 @@ function CreateSimulationCitiesStep({
   return (
     <div className="creation-cities-step">
       <div className="creation-cities-list">
-        <p className="muted-text">
+        <p className="ui-muted">
           Broj gradova i pocetni broj stanovnika odredjuju se automatski iz velicine drzave. Unesi imena (prazno polje
           dobija podrazumevano ime; dva grada ne mogu imati isto ime), a polozaj grada promeni prevlacenjem na mapi. Ukupno {totalCities} gradova i{' '}
           {formatPopulation(totalPopulation)} stanovnika.
         </p>
         {movedIds.size > 0 ? (
-          <button type="button" className="button secondary" onClick={onAllCityPositionsReset}>
+          <GameButton onClick={onAllCityPositionsReset}>
             Vrati automatske polozaje ({movedIds.size})
-          </button>
+          </GameButton>
         ) : null}
         {plans.map((plan) => (
           <fieldset key={plan.key} className="creation-city-state">
             <legend>
               <span className="map-legend-swatch" style={{ background: colorOf(plan.key) }} />
               {plan.name}
-              <span className="muted-text">
+              <span className="ui-muted">
                 {plan.cities.length} {plan.cities.length === 1 ? 'grad' : 'gradova'} ·{' '}
                 {formatPopulation(plan.cities.reduce((sum, city) => sum + city.population, 0))} stanovnika
               </span>

@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
+import ArmyModalFooter from './army/ArmyModalFooter';
+import { useId, useEffect, useMemo, useState } from 'react';
 import useHoldingDistributionDraft from '../hooks/useHoldingDistributionDraft';
 import ArmyHoldingDistributionPreview from './ArmyHoldingDistributionPreview';
 import ArmyGroupTargetOptions from './ArmyGroupTargetOptions';
@@ -8,9 +9,11 @@ import { resolveArmyGroupDisplayName } from '../utils/armyGroupNameUi';
 import { resolveReserveMoveNote } from '../utils/armyReadinessUi';
 import { holdingDistributionTemplateOptions } from '../utils/armyHoldingDistributionUi';
 import { resolveAvailableTargetGroups, resolveSendingGroupIds } from '../utils/armyWeaponTransferUi';
+import GameModal from './ui/GameModal';
 
 // initialTargetGroupId dolazi iz prevlacenja reda na stablo; precice cilja i kolicine su iz REQ-SW-484.
 function ArmyWeaponTransferModal({ isOpen, stack, groups, armyId, reserveGroupId = null, initialTargetGroupId = null, isSaving, errorMessage, onClose, onSubmit }) {
+  const formId = useId();
   const [targetGroupId, setTargetGroupId] = useState('');
   const [quantity, setQuantity] = useState(1);
 
@@ -63,6 +66,7 @@ function ArmyWeaponTransferModal({ isOpen, stack, groups, armyId, reserveGroupId
 
   const handleSubmit = (event) => {
     event.preventDefault();
+    if (isSaving || !targetGroupId || !hasValidHoldingTarget || normalizedQuantity < 1 || normalizedQuantity > Number(stack.quantity)) return;
     rememberRecentTargetId(armyId, targetGroupId);
     onSubmit({
       targetGroupId: Number(targetGroupId),
@@ -73,29 +77,18 @@ function ArmyWeaponTransferModal({ isOpen, stack, groups, armyId, reserveGroupId
   };
 
   return (
-    <div className="modal-overlay" role="presentation" onClick={onClose}>
-      <section
-        className="panel-card modal-card army-modal-card"
-        role="dialog"
-        aria-modal="true"
-        aria-label="Prebaci naoruzanje"
-        onClick={(event) => event.stopPropagation()}
-      >
-        <div className="modal-header">
-          <h2>Prebaci naoruzanje</h2>
-          <button type="button" className="button ghost" onClick={onClose} disabled={isSaving}>
-            Zatvori
-          </button>
-        </div>
+    <GameModal isOpen eyebrow="Vojska" title="Prebaci naoruzanje" onClose={onClose} className="army-modal-card"
+      footer={<ArmyModalFooter formId={formId} isSaving={isSaving} disabled={!targetGroupId || !hasValidHoldingTarget || normalizedQuantity < 1 || normalizedQuantity > Number(stack.quantity)}
+        label={'Prebaci'} summary={`${normalizedQuantity} kom. → ${selectedTargetGroup?.name ?? 'izaberi ciljnu grupu'}; u izvoru ostaje ${Math.max(0, Number(stack.quantity) - normalizedQuantity)} kom.`} onClose={onClose} />}>
 
-        <form className="simulation-form" onSubmit={handleSubmit}>
+        <form id={formId} className="simulation-form" onSubmit={handleSubmit}>
           {stack.isHoldingAggregated ? (
-            <p className="muted-text">
+            <p className="ui-muted">
               {stack.name} ({stack.categoryLabel}) je objedinjeni prikaz i trenutno je rasporedjen kroz{' '}
               <strong>{sourceGroupCount.toLocaleString('sr-RS')} jedinica</strong> holding podstabla.
             </p>
           ) : (
-            <p className="muted-text">
+            <p className="ui-muted">
               {stack.name} ({stack.categoryLabel}) trenutno se nalazi u grupi{' '}
               <strong>{sourceGroup ? resolveArmyGroupDisplayName(sourceGroup) : `#${stack.groupId}`}</strong>.
             </p>
@@ -142,20 +135,11 @@ function ArmyWeaponTransferModal({ isOpen, stack, groups, armyId, reserveGroupId
             />
           ) : null}
 
-          {errorMessage ? <p className="form-message error">{errorMessage}</p> : null}
+          {errorMessage ? <p className="so-note is-error">{errorMessage}</p> : null}
 
-          <div className="form-actions">
-            <button
-              type="submit"
-              className="button primary"
-              disabled={isSaving || availableGroups.length === 0 || !targetGroupId || !hasValidHoldingTarget}
-            >
-              {isSaving ? 'Cuvanje...' : 'Prebaci'}
-            </button>
-          </div>
+
         </form>
-      </section>
-    </div>
+    </GameModal>
   );
 }
 

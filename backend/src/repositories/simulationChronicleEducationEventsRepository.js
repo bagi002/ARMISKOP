@@ -10,10 +10,10 @@ function stateRef(id, name) {
 // Najbolji diplomac poteza (najvisi pocetni nivo) sa univerzitetom, gradom i drzavom.
 async function findBestGraduateEvent(simulationId, turnNumber) {
   const [row] = await all(
-    `SELECT e.id, e.first_name, e.last_name, e.level, e.skill, e.university_name, e.nationality_state_id,
+    `SELECT e.id, e.first_name, e.last_name, e.level, e.skill, e.university_name, e.home_state_id,
        s.name AS state_name, u.city_id, c.name AS city_name
      FROM simulation_engineers e
-     LEFT JOIN simulation_states s ON s.id = e.nationality_state_id
+     LEFT JOIN simulation_states s ON s.id = e.home_state_id
      LEFT JOIN simulation_universities u ON u.id = e.university_id
      LEFT JOIN simulation_cities c ON c.id = u.city_id
      WHERE e.simulation_id = ? AND e.graduated_turn = ?
@@ -31,7 +31,7 @@ async function findBestGraduateEvent(simulationId, turnNumber) {
       engineer: { id: Number(row.id), name: `${row.first_name} ${row.last_name}`, level, skill: row.skill },
       university: row.university_name,
       city: row.city_id ? { id: Number(row.city_id), name: row.city_name } : null,
-      state: stateRef(row.nationality_state_id, row.state_name)
+      state: stateRef(row.home_state_id, row.state_name)
     }
   }];
 }

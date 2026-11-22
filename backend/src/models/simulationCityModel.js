@@ -92,7 +92,7 @@ function presentFactory(factory, workers, profit, bonuses = {}) {
 }
 
 // Grad sa procenom zaposlenosti i prihoda za sledeci potez.
-// context: { map, compositions, exileStateIds } - okupiran grad daje vlasniku (napadacu) umanjen prihod
+// context: { map, compositions, nationalityByState, exilesByNationality } - okupiran grad daje vlasniku (napadacu) umanjen prihod
 // (osim uz vecinu stanovnika njegove nacionalnosti), a deo poreza ide vladama u egzilu.
 function presentCity(city, factories = [], context = {}) {
   const { occupation, income } = resolveCityEconomy(city, factories, context);

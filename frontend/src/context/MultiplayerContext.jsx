@@ -1,20 +1,16 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { fetchSimulationById } from '../api/simulationsApi';
-import { fetchMultiplayerStatus } from '../api/simulationMultiplayerApi';
+import { claimSeat, fetchMultiplayerStatus } from '../api/simulationMultiplayerApi';
+import useSeatActions from '../hooks/useSeatActions';
 import { PROPOSAL_EVENT, SEAT_EVENT, readSeat, writeSeat } from '../utils/multiplayerSeat';
-import { buildOwnership } from '../utils/multiplayerOwnershipUi';
-
-const POLL_INTERVAL_MS = 4000;
-const SINGLE_PLAYER = {
-  isMultiplayer: false,
-  ownsState: () => true,
-  ownsArmy: () => true,
-  ownsCityState: () => true,
-  ownedByOtherPlayer: () => false
+import { buildOwnership, buildOwnershipPredicates, listOwnedStates, resolveAutoSeat, resolvePlayCapabilities } from '../utils/multiplayerOwnershipUi';
+import { STATUS_POLL_MS } from '../utils/softRefreshUi';
+// GM partija (REQ-SW-573): bez sjedista, svi GM alati, potez se pokrece direktno, sve drzave su "moje".
+const GM_CONTEXT = {
+  ...resolvePlayCapabilities('gm'),
+  ...buildOwnershipPredicates({ mode: 'gm' }, null)
 };
-const MultiplayerContext = createContext(SINGLE_PLAYER);
-
-const FAILED_OWNERSHIP = { mode: 'single', players: [], stateOwners: new Map(), armyStates: new Map() };
+const MultiplayerContext = createContext(GM_CONTEXT);
 
 function useSimulationOwnership(simulationId) {
   const [ownership, setOwnership] = useState(null);
@@ -22,7 +18,8 @@ function useSimulationOwnership(simulationId) {
     try {
       setOwnership(buildOwnership(await fetchSimulationById(simulationId)));
     } catch {
-      setOwnership(FAILED_OWNERSHIP);
+      // Zadrzi posljednje uspjesno vlasnistvo; prolazni 404 tokom poteza ne smije baciti UI u GM.
+      setOwnership((previous) => previous);
     }
   }, [simulationId]);
   useEffect(() => {
@@ -63,7 +60,7 @@ function useMultiplayerStatus(simulationId, enabled) {
     setSeenTurn(null);
     if (!enabled) return undefined;
     refresh();
-    const timer = setInterval(refresh, POLL_INTERVAL_MS);
+    const timer = setInterval(refresh, STATUS_POLL_MS);
     globalThis.addEventListener(PROPOSAL_EVENT, refresh);
     return () => {
       clearInterval(timer);
@@ -77,32 +74,39 @@ function useMultiplayerStatus(simulationId, enabled) {
 function MultiplayerProvider({ simulationId, children }) {
   const [ownership, reloadOwnership] = useSimulationOwnership(simulationId);
   const seat = useSeat(simulationId);
-  const isMultiplayer = ownership?.mode === 'multiplayer';
-  const player = isMultiplayer ? ownership.players.find((entry) => entry.id === seat) ?? null : null;
+  // Partija izlaze sposobnosti umjesto gole zastavice (REQ-SW-573); svaki mod sa sjedistima koristi vlasnistvo.
+  const usesSeats = Boolean(ownership) && resolvePlayCapabilities(ownership.mode).usesSeats;
+  const player = usesSeats ? ownership.players.find((entry) => entry.id === seat) ?? null : null;
+  // Single player (REQ-SW-580): jedino sjediste se zauzima automatski, bez pickera.
+  useEffect(() => {
+    if (!ownership || !usesSeats) return;
+    const autoSeat = resolveAutoSeat(resolvePlayCapabilities(ownership.mode), ownership.players, seat);
+    if (autoSeat) claimSeat(simulationId, autoSeat, { force: true }).then(() => writeSeat(simulationId, autoSeat)).catch(() => null);
+  }, [ownership, seat, simulationId, usesSeats]);
   const live = useMultiplayerStatus(simulationId, Boolean(player));
+  const seatActions = useSeatActions(simulationId, { player, seatState: live.status?.seat?.state ?? null });
+  // Inbox predloga zivi u provideru, pa ostaje otvoren i kada se sadrzaj ponovo montira posle poteza (REQ-SW-577).
+  const [isInboxOpen, setInboxOpen] = useState(false);
 
   const value = useMemo(() => {
-    if (!ownership) return { ...SINGLE_PLAYER, isLoading: true };
-    if (!isMultiplayer) return SINGLE_PLAYER;
-    const ownsState = (stateId) => Boolean(player) && ownership.stateOwners.get(Number(stateId)) === player.id;
+    if (!ownership) return { ...GM_CONTEXT, isLoading: true };
+    if (!usesSeats) return GM_CONTEXT;
     return {
-      isMultiplayer: true,
+      ...resolvePlayCapabilities(ownership.mode, player),
+      ...buildOwnershipPredicates(ownership, player),
+      mode: ownership.mode,
       simulationId: Number(simulationId),
       players: ownership.players,
       player,
-      ownsState,
-      ownsCityState: ownsState,
-      ownedByOtherPlayer: (stateId) => {
-        const ownerId = ownership.stateOwners.get(Number(stateId)) ?? null;
-        return ownerId !== null && ownerId !== player?.id;
-      },
-      ownsArmy: (armyId) => ownsState(ownership.armyStates.get(Number(armyId))),
-      chooseSeat: (playerId) => writeSeat(simulationId, playerId),
-      leaveSeat: () => writeSeat(simulationId, null),
+      ownedStates: listOwnedStates(ownership, player),
+      statesOfPlayer: (playerId) => listOwnedStates(ownership, { id: playerId }),
+      ...seatActions,
       reloadOwnership,
+      isInboxOpen,
+      setInboxOpen,
       ...live
     };
-  }, [isMultiplayer, live, ownership, player, reloadOwnership, simulationId]);
+  }, [usesSeats, isInboxOpen, live, ownership, player, reloadOwnership, seatActions, simulationId]);
 
   return <MultiplayerContext.Provider value={value}>{children}</MultiplayerContext.Provider>;
 }

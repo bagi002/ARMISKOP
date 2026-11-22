@@ -3,7 +3,7 @@ import { formatTerritory } from '../utils/simulationWarsUi';
 // Okupacione zone sa udelom vracanja (0 = zadrzava drzalac, 100% = vraca se sve).
 function PeaceZoneList({ zones, nameOf, cellKm2, onShareChange, isBusy }) {
   if (zones.length === 0) {
-    return <p className="muted-text">Nema okupiranih zona koje ovaj sporazum poravnava.</p>;
+    return <p className="ui-muted">Nema okupiranih zona koje ovaj sporazum poravnava.</p>;
   }
 
   return (
@@ -15,7 +15,7 @@ function PeaceZoneList({ zones, nameOf, cellKm2, onShareChange, isBusy }) {
           <li key={zone.key} className={`peace-zone-item ${zone.unassignedLocals?.length ? 'unassigned' : zone.returnLocals.length > 0 ? 'return' : 'annex'}`}>
             <div>
               <strong>{nameOf(zone.holderStateId)} drzi zemlju drzave {nameOf(zone.officialStateId)}</strong>
-              <span className="muted-text">
+              <span className="ui-muted">
                 {formatTerritory(zone.settledLocals.length * cellKm2)}: vraca se {formatTerritory(zone.returnLocals.length * cellKm2)},
                 {' '}zadrzava {formatTerritory(zone.annexLocals.length * cellKm2)}
                 {zone.unassignedLocals?.length ? `, nerasporedjeno ${formatTerritory(zone.unassignedLocals.length * cellKm2)}` : ''}

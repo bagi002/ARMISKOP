@@ -1,3 +1,4 @@
+import { applyPeaceNegotiationTurn } from './peace/peaceNegotiationAi.js';
 import { executeSimulationNextTurn, resolveNextTurnTimeline } from '../repositories/simulationTurnRepository.js';
 import { findSimulationById } from '../repositories/simulationRepository.js';
 import { runCompanyBoardMeeting } from './companies/companyBoardService.js';
@@ -7,6 +8,8 @@ import { applyGeneralTurns } from './general/generalTurnService.js';
 import { applyDefenseTurns } from './defense/defenseTurnService.js';
 import { applyPremierTurns } from './premier/premierTurnService.js';
 import { applyCabinetTurns } from './cabinet/cabinetTurnService.js';
+import { applyUnificationTurn } from './diplomacy/unificationTurnService.js';
+import { applyAiStateTurn } from './multiplayer/aiStateTurnService.js';
 import { listNextTurnBattleProposals } from '../repositories/simulationBattleRoundPreviewRepository.js';
 import { conflictError, validationError } from './warErrors.js';
 import { ensureObjectPayload, parsePositiveInteger } from './simulationWarValidation.js';
@@ -137,6 +140,12 @@ async function runNextTurn(simulationId, battleApprovals) {
   await runPhase('Premijeri nisu odlucili o ratu i miru', () => applyPremierTurns(simulationId, 'after'));
   // Ministar spoljnih poslova, okupirani gradovi i ustanak, pa saglasnost na zahtjeve (REQ-SW-424, REQ-SW-434).
   await runPhase('Spoljni i unutrasnji ministri nisu odradili potez', () => applyCabinetTurns(simulationId, 'foreign'));
+  // AI drzave u partijama sa igracima: odgovori na predloge igraca i zatvaranje svih svojih odluka (REQ-SW-574).
+  await runPhase('AI drzave nisu odlucile', () => applyAiStateTurn(simulationId));
+  // Pregovori o miru: zastarjeli se zatvaraju, AI drzave odgovaraju na runde (REQ-SW-609).
+  await runPhase('Pregovori o miru nisu obradjeni', () => applyPeaceNegotiationTurn(simulationId));
+  // Ujedinjenja posle svih petlji po drzavama, prije hronike (REQ-SW-643).
+  await runPhase('Ujedinjenja nisu obradjena', () => applyUnificationTurn(simulationId));
   // Izdanje hronike; greska ne obara vec upisan potez, izdanje se dopuni pri prvom citanju (REQ-SW-240).
   await runPhase('Hronika nije generisana', () => generateChronicleEdition(simulationId));
   return findSimulationById(simulationId);

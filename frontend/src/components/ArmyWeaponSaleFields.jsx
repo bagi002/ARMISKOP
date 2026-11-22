@@ -28,7 +28,7 @@ function ArmyWeaponSaleFields({ mode, draft, targets, quote, sellerBudget, buyer
               value={draft.factorPercent}
               onChange={(event) => onFieldChange('factorPercent', Number(event.target.value))}
             />
-            <span className="muted-text">
+            <span className="ui-muted">
               {STATE_SALE_FACTOR_MIN_PERCENT}% (popust) - 100% (trzisna cena) - {STATE_SALE_FACTOR_MAX_PERCENT}% (premija)
             </span>
           </label>
@@ -55,7 +55,7 @@ function ArmyWeaponSaleFields({ mode, draft, targets, quote, sellerBudget, buyer
           </div>
         ) : null}
       </dl>
-      {!hasEnoughBuyerBudget ? <p className="form-message error">Drzava kupac nema dovoljno budzeta za ovu cenu.</p> : null}
+      {!hasEnoughBuyerBudget ? <p className="so-note is-error">Drzava kupac nema dovoljno budzeta za ovu cenu.</p> : null}
     </>
   );
 }

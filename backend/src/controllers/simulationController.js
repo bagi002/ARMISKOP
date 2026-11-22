@@ -4,6 +4,7 @@ import {
   getSimulationRecordById,
   listSimulationRecords
 } from '../services/simulationService.js';
+import { createSimulationFromTemplate, isTemplateCreation } from '../services/maps/templateCreationService.js';
 
 function resolveSimulationStatusCode(message) {
   if (message === 'Simulacija nije pronadjena.') {
@@ -13,9 +14,12 @@ function resolveSimulationStatusCode(message) {
   return 400;
 }
 
+// Nova igra iz mape kataloga (mapTemplateId, REQ-SW-579) ili stari payload sa drzavama i mapom (seed skripte, testovi).
 async function createSimulation(request, response) {
   try {
-    const simulation = await createSimulationRecord(request.body);
+    const simulation = isTemplateCreation(request.body)
+      ? await createSimulationFromTemplate(request.body)
+      : await createSimulationRecord(request.body);
     response.status(201).json({
       data: simulation
     });

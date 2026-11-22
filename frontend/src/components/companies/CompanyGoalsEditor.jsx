@@ -3,6 +3,7 @@ import { updateCompanyGoals } from '../../api/simulationCompaniesApi';
 import { GOAL_HINTS, resolveWeakestGoal } from '../../utils/companyAgentUi';
 import { GOAL_KEYS, GOAL_LABELS } from '../../utils/companyUi';
 import { formatPercent } from '../../utils/procurementUi';
+import { DataTable, GameButton, GamePanel } from '../ui';
 
 const MAX_WEIGHT = 60;
 
@@ -40,47 +41,50 @@ function CompanyGoalsEditor({ simulationId, company, mission, editor }) {
     editor.run(() => updateCompanyGoals(simulationId, company.id, normalized), 'Tezine ciljeva su sacuvane.');
   };
 
+  const columns = [
+    {
+      key: 'goal', label: 'Cilj',
+      render: (key) => (
+        <>
+          <strong>{GOAL_LABELS[key]}</strong>
+          <span className="ui-muted procurement-subline">{GOAL_HINTS[key].kpi}</span>
+          <span className="ui-muted procurement-subline">{GOAL_HINTS[key].drives}</span>
+        </>
+      )
+    },
+    {
+      key: 'weight', label: 'Tezina', className: 'companies-weight-cell',
+      render: (key) => (
+        <span className="co-inline">
+          <input type="range" min={0} max={MAX_WEIGHT} step={5} value={form[key]} aria-label={`Tezina: ${GOAL_LABELS[key]}`}
+            onChange={(event) => update(key, event.target.value)} />
+          <input type="number" min={0} max={MAX_WEIGHT} step={5} value={form[key]} aria-label={`Tezina u procentima: ${GOAL_LABELS[key]}`}
+            onChange={(event) => update(key, event.target.value)} />
+        </span>
+      )
+    },
+    { key: 'after', label: 'Posle cuvanja', render: (key) => formatPercent(normalized[key], 0) },
+    { key: 'kpi', label: 'Ostvarenje', render: (key) => formatPercent(company.kpis?.[key] ?? 0, 0) },
+    { key: 'levers', label: 'Poluge eksperimenta', render: (key) => formatLevers(mission.goalLevers?.[key]) }
+  ];
+
   return (
-    <form className="panel-card simulation-form companies-goals-form" onSubmit={handleSubmit}>
-      <h3>Ciljevi misije i tezine</h3>
-      <p className="muted-text">
+    <GamePanel as="form" eyebrow="GM" title="Ciljevi misije i tezine" chamfered={false} className="co-form companies-goals-form" onSubmit={handleSubmit}>
+      <p className="so-note">
         Tezine sabiraju korist opcija na sjednici uprave i daju skor ostvarenja. Najslabiji ponderisani cilj bira polugu za sledeci eksperiment parametra.
       </p>
-      <div className="market-table-wrap">
-        <table className="procurement-mini-table companies-goals-table">
-          <thead><tr><th>Cilj</th><th>Tezina</th><th>Posle cuvanja</th><th>Ostvarenje</th><th>Poluge eksperimenta</th></tr></thead>
-          <tbody>
-            {GOAL_KEYS.map((key) => (
-              <tr key={key} className={key === weakestNext ? 'companies-row-highlight' : ''}>
-                <td>
-                  <strong>{GOAL_LABELS[key]}</strong>
-                  <span className="muted-text procurement-subline">{GOAL_HINTS[key].kpi}</span>
-                  <span className="muted-text procurement-subline">{GOAL_HINTS[key].drives}</span>
-                </td>
-                <td className="companies-weight-cell">
-                  <input type="range" min={0} max={MAX_WEIGHT} step={5} value={form[key]} aria-label={`Tezina: ${GOAL_LABELS[key]}`}
-                    onChange={(event) => update(key, event.target.value)} />
-                  <input type="number" min={0} max={MAX_WEIGHT} step={5} value={form[key]} aria-label={`Tezina u procentima: ${GOAL_LABELS[key]}`}
-                    onChange={(event) => update(key, event.target.value)} />
-                </td>
-                <td>{formatPercent(normalized[key], 0)}</td>
-                <td>{formatPercent(company.kpis?.[key] ?? 0, 0)}</td>
-                <td>{formatLevers(mission.goalLevers?.[key])}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <p className={total > 0 ? 'muted-text' : 'form-message error'}>
+      <DataTable columns={columns} rows={GOAL_KEYS} rowKey={(key) => key} label="Tezine ciljeva" className="companies-goals-table"
+        rowClassName={(key) => (key === weakestNext ? 'companies-row-highlight' : undefined)} />
+      <p className={total > 0 ? 'so-note' : 'so-note is-error'} role={total > 0 ? undefined : 'alert'}>
         {total > 0
           ? `Uneto ${total}%; svaki unos se najpre ogranici na ${MAX_WEIGHT}%, pa se zbir normalizuje na 100%. Najslabiji cilj: ${GOAL_LABELS[weakestNow]}${weakestNext !== weakestNow ? ` → posle cuvanja ${GOAL_LABELS[weakestNext]}` : ''}; sledeci eksperiment menja: ${formatLevers(mission.goalLevers?.[weakestNext])}.`
           : 'Bar jedan cilj mora imati tezinu vecu od nule.'}
       </p>
-      <div className="form-actions">
-        <button type="button" className="button ghost" disabled={editor.isBusy || !isDirty} onClick={() => setForm(toForm(company.goals))}>Vrati</button>
-        <button type="submit" className="button primary" disabled={editor.isBusy || !isDirty || total <= 0}>Sacuvaj tezine</button>
+      <div className="co-actions">
+        <GameButton variant="ghost" disabled={editor.isBusy || !isDirty} onClick={() => setForm(toForm(company.goals))}>Vrati</GameButton>
+        <GameButton variant="primary" type="submit" disabled={editor.isBusy || !isDirty || total <= 0}>Sacuvaj tezine</GameButton>
       </div>
-    </form>
+    </GamePanel>
   );
 }
 

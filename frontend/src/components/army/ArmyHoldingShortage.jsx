@@ -7,7 +7,7 @@ function ArmyHoldingShortage({ index, holdingId }) {
   const rows = buildHoldingShortage(index, holdingId);
 
   if (rows.length === 0) {
-    return <p className="muted-text army-capacity-note">Jedinicama ispod ovog cvora ne nedostaje naoruzanje.</p>;
+    return <p className="ui-muted army-capacity-note">Jedinicama ispod ovog cvora ne nedostaje naoruzanje.</p>;
   }
 
   return (

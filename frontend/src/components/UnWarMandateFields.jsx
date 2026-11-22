@@ -11,11 +11,11 @@ function UnWarMandateFields({ mandate, mandateWarOptions, onChange }) {
   const missionMode = mandate.missionMode || 'full_support';
 
   if (mandateWarOptions.length === 0) {
-    return <p className="muted-text">Trenutno nema aktivnih ratova za koje bi UN vojske mogle dobiti mandat.</p>;
+    return <p className="ui-muted">Trenutno nema aktivnih ratova za koje bi UN vojske mogle dobiti mandat.</p>;
   }
 
   return (
-    <div className="un-form-grid">
+    <div className="un-war-kit-grid">
       <label>
         Rat
         <select value={mandate.warId} onChange={(event) => onChange({ warId: event.target.value, side: '' })}>
@@ -57,13 +57,13 @@ function UnWarMandateFields({ mandate, mandateWarOptions, onChange }) {
       ) : null}
 
       {selectedWar ? (
-        <p className="muted-text un-war-mandate-note">
+        <p className="ui-muted un-war-mandate-note">
           {UN_WAR_MANDATE_MISSION_MODES.find((mode) => mode.key === missionMode)?.hint}
         </p>
       ) : null}
 
       {activeMandate ? (
-        <p className="muted-text un-war-mandate-note">
+        <p className="ui-muted un-war-mandate-note">
           Vazeci mandat: rezolucija #{activeMandate.resolutionNumber} za stranu {activeMandate.side} (
           {resolveSideName(selectedWar, activeMandate.side)}
           {activeMandate.missionMode ? `, ${activeMandate.missionMode}` : ''}

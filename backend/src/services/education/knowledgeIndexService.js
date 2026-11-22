@@ -19,7 +19,7 @@ function computeKnowledgeByState({ universities, engineers, cityById, map }) {
 }
 
 async function listParticipatingStates(simulationId) {
-  const states = await all('SELECT id, is_confederation FROM simulation_states WHERE simulation_id = ? AND is_un_entity = 0;', [simulationId]);
+  const states = await all('SELECT id, is_confederation FROM simulation_states WHERE simulation_id = ? AND is_un_entity = 0 AND absorbed_into_state_id IS NULL;', [simulationId]);
   const members = await all('SELECT confederation_state_id, member_state_id FROM simulation_confederation_members WHERE simulation_id = ?;', [simulationId]);
   const membersOf = new Map();
   members.forEach((row) => {

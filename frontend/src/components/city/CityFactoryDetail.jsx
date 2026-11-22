@@ -1,14 +1,13 @@
-import { resolveFactoryInvestmentCost } from '../../utils/economyEngine.js';
 import { formatEur, formatPercent, formatPopulation, formatXp } from '../../utils/cityEconomyUi';
 import { resolveFactoryOutput, resolveFactoryStatus } from '../../utils/cityFactoryPanelUi';
 import { formatShare } from '../../utils/educationUi';
 import FactoryEngineerEffects from '../education/FactoryEngineerEffects';
 import FactoryNameEditor from '../FactoryNameEditor';
 import FactoryXpMeter from '../FactoryXpMeter';
-import QuickPointsForm from '../QuickPointsForm';
-import { shortageText } from '../../utils/stateBudgetSpendUi';
+import CityFactoryDecisions from './CityFactoryDecisions';
+import { Chip, GamePanel } from '../ui';
 
-const QUICK_XP = [10, 50, 100, 500];
+const STATUS_TONE = { good: 'green', warn: 'gold', bad: 'red' };
 
 function FactoryOutputNote({ factory, output }) {
   if (output.isFull) return <p className="asset-output-note is-full">Sva radna mesta su popunjena: fabrika daje pun profit.</p>;
@@ -57,11 +56,9 @@ function FactoryFacts({ factory }) {
 function CityFactoryDetail({ factory, otherNames, costs, stateBudget, busyAction, onInvest, onRename }) {
   const status = resolveFactoryStatus(factory);
   const isInvesting = busyAction === `invest-${factory.id}`;
-  const canReachNext = factory.nextLevelCost <= stateBudget;
-  const discount = factory.engineerEffects?.development ?? 0;
 
   return (
-    <article className="asset-detail" aria-label={`Fabrika ${factory.name}`}>
+    <GamePanel as="article" className="asset-detail" aria-label={`Fabrika ${factory.name}`}>
       <header className="asset-detail-head">
         <FactoryNameEditor
           key={factory.name}
@@ -70,7 +67,7 @@ function CityFactoryDetail({ factory, otherNames, costs, stateBudget, busyAction
           isBusy={busyAction === `rename-factory-${factory.id}`}
           onRename={(name) => onRename(factory.id, name)}
         />
-        <span className={`asset-status ${status.tone}`}>{status.label}</span>
+        <Chip tone={STATUS_TONE[status.tone]}>{status.label}</Chip>
       </header>
       {factory.ministerInvestment ? (
         <p className="gov-minister-invest" title="Ulaganje ministra industrije po mandatu (REQ-SW-312)">
@@ -79,40 +76,14 @@ function CityFactoryDetail({ factory, otherNames, costs, stateBudget, busyAction
         </p>
       ) : null}
 
-      <section className="asset-detail-primary">
-        <FactoryXpMeter factory={factory} />
-        <button
-          type="button"
-          className="button primary"
-          disabled={!canReachNext || isInvesting}
-          title={canReachNext ? '' : shortageText('factory')}
-          onClick={() => onInvest(factory.id, factory.xpToNextLevel, factory.nextLevelCost)}
-        >
-          {isInvesting ? 'Ulaganje...' : `Podigni na nivo ${factory.level + 1} · ${formatEur(factory.nextLevelCost)}`}
-        </button>
-        <small className="muted-text">
-          +{formatPopulation(factory.nextLevelCapacityGain)} radnih mesta · jos {formatXp(factory.xpToNextLevel)}
-        </small>
-      </section>
+      <FactoryXpMeter factory={factory} />
 
       <FactoryFacts factory={factory} />
 
-      <section className="asset-detail-section">
-        <h3>Proizvoljno ulaganje</h3>
-        <QuickPointsForm
-          quickPoints={QUICK_XP}
-          max={costs.maxFactoryXpPerAction}
-          budget={stateBudget}
-          costOf={(points) => resolveFactoryInvestmentCost(points, discount) * (factory.governmentXpCostFactor ?? 1)}
-          label="XP poeni"
-          submitLabel="Ulozi"
-          isBusy={isInvesting}
-          onSubmit={(points, cost) => onInvest(factory.id, points, cost)}
-        />
-      </section>
+      <CityFactoryDecisions factory={factory} costs={costs} stateBudget={stateBudget} isInvesting={isInvesting} onInvest={onInvest} />
 
       <FactoryEngineerEffects factory={factory} />
-    </article>
+    </GamePanel>
   );
 }
 

@@ -3,6 +3,8 @@ import { marketWeaponCategoryOptions } from '../utils/simulationMarketUi';
 import { weaponPurchaseSortOptions } from '../utils/armyWeaponPurchaseCatalogUi';
 import { formatCategoryOptionLabel } from '../utils/armyUnPurchaseLimitUi';
 import ArmyPurchaseOfferRow from './ArmyPurchaseOfferRow';
+import { GameButton, LoadingState } from './ui';
+
 
 const PAGE_SIZE = 6;
 function ArmyWeaponMarketPicker({ unPurchasePolicy, selectedCategory, sortKey, weapons, selectedWeaponId,
@@ -32,12 +34,12 @@ function ArmyWeaponMarketPicker({ unPurchasePolicy, selectedCategory, sortKey, w
         </select></label>
       </div>
       <div className="army-purchase-list" aria-busy={isLoading}>
-        {loadError ? <div className="army-purchase-empty" role="alert"><p>{loadError}</p><button type="button" className="button secondary" onClick={onRetry}>Pokusaj ponovo</button></div>
-          : isLoading ? <p className="army-purchase-empty" role="status">Ucitavanje ponuda kompanija...</p>
+        {loadError ? <div className="army-purchase-empty" role="alert"><p>{loadError}</p><GameButton onClick={onRetry}>Pokusaj ponovo</GameButton></div>
+          : isLoading ? <LoadingState message="Ucitavanje ponuda kompanija..." />
           : visible.length ? visible.slice(start, start + PAGE_SIZE).map((weapon) => <ArmyPurchaseOfferRow key={weapon.id} weapon={weapon} timeline={timeline}
             isSelected={Number(weapon.id) === selectedWeaponId} onSelect={onSelect} />)
           : <div className="army-purchase-empty"><p>{weapons.length ? 'Nema modela za ovu pretragu.' : 'Nema ponuda u izabranoj kategoriji.'}</p>
-            {search ? <button type="button" className="button ghost" onClick={() => { setSearch(''); setPage(0); }}>Ocisti pretragu</button> : null}</div>}
+            {search ? <GameButton variant="ghost" onClick={() => { setSearch(''); setPage(0); }}>Ocisti pretragu</GameButton> : null}</div>}
       </div>
       {!isLoading && !loadError && visible.length > 0 ? <div className="army-purchase-pagination">
         <span>{start + 1}–{Math.min(start + PAGE_SIZE, visible.length)} od {visible.length}</span>

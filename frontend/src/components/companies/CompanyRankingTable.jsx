@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useMemo } from 'react';
+import { DataTable, GamePanel } from '../ui';
 import { formatRoundedCurrency, formatRoundedNumber } from '../../utils/displayNumber';
 import { formatPercent, formatUnits, lastValue, sumLast } from '../../utils/industryStatisticsUi';
 
@@ -14,51 +15,41 @@ const COLUMNS = [
   { key: 'onTimeRate', label: 'Na vreme', format: formatPercent, read: (series) => lastValue(series, 'onTimeRate') }
 ];
 
-// Uporedna tabela kompanija; klik na zaglavlje sortira po koloni (REQ-SW-182).
+// Uporedna tabela kompanija kao DataTable (REQ-SW-182, REQ-SW-589): klik na zaglavlje sortira, najbolja vrijednost
+// u koloni je istaknuta zlatnom bojom.
 function CompanyRankingTable({ companies }) {
-  const [sortKey, setSortKey] = useState('revenue4');
-  const rows = companies.map((company) => ({
+  const rows = useMemo(() => companies.map((company) => ({
     ...company,
     values: Object.fromEntries(COLUMNS.map((column) => [column.key, column.read(company.series)]))
-  }));
-  rows.sort((left, right) => Number(right.values[sortKey] ?? -Infinity) - Number(left.values[sortKey] ?? -Infinity));
-  const best = Object.fromEntries(COLUMNS.map((column) => [column.key, Math.max(...rows.map((row) => Number(row.values[column.key] ?? -Infinity)))]));
+  })), [companies]);
+  const columns = useMemo(() => {
+    const best = Object.fromEntries(COLUMNS.map((column) => [column.key, Math.max(...rows.map((row) => Number(row.values[column.key] ?? -Infinity)))]));
+    return [
+      {
+        key: 'name', label: 'Kompanija', sortable: true,
+        render: (row) => <span className="dossier-cell-name"><span className="map-legend-swatch" style={{ background: row.color }} />{row.name}</span>
+      },
+      ...COLUMNS.map((column) => ({
+        key: column.key,
+        label: column.label,
+        sortable: true,
+        align: 'right',
+        sortValue: (row) => row.values[column.key],
+        render: (row) => {
+          const value = row.values[column.key];
+          if (value === null || value === undefined) return '-';
+          const isBest = rows.length > 1 && value === best[column.key] && value > 0;
+          return <span className={isBest ? 'stats-best' : undefined}>{column.format(value)}</span>;
+        }
+      }))
+    ];
+  }, [rows]);
 
   return (
-    <section className="panel-card economy-card stats-card">
-      <h2>Poredjenje kompanija</h2>
-      <p className="muted-text">Tokovi su zbir poslednja 4 zavrsena poteza, ostalo je stanje na kraju poslednjeg poteza. Najbolja vrednost u koloni je istaknuta; klik na zaglavlje sortira.</p>
-      <div className="states-table-wrap">
-        <table className="states-table economy-table">
-          <thead>
-            <tr>
-              <th>#</th>
-              <th>Kompanija</th>
-              {COLUMNS.map((column) => (
-                <th key={column.key} className="numeric">
-                  <button type="button" className={`stats-sort ${sortKey === column.key ? 'active' : ''}`} onClick={() => setSortKey(column.key)}>
-                    {column.label}{sortKey === column.key ? ' ▼' : ''}
-                  </button>
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((row, index) => (
-              <tr key={row.id}>
-                <td>{index + 1}</td>
-                <td><span className="economy-state-name"><span className="map-legend-swatch" style={{ background: row.color }} />{row.name}</span></td>
-                {COLUMNS.map((column) => {
-                  const value = row.values[column.key];
-                  const isBest = value !== null && value !== undefined && rows.length > 1 && value === best[column.key] && value > 0;
-                  return <td key={column.key} className={`numeric ${isBest ? 'stats-best' : ''}`}>{value === null || value === undefined ? '-' : column.format(value)}</td>;
-                })}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </section>
+    <GamePanel eyebrow="Statistika" title="Poredjenje kompanija" chamfered={false} className="stats-card">
+      <p className="so-note">Tokovi su zbir posljednja 4 zavrsena poteza, ostalo je stanje na kraju posljednjeg poteza. Najbolja vrijednost u koloni je istaknuta; klik na zaglavlje sortira.</p>
+      <DataTable columns={columns} rows={rows} initialSort={{ key: 'revenue4', direction: 'desc' }} label="Poredjenje kompanija" emptyTitle="Nema kompanija" />
+    </GamePanel>
   );
 }
 

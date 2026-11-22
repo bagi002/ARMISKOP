@@ -1,4 +1,5 @@
 import { resolveArmyGroupDisplayName } from '../utils/armyGroupNameUi';
+import LoadingState from './ui/LoadingState';
 
 function resolveGroupOptionLabel(group) {
   const indent = '  '.repeat(Math.min(Number(group.depth ?? 0), 6));
@@ -53,14 +54,14 @@ function ArmyTransferTargetPicker({
       </div>
 
       {targetArmyOptions.length === 0 ? (
-        <p className="muted-text">U ovoj simulaciji ne postoji nijedna druga vojska u koju bi se transfer mogao izvrsiti.</p>
+        <p className="ui-muted">U ovoj simulaciji ne postoji nijedna druga vojska u koju bi se transfer mogao izvrsiti.</p>
       ) : null}
 
-      {isLoadingTargetArmy ? <p className="muted-text">Ucitavanje strukture ciljne vojske...</p> : null}
+      {isLoadingTargetArmy ? <LoadingState message="Ucitavanje strukture ciljne vojske..." /> : null}
 
-      {!isLoadingTargetArmy && hasTargetArmy && !hasGroupOptions ? <p className="muted-text">{groupEmptyMessage}</p> : null}
+      {!isLoadingTargetArmy && hasTargetArmy && !hasGroupOptions ? <p className="ui-muted">{groupEmptyMessage}</p> : null}
 
-      {loadError ? <p className="form-message error">{loadError}</p> : null}
+      {loadError ? <p className="so-note is-error">{loadError}</p> : null}
     </>
   );
 }

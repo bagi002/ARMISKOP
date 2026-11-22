@@ -7,13 +7,17 @@ import ConfederationMembersReadonly from './ConfederationMembersReadonly';
 import StateDebtSnapshot from './StateDebtSnapshot';
 import ConfederationSplitMap from './map/ConfederationSplitMap';
 import { memberLayoutKey } from '../utils/mapEngine.js';
+import StateEditorBasicFields from './StateEditorBasicFields';
+import { GameButton, GameModal } from './ui';
 
+// Uredjivanje i kreiranje drzave (REQ-SW-592: GameModal, dugmad igre; osnovna polja u StateEditorBasicFields).
 function StateEditorModal({
   simulationId = null,
   isOpen,
   mode,
   initialDraft,
   availableMemberStates = [],
+  nationalities = [],
   isSaving,
   isDeleting = false,
   debtSummary = null,
@@ -27,6 +31,7 @@ function StateEditorModal({
   const [memberBudgets, setMemberBudgets] = useState(() => resolveInitialMemberBudgets(initialDraft));
   const [conversionMembers, setConversionMembers] = useState(() => resolveInitialConversionMembers(initialDraft));
   const [color, setColor] = useState(initialDraft.color ?? '');
+  const [nationalityId, setNationalityId] = useState(initialDraft.nationalityId ?? '');
   const [splitLayout, setSplitLayout] = useState(null);
   const splitMembers = useMemo(() => filterGeneratedMemberDrafts(conversionMembers).map((entry) => ({
     name: entry.name.trim(),
@@ -44,8 +49,9 @@ function StateEditorModal({
     setMemberBudgets(resolveInitialMemberBudgets(initialDraft));
     setConversionMembers(resolveInitialConversionMembers(initialDraft));
     setColor(initialDraft.color ?? '');
+    setNationalityId(initialDraft.nationalityId ?? '');
     setSplitLayout(null);
-  }, [initialDraft.name, initialDraft.type, initialDraft.color, isOpen, serializedMemberBudgets, serializedConversionMembers]);
+  }, [initialDraft.name, initialDraft.type, initialDraft.color, initialDraft.nationalityId, isOpen, serializedMemberBudgets, serializedConversionMembers]);
 
   const isExistingConfederation = useMemo(
     () => mode === 'edit' && initialDraft.type === 'confederation',
@@ -81,6 +87,7 @@ function StateEditorModal({
       startingBudgetEur: Number(entry.startingBudgetEur),
       territoryKm2: Number(entry.territoryKm2),
       contributionPercent: Number(entry.contributionPercent),
+      nationalityId: entry.nationalityId ? Number(entry.nationalityId) : null,
       color: splitLayout?.colors?.[memberLayoutKey(index)] ?? null
     }));
 
@@ -88,6 +95,7 @@ function StateEditorModal({
       name: name.trim(),
       type,
       color: color || null,
+      ...(mode === 'create' ? { nationalityId: nationalityId ? Number(nationalityId) : null } : {}),
       // Postojeca konfederacija: clanstvo se ne salje (doprinosi / primi / nezavisnost).
       ...(isExistingConfederation
         ? {}
@@ -97,116 +105,67 @@ function StateEditorModal({
     });
   };
 
-  if (!isOpen) {
-    return null;
-  }
-
   return (
-    <div className="modal-overlay" role="presentation" onClick={onClose}>
-      <section
-        className={`panel-card modal-card ${usesConversionEditor ? 'modal-card-wide' : ''}`}
-        role="dialog"
-        aria-modal="true"
-        aria-label={modalTitle}
-        onClick={(event) => event.stopPropagation()}
-      >
-        <div className="modal-header">
-          <h2>{modalTitle}</h2>
-          <button type="button" className="button ghost" onClick={onClose} disabled={isBusy}>
-            Zatvori
-          </button>
+    <GameModal isOpen={isOpen} eyebrow="Drzava" title={modalTitle} onClose={isBusy ? undefined : onClose}
+      size={usesConversionEditor ? 'wide' : undefined} className={`state-editor-modal${usesConversionEditor ? ' is-wide' : ''}`}>
+      <form className="simulation-form" onSubmit={handleSubmit}>
+        <StateEditorBasicFields
+          mode={mode} name={name} onNameChange={setName} type={type} onTypeChange={setType} color={color} onColorChange={setColor}
+          canConvertToConfederation={canConvertToConfederation} isExistingConfederation={isExistingConfederation}
+          nationalities={nationalities} nationalityId={nationalityId} onNationalityChange={setNationalityId}
+        />
+
+        {mode === 'edit' ? <StateDebtSnapshot debtSummary={debtSummary} /> : null}
+
+        {isExistingConfederation ? (
+          <ConfederationMembersReadonly members={readonlyMembers} />
+        ) : null}
+
+        {usesCreateMembersEditor ? (
+          <ConfederationMembersEditor
+            memberBudgets={memberBudgets}
+            availableMemberStates={availableMemberStates}
+            isBusy={isBusy}
+            onChange={setMemberBudgets}
+          />
+        ) : null}
+
+        {usesConversionEditor ? (
+          <ConfederationGeneratedMembersEditor
+            memberDrafts={conversionMembers}
+            title="Podela teritorije na clanice konfederacije"
+            description="Unesi clanice nove konfederacije. Cim popunis jednu clanicu, pojavice se sledeci prazan red."
+            nationalities={nationalities}
+            territoryTarget={initialDraft.territoryKm2 ?? 0}
+            onChange={setConversionMembers}
+          />
+        ) : null}
+
+        {usesConversionEditor && simulationId ? (
+          <ConfederationSplitMap
+            simulationId={simulationId}
+            stateId={initialDraft.id}
+            baseColor={color || '#6b8f71'}
+            members={splitMembers}
+            onLayoutChange={setSplitLayout}
+          />
+        ) : null}
+
+        {errorMessage ? <p className="so-note is-error">{errorMessage}</p> : null}
+
+        <div className={`form-actions ${mode === 'edit' ? 'state-form-actions' : ''}`}>
+          {mode === 'edit' && typeof onDelete === 'function' ? (
+            <GameButton variant="danger" onClick={onDelete} disabled={isBusy}>
+              {isDeleting ? 'Brisanje...' : 'Obrisi drzavu'}
+            </GameButton>
+          ) : null}
+
+          <GameButton type="submit" variant="primary" disabled={isBusy}>
+            {isSaving ? 'Cuvanje...' : submitLabel}
+          </GameButton>
         </div>
-
-        <form className="simulation-form" onSubmit={handleSubmit}>
-          <div className="form-grid modal-form-grid">
-            <label>
-              Naziv drzave
-              <input
-                type="text"
-                value={name}
-                onChange={(event) => setName(event.target.value)}
-                placeholder="npr. Savezna Republika Jug"
-                required
-              />
-            </label>
-
-            {mode === 'create' || canConvertToConfederation ? (
-              <label>
-                Tip drzave
-                <select value={type} onChange={(event) => setType(event.target.value)}>
-                  <option value="standard">Obicna drzava</option>
-                  <option value="confederation">
-                    {canConvertToConfederation ? 'Pretvori u konfederaciju' : 'Konfederacija'}
-                  </option>
-                </select>
-              </label>
-            ) : (
-              <label>
-                Tip drzave
-                <input type="text" value={isExistingConfederation ? 'Konfederacija' : 'Obicna drzava'} readOnly />
-              </label>
-            )}
-
-            <label className="state-color-field">
-              Boja na mapi
-              <span className="state-color-control">
-                <input type="color" value={color || '#6b8f71'} onChange={(event) => setColor(event.target.value)} />
-                <span className="muted-text">{color ? color : 'Automatski iz palete'}</span>
-              </span>
-            </label>
-          </div>
-
-          {mode === 'edit' ? <StateDebtSnapshot debtSummary={debtSummary} /> : null}
-
-          {isExistingConfederation ? (
-            <ConfederationMembersReadonly members={readonlyMembers} />
-          ) : null}
-
-          {usesCreateMembersEditor ? (
-            <ConfederationMembersEditor
-              memberBudgets={memberBudgets}
-              availableMemberStates={availableMemberStates}
-              isBusy={isBusy}
-              onChange={setMemberBudgets}
-            />
-          ) : null}
-
-          {usesConversionEditor ? (
-            <ConfederationGeneratedMembersEditor
-              memberDrafts={conversionMembers}
-              title="Podela teritorije na clanice konfederacije"
-              description="Unesi clanice nove konfederacije. Cim popunis jednu clanicu, pojavice se sledeci prazan red."
-              territoryTarget={initialDraft.territoryKm2 ?? 0}
-              onChange={setConversionMembers}
-            />
-          ) : null}
-
-          {usesConversionEditor && simulationId ? (
-            <ConfederationSplitMap
-              simulationId={simulationId}
-              stateId={initialDraft.id}
-              baseColor={color || '#6b8f71'}
-              members={splitMembers}
-              onLayoutChange={setSplitLayout}
-            />
-          ) : null}
-
-          {errorMessage ? <p className="form-message error">{errorMessage}</p> : null}
-
-          <div className={`form-actions ${mode === 'edit' ? 'state-form-actions' : ''}`}>
-            {mode === 'edit' && typeof onDelete === 'function' ? (
-              <button type="button" className="button danger" onClick={onDelete} disabled={isBusy}>
-                {isDeleting ? 'Brisanje...' : 'Obrisi drzavu'}
-              </button>
-            ) : null}
-
-            <button type="submit" className="button primary" disabled={isBusy}>
-              {isSaving ? 'Cuvanje...' : submitLabel}
-            </button>
-          </div>
-        </form>
-      </section>
-    </div>
+      </form>
+    </GameModal>
   );
 }
 

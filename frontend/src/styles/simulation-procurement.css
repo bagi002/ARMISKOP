@@ -1,234 +1,106 @@
-/* Market ugovora: kupac, ponude, pregovori, ugovori (REQ-SW-160..164, REQ-SW-171). */
-.procurement-buyer-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 1.2rem;
-  padding: 1rem 1.2rem;
-}
-
-.procurement-buyer-bar label {
-  display: grid;
-  gap: 0.3rem;
-  min-width: 220px;
-  font-weight: 600;
-}
-
+/* Nabavka: cinjenice, statusi, modal pregovora i kartice varijanti (US-UX-5, samo --ui-* tokeni, ravni uglovi). */
 .procurement-buyer-facts,
 .procurement-variant-facts {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.6rem 1.4rem;
+  gap: var(--ui-space-2) var(--ui-space-4);
   margin: 0;
 }
 
 .procurement-buyer-facts dt,
 .procurement-variant-facts dt {
-  color: var(--text-secondary);
-  font-size: 0.78rem;
+  color: var(--ui-dim);
+  font: 0.7rem var(--ui-font-mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
 }
 
 .procurement-buyer-facts dd,
 .procurement-variant-facts dd {
-  margin: 0.1rem 0 0;
+  margin: var(--ui-space-1) 0 0;
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
-.procurement-variant-facts small { display: block; margin-top: 0.15rem; font-size: 0.72rem; }
-
-.procurement-negative { color: var(--danger); }
-
-.procurement-subline {
-  display: block;
-  font-size: 0.8rem;
-}
-
+.procurement-variant-facts small { display: block; margin-top: var(--ui-space-1); font-size: 0.72rem; }
+.procurement-negative { color: var(--ui-red); }
+.procurement-subline { display: block; font-size: 0.8rem; }
 .procurement-row-muted { opacity: 0.6; }
+.procurement-checkbox { display: inline-flex; align-items: center; gap: var(--ui-space-2); }
+.procurement-total-row td { border-top: 1px solid var(--ui-line-strong); color: var(--ui-white); font-weight: 600; }
 
-.procurement-checkbox {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-}
-
+/* Status i oznaka u tabelama drugih ekrana (firme, vojska); na marketu se koristi Chip kita. */
 .procurement-status,
 .procurement-badge {
   display: inline-block;
-  padding: 0.12rem 0.55rem;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: var(--bg-tertiary);
-  font-size: 0.76rem;
+  padding: 0.1rem 0.5rem;
+  border: 1px solid currentColor;
+  border-radius: 0;
+  color: var(--ui-dim);
+  font: 0.7rem var(--ui-font-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
   white-space: nowrap;
 }
 
-.procurement-badge { margin-left: 0.4rem; }
+.procurement-badge { margin-left: var(--ui-space-2); }
 .procurement-badge.warning,
 .procurement-status.status-paused_payment,
 .procurement-status.status-paused_delivery,
-.procurement-badge.status-caution { border-color: #b8984f; color: #e0c27a; }
+.procurement-status.status-development,
+.procurement-badge.status-caution { color: var(--ui-gold); }
 .procurement-status.status-rejected,
 .procurement-status.status-cancelled,
 .procurement-status.status-expired,
-.procurement-badge.status-crisis { border-color: var(--danger); color: #e39a9a; }
+.procurement-status.status-lost,
+.procurement-badge.status-crisis { color: var(--ui-red); }
 .procurement-status.status-offered,
 .procurement-status.status-active,
-.procurement-badge.status-healthy { border-color: var(--accent); color: var(--success); }
+.procurement-status.status-open,
+.procurement-status.status-won,
+.procurement-status.status-awarded,
+.procurement-badge.status-healthy { color: var(--ui-green); }
 
-.procurement-modal {
-  width: min(1180px, calc(100% - 1rem));
-}
+.ui-modal.procurement-modal { width: min(720px, calc(100% - 1rem)); }
+.ui-modal.procurement-modal.is-negotiation { width: min(920px, calc(100% - 1rem)); }
 
 .procurement-negotiation,
 .procurement-variant-list,
-.procurement-contracts {
-  display: grid;
-  gap: 0.9rem;
-}
+.procurement-contracts { display: grid; gap: var(--ui-space-3); }
 
 .procurement-negotiation-head,
 .procurement-variant-head {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  gap: 0.8rem;
+  gap: var(--ui-space-3);
 }
 
 .procurement-negotiation-head h3,
-.procurement-variant-head h4 {
-  margin: 0 0 0.25rem;
-}
+.procurement-variant-head h4 { margin: 0 0 var(--ui-space-1); }
 
 .procurement-company-message {
   margin: 0;
-  padding: 0.7rem 1rem;
-  border-left: 3px solid var(--accent);
-  background: var(--bg-tertiary);
-  border-radius: 0 0.5rem 0.5rem 0;
+  padding: var(--ui-space-3) var(--ui-space-4);
+  border: 1px solid var(--ui-line);
+  border-left: 3px solid var(--ui-green);
+  background: var(--ui-surface-raised);
 }
 
-.procurement-company-message p { margin: 0 0 0.3rem; }
-.procurement-company-message cite { color: var(--text-secondary); font-size: 0.8rem; }
+.procurement-company-message p { margin: 0 0 var(--ui-space-1); }
+.procurement-company-message cite { color: var(--ui-dim); font: 0.72rem var(--ui-font-mono); }
 
 .procurement-variant-card,
-.procurement-contract-card,
+.procurement-contract-card { display: grid; gap: var(--ui-space-3); }
+
 .procurement-target-box,
 .procurement-counter-form {
   display: grid;
-  gap: 0.65rem;
-  padding: 0.9rem 1rem;
-  border: 1px solid var(--border);
-  border-radius: 0.6rem;
-  background: rgba(32, 45, 41, 0.45);
+  gap: var(--ui-space-3);
+  padding: var(--ui-space-3) var(--ui-space-4);
+  border: 1px solid var(--ui-line);
+  background: var(--ui-surface);
 }
 
-.procurement-counter-form .procurement-badge {
-  margin-left: 0;
-  white-space: normal;
-}
-
-.procurement-counter-form .procurement-badge.success { border-color: var(--accent); color: var(--success); }
-
-.procurement-contract-card.status-paused_payment,
-.procurement-contract-card.status-paused_delivery { border-color: #b8984f; }
-
-.procurement-variant-total {
-  display: grid;
-  justify-items: end;
-  gap: 0.2rem;
-  font-size: 1.05rem;
-}
-
-.procurement-mini-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.86rem;
-}
-
-.procurement-mini-table th,
-.procurement-mini-table td {
-  padding: 0.35rem 0.45rem;
-  border-bottom: 1px solid rgba(88, 123, 101, 0.3);
-  text-align: left;
-  vertical-align: top;
-}
-
-.procurement-mini-table th { color: var(--text-secondary); font-weight: 600; }
-
-.procurement-payments,
-.procurement-internal { margin: 0; font-size: 0.84rem; }
-
-.procurement-schedule-grid,
-.procurement-activity-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-  gap: 0.9rem;
-}
-
-.procurement-register { grid-column: 1 / -1; }
-.procurement-contract-actions { flex-wrap: wrap; align-items: center; }
-.procurement-inline-field { display: inline-flex; align-items: center; gap: 0.4rem; }
-.procurement-segmented { display: inline-flex; gap: 0.3rem; flex-wrap: wrap; }
-
-.procurement-calendar-grid {
-  display: grid;
-  grid-template-columns: repeat(8, minmax(90px, 1fr));
-  gap: 0.5rem;
-  overflow-x: auto;
-}
-
-.procurement-calendar-cell {
-  display: grid;
-  justify-items: center;
-  align-content: end;
-  gap: 0.3rem;
-  min-height: 110px;
-  font-size: 0.8rem;
-}
-
-.procurement-calendar-bar {
-  width: 70%;
-  min-height: 2px;
-  border-radius: 0.3rem 0.3rem 0 0;
-  background: var(--accent);
-}
-
-.procurement-feed { margin: 0; padding-left: 1.1rem; display: grid; gap: 0.35rem; }
-.procurement-offers-table { min-width: 1080px; }
-.procurement-terms-grid { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
-.procurement-help { border-bottom: 1px dotted var(--text-secondary); cursor: help; }
-.procurement-clamp { display: -webkit-box; max-width: 420px; overflow: hidden; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-.procurement-share-chip { display: inline-block; margin: 0 0.3rem 0.2rem 0; padding: 0.05rem 0.45rem; border-radius: 999px; background: var(--bg-tertiary); font-size: 0.78rem; }
-.army-procurement-panel { display: grid; gap: 0.8rem; }
-
-.army-procurement-head {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 0.8rem 1.5rem;
-}
-
-.army-procurement-head h2,
-.army-procurement-head p { margin: 0 0 0.25rem; }
-
-.army-procurement-row { cursor: pointer; }
-.army-procurement-row:hover td,
-.army-procurement-row.is-expanded td { background: rgba(88, 123, 101, 0.12); }
-.army-procurement-row.has-overdue td:first-child { box-shadow: inset 3px 0 0 var(--danger); }
-.army-procurement-row .button { padding: 0.2rem 0.6rem; white-space: nowrap; }
-
-.army-procurement-detail > td {
-  padding: 0.8rem 0.9rem 1rem;
-  background: rgba(32, 45, 41, 0.45);
-}
-
-.army-procurement-detail-body { display: grid; gap: 0.7rem; }
-
-.army-procurement-detail p { margin: 0; }
-
-@media (max-width: 640px) {
-  .procurement-negotiation-head,
-  .procurement-variant-head { flex-direction: column; }
-  .procurement-variant-total { justify-items: start; }
-}
+.procurement-variant-total { display: grid; justify-items: end; gap: var(--ui-space-1); font-size: 1.05rem; }
+.procurement-variant-total strong { color: var(--ui-gold); font: 600 1.35rem var(--ui-font-display); letter-spacing: 0.04em; }

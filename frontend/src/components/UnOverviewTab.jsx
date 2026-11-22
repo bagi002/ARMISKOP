@@ -4,6 +4,8 @@ import UnTimeline from './UnTimeline';
 import { formatRoundedCurrency } from '../utils/displayNumber';
 import { formatUnInGameDate } from '../utils/simulationUnUi';
 import { resolveTransferTypeLabel } from '../utils/unTreasuryUi';
+import { GameButton } from './ui';
+
 
 const MAX_MEMBER_AVATARS = 12;
 
@@ -27,10 +29,10 @@ function UnOverviewTab({ unOrganization, attentionItems, complianceByStateId, on
       <section className="un-card un-overview-treasury">
         <header className="un-card-head">
           <h3>Trezor</h3>
-          <button type="button" className="button ghost" onClick={() => onNavigate('treasury', 'inflows')}>Otvori</button>
+          <GameButton variant="ghost" onClick={() => onNavigate('treasury', 'inflows')}>Otvori</GameButton>
         </header>
         <strong className="un-overview-balance">{formatRoundedCurrency(unOrganization.treasuryBudget ?? 0)}</strong>
-        <span className="muted-text">
+        <span className="ui-muted">
           {activeLoans.length > 0 ? `${activeLoans.length} aktivnih MMF kredita · preostali dug ${formatRoundedCurrency(remainingDebt)}` : 'Nema aktivnih MMF kredita'}
         </span>
         {recentTransfers.length > 0 ? (
@@ -45,13 +47,13 @@ function UnOverviewTab({ unOrganization, attentionItems, complianceByStateId, on
               </li>
             ))}
           </ul>
-        ) : <p className="muted-text">Trezor jos nije primio uplate.</p>}
+        ) : <p className="ui-muted">Trezor jos nije primio uplate.</p>}
       </section>
 
       <section className="un-card un-overview-members">
         <header className="un-card-head">
           <h3>Clanice <span className="un-count-pill">{memberStates.length}</span></h3>
-          <button type="button" className="button ghost" onClick={() => onNavigate('assembly', 'members')}>Sve clanice</button>
+          <GameButton variant="ghost" onClick={() => onNavigate('assembly', 'members')}>Sve clanice</GameButton>
         </header>
         {memberStates.length > 0 ? (
           <div className="un-avatar-cloud">
@@ -65,14 +67,14 @@ function UnOverviewTab({ unOrganization, attentionItems, complianceByStateId, on
             {memberStates.length > MAX_MEMBER_AVATARS ? <span className="un-avatar-chip is-more">+{memberStates.length - MAX_MEMBER_AVATARS}</span> : null}
           </div>
         ) : (
-          <p className="muted-text">UN jos nema clanica. Prva drzava koja zatrazi prijem postaje clanica automatski.</p>
+          <p className="ui-muted">UN jos nema clanica. Prva drzava koja zatrazi prijem postaje clanica automatski.</p>
         )}
       </section>
 
       <section className="un-card un-overview-timeline">
         <header className="un-card-head">
           <h3>Najnovije</h3>
-          <button type="button" className="button ghost" onClick={() => onNavigate('assembly', 'timeline')}>Cela hronologija</button>
+          <GameButton variant="ghost" onClick={() => onNavigate('assembly', 'timeline')}>Cela hronologija</GameButton>
         </header>
         <UnTimeline unOrganization={unOrganization} limit={6} showFilters={false} />
       </section>

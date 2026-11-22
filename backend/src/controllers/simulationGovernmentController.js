@@ -53,7 +53,11 @@ const postMandateSettings = respond((request) => saveMandateSettingsRecord(
 ));
 
 const getPendingDecisions = respond((request) => getPendingDecisionsRecord(request.params.simulationId, request.params.stateId));
-const getOpenPendingDecisions = respond((request) => getOpenPendingDecisionsForSimulation(request.params.simulationId));
+// U partiji sa igracima red sadrzi samo odluke drzava igraca; GM partija i GM sjediste vide sve (REQ-SW-575).
+const getOpenPendingDecisions = respond((request) => getOpenPendingDecisionsForSimulation(
+  request.params.simulationId,
+  request.multiplayer ? { player: request.multiplayer.player } : {}
+));
 const answerDecision = (answer) => respond((request) =>
   answerPendingDecision(
     request.params.simulationId,

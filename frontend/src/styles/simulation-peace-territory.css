@@ -1,44 +1,14 @@
-.peace-step-nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-  padding-bottom: 0.6rem;
-  border-bottom: 1px solid rgba(79, 118, 96, 0.35);
-}
-
+/* Koraci mira kao traka koraka nove igre (REQ-SW-590). */
+.peace-step-nav { display: flex; flex-wrap: wrap; gap: 6px; padding-bottom: 0.6rem; border-bottom: 1px solid var(--ui-line); }
 .peace-step-tab {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  border: 1px solid rgba(79, 118, 96, 0.45);
-  border-radius: 999px;
-  padding: 0.35rem 0.85rem 0.35rem 0.4rem;
-  background: rgba(20, 32, 27, 0.5);
-  color: var(--text-secondary);
-  cursor: pointer;
-  font-weight: 600;
+  display: inline-flex; align-items: center; gap: 0.45rem; padding: 3px 10px 3px 4px; border: 1px solid var(--ui-line); border-radius: 0;
+  background: transparent; color: var(--ui-dim); cursor: pointer; font: 12px var(--ui-font-mono); text-transform: uppercase; letter-spacing: 0.1em;
 }
-
-.peace-step-tab.active {
-  border-color: #b7a36e;
-  color: var(--text-primary);
-  background: rgba(140, 118, 62, 0.2);
-}
-
-.peace-step-index {
-  display: inline-grid;
-  place-items: center;
-  width: 1.5rem;
-  height: 1.5rem;
-  border-radius: 50%;
-  background: rgba(79, 118, 96, 0.35);
-  font-size: 0.78rem;
-}
-
-.peace-step-tab.done .peace-step-index {
-  background: rgba(96, 178, 120, 0.55);
-  color: #0f1a14;
-}
+.peace-step-tab:hover:not(:disabled) { border-color: var(--ui-gold); color: var(--ui-ink); }
+.peace-step-tab.active { border-color: var(--ui-gold); background: var(--ui-gold); color: var(--ui-bg); }
+.peace-step-index { display: inline-grid; place-items: center; width: 1.4rem; height: 1.4rem; background: var(--ui-surface); color: var(--ui-ink-soft); font-size: 0.75rem; }
+.peace-step-tab.active .peace-step-index { background: var(--ui-bg); color: var(--ui-gold); }
+.peace-step-tab.done .peace-step-index { background: var(--ui-green-soft); color: var(--ui-green); }
 
 .peace-step-body {
   display: grid;
@@ -50,7 +20,7 @@
   font-size: 0.82rem;
   text-transform: uppercase;
   letter-spacing: 0.04rem;
-  color: var(--text-secondary);
+  color: var(--ui-dim);
 }
 
 .peace-zone-list,
@@ -70,25 +40,25 @@
   gap: 0.6rem;
   padding: 0.55rem 0.75rem;
   border-radius: 0.55rem;
-  border-left: 4px solid #6fcf8e;
-  background: rgba(20, 32, 27, 0.5);
+  border-left: 4px solid var(--ui-green);
+  background: color-mix(in srgb, var(--ui-bg-raised) 50%, transparent);
 }
 
 .peace-zone-item.return {
-  border-left-color: #7fb8ff;
+  border-left-color: var(--ui-blue);
 }
 
 .peace-zone-item.unassigned {
-  border-left-color: #f1c75b;
+  border-left-color: var(--ui-gold-bright);
   border-left-style: dashed;
 }
 
 .peace-zone-item.ally {
-  border-left-color: #c9a0ff;
+  border-left-color: var(--ui-violet);
 }
 
 .peace-zone-item.front {
-  border-left-color: #ff8a65;
+  border-left-color: var(--ui-orange);
 }
 
 .peace-zone-actions input[type='range'] {
@@ -112,19 +82,19 @@
 }
 
 .peace-zone-choice {
-  border: 1px solid rgba(79, 118, 96, 0.5);
+  border: 1px solid color-mix(in srgb, var(--ui-moss) 50%, transparent);
   border-radius: 0.45rem;
   padding: 0.3rem 0.6rem;
   background: transparent;
-  color: var(--text-secondary);
+  color: var(--ui-dim);
   cursor: pointer;
   font-size: 0.82rem;
 }
 
 .peace-zone-choice.active {
-  color: var(--text-primary);
-  border-color: #b7a36e;
-  background: rgba(140, 118, 62, 0.22);
+  color: var(--ui-ink);
+  border-color: var(--ui-gold);
+  background: color-mix(in srgb, var(--ui-gold-deep) 22%, transparent);
 }
 
 .peace-transfer-picker {
@@ -149,15 +119,15 @@
 .peace-balance-table th,
 .peace-balance-table td {
   padding: 0.35rem 0.5rem;
-  border-bottom: 1px solid rgba(79, 118, 96, 0.3);
+  border-bottom: 1px solid color-mix(in srgb, var(--ui-moss) 30%, transparent);
   text-align: left;
 }
 
 .peace-balance-table th {
-  color: var(--text-secondary);
+  color: var(--ui-dim);
   font-weight: 600;
 }
 
-.peace-agreement-map-dialog {
+.ui-modal.peace-agreement-map-dialog {
   width: min(1100px, calc(100% - 1rem));
 }

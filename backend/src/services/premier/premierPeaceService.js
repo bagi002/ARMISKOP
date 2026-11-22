@@ -8,6 +8,7 @@ import { listActiveWarSides, listCeasefireWarIds, loadLatestArmyPoints } from '.
 import { withTransaction } from '../../repositories/simulationWarWriteHelpers.js';
 import { createPendingDecision } from '../government/pendingDecisionService.js';
 import { assessStateWar, countOccupation, loadOfferTerms, loadPeaceMap, sideOf } from './premierPeaceShared.js';
+import { offerToPlayer } from './premierPeaceNegotiation.js';
 
 // Trazenje mira (REQ-SW-420): gubitnik nudi prekid vatre onome ko drzi najvise nase teritorije; pobjednik nudi mir
 // "zadrzi okupirano" (REQ-SW-473); pat pozicija ili iscrpljenost nude prekid vatre (REQ-SW-472).
@@ -123,6 +124,12 @@ async function planPremierPeace(world, params, turnNumber) {
 
 async function executePremierPeace({ simulationId, plan, report, turnNumber, world }) {
   for (const action of plan.actions) {
+    // Drzava igraca dobija ponudu kao pregovor sa kontra-ponudama (REQ-SW-609), ne kao odluku na cekanju.
+    const negotiation = await offerToPlayer(simulationId, world, action, turnNumber);
+    if (negotiation) {
+      report.actions.push({ text: `${action.reason}; ${negotiation === 'cooldown' ? 'pregovor sa ovom drzavom je u toku ili skoro zavrsen' : 'otvoren pregovor, ceka igraca'}.` });
+      continue;
+    }
     await withTransaction(() => createPendingDecision({
       simulationId, stateId: action.targetId, post: 'premier', optionKey: 'premier.peace', kind: 'peace_offer',
       payload: {

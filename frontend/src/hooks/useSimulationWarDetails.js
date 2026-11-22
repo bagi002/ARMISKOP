@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { answerPeaceNegotiation } from '../api/simulationPeaceNegotiationApi';
 import {
   addSimulationWarParticipants,
   createSimulationPeaceAgreement,
@@ -16,6 +17,8 @@ function useSimulationWarDetails(simulationId, warId) {
   const [activeTab, setActiveTab] = useState('overview');
   const [modal, setModal] = useState(closedModalState);
   const [isSaving, setIsSaving] = useState(false);
+  // Pregovori o miru (REQ-SW-609): nova ponuda ili kontra-ponuda osvjezava tab "Pregovori".
+  const [negotiationsVersion, setNegotiationsVersion] = useState(0);
 
   const loadDetail = useCallback(async () => {
     setIsLoading(true);
@@ -41,7 +44,14 @@ function useSimulationWarDetails(simulationId, warId) {
     try {
       const updatedDetail = await mutation();
       if (updatedDetail?.pendingConsent) {
-        announceProposal(updatedDetail.proposal);
+        if (updatedDetail.negotiation) {
+          const name = updatedDetail.negotiation.rounds?.at(-1)?.body?.name ?? '';
+          announceProposal({ summary: `Ponuda mira "${name}"` });
+          setNegotiationsVersion((version) => version + 1);
+          setActiveTab('negotiations');
+        } else {
+          announceProposal(updatedDetail.proposal);
+        }
         setModal(closedModalState);
         return updatedDetail;
       }
@@ -63,7 +73,7 @@ function useSimulationWarDetails(simulationId, warId) {
   const actions = {
     reload: loadDetail,
     setActiveTab,
-    openModal: (name) => setModal({ name, error: '', conflictCode: null }),
+    openModal: (name, extra = {}) => setModal({ name, error: '', conflictCode: null, ...extra }),
     closeModal: () => {
       if (!isSaving) {
         setModal(closedModalState);
@@ -78,10 +88,16 @@ function useSimulationWarDetails(simulationId, warId) {
     signPeaceAgreement: (payload) =>
       runMutation(() =>
         createSimulationPeaceAgreement(simulationId, warId, { ...payload, expectedVersion: detail?.war.version })
-      )
+      ),
+    // Kontra-ponuda u pregovoru (REQ-SW-609): nova runda sa izmijenjenim uslovima.
+    counterPeace: (negotiationId, payload) =>
+      runMutation(async () => {
+        const list = await answerPeaceNegotiation(simulationId, warId, negotiationId, 'counter', payload);
+        return { pendingConsent: true, negotiation: list.find((entry) => entry.id === negotiationId) };
+      })
   };
 
-  return { detail, isLoading, error, activeTab, modal, isSaving, actions };
+  return { detail, isLoading, error, activeTab, modal, isSaving, actions, negotiationsVersion };
 }
 
 export default useSimulationWarDetails;

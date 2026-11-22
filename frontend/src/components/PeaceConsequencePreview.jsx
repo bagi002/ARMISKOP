@@ -1,4 +1,5 @@
 import { formatTerritory } from '../utils/simulationWarsUi';
+import { DataTable } from './ui';
 
 const principleLabels = {
   exchange: 'razgranicenje razmenom',
@@ -11,27 +12,29 @@ function formatSigned(value) {
   return `${value > 0 ? '+' : '-'}${formatTerritory(Math.abs(value))}`;
 }
 
+function buildBalanceColumns(nameOf) {
+  return [
+    { key: 'stateId', label: 'Drzava', render: (entry) => nameOf(entry.stateId) },
+    { key: 'battles', label: 'Bitke', render: (entry) => formatSigned(entry.battles) },
+    { key: 'allies', label: 'Saveznicima', render: (entry) => formatSigned(entry.allies) },
+    { key: 'zones', label: 'Zone', render: (entry) => formatSigned(entry.zones) },
+    { key: 'transfers', label: 'Odredbe', render: (entry) => formatSigned(entry.transfers) },
+    { key: 'net', label: 'Neto km2', render: (entry) => <strong>{formatSigned(entry.net)}</strong> },
+    { key: 'recognized', label: 'Priznato', render: (entry) => (entry.recognized ? formatTerritory(entry.recognized) : '-') }
+  ];
+}
+
 function TerritoryBalanceTable({ balance, nameOf }) {
-  if (balance.length === 0) return <p className="muted-text">Sporazum ne menja teritoriju na mapi.</p>;
   return (
-    <table className="peace-balance-table">
-      <thead>
-        <tr><th>Drzava</th><th>Bitke</th><th>Saveznicima</th><th>Zone</th><th>Odredbe</th><th>Neto km2</th><th>Priznato</th></tr>
-      </thead>
-      <tbody>
-        {balance.map((entry) => (
-          <tr key={entry.stateId}>
-            <td>{nameOf(entry.stateId)}</td>
-            <td>{formatSigned(entry.battles)}</td>
-            <td>{formatSigned(entry.allies)}</td>
-            <td>{formatSigned(entry.zones)}</td>
-            <td>{formatSigned(entry.transfers)}</td>
-            <td><strong>{formatSigned(entry.net)}</strong></td>
-            <td>{entry.recognized ? formatTerritory(entry.recognized) : '-'}</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
+    <DataTable
+      className="peace-balance-table"
+      label="Teritorijalni bilans po drzavama"
+      columns={buildBalanceColumns(nameOf)}
+      rows={balance}
+      rowKey="stateId"
+      emptyTitle="Bez teritorijalnih promena"
+      emptyMessage="Sporazum ne menja teritoriju na mapi."
+    />
   );
 }
 
@@ -92,7 +95,7 @@ function PeaceConsequencePreview({
 
       <h5 className="peace-step-subtitle">Teritorijalni bilans po drzavama</h5>
       <TerritoryBalanceTable balance={territoryBalance} nameOf={nameOf} />
-      <p className="muted-text">
+      <p className="ui-muted">
         Redosled je isti kao na serveru: bitke se zatvaraju na liniji fronta, teritorija se vraca saveznicima, zone se
         razgranicavaju, pa se izvrsavaju odredbe. Priznato je okupirana zemlja koja postaje zvanicna bez promene km2.
         Odredba o ponistavanju svih promena rata nije ukljucena u procenu.

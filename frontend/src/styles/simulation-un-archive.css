@@ -2,7 +2,7 @@
   --archive-enforced: var(--un-accent);
   --archive-completed: var(--un-muted);
   --archive-revoked: var(--un-muted);
-  --archive-rejected: #dca6a6;
+  --archive-rejected: var(--ui-red);
 }
 
 .un-archive-toolbar {
@@ -21,14 +21,14 @@
 }
 
 .un-archive-tab {
-  --tab-color: var(--text-secondary);
+  --tab-color: var(--ui-dim);
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
   border: 1px solid rgb(var(--un-line-rgb) / 0.4);
   border-radius: 999px;
   background: rgb(var(--un-surface-rgb) / 0.6);
-  color: var(--text-secondary);
+  color: var(--ui-dim);
   padding: 0.3rem 0.7rem;
   font-size: 0.82rem;
   font-weight: 600;
@@ -40,11 +40,11 @@
 .un-archive-tab.tab-completed { --tab-color: var(--archive-completed); }
 .un-archive-tab.tab-revoked { --tab-color: var(--archive-revoked); }
 .un-archive-tab.tab-rejected { --tab-color: var(--archive-rejected); }
-.un-archive-tab.tab-all { --tab-color: var(--text-primary); }
+.un-archive-tab.tab-all { --tab-color: var(--ui-ink); }
 
 .un-archive-tab:hover:not(:disabled) {
   border-color: var(--tab-color);
-  color: var(--text-primary);
+  color: var(--ui-ink);
 }
 
 .un-archive-tab.is-active {
@@ -63,7 +63,7 @@
   justify-content: center;
   min-width: 1.4rem;
   border-radius: 999px;
-  background: rgba(0, 0, 0, 0.28);
+  background: color-mix(in srgb, var(--ui-black) 28%, transparent);
   padding: 0.05rem 0.4rem;
   font-size: 0.72rem;
   font-weight: 700;
@@ -86,7 +86,7 @@
 }
 
 .un-archive-group {
-  --group-color: var(--text-secondary);
+  --group-color: var(--ui-dim);
   display: grid;
   gap: 0.5rem;
   border-left: 3px solid var(--group-color);
@@ -134,7 +134,7 @@
 }
 
 .un-archive-link {
-  color: var(--text-secondary);
+  color: var(--ui-dim);
   font-size: 0.72rem;
   font-style: italic;
 }
@@ -150,14 +150,14 @@
   width: 100%;
   height: 5px;
   border-radius: 999px;
-  background: rgba(176, 97, 97, 0.45);
+  background: color-mix(in srgb, var(--ui-copper) 45%, transparent);
   overflow: hidden;
 }
 
 .un-archive-votes-fill {
   display: block;
   height: 100%;
-  background: var(--success);
+  background: var(--ui-green);
 }
 
 @media (max-width: 760px) {

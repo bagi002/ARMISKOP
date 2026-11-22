@@ -1,44 +1,10 @@
 import { useEffect, useState } from 'react';
 import { resolveDeadlineOptions } from '../../utils/contractTermsUi';
-import { formatInteger, formatPercent, formatTurn } from '../../utils/procurementUi';
+import { COUNTER_PARAMETERS, SCHEDULE_LABELS, currentCounterValue, describeCounterChange, formatCounterValue, toCounterPayload } from '../../utils/negotiationChangeUi';
+import { GameButton } from '../ui';
+import ProcurementNotice from './ProcurementNotice';
 
 const MAX_ROUNDS = 3;
-
-const PARAMETERS = [
-  { value: 'quantity', label: 'Kolicina' },
-  { value: 'advanceShare', label: 'Avans' },
-  { value: 'deliveryByTurn', label: 'Rok isporuke' },
-  { value: 'requestedDiscount', label: 'Popust' },
-  { value: 'scheduleKind', label: 'Dinamika isporuke' }
-];
-
-const SCHEDULE_LABELS = { standard: 'Serije kako se proizvedu', all_at_once: 'Sve odjednom' };
-
-// Trenutna vrednost parametra u ponudi (zelja kupca ili prva varijanta kompanije) kao pocetna vrednost polja.
-function currentValue(negotiation, parameter) {
-  const first = negotiation.variants[0];
-  switch (parameter) {
-    case 'quantity': return negotiation.quantity;
-    case 'advanceShare': return Math.round((negotiation.desired.advanceShare ?? first?.advanceShare ?? 0) * 100);
-    case 'deliveryByTurn': return negotiation.desired.deliveryByTurn ?? first?.lastDeliveryTurn ?? '';
-    case 'requestedDiscount': return Math.round((negotiation.discount ?? 0) * 1000) / 10;
-    default: return negotiation.desired.scheduleKind ?? 'standard';
-  }
-}
-
-function describeCurrent(negotiation, parameter, timeline) {
-  const value = currentValue(negotiation, parameter);
-  if (parameter === 'quantity') return `${formatInteger(value)} kom`;
-  if (parameter === 'deliveryByTurn') return value === '' ? 'bez roka' : formatTurn(value, timeline);
-  if (parameter === 'scheduleKind') return SCHEDULE_LABELS[value] ?? value;
-  return formatPercent(Number(value) / 100, parameter === 'requestedDiscount' ? 1 : 0);
-}
-
-function toPayload(parameter, value) {
-  if (parameter === 'scheduleKind') return { parameter, value };
-  if (parameter === 'advanceShare' || parameter === 'requestedDiscount') return { parameter, value: Number(value) / 100 };
-  return { parameter, value: Number(value) };
-}
 
 function CounterValueField({ parameter, value, onChange, timeline }) {
   if (parameter === 'deliveryByTurn') {
@@ -64,51 +30,70 @@ function CounterValueField({ parameter, value, onChange, timeline }) {
   return <input type="number" {...limits} value={value} onChange={(event) => onChange(event.target.value)} />;
 }
 
+// „Sta se mijenja“: uslov, trenutna i nova vrijednost prije slanja kontraponude.
+function CounterChangePreview({ change }) {
+  return (
+    <section className="procurement-change-summary" aria-label="Sta se mijenja">
+      <h4>Sta se mijenja</h4>
+      {change.changed ? (
+        <p className="procurement-change-row">
+          <span>{change.label}</span>
+          <span className="ui-muted">{change.from}</span>
+          <span aria-hidden="true">→</span>
+          <strong>{change.to}</strong>
+        </p>
+      ) : <p className="ui-muted">Nova vrijednost je ista kao trenutna ({change.from}); kontraponuda ne mijenja trenutnu vrijednost uslova.</p>}
+    </section>
+  );
+}
+
 // Kontraponuda drzave: korekcija jednog parametra; kompanija je ispostuje uz izmjenu ostalih ili je odbija (REQ-SW-178).
 function NegotiationCounterForm({ negotiation, timeline, isBusy, onCounter }) {
   const [parameter, setParameter] = useState('quantity');
-  const [value, setValue] = useState(() => currentValue(negotiation, 'quantity'));
+  const [value, setValue] = useState(() => currentCounterValue(negotiation, 'quantity'));
   const isFinal = negotiation.round >= MAX_ROUNDS;
   const lastCounter = negotiation.lastCounter;
+  const change = describeCounterChange(negotiation, parameter, value, timeline);
 
   useEffect(() => {
-    setValue(currentValue(negotiation, parameter));
+    setValue(currentCounterValue(negotiation, parameter));
   }, [negotiation.id, negotiation.offerVersion, parameter]);
 
   const handleSubmit = (event) => {
     event.preventDefault();
     if (value === '' || value === null) return;
-    onCounter(toPayload(parameter, value));
+    onCounter(toCounterPayload(parameter, value));
   };
 
   return (
     <form className="procurement-counter-form" onSubmit={handleSubmit}>
       <h4>Kontraponuda (krug {negotiation.round} od {MAX_ROUNDS})</h4>
-      <p className="muted-text">
+      <p className="ui-muted">
         Trazi izmjenu jednog uslova. Kompanija ga postuje ako moze, uz korekciju ostalih uslova, ili odbija kontraponudu i ostavlja prethodnu ponudu.
       </p>
       {lastCounter ? (
-        <p className={`procurement-badge ${lastCounter.accepted ? 'success' : 'warning'}`}>
+        <ProcurementNotice tone={lastCounter.accepted ? 'green' : 'gold'}>
           Posljednja kontraponuda ({lastCounter.label}): {lastCounter.accepted ? 'prihvacena' : `odbijena. ${lastCounter.reason ?? ''}`}
-        </p>
+        </ProcurementNotice>
       ) : null}
-      <div className="form-grid procurement-terms-grid">
+      <div className="co-fields procurement-terms-grid">
         <label>
           Uslov za izmjenu
           <select value={parameter} onChange={(event) => setParameter(event.target.value)} disabled={isFinal}>
-            {PARAMETERS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+            {COUNTER_PARAMETERS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
           </select>
         </label>
         <label>
           Nova vrijednost{parameter === 'advanceShare' || parameter === 'requestedDiscount' ? ' (%)' : ''}
           <CounterValueField parameter={parameter} value={value} onChange={setValue} timeline={timeline} />
-          <span className="muted-text">Trenutno: {describeCurrent(negotiation, parameter, timeline)}</span>
+          <span className="ui-muted">Trenutno: {formatCounterValue(parameter, currentCounterValue(negotiation, parameter), timeline)}</span>
         </label>
       </div>
-      <div className="form-actions">
-        <button type="submit" className="button secondary" disabled={isBusy || isFinal || value === ''}>
+      <CounterChangePreview change={change} />
+      <div className="co-actions">
+        <GameButton type="submit" disabled={isBusy || isFinal || value === ''}>
           {isFinal ? 'Ovo je posljednja ponuda' : 'Posalji kontraponudu'}
-        </button>
+        </GameButton>
       </div>
     </form>
   );

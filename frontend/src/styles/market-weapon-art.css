@@ -1,18 +1,18 @@
 /* Boje kategorija i animacije silueta naoruzanja (REQ-SW-256). */
-.tone-small-arms { --weapon-tone: #7d9a4a; }
-.tone-tanks { --weapon-tone: #c9a227; }
-.tone-armored { --weapon-tone: #4f8fc0; }
-.tone-artillery { --weapon-tone: #d4693b; }
-.tone-pvo { --weapon-tone: #8e6bd1; }
-.tone-helicopters { --weapon-tone: #2fa8b5; }
-.tone-aircraft { --weapon-tone: #5b7fe0; }
+.tone-small-arms { --weapon-tone: var(--ui-green-mid); }
+.tone-tanks { --weapon-tone: var(--ui-amber); }
+.tone-armored { --weapon-tone: var(--ui-steel); }
+.tone-artillery { --weapon-tone: var(--ui-red); }
+.tone-pvo { --weapon-tone: var(--ui-purple); }
+.tone-helicopters { --weapon-tone: var(--ui-teal); }
+.tone-aircraft { --weapon-tone: var(--ui-steel); }
 
-.weapon-art { width: 150px; height: 75px; color: color-mix(in srgb, var(--weapon-tone) 55%, var(--text-primary)); overflow: visible; }
+.weapon-art { width: 150px; height: 75px; color: color-mix(in srgb, var(--weapon-tone) 55%, var(--ui-ink)); overflow: visible; }
 .weapon-art.chip { width: 34px; height: 17px; color: var(--weapon-tone); }
 .weapon-art path, .weapon-art rect, .weapon-art ellipse, .weapon-art circle { fill: currentColor; }
-.weapon-art .wa-dark { fill: color-mix(in srgb, currentColor 45%, #000); }
-.weapon-art .wa-hub { fill: color-mix(in srgb, currentColor 40%, #fff); }
-.weapon-art .wa-flash, .weapon-art .wa-flame { fill: #ffb347; opacity: 0; }
+.weapon-art .wa-dark { fill: color-mix(in srgb, currentColor 45%, var(--ui-black)); }
+.weapon-art .wa-hub { fill: color-mix(in srgb, currentColor 40%, var(--ui-white)); }
+.weapon-art .wa-flash, .weapon-art .wa-flame { fill: var(--ui-gold-bright); opacity: 0; }
 .weapon-art .wa-tail-rotor { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-dasharray: 4 3; }
 
 .weapon-art .wa-body, .weapon-art .wa-gun, .weapon-art .wa-rotor, .weapon-art .wa-radar, .weapon-art .wa-tail-rotor {

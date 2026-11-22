@@ -3,11 +3,16 @@ import { RELATION_DELTAS, TREATY_KINDS } from '../../../../shared/diplomacy/inde
 import { resolveCityOfficialStateId } from '../../models/simulationCityOccupationModel.js';
 import { findSimulationMap } from '../simulationMapRepository.js';
 import { refuseAllianceCall, rejectUltimatum } from './diplomacyOfferOutcomes.js';
+import { applyEmbassyTurn } from '../embassy/embassyLifecycleRepository.js';
 import { ensureDiplomacySeeded } from './diplomacySeedRepository.js';
 import { adjustRelation, applyDiplomacyEvent, decayRelations } from './relationRepository.js';
 import { endTreaty, listActiveTreaties } from './treatyRepository.js';
 import { listPendingOffers, resolveOffer } from './treatyOfferRepository.js';
 import { applySecessionPassageExpiry } from '../confederation/secessionPassageExpiryRepository.js';
+import {
+  processDueConfederationCollapses,
+  scheduleConfederationCollapseIfSingleton
+} from '../../services/confederation/confederationCollapseService.js';
 
 // Diplomatski korak poteza (REQ-SW-369): rokovi sporazuma i ponuda, blijedjenje, bonusi sporazuma i okupacija.
 async function expireTreaties(simulationId, turn) {
@@ -55,6 +60,20 @@ async function applyOccupationPenalties(simulationId, turn) {
   }
 }
 
+async function refreshSingletonCollapseSchedules(simulationId) {
+  const rows = await all(
+    `SELECT confederation_state_id AS id
+       FROM simulation_confederation_members
+      WHERE simulation_id = ?
+      GROUP BY confederation_state_id
+     HAVING COUNT(*) = 1;`,
+    [simulationId]
+  );
+  for (const row of rows) {
+    await scheduleConfederationCollapseIfSingleton(simulationId, Number(row.id));
+  }
+}
+
 async function applyDiplomacyTurn(simulationId, turnClock) {
   const turn = Number(turnClock.turnNumber);
   await ensureDiplomacySeeded(simulationId);
@@ -63,6 +82,10 @@ async function applyDiplomacyTurn(simulationId, turnClock) {
   await decayRelations(simulationId, turn);
   await applyTreatyBonuses(simulationId, turn);
   await applyOccupationPenalties(simulationId, turn);
+  await applyEmbassyTurn(simulationId, turn);
+  // Posle mira / isteka: zakazi ili izvrsi raspad KF s jednom clanicom (REQ-SW-667).
+  await refreshSingletonCollapseSchedules(simulationId);
+  await processDueConfederationCollapses(simulationId, turn);
 }
 
 export { applyDiplomacyTurn };

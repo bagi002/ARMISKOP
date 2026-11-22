@@ -1,0 +1,87 @@
+/* Nabavke: ugovori, rasporedi, vremenska linija obaveza i vojni panel (US-UX-5). */
+/* Mala tabela koju jos koriste ekrani firmi i vojske (market koristi DataTable). */
+.procurement-mini-table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+
+.procurement-mini-table th,
+.procurement-mini-table td {
+  padding: 0.35rem 0.45rem;
+  border-bottom: 1px solid var(--ui-line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.procurement-mini-table th { color: var(--ui-dim); font: 0.7rem var(--ui-font-mono); letter-spacing: 0.12em; text-transform: uppercase; }
+
+.procurement-payments,
+.procurement-internal { margin: 0; font-size: 0.84rem; }
+
+.procurement-schedule-grid,
+.procurement-activity-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+  gap: var(--ui-space-3);
+}
+
+.procurement-register { grid-column: 1 / -1; }
+.procurement-contract-actions { align-items: center; }
+.procurement-inline-field { display: inline-flex; align-items: center; gap: var(--ui-space-2); }
+.procurement-segmented { display: inline-flex; gap: var(--ui-space-1); flex-wrap: wrap; }
+.procurement-feed { margin: 0; padding-left: 1.1rem; display: grid; gap: var(--ui-space-2); }
+.procurement-offers-table { min-width: 1080px; }
+.procurement-help { border-bottom: 1px dotted var(--ui-dim); cursor: help; }
+.procurement-clamp { display: -webkit-box; max-width: 420px; overflow: hidden; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.procurement-share-chip { margin: 0 var(--ui-space-1) var(--ui-space-1) 0; }
+
+/* Kalendar obaveza kao vremenska linija (isti obrazac kao runde bitke). */
+.procurement-calendar h3 { margin: 0 0 var(--ui-space-2); font-size: 1.05rem; }
+.procurement-timeline { display: grid; margin: 0; padding: 0; list-style: none; }
+
+.procurement-timeline li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 108px minmax(0, 1fr);
+  gap: var(--ui-space-3);
+  padding-bottom: 12px;
+}
+
+.procurement-timeline li::before { content: ''; position: absolute; left: 114px; top: 6px; bottom: 0; width: 1px; background: var(--ui-line); }
+.procurement-timeline li::after { content: ''; position: absolute; left: 110px; top: 3px; width: 9px; height: 9px; border-radius: 50%; background: var(--ui-gold); }
+.procurement-timeline li:last-child::before { display: none; }
+.procurement-timeline li.is-empty::after { background: var(--ui-dim); }
+.procurement-timeline-when { display: grid; gap: 2px; align-content: start; }
+.procurement-timeline-when b { font: 600 0.82rem var(--ui-font-mono); letter-spacing: 0.02em; }
+.procurement-timeline-when small { color: var(--ui-dim); font: 11px var(--ui-font-mono); }
+.procurement-timeline-body { display: grid; gap: var(--ui-space-1); padding-left: 16px; font-size: 0.86rem; }
+.procurement-timeline li.is-empty .procurement-timeline-body strong { color: var(--ui-dim); font-weight: 400; }
+
+.procurement-timeline-bar,
+.weapon-stat-track { display: block; width: 100%; height: 6px; }
+.procurement-timeline-bar .bar-track,
+.weapon-stat-track .bar-track { fill: var(--ui-bg); }
+.procurement-timeline-bar .bar-fill { fill: var(--ui-gold); }
+
+.army-procurement-panel { display: grid; gap: var(--ui-space-3); }
+
+.army-procurement-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--ui-space-3) var(--ui-space-4);
+}
+
+.army-procurement-head h2,
+.army-procurement-head p { margin: 0 0 var(--ui-space-1); }
+
+.army-procurement-row { cursor: pointer; }
+.army-procurement-row.has-overdue td:first-child { box-shadow: inset 3px 0 0 var(--ui-red); }
+.army-procurement-row .ui-button { padding: 0.2rem 0.6rem; white-space: nowrap; }
+.army-procurement-detail { background: var(--ui-surface); }
+.army-procurement-detail-body { display: grid; gap: var(--ui-space-3); }
+.army-procurement-detail p { margin: 0; }
+
+@media (max-width: 640px) {
+  .procurement-negotiation-head,
+  .procurement-variant-head { flex-direction: column; }
+  .procurement-variant-total { justify-items: start; }
+}

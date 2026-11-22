@@ -1,3 +1,4 @@
+import GamePanel from '../../ui/GamePanel';
 import { formatRoundedNumber } from '../../../utils/displayNumber';
 import { armyCategoryLabels } from '../../../utils/simulationArmyDetailsUi';
 
@@ -10,7 +11,7 @@ function GeneralBudgetCard({ budget, request }) {
   if (!request) return null;
   const parts = request.mandatoryParts ?? {};
   return (
-    <section className="panel-card army-card general-card">
+    <GamePanel chamfered={false} className="army-card general-card">
       <header className="army-card-head">
         <h2>Zahtjev za budzet</h2>
         <strong className="army-card-head-value">{formatRoundedNumber(request.total)} EUR / potez</strong>
@@ -44,7 +45,7 @@ function GeneralBudgetCard({ budget, request }) {
           {request.growthLines.length ? <small>prosjecno {formatRoundedNumber(request.pricePerPoint)} EUR po poenu</small> : null}
         </div>
       </dl>
-    </section>
+    </GamePanel>
   );
 }
 

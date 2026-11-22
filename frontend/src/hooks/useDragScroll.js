@@ -1,18 +1,64 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 const DRAG_CLICK_THRESHOLD_PX = 5;
+const INTERACTIVE_SELECTOR = 'button, a, input, select, textarea, label, [role="button"], [data-army-drag-source="true"]';
 
+// Prevlačenje pozadine skroluje org-chart; ne aktivira se na dugmadima/kartici čvora, a pointer
+// se uvijek čisti na window pointerup/cancel da modal ne ostavi zaglavljen grab (REQ-SW-502).
 function useDragScroll() {
   const scrollRef = useRef(null);
   const dragStateRef = useRef(null);
   const suppressClickRef = useRef(false);
   const [isDragging, setIsDragging] = useState(false);
 
+  const clearDrag = (pointerId) => {
+    const container = scrollRef.current;
+    const dragState = dragStateRef.current;
+
+    if (!dragState) {
+      return;
+    }
+
+    if (pointerId != null && dragState.pointerId !== pointerId) {
+      return;
+    }
+
+    if (container?.hasPointerCapture?.(dragState.pointerId)) {
+      try {
+        container.releasePointerCapture(dragState.pointerId);
+      } catch (_error) {
+        // Capture je već pušten (npr. lostpointercapture).
+      }
+    }
+
+    dragStateRef.current = null;
+    setIsDragging(false);
+  };
+
+  useEffect(() => {
+    const endDrag = (event) => clearDrag(event.pointerId);
+    const clearAll = () => clearDrag();
+    window.addEventListener('pointerup', endDrag);
+    window.addEventListener('pointercancel', endDrag);
+    window.addEventListener('blur', clearAll);
+    document.addEventListener('visibilitychange', clearAll);
+    return () => {
+      window.removeEventListener('pointerup', endDrag);
+      window.removeEventListener('pointercancel', endDrag);
+      window.removeEventListener('blur', clearAll);
+      document.removeEventListener('visibilitychange', clearAll);
+      clearDrag();
+    };
+  }, []);
+
   const handlePointerDown = (event) => {
     const container = scrollRef.current;
-    const isArmyNodeDragSource = Boolean(event.target?.closest?.('[data-army-drag-source="true"]'));
 
-    if (!container || isArmyNodeDragSource || event.pointerType !== 'mouse' || event.button !== 0) {
+    if (!container || event.pointerType !== 'mouse' || event.button !== 0) {
+      return;
+    }
+
+    if (event.target?.closest?.(INTERACTIVE_SELECTOR)) {
       return;
     }
 
@@ -24,7 +70,6 @@ function useDragScroll() {
       scrollTop: container.scrollTop
     };
     suppressClickRef.current = false;
-    setIsDragging(true);
   };
 
   const handlePointerMove = (event) => {
@@ -40,6 +85,7 @@ function useDragScroll() {
 
     if (Math.abs(deltaX) > DRAG_CLICK_THRESHOLD_PX || Math.abs(deltaY) > DRAG_CLICK_THRESHOLD_PX) {
       suppressClickRef.current = true;
+      setIsDragging(true);
 
       if (!container.hasPointerCapture(event.pointerId)) {
         container.setPointerCapture(event.pointerId);
@@ -50,20 +96,8 @@ function useDragScroll() {
     container.scrollTop = dragState.scrollTop - deltaY;
   };
 
-  const stopDragging = (event) => {
-    const container = scrollRef.current;
-    const dragState = dragStateRef.current;
-
-    if (!dragState) {
-      return;
-    }
-
-    if (container && container.hasPointerCapture(event.pointerId)) {
-      container.releasePointerCapture(event.pointerId);
-    }
-
-    dragStateRef.current = null;
-    setIsDragging(false);
+  const handleLostPointerCapture = (event) => {
+    clearDrag(event.pointerId);
   };
 
   const handleClickCapture = (event) => {
@@ -79,11 +113,11 @@ function useDragScroll() {
   return {
     dragHandlers: {
       onClickCapture: handleClickCapture,
-      onPointerCancel: stopDragging,
+      onLostPointerCapture: handleLostPointerCapture,
+      onPointerCancel: (event) => clearDrag(event.pointerId),
       onPointerDown: handlePointerDown,
-      onPointerLeave: stopDragging,
       onPointerMove: handlePointerMove,
-      onPointerUp: stopDragging
+      onPointerUp: (event) => clearDrag(event.pointerId)
     },
     isDragging,
     scrollRef

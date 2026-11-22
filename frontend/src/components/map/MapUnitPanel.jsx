@@ -3,6 +3,8 @@ import { ORDER_LABELS } from '../../../../shared/movement/index.js';
 import { resolveUnitTypeLabel } from '../../../../shared/weapons/unitFormationPolicy.js';
 import { describeSymbol } from '../../utils/unitSymbolUi';
 import UnitSymbol from '../units/UnitSymbol';
+import { GameButton } from '../ui';
+
 
 // Panel izabrane jedinice ili formacije na mapi (REQ-SW-351): oznaka, naziv, tip, ljudi, popunjenost,
 // naredjenje sa brojem poteza do cilja i dugmad naredjenja.
@@ -61,14 +63,14 @@ function MapUnitPanel({ units, simulationId = null, onClose }) {
   const canCommand = commandable.length > 0;
 
   return (
-    <aside className="map-unit-panel" aria-label="Izabrana jedinica">
+    <aside className="map-unit-panel map-float-panel ui-panel is-chamfered" aria-label="Izabrana jedinica">
       <header>
         <UnitSymbol spec={node.symbolSpec} size="lg" title={describeSymbol(node.symbolSpec)} />
         <div>
           <strong>{isGroup ? `${selectedNodes.length} izabrane grupe` : node.name}</strong>
           <span className="muted-text">{node.armyName}</span>
         </div>
-        <button type="button" className="button ghost" onClick={onClose} aria-label="Zatvori">✕</button>
+        <GameButton variant="ghost" onClick={onClose} aria-label="Zatvori">✕</GameButton>
       </header>
       {isGroup ? null : (
         <dl className="map-unit-stats">
@@ -79,9 +81,9 @@ function MapUnitPanel({ units, simulationId = null, onClose }) {
         </dl>
       )}
       {structurePath ? (
-        <Link className="button secondary map-unit-structure-link" to={structurePath} title="Otvori ovu jedinicu na stranici vojske, kartica Raspored">
+        <GameButton className="map-unit-structure-link" to={structurePath} title="Otvori ovu jedinicu na stranici vojske, kartica Raspored">
           Otvori u rasporedu vojske
-        </Link>
+        </GameButton>
       ) : null}
       {node.zone === 'formation' ? (
         <p className="muted-text">

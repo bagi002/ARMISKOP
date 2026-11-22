@@ -102,7 +102,7 @@ async function syncStatePots(stateId) {
 
 async function syncSimulationPots(simulationId) {
   const rows = await all(
-    'SELECT id FROM simulation_states WHERE simulation_id = ? AND COALESCE(is_un_entity, 0) = 0;',
+    'SELECT id FROM simulation_states WHERE simulation_id = ? AND COALESCE(is_un_entity, 0) = 0 AND absorbed_into_state_id IS NULL;',
     [simulationId]
   );
   for (const row of rows) await syncStatePots(Number(row.id));

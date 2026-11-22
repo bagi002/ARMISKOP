@@ -5,6 +5,7 @@ import { findSimulationMap } from '../simulationMapRepository.js';
 import { listDiplomacyStates } from './diplomacyAccessRepository.js';
 import { ensureDiplomacySeeded } from './diplomacySeedRepository.js';
 import { findTurnNumber, listRelationEvents, listRelationRows } from './relationRepository.js';
+import { listPairEvents } from './pairEventsRepository.js';
 import { loadReputationMap, reputationOf } from './reputationRepository.js';
 import { listActiveTreaties, listStateTreaties } from './treatyRepository.js';
 import { listPendingOffers, listStateOffers } from './treatyOfferRepository.js';
@@ -24,9 +25,10 @@ function keepKnown(items, stateIds, keys) {
 }
 
 async function listCasusBelli(simulationId, turn, stateId = null) {
-  const events = await listRelationEvents(simulationId, { kinds: ['ultimatum_rejected'], fromTurn: Math.max(0, turn - CASUS_BELLI_TURNS), limit: 100 });
+  const events = await listRelationEvents(simulationId, {
+    stateId, kinds: ['ultimatum_rejected'], fromTurn: Math.max(0, turn - CASUS_BELLI_TURNS), limit: 100
+  });
   return events
-    .filter((event) => stateId === null || event.stateBId === stateId || event.stateAId === stateId)
     .map((event) => ({ holderStateId: event.stateBId, againstStateId: event.stateAId, turnNumber: event.turnNumber, reason: event.note }));
 }
 
@@ -84,8 +86,16 @@ async function loadStateRelations(simulationId, stateId) {
     best: ranked.slice(0, TOP_RELATIONS),
     worst: ranked.slice(-TOP_RELATIONS).reverse(),
     relations: ranked,
-    treaties: await listStateTreaties(simulationId, stateId),
-    offers: await listStateOffers(simulationId, stateId),
+    // Sve sto vazi ili ceka je potpuno; limit vazi samo za istoriju (REQ-SW-680).
+    treaties: [
+      ...activeTreaties.filter((treaty) => treaty.stateAId === stateId || treaty.stateBId === stateId).reverse(),
+      ...(await listStateTreaties(simulationId, stateId)).filter((treaty) => treaty.status !== 'active')
+    ],
+    offers: [
+      ...(await listPendingOffers(simulationId)).filter((offer) => offer.fromStateId === stateId || offer.toStateId === stateId).reverse(),
+      ...(await listStateOffers(simulationId, stateId)).filter((offer) => offer.status !== 'pending')
+    ],
+    pairEvents: await listPairEvents(simulationId, stateId),
     events: await listRelationEvents(simulationId, { stateId, limit: 40 }),
     casusBelli: await listCasusBelli(simulationId, turnNumber, stateId),
     ultimatumOptions: await loadUltimatumOptions(simulationId, stateId, activeTreaties)

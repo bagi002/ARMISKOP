@@ -1,9 +1,9 @@
 /* Boje vestina, cipovi, avatari i bedzevi nivoa inzenjera (iste boje kao SKILL_COLORS u educationUi.js) */
 :root {
-  --skill-rationalization: #4f8cff;
-  --skill-productivity: #3ecf8e;
-  --skill-development: #f5a524;
-  --skill-maintenance: #9aa4b2;
+  --skill-rationalization: var(--ui-blue);
+  --skill-productivity: var(--ui-green);
+  --skill-development: var(--ui-amber);
+  --skill-maintenance: var(--ui-dim);
 }
 
 .skill-rationalization { --skill-color: var(--skill-rationalization); }
@@ -44,10 +44,10 @@
   flex: none;
   width: 2rem;
   height: 2rem;
-  border: 2px solid var(--skill-color, var(--border));
+  border: 2px solid var(--skill-color, var(--ui-forest));
   border-radius: 50%;
-  background: color-mix(in srgb, var(--skill-color, var(--border)) 22%, var(--bg-secondary));
-  color: var(--text-primary);
+  background: color-mix(in srgb, var(--skill-color, var(--ui-forest)) 22%, var(--ui-panel));
+  color: var(--ui-ink);
   font-size: 0.72rem;
   font-weight: 700;
 }
@@ -55,7 +55,7 @@
 .engineer-avatar.size-sm { width: 1.6rem; height: 1.6rem; font-size: 0.6rem; }
 .engineer-avatar.size-lg { width: 2.6rem; height: 2.6rem; font-size: 0.85rem; }
 .engineer-avatar.size-xl { width: 3.6rem; height: 3.6rem; font-size: 1.1rem; }
-.engineer-avatar.more { border-style: dashed; color: var(--text-secondary); }
+.engineer-avatar.more { border-style: dashed; color: var(--ui-dim); }
 
 .engineer-avatar-level {
   position: absolute;
@@ -82,10 +82,10 @@
   line-height: 1.4rem;
 }
 
-.tier-1 { background: #3a4a44; color: #d8e0dd; }
-.tier-2 { background: #2f6b4a; color: #e6fff0; }
-.tier-3 { background: #2e5f9e; color: #eaf2ff; }
-.tier-4 { background: linear-gradient(135deg, #b8862b, #f5c860); color: #1a1405; }
+.tier-1 { background: var(--ui-forest); color: var(--ui-ink); }
+.tier-2 { background: var(--ui-moss); color: var(--ui-white); }
+.tier-3 { background: var(--ui-blue-deep); color: var(--ui-ink); }
+.tier-4 { background: linear-gradient(135deg, var(--ui-copper), var(--ui-gold-bright)); color: var(--ui-bg-raised); }
 
 /* Inzenjeri u redu fabrike */
 .factory-engineers-strip {
@@ -103,11 +103,11 @@
 
 .factory-engineers-avatars .engineer-avatar {
   margin-left: -0.3rem;
-  box-shadow: 0 0 0 2px var(--bg-secondary);
+  box-shadow: 0 0 0 2px var(--ui-panel);
 }
 
 .factory-engineers-summary {
-  color: var(--success);
+  color: var(--ui-green);
   font-size: 0.72rem;
 }
 
@@ -128,9 +128,8 @@
   display: grid;
   gap: 0.5rem;
   padding: 0.6rem 0.7rem;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--bg-tertiary) 60%, transparent);
+  border: 1px solid var(--ui-line);
+  background: color-mix(in srgb, var(--ui-surface-raised) 60%, transparent);
 }
 
 .factory-engineer-effects header {
@@ -172,23 +171,9 @@
 .factory-effect-label { color: var(--skill-color); }
 .factory-effect-value { text-align: right; font-variant-numeric: tabular-nums; }
 
-.factory-effect-track,
-.engineer-xp-track,
-.engineer-career-track {
-  height: 0.4rem;
-  overflow: hidden;
-  border-radius: 999px;
-  background: var(--bg-tertiary);
-}
-
-.factory-effect-track > span,
-.engineer-xp-track > span,
-.engineer-career-track > span {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: var(--skill-color, var(--accent));
-}
+.factory-effect-track .ui-fill-value { fill: var(--skill-color, var(--ui-green-deep)); }
+.engineer-xp-track .ui-fill-value { fill: var(--ui-green-deep); }
+.engineer-career-track .ui-fill-value { fill: var(--ui-green-deep); }
 
 @media (max-width: 760px) {
   .factory-effect-bars li { grid-template-columns: 7rem minmax(0, 1fr) 3rem; }

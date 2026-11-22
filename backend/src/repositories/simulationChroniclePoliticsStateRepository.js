@@ -93,13 +93,13 @@ async function loadChroniclePolitics(simulationId) {
 
 async function listCityNationalities(simulationId) {
   const rows = await all(
-    'SELECT city_id, nationality_state_id, population FROM simulation_city_nationalities WHERE simulation_id = ?;',
+    'SELECT city_id, nationality_id, population FROM simulation_city_population_nationalities WHERE simulation_id = ?;',
     [simulationId]
   );
   const byCity = new Map();
   rows.forEach((row) => {
     const list = byCity.get(Number(row.city_id)) ?? [];
-    list.push({ nationalityId: Number(row.nationality_state_id), population: Number(row.population) || 0 });
+    list.push({ nationalityId: Number(row.nationality_id), population: Number(row.population) || 0 });
     byCity.set(Number(row.city_id), list);
   });
   return byCity;

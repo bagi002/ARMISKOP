@@ -1,43 +1,62 @@
-import { Link } from 'react-router-dom';
-import PageHero from '../components/PageHero';
+import { useCallback, useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import MenuBackdrop from '../components/home/MenuBackdrop';
+import MainMenuList from '../components/home/MainMenuList';
+import LoadGameScreen from '../components/home/LoadGameScreen';
+import MapsScreen from '../components/home/MapsScreen';
+import NewGameScreen from '../components/home/NewGameScreen';
+import SettingsScreen from '../components/home/SettingsScreen';
+import LastGameBriefing from '../components/home/LastGameBriefing';
+import useContinueSimulation from '../hooks/useContinueSimulation';
+import useMenuKeyboard from '../hooks/useMenuKeyboard';
+import { MENU_SCREENS, buildMainMenuItems } from '../utils/mainMenuUi';
+import packageInfo from '../../package.json';
 
-function HomePage() {
+function MainScreen({ items, onActivate }) {
+  const [selectedIndex, setSelectedIndex] = useMenuKeyboard(items, { onActivate });
   return (
-    <>
-      <PageHero
-        title="ARMISKOP - Simulacija vojno-politickog sveta"
-        description="Kreiraj novu simulaciju drzava, planiraj razvoj vojnih kapaciteta i vodi strategiju kroz vise poteza sa budzetima u EUR i teritorijama u km^2."
-        actions={
-          <>
-            <Link to="/simulations/new" className="button primary">
-              Kreiraj novu simulaciju
-            </Link>
-            <Link to="/simulations" className="button ghost">
-              Pregled postojecih simulacija
-            </Link>
-          </>
-        }
-      />
+    <section className="mm-screen mm-main" aria-label="Glavni meni">
+      <MainMenuList items={items} selectedIndex={selectedIndex} onSelect={setSelectedIndex} onActivate={onActivate} label="Glavni meni" />
+    </section>
+  );
+}
 
-      <section className="panel-grid">
-        <article className="panel-card">
-          <h2>Sta dobijas odmah</h2>
-          <ul>
-            <li>Jasan ulaz za kreiranje simulacije</li>
-            <li>Kontrolisani unos drzava, budzeta i teritorija</li>
-            <li>Pripremljen API sloj za dalje funkcionalnosti</li>
-          </ul>
-        </article>
-        <article className="panel-card">
-          <h2>Sledece faze projekta</h2>
-          <ul>
-            <li>Pocetna tabla svake simulacije</li>
-            <li>Pregled drzava, vojski i konflikata</li>
-            <li>Napredni market i obracun poteza</li>
-          </ul>
-        </article>
-      </section>
-    </>
+// Pocetna stranica je glavni meni igre preko cijelog ekrana, bez zaglavlja aplikacije (REQ-SW-569).
+// /simulations otvara isti meni na ekranu "Ucitaj partiju" (REQ-SW-584).
+function HomePage({ initialScreen = MENU_SCREENS.MAIN }) {
+  const navigate = useNavigate();
+  const [screen, setScreen] = useState(initialScreen);
+  const { simulation, isLoading } = useContinueSimulation();
+  const items = useMemo(() => buildMainMenuItems(simulation), [simulation]);
+  const backToMain = useCallback(() => setScreen(MENU_SCREENS.MAIN), []);
+  const activate = useCallback((item) => {
+    if (item.screen) setScreen(item.screen);
+    else if (item.to) navigate(item.to);
+  }, [navigate]);
+
+  return (
+    <div className="mm-root">
+      <MenuBackdrop />
+      <div className={`mm-layout is-${screen}`}>
+        <div className="mm-column">
+          <header className="mm-brand">
+            <span className="mm-brand-kicker">Vojno-politicka strategija</span>
+            <h1 className="mm-title">ARMISKOP</h1>
+            <span className="mm-brand-rule" aria-hidden="true" />
+          </header>
+          {screen === MENU_SCREENS.MAIN && !isLoading ? <MainScreen key="main" items={items} onActivate={activate} /> : null}
+          {screen === MENU_SCREENS.NEW_GAME ? <NewGameScreen onBack={backToMain} /> : null}
+          {screen === MENU_SCREENS.LOAD ? <LoadGameScreen onBack={backToMain} /> : null}
+          {screen === MENU_SCREENS.MAPS ? <MapsScreen onBack={backToMain} /> : null}
+          {screen === MENU_SCREENS.SETTINGS ? <SettingsScreen onBack={backToMain} /> : null}
+        </div>
+        {screen === MENU_SCREENS.MAIN ? <LastGameBriefing simulation={simulation} isLoading={isLoading} /> : null}
+      </div>
+      <footer className="mm-footer">
+        <span>v{packageInfo.version}</span>
+        <span className="mm-hints">↑ ↓ izbor · Enter potvrdi{screen === MENU_SCREENS.LOAD ? ' · Del obrisi' : ''} · Esc nazad</span>
+      </footer>
+    </div>
   );
 }
 

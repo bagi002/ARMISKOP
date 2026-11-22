@@ -1,19 +1,11 @@
-function WarMetricTile({ label, value, hint, tone = 'neutral' }) {
-  return (
-    <div className={`war-metric-tile tone-${tone}`}>
-      <span className="war-metric-label">{label}</span>
-      <strong className="war-metric-value">{value}</strong>
-      {hint ? <span className="war-metric-hint">{hint}</span> : null}
-    </div>
-  );
-}
+import { toWarStatTiles } from '../utils/warRoomUi';
+import { StatTile } from './ui';
 
+// Pokazatelji ratova i bitaka kao StatTile (REQ-SW-590): tonovi rata (aktivno, napad, gubici) u bojama dizajn sistema.
 function WarMetricTiles({ tiles, ariaLabel }) {
   return (
-    <section className="war-metrics-grid" aria-label={ariaLabel}>
-      {tiles.map((tile) => (
-        <WarMetricTile key={tile.label} {...tile} />
-      ))}
+    <section className="dossier-tiles" aria-label={ariaLabel}>
+      {toWarStatTiles(tiles).map((tile) => <StatTile key={tile.key} label={tile.label} value={tile.value} hint={tile.hint} tone={tile.tone} />)}
     </section>
   );
 }

@@ -4,8 +4,9 @@ import { createHistory, pushHistory, redoHistory, undoHistory } from '../utils/m
 
 // Stanje koraka "Detalji mape" (REQ-SW-344): podesavanja i rucne izmjene sa istorijom (Ctrl+Z / Ctrl+Y).
 // Zivi u stranici kreiranja, pa prelazak izmedju koraka ne gubi izmjene.
-function useDecorEditorState({ isActive }) {
-  const [history, setHistory] = useState(() => createHistory(createDefaultDecorSettings()));
+// `initialSettings`: sacuvani dekor mape koja se ponovo otvara u editoru (REQ-SW-585).
+function useDecorEditorState({ isActive, initialSettings = null }) {
+  const [history, setHistory] = useState(() => createHistory(initialSettings ?? createDefaultDecorSettings()));
   const commit = useCallback((update) => setHistory((current) => pushHistory(current, update(current.present))), []);
   const undo = useCallback(() => setHistory(undoHistory), []);
   const redo = useCallback(() => setHistory(redoHistory), []);

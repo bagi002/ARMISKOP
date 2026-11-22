@@ -1,4 +1,5 @@
 import {
+  allocateBirths,
   buildMigrationChannels,
   compositionTotal,
   reconcileComposition,
@@ -14,12 +15,14 @@ function sumChannel(flows, key, index) {
 }
 
 // Stanovnistvo poteza po nacionalnosti (REQ-SW-209, REQ-SW-210): umrli srazmerno sastavu, selidbe unutar drzave,
-// iz okupacije, svetska i ratna (sve cuvaju nacionalnost), rodjeni kao nacionalnost zvanicnog vlasnika grada.
+// iz okupacije, svetska i ratna (sve cuvaju nacionalnost), rodjeni po shemi grada (REQ-SW-642; bez sheme = 100%
+// titularna zvanicnog vlasnika). nationalityByState: Map(stateId -> titularna nacionalnost).
 // Novi broj stanovnika je zbir nacionalnosti. Sve se racuna na stanju pre promena poteza.
 // Vlada drzave koja drzi grad (REQ-SW-308): Urbanista (privlacnost), Demograf (manje iseljenih),
 // Red i mir (manji egzodus iz okupiranog grada) i Integrator (asimilacija u gradovima koje drzava zvanicno drzi).
 function resolveCityPopulationTurn({
-  cities, incomes, occupations, births, compositionsByCityId, warStatuses = new Map(), governmentBonuses = new Map()
+  cities, incomes, occupations, births, compositionsByCityId, nationalityByState, birthSharesByCityId = new Map(), turnNumber = 0,
+  warStatuses = new Map(), governmentBonuses = new Map()
 }) {
   const homes = cities.map((city, index) => occupations[index].officialStateId ?? city.stateId);
   const bonusesOf = (city) => governmentBonuses.get(Number(city.stateId)) ?? {};
@@ -37,12 +40,19 @@ function resolveCityPopulationTurn({
     emigrationFactor: bonusFactor(bonusesOf(city), 'populationEmigration'),
     exodusFactor: bonusFactor(bonusesOf(city), 'occupationExodus')
   })));
+  const homeNationalities = cities.map((city, index) =>
+    nationalityByState.get(Number(homes[index])) ?? nationalityByState.get(Number(city.stateId)));
   const compositions = cities.map((city, index) =>
-    reconcileComposition(compositionsByCityId.get(city.id) ?? new Map(), city.population, homes[index]));
-  const turn = resolveNationalityTurn({ compositions, deaths, births, birthNationalities: homes, channels });
+    reconcileComposition(compositionsByCityId.get(city.id) ?? new Map(), city.population, homeNationalities[index]));
+  const birthCompositions = cities.map((city, index) => allocateBirths(
+    births[index],
+    birthSharesByCityId.get(city.id) ?? new Map([[homeNationalities[index], 100]]),
+    { turnNumber, cityId: city.id }
+  ));
+  const turn = resolveNationalityTurn({ compositions, deaths, birthCompositions, channels });
   const assimilated = cities.map((city, index) => {
     if (occupations[index].isOccupied) return 0;
-    const result = applyAssimilation(turn.compositions[index], city.stateId, bonusValue(bonusesOf(city), 'assimilation'));
+    const result = applyAssimilation(turn.compositions[index], nationalityByState.get(Number(city.stateId)), bonusValue(bonusesOf(city), 'assimilation'));
     turn.compositions[index] = result.composition;
     return result.assimilated;
   });

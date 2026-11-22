@@ -1,200 +1,83 @@
-import { useEffect, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import PageHero from '../components/PageHero';
-import CreationStepper from '../components/CreationStepper';
-import CreateSimulationDetailsStep from '../components/CreateSimulationDetailsStep';
-import CreateSimulationPreviewStep from '../components/CreateSimulationPreviewStep';
-import CreateSimulationCitiesStep from '../components/CreateSimulationCitiesStep';
-import MapLayoutEditor from '../components/map/MapLayoutEditor';
-import DecorEditorStep from '../components/map/DecorEditorStep';
-import useMapLayoutEditor from '../hooks/useMapLayoutEditor';
-import useDecorEditorState from '../hooks/useDecorEditorState';
-import { createSimulation } from '../api/simulationsApi';
-import useMultiplayerCreation from '../hooks/useMultiplayerCreation';
-import {
-  CREATION_STEP_DESCRIPTIONS as stepDescriptions,
-  createEmptyCreationStateDraft,
-  ensureTrailingCreationStateDraft,
-  isCreationStateDraftComplete,
-  resolveCreationStateDraftsForSubmit
-} from '../utils/simulationCreationUi';
-import { buildCreationMapModel, buildDefaultCreationColors } from '../utils/simulationCreationMapUi';
-import { buildCreationPayload } from '../utils/simulationCreationPayload';
-import {
-  buildCreationCityMarkers,
-  buildCreationCityPlans,
-  findDuplicateCityName,
-  updateCityCellDraft,
-  updateCityNameDraft
-} from '../utils/simulationCreationCitiesUi';
+import { useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import MenuBackdrop from '../components/home/MenuBackdrop';
+import WizardBriefingStep from '../components/newgame/WizardBriefingStep';
+import WizardMapStep from '../components/newgame/WizardMapStep';
+import WizardModeStep from '../components/newgame/WizardModeStep';
+import WizardStatesStep from '../components/newgame/WizardStatesStep';
+import useNewGameWizard from '../hooks/useNewGameWizard';
+import { GameButton, LoadingState } from '../components/ui';
+import { resolveCreationModeFromQuery } from '../utils/gameModeUi';
+import { WIZARD_STEPS, formatStepLabel } from '../utils/newGameWizardUi';
 
-const DECOR_STEP = 3;
-const LAST_STEP = 4;
+const FIELD_TAGS = new Set(['INPUT', 'SELECT', 'TEXTAREA', 'BUTTON', 'A']);
+const STEP_TITLES = Object.freeze({ mode: 'Izaberi mod', map: 'Izaberi mapu', states: 'Ko vodi koju drzavu', briefing: 'Brifing' });
 
+// Nova igra kao niz ekrana glavnog menija (REQ-SW-579): Mod -> Mapa -> Drzave -> Brifing.
+// ?map=<id> (REQ-SW-605) unaprijed bira mapu i preskace korak mape.
+// Esc = korak nazad (sa prvog koraka u glavni meni), Enter = dalje; generator i dekor ovdje ne postoje.
 function CreateSimulationPage() {
-  const navigate = useNavigate();
-  const [step, setStep] = useState(0);
-  const [simulationName, setSimulationName] = useState('');
-  const [startYear, setStartYear] = useState('2026');
-  const [states, setStates] = useState([createEmptyCreationStateDraft()]);
-  const multiplayer = useMultiplayerCreation(setStates);
-  const [isSaving, setIsSaving] = useState(false);
-  const [message, setMessage] = useState({ type: '', text: '' });
-  const statesForSubmit = useMemo(() => resolveCreationStateDraftsForSubmit(states), [states]);
-  const { entries, groups } = useMemo(() => buildCreationMapModel(statesForSubmit), [statesForSubmit]);
-  const defaultColors = useMemo(() => buildDefaultCreationColors(statesForSubmit), [statesForSubmit]);
-  const editor = useMapLayoutEditor({ entries, initialColors: defaultColors, enabled: step > 0 });
-  const [cityNames, setCityNames] = useState({});
-  const mapResult = editor.isResultCurrent ? editor.result : null;
-  const cityPlans = useMemo(() => buildCreationCityPlans(entries, mapResult, cityNames), [entries, mapResult, cityNames]);
-  const [cityCells, setCityCells] = useState({});
-  const decorEditor = useDecorEditorState({ isActive: step === DECOR_STEP });
-  const cityMarkers = useMemo(
-    () => buildCreationCityMarkers(cityPlans, mapResult, cityCells),
-    [cityPlans, mapResult, cityCells]
+  const [params] = useSearchParams();
+  const queryMode = params.get('mode');
+  const queryMap = params.get('map');
+  const actions = useNewGameWizard(
+    queryMode ? resolveCreationModeFromQuery(queryMode) : null,
+    { mapId: queryMap || null }
   );
-
-  const detailsComplete = simulationName.trim() !== '' && startYear !== ''
-    && statesForSubmit.length > 0 && statesForSubmit.every(isCreationStateDraftComplete);
-  const hasTerritory = entries.some((entry) => entry.km2 > 0);
-  const mapReady = Boolean(editor.result) && editor.isResultCurrent && !editor.isComputing;
-  const duplicateCityName = findDuplicateCityName(cityPlans);
-  const duplicateCityMessage = `Dva grada ne mogu imati isto ime ("${duplicateCityName}").`;
+  const { wizard } = actions;
+  const step = WIZARD_STEPS[wizard.stepIndex];
+  const usesMenuKeys = step.key === 'mode' || step.key === 'map';
 
   useEffect(() => {
-    editor.actions.mergeDefaultColors(defaultColors);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [defaultColors]);
-
-  const handleStateChange = (index, field, value) => {
-    setStates((previous) => ensureTrailingCreationStateDraft(
-      previous.map((entry, currentIndex) => (currentIndex === index ? { ...entry, [field]: value } : entry))
-    ));
-  };
-
-  const handleDeleteState = (index) => {
-    setStates((previous) => {
-      const filtered = previous.filter((_, currentIndex) => currentIndex !== index);
-      return ensureTrailingCreationStateDraft(filtered.length > 0 ? filtered : [createEmptyCreationStateDraft()]);
-    });
-  };
-
-  const goNext = () => {
-    setMessage({ type: '', text: '' });
-    if (step === 0 && !detailsComplete) {
-      setMessage({ type: 'error', text: 'Unesi naziv simulacije, pocetnu godinu i bar jednu kompletno popunjenu drzavu.' });
-      return;
-    }
-    const multiplayerError = step === 0 ? multiplayer.validate(statesForSubmit) : '';
-    if (multiplayerError) return setMessage({ type: 'error', text: multiplayerError });
-    if (step === 0 && !hasTerritory) {
-      setMessage({ type: 'error', text: 'Bar jedna drzava mora imati teritoriju da bi mapa mogla da se napravi.' });
-      return;
-    }
-    if (step === 2 && duplicateCityName) {
-      setMessage({ type: 'error', text: duplicateCityMessage });
-      return;
-    }
-    setStep((current) => Math.min(LAST_STEP, current + 1));
-  };
-
-  const handleSubmit = async (event) => {
-    event.preventDefault();
-    if (step < LAST_STEP) {
-      goNext();
-      return;
-    }
-    if (duplicateCityName) {
-      setMessage({ type: 'error', text: duplicateCityMessage });
-      return;
-    }
-    try {
-      setIsSaving(true);
-      const response = await createSimulation(buildCreationPayload({
-        simulationName, startYear, multiplayer, statesForSubmit, editor, cityPlans, cityMarkers, decorSettings: decorEditor.settings
-      }));
-      navigate(`/simulations/${response.id}`);
-    } catch (error) {
-      setMessage({ type: 'error', text: error.message });
-    } finally {
-      setIsSaving(false);
-    }
-  };
+    if (usesMenuKeys) return undefined;
+    const onKey = (event) => {
+      if (event.altKey || event.ctrlKey || event.metaKey) return;
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        actions.back();
+      } else if (event.key === 'Enter' && !FIELD_TAGS.has(document.activeElement?.tagName)) {
+        event.preventDefault();
+        actions.next();
+      }
+    };
+    globalThis.addEventListener('keydown', onKey);
+    return () => globalThis.removeEventListener('keydown', onKey);
+  }, [actions, usesMenuKeys]);
 
   return (
-    <>
-      <PageHero title="Kreiranje nove simulacije" description={stepDescriptions[step]} />
-      <section className={`panel-card ${step === 1 || step === DECOR_STEP ? 'creation-map-card' : ''}`}>
-        <CreationStepper
-          activeIndex={step}
-          onSelect={(index) => (index <= step ? setStep(index) : goNext())}
-          maxReachableIndex={detailsComplete && hasTerritory ? LAST_STEP : 0}
-        />
-        <form onSubmit={handleSubmit} className="simulation-form">
-          {step === 0 ? (
-            <CreateSimulationDetailsStep
-              simulationName={simulationName}
-              startYear={startYear}
-              states={states}
-              multiplayer={multiplayer}
-              onNameChange={setSimulationName}
-              onYearChange={setStartYear}
-              onStateChange={handleStateChange}
-              onDeleteState={handleDeleteState}
-            />
+    <div className="mm-root ng-root">
+      <MenuBackdrop />
+      <div className="ng-layout">
+        <header className="mm-screen-head ng-head">
+          <button type="button" className="mm-back" onClick={actions.back}>‹ {wizard.stepIndex === 0 ? 'Glavni meni' : 'Nazad'}</button>
+          <span className="ng-step-label">{formatStepLabel(wizard.stepIndex)}</span>
+          <h2>{STEP_TITLES[step.key]}</h2>
+          <ol className="ng-step-track" aria-label="Koraci">
+            {WIZARD_STEPS.map((entry, index) => {
+              const isDone = index < wizard.stepIndex || (wizard.mapLocked && entry.key === 'map' && wizard.template);
+              return (
+                <li key={entry.key} className={index === wizard.stepIndex ? 'is-current' : isDone ? 'is-done' : ''}>{entry.label}</li>
+              );
+            })}
+          </ol>
+          {wizard.mapLocked && wizard.template ? (
+            <p className="muted-text ng-map-preset">Mapa: {wizard.template.name}</p>
           ) : null}
-          {step === 1 ? <MapLayoutEditor editor={editor} entries={entries} groups={groups} /> : null}
-          {step === 2 ? (
-            <CreateSimulationCitiesStep
-              plans={cityPlans}
-              cityNames={cityNames}
-              cityMarkers={cityMarkers}
-              editor={editor}
-              onCityNameChange={(key, index, value) => setCityNames((previous) => updateCityNameDraft(previous, key, index, value))}
-              onCityMove={(marker, cell) => setCityCells((previous) => updateCityCellDraft(previous, marker.ownerKey, marker.index, cell))}
-              onCityPositionReset={(key, index) => setCityCells((previous) => updateCityCellDraft(previous, key, index, undefined))}
-              onAllCityPositionsReset={() => setCityCells({})}
-            />
-          ) : null}
-          {step === DECOR_STEP ? (
-            <DecorEditorStep
-              result={editor.result}
-              mapSeed={editor.state.seed}
-              colorOf={(key) => editor.state.colors[key] ?? '#6b7a74'}
-              nameOf={(key) => entries.find((entry) => entry.key === key)?.name ?? ''}
-              cityMarkers={cityMarkers}
-              editor={decorEditor}
-            />
-          ) : null}
-          {step === LAST_STEP ? (
-            <CreateSimulationPreviewStep
-              simulationName={simulationName}
-              startYear={startYear}
-              editor={editor}
-              entries={entries}
-              cityMarkers={cityMarkers}
-            />
-          ) : null}
-
-          <div className="form-actions creation-actions">
-            {step > 0 ? (
-              <button type="button" className="button secondary" onClick={() => setStep(step - 1)}>Nazad</button>
-            ) : null}
-            {step < LAST_STEP ? (
-              <button type="button" className="button primary" onClick={goNext} disabled={step >= 1 && !mapReady}>
-                {['Dalje: raspored na mapi', 'Dalje: gradovi', 'Dalje: detalji mape', 'Dalje: pregled'][step]}
-              </button>
-            ) : (
-              <button type="submit" className="button primary" disabled={isSaving || !mapReady || !detailsComplete}>
-                {isSaving ? 'Cuvanje...' : 'Kreiraj simulaciju'}
-              </button>
-            )}
-          </div>
-
-          {message.text ? <p className={`form-message ${message.type === 'success' ? 'success' : 'error'}`}>{message.text}</p> : null}
-        </form>
-      </section>
-    </>
+        </header>
+        {wizard.error ? <p className="form-message error ng-error" role="alert">{wizard.error}</p> : null}
+        {step.key === 'mode' ? <WizardModeStep mode={wizard.mode} onChoose={(mode) => actions.setMode(mode, { advance: true })} onBack={actions.back} /> : null}
+        {step.key === 'map' ? <WizardMapStep selectedId={wizard.template?.id} onChoose={(mapId) => actions.selectMap(mapId, { advance: true })} onBack={actions.back} /> : null}
+        {step.key === 'states' ? (
+          wizard.template ? <WizardStatesStep wizard={wizard} actions={actions} /> : <LoadingState message="Ucitavanje mape..." />
+        ) : null}
+        {step.key === 'briefing' ? <WizardBriefingStep wizard={wizard} actions={actions} /> : null}
+        {step.key === 'states' && wizard.template ? <div className="ng-actions"><GameButton variant="primary" shortcut="Enter" onClick={actions.next}>Dalje</GameButton></div> : null}
+      </div>
+      <footer className="mm-footer">
+        <span>Nova igra</span>
+        <span className="mm-hints">{usesMenuKeys ? '↑ ↓ izbor · Enter dalje · Esc nazad' : 'Enter dalje · Esc nazad'}</span>
+      </footer>
+    </div>
   );
 }
 

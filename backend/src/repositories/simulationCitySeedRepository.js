@@ -78,7 +78,7 @@ async function seedMissingStateCities(simulationId, map) {
       SELECT s.id, s.name, s.territories,
         (SELECT COUNT(*) FROM simulation_cities c WHERE c.state_id = s.id) AS city_count
       FROM simulation_states s
-      WHERE s.simulation_id = ? AND s.is_confederation = 0 AND s.is_un_entity = 0 AND s.cities_seeded = 0
+      WHERE s.simulation_id = ? AND s.is_confederation = 0 AND s.is_un_entity = 0 AND s.cities_seeded = 0 AND s.absorbed_into_state_id IS NULL
       ORDER BY s.id ASC;
     `,
     [simulationId]

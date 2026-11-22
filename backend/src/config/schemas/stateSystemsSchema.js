@@ -8,6 +8,8 @@ import { ensureArmyBudgetSchema } from './armyBudgetSchema.js';
 import { ensureGeneralSchema } from './generalSchema.js';
 import { ensurePremierSchema } from './premierSchema.js';
 import { ensureConfederationCapitalSchema } from './confederationCapitalSchema.js';
+import { ensurePeaceNegotiationSchema } from './peaceNegotiationSchema.js';
+import { ensureConfederationRulesSchema } from './confederationRulesSchema.js';
 
 // Seme sistema nad drzavom (multiplayer, hronika, budzetske kase, budzeti vojski, vlada, mandati ministara, diplomatija,
 // ciljevi generala, profil i budzet premijera, glavni grad konfederacije);
@@ -23,6 +25,8 @@ async function ensureStateSystemsSchema(run, all) {
   await ensureGeneralSchema(run, all);
   await ensurePremierSchema(run, all);
   await ensureConfederationCapitalSchema(run, all);
+  await ensurePeaceNegotiationSchema(run);
+  await ensureConfederationRulesSchema(run, all);
 }
 
 export { ensureStateSystemsSchema };

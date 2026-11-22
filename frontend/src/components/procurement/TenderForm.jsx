@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { armyCategoryLabels } from '../../utils/simulationArmyDetailsUi';
 import ArmyTargetFields from './ArmyTargetFields';
+import { GameButton } from '../ui';
+
 
 // Raspisivanje tendera: kategorija, kolicina, vojska i opcioni kriterijumi (REQ-SW-287, REQ-SW-292).
 const EMPTY_FORM = { category: 'aircraft', quantity: '10', deadlineInTurns: '', minAttack: '', minDefense: '', minHealth: '', minPoints: '' };
@@ -33,9 +35,9 @@ function TenderForm({ armies, buyerStateId, initialCategory = '', isBusy, onSubm
   };
 
   return (
-    <form className="simulation-form" onSubmit={handleSubmit}>
+    <form className="procurement-form" onSubmit={handleSubmit}>
       <ArmyTargetFields armies={armies} stateId={buyerStateId} value={target} onChange={setTarget} />
-      <div className="form-grid">
+      <div className="co-fields">
         <label>
           Kategorija
           <select value={form.category} onChange={update('category')}>
@@ -57,14 +59,14 @@ function TenderForm({ armies, buyerStateId, initialCategory = '', isBusy, onSubm
           </label>
         ))}
       </div>
-      <p className="muted-text">
+      <p className="ui-muted">
         Kompanije odmah salju ponude. Ako nijedna ne proizvodi trazenu kategoriju, firma moze ponuditi razvoj modela i nove linije uz vecu cenu i veci avans.
         Ako ne izaberes ponudu do kraja poteza, automatski se bira najbolje ocenjena.
       </p>
-      <div className="form-actions">
-        <button type="submit" className="button primary" disabled={isBusy || !canSubmit}>
+      <div className="co-actions">
+        <GameButton variant="primary" type="submit" disabled={isBusy || !canSubmit}>
           {isBusy ? 'Kompanije pripremaju ponude...' : 'Raspisi tender'}
-        </button>
+        </GameButton>
       </div>
     </form>
   );

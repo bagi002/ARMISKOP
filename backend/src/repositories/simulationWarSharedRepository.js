@@ -35,7 +35,10 @@ async function findWarRow(simulationId, warId) {
 }
 
 async function listWarParticipantRows(warId) {
-  return all('SELECT * FROM simulation_war_participants WHERE war_id = ? ORDER BY side ASC, id ASC;', [warId]);
+  // Boja drzave ide uz ucesnika za prikaz strana u bojama (REQ-SW-590).
+  return all(`SELECT p.*, s.color AS state_color FROM simulation_war_participants p
+    LEFT JOIN simulation_states s ON s.id = p.state_id
+    WHERE p.war_id = ? ORDER BY p.side ASC, p.id ASC;`, [warId]);
 }
 
 async function findBattleRow(simulationId, battleId) {
@@ -84,7 +87,7 @@ async function listSimulationStateRows(simulationId) {
     `
       SELECT id, name, territories, is_confederation
       FROM simulation_states
-      WHERE simulation_id = ? AND is_un_entity = 0
+      WHERE simulation_id = ? AND is_un_entity = 0 AND absorbed_into_state_id IS NULL
       ORDER BY name COLLATE NOCASE ASC, id ASC;
     `,
     [simulationId]

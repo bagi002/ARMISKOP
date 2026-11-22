@@ -4,21 +4,21 @@
 }
 
 .peace-agreement-card {
-  border: 1px solid rgba(79, 118, 96, 0.5);
-  border-left: 3px solid #6c9b79;
-  border-radius: 0.7rem;
+  border: 1px solid color-mix(in srgb, var(--ui-moss) 50%, transparent);
+  border-left: 3px solid var(--ui-green-mid);
+  border-radius: 0;
   padding: 1rem;
   display: grid;
   gap: 0.6rem;
-  background: rgba(20, 32, 27, 0.5);
+  background: color-mix(in srgb, var(--ui-bg-raised) 50%, transparent);
 }
 
 .peace-agreement-card.scope-comprehensive {
-  border-left-color: #b7a36e;
+  border-left-color: var(--ui-gold);
 }
 
 .peace-agreement-card.scope-ceasefire {
-  border-left-color: #688fc0;
+  border-left-color: var(--ui-steel);
 }
 
 .peace-agreement-card header {
@@ -41,19 +41,19 @@
 
 .peace-scope-badge,
 .peace-ended-badge {
-  border: 1px solid #518064;
-  border-radius: 999px;
+  border: 1px solid var(--ui-green-deep);
+  border-radius: 099px;
   padding: 0.2rem 0.6rem;
   font-size: 0.74rem;
   font-weight: 700;
   text-transform: uppercase;
-  background: rgba(57, 115, 79, 0.2);
+  background: color-mix(in srgb, var(--ui-green-deep) 20%, transparent);
 }
 
 .peace-ended-badge {
-  border-color: #b7a36e;
-  color: #ddc98d;
-  background: rgba(140, 118, 62, 0.2);
+  border-color: var(--ui-gold);
+  color: var(--ui-gold-pale);
+  background: color-mix(in srgb, var(--ui-gold-deep) 20%, transparent);
 }
 
 .peace-agreement-date,
@@ -63,7 +63,7 @@
 }
 
 .peace-agreement-date {
-  color: var(--text-secondary);
+  color: var(--ui-dim);
 }
 
 .peace-agreement-parties {
@@ -75,7 +75,7 @@
 .peace-agreement-clauses {
   display: grid;
   gap: 0.45rem;
-  border-top: 1px solid rgba(79, 118, 96, 0.35);
+  border-top: 1px solid color-mix(in srgb, var(--ui-moss) 35%, transparent);
   padding-top: 0.65rem;
 }
 
@@ -85,7 +85,7 @@
 }
 
 .peace-party-label {
-  color: var(--text-secondary);
+  color: var(--ui-dim);
   font-size: 0.76rem;
   font-weight: 700;
   text-transform: uppercase;
@@ -98,7 +98,7 @@
   padding: 0 0 0 1.1rem;
   display: grid;
   gap: 0.75rem;
-  border-left: 2px solid rgba(78, 113, 94, 0.4);
+  border-left: 2px solid color-mix(in srgb, var(--ui-moss) 40%, transparent);
 }
 
 .war-timeline-item {
@@ -113,23 +113,23 @@
   top: 0.35rem;
   width: 0.7rem;
   height: 0.7rem;
-  border-radius: 50%;
-  background: var(--accent);
-  border: 2px solid #0f1512;
+  border-radius: 0%;
+  background: var(--ui-green-deep);
+  border: 2px solid var(--ui-bg-raised);
 }
 
 .war-timeline-item.tone-battle .war-timeline-marker,
 .war-timeline-item.tone-battle-end .war-timeline-marker {
-  background: #c08a5c;
+  background: var(--ui-red);
 }
 
 .war-timeline-item.tone-peace .war-timeline-marker {
-  background: #b7a36e;
+  background: var(--ui-gold);
 }
 
 .war-timeline-item.tone-exit .war-timeline-marker,
 .war-timeline-item.tone-end .war-timeline-marker {
-  background: var(--danger);
+  background: var(--ui-red);
 }
 
 .war-timeline-head {
@@ -141,12 +141,12 @@
 }
 
 .war-timeline-date {
-  color: var(--text-secondary);
+  color: var(--ui-dim);
   font-size: 0.82rem;
 }
 
 .war-timeline-body p {
   margin: 0;
-  color: var(--text-secondary);
+  color: var(--ui-dim);
   font-size: 0.88rem;
 }

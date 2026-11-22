@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { seriesValues, summarizeValues } from '../../utils/statisticsUi';
+import { GamePanel } from '../ui';
 import StatisticsLineChart from '../StatisticsLineChart';
 import StatisticsSeriesPicker from '../StatisticsSeriesPicker';
 import StatisticsSummaryTable from '../StatisticsSummaryTable';
 
-// Izbor pokazatelja + izbor serija + grafikon + tabela promena (REQ-SW-182).
-// items: [{ id, label, color, series }]; metric.read(point) je opcion, podrazumevano point[metric.key].
+// Izbor pokazatelja + izbor serija + grafikon + tabela promena (REQ-SW-182, REQ-SW-631).
 function StatisticsMetricPanel({ title, metrics, items, turns, nameLabel, emptyText, defaultSelectedIds, toolbarExtra }) {
   const [metricKey, setMetricKey] = useState(metrics[0].key);
   const [selectedIds, setSelectedIds] = useState(() => defaultSelectedIds ?? items.map((item) => item.id));
@@ -17,11 +17,8 @@ function StatisticsMetricPanel({ title, metrics, items, turns, nameLabel, emptyT
     .filter((item) => item.values.size > 0);
 
   return (
-    <section className="panel-card economy-card stats-card">
-      <div className="economy-toolbar">
-        <h2>{title}</h2>
-        {toolbarExtra}
-      </div>
+    <GamePanel chamfered={false} className="economy-card stats-card" title={title}>
+      {toolbarExtra ? <div className="economy-toolbar">{toolbarExtra}</div> : null}
       {metrics.length > 1 ? (
         <div className="stats-segmented is-wrapping" role="group" aria-label="Pokazatelj">
           {metrics.map((item) => (
@@ -31,7 +28,7 @@ function StatisticsMetricPanel({ title, metrics, items, turns, nameLabel, emptyT
           ))}
         </div>
       ) : null}
-      {metric.note ? <p className="muted-text">{metric.note}</p> : null}
+      {metric.note ? <p className="so-note">{metric.note}</p> : null}
       <StatisticsSeriesPicker
         items={items.map((item) => ({ id: item.id, label: item.label, color: item.color, hint: item.hint }))}
         selectedIds={selectedIds}
@@ -50,7 +47,7 @@ function StatisticsMetricPanel({ title, metrics, items, turns, nameLabel, emptyT
           rows={selected.map((item) => ({ id: item.id, label: item.label, color: item.color, summary: summarizeValues(item.series, readValue) }))}
         />
       ) : null}
-    </section>
+    </GamePanel>
   );
 }
 

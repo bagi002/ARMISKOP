@@ -1,43 +1,29 @@
 import { categoryLabel, formatMoney, formatStats } from '../../utils/procurementUi';
 import { formatListedDate, formatMarketDuration, formatWithdrawnDate, resolveKnownWithdrawnTurn } from '../../utils/productLifecycleUi';
+import { DataTable } from '../ui';
+
+function withdrawnColumns(timeline, showCompany) {
+  return [
+    { key: 'name', label: 'Proizvod', sortable: true, render: (product) => <strong>{product.name}</strong> },
+    showCompany ? { key: 'companyName', label: 'Kompanija', sortable: true } : null,
+    { key: 'category', label: 'Kategorija', sortable: true, render: (product) => categoryLabel(product.category) },
+    { key: 'stats', label: 'ATK / DEF / HP', render: formatStats },
+    { key: 'listed', label: 'Postavljeno na market', render: (product) => formatListedDate(product, timeline) },
+    {
+      key: 'withdrawn', label: 'Povuceno',
+      cellClassName: (product) => (resolveKnownWithdrawnTurn(product) === null ? 'ui-muted' : undefined),
+      render: (product) => formatWithdrawnDate(product, timeline)
+    },
+    { key: 'duration', label: 'Na trzistu', render: (product) => formatMarketDuration(product, timeline) },
+    { key: 'baseValue', label: 'Bazna vrednost', align: 'right', sortable: true, render: (product) => formatMoney(product.baseValue) }
+  ].filter(Boolean);
+}
 
 // Odvojena tabela povucenog naoruzanja kompanija (REQ-SW-222).
 function WithdrawnProductsTable({ products, timeline, showCompany = true }) {
-  if (products.length === 0) return <p className="muted-text">Nijedno naoruzanje jos nije povuceno sa trzista.</p>;
-
   return (
-    <div className="market-table-wrap">
-      <table className="market-table withdrawn-products-table">
-        <thead>
-          <tr>
-            <th>Proizvod</th>
-            {showCompany ? <th>Kompanija</th> : null}
-            <th>Kategorija</th>
-            <th>ATK / DEF / HP</th>
-            <th>Postavljeno na market</th>
-            <th>Povuceno</th>
-            <th>Na trzistu</th>
-            <th>Bazna vrednost</th>
-          </tr>
-        </thead>
-        <tbody>
-          {products.map((product) => (
-            <tr key={product.id}>
-              <td><strong>{product.name}</strong></td>
-              {showCompany ? <td>{product.companyName}</td> : null}
-              <td>{categoryLabel(product.category)}</td>
-              <td>{formatStats(product)}</td>
-              <td>{formatListedDate(product, timeline)}</td>
-              <td className={resolveKnownWithdrawnTurn(product) === null ? 'muted-text' : ''}>
-                {formatWithdrawnDate(product, timeline)}
-              </td>
-              <td>{formatMarketDuration(product, timeline)}</td>
-              <td>{formatMoney(product.baseValue)}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+    <DataTable label="Povuceno naoruzanje" columns={withdrawnColumns(timeline, showCompany)} rows={products}
+      emptyTitle="Nista nije povuceno" emptyMessage="Nijedno naoruzanje jos nije povuceno sa trzista." />
   );
 }
 

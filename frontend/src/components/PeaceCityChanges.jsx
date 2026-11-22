@@ -6,7 +6,7 @@ import { listCityOwnerChanges, resolveDisplayedHolders } from '../utils/peaceTer
 function PeaceCityChanges({ map, finalHolders, nameOf }) {
   const currentHolders = useMemo(() => resolveDisplayedHolders(map.record), [map.record]);
   const changes = listCityOwnerChanges(map.context, map.record?.cities, currentHolders, finalHolders);
-  if (changes.length === 0) return <p className="muted-text">Nijedan grad ne menja drzavu.</p>;
+  if (changes.length === 0) return <p className="ui-muted">Nijedan grad ne menja drzavu.</p>;
 
   return (
     <ul className="peace-city-changes">

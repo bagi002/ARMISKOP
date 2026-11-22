@@ -7,10 +7,14 @@ import { CITY_FILTERS, CITY_SORTS, countCityFilters, filterStateCities, readCity
 import { EducationViewToggle } from '../education/EducationSkillChips';
 import SimulationCitiesTable from '../SimulationCitiesTable';
 import StateCityTile from './StateCityTile';
+import { EmptyState, GamePanel } from '../ui';
+import { useMultiplayer } from '../../context/MultiplayerContext';
+import { canChangeCityCapital } from '../../utils/stateSectionDetailsUi';
 
 // Kartica "Gradovi": brzi filteri sa brojem, pretraga, sortiranje, kartice ili tabela; grad iz ?city= je istaknut (REQ-SW-259).
 // Filteri i pretraga (?q=) su u URL-u, a otvoreni grad nosi povratnu adresu ove kartice (REQ-SW-511).
-function StateCitiesDirectory({ simulationId, cities, showState }) {
+function StateCitiesDirectory({ simulationId, cities, showState, state, onChangeCapital, busyAction }) {
+  const { ownsState } = useMultiplayer();
   const [searchParams, setSearchParams] = useSearchParams();
   const { pathname } = useLocation();
   const query = searchParams.get('q') ?? '';
@@ -31,15 +35,13 @@ function StateCitiesDirectory({ simulationId, cities, showState }) {
 
   if (cities.length === 0) {
     return (
-      <section className="panel-card state-cities-directory">
-        <p className="education-empty-note muted-text">{showState ? 'Clanice konfederacije jos nemaju gradove.' : 'Drzava nema gradove (nema teritoriju na mapi).'}</p>
-      </section>
+      <EmptyState title="Nema gradova" message={showState ? 'Clanice konfederacije jos nemaju gradove.' : 'Drzava nema gradove.'} />
     );
   }
 
   return (
     <CityReturnProvider returnTo={returnTo}>
-    <section ref={sectionRef} className="panel-card state-cities-directory">
+    <div ref={sectionRef}><GamePanel chamfered={false} className="state-cities-directory" eyebrow="Izvjestaj" title="Gradovi drzave">
       <div className="education-chips" role="group" aria-label="Brzi filteri gradova">
         {CITY_FILTERS.map((option) => (
           <button
@@ -62,9 +64,9 @@ function StateCitiesDirectory({ simulationId, cities, showState }) {
           {Object.entries(CITY_SORTS).map(([key, option]) => <option key={key} value={key}>Sortiraj: {option.label}</option>)}
         </select>
         <span className="education-count">{rows.length === cities.length ? cities.length : `${rows.length} / ${cities.length}`}</span>
-        <EducationViewToggle view={directory.view} onChange={(view) => setParam('view', view === 'cards' ? 'cards' : '')} />
+        <EducationViewToggle view={directory.view} onChange={(view) => setParam('view', view === 'table' ? 'table' : '')} />
       </div>
-      {rows.length === 0 ? <p className="education-empty-note muted-text">Nijedan grad ne odgovara filterima.</p> : null}
+      {rows.length === 0 ? <EmptyState title="Nema rezultata" message="Nijedan grad ne odgovara filterima." /> : null}
       {rows.length > 0 && directory.view === 'table' ? (
         <SimulationCitiesTable simulationId={simulationId} cities={rows} showState={showState} highlightId={directory.highlightId} />
       ) : null}
@@ -82,12 +84,14 @@ function StateCitiesDirectory({ simulationId, cities, showState }) {
                 canOpen={canOpenCity(city.stateId)}
                 isHighlighted={isHighlighted}
                 showState={showState}
+                onChangeCapital={canChangeCityCapital(state, city, ownsState) ? onChangeCapital : null}
+                isBusy={Boolean(busyAction)}
               />
             );
           })}
         </div>
       ) : null}
-    </section>
+    </GamePanel></div>
     </CityReturnProvider>
   );
 }

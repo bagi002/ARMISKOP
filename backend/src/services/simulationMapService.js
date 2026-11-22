@@ -9,12 +9,14 @@ import { mapStatesForMap } from '../models/simulationMapStatePolicy.js';
 import { listSimulationCities } from '../repositories/simulationCityRepository.js';
 import { listActiveDemilitarizedZones } from '../repositories/simulationPeaceObligationRepository.js';
 import { syncSimulationCitiesInTransaction } from '../repositories/simulationCitySeedRepository.js';
+import { runExclusive } from '../middleware/writeMutex.js';
 import { notFoundError } from './warErrors.js';
 import { normalizeAnchors, normalizeColorMap, normalizeSeed } from './simulationMapPayload.js';
 import { parsePositiveInteger } from './simulationStatePayload.js';
 import { buildVisibleMapUnits } from './movement/mapUnitsService.js';
 import { listAirBases } from '../repositories/airBases/airBaseRepository.js';
 import { loadBattleRules } from '../repositories/contactBattles/battleRulesRepository.js';
+import { applyViewerFog } from './maps/mapFogService.js';
 
 async function loadSimulationOrThrow(simulationIdValue) {
   const simulationId = parsePositiveInteger(simulationIdValue, 'ID simulacije');
@@ -51,9 +53,10 @@ function publicMapCity(city) {
   };
 }
 
-async function getSimulationMapRecord(simulationIdValue) {
+// viewer.playerId (REQ-SW-616): igrac kojem se primjenjuje magla rata u SP/MP.
+async function getSimulationMapRecord(simulationIdValue, viewer = {}) {
   const simulationId = await loadSimulationOrThrow(simulationIdValue);
-  await syncSimulationCitiesInTransaction(simulationId);
+  await runExclusive(() => syncSimulationCitiesInTransaction(simulationId));
   const [map, stateRows, battleRows, cities, demilitarizedZones] = [
     await findSimulationMap(simulationId),
     await listMapStateRows(simulationId),
@@ -62,7 +65,7 @@ async function getSimulationMapRecord(simulationIdValue) {
     await listActiveDemilitarizedZones(simulationId)
   ];
 
-  return {
+  const record = {
     map: publicMap(map),
     states: mapStatesForMap(stateRows),
     battles: map ? battleRows.map(mapBattleRow) : [],
@@ -74,6 +77,7 @@ async function getSimulationMapRecord(simulationIdValue) {
     airBases: map ? await listAirBases(simulationId) : [],
     battleRules: await loadBattleRules(simulationId)
   };
+  return applyViewerFog(simulationId, record, viewer.playerId ?? null);
 }
 
 async function backupDatabaseBeforeMap(simulationId) {

@@ -20,7 +20,7 @@ function ArmyTransferQuickTargets({ armyId, groups, reserveGroupId, targetGroupI
 
   return (
     <div className="army-quick-targets" aria-label="Precice cilja">
-      <span className="muted-text">Brzi cilj:</span>
+      <span className="ui-muted">Brzi cilj:</span>
       {targets.map(({ group, label }) => (
         <button
           key={group.id}

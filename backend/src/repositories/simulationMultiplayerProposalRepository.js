@@ -18,6 +18,8 @@ function mapProposalRow(row) {
     proposerPlayerId: Number(row.proposer_player_id),
     requiredPlayerIds: parseIds(row.required_player_ids),
     approvedPlayerIds: parseIds(row.approved_player_ids),
+    requiredAiStateIds: parseIds(row.required_ai_state_ids),
+    aiApprovedStateIds: parseIds(row.ai_approved_state_ids),
     status: row.status,
     resultMessage: row.result_message ?? null,
     createdTurn: Number(row.created_turn),
@@ -27,13 +29,13 @@ function mapProposalRow(row) {
 }
 
 const SELECT_COLUMNS = `id, kind, payload_json, summary, proposer_player_id, required_player_ids, approved_player_ids,
-  status, result_message, created_turn, resolved_turn, created_at`;
+  required_ai_state_ids, ai_approved_state_ids, status, result_message, created_turn, resolved_turn, created_at`;
 
 async function insertProposal(simulationId, proposal) {
   const insert = await run(
     `INSERT INTO simulation_multiplayer_proposals
-       (simulation_id, kind, payload_json, summary, proposer_player_id, required_player_ids, created_turn)
-     VALUES (?, ?, ?, ?, ?, ?, ?);`,
+       (simulation_id, kind, payload_json, summary, proposer_player_id, required_player_ids, required_ai_state_ids, created_turn)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?);`,
     [
       simulationId,
       proposal.kind,
@@ -41,6 +43,7 @@ async function insertProposal(simulationId, proposal) {
       proposal.summary,
       proposal.proposerPlayerId,
       JSON.stringify(proposal.requiredPlayerIds),
+      JSON.stringify(proposal.requiredAiStateIds ?? []),
       proposal.createdTurn
     ]
   );
@@ -73,6 +76,22 @@ async function saveApprovals(simulationId, proposalId, approvedPlayerIds) {
   );
 }
 
+async function saveAiApprovals(simulationId, proposalId, aiApprovedStateIds) {
+  await run(
+    'UPDATE simulation_multiplayer_proposals SET ai_approved_state_ids = ? WHERE simulation_id = ? AND id = ?;',
+    [JSON.stringify(aiApprovedStateIds), simulationId, proposalId]
+  );
+}
+
+async function listPendingAiProposals(simulationId) {
+  const rows = await all(
+    `SELECT ${SELECT_COLUMNS} FROM simulation_multiplayer_proposals
+     WHERE simulation_id = ? AND status = 'pending' AND required_ai_state_ids <> '[]' ORDER BY id ASC;`,
+    [simulationId]
+  );
+  return rows.map(mapProposalRow);
+}
+
 async function resolveProposal(simulationId, proposalId, { status, resultMessage = null, turn }) {
   await run(
     `UPDATE simulation_multiplayer_proposals
@@ -82,4 +101,12 @@ async function resolveProposal(simulationId, proposalId, { status, resultMessage
   );
 }
 
-export { findProposal, insertProposal, listRecentProposals, resolveProposal, saveApprovals };
+export {
+  findProposal,
+  insertProposal,
+  listPendingAiProposals,
+  listRecentProposals,
+  resolveProposal,
+  saveAiApprovals,
+  saveApprovals
+};

@@ -1,8 +1,8 @@
 .round-strength-panel {
-  border: 1px solid rgba(79, 118, 96, 0.4);
+  border: 1px solid color-mix(in srgb, var(--ui-moss) 40%, transparent);
   border-radius: 0.5rem;
   padding: 0.6rem 0.8rem;
-  background: rgba(16, 26, 22, 0.55);
+  background: color-mix(in srgb, var(--ui-bg-raised) 55%, transparent);
 }
 
 .round-strength-panel h4 {
@@ -27,17 +27,17 @@
 }
 
 .round-strength-table thead th {
-  border-bottom: 1px solid rgba(78, 113, 94, 0.4);
-  color: var(--text-secondary);
+  border-bottom: 1px solid color-mix(in srgb, var(--ui-moss) 40%, transparent);
+  color: var(--ui-dim);
   font-weight: 600;
 }
 
 .round-strength-table thead th.attacker {
-  border-bottom: 2px solid #6c9b79;
+  border-bottom: 2px solid var(--ui-green-mid);
 }
 
 .round-strength-table thead th.defender {
-  border-bottom: 2px solid #a47765;
+  border-bottom: 2px solid var(--ui-defender);
 }
 
 .round-strength-domain th {
@@ -51,21 +51,26 @@
   padding-top: 0.6rem;
 }
 
+/* Pokazatelji su uvuceni ispod naslova domena (DataTable nema posebnu praznu kolonu). */
+.round-strength-table tbody tr:not(.round-strength-domain) th {
+  padding-left: 1.1rem;
+}
+
 .round-strength-verdict {
   font-weight: 700;
 }
 
 .round-strength-verdict.leader-attacker {
-  color: #8fc19c;
+  color: var(--ui-green);
 }
 
 .round-strength-verdict.leader-defender {
-  color: #d39c86;
+  color: var(--ui-blush);
 }
 
 .round-strength-verdict.leader-even,
 .round-strength-verdict.leader-none {
-  color: var(--text-secondary);
+  color: var(--ui-dim);
 }
 
 .round-strength-table .value {
@@ -80,7 +85,7 @@
 .round-strength-table tr.fund th,
 .round-strength-table tr.fund td {
   font-weight: 700;
-  border-top: 1px dashed rgba(78, 113, 94, 0.4);
+  border-top: 1px dashed color-mix(in srgb, var(--ui-moss) 40%, transparent);
 }
 
 .round-strength-table .ratio-inner {
@@ -97,34 +102,22 @@
   white-space: nowrap;
 }
 
-.round-strength-bar {
-  display: flex;
-  height: 0.7rem;
-  border-radius: 999px;
-  overflow: hidden;
-  background: rgba(78, 113, 94, 0.25);
-}
-
-.round-strength-bar .attacker {
-  background: #6c9b79;
-}
-
-.round-strength-bar .defender {
-  background: #a47765;
-}
+.round-strength-bar { display: block; width: 100%; height: 0.7rem; background: var(--ui-bg-raised); }
+.round-strength-bar .attacker { fill: var(--ui-green-mid); }
+.round-strength-bar .defender { fill: var(--ui-defender); }
 
 .round-strength-note {
   margin: 0.5rem 0 0;
-  color: var(--text-secondary);
+  color: var(--ui-dim);
   font-size: 0.74rem;
 }
 
 .round-chip.strength.leader-attacker {
-  border-color: #6c9b79;
-  color: #8fc19c;
+  border-color: var(--ui-green-mid);
+  color: var(--ui-green);
 }
 
 .round-chip.strength.leader-defender {
-  border-color: #a47765;
-  color: #d39c86;
+  border-color: var(--ui-defender);
+  color: var(--ui-blush);
 }

@@ -190,9 +190,9 @@ Novac koji kompanije troše na proizvodnju ide apstraktnim dobavljačima van sis
 | ID | Radni naziv | Misija (9.3) | Primarna kategorija (T = 0,45, 70% kapaciteta) | Sekundarna kategorija (T = 0,35, 30% kapaciteta) |
 |---|---|---|---|---|
 | C01 | Atlas | Vodeći proizvođač tenkova | Tenkovi | Oklopna vozila |
-| C02 | Vektor | Najpovoljnije naoružanje | Oklopna vozila | Tenkovi |
+| C02 | Vektor | Najpovoljnije naoružanje | Oklopna vozila | Puške |
 | C03 | Meridian | Najpouzdaniji partner | Artiljerija | PVO |
-| C04 | Orion | Najbrži rast kroz nove kategorije | Artiljerija | Oklopna vozila |
+| C04 | Orion | Najbrži rast kroz nove kategorije | Artiljerija | Puške |
 | C05 | Polaris | Najbolji avioni | Avioni | Helikopteri |
 | C06 | Titan | Najviše borbene moći za novac u vazduhoplovstvu | Helikopteri | Avioni |
 | C07 | Zenith | Najjača protivvazdušna odbrana | PVO | Artiljerija |

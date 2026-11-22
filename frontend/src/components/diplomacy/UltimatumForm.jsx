@@ -1,10 +1,12 @@
 import { useMemo, useState } from 'react';
 import { ULTIMATUM_DEMANDS } from '../../utils/diplomacyUi';
+import { GameButton } from '../ui';
+
 
 // "Ultimatum" (REQ-SW-368): rok 1-2 poteza i zahtjev (granicne celije, grad, novac ili izlazak iz saveza).
-function UltimatumForm({ stateId, states, options, busy, onSubmit, onCancel }) {
+function UltimatumForm({ initialTargetId, stateId, states, options, busy, onSubmit, onCancel }) {
   const targets = states.filter((state) => state.id !== stateId);
-  const [toStateId, setToStateId] = useState(targets[0]?.id ?? '');
+  const [toStateId, setToStateId] = useState(targets.find((state) => state.id === initialTargetId)?.id ?? targets[0]?.id ?? '');
   const [deadlineTurns, setDeadlineTurns] = useState(1);
   const [demand, setDemand] = useState('money');
   const [cellCount, setCellCount] = useState(3);
@@ -75,7 +77,7 @@ function UltimatumForm({ stateId, states, options, busy, onSubmit, onCancel }) {
           <select value={cityId} onChange={(event) => setCityId(event.target.value)}>
             {cities.map((city) => <option key={city.id} value={city.id}>{city.name}</option>)}
           </select>
-          {cities.length === 0 ? <span className="muted-text">Drzava nema grad koji se moze traziti.</span> : null}
+          {cities.length === 0 ? <span className="ui-muted">Drzava nema grad koji se moze traziti.</span> : null}
         </label>
       ) : null}
       {demand === 'leave_alliance' ? (
@@ -84,17 +86,17 @@ function UltimatumForm({ stateId, states, options, busy, onSubmit, onCancel }) {
           <select value={allyStateId} onChange={(event) => setAllyStateId(event.target.value)}>
             {allies.map((id) => <option key={id} value={id}>{nameOf(id)}</option>)}
           </select>
-          {allies.length === 0 ? <span className="muted-text">Drzava nema aktivan savez.</span> : null}
+          {allies.length === 0 ? <span className="ui-muted">Drzava nema aktivan savez.</span> : null}
         </label>
       ) : null}
       <label>
         Tekst ultimatuma
         <textarea rows={2} maxLength={400} value={text} onChange={(event) => setText(event.target.value)} />
       </label>
-      <p className="muted-text">Prihvatanje izvrsava zahtjev (odnos -10); odbijanje ili istek roka daje -25 i povod za rat.</p>
+      <p className="ui-muted">Prihvatanje izvrsava zahtjev (odnos -10); odbijanje ili istek roka daje -25 i povod za rat.</p>
       <div className="diplomacy-form-actions">
-        <button type="submit" className="button danger" disabled={busy || !toStateId}>Posalji ultimatum</button>
-        <button type="button" className="button secondary" onClick={onCancel}>Odustani</button>
+        <GameButton variant="danger" type="submit" disabled={busy || !toStateId}>Posalji ultimatum</GameButton>
+        <GameButton onClick={onCancel}>Odustani</GameButton>
       </div>
     </form>
   );

@@ -1,108 +1,78 @@
-import BattleCasualtiesTab from './BattleCasualtiesTab';
-import BattleDetailHeader from './BattleDetailHeader';
-import BattleOverview from './BattleOverview';
-import BattleNavigation from './BattleNavigation';
-import BattleRoundsTab from './BattleRoundsTab';
-import BattleSidePanel from './BattleSidePanel';
-import BattleWithdrawalModal from './BattleWithdrawalModal';
-import SimulationSidebar from './SimulationSidebar';
+import { useMemo } from 'react';
 import { useMultiplayer } from '../context/MultiplayerContext';
+import { buildBattleDecisions, buildBattleTiles, buildContactSides, buildFrontScale, buildRoundTimeline, buildStrengthDuel, resolveBattleColors } from '../utils/battleRoomUi';
 import { canActForBattleRole, ownsEngagement } from '../utils/multiplayerWarUi';
+import BattleDecisionsPanel from './battle/BattleDecisionsPanel';
+import BattleForcePanel from './battle/BattleForcePanel';
+import BattleFrontBand from './battle/BattleFrontBand';
+import BattleLossesPanel from './battle/BattleLossesPanel';
+import BattleRoomHeader from './battle/BattleRoomHeader';
+import BattleRoundTimeline from './battle/BattleRoundTimeline';
+import BattleWithdrawalModal from './BattleWithdrawalModal';
+import BattleSurroundingsMap from './map/BattleSurroundingsMap';
+import { GameTabs } from './ui';
 
-function resolveSideParticipants(war, sideKey) {
+function participantNames(war, sideKey) {
   const side = sideKey === 'A' ? war.sideA : war.sideB;
-  return side.participants.filter((participant) => participant.status === 'active');
+  return side.participants.filter((participant) => participant.status === 'active').map((participant) => participant.stateName);
 }
 
-// Detalj bitke (REQ-SW-353, REQ-SW-360): pojacanja stizu kretanjem na mapi, ovdje ostaju povlacenje,
-// ime bitke, snaga strana prema pragovima, runde i gubici.
+function frontFootnote(battle) {
+  if (battle.isContact) return null;
+  return battle.status === 'completed'
+    ? `Konacno poravnanje: ${battle.territoryTransfer} km² je trajno preneseno (${battle.outcomeLabel}).`
+    : 'Kontrola je privremena i prenosi se na drzave tek kada se bitka zavrsi.';
+}
+
+// Detalj bitke kao ratna soba (REQ-SW-627; ranije REQ-SW-353, REQ-SW-360, REQ-SW-590): zaglavlje sa stranama u bojama
+// drzava, front i odnos snaga u jednoj traci, panel odluka, runde kao vremenska linija, gubici i mala mapa okoline;
+// tab Jedinice nosi naoruzanje i angazovane jedinice obje strane.
 function SimulationBattleDetailView({ detail, activeTab, withdrawalSide, actionError, isSaving, actions }) {
   const multiplayer = useMultiplayer();
-  const { simulation, war, battle, attacker, defender, rounds } = detail;
+  const { simulation, war, battle, attacker, defender, rounds, casualties, contact } = detail;
   const canAct = (role) => canActForBattleRole(war, battle, role, multiplayer);
-  const totalLostQuantity = attacker.losses.quantity + defender.losses.quantity;
+  const colors = useMemo(() => resolveBattleColors(war, battle), [war, battle]);
+  const isActive = battle.status === 'active';
+  const engagedGroupIds = [...attacker.engagements, ...defender.engagements].filter((entry) => entry.status === 'active' && entry.groupId !== null).map((entry) => entry.groupId);
+  const tab = activeTab === 'forces' ? 'forces' : 'overview';
   const tabs = [
-    { key: 'overview', label: 'Pregled' },
-    { key: 'forces', label: 'Jedinice', count: [...attacker.engagements, ...defender.engagements].filter((item) => item.status === 'active').length },
-    { key: 'rounds', label: 'Krugovi', count: rounds.length },
-    { key: 'casualties', label: 'Gubici', count: totalLostQuantity }
+    { key: 'overview', label: 'Ratna soba', badge: null, alert: null },
+    { key: 'forces', label: 'Jedinice', badge: engagedGroupIds.length || null, alert: null }
   ];
 
   return (
-    <div className="simulation-home-layout">
-      <SimulationSidebar mode="simulation" simulationId={simulation.id} activeItem="wars" />
-      <div className="simulation-main-content battle-workspace">
-        <BattleDetailHeader
-          simulationId={simulation.id}
-          war={war}
-          battle={battle}
-          isBusy={isSaving}
-          canConclude={canAct}
-          canRename={canAct('attacker') || canAct('defender')}
-          onConclude={actions.concludeBattle}
-          onRename={actions.renameBattle}
-        />
+    <div className="dossier-page br-page">
+      <BattleRoomHeader simulation={simulation} war={war} battle={battle} colors={colors} tiles={buildBattleTiles(battle, rounds)}
+        canRename={canAct('attacker') || canAct('defender')} isBusy={isSaving} onRename={actions.renameBattle} />
+      {actionError ? <p role="alert" className="so-note is-error">{actionError}</p> : null}
+      <GameTabs tabs={tabs} activeKey={tab} onChange={actions.setActiveTab} label="Prikazi bitke" />
 
-        {actionError ? <p role="alert" className="form-message error">{actionError}</p> : null}
-
-        <BattleNavigation tabs={tabs} activeTab={activeTab} onSelect={actions.setActiveTab} />
-        <section id={`battle-panel-${activeTab}`} role="tabpanel" tabIndex={0}
-          aria-labelledby={`battle-tab-${activeTab}`} className="battle-tab-panel">
-        {activeTab === 'overview' ? <BattleOverview detail={detail} actions={actions} isBusy={isSaving} canAct={canAct} /> : null}
-        {activeTab === 'forces' ? (
-        <section className="battle-forces-panels">
-          <BattleSidePanel
-            title="Napad"
-            tone="attacker"
-            side={attacker}
-            stateName={battle.attackerStateName}
-            participants={resolveSideParticipants(war, battle.attackerSide)}
-            battleStatus={battle.status}
-            onWithdraw={canAct('attacker') ? () => actions.openWithdrawal('attacker') : null}
-            isBusy={isSaving}
-          />
-          <BattleSidePanel
-            title="Odbrana"
-            tone="defender"
-            side={defender}
-            stateName={battle.defenderStateName}
-            participants={resolveSideParticipants(war, battle.defenderSide)}
-            battleStatus={battle.status}
-            onWithdraw={canAct('defender') ? () => actions.openWithdrawal('defender') : null}
-            isBusy={isSaving}
-          />
-        </section>
-
-        ) : null}
-        {activeTab === 'rounds' || activeTab === 'casualties' ? (
-        <section className="panel-card battle-detail-body">
-
-          {activeTab === 'rounds' ? <BattleRoundsTab rounds={rounds} /> : null}
-          {activeTab === 'casualties' ? (
-            <BattleCasualtiesTab
-              attacker={attacker}
-              defender={defender}
-              attackerStateName={battle.attackerStateName}
-              defenderStateName={battle.defenderStateName}
-              casualties={detail.casualties}
-            />
+      {tab === 'overview' ? (
+        <div className="br-grid">
+          <BattleFrontBand scale={contact ? null : buildFrontScale(battle)} contactSides={buildContactSides(contact)}
+            duel={buildStrengthDuel(detail.strengthComparison)} colors={colors} footnote={frontFootnote(battle)} />
+          <BattleDecisionsPanel decisions={buildBattleDecisions({ detail, canAct })} battle={battle} isBusy={isSaving}
+            onWithdraw={actions.openWithdrawal} onConclude={actions.concludeBattle} />
+          <BattleRoundTimeline entries={buildRoundTimeline(rounds, casualties, { isContact: battle.isContact })} />
+          <BattleLossesPanel attacker={attacker} defender={defender} battle={battle} casualties={casualties} />
+          {contact?.centerCell !== null && contact?.centerCell !== undefined ? (
+            <BattleSurroundingsMap simulationId={simulation.id} centerCell={contact.centerCell} engagedGroupIds={engagedGroupIds} />
           ) : null}
-        </section>
-        ) : null}
-        </section>
-      </div>
+        </div>
+      ) : (
+        <div className="br-forces">
+          <BattleForcePanel role="attacker" side={attacker} stateName={battle.attackerStateName} participants={participantNames(war, battle.attackerSide)}
+            color={colors.attacker} isActive={isActive} onWithdraw={canAct('attacker') ? () => actions.openWithdrawal('attacker') : null} isBusy={isSaving} />
+          <BattleForcePanel role="defender" side={defender} stateName={battle.defenderStateName} participants={participantNames(war, battle.defenderSide)}
+            color={colors.defender} isActive={isActive} onWithdraw={canAct('defender') ? () => actions.openWithdrawal('defender') : null} isBusy={isSaving} />
+        </div>
+      )}
 
       {withdrawalSide ? (
-        <BattleWithdrawalModal
-          battle={battle}
-          side={withdrawalSide}
+        <BattleWithdrawalModal battle={battle} side={withdrawalSide}
           engagements={withdrawalSide === 'attacker' ? attacker.engagements : defender.engagements}
-          canWithdraw={(engagement) => ownsEngagement(engagement, multiplayer)}
-          isSaving={isSaving}
-          errorMessage={actionError}
-          onClose={actions.closeWithdrawal}
-          onSubmit={actions.withdrawUnits}
-        />
+          canWithdraw={(engagement) => ownsEngagement(engagement, multiplayer)} isSaving={isSaving} errorMessage={actionError}
+          onClose={actions.closeWithdrawal} onSubmit={actions.withdrawUnits} />
       ) : null}
     </div>
   );

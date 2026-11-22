@@ -9,7 +9,8 @@ const INDEPENDENCE_STATUS = Object.freeze({
 const PASSAGE_TURNS = Object.freeze({ min: 4, max: 12 });
 const SPLIT_PERCENT = Object.freeze({ min: 10, max: 50 });
 const EXPIRY_SPLIT_PERCENT = 50;
-const WAR_RELATION_THRESHOLD = 0;
+// KF tezi opstanku: rat samo uz jaci raskol, inace mirno rjesenje (REQ-SW-668).
+const WAR_RELATION_THRESHOLD = -30;
 
 function requirePassageTurns(value) {
   const number = Number(value);
@@ -32,8 +33,9 @@ function requireSplitPercent(value) {
 }
 
 // AI: los odnos -> rat; mirno samo ako su u mandatu uneseni N i %.
-function decideIndependenceResponse({ relation }, params = {}) {
-  const warBelow = params.warRelationThreshold ?? WAR_RELATION_THRESHOLD;
+// warThresholdShift (REQ-SW-671): snaga/separatizam republike pomjeraju prag rata (+ vise rata, − vise mira).
+function decideIndependenceResponse({ relation, warThresholdShift = 0 }, params = {}) {
+  const warBelow = Number(params.warRelationThreshold ?? WAR_RELATION_THRESHOLD) + (Number(warThresholdShift) || 0);
   if (relation < warBelow) {
     return {
       response: 'war',

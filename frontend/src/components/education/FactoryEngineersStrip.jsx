@@ -6,7 +6,7 @@ const VISIBLE_AVATARS = 5;
 // Red fabrike: inicijali inzenjera (do 5, zatim "+N") i zbir efekata vestina.
 function FactoryEngineersStrip({ factory }) {
   const engineers = factory.engineers ?? [];
-  if (engineers.length === 0) return <small className="factory-engineers-empty muted-text">bez inzenjera</small>;
+  if (engineers.length === 0) return <small className="factory-engineers-empty ui-muted">bez inzenjera</small>;
   const hidden = engineers.length - VISIBLE_AVATARS;
   const summary = summarizeFactoryEffects(factory.engineerEffects);
   return (

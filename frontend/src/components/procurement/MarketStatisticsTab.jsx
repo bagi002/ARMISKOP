@@ -3,6 +3,7 @@ import useIndustryStatistics from '../../hooks/useIndustryStatistics';
 import { MARKET_METRICS, colorItems, formatPercent, formatUnits } from '../../utils/industryStatisticsUi';
 import StatisticsMetricPanel from '../statistics/StatisticsMetricPanel';
 import MarketStatisticsSummary from './MarketStatisticsSummary';
+import { EmptyState, ErrorState, LoadingState } from '../ui';
 
 function buildShareMetrics(categoryKey) {
   const isAll = categoryKey === 'all';
@@ -29,10 +30,10 @@ function MarketStatisticsTab({ simulationId }) {
   const { record, error, isLoading } = useIndustryStatistics(simulationId);
   const [shareCategory, setShareCategory] = useState('all');
 
-  if (error) return <section className="panel-card"><p className="form-message error">{error}</p></section>;
-  if (isLoading) return <section className="panel-card"><p className="muted-text">Ucitavanje statistike trzista...</p></section>;
+  if (error) return <ErrorState title="Statistika trzista nije ucitana" message={error} />;
+  if (isLoading) return <LoadingState message="Ucitavanje statistike trzista..." />;
   if (record.turns.length === 0) {
-    return <section className="panel-card"><p className="muted-text">Jos nema zavrsenih poteza sa kompanijama. Statistika trzista se pojavljuje posle sledeceg poteza.</p></section>;
+    return <EmptyState title="Jos nema statistike" message="Statistika trzista se pojavljuje posle sledeceg poteza sa kompanijama." />;
   }
 
   const categories = colorItems(record.market.categories);
@@ -40,7 +41,7 @@ function MarketStatisticsTab({ simulationId }) {
   const shareMetrics = buildShareMetrics(shareCategory);
 
   return (
-    <>
+    <div className="procurement-stack">
       <MarketStatisticsSummary categories={record.market.categories} companies={record.companies} />
       <StatisticsMetricPanel
         title="Trziste po kategorijama"
@@ -65,7 +66,7 @@ function MarketStatisticsTab({ simulationId }) {
           </select>
         )}
       />
-    </>
+    </div>
   );
 }
 

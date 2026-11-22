@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { contributePeacekeepingBattalion } from '../../api/simulationUnPeacekeepingApi';
 import { fetchSimulationArmyById, fetchSimulationById } from '../../api/simulationsApi';
 import DashCard from './DashCard';
+import { GameButton } from '../ui';
+
 
 // Slanje bataljona pod UN komandu dok vazi rezolucija o mirovnoj misiji (REQ-SW-554).
 function PeacekeepingContributeCard({ simulationId, stateId, armies = [], canManage, onDone }) {
@@ -80,7 +82,7 @@ function PeacekeepingContributeCard({ simulationId, stateId, armies = [], canMan
 
   return (
     <DashCard title="Mirovna misija UN" meta={`rezolucija #${auth.resolutionNumber} · ${auth.durationTurns} poteza`}>
-      <p className="muted-text">
+      <p className="ui-muted">
         Posalji bataljon pod komandu UN. UN ga moze drzati bilo gdje na mapi; u borbu ulazi samo uz mandat.
       </p>
       <form className="state-form-stack" onSubmit={handleSubmit}>
@@ -102,11 +104,11 @@ function PeacekeepingContributeCard({ simulationId, stateId, armies = [], canMan
             ))}
           </select>
         </label>
-        {error ? <p className="form-message error">{error}</p> : null}
-        {message ? <p className="muted-text">{message}</p> : null}
-        <button type="submit" className="button" disabled={busy || !armyId || !groupId}>
+        {error ? <p className="so-note is-error" role="alert">{error}</p> : null}
+        {message ? <p className="ui-muted">{message}</p> : null}
+        <GameButton type="submit" disabled={busy || !armyId || !groupId}>
           {busy ? 'Saljem...' : 'Posalji u UN'}
-        </button>
+        </GameButton>
       </form>
     </DashCard>
   );

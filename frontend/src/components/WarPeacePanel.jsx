@@ -3,13 +3,15 @@ import { formatWarDate } from '../utils/simulationWarsUi';
 import { describeZoneSettlement, hasAgreementMapChanges } from '../utils/peaceAgreementHistoryUi';
 import PeaceAgreementMapDialog from './PeaceAgreementMapDialog';
 import PeaceClauseList from './PeaceClauseList';
+import { EmptyState, GameButton } from './ui';
+
 
 function PeacePartyList({ label, parties, emptyLabel }) {
   return (
     <div className="peace-party-list">
       <span className="peace-party-label">{label}</span>
       {parties.length === 0 ? (
-        <p className="muted-text">{emptyLabel}</p>
+        <p className="ui-muted">{emptyLabel}</p>
       ) : (
         <div className="war-participant-chips">
           {parties.map((party) => (
@@ -29,7 +31,7 @@ function PeaceZoneSummary({ agreement }) {
     <div className="peace-agreement-clauses">
       <span className="peace-party-label">Teritorija: {agreement.territorialPrincipleLabel}</span>
       {agreement.zoneSettlements.length === 0 ? (
-        <p className="muted-text">Nije bilo okupiranih zona za poravnanje.</p>
+        <p className="ui-muted">Nije bilo okupiranih zona za poravnanje.</p>
       ) : (
         <ul className="peace-zone-history">
           {agreement.zoneSettlements.map((zone) => (
@@ -48,10 +50,10 @@ function WarPeacePanel({ simulationId, peaceAgreements }) {
 
   if (peaceAgreements.length === 0) {
     return (
-      <div className="wars-empty-state">
-        <strong>Nema potpisanih mirovnih sporazuma.</strong>
-        <span>Ucesnici iz aktivnog rata izlaze iskljucivo kroz mirovni sporazum.</span>
-      </div>
+      <EmptyState
+        title="Nema potpisanih mirovnih sporazuma"
+        message="Ucesnici iz aktivnog rata izlaze iskljucivo kroz mirovni sporazum."
+      />
     );
   }
 
@@ -71,9 +73,9 @@ function WarPeacePanel({ simulationId, peaceAgreements }) {
               <span className="peace-scope-badge">{agreement.scopeLabel}</span>
               {agreement.endedWar ? <span className="peace-ended-badge">Zavrsio rat</span> : null}
               {hasAgreementMapChanges(agreement) ? (
-                <button type="button" className="button secondary" onClick={() => setMapAgreement(agreement)}>
+                <GameButton onClick={() => setMapAgreement(agreement)}>
                   Prikazi na mapi
-                </button>
+                </GameButton>
               ) : null}
             </div>
           </header>

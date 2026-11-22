@@ -11,7 +11,7 @@ import {
   removeTemporaryDatabase
 } from './warBattleTestHarness.js';
 
-const { createSimulationRecord } = await import('../src/services/simulationService.js');
+const { createSimulationRecord } = await import('./nationalityTestFactory.js');
 const { updateSimulationStateRecord } = await import('../src/services/simulationStateService.js');
 const { createSimulationMapRecord, getSimulationMapRecord } = await import('../src/services/simulationMapService.js');
 const { cellCenterX, cellCenterY, createHexGrid } = await import('../../shared/map/index.js');
@@ -147,12 +147,13 @@ test('pretvaranje u konfederaciju deli celije drzave na clanice', async () => {
     map: { seed: 'konfederacija' }
   });
   const stateId = simulation.states.find((state) => state.name === 'Jedan').id;
+  const nationalityId = simulation.nationalities[0].id;
   await updateSimulationStateRecord(simulation.id, stateId, {
     name: 'Savez Jedan',
     type: 'confederation',
     conversionMembers: [
-      { name: 'Sever', startingBudgetEur: 10, territoryKm2: 7000, contributionPercent: 10 },
-      { name: 'Jug', startingBudgetEur: 10, territoryKm2: 3000, contributionPercent: 10 }
+      { name: 'Sever', nationalityId, startingBudgetEur: 10, territoryKm2: 7000, contributionPercent: 10 },
+      { name: 'Jug', nationalityId, startingBudgetEur: 10, territoryKm2: 3000, contributionPercent: 10 }
     ],
     conversionMapAnchors: { m0: { x: 0.5, y: 0.1 }, m1: { x: 0.5, y: 0.9 } }
   });

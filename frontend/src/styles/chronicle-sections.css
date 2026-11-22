@@ -66,3 +66,104 @@
     margin-top: 1rem;
   }
 }
+
+/* Hronika u ljusci igre (REQ-SW-591): arhiva je panel igre, izdanje ostaje novine u tamnom okviru. */
+.chronicle-archive-layout {
+  display: grid;
+  grid-template-columns: minmax(240px, 320px) 1fr;
+  gap: var(--ui-space-4);
+  align-items: start;
+}
+
+.chronicle-archive { display: grid; gap: 0.7rem; }
+.chronicle-filters { display: grid; gap: 0.45rem; }
+
+/* Arhiva kao vremenska linija (REQ-SW-631), ista gramatika kao br-timeline. */
+.chronicle-timeline {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  max-height: 70vh;
+  overflow-y: auto;
+}
+
+.chronicle-timeline li {
+  position: relative;
+  display: grid;
+  padding-bottom: 10px;
+}
+
+.chronicle-timeline li::before {
+  content: '';
+  position: absolute;
+  left: 78px;
+  top: 8px;
+  bottom: 0;
+  width: 1px;
+  background: var(--ui-line);
+}
+
+.chronicle-timeline li::after {
+  content: '';
+  position: absolute;
+  left: 74px;
+  top: 6px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--ui-dim);
+}
+
+.chronicle-timeline li.is-active::after { background: var(--ui-gold); }
+.chronicle-timeline li:last-child::before { display: none; }
+
+.chronicle-timeline-item {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  gap: var(--ui-space-3);
+  width: 100%;
+  margin: 0;
+  padding: 0.15rem 0.35rem 0.15rem 0;
+  border: 0;
+  background: transparent;
+  color: var(--ui-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.chronicle-timeline-item:hover .chronicle-timeline-body strong { color: var(--ui-gold); }
+.chronicle-timeline-item:focus-visible { outline: 1px solid var(--ui-gold); outline-offset: 2px; }
+.chronicle-timeline li.is-active .chronicle-timeline-body { background: var(--ui-surface-selected); }
+
+.chronicle-timeline-when { display: grid; gap: 2px; }
+.chronicle-timeline-when b {
+  font: 600 0.82rem var(--ui-font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ui-gold);
+}
+.chronicle-timeline-when small { color: var(--ui-dim); font: 11px var(--ui-font-mono); }
+
+.chronicle-timeline-body {
+  display: grid;
+  gap: 2px;
+  padding: 0.25rem 0.55rem;
+  font-size: 0.86rem;
+}
+
+.chronicle-timeline-body strong { font-weight: 600; }
+.chronicle-match { color: var(--ui-dim); font-size: 0.78rem; }
+
+/* Novine su namjeran kontrast: papir u tamnom okviru sa zasjecenim uglovima. */
+.chronicle-reader {
+  padding: 0.6rem;
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-line);
+  clip-path: polygon(var(--ui-chamfer) 0, 100% 0, 100% calc(100% - var(--ui-chamfer)), calc(100% - var(--ui-chamfer)) 100%, 0 100%, 0 var(--ui-chamfer));
+}
+
+@media (max-width: 860px) {
+  .chronicle-archive-layout { grid-template-columns: 1fr; }
+}

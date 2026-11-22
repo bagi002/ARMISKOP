@@ -36,21 +36,6 @@ async function ensureStatisticsSchema(run, all) {
       UNIQUE (simulation_id, army_id, turn_number)
     );
   `);
-  // Stanovnistvo drzave po nacionalnosti u snimku poteza (REQ-SW-213).
-  await run(`
-    CREATE TABLE IF NOT EXISTS simulation_state_nationality_turn_stats (
-      simulation_id INTEGER NOT NULL,
-      state_id INTEGER NOT NULL,
-      turn_number INTEGER NOT NULL,
-      nationality_state_id INTEGER NOT NULL,
-      population INTEGER NOT NULL CHECK (population > 0),
-      PRIMARY KEY (state_id, turn_number, nationality_state_id),
-      FOREIGN KEY (simulation_id) REFERENCES simulations(id) ON DELETE CASCADE,
-      FOREIGN KEY (state_id) REFERENCES simulation_states(id) ON DELETE CASCADE
-    );
-  `);
-  await run(`CREATE INDEX IF NOT EXISTS idx_state_nationality_turn_stats_simulation
-    ON simulation_state_nationality_turn_stats(simulation_id, turn_number);`);
   // Bruto prihod poteza (REQ-SW-120, REQ-SW-124); NULL za poteze pre uvodjenja kolone.
   const columns = await all('PRAGMA table_info(simulation_state_turn_stats);');
   if (!columns.some((column) => column.name === 'income')) {

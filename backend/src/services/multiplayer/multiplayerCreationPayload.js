@@ -1,11 +1,13 @@
-const SIMULATION_MODES = ['single', 'multiplayer'];
-const MIN_PLAYERS = 2;
-const MAX_PLAYERS = 8;
+import { parseGameMode, resolveModeCapabilities } from '../../../../shared/game/gameModes.js';
+
 const PLAYER_COLORS = ['#4f8cff', '#e5534b', '#57ab5a', '#d29922', '#a371f7', '#39c5cf', '#db61a2', '#c69026'];
 
-function normalizePlayers(rawPlayers) {
-  if (!Array.isArray(rawPlayers) || rawPlayers.length < MIN_PLAYERS || rawPlayers.length > MAX_PLAYERS) {
-    throw new Error(`Multiplayer simulacija mora imati izmedju ${MIN_PLAYERS} i ${MAX_PLAYERS} igraca.`);
+// Broj igraca se provjerava po sposobnosti moda (REQ-SW-570).
+function normalizePlayers(rawPlayers, capabilities) {
+  const { minPlayers, maxPlayers } = capabilities;
+  if (!Array.isArray(rawPlayers) || rawPlayers.length < minPlayers || rawPlayers.length > maxPlayers) {
+    const range = minPlayers === maxPlayers ? `tacno ${minPlayers}` : `izmedju ${minPlayers} i ${maxPlayers}`;
+    throw new Error(`Ovaj mod igre mora imati ${range} igraca.`);
   }
   const names = new Set();
   return rawPlayers.map((player, index) => {
@@ -17,9 +19,13 @@ function normalizePlayers(rawPlayers) {
   });
 }
 
-function resolveStatePlayerIndexes(rawStates, playerCount) {
+// Drzava bez igraca je dozvoljena samo u modovima sa AI drzavama; vrijednost null znaci "AI drzava".
+function resolveStatePlayerIndexes(rawStates, playerCount, capabilities) {
   return rawStates.map((state, index) => {
-    const playerIndex = Number(state?.playerIndex);
+    const raw = state?.playerIndex;
+    const isMissing = raw === undefined || raw === null || raw === '';
+    if (isMissing && !capabilities.everyStateNeedsPlayer) return null;
+    const playerIndex = Number(raw);
     if (!Number.isInteger(playerIndex) || playerIndex < 0 || playerIndex >= playerCount) {
       throw new Error(`Drzava ${state?.name || index + 1} mora biti dodeljena jednom igracu.`);
     }
@@ -33,14 +39,23 @@ function ensureEveryPlayerHasState(playerIndexes, players) {
   if (idle) throw new Error(`Igrac "${idle.name}" nema nijednu drzavu.`);
 }
 
-// Obicna simulacija ostaje bez igraca; multiplayer trazi igrace i igraca za svaku drzavu.
+function playerIndexesFromOwnership(ownershipByKey) {
+  return Object.values(ownershipByKey ?? {}).filter((value) => Number.isInteger(value));
+}
+
+// GM partija ostaje bez igraca; modovi sa sjedistima traze igrace i, po sposobnosti, igraca za svaku drzavu.
 function normalizeMultiplayerCreation(payload) {
-  const mode = payload.mode ?? 'single';
-  if (!SIMULATION_MODES.includes(mode)) throw new Error('Tip simulacije nije podrzan.');
-  if (mode === 'single') return { mode, players: [], statePlayerIndexes: [] };
-  const players = normalizePlayers(payload.players);
-  const statePlayerIndexes = resolveStatePlayerIndexes(payload.states, players.length);
-  ensureEveryPlayerHasState(statePlayerIndexes, players);
+  const mode = parseGameMode(payload.mode);
+  if (!mode) throw new Error('Mod igre nije podrzan.');
+  const capabilities = resolveModeCapabilities(mode);
+  if (!capabilities.usesSeats) return { mode, players: [], statePlayerIndexes: [] };
+  const players = normalizePlayers(payload.players, capabilities);
+  const statePlayerIndexes = resolveStatePlayerIndexes(payload.states, players.length, capabilities);
+  // ownershipByKey moze dati republiku umjesto KF (REQ-SW-612); tada top-level indeks nije dovoljan.
+  const ownedIndexes = payload.ownershipByKey
+    ? playerIndexesFromOwnership(payload.ownershipByKey)
+    : statePlayerIndexes;
+  ensureEveryPlayerHasState(ownedIndexes, players);
   return { mode, players, statePlayerIndexes };
 }
 

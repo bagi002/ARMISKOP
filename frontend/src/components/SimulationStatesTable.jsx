@@ -1,4 +1,6 @@
 import { useMemo } from 'react';
+import StateOwnerChip from './StateOwnerChip';
+import { DataTable } from './ui';
 import { formatRoundedCurrency, formatRoundedNumber } from '../utils/displayNumber';
 
 function formatBudget(value) {
@@ -11,30 +13,6 @@ function formatTerritory(value) {
 
 function formatPoints(value) {
   return formatRoundedNumber(value);
-}
-
-const sortableColumns = [
-  { key: 'name', label: 'Naziv' },
-  { key: 'startingBudgetEur', label: 'Budzet' },
-  { key: 'territoryKm2', label: 'Teritorija' },
-  { key: 'population', label: 'Stanovnistvo' },
-  { key: 'points', label: 'Poeni' },
-  { key: 'activeSoldierCount', label: 'Aktivni vojnici' },
-  { key: 'formationSoldierCount', label: 'Rez. sastav' },
-  { key: 'armoredVehicleCount', label: 'Oklopna' },
-  { key: 'artilleryCount', label: 'Artiljerija' },
-  { key: 'tankCount', label: 'Tenkovi' },
-  { key: 'pvoCount', label: 'PVO' },
-  { key: 'helicopterCount', label: 'Helikopteri' },
-  { key: 'airplaneCount', label: 'Avioni' }
-];
-
-function renderSortArrow(columnKey, sortConfig) {
-  if (sortConfig.key !== columnKey) {
-    return <span className="sort-arrow">-</span>;
-  }
-
-  return <span className="sort-arrow">{sortConfig.direction === 'asc' ? '▲' : '▼'}</span>;
 }
 
 function resolveConfederationKey(state) {
@@ -85,80 +63,74 @@ function resolveConfederationTagStyle(state, confederationTagStyles) {
   return confederationTagStyles.get(String(key)) ?? null;
 }
 
-// Klik na red otvara stranicu drzave (onStateOpen).
-function SimulationStatesTable({ states, sortConfig, onSortChange, onStateOpen }) {
-  const confederationTagStyles = useMemo(() => buildConfederationTagStyleMap(states), [states]);
+function StateNameCell({ state, confederationTagStyles }) {
+  const tagStyle = resolveConfederationTagStyle(state, confederationTagStyles) ?? undefined;
 
   return (
-    <div className="states-table-wrap">
-      <table className="states-table">
-        <thead>
-          <tr>
-            {sortableColumns.map((column) => (
-              <th key={column.key} scope="col">
-                <button type="button" className="states-table-sort" onClick={() => onSortChange(column.key)}>
-                  <span>{column.label}</span>
-                  {renderSortArrow(column.key, sortConfig)}
-                </button>
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {states.length > 0 ? (
-            states.map((state) => {
-              const confederationTagStyle = resolveConfederationTagStyle(state, confederationTagStyles);
-
-              return (
-                <tr key={state.id} className="state-row" onClick={() => onStateOpen(state)} title="Otvori stranicu drzave">
-                  <td>
-                    <div className="state-name-cell">
-                      <div className="state-name-main">
-                        <strong>{state.name}</strong>
-                        {state.aiGoverned ? (
-                          <span
-                            className="state-badge ai-governed"
-                            title="AI premijer i ministri: sve opcije upravljanja ukljucene"
-                          >
-                            AI
-                          </span>
-                        ) : null}
-                        {state.isConfederation ? (
-                          <span className="state-badge confederation-affiliation" style={confederationTagStyle ?? undefined}>
-                            Konfederacija
-                          </span>
-                        ) : null}
-                        {!state.isConfederation && state.confederationId ? (
-                          <span className="state-badge confederation-affiliation" style={confederationTagStyle ?? undefined}>
-                            {state.confederationName ?? 'Konfederacija'}
-                          </span>
-                        ) : null}
-                      </div>
-                    </div>
-                  </td>
-                  <td>{formatBudget(state.startingBudgetEur)}</td>
-                  <td>{formatTerritory(state.territoryKm2)}</td>
-                  <td>{formatRoundedNumber(state.population ?? 0)}</td>
-                  <td>{formatPoints(state.points)}</td>
-                  <td>{formatRoundedNumber(state.activeSoldierCount ?? 0)}</td>
-                  <td>{formatRoundedNumber(state.formationSoldierCount ?? 0)}</td>
-                  <td>{state.armoredVehicleCount ?? 0}</td>
-                  <td>{state.artilleryCount ?? 0}</td>
-                  <td>{state.tankCount ?? 0}</td>
-                  <td>{state.pvoCount ?? 0}</td>
-                  <td>{state.helicopterCount ?? 0}</td>
-                  <td>{state.airplaneCount ?? 0}</td>
-                </tr>
-              );
-            })
-          ) : (
-            <tr>
-              <td colSpan={sortableColumns.length}>Nema unetih drzava u simulaciji.</td>
-            </tr>
-          )}
-        </tbody>
-      </table>
+    <div className="state-name-cell">
+      <div className="state-name-main">
+        <strong>{state.name}</strong>
+        <StateOwnerChip stateId={state.id} />
+        {state.aiGoverned ? (
+          <span className="state-badge ai-governed" title="AI premijer i ministri: sve opcije upravljanja ukljucene">
+            AI
+          </span>
+        ) : null}
+        {state.isConfederation ? (
+          <span className="state-badge confederation-affiliation" style={tagStyle}>Konfederacija</span>
+        ) : null}
+        {!state.isConfederation && state.confederationId ? (
+          <span className="state-badge confederation-affiliation" style={tagStyle}>{state.confederationName ?? 'Konfederacija'}</span>
+        ) : null}
+      </div>
     </div>
+  );
+}
+
+function countColumn(key, label) {
+  return { key, label, sortable: true, render: (state) => state[key] ?? 0 };
+}
+
+function buildColumns(confederationTagStyles) {
+  return [
+    { key: 'name', label: 'Naziv', sortable: true, render: (state) => <StateNameCell state={state} confederationTagStyles={confederationTagStyles} /> },
+    { key: 'startingBudgetEur', label: 'Budzet', sortable: true, render: (state) => formatBudget(state.startingBudgetEur) },
+    { key: 'territoryKm2', label: 'Teritorija', sortable: true, render: (state) => formatTerritory(state.territoryKm2) },
+    { key: 'population', label: 'Stanovnistvo', sortable: true, render: (state) => formatRoundedNumber(state.population ?? 0) },
+    { key: 'points', label: 'Poeni', sortable: true, render: (state) => formatPoints(state.points) },
+    { key: 'activeSoldierCount', label: 'Aktivni vojnici', sortable: true, render: (state) => formatRoundedNumber(state.activeSoldierCount ?? 0) },
+    { key: 'formationSoldierCount', label: 'Rez. sastav', sortable: true, render: (state) => formatRoundedNumber(state.formationSoldierCount ?? 0) },
+    countColumn('armoredVehicleCount', 'Oklopna'),
+    countColumn('artilleryCount', 'Artiljerija'),
+    countColumn('tankCount', 'Tenkovi'),
+    countColumn('pvoCount', 'PVO'),
+    countColumn('helicopterCount', 'Helikopteri'),
+    countColumn('airplaneCount', 'Avioni')
+  ];
+}
+
+const rowProps = () => ({ title: 'Otvori stranicu drzave' });
+
+// Klik na red otvara stranicu drzave (onStateOpen); redove sortira roditelj (sortConfig + onSortChange).
+function SimulationStatesTable({ states, sortConfig, onSortChange, onStateOpen }) {
+  const confederationTagStyles = useMemo(() => buildConfederationTagStyleMap(states), [states]);
+  const columns = useMemo(() => buildColumns(confederationTagStyles), [confederationTagStyles]);
+
+  return (
+    <DataTable
+      className="states-table"
+      wrapClassName="states-table-wrap"
+      label="Drzave u simulaciji"
+      columns={columns}
+      rows={states}
+      sort={sortConfig}
+      onSortChange={onSortChange}
+      onSelect={onStateOpen}
+      rowClassName={() => 'state-row'}
+      rowProps={rowProps}
+      emptyTitle="Nema drzava"
+      emptyMessage="Nema unetih drzava u simulaciji."
+    />
   );
 }
 

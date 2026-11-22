@@ -1,9 +1,12 @@
-import { useEffect, useMemo, useState } from 'react';
+import ArmyModalFooter from './army/ArmyModalFooter';
+import { useId, useEffect, useMemo, useState } from 'react';
 import ArmyHoldingDistributionPreview from './ArmyHoldingDistributionPreview';
 import ArmyTransferTargetPicker from './ArmyTransferTargetPicker';
 import useArmyTransferTargets from '../hooks/useArmyTransferTargets';
 import useHoldingDistributionDraft from '../hooks/useHoldingDistributionDraft';
 import { resolveReserveMoveNote } from '../utils/armyReadinessUi';
+import GameModal from './ui/GameModal';
+
 
 function ArmyWeaponArmyTransferModal({
   isOpen,
@@ -16,6 +19,7 @@ function ArmyWeaponArmyTransferModal({
   onClose,
   onSubmit
 }) {
+  const formId = useId();
   const [targetGroupId, setTargetGroupId] = useState('');
   const [quantity, setQuantity] = useState(1);
   const targets = useArmyTransferTargets(simulationId, simulation, sourceArmy?.id, isOpen);
@@ -55,6 +59,7 @@ function ArmyWeaponArmyTransferModal({
 
   const handleSubmit = (event) => {
     event.preventDefault();
+    if (isSaving || !targetArmyId || !targetGroupId || !hasValidHoldingTarget || normalizedQuantity < 1 || normalizedQuantity > Number(stack.quantity)) return;
     onSubmit({
       targetArmyId: Number(targetArmyId),
       targetGroupId: Number(targetGroupId),
@@ -65,23 +70,12 @@ function ArmyWeaponArmyTransferModal({
   };
 
   return (
-    <div className="modal-overlay" role="presentation" onClick={onClose}>
-      <section
-        className="panel-card modal-card army-modal-card"
-        role="dialog"
-        aria-modal="true"
-        aria-label="Prebaci naoruzanje u drugu vojsku"
-        onClick={(event) => event.stopPropagation()}
-      >
-        <div className="modal-header">
-          <h2>Prebaci naoruzanje u drugu vojsku</h2>
-          <button type="button" className="button ghost" onClick={onClose} disabled={isSaving}>
-            Zatvori
-          </button>
-        </div>
+    <GameModal isOpen eyebrow="Vojska" title="Prebaci naoruzanje u drugu vojsku" onClose={onClose} className="army-modal-card"
+      footer={<ArmyModalFooter formId={formId} isSaving={isSaving} disabled={!targetArmyId || !targetGroupId || !hasValidHoldingTarget || normalizedQuantity < 1 || normalizedQuantity > Number(stack.quantity)}
+        label={'Prebaci u drugu vojsku'} summary={`${normalizedQuantity} kom. → ${targets.targetArmy?.name ?? 'izaberi vojsku'} / ${selectedTargetGroup?.name ?? 'izaberi grupu'}. Karakteristike ostaju iste.`} onClose={onClose} />}>
 
-        <form className="simulation-form" onSubmit={handleSubmit}>
-          <p className="muted-text">
+        <form id={formId} className="simulation-form" onSubmit={handleSubmit}>
+          <p className="ui-muted">
             {stack.name} ({stack.categoryLabel}) iz vojske <strong>{sourceArmy?.name}</strong> prebacuje se u izabranu grupu
             druge vojske. Naoruzanje zadrzava sve karakteristike, godinu kupovine i nivo modernizacije.
           </p>
@@ -125,20 +119,11 @@ function ArmyWeaponArmyTransferModal({
             />
           ) : null}
 
-          {errorMessage ? <p className="form-message error">{errorMessage}</p> : null}
+          {errorMessage ? <p className="so-note is-error">{errorMessage}</p> : null}
 
-          <div className="form-actions">
-            <button
-              type="submit"
-              className="button primary"
-              disabled={isSaving || !targetArmyId || !targetGroupId || !hasValidHoldingTarget}
-            >
-              {isSaving ? 'Cuvanje...' : 'Prebaci u drugu vojsku'}
-            </button>
-          </div>
+
         </form>
-      </section>
-    </div>
+    </GameModal>
   );
 }
 

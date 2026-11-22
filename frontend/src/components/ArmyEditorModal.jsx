@@ -1,4 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
+import GameModal from './ui/GameModal';
+import { GameButton } from './ui';
+
 
 function ArmyEditorModal({ isOpen, initialDraft, states, isSaving, errorMessage, onClose, onSubmit }) {
   const [name, setName] = useState(initialDraft.name ?? '');
@@ -31,20 +34,7 @@ function ArmyEditorModal({ isOpen, initialDraft, states, isSaving, errorMessage,
   }
 
   return (
-    <div className="modal-overlay" role="presentation" onClick={onClose}>
-      <section
-        className="panel-card modal-card army-modal-card"
-        role="dialog"
-        aria-modal="true"
-        aria-label="Kreiraj vojsku"
-        onClick={(event) => event.stopPropagation()}
-      >
-        <div className="modal-header">
-          <h2>Kreiraj vojsku</h2>
-          <button type="button" className="button ghost" onClick={onClose} disabled={isSaving}>
-            Zatvori
-          </button>
-        </div>
+    <GameModal isOpen eyebrow="Vojska" title="Kreiraj vojsku" onClose={onClose} className="army-modal-card">
 
         <form className="simulation-form" onSubmit={handleSubmit}>
           <div className="form-grid army-modal-grid">
@@ -72,16 +62,15 @@ function ArmyEditorModal({ isOpen, initialDraft, states, isSaving, errorMessage,
             </label>
           </div>
 
-          {errorMessage ? <p className="form-message error">{errorMessage}</p> : null}
+          {errorMessage ? <p className="so-note is-error">{errorMessage}</p> : null}
 
           <div className="form-actions">
-            <button type="submit" className="button primary" disabled={isSaving}>
+            <GameButton variant="primary" type="submit" disabled={isSaving}>
               {isSaving ? 'Cuvanje...' : 'Kreiraj vojsku'}
-            </button>
+            </GameButton>
           </div>
         </form>
-      </section>
-    </div>
+    </GameModal>
   );
 }
 

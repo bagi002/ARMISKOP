@@ -110,7 +110,7 @@ async function finalizeMapWarChanges(simulationId) {
   const pairs = await loadActiveOpposingPairs(simulationId);
   const confederationIds = new Set(
     (await all(
-      'SELECT id FROM simulation_states WHERE simulation_id = ? AND is_confederation = 1;',
+      'SELECT id FROM simulation_states WHERE simulation_id = ? AND is_confederation = 1 AND absorbed_into_state_id IS NULL;',
       [simulationId]
     )).map((row) => Number(row.id))
   );

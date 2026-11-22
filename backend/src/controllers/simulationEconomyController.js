@@ -7,6 +7,7 @@ import {
   renameSimulationCity,
   setSimulationCityAsCapital
 } from '../services/simulationCityActionService.js';
+import { investCityBirthShare } from '../services/nationality/birthShareActionService.js';
 import { getSimulationFactoriesRecord } from '../services/simulationFactoryService.js';
 import { getSimulationStateRecord } from '../services/simulationStateEconomyService.js';
 import {
@@ -38,6 +39,9 @@ const setCityAsCapital = respond(({ simulationId, cityId }) => setSimulationCity
 const investInCityInfrastructure = respond(
   ({ simulationId, cityId }, body) => investCityInfrastructure(simulationId, cityId, body)
 );
+const investInCityBirthShare = respond(
+  ({ simulationId, cityId }, body) => investCityBirthShare(simulationId, cityId, body)
+);
 const createCityFactory = respond(({ simulationId, cityId }, body) => buildCityFactory(simulationId, cityId, body), 201);
 const investInFactory = respond(
   ({ simulationId, cityId, factoryId }, body) => investCityFactory(simulationId, cityId, factoryId, body)
@@ -59,6 +63,7 @@ export {
   getSimulationEconomy,
   getSimulationFactories,
   getSimulationStateEconomy,
+  investInCityBirthShare,
   investInCityInfrastructure,
   investInFactory,
   investInStateFactories,

@@ -1,0 +1,55 @@
+import { all, run } from '../../config/database.js';
+import { pickPaletteColor } from '../../../../shared/map/index.js';
+import { setTitularNationality } from './nationalityCatalogRepository.js';
+
+// Vlade u egzilu koje je osnovala drzava sponzor (REQ-SW-649).
+async function listKinMovements(simulationId, sponsorStateId) {
+  const rows = await all(
+    `SELECT s.id, s.name, s.player_id, s.starting_budget, k.host_state_id FROM simulation_kin_movements k
+     INNER JOIN simulation_states s ON s.id = k.movement_state_id
+     WHERE k.simulation_id = ? AND k.sponsor_state_id = ? AND s.absorbed_into_state_id IS NULL
+     ORDER BY s.id;`,
+    [simulationId, sponsorStateId]
+  );
+  return rows.map((row) => ({
+    id: Number(row.id),
+    name: row.name,
+    budget: Number(row.starting_budget) || 0,
+    hostStateId: row.host_state_id == null ? null : Number(row.host_state_id),
+    playerId: row.player_id === null ? null : Number(row.player_id)
+  }));
+}
+
+// Drzava bez teritorije koju vodi igrac sponzora. cities_seeded = 1: ne dobija izmisljene gradove kad dobije zemlju.
+// hostStateId: drzava dijaspore zbog koje je vlada osnovana (REQ-SW-657).
+async function insertKinMovement(simulationId, { name, nationalityId, sponsor, turnNumber, hostStateId = null }) {
+  const used = (await all('SELECT color FROM simulation_states WHERE simulation_id = ? AND color IS NOT NULL;', [simulationId]))
+    .map((row) => row.color);
+  const inserted = await run(
+    `INSERT INTO simulation_states (simulation_id, name, starting_budget, territories, is_confederation, color, player_id, cities_seeded)
+     VALUES (?, ?, 0, 0, 0, ?, ?, 1);`,
+    [simulationId, name, pickPaletteColor(used, used.length), sponsor.playerId]
+  );
+  const movementId = Number(inserted.lastID);
+  await setTitularNationality(movementId, nationalityId);
+  await run(
+    `INSERT INTO simulation_kin_movements (movement_state_id, simulation_id, sponsor_state_id, created_turn, host_state_id)
+     VALUES (?, ?, ?, ?, ?);`,
+    [movementId, simulationId, sponsor.id, turnNumber, hostStateId]
+  );
+  return { id: movementId, name, budget: 0, hostStateId: hostStateId == null ? null : Number(hostStateId), playerId: sponsor.playerId };
+}
+
+// Ujedinjenjem sponzora veza prelazi na domacina; pokret koji je sam domacin vise nema sponzora.
+async function transferKinSponsorship(simulationId, hostId, absorbedId) {
+  await run(
+    'DELETE FROM simulation_kin_movements WHERE simulation_id = ? AND sponsor_state_id = ? AND movement_state_id = ?;',
+    [simulationId, absorbedId, hostId]
+  );
+  await run(
+    'UPDATE simulation_kin_movements SET sponsor_state_id = ? WHERE simulation_id = ? AND sponsor_state_id = ?;',
+    [hostId, simulationId, absorbedId]
+  );
+}
+
+export { insertKinMovement, listKinMovements, transferKinSponsorship };

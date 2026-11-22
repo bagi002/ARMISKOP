@@ -29,15 +29,15 @@ function PeacePartiesStep({ form, sideLabels, isBusy, onChanged }) {
           sideLabels={sideLabels}
         />
       ) : (
-        <p className="war-modal-note">
+        <p className="so-note">
           {draft.scope === 'comprehensive'
             ? 'Sveobuhvatni sporazum izvodi sve aktivne ucesnike iz rata.'
             : 'Prekid vatre ne izvodi ucesnike iz rata.'}
         </p>
       )}
-      {!consequences.hasBothSideSignatories ? <p className="war-modal-note">Izaberi najmanje jednog potpisnika sa obe strane.</p> : null}
+      {!consequences.hasBothSideSignatories ? <p className="so-note">Izaberi najmanje jednog potpisnika sa obe strane.</p> : null}
       {!consequences.isCeasefire && draft.scope === 'partial' && consequences.effectiveExitingIds.length === 0
-        ? <p className="war-modal-note">Delimicni sporazum mora izvesti bar jednog ucesnika.</p>
+        ? <p className="so-note">Delimicni sporazum mora izvesti bar jednog ucesnika.</p>
         : null}
     </section>
   );

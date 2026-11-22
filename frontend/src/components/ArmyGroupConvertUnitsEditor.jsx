@@ -1,6 +1,49 @@
 import { formatRoundedNumber } from '../utils/displayNumber';
 import { formatArmyGroupName } from '../utils/armyGroupNameUi';
 import { UNIT_TYPES } from '../../../shared/weapons/unitFormationPolicy.js';
+import { DataTable, EmptyState, GameButton } from './ui';
+
+function resolveReserveClass(remainingQuantity) {
+  if (remainingQuantity < 0) return 'form-message error';
+  return remainingQuantity > 0 ? 'army-conversion-reserve' : 'form-message success';
+}
+
+// Kolone raspodele: naoruzanje, ukupno, po jedna kolona za svaku novu jedinicu i ostatak koji ide u Rezervu.
+function buildConversionColumns({ units, nameSuggestions, distributionSummary, isSaving, onQuantityChange }) {
+  const remainingOf = (stack) => Number(distributionSummary.find((item) => item.stackId === stack.id)?.remainingQuantity ?? 0);
+  return [
+    {
+      key: 'name',
+      label: 'Naoruzanje',
+      render: (stack) => <>{stack.name} <span className="ui-muted">(MOD {Number(stack.modernizationLevel ?? 0)}/3)</span></>
+    },
+    { key: 'quantity', label: 'Ukupno', className: 'is-numeric', render: (stack) => formatRoundedNumber(stack.quantity ?? 0) },
+    ...units.map((unit, unitIndex) => ({
+      key: `conversion-unit-${unitIndex}`,
+      label: formatArmyGroupName(unit.name?.trim() || nameSuggestions[unitIndex] || `Jedinica #${unitIndex + 1}`, 'unit'),
+      className: 'is-numeric',
+      render: (stack) => (
+        <input
+          type="number"
+          min={0}
+          max={stack.quantity}
+          step={1}
+          value={unit.quantitiesByStackId?.[stack.id] ?? 0}
+          onChange={(event) => onQuantityChange(unitIndex, stack.id, event.target.value)}
+          disabled={isSaving}
+        />
+      )
+    })),
+    {
+      key: 'remaining',
+      label: 'U Rezervu',
+      title: 'Ono sto ne stane u tablicu novih jedinica ide u Rezervu vojske',
+      className: 'is-numeric',
+      cellClassName: (stack) => resolveReserveClass(remainingOf(stack)),
+      render: (stack) => formatRoundedNumber(remainingOf(stack))
+    }
+  ];
+}
 
 function ArmyGroupConvertUnitsEditor({
   units,
@@ -23,17 +66,15 @@ function ArmyGroupConvertUnitsEditor({
   return (
     <div className="army-conversion-editor">
       <div className="army-conversion-toolbar">
-        <button type="button" className="button ghost" onClick={onAddUnit} disabled={isSaving}>
+        <GameButton variant="ghost" onClick={onAddUnit} disabled={isSaving}>
           Dodaj jedinicu
-        </button>
-        <button type="button" className="button ghost" onClick={onEvenDistribution} disabled={isSaving || units.length === 0}
-          title="Ljudi na jednake dijelove, pa naoruzanje do tablice svake jedinice">
+        </GameButton>
+        <GameButton variant="ghost" onClick={onEvenDistribution} disabled={isSaving || units.length === 0} title="Ljudi na jednake dijelove, pa naoruzanje do tablice svake jedinice">
           Ravnomerno rasporedi
-        </button>
-        <button type="button" className="button ghost" onClick={onCapacityDistribution} disabled={isSaving || units.length === 0}
-          title="Zadrzi upisane ljude i tipove; naoruzanje rasporedi do tablice">
+        </GameButton>
+        <GameButton variant="ghost" onClick={onCapacityDistribution} disabled={isSaving || units.length === 0} title="Zadrzi upisane ljude i tipove; naoruzanje rasporedi do tablice">
           Rasporedi po tablici
-        </button>
+        </GameButton>
       </div>
 
       <div className="army-conversion-units">
@@ -64,15 +105,12 @@ function ArmyGroupConvertUnitsEditor({
                 </label>
               </>
             ) : null}
-            <button
-              type="button"
-              className="button secondary"
-              onClick={() => onRemoveUnit(unitIndex)}
+            <GameButton onClick={() => onRemoveUnit(unitIndex)}
               disabled={isSaving || mustKeepOneUnit}
               title={mustKeepOneUnit ? 'Naoruzanje mora imati bar jednu ciljnu jedinicu.' : 'Ukloni jedinicu iz nacrta'}
             >
               Ukloni
-            </button>
+            </GameButton>
           </div>
         ))}
       </div>
@@ -85,55 +123,16 @@ function ArmyGroupConvertUnitsEditor({
       ) : null}
 
       {stacks.length > 0 ? (
-        <div className="army-conversion-table-wrap">
-          <table className="army-conversion-table">
-            <thead>
-              <tr>
-                <th>Naoruzanje</th>
-                <th className="is-numeric">Ukupno</th>
-                {units.map((unit, unitIndex) => (
-                  <th key={`conversion-head-${unitIndex}`} className="is-numeric">
-                    {formatArmyGroupName(unit.name?.trim() || nameSuggestions[unitIndex] || `Jedinica #${unitIndex + 1}`, 'unit')}
-                  </th>
-                ))}
-                <th className="is-numeric" title="Ono sto ne stane u tablicu novih jedinica ide u Rezervu vojske">U Rezervu</th>
-              </tr>
-            </thead>
-            <tbody>
-              {stacks.map((stack) => {
-                const summary = distributionSummary.find((item) => item.stackId === stack.id);
-                const remainingQuantity = Number(summary?.remainingQuantity ?? 0);
-
-                return (
-                  <tr key={`conversion-stack-${stack.id}`}>
-                    <td>
-                      {stack.name} <span className="muted-text">(MOD {Number(stack.modernizationLevel ?? 0)}/3)</span>
-                    </td>
-                    <td className="is-numeric">{formatRoundedNumber(stack.quantity ?? 0)}</td>
-                    {units.map((unit, unitIndex) => (
-                      <td key={`conversion-cell-${stack.id}-${unitIndex}`} className="is-numeric">
-                        <input
-                          type="number"
-                          min={0}
-                          max={stack.quantity}
-                          step={1}
-                          value={unit.quantitiesByStackId?.[stack.id] ?? 0}
-                          onChange={(event) => onQuantityChange(unitIndex, stack.id, event.target.value)}
-                          disabled={isSaving}
-                        />
-                      </td>
-                    ))}
-                    <td className={remainingQuantity < 0 ? 'is-numeric form-message error' : remainingQuantity > 0 ? 'is-numeric army-conversion-reserve' : 'is-numeric form-message success'}>
-                      {formatRoundedNumber(remainingQuantity)}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+        <DataTable
+          className="army-conversion-table"
+          wrapClassName="army-conversion-table-wrap"
+          label="Raspodela naoruzanja po novim jedinicama"
+          columns={buildConversionColumns({ units, nameSuggestions, distributionSummary, isSaving, onQuantityChange })}
+          rows={stacks}
+          rowKey={(stack) => `conversion-stack-${stack.id}`}
+        />
       ) : (
-        <p className="muted-text">Ova jedinica nema naoruzanje, pa nema ni raspodele.</p>
+        <EmptyState title="Nema raspodele" message="Ova jedinica nema naoruzanje, pa nema ni raspodele." />
       )}
     </div>
   );

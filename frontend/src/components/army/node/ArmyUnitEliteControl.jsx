@@ -1,4 +1,6 @@
 import { MAX_ELITE_LEVEL, UNIT_ELITE_LEVELS, normalizeEliteLevel } from '../../../../../shared/weapons/unitElitePolicy.js';
+import { GameButton } from '../../ui';
+
 
 // Elitnost jedinice (REQ-SW-489): izbor nivoa 1-4 i preuzimanje jaceg naoruzanja iz manje elitnih jedinica.
 function ArmyUnitEliteControl({ unit, isSaving = false, onSetGroupElite, onPullFromLessElite }) {
@@ -7,7 +9,7 @@ function ArmyUnitEliteControl({ unit, isSaving = false, onSetGroupElite, onPullF
   return (
     <div className="army-elite-control">
       <label>
-        <span className="muted-text">Elitnost</span>
+        <span className="ui-muted">Elitnost</span>
         <select value={level} disabled={isSaving || !onSetGroupElite} onChange={(event) => onSetGroupElite(unit, Number(event.target.value))}>
           {UNIT_ELITE_LEVELS.map((entry) => (
             <option key={entry.level} value={entry.level}>{'★'.repeat(entry.level)} {entry.label}</option>
@@ -15,19 +17,14 @@ function ArmyUnitEliteControl({ unit, isSaving = false, onSetGroupElite, onPullF
         </select>
       </label>
       {onPullFromLessElite ? (
-        <button
-          type="button"
-          className="button secondary"
-          disabled={isSaving || isLowest}
-          title={isLowest
+        <GameButton disabled={isSaving || isLowest} title={isLowest
             ? 'Redovna jedinica nema manje elitnih od sebe; podigni elitnost'
-            : 'Zamijeni najslabije naoruzanje jacim iz jedinica nize elitnosti; slabije ide njima, komad za komad'}
-          onClick={() => onPullFromLessElite(unit)}
+            : 'Zamijeni najslabije naoruzanje jacim iz jedinica nize elitnosti; slabije ide njima, komad za komad'} onClick={() => onPullFromLessElite(unit)}
         >
           Uzmi jace iz manje elitnih
-        </button>
+        </GameButton>
       ) : null}
-      <small className="muted-text">
+      <small className="ui-muted">
         {level === MAX_ELITE_LEVEL ? 'Prva prima novo naoruzanje.' : 'Novo naoruzanje prvo ide elitnijim jedinicama.'}
       </small>
     </div>

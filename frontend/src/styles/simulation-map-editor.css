@@ -31,12 +31,12 @@
 
 .map-toolbar-status {
   margin-left: auto;
-  color: var(--success);
+  color: var(--ui-green);
   font-size: 0.85rem;
 }
 
 .map-toolbar-status.busy {
-  color: var(--text-secondary);
+  color: var(--ui-dim);
 }
 
 .map-toolbar-status.busy::before {
@@ -45,7 +45,7 @@
   width: 0.7rem;
   height: 0.7rem;
   margin-right: 0.4rem;
-  border: 2px solid var(--text-secondary);
+  border: 2px solid var(--ui-dim);
   border-top-color: transparent;
   border-radius: 50%;
   vertical-align: -1px;
@@ -71,21 +71,21 @@
 }
 
 .map-marker-halo {
-  fill: rgba(10, 14, 13, 0.75);
-  stroke: #ffffff;
+  fill: color-mix(in srgb, var(--ui-bg) 75%, transparent);
+  stroke: var(--ui-white);
   stroke-width: 1.5px;
   vector-effect: non-scaling-stroke;
 }
 
 .map-marker-dot {
-  stroke: rgba(0, 0, 0, 0.5);
+  stroke: color-mix(in srgb, var(--ui-black) 50%, transparent);
   stroke-width: 1px;
   vector-effect: non-scaling-stroke;
 }
 
 .map-marker.highlighted .map-marker-halo,
 .map-marker.dragging .map-marker-halo {
-  stroke: #ffd36e;
+  stroke: var(--ui-gold-bright);
   stroke-width: 2.5px;
 }
 
@@ -94,8 +94,8 @@
 }
 
 .map-marker-swap-ring {
-  fill: rgba(255, 211, 110, 0.18);
-  stroke: #ffd36e;
+  fill: color-mix(in srgb, var(--ui-gold-bright) 18%, transparent);
+  stroke: var(--ui-gold-bright);
   stroke-width: 2px;
   stroke-dasharray: 4 3;
   vector-effect: non-scaling-stroke;
@@ -107,7 +107,7 @@
 }
 
 .map-wish-line {
-  stroke: #ff9b6e;
+  stroke: var(--ui-orange);
   stroke-width: 2px;
   stroke-dasharray: 6 4;
   vector-effect: non-scaling-stroke;
@@ -120,9 +120,9 @@
   gap: 0.6rem;
   max-height: min(74vh, 760px);
   padding: 0.8rem;
-  border: 1px solid var(--border);
+  border: 1px solid var(--ui-forest);
   border-radius: 14px;
-  background: var(--bg-secondary);
+  background: var(--ui-panel);
   overflow-y: auto;
 }
 
@@ -153,13 +153,13 @@
   padding: 0.5rem 0.55rem;
   border: 1px solid transparent;
   border-radius: 10px;
-  background: var(--bg-tertiary);
+  background: var(--ui-surface-raised);
   transition: border-color 120ms ease, background 120ms ease;
 }
 
 .map-panel-row.highlighted {
-  border-color: #ffd36e;
-  background: #273830;
+  border-color: var(--ui-gold-bright);
+  background: var(--ui-panel);
 }
 
 .map-panel-row.nested {
@@ -185,7 +185,7 @@
 
 .map-panel-group {
   padding: 0.45rem;
-  border: 1px dashed var(--border);
+  border: 1px dashed var(--ui-forest);
   border-radius: 12px;
 }
 
@@ -194,81 +194,4 @@
   align-items: center;
   gap: 0.5rem;
   margin-bottom: 0.4rem;
-}
-
-/* Korak "Detalji mape" (REQ-SW-344). */
-.decor-editor-step {
-  display: grid;
-  grid-template-columns: 300px minmax(0, 1fr);
-  gap: 1rem;
-  align-items: start;
-}
-
-.decor-editor-map {
-  height: calc(100vh - 14rem);
-  min-height: 520px;
-}
-
-.decor-editor-panel {
-  display: flex;
-  flex-direction: column;
-  gap: 0.8rem;
-  max-height: calc(100vh - 14rem);
-  overflow-y: auto;
-}
-
-.decor-editor-panel fieldset {
-  display: flex;
-  flex-direction: column;
-  gap: 0.55rem;
-  margin: 0;
-  padding: 0.7rem;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-}
-
-.decor-editor-panel label {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  font-size: 0.85rem;
-}
-
-.decor-editor-panel .decor-editor-check {
-  flex-direction: row;
-  align-items: center;
-  gap: 0.45rem;
-}
-
-.decor-editor-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-}
-
-.decor-editor-tool-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.35rem;
-}
-
-.decor-editor-tool-grid button {
-  padding: 0.4rem 0.5rem;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: transparent;
-  color: var(--text-secondary);
-  cursor: pointer;
-}
-
-.decor-editor-tool-grid button.active {
-  background: var(--accent);
-  color: #ffffff;
-  border-color: var(--accent);
-}
-
-@media (max-width: 900px) {
-  .decor-editor-step {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }

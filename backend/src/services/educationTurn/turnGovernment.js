@@ -54,9 +54,10 @@ function resolvePerkXpGain(engineer, post) {
 }
 
 // Perk napreduje: +10 ministar sa perkom svog ministarstva, +8 premijer, +4 ostali ministri, +1 u fabrici.
-function applyPerkExperience(engineers, postByEngineerId, turnNumber) {
+// Diplomata uci kao clan ministarstva spoljnih poslova (REQ-SW-653).
+function applyPerkExperience(engineers, postByEngineerId, turnNumber, diplomatIds = new Set()) {
   engineers.forEach((engineer) => {
-    const gain = resolvePerkXpGain(engineer, postByEngineerId.get(engineer.id) ?? null);
+    const gain = resolvePerkXpGain(engineer, postByEngineerId.get(engineer.id) ?? (diplomatIds.has(engineer.id) ? 'foreign' : null));
     if (gain <= 0) return;
     const before = resolvePerkLevel(engineer.perkXp);
     engineer.perkXp = capPerkXp((engineer.perkXp ?? 0) + gain);

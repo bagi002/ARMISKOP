@@ -7,14 +7,14 @@
 }
 
 .army-distribution-templates > span {
-  color: var(--text-secondary);
+  color: var(--ui-dim);
   font-size: 0.78rem;
   font-weight: 700;
   letter-spacing: 0.04rem;
   text-transform: uppercase;
 }
 
-.army-distribution-templates .button {
+.army-distribution-templates .ui-button {
   padding: 0.32rem 0.5rem;
   font-size: 0.76rem;
 }
@@ -25,16 +25,16 @@
 }
 
 .army-distribution-unit-info small {
-  color: var(--text-secondary);
+  color: var(--ui-dim);
   font-size: 0.74rem;
 }
 
 .army-distribution-unit-info small strong {
-  color: #b8d9c6;
+  color: var(--ui-ink-soft);
 }
 
 .army-distribution-unit-info .army-distribution-initial-zero {
-  color: #e6b36f;
+  color: var(--ui-gold);
   font-weight: 700;
 }
 
@@ -42,4 +42,147 @@
   .army-distribution-templates {
     justify-content: flex-start;
   }
+}
+
+.armies-table-wrap.armyv3-stack-table-wrap {
+  max-height: none;
+  overflow: visible;
+}
+
+.armies-table.armyv3-stack-table {
+  min-width: 0;
+  width: 100%;
+}
+
+.armyv3-stack-table th,
+.armyv3-stack-table td {
+  padding: 0.42rem 0.4rem;
+}
+
+.armyv3-stack-table th { font-size: 0.74rem; }
+.armyv3-stack-table td { font-size: 0.86rem; }
+.armyv3-stack-table th .states-table-sort { white-space: normal; line-height: 1.15; }
+
+.armyv3-stack-location-text {
+  display: inline-block;
+  max-width: 12rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: bottom;
+}
+
+.armyv3-stack-table td.is-numeric { white-space: nowrap; }
+
+.armyv3-stack-row.is-not-active td:first-child {
+  box-shadow: inset 3px 0 0 var(--ui-amber);
+}
+
+.armyv3-stack-location {
+  color: var(--ui-dim);
+  white-space: nowrap;
+}
+
+.armyv3-stack-merged {
+  margin-left: 0.35rem;
+  color: var(--ui-dim);
+  cursor: help;
+}
+
+.armyv3-stack-table thead th {
+  position: sticky;
+  top: calc(var(--army-sticky-top, 82px) + 54px);
+  z-index: 2;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--ui-panel) 98%, transparent), color-mix(in srgb, var(--ui-bg-raised) 98%, transparent));
+  box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--ui-moss) 55%, transparent);
+}
+
+.armyv3-stack-table th.is-numeric .states-table-sort,
+.armyv3-stack-table td.is-numeric {
+  text-align: right;
+  justify-content: flex-end;
+}
+
+.armyv3-stack-table th.is-numeric .states-table-sort {
+  flex-direction: row-reverse;
+}
+
+.armyv3-stack-row:nth-child(even) td {
+  background: color-mix(in srgb, var(--ui-white) 2%, transparent);
+}
+
+.armyv3-stack-row:hover td {
+  background: color-mix(in srgb, var(--ui-forest) 28%, transparent);
+}
+
+.armyv3-stack-name {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+  gap: 0.4rem;
+}
+
+.armyv3-quantity-cell {
+  display: grid;
+  gap: 0.2rem;
+  justify-items: end;
+  min-width: 4.6rem;
+}
+
+.armyv3-quantity-bar {
+  width: 100%;
+  height: 4px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ui-muted) 32%, transparent);
+  overflow: hidden;
+}
+
+.armyv3-quantity-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--ui-green-mid), var(--ui-green));
+}
+
+.armyv3-mod-pips {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.22rem;
+  border: 1px solid color-mix(in srgb, var(--ui-green-mid) 50%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ui-panel) 70%, transparent);
+  padding: 0.14rem 0.46rem;
+}
+
+.armyv3-mod-pips > span {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ui-green-mid) 35%, transparent);
+}
+
+.armyv3-mod-pips > span.is-filled {
+  background: var(--ui-green);
+}
+
+.armyv3-mod-pips > span.armyv3-mod-label {
+  width: auto;
+  height: auto;
+  border-radius: 0;
+  background: none;
+  margin-left: 0.14rem;
+  color: var(--ui-dim);
+  font-size: 0.66rem;
+  letter-spacing: 0.04rem;
+}
+
+@media (max-width: 1500px) {
+  .armies-table-wrap.armyv3-stack-table-wrap { overflow-x: auto; }
+  .armyv3-stack-table thead th { position: static; }
+  .armyv3-stack-location-text { max-width: 8.5rem; }
+  .armyv3-stack-table .armyv3-quantity-cell { min-width: 3.4rem; }
+  .armyv3-stack-name { flex-wrap: wrap; row-gap: 0.15rem; white-space: normal; }
+  .armyv3-stack-name strong { white-space: nowrap; }
+  .armyv3-stack-table td:first-child { min-width: 9rem; }
+  .armyv3-stack-name .army-readiness-badge { margin-left: 0; }
 }

@@ -1,4 +1,5 @@
-import { Link, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
+import { EmptyState, LoadingState, GameButton } from '../components/ui';
 import SimulationBattleDetailView from '../components/SimulationBattleDetailView';
 import useSimulationBattleDetails from '../hooks/useSimulationBattleDetails';
 
@@ -7,23 +8,12 @@ function SimulationBattleDetailPage() {
   const { detail, isLoading, error, activeTab, withdrawalSide, actionError, isSaving, actions } =
     useSimulationBattleDetails(simulationId, warId, battleId);
 
-  if (isLoading) {
-    return (
-      <section className="panel-card">
-        <p className="muted-text">Ucitavanje detalja bitke...</p>
-      </section>
-    );
-  }
+  if (isLoading) return <LoadingState message="Ucitavanje detalja bitke..." />;
 
   if (error || !detail) {
     return (
-      <section className="panel-card">
-        <h1>Bitka nije dostupna</h1>
-        <p className="form-message error">{error || 'Doslo je do greske prilikom ucitavanja bitke.'}</p>
-        <Link to={`/simulations/${simulationId}/wars/${warId}`} className="button secondary">
-          Nazad na rat
-        </Link>
-      </section>
+      <EmptyState title="Bitka nije dostupna" message={error || 'Doslo je do greske prilikom ucitavanja bitke.'}
+        action={<GameButton to={`/simulations/${simulationId}/wars/${warId}`}>Nazad na rat</GameButton>} />
     );
   }
 

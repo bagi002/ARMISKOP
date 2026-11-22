@@ -1,0 +1,107 @@
+import { Link } from 'react-router-dom';
+import {
+  describeControl,
+  describeDesire,
+  describeKfAttitude,
+  describeLeverageMode,
+  describeStanceOrigin,
+  describeStrength,
+  signed
+} from '../../../utils/memberStanceUi';
+import { Chip, StatTile } from '../../ui';
+import DashCard from '../../state/DashCard';
+import ConfederationMembersStanceCard from '../ConfederationMembersStanceCard';
+import MemberStanceGauges from '../MemberStanceGauges';
+import RightsNegotiationStatus from '../RightsNegotiationStatus';
+import MemberRightsList from './MemberRightsList';
+
+// Tab Konfederacija za clanicu (REQ-SW-646 / REQ-SW-669 / REQ-SW-673): zaglavlje, tri kartice, sve clanice.
+function MemberHero({ simulationId, membership, own }) {
+  const control = describeControl(own);
+  const desire = describeDesire(membership.independenceDesire);
+  const relation = Math.round(Number(membership.relationToConfederation) || 0);
+  return (
+    <header className="conf-hero">
+      <div className="conf-hero-title">
+        <span className="conf-eyebrow">Clanica konfederacije</span>
+        <h2>
+          <Link to={`/simulations/${simulationId}/states/${membership.confederationId}?tab=relations&panel=confederation`}>
+            {membership.confederationName}
+          </Link>
+        </h2>
+        <div className="conf-hero-chips">
+          {control ? <Chip tone={control.tone} title={control.hint}>{control.label}</Chip> : null}
+          <Chip tone={desire.tone}>{desire.label}</Chip>
+          <Link className="ui-muted" to={`/simulations/${simulationId}/states/${membership.confederationId}?tab=economy&view=budgets`}>
+            Budzet KF
+          </Link>
+        </div>
+      </div>
+      <div className="conf-hero-stats">
+        <StatTile label="Doprinos KF" value={`${membership.contributionPercent}%`} hint="udio budzeta po potezu" />
+        <StatTile label="Odnos ka KF" value={signed(relation)} tone={relation < 0 ? 'red' : 'green'} hint="utice na zahtjeve i izlazak" />
+        <StatTile label="Snaga" value={own ? own.strength : '—'} hint={own ? `${describeStrength(own.strength).label} clanica` : 'nema podataka'} />
+        <StatTile label="Sljedeci pregovor" value={membership.nextRightsDemand ? String(membership.nextRightsDemand.year) : '—'}
+          hint={membership.nextRightsDemand?.label ?? 'nema kalendara'} />
+      </div>
+    </header>
+  );
+}
+
+function StanceCard({ membership, own }) {
+  const origin = describeStanceOrigin(own);
+  return (
+    <DashCard title="Tvoj stav prema KF" meta={origin.meta} className="conf-card">
+      <MemberStanceGauges powerBias={membership.powerBias} independenceDesire={membership.independenceDesire} />
+      <p className="conf-hint">{origin.text}</p>
+    </DashCard>
+  );
+}
+
+function AttitudeCard({ own }) {
+  const mode = describeLeverageMode(own?.leverageMode);
+  return (
+    <DashCard title="Stav KF prema tebi" meta={own ? `separatizam ${own.separatism}%` : null} className="conf-card">
+      {own ? (
+        <>
+          <p className={`conf-mode tone-text-${mode.tone}`}>{mode.label}</p>
+          <ul className="conf-effects">
+            {describeKfAttitude(own).map((effect) => (
+              <li key={effect.text} className={`tone-text-${effect.tone}`}>{effect.text}</li>
+            ))}
+          </ul>
+          <p className="conf-hint">Racuna se iz oba faktora i snage clanice (stanovnistvo u KF + vojska prema vojsci KF).</p>
+        </>
+      ) : <p className="ui-muted">Nema podataka o stavu KF.</p>}
+    </DashCard>
+  );
+}
+
+function RightsCard({ membership }) {
+  return (
+    <DashCard title="Prava u konfederaciji" meta="dvogodisnji pregovor" className="conf-card">
+      <MemberRightsList membership={membership} />
+      <RightsNegotiationStatus negotiation={membership.negotiation} />
+      <p className="conf-hint">U januaru svake 2. godine predlazes uslove; AI republike same salju zahtjev premijeru KF.</p>
+    </DashCard>
+  );
+}
+
+function MemberConfederationPanel({ simulationId, stateId, membership, members }) {
+  if (!membership) return null;
+  const own = members?.members?.find((entry) => Number(entry.stateId) === Number(stateId)) ?? null;
+  return (
+    <div className="conf-panel">
+      <MemberHero simulationId={simulationId} membership={membership} own={own} />
+      <div className="conf-grid">
+        <StanceCard membership={membership} own={own} />
+        <AttitudeCard own={own} />
+        <RightsCard membership={membership} />
+      </div>
+      <ConfederationMembersStanceCard simulationId={simulationId} stateId={stateId} record={members}
+        title={`Sve clanice — ${membership.confederationName}`} />
+    </div>
+  );
+}
+
+export default MemberConfederationPanel;

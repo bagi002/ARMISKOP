@@ -1,3 +1,5 @@
+import { resolveModeCapabilities } from '../../../shared/game/gameModes.js';
+
 const MIN_PLAYERS = 2;
 const MAX_PLAYERS = 8;
 const PLAYER_COLORS = ['#4f8cff', '#e5534b', '#57ab5a', '#d29922', '#a371f7', '#39c5cf', '#db61a2', '#c69026'];
@@ -20,19 +22,24 @@ function remapStatePlayers(states, removedIndex) {
 }
 
 function validateMultiplayerCreation(mode, players, statesForSubmit) {
-  if (mode !== 'multiplayer') return '';
-  if (players.length < MIN_PLAYERS) return `Multiplayer simulacija trazi bar ${MIN_PLAYERS} igraca.`;
+  const capabilities = resolveModeCapabilities(mode);
+  if (!capabilities.usesSeats) return '';
+  if (players.length < capabilities.minPlayers) return `Ovaj mod igre trazi bar ${capabilities.minPlayers} igraca.`;
+  if (players.length > capabilities.maxPlayers) return `Ovaj mod igre dozvoljava najvise ${capabilities.maxPlayers} igraca.`;
   const names = players.map((player) => player.name.trim().toLowerCase());
   if (names.some((name) => !name)) return 'Svaki igrac mora imati ime.';
   if (new Set(names).size !== names.length) return 'Imena igraca moraju biti razlicita.';
-  const unassigned = statesForSubmit.find((state) => !Number.isInteger(state.playerIndex) || state.playerIndex >= players.length);
+  const unassigned = capabilities.everyStateNeedsPlayer
+    ? statesForSubmit.find((state) => !Number.isInteger(state.playerIndex) || state.playerIndex >= players.length)
+    : null;
   if (unassigned) return `Drzava "${unassigned.name || 'bez naziva'}" nije dodeljena nijednom igracu.`;
   const idle = players.find((_player, index) => !statesForSubmit.some((state) => state.playerIndex === index));
   return idle ? `Igrac "${idle.name}" nema nijednu drzavu.` : '';
 }
 
+// Mod se uvijek salje (REQ-SW-570); igraci samo za modove sa sjedistima.
 function buildMultiplayerPayload(mode, players) {
-  if (mode !== 'multiplayer') return { mode: 'single' };
+  if (!resolveModeCapabilities(mode).usesSeats) return { mode: 'gm' };
   return { mode, players: players.map((player) => ({ name: player.name.trim(), color: player.color })) };
 }
 

@@ -1,4 +1,6 @@
 import { formatInteger, formatMoney } from '../../utils/procurementUi';
+import { DataTable, GameButton } from '../ui';
+import StatusChip from './StatusChip';
 
 // Ponude kompanija na tenderu, rangirane po oceni; odbijene ponude sa razlogom (REQ-SW-288, REQ-SW-292).
 const BID_KIND_LABELS = { product: 'Iz proizvodnje', development: 'Razvoj i proizvodnja' };
@@ -24,11 +26,43 @@ function VariantLine({ bid, tender }) {
   const partial = bid.quantity < tender.quantity;
   if (!label && !partial) return null;
   return (
-    <span className="muted-text procurement-subline">
+    <span className="ui-muted procurement-subline">
       {label ? `Varijanta: ${label}` : ''}{label && partial ? ' · ' : ''}
       {partial ? <strong>{formatInteger(bid.quantity)} od {formatInteger(tender.quantity)} kom</strong> : ''}
     </span>
   );
+}
+
+function bidColumns({ tender, busyKey, onAward }) {
+  return [
+    { key: 'companyName', label: 'Kompanija', render: (bid) => <strong>{bid.companyName}</strong> },
+    { key: 'kind', label: 'Vrsta', render: (bid) => BID_KIND_LABELS[bid.kind] ?? bid.kind },
+    {
+      key: 'productName', label: 'Model',
+      render: (bid) => <>{bid.productName ?? <span className="ui-muted">novi model</span>}<VariantLine bid={bid} tender={tender} /></>
+    },
+    { key: 'stats', label: 'N/O/Z · poeni', render: formatStats },
+    {
+      key: 'price', label: 'Cena i avans', className: 'tender-bid-price',
+      render: (bid) => (
+        <>
+          <span>Po komadu: <strong>{formatMoney(bid.unitPrice)}</strong></span>
+          <span>Ukupno: <strong>{formatMoney(bid.totalValue)}</strong></span>
+          <span>Avans: <strong>{formatMoney(bid.advanceAmount)}</strong> ({Math.round(bid.advanceShare * 100)}%)</span>
+        </>
+      )
+    },
+    { key: 'delivery', label: 'Isporuka', render: (bid) => formatDelivery(bid, tender.createdTurn) },
+    { key: 'score', label: 'Ocena', align: 'right', sortable: true, render: (bid) => (bid.score === null ? '-' : bid.score.toFixed(2)) },
+    {
+      key: 'action', label: '',
+      render: (bid) => (tender.status === 'open' && bid.status === 'offered' ? (
+        <GameButton variant="primary" size="small" disabled={Boolean(busyKey)} onClick={() => onAward(tender.id, bid.id)}>
+          {busyKey === `award:${bid.id}` ? 'Potpisivanje...' : 'Izaberi'}
+        </GameButton>
+      ) : <StatusChip status={bid.status} label={BID_STATUS_LABELS[bid.status]} />)
+    }
+  ];
 }
 
 function TenderBidTable({ tender, busyKey, onAward }) {
@@ -37,42 +71,8 @@ function TenderBidTable({ tender, busyKey, onAward }) {
 
   return (
     <div className="tender-bids">
-      {offered.length === 0 ? <p className="muted-text">Nijedna kompanija nije dala ponudu.</p> : (
-        <div className="market-table-wrap">
-          <table className="market-table">
-            <thead>
-              <tr><th>Kompanija</th><th>Vrsta</th><th>Model</th><th>N/O/Z · poeni</th><th>Cena i avans</th><th>Isporuka</th><th>Ocena</th><th /></tr>
-            </thead>
-            <tbody>
-              {offered.map((bid) => (
-                <tr key={bid.id} className={bid.status === 'won' ? 'tender-bid-won' : ''}>
-                  <td><strong>{bid.companyName}</strong></td>
-                  <td>{BID_KIND_LABELS[bid.kind] ?? bid.kind}</td>
-                  <td>
-                    {bid.productName ?? <span className="muted-text">novi model</span>}
-                    <VariantLine bid={bid} tender={tender} />
-                  </td>
-                  <td>{formatStats(bid)}</td>
-                  <td className="tender-bid-price">
-                    <span>Po komadu: <strong>{formatMoney(bid.unitPrice)}</strong></span>
-                    <span>Ukupno: <strong>{formatMoney(bid.totalValue)}</strong></span>
-                    <span>Avans: <strong>{formatMoney(bid.advanceAmount)}</strong> ({Math.round(bid.advanceShare * 100)}%)</span>
-                  </td>
-                  <td>{formatDelivery(bid, tender.createdTurn)}</td>
-                  <td>{bid.score === null ? '-' : bid.score.toFixed(2)}</td>
-                  <td>
-                    {tender.status === 'open' && bid.status === 'offered' ? (
-                      <button type="button" className="button primary" disabled={Boolean(busyKey)} onClick={() => onAward(tender.id, bid.id)}>
-                        {busyKey === `award:${bid.id}` ? 'Potpisivanje...' : 'Izaberi'}
-                      </button>
-                    ) : <span className={`procurement-status status-${bid.status}`}>{BID_STATUS_LABELS[bid.status] ?? bid.status}</span>}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
+      <DataTable label={`Ponude na tenderu ${tender.id}`} columns={bidColumns({ tender, busyKey, onAward })} rows={offered}
+        rowClassName={(bid) => (bid.status === 'won' ? 'tender-bid-won' : undefined)} emptyTitle="Nijedna kompanija nije dala ponudu" />
       {declined.length > 0 ? (
         <details className="tender-declined">
           <summary>Bez ponude ({declined.length})</summary>

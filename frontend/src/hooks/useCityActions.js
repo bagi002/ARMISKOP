@@ -1,6 +1,7 @@
 import {
   buildCityFactory,
   investInCityFactory,
+  investInCityBirthShare,
   investInCityInfrastructure,
   renameCityFactory,
   renameSimulationCity,
@@ -27,6 +28,11 @@ function useCityActions({ simulationId, cityId, record, runAction, selection, pa
       'infrastructure',
       () => investInCityInfrastructure(simulationId, cityId, points, payer),
       `Infrastruktura je povecana za ${points} poena (${formatEur(cost)}).${paidBy}`
+    ),
+    investBirthShare: (points, cost) => runAction(
+      'birth-share',
+      () => investInCityBirthShare(simulationId, cityId, points, payer),
+      `Povecan je udio rodjenih za do ${points} procentnih poena (${formatEur(cost)}).${paidBy}`
     ),
     buildFactory: async (name) => {
       const isBuilt = await runAction(

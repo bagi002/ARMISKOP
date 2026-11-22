@@ -7,7 +7,7 @@ import path from 'node:path';
 process.env.ARMISKOP_DB_PATH = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'armiskop-mp-test-')), 'mp.sqlite');
 
 const { all, initializeDatabase } = await import('../src/config/database.js');
-const { createSimulationRecord } = await import('../src/services/simulationService.js');
+const { createSimulationRecord } = await import('./nationalityTestFactory.js');
 const { default: app } = await import('../src/app.js');
 
 await initializeDatabase();
@@ -33,7 +33,7 @@ async function createMultiplayer() {
   const simulation = await createSimulationRecord({
     name: 'MP test',
     startYear: 2030,
-    mode: 'multiplayer',
+    mode: 'gm_multiplayer',
     players: [{ name: 'Ana' }, { name: 'Boris' }],
     states: STATES
   });
@@ -44,11 +44,11 @@ async function createMultiplayer() {
 
 test('kreiranje multiplayer simulacije trazi igraca za svaku drzavu', async () => {
   await assert.rejects(
-    createSimulationRecord({ name: 'X', startYear: 2030, mode: 'multiplayer', players: [{ name: 'A' }, { name: 'B' }], states: STATES.map(({ playerIndex, ...rest }) => rest) }),
+    createSimulationRecord({ name: 'X', startYear: 2030, mode: 'gm_multiplayer', players: [{ name: 'A' }, { name: 'B' }], states: STATES.map(({ playerIndex, ...rest }) => rest) }),
     /mora biti dodeljena/
   );
   await assert.rejects(
-    createSimulationRecord({ name: 'X', startYear: 2030, mode: 'multiplayer', players: [{ name: 'A' }, { name: 'B' }], states: STATES.map((state) => ({ ...state, playerIndex: 0 })) }),
+    createSimulationRecord({ name: 'X', startYear: 2030, mode: 'gm_multiplayer', players: [{ name: 'A' }, { name: 'B' }], states: STATES.map((state) => ({ ...state, playerIndex: 0 })) }),
     /nema nijednu drzavu/
   );
   const sim = await createMultiplayer();
@@ -58,7 +58,7 @@ test('kreiranje multiplayer simulacije trazi igraca za svaku drzavu', async () =
 
 test('obicna simulacija ostaje bez igraca i bez ogranicenja', async () => {
   const simulation = await createSimulationRecord({ name: 'Solo', startYear: 2030, states: STATES });
-  assert.equal(simulation.mode, 'single');
+  assert.equal(simulation.mode, 'gm');
   assert.deepEqual(simulation.players, []);
   const response = await call('POST', `/${simulation.id}/state-budget-transfers`, {
     body: { mode: 'grant', amount: 10, fromStateId: simulation.states[0].id, toStateId: simulation.states[1].id }
@@ -124,7 +124,7 @@ test('saveznik drugog igraca ulazi u rat tek uz njegov pristanak', async () => {
   const simulation = await createSimulationRecord({
     name: 'MP rat',
     startYear: 2030,
-    mode: 'multiplayer',
+    mode: 'gm_multiplayer',
     players: [{ name: 'Ana' }, { name: 'Boris' }],
     states: [...STATES, { name: 'Delta', type: 'standard', startingBudgetEur: 1000, territoryKm2: 5000, playerIndex: 1 }]
   });

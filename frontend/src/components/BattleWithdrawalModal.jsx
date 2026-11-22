@@ -2,6 +2,8 @@ import { useMemo, useState } from 'react';
 import WarModalShell from './WarModalShell';
 import { formatPoints } from '../utils/simulationWarsUi';
 import { resolveWeaponUnitPoints } from '../../../shared/weapons/weaponPoints.js';
+import { GameButton } from './ui';
+
 
 function summarizeEngagement(engagement) {
   return engagement.remainingStacks.reduce(
@@ -62,30 +64,26 @@ function BattleWithdrawalModal({ battle, side, engagements, canWithdraw = () => 
     <WarModalShell
       kicker={`Bitka: ${battle.name}`}
       title={`Povlacenje jedinica ${sideLabel}`}
-      titleId="battle-withdrawal-title"
       isBusy={isSaving}
       onClose={onClose}
       className="battle-reinforcement-modal"
     >
-      <form className="simulation-form" onSubmit={handleSubmit}>
-        <p className="war-modal-note">
+      <form className="war-kit-form" onSubmit={handleSubmit}>
+        <p className="so-note">
           Povucene jedinice odmah izlaze iz borbe i vise ne ulaze u sledeci krug. Njihovo naoruzanje i prethodni
           gubici ostaju nepromenjeni, a rezervacija jedinice za ovu bitku se oslobadja.
         </p>
 
         <div className="battle-withdrawal-toolbar">
           <span>Aktivno angazovano: {selectableEngagements.length}</span>
-          <button
-            type="button"
-            className="button ghost small"
-            onClick={() => {
+          <GameButton variant="ghost" size="small" onClick={() => {
               setSelectedGroupIds(selectableEngagements.map((engagement) => engagement.groupId));
               setLocalError('');
             }}
             disabled={isSaving || selectableEngagements.length === 0}
           >
             Izaberi sve
-          </button>
+          </GameButton>
         </div>
 
         <ul className="battle-withdrawal-list">
@@ -112,7 +110,7 @@ function BattleWithdrawalModal({ battle, side, engagements, canWithdraw = () => 
               </li>
             );
           })}
-          {selectableEngagements.length === 0 ? <li className="muted-text">Nema jedinica dostupnih za povlacenje.</li> : null}
+          {selectableEngagements.length === 0 ? <li className="ui-muted">Nema jedinica dostupnih za povlacenje.</li> : null}
         </ul>
 
         <div className="battle-reinforcement-summary">
@@ -122,19 +120,19 @@ function BattleWithdrawalModal({ battle, side, engagements, canWithdraw = () => 
         </div>
 
         {willEndBattle ? (
-          <p className="form-message error">
+          <p className="so-note is-error" role="alert">
             Ovim se povlace poslednje operativne snage strane. Bitka ce se odmah zavrsiti.
             Dobitak teritorije ove strane se ponistava; njen eventualni gubitak ostaje.
           </p>
         ) : null}
-        {localError ? <p className="form-message error">{localError}</p> : null}
-        {errorMessage ? <p className="form-message error">{errorMessage}</p> : null}
+        {localError ? <p className="so-note is-error" role="alert">{localError}</p> : null}
+        {errorMessage ? <p className="so-note is-error" role="alert">{errorMessage}</p> : null}
 
-        <div className="form-actions">
-          <button type="submit" className="button danger" disabled={isSaving || selectedGroupIds.length === 0}>
+        <div className="ui-modal-actions">
+          <GameButton variant="danger" type="submit" disabled={isSaving || selectedGroupIds.length === 0}>
             {isSaving ? 'Povlacenje...' : 'Potvrdi povlacenje'}
-          </button>
-          <button type="button" className="button ghost" onClick={onClose} disabled={isSaving}>Odustani</button>
+          </GameButton>
+          <GameButton variant="ghost" onClick={onClose} disabled={isSaving}>Odustani</GameButton>
         </div>
       </form>
     </WarModalShell>

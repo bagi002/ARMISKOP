@@ -5,6 +5,7 @@ import { formatPercent } from '../../utils/industryStatisticsUi';
 import { formatTurnLabel, seriesValues } from '../../utils/statisticsUi';
 import StatisticsLineChart from '../StatisticsLineChart';
 import StatisticsSeriesPicker from '../StatisticsSeriesPicker';
+import { GamePanel } from '../ui';
 import CompanyBusinessTable from './CompanyBusinessTable';
 
 const signedMoney = (value) => `${value > 0 ? '+' : ''}${formatRoundedCurrency(value)}`;
@@ -16,11 +17,8 @@ function CompanyBusinessPanel({ company, turns, title = 'Poslovanje kompanije', 
   const turnLabel = (point) => formatTurnLabel(turns.find((turn) => turn.turnNumber === point.turnNumber) ?? { month: 0, year: point.turnNumber });
 
   return (
-    <section className="panel-card economy-card stats-card">
-      <div className="economy-toolbar">
-        <h2>{title}</h2>
-        {toolbarExtra}
-      </div>
+    <GamePanel eyebrow="Poslovanje" title={title} chamfered={false} className="stats-card">
+      {toolbarExtra ? <div className="co-toolbar">{toolbarExtra}</div> : null}
       {summary ? (
         <dl className="procurement-variant-facts">
           <div><dt>Novac sada</dt><dd>{formatRoundedCurrency(summary.cashNow)}</dd></div>
@@ -36,7 +34,7 @@ function CompanyBusinessPanel({ company, turns, title = 'Poslovanje kompanije', 
           <div><dt>Kredit sada</dt><dd className={summary.creditNow > 0 ? 'procurement-negative' : ''}>{formatRoundedCurrency(summary.creditNow)}</dd></div>
         </dl>
       ) : null}
-      <p className="muted-text">Novac i kredit su stanje na kraju poteza iz knjige firme; prihod, rashodi i neto tok su tokovi poteza (neto tok ne racuna kredit ni GM intervencije).</p>
+      <p className="so-note">Novac i kredit su stanje na kraju poteza iz knjige firme; prihod, rashodi i neto tok su tokovi poteza (neto tok ne racuna kredit ni GM intervencije).</p>
       <StatisticsSeriesPicker items={MONEY_LINES} selectedIds={selectedIds} onChange={setSelectedIds} />
       <StatisticsLineChart
         turns={turns}
@@ -46,7 +44,7 @@ function CompanyBusinessPanel({ company, turns, title = 'Poslovanje kompanije', 
         emptyText="Izaberi bar jednu stavku."
       />
       <CompanyBusinessTable series={company.series} turns={turns} />
-    </section>
+    </GamePanel>
   );
 }
 

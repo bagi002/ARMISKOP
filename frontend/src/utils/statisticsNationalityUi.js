@@ -50,7 +50,7 @@ function resolveNationalityGroups(series, nationalities) {
   const hidden = ranked.slice(visible.length);
   const groups = visible.map((id, index) => {
     const info = nationalities.find((entry) => String(entry.id) === id);
-    return { key: id, label: info?.name ?? `Drzava #${id}`, color: info?.color || paletteColor(index), ids: [id] };
+    return { key: id, label: info?.name ?? `Nacionalnost #${id}`, color: info?.color || paletteColor(index), ids: [id] };
   });
   if (hidden.length > 0) groups.push({ key: OTHERS_KEY, label: `Ostali (${hidden.length})`, color: OTHERS_COLOR, ids: hidden });
   return groups;

@@ -3,6 +3,8 @@ import ArmyActionMenu from '../../ArmyActionMenu';
 import { resolveGroupDeleteError } from '../../../utils/armyCommandCenterUi';
 import { resolveGroupTransferBlockReason } from '../../../utils/armyCrossTransferUi';
 import { resolveFormationAction } from '../../../utils/armyFormationUi';
+import { GameButton } from '../../ui';
+
 
 // Akcije izabranog cvora: ceste su dugmad, rijetke u meniju "Jos" sa opisom ili razlogom zabrane (REQ-SW-483).
 function ArmyNodeActions({
@@ -15,7 +17,7 @@ function ArmyNodeActions({
     return (
       <div className="army-node-actions">
         {extraAction}
-        <button type="button" className="button secondary" onClick={onCreateRootGroup}>+ Nova grupa/jedinica</button>
+        <GameButton onClick={onCreateRootGroup}>+ Nova grupa/jedinica</GameButton>
       </div>
     );
   }
@@ -67,20 +69,20 @@ function ArmyNodeActions({
   return (
     <div className="army-node-actions">
       {extraAction}
-      <button type="button" className="button ghost" title="Naziv (sablon), nadredjena grupa, tip i ljudstvo" onClick={() => onEditGroup(node)}>✎ Izmeni</button>
+      <GameButton variant="ghost" title="Naziv (sablon), nadredjena grupa, tip i ljudstvo" onClick={() => onEditGroup(node)}>✎ Izmeni</GameButton>
       {isHolding ? (
-        <button type="button" className="button ghost" disabled={!canAddChild} title={canAddChild ? 'Nova grupa ili jedinica ispod ove' : 'Najvise 4 nivoa ispod vojske'} onClick={() => onCreateChild(node)}>
+        <GameButton variant="ghost" disabled={!canAddChild} title={canAddChild ? 'Nova grupa ili jedinica ispod ove' : 'Najvise 4 nivoa ispod vojske'} onClick={() => onCreateChild(node)}>
           + Podgrupa
-        </button>
+        </GameButton>
       ) : null}
       {formationAction && !formationAction.disabledReason ? (
-        <button type="button" className="button ghost" disabled={isSaving} title={formationAction.title} onClick={() => onSetGroupFormation(node, formationAction.action)}>
+        <GameButton variant="ghost" disabled={isSaving} title={formationAction.title} onClick={() => onSetGroupFormation(node, formationAction.action)}>
           {formationAction.label}
-        </button>
+        </GameButton>
       ) : null}
       <ArmyActionMenu label="Jos" items={menuItems} />
-      {node.locationName ? <Link className="button ghost" to={`/simulations/${simulationId}/map?unit=${node.id}`}>Na mapi</Link> : null}
-      <button type="button" className="button primary" onClick={() => onBuyWeapon(node)}>Naruci za ovaj cvor</button>
+      {node.locationName ? <GameButton variant="ghost" to={`/simulations/${simulationId}/map?unit=${node.id}`}>Na mapi</GameButton> : null}
+      <GameButton variant="primary" onClick={() => onBuyWeapon(node)}>Naruci za ovaj cvor</GameButton>
     </div>
   );
 }

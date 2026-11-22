@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
+import ArmyModalFooter from './army/ArmyModalFooter';
+import { useId, useEffect, useMemo, useState } from 'react';
 import { UNIT_TYPES } from '../../../shared/weapons/unitFormationPolicy.js';
 import ArmyGroupConvertUnitsEditor from './ArmyGroupConvertUnitsEditor';
 import { formatRoundedNumber } from '../utils/displayNumber';
@@ -16,6 +17,8 @@ import {
 } from '../utils/armyGroupConversionUi';
 import { DEFAULT_UNIT_TYPE, formatPersonnel } from '../utils/armyUnitStaffingUi';
 import { suggestConversionUnitNames } from '../utils/armyGroupNamingUi';
+import GameModal from './ui/GameModal';
+
 
 function resolveInitialTargetType(group) {
   const type = group?.effectiveUnitType;
@@ -23,6 +26,7 @@ function resolveInitialTargetType(group) {
 }
 
 function ArmyGroupConvertModal({ isOpen, group, conversionContext, armyGroups, isSaving, errorMessage, onClose, onSubmit }) {
+  const formId = useId();
   const [units, setUnits] = useState([]);
   const [targetUnitType, setTargetUnitType] = useState(DEFAULT_UNIT_TYPE);
   const sourcePersonnel = Number(group?.personnel ?? 0);
@@ -98,6 +102,7 @@ function ArmyGroupConvertModal({ isOpen, group, conversionContext, armyGroups, i
 
   const handleSubmit = (event) => {
     event.preventDefault();
+    if (isSaving || Boolean(validationError)) return;
 
     if (!isUnitToHolding) {
       onSubmit({ targetType: 'unit', unitType: group.isReserve ? undefined : targetUnitType });
@@ -108,29 +113,18 @@ function ArmyGroupConvertModal({ isOpen, group, conversionContext, armyGroups, i
   };
 
   return (
-    <div className="modal-overlay" role="presentation" onClick={onClose}>
-      <section
-        className="panel-card modal-card army-modal-card army-conversion-card"
-        role="dialog"
-        aria-modal="true"
-        aria-label="Promena tipa cvora"
-        onClick={(event) => event.stopPropagation()}
-      >
-        <div className="modal-header">
-          <h2>{isUnitToHolding ? 'Pretvori jedinicu u holding grupu' : 'Pretvori holding grupu u jedinicu'}</h2>
-          <button type="button" className="button ghost" onClick={onClose} disabled={isSaving}>
-            Zatvori
-          </button>
-        </div>
+    <GameModal isOpen eyebrow="Vojska" title={isUnitToHolding ? 'Pretvori jedinicu u holding grupu' : 'Pretvori holding grupu u jedinicu'} onClose={onClose} className="army-modal-card army-conversion-card"
+      footer={<ArmyModalFooter formId={formId} isSaving={isSaving} disabled={Boolean(validationError)}
+        label={isUnitToHolding ? 'Potvrdi pretvaranje u holding' : 'Potvrdi pretvaranje u jedinicu'} summary={isUnitToHolding ? `${groupDisplayName} → ${units.length} novih jedinica; oprema preko kapaciteta ide u Rezervu.` : `${groupDisplayName} → jedinica; podcvorovi se brisu i oprema se objedinjuje.`} onClose={onClose} />}>
 
-        <form className="simulation-form" onSubmit={handleSubmit}>
+        <form id={formId} className="simulation-form" onSubmit={handleSubmit}>
           {isUnitToHolding ? (
             <>
-              <p className="muted-text">
+              <p className="ui-muted">
                 Jedinica <strong>{groupDisplayName}</strong> postaje holding grupa. Naoruzanje se rasporedjuje u nove jedinice do
                 njihove formacijske tablice; ono sto ne stane (kolona "U Rezervu") ide u Rezervu vojske.
               </p>
-              <p className="muted-text">
+              <p className="ui-muted">
                 Ako je jedinica angazovana u bitci, borbu u toj bitci nastavljaju sve nove jedinice ovog holdinga.
               </p>
 
@@ -152,10 +146,10 @@ function ArmyGroupConvertModal({ isOpen, group, conversionContext, armyGroups, i
             </>
           ) : (
             <>
-              <p className="muted-text">
+              <p className="ui-muted">
                 Holding grupa <strong>{groupDisplayName}</strong> postaje jedinica.
               </p>
-              <p className="form-message error">
+              <p className="so-note is-error">
                 Svo naoruzanje iz podstabla ({formatRoundedNumber(conversionContext?.subtreeWeaponCount ?? 0)} komada) bice
                 upijeno u ovu jedinicu, a svi podcvorovi ({formatRoundedNumber(conversionContext?.descendantGroupCount ?? 0)})
                 bice trajno obrisani.
@@ -175,17 +169,12 @@ function ArmyGroupConvertModal({ isOpen, group, conversionContext, armyGroups, i
             </>
           )}
 
-          {validationError ? <p className="form-message error">{validationError}</p> : null}
-          {errorMessage ? <p className="form-message error">{errorMessage}</p> : null}
+          {validationError ? <p className="so-note is-error">{validationError}</p> : null}
+          {errorMessage ? <p className="so-note is-error">{errorMessage}</p> : null}
 
-          <div className="form-actions">
-            <button type="submit" className="button primary" disabled={isSaving || Boolean(validationError)}>
-              {isSaving ? 'Cuvanje...' : isUnitToHolding ? 'Potvrdi pretvaranje u holding' : 'Potvrdi pretvaranje u jedinicu'}
-            </button>
-          </div>
+
         </form>
-      </section>
-    </div>
+    </GameModal>
   );
 }
 

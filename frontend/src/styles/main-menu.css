@@ -1,0 +1,190 @@
+/* Glavni meni igre preko cijelog ekrana (REQ-SW-569). */
+.mm-root {
+  /* Glavni meni koristi tokene dizajn sistema igre (REQ-SW-571). */
+  --mm-ink: var(--ui-ink);
+  --mm-dim: var(--ui-dim);
+  --mm-gold: var(--ui-gold);
+  --mm-green: var(--ui-green);
+  --mm-display: var(--ui-font-display);
+  --mm-mono: var(--ui-font-mono);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow-x: clip;
+  background: var(--ui-bg);
+  color: var(--mm-ink);
+}
+
+.mm-layout {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(300px, 520px) 1fr;
+  align-items: center;
+  gap: 3rem;
+  padding: clamp(1.5rem, 5vw, 5rem) clamp(1rem, 6vw, 6rem) 1rem;
+}
+
+.mm-layout.is-new, .mm-layout.is-maps, .mm-layout.is-load { grid-template-columns: 1fr; }
+
+.mm-brand { margin-bottom: 2.5rem; }
+
+.mm-brand-kicker,
+.mm-footer,
+.mm-item-detail,
+.mm-badge {
+  font-family: var(--mm-mono);
+}
+
+.mm-brand-kicker {
+  color: var(--mm-gold);
+  font-size: 0.8rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+}
+
+.mm-title {
+  margin: 0.3rem 0 0.6rem;
+  font-family: var(--mm-display);
+  font-size: clamp(3rem, 8vw, 6.5rem);
+  font-weight: 700;
+  line-height: 0.95;
+  letter-spacing: 0.08em;
+  color: var(--ui-ink);
+  text-shadow: 0 0 30px color-mix(in srgb, var(--ui-green) 25%, transparent), 0 4px 0 color-mix(in srgb, var(--ui-black) 60%, transparent);
+  animation: mm-item-in 0.9s ease-out backwards;
+}
+
+.mm-brand-rule {
+  display: block;
+  width: 9rem;
+  height: 3px;
+  background: linear-gradient(90deg, var(--mm-gold), transparent);
+}
+
+.mm-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.mm-item {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  width: 100%;
+  padding: 0.55rem 1rem 0.55rem 0.6rem;
+  border: 0;
+  background: transparent;
+  color: var(--ui-ink-soft);
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  outline: none;
+  transition: background 0.18s ease, transform 0.18s ease, color 0.18s ease;
+  animation: mm-item-in 0.5s ease-out backwards;
+  animation-delay: var(--mm-delay, 0ms);
+}
+
+.mm-item.is-selected {
+  color: var(--ui-white);
+  background: linear-gradient(90deg, var(--ui-gold-soft), transparent 85%);
+  transform: translateX(6px);
+}
+
+.mm-item:focus-visible { box-shadow: inset 2px 0 0 var(--mm-gold); }
+
+.mm-item.is-disabled {
+  color: var(--ui-muted);
+  cursor: not-allowed;
+}
+
+.mm-item-marker {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  background: var(--mm-gold);
+  transform: rotate(45deg) scale(0);
+  transition: transform 0.18s ease;
+}
+
+.mm-item.is-selected .mm-item-marker { transform: rotate(45deg) scale(1); }
+
+.mm-item-text {
+  display: grid;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.mm-item-label {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: var(--mm-display);
+  font-size: clamp(1.35rem, 2.4vw, 1.9rem);
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.mm-item-detail {
+  max-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  color: var(--mm-dim);
+  font-size: 0.78rem;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  transition: max-height 0.2s ease, opacity 0.2s ease;
+}
+
+.mm-item.is-selected .mm-item-detail {
+  max-height: 1.6em;
+  opacity: 1;
+}
+
+.mm-badge {
+  padding: 0.1rem 0.45rem;
+  border: 1px solid currentColor;
+  border-radius: 2px;
+  color: var(--mm-gold);
+  font-size: 0.65rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+.mm-footer {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.8rem clamp(1rem, 6vw, 6rem);
+  border-top: 1px solid color-mix(in srgb, var(--ui-green) 8%, transparent);
+  color: var(--ui-moss);
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+}
+
+@keyframes mm-item-in {
+  from { opacity: 0; transform: translateX(-16px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@media (max-width: 900px) {
+  .mm-layout {
+    grid-template-columns: 1fr;
+    align-content: start;
+    gap: 2rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .mm-hints { display: none; }
+  .mm-brand { margin-bottom: 1.5rem; }
+}

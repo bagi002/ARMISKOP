@@ -22,4 +22,47 @@ function answerProposal(simulationId, proposalId, answer) {
   });
 }
 
-export { answerProposal, fetchMultiplayerStatus, markPlayerNotReady, markPlayerReady };
+// Zauzimanje sjedista (REQ-SW-583); 409 seat_busy znaci da je sjediste aktivno na drugom racunaru.
+function fetchSeats(simulationId) {
+  return requestWarApi(`${base(simulationId)}/seats`, { fallbackMessage: 'Sjedista trenutno nisu dostupna.' });
+}
+
+// Cekaonica (REQ-SW-617): ko je prisutan i da li partija moze da krene; poziv je i heartbeat mog sjedista.
+function fetchLobby(simulationId) {
+  return requestWarApi(`${base(simulationId)}/lobby`, { fallbackMessage: 'Cekaonica trenutno nije dostupna.' });
+}
+
+function claimSeat(simulationId, playerId, { force = false } = {}) {
+  return requestWarApi(`${base(simulationId)}/seats/${playerId}/claim`, { method: 'POST', body: { force }, fallbackMessage: 'Sjediste nije zauzeto.' });
+}
+
+function releaseSeat(simulationId, playerId) {
+  return requestWarApi(`${base(simulationId)}/seats/${playerId}/claim`, { method: 'DELETE', fallbackMessage: 'Sjediste nije oslobodjeno.' });
+}
+
+// Panel "Moja drzava" na Stabu (REQ-SW-584): otvorene stavke i ratovi drzava igraca.
+function fetchCommandSummary(simulationId) {
+  return requestWarApi(`${base(simulationId)}/command-summary`, { fallbackMessage: 'Stanje mojih drzava trenutno nije dostupno.' });
+}
+
+// Jednokratni prelaz sa konfederacije na AI republiku (REQ-SW-612).
+function takeOverConfederationMember(simulationId, memberStateId) {
+  return requestWarApi(`${base(simulationId)}/confederation-takeover`, {
+    method: 'POST',
+    body: { memberStateId },
+    fallbackMessage: 'Preuzimanje republike nije uspjelo.'
+  });
+}
+
+export {
+  answerProposal,
+  claimSeat,
+  fetchCommandSummary,
+  fetchLobby,
+  fetchMultiplayerStatus,
+  fetchSeats,
+  markPlayerNotReady,
+  markPlayerReady,
+  releaseSeat,
+  takeOverConfederationMember
+};

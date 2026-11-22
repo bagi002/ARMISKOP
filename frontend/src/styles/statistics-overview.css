@@ -1,4 +1,4 @@
-/* Statistika: traka stranice, Pregled (lideri i rang lista) i promjene u tabelama (REQ-SW-500) */
+/* Statistika: traka stranice, Pregled (StatTile lideri i rang lista) (REQ-SW-500, REQ-SW-631). */
 .stats-page-bar {
   display: flex;
   flex-wrap: wrap;
@@ -7,7 +7,7 @@
   gap: 0.6rem 1rem;
 }
 
-.stats-page-bar .economy-tabs { margin-bottom: 0; }
+.stats-page-bar .ui-tabs { flex: 1 1 auto; min-width: 0; }
 .stats-period { display: inline-flex; align-items: center; gap: 0.5rem; }
 
 .stats-leaders {
@@ -16,41 +16,32 @@
   gap: 0.7rem;
 }
 
-.stats-leader-card {
+.stats-leader-tile {
+  position: relative;
   display: grid;
-  align-content: start;
-  gap: 0.3rem;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--bg-primary) 45%, transparent);
-  padding: 0.75rem 0.85rem;
-}
-
-.stats-leader-name {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  border: none;
-  background: none;
+  width: 100%;
+  margin: 0;
   padding: 0;
-  color: var(--text-primary);
-  font-weight: 700;
+  border: 1px solid var(--ui-line);
+  background: color-mix(in srgb, var(--ui-bg) 45%, transparent);
+  color: inherit;
+  font: inherit;
   text-align: left;
   cursor: pointer;
 }
 
-.stats-leader-name:hover { text-decoration: underline; }
+.stats-leader-tile:hover { border-color: var(--ui-gold); }
+.stats-leader-tile:focus-visible { outline: 1px solid var(--ui-gold); outline-offset: 1px; }
+.stats-leader-tile .ui-stat { height: 100%; box-sizing: border-box; border: 0; background: transparent; }
 
-.stats-leader-name i {
-  display: inline-block;
-  flex: none;
+.stats-leader-swatch {
+  position: absolute;
+  top: 0.55rem;
+  right: 0.55rem;
   width: 0.7rem;
   height: 0.7rem;
-  border-radius: 50%;
+  z-index: 1;
 }
-
-.stats-leader-value { font-size: 1.15rem; }
-.stats-leader-mover { color: var(--text-secondary); font-size: 0.8rem; }
 
 .stats-sort {
   border: none;
@@ -63,21 +54,21 @@
   cursor: pointer;
 }
 
-.stats-sort.active { color: var(--success); }
+.stats-sort.active { color: var(--ui-gold); }
 .stats-overview-row { cursor: pointer; }
-.stats-overview-row:hover td { background: color-mix(in srgb, var(--success) 8%, transparent); }
+.stats-overview-row:hover td { background: color-mix(in srgb, var(--ui-gold) 8%, transparent); }
 .stats-overview-table .stats-cell-value { display: block; font-weight: 600; }
 .stats-overview-table .stats-cell-meta { display: flex; justify-content: flex-end; gap: 0.45rem; }
 .stats-cell-meta { font-size: 0.75rem; }
-.stats-rank { color: var(--text-secondary); }
-.stats-cell-meta .positive, .stats-leader-mover .positive { color: var(--success); }
-.stats-cell-meta .negative { color: var(--danger, #e06666); }
+.stats-rank { color: var(--ui-dim); }
+.stats-cell-meta .positive { color: var(--ui-green); }
+.stats-cell-meta .negative { color: var(--ui-red); }
 
 .stats-toggle {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  color: var(--text-secondary);
+  color: var(--ui-dim);
   font-size: 0.85rem;
   cursor: pointer;
 }

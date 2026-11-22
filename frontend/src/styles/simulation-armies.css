@@ -1,39 +1,30 @@
-.armies-overview-card {
-  display: grid;
-  gap: 1rem;
-}
-
-.armies-toolbar {
-  display: flex;
-  justify-content: flex-end;
-}
-
+/* Tabele vojske (naoruzanje) u stilu igre (REQ-SW-588): mono zaglavlja, tanke linije, zlatni izbor. Lista vojski je DataTable. */
 .armies-table-wrap {
   overflow: auto;
-  border-radius: 0.7rem;
-  border: 1px solid rgba(86, 129, 105, 0.35);
+  border: 1px solid var(--ui-line);
 }
 
 .armies-table {
   width: 100%;
   border-collapse: collapse;
   min-width: 960px;
-  background: linear-gradient(180deg, rgba(20, 30, 27, 0.7), rgba(11, 17, 15, 0.8));
+  background: var(--ui-surface);
 }
 
 .armies-table th,
 .armies-table td {
-  border-bottom: 1px solid rgba(88, 123, 101, 0.45);
+  border-bottom: 1px solid var(--ui-line);
   padding: 0.62rem 0.55rem;
   text-align: left;
   vertical-align: middle;
 }
 
 .armies-table th {
-  color: var(--text-secondary);
-  font-size: 0.86rem;
-  letter-spacing: 0.03rem;
+  color: var(--ui-dim);
+  font: 12px var(--ui-font-mono);
+  letter-spacing: 0.08em;
   text-transform: uppercase;
+  background: var(--ui-surface-raised);
 }
 
 .armies-table td {
@@ -44,16 +35,11 @@
   border-bottom: none;
 }
 
-.army-row {
-  cursor: pointer;
-  transition: background-color 0.15s ease;
+.armies-table tbody tr:hover td {
+  background: var(--ui-gold-soft);
 }
 
-.army-row:hover {
-  background: rgba(58, 86, 70, 0.3);
-}
-
-.army-modal-card {
+.ui-modal.army-modal-card {
   width: min(860px, calc(100% - 1rem));
 }
 
@@ -62,7 +48,7 @@
 }
 
 .army-weapon-preview {
-  border: 1px dashed rgba(111, 154, 131, 0.45);
+  border: 1px dashed color-mix(in srgb, var(--ui-green-mid) 45%, transparent);
   border-radius: 0.6rem;
   padding: 0.65rem;
   display: grid;
@@ -70,73 +56,10 @@
   align-self: end;
 }
 
-.army-weapon-filter-results {
-  border: 1px solid rgba(88, 133, 110, 0.4);
-  border-radius: 0.6rem;
-  background: rgba(14, 25, 21, 0.72);
-  padding: 0.45rem 0.5rem;
-  display: grid;
-  gap: 0.35rem;
-}
-
-.army-weapon-filter-meta {
-  margin: 0;
-}
-
-.army-filter-weapons-table th,
-.army-filter-weapons-table td {
-  white-space: nowrap;
-}
-
-.army-filter-weapons-table td:first-child {
-  white-space: normal;
-  min-width: 14rem;
-}
-
-.army-filter-weapons-table .button {
-  padding: 0.28rem 0.5rem;
-  min-height: auto;
-}
-
-.army-filter-weapon-selected td {
-  background: rgba(84, 129, 106, 0.24);
-}
-
-.army-purchase-budget-card {
-  border: 1px solid rgba(106, 150, 125, 0.42);
-  border-radius: 0.58rem;
-  background: rgba(21, 36, 30, 0.72);
-  padding: 0.55rem 0.6rem;
-  display: grid;
-  gap: 0.22rem;
-}
-
-.army-purchase-budget-card p {
-  margin: 0;
-}
-
-.army-budget-owner {
-  color: #b9e0ca;
-}
-
-.army-budget-metrics {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.42rem;
-}
-
-.army-budget-remaining.ok {
-  color: #9ad6b3;
-}
-
-.army-budget-remaining.low {
-  color: #e6a2a2;
-}
-
 .army-distribution-preview {
-  border: 1px solid rgba(97, 141, 116, 0.38);
+  border: 1px solid color-mix(in srgb, var(--ui-green-mid) 38%, transparent);
   border-radius: 0.58rem;
-  background: rgba(15, 27, 22, 0.75);
+  background: color-mix(in srgb, var(--ui-bg-raised) 75%, transparent);
   padding: 0.52rem 0.58rem;
   display: grid;
   gap: 0.32rem;
@@ -169,7 +92,7 @@
 }
 
 .army-distribution-list.editable .army-distribution-item {
-  border: 1px solid rgba(99, 142, 119, 0.3);
+  border: 1px solid color-mix(in srgb, var(--ui-green-mid) 30%, transparent);
   border-radius: 0.45rem;
   padding: 0.26rem 0.38rem;
 }
@@ -180,22 +103,9 @@
 }
 
 .army-distribution-total.ok {
-  color: #9ad6b3;
+  color: var(--ui-green);
 }
 
 .army-distribution-total.low {
-  color: #e6a2a2;
-}
-
-.army-target-group-card {
-  border: 1px solid rgba(97, 141, 116, 0.32);
-  border-radius: 0.58rem;
-  background: rgba(14, 24, 21, 0.72);
-  padding: 0.5rem 0.56rem;
-  display: grid;
-  gap: 0.35rem;
-}
-
-.army-target-group-card p {
-  margin: 0;
+  color: var(--ui-blush);
 }

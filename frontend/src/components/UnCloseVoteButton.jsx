@@ -1,13 +1,16 @@
 import { useMultiplayer } from '../context/MultiplayerContext';
+import { GameButton, LockedAction } from './ui';
 
-// U multiplayeru glasanje traje kroz vise poteza i zatvara se samo automatski po pravilima prebrojavanja.
+// Rucno zatvaranje je GM alat (REQ-SW-573); u partiji sa igracima glasanje traje kroz vise poteza i zatvara se samo automatski po pravilima prebrojavanja.
 function UnCloseVoteButton({ isBusy, onClose }) {
-  const { isMultiplayer } = useMultiplayer();
-  if (isMultiplayer) return <small className="muted-text">Glasanje ostaje otvoreno dok se ne dostigne vecina ili ne glasaju sve clanice.</small>;
+  const { canUseGmTools } = useMultiplayer();
+  if (!canUseGmTools) {
+    return <LockedAction hint="glasanje se zatvara samo kada se dostigne vecina ili glasaju sve clanice">Zatvori glasanje</LockedAction>;
+  }
   return (
-    <button type="button" className="button secondary" disabled={isBusy} onClick={onClose}>
+    <GameButton disabled={isBusy} onClick={onClose}>
       Zatvori glasanje
-    </button>
+    </GameButton>
   );
 }
 

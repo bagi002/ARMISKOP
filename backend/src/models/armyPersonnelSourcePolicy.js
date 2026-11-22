@@ -3,18 +3,18 @@ import { isCityOccupied } from './simulationCityOccupationModel.js';
 
 // Izvor vojnika (REQ-SW-319): zvanicni neokupirani gradovi izvornih drzava srazmjerno stanovnistvu;
 // bez njih dijaspora (gradovi sa stanovnicima nacionalnosti drzave, samo ta nacionalnost).
-function buildPersonnelPool({ cities, compositions, sourceStateIds, nationalityStateId, map }) {
+function buildPersonnelPool({ cities, compositions, sourceStateIds, nationalityId, nationalityByState, map }) {
   const own = cities
     .filter((city) => sourceStateIds.has(Number(city.state_id)) && Number(city.population) > 0)
     .filter((city) => !isCityOccupied(map, { cell: Number(city.map_cell), stateId: Number(city.state_id) }))
     .map((city) => ({
-      cityId: Number(city.id), available: Number(city.population), weight: Number(city.population), homeNationality: Number(city.state_id)
+      cityId: Number(city.id), available: Number(city.population), weight: Number(city.population), homeNationality: nationalityByState.get(Number(city.state_id))
     }));
   if (own.length > 0) return { mode: 'cities', entries: own };
 
   const diaspora = cities.map((city) => {
-    const count = Number(compositions.get(Number(city.id))?.get(nationalityStateId) ?? 0);
-    return { cityId: Number(city.id), available: count, weight: count, homeNationality: nationalityStateId };
+    const count = Number(compositions.get(Number(city.id))?.get(nationalityId) ?? 0);
+    return { cityId: Number(city.id), available: count, weight: count, homeNationality: nationalityId };
   }).filter((entry) => entry.available > 0);
   return { mode: 'diaspora', entries: diaspora };
 }
@@ -36,6 +36,7 @@ function allocatePersonnel(pool, count, { limitToAvailable }) {
 function applyCompositionChange(composition, entry, mode, sign) {
   const next = new Map(composition ?? []);
   if (sign > 0) {
+    if (entry.homeNationality === undefined) return next;
     addToComposition(next, new Map([[entry.homeNationality, entry.count]]));
     return next;
   }

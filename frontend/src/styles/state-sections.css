@@ -1,0 +1,37 @@
+/* Moja drzava: isti ritam pokazatelji / odluke / izvjestaj (REQ-SW-625). */
+.state-section-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--ui-space-3);
+}
+.state-section-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: var(--ui-space-4);
+}
+.state-section-columns > * { min-width: 0; }
+.state-section-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ui-space-2);
+}
+.state-section-actions label { display: flex; gap: var(--ui-space-3); align-items: center; }
+.state-education-card { display: grid; gap: var(--ui-space-3); }
+.state-army-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: var(--ui-space-3);
+}
+.state-army-card { display: grid; gap: var(--ui-space-3); align-content: start; }
+.state-army-card-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--ui-space-2); }
+.state-army-card-head .ui-title { margin: 0; font-size: 1.05rem; }
+.state-army-card-bp { color: var(--ui-gold-bright); font-variant-numeric: tabular-nums; font-weight: 700; }
+.state-army-card .ui-panel-head { margin-bottom: 0; }
+.state-army-category-strip { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
+.state-army-facts { display: grid; grid-template-columns: 1fr 1fr; gap: var(--ui-space-3); margin: 0; }
+.state-army-facts dt, .state-army-readiness { color: var(--ui-muted); font-size: 0.8rem; }
+.state-army-facts dd { margin: 0; color: var(--ui-ink); font-variant-numeric: tabular-nums; }
+.state-army-readiness { display: grid; gap: var(--ui-space-2); }
+.state-army-readiness progress { width: 100%; height: 7px; accent-color: var(--ui-green); }

@@ -13,6 +13,8 @@ const advancingSimulations = new Set();
 // Zahtev nosi broj poteza koji je korisnik video, pa server ne obracunava isti potez dvaput (REQ-SW-520).
 function useNextTurnApproval(simulationId, onAdvanced) {
   const [isAdvancing, setIsAdvancing] = useState(false);
+  // Samo sam obracun, bez ucitavanja predloga bitaka (REQ-SW-666).
+  const [isProcessing, setIsProcessing] = useState(false);
   const [error, setError] = useState('');
   const [preview, setPreview] = useState(null);
   const [draft, setDraft] = useState({});
@@ -27,7 +29,13 @@ function useNextTurnApproval(simulationId, onAdvanced) {
 
   const advance = useCallback(
     async (payload, turnNumber) => {
-      const simulation = await executeSimulationNextTurn(simulationId, { ...payload, expectedTurnNumber: turnNumber });
+      setIsProcessing(true);
+      let simulation;
+      try {
+        simulation = await executeSimulationNextTurn(simulationId, { ...payload, expectedTurnNumber: turnNumber });
+      } finally {
+        setIsProcessing(false);
+      }
       setPreview(null);
       setDraft({});
       announceTurnAdvanced(simulationId);
@@ -120,7 +128,7 @@ function useNextTurnApproval(simulationId, onAdvanced) {
     setApprovalError('');
   }, []);
 
-  return { approvalError, approve, cancel, draft, error, isAdvancing, preview, setDraft, startNextTurn };
+  return { approvalError, approve, cancel, draft, error, isAdvancing, isProcessing, preview, setDraft, startNextTurn };
 }
 
 export default useNextTurnApproval;

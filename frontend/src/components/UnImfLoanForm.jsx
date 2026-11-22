@@ -1,4 +1,6 @@
 import { useMultiplayer } from '../context/MultiplayerContext';
+import { GameButton } from './ui';
+
 
 // Predlog MMF kredita: bilo koja drzava predlaze kredit bilo kojoj drzavi; odobrava ga rezolucija (REQ-SW-257).
 function UnImfLoanForm({ draft, states, isBusy, onDraftChange, onSubmit }) {
@@ -45,14 +47,9 @@ function UnImfLoanForm({ draft, states, isBusy, onDraftChange, onSubmit }) {
           onChange={(event) => updateDraft({ installmentCount: event.target.value })} />
       </label>
 
-      <button
-        type="button"
-        className="button primary"
-        disabled={isBusy || !draft.proposerStateId || !draft.toStateId || !draft.principalAmount}
-        onClick={onSubmit}
-      >
+      <GameButton variant="primary" disabled={isBusy || !draft.proposerStateId || !draft.toStateId || !draft.principalAmount} onClick={onSubmit}>
         Sacuvaj predlog
-      </button>
+      </GameButton>
     </div>
   );
 }

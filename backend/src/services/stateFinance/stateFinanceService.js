@@ -14,6 +14,7 @@ import { buildStateIncomeForecast, toAmounts } from './stateIncomeForecast.js';
 import { buildStateIncomeTurns } from './stateIncomeTurns.js';
 import { buildStateObligationForecast, buildStateUnStatus } from './stateObligationForecast.js';
 import { buildStateYearLedgers } from './stateYearLedgers.js';
+import { buildLastTurnActions } from './stateLastTurnActions.js';
 import { listConfederationMemberRows } from '../../repositories/confederation/confederationMemberAdminRepository.js';
 import { resolvePercentageContribution } from '../territoryIncomePolicy.js';
 
@@ -48,11 +49,14 @@ async function getStateFinanceRecord(simulationIdValue, stateIdValue) {
   const confederationMembers = state.isConfederation
     ? presentConfederationMembers(await listConfederationMemberRows(simulation.id, state.id), turnIncomes)
     : [];
+  const expenses = await buildStateExpenseTurns(simulation, state.id, estimatedIncome, expenseForecastAmounts);
+  const lastTurnActions = await buildLastTurnActions(simulation.id, state.id, simulation.turnNumber - 1);
+  if (expenses.last) expenses.last.actions = lastTurnActions;
 
   return {
     simulation: { id: simulation.id, turnNumber: simulation.turnNumber, currentYear: simulation.currentYear, currentMonth: simulation.currentMonth },
     state: { id: state.id, name: state.name, budget: Number(state.budget ?? 0), isConfederation: state.isConfederation },
-    expenses: await buildStateExpenseTurns(simulation, state.id, estimatedIncome, expenseForecastAmounts),
+    expenses,
     incomes: await buildStateIncomeTurns(simulation, state.id, incomeForecastAmounts),
     years: await buildStateYearLedgers(simulation, state.id, { incomeForecast: incomeForecastAmounts, expenseForecast: expenseForecastAmounts }),
     debts: {

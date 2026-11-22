@@ -6,6 +6,17 @@ async function findSimulationMap(simulationId) {
   return mapSimulationMapRow(row);
 }
 
+// Laksi ucitavanje za ekonomiju grada: bez decor JSON-a (REQ-SW-214 / city record posle ulaganja).
+async function findSimulationMapForEconomy(simulationId) {
+  const [row] = await all(
+    `SELECT id, simulation_id, seed, generator_version, cell_km2, grid_cols, grid_rows,
+            land_cells, holders, officials, anchors, version
+       FROM simulation_maps WHERE simulation_id = ?;`,
+    [simulationId]
+  );
+  return mapSimulationMapRow(row ? { ...row, decor: null } : null);
+}
+
 async function hasSimulationMap(simulationId) {
   const [row] = await all('SELECT 1 AS present FROM simulation_maps WHERE simulation_id = ?;', [simulationId]);
   return Boolean(row);
@@ -74,6 +85,7 @@ async function updateBattleMapPlacement(battleId, placement) {
 
 export {
   findSimulationMap,
+  findSimulationMapForEconomy,
   hasSimulationMap,
   insertSimulationMap,
   saveMapAnchors,

@@ -1,10 +1,13 @@
+import { describeRightsDemand, normalizeMemberRules } from '../../../../shared/confederation/index.js';
 import {
-  findConfederationMembership, findStateFlags, insertConfederationMember
+  findConfederationMembership, findStateFlags, insertConfederationMember, updateConfederationContribution
 } from '../../repositories/cabinet/cabinetLookupRepository.js';
+import { findMemberRules, saveMemberRules } from '../../repositories/confederation/confederationRulesRepository.js';
 import { areStatesAtWar } from '../../repositories/diplomacy/diplomacyAccessRepository.js';
 import { applyStateBudgetTransfer } from '../../repositories/simulationStateBudgetTransferRepository.js';
 import { syncStatePots } from '../../repositories/simulationStateBudgetPotRepository.js';
 import { WarError, conflictError } from '../warErrors.js';
+import { executeConfederationRightsPropose } from './rightsProposeExecutor.js';
 
 // Izvrsioci odluka ministara finansija i spoljnih poslova (REQ-SW-427, REQ-SW-428, REQ-SW-441);
 // rade unutar transakcije odgovora na odluku, pa obicne greske postaju WarError (status failed).
@@ -42,10 +45,42 @@ async function executeConfederationJoin(simulationId, decision) {
   return `${memberName} je primljen u konfederaciju ${confederation.name} (doprinos ${contributionPercent}%).`;
 }
 
+// Zahtjev AI republike: doprinos i/ili prava (REQ-SW-614). decision.stateId = konfederacija.
+async function executeConfederationRightsDemand(simulationId, decision) {
+  const { memberId, memberName, contributionPercent, rules } = decision.payload;
+  const membership = await findConfederationMembership(simulationId, Number(memberId));
+  if (!membership || membership.confederationId !== decision.stateId) {
+    throw conflictError('Republika vise nije clanica ove konfederacije.', 'confederation_member_missing');
+  }
+  const existingRules = await findMemberRules(simulationId, Number(memberId));
+  const parts = [];
+  if (contributionPercent !== null && contributionPercent !== undefined) {
+    await updateConfederationContribution(simulationId, Number(memberId), Number(contributionPercent));
+    parts.push(`doprinos ${contributionPercent}%`);
+  }
+  if (rules) {
+    const normalized = normalizeMemberRules({
+      ...rules,
+      // Ne resetuj kontinuum stava pri prihvatu prava (REQ-SW-669).
+      powerBias: existingRules?.powerBias ?? membership.powerBias,
+      independenceDesire: existingRules?.independenceDesire ?? membership.independenceDesire
+    });
+    if (normalized.error) throw conflictError(normalized.error, 'confederation_rules_invalid');
+    await saveMemberRules(simulationId, decision.stateId, Number(memberId), normalized.rules);
+    parts.push(describeRightsDemand({ rules: normalized.rules }));
+  }
+  if (!parts.length) throw conflictError('Zahtjev nema izmjena.', 'confederation_demand_empty');
+  return `Prihvacen zahtjev ${memberName}: ${parts.join('; ')}.`;
+}
+
 const CABINET_DECISION_EXECUTORS = Object.freeze({
   credit_request: executeCredit,
   credit_offer: executeCredit,
-  confederation_join: executeConfederationJoin
+  confederation_join: executeConfederationJoin,
+  confederation_rights_demand: executeConfederationRightsDemand,
+  confederation_rights_propose: executeConfederationRightsPropose,
+  // Depesa sa odgovorom KF samo se procita (REQ-SW-664).
+  confederation_rights_answer: async () => 'Odgovor procitan.'
 });
 
 export { CABINET_DECISION_EXECUTORS };

@@ -11,7 +11,7 @@ function UnMembersGrid({ members, complianceByStateId, isBusy, onEndMembership }
     return (
       <div className="un-empty-state">
         <strong>UN jos nema clanica</strong>
-        <p className="muted-text">Prva drzava koja zatrazi prijem postaje clanica automatski (celina "Prijem").</p>
+        <p className="ui-muted">Prva drzava koja zatrazi prijem postaje clanica automatski (celina "Prijem").</p>
       </div>
     );
   }
@@ -38,7 +38,7 @@ function UnMembersGrid({ members, complianceByStateId, isBusy, onEndMembership }
               isBusy={isBusy} onEndMembership={onEndMembership} />
           ))}
         </div>
-      ) : <p className="muted-text">Nijedna clanica ne odgovara pretrazi.</p>}
+      ) : <p className="ui-muted">Nijedna clanica ne odgovara pretrazi.</p>}
     </div>
   );
 }

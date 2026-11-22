@@ -141,4 +141,4 @@ async function executeTreaties({ simulationId, world, plan, params, report }) {
 
 const TREATY_HANDLER = Object.freeze({ plan: planTreaties, execute: executeTreaties });
 
-export { TREATY_HANDLER };
+export { TREATY_HANDLER, planAnswers };

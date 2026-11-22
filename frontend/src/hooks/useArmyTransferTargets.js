@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { fetchSimulationArmyById } from '../api/simulationsApi';
 
+const EMPTY_GROUPS = [];
+
 function useArmyTransferTargets(simulationId, simulation, sourceArmyId, isOpen) {
   const [targetArmyId, setTargetArmyId] = useState('');
   const [targetArmy, setTargetArmy] = useState(null);
@@ -63,7 +65,7 @@ function useArmyTransferTargets(simulationId, simulation, sourceArmyId, isOpen) 
     loadError,
     setTargetArmyId,
     targetArmy,
-    targetArmyGroups: targetArmy?.groups ?? [],
+    targetArmyGroups: targetArmy?.groups ?? EMPTY_GROUPS,
     targetArmyId,
     targetArmyOptions
   };

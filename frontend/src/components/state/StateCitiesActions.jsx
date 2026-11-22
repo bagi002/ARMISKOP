@@ -1,0 +1,64 @@
+import { useState } from 'react';
+import AdmitConfederationMemberCard from '../confederation/AdmitConfederationMemberCard';
+import AssignTerritoryModal from '../confederation/AssignTerritoryModal';
+import IndependenceActions from '../confederation/IndependenceActions';
+import { GameButton, GameModal } from '../ui';
+import FoundCityModal from './FoundCityModal';
+import StateDevelopmentActions from './StateDevelopmentActions';
+
+// Kompaktna traka odluka na kartici Gradovi: dugmad otvaraju modal, imenik gradova ostaje odmah vidljiv.
+function StateCitiesActions({ simulationId, record, manage }) {
+  const { state } = record;
+  const [modal, setModal] = useState('');
+  const close = () => setModal('');
+  const after = () => {
+    close();
+    manage.onRefresh?.();
+  };
+
+  return (
+    <>
+      <div className="state-cities-actions" role="toolbar" aria-label="Odluke o gradovima">
+        <GameButton size="small" variant="secondary" onClick={() => setModal('infra')}>Ulozi u infrastrukturu...</GameButton>
+        <GameButton size="small" variant="secondary" onClick={() => setModal('found')}>Osnuj grad...</GameButton>
+        {state.isConfederation && state.canInvestMembers ? (
+          <>
+            <GameButton size="small" variant="secondary" onClick={() => setModal('admit')}>Primi clanicu...</GameButton>
+            <GameButton size="small" variant="secondary" disabled={!(state.members ?? []).length} onClick={() => setModal('territory')}>
+              Raspodijeli teritoriju...
+            </GameButton>
+          </>
+        ) : null}
+        <GameButton size="small" variant="ghost" onClick={() => setModal('independence')}>Nezavisnost / republika...</GameButton>
+      </div>
+
+      <GameModal isOpen={modal === 'infra'} eyebrow="Odluke" title="Infrastruktura svih gradova" onClose={close} size="wide">
+        <StateDevelopmentActions kind="infrastructure" {...record} {...manage} />
+      </GameModal>
+
+      {modal === 'found' ? (
+        <FoundCityModal simulationId={simulationId} stateId={state.id} onClose={close} onCreated={after} />
+      ) : null}
+
+      <GameModal isOpen={modal === 'admit'} eyebrow="Konfederacija" title="Primi clanicu" onClose={close} size="wide">
+        <AdmitConfederationMemberCard simulationId={simulationId} stateId={state.id} onDone={after} />
+      </GameModal>
+
+      {modal === 'territory' ? (
+        <AssignTerritoryModal
+          simulationId={simulationId}
+          confederationStateId={state.id}
+          members={state.members ?? []}
+          onClose={close}
+          onDone={after}
+        />
+      ) : null}
+
+      <GameModal isOpen={modal === 'independence'} eyebrow="Teritorija" title="Nezavisnost i republike" onClose={close}>
+        <IndependenceActions simulationId={simulationId} state={state} canManage onDone={after} />
+      </GameModal>
+    </>
+  );
+}
+
+export default StateCitiesActions;

@@ -1,3 +1,4 @@
+import { GameButton } from './ui';
 // Traka alata mape sporazuma: grupe izbora (prikaz, alat, cetka) i "Ponisti".
 function PeaceMapToolbar({ groups, canUndo = false, onUndo = null, children = null }) {
   return (
@@ -17,9 +18,9 @@ function PeaceMapToolbar({ groups, canUndo = false, onUndo = null, children = nu
       ))}
       {children}
       {onUndo ? (
-        <button type="button" className="button ghost peace-map-undo" onClick={onUndo} disabled={!canUndo} title="Ctrl+Z">
+        <GameButton variant="ghost" className="peace-map-undo" onClick={onUndo} disabled={!canUndo} title="Ctrl+Z">
           Ponisti
-        </button>
+        </GameButton>
       ) : null}
     </div>
   );

@@ -5,6 +5,7 @@ import {
   ensureStateCanBecomeConfederation,
   insertGeneratedConfederationMemberStates
 } from './simulationConfederationMemberRepository.js';
+import { requireNationalityId, setTitularNationality } from './nationality/nationalityCatalogRepository.js';
 import { findSimulationById } from './simulationRepository.js';
 import {
   ensureSimulationExists,
@@ -34,6 +35,10 @@ async function convertStateToConfederation(simulationId, stateRow, payload) {
   }
 
   await ensureStateCanBecomeConfederation(simulationId, stateRow.id);
+  // Konfederacija zadrzava svoju titularnu; svaka nova clanica bira iz kataloga (REQ-SW-641).
+  for (const member of payload.conversionMembers) {
+    member.nationalityId = await requireNationalityId(simulationId, member.nationalityId, `Clanica "${member.name}"`);
+  }
   validateTerritorySplit(stateRow, payload.conversionMembers);
 
   await run(
@@ -50,6 +55,7 @@ async function convertStateToConfederation(simulationId, stateRow, payload) {
     color: member.color ?? (stateRow.color ? shadeColor(stateRow.color, index, list.length) : null)
   }));
   const memberIds = await insertGeneratedConfederationMemberStates(simulationId, stateRow.id, members);
+  for (const [index, memberId] of memberIds.entries()) await setTitularNationality(memberId, members[index].nationalityId);
   await splitStateOnMap({
     simulationId,
     stateId: Number(stateRow.id),
@@ -63,6 +69,7 @@ async function createSimulationState(simulationId, payload) {
   await run('BEGIN TRANSACTION;');
 
   try {
+    const nationalityId = await requireNationalityId(simulationId, payload.nationalityId);
     const isConfederation = payload.type === 'confederation' ? 1 : 0;
     const usedColors = (await all('SELECT color FROM simulation_states WHERE simulation_id = ? AND color IS NOT NULL;', [simulationId]))
       .map((row) => row.color);
@@ -74,6 +81,7 @@ async function createSimulationState(simulationId, payload) {
       [simulationId, payload.name, isConfederation, payload.color ?? pickPaletteColor(usedColors, usedColors.length)]
     );
 
+    await setTitularNationality(insertResult.lastID, nationalityId);
     if (payload.type === 'confederation') {
       await replaceConfederationMembers(simulationId, insertResult.lastID, payload.memberBudgets);
     }

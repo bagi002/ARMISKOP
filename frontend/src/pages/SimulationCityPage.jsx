@@ -1,23 +1,25 @@
-import { Link, useParams, useSearchParams } from 'react-router-dom';
+import { useParams, useSearchParams } from 'react-router-dom';
 import { CONFEDERATION_PAYER, CONFEDERATION_PAYER_PARAM } from '../context/ConfederationViewContext';
 import useSimulationCity from '../hooks/useSimulationCity';
 import useCityActions from '../hooks/useCityActions';
 import { useCityPageSelection } from '../hooks/useCityPageSelection';
-import SimulationSidebar from '../components/SimulationSidebar';
 import CityHeader from '../components/CityHeader';
 import CityOccupationBanner from '../components/CityOccupationBanner';
-import EconomyTabs from '../components/EconomyTabs';
+import { EmptyState, LoadingState, GameButton, GameTabs } from '../components/ui';
+import { toGameTabs } from '../utils/dossierUi';
 import CityOverviewTab from '../components/city/CityOverviewTab';
 import CityFactoriesTab from '../components/city/CityFactoriesTab';
 import CityUniversitiesTab from '../components/city/CityUniversitiesTab';
+import CityInfrastructureTab from '../components/city/CityInfrastructureTab';
 import { formatPopulation } from '../utils/cityEconomyUi';
 import { summarizeCityFactories } from '../utils/cityFactoryPanelUi';
 import { resolveCityTabBudget, resolveSpendAmount } from '../utils/stateBudgetSpendUi';
+import useActionToasts from '../hooks/useActionToasts';
 
 function describeWorldMigration(worldMigration) {
   if (worldMigration > 0) return `Prethodni potez svetskom selidbom doslo je ${formatPopulation(worldMigration)} stanovnika (nezaposlenost ispod svetskog proseka).`;
   if (worldMigration < 0) return `Prethodni potez svetskom selidbom otislo je ${formatPopulation(-worldMigration)} stanovnika (nezaposlenost iznad svetskog proseka).`;
-  return 'Selidbom stanovnici zadrzavaju nacionalnost; rodjeni u gradu su nacionalnosti zvanicnog vlasnika grada.';
+  return 'Selidbom stanovnici zadrzavaju nacionalnost; rodjeni se dijele po shemi rodjenih grada.';
 }
 
 // Grad clanice otvoren sa stranice konfederacije: kase, popusti vlade i placanje su konfederacije (REQ-SW-461).
@@ -37,13 +39,15 @@ function cityTabs(city, universities) {
   return [
     { key: 'overview', label: 'Pregled' },
     { key: 'factories', label: 'Fabrike', count: city.factories.length, alert: atRisk > 0 ? `${atRisk} fabrika blizu pada nivoa` : '' },
-    { key: 'universities', label: 'Univerziteti', count: universities.length }
+    { key: 'universities', label: 'Univerziteti', count: universities.length },
+    { key: 'infrastructure', label: 'Infrastruktura' }
   ];
 }
 
 function SimulationCityPage() {
   const { simulationId, cityId } = useParams();
   const { record: loadedRecord, loadError, actionError, notice, busyAction, runAction } = useSimulationCity(simulationId, cityId);
+  useActionToasts({ notice, error: actionError });
   const selection = useCityPageSelection();
   const [searchParams] = useSearchParams();
   const asConfederation = searchParams.get(CONFEDERATION_PAYER_PARAM) === CONFEDERATION_PAYER && Boolean(loadedRecord?.confederationPayer);
@@ -53,16 +57,13 @@ function SimulationCityPage() {
 
   if (loadError) {
     return (
-      <section className="panel-card">
-        <h1>Grad nije dostupan</h1>
-        <p className="form-message error">{loadError}</p>
-        <Link to={`/simulations/${simulationId}/cities`} className="button secondary">Nazad na gradove</Link>
-      </section>
+      <EmptyState title="Grad nije dostupan" message={loadError}
+        action={<GameButton to={`/simulations/${simulationId}/cities`}>Nazad na gradove</GameButton>} />
     );
   }
 
   if (!record) {
-    return <section className="panel-card"><p className="muted-text">Ucitavanje grada...</p></section>;
+    return <LoadingState message="Ucitavanje grada..." />;
   }
 
   const { city, costs, simulation } = record;
@@ -71,7 +72,6 @@ function SimulationCityPage() {
 
   return (
     <div className="simulation-home-layout">
-      <SimulationSidebar mode="simulation" simulationId={simulationId} activeItem="cities" />
       <div className="simulation-main-content city-page city-page-v2">
         <CityHeader
           key={city.id}
@@ -85,21 +85,16 @@ function SimulationCityPage() {
           isSettingCapital={busyAction === 'capital'}
           onSetCapital={actions.setCapital}
         />
-        {actionError ? <p className="form-message error city-page-message" role="alert">{actionError}</p> : null}
-        {notice ? <p className="form-message success city-page-message" role="status">{notice}</p> : null}
         <CityOccupationBanner city={city} />
-        <EconomyTabs tabs={cityTabs(city, universities)} activeKey={selection.tab} onChange={selection.selectTab} />
+        <div className="dossier-tabs"><GameTabs tabs={toGameTabs(cityTabs(city, universities))} activeKey={selection.tab} onChange={selection.selectTab} label="Sekcije grada" /></div>
 
         {selection.tab === 'overview' ? (
           <CityOverviewTab
             city={city}
             nationalities={record.nationalities}
+            birthScheme={record.birthScheme}
             universities={universities}
-            costs={costs}
-            stateBudget={spend('infrastructure')}
-            busyAction={busyAction}
             populationFootnote={describeWorldMigration(city.lastWorldMigration)}
-            onInvestInfrastructure={actions.investInfrastructure}
             onOpenTab={selection.selectTab}
           />
         ) : null}
@@ -132,6 +127,20 @@ function SimulationCityPage() {
             onBuild={actions.buildUniversity}
             onInvest={actions.investInUniversity}
             onUpdate={actions.updateUniversity}
+            stateId={city.stateId}
+          />
+        ) : null}
+        {selection.tab === 'infrastructure' ? (
+          <CityInfrastructureTab
+            city={city}
+            costs={costs}
+            stateBudget={spend('infrastructure')}
+            isBusy={busyAction === 'infrastructure'}
+            onInvest={actions.investInfrastructure}
+            birthScheme={record.birthScheme}
+            payer={payer}
+            isBirthBusy={busyAction === 'birth-share'}
+            onInvestBirth={actions.investBirthShare}
           />
         ) : null}
       </div>

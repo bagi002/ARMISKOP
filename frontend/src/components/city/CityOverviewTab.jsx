@@ -1,16 +1,17 @@
-import { formatEur, formatPopulation } from '../../utils/cityEconomyUi';
+import { formatEur, formatInfrastructure, formatMultiplier, formatPopulation } from '../../utils/cityEconomyUi';
 import { summarizeCityFactories } from '../../utils/cityFactoryPanelUi';
 import { describeGraduateRate } from '../../utils/educationUi';
-import CityInfrastructurePanel from '../CityInfrastructurePanel';
 import CityPopulationCard from '../CityPopulationCard';
+import CityBirthSummary from './CityBirthSummary';
 import NationalityCard from '../NationalityCard';
+import { Chip, GameButton, GamePanel } from '../ui';
 
 function AssetSummaryCard({ title, count, facts, warning, actionLabel, onOpen }) {
   return (
-    <article className="panel-card economy-card asset-summary-card">
+    <GamePanel as="article" className="asset-summary-card">
       <header>
-        <h2>{title} <span className="city-count-pill">{count}</span></h2>
-        <button type="button" className="button secondary" onClick={onOpen}>{actionLabel}</button>
+        <h3 className="ui-title">{title} {count === null ? null : <Chip>{count}</Chip>}</h3>
+        <GameButton onClick={onOpen}>{actionLabel}</GameButton>
       </header>
       <dl>
         {facts.map((fact) => (
@@ -18,12 +19,12 @@ function AssetSummaryCard({ title, count, facts, warning, actionLabel, onOpen })
         ))}
       </dl>
       {warning ? <p className="asset-summary-warning">{warning}</p> : null}
-    </article>
+    </GamePanel>
   );
 }
 
-// Kartica "Pregled": stanovnistvo i nacionalnosti levo; infrastruktura i zbir fabrika/univerziteta desno.
-function CityOverviewTab({ city, nationalities, universities, costs, stateBudget, busyAction, populationFootnote, onInvestInfrastructure, onOpenTab }) {
+// Kartica "Pregled": stanovnistvo i nacionalnosti levo; zbir infrastrukture, fabrika i univerziteta desno (ulaganja su po karticama).
+function CityOverviewTab({ city, nationalities, birthScheme, universities, populationFootnote, onOpenTab }) {
   const factories = summarizeCityFactories(city);
   const openUniversities = universities.filter((university) => !university.isClosed);
   return (
@@ -31,16 +32,20 @@ function CityOverviewTab({ city, nationalities, universities, costs, stateBudget
       <aside className="city-layout-aside">
         <CityPopulationCard city={city} />
         <NationalityCard variant="compact" nationalities={nationalities} homeLabel="domaci" footnote={populationFootnote} />
+        <CityBirthSummary scheme={birthScheme} onOpen={() => onOpenTab('infrastructure')} />
       </aside>
       <div className="city-layout-main">
-        <CityInfrastructurePanel
-          city={city}
-          costs={costs}
-          stateBudget={stateBudget}
-          isBusy={busyAction === 'infrastructure'}
-          onInvest={onInvestInfrastructure}
-        />
         <div className="asset-summary-grid">
+          <AssetSummaryCard
+            title="Infrastruktura"
+            count={null}
+            actionLabel="Ulozi u infrastrukturu"
+            onOpen={() => onOpenTab('infrastructure')}
+            facts={[
+              { label: 'Nivo', value: formatInfrastructure(city.infrastructure) },
+              { label: 'Privlacnost', value: formatMultiplier(city.infrastructureAttraction) }
+            ]}
+          />
           <AssetSummaryCard
             title="Fabrike"
             count={factories.count}

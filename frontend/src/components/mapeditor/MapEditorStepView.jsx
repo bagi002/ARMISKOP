@@ -1,0 +1,50 @@
+import CreateSimulationCitiesStep from '../CreateSimulationCitiesStep';
+import CreateSimulationPreviewStep from '../CreateSimulationPreviewStep';
+import DecorEditorStep from '../map/DecorEditorStep';
+import MapLayoutEditor from '../map/MapLayoutEditor';
+import { GameButton } from '../ui';
+import GeographyPaintEditor from './GeographyPaintEditor';
+import MapEditorNationalitiesStep from './MapEditorNationalitiesStep';
+import MapEditorScenarioStep from './MapEditorScenarioStep';
+import MapEditorStatesStep from './MapEditorStatesStep';
+
+// Platno editora (REQ-SW-585): postojeci koraci carobnjaka nad zajednickim nacrtom mape; raspored je
+// generator ili rucna geografija sa cetkom (REQ-SW-594); Scenario (REQ-SW-607) zadaje pocetne vojske.
+function MapEditorStepView({ stepKey, draft }) {
+  const { editor, entries } = draft;
+  if (stepKey === 'states') return <MapEditorStatesStep draft={draft} />;
+  if (stepKey === 'layout' && draft.geography) return <GeographyPaintEditor draft={draft} />;
+  if (stepKey === 'layout') {
+    return (
+      <div className="geo-layout-wrap">
+        <div className="geo-freeze-bar">
+          <span>Generisani kontinent. Za rucno crtanje granica, kopna i mora zamrzni trenutni raspored.</span>
+          <GameButton size="small" variant="primary" onClick={draft.freezeGeography} disabled={!editor.result || !editor.isResultCurrent}>
+            Rucno uredjivanje (cetka)
+          </GameButton>
+        </div>
+        <MapLayoutEditor editor={editor} entries={entries} groups={draft.groups} />
+      </div>
+    );
+  }
+  if (stepKey === 'cities') {
+    return (
+      <CreateSimulationCitiesStep plans={draft.cityPlans} cityNames={draft.cityNames} cityMarkers={draft.cityMarkers} editor={editor}
+        onCityNameChange={draft.renameCity} onCityMove={draft.moveCity}
+        onCityPositionReset={draft.resetCity} onAllCityPositionsReset={draft.resetAllCities} />
+    );
+  }
+  if (stepKey === 'decor') {
+    return (
+      <DecorEditorStep result={editor.result} mapSeed={editor.state.seed}
+        colorOf={(key) => editor.state.colors[key] ?? '#6b7a74'}
+        nameOf={(key) => entries.find((entry) => entry.key === key)?.name ?? ''}
+        cityMarkers={draft.cityMarkers} editor={draft.decorEditor} />
+    );
+  }
+  if (stepKey === 'nationalities') return <MapEditorNationalitiesStep draft={draft} />;
+  if (stepKey === 'scenario') return <MapEditorScenarioStep draft={draft} />;
+  return <CreateSimulationPreviewStep simulationName={draft.name} startYear={draft.startYear} editor={editor} entries={entries} cityMarkers={draft.cityMarkers} />;
+}
+
+export default MapEditorStepView;

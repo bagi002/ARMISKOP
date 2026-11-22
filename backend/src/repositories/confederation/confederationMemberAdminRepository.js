@@ -22,7 +22,7 @@ async function listEligibleAdmitStates(simulationId, confederationStateId) {
      FROM simulation_states s
      WHERE s.simulation_id = ?
        AND s.is_confederation = 0
-       AND COALESCE(s.is_un_entity, 0) = 0
+       AND COALESCE(s.is_un_entity, 0) = 0 AND s.absorbed_into_state_id IS NULL
        AND s.id <> ?
        AND NOT EXISTS (
          SELECT 1 FROM simulation_confederation_members m

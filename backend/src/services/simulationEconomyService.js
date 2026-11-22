@@ -11,6 +11,7 @@ import { syncSimulationCitiesInTransaction } from '../repositories/simulationCit
 import { loadCityEconomyContext } from '../repositories/simulationCityEconomyContextRepository.js';
 import { resolveCityOccupation } from '../models/simulationCityOccupationModel.js';
 import { presentNationalities } from '../models/simulationNationalityModel.js';
+import { buildCityBirthScheme } from './nationality/birthSchemeService.js';
 import { listCityNationalities } from '../repositories/simulationCityNationalityRepository.js';
 import {
   findLastEconomyTurn,
@@ -25,12 +26,14 @@ import { parsePositiveInteger } from './simulationEconomyValidation.js';
 import { loadPotBalances } from '../repositories/simulationStateBudgetPotRepository.js';
 import { loadConfederationPayer } from './confederationInvestmentPayer.js';
 import { withConfederationFilterStates } from '../repositories/simulationConfederationFilterRepository.js';
+import { runExclusive } from '../middleware/writeMutex.js';
 
 async function loadEconomySimulation(simulationIdValue) {
   const simulationId = parsePositiveInteger(simulationIdValue, 'ID simulacije');
   const simulation = await findSimulationEconomyHeader(simulationId);
   if (!simulation) throw notFoundError('Simulacija nije pronadjena.', 'simulation_not_found');
-  await syncSimulationCitiesInTransaction(simulationId);
+  // Sync pise u bazu: mora ici kroz writeMutex da ne upadnemo u tudju transakciju poteza.
+  await runExclusive(() => syncSimulationCitiesInTransaction(simulationId));
   return simulation;
 }
 
@@ -129,14 +132,19 @@ async function buildCityRecord(simulation, cityId) {
   const context = await loadCityEconomyContext(simulation.id);
   const occupation = resolveCityOccupation(context.map, city);
   const presented = withOccupiedFromName(presentCity(city, factories, context), await listStateNamesById(simulation.id));
+  const confederationPayer = await loadConfederationPayer(simulation.id, city.stateId);
   const homeStateId = occupation.officialStateId ?? city.stateId;
   return {
     simulation,
     city: presented,
-    nationalities: presentNationalities(await listCityNationalities(city.id), [homeStateId]),
+    nationalities: presentNationalities(
+      await listCityNationalities(city.id),
+      [context.nationalityByState.get(Number(homeStateId))].filter(Boolean)
+    ),
+    birthScheme: await buildCityBirthScheme(simulation.id, city, context.nationalityByState, confederationPayer),
     stateBudget: await findStateBudget(city.stateId),
     stateBudgetPots: await loadPotBalances(city.stateId),
-    confederationPayer: await loadConfederationPayer(simulation.id, city.stateId),
+    confederationPayer,
     costs: presentCityCosts(presented, factories.length),
     suggestedFactoryName: pickDefaultFactoryName(city.name, factories.length, await listSimulationFactoryNames(simulation.id)),
     ...(await buildCityEducation(city, presented.isOccupied))

@@ -21,7 +21,7 @@ async function loadUnMemberMetrics(simulationId, stateId = null) {
       SELECT id, name, is_confederation, starting_budget, territories
       FROM simulation_states
       WHERE simulation_id = ?
-        AND (? IS NULL OR id = ?);
+        AND (? IS NULL OR id = ?) AND absorbed_into_state_id IS NULL;
     `,
     [simulationId, stateId, stateId]
   );

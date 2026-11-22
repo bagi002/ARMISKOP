@@ -1,0 +1,95 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import {
+  DEFAULT_EQUAL_STARTING_INFRASTRUCTURE,
+  normalizeMapScenario,
+  scenarioDefinesArmies
+} from '../../shared/game/mapScenario.js';
+
+// Scenariji ugradjenih mapa (REQ-SW-608): bez vojski/fabrika/univerziteta, jednaka infrastruktura, samo planirana imena.
+process.env.ARMISKOP_DB_PATH = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'armiskop-builtin-scenario-')), 'maps.sqlite');
+
+const { all, initializeDatabase } = await import('../src/config/database.js');
+const { getMapTemplate, listMapCatalog } = await import('../src/services/maps/mapCatalogService.js');
+const { listTemplateStateNames, validateMapTemplate } = await import('../src/services/maps/mapTemplateFormat.js');
+const { createSimulationFromTemplate } = await import('../src/services/maps/templateCreationService.js');
+const { default: app } = await import('../src/app.js');
+
+await initializeDatabase();
+const server = app.listen(0);
+test.after(() => server.close());
+
+const BUILTIN_EMPTY_START = ['balkan-1960', 'srednja-evropa', 'zapadna-evropa', 'skandinavija'];
+const BUILTIN_WITH_SCENARIO = [...BUILTIN_EMPTY_START, 'balkan-1997'];
+
+test('ugradjene evropske mape imaju scenario: sve drzave bez vojske, planirana imena, jednaka infrastruktura', () => {
+  for (const id of BUILTIN_EMPTY_START) {
+    const { template } = getMapTemplate(id);
+    validateMapTemplate(template);
+    const names = listTemplateStateNames(template);
+    const memberNames = template.states.flatMap((state) => (state.memberStates ?? []).map((member) => member.name));
+    const { scenario, error } = normalizeMapScenario(template.scenario, names, { memberNames });
+    assert.equal(error, undefined, id);
+    assert.equal(scenario.startingInfrastructure, DEFAULT_EQUAL_STARTING_INFRASTRUCTURE, id);
+    assert.ok(Object.keys(scenario.armyNames).length > 0, id);
+    for (const name of names) {
+      assert.equal(scenarioDefinesArmies(scenario, name), true, `${id}: ${name}`);
+      assert.deepEqual(scenario.armies[name], [], `${id}: ${name} bez vojske`);
+    }
+    const catalog = listMapCatalog().find((entry) => entry.id === id);
+    assert.equal(catalog.hasScenario, true, id);
+  }
+});
+
+test('Balkan 1997 scenario: specijalne policije entiteta do 500, ostale drzave bez vojske', () => {
+  const { template } = getMapTemplate('balkan-1997');
+  validateMapTemplate(template);
+  const names = listTemplateStateNames(template);
+  const memberNames = template.states.flatMap((state) => (state.memberStates ?? []).map((member) => member.name));
+  const { scenario, error } = normalizeMapScenario(template.scenario, names, { memberNames });
+  assert.equal(error, undefined);
+  assert.equal(scenario.startingInfrastructure, DEFAULT_EQUAL_STARTING_INFRASTRUCTURE);
+  for (const name of ['Republika Srpska', 'Federacija BiH']) {
+    assert.equal(scenario.armies[name].length, 1, name);
+    assert.equal(scenario.armies[name][0].personnel, 500, name);
+    assert.equal(scenario.confederationRules[name].armyLimit, 500, name);
+  }
+  for (const name of names.filter((entry) => !['Republika Srpska', 'Federacija BiH'].includes(entry))) {
+    assert.deepEqual(scenario.armies[name], [], `${name} bez vojske`);
+  }
+});
+
+test('nova igra iz ugradjene mape: 0 vojski (osim BiH entiteta 1997), 0 fabrika, 0 univerziteta, jednaka infrastruktura', async () => {
+  for (const id of BUILTIN_WITH_SCENARIO) {
+    const simulation = await createSimulationFromTemplate({
+      mapTemplateId: id,
+      mode: 'single_player',
+      players: [{ name: 'Igrac' }],
+      stateControl: { s0: 0 }
+    });
+    const simulationId = Number(simulation.id);
+    const [armies] = await all('SELECT COUNT(*) AS total FROM simulation_armies WHERE simulation_id = ?;', [simulationId]);
+    const [factories] = await all('SELECT COUNT(*) AS total FROM simulation_factories WHERE simulation_id = ?;', [simulationId]);
+    const [universities] = await all('SELECT COUNT(*) AS total FROM simulation_universities WHERE simulation_id = ?;', [simulationId]);
+    const cities = await all('SELECT infrastructure FROM simulation_cities WHERE simulation_id = ?;', [simulationId]);
+    const expectedArmies = id === 'balkan-1997' ? 2 : 0;
+    assert.equal(Number(armies.total), expectedArmies, id);
+    if (id === 'balkan-1997') {
+      const units = await all(
+        `SELECT g.personnel, g.unit_type FROM simulation_army_groups g
+         JOIN simulation_armies a ON a.id = g.army_id
+         WHERE a.simulation_id = ? AND g.is_default = 0 AND g.group_type = 'unit';`,
+        [simulationId]
+      );
+      assert.equal(units.length, 2);
+      assert.ok(units.every((row) => Number(row.personnel) === 500 && row.unit_type === 'special'));
+    }
+    assert.equal(Number(factories.total), 0, id);
+    assert.equal(Number(universities.total), 0, id);
+    assert.ok(cities.length > 0, id);
+    assert.ok(cities.every((city) => Number(city.infrastructure) === DEFAULT_EQUAL_STARTING_INFRASTRUCTURE), id);
+  }
+});

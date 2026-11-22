@@ -5,13 +5,13 @@
   align-items: center;
   gap: 0.9rem;
   padding: 0.7rem 1rem;
-  border-left: 3px solid var(--text-secondary);
+  border-left: 3px solid var(--ui-dim);
 }
 
-.state-alert + .state-alert { border-top: 1px solid color-mix(in srgb, var(--border) 50%, transparent); }
-.state-alert.bad { border-left-color: var(--danger); background: color-mix(in srgb, var(--danger) 7%, transparent); }
-.state-alert.warn { border-left-color: #d2ad5a; }
-.state-alert.info { border-left-color: var(--accent-hover); }
+.state-alert + .state-alert { border-top: 1px solid color-mix(in srgb, var(--ui-forest) 50%, transparent); }
+.state-alert.bad { border-left-color: var(--ui-red); background: color-mix(in srgb, var(--ui-red) 7%, transparent); }
+.state-alert.warn { border-left-color: var(--ui-gold); }
+.state-alert.info { border-left-color: var(--ui-green-mid); }
 
 .state-alert-tag {
   justify-self: start;
@@ -23,13 +23,13 @@
   text-transform: uppercase;
 }
 
-.state-alert.bad .state-alert-tag { background: color-mix(in srgb, var(--danger) 22%, transparent); color: var(--danger); }
-.state-alert.warn .state-alert-tag { background: color-mix(in srgb, #d2ad5a 20%, transparent); color: #d2ad5a; }
-.state-alert.info .state-alert-tag { background: color-mix(in srgb, var(--accent) 25%, transparent); color: var(--text-primary); }
+.state-alert.bad .state-alert-tag { background: color-mix(in srgb, var(--ui-red) 22%, transparent); color: var(--ui-red); }
+.state-alert.warn .state-alert-tag { background: color-mix(in srgb, var(--ui-gold) 20%, transparent); color: var(--ui-gold); }
+.state-alert.info .state-alert-tag { background: color-mix(in srgb, var(--ui-green-deep) 25%, transparent); color: var(--ui-ink); }
 
 .state-alert-text { display: grid; gap: 0.1rem; min-width: 0; }
 .state-alert-text strong { font-size: 0.92rem; }
-.state-alert-text span { color: var(--text-secondary); font-size: 0.82rem; }
+.state-alert-text span { color: var(--ui-dim); font-size: 0.82rem; }
 .state-alert-action { padding: 0.3rem 0.7rem; font-size: 0.82rem; white-space: nowrap; }
 
-.state-alert-dot { width: 0.6rem; height: 0.6rem; border-radius: 50%; background: var(--success); flex: none; }
+.state-alert-dot { width: 0.6rem; height: 0.6rem; border-radius: 50%; background: var(--ui-green); flex: none; }

@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import { fetchMarketPolicy, updateMarketPolicy } from '../../api/simulationProcurementApi';
+import useActionToasts from '../../hooks/useActionToasts';
+import { ErrorState, GameButton, GamePanel } from '../ui';
 
 // Globalna politika trzista koju podesava GM (REQ-SW-175): granice cena, penali, kredit i ucenje agenata; velicina industrije je samo prikaz.
 const PERCENT_FIELDS = [
@@ -20,12 +22,13 @@ function toForm(policy) {
 function MarketPolicyEditor({ simulationId, onSaved }) {
   const [form, setForm] = useState(null);
   const [status, setStatus] = useState({ isBusy: false, error: '', message: '' });
+  useActionToasts({ notice: status.message });
 
   useEffect(() => {
     fetchMarketPolicy(simulationId).then((policy) => setForm(toForm(policy))).catch((error) => setStatus({ isBusy: false, error: error.message, message: '' }));
   }, [simulationId]);
 
-  if (!form) return status.error ? <p className="form-message error">{status.error}</p> : null;
+  if (!form) return status.error ? <ErrorState message={status.error} /> : null;
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -42,13 +45,12 @@ function MarketPolicyEditor({ simulationId, onSaved }) {
   };
 
   return (
-    <form className="panel-card simulation-form companies-policy-form" onSubmit={handleSubmit}>
-      <h2>Politika trzista (GM)</h2>
-      <p className="muted-text">
+    <GamePanel as="form" eyebrow="GM" title="Politika trzista" chamfered={false} className="co-form companies-policy-form" onSubmit={handleSubmit}>
+      <p className="so-note">
         Velicina industrije: {Math.round(Number(form.industryFactor) * 100)}% prihoda drzava po potezu. Odredjena je pri prvoj inicijalizaciji
         kompanija; kapacitet posle toga raste i opada samo odlukama firmi.
       </p>
-      <div className="form-grid">
+      <div className="co-fields">
         {PERCENT_FIELDS.map((field) => (
           <label key={field.key}>
             {field.label}
@@ -67,12 +69,11 @@ function MarketPolicyEditor({ simulationId, onSaved }) {
           Ucenje agenata: parametri se korak po korak pomeraju prema trzistu i eksperimentima (iskljuceno = parametri miruju)
         </label>
       </div>
-      {status.error ? <p className="form-message error">{status.error}</p> : null}
-      {status.message ? <p className="form-message success">{status.message}</p> : null}
-      <div className="form-actions">
-        <button type="submit" className="button primary" disabled={status.isBusy}>{status.isBusy ? 'Cuvanje...' : 'Sacuvaj politiku'}</button>
+      {status.error ? <p className="so-note is-error" role="alert">{status.error}</p> : null}
+      <div className="co-actions">
+        <GameButton variant="primary" type="submit" disabled={status.isBusy}>{status.isBusy ? 'Cuvanje...' : 'Sacuvaj politiku'}</GameButton>
       </div>
-    </form>
+    </GamePanel>
   );
 }
 

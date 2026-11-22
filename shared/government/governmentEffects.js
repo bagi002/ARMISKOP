@@ -23,8 +23,8 @@ function resolveTransitTurns(baseTurns, bonuses) {
 }
 
 // Red i mir: prag udela nacionalnosti za ustanak protiv drzave, osnovno 80%, najvise 92%.
-function resolveUprisingThreshold(bonuses) {
-  return Math.min(0.99, UPRISING_NATIONAL_SHARE + Math.max(0, bonusValue(bonuses, 'uprisingThreshold')));
+function resolveUprisingThreshold(bonuses, baseShare = UPRISING_NATIONAL_SHARE) {
+  return Math.min(0.99, baseShare + Math.max(0, bonusValue(bonuses, 'uprisingThreshold')));
 }
 
 // Integrator: u gradu koji drzava zvanicno drzi (nije okupiran) udeo `rate` stanovnika drugih

@@ -1,46 +1,92 @@
-/* Diplomatija: matrica odnosa, sporazumi, ponude i kartica Odnosi (REQ-SW-371). */
-.diplomacy-page { display: grid; gap: 1rem; }
-.diplomacy-columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); gap: 1rem; }
+/* Diplomatija: Ministarstvo spoljnih poslova (REQ-SW-591), matrica odnosa, sporazumi, ponude i kartica Odnosi (REQ-SW-371). */
+.diplomacy-columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr)); gap: 1rem; }
 .diplomacy-columns h2, .diplomacy-columns h3 { margin-top: 0; }
 
+/* Matrica odnosa */
 .diplomacy-matrix-scroll { overflow: auto; max-height: 34rem; }
-.diplomacy-matrix { border-collapse: collapse; font-size: .78rem; }
-.diplomacy-matrix th, .diplomacy-matrix td { border: 1px solid var(--border); padding: .25rem .4rem; text-align: center; white-space: nowrap; }
-.diplomacy-matrix thead th { position: sticky; top: 0; background: var(--bg-secondary); z-index: 1; }
-.diplomacy-matrix tbody th { position: sticky; left: 0; background: var(--bg-secondary); text-align: left; }
+.diplomacy-matrix { border-collapse: collapse; font: 12px var(--ui-font-mono); color: var(--ui-ink); }
+.diplomacy-matrix th, .diplomacy-matrix td { border: 1px solid var(--ui-line); padding: .25rem .4rem; text-align: center; white-space: nowrap; }
+.diplomacy-matrix thead th { position: sticky; top: 0; background: var(--ui-surface-raised); color: var(--ui-dim); z-index: 1; }
+.diplomacy-matrix tbody th { position: sticky; left: 0; background: var(--ui-surface-raised); text-align: left; font-family: var(--ui-font-body); }
 .diplomacy-matrix-head { display: inline-block; max-width: 6rem; overflow: hidden; text-overflow: ellipsis; }
-.diplomacy-cell.self { color: var(--text-secondary); }
+.diplomacy-cell.self { color: var(--ui-dim); }
 
-.tone-friendly { background: #3f8a5a66; }
-.tone-warm { background: #6c9b7944; }
-.tone-neutral { background: transparent; }
-.tone-cold { background: #b0805244; }
-.tone-hostile { background: #b0464666; }
+/* Nivoi odnosa: prijateljski/dobri zeleno, neutralni bez boje, hladni zlatno, neprijateljski crveno. */
+.diplomacy-cell.tone-friendly, .diplomacy-pill.tone-friendly { background: var(--ui-green-soft); color: var(--ui-green); }
+.diplomacy-cell.tone-warm, .diplomacy-pill.tone-warm { background: color-mix(in srgb, var(--ui-green-soft) 55%, transparent); }
+.diplomacy-cell.tone-neutral, .diplomacy-pill.tone-neutral { background: transparent; }
+.diplomacy-cell.tone-cold, .diplomacy-pill.tone-cold { background: var(--ui-gold-soft); }
+.diplomacy-cell.tone-hostile, .diplomacy-pill.tone-hostile { background: var(--ui-red-soft); color: var(--ui-red); }
 
+/* Ponude, sporazumi i povodi kao depese */
 .diplomacy-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
-.diplomacy-item { display: flex; justify-content: space-between; gap: .8rem; padding: .6rem .7rem; border: 1px solid var(--border); border-radius: .6rem; background: var(--bg-tertiary); }
+.diplomacy-item {
+  display: flex; justify-content: space-between; gap: .8rem; padding: .6rem .75rem;
+  border: 1px solid var(--ui-line); border-left: 3px solid var(--ui-line-strong); background: var(--ui-surface-raised); color: var(--ui-ink);
+}
 .diplomacy-item > div:first-child { display: grid; gap: .15rem; }
-.diplomacy-item.kind-ultimatum { border-color: #b0464688; }
-.diplomacy-item.kind-alliance_call { border-color: #f2b84b88; }
-.diplomacy-item.status-broken { border-color: #b0464688; }
+.diplomacy-item strong { font-family: var(--ui-font-display); text-transform: uppercase; letter-spacing: .04em; }
+.diplomacy-item .muted-text { color: var(--ui-dim); }
+.diplomacy-item.kind-ultimatum, .diplomacy-item.status-broken { border-left-color: var(--ui-red); }
+.diplomacy-item.kind-alliance_call { border-left-color: var(--ui-gold); }
 .diplomacy-item-side { display: flex; gap: .4rem; align-items: flex-start; flex-wrap: wrap; justify-content: flex-end; }
-.diplomacy-badge { font-size: .7rem; text-transform: uppercase; letter-spacing: .08em; color: var(--text-secondary); }
-.diplomacy-quote { font-style: italic; }
+.diplomacy-quote { font-style: italic; color: var(--ui-ink-soft); }
 
-.diplomacy-events { list-style: none; margin: 0; padding: 0; display: grid; gap: .35rem; font-size: .82rem; }
-.diplomacy-events li { display: flex; flex-wrap: wrap; gap: .5rem; align-items: baseline; border-bottom: 1px solid var(--border); padding-bottom: .3rem; }
-.diplomacy-event-turn { color: var(--text-secondary); min-width: 2.5rem; }
-.diplomacy-event-kind { font-weight: 600; }
-.delta-up { color: var(--success); }
-.delta-down { color: var(--danger); }
+/* Dogadjaji */
+.diplomacy-events { list-style: none; margin: 0; padding: 0; display: grid; gap: .35rem; font-size: .85rem; color: var(--ui-ink); }
+.diplomacy-events li { display: flex; flex-wrap: wrap; gap: .5rem; align-items: baseline; border-bottom: 1px solid var(--ui-line); padding-bottom: .3rem; }
+.diplomacy-events .muted-text { color: var(--ui-dim); }
+.diplomacy-event-turn { color: var(--ui-gold); min-width: 2.5rem; font-family: var(--ui-font-mono); }
+.diplomacy-event-kind { font-weight: 600; text-transform: uppercase; font-size: .75rem; letter-spacing: .06em; }
+.delta-up { color: var(--ui-green); }
+.delta-down { color: var(--ui-red); }
 
-.diplomacy-ranking { list-style: none; margin: 0; padding: 0; display: grid; gap: .3rem; }
-.diplomacy-ranking li { display: flex; justify-content: space-between; gap: .5rem; }
-.diplomacy-pill { padding: 0 .5rem; border-radius: 999px; border: 1px solid var(--border); font-weight: 600; }
-
-.diplomacy-tab { display: grid; gap: 1rem; }
-.diplomacy-tab-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
-.diplomacy-tab-head h2 { margin: 0; }
+/* Forme ponuda */
 .diplomacy-form { display: grid; gap: .6rem; max-width: 34rem; }
 .diplomacy-form label { display: grid; gap: .2rem; font-size: .8rem; }
 .diplomacy-form-actions { display: flex; gap: .5rem; flex-wrap: wrap; }
+
+/* Ministarstvo spoljnih poslova: izbor drzave i mreza kartica */
+.ministry-focus { display: inline-flex; align-items: center; gap: 8px; color: var(--ui-dim); font: 12px var(--ui-font-mono); text-transform: uppercase; letter-spacing: .1em; }
+.ministry-grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+.ministry-card {
+  --tone: var(--ui-line-strong);
+  display: grid; gap: 8px; padding: 10px 12px; background: var(--ui-surface-raised); color: var(--ui-ink);
+  border: 1px solid var(--ui-line); border-top: 3px solid var(--state-color);
+}
+.ministry-card.is-green { --tone: var(--ui-green); }
+.ministry-card.is-gold { --tone: var(--ui-gold); }
+.ministry-card.is-red { --tone: var(--ui-red); }
+.ministry-card-head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.ministry-card-swatch { width: 10px; height: 10px; background: var(--state-color); transform: rotate(45deg); }
+.ministry-card-name { font: 600 15px var(--ui-font-display); text-transform: uppercase; letter-spacing: .04em; }
+.ministry-card-relation { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.ministry-card-value { font: 600 26px var(--ui-font-display); color: var(--tone); }
+.ministry-card-meter { position: relative; height: 4px; background: var(--ui-line); }
+.ministry-card-meter::after { content: ''; position: absolute; left: 50%; top: -2px; bottom: -2px; width: 1px; background: var(--ui-dim); }
+.ministry-card-meter span { position: absolute; top: 0; bottom: 0; background: var(--tone); }
+.ministry-card-foot { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.ministry-card-rep { color: var(--ui-dim); font: 12px var(--ui-font-mono); margin-right: auto; }
+
+/* Diplomatski pregled tudje drzave (REQ-SW-615): UI kit (GamePanel/StatTile), bez GM tabova. */
+.diplomatic-state-page { gap: var(--ui-space-4); }
+.diplomatic-state-actions { display: flex; flex-wrap: wrap; gap: var(--ui-space-2); justify-content: flex-end; }
+.diplomatic-state-hero {
+  border-left: 4px solid var(--state-color, var(--ui-line-strong));
+  background: linear-gradient(100deg, color-mix(in srgb, var(--state-color, var(--ui-line)) 14%, transparent), transparent 55%);
+}
+.diplomatic-state-identity { display: flex; align-items: center; gap: var(--ui-space-3); flex-wrap: wrap; }
+.diplomatic-state-emblem {
+  width: 3rem; height: 3rem; display: grid; place-items: center;
+  background: color-mix(in srgb, var(--state-color, var(--ui-line)) 28%, transparent);
+  color: var(--ui-ink); font: 700 1rem var(--ui-font-display); letter-spacing: .06em;
+}
+.diplomatic-state-meta { display: grid; gap: var(--ui-space-1); min-width: 0; }
+.diplomatic-state-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.diplomatic-state-rep { color: var(--ui-dim); font: 12px var(--ui-font-mono); }
+.diplomatic-state-relation.is-green { --tone: var(--ui-green); }
+.diplomatic-state-relation.is-gold { --tone: var(--ui-gold); }
+.diplomatic-state-relation.is-red { --tone: var(--ui-red); }
+.diplomatic-state-relation-row { display: flex; align-items: baseline; gap: var(--ui-space-2); margin-top: var(--ui-space-2); }
+.diplomatic-state-relation-value { font: 600 2rem var(--ui-font-display); color: var(--tone, var(--ui-ink)); }
+.diplomatic-state-treaties { display: flex; flex-wrap: wrap; gap: 6px; margin-top: var(--ui-space-2); }

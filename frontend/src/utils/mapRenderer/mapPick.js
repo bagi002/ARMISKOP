@@ -8,7 +8,7 @@ import { resolvePlateRect } from './unitSymbolCanvas.js';
 // Pogodak misa (REQ-SW-341, REQ-SW-351, REQ-SW-357): oznaka jedinice (ista podloga kao crtanje),
 // ikona bitke, vazduhoplovna baza, grad, pa celija i njen drzalac.
 // preferCity: za Garnizon/Bazu klik na oznaku u gradu racuna se kao klik na grad (REQ-SW-351).
-const BATTLE_HIT_PX = 13;
+const BATTLE_HIT_PX = 17;
 const CITY_HIT_PADDING_PX = 4;
 const UNIT_HIT_PAD_PX = 4;
 

@@ -1,3 +1,4 @@
+import { matchesHubTab } from './warHubUi.js';
 import { resolveCurrentMonthName } from './simulationDate.js';
 
 function createEmptyWarDraft() {
@@ -71,7 +72,7 @@ function filterAndSortWars(wars, { activeTab, searchTerm, sortKey, sortDirection
   const direction = sortDirection === 'asc' ? 1 : -1;
 
   return wars
-    .filter((war) => war.status === activeTab)
+    .filter((war) => matchesHubTab(war, activeTab))
     .filter((war) => matchesWarSearch(war, normalizedSearch))
     .sort((left, right) => compareWars(left, right, sortKey) * direction);
 }

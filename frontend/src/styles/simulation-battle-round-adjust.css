@@ -1,0 +1,101 @@
+/* Odobravanje kruga bitke: korekcija fronta, procenti i nastavak (UI-12). */
+.percent-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.percent-stepper-value {
+  min-width: 3.2rem;
+  text-align: center;
+  font-weight: 700;
+}
+
+.percent-stepper.adjusted .percent-stepper-value {
+  color: var(--ui-gold-bright);
+}
+
+.round-category-table-wrap {
+  overflow-x: auto;
+}
+
+.round-category-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.86rem;
+}
+
+.round-category-table th,
+.round-category-table td {
+  padding: 0.45rem 0.6rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--ui-moss) 25%, transparent);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.round-category-table thead th.attacker {
+  border-bottom: 2px solid var(--ui-green-mid);
+}
+
+.round-category-table thead th.defender {
+  border-bottom: 2px solid var(--ui-defender);
+}
+
+.round-category-cell {
+  min-width: 15rem;
+}
+
+.round-category-cell.adjusted {
+  background: color-mix(in srgb, var(--ui-gold) 8%, transparent);
+}
+
+.round-category-cell.empty {
+  color: var(--ui-dim);
+}
+
+.round-category-loss {
+  display: inline-grid;
+  gap: 0.05rem;
+  min-width: 6.5rem;
+  margin-right: 0.6rem;
+  vertical-align: middle;
+}
+
+.round-category-loss strong {
+  font-size: 1.1rem;
+}
+
+.round-category-loss span,
+.round-category-none {
+  color: var(--ui-dim);
+  font-size: 0.74rem;
+}
+
+.round-proposal-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+}
+
+.round-proposal-outcome {
+  margin: 0;
+  font-size: 0.88rem;
+}
+
+.round-proposal-outcome.ends {
+  color: var(--ui-gold-bright);
+}
+
+.battle-round-adjusted {
+  margin-left: 0.5rem;
+  color: var(--ui-gold-bright);
+  font-size: 0.76rem;
+}
+
+.battle-casualties-note {
+  margin: 0.6rem 0 0;
+  color: var(--ui-dim);
+  font-size: 0.8rem;
+}

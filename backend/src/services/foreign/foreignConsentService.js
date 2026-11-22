@@ -1,13 +1,17 @@
 import { STATE_BUDGET } from '../../../../shared/economy/index.js';
+import { decideRightsDemand } from '../../../../shared/confederation/index.js';
 import {
-  decideAllianceCall, decideConfederationJoin, decideCreditOffer, decideCreditRequest, decideIndependenceResponse,
+  decideAllianceCall, decideConfederationJoin, decideCreditOffer, decideCreditRequest,
   normalizeMandateParams, resolveShortfall
 } from '../../../../shared/government/index.js';
 import { all } from '../../config/database.js';
+import { listConfederationRules } from '../../repositories/confederation/confederationRulesRepository.js';
+import { loadMemberStrengths } from '../../repositories/confederation/memberStanceScheduleRepository.js';
 import { listRelationRows } from '../../repositories/diplomacy/relationRepository.js';
 import { listPendingOffers } from '../../repositories/diplomacy/treatyOfferRepository.js';
 import { insertMandateReport } from '../../repositories/government/mandateReportRepository.js';
 import { listOpenDecisionsByKind } from '../../repositories/government/pendingDecisionRepository.js';
+import { answerIndependenceCrises } from './foreignIndependenceConsent.js';
 import { loadPotBalances } from '../../repositories/simulationStateBudgetPotRepository.js';
 import { findSimulationTurnNumber } from '../../repositories/simulationCityRepository.js';
 import { answerDiplomacyOffer } from '../diplomacy/diplomacyOfferService.js';
@@ -19,7 +23,12 @@ import { answerPendingDecision } from '../government/pendingDecisionService.js';
 // ostale zahtjeve rjesava GM (u multiplayeru vlasnik) na traci odluka.
 const CREDIT_NEED_TURNS = 2;
 
-async function loadConsentParams(simulationId) {
+// forceStateIds (REQ-SW-574): AI drzave odgovaraju i bez ukljucene opcije, sa podrazumijevanim parametrima.
+async function loadConsentParams(simulationId, forceStateIds = null) {
+  if (forceStateIds) {
+    const enabled = await loadConsentParams(simulationId);
+    return new Map([...forceStateIds].map((id) => [id, enabled.get(id) ?? normalizeMandateParams('foreign.consent', {})]));
+  }
   const rows = await all(
     "SELECT state_id, params_json FROM simulation_mandates WHERE simulation_id = ? AND post = 'foreign' AND option_key = 'foreign.consent' AND enabled = 1;",
     [simulationId]
@@ -30,6 +39,22 @@ async function loadConsentParams(simulationId) {
 function relationLookup(rows) {
   const values = new Map(rows.flatMap((row) => [[`${row.stateAId}:${row.stateBId}`, row.value], [`${row.stateBId}:${row.stateAId}`, row.value]]));
   return (left, right) => values.get(`${left}:${right}`) ?? 0;
+}
+
+async function loadLeaveRelation(simulationId, stateId) {
+  const rows = await all(
+    `SELECT params_json FROM simulation_mandates
+     WHERE simulation_id = ? AND state_id = ? AND post = 'foreign' AND option_key = 'foreign.confederation' AND enabled = 1
+     LIMIT 1;`,
+    [simulationId, stateId]
+  );
+  if (!rows.length) return undefined;
+  try {
+    const parsed = JSON.parse(rows[0].params_json || '{}');
+    return parsed.leaveRelation != null ? Number(parsed.leaveRelation) : undefined;
+  } catch {
+    return undefined;
+  }
 }
 
 async function decideDecision(simulationId, decision, params, relationOf) {
@@ -45,43 +70,35 @@ async function decideDecision(simulationId, decision, params, relationOf) {
     const finance = await loadFinanceState(simulationId, decision.stateId);
     return decideCreditOffer({ interestPercent: Number(payload.interestPercent), needsMoney: finance ? resolveShortfall(finance, CREDIT_NEED_TURNS) > 0 : false }, params);
   }
+  if (decision.kind === 'confederation_rights_demand') {
+    const members = await listConfederationRules(simulationId, decision.stateId);
+    const demander = members.find((entry) => entry.stateId === Number(payload.memberId));
+    const leaveRelation = await loadLeaveRelation(simulationId, decision.stateId);
+    const strengths = await loadMemberStrengths(simulationId, decision.stateId);
+    return decideRightsDemand({
+      relation: relationOf(decision.stateId, Number(payload.memberId)),
+      request: payload,
+      currentContribution: payload.currentContributionPercent ?? demander?.contributionPercent,
+      memberIndependence: demander?.independence,
+      memberIndependenceDesire: demander?.independenceDesire,
+      memberPowerBias: demander?.powerBias,
+      memberStrength: strengths.get(Number(payload.memberId)),
+      memberStances: members,
+      leaveRelation
+    }, params);
+  }
   return decideConfederationJoin({ relation: relationOf(decision.stateId, Number(payload.memberId)) }, params);
 }
 
 const DECISION_LABELS = Object.freeze({
   credit_request: (payload) => `Zahtjev za kredit od ${payload.borrowerName}`,
   credit_offer: (payload) => `Ponuda kredita od ${payload.lenderName}`,
-  confederation_join: (payload) => `Zahtjev za pristup od ${payload.memberName}`
+  confederation_join: (payload) => `Zahtjev za pristup od ${payload.memberName}`,
+  confederation_rights_demand: (payload) => `Zahtjev republike ${payload.memberName}`
 });
 
 function push(texts, stateId, text) {
   texts.set(stateId, [...(texts.get(stateId) ?? []), text]);
-}
-
-async function answerIndependenceCrises(simulationId, consent, relationOf, texts) {
-  for (const decision of await listOpenDecisionsByKind(simulationId, 'independence_response')) {
-    const params = consent.get(decision.stateId);
-    if (!params) continue;
-    try {
-      const verdict = decideIndependenceResponse({
-        relation: relationOf(decision.stateId, Number(decision.payload.republicId))
-      }, params);
-      await answerPendingDecision(
-        simulationId,
-        decision.stateId,
-        decision.id,
-        verdict.response,
-        `Ministar spoljnih poslova: ${verdict.reason}.`,
-        {
-          passageTurns: verdict.passageTurns ?? params.independencePassageTurns,
-          splitPercent: verdict.splitPercent ?? params.independenceSplitPercent
-        }
-      );
-      push(texts, decision.stateId, `Nezavisnost ${decision.payload.republicName}: ${verdict.response} (${verdict.reason})`);
-    } catch (error) {
-      push(texts, decision.stateId, `Nezavisnost ${decision.payload.republicName}: greska (${error.message})`);
-    }
-  }
 }
 
 async function answerDecisions(simulationId, consent, relationOf, texts) {
@@ -91,14 +108,22 @@ async function answerDecisions(simulationId, consent, relationOf, texts) {
       if (!params) continue;
       try {
         const verdict = await decideDecision(simulationId, decision, params, relationOf);
-        await answerPendingDecision(simulationId, decision.stateId, decision.id, verdict.accept ? 'confirm' : 'reject', `Ministar spoljnih poslova: ${verdict.reason}.`);
+        const extras = verdict.accept && verdict.counter ? verdict.counter : {};
+        await answerPendingDecision(
+          simulationId,
+          decision.stateId,
+          decision.id,
+          verdict.accept ? 'confirm' : 'reject',
+          `Ministar spoljnih poslova: ${verdict.reason}.`,
+          extras
+        );
         push(texts, decision.stateId, `${DECISION_LABELS[kind](decision.payload)}: ${verdict.accept ? 'prihvacen' : 'odbijen'} (${verdict.reason})`);
       } catch (error) {
         push(texts, decision.stateId, `${DECISION_LABELS[kind](decision.payload)}: greska (${error.message})`);
       }
     }
   }
-  await answerIndependenceCrises(simulationId, consent, relationOf, texts);
+  await answerIndependenceCrises(simulationId, consent, relationOf, (stateId, text) => push(texts, stateId, text));
 }
 
 async function answerAllianceCalls(simulationId, consent, relationOf, texts) {
@@ -135,14 +160,16 @@ async function planConsentPreview(world, params) {
   return { actions, skipped: [], notes: actions.length ? [] : ['Nema zahtjeva drugih drzava koji cekaju.'] };
 }
 
-async function applyForeignConsent(simulationId) {
-  const consent = await loadConsentParams(simulationId);
+async function applyForeignConsent(simulationId, { forceStateIds = null } = {}) {
+  const consent = await loadConsentParams(simulationId, forceStateIds);
   if (!consent.size) return;
   const turnNumber = await findSimulationTurnNumber(simulationId);
   const relationOf = relationLookup(await listRelationRows(simulationId));
   const texts = new Map();
   await answerDecisions(simulationId, consent, relationOf, texts);
   await answerAllianceCalls(simulationId, consent, relationOf, texts);
+  // Prisilni odgovori AI drzava ne pisu drugi izvjestaj opcije u istom potezu.
+  if (forceStateIds) return;
   for (const stateId of consent.keys()) {
     const actions = (texts.get(stateId) ?? []).map((text) => ({ text }));
     const plan = { available: 0, spent: 0, actions, skipped: actions.length ? [] : [{ text: 'Nema zahtjeva drugih drzava.' }] };

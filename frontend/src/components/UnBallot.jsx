@@ -19,7 +19,7 @@ function UnBallot({ members, votes, excludedStateId = null, isBusy, onVote }) {
   const eligibleMembers = (members ?? []).filter((member) => Number(member.stateId) !== Number(excludedStateId));
 
   if (eligibleMembers.length === 0) {
-    return <p className="muted-text">Nema clanica koje mogu glasati o ovoj odluci.</p>;
+    return <p className="ui-muted">Nema clanica koje mogu glasati o ovoj odluci.</p>;
   }
 
   return (

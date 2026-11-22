@@ -1,29 +1,23 @@
-import { Link } from 'react-router-dom';
 import useChronicleAutoOpen from '../../hooks/useChronicleAutoOpen';
+import { GameButton, GameModal } from '../ui';
 import ChronicleEditionView from './ChronicleEditionView';
 
-// Izdanje hronike koje iskace posle poteza; zatvaranje ili prelazak na link ga oznacava procitanim.
+// Izdanje hronike koje iskace posle poteza (REQ-SW-592: GameModal, novine ostaju unutra);
+// zatvaranje (Esc, klik van, ESC dugme) ili prelazak na link ga oznacava procitanim.
 function ChroniclePopup({ simulationId }) {
   const { edition, close } = useChronicleAutoOpen(simulationId);
   if (!edition) return null;
   return (
-    <div className="modal-overlay" role="presentation" onClick={close}>
-      <section
-        className="panel-card modal-card chronicle-modal-card"
-        role="dialog"
-        aria-modal="true"
-        aria-label="Hronika sveta"
-        onClick={(event) => event.stopPropagation()}
-      >
-        <div className="chronicle-modal-actions">
-          <Link to={`/simulations/${simulationId}/chronicle`} className="button secondary" onClick={close}>
-            Arhiva hronike
-          </Link>
-          <button type="button" className="button ghost" onClick={close}>Zatvori</button>
-        </div>
-        <ChronicleEditionView edition={edition} simulationId={simulationId} onNavigate={close} />
-      </section>
-    </div>
+    <GameModal
+      isOpen
+      eyebrow="Hronika svijeta"
+      title={`Izdanje poteza ${edition.turnNumber}`}
+      onClose={close}
+      className="chronicle-modal"
+      footer={<GameButton to={`/simulations/${simulationId}/chronicle`} onClick={close}>Arhiva hronike</GameButton>}
+    >
+      <ChronicleEditionView edition={edition} simulationId={simulationId} onNavigate={close} />
+    </GameModal>
   );
 }
 

@@ -5,6 +5,7 @@ const STATUS_FILTERS = Object.freeze([
   { value: 'employed', label: 'Zaposleni' },
   { value: 'unemployed', label: 'Nezaposleni' },
   { value: 'government', label: 'U vladi' },
+  { value: 'diplomat', label: 'Diplomate' },
   { value: 'emigrant', label: 'U inostranstvu' },
   { value: 'retiring', label: 'Pred penzijom' }
 ]);
@@ -28,7 +29,7 @@ const COMPARATORS = {
 };
 
 function matchesStatus(engineer, status) {
-  if (status === 'employed' || status === 'unemployed' || status === 'government') return engineer.status === status;
+  if (status === 'employed' || status === 'unemployed' || status === 'government' || status === 'diplomat') return engineer.status === status;
   if (status === 'emigrant') return engineer.isEmigrant;
   if (status === 'retiring') return engineer.remainingTurns <= RETIRING_TURNS;
   return true;
@@ -50,7 +51,7 @@ function matchesPerk(engineer, perk) {
 function filterEngineers(engineers, { query, stateIds = null, skill, perk, status, sort }) {
   const normalizedQuery = String(query ?? '').trim().toLocaleLowerCase('sr');
   return engineers
-    .filter((engineer) => matchesStateFilter(stateIds, engineer.workStateId, engineer.nationalityStateId))
+    .filter((engineer) => matchesStateFilter(stateIds, engineer.workStateId, engineer.homeStateId))
     .filter((engineer) => !skill || engineer.skill === skill)
     .filter((engineer) => matchesPerk(engineer, perk))
     .filter((engineer) => matchesStatus(engineer, status))

@@ -1,0 +1,77 @@
+/* Editor rasporeda drzava: korak "Detalji mape" i uski ekran (REQ-SW-344, podjela u UI-12). */
+/* Korak "Detalji mape" (REQ-SW-344). */
+.decor-editor-step {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+.decor-editor-map {
+  height: calc(100vh - 14rem);
+  min-height: 520px;
+}
+
+.decor-editor-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  max-height: calc(100vh - 14rem);
+  overflow-y: auto;
+}
+
+.decor-editor-panel fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  margin: 0;
+  padding: 0.7rem;
+  border: 1px solid var(--ui-forest);
+  border-radius: 10px;
+}
+
+.decor-editor-panel label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.85rem;
+}
+
+.decor-editor-panel .decor-editor-check {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.decor-editor-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.decor-editor-tool-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.35rem;
+}
+
+.decor-editor-tool-grid button {
+  padding: 0.4rem 0.5rem;
+  border: 1px solid var(--ui-forest);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ui-dim);
+  cursor: pointer;
+}
+
+.decor-editor-tool-grid button.active {
+  background: var(--ui-green-deep);
+  color: var(--ui-white);
+  border-color: var(--ui-green-deep);
+}
+
+@media (max-width: 900px) {
+  .decor-editor-step {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

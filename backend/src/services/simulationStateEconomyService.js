@@ -4,14 +4,14 @@ import { armyCategoryLabelByValue } from '../models/armyWeaponStackModel.js';
 import { listStateArmies } from '../repositories/simulationStateArmyRepository.js';
 import { flattenCityFactories, presentFactoryLimits } from '../models/simulationCityModel.js';
 import { findEconomyState } from '../repositories/simulationEconomyReadRepository.js';
-import { mergeNationalityRows, presentNationalities } from '../models/simulationNationalityModel.js';
-import { listStateNationalities } from '../repositories/simulationCityNationalityRepository.js';
+import { loadStateNationalitySummary } from './nationality/stateNationalitySummary.js';
 import { loadStateTurnIncomes } from '../repositories/simulationStateIncomeRepository.js';
 import { listExileStateIds } from '../repositories/simulationCityEconomyContextRepository.js';
 import { findSimulationMap } from '../repositories/simulationMapRepository.js';
 import { resolveGovernmentCostFactors } from '../../../shared/government/index.js';
 import { loadStateGovernmentBonuses } from '../repositories/simulationGovernmentBonusRepository.js';
 import { findSimulationTurnNumber } from '../repositories/simulationCityRepository.js';
+import { listSimulationUniversities } from '../repositories/simulationUniversityRepository.js';
 import { buildStateEducation } from './education/stateEducationService.js';
 import { listPresentedCities, loadEconomySimulation, summarizeState, withoutFactories } from './simulationEconomyService.js';
 import { notFoundError } from './warErrors.js';
@@ -26,7 +26,9 @@ async function loadStateOrThrow(simulationId, stateIdValue) {
 
 // Gradovi drzave (za konfederaciju: gradovi njenih clanica, sa jednim glavnim gradom konfederacije) sa fabrikama.
 async function listStateCities(simulationId, state) {
-  const ownerIds = new Set(state.isConfederation ? state.members.map((member) => member.id) : [state.id]);
+  const ownerIds = new Set(state.isConfederation
+    ? [state.id, ...state.members.map((member) => member.id)]
+    : [state.id]);
   const cities = (await listPresentedCities(simulationId)).filter((city) => ownerIds.has(city.stateId));
   return state.isConfederation ? applyConfederationCapital(cities, state.confederationCapitalCityId) : cities;
 }
@@ -40,11 +42,25 @@ function summarizeArmyCategories(armies) {
   }), { key, label: armyCategoryLabelByValue[key] ?? key, quantity: 0, points: 0 }));
 }
 
-// Sastav svih gradova koje drzava drzi (konfederacija: gradovi clanica); domace su nacionalnosti same drzave i clanica.
-async function loadStateNationalities(simulationId, state) {
-  const ownerIds = state.isConfederation ? state.members.map((member) => member.id) : [state.id];
-  const rowLists = await Promise.all(ownerIds.map((ownerId) => listStateNationalities(simulationId, ownerId)));
-  return presentNationalities(mergeNationalityRows(rowLists), [state.id, ...ownerIds]);
+function enrichCityTileStats(cities, allCities, universities) {
+  const maxInfrastructureInSimulation = allCities.reduce(
+    (max, city) => Math.max(max, Number(city.infrastructure) || 0),
+    0
+  );
+  const uniByCity = new Map();
+  for (const university of universities) {
+    const cityId = Number(university.cityId);
+    const entry = uniByCity.get(cityId) ?? { universityCount: 0, universityLevelTotal: 0 };
+    entry.universityCount += 1;
+    entry.universityLevelTotal += Number(university.level) || 0;
+    uniByCity.set(cityId, entry);
+  }
+  return cities.map((city) => ({
+    ...city,
+    maxInfrastructureInSimulation,
+    universityCount: uniByCity.get(Number(city.id))?.universityCount ?? 0,
+    universityLevelTotal: uniByCity.get(Number(city.id))?.universityLevelTotal ?? 0
+  }));
 }
 
 async function buildStateRecord(simulation, state) {
@@ -52,7 +68,9 @@ async function buildStateRecord(simulation, state) {
   const armyOwnerIds = [state.id, ...state.members.map((member) => member.id)];
   const armies = await listStateArmies(simulation.id, armyOwnerIds);
   const factories = flattenCityFactories(presentedCities);
-  const cities = presentedCities.map(withoutFactories);
+  const allPresented = await listPresentedCities(simulation.id);
+  const universities = await listSimulationUniversities(simulation.id);
+  const cities = enrichCityTileStats(presentedCities.map(withoutFactories), allPresented, universities);
   const summary = summarizeState({}, presentedCities);
   const { incomes } = await loadStateTurnIncomes(simulation.id);
   const incomeEntry = incomes.get(state.id) ?? null;
@@ -81,7 +99,9 @@ async function buildStateRecord(simulation, state) {
       canChangeCapital: !state.isUnEntity,
       canInvestMembers: state.isConfederation && !state.isUnEntity
     },
-    nationalities: await loadStateNationalities(simulation.id, state),
+    nationalities: await loadStateNationalitySummary(simulation.id, state.id, {
+      isConfederation: Boolean(state.isConfederation)
+    }),
     education: await buildStateEducation(
       simulation.id,
       state.isConfederation ? state.members.map((member) => member.id) : [state.id],

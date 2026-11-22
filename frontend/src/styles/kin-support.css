@@ -1,0 +1,13 @@
+/* Sunarodnici u drugim drzavama (REQ-SW-649, REQ-SW-650). */
+.kin-support, .kin-section { display: grid; gap: 0.6rem; align-content: start; }
+.kin-support { margin-top: 1rem; gap: 1.2rem; }
+.kin-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.2rem; }
+.kin-section { padding-top: 0.6rem; border-top: 1px solid var(--ui-forest); }
+.kin-section h4, .kin-section p, .kin-row p { margin: 0; }
+.kin-section > .ui-button { justify-self: start; }
+.kin-row { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 0.6rem; }
+.kin-field { display: grid; gap: 0.25rem; }
+.kin-list { display: grid; gap: 0.4rem; margin: 0; padding: 0; list-style: none; }
+.kin-list li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.kin-cities { max-height: 22rem; overflow: auto; }
+.kin-shortage { color: var(--ui-red); }

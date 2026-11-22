@@ -1,38 +1,23 @@
-import { useRef, useState } from 'react';
-import { markPlayerNotReady, markPlayerReady } from '../../api/simulationMultiplayerApi';
-import { useMultiplayer } from '../../context/MultiplayerContext';
+import TurnProcessingOverlay from '../shell/TurnProcessingOverlay';
+import useReadyToggle from '../../hooks/useReadyToggle';
 
+// Dugme spremnosti u partiji sa vise igraca (REQ-SW-232); logika je u useReadyToggle.
 function MultiplayerReadyButton({ className = 'button primary next-turn-button' }) {
-  const { simulationId, player, status, setStatus } = useMultiplayer();
-  const [isBusy, setIsBusy] = useState(false);
-  const [error, setError] = useState('');
-  const inFlight = useRef(false);
-  const isReady = Boolean(status?.players.find((entry) => entry.id === player?.id)?.ready);
-  const readyCount = status?.players.filter((entry) => entry.ready).length ?? 0;
-  const total = status?.players.length ?? 0;
-
-  const toggle = async (event) => {
-    if (event?.detail > 1 || inFlight.current || isBusy || !player) return;
-    inFlight.current = true;
-    setIsBusy(true);
-    setError('');
-    try {
-      const result = await (isReady ? markPlayerNotReady(simulationId) : markPlayerReady(simulationId));
-      setStatus(result.status);
-    } catch (requestError) {
-      setError(requestError.message);
-    } finally {
-      inFlight.current = false;
-      setIsBusy(false);
-    }
+  const ready = useReadyToggle();
+  const onClick = (event) => {
+    if (event?.detail > 1 || ready.isBusy) return;
+    ready.toggle();
   };
-
+  const label = ready.isBusy ? 'Obrada...'
+    : ready.isReady ? `Spreman ✓ (${ready.readyCount}/${ready.total}) · povuci` : `Sledeci potez (${ready.readyCount}/${ready.total} spremno)`;
   return (
     <span className="multiplayer-ready">
-      <button type="button" className={`${className} ${isReady ? 'is-ready' : ''}`} onClick={toggle} disabled={isBusy || !player}>
-        {isBusy ? 'Obrada...' : isReady ? `Spreman ✓ (${readyCount}/${total}) · povuci` : `Sledeci potez (${readyCount}/${total} spremno)`}
+      {/* Poslednji spreman pokrece obracun; ostali ga saznaju iz statusa (REQ-SW-666). */}
+      <TurnProcessingOverlay active={ready.isBusy && !ready.isReady && ready.readyCount + 1 >= ready.total} />
+      <button type="button" className={`${className} ${ready.isReady ? 'is-ready' : ''}`} onClick={onClick} disabled={ready.isBusy || !ready.canAct}>
+        {label}
       </button>
-      {error ? <span className="form-message error">{error}</span> : null}
+      {ready.error ? <span className="form-message error">{ready.error}</span> : null}
     </span>
   );
 }

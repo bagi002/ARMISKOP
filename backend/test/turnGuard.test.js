@@ -7,7 +7,8 @@ import path from 'node:path';
 process.env.ARMISKOP_DB_PATH = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'armiskop-turn-guard-')), 'guard.sqlite');
 
 const { all, initializeDatabase, run } = await import('../src/config/database.js');
-const { parseExpectedTurnNumber, runTurnExclusive } = await import('../src/services/simulationTurnGuard.js');
+const { findCompletedTurnNumber, parseExpectedTurnNumber, runTurnExclusive } = await import('../src/services/simulationTurnGuard.js');
+const { getMultiplayerStatus } = await import('../src/services/multiplayer/multiplayerTurnService.js');
 const { updateSimulationTimeline } = await import('../src/repositories/simulationTurnRepository.js');
 
 await initializeDatabase();
@@ -40,6 +41,20 @@ test('zastareli ocekivani potez se odbija, tacan prolazi', async () => {
 test('greska obracuna oslobadja zakljucavanje', async () => {
   await assert.rejects(runTurnExclusive(simulationId, null, async () => { throw new Error('pad'); }), /pad/);
   assert.equal(await runTurnExclusive(simulationId, null, async () => 'opet'), 'opet');
+});
+
+test('novi potez se objavljuje tek kada je cio obracun gotov (REQ-SW-665)', async () => {
+  await runTurnExclusive(simulationId, 4, async () => {
+    await run('UPDATE simulations SET turn_number = 5 WHERE id = ?;', [simulationId]);
+    assert.equal(await findCompletedTurnNumber(simulationId), 4);
+    const status = await getMultiplayerStatus(simulationId);
+    assert.equal(status.turnNumber, 4);
+    assert.equal(status.processing, true);
+  });
+  const finished = await getMultiplayerStatus(simulationId);
+  assert.equal(finished.turnNumber, 5);
+  assert.equal(finished.processing, false);
+  await run('UPDATE simulations SET turn_number = 4 WHERE id = ?;', [simulationId]);
 });
 
 test('CAS upis timeline odbija drugi pomak istog poteza', async () => {

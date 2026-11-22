@@ -4,6 +4,7 @@ import {
   updateConfederationContributionsRecord
 } from '../services/confederation/confederationMembershipAdminService.js';
 import { WarError } from '../services/warErrors.js';
+import { getConfederationRulesRecord, updateConfederationRulesRecord } from '../services/confederation/confederationRulesService.js';
 
 function respond(handler) {
   return async (request, response) => {
@@ -28,4 +29,15 @@ const putConfederationContributions = respond((request) =>
 const postAdmitConfederationMember = respond((request) =>
   admitConfederationMemberRecord(request.params.simulationId, request.params.stateId, request.body));
 
-export { getConfederationMembership, postAdmitConfederationMember, putConfederationContributions };
+// Pravila republika (REQ-SW-611).
+const getConfederationRules = respond((request) => getConfederationRulesRecord(request.params.simulationId, request.params.stateId));
+const putConfederationRules = respond((request) =>
+  updateConfederationRulesRecord(request.params.simulationId, request.params.stateId, request.body));
+
+export {
+  getConfederationMembership,
+  getConfederationRules,
+  postAdmitConfederationMember,
+  putConfederationContributions,
+  putConfederationRules
+};

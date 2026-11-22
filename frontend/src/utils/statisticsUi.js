@@ -2,7 +2,9 @@ import { formatRoundedCurrency, formatRoundedNumber } from './displayNumber.js';
 import { formatGdpPerCapita } from './stateGdpUi.js';
 import { EXTRA_STATE_METRICS } from './statisticsExtraMetrics.js';
 
-const SERIES_PALETTE = ['#6fa8dc', '#e06666', '#93c47d', '#f6b26b', '#8e7cc3', '#76a5af', '#ffd966', '#c27ba0', '#a4c2f4', '#b6d7a8'];
+// Kategorijska paleta grafikona dizajn sistema (REQ-SW-591): fiksan redosled, provjerena na tamnoj podlozi igre
+// (svjetlina, hroma, razlikovanje za daltoniste i kontrast >= 3:1). Drzave i dalje nose svoju boju.
+const SERIES_PALETTE = Object.freeze(['#3987e5', '#d95926', '#199e70', '#c98500', '#d55181', '#0ca30c', '#9085e9', '#e66767']);
 
 const STATE_METRICS = [
   {

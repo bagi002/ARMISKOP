@@ -10,7 +10,7 @@ function UnRuleList({ rules, emptyText = 'Rezolucija jos nema definisane mere.' 
   const normalizedRules = rules ?? [];
 
   if (normalizedRules.length === 0) {
-    return emptyText ? <p className="muted-text">{emptyText}</p> : null;
+    return emptyText ? <p className="ui-muted">{emptyText}</p> : null;
   }
 
   return (

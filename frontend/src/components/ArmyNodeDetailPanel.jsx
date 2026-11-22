@@ -1,3 +1,4 @@
+import GamePanel from './ui/GamePanel';
 import { useState } from 'react';
 import ArmyWeaponStackTable from './ArmyWeaponStackTable';
 import ArmyWeaponDrawer from './army/ArmyWeaponDrawer';
@@ -22,7 +23,7 @@ function ArmyNodeDetailPanel({ commandCenter, groupNameById, requestedCategory, 
   };
 
   return (
-    <section className="panel-card armyv3-detail-card">
+    <GamePanel chamfered={false} className="armyv3-detail-card">
       <ArmyNodeHeader
         commandCenter={commandCenter}
         nodeActions={nodeActions}
@@ -32,7 +33,7 @@ function ArmyNodeDetailPanel({ commandCenter, groupNameById, requestedCategory, 
       />
 
       <div className="armyv3-detail-toolbar">
-        <span className="muted-text armyv3-detail-count">
+        <span className="ui-muted armyv3-detail-count">
           {formatRoundedNumber(tableView.visibleStackCount)} od {formatRoundedNumber(tableView.totalStackCount)} tipova
           {stackDrag ? ' · red se moze prevuci na jedinicu u stablu' : ''}
         </span>
@@ -47,7 +48,7 @@ function ArmyNodeDetailPanel({ commandCenter, groupNameById, requestedCategory, 
       </div>
 
       {tableView.categoryGroups.length === 0 ? (
-        <p className="muted-text armyv3-empty-block">
+        <p className="ui-muted armyv3-empty-block">
           {tableView.isSearching
             ? 'Nijedan tip naoruzanja u ovom cvoru ne odgovara pretrazi.'
             : `U cvoru "${resolveArmyGroupDisplayName(selectedNode)}" trenutno nema rasporedjenog naoruzanja.`}
@@ -59,7 +60,7 @@ function ArmyNodeDetailPanel({ commandCenter, groupNameById, requestedCategory, 
             {showGroupHeads ? (
               <header className="armyv3-category-head">
                 <h3>{categoryLabel}</h3>
-                <span className="muted-text">
+                <span className="ui-muted">
                   {formatRoundedNumber(totals.quantity)} kom · {formatRoundedNumber(totals.points)} poena · {categoryStacks.length} tipova
                 </span>
               </header>
@@ -75,8 +76,7 @@ function ArmyNodeDetailPanel({ commandCenter, groupNameById, requestedCategory, 
               stackDrag={stackDrag}
               onSortChange={tableView.toggleSort}
               onSelectStack={(stack) => setSelectedStackId(stack.id)}
-              onQuickTransfer={(stack) => stackActions.onTransfer(stack.actionStack ?? stack)}
-              onSendToReserve={stackActions.onSendToReserve}
+              stackActions={stackActions}
             />
           </section>
         );
@@ -85,7 +85,7 @@ function ArmyNodeDetailPanel({ commandCenter, groupNameById, requestedCategory, 
       {selectedStack ? (
         <ArmyWeaponDrawer stack={selectedStack} groupNameById={groupNameById} reserveGroupId={reserveGroupId} onClose={() => setSelectedStackId(null)} {...stackActions} />
       ) : null}
-    </section>
+    </GamePanel>
   );
 }
 

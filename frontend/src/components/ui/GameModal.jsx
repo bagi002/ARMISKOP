@@ -1,0 +1,39 @@
+import { createPortal } from 'react-dom';
+import useModalFocus from '../../hooks/useModalFocus';
+
+// Modal u stilu dosijea: zlatna linija gore, Esc i klik van zatvaraju, fokus ostaje unutra (REQ-SW-571).
+// `subtitle` je red ispod naslova, `className` dodatna klasa (npr. sirina modala vojske, REQ-SW-588);
+// bez `onClose` modal se ne zatvara. size="side" je bocni panel: backdrop ne gutuje klikove po stranici
+// (REQ-SW-502, REQ-SW-624), zatvara se Esc / ESC dugmetom.
+function GameModal({ isOpen, eyebrow, title, subtitle, onClose, footer, size, tone, className = '', children }) {
+  const containerRef = useModalFocus(isOpen, onClose);
+  if (!isOpen) return null;
+  const isSide = size === 'side';
+  const classes = ['ui-modal', size === 'wide' || isSide ? `size-${size}` : '', tone === 'red' ? 'tone-red' : '', className].filter(Boolean).join(' ');
+
+  return createPortal(
+    <div
+      className={`ui-modal-backdrop${isSide ? ' is-side' : ''}`}
+      onMouseDown={(event) => {
+        if (isSide || event.target !== event.currentTarget) return;
+        onClose?.();
+      }}
+    >
+      <div ref={containerRef} className={classes} role="dialog" aria-modal="true" aria-label={title} tabIndex={-1}>
+        <header className="ui-modal-head">
+          <div>
+            {eyebrow ? <span className="ui-eyebrow">{eyebrow}</span> : null}
+            <h2 className="ui-title">{title}</h2>
+            {subtitle ? <p className="ui-modal-subtitle">{subtitle}</p> : null}
+          </div>
+          {onClose ? <button type="button" className="ui-modal-close" onClick={onClose} aria-label="Zatvori">ESC</button> : null}
+        </header>
+        <div className="ui-modal-body">{children}</div>
+        {footer ? <footer className="ui-modal-foot">{footer}</footer> : null}
+      </div>
+    </div>,
+    document.body
+  );
+}
+
+export default GameModal;

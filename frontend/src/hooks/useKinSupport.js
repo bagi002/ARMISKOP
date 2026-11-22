@@ -1,0 +1,51 @@
+import { useCallback, useEffect, useState } from 'react';
+import { fetchKinSupport, sendKinSupport } from '../api/simulationKinSupportApi';
+import { useMultiplayer } from '../context/MultiplayerContext';
+import useActionToasts from './useActionToasts';
+
+// Podaci i radnje panela "Sunarodnici" (REQ-SW-649, REQ-SW-650).
+function useKinSupport(simulationId, stateId) {
+  const access = useMultiplayer();
+  const [record, setRecord] = useState(null);
+  const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
+  const [busy, setBusy] = useState(false);
+  useActionToasts({ notice, error: record ? error : '' });
+
+  const load = useCallback(async () => {
+    try {
+      setRecord(await fetchKinSupport(simulationId, stateId));
+    } catch (loadError) {
+      setError(loadError.message);
+    }
+  }, [simulationId, stateId]);
+
+  useEffect(() => {
+    setRecord(null);
+    setError('');
+    load();
+  }, [load]);
+
+  const act = async (action, body, message) => {
+    setBusy(true);
+    setError('');
+    setNotice('');
+    try {
+      const result = await sendKinSupport(simulationId, stateId, action, body);
+      // Nova vlada u egzilu je odmah medju drzavama igraca.
+      if (action === 'government' || action === 'uprising') await access?.reloadOwnership?.();
+      await load();
+      setNotice(message);
+      return result;
+    } catch (actionError) {
+      setError(actionError.message);
+      return null;
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return { record, error, busy, act };
+}
+
+export default useKinSupport;

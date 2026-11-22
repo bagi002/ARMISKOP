@@ -1,9 +1,9 @@
 .peace-scope-option {
-  border: 1px solid rgba(79, 118, 96, 0.5);
-  border-radius: 0.6rem;
+  border: 1px solid color-mix(in srgb, var(--ui-moss) 50%, transparent);
+  border-radius: 0;
   padding: 0.75rem 0.85rem;
-  background: rgba(20, 32, 27, 0.5);
-  color: var(--text-primary);
+  background: color-mix(in srgb, var(--ui-bg-raised) 50%, transparent);
+  color: var(--ui-ink);
   cursor: pointer;
   display: grid;
   gap: 0.25rem;
@@ -11,25 +11,25 @@
 }
 
 .peace-scope-option.active {
-  border-color: #b7a36e;
-  background: rgba(140, 118, 62, 0.18);
+  border-color: var(--ui-gold);
+  background: color-mix(in srgb, var(--ui-gold-deep) 18%, transparent);
 }
 
 .peace-scope-option span {
-  color: var(--text-secondary);
+  color: var(--ui-dim);
   font-size: 0.84rem;
 }
 
 .peace-fieldset {
-  border: 1px solid rgba(79, 118, 96, 0.4);
-  border-radius: 0.6rem;
+  border: 1px solid color-mix(in srgb, var(--ui-moss) 40%, transparent);
+  border-radius: 0;
   padding: 0.8rem;
   margin: 0;
 }
 
 .peace-fieldset legend {
   padding: 0 0.35rem;
-  color: var(--text-secondary);
+  color: var(--ui-dim);
   font-size: 0.8rem;
   font-weight: 700;
   text-transform: uppercase;
@@ -46,20 +46,20 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  border: 1px solid rgba(79, 118, 96, 0.4);
-  border-left: 3px solid #6c9b79;
-  border-radius: 0.5rem;
+  border: 1px solid color-mix(in srgb, var(--ui-moss) 40%, transparent);
+  border-left: 3px solid var(--ui-green-mid);
+  border-radius: 0;
   padding: 0.45rem 0.6rem;
   cursor: pointer;
-  background: rgba(20, 32, 27, 0.45);
+  background: color-mix(in srgb, var(--ui-bg-raised) 45%, transparent);
 }
 
 .peace-participant-option.side-b {
-  border-left-color: #a47765;
+  border-left-color: var(--ui-defender);
 }
 
 .peace-participant-option.selected {
-  background: rgba(62, 127, 88, 0.2);
+  background: color-mix(in srgb, var(--ui-green-deep) 20%, transparent);
 }
 
 .peace-participant-option > span {
@@ -68,15 +68,15 @@
 }
 
 .peace-participant-side {
-  color: var(--text-secondary);
+  color: var(--ui-dim);
   font-size: 0.76rem;
 }
 
 .peace-preview {
-  border: 1px solid rgba(184, 95, 95, 0.4);
-  border-radius: 0.6rem;
+  border: 1px solid color-mix(in srgb, var(--ui-copper) 40%, transparent);
+  border-radius: 0;
   padding: 0.8rem;
-  background: rgba(94, 48, 48, 0.12);
+  background: color-mix(in srgb, var(--ui-umber) 12%, transparent);
 }
 
 .peace-preview h4 {
@@ -92,17 +92,17 @@
 }
 
 .peace-preview-critical {
-  color: #e6a9a9;
+  color: var(--ui-blush);
   font-weight: 700;
 }
 
 .peace-preview-battles {
-  color: var(--text-secondary);
+  color: var(--ui-dim);
   font-size: 0.84rem;
 }
 
 .peace-confirm-question {
-  color: #e6c99a;
+  color: var(--ui-gold-pale);
   font-size: 0.87rem;
   flex: 1 1 260px;
 }
@@ -126,10 +126,6 @@
   gap: 0.7rem;
 }
 
-.peace-clause-fields.three-columns {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
 .peace-clause-fields.four-columns {
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
@@ -148,9 +144,9 @@
 
 .peace-clause-list li {
   padding: 0.6rem;
-  border: 1px solid rgba(79, 118, 96, 0.4);
-  border-radius: 0.5rem;
-  background: rgba(20, 32, 27, 0.45);
+  border: 1px solid color-mix(in srgb, var(--ui-moss) 40%, transparent);
+  border-radius: 0;
+  background: color-mix(in srgb, var(--ui-bg-raised) 45%, transparent);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -163,14 +159,12 @@
 }
 
 .peace-clause-list span {
-  color: var(--text-secondary);
+  color: var(--ui-dim);
   font-size: 0.85rem;
 }
 
-@media (max-width: 920px) {
-  .peace-clause-fields,
-  .peace-clause-fields.three-columns,
-  .peace-clause-fields.four-columns {
+@media (max-width: 920px) {.peace-clause-fields,
+.peace-clause-fields.four-columns {
     grid-template-columns: 1fr;
   }
 }

@@ -21,11 +21,11 @@ function hire(engineer, factory, turnNumber) {
 // scopeOf (REQ-SW-512): drzava -> podrucje trzista (konfederacija za clanicu); bez njega podrucje je drzava.
 function applyEngineerMarket({
   engineers, factories, states, worldGdpPerCapita, worldKnowledge = null, turnNumber, random, stats, emigrationFactors = null,
-  scopeOf = (stateId) => stateId
+  scopeOf = (stateId) => stateId, nationalityOfState = () => null
 }) {
   const factoryById = new Map(factories.map((factory) => [factory.id, factory]));
   const byId = new Map(engineers.map((engineer) => [engineer.id, engineer]));
-  resolveForcedJobLoss(engineers, factoryById, scopeOf).forEach((result) => {
+  resolveForcedJobLoss(engineers, factoryById, scopeOf, nationalityOfState).forEach((result) => {
     const engineer = byId.get(result.id);
     if (result.workStateId !== engineer.workStateId) engineer.workStateId = result.workStateId;
     if (!result.lostJob) return;

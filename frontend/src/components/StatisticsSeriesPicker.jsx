@@ -1,3 +1,4 @@
+import { GameButton } from './ui';
 // Izbor serija (drzava ili vojski) koje se prikazuju na grafikonu.
 // presets: [{ key, label, ids }] brzi izbori (npr. Top 5 po trenutnom pokazatelju).
 function StatisticsSeriesPicker({ items, selectedIds, onChange, label = 'Na grafikonu', presets = [] }) {
@@ -6,13 +7,13 @@ function StatisticsSeriesPicker({ items, selectedIds, onChange, label = 'Na graf
     <div className="stats-picker">
       <div className="stats-picker-head">
         <span className="stats-control-label">{label}</span>
-        <span className="muted-text">{selectedIds.length} od {items.length}</span>
+        <span className="ui-muted">{selectedIds.length} od {items.length}</span>
         <div className="stats-picker-actions">
           {presets.map((preset) => (
-            <button key={preset.key} type="button" className="button ghost" onClick={() => onChange(preset.ids)}>{preset.label}</button>
+            <GameButton variant="ghost" key={preset.key} onClick={() => onChange(preset.ids)}>{preset.label}</GameButton>
           ))}
-          <button type="button" className="button ghost" onClick={() => onChange(items.map((item) => item.id))}>Sve</button>
-          <button type="button" className="button ghost" onClick={() => onChange([])}>Nijedna</button>
+          <GameButton variant="ghost" onClick={() => onChange(items.map((item) => item.id))}>Sve</GameButton>
+          <GameButton variant="ghost" onClick={() => onChange([])}>Nijedna</GameButton>
         </div>
       </div>
       <div className="stats-picker-chips">

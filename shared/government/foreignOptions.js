@@ -93,12 +93,13 @@ const FOREIGN_OPTION_SPECS = Object.freeze([
   {
     key: 'foreign.confederation',
     label: 'Konfederacija',
-    summary: 'Trazi pristup konfederaciji sa dobrim odnosom, proglasava nezavisnost kada odnos padne i podesava procenat doprinosa clanice.',
+    summary: 'Trazi pristup konfederaciji sa dobrim odnosom; proglasava nezavisnost kada odnos padne ili kada postoji samostalna drzava iste titularne nacionalnosti (radi ujedinjenja); doprinos i prava clanice trazi od premijera svake 2 godine.',
     paramSpecs: [
       flagSpec('joinConfederation', 'Trazi pristup', true),
       numberSpec('joinRelation', 'Pristup kod odnosa bar', -100, 100, 5, 60),
       numberSpec('contributionPercent', 'Procenat doprinosa', 0, 100, 1, 10, '%'),
-      numberSpec('leaveRelation', 'Nezavisnost kada je odnos ispod', -100, 100, 5, -20)
+      numberSpec('leaveRelation', 'Nezavisnost kada je odnos ispod', -100, 100, 5, -20),
+      flagSpec('leaveForKinState', 'Nezavisnost radi ujedinjenja sa samostalnom drzavom iste nacije', true)
     ]
   }
 ]);

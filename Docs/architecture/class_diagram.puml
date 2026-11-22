@@ -2,13 +2,77 @@
 title ARMISKOP - Class Diagram (postojeci moduli + Ratovi + planirane Bitke)
 
 class AppLayout {
-  +renderBrandHeader()
   +resolveSimulationRouteContext()
+  +MenuPageFrame : van partije samo "‹ Glavni meni" (REQ-SW-572)
+  +partija: MultiplayerProvider > GameShell > SimulationMultiplayerGate
 }
 
 class HomePage {
   +render()
+  ' REQ-SW-569: glavni meni igre preko cijelog ekrana (ruta / van AppLayout-a)
+  -screen : main | new | settings
 }
+
+class MenuBackdrop569 <<component>> {
+  +render() : animirana takticka mapa (aria-hidden)
+}
+class MainMenuList569 <<component>> {
+  +render(items, selectedIndex) : fokus prati izbor
+}
+class NewGameScreen569 <<component>> {
+  +render() : 4 plocice modova; dostupne -> /simulations/new?mode=
+}
+class SettingsScreen569 <<component>> {
+  +render() : tema (applyVisualTheme)
+}
+class LastGameBriefing569 <<component>> {
+  +render(simulation, isLoading)
+}
+class GameModeIcon569 <<component>>
+class UseMenuKeyboard569 <<hook>> {
+  +useMenuKeyboard(items, {onActivate, onBack}) : [selectedIndex, setSelectedIndex]
+}
+class MainMenuUi569 <<module>> {
+  +MENU_SCREENS
+  +buildMainMenuItems(continueSimulation)
+  +firstEnabledIndex(items)
+  +moveMenuSelection(items, index, delta)
+}
+class UseContinueSimulation569 <<hook>> {
+  +useContinueSimulation() : {simulation, isLoading}
+}
+class ContinueSimulationUi569 <<module>> {
+  +readLastSimulationId()
+  +rememberLastSimulation(simulationId)
+  +pickContinueSimulation(simulations, lastSimulationId)
+  +formatContinueSummary(simulation)
+}
+class GameModeUi569 <<module>> {
+  +GAME_MODES : gm | gm_multiplayer | single_player | multiplayer
+  +resolveGameMode(mode) : 'single' -> gm
+  +isGameModeAvailable(mode)
+  +buildNewGamePath(modeKey)
+  +resolveCreationModeFromQuery(value)
+}
+HomePage --> MenuBackdrop569
+HomePage --> MainMenuList569
+HomePage --> NewGameScreen569
+HomePage --> SettingsScreen569
+HomePage --> LastGameBriefing569
+HomePage --> UseContinueSimulation569
+HomePage --> UseMenuKeyboard569
+HomePage --> MainMenuUi569
+NewGameScreen569 --> UseMenuKeyboard569
+NewGameScreen569 --> GameModeUi569
+NewGameScreen569 --> GameModeIcon569
+SettingsScreen569 --> UseMenuKeyboard569
+SettingsScreen569 --> MainMenuList569
+LastGameBriefing569 --> GameModeUi569
+UseMenuKeyboard569 --> MainMenuUi569
+MainMenuUi569 --> ContinueSimulationUi569
+UseContinueSimulation569 --> ContinueSimulationUi569
+UseContinueSimulation569 ..> SimulationsApi : fetchSimulations()
+AppLayout ..> ContinueSimulationUi569 : rememberLastSimulation(id ruta simulacije)
 
 class SimulationsListPage {
   +loadSimulations()
@@ -16,6 +80,8 @@ class SimulationsListPage {
   +renderSimulationList()
 }
 
+' REQ-SW-579: stari carobnjak je pages/legacy/LegacyCreateSimulationPage (osnova editora mapa, US-09);
+' CreateSimulationPage je nova igra iz mape (vidi blok REQ-SW-579).
 class CreateSimulationPage {
   -simulationName: string
   -startYear: number
@@ -133,6 +199,8 @@ class UseHoldingDistributionDraftHook {
   +updateUnitQuantity(groupId, quantity)
   +resetEvenDistribution()
   +buildPayloadDistribution()
+  +useStableEmptyFallbacks()
+  +skipUnchangedDraftSetState()
 }
 
 class ArmyHoldingDistributionUiUtils {
@@ -168,6 +236,7 @@ class UseArmyTransferTargetsHook {
   +setTargetArmyId(targetArmyId)
   +loadTargetArmyStructure(simulationId, targetArmyId)
   +resetOnClose()
+  +returnStableEmptyGroupsWhenUnloaded()
 }
 
 class UseWeaponModernizationPresetsHook {
@@ -415,7 +484,8 @@ class ArmyWeaponStackTable {
   +renderStackRows()
 }
 
-class ArmyWeaponStackRow {
+class ArmyWeaponStackColumns {
+  +buildArmyWeaponStackColumns()
   +renderStackIdentity()
   +renderModernizationPips()
   +renderQuantityShareBar()
@@ -870,8 +940,10 @@ class AdmitConfederationMemberCard532 <<frontend>> {
   +admitExistingState()
 }
 
-class PendingDecisionQueueModal534 <<frontend>> {
-  +renderOneByOne()
+' REQ-SW-575: red odluka je ladica depesa u HUD-u (nekadasnji PendingDecisionQueueModal)
+class "DecisionDossier (REQ-SW-575)" as PendingDecisionQueueModal534 <<frontend>> {
+  +GameModal dosije jedne odluke
+  +Enter potvrdi / Esc zatvori
   +deferToNextTurn()
 }
 
@@ -914,9 +986,11 @@ class MarketWeaponPriceHint {
   +renderPointsAndDerivedPrice()
 }
 
-class SimulationSidebar {
-  +renderGlobalNavigationMenu()
-  +renderSimulationMenu(simulationId, activeItem)
+' REQ-SW-572: bocni meni sajta je zamijenjen komandnom trakom ljuske partije (alias zadrzan zbog postojecih veza navigacije)
+class "CommandRail (REQ-SW-572)" as SimulationSidebar <<React>> {
+  +render(simulationId, activeKey, isCollapsed, isOpen)
+  +grupe i stavke iz simulationNavigation + precice 1-9
+  +navProfile: full (GM, GM-MP) | play (SP, MP) (REQ-SW-598)
 }
 
 class TopStatesPanel {
@@ -1861,8 +1935,11 @@ package "Wars and Battles" {
     +removeParticipant(stateId)
   }
 
-  class WarModalShell {
-    +renderKickerTitleAndClose()
+  class WarModalShell <<React>> {
+    +GameModal(kicker->eyebrow, isBusy)
+  }
+  class PeaceNegotiationPanel629 <<React>> {
+    +GamePanel kartice, EmptyState, ErrorState
   }
 
   class SimulationWarsUiUtils {
@@ -2845,6 +2922,7 @@ package "Wars and Battles" {
 
 class Database {
   +initializeDatabase()
+  '.. REQ-SW-597: konekcija u databaseConnection, CREATE/ALTER u databaseCoreSchema ..'
   +ensureSimulationTimelineSchema()
   +ensureSimulationStateSchema()
   +ensureConfederationMembershipSchema()
@@ -2876,7 +2954,6 @@ SimulationArmiesPage --> AppLayout
 SimulationArmyDetailsPage --> AppLayout
 SimulationMarketPage --> AppLayout
 SimulationUnPage --> AppLayout
-SimulationHomePage --> SimulationSidebar
 SimulationStatesPage --> SimulationStatesView
 SimulationArmiesPage --> SimulationArmiesView
 SimulationArmyDetailsPage --> UseSimulationArmyDetailsHook
@@ -2888,7 +2965,6 @@ SimulationArmyMutationHandlers --> UseWeaponModernizationPresetsHook
 SimulationArmyDetailsPage --> SimulationArmyDetailsView
 SimulationMarketPage --> SimulationMarketView
 SimulationUnPage --> SimulationUnView
-SimulationArmyDetailsView --> SimulationSidebar
 SimulationArmyDetailsView --> UseArmyCommandCenterHook
 SimulationArmyDetailsView --> ArmyBanner
 ArmyBanner --> ArmyDeleteAction
@@ -2906,7 +2982,8 @@ SimulationArmyDetailsView --> ArmyPlannedWeaponsUi
 ArmyNodeDetailPanel --> ArmyNodeHeader
 ArmyNodeDetailPanel --> UseArmyStackTableViewHook
 ArmyNodeDetailPanel --> ArmyWeaponStackTable
-ArmyWeaponStackTable --> ArmyWeaponStackRow
+ArmyWeaponStackTable --> ArmyWeaponStackColumns
+ArmyWeaponStackTable --> DataTable571
 UseArmyCommandCenterHook --> ArmyCommandCenterUiUtils
 UseArmyCommandCenterHook --> ArmyWeaponStackPresentationUiUtils
 UseArmyCommandCenterHook --> HoldingWeaponDetailsUi
@@ -2918,7 +2995,7 @@ ArmyNodeHeader --> ArmyCommandCenterUiUtils
 ArmyNodeHeader --> ArmyGroupNameUiUtils
 ArmyNodeDetailPanel --> ArmyGroupNameUiUtils
 UseArmyStackTableViewHook --> ArmyWeaponStackPresentationUiUtils
-ArmyWeaponStackRow --> ArmyWeaponStackPresentationUiUtils
+ArmyWeaponStackColumns --> ArmyWeaponStackPresentationUiUtils
 SimulationArmyDetailsView --> ArmyGroupEditorModal
 SimulationArmyDetailsView --> ArmyGroupConvertModal
 ArmyGroupConvertModal --> ArmyGroupConvertUnitsEditor
@@ -2997,10 +3074,6 @@ SimulationArmyStructureWeaponMovementRepository --> SimulationArmyWeaponRelocati
 ArmyWeaponModernizeModal --> HoldingAggregatedStackActions
 ArmyWeaponModernizeModal --> ArmyWeaponModernizeNameField
 ArmyWeaponModernizeModal --> WeaponModernizationPresetUiUtils
-SimulationStatesView --> SimulationSidebar
-SimulationArmiesView --> SimulationSidebar
-SimulationMarketView --> SimulationSidebar
-SimulationUnView --> SimulationSidebar
 SimulationStatesView --> SimulationStatesTable
 SimulationArmiesView --> SimulationArmiesTable
 SimulationMarketView --> SimulationMarketWithdrawnTable
@@ -3098,11 +3171,135 @@ StateEditorModal --> ConfederationMembersReadonly532
 StateEditorModal --> ConfederationGeneratedMembersEditor
 ConfederationGeneratedMembersEditor --> GeneratedConfederationMembersUiUtils
 StateEconomyTab263 --> ConfederationContributionsCard533
+' REQ-SW-611: pravila konfederacije po republici
+class MemberRulesPolicy611 <<shared>> {
+  +normalizeMemberRules(raw), resolveArmyDenial(rules, soldierCount), resolveUnDenial(rules)
+}
+class ConfederationRulesGuard611 <<repository>> {
+  +ensureArmyAllowedByConfederation(simulationId, stateId)
+  +ensureSoldiersAllowedByConfederation(simulationId, stateId, additional)
+  +ensureUnAllowedByConfederation(simulationId, stateId)
+  +resolveStateArmyDenial / resolveStateUnDenial (AI planeri)
+}
+class ConfederationRulesService611 <<service>> {
+  +getConfederationRulesRecord(simulationId, stateId)
+  +updateConfederationRulesRecord(simulationId, stateId, body)
+}
+class ConfederationRulesCard611 <<React>>
+ConfederationContributionsCard533 --> ConfederationRulesCard611 : rulesCard
+ConfederationRulesCard611 ..> ConfederationRulesService611
+ConfederationRulesService611 --> MemberRulesPolicy611
+ConfederationRulesGuard611 --> MemberRulesPolicy611
+' REQ-SW-614 / REQ-SW-646: AI republika trazi budzet/prava; pregled obaveza
+class RightsDemandPolicy614 <<shared>> {
+  +isRightsDemandPulse({startYear, currentYear, currentMonth})
+  +nextRightsDemandPulse(...)
+  +resolveDemandAggressiveness(relation, missingRights)
+  +planMemberRightsDemand(... relation)
+  +applyRightsDemandCounter(payload, extras)
+}
+class ConfederationBalancePolicy668 <<shared>> {
+  +assessMemberClimate(stances)
+  +buildMinimalRightsCounter(request, currentContribution)
+  +decideRightsDemand({relation, request, memberStances, ...}, params)
+  .. KF AI: sto manje prava; masa republika -> ustupak; opstanak KF ..
+}
+class MemberStancePolicy669 <<shared>> {
+  +normalizeMemberStance(raw)
+  +powerBias -50..+50 / independenceDesire 0..100
+  +derivePowerFocus / deriveIndependence
+  +resolveLeaveRelationFloor(desire, leaveRelation)
+}
+class MemberStanceDriftPolicy669 <<shared>> {
+  +applyStanceDelta(current, delta)
+  +deltaForRightsOutcome(...)
+  +deltaForContributionChange(before, after)
+}
+RightsDemandPolicy614 ..> ConfederationBalancePolicy668 : re-export decideRightsDemand
+ConfederationBalancePolicy668 ..> MemberStancePolicy669
+MemberStanceDriftPolicy669 ..> MemberStancePolicy669
+class MemberStanceSchedulePolicy670 <<shared>> {
+  +normalizeStanceSchedule(raw)
+  +findActiveScheduleEntry(schedule, year)
+  +advanceStanceBySchedule(current, schedule, year)
+  +scheduleStanceAt(current, schedule, year)
+  .. [{fromYear, toYear?, powerBias?, independenceDesire?}] ..
+}
+class MemberLeveragePolicy671 <<shared>> {
+  +computeMemberStrength({population, soldiers}, {totalPopulation, memberCount, membersSoldiers})
+  .. snaga samo vs ostale clanice KF ..
+  +separatismScore(stance)
+  +assessMemberLeverage({stance, strength})
+  +resolveMemberLeaveFloor({stance, strength, leaveRelation})
+}
+class MemberStanceScheduleService670 <<service>> {
+  +applyMemberStanceTurn(simulationId)
+  +resolveScheduleDrivenIds(simulationId, rows)
+}
+class MemberStanceScheduleRepository670 <<repository>> {
+  +saveMemberStanceSchedule(simId, memberId, schedule)
+  +listMemberStanceRows(simId)
+  +loadMemberStrengths(simId, confederationId)
+}
+class ForeignIndependenceConsent671 <<service>> {
+  +answerIndependenceCrises(simId, consent, relationOf, report)
+  +independenceWarShift(simId, kfId, republicId)
+}
+class ConfederationStanceScheduleRepair672 <<migration>> {
+  +repairBalkanStanceSchedules(run, all)
+  +repairLockedBalkanStances(run, all)
+  .. REQ-SW-675: stance_locked za FBiH / RS ..
+}
+MemberStanceSchedulePolicy670 ..> MemberStancePolicy669
+MemberLeveragePolicy671 ..> MemberStancePolicy669
+ConfederationBalancePolicy668 ..> MemberLeveragePolicy671
+MemberStanceScheduleService670 ..> MemberStanceSchedulePolicy670
+MemberStanceScheduleService670 ..> MemberLeveragePolicy671
+MemberStanceScheduleService670 ..> MemberStanceScheduleRepository670
+ForeignIndependenceConsent671 ..> MemberLeveragePolicy671
+ConfederationStanceScheduleRepair672 ..> MemberStanceSchedulePolicy670
+class MemberConfederationPanel673 <<React>> {
+  zaglavlje (doprinos, odnos, snaga, pregovor)
+  Tvoj stav (mjeraci, bez klizaca) / Stav KF prema tebi / Prava
+  + ConfederationMembersStanceCard
+}
+class ConfederationOverviewPanel673 <<React>> {
+  KF: broj clanica, separatisticke, prosjecna zelja, najveci rizik
+}
+class ConfederationMembersStanceCard673 <<React>> {
+  red po clanici: MemberStanceGauges, snaga, odnos, stav KF, raspored
+}
+class MemberStanceGauges673 <<React>> {
+  KF <-> republika (od sredine) + zelja (zone 15 / 70)
+}
+class ConfederationStanceRead673 <<service>> {
+  +loadConfederationMembersStance(simId, confederationId)
+}
+MemberConfederationPanel673 ..> ConfederationMembersStanceCard673
+MemberConfederationPanel673 ..> MemberStanceGauges673
+ConfederationOverviewPanel673 ..> ConfederationMembersStanceCard673
+ConfederationMembersStanceCard673 ..> MemberStanceGauges673
+ConfederationStanceRead673 ..> MemberLeveragePolicy671
+ConfederationStanceRead673 ..> MemberStanceScheduleRepository670
+class ConfederationMembershipSummary646 <<service>> {
+  +loadConfederationMembershipSummary(simulationId, stateId)
+}
+MemberConfederationPanel673 ..> ConfederationMembershipSummary646
+MemberConfederationPanel673 ..> ConfederationStanceRead673
+class ForeignSupportHandlers614 <<service>> {
+  +planConfederationOption / executeConfederation
+  .. rights_demand -> pending confederation_rights_demand ..
+}
+class ExecuteConfederationRightsDemand614 <<service>> {
+  +executeConfederationRightsDemand(simulationId, decision)
+}
+ForeignSupportHandlers614 --> RightsDemandPolicy614
+ExecuteConfederationRightsDemand614 --> RightsDemandPolicy614
 StateManageTab255 --> AdmitConfederationMemberCard532
-SimulationHomePage --> PendingDecisionQueueModal534
 class PendingDecisionActions534 <<frontend>> {
   +renderConfirmReject()
   +renderIndependenceAnswer()
+  +renderRightsDemandCounter()
   +renderDefer()
 }
 PendingDecisionQueueModal534 --> PendingDecisionActions534
@@ -3316,7 +3513,6 @@ SimulationWarDetailPage --> AppLayout
 SimulationBattleDetailPage --> AppLayout
 SimulationWarsPage --> UseSimulationWarsHook
 SimulationWarsPage --> SimulationWarsView
-SimulationWarsView --> SimulationSidebar
 SimulationWarsView --> WarCard
 SimulationWarsView --> WarEditorModal
 UseSimulationWarsHook --> SimulationWarsApi
@@ -3328,7 +3524,6 @@ WarEditorModal --> SimulationWarsUiUtils
 
 SimulationWarDetailPage --> UseSimulationWarDetailsHook
 SimulationWarDetailPage --> SimulationWarDetailView
-SimulationWarDetailView --> SimulationSidebar
 SimulationWarDetailView --> WarDetailHeader
 SimulationWarDetailView --> WarSidesPanel
 SimulationWarDetailView --> WarBattlesPanel
@@ -3387,7 +3582,6 @@ BattleWizardTerritoryStep --> BattleFrontScale
 
 SimulationBattleDetailPage --> UseSimulationBattleDetailsHook
 SimulationBattleDetailPage --> SimulationBattleDetailView
-SimulationBattleDetailView --> SimulationSidebar
 SimulationBattleDetailView --> BattleDetailHeader
 SimulationBattleDetailView --> BattleFrontScale
 SimulationBattleDetailView --> BattleSidePanel
@@ -4234,10 +4428,10 @@ class NationalityPolicy <<shared/economy>> {
   +addToComposition(target, addition, sign)
   +distributePool(pool, destinationCounts)
   +reconcileComposition(composition, population, homeNationality)
-  +resolveNationalityTurn({compositions, deaths, births, birthNationalities, channels}) (REQ-SW-209)
+  +resolveNationalityTurn({compositions, deaths, birthCompositions, channels}) (REQ-SW-209, REQ-SW-642)
 }
 class SimulationCityPopulationTurnModel {
-  +resolveCityPopulationTurn({cities, incomes, occupations, births, compositionsByCityId})
+  +resolveCityPopulationTurn({cities, incomes, occupations, births, compositionsByCityId, nationalityByState, birthSharesByCityId, turnNumber})
 }
 class SimulationCityNationalityRepository {
   +loadCityCompositions(simulationId)
@@ -4248,7 +4442,7 @@ class SimulationCityNationalityRepository {
 }
 class SimulationNationalityModel {
   +mergeNationalityRows(rowLists)
-  +presentNationalities(rows, homeStateIds): {total, homePopulation, homePercent, entries}
+  +presentNationalities(rows, homeNationalityIds): {total, homePopulation, homePercent, entries}
 }
 class NationalityUi <<frontend>> {
   +buildNationalitySlices(entries): max 8 isecaka + "Ostali"
@@ -4257,6 +4451,7 @@ class NationalityUi <<frontend>> {
 class NationalityCard <<frontend>> {
   props: nationalities, homeLabel, footnote, variant
   variant: panel | compact (stranica grada) | tile (pregled drzave)
+  REQ-SW-630: GamePanel + EmptyState (bez panel-card)
 }
 class NationalityDonut <<frontend>>
 MigrationChannels --> MigrationPolicy
@@ -4274,6 +4469,8 @@ SimulationEconomyService --> SimulationNationalityModel : nationalities grada
 SimulationStateEconomyService --> SimulationNationalityModel : nationalities drzave
 NationalityCard --> NationalityDonut
 NationalityCard --> NationalityUi
+NationalityCard --> GamePanel571
+NationalityCard --> EmptyState571
 SimulationCityPage --> NationalityCard : variant="compact" (leva kolona ispod Stanovnistva)
 SimulationTurnRepository --> SimulationEconomyTurnRepository : posle applyTurnStateBudgetMutations
 SimulationRepository --> SimulationCitySeedRepository : cityNames + cityCells iz map payload-a
@@ -4327,7 +4524,7 @@ class SimulationNationalityStatisticsRepository {
 class SimulationNationalityStatisticsModel {
   +buildStateNationalitySnapshots(stateRows, compositionRows, membershipRows)
   +groupNationalityTurnRows(rows): Map(stateId -> Map(turn -> {nationalityId: broj}))
-  +listNationalityStates(rows): [{id, name, color}]
+  +listSeriesNationalities(rows): [{id, name, color}]
 }
 class StatisticsNationalityView <<frontend>> {
   telo grafikona "Drzave kroz vreme" za Stanovnistvo / Po nacionalnosti
@@ -4765,9 +4962,8 @@ package "frontend/procurement" {
     +kalendar rata 8 poteza, filter aktivne / zavrsene i otkazane
     -expandedId
   }
-  class ArmyProcurementRow {
-    +kolone: ugovor, proizvod, tip, kompanija, preostalo, sledeca isporuka, sledeca rata, status
-    +otvoren red: novac, serije i rate, akcije
+  class ArmyProcurementColumns {
+    +buildArmyProcurementColumns: kolone DataTable-a (ugovor, proizvod, tip, kompanija, preostalo, isporuka, rata, status)
   }
   class UseArmyContractsHook {
     +reload(): GET contracts?armyId=
@@ -4814,13 +5010,21 @@ package "frontend/companies" {
   }
   class CompaniesView {
     kartice: Sve kompanije / Statistika (?view=statistics) / po firmi
+    +browseMode: workspace (GM) | browse (SP/MP, REQ-SW-603)
   }
   class IndustryOverview
   class IndustryCompanyCard
   class MarketPolicyEditor
   class CompanyDetailView {
-    +sections: overview, products, production, contracts, finance, development, agent, edit
+    +sections GM: overview..edit
+    +sections play (REQ-SW-603): overview, products
   }
+  class CompanyAccessUi603 <<frontend util>> {
+    +resolveCompanySectionKeys(canUseGmTools)
+    +resolveCompaniesBrowseMode(canUseGmTools)
+  }
+  CompanyDetailView ..> CompanyAccessUi603
+  CompaniesView ..> CompanyAccessUi603
   class CompanyOverviewSection
   class CompanyProductsSection
   class CompanyProductionSection
@@ -4858,7 +5062,7 @@ package "frontend/companies" {
 package "backend/companies (cista pravila)" {
   class CompanyConstants
   class CompanyProfiles {
-    +COMPANY_PROFILES (7 misija)
+    +COMPANY_PROFILES (7 misija; C02/C04 secondary=small_arms)
     +normalizeGoalWeights(weights)
   }
   class AgentParameterCatalog {
@@ -5148,10 +5352,11 @@ SimulationArmyDetailsView --> ArmyProcurementPanel
 ArmyProcurementPanel --> UseContractActionsHook
 ArmyProcurementPanel --> ObligationsCalendar
 ArmyProcurementPanel --> ArmyProcurementUi
-ArmyProcurementPanel --> ArmyProcurementRow
-ArmyProcurementRow --> ContractMoneyFacts
-ArmyProcurementRow --> ContractScheduleTables
-ArmyProcurementRow --> ContractActions
+ArmyProcurementPanel --> ArmyProcurementColumns
+ArmyProcurementPanel --> ArmyProcurementDetail
+ArmyProcurementDetail --> ContractMoneyFacts
+ArmyProcurementDetail --> ContractScheduleTables
+ArmyProcurementDetail --> ContractActions
 ContractCard --> ContractMoneyFacts
 UseArmyContractsHook --> SimulationProcurementApi
 SimulationCompaniesPage --> UseCompaniesDataHook
@@ -5376,7 +5581,7 @@ ContractAllocationService --> SimulationProcurementContractRepository : setContr
 ProcurementSignService --> SimulationProcurementContractRepository : allocationPending bez jedinice
 ProcurementTurnService --> SimulationProcurementContractRepository : Rezerva + skidanje oznake, bez penala
 ArmyWeaponStackModal --> ArmyContractAllocation : posle potpisa
-ArmyProcurementRow --> ArmyContractAllocation : "Rasporedi u jedinice"
+ArmyProcurementDetail --> ArmyContractAllocation : "Rasporedi u jedinice"
 NegotiationPanel --> ContractAllocationLoader : market, posle potpisa
 ContractAllocationLoader --> ArmyContractAllocation
 ArmyContractAllocation --> ArmyPurchaseDistribution
@@ -5555,9 +5760,10 @@ class MultiplayerGate228 {
 class WriteMutex232 {
   +acquireWriteLock(): release
   +runExclusive(task)
+  ' reentrant dok holdDepth > 0 (gate + ugnjezdeni servisi)
 }
 class AuthorizationRules229 {
-  +authorizeMultiplayerRequest({ method, path, simulationId, playerId, body })
+  +authorizeMultiplayerRequest({ method, path, simulationId, player, body })
   +matchRule(method, path)
 }
 class AccessGuards229 {
@@ -5585,14 +5791,143 @@ class DefaultBattleApprovals232 {
   +buildDefaultBattleRounds(proposals)
 }
 class MultiplayerProvider228 <<React>> {
-  +useMultiplayer(): { isMultiplayer, player, ownsState, status, chooseSeat }
+  +useMultiplayer(): { usesSeats, canUseGmTools, usesReadyTurn, player, ownsState, ownsArmy, status, chooseSeat }
 }
 class MultiplayerBar232 <<React>> {
-  +useAutoReloadOnTurn(turnChanged): reload posle 1,5 s, "Osvezi odmah"
+  +banner "Novi potez" + "Osvezi odmah" (requestTurnRefresh, REQ-SW-577)
+  +inbox stanje iz konteksta (isInboxOpen)
 }
 class OwnedEntityRoute229 <<React>>
 class OwnedLink229 <<React>>
 MultiplayerCreationPayload227 --> SimulationPlayerRepository227
+' REQ-SW-572: ljuska partije
+class GameShell572 <<React>> {
+  +render(simulationId, children, overlay)
+  -contentKey : ponovno montiranje sadrzaja posle poteza
+  -isPaused, pauseContext, isRailOpen, isCollapsed
+}
+class GameHud572 <<React>> {
+  +ime, mod, potez, datum, budzet, uloga, pauza
+}
+class TurnControl572 <<React>> {
+  +GM: useNextTurnApproval + BattleRoundApprovalModal (red odluka u DispatchTray575)
+  +sjedista: MultiplayerReadyButton
+}
+class PauseMenu572 <<React>> {
+  +Nastavi / Podrska / Podesavanja / Ucitaj partiju / Glavni meni
+}
+class GameShellUi572 <<module>> {
+  +resolveActiveNavKey(pathname)
+  +buildRailGroups()
+  +resolveShortcutItem(key)
+  +shouldHandleShellKey({ isEditable, hasOpenDialog, hasModifier })
+  +summarizeHud(simulation, multiplayer)
+}
+class UseShellKeyboard572 <<hook>> {
+  +useShellKeyboard(simulationId, { isPaused, onPause })
+}
+class UseShellSimulation572 <<hook>> {
+  +useShellSimulation(simulationId): { simulation, replace, reload }
+}
+AppLayout --> GameShell572 : rute /simulations/:id/*
+GameShell572 --> GameHud572
+GameShell572 --> SimulationSidebar : komandna traka
+GameShell572 --> PauseMenu572
+GameShell572 --> UseShellKeyboard572
+GameShell572 --> UseShellSimulation572
+GameShell572 --> GameShellUi572
+GameShell572 --> MultiplayerProvider228
+GameHud572 --> TurnControl572
+GameHud572 --> Chip571
+GameHud572 --> GameButton571
+TurnControl572 --> MultiplayerProvider228
+UseShellKeyboard572 --> GameShellUi572
+SimulationSidebar --> GameShellUi572
+PauseMenu572 --> SettingsScreen569
+PauseMenu572 --> MainMenuList569
+UseShellSimulation572 ..> SimulationsApi : fetchSimulationById()
+SimulationHomePage ..> TurnControl572 : Sledeci potez preseljen u HUD
+
+' REQ-SW-571 / REQ-SW-618 / REQ-SW-620: dizajn sistem igre (components/ui; jedan vizuelni jezik)
+package "components/ui (REQ-SW-571, REQ-SW-618, REQ-SW-620)" {
+  class GamePanel571 <<React>> {
+    +eyebrow, title, accent: none|gold|green|red, chamfered
+  }
+  class SectionHeader571 <<React>>
+  class GameButton571 <<React>> {
+    +variant: primary|secondary|ghost|danger, size, shortcut, to
+  }
+  class Chip571 <<React>> {
+    +tone: neutral|gold|green|red|blue|ai, color
+  }
+  class StatTile571 <<React>>
+  class GameTabs571 <<React>>
+  class DataTable571 <<React>> {
+    +columns, rows, initialSort, selectedKey, onSelect
+    +caption, footer, rowClassName, controlled sort (REQ-SW-620)
+  }
+  class DataTableRow620 <<React>>
+  class GameModal571 <<React>>
+  class ConfirmDialog571 <<React>>
+  class Tooltip571 <<React>>
+  class EmptyState571 <<React>>
+  class LoadingState620 <<React>>
+  class ErrorState620 <<React>>
+  class ToastProvider571 <<React>> {
+    +useToast(): { notify, dismiss }
+  }
+}
+class UiKit571 <<module>> {
+  +nextSortState(current, key)
+  +sortRows(rows, columns, sort)
+  +moveTabIndex(count, index, key)
+  +addToast(list, toast) / removeToast(list, id)
+  +resolveTone(tone) / resolveButtonVariant(variant)
+}
+class UseModalFocus571 <<hook>> {
+  +useModalFocus(isOpen, onClose): containerRef
+}
+class UiKitPage571 <<React>> {
+  +/dev/ui samo u dev rezimu
+}
+DataTable571 --> UiKit571
+DataTable571 --> EmptyState571
+DataTable571 --> DataTableRow620
+GameTabs571 --> UiKit571
+GameButton571 --> UiKit571
+Chip571 --> UiKit571
+StatTile571 --> UiKit571
+ToastProvider571 --> UiKit571
+GameModal571 --> UseModalFocus571
+ConfirmDialog571 --> GameModal571
+ConfirmDialog571 --> GameButton571
+UiKitPage571 --> GamePanel571
+UiKitPage571 --> DataTable571
+UiKitPage571 --> LoadingState620
+UiKitPage571 --> ErrorState620
+UiKitPage571 --> ConfirmDialog571
+UiKitPage571 --> ToastProvider571
+
+' REQ-SW-570: cetiri moda igre i tabela sposobnosti
+class GameModes570 <<shared>> {
+  +GAME_MODE_KEYS : gm | gm_multiplayer | single_player | multiplayer
+  +parseGameMode(value) : mod | null (400)
+  +normalizeGameMode(value) : 'single'/NULL/nepoznato -> gm
+  +resolveModeCapabilities(mode) : { usesSeats, minPlayers, maxPlayers, gmTools, turnTrigger, battleApproval, aiStatesWithoutPlayer, everyStateNeedsPlayer }
+}
+class GameModeMigration570 {
+  +migrateGameModes(run, all) : jednom (marker game-modes-v1): single/NULL -> gm, multiplayer -> gm_multiplayer
+}
+class GameModeBadge570 <<React>> {
+  +render(mode) : oznaka moda u boji na listi partija
+}
+MultiplayerCreationPayload227 --> GameModes570 : parseGameMode + broj igraca + AI drzave po sposobnosti
+SimulationPlayerRepository227 --> GameModes570 : usesSeats / normalizeGameMode
+MultiplayerGate228 --> GameModes570 : usesSeats
+MultiplayerProvider228 --> GameModes570 : usesSeats / canUseGmTools / usesReadyTurn (REQ-SW-573)
+GameModeBadge570 --> GameModeUi569
+GameModeUi569 --> GameModes570 : normalizeGameMode
+SimulationsListPage --> GameModeBadge570
 MultiplayerGate228 --> SimulationPlayerRepository227
 MultiplayerGate228 --> WriteMutex232
 MultiplayerGate228 --> AuthorizationRules229
@@ -5606,13 +5941,10 @@ MultiplayerBar232 --> MultiplayerProvider228
 OwnedEntityRoute229 --> MultiplayerProvider228
 OwnedLink229 --> MultiplayerProvider228
 class CompanyAgentSection233 <<React>> {
-  +readOnly parametri agenta kada isMultiplayer
+  +readOnly parametri agenta kada !canUseGmTools
 }
 CompanyAgentSection233 --> MultiplayerProvider228
 note right of AuthorizationRules229 : REQ-SW-233 companies/* i market/policy -> denyWith(AI_COMPANIES)
-class VisualThemeToggle234 <<React>> {
-  +Standardna / Roza
-}
 class VisualTheme234 {
   +installVisualTheme()
   +applyVisualTheme(theme)
@@ -5621,7 +5953,8 @@ class VisualTheme234 {
 class ThemeColorShift234 {
   +shiftGreenColors(value)
 }
-VisualThemeToggle234 --> VisualTheme234
+' REQ-SW-572: prekidac teme u zaglavlju je uklonjen; temu bira SettingsScreen (glavni meni i meni pauze)
+SettingsScreen569 --> VisualTheme234
 VisualTheme234 --> ThemeColorShift234
 CompanyContextService --> NegotiationHoldPolicy : REQ-SW-235 rezervacije otvorenih pregovora
 ProcurementSignService --> CompanyContextService : negotiationHolds + excludeNegotiationId
@@ -5908,7 +6241,7 @@ class SimulationChronicleEducationStateRepository283 {
   +loadChronicleEducation(simulationId)
 }
 class ChronicleSnapshotExtras283 {
-  +attachCityNationalities(cityMap, nationalitiesByCity)
+  +attachCityNationalities(cityMap, nationalitiesByCity, nationalityByState)
   +deriveChronicleHistory(snapshot, previous)
 }
 class ChronicleEconomyDetectors284 {
@@ -6053,7 +6386,9 @@ class UniversityCard249 <<React>>
 class FactoryEngineersStrip249 <<React>>
 class FactoryEngineerEffects249 <<React>>
 class SimulationEngineersPage250 <<React>>
-class EngineerDetailPanel250 <<React>>
+class EngineerDetailPanel250 <<React>> {
+  REQ-SW-630: DossierHeader + ErrorState + ui-muted
+}
 class StateEducationCard250 <<React>>
 SimulationEducationController244 --> UniversityActionService244
 SimulationEducationController244 --> EngineerReadService250
@@ -6090,6 +6425,14 @@ class SimulationNavigation252 <<frontend util>> {
   +simulationPath(id, suffix)
   +findNavEntry(key)
   +buildSimulationCrumbs(id, name, itemKey, extra)
+  +resolveNavProfile(mode) (REQ-SW-598)
+  +buildNavGroups(profile): play skriva factories/companies; Gradovi+Univerziteti+Inzenjeri (REQ-SW-632)
+  +resolveNavHref(id, item, {ownedStates}) (REQ-SW-599)
+  +home label Srediste (REQ-SW-600)
+}
+SimulationNavigation252 ..> GameModeCaps598 : navProfile
+class "gameModes MODE_CAPABILITIES" as GameModeCaps598 <<shared>> {
+  +navProfile: 'full' | 'play' (REQ-SW-598)
 }
 class SidebarGroup252 <<React>> {
   otvorena samo grupa aktivne stavke + najvise jedna rasirena;
@@ -6333,7 +6676,8 @@ class UniversityValidation260 {
   +resolveRequestedWeights(payload): skillWeights ili postavka profila
 }
 class UniversityFocusEditor260 <<React>> {
-  postavke (Ravnomerno, fokus), klizac 0-10 po vestini, udeo uzivo, Sacuvaj / Ponisti
+  postavke (Ravnomerno, fokus), klizac 0-10, udeo uzivo, Sacuvaj / Ponisti
+  +canEdit (samo vlasnik u MP)
 }
 UniversityValidation260 --> UniversitySkillWeights260
 UniversityActionService244 --> UniversityValidation260
@@ -6356,7 +6700,102 @@ class KnowledgeIndexService261 {
 }
 class StateKnowledgeIndex261 <<React>> {
   indeks, rang, skala 0-300% (zona odliva, prag, prosek, tacka), podela univerziteti/inzenjeri, mnozilac privlacnosti
+  REQ-SW-630: StatTile + SVG skala + SegmentFillBar (bez inline traka)
 }
+class FillBar630 <<React>> {
+  SVG traka ratio 0-1 (REQ-SW-630)
+}
+class SegmentFillBar630 <<React>> {
+  SVG segmenti width% (REQ-SW-630)
+}
+' REQ-SW-633: kompanije na UI kit
+class CompaniesView633 <<React>> {
+  GameTabs traka (Sve kompanije, Statistika, firma) + ErrorState; navigate umjesto Link
+}
+class CompanyDetailView633 <<React>> {
+  DossierHeader (inicijali, CompanyStatusChip, StatTile plocice) + GameTabs sekcija
+}
+class IndustryRankingTable633 <<React>> {
+  DataTable rang lista (sortabilna); IndustryCompanyCard = GamePanel as=article + FillBar
+}
+class CompanyParameterRow633 <<React>> {
+  buildParameterColumns: kolone DataTable-a; nacrt izmjene drzi CompanyParametersTable
+}
+CompaniesView633 --> CompanyDetailView633
+CompaniesView633 --> IndustryRankingTable633
+CompanyDetailView633 --> DossierHeader587
+CompanyDetailView633 --> CompanyParameterRow633 : Agent sekcija
+' REQ-SW-634: trziste, tenderi i ugovori na UI kit
+class ArmyProcurementDetail <<React>> {
+  GamePanel detalj izabranog ugovora: novac, serije, rate, akcije, raspored (REQ-SW-634)
+}
+class ObligationsCalendar634 <<React>> {
+  GamePanel + timeline: formatTurnDate / formatTurnDistance
+  prazni potezi bez SVG trake
+}
+ArmyProcurementPanel --> ObligationsCalendar634
+CompanyDetailView633 --> FillBar630
+' REQ-SW-635: stranica grada na UI kit
+class SimulationCityPage635 <<React>> {
+  DossierHeader (CityHeader) + GameTabs: Pregled, Fabrike, Univerziteti, Infrastruktura
+}
+class CityFactoryList635 <<React>> {
+  DataTable (selectedKey/onSelect) umjesto SelectableTable; FillBar nivoa
+}
+class CityFactoryDecisions635 <<React>> {
+  GamePanel "Odluke": podigni nivo + proizvoljno ulaganje sa cijenom
+}
+class CityInfrastructureTab635 <<React>> {
+  CityInfrastructurePanel: StatTile + GamePanel "Odluke"
+}
+SimulationCityPage635 --> CityFactoryList635
+SimulationCityPage635 --> CityInfrastructureTab635
+CityFactoryList635 --> FillBar630
+CityFactoryDecisions635 ..> CityFactoryList635 : detalj izabrane fabrike
+' REQ-SW-636: korisnicka podrska iz menija pauze
+class PauseFeedbackForm636 <<React>> {
+  tip + naslov + problem + predlog; prikaz pagePath
+  bug -> consoleLog iz ring buffera
+}
+class ConsoleRingBuffer636 <<Util>> {
+  +installConsoleRingBuffer()
+  +readConsoleRingBuffer()
+}
+class FeedbackService636 <<Service>> {
+  submitFeedback -> Docs/feedback/open/*.md
+  ensureFeedbackFolders(open|in-progress|closed)
+}
+class FeedbackBoard636 <<Util>> {
+  refreshFeedbackBoard -> README status tabla
+}
+class FeedbackMarkdown636 <<Util>> {
+  buildFeedbackMarkdown / buildFeedbackFileName
+  ## Konzola pregledaca (bug)
+}
+class FeedbackTicketService639 <<Service>> {
+  listFeedbackBoard / getFeedbackTicket
+  moveFeedbackTicket / appendFeedbackNote
+  resolveFeedbackTicket
+}
+class FeedbackBoardPage639 <<HTML>> {
+  /feedback-board/ lista + detalj
+  in-progress: opis + potvrda resenja
+}
+PauseMenu --> PauseFeedbackForm636 : screen=support
+GameShell --> PauseMenu : pageContext (capturePauseContext)
+PauseFeedbackForm636 ..> ConsoleRingBuffer636
+PauseFeedbackForm636 ..> FeedbackService636 : POST /api/feedback
+FeedbackService636 --> FeedbackMarkdown636
+FeedbackService636 --> FeedbackBoard636
+FeedbackBoardPage639 ..> FeedbackTicketService639
+FeedbackTicketService639 --> FeedbackBoard636
+note right of FeedbackBoard636
+  open / in-progress / closed
+  WoW: suggestion ceka odobrenje;
+  nejasni bugovi + Analiza;
+  regresija: Povezani tiket
+end note
+
 StateVitals259 ..> StateEducationCard250 : klik -> ?tab=education
 KnowledgeIndexService261 --> KnowledgeIndexPolicy261
 EngineerMigrationPolicy247 --> KnowledgeIndexPolicy261 : isKnowledgeDrainRisk, resolveKnowledgePull
@@ -6366,6 +6805,10 @@ StateEducationService250 --> KnowledgeIndexService261 : knowledge blok
 SimulationStatisticsRepository --> KnowledgeIndexService261 : knowledge_index u snimku poteza
 SimulationStatisticsService ..> StatisticsUi : tacka knowledgeIndex -> STATE_METRICS "Indeks znanja"
 StateEducationCard250 --> StateKnowledgeIndex261
+StateKnowledgeIndex261 --> FillBar630
+StateKnowledgeIndex261 --> SegmentFillBar630
+EngineerDetailPanel250 --> DossierHeader587 : REQ-SW-630 dosije
+EngineerDetailPanel250 --> ErrorState620
 SimulationHomePage ..> KnowledgeIndexService261 : states[].knowledgeIndex (Top 3 po indeksu znanja)
 ' REQ-SW-262: knjiga rashoda drzave po potezu
 class StateExpensePolicy262 <<shared/economy>> {
@@ -7434,6 +7877,11 @@ class IndependenceService523 {
   +respondIndependenceCrisis(simulationId, crisisId, payload)
   +respondIndependenceByDecision(simulationId, decision, answer, extras)
 }
+class ConfederationCollapseService648 <<service>> {
+  +collapseConfederationIfSingleton(simulationId, confederationStateId)
+  .. mergeStates u posljednju clanicu ..
+}
+IndependenceService523 --> ConfederationCollapseService648 : ostala 1 clanica
 class SecessionUnitSplitRepository526 {
   +applySecessionUnitSplits(simulationId, params)
 }
@@ -7888,6 +8336,7 @@ class DefenseBudgetPlanner405 <<shared>> {
 class DefenseArmyPlanner406 <<shared>> {
   +planCreateArmy(world, params, takenNames) / resolveNewArmyName(state, names)
   +planEnableGenerals(world, params) / resolveFrontEnemies / armyCoversEnemy
+  ' REQ-SW-637: enableGenerals default true; createArmy odmah pali generala
 }
 class DefenseGoalPlanner407 <<shared>> {
   +planArmyGoals(world, params) / isManaged(army) / resolveForceRatio(world)
@@ -8080,7 +8529,8 @@ class ForeignTreatyPolicy435 <<shared>> {
   +decideResolutionVote / decideMembershipVote / pickGrantTarget
 }
 class ForeignConsentPolicy439 <<shared>> {
-  +decideAllianceCall / decideCreditRequest / decideCreditOffer / decideConfederationJoin / planConfederation
+  +decideAllianceCall / decideCreditRequest / decideCreditOffer / decideConfederationJoin / planConfederation(kinStates)
+  ' REQ-SW-645: leaveForKinState + kinStates → declare_independence
 }
 class PeaceTermsPolicy438 <<shared>> {
   +PEACE_TEMPLATES {1 ceasefire, 2 status_quo, 3 keep_occupied}
@@ -8161,6 +8611,12 @@ FinanceBudgetHandlers426 ..> SimulationStateBudgetPotRepository307 : transferBet
 FinanceBudgetHandlers426 ..> EarlyRepaymentService429
 FinanceCreditHandlers427 ..> FinanceContext426
 FinanceCreditHandlers427 ..> PendingDecisionService378
+class CreditOfferPolicy674 <<shared>> {
+  +creditOfferBlock({borrowerId, lenderId, turnNumber, offers, openRequests})
+  +pickCreditTarget({needy, lenderId, turnNumber, offers, openRequests})
+  .. 1 ponuda po primaocu / 4 poteza; 12 poteza posle odbijanja ..
+}
+FinanceCreditHandlers427 ..> CreditOfferPolicy674 : planLend
 FinanceCreditHandlers427 ..> SimulationUnService : createUnImfLoanRecord, createUnResolutionRecord
 FinanceCreditHandlers427 ..> CabinetLookupRepository424
 FinanceContext426 ..> StateBudgetPlanService307
@@ -8646,7 +9102,7 @@ ArmyNodeActions483 --> ArmyCrossTransferUi
 ArmyStructureView271 --> ArmyNodeHeader
 ArmyWeaponsView271 --> UseArmyStackDrag484
 ArmyTreeNav271 ..> UseArmyStackDrag484 : cilj prevlacenja
-ArmyWeaponStackRow ..> UseArmyStackDrag484 : izvor prevlacenja
+ArmyWeaponStackColumns ..> UseArmyStackDrag484 : izvor prevlacenja
 UseArmyStackDrag484 ..> ArmyQuickTransferUi484
 ArmyWeaponStackTable ..> ArmyQuickTransferUi484 : stanje dugmeta "U Rezervu"
 ArmyWeaponTransferModal --> ArmyTransferQuickTargets484
@@ -8828,8 +9284,15 @@ class StatisticsOverviewUi500 <<module>> {
 class StatisticsOverviewPanel500 <<component>> {
   +states
   +onOpenState(stateId, metricKey)
+  REQ-SW-631: GamePanel + StatTile lideri
+}
+class StatisticsLeaderCards631 <<React>> {
+  StatTile po pokazatelju (REQ-SW-631)
 }
 StatisticsOverviewPanel500 --> StatisticsOverviewUi500
+StatisticsOverviewPanel500 --> GamePanel571
+StatisticsOverviewPanel500 --> StatisticsLeaderCards631
+StatisticsLeaderCards631 --> StatTile571
 
 
 ' REQ-SW-501: premjestanje rezervnog sastava u svoj grad
@@ -8866,9 +9329,11 @@ class ArmyNodePopup502 <<component>> {
 }
 class ArmyOrgChart502 <<component>> {
   +onNodeMenu(nodeId) : desni klik na karticu
+  +useDragScroll() : pan pozadine; bez interactive; window pointerup
 }
 ArmyStructureView502 --> ArmyOrgChart502
 ArmyStructureView502 --> ArmyNodePopup502
+ArmyNodePopup502 ..> GameModal571 : size=side, uvijek zatvoriv (i dok isSaving)
 
 
 ' REQ-SW-503..505: trka u naoruzanju, tender generala, odnos snaga ministra
@@ -9129,6 +9594,1216 @@ EducationFocusPolicy522 ..> LaborMarketPolicy522
 EducationMinisterPlanner522 --> LaborMarketPolicy522
 PremierTuningPolicy553 --> LaborMarketPolicy522
 
+
+' REQ-SW-573: sloj "igraj kao drzava" - sposobnosti partije
+class PlayCapabilities573 <<module>> {
+  +resolvePlayCapabilities(mode, player): { usesSeats, canUseGmTools, usesReadyTurn }
+  +buildOwnershipPredicates(ownership, player): { ownsState, ownsCityState, ownsArmy, ownedByOtherPlayer }
+}
+class LockedAction573 <<React>> {
+  +reason: 'gm' | 'foreign'
+  +hint
+  .. katanac + aria-disabled + tooltip "Samo GM" / "Tudja drzava" ..
+}
+MultiplayerProvider228 --> PlayCapabilities573
+PlayCapabilities573 --> GameModes570 : gmTools, turnTrigger, usesSeats
+LockedAction573 --> GameButton571
+LockedAction573 --> Tooltip571
+BattleRulesPanel358 ..> LockedAction573 : canUseGmTools
+StateRelationsTab371 ..> LockedAction573 : nije vlasnik drzave (REQ-SW-576)
+TurnControl572 ..> PlayCapabilities573 : usesReadyTurn
+OwnedEntityRoute229 --> EmptyState571 : "Tudja drzava"
+AuthorizationRules229 ..> PlayCapabilities573 : player.isGm = prikljucak GM sjedista (US-12)
+
+
+' REQ-SW-574: AI drzave u partijama sa igracima
+class AiStateControl574 <<module>> {
+  +isAiControlledState(simulationId, stateId)
+  +listAiControlledStateIds(simulationId): Set
+  +filterAiStates(simulationId, stateIds)
+}
+class AiStateConsent574 <<shared>> {
+  +listPeaceBurdens(peace, { aiStateId, participantIds })
+  +decideAiPeace({ base, lost, burdens })
+}
+class AiConsentResolvers574 <<module>> {
+  +resolveAiConsent(simulationId, proposal, stateId): { accept, reason }
+  .. budget_transfer: decideCreditOffer / war_participants: decideAllianceCall / peace_agreement: decideCeasefireOffer + ustupci ..
+}
+class AiStateTurnService574 <<service>> {
+  +applyAiStateTurn(simulationId)
+  +resolveAiProposals(simulationId)
+}
+class AiDecisionSettlement574 <<service>> {
+  +settleAiStateDecisions(simulationId, aiStateIds)
+}
+class AiStateBootstrap574 <<service>> {
+  +bootstrapAiState(simulationId, stateId)
+}
+class StateOwnerChip574 <<React>>
+AiStateControl574 --> GameModes570 : aiStatesWithoutPlayer
+AiConsentResolvers574 --> AiStateConsent574
+AiStateTurnService574 --> AiConsentResolvers574
+AiStateTurnService574 --> AiDecisionSettlement574
+AiStateTurnService574 --> AiStateControl574
+' REQ-SW-609: pregovor o miru
+class NegotiationPolicy609 <<shared>> {
+  +MAX_PEACE_ROUNDS = 6
+  +resolveRoundParties(owners, body, aiStateIds, sender)
+  +describeNegotiationActions(negotiation, playerId)
+  +buildAiCounterBody(body, {aiStateId, participantIds})
+  +isRoundComplete(round), canCounterRound(round), currentRound(negotiation)
+}
+class PeaceNegotiationService609 <<service>> {
+  +openPlayerNegotiation(simulationId, warId, playerId, body)
+  +openAiNegotiation(simulationId, warId, senderStateId, body)
+  +answerNegotiation(simulationId, warId, id, playerId, action, body)
+  +closeStaleNegotiations(simulationId)
+}
+class PeaceNegotiationAi609 <<service>> {
+  +applyPeaceNegotiationTurn(simulationId)
+  +decideAiRound(...) : accept | reject | counter
+}
+class PeaceNegotiationRepository609 <<repository>> {
+  simulation_peace_negotiations, simulation_peace_negotiation_rounds
+}
+class PeaceNegotiationPanel609 <<React>>
+PeaceNegotiationService609 --> NegotiationPolicy609
+PeaceNegotiationService609 --> PeaceNegotiationRepository609
+PeaceNegotiationAi609 --> PeaceNegotiationService609
+PeaceNegotiationAi609 --> AiConsentResolvers574
+PeaceNegotiationPanel609 --> NegotiationPolicy609
+AiDecisionSettlement574 ..> AuthorizationRules229 : nista ne ide u red igraca
+StateOwnerChip574 --> MultiplayerProvider228 : isAiState
+StateOwnerChip574 --> Chip571
+PlayCapabilities573 ..> AiStateControl574 : isAiState (frontend ekvivalent)
+
+
+' REQ-SW-575: odluke na cekanju samo za moje drzave, ladica depesa
+class DispatchTray575 <<React>> {
+  .. createPortal(drawer, document.body) ..
+  +brojac depesa, lista desno, EmptyState
+}
+class MemberKfBudget651 <<feature>> {
+  +paramStateOrConfederationMember()
+  +isMemberOfConfederation(stateId)
+  .. clanica: Tok novca + Budzeti read-only ..
+}
+class UsePendingDecisionQueue575 <<hook>> {
+  +load pri montiranju / TURN_ADVANCED / turnKey
+  +auto-otvaranje jednom po potezu
+  +open(id), close(), resolve(id)
+}
+class DispatchUi575 <<module>> {
+  +sortDispatches(), formatDispatchCount()
+  +shouldAutoOpen(), resolveDossierKey()
+}
+GameHud572 --> DispatchTray575
+DispatchTray575 --> UsePendingDecisionQueue575
+DispatchTray575 --> PendingDecisionQueueModal534 : dosije
+DispatchTray575 --> MultiplayerProvider228 : sjediste, status.turnNumber
+DispatchTray575 --> EmptyState571
+PendingDecisionQueueModal534 --> GameModal571
+UsePendingDecisionQueue575 --> DispatchUi575
+AuthorizationRules229 ..> UsePendingDecisionQueue575 : GET /pending-decisions/open = seatedPlayer
+
+
+' REQ-SW-576: diplomatija za vlasnika drzave
+class DiplomacyAccessGuards576 <<module>> {
+  +paramOffer('to' | 'from')
+  +paramTreaty(ctx)
+}
+class AiDiplomacyService576 <<service>> {
+  +answerAiStateOffers(simulationId, aiStateIds)
+}
+class DiplomacyAccessUi576 <<module>> {
+  +resolveOfferActions(offer, access)
+  +resolveTreatyCancelState(treaty, access, actingStateId)
+  +canSendFrom(stateId, access)
+  +resolveOfferTone(), resolveTreatyTone()
+}
+AuthorizationRules229 --> DiplomacyAccessGuards576 : /diplomacy/offers*, /diplomacy/treaties/:id/cancel
+AiDecisionSettlement574 --> AiDiplomacyService576
+SimulationDiplomacyPage371 ..> DiplomacyAccessUi576
+StateRelationsTab371 ..> DiplomacyAccessUi576
+DiplomacyAccessUi576 ..> MultiplayerProvider228 : canUseGmTools, ownsState
+
+
+' REQ-SW-577 / REQ-SW-619: novi potez bez ponovnog ucitavanja stranice (softRefreshUi)
+class UseSeatTurnRefresh577 <<hook>> {
+  +turnChanged -> reloadOwnership -> fetchSimulationById -> onAdvanced -> acknowledgeTurn -> announceTurnAdvanced
+  +TURN_REFRESH_EVENT (ponovni pokusaj)
+}
+class UseTurnTransition577 <<hook>> {
+  +show(transition), dismiss()
+  +2,6 s, Enter/Esc/razmak preskacu
+}
+class TurnTransitionUi577 <<module>> {
+  +buildTurnTransition(previous, next, scope)
+  +buildTurnChanges(previous, next, scope)
+  +isTransitionSkipKey(key)
+}
+class TurnTransition577 <<React>>
+GameShell572 --> UseSeatTurnRefresh577
+GameShell572 --> UseTurnTransition577
+GameShell572 --> TurnTransition577
+UseTurnTransition577 --> TurnTransitionUi577
+TurnTransitionUi577 --> GameShellUi572 : summarizeHud
+TurnTransition577 --> Chip571
+UseSeatTurnRefresh577 --> MultiplayerProvider228 : turnChanged, acknowledgeTurn, reloadOwnership
+MultiplayerBar232 ..> UseSeatTurnRefresh577 : requestTurnRefresh
+GameHud572 ..> MultiplayerProvider228 : cipovi spremnosti (status.players)
+
+
+' REQ-SW-578: format mape i ugradjeni katalog
+class MapTemplateFormat578 <<module>> {
+  +validateMapTemplate(template)
+  +toCreationPayload(template, overrides)
+  +summarizeMapTemplate(template, source)
+  +listTemplateTerritories(template)
+}
+class MapCatalogService578 <<service>> {
+  +listMapCatalog(): sazeci
+  +getMapTemplate(mapId): sazetak + sablon
+  .. presets/maps/*.json (uklj. balkan-1997) ..
+}
+' REQ-SW-640: Balkan 1997 builder ulazi
+class BuildRealMapPreset640 <<script>> {
+  +buildPreset(config, naturalEarthFolder)
+  .. confederation memberStates ..
+  .. geojson+match (Dayton) ..
+}
+class Balkan1997Config640 <<config>>
+class BihEntities1997640 <<geojson>>
+class SeedBalkan1997640 <<script>>
+Balkan1997Config640 --> BuildRealMapPreset640
+class RealMapTerritories640 <<module>> {
+  +resolveTerritories(config, countries, configDir)
+  +createBorderRefiner({projection, splits, keysByName, fixes})
+}
+BuildRealMapPreset640 --> RealMapTerritories640
+BihEntities1997640 --> BuildRealMapPreset640
+BuildRealMapPreset640 --> MapCatalogService578 : presets/maps/balkan-1997.json
+note bottom of MapCatalogService578 : createTemplateLoader(dir): kes do izmjene\nfajla mape (REQ-SW-578 / 640)
+SeedBalkan1997640 --> MapCatalogService578
+class MapController578 <<controller>> {
+  +GET /api/maps
+  +GET /api/maps/:mapId
+}
+class MapsScreen578 <<component>>
+class MapPreview578 <<component>>
+class MapCatalogUi578 <<module>> {
+  +buildPreviewRequest(template)
+  +formatMapSize(), formatPlayers(), formatStateCount()
+  +resolveMapActions(): newGamePath/newGameLabel (REQ-SW-605)
+}
+MapController578 --> MapCatalogService578
+MapCatalogService578 --> MapTemplateFormat578
+MapTemplateFormat578 ..> SimulationMapPayloadNaming : normalizeMapLayoutPayload
+HomePage --> MapsScreen578 : ekran "Mape"
+MapsScreen578 --> MapPreview578
+MapsScreen578 --> UseMenuKeyboard569
+MapPreview578 --> MapCatalogUi578
+class UseMapLayoutWorker <<hook>>
+MapPreview578 ..> UseMapLayoutWorker : isti generator kao kreiranje
+
+
+' REQ-SW-579: nova igra iz mape
+class NewGamePage579 <<page>> {
+  +koraci: Mod -> Mapa -> Drzave -> Brifing
+  +Esc nazad, Enter dalje
+}
+class UseNewGameWizard579 <<hook>> {
+  +setMode(mode, {advance}), selectMap(id, {advance})
+  +setControl(index, value), add/remove/changePlayer
+  +next(), back()
+  +mapLocked / ?map= (REQ-SW-605)
+}
+class NewGameWizardUi579 <<module>> {
+  +WIZARD_STEPS, validateWizardStep(), buildWizardPayload()
+  +listControlOptions(), chooseSingleOwnership(), remapControlAfterRemoval()
+  +listPlayableSlots(), resolveWizardStepIndex() (REQ-SW-605 / REQ-SW-612)
+}
+class StateControl579 <<shared>> {
+  +defaultStateControl(mode, stateCount, playerCount)
+  +validateStateControl(mode, {control, playerCount, names})
+  +toStatePlayerIndexes(control)
+}
+class ConfederationPlay612 <<shared>> {
+  +listPlayableSlots(template)
+  +defaultOwnershipControl / chooseSingleOwnership / validateOwnershipControl
+  +modesAllowConfederationTakeover(mode)
+}
+class ConfederationTakeoverService612 <<service>> {
+  +resolveTakeoverStatus(simulationId, playerId)
+  +takeOverConfederationMember(simulationId, playerId, memberStateId)
+}
+class TemplateCreationService579 <<service>> {
+  +createSimulationFromTemplate(payload)
+  +parseOwnershipControl(template, raw, mode)
+  .. ownershipByKey sN / sNmM; vojske + bootstrapAiState ..
+}
+class WizardSteps579 <<component>> {
+  WizardModeStep / WizardMapStep / WizardStatesStep / WizardPlayersEditor / WizardBriefingStep
+}
+NewGamePage579 --> UseNewGameWizard579
+NewGamePage579 --> WizardSteps579
+UseNewGameWizard579 --> NewGameWizardUi579
+NewGameWizardUi579 --> ConfederationPlay612
+WizardSteps579 --> MapPreview578
+WizardSteps579 --> UseMenuKeyboard569
+TemplateCreationService579 --> ConfederationPlay612
+TemplateCreationService579 --> MapCatalogService578
+TemplateCreationService579 --> MapTemplateFormat578
+ConfederationTakeoverService612 --> ConfederationPlay612
+
+' REQ-SW-606 / REQ-SW-608: scenario mape
+class MapScenario606 <<shared>> {
+  +normalizeMapScenario(raw, stateNames) : {scenario} | {error}
+  .. armies: name, budgetSharePercent?, personnel?, unitType? ..
+  +pruneMapScenario(raw, stateNames)
+  +scenarioDefinesArmies(scenario, stateName)
+  +emptyMapScenario()
+  .. armies, armyNames, startingInfrastructure, relations, treaties ..
+}
+class MapScenarioNames608 <<shared>> {
+  +normalizeArmyNames(raw, knownNames)
+  +normalizeStartingInfrastructure(raw)
+  +DEFAULT_EQUAL_STARTING_INFRASTRUCTURE = 50
+}
+class ScenarioApplyService606 <<service>> {
+  +applyTemplateScenario(simulation, template, control, mode, scenario)
+  +prepareStates(...)
+  .. applyStartingEconomy: UPDATE cities.infrastructure ..
+}
+TemplateCreationService579 --> ScenarioApplyService606
+ScenarioApplyService606 --> MapScenario606
+MapScenario606 --> MapScenarioNames608
+MapTemplateFormat578 --> MapScenario606 : resolveTemplateScenario
+StateControl579 --> GameModes570 : maxStatesPerPlayer
+
+
+' REQ-SW-580: Single player
+class UseReadyToggle580 <<hook>> {
+  +toggle(), isReady, isBusy, readyCount, total
+}
+class EndTurnButton580 <<React>> {
+  +"Zavrsi potez" (Enter / razmak)
+}
+class SinglePlayerUi580 <<module>> {
+  +resolveAutoSeat(capabilities, players, seat)
+  +listOwnedStates(ownership, player)
+  +isForeignArmy(armyId)
+  +isEndTurnKey({ key, targetTag, ... })
+}
+class MultiplayerReadyButton <<React>>
+TurnControl572 --> EndTurnButton580 : autoSeat
+EndTurnButton580 --> UseReadyToggle580
+MultiplayerReadyButton --> UseReadyToggle580
+MultiplayerProvider228 --> SinglePlayerUi580 : automatsko sjediste
+OwnedEntityRoute229 --> SinglePlayerUi580 : tudja vojska
+GameHud572 ..> MultiplayerProvider228 : "Moja drzava", bez cipova spremnosti u SP
+
+
+' REQ-SW-581: GM multiplayer - oznaka igraca uz drzavu
+note right of StateOwnerChip574 : REQ-SW-581/604: "Ti"/ime igraca; cip "AI" samo uz canUseGmTools
+StateOwnerChip574 ..> MultiplayerProvider228 : stateOwner(stateId) + canUseGmTools
+
+
+' REQ-SW-582: Multiplayer sa AI drzavama
+class OwnerLegend582 <<React>> {
+  +buildOwnerLegend({ usesSeats, players, hasAiStates, playerId, showAiStates }) (REQ-SW-604)
+}
+OwnerLegend582 ..> MultiplayerProvider228 : players, isAiState
+OwnerLegend582 --> Chip571
+
+
+' REQ-SW-583: zauzimanje sjedista
+class SeatClaimRules583 <<shared>> {
+  +SEAT_TIMEOUT_MS = 30000
+  +resolveSeatClaim(claim, clientId, now)
+  +describeSeatClaim(claim)
+}
+class SeatClaimService583 <<service>> {
+  +listSeats(simulationId, clientId)
+  +claimSeat(simulationId, playerId, clientId, {force})
+  +releaseSeat(simulationId, playerId, clientId)
+  +heartbeatSeat(simulationId, playerId, clientId)
+}
+class SeatClaimRepository583 <<repository>>
+class UseSeatActions583 <<hook>> {
+  +chooseSeat(playerId, {force}), leaveSeat(), seatNotice
+}
+class SeatPicker583 <<React>> {
+  +"Izaberi komandanta": kartice, strelice, Enter, "Ipak udji"
+}
+SeatClaimService583 --> SeatClaimRules583
+SeatClaimService583 --> SeatClaimRepository583
+MultiplayerProvider228 --> UseSeatActions583
+SeatPicker583 --> UseSeatActions583
+SeatPicker583 --> SeatClaimRules583
+SeatPicker583 --> Chip571
+AuthorizationRules229 ..> SeatClaimService583 : claim/release bez izabranog igraca
+
+
+' REQ-SW-584: Ucitaj partiju i Stab
+class SimulationListRepository584 <<repository>> {
+  +listSimulations() : mapName, lastPlayedAt, players
+  +saveSimulationMapName(simulationId, mapName)
+}
+class CommandSummaryService584 <<service>> {
+  +getCommandSummary(simulationId, playerId)
+}
+class ParentConfederationSpend656 <<service>> {
+  +listParentConfederationSpendNotices(simulationId, memberStateIds)
+}
+class StateLastTurnSpendUi656 <<module>> {
+  +buildLastTurnSpend(turn)
+  +describeParentConfederationSpend(notice)
+}
+class StateLastTurnSpendCard656 <<React>> {
+  kompaktan red + Detalji
+}
+class StateLastTurnSpendDetail663 <<React>>
+CommandSummaryService584 --> ParentConfederationSpend656
+OpenItemsList602 --> ParentConfederationSpend656 : parentConfederations
+StateMoneyFlowView623 --> StateLastTurnSpendCard656
+StateLastTurnSpendCard656 --> StateLastTurnSpendUi656
+StateLastTurnSpendCard656 --> StateLastTurnSpendDetail663 : GameModal
+class LoadGameUi584 <<module>> {
+  +buildLoadGameEntries(simulations, {readSeat, now})
+  +sortByLastPlayed(list), formatLastPlayed(value, now), isDeleteKey(event)
+}
+class HeadquartersUi584 <<module>> {
+  +buildHeadquartersTiles(states, {ownedIds, warCount})
+  +buildOpenItems(summary, simulationId), buildOwnedStateRows(...)
+  +buildDispatchFeed(edition), buildTopRankings(states)
+}
+class ModeGuideUi584 <<module>> {
+  +resolveModeGuide(mode), isGuideDismissed(mode), dismissGuide(mode)
+}
+class LoadGameScreen584 <<React>>
+class SimulationHomePage584 <<React>> {
+  HeadquartersHero, MyStatePanel, ModeGuide, DispatchFeed, TopStatesGrid
+}
+class ShellTurnContext584 <<context>> {
+  +onAdvanced (GameShell -> TurnControl na Stabu)
+}
+LoadGameScreen584 --> LoadGameUi584
+LoadGameScreen584 --> SimulationListRepository584 : GET /simulations
+SimulationHomePage584 --> HeadquartersUi584
+SimulationHomePage584 --> ModeGuideUi584
+SimulationHomePage584 --> CommandSummaryService584 : GET command-summary
+' REQ-SW-602 / REQ-SW-613: Srediste igraca; Moja drzava = postojeca stranica drzave (hub REQ-SW-601 uklonjen)
+class PlayerStateUi613 <<module>> {
+  +ownedStatePath(simulationId, ownedStates)
+  +buildOwnedStateLinks(ownedStates, currentStateId, simulationId)
+  +resolveStateEyebrow({simulationName, isMine})
+}
+class PlayerStateBar613 <<React>> {
+  Ceka me (OpenItemsList), ConfederationTakeoverPanel; prekidac je u zaglavlju (REQ-SW-621)
+}
+class MyStateRedirect613 <<React>>
+class OpenItemsList602 <<React>>
+PlayerStateBar613 --> PlayerStateUi613
+PlayerStateBar613 --> OpenItemsList602
+PlayerStateBar613 --> CommandSummaryService584 : GET command-summary
+MyStateRedirect613 --> PlayerStateUi613
+SimulationHomePage584 --> OpenItemsList602 : MyStatePanel
+SimulationHomePage584 ..> PlayerStateBar613 : drzava igraca -> /states/:id; TopStatesGrid samo GM (REQ-SW-602)
+SimulationHomePage584 --> ShellTurnContext584
+AuthorizationRules229 ..> CommandSummaryService584 : seatedPlayer
+
+' REQ-SW-615 / REQ-SW-647: tudja drzava = diplomatski pregled (SP/MP)
+class DiplomaticStateUi615 <<module>> {
+  +isForeignDiplomaticView({usesSeats, ownsState, stateId})
+  +buildDiplomaticRelation(...)
+  +buildDiplomaticStrengthTiles(state)
+  +resolveStateEntryPath(simulationId, stateId)
+}
+class DiplomaticStateView615 <<React>> {
+  odnos, sporazumi, snaga, NationalityCard
+  bez GM tabova / bez economy API
+}
+class StateNationalitySummary647 <<service>> {
+  +loadStateNationalitySummary(simulationId, stateId)
+}
+class SimulationStateEntry615 <<React>>
+SimulationStateEntry615 --> DiplomaticStateView615 : usesSeats && !ownsState
+SimulationStateEntry615 --> SimulationStatePage : svoja ili GM
+DiplomaticStateView615 --> DiplomaticStateUi615
+DiplomaticStateView615 ..> SimulationService : GET simulacija + /diplomacy\n+ /diplomacy/states/:id (nationalities)
+DiplomaticStateView615 ..> StateNationalitySummary647
+
+' REQ-SW-585: editor mapa
+class MapTemplateRepository585 <<repository>> {
+  +listCustomTemplates(), findCustomTemplate(rowId)
+  +insertCustomTemplate(template), updateCustomTemplate(rowId, template), deleteCustomTemplate(rowId)
+  +toCatalogId(rowId) : "moja-<id>"
+}
+class MapTemplateDraft585 <<module>> {
+  +buildTemplateFromEditor(payload, id)
+}
+class MapLibraryService585 <<service>> {
+  +listAllMaps(), findMapTemplate(mapId)
+  +createCustomMap(payload), updateCustomMap(mapId, payload)
+  +deleteCustomMap(mapId), duplicateMap(mapId)
+}
+class MapDraftUi585 <<module>> {
+  +MAP_EDITOR_STEPS (+ scenario, REQ-SW-607), templateToDraft(template), buildMapSavePayload(...)
+  +describeDraftProblem(facts), isDraftDirty(...)
+}
+class MapScenarioDraftUi607 <<module>> {
+  +setArmyMode / listArmies / renameScenarioStateKey / syncScenarioToStates
+}
+class UseMapDraft585 <<hook>> {
+  +states, editor (useMapLayoutEditor), decorEditor, cityPlans, cityMarkers
+  +scenario, setScenario (REQ-SW-607)
+  +payload, problem, isDirty, markSaved()
+}
+class MapEditorWorkspace585 <<React>> {
+  MapEditorTopBar, MapEditorToolRail, MapEditorStepView, MapEditorProperties
+  MapEditorScenarioStep (REQ-SW-607)
+}
+UseMapDraft585 ..> MapScenarioDraftUi607
+MapEditorWorkspace585 ..> MapScenarioDraftUi607
+class MapsScreen585 <<React>> {
+  +Nova mapa, Uredi, Dupliraj, Obrisi
+}
+MapLibraryService585 --> MapTemplateRepository585
+MapLibraryService585 --> MapTemplateDraft585
+TemplateCreationService579 ..> MapLibraryService585 : findMapTemplate
+MapEditorWorkspace585 --> UseMapDraft585
+UseMapDraft585 --> MapDraftUi585
+MapEditorWorkspace585 ..> MapLibraryService585 : POST/PUT /api/maps
+MapsScreen585 ..> MapLibraryService585 : GET/DELETE, duplicate
+
+
+class MapEditorBasedOn585 <<note>> {
+  MapEditorPage: ugradjena -> mapId null, basedOn, ime deriveMapName()
+  MapEditorWorkspace: save (PUT) / saveAsNew (POST)
+}
+MapEditorBasedOn585 ..> MapEditorWorkspace585
+
+' REQ-SW-586: mapa kao glavni ekran
+class MapScreenUi586 <<module>> {
+  +resolveMapSelection(target)
+  +resolveEscapeAction({hasMenu, hasPendingOrder, isAirBaseActive, hasUnitSelection, hasSelection})
+  +buildStatePanel(...), buildCityPanel(...), formatMapInfo(map)
+}
+class UseMapEscape586 <<hook>> {
+  keydown u capture fazi; zaustavlja Esc prije menija pauze
+}
+class UseMapViewPreferences586 <<hook>>
+class SimulationMapView586 <<React>> {
+  CanvasMapFrame + MapToolbar + MapLegend + MapSelectionPanel | MapUnitPanel | MapAirBasePanel
+}
+SimulationMapView586 --> MapScreenUi586
+SimulationMapView586 --> UseMapEscape586
+SimulationMapView586 --> UseMapViewPreferences586
+UseMapEscape586 --> MapScreenUi586
+
+
+' REQ-SW-587: drzava i grad kao dosije
+class DossierUi587 <<module>> {
+  +buildStateHeaderTiles(state), toStatTiles(kpis), toGameTabs(tabs)
+  +resolveRowActivation({selectedKey, rowKey, canOpen})
+  +CITY_TABLE_COLUMNS, FACTORY_TABLE_COLUMNS, selectColumns(columns, {showState})
+}
+class DossierHeader587 <<React>> {
+  traka u boji drzave, amblem, oznake, veze, akcije, StatTile
+}
+class StateBanner587 <<React>>
+class CityHeader587 <<React>>
+class SimulationCitiesTable587 <<React>>
+class SimulationFactoriesTable587 <<React>>
+StateBanner587 --> DossierHeader587
+CityHeader587 --> DossierHeader587
+StateBanner587 --> DossierUi587
+CityHeader587 --> DossierUi587
+SimulationCitiesTable587 --> DossierUi587
+SimulationFactoriesTable587 --> DossierUi587
+
+
+' REQ-SW-588: vojska u stilu igre
+class ArmyDossierUi588 <<module>> {
+  +buildArmyHeaderTiles(army, {holdingCount, unitCount})
+  +toArmyTabs(views, badges)
+}
+class SimulationArmiesUi588 <<module>> {
+  +ARMY_TABLE_COLUMNS, summarizeArmies(armies)
+}
+class ConfirmProvider588 <<React>> {
+  +useConfirm() : (options) => Promise<boolean>
+}
+class GameModal588 <<React>> {
+  +subtitle, className (dodato)
+}
+class ArmyBanner588 <<React>>
+class ArmyPageHandlers588 <<module>> {
+  +resolveArmyPageHandlers(details, {confirm})
+}
+ArmyBanner588 --> DossierHeader587
+ArmyBanner588 --> ArmyDossierUi588
+ArmyPageHandlers588 --> ConfirmProvider588
+ConfirmProvider588 --> GameModal588 : ConfirmDialog
+
+
+' REQ-SW-589: trziste, kompanije i obrazovanje
+class EducationTablesUi589 <<module>> {
+  +ENGINEER_TABLE_COLUMNS, UNIVERSITY_TABLE_COLUMNS
+  +resolveUniversityInitialSort(sort)
+  +buildUniversityTiles(summary), buildEngineerTiles(summary, flows)
+}
+class EngineersTable589 <<React>>
+class UniversitiesWorldTable589 <<React>>
+class CompanyRankingTable589 <<React>>
+class CompanyMetrics589 <<React>> {
+  StatTile red
+}
+EngineersTable589 --> EducationTablesUi589
+UniversitiesWorldTable589 --> EducationTablesUi589
+
+
+' REQ-SW-590: ratna soba
+class WarRoomUi590 <<module>> {
+  +toWarStatTiles(tiles), resolveWarSideColor(participants, sideKey)
+}
+' REQ-SW-610: ratni hub (zamjenjuje buildWarStatusTabs)
+class WarHubUi610 <<module>> {
+  +WAR_HUB_TABS (active, peace, completed), resolveWarHubTab(value)
+  +buildWarHubTabs(wars), scopeWars(wars, {mineOnly, ownedStateIds}), summarizeWarHub(wars)
+  +describeWarPeace(war, playerId), describeLastRound(battle), orderWarBattles(active, completed, owned)
+}
+class WarHubService610 <<service>> {
+  +decorateWarList(simulationId, snapshot)
+  +decorateWarDetail(detail)
+}
+class BattleRoundSummaryRepository610 <<repository>> {
+  +listLatestBattleRounds(battleIds)
+}
+WarHubService610 --> BattleRoundSummaryRepository610
+WarHubService610 --> PeaceNegotiationRepository609
+WarRoomUi590 ..> WarHubUi610
+class PeaceWizardUi590 <<module>> {
+  +PEACE_STEPS, resolvePeaceEscape({isConfirming, stepIndex}), formatPeaceStepLabel(index)
+}
+class WarModalShell590 <<React>> {
+  GameModal(kicker -> eyebrow, isBusy -> bez zatvaranja)
+}
+class WarDetailHeader590 <<React>>
+class PeaceAgreementModal590 <<React>>
+class PeaceNegotiationPanel629b <<React>>
+WarDetailHeader590 --> DossierHeader587
+WarDetailHeader590 --> WarRoomUi590
+PeaceAgreementModal590 --> PeaceWizardUi590
+PeaceAgreementModal590 --> WarModalShell590
+PeaceNegotiationPanel629b --> EmptyState571
+PeaceNegotiationPanel629b --> GamePanel571
+
+' REQ-SW-591: diplomatija, UN, hronika i statistika
+class ForeignMinistryUi591 <<module>> {
+  +resolveFocusOptions(states, access), resolveFocusId(options, requestedId)
+  +buildStateCards({focusId, states, relations, treaties})
+  +buildMinistryTiles({cards, focusState, offers, treaties}), buildMinistryTabs(record)
+}
+class UnScreenUi591 <<module>> {
+  +toUnStatTiles(metrics), toUnGameTabs(tabs)
+}
+class ChronicleArchiveUi591 <<module>> {
+  +moveEditionSelection(editions, selectedTurn, key), describeArchiveCount(editions)
+}
+class MinistryStateCard591 <<React>>
+class ChronicleArchiveList591 <<React>> {
+  REQ-SW-631: chronicle-timeline (when + body)
+}
+class SimulationDiplomacyPage591 <<React>>
+SimulationDiplomacyPage591 --> ForeignMinistryUi591
+SimulationDiplomacyPage591 --> MinistryStateCard591
+ChronicleArchiveList591 --> ChronicleArchiveUi591
+
+' REQ-SW-592: modali, potvrde, obavjestenja
+class ActionToastUi592 <<module>> {
+  +resolveActionToasts(previous, next, {successTitle, errorTitle})
+}
+class useActionToasts592 <<hook>> {
+  useActionToasts({notice, error}, options) -> ToastProvider.notify
+}
+class StateEditorBasicFields592 <<React>>
+class ChroniclePopup592 <<React>> {
+  GameModal + ChronicleEditionView
+  .. otvara odmah, gasi prelaz (REQ-SW-665); z-index iznad prelaza ..
+}
+useActionToasts592 --> ActionToastUi592
+
+' REQ-SW-593: tema na tokenima
+class VisualTheme593 <<module>> {
+  +applyVisualTheme(theme) : postavlja data-theme i pamti izbor
+  +getVisualTheme(), installVisualTheme()
+}
+note right of VisualTheme593 : themeColorShift.js uklonjen;\nroza su tokeni u ui-theme-pink.css
+
+' REQ-SW-594: rucna geografija
+class FixedGeography594 <<module>> {
+  +normalizeFixedGeography(geography, validKeys)
+  +geographyKm2(geography), countGeographyCells(geography)
+  +computeGeographyAnchors(geography)
+}
+class GeographyEditUi594 <<module>> {
+  +freezeGeography(result), brushCellsAt(geography, point, radius)
+  +applyGeographyBrush(geography, cells, mode, key)
+  +buildStateKeyMap(previous, next, removedIndex), remapGeographyKeys(geography, keyMap)
+  +applyGeographyKm2(states, km2ByKey), cellOutlines(geography, cells)
+}
+class GeographyPaintEditor594 <<React>>
+class useGeographyBrush594 <<hook>>
+class SimulationMapBuild594 <<repository>> {
+  createSimulationMapFromLayout({..., geography})
+}
+GeographyPaintEditor594 --> useGeographyBrush594
+useGeographyBrush594 --> GeographyEditUi594
+GeographyEditUi594 --> FixedGeography594
+SimulationMapBuild594 --> FixedGeography594
+
+' REQ-SW-595: alat za stvarne mape
+class RealMapRaster595 <<module>> {
+  +createProjection(bbox) : { cols, rows, toMap, toGeo }
+  +preparePolygons(geometry), polygonsContain(polygons, lon, lat)
+  +rasterizeTerritories(projection, territories, { minPiece })
+  +placeCity(grid, projection, ownedCells, used, lat, lon)
+}
+class RealMapDecor595 <<module>> {
+  +buildRealDecor({ projection, grid, landCells, rivers, lakes, forestShare })
+}
+class StartYear595 <<module>> {
+  +START_YEAR_MIN = 1, START_YEAR_MAX = 2500
+  +isValidStartYear(value), START_YEAR_MESSAGE
+}
+RealMapDecor595 --> RealMapRaster595
+
+' REQ-SW-616: magla rata i mapa za igraca
+class FogOfWar616 <<shared>> {
+  +FOG_VISION
+  +resolveAlliedStateIds(states, ownIds)
+  +computeVisibleCells({map, holders, alliedIds, units, airBases, battles})
+  +applyFogOfWar({...}) : {units, airBases, battles, fog}
+}
+class MapFogService616 <<service>> {
+  +applyViewerFog(simulationId, record, playerId)
+}
+class MapFogActionService616 <<service>> {
+  +fogMapLists(simulationId, playerId, result)
+}
+class MapFogUi616 <<module>> {
+  +buildFogPath(map, fog)
+  +describeFog(map, fog)
+  +listFoggedCells(map, fog)
+}
+class MapFocusUi616 <<module>> {
+  +resolveMineKeys(states, ownIds, mode)
+  +resolveHomeFocus({states, ownIds, cityMarkers, labels})
+  +orderLegendMineFirst(entries, mineKeys)
+  +describeBattleHover(battle)
+}
+class MapMarkerPainter616 <<module>> {
+  +paintFog(ctx, scene, scale)
+  +paintBattleIcon(attackerColor, defenderColor)
+}
+class MapStaticLayer616 <<module>> {
+  -paintOccupationEdges(ctx, scene, px)
+}
+MapFogService616 --> FogOfWar616
+MapFogActionService616 --> MapFogService616
+MapFogUi616 ..> MapMarkerPainter616 : scene.fogPath
+' REQ-SW-617: cekaonica
+class LobbyStatus617 <<shared>> {
+  +summarizeLobby(seats)
+  +needsLobby({usesSeats, players})
+  +describeLobby(lobby)
+}
+class LobbyService617 <<service>> {
+  +getLobby(simulationId, playerId, clientId)
+}
+class SeatClaimRepository617 <<repository>> {
+  +clearOtherSeatClaims(simulationId, clientId, keepPlayerId)
+}
+class MultiplayerLobby617 <<React>> {
+  +onStart()
+}
+class LobbyEntryUi617 <<module>> {
+  +hasEnteredLobby(simulationId, playerId)
+  +markLobbyEntered(simulationId, playerId)
+}
+LobbyService617 --> LobbyStatus617
+MultiplayerLobby617 --> LobbyStatus617
+MultiplayerLobby617 ..> LobbyEntryUi617
+
+' REQ-SW-621: okvir Moje drzave
+class StateSectionsUi621 <<module>> {
+  +buildStateSections(record + openCount, settlementAfter)
+  +groupStateSections(sections)
+  +resolveActiveSection(tab, sections)
+  +resolveAdjacentSection(sections, key, step)
+  +resolveSectionShortcut(event, sections, activeKey)
+}
+class StateCommandHeaderUi621 <<module>> {
+  +findStateSeries(statistics, stateId)
+  +resolveMetricTrend(series, key)
+  +buildCommandTiles({state, settlement, budgetTrend, territoryTrend})
+  +buildRailMoney({state, settlement})
+}
+class StateCommandHeader621 <<React>>
+class StateSectionRail621 <<React>>
+class StateSectionView621 <<React>>
+class UseStateFinances621 <<hook>>
+class UseStateStatistics621 <<hook>>
+class UseStateSectionKeys621 <<hook>>
+StateCommandHeader621 --> StateCommandHeaderUi621
+StateSectionRail621 --> StateSectionsUi621
+UseStateSectionKeys621 --> StateSectionsUi621
+StateSectionView621 --> PlayerStateBar613 : Pregled
+
+' REQ-SW-622: Pregled Moje drzave
+class StateCommandUi622 <<module>> {
+  +buildCommandQueue({summary, alerts, settlement, simulationId})
+  +describeQueue(items)
+}
+class StateTrendsUi622 <<module>> {
+  +buildStateTrends({statistics, record})
+  +buildSparkline(values, width, height)
+}
+class StateSettlementUi622 <<module>> {
+  +buildSettlementBars(finances)
+}
+class StateMiniMapUi622 <<module>> {
+  +buildStateMiniMap(mapRecord, state)
+}
+class StateStandingUi622 <<module>> {
+  +buildStateStanding({wars, relations, treaties, state, simulationId})
+  +relationPercent(value)
+}
+class UseStateOverviewData622 <<hook>> {
+  map, wars, relations (nezavisno)
+}
+class StateOverviewTab622 <<React>>
+StateOverviewTab622 --> StateCommandUi622
+StateOverviewTab622 --> StateTrendsUi622
+StateOverviewTab622 --> StateSettlementUi622
+StateOverviewTab622 --> StateMiniMapUi622
+StateOverviewTab622 --> StateStandingUi622
+StateOverviewTab622 --> UseStateOverviewData622
+StateSectionView621 --> StateOverviewTab622
+
+' REQ-SW-623: Ekonomija Moje drzave
+class StateMoneyFlowUi623 <<module>> {
+  +buildEconomyKpis(finances)
+  +resolveShortage(finances)
+  +buildYearChartRows(finances)
+  +describeShareChanges(draft, categories, expectedIncome)
+}
+class StateEconomyViewUi623 <<module>> {
+  +resolveEconomyViews(isConfederation)
+  +resolveEconomyView(view, isConfederation)
+  +resolveLedgerKind(ledger, view)
+}
+class StateEconomyTab623 <<React>>
+class StateMoneyFlowView623 <<React>> {
+  StateFlowPanel x2, StateYearChart, StateLedgerView
+}
+class StateObligationsView623 <<React>>
+StateEconomyTab623 --> StateEconomyViewUi623
+StateEconomyTab623 --> StateMoneyFlowUi623
+StateEconomyTab623 --> StateMoneyFlowView623
+StateEconomyTab623 --> StateObligationsView623
+StateSectionView621 --> StateEconomyTab623
+
+
+' REQ-SW-624: Vlada Moje drzave
+class GovernmentCabinetUi624 <<module>> {
+  +buildCabinet(record, {showControl})
+  +buildCabinetSeat(post, {managed, showControl})
+  +buildCabinetKpis(record)
+  +describePendingDecision(decision, record)
+  +buildMinistryTimeline({changes, decisions, post})
+  +buildCandidateRows(ranked, post)
+}
+class StateGovernmentTab624 <<React>>
+class CabinetBoard624 <<React>> {
+  CabinetSeatCard x8
+}
+class PendingDecisionsBar624 <<React>> {
+  DecisionCard + PendingDecisionActions
+}
+class MinistryDrawer624 <<React>> {
+  GameModal size=side
+  MinisterSection, MandateSection, MinistryTimeline, CandidatePicker
+}
+class GovernmentReadService624 <<service>> {
+  +getStateGovernmentRecord() : +recentDecisions
+}
+StateSectionView621 --> StateGovernmentTab624
+StateGovernmentTab624 --> GovernmentCabinetUi624
+StateGovernmentTab624 --> CabinetBoard624
+StateGovernmentTab624 --> PendingDecisionsBar624
+StateGovernmentTab624 --> MinistryDrawer624
+StateGovernmentTab624 ..> GovernmentReadService624 : GET /government
+
+' REQ-SW-625: preostale sekcije drzave
+class StatePeopleTab625 <<React>>
+class StateCitiesTab625 <<React>>
+class StateFactoriesTab625 <<React>>
+class StateDevelopmentActions625 <<React>>
+class StateArmyCards625 <<React>>
+class UseStateArmyDetails625 <<hook>> {
+  +personnel, soldiers, groups.engagedBattleId iz GET armies/:id
+  +do 4 paralelna zahtjeva; samo svoje vojske
+}
+class StateRelationsDirectory625 <<React>>
+class StateSectionDetailsUi625 <<module>> {
+  +canChangeCityCapital(state, city, ownsState)
+  +resolveArmyReadiness(army)
+  +factoryInvestmentCost(state, factories, points)
+}
+StateSectionView621 --> StatePeopleTab625
+StateSectionView621 --> StateCitiesTab625
+StateSectionView621 --> StateFactoriesTab625
+StateCitiesTab625 --> StateCitiesActions625 : dugmad + GameModal
+StateCitiesActions625 --> StateDevelopmentActions625
+StateFactoriesTab625 --> StateDevelopmentActions625
+StateArmyCards625 --> UseStateArmyDetails625
+UseStateArmyDetails625 --> StateSectionDetailsUi625
+StateCitiesTab625 --> StateSectionDetailsUi625
+StateDevelopmentActions625 --> StateSectionDetailsUi625
+StateRelationsTab371 --> StateRelationsDirectory625
+StateRelationsDirectory625 --> TreatyOfferForm : initialTargetId
+StateRelationsDirectory625 --> UltimatumForm : initialTargetId
+
+' REQ-SW-626: armija
+class ArmyReviewUi626 <<module>> {
+  +buildArmyAttention(army, currentYear)
+  +resolveArmyEngagements(groups)
+}
+class ArmyAttentionCard626 <<React>>
+class ArmyFillBar626 <<React>>
+class ArmyModalFooter626 <<React>>
+class ArmyWeaponActionUi626 <<module>> {
+  +buildWeaponActions(stack, callbacks, busy, reserveGroupId)
+}
+ArmyOverviewView271 --> ArmyAttentionCard626
+ArmyAttentionCard626 --> ArmyReviewUi626
+ArmyOrgChart502 --> ArmyFillBar626
+ArmyNodePopup502 ..> GameModal571 : zatvori panel prije modala akcije
+ArmyWeaponsView271 --> ArmyWeaponActionUi626
+ArmyWeaponsView271 ..> ArmyModalFooter626 : postojeci modali
+
+' REQ-SW-627: detalj bitke kao ratna soba
+class BattleRoomUi627 <<module>> {
+  +resolveBattleColors(war, battle)
+  +buildBattleTiles(battle, rounds)
+  +buildFrontScale(battle)
+  +buildStrengthDuel(comparison)
+  +buildContactSides(contact)
+  +buildRoundTimeline(rounds, casualties, {isContact})
+  +buildBattleDecisions({detail, canAct})
+}
+class SimulationBattleDetailView627 <<React>>
+class BattleRoomHeader627 <<React>> { DossierHeader }
+class BattleFrontBand627 <<React>> { SVG front + suprotstavljeni stubici }
+class BattleDecisionsPanel627 <<React>>
+class BattleRoundTimeline627 <<React>>
+class BattleLossesPanel627 <<React>> { DataTable }
+class BattleForcePanel627 <<React>> { DataTable + jedinice }
+SimulationBattleDetailView627 --> BattleRoomUi627
+SimulationBattleDetailView627 --> BattleRoomHeader627
+SimulationBattleDetailView627 --> BattleFrontBand627
+SimulationBattleDetailView627 --> BattleDecisionsPanel627
+SimulationBattleDetailView627 --> BattleRoundTimeline627
+SimulationBattleDetailView627 --> BattleLossesPanel627
+SimulationBattleDetailView627 --> BattleForcePanel627
+
+' REQ-SW-628: izmisljeni kontinent Srebrno more
+class SrebrnoMoreGeography628 <<data>> {
+  COASTLINE, INNER_SEAS, TERRITORY_CORES, RIVERS, LAKES
+}
+class SrebrnoMoreRealms628 <<data>> {
+  REALMS (Zlatno Carstvo: 4 kraljevine; 6 drzava)
+  SCENARIO (vojske, odnosi, sporazumi, confederationRules)
+  WORLD (id, ime, opis, mreza 120x96)
+}
+class HandDrawnRaster628 <<module>> {
+  +rasterizeHandDrawn({cols, rows, coastline, seas, cores})
+  +placeCityCell(canvas, ownedCells, used, point)
+  +drawRiver(canvas, land, points)
+}
+class BuildFantasyMapPreset628 <<script>>
+BuildFantasyMapPreset628 --> SrebrnoMoreGeography628
+BuildFantasyMapPreset628 --> SrebrnoMoreRealms628
+BuildFantasyMapPreset628 --> HandDrawnRaster628
+
+' ===== REQ-SW-641..644 =====
+class ScenarioNationalities641 <<shared/game>> {
+  +normalizeScenarioNationalities(raw, stateNames, cityNames)
+  +describeNationalityStartProblem(scenario, stateNames)
+  +pruneScenarioNationalities(raw, stateNames, cityNames)
+}
+class NationalitySetupPayload641 {
+  +normalizeNationalitySetup(raw, states)
+}
+class NationalityCreationRepository641 {
+  +seedStateNationalities(simulationId, setup)
+  +seedCityNationalities(simulationId, setup, ids)
+}
+class NationalityCatalogRepository641 {
+  +insertCatalog(simulationId, catalog)
+  +listNationalities(simulationId)
+  +loadStateNationalityMap(simulationId): Map(stateId -> nationalityId)
+  +requireNationalityId(simulationId, value)
+}
+class NationalityModelMigration641 {
+  +migrateNationalityModel(run, all, databasePath)
+}
+class BirthSharePolicy642 <<shared/economy>> {
+  +allocateBirths(births, shares, {turnNumber, cityId})
+  +raiseBirthShare(shares, nationalityId, points)
+  +resolveBirthShareInvestmentCost(current, population, points)
+}
+class CityBirthShareRepository642 {
+  +loadBirthShares(simulationId)
+  +saveBirthShares(simulationId, cityId, shares)
+}
+class BirthShareActionService642 {
+  +investCityBirthShare(simulationId, cityId, payload)
+}
+class CityBirthSharePanel642 <<frontend>>
+class PresetNationalities644 <<scripts/maps>> {
+  +withPresetNationalities(scenario, mapId)
+  +deriveBirthShares(living, fertility)
+}
+class MapEditorNationalitiesStep644 <<frontend>>
+class MapNationalityDraftUi644 <<frontend>> {
+  +citiesToSlots(scenario, cityNames)
+  +slotsToCities(slots, plans)
+}
+class UnificationPolicy643 <<shared/diplomacy>> {
+  +resolveUnificationBlocker({host, absorbed, relation, atWar})
+  +decideUnificationOffer(context)
+  +scaleMergedArmyShares(shares, ownWeight, otherWeight)
+}
+class UnificationService643 {
+  +createUnificationOffer(simulationId, payload)
+  +answerUnificationOffer(simulationId, id, answer)
+  +executeUnification(simulationId, offer)
+}
+class UnificationTurnService643 {
+  +applyUnificationTurn(simulationId)
+}
+class UnificationPartiesRepository643 {
+  +loadUnificationWorld(simulationId): {states, blockerOf}
+}
+class StateMergeRepository643 {
+  +mergeStates(simulationId, {host, absorbed, turn})
+}
+class StateMergeAgreementsRepository643 {
+  +mergeStateAgreements(simulationId, merge)
+}
+class StateMergeInstitutionsRepository643 {
+  +mergeStateInstitutions(simulationId, merge)
+}
+class AbsorbedStateGuard643 <<middleware>>
+class UnificationOfferList643 <<frontend>>
+NationalitySetupPayload641 --> ScenarioNationalities641
+NationalityCreationRepository641 --> NationalityCatalogRepository641
+NationalityCreationRepository641 --> SimulationCityNationalityRepository
+NationalityCreationRepository641 --> CityBirthShareRepository642
+SimulationCityNationalityRepository --> NationalityCatalogRepository641
+SimulationCityPopulationTurnModel --> BirthSharePolicy642
+BirthShareActionService642 --> BirthSharePolicy642
+BirthShareActionService642 --> CityBirthShareRepository642
+CityBirthSharePanel642 --> BirthSharePolicy642
+MapEditorNationalitiesStep644 --> MapNationalityDraftUi644
+MapNationalityDraftUi644 --> ScenarioNationalities641
+PresetNationalities644 ..> ScenarioNationalities641 : format
+UnificationService643 --> UnificationPartiesRepository643
+UnificationPartiesRepository643 --> UnificationPolicy643
+UnificationService643 --> StateMergeRepository643
+UnificationTurnService643 --> UnificationService643
+StateMergeRepository643 --> StateMergeAgreementsRepository643
+StateMergeRepository643 --> StateMergeInstitutionsRepository643
+UnificationOfferList643 ..> UnificationService643 : API
+
+' ===== REQ-SW-649..650: pomoc sunarodnicima =====
+class KinSupportPolicy649 <<shared>> {
+  +resolveSponsoredUprisingCost(cities)
+  +resolveForeignBirthShareCost(current, population, points)
+}
+class KinSupportContext649 <<service>> {
+  +loadSponsor()
+  +loadKinSituation()
+  +isForeignCity()
+}
+class KinGovernmentService649 <<service>> {
+  +foundExileGovernment()
+  +fundExileGovernment()
+  +launchSponsoredUprising()
+}
+class ForeignBirthShareService650 <<service>> {
+  +investForeignBirthShare()
+}
+class KinSupportReadService649 <<service>> {
+  +getKinSupportRecord()
+}
+class KinMovementRepository649 <<repository>> {
+  +insertKinMovement({ hostStateId })
+  +listKinMovements()
+  +transferKinSponsorship()
+}
+class KinHostCandidates657 <<module>> {
+  +listHostCandidates(simulationId, sponsor, foreignCities)
+  +assertHostCandidate(hosts, hostStateId)
+}
+KinGovernmentService649 --> KinHostCandidates657
+class StateRelationsTab658 <<React>> {
+  podaci, radnje, forma
+}
+' REQ-SW-680: stanje, lista i detalj
+class RelationsWorkspace680 <<React>> {
+  Brief, Attention, tabovi
+}
+class StateRelationsDirectory680 <<React>> {
+  Toolbar, Row, Detail, Actions
+}
+class RelationsUi680 <<module>> {
+  +buildRelationRows(stateId, data)
+  +selectRelationRows(rows, options)
+  +buildAttention(stateId, record, options)
+  +buildPairHistory(stateId, otherId, events)
+}
+class RelationContextRead680 <<service>> {
+  +loadRelationContext(simulationId, stateId, data)
+}
+class RelationsAwaitingRead680 <<service>> {
+  +loadRelationsAwaiting(simulationId, stateId, wars, player)
+}
+class StatePrivateAccess680 <<service>> {
+  +canViewStatePrivate(simulationId, stateId, player)
+}
+class PairEventsRepository680 <<module>> {
+  +listPairEvents(simulationId, stateId)
+}
+StateRelationsTab658 --> RelationsWorkspace680
+RelationsWorkspace680 --> StateRelationsDirectory680
+RelationsWorkspace680 ..> RelationsUi680
+StateRelationsDirectory680 ..> RelationsUi680
+StateRelationsTab658 ..> RelationContextRead680 : diplomacy API
+StateRelationsTab658 ..> RelationsAwaitingRead680 : diplomacy API
+StateRelationsTab658 ..> PairEventsRepository680 : diplomacy API
+RelationsAwaitingRead680 ..> StatePrivateAccess680
+class UprisingService649 <<service>> {
+  +loadUprisingContext(baseShare)
+  +executeUprising(baseShare)
+}
+class KinSupportPanel649 <<React>> {
+  movement, uprising, birth share
+}
+KinGovernmentService649 --> KinSupportContext649
+KinGovernmentService649 --> KinMovementRepository649
+KinGovernmentService649 --> UprisingService649
+KinGovernmentService649 --> KinSupportPolicy649
+ForeignBirthShareService650 --> KinSupportContext649
+ForeignBirthShareService650 --> KinSupportPolicy649
+KinSupportReadService649 --> KinSupportContext649
+KinSupportPanel649 --> KinSupportReadService649
+
+' ===== REQ-SW-652..654 / REQ-SW-659: ambasade =====
+class EmbassyConfederationGuard659 <<module>> {
+  +resolveConfederationEmbassyBlocker(stateId, hostId, confederationOf)
+  +loadConfederationEmbassyBlocker(simulationId, stateId, hostId)
+}
+class EmbassyPolicy652 <<shared>> {
+  +resolveEmbassyUpgradeCost(level)
+  +resolveEmbassyCapacity(level)
+  +resolveDiplomatEffect()
+}
+class RelationForecast654 <<shared>> {
+  +resolveRelationForecast(value, effects)
+}
+class EmbassyActionService652 <<service>> {
+  +investEmbassy()
+  +sendDiplomat()
+  +recallDiplomat()
+}
+class EmbassyReadService652 <<service>> {
+  +getEmbassyRecord()
+  +withRelationDetails()
+}
+class RelationForecastService654 <<service>> {
+  +loadRelationForecaster()
+}
+class EmbassyLifecycle653 <<repository>> {
+  +applyEmbassyTurn()
+  +recallDiplomatsBetween()
+  +mergeEmbassies()
+}
+class EmbassyRepository652 <<repository>> {
+  +listEmbassies()
+  +listDiplomats()
+}
+class EmbassyPanel652 <<React>> {
+  building, diplomats, forecast
+}
+EmbassyActionService652 --> EmbassyRepository652
+EmbassyActionService652 --> EmbassyPolicy652
+EmbassyActionService652 --> EmbassyConfederationGuard659
+EmbassyLifecycle653 --> EmbassyRepository652
+EmbassyLifecycle653 --> EmbassyPolicy652
+EmbassyReadService652 --> RelationForecastService654
+EmbassyReadService652 --> EmbassyConfederationGuard659
+RelationForecastService654 --> RelationForecast654
+EmbassyPanel652 --> EmbassyReadService652
+class HostedEmbassyService655 <<service>> {
+  +listHostedEmbassies(hostStateId)
+}
+class HostedEmbassiesCard655 <<React>> {
+  strane ambasade i diplomate
+}
+HostedEmbassyService655 --> EmbassyRepository652
+HostedEmbassiesCard655 --> HostedEmbassyService655
+
+' REQ-SW-664: odgovor KF na predlog clanice
+class RightsAnswerPolicy664 <<module>> {
+  +describeRightsOutcome(status)
+  +describeRightsWait(context)
+  +describeRightsAnswer(payload)
+}
+class RightsAnswerRepository664 <<module>> {
+  +insertRightsAnswers(simulationId, turnNumber)
+  +findLatestRightsDemand(simulationId, confederationId, memberId)
+}
+class RightsNegotiationRead664 <<module>> {
+  +loadRightsNegotiation(simulationId, confederationId, memberId, player)
+}
+class RightsNegotiationStatus664 <<frontend>>
+RightsAnswerRepository664 ..> RightsAnswerPolicy664
+RightsNegotiationRead664 ..> RightsAnswerPolicy664
+RightsNegotiationRead664 ..> RightsAnswerRepository664
+RightsNegotiationStatus664 ..> RightsNegotiationRead664 : diplomacy API
+
+' REQ-SW-665: hronika odmah po zavrsenom obracunu
+class SimulationTurnGuard665 <<module>> {
+  +runTurnExclusive(simulationId, expectedTurn, execute)
+  +findCompletedTurnNumber(simulationId)
+}
+class ChronicleAutoOpen665 <<frontend>>
+class TurnTransition665 <<frontend>>
+ChronicleAutoOpen665 ..> SimulationTurnGuard665 : status partije
+ChronicleAutoOpen665 ..> TurnTransition665 : CHRONICLE_OPENED_EVENT
+
+' REQ-SW-666: ekran obrade poteza
+class TurnProcessingOverlay666 <<frontend>> {
+  +active
+  +TurnProcessingScreen()
+}
+TurnProcessingOverlay666 ..> SimulationTurnGuard665 : status.processing
 @enduml
 
 ' REQ-SW-556: tipovi misije mandata
@@ -9354,6 +11029,40 @@ class UnVoteTooltipUi551 <<module>> {
 }
 class UnResolutionArchiveCard551 <<React>> {
   title = formatVoteTooltip
+}
+
+' REQ-SW-596: test harness budzeta vojske
+class WarBattleTestHarness596 <<test>> {
+  +TEST_ARMY_BUDGET = 10_000_000
+  +createArmyWithUnit(...): army pot + share 100%
+}
+class BattleForceSelectionUi596 <<frontend>> {
+  +filterAvailableGroups(groups)
+  +filterAvailableForces(forces)
+}
+
+
+' REQ-SW-597: modularni moduli (fajlovi <= 200 linija)
+class ForeignUnProposalPolicy597 {
+  +pickUnProposal(...)
+  '.. Helpers + Plans ..'
+}
+class IndependenceService597 {
+  +declareIndependence / respond*
+  '.. Declare + Respond + Shared ..'
+}
+class SimulationRoutes597 {
+  +registerSimulationArmyRoutes
+  +registerSimulationWarUnRoutes
+}
+class EducationMinisterPlanner597 {
+  +planEducationMinister(...)
+  '.. Goals + Surplus ..'
+}
+class SimulationBattleRepository597 {
+  +createSimulationBattle
+  +addBattleReinforcements
+  '.. CreateRepository ..'
 }
 
 ' REQ-SW-552: UN AI general po mandatu

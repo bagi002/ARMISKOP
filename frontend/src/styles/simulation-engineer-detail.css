@@ -1,4 +1,4 @@
-/* Bocni detalj inzenjera i kartica Obrazovanje drzave */
+/* Bocni detalj inzenjera i kartica Obrazovanje (REQ-SW-630). */
 .engineer-detail-panel {
   position: sticky;
   top: 1rem;
@@ -7,23 +7,13 @@
   max-height: calc(100vh - 2rem);
   overflow-y: auto;
   padding: 1rem;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  background: var(--bg-secondary);
-  box-shadow: 0 10px 30px var(--shadow);
+  border: 1px solid var(--ui-line);
+  background: var(--ui-panel);
 }
 
-.engineer-detail-close { position: absolute; top: 0.6rem; right: 0.6rem; }
-
-.engineer-detail-head {
-  display: flex;
-  align-items: center;
-  gap: 0.8rem;
-  padding-right: 2rem;
-}
-
-.engineer-detail-head > div { display: grid; gap: 0.3rem; justify-items: start; }
-.engineer-detail-head h2 { margin: 0; font-size: 1.15rem; }
+.engineer-detail-close { position: absolute; top: 0.6rem; right: 0.6rem; z-index: 1; }
+.engineer-detail-panel .dossier-header { padding-right: 2rem; }
+.engineer-detail-panel .dossier-emblem { width: auto; height: auto; background: transparent; }
 .engineer-detail-panel h3 { margin: 0.2rem 0 0; font-size: 0.9rem; }
 
 .engineer-detail-outlook {
@@ -36,8 +26,7 @@
   display: grid;
   gap: 0.15rem;
   padding: 0.55rem 0.65rem;
-  border-radius: 8px;
-  background: var(--bg-tertiary);
+  background: var(--ui-surface-raised);
   font-size: 0.78rem;
 }
 
@@ -56,9 +45,9 @@
   gap: 0.5rem;
 }
 
-.engineer-detail-facts dt { color: var(--text-secondary); }
+.engineer-detail-facts dt { color: var(--ui-dim); }
 .engineer-detail-facts dd { margin: 0; }
-.engineer-detail-facts a { color: var(--text-primary); }
+.engineer-detail-facts a { color: var(--ui-ink); }
 
 .engineer-career-log {
   display: grid;
@@ -84,7 +73,7 @@
   left: 0.75rem;
   width: 1px;
   height: 0.7rem;
-  background: var(--border);
+  background: var(--ui-line);
   content: '';
 }
 
@@ -94,17 +83,15 @@
   width: 1.5rem;
   height: 1.5rem;
   border-radius: 50%;
-  background: var(--bg-tertiary);
+  background: var(--ui-surface-raised);
   font-size: 0.72rem;
 }
 
-.career-lost_job .engineer-career-icon { color: var(--danger); }
-.career-promoted .engineer-career-icon { color: var(--success); }
+.career-lost_job .engineer-career-icon { color: var(--ui-red); }
+.career-promoted .engineer-career-icon { color: var(--ui-green); }
 .career-migrated .engineer-career-icon { color: var(--skill-development); }
 
-/* Kartica Obrazovanje na pregledu drzave */
 .state-overview-cell.education { grid-column: span 12; }
-
 .state-education-card { display: grid; gap: 0.7rem; }
 
 .state-education-body {
@@ -117,36 +104,22 @@
 .state-education-placeholder { font-size: 2.6rem; text-align: center; opacity: 0.5; }
 
 .state-education-history {
-  display: flex;
-  align-items: stretch;
-  gap: 3px;
+  display: block;
+  width: 100%;
   height: 56px;
   padding: 0.2rem 0;
-  border-top: 1px dashed var(--border);
-  border-bottom: 1px dashed var(--border);
+  border-top: 1px dashed var(--ui-line);
+  border-bottom: 1px dashed var(--ui-line);
 }
 
-.state-education-history-bar {
-  position: relative;
-  flex: 1;
-}
-
-.state-education-history-bar .inflow,
-.state-education-history-bar .outflow {
-  position: absolute;
-  left: 0;
-  right: 0;
-  border-radius: 2px;
-}
-
-.state-education-history-bar .inflow { bottom: 50%; background: var(--success); }
-.state-education-history-bar .outflow { top: 50%; background: var(--danger); opacity: 0.75; }
+.state-education-history .inflow { fill: var(--ui-green); }
+.state-education-history .outflow { fill: var(--ui-red); opacity: 0.75; }
+.state-education-history-axis { stroke: var(--ui-line); stroke-width: 0.5; }
 
 .state-education-risk {
   margin: 0;
   padding: 0.5rem 0.65rem;
   border-left: 3px solid var(--skill-development);
-  border-radius: 4px;
   background: color-mix(in srgb, var(--skill-development) 14%, transparent);
   font-size: 0.8rem;
 }
@@ -157,4 +130,5 @@
 @media (max-width: 560px) {
   .state-education-body { grid-template-columns: minmax(0, 1fr); justify-items: center; }
   .engineer-detail-outlook { grid-template-columns: minmax(0, 1fr); }
+  .state-knowledge-tiles { grid-template-columns: minmax(0, 1fr); }
 }

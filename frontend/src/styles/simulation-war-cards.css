@@ -1,7 +1,10 @@
+/* Kartice ratova u stilu igre (REQ-SW-590): tamni panel, zasjeceni ugao, crvena linija aktivnog rata. */
 .war-card {
-  border: 1px solid rgba(77, 118, 95, 0.58);
-  border-radius: 0.8rem;
-  background: linear-gradient(140deg, rgba(26, 41, 35, 0.86), rgba(13, 21, 18, 0.95));
+  border: 1px solid var(--ui-line);
+  border-top: 3px solid var(--ui-red);
+  border-radius: 0;
+  background: var(--ui-surface-raised);
+  clip-path: polygon(0 0, calc(100% - var(--ui-chamfer)) 0, 100% var(--ui-chamfer), 100% 100%, 0 100%);
   padding: 1.05rem;
   display: grid;
   gap: 0.9rem;
@@ -9,13 +12,14 @@
 }
 
 .war-card:hover {
-  border-color: rgba(112, 173, 137, 0.75);
+  border-color: var(--ui-line-strong);
   transform: translateY(-1px);
 }
 
 .war-card.status-completed {
-  background: linear-gradient(140deg, rgba(28, 34, 31, 0.86), rgba(14, 18, 16, 0.95));
-  border-color: rgba(101, 114, 105, 0.5);
+  background: var(--ui-surface);
+  border-color: var(--ui-line);
+  border-top-color: var(--ui-muted);
 }
 
 .war-card-header,
@@ -40,7 +44,7 @@
 
 .war-card-header h3 a:hover,
 .battle-card-header h4 a:hover {
-  color: var(--accent-hover);
+  color: var(--ui-green-mid);
   text-decoration: underline;
 }
 
@@ -54,11 +58,11 @@
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  border: 1px solid #518064;
+  border: 1px solid var(--ui-green-deep);
   border-radius: 999px;
   padding: 0.25rem 0.7rem;
-  color: #bce1c9;
-  background: rgba(57, 115, 79, 0.22);
+  color: var(--ui-ink-soft);
+  background: color-mix(in srgb, var(--ui-green-deep) 22%, transparent);
   font-size: 0.74rem;
   font-weight: 700;
   text-transform: uppercase;
@@ -69,17 +73,17 @@
   width: 0.45rem;
   height: 0.45rem;
   border-radius: 50%;
-  background: var(--success);
+  background: var(--ui-green);
 }
 
 .war-status-badge.completed {
-  border-color: #68736c;
-  color: #c4cbc6;
-  background: rgba(91, 101, 95, 0.2);
+  border-color: var(--ui-muted);
+  color: var(--ui-ink-soft);
+  background: color-mix(in srgb, var(--ui-muted) 20%, transparent);
 }
 
 .war-status-badge.completed .war-status-dot {
-  background: #8d968f;
+  background: var(--ui-dim);
 }
 
 .war-card-meta,
@@ -94,10 +98,10 @@
 .war-card-meta dt,
 .battle-card-meta dt,
 .war-detail-facts dt {
-  color: var(--text-secondary);
-  font-size: 0.74rem;
+  color: var(--ui-dim);
+  font: 11px var(--ui-font-mono);
   text-transform: uppercase;
-  letter-spacing: 0.04rem;
+  letter-spacing: 0.1em;
 }
 
 .war-card-meta dd,
@@ -109,21 +113,21 @@
 }
 
 .war-leader-A {
-  color: #8ecb9f;
+  color: var(--ui-green);
 }
 
 .war-leader-B {
-  color: #d3a08a;
+  color: var(--ui-blush);
 }
 
 .war-leader-draw {
-  color: var(--text-secondary);
+  color: var(--ui-dim);
 }
 
 .positive {
-  color: var(--success);
+  color: var(--ui-green);
 }
 
 .negative {
-  color: var(--danger);
+  color: var(--ui-red);
 }

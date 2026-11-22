@@ -1,3 +1,7 @@
+import ArmyFillBar from './army/ArmyFillBar';
+import { resolveUnitFill } from '../utils/armyReviewUi';
+import { buildNodeFormation } from '../utils/armyNodeFormationUi';
+import { GameButton, Chip } from './ui';
 import ArmyNodeCategoryCounts from './ArmyNodeCategoryCounts';
 import UnitSymbol from './units/UnitSymbol';
 import { describeSymbol, resolveGroupSymbolSpec } from '../utils/unitSymbolUi';
@@ -40,6 +44,7 @@ function ArmyOrgChartNode({ group, commandCenter, incomingByNode, dragAndDrop, o
   const isHolding = group.type === 'holding';
   const isDragged = dragAndDrop.draggedGroupId === groupId;
   const dropTargetState = dragAndDrop.resolveDropTargetState(groupId);
+  const fillRatio = isHolding ? buildNodeFormation(index, group)?.fillRatio : resolveUnitFill(group);
   const formationBadge = resolveFormationBadge(group);
   const symbolSpec = resolveGroupSymbolSpec(group, commandCenter.stateColor);
 
@@ -96,9 +101,15 @@ function ArmyOrgChartNode({ group, commandCenter, incomingByNode, dragAndDrop, o
             ) : null}
           </span>
 
+          {!group.isDefault ? <ArmyFillBar ratio={fillRatio} /> : null}
+          <span className="army-node-status">
+            {group.engagedBattleId != null || group.hasEngagedDescendant ? <Chip tone="red">U bitci</Chip> : null}
+            {group.mapCell != null && !group.isDefault && !group.branchKind ? <Chip tone="blue">Na mapi{group.locationName ? ` · ${group.locationName}` : ''}</Chip> : null}
+          </span>
           <ArmyNodeCategoryCounts node={group} nodeKey={groupId} incoming={incomingByNode?.get(groupId)} />
         </button>
 
+        {onNodeMenu ? <GameButton size="small" variant="ghost" onClick={() => onNodeMenu(groupId)}>Detalji</GameButton> : null}
         <span className="armyv3-node-drag-handle" aria-hidden="true">⠿</span>
 
         {childGroups.length > 0 ? (

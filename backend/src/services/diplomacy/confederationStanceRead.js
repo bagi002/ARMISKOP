@@ -1,0 +1,65 @@
+import { assessMemberLeverage, normalizeMemberStance } from '../../../../shared/confederation/index.js';
+import { all } from '../../config/database.js';
+import {
+  listMemberStanceRows,
+  loadMemberStrengths
+} from '../../repositories/confederation/memberStanceScheduleRepository.js';
+import { listRelationRows } from '../../repositories/diplomacy/relationRepository.js';
+
+// Prikaz stava clanica na kartici Odnosi (REQ-SW-673): bias, zelja, snaga, rezim KF.
+// Raspored scenarija je interna mehanika AI i ne salje se u UI (REQ-SW-675).
+
+function buildStanceView(row, { strength, relation }) {
+  const stance = normalizeMemberStance(row).stance;
+  const leverage = assessMemberLeverage({ stance, strength });
+  return {
+    stateId: row.memberId,
+    name: row.memberName,
+    powerBias: stance.powerBias,
+    independenceDesire: stance.independenceDesire,
+    powerFocus: stance.powerFocus,
+    independence: stance.independence,
+    strength: leverage.strength,
+    separatism: leverage.separatism,
+    leverageMode: leverage.mode,
+    rightsThresholdShift: leverage.rightsThresholdShift,
+    warThresholdShift: leverage.warThresholdShift,
+    yearlyRelationDrift: leverage.yearlyRelationDrift,
+    relationToConfederation: relation,
+    hasPlayer: row.memberHasPlayer,
+    stanceLocked: row.stanceLocked
+  };
+}
+
+async function loadContext(simulationId) {
+  const [timeline] = await all('SELECT current_year FROM simulations WHERE id = ?;', [simulationId]);
+  const rows = await listMemberStanceRows(simulationId);
+  const relations = await listRelationRows(simulationId);
+  const relationOf = (left, right) => {
+    const row = relations.find((entry) => (entry.stateAId === left && entry.stateBId === right)
+      || (entry.stateAId === right && entry.stateBId === left));
+    return row ? Number(row.value) : 0;
+  };
+  return { year: Number(timeline?.current_year), rows, relationOf };
+}
+
+async function viewsForConfederation(simulationId, confederationId, context) {
+  const strengths = await loadMemberStrengths(simulationId, confederationId);
+  return context.rows
+    .filter((row) => row.confederationId === Number(confederationId))
+    .map((row) => buildStanceView(row, {
+      strength: strengths.get(row.memberId),
+      relation: Math.round(context.relationOf(row.memberId, row.confederationId))
+    }))
+    .sort((left, right) => right.separatism - left.separatism);
+}
+
+// Sve clanice KF sa stavom i snagom (prikaz na kartici Konfederacija same KF ili clanice).
+async function loadConfederationMembersStance(simulationId, confederationId) {
+  const context = await loadContext(simulationId);
+  const members = await viewsForConfederation(simulationId, confederationId, context);
+  if (!members.length) return null;
+  return { confederationId: Number(confederationId), year: context.year, members };
+}
+
+export { loadConfederationMembersStance };

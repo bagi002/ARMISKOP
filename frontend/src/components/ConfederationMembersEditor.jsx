@@ -1,4 +1,6 @@
 import { createEmptyMemberBudgetDraft } from '../utils/simulationStatesUi';
+import { GameButton } from './ui';
+
 
 function ConfederationMembersEditor({ memberBudgets, availableMemberStates, isBusy, onChange }) {
   const handleMemberChange = (index, field, value) => {
@@ -17,12 +19,12 @@ function ConfederationMembersEditor({ memberBudgets, availableMemberStates, isBu
     <div className="members-editor-section">
       <div className="members-editor-header">
         <h3>Clanice konfederacije i procenat budzeta po potezu</h3>
-        <button type="button" className="button secondary" onClick={handleAddMember} disabled={isBusy}>
+        <GameButton onClick={handleAddMember} disabled={isBusy}>
           Dodaj clanicu
-        </button>
+        </GameButton>
       </div>
 
-      {memberBudgets.length === 0 ? <p className="muted-text">Konfederacija trenutno nema clanice.</p> : null}
+      {memberBudgets.length === 0 ? <p className="ui-muted">Konfederacija trenutno nema clanice.</p> : null}
 
       {memberBudgets.map((memberDraft, index) => (
         <div className="member-budget-row" key={`member-${index}`}>
@@ -54,14 +56,11 @@ function ConfederationMembersEditor({ memberBudgets, availableMemberStates, isBu
             />
           </label>
 
-          <button
-            type="button"
-            className="button ghost member-delete-button"
-            onClick={() => handleDeleteMember(index)}
+          <GameButton variant="ghost" className="member-delete-button" onClick={() => handleDeleteMember(index)}
             disabled={isBusy}
           >
             Ukloni
-          </button>
+          </GameButton>
         </div>
       ))}
     </div>

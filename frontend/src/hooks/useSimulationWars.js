@@ -1,12 +1,19 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { createSimulationWar, fetchSimulationWars } from '../api/simulationWarsApi';
 import { filterAndSortWars, validateWarDraft } from '../utils/simulationWarsUi';
+import { resolveWarHubTab, scopeWars } from '../utils/warHubUi';
 
-function useSimulationWars(simulationId) {
+// Ratni hub (REQ-SW-610): tab je u URL-u (?tab=active|peace|completed); u modu sa sjedistima podrazumijevano "moji ratovi".
+function useSimulationWars(simulationId, { usesSeats = false, ownedStateIds = new Set() } = {}) {
   const [snapshot, setSnapshot] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
-  const [activeTab, setActiveTab] = useState('active');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const activeTab = resolveWarHubTab(searchParams.get('tab'));
+  const setActiveTab = useCallback((tab) => setSearchParams(tab === 'active' ? {} : { tab }, { replace: true }), [setSearchParams]);
+  const [mineChoice, setMineChoice] = useState(null);
+  const mineOnly = usesSeats && (mineChoice ?? true);
   const [searchTerm, setSearchTerm] = useState('');
   const [sortKey, setSortKey] = useState('start');
   const [sortDirection, setSortDirection] = useState('desc');
@@ -41,9 +48,14 @@ function useSimulationWars(simulationId) {
     };
   }, [simulationId]);
 
+  const ownedKey = [...ownedStateIds].sort().join(',');
+  const scopedWars = useMemo(
+    () => scopeWars(snapshot?.wars ?? [], { mineOnly, ownedStateIds: new Set(ownedKey ? ownedKey.split(',').map(Number) : []) }),
+    [mineOnly, ownedKey, snapshot?.wars]
+  );
   const visibleWars = useMemo(
-    () => filterAndSortWars(snapshot?.wars ?? [], { activeTab, searchTerm, sortKey, sortDirection }),
-    [activeTab, searchTerm, snapshot?.wars, sortDirection, sortKey]
+    () => filterAndSortWars(scopedWars, { activeTab, searchTerm, sortKey, sortDirection }),
+    [activeTab, scopedWars, searchTerm, sortDirection, sortKey]
   );
 
   const createWar = useCallback(
@@ -67,7 +79,7 @@ function useSimulationWars(simulationId) {
         setIsSaving(false);
       }
     },
-    [simulationId]
+    [setActiveTab, simulationId]
   );
 
   return {
@@ -75,7 +87,8 @@ function useSimulationWars(simulationId) {
     isLoading,
     error,
     visibleWars,
-    controls: { activeTab, searchTerm, sortKey, sortDirection },
+    scopedWars,
+    controls: { activeTab, searchTerm, sortKey, sortDirection, mineOnly, usesSeats },
     modal: { isOpen: isCreateOpen, isSaving, error: modalError },
     actions: {
       openCreate: () => {
@@ -89,6 +102,7 @@ function useSimulationWars(simulationId) {
       },
       createWar,
       setActiveTab,
+      setMineOnly: (value) => setMineChoice(Boolean(value)),
       setSearchTerm,
       setSort: (value) => {
         const [nextSortKey, nextSortDirection] = value.split(':');

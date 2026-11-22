@@ -28,11 +28,13 @@ test('kazna okupacije ne vazi kada je vise od 50% stanovnika nacionalnosti okupa
 });
 
 test('porez dijaspore: 20% poreza srazmerno udelu nacionalnosti vlade u egzilu', () => {
-  const split = splitDiasporaTax(1000, new Map([[1, 700], [9, 300]]), new Set([9]));
+  const split = splitDiasporaTax(1000, new Map([[1, 700], [109, 300]]), new Map([[109, [9]]]));
   assert.ok(Math.abs(split.diasporaTax - 60) < 1e-9);
   assert.ok(Math.abs(split.hostTaxIncome - 940) < 1e-9);
   assert.deepEqual(split.shares.map((share) => share.stateId), [9]);
-  assert.equal(splitDiasporaTax(1000, new Map([[1, 10]]), new Set([9])).diasporaTax, 0);
+  const shared = splitDiasporaTax(1000, new Map([[109, 1000]]), new Map([[109, [8, 9]]]));
+  assert.deepEqual(shared.shares, [{ stateId: 8, amount: 100 }, { stateId: 9, amount: 100 }]);
+  assert.equal(splitDiasporaTax(1000, new Map([[1, 10]]), new Map([[109, [9]]])).diasporaTax, 0);
 });
 
 test('poluprecnik ustanka zavisi od broja stanovnika i ogranicen je na 3 prstena', () => {

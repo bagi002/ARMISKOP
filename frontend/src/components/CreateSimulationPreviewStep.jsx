@@ -14,26 +14,26 @@ function CreateSimulationPreviewStep({ simulationName, startYear, editor, entrie
     <div className="creation-preview">
       <div className="creation-preview-summary">
         <div className="creation-preview-tile">
-          <span className="muted-text">Simulacija</span>
+          <span className="ui-muted">Simulacija</span>
           <strong>{simulationName || '-'}</strong>
-          <span className="muted-text">Pocetak {startYear}</span>
+          <span className="ui-muted">Pocetak {startYear}</span>
         </div>
         <div className="creation-preview-tile">
-          <span className="muted-text">Kontinent</span>
+          <span className="ui-muted">Kontinent</span>
           <strong>{formatMapKm2(mapped.reduce((sum, entry) => sum + entry.km2, 0))}</strong>
-          <span className="muted-text">{result ? `${result.cells.length.toLocaleString('sr-RS')} celija od 100 km2` : '...'}</span>
+          <span className="ui-muted">{result ? `${result.cells.length.toLocaleString('sr-RS')} celija od 100 km2` : '...'}</span>
         </div>
         <div className="creation-preview-tile">
-          <span className="muted-text">Drzave na mapi</span>
+          <span className="ui-muted">Drzave na mapi</span>
           <strong>{mapped.length}</strong>
           <span className={unmet.length > 0 ? 'map-panel-status warn' : 'muted-text'}>
             {unmet.length > 0 ? `Neispunjene zeljene granice: ${unmet.length}` : 'Sve zeljene granice ispunjene'}
           </span>
         </div>
         <div className="creation-preview-tile">
-          <span className="muted-text">Gradovi</span>
+          <span className="ui-muted">Gradovi</span>
           <strong>{cityMarkers.length}</strong>
-          <span className="muted-text">
+          <span className="ui-muted">
             {formatPopulation(cityMarkers.reduce((sum, city) => sum + city.population, 0))} stanovnika
           </span>
         </div>
@@ -50,7 +50,7 @@ function CreateSimulationPreviewStep({ simulationName, startYear, editor, entrie
           <li key={entry.key}>
             <span className="map-legend-swatch" style={{ background: colorOf(entry.key) }} />
             {entry.name}
-            <span className="muted-text">{formatMapKm2(entry.km2)}</span>
+            <span className="ui-muted">{formatMapKm2(entry.km2)}</span>
           </li>
         ))}
       </ul>

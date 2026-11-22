@@ -38,8 +38,8 @@ async function chargeAndDecayUniversities(universities, cityById, map, stats, bo
 }
 
 // Diplomci: slucajno ime, vestina po tezinama usmerenja, nivo po nivou univerziteta (Akademik ga podize),
-// nacionalnost drzave univerziteta i jedan perk zauvek (nivo 1, sklonost po vestini).
-async function graduateEngineers(simulationId, universities, turnNumber, random, stats, bonusMap = new Map()) {
+// titularna nacionalnost drzave univerziteta i jedan perk zauvek (nivo 1, sklonost po vestini).
+async function graduateEngineers(simulationId, universities, turnNumber, random, stats, bonusMap = new Map(), nationalityByState = new Map()) {
   const graduates = [];
   for (const university of universities) {
     const count = rollGraduateCount(university.level, random);
@@ -53,7 +53,7 @@ async function graduateEngineers(simulationId, universities, turnNumber, random,
         perkXp: 0,
         level,
         xp: resolveEngineerLevelThreshold(level),
-        nationalityStateId: university.stateId,
+        nationalityId: nationalityByState.get(Number(university.stateId)) ?? null,
         homeStateId: university.stateId,
         workStateId: university.stateId,
         universityId: university.id,

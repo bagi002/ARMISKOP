@@ -1,4 +1,6 @@
-import { buildMapLayout, buildSubdivisionLayout, collectOwnerNeighbors, createHexGrid } from './mapEngine.js';
+import {
+  buildMapLayout, buildSubdivisionLayout, collectOwnerNeighbors, computeGeographyAnchors, createContinentDomain, createHexGrid, normalizeFixedGeography
+} from './mapEngine.js';
 import { buildOwnerGeometry, buildSilhouettePath, resolveCellsViewBox } from './mapRenderGeometry.js';
 
 function anchorsToObject(anchors) {
@@ -26,8 +28,16 @@ function describeResult({ domain, keys, anchors, grid, cells }) {
   };
 }
 
-// request.mode: 'continent' (ceo kontinent) ili 'subdivision' (teritorija jedne drzave).
+// request.mode: 'continent' (ceo kontinent), 'subdivision' (teritorija jedne drzave) ili
+// 'fixed' (gotova geografija predefinisane mape, REQ-SW-594: celije i vlasnici bez generatora).
 function computeLayoutResult(request, cache = {}) {
+  if (request.mode === 'fixed') {
+    const geography = normalizeFixedGeography(request.geography);
+    const domain = createContinentDomain(geography);
+    return describeResult({
+      domain, keys: geography.holders, anchors: computeGeographyAnchors(geography), grid: domain.grid, cells: geography.landCells
+    });
+  }
   if (request.mode === 'subdivision') {
     const grid = createHexGrid(request.cols, request.rows);
     const layout = buildSubdivisionLayout({

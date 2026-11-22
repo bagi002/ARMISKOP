@@ -5,15 +5,23 @@ import { resolveUnitCategoryRoom } from '../utils/armyHoldingDistributionUi';
 import { categoryLabel, formatInteger } from '../utils/procurementUi';
 import ArmyGroupTargetOptions from './ArmyGroupTargetOptions';
 import ArmyPurchaseDistribution from './ArmyPurchaseDistribution';
+import { GameButton } from './ui';
+
 
 // Raspored potpisanog ugovora u jedinicu ili holding (REQ-SW-205). Bez rasporeda predaja ide u Rezervu.
-const DEFAULT_LEAD = 'Ugovor je potpisan. Izaberi gdje ide naoruzanje; bez izbora isporuka ide u Rezervu.';
+const DEFAULT_LEAD = 'Ugovor je potpisan. Podrazumijevano ide u Rezervu; odatle ga mozes rasporediti dalje.';
+
+function resolveAllocationDefault(groups, defaultGroupId) {
+  if (defaultGroupId != null && defaultGroupId !== '') return String(defaultGroupId);
+  const reserve = (groups ?? []).find((group) => group.isDefault);
+  return reserve ? String(reserve.id) : '';
+}
 
 function ArmyContractAllocation({
   simulationId, contract, groups, defaultGroupId, variant = 'inline', laterLabel = 'Rasporedi kasnije', onDone, onLater,
   submitAllocation = null, lead = DEFAULT_LEAD, referenceLabel = null
 }) {
-  const [groupId, setGroupId] = useState(defaultGroupId ? String(defaultGroupId) : '');
+  const [groupId, setGroupId] = useState(() => resolveAllocationDefault(groups, defaultGroupId));
   const [isBusy, setIsBusy] = useState(false);
   const [error, setError] = useState('');
   const group = groups.find((entry) => Number(entry.id) === Number(groupId)) ?? null;
@@ -58,21 +66,21 @@ function ArmyContractAllocation({
           </select>
         </label>
         {unitRoom < contract.quantity ? (
-          <p className="form-message warning">
+          <p className="so-note">
             {unitRoom > 0
               ? `Jedinica po formacijskoj tablici ima mjesta za ${formatInteger(unitRoom)} kom; ostatak ide u Rezervu.`
               : `Jedinica po formacijskoj tablici nema mjesta za ${categoryLabel(contract.category)}; isporuka ide u Rezervu.`}
           </p>
         ) : null}
         <ArmyPurchaseDistribution group={group} distribution={distribution} quantity={contract.quantity} category={contract.category} />
-        {error ? <p className="form-message error">{error}</p> : null}
+        {error ? <p className="so-note is-error">{error}</p> : null}
       </div>
       <footer className="army-contract-allocation-actions">
         <small>{hint}</small>
-        {onLater ? <button type="button" className="button ghost" onClick={onLater} disabled={isBusy}>{laterLabel}</button> : null}
-        <button type="button" className="button" onClick={handleConfirm} disabled={!canConfirm}>
+        {onLater ? <GameButton variant="ghost" onClick={onLater} disabled={isBusy}>{laterLabel}</GameButton> : null}
+        <GameButton onClick={handleConfirm} disabled={!canConfirm}>
           {isBusy ? 'Cuvanje...' : 'Potvrdi raspored'}
-        </button>
+        </GameButton>
       </footer>
     </section>
   );

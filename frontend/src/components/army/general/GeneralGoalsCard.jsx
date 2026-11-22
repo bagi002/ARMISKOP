@@ -1,7 +1,10 @@
+import GamePanel from '../../ui/GamePanel';
 import { useState } from 'react';
 import { SECTOR_MODE_LABELS, describeGoal } from '../../../utils/armyGeneralUi';
 import { formatRoundedNumber } from '../../../utils/displayNumber';
 import GeneralGoalForm from './GeneralGoalForm';
+import { GameButton } from '../../ui';
+
 
 // Ciljevi generala po prioritetu i sektori fronta koje iz njih racuna (REQ-SW-390, REQ-SW-392, REQ-SW-401);
 // oznaka "ministar odbrane" za ciljeve koje je postavio ministar (REQ-SW-409).
@@ -15,11 +18,11 @@ function GeneralGoalsCard({ record, busy, onAdd, onUpdate, onMove, onDelete }) {
   };
 
   return (
-    <section className="panel-card army-card general-card">
+    <GamePanel chamfered={false} className="army-card general-card">
       <header className="army-card-head">
         <h2>Ciljevi</h2>
         {mandateDriven ? null : (
-          <button type="button" className="button ghost" disabled={busy || editing !== null} onClick={() => setEditing('new')}>Dodaj cilj</button>
+          <GameButton variant="ghost" disabled={busy || editing !== null} onClick={() => setEditing('new')}>Dodaj cilj</GameButton>
         )}
       </header>
       {mandateDriven ? (
@@ -49,10 +52,10 @@ function GeneralGoalsCard({ record, busy, onAdd, onUpdate, onMove, onDelete }) {
                 </span>
                 {mandateDriven ? null : (
                   <span className="general-goal-actions">
-                    <button type="button" className="button ghost" title="Vise prioriteta" disabled={busy || index === 0} onClick={() => onMove(goal.id, 'up')}>↑</button>
-                    <button type="button" className="button ghost" title="Manje prioriteta" disabled={busy || index === goals.length - 1} onClick={() => onMove(goal.id, 'down')}>↓</button>
-                    <button type="button" className="button ghost" disabled={busy || editing !== null} onClick={() => setEditing(goal.id)}>Izmijeni</button>
-                    <button type="button" className="button ghost danger" disabled={busy} onClick={() => onDelete(goal.id)}>Obrisi</button>
+                    <GameButton variant="ghost" title="Vise prioriteta" disabled={busy || index === 0} onClick={() => onMove(goal.id, 'up')}>↑</GameButton>
+                    <GameButton variant="ghost" title="Manje prioriteta" disabled={busy || index === goals.length - 1} onClick={() => onMove(goal.id, 'down')}>↓</GameButton>
+                    <GameButton variant="ghost" disabled={busy || editing !== null} onClick={() => setEditing(goal.id)}>Izmijeni</GameButton>
+                    <GameButton variant="danger" disabled={busy} onClick={() => onDelete(goal.id)}>Obrisi</GameButton>
                   </span>
                 )}
               </>
@@ -73,7 +76,7 @@ function GeneralGoalsCard({ record, busy, onAdd, onUpdate, onMove, onDelete }) {
           ))}
         </ul>
       )}
-    </section>
+    </GamePanel>
   );
 }
 

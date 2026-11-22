@@ -68,11 +68,18 @@ function formatTurnDistance(turn, timeline) {
   return offset > 0 ? `za ${count} ${pluralTurns(count)}` : `prije ${count} ${pluralTurns(count)}`;
 }
 
+function formatTurnDate(turn, timeline) {
+  if (turn === null || turn === undefined) return '—';
+  const date = turnToDate(turn, timeline);
+  if (!date) return '—';
+  return `${String(date.month).padStart(2, '0')}/${date.year}`;
+}
+
 function formatTurn(turn, timeline) {
   if (turn === null || turn === undefined) return '-';
-  const date = turnToDate(turn, timeline);
-  if (!date) return '-';
-  return `${String(date.month).padStart(2, '0')}/${date.year} (${formatTurnDistance(turn, timeline)})`;
+  const date = formatTurnDate(turn, timeline);
+  if (date === '—') return '-';
+  return `${date} (${formatTurnDistance(turn, timeline)})`;
 }
 
 // Vremenska linija iz objekta simulacije (za stranice koje ne ucitavaju market).
@@ -114,6 +121,8 @@ export {
   formatSignedPercent,
   formatStats,
   formatTurn,
+  formatTurnDate,
+  formatTurnDistance,
   resolveBuyerBudget,
   timelineFromSimulation
 };

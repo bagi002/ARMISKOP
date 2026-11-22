@@ -1,41 +1,75 @@
 import { useCallback, useEffect, useState } from 'react';
 import { fetchOpenPendingDecisions } from '../api/simulationGovernmentApi';
 import { TURN_ADVANCED_EVENT } from '../utils/chronicleUi';
+import {
+  announceOpenItemsChanged,
+  readLastOpenedTurn,
+  shouldAutoOpen,
+  sortDispatches,
+  writeLastOpenedTurn
+} from '../utils/dispatchUi';
 
-// Posle sledeceg poteza otvara red odluka koje AI nije rijesio (REQ-SW-534).
-function usePendingDecisionQueue(simulationId) {
-  const [queue, setQueue] = useState([]);
+// Odluke na cekanju za ladicu depesa (REQ-SW-534, REQ-SW-575). Ucitava se pri montiranju, posle poteza
+// (TURN_ADVANCED_EVENT u GM-u) i kada se promijeni turnKey (potez iz statusa u partiji sa igracima).
+// Posle novog poteza red se sam otvori i vodi odluku po odluku; rucno otvorena odluka se samo zatvara.
+function usePendingDecisionQueue(simulationId, { enabled = true, turnKey = null } = {}) {
+  const [decisions, setDecisions] = useState([]);
   const [error, setError] = useState('');
+  const [openId, setOpenId] = useState(null);
+  const [queueMode, setQueueMode] = useState(false);
 
-  const loadQueue = useCallback(async () => {
-    if (!simulationId) return;
+  const load = useCallback(async () => {
+    if (!simulationId || !enabled) return;
     try {
       const record = await fetchOpenPendingDecisions(simulationId);
-      setQueue(record.pending ?? []);
+      const sorted = sortDispatches(record.pending);
+      setDecisions(sorted);
       setError('');
+      if (shouldAutoOpen({ turnNumber: record.turnNumber, lastOpenedTurn: readLastOpenedTurn(simulationId), count: sorted.length })) {
+        writeLastOpenedTurn(simulationId, record.turnNumber);
+        setOpenId(sorted[0].id);
+        setQueueMode(true);
+      }
     } catch (loadError) {
       setError(loadError.message);
-      setQueue([]);
+      setDecisions([]);
     }
-  }, [simulationId]);
+  }, [enabled, simulationId]);
+
+  useEffect(() => {
+    load();
+  }, [load, turnKey]);
 
   useEffect(() => {
     if (!simulationId) return undefined;
     const onAdvanced = (event) => {
-      if (Number(event.detail?.simulationId) !== Number(simulationId)) return;
-      loadQueue();
+      if (Number(event.detail?.simulationId) === Number(simulationId)) load();
     };
     globalThis.addEventListener(TURN_ADVANCED_EVENT, onAdvanced);
     return () => globalThis.removeEventListener(TURN_ADVANCED_EVENT, onAdvanced);
-  }, [loadQueue, simulationId]);
+  }, [load, simulationId]);
 
-  const resolveCurrent = useCallback((decisionId) => {
-    setQueue((prev) => prev.filter((entry) => entry.id !== decisionId));
+  const open = useCallback((decisionId) => {
+    setOpenId(decisionId);
+    setQueueMode(false);
   }, []);
 
-  const dismiss = useCallback(() => setQueue([]), []);
+  const close = useCallback(() => {
+    setOpenId(null);
+    setQueueMode(false);
+  }, []);
 
-  return { queue, error, resolveCurrent, dismiss, reload: loadQueue };
+  // U redu posle poteza otvara sledecu odluku; rucno otvorena odluka se posle odgovora zatvara.
+  const resolve = useCallback((decisionId) => {
+    const remaining = decisions.filter((entry) => entry.id !== decisionId);
+    setDecisions(remaining);
+    setOpenId(queueMode && remaining.length ? remaining[0].id : null);
+    if (!remaining.length) setQueueMode(false);
+    announceOpenItemsChanged(simulationId);
+  }, [decisions, queueMode, simulationId]);
+
+  const current = decisions.find((entry) => entry.id === openId) ?? null;
+  return { decisions, current, queueMode, error, open, close, resolve, reload: load };
 }
 
 export default usePendingDecisionQueue;

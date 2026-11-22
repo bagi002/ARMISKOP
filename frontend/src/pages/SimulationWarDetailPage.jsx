@@ -1,28 +1,33 @@
-import { Link, useParams } from 'react-router-dom';
+import { useEffect } from 'react';
+import { useParams, useSearchParams } from 'react-router-dom';
+import { EmptyState, LoadingState, GameButton } from '../components/ui';
 import SimulationWarDetailView from '../components/SimulationWarDetailView';
 import useSimulationWarDetails from '../hooks/useSimulationWarDetails';
+import useWarNegotiations from '../hooks/useWarNegotiations';
 
 function SimulationWarDetailPage() {
   const { simulationId, warId } = useParams();
-  const { detail, isLoading, error, activeTab, modal, isSaving, actions } = useSimulationWarDetails(simulationId, warId);
+  const { detail, isLoading, error, activeTab, modal, isSaving, actions, negotiationsVersion } = useSimulationWarDetails(simulationId, warId);
+  // Pregovori o miru (REQ-SW-609); potpisan mir ponovo ucitava rat.
+  const negotiations = useWarNegotiations(simulationId, warId, { version: negotiationsVersion, onSigned: actions.reload });
+  // "Ponudi mir" iz ratne sobe bitke (REQ-SW-627) dolazi sa ?peace=1 i odmah otvara mirovni sporazum aktivnog rata.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const wantsPeace = searchParams.get('peace') === '1';
+  const warStatus = detail?.war?.status;
+  useEffect(() => {
+    if (!wantsPeace || !warStatus) return;
+    if (warStatus === 'active') actions.openModal('peace');
+    const next = new URLSearchParams(searchParams);
+    next.delete('peace');
+    setSearchParams(next, { replace: true });
+  }, [wantsPeace, warStatus]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (isLoading) {
-    return (
-      <section className="panel-card">
-        <p className="muted-text">Ucitavanje detalja rata...</p>
-      </section>
-    );
-  }
+  if (isLoading) return <LoadingState message="Ucitavanje detalja rata..." />;
 
   if (error || !detail) {
     return (
-      <section className="panel-card">
-        <h1>Rat nije dostupan</h1>
-        <p className="form-message error">{error || 'Doslo je do greske prilikom ucitavanja rata.'}</p>
-        <Link to={`/simulations/${simulationId}/wars`} className="button secondary">
-          Nazad na listu ratova
-        </Link>
-      </section>
+      <EmptyState title="Rat nije dostupan" message={error || 'Doslo je do greske prilikom ucitavanja rata.'}
+        action={<GameButton to={`/simulations/${simulationId}/wars`}>Nazad na ratove</GameButton>} />
     );
   }
 
@@ -33,6 +38,7 @@ function SimulationWarDetailPage() {
       modal={modal}
       isSaving={isSaving}
       actions={actions}
+      negotiations={negotiations}
     />
   );
 }

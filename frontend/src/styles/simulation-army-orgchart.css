@@ -2,8 +2,8 @@
   display: grid;
   gap: 0.75rem;
   background:
-    radial-gradient(circle at top right, rgba(69, 122, 94, 0.16), transparent 48%),
-    linear-gradient(145deg, rgba(24, 31, 30, 0.94), rgba(14, 19, 18, 0.95));
+    radial-gradient(circle at top right, color-mix(in srgb, var(--ui-moss) 16%, transparent), transparent 48%),
+    linear-gradient(145deg, color-mix(in srgb, var(--ui-bg-raised) 94%, transparent), color-mix(in srgb, var(--ui-bg-raised) 95%, transparent));
 }
 
 .armyv3-chart-head {
@@ -42,11 +42,11 @@
 }
 
 .armyv3-chart-scroll {
-  border: 1px solid rgba(89, 129, 105, 0.4);
+  border: 1px solid color-mix(in srgb, var(--ui-moss) 40%, transparent);
   border-radius: 0.75rem;
   background:
-    radial-gradient(circle at 50% 0%, rgba(63, 108, 84, 0.18), transparent 60%),
-    linear-gradient(160deg, rgba(17, 28, 24, 0.9), rgba(11, 18, 16, 0.86));
+    radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--ui-moss) 18%, transparent), transparent 60%),
+    linear-gradient(160deg, color-mix(in srgb, var(--ui-bg-raised) 90%, transparent), color-mix(in srgb, var(--ui-bg-raised) 86%, transparent));
   padding: 0.8rem 0.6rem 5.5rem;
   overflow: auto;
   min-height: 300px;
@@ -72,7 +72,7 @@
 }
 
 .armyv3-chart-level {
-  --chart-line: rgba(118, 165, 139, 0.55);
+  --chart-line: color-mix(in srgb, var(--ui-green-mid) 55%, transparent);
   display: flex;
   justify-content: center;
   align-items: flex-start;

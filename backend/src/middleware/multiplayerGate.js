@@ -1,6 +1,7 @@
 import { findSimulationPlayer, getSimulationMode } from '../repositories/simulationPlayerRepository.js';
+import { resolveModeCapabilities } from '../../../shared/game/gameModes.js';
 import { authorizeMultiplayerRequest } from '../services/multiplayer/authorizationRules.js';
-import { acquireWriteLock, holdLockUntilResponse } from './writeMutex.js';
+import { runWithRequestWriteLock } from './writeMutex.js';
 
 const modeCache = new Map();
 
@@ -19,31 +20,36 @@ async function resolvePlayer(simulationId, request) {
   return findSimulationPlayer(simulationId, playerId);
 }
 
-// Obicna simulacija prolazi netaknuta; multiplayer dobija igraca iz zaglavlja,
+async function authorizeAndContinue(request, response, next, simulationId, player) {
+  const denial = await authorizeMultiplayerRequest({
+    method: request.method,
+    path: request.path,
+    simulationId,
+    player,
+    body: request.body
+  });
+  if (denial) {
+    response.status(403).json({ message: denial });
+    return undefined;
+  }
+  return next();
+}
+
+// GM partija prolazi netaknuta; svaki mod sa sjedistima (REQ-SW-570) dobija igraca iz zaglavlja,
 // proveru vlasnistva po tabeli pravila i serijalizovane izmene.
 async function multiplayerGate(request, response, next) {
   try {
     const simulationId = Number(request.params.simulationId);
     if (!Number.isInteger(simulationId) || simulationId <= 0) return next();
     const mode = await resolveMode(simulationId);
-    if (mode !== 'multiplayer') return next();
+    if (mode === null || !resolveModeCapabilities(mode).usesSeats) return next();
     const player = await resolvePlayer(simulationId, request);
     request.multiplayer = { simulationId, player, playerId: player?.id ?? null };
     const isWrite = request.method !== 'GET' && request.method !== 'HEAD' && request.method !== 'OPTIONS';
-    const release = isWrite ? await acquireWriteLock() : null;
-    if (release) holdLockUntilResponse(response, release);
-    const denial = await authorizeMultiplayerRequest({
-      method: request.method,
-      path: request.path,
-      simulationId,
-      playerId: request.multiplayer.playerId,
-      body: request.body
-    });
-    if (denial) {
-      response.status(403).json({ message: denial });
-      return undefined;
-    }
-    return next();
+    const continueRequest = () => authorizeAndContinue(request, response, next, simulationId, player);
+    if (!isWrite) return continueRequest();
+    // ALS ostaje aktivan do kraja odgovora, pa runExclusive unutra ne deadlockuje.
+    return runWithRequestWriteLock(response, continueRequest);
   } catch (error) {
     return next(error);
   }

@@ -8,6 +8,8 @@ import {
 import { describeRestorationError, describeSelectionError, localsToCells } from '../utils/peaceTerritorySelectionUi';
 import PeaceClauseFields from './PeaceClauseFields';
 import PeaceClauseList from './PeaceClauseList';
+import { GameButton } from './ui';
+
 
 const CLAUSE_GROUPS = [...new Set(clauseTypeOptions.map((option) => option.group))];
 
@@ -74,11 +76,11 @@ function PeaceClauseEditor({ clauses, participants, sides, confederationMembers,
         territoryMap={territoryMap}
         isBusy={isBusy}
       />
-      {message ? <p className="form-message error">{message}</p> : null}
+      {message ? <p className="so-note is-error" role="alert">{message}</p> : null}
       <div className="peace-clause-add-row">
-        <button type="button" className="button secondary" onClick={addClause} disabled={isBusy || clauses.length >= 20}>
+        <GameButton variant="secondary" onClick={addClause} disabled={isBusy || clauses.length >= 20}>
           Dodaj odredbu
-        </button>
+        </GameButton>
       </div>
 
       <PeaceClauseList

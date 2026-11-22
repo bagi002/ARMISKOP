@@ -32,7 +32,7 @@ async function listEducationTurnsForTurn(simulationId, turnNumber) {
 }
 
 async function listStateLabels(simulationId) {
-  const rows = await all('SELECT id, name, color, is_confederation, is_un_entity FROM simulation_states WHERE simulation_id = ?;', [simulationId]);
+  const rows = await all('SELECT id, name, color, is_confederation, is_un_entity FROM simulation_states WHERE simulation_id = ? AND absorbed_into_state_id IS NULL;', [simulationId]);
   return rows.map((row) => ({
     id: Number(row.id),
     name: row.name,

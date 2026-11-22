@@ -6,6 +6,8 @@ import { BRUSH_OPTIONS, brushOutlinePolygons } from '../utils/peaceMapBrushUi';
 import { applyBrushSelection, buildPeaceOverlayPaths, describeSelectionError } from '../utils/peaceTerritorySelectionUi';
 import PeaceMapToolbar from './PeaceMapToolbar';
 import PeaceTerritoryMap from './map/PeaceTerritoryMap';
+import { GameButton } from './ui';
+
 
 const MODES = [['border', 'Duz granice (km2)'], ['cells', 'Celije na mapi']];
 const BRUSH_MODES = [['add', 'Dodaj'], ['remove', 'Ukloni'], ['pan', 'Pomeri mapu']];
@@ -53,12 +55,12 @@ function PeaceTransferMapPicker({ draft, update, map, holders, officials, reserv
         onUndo={isCells ? stroke.undo : null}
       >
         {isCells ? (
-          <button type="button" className="button ghost" onClick={() => stroke.recordChange([])} disabled={isBusy || selection.length === 0}>
+          <GameButton variant="ghost" onClick={() => stroke.recordChange([])} disabled={isBusy || selection.length === 0}>
             Ocisti izbor
-          </button>
+          </GameButton>
         ) : null}
       </PeaceMapToolbar>
-      {!hasActors ? <p className="war-modal-note">Izaberi davaoca i primaoca da bi birao teritoriju na mapi.</p> : null}
+      {!hasActors ? <p className="so-note">Izaberi davaoca i primaoca da bi birao teritoriju na mapi.</p> : null}
       <PeaceTerritoryMap
         record={record}
         holders={holders}

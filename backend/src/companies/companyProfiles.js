@@ -11,7 +11,7 @@ const COMPANY_PROFILES = Object.freeze([
     positions: { primary: ['standard', 'economy'], secondary: ['standard'] }
   },
   {
-    code: 'C02', name: 'Vektor', style: 'european', primary: 'armored_vehicles', secondary: 'tanks',
+    code: 'C02', name: 'Vektor', style: 'european', primary: 'armored_vehicles', secondary: 'small_arms',
     missionCode: 'value_leader',
     missionTitle: 'Najpovoljnije naoruzanje',
     goals: { profit: 0.35, growth: 0.3, safety: 0.2, reliability: 0.1, innovation: 0.05 },
@@ -27,7 +27,7 @@ const COMPANY_PROFILES = Object.freeze([
     positions: { primary: ['standard', 'premium'], secondary: ['standard'] }
   },
   {
-    code: 'C04', name: 'Orion', style: 'eastern', primary: 'artillery', secondary: 'armored_vehicles',
+    code: 'C04', name: 'Orion', style: 'eastern', primary: 'artillery', secondary: 'small_arms',
     missionCode: 'fast_growth',
     missionTitle: 'Najbrzi rast kroz nove kategorije',
     goals: { profit: 0.25, growth: 0.4, safety: 0.15, reliability: 0.1, innovation: 0.1 },

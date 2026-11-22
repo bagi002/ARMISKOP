@@ -2,6 +2,7 @@ import { createSimulationWar } from '../repositories/simulationWarRepository.js'
 import { addWarParticipants, updateWarDetails } from '../repositories/simulationWarParticipantRepository.js';
 import { createPeaceAgreement } from '../repositories/simulationWarPeaceRepository.js';
 import { findSimulationWarDetail } from '../repositories/simulationWarDetailReadRepository.js';
+import { decorateWarDetail, decorateWarList } from './warHubService.js';
 import { listSimulationWars } from '../repositories/simulationWarReadRepository.js';
 import { notFoundError, validationError } from './warErrors.js';
 import {
@@ -99,7 +100,8 @@ async function listWarRecords(simulationIdValue) {
     throw notFoundError('Simulacija nije pronadjena.', 'simulation_not_found');
   }
 
-  return snapshot;
+  // Ratni hub (REQ-SW-610): otvoreni pregovori o miru po ratu.
+  return decorateWarList(simulationId, snapshot);
 }
 
 async function getWarDetailRecord(simulationIdValue, warIdValue) {
@@ -111,7 +113,8 @@ async function getWarDetailRecord(simulationIdValue, warIdValue) {
     throw notFoundError('Rat nije pronadjen u ovoj simulaciji.', 'war_not_found');
   }
 
-  return detail;
+  // Ratni hub (REQ-SW-610): posljednja runda svake bitke.
+  return decorateWarDetail(detail);
 }
 
 async function createWarRecord(simulationIdValue, payload) {

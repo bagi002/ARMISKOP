@@ -2,8 +2,10 @@ import { useCallback, useEffect, useState } from 'react';
 import { fetchLatestChronicle } from '../api/simulationChronicleApi';
 import { useMultiplayer } from '../context/MultiplayerContext';
 import { TURN_ADVANCED_EVENT, readChronicleMarker, writeChronicleMarker } from '../utils/chronicleUi';
+import { announceChronicleOpened } from '../utils/turnTransitionUi';
 
 // Najnovije izdanje se otvara kada je novije od procitanog; prva poseta samo pamti trenutno izdanje.
+// Potez se objavljuje tek po zavrsenom obracunu, pa se novine otvaraju odmah (REQ-SW-665).
 function useChronicleAutoOpen(simulationId) {
   const multiplayer = useMultiplayer();
   const playerId = multiplayer.player?.id ?? null;
@@ -19,7 +21,10 @@ function useChronicleAutoOpen(simulationId) {
         writeChronicleMarker(simulationId, playerId, latest.turnNumber);
         return;
       }
-      if (latest.turnNumber > marker) setEdition(latest);
+      if (latest.turnNumber > marker) {
+        setEdition(latest);
+        announceChronicleOpened();
+      }
     } catch {
       // Hronika je dopunska; neuspelo citanje ne prekida igru.
     }

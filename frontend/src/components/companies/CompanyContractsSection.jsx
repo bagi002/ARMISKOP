@@ -1,3 +1,4 @@
+import { EmptyState, GamePanel, SectionHeader } from '../ui';
 import ContractCard from '../procurement/ContractCard';
 import MarketNegotiationsTab from '../procurement/MarketNegotiationsTab';
 
@@ -8,18 +9,16 @@ function CompanyContractsSection({ detail }) {
 
   return (
     <>
-      <section className="panel-card procurement-contracts">
-        <h3>Aktivni ugovori ({openContracts.length})</h3>
-        {openContracts.length === 0 ? <p className="muted-text">Nema aktivnih ugovora.</p> : null}
+      <GamePanel eyebrow="Ugovori" title={`Aktivni ugovori (${openContracts.length})`} chamfered={false} className="procurement-contracts">
+        {openContracts.length === 0 ? <EmptyState title="Nema aktivnih ugovora" /> : null}
         {openContracts.map((contract) => <ContractCard key={contract.id} contract={contract} timeline={detail.timeline} />)}
-      </section>
-      <h3 className="companies-subheading">Pregovori (poslednjih 40)</h3>
+      </GamePanel>
+      <SectionHeader title="Pregovori (poslednjih 40)" as="h3" />
       <MarketNegotiationsTab negotiations={detail.negotiations} timeline={detail.timeline} emptyText="Firma jos nije pregovarala ni sa jednim kupcem." />
       {closedContracts.length > 0 ? (
-        <section className="panel-card procurement-contracts">
-          <h3>Zavrseni i otkazani ugovori ({closedContracts.length})</h3>
+        <GamePanel eyebrow="Ugovori" title={`Zavrseni i otkazani ugovori (${closedContracts.length})`} chamfered={false} className="procurement-contracts">
           {closedContracts.slice(0, 20).map((contract) => <ContractCard key={contract.id} contract={contract} timeline={detail.timeline} />)}
-        </section>
+        </GamePanel>
       ) : null}
     </>
   );

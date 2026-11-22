@@ -6,6 +6,8 @@ import {
   resolveSkillShares
 } from '../../../../shared/education/index.js';
 import { formatShare, skillMeta } from '../../utils/educationUi';
+import { GameButton, SegmentFillBar } from '../ui';
+
 
 const PRESETS = [
   { key: 'general', label: 'Ravnomerno' },
@@ -17,31 +19,36 @@ function sameWeights(left, right) {
 }
 
 // Usmerenje diplomaca: tezina 0-10 po vestini sa udelom uzivo; menja se bilo kad posle osnivanja (REQ-SW-260).
-function UniversityFocusEditor({ university, isBusy, onSave }) {
+// canEdit=false: samo pregled (tudji grad u multiplayeru).
+function UniversityFocusEditor({ university, isBusy, onSave, canEdit = true }) {
   const [draft, setDraft] = useState(university.skillWeights);
   const total = ENGINEER_SKILLS.reduce((sum, skill) => sum + (draft[skill.key] ?? 0), 0);
   const shares = total > 0 ? resolveSkillShares(draft) : Object.fromEntries(ENGINEER_SKILLS.map((skill) => [skill.key, 0]));
   const isDirty = !sameWeights(draft, university.skillWeights);
   const setWeight = (key, value) => setDraft((current) => ({ ...current, [key]: Number(value) }));
+  const disabled = isBusy || !canEdit;
 
   return (
     <section className="asset-detail-section university-focus" aria-label="Usmerenje diplomaca">
       <header className="university-focus-head">
         <h3>Usmerenje diplomaca</h3>
-        <small className="muted-text">vazi od sledeceg poteza, bez troska</small>
+        <small className="ui-muted">{canEdit ? 'vazi od sledeceg poteza, bez troska' : 'samo vlasnik moze mijenjati usmerenje'}</small>
       </header>
-      <div className="university-skill-bar tall" role="img" aria-label="Udeo vestina diplomaca">
-        {ENGINEER_SKILLS.map((skill) => (
-          <span key={skill.key} className={`skill-${skill.key}`} style={{ width: `${shares[skill.key] * 100}%` }}
-            title={`${skill.label}: ${formatShare(shares[skill.key], 0)}`} />
-        ))}
-      </div>
+      <SegmentFillBar
+        className="university-skill-bar tall"
+        label="Udeo vestina diplomaca"
+        segments={ENGINEER_SKILLS.map((skill) => ({
+          key: skill.key,
+          className: `skill-${skill.key}`,
+          width: shares[skill.key] * 100
+        }))}
+      />
       <div className="university-focus-presets" role="group" aria-label="Brza usmerenja">
         {PRESETS.map((preset) => {
           const weights = defaultSkillWeights(preset.key);
           return (
             <button key={preset.key} type="button" className={`education-chip skill-${preset.key} ${sameWeights(draft, weights) ? 'active' : ''}`}
-              disabled={isBusy} onClick={() => setDraft(weights)}
+              disabled={disabled} onClick={() => setDraft(weights)}
               title={preset.key === 'general' ? 'Sve vestine podjednako' : `Forsiraj ${preset.label.toLowerCase()} (50% diplomaca)`}>
               {preset.icon ? <span className="education-chip-icon" aria-hidden="true">{preset.icon}</span> : null}
               <span>{preset.label}</span>
@@ -55,20 +62,22 @@ function UniversityFocusEditor({ university, isBusy, onSave }) {
             <span className="university-focus-skill" title={skill.effect}>
               <span aria-hidden="true">{skillMeta(skill.key).icon}</span> {skill.label}
             </span>
-            <input type="range" min="0" max={UNIVERSITY_SKILL_WEIGHT_MAX} step="1" value={draft[skill.key] ?? 0} disabled={isBusy}
+            <input type="range" min="0" max={UNIVERSITY_SKILL_WEIGHT_MAX} step="1" value={draft[skill.key] ?? 0} disabled={disabled}
               aria-label={`Tezina: ${skill.label}`} onChange={(event) => setWeight(skill.key, event.target.value)} />
             <span className="university-focus-weight">{draft[skill.key] ?? 0}</span>
             <strong className="university-focus-share">{formatShare(shares[skill.key], 0)}</strong>
           </li>
         ))}
       </ul>
-      {total === 0 ? <p className="form-message error">Bar jedna vestina mora imati tezinu vecu od nule.</p> : null}
-      <div className="university-focus-actions">
-        <button type="button" className="button primary" disabled={!isDirty || total === 0 || isBusy} onClick={() => onSave(draft)}>
-          {isBusy ? 'Cuvanje...' : 'Sacuvaj usmerenje'}
-        </button>
-        {isDirty ? <button type="button" className="button ghost" disabled={isBusy} onClick={() => setDraft(university.skillWeights)}>Ponisti</button> : null}
-      </div>
+      {total === 0 ? <p className="so-note is-error">Bar jedna vestina mora imati tezinu vecu od nule.</p> : null}
+      {canEdit ? (
+        <div className="university-focus-actions">
+          <GameButton variant="primary" disabled={!isDirty || total === 0 || isBusy} onClick={() => onSave(draft)}>
+            {isBusy ? 'Cuvanje...' : 'Sacuvaj usmerenje'}
+          </GameButton>
+          {isDirty ? <GameButton variant="ghost" disabled={isBusy} onClick={() => setDraft(university.skillWeights)}>Ponisti</GameButton> : null}
+        </div>
+      ) : null}
     </section>
   );
 }

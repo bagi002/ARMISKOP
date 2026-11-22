@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { adjustCompanyStock, interveneCompanyCash, updateCompanyIdentity } from '../../api/simulationCompaniesApi';
 import { NAMING_STYLE_LABELS } from '../../utils/companyUi';
+import { GameButton, GamePanel } from '../ui';
 
-// GM forme: identitet, intervencija novca i korekcija slobodne zalihe (REQ-SW-173). Nijedna nije prodaja ni prihod.
+// GM forme (REQ-SW-173, REQ-SW-633): identitet, intervencija novca i korekcija slobodne zalihe (REQ-SW-173). Nijedna nije prodaja ni prihod.
 function CompanyIdentityForm({ simulationId, company, editor }) {
   const [form, setForm] = useState({ name: company.name, style: company.style });
   const submit = (event) => {
@@ -11,9 +12,8 @@ function CompanyIdentityForm({ simulationId, company, editor }) {
   };
 
   return (
-    <form className="panel-card simulation-form" onSubmit={submit}>
-      <h3>Identitet</h3>
-      <div className="form-grid">
+    <GamePanel as="form" eyebrow="GM" title="Identitet" chamfered={false} className="co-form" onSubmit={submit}>
+      <div className="co-fields">
         <label>Naziv<input type="text" value={form.name} maxLength={40} onChange={(event) => setForm({ ...form, name: event.target.value })} /></label>
         <label>
           Stil oznaka novih porodica
@@ -22,8 +22,8 @@ function CompanyIdentityForm({ simulationId, company, editor }) {
           </select>
         </label>
       </div>
-      <div className="form-actions"><button type="submit" className="button primary" disabled={editor.isBusy}>Sacuvaj identitet</button></div>
-    </form>
+      <div className="co-actions"><GameButton variant="primary" type="submit" disabled={editor.isBusy}>Sacuvaj identitet</GameButton></div>
+    </GamePanel>
   );
 }
 
@@ -36,15 +36,14 @@ function CompanyCashForm({ simulationId, company, editor }) {
   };
 
   return (
-    <form className="panel-card simulation-form" onSubmit={submit}>
-      <h3>Intervencija novca</h3>
-      <div className="form-grid">
+    <GamePanel as="form" eyebrow="GM" title="Intervencija novca" chamfered={false} className="co-form" onSubmit={submit}>
+      <div className="co-fields">
         <label>Iznos (+ uplata, − isplata)<input type="number" step={100} value={form.amount} onChange={(event) => setForm({ ...form, amount: event.target.value })} /></label>
         <label>Napomena<input type="text" maxLength={200} value={form.note} onChange={(event) => setForm({ ...form, note: event.target.value })} /></label>
       </div>
-      <p className="muted-text">Intervencija ulazi u knjigu kao „GM intervencija“ i oznacava eksperimente agenta kao nepouzdane.</p>
-      <div className="form-actions"><button type="submit" className="button primary" disabled={editor.isBusy || !Number(form.amount)}>Izvrsi</button></div>
-    </form>
+      <p className="so-note">Intervencija ulazi u knjigu kao „GM intervencija“ i oznacava eksperimente agenta kao nepouzdane.</p>
+      <div className="co-actions"><GameButton variant="primary" type="submit" disabled={editor.isBusy || !Number(form.amount)}>Izvrsi</GameButton></div>
+    </GamePanel>
   );
 }
 
@@ -61,9 +60,8 @@ function CompanyStockForm({ simulationId, company, products, editor }) {
   };
 
   return (
-    <form className="panel-card simulation-form" onSubmit={submit}>
-      <h3>Korekcija slobodne zalihe</h3>
-      <div className="form-grid">
+    <GamePanel as="form" eyebrow="GM" title="Korekcija slobodne zalihe" chamfered={false} className="co-form" onSubmit={submit}>
+      <div className="co-fields">
         <label>
           Proizvod
           <select value={form.productId} onChange={(event) => setForm({ ...form, productId: event.target.value })}>
@@ -72,10 +70,10 @@ function CompanyStockForm({ simulationId, company, products, editor }) {
         </label>
         <label>Promena (kom, + ili −)<input type="number" step={1} value={form.delta} onChange={(event) => setForm({ ...form, delta: event.target.value })} /></label>
       </div>
-      <div className="form-actions">
-        <button type="submit" className="button primary" disabled={editor.isBusy || !form.productId || !Number.isInteger(Number(form.delta)) || !Number(form.delta)}>Koriguj</button>
+      <div className="co-actions">
+        <GameButton variant="primary" type="submit" disabled={editor.isBusy || !form.productId || !Number.isInteger(Number(form.delta)) || !Number(form.delta)}>Koriguj</GameButton>
       </div>
-    </form>
+    </GamePanel>
   );
 }
 

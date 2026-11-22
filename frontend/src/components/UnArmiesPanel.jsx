@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { formatRoundedCurrency } from '../utils/displayNumber';
+import { GameButton } from './ui';
+
 
 // UN vojske (REQ-SW-208): kartice vojski sa poenima i brzim ulazom u detalj; forma nove vojske na zahtev.
 function UnArmiesPanel({ simulationId, unArmies, treasuryBudget, isBusy, onCreateArmy, peacekeeping = null }) {
@@ -23,14 +25,13 @@ function UnArmiesPanel({ simulationId, unArmies, treasuryBudget, isBusy, onCreat
       <header className="un-card-head">
         <div>
           <h3>UN vojske</h3>
-          <p className="muted-text">
+          <p className="ui-muted">
             Naoruzanje se placa iz trezora ({formatRoundedCurrency(treasuryBudget ?? 0)}) · ukupno {Math.round(totalPoints).toLocaleString('sr-RS')} poena
           </p>
         </div>
-        <button type="button" className="button primary" aria-expanded={isCreateFormOpen}
-          onClick={() => setIsCreateFormOpen((isOpen) => !isOpen)}>
+        <GameButton variant="primary" aria-expanded={isCreateFormOpen} onClick={() => setIsCreateFormOpen((isOpen) => !isOpen)}>
           {isCreateFormOpen ? 'Zatvori formu' : 'Nova UN vojska'}
-        </button>
+        </GameButton>
       </header>
 
       {isCreateFormOpen ? (
@@ -40,9 +41,9 @@ function UnArmiesPanel({ simulationId, unArmies, treasuryBudget, isBusy, onCreat
               Naziv vojske
               <input type="text" value={armyName} placeholder="UN Rapid Response" onChange={(event) => setArmyName(event.target.value)} />
             </label>
-            <button type="button" className="button primary" disabled={isBusy || !armyName.trim()} onClick={handleSubmit}>
+            <GameButton variant="primary" disabled={isBusy || !armyName.trim()} onClick={handleSubmit}>
               Kreiraj vojsku
-            </button>
+            </GameButton>
           </div>
         </div>
       ) : null}
@@ -56,14 +57,14 @@ function UnArmiesPanel({ simulationId, unArmies, treasuryBudget, isBusy, onCreat
                 <strong>{army.name}</strong>
                 <small>{Math.round(Number(army.points ?? 0)).toLocaleString('sr-RS')} poena</small>
               </div>
-              <Link to={`/simulations/${simulationId}/armies/${army.id}`} className="button ghost">Otvori</Link>
+              <GameButton variant="ghost" to={`/simulations/${simulationId}/armies/${army.id}`}>Otvori</GameButton>
             </article>
           ))}
         </div>
       ) : (
         <div className="un-empty-state">
           <strong>UN jos nema sopstvenih vojski</strong>
-          <p className="muted-text">Kreiraj vojsku, pa joj kupi naoruzanje iz trezora na stranici vojske.</p>
+          <p className="ui-muted">Kreiraj vojsku, pa joj kupi naoruzanje iz trezora na stranici vojske.</p>
         </div>
       )}
 
@@ -71,7 +72,7 @@ function UnArmiesPanel({ simulationId, unArmies, treasuryBudget, isBusy, onCreat
         <div className="un-peacekeeping-block">
           <h4>Mirovna misija</h4>
           {auth ? (
-            <p className="muted-text">
+            <p className="ui-muted">
               Ovlascenje rezolucije #{auth.resolutionNumber}: clanice salju bataljon na {auth.durationTurns} poteza.
               UN snage se kreću po cijeloj mapi; borba samo uz mandat.
             </p>
@@ -86,7 +87,7 @@ function UnArmiesPanel({ simulationId, unArmies, treasuryBudget, isBusy, onCreat
               ))}
             </ul>
           ) : (
-            <p className="muted-text">Nema aktivnih kontingenata. Clanice salju bataljon sa stranice drzave.</p>
+            <p className="ui-muted">Nema aktivnih kontingenata. Clanice salju bataljon sa stranice drzave.</p>
           )}
         </div>
       ) : null}

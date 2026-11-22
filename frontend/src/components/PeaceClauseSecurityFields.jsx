@@ -103,7 +103,7 @@ function ConfederationTerritoryAssignFields({ draft, update, participants, confe
         />
         Odmah priznaj teritoriju
       </label>
-      <p className="muted-text">
+      <p className="ui-muted">
         Celije se biraju u koraku Teritorija / cetkom (lokalni izbor {draft.mapLocals?.length ?? 0}
         {territoryMap ? '' : '; mapa nije ucitana'}).
       </p>

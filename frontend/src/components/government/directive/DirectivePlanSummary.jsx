@@ -9,7 +9,7 @@ function DirectivePlanSummary({ ministry, plan, emptyText }) {
   const skipped = plan?.skipped ?? [];
   return (
     <div className="ind-summary">
-      {groups.length === 0 ? <p className="muted-text ind-empty">{emptyText}</p> : (
+      {groups.length === 0 ? <p className="so-note ind-empty">{emptyText}</p> : (
         <ul className="ind-summary-groups">
           {groups.map((group) => (
             <li key={group.goal}>

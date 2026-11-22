@@ -1,26 +1,43 @@
+// Ekonomija (REQ-SW-623): cetiri teme umjesto osam; konfederacija ima i temu "Konfederacija".
 const ECONOMY_VIEWS_BASE = Object.freeze([
-  { key: 'overview', label: 'Pregled' },
+  { key: 'flow', label: 'Tok novca' },
   { key: 'budgets', label: 'Budzeti' },
-  { key: 'income', label: 'Prihodi' },
-  { key: 'expense', label: 'Rashodi' },
-  { key: 'loans', label: 'Krediti' },
-  { key: 'upkeep', label: 'Odrzavanje vojske' },
-  { key: 'un', label: 'UN' }
+  { key: 'debts', label: 'Dugovi i krediti' },
+  { key: 'obligations', label: 'Obaveze' }
 ]);
 
-const CONFEDERATION_CONTRIBUTIONS_VIEW = Object.freeze({ key: 'contributions', label: 'Doprinosi' });
+const CONFEDERATION_VIEW = Object.freeze({ key: 'confederation', label: 'Konfederacija' });
 
-function resolveEconomyViews(isConfederation = false) {
-  if (!isConfederation) return ECONOMY_VIEWS_BASE;
-  const views = [...ECONOMY_VIEWS_BASE];
-  views.splice(1, 0, CONFEDERATION_CONTRIBUTIONS_VIEW);
-  return views;
+// Stari ?view= kljucevi (prije REQ-SW-623) vode na novu temu; income/expense otvaraju knjigu te vrste.
+const LEGACY_ECONOMY_VIEWS = Object.freeze({
+  overview: { view: 'flow' },
+  income: { view: 'flow', ledger: 'income' },
+  expense: { view: 'flow', ledger: 'expense' },
+  loans: { view: 'debts' },
+  upkeep: { view: 'obligations' },
+  un: { view: 'obligations' },
+  contributions: { view: 'confederation' }
+});
+
+// memberReadOnly (REQ-SW-651): clanica vidi samo Tok novca i Budzete (gdje je novac / raspodjela).
+function resolveEconomyViews(isConfederation = false, { memberReadOnly = false } = {}) {
+  if (memberReadOnly) return ECONOMY_VIEWS_BASE.filter((view) => view.key === 'flow' || view.key === 'budgets');
+  return isConfederation ? [...ECONOMY_VIEWS_BASE, CONFEDERATION_VIEW] : ECONOMY_VIEWS_BASE;
 }
 
 const ECONOMY_VIEWS = ECONOMY_VIEWS_BASE;
 
-function resolveEconomyView(value, isConfederation = false) {
-  return resolveEconomyViews(isConfederation).some((view) => view.key === value) ? value : 'overview';
+function resolveEconomyView(value, isConfederation = false, options = {}) {
+  const key = LEGACY_ECONOMY_VIEWS[value]?.view ?? value;
+  const views = resolveEconomyViews(isConfederation, options);
+  // Clanica KF (REQ-SW-660): default Tok novca da vidi potrosnju proslih poteza.
+  return views.some((view) => view.key === key) ? key : 'flow';
+}
+
+// Vrsta knjige u Toku novca: ?ledger=income|expense, stari ?view=income|expense, inace rashodi.
+function resolveLedgerKind(ledgerParam, viewParam) {
+  if (ledgerParam === 'income' || ledgerParam === 'expense') return ledgerParam;
+  return LEGACY_ECONOMY_VIEWS[viewParam]?.ledger ?? 'expense';
 }
 
 const COMPARISON_LABELS = Object.freeze({ same_period: 'Isti period lani', previous_year: 'Godina pre' });
@@ -111,6 +128,7 @@ export {
   resolveComparisonLabel,
   resolveEconomyView,
   resolveEconomyViews,
+  resolveLedgerKind,
   resolveSettlement,
   resolveSignTone,
   resolveYearEmptyText,

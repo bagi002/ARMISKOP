@@ -4,6 +4,7 @@ import {
   REPUTATION_DELTAS,
   TREATY_KINDS
 } from '../../../../shared/diplomacy/index.js';
+import { recallDiplomatsBetween } from '../embassy/embassyLifecycleRepository.js';
 import { listDiplomacyStates } from './diplomacyAccessRepository.js';
 import { adjustRelation, applyDiplomacyEvent, findTurnNumber } from './relationRepository.js';
 import { endTreaty, listActiveTreaties } from './treatyRepository.js';
@@ -19,6 +20,7 @@ async function recordHostility(simulationId, warId, aggressorIds, targetIds, tur
   for (const aggressor of aggressorIds) {
     for (const target of targetIds) {
       if (aggressor === target) continue;
+      await recallDiplomatsBetween(simulationId, aggressor, target, turn);
       await applyDiplomacyEvent(simulationId, {
         turn, stateAId: aggressor, stateBId: target, kind: 'war_declared',
         relationDelta: RELATION_DELTAS.warDeclared, note: 'Rat', refKey: `war:${warId}:${aggressor}:${target}`

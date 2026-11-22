@@ -12,6 +12,8 @@ import { withConfederationFilterStates } from '../../repositories/simulationConf
 import { listEducationTurns, listStateLabels } from '../../repositories/simulationEducationStatsRepository.js';
 import { findSimulationEngineer, listSimulationEngineers } from '../../repositories/simulationEngineerRepository.js';
 import { listSimulationGovernmentPosts } from '../../repositories/simulationGovernmentRepository.js';
+import { listDiplomats } from '../../repositories/embassy/embassyRepository.js';
+import { listNationalities } from '../../repositories/nationality/nationalityCatalogRepository.js';
 import { loadEconomySimulation } from '../simulationEconomyService.js';
 import { parsePositiveInteger } from '../simulationEconomyValidation.js';
 import { notFoundError } from '../warErrors.js';
@@ -32,6 +34,8 @@ async function loadEngineerContext(simulationId) {
     stateById: new Map(states.map((state) => [state.id, state])),
     postByEngineerId: new Map(posts.map((post) => [post.engineer.id, post.post])),
     governmentStateByEngineerId: new Map(posts.map((post) => [post.engineer.id, post.stateId])),
+    diplomatByEngineerId: new Map((await listDiplomats(simulationId)).map((entry) => [entry.engineer.id, entry])),
+    nationalityById: new Map((await listNationalities(simulationId)).map((entry) => [entry.id, entry])),
     confederationOf: await loadConfederationOfMembers(simulationId),
     states
   };
@@ -44,7 +48,7 @@ function summarizeEngineers(engineers) {
     total: engineers.length,
     employed,
     government,
-    unemployed: engineers.length - employed - government,
+    unemployed: engineers.filter((engineer) => engineer.status === 'unemployed').length,
     emigrants: engineers.filter((engineer) => engineer.isEmigrant).length,
     averageLevel: engineers.length > 0 ? engineers.reduce((sum, engineer) => sum + engineer.level, 0) / engineers.length : 0,
     bySkill: Object.fromEntries(ENGINEER_SKILL_KEYS.map((key) => [key, engineers.filter((engineer) => engineer.skill === key).length]))

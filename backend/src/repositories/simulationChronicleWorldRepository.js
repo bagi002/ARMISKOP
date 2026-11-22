@@ -3,7 +3,7 @@ import { all } from '../config/database.js';
 // Pomocni podaci za snimak sveta hronike (REQ-SW-239, REQ-SW-240).
 async function listChronicleStateRows(simulationId) {
   return all(
-    'SELECT id, name, is_confederation, is_un_entity FROM simulation_states WHERE simulation_id = ?;',
+    'SELECT id, name, is_confederation, is_un_entity, absorbed_into_state_id FROM simulation_states WHERE simulation_id = ?;',
     [simulationId]
   );
 }

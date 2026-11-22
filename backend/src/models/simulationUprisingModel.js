@@ -3,10 +3,10 @@ import { collectUprisingLocals } from '../../../shared/map/index.js';
 
 // Gradovi ciljne drzave u kojima je vise od 80% stanovnika nacionalnosti ustanka (REQ-SW-220);
 // threshold je prag protiv ciljne drzave (Red i mir ga podize, REQ-SW-308).
-function selectUprisingCities(cities, compositions, { targetStateId, nationalityStateId, threshold = undefined }) {
+function selectUprisingCities(cities, compositions, { targetStateId, nationalityId, threshold = undefined }) {
   return cities
     .filter((city) => city.stateId === targetStateId)
-    .map((city) => ({ city, share: resolveNationalShare(compositions.get(city.id), nationalityStateId) }))
+    .map((city) => ({ city, share: resolveNationalShare(compositions.get(city.id), nationalityId) }))
     .filter((entry) => isUprisingShare(entry.share, threshold))
     .map(({ city, share }) => ({
       id: city.id,

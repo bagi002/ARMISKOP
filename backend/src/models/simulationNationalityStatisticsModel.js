@@ -8,7 +8,7 @@ function buildStateNationalitySnapshots(stateRows, compositionRows, membershipRo
   const own = new Map(stateRows.map((row) => [Number(row.id), new Map()]));
   compositionRows.forEach((row) => {
     const composition = own.get(Number(row.state_id));
-    if (composition) addCount(composition, Number(row.nationality_state_id), Number(row.population ?? 0));
+    if (composition) addCount(composition, Number(row.nationality_id), Number(row.population ?? 0));
   });
 
   const snapshots = new Map(own);
@@ -33,18 +33,18 @@ function groupNationalityTurnRows(rows) {
     if (!byState.has(stateId)) byState.set(stateId, new Map());
     const turns = byState.get(stateId);
     if (!turns.has(turnNumber)) turns.set(turnNumber, {});
-    turns.get(turnNumber)[Number(row.nationality_state_id)] = Number(row.population);
+    turns.get(turnNumber)[Number(row.nationality_id)] = Number(row.population);
   });
   return byState;
 }
 
-function listNationalityStates(rows) {
+function listSeriesNationalities(rows) {
   const byId = new Map();
   rows.forEach((row) => {
-    const id = Number(row.nationality_state_id);
-    if (!byId.has(id)) byId.set(id, { id, name: row.nationality_name ?? `Drzava #${id}`, color: row.nationality_color ?? null });
+    const id = Number(row.nationality_id);
+    if (!byId.has(id)) byId.set(id, { id, name: row.nationality_name ?? `Nacionalnost #${id}`, color: row.nationality_color ?? null });
   });
   return [...byId.values()].sort((left, right) => left.name.localeCompare(right.name, 'sr'));
 }
 
-export { buildStateNationalitySnapshots, groupNationalityTurnRows, listNationalityStates };
+export { buildStateNationalitySnapshots, groupNationalityTurnRows, listSeriesNationalities };

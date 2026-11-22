@@ -4,6 +4,8 @@ import UnImfLoanForm from './UnImfLoanForm';
 import { useMultiplayer } from '../context/MultiplayerContext';
 import { formatRoundedCurrency } from '../utils/displayNumber';
 import { formatUnInGameDate } from '../utils/simulationUnUi';
+import { GameButton } from './ui';
+
 
 function createEmptyImfLoanDraft() {
   return { proposerStateId: '', toStateId: '', principalAmount: '', interestPercent: '3', installmentCount: '6' };
@@ -30,14 +32,14 @@ function UnImfLoansPanel({ unOrganization, states, isBusy, onCreateImfLoan, onWi
       <header className="un-card-head">
         <div>
           <h3>MMF krediti</h3>
-          <p className="muted-text">
+          <p className="ui-muted">
             Kredit moze dobiti bilo koja drzava. Predlog se cuva, a novac se isplacuje iz UN trezora tek kada ga usvojena
             rezolucija odobri (Rezolucije &gt; Predlog rezolucije &gt; Odobravanje MMF kredita).
           </p>
         </div>
-        <button type="button" className="button primary" aria-expanded={isLoanFormOpen} onClick={() => setIsLoanFormOpen((isOpen) => !isOpen)}>
+        <GameButton variant="primary" aria-expanded={isLoanFormOpen} onClick={() => setIsLoanFormOpen((isOpen) => !isOpen)}>
           {isLoanFormOpen ? 'Zatvori formu' : 'Predlozi kredit'}
-        </button>
+        </GameButton>
       </header>
 
       {isLoanFormOpen ? (
@@ -55,7 +57,7 @@ function UnImfLoansPanel({ unOrganization, states, isBusy, onCreateImfLoan, onWi
           ))}
         </div>
       ) : (
-        <p className="muted-text">Nema predloga. Predlozi kredit dugmetom iznad, pa ga uvrsti u rezoluciju.</p>
+        <p className="ui-muted">Nema predloga. Predlozi kredit dugmetom iznad, pa ga uvrsti u rezoluciju.</p>
       )}
 
       <h4 className="un-section-title">Odobreni i zatvoreni krediti</h4>
@@ -64,7 +66,7 @@ function UnImfLoansPanel({ unOrganization, states, isBusy, onCreateImfLoan, onWi
           {decided.map((loan) => <UnImfLoanCard key={loan.id} loan={loan} />)}
         </div>
       ) : (
-        <p className="muted-text">Jos nijedan kredit nije odobren rezolucijom.</p>
+        <p className="ui-muted">Jos nijedan kredit nije odobren rezolucijom.</p>
       )}
 
       <h4 className="un-section-title">Poslednje otplate</h4>
@@ -82,7 +84,7 @@ function UnImfLoansPanel({ unOrganization, states, isBusy, onCreateImfLoan, onWi
           ))}
         </ul>
       ) : (
-        <p className="muted-text">Nema zabelezenih otplata.</p>
+        <p className="ui-muted">Nema zabelezenih otplata.</p>
       )}
     </section>
   );

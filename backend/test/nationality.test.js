@@ -7,12 +7,13 @@ const { getSimulationCityRecord } = await import('../src/services/simulationEcon
 const { getSimulationStateRecord } = await import('../src/services/simulationStateEconomyService.js');
 const cityActions = await import('../src/services/simulationCityActionService.js');
 const { findSimulationMap, saveMapOwnership } = await import('../src/repositories/simulationMapRepository.js');
+const { nationalityOf } = await import('./nationalityTestFactory.js');
 const economy = await import('../../shared/economy/index.js');
 
 async function nationalityRows(simulationId) {
   return all(
-    `SELECT c.id AS city_id, c.state_id, c.population AS city_population, n.nationality_state_id, n.population
-     FROM simulation_cities c LEFT JOIN simulation_city_nationalities n ON n.city_id = c.id WHERE c.simulation_id = ?;`,
+    `SELECT c.id AS city_id, c.state_id, c.population AS city_population, n.nationality_id, n.population
+     FROM simulation_cities c LEFT JOIN simulation_city_population_nationalities n ON n.city_id = c.id WHERE c.simulation_id = ?;`,
     [simulationId]
   );
 }
@@ -33,15 +34,15 @@ test('pocetni sastav: svi stanovnici grada su nacionalnosti zvanicnog vlasnika',
   const [capital] = await all('SELECT id FROM simulation_cities WHERE state_id = ? AND is_capital = 1;', [severId]);
   const record = await getSimulationCityRecord(simulationId, capital.id);
   assert.equal(record.nationalities.entries.length, 1);
-  assert.equal(record.nationalities.entries[0].stateId, severId);
+  assert.equal(record.nationalities.entries[0].nationalityId, await nationalityOf(severId));
   assert.equal(record.nationalities.homePercent, 100);
   assert.equal(record.nationalities.total, record.city.population);
   const rows = await nationalityRows(simulationId);
   assertCompositionsMatchPopulation(rows);
-  rows.forEach((row) => assert.equal(row.nationality_state_id, row.state_id));
+  for (const row of rows) assert.equal(row.nationality_id, await nationalityOf(row.state_id));
 });
 
-test('okupacija ne menja nacionalnost; rodjeni u okupiranom gradu su nacionalnosti zvanicnog vlasnika', async () => {
+test('okupacija ne menja nacionalnost; podrazumijevana shema rodjenih ne prati okupatora', async () => {
   const simulationId = await createEconomySimulation();
   const severId = await stateIdByName(simulationId, 'Sever');
   const jugId = await stateIdByName(simulationId, 'Jug');
@@ -56,8 +57,9 @@ test('okupacija ne menja nacionalnost; rodjeni u okupiranom gradu su nacionalnos
   assert.equal(record.city.stateId, jugId);
   assert.equal(record.city.isOccupied, true);
   assert.ok(record.city.lastBirths > 0);
-  assert.equal(record.nationalities.entries.find((entry) => entry.stateId === jugId), undefined);
-  assert.equal(record.nationalities.entries[0].stateId, severId);
+  const jugNationality = await nationalityOf(jugId);
+  assert.equal(record.nationalities.entries.find((entry) => entry.nationalityId === jugNationality), undefined);
+  assert.equal(record.nationalities.entries[0].nationalityId, await nationalityOf(severId));
   assert.equal(record.nationalities.total, record.city.population);
 });
 
@@ -77,7 +79,8 @@ test('svetska selidba: nezaposleni iz drzave bez poslova sele se u drugu drzavu 
 
   const rows = await nationalityRows(simulationId);
   assertCompositionsMatchPopulation(rows);
-  const jugInSever = rows.filter((row) => row.state_id === severId && row.nationality_state_id === jugId)
+  const jugNation = await nationalityOf(jugId);
+  const jugInSever = rows.filter((row) => row.state_id === severId && row.nationality_id === jugNation)
     .reduce((sum, row) => sum + row.population, 0);
   const cities = await all('SELECT state_id, population, last_births, last_deaths, last_world_migration FROM simulation_cities WHERE simulation_id = ?;', [simulationId]);
   const worldIntoSever = cities.filter((city) => city.state_id === severId).reduce((sum, city) => sum + city.last_world_migration, 0);
@@ -90,7 +93,7 @@ test('svetska selidba: nezaposleni iz drzave bez poslova sele se u drugu drzavu 
   assert.equal(turn.world_migrants, worldIntoSever);
 
   const state = await getSimulationStateRecord(simulationId, severId);
-  const jugEntry = state.nationalities.entries.find((entry) => entry.stateId === jugId);
+  const jugEntry = state.nationalities.entries.find((entry) => entry.nationalityId === jugNation);
   assert.equal(jugEntry.population, jugInSever);
   assert.equal(state.nationalities.total, state.state.population);
   assert.ok(state.nationalities.homePercent < 100);

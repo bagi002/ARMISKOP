@@ -6,7 +6,7 @@ async function findPlainStateRow(simulationId, stateId) {
     `
       SELECT id, name, territories, is_confederation
       FROM simulation_states
-      WHERE simulation_id = ? AND id = ? AND is_un_entity = 0;
+      WHERE simulation_id = ? AND id = ? AND is_un_entity = 0 AND absorbed_into_state_id IS NULL;
     `,
     [simulationId, stateId]
   );

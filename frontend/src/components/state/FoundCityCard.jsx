@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import FoundCityModal from './FoundCityModal';
+import { GameButton, GamePanel } from '../ui';
+
 
 // Kartica na Upravljanju: osnivanje novog grada (REQ-SW-542). Samo igrac, nikad AI.
 function FoundCityCard({ simulationId, stateId, onDone }) {
@@ -7,16 +9,16 @@ function FoundCityCard({ simulationId, stateId, onDone }) {
 
   return (
     <>
-      <section className="panel-card state-found-city-card">
+      <GamePanel chamfered={false} className="state-found-city-card">
         <h3>Novi grad</h3>
-        <p className="muted-text">
+        <p className="ui-muted">
           Osnovaj naselje na praznoj celiji koju drzis (i okupiranoj). Start: 0 stanovnika, 0 infrastrukture,
           bez troska.
         </p>
-        <button type="button" className="button primary" onClick={() => setOpen(true)}>
-          Osnovaj grad...
-        </button>
-      </section>
+        <GameButton variant="primary" onClick={() => setOpen(true)}>
+          Osnuj grad...
+        </GameButton>
+      </GamePanel>
       {open ? (
         <FoundCityModal
           simulationId={simulationId}

@@ -37,7 +37,7 @@ async function loadObligationsByState(simulationId) {
 async function loadBuyerStates(simulationId) {
   const stateRows = await all(
     `SELECT id, name, starting_budget, is_confederation, is_un_entity, ${budgetPotsColumn('simulation_states.id')}
-     FROM simulation_states WHERE simulation_id = ? ORDER BY id;`,
+     FROM simulation_states WHERE simulation_id = ? AND absorbed_into_state_id IS NULL ORDER BY id;`,
     [simulationId]
   );
   const { incomes } = await loadStateTurnIncomes(simulationId);

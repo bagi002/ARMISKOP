@@ -1,11 +1,6 @@
-const PEACE_STEPS = [
-  { key: 'basics', label: 'Osnovno' },
-  { key: 'parties', label: 'Strane' },
-  { key: 'territory', label: 'Teritorija' },
-  { key: 'clauses', label: 'Odredbe' },
-  { key: 'review', label: 'Pregled' }
-];
+import { PEACE_STEPS } from '../utils/peaceWizardUi';
 
+// Koraci mirovnog sporazuma kao traka koraka nove igre (REQ-SW-138, REQ-SW-590): tekuci zlatno, zavrseni sa ✓.
 function PeaceStepNav({ activeStep, completion, onSelect, isBusy }) {
   return (
     <nav className="peace-step-nav" aria-label="Koraci sporazuma">

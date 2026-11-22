@@ -1,5 +1,6 @@
 import { formatParameterValue } from '../../utils/companyAgentUi';
 import { formatTurn } from '../../utils/procurementUi';
+import { EmptyState, GamePanel } from '../ui';
 
 // Stanje ucenja firme (REQ-SW-170): da li parametri smeju da se pomeraju, sta se sada ispituje i poslednji koraci.
 function CompanyLearningStatus({ detail }) {
@@ -10,12 +11,8 @@ function CompanyLearningStatus({ detail }) {
   const enabled = Boolean(policy?.learningEnabled);
 
   return (
-    <section className="panel-card companies-learning-status">
-      <header>
-        <p className="muted-text companies-eyebrow">Ucenje agenta</p>
-        <h3>{enabled ? 'Parametri se pomeraju prema trzistu' : 'Ucenje je iskljuceno'}</h3>
-      </header>
-      <p className="muted-text">
+    <GamePanel eyebrow="Ucenje agenta" title={enabled ? 'Parametri se pomeraju prema trzistu' : 'Ucenje je iskljuceno'} chamfered={false} className="companies-learning-status">
+      <p className="so-note">
         {enabled
           ? 'Svaki potez pravila porede ishod poslednja 4 poteza (prihvatanje ponuda, rasprodata i nepokretna zaliha, udeo, placanja) i pomeraju parametar za jedan korak gore ili dole. Posle koraka parametar miruje 2 poteza da se vidi efekat; granice su samo logicke.'
           : 'Globalna politika trzista (kartica Industrija) iskljucuje ucenje: parametri miruju, a zapoceti eksperimenti samo dobijaju presudu.'}
@@ -35,12 +32,12 @@ function CompanyLearningStatus({ detail }) {
           {recent.map((change) => (
             <li key={change.id}>
               {formatTurn(change.turn, timeline)} · <strong>{labelOf(change.key)}</strong> {formatParameterValue(change.oldValue)} → {formatParameterValue(change.newValue)}
-              <span className="muted-text"> · {change.reason}</span>
+              <span className="ui-muted"> · {change.reason}</span>
             </li>
           ))}
         </ul>
-      ) : <p className="muted-text">Agent jos nije pomerio nijedan parametar.</p>}
-    </section>
+      ) : <EmptyState title="Agent jos nije pomerio nijedan parametar" />}
+    </GamePanel>
   );
 }
 

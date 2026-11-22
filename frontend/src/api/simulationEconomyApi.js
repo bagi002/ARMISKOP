@@ -44,6 +44,14 @@ async function investInCityInfrastructure(simulationId, cityId, points, payer) {
   });
 }
 
+async function investInCityBirthShare(simulationId, cityId, points, payer) {
+  return requestWarApi(`/simulations/${simulationId}/cities/${cityId}/birth-share`, {
+    method: 'POST',
+    body: { points, payer: payerField(payer) },
+    fallbackMessage: 'Ulaganje u udio rodjenih nije uspjelo.'
+  });
+}
+
 async function buildCityFactory(simulationId, cityId, name, payer) {
   return requestWarApi(`/simulations/${simulationId}/cities/${cityId}/factories`, {
     method: 'POST',
@@ -104,6 +112,7 @@ export {
   fetchSimulationFactories,
   fetchSimulationStateEconomy,
   investInCityFactory,
+  investInCityBirthShare,
   investInCityInfrastructure,
   investInStateFactories,
   investInStateInfrastructure,

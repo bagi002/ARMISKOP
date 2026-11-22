@@ -5,6 +5,7 @@ import { buildPeaceMapContext, projectPeaceTerritory, resolvePeaceOpposition } f
 import { describeExchange, simulateClauseTransfers, summarizeTerritoryBalance } from '../utils/peaceTerritoryBalanceUi';
 import { resolveClauseCarrierStateId } from '../utils/peaceTerritorySelectionUi';
 import { countUnassignedCells } from '../utils/peaceTerritoryMapUi';
+import { bodyToPeaceForm } from '../utils/peaceNegotiationUi';
 
 const INITIAL_DRAFT = {
   name: '',
@@ -15,12 +16,14 @@ const INITIAL_DRAFT = {
 };
 
 // Stanje forme mirovnog sporazuma i sve izvedene posledice (REQ-SW-134..139).
-function usePeaceAgreementForm({ simulationId, war, sides, activeBattles, confederationMembers }) {
-  const [draft, setDraft] = useState(INITIAL_DRAFT);
-  const [signatoryIds, setSignatoryIds] = useState([]);
-  const [exitingIds, setExitingIds] = useState([]);
-  const [clauses, setClauses] = useState([]);
-  const [occupationDecisions, setOccupationDecisions] = useState([]);
+// initialBody (REQ-SW-609): uslovi tekuce runde pregovora, pa kontra-ponuda pocinje od njih.
+function usePeaceAgreementForm({ simulationId, war, sides, activeBattles, confederationMembers, initialBody = null }) {
+  const [initial] = useState(() => bodyToPeaceForm(initialBody));
+  const [draft, setDraft] = useState(initial?.draft ?? INITIAL_DRAFT);
+  const [signatoryIds, setSignatoryIds] = useState(initial?.signatoryIds ?? []);
+  const [exitingIds, setExitingIds] = useState(initial?.exitingIds ?? []);
+  const [clauses, setClauses] = useState(initial?.clauses ?? []);
+  const [occupationDecisions, setOccupationDecisions] = useState(initial?.occupationDecisions ?? []);
   const mapState = useSimulationMapRecord(simulationId);
   const context = useMemo(() => buildPeaceMapContext(mapState.record), [mapState.record]);
 

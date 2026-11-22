@@ -6,6 +6,7 @@ import CityFactoryBuildRow from '../CityFactoryBuildRow';
 import CityFactoryDetail from './CityFactoryDetail';
 import CityFactoryList from './CityFactoryList';
 import { FactoryRules } from './CityRules';
+import { GameButton, GamePanel } from '../ui';
 
 // Kartica "Fabrike": zbir, lista levo i detalj izabrane fabrike desno (ili forma za gradnju).
 function CityFactoriesTab({ city, costs, stateBudget, busyAction, suggestedName, selectedId, onSelect, onBuild, onInvest, onRename }) {
@@ -14,46 +15,39 @@ function CityFactoriesTab({ city, costs, stateBudget, busyAction, suggestedName,
   const selection = resolveSelection(factories, selectedId);
 
   return (
-    <section className="panel-card economy-card asset-workspace">
+    <GamePanel className="asset-workspace">
       <div className="asset-toolbar">
         <CityFactoriesSummary summary={summarizeCityFactories(city)} />
         <div className="asset-toolbar-actions">
           <FactoryRules />
-          <button
-            type="button"
-            className={`button ${selection.isNew ? 'primary' : 'secondary'}`}
-            aria-pressed={selection.isNew}
-            onClick={() => onSelect(NEW_ITEM)}
+          <GameButton aria-pressed={selection.isNew} onClick={() => onSelect(NEW_ITEM)} variant={selection.isNew ? 'primary' : 'secondary'}
           >
             + Nova fabrika · {formatEur(costs.factoryBuildCost)}
-          </button>
+          </GameButton>
         </div>
       </div>
 
       <div className="asset-master-detail">
         <div className="asset-master">
-          {factories.length > 0 ? (
-            <CityFactoryList factories={factories} selectedId={selection.item?.id ?? ''} onSelect={onSelect} />
-          ) : (
-            <p className="city-empty-note muted-text">U gradu jos nema fabrika, pa su svi stanovnici nezaposleni.</p>
-          )}
+          <CityFactoryList factories={factories} selectedId={selection.item?.id ?? ''} onSelect={onSelect} />
         </div>
         <div className="asset-detail-slot">
           {selection.isNew ? (
-            <article className="asset-detail" aria-label="Nova fabrika">
-              <header className="asset-detail-head"><h3>Nova fabrika</h3></header>
-              <p className="muted-text">
+            <GamePanel as="article" className="asset-detail" aria-label="Nova fabrika" title="Nova fabrika">
+              <p className="ui-muted">
                 Nova fabrika pocinje na nivou 1. Cesto se vise isplati podici nivo postojece fabrike nego graditi novu.
               </p>
-              <CityFactoryBuildRow
-                suggestedName={suggestedName ?? ''}
-                cityFactoryNames={names}
-                buildCost={costs.factoryBuildCost}
-                stateBudget={stateBudget}
-                isBusy={busyAction === 'build'}
-                onBuild={onBuild}
-              />
-            </article>
+              <GamePanel title="Odluke" chamfered={false} className="asset-decisions">
+                <CityFactoryBuildRow
+                  suggestedName={suggestedName ?? ''}
+                  cityFactoryNames={names}
+                  buildCost={costs.factoryBuildCost}
+                  stateBudget={stateBudget}
+                  isBusy={busyAction === 'build'}
+                  onBuild={onBuild}
+                />
+              </GamePanel>
+            </GamePanel>
           ) : (
             <CityFactoryDetail
               factory={selection.item}
@@ -67,7 +61,7 @@ function CityFactoriesTab({ city, costs, stateBudget, busyAction, suggestedName,
           )}
         </div>
       </div>
-    </section>
+    </GamePanel>
   );
 }
 

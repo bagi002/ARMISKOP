@@ -1,54 +1,43 @@
 import { LINE_STATE_LABELS } from '../../utils/companyUi';
 import { categoryLabel, formatInteger, formatMoney, formatTurn } from '../../utils/procurementUi';
+import { DataTable, GamePanel } from '../ui';
 
-// Proizvodnja: linije (kapacitet, stanje, trenutni proizvod) i otvoreni nalozi za ugovore i zalihu (REQ-SW-163, REQ-SW-167).
+// Proizvodnja: linije (kapacitet, stanje, trenutni proizvod) i otvoreni nalozi za ugovore i zalihu (REQ-SW-163, REQ-SW-167, REQ-SW-633).
 function CompanyProductionSection({ detail }) {
   const { lines, orders, products, timeline } = detail;
   const productName = (productId) => products.find((product) => product.id === productId)?.name ?? `#${productId}`;
 
+  const lineColumns = [
+    { key: 'id', label: 'Linija', render: (line) => `#${line.id}` },
+    { key: 'category', label: 'Kategorija', render: (line) => categoryLabel(line.category) },
+    {
+      key: 'state', label: 'Stanje',
+      render: (line) => `${LINE_STATE_LABELS[line.state] ?? line.state}${line.state === 'building' && line.readyTurn ? ` do ${formatTurn(line.readyTurn, timeline)}` : ''}`
+    },
+    { key: 'capacityPoints', label: 'Kapacitet (bod./pot.)', render: (line) => formatInteger(line.capacityPoints) },
+    { key: 'currentProductId', label: 'Trenutni proizvod', render: (line) => (line.currentProductId ? productName(line.currentProductId) : '-') },
+    { key: 'idleTurns', label: 'Bez posla', render: (line) => (line.idleTurns > 0 ? `${line.idleTurns} pot.` : '-') },
+    { key: 'investmentValue', label: 'Investicija', render: (line) => formatMoney(line.investmentValue) }
+  ];
+  const orderColumns = [
+    { key: 'id', label: 'Nalog', render: (order) => `#${order.id}` },
+    { key: 'productId', label: 'Proizvod', render: (order) => productName(order.productId) },
+    { key: 'purpose', label: 'Namena', render: (order) => (order.contractBatchId ? `Ugovor (serija #${order.contractBatchId})` : 'Zaliha') },
+    { key: 'quantity', label: 'Kolicina', render: (order) => formatInteger(order.quantity) },
+    { key: 'completed', label: 'Gotovo', render: (order) => formatInteger(order.completed) },
+    { key: 'dueTurn', label: 'Rok', render: (order) => (order.dueTurn ? formatTurn(order.dueTurn, timeline) : '-') },
+    { key: 'unitCost', label: 'Trosak/kom', render: (order) => formatMoney(order.unitCost) }
+  ];
+
   return (
     <div className="companies-section-grid">
-      <section className="panel-card companies-wide">
-        <h3>Proizvodne linije</h3>
-        <table className="procurement-mini-table">
-          <thead><tr><th>Linija</th><th>Kategorija</th><th>Stanje</th><th>Kapacitet (bod./pot.)</th><th>Trenutni proizvod</th><th>Bez posla</th><th>Investicija</th></tr></thead>
-          <tbody>
-            {lines.map((line) => (
-              <tr key={line.id} className={line.state === 'sold' ? 'procurement-row-muted' : ''}>
-                <td>#{line.id}</td>
-                <td>{categoryLabel(line.category)}</td>
-                <td>{LINE_STATE_LABELS[line.state] ?? line.state}{line.state === 'building' && line.readyTurn ? ` do ${formatTurn(line.readyTurn, timeline)}` : ''}</td>
-                <td>{formatInteger(line.capacityPoints)}</td>
-                <td>{line.currentProductId ? productName(line.currentProductId) : '-'}</td>
-                <td>{line.idleTurns > 0 ? `${line.idleTurns} pot.` : '-'}</td>
-                <td>{formatMoney(line.investmentValue)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </section>
-
-      <section className="panel-card companies-wide">
-        <h3>Otvoreni proizvodni nalozi ({orders.length})</h3>
-        {orders.length === 0 ? <p className="muted-text">Nema otvorenih naloga.</p> : (
-          <table className="procurement-mini-table">
-            <thead><tr><th>Nalog</th><th>Proizvod</th><th>Namena</th><th>Kolicina</th><th>Gotovo</th><th>Rok</th><th>Trosak/kom</th></tr></thead>
-            <tbody>
-              {orders.map((order) => (
-                <tr key={order.id}>
-                  <td>#{order.id}</td>
-                  <td>{productName(order.productId)}</td>
-                  <td>{order.contractBatchId ? `Ugovor (serija #${order.contractBatchId})` : 'Zaliha'}</td>
-                  <td>{formatInteger(order.quantity)}</td>
-                  <td>{formatInteger(order.completed)}</td>
-                  <td>{order.dueTurn ? formatTurn(order.dueTurn, timeline) : '-'}</td>
-                  <td>{formatMoney(order.unitCost)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
-      </section>
+      <GamePanel eyebrow="Proizvodnja" title="Proizvodne linije" chamfered={false} className="companies-wide">
+        <DataTable columns={lineColumns} rows={lines} label="Proizvodne linije" emptyTitle="Nema linija"
+          rowClassName={(line) => (line.state === 'sold' ? 'procurement-row-muted' : undefined)} />
+      </GamePanel>
+      <GamePanel eyebrow="Proizvodnja" title={`Otvoreni proizvodni nalozi (${orders.length})`} chamfered={false} className="companies-wide">
+        <DataTable columns={orderColumns} rows={orders} label="Otvoreni proizvodni nalozi" emptyTitle="Nema otvorenih naloga" />
+      </GamePanel>
     </div>
   );
 }

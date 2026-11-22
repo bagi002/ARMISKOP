@@ -1,3 +1,4 @@
+import { normalizeGameMode } from '../../../shared/game/gameModes.js';
 import { armyPointsSql } from '../../../shared/weapons/weaponPoints.js';
 import { all } from '../config/database.js';
 import { normalizeArmyRow } from '../models/armyModel.js';
@@ -8,6 +9,7 @@ import {
   normalizeSimulationRow,
   normalizeStateRow
 } from '../models/simulationModel.js';
+import { listSimulations } from './simulationListRepository.js';
 import { getSimulationUnSnapshot } from './simulationUnReadRepository.js';
 import { listSimulationMarketWeaponSnapshots } from './simulationMarketReadRepository.js';
 import { listSimulationStateBudgetTransferRows } from './simulationStateBudgetTransferReadRepository.js';
@@ -15,6 +17,7 @@ import { loadStateEconomySnapshots } from './simulationStateIncomeRepository.js'
 import { listSimulationPlayers } from './simulationPlayerRepository.js';
 import { budgetPotsColumn } from '../models/stateBudgetPotsModel.js';
 import { armyFormationSoldiersSql, armySoldiersSql } from './simulationArmySoldiersSql.js';
+import { listNationalities } from './nationality/nationalityCatalogRepository.js';
 import { loadFullyAiGovernedByStateId } from './government/mandateRepository.js';
 
 const EMPTY_STATE_ECONOMY = { population: 0, turnIncome: 0, gdpPerCapita: null };
@@ -22,7 +25,7 @@ const EMPTY_STATE_ECONOMY = { population: 0, turnIncome: 0, gdpPerCapita: null }
 async function getSimulationById(simulationId) {
   const [simulationRow] = await all(
     `
-      SELECT id, name, start_year, current_year, current_month, turn_number, mode, created_at
+      SELECT id, name, start_year, current_year, current_month, turn_number, mode, created_at, map_name
       FROM simulations
       WHERE id = ?;
     `,
@@ -35,10 +38,10 @@ async function getSimulationById(simulationId) {
 
   const stateRows = await all(
     `
-      SELECT id, simulation_id, name, starting_budget, territories, is_confederation, color, player_id,
+      SELECT id, simulation_id, name, starting_budget, territories, is_confederation, color, player_id, nationality_id,
         ${budgetPotsColumn('simulation_states.id')}
       FROM simulation_states
-      WHERE simulation_id = ? AND is_un_entity = 0
+      WHERE simulation_id = ? AND is_un_entity = 0 AND absorbed_into_state_id IS NULL
       ORDER BY id ASC;
     `,
     [simulationId]
@@ -136,7 +139,9 @@ async function getSimulationById(simulationId) {
       unOrganization
     ),
     hasMap: Boolean(mapRow),
-    mode: simulationRow.mode ?? 'single',
+    mapName: simulationRow.map_name ?? null,
+    mode: normalizeGameMode(simulationRow.mode),
+    nationalities: await listNationalities(simulationId),
     players: await listSimulationPlayers(simulationId)
   };
 }
@@ -145,32 +150,5 @@ async function findSimulationById(simulationId) {
   return getSimulationById(simulationId);
 }
 
-async function listSimulations() {
-  const simulationRows = await all(
-    `
-      SELECT
-        s.id,
-        s.name,
-        s.start_year,
-        s.mode,
-        s.created_at,
-        (
-          SELECT COUNT(*)
-          FROM simulation_states ss
-          WHERE ss.simulation_id = s.id
-            AND ss.is_un_entity = 0
-        ) AS state_count,
-        (
-          SELECT COUNT(*)
-          FROM simulation_armies sa
-          WHERE sa.simulation_id = s.id
-        ) AS army_count
-      FROM simulations s
-      ORDER BY s.created_at DESC, s.id DESC;
-    `
-  );
-
-  return simulationRows.map((row) => ({ ...normalizeSimulationRow(row, [], [], []), mode: row.mode ?? 'single' }));
-}
-
+// Lista partija je u simulationListRepository.js (REQ-SW-584).
 export { findSimulationById, listSimulations };

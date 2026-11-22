@@ -8,14 +8,14 @@
 .state-manage-main,
 .state-manage-side { display: grid; align-content: start; gap: 1rem; min-width: 0; }
 
+/* Kartica kontrolne table u stilu panela igre (REQ-SW-623): tanak okvir, bez zaobljenja, naslov u Oswald fontu. */
 .dash-card,
 .state-dashboard .state-stats-card {
   display: grid;
-  gap: 0.8rem;
-  padding: 0.95rem 1.05rem;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  background: var(--bg-secondary);
+  gap: var(--ui-space-3);
+  padding: var(--ui-space-4);
+  border: 1px solid var(--ui-line);
+  background: var(--ui-surface);
 }
 
 .dash-card-head { display: flex; align-items: baseline; gap: 0.6rem; min-height: 1.6rem; }
@@ -23,20 +23,19 @@
 .dash-card-head h2,
 .state-dashboard .state-stats-card-head h3 {
   margin: 0;
-  color: var(--text-primary);
-  font-size: 0.95rem;
-  font-weight: 700;
-  letter-spacing: 0;
-  text-transform: none;
+  color: var(--ui-ink);
+  font: 600 1.05rem var(--ui-font-display);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 
-.dash-card-meta { color: var(--text-secondary); font-size: 0.8rem; }
+.dash-card-meta { color: var(--ui-dim); font: 11px var(--ui-font-mono); text-transform: uppercase; letter-spacing: 0.08em; }
 .dash-card-action { margin-left: auto; }
-.dash-card-action .button { padding: 0.25rem 0.6rem; font-size: 0.82rem; }
+.dash-card-action .ui-button { padding: 0.25rem 0.6rem; font-size: 0.82rem; }
 
-.dash-subhead { margin: 0.2rem 0 0; color: var(--text-secondary); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+.dash-subhead { margin: 0.2rem 0 0; color: var(--ui-dim); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
 .dash-subhead .muted-text { font-weight: 400; letter-spacing: 0; text-transform: none; }
-.nationality-card.is-embedded { display: grid; gap: 0.6rem; padding-top: 0.7rem; border-top: 1px solid color-mix(in srgb, var(--border) 50%, transparent); }
+.nationality-card.is-embedded { display: grid; gap: 0.6rem; padding-top: 0.7rem; border-top: 1px solid color-mix(in srgb, var(--ui-forest) 50%, transparent); }
 
 .dash-facts {
   display: grid;
@@ -45,10 +44,10 @@
   margin: 0;
 }
 
-.dash-facts dt { color: var(--text-secondary); font-size: 0.75rem; }
+.dash-facts dt { color: var(--ui-dim); font-size: 0.75rem; }
 .dash-facts dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
-.dash-facts dd.negative { color: var(--danger); }
-.dash-facts a { color: var(--text-primary); }
+.dash-facts dd.negative { color: var(--ui-red); }
+.dash-facts a { color: var(--ui-ink); }
 
 .state-stats-bar.tall { height: 12px; }
 
@@ -72,7 +71,7 @@
 .state-income-legend li strong,
 .state-income-legend li small { grid-column: 2; }
 .state-income-legend li strong { font-size: 1rem; font-variant-numeric: tabular-nums; }
-.state-income-legend li small { color: var(--text-secondary); }
+.state-income-legend li small { color: var(--ui-dim); }
 
 .state-gdp-compare {
   display: flex;
@@ -80,10 +79,9 @@
   align-items: baseline;
   gap: 0.3rem 0.7rem;
   padding-top: 0.7rem;
-  border-top: 1px solid color-mix(in srgb, var(--border) 50%, transparent);
+  border-top: 1px solid color-mix(in srgb, var(--ui-forest) 50%, transparent);
   font-size: 0.85rem;
 }
-
 
 .state-manage-grid {
   display: grid;
@@ -95,7 +93,7 @@
 .state-manage-main .state-bulk-grid { grid-template-columns: minmax(0, 1fr); }
 .state-manage-side .dash-card p { margin: 0; }
 .state-manage-side .state-capital-picker label > .muted-text { display: none; }
-.state-manage-side .dash-card .button { justify-self: start; }
+.state-manage-side .dash-card .ui-button { justify-self: start; }
 
 @media (max-width: 1200px) {
   .state-manage-grid { grid-template-columns: minmax(0, 1fr); }

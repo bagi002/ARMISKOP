@@ -1,73 +1,4 @@
-.battle-strength-comparison {
-  display: grid;
-  gap: 0.8rem;
-}
 
-.strength-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 1rem;
-  flex-wrap: wrap;
-}
-
-.strength-header h3 {
-  margin: 0 0 0.2rem;
-}
-
-.strength-header p {
-  margin: 0;
-  font-size: 0.82rem;
-}
-
-.strength-legend {
-  display: flex;
-  gap: 1rem;
-  font-size: 0.84rem;
-}
-
-.strength-legend .attacker::before,
-.strength-legend .defender::before {
-  content: '';
-  display: inline-block;
-  width: 0.7rem;
-  height: 0.7rem;
-  margin-right: 0.35rem;
-  border-radius: 2px;
-  vertical-align: middle;
-}
-
-.strength-legend .attacker::before {
-  background: #6c9b79;
-}
-
-.strength-legend .defender::before {
-  background: #a47765;
-}
-
-.strength-row {
-  border: 1px solid rgba(79, 118, 96, 0.35);
-  border-radius: 0.5rem;
-  padding: 0.6rem 0.8rem;
-  background: rgba(20, 32, 27, 0.4);
-}
-
-.strength-row.push {
-  border-color: rgba(214, 178, 94, 0.45);
-}
-
-.strength-row header {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 0.8rem;
-  flex-wrap: wrap;
-  margin-bottom: 0.5rem;
-}
-
-.strength-row h4 {
-  margin: 0;
-}
 
 .strength-verdict {
   font-weight: 700;
@@ -75,39 +6,16 @@
 }
 
 .strength-verdict.leader-attacker {
-  color: #8fc19c;
+  color: var(--ui-green);
 }
 
 .strength-verdict.leader-defender {
-  color: #d39c86;
+  color: var(--ui-blush);
 }
 
 .strength-verdict.leader-even,
 .strength-verdict.leader-none {
-  color: var(--text-secondary);
-}
-
-.strength-row-body {
-  display: grid;
-  grid-template-columns: minmax(9rem, 1fr) minmax(12rem, 3fr) minmax(9rem, 1fr);
-  align-items: center;
-  gap: 0.8rem;
-}
-
-.strength-side {
-  display: grid;
-  gap: 0.1rem;
-  font-size: 0.78rem;
-  color: var(--text-secondary);
-}
-
-.strength-side strong {
-  font-size: 1.15rem;
-  color: var(--text-primary);
-}
-
-.strength-side.defender {
-  text-align: right;
+  color: var(--ui-dim);
 }
 
 .strength-bar {
@@ -115,33 +23,9 @@
   height: 1rem;
   border-radius: 999px;
   overflow: hidden;
-  background: rgba(78, 113, 94, 0.25);
-}
-
-.strength-bar-attacker {
-  background: #6c9b79;
-}
-
-.strength-bar-defender {
-  background: #a47765;
+  background: color-mix(in srgb, var(--ui-moss) 25%, transparent);
 }
 
 .strength-bar.leader-none span {
   background: transparent;
-}
-
-.strength-front-estimate {
-  margin: 0.5rem 0 0;
-  font-size: 0.86rem;
-  color: #e2c27a;
-}
-
-@media (max-width: 720px) {
-  .strength-row-body {
-    grid-template-columns: 1fr;
-  }
-
-  .strength-side.defender {
-    text-align: left;
-  }
 }

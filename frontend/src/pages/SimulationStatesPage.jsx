@@ -3,6 +3,8 @@ import { Link, useParams } from 'react-router-dom';
 import { createSimulationState, deleteSimulationState, fetchSimulationById, updateSimulationState } from '../api/simulationsApi';
 import SimulationStatesView from '../components/SimulationStatesView';
 import { initialStatesSortConfig, resolveStatesSortableValue, validateStateDraft } from '../utils/simulationStatesUi';
+import { GameButton, LoadingState } from '../components/ui';
+
 function SimulationStatesPage() {
   const { simulationId } = useParams();
   const [simulation, setSimulation] = useState(null);
@@ -147,7 +149,7 @@ function SimulationStatesPage() {
   if (isLoading) {
     return (
       <section className="panel-card">
-        <p className="muted-text">Ucitavanje drzava u simulaciji...</p>
+        <LoadingState message="Ucitavanje drzava u simulaciji..." />
       </section>
     );
   }
@@ -157,9 +159,9 @@ function SimulationStatesPage() {
       <section className="panel-card">
         <h1>Drzave nisu dostupne</h1>
         <p className="form-message error">{error || 'Doslo je do greske prilikom ucitavanja podataka.'}</p>
-        <Link to={`/simulations/${simulationId}`} className="button secondary">
+        <GameButton variant="secondary" to={`/simulations/${simulationId}`}>
           Nazad na pocetnu simulacije
-        </Link>
+        </GameButton>
       </section>
     );
   }

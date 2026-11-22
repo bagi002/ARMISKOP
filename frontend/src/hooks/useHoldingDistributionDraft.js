@@ -9,7 +9,15 @@ import {
   resolveUnitCategoryRoom
 } from '../utils/armyHoldingDistributionUi';
 
+const EMPTY_UNIT_GROUPS = [];
+const EMPTY_DISTRIBUTION_PLAN = [];
+const EMPTY_DRAFT = {};
+
 function resolveDraftByGroupId(unitGroups, distributionPlan) {
+  if (!unitGroups.length) {
+    return EMPTY_DRAFT;
+  }
+
   const quantityByGroupId = {};
   const planByGroupId = new Map(
     distributionPlan.map((item) => [Number(item.group.id), Number(item.quantity)])
@@ -20,6 +28,17 @@ function resolveDraftByGroupId(unitGroups, distributionPlan) {
   }
 
   return quantityByGroupId;
+}
+
+function areDraftsEqual(left, right) {
+  const leftKeys = Object.keys(left);
+  const rightKeys = Object.keys(right);
+
+  if (leftKeys.length !== rightKeys.length) {
+    return false;
+  }
+
+  return leftKeys.every((key) => Number(left[key]) === Number(right[key]));
 }
 
 // capacityDefault (REQ-SW-480, kupovina): podrazumijevano po slobodnom mjestu u formacijskim tablicama; dok se
@@ -45,16 +64,19 @@ function useHoldingDistributionDraft(
 
   const unitGroups = useMemo(() => {
     if (!Number.isInteger(numericHoldingGroupId) || numericHoldingGroupId <= 0) {
-      return [];
+      return EMPTY_UNIT_GROUPS;
     }
 
     return resolveDescendantUnitGroups(groups, numericHoldingGroupId);
   }, [groups, numericHoldingGroupId]);
 
-  const defaultRecipientUnitGroups = useMemo(
-    () => unitGroups.filter((group) => !normalizedInitialZeroGroupIds.has(Number(group.id))),
-    [normalizedInitialZeroGroupIds, unitGroups]
-  );
+  const defaultRecipientUnitGroups = useMemo(() => {
+    if (!unitGroups.length || normalizedInitialZeroGroupIds.size === 0) {
+      return unitGroups;
+    }
+
+    return unitGroups.filter((group) => !normalizedInitialZeroGroupIds.has(Number(group.id)));
+  }, [normalizedInitialZeroGroupIds, unitGroups]);
 
   const capacityPlan = useMemo(
     () => (weaponCategory ? createCapacityDistributionPlan(normalizedTotalQuantity, defaultRecipientUnitGroups, weaponCategory) : null),
@@ -62,14 +84,23 @@ function useHoldingDistributionDraft(
   );
   const useCapacity = capacityDefault && Boolean(capacityPlan);
 
-  const defaultDistributionPlan = useMemo(
-    () => (useCapacity ? capacityPlan.plan : resolveEvenDistributionPlan(normalizedTotalQuantity, defaultRecipientUnitGroups)),
-    [capacityPlan, defaultRecipientUnitGroups, normalizedTotalQuantity, useCapacity]
-  );
+  const defaultDistributionPlan = useMemo(() => {
+    if (useCapacity) {
+      return capacityPlan.plan;
+    }
+
+    if (!defaultRecipientUnitGroups.length || normalizedTotalQuantity <= 0) {
+      return EMPTY_DISTRIBUTION_PLAN;
+    }
+
+    return resolveEvenDistributionPlan(normalizedTotalQuantity, defaultRecipientUnitGroups);
+  }, [capacityPlan, defaultRecipientUnitGroups, normalizedTotalQuantity, useCapacity]);
 
   useEffect(() => {
-    setDraftByGroupId(resolveDraftByGroupId(unitGroups, defaultDistributionPlan));
-    setIsAutomaticDraft(true);
+    const nextDraft = resolveDraftByGroupId(unitGroups, defaultDistributionPlan);
+
+    setDraftByGroupId((previous) => (areDraftsEqual(previous, nextDraft) ? previous : nextDraft));
+    setIsAutomaticDraft((previous) => (previous ? previous : true));
   }, [unitGroups, defaultDistributionPlan]);
 
   const isAutomatic = useCapacity && isAutomaticDraft;

@@ -19,9 +19,10 @@ test('premijer ne pali iskljucene opcije ministara (REQ-SW-566)', () => {
   assert.equal(actions.some((action) => action.optionKey === 'foreign.un' || action.enabled === true), false);
 });
 
-test('defense.generals podrazumijevano ne pali generale na novim vojskama', () => {
+test('defense.generals podrazumijevano pali generale na novim vojskama (REQ-SW-637)', () => {
   const params = defaultDefenseParams('defense.generals');
-  assert.equal(params.enableGenerals, false);
+  assert.equal(params.enableGenerals, true);
   const world = { armies: [{ armyId: 1, name: 'V1', generalTouched: false }] };
-  assert.deepEqual(planEnableGenerals(world, params), []);
+  assert.equal(planEnableGenerals(world, params).length, 1);
+  assert.deepEqual(planEnableGenerals(world, { ...params, enableGenerals: false }), []);
 });

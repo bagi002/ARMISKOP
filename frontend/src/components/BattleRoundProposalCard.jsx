@@ -4,6 +4,8 @@ import PercentStepper from './PercentStepper';
 import { resolveDraftBattleSummary } from '../utils/battleRoundApprovalUi';
 import { formatFortuneFactor, formatShareRatio, resolveSharePercents } from '../utils/battleStrengthUi';
 import { formatTerritory } from '../utils/simulationWarsUi';
+import { GameButton } from './ui';
+
 
 function FrontAdjustment({ proposal, summary, onStep, isBusy }) {
   if (summary.proposedFrontShift === 0) {
@@ -11,7 +13,7 @@ function FrontAdjustment({ proposal, summary, onStep, isBusy }) {
       <div className="round-front-adjust">
         <span>Teritorija</span>
         <strong>Front ostaje na {formatTerritory(proposal.frontPositionBefore)}</strong>
-        <span className="muted-text">Nema predlozenog pomeraja za korekciju.</span>
+        <span className="ui-muted">Nema predlozenog pomeraja za korekciju.</span>
       </div>
     );
   }
@@ -21,7 +23,7 @@ function FrontAdjustment({ proposal, summary, onStep, isBusy }) {
       <span>Teritorija</span>
       <strong>
         Pomeraj fronta {formatTerritory(summary.frontShift)}
-        <span className="muted-text"> (predlog {formatTerritory(summary.proposedFrontShift)})</span>
+        <span className="ui-muted"> (predlog {formatTerritory(summary.proposedFrontShift)})</span>
       </strong>
       <PercentStepper
         percent={summary.frontPercent}
@@ -30,7 +32,7 @@ function FrontAdjustment({ proposal, summary, onStep, isBusy }) {
         disabled={isBusy}
         label="Pomeraj fronta"
       />
-      <span className="muted-text">
+      <span className="ui-muted">
         Front posle kruga: {formatTerritory(summary.frontPositionAfter)} (cilj {formatTerritory(proposal.targetTerritory)},
         zaledje {formatTerritory(-proposal.backlineTerritory)})
       </span>
@@ -73,7 +75,7 @@ function BattleRoundProposalCard({ proposal, battleDraft, defaultOpen, onLossSte
       <summary className="round-proposal-summary">
         <span className="round-proposal-title">
           <strong>{proposal.battleName}</strong>
-          <span className="muted-text">
+          <span className="ui-muted">
             {proposal.warName} / krug {proposal.roundNumber}
           </span>
         </span>
@@ -110,9 +112,9 @@ function BattleRoundProposalCard({ proposal, battleDraft, defaultOpen, onLossSte
           <p className={`round-proposal-outcome ${summary.completionReason ? 'ends' : ''}`}>
             {summary.completionLabel ? `Bitka se zavrsava: ${summary.completionLabel}.` : 'Bitka ostaje aktivna.'}
           </p>
-          <button type="button" className="button ghost small" onClick={() => onReset(proposal)} disabled={isBusy || !summary.isAdjusted}>
+          <GameButton variant="ghost" size="small" onClick={() => onReset(proposal)} disabled={isBusy || !summary.isAdjusted}>
             Vrati predlog
-          </button>
+          </GameButton>
         </footer>
       </div>
     </details>

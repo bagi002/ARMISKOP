@@ -1,0 +1,22 @@
+{
+  "id": "westeros",
+  "note": "Samo minimum za validaciju: jedna regionalna nacionalnost po drzavi, gradovi podrazumijevano 100% titularni.",
+  "nationalities": [
+    {"id": "n_sjever", "name": "Sjevernjaci", "color": "#8b1a1a"},
+    {"id": "n_zapad", "name": "Zapadnjaci", "color": "#c9a227"},
+    {"id": "n_sred", "name": "Srednjozemci", "color": "#2e6b3f"},
+    {"id": "n_jz", "name": "Jugozapadnjaci", "color": "#3d8b37"},
+    {"id": "n_istok", "name": "Istocnjaci", "color": "#1a3a6b"},
+    {"id": "n_jug", "name": "Juznjaci", "color": "#c45c26"}
+  ],
+  "fertility": {},
+  "stateNationalities": {
+    "Kraljevstvo Sjevera": "n_sjever",
+    "Zapadne Zemlje": "n_zapad",
+    "Rijecne Zemlje": "n_sred",
+    "Reach": "n_jz",
+    "Olujne Zemlje": "n_istok",
+    "Dorne": "n_jug"
+  },
+  "cities": {}
+}

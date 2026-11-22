@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { fetchSimulationById } from '../api/simulationsApi';
 import SimulationUnView from '../components/SimulationUnView';
+import { EmptyState, LoadingState, GameButton } from '../components/ui';
 import useSimulationUnActions from '../hooks/useSimulationUnActions';
 
+// UN stranica (REQ-SW-208, REQ-SW-591): ucitavanje i prazno stanje u stilu igre.
 function SimulationUnPage() {
   const { simulationId } = useParams();
   const [simulation, setSimulation] = useState(null);
@@ -13,49 +15,23 @@ function SimulationUnPage() {
 
   useEffect(() => {
     let isActive = true;
-
-    async function loadSimulation() {
-      try {
-        const response = await fetchSimulationById(simulationId);
-
-        if (isActive) {
-          setSimulation(response);
-        }
-      } catch (loadError) {
-        if (isActive) {
-          setError(loadError.message);
-        }
-      } finally {
-        if (isActive) {
-          setIsLoading(false);
-        }
-      }
-    }
-
-    loadSimulation();
-
+    fetchSimulationById(simulationId)
+      .then((response) => isActive && setSimulation(response))
+      .catch((loadError) => isActive && setError(loadError.message))
+      .finally(() => isActive && setIsLoading(false));
     return () => {
       isActive = false;
     };
   }, [simulationId]);
 
-  if (isLoading) {
-    return (
-      <section className="panel-card">
-        <p className="muted-text">Ucitavanje UN modula...</p>
-      </section>
-    );
-  }
-
+  if (isLoading) return <LoadingState message="Ucitavanje UN modula..." />;
   if (error || !simulation?.unOrganization) {
     return (
-      <section className="panel-card">
-        <h1>UN modul nije dostupan</h1>
-        <p className="form-message error">{error || 'Doslo je do greske prilikom ucitavanja UN podataka.'}</p>
-        <Link to={`/simulations/${simulationId}`} className="button secondary">
-          Nazad na pocetnu simulacije
-        </Link>
-      </section>
+      <EmptyState
+        title="UN modul nije dostupan"
+        message={error || 'Doslo je do greske prilikom ucitavanja UN podataka.'}
+        action={<GameButton to={`/simulations/${simulationId}`}>Nazad na srediste</GameButton>}
+      />
     );
   }
 

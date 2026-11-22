@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { isNameTaken } from '../utils/economyEngine.js';
+import { GameButton } from './ui';
+
 
 function FactoryNameEditor({
   name,
@@ -55,12 +57,12 @@ function FactoryNameEditor({
         autoFocus
       />
       <div className="city-factory-rename-actions">
-        <button type="submit" className="button primary" disabled={isBusy || trimmedName === '' || isTaken}>
+        <GameButton variant="primary" type="submit" disabled={isBusy || trimmedName === '' || isTaken}>
           {isBusy ? 'Cuvanje...' : 'Sacuvaj'}
-        </button>
-        <button type="button" className="button ghost" onClick={() => setDraftName(null)}>Odustani</button>
+        </GameButton>
+        <GameButton variant="ghost" onClick={() => setDraftName(null)}>Odustani</GameButton>
       </div>
-      {isTaken ? <p className="form-message error">{takenMessage}</p> : null}
+      {isTaken ? <p className="so-note is-error">{takenMessage}</p> : null}
     </form>
   );
 }

@@ -18,11 +18,15 @@ const SKILL_COLORS = Object.freeze({
 const SKILL_BY_KEY = new Map(ENGINEER_SKILLS.map((skill) => [skill.key, skill]));
 
 const PROFILE_OPTIONS = Object.freeze([
-  { value: 'general', label: 'Opsti (sve vestine podjednako)' },
-  ...ENGINEER_SKILLS.map((skill) => ({ value: skill.key, label: `${skill.label} (${skill.effect})` }))
+  { value: 'general', label: 'Opsti', title: 'Sve vestine podjednako' },
+  ...ENGINEER_SKILLS.map((skill) => ({
+    value: skill.key,
+    label: skill.label,
+    title: `${skill.label}: ${skill.effect}`
+  }))
 ]);
 
-const STATUS_LABELS = Object.freeze({ employed: 'Zaposlen', unemployed: 'Nezaposlen', government: 'U vladi' });
+const STATUS_LABELS = Object.freeze({ employed: 'Zaposlen', unemployed: 'Nezaposlen', government: 'U vladi', diplomat: 'Diplomata' });
 
 function skillMeta(key) {
   const skill = SKILL_BY_KEY.get(key);

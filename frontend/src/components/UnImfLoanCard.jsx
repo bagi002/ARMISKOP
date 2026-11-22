@@ -1,5 +1,7 @@
 import { formatRoundedCurrency } from '../utils/displayNumber';
 import { formatUnInGameDate } from '../utils/simulationUnUi';
+import { GameButton } from './ui';
+
 
 const STATUS_LABELS = {
   proposed: 'Predlog',
@@ -61,7 +63,7 @@ function UnImfLoanCard({ loan, canWithdraw = false, isBusy = false, onWithdraw }
       ) : null}
 
       {canWithdraw ? (
-        <button type="button" className="button ghost" disabled={isBusy} onClick={() => onWithdraw(loan)}>Povuci predlog</button>
+        <GameButton variant="ghost" disabled={isBusy} onClick={() => onWithdraw(loan)}>Povuci predlog</GameButton>
       ) : null}
     </article>
   );

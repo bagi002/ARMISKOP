@@ -1,0 +1,37 @@
+/* Pravila u sklopivom "?" oblacicu i marker boje drzave (stranica grada, univerziteti) */
+.state-color-swatch { flex: none; width: 0.7rem; height: 0.7rem; }
+
+.rules-popover { position: relative; }
+
+.rules-popover > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.35rem 0.65rem;
+  border: 1px solid var(--ui-line);
+  color: var(--ui-dim);
+  font-size: 0.8rem;
+  cursor: pointer;
+  list-style: none;
+}
+
+.rules-popover > summary::-webkit-details-marker { display: none; }
+.rules-popover > summary:hover,
+.rules-popover[open] > summary { border-color: var(--ui-green-deep); color: var(--ui-ink); }
+.rules-popover > summary:focus-visible { outline: 2px solid var(--ui-green-deep); outline-offset: 2px; }
+
+.rules-popover-body {
+  position: absolute;
+  top: calc(100% + 0.4rem);
+  right: 0;
+  z-index: 20;
+  width: min(440px, 80vw);
+  padding: 0.8rem 0.9rem;
+  border: 1px solid var(--ui-line);
+  background: var(--ui-panel);
+  box-shadow: 0 12px 32px color-mix(in srgb, var(--ui-black) 45%, transparent);
+  font-size: 0.82rem;
+}
+
+.rules-popover-body ul { display: grid; gap: 0.35rem; margin: 0; padding-left: 1.1rem; }
+.rules-popover-body li { color: var(--ui-dim); }

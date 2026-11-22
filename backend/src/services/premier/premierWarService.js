@@ -4,6 +4,7 @@ import { loadStateStrategy } from '../../repositories/premier/strategyRepository
 import { clearWarPlan, loadWarPlan, saveWarPlan } from '../../repositories/premier/warPlanRepository.js';
 import { withTransaction } from '../../repositories/simulationWarWriteHelpers.js';
 import { answerPendingDecision, createPendingDecision } from '../government/pendingDecisionService.js';
+import { isAiControlledState } from '../multiplayer/aiStateControl.js';
 import { planJoinWar } from './premierJoinWarService.js';
 import { computeTargetTensions } from './warTensionService.js';
 
@@ -90,11 +91,14 @@ async function executeDecision({ simulationId, action, params, report, turnNumbe
       simulationId, stateId: world.stateId, post: 'premier', optionKey: 'premier.war', kind, payload, summary: action.reason, visibleTurn: turnNumber
     });
   });
-  if (!params.autoDeclare) {
+  // AI drzava u partiji sa igracima nema GM-a koji bi potvrdio: radi kao autoDeclare (REQ-SW-574, N2).
+  const aiState = await isAiControlledState(simulationId, world.stateId);
+  if (!params.autoDeclare && !aiState) {
     report.actions.push({ text: `${action.reason}; ceka potvrdu.` });
     return;
   }
-  const record = await answerPendingDecision(simulationId, world.stateId, decisionId, 'confirm', 'Premijer odlucio bez potvrde GM-a.');
+  const note = aiState ? 'AI vlada odlucila sama.' : 'Premijer odlucio bez potvrde GM-a.';
+  const record = await answerPendingDecision(simulationId, world.stateId, decisionId, 'confirm', note);
   const resolved = [...(record.recent ?? []), ...(record.pending ?? [])].find((entry) => entry.id === Number(decisionId));
   if (resolved?.status === 'failed') report.skipped.push({ text: `${action.reason}: ${resolved.note ?? 'nije izvrseno'}` });
   else report.actions.push({ text: `${action.reason}; ${resolved?.note ?? 'izvrseno'}` });

@@ -1,8 +1,9 @@
 import { Navigate, Route, Routes, useParams } from 'react-router-dom';
 import AppLayout from './layout/AppLayout';
 import HomePage from './pages/HomePage';
+import UiKitPage from './pages/UiKitPage';
 import CreateSimulationPage from './pages/CreateSimulationPage';
-import SimulationsListPage from './pages/SimulationsListPage';
+import MapEditorPage from './pages/MapEditorPage';
 import SimulationHomePage from './pages/SimulationHomePage';
 import SimulationStatesPage from './pages/SimulationStatesPage';
 import SimulationMapPage from './pages/SimulationMapPage';
@@ -14,6 +15,7 @@ import SimulationStatisticsPage from './pages/SimulationStatisticsPage';
 import SimulationChroniclePage from './pages/SimulationChroniclePage';
 import SimulationCityPage from './pages/SimulationCityPage';
 import SimulationStatePage from './pages/SimulationStatePage';
+import MyStateRedirect from './components/multiplayer/MyStateRedirect';
 import SimulationMarketPage from './pages/SimulationMarketPage';
 import SimulationCompaniesPage from './pages/SimulationCompaniesPage';
 import SimulationArmiesPage from './pages/SimulationArmiesPage';
@@ -33,12 +35,23 @@ function LegacyEconomyRedirect() {
 function App() {
   return (
     <Routes>
+      {/* Glavni meni igre je preko cijelog ekrana, bez zaglavlja i bocnog menija (REQ-SW-569). */}
+      <Route path="/" element={<HomePage />} />
+      {/* Nova igra je ekran glavnog menija, bez okvira aplikacije (REQ-SW-579). */}
+      <Route path="/simulations/new" element={<CreateSimulationPage />} />
+      {/* Lista partija je ekran "Ucitaj partiju" glavnog menija (REQ-SW-584). */}
+      <Route path="/simulations" element={<HomePage initialScreen="load" />} />
+      {/* Mape i editor mapa su van partije, preko cijelog ekrana (REQ-SW-585). */}
+      <Route path="/maps" element={<HomePage initialScreen="maps" />} />
+      <Route path="/maps/new" element={<MapEditorPage />} />
+      <Route path="/maps/:mapId/edit" element={<MapEditorPage />} />
+      {/* Pregled komponenti dizajn sistema, samo u dev rezimu (REQ-SW-571). */}
+      {import.meta.env.DEV ? <Route path="/dev/ui" element={<UiKitPage />} /> : null}
       <Route element={<AppLayout />}>
-        <Route path="/" element={<HomePage />} />
-        <Route path="/simulations" element={<SimulationsListPage />} />
-        <Route path="/simulations/new" element={<CreateSimulationPage />} />
         <Route path="/simulations/:simulationId" element={<SimulationHomePage />} />
         <Route path="/simulations/:simulationId/states" element={<SimulationStatesPage />} />
+        {/* Stara adresa huba "Moja drzava" vodi na stranicu igraceve drzave (REQ-SW-613). */}
+        <Route path="/simulations/:simulationId/my-state" element={<MyStateRedirect />} />
         <Route path="/simulations/:simulationId/states/:stateId" element={<OwnedEntityRoute kind="state"><SimulationStatePage /></OwnedEntityRoute>} />
         <Route path="/simulations/:simulationId/map" element={<SimulationMapPage />} />
         <Route path="/simulations/:simulationId/cities" element={<SimulationCitiesPage />} />
@@ -50,7 +63,7 @@ function App() {
         <Route path="/simulations/:simulationId/economy" element={<LegacyEconomyRedirect />} />
         <Route path="/simulations/:simulationId/cities/:cityId" element={<SimulationCityPage />} />
         <Route path="/simulations/:simulationId/armies" element={<SimulationArmiesPage />} />
-        <Route path="/simulations/:simulationId/armies/:armyId" element={<SimulationArmyDetailsPage />} />
+        <Route path="/simulations/:simulationId/armies/:armyId" element={<OwnedEntityRoute kind="army"><SimulationArmyDetailsPage /></OwnedEntityRoute>} />
         <Route path="/simulations/:simulationId/market" element={<SimulationMarketPage />} />
         <Route path="/simulations/:simulationId/companies" element={<SimulationCompaniesPage />} />
         <Route path="/simulations/:simulationId/companies/:companyId/:section?" element={<SimulationCompaniesPage />} />

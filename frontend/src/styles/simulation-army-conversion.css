@@ -1,4 +1,4 @@
-.army-conversion-card {
+.ui-modal.army-conversion-card {
   width: min(1080px, calc(100% - 1rem));
 }
 
@@ -27,7 +27,7 @@
 
 .army-conversion-table-wrap {
   overflow-x: auto;
-  border: 1px solid rgba(88, 133, 110, 0.4);
+  border: 1px solid color-mix(in srgb, var(--ui-green-deep) 40%, transparent);
   border-radius: 0.6rem;
 }
 
@@ -40,7 +40,7 @@
 .army-conversion-table th,
 .army-conversion-table td {
   padding: 0.45rem 0.6rem;
-  border-bottom: 1px solid rgba(88, 133, 110, 0.25);
+  border-bottom: 1px solid color-mix(in srgb, var(--ui-green-deep) 25%, transparent);
   text-align: left;
   white-space: nowrap;
 }
@@ -66,6 +66,58 @@
 
 /* Ostatak koji ide u Rezervu (REQ-SW-342). */
 .army-conversion-reserve {
-  color: #e8b04a;
+  color: var(--ui-gold);
   font-weight: 600;
+}
+
+/* Ljudstvo jedinica u modalima i brza izmjena ljudstva (REQ-SW-325, REQ-SW-467). */
+.army-staffing-checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.army-staffing-hint {
+  grid-column: 1 / -1;
+}
+
+.army-conversion-unit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+}
+
+.army-conversion-unit > label:first-child {
+  flex: 1 1 14rem;
+}
+
+/* Sablon naziva (REQ-SW-330). */
+.army-name-auto-badge {
+  margin-left: 0.4rem;
+  font-size: 0.72rem;
+  opacity: 0.7;
+}
+
+.army-name-template-hint {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8rem;
+  opacity: 0.85;
+}
+
+/* Brza izmjena ljudstva jedinice na stranici Raspored (REQ-SW-467). */
+.army-personnel-editor { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; margin: 0.5rem 0 0.7rem; }
+.army-personnel-editor label { font-size: 0.82rem; font-weight: 700; color: var(--ui-dim); }
+.army-personnel-editor input { width: 6.5rem; text-align: right; }
+.army-personnel-editor .ui-button { padding: 0.3rem 0.6rem; font-size: 0.8rem; }
+.army-personnel-editor .form-message { margin: 0; font-size: 0.78rem; }
+
+.army-modal-card .armyv3-detail-stats {
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+}
+
+.army-modal-card .armyv3-detail-stat strong {
+  font-size: 0.92rem;
 }

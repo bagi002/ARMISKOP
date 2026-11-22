@@ -5,17 +5,20 @@ import { formatSkillEffect, skillMeta, turnsToYears } from '../../utils/educatio
 import { EngineerAvatar, SkillChip } from './EducationBadges';
 import { CareerMeter, EngineerLevelCell } from './EngineerCells';
 import EngineerPerkChip from '../government/EngineerPerkChip';
+import DossierHeader from '../dossier/DossierHeader';
+import { ErrorState, GameButton, LoadingState } from '../ui';
 
 const CAREER_ICONS = Object.freeze({
   graduated: '🎓', hired: '➜', switched: '⇄', lost_job: '✕', migrated: '✈', promoted: '▲',
-  government: '🏛', government_left: '↩', perk: '★'
+  government: '🏛', government_left: '↩', diplomat: '✉', diplomat_left: '↩', perk: '★'
 });
 
 function EngineerFacts({ simulationId, engineer }) {
   return (
     <dl className="engineer-detail-facts">
-      <div><dt>Univerzitet</dt><dd>{engineer.universityName || '-'} <small className="muted-text">(potez {engineer.graduatedTurn})</small></dd></div>
-      <div><dt>Drzavljanstvo</dt><dd><Link to={statePath(simulationId, engineer.nationalityStateId)}>{engineer.nationalityName}</Link></dd></div>
+      <div><dt>Univerzitet</dt><dd>{engineer.universityName || '-'} <small className="ui-muted">(potez {engineer.graduatedTurn})</small></dd></div>
+      <div><dt>Nacionalnost</dt><dd>{engineer.nationalityName}</dd></div>
+      <div><dt>Drzavljanstvo</dt><dd><Link to={statePath(simulationId, engineer.homeStateId)}>{engineer.homeStateName}</Link></dd></div>
       <div><dt>Radi u drzavi</dt><dd><Link to={statePath(simulationId, engineer.workStateId)}>{engineer.workStateName}</Link></dd></div>
       {engineer.confederationId ? (
         <div><dt>Konfederacija</dt><dd><Link to={statePath(simulationId, engineer.confederationId)}>{engineer.confederationName}</Link></dd></div>
@@ -28,6 +31,9 @@ function EngineerFacts({ simulationId, engineer }) {
               {engineer.governmentPostLabel} (vlada {engineer.governmentStateName ?? engineer.workStateName})
             </Link>
           ) : null}
+          {engineer.status === 'diplomat' ? (
+            <Link to={statePath(simulationId, engineer.embassyHostStateId)}>Diplomata (ambasada u drzavi {engineer.embassyHostStateName})</Link>
+          ) : null}
           {engineer.status === 'employed'
             ? <Link to={cityPath(simulationId, engineer.cityId)}>{engineer.factoryName} ({engineer.cityName})</Link>
             : null}
@@ -38,7 +44,7 @@ function EngineerFacts({ simulationId, engineer }) {
         <dt>Perk</dt>
         <dd>
           <EngineerPerkChip engineer={engineer} showMinistry />
-          <small className="muted-text"> {engineer.perkDescription} (na punoj snazi)</small>
+          <small className="ui-muted"> {engineer.perkDescription} (na punoj snazi)</small>
         </dd>
       </div>
       <div><dt>Selidbe</dt><dd>{engineer.migrations}</dd></div>
@@ -51,16 +57,16 @@ function EngineerOutlook({ engineer }) {
   return (
     <div className="engineer-detail-outlook">
       <div>
-        <span className="muted-text">Doprinos fabrici</span>
+        <span className="ui-muted">Doprinos fabrici</span>
         <strong className={engineer.contribution ? 'positive' : ''}>
           {engineer.contribution ? formatSkillEffect(engineer.skill, engineer.contribution) : 'nema (bez posla)'}
         </strong>
-        <small className="muted-text">{meta.label}: {meta.effect}</small>
+        <small className="ui-muted">{meta.label}: {meta.effect}</small>
       </div>
       <div>
-        <span className="muted-text">Projekcija do penzije</span>
+        <span className="ui-muted">Projekcija do penzije</span>
         <strong>Nv. {engineer.projectedFinalLevel}</strong>
-        <small className="muted-text">
+        <small className="ui-muted">
           {engineer.status === 'employed'
             ? `za ${turnsToYears(engineer.remainingTurns)} u sadasnjoj fabrici`
             : 'bez posla ne skuplja iskustvo'}
@@ -68,6 +74,24 @@ function EngineerOutlook({ engineer }) {
       </div>
     </div>
   );
+}
+
+function buildEngineerTiles(engineer) {
+  return [
+    { key: 'level', label: 'Nivo', value: `Nv. ${engineer.level}`, hint: `${Math.round(engineer.xpIntoLevel)} / ${engineer.xpForNextLevel} XP` },
+    {
+      key: 'job',
+      label: 'Posao',
+      value: engineer.status === 'government' ? 'Vlada' : engineer.status === 'diplomat' ? 'Ambasada' : engineer.status === 'employed' ? 'Fabrika' : 'Nezaposlen',
+      tone: engineer.status === 'unemployed' ? 'red' : undefined
+    },
+    {
+      key: 'perk',
+      label: 'Perk',
+      value: engineer.perkLabel ? `${engineer.perkLabel} · ${engineer.perkLevel}` : '—',
+      hint: engineer.perkMinistryLabel || 'bez perka'
+    }
+  ];
 }
 
 function EngineerDetailPanel({ simulationId, engineer, error, isLoading, onClose }) {
@@ -78,20 +102,21 @@ function EngineerDetailPanel({ simulationId, engineer, error, isLoading, onClose
   }, [onClose]);
 
   return (
-    <aside className="engineer-detail-panel" aria-label="Detalj inzenjera">
-      <button type="button" className="city-factory-icon-button engineer-detail-close" title="Zatvori (Esc)" onClick={onClose}>✕</button>
-      {isLoading ? <p className="muted-text">Ucitavanje inzenjera...</p> : null}
-      {error ? <p className="form-message error">{error}</p> : null}
+    <aside className="engineer-detail-panel ui-panel" aria-label="Detalj inzenjera">
+      <GameButton type="button" variant="ghost" className="engineer-detail-close" title="Zatvori (Esc)" onClick={onClose}>✕</GameButton>
+      {isLoading ? <LoadingState message="Ucitavanje inzenjera..." /> : null}
+      {error ? <ErrorState title="Inzenjer nije ucitan" message={error} /> : null}
       {engineer ? (
         <>
-          <header className="engineer-detail-head">
-            <EngineerAvatar engineer={engineer} size="xl" />
-            <div>
-              <h2>{engineer.fullName}</h2>
-              <SkillChip skill={engineer.skill} />
-              {engineer.isEmigrant ? <span className="engineer-emigrant">iseljenik iz: {engineer.homeStateName}</span> : null}
-            </div>
-          </header>
+          <DossierHeader
+            color={engineer.workStateColor || 'var(--ui-gold)'}
+            emblem={<EngineerAvatar engineer={engineer} size="xl" />}
+            eyebrow="Dosije inzenjera"
+            title={engineer.fullName}
+            badges={<SkillChip skill={engineer.skill} />}
+            relation={engineer.isEmigrant ? <span className="engineer-emigrant">iseljenik iz: {engineer.homeStateName}</span> : null}
+            tiles={buildEngineerTiles(engineer)}
+          />
           <EngineerLevelCell engineer={engineer} />
           <CareerMeter remainingTurns={engineer.remainingTurns} />
           <EngineerOutlook engineer={engineer} />
@@ -102,7 +127,7 @@ function EngineerDetailPanel({ simulationId, engineer, error, isLoading, onClose
               <li key={`${entry.turn}-${index}`} className={`career-${entry.type}`}>
                 <span className="engineer-career-icon" aria-hidden="true">{CAREER_ICONS[entry.type] ?? '•'}</span>
                 <span>{entry.text}</span>
-                <small className="muted-text">potez {entry.turn}</small>
+                <small className="ui-muted">potez {entry.turn}</small>
               </li>
             ))}
           </ol>

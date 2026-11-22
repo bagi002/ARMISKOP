@@ -2,7 +2,7 @@ import { ministryColor } from '../../utils/governmentUi';
 
 // Perk inzenjera (REQ-SW-308): naziv, nivo i ministarstvo; opis efekta u tooltipu.
 function EngineerPerkChip({ engineer, showMinistry = false }) {
-  if (!engineer.perkLabel) return <span className="muted-text">-</span>;
+  if (!engineer.perkLabel) return <span className="ui-muted">-</span>;
   return (
     <span
       className="gov-perk-badge"

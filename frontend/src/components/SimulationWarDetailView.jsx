@@ -1,5 +1,6 @@
 import PeaceAgreementModal from './PeaceAgreementModal';
-import SimulationSidebar from './SimulationSidebar';
+import PeaceNegotiationPanel from './PeaceNegotiationPanel';
+import { useMultiplayer } from '../context/MultiplayerContext';
 import WarBattlesPanel from './WarBattlesPanel';
 import WarDetailHeader from './WarDetailHeader';
 import WarDetailTabs from './WarDetailTabs';
@@ -10,8 +11,10 @@ import WarRenameModal from './WarRenameModal';
 import WarSidesPanel from './WarSidesPanel';
 import WarTimelinePanel from './WarTimelinePanel';
 import { formatPoints, formatTerritory, formatWarDate } from '../utils/simulationWarsUi';
+import { orderWarBattles } from '../utils/warHubUi';
+import { GamePanel } from './ui';
 
-function WarDetailModals({ detail, modal, isSaving, actions }) {
+function WarDetailModals({ detail, modal, isSaving, actions, usesSeats }) {
   const { war, sides, activeBattles, availableParticipantOptions, confederationMembers } = detail;
 
   if (modal.name === 'participants') {
@@ -39,9 +42,30 @@ function WarDetailModals({ detail, modal, isSaving, actions }) {
     );
   }
 
+  // Kontra-ponuda (REQ-SW-609): carobnjak pocinje od uslova tekuce runde.
+  if (modal.name === 'counter' && modal.negotiation) {
+    const round = modal.negotiation.rounds[modal.negotiation.rounds.length - 1];
+    return (
+      <PeaceAgreementModal
+        simulationId={detail.simulation.id}
+        war={war}
+        sides={sides}
+        activeBattles={activeBattles}
+        confederationMembers={confederationMembers}
+        isSaving={isSaving}
+        errorMessage={modal.error}
+        onClose={actions.closeModal}
+        onSubmit={(payload) => actions.counterPeace(modal.negotiation.id, payload)}
+        purpose="counter"
+        initialBody={round?.body ?? null}
+      />
+    );
+  }
+
   if (modal.name === 'peace') {
     return (
       <PeaceAgreementModal
+        purpose={usesSeats ? 'propose' : 'sign'}
         simulationId={detail.simulation.id}
         war={war}
         sides={sides}
@@ -58,20 +82,21 @@ function WarDetailModals({ detail, modal, isSaving, actions }) {
   return null;
 }
 
-function SimulationWarDetailView({ detail, activeTab, modal, isSaving, actions }) {
+function SimulationWarDetailView({ detail, activeTab, modal, isSaving, actions, negotiations }) {
   const { simulation, war, sides, activeBattles, completedBattles, peaceAgreements, timeline } = detail;
+  const multiplayer = useMultiplayer();
+  const participants = [...sides.A.participants, ...sides.B.participants];
+  const ownedStateIds = new Set((multiplayer.ownedStates ?? []).map((state) => Number(state.id)));
   const tabs = [
     { key: 'overview', label: 'Pregled' },
-    { key: 'active', label: 'Aktivne bitke', count: activeBattles.length },
-    { key: 'completed', label: 'Zavrsene bitke', count: completedBattles.length },
+    { key: 'battles', label: 'Bitke', count: activeBattles.length + completedBattles.length, alert: activeBattles.length ? `${activeBattles.length} u toku` : '' },
+    ...(multiplayer.usesSeats ? [{ key: 'negotiations', label: 'Pregovori', count: negotiations?.openCount ?? 0 }] : []),
     { key: 'peace', label: 'Mirovni sporazumi', count: peaceAgreements.length },
     { key: 'timeline', label: 'Hronologija', count: timeline.length }
   ];
 
   return (
-    <div className="simulation-home-layout">
-      <SimulationSidebar mode="simulation" simulationId={simulation.id} activeItem="wars" />
-      <div className="simulation-main-content">
+    <div className="dossier-page war-room">
         <WarDetailHeader
           simulationId={simulation.id}
           simulation={simulation}
@@ -109,44 +134,39 @@ function SimulationWarDetailView({ detail, activeTab, modal, isSaving, actions }
           ]}
         />
 
-        <section className="panel-card war-detail-body">
+        <GamePanel chamfered={false} className="war-detail-body">
           <WarDetailTabs tabs={tabs} activeTab={activeTab} onSelect={actions.setActiveTab} />
 
           {activeTab === 'overview' ? <WarSidesPanel sides={sides} leadingSide={war.leadingSide} /> : null}
 
-          {activeTab === 'active' ? (
+          {activeTab === 'battles' ? (
             <WarBattlesPanel
-              battles={activeBattles}
+              battles={orderWarBattles(activeBattles, completedBattles, multiplayer.usesSeats ? ownedStateIds : null)}
               simulationId={simulation.id}
               warId={war.id}
-              emptyTitle="Nema aktivnih bitaka."
+              emptyTitle="Nema bitaka."
               emptyHint={
                 war.status === 'active'
                   ? war.activeCeasefire
                     ? `Nove bitke su blokirane do ${formatWarDate(war.activeCeasefire.ceasefireUntilYear, war.activeCeasefire.ceasefireUntilMonth)}.`
                     : 'Bitka nastaje kada se jedinice strana sretnu na mapi.'
-                  : 'Zavrsen rat vise ne moze imati aktivne bitke.'
+                  : 'Rat je zavrsen bez bitaka.'
               }
             />
           ) : null}
 
-          {activeTab === 'completed' ? (
-            <WarBattlesPanel
-              battles={completedBattles}
-              simulationId={simulation.id}
-              warId={war.id}
-              emptyTitle="Nema zavrsenih bitaka."
-              emptyHint="Rezultati bitaka pojavice se ovde po njihovom zavrsetku."
-            />
+          {activeTab === 'negotiations' && negotiations ? (
+            <PeaceNegotiationPanel negotiations={negotiations.negotiations} error={negotiations.error} participants={participants}
+              players={multiplayer.players ?? []} busyId={negotiations.busyId} onAction={negotiations.act}
+              onCounter={(negotiation) => actions.openModal('counter', { negotiation })} />
           ) : null}
 
           {activeTab === 'peace' ? <WarPeacePanel simulationId={simulation.id} peaceAgreements={peaceAgreements} /> : null}
 
           {activeTab === 'timeline' ? <WarTimelinePanel timeline={timeline} /> : null}
-        </section>
-      </div>
+        </GamePanel>
 
-      <WarDetailModals detail={detail} modal={modal} isSaving={isSaving} actions={actions} />
+      <WarDetailModals detail={detail} modal={modal} isSaving={isSaving} actions={actions} usesSeats={multiplayer.usesSeats} />
     </div>
   );
 }

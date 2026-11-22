@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { GameButton } from './ui';
+
 
 // Potvrda se trazi u samom UI-u umesto kroz sistemski confirm dijalog, koji u
 // nekim ugradjenim pregledacima nikada ne prikaze pitanje.
@@ -7,29 +9,25 @@ function UnConfirmAction({ label, confirmLabel, question, tone = 'danger', isBus
 
   if (!isConfirming) {
     return (
-      <button type="button" className={`button ${tone}`} disabled={isBusy} onClick={() => setIsConfirming(true)}>
+      <GameButton disabled={isBusy} onClick={() => setIsConfirming(true)} variant={tone}>
         {label}
-      </button>
+      </GameButton>
     );
   }
 
   return (
     <div className="un-confirm">
       <span className="un-confirm-question">{question}</span>
-      <button
-        type="button"
-        className={`button ${tone}`}
-        disabled={isBusy}
-        onClick={async () => {
+      <GameButton disabled={isBusy} variant={tone} onClick={async () => {
           await onConfirm();
           setIsConfirming(false);
         }}
       >
         {confirmLabel}
-      </button>
-      <button type="button" className="button ghost" disabled={isBusy} onClick={() => setIsConfirming(false)}>
+      </GameButton>
+      <GameButton variant="ghost" disabled={isBusy} onClick={() => setIsConfirming(false)}>
         Odustani
-      </button>
+      </GameButton>
     </div>
   );
 }

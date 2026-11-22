@@ -12,7 +12,7 @@ function ComposerStep({ number, title, hint, children }) {
         <span>{number}</span>
         <div>
           <h4>{title}</h4>
-          <p className="muted-text">{hint}</p>
+          <p className="ui-muted">{hint}</p>
         </div>
       </header>
       {children}
@@ -48,7 +48,7 @@ function UnResolutionComposer({ memberStates, resolutions, mandateWarOptions = [
       <section className="un-block">
         <header className="un-block-head">
           <h3>Predlog rezolucije</h3>
-          <p className="muted-text">Rezoluciju moze predloziti samo aktivna clanica UN.</p>
+          <p className="ui-muted">Rezoluciju moze predloziti samo aktivna clanica UN.</p>
         </header>
       </section>
     );
@@ -58,7 +58,7 @@ function UnResolutionComposer({ memberStates, resolutions, mandateWarOptions = [
     <section className="un-block un-composer">
       <header className="un-block-head">
         <h3>Predlog rezolucije</h3>
-        <p className="muted-text">
+        <p className="ui-muted">
           Vrsta kaze da li je rezolucija nova, menja ili ukida postojece. Sadrzaj cine odredbe koje se slobodno kombinuju,
           a svako pravilo moze vaziti za sve clanice ili samo za izabrane.
         </p>

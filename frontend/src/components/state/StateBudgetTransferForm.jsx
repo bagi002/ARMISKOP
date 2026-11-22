@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { transferStateBudgetPot } from '../../api/simulationStateFinanceApi';
 import { formatEur } from '../../utils/cityEconomyUi';
 import { resolvePotMeta } from '../../utils/stateBudgetPotsUi';
-import DashCard from './DashCard';
+import { GameButton } from '../ui';
+
 
 const QUICK_SHARES = [0.25, 0.5, 1];
 
@@ -20,7 +21,7 @@ function PotSelect({ label, value, categories, onChange }) {
 }
 
 // Rucni prenos sredstava izmedju budzeta iste drzave (ukupan budzet ostaje isti).
-function StateBudgetTransferForm({ simulationId, stateId, categories, onChanged }) {
+function StateBudgetTransferForm({ simulationId, stateId, categories, onChanged, onDone = null }) {
   const [from, setFrom] = useState('industry');
   const [to, setTo] = useState('military');
   const [amount, setAmount] = useState('');
@@ -39,6 +40,7 @@ function StateBudgetTransferForm({ simulationId, stateId, categories, onChanged 
       setMessage({ tone: 'success', text: `Prebaceno ${formatEur(value)}.` });
       setAmount('');
       onChanged();
+      onDone?.(value);
     } catch (error) {
       setMessage({ tone: 'error', text: error.message });
     } finally {
@@ -47,7 +49,8 @@ function StateBudgetTransferForm({ simulationId, stateId, categories, onChanged 
   };
 
   return (
-    <DashCard title="Prenos izmedju budzeta" meta="ukupan budzet drzave se ne menja" className="budget-transfer-card">
+    <div className="budget-transfer-card">
+      <p className="so-note">Ukupan budzet drzave se ne mijenja; novac prelazi iz jednog namjenskog budzeta u drugi.</p>
       <form className="budget-transfer" onSubmit={submit}>
         <PotSelect label="Iz budzeta" value={from} categories={categories} onChange={setFrom} />
         <button type="button" className="budget-transfer-swap" aria-label="Zameni smer" onClick={() => { setFrom(to); setTo(from); }}>⇄</button>
@@ -63,12 +66,12 @@ function StateBudgetTransferForm({ simulationId, stateId, categories, onChanged 
             ))}
           </div>
         </label>
-        <button type="submit" className="button" disabled={!canSubmit}>Prebaci</button>
+        <GameButton type="submit" disabled={!canSubmit}>Prebaci</GameButton>
       </form>
       {from === to ? <p className="form-message error">Izaberi dva razlicita budzeta.</p> : null}
       {tooMuch ? <p className="form-message error">U izvornom budzetu je dostupno najvise {formatEur(available)}.</p> : null}
       {message ? <p className={`form-message ${message.tone}`}>{message.text}</p> : null}
-    </DashCard>
+    </div>
   );
 }
 

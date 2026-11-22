@@ -2,6 +2,8 @@ import { useRef, useState } from 'react';
 import ArmyWeaponMarketPicker from './ArmyWeaponMarketPicker';
 import ArmyWeaponPurchaseSummary from './ArmyWeaponPurchaseSummary';
 import { formatRoundedCurrency } from '../utils/displayNumber';
+import { GameButton } from './ui';
+
 
 function ArmyPurchaseWorkspace({ purchase, draft, groups, army, terms, onTermsChange, timeline, onFieldChange,
   selectedCategory, onCategoryChange, sortKey, onSortChange, weapons, isLoading, loadError, onRetry, isBusy, error, onSubmit }) {
@@ -38,12 +40,12 @@ function ArmyPurchaseWorkspace({ purchase, draft, groups, army, terms, onTermsCh
               : `Procjena ${formatRoundedCurrency(purchase.totalPurchaseCost)}`}</span>
           </> : <><strong>Izaberi naoruzanje iz liste</strong><span>Poeni i karakteristike prikazani su po komadu.</span></>}
         </div>
-        {selected ? <button type="button" className="button secondary army-purchase-mobile-next" onClick={() => {
+        {selected ? <GameButton className="army-purchase-mobile-next" onClick={() => {
           setMobileCatalog(false); requestAnimationFrame(() => quantityRef.current?.focus());
-        }}>Nastavi narudzbinu →</button> : null}
-        <button type="submit" className="button primary army-purchase-submit" disabled={isBusy || !purchase.canSubmit}>
+        }}>Nastavi narudzbinu →</GameButton> : null}
+        <GameButton variant="primary" className="army-purchase-submit" type="submit" disabled={isBusy || !purchase.canSubmit}>
           {isBusy ? 'Kompanija razmatra...' : purchase.exceedsCapacity ? 'Posalji upit →' : 'Zatrazi ponudu →'}
-        </button>
+        </GameButton>
       </footer>
     </form>
   );

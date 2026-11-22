@@ -3,6 +3,7 @@ import { OFFER_SORT_OPTIONS, filterAndSortOffers } from '../../utils/marketOffer
 import { countByCategory } from '../../utils/weaponCategoryUi';
 import MarketCategoryChips from '../market/MarketCategoryChips';
 import WeaponOfferCard from '../market/WeaponOfferCard';
+import { EmptyState, GameButton } from '../ui';
 import MarketOffersTable from './MarketOffersTable';
 
 const VIEW_STORAGE_KEY = 'armiskop.market.view';
@@ -41,21 +42,19 @@ function MarketOffersTab({ offers, companies, timeline, canRequest, onRequest })
         </label>
         <span className="market-offers-count">{visible.length} / {offers.length}</span>
         <div className="market-view-switch" role="group" aria-label="Prikaz">
-          <button type="button" className={view === 'cards' ? 'active' : ''} onClick={() => changeView('cards')}>Kartice</button>
-          <button type="button" className={view === 'table' ? 'active' : ''} onClick={() => changeView('table')}>Tabela</button>
+          <GameButton size="small" variant={view === 'cards' ? 'primary' : 'ghost'} aria-pressed={view === 'cards'} onClick={() => changeView('cards')}>Kartice</GameButton>
+          <GameButton size="small" variant={view === 'table' ? 'primary' : 'ghost'} aria-pressed={view === 'table'} onClick={() => changeView('table')}>Tabela</GameButton>
         </div>
       </div>
 
-      {visible.length === 0 ? <p className="panel-card muted-text">Nema ponuda za izabrane filtere.</p> : null}
+      {visible.length === 0 ? <EmptyState title="Nema ponuda" message="Nijedna ponuda ne odgovara izabranim filterima." /> : null}
       {visible.length > 0 && view === 'cards' ? (
         <div className="weapon-card-grid">
           {visible.map((offer) => <WeaponOfferCard key={offer.id} offer={offer} timeline={timeline} canRequest={canRequest} onRequest={onRequest} />)}
         </div>
       ) : null}
       {visible.length > 0 && view === 'table' ? (
-        <div className="panel-card market-overview-card">
-          <MarketOffersTable offers={visible} timeline={timeline} canRequest={canRequest} onRequest={onRequest} />
-        </div>
+        <MarketOffersTable offers={visible} timeline={timeline} canRequest={canRequest} onRequest={onRequest} />
       ) : null}
     </section>
   );

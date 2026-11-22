@@ -21,7 +21,7 @@ function detectExile(prev, next, turnNumber) {
   const before = countCities(prev.cities);
   const after = countCities(next.cities);
   return Object.keys(prev.states)
-    .filter((id) => (before.get(id) ?? 0) > 0 && !after.get(id) && next.stateNames?.[id])
+    .filter((id) => (before.get(id) ?? 0) > 0 && !after.get(id) && next.stateNames?.[id] && !next.unifiedStateIds?.includes(Number(id)))
     .map((id) => {
       const occupiers = [...new Set(Object.values(next.cities)
         .filter((city) => String(city.occupiedFromStateId) === id).map((city) => String(city.stateId)))];
@@ -88,16 +88,20 @@ function detectTreasury(prev, next, turnNumber) {
   return [event(turnNumber, 'un_treasury_empty', 'un', 'un', 40, { previous: before, value: after })];
 }
 
+function nationalityRef(id, snapshot) {
+  return { nationalityId: Number(id), name: snapshot.nationalityNames?.[id] ?? `Nacionalnost #${id}` };
+}
+
 // Promena vecinske nacionalnosti grada (bez gradova koji nemaju podatke o sastavu).
 function detectCityMajority(prev, next, turnNumber) {
   return Object.entries(next.cities).flatMap(([id, city]) => {
-    const before = prev.cities?.[id]?.majority;
-    if (!before || !city.majority || before === city.majority) return [];
+    const before = prev.cities?.[id]?.majorityNationality;
+    if (!before || !city.majorityNationality || before === city.majorityNationality) return [];
     return [event(turnNumber, 'city_majority', id, 'politics', 40, {
       city: { id: Number(id), name: city.name },
       state: stateRef(city.stateId, next),
-      nationality: stateRef(city.majority, next),
-      previous: stateRef(before, next),
+      nationality: nationalityRef(city.majorityNationality, next),
+      previous: nationalityRef(before, next),
       share: city.majorityShare ?? null
     })];
   });

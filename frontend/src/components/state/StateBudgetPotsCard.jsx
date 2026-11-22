@@ -2,46 +2,49 @@ import { useEffect, useState } from 'react';
 import { saveStateBudgetShares } from '../../api/simulationStateFinanceApi';
 import { useMultiplayer } from '../../context/MultiplayerContext';
 import { formatEur } from '../../utils/cityEconomyUi';
-import {
-  describeShareDraft,
-  fillRemainder,
-  isDraftDirty,
-  parseShares,
-  sharesFromBudgets,
-  summarizePots
-} from '../../utils/stateBudgetPotsUi';
-import DashCard from './DashCard';
+import { describeShareDraft, fillRemainder, isDraftDirty, parseShares, sharesFromBudgets, summarizePots } from '../../utils/stateBudgetPotsUi';
+import { describeShareChanges } from '../../utils/stateMoneyFlowUi';
+import { EmptyState, GameButton, GameModal, GamePanel, StatTile } from '../ui';
 import StateBudgetAllocationBar from './StateBudgetAllocationBar';
 import StateBudgetPotTile from './StateBudgetPotTile';
 import StateBudgetTransferForm from './StateBudgetTransferForm';
 
-function SummaryTile({ label, value, hint, tone = '' }) {
+function ChangePreview({ changes }) {
+  if (!changes.length) return null;
   return (
-    <div className={`budget-summary-tile ${tone}`}>
-      <span>{label}</span>
-      <strong>{value}</strong>
-      {hint ? <small>{hint}</small> : null}
+    <div className="se-changes" aria-live="polite">
+      <span className="ui-eyebrow">Sta se mijenja pri cuvanju</span>
+      <ul>
+        {changes.map((change) => (
+          <li key={change.key}>
+            <span>{change.label}</span>
+            <b>{change.from}% → {change.to}%</b>
+            <small className={change.inflowDelta < 0 ? 'is-negative' : 'is-positive'}>{change.inflowText} po potezu</small>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
 
-// Pod-kartica "Budzeti" (REQ-SW-307): sazetak, kartica po budzetu sa procentom priliva, raspodela i prenos.
+// Tema "Budzeti" (REQ-SW-307, REQ-SW-623): pokazatelji, budzet po kartici sa klizacem procenta i pokrivenoscu
+// obaveza, raspodjela priliva sa pregledom izmjena prije cuvanja i prenos izmedju budzeta u modalu.
 function StateBudgetPotsCard({ simulationId, stateId, budgets, onChanged }) {
   const { ownsState } = useMultiplayer();
   const canEdit = ownsState(stateId);
   const [draft, setDraft] = useState(() => sharesFromBudgets(budgets));
   const [message, setMessage] = useState(null);
   const [saving, setSaving] = useState(false);
+  const [isTransferOpen, setTransferOpen] = useState(false);
 
   useEffect(() => { setDraft(sharesFromBudgets(budgets)); }, [budgets]);
 
-  if (!budgets?.enabled) {
-    return <DashCard title="Budzeti"><p className="muted-text">Ova drzava nema podeljen budzet.</p></DashCard>;
-  }
+  if (!budgets?.enabled) return <EmptyState title="Budzet nije podijeljen" message="Ova drzava nema namjenske budzete." />;
   const { categories, expectedIncome, total } = budgets;
   const status = describeShareDraft(draft, categories);
   const summary = summarizePots(budgets);
   const dirty = isDraftDirty(draft, categories);
+  const warnings = summary.negative.length + summary.corrected.length;
   const changeShare = (key, value) => setDraft((current) => ({ ...current, [key]: value }));
 
   const save = async () => {
@@ -59,17 +62,30 @@ function StateBudgetPotsCard({ simulationId, stateId, budgets, onChanged }) {
 
   return (
     <div className="budget-pots-view">
-      <section className="budget-summary">
-        <SummaryTile label="Ukupno u budzetima" value={formatEur(total)} hint="zbir svih kasa = budzet drzave" />
-        <SummaryTile label="Ocekivani priliv" value={`+${formatEur(expectedIncome)}`} hint="deli se po procentima" tone="is-good" />
-        <SummaryTile label="Obaveze sledeceg obracuna" value={`-${formatEur(summary.mandatory)}`} hint="odrzavanje, rate, UN..." tone="is-bad" />
-        <SummaryTile
-          label="Upozorenja"
-          value={summary.negative.length || summary.corrected.length ? `${summary.negative.length + summary.corrected.length}` : 'Nema'}
-          hint={[summary.negative.length ? `u minusu: ${summary.negative.join(', ')}` : '', summary.corrected.length ? `sa minimumom: ${summary.corrected.join(', ')}` : ''].filter(Boolean).join(' | ') || 'svi budzeti pokrivaju obaveze'}
-          tone={summary.negative.length ? 'is-bad' : summary.corrected.length ? 'is-warn' : ''}
-        />
-      </section>
+      <div className="se-kpis">
+        <StatTile label="Ukupno u budzetima" value={formatEur(total)} hint="zbir svih kasa = budzet drzave" tone="gold" />
+        <StatTile label="Ocekivani priliv" value={`+${formatEur(expectedIncome)}`} hint="dijeli se po procentima" tone="green" />
+        <StatTile label="Obaveze sljedeceg obracuna" value={`−${formatEur(summary.mandatory)}`} hint="odrzavanje, rate, UN..." tone="red" />
+        <StatTile label="Upozorenja" value={warnings ? String(warnings) : 'Nema'} tone={summary.negative.length ? 'red' : warnings ? 'gold' : 'neutral'}
+          hint={[summary.negative.length ? `u minusu: ${summary.negative.join(', ')}` : '', summary.corrected.length ? `sa minimumom: ${summary.corrected.join(', ')}` : ''].filter(Boolean).join(' · ') || 'svi budzeti pokrivaju obaveze'} />
+      </div>
+
+      <GamePanel className="budget-allocation-card" eyebrow={canEdit ? 'Odluka' : 'samo vlasnik drzave mijenja procente'} title="Raspodjela priliva" accent="gold" chamfered={false}>
+        <StateBudgetAllocationBar categories={categories} draft={draft} total={status.total} />
+        <ChangePreview changes={describeShareChanges(draft, categories, expectedIncome)} />
+        <div className="budget-allocation-actions">
+          <span className={`budget-pill ${status.total === 100 ? 'is-good' : 'is-bad'}`}>Zbir {status.total}% {status.total === 100 ? '' : '(mora biti 100%)'}</span>
+          {canEdit ? (
+            <div className="budget-allocation-buttons">
+              <GameButton variant="ghost" onClick={() => setTransferOpen(true)}>⇄ Prenesi izmedju budzeta</GameButton>
+              <GameButton variant="ghost" onClick={() => setDraft(fillRemainder(draft))} disabled={status.total === 100}>Dopuni do 100%</GameButton>
+              <GameButton variant="ghost" onClick={() => setDraft(sharesFromBudgets(budgets))} disabled={!dirty}>Ponisti</GameButton>
+              <GameButton variant="primary" disabled={!status.isValid || !dirty || saving} onClick={save}>{saving ? 'Cuvanje...' : 'Sacuvaj procente'}</GameButton>
+            </div>
+          ) : null}
+        </div>
+        {message ? <p className={`so-note${message.tone === 'error' ? ' is-error' : ''}`} role="status">{message.text}</p> : null}
+      </GamePanel>
 
       <div className="budget-pots-grid">
         {categories.map((entry) => (
@@ -77,34 +93,20 @@ function StateBudgetPotsCard({ simulationId, stateId, budgets, onChanged }) {
         ))}
       </div>
 
-      <DashCard title="Raspodela priliva" meta={canEdit ? null : 'samo vlasnik drzave menja procente'} className="budget-allocation-card">
-        <StateBudgetAllocationBar categories={categories} draft={draft} total={status.total} />
-        <div className="budget-allocation-actions">
-          <span className={`budget-pill ${status.total === 100 ? 'is-good' : 'is-bad'}`}>Zbir {status.total}% {status.total === 100 ? '' : '(mora biti 100%)'}</span>
-          {dirty ? <span className="budget-pill is-warn">Nesacuvane izmene</span> : null}
-          {canEdit ? (
-            <div className="budget-allocation-buttons">
-              <button type="button" className="button ghost" onClick={() => setDraft(fillRemainder(draft))} disabled={status.total === 100}>Dopuni do 100%</button>
-              <button type="button" className="button ghost" onClick={() => setDraft(sharesFromBudgets(budgets))} disabled={!dirty}>Ponisti</button>
-              <button type="button" className="button" disabled={!status.isValid || !dirty || saving} onClick={save}>{saving ? 'Cuvanje...' : 'Sacuvaj procente'}</button>
-            </div>
-          ) : null}
-        </div>
-        {message ? <p className={`form-message ${message.tone}`}>{message.text}</p> : null}
-      </DashCard>
-
-      {canEdit ? <StateBudgetTransferForm simulationId={simulationId} stateId={stateId} categories={categories} onChanged={onChanged} /> : null}
-
       <details className="budget-rules">
         <summary>Kako rade budzeti</summary>
         <ul>
-          <li>Svako primanje drzave deli se po procentima priliva; novac u budzetu ostaje i za sledece poteze.</li>
-          <li>Rashod se placa samo iz svog budzeta; ako u njemu nema dovoljno sredstava, akcija se odbija (na stranici akcije vidi se samo taj budzet).</li>
-          <li>Obavezni rashodi poteza (odrzavanje, rate, UN) placaju se uvek, pa budzet moze otici u minus.</li>
-          <li>Minimum je procenat koji pokriva obaveze sledeceg obracuna koje stanje budzeta ne pokriva; procenat ispod minimuma automatski se podize na pocetku poteza.</li>
-          <li>Sa opcijom premijera "Godisnji budzet" vlada sama postavlja procente u ciklusu; rucna izmjena vazi do sledeceg redovnog ciklusa.</li>
+          <li>Svako primanje drzave dijeli se po procentima priliva; novac u budzetu ostaje i za sljedece poteze.</li>
+          <li>Rashod se placa samo iz svog budzeta; ako u njemu nema dovoljno sredstava, akcija se odbija.</li>
+          <li>Obavezni rashodi poteza (odrzavanje, rate, UN) placaju se uvijek, pa budzet moze otici u minus.</li>
+          <li>Minimum je procenat koji pokriva obaveze sljedeceg obracuna koje stanje budzeta ne pokriva; procenat ispod minimuma automatski se podize na pocetku poteza.</li>
+          <li>Sa opcijom premijera "Godisnji budzet" vlada sama postavlja procente u ciklusu; rucna izmjena vazi do sljedeceg redovnog ciklusa.</li>
         </ul>
       </details>
+
+      <GameModal isOpen={isTransferOpen} eyebrow="Budzeti" title="Prenos izmedju budzeta" onClose={() => setTransferOpen(false)}>
+        <StateBudgetTransferForm simulationId={simulationId} stateId={stateId} categories={categories} onChanged={onChanged} onDone={() => setTransferOpen(false)} />
+      </GameModal>
     </div>
   );
 }

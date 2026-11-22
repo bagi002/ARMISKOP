@@ -5,6 +5,8 @@ import { BRUSH_OPTIONS, brushOutlinePolygons } from '../utils/peaceMapBrushUi';
 import { applyBrushSelection, buildPeaceOverlayPaths, describeRestorationError } from '../utils/peaceTerritorySelectionUi';
 import PeaceMapToolbar from './PeaceMapToolbar';
 import PeaceTerritoryMap from './map/PeaceTerritoryMap';
+import { GameButton } from './ui';
+
 
 const BRUSH_MODES = [['add', 'Dodaj'], ['remove', 'Ukloni'], ['pan', 'Pomeri mapu']];
 
@@ -36,11 +38,11 @@ function PeaceRestorationMapPicker({ draft, update, territoryMap, donorStateId, 
         canUndo={stroke.canUndo && !isBusy}
         onUndo={stroke.undo}
       >
-        <button type="button" className="button ghost" onClick={() => stroke.recordChange([])} disabled={isBusy || selection.length === 0}>
+        <GameButton variant="ghost" onClick={() => stroke.recordChange([])} disabled={isBusy || selection.length === 0}>
           Ocisti izbor
-        </button>
+        </GameButton>
       </PeaceMapToolbar>
-      {!donorStateId ? <p className="war-modal-note">Izaberi davaoca da bi birao teritoriju na mapi.</p> : null}
+      {!donorStateId ? <p className="so-note">Izaberi davaoca da bi birao teritoriju na mapi.</p> : null}
       <PeaceTerritoryMap
         record={record}
         holders={holders}

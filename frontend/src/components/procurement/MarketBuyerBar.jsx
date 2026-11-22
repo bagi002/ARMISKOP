@@ -1,5 +1,5 @@
-import { Link } from 'react-router-dom';
 import { formatMoney } from '../../utils/procurementUi';
+import { GameButton, GamePanel } from '../ui';
 
 // Traka „Kupujes za“: drzava kupac, budzet i ugovorne obaveze narednih 8 poteza (REQ-SW-160, REQ-SW-163, REQ-SW-256).
 function BuyerFacts({ buyer }) {
@@ -19,7 +19,7 @@ function BuyerFacts({ buyer }) {
 
 function MarketBuyerBar({ simulationId, buyers, buyerStateId, buyer, openNegotiations, onBuyerChange, onOpenNegotiations }) {
   return (
-    <section className="market-buyer-bar">
+    <GamePanel className="market-buyer-bar">
       <label className="market-buyer-select">
         <span>Kupujes za</span>
         <select value={buyerStateId ?? ''} onChange={(event) => onBuyerChange(event.target.value)}>
@@ -27,14 +27,14 @@ function MarketBuyerBar({ simulationId, buyers, buyerStateId, buyer, openNegotia
           {buyers.map((entry) => <option key={entry.id} value={entry.id}>{entry.name}</option>)}
         </select>
       </label>
-      {buyer ? <BuyerFacts buyer={buyer} /> : <p className="muted-text market-buyer-hint">Izaberi drzavu kupca da bi narucivao.</p>}
+      {buyer ? <BuyerFacts buyer={buyer} /> : <p className="ui-muted market-buyer-hint">Izaberi drzavu kupca da bi narucivao.</p>}
       <div className="market-buyer-links">
         {openNegotiations > 0 ? (
-          <button type="button" className="button secondary" onClick={onOpenNegotiations}>Otvoreni pregovori: {openNegotiations}</button>
+          <GameButton onClick={onOpenNegotiations}>Otvoreni pregovori: {openNegotiations}</GameButton>
         ) : null}
-        {buyer ? <Link className="button ghost" to={`/simulations/${simulationId}/states/${buyerStateId}?tab=armies`}>Vojske drzave</Link> : null}
+        {buyer ? <GameButton variant="ghost" to={`/simulations/${simulationId}/states/${buyerStateId}?tab=armies`}>Vojske drzave</GameButton> : null}
       </div>
-    </section>
+    </GamePanel>
   );
 }
 

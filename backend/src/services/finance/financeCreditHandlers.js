@@ -1,8 +1,9 @@
 import {
+  CREDIT_REJECT_COOLDOWN_TURNS, pickCreditTarget,
   resolveBorrowAmount, resolveCreditInterest, resolveShortfall, resolveSurplus, roundDown
 } from '../../../../shared/government/index.js';
 import { findProposedImfLoanId, listUnMemberIds } from '../../repositories/cabinet/cabinetLookupRepository.js';
-import { listOpenDecisionsByKind } from '../../repositories/government/pendingDecisionRepository.js';
+import { listDecisionsByKindSince, listOpenDecisionsByKind } from '../../repositories/government/pendingDecisionRepository.js';
 import { listRegularStateIds } from '../../repositories/premier/premierWarRepository.js';
 import { loadStateTurnIncomes } from '../../repositories/simulationStateIncomeRepository.js';
 import { withTransaction } from '../../repositories/simulationWarWriteHelpers.js';
@@ -95,7 +96,7 @@ async function executeBorrow({ simulationId, world, plan, params, report, turnNu
   }
 }
 
-async function planLend(world, params) {
+async function planLend(world, params, turnNumber) {
   const turnIncomes = await loadStateTurnIncomes(world.simulationId);
   const finance = await loadFinanceState(world.simulationId, world.stateId, turnIncomes);
   if (!finance) return { actions: [], skipped: ['Drzava nema podijeljen budzet.'], notes: [] };
@@ -113,8 +114,19 @@ async function planLend(world, params) {
     const need = other ? resolveShortfall(other, NEED_TURNS) : 0;
     if (need > 0) needy.push({ id, name: world.stateNames.get(id) ?? `Drzava ${id}`, relation, need });
   }
-  const target = needy.sort((left, right) => right.relation - left.relation || right.need - left.need)[0];
-  if (!target) return { actions: [], skipped: [], notes: [`Nijedna drzava sa odnosom bar ${params.minRelation} nema manjak kasa.`] };
+  if (!needy.length) return { actions: [], skipped: [], notes: [`Nijedna drzava sa odnosom bar ${params.minRelation} nema manjak kasa.`] };
+  // Jedna ponuda po primaocu (REQ-SW-674): zajmodavci idu redom, pa vide ponude koje su vec poslate u ovom potezu.
+  const turn = Number(turnNumber ?? world.turnNumber) || 0;
+  const { target, blocked } = pickCreditTarget({
+    needy,
+    lenderId: world.stateId,
+    turnNumber: turn,
+    offers: await listDecisionsByKindSince(world.simulationId, 'credit_offer', turn - CREDIT_REJECT_COOLDOWN_TURNS),
+    openRequests: await listOpenDecisionsByKind(world.simulationId, 'credit_request')
+  });
+  if (!target) {
+    return { actions: [], skipped: blocked.map((entry) => `${entry.name}: ${entry.reason}.`), notes: ['Nema drzave kojoj sada ima smisla ponuditi kredit.'] };
+  }
   const amount = Math.min(maxAmount, Math.max(roundDown(target.need), 1000));
   return {
     actions: [{ target, amount, reason: `Ponuda kredita ${eur(amount)} drzavi ${target.name} (odnos ${Math.round(target.relation)}, kamata ${params.interestPercent}%, ${params.installmentCount} rata)` }],

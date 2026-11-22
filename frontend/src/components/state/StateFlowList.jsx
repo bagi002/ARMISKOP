@@ -3,7 +3,7 @@ import { shareOf } from '../../utils/stateEconomyViewUi';
 
 // Kratka lista priliva ili odliva: jedan red po stavci sa trakom srazmernom najvecoj stavci.
 function StateFlowList({ items, emptyText, colorOf }) {
-  if (items.length === 0) return <p className="muted-text state-flow-empty">{emptyText}</p>;
+  if (items.length === 0) return <p className="ui-muted state-flow-empty">{emptyText}</p>;
   const max = Math.max(...items.map((entry) => entry.amount));
   return (
     <ul className="state-flow-list">

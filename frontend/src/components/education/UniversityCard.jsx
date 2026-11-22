@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { useMultiplayer } from '../../context/MultiplayerContext';
 import { formatEur, formatXp } from '../../utils/cityEconomyUi';
 import { engineerPath, profileIcon, profileLabel } from '../../utils/educationUi';
 import FactoryNameEditor from '../FactoryNameEditor';
@@ -8,11 +9,15 @@ import { LevelBadge, SkillChip } from './EducationBadges';
 import UniversityFocusEditor from './UniversityFocusEditor';
 import { UniversityOutput } from './UniversityOutput';
 import { shortageText } from '../../utils/stateBudgetSpendUi';
+import { EmptyState, GameButton, GamePanel } from '../ui';
+
 
 const QUICK_XP = [10, 50, 100, 250];
 
 function RecentGraduates({ simulationId, graduates }) {
-  if (graduates.length === 0) return <p className="muted-text">Jos nema diplomaca. Prvi stizu vec sledeceg poteza (uz malo srece).</p>;
+  if (graduates.length === 0) {
+    return <EmptyState title="Jos nema diplomaca" message="Prvi stizu vec sledeceg poteza (uz malo srece)." />;
+  }
   return (
     <ul className="university-graduates">
       {graduates.map((engineer) => (
@@ -20,7 +25,7 @@ function RecentGraduates({ simulationId, graduates }) {
           <LevelBadge level={engineer.level} />
           <Link to={engineerPath(simulationId, engineer.id)}>{engineer.fullName}</Link>
           <SkillChip skill={engineer.skill} compact />
-          <small className="muted-text">potez {engineer.graduatedTurn}</small>
+          <small className="ui-muted">potez {engineer.graduatedTurn}</small>
         </li>
       ))}
     </ul>
@@ -28,13 +33,15 @@ function RecentGraduates({ simulationId, graduates }) {
 }
 
 // Detalj univerziteta na kartici "Univerziteti" stranice grada.
-function UniversityCard({ simulationId, university, otherNames, costs, stateBudget, busyAction, onInvest, onUpdate }) {
+function UniversityCard({ simulationId, university, otherNames, costs, stateBudget, busyAction, onInvest, onUpdate, stateId }) {
+  const { ownsState } = useMultiplayer();
+  const canEdit = ownsState ? ownsState(Number(stateId ?? university.stateId)) : true;
   const isInvesting = busyAction === `invest-university-${university.id}`;
   const isUpdating = busyAction === `update-university-${university.id}`;
   const canReachNext = university.nextLevelCost <= stateBudget;
 
   return (
-    <article className={`asset-detail university-detail ${university.isClosed ? 'closed' : ''}`} aria-label={university.name}>
+    <GamePanel as="article" chamfered={false} className={`asset-detail university-detail ${university.isClosed ? 'closed' : ''}`} aria-label={university.name}>
       <header className="asset-detail-head">
         <FactoryNameEditor
           key={university.name}
@@ -57,16 +64,11 @@ function UniversityCard({ simulationId, university, otherNames, costs, stateBudg
 
       <section className="asset-detail-primary">
         <FactoryXpMeter factory={university} />
-        <button
-          type="button"
-          className="button primary"
-          disabled={!canReachNext || isInvesting}
-          title={canReachNext ? '' : shortageText('university')}
-          onClick={() => onInvest(university.id, university.xpToNextLevel, university.nextLevelCost)}
+        <GameButton variant="primary" disabled={!canReachNext || isInvesting} title={canReachNext ? '' : shortageText('university')} onClick={() => onInvest(university.id, university.xpToNextLevel, university.nextLevelCost)}
         >
           {isInvesting ? 'Ulaganje...' : `Podigni na nivo ${university.level + 1} · ${formatEur(university.nextLevelCost)}`}
-        </button>
-        <small className="muted-text">jos {formatXp(university.xpToNextLevel)} · pad −{formatXp(university.xpDecay)} po potezu</small>
+        </GameButton>
+        <small className="ui-muted">jos {formatXp(university.xpToNextLevel)} · pad −{formatXp(university.xpDecay)} po potezu</small>
       </section>
 
       <UniversityOutput university={university} />
@@ -74,6 +76,7 @@ function UniversityCard({ simulationId, university, otherNames, costs, stateBudg
         key={`${university.id}-${JSON.stringify(university.skillWeights)}`}
         university={university}
         isBusy={isUpdating}
+        canEdit={canEdit}
         onSave={(skillWeights) => onUpdate(university.id, { skillWeights }, 'Usmerenje univerziteta je sacuvano.')}
       />
 
@@ -95,7 +98,7 @@ function UniversityCard({ simulationId, university, otherNames, costs, stateBudg
         <h3>Poslednji diplomci</h3>
         <RecentGraduates simulationId={simulationId} graduates={university.recentGraduates} />
       </section>
-    </article>
+    </GamePanel>
   );
 }
 

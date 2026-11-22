@@ -5,7 +5,7 @@ import path from 'node:path';
 process.env.ARMISKOP_DB_PATH = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'armiskop-economy-test-')), 'economy.sqlite');
 
 const { all, initializeDatabase, run } = await import('../src/config/database.js');
-const { createSimulationRecord } = await import('../src/services/simulationService.js');
+const { createSimulationRecord } = await import('./nationalityTestFactory.js');
 const { syncStatePots } = await import('../src/repositories/simulationStateBudgetPotRepository.js');
 
 await initializeDatabase();

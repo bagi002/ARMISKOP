@@ -1,15 +1,15 @@
 const OCCUPIED_CITY_INCOME_PENALTY = 0.7;
 const OCCUPATION_PENALTY_EXEMPT_SHARE = 0.5;
 
-// Udeo stanovnika nacionalnosti u sastavu grada (Map nationalityStateId -> broj), 0..1.
-function resolveNationalShare(composition, nationalityStateId) {
+// Udeo stanovnika nacionalnosti u sastavu grada (Map nationalityId -> broj), 0..1.
+function resolveNationalShare(composition, nationalityId) {
   if (!composition) return 0;
   let total = 0;
   let own = 0;
-  for (const [stateId, count] of composition) {
+  for (const [id, count] of composition) {
     const value = Math.max(0, Number(count) || 0);
     total += value;
-    if (Number(stateId) === Number(nationalityStateId)) own += value;
+    if (Number(id) === Number(nationalityId)) own += value;
   }
   return total > 0 ? own / total : 0;
 }

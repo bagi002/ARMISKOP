@@ -24,6 +24,7 @@ function normalizeStateRow(row) {
     isConfederation,
     isUnEntity,
     color: row.color ?? null,
+    nationalityId: row.nationality_id ? Number(row.nationality_id) : null,
     type: isConfederation ? 'confederation' : 'standard',
     confederationId: null,
     confederationName: null,

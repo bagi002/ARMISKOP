@@ -1,0 +1,38 @@
+/* Vojni pregled i akcije (REQ-SW-626). Dinamicka geometrija je u SVG atributima. */
+.army-fill-bar { display: grid; gap: 4px; min-width: 50px; color: var(--ui-muted); font-size: 0.75rem; }
+.army-fill-bar > span { display: flex; gap: var(--ui-space-2); justify-content: space-between; }
+.army-fill-bar svg { display: block; width: 100%; height: 6px; }
+.army-fill-track { fill: var(--ui-surface-raised); }
+.army-fill-value { fill: var(--ui-green); }
+.army-fill-bar.bad .army-fill-value { fill: var(--ui-red); }
+.army-fill-bar.warn .army-fill-value { fill: var(--ui-amber); }
+.army-banner-fill { width: 170px; }
+.army-node-status { display: flex; gap: var(--ui-space-2); flex-wrap: wrap; }
+.armyv3-node-select > .army-fill-bar { width: 100%; margin-top: var(--ui-space-2); }
+.army-tree-fill-indicator { width: 32px; min-width: 32px; }
+.army-vitals { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--ui-space-3); }
+.army-vital { position: relative; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; }
+button.army-vital { cursor: pointer; }
+.army-vital .ui-stat { height: 100%; box-sizing: border-box; }
+.army-vital:focus-visible { outline: 2px solid var(--ui-gold); outline-offset: 2px; }
+.army-vital .army-fill-ring { position: absolute; right: var(--ui-space-2); top: var(--ui-space-2); width: 28px; }
+.army-attention-list { display: grid; gap: var(--ui-space-2); padding: 0; margin: 0; list-style: none; max-height: 320px; overflow: auto; }
+.army-attention-list li { display: flex; justify-content: space-between; align-items: center; gap: var(--ui-space-4); padding: var(--ui-space-2); border-bottom: 1px solid var(--ui-line); }
+.army-attention-list li > div { display: grid; gap: 3px; }
+.army-attention-list .ui-muted { font-size: 0.8rem; }
+.army-action-list { display: grid; gap: var(--ui-space-2); }
+.army-action-menu-host { display: inline-flex; }
+.army-action-list .army-action-menu-item { width: 100%; }
+.army-modal-footer { display: grid; gap: var(--ui-space-3); width: 100%; }
+.army-modal-footer > div { justify-content: flex-end; }
+.army-modal-consequence { margin: 0; color: var(--ui-ink); font-size: 0.85rem; }
+.army-readiness-bar { display: block; width: 100%; }
+.army-readiness-bar .is-active { fill: var(--ui-green-mid); }
+.army-readiness-bar .is-reserve { fill: var(--ui-dim); }
+.army-readiness-bar .is-formation { fill: var(--ui-steel); }
+.army-readiness-bar .is-transit { fill: var(--ui-amber); }
+.army-cat-tile.is-missing .army-fill-value { fill: var(--ui-amber); }
+.army-cat-tile.is-over .army-fill-value { fill: var(--ui-red); }
+.armyv3-quantity-cell .army-fill-bar { width: 100%; }
+.armyv3-node { border-radius: 2px; }
+.army-category-tile, .army-cat-tile { border-radius: 2px; background: var(--ui-surface); }

@@ -28,8 +28,18 @@ test('politika nezavisnosti: prolaz, split i AI odgovor', () => {
   assert.ok(requireSplitPercent(5).error);
   assert.equal(requireSplitPercent(30).value, 30);
   assert.deepEqual(splitPersonnel(1000, 30), { kept: 700, leaving: 300 });
+  // Bez uslova prolaza u mandatu: rat (fallback).
   assert.equal(decideIndependenceResponse({ relation: -10 }).response, 'war');
   assert.equal(decideIndependenceResponse({ relation: 5 }).response, 'war');
+  // Opstanak KF: rat tek ispod -30; inace mirno ako su uslovi uneseni.
+  assert.equal(
+    decideIndependenceResponse({ relation: -10 }, { independencePassageTurns: 4, independenceSplitPercent: 30 }).response,
+    'peaceful'
+  );
+  assert.equal(
+    decideIndependenceResponse({ relation: -40 }, { independencePassageTurns: 4, independenceSplitPercent: 30 }).response,
+    'war'
+  );
   assert.equal(
     decideIndependenceResponse({ relation: 5 }, { independencePassageTurns: 4, independenceSplitPercent: 30 }).response,
     'peaceful'
@@ -40,7 +50,9 @@ test('proglasenje nezavisnosti brise clanstvo i mirni odgovor daje prolaz', asyn
   const simulationId = await createSimulation('Nezavisnost');
   const serbiaId = await createState(simulationId, 'Srbija', 50000);
   const croatiaId = await createState(simulationId, 'Hrvatska', 40000);
-  const federationId = await createConfederation(simulationId, 'SFRJ', [serbiaId, croatiaId]);
+  const bosniaId = await createState(simulationId, 'BiH', 35000);
+  // Tri clanice: izlazak jedne ne raspada KF (REQ-SW-648).
+  const federationId = await createConfederation(simulationId, 'SFRJ', [serbiaId, croatiaId, bosniaId]);
   await createArmyWithUnit(simulationId, federationId, 'JNA', '1. brigada', [strongTank]);
 
   const declared = await declareIndependence(simulationId, croatiaId);
@@ -79,7 +91,8 @@ test('odgovor ratom otvara rat konfederacija vs republika', async () => {
   const simulationId = await createSimulation('Rat za nezavisnost');
   const serbiaId = await createState(simulationId, 'Srbija', 50000);
   const sloveniaId = await createState(simulationId, 'Slovenija', 20000);
-  const federationId = await createConfederation(simulationId, 'SFRJ', [serbiaId, sloveniaId]);
+  const bosniaId = await createState(simulationId, 'BiH', 30000);
+  const federationId = await createConfederation(simulationId, 'SFRJ', [serbiaId, sloveniaId, bosniaId]);
   const declared = await declareIndependence(simulationId, sloveniaId);
   const war = await respondIndependenceCrisis(simulationId, declared.crisisId, { response: 'war' });
   assert.equal(war.response, 'war');

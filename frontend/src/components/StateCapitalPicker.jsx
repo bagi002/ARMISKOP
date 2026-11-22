@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { formatPopulation } from '../utils/cityEconomyUi';
+import { GameButton } from './ui';
+
 
 function StateCapitalPicker({ cities, isBusy, onChange }) {
   const currentCapital = cities.find((city) => city.isCapital) ?? null;
@@ -15,7 +17,7 @@ function StateCapitalPicker({ cities, isBusy, onChange }) {
   return (
     <form className="state-capital-picker" onSubmit={submit}>
       <label htmlFor="state-capital-select">
-        <span className="muted-text">Glavni grad</span>
+        <span className="ui-muted">Glavni grad</span>
         <select
           id="state-capital-select"
           value={selectedId}
@@ -30,9 +32,9 @@ function StateCapitalPicker({ cities, isBusy, onChange }) {
           ))}
         </select>
       </label>
-      <button type="submit" className="button primary" disabled={!canSubmit}>
+      <GameButton variant="primary" type="submit" disabled={!canSubmit}>
         {isBusy ? 'Cuvanje...' : 'Promeni glavni grad'}
-      </button>
+      </GameButton>
     </form>
   );
 }

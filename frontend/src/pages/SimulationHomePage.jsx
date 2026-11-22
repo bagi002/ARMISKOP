@@ -1,195 +1,89 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
-import PageHero from '../components/PageHero';
-import SimulationSidebar from '../components/SimulationSidebar';
-import TopStatesPanel from '../components/TopStatesPanel';
-import BattleRoundApprovalModal from '../components/BattleRoundApprovalModal';
+import { useEffect, useState } from 'react';
+import { useParams } from 'react-router-dom';
+import DispatchFeed from '../components/headquarters/DispatchFeed';
+import HeadquartersHero from '../components/headquarters/HeadquartersHero';
+import InboundMailQueue from '../components/headquarters/InboundMailQueue';
+import ModeGuide from '../components/headquarters/ModeGuide';
+import MyStatePanel from '../components/headquarters/MyStatePanel';
+import TopStatesGrid from '../components/headquarters/TopStatesGrid';
+import { EmptyState, LoadingState, GameButton, StatTile } from '../components/ui';
 import { fetchSimulationById } from '../api/simulationsApi';
-import useNextTurnApproval from '../hooks/useNextTurnApproval';
-import usePendingDecisionQueue from '../hooks/usePendingDecisionQueue';
-import MultiplayerReadyButton from '../components/multiplayer/MultiplayerReadyButton';
-import PendingDecisionQueueModal from '../components/government/PendingDecisionQueueModal';
 import { useMultiplayer } from '../context/MultiplayerContext';
-import { resolveCurrentMonthName, resolveCurrentYear } from '../utils/simulationDate';
-import { formatRoundedCurrency, formatRoundedNumber } from '../utils/displayNumber';
+import useHeadquarters from '../hooks/useHeadquarters';
+import { buildHeadquartersTiles } from '../utils/headquartersUi';
+import { withFetchRetry } from '../utils/fetchRetry.js';
 
-function SimulationHomePage() {
-  const { simulationId } = useParams();
-  const [simulation, setSimulation] = useState(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState('');
-  const handleTurnAdvanced = useCallback((updatedSimulation) => setSimulation(updatedSimulation), []);
-  const nextTurn = useNextTurnApproval(simulationId, handleTurnAdvanced);
-  const pendingQueue = usePendingDecisionQueue(simulationId);
-  const { isMultiplayer } = useMultiplayer();
-
+function useSimulationRecord(simulationId) {
+  const [record, setRecord] = useState({ simulation: null, isLoading: true, error: '' });
   useEffect(() => {
     let isActive = true;
-
-    async function loadSimulation() {
-      try {
-        const response = await fetchSimulationById(simulationId);
-
-        if (!isActive) {
-          return;
-        }
-
-        setSimulation(response);
-        setError('');
-      } catch (loadError) {
-        if (!isActive) {
-          return;
-        }
-
-        setError(loadError.message);
-      } finally {
-        if (isActive) {
-          setIsLoading(false);
-        }
-      }
-    }
-
-    loadSimulation();
-
+    withFetchRetry(() => fetchSimulationById(simulationId))
+      .then((simulation) => {
+        if (isActive) setRecord({ simulation, isLoading: false, error: '' });
+      })
+      .catch((error) => {
+        if (isActive) setRecord((previous) => ({
+          simulation: previous.simulation,
+          isLoading: false,
+          error: previous.simulation ? '' : error.message
+        }));
+      });
     return () => {
       isActive = false;
     };
   }, [simulationId]);
+  return record;
+}
 
-  const top = useMemo(() => {
-    const states = simulation?.states ?? [];
-    const topBy = (read) => [...states].sort((left, right) => read(right) - read(left)).slice(0, 3);
-    return {
-      budget: topBy((state) => state.startingBudgetEur),
-      territory: topBy((state) => state.territoryKm2),
-      points: topBy((state) => state.points),
-      knowledge: topBy((state) => state.knowledgeIndex ?? 0)
-    };
-  }, [simulation]);
+// Pocetna partije je "Srediste" (REQ-SW-584, REQ-SW-600): hero sa jedinim dugmetom za potez, plocice, objasnjenje moda,
+// panel "Moja drzava" za igraca, depese posljednjeg poteza i globalne top liste (samo GM, REQ-SW-602).
+function SimulationHomePage() {
+  const { simulationId } = useParams();
+  const multiplayer = useMultiplayer();
+  const { simulation, isLoading, error } = useSimulationRecord(simulationId);
+  const isPlayer = multiplayer.usesSeats && Boolean(multiplayer.player);
+  const headquarters = useHeadquarters(simulationId, { withSummary: isPlayer });
 
-  const currentMonthName = simulation ? resolveCurrentMonthName(simulation.currentMonth) : 'Januar';
-  const currentYear = simulation ? resolveCurrentYear(simulation) : null;
-
-  if (isLoading) {
-    return (
-      <section className="panel-card">
-        <p className="muted-text">Ucitavanje simulacije...</p>
-      </section>
-    );
-  }
-
+  if (isLoading) return <LoadingState message="Ucitavanje sredista..." />;
   if (error || !simulation) {
     return (
-      <section className="panel-card">
-        <h1>Simulacija nije dostupna</h1>
-        <p className="form-message error">{error || 'Doslo je do greske prilikom ucitavanja simulacije.'}</p>
-        <Link to="/simulations" className="button secondary">
-          Nazad na pregled simulacija
-        </Link>
-      </section>
+      <EmptyState
+        title="Partija nije dostupna"
+        message={error || 'Doslo je do greske prilikom ucitavanja partije.'}
+        action={<GameButton to="/simulations">Ucitaj drugu partiju</GameButton>}
+      />
     );
   }
 
+  const ownedIds = isPlayer ? (multiplayer.ownedStates ?? []).map((state) => Number(state.id)) : null;
+  const tiles = buildHeadquartersTiles(simulation.states, {
+    ownedIds,
+    warCount: isPlayer ? headquarters.summary?.wars.length ?? 0 : null
+  });
+
+  // Igrac (REQ-SW-602): prvo moja drzava, otvorene odluke, moji ratovi i Ready (u hero-u); globalne top liste
+  // i objasnjenje moda ostaju ispod, a top liste samo u GM-u.
   return (
-    <div className="simulation-home-layout">
-      <SimulationSidebar mode="simulation" simulationId={simulationId} activeItem="home" />
-
-      <div className="simulation-main-content">
-        <PageHero
-          title={simulation.name}
-          description={`${currentMonthName} ${currentYear}.`}
-          titleAction={isMultiplayer ? <MultiplayerReadyButton /> : (
-            <button type="button" className="button primary next-turn-button" onClick={nextTurn.startNextTurn} disabled={nextTurn.isAdvancing}>
-              {nextTurn.isAdvancing ? 'Obrada poteza...' : 'Sledeci potez'}
-            </button>
-          )}
-        />
-
-        {nextTurn.error ? <p className="form-message error">{nextTurn.error}</p> : null}
-
-        {nextTurn.preview ? (
-          <BattleRoundApprovalModal
-            preview={nextTurn.preview}
-            draft={nextTurn.draft}
-            onDraftChange={nextTurn.setDraft}
-            approvalError={nextTurn.approvalError}
-            isBusy={nextTurn.isAdvancing}
-            onApprove={nextTurn.approve}
-            onClose={nextTurn.cancel}
-          />
+    <div className="hq-root">
+      <HeadquartersHero simulation={simulation} simulationId={simulationId} />
+      <section className="hq-tiles" aria-label={isPlayer ? 'Stanje mojih drzava' : 'Stanje svijeta'}>
+        {tiles.map((tile) => <StatTile key={tile.key} label={tile.label} value={tile.value} tone={tile.tone} />)}
+      </section>
+      {isPlayer ? null : <ModeGuide mode={simulation.mode} />}
+      <div className={`hq-columns${isPlayer ? ' is-player' : ''}`}>
+        {isPlayer ? (
+          <MyStatePanel simulation={simulation} simulationId={simulationId} summary={headquarters.summary} error={headquarters.summaryError} />
         ) : null}
-
-        {!nextTurn.preview && pendingQueue.queue.length > 0 ? (
-          <PendingDecisionQueueModal
-            simulationId={simulationId}
-            queue={pendingQueue.queue}
-            onResolved={pendingQueue.resolveCurrent}
-            onClose={pendingQueue.dismiss}
-          />
-        ) : null}
-        {pendingQueue.error ? <p className="form-message error">{pendingQueue.error}</p> : null}
-
-        <section className="simulation-overview-grid">
-          <article className="panel-card summary-panel">
-            <h2>Osnovni pregled</h2>
-            <div className="summary-stat-grid">
-              <div className="summary-stat">
-                <span>Naziv simulacije</span>
-                <strong>{simulation.name}</strong>
-              </div>
-              <div className="summary-stat">
-                <span>Datum</span>
-                <strong>
-                  {currentMonthName} {currentYear}
-                </strong>
-              </div>
-              <div className="summary-stat">
-                <span>Broj drzava</span>
-                <strong>{simulation.stateCount ?? simulation.states.length}</strong>
-              </div>
-              <div className="summary-stat">
-                <span>Broj vojski</span>
-                <strong>{simulation.armyCount ?? 0}</strong>
-              </div>
-            </div>
-          </article>
-
-          <section className="top-tables-grid">
-            <TopStatesPanel
-              title="Top 3 drzave po budzetu"
-              valueLabel="Budzet"
-              states={top.budget}
-              valueFormatter={(state) => <span className="value-inline">{formatRoundedCurrency(state.startingBudgetEur)}</span>}
-            />
-            <TopStatesPanel
-              title="Top 3 drzave po teritoriji"
-              valueLabel={
-                <span className="value-inline">
-                  Teritorija (km<sup>2</sup>)
-                </span>
-              }
-              states={top.territory}
-              valueFormatter={(state) => (
-                <span className="value-inline">
-                  {state.territoryKm2.toLocaleString('sr-RS')} km<sup>2</sup>
-                </span>
-              )}
-            />
-            <TopStatesPanel
-              title="Top 3 drzave po poenima"
-              valueLabel="Skor"
-              states={top.points}
-              valueFormatter={(state) => <span className="value-inline">{state.points.toLocaleString('sr-RS')}</span>}
-            />
-            <TopStatesPanel
-              title="Top 3 drzave po indeksu znanja"
-              valueLabel="Indeks znanja"
-              states={top.knowledge}
-              valueFormatter={(state) => <span className="value-inline">{formatRoundedNumber(state.knowledgeIndex ?? 0)}</span>}
-            />
-          </section>
-        </section>
+        <DispatchFeed feed={headquarters.feed} simulationId={simulationId} />
       </div>
+      {isPlayer ? <ModeGuide mode={simulation.mode} /> : <TopStatesGrid states={simulation.states} />}
+      {isPlayer ? (
+        <InboundMailQueue
+          simulationId={simulationId}
+          summary={headquarters.summary}
+          turnNumber={multiplayer.status?.turnNumber ?? simulation.turnNumber}
+        />
+      ) : null}
     </div>
   );
 }

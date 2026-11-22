@@ -3,6 +3,7 @@ import useMapLayoutEditor from '../../hooks/useMapLayoutEditor';
 import useSimulationMapRecord from '../../hooks/useSimulationMapRecord';
 import { memberLayoutKey, shadeColor, subdivisionSeed } from '../../utils/mapEngine.js';
 import MapLayoutEditor from './MapLayoutEditor';
+import LoadingState from '../ui/LoadingState';
 
 function buildSubdivision(record, stateId) {
   if (!record?.map) return null;
@@ -40,7 +41,7 @@ function ConfederationSplitMap({ simulationId, stateId, baseColor, members, onLa
   const subdivision = useMemo(() => buildSubdivision(record, stateId), [record, stateId]);
   const territorial = members.filter((member) => member.territoryKm2 > 0);
 
-  if (status === 'loading') return <p className="muted-text">Ucitavanje mape...</p>;
+  if (status === 'loading') return <LoadingState message="Ucitavanje mape..." />;
   if (status !== 'ready' || !subdivision) return null;
 
   return (

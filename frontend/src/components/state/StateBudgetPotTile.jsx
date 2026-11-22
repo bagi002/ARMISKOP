@@ -1,6 +1,8 @@
 import { Link } from 'react-router-dom';
 import { formatEur } from '../../utils/cityEconomyUi';
 import { expectedInflow, resolvePotCoverage, resolvePotMeta } from '../../utils/stateBudgetPotsUi';
+import { GameButton } from '../ui';
+
 
 function CoverageLine({ coverage }) {
   if (coverage.percent === null) return <p className="budget-pot-coverage is-none">Nema obaveza sledeceg obracuna</p>;
@@ -27,7 +29,7 @@ function StateBudgetPotTile({ entry, share, expectedIncome, canEdit, onShareChan
       <header>
         <h3><i aria-hidden="true" />{entry.label}</h3>
         {entry.minimumShare > 0 ? <span className="budget-pill is-warn">min {entry.minimumShare}%</span> : null}
-        {entry.key === 'military' ? <Link to={{ search: '?tab=armies' }} className="button ghost budget-pot-armies">Budzeti vojski</Link> : null}
+        {entry.key === 'military' ? <GameButton variant="ghost" className="budget-pot-armies" to={{ search: '?tab=armies' }}>Budzeti vojski</GameButton> : null}
       </header>
       <strong className={`budget-pot-balance ${entry.balance < 0 ? 'is-bad' : ''}`}>{formatEur(entry.balance)}</strong>
       <p className="budget-pot-pays">{meta.pays}</p>

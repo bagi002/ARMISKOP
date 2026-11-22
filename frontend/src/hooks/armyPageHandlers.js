@@ -6,8 +6,8 @@ import { formatRoundedNumber } from '../utils/displayNumber';
 import { createEmptyArmyGroupDraft } from '../utils/simulationArmyDetailsUi';
 
 // Akcije stranice vojske nad stanjem iz useSimulationArmyDetails: otvaranje modala, potvrde i brze
-// akcije bez modala (REQ-SW-036, REQ-SW-484).
-function resolveArmyPageHandlers(details) {
+// akcije bez modala (REQ-SW-036, REQ-SW-484). Potvrde idu kroz ConfirmDialog (`confirm` iz useConfirm, REQ-SW-588).
+function resolveArmyPageHandlers(details, { confirm = async (options) => globalThis.confirm?.(options.message) ?? false } = {}) {
   const { army } = details;
   const openModal = (open) => (target) => {
     details.setModalError('');
@@ -39,18 +39,21 @@ function resolveArmyPageHandlers(details) {
       details.setIsWeaponModalOpen(true);
     },
     onDeleteGroup: async (group) => {
-      if (!window.confirm(`Obrisati grupu/jedinicu "${resolveArmyGroupDisplayName(group)}"?`)) return;
+      if (!(await confirm({ title: 'Obrisati grupu?', message: `Obrisati grupu/jedinicu "${resolveArmyGroupDisplayName(group)}"?`, confirmLabel: 'Obrisi', tone: 'red' }))) return;
       await details.deleteGroup(group);
     },
     onDisbandUnit: async (group) => {
       const name = resolveArmyGroupDisplayName(group);
-      if (!window.confirm(
-        `Raspustiti jedinicu "${name}"?\n\nLjudstvo se demobilise, a sve naoruzanje prelazi u Rezervu. Jedinica se brise.`
-      )) return;
+      if (!(await confirm({
+        title: 'Raspustiti jedinicu?',
+        message: `Raspustiti jedinicu "${name}"?\n\nLjudstvo se demobilise, a sve naoruzanje prelazi u Rezervu. Jedinica se brise.`,
+        confirmLabel: 'Raspusti',
+        tone: 'red'
+      }))) return;
       await details.disbandUnit(group);
     },
     onSetGroupFormation: async (group, action) => {
-      if (!window.confirm(resolveFormationConfirmMessage(group, action, resolveArmyGroupDisplayName(group)))) return;
+      if (!(await confirm({ title: 'Promjena sastava', message: resolveFormationConfirmMessage(group, action, resolveArmyGroupDisplayName(group)) }))) return;
       await details.setGroupFormation(group, action);
     },
     onSendToReserve: async (stack) => {
@@ -59,7 +62,7 @@ function resolveArmyPageHandlers(details) {
       const reserveGroup = army.groups.find((group) => group.isDefault) ?? null;
       const note = resolveReserveMoveNote(stack, reserveGroup);
       const question = `Poslati ${formatRoundedNumber(quantity)} kom "${stack.name}" u Rezervu?`;
-      if (!window.confirm(note ? `${question}\n\n${note}` : question)) return;
+      if (!(await confirm({ title: 'Slanje u Rezervu', message: note ? `${question}\n\n${note}` : question, confirmLabel: 'Posalji' }))) return;
       await details.sendStackToReserve(stack);
     },
     onOpenTransfer: (stack, targetGroupId = null) => {

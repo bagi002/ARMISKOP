@@ -1,0 +1,8 @@
+/* Udio rodjenih po nacionalnosti na stranici grada (REQ-SW-642). */
+.birth-share-bar { display: block; width: 100%; height: 14px; background: var(--ui-surface-raised); }
+.birth-share-bar rect { stroke: var(--ui-surface-raised); stroke-width: 0.15; }
+.birth-share-swatch { width: 0.8rem; height: 0.8rem; }
+.birth-share-panel, .birth-share-summary { margin-top: 1rem; }
+.birth-share-list li { grid-template-columns: 0.8rem minmax(0, 1fr) auto; }
+.birth-share-list { margin-top: 0.7rem; }
+.birth-share-summary p { margin: 0.5rem 0; }

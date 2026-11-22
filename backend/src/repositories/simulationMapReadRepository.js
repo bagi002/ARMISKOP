@@ -8,7 +8,7 @@ async function listMapStateRows(simulationId) {
         m.confederation_state_id
       FROM simulation_states s
       LEFT JOIN simulation_confederation_members m ON m.member_state_id = s.id
-      WHERE s.simulation_id = ?
+      WHERE s.simulation_id = ? AND s.absorbed_into_state_id IS NULL
       ORDER BY s.id ASC;
     `,
     [simulationId]

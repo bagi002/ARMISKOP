@@ -1,57 +1,46 @@
 import NationalityDonut from './NationalityDonut';
 import { buildNationalitySlices } from '../utils/nationalityUi';
 import { formatPercent, formatPopulation } from '../utils/cityEconomyUi';
+import { EmptyState, GamePanel } from './ui';
 
 const TITLE = 'Stanovnistvo po nacionalnosti';
 
 function CardShell({ variant, summary, children }) {
   if (variant === 'compact') {
     return (
-      <section className="panel-card economy-card city-panel nationality-card is-compact">
-        <div className="city-panel-heading">
-          <h2>Nacionalnosti</h2>
-          {summary ? <span className="muted-text">{summary}</span> : null}
-        </div>
+      <GamePanel chamfered={false} className="economy-card city-panel nationality-card is-compact" title="Nacionalnosti" eyebrow={summary || undefined}>
         {children}
-      </section>
+      </GamePanel>
     );
   }
   if (variant === 'embedded') {
     return (
       <div className="nationality-card is-embedded">
-        <h3 className="dash-subhead">Nacionalnosti{summary ? <span className="muted-text"> · {summary}</span> : null}</h3>
+        <h3 className="ui-title">Nacionalnosti{summary ? <span className="ui-muted"> · {summary}</span> : null}</h3>
         {children}
       </div>
     );
   }
   if (variant === 'tile') {
     return (
-      <article className="state-stats-card nationality-card is-tile">
-        <header className="state-stats-card-head">
-          <h3>Nacionalnosti</h3>
-          {summary ? <span className="muted-text">{summary}</span> : null}
-        </header>
+      <GamePanel as="article" chamfered={false} className="state-stats-card nationality-card is-tile" title="Nacionalnosti" eyebrow={summary || undefined}>
         {children}
-      </article>
+      </GamePanel>
     );
   }
   return (
-    <section className="panel-card economy-card nationality-card">
-      <header className="nationality-card-head">
-        <h2>{TITLE}</h2>
-        {summary ? <span className="muted-text">{summary}</span> : null}
-      </header>
+    <GamePanel chamfered={false} className="economy-card nationality-card" title={TITLE} eyebrow={summary || undefined}>
       {children}
-    </section>
+    </GamePanel>
   );
 }
 
-// Kartica nacionalnog sastava (REQ-SW-211): "compact" za stranicu grada, "tile" za pregled drzave (REQ-SW-212).
+// Kartica nacionalnog sastava (REQ-SW-211, REQ-SW-630): "compact" za grad, "tile" za pregled drzave.
 function NationalityCard({ nationalities, homeLabel, footnote, variant = 'panel' }) {
   if (!nationalities || nationalities.total <= 0) {
     return (
       <CardShell variant={variant}>
-        <p className="muted-text">Nema stanovnika.</p>
+        <EmptyState title="Nema stanovnika" message="Nacionalni sastav ce se pojaviti kad grad ili drzava ima stanovnike." />
       </CardShell>
     );
   }
@@ -65,12 +54,12 @@ function NationalityCard({ nationalities, homeLabel, footnote, variant = 'panel'
         <NationalityDonut slices={slices} centerValue={formatPercent(nationalities.homePercent, 0)} centerLabel={homeLabel} />
         <ul className="nationality-list">
           {nationalities.entries.map((entry) => {
-            const slice = slices.find((candidate) => candidate.key === String(entry.stateId));
+            const slice = slices.find((candidate) => candidate.key === String(entry.nationalityId));
             return (
-              <li key={entry.stateId} className={entry.isHome ? 'is-home' : ''} title={`${entry.stateName}: ${formatPopulation(entry.population)} stanovnika`}>
+              <li key={entry.nationalityId} className={entry.isHome ? 'is-home' : ''} title={`${entry.name}: ${formatPopulation(entry.population)} stanovnika`}>
                 <span className="nationality-swatch" style={{ background: slice?.color ?? '#6b7a90' }} aria-hidden="true" />
                 <span className="nationality-name">
-                  {entry.stateName}
+                  {entry.name}
                   {entry.isHome ? <small>domaca</small> : null}
                 </span>
                 <span className="nationality-count">{formatPopulation(entry.population)}</span>
@@ -80,7 +69,7 @@ function NationalityCard({ nationalities, homeLabel, footnote, variant = 'panel'
           })}
         </ul>
       </div>
-      {footnote ? <p className="muted-text nationality-footnote">{footnote}</p> : null}
+      {footnote ? <p className="ui-muted nationality-footnote">{footnote}</p> : null}
     </CardShell>
   );
 }

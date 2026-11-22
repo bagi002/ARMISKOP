@@ -8,9 +8,10 @@ const UPRISING_MAX_RADIUS = 3;
 
 // Porez grada (vec umanjen za kaznu okupacije) deli se: za svaku nacionalnost vlade u egzilu
 // 20% poreza srazmerno udelu njenih stanovnika ide toj vladi, ostatak drzavi koja drzi grad.
-function splitDiasporaTax(taxIncome, composition, exileStateIds) {
+// exilesByNationality: Map(nationalityId -> [drzave]); vlade iste nacionalnosti dijele iznos jednako.
+function splitDiasporaTax(taxIncome, composition, exilesByNationality) {
   const tax = Math.max(0, Number(taxIncome) || 0);
-  if (tax === 0 || !composition || !exileStateIds || exileStateIds.size === 0) {
+  if (tax === 0 || !composition || !exilesByNationality || exilesByNationality.size === 0) {
     return { hostTaxIncome: tax, diasporaTax: 0, shares: [] };
   }
   let total = 0;
@@ -18,10 +19,12 @@ function splitDiasporaTax(taxIncome, composition, exileStateIds) {
   if (total <= 0) return { hostTaxIncome: tax, diasporaTax: 0, shares: [] };
 
   const shares = [];
-  for (const [stateId, count] of composition) {
+  for (const [nationalityId, count] of composition) {
     const value = Math.max(0, Number(count) || 0);
-    if (value === 0 || !exileStateIds.has(Number(stateId))) continue;
-    shares.push({ stateId: Number(stateId), amount: tax * EXILE_DIASPORA_TAX_SHARE * (value / total) });
+    const receivers = exilesByNationality.get(Number(nationalityId)) ?? [];
+    if (value === 0 || receivers.length === 0) continue;
+    const amount = (tax * EXILE_DIASPORA_TAX_SHARE * (value / total)) / receivers.length;
+    receivers.forEach((stateId) => shares.push({ stateId, amount }));
   }
   const diasporaTax = shares.reduce((sum, share) => sum + share.amount, 0);
   return { hostTaxIncome: tax - diasporaTax, diasporaTax, shares };

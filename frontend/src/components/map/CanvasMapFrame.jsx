@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import useCanvasMap from '../../hooks/useCanvasMap';
 import { formatPopulation } from '../../utils/cityEconomyUi';
+import { describeBattleHover } from '../../utils/mapFocusUi';
 import { normalizeUnitDepth, resolveZoomLevel } from '../../utils/mapRenderer/mapZoomLevels.js';
 import MapUnitDepthControl from './MapUnitDepthControl';
 import MapZoomControls from './MapZoomControls';
@@ -21,7 +22,7 @@ function describeHover(hover) {
     const { city } = hover;
     return `${city.name}${city.isCapital ? ' (glavni grad)' : ''} - ${formatPopulation(city.population)} stanovnika`;
   }
-  if (hover.kind === 'battle') return `Bitka: ${hover.battle.name}`;
+  if (hover.kind === 'battle') return describeBattleHover(hover.battle);
   if (hover.kind === 'airBase') return `Vazduhoplovna baza: ${hover.airBase.name}`;
   if (hover.kind === 'unit') {
     const { unit, memberIds } = hover;

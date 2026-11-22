@@ -1,0 +1,31 @@
+/* Jedna tabela (REQ-SW-592, UI-11): svaka stara <table> u igri dobija osnovni izgled DataTable-a
+   (zaglavlje u mono fontu, linije i hover na tokenima). :where() drzi specificnost na nuli,
+   pa posebna pravila tabela (sirine kolona, poravnanja, boje vrijednosti) i dalje imaju prednost. */
+:where(table) {
+  border-collapse: collapse;
+  color: var(--ui-ink-soft);
+}
+
+:where(table) :where(th, td) {
+  border-color: var(--ui-line);
+}
+
+:where(table) :where(thead th) {
+  border-bottom: 1px solid var(--ui-line);
+  background: color-mix(in srgb, var(--ui-bg-raised) 60%, transparent);
+  color: var(--ui-dim);
+  font-family: var(--ui-font-mono);
+  font-size: 0.7rem;
+  font-weight: 400;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+:where(table) :where(tbody tr) {
+  border-bottom: 1px solid var(--ui-line);
+  transition: background var(--ui-dur-fast) var(--ui-ease);
+}
+
+:where(table) :where(tbody tr:hover) { background: var(--ui-surface-raised); }
+:where(table) :where(tfoot td, tfoot th) { color: var(--ui-ink); font-weight: 600; border-top: 1px solid var(--ui-line-strong); }
+:where(table) :where(.is-numeric, .numeric, td.align-right) { font-family: var(--ui-font-mono); }

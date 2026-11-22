@@ -1,24 +1,25 @@
 // Prikaz nacionalnog sastava grada ili drzave (REQ-SW-211): od najbrojnije nacionalnosti, sa procentom i domacim udelom.
 function mergeNationalityRows(rowLists) {
-  const byState = new Map();
+  const byId = new Map();
   rowLists.flat().forEach((row) => {
-    const existing = byState.get(row.stateId);
-    byState.set(row.stateId, existing ? { ...existing, population: existing.population + row.population } : { ...row });
+    const existing = byId.get(row.nationalityId);
+    byId.set(row.nationalityId, existing ? { ...existing, population: existing.population + row.population } : { ...row });
   });
-  return [...byState.values()];
+  return [...byId.values()];
 }
 
-function presentNationalities(rows, homeStateIds) {
-  const homes = new Set(homeStateIds.map(Number));
+// homeNationalityIds: titularne nacionalnosti domacih drzava (REQ-SW-641).
+function presentNationalities(rows, homeNationalityIds) {
+  const homes = new Set(homeNationalityIds.map(Number));
   const total = rows.reduce((sum, row) => sum + row.population, 0);
   const entries = rows
     .filter((row) => row.population > 0)
     .map((row) => ({
       ...row,
       percent: total > 0 ? (row.population / total) * 100 : 0,
-      isHome: homes.has(row.stateId)
+      isHome: homes.has(row.nationalityId)
     }))
-    .sort((left, right) => right.population - left.population || left.stateId - right.stateId);
+    .sort((left, right) => right.population - left.population || left.nationalityId - right.nationalityId);
   const homePopulation = entries.filter((entry) => entry.isHome).reduce((sum, entry) => sum + entry.population, 0);
   return {
     total,

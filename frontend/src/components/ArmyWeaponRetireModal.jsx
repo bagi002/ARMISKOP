@@ -1,13 +1,18 @@
-import { useEffect, useMemo, useState } from 'react';
+import ArmyModalFooter from './army/ArmyModalFooter';
+import { useId, useEffect, useMemo, useState } from 'react';
 import ArmyWeaponSaleFields from './ArmyWeaponSaleFields';
 import useArmyTransferTargets from '../hooks/useArmyTransferTargets';
 import { resolveArmyBudgetOwner } from '../utils/armyBudgetOwnerUi';
 import { disposalModeOptions, resolveSaleQuote, validateSaleDraft } from '../utils/armyWeaponSaleUi';
+import GameModal from './ui/GameModal';
+import { GameButton } from './ui';
+
 
 const initialSaleDraft = { mode: 'retire', buyerGroupId: '', factorPercent: 100 };
 
 // Povlacenje iz upotrebe ili prodaja naoruzanja trecoj strani / drugoj drzavi.
 function ArmyWeaponRetireModal({ isOpen, stack, simulation, simulationId, sourceArmy, isSaving, errorMessage, onClose, onSubmit }) {
+  const formId = useId();
   const [quantity, setQuantity] = useState(1);
   const [draft, setDraft] = useState(initialSaleDraft);
   const targets = useArmyTransferTargets(simulationId, simulation, sourceArmy?.id, isOpen && draft.mode === 'state');
@@ -39,53 +44,36 @@ function ArmyWeaponRetireModal({ isOpen, stack, simulation, simulationId, source
   const saleDraft = { ...draft, mode, quantity, buyerArmyId: targets.targetArmyId };
   const quote = resolveSaleQuote(stack, quantity, mode, draft.factorPercent);
   const buyerBudget = resolveArmyBudgetOwner(simulation, targets.targetArmy).budget;
-  const validationError = mode === 'retire' ? '' : validateSaleDraft(saleDraft, stack);
+  const validationError = validateSaleDraft(saleDraft, stack);
   const selectedMode = disposalModeOptions.find((option) => option.value === mode);
 
   const handleFieldChange = (key, value) => setDraft((previous) => ({ ...previous, [key]: value }));
 
   const handleSubmit = (event) => {
     event.preventDefault();
+    if (isSaving || Boolean(validationError)) return;
     onSubmit({ ...saleDraft, quantity: Number(quantity) });
   };
 
   return (
-    <div className="modal-overlay" role="presentation" onClick={onClose}>
-      <section
-        className="panel-card modal-card army-modal-card"
-        role="dialog"
-        aria-modal="true"
-        aria-label="Povlacenje ili prodaja naoruzanja"
-        onClick={(event) => event.stopPropagation()}
-      >
-        <div className="modal-header">
-          <h2>Povuci ili prodaj naoruzanje</h2>
-          <button type="button" className="button ghost" onClick={onClose} disabled={isSaving}>
-            Zatvori
-          </button>
-        </div>
+    <GameModal isOpen eyebrow="Vojska" title="Povuci ili prodaj naoruzanje" onClose={onClose} className="army-modal-card"
+      footer={<ArmyModalFooter formId={formId} isSaving={isSaving} disabled={Boolean(validationError)}
+        label={mode === 'retire' ? 'Povuci iz upotrebe' : 'Prodaj'} summary={mode === 'retire' ? `${quantity} kom. se trajno uklanja bez naknade.` : `${quantity} kom. napusta vojsku; pregled cijene i kupca je iznad.`} onClose={onClose} />}>
 
-        <form className="simulation-form" onSubmit={handleSubmit}>
-          <p className="muted-text">
+        <form id={formId} className="simulation-form" onSubmit={handleSubmit}>
+          <p className="ui-muted">
             {stack.name} ({stack.categoryLabel}) - trenutno stanje: <strong>{(stack.quantity ?? 0).toLocaleString('sr-RS')}</strong>
           </p>
 
           <div className="army-sale-modes" role="radiogroup" aria-label="Nacin">
             {disposalModeOptions.map((option) => (
-              <button
-                key={option.value}
-                type="button"
-                role="radio"
-                aria-checked={mode === option.value}
-                className={`button ${mode === option.value ? 'primary' : 'ghost'}`}
-                disabled={seller.isUn && option.value !== 'retire'}
-                onClick={() => handleFieldChange('mode', option.value)}
+              <GameButton key={option.value} role="radio" aria-checked={mode === option.value} disabled={seller.isUn && option.value !== 'retire'} onClick={() => handleFieldChange('mode', option.value)} variant={mode === option.value ? 'primary' : 'ghost'}
               >
                 {option.label}
-              </button>
+              </GameButton>
             ))}
           </div>
-          <p className="muted-text">{seller.isUn ? 'Naoruzanje UN vojski se ne prodaje.' : selectedMode?.hint}</p>
+          <p className="ui-muted">{seller.isUn ? 'Naoruzanje UN vojski se ne prodaje.' : selectedMode?.hint}</p>
 
           <div className="form-grid army-modal-grid">
             <label>
@@ -106,16 +94,11 @@ function ArmyWeaponRetireModal({ isOpen, stack, simulation, simulationId, source
             />
           ) : null}
 
-          {errorMessage ? <p className="form-message error">{errorMessage}</p> : null}
+          {errorMessage ? <p className="so-note is-error">{errorMessage}</p> : null}
 
-          <div className="form-actions">
-            <button type="submit" className="button secondary" disabled={isSaving || Boolean(validationError)} title={validationError}>
-              {isSaving ? 'Cuvanje...' : mode === 'retire' ? 'Povuci iz upotrebe' : 'Prodaj'}
-            </button>
-          </div>
+
         </form>
-      </section>
-    </div>
+    </GameModal>
   );
 }
 

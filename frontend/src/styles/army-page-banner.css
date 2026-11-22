@@ -1,88 +1,16 @@
-/* Stranica vojske: baner u boji drzave, pokazatelji i lepljiva navigacija (REQ-SW-482). */
+/* Stranica vojske (REQ-SW-482); zaglavlje je dosije (REQ-SW-588). */
 .armyv3-page {
   --army-sticky-top: 82px;
   display: grid;
   gap: 0.85rem;
 }
 
-.army-banner {
-  --hero-color: #6b7a74;
-  position: relative;
-  display: grid;
-  gap: 0.8rem;
-  padding: 0.85rem 1.3rem 1.1rem;
-  border: 1px solid color-mix(in srgb, var(--hero-color) 45%, var(--border));
-  border-radius: 18px;
-  background:
-    repeating-linear-gradient(135deg, color-mix(in srgb, var(--hero-color) 7%, transparent) 0 2px, transparent 2px 14px),
-    linear-gradient(115deg, color-mix(in srgb, var(--hero-color) 40%, var(--bg-secondary)) 0%, color-mix(in srgb, var(--hero-color) 12%, var(--bg-secondary)) 48%, var(--bg-secondary) 100%);
-  box-shadow: 0 14px 36px var(--shadow), inset 0 1px 0 color-mix(in srgb, white 8%, transparent);
-}
-
-.army-banner-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; }
-.army-banner-links { display: flex; flex-wrap: wrap; gap: 0.35rem; }
-
-.army-banner-links a {
-  padding: 0.28rem 0.8rem;
-  border: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--bg-primary) 45%, transparent);
-  color: var(--text-secondary);
-  font-size: 0.8rem;
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.army-banner-links a:hover { border-color: var(--hero-color); color: var(--text-primary); }
-.army-banner-body { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 1.2rem; }
-
-.army-banner-emblem {
-  display: grid;
-  place-items: center;
-  width: 4.4rem;
-  height: 4.4rem;
-  border: 2px solid color-mix(in srgb, var(--hero-color) 60%, white 25%);
-  border-radius: 20px;
-  background: linear-gradient(145deg, color-mix(in srgb, var(--hero-color) 85%, white 10%), color-mix(in srgb, var(--hero-color) 55%, black 30%));
-  box-shadow: 0 10px 30px color-mix(in srgb, var(--hero-color) 40%, transparent);
-  color: #fff;
-  font-size: 1.55rem;
-  font-weight: 800;
-  letter-spacing: 0.04em;
-  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.45);
-}
-
-.army-banner-title { display: grid; gap: 0.35rem; min-width: 0; justify-items: start; }
-.army-banner-title h1 { margin: 0; font-size: clamp(1.6rem, 2.4vw, 2.2rem); line-height: 1.1; letter-spacing: -0.01em; }
-.army-banner-facts { display: flex; flex-wrap: wrap; gap: 0.25rem 0; margin: 0; color: var(--text-secondary); font-size: 0.9rem; }
-.army-banner-facts > span + span::before { margin: 0 0.6rem; opacity: 0.5; content: '•'; }
-.army-banner-facts a { color: var(--text-primary); font-weight: 600; }
-
-.army-banner-treasury {
-  display: grid;
-  gap: 0.15rem;
-  min-width: 250px;
-  padding: 0.8rem 1rem;
-  border: 1px solid color-mix(in srgb, var(--hero-color) 35%, var(--border));
-  border-radius: 14px;
-  background: color-mix(in srgb, var(--bg-primary) 55%, transparent);
-  text-align: right;
-}
-
-.army-banner-treasury-label { color: var(--text-secondary); font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
-.army-banner-treasury-value { font-size: 1.6rem; line-height: 1.15; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.army-banner-treasury-value.negative { color: var(--danger); }
-.army-banner-treasury-hint { color: var(--text-secondary); font-size: 0.8rem; }
-.army-banner-treasury-hint b { color: var(--text-primary); font-variant-numeric: tabular-nums; }
-.army-banner-actions { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: flex-end; gap: 0.45rem; margin-top: 0.55rem; }
-.army-banner-actions .button { white-space: nowrap; }
-
 .armyv3-delete-action { display: grid; gap: 0.25rem; max-width: 18rem; }
 .armyv3-delete-action small { line-height: 1.25; }
 .armyv3-delete-action .form-message { margin: 0; }
 
 /* Bazni grad vojske (REQ-SW-352). */
-.armyv3-base-city { display: inline-flex; align-items: center; gap: 0.4rem; color: var(--text-secondary); font-size: 0.82rem; }
+.armyv3-base-city { display: inline-flex; align-items: center; gap: 0.4rem; color: var(--ui-dim); font-size: 0.82rem; }
 .armyv3-base-city select { padding: 0.2rem 0.4rem; }
 
 /* Promjena imena vojske (REQ-SW-460). */
@@ -92,9 +20,8 @@
 .army-name-form { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
 .army-name-form input { min-width: 16rem; padding: 0.3rem 0.5rem; font-size: 1.1rem; }
 
-/* Pokazatelji i navigacija koriste zajednicke stilove stranice drzave (.state-vital, .state-section-nav). */
+/* Pokazatelji koriste zajednicke stilove stranice drzave (.state-vital); navigacija je GameTabs (REQ-SW-588). */
 .state-vitals.army-vitals { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-.state-section-nav.army-view-nav { top: var(--army-sticky-top); }
 .army-fill-ring.is-lg { width: 2.8rem; height: 2.8rem; }
 
 @media (max-width: 1500px) {
@@ -102,8 +29,5 @@
 }
 
 @media (max-width: 900px) {
-  .army-banner-body { grid-template-columns: auto minmax(0, 1fr); }
-  .army-banner-treasury { grid-column: 1 / -1; min-width: 0; text-align: left; }
-  .army-banner-actions { justify-content: flex-start; }
   .state-vitals.army-vitals { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

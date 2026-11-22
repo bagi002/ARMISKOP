@@ -9,6 +9,8 @@ import { FOREIGN_SUPPORT_HANDLERS } from '../foreign/foreignSupportHandlers.js';
 import { TREATY_HANDLER } from '../foreign/foreignTreatyHandler.js';
 import { UN_HANDLER } from '../foreign/foreignUnHandler.js';
 import { INTERIOR_HANDLERS } from '../interior/interiorHandlers.js';
+import { createPlayerRightsProposals } from '../confederation/rightsProposePulse.js';
+import { applyMemberStanceTurn } from '../confederation/memberStanceScheduleService.js';
 import { buildCabinetPreview, runCabinetPhase } from './cabinetRunner.js';
 
 // Ministri finansija, unutrasnjih i spoljnih poslova i usmerenje univerziteta u potezu (REQ-SW-424, REQ-SW-434, REQ-SW-452).
@@ -43,9 +45,20 @@ async function applyCabinetTurns(simulationId, phase) {
   }
   if (phase !== 'foreign') return;
   try {
+    // Raspored stava AI clanica i godisnji stav KF prije odluka saglasnosti (REQ-SW-670 / REQ-SW-671).
+    await applyMemberStanceTurn(simulationId);
+  } catch (error) {
+    console.error('Raspored stava clanica nije odradjen:', error);
+  }
+  try {
     await applyForeignConsent(simulationId);
   } catch (error) {
     console.error('Saglasnost ministara spoljnih poslova nije odradjena:', error);
+  }
+  try {
+    await createPlayerRightsProposals(simulationId);
+  } catch (error) {
+    console.error('Predlozi uslova igrac-clanica nisu kreirani:', error);
   }
 }
 

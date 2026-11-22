@@ -54,7 +54,7 @@ function UnComplianceCard({ complianceRow }) {
             </li>
           ))}
         </ul>
-      ) : <p className="muted-text">Nema pragova za ovu clanicu.</p>}
+      ) : <p className="ui-muted">Nema pragova za ovu clanicu.</p>}
     </article>
   );
 }

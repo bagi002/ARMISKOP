@@ -36,7 +36,7 @@ function presentPlan(plan) {
 }
 
 async function loadGoalChoices(simulationId, world) {
-  const states = await all('SELECT id, name FROM simulation_states WHERE simulation_id = ? AND COALESCE(is_un_entity, 0) = 0 ORDER BY name ASC;', [simulationId]);
+  const states = await all('SELECT id, name FROM simulation_states WHERE simulation_id = ? AND COALESCE(is_un_entity, 0) = 0 AND absorbed_into_state_id IS NULL ORDER BY name ASC;', [simulationId]);
   return {
     kinds: GOAL_KINDS.map((kind) => ({ key: kind.key, label: kind.label })),
     states: states.map((state) => ({ id: Number(state.id), name: state.name })),

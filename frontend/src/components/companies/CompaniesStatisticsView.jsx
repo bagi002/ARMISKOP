@@ -4,6 +4,7 @@ import { COMPANY_METRICS, colorItems, formatPercent, formatUnits } from '../../u
 import StatisticsMetricPanel from '../statistics/StatisticsMetricPanel';
 import CompanyBusinessPanel from './CompanyBusinessPanel';
 import CompanyRankingTable from './CompanyRankingTable';
+import { EmptyState, ErrorState, GamePanel, LoadingState } from '../ui';
 
 const CATEGORY_METRICS = [
   { key: 'orders', label: 'Porudzbine (kom)', format: formatUnits, note: 'Komadi koje je firma ugovorila u potezu, po kategoriji.' },
@@ -26,10 +27,14 @@ function CompaniesStatisticsView({ simulationId }) {
   const { record, error, isLoading } = useIndustryStatistics(simulationId);
   const [focusedId, setFocusedId] = useState(null);
 
-  if (error) return <section className="panel-card"><p className="form-message error">{error}</p></section>;
-  if (isLoading) return <section className="panel-card"><p className="muted-text">Ucitavanje statistike kompanija...</p></section>;
+  if (error) return <GamePanel><ErrorState message={error} /></GamePanel>;
+  if (isLoading) return <GamePanel><LoadingState message="Ucitavanje statistike kompanija..." /></GamePanel>;
   if (record.turns.length === 0) {
-    return <section className="panel-card"><p className="muted-text">Jos nema zavrsenih poteza sa kompanijama. Statistika se pojavljuje posle sledeceg poteza.</p></section>;
+    return (
+      <GamePanel>
+        <EmptyState title="Jos nema statistike" message="Jos nema zavrsenih poteza sa kompanijama. Statistika se pojavljuje posle sledeceg poteza." />
+      </GamePanel>
+    );
   }
 
   const companies = colorItems(record.companies).map((company) => ({ ...company, label: company.name }));

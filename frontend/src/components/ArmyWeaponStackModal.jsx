@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { fetchMarketOffers } from '../api/simulationProcurementApi';
 import useArmyWeaponPurchaseDraft from '../hooks/useArmyWeaponPurchaseDraft';
 import useContractNegotiation from '../hooks/useContractNegotiation';
@@ -10,6 +10,7 @@ import ArmyPurchaseWorkspace from './ArmyPurchaseWorkspace';
 import ArmyPurchaseWeaponStats from './ArmyPurchaseWeaponStats';
 import ArmyTenderPanel from './ArmyTenderPanel';
 import NegotiationPanel from './procurement/NegotiationPanel';
+import { GameButton, GameModal } from './ui';
 
 // Nabavka za vojsku preko ugovora sa kompanijom (REQ-SW-161, REQ-SW-162, REQ-SW-205):
 // izbor ponude -> zahtev -> pregovor -> potpis -> raspored u jedinice; tender posle izbora ponude ide u isti raspored (REQ-SW-301).
@@ -27,14 +28,13 @@ function ArmyWeaponStackModal({ isOpen, initialDraft, simulation, army, groups, 
   const [mode, setMode] = useState('market');
   const [tenderChanged, setTenderChanged] = useState(false);
   const [tenderContract, setTenderContract] = useState(null);
-  const dialogRef = useRef(null);
 
   useEffect(() => {
     if (!isOpen) return undefined;
     const previousFocus = document.activeElement;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-    const frame = requestAnimationFrame(() => dialogRef.current?.querySelector('input[type="search"]')?.focus());
+    const frame = requestAnimationFrame(() => document.querySelector('.army-purchase-modal input[type="search"]')?.focus());
     return () => { cancelAnimationFrame(frame); document.body.style.overflow = previousOverflow; previousFocus?.focus(); };
   }, [isOpen]);
 
@@ -80,35 +80,19 @@ function ArmyWeaponStackModal({ isOpen, initialDraft, simulation, army, groups, 
   };
   const title = needsAllocation ? 'Raspored naoruzanja' : flow.negotiation ? 'Pregovor o ugovoru' : 'Naruci naoruzanje';
 
-  const handleKeyDown = (event) => {
-    if (event.key === 'Escape') { event.stopPropagation(); handleClose(); }
-    if (event.key !== 'Tab') return;
-    const items = [...event.currentTarget.querySelectorAll('button, input, select, summary, a[href], [tabindex="0"]')]
-      .filter((item) => !item.matches(':disabled') && item.getClientRects().length > 0);
-    const first = items[0]; const last = items[items.length - 1];
-    if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
-    if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
-  };
-
   return (
-    <div className="modal-overlay" role="presentation" onClick={handleClose}>
-      <section ref={dialogRef} onKeyDown={handleKeyDown} className={`panel-card modal-card army-modal-card army-purchase-modal${needsAllocation ? ' is-allocation' : ''}${showModeSwitch ? ' has-mode-switch' : ''}`} role="dialog" aria-modal="true" aria-label="Nabavka naoruzanja"
-        onClick={(event) => event.stopPropagation()}>
-        <div className="modal-header">
-          <div><h2>{title}</h2><p>{army?.name} · {purchase.budgetOwner.name}</p></div>
-          <button type="button" className="button ghost" onClick={handleClose} disabled={flow.isBusy}>
-            {flow.signedContract || tenderChanged ? 'Zatvori i osvezi vojsku' : 'Zatvori'}
-          </button>
-        </div>
-
+    <GameModal isOpen eyebrow="Vojska · nabavka" title={title} subtitle={`${army?.name ?? ''} · ${purchase.budgetOwner.name}`}
+      onClose={handleClose}
+      className={`army-modal-card army-purchase-modal${needsAllocation ? ' is-allocation' : ''}${showModeSwitch ? ' has-mode-switch' : ''}`}
+      footer={flow.signedContract || tenderChanged ? <GameButton variant="primary" onClick={handleClose} disabled={flow.isBusy}>Zatvori i osvjezi vojsku</GameButton> : null}>
         {showModeSwitch ? (
           <div className="army-purchase-mode" role="tablist" aria-label="Nacin nabavke">
-            <button type="button" role="tab" aria-selected={mode === 'market'} className={`button ${mode === 'market' ? 'primary' : 'ghost'}`} onClick={() => setMode('market')}>
+            <GameButton role="tab" aria-selected={mode === 'market'} variant={mode === 'market' ? 'primary' : 'ghost'} onClick={() => setMode('market')}>
               Ponude marketa
-            </button>
-            <button type="button" role="tab" aria-selected={mode === 'tender'} className={`button ${mode === 'tender' ? 'primary' : 'ghost'}`} onClick={() => setMode('tender')}>
+            </GameButton>
+            <GameButton role="tab" aria-selected={mode === 'tender'} variant={mode === 'tender' ? 'primary' : 'ghost'} onClick={() => setMode('tender')}>
               Raspisi tender
-            </button>
+            </GameButton>
           </div>
         ) : null}
 
@@ -135,8 +119,7 @@ function ArmyWeaponStackModal({ isOpen, initialDraft, simulation, army, groups, 
             onRetry={() => setReload((value) => value + 1)} onFieldChange={(key, value) => setDraft((previous) => ({ ...previous, [key]: value }))}
             isBusy={flow.isBusy} error={flow.error} onSubmit={handleSubmit} />
         )}
-      </section>
-    </div>
+    </GameModal>
   );
 }
 

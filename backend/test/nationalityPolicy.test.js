@@ -38,7 +38,7 @@ test('nacionalnost: selidba cuva nacionalnost i broj iseljenih jednak je broju u
   const compositions = [new Map([[1, 9000], [2, 1000]]), new Map([[3, 5000]]), new Map([[3, 5000]])];
   const channel = [{ sources: [{ index: 0, count: 1000 }], destinations: [{ index: 1, weight: 3 }, { index: 2, weight: 1 }] }];
   const { compositions: next, flows: [flow] } = resolveNationalityTurn({
-    compositions, deaths: [0, 0, 0], births: [0, 0, 0], birthNationalities: [1, 3, 3], channels: [channel]
+    compositions, deaths: [0, 0, 0], birthCompositions: [new Map(), new Map(), new Map()], channels: [channel]
   });
   assert.deepEqual(flow.emigrants, [1000, 0, 0]);
   assert.deepEqual(flow.immigrants, [0, 750, 250]);
@@ -49,9 +49,9 @@ test('nacionalnost: selidba cuva nacionalnost i broj iseljenih jednak je broju u
   assert.equal(next.reduce((sum, composition) => sum + sumMap(composition), 0), 20000);
 });
 
-test('nacionalnost: umrli srazmerno sastavu, rodjeni kao nacionalnost zvanicnog vlasnika', () => {
+test('nacionalnost: umrli srazmerno sastavu, rodjeni po zadatoj raspodjeli', () => {
   const { compositions: [city] } = resolveNationalityTurn({
-    compositions: [new Map([[1, 600], [2, 400]])], deaths: [10], births: [50], birthNationalities: [2], channels: []
+    compositions: [new Map([[1, 600], [2, 400]])], deaths: [10], birthCompositions: [new Map([[2, 50]])], channels: []
   });
   assert.equal(city.get(1), 594);
   assert.equal(city.get(2), 446);

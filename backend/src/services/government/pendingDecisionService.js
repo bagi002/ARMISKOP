@@ -1,5 +1,8 @@
+import { applyRightsDemandCounter } from '../../../../shared/confederation/index.js';
+import { RELATION_DELTAS } from '../../../../shared/diplomacy/relationPolicy.js';
 import { PENDING_DECISION_STATUS, findMandateOption, resolvePendingExpiry } from '../../../../shared/government/index.js';
 import { run } from '../../config/database.js';
+import { applyDiplomacyEvent } from '../../repositories/diplomacy/relationRepository.js';
 import {
   deferPendingDecision,
   findPendingDecision,
@@ -8,13 +11,16 @@ import {
   listStatePendingDecisions,
   resolvePendingDecision
 } from '../../repositories/government/pendingDecisionRepository.js';
+import { insertRightsAnswers } from '../../repositories/confederation/rightsAnswerRepository.js';
 import { findSimulationTurnNumber } from '../../repositories/simulationCityRepository.js';
+import { mapStatePlayers } from '../../repositories/simulationPlayerRepository.js';
 import { withTransaction } from '../../repositories/simulationWarWriteHelpers.js';
 import { loadEconomySimulation } from '../simulationEconomyService.js';
 import { loadStateOrThrow } from '../simulationStateEconomyService.js';
 import { conflictError, notFoundError, WarError } from '../warErrors.js';
 import { PENDING_DECISION_EXECUTORS } from './pendingDecisionExecutors.js';
 import { respondIndependenceByDecision } from '../confederation/independenceService.js';
+import { applyRightsStanceDrift } from '../confederation/memberStanceService.js';
 
 // Odluke koje cekaju potvrdu (REQ-SW-378). Paketi registruju izvrsioca po vrsti: execute(simulationId, decision, turnNumber)
 // vraca opis ishoda ili baca gresku (tada odluka dobija status failed sa razlogom).
@@ -47,13 +53,14 @@ async function getPendingDecisionsRecord(simulationIdValue, stateIdValue) {
   return { turnNumber, ...(await listStatePendingDecisions(state.id)) };
 }
 
-async function getOpenPendingDecisionsForSimulation(simulationIdValue) {
+// options.player: igrac iz partije sa sjedistima (bez njega se ne filtrira, kao u GM partiji).
+async function getOpenPendingDecisionsForSimulation(simulationIdValue, { player } = {}) {
   const simulation = await loadEconomySimulation(simulationIdValue);
   const turnNumber = await findSimulationTurnNumber(simulation.id);
-  return {
-    turnNumber,
-    pending: await listOpenPendingDecisions(simulation.id)
-  };
+  const pending = await listOpenPendingDecisions(simulation.id);
+  if (player === undefined || player?.isGm) return { turnNumber, pending };
+  const owners = await mapStatePlayers(simulation.id);
+  return { turnNumber, pending: pending.filter((decision) => player !== null && owners.get(decision.stateId) === player.id) };
 }
 
 async function loadOpenDecision(simulationId, stateId, decisionIdValue) {
@@ -105,12 +112,48 @@ async function answerPendingDecision(simulationIdValue, stateIdValue, decisionId
     if (decision.kind === 'independence_response' && ['war', 'peaceful', 'confirm', 'reject'].includes(answer)) {
       outcome = await runIndependenceAnswer(simulation.id, decision, answer, extras);
     } else if (answer === 'confirm') {
-      outcome = await runExecutor(simulation.id, decision, turnNumber);
+      let toExecute = decision;
+      if (decision.kind === 'confederation_rights_demand' || decision.kind === 'confederation_rights_propose') {
+        toExecute = { ...decision, payload: applyRightsDemandCounter(decision.payload, extras) };
+      }
+      outcome = await runExecutor(simulation.id, toExecute, turnNumber);
+      if (decision.kind === 'confederation_rights_demand') {
+        const memberId = Number(decision.payload?.memberId);
+        if (Number.isFinite(memberId)) {
+          const hadCounter = extras.contributionPercent != null || extras.rules != null;
+          const grantedRights = Boolean(toExecute.payload?.rules);
+          await applyRightsStanceDrift(simulation.id, memberId, {
+            accepted: true,
+            hadCounter,
+            grantedRights
+          });
+        }
+      }
     } else {
       outcome = { status: PENDING_DECISION_STATUS.REJECTED, note: null };
+      if (decision.kind === 'confederation_rights_demand') {
+        const memberId = Number(decision.payload?.memberId);
+        if (Number.isFinite(memberId)) {
+          await applyDiplomacyEvent(simulation.id, {
+            kind: 'rights_demand_rejected',
+            stateAId: decision.stateId,
+            stateBId: memberId,
+            relationDelta: RELATION_DELTAS.rightsDemandRejected,
+            turn: turnNumber,
+            note: 'Odbijen zahtjev republike za prava/budzet',
+            refKey: `rights-demand-reject:${decision.id}`
+          });
+          await applyRightsStanceDrift(simulation.id, memberId, { accepted: false });
+          outcome = {
+            status: PENDING_DECISION_STATUS.REJECTED,
+            note: `Odnos KF–clanica ${RELATION_DELTAS.rightsDemandRejected}.`
+          };
+        }
+      }
     }
     const note = [reason, outcome.note].filter(Boolean).join(' ') || null;
     await resolvePendingDecision(decision.id, { status: outcome.status, turnNumber, note });
+    if (decision.kind === 'confederation_rights_demand') await insertRightsAnswers(simulation.id, turnNumber);
   });
   return getPendingDecisionsRecord(simulation.id, state.id);
 }

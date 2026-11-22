@@ -13,39 +13,52 @@ import {
   paramContract,
   paramNegotiation,
   paramState,
+  paramStateOrConfederationMember,
   paramTender,
   playerInWar,
   sideGroups
 } from './accessGuards.js';
+import { paramOffer, paramTreaty, paramUnification } from './diplomacyAccessGuards.js';
 import { bodyRole, bodySide, playerOnBattleSide, renamesOwnSides } from './warAccessGuards.js';
 
-const UN_AUTO_CLOSE = 'U multiplayer simulaciji glasanje traje kroz vise poteza i zatvara se samo automatski po pravilima prebrojavanja.';
+const UN_AUTO_CLOSE = 'U ovoj partiji glasanje traje kroz vise poteza i zatvara se samo automatski po pravilima prebrojavanja.';
 // Iskljucenje sprovodi usvojena rezolucija, pa ga moze pokrenuti bilo koji igrac; istupanje samo vlasnik.
 const withdrawalOrExpulsion = async (ctx) => (ctx.body?.mode === 'expulsion' ? null : paramState()(ctx));
 // Brisanje cele simulacije je radnja sa liste simulacija, ne GM alat unutar igre.
 const listLevelAction = async () => null;
-const AI_COMPANIES = 'U multiplayer simulaciji AI kompanijama naoruzanja upravljaju iskljucivo njihovi agenti.';
-// Diplomatske radnje vodi GM dok ne postoji ministar spoljnih poslova (REQ-SW-364).
-const DIPLOMACY_GM_ONLY = 'U multiplayer simulaciji diplomatske ponude i odgovore jos nema ko da vodi; bice dostupni uz ministra spoljnih poslova.';
-const USE_READY = 'U multiplayer simulaciji potez se pokrece kada svi igraci oznace da su spremni.';
+// Zauzimanje i oslobadjanje sjedista ide prije izbora igraca (REQ-SW-583).
+const seatAction = async () => null;
+const NO_PLAYER_GUARDS = new Set([listLevelAction, seatAction]);
+// Red odluka trazi izabranog igraca; filtriranje po vlasniku radi servis (REQ-SW-575).
+const seatedPlayer = async () => null;
+const AI_COMPANIES = 'U ovoj partiji AI kompanijama naoruzanja upravljaju iskljucivo njihovi agenti.';
+const USE_READY = 'U ovoj partiji potez se pokrece kada svi igraci oznace da su spremni.';
 
 // Redosled je bitan: prvo pravilo koje odgovara metodi i putanji odlucuje.
 // Mutacije bez pravila su zabranjene; citanja bez pravila su dozvoljena (tabele i statistike su javne).
 const RULE_DEFINITIONS = [
-  ['GET', '/states/:stateId/economy', paramState()],
-  ['GET', '/states/:stateId/finances', paramState()],
-  ['GET', '/states/:stateId/confederation-members', paramState()],
+  ['GET', '/states/:stateId/economy', paramStateOrConfederationMember()],
+  ['GET', '/states/:stateId/finances', paramStateOrConfederationMember()],
+  ['GET', '/states/:stateId/confederation-members', paramStateOrConfederationMember()],
   ['PUT', '/states/:stateId/confederation-contributions', paramState()],
+  // Pravila republika mijenja samo vlasnik konfederacije (REQ-SW-611).
+  ['PUT', '/states/:stateId/confederation-rules', paramState()],
+  // Ciljeve clanice (kontinuum stava) postavlja vlasnik republike (REQ-SW-669).
   ['POST', '/states/:stateId/confederation-members', paramState()],
-  ['GET', '/pending-decisions/open', allowAny],
+  ['GET', '/pending-decisions/open', seatedPlayer],
+  ['GET', '/multiplayer/command-summary', seatedPlayer],
   ['GET', '/states/:stateId/army-budgets', paramState()],
   ['GET', '/states/:stateId/uprising', paramState()],
+  ['GET', '/states/:stateId/national-support', paramState()],
+  ['GET', '/states/:stateId/embassies/:hostId', paramState()],
   ['GET', '/armies/:armyId', paramArmy],
   ['GET', '/armies/:armyId/general', paramArmy],
   ['GET', '/cities/:cityId', paramCityOrConfederation],
   ['DELETE', '/', listLevelAction],
   ['POST', '/map', gmDisabled],
   ['POST', '/next-turn', denyWith(USE_READY)],
+  ['POST', '/multiplayer/seats/:playerId/claim', seatAction],
+  ['DELETE', '/multiplayer/seats/:playerId/claim', seatAction],
   ['POST', '/multiplayer/*', allowAny],
   ['DELETE', '/multiplayer/*', allowAny],
   ['POST', '/states', gmDisabled],
@@ -62,7 +75,16 @@ const RULE_DEFINITIONS = [
   ['PATCH', '/armies/:armyId/*', paramArmy],
   ['POST', '/armies/:armyId/*', all(paramArmy, optionalBodyArmy('targetArmyId'))],
   ['PUT', '/battle-rules', gmDisabled],
-  ['POST', '/diplomacy/*', denyWith(DIPLOMACY_GM_ONLY)],
+  // Diplomatija za vlasnika drzave (REQ-SW-576); ostale diplomatske izmjene nemaju pravilo, pa su zabranjene.
+  ['POST', '/diplomacy/offers', bodyStates('fromStateId')],
+  ['POST', '/diplomacy/offers/:offerId/accept', paramOffer('to')],
+  ['POST', '/diplomacy/offers/:offerId/reject', paramOffer('to')],
+  ['POST', '/diplomacy/offers/:offerId/withdraw', paramOffer('from')],
+  ['POST', '/diplomacy/unifications', bodyStates('fromStateId')],
+  ['POST', '/diplomacy/unifications/:unificationId/accept', paramUnification('to')],
+  ['POST', '/diplomacy/unifications/:unificationId/reject', paramUnification('to')],
+  ['POST', '/diplomacy/unifications/:unificationId/withdraw', paramUnification('from')],
+  ['POST', '/diplomacy/treaties/:treatyId/cancel', paramTreaty],
   ['POST', '/air-bases', bodyStates('stateId')],
   ['POST', '/market-weapons/price-preview', allowAny],
   ['PUT', '/market/policy', denyWith(AI_COMPANIES)],
@@ -79,6 +101,8 @@ const RULE_DEFINITIONS = [
   ['PATCH', '/wars/:warId', all(playerInWar, renamesOwnSides)],
   ['POST', '/wars/:warId/participants', playerInWar],
   ['POST', '/wars/:warId/peace-agreements', playerInWar],
+  // Pregovori o miru (REQ-SW-609): servis provjerava da runda ceka bas ovog igraca.
+  ['POST', '/wars/:warId/peace-negotiations/*', playerInWar],
   ['PATCH', '/wars/:warId/battles/:battleId', playerInWar],
   ['POST', '/wars/:warId/battles/:battleId/withdrawals', all(playerOnBattleSide(bodySide), ownedGroups(sideGroups))],
   ['POST', '/wars/:warId/battles/:battleId/conclude', playerOnBattleSide(bodyRole)],
@@ -124,13 +148,17 @@ function matchRule(method, path) {
   return null;
 }
 
-// Vraca null kada je pristup dozvoljen ili poruku zabrane.
-async function authorizeMultiplayerRequest({ method, path, simulationId, playerId, body }) {
+const NOT_ALLOWED = 'Ova radnja nije dozvoljena u ovoj partiji.';
+
+// Vraca null kada je pristup dozvoljen ili poruku zabrane (REQ-SW-573). Vazi za svaki mod sa sjedistima.
+// Prikljucak za GM sjediste (US-12): igrac sa isGm prolazi bez provjere vlasnistva.
+async function authorizeMultiplayerRequest({ method, path, simulationId, player = null, playerId = player?.id ?? null, body }) {
+  if (player?.isGm) return null;
   const matched = matchRule(method, path);
   if (!matched) {
-    return method === 'GET' ? null : 'Ova radnja nije dozvoljena u multiplayer simulaciji.';
+    return method === 'GET' ? null : NOT_ALLOWED;
   }
-  if (method !== 'GET' && !playerId && matched.rule.guard !== listLevelAction) return 'Izaberi igraca pre izmena u simulaciji.';
+  if (method !== 'GET' && !playerId && !NO_PLAYER_GUARDS.has(matched.rule.guard)) return 'Izaberi igraca pre izmena u simulaciji.';
   if (method === 'GET' && !playerId && matched.rule.guard !== allowAny) return 'Izaberi igraca da bi otvorio ovu stranicu.';
   return matched.rule.guard({ simulationId, playerId, params: matched.params, body: body ?? {} });
 }

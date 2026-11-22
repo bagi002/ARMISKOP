@@ -26,6 +26,7 @@ function normalizeCreateStatePayload(payload) {
     name: normalizedName,
     type,
     memberBudgets,
+    nationalityId: payload.nationalityId,
     color: normalizeOptionalColor(payload.color)
   };
 }

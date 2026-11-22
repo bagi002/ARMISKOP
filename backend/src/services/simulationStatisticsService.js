@@ -2,7 +2,8 @@ import { resolveGdpPerCapita } from '../../../shared/economy/index.js';
 import { combatCategories } from '../combat/combatCategories.js';
 import { armyCategoryLabelByValue } from '../models/armyWeaponStackModel.js';
 import { parseCategoryStats } from '../models/simulationStatisticsModel.js';
-import { groupNationalityTurnRows, listNationalityStates } from '../models/simulationNationalityStatisticsModel.js';
+import { groupNationalityTurnRows, listSeriesNationalities } from '../models/simulationNationalityStatisticsModel.js';
+import { loadStateNationalityMap } from '../repositories/nationality/nationalityCatalogRepository.js';
 import { listStateNationalityTurnStats } from '../repositories/simulationNationalityStatisticsRepository.js';
 import { findSimulationEconomyHeader } from '../repositories/simulationEconomyReadRepository.js';
 import {
@@ -63,17 +64,18 @@ async function getSimulationStatisticsRecord(simulationIdValue) {
   const armyRows = await listArmyTurnStats(simulationId, currentTurn);
   const nationalityRows = await listStateNationalityTurnStats(simulationId, currentTurn);
   const nationalitiesByState = groupNationalityTurnRows(nationalityRows);
+  const titular = await loadStateNationalityMap(simulationId);
   const expenseTotals = await loadStateTurnExpenseTotals(simulationId, currentTurn);
   const ledgerSince = await findExpenseLedgerSinceTurn(simulationId);
   return {
     simulation,
     turns: collectTurns([...stateRows, ...armyRows]),
     categories: combatCategories.map((key) => ({ key, label: armyCategoryLabelByValue[key] ?? key })),
-    nationalities: listNationalityStates(nationalityRows),
+    nationalities: listSeriesNationalities(nationalityRows),
     states: groupSeries(
       stateRows,
       (row) => Number(row.state_id),
-      (row) => ({ id: Number(row.state_id), name: row.state_name, color: row.state_color, isConfederation: Number(row.is_confederation) === 1 }),
+      (row) => ({ id: Number(row.state_id), name: row.state_name, color: row.state_color, isConfederation: Number(row.is_confederation) === 1, nationalityId: titular.get(Number(row.state_id)) ?? null }),
       (row) => {
         const income = row.income === null || row.income === undefined ? null : Number(row.income);
         return {
