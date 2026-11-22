@@ -7,9 +7,11 @@ Prijave iz menija pauze (**Esc → Podrska**). Ovaj README je **centralna tabla*
 
 Ažurira se automatski pri novoj prijavi i pri premještanju tiketa. Stanja: `open` → `in-progress` → `closed`.
 
-### Open (0)
+### Open (1)
 
-_Nema prijava._
+| Fajl | Tip | Naslov | Stranica |
+| --- | --- | --- | --- |
+| [`2026-11-22_22-36-03-918_improvement_snafga-clanice.md`](./open/2026-11-22_22-36-03-918_improvement_snafga-clanice.md) | improvement | Snafga clanice | `/simulations/245/states/1059?tab=relations&panel=confederation` |
 
 ### In progress (0)
 
