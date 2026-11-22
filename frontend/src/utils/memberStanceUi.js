@@ -37,6 +37,14 @@ function describeStrength(value) {
   return { label: 'Srednja', tone: 'neutral' };
 }
 
+// Sastav snage (REQ-SW-685): po faktoru odnos prema prosjecnoj clanici (1.0 = prosjek).
+function describeStrengthFactors(view) {
+  const factors = view?.strengthFactors ?? [];
+  if (!factors.length) return '';
+  const lines = factors.map((factor) => `${factor.label}: ${Number(factor.ratio).toFixed(2)}× prosjeka (${Math.round(factor.weight * 100)}%)`);
+  return ['Snaga prema ostalim clanicama:', ...lines].join('\n');
+}
+
 // Rezim KF prema clanici: ustupci/partnerstvo = zeleno, cvrst stav/stroza prava = crveno.
 function describeLeverageMode(mode) {
   const text = String(mode ?? 'balans');
@@ -138,6 +146,7 @@ export {
   describeLeverageMode,
   describeStanceOrigin,
   describeStrength,
+  describeStrengthFactors,
   desirePosition,
   formatBias,
   signed,

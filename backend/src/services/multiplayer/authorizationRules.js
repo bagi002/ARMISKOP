@@ -73,6 +73,8 @@ const RULE_DEFINITIONS = [
   ['DELETE', '/armies/:armyId', paramArmy],
   ['DELETE', '/armies/:armyId/*', paramArmy],
   ['PATCH', '/armies/:armyId/*', paramArmy],
+  // Elitnost jedinice (REQ-SW-489) je PUT; bez pravila je mutacija bila zabranjena igracu.
+  ['PUT', '/armies/:armyId/*', paramArmy],
   ['POST', '/armies/:armyId/*', all(paramArmy, optionalBodyArmy('targetArmyId'))],
   ['PUT', '/battle-rules', gmDisabled],
   // Diplomatija za vlasnika drzave (REQ-SW-576); ostale diplomatske izmjene nemaju pravilo, pa su zabranjene.

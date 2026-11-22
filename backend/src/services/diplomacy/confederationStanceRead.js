@@ -1,15 +1,13 @@
 import { assessMemberLeverage, normalizeMemberStance } from '../../../../shared/confederation/index.js';
 import { all } from '../../config/database.js';
-import {
-  listMemberStanceRows,
-  loadMemberStrengths
-} from '../../repositories/confederation/memberStanceScheduleRepository.js';
+import { listMemberStanceRows } from '../../repositories/confederation/memberStanceScheduleRepository.js';
+import { loadMemberStrengthBreakdowns } from '../../repositories/confederation/memberStrengthRepository.js';
 import { listRelationRows } from '../../repositories/diplomacy/relationRepository.js';
 
 // Prikaz stava clanica na kartici Odnosi (REQ-SW-673): bias, zelja, snaga, rezim KF.
 // Raspored scenarija je interna mehanika AI i ne salje se u UI (REQ-SW-675).
 
-function buildStanceView(row, { strength, relation }) {
+function buildStanceView(row, { strength, strengthFactors, relation }) {
   const stance = normalizeMemberStance(row).stance;
   const leverage = assessMemberLeverage({ stance, strength });
   return {
@@ -20,6 +18,7 @@ function buildStanceView(row, { strength, relation }) {
     powerFocus: stance.powerFocus,
     independence: stance.independence,
     strength: leverage.strength,
+    strengthFactors: strengthFactors ?? [],
     separatism: leverage.separatism,
     leverageMode: leverage.mode,
     rightsThresholdShift: leverage.rightsThresholdShift,
@@ -44,11 +43,12 @@ async function loadContext(simulationId) {
 }
 
 async function viewsForConfederation(simulationId, confederationId, context) {
-  const strengths = await loadMemberStrengths(simulationId, confederationId);
+  const strengths = await loadMemberStrengthBreakdowns(simulationId, confederationId);
   return context.rows
     .filter((row) => row.confederationId === Number(confederationId))
     .map((row) => buildStanceView(row, {
-      strength: strengths.get(row.memberId),
+      strength: strengths.get(row.memberId)?.strength,
+      strengthFactors: strengths.get(row.memberId)?.factors,
       relation: Math.round(context.relationOf(row.memberId, row.confederationId))
     }))
     .sort((left, right) => right.separatism - left.separatism);

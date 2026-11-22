@@ -1,10 +1,8 @@
 import { normalizeMemberStance, resolveLeaveRelationFloor } from './memberStancePolicy.js';
+import { computeMemberStrength } from './memberStrengthPolicy.js';
 
 // Uticaj stava i snage clanice na KF (REQ-SW-671).
-// Snaga clanice (0..100) gleda se SAMO prema ostalim clanicama KF (ne prema vojsci KF entiteta):
-//   populationWeight = udio stanovnistva clanice medju clanicama * broj clanica (1.0 = prosjecna, max 2)
-//   militaryWeight   = udio vojnika clanice medju clanicama * broj clanica (1.0 = prosjecna, max 2)
-//   strength = 50 * (0.6 * populationWeight + 0.4 * militaryWeight)
+// Snaga clanice (0..100) gleda se SAMO prema ostalim clanicama KF: memberStrengthPolicy (REQ-SW-685).
 // Separatizam (0..1) = 0.7 * independenceDesire/100 + 0.3 * (50 - powerBias)/100.
 // Cilj KF je uvijek opstanak: jaka separatisticka clanica -> ustupci i mir; slaba lojalna -> stroza prava;
 // slaba separatisticka -> cvrst stav i spremnost na rat za nezavisnost.
@@ -19,20 +17,6 @@ const LEVERAGE_LIMITS = Object.freeze({
 
 function clamp(value, min, max) {
   return Math.max(min, Math.min(max, value));
-}
-
-function computeMemberStrength(
-  { population = 0, soldiers = 0 },
-  { totalPopulation = 0, memberCount = 1, membersSoldiers = 0 } = {}
-) {
-  const pop = Math.max(0, Number(population) || 0);
-  const total = Math.max(0, Number(totalPopulation) || 0);
-  const count = Math.max(1, Number(memberCount) || 1);
-  const populationWeight = total > 0 ? clamp((pop / total) * count, 0, 2) : 1;
-  const own = Math.max(0, Number(soldiers) || 0);
-  const peers = Math.max(0, Number(membersSoldiers) || 0);
-  const militaryWeight = peers > 0 ? clamp((own / peers) * count, 0, 2) : 1;
-  return Math.round(clamp(50 * (0.6 * populationWeight + 0.4 * militaryWeight), 0, 100));
 }
 
 function separatismScore(stance) {

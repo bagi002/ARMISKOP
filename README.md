@@ -280,7 +280,7 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
     stav se svaki potez pomjera najvise 3 boda ka cilju aktivnog raspona; igraceva clanica se ne pomjera;
     raspored je interna mehanika AI i ne prikazuje se u UI; `"stanceLocked": true` (REQ-SW-675) cini stav
     trajnim dok je drzava clanica (bez drifta i rasporeda);
-    **snaga clanice** (REQ-SW-671, samo prema ostalim clanicama: stanovnistvo + vojska medju clanicama)
+    **snaga clanice** (REQ-SW-671 / REQ-SW-685, samo prema ostalim clanicama: stanovnistvo, vojnici, prihod po potezu, teritorija, BDP po stanovniku i univerziteti)
     zajedno sa biasom i zeljom
     pomjera pragove KF: jaka separatisticka clanica dobija ustupke i mir, slaba separatisticka cvrst stav i
     rat na nezavisnost, slaba lojalna stroza prava; KF bez igraca jednom godisnje mijenja odnos prema clanici.

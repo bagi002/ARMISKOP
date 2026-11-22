@@ -1047,7 +1047,7 @@ component "MultiplayerProvider + fetch X-Player-Id" as MpProvider228
 component "MultiplayerSeatPicker / MultiplayerBar (automatsko ucitavanje posle novog poteza) / ReadyButton / ProposalsPanel" as MpUi232
 component "OwnedEntityRoute / OwnedLink (tudje bez linka)" as MpOwned229
 component "multiplayerGate + writeMutex" as MpGate228
-component "authorizationRules + accessGuards" as MpRules229
+component "authorizationRules + accessGuards\n(PUT/PATCH/POST/DELETE /armies/:armyId/* -> vlasnik vojske; REQ-SW-489 elitnost)" as MpRules229
 component "multiplayerProposalService (pristanak)" as MpProposals230
 component "multiplayerTurnService (spremnost, podrazumevane bitke; UN glasanja traju kroz vise poteza)" as MpTurn232
 MpCreate227 --> DB : simulations.mode, simulation_players, simulation_states.player_id
@@ -1795,13 +1795,22 @@ UnMembers646 --> DB : simulation_un_memberships
 component "memberStanceSchedulePolicy\n(stanceSchedule: rasponi godina,\npostepen prelaz 3/potez)" as Schedule670
 component "memberStanceScheduleService\n(applyMemberStanceTurn: samo AI clanica;\ngodisnji stav KF -> odnos)" as ScheduleSvc670
 component "memberLeveragePolicy\n(snaga vs ostale clanice 0..100,\nseparatizam, pragovi prava/secesije/rata)" as Leverage671
-component "memberStanceScheduleRepository\n(stance_schedule, loadMemberStrengths)" as ScheduleRepo670
+component "memberStanceScheduleRepository\n(stance_schedule)" as ScheduleRepo670
+' REQ-SW-685: snaga clanice iz 6 faktora
+component "memberStrengthPolicy\n(stanovnistvo, vojnici, prihod/potez,\nteritorija, BDP/st., univerziteti)" as StrengthPolicy685
+component "memberStrengthRepository\n(loadMemberStrengths / Breakdowns)" as StrengthRepo685
+component "simulationStateIncomeRepository\n(loadStateEconomySnapshots)" as StateIncome685
 component "confederationStanceScheduleRepair\n(aktivne Balkan partije, jednokratno)" as Repair672
 ConfRulesPolicy611 --> Schedule670 : scenario confederationRules[].stanceSchedule
 ScheduleSvc670 --> Schedule670
 ScheduleSvc670 --> Leverage671 : yearlyRelationDrift
 ScheduleSvc670 --> ScheduleRepo670
-ScheduleRepo670 --> DB : stance_schedule + populacija + vojnici
+ScheduleRepo670 --> DB : stance_schedule
+ScheduleRepo670 --> StrengthRepo685 : loadMemberStrengths
+StrengthRepo685 --> StrengthPolicy685
+StrengthRepo685 --> DB : gradovi, vojske, teritorija, univerziteti
+StrengthRepo685 --> StateIncome685 : prihod po potezu + BDP
+Leverage671 --> StrengthPolicy685
 Balance668 --> Leverage671 : rightsThresholdShift / leaveFloorBoost
 RightsDemandConsent614 --> Leverage671 : warThresholdShift (nezavisnost)
 RightsDemandFlow614 --> Leverage671 : resolveMemberLeaveFloor (planConfederation)
@@ -1812,6 +1821,7 @@ Lend674 --> CreditOffer674
 Lend674 --> PendingDecisions378 : credit_offer
 component "confederationStanceRead\n(confederationMembers u GET diplomacy/states/:id)" as StanceRead673
 StanceRead673 --> ScheduleRepo670
+StanceRead673 --> StrengthRepo685 : strengthFactors
 StanceRead673 --> Leverage671
 ObligationsUi646 --> StanceRead673 : stav svih clanica (REQ-SW-673)
 

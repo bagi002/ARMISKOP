@@ -6,6 +6,9 @@ import { buildDefaultBattleRounds } from '../src/services/multiplayer/defaultBat
 test('pravila pristupa prepoznaju rute i parametre', () => {
   assert.equal(matchRule('GET', '/armies/7').params.armyId, '7');
   assert.equal(matchRule('POST', '/armies/7/groups/3/transfer-to-army').rule.path, '/armies/:armyId/*');
+  // Elitnost jedinice je PUT i mora imati pravilo (vlasnik vojske), inace je igracu zabranjena.
+  assert.equal(matchRule('PUT', '/armies/7/groups/3/elite').rule.path, '/armies/:armyId/*');
+  assert.equal(matchRule('PUT', '/armies/7/groups/3/elite').params.armyId, '7');
   assert.equal(matchRule('POST', '/cities/4/factories/2/invest').params.cityId, '4');
   assert.equal(matchRule('DELETE', '/').rule.path, '/');
   assert.equal(matchRule('POST', '/states').rule.path, '/states');

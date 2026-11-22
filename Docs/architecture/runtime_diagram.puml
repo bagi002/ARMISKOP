@@ -3861,6 +3861,18 @@ Write611 -> Guard611 : nova vojska / regrutacija preko limita vojnika / zahtjev 
 Guard611 --> Write611 : odbijeno (bez prava ili preko limitu vojnika) ili dozvoljeno
 note over Write611 : armyAllowed=false -> AI militaryDesire=0;\nbez idle transfera u kasa Vojska
 
+== REQ-SW-489: igrac mijenja elitnost svoje jedinice ==
+actor "Igrac" as Pl489
+participant "ArmyUnitEliteControl" as Ui489
+participant "multiplayerGate + authorizationRules" as Auth489
+participant "setSimulationArmyGroupEliteLevel" as Elite489
+Pl489 -> Ui489 : izbor nivoa 1-4
+Ui489 -> Auth489 : PUT /armies/:armyId/groups/:groupId/elite
+Auth489 -> Auth489 : pravilo PUT /armies/:armyId/* (paramArmy)
+Auth489 --> Ui489 : dozvoljeno (vlasnik vojske)
+Ui489 -> Elite489 : elite_level
+note over Elite489 : isporuka holdingu (fillByEliteTiers) prvo puni elitnije jedinice
+
 == REQ-SW-651: clanica pregleda budzet KF ==
 actor "Igrac clanice" as Mem651
 participant "Obaveze ka KF /states/KF?tab=economy" as Ui651
@@ -3942,6 +3954,10 @@ alt AI vodi clanicu i postoji aktivan raspon godina
 else igrac vodi clanicu / van raspona
   Sched670 -> Sched670 : bez forsiranja (vazi samo drift)
 end
+participant "memberStrengthRepository" as Str685
+Sched670 -> Str685 : loadMemberStrengths(KF)
+Str685 -> Str685 : stanovnistvo, vojnici, prihod/potez,\nteritorija, BDP/st., univerziteti\n(prema ostalim clanicama, REQ-SW-685)
+Str685 --> Sched670 : snaga 0..100
 Sched670 -> Lev671 : bias + zelja + snaga clanice
 Lev671 --> Sched670 : yearlyRelationDrift
 Sched670 -> Rel614 : confederation_member_attitude (jednom godisnje, KF bez igraca)
@@ -3957,7 +3973,7 @@ note right of Lev671
 end note
 participant "GET diplomacy/states/:id" as RelApi646
 participant "Odnosi: tab Konfederacija\n(MemberConfederationPanel /\nConfederationOverviewPanel)" as Card646
-RelApi646 -> Card646 : confederationMembership + confederationMembers\n(bias, zelja, snaga, stav KF, raspored)
+RelApi646 -> Card646 : confederationMembership + confederationMembers\n(bias, zelja, snaga + strengthFactors, stav KF)
 note right of Card646
   REQ-SW-673: clanica vidi svoj stav (mjeraci bez klizaca),
   stav KF prema sebi, prava i sve clanice;

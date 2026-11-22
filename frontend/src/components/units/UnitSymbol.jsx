@@ -10,7 +10,6 @@ const SIZE_OPTIONS = Object.freeze({
 
 function renderItem(item, index) {
   const common = {
-    key: index,
     opacity: item.opacity ?? undefined,
     fill: item.fill ?? 'none',
     stroke: item.stroke ?? undefined,
@@ -21,15 +20,15 @@ function renderItem(item, index) {
   };
   switch (item.kind) {
     case 'rect':
-      return <rect {...common} x={item.x} y={item.y} width={item.w} height={item.h} rx={item.rx || undefined} />;
+      return <rect key={index} {...common} x={item.x} y={item.y} width={item.w} height={item.h} rx={item.rx || undefined} />;
     case 'line':
-      return <line {...common} x1={item.x1} y1={item.y1} x2={item.x2} y2={item.y2} />;
+      return <line key={index} {...common} x1={item.x1} y1={item.y1} x2={item.x2} y2={item.y2} />;
     case 'ellipse':
-      return <ellipse {...common} cx={item.cx} cy={item.cy} rx={item.rx} ry={item.ry} />;
+      return <ellipse key={index} {...common} cx={item.cx} cy={item.cy} rx={item.rx} ry={item.ry} />;
     case 'circle':
-      return <circle {...common} cx={item.cx} cy={item.cy} r={item.r} />;
+      return <circle key={index} {...common} cx={item.cx} cy={item.cy} r={item.r} />;
     case 'path':
-      return <path {...common} d={item.d} />;
+      return <path key={index} {...common} d={item.d} />;
     case 'text':
       return (
         <text key={index} x={item.x} y={item.y} fontSize={item.size} fontWeight={item.weight} fill={item.fill}

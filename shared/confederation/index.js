@@ -6,4 +6,9 @@ export * from './rightsDemandPolicy.js';
 export * from './confederationBalancePolicy.js';
 export * from './rightsAnswerPolicy.js';
 export * from './memberLeveragePolicy.js';
+export {
+  MEMBER_STRENGTH_FACTORS,
+  buildMemberStrengthContext,
+  computeMemberStrengthBreakdown
+} from './memberStrengthPolicy.js';
 export * from './memberStanceSchedulePolicy.js';

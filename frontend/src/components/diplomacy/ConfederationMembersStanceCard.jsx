@@ -4,6 +4,7 @@ import {
   describeLeverageEffects,
   describeLeverageMode,
   describeStrength,
+  describeStrengthFactors,
   signed
 } from '../../utils/memberStanceUi';
 import { Chip, FillBar } from '../ui';
@@ -29,7 +30,7 @@ function MemberStanceRow({ simulationId, member, isCurrent }) {
       </div>
       <MemberStanceGauges powerBias={member.powerBias} independenceDesire={member.independenceDesire} compact />
       <dl className="stance-member-facts">
-        <div title="60% udio stanovnistva u KF + 40% vojska prema vojsci KF">
+        <div title={describeStrengthFactors(member) || 'Stanovnistvo, vojnici, prihod, teritorija, BDP i univerziteti prema ostalim clanicama'}>
           <dt>Snaga</dt>
           <dd>
             <span>{member.strength} <small>{strength.label}</small></span>

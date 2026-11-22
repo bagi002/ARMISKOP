@@ -5,6 +5,10 @@ import {
   computeMemberStrength,
   resolveMemberLeaveFloor
 } from '../../shared/confederation/memberLeveragePolicy.js';
+import {
+  buildMemberStrengthContext,
+  computeMemberStrengthBreakdown
+} from '../../shared/confederation/memberStrengthPolicy.js';
 import { decideRightsDemand } from '../../shared/confederation/confederationBalancePolicy.js';
 import { decideIndependenceResponse } from '../../shared/confederation/independencePolicy.js';
 import { planConfederation } from '../../shared/government/index.js';
@@ -13,22 +17,35 @@ import { planConfederation } from '../../shared/government/index.js';
 const SEPARATIST = { powerBias: -40, independenceDesire: 80 };
 const LOYAL = { powerBias: 35, independenceDesire: 10 };
 
+const ctx = (list) => buildMemberStrengthContext(list);
+
 test('snaga: samo prema ostalim clanicama (ne prema vojsci KF entiteta)', () => {
   // Dvije jednake clanice bez vojske -> neutralno 50.
-  assert.equal(computeMemberStrength(
-    { population: 100, soldiers: 0 },
-    { totalPopulation: 200, memberCount: 2, membersSoldiers: 0 }
-  ), 50);
+  const equal = { population: 100, soldiers: 0 };
+  assert.equal(computeMemberStrength(equal, ctx([equal, equal])), 50);
   // RS jaca od FBiH stanovnistvom i vojskom medju clanicama -> visoka snaga.
-  assert.ok(computeMemberStrength(
-    { population: 300, soldiers: 8000 },
-    { totalPopulation: 400, memberCount: 2, membersSoldiers: 10000 }
-  ) >= 75);
+  const rs = { population: 300, soldiers: 8000 };
+  const fbih = { population: 100, soldiers: 2000 };
+  assert.ok(computeMemberStrength(rs, ctx([rs, fbih])) >= 75);
   // Manja clanica sa malo vojnika medju clanicama -> niska snaga (KF vojska se ne gleda).
-  assert.ok(computeMemberStrength(
-    { population: 50, soldiers: 500 },
-    { totalPopulation: 400, memberCount: 2, membersSoldiers: 10000 }
-  ) <= 25);
+  const small = { population: 50, soldiers: 500 };
+  const big = { population: 350, soldiers: 9500 };
+  assert.ok(computeMemberStrength(small, ctx([small, big])) <= 25);
+});
+
+test('snaga: prihod, BDP, univerziteti i teritorija ulaze u snagu (REQ-SW-685)', () => {
+  const base = { population: 100, soldiers: 1000 };
+  const rich = { ...base, turnIncome: 900, gdpPerCapita: 9, universities: 6, territory: 30000 };
+  const poor = { ...base, turnIncome: 100, gdpPerCapita: 1, universities: 0, territory: 10000 };
+  const context = ctx([rich, poor]);
+  const richView = computeMemberStrengthBreakdown(rich, context);
+  assert.ok(richView.strength > 65);
+  assert.ok(computeMemberStrength(poor, context) < 35);
+  const keys = richView.factors.map((factor) => factor.key);
+  ['population', 'soldiers', 'turnIncome', 'territory', 'gdpPerCapita', 'universities']
+    .forEach((key) => assert.ok(keys.includes(key), key));
+  // Faktor bez podataka kod svih clanica se preskace (ne vuce ka 50).
+  assert.ok(!computeMemberStrengthBreakdown(base, ctx([base, base])).factors.some((factor) => factor.key === 'universities'));
 });
 
 test('jaka separatisticka: KF popusta i sklonija je miru; slaba separatisticka: cvrsto i rat', () => {

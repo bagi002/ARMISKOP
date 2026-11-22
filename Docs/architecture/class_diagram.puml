@@ -3226,8 +3226,7 @@ class MemberStanceSchedulePolicy670 <<shared>> {
   .. [{fromYear, toYear?, powerBias?, independenceDesire?}] ..
 }
 class MemberLeveragePolicy671 <<shared>> {
-  +computeMemberStrength({population, soldiers}, {totalPopulation, memberCount, membersSoldiers})
-  .. snaga samo vs ostale clanice KF ..
+  .. snaga: re-export iz MemberStrengthPolicy685 ..
   +separatismScore(stance)
   +assessMemberLeverage({stance, strength})
   +resolveMemberLeaveFloor({stance, strength, leaveRelation})
@@ -3239,8 +3238,25 @@ class MemberStanceScheduleService670 <<service>> {
 class MemberStanceScheduleRepository670 <<repository>> {
   +saveMemberStanceSchedule(simId, memberId, schedule)
   +listMemberStanceRows(simId)
-  +loadMemberStrengths(simId, confederationId)
+  +loadMemberStrengths(simId, confederationId) (re-export)
 }
+class MemberStrengthPolicy685 <<shared>> {
+  +MEMBER_STRENGTH_FACTORS
+  +buildMemberStrengthContext(metricsList)
+  +computeMemberStrengthBreakdown(metrics, {memberCount, totals})
+  +computeMemberStrength(metrics, context)
+  .. stanovnistvo 25%, vojnici 20%, prihod/potez 20%, ..
+  .. teritorija 15%, BDP/st. 10%, univerziteti 10% ..
+  .. tezina = udio * broj clanica (0..2); faktor bez podataka se preskace ..
+}
+class MemberStrengthRepository685 <<repository>> {
+  +loadMemberStrengths(simId, confederationId)
+  +loadMemberStrengthBreakdowns(simId, confederationId)
+}
+MemberLeveragePolicy671 ..> MemberStrengthPolicy685
+MemberStanceScheduleRepository670 ..> MemberStrengthRepository685
+MemberStrengthRepository685 ..> MemberStrengthPolicy685
+ConfederationStanceRead673 ..> MemberStrengthRepository685
 class ForeignIndependenceConsent671 <<service>> {
   +answerIndependenceCrises(simId, consent, relationOf, report)
   +independenceWarShift(simId, kfId, republicId)
@@ -5765,6 +5781,7 @@ class WriteMutex232 {
 class AuthorizationRules229 {
   +authorizeMultiplayerRequest({ method, path, simulationId, player, body })
   +matchRule(method, path)
+  .. PUT /armies/:armyId/* -> paramArmy (elitnost jedinice, REQ-SW-489) ..
 }
 class AccessGuards229 {
   +paramState / paramArmy / paramCity / paramContract / paramNegotiation

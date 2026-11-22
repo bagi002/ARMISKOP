@@ -7,20 +7,20 @@ Prijave iz menija pauze (**Esc → Podrska**). Ovaj README je **centralna tabla*
 
 Ažurira se automatski pri novoj prijavi i pri premještanju tiketa. Stanja: `open` → `in-progress` → `closed`.
 
-### Open (1)
+### Open (0)
 
-| Fajl | Tip | Naslov | Stranica |
-| --- | --- | --- | --- |
-| [`2026-11-22_22-36-03-918_improvement_snafga-clanice.md`](./open/2026-11-22_22-36-03-918_improvement_snafga-clanice.md) | improvement | Snafga clanice | `/simulations/245/states/1059?tab=relations&panel=confederation` |
+_Nema prijava._
 
 ### In progress (0)
 
 _Nema prijava._
 
-### Closed (48)
+### Closed (50)
 
 | Fajl | Tip | Naslov | Stranica |
 | --- | --- | --- | --- |
+| [`2026-11-22_22-43-20-397_bug_elitni-status.md`](./closed/2026-11-22_22-43-20-397_bug_elitni-status.md) | bug | ELitni status | `/simulations/245/armies/255?view=structure&node=1119` |
+| [`2026-11-22_22-36-03-918_improvement_snafga-clanice.md`](./closed/2026-11-22_22-36-03-918_improvement_snafga-clanice.md) | improvement | Snafga clanice | `/simulations/245/states/1059?tab=relations&panel=confederation` |
 | [`2026-11-22_22-31-05-249_bug_mijesto-opreme.md`](./closed/2026-11-22_22-31-05-249_bug_mijesto-opreme.md) | bug | Mijesto opreme | `/simulations/245/armies/255?view=procurement` |
 | [`2026-11-22_22-16-55-918_improvement_obavestenje.md`](./closed/2026-11-22_22-16-55-918_improvement_obavestenje.md) | improvement | Obavestenje | `/simulations/245/states/1059?tab=relations&with=1061` |
 | [`2026-11-22_21-59-32-245_bug_ai-odnsoi-clanice.md`](./closed/2026-11-22_21-59-32-245_bug_ai-odnsoi-clanice.md) | bug | Ai odnsoi clanice | `/simulations/245/states/1059?tab=relations&panel=confederation` |

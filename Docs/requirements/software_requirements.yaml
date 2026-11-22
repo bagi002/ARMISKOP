@@ -9239,7 +9239,8 @@
     (1) Svaka jedinica van Rezerve ima elitnost 1-4 (Redovna, Veteranska, Elitna, Gardijska;
     kolona elite_level, podrazumijevano 1); postavlja se na traci formacije izabrane jedinice
     (PUT .../groups/:groupId/elite { eliteLevel }), a na kartici borbenog rasporeda se prikazuju
-    zvjezdice za nivo iznad 1.
+    zvjezdice za nivo iznad 1. U multiplayer/play modu PUT na /armies/:armyId/* ima pravilo
+    autorizacije (vlasnik vojske, paramArmy), pa igrac moze mijenjati elitnost svojih jedinica.
     (2) Automatski raspored isporuke i kupovine po slobodnom mjestu (backend planCapacityAwareDistribution
     i frontend createCapacityDistributionPlan, zajednicko fillByEliteTiers) puni prvo jedinice
     najviseg nivoa elitnosti, u nivou ravnomjerno, pa sledeci nivo; ostatak ide u Rezervu kao ranije.
@@ -12579,11 +12580,7 @@
   refines: REQ-011
   description: >
     Snaga clanice 0..100 gleda se SAMO u odnosu na ostale clanice KF (ne
-    prema vojsci KF entiteta): 50 * (0.6 * demografska tezina + 0.4 *
-    vojna tezina), gdje je demografska tezina udio stanovnistva clanice
-    medju clanicama puta broj clanica (1 = prosjecna, max 2), a vojna
-    tezina udio vojnika clanice medju svim clanicama puta broj clanica
-    (1 = prosjecna, max 2). Separatizam 0..1 = 0.7 * zelja/100 +
+    prema vojsci KF entiteta) i racuna se po REQ-SW-685. Separatizam 0..1 = 0.7 * zelja/100 +
     0.3 * (50 - powerBias)/100. Iz njih KF (cilj: opstanak konfederacije)
     racuna kontinuirane pomake: prag prihvatanja prava (slaba lojalna do
     +12 stroze, jaka separatisticka do -20 blaze; zahtjev samo za budzet
@@ -12745,3 +12742,20 @@
     (GM) profil umjesto toga obilazi Fabrike i Kompanije gdje postoje.
     Nova stavka u simulationNavigation zahtijeva data-tour anchor i korak u
     katalogu. Tour ne forsira game akcije (kupovina, zavrsetak poteza).
+
+- id: REQ-SW-685
+  name: Snaga clanice KF iz ekonomskih, teritorijalnih i obrazovnih faktora
+  status: In Review
+  refines: REQ-011
+  description: >
+    Snaga clanice (0..100, REQ-SW-671) racuna se iz sest faktora, svaki samo
+    u odnosu na ostale clanice iste KF: stanovnistvo (25%), vojnici (20%),
+    prihod po potezu (bruto prihod drzave, 20%), teritorija (km2, 15%), BDP
+    po stanovniku (prihod po potezu / stanovnistvo, 10%) i broj univerziteta
+    u gradovima clanice (10%). Tezina faktora = vrijednost clanice / zbir
+    clanica * broj clanica, ogranicena na 0..2 (1 = prosjecna clanica).
+    Faktor ciji je zbir kod svih clanica 0 preskace se, a tezine ostalih se
+    normalizuju; bez ijednog faktora snaga je 50. Snaga = 50 * ponderisani
+    prosjek tezina. Prikaz clanica na tabu Konfederacija (REQ-SW-673) dobija
+    strengthFactors (faktor, udio, odnos prema prosjeku) i prikazuje ga kao
+    objasnjenje snage.
