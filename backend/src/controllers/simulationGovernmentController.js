@@ -68,7 +68,10 @@ const answerDecision = (answer) => respond((request) =>
     {
       passageTurns: request.body?.passageTurns,
       splitPercent: request.body?.splitPercent,
-      targetArmyId: request.body?.targetArmyId
+      targetArmyId: request.body?.targetArmyId,
+      // Predlog/kontra uslova KF (REQ-SW-614, REQ-SW-662): bez ovoga se slao originalni payload.
+      contributionPercent: request.body?.contributionPercent,
+      rules: request.body?.rules
     }
   ));
 const deferDecision = respond((request) =>

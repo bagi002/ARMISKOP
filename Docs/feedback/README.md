@@ -15,10 +15,11 @@ _Nema prijava._
 
 _Nema prijava._
 
-### Closed (50)
+### Closed (51)
 
 | Fajl | Tip | Naslov | Stranica |
 | --- | --- | --- | --- |
+| [`2026-11-22_22-50-58-704_bug_lazno-prihvatanje.md`](./closed/2026-11-22_22-50-58-704_bug_lazno-prihvatanje.md) | bug | Lazno prihvatanje | `/simulations/245/states/1059?tab=relations&panel=confederation` |
 | [`2026-11-22_22-43-20-397_bug_elitni-status.md`](./closed/2026-11-22_22-43-20-397_bug_elitni-status.md) | bug | ELitni status | `/simulations/245/armies/255?view=structure&node=1119` |
 | [`2026-11-22_22-36-03-918_improvement_snafga-clanice.md`](./closed/2026-11-22_22-36-03-918_improvement_snafga-clanice.md) | improvement | Snafga clanice | `/simulations/245/states/1059?tab=relations&panel=confederation` |
 | [`2026-11-22_22-31-05-249_bug_mijesto-opreme.md`](./closed/2026-11-22_22-31-05-249_bug_mijesto-opreme.md) | bug | Mijesto opreme | `/simulations/245/armies/255?view=procurement` |

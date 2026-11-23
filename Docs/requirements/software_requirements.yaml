@@ -12468,7 +12468,11 @@
     Forma bira doprinos % i prava (UN, vojska, limit); potvrda kreira
     confederation_rights_demand na KF. AI clanice i dalje salju demand
     direktno premijeru; AI put za igrac-clanicu se ne salje automatski.
-    createPlayerRightsProposals posle foreign faze kabineta.
+    createPlayerRightsProposals posle foreign faze kabineta. Endpoint potvrde
+    odluke prosljedjuje contributionPercent i rules iz tijela zahtjeva u
+    applyRightsDemandCounter, tako da demand na KF nosi vrijednosti koje je
+    igrac unio (ne pocetni payload depese); isto vazi za kontru KF na zahtjev
+    clanice (REQ-SW-614).
 
 - id: REQ-SW-664
   name: Tok i odgovor na predlog uslova konfederaciji

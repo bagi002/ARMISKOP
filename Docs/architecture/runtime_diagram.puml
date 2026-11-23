@@ -3923,7 +3923,8 @@ participant "relationRepository" as Rel614
 AiRep614 -> Foreign614 : januar godine start+2k (puls)
 Foreign614 -> Pend614 : confederation_rights_demand (AI)
 Pulse662 -> Pend614 : confederation_rights_propose (igrac)
-Mem662 -> Pend614 : forma uslova -> demand na KF
+Mem662 -> Pend614 : POST confirm {contributionPercent, rules}
+Pend614 -> Pend614 : applyRightsDemandCounter(payload, body) -> demand na KF
 
 ' REQ-SW-664: odgovor KF na predlog clanice
 participant "insertRightsAnswers" as Answer664
