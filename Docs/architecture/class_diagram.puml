@@ -6805,48 +6805,45 @@ SimulationCityPage635 --> CityFactoryList635
 SimulationCityPage635 --> CityInfrastructureTab635
 CityFactoryList635 --> FillBar630
 CityFactoryDecisions635 ..> CityFactoryList635 : detalj izabrane fabrike
-' REQ-SW-636: korisnicka podrska iz menija pauze
+' REQ-SW-636 / REQ-SW-724: Podrska → GitHub Issue
 class PauseFeedbackForm636 <<React>> {
   tip + naslov + problem + predlog; prikaz pagePath
-  bug -> consoleLog iz ring buffera
+  bug -> consoleLog; success -> issueUrl
 }
 class ConsoleRingBuffer636 <<Util>> {
   +installConsoleRingBuffer()
   +readConsoleRingBuffer()
 }
 class FeedbackService636 <<Service>> {
-  submitFeedback -> Docs/feedback/open/*.md
-  ensureFeedbackFolders(open|in-progress|closed)
+  submitFeedback -> createGithubIssue
+  listFeedbackIssues()
+  FEEDBACK_WRITE_MD=1 -> optional legacy MD
 }
-class FeedbackBoard636 <<Util>> {
-  refreshFeedbackBoard -> README status tabla
+class GithubIssueClient724 <<Service>> {
+  createGithubIssue / listOpenGithubIssues
+  token API ili gh CLI
 }
-class FeedbackMarkdown636 <<Util>> {
-  buildFeedbackMarkdown / buildFeedbackFileName
-  ## Konzola pregledaca (bug)
+class FeedbackIssueBody724 <<Util>> {
+  buildGithubIssueBody
+  parseLegacyFeedbackMarkdown
 }
 class FeedbackTicketService639 <<Service>> {
-  listFeedbackBoard / getFeedbackTicket
-  moveFeedbackTicket / appendFeedbackNote
-  resolveFeedbackTicket
+  legacy MD list/move/note/resolve
 }
 class FeedbackBoardPage639 <<HTML>> {
-  /feedback-board/ lista + detalj
-  in-progress: opis + potvrda resenja
+  /feedback-board/ GitHub Issues + legacy MD
 }
 PauseMenu --> PauseFeedbackForm636 : screen=support
 GameShell --> PauseMenu : pageContext (capturePauseContext)
 PauseFeedbackForm636 ..> ConsoleRingBuffer636
 PauseFeedbackForm636 ..> FeedbackService636 : POST /api/feedback
-FeedbackService636 --> FeedbackMarkdown636
-FeedbackService636 --> FeedbackBoard636
-FeedbackBoardPage639 ..> FeedbackTicketService639
-FeedbackTicketService639 --> FeedbackBoard636
-note right of FeedbackBoard636
-  open / in-progress / closed
-  WoW: suggestion ceka odobrenje;
-  nejasni bugovi + Analiza;
-  regresija: Povezani tiket
+FeedbackService636 --> GithubIssueClient724
+FeedbackService636 --> FeedbackIssueBody724
+FeedbackBoardPage639 ..> FeedbackService636 : github.issues
+FeedbackBoardPage639 ..> FeedbackTicketService639 : legacy
+note right of GithubIssueClient724
+  Tiketi = Issues; grana od dev;
+  1 commit/Issue; PR u dev; CI
 end note
 
 StateVitals259 ..> StateEducationCard250 : klik -> ?tab=education

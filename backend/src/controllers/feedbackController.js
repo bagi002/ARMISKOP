@@ -1,4 +1,4 @@
-import { submitFeedback } from '../services/feedback/feedbackService.js';
+import { listFeedbackIssues, submitFeedback } from '../services/feedback/feedbackService.js';
 import {
   appendFeedbackNote,
   getFeedbackTicket,
@@ -7,7 +7,7 @@ import {
   resolveFeedbackTicket
 } from '../services/feedback/feedbackTicketService.js';
 
-// POST /api/feedback — upis MD prijave (REQ-SW-636).
+// POST /api/feedback — kreira GitHub Issue (REQ-SW-636 / REQ-SW-724).
 async function postFeedback(request, response) {
   try {
     response.status(201).json({ data: await submitFeedback(request.body) });
@@ -16,10 +16,17 @@ async function postFeedback(request, response) {
   }
 }
 
-// GET /api/feedback — lista po statusu za HTML tablu (REQ-SW-639).
+// GET /api/feedback — legacy MD tabla + open GitHub Issues (REQ-SW-639 / REQ-SW-724).
 async function getFeedbackBoard(request, response) {
   try {
-    response.status(200).json({ data: await listFeedbackBoard() });
+    const board = await listFeedbackBoard();
+    let github = null;
+    try {
+      github = await listFeedbackIssues();
+    } catch (error) {
+      github = { error: error.message, issues: [] };
+    }
+    response.status(200).json({ data: { ...board, github } });
   } catch (error) {
     response.status(error.statusCode ?? 500).json({ message: error.message, code: error.code });
   }

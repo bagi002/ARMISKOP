@@ -112,7 +112,7 @@
   margin: 0;
   font-size: 0.78rem;
 }
-.stats-presets-error { color: var(--ui-danger, #b33); }
+.stats-presets-error { color: var(--ui-danger); }
 
 .stats-chip {
   display: inline-flex;

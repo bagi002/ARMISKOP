@@ -44,8 +44,8 @@ test('MP sa 2 igraca na Balkanu: FNR i Bugarska su igraci; republike KF i ostali
     assert.ok(ai.has(game.ids[name]), name);
   }
   assert.ok(!ai.has(game.ids['FNR Jugoslavija']) && !ai.has(game.ids['NR Bugarska']));
-  // 6 republika + Rumunija + Grcka + Albanija = 9 AI (REQ-SW-612).
-  assert.equal(ai.size, 9);
+  // 6 republika + Rumunija + Grcka + Albanija + Madjarska = 10 AI (REQ-SW-612).
+  assert.equal(ai.size, 10);
 });
 
 test('svi spremni -> potez bez modala bitaka; spremnost se moze povuci', async () => {
