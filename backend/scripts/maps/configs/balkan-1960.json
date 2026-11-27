@@ -319,7 +319,8 @@
           "startingBudgetEur": 0,
           "contributionPercent": 95,
           "iso": [
-            "SRB"
+            "SRB",
+            "KOS"
           ],
           "cities": [
             [
@@ -1105,6 +1106,81 @@
           "Pecuj",
           46.072,
           18.233
+        ],
+        [
+          "Gyor",
+          47.687,
+          17.635
+        ],
+        [
+          "Njiregyhaza",
+          47.955,
+          21.717
+        ],
+        [
+          "Kecskemet",
+          46.908,
+          19.69
+        ],
+        [
+          "Szekesfehervar",
+          47.194,
+          18.41
+        ],
+        [
+          "Szombathely",
+          47.231,
+          16.622
+        ],
+        [
+          "Szolnok",
+          47.174,
+          20.197
+        ],
+        [
+          "Kaposvar",
+          46.359,
+          17.797
+        ],
+        [
+          "Bekescsaba",
+          46.68,
+          21.091
+        ],
+        [
+          "Eger",
+          47.903,
+          20.374
+        ],
+        [
+          "Veszprem",
+          47.093,
+          17.911
+        ],
+        [
+          "Sopron",
+          47.685,
+          16.59
+        ],
+        [
+          "Tatabanya",
+          47.57,
+          18.398
+        ],
+        [
+          "Zalaegerszeg",
+          46.845,
+          16.847
+        ],
+        [
+          "Hodmezovasarhely",
+          46.417,
+          20.33
+        ],
+        [
+          "Salgotarjan",
+          48.098,
+          19.805
         ]
       ]
     }
@@ -1908,6 +1984,19 @@
           "kind": "status_quo",
           "priority": 3,
           "params": {}
+        },
+        {
+          "kind": "control_cities",
+          "priority": 4,
+          "params": {
+            "cityNames": [
+              "Subotica",
+              "Senta",
+              "Targu Mures",
+              "Miercurea Ciuc",
+              "Sfantu Gheorghe"
+            ]
+          }
         }
       ]
     },

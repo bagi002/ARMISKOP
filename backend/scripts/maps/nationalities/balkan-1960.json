@@ -1333,6 +1333,77 @@
       "hr": 1.5,
       "rom": 1.5,
       "ost": 1.5
+    },
+    "Gyor": {
+      "mad": 95,
+      "nem": 2,
+      "ost": 3
+    },
+    "Njiregyhaza": {
+      "mad": 96,
+      "rom": 2,
+      "ost": 2
+    },
+    "Kecskemet": {
+      "mad": 97,
+      "ost": 3
+    },
+    "Szekesfehervar": {
+      "mad": 96,
+      "nem": 1,
+      "ost": 3
+    },
+    "Szombathely": {
+      "mad": 94,
+      "nem": 3,
+      "ost": 3
+    },
+    "Szolnok": {
+      "mad": 97,
+      "ost": 3
+    },
+    "Kaposvar": {
+      "mad": 96,
+      "nem": 1,
+      "hr": 1,
+      "ost": 2
+    },
+    "Bekescsaba": {
+      "mad": 90,
+      "slk": 6,
+      "rom": 2,
+      "ost": 2
+    },
+    "Eger": {
+      "mad": 97,
+      "ost": 3
+    },
+    "Veszprem": {
+      "mad": 96,
+      "nem": 1,
+      "ost": 3
+    },
+    "Sopron": {
+      "mad": 92,
+      "nem": 5,
+      "ost": 3
+    },
+    "Tatabanya": {
+      "mad": 96,
+      "ost": 4
+    },
+    "Zalaegerszeg": {
+      "mad": 96,
+      "ost": 4
+    },
+    "Hodmezovasarhely": {
+      "mad": 97,
+      "ost": 3
+    },
+    "Salgotarjan": {
+      "mad": 95,
+      "slk": 2,
+      "ost": 3
     }
   },
   "populations": {
@@ -1524,6 +1595,26 @@
     "Bakau": 500000,
     "Resica": 300000,
     "Turnu Severin": 270000,
-    "Hunedoara": 380000
+    "Hunedoara": 380000,
+    "Budimpesta": 1800000,
+    "Debrecin": 150000,
+    "Miskolc": 170000,
+    "Segedin": 120000,
+    "Pecuj": 130000,
+    "Gyor": 90000,
+    "Njiregyhaza": 80000,
+    "Kecskemet": 70000,
+    "Szekesfehervar": 70000,
+    "Szombathely": 55000,
+    "Szolnok": 55000,
+    "Kaposvar": 50000,
+    "Bekescsaba": 55000,
+    "Eger": 45000,
+    "Veszprem": 40000,
+    "Sopron": 45000,
+    "Tatabanya": 50000,
+    "Zalaegerszeg": 35000,
+    "Hodmezovasarhely": 50000,
+    "Salgotarjan": 40000
   }
 }

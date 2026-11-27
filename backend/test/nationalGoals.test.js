@@ -194,9 +194,16 @@ test('Balkan 1960: KF doprinos 95, bez UN/vojske, teznje 1980/1985', () => {
   assert.ok(budgets.every((budget) => budget === 0), 'svi startni budzeti su 0');
   const madjarska = template.states.find((state) => state.name === 'Madjarska');
   assert.ok(madjarska);
+  assert.ok(madjarska.cities.length >= 15, 'Madjarska ima detaljne gradove');
   assert.ok(madjarska.cities.includes('Budimpesta'));
+  assert.ok(madjarska.cities.includes('Gyor'));
   assert.equal(template.scenario.stateNationalities.Madjarska, 'mad');
+  assert.ok(template.scenario.cities.Gyor?.nationalities?.mad >= 90);
   assert.equal(template.scenario.stateGoals.Madjarska[0].kind, 'protect_kin');
+  assert.ok(template.scenario.stateGoals.Madjarska.some((goal) => goal.kind === 'control_cities'));
+  const srbija = yu.memberStates.find((member) => member.name === 'NR Srbija');
+  assert.ok(srbija.territoryKm2 >= 85000, 'Kosovo i Metohija su u NR Srbiji, ne more');
+  assert.ok(srbija.cities.includes('Pristina'));
   const hrMember = yu.memberStates.find((member) => member.name === 'NR Hrvatska');
   assert.ok(hrMember.cities.includes('Knin'));
   assert.ok(template.scenario.cities.Knin.nationalities.srb >= 50);
