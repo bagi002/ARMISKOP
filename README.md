@@ -5,6 +5,9 @@ Korisnik je game master ("bog simulacije") koji vodi ceo svet i odluke svih drza
 Glasanja u UN, sankcije i mirovni sporazumi prikazuju stavove aktera i posledice
 njihovih odluka, kako bi simulirani svet bio uverljiv i pregledan.
 
+**Tiketi = GitHub Issues** (ne MD). Grane: `main` + `dev`; rad sa `dev`, PR u `dev`.
+Vidi [`CONTRIBUTING.md`](./CONTRIBUTING.md) i [`AGENTS.md`](./AGENTS.md).
+
 U ovoj fazi implementiran je osnovni kostur sistema sa:
 - React frontend aplikacijom
 - Node.js + Express backend API-jem
@@ -165,9 +168,9 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
       diplomatski pregled); GM zadrzava pun meni ukljucujuci Fabrike i Kompanije
     - precice: 1 Srediste, 2 Mapa, 3 Drzave/Moja drzava, 4 Vojske/Moje vojske, 5 Ratovi, 6 Diplomatija, 7 UN,
       8 Hronika, 9 Statistika, M Mapa
-    - **Esc** otvara meni pauze: Nastavi, **Tutorijal** (ponovni vođeni obilazak), **Podrska** (bug / unapredjenje / predlog; pamti stranicu i upisuje MD u `Docs/feedback/open/`; tabla statusa u `Docs/feedback/README.md`; `in-progress/` za razjasnjenje/odobrenje; `closed/` uz opis fixa, REQ-SW-636), Podesavanja (tema), Ucitaj partiju, Glavni meni
+    - **Esc** otvara meni pauze: Nastavi, **Tutorijal** (ponovni vođeni obilazak), **Podrska** (bug / unapredjenje / predlog; pamti stranicu i kreira **GitHub Issue** preko `POST /api/feedback`, REQ-SW-636/724; vidi `CONTRIBUTING.md`), Podesavanja (tema), Ucitaj partiju, Glavni meni
     - **First-play tutorijal** (REQ-SW-682..684): pri prvom ulasku u partiju (ovaj pregledac je jos nije otvarao) nudi se vođeni spotlight obilazak Sredista, HUD-a, komandne trake i glavnih ekrana; odabir se pamti u localStorage po partiji; ModeGuide (pravila moda) ostaje odvojen
-    - **Feedback board** (REQ-SW-639): zaseban link `http://localhost:3001/feedback-board/` (ispisuje ga `./start.sh`) — pregled open/in-progress/closed iz MD, opis tiketa, za in-progress unos napomene i potvrda rješenja
+    - **Feedback board** (REQ-SW-639): `http://localhost:3001/feedback-board/` (ispisuje `./start.sh`) — lista otvorenih GitHub Issues + legacy MD arhiva. Tiketi: https://github.com/bagi002/ARMISKOP/issues
     - posle poteza ekran sam ucitava nove podatke, bez osvjezavanja stranice
   - slojem **"igraj kao drzava"** (REQ-SW-573): u svakom modu sa igracima (GM multiplayer, Single player, Multiplayer)
     igrac upravlja samo svojim drzavama; GM alati (kreiranje drzave, pravila bitaka, zatvaranje UN glasanja,
@@ -1934,7 +1937,9 @@ Kada su ukljucene sve opcije upravljanja, drzava sama radi i radnje koje je rani
 1. Pokreni aplikaciju iz root foldera:
    `./start.sh`
 2. `start.sh` startuje backend na `http://localhost:3001` i frontend na `http://localhost:5173`,
-   i ispisuje **Feedback board**: `http://localhost:3001/feedback-board/` (REQ-SW-639).
+   ispisuje **Feedback board** (`http://localhost:3001/feedback-board/`) i link na
+   **GitHub Issues** (tiketi; REQ-SW-636/639/724). Tok rada: `CONTRIBUTING.md`.
+3. Za kreiranje Issue-a iz igre podesi `ARMISKOP_GITHUB_TOKEN` / `GITHUB_TOKEN` ili `gh auth login`.
 
 ## Scenarij Balkan 1960 (REQ-SW-564)
 Jednokratna seed skripta pravi novu simulaciju "Balkan 1960" sa ugradjenom

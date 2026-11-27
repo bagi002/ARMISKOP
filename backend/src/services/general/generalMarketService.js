@@ -4,7 +4,8 @@ import { signContractOffer } from '../companies/procurementSignService.js';
 
 // Market za generala (REQ-SW-397): najbolja ponuda po kategoriji i kupovina u Rezervu vojske. Uz najbolju
 // ponudu idu i sledece po redu (alternatives), za slucaj da kompanija odbije posao (REQ-SW-497).
-const MAX_ALTERNATIVES = 3;
+// Alternative ukljucuju i najjeftinije (REQ-SW-721), da general ne zapne na skupom "najboljem" proizvodu.
+const MAX_ALTERNATIVES = 5;
 
 function scoreOffer(offer) {
   return offer.combatPoints / offer.price;
@@ -12,6 +13,20 @@ function scoreOffer(offer) {
 
 function toOfferEntry(offer) {
   return { productId: offer.id, name: offer.name, price: offer.price, points: offer.combatPoints, maxQuantity: offer.maxOrderQuantity };
+}
+
+function pickAlternatives(primary, offers) {
+  const byScore = [...offers].sort((left, right) => scoreOffer(right) - scoreOffer(left) || left.price - right.price);
+  const byPrice = [...offers].sort((left, right) => left.price - right.price || scoreOffer(right) - scoreOffer(left));
+  const chosen = [];
+  const seen = new Set([primary.id]);
+  for (const offer of [...byScore, ...byPrice]) {
+    if (seen.has(offer.id)) continue;
+    seen.add(offer.id);
+    chosen.push(toOfferEntry(offer));
+    if (chosen.length >= MAX_ALTERNATIVES) break;
+  }
+  return chosen;
 }
 
 async function loadBestOffers(simulationId, stateId) {
@@ -25,7 +40,7 @@ async function loadBestOffers(simulationId, stateId) {
   const best = {};
   for (const [category, offers] of byCategory) {
     const ranked = [...offers].sort((left, right) => scoreOffer(right) - scoreOffer(left) || left.price - right.price);
-    best[category] = { ...toOfferEntry(ranked[0]), alternatives: ranked.slice(1, 1 + MAX_ALTERNATIVES).map(toOfferEntry) };
+    best[category] = { ...toOfferEntry(ranked[0]), alternatives: pickAlternatives(ranked[0], offers) };
   }
   return best;
 }

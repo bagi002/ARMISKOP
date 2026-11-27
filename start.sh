@@ -8,7 +8,8 @@ FEEDBACK_BOARD_URL="http://localhost:${BACKEND_PORT}/feedback-board/"
 echo "[ARMISKOP] Pokretanje backend i frontend servisa..."
 echo "[ARMISKOP] Igra:            ${FRONTEND_URL}"
 echo "[ARMISKOP] Feedback board:  ${FEEDBACK_BOARD_URL}"
-echo "[ARMISKOP]   (open / in-progress / closed iz Docs/feedback — opis tiketa + potvrda rješenja)"
+echo "[ARMISKOP]   (GitHub Issues = tiketi; board lista Issues + legacy MD arhiva)"
+echo "[ARMISKOP] Issues:          https://github.com/bagi002/ARMISKOP/issues"
 
 (
   cd backend
