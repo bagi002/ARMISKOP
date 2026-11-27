@@ -8,6 +8,7 @@ import {
   planWarMandate
 } from './foreignUnProposalPlans.js';
 import { planUnTax } from './foreignUnTaxPlan.js';
+import { planImfBundle } from './foreignUnImfBundle.js';
 
 function pickUnProposal(world, params, snapshot, wars, points = new Map()) {
   const atWar = wars.some((war) => involvesUs(war, world) || world.enemies?.size > 0);
@@ -34,7 +35,9 @@ function pickUnProposal(world, params, snapshot, wars, points = new Map()) {
     const peacekeeping = planPeacekeeping(world, snapshot, wars, params);
     if (peacekeeping) return peacekeeping;
   }
-  // U miru i bez drugih predloga: UN bez takse nema prihod (REQ-SW-717).
+  // Paket MMF kredita na cekanju (REQ-SW-719), pa UN taksa kada UN nema prihod (REQ-SW-717).
+  const imfBundle = planImfBundle(snapshot, snapshot.nowMonthIndex ?? null);
+  if (imfBundle) return imfBundle;
   return planUnTax(world, snapshot, params);
 }
 
@@ -48,4 +51,5 @@ export {
   planWarMandate
 } from './foreignUnProposalPlans.js';
 export { buildUnTaxPayload, liveGlobalTaxPercent, planUnTax } from './foreignUnTaxPlan.js';
+export { buildImfBundlePayload, planImfBundle } from './foreignUnImfBundle.js';
 export { pickUnProposal };

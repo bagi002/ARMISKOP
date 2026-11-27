@@ -42,9 +42,17 @@ function planVotes(world, params, snapshot, wars) {
       });
       actions.push({ type: 'membershipVote', id: request.id, vote: verdict.vote, reason: `Clanstvo ${request.stateName}: ${verdict.vote === 'yes' ? 'za' : 'protiv'} (${verdict.reason})` });
     });
+  // MMF krediti su vezani za rezoluciju preko resolution_id, a ne u samoj rezoluciji (REQ-SW-718).
+  const imfByResolution = new Map();
+  (snapshot.imfLoans ?? []).filter((loan) => loan.resolutionId !== null && loan.status === 'proposed').forEach((loan) => {
+    if (!imfByResolution.has(loan.resolutionId)) imfByResolution.set(loan.resolutionId, []);
+    imfByResolution.get(loan.resolutionId).push(loan);
+  });
   snapshot.resolutions.filter((resolution) => resolution.status === 'pending' && !hasVoted(resolution, world.stateId)).forEach((resolution) => {
+    const loans = imfByResolution.get(resolution.id) ?? [];
+    const withLoans = loans.length ? { ...resolution, imfLoanIds: loans.map((loan) => loan.id), imfLoans: loans } : resolution;
     const verdict = decideResolutionVote({
-      ...summarizeResolution(resolution, world, un),
+      ...summarizeResolution(withLoans, world, un),
       proposerRelation: world.relationOf(world.stateId, resolution.proposerStateId)
     }, params);
     if (verdict.vote === 'none') notes.push(`Rezolucija ${resolution.resolutionNumber}: uzdrzan (${verdict.reason}).`);

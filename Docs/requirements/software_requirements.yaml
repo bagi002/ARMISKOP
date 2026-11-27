@@ -13366,6 +13366,60 @@
     zbira budzeta clanica x X% x unTreasuryTurns. Pri glasanju cista globalna
     taksa u granici acceptUnTaxPercent je "za" bez obzira na odnos sa
     predlagacem; veca taksa ostaje "protiv". Dopuna REQ-SW-437/466/565.
+- id: REQ-SW-718
+  name: Unapredjenje AI generala, ministra spoljnih poslova, industrije i infrastrukture
+  status: In Review
+  refines: REQ-046
+  description: >
+    Analiza na partiji BALKANIKA (253). (1) General: u miru je radijus brigade
+    x3 (PEACE_RADIUS_FACTOR), jer mirnodopski raspored seli cijelu formaciju u
+    jedan grad; brigada nastaje vec od 2 manevarske jedinice (podrska ako je
+    blizu). Mirnodopski raspored bira prazne gradove po tezini x (razmak od
+    zauzetih / pozeljni razmak)^2, gdje je pozeljni razmak najveca udaljenost
+    gradova / korijen broja blokova; "ljepljivi" grad iz ranijeg naredjenja
+    vazi samo ako nije preblizu zauzetom i ako nema praznog grada. (2) Ministar
+    spoljnih poslova: glas o rezoluciji vidi MMF kredite vezane preko
+    resolution_id (ranije uzdrzan "nizak interes"); kredit nama je za, drzavi
+    u ratu sa nama protiv, kredit veci od UN trezora protiv. Kasa Spoljni
+    poslovi dobija zelju kod premijera (resolveForeignDesire): do 6% gornje
+    granice za grantove susjedima sa odnosom u rasponu grantova (2% po
+    susjedu, najvise 3) i 3% za dobrovoljnu uplatu UN, pa grantovi vise nisu
+    trajno blokirani "nema viska". (3) Ministar industrije: cilj Zaposljavanje
+    je globalno pohlepan - svaki korak bira najjeftinije radno mjesto u drzavi
+    (dizanje nivoa ili, uz ukljucen cilj Nova fabrika, gradnja fabrike - najvise
+    jedna nova po gradu u potezu), podijeljeno stopom nezaposlenosti grada
+    (prioritetni gradovi x0.5); cilj Nova fabrika preskace grad koji je vec
+    dobio novu fabriku. (4) Ministar infrastrukture: vrijednost po evru za
+    rodjene ukljucuje zaposlenost grada (resolveEmploymentAttraction), a
+    "Podizanje zaostalih" ide po vrijednosti x zaostatku do cilja umjesto samo
+    od najslabijeg grada. Dopuna REQ-SW-312/313/517/531/565.
+- id: REQ-SW-719
+  name: Paket MMF kredita i MMF samo za clanice UN
+  status: In Review
+  refines: REQ-021
+  description: >
+    Ministar finansija samo prijavi zahtjev za MMF kredit (bez rezolucije);
+    ministar spoljnih poslova clanice UN skuplja zahtjeve na cekanju u jednu
+    rezoluciju "Paket MMF kredita (N)" kada ih ima bar 2 ili kada najstariji
+    ceka bar 6 mjeseci (najvise 10 u paketu). MMF kredit traze i dobijaju samo
+    clanice UN: predlagac i korisnik moraju biti aktivne clanice (backend
+    provjera), AI drzava van UN ne trazi MMF, paket preskace zahtjeve drzava van
+    UN, a AI glasa protiv kredita drzavi van UN. Tekst usvojene rezolucije u
+    Hronici navodi kredite kao odredbe (odjeljak "MMF krediti"). Mijenja
+    REQ-SW-257 (ranije je i drzava van UN mogla biti korisnik).
+- id: REQ-SW-720
+  name: Pristup konfederaciji samo za istu naciju ili zastitu u ratu
+  status: In Review
+  refines: REQ-011
+  description: >
+    Dobar odnos nije dovoljan da suverena drzava druge nacije udje u
+    konfederaciju (BALKANIKA: Rumunija primljena u SFRJ pri odnosu 68).
+    Srodnost: titularna nacionalnost kandidata je titularna i za konfederaciju
+    ili neku njenu clanicu. AI drzava trazi pristup samo srodnoj konfederaciji,
+    a drugoj samo dok je u ratu (zastita). AI konfederacija prima srodnu drzavu
+    po pragu odnosa, a drugu naciju samo kada je kandidat u ratu i odnos je bar
+    20 iznad praga. Rumunija je rucno izbacena iz SFRJ u partiji 253 (kopija
+    baze armiskop-before-romania-kf-253.sqlite).
 
 - id: REQ-SW-721
   name: General.buy - jeftinija zamjena i stednja kad skupo ne staje

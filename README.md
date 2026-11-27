@@ -1988,6 +1988,13 @@ node backend/scripts/setSimulationGoals.js <simulationId> balkan-1997-2011 --app
 - Statistika -> Drzave: sacuvane konfiguracije drzava su kvadratici kao imena drzava (klik primijeni, x obrisi,
   "+ Sacuvaj izbor"), bez posebnog padajuceg izbornika (REQ-SW-716).
 
+### Unapredjeni AI agenti (REQ-SW-718..720)
+- General: u miru gradi brigade (vec od 2 bataljona, radijus x3) i rasporedjuje garnizone po cijeloj teritoriji.
+- Ministar industrije: novac ide na najjeftinije radno mjesto u drzavi, ukljucujuci nove fabrike u gradovima bez posla.
+- Ministar infrastrukture: prvo gradovi gdje rodjeni najvise vrijede (infrastruktura x zaposlenost).
+- Ministar spoljnih poslova: kasa dobija novac za grantove; glasa o MMF kreditima; skuplja MMF zahtjeve u paket
+  rezolucije (MMF samo za clanice UN); drzava druge nacije ne ulazi u konfederaciju samo zbog dobrog odnosa.
+
 ## Scenarij Balkan 1997 (REQ-SW-640)
 Ugradjena mapa bez Jugoslavije (startYear 1997): Slovenija, Hrvatska, BiH
 (konfederacija Republika Srpska + Federacija BiH, Dayton granica), Srbija

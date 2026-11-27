@@ -2871,4 +2871,16 @@ UnHandler717 --> UnTax717
 UnHandler717 --> UnVote717
 UnTax717 ..> UnTaxRepo717 : usvojena rezolucija un_tax
 
+
+' REQ-SW-718..720: unapredjenja AI agenata
+component "generalHierarchyPlanner\n(mir: radijus x3, brigada od 2; REQ-SW-718)" as Hier718
+component "generalPeacePlanner\n(raspored po teritoriji: tezina x razmak^2)" as Peace718
+component "industryPlannerEmployment\n(najjeftinije radno mjesto u drzavi, i nova fabrika)" as IndEmp718
+component "infrastructureMinisterPlanner\n(vrijednost za rodjene x zaposlenost)" as Infra718
+component "foreignBudgetDesire + foreignDesirePolicy\n(kasa Spoljni poslovi: grantovi, uplata UN)" as ForeignDesire718
+component "foreignUnImfBundle\n(paket MMF kredita, samo clanice UN; REQ-SW-719)" as ImfBundle719
+component "foreignConfederationKinship\n(srodnost nacije za pristup KF; REQ-SW-720)" as Kin720
+Proposal715 --> ForeignDesire718
+UnHandler717 --> ImfBundle719
+
 @enduml

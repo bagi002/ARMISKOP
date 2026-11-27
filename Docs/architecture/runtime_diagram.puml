@@ -4720,4 +4720,25 @@ UnHandler717 -> UnService717 : createUnResolutionRecord(rules: un_tax global)
 UnHandler717 -> UnService717 : ostale clanice: decideResolutionVote -> za (cista taksa <= acceptUnTaxPercent)
 UnService717 -> UnService717 : usvojena -> applyUnMemberTaxContributions puni UN trezor svakog poteza
 
+
+' REQ-SW-718: general u miru
+participant "planReorganize" as Reorg718
+participant "planPeaceDeployment" as Peace718
+Reorg718 -> Reorg718 : planHierarchy(radijus brigade x3 u miru, bar 2 manevarske)
+Peace718 -> Peace718 : ljepljivi gradovi (ne preblizu zauzetom) -> pickSpreadPost(tezina x razmak^2)
+
+' REQ-SW-719: MMF paket
+participant "financeCreditHandlers" as Fin719
+participant "foreignUnImfBundle" as Imf719
+Fin719 -> Fin719 : clanica UN bez kreditora -> createUnImfLoanRecord (bez rezolucije)
+UnHandler717 -> Imf719 : planImfBundle(snapshot, nowMonthIndex): >=2 zahtjeva ili najstariji >= 6 mjeseci
+UnHandler717 -> UnService717 : createUnResolutionRecord(imfLoanIds: paket)
+UnHandler717 -> UnHandler717 : glas: rezolucija + imfLoans (resolution_id) -> MMF nama / neprijatelju / van UN / trezor
+
+' REQ-SW-720: pristup konfederaciji
+participant "foreignConsentService" as Consent720
+participant "foreignConfederationKinship" as Kin720
+Consent720 -> Kin720 : sharesConfederationNation(kandidat, KF), isAtWar(kandidat)
+Consent720 -> Consent720 : decideConfederationJoin: ista nacija ili zastita u ratu (odnos >= prag + 20)
+
 @enduml

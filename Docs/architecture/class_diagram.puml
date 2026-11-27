@@ -11445,4 +11445,26 @@ class StatisticsStatesPresets716 <<component>> {
   +isPresetActive(selectedIds, preset)
 }
 
+
+class GeneralPeacePlanner718 <<module>> {
+  +planPeaceDeployment(world, pool)
+  -resolveSpacingKm(world, posts, blockCount)
+  -pickSpreadPost(world, posts, spacingKm)
+}
+class IndustryPlannerEmployment718 <<module>> {
+  +runEmployment(plan, goal)
+}
+class ForeignDesirePolicy718 <<module>> {
+  +resolveForeignDesire({ cap, neighbors, grants, un })
+}
+class ForeignUnImfBundle719 <<module>> {
+  +planImfBundle(snapshot, nowMonthIndex)
+  +buildImfBundlePayload(world, action)
+  +waitingImfLoans(snapshot)
+}
+class ForeignConfederationKinship720 <<module>> {
+  +sharesConfederationNation(simulationId, stateId, confederationId)
+  +isAtWar(simulationId, stateId)
+}
+
 @enduml

@@ -20,6 +20,7 @@ export * from './premierOptions.js';
 export * from './strategyProfiles.js';
 export * from './budgetCyclePlanner.js';
 export * from './budgetSituationPolicy.js';
+export * from './foreignDesirePolicy.js';
 export * from './budgetTriggerPolicy.js';
 export * from './appointmentPlanner.js';
 export * from './premierTuningPolicy.js';

@@ -16,6 +16,7 @@ import { loadExpectedIncome } from '../finance/financeForecastService.js';
 import { loadExileJurisdictions } from '../../repositories/exile/exileJurisdictionRepository.js';
 import { loadBudgetSituation } from './budgetSituationService.js';
 import { militaryDesire } from './militaryBudgetDesire.js';
+import { foreignDesire } from './foreignBudgetDesire.js';
 
 // Predlozi budzeta ministara (REQ-SW-413): obavezno iz obaveza, zeljeno iz planera mandata ili zahtjeva vojski.
 const MINISTRY_OF_POT = Object.freeze({
@@ -116,6 +117,8 @@ async function loadBudgetInput(world, cycleTurns, profile) {
       desire = { desired: Math.round(cap * 0.3), reasons: ['vlada u egzilu: rast nase nacije u gradovima jurisdikcije'] };
     } else if (isExile) {
       desire = { desired: 0, reasons: ['vlada u egzilu: priliv ide u vojsku'] };
+    } else if (key === STATE_BUDGET.FOREIGN) {
+      desire = await foreignDesire(world, cap);
     } else if (MINISTRY_OF_POT[key]) {
       desire = await ministryDesire(
         MINISTRY_OF_POT[key], context, world.stateId, cap, currentIncome, balances[key], mandatoryNext[key], cycleTurns,
