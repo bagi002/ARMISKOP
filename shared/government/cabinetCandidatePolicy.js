@@ -1,4 +1,4 @@
-// Kandidati za vladu clanice konfederacije (REQ-SW-717): lokalni inzenjeri prvo;
+// Kandidati za vladu clanice konfederacije (REQ-SW-725): lokalni inzenjeri prvo;
 // kada nema slobodnih, uzima se rezervni bazen iz ostalih clanica / savezne drzave,
 // uz prednost titularne nacionalnosti.
 

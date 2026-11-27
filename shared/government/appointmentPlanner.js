@@ -66,7 +66,7 @@ function replaceWeak(state, params, actions, notes) {
 }
 
 // Vraca { actions: [{ type, post, engineerId, reason }], notes }.
-// fallbackCandidates: inzenjeri iz konfederacije kada lokalni bazen nestane (REQ-SW-717).
+// fallbackCandidates: inzenjeri iz konfederacije kada lokalni bazen nestane (REQ-SW-725).
 function planAppointments({ posts, candidates, fallbackCandidates = [], turnNumber }, params) {
   const busy = new Set(posts.map((entry) => entry.engineer?.id));
   const state = {

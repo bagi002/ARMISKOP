@@ -40,7 +40,7 @@ async function loadGovernmentWorkStateIds(simulationId, stateId) {
   return new Set([Number(stateId), ...members]);
 }
 
-// Ostale clanice i savezna drzava iste konfederacije (bez same sebe) — rezervni bazen vlade (REQ-SW-717).
+// Ostale clanice i savezna drzava iste konfederacije (bez same sebe) — rezervni bazen vlade (REQ-SW-725).
 async function loadConfederationPeerWorkStateIds(simulationId, stateId) {
   const confederation = await findConfederationOfState(simulationId, stateId);
   if (!confederation) return new Set();

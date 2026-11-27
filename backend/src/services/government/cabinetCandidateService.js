@@ -12,7 +12,7 @@ function withDisplayName(engineer) {
   return { ...engineer, name: `${engineer.firstName} ${engineer.lastName}` };
 }
 
-// Lokalni kandidati + rezerva konfederacije za prazna mjesta (REQ-SW-717).
+// Lokalni kandidati + rezerva konfederacije za prazna mjesta (REQ-SW-725).
 async function loadCabinetCandidatePool(simulationId, stateId, { busyIds = new Set() } = {}) {
   const [localWorkIds, peerWorkIds, diplomatIds, titularNationalityId, engineers, governmentPosts] = await Promise.all([
     loadGovernmentWorkStateIds(simulationId, stateId),

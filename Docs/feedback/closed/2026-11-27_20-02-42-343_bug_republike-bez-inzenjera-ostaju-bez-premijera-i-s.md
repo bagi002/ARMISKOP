@@ -22,5 +22,5 @@ Analiza AI (BALKANIKA 253): SR Slovenija, SR Crna Gora i SR Makedonija imaju 0 i
 ## Sta je uradjeno
 
 - Uzrok: `interior.successor` i `premier.appoint` birali su samo inzenjere sa `work_state` u samoj clanici (REQ-SW-512). Republike sa 0 inzenjera (i 0 univerziteta) nikad nisu dobile premijera ni ministre — zatvoren krug. Brain-drain selidba ne ide unutar konfederacije (isto trziste rada).
-- Fix: REQ-SW-717 — lokalni kandidati i dalje prvi; kada lokalni bazen nestane, kabinet uzima rezervu iz drugih clanica / savezne drzave (prednost titularne nacionalnosti). Pri imenovanju inzenjer seli `work_state_id` u tu clanicu. Isti bazen za GM listu i rucno imenovanje.
+- Fix: REQ-SW-725 — lokalni kandidati i dalje prvi; kada lokalni bazen nestane, kabinet uzima rezervu iz drugih clanica / savezne drzave (prednost titularne nacionalnosti). Pri imenovanju inzenjer seli `work_state_id` u tu clanicu. Isti bazen za GM listu i rucno imenovanje.
 - Datum: 2026-11-27

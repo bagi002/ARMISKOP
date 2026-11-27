@@ -12,7 +12,7 @@ import { loadStateInfrastructureLevels, loadStateLaborMarket } from '../governme
 import { applyPremierMandateChange } from '../government/mandateWriteService.js';
 import { loadStateGoalBias } from '../government/nationalGoalBiasService.js';
 
-// Imenovanja, strateski profil i podesavanje ministara (REQ-SW-411, REQ-SW-415, REQ-SW-416, REQ-SW-717).
+// Imenovanja, strateski profil i podesavanje ministara (REQ-SW-411, REQ-SW-415, REQ-SW-416, REQ-SW-725).
 async function planPremierAppoint(world, params, turnNumber) {
   const posts = await listStateGovernmentPosts(world.stateId);
   const pool = await loadCabinetCandidatePool(world.simulationId, world.stateId);

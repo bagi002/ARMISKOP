@@ -28,7 +28,7 @@ async function loadGovernmentContext(simulationIdValue, stateIdValue) {
   return { simulation, state, turnNumber: await findSimulationTurnNumber(simulation.id) };
 }
 
-// Imenovanje (REQ-SW-308, REQ-SW-717): lokalni inzenjer ili rezerva iste konfederacije; napusta fabriku.
+// Imenovanje (REQ-SW-308, REQ-SW-725): lokalni inzenjer ili rezerva iste konfederacije; napusta fabriku.
 // Ako je funkcija zauzeta, dosadasnji nosilac se razresava. Premjestaj work_state pri imenovanju iz clanice.
 async function appointGovernmentMember(simulationIdValue, stateIdValue, payload) {
   const post = parsePost(payload?.post);

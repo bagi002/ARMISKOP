@@ -2131,14 +2131,14 @@ MarketPolicy512 --> JobBoard512
 MarketPolicy512 ..> Membership512 : scopeOf (educationTurnService)
 GovCandidates512 --> Membership512
 
-' REQ-SW-717: rezerva konfederacije kada clanica nema inzenjera
-component "Cabinet Candidate Policy\n(local then confederation peers; REQ-SW-717)" as CabinetPool717
-component "Cabinet Candidate Service\n(loadCabinetCandidatePool; REQ-SW-717)" as CabinetSvc717
-component "Government Appointment\n(work_state move on appoint; REQ-SW-717)" as Appoint717
-CabinetSvc717 --> CabinetPool717
-CabinetSvc717 --> Membership512
-GovCandidates512 --> CabinetSvc717
-Appoint717 --> Membership512
+' REQ-SW-725: rezerva konfederacije kada clanica nema inzenjera
+component "Cabinet Candidate Policy\n(local then confederation peers; REQ-SW-725)" as CabinetPool725
+component "Cabinet Candidate Service\n(loadCabinetCandidatePool; REQ-SW-725)" as CabinetSvc725
+component "Government Appointment\n(work_state move on appoint; REQ-SW-725)" as Appoint725
+CabinetSvc725 --> CabinetPool725
+CabinetSvc725 --> Membership512
+GovCandidates512 --> CabinetSvc725
+Appoint725 --> Membership512
 
 ' REQ-SW-513: vazduhoplovni nazivi nivoa
 component "Unit Naming Policy\n(AIR_LEVELS eskadrila/puk/divizija/korpus; REQ-SW-513)" as AirNaming513
@@ -2600,19 +2600,23 @@ CityPage635 --> CityTabs635
 CityPage635 --> CityInfra635
 ArmyProc634 --> Calendar634
 MarketView634 --> DB : postojeci market/procurement API (bez izmjena)
-' REQ-SW-636 / REQ-SW-639: korisnicka podrska + HTML tabla
+' REQ-SW-636 / REQ-SW-639 / REQ-SW-724: Podrska → GitHub Issues + CI/grane
 component "PauseMenu / PauseFeedbackForm\n(Esc → Podrska)" as PauseSupport636
 component "POST /api/feedback\n(feedbackService)" as FeedbackApi636
-component "GET /feedback-board/\n(HTML status tabla)" as FeedbackBoard639
-component "GET/POST /api/feedback/*\n(list/move/note/resolve)" as FeedbackTrack639
-component "Docs/feedback/open|in-progress|closed\n+ README status tabla" as FeedbackMd636
+component "githubIssueClient\n(token | gh CLI)" as GhClient724
+component "GitHub Issues\n(ticket source of truth)" as GhIssues724
+component "GET /feedback-board/\n(Issues lista + legacy MD)" as FeedbackBoard639
+component "GitHub Actions CI\n(backend test + frontend build)" as Ci724
+component "Branches main + dev\n(feature from dev → PR to dev)" as Branches724
 PauseSupport636 --> FeedbackApi636
-FeedbackApi636 --> FeedbackMd636
-FeedbackBoard639 --> FeedbackTrack639
-FeedbackTrack639 --> FeedbackMd636
-note right of FeedbackBoard639
-  start.sh ispisuje link
-  in-progress: opis + potvrda resenja
+FeedbackApi636 --> GhClient724
+GhClient724 --> GhIssues724
+FeedbackBoard639 --> GhIssues724
+FeedbackBoard639 ..> FeedbackApi636 : legacy MD archive
+Ci724 --> Branches724
+note right of GhIssues724
+  REQ-* nisu tiketi.
+  CONTRIBUTING.md / AGENTS.md
 end note
 
 

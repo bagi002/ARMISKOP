@@ -55,7 +55,7 @@ function canViewNationalGoals(player) {
   return player === undefined || player?.isGm === true;
 }
 
-// Vlada drzave (REQ-SW-308, REQ-SW-717): funkcije, bonusi i kandidati (lokalni, uz rezervu konfederacije).
+// Vlada drzave (REQ-SW-308, REQ-SW-725): funkcije, bonusi i kandidati (lokalni, uz rezervu konfederacije).
 async function getStateGovernmentRecord(simulationIdValue, stateIdValue, { player } = {}) {
   const simulation = await loadEconomySimulation(simulationIdValue);
   const state = await loadStateOrThrow(simulation.id, stateIdValue);
@@ -64,7 +64,7 @@ async function getStateGovernmentRecord(simulationIdValue, stateIdValue, { playe
   const pool = await loadCabinetCandidatePool(simulation.id, state.id);
   const holderIds = new Set(government.posts.map((entry) => entry.engineer.id));
   const freeLocal = pool.candidates.filter((engineer) => !holderIds.has(engineer.id));
-  // Rezervu konfederacije u pickeru pokazujemo tek kad nema slobodnog lokalnog kandidata (REQ-SW-717).
+  // Rezervu konfederacije u pickeru pokazujemo tek kad nema slobodnog lokalnog kandidata (REQ-SW-725).
   const candidateEngineers = freeLocal.length > 0
     ? pool.candidates
     : [...pool.candidates, ...pool.fallbackCandidates];

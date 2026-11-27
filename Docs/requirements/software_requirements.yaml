@@ -12011,35 +12011,24 @@
     predlog), naslov, opis problema i predlog resenja. Pri otvaranju pauze
     ljuska pamti stranicu (pathname + search, opcioni simulationId) sa koje je
     korisnik digao prijavu; ta putanja se prikazuje u formi i salje uz prijavu.
-    POST /api/feedback upisuje jedan Markdown fajl u Docs/feedback/open/
-    (datum, tip, stranica, naslov, problem, predlog). Za tip bug forma salje i
-    isjecak konzole pregledaca (prstenasti bafer log/warn/error) u odeljak
-    "Konzola pregledaca". Folderi: open (nove), in-progress (nejasni bugovi
-    uz "Potrebna razjasnjenja"; svi predlozi i nesigurni improvements uz
-    "Analiza" cekaju odobrenje coveka — ne rade se instant), closed (reseno
-    + "Sta je uradjeno"). Docs/feedback/README.md drzi centralnu status
-    tablu (open / in-progress / closed) koja se osvjezava pri upisu i
-    premjestanju. Novi bug na vec zatvorenu temu nosi "Povezani tiket" i
-    "Zasto prvi fix nije drzao". Esc u formi vraca na meni pauze; Esc na
-    glavnom meniju pauze zatvara pauzu. Bez autentifikacije; namijenjeno
-    lokalnom razvoju i prikupljanju prijava u repo folderu. HTML tabla
-    pracenja: REQ-SW-639.
+    POST /api/feedback kreira GitHub Issue (labels ticket/feedback + tip) preko
+    ARMISKOP_GITHUB_TOKEN/GITHUB_TOKEN ili `gh` CLI; forma posle uspjeha prikazuje
+    issueUrl/issueNumber. Za tip bug forma salje i isjecak konzole pregledaca
+    (prstenasti bafer) u tijelo Issue-a. Markdown u Docs/feedback/open/ se ne
+    upisuje podrazumijevano (samo uz FEEDBACK_WRITE_MD=1, legacy). Tiketi = GitHub
+    Issues; REQ-* nisu tiketi. Esc u formi vraca na meni pauze. HTML tabla:
+    REQ-SW-639. Tok rada agenata: REQ-SW-724.
 
 - id: REQ-SW-639
   name: HTML tabla pracenja korisnickih prijava
   status: In Review
   refines: REQ-002
   description: >
-    Zaseban lokalni HTML board (nije dio igre) na GET /feedback-board/ koji
-    cita stanje iz Docs/feedback/{open,in-progress,closed}/*.md. start.sh
-    ispisuje link http://localhost:3001/feedback-board/. Board prikazuje
-    tabele po statusu i otvara detalj tiketa (problem, predlog, analize,
-    konzola). Za open: premjestanje u in-progress uz opcioni opis. Za
-    in-progress: unos opisa (odobrenje / napomena) i potvrda resenja
-    (obavezno polje "Sta je uradjeno") koja premjesta tiket u closed/ i
-    osvjezava README tablu. API: GET /api/feedback (lista), GET
-    /api/feedback/:status/:file (detalj), POST .../move, POST .../note,
-    POST .../resolve. Bez autentifikacije; samo lokalni razvoj.
+    Zaseban lokalni HTML board na GET /feedback-board/ (start.sh ispisuje link).
+    Board prikazuje otvorene GitHub Issues (izvor istine) uz legacy MD arhivu iz
+    Docs/feedback/{open,in-progress,closed}. GET /api/feedback vraca MD listu i
+    github.issues. Legacy move/note/resolve API ostaje za staru arhivu; novi rad
+    i zatvaranje idu preko GitHub Issues. Bez autentifikacije; lokalni razvoj.
 
 - id: REQ-SW-637
   name: Ministar odbrane pali generala na novoj i postojecoj vojsci
@@ -13346,7 +13335,37 @@
     REQ-SW-714). Nestali ID-jevi se odbacuju; prazno ime i duplikat imena
     se odbijaju. Vojske kartica nije u obimu.
 
-- id: REQ-SW-717
+- id: REQ-SW-721
+  name: General.buy - jeftinija zamjena i stednja kad skupo ne staje
+  status: In Review
+  refines: REQ-046
+  description: >
+    Dopuna REQ-SW-397/515. Kada general.buy ne moze kupiti ni jedan komad
+    najbolje ponude (poeni/cijena) zbog budzeta, drugi prolaz bira najjeftinije
+    alternative iste kategorije koje stanu u raspolozivi udio budzeta vojske.
+    loadBestOffers ukljucuje do 5 alternativa i uvijek gura najjeftinije u
+    listu (ne samo sljedece po PPP). Ako ni tada nista ne staje, plan ne trosi
+    taj novac na kasnije kategorije nego "stedi" do cijene najjeftinijeg komada
+    (napomena u skipped), da se skupi cijena preko poteza umjesto vjecitog
+    "nema budzeta" uz kupovinu jeftinijih stavki.
+
+- id: REQ-SW-724
+  name: GitHub Issues tok rada, grane main/dev i CI
+  status: In Review
+  refines: REQ-002
+  description: >
+    Tiketi su GitHub Issues (ne Docs/feedback MD). Grane: main (stabilna) i
+    dev (integracija); feature/fix grane od dev sa smislenim imenom po
+    temi/Issue-u (ne cursor/... / ne ime agenta u grani — agent samo u opisu
+    PR-a); PR u dev; periodican merge dev→main (samo covek). Jedan commit po
+    Issue-u; jedan PR moze pokriti vise Issue-a. Agent otvara PR, ali nikad ne
+    zatvara i nikad ne merge-uje PR. Zabranjen reset --hard / force-push /
+    discard tudjeg rada. GitHub Actions CI na PR (backend npm test, frontend
+    npm run build) mora proci. Dokumentacija: CONTRIBUTING.md i AGENTS.md.
+    Migracija starih open MD: backend/scripts/migrateFeedbackToGithubIssues.js
+    → Docs/feedback/migrated/issue-map.json. In-game Issue: REQ-SW-636.
+
+- id: REQ-SW-725
   name: Vlada clanice bez inzenjera uzima kandidate iz konfederacije
   status: In Review
   refines: REQ-048

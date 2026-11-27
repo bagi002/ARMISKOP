@@ -9,14 +9,14 @@ import { loadCabinetCandidatePool } from '../government/cabinetCandidateService.
 import { getUprisingOptionsRecord, launchUprisingRecord } from '../simulationUprisingService.js';
 import { createOccupiedHandler } from './interiorOccupiedHandler.js';
 
-// Ministar unutrasnjih poslova (REQ-SW-430..432, REQ-SW-717): izbor premijera, okupirani gradovi, ustanak.
+// Ministar unutrasnjih poslova (REQ-SW-430..432, REQ-SW-725): izbor premijera, okupirani gradovi, ustanak.
 
 async function planSuccessor(world, params, turnNumber) {
   const posts = await listStateGovernmentPosts(world.stateId);
   if (posts.some((entry) => entry.post === PREMIER_POST)) return { actions: [], skipped: [], notes: ['Drzava ima premijera.'] };
   const busy = params.allowMinisters ? new Set() : new Set(posts.map((entry) => entry.engineer?.id));
   const pool = await loadCabinetCandidatePool(world.simulationId, world.stateId, { busyIds: busy });
-  // Lokalni prvo; rezerva konfederacije samo kada nema lokalnog slobodnog kandidata (REQ-SW-717).
+  // Lokalni prvo; rezerva konfederacije samo kada nema lokalnog slobodnog kandidata (REQ-SW-725).
   const sourceList = pool.candidates.length ? pool.candidates : pool.fallbackCandidates;
   const candidates = sourceList
     .map((engineer) => ({
