@@ -8543,7 +8543,12 @@ class PremierCabinetService415 <<service>> {
 }
 class WarTensionService418 <<service>> {
   +computeTargetTensions(world, turnNumber, profile) / loadMilitaryFunds(world)
+  ' REQ-SW-715: blok KF u snazi mete; iste KF nisu mete
 }
+class WarTensionBloc715 <<shared>> {
+  +resolveBlocStateIds / sameConfederationBloc / resolveSuperiority (blok + saveznici)
+}
+WarTensionService418 ..> WarTensionBloc715
 class PremierWarService419 <<service>> {
   +planPremierWar / executePremierWar : createPendingDecision(declare_war)
 }

@@ -3196,6 +3196,13 @@ group REQ-SW-545 ai play
   Backend -> Backend : assignSectors: sort by deficit first
 end
 
+' REQ-SW-715: napetost racuna snagu konfederacije mete
+group REQ-SW-715 war tension federation bloc
+  Backend -> Backend : resolveBlocStateIds(meta) -> KF + clanice
+  Backend -> Backend : coalitionRatio/frontRatio: snaga bloka mete
+  Backend -> Backend : listTargets: iskljuci istu KF / KF-clanica
+end
+
 ' REQ-SW-547: AI mir / avijacija / ratni budzet
 group REQ-SW-547 ai play 2
   Backend -> Backend : decideCeasefireOffer: weHold>theyHold -> reject
