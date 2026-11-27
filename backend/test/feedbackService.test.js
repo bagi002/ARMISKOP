@@ -75,6 +75,10 @@ test('submitFeedback upisuje fajl i odbija los tip', async () => {
     assert.equal(result.simulationId, 9);
     assert.match(result.relativePath, /^Docs\/feedback\/open\/.+\.md$/);
     assert.ok(result.issueNumber);
+<<<<<<< HEAD
+=======
+    assert.match(result.issueUrl, /\/issues\//);
+>>>>>>> origin/dev
 
     const absolute = path.join(feedbackOpenDir(), result.fileName);
     const content = await fs.readFile(absolute, 'utf8');
