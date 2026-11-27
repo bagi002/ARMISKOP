@@ -4582,6 +4582,11 @@ class StatisticsStatesPanel {
   pokazatelj (StatisticsMetricTabs), red kontrola, jedan grafikon, tabela promena
   Stanovnistvo: raspodela Po drzavama | Po nacionalnosti (StatisticsNationalityView)
   kartica vojske drzave po kategorijama
+  pamti selectedIds po simulationId (REQ-SW-714)
+}
+class StatisticsStatesSelectionUi714 <<module>> {
+  +readSavedStateIds / writeSavedStateIds / clearSavedStateIds
+  +resolveSavedSelection(states, simulationId)
 }
 class StatisticsArmiesPanel {
   izbor vojski, ukupni poeni, kategorije vojske
@@ -4611,6 +4616,7 @@ StatisticsStatesPanel --> StatisticsLineChart
 StatisticsStatesPanel --> StatisticsCategoryChart
 StatisticsStatesPanel --> StatisticsSeriesPicker
 StatisticsStatesPanel --> StatisticsSummaryTable
+StatisticsStatesPanel --> StatisticsStatesSelectionUi714
 StatisticsArmiesPanel --> StatisticsLineChart
 StatisticsArmiesPanel --> StatisticsCategoryChart
 StatisticsArmiesPanel --> StatisticsSeriesPicker

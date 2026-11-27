@@ -3295,12 +3295,13 @@ group REQ-SW-499 njega vojske
   Backend -> Backend : resolveForceTarget -> paritet po celiji ili prema susjedima (konfederacija)
 end
 
-' REQ-SW-500: preuredjena stranica Statistika
+' REQ-SW-500 / REQ-SW-714: preuredjena stranica Statistika
 group REQ-SW-500 statistika
   Frontend -> Backend : GET /simulations/:id/statistics
   Frontend -> Frontend : applyPeriod (6 / 12 / svi potezi)
   Frontend -> Frontend : Pregled -> buildOverviewRows + buildLeaders
   Frontend -> Frontend : klik na drzavu -> ?tab=states&state=&metric= (drzava na grafikonu i po kategorijama)
+  Frontend -> Frontend : Drzave: load/save selectedIds u localStorage po simulationId (REQ-SW-714)
 end
 
 

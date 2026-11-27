@@ -79,7 +79,8 @@ function SimulationStatisticsPage() {
           {activeTab === 'overview' ? <StatisticsOverviewPanel states={view.states} onOpenState={openState} /> : null}
           {activeTab === 'states' ? (
             <StatisticsStatesPanel
-              key={`${openedStateId ?? 'all'}-${openedMetric ?? ''}`}
+              key={`${simulationId}-${openedStateId ?? 'all'}-${openedMetric ?? ''}`}
+              simulationId={simulationId}
               turns={view.turns}
               states={view.states}
               categories={tableCategories}

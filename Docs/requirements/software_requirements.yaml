@@ -13316,3 +13316,15 @@
     ide industriji dok ima nezaposlenih. Ne mijenja se zivi budzet partije
     rucno; AI ispravlja raspored na sledecem premier.budget ciklusu.
     Zategnuto trziste (REQ-SW-532) ima prednost nad labavim.
+
+- id: REQ-SW-714
+  name: Statistika - pamcenje izbora drzava na grafikonu
+  status: In Review
+  refines: REQ-003
+  description: >
+    Na Statistika → Drzave (REQ-SW-500) izbor drzava u StatisticsSeriesPicker
+    se pamti po partiji u localStorage (kljuc armiskop.statistics.statesSelection.<id>).
+    Pri ponovnom ulasku ucitavaju se sacuvani ID-jevi koji jos postoje; ako nema
+    snimka, ostaje Top 8 po pokazatelju. URL ?state= i dalje dodaje tu drzavu u
+    izbor. Dugme "Zaboravi sacuvano" brise snimak i vraca Top 8 dok korisnik
+    ponovo ne izmijeni izbor. Vojske kartica nije u obimu.

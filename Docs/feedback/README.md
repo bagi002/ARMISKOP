@@ -7,18 +7,21 @@ Prijave iz menija pauze (**Esc → Podrska**). Ovaj README je **centralna tabla*
 
 Ažurira se automatski pri novoj prijavi i pri premještanju tiketa. Stanja: `open` → `in-progress` → `closed`.
 
-### Open (0)
+### Open (1)
 
-_Nema prijava._
+| Fajl | Tip | Naslov | Stranica |
+| --- | --- | --- | --- |
+| [`2026-11-27_18-16-24-406_bug_ai-neutravnotezensto.md`](./open/2026-11-27_18-16-24-406_bug_ai-neutravnotezensto.md) | bug | AI neutravnotezensto | `/simulations/253/states/1155?tab=relations&panel=confederation&view=budgets` |
 
 ### In progress (0)
 
 _Nema prijava._
 
-### Closed (58)
+### Closed (59)
 
 | Fajl | Tip | Naslov | Stranica |
 | --- | --- | --- | --- |
+| [`2026-11-27_18-15-00-212_improvement_mogucnost-cuvanja.md`](./closed/2026-11-27_18-15-00-212_improvement_mogucnost-cuvanja.md) | improvement | Mogucnost cuvanja | `/simulations/253/statistics?tab=states` |
 | [`2026-11-27_17-59-09-801_bug_ulaganja-konfederacije.md`](./closed/2026-11-27_17-59-09-801_bug_ulaganja-konfederacije.md) | bug | ulaganja konfederacije | `/simulations/253/states/1155?tab=relations&panel=confederation&view=budgets` |
 | [`2026-11-27_15-22-31-573_bug_smanjenje-praga.md`](./closed/2026-11-27_15-22-31-573_bug_smanjenje-praga.md) | bug | smanjenje praga | `/simulations/245/states/1118?tab=uprising` |
 | [`2026-11-27_15-19-44-781_bug_osnovana-ustanicka-vlada.md`](./closed/2026-11-27_15-19-44-781_bug_osnovana-ustanicka-vlada.md) | bug | osnovana ustanicka vlada | `/simulations/245/states/1118?tab=relations` |

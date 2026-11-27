@@ -2067,12 +2067,14 @@ component "General World Repository\n(confederationOf: clanica -> konfederacija;
 World499 --> ForceTarget499
 Pending499 --> Refill499
 
-' REQ-SW-500: preuredjena stranica Statistika
+' REQ-SW-500 / REQ-SW-714: preuredjena stranica Statistika + pamcenje izbora drzava
 component "Simulation Statistics Page\n(Pregled / Drzave / Vojske, period; REQ-SW-500)" as StatsPage500
 component "Statistics Overview Panel\n(Ko vodi + rang lista drzava; REQ-SW-500)" as StatsOverview500
 component "statisticsOverviewUi\n(applyPeriod, buildOverviewRows, buildLeaders, topIds; REQ-SW-500)" as StatsOverviewUi500
+component "statisticsStatesSelectionUi\n(localStorage izbor drzava; REQ-SW-714)" as StatsSelection714
 StatsPage500 --> StatsOverview500
 StatsOverview500 --> StatsOverviewUi500
+StatsPage500 --> StatsSelection714
 
 
 ' REQ-SW-501: premjestanje rezervnog sastava u svoj grad
