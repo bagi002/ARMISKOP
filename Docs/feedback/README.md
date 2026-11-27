@@ -7,12 +7,16 @@ Prijave iz menija pauze (**Esc → Podrska**). Ovaj README je **centralna tabla*
 
 Ažurira se automatski pri novoj prijavi i pri premještanju tiketa. Stanja: `open` → `in-progress` → `closed`.
 
-### Open (2)
+### Open (6)
 
 | Fajl | Tip | Naslov | Stranica |
 | --- | --- | --- | --- |
-| [`2026-11-27_20-16-23-371_bug_sfrj-ne-odgovori-na-predlog-prava-sr-srbije-iste.md`](./open/2026-11-27_20-16-23-371_bug_sfrj-ne-odgovori-na-predlog-prava-sr-srbije-iste.md) | bug | SFRJ ne odgovori na predlog prava SR Srbije - istekao bez odgovora | `/simulations/253/states/1159?tab=relations&panel=confederation` |
-| [`2026-11-27_20-10-38-668_improvement_prikaz.md`](./open/2026-11-27_20-10-38-668_improvement_prikaz.md) | improvement | Prikaz | `/simulations/253/states/1159?tab=relations&panel=confederation` |
+| [`2026-11-27_21-26-55-600_improvement_izvjestaj-popune-i-reorganizacije-bez-napomene.md`](./open/2026-11-27_21-26-55-600_improvement_izvjestaj-popune-i-reorganizacije-bez-napomene.md) | improvement | Izvjestaji popune i reorganizacije ostaju prazni bez napomene | `/simulations/253/armies` |
+| [`2026-11-27_21-26-55-500_improvement_sirocad-bataljoni-kad-su-brigade-pune.md`](./open/2026-11-27_21-26-55-500_improvement_sirocad-bataljoni-kad-su-brigade-pune.md) | improvement | Sirocad bataljoni ostaju van brigade kad su brigade pune | `/simulations/253/armies` |
+| [`2026-11-27_21-26-54-400_improvement_rv-i-pvo-nikad-ne-formira-brigade.md`](./open/2026-11-27_21-26-54-400_improvement_rv-i-pvo-nikad-ne-formira-brigade.md) | improvement | RV i PVO nikad ne formira brigade | `/simulations/253/armies` |
+| [`2026-11-27_21-26-54-300_bug_stednja-za-skupi-rod-blokira-puske-i-regrutaciju.md`](./open/2026-11-27_21-26-54-300_bug_stednja-za-skupi-rod-blokira-puske-i-regrutaciju.md) | bug | Stednja za skupi rod blokira puske i regrutaciju | `/simulations/253/armies` |
+| [`2026-11-27_21-26-53-200_bug_ministar-odbrane-nikad-ne-gradi-vazduhoplovne-baze.md`](./open/2026-11-27_21-26-53-200_bug_ministar-odbrane-nikad-ne-gradi-vazduhoplovne-baze.md) | bug | Ministar odbrane nikad ne gradi vazduhoplovne baze | `/simulations/253/map` |
+| [`2026-11-27_21-26-53-100_bug_izvjestaj-generala-retire-i-dalje-uvijek-prazan.md`](./open/2026-11-27_21-26-53-100_bug_izvjestaj-generala-retire-i-dalje-uvijek-prazan.md) | bug | Izvjestaj generala retire i dalje uvijek prazan | `/simulations/253/armies` |
 
 ### In progress (0)
 
