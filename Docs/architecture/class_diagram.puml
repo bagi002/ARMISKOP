@@ -8759,7 +8759,9 @@ class ForeignUnProposals446 <<service>> {
 }
 ForeignUnProposals446 ..> ForeignUnProposalPolicy565
 class GeneralRetirePlanner450 <<shared>> {
-  +planRetire(army, params)
+  +planRetire(army, params) : { actions, skipped }
+  ' REQ-SW-726: prazan plan → napomena (prag stanja + zastarjelo u Rezervi / ponuda)
+  ' Zona Rezerve: stack.inReserve (podrazumevana grupa + podstablo)
 }
 class GeneralProcurementRepository448 <<repository>> {
   +loadLateContracts(armyId)
@@ -9536,9 +9538,24 @@ class EngineerMigrationPolicy512 <<module>> {
 class ConfederationMembershipRepository512 <<repository>> {
   +loadConfederationOfMembers(simulationId) : Map clanica -> konfederacija
   +loadGovernmentWorkStateIds(simulationId, stateId) : Set
+  +loadConfederationPeerWorkStateIds(simulationId, stateId) : Set
 }
 EngineerJobMarketPolicy512 --> EngineerJobBoard512
 EngineerMigrationPolicy512 --> EngineerJobBoard512
+
+' REQ-SW-725: rezerva konfederacije za prazan kabinet clanice
+class CabinetCandidatePolicy717 <<module>> {
+  +resolveCabinetCandidatePool({ local, peers, nationality }) : { candidates, fallback, source }
+}
+class CabinetCandidateService717 <<service>> {
+  +loadCabinetCandidatePool(simulationId, stateId, busyIds)
+}
+class AppointmentPlanner717 <<module>> {
+  +planAppointments({ candidates, fallbackCandidates })
+}
+CabinetCandidateService717 --> CabinetCandidatePolicy717
+CabinetCandidateService717 --> ConfederationMembershipRepository512
+AppointmentPlanner717 ..> CabinetCandidatePolicy717 : fallback pool
 
 ' REQ-SW-513: vazduhoplovni nazivi nivoa
 class UnitNamingPolicy513 <<module>> {
@@ -11392,22 +11409,103 @@ class PlanLiveCities712 <<module>> {
 }
 PlanLiveCities712 --> PresetCityProjection710
 
-' REQ-SW-717: rezervacija kase za novi univerzitet
-class EducationMinisterSave717 <<module>> {
+' REQ-SW-727: rezervacija kase za novi univerzitet
+class EducationMinisterSave727 <<module>> {
   +pickNewUniversityCities(plan, goal)
   +resolveUniversitySavePreview(plan, directive)
   +markUniversitySave(plan, city, cost)
 }
-class EducationMinisterPlanner717 <<module>> {
+class EducationMinisterPlanner727 <<module>> {
   +planEducationMinister({cities, pot, upkeep, directive})
   saveForUniversity : {cityId, cityName, cost, have} | null
 }
-EducationMinisterPlanner717 --> EducationMinisterSave717
-EducationMinisterPlanner717 --> EducationMinisterGoals : GOAL_RUNNERS / createPlan
-note right of EducationMinisterSave717
+EducationMinisterPlanner727 --> EducationMinisterSave727
+EducationMinisterPlanner727 --> EducationMinisterGoals : GOAL_RUNNERS / createPlan
+note right of EducationMinisterSave727
   Kada Novi univerzitet fali samo novac:
   keep_level OK, bez viska i bez
   trosenja ostalih ciljeva na rezervu.
 end note
+
+' REQ-SW-715
+class BudgetSituationPolicy715 <<module>> {
+  +resolveBudgetSituation({ labor, universities, infrastructureAvg })
+  +resolvePeaceThreat({ ownPoints, neighbors })
+}
+class BudgetCyclePlanner715 <<module>> {
+  +BALANCE_CREDIT = 0.5
+  +NON_INVEST_FACTOR = 0.35
+  +SHARE_INERTIA = 0.3
+  +planStateBudget(input)
+  -fillByWeight()
+  -applyInertia()
+}
+class MilitaryBudgetDesire715 {
+  +militaryDesire(world, cap, balance, mandatoryNext, cycleTurns)
+  +peaceThreat(world)
+}
+class BudgetSituationService715 {
+  +loadBudgetSituation(world, ministryInputs)
+  +countUniversities(input)
+}
+MilitaryBudgetDesire715 --> BudgetSituationPolicy715
+BudgetSituationService715 --> BudgetSituationPolicy715
+
+
+class BudgetSituationPolicy715 <<module>> {
+  +resolveBudgetSituation(input) : { factors, reasons }
+  +resolvePeaceThreat(input) : { factor, ratio, hostileCount }
+}
+class BudgetCyclePlanner715 <<module>> {
+  +planStateBudget(input) : { shares, notes }
+  -fillByWeight(lines, income)
+  -applyInertia(shares, previous)
+}
+class MilitaryBudgetDesire715 <<module>> {
+  +militaryDesire(world, cap, balance, mandatoryNext, cycleTurns)
+  +peaceThreat(world)
+}
+BudgetCyclePlanner715 --> BudgetSituationPolicy715
+MilitaryBudgetDesire715 --> BudgetSituationPolicy715
+class ForeignUnTaxPlan717 <<module>> {
+  +planUnTax(world, snapshot, params) : action | null
+  +buildUnTaxPayload(world, action)
+  +liveGlobalTaxPercent(snapshot)
+}
+class StatisticsStatesPresets716 <<component>> {
+  +chips: apply / × delete / + Sacuvaj izbor
+  +isPresetActive(selectedIds, preset)
+}
+
+
+class GeneralPeacePlanner718 <<module>> {
+  +planPeaceDeployment(world, pool)
+  -resolveSpacingKm(world, posts, blockCount)
+  -pickSpreadPost(world, posts, spacingKm)
+}
+class IndustryPlannerEmployment718 <<module>> {
+  +runEmployment(plan, goal)
+}
+class ForeignDesirePolicy718 <<module>> {
+  +resolveForeignDesire({ cap, neighbors, grants, un })
+}
+class ForeignUnImfBundle719 <<module>> {
+  +planImfBundle(snapshot, nowMonthIndex)
+  +buildImfBundlePayload(world, action)
+  +waitingImfLoans(snapshot)
+}
+class ForeignConfederationKinship720 <<module>> {
+  +sharesConfederationNation(simulationId, stateId, confederationId)
+  +isAtWar(simulationId, stateId)
+}
+
+
+class AiTurnPhasesService723 <<module>> {
+  +runAiTurnPhases(simulationId)
+  +catchUpAiTurnPhases(simulationId) : boolean
+}
+class MemberRightsUi722 <<module>> {
+  +memberRightsRows(rights)
+}
 
 @enduml

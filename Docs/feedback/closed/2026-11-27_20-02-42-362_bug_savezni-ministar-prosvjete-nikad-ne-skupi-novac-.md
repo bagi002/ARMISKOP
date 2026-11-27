@@ -22,6 +22,6 @@ Analiza AI (BALKANIKA 253), education.invest za SFR Jugoslavija, potezi 34 i 35:
 
 - Trazeno: savezni ministar prosvjete da skupi novac za univerzitet (npr. Sarajevo) umjesto da svaki potez potrosi kasu.
 - Uzrok: planer (REQ-SW-314/506) je posle keep_level trošio ostatak u fazi viska (djelimicni XP), pa skip "Nema dovoljno novca za univerzitet…" ostajao zauvijek.
-- Fix (REQ-SW-717): kada cilj Novi univerzitet fali samo novac, rezervise se kasa (samo cuvanje nivoa smije trositi); faza viska i ostali ciljevi ne diraju rezervu; skip "Stedi za univerzitet u gradu X: imamo A od B EUR".
+- Fix (REQ-SW-727): kada cilj Novi univerzitet fali samo novac, rezervise se kasa (samo cuvanje nivoa smije trositi); faza viska i ostali ciljevi ne diraju rezervu; skip "Stedi za univerzitet u gradu X: imamo A od B EUR".
 - Provjera: backend/test/educationUniversitySave.test.js.
 - Datum: 2026-11-27

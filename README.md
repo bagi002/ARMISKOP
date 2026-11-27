@@ -1505,7 +1505,7 @@ AI igra (REQ-SW-545..548, REQ-SW-559..563): u patu sa prednoscu nudi *zadrzi oku
 
 Premijer radi posle COMMIT-a poteza u dvije faze. Prva faza je prije ministra odbrane:
 
-- **`premier.appoint`**: popunjava prazna ministarstva najboljim inzenjerom drzave (ocjena = snaga doprinosa na funkciji). Ministra mijenja samo kada je kandidat bar `minGainPercent` % bolji, a ministar je na funkciji bar `minTurnsInPost` poteza. Premijera bira GM.
+- **`premier.appoint`**: popunjava prazna ministarstva najboljim inzenjerom drzave (ocjena = snaga doprinosa na funkciji). Kada nema lokalnih slobodnih kandidata, uzima inzenjere iz iste konfederacije (prednost titularne nacionalnosti) i seli im `work_state` u tu drzavu. Ministra mijenja samo kada je kandidat bar `minGainPercent` % bolji, a ministar je na funkciji bar `minTurnsInPost` poteza. Premijera bira GM / `interior.successor`.
 - **`premier.strategy`**: profil drzave (Uravnotezen, Militaristicki, Ekonomski, Razvojni) prelazi u Militaristicki kada je drzava u ratu ili joj je grad okupiran. Na profil koji je izabrao GM vraca se posle `calmTurns` mirnih poteza, ako nijedan susjed nema odnos ispod `relationFloor`.
 - **`premier.budget`**: svakih `cycleTurns` poteza (i vanredno uz `rebalanceOnEvents`: promjena neprijatelja, gubitak glavnog grada, UN mjere, krediti/reparacije/danak, novi premijer, kasa koja ne pokriva obaveze) skuplja predloge kasa i postavlja procente priliva.
   - Za svaku kasu predlog ima tri dijela: obavezno (obaveze ciklusa umanjene za stanje kase), zeljeno (planeri ministara i zahtjevi vojski, najmanje tekuce obaveze, najvise 3× priliv) i obrazlozenje.
@@ -1622,7 +1622,7 @@ Konfederacija gradove svojih clanica vidi kao svoje i ulaze u njih iz svojih kas
 
 Tri AI funkcije drzave (postovi `finance`, `interior`, `foreign`) GM ukljucuje u panelu **Vlada → funkcija → Upravljanje**, opciju po opciju: prekidac, **Podesi**, pregled sledeceg poteza i poslednji izvjestaj (isto kao premijer i ministar odbrane). Rade posle COMMIT-a poteza u tri faze:
 
-1. **Nasljednik** (prije premijera): `interior.successor` imenuje premijera kada ga drzava nema, inzenjera sa najvecom koordinacijom (ministra sa druge funkcije samo uz `allowMinisters`).
+1. **Nasljednik** (prije premijera): `interior.successor` imenuje premijera kada ga drzava nema, inzenjera sa najvecom koordinacijom (ministra sa druge funkcije samo uz `allowMinisters`). Bez lokalnog kandidata bira iz rezerve iste konfederacije (REQ-SW-725).
 2. **Finansije** (posle premijera 'before', prije ministra odbrane):
    - `finance.forecast`: prognoza redovnog priliva = prosjek zadnjih `lookbackTurns` poteza + trend × `trendWeightPercent`. Kada je ukljucena, koriste je budzet premijera i ministar odbrane.
    - `finance.transfers`: kasa koja ne pokriva obaveze sledeceg poteza dobija manjak iz kase sa najvecim viskom (najvise `maxDonorPercent` % davaoca, davalac zadrzava obaveze za `donorKeepTurns` poteza).
@@ -1661,7 +1661,7 @@ Kada su ukljucene sve opcije upravljanja, drzava sama radi i radnje koje je rani
 - `general.buy`:
   - `useTenders` (ukljuceno): kada ponude na trzistu ne pokrivaju manjak formacije od bar `tenderMinQuantity` (20) komada, raspisuje tender sa rokom `tenderDeadlineTurns` (8). Najvise jedan otvoren tender po kategoriji.
   - `cancelLate` (ukljuceno): otkazuje ostatak ugovora koji kasni bar `lateTurns` (3) poteza.
-- `general.retire`: uz `retireObsolete` (ukljuceno) povlaci zastarjelo naoruzanje iz rezerve, cija je snaga ispod `obsoletePercent` (40) % najbolje ponude na trzistu. Povlaci se samo visak iznad potreba formacija, od najslabijeg. Naoruzanje se ne prodaje.
+- `general.retire`: uz `retireObsolete` (ukljuceno) povlaci zastarjelo naoruzanje iz zone Rezerve (podrazumevana grupa i podstablo), cija je snaga ispod `obsoletePercent` (40) % najbolje ponude na trzistu. Povlaci se samo visak iznad potreba formacija, od najslabijeg. Naoruzanje se ne prodaje. Kada nema sta povuci, izvjestaj / pregled nosi napomenu (stanje ispod praga + zasto nema zastarjelog u Rezervi, sa najboljom ponudom).
 - `defense.armyBalance` (nova opcija ministra odbrane):
   - `moveUnits`: prebacuje jedinice u vojske sa manje od `minUnits` (2) jedinica, od vojske sa najvise jedinica, dok davalac zadrzava bar `donorKeepUnits` (4).
   - `deleteEmpty`: u miru brise praznu vojsku bez naoruzanja i otvorenih nabavki (nikad posljednju), a njen novac prebacuje vojsci sa najvise jedinica.
@@ -1979,6 +1979,33 @@ node backend/scripts/maps/applyPresetNationalities.js
 node backend/scripts/addSimulationCities.js <simulationId> balkan-1997-live --apply
 node backend/scripts/setSimulationGoals.js <simulationId> balkan-1997-2011 --apply
 ```
+
+### Uravnotezen AI budzet (REQ-SW-715)
+- Premijer odmjerava kase po tezini profila x situaciji (nezaposlenost, univerziteti, infrastruktura) - postepeno,
+  bez praga koji prebacuje sav novac na jednu stranu.
+- Kada ministri traze vise nego sto ima, svako dobija dio po tezini (najvise koliko trazi); visak priliva dijele
+  sva civilna ministarstva koja nesto traze; posle prvog budzeta procenti se mijenjaju postepeno (30% inercije).
+- Obrazovanje nikad ne ostaje bez prvog univerziteta (Cuvar se ne koristi dok ga nema; mala drzava stedi za njega);
+  ministar odbrane u miru trazi vise kada je neprijateljski susjed jaci.
+
+### UN taksa i prihod UN (REQ-SW-717)
+- Kada u UN nema vazece takse, AI ministar spoljnih poslova predlaze rezoluciju "Budzet UN: taksa X%"
+  (X = parametar "Prihvata UN taksu za sve do", podrazumijevano 1%); ostale AI clanice glasaju za cistu taksu u toj
+  granici bez obzira na odnos sa predlagacem. Iskljucuje se parametrom "Predlaze UN taksu kada UN nema prihod".
+- Statistika -> Drzave: sacuvane konfiguracije drzava su kvadratici kao imena drzava (klik primijeni, x obrisi,
+  "+ Sacuvaj izbor"), bez posebnog padajuceg izbornika (REQ-SW-716).
+
+### Unapredjeni AI agenti (REQ-SW-718..720)
+- General: u miru gradi brigade (vec od 2 bataljona, radijus x3) i rasporedjuje garnizone po cijeloj teritoriji.
+- Ministar industrije: novac ide na najjeftinije radno mjesto u drzavi, ukljucujuci nove fabrike u gradovima bez posla.
+- Ministar infrastrukture: prvo gradovi gdje rodjeni najvise vrijede (infrastruktura x zaposlenost).
+- Ministar spoljnih poslova: kasa dobija novac za grantove; glasa o MMF kreditima; skuplja MMF zahtjeve u paket
+  rezolucije (MMF samo za clanice UN); drzava druge nacije ne ulazi u konfederaciju samo zbog dobrog odnosa.
+
+### Konfederacija i prekinut obracun (REQ-SW-722, REQ-SW-723)
+- Odnosi -> Konfederacija: uz svaku clanicu se vidi doprinos, UN i vojska koje joj KF dozvoljava.
+- Ako se server restartuje usred obracuna, AI faze tog poteza (premijer, ministri, generali, odgovori AI drzava)
+  se dovrse na pocetku sledeceg obracuna.
 
 ## Scenarij Balkan 1997 (REQ-SW-640)
 Ugradjena mapa bez Jugoslavije (startYear 1997): Slovenija, Hrvatska, BiH

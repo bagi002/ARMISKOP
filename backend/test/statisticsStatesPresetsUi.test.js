@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  deleteStatePreset, readStatePresets, resolvePresetStateIds, saveStatePreset
+  deleteStatePreset, isPresetActive, readStatePresets, resolvePresetStateIds, saveStatePreset
 } from '../../frontend/src/utils/statisticsStatesPresetsUi.js';
 
 const memory = new Map();
@@ -36,4 +36,12 @@ test('REQ-SW-716: odbija prazno ime / duplikat / nestale drzave', () => {
   assert.equal(resolvePresetStateIds([{ id: 9 }], preset), null);
   deleteStatePreset(1, preset.id);
   assert.equal(readStatePresets(1).length, 0);
+});
+
+test('REQ-SW-716: cip konfiguracije je oznacen samo kada izbor ima tacno njene drzave', () => {
+  const preset = { id: 'p1', name: 'Republike', stateIds: [3, 1, 2] };
+  assert.equal(isPresetActive([1, 2, 3], preset), true);
+  assert.equal(isPresetActive([1, 2], preset), false);
+  assert.equal(isPresetActive([1, 2, 3, 4], preset), false);
+  assert.equal(isPresetActive([], { stateIds: [] }), false);
 });

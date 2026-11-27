@@ -1,0 +1,30 @@
+// Ogranicenja KF prema clanici kao redovi sa tonom (REQ-SW-646, REQ-SW-722): koristi kartica Prava i lista svih clanica.
+// rights: { contributionPercent, unAllowed, armyAllowed, armyLimit, isUnMember }.
+function memberRightsRows(rights) {
+  if (!rights) return [];
+  const army = !rights.armyAllowed
+    ? { value: 'Zabranjena', short: 'vojska zabranjena', tone: 'red' }
+    : rights.armyLimit == null
+      ? { value: 'Bez ogranicenja', short: 'vojska bez ogranicenja', tone: 'green' }
+      : {
+        value: `Najvise ${Number(rights.armyLimit).toLocaleString('sr-RS')} vojnika`,
+        short: `vojska do ${Number(rights.armyLimit).toLocaleString('sr-RS')}`,
+        tone: 'gold'
+      };
+  const un = !rights.unAllowed
+    ? { value: 'Zabranjeno od KF', short: 'UN zabranjen', tone: 'red' }
+    : rights.isUnMember
+      ? { value: 'Clanica UN', short: 'clanica UN', tone: 'green' }
+      : { value: 'Smije traziti clanstvo', short: 'UN dozvoljen', tone: 'green' };
+  const contribution = Number(rights.contributionPercent) || 0;
+  return [
+    {
+      key: 'contribution', label: 'Doprinos KF', value: `${contribution}% budzeta po potezu`, short: `doprinos ${contribution}%`,
+      tone: contribution >= 75 ? 'red' : contribution >= 40 ? 'gold' : 'neutral'
+    },
+    { key: 'un', label: 'Clanstvo u UN', ...un },
+    { key: 'army', label: 'Sopstvena vojska', ...army }
+  ];
+}
+
+export { memberRightsRows };

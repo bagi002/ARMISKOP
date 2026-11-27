@@ -83,14 +83,19 @@ function mandateArticles(row) {
   return [`Vojsci UN daje se mandat da se bori u ratu "${row.war_name ?? 'Obrisan rat'}" na strani ${side}.`];
 }
 
-function buildResolutionDocument(row, { rules = [], measures = [], supersedes = [] }) {
+function imfArticles(imfLoans) {
+  return imfLoans.map((loan) => `MMF odobrava kredit od ${Math.round(loan.principalAmount).toLocaleString('de-DE')} EUR drzavi ${loan.toStateName}, uz kamatu ${loan.interestPercent}% na ${loan.installmentCount} rata.`);
+}
+
+function buildResolutionDocument(row, { rules = [], measures = [], supersedes = [], imfLoans = [] }) {
   const sections = [
     { title: 'Odnos prema ranijim rezolucijama', articles: supersessionArticles(row, supersedes) },
     { title: 'Obaveze clanica', articles: ruleArticles(rules, 'limit') },
     { title: 'Ogranicenja', articles: ruleArticles(rules, 'restriction') },
     { title: 'Sankcije clanici koja prekrsi obavezu', articles: ruleArticles(rules, 'sanction') },
     { title: 'Mere', articles: measures.map(measureText).filter(Boolean) },
-    { title: 'Mandat UN vojske', articles: mandateArticles(row) }
+    { title: 'Mandat UN vojske', articles: mandateArticles(row) },
+    { title: 'MMF krediti', articles: imfArticles(imfLoans) }
   ].filter((section) => section.articles.length);
   return {
     number: Number(row.resolution_number),

@@ -4,7 +4,7 @@ import {
   EDUCATION_DIRECTIVE_POLICY, SURPLUS_GOAL, planMinistry
 } from '../../shared/government/index.js';
 
-// REQ-SW-717: ministar obrazovanja stedi za novi univerzitet umjesto da trosi kasu na visak.
+// REQ-SW-727: ministar obrazovanja stedi za novi univerzitet umjesto da trosi kasu na visak.
 
 function city(id, name, population, universities = []) {
   return {

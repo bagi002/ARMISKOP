@@ -1,6 +1,6 @@
 import { resolveUniversityBuildCost } from '../education/universityPolicy.js';
 
-// Rezervacija kase za "Novi univerzitet" (REQ-SW-717): kada cilj fali samo novac,
+// Rezervacija kase za "Novi univerzitet" (REQ-SW-727): kada cilj fali samo novac,
 // ministar ne trosi ostatak na druge ciljeve ni na fazu viska (osim cuvanja nivoa).
 
 const eur = (value) => `${Math.round(value).toLocaleString('sr-RS')} EUR`;

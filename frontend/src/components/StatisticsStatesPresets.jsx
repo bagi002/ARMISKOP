@@ -1,22 +1,19 @@
 import { useState } from 'react';
 import {
-  deleteStatePreset, MAX_NAME_LENGTH, readStatePresets, resolvePresetStateIds, saveStatePreset
+  deleteStatePreset, isPresetActive, MAX_NAME_LENGTH, readStatePresets, resolvePresetStateIds, saveStatePreset
 } from '../utils/statisticsStatesPresetsUi';
 import { GameButton } from './ui';
 
-// Imenovane konfiguracije izbora drzava (REQ-SW-716): sacuvaj / izaberi / obrisi.
+// Imenovane konfiguracije izbora drzava (REQ-SW-716): kvadratici kao kod drzava, bez posebnog izbornika.
+// Klik primjenjuje konfiguraciju, × je brise, "+ Sacuvaj izbor" pamti trenutno oznacene drzave.
 function StatisticsStatesPresets({ simulationId, states, selectedIds, onApply }) {
   const [presets, setPresets] = useState(() => readStatePresets(simulationId));
-  const [activeId, setActiveId] = useState('');
   const [name, setName] = useState('');
   const [error, setError] = useState('');
   const [draftOpen, setDraftOpen] = useState(false);
 
-  const applyPreset = (presetId) => {
-    setActiveId(presetId);
+  const applyPreset = (preset) => {
     setError('');
-    if (!presetId) return;
-    const preset = presets.find((entry) => entry.id === presetId);
     const ids = resolvePresetStateIds(states, preset);
     if (!ids) {
       setError('Ta konfiguracija nema vise vazecih drzava.');
@@ -32,70 +29,80 @@ function StatisticsStatesPresets({ simulationId, states, selectedIds, onApply })
       setError(result.error);
       return;
     }
-    setActiveId(result.preset.id);
     setName('');
     setDraftOpen(false);
     setError('');
   };
 
-  const removeActive = () => {
-    if (!activeId) return;
-    const next = deleteStatePreset(simulationId, activeId);
-    setPresets(next);
-    setActiveId('');
+  const removePreset = (preset) => {
+    setPresets(deleteStatePreset(simulationId, preset.id));
     setError('');
   };
 
   return (
     <div className="stats-presets">
-      <label className="stats-select stats-presets-pick">
-        <span className="stats-control-label">Konfiguracije</span>
-        <select
-          value={activeId}
-          aria-label="Sacuvane konfiguracije drzava"
-          onChange={(event) => applyPreset(event.target.value)}
-        >
-          <option value="">— izaberi —</option>
-          {presets.map((preset) => (
-            <option key={preset.id} value={preset.id}>
-              {preset.name} ({preset.stateIds.length})
-            </option>
-          ))}
-        </select>
-      </label>
-      <div className="stats-presets-actions">
-        <GameButton variant="ghost" onClick={() => { setDraftOpen((open) => !open); setError(''); }}>
-          {draftOpen ? 'Otkazi' : 'Sacuvaj kao…'}
-        </GameButton>
-        {activeId ? (
-          <GameButton variant="ghost" onClick={removeActive}>Obrisi</GameButton>
-        ) : null}
+      <span className="stats-control-label">Konfiguracije</span>
+      <div className="stats-picker-chips stats-presets-chips">
+        {presets.map((preset) => {
+          const active = isPresetActive(selectedIds, preset);
+          return (
+            <span key={preset.id} className={`stats-chip stats-preset-chip ${active ? 'active' : ''}`}>
+              <button
+                type="button"
+                className="stats-preset-apply"
+                aria-pressed={active}
+                title={`${preset.stateIds.length} drzava`}
+                onClick={() => applyPreset(preset)}
+              >
+                <i aria-hidden="true" />
+                {preset.name}
+              </button>
+              <button
+                type="button"
+                className="stats-preset-remove"
+                aria-label={`Obrisi konfiguraciju ${preset.name}`}
+                title="Obrisi konfiguraciju"
+                onClick={() => removePreset(preset)}
+              >
+                ×
+              </button>
+            </span>
+          );
+        })}
+        {draftOpen ? (
+          <span className="stats-presets-draft">
+            <input
+              className="dossier-input"
+              value={name}
+              maxLength={MAX_NAME_LENGTH}
+              placeholder="npr. Republike SFRJ"
+              aria-label="Ime konfiguracije"
+              autoFocus
+              onChange={(event) => setName(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter') {
+                  event.preventDefault();
+                  saveCurrent();
+                }
+                if (event.key === 'Escape') setDraftOpen(false);
+              }}
+            />
+            <GameButton variant="ghost" disabled={!name.trim() || selectedIds.length === 0} onClick={saveCurrent}>Sacuvaj</GameButton>
+            <GameButton variant="ghost" onClick={() => { setDraftOpen(false); setError(''); }}>Otkazi</GameButton>
+          </span>
+        ) : (
+          <button
+            type="button"
+            className="stats-chip stats-preset-add"
+            disabled={selectedIds.length === 0}
+            title="Sacuvaj trenutno oznacene drzave kao konfiguraciju"
+            onClick={() => { setDraftOpen(true); setError(''); }}
+          >
+            + Sacuvaj izbor
+          </button>
+        )}
       </div>
-      {draftOpen ? (
-        <div className="stats-presets-draft">
-          <input
-            className="dossier-input"
-            value={name}
-            maxLength={MAX_NAME_LENGTH}
-            placeholder="npr. Republike SFRJ"
-            aria-label="Ime konfiguracije"
-            onChange={(event) => setName(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key === 'Enter') {
-                event.preventDefault();
-                saveCurrent();
-              }
-            }}
-          />
-          <GameButton variant="ghost" disabled={!name.trim() || selectedIds.length === 0} onClick={saveCurrent}>
-            Sacuvaj
-          </GameButton>
-        </div>
-      ) : null}
       {error ? <p className="stats-presets-error">{error}</p> : null}
-      <p className="stats-presets-hint ui-muted">
-        Sacuvaj vise skupova drzava (npr. republike SFRJ, pa SFRJ + susjedi) i biraj ih iz liste.
-      </p>
     </div>
   );
 }

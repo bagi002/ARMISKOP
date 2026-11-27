@@ -8245,7 +8245,9 @@
     odmah, najbolji par prvi. Ministar se mijenja samo ako je kandidat bar
     zadati procenat bolji (25%) i ministar je na funkciji bar zadati broj
     poteza (4). Premijera bira GM; opcija ga ne dira. Imenovanje koristi
-    isti tok kao rucno imenovanje (karijera, napustanje fabrike).
+    isti tok kao rucno imenovanje (karijera, napustanje fabrike). Kada
+    lokalni bazen nestane, prazna mjesta puni rezerva konfederacije
+    (REQ-SW-717).
 
 - id: REQ-SW-416
   name: Premijer podesava mandate ministara
@@ -8446,7 +8448,8 @@
     Opcija interior.successor: kada drzava nema premijera, ministar
     unutrasnjih poslova imenuje inzenjera drzave sa najvecom koordinacijom
     premijera (ista projekcija kao lista kandidata); ministar sa druge
-    funkcije moze biti izabran samo kada je dozvoljeno parametrom.
+    funkcije moze biti izabran samo kada je dozvoljeno parametrom. Bez
+    lokalnog slobodnog kandidata uzima rezervu konfederacije (REQ-SW-725).
 
 - id: REQ-SW-431
   name: Odnos prema okupiranim gradovima
@@ -13245,7 +13248,10 @@
     Doboj, Prijedor, Foca, Brcko, Livno, Siroki Brijeg ...), Vojvodina, Sandzak,
     Kosovo, Presevska dolina, zapadna Makedonija, Pirin, Egejska Makedonija i
     Zapadna Trakija, Sjeverni Epir, Erdelj i Dobrudza; sastav po popisima
-    1956-1961 (procjene za igru).
+    1956-1961 (procjene za igru). Editor mapa: korak Gradovi ima "Dodaj grad"
+    (do 40 po teritoriji i broja celija) i "Ukloni zadnji grad" (samo preko
+    broja po povrsini); korak Nacionalnosti ima "Istorijski broj stanovnika"
+    po gradu, a pregled gradova u editoru koristi iste tezine kao server.
 
 - id: REQ-SW-711
   name: Teritorijalne pretenzije u ratu i kao povod za rat
@@ -13305,6 +13311,10 @@
     ide industriji dok ima nezaposlenih. Ne mijenja se zivi budzet partije
     rucno; AI ispravlja raspored na sledecem premier.budget ciklusu.
     Zategnuto trziste (REQ-SW-532) ima prednost nad labavim.
+    Izmjena REQ-SW-715: prekidac je pravio obrnutu krajnost (85-97% industriji),
+    pa infrastruktura pri labavom trzistu vise nije Cuvar (Graditelj se ublazava
+    na Uravnotezenu), zelja infrastrukture se ne gasi, a odnos kasa odmjerava
+    premijer kontinualnim faktorima situacije.
 
 - id: REQ-SW-714
   name: Statistika - pamcenje izbora drzava na grafikonu
@@ -13326,11 +13336,85 @@
     Dopuna REQ-SW-714: na Statistika → Drzave korisnik moze sacuvati vise
     imenovanih konfiguracija izabranih drzava po partiji (localStorage
     armiskop.statistics.statesPresets.<id>, najvise 12). UI
-    StatisticsStatesPresets nudi listu konfiguracija, "Sacuvaj kao…" sa
-    imenom (npr. Republike SFRJ, SFRJ + susjedi), primjenu izbora i brisanje.
+    StatisticsStatesPresets prikazuje konfiguracije kao kvadratice (cipove)
+    istog izgleda kao imena drzava, bez posebnog padajuceg izbornika: klik
+    primjenjuje konfiguraciju, cip je oznacen kada trenutni izbor ima tacno
+    njene drzave (isPresetActive), × je brise, a "+ Sacuvaj izbor" otvara
+    polje za ime (npr. Republike SFRJ, SFRJ + susjedi).
     Primjena postavlja selectedIds (i time azurira poslednji snimak iz
     REQ-SW-714). Nestali ID-jevi se odbacuju; prazno ime i duplikat imena
     se odbijaju. Vojske kartica nije u obimu.
+- id: REQ-SW-717
+  name: AI ministar spoljnih poslova predlaze UN taksu (prihod UN)
+  status: In Review
+  refines: REQ-051
+  description: >
+    Bez vazece UN takse UN nema prihod (trezor 0) pa ni pomoc, mirovne misije
+    ni MMF. Opcija foreign.un dobija parametre proposeUnTax (podrazumijevano
+    ukljuceno) i unTreasuryTurns (8). Kada je drzava clanica, nema svoje
+    rezolucije na glasanju, nema ratnih predloga, a u UN nema ni vazece ni
+    takse na glasanju, AI predlaze rezoluciju "Budzet UN: taksa X%" (globalno
+    pravilo un_tax, X = acceptUnTaxPercent, 0.5..2%) dok je trezor ispod
+    zbira budzeta clanica x X% x unTreasuryTurns. Pri glasanju cista globalna
+    taksa u granici acceptUnTaxPercent je "za" bez obzira na odnos sa
+    predlagacem; veca taksa ostaje "protiv". Dopuna REQ-SW-437/466/565.
+- id: REQ-SW-718
+  name: Unapredjenje AI generala, ministra spoljnih poslova, industrije i infrastrukture
+  status: In Review
+  refines: REQ-046
+  description: >
+    Analiza na partiji BALKANIKA (253). (1) General: u miru je radijus brigade
+    x3 (PEACE_RADIUS_FACTOR), jer mirnodopski raspored seli cijelu formaciju u
+    jedan grad; brigada nastaje vec od 2 manevarske jedinice (podrska ako je
+    blizu). Mirnodopski raspored bira prazne gradove po tezini x (razmak od
+    zauzetih / pozeljni razmak)^2, gdje je pozeljni razmak najveca udaljenost
+    gradova / korijen broja blokova; "ljepljivi" grad iz ranijeg naredjenja
+    vazi samo ako nije preblizu zauzetom i ako nema praznog grada. (2) Ministar
+    spoljnih poslova: glas o rezoluciji vidi MMF kredite vezane preko
+    resolution_id (ranije uzdrzan "nizak interes"); kredit nama je za, drzavi
+    u ratu sa nama protiv, kredit veci od UN trezora protiv. Kasa Spoljni
+    poslovi dobija zelju kod premijera (resolveForeignDesire): do 6% gornje
+    granice za grantove susjedima sa odnosom u rasponu grantova (2% po
+    susjedu, najvise 3) i 3% za dobrovoljnu uplatu UN, pa grantovi vise nisu
+    trajno blokirani "nema viska". (3) Ministar industrije: cilj Zaposljavanje
+    je globalno pohlepan - svaki korak bira najjeftinije radno mjesto u drzavi
+    (dizanje nivoa ili, uz ukljucen cilj Nova fabrika, gradnja fabrike - najvise
+    jedna nova po gradu u potezu), podijeljeno stopom nezaposlenosti grada
+    (prioritetni gradovi x0.5); cilj Nova fabrika preskace grad koji je vec
+    dobio novu fabriku. (4) Ministar infrastrukture: vrijednost po evru za
+    rodjene ukljucuje zaposlenost grada (resolveEmploymentAttraction), a
+    "Podizanje zaostalih" ide po vrijednosti x zaostatku do cilja umjesto samo
+    od najslabijeg grada. Dopuna REQ-SW-312/313/517/531/565.
+- id: REQ-SW-719
+  name: Paket MMF kredita i MMF samo za clanice UN
+  status: In Review
+  refines: REQ-021
+  description: >
+    Ministar finansija samo prijavi zahtjev za MMF kredit (bez rezolucije);
+    ministar spoljnih poslova clanice UN skuplja zahtjeve na cekanju u jednu
+    rezoluciju "Paket MMF kredita (N)" kada ih ima bar 2 ili kada najstariji
+    ceka bar 6 mjeseci (najvise 10 u paketu). MMF kredit traze i dobijaju samo
+    clanice UN: predlagac i korisnik moraju biti aktivne clanice (backend
+    provjera), AI drzava van UN ne trazi MMF, paket preskace zahtjeve drzava van
+    UN, a AI glasa protiv kredita drzavi van UN. Tekst usvojene rezolucije u
+    Hronici navodi kredite kao odredbe (odjeljak "MMF krediti"). Mijenja
+    REQ-SW-257 (ranije je i drzava van UN mogla biti korisnik).
+- id: REQ-SW-720
+  name: Pristup konfederaciji samo za istu naciju ili zastitu u ratu
+  status: In Review
+  refines: REQ-011
+  description: >
+    Dobar odnos nije dovoljan da suverena drzava druge nacije udje u
+    konfederaciju (BALKANIKA: Rumunija primljena u SFRJ pri odnosu 68).
+    Srodnost: titularna nacionalnost kandidata je titularna i za konfederaciju
+    ili neku njenu clanicu. AI drzava trazi pristup samo srodnoj konfederaciji,
+    a drugoj samo dok je u ratu (zastita). AI konfederacija prima srodnu drzavu
+    po pragu odnosa, a drugu naciju samo kada je kandidat u ratu i odnos je bar
+    20 iznad praga. Isto pravilo provjerava i izvrsenje pristupa
+    (executeConfederationJoin, greska confederation_foreign_nation), pa ni
+    stari zahtjev, potvrda GM-a ni drugi put ne prima drzavu druge nacije u
+    miru. Rumunija je rucno izbacena iz SFRJ u partiji 253 (kopije baze
+    armiskop-before-romania-kf-253.sqlite i armiskop-before-romania-kf-2-253.sqlite).
 
 - id: REQ-SW-721
   name: General.buy - jeftinija zamjena i stednja kad skupo ne staje
@@ -13362,7 +13446,96 @@
     Migracija starih open MD: backend/scripts/migrateFeedbackToGithubIssues.js
     → Docs/feedback/migrated/issue-map.json. In-game Issue: REQ-SW-636.
 
-- id: REQ-SW-717
+- id: REQ-SW-726
+  name: Izvjestaj general.retire kada nema povlacenja
+  status: In Review
+  refines: REQ-046
+  description: >
+    Kada opcija general.retire (REQ-SW-395, REQ-SW-450) ne nadje ni stek ispod
+    praga stanja ni zastarjeli visak u zoni Rezerve, plan i izvjestaj nisu prazni:
+    u skipped ide jedna napomena oblika "Nema naoruzanja ispod X% stanja; …"
+    (iskljuceno povlacenje zastarjelog, nema Rezerve, nema market ponude, prazna
+    Rezerva, ili nema zastarjelog viska — uz ime i poene najbolje ponude).
+    planObsolete gleda stack.inReserve (podrazumevana grupa Rezerva i podstablo),
+    ne samo reserveGroupId. Dopuna REQ-SW-450.
+
+- id: REQ-SW-725
+  name: Vlada clanice bez inzenjera uzima kandidate iz konfederacije
+  status: In Review
+  refines: REQ-048
+  description: >
+    Dopuna REQ-SW-415, REQ-SW-430 i REQ-SW-512: kada clanica konfederacije
+    nema slobodnog lokalnog inzenjera za praznu funkciju (premijer preko
+    interior.successor ili ministarstva preko premier.appoint), bira
+    kandidata iz rezerve — inzenjeri koji rade u drugim clanicama ili u
+    saveznoj drzavi, nisu diplomate i ne sjede vec u nekoj vladi. Prednost
+    ima titularna nacionalnost clanice, zatim visi nivo. Pri imenovanju
+    inzenjer seli work_state_id u tu clanicu (napusta fabriku), da
+    deleteMismatchedGovernmentPosts ne obrise funkciju i da drzava dobije
+    bar jednog inzenjera. Lokalni kandidati i dalje imaju apsolutni prioritet;
+    rezerva se koristi tek kada lokalni bazen nestane. Rucno imenovanje (GM)
+    i lista kandidata na Vladi koriste isti bazen. Seljenje brain-drain i
+    dalje ne ide unutar konfederacije (isto trziste rada, REQ-SW-512);
+    premjestaj u vladu je namjenski kanal za prazne kabinete.
+
+- id: REQ-SW-715
+  name: Uravnotezen AI budzet premijera i ministara
+  status: In Review
+  refines: REQ-044
+  description: >
+    Premijer (premier.budget) raspodjeljuje priliv bez skokova iz krajnosti u
+    krajnost. (1) Tezina kase = tezina profila x situacioni faktor
+    (resolveBudgetSituation): kontinualno po nezaposlenosti (5% -> 50%:
+    industrija do x1.5, infrastruktura do x0.65; ispod 6% obrazovanje do x1.6,
+    industrija do x0.6), obrazovanje bar x1.15 dok drzava nema univerzitet,
+    infrastruktura x1.15 kada je prosjek ispod 40. (2) Kada zelje premasuju
+    priliv, svaka kasa dobija dio po tezini, najvise svoju neto zelju, a visak
+    se dijeli ostalima (water-filling) - velika zelja jednog ministra ne guta
+    budzet. (3) Visak kase umanjuje zelju samo upola. (4) Priliv preko svih
+    zelja dijele civilna ministarstva koja nesto traze: koje ulaze visak po
+    punoj tezini, ostala po 35% tezine; Vojska samo kada ulaze (rat,
+    separatizam). (5) Posle prvog budzeta vlade novi procenat zadrzava 30%
+    prethodnog (inercija); kasa bez zelje i obaveza pada odmah, obavezno se
+    uvijek pokriva. (6) Ministar ciji je najjeftiniji projekat skuplji od
+    gornje granice zelje (npr. univerzitet male republike) trazi novac za taj
+    projekat (najvise jedan ciklus priliva) i stedi za njega.
+    Podesavanje ministara: ekonomski profil drzi obrazovanje na Uravnotezenom;
+    drzava bez univerziteta nikad ne drzi obrazovanje na Cuvaru; pri labavom
+    trzistu industrija je Zaposljavac a infrastruktura najvise Uravnotezena.
+    Ministar obrazovanja: drzava bez univerziteta gradi prvi u najvecem gradu
+    i ispod praga velicine grada. Ministar odbrane u miru: zelja vojne kase x
+    0.9 bez neprijateljskih susjeda, a do x1.4 prema odnosu najjaceg susjeda sa
+    odnosom <= -20 i nase vojske (resolvePeaceThreat); u ratu vazi ratni faktor.
+    Napomene odluke navode situacione faktore i postepenu promjenu.
+- id: REQ-SW-722
+  name: Ogranicenja federacije prema svakoj clanici na panelu konfederacije
+  status: In Review
+  refines: REQ-011
+  description: >
+    Na kartici "Sve clanice" (Odnosi -> Konfederacija) svaki red clanice
+    prikazuje i ogranicenja koja KF namece toj clanici: doprinos (% budzeta,
+    crveno od 75%, zlatno od 40%), clanstvo u UN (zabranjeno / dozvoljeno /
+    clanica UN) i sopstvenu vojsku (zabranjena / do N vojnika / bez
+    ogranicenja). Podaci dolaze iz listMemberStanceRows (contribution_percent,
+    un_allowed, army_allowed, army_limit, aktivno UN clanstvo) kroz
+    loadConfederationMembersStance kao rights; zajednicki prikaz u
+    memberRightsUi.memberRightsRows (i za karticu Prava clanice).
+- id: REQ-SW-723
+  name: Nadoknada prekinutih AI faza poteza
+  status: In Review
+  refines: REQ-046
+  description: >
+    AI faze poteza (premijer, ministri, generali, saglasnost, odluke AI
+    drzava, hronika...) rade posle commit-a osnovnog obracuna. Kada se proces
+    prekine usred njih (restart servera), simulations.ai_phases_turn ostaje
+    manji od turn_number; na pocetku sledeceg obracuna catchUpAiTurnPhases
+    prvo dovrsi AI faze tog poteza (runAiTurnPhases), pa tek onda racuna novi
+    potez. Nova partija (NULL) se ne nadoknadjuje; postojece partije pri
+    migraciji dobijaju trenutni potez. BALKANIKA potez 41: izostale su sve faze
+    posle nasljednika premijera, pa je zahtjev SR Srbije SFRJ-u istekao bez
+    odgovora (zahtjev #481 vracen na cekanje).
+
+- id: REQ-SW-727
   name: Ministar obrazovanja stedi kasu za novi univerzitet
   status: In Review
   refines: REQ-003

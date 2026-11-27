@@ -8,6 +8,7 @@ import { applyStateBudgetTransfer } from '../../repositories/simulationStateBudg
 import { syncStatePots } from '../../repositories/simulationStateBudgetPotRepository.js';
 import { WarError, conflictError } from '../warErrors.js';
 import { executeConfederationRightsPropose } from './rightsProposeExecutor.js';
+import { isAtWar, sharesConfederationNation } from '../foreign/foreignConfederationKinship.js';
 
 // Izvrsioci odluka ministara finansija i spoljnih poslova (REQ-SW-427, REQ-SW-428, REQ-SW-441);
 // rade unutar transakcije odgovora na odluku, pa obicne greske postaju WarError (status failed).
@@ -41,6 +42,14 @@ async function executeConfederationJoin(simulationId, decision) {
   if (!member || member.isConfederation) throw conflictError('Kandidat ne moze biti clanica.', 'confederation_member_invalid');
   if (await findConfederationMembership(simulationId, member.id)) throw conflictError('Kandidat je vec clanica konfederacije.', 'confederation_member_exists');
   if (await areStatesAtWar(simulationId, confederation.id, member.id)) throw conflictError('Kandidat je u ratu sa konfederacijom.', 'confederation_at_war');
+  // Zastita na izvrsenju (REQ-SW-720): i stari zahtjev, potvrda GM-a ili drugi put ne prima drzavu druge nacije
+  // u miru (BALKANIKA: Rumunija u SFRJ). Druga nacija ulazi samo kao zastita dok je u ratu.
+  if (!(await sharesConfederationNation(simulationId, member.id, confederation.id)) && !(await isAtWar(simulationId, member.id))) {
+    throw conflictError(
+      `${memberName} je druge nacije od konfederacije ${confederation.name}: suverena drzava ne ulazi u nju u miru.`,
+      'confederation_foreign_nation'
+    );
+  }
   await insertConfederationMember(simulationId, confederation.id, member.id, Number(contributionPercent));
   return `${memberName} je primljen u konfederaciju ${confederation.name} (doprinos ${contributionPercent}%).`;
 }

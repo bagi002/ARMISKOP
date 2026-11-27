@@ -5,7 +5,7 @@ import {
 import { createPlan, GOAL_RUNNERS, runSurplus } from './educationMinisterGoals.js';
 import { markUniversitySave, resolveUniversitySavePreview } from './educationMinisterSave.js';
 
-// Planer ministra obrazovanja (REQ-SW-314, REQ-SW-717). cities: [{ id, name, population, isOccupied, ownSharePercent,
+// Planer ministra obrazovanja (REQ-SW-314, REQ-SW-727). cities: [{ id, name, population, isOccupied, ownSharePercent,
 // universities: [{ id, name, xp, level }] }]; upkeep: odrzavanje univerziteta u ovom potezu (ministar ga ne dira).
 function planEducationMinister({ cities = [], pot = 0, upkeep = 0, directive }) {
   const available = Math.max(0, Math.min(resolveMinisterBudget(directive, pot), pot - directive.reserve - upkeep));

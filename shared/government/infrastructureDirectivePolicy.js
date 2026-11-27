@@ -10,14 +10,14 @@ const INFRASTRUCTURE_GOALS = Object.freeze([
   {
     key: 'raise_low',
     label: 'Podizanje zaostalih',
-    description: 'Dize gradove sa infrastrukturom ispod cilja do cilja; prvo najslabiji.',
+    description: 'Dize gradove sa infrastrukturom ispod cilja do cilja; prvo gdje rodjeni najvise vrijede po evru (zaposlenost) i najveci zaostatak.',
     // Default kao SFRJ (~90): ispod toga AI i dalje gradi, ne staje na starom pragu 50 (REQ-SW-532).
     threshold: { label: 'Cilj infrastrukture', value: 90, min: 5, max: 300 }
   },
   {
     key: 'births',
     label: 'Vise rodjenih',
-    description: 'Ostatak ulaze gde svaki evro najvise povecava privlacnost grada za rodjene, najvise do zadatog nivoa.',
+    description: 'Ostatak ulaze gde svaki evro najvise povecava privlacnost grada za rodjene (infrastruktura i zaposlenost), najvise do zadatog nivoa.',
     threshold: { label: 'Najvise do nivoa', value: 130, min: 10, max: 500 }
   }
 ]);

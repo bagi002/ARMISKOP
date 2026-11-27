@@ -2,7 +2,7 @@ import { FACTORY_BASE_WORKERS, resolveFactoryBuildCost } from '../economy/factor
 import { allFactories, byPriority } from './industryPlannerLevelGoals.js';
 import { cityUnemployment, investmentCost, levelUpGain, levelUpJobs, xpToSafeLevelUp } from './industryPlannerMath.js';
 
-// Ciljevi rasta (REQ-SW-312): zaposljavanje, najbolji povrat i nova fabrika.
+// Ciljevi rasta (REQ-SW-312): najbolji povrat i nova fabrika; zaposljavanje je u industryPlannerEmployment.js.
 const MAX_STEPS = 60;
 
 function citiesByUnemployment(plan, thresholdPercent) {
@@ -23,31 +23,6 @@ function cheapestJobOption(city, unemployed) {
     })
     .filter((option) => option.jobs > 0)
     .sort((left, right) => left.perJob - right.perJob);
-}
-
-function runEmployment(plan, goal) {
-  let blocked = 0;
-  let withoutFactory = 0;
-  citiesByUnemployment(plan, goal.threshold).forEach(({ city }) => {
-    for (let step = 0; step < MAX_STEPS; step += 1) {
-      const { unemployed, percent } = cityUnemployment(city);
-      if (percent < goal.threshold || unemployed <= 0) return;
-      const options = cheapestJobOption(city, unemployed);
-      if (options.length === 0) {
-        withoutFactory += 1;
-        return;
-      }
-      const option = options.find((entry) => plan.canInvest(entry.factory, entry.xp));
-      if (!option) {
-        blocked += 1;
-        return;
-      }
-      const reason = `${city.name}: nezaposlenost ${percent.toFixed(1)}%, nivo ${option.factory.level + 1} otvara ${option.jobs} mesta`;
-      plan.invest(city, option.factory, option.xp, 'employment', reason, { jobs: option.jobs });
-    }
-  });
-  if (blocked > 0) plan.skip('employment', `${blocked} gradova ostaje iznad praga nezaposlenosti: nema dovoljno novca.`);
-  if (withoutFactory > 0) plan.skip('employment', `${withoutFactory} gradova iznad praga nema fabriku; zaposljava ih cilj "Nova fabrika".`);
 }
 
 function runBestReturn(plan, goal) {
@@ -77,6 +52,7 @@ function isWorthBuilding(plan, city, unemployed) {
 // Najvise jedna nova fabrika po gradu u potezu; gradovi bez fabrike imaju prednost.
 function runNewFactory(plan, goal) {
   const candidates = citiesByUnemployment(plan, goal.threshold)
+    .filter(({ city }) => !city.factories.some((factory) => factory.isNew))
     .filter(({ city, unemployed }) => isWorthBuilding(plan, city, unemployed))
     .sort((left, right) => Number(left.city.factories.length > 0) - Number(right.city.factories.length > 0));
   let unaffordable = 0;
@@ -90,4 +66,4 @@ function runNewFactory(plan, goal) {
   if (unaffordable > 0) plan.skip('new_factory', `${unaffordable} gradova ceka novu fabriku: nema dovoljno novca u ovom potezu.`);
 }
 
-export { MAX_STEPS, citiesByUnemployment, runBestReturn, runEmployment, runNewFactory };
+export { MAX_STEPS, citiesByUnemployment, runBestReturn, runNewFactory };

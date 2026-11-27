@@ -6,6 +6,7 @@ import {
 } from '../../../../shared/government/index.js';
 import { all } from '../../config/database.js';
 import { listConfederationRules } from '../../repositories/confederation/confederationRulesRepository.js';
+import { isAtWar, sharesConfederationNation } from './foreignConfederationKinship.js';
 import { loadMemberStrengths } from '../../repositories/confederation/memberStanceScheduleRepository.js';
 import { listRelationRows } from '../../repositories/diplomacy/relationRepository.js';
 import { listPendingOffers } from '../../repositories/diplomacy/treatyOfferRepository.js';
@@ -87,7 +88,11 @@ async function decideDecision(simulationId, decision, params, relationOf) {
       leaveRelation
     }, params);
   }
-  return decideConfederationJoin({ relation: relationOf(decision.stateId, Number(payload.memberId)) }, params);
+  return decideConfederationJoin({
+    relation: relationOf(decision.stateId, Number(payload.memberId)),
+    sameNation: await sharesConfederationNation(simulationId, Number(payload.memberId), decision.stateId),
+    applicantAtWar: await isAtWar(simulationId, Number(payload.memberId))
+  }, params);
 }
 
 const DECISION_LABELS = Object.freeze({
