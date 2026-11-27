@@ -7,12 +7,17 @@ Prijave iz menija pauze (**Esc → Podrska**). Ovaj README je **centralna tabla*
 
 Ažurira se automatski pri novoj prijavi i pri premještanju tiketa. Stanja: `open` → `in-progress` → `closed`.
 
-### Open (2)
+### Open (7)
 
 | Fajl | Tip | Naslov | Stranica |
 | --- | --- | --- | --- |
-| [`2026-11-27_20-16-23-371_bug_sfrj-ne-odgovori-na-predlog-prava-sr-srbije-iste.md`](./open/2026-11-27_20-16-23-371_bug_sfrj-ne-odgovori-na-predlog-prava-sr-srbije-iste.md) | bug | SFRJ ne odgovori na predlog prava SR Srbije - istekao bez odgovora | `/simulations/253/states/1159?tab=relations&panel=confederation` |
-| [`2026-11-27_20-10-38-668_improvement_prikaz.md`](./open/2026-11-27_20-10-38-668_improvement_prikaz.md) | improvement | Prikaz | `/simulations/253/states/1159?tab=relations&panel=confederation` |
+| [`2026-11-27_20-30-41-798_improvement_ai-industrija-profiter-izmedju-3-i-10-nezaposlenosti.md`](./open/2026-11-27_20-30-41-798_improvement_ai-industrija-profiter-izmedju-3-i-10-nezaposlenosti.md) | improvement | AI industrija ostaje Profiter izmedju 3% i 10% nezaposlenosti | `/simulations/253/states/1155?tab=government` |
+| [`2026-11-27_20-30-41-682_bug_ui-doprinos-udio-budzeta-a-kod-bruto-prihod.md`](./open/2026-11-27_20-30-41-682_bug_ui-doprinos-udio-budzeta-a-kod-bruto-prihod.md) | bug | UI kaze udio budzeta, kod skida % bruto prihoda poteza | `/simulations/253/states/1159?tab=relations&panel=confederation` |
+| [`2026-11-27_20-30-41-567_bug_math-floor-zaposlenosti-pravi-laznu-nezaposlenost.md`](./open/2026-11-27_20-30-41-567_bug_math-floor-zaposlenosti-pravi-laznu-nezaposlenost.md) | bug | Math.floor zaposlenosti pravi laznu nezaposlenost pri punom kapacitetu | `/simulations/253/statistics?tab=states` |
+| [`2026-11-27_20-30-41-451_bug_kf-gradi-univerzitet-clanica-placa-odrzavanje.md`](./open/2026-11-27_20-30-41-451_bug_kf-gradi-univerzitet-clanica-placa-odrzavanje.md) | bug | KF gradi univerzitet, clanica placa odrzavanje iz prazne kase Obrazovanje | `/simulations/253/states/1159?tab=economy` |
+| [`2026-11-27_20-30-41-334_bug_idle-transfer-kase-radi-samo-za-industriju.md`](./open/2026-11-27_20-30-41-334_bug_idle-transfer-kase-radi-samo-za-industriju.md) | bug | Idle transfer kase radi samo za industriju — infrastruktura zarobljava novac | `/simulations/253/states/1155?tab=economy&view=budgets` |
+| [`2026-11-27_20-30-41-218_bug_stil-cuvar-i-dalje-trosi-visak-na-rast.md`](./open/2026-11-27_20-30-41-218_bug_stil-cuvar-i-dalje-trosi-visak-na-rast.md) | bug | Stil Cuvar i dalje trosi visak na rast (invest_surplus) | `/simulations/253/states/1155?tab=government` |
+| [`2026-11-27_20-30-41-101_bug_doprinos-kf-skida-samo-sa-spoljne-kase.md`](./open/2026-11-27_20-30-41-101_bug_doprinos-kf-skida-samo-sa-spoljne-kase.md) | bug | Doprinos KF skida 95% bruto samo sa spoljne kase | `/simulations/253/states/1159?tab=economy&view=flow` |
 
 ### In progress (0)
 
