@@ -7,12 +7,17 @@ Prijave iz menija pauze (**Esc → Podrska**). Ovaj README je **centralna tabla*
 
 Ažurira se automatski pri novoj prijavi i pri premještanju tiketa. Stanja: `open` → `in-progress` → `closed`.
 
-### Open (2)
+### Open (7)
 
 | Fajl | Tip | Naslov | Stranica |
 | --- | --- | --- | --- |
-| [`2026-11-27_20-16-23-371_bug_sfrj-ne-odgovori-na-predlog-prava-sr-srbije-iste.md`](./open/2026-11-27_20-16-23-371_bug_sfrj-ne-odgovori-na-predlog-prava-sr-srbije-iste.md) | bug | SFRJ ne odgovori na predlog prava SR Srbije - istekao bez odgovora | `/simulations/253/states/1159?tab=relations&panel=confederation` |
-| [`2026-11-27_20-10-38-668_improvement_prikaz.md`](./open/2026-11-27_20-10-38-668_improvement_prikaz.md) | improvement | Prikaz | `/simulations/253/states/1159?tab=relations&panel=confederation` |
+| [`2026-11-27_21-30-07-700_improvement_alliance-with-bez-pravog-predloga.md`](./open/2026-11-27_21-30-07-700_improvement_alliance-with-bez-pravog-predloga.md) | improvement | alliance_with nema pravi predlog saveza | `/simulations/253/states?tab=relations` |
+| [`2026-11-27_21-30-06-600_bug_ulazak-u-rat-ne-zove-saveznike.md`](./open/2026-11-27_21-30-06-600_bug_ulazak-u-rat-ne-zove-saveznike.md) | bug | Ulazak u rat ne salje alliance_call saveznicima | `/simulations/253?tab=relations` |
+| [`2026-11-27_21-30-05-500_bug_egzil-broji-se-kao-samostalna-kin-drzava.md`](./open/2026-11-27_21-30-05-500_bug_egzil-broji-se-kao-samostalna-kin-drzava.md) | bug | Vlada u egzilu broji se kao samostalna kin-drzava za izlazak | `/simulations/253/states?tab=relations&panel=confederation` |
+| [`2026-11-27_21-30-04-400_bug_cilj-nezavisnosti-ne-spusta-prag-izlaska.md`](./open/2026-11-27_21-30-04-400_bug_cilj-nezavisnosti-ne-spusta-prag-izlaska.md) | bug | Cilj independence ne spusta prag izlaska iz KF | `/simulations/253/states/1159?tab=relations&panel=confederation` |
+| [`2026-11-27_21-30-03-300_bug_unify-with-ne-stiti-od-premier-war.md`](./open/2026-11-27_21-30-03-300_bug_unify-with-ne-stiti-od-premier-war.md) | bug | unify_with zabrana agresije ne stiti od premier.war | `/simulations/253/states?tab=relations` |
+| [`2026-11-27_21-30-02-200_bug_napad-na-clanicu-ne-uvodi-kf-u-rat.md`](./open/2026-11-27_21-30-02-200_bug_napad-na-clanicu-ne-uvodi-kf-u-rat.md) | bug | Napad na clanicu ne uvodi KF u rat | `/simulations/253/states/1159?tab=relations` |
+| [`2026-11-27_21-30-01-100_bug_ai-napetost-i-dalje-bez-kf-bloka.md`](./open/2026-11-27_21-30-01-100_bug_ai-napetost-i-dalje-bez-kf-bloka.md) | bug | AI napetost i dalje bez KF bloka (fix nije u kodu) | `/simulations/253/states/1166?tab=relations` |
 
 ### In progress (0)
 
