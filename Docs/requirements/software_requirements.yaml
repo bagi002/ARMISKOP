@@ -13418,8 +13418,11 @@
     ili neku njenu clanicu. AI drzava trazi pristup samo srodnoj konfederaciji,
     a drugoj samo dok je u ratu (zastita). AI konfederacija prima srodnu drzavu
     po pragu odnosa, a drugu naciju samo kada je kandidat u ratu i odnos je bar
-    20 iznad praga. Rumunija je rucno izbacena iz SFRJ u partiji 253 (kopija
-    baze armiskop-before-romania-kf-253.sqlite).
+    20 iznad praga. Isto pravilo provjerava i izvrsenje pristupa
+    (executeConfederationJoin, greska confederation_foreign_nation), pa ni
+    stari zahtjev, potvrda GM-a ni drugi put ne prima drzavu druge nacije u
+    miru. Rumunija je rucno izbacena iz SFRJ u partiji 253 (kopije baze
+    armiskop-before-romania-kf-253.sqlite i armiskop-before-romania-kf-2-253.sqlite).
 
 - id: REQ-SW-721
   name: General.buy - jeftinija zamjena i stednja kad skupo ne staje
