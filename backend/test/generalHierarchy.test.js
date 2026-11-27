@@ -111,13 +111,26 @@ test('jedinica u bici ili u fazi ulaska u rezervni sastav se ne premjesta', () =
     unit(10, 'infantry', cellOf(5, 5), GROUND, { engagedBattleId: 9 }), unit(11, 'infantry', cellOf(5, 6), GROUND, { phase: 'entering' }),
     unit(12, 'infantry', cellOf(6, 5)), unit(13, 'infantry', cellOf(6, 6))
   ]);
-  assert.equal(planHierarchy(army, world).length, 0);
+  // Slobodne 12 i 13 smiju u brigadu (REQ-SW-718: bar 2 manevarske), ali 10 i 11 nikad.
+  const touched = planHierarchy(army, world).flatMap((action) => action.memberIds ?? [action.groupId]);
+  assert.ok(!touched.includes(10) && !touched.includes(11));
 });
 
-test('radijus brigade je parametar', () => {
+test('radijus brigade je parametar (u ratu)', () => {
   const { army, world } = setup([unit(10, 'infantry', cellOf(5, 5)), unit(11, 'infantry', cellOf(15, 5)), unit(12, 'infantry', cellOf(25, 5))]);
+  world.enemyStates = new Set([99]);
   assert.equal(ofKind(planHierarchy(army, world, { brigadeKm: 50 }), 'group').length, 0);
   assert.equal(ofKind(planHierarchy(army, world, { brigadeKm: 250 }), 'group').length, 1);
+});
+
+test('REQ-SW-718: u miru se rasporedjeni bataljoni grupisu (radijus x3), dva bataljona su brigada', () => {
+  const { army, world } = setup([unit(10, 'infantry', cellOf(5, 5)), unit(11, 'infantry', cellOf(15, 5)), unit(12, 'infantry', cellOf(25, 5))]);
+  assert.equal(ofKind(planHierarchy(army, world, { brigadeKm: 50 }), 'group').length, 1);
+  const pair = setup([unit(10, 'infantry', cellOf(5, 5)), unit(11, 'mechanized', cellOf(6, 5))]);
+  pair.world.enemyStates = new Set([99]);
+  const groups = ofKind(planHierarchy(pair.army, pair.world), 'group');
+  assert.equal(groups.length, 1);
+  assert.deepEqual(groups[0].memberIds.sort(), [10, 11]);
 });
 
 test('sastav brigade', () => {

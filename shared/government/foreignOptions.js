@@ -30,7 +30,7 @@ const FOREIGN_OPTION_SPECS = Object.freeze([
   {
     key: 'foreign.un',
     label: 'UN politika',
-    summary: 'Clanstvo i izlazak iz UN, glasanje o clanstvu i rezolucijama, predlog sankcija, mandata UN vojske, mirovne misije (bataljon pod UN) i ukidanja rezolucija protiv nas, dobrovoljne uplate.',
+    summary: 'Clanstvo i izlazak iz UN, glasanje o clanstvu i rezolucijama, predlog sankcija, mandata UN vojske, mirovne misije (bataljon pod UN) i ukidanja rezolucija protiv nas, predlog UN takse kada UN nema prihod, dobrovoljne uplate.',
     paramSpecs: [
       flagSpec('joinUn', 'Trazi clanstvo', true),
       flagSpec('leaveUn', 'Izlazi iz UN pod mjerama UN', false),
@@ -44,6 +44,8 @@ const FOREIGN_OPTION_SPECS = Object.freeze([
       numberSpec('resolutionVoteRelation', 'Za rezoluciju predlagaca sa odnosom bar', -100, 100, 5, 20),
       numberSpec('resolutionAgainstRelation', 'Protiv rezolucije predlagaca sa odnosom do', -100, 100, 5, -20),
       numberSpec('acceptUnTaxPercent', 'Prihvata UN taksu za sve do', 0, 20, 0.5, 1, '%'),
+      flagSpec('proposeUnTax', 'Predlaze UN taksu kada UN nema prihod', true),
+      numberSpec('unTreasuryTurns', 'UN trezor dovoljan za', 1, 40, 1, 8, 'poteza takse'),
       numberSpec('aidMaxWealthRatio', 'Protiv pomoci drzavi bogatijoj od prosjeka clanica x', 0.5, 5, 0.1, 1),
       flagSpec('proposeSanctions', 'Predlaze sankcije/embargo protivniku u ratu', true),
       flagSpec('proposeEmbargo', 'Predlaze embargo na oruzje (ako nema sankcija)', true),

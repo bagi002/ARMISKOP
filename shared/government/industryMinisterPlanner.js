@@ -5,7 +5,8 @@ import {
 } from './laborMarketPolicy.js';
 import { SURPLUS_GOAL, isCityEligible, labelPlanEntries, resolveMinisterBudget, runSurplusStage } from './ministryDirectiveCore.js';
 import { runEngineerFactories, runFinishLevel, runKeepLevel } from './industryPlannerLevelGoals.js';
-import { runBestReturn, runEmployment, runNewFactory } from './industryPlannerGrowthGoals.js';
+import { runBestReturn, runNewFactory } from './industryPlannerGrowthGoals.js';
+import { runEmployment } from './industryPlannerEmployment.js';
 import { runIndustrySurplus } from './industryPlannerSurplus.js';
 import { applyXp, investmentCost } from './industryPlannerMath.js';
 

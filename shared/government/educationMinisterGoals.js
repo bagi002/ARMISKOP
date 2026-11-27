@@ -125,10 +125,13 @@ function runMoreGraduates(plan, goal, directive) {
 }
 
 // Univerzitet u svakom dovoljno velikom gradu bez univerziteta, od najveceg, dok ima novca.
+// Drzava bez ijednog univerziteta gradi prvi u najvecem gradu i ispod praga (REQ-SW-715).
 function runNewUniversity(plan, goal) {
-  const cities = plan.cities
-    .filter((entry) => !entry.isOccupied && entry.universities.length === 0 && entry.population >= goal.threshold)
+  const free = plan.cities
+    .filter((entry) => !entry.isOccupied && entry.universities.length === 0)
     .sort((left, right) => right.population - left.population);
+  const sized = free.filter((entry) => entry.population >= goal.threshold);
+  const cities = sized.length || plan.universities.length > 0 ? sized : free.slice(0, 1);
   if (cities.length === 0) {
     plan.skip(goal.key, `Nema neokupiranog grada od ${goal.threshold} stanovnika bez univerziteta.`);
     return;

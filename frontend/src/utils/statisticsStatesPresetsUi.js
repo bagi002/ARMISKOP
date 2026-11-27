@@ -89,10 +89,18 @@ function resolvePresetStateIds(states, preset) {
   return ids.length > 0 ? ids : null;
 }
 
+// Konfiguracija je "aktivna" (oznacen cip) kada trenutni izbor ima tacno njene drzave (REQ-SW-716).
+function isPresetActive(selectedIds, preset) {
+  const own = cleanIds(preset?.stateIds);
+  const current = new Set(cleanIds(selectedIds));
+  return own.length > 0 && own.length === current.size && own.every((id) => current.has(id));
+}
+
 export {
   MAX_NAME_LENGTH,
   MAX_PRESETS,
   deleteStatePreset,
+  isPresetActive,
   presetsKey,
   readStatePresets,
   resolvePresetStateIds,

@@ -76,7 +76,10 @@ function planOption(key, context, params) {
   const { world, army } = context;
   if (NEEDS_WORLD.has(key) && !world) return { actions: [], skipped: ['Simulacija nema mapu.'], notes: [] };
   switch (key) {
-    case 'general.retire': return wrap(planRetire(army, params));
+    case 'general.retire': {
+      const plan = planRetire(army, params);
+      return { actions: plan.actions, skipped: plan.skipped ?? [], notes: [] };
+    }
     case 'general.refill': return wrap(planRefill(army, params));
     case 'general.recruit': return { ...planRecruit(army, params), notes: raceNotes(army) };
     // Vidove izvrsava enforceArmyBranches prije opcija; ovdje su samo u pregledu plana.

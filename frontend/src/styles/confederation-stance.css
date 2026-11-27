@@ -95,6 +95,20 @@
 .stance-member-facts dt { color: var(--ui-dim); font: 10px var(--ui-font-mono); text-transform: uppercase; letter-spacing: 0.08em; }
 .stance-member-facts dd { margin: 0.2rem 0 0; font-size: 0.88rem; display: grid; gap: 0.25rem; }
 .stance-member-facts dd small { color: var(--ui-dim); font-size: 0.75rem; }
+/* Ogranicenja KF prema clanici (REQ-SW-722): red ispod cijelog reda clanice. */
+.stance-member-rights {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.9rem;
+  margin: 0;
+  padding: 0.35rem 0 0;
+  list-style: none;
+  border-top: 1px dashed var(--ui-line);
+  font: 11px var(--ui-font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
 .stance-mode { font-size: 0.8rem; line-height: 1.3; }
 .stance-strength-bar svg { height: 4px; }
 

@@ -10,7 +10,8 @@ test('rashodi: rata MMF kredita se knjizi i kartica Ekonomija prikazuje kredit i
   const scenario = await buildWarScenario({ attackerStacks: [strongTank], defenderStacks: [weakTank] });
   const { simulationId, attackerStateId, defenderStateId } = scenario;
   const outsiderId = await createState(simulationId, 'Duznik', 5);
-  for (const stateId of [attackerStateId, defenderStateId]) {
+  // REQ-SW-719: MMF kredit dobija samo clanica UN.
+  for (const stateId of [attackerStateId, defenderStateId, outsiderId]) {
     await run('INSERT INTO simulation_un_memberships (simulation_id, state_id, joined_year, joined_month) VALUES (?, ?, 1950, 1);', [simulationId, stateId]);
   }
   const [organization] = await all('SELECT un_state_id FROM simulation_un_organizations WHERE simulation_id = ?;', [simulationId]);
@@ -22,6 +23,7 @@ test('rashodi: rata MMF kredita se knjizi i kartica Ekonomija prikazuje kredit i
   await createUnResolutionRecord(simulationId, { title: 'Pomoc', description: 'Test', proposerStateId: attackerStateId, imfLoanIds: [loan.id] });
   const [resolution] = await all('SELECT id FROM simulation_un_resolutions WHERE simulation_id = ? ORDER BY id DESC LIMIT 1;', [simulationId]);
   await voteUnResolutionRecord(simulationId, resolution.id, { voterStateId: defenderStateId, vote: 'yes' });
+  await voteUnResolutionRecord(simulationId, resolution.id, { voterStateId: outsiderId, vote: 'yes' }).catch(() => null);
 
   await applyUnImfLoanRepayments(simulationId);
 

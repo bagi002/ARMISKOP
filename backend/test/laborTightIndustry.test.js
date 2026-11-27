@@ -178,8 +178,9 @@ test('premijer pri zategnutom trzistu stavlja industriju na Cuvar a obrazovanje 
   assert.ok(notes.some((note) => note.includes('zategnuto')));
 });
 
-// REQ-SW-713: economic profil ne smije gurnuti sav novac u infrastrukturu dok je nezaposlenost ogromna.
-test('premijer pri labavom trzistu stavlja industriju na Zaposljavac a infrastrukturu na Cuvar', () => {
+// REQ-SW-713/714: pri ogromnoj nezaposlenosti industrija je Zaposljavac; infrastruktura se ublazava sa Graditelja
+// na Uravnotezenu, ali ne pada na Cuvara (to je gasilo infrastrukturu i pravilo obrnutu krajnost).
+test('premijer pri labavom trzistu: industrija Zaposljavac, infrastruktura Uravnotezena (ne Cuvar)', () => {
   const labor = summarizeLaborMarket([city(1, {
     employed: 5000, unemployed: 45000, jobCapacity: 5000, factories: [{ level: 1 }]
   })]);
@@ -204,7 +205,7 @@ test('premijer pri labavom trzistu stavlja industriju na Zaposljavac a infrastru
   );
   const byKey = Object.fromEntries(actions.map((action) => [action.optionKey, action.params.style]));
   assert.equal(byKey['industry.invest'], 'employer');
-  assert.equal(byKey['infrastructure.build'], 'keeper');
+  assert.equal(byKey['infrastructure.build'], 'balanced');
   const industryGoals = actions.find((action) => action.optionKey === 'industry.invest')?.params?.goals ?? [];
   assert.ok(industryGoals.some((goal) => goal.key === 'employment' && goal.enabled));
   assert.ok(industryGoals.some((goal) => goal.key === 'new_factory' && goal.enabled));

@@ -45,6 +45,15 @@ function hasImfLoans(resolution) {
   return Array.isArray(resolution.imfLoanIds) && resolution.imfLoanIds.length > 0;
 }
 
+// MMF krediti rezolucije: primaoci i ukupna glavnica (REQ-SW-718).
+function imfOf(resolution) {
+  const loans = resolution.imfLoans ?? [];
+  return {
+    recipients: [...new Set(loans.map((loan) => Number(loan.toStateId)))],
+    total: loans.reduce((sum, loan) => sum + Math.max(0, Number(loan.principalAmount) || 0), 0)
+  };
+}
+
 // world: { stateId, ownStates, allies, enemies, relationOf }; un: { wars, budgets, treasuryBudget }.
 function summarizeResolution(resolution, world, un = {}) {
   const has = (set, ids) => ids.some((id) => set?.has(id));
@@ -69,6 +78,10 @@ function summarizeResolution(resolution, world, un = {}) {
     globalOther: globalRules.some((rule) => rule.type !== 'un_tax'),
     peacekeeping,
     hasImf: hasImfLoans(resolution),
+    imfToUs: has(world.ownStates, imfOf(resolution).recipients),
+    imfToEnemy: has(world.enemies, imfOf(resolution).recipients),
+    imfTotal: imfOf(resolution).total,
+    imfToNonMember: Boolean(un.budgets?.size) && imfOf(resolution).recipients.some((id) => !un.budgets.has(id)),
     atWar: Boolean(world.enemies?.size)
   };
 }
@@ -81,10 +94,20 @@ function decideByContent(summary, params) {
   if (summary.opposesUs) return { vote: 'no', reason: 'UN bi stao na stranu naseg protivnika u ratu' };
   if (summary.targetsAlly || summary.opposesAlly) return { vote: 'no', reason: 'mjera pogadja saveznika' };
   if (summary.aidToUs) return { vote: 'yes', reason: 'pomoc nama' };
+  if (summary.imfToUs) return { vote: 'yes', reason: 'MMF kredit nama' };
+  if (summary.imfToEnemy) return { vote: 'no', reason: 'MMF kredit drzavi sa kojom smo u ratu' };
+  if (summary.imfToNonMember) return { vote: 'no', reason: 'MMF kredit dobijaju samo clanice UN' };
+  if (summary.hasImf && summary.treasuryBudget !== null && summary.imfTotal > summary.treasuryBudget) {
+    return { vote: 'no', reason: `UN trezor (${money(summary.treasuryBudget)}) ne pokriva MMF kredit od ${money(summary.imfTotal)}` };
+  }
   if (summary.aidToEnemy) return { vote: 'no', reason: 'pomoc drzavi sa kojom smo u ratu' };
   if (summary.globalOther) return { vote: 'no', reason: 'ogranicenje za sve clanice pogadja i nas' };
   if (summary.globalTaxPercent > params.acceptUnTaxPercent) {
     return { vote: 'no', reason: `UN taksa ${summary.globalTaxPercent}% je veca od prihvatljivih ${params.acceptUnTaxPercent}%` };
+  }
+  // Cista UN taksa u granici: UN treba prihod, odnos sa predlagacem ne odlucuje (REQ-SW-717).
+  if (summary.globalTaxPercent > 0 && isPureTax(summary)) {
+    return { vote: 'yes', reason: `UN taksa ${summary.globalTaxPercent}% je prihvatljiva (UN treba prihod)` };
   }
   if (summary.targetsEnemy || summary.opposesEnemy) return { vote: 'yes', reason: 'mjera pogadja drzavu sa kojom smo u ratu' };
   if (summary.targetRelation !== null && summary.targetRelation >= params.resolutionVoteRelation) {
@@ -103,6 +126,11 @@ function decideByContent(summary, params) {
     return { vote: 'no', reason: `primalac je bogatiji od prosjeka clanica (${summary.aidWealthRatio.toFixed(1)}x), pomoc placaju clanice` };
   }
   return null;
+}
+
+function isPureTax(summary) {
+  return !summary.targetsAlly && !summary.targetsEnemy && !summary.opposesAlly && !summary.opposesEnemy
+    && summary.targetRelation === null && summary.aidTotal <= 0 && !summary.peacekeeping && !summary.hasImf;
 }
 
 function hasSubstance(summary) {

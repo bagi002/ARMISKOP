@@ -10,6 +10,10 @@ const MAX_CHILDREN = 4;
 const MAX_ACTIONS = 6;
 const MAX_LEVEL = 3;
 const DEFAULT_BRIGADE_KM = 150;
+// U miru mirnodopski raspored seli cijelu formaciju u jedan grad (REQ-SW-531), pa brigada ne mora nastati
+// samo od jedinica koje su vec blizu; bez toga rasporedjeni bataljoni nikad ne postanu brigada (REQ-SW-718).
+const PEACE_RADIUS_FACTOR = 3;
+const MIN_BRIGADE_MANEUVER = 2;
 
 // Brigada: manevarske jedinice i najvise jedna jedinica podrske; bez manevarskih (i u RV i PVO) samo jedan tip.
 function fitsBrigade(types, branchKind) {
@@ -84,7 +88,8 @@ function formBrigades(ctx, branch, pool) {
     const near = nearest(ctx, seed, maneuver, 0).slice(0, GROUP_SIZE - 1);
     const [backup] = nearest(ctx, seed, support, 0);
     const members = [seed, ...near, ...(backup ? [backup] : [])];
-    if (!near.length || members.length < GROUP_SIZE) continue;
+    // Brigada: bar 2 manevarske jedinice (uz podrsku ako je blizu), da dva bataljona ne ostanu zauvijek sama.
+    if (near.length + 1 < MIN_BRIGADE_MANEUVER) continue;
     near.forEach((node) => maneuver.splice(maneuver.indexOf(node), 1));
     if (backup) support.splice(support.indexOf(backup), 1);
     emitGroup(ctx, branch, 0, members);
@@ -109,11 +114,12 @@ function planHierarchy(army, world, params = {}, excluded = new Set()) {
   const tree = buildArmyTree(army, world);
   const touched = new Set(excluded);
   const dissolves = planDissolves(tree, touched);
-  const brigadeKm = params.brigadeKm ?? DEFAULT_BRIGADE_KM;
+  const atPeace = !(world.enemyStates?.size > 0);
+  const brigadeKm = (params.brigadeKm ?? DEFAULT_BRIGADE_KM) * (atPeace ? PEACE_RADIUS_FACTOR : 1);
   const ctx = { world, touched, actions: [], radiusKm: [brigadeKm, brigadeKm * 2, brigadeKm * 4] };
-  const minUnits = [GROUP_SIZE, params.divisionMinUnits ?? 12, params.armyMinUnits ?? 36];
+  const minUnits = [MIN_BRIGADE_MANEUVER, params.divisionMinUnits ?? 12, params.armyMinUnits ?? 36];
   tree.branches.forEach((branch) => planBranch(ctx, branch, minUnits));
   return [...dissolves, ...ctx.actions];
 }
 
-export { GROUP_SIZE, MAX_CHILDREN, fitsBrigade, planHierarchy };
+export { GROUP_SIZE, MAX_CHILDREN, PEACE_RADIUS_FACTOR, fitsBrigade, planHierarchy };
