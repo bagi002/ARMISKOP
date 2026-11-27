@@ -4685,4 +4685,17 @@ LivePlan712 --> LiveCities712 : novi gradovi + donori (zbir stanovnika isti)
 LiveCities712 -> LiveCities712 : --apply: kopija baze, jedna transakcija
 LiveGoals712 -> LiveGoals712 : normalizeScenarioStateGoals + resolveGoalList -> replaceStateGoals (AI drzave)
 
+' REQ-SW-717: ministar obrazovanja stedi za novi univerzitet
+participant "planEducationMinister" as EduPlan717
+participant "educationMinisterSave" as EduSave717
+EduPlan717 -> EduSave717 : resolveUniversitySavePreview (cilj Novi univerzitet)
+alt raspolozivo < cijena gradnje
+  EduPlan717 -> EduPlan717 : samo keep_level (ako ukljucen)
+  EduPlan717 -> EduSave717 : markUniversitySave -> skip "Stedi za univerzitet u gradu X"
+  note right of EduPlan717 : nema faze viska ni drugih ciljeva\nostatak kase ostaje za sledece poteze
+else ima dovoljno ili nema kandidata
+  EduPlan717 -> EduPlan717 : ciljevi redom; pri stednji usred poteza prekid
+  EduPlan717 -> EduPlan717 : runSurplusStage samo ako nema saveForUniversity
+end
+
 @enduml

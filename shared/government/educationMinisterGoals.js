@@ -3,8 +3,7 @@ import {
   MAX_UNIVERSITY_XP_PER_ACTION,
   UNIVERSITY_XP_DECAY_RATE,
   UNIVERSITY_XP_POINT_COST,
-  resolveExpectedGraduates,
-  resolveUniversityBuildCost
+  resolveExpectedGraduates
 } from '../education/universityPolicy.js';
 import { summarizeLaborMarket } from './laborMarketPolicy.js';
 import { isCityEligible, priorityFirst } from './ministryDirectiveCore.js';
@@ -16,6 +15,11 @@ import {
   runSurplus as runSurplusImpl,
   runWiderGrowth as runWiderGrowthImpl
 } from './educationMinisterSurplus.js';
+import {
+  markUniversitySave,
+  pickNewUniversityCities,
+  resolveUniversityBuildCost as resolveBuildCost
+} from './educationMinisterSave.js';
 
 // Planer ministra obrazovanja (REQ-SW-314) — ciljevi i helperi.
 const KEEP = 1 - UNIVERSITY_XP_DECAY_RATE;
@@ -124,19 +128,17 @@ function runMoreGraduates(plan, goal, directive) {
   if (plan.actions.length === before) explainNoGraduates(plan, goal, directive);
 }
 
-// Univerzitet u svakom dovoljno velikom gradu bez univerziteta, od najveceg, dok ima novca.
+// Najvise jedan univerzitet po potezu (REQ-SW-314); ako fali novac — rezervacija (REQ-SW-717).
 function runNewUniversity(plan, goal) {
-  const cities = plan.cities
-    .filter((entry) => !entry.isOccupied && entry.universities.length === 0 && entry.population >= goal.threshold)
-    .sort((left, right) => right.population - left.population);
+  const cities = pickNewUniversityCities(plan, goal);
   if (cities.length === 0) {
     plan.skip(goal.key, `Nema neokupiranog grada od ${goal.threshold} stanovnika bez univerziteta.`);
     return;
   }
-  const waiting = cities.filter((city) => (
-    !plan.build(city, resolveUniversityBuildCost(0), goal.key, `Grad bez univerziteta (${city.population} stanovnika)`)
-  ));
-  if (waiting.length > 0) plan.skip(goal.key, `Nema dovoljno novca za univerzitet u gradu ${waiting.map((city) => city.name).join(', ')}.`);
+  const target = cities[0];
+  const cost = resolveBuildCost(0);
+  if (plan.build(target, cost, goal.key, `Grad bez univerziteta (${target.population} stanovnika)`)) return;
+  markUniversitySave(plan, target, cost);
 }
 
 function runWiderGrowth(plan, directive, goalKey, label) {

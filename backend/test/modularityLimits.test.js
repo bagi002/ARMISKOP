@@ -15,6 +15,7 @@ const MODULES = [
   'shared/government/educationMinisterPlanner.js',
   'shared/government/educationMinisterGoals.js',
   'shared/government/educationMinisterSurplus.js',
+  'shared/government/educationMinisterSave.js',
   'backend/src/services/confederation/independenceService.js',
   'backend/src/services/confederation/independenceDeclareService.js',
   'backend/src/services/confederation/independenceRespondService.js',

@@ -13342,3 +13342,21 @@
     Primjena postavlja selectedIds (i time azurira poslednji snimak iz
     REQ-SW-714). Nestali ID-jevi se odbacuju; prazno ime i duplikat imena
     se odbijaju. Vojske kartica nije u obimu.
+
+- id: REQ-SW-717
+  name: Ministar obrazovanja stedi kasu za novi univerzitet
+  status: In Review
+  refines: REQ-003
+  description: >
+    Dopuna REQ-SW-314 i REQ-SW-506. Kada je cilj "Novi univerzitet" ukljucen i
+    postoji neokupiran grad koji zadovoljava prag stanovnika bez univerziteta,
+    a raspolozivi budzet poteza (posle rezerve i odrzavanja) manji je od cijene
+    gradnje, ministar u tom potezu trosi samo na "Cuvanje nivoa" (ako je
+    ukljuceno), a ostatak kase ostavlja nedirnut da se skupi do cijene. Faza
+    "Ulaganje viska" i ostali ciljevi (vise diplomaca, zavrsavanje nivoa,
+    manjak radnika) ne trose tu rezervaciju. Ako cilj "Novi univerzitet" padne
+    usred poteza jer su raniji ciljevi potrosili novac, isto: preostali novac
+    se rezervise, kasniji ciljevi i faza viska se ne izvrsavaju. U izvjestaju
+    poteza skip glasi "Stedi za univerzitet u gradu X: imamo A od B EUR"
+    umjesto "Nema dovoljno novca…". Kada kasa stigne za cijenu, gradi se
+    najvise jedan univerzitet po potezu (najveci grad).

@@ -11394,4 +11394,22 @@ class PlanLiveCities712 <<module>> {
 }
 PlanLiveCities712 --> PresetCityProjection710
 
+' REQ-SW-717: rezervacija kase za novi univerzitet
+class EducationMinisterSave717 <<module>> {
+  +pickNewUniversityCities(plan, goal)
+  +resolveUniversitySavePreview(plan, directive)
+  +markUniversitySave(plan, city, cost)
+}
+class EducationMinisterPlanner717 <<module>> {
+  +planEducationMinister({cities, pot, upkeep, directive})
+  saveForUniversity : {cityId, cityName, cost, have} | null
+}
+EducationMinisterPlanner717 --> EducationMinisterSave717
+EducationMinisterPlanner717 --> EducationMinisterGoals : GOAL_RUNNERS / createPlan
+note right of EducationMinisterSave717
+  Kada Novi univerzitet fali samo novac:
+  keep_level OK, bez viska i bez
+  trosenja ostalih ciljeva na rezervu.
+end note
+
 @enduml

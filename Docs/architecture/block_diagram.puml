@@ -2843,4 +2843,12 @@ LiveTools712 --> PresetCities710
 component "defenseGoalPlanner / warTensionService" as ClaimUsers711
 ClaimUsers711 --> Claim711
 
+' REQ-SW-717: stednja za novi univerzitet
+component "educationMinisterSave\n(preview + markUniversitySave; REQ-SW-717)" as EduSave717
+component "educationMinisterPlanner\n(saveFirst / break na rezervi; bez viska)" as EduPlan717
+component "educationMinisterGoals\n(runNewUniversity: jedan grad, Stedi za…)" as EduGoals717
+EduPlan717 --> EduSave717
+EduPlan717 --> EduGoals717
+EduGoals717 --> EduSave717
+
 @enduml
