@@ -1514,8 +1514,8 @@ Premijer radi posle COMMIT-a poteza u dvije faze. Prva faza je prije ministra od
 
 Druga faza je posle generala:
 
-- **`premier.war`**: racuna ratnu napetost prema svakoj mogucoj meti, odnosno susjedu drzave ili njenog saveznika koji nije u ratu sa njom. Napetost se racuna iz odnosa, povoda, nadmoci, profila, pakta, UN mjera i stanja kase Vojska.
-  - Nadmoc je manja od dva odnosa: snaga uz granicu i vojni poeni prema meti zajedno sa njenim saveznicima. Slabija drzava gubi do 30 napetosti (puna kazna vec na pola snage), pa AI rijetko napada jacega.
+- **`premier.war`**: racuna ratnu napetost prema svakoj mogucoj meti, odnosno susjedu drzave ili njenog saveznika koji nije u ratu sa njom (clanice iste konfederacije nisu mete dok traje clanstvo). Napetost se racuna iz odnosa, povoda, nadmoci, profila, pakta, UN mjera i stanja kase Vojska.
+  - Nadmoc je manja od dva odnosa: snaga uz granicu i vojni poeni prema meti zajedno sa njenim konfederacijskim blokom i saveznicima. Slabija drzava gubi do 30 napetosti (puna kazna vec na pola snage), pa AI rijetko napada jacega (ukljucujuci saveznu vojsku KF kada meta nema svoju).
   - Iznad praga `minTension` odlucuje o ratu sa sansom ((T − prag)/(100 − prag))² × `chancePercent` %. Bacanje je ponovljivo po potezu i paru drzava.
   - Uz `prepareTurns` > 0 odluka prvo pravi **rat u pripremi**: ministar odbrane salje vojsku na granicu mete, a predlog objave dolazi posle `prepareTurns` poteza. Priprema se otkazuje kada meta vise nije moguca ili napetost padne.
   - Predlog je odluka na traci **Odluke koje cekaju potvrdu**. Potvrda odmah pravi rat (drzava je strana A).

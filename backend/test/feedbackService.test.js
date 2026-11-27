@@ -55,6 +55,7 @@ test('bug markdown ukljucuje konzolu pregledaca', () => {
 test('submitFeedback upisuje fajl i odbija los tip', async () => {
   const previousMd = process.env.FEEDBACK_WRITE_MD;
   const previousDry = process.env.GITHUB_ISSUE_DRY_RUN;
+  // Issue je obavezan; dry-run bez tokena + MD legacy putanja (REQ-SW-724).
   // Legacy MD put + dry-run Issue (bez tokena u CI).
   process.env.FEEDBACK_WRITE_MD = '1';
   process.env.GITHUB_ISSUE_DRY_RUN = '1';
@@ -74,8 +75,8 @@ test('submitFeedback upisuje fajl i odbija los tip', async () => {
     assert.equal(result.status, 'open');
     assert.equal(result.pagePath, '/simulations/9/map?tab=fog');
     assert.equal(result.simulationId, 9);
-    assert.match(result.relativePath, /^Docs\/feedback\/open\/.+\.md$/);
     assert.ok(result.issueNumber);
+    assert.match(result.relativePath, /^Docs\/feedback\/open\/.+\.md$/);
     assert.match(result.issueUrl, /\/issues\//);
 
     const absolute = path.join(feedbackOpenDir(), result.fileName);

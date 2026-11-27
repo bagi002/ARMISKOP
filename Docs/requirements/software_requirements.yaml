@@ -8280,21 +8280,24 @@
   refines: REQ-049
   description: >
     Za drzavu i svaku mogucu metu (drzava sa kojom ona ili njen saveznik
-    granici, koja nije njena, nije UN i nije vec neprijatelj) napetost je
-    0.35 x max(0, -odnos) + 15 x povod (0..2) + 20 x min(1, max(0, nadmoc -
-    1)) - 30 x min(1, 2 x max(0, 1 - nadmoc)) + 10 (Militaristicki profil) -
-    25 (pakt o nenapadanju iz diplomatije ili mira) - 20 (drzava je pod UN
-    mjerom) - 15 (kasa Vojska < 4 poteza obaveza), ogranicena na 0..100.
-    Slabija drzava tako gubi do 30 napetosti, punu kaznu vec na pola snage
-    mete. Povod: nasa titularna nacionalnost bar 50% nekog njihovog grada (ne
-    vazi za metu iste titularne nacionalnosti); nasa
+    granici, koja nije njena, nije UN i nije vec neprijatelj; clanice iste
+    konfederacije i par KF↔clanica nisu mete dok traje clanstvo, REQ-SW-715)
+    napetost je 0.35 x max(0, -odnos) + 15 x povod (0..2) + 20 x min(1,
+    max(0, nadmoc - 1)) - 30 x min(1, 2 x max(0, 1 - nadmoc)) + 10
+    (Militaristicki profil) - 25 (pakt o nenapadanju iz diplomatije ili mira)
+    - 20 (drzava je pod UN mjerom) - 15 (kasa Vojska < 4 poteza obaveza),
+    ogranicena na 0..100. Slabija drzava tako gubi do 30 napetosti, punu
+    kaznu vec na pola snage mete. Povod: nasa titularna nacionalnost bar 50%
+    nekog njihovog grada (ne vazi za metu iste titularne nacionalnosti); nasa
     teritorija koju drze ili im je pripala mirom; napali su naseg saveznika;
     odbili su nas ultimatum ili prekrsili sporazum prema nama (zadnjih 12
-    poteza). Nadmoc je manja od dva odnosa: snaga nasih jedinica u 100 km od
-    zajednicke granice kroz njihovu (bez granice odnos ukupnih vojnih poena)
-    i nasi vojni poeni kroz zbir poena mete i njenih saveznika (savez iz
-    diplomatije, bez nas i nasih saveznika), jer saveznici ulaze u rat kada
-    je meta napadnuta. Stavka nadmoci navodi broj saveznika mete.
+    poteza); teritorijalna pretenzija (REQ-SW-711). Nadmoc je manja od dva
+    odnosa: snaga nasih jedinica u 100 km od zajednicke granice kroz njihovu
+    (bez granice odnos ukupnih vojnih poena) i nasi vojni poeni kroz zbir
+    poena mete, njenog konfederacijskog bloka i njenih saveznika (savez iz
+    diplomatije, bez nas i nasih saveznika), jer napad na clanicu je rat sa
+    cijelim blokom (REQ-SW-715). Stavka nadmoci navodi broj branitelja mete
+    (blok + saveznici).
 
 - id: REQ-SW-419
   name: Predlog objave rata
@@ -13330,6 +13333,19 @@
     snimka, ostaje Top 8 po pokazatelju. URL ?state= i dalje dodaje tu drzavu u
     izbor. Dugme "Zaboravi sacuvano" brise snimak i vraca Top 8 dok korisnik
     ponovo ne izmijeni izbor. Vojske kartica nije u obimu.
+
+- id: REQ-SW-715
+  name: Ratna napetost racuna snagu konfederacije mete
+  status: In Review
+  refines: REQ-049
+  description: >
+    Pri racunu nadmoci u premier.war (REQ-SW-418) snaga mete ukljucuje cijeli
+    konfederacijski blok: konfederaciju mete i sve njene clanice (vojni poeni
+    i jedinice na granici), pored saveza iz diplomatije. Napad na republiku
+    bez sopstvene vojske tako ne daje laznu nadmoc nad saveznom vojskom.
+    Clanice iste konfederacije (i par konfederacija↔clanica) ne ulaze u listu
+    mogucih meta dok traje clanstvo; civilni / separatisticki sukob ide tokom
+    proglasenja nezavisnosti, ne kao premier.war izmedju lojalnih republika.
 
 - id: REQ-SW-716
   name: Statistika - imenovane konfiguracije izbora drzava
