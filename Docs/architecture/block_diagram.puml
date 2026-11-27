@@ -2856,6 +2856,14 @@ LiveTools712 --> PresetCities710
 component "defenseGoalPlanner / warTensionService" as ClaimUsers711
 ClaimUsers711 --> Claim711
 
+' REQ-SW-727: stednja za novi univerzitet
+component "educationMinisterSave\n(preview + markUniversitySave; REQ-SW-727)" as EduSave727
+component "educationMinisterPlanner\n(saveFirst / break na rezervi; bez viska)" as EduPlan727
+component "educationMinisterGoals\n(runNewUniversity: jedan grad, Stedi za…)" as EduGoals727
+EduPlan727 --> EduSave727
+EduPlan727 --> EduGoals727
+EduGoals727 --> EduSave727
+
 ' REQ-SW-715: uravnotezen AI budzet
 component "budgetSituationPolicy\n(shared: kontinualni faktori, prijetnja u miru)" as Situation715
 component "budgetCyclePlanner\n(water-filling, visak civilnim, inercija)" as Planner715
