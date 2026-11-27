@@ -4588,6 +4588,13 @@ class StatisticsStatesSelectionUi714 <<module>> {
   +readSavedStateIds / writeSavedStateIds / clearSavedStateIds
   +resolveSavedSelection(states, simulationId)
 }
+class StatisticsStatesPresetsUi716 <<module>> {
+  +readStatePresets / saveStatePreset / deleteStatePreset
+  +resolvePresetStateIds(states, preset)
+}
+class StatisticsStatesPresets716 <<React>> {
+  lista / Sacuvaj kao / Obrisi
+}
 class StatisticsArmiesPanel {
   izbor vojski, ukupni poeni, kategorije vojske
 }
@@ -4617,6 +4624,8 @@ StatisticsStatesPanel --> StatisticsCategoryChart
 StatisticsStatesPanel --> StatisticsSeriesPicker
 StatisticsStatesPanel --> StatisticsSummaryTable
 StatisticsStatesPanel --> StatisticsStatesSelectionUi714
+StatisticsStatesPanel --> StatisticsStatesPresets716
+StatisticsStatesPresets716 --> StatisticsStatesPresetsUi716
 StatisticsArmiesPanel --> StatisticsLineChart
 StatisticsArmiesPanel --> StatisticsCategoryChart
 StatisticsArmiesPanel --> StatisticsSeriesPicker

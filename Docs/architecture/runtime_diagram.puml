@@ -3302,6 +3302,7 @@ group REQ-SW-500 statistika
   Frontend -> Frontend : Pregled -> buildOverviewRows + buildLeaders
   Frontend -> Frontend : klik na drzavu -> ?tab=states&state=&metric= (drzava na grafikonu i po kategorijama)
   Frontend -> Frontend : Drzave: load/save selectedIds u localStorage po simulationId (REQ-SW-714)
+  Frontend -> Frontend : Drzave: imenovane konfiguracije load/apply/save/delete (REQ-SW-716)
 end
 
 

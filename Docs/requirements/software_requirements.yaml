@@ -13328,3 +13328,17 @@
     snimka, ostaje Top 8 po pokazatelju. URL ?state= i dalje dodaje tu drzavu u
     izbor. Dugme "Zaboravi sacuvano" brise snimak i vraca Top 8 dok korisnik
     ponovo ne izmijeni izbor. Vojske kartica nije u obimu.
+
+- id: REQ-SW-716
+  name: Statistika - imenovane konfiguracije izbora drzava
+  status: In Review
+  refines: REQ-003
+  description: >
+    Dopuna REQ-SW-714: na Statistika → Drzave korisnik moze sacuvati vise
+    imenovanih konfiguracija izabranih drzava po partiji (localStorage
+    armiskop.statistics.statesPresets.<id>, najvise 12). UI
+    StatisticsStatesPresets nudi listu konfiguracija, "Sacuvaj kao…" sa
+    imenom (npr. Republike SFRJ, SFRJ + susjedi), primjenu izbora i brisanje.
+    Primjena postavlja selectedIds (i time azurira poslednji snimak iz
+    REQ-SW-714). Nestali ID-jevi se odbacuju; prazno ime i duplikat imena
+    se odbijaju. Vojske kartica nije u obimu.

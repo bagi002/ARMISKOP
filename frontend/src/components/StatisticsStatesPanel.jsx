@@ -13,6 +13,7 @@ import StatisticsMetricTabs from './StatisticsMetricTabs';
 import StatisticsNationalityView from './StatisticsNationalityView';
 import StatisticsSegmented from './StatisticsSegmented';
 import StatisticsSeriesPicker from './StatisticsSeriesPicker';
+import StatisticsStatesPresets from './StatisticsStatesPresets';
 import StatisticsSummaryTable from './StatisticsSummaryTable';
 
 const DEFAULT_SELECTION = 8;
@@ -35,7 +36,7 @@ function initialSelectedIds(states, metricKey, simulationId, initialStateId) {
 }
 
 // initialStateId/initialMetricKey: drzava i pokazatelj otvoreni iz Pregleda (REQ-SW-500, REQ-SW-631).
-// simulationId: cuva izbor drzava na grafikonu u localStorage (REQ-SW-714).
+// simulationId: cuva izbor i imenovane konfiguracije (REQ-SW-714, REQ-SW-716).
 function StatisticsStatesPanel({
   simulationId, turns, states, categories, nationalities, initialStateId = null, initialMetricKey = null
 }) {
@@ -113,14 +114,20 @@ function StatisticsStatesPanel({
                 onChange={setSelectedIds}
                 presets={presets}
               />
+              <StatisticsStatesPresets
+                simulationId={simulationId}
+                states={states}
+                selectedIds={selectedIds}
+                onApply={setSelectedIds}
+              />
               <p className="stats-selection-persist ui-muted">
                 {hasSavedSelection
-                  ? 'Izbor drzava se pamti za ovu partiju (ostaje posle osvjezavanja).'
-                  : 'Oznaci drzave — izbor se automatski cuva za ovu partiju.'}
+                  ? 'Poslednji izbor se pamti za ovu partiju (ostaje posle osvjezavanja).'
+                  : 'Oznaci drzave — poslednji izbor se automatski cuva za ovu partiju.'}
                 {hasSavedSelection ? (
                   <>
                     {' '}
-                    <GameButton variant="ghost" onClick={forgetSavedSelection}>Zaboravi sacuvano</GameButton>
+                    <GameButton variant="ghost" onClick={forgetSavedSelection}>Zaboravi poslednji</GameButton>
                   </>
                 ) : null}
               </p>
