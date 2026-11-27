@@ -10315,7 +10315,7 @@
 
 - id: REQ-SW-564
   name: Scenarij Balkan 1960
-  status: In Review
+  status: Finished
   refines: REQ-031
   description: >
     Skripta backend/scripts/seedBalkan1960.js kreira simulaciju "Balkan 1960"
@@ -12795,7 +12795,7 @@
 
 - id: REQ-SW-686
   name: Nacionalni ciljevi drzave (scenarijski AI bias)
-  status: In Review
+  status: Finished
   refines: REQ-044
   description: >
     Svaka drzava (ukljucujuci clanice KF) moze u scenariju mape imati listu
@@ -12808,12 +12808,15 @@
     protect_kin dodatno pokrecu kin vladu u egzilu (REQ-SW-705). AI ostaje
     balansiran i ne forsira rat samo zbog cilja (npr. unify_with RS ne napada
     BiH). Completable tipovi prestaju uticati kad su ispunjeni; ongoing ostaju.
+    control_cities je trajna teritorijalna pretenzija (ongoing, oznaka
+    "Teritorijalna pretenzija", REQ-SW-711): ne zavrsava se, a utice samo na
+    trazene gradove koje drzava trenutno ne drzi.
     Vrijede za AI-vodjene drzave; igracka drzava ih ignorise dok je pod
     covjekom. U partiji se prikazuju samo GM-u; igraci ih ne vide.
 
 - id: REQ-SW-687
   name: Scenario stateGoals - normalizacija, editor i sjetva
-  status: In Review
+  status: Finished
   refines: REQ-031
   description: >
     MapTemplate.scenario.stateGoals je zapis po imenu drzave/clanice. Normalize
@@ -12832,7 +12835,7 @@
 
 - id: REQ-SW-688
   name: Istorijski nacionalni ciljevi Balkan 1960 i 1997
-  status: In Review
+  status: Finished
   refines: REQ-031
   description: >
     Ugradjene mape balkan-1960 i balkan-1997 imaju istorijski vjerodostojne
@@ -13107,7 +13110,7 @@
 
 - id: REQ-SW-704
   name: Raspored nacionalnih ciljeva po godinama (goalSchedule)
-  status: In Review
+  status: Finished
   refines: REQ-044
   description: >
     Scenario stateGoals moze biti lista (legacy) ili zapis { goals, goalSchedule }
@@ -13123,7 +13126,7 @@
 
 - id: REQ-SW-705
   name: AI potjera form_state i protect_kin preko vlade u egzilu
-  status: In Review
+  status: Finished
   refines: REQ-044
   description: >
     Za AI drzave (bez igraca) sa aktivnim form_state ili protect_kin,
@@ -13228,3 +13231,70 @@
     Bugarska -> Republika Bugarska (1990); Kraljevina Grcka -> Helenska
     Republika (1973); NR Albanija -> NSR Albanija (1976), Republika Albanija
     (1991); NR Rumunija -> SR Rumunija (1965), Rumunija (1990).
+
+- id: REQ-SW-710
+  name: Istorijski gradovi scenarija - svi imenovani gradovi i istorijska velicina
+  status: In Review
+  refines: REQ-031
+  description: >
+    Kada mapa daje spisak imena gradova teritorije, pri startu partije nastaje
+    svaki imenovani grad (do 40 po teritoriji i najvise koliko teritorija ima
+    celija); broj gradova po povrsini (1 + sqrt(km2/4000), najvise 12) vazi
+    samo kada imena nema ili ih je manje (resolveCityCount, buildCityPlan).
+    Scenario grada moze imati population (istorijski broj stanovnika, cijeli
+    broj 1-50.000.000): to je samo tezina raspodjele stanovnistva drzave
+    (km2 x 3) na gradove; grad bez tezine dobija medijanu zadatih, a bez
+    ijedne tezine vazi stari pad po redu. Prestonica je i dalje prvi grad.
+    Alat backend/scripts/maps/addPresetCities.js dodaje gradove iz
+    scripts/maps/cities/<id>.json u gotovu mapu: projekciju uci iz gradova
+    koji vec postoje (najmanji kvadrati + lokalna korekcija), grad stavlja na
+    najblizu slobodnu celiju svoje teritorije, a sastav i population upisuje u
+    scripts/maps/nationalities/<id>.json (applyPresetNationalities prenosi
+    population u scenario). Balkan 1960 ima 189 gradova (bilo 45, Knin se
+    ranije nije stvarao): Krajina i Slavonija (Knin, Benkovac, Korenica,
+    Vojnic, Glina, Pakrac, Vukovar, Beli Manastir), Bosna (Bijeljina, Zvornik,
+    Doboj, Prijedor, Foca, Brcko, Livno, Siroki Brijeg ...), Vojvodina, Sandzak,
+    Kosovo, Presevska dolina, zapadna Makedonija, Pirin, Egejska Makedonija i
+    Zapadna Trakija, Sjeverni Epir, Erdelj i Dobrudza; sastav po popisima
+    1956-1961 (procjene za igru).
+
+- id: REQ-SW-711
+  name: Teritorijalne pretenzije u ratu i kao povod za rat
+  status: In Review
+  refines: REQ-044
+  description: >
+    Gradovi iz nacionalnih ciljeva control_cities i form_state (fokus gradovi)
+    su pretenzija drzave; vaze samo oni koje drzava trenutno ne drzi
+    (loadStateGoalBias). Premijer: drzava koja drzi bar jedan trazeni grad daje
+    povod "teritorijalna pretenzija" (+15 ratne napetosti, najvise 2 povoda
+    ukupno, REQ-SW-418); bez losih odnosa ili nadmoci to samo ne vodi u rat.
+    Ministar odbrane: u ratu u kom vojska napada drzavu koja drzi trazene
+    gradove, ispred cilja "Napad na drzavu" dodaje "Zauzmi gradove" sa tim
+    gradovima (shared/military/claimGoalPlanner.js, planArmyGoals); poredjenje
+    ciljeva ukljucuje spisak gradova. Balkan 1960 ima raspored ciljeva po
+    periodima sa pretenzijama: Hrvatska i BiH (povrat svojih gradova od 1990/
+    1992), Srbija (RSK, RS, Kosovo), Crna Gora (Dubrovnik 1991-1995),
+    Makedonija (Pirin i Egej od 1990), Bugarska (Dimitrovgrad, Strumica),
+    Grcka (Sjeverni Epir, jaci za vrijeme hunte 1967-1974), Albanija (Kosovo,
+    Camerija, Republika Kosovo 1997-2008), Rumunija (Juzna Dobrudza),
+    Jugoslavija (zastita Makedonaca 1960-1979).
+
+- id: REQ-SW-712
+  name: Gradovi i ciljevi za partiju u toku (alati)
+  status: In Review
+  refines: REQ-031
+  description: >
+    backend/scripts/addSimulationCities.js <simulationId> <izvor> dodaje
+    gradove iz scripts/maps/cities/<izvor>.json u partiju u toku: drzava grada
+    je ko drzi celiju (opciono zadata zvanicna drzava za granicne gradove),
+    stanovnici dolaze od postojecih gradova iste drzave (90% nezaposlenih +
+    najvise 5% stanovnika, vise iz bliskih gradova), pa ukupno stanovnistvo
+    ostaje isto; sastav i shema rodjenih po izvoru, infrastruktura 75% medijane
+    drzave, obrazovanje kao kod donora. backend/scripts/setSimulationGoals.js
+    <simulationId> <izvor> postavlja nacionalne ciljeve AI drzava iz
+    scripts/maps/goals/<izvor>.json (ista validacija kao scenario; drzava
+    igraca se preskace; raspored se brise). Oba alata bez --apply samo
+    ispisuju plan, a sa --apply prave kopiju baze u data/backups i upisuju u
+    jednoj transakciji. Primijenjeno na partiju SIMULA (Balkan 1997, 2011):
+    148 gradova (izvor balkan-1997-live, popisi oko 2011) i ciljevi
+    balkan-1997-2011.
