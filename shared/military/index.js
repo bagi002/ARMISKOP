@@ -34,6 +34,6 @@ export {
   assignEnemiesToArmies, forceRatioVersus, isManaged, planArmyGoals, resolveForceRatio, resolveForceRatios
 } from './defenseGoalPlanner.js';
 export { planUnMandateGoals } from './unMandateGoalPolicy.js';
-export { planAirBases } from './defenseAirBasePlanner.js';
+export { PEACE_HOSTILE_RELATION, planAirBases, resolveThreatIds } from './defenseAirBasePlanner.js';
 export { planArmyBalance } from './defenseArmyBalancePlanner.js';
 export { isMilitaryAiOrphan } from './defenseAiOrphanPolicy.js';

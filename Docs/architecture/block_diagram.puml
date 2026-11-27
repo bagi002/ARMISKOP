@@ -1629,8 +1629,8 @@ ArmyViews271 *-- GeneralUi401 : ?view=general
 GeneralMap402 ..> GeneralExec393 : order.issuedBy = general
 ' REQ-SW-403..409: Ministar odbrane (paket H)
 database "simulation_defense_cycles\n(+ simulation_general_goals.set_by)" as DefenseDb405
-component "shared/military: opcije i planeri ministra odbrane\n(optionParamSpecs, defenseOptions, defenseBudgetPlanner,\ndefenseArmyPlanner, defenseGoalPlanner, defenseAirBasePlanner)" as DefenseShared403
-component "Stanje drzave za ministra\n(repositories/defense: defenseWorldRepository, defenseCycleRepository)" as DefenseRepo404
+component "shared/military: opcije i planeri ministra odbrane\n(optionParamSpecs, defenseOptions, defenseBudgetPlanner,\ndefenseArmyPlanner, defenseGoalPlanner, defenseAirBasePlanner)\n+ mirna prijetnja baza: odnos<=-20 / warPlan (REQ-SW-408)" as DefenseShared403
+component "Stanje drzave za ministra\n(repositories/defense: defenseWorldRepository + relationOf/warPlan,\ndefenseCycleRepository)" as DefenseRepo404
 component "Ministar odbrane backend\n(services/defense: defenseBudgetInput, defensePlanService,\ndefenseExecutors, defenseTurnService; bez auto Full AI REQ-SW-566)\n+ createArmy pali generala (REQ-SW-637)\n+ general front/UN treasury REQ-SW-560\n+ seedBalkan1960.js (REQ-SW-564)" as DefenseTurn403
 component "Panel funkcije Odbrana\n(MandateOptionCard, MandateOptionDetails, MandateParamsEditor,\nMandatePlanList, useMandate.saveParams; GeneralGoalsCard oznaka ministra)" as DefenseUi409
 component "AI governance repair\n(aiGovernanceRepairService: mismatched generali +\norphan AI KF/drzava bootstrap; faza next-turn REQ-SW-689)\n+ mergeGovernment army-aligned" as AiGovRepair689
