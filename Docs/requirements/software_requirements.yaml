@@ -13344,11 +13344,28 @@
     Dopuna REQ-SW-714: na Statistika → Drzave korisnik moze sacuvati vise
     imenovanih konfiguracija izabranih drzava po partiji (localStorage
     armiskop.statistics.statesPresets.<id>, najvise 12). UI
-    StatisticsStatesPresets nudi listu konfiguracija, "Sacuvaj kao…" sa
-    imenom (npr. Republike SFRJ, SFRJ + susjedi), primjenu izbora i brisanje.
+    StatisticsStatesPresets prikazuje konfiguracije kao kvadratice (cipove)
+    istog izgleda kao imena drzava, bez posebnog padajuceg izbornika: klik
+    primjenjuje konfiguraciju, cip je oznacen kada trenutni izbor ima tacno
+    njene drzave (isPresetActive), × je brise, a "+ Sacuvaj izbor" otvara
+    polje za ime (npr. Republike SFRJ, SFRJ + susjedi).
     Primjena postavlja selectedIds (i time azurira poslednji snimak iz
     REQ-SW-714). Nestali ID-jevi se odbacuju; prazno ime i duplikat imena
     se odbijaju. Vojske kartica nije u obimu.
+- id: REQ-SW-717
+  name: AI ministar spoljnih poslova predlaze UN taksu (prihod UN)
+  status: In Review
+  refines: REQ-051
+  description: >
+    Bez vazece UN takse UN nema prihod (trezor 0) pa ni pomoc, mirovne misije
+    ni MMF. Opcija foreign.un dobija parametre proposeUnTax (podrazumijevano
+    ukljuceno) i unTreasuryTurns (8). Kada je drzava clanica, nema svoje
+    rezolucije na glasanju, nema ratnih predloga, a u UN nema ni vazece ni
+    takse na glasanju, AI predlaze rezoluciju "Budzet UN: taksa X%" (globalno
+    pravilo un_tax, X = acceptUnTaxPercent, 0.5..2%) dok je trezor ispod
+    zbira budzeta clanica x X% x unTreasuryTurns. Pri glasanju cista globalna
+    taksa u granici acceptUnTaxPercent je "za" bez obzira na odnos sa
+    predlagacem; veca taksa ostaje "protiv". Dopuna REQ-SW-437/466/565.
 
 - id: REQ-SW-721
   name: General.buy - jeftinija zamjena i stednja kad skupo ne staje

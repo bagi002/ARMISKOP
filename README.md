@@ -1981,6 +1981,13 @@ node backend/scripts/setSimulationGoals.js <simulationId> balkan-1997-2011 --app
 - Obrazovanje nikad ne ostaje bez prvog univerziteta (Cuvar se ne koristi dok ga nema; mala drzava stedi za njega);
   ministar odbrane u miru trazi vise kada je neprijateljski susjed jaci.
 
+### UN taksa i prihod UN (REQ-SW-717)
+- Kada u UN nema vazece takse, AI ministar spoljnih poslova predlaze rezoluciju "Budzet UN: taksa X%"
+  (X = parametar "Prihvata UN taksu za sve do", podrazumijevano 1%); ostale AI clanice glasaju za cistu taksu u toj
+  granici bez obzira na odnos sa predlagacem. Iskljucuje se parametrom "Predlaze UN taksu kada UN nema prihod".
+- Statistika -> Drzave: sacuvane konfiguracije drzava su kvadratici kao imena drzava (klik primijeni, x obrisi,
+  "+ Sacuvaj izbor"), bez posebnog padajuceg izbornika (REQ-SW-716).
+
 ## Scenarij Balkan 1997 (REQ-SW-640)
 Ugradjena mapa bez Jugoslavije (startYear 1997): Slovenija, Hrvatska, BiH
 (konfederacija Republika Srpska + Federacija BiH, Dayton granica), Srbija

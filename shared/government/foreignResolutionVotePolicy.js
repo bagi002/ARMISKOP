@@ -86,6 +86,10 @@ function decideByContent(summary, params) {
   if (summary.globalTaxPercent > params.acceptUnTaxPercent) {
     return { vote: 'no', reason: `UN taksa ${summary.globalTaxPercent}% je veca od prihvatljivih ${params.acceptUnTaxPercent}%` };
   }
+  // Cista UN taksa u granici: UN treba prihod, odnos sa predlagacem ne odlucuje (REQ-SW-717).
+  if (summary.globalTaxPercent > 0 && isPureTax(summary)) {
+    return { vote: 'yes', reason: `UN taksa ${summary.globalTaxPercent}% je prihvatljiva (UN treba prihod)` };
+  }
   if (summary.targetsEnemy || summary.opposesEnemy) return { vote: 'yes', reason: 'mjera pogadja drzavu sa kojom smo u ratu' };
   if (summary.targetRelation !== null && summary.targetRelation >= params.resolutionVoteRelation) {
     return { vote: 'no', reason: `mjera pogadja prijateljsku drzavu (odnos ${Math.round(summary.targetRelation)})` };
@@ -103,6 +107,11 @@ function decideByContent(summary, params) {
     return { vote: 'no', reason: `primalac je bogatiji od prosjeka clanica (${summary.aidWealthRatio.toFixed(1)}x), pomoc placaju clanice` };
   }
   return null;
+}
+
+function isPureTax(summary) {
+  return !summary.targetsAlly && !summary.targetsEnemy && !summary.opposesAlly && !summary.opposesEnemy
+    && summary.targetRelation === null && summary.aidTotal <= 0 && !summary.peacekeeping && !summary.hasImf;
 }
 
 function hasSubstance(summary) {

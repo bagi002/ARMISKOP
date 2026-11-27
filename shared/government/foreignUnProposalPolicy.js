@@ -7,6 +7,7 @@ import {
   planSanctions,
   planWarMandate
 } from './foreignUnProposalPlans.js';
+import { planUnTax } from './foreignUnTaxPlan.js';
 
 function pickUnProposal(world, params, snapshot, wars, points = new Map()) {
   const atWar = wars.some((war) => involvesUs(war, world) || world.enemies?.size > 0);
@@ -33,7 +34,8 @@ function pickUnProposal(world, params, snapshot, wars, points = new Map()) {
     const peacekeeping = planPeacekeeping(world, snapshot, wars, params);
     if (peacekeeping) return peacekeeping;
   }
-  return null;
+  // U miru i bez drugih predloga: UN bez takse nema prihod (REQ-SW-717).
+  return planUnTax(world, snapshot, params);
 }
 
 export { hitsUs, ourWarSide, pickMissionMode, wantsProposal } from './foreignUnProposalHelpers.js';
@@ -45,4 +47,5 @@ export {
   planSanctions,
   planWarMandate
 } from './foreignUnProposalPlans.js';
+export { buildUnTaxPayload, liveGlobalTaxPercent, planUnTax } from './foreignUnTaxPlan.js';
 export { pickUnProposal };

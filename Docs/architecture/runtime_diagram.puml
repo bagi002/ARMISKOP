@@ -4700,4 +4700,24 @@ Situation715 --> Proposal715 : situacioni faktori po kasi
 Budget715 -> Plan715 : input + inertia (postoji raniji ciklus)
 Plan715 -> Plan715 : obavezno -> water-filling po tezini -> visak civilnim -> inercija 30%
 
+
+' REQ-SW-715: ciklus budzeta premijera
+participant "budgetProposalService" as Proposal715
+participant "budgetSituationService" as Situation715
+participant "budgetCyclePlanner" as Cycle715
+Proposal715 -> Proposal715 : zelje ministara (planMinistry, savingDesire, militaryDesire + prijetnja susjeda)
+Proposal715 -> Situation715 : loadBudgetSituation -> faktori (nezaposlenost, univerziteti, infrastruktura)
+Proposal715 -> Cycle715 : planStateBudget(tezina profila x faktor, inertia)
+Cycle715 --> Proposal715 : procenti kasa (water-filling, visak civilnim, 30% inercije)
+
+' REQ-SW-717: UN taksa
+participant "foreignUnHandler" as UnHandler717
+participant "foreignUnTaxPlan" as UnTax717
+participant "simulationUnService" as UnService717
+UnHandler717 -> UnTax717 : pickUnProposal -> planUnTax(snapshot, params)
+UnTax717 --> UnHandler717 : un_tax (bez vazece/na glasanju takse, trezor ispod cilja)
+UnHandler717 -> UnService717 : createUnResolutionRecord(rules: un_tax global)
+UnHandler717 -> UnService717 : ostale clanice: decideResolutionVote -> za (cista taksa <= acceptUnTaxPercent)
+UnService717 -> UnService717 : usvojena -> applyUnMemberTaxContributions puni UN trezor svakog poteza
+
 @enduml
