@@ -26,7 +26,7 @@ function toIdShares(shares, idByKey, titularId) {
 
 async function seedCityNationalities(simulationId, setup, { idByKey, titular }) {
   const cities = await all('SELECT id, state_id, name, population FROM simulation_cities WHERE simulation_id = ?;', [simulationId]);
-  // Grad sa spiska koji nije nastao (plan gradova prati povrsinu drzave) se preskace, kao i njegovo ime.
+  // Grad sa spiska koji nije nastao (preko granice gradova po drzavi ili bez slobodne celije) se preskace.
   const configured = new Map(Object.entries(setup.cities ?? {}));
   for (const city of cities) {
     const own = titular.get(Number(city.state_id));

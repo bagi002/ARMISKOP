@@ -50,7 +50,7 @@ function removeNationality(scenario, id) {
 }
 
 function isNationalityUsed(slots, id) {
-  return Object.values(slots).some((setup) => Object.values(setup).some((shares) => Object.hasOwn(shares, id)));
+  return Object.values(slots).some((setup) => Object.values(setup).some((shares) => typeof shares === 'object' && Object.hasOwn(shares, id)));
 }
 
 function setTitular(scenario, stateName, id) {
@@ -80,6 +80,30 @@ function setCityShares(slots, slot, field, shares) {
   return next;
 }
 
+// Istorijski broj stanovnika grada (REQ-SW-710): prazno ili 0 brise tezinu.
+function setCityPopulation(slots, slot, value) {
+  const population = Math.floor(Number(value));
+  const setup = { ...(slots[slot] ?? {}) };
+  if (Number.isFinite(population) && population > 0) setup.population = population;
+  else delete setup.population;
+  const next = { ...slots, [slot]: setup };
+  if (!Object.keys(setup).length) delete next[slot];
+  return next;
+}
+
+// Tezine gradova po kljucu rasporeda iz slotova ("s1m0:2" -> weights.s1m0[2]).
+function slotsToCityWeights(slots) {
+  const weights = {};
+  Object.entries(slots).forEach(([slot, setup]) => {
+    if (!(setup?.population > 0)) return;
+    const at = slot.lastIndexOf(':');
+    const key = slot.slice(0, at);
+    weights[key] = weights[key] ?? [];
+    weights[key][Number(slot.slice(at + 1))] = setup.population;
+  });
+  return weights;
+}
+
 // Greska unosa koja sprecava cuvanje (zbir, prazan naziv); nedostajuce titularne sprecavaju samo pocetak partije.
 function describeNationalityDraftProblem(scenario, statesForSubmit) {
   return normalizeScenarioNationalities(scenario, listScenarioStateNames(statesForSubmit)).error ?? '';
@@ -94,7 +118,9 @@ export {
   fillMissingTitular,
   isNationalityUsed,
   removeNationality,
+  setCityPopulation,
   setCityShares,
   setTitular,
+  slotsToCityWeights,
   slotsToCities
 };

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { isScenarioEmpty } from '../../../shared/game/mapScenario.js';
 import { describeNationalityStartProblem } from '../../../shared/game/scenarioNationalities.js';
-import { citiesToSlots, describeNationalityDraftProblem, slotsToCities } from '../utils/mapNationalityDraftUi';
+import { citiesToSlots, citySlot, describeNationalityDraftProblem, slotsToCities, slotsToCityWeights } from '../utils/mapNationalityDraftUi';
 import useDecorEditorState from './useDecorEditorState';
 import useMapLayoutEditor from './useMapLayoutEditor';
 import { buildMapSavePayload, describeDraftProblem, isDraftDirty } from '../utils/mapDraftUi';
@@ -22,6 +22,8 @@ import {
   resolveCreationStateDraftsForSubmit
 } from '../utils/simulationCreationUi';
 import {
+  addCityNameDraft,
+  removeLastCityDraft,
   buildCreationCityMarkers,
   buildCreationCityPlans,
   findDuplicateCityName,
@@ -64,7 +66,11 @@ function useMapDraft(initial, { stepKey }) {
   );
   const decorEditor = useDecorEditorState({ isActive: stepKey === 'decor', initialSettings: initial.decor });
   const mapResult = editor.isResultCurrent ? editor.result : null;
-  const cityPlans = useMemo(() => buildCreationCityPlans(entries, mapResult, cityNames), [entries, mapResult, cityNames]);
+  const cityWeights = useMemo(() => slotsToCityWeights(cityNationalities), [cityNationalities]);
+  const cityPlans = useMemo(
+    () => buildCreationCityPlans(entries, mapResult, cityNames, cityWeights),
+    [entries, mapResult, cityNames, cityWeights]
+  );
   const cityMarkers = useMemo(() => buildCreationCityMarkers(cityPlans, mapResult, cityCells), [cityPlans, mapResult, cityCells]);
   const scenarioForSave = useMemo(() => {
     const synced = syncScenarioToStates(scenario, statesForSubmit);
@@ -146,7 +152,18 @@ function useMapDraft(initial, { stepKey }) {
     renameCity: (key, index, value) => setCityNames((previous) => updateCityNameDraft(previous, key, index, value)),
     moveCity: (marker, cell) => setCityCells((previous) => updateCityCellDraft(previous, marker.ownerKey, marker.index, cell)),
     resetCity: (key, index) => setCityCells((previous) => updateCityCellDraft(previous, key, index, undefined)),
-    resetAllCities: () => setCityCells({})
+    resetAllCities: () => setCityCells({}),
+    addCity: (plan) => setCityNames((previous) => addCityNameDraft(previous, plan, cityPlans)),
+    removeLastCity: (plan) => {
+      const next = removeLastCityDraft(cityNames, cityCells, plan);
+      setCityNames(next.cityNames);
+      setCityCells(next.cityCells);
+      setCityNationalities((current) => {
+        const copy = { ...current };
+        delete copy[citySlot(plan.key, plan.cities.length - 1)];
+        return copy;
+      });
+    }
   };
 }
 

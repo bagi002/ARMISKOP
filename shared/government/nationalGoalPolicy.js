@@ -7,7 +7,8 @@ const MAX_GOALS_PER_STATE = 4;
 const NATIONAL_GOAL_KINDS = Object.freeze([
   { key: 'independence', label: 'Nezavisnost', completable: true },
   { key: 'unify_with', label: 'Ujedinjenje', completable: true },
-  { key: 'control_cities', label: 'Kontrola gradova', completable: true },
+  // Teritorijalna pretenzija (REQ-SW-711): trajna; vazi za trazene gradove koje drzava trenutno ne drzi.
+  { key: 'control_cities', label: 'Teritorijalna pretenzija', completable: false },
   { key: 'form_state', label: 'Formiranje drzave', completable: true },
   { key: 'protect_kin', label: 'Zastita sunarodnika', completable: false },
   { key: 'status_quo', label: 'Status quo', completable: false },
@@ -70,12 +71,6 @@ function isGoalCompleted(goal, world = {}) {
       if (!targetId) return false;
       if (world.absorbedIntoStateId === targetId) return true;
       return Boolean(world.targetAbsorbedIntoSelf);
-    }
-    case 'control_cities': {
-      const cityIds = cityIdsOf(goal);
-      if (!cityIds.length) return false;
-      const held = world.heldCityIds instanceof Set ? world.heldCityIds : new Set(world.heldCityIds ?? []);
-      return cityIds.every((id) => held.has(id));
     }
     case 'form_state': {
       const formed = String(goal.params?.formedStateName ?? '').trim();

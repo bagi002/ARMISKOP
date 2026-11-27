@@ -31,7 +31,8 @@ function MapEditorStepView({ stepKey, draft }) {
     return (
       <CreateSimulationCitiesStep plans={draft.cityPlans} cityNames={draft.cityNames} cityMarkers={draft.cityMarkers} editor={editor}
         onCityNameChange={draft.renameCity} onCityMove={draft.moveCity}
-        onCityPositionReset={draft.resetCity} onAllCityPositionsReset={draft.resetAllCities} />
+        onCityPositionReset={draft.resetCity} onAllCityPositionsReset={draft.resetAllCities}
+        onCityAdd={draft.addCity} onCityRemove={draft.removeLastCity} />
     );
   }
   if (stepKey === 'decor') {

@@ -1,6 +1,7 @@
 import { STATE_BUDGET, sumMandatoryByBudget } from '../../../../shared/economy/index.js';
 import { clusterSectors, resolveFrontCells, sumStrengthNear } from '../../../../shared/military/generalGeometry.js';
 import { computeWarTension } from '../../../../shared/government/index.js';
+import { holdsClaimedCity } from '../../../../shared/military/claimGoalPlanner.js';
 import { cachedInPhase } from '../../repositories/cache/phaseCache.js';
 import { listCasusBelli } from '../../repositories/diplomacy/diplomacyReadRepository.js';
 import { listRelationEvents } from '../../repositories/diplomacy/relationRepository.js';
@@ -13,6 +14,7 @@ import { listActiveObligations } from '../../repositories/simulationPeaceObligat
 import { loadPotBalances } from '../../repositories/simulationStateBudgetPotRepository.js';
 import { loadStateTurnIncomes } from '../../repositories/simulationStateIncomeRepository.js';
 import { loadEconomySimulation } from '../simulationEconomyService.js';
+import { loadStateGoalBias } from '../government/nationalGoalBiasService.js';
 import { loadStateBudgetForecast } from '../stateFinance/stateBudgetPlanService.js';
 
 // Ratna napetost prema svakoj mogucoj meti (REQ-SW-418); world iz loadPremierWorld. Jedinice, nacionalnosti i poeni
@@ -53,7 +55,9 @@ async function loadTensionContext(world, turnNumber) {
     units: await cachedInPhase(`mapUnits:${simulationId}`, () => listMapUnits(simulationId)),
     armyPoints: await cachedInPhase(`armyPoints:${simulationId}`, () => loadLatestArmyPoints(simulationId)),
     nonAggression: await listActiveObligations(simulationId, 'non_aggression'),
-    funds: await loadMilitaryFunds(world)
+    funds: await loadMilitaryFunds(world),
+    // Gradovi iz nacionalnih ciljeva (control_cities / form_state) - teritorijalne pretenzije (REQ-SW-711).
+    claimCityIds: (await loadStateGoalBias(simulationId, world.stateId)).captureCityIds
   };
 }
 
@@ -81,6 +85,7 @@ function collectCasusBelli(world, context, targetId) {
   if (hasMinority(world, context, targetId)) reasons.push('nasa nacionalnost u njihovom gradu');
   const holdsOurs = world.cities.some((city) => city.officialStateId === world.stateId && city.holderStateId === targetId);
   if (holdsOurs || context.peaceReceivers.has(targetId)) reasons.push('nasa teritorija');
+  if (holdsClaimedCity(world, context.claimCityIds, targetId)) reasons.push('teritorijalna pretenzija');
   if (context.wars.some((war) => [...world.allies].some((ally) => (war.sides.A.includes(ally) && war.sides.B.includes(targetId)) || (war.sides.B.includes(ally) && war.sides.A.includes(targetId))))) {
     reasons.push('napali su saveznika');
   }

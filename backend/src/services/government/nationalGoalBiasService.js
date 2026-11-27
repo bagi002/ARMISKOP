@@ -70,9 +70,17 @@ async function refreshCompletedGoals(simulationId, stateId) {
   return remaining;
 }
 
+// Pretenzija se odnosi samo na gradove koje drzava trenutno ne drzi (REQ-SW-711).
+async function dropHeldClaims(simulationId, stateId, bias) {
+  if (!bias.captureCityIds.size) return;
+  const held = await all('SELECT id FROM simulation_cities WHERE simulation_id = ? AND state_id = ?;', [simulationId, stateId]);
+  held.forEach((row) => bias.captureCityIds.delete(Number(row.id)));
+}
+
 async function loadStateGoalBias(simulationId, stateId) {
   const goals = await refreshCompletedGoals(simulationId, stateId);
   const bias = resolveGoalBias(goals);
+  await dropHeldClaims(simulationId, stateId, bias);
   if (!(bias.protectKinLean > 0)) return bias;
   // Preferiraj vlastite kin pokrete u grantovima / diplomatiji (REQ-SW-705).
   try {

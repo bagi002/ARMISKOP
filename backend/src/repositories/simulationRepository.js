@@ -100,13 +100,19 @@ async function createSimulation(payload) {
         simulationId, seed: payload.map.seed, anchors: payload.map.anchors, entries, decor: payload.map.decor,
         geography: payload.map.geography
       });
-      await seedStateCities(simulationId, map, entries.map((entry) => ({
-        stateId: entry.stateId,
-        stateName: entry.name,
-        km2: entry.km2,
-        names: payload.map.cityNames?.[entry.key] ?? [],
-        cells: payload.map.cityCells?.[entry.key] ?? []
-      })));
+      const citySetup = payload.nationalitySetup?.cities ?? {};
+      await seedStateCities(simulationId, map, entries.map((entry) => {
+        const names = payload.map.cityNames?.[entry.key] ?? [];
+        return {
+          stateId: entry.stateId,
+          stateName: entry.name,
+          km2: entry.km2,
+          names,
+          cells: payload.map.cityCells?.[entry.key] ?? [],
+          // Istorijska velicina grada iz scenarija (REQ-SW-710).
+          weights: names.map((name) => citySetup[name]?.population ?? null)
+        };
+      }));
     }
 
     await seedCityNationalities(simulationId, payload.nationalitySetup, nationalities);

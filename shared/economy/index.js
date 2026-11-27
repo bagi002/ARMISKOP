@@ -4,6 +4,7 @@ export { FACTORY_NAME_POOL, pickDefaultFactoryName } from './factoryNamePolicy.j
 export { buildNameKeySet, findDuplicateName, isNameTaken, nameKey } from '../naming/uniqueNames.js';
 export {
   MAX_CITIES_PER_STATE,
+  MAX_NAMED_CITIES_PER_STATE,
   POPULATION_PER_KM2,
   buildCityPlan,
   defaultCityName,

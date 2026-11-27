@@ -3,11 +3,13 @@ import { cleanName, fail } from './mapScenarioNames.js';
 // Nacionalnosti scenarija (REQ-SW-641):
 //   nationalities:      [{ id, name, color? }] - katalog; slika se u partiju i tokom igre se ne siri.
 //   stateNationalities: { "<drzava>": id } - tacno jedna titularna nacionalnost (i konfederacija).
-//   cities: { "<grad>": { nationalities?: { id: % }, birthNationalities?: { id: % } } } - zivi / rodjeni;
-//           grad ili polje bez unosa = 100% titularna vlasnika grada.
+//   cities: { "<grad>": { nationalities?: { id: % }, birthNationalities?: { id: % }, population? } } - zivi / rodjeni;
+//           grad ili polje bez unosa = 100% titularna vlasnika grada. population = istorijski broj stanovnika,
+//           samo tezina pri raspodjeli stanovnistva drzave na gradove (REQ-SW-710).
 const MAX_NATIONALITIES = 64;
 const MAX_NATIONALITY_NAME = 60;
 const PERCENT_TOLERANCE = 0.01;
+const MAX_CITY_POPULATION = 50000000;
 const KEY_PATTERN = /^[a-z0-9_-]{1,40}$/;
 const COLOR_PATTERN = /^#[0-9a-fA-F]{6}$/;
 const CITY_FIELDS = Object.freeze({ nationalities: 'sastav stanovnistva', birthNationalities: 'shema rodjenih' });
@@ -71,6 +73,13 @@ function normalizeCities(raw, ids, knownCities) {
       const result = normalizeShares(setup[field], ids, `${label} grada "${city}"`);
       if (result.error) return result;
       next[field] = result.shares;
+    }
+    if (setup.population !== undefined && setup.population !== null && setup.population !== '') {
+      const population = Number(setup.population);
+      if (!Number.isInteger(population) || population < 1 || population > MAX_CITY_POPULATION) {
+        return fail(`Scenario: broj stanovnika grada "${city}" mora biti cijeli broj 1-${MAX_CITY_POPULATION}.`);
+      }
+      next.population = population;
     }
     if (Object.keys(next).length) cities[city] = next;
   }

@@ -129,3 +129,9 @@
 @media (max-width: 900px) {
   .creation-cities-step { grid-template-columns: 1fr; }
 }
+
+.creation-city-actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.4rem;
+}

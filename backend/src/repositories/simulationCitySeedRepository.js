@@ -14,8 +14,8 @@ async function markStatesSeeded(stateIds) {
   }
 }
 
-// stateEntries: [{ stateId, stateName, km2, names, cells? }]; polozaji iz zvanicnih granica mape,
-// a cells[i] je rucno izabrana celija grada i (koristi se samo ako je vazeca).
+// stateEntries: [{ stateId, stateName, km2, names, cells?, weights? }]; polozaji iz zvanicnih granica mape,
+// a cells[i] je rucno izabrana celija grada i (koristi se samo ako je vazeca); weights[i] istorijska velicina grada.
 async function seedStateCities(simulationId, map, stateEntries) {
   if (!map || stateEntries.length === 0) return;
   const cellCounts = countCellsByOwner(map.officials);
@@ -28,7 +28,8 @@ async function seedStateCities(simulationId, map, stateEntries) {
       cellCount: cellCounts.get(entry.stateId) ?? 0,
       stateName: entry.stateName,
       names: entry.names ?? [],
-      usedKeys
+      usedKeys,
+      weights: entry.weights ?? []
     });
     if (plan.length > 0) plans.set(entry.stateId, plan);
   });

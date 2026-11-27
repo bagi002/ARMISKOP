@@ -1,6 +1,7 @@
 import CreationCitiesMap from './map/CreationCitiesMap';
 import { formatPopulation } from '../utils/cityEconomyUi';
 import { nameKey } from '../utils/economyEngine.js';
+import { canRemoveLastCity } from '../utils/simulationCreationCitiesUi';
 import { GameButton } from './ui';
 
 
@@ -12,7 +13,9 @@ function CreateSimulationCitiesStep({
   onCityNameChange,
   onCityMove,
   onCityPositionReset,
-  onAllCityPositionsReset
+  onAllCityPositionsReset,
+  onCityAdd = null,
+  onCityRemove = null
 }) {
   const colorOf = (key) => editor.state.colors[key] ?? '#6b7a74';
   const nameOf = (key) => plans.find((plan) => plan.key === key)?.name ?? '';
@@ -27,7 +30,7 @@ function CreateSimulationCitiesStep({
     <div className="creation-cities-step">
       <div className="creation-cities-list">
         <p className="ui-muted">
-          Broj gradova i pocetni broj stanovnika odredjuju se automatski iz velicine drzave. Unesi imena (prazno polje
+          Broj gradova i pocetni broj stanovnika odredjuju se automatski iz velicine drzave{onCityAdd ? ' (gradove mozes i dodati, do 40 po drzavi)' : ''}. Unesi imena (prazno polje
           dobija podrazumevano ime; dva grada ne mogu imati isto ime), a polozaj grada promeni prevlacenjem na mapi. Ukupno {totalCities} gradova i{' '}
           {formatPopulation(totalPopulation)} stanovnika.
         </p>
@@ -74,6 +77,14 @@ function CreateSimulationCitiesStep({
                 ) : null}
               </div>
             ))}
+            {onCityAdd ? (
+              <div className="creation-city-actions">
+                <GameButton onClick={() => onCityAdd(plan)} disabled={plan.cities.length >= plan.maxCount}>Dodaj grad</GameButton>
+                {canRemoveLastCity(plan) ? (
+                  <GameButton onClick={() => onCityRemove(plan)}>Ukloni zadnji grad</GameButton>
+                ) : null}
+              </div>
+            ) : null}
           </fieldset>
         ))}
       </div>

@@ -1,3 +1,4 @@
+import { withClaimCaptures } from './claimGoalPlanner.js';
 import { distanceKm } from './generalGeometry.js';
 
 // Ciljevi koje ministar odbrane postavlja generalima (REQ-SW-407, REQ-SW-474, REQ-SW-475).
@@ -115,10 +116,15 @@ function resolvePreparedTarget(world, params, goalBias = null) {
   return targetId;
 }
 
+function cityIdsKey(goal) {
+  return [...(goal.params?.cityIds ?? [])].map(Number).sort((left, right) => left - right).join(',');
+}
+
 function sameGoals(current, desired) {
   if (current.length !== desired.length) return false;
   return current.every((goal, index) => goal.kind === desired[index].kind
-    && GOAL_KEY_PARAMS.every((key) => Number(goal.params?.[key] ?? 0) === Number(desired[index].params?.[key] ?? 0)));
+    && GOAL_KEY_PARAMS.every((key) => Number(goal.params?.[key] ?? 0) === Number(desired[index].params?.[key] ?? 0))
+    && cityIdsKey(goal) === cityIdsKey(desired[index]));
 }
 
 function describeGoals(world, goals) {
@@ -126,9 +132,12 @@ function describeGoals(world, goals) {
     const target = goal.params.targetStateId ? ` ${world.stateNames?.get(goal.params.targetStateId) ?? goal.params.targetStateId}` : '';
     const labels = {
       attack_state: 'napad na', defend_border: 'odbrana granice prema', liberate: 'oslobadjanje', defend_state: 'odbrana drzave',
-      prepare_attack: 'priprema napada na'
+      prepare_attack: 'priprema napada na', capture_cities: 'zauzimanje trazenih gradova'
     };
-    return `${labels[goal.kind] ?? goal.kind}${target}`;
+    const cities = goal.kind === 'capture_cities'
+      ? ` (${goal.params.cityIds.map((id) => world.cities.find((city) => Number(city.id) === Number(id))?.name ?? id).join(', ')})`
+      : '';
+    return `${labels[goal.kind] ?? goal.kind}${target}${cities}`;
   }).join(', ');
 }
 
@@ -157,10 +166,12 @@ function planArmyGoals(world, params, goalBias = null) {
   managed.forEach((army) => {
     const war = assigned.get(army.armyId).sort((left, right) => left.km - right.km).map(({ enemyId }) => warGoal(world, army, enemyId, params));
     // Oslobadjanje zvanicne teritorije ima prioritet nad osvajanje nove (REQ-SW-550).
+    // Teritorijalne pretenzije (REQ-SW-711): trazeni gradovi neprijatelja idu ispred napada na njega.
+    const attacks = withClaimCaptures(world, war.filter((goal) => goal.kind === 'attack_state'), goalBias?.captureCityIds);
     const desired = [
       ...war.filter((goal) => goal.kind === 'defend_border'),
       ...(army.armyId === liberateArmyId ? [{ kind: 'liberate', params: {} }] : []),
-      ...war.filter((goal) => goal.kind === 'attack_state'),
+      ...attacks,
       ...(army.armyId === prepareArmyId ? [{ kind: 'prepare_attack', params: { targetStateId: preparedId } }] : []),
       { kind: 'defend_state', params: { reserveSharePercent: params.reserveSharePercent } }
     ];

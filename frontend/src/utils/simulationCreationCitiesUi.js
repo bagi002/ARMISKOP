@@ -1,4 +1,6 @@
-import { buildCityPlan, buildNameKeySet, findDuplicateName } from './economyEngine.js';
+import {
+  MAX_NAMED_CITIES_PER_STATE, buildCityPlan, buildNameKeySet, findDuplicateName, nameKey, resolveCityCount
+} from './economyEngine.js';
 import {
   cellCenterX,
   cellCenterY,
@@ -12,21 +14,51 @@ import { buildCityMarkers } from './cityEconomyUi.js';
 
 // Plan gradova za svaku teritorijalnu drzavu iz nacrta; broj celija dolazi iz rasporeda na mapi.
 // Podrazumevana imena su jedinstvena u svetu i ne ponavljaju imena koja je korisnik uneo.
-function buildCreationCityPlans(entries, result, cityNames) {
+// cityWeights: { kljuc: [istorijska velicina grada | null] } iz scenarija (REQ-SW-710), isto kao na serveru.
+function buildCreationCityPlans(entries, result, cityNames, cityWeights = {}) {
   const cellCounts = result ? countCellsByOwner(result.keys) : null;
   const usedKeys = buildNameKeySet(Object.values(cityNames).flat());
-  return entries.filter((entry) => entry.km2 > 0).map((entry) => ({
-    key: entry.key,
-    name: entry.name,
-    km2: entry.km2,
-    cities: buildCityPlan({
+  return entries.filter((entry) => entry.km2 > 0).map((entry) => {
+    const cellCount = cellCounts ? cellCounts.get(entry.key) ?? 0 : Infinity;
+    return {
+      key: entry.key,
+      name: entry.name,
       km2: entry.km2,
-      cellCount: cellCounts ? cellCounts.get(entry.key) ?? 0 : Infinity,
-      stateName: entry.name,
-      names: cityNames[entry.key] ?? [],
-      usedKeys
-    })
-  }));
+      areaCount: resolveCityCount(entry.km2, cellCount),
+      maxCount: Math.min(MAX_NAMED_CITIES_PER_STATE, cellCount),
+      cities: buildCityPlan({
+        km2: entry.km2,
+        cellCount,
+        stateName: entry.name,
+        names: cityNames[entry.key] ?? [],
+        usedKeys,
+        weights: cityWeights[entry.key] ?? []
+      })
+    };
+  });
+}
+
+// Dodatni grad (REQ-SW-710): imena plana se zamrzavaju (i podrazumevana), pa se dodaje jedinstveno novo ime.
+function addCityNameDraft(cityNames, plan, plans) {
+  if (plan.cities.length >= plan.maxCount) return cityNames;
+  const used = new Set(plans.flatMap((entry) => entry.cities.map((city) => nameKey(city.name))));
+  let number = plan.cities.length + 1;
+  while (used.has(nameKey(`${plan.name} grad ${number}`))) number += 1;
+  return { ...cityNames, [plan.key]: [...plan.cities.map((city) => city.name), `${plan.name} grad ${number}`] };
+}
+
+// Uklanja se samo zadnji grad preko broja po povrsini.
+function canRemoveLastCity(plan) {
+  return plan.cities.length > plan.areaCount;
+}
+
+function removeLastCityDraft(cityNames, cityCells, plan) {
+  if (!canRemoveLastCity(plan)) return { cityNames, cityCells };
+  const count = plan.cities.length - 1;
+  return {
+    cityNames: { ...cityNames, [plan.key]: (cityNames[plan.key] ?? []).slice(0, count) },
+    cityCells: { ...cityCells, [plan.key]: (cityCells[plan.key] ?? []).slice(0, count) }
+  };
 }
 
 // Isti deterministicki polozaji (uz rucna pomeranja) koje server upisuje pri kreiranju.
@@ -103,6 +135,9 @@ function resolveCityCellsForSubmit(markers) {
 }
 
 export {
+  addCityNameDraft,
+  canRemoveLastCity,
+  removeLastCityDraft,
   buildCreationCityMarkers,
   buildCreationCityPlans,
   findDuplicateCityName,

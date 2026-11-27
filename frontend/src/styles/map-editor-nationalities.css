@@ -24,3 +24,7 @@
 .me-share-row { display: grid; grid-template-columns: minmax(0, 1fr) 84px auto; gap: 6px; align-items: center; color: var(--ui-ink); }
 .me-share-total { color: var(--ui-dim); font: 12px var(--ui-font-mono); }
 .me-share-total.is-invalid { color: var(--ui-red); }
+.me-nation-city-population {
+  grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) 160px; gap: 10px; align-items: center;
+  color: var(--ui-dim); font-size: 0.85rem;
+}

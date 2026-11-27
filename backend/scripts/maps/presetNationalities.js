@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 
 // Podaci o nacionalnostima ugradjenih mapa (REQ-SW-644): nationalities/<id>.json nosi zivi sastav gradova i
 // faktore nataliteta po naciji; shema rodjenih = sastav x faktor, normalizovano na 100 (jedna decimala).
+// Opciono populations: { grad: broj stanovnika } - istorijska tezina grada (REQ-SW-710).
 const DATA_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), 'nationalities');
 const SCALE = 1000;
 
@@ -29,7 +30,11 @@ function loadPresetNationalities(mapId) {
     nationalities: source.nationalities,
     stateNationalities: source.stateNationalities,
     cities: Object.fromEntries(Object.entries(source.cities).map(([name, living]) => [
-      name, { nationalities: living, birthNationalities: deriveBirthShares(living, source.fertility ?? {}) }
+      name, {
+        nationalities: living,
+        birthNationalities: deriveBirthShares(living, source.fertility ?? {}),
+        ...(source.populations?.[name] ? { population: source.populations[name] } : {})
+      }
     ]))
   };
 }

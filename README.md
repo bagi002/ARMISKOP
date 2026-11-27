@@ -1949,6 +1949,30 @@ cd backend && node scripts/seedBalkan1960.js
 
 Skripta ispisuje `simulationId` i putanju mape `/simulations/<id>/map`.
 
+### Istorijski gradovi i teritorijalne pretenzije (REQ-SW-710..712)
+- Mapa sa spiskom imena gradova stvara **svaki** imenovani grad (do 40 po teritoriji); broj po povrsini
+  vazi samo bez imena. `population` u `scenario.cities` je istorijska velicina grada i odredjuje koliki
+  dio stanovnistva drzave dobija grad.
+- Balkan 1960 ima 189 gradova (Krajina, Slavonija, Bosna, Vojvodina, Sandzak, Kosovo, zapadna Makedonija,
+  Pirin, Egejska Makedonija, Zapadna Trakija, Sjeverni Epir, Erdelj, Dobrudza) sa sastavom po popisima
+  1956-1961 i ciljevima po periodima (npr. Srbija: RSK/RS od 1990, Kosovo od 1998; Grcka: Sjeverni Epir,
+  jace za vrijeme hunte; Albanija: Republika Kosovo 1997-2008).
+- Cilj **Teritorijalna pretenzija** (`control_cities`) je trajan: drzava koja drzi trazeni grad daje povod
+  za rat, a u ratu protiv nje ministar odbrane dodaje vojsci "Zauzmi gradove" ispred napada.
+- Novi gradovi u gotovu mapu (pa osvjezavanje scenarija):
+
+```bash
+node backend/scripts/maps/addPresetCities.js balkan-1960
+node backend/scripts/maps/applyPresetNationalities.js
+```
+
+- Partija u toku (prvo bez `--apply` za pregled; `--apply` pravi kopiju baze u `backend/data/backups`):
+
+```bash
+node backend/scripts/addSimulationCities.js <simulationId> balkan-1997-live --apply
+node backend/scripts/setSimulationGoals.js <simulationId> balkan-1997-2011 --apply
+```
+
 ## Scenarij Balkan 1997 (REQ-SW-640)
 Ugradjena mapa bez Jugoslavije (startYear 1997): Slovenija, Hrvatska, BiH
 (konfederacija Republika Srpska + Federacija BiH, Dayton granica), Srbija

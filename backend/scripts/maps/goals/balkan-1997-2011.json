@@ -1,0 +1,63 @@
+{
+  "id": "balkan-1997-2011",
+  "note": "Nacionalni ciljevi za partiju na mapi Balkan 1997 oko 2011 (REQ-SW-712): teritorijalne pretenzije koje imaju istorijski smisao. Imena drzava i gradova su imena u partiji; drzava igraca se preskace.",
+  "stateGoals": {
+    "Slovenija": [
+      { "kind": "economic_power", "priority": 1, "params": {} },
+      { "kind": "status_quo", "priority": 2, "params": {} },
+      { "kind": "protect_kin", "priority": 3, "params": {} }
+    ],
+    "Hrvatska": [
+      { "kind": "control_cities", "priority": 1, "params": { "cityNames": ["Knin", "Vukovar", "Glina", "Benkovac", "Pakrac", "Beli Manastir", "Korenica", "Vojnic"] } },
+      { "kind": "protect_kin", "priority": 2, "params": {} },
+      { "kind": "economic_power", "priority": 3, "params": {} },
+      { "kind": "form_state", "priority": 4, "params": { "formedStateName": "Herceg Bosna", "hostStateName": "Federacija BiH", "cityNames": ["Mostar", "Siroki Brijeg", "Livno"] } }
+    ],
+    "Federacija BiH": [
+      { "kind": "control_cities", "priority": 1, "params": { "cityNames": ["Banja Luka", "Bijeljina", "Prijedor", "Zvornik", "Foca", "Doboj", "Brcko", "Visegrad"] } },
+      { "kind": "status_quo", "priority": 2, "params": {} },
+      { "kind": "economic_power", "priority": 3, "params": {} }
+    ],
+    "Crna Gora": [
+      { "kind": "economic_power", "priority": 1, "params": {} },
+      { "kind": "status_quo", "priority": 2, "params": {} },
+      { "kind": "alliance_with", "priority": 3, "params": { "stateName": "Srbija" } }
+    ],
+    "Makedonija": [
+      { "kind": "status_quo", "priority": 1, "params": {} },
+      { "kind": "control_cities", "priority": 2, "params": { "cityNames": ["Tetovo", "Gostivar", "Kumanovo", "Debar", "Struga"] } },
+      { "kind": "economic_power", "priority": 3, "params": {} },
+      { "kind": "protect_kin", "priority": 4, "params": {} }
+    ],
+    "Bugarska": [
+      { "kind": "economic_power", "priority": 1, "params": {} },
+      { "kind": "status_quo", "priority": 2, "params": {} },
+      { "kind": "protect_kin", "priority": 3, "params": {} },
+      { "kind": "control_cities", "priority": 4, "params": { "cityNames": ["Dimitrovgrad"] } }
+    ],
+    "Grcka": [
+      { "kind": "status_quo", "priority": 1, "params": {} },
+      { "kind": "economic_power", "priority": 2, "params": {} },
+      { "kind": "protect_kin", "priority": 3, "params": {} },
+      { "kind": "control_cities", "priority": 4, "params": { "cityNames": ["Djirokastra", "Saranda"] } }
+    ],
+    "Albanija": [
+      { "kind": "protect_kin", "priority": 1, "params": {} },
+      { "kind": "form_state", "priority": 2, "params": { "formedStateName": "Republika Kosovo", "hostStateName": "Srbija", "cityNames": ["Pristina", "Prizren", "Djakovica", "Pec"] } },
+      { "kind": "economic_power", "priority": 3, "params": {} },
+      { "kind": "control_cities", "priority": 4, "params": { "cityNames": ["Igumenica"] } }
+    ],
+    "Rumunija": [
+      { "kind": "economic_power", "priority": 1, "params": {} },
+      { "kind": "status_quo", "priority": 2, "params": {} },
+      { "kind": "protect_kin", "priority": 3, "params": {} },
+      { "kind": "control_cities", "priority": 4, "params": { "cityNames": ["Dobric", "Silistra"] } }
+    ],
+    "Madjarska": [
+      { "kind": "protect_kin", "priority": 1, "params": {} },
+      { "kind": "economic_power", "priority": 2, "params": {} },
+      { "kind": "status_quo", "priority": 3, "params": {} },
+      { "kind": "control_cities", "priority": 4, "params": { "cityNames": ["Subotica", "Senta", "Targu Mures", "Miercurea Ciuc", "Sfantu Gheorghe"] } }
+    ]
+  }
+}
