@@ -5,6 +5,7 @@ import { distanceKm, sumStrengthNear, THREAT_RADIUS_KM } from './generalGeometry
 import { buildGoalSectors } from './generalSectorPlanner.js';
 import { planBattles } from './generalBattlePlanner.js';
 import { planPeaceDeployment } from './generalPeacePlanner.js';
+import { planGuerrillaMoves } from './generalGuerrillaPlanner.js';
 import { ARRIVED_KM, assignSectors, moveAction } from './generalSectorAssign.js';
 
 // general.moveFight (REQ-SW-392..394, REQ-SW-559): bitke, rezerva, dodjela sektorima i avijacija.
@@ -70,6 +71,8 @@ function peaceOrders(world, pool, params, notes) {
 }
 
 function planMoveFight(world, params) {
+  // Vlada u egzilu: gerila izbjegava bitke umjesto rasporeda po sektorima (REQ-SW-701).
+  if (world.guerrilla) return planGuerrillaMoves(world, params);
   const goals = resolveEffectiveGoals(world.goals);
   const pool = resolveFreeBlocks(world);
   const freeIds = new Set(pool.flatMap((block) => block.unitIds));

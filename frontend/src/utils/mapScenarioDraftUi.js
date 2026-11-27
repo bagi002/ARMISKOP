@@ -1,4 +1,5 @@
 import { emptyMapScenario, pruneMapScenario } from '../../../shared/game/mapScenario.js';
+import { renameInGoalEntry } from './mapScenarioGoalRename.js';
 
 // Nacrt scenarija u editoru mapa (REQ-SW-607): vojske po imenu drzave + helperi za KF udio.
 const emptyScenario = () => emptyMapScenario();
@@ -125,17 +126,22 @@ function renameScenarioStateKey(scenario, oldName, newName) {
     const { [oldName]: titular, ...others } = scenario.stateNationalities;
     next.stateNationalities = { ...others, [newName]: titular };
   }
+  // Istorijska imena prate preimenovanu drzavu (REQ-SW-709).
+  if (scenario.nameSchedule && Object.prototype.hasOwnProperty.call(scenario.nameSchedule, oldName)) {
+    const { [oldName]: names, ...others } = scenario.nameSchedule;
+    next.nameSchedule = { ...others, [newName]: names };
+  } else if (scenario.nameSchedule) {
+    next.nameSchedule = scenario.nameSchedule;
+  }
   if (scenario.stateGoals) {
     const stateGoals = { ...scenario.stateGoals };
     if (Object.prototype.hasOwnProperty.call(stateGoals, oldName)) {
       stateGoals[newName] = stateGoals[oldName];
       delete stateGoals[oldName];
     }
-    for (const [owner, goals] of Object.entries(stateGoals)) {
-      stateGoals[owner] = (goals ?? []).map((goal) => {
-        if (!goal?.params?.stateName || goal.params.stateName !== oldName) return goal;
-        return { ...goal, params: { ...goal.params, stateName: newName } };
-      });
+    // Lista ili zapis sa rasporedom (REQ-SW-704): oba formata, i drzava domacin form_state.
+    for (const [owner, entry] of Object.entries(stateGoals)) {
+      stateGoals[owner] = renameInGoalEntry(entry, oldName, newName);
     }
     next.stateGoals = stateGoals;
   }

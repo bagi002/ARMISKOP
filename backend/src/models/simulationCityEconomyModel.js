@@ -12,7 +12,8 @@ import { resolveCityOccupation } from './simulationCityOccupationModel.js';
 // nacionalnosti okupatora (REQ-SW-215), pa porez dijaspore vladama u egzilu (REQ-SW-217).
 // Bonusi vlade drzave koja drzi grad (Poreznik, Industrijalac; REQ-SW-308) uvecavaju porez i prihod fabrika.
 // context: { map, compositions: Map(cityId -> Map(nationalityId -> broj)), nationalityByState: Map(stateId -> id),
-//            exilesByNationality: Map(nationalityId -> [stateId]), governmentBonuses?: Map(stateId -> bonusi) }.
+//            exilesByNationality: Map(nationalityId -> [stateId]), jurisdictionOf?: Map(exileId -> stateId),
+//            governmentBonuses?: Map(stateId -> bonusi) }.
 function resolveCityEconomy(city, factories = [], context = {}) {
   const occupation = resolveCityOccupation(context.map ?? null, city);
   const composition = context.compositions?.get(city.id) ?? null;
@@ -20,7 +21,9 @@ function resolveCityEconomy(city, factories = [], context = {}) {
   const bonuses = context.governmentBonuses?.get(Number(city.stateId)) ?? {};
   const base = applyGovernmentIncome(resolveCityIncome(city.population, factories), bonuses);
   const income = resolveOccupiedCityIncome(base, penaltyApplied);
-  const split = splitDiasporaTax(income.taxIncome, composition, context.exilesByNationality);
+  const split = splitDiasporaTax(income.taxIncome, composition, context.exilesByNationality, context.jurisdictionOf
+    ? { cityStateId: Number(city.stateId), jurisdictionOf: context.jurisdictionOf }
+    : null);
   return {
     occupation: { ...occupation, penaltyApplied },
     income: { ...income, taxIncome: split.hostTaxIncome, diasporaTax: split.diasporaTax },

@@ -11,6 +11,7 @@ import { ensureConfederationCapitalSchema } from './confederationCapitalSchema.j
 import { ensurePeaceNegotiationSchema } from './peaceNegotiationSchema.js';
 import { ensureConfederationRulesSchema } from './confederationRulesSchema.js';
 import { ensureNationalGoalSchema } from './nationalGoalSchema.js';
+import { ensureStateNameScheduleSchema } from './stateNameScheduleSchema.js';
 
 // Seme sistema nad drzavom (multiplayer, hronika, budzetske kase, budzeti vojski, vlada, mandati ministara, diplomatija,
 // ciljevi generala, profil i budzet premijera, glavni grad konfederacije, nacionalni ciljevi);
@@ -29,6 +30,7 @@ async function ensureStateSystemsSchema(run, all) {
   await ensurePeaceNegotiationSchema(run);
   await ensureConfederationRulesSchema(run, all);
   await ensureNationalGoalSchema(run);
+  await ensureStateNameScheduleSchema(run);
 }
 
 export { ensureStateSystemsSchema };

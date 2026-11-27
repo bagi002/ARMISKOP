@@ -93,7 +93,9 @@ function describeTemplateStartProblem(template) {
 // Scenario (REQ-SW-606) je opcion; vraca normalizovan scenario ili baca gresku.
 function resolveTemplateScenario(template) {
   const result = normalizeMapScenario(template.scenario, listTemplateStateNames(template), {
-    memberNames: listTemplateMemberNames(template), cityNames: listTemplateCityNames(template)
+    memberNames: listTemplateMemberNames(template),
+    cityNames: listTemplateCityNames(template),
+    startYear: template.suggestedStartYear ?? null
   });
   if (result.error) throw new Error(result.error);
   return result.scenario;

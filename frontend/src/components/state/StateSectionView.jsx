@@ -1,5 +1,6 @@
 import StateArmyPanel from '../StateArmyPanel';
 import StateUprisingPanel from '../StateUprisingPanel';
+import StateGuerrillaPanel from '../StateGuerrillaPanel';
 import StateGovernmentTab from '../government/StateGovernmentTab';
 import StateRelationsTab from '../diplomacy/StateRelationsTab';
 import { findSectionGroup } from '../../utils/stateSectionsUi';
@@ -14,7 +15,7 @@ import StatePeopleTab from './StatePeopleTab';
 
 const SECTION_DESCRIPTIONS = Object.freeze({
   overview: 'Sta ceka tvoju odluku i kako drzava stoji.',
-  uprising: 'Drzava nema teritoriju; ustankom vraca gradove.',
+  uprising: 'Drzava nema teritoriju; gerila se sprema, a ustankom vraca gradove.',
   economy: 'Novac drzave: obracun, budzeti, krediti i obaveze.',
   government: 'Premijer, ministri i odluke vlade.',
   people: 'Stanovnistvo, zaposlenost, nacionalnosti i obrazovanje.',
@@ -30,7 +31,13 @@ function renderContent(sectionKey, props) {
   const { state, armies, armyCategories, armyPoints, armySoldiers, armyFormationSoldiers } = record;
   const showMembers = state.isConfederation;
   switch (sectionKey) {
-    case 'uprising': return <StateUprisingPanel simulationId={simulationId} state={state} />;
+    case 'uprising':
+      return (
+        <>
+          <StateUprisingPanel simulationId={simulationId} state={state} />
+          <StateGuerrillaPanel simulationId={simulationId} state={state} />
+        </>
+      );
     case 'economy': return <StateEconomyTab simulationId={simulationId} stateId={stateId} finances={finances} />;
     case 'government': return <StateGovernmentTab simulationId={simulationId} stateId={stateId} />;
     case 'people': return <StatePeopleTab simulationId={simulationId} record={record} statistics={statistics} />;

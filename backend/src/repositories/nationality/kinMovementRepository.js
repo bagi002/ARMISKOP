@@ -20,15 +20,16 @@ async function listKinMovements(simulationId, sponsorStateId) {
   }));
 }
 
-// Drzava bez teritorije koju vodi igrac sponzora. cities_seeded = 1: ne dobija izmisljene gradove kad dobije zemlju.
+// Drzava bez teritorije; vodi je AI ili igrac koji je presao sa sponzora (REQ-SW-706). cities_seeded = 1: ne dobija izmisljene gradove kad dobije zemlju.
 // hostStateId: drzava dijaspore zbog koje je vlada osnovana (REQ-SW-657).
-async function insertKinMovement(simulationId, { name, nationalityId, sponsor, turnNumber, hostStateId = null }) {
+// playerId: ko vodi pokret (null = AI, REQ-SW-706).
+async function insertKinMovement(simulationId, { name, nationalityId, sponsor, turnNumber, hostStateId = null, playerId = null }) {
   const used = (await all('SELECT color FROM simulation_states WHERE simulation_id = ? AND color IS NOT NULL;', [simulationId]))
     .map((row) => row.color);
   const inserted = await run(
     `INSERT INTO simulation_states (simulation_id, name, starting_budget, territories, is_confederation, color, player_id, cities_seeded)
      VALUES (?, ?, 0, 0, 0, ?, ?, 1);`,
-    [simulationId, name, pickPaletteColor(used, used.length), sponsor.playerId]
+    [simulationId, name, pickPaletteColor(used, used.length), playerId]
   );
   const movementId = Number(inserted.lastID);
   await setTitularNationality(movementId, nationalityId);
@@ -37,7 +38,7 @@ async function insertKinMovement(simulationId, { name, nationalityId, sponsor, t
      VALUES (?, ?, ?, ?, ?);`,
     [movementId, simulationId, sponsor.id, turnNumber, hostStateId]
   );
-  return { id: movementId, name, budget: 0, hostStateId: hostStateId == null ? null : Number(hostStateId), playerId: sponsor.playerId };
+  return { id: movementId, name, budget: 0, hostStateId: hostStateId == null ? null : Number(hostStateId), playerId };
 }
 
 // Ujedinjenjem sponzora veza prelazi na domacina; pokret koji je sam domacin vise nema sponzora.

@@ -1,4 +1,4 @@
-import { PREMIER_POST, pickUprisingTarget, projectAppointment } from '../../../../shared/government/index.js';
+import { PREMIER_POST, isExileArmyReady, pickUprisingTarget, projectAppointment } from '../../../../shared/government/index.js';
 import { invalidatePhaseCache } from '../../repositories/cache/phaseCache.js';
 import { loadGovernmentWorkStateIds } from '../../repositories/confederationMembershipRepository.js';
 import { loadDiplomatEngineerIds } from '../../repositories/embassy/embassyRepository.js';
@@ -47,6 +47,10 @@ async function planUprising(world, params) {
   const options = await getUprisingOptionsRecord(world.simulationId, world.stateId);
   if (!options.canLaunch) return { actions: [], skipped: [], notes: [options.reason] };
   const points = await loadLatestArmyPoints(world.simulationId);
+  // Priprema (REQ-SW-703): bez dovoljno vojske vlada u egzilu jos gradi gerilu.
+  if (!isExileArmyReady(points.get(world.stateId) ?? 0, params)) {
+    return { actions: [], skipped: [], notes: [`Priprema: gradimo gerilu (vojni poeni ${Math.round(points.get(world.stateId) ?? 0)} od ${params.minOwnPoints ?? 1}).`] };
+  }
   const atWar = new Set((await listActiveWarSides(world.simulationId)).flatMap((war) => [...war.sides.A, ...war.sides.B]));
   const { pick, skipped } = pickUprisingTarget(options.targets, {
     ourPoints: points.get(world.stateId) ?? 0, pointsOf: (id) => points.get(id) ?? 0, atWar

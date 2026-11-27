@@ -100,6 +100,8 @@ async function buildVisibleMapUnits(simulationId, _viewer = null) {
       order,
       speed: row.group_type === 'unit' ? speedOf(row) : null,
       isBaseBound: row.group_type === 'unit' && isBaseBound(row.unit_type),
+      // Gerila vlade u egzilu (REQ-SW-698): susret samo na istoj celiji.
+      isGuerrilla: row.group_type === 'unit' && Number(row.is_guerrilla) === 1,
       engagedBattleId: engagedByGroup.get(id) ?? null
     };
   });

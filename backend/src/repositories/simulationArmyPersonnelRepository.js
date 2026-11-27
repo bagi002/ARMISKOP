@@ -9,6 +9,7 @@ import { ensureSoldiersAllowedByConfederation } from './confederation/confederat
 import { loadCityCompositions, writeCityComposition } from './simulationCityNationalityRepository.js';
 import { loadStateNationalityMap } from './nationality/nationalityCatalogRepository.js';
 import { findSimulationMap } from './simulationMapRepository.js';
+import { loadExileJurisdictions } from './exile/exileJurisdictionRepository.js';
 
 // Regrutacija i demobilizacija (REQ-SW-319). Poziva se unutar transakcije pozivaoca.
 async function listConfederationMemberIds(simulationId, confederationId) {
@@ -49,13 +50,16 @@ async function loadPersonnelPool(simulationId, stateId) {
   const cities = await all('SELECT id, state_id, map_cell, population FROM simulation_cities WHERE simulation_id = ?;', [simulationId]);
   const compositions = await loadCityCompositions(simulationId);
   const nationalityByState = await loadStateNationalityMap(simulationId);
+  const map = await findSimulationMap(simulationId);
+  const { exileStateIds, jurisdictionOf } = await loadExileJurisdictions(simulationId, map);
   const pool = buildPersonnelPool({
     cities,
     compositions,
     sourceStateIds: await resolveSourceStateIds(simulationId, stateId),
     nationalityId: nationalityByState.get(Number(stateId)),
     nationalityByState,
-    map: await findSimulationMap(simulationId)
+    map,
+    jurisdictionStateId: exileStateIds.has(Number(stateId)) ? (jurisdictionOf.get(Number(stateId)) ?? null) : undefined
   });
   return { pool, compositions };
 }

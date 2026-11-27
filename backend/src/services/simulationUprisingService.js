@@ -4,7 +4,8 @@ import { bonusesOf, loadSimulationGovernmentBonuses } from '../repositories/simu
 import { createMapDomain } from '../models/simulationMapModel.js';
 import { planUprisingTerritory, resolveUprisingBlocker, selectUprisingCities } from '../models/simulationUprisingModel.js';
 import { listReservedBattleLocals } from '../repositories/simulationBattleMapPlacementRepository.js';
-import { listExileStateIds } from '../repositories/simulationCityEconomyContextRepository.js';
+import { loadExileJurisdictions } from '../repositories/exile/exileJurisdictionRepository.js';
+import { clearStateGuerrilla } from '../repositories/exile/guerrillaRepository.js';
 import { loadCityCompositions } from '../repositories/simulationCityNationalityRepository.js';
 import { listSimulationCities } from '../repositories/simulationCityRepository.js';
 import { loadStateNationalityMap } from '../repositories/nationality/nationalityCatalogRepository.js';
@@ -31,8 +32,10 @@ async function loadUprisingContext(simulationId, stateId, { baseShare = UPRISING
   const state = states.find((entry) => entry.id === stateId) ?? null;
   if (!state) throw notFoundError('Drzava nije pronadjena u ovoj simulaciji.', 'state_not_found');
   const map = await findSimulationMap(simulationId);
-  const exileStateIds = await listExileStateIds(simulationId, map);
+  const { exileStateIds, jurisdictionOf } = await loadExileJurisdictions(simulationId, map);
   const isExile = exileStateIds.has(stateId);
+  // Vlada u egzilu dize ustanak samo u drzavi jurisdikcije (REQ-SW-697).
+  const jurisdictionId = isExile ? (jurisdictionOf.get(stateId) ?? null) : null;
   const blocker = map
     ? resolveUprisingBlocker({ state, isExile, inActiveWar: await isStateInActiveWar(simulationId, stateId) })
     : 'Simulacija nema mapu.';
@@ -44,7 +47,7 @@ async function loadUprisingContext(simulationId, stateId, { baseShare = UPRISING
   // Ustanak ne cilja drzavu iste titularne nacije: to je njena drzava, kao ni ranije sopstvena (REQ-SW-641).
   const targets = states
     .filter((target) => target.id !== stateId && !target.isConfederation && !target.isUnEntity && !exileStateIds.has(target.id)
-      && nationalityId !== null && titular.get(target.id) !== nationalityId)
+      && nationalityId !== null && titular.get(target.id) !== nationalityId && (!isExile || target.id === jurisdictionId))
     .map((target) => {
       // Red i mir u vladi ciljne drzave podize prag ustanka (REQ-SW-308).
       const threshold = resolveUprisingThreshold(bonusesOf(governmentBonuses, target.id), baseShare);
@@ -57,7 +60,8 @@ async function loadUprisingContext(simulationId, stateId, { baseShare = UPRISING
       };
     })
     .filter((target) => target.cities.length > 0);
-  return { state, nationalityId, map, isExile, blocker, cities, targets };
+  const jurisdiction = jurisdictionId === null ? null : { stateId: jurisdictionId, name: states.find((entry) => entry.id === jurisdictionId)?.name ?? '' };
+  return { state, nationalityId, map, isExile, blocker, cities, targets, jurisdiction };
 }
 
 function presentTargets(targets) {
@@ -68,10 +72,13 @@ async function getUprisingOptionsRecord(simulationIdValue, stateIdValue) {
   const simulationId = parsePositiveInteger(simulationIdValue, 'ID simulacije');
   const stateId = parsePositiveInteger(stateIdValue, 'ID drzave');
   const context = await loadUprisingContext(simulationId, stateId);
-  const reason = context.blocker
-    ?? (context.targets.length === 0 ? `Nijedna drzava nema grad sa vise od ${UPRISING_NATIONAL_SHARE * 100}% stanovnika ove nacionalnosti.` : null);
+  const noTargets = context.isExile && !context.jurisdiction
+    ? 'Vlada u egzilu nema jurisdikciju: nijedna drzava nema stanovnike ove nacionalnosti.'
+    : `Drzava jurisdikcije nema grad sa vise od ${UPRISING_NATIONAL_SHARE * 100}% stanovnika ove nacionalnosti.`;
+  const reason = context.blocker ?? (context.targets.length === 0 ? noTargets : null);
   return {
     isExile: context.isExile,
+    jurisdiction: context.jurisdiction,
     canLaunch: reason === null,
     reason,
     nationalSharePercent: UPRISING_NATIONAL_SHARE * 100,
@@ -86,7 +93,10 @@ async function executeUprising(simulationId, stateId, targetStateId, { baseShare
   if (context.blocker) throw conflictError(context.blocker, 'uprising_not_allowed');
   const target = context.targets.find((entry) => entry.stateId === targetStateId);
   if (!target) {
-    throw validationError(`Izabrana drzava nema nijedan grad sa vise od ${baseShare * 100}% stanovnika ove nacionalnosti.`, 'uprising_target_invalid');
+    throw validationError(
+      `Ustanak je moguc samo u drzavi jurisdikcije, u gradovima sa vise od ${baseShare * 100}% stanovnika ove nacionalnosti.`,
+      'uprising_target_invalid'
+    );
   }
 
   const domain = createMapDomain(context.map);
@@ -114,6 +124,8 @@ async function executeUprising(simulationId, stateId, targetStateId, { baseShare
     cityIds: plan.cityIds, cellCount: plan.locals.length
   });
   await syncSimulationCities(simulationId);
+  // Gerila prestaje sa ustankom: jedinice postaju regularne (REQ-SW-698).
+  await clearStateGuerrilla(simulationId, stateId);
   return { warId, cityIds: plan.cityIds, cellCount: plan.locals.length };
 }
 

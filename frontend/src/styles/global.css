@@ -34,6 +34,7 @@
 @import './simulation-army-orgchart.css';
 @import './simulation-army-drag-drop.css';
 @import './simulation-army-nodes.css';
+@import './simulation-army-node-toggle.css';
 @import './simulation-army-detail-head.css';
 @import './simulation-army-distribution.css';
 @import './army-page-overview.css';

@@ -98,6 +98,7 @@ async function listOrphanAiGovernmentStates(simulationId) {
        AND (
          s.is_confederation = 1
          OR EXISTS (SELECT 1 FROM simulation_armies a WHERE a.state_id = s.id)
+         OR EXISTS (SELECT 1 FROM simulation_kin_movements k WHERE k.movement_state_id = s.id)
          OR EXISTS (
            SELECT 1 FROM simulation_state_budget_pots p
            WHERE p.state_id = s.id AND p.balance > 10000

@@ -1,6 +1,7 @@
 // Gdje se vojska smije kretati (REQ-SW-348, REQ-SW-366, REQ-SW-555). relations (serijalizabilno):
-// { enemies, allies, ownStates, passage, freeMapStates? }. U miru svoja + prolaz/savez;
+// { enemies, allies, ownStates, passage, freeMapStates?, guerrillaHosts? }. U miru svoja + prolaz/savez;
 // u ratu jos neprijatelji i saveznici. freeMapStates (UN): bilo koja drzana celija.
+// guerrillaHosts: vlada u egzilu smije na celije drzave jurisdikcije (gerila, REQ-SW-698).
 function listOf(map, stateId) {
   return (map?.[String(stateId)] ?? []).map(Number);
 }
@@ -21,6 +22,7 @@ function resolveEnemyStates(relations, armyStateId) {
 function resolveAllowedHolders(relations, armyStateId) {
   const allowed = resolveOwnStates(relations, armyStateId);
   listOf(relations.passage, armyStateId).forEach((stateId) => allowed.add(stateId));
+  listOf(relations.guerrillaHosts, armyStateId).forEach((stateId) => allowed.add(stateId));
   const enemies = resolveEnemyStates(relations, armyStateId);
   if (enemies.size > 0) {
     enemies.forEach((stateId) => allowed.add(stateId));

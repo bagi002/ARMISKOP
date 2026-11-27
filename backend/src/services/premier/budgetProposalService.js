@@ -17,6 +17,7 @@ import { loadStateBudgetForecast } from '../stateFinance/stateBudgetPlanService.
 import { loadExpectedIncome } from '../finance/financeForecastService.js';
 import { loadStateGoalBias } from '../government/nationalGoalBiasService.js';
 import { loadSecessionMilitaryPressure } from '../confederation/confederationSecessionMilitaryService.js';
+import { loadExileJurisdictions } from '../../repositories/exile/exileJurisdictionRepository.js';
 
 // Predlozi budzeta ministara (REQ-SW-413): obavezno iz obaveza, zeljeno iz planera mandata ili zahtjeva vojski.
 const MINISTRY_OF_POT = Object.freeze({
@@ -120,6 +121,8 @@ async function loadBudgetInput(world, cycleTurns, profile) {
   const mandatoryNext = sumMandatoryByBudget(forecast.obligationItems);
   const incoming = splitIncomeByShares(expectedIncome, shares);
   const context = await loadMinistryContext(world.simulationId, 'education');
+  // Vlada u egzilu ulaze skoro samo u vojsku: ostale kase samo obaveze (REQ-SW-703).
+  const isExile = (await loadExileJurisdictions(world.simulationId)).exileStateIds.has(Number(world.stateId));
   const proposals = {};
   for (const key of BUDGET_KEYS) {
     const currentIncome = Math.max(0, incoming[key]) * cycleTurns;
@@ -129,6 +132,11 @@ async function loadBudgetInput(world, cycleTurns, profile) {
     let desire = { desired: 0, reasons: ['bez ministra spoljnih poslova: samo obaveze'] };
     if (key === STATE_BUDGET.MILITARY) {
       desire = await militaryDesire(world, cap, balances[key], mandatoryNext[key], cycleTurns);
+    } else if (isExile && key === STATE_BUDGET.INFRASTRUCTURE) {
+      // Rast nase nacije u jurisdikciji ide iz kase Infrastruktura (REQ-SW-707).
+      desire = { desired: Math.round(cap * 0.3), reasons: ['vlada u egzilu: rast nase nacije u gradovima jurisdikcije'] };
+    } else if (isExile) {
+      desire = { desired: 0, reasons: ['vlada u egzilu: priliv ide u vojsku'] };
     } else if (MINISTRY_OF_POT[key]) {
       desire = await ministryDesire(
         MINISTRY_OF_POT[key], context, world.stateId, cap, currentIncome, balances[key], mandatoryNext[key], cycleTurns

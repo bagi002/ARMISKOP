@@ -51,6 +51,15 @@ const politicsTemplates = {
     (p) => ({ title: `Ujedinjenje: ${p.state.name}`, body: `${p.absorbedName} se ujedinila sa drzavom ${p.state.name}. Teritorija, gradovi, vojska i obaveze sada su njeni; stanovnici zadrzavaju nacionalnost.` }),
     (p) => ({ title: `${p.absorbedName} i ${p.state.name} su jedna drzava`, body: `Dvije drzave istog naroda su se ujedinile pod imenom ${p.state.name}.` })
   ],
+  state_renamed: [
+    (p) => ({
+      title: p.oldName === p.state.name ? `${p.state.name}: nova vojska ${p.newArmyName}` : `${p.oldName} postaje ${p.state.name}`,
+      body: [
+        p.oldName === p.state.name ? '' : `Drzava ${p.oldName} od sada nosi ime ${p.state.name}${p.note ? ` (${p.note})` : ''}.`,
+        p.newArmyName ? `${p.oldArmyName} se preimenuje u ${p.newArmyName}.` : ''
+      ].filter(Boolean).join(' ')
+    })
+  ],
   un_treasury_empty: [
     (p) => ({ title: `Trezor UN je prazan`, body: `Ujedinjene nacije vise nemaju sredstava; pomoc i krediti cekaju nove uplate.`, details: [`Pre: ${formatMoney(p.previous)}`, `Sada: ${formatMoney(p.value)}`] }),
     (p) => ({ title: `UN bez novca`, body: `Trezor je pao na ${formatMoney(p.value)}; isplate se odlazu.` })

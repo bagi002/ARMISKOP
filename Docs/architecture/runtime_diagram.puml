@@ -4353,7 +4353,29 @@ Paper665 -> Trans665 : chronicle-opened -> ugasi prelaz
 participant "TurnProcessingOverlay" as Busy666
 Status665 -> Busy666 : processing = true -> pjescani sat
 Status665 -> Busy666 : processing = false -> ukloni
-@enduml
+
+' REQ-SW-697..703: vlada u egzilu - gerila, okrsaj i ustanak
+participant "applyMovementTurn" as Move698
+participant "guerrillaRepository" as GRepo698
+participant "runMovementTurn\n(battleContact: gerila 0 km)" as MoveModel698
+participant "guerrillaClashRepository" as Clash699
+participant "kinGovernmentService" as Kin702
+participant "exileUprisingPolicy" as Decide702
+participant "simulationUprisingService" as Upr697
+Move698 -> GRepo698 : syncGuerrillaFlags (ne-egzil -> brisi oznake)
+Move698 -> GRepo698 : ensureUnitPositions (gerila u gradu jurisdikcije, ne-gerila egzila van mape)
+Move698 -> MoveModel698 : korak kretanja (guerrillaHosts u pristupu)
+MoveModel698 --> Move698 : promjene, nove bitke (gerila samo na istoj celiji)
+Move698 -> Clash699 : applyGuerrillaClashes (ista celija, bez rata)
+Clash699 -> Clash699 : resolveGuerrillaClash -> gubici, povlacenje gerile, odnos -10
+Kin702 -> Decide702 : postojeci pokret: decideSponsorUprisingRequest
+alt odbija (poeni < 10% mete i odnos < -25)
+  Decide702 --> Kin702 : 409 movement_refused
+else prihvata
+  Kin702 -> Upr697 : executeUprising (meta = jurisdikcija)
+  Upr697 -> GRepo698 : clearGuerrillaFlags(stateId)
+end
+
 
 ' REQ-SW-556: tip misije mandata
 group REQ-SW-556 tip misije mandata UN
@@ -4589,9 +4611,48 @@ else Pauza > Tutorijal
   Host682 -> Store682 : restartTutorial
 end
 
-' REQ-SW-686: nacionalni ciljevi
+' REQ-SW-686 / REQ-SW-704 / REQ-SW-705: nacionalni ciljevi + goalSchedule + kin
 note over NextTurnService
-  Scenario stateGoals -> simulation_state_goals pri startu.
-  AI faze (foreign/premier/defense) citaju resolveGoalBias (GOAL_LEAN);
-  completable ciljevi se oznacavaju completed; GM vidi listu na Vladi.
+  REQ-SW-705 (korekcija): form_state je ispunjen tek kad drzava drzi teritoriju;
+  AI osniva/dize ustanak samo kad je domacin van sponzorove KF ili ima teznju >= 70;
+  nizi prag ustanka ide interno u launchSponsoredUprising (ne iz HTTP tijela).
 end note
+note over NextTurnService
+  Scenario stateGoals -> simulation_state_goals (+ goal_schedules) pri startu.
+  Na kraj godine: applyStateGoalScheduleTurn, pa applyFormStateGoalTurn
+  (AI found/fund/uprising za form_state/protect_kin).
+  Teznja independence != instant izlazak.
+  AI faze citaju resolveGoalBias (GOAL_LEAN); GM vidi listu na Vladi.
+end note
+
+' REQ-SW-706: osnivanje vlade u egzilu sa izborom kontrole
+participant "kinGovernmentService" as Kin706
+participant "kinControlService" as Ctrl706
+Kin706 -> Ctrl706 : applyExileControl(control)
+alt control = ai
+  Ctrl706 -> Ctrl706 : pokret player_id NULL + enableStateFullAi(pokret)
+else control = player
+  Ctrl706 -> Ctrl706 : pokret = igrac; sponzor player_id NULL + enableStateFullAi(sponzor)
+end
+' REQ-SW-707: foreign faza - AI vlada u egzilu ulaze u rast svoje nacije
+participant "applyCabinetTurns(foreign)" as Cab707
+participant "exileKinGrowthService" as Grow707
+Cab707 -> Grow707 : applyExileKinGrowthTurn
+Grow707 -> Grow707 : planExileKinGrowth (grad tik ispod 35%)
+participant "foreignBirthShareService" as Birth707
+Grow707 -> Birth707 : investForeignBirthShare (kasa Infrastruktura)
+
+
+' REQ-SW-709: promjena imena drzave
+participant "applyCabinetTurns(foreign)" as Cab709
+participant "stateNameScheduleService" as Names709
+participant "stateNameScheduleRepository" as NameRepo709
+Cab709 -> Names709 : applyStateNameScheduleTurn
+Names709 -> NameRepo709 : listStateNameScheduleRows (ime, clanstvo u KF, broj clanica)
+Names709 -> Names709 : resolveScheduledStateName (godina, independence, federation_rump)
+alt ime iz rasporeda i slobodno
+  Names709 -> NameRepo709 : renameState + renameArmy (vojska sa imenom iz scenarija)
+  Names709 -> NameRepo709 : insertStateNameChange -> hronika state_renamed
+end
+
+@enduml

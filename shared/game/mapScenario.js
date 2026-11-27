@@ -1,6 +1,7 @@
 import { normalizeScenarioNationalities, pruneScenarioNationalities } from './scenarioNationalities.js';
 import { normalizeScenarioConfederationRules } from './mapScenarioConfederation.js';
 import { normalizeScenarioStateGoals, pruneScenarioStateGoals } from './mapScenarioStateGoals.js';
+import { normalizeScenarioNameSchedules, pruneScenarioNameSchedules } from './mapScenarioNameSchedule.js';
 import { RELATION_MAX, RELATION_MIN, normalizeTreatyTerms } from '../diplomacy/index.js';
 import {
   DEFAULT_EQUAL_STARTING_INFRASTRUCTURE,
@@ -22,7 +23,8 @@ import { PERSONNEL_LIMITS, isUnitType } from '../weapons/unitFormationPolicy.js'
 //   relations / treaties: pocetna diplomatija.
 //   unMembers: ["Drzava", ...] - pocetne clanice UN (REQ-SW-640 / REQ-SW-646).
 //   nationalities / stateNationalities / cities: nacionalnosti (REQ-SW-641, scenarioNationalities.js).
-//   stateGoals: { "<drzava>": [{ kind, priority, params }] } - nacionalni AI ciljevi (REQ-SW-686).
+//   stateGoals: { "<drzava>": [{ kind, priority, params }] | { goals, goalSchedule } } - AI ciljevi (REQ-SW-686 / REQ-SW-704).
+//   nameSchedule: { "<drzava>": [{ fromYear?, event?, name, armyName?, note? }] } - istorijska imena (REQ-SW-709).
 const MAX_SCENARIO_ARMIES_PER_STATE = 12;
 
 function normalizeUnMembers(raw, knownNames) {
@@ -137,7 +139,7 @@ function emptyMapScenario() {
 }
 
 // memberNames (REQ-SW-611): clanice konfederacija, kljucevi za pravila konfederacije.
-function normalizeMapScenario(raw, stateNames, { memberNames = [], cityNames = null } = {}) {
+function normalizeMapScenario(raw, stateNames, { memberNames = [], cityNames = null, startYear = null } = {}) {
   if (raw === undefined || raw === null) return { scenario: emptyMapScenario() };
   if (typeof raw !== 'object' || Array.isArray(raw)) return fail('Scenario mape je neispravan.');
   const knownNames = new Set(stateNames);
@@ -158,8 +160,10 @@ function normalizeMapScenario(raw, stateNames, { memberNames = [], cityNames = n
   const national = normalizeScenarioNationalities(raw, stateNames, cityNames);
   if (national.error) return national;
   const cityNameSet = cityNames instanceof Set ? cityNames : (Array.isArray(cityNames) ? new Set(cityNames) : null);
-  const goals = normalizeScenarioStateGoals(raw.stateGoals, knownNames, cityNameSet);
+  const goals = normalizeScenarioStateGoals(raw.stateGoals, knownNames, cityNameSet, startYear);
   if (goals.error) return goals;
+  const names = normalizeScenarioNameSchedules(raw.nameSchedule, knownNames);
+  if (names.error) return names;
   const scenario = {
     ...national.fields,
     armies: armies.armies,
@@ -171,6 +175,7 @@ function normalizeMapScenario(raw, stateNames, { memberNames = [], cityNames = n
   if (infrastructure.startingInfrastructure !== null) scenario.startingInfrastructure = infrastructure.startingInfrastructure;
   if (Object.keys(rules.confederationRules).length) scenario.confederationRules = rules.confederationRules;
   if (Object.keys(goals.stateGoals).length) scenario.stateGoals = goals.stateGoals;
+  if (Object.keys(names.nameSchedule).length) scenario.nameSchedule = names.nameSchedule;
   return { scenario };
 }
 
@@ -195,6 +200,8 @@ function pruneMapScenario(raw, stateNames, cityNames = null) {
   }
   const stateGoals = pruneScenarioStateGoals(raw.stateGoals, known);
   if (Object.keys(stateGoals).length) pruned.stateGoals = stateGoals;
+  const nameSchedule = pruneScenarioNameSchedules(raw.nameSchedule, known);
+  if (Object.keys(nameSchedule).length) pruned.nameSchedule = nameSchedule;
   return pruned;
 }
 
@@ -210,7 +217,8 @@ function isScenarioEmpty(scenario) {
     && !(scenario.treaties ?? []).length
     && !Object.keys(scenario.confederationRules ?? {}).length
     && !(scenario.unMembers ?? []).length
-    && !Object.keys(scenario.stateGoals ?? {}).length;
+    && !Object.keys(scenario.stateGoals ?? {}).length
+    && !Object.keys(scenario.nameSchedule ?? {}).length;
 }
 
 function scenarioDefinesArmies(scenario, stateName) {

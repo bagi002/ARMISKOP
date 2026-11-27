@@ -1,8 +1,10 @@
 import { resolveBirthShareInvestmentCost } from './birthSharePolicy.js';
+import { UPRISING_NATIONAL_SHARE } from './exilePolicy.js';
 
 // Pomoc sunarodnicima u drugoj drzavi (REQ-SW-649, REQ-SW-650).
 const FOREIGN_BIRTH_SHARE_MULTIPLIER = 3;
-const SPONSORED_UPRISING_SHARE = 0.5;
+// Isti prag kao za ustanak vlade u egzilu (REQ-SW-707).
+const SPONSORED_UPRISING_SHARE = UPRISING_NATIONAL_SHARE;
 const SPONSORED_UPRISING_COST_PER_RESIDENT = 0.5;
 const SPONSORED_UPRISING_MIN_COST = 20000;
 const EXILE_GOVERNMENT_MIN_FUND = 10000;

@@ -1,21 +1,26 @@
 import { isUprisingShare, resolveNationalShare, resolveUprisingRadius } from '../../../shared/economy/index.js';
 import { collectUprisingLocals } from '../../../shared/map/index.js';
 
-// Gradovi ciljne drzave u kojima je vise od 80% stanovnika nacionalnosti ustanka (REQ-SW-220);
+// Gradovi ciljne drzave u kojima je vise od 35% stanovnika nacionalnosti ustanka (REQ-SW-220, REQ-SW-707);
+// prstenovi teritorije rastu sa brojem sunarodnika u gradu (kinPopulation);
 // threshold je prag protiv ciljne drzave (Red i mir ga podize, REQ-SW-308).
 function selectUprisingCities(cities, compositions, { targetStateId, nationalityId, threshold = undefined }) {
   return cities
     .filter((city) => city.stateId === targetStateId)
     .map((city) => ({ city, share: resolveNationalShare(compositions.get(city.id), nationalityId) }))
     .filter((entry) => isUprisingShare(entry.share, threshold))
-    .map(({ city, share }) => ({
-      id: city.id,
-      name: city.name,
-      cell: city.cell,
-      population: city.population,
-      sharePercent: share * 100,
-      radius: resolveUprisingRadius(city.population)
-    }))
+    .map(({ city, share }) => {
+      const kinPopulation = Math.round((Number(city.population) || 0) * share);
+      return {
+        id: city.id,
+        name: city.name,
+        cell: city.cell,
+        population: city.population,
+        kinPopulation,
+        sharePercent: share * 100,
+        radius: resolveUprisingRadius(kinPopulation)
+      };
+    })
     .sort((left, right) => right.population - left.population || left.id - right.id);
 }
 

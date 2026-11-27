@@ -1,28 +1,47 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import useKinSupport from '../../hooks/useKinSupport';
-import { formatEur } from '../../utils/cityEconomyUi';
-import { ErrorState, LoadingState, useConfirm } from '../ui';
+import { formatEur, formatPopulation } from '../../utils/cityEconomyUi';
+import { describeController, sumKinAbroad } from '../../utils/kinSupportUi';
+import { ErrorState, GameTabs, LoadingState, StatTile, useConfirm } from '../ui';
 import KinBirthSection from './KinBirthSection';
 import KinMovementSection from './KinMovementSection';
 import KinUprisingSection from './KinUprisingSection';
 
-// Pomoc svojoj nacionalnosti u drugim drzavama (REQ-SW-649, REQ-SW-650).
+const TABS = Object.freeze([
+  { key: 'movement', label: 'Vlada u egzilu', hint: 'Osnivanje, jurisdikcija, ko vodi i uplate.' },
+  { key: 'uprising', label: 'Ustanak', hint: 'Finansiran ustanak u drzavi jurisdikcije.' },
+  { key: 'birth', label: 'Rast nacije', hint: 'Udio tvoje nacije u rodjenima tudjih gradova.' }
+]);
+
+// Sunarodnici u drugim drzavama (REQ-SW-649, REQ-SW-650, REQ-SW-706, REQ-SW-708): pregled pa tri taba.
 function KinSupportPanel({ simulationId, stateId }) {
   const navigate = useNavigate();
   const confirm = useConfirm();
   const { record, error, busy, act } = useKinSupport(simulationId, stateId);
+  const [tab, setTab] = useState('movement');
   const [typedName, setTypedName] = useState(null);
+  const [control, setControl] = useState('ai');
 
   if (!record) return error ? <ErrorState message={error} /> : <LoadingState message="Ucitavanje sunarodnika..." />;
   const name = typedName ?? `${record.nationality?.name ?? 'Sunarodnici'} - vlada u egzilu`;
+  const form = { name, setName: setTypedName, control, setControl };
+  const movement = record.movements.find((entry) => entry.isExile) ?? record.movements[0] ?? null;
 
-  const found = (amount, hostStateId) => act(
-    'government',
-    { name, amount, hostStateId },
-    `Osnovana je vlada u egzilu ${name}.`
-  );
-  const fund = (movement, amount) => act('funds', { movementStateId: movement.id, amount }, `${movement.name}: uplaceno ${formatEur(amount)}.`);
+  const confirmSwitch = async () => (control !== 'player' ? true : confirm({
+    title: 'Preci na novu vladu?',
+    message: 'Ti ces voditi novu vladu u egzilu, a tvoja sadasnja drzava od sada prelazi na AI. Ovo se ne moze vratiti.',
+    confirmLabel: 'Predji na novu vladu',
+    tone: 'red'
+  }));
+  const afterCreate = (result) => {
+    if (result?.control === 'player' && result.movementStateId) navigate(`/simulations/${simulationId}/states/${result.movementStateId}`);
+  };
+  const found = async (amount, hostStateId) => {
+    if (!(await confirmSwitch())) return;
+    afterCreate(await act('government', { name, amount, hostStateId, control }, `Osnovana je vlada u egzilu ${name}.`));
+  };
+  const fund = (target, amount) => act('funds', { movementStateId: target.id, amount }, `${target.name}: uplaceno ${formatEur(amount)}.`);
   const invest = (city, points) => act('birth-share', { cityId: city.id, points }, `${city.name}: povecan je udio tvoje nacije u rodjenima.`);
   const launch = async (target) => {
     const approved = await confirm({
@@ -31,19 +50,25 @@ function KinSupportPanel({ simulationId, stateId }) {
       confirmLabel: 'Finansiraj ustanak',
       tone: 'red'
     });
-    if (!approved) return;
-    const result = await act('uprising', { targetStateId: target.stateId, name }, 'Ustanak je poceo.');
+    if (!approved || !(record.activeMovement || (await confirmSwitch()))) return;
+    const result = await act('uprising', { targetStateId: target.stateId, name, control }, 'Ustanak je poceo.');
     if (result?.warId) navigate(`/simulations/${simulationId}/wars/${result.warId}`);
   };
 
   return (
     <div className="kin-support">
-      <div className="kin-columns">
-        <KinMovementSection simulationId={simulationId} record={record} name={name} onNameChange={setTypedName}
-          busy={busy} onFound={found} onFund={fund} />
-        <KinUprisingSection record={record} name={name} busy={busy} onLaunch={launch} />
+      <div className="kin-overview">
+        <StatTile label="Nacija" value={record.nationality?.name ?? '-'} hint={`${formatPopulation(sumKinAbroad(record.hosts))} van tvoje drzave`} />
+        <StatTile label="Vlada u egzilu" value={movement?.name ?? 'Nema'}
+          hint={movement ? `${movement.hostName || 'bez jurisdikcije'} · ${describeController(movement.controlledBy)}` : 'Osnuj je u prvom tabu'}
+          tone={movement ? 'gold' : 'neutral'} />
+        <StatTile label="Spoljne obaveze" value={formatEur(record.budgets.foreign)} hint="vlada u egzilu i ustanak" />
+        <StatTile label="Infrastruktura" value={formatEur(record.budgets.infrastructure)} hint="rast nacije" />
       </div>
-      <KinBirthSection record={record} busy={busy} onInvest={invest} />
+      <GameTabs tabs={TABS} activeKey={tab} onChange={setTab} label="Sunarodnici" />
+      {tab === 'movement' ? <KinMovementSection simulationId={simulationId} record={record} form={form} busy={busy} onFound={found} onFund={fund} /> : null}
+      {tab === 'uprising' ? <KinUprisingSection record={record} form={form} busy={busy} onLaunch={launch} /> : null}
+      {tab === 'birth' ? <KinBirthSection record={record} busy={busy} onInvest={invest} /> : null}
     </div>
   );
 }

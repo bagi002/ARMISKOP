@@ -33,11 +33,16 @@ async function planGrants(world, params) {
   const regular = await listRegularStateIds(world.simulationId);
   const points = await loadLatestArmyPoints(world.simulationId);
   const goalBias = await loadStateGoalBias(world.simulationId, world.stateId);
-  // Preferirani ciljevi (npr. RS) smiju biti i van susjedstva — dodaj favorite u kandidatsku listu.
+  // Preferirani ciljevi (npr. RS / kin pokret) smiju biti i van susjedstva — dodaj favorite u kandidatsku listu.
   const neighborIds = new Set([...world.neighborsOf(world.stateId)]);
   for (const stateId of goalBias.favorStateScores.keys()) neighborIds.add(Number(stateId));
   const neighbors = [...neighborIds].filter((id) => regular.has(id) && !world.ownStates.has(id) && !world.enemies.has(id))
-    .map((id) => ({ stateId: id, name: world.stateNames.get(id) ?? `Drzava ${id}`, relation: world.relationOf(world.stateId, id), points: points.get(id) ?? 0 }));
+    .map((id) => ({
+      stateId: id,
+      name: world.stateNames.get(id) ?? `Drzava ${id}`,
+      relation: world.relationOf(world.stateId, id),
+      points: points.get(id) ?? 0
+    }));
   const target = pickGrantTarget(neighbors, params, goalBias);
   if (!target) return { actions: [], skipped: [], notes: [`Nijedan susjed nema odnos od ${params.minRelation} do ${params.targetRelation}.`] };
   return { actions: [{ target, amount, reason: `Grant ${eur(amount)} drzavi ${target.name} (odnos ${Math.round(target.relation)})` }], skipped: [], notes: [] };

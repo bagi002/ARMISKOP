@@ -3,9 +3,12 @@ import {
   isNationalGoalKind,
   resolveNationalGoalLabel
 } from '../government/nationalGoalPolicy.js';
+import { findActiveGoalScheduleEntry, normalizeGoalSchedule } from '../government/stateGoalSchedulePolicy.js';
 import { cleanName, fail } from './mapScenarioNames.js';
 
-// Scenario stateGoals (REQ-SW-686): { "<drzava>": [{ kind, priority, params }] }.
+// Scenario stateGoals (REQ-SW-686 / REQ-SW-704):
+// { "<drzava>": [{ kind, priority, params }] }  — staticno
+// ili { "<drzava>": { goals?: [...], goalSchedule?: [{ fromYear, toYear?, goals }] } }
 
 function normalizeGoalParams(kind, raw = {}, knownNames, cityNames) {
   const source = raw && typeof raw === 'object' ? raw : {};
@@ -123,15 +126,50 @@ function normalizeStateGoalList(rawList, stateName, knownNames, cityNames) {
   return { goals: goals.sort((left, right) => left.priority - right.priority) };
 }
 
-function normalizeScenarioStateGoals(raw, knownNames, cityNames = null) {
+function normalizeStateGoalEntry(raw, stateName, knownNames, cityNames, startYear = null) {
+  const listFor = (rawList, label) => normalizeStateGoalList(rawList, label, knownNames, cityNames);
+
+  if (Array.isArray(raw)) {
+    const normalized = listFor(raw, stateName);
+    if (normalized.error) return normalized;
+    return { goals: normalized.goals, goalSchedule: [] };
+  }
+  if (!raw || typeof raw !== 'object') {
+    return fail(`Scenario: ciljevi drzave "${stateName}" moraju biti lista ili zapis sa goalSchedule.`);
+  }
+
+  const schedule = normalizeGoalSchedule(raw.goalSchedule, (rawList, label) => listFor(rawList, `${stateName}/${label}`));
+  if (schedule.error) return { error: `Scenario: ${stateName}: ${schedule.error}` };
+
+  let goals = [];
+  if (Array.isArray(raw.goals)) {
+    const normalized = listFor(raw.goals, stateName);
+    if (normalized.error) return normalized;
+    goals = normalized.goals;
+  } else if (schedule.schedule.length) {
+    const year = Number.isInteger(Number(startYear)) ? Number(startYear) : schedule.schedule[0].fromYear;
+    const active = findActiveGoalScheduleEntry(schedule.schedule, year);
+    goals = active?.goals ?? schedule.schedule[0].goals;
+  }
+
+  if (!goals.length && !schedule.schedule.length) {
+    return fail(`Scenario: "${stateName}" nema ciljeva ni rasporeda.`);
+  }
+  return { goals, goalSchedule: schedule.schedule };
+}
+
+function normalizeScenarioStateGoals(raw, knownNames, cityNames = null, startYear = null) {
   if (raw === undefined || raw === null) return { stateGoals: {} };
   if (typeof raw !== 'object' || Array.isArray(raw)) return fail('Ciljevi scenarija moraju biti zapis po imenu drzave.');
   const stateGoals = {};
-  for (const [stateName, list] of Object.entries(raw)) {
+  for (const [stateName, entry] of Object.entries(raw)) {
     if (!knownNames.has(stateName)) return fail(`Scenario: ciljevi za "${stateName}" — drzava ne postoji na mapi.`);
-    const normalized = normalizeStateGoalList(list, stateName, knownNames, cityNames);
+    const normalized = normalizeStateGoalEntry(entry, stateName, knownNames, cityNames, startYear);
     if (normalized.error) return normalized;
-    if (normalized.goals.length) stateGoals[stateName] = normalized.goals;
+    // Bez rasporeda ostaje legacy lista (kompatibilnost sa 1997 i testovima).
+    stateGoals[stateName] = normalized.goalSchedule.length
+      ? { goals: normalized.goals, goalSchedule: normalized.goalSchedule }
+      : normalized.goals;
   }
   return { stateGoals };
 }
@@ -142,7 +180,21 @@ function pruneScenarioStateGoals(raw, knownNames) {
   return Object.fromEntries(Object.entries(raw).filter(([name]) => known.has(name)));
 }
 
+// Za apply: vraca listu ciljeva iz zapisa (array legacy ili { goals }).
+function flattenStateGoalEntry(entry) {
+  if (Array.isArray(entry)) return entry;
+  if (entry && Array.isArray(entry.goals)) return entry.goals;
+  return [];
+}
+
+function scheduleOfStateGoalEntry(entry) {
+  if (!entry || Array.isArray(entry)) return [];
+  return Array.isArray(entry.goalSchedule) ? entry.goalSchedule : [];
+}
+
 export {
+  flattenStateGoalEntry,
   normalizeScenarioStateGoals,
-  pruneScenarioStateGoals
+  pruneScenarioStateGoals,
+  scheduleOfStateGoalEntry
 };

@@ -2696,7 +2696,32 @@ Paper665 --> Status665
 ' REQ-SW-666: ekran obrade poteza
 component "TurnProcessingOverlay\n(pjescani sat; REQ-SW-666)" as Busy666
 Busy666 --> Status665 : processing
-@enduml
+
+' REQ-SW-697..703: jurisdikcija vlade u egzilu, gerila, okrsaj bez rata, utociste, AI gerile
+package "Vlada u egzilu: jurisdikcija i gerila (REQ-SW-697..703)" {
+  component "exileJurisdictionPolicy\n(shared/economy)" as ExileJur697
+  component "exileJurisdictionRepository\n(kin host ili najvise nacionalnosti)" as ExileJurRepo697
+  component "guerrillaService + controller\nGET/POST /states/:id/guerrilla" as GuerrillaApi698
+  component "guerrillaRepository\n(oznake, sync, polozaj)" as GuerrillaRepo698
+  component "guerrillaPolicy (shared/movement)\nresolveGuerrillaClash, listGuerrillaClashes" as GuerrillaPolicy699
+  component "guerrillaClashRepository\n(gubici, povlacenje, odnos -10)" as GuerrillaClash699
+  component "generalGuerrillaPlanner\n(shared/military)" as GuerrillaAi701
+  component "exileUprisingPolicy\n(shared/government)" as ExileDecision702
+  component "StateGuerrillaPanel\n(sekcija Ustanak)" as GuerrillaUi698
+  database "simulation_army_groups.is_guerrilla\nsimulation_guerrilla_clashes" as GuerrillaDb698
+}
+ExileJurRepo697 --> ExileJur697
+CityEconomy035 --> ExileJurRepo697 : porez dijaspore samo iz jurisdikcije
+Uprising035 --> ExileJurRepo697 : meta = jurisdikcija
+GuerrillaApi698 --> GuerrillaRepo698
+GuerrillaRepo698 --> GuerrillaDb698
+GuerrillaRepo698 --> ExileJurRepo697 : grad pocetnog polozaja
+GuerrillaClash699 --> GuerrillaPolicy699
+GuerrillaClash699 --> GuerrillaDb698
+GuerrillaAi701 --> GuerrillaPolicy699 : izbjegavanje domacina
+KinGovBlock649 --> ExileDecision702 : zahtjev sponzora
+GuerrillaUi698 --> GuerrillaApi698
+
 
 ' REQ-SW-556: tipovi misije mandata
 component "War mandate mission modes\n(full_support / restore / defend; REQ-SW-556)" as Mandate556
@@ -2753,13 +2778,47 @@ TutorialHost682 --> TutorialAnchors683
 TutorialHost682 --> UiKit571
 PauseMenu572 --> TutorialHost682 : Ponovi tutorijal
 
-' REQ-SW-686 / REQ-SW-687 / REQ-SW-688: nacionalni ciljevi drzave
-component "scenario.stateGoals\n(normalize + editor)" as StateGoalsScenario686
+' REQ-SW-686 / REQ-SW-687 / REQ-SW-688 / REQ-SW-704 / REQ-SW-705: nacionalni ciljevi
+component "scenario.stateGoals\n(normalize + editor + goalSchedule)" as StateGoalsScenario686
 component "simulation_state_goals" as StateGoalsDb686
+component "simulation_state_goal_schedules" as StateGoalsSched704
+component "stateGoalScheduleService\n(godisnja zamjena AI)" as StateGoalsSchedSvc704
+component "formStateGoalService\n(found/fund/uprising)" as FormStateKin705
+component "kinGovernmentService\n(REQ-SW-649)" as KinGov649
 component "nationalGoalPolicy\n(GOAL_LEAN bias)" as StateGoalsBias686
 component "foreign / premier / defense\n(soft lean)" as StateGoalsAi686
 component "GM government panel\n(nationalGoals)" as StateGoalsGm686
 StateGoalsScenario686 --> StateGoalsDb686
+StateGoalsScenario686 --> StateGoalsSched704
+StateGoalsSched704 --> StateGoalsSchedSvc704
+StateGoalsSchedSvc704 --> StateGoalsDb686
+StateGoalsDb686 --> FormStateKin705
+FormStateKin705 --> KinGov649
 StateGoalsDb686 --> StateGoalsBias686
 StateGoalsBias686 --> StateGoalsAi686
 StateGoalsDb686 --> StateGoalsGm686
+
+' REQ-SW-706..708: kontrola nove vlade, prag 35% i rast nacije, kartica Sunarodnici
+component "kinControlService + exileControlPolicy\n(AI ili prelazak igraca)" as KinControl706
+component "enableStateFullAi\n(defenseAiBootstrapService)" as FullAi706
+component "exileKinGrowthService + exileKinGrowthPolicy\n(udio rodjenih u jurisdikciji)" as KinGrowth707
+component "KinSupportPanel\n(StatTile pregled + GameTabs: Vlada / Ustanak / Rast)" as KinUi708
+KinGovBlock649 --> KinControl706
+KinControl706 --> FullAi706
+KinGrowth707 --> KinBirthBlock650
+KinGrowth707 --> ExileJurRepo697
+KinUi708 --> KinApiBlock649
+
+
+' REQ-SW-709: istorijska imena drzava
+component "mapScenarioNameSchedule\n(shared/game: validacija + resolveScheduledStateName)" as NamePolicy709
+component "stateNameScheduleService\n(start partije + potez faza foreign)" as NameService709
+database "simulation_state_name_schedules\nsimulation_state_name_changes" as NameDb709
+component "MapEditorScenarioNamesCard\n(korak Scenario)" as NameUi709
+component "Hronika: state_renamed" as NameNews709
+NameService709 --> NamePolicy709
+NameService709 --> NameDb709
+NameNews709 --> NameDb709
+NameUi709 --> NamePolicy709
+
+@enduml

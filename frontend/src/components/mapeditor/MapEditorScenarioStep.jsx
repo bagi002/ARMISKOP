@@ -1,6 +1,7 @@
 import { listScenarioTargets } from '../../utils/mapScenarioDraftUi';
 import MapEditorScenarioArmyCard from './MapEditorScenarioArmyCard';
 import MapEditorScenarioGoalsCard from './MapEditorScenarioGoalsCard';
+import MapEditorScenarioNamesCard from './MapEditorScenarioNamesCard';
 
 // Korak Scenario (REQ-SW-607; nacionalnosti su poseban korak, REQ-SW-644): pocetne vojske po drzavi/clanici,
 // udio budzeta clanica konfederacije i nacionalni ciljevi (REQ-SW-687).
@@ -87,6 +88,14 @@ function MapEditorScenarioStep({ draft }) {
             />
           ))
         )}
+      </section>
+
+      <section className="me-scenario-goals-list" aria-label="Istorijska imena drzava">
+        <h4>Promjena imena</h4>
+        {targets.map((target) => (
+          <MapEditorScenarioNamesCard key={`names-${target.name}`} target={target} scenario={draft.scenario}
+            startYear={draft.startYear} onScenarioChange={draft.setScenario} />
+        ))}
       </section>
     </div>
   );

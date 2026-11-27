@@ -20,7 +20,7 @@ function StateArmyCard({ simulationId, army, showState, detail, canOpen }) {
           </Chip>
         ) : (
           <span className="ui-muted">
-            {!canOpen ? 'Detalji pripadaju vlasniku vojske' : detail?.error ? 'Detalji nisu dostupni' : 'Ucitavanje...'}
+            {!canOpen ? 'Detalji pripadaju vlasniku vojske' : detail?.error ? 'Detalji nisu dostupni' : 'Ucitavanje popune i bitaka...'}
           </span>
         )}
       </div>

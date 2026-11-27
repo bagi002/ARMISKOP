@@ -11,6 +11,10 @@ import { UN_HANDLER } from '../foreign/foreignUnHandler.js';
 import { INTERIOR_HANDLERS } from '../interior/interiorHandlers.js';
 import { createPlayerRightsProposals } from '../confederation/rightsProposePulse.js';
 import { applyMemberStanceTurn } from '../confederation/memberStanceScheduleService.js';
+import { applyFormStateGoalTurn } from '../government/formStateGoalService.js';
+import { applyStateGoalScheduleTurn } from '../government/stateGoalScheduleService.js';
+import { applyExileKinGrowthTurn } from '../exile/exileKinGrowthService.js';
+import { applyStateNameScheduleTurn } from '../stateNames/stateNameScheduleService.js';
 import { buildCabinetPreview, runCabinetPhase } from './cabinetRunner.js';
 
 // Ministri finansija, unutrasnjih i spoljnih poslova i usmerenje univerziteta u potezu (REQ-SW-424, REQ-SW-434, REQ-SW-452).
@@ -49,6 +53,30 @@ async function applyCabinetTurns(simulationId, phase) {
     await applyMemberStanceTurn(simulationId);
   } catch (error) {
     console.error('Raspored stava clanica nije odradjen:', error);
+  }
+  try {
+    // Istorijska imena drzava po godini ili dogadjaju (REQ-SW-709).
+    await applyStateNameScheduleTurn(simulationId);
+  } catch (error) {
+    console.error('Promjena imena drzava nije odradjena:', error);
+  }
+  try {
+    // Nacionalni ciljevi po godini (tezina ka nezavisnosti / form_state) — REQ-SW-704.
+    await applyStateGoalScheduleTurn(simulationId);
+  } catch (error) {
+    console.error('Raspored nacionalnih ciljeva nije odradjen:', error);
+  }
+  try {
+    // AI form_state / protect_kin preko vlade u egzilu (REQ-SW-705).
+    await applyFormStateGoalTurn(simulationId);
+  } catch (error) {
+    console.error('AI potjera form_state nije odradjena:', error);
+  }
+  try {
+    // AI vlada u egzilu ulaze u rast svoje nacije u jurisdikciji (REQ-SW-707).
+    await applyExileKinGrowthTurn(simulationId);
+  } catch (error) {
+    console.error('Rast nacije vlada u egzilu nije odradjen:', error);
   }
   try {
     await applyForeignConsent(simulationId);

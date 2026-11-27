@@ -7,19 +7,24 @@ Prijave iz menija pauze (**Esc → Podrska**). Ovaj README je **centralna tabla*
 
 Ažurira se automatski pri novoj prijavi i pri premještanju tiketa. Stanja: `open` → `in-progress` → `closed`.
 
-### Open (0)
+### Open (1)
 
-_Nema prijava._
+| Fajl | Tip | Naslov | Stranica |
+| --- | --- | --- | --- |
+| [`2026-11-27_16-10-44-310_bug_konzola-uz-bug.md`](./open/2026-11-27_16-10-44-310_bug_konzola-uz-bug.md) | bug | Konzola uz bug | `/simulations/1/armies/2` |
 
 ### In progress (0)
 
 _Nema prijava._
 
-### Closed (54)
+### Closed (57)
 
 | Fajl | Tip | Naslov | Stranica |
 | --- | --- | --- | --- |
-| [`2026-11-23_21-55-00-000_bug_ujedinjenje-igrac-preuzima-host.md`](./closed/2026-11-23_21-55-00-000_bug_ujedinjenje-igrac-preuzima-host.md) | bug | Ujedinjenje - igrac preuzima AI host | `/simulations (ujedinjenje)` |
+| [`2026-11-27_15-22-31-573_bug_smanjenje-praga.md`](./closed/2026-11-27_15-22-31-573_bug_smanjenje-praga.md) | bug | smanjenje praga | `/simulations/245/states/1118?tab=uprising` |
+| [`2026-11-27_15-19-44-781_bug_osnovana-ustanicka-vlada.md`](./closed/2026-11-27_15-19-44-781_bug_osnovana-ustanicka-vlada.md) | bug | osnovana ustanicka vlada | `/simulations/245/states/1118?tab=relations` |
+| [`2026-11-27_15-18-10-817_improvement_odnosi.md`](./closed/2026-11-27_15-18-10-817_improvement_odnosi.md) | improvement | Odnosi | `/simulations/245/states/1061?tab=relations&panel=kin` |
+| [`2026-11-23_21-55-00-000_bug_ujedinjenje-igrac-preuzima-host.md`](./closed/2026-11-23_21-55-00-000_bug_ujedinjenje-igrac-preuzima-host.md) | bug | Ujedinjenje - igrac ne preuzima AI domacina | `/simulations (ujedinjenje RS ↔ Srbija)` |
 | [`2026-11-23_19-58-04-243_bug_narudzbe-nemoguce.md`](./closed/2026-11-23_19-58-04-243_bug_narudzbe-nemoguce.md) | bug | NArudzbe nemoguce | `/simulations/245/armies/255` |
 | [`2026-11-23_19-18-37-475_bug_bih-konfederacija-buzet.md`](./closed/2026-11-23_19-18-37-475_bug_bih-konfederacija-buzet.md) | bug | BiH konfederacija - buzet | `/simulations/245/statistics?tab=states` |
 | [`2026-11-22_22-50-58-704_bug_lazno-prihvatanje.md`](./closed/2026-11-22_22-50-58-704_bug_lazno-prihvatanje.md) | bug | Lazno prihvatanje | `/simulations/245/states/1059?tab=relations&panel=confederation` |

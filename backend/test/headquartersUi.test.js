@@ -88,7 +88,8 @@ test('Moja drzava: otvorene stavke sa brojem i odredistem, drzave igraca sa link
   assert.equal(items[3].to, '/simulations/7/wars?tab=peace');
   assert.equal(items[0].action, 'dispatch');
   assert.equal(items[1].action, 'inbox');
-  assert.equal(items[2].to, '/simulations/7/diplomacy');
+  // REQ-SW-661: dolazne ponude otvaraju dosije na Sredistu, ne stranicu Diplomatije.
+  assert.equal(items[2].action, 'inbound-mail');
   assert.equal(countOpenItems(summary), 7);
   assert.equal(countOpenItems(null), 0);
   const rows = buildOwnedStateRows(STATES, [1], 7);

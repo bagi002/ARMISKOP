@@ -284,7 +284,13 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
     zajedno sa biasom i zeljom
     pomjera pragove KF: jaka separatisticka clanica dobija ustupke i mir, slaba separatisticka cvrst stav i
     rat na nezavisnost, slaba lojalna stroza prava; KF bez igraca jednom godisnje mijenja odnos prema clanici.
-    Balkan 1960 (SFRJ) ima istorijske rasporede; Balkan 1997 ima trajan stav: FBiH +50 / 0% (jaka BiH),
+    Balkan 1960 (SFRJ) ima istorijske rasporede stava i nacionalnih ciljeva (REQ-SW-688 / REQ-SW-704 / REQ-SW-705):
+    clanice daju 95% doprinosa, bez UN/vojske; od 1980 HR/MK (i SI) teze nezavisnosti, BiH od 1985
+    (teznja = AI bias, ne instant izlazak); Srbija od 1990 protect_kin + form_state RSK pa RS
+    (AI osniva vladu u egzilu i sponzorise ustanak tek kad se domacin odvaja, teznja >= 70:
+    Hrvatska od 1990, BiH od 1992; Knin za RSK, Banja Luka za RS). Cilj je ispunjen tek kad
+    nova drzava drzi teritoriju. FNRJ, Bugarska, Grcka, Albanija i Rumunija su clanice UN.
+    Balkan 1997 ima trajan stav: FBiH +50 / 0% (jaka BiH),
     RS −40 / 75% (odcjepljenje). Postojece partije iz tih mapa to dobijaju jednokratnom migracijom pri startu
     backenda (REQ-SW-672 / REQ-SW-675);
     primi postojecu clanicu na Upravljanju; izlazak preko nezavisnosti
@@ -1626,7 +1632,7 @@ Tri AI funkcije drzave (postovi `finance`, `interior`, `foreign`) GM ukljucuje u
    - `foreign.confederation`: zahtjev za pristup konfederaciji sa dobrim odnosom (odluka konfederacije), izlazak kada odnos padne ispod `leaveRelation`, ili (uz `leaveForKinState`) kada postoji samostalna drzava iste titularne nacionalnosti — clanica prvo stice nezavisnost pa tek onda moze ujedinjenje (REQ-SW-645); podesavanje procenta doprinosa.
    - `foreign.peaceTerms`: sablon ponude mira premijera - 1 prekid vatre na N poteza, 2 status quo, 3 zadrzi okupirano, uz opcione reparacije (% bruto prihoda K poteza). Ponuda koja stigne ocjenjuje se po uslovima, a konacnu odluku donosi premijer.
    - `interior.occupied`: gradove koje drzimo a nisu zvanicno nasi upisuje u mandate industrije, infrastrukture i obrazovanja kao "Prvo ovdje" (udio nase nacionalnosti iznad praga), "Normalno" ili "Nikad" (ispod praga ili rat sa zvanicnim vlasnikom).
-   - `interior.uprising`: vlada u egzilu pokrece ustanak kada meta ima dovoljno gradova iznad praga i procjena snage je povoljna.
+   - `interior.uprising`: vlada u egzilu prvo gradi gerilu (`minOwnPoints`), pa pokrece ustanak u drzavi jurisdikcije kada meta ima dovoljno gradova iznad praga i procjena snage je povoljna.
    - `foreign.consent` (na kraju faze): odgovara na odluke drugih drzava - zahtjev i ponuda kredita, pristup nasoj konfederaciji, poziv saveznika u rat. Bez ove opcije odluku donosi GM (u multiplayeru vlasnik drzave).
 
 **Prijevremena otplata (GM):** na kartici **Ekonomija → Krediti** aktivni MMF kredit ili kredit druge drzave ima dugme **Prijevremena otplata**. Ostatak duga (sa ugovorenom kamatom) placa se odmah iz spoljne kase. Kredit drzave ide zajmodavcu, a MMF kredit u UN trezor.
@@ -1680,7 +1686,7 @@ Kada su ukljucene sve opcije upravljanja, drzava sama radi i radnje koje je rani
 - Automatski kraj rata: kada sve drzave jedne strane ostanu bez teritorije, rat se zavrsava razlogom
   `territory_lost`, a osvojena teritorija ostaje kakva jeste.
 - Ustanak (tab "Ustanak" na stranici drzave, samo vlada u egzilu koja nije u aktivnom ratu):
-  - izbija u svim gradovima izabrane ciljne drzave sa vise od 80% stanovnika nacionalnosti egzila;
+  - izbija u svim gradovima drzave jurisdikcije sa vise od 35% stanovnika nacionalnosti egzila (REQ-SW-707);
   - grad i krug oko njega prelaze u drzanje ustanicke drzave (nepriznato, kao okupirano); radijus zavisi od
     broja stanovnika: do 20.000 je 1 prsten, do 60.000 su 2, a vise je 3 (najvise 37 celija po gradu);
   - najveci oslobodjeni grad postaje glavni, automatski pocinje novi rat, a evidencija je u `simulation_uprisings`;
@@ -1688,6 +1694,42 @@ Kada su ukljucene sve opcije upravljanja, drzava sama radi i radnje koje je rani
 - Mirovna klauzula "Obnova drzave" (`state_restoration`): bilo koji potpisnik moze traziti obnovu drzave bez
   teritorije na povezanim celijama ustupajuce strane; celije postaju zvanicna teritorija obnovljene drzave, a
   najveci grad postaje glavni. Obnovljena drzava ne mora biti ucesnik rata.
+
+### Istorijska imena drzava (REQ-SW-709)
+- Scenario mape (`nameSchedule`) moze mijenjati ime drzave od neke godine i/ili posle dogadjaja: izlazak iz
+  konfederacije (`independence`) ili federacija sa najvise 2 clanice (`federation_rump`). Uz ime se moze
+  promijeniti i ime vojske. Vazi zadnja stavka cije su sve uslove ispunjene; promjena izlazi u hronici.
+- Ime koje je igrac sam promijenio se ne dira; zauzeto ime se preskace.
+- Balkan 1960: FNRJ -> SFR Jugoslavija (1963) -> SR Jugoslavija (ostanu 2 republike, vojska postaje Vojska
+  Jugoslavije) -> Srbija i Crna Gora (2003); NR republike -> SR (1963) -> Republika ... (1990-92), a pri izlasku
+  iz federacije i svoja vojska (npr. Hrvatska vojska); Republika Bugarska (1990), Helenska Republika (1973),
+  NSR Albanija (1976) i Republika Albanija (1991), SR Rumunija (1965) i Rumunija (1990).
+- Editor mapa: korak Scenario, sekcija **Promjena imena**.
+
+### Jurisdikcija i gerila vlade u egzilu (REQ-SW-697..703)
+- **Jurisdikcija:** vlada u egzilu vlada samo jednom drzavom. Za vladu koju je osnovao sponzor to je izabrana
+  drzava dijaspore; za vladu nastalu okupacijom to je drzava u cijim gradovima zivi najvise njene nacionalnosti
+  (obicno okupator). Porez dijaspore, regrutacija i ustanak vaze **samo** za gradove te drzave.
+- **Gerila** (Drzava -> Ustanak -> panel "Gerila"): kopnene jedinice vlade u egzilu oznacis kao gerilu ("Sve u
+  gerilu" ili po jedinici). Gerila se pojavljuje u gradu jurisdikcije sa najvise tvoje nacije i krece se po
+  teritoriji te drzave; jedinica koja nije gerila ostaje van mape. U bitku ulazi samo na **istoj celiji** sa
+  neprijateljem. Bez rata susret sa vojskom domacina je **okrsaj**: gerila ima faktor zasjede 1,5, obje strane
+  gube do 40%, gerila koja izgubi se povlaci (ili je unistena bez puta), a odnos pada za 10. Okrsaji se vide u
+  panelu. Sa ustankom sve jedinice postaju regularne.
+- **Utociste:** drzava (npr. iste nacionalnosti) koja vladi u egzilu da **pravo prolaza** pusta gerilu na svoju
+  teritoriju.
+- **AI:** general vlade u egzilu sve jedinice drzi kao gerilu, bjezi od jedinica domacina (prednost utocistu) i
+  okuplja ih u gradovima svoje nacije; ministar unutrasnjih poslova ne dize ustanak dok vojska nema bar
+  `minOwnPoints` poena, a premijer usmjerava priliv skoro samo u vojsku.
+- **Prag ustanka (REQ-SW-707):** grad ustaje kada u njemu zivi vise od **35%** nacije ustanka (isto za vladu u
+  egzilu, sponzorisan ustanak i AI); Red i mir domacina podize prag do 47%. Teritorija ustanka raste sa brojem
+  sunarodnika u gradu. AI vlada u egzilu svakog poteza ulaze u udio svoje nacije u rodjenima gradova jurisdikcije
+  (prvo grad tik ispod praga).
+- **Ko vodi novu vladu (REQ-SW-706):** pri osnivanju biras "Vodi je AI" (podrazumijevano) ili "Ja prelazim na nju"
+  (tada tvoja dosadasnja drzava prelazi na AI). Stare vlade koje je vodio igrac sponzora prelaze na AI pri startu.
+- **Zahtjev sponzora:** postojeca vlada u egzilu moze odbiti sponzorisani ustanak samo kada je ekstremno slaba
+  (ispod 10% snage mete) i u losim odnosima sa sponzorom (ispod -25); tada se nista ne placa.
+- API: `GET` i `POST /api/simulations/:simulationId/states/:stateId/guerrilla` (body `{ groupIds, enabled }`).
 
 ## Nacionalnosti i ujedinjenje drzava (REQ-033, REQ-043, REQ-SW-641..644)
 - **Model:** nacionalnost (naziv + boja) nije drzava. Katalog dolazi iz scenarija mape i tokom igre se ne siri;
@@ -1706,11 +1748,13 @@ Kada su ukljucene sve opcije upravljanja, drzava sama radi i radnje koje je rani
   Drzava -> Odnosi pokazuje zasto se svaki odnos mijenja u sljedecem potezu (blijedi 5% ka nuli).
 - **Strane ambasade (REQ-SW-655):** Drzava -> Odnosi pokazuje ko sve ima ambasadu u toj drzavi, njen nivo, svakog
   diplomatu po imenu i koliko po potezu dize odnos.
-- **Sunarodnici (REQ-SW-649..650, REQ-SW-657):** Drzava -> Odnosi -> **Pomozi sunarodnicima**. Pri osnivanju
+- **Sunarodnici (REQ-SW-649..650, REQ-SW-657, REQ-SW-708):** Drzava -> Odnosi -> tab **Sunarodnici** (odmah otvoren:
+  pregled nacije, vlade i kasa, pa tabovi Vlada u egzilu / Ustanak / Rast nacije). Pri osnivanju
   vlade u egzilu biras drzavu dijaspore (vidis broj tvoje nacije po gradu; ne smije biti tvoja titularna),
-  uplatas najmanje 10.000 EUR (najvise jedna u egzilu), mozes platiti ustanak gdje je tvoja nacija vecina
-  (preko 50%; 0,5 EUR po stanovniku, najmanje 20.000) i podizati udio u rodjenima tudjih gradova po 3x cijeni.
-  Vlada u egzilu dobija i porez dijaspore iz svih drzava, i iz tvoje. 
+  uplatas najmanje 10.000 EUR (najvise jedna u egzilu), mozes platiti ustanak gdje tvoja nacija
+  prelazi 35% (0,5 EUR po stanovniku, najmanje 20.000) i podizati udio u rodjenima tudjih gradova po 3x cijeni.
+  Vlada u egzilu dobija porez dijaspore samo iz drzave dijaspore (jurisdikcija, REQ-SW-697), a ustanak je moguc
+  samo u njoj.
 - **Kartica Odnosi (REQ-SW-658, REQ-SW-680):** na vrhu su „Gdje stojimo“ (rat, sporazumi, konfederacija,
   reputacija) i „Ceka tvoj odgovor“. Ispod su tabovi Drzave, Konfederacija, Ambasade, Sunarodnici i Istorija.
   U tabu Drzave klik ili strelice gore/dolje biraju drzavu, a desno su prognoza, radnje, sporazumi i razlozi

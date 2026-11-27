@@ -42,3 +42,6 @@ export {
 export {
   buildContactBattleName, resolveContactBattleLoser, resolveStacksStrength, strengthRatio, toRoman
 } from './contactBattlePolicy.js';
+export {
+  GUERRILLA_AMBUSH_FACTOR, GUERRILLA_LOSS_SCALE, GUERRILLA_RELATION_PENALTY, listGuerrillaClashes, resolveGuerrillaClash
+} from './guerrillaPolicy.js';

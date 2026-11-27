@@ -73,4 +73,4 @@ async function assignBattleRetreats(simulationId, { groupIds, centerCell, battle
   return results;
 }
 
-export { assignBattleRetreats };
+export { applyLossRatio, assignBattleRetreats };

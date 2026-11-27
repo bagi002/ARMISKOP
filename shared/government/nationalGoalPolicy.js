@@ -141,7 +141,7 @@ function resolveGoalBias(goals = [], world = {}) {
         cityIdsOf(goal).forEach((id) => captureCityIds.add(id));
         break;
       case 'form_state':
-        // Blago: sunarodnici + fokus gradovi (npr. Mostar); diplomatski kontakt sa host KF, bez forsiranja rata.
+        // Blago: sunarodnici + fokus gradovi; AI potjera ide preko kin vlade (REQ-SW-705).
         protectKinLean += amount;
         cityIdsOf(goal).forEach((id) => captureCityIds.add(id));
         bumpFavor(Number(goal.params?.hostStateId) || null, amount * 8);
@@ -149,6 +149,7 @@ function resolveGoalBias(goals = [], world = {}) {
       case 'protect_kin':
         protectKinLean += amount;
         bumpFavor(Number(goal.params?.focusStateId) || null, amount * 10);
+        bumpFavor(Number(goal.params?.hostStateId) || null, amount * 8);
         break;
       case 'status_quo':
         statusQuoLean += amount;
@@ -207,11 +208,12 @@ function resolveGoalBias(goals = [], world = {}) {
       return Math.round(lean(independenceLean * -8) + lean(statusQuoLean * 6));
     },
     militaryDesireFactor() {
-      // status_quo / economic slightly reduce wartime push; control_cities mild increase only when cities remain.
+      // status_quo / economic slightly reduce wartime push; control_cities / protect_kin mild increase.
       let factor = 1;
       factor -= lean(statusQuoLean * 0.3);
       factor -= lean(economicLean * 0.15);
       if (captureCityIds.size) factor += lean(0.25);
+      factor += lean(protectKinLean * 0.2);
       return Math.max(0.7, Math.min(1.25, factor));
     }
   };

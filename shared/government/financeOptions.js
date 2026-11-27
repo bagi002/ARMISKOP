@@ -76,8 +76,9 @@ const INTERIOR_OPTION_SPECS = Object.freeze([
   {
     key: 'interior.uprising',
     label: 'Ustanak vlade u egzilu',
-    summary: 'Drzava u egzilu pokrece ustanak kada meta ima dovoljno gradova iznad praga i procjena snage je povoljna.',
+    summary: 'Drzava u egzilu prvo gradi gerilu, pa pokrece ustanak u drzavi jurisdikcije kada meta ima dovoljno gradova iznad praga i procjena snage je povoljna.',
     paramSpecs: [
+      numberSpec('minOwnPoints', 'Priprema: nasi vojni poeni bar', 0, 100000, 10, 1),
       numberSpec('minCities', 'Gradova iznad praga bar', 1, 20, 1, 2),
       numberSpec('minStrengthPercent', 'Nasi vojni poeni bar od mete', 0, 500, 5, 30, '%'),
       flagSpec('targetAtWarCounts', 'Meta u ratu je povoljna procjena', true)

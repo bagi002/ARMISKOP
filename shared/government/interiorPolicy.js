@@ -46,7 +46,8 @@ function pickUprisingTarget(targets, { ourPoints, pointsOf, atWar }, params) {
       skipped.push(`${target.name}: nasi poeni ${Math.round(ratio)}% njihovih (treba ${params.minStrengthPercent}%).`);
       return;
     }
-    const population = target.cities.reduce((sum, city) => sum + (Number(city.population) || 0), 0);
+    // Snaga ustanka je broj sunarodnika, ne ukupno stanovnistvo grada (REQ-SW-707).
+    const population = target.cities.reduce((sum, city) => sum + (Number(city.kinPopulation ?? city.population) || 0), 0);
     ranked.push({ target, population, reason: distracted && ratio < params.minStrengthPercent ? 'meta je vec u ratu' : `nasi poeni ${Number.isFinite(ratio) ? `${Math.round(ratio)}%` : 'bez otpora'} njihovih` });
   });
   ranked.sort((left, right) => right.population - left.population);

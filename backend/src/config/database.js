@@ -25,6 +25,7 @@ import { ensureProcurementSchema } from './schemas/procurementSchema.js';
 import { ensureIndustryStatisticsSchema } from './schemas/industryStatisticsSchema.js';
 import { ensureEmbassySchema } from './schemas/embassySchema.js';
 import { ensureKinSupportSchema } from './schemas/kinSupportSchema.js';
+import { ensureGuerrillaSchema } from './schemas/guerrillaSchema.js';
 import { ensureNationalityModelSchema } from './schemas/nationalityModelSchema.js';
 import { migrateNationalityModel } from './schemas/nationalityModelMigration.js';
 import { ensureStateSystemsSchema } from './schemas/stateSystemsSchema.js';
@@ -93,6 +94,7 @@ async function initializeDatabase() {
   await ensureNationalityModelSchema(run, all);
   await migrateNationalityModel(run, all, dbPath);
   await ensureKinSupportSchema(run, all);
+  await ensureGuerrillaSchema(run, all);
   await ensureEmbassySchema(run);
 }
 

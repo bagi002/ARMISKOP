@@ -181,21 +181,3 @@
   color: var(--ui-gold-bright);
   font-weight: 700;
 }
-
-.armyv3-node-toggle {
-  border: none;
-  border-top: 1px solid color-mix(in srgb, var(--ui-moss) 42%, transparent);
-  border-radius: 0 0 0.5rem 0.5rem;
-  background: color-mix(in srgb, var(--ui-bg-raised) 75%, transparent);
-  color: var(--ui-ink-soft);
-  font: inherit;
-  font-size: 0.68rem;
-  font-weight: 600;
-  padding: 0.24rem 0.4rem;
-  cursor: pointer;
-}
-
-.armyv3-node-toggle:hover {
-  background: color-mix(in srgb, var(--ui-forest) 80%, transparent);
-  color: var(--ui-ink);
-}

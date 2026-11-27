@@ -89,6 +89,7 @@ export {
   resolveUprisingRadius,
   splitDiasporaTax
 } from './exilePolicy.js';
+export { filterDiasporaReceivers, resolveExileJurisdictions } from './exileJurisdictionPolicy.js';
 export { OCCUPATION_EXODUS_RATE, allocateOccupationExodus } from './occupationMigrationPolicy.js';
 export { MIGRATION_MIN_GAP_PERCENT, MIGRATION_RATE, allocateStateMigrations } from './migrationPolicy.js';
 export {

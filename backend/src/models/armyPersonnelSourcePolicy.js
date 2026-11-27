@@ -3,7 +3,9 @@ import { isCityOccupied } from './simulationCityOccupationModel.js';
 
 // Izvor vojnika (REQ-SW-319): zvanicni neokupirani gradovi izvornih drzava srazmjerno stanovnistvu;
 // bez njih dijaspora (gradovi sa stanovnicima nacionalnosti drzave, samo ta nacionalnost).
-function buildPersonnelPool({ cities, compositions, sourceStateIds, nationalityId, nationalityByState, map }) {
+// jurisdictionStateId: vlada u egzilu regrutuje samo u gradovima drzave jurisdikcije (REQ-SW-697);
+// undefined = bez ogranicenja, null = vlada bez jurisdikcije (nema dijaspore).
+function buildPersonnelPool({ cities, compositions, sourceStateIds, nationalityId, nationalityByState, map, jurisdictionStateId = undefined }) {
   const own = cities
     .filter((city) => sourceStateIds.has(Number(city.state_id)) && Number(city.population) > 0)
     .filter((city) => !isCityOccupied(map, { cell: Number(city.map_cell), stateId: Number(city.state_id) }))
@@ -12,7 +14,9 @@ function buildPersonnelPool({ cities, compositions, sourceStateIds, nationalityI
     }));
   if (own.length > 0) return { mode: 'cities', entries: own };
 
-  const diaspora = cities.map((city) => {
+  const inJurisdiction = (city) => jurisdictionStateId === undefined
+    || (jurisdictionStateId !== null && Number(city.state_id) === Number(jurisdictionStateId));
+  const diaspora = cities.filter(inJurisdiction).map((city) => {
     const count = Number(compositions.get(Number(city.id))?.get(nationalityId) ?? 0);
     return { cityId: Number(city.id), available: count, weight: count, homeNationality: nationalityId };
   }).filter((entry) => entry.available > 0);

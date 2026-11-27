@@ -57,6 +57,7 @@ import { registerSimulationArmyRoutes } from './simulationArmyRoutes.js';
 import { registerSimulationWarUnRoutes } from './simulationWarUnRoutes.js';
 import { registerEmbassyRoutes } from './simulationEmbassyRoutes.js';
 import { registerKinSupportRoutes } from './simulationKinSupportRoutes.js';
+import { getStateGuerrilla, postStateGuerrilla } from '../controllers/simulationGuerrillaController.js';
 
 const simulationRoutes = Router();
 
@@ -103,6 +104,8 @@ simulationRoutes.post('/:simulationId/states/:stateId/infrastructure', investInS
 simulationRoutes.post('/:simulationId/states/:stateId/factories/invest', investInStateFactories);
 simulationRoutes.get('/:simulationId/states/:stateId/uprising', getStateUprising);
 simulationRoutes.post('/:simulationId/states/:stateId/uprising', launchStateUprising);
+simulationRoutes.get('/:simulationId/states/:stateId/guerrilla', getStateGuerrilla);
+simulationRoutes.post('/:simulationId/states/:stateId/guerrilla', postStateGuerrilla);
 registerKinSupportRoutes(simulationRoutes);
 registerEmbassyRoutes(simulationRoutes);
 simulationRoutes.post('/:simulationId/states/:stateId/declare-independence', postDeclareIndependence);

@@ -4526,6 +4526,8 @@
     egzilu iste titularne nacionalnosti dijele taj iznos jednako. Broj
     stanovnika te nacionalnosti dalje zavisi od shema rodjenih gradova
     (REQ-SW-642). Ujedinjena drzava nije vlada u egzilu (REQ-SW-643).
+    Porez dijaspore dolazi samo iz gradova drzave jurisdikcije vlade u egzilu
+    (REQ-SW-697).
 
 - id: REQ-SW-218
   name: Automatski kraj rata kada strana ostane bez teritorije
@@ -4565,8 +4567,8 @@
     drzi nijednu celiju i nije aktivan ucesnik nijednog aktivnog rata (rat u
     kojem je ucestvovala, ukljucujuci rat prethodnog ustanka, je zavrsen);
     ciljna drzava nije ona sama ni drzava iste titularne nacionalnosti, nije konfederacija ni UN i ima bar jedan grad
-    u kojem je vise od 80% stanovnika titularne nacionalnosti pokretaca
-    (UPRISING_NATIONAL_SHARE = 0.8). Ustanak je besplatan i izbija
+    u kojem je vise od 35% stanovnika titularne nacionalnosti pokretaca
+    (UPRISING_NATIONAL_SHARE = 0.35, REQ-SW-707). Ustanak je besplatan i izbija
     istovremeno u svim takvim gradovima ciljne drzave. Svaki grad dobija
     kruznu teritoriju: prstenove heksagona oko celije grada, poluprecnik
     zavisi od broja stanovnika (do 20.000 stanovnika 1 prsten, do 60.000 2
@@ -4592,8 +4594,11 @@
     prikazuje panel "Ustanak": uslove, izbor ciljne drzave, spisak gradova
     koji ce ustati (udeo nacionalnosti, broj stanovnika, prstenovi) i dugme
     za pokretanje sa potvrdom; posle pokretanja vodi na novi rat.
-    Ustanak koji finansira drzava sponzor koristi isti tok sa pragom vecine
-    od 50% i uplatom sponzora (REQ-SW-649).
+    Ustanak koji finansira drzava sponzor koristi isti tok i isti prag od 35%
+    uz uplatu sponzora (REQ-SW-649); prstenovi se racunaju po broju
+    sunarodnika u gradu (REQ-SW-707). Jedina moguca ciljna drzava je
+    drzava jurisdikcije vlade u egzilu (REQ-SW-697); u trenutku ustanka sve
+    gerilske jedinice postaju regularne (REQ-SW-698).
 
 - id: REQ-SW-221
   name: Odredba mirovnog sporazuma "Obnova drzave"
@@ -6506,8 +6511,8 @@
     umanjen iznos, dug se smanjuje punom ratom), prihod od prodaje oruzja i
     kamatu kredita (drzavni i MMF). Integrator: svakog poteza do 1% stanovnika
     drugih nacionalnosti u gradovima koje drzava zvanicno drzi prelazi u
-    nacionalnost drzave. Red i mir: prag ustanka protiv drzave raste sa 80% do
-    najvise 92%, a iseljavanje iz gradova koje drzava okupira pada sa 2% do
+    nacionalnost drzave. Red i mir: prag ustanka protiv drzave raste sa 35% do
+    najvise 47% (REQ-SW-707), a iseljavanje iz gradova koje drzava okupira pada sa 2% do
     najmanje 1% po potezu. Prognoze budzeta i prikazi cena koriste iste
     faktore.
 
@@ -8466,7 +8471,8 @@
     tokom kada ciljna drzava ima bar zadati broj gradova iznad praga
     nacionalnosti i procjena snage je povoljna (nasi vojni poeni bar X%
     poena mete ili je meta vec u ratu). Bira metu sa najvise stanovnika u
-    takvim gradovima.
+    takvim gradovima. Meta je samo drzava jurisdikcije, a priprema vojske i
+    prilika su opisani u REQ-SW-703.
 
 - id: REQ-SW-433
   name: Pregled i izvjestaji finansija i unutrasnjih poslova
@@ -11349,6 +11355,11 @@
     u shared/game/mapScenario.js (+ mapScenarioNames.js); primjena jednake
     infrastrukture u scenarioApplyService. Testovi: builtinMapScenarios.test.js
     i katalog.
+    Balkan 1960: jedna drzava ima jednu vojsku za cijelu zemlju (armije i
+    korpusi su unutrasnja organizacija te vojske, ne posebne vojske): FNRJ
+    Jugoslovenska narodna armija; republike Teritorijalna odbrana <republike>
+    (kada KF dozvoli vojsku); Bugarska narodna armija; Helenska vojska; Narodna
+    armija Albanije; Rumunska narodna armija.
 
 - id: REQ-SW-609
   name: Pregovor o miru sa kontra-ponudama (SP/MP)
@@ -12277,18 +12288,22 @@
     istovremeno ima najvise jedan svoj pokret u egzilu. Za njega vazi porez
     dijaspore kao za svaku vladu u egzilu (REQ-SW-217).
     Sponzor moze finansirati ustanak u izabranoj drzavi druge titularne
-    nacionalnosti: ustaju gradovi sa vise od 50% te nacionalnosti, a Red i
+    nacionalnosti: ustaju gradovi sa vise od 35% te nacionalnosti (REQ-SW-707), a Red i
     mir domacina podize prag za isti broj poena kao i kod 80%. Rat i
     teritorija su kao u ustanku vlade u egzilu (REQ-SW-220). Vodi ga postojeci
     pokret u egzilu ili novi, nastao u istoj transakciji. Sponzor placa
     max(20.000, 0.5 x stanovnici gradova koji ustaju) EUR, a iznos ide
     pokretu. Sponzor ne postaje ucesnik rata. Neuspjeh ne ostavlja ni uplatu,
     ni drzavu, ni rat. Ujedinjenjem sponzora veza prelazi na domacina.
-    AI ovu radnju ne pokrece. API: GET
+    Ustanak je moguc samo u drzavi jurisdikcije pokreta (REQ-SW-697), a
+    postojeci pokret moze odbiti zahtjev sponzora (REQ-SW-702).
+    Igrac pokrece radnju rucno; AI sponzor je pokrece samo kada ima aktivni
+    form_state / protect_kin cilj (REQ-SW-705). API: GET
     /simulations/:id/states/:stateId/national-support; POST .../government
     { name, amount, hostStateId }, .../funds { movementStateId, amount },
-    .../uprising { targetStateId, name? }; samo vlasnik drzave sponzora. UI:
-    Odnosi, kartica "Sunarodnici u drugim drzavama". Tabela
+    .../uprising { targetStateId, name? } (prag uvijek 50%; nizi prag form_state
+    zadaje samo AI interno, nikad HTTP tijelo); samo vlasnik drzave
+    sponzora. UI: Odnosi, kartica "Sunarodnici u drugim drzavama". Tabela
     simulation_kin_movements.
 
 - id: REQ-SW-650
@@ -12787,9 +12802,10 @@
     nacionalnih ciljeva (stateGoals, max 4, prioritet 1 najvazniji). Tipovi:
     independence, unify_with, control_cities, form_state, protect_kin, status_quo,
     economic_power, alliance_with. form_state: formedStateName + hostStateName
-    (+ opcioni fokus gradovi); complete kad postoji drzava tog imena. Ciljevi su samo AI driver (nema win/lose):
+    (+ opcioni fokus gradovi); complete kad postoji drzava tog imena. Ciljevi su AI driver (nema win/lose):
     blagi bias (GOAL_LEAN ~0.2) na diplomatiju, kredite/grantove, strategiju
-    budzeta, zelju vojne kase, pripremu napada i ujedinjenje; AI ostaje
+    budzeta, zelju vojne kase, pripremu napada i ujedinjenje; form_state /
+    protect_kin dodatno pokrecu kin vladu u egzilu (REQ-SW-705). AI ostaje
     balansiran i ne forsira rat samo zbog cilja (npr. unify_with RS ne napada
     BiH). Completable tipovi prestaju uticati kad su ispunjeni; ongoing ostaju.
     Vrijede za AI-vodjene drzave; igracka drzava ih ignorise dok je pod
@@ -12806,6 +12822,13 @@
     Scenario) omogucava CRUD ciljeva. Pri startu partije applyScenarioStateGoals
     upisuje simulation_state_goals (kind, priority, params_json sa id-jevima,
     status active|completed) i za unify_with dodaje avoid ka KF domacinu cilja.
+    Editor razumije oba formata zapisa (lista ili { goals, goalSchedule }):
+    kartica drzave ima "Ciljevi" / "Ciljevi van rasporeda" i "Raspored po
+    godinama" (periodi sa od/do/napomenom i svojim ciljevima; dodavanje
+    perioda nastavlja posle zadnjeg i kopira njegove ciljeve), a nijedna
+    izmjena ne brise raspored. Preimenovanje drzave mijenja stateName i
+    hostStateName u svim periodima. UI: MapEditorScenarioGoalsCard,
+    MapEditorGoalList, MapEditorGoalRow (UI kit), mapScenarioGoalsUi.
 
 - id: REQ-SW-688
   name: Istorijski nacionalni ciljevi Balkan 1960 i 1997
@@ -12816,8 +12839,16 @@
     stateGoals. 1997: npr. RS independence+economic+unify Srbija; Srbija
     unify RS + protect_kin + economic + status_quo; Hrvatska form_state
     Herceg Bosna u BiH (fokus Mostar) + protect_kin + economic + status_quo;
-    FBiH status_quo; bez revanshistickih control_cities na Hrvatsku. 1960:
-    sve drzave/clanice status_quo + economic_power (bez separatizma republika).
+    FBiH status_quo; bez revanshistickih control_cities na Hrvatsku. 1960
+    (goalSchedule, REQ-SW-704): do ~1980 republike cuvaju KF (status_quo +
+    economic); od 1980 HR/MK (i SI) teze nezavisnosti, BiH od 1985 — teznja
+    nije izlazak, vec AI bias dok se uslovi ne steknu (~1990/91); Srbija od
+    1990 protect_kin + form_state RSK (Knin, prioritet 2) pa RS (Banja Luka,
+    prioritet 3), cim se domacin odvaja (teznja >= 70: Hrvatska od 1990, BiH od
+    1992); susjedi (BG/GR/AL/RO) historical status_quo/protect_kin/alliance.
+    Clanice KF: doprinos 95%, bez UN/vojske. Suverene drzave 1960 (FNRJ,
+    Bugarska, Grcka, Albanija, Rumunija) su pocetne clanice UN. Knin (srb ~68%)
+    omogucava RSK ustanak.
 
 - id: REQ-SW-689
   name: Oporavak AI vlade i poravnanje generala sa vojskom
@@ -12945,3 +12976,254 @@
     holdera drzave, bez prelaska drzavne granice. Granice se crtaju isprekidanom
     linijom preko politickog/etnickog sloja (van staticnog kesa), u svim
     modovima prikaza. Izbor se pamti u localStorage.
+
+- id: REQ-SW-697
+  name: Jurisdikcija vlade u egzilu
+  status: In Review
+  refines: REQ-035
+  description: >
+    Svaka vlada u egzilu (REQ-SW-217) ima jurisdikciju nad tacno jednom drzavom
+    (resolveExileJurisdictions, shared/economy/exileJurisdictionPolicy). Pokret
+    koji je osnovao sponzor (REQ-SW-649) ima jurisdikciju nad drzavom dijaspore
+    host_state_id (REQ-SW-657) dok je ona regularna drzava (nije vlada u egzilu,
+    konfederacija, UN ni pripojena, i nije iste titularne nacionalnosti). Pokret
+    nastao u istoj transakciji sa sponzorisanim ustankom dobija ciljnu drzavu
+    ustanka kao host. Vlada nastala gubitkom teritorije (okupacijom), ili pokret
+    ciji host vise ne vazi, ima jurisdikciju nad regularnom drzavom druge
+    titularne nacionalnosti u cijim zvanicnim gradovima zivi najvise stanovnika
+    njene nacionalnosti (jednako: manji ID); bez takve drzave nema jurisdikciju.
+    Jurisdikcija ogranicava: (1) porez dijaspore: grad daje 20% vladi u egzilu
+    samo ako je grad zvanicno grad drzave jurisdikcije; vlade iste nacionalnosti
+    sa istom jurisdikcijom dijele iznos jednako; (2) regrutaciju iz dijaspore
+    (REQ-SW-319): samo gradovi drzave jurisdikcije; (3) ustanak (REQ-SW-220,
+    REQ-SW-649): jedina moguca meta je drzava jurisdikcije. Vlada bez
+    jurisdikcije nema porez dijaspore, regrutaciju ni metu ustanka. GET
+    .../uprising i GET .../guerrilla vracaju jurisdiction { stateId, name } ili
+    null.
+
+- id: REQ-SW-698
+  name: Gerilske jedinice vlade u egzilu
+  status: In Review
+  refines: REQ-041
+  description: >
+    Dok je drzava vlada u egzilu i ima jurisdikciju (REQ-SW-697), njene kopnene
+    jedinice (list jedinica, ne podrazumijevana grupa, ne avijacija) mogu biti
+    oznacene kao gerilske (simulation_army_groups.is_guerrilla). Jedinica vlade
+    u egzilu koja nije gerilska nema polozaj na mapi (kao do sada). Gerilska
+    jedinica bez polozaja nastaje u gradu drzave jurisdikcije sa najvise
+    stanovnika nacionalnosti vlade u egzilu (pa najveci grad jurisdikcije).
+    Vojske vlade u egzilu smiju se kretati po celijama drzave jurisdikcije
+    (relations.guerrillaHosts) i drzava koje im daju pravo prolaza (REQ-SW-700).
+    Kada drzava prestane biti vlada u egzilu (ustanak, obnova, bilo koja
+    celija), sve oznake gerile se brisu u istom koraku (executeUprising i
+    sinhronizacija na pocetku koraka kretanja) i jedinice postaju regularne.
+    Iskljucena oznaka gerile dok je drzava u egzilu sklanja jedinicu sa mape.
+    API (samo vlasnik drzave): GET /simulations/:id/states/:stateId/guerrilla
+    vraca { isExile, canUse, reason, jurisdiction, units: [{ id, name,
+    armyId, armyName, unitType, isGuerrilla, cell }], clashes: zadnjih 10
+    okrsaja }; POST istog puta sa { groupIds, enabled } postavlja oznaku.
+    UI: panel "Gerila" u sekciji Ustanak stranice vlade u egzilu (ispod
+    panela Ustanak; prikazuje i jurisdikciju) sa listom jedinica, prekidacem po jedinici i dugmetom "Sve u
+    gerilu"; mapa u panelu jedinice prikazuje oznaku "Gerila". GET mapa
+    jedinica vraca isGuerrilla.
+
+- id: REQ-SW-699
+  name: Susret gerile i vojske domacina (okrsaj bez rata)
+  status: In Review
+  refines: REQ-042
+  description: >
+    Gerilska jedinica ulazi u bitku samo kada stoji na istoj celiji kao
+    neprijateljska jedinica: u ratu je za par u kojem je bar jedna gerilska
+    rastojanje susreta 0 km, a gerilska jedinica se pridruzuje bitci samo ako
+    stoji na celiji centra bitke (battleContact). Bez rata izmedju vlade u
+    egzilu i drzave jurisdikcije, posle koraka kretanja za svaku celiju na kojoj
+    stoje gerilske jedinice vlade u egzilu i naoruzane kopnene jedinice drzave
+    jurisdikcije (nisu u bitci ni u povlacenju) nastaje okrsaj bez rata
+    (resolveGuerrillaClash): snaga je zbir snage stekova (resolveStacksStrength),
+    gerila ima faktor zasjede 1.5 (efektivno G' = 1.5 x G). Gubici gerile su
+    0.4 x H / (H + G'), domacina 0.4 x G' / (H + G') naoruzanja i ljudi. Gubi
+    strana sa manjom efektivnom snagom (jednako: gerila). Gerila koja izgubi
+    dobija prinudno povlacenje (retreatKm) ka celijama na kojima smije biti;
+    bez puta je unistena. Domacin koji izgubi samo trpi gubitke. Okrsaj ne
+    otvara rat, smanjuje odnos domacina i vlade u egzilu za 10 i upisuje se u
+    simulation_guerrilla_clashes (potez, celija, strane, snage, gubici,
+    pobjednik).
+
+- id: REQ-SW-700
+  name: Utociste gerile u drzavi iste nacionalnosti
+  status: In Review
+  refines: REQ-041
+  description: >
+    Gerilske jedinice mogu preci i boraviti na teritoriji drzave iste
+    titularne nacionalnosti (ili bilo koje druge) samo ako im ta drzava da
+    postojece pravo prolaza (REQ-SW-366); bez prava prolaza vazi automatski
+    povratak sa zabranjene teritorije (REQ-SW-568). Gradovi drzava koje daju
+    prolaz su utociste za AI gerile (REQ-SW-701). Na teritoriji utocista nema
+    okrsaja jer tu nema jedinica drzave jurisdikcije osim u ratu.
+
+- id: REQ-SW-701
+  name: AI general gerile izbjegava bitke
+  status: In Review
+  refines: REQ-046
+  description: >
+    Za vojsku vlade u egzilu opcija general.moveFight prvo oznacava sve
+    kopnene jedinice vojske kao gerilske, pa umjesto obicnog rasporeda pravi
+    gerilski plan (planGuerrillaMoves, shared/military/generalGuerrillaPlanner):
+    slobodna gerilska jedinica kojoj je jedinica drzave jurisdikcije blize od
+    2 x rastojanje susreta (ugrozena) ide u grad na dozvoljenoj celiji koji je
+    najdalji od jedinica domacina, uz prednost utocistu (drzava sa pravom
+    prolaza); neugrozena jedinica van grada ide u najblizi grad jurisdikcije
+    sa najvecim udjelom nase nacionalnosti, gdje ceka ustanak. Cilj se ne
+    bira ako je jedinica domacina na putu blize od rastojanja susreta.
+
+- id: REQ-SW-702
+  name: Zahtjev sponzora za ustanak i odluka vlade u egzilu
+  status: In Review
+  refines: REQ-035
+  description: >
+    Sponzorisani ustanak (REQ-SW-649) sa postojecom vladom u egzilu je zahtjev
+    maticne drzave koji vlada u egzilu ocjenjuje (decideSponsorUprisingRequest,
+    shared/government/exileUprisingPolicy): odbija samo kada je ekstremno slaba
+    (njeni vojni poeni manji od 10% poena ciljne drzave) i istovremeno ima
+    lose odnose sa sponzorom (odnos manji od -25); inace prihvata. Odbijanje
+    vraca 409 movement_refused sa razlogom i nista se ne mijenja (bez uplate,
+    ustanka i rata). Nova vlada, osnovana u istoj transakciji, uvijek prihvata.
+
+- id: REQ-SW-703
+  name: AI vlade u egzilu: priprema vojske i ustanak kada vidi priliku
+  status: In Review
+  refines: REQ-050
+  description: >
+    Glavni cilj vlade u egzilu je ustanak i povratak u regularnu drzavu.
+    interior.uprising ima novi parametar minOwnPoints (vojni poeni vlade bar,
+    podrazumijevano 1): dok ga vlada ne dostigne ne pokrece ustanak (biljeska
+    "Priprema: gradimo gerilu"). Meta je samo drzava jurisdikcije
+    (REQ-SW-697), a prilika je povoljan odnos snaga ili meta u drugom ratu
+    (postojeci parametri). Premijer vlade u egzilu ne predlaze ulaganja van
+    vojne kase: zelja svih ostalih kasa je samo obaveza ciklusa, tako da
+    priliv ide skoro samo u vojsku, uz 30% zelje kase Infrastruktura za rast
+    nase nacije u jurisdikciji (REQ-SW-707).
+
+- id: REQ-SW-704
+  name: Raspored nacionalnih ciljeva po godinama (goalSchedule)
+  status: In Review
+  refines: REQ-044
+  description: >
+    Scenario stateGoals moze biti lista (legacy) ili zapis { goals, goalSchedule }
+    gdje je goalSchedule lista raspona { fromYear, toYear?, goals, note? } bez
+    preklapanja. Pri startu partije applyScenarioStateGoals sije aktivne ciljeve
+    za startYear i cuva raspored u simulation_state_goal_schedules. Na kraj
+    godine applyStateGoalScheduleTurn zamjenjuje ciljeve AI drzava (bez igraca)
+    kad se promijeni aktivni raspon (poredjenje sa svim ciljevima drzave,
+    ukljucujuci ispunjene, nezavisno od redoslijeda, da isti raspon ne vraca
+    ispunjen cilj u aktivne). Teznja (npr. independence od 1980) je AI
+    bias (GOAL_LEAN), ne instant izlazak iz KF — cilj se complete-uje tek kad
+    se uslovi steknu. Kompatibilno sa stanceSchedule (REQ-SW-611).
+
+- id: REQ-SW-705
+  name: AI potjera form_state i protect_kin preko vlade u egzilu
+  status: In Review
+  refines: REQ-044
+  description: >
+    Za AI drzave (bez igraca) sa aktivnim form_state ili protect_kin,
+    applyFormStateGoalTurn (posle goalSchedule u foreign fazi) radi jednu
+    kin-akciju po potezu: (1) osnivanje vlade u egzilu imena formedStateName
+    u hostStateId uz min. uplatu, (2) dopunsko finansiranje postojeceg pokreta,
+    (3) sponzorisani ustanak u hostu kad ima dovoljno gradova sa udjelom
+    nacionalnosti (jedinstven prag 35% kao REQ-SW-649/REQ-SW-707; AI nema
+    blazi prag od igraca). Jedan aktivan egzil po sponzoru — radi se najprioritetniji
+    neispunjeni form_state. protect_kin bez form_state samo finansira postojeci
+    pokret i blago povecava militaryDesire / favor kin pokreta u grantovima.
+    Igrac-kontrolisane drzave se ne diraju. Cilj form_state se complete-uje tek
+    kad drzava tog imena drzi teritoriju (vlada u egzilu jos nije formirana
+    drzava), tako da pokret do ustanka zadrzava svoj cilj i fokus prag.
+    Domacin je spreman (osnivanje i ustanak) kada nije u sponzorovoj
+    konfederaciji ili kao clanica ima teznju ka nezavisnosti >= 70
+    (FORM_STATE_HOST_DESIRE); unutar mirne federacije AI ceka. Nizi prag
+    ustanka prosljedjuje se servisu interno (ne iz API tijela).
+
+- id: REQ-SW-706
+  name: Ko vodi novu vladu u egzilu (AI ili prelazak igraca)
+  status: In Review
+  refines: REQ-035
+  description: >
+    Pri osnivanju vlade u egzilu (POST .../national-support/government i
+    sponzorisan ustanak sa novom vladom) tijelo moze nositi control: 'ai'
+    (podrazumijevano) ili 'player'. Jednu od dvije drzave uvijek vodi AI:
+    'ai' - pokret nema igraca (player_id NULL) i dobija Full AI (premijer,
+    ministri, generali; enableStateFullAi u istoj transakciji); 'player' -
+    igrac sponzora prelazi na pokret, a sponzor gubi igraca i dobija Full AI.
+    Bez igraca na sponzoru (GM, AI) moguce je samo 'ai'. Sponzor usmjerava
+    pokret koji vodi AI ili isti igrac (canDirect). Migracija pri startu:
+    postojeci pokreti sa istim igracem kao sponzor prelaze na AI, a
+    repairAiGovernance im pali Full AI (pokreti iz simulation_kin_movements
+    ulaze u uslov). GET national-support vraca movements[].controlledBy
+    (ai | sponsor | player), hostName i sponsorHasPlayer. Odgovor osnivanja
+    vraca control; UI pri prelasku trazi potvrdu i vodi na novu drzavu.
+
+- id: REQ-SW-707
+  name: Jedinstven prag ustanka 35%, snaga po sunarodnicima i rast nacije
+  status: In Review
+  refines: REQ-035
+  description: >
+    Grad ustaje kada u njemu zivi vise od 35% nacije ustanka, za sopstveni
+    ustanak vlade u egzilu, sponzorisan ustanak i AI form_state jednako
+    (UPRISING_NATIONAL_SHARE = SPONSORED_UPRISING_SHARE = 0.35); Red i mir
+    domacina podize prag najvise za 12 poena. Prstenovi teritorije ustanka
+    racunaju se po broju sunarodnika u gradu (stanovnici x udio:
+    do 20.000 jedan, do 60.000 dva, preko tri prstena), pa grad sa vise
+    sunarodnika daje vecu teritoriju; gradovi ustanka vracaju kinPopulation, a
+    AI bira metu po zbiru sunarodnika. Jurisdikcija ostaje kao u REQ-SW-697.
+    AI vlada u egzilu (i ustanicka vlada dok je u egzilu) jednom po potezu
+    ulaze u udio svoje nacije u rodjenima grada drzave jurisdikcije
+    (applyExileKinGrowthTurn, planExileKinGrowth; ulaganje REQ-SW-650 iz kase
+    Infrastruktura, do 50% kase): prvo grad tik ispod praga ustanka (udio bar
+    5%), pa grad iznad praga sa najmanjim udjelom rodjenih.
+
+- id: REQ-SW-708
+  name: Kartica Sunarodnici - pregled i tabovi
+  status: In Review
+  refines: REQ-043
+  description: >
+    Tab Sunarodnici na kartici Odnosi prikazuje sadrzaj odmah (bez dugmeta
+    "Pomozi sunarodnicima"). Na vrhu su plocice: nacija i broj sunarodnika van
+    drzave, vlada u egzilu (jurisdikcija, ko vodi), kasa Spoljne obaveze i kasa
+    Infrastruktura. Ispod su tabovi: Vlada u egzilu (kartice postojecih vlada
+    sa statusom, jurisdikcijom, ko vodi i uplatom; osnivanje u tri koraka:
+    drzava dijaspore, tabela gradova sa sunarodnicima i oznakom "Moze ustati",
+    naziv/uplata/ko vodi), Ustanak (mete, tabela gradova sa sunarodnicima i
+    prstenovima, cijena; za novu vladu naziv i ko vodi) i Rast nacije (tabela
+    tudjih gradova sa filterom po drzavi i ulaganjem). Stil prati UI kit
+    (StatTile, GameTabs, DataTable, Chip).
+
+- id: REQ-SW-709
+  name: Istorijska promjena imena drzave po godini ili dogadjaju
+  status: In Review
+  refines: REQ-031
+  description: >
+    Scenario mape moze nositi nameSchedule: { "<drzava>": [{ fromYear?, event?,
+    name, armyName?, note? }] } (najvise 8 stavki po drzavi, ime do 80 znakova, bar
+    fromYear ili event). Dogadjaji: independence (drzava vise nije clanica
+    nijedne konfederacije, a bila je na startu) i federation_rump
+    (konfederacija ima najvise 2 clanice). Stavka vazi kada su ispunjeni svi
+    njeni uslovi; aktivno ime je zadnja vazeca stavka po redu u listi, a bez
+    vazece stavke ime sa starta (resolveScheduledStateName,
+    shared/game/mapScenarioNameSchedule). Pri startu partije raspored se cuva
+    u simulation_state_name_schedules (sa imenom sa starta). Svakog poteza (faza
+    foreign) drzava dobija aktivno ime, za AI drzave i igrace jednako, osim:
+    kada je trenutno ime rucno promijenjeno (nije ni ime sa starta ni neko ime
+    iz rasporeda) ili kada to ime vec nosi druga drzava. Promjena se upisuje u
+    simulation_state_name_changes i izlazi u hronici. armyName (zadnja vazeca
+    stavka koja ga nosi) preimenuje vojsku drzave koja jos nosi ime iz
+    scenarija (armyNames, "Vojska <ime>" ili ranije armyName rasporeda); vojsku
+    koju je igrac preimenovao ne dira. Vijest u hronici je "state_renamed"
+    (staro i novo ime). Editor mapa u koraku Scenario ima karticu "Promjena
+    imena" po drzavi/clanici (od godine, dogadjaj, novo ime, napomena).
+    Balkan 1960: FNRJ -> SFR Jugoslavija (1963), SR Jugoslavija (kada ostanu
+    najvise 2 clanice), Srbija i Crna Gora (od 2003 uz isti uslov); NR
+    republike -> SR (1963), pa Republika Slovenija/Hrvatska/Bosna i
+    Hercegovina/Srbija (1990), Republika Makedonija (1991), Republika Crna
+    Gora (1992), a pri ranijem izlasku iz KF odmah "Republika ..."; NR
+    Bugarska -> Republika Bugarska (1990); Kraljevina Grcka -> Helenska
+    Republika (1973); NR Albanija -> NSR Albanija (1976), Republika Albanija
+    (1991); NR Rumunija -> SR Rumunija (1965), Rumunija (1990).

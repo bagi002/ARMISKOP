@@ -51,36 +51,39 @@ async function enableOption(simulationId, stateId, post, optionKey, turnNumber) 
   });
 }
 
+// Full AI bez sopstvene transakcije: za pozivaoce koji su vec u transakciji (osnivanje vlade u egzilu, REQ-SW-706).
+async function enableStateFullAi(simulationId, stateId, turnNumber) {
+  for (const option of listMandateOptions(PREMIER_POST)) {
+    await enableOption(simulationId, stateId, PREMIER_POST, option.key, turnNumber);
+  }
+  for (const post of MINISTRY_KEYS) {
+    await savePremierMayTune({ simulationId, stateId, post, premierMayTune: true });
+    for (const option of listMandateOptions(post)) {
+      await enableOption(simulationId, stateId, post, option.key, turnNumber);
+    }
+  }
+  const armies = await all(
+    'SELECT id FROM simulation_armies WHERE simulation_id = ? AND state_id = ?;',
+    [simulationId, stateId]
+  );
+  for (const army of armies) {
+    const post = generalPost(army.id);
+    for (const optionKey of GENERAL_RUN_ORDER) {
+      await saveMandateOptionRow({
+        simulationId,
+        stateId,
+        post,
+        optionKey,
+        enabled: true,
+        params: defaultGeneralParams(optionKey),
+        turnNumber
+      });
+    }
+  }
+}
+
 async function bootstrapStateMilitaryAi(simulationId, stateId, turnNumber) {
-  await withTransaction(async () => {
-    for (const option of listMandateOptions(PREMIER_POST)) {
-      await enableOption(simulationId, stateId, PREMIER_POST, option.key, turnNumber);
-    }
-    for (const post of MINISTRY_KEYS) {
-      await savePremierMayTune({ simulationId, stateId, post, premierMayTune: true });
-      for (const option of listMandateOptions(post)) {
-        await enableOption(simulationId, stateId, post, option.key, turnNumber);
-      }
-    }
-    const armies = await all(
-      'SELECT id FROM simulation_armies WHERE simulation_id = ? AND state_id = ?;',
-      [simulationId, stateId]
-    );
-    for (const army of armies) {
-      const post = generalPost(army.id);
-      for (const optionKey of GENERAL_RUN_ORDER) {
-        await saveMandateOptionRow({
-          simulationId,
-          stateId,
-          post,
-          optionKey,
-          enabled: true,
-          params: defaultGeneralParams(optionKey),
-          turnNumber
-        });
-      }
-    }
-  });
+  await withTransaction(() => enableStateFullAi(simulationId, stateId, turnNumber));
 }
 
 // Ranije je pri potezu palio Full AI na "sirocad"; ukinuto (REQ-SW-559/566).
@@ -89,4 +92,4 @@ async function ensureDefenseAiBootstrap(_simulationId) {
   return { bootstrapped: [] };
 }
 
-export { bootstrapStateMilitaryAi, ensureDefenseAiBootstrap, listOrphanMilitaryStates };
+export { bootstrapStateMilitaryAi, enableStateFullAi, ensureDefenseAiBootstrap, listOrphanMilitaryStates };

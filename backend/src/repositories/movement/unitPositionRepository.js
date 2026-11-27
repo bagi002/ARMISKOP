@@ -2,6 +2,7 @@ import { all, run } from '../../config/database.js';
 import { createHexGrid } from '../../../../shared/map/index.js';
 import { ARMY_ZONE, resolveGroupZone, resolveGroupZones } from '../../../../shared/weapons/armyReserveGroups.js';
 import { findSimulationMap } from '../simulationMapRepository.js';
+import { loadGuerrillaPlacement, syncGuerrillaFlags } from '../exile/guerrillaRepository.js';
 
 // Polozaj jedinica (REQ-SW-346): list ima celiju; holding je teziste; Rezerva i zona Rezerve nemaju polozaj.
 // Jedinica bez polozaja (nova, ili izasla iz Rezerve) nastaje u baznom gradu vojske (podrazumijevano
@@ -10,6 +11,7 @@ async function listMovementGroupRows(simulationId) {
   return all(
     `SELECT g.id, g.army_id, g.parent_group_id, g.group_type, g.name, g.is_default, g.unit_type, g.personnel,
        g.formation_status, g.formation_ready_turn, g.name_ordinal, g.map_cell, g.move_progress, g.map_order, g.branch_kind,
+       COALESCE(g.is_guerrilla, 0) AS is_guerrilla,
        a.state_id, a.base_city_id, a.name AS army_name
      FROM simulation_army_groups g INNER JOIN simulation_armies a ON a.id = g.army_id
      WHERE g.simulation_id = ? ORDER BY g.id ASC;`,
@@ -50,19 +52,25 @@ function isPositionedUnit(row, zones) {
 }
 
 // Upisuje polozaj jedinicama koje ga nemaju i brise ga jedinicama u zoni Rezerve.
+// Vlada u egzilu (REQ-SW-698): na mapi su samo gerilske jedinice, a nastaju u gradu drzave jurisdikcije.
 async function ensureUnitPositions(simulationId, relations) {
   const context = await loadMovementMap(simulationId);
   if (!context) return;
+  const cities = await listMovementCities(simulationId);
+  const placement = await loadGuerrillaPlacement(simulationId, context.map, cities, context.holderByCell);
+  await syncGuerrillaFlags(simulationId, placement.exileStateIds);
   const rows = await listMovementGroupRows(simulationId);
   const zones = resolveGroupZones(rows);
-  const cities = await listMovementCities(simulationId);
   for (const row of rows) {
-    const positioned = isPositionedUnit(row, zones);
+    const isExile = placement.exileStateIds.has(Number(row.state_id));
+    const positioned = isPositionedUnit(row, zones) && (!isExile || Number(row.is_guerrilla) === 1);
     if (!positioned && row.map_cell !== null) {
       await run('UPDATE simulation_army_groups SET map_cell = NULL, map_order = NULL, move_progress = 0 WHERE id = ?;', [row.id]);
     } else if (positioned && (row.map_cell === null || !context.holderByCell.has(Number(row.map_cell)))) {
       const ownStates = relations.ownStates[String(row.state_id)] ?? [Number(row.state_id)];
-      const cell = resolveArmyBaseCell(row, cities, ownStates, context.holderByCell);
+      const cell = isExile
+        ? await placement.baseCellOf(row.state_id)
+        : resolveArmyBaseCell(row, cities, ownStates, context.holderByCell);
       if (cell !== null) await run('UPDATE simulation_army_groups SET map_cell = ?, move_progress = 0 WHERE id = ?;', [cell, row.id]);
     }
   }

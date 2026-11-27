@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { allocateContract } from '../api/simulationProcurementApi';
 import { categoryLabel, formatInteger } from '../utils/procurementUi';
-import { GameButton } from './ui';
+import { ErrorState, GameButton } from './ui';
 
 // Potpisani ugovor bez cilja ide u Rezervu automatski (REQ-SW-205) — bez pitanja gdje rasporediti.
 function resolveReserveId(groups, defaultGroupId) {
@@ -50,7 +50,7 @@ function ArmyContractAllocation({
           {contract.quantity != null ? ` (${formatInteger(contract.quantity)} kom · ${categoryLabel(contract.category)})` : ''}.
           Odatle je mozes rasporediti u jedinice.
         </p>
-        {error ? <p className="form-message error" role="alert">{error}</p> : (
+        {error ? <ErrorState title="Raspored nije uspio" message={error} /> : (
           <p className="ui-muted">{isBusy ? 'Smjestanje u Rezervu…' : 'Gotovo.'}</p>
         )}
       </div>

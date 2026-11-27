@@ -1,12 +1,14 @@
-import { isGoalCompleted, resolveGoalBias } from '../../../../shared/government/nationalGoalPolicy.js';
+import { isGoalCompleted, lean, resolveGoalBias } from '../../../../shared/government/nationalGoalPolicy.js';
 import { all } from '../../config/database.js';
 import {
   listActiveStateGoals,
   listStateGoals,
   markGoalCompleted
 } from '../../repositories/government/nationalGoalRepository.js';
+import { listKinMovements } from '../../repositories/nationality/kinMovementRepository.js';
+import { loadExileJurisdictions } from '../../repositories/exile/exileJurisdictionRepository.js';
 
-// Ucitavanje bias-a i oznacavanje ispunjenih ciljeva (REQ-SW-686).
+// Ucitavanje bias-a i oznacavanje ispunjenih ciljeva (REQ-SW-686 / REQ-SW-705).
 
 async function loadGoalWorld(simulationId, stateId) {
   const [membership] = await all(
@@ -34,11 +36,13 @@ async function loadGoalWorld(simulationId, stateId) {
      WHERE simulation_id = ? AND absorbed_into_state_id = ?;`,
     [simulationId, stateId]
   );
-  const nameRows = await all(
-    `SELECT name FROM simulation_states
+  // form_state je ispunjen tek kada drzava tog imena drzi teritoriju; vlada u egzilu jos nije formirana drzava.
+  const { exileStateIds } = await loadExileJurisdictions(simulationId);
+  const nameRows = (await all(
+    `SELECT id, name FROM simulation_states
      WHERE simulation_id = ? AND COALESCE(absorbed_into_state_id, 0) = 0;`,
     [simulationId]
-  );
+  )).filter((row) => !exileStateIds.has(Number(row.id)));
   return {
     confederationId: membership ? Number(membership.confederation_state_id) : null,
     absorbedIntoStateId: state?.absorbed_into_state_id ? Number(state.absorbed_into_state_id) : null,
@@ -68,7 +72,19 @@ async function refreshCompletedGoals(simulationId, stateId) {
 
 async function loadStateGoalBias(simulationId, stateId) {
   const goals = await refreshCompletedGoals(simulationId, stateId);
-  return resolveGoalBias(goals);
+  const bias = resolveGoalBias(goals);
+  if (!(bias.protectKinLean > 0)) return bias;
+  // Preferiraj vlastite kin pokrete u grantovima / diplomatiji (REQ-SW-705).
+  try {
+    const movements = await listKinMovements(simulationId, stateId);
+    for (const movement of movements) {
+      const current = bias.favorStateScores.get(movement.id) ?? 0;
+      bias.favorStateScores.set(movement.id, current + lean(bias.protectKinLean * 20));
+    }
+  } catch {
+    // Nema kin tabele / sponzora — bias ostaje bez pokreta.
+  }
+  return bias;
 }
 
 async function presentStateGoalsForViewer(stateId, { canView } = {}) {

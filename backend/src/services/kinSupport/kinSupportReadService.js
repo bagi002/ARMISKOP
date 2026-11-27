@@ -17,6 +17,11 @@ import { loadUprisingContext } from '../simulationUprisingService.js';
 import { loadKinSituation, loadSponsor } from './kinSupportContext.js';
 import { listHostCandidates } from './kinHostCandidates.js';
 
+function describeController(movementPlayerId, sponsorPlayerId) {
+  if (movementPlayerId === null) return 'ai';
+  return movementPlayerId === sponsorPlayerId ? 'sponsor' : 'player';
+}
+
 // Sve sto panel "Sunarodnici" treba: pokreti, mete ustanka i tudji gradovi (REQ-SW-649, REQ-SW-650, REQ-SW-657).
 async function getKinSupportRecord(simulationIdValue, stateIdValue) {
   const { id } = await loadEconomySimulation(simulationIdValue);
@@ -35,7 +40,13 @@ async function getKinSupportRecord(simulationIdValue, stateIdValue) {
     maxPointsPerAction: MAX_BIRTH_SHARE_POINTS_PER_ACTION,
     minFund: EXILE_GOVERNMENT_MIN_FUND,
     majorityPercent: SPONSORED_UPRISING_SHARE * 100,
-    movements: movements.map(({ playerId, ...movement }) => movement),
+    // Ko vodi pokret (REQ-SW-706) i nad kojom drzavom ima jurisdikciju (REQ-SW-697).
+    movements: movements.map(({ playerId, ...movement }) => ({
+      ...movement,
+      hostName: movement.hostStateId ? (names.get(Number(movement.hostStateId)) ?? '') : '',
+      controlledBy: describeController(playerId, sponsor.playerId)
+    })),
+    sponsorHasPlayer: sponsor.playerId !== null,
     activeMovement: activeMovement ? { id: activeMovement.id, name: activeMovement.name } : null,
     foundBlocker,
     uprisingBlocker: activeMovement ? uprising.blocker : foundBlocker,

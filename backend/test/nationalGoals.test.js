@@ -117,3 +117,167 @@ test('Balkan 1997/1960 template stateGoals se normalizuju', () => {
   assert.equal(hrvatska[0].params.hostStateName, 'BiH');
   assert.deepEqual(hrvatska[0].params.cityNames, ['Mostar']);
 });
+
+test('goalSchedule: normalize i aktivni raspon po godini', () => {
+  const names = ['NR Hrvatska', 'FNR Jugoslavija', 'NR Srbija'];
+  const scheduled = normalizeMapScenario({
+    stateGoals: {
+      'NR Hrvatska': {
+        goals: [{ kind: 'status_quo', priority: 1, params: {} }],
+        goalSchedule: [
+          { fromYear: 1960, toYear: 1979, goals: [{ kind: 'status_quo', priority: 1, params: {} }] },
+          {
+            fromYear: 1980, toYear: 1989,
+            goals: [
+              { kind: 'independence', priority: 1, params: { confederationName: 'FNR Jugoslavija' } },
+              { kind: 'status_quo', priority: 2, params: {} }
+            ]
+          },
+          { fromYear: 1990, goals: [{ kind: 'independence', priority: 1, params: { confederationName: 'FNR Jugoslavija' } }] }
+        ]
+      }
+    }
+  }, names, { startYear: 1960 });
+  const hr = scheduled.scenario.stateGoals['NR Hrvatska'];
+  assert.equal(hr.goals[0].kind, 'status_quo');
+  assert.equal(hr.goalSchedule.length, 3);
+  assert.equal(hr.goalSchedule[1].fromYear, 1980);
+  assert.equal(hr.goalSchedule[1].goals[0].kind, 'independence');
+
+  const at1980 = normalizeMapScenario({
+    stateGoals: {
+      'NR Hrvatska': {
+        goalSchedule: [
+          { fromYear: 1960, toYear: 1979, goals: [{ kind: 'status_quo', priority: 1, params: {} }] },
+          { fromYear: 1980, goals: [{ kind: 'independence', priority: 1, params: {} }] }
+        ]
+      }
+    }
+  }, names, { startYear: 1980 });
+  assert.equal(at1980.scenario.stateGoals['NR Hrvatska'].goals[0].kind, 'independence');
+
+  const overlap = normalizeMapScenario({
+    stateGoals: {
+      'NR Hrvatska': {
+        goalSchedule: [
+          { fromYear: 1960, toYear: 1985, goals: [{ kind: 'status_quo', priority: 1, params: {} }] },
+          { fromYear: 1980, goals: [{ kind: 'independence', priority: 1, params: {} }] }
+        ]
+      }
+    }
+  }, names);
+  assert.match(overlap.error, /preklapaju/);
+});
+
+test('goalSchedule policy: resolveGoalsAtSchedule mijenja samo kad se raspon promijeni', async () => {
+  const { resolveGoalsAtSchedule } = await import('../../shared/government/stateGoalSchedulePolicy.js');
+  const schedule = [
+    { fromYear: 1960, toYear: 1979, goals: [{ kind: 'status_quo', priority: 1, params: {} }] },
+    { fromYear: 1980, goals: [{ kind: 'independence', priority: 1, params: {} }] }
+  ];
+  const before = resolveGoalsAtSchedule(schedule, 1975, [{ kind: 'status_quo', priority: 1, params: {} }]);
+  assert.equal(before.changed, false);
+  const after = resolveGoalsAtSchedule(schedule, 1980, [{ kind: 'status_quo', priority: 1, params: {} }]);
+  assert.equal(after.changed, true);
+  assert.equal(after.goals[0].kind, 'independence');
+});
+
+test('Balkan 1960: KF doprinos 95, bez UN/vojske, teznje 1980/1985', () => {
+  const { template } = getMapTemplate('balkan-1960');
+  const yu = template.states.find((state) => state.name === 'FNR Jugoslavija');
+  assert.ok(yu?.memberStates?.every((member) => Number(member.contributionPercent) === 95));
+  const hrMember = yu.memberStates.find((member) => member.name === 'NR Hrvatska');
+  assert.ok(hrMember.cities.includes('Knin'));
+  assert.ok(template.scenario.cities.Knin.nationalities.srb >= 50);
+  const rules = template.scenario.confederationRules;
+  for (const name of ['NR Slovenija', 'NR Hrvatska', 'NR Bosna i Hercegovina', 'NR Srbija', 'NR Crna Gora', 'NR Makedonija']) {
+    assert.equal(rules[name].unAllowed, false, name);
+    assert.equal(rules[name].armyAllowed, false, name);
+  }
+  const hr = template.scenario.stateGoals['NR Hrvatska'];
+  assert.ok(hr.goalSchedule.some((band) => band.fromYear === 1980 && band.goals[0].kind === 'independence'));
+  const bih = template.scenario.stateGoals['NR Bosna i Hercegovina'];
+  assert.ok(bih.goalSchedule.some((band) => band.fromYear === 1985 && band.goals[0].kind === 'independence'));
+  const mk = template.scenario.stateGoals['NR Makedonija'];
+  assert.ok(mk.goalSchedule.some((band) => band.fromYear === 1980 && band.goals[0].kind === 'independence'));
+  const sr = template.scenario.stateGoals['NR Srbija'];
+  const band1990 = sr.goalSchedule.find((band) => band.fromYear === 1990);
+  assert.ok(band1990.goals.some((goal) => goal.kind === 'protect_kin'));
+  const rs = band1990.goals.find((goal) => goal.kind === 'form_state' && goal.params.formedStateName === 'Republika Srpska');
+  const rsk = band1990.goals.find((goal) => goal.kind === 'form_state' && goal.params.formedStateName === 'Republika Srpska Krajina');
+  assert.ok(rs);
+  assert.deepEqual(rs.params.cityNames, ['Banja Luka']);
+  assert.ok(rsk);
+  assert.deepEqual(rsk.params.cityNames, ['Knin']);
+  // Na startu 1960 jos nije independence — teznja krece kasnije.
+  assert.equal(hr.goals[0].kind, 'status_quo');
+});
+
+test('formStateKinPolicy: found -> fund/uprising po prioritetu', async () => {
+  const { planFormStateKinAction, FORM_STATE_UPRISING_SHARE } = await import('../../shared/government/formStateKinPolicy.js');
+  const goals = [
+    { kind: 'protect_kin', priority: 1, params: {} },
+    {
+      kind: 'form_state', priority: 2, params: {
+        formedStateName: 'Republika Srpska', hostStateId: 10, cityIds: [5]
+      }
+    }
+  ];
+  const found = planFormStateKinAction({
+    goals,
+    stateNameKeys: new Set(),
+    foreignBalance: 50000,
+    hostCandidates: [{ stateId: 10, name: 'BiH' }]
+  });
+  assert.equal(found.type, 'found');
+  assert.equal(found.name, 'Republika Srpska');
+  assert.equal(found.hostStateId, 10);
+
+  const uprising = planFormStateKinAction({
+    goals,
+    stateNameKeys: new Set(),
+    activeMovement: { id: 77, name: 'Republika Srpska', hostStateId: 10 },
+    foreignBalance: 200000,
+    uprisingTargets: [{ stateId: 10, name: 'BiH', cities: [{ population: 100000 }] }]
+  });
+  assert.equal(uprising.type, 'uprising');
+  assert.equal(uprising.baseShare, FORM_STATE_UPRISING_SHARE);
+
+  const done = planFormStateKinAction({
+    goals,
+    stateNameKeys: new Set(['republika srpska']),
+    foreignBalance: 50000,
+    hostCandidates: [{ stateId: 10, name: 'BiH' }]
+  });
+  assert.equal(done, null);
+});
+
+test('formStateKinPolicy: postojeci pokret zadrzava svoj cilj (fokus prag) i ceka domacina koji se odvaja', async () => {
+  const { planFormStateKinAction, FORM_STATE_UPRISING_SHARE } = await import('../../shared/government/formStateKinPolicy.js');
+  const goals = [
+    { kind: 'form_state', priority: 2, params: { formedStateName: 'Republika Srpska Krajina', hostStateId: 20, cityIds: [9] } }
+  ];
+  const movement = { id: 88, name: 'Republika Srpska Krajina', hostStateId: 20 };
+  const targets = [{ stateId: 20, name: 'Hrvatska', cities: [{ population: 30000 }] }];
+  // Ime vlade u egzilu vec postoji medju drzavama: ustanak i dalje ide sa fokus pragom.
+  const uprising = planFormStateKinAction({
+    goals, stateNameKeys: new Set(['republika srpska krajina']), activeMovement: movement, foreignBalance: 200000, uprisingTargets: targets
+  });
+  assert.equal(uprising.type, 'uprising');
+  assert.equal(uprising.baseShare, FORM_STATE_UPRISING_SHARE);
+  // Domacin jos u mirnoj federaciji: nema ustanka ni osnivanja.
+  const waiting = planFormStateKinAction({
+    goals, stateNameKeys: new Set(), activeMovement: movement, foreignBalance: 200000, uprisingTargets: targets, readyHostIds: new Set()
+  });
+  assert.notEqual(waiting?.type, 'uprising');
+  const noFound = planFormStateKinAction({
+    goals, stateNameKeys: new Set(), foreignBalance: 200000, hostCandidates: [{ stateId: 20, name: 'Hrvatska' }], readyHostIds: new Set()
+  });
+  assert.equal(noFound, null);
+});
+
+test('goalsSignature ne zavisi od redoslijeda ciljeva', async () => {
+  const { goalsSignature } = await import('../../shared/government/stateGoalSchedulePolicy.js');
+  const a = [{ kind: 'status_quo', priority: 2, params: {} }, { kind: 'independence', priority: 1, params: {} }];
+  assert.equal(goalsSignature(a), goalsSignature([...a].reverse()));
+});

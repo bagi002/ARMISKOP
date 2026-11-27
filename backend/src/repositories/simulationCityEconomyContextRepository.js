@@ -6,6 +6,7 @@ import { findSimulationMapForEconomy } from './simulationMapRepository.js';
 import { loadSimulationGovernmentBonuses } from './simulationGovernmentBonusRepository.js';
 import { loadMinistryFactoryInvestments } from './simulationMinistryDirectiveRepository.js';
 import { findSimulationTurnNumber } from './simulationCityRepository.js';
+import { loadExileJurisdictions } from './exile/exileJurisdictionRepository.js';
 
 async function listExileStateIds(simulationId, map) {
   if (!map) return new Set();
@@ -17,7 +18,8 @@ async function listExileStateIds(simulationId, map) {
 }
 
 // Kontekst za prihod gradova (resolveCityEconomy): mapa, nacionalni sastav, vlade u egzilu, bonusi vlada
-// i ulaganja ministara industrije u proslom potezu (oznaka na fabrici).
+// i ulaganja ministara industrije u proslom potezu (oznaka na fabrici). jurisdictionOf: porez dijaspore
+// samo iz gradova drzave jurisdikcije (REQ-SW-697).
 async function loadCityEconomyContext(simulationId, loadedMap = undefined) {
   const map = loadedMap === undefined ? await findSimulationMapForEconomy(simulationId) : loadedMap;
   const exileStateIds = await listExileStateIds(simulationId, map);
@@ -28,6 +30,7 @@ async function loadCityEconomyContext(simulationId, loadedMap = undefined) {
     exileStateIds,
     nationalityByState,
     exilesByNationality: groupExilesByNationality(exileStateIds, nationalityByState),
+    jurisdictionOf: (await loadExileJurisdictions(simulationId, map)).jurisdictionOf,
     governmentBonuses: await loadSimulationGovernmentBonuses(simulationId),
     ministerInvestments: await loadMinistryFactoryInvestments(simulationId, (await findSimulationTurnNumber(simulationId)) - 1)
   };

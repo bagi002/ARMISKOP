@@ -30,7 +30,11 @@ function registerPendingDecisionExecutor(kind, execute) {
   EXECUTORS.set(kind, execute);
 }
 
-Object.entries(PENDING_DECISION_EXECUTORS).forEach(([kind, execute]) => registerPendingDecisionExecutor(kind, execute));
+// Ugradjeni izvrsioci se citaju tek pri izvrsenju: pendingDecisionExecutors je u kruznom lancu importa
+// (rat/mir -> vlada -> odluke), pa citanje na nivou modula baca TDZ gresku zavisno od redoslijeda ucitavanja.
+function findExecutor(kind) {
+  return EXECUTORS.get(kind) ?? PENDING_DECISION_EXECUTORS[kind];
+}
 
 // Poziva se unutar transakcije (npr. iz poteza); visibleTurn je potez u kojem GM prvi put vidi odluku.
 async function createPendingDecision({ simulationId, stateId, post, optionKey, kind, payload, summary, visibleTurn }) {
@@ -71,7 +75,7 @@ async function loadOpenDecision(simulationId, stateId, decisionIdValue) {
 }
 
 async function runExecutor(simulationId, decision, turnNumber) {
-  const execute = EXECUTORS.get(decision.kind);
+  const execute = findExecutor(decision.kind);
   if (!execute) return { status: PENDING_DECISION_STATUS.FAILED, note: 'Ova vrsta odluke jos nema izvrsioca.' };
   await run('SAVEPOINT pending_decision_execute;');
   try {

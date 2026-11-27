@@ -1,48 +1,57 @@
 import { useState } from 'react';
 import { formatEur, formatPercent, formatPopulation } from '../../utils/cityEconomyUi';
-import { GameButton } from '../ui';
+import { DataTable, GameButton } from '../ui';
+import KinControlChoice from './KinControlChoice';
 
-// Ustanak koji placa drzava sponzor (REQ-SW-649).
-function KinUprisingSection({ record, name, busy, onLaunch }) {
+const CITY_COLUMNS = [
+  { key: 'name', label: 'Grad' },
+  { key: 'kinPopulation', label: 'Sunarodnika', align: 'right', render: (city) => formatPopulation(city.kinPopulation) },
+  { key: 'sharePercent', label: 'Udio', align: 'right', render: (city) => formatPercent(city.sharePercent) },
+  { key: 'radius', label: 'Prstenovi', align: 'right' }
+];
+
+// Ustanak koji placa drzava sponzor (REQ-SW-649, REQ-SW-702, REQ-SW-707).
+function KinUprisingSection({ record, form, busy, onLaunch }) {
   const [targetId, setTargetId] = useState(null);
-  const target = record.targets.find((entry) => entry.stateId === targetId) ?? null;
-  const missingName = !record.activeMovement && !name.trim();
+  const target = record.targets.find((entry) => entry.stateId === targetId) ?? record.targets[0] ?? null;
+  const movement = record.activeMovement;
+  const missingName = !movement && !form.name.trim();
   const canAfford = Boolean(target) && target.cost <= record.budgets.foreign;
 
   return (
     <div className="kin-section">
-      <h4>Finansiran ustanak</h4>
       <p className="ui-muted">
-        Ustaju gradovi u kojima je tvoja nacionalnost vecina (preko {formatPercent(record.majorityPercent)}; Red i mir
-        domacina podize prag). Rat vodi {record.activeMovement?.name ?? (name.trim() || 'nova vlada u egzilu')}, a ne tvoja
-        drzava. Cijeli iznos ide ustanicima kao budzet.
+        Ustaju gradovi u kojima je tvoja nacija iznad {formatPercent(record.majorityPercent)} (Red i mir domacina podize prag).
+        Sto vise sunarodnika u gradu, to veca teritorija ustanka. Rat vodi {movement?.name ?? (form.name.trim() || 'nova vlada u egzilu')},
+        ne tvoja drzava; postojeca vlada moze odbiti ako je ekstremno slaba i u losim odnosima sa tobom.
       </p>
       {record.uprisingBlocker ? <p className="ui-muted">{record.uprisingBlocker}</p> : null}
-      {record.targets.length === 0 ? <p className="ui-muted">Nigdje nisi vecina u gradu druge titularne nacije.</p> : (
-        <div className="uprising-targets" role="radiogroup" aria-label="Drzava u kojoj se finansira ustanak">
+      {record.targets.length === 0 ? <p className="ui-muted">Nijedan grad nema dovoljno tvoje nacije za ustanak.</p> : (
+        <div className="uprising-targets" role="radiogroup" aria-label="Drzava ustanka">
           {record.targets.map((entry) => (
-            <button key={entry.stateId} type="button" role="radio" aria-checked={entry.stateId === targetId}
-              className={`uprising-target ${entry.stateId === targetId ? 'selected' : ''}`}
-              style={{ '--target-color': entry.color ?? 'var(--ui-dim)' }} disabled={busy} onClick={() => setTargetId(entry.stateId)}>
+            <button key={entry.stateId} type="button" role="radio" aria-checked={entry.stateId === target?.stateId}
+              className={`uprising-target ${entry.stateId === target?.stateId ? 'selected' : ''}`}
+              style={{ '--target-color': entry.color ?? 'var(--ui-dim)' }} disabled={busy || Boolean(movement)} onClick={() => setTargetId(entry.stateId)}>
               <strong>{entry.name}</strong>
               <span>{entry.cities.length} grad(ova) · prag {formatPercent(entry.thresholdPercent)} · {formatEur(entry.cost)}</span>
             </button>
           ))}
         </div>
       )}
-      {target ? (
-        <ul className="kin-list">
-          {target.cities.map((city) => (
-            <li key={city.id}>
-              <strong>{city.name}</strong>
-              <span className="ui-muted">{formatPopulation(city.population)} stanovnika · tvoja nacija {formatPercent(city.sharePercent)}</span>
-            </li>
-          ))}
-        </ul>
+      {target ? <DataTable wrapClassName="kin-cities" label={`Gradovi koji ustaju: ${target.name}`} columns={CITY_COLUMNS} rows={target.cities} /> : null}
+      {!movement ? (
+        <>
+          <label className="kin-field">
+            <span>Naziv nove vlade</span>
+            <input type="text" maxLength={80} value={form.name} onChange={(event) => form.setName(event.target.value)} />
+          </label>
+          <KinControlChoice value={form.control} onChange={form.setControl} disabled={busy} canSwitch={record.sponsorHasPlayer} />
+        </>
       ) : null}
-      {target && !canAfford ? <p className="kin-shortage">Nedovoljno u kasi Spoljne obaveze.</p> : null}
-      <GameButton variant="danger" disabled={busy || !canAfford || missingName || Boolean(record.uprisingBlocker)} onClick={() => onLaunch(target)}>
-        Finansiraj ustanak
+      {target && !canAfford ? <p className="kin-shortage">Nedovoljno u kasi Spoljne obaveze ({formatEur(record.budgets.foreign)}).</p> : null}
+      <GameButton variant="danger" disabled={busy || !target || !canAfford || missingName || Boolean(record.uprisingBlocker)}
+        onClick={() => onLaunch(target)}>
+        Finansiraj ustanak{target ? ` (${formatEur(target.cost)})` : ''}
       </GameButton>
     </div>
   );

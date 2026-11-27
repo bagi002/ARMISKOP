@@ -74,7 +74,7 @@ function MapUnitPanel({ units, simulationId = null, onClose }) {
       </header>
       {isGroup ? null : (
         <dl className="map-unit-stats">
-          <div><dt>Tip</dt><dd>{resolveUnitTypeLabel(node.unitType) ?? 'Bez tipa'}</dd></div>
+          <div><dt>Tip</dt><dd>{resolveUnitTypeLabel(node.unitType) ?? 'Bez tipa'}{node.isGuerrilla ? ' · Gerila' : ''}</dd></div>
           <div><dt>Vojnika</dt><dd>{node.soldiers.toLocaleString('sr-RS')} / {node.personnel.toLocaleString('sr-RS')} ljudi</dd></div>
           <div><dt>Popunjenost</dt><dd>{node.fill === null ? '-' : `${Math.round(node.fill * 100)}%`}</dd></div>
           <div><dt>Naredjenje</dt><dd>{node.type === 'unit' ? describeOrder(node) : 'Formacija'}</dd></div>

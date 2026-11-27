@@ -1,5 +1,6 @@
 import { all } from '../config/database.js';
 import { listUnChronicleEvents } from './simulationChronicleUnEventsRepository.js';
+import { listStateNameChanges } from './stateNames/stateNameScheduleRepository.js';
 
 // Ustanci i UN dogadjaji za hroniku (REQ-SW-238, REQ-SW-272).
 async function listUprisingEvents(simulationId, fromTurn) {
@@ -40,6 +41,23 @@ async function listUnificationEvents(simulationId, fromTurn) {
   }));
 }
 
+// Istorijska promjena imena drzave (REQ-SW-709).
+async function listStateRenameEvents(simulationId, fromTurn) {
+  return (await listStateNameChanges(simulationId, fromTurn)).map((row) => ({
+    key: `state_renamed:${row.id}`,
+    type: 'state_renamed',
+    category: 'politics',
+    importance: 60,
+    payload: {
+      state: { id: Number(row.state_id), name: row.new_name },
+      oldName: row.old_name,
+      oldArmyName: row.old_army_name,
+      newArmyName: row.new_army_name,
+      note: row.note
+    }
+  }));
+}
+
 // Pocetak perioda = godina x 12 + mesec prethodnog poteza; dogadjaji sa datumom u periodu ulaze u izdanje.
 async function listPoliticsChronicleEvents(simulationId, turn) {
   const fromTurn = Math.max(0, turn.turnNumber - 1);
@@ -47,6 +65,7 @@ async function listPoliticsChronicleEvents(simulationId, turn) {
   return [
     ...(await listUnificationEvents(simulationId, fromTurn)),
     ...(await listUprisingEvents(simulationId, fromTurn)),
+    ...(await listStateRenameEvents(simulationId, fromTurn)),
     ...(await listUnChronicleEvents(simulationId, previousMonthIndex))
   ];
 }

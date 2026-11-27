@@ -1,7 +1,6 @@
 /* Sunarodnici u drugim drzavama (REQ-SW-649, REQ-SW-650). */
 .kin-support, .kin-section { display: grid; gap: 0.6rem; align-content: start; }
 .kin-support { margin-top: 1rem; gap: 1.2rem; }
-.kin-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.2rem; }
 .kin-section { padding-top: 0.6rem; border-top: 1px solid var(--ui-forest); }
 .kin-section h4, .kin-section p, .kin-row p { margin: 0; }
 .kin-section > .ui-button { justify-self: start; }
@@ -11,3 +10,16 @@
 .kin-list li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; }
 .kin-cities { max-height: 22rem; overflow: auto; }
 .kin-shortage { color: var(--ui-red); }
+
+/* REQ-SW-708: pregled, tabovi, kartice pokreta i koraci osnivanja. */
+.kin-support { margin-top: 0.4rem; }
+.kin-overview { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.6rem; }
+.kin-movements { display: grid; gap: 0.6rem; }
+.kin-movement { display: grid; gap: 0.4rem; padding: 0.7rem 0.8rem; border: 1px solid var(--ui-forest); border-left: 3px solid var(--ui-gold); }
+.kin-movement header { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.kin-movement p { margin: 0; }
+.kin-found { display: grid; gap: 0.7rem; max-width: 52rem; }
+.kin-found > .ui-button { justify-self: start; }
+.kin-control .uprising-target span { white-space: normal; }
+.kin-filter { max-width: 18rem; }
+.kin-section h4 { font-family: var(--ui-font-display); text-transform: uppercase; letter-spacing: 0.04em; }

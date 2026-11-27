@@ -47,8 +47,8 @@ async function loadKinSituation(simulationId, sponsor) {
   const movements = (await listKinMovements(simulationId, sponsor.id)).map((movement) => ({
     ...movement,
     isExile: exiles.has(movement.id),
-    // Pokret koji je preuzeo drugi igrac sponzor vise ne moze da pokrece.
-    canDirect: movement.playerId === sponsor.playerId
+    // Sponzor usmjerava pokret koji vodi AI ili isti igrac; pokret drugog igraca vise ne (REQ-SW-706).
+    canDirect: movement.playerId === null || movement.playerId === sponsor.playerId
   }));
   const titular = await loadStateNationalityMap(simulationId);
   const activeMovement = movements.find((movement) => movement.isExile && movement.canDirect) ?? null;

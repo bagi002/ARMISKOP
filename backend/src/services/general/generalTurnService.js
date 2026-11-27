@@ -10,6 +10,7 @@ import { executeMoveFight, executeReorganize, executeReserveMoves } from './gene
 import { enforceArmyBranches } from './generalBranchExecutor.js';
 import { executeBuy, executeModernize, executeRecruit, executeRefill, executeRetire } from './generalLogisticsExecutors.js';
 import { prepareUnArmyGenerals } from '../un/unArmyGeneralService.js';
+import { markArmyGuerrilla } from '../exile/guerrillaService.js';
 
 // Obracun generala posle upisanog poteza (REQ-SW-391): svaka opcija sa svjezim stanjem, izvjestaj po opciji;
 // greska opcije ili vojske ne obara potez.
@@ -35,6 +36,8 @@ async function listGeneralArmies(simulationId) {
 }
 
 async function runGeneralOption({ simulationId, stateId, armyId, key, params, defenseFactor, buyEnabled, growth = null }) {
+  // Vlada u egzilu: sve kopnene jedinice su gerila prije plana kretanja (REQ-SW-701).
+  if (key === 'general.moveFight' && (await markArmyGuerrilla(simulationId, stateId, armyId)) > 0) invalidatePhaseCache();
   const context = await loadGeneralContext(simulationId, armyId, stateId, { offers: NEEDS_OFFERS.has(key), world: USES_WORLD.has(key), growth });
   context.defenseFactor = defenseFactor;
   context.army.buyEnabled = buyEnabled;

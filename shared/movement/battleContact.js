@@ -2,7 +2,8 @@ import { cellAtPoint, cellCenterX, cellCenterY } from '../map/hexGrid.js';
 import { cellDistanceKm, isWithinKm } from './battleRules.js';
 
 // Kontakt jedinica posle koraka kretanja (REQ-SW-353, REQ-SW-538). Pristupa samo podacima, bez baze.
-// units: [{ id, stateId, cell, engaged, canFight, canJoinBattle, isAir, retreating }]
+// units: [{ id, stateId, cell, engaged, canFight, canJoinBattle, isAir, retreating, guerrilla? }]
+// - guerrilla: gerila ulazi u susret i bitku samo na istoj celiji (REQ-SW-699)
 // - canFight: pokrece susret i brani grad (kopnene naoruzane)
 // - canJoinBattle: ulazi u bitku u radijusu (kopnene + avijacija/helikopteri)
 // battles: [{ key, warId, centerCell, attackerStates: Set, defenderStates: Set }] - nove se dodaju.
@@ -17,6 +18,7 @@ function isJoinCandidate(unit) {
 }
 
 function isInBattleRange(grid, unit, centerCell, rules) {
+  if (unit.guerrilla) return unit.cell === centerCell;
   const radius = unit.isAir ? rules.airBaseRadiusKm : rules.battleRadiusKm;
   return isWithinKm(grid, unit.cell, centerCell, radius);
 }
@@ -85,7 +87,8 @@ function listContactPairs(grid, candidates, wars, rules) {
       const left = candidates[i];
       const right = candidates[j];
       if (left.stateId === right.stateId) continue;
-      if (!isWithinKm(grid, left.cell, right.cell, rules.contactKm)) continue;
+      const reach = left.guerrilla || right.guerrilla ? left.cell === right.cell : isWithinKm(grid, left.cell, right.cell, rules.contactKm);
+      if (!reach) continue;
       const distance = cellDistanceKm(grid, left.cell, right.cell);
       const found = findWar(wars, left.stateId, right.stateId);
       if (found) pairs.push({ left, right, distance, ...found });

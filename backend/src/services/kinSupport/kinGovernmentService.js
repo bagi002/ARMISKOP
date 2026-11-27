@@ -3,7 +3,11 @@ import {
   SPONSORED_UPRISING_SHARE,
   resolveSponsoredUprisingCost
 } from '../../../../shared/economy/index.js';
+import { decideSponsorUprisingRequest, readExileControl } from '../../../../shared/government/index.js';
+import { applyExileControl } from './kinControlService.js';
 import { insertKinMovement, listKinMovements } from '../../repositories/nationality/kinMovementRepository.js';
+import { listRelationRows } from '../../repositories/diplomacy/relationRepository.js';
+import { loadLatestArmyPoints } from '../../repositories/premier/premierWarRepository.js';
 import { findSimulationTurnNumber } from '../../repositories/simulationCityRepository.js';
 import { mapStateNames } from '../../repositories/simulationPlayerRepository.js';
 import { applyStateBudgetTransfer } from '../../repositories/simulationStateBudgetTransferRepository.js';
@@ -32,7 +36,8 @@ function readAmount(value, minimum = 0) {
   return amount;
 }
 
-async function createMovement(simulationId, sponsor, nameValue, foundBlocker, hostStateId = null) {
+// control: 'ai' (pokret vodi AI) ili 'player' (igrac prelazi na pokret, sponzor na AI) - REQ-SW-706.
+async function createMovement(simulationId, sponsor, nameValue, foundBlocker, hostStateId = null, control = 'ai') {
   if (foundBlocker) throw conflictError(foundBlocker, 'movement_not_allowed');
   const name = String(nameValue ?? '').trim();
   if (!name || name.length > MAX_NAME_LENGTH) {
@@ -40,13 +45,11 @@ async function createMovement(simulationId, sponsor, nameValue, foundBlocker, ho
   }
   const taken = [...(await mapStateNames(simulationId)).values()].some((used) => used.toLowerCase() === name.toLowerCase());
   if (taken) throw conflictError(`Drzava "${name}" vec postoji.`, 'state_name_taken');
-  return insertKinMovement(simulationId, {
-    name,
-    nationalityId: sponsor.nationalityId,
-    sponsor,
-    turnNumber: await findSimulationTurnNumber(simulationId),
-    hostStateId
+  const turnNumber = await findSimulationTurnNumber(simulationId);
+  const movement = await insertKinMovement(simulationId, {
+    name, nationalityId: sponsor.nationalityId, sponsor, turnNumber, hostStateId, playerId: null
   });
+  return { ...movement, ...(await applyExileControl(simulationId, { sponsor, movement, control: readExileControl(control), turnNumber })) };
 }
 
 async function payMovement(simulationId, sponsor, movement, amount) {
@@ -65,9 +68,9 @@ async function foundExileGovernment(simulationIdValue, stateIdValue, payload) {
         'host_state_invalid'
       );
     }
-    const movement = await createMovement(simulationId, sponsor, payload?.name, foundBlocker, host.stateId);
+    const movement = await createMovement(simulationId, sponsor, payload?.name, foundBlocker, host.stateId, payload?.control);
     await payMovement(simulationId, sponsor, movement, amount);
-    return { movementStateId: movement.id, hostStateId: host.stateId };
+    return { movementStateId: movement.id, hostStateId: host.stateId, control: movement.control };
   });
 }
 
@@ -82,13 +85,33 @@ async function fundExileGovernment(simulationIdValue, stateIdValue, payload) {
   });
 }
 
-// Ustanak koji placa sponzor: postojeca vlada u egzilu ili nova, nastala u istoj transakciji.
-async function launchSponsoredUprising(simulationIdValue, stateIdValue, payload) {
+// Postojeca vlada u egzilu ocjenjuje zahtjev sponzora (REQ-SW-702); odbijanje ne mijenja nista.
+async function assertMovementAccepts(simulationId, sponsor, movement, targetStateId) {
+  const points = await loadLatestArmyPoints(simulationId);
+  const [low, high] = [Math.min(sponsor.id, movement.id), Math.max(sponsor.id, movement.id)];
+  const relation = (await listRelationRows(simulationId)).find((row) => row.stateAId === low && row.stateBId === high)?.value ?? 0;
+  const decision = decideSponsorUprisingRequest({
+    movementPoints: points.get(movement.id) ?? 0, targetPoints: points.get(targetStateId) ?? 0, relation
+  });
+  if (!decision.accepted) throw conflictError(decision.reason, 'movement_refused');
+}
+
+// Ustanak koji placa sponzor: postojeca vlada u egzilu (moze odbiti) ili nova, nastala u istoj transakciji,
+// cija je jurisdikcija ciljna drzava (REQ-SW-697).
+// internal.baseShare: samo AI potjera form_state (REQ-SW-705); HTTP tijelo ne smije mijenjati prag (uvijek 50%).
+async function launchSponsoredUprising(simulationIdValue, stateIdValue, payload, internal = {}) {
   const targetStateId = parsePositiveInteger(payload?.targetStateId, 'Ciljna drzava');
+  const baseShare = Number(internal?.baseShare);
+  const options = {
+    baseShare: Number.isFinite(baseShare) && baseShare > 0 && baseShare <= 1
+      ? baseShare
+      : SPONSORED_UPRISING_SHARE
+  };
   return inWriteTransaction(simulationIdValue, stateIdValue, async (simulationId, sponsor) => {
     const { activeMovement, foundBlocker } = await loadKinSituation(simulationId, sponsor);
-    const movement = activeMovement ?? await createMovement(simulationId, sponsor, payload?.name, foundBlocker);
-    const options = { baseShare: SPONSORED_UPRISING_SHARE };
+    if (activeMovement) await assertMovementAccepts(simulationId, sponsor, activeMovement, targetStateId);
+    const movement = activeMovement
+      ?? await createMovement(simulationId, sponsor, payload?.name, foundBlocker, targetStateId, payload?.control);
     const target = (await loadUprisingContext(simulationId, movement.id, options))
       .targets.find((entry) => entry.stateId === targetStateId);
     if (!target) throw validationError('Izabrana drzava nema grad u kojem je tvoja nacionalnost vecina.', 'uprising_target_invalid');

@@ -61,7 +61,8 @@ test('konfederacija mijenja pravila; nova vojska i zahtjev za UN postuju pravila
   const record = await call('GET', `/simulations/${game.id}/states/${confederationId}/confederation-rules`);
   assert.equal(record.status, 200, JSON.stringify(record.json));
   assert.equal(record.json.data.members.length, 6);
-  assert.ok(record.json.data.members.every((member) => member.unAllowed && member.armyAllowed && member.armyLimit === null));
+  // Balkan 1960 (REQ-SW-688): istorijski republike nemaju UN ni sopstvenu vojsku dok ih KF ne pusti.
+  assert.ok(record.json.data.members.every((member) => !member.unAllowed && !member.armyAllowed));
   assert.equal((await call('GET', `/simulations/${game.id}/states/${game.ids['NR Bugarska']}/confederation-rules`)).status, 400, 'samo konfederacija');
 
   const slovenia = game.ids['NR Slovenija'];

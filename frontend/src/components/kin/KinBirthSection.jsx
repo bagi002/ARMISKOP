@@ -14,6 +14,9 @@ const COLUMNS = [
 // Ulaganje u svoju nacionalnost u tudjem gradu, 3x skuplje (REQ-SW-650).
 function KinBirthSection({ record, busy, onInvest }) {
   const [cityId, setCityId] = useState(null);
+  const [stateFilter, setStateFilter] = useState('');
+  const stateNames = [...new Set(record.cities.map((entry) => entry.stateName))].sort((left, right) => left.localeCompare(right));
+  const rows = stateFilter ? record.cities.filter((entry) => entry.stateName === stateFilter) : record.cities;
   const [points, setPoints] = useState('5');
   const city = record.cities.find((entry) => entry.id === cityId) ?? null;
   const value = Number(points);
@@ -24,12 +27,20 @@ function KinBirthSection({ record, busy, onInvest }) {
 
   return (
     <div className="kin-section">
-      <h4>Udio rodjenih u tudjim gradovima</h4>
       <p className="ui-muted">
+        Vise tvoje nacije medju rodjenima postepeno podize njen udio u gradu, pa grad moze preci prag ustanka
+        ({formatPercent(record.majorityPercent)}). 
         {record.birthMultiplier}x skuplje nego u svojoj drzavi, iz kase Infrastruktura ({formatEur(record.budgets.infrastructure)}).
         Mijenja nacionalnost buducih rodjenih, ne ljudi koji vec zive u gradu.
       </p>
-      <DataTable wrapClassName="kin-cities" label="Tudji gradovi" columns={COLUMNS} rows={record.cities} selectedKey={cityId}
+      <label className="kin-field kin-filter">
+        <span>Drzava</span>
+        <select value={stateFilter} onChange={(event) => setStateFilter(event.target.value)}>
+          <option value="">Sve drzave</option>
+          {stateNames.map((name) => <option key={name} value={name}>{name}</option>)}
+        </select>
+      </label>
+      <DataTable wrapClassName="kin-cities" label="Tudji gradovi" columns={COLUMNS} rows={rows} selectedKey={cityId}
         onSelect={(row) => setCityId(row.id)} emptyTitle="Nema tudjih gradova" />
       {!city ? <p className="ui-muted">Izaberi grad u tabeli.</p> : null}
       {city && isFull ? <p className="ui-muted">{city.name}: udio je vec 100%.</p> : null}

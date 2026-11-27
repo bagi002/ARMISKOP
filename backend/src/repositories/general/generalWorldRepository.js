@@ -16,6 +16,7 @@ import {
   loadSharedMovement
 } from './generalWorldShared.js';
 import { loadSecessionMilitaryPressure } from '../../services/confederation/confederationSecessionMilitaryService.js';
+import { loadGuerrillaWorld } from './generalGuerrillaWorld.js';
 
 // Svijet planera generala (REQ-SW-391..394): mapa, jedinice sa snagom i naredjenjima, bitke vojske i ciljevi.
 // Skupi dijeljeni citanja idu kroz phase cache (REQ-SW-476/562).
@@ -132,7 +133,8 @@ async function loadGeneralWorld(simulationId, armyId) {
     stateArmyCount: await countStateArmies(simulationId, stateId),
     stateNames,
     sectorDeficit: false,
-    forceTargetFactor
+    forceTargetFactor,
+    guerrilla: await loadGuerrillaWorld(simulationId, stateId, relations, cityRows)
   };
 }
 

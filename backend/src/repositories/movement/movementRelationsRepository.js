@@ -1,5 +1,6 @@
 import { all } from '../../config/database.js';
 import { loadPassageMap } from '../diplomacy/diplomacyAccessRepository.js';
+import { loadExileJurisdictions } from '../exile/exileJurisdictionRepository.js';
 
 // Odnosi za kretanje (REQ-SW-348): neprijatelji i drzave na istoj strani aktivnih ratova (sa clanicama
 // konfederacija), "svoje" drzave vojske: konfederacija = clanice, UN = clanice UN-a, i pravo prolaza
@@ -91,9 +92,14 @@ async function loadMovementRelations(simulationId) {
   }
 
   const unIds = stateRows.filter((row) => Number(row.is_un_entity) === 1).map((row) => Number(row.id));
+  // Gerila vlade u egzilu se krece po drzavi jurisdikcije (REQ-SW-698); utociste ide kroz prolaz (REQ-SW-700).
+  const guerrillaHosts = {};
+  (await loadExileJurisdictions(simulationId)).jurisdictionOf.forEach((hostId, exileId) => {
+    if (hostId !== null) guerrillaHosts[String(exileId)] = [Number(hostId)];
+  });
   return {
     // freeMapStates: UN smije na cijelu mapu; borba samo po mandatu (REQ-SW-555).
-    relations: { enemies, allies, ownStates, passage, freeMapStates: unIds },
+    relations: { enemies, allies, ownStates, passage, freeMapStates: unIds, guerrillaHosts },
     isConfederation: new Set(stateRows.filter((row) => Number(row.is_confederation) === 1).map((row) => Number(row.id))),
     isUnEntity: new Set(unIds),
     membersOf,

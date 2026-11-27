@@ -1,0 +1,403 @@
+{
+  "startYear": 1960,
+  "states": [
+    {
+      "name": "FNR Jugoslavija",
+      "type": "confederation",
+      "members": [
+        {
+          "name": "NR Slovenija",
+          "contributionPercent": 70
+        },
+        {
+          "name": "NR Hrvatska",
+          "contributionPercent": 70
+        },
+        {
+          "name": "NR Bosna i Hercegovina",
+          "contributionPercent": 70
+        },
+        {
+          "name": "NR Srbija",
+          "contributionPercent": 70
+        },
+        {
+          "name": "NR Crna Gora",
+          "contributionPercent": 70
+        },
+        {
+          "name": "NR Makedonija",
+          "contributionPercent": 70
+        }
+      ]
+    },
+    {
+      "name": "NR Bugarska",
+      "type": "standard",
+      "members": []
+    },
+    {
+      "name": "Kraljevina Grcka",
+      "type": "standard",
+      "members": []
+    },
+    {
+      "name": "NR Albanija",
+      "type": "standard",
+      "members": []
+    },
+    {
+      "name": "NR Rumunija",
+      "type": "standard",
+      "members": []
+    }
+  ],
+  "confederationRules": {
+    "NR Slovenija": {
+      "powerBias": 10,
+      "independenceDesire": 15,
+      "stanceSchedule": [
+        {
+          "fromYear": 1960,
+          "toYear": 1966,
+          "powerBias": 10,
+          "independenceDesire": 15,
+          "note": "Centralizam Rankovicevog perioda"
+        },
+        {
+          "fromYear": 1967,
+          "toYear": 1980,
+          "powerBias": -15,
+          "independenceDesire": 25,
+          "note": "Privredna reforma i decentralizacija (Ustav 1974)"
+        },
+        {
+          "fromYear": 1981,
+          "toYear": 1986,
+          "powerBias": -30,
+          "independenceDesire": 45,
+          "note": "Kriza posle Tita, zahtjevi za vecom samostalnoscu"
+        },
+        {
+          "fromYear": 1987,
+          "toYear": 1990,
+          "powerBias": -45,
+          "independenceDesire": 75,
+          "note": "Slovensko proljece, demokratske promjene"
+        },
+        {
+          "fromYear": 1991,
+          "powerBias": -50,
+          "independenceDesire": 95,
+          "note": "Proglasenje nezavisnosti"
+        }
+      ]
+    },
+    "NR Hrvatska": {
+      "powerBias": 5,
+      "independenceDesire": 20,
+      "stanceSchedule": [
+        {
+          "fromYear": 1960,
+          "toYear": 1966,
+          "powerBias": 5,
+          "independenceDesire": 20,
+          "note": "Centralizam Rankovicevog perioda"
+        },
+        {
+          "fromYear": 1967,
+          "toYear": 1971,
+          "powerBias": -30,
+          "independenceDesire": 50,
+          "note": "Hrvatsko proljece"
+        },
+        {
+          "fromYear": 1972,
+          "toYear": 1980,
+          "powerBias": -10,
+          "independenceDesire": 30,
+          "note": "Smirivanje posle 1971, Ustav 1974"
+        },
+        {
+          "fromYear": 1981,
+          "toYear": 1988,
+          "powerBias": -25,
+          "independenceDesire": 45,
+          "note": "Kriza posle Tita"
+        },
+        {
+          "fromYear": 1989,
+          "toYear": 1990,
+          "powerBias": -45,
+          "independenceDesire": 75,
+          "note": "Visestranacki izbori, kurs ka samostalnosti"
+        },
+        {
+          "fromYear": 1991,
+          "powerBias": -50,
+          "independenceDesire": 95,
+          "note": "Proglasenje nezavisnosti"
+        }
+      ]
+    },
+    "NR Bosna i Hercegovina": {
+      "powerBias": 25,
+      "independenceDesire": 10,
+      "stanceSchedule": [
+        {
+          "fromYear": 1960,
+          "toYear": 1980,
+          "powerBias": 25,
+          "independenceDesire": 10,
+          "note": "Visenacionalna republika, oslonac federacije"
+        },
+        {
+          "fromYear": 1981,
+          "toYear": 1990,
+          "powerBias": 15,
+          "independenceDesire": 20,
+          "note": "Kriza posle Tita"
+        },
+        {
+          "fromYear": 1991,
+          "toYear": 1991,
+          "powerBias": -10,
+          "independenceDesire": 55,
+          "note": "Raspad federacije, podijeljeni stavovi"
+        },
+        {
+          "fromYear": 1992,
+          "powerBias": -20,
+          "independenceDesire": 75,
+          "note": "Referendum o nezavisnosti"
+        }
+      ]
+    },
+    "NR Srbija": {
+      "powerBias": 40,
+      "independenceDesire": 5,
+      "stanceSchedule": [
+        {
+          "fromYear": 1960,
+          "toYear": 1966,
+          "powerBias": 40,
+          "independenceDesire": 5,
+          "note": "Centralizam, jaka federacija"
+        },
+        {
+          "fromYear": 1967,
+          "toYear": 1980,
+          "powerBias": 30,
+          "independenceDesire": 5,
+          "note": "Decentralizacija koju Srbija tesko prihvata"
+        },
+        {
+          "fromYear": 1981,
+          "toYear": 1986,
+          "powerBias": 35,
+          "independenceDesire": 5,
+          "note": "Zahtjev za jacom federacijom"
+        },
+        {
+          "fromYear": 1987,
+          "toYear": 1990,
+          "powerBias": 45,
+          "independenceDesire": 10,
+          "note": "Zagovara centralizovanu federaciju"
+        },
+        {
+          "fromYear": 1991,
+          "powerBias": 30,
+          "independenceDesire": 25,
+          "note": "Zadrzava krnju federaciju"
+        }
+      ]
+    },
+    "NR Crna Gora": {
+      "powerBias": 35,
+      "independenceDesire": 5,
+      "stanceSchedule": [
+        {
+          "fromYear": 1960,
+          "toYear": 1990,
+          "powerBias": 35,
+          "independenceDesire": 5,
+          "note": "Lojalna federaciji"
+        },
+        {
+          "fromYear": 1991,
+          "powerBias": 30,
+          "independenceDesire": 10,
+          "note": "Ostaje u zajednickoj drzavi sa Srbijom"
+        }
+      ]
+    },
+    "NR Makedonija": {
+      "powerBias": 20,
+      "independenceDesire": 10,
+      "stanceSchedule": [
+        {
+          "fromYear": 1960,
+          "toYear": 1980,
+          "powerBias": 20,
+          "independenceDesire": 10,
+          "note": "Federacija stiti makedonsku republiku"
+        },
+        {
+          "fromYear": 1981,
+          "toYear": 1989,
+          "powerBias": 5,
+          "independenceDesire": 25,
+          "note": "Kriza posle Tita"
+        },
+        {
+          "fromYear": 1990,
+          "toYear": 1990,
+          "powerBias": -20,
+          "independenceDesire": 60,
+          "note": "Visestranacki izbori"
+        },
+        {
+          "fromYear": 1991,
+          "powerBias": -30,
+          "independenceDesire": 80,
+          "note": "Referendum o nezavisnosti"
+        }
+      ]
+    }
+  },
+  "stateGoals": {
+    "FNR Jugoslavija": [
+      {
+        "kind": "status_quo",
+        "priority": 1,
+        "params": {}
+      },
+      {
+        "kind": "economic_power",
+        "priority": 2,
+        "params": {}
+      }
+    ],
+    "NR Slovenija": [
+      {
+        "kind": "status_quo",
+        "priority": 1,
+        "params": {}
+      },
+      {
+        "kind": "economic_power",
+        "priority": 2,
+        "params": {}
+      }
+    ],
+    "NR Hrvatska": [
+      {
+        "kind": "status_quo",
+        "priority": 1,
+        "params": {}
+      },
+      {
+        "kind": "economic_power",
+        "priority": 2,
+        "params": {}
+      }
+    ],
+    "NR Bosna i Hercegovina": [
+      {
+        "kind": "status_quo",
+        "priority": 1,
+        "params": {}
+      },
+      {
+        "kind": "economic_power",
+        "priority": 2,
+        "params": {}
+      }
+    ],
+    "NR Srbija": [
+      {
+        "kind": "status_quo",
+        "priority": 1,
+        "params": {}
+      },
+      {
+        "kind": "economic_power",
+        "priority": 2,
+        "params": {}
+      }
+    ],
+    "NR Crna Gora": [
+      {
+        "kind": "status_quo",
+        "priority": 1,
+        "params": {}
+      },
+      {
+        "kind": "economic_power",
+        "priority": 2,
+        "params": {}
+      }
+    ],
+    "NR Makedonija": [
+      {
+        "kind": "status_quo",
+        "priority": 1,
+        "params": {}
+      },
+      {
+        "kind": "economic_power",
+        "priority": 2,
+        "params": {}
+      }
+    ],
+    "NR Bugarska": [
+      {
+        "kind": "status_quo",
+        "priority": 1,
+        "params": {}
+      },
+      {
+        "kind": "economic_power",
+        "priority": 2,
+        "params": {}
+      }
+    ],
+    "Kraljevina Grcka": [
+      {
+        "kind": "status_quo",
+        "priority": 1,
+        "params": {}
+      },
+      {
+        "kind": "economic_power",
+        "priority": 2,
+        "params": {}
+      }
+    ],
+    "NR Albanija": [
+      {
+        "kind": "status_quo",
+        "priority": 1,
+        "params": {}
+      },
+      {
+        "kind": "economic_power",
+        "priority": 2,
+        "params": {}
+      }
+    ],
+    "NR Rumunija": [
+      {
+        "kind": "status_quo",
+        "priority": 1,
+        "params": {}
+      },
+      {
+        "kind": "economic_power",
+        "priority": 2,
+        "params": {}
+      }
+    ]
+  }
+}

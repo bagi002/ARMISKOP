@@ -13,6 +13,7 @@ import { findSimulationTurnNumber } from '../simulationArmyReserveRepository.js'
 import { createCaptureResolver, loadMovementRelations } from './movementRelationsRepository.js';
 import { applyCityFallFormationEscapes } from './cityFallFormationEscapeRepository.js';
 import { applyCityFallAirEscapes } from './cityFallAirEscapeRepository.js';
+import { applyGuerrillaClashes } from '../exile/guerrillaClashRepository.js';
 import {
   ensureUnitPositions, isPositionedUnit, listMovementCities, listMovementGroupRows, loadMovementMap, parseOrder
 } from './unitPositionRepository.js';
@@ -88,6 +89,8 @@ async function buildUnits(simulationId) {
       engaged: engaged.has(Number(row.id)),
       isAir: air,
       canCapture: ground && Number(row.personnel) > 0,
+      // Gerila vlade u egzilu: susret samo na istoj celiji, bez rata okrsaj (REQ-SW-698, REQ-SW-699).
+      guerrilla: Number(row.is_guerrilla) === 1,
       canFight: ground && hasArms,
       // Avijacija i helikopteri ulaze u bitku automatski u dometu baze (REQ-SW-538).
       canJoinBattle: (ground || air) && hasArms
@@ -181,7 +184,10 @@ async function applyMovementTurn(simulationId, simulationClock = null) {
     await syncAirBaseOwners(simulationId, context.holderByCell);
   }
   const battles = await persistBattles(simulationId, simulation, result, { mapContext: context, cities, membersOf: movement.membersOf });
-  return { captured: result.changes.length, evacuated, ...battles };
+  const guerrillaClashes = await applyGuerrillaClashes(simulationId, units, {
+    relations: movement.relations, grid: context.grid, holderByCell: context.holderByCell, rules, turnNumber: simulation.turnNumber
+  });
+  return { captured: result.changes.length, evacuated, guerrillaClashes, ...battles };
 }
 
 export { applyMovementTurn };

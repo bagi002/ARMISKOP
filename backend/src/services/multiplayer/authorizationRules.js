@@ -49,6 +49,7 @@ const RULE_DEFINITIONS = [
   ['GET', '/multiplayer/command-summary', seatedPlayer],
   ['GET', '/states/:stateId/army-budgets', paramState()],
   ['GET', '/states/:stateId/uprising', paramState()],
+  ['GET', '/states/:stateId/guerrilla', paramState()],
   ['GET', '/states/:stateId/national-support', paramState()],
   ['GET', '/states/:stateId/embassies/:hostId', paramState()],
   ['GET', '/armies/:armyId', paramArmy],

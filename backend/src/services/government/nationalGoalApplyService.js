@@ -1,7 +1,15 @@
 import { all } from '../../config/database.js';
-import { replaceStateGoals } from '../../repositories/government/nationalGoalRepository.js';
+import {
+  flattenStateGoalEntry,
+  scheduleOfStateGoalEntry
+} from '../../../../shared/game/mapScenarioStateGoals.js';
+import { findActiveGoalScheduleEntry } from '../../../../shared/government/stateGoalSchedulePolicy.js';
+import {
+  replaceStateGoals,
+  saveStateGoalSchedule
+} from '../../repositories/government/nationalGoalRepository.js';
 
-// Sije nacionalne ciljeve iz scenarija (REQ-SW-686): imena -> id-jevi; za unify_with dodaje avoid ka KF domacinu.
+// Sije nacionalne ciljeve iz scenarija (REQ-SW-686 / REQ-SW-704): imena -> id-jevi; raspored po godinama.
 
 async function loadCityNameIds(simulationId) {
   const rows = await all(
@@ -51,8 +59,24 @@ function resolveGoalParams(goal, idsByName, cityIdsByName, memberHost) {
       .filter((id) => Number.isInteger(id) && id > 0);
     delete params.cityNames;
   }
-  // formedStateName ostaje string — completion poredi po imenu kada se drzava pojavi.
   return params;
+}
+
+function resolveGoalList(goals, idsByName, cityIdsByName, memberHost) {
+  return (goals ?? []).map((goal) => ({
+    kind: goal.kind,
+    priority: goal.priority,
+    params: resolveGoalParams(goal, idsByName, cityIdsByName, memberHost)
+  }));
+}
+
+function resolveScheduleForStorage(schedule, idsByName, cityIdsByName, memberHost) {
+  return (schedule ?? []).map((band) => ({
+    fromYear: band.fromYear,
+    toYear: band.toYear ?? null,
+    ...(band.note ? { note: band.note } : {}),
+    goals: resolveGoalList(band.goals, idsByName, cityIdsByName, memberHost)
+  }));
 }
 
 async function applyScenarioStateGoals(simulation, scenario) {
@@ -61,16 +85,26 @@ async function applyScenarioStateGoals(simulation, scenario) {
   const idsByName = new Map(simulation.states.map((state) => [state.name, Number(state.id)]));
   const cityIdsByName = await loadCityNameIds(simulation.id);
   const memberHost = await loadMemberHostMap(simulation.id);
-  for (const [name, goals] of Object.entries(stateGoals)) {
+  const startYear = Number(simulation.startYear ?? simulation.currentYear ?? 1960);
+
+  for (const [name, entry] of Object.entries(stateGoals)) {
     const stateId = idsByName.get(name);
     if (!stateId) continue;
-    const resolved = goals.map((goal) => ({
-      kind: goal.kind,
-      priority: goal.priority,
-      params: resolveGoalParams(goal, idsByName, cityIdsByName, memberHost)
-    }));
-    await replaceStateGoals(simulation.id, stateId, resolved);
+    const schedule = scheduleOfStateGoalEntry(entry);
+    const storedSchedule = resolveScheduleForStorage(schedule, idsByName, cityIdsByName, memberHost);
+    await saveStateGoalSchedule(simulation.id, stateId, storedSchedule);
+
+    const activeBand = storedSchedule.length
+      ? findActiveGoalScheduleEntry(storedSchedule, startYear)
+      : null;
+    const goals = activeBand?.goals ?? resolveGoalList(
+      flattenStateGoalEntry(entry),
+      idsByName,
+      cityIdsByName,
+      memberHost
+    );
+    await replaceStateGoals(simulation.id, stateId, goals);
   }
 }
 
-export { applyScenarioStateGoals };
+export { applyScenarioStateGoals, resolveGoalList, resolveGoalParams };

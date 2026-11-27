@@ -10891,7 +10891,47 @@ class TurnProcessingOverlay666 <<frontend>> {
   +TurnProcessingScreen()
 }
 TurnProcessingOverlay666 ..> SimulationTurnGuard665 : status.processing
-@enduml
+
+' REQ-SW-697..703: vlada u egzilu - jurisdikcija i gerila
+class ExileJurisdictionPolicy697 <<module>> {
+  +resolveExileJurisdictions(exileIds, nationalityByState, kinHosts, cities, compositions, regularIds)
+  +filterDiasporaReceivers(receivers, cityStateId, jurisdictionOf)
+}
+class ExileJurisdictionRepository697 {
+  +loadExileJurisdictions(simulationId, map)
+}
+class GuerrillaPolicy699 <<module>> {
+  +GUERRILLA_AMBUSH_FACTOR = 1.5
+  +GUERRILLA_LOSS_SCALE = 0.4
+  +resolveGuerrillaClash(hostStrength, guerrillaStrength)
+  +listGuerrillaClashes(units, jurisdictionOf, enemiesOf)
+}
+class GuerrillaRepository698 {
+  +listGuerrillaFlags()
+  +setGuerrillaFlags(groupIds, enabled)
+  +syncGuerrillaFlags(exileIds)
+  +resolveGuerrillaBaseCell()
+}
+class GuerrillaService698 {
+  +getGuerrillaRecord()
+  +setGuerrillaRecord()
+}
+class GuerrillaClashRepository699 {
+  +applyGuerrillaClashes(simulationId, units, context)
+  +listGuerrillaClashRows()
+}
+class GeneralGuerrillaPlanner701 <<module>> {
+  +planGuerrillaMoves(world, blocks)
+}
+class ExileUprisingPolicy702 <<module>> {
+  +decideSponsorUprisingRequest(movementPoints, targetPoints, relation)
+}
+ExileJurisdictionRepository697 --> ExileJurisdictionPolicy697
+GuerrillaService698 --> GuerrillaRepository698
+GuerrillaService698 --> ExileJurisdictionRepository697
+GuerrillaClashRepository699 --> GuerrillaPolicy699
+GeneralGuerrillaPlanner701 --> GuerrillaPolicy699
+
 
 ' REQ-SW-556: tipovi misije mandata
 class WarMandateMissionPolicy556 <<module>> {
@@ -11228,11 +11268,90 @@ class NationalGoalPolicy686 <<module>> {
 }
 class MapScenarioStateGoals686 <<module>> {
   +normalizeScenarioStateGoals()
+  +flattenStateGoalEntry()
+  +scheduleOfStateGoalEntry()
+}
+class StateGoalSchedulePolicy704 <<module>> {
+  +normalizeGoalSchedule()
+  +resolveGoalsAtSchedule()
+  +findActiveGoalScheduleEntry()
+}
+class StateGoalScheduleService704 {
+  +applyStateGoalScheduleTurn()
+}
+class FormStateKinPolicy705 <<module>> {
+  +planFormStateKinAction()
+  +FORM_STATE_UPRISING_SHARE
+}
+class FormStateGoalService705 {
+  +applyFormStateGoalTurn()
 }
 class NationalGoalRepository686 {
   +listStateGoals()
   +replaceStateGoals()
   +markGoalCompleted()
+  +saveStateGoalSchedule()
+  +listStateGoalScheduleRows()
 }
 MapScenarioStateGoals686 --> NationalGoalPolicy686
+MapScenarioStateGoals686 --> StateGoalSchedulePolicy704
 NationalGoalRepository686 --> NationalGoalPolicy686
+NationalGoalRepository686 --> StateGoalSchedulePolicy704
+StateGoalScheduleService704 --> NationalGoalRepository686
+StateGoalScheduleService704 --> StateGoalSchedulePolicy704
+FormStateGoalService705 --> FormStateKinPolicy705
+FormStateGoalService705 --> NationalGoalRepository686
+
+' REQ-SW-706..708
+class ExileControlPolicy706 <<module>> {
+  +EXILE_CONTROL
+  +resolveExileControl(control, sponsorPlayerId)
+  +readExileControl(value)
+}
+class KinControlService706 {
+  +applyExileControl(simulationId, sponsor, movement, control, turnNumber)
+}
+class ExileKinGrowthPolicy707 <<module>> {
+  +planExileKinGrowth(cities, balance, costFactor, threshold)
+}
+class ExileKinGrowthService707 {
+  +applyExileKinGrowthTurn(simulationId)
+}
+KinControlService706 --> ExileControlPolicy706
+ExileKinGrowthService707 --> ExileKinGrowthPolicy707
+
+' REQ-SW-687/704: editor ciljeva sa rasporedom
+class MapScenarioGoalsUi704 <<module>> {
+  +readGoalEntry() / writeGoalEntry()
+  +listStateGoals(band) / addStateGoal(band)
+  +addGoalBand() / updateGoalBand() / removeGoalBand()
+}
+class MapEditorScenarioGoalsCard704 <<component>>
+class MapEditorGoalList704 <<component>>
+class MapEditorGoalRow704 <<component>>
+MapEditorScenarioGoalsCard704 --> MapEditorGoalList704
+MapEditorGoalList704 --> MapEditorGoalRow704
+MapEditorScenarioGoalsCard704 --> MapScenarioGoalsUi704
+
+
+' REQ-SW-709
+class MapScenarioNameSchedule709 <<module>> {
+  +NAME_EVENTS (independence, federation_rump)
+  +normalizeScenarioNameSchedules()
+  +resolveScheduledStateName(baseName, schedule, facts)
+  +isScheduleOwnedName()
+}
+class StateNameScheduleService709 {
+  +applyScenarioNameSchedules(simulation, scenario)
+  +applyStateNameScheduleTurn(simulationId)
+}
+class StateNameScheduleRepository709 {
+  +saveStateNameSchedule()
+  +listStateNameScheduleRows()
+  +renameState() / renameArmy()
+  +insertStateNameChange() / listStateNameChanges()
+}
+StateNameScheduleService709 --> MapScenarioNameSchedule709
+StateNameScheduleService709 --> StateNameScheduleRepository709
+
+@enduml
