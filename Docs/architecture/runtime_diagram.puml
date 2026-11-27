@@ -4741,4 +4741,12 @@ participant "foreignConfederationKinship" as Kin720
 Consent720 -> Kin720 : sharesConfederationNation(kandidat, KF), isAtWar(kandidat)
 Consent720 -> Consent720 : decideConfederationJoin: ista nacija ili zastita u ratu (odnos >= prag + 20)
 
+
+' REQ-SW-723: nadoknada AI faza
+participant "simulationNextTurnService" as NextTurn723
+participant "aiTurnPhasesService" as AiPhases723
+NextTurn723 -> AiPhases723 : catchUpAiTurnPhases (ai_phases_turn < turn_number -> runAiTurnPhases)
+NextTurn723 -> NextTurn723 : executeSimulationNextTurn (osnovni obracun, commit)
+NextTurn723 -> AiPhases723 : runAiTurnPhases -> ai_phases_turn = turn_number
+
 @enduml

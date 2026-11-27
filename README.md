@@ -1995,6 +1995,11 @@ node backend/scripts/setSimulationGoals.js <simulationId> balkan-1997-2011 --app
 - Ministar spoljnih poslova: kasa dobija novac za grantove; glasa o MMF kreditima; skuplja MMF zahtjeve u paket
   rezolucije (MMF samo za clanice UN); drzava druge nacije ne ulazi u konfederaciju samo zbog dobrog odnosa.
 
+### Konfederacija i prekinut obracun (REQ-SW-722, REQ-SW-723)
+- Odnosi -> Konfederacija: uz svaku clanicu se vidi doprinos, UN i vojska koje joj KF dozvoljava.
+- Ako se server restartuje usred obracuna, AI faze tog poteza (premijer, ministri, generali, odgovori AI drzava)
+  se dovrse na pocetku sledeceg obracuna.
+
 ## Scenarij Balkan 1997 (REQ-SW-640)
 Ugradjena mapa bez Jugoslavije (startYear 1997): Slovenija, Hrvatska, BiH
 (konfederacija Republika Srpska + Federacija BiH, Dayton granica), Srbija

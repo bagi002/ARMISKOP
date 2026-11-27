@@ -2883,4 +2883,13 @@ component "foreignConfederationKinship\n(srodnost nacije za pristup KF; REQ-SW-7
 Proposal715 --> ForeignDesire718
 UnHandler717 --> ImfBundle719
 
+
+' REQ-SW-722 / REQ-SW-723
+component "memberRightsUi\n(ogranicenja KF po clanici; REQ-SW-722)" as Rights722
+component "ConfederationMembersStanceCard\n(red clanice + prava)" as StanceCard722
+StanceCard722 --> Rights722
+component "aiTurnPhasesService\n(runAiTurnPhases, catchUpAiTurnPhases; REQ-SW-723)" as AiPhases723
+component "simulationNextTurnService" as NextTurn723
+NextTurn723 --> AiPhases723
+
 @enduml

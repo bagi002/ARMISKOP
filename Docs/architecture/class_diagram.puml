@@ -11467,4 +11467,13 @@ class ForeignConfederationKinship720 <<module>> {
   +isAtWar(simulationId, stateId)
 }
 
+
+class AiTurnPhasesService723 <<module>> {
+  +runAiTurnPhases(simulationId)
+  +catchUpAiTurnPhases(simulationId) : boolean
+}
+class MemberRightsUi722 <<module>> {
+  +memberRightsRows(rights)
+}
+
 @enduml
