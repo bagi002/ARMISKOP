@@ -39,6 +39,48 @@ test('manjak preko kolicine najbolje ponude kupuje se i od alternativa', () => {
   assert.deepEqual(buys[0].offer.alternatives, []);
 });
 
+// REQ-SW-721: skup "najbolji" artikal ne smije svaki potez blokirati kupovinu / gutati stednju jeftinijim kategorijama.
+test('kad najbolja ponuda ne staje u budzet kupuje se jeftinija alternativa', () => {
+  const offers = {
+    pvo: {
+      productId: 1, name: 'Chaparral', price: 50000, maxQuantity: 10,
+      alternatives: [
+        { productId: 2, name: 'Srednji', price: 20000, maxQuantity: 10 },
+        { productId: 3, name: 'Strela', price: 8000, maxQuantity: 10 }
+      ]
+    },
+    small_arms: { productId: 9, name: 'Puska', price: 100, maxQuantity: 999 }
+  };
+  const army = {
+    groups: [unit(1, 'air_defense', { capacity: { pvo: 4 } })],
+    reserveCounts: {}, pendingByCategory: {}, spendable: 9000, offers, forceWeapons: {}, forceUnits: ['air_defense']
+  };
+  const plan = planBuy(army, BUY_PARAMS);
+  const buys = plan.actions.filter((action) => action.kind === 'buy');
+  assert.deepEqual(buys.map((action) => [action.productId, action.quantity]), [[3, 1]]);
+  assert.equal(buys.some((action) => action.category === 'small_arms'), false);
+});
+
+test('kad nista ne staje u budzet stedi za najjeftiniji komad umjesto jeftinijih kategorija', () => {
+  const offers = {
+    pvo: {
+      productId: 1, name: 'Chaparral', price: 50000, maxQuantity: 10,
+      alternatives: [{ productId: 3, name: 'Strela', price: 20000, maxQuantity: 10 }]
+    },
+    small_arms: { productId: 9, name: 'Puska', price: 100, maxQuantity: 999 }
+  };
+  const army = {
+    groups: [
+      unit(1, 'air_defense', { capacity: { pvo: 2 } }),
+      unit(2, 'infantry', { capacity: { small_arms: 100 }, counts: {} })
+    ],
+    reserveCounts: {}, pendingByCategory: {}, spendable: 5000, offers, forceWeapons: {}, forceUnits: ['air_defense']
+  };
+  const plan = planBuy(army, BUY_PARAMS);
+  assert.equal(plan.actions.filter((action) => action.kind === 'buy').length, 0);
+  assert.ok(plan.skipped.some((text) => text.includes('stedi') && text.includes('Strela')));
+});
+
 test('popuna ne planira jedinicu kojoj prethodne uzmu svo naoruzanje iz Rezerve', () => {
   const army = {
     reserveCounts: { pvo: 2 },
