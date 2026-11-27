@@ -3,6 +3,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { refreshFeedbackBoard } from './feedbackBoard.js';
 import { buildFeedbackFileName, buildFeedbackMarkdown } from './feedbackMarkdown.js';
+import { buildGithubIssueBody } from './feedbackIssueBody.js';
+import { createGithubIssue, isGithubIssueConfigured, listOpenGithubIssues } from './githubIssueClient.js';
 
 const ALLOWED_TYPES = new Set(['bug', 'improvement', 'suggestion']);
 const MAX_TEXT = 4000;
@@ -21,6 +23,10 @@ function feedbackDir() {
 
 function feedbackOpenDir() {
   return path.join(feedbackDir(), 'open');
+}
+
+function shouldWriteLegacyMarkdown() {
+  return process.env.FEEDBACK_WRITE_MD === '1';
 }
 
 function cleanText(value, field, { required = true } = {}) {
@@ -64,10 +70,11 @@ async function ensureFeedbackFolders() {
   await fs.mkdir(path.join(root, 'open'), { recursive: true });
   await fs.mkdir(path.join(root, 'in-progress'), { recursive: true });
   await fs.mkdir(path.join(root, 'closed'), { recursive: true });
+  await fs.mkdir(path.join(root, 'migrated'), { recursive: true });
   return root;
 }
 
-// Upis prijave u Docs/feedback/open/*.md i osvježavanje status table u README (REQ-SW-636).
+// Upis prijave kao GitHub Issue (REQ-SW-636 / REQ-SW-724). MD samo uz FEEDBACK_WRITE_MD=1.
 async function submitFeedback(body = {}) {
   const type = String(body.type ?? '').trim();
   if (!ALLOWED_TYPES.has(type)) {
@@ -94,19 +101,52 @@ async function submitFeedback(body = {}) {
     createdAt: new Date().toISOString()
   };
 
-  const root = await ensureFeedbackFolders();
-  const openDir = path.join(root, 'open');
-  const fileName = buildFeedbackFileName(entry);
-  const filePath = path.join(openDir, fileName);
-  await fs.writeFile(filePath, buildFeedbackMarkdown(entry), 'utf8');
-  await refreshFeedbackBoard(root);
+  if (!isGithubIssueConfigured()) {
+    const error = new Error(
+      'GitHub Issue nije konfigurisan. Podesi ARMISKOP_GITHUB_TOKEN (ili GITHUB_TOKEN) ili prijavi se sa `gh auth login`.'
+    );
+    error.statusCode = 503;
+    error.code = 'GITHUB_ISSUE_NOT_CONFIGURED';
+    throw error;
+  }
+
+  const issue = await createGithubIssue({
+    type: entry.type,
+    title: entry.title,
+    body: buildGithubIssueBody(entry)
+  });
+
+  let relativePath = null;
+  let fileName = null;
+  if (shouldWriteLegacyMarkdown()) {
+    const root = await ensureFeedbackFolders();
+    fileName = buildFeedbackFileName(entry);
+    const filePath = path.join(root, 'open', fileName);
+    const md = `${buildFeedbackMarkdown(entry)}\n- GitHub Issue: ${issue.url}\n`;
+    await fs.writeFile(filePath, md, 'utf8');
+    await refreshFeedbackBoard(root);
+    relativePath = path.join('Docs', 'feedback', 'open', fileName).replaceAll('\\', '/');
+  }
 
   return {
     fileName,
-    relativePath: path.join('Docs', 'feedback', 'open', fileName).replaceAll('\\', '/'),
+    relativePath,
     status: 'open',
+    issueNumber: issue.number,
+    issueUrl: issue.url,
     ...entry
   };
 }
 
-export { ALLOWED_TYPES, ensureFeedbackFolders, feedbackDir, feedbackOpenDir, submitFeedback };
+async function listFeedbackIssues() {
+  return listOpenGithubIssues({ limit: 100 });
+}
+
+export {
+  ALLOWED_TYPES,
+  ensureFeedbackFolders,
+  feedbackDir,
+  feedbackOpenDir,
+  listFeedbackIssues,
+  submitFeedback
+};

@@ -1780,14 +1780,14 @@ note over User, Backend
   Panel "Odluke" (GamePanel): gradnja, podizanje nivoa i ulaganje sa cijenom; ulaganje u infrastrukturu na kartici Infrastruktura. API se ne mijenja.
 end note
 
-== REQ-SW-636: korisnicka podrska iz menija pauze ==
+== REQ-SW-636 / REQ-SW-724: Podrska → GitHub Issue ==
 actor "Igrac" as Player636
 participant "GameShell" as Shell636
 participant "PauseMenu" as Pause636
 participant "PauseFeedbackForm" as Form636
 participant "POST /api/feedback" as Api636
-participant "Docs/feedback/open/" as Open636
-participant "Docs/feedback/README.md" as Board636
+participant "githubIssueClient" as Gh636
+participant "GitHub Issues" as Issues636
 Player636 -> Shell636 : Esc
 Shell636 -> Shell636 : capturePauseContext(pathname+search)
 Shell636 -> Pause636 : otvori (pageContext)
@@ -1795,27 +1795,31 @@ Player636 -> Pause636 : Podrska
 Pause636 -> Form636 : tip, naslov, problem, predlog + pagePath
 Form636 -> Form636 : bug -> readConsoleRingBuffer()
 Form636 -> Api636 : submitFeedback (+ consoleLog za bug)
-Api636 -> Open636 : writeFile Markdown (+ Konzola pregledaca)
-Api636 -> Board636 : refreshFeedbackBoard (open/in-progress/closed)
-note over Open636
-  Trijaza: open -> in-progress (nejasni bugovi,
-  svi predlozi, nesigurni improvements + Analiza)
-  Reseno: closed + "Sta je uradjeno"
-  Regresija: Povezani tiket + zasto prvi fix nije drzao
+Api636 -> Gh636 : createGithubIssue (token ili gh)
+Gh636 -> Issues636 : POST issue + labels ticket/feedback/tip
+Api636 --> Form636 : issueNumber + issueUrl
+note over Issues636
+  Tiketi = GitHub Issues (ne MD).
+  Rad: grana od dev, 1 commit/Issue, PR u dev, CI.
+  FEEDBACK_WRITE_MD=1 opciono legacy MD.
 end note
 
-== REQ-SW-639: HTML tabla pracenja prijava ==
+== REQ-SW-639: HTML tabla (Issues + legacy MD) ==
 actor "Covek" as Human639
 participant "start.sh" as Start639
 participant "GET /feedback-board/" as Board639
-participant "GET/POST /api/feedback*" as Api639
+participant "GET /api/feedback" as Api639
+participant "GitHub Issues" as Issues639
 participant "Docs/feedback/*.md" as Md639
 Start639 -> Human639 : ispis linka localhost:3001/feedback-board/
 Human639 -> Board639 : otvori HTML
-Board639 -> Api639 : lista / detalj
-Api639 -> Md639 : citaj open|in-progress|closed
-Human639 -> Api639 : move / note / resolve (in-progress)
-Api639 -> Md639 : premjesti + Sta je uradjeno + refresh README
+Board639 -> Api639 : lista
+Api639 -> Issues639 : list open issues
+Api639 -> Md639 : legacy arhiva (opciono)
+note over Board639
+  Izvor istine: GitHub Issues.
+  Legacy move/note/resolve samo za staru MD arhivu.
+end note
 
 == REQ-SW-571 / REQ-SW-618 / REQ-SW-620: dizajn sistem (tokeni --ui-*, LoadingState/ErrorState, DataTable) ==
 actor "Igrac" as Player571
@@ -3408,6 +3412,7 @@ end
 group REQ-SW-515 nabavka i regrutacija generala
   Backend -> Backend : applyForcePlan -> forceTenders (RV/PVO ili rod u zaostatku bez ponude, bez otvorenog tendera)
   Backend -> Backend : planBuy: planCategoryBuys(ponuda, alternative) + planForceTender -> executeBuy(action.offer)
+  Backend -> Backend : planBuy: jeftinija zamjena / stedi kad skupo ne staje (REQ-SW-721)
   Backend -> Backend : planRefill: Rezerva se trosi redom; executeRefill ne prijavljuje 0 komada
   Backend -> Backend : planRecruit: puske cekaju planirane rodove, visak -> pjesadija
 end

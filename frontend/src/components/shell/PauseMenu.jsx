@@ -28,7 +28,7 @@ function PauseMain({ onResume, onSettings, onSupport, onTutorial }) {
   return <MainMenuList items={items} selectedIndex={selectedIndex} onSelect={setSelectedIndex} onActivate={activate} label="Meni pauze" />;
 }
 
-// Meni pauze: Esc otvara/zatvara; Podrska pamti stranicu i salje MD prijavu (REQ-SW-572, REQ-SW-636).
+// Meni pauze: Esc otvara/zatvara; Podrska pamti stranicu i otvara GitHub Issue (REQ-SW-572, REQ-SW-636/724).
 // Tutorijal (REQ-SW-682): ponovni first-play obilazak.
 function PauseMenu({ onResume, pageContext, onStartTutorial }) {
   const [screen, setScreen] = useState('main');
