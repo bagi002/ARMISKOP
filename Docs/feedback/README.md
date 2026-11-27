@@ -7,18 +7,19 @@ Prijave iz menija pauze (**Esc → Podrska**). Ovaj README je **centralna tabla*
 
 Ažurira se automatski pri novoj prijavi i pri premještanju tiketa. Stanja: `open` → `in-progress` → `closed`.
 
-### Open (8)
+### Open (9)
 
 | Fajl | Tip | Naslov | Stranica |
 | --- | --- | --- | --- |
+| [`2026-11-27_21-32-12-300_bug_imenovanje-ne-seli-work-state.md`](./open/2026-11-27_21-32-12-300_bug_imenovanje-ne-seli-work-state.md) | bug | Imenovanje ministra ne seli work_state_id inzenjera | `/simulations/253/states/1156?tab=government` |
+| [`2026-11-27_21-32-11-200_bug_saving-desire-nula-dok-fali-do-projekta.md`](./open/2026-11-27_21-32-11-200_bug_saving-desire-nula-dok-fali-do-projekta.md) | bug | Premijer tretira rezervu za univerzitet kao da zelja vec pokrivena | `/simulations/253/states/1158?tab=economy` |
+| [`2026-11-27_21-32-10-100_bug_zaposljavanje-dizanje-nivoa-ispred-prve-fabrike.md`](./open/2026-11-27_21-32-10-100_bug_zaposljavanje-dizanje-nivoa-ispred-prve-fabrike.md) | bug | Zaposljavanje dize postojece fabrike umjesto prve fabrike u praznom gradu | `/simulations/253/states/1155?tab=government` |
 | [`2026-11-27_21-28-15-600_bug_max-per-university-blokira-manjak-radnika.md`](./open/2026-11-27_21-28-15-600_bug_max-per-university-blokira-manjak-radnika.md) | bug | maxPerUniversity 200k blokira cilj Manjak radnika dok fale inzenjeri | `/simulations/253/states/1166?tab=government` |
 | [`2026-11-27_21-28-14-500_bug_industrija-bih-ne-cuva-nivoe-fabrika.md`](./open/2026-11-27_21-28-14-500_bug_industrija-bih-ne-cuva-nivoe-fabrika.md) | bug | Industrija SR BiH ne cuva nivoe fabrika zbog gladne kase | `/simulations/253/states/1158?tab=government` |
 | [`2026-11-27_21-28-13-400_bug_premijer-clanice-obrazovanje-1pct-dok-stedi.md`](./open/2026-11-27_21-28-13-400_bug_premijer-clanice-obrazovanje-1pct-dok-stedi.md) | bug | Premijer clanice drzi obrazovanje na 1% dok stedi za univerzitet | `/simulations/253/states/1156?tab=economy` |
 | [`2026-11-27_21-28-12-300_bug_education-focus-kf-nema-univerzitet.md`](./open/2026-11-27_21-28-12-300_bug_education-focus-kf-nema-univerzitet.md) | bug | education.focus konfederacije uvijek javlja da nema univerzitet | `/simulations/253/states/1155?tab=government` |
 | [`2026-11-27_21-28-11-200_bug_savezni-prosvjeta-i-dalje-ne-stedi-za-uni.md`](./open/2026-11-27_21-28-11-200_bug_savezni-prosvjeta-i-dalje-ne-stedi-za-uni.md) | bug | Savezni ministar prosvjete i dalje ne stedi za novi univerzitet | `/simulations/253/states/1155?tab=government` |
 | [`2026-11-27_21-28-10-100_bug_clanice-kf-bez-inzenjera-i-dalje-bez-vlad.md`](./open/2026-11-27_21-28-10-100_bug_clanice-kf-bez-inzenjera-i-dalje-bez-vlad.md) | bug | Clanice KF bez inzenjera i dalje bez premijera i ministara | `/simulations/253/states/1156?tab=government` |
-| [`2026-11-27_20-16-23-371_bug_sfrj-ne-odgovori-na-predlog-prava-sr-srbije-iste.md`](./open/2026-11-27_20-16-23-371_bug_sfrj-ne-odgovori-na-predlog-prava-sr-srbije-iste.md) | bug | SFRJ ne odgovori na predlog prava SR Srbije - istekao bez odgovora | `/simulations/253/states/1159?tab=relations&panel=confederation` |
-| [`2026-11-27_20-10-38-668_improvement_prikaz.md`](./open/2026-11-27_20-10-38-668_improvement_prikaz.md) | improvement | Prikaz | `/simulations/253/states/1159?tab=relations&panel=confederation` |
 
 ### In progress (0)
 
