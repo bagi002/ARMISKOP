@@ -7,11 +7,23 @@ import { listAirBases } from '../airBases/airBaseRepository.js';
 import { loadBattleRules } from '../contactBattles/battleRulesRepository.js';
 import { listArmyGoals } from '../general/generalGoalRepository.js';
 import { cachedInPhase } from '../cache/phaseCache.js';
+import { listRelationRows } from '../diplomacy/relationRepository.js';
 import { loadLatestArmyPoints } from '../premier/premierWarRepository.js';
 import { loadWarPlan } from '../premier/warPlanRepository.js';
 
 // Stanje drzave za planere ministra odbrane (REQ-SW-404..408, REQ-SW-474, REQ-SW-475): mapa, ratovi, gradovi, baze,
-// vojni poeni, rat u pripremi i vojske sa ciljevima. Mapa, gradovi, imena i pravila se kesiraju u fazi (REQ-SW-476).
+// vojni poeni, rat u pripremi, odnosi (mirna prijetnja za baze) i vojske sa ciljevima.
+// Mapa, gradovi, imena, pravila i odnosi se kesiraju u fazi (REQ-SW-476).
+
+function relationLookup(rows) {
+  const values = new Map();
+  rows.forEach((row) => {
+    values.set(`${row.stateAId}:${row.stateBId}`, row.value);
+    values.set(`${row.stateBId}:${row.stateAId}`, row.value);
+  });
+  return (left, right) => values.get(`${left}:${right}`) ?? 0;
+}
+
 async function loadAggressorTargets(simulationId, stateId) {
   const rows = await all(
     `SELECT DISTINCT other.state_id FROM simulation_war_participants own
@@ -65,6 +77,7 @@ async function loadDefenseWorld(simulationId, stateId) {
   const cityRows = await cachedInPhase(`movementCities:${simulationId}`, () => listMovementCities(simulationId));
   const stateRows = await cachedInPhase(`stateNames:${simulationId}`, () => all('SELECT id, name FROM simulation_states WHERE simulation_id = ?;', [simulationId]));
   const rules = await cachedInPhase(`battleRules:${simulationId}`, () => loadBattleRules(simulationId));
+  const relationOf = await cachedInPhase(`relationOf:${simulationId}`, async () => relationLookup(await listRelationRows(simulationId)));
   return {
     simulationId, stateId: Number(stateId), stateName: state.name, hasMap: Boolean(context),
     stateNames: new Map(stateRows.map((row) => [Number(row.id), row.name])),
@@ -74,6 +87,7 @@ async function loadDefenseWorld(simulationId, stateId) {
     armyPoints: await cachedInPhase(`armyPoints:${simulationId}`, () => loadLatestArmyPoints(simulationId)),
     armyPersonnel: await cachedInPhase(`armyPersonnel:${simulationId}`, () => loadArmyPersonnel(simulationId)),
     warPlan: await loadWarPlan(stateId),
+    relationOf,
     cities: context ? cityRows.map((city) => {
       const holder = holderByCell.get(Number(city.map_cell));
       return {

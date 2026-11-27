@@ -8452,9 +8452,12 @@ class GeneralFrontPolicy560 <<module>> {
 }
 class DefenseAirBasePlanner408 <<shared>> {
   +planAirBases(world, params)
+  +resolveThreatIds(world, onlyAtWar)
+  +PEACE_HOSTILE_RELATION = -20
 }
 class DefenseWorldRepository404 <<repository>> {
   +loadDefenseWorld(simulationId, stateId) / listSimulationArmyNames(simulationId)
+  ' world.relationOf + world.warPlan za mirnu prijetnju baza (REQ-SW-408)
 }
 class DefenseCycleRepository405 <<repository>> {
   +findDefenseCycle(stateId) / saveDefenseCycle(...)

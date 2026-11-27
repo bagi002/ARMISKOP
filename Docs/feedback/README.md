@@ -15,10 +15,11 @@ _Nema prijava._
 
 _Nema prijava._
 
-### Closed (61)
+### Closed (62)
 
 | Fajl | Tip | Naslov | Stranica |
 | --- | --- | --- | --- |
+| [`2026-11-27_20-02-42-403_improvement_ministar-odbrane-gradi-vazduhoplovne-baze-samo-u.md`](./closed/2026-11-27_20-02-42-403_improvement_ministar-odbrane-gradi-vazduhoplovne-baze-samo-u.md) | improvement | Ministar odbrane gradi vazduhoplovne baze samo u ratu | `/simulations/253/map` |
 | [`2026-11-27_18-44-47-936_improvement_cuvanje.md`](./closed/2026-11-27_18-44-47-936_improvement_cuvanje.md) | improvement | CUvanje | `/simulations/253/statistics?tab=states` |
 | [`2026-11-27_18-16-24-406_bug_ai-neutravnotezensto.md`](./closed/2026-11-27_18-16-24-406_bug_ai-neutravnotezensto.md) | bug | AI neutravnotezensto | `/simulations/253/states/1155?tab=relations&panel=confederation&view=budgets` |
 | [`2026-11-27_18-15-00-212_improvement_mogucnost-cuvanja.md`](./closed/2026-11-27_18-15-00-212_improvement_mogucnost-cuvanja.md) | improvement | Mogucnost cuvanja | `/simulations/253/statistics?tab=states` |
