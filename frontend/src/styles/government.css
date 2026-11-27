@@ -139,3 +139,7 @@
   .gov-decision-actions.has-fields { grid-template-columns: minmax(0, 1fr); }
 }
 @media (prefers-reduced-motion: reduce) { .gov-seat { transition: none; } }
+
+.gov-national-goals { margin: 0.75rem 0 1rem; }
+.gov-national-goals ul { margin: 0.35rem 0 0; padding-left: 1.2rem; }
+.gov-national-goals li { margin: 0.2rem 0; }

@@ -1,0 +1,82 @@
+/* Pretvaranje drzave u KF (REQ-SW-690): lista republika i cetka. */
+.convert-confederation-modal .modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.convert-republic-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.convert-republic-list h3 {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.convert-republic-row {
+  display: grid;
+  grid-template-columns: auto 1fr 1fr auto auto auto;
+  gap: 0.5rem;
+  align-items: end;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--ui-line);
+  border-left: 3px solid transparent;
+  background: var(--ui-surface);
+}
+
+.convert-republic-row.is-active {
+  border-left-color: var(--ui-gold);
+  background: var(--ui-surface-selected);
+}
+
+.convert-republic-row.is-trailer {
+  opacity: 0.75;
+}
+
+.convert-republic-select {
+  font: inherit;
+  font-size: 0.75rem;
+  padding: 0.35rem 0.5rem;
+  border: 1px solid var(--ui-line);
+  background: var(--ui-surface-raised);
+  color: var(--ui-ink);
+  cursor: pointer;
+}
+
+.convert-territory-painter {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.convert-member-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.85rem;
+}
+
+.convert-member-swatches i {
+  display: inline-block;
+  width: 0.7rem;
+  height: 0.7rem;
+  margin-right: 0.35rem;
+  border: 1px solid var(--ui-line);
+  vertical-align: middle;
+}
+
+@media (max-width: 900px) {
+  .convert-republic-row {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .convert-republic-select {
+    grid-column: 1 / -1;
+  }
+}

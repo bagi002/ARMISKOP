@@ -27,10 +27,14 @@ function resolveForceTarget(world, options = {}) {
   const categoryUnits = race.filter((entry) => entry.key !== 'strength' && entry.key !== 'personnel')
     .reduce((best, entry) => Math.max(best, unitsForGap(entry, entry.perUnit)), 0);
   const baseUnits = Math.max(0, Math.max(1, Math.round(ownCells / CELLS_PER_BASE_UNIT)) - ownUnits.length);
-  const missingUnits = Math.max(parityUnits, personnelUnits, categoryUnits, baseUnits);
+  const rawMissing = Math.max(parityUnits, personnelUnits, categoryUnits, baseUnits);
+  // forceTargetFactor (REQ-SW-693): KF vs separatist — vise novih jedinica dok zaostaje.
+  const factor = Math.max(1, Number(options.forceTargetFactor ?? world?.forceTargetFactor) || 1);
+  const missingUnits = Math.ceil(rawMissing * factor);
   const armyCount = Math.max(1, world.stateArmyCount ?? 1);
   return {
     ownCells, ownUnits: ownUnits.length, parityStrength: strength.target, ownStrength: strength.own, missingUnits, race,
+    forceTargetFactor: factor,
     armyMissingUnits: Math.min(MAX_NEW_UNITS_PER_TURN, Math.ceil(missingUnits / armyCount))
   };
 }

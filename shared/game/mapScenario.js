@@ -1,5 +1,6 @@
 import { normalizeScenarioNationalities, pruneScenarioNationalities } from './scenarioNationalities.js';
 import { normalizeScenarioConfederationRules } from './mapScenarioConfederation.js';
+import { normalizeScenarioStateGoals, pruneScenarioStateGoals } from './mapScenarioStateGoals.js';
 import { RELATION_MAX, RELATION_MIN, normalizeTreatyTerms } from '../diplomacy/index.js';
 import {
   DEFAULT_EQUAL_STARTING_INFRASTRUCTURE,
@@ -21,6 +22,7 @@ import { PERSONNEL_LIMITS, isUnitType } from '../weapons/unitFormationPolicy.js'
 //   relations / treaties: pocetna diplomatija.
 //   unMembers: ["Drzava", ...] - pocetne clanice UN (REQ-SW-640 / REQ-SW-646).
 //   nationalities / stateNationalities / cities: nacionalnosti (REQ-SW-641, scenarioNationalities.js).
+//   stateGoals: { "<drzava>": [{ kind, priority, params }] } - nacionalni AI ciljevi (REQ-SW-686).
 const MAX_SCENARIO_ARMIES_PER_STATE = 12;
 
 function normalizeUnMembers(raw, knownNames) {
@@ -155,6 +157,9 @@ function normalizeMapScenario(raw, stateNames, { memberNames = [], cityNames = n
   if (unMembers.error) return unMembers;
   const national = normalizeScenarioNationalities(raw, stateNames, cityNames);
   if (national.error) return national;
+  const cityNameSet = cityNames instanceof Set ? cityNames : (Array.isArray(cityNames) ? new Set(cityNames) : null);
+  const goals = normalizeScenarioStateGoals(raw.stateGoals, knownNames, cityNameSet);
+  if (goals.error) return goals;
   const scenario = {
     ...national.fields,
     armies: armies.armies,
@@ -165,6 +170,7 @@ function normalizeMapScenario(raw, stateNames, { memberNames = [], cityNames = n
   };
   if (infrastructure.startingInfrastructure !== null) scenario.startingInfrastructure = infrastructure.startingInfrastructure;
   if (Object.keys(rules.confederationRules).length) scenario.confederationRules = rules.confederationRules;
+  if (Object.keys(goals.stateGoals).length) scenario.stateGoals = goals.stateGoals;
   return { scenario };
 }
 
@@ -187,6 +193,8 @@ function pruneMapScenario(raw, stateNames, cityNames = null) {
   if (Array.isArray(raw.unMembers)) {
     pruned.unMembers = raw.unMembers.map((name) => cleanName(name)).filter((name) => known.has(name));
   }
+  const stateGoals = pruneScenarioStateGoals(raw.stateGoals, known);
+  if (Object.keys(stateGoals).length) pruned.stateGoals = stateGoals;
   return pruned;
 }
 
@@ -201,7 +209,8 @@ function isScenarioEmpty(scenario) {
     && !(scenario.relations ?? []).length
     && !(scenario.treaties ?? []).length
     && !Object.keys(scenario.confederationRules ?? {}).length
-    && !(scenario.unMembers ?? []).length;
+    && !(scenario.unMembers ?? []).length
+    && !Object.keys(scenario.stateGoals ?? {}).length;
 }
 
 function scenarioDefinesArmies(scenario, stateName) {

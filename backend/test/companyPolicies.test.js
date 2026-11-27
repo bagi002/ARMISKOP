@@ -146,8 +146,11 @@ test('falling forecast means decline only while the product loses share in a sta
 });
 
 test('market behaviour corrects agent parameters one step at a time', () => {
-  const base = { closed: 0, signed: 0, avgMarginRate: 0.1, soldOutShare: 0, overstockShare: 0, shareNow: 0.3, shareBefore: 0.3, holdingCostShare: 0, paymentProblems: 0 };
-  const params = { minContractMargin: 0.08 };
+  const base = {
+    closed: 0, signed: 0, rejected: 0, offerRejectRate: 0, avgMarginRate: 0.1,
+    soldOutShare: 0, overstockShare: 0, shareNow: 0.3, shareBefore: 0.3, holdingCostShare: 0, paymentProblems: 0
+  };
+  const params = { minContractMargin: 0.08, preferredAdvance: 0.3, minimumAdvance: 0.25 };
   const byKey = (list) => Object.fromEntries(list.map((entry) => [entry.key, entry.direction]));
   assert.deepEqual(byKey(resolveParameterAdjustments({ ...base, closed: 5, signed: 1 }, params)), { concessionRate: 1, minContractMargin: -1, preferredAdvance: -1 });
   assert.deepEqual(byKey(resolveParameterAdjustments({ ...base, closed: 5, signed: 5, avgMarginRate: 0.12 }, params)), { concessionRate: -1, minContractMargin: 1 });
@@ -155,6 +158,22 @@ test('market behaviour corrects agent parameters one step at a time', () => {
   assert.deepEqual(byKey(resolveParameterAdjustments({ ...base, overstockShare: 0.5, shareNow: 0.1 }, params)), { priceAggressiveness: -1, stockTargetTurns: -1 });
   assert.deepEqual(byKey(resolveParameterAdjustments({ ...base, closed: 2, signed: 0, paymentProblems: 1 }, params)), { preferredAdvance: 1 });
   assert.deepEqual(byKey(resolveParameterAdjustments({ ...base, paymentProblems: 2 }, params)), { preferredAdvance: 1, minimumAdvance: 1 });
+});
+
+test('commercial learning respects margin ceiling and offerRejectRate', () => {
+  const base = {
+    closed: 5, signed: 5, rejected: 0, offerRejectRate: 0, avgMarginRate: 0.2,
+    soldOutShare: 0, overstockShare: 0, shareNow: 0.3, shareBefore: 0.3, holdingCostShare: 0, paymentProblems: 0
+  };
+  const byKey = (list) => Object.fromEntries(list.map((entry) => [entry.key, entry.direction]));
+  assert.equal(byKey(resolveParameterAdjustments(base, { minContractMargin: 0.24 })).minContractMargin, -1);
+  assert.equal(byKey(resolveParameterAdjustments({
+    ...base, closed: 4, signed: 4, rejected: 4, offerRejectRate: 0.5, avgMarginRate: 0.1
+  }, { minContractMargin: 0.12 })).minContractMargin, -1);
+  const atCeiling = byKey(resolveParameterAdjustments(base, { minContractMargin: 0.15 }));
+  assert.equal(atCeiling.minContractMargin, undefined);
+  assert.equal(atCeiling.priceAggressiveness, 1);
+  assert.equal(atCeiling.concessionRate, -1);
 });
 
 test('parameters move every turn after a settle period, only inside logical bounds', () => {

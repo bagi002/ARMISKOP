@@ -69,6 +69,21 @@ function paintStaticLayers(ctx, scene, pixelsPerUnit) {
   paintOccupationEdges(ctx, scene, px);
 }
 
+// Granice opstina / gradu (REQ-SW-696): iscrtavaju se van staticnog kesa da se ukljucuju bez rebuild-a.
+function paintCityBorders(ctx, scene, pixelsPerUnit) {
+  const borders = scene.cityBorders ?? [];
+  if (!borders.length) return;
+  const px = (value) => value / pixelsPerUnit;
+  ctx.save();
+  ctx.lineJoin = 'round';
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = 'rgba(8, 12, 14, 0.55)';
+  ctx.lineWidth = px(1.05);
+  ctx.setLineDash([px(3.5), px(2.5)]);
+  for (const path of borders) ctx.stroke(path);
+  ctx.restore();
+}
+
 function resolveTierScale(fitPixelsPerUnit, pixelsPerUnit) {
   const tier = Math.max(0, Math.ceil(Math.log2(pixelsPerUnit / fitPixelsPerUnit) - 1e-9));
   return { tier, scale: fitPixelsPerUnit * 2 ** tier };
@@ -106,4 +121,4 @@ function createStaticLayerCache() {
   return { get, clear: () => tiers.clear() };
 }
 
-export { createStaticLayerCache, paintStaticLayers };
+export { createStaticLayerCache, paintCityBorders, paintStaticLayers };

@@ -19,13 +19,23 @@ function resolveUnificationBlocker({ host, absorbed, relation, atWar }) {
 }
 
 // AI pristaje da se utopi samo u drzavu koja nije slabija: vojska, a bez obje vojske teritorija.
-function decideUnificationOffer({ blocker, hostPoints, ownPoints, hostTerritory, ownTerritory }) {
+// favorUnification (REQ-SW-686): blagi prag (80%) kad nacionalni cilj tezi ujedinjenju.
+function decideUnificationOffer({ blocker, hostPoints, ownPoints, hostTerritory, ownTerritory, favorUnification = false }) {
   if (blocker) return { accept: false, reason: blocker };
   const withoutArmies = !(hostPoints > 0) && !(ownPoints > 0);
   const strongEnough = withoutArmies ? hostTerritory >= ownTerritory : hostPoints >= ownPoints;
-  return strongEnough
-    ? { accept: true, reason: 'ista nacionalnost, dobar odnos i domacin nije slabiji' }
-    : { accept: false, reason: 'domacin je slabiji od nas' };
+  if (strongEnough) {
+    return { accept: true, reason: 'ista nacionalnost, dobar odnos i domacin nije slabiji' };
+  }
+  if (favorUnification) {
+    const softEnough = withoutArmies
+      ? hostTerritory >= ownTerritory * 0.8
+      : hostPoints >= ownPoints * 0.8;
+    if (softEnough) {
+      return { accept: true, reason: 'nacionalni cilj ujedinjenja: domacin je dovoljno blizu snage' };
+    }
+  }
+  return { accept: false, reason: 'domacin je slabiji od nas' };
 }
 
 // Udjeli vojnih budzeta posle spajanja se vagaju teritorijom, da zbir ne predje 100%.
@@ -34,4 +44,30 @@ function scaleMergedArmyShares(shares, ownWeight, otherWeight) {
   return shares.map((entry) => ({ ...entry, percent: total > 0 ? Math.floor((entry.percent * ownWeight) / total) : 0 }));
 }
 
-export { UNIFICATION_MIN_RELATION, UNIFICATION_OFFER_TURNS, decideUnificationOffer, resolveUnificationBlocker, scaleMergedArmyShares };
+// Ko vodi ujedinjenu drzavu (REQ-SW-695): igrac pripajane preuzima AI domacina;
+// ako domacin vec ima (drugog) igraca, on ostaje vlasnik.
+function resolveUnificationPlayerControl({ hostPlayerId = null, absorbedPlayerId = null } = {}) {
+  const host = hostPlayerId == null ? null : Number(hostPlayerId);
+  const absorbed = absorbedPlayerId == null ? null : Number(absorbedPlayerId);
+  if (absorbed != null && (host == null || host === absorbed)) {
+    return {
+      hostPlayerId: absorbed,
+      clearHostAi: true,
+      reason: host == null ? 'player_joins_ai_host' : 'same_player'
+    };
+  }
+  return {
+    hostPlayerId: host,
+    clearHostAi: false,
+    reason: host != null ? 'host_player_keeps' : 'both_ai'
+  };
+}
+
+export {
+  UNIFICATION_MIN_RELATION,
+  UNIFICATION_OFFER_TURNS,
+  decideUnificationOffer,
+  resolveUnificationBlocker,
+  resolveUnificationPlayerControl,
+  scaleMergedArmyShares
+};

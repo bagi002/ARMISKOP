@@ -17,6 +17,7 @@ import { withTransaction } from '../../repositories/simulationWarWriteHelpers.js
 import { insertSimulationWar } from '../../repositories/simulationWarRepository.js';
 import { conflictError, notFoundError } from '../warErrors.js';
 import { scheduleConfederationCollapseIfSingleton } from './confederationCollapseService.js';
+import { syncConfederationMemberWars } from './confederationMemberWarSyncService.js';
 import { listRemainingFederalStateIds, loadNamedState } from './independenceServiceShared.js';
 import { clearCollapseSchedule } from '../../repositories/confederation/confederationCollapseScheduleRepository.js';
 
@@ -44,6 +45,8 @@ async function respondIndependenceWithWar(simulationId, crisisId) {
   await markCrisisWar(crisis.id, { warId, responseTurn: turnNumber });
   // U ratu nema raspada; raspored se brise dok traje rat (REQ-SW-667).
   await clearCollapseSchedule(simulationId, confederation.id);
+  // REQ-SW-694: lojalne clanice ulaze u gradjanski rat (AI / pending igrac).
+  await syncConfederationMemberWars(simulationId, { warId, allowDeclare: false });
   return { crisisId: crisis.id, response: 'war', warId, confederationName: confederation.name, republicName: republic.name };
 }
 

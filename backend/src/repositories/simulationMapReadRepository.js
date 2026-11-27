@@ -5,11 +5,29 @@ async function listMapStateRows(simulationId) {
   return all(
     `
       SELECT s.id, s.name, s.color, s.territories, s.is_confederation, s.is_un_entity,
-        m.confederation_state_id
+        s.nationality_id, m.confederation_state_id
       FROM simulation_states s
       LEFT JOIN simulation_confederation_members m ON m.member_state_id = s.id
       WHERE s.simulation_id = ? AND s.absorbed_into_state_id IS NULL
       ORDER BY s.id ASC;
+    `,
+    [simulationId]
+  );
+}
+
+// Vecinska nacionalnost po gradu (REQ-SW-691): najveci population u sastavu.
+async function listCityMajorityNationalities(simulationId) {
+  return all(
+    `
+      SELECT n.city_id, n.nationality_id
+      FROM simulation_city_population_nationalities n
+      INNER JOIN simulation_cities c ON c.id = n.city_id
+      WHERE c.simulation_id = ?
+        AND n.population = (
+          SELECT MAX(n2.population) FROM simulation_city_population_nationalities n2
+          WHERE n2.city_id = n.city_id
+        )
+      GROUP BY n.city_id;
     `,
     [simulationId]
   );
@@ -63,4 +81,10 @@ function mapBattleRow(row) {
   };
 }
 
-export { listActiveMapBattleRows, listCompletedActiveWarTransfers, listMapStateRows, mapBattleRow };
+export {
+  listActiveMapBattleRows,
+  listCityMajorityNationalities,
+  listCompletedActiveWarTransfers,
+  listMapStateRows,
+  mapBattleRow
+};

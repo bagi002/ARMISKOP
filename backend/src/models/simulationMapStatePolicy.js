@@ -40,6 +40,7 @@ function mapStatesForMap(stateRows) {
       storedColor: isHexColor(row.color) ? row.color.toLowerCase() : null,
       territoryKm2: Number(row.territories),
       isConfederation: Boolean(row.is_confederation),
+      nationalityId: row.nationality_id == null ? null : Number(row.nationality_id),
       confederationId,
       confederationName: confederationId === null ? null : nameById.get(confederationId) ?? null,
       confederationColor: confederationId === null ? null : colors.get(confederationId) ?? null

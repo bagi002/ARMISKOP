@@ -1,7 +1,9 @@
 import { listScenarioTargets } from '../../utils/mapScenarioDraftUi';
 import MapEditorScenarioArmyCard from './MapEditorScenarioArmyCard';
+import MapEditorScenarioGoalsCard from './MapEditorScenarioGoalsCard';
 
-// Korak Scenario (REQ-SW-607; nacionalnosti su poseban korak, REQ-SW-644): pocetne vojske po drzavi/clanici i udio budzeta clanica konfederacije.
+// Korak Scenario (REQ-SW-607; nacionalnosti su poseban korak, REQ-SW-644): pocetne vojske po drzavi/clanici,
+// udio budzeta clanica konfederacije i nacionalni ciljevi (REQ-SW-687).
 function MapEditorScenarioStep({ draft }) {
   const targets = listScenarioTargets(draft.statesForSubmit);
   const confederations = draft.states
@@ -22,8 +24,7 @@ function MapEditorScenarioStep({ draft }) {
         <h3>Scenario</h3>
         <p className="muted-text">
           Zadaj pocetne vojske partije. Prazna lista znaci drzavu bez vojske; ako nista ne zadajes, partija
-          dobija podrazumijevanu vojsku. Detaljna KF pravila (UN, limit vojske) dolaze u narednom krugu — ovdje
-          podesavas udio budzeta clanica.
+          dobija podrazumijevanu vojsku. Nacionalni ciljevi usmjeravaju AI blago; igraci ih ne vide u partiji.
         </p>
       </header>
 
@@ -64,6 +65,23 @@ function MapEditorScenarioStep({ draft }) {
             <MapEditorScenarioArmyCard
               key={target.name}
               target={target}
+              scenario={draft.scenario}
+              onScenarioChange={draft.setScenario}
+            />
+          ))
+        )}
+      </section>
+
+      <section className="me-scenario-goals-list" aria-label="Nacionalni ciljevi">
+        <h4>Nacionalni ciljevi (AI)</h4>
+        {!targets.length ? (
+          <p className="muted-text">Prvo unesi drzave u koraku Drzave.</p>
+        ) : (
+          targets.map((target) => (
+            <MapEditorScenarioGoalsCard
+              key={`goals-${target.name}`}
+              target={target}
+              draft={draft}
               scenario={draft.scenario}
               onScenarioChange={draft.setScenario}
             />

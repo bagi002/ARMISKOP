@@ -281,7 +281,7 @@ TurnRepository -> DB: UPDATE datum simulacije (+3 meseca) + turn_number + COMMIT
 DB --> TurnRepository: Potvrda transakcije
 TurnRepository -> DB: SELECT simulation + states + confederation members + state budget transfers + armies + market weapons
 DB --> TurnRepository: Azurirano stanje simulacije
-NextTurnService -> CompanyBoard: runCompanyBoardMeeting(simulationId) posle commit-a (REQ-SW-169)
+NextTurnService -> CompanyBoard: runCompanyBoard (kernel) posle commit-a (REQ-SW-169, REQ-SW-692)
 note over CompanyBoard: Detalji sjednice uprave su u sekciji "AI kompanije, market ugovora i nabavka".
 TurnRepository --> SimulationService: Azurirana simulacija
 SimulationService --> Backend: Azurirana simulacija
@@ -1583,9 +1583,9 @@ ProcApi -> ContractService: U transakciji; otkaz: firma vraca placeno a nepredat
 Backend --> ArmyDetailsPage: Azuriran ugovor
 ArmyDetailsPage -> ProcApi: fetchContracts({ armyId }) -> osvezen sazetak, kalendar rata, tabela i "planirano" na karticama rasporeda
 
-NextTurnService -> CompanyBoard: runCompanyBoardMeeting(simulationId) posle commit-a poteza
+NextTurnService -> CompanyBoard: runCompanyBoard (kernel) posle commit-a poteza
 CompanyBoard -> IndustryContextService: loadIndustryContext (isti presek za svih 7 firmi)
-CompanyBoard -> CompanyBoard: Snimak firme + opcije koje izracunavaju pravila (cene, obustava, linije, razvoj, kategorije, istrazivanje, proaktivne ponude, eksperimenti)
+CompanyBoard -> CompanyBoard: Snimak (+ categoryUtilization, offerRejectRate) + opcije; komercijalni pritisak potice cijene/ponude (REQ-SW-692)
 note right of CompanyBoard
   Kategorije u zetvi (REQ-SW-186, REQ-SW-188): ne trose limit kategorija ni portfolio,
   nema istrazivanja; istrazivanje samo uz prodaju ili privlacnost >= 0,2.
@@ -4282,6 +4282,10 @@ else AI ili mandat spoljnih
 end
 Unify643 -> Merge643 : transakcija
 Merge643 -> DB : mapa, gradovi, novac, vojske, ugovori, UN; absorbed_into_state_id
+group REQ-SW-695 player takes AI host
+  Merge643 -> Merge643 : resolveUnificationPlayerControl
+  note right of Merge643 : pripajani igrac → AI domacin;\nmandati domacina enabled=0;\ndrugi igrac na domacinu ostaje
+end
 Unify643 -> DB : dogadjaj, hronika, ponistena spremnost
 
 == Pomoc sunarodnicima (REQ-SW-649..650, REQ-SW-657) ==
@@ -4395,6 +4399,63 @@ end
 group REQ-SW-566 no auto AI light
   Backend -> Backend : planMinisterTuning: samo vec ukljucene opcije (ne enable)
   Backend -> Backend : ensureDefenseAiBootstrap no-op
+end
+
+' REQ-SW-689: oporavak AI vlade / generala prije potrosnje
+group REQ-SW-689 AI governance repair
+  participant "simulationNextTurnService" as Turn689
+  participant "aiGovernanceRepairService" as Repair689
+  participant "defenseAiBootstrapService" as Boot689
+  Turn689 -> Repair689 : runPhase posle board meeting, prije succession
+  Repair689 -> Repair689 : repairMismatchedGeneralMandates (state_id = army.state_id)
+  Repair689 -> Repair689 : listOrphanAiGovernmentStates (AI bez premier.*)
+  Repair689 -> Boot689 : bootstrapStateMilitaryAi po sirocetu
+  note right of Repair689 : mergeGovernment pri ujedinjenju takodje\nporavnava general.* sa army.state_id
+end
+
+' REQ-SW-690 / REQ-SW-691: pretvaranje u KF + etnicki mod mape
+group REQ-SW-690 convert to confederation
+  actor "Vlasnik ili GM" as Owner690
+  participant "ConvertToConfederationModal" as Ui690
+  participant "POST convert-to-confederation" as Api690
+  participant "convertToConfederationService" as Svc690
+  participant "splitStateOnMapByCells" as Split690
+  Owner690 -> Ui690 : Pretvori u konfederaciju (cetka + nacionalnost)
+  Ui690 -> Api690 : members[{name, nationalityId, cellIds}]
+  Api690 -> Svc690 : paramState vlasnik; AI ne
+  Svc690 -> Split690 : holders/officials po lokalima
+end
+group REQ-SW-691 nationality map mode
+  participant "MapToolbar" as Toolbar691
+  participant "buildSimulationMapModel" as Model691
+  participant "mapNationalityOwners" as NatOwn691
+  Toolbar691 -> Model691 : mode=nationalities
+  Model691 -> NatOwn691 : tezinski Voronoi po populaciji, clip na holder
+  NatOwn691 --> Model691 : nationalityOwners + cityOwners
+  note right of Toolbar691
+    REQ-SW-696: toggle Opstine crta cityBorders (isprekidano)
+  end note
+end
+
+' REQ-SW-693: KF vojna utrka vs separatist
+group REQ-SW-693 secession military race
+  participant "budgetProposalService" as Bud693
+  participant "loadSecessionMilitaryPressure" as Press693
+  participant "resolveMilitaryDesire / resolveForceTarget" as Desire693
+  Bud693 -> Press693 : desireFactor (B 1.65 pa A 1.35)
+  Press693 -> Desire693 : + forceTargetFactor na general world
+end
+
+' REQ-SW-694: clanice u rat KF
+group REQ-SW-694 member war sync
+  participant "simulationNextTurnService" as Turn694
+  participant "syncConfederationMemberWars" as Sync694
+  participant "resolveMemberWarJoin" as Policy694
+  participant "joinWarParticipants / declareIndependence" as Act694
+  Turn694 -> Sync694 : runPhase (allowDeclare)
+  Sync694 -> Policy694 : civil vs external + stance
+  Policy694 -> Act694 : AI join/declare; igrac pending join_war
+  note right of Sync694 : hook i posle declare_war / join_war /\nindependence respond war (allowDeclare=false)
 end
 
 ' REQ-SW-637: general na novoj vojsci
@@ -4527,3 +4588,10 @@ else Pauza > Tutorijal
   Player682 -> Host682 : restart
   Host682 -> Store682 : restartTutorial
 end
+
+' REQ-SW-686: nacionalni ciljevi
+note over NextTurnService
+  Scenario stateGoals -> simulation_state_goals pri startu.
+  AI faze (foreign/premier/defense) citaju resolveGoalBias (GOAL_LEAN);
+  completable ciljevi se oznacavaju completed; GM vidi listu na Vladi.
+end note

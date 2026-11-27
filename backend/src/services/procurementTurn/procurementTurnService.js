@@ -4,7 +4,7 @@ import { releasePendingFunds } from '../companies/contractFundsService.js';
 import { processProjects } from './turnProjects.js';
 import { processCompanyCosts } from './turnCosts.js';
 import { processDeliveries } from './turnDeliveries.js';
-import { processLearning } from './turnLearning.js';
+import { learnCompanyTurn } from '../companies/companyAgentKernel.js';
 import { processOperations } from './turnOperations.js';
 import { processInstallments } from './turnPayments.js';
 import { runCompanyProduction } from './turnProduction.js';
@@ -35,7 +35,7 @@ async function runProcurementTurn(simulationId) {
 
   context = await loadIndustryContext(simulationId);
   await processOperations(context);
-  await processLearning(context);
+  await learnCompanyTurn(context);
 }
 
 export { runProcurementTurn };

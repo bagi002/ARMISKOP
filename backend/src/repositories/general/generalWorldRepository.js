@@ -15,6 +15,7 @@ import {
   loadSharedGroupRows,
   loadSharedMovement
 } from './generalWorldShared.js';
+import { loadSecessionMilitaryPressure } from '../../services/confederation/confederationSecessionMilitaryService.js';
 
 // Svijet planera generala (REQ-SW-391..394): mapa, jedinice sa snagom i naredjenjima, bitke vojske i ciljevi.
 // Skupi dijeljeni citanja idu kroz phase cache (REQ-SW-476/562).
@@ -103,6 +104,9 @@ async function loadGeneralWorld(simulationId, armyId) {
     };
   }
   const ownStates = resolveOwnStates(relations, stateId);
+  // REQ-SW-693: KF vs separatist — forceTargetFactor na world-u za resolveForceTarget.
+  const pressure = await loadSecessionMilitaryPressure(simulationId, stateId);
+  const forceTargetFactor = pressure?.forceTargetFactor ?? 1;
   return {
     simulationId, armyId: Number(armyId), stateId, armyName: army.name, grid: context.grid, holderByCell: context.holderByCell,
     relations, ownStates, enemyStates,
@@ -127,7 +131,8 @@ async function loadGeneralWorld(simulationId, armyId) {
     cellCounts: countCells(context.holderByCell),
     stateArmyCount: await countStateArmies(simulationId, stateId),
     stateNames,
-    sectorDeficit: false
+    sectorDeficit: false,
+    forceTargetFactor
   };
 }
 

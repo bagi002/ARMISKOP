@@ -1,4 +1,5 @@
 import { AGENT_PARAMETERS, clampParameterValue } from '../agentParameterCatalog.js';
+import { clampLearnedContractMargin } from './commercialPolicy.js';
 
 // Eksperimenti politike (plan 10.2): jedan parametar na 4 poteza, jedan za drugim; presudu daje kod.
 // Vracen korak pauzira parametar COOLDOWN_TURNS poteza, a sledeci pokusaj ide u suprotnom smeru (gore-dole bez uskih raspona).
@@ -44,8 +45,11 @@ function buildExperimentCandidates(parameters, weakestGoal, currentTurn, history
     .map((entry) => {
       const row = parameters.find((parameter) => parameter.key === entry.key);
       const definition = AGENT_PARAMETERS.find((parameter) => parameter.key === entry.key);
-      const values = [-1, 1].map((sign) => clampParameterValue(entry.key, Number(row.value) + sign * definition.step))
-        .filter((value) => value !== Number(row.value));
+      const values = [-1, 1].map((sign) => {
+        let next = clampParameterValue(entry.key, Number(row.value) + sign * definition.step);
+        if (entry.key === 'minContractMargin') next = clampLearnedContractMargin(next);
+        return next;
+      }).filter((value) => value !== Number(row.value));
       return { ...entry, label: definition.label, currentValue: Number(row.value), allowedValues: [...new Set(values)] };
     })
     .filter((entry) => entry.allowedValues.length > 0);

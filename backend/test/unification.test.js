@@ -1,6 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { UNIFICATION_MIN_RELATION, decideUnificationOffer, resolveUnificationBlocker } from '../../shared/diplomacy/index.js';
+import {
+  UNIFICATION_MIN_RELATION,
+  decideUnificationOffer,
+  resolveUnificationBlocker,
+  resolveUnificationPlayerControl
+} from '../../shared/diplomacy/index.js';
 import { all, createWorld, pendingId, run, setRelationValue } from './unificationTestHarness.js';
 
 // Uslovi i ishod ujedinjenja (REQ-SW-643).
@@ -31,6 +36,21 @@ test('svaki uslov ima svoj razlog zabrane', () => {
   assert.match(check({}, { inWar: true }), /ratove/);
   assert.match(check({ territoryKm2: 0 }), /teritoriju/);
   assert.equal(check({ inWar: true }), null);
+});
+
+test('igrac pripajane preuzima AI domacina (REQ-SW-695)', () => {
+  assert.deepEqual(resolveUnificationPlayerControl({ hostPlayerId: null, absorbedPlayerId: 7 }), {
+    hostPlayerId: 7, clearHostAi: true, reason: 'player_joins_ai_host'
+  });
+  assert.deepEqual(resolveUnificationPlayerControl({ hostPlayerId: 3, absorbedPlayerId: 7 }), {
+    hostPlayerId: 3, clearHostAi: false, reason: 'host_player_keeps'
+  });
+  assert.deepEqual(resolveUnificationPlayerControl({ hostPlayerId: 7, absorbedPlayerId: 7 }), {
+    hostPlayerId: 7, clearHostAi: true, reason: 'same_player'
+  });
+  assert.deepEqual(resolveUnificationPlayerControl({ hostPlayerId: null, absorbedPlayerId: null }), {
+    hostPlayerId: null, clearHostAi: false, reason: 'both_ai'
+  });
 });
 
 test('AI pristaje samo domacinu koji nije slabiji', () => {

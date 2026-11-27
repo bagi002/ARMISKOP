@@ -1,5 +1,8 @@
+import { resolveCategoryUtilization } from '../../companies/agent/commercialPolicy.js';
 import { buyersPreferPrice } from '../../companies/agent/estimateLearning.js';
+import { resolveWorkPoints } from '../../companies/productDesignPolicy.js';
 import { parameterMap } from '../../companies/agentParameterCatalog.js';
+import { all } from '../../config/database.js';
 import {
   describeAdjustment,
   resolveAdjustmentFloor,
@@ -79,6 +82,37 @@ function enrichProduct(context, company, product, parameters, companyProducts) {
   };
 }
 
+async function resolveRecentOfferRejectRate(companyId, turn) {
+  const rows = await all(
+    `SELECT status, COUNT(*) AS total FROM simulation_procurement_negotiations
+     WHERE company_id = ? AND created_turn >= ? AND status IN ('signed', 'cancelled', 'expired', 'rejected') GROUP BY status;`,
+    [companyId, turn - 4]
+  );
+  const byStatus = Object.fromEntries(rows.map((row) => [row.status, Number(row.total)]));
+  const closed = (byStatus.signed ?? 0) + (byStatus.cancelled ?? 0) + (byStatus.expired ?? 0);
+  const rejected = byStatus.rejected ?? 0;
+  const total = rejected + closed;
+  return total > 0 ? rejected / total : 0;
+}
+
+function resolveCategoryUtilizationMap(context, company, lines) {
+  const turn = context.timeline.turn;
+  const categories = [...new Set(lines.map((line) => line.category))];
+  return Object.fromEntries(categories.map((category) => {
+    const categoryLines = lines.filter((line) => line.category === category);
+    const committed = context.orders
+      .filter((order) => order.companyId === company.id && (order.contractBatchId || order.negotiationId))
+      .map((order) => {
+        const orderProduct = context.productViews.find((entry) => entry.id === order.productId);
+        return orderProduct?.category === category
+          ? { dueTurn: order.dueTurn, remainingWork: Math.max(0, order.remaining * resolveWorkPoints(orderProduct) - order.carriedWork) }
+          : null;
+      })
+      .filter(Boolean);
+    return [category, resolveCategoryUtilization(categoryLines, committed, turn)];
+  }));
+}
+
 async function buildAgentSnapshot(context, company) {
   const parameterRows = context.parametersByCompany.get(company.id) ?? [];
   const parameters = parameterMap(parameterRows);
@@ -87,6 +121,12 @@ async function buildAgentSnapshot(context, company) {
   const lastOffers = await listLastProactiveTurns(company.id);
   const families = await listCustomerFamilies(company.id);
   const experiments = await listExperiments(company.id, 10);
+  const lines = context.lines.filter((line) => line.companyId === company.id && line.state !== 'sold');
+  const categoryUtilization = resolveCategoryUtilizationMap(context, company, lines);
+  const recentOfferRejectRate = await resolveRecentOfferRejectRate(company.id, context.timeline.turn);
+  const avgUtilization = Object.values(categoryUtilization).length > 0
+    ? Object.values(categoryUtilization).reduce((sum, value) => sum + value, 0) / Object.values(categoryUtilization).length
+    : 1;
 
   return {
     turn: context.timeline.turn,
@@ -100,7 +140,10 @@ async function buildAgentSnapshot(context, company) {
     kpis: company.kpis,
     finance: company.finance,
     products: companyProducts.filter((product) => product.phase !== 'archived').map((product) => enrichProduct(context, company, product, parameters, companyProducts)),
-    lines: context.lines.filter((line) => line.companyId === company.id && line.state !== 'sold'),
+    lines,
+    categoryUtilization,
+    recentOfferRejectRate,
+    commercialPressure: recentOfferRejectRate >= 0.3 || avgUtilization < Number(parameters.targetUtilization || 0.85) * 0.75,
     projects: context.projects.filter((project) => project.companyId === company.id),
     competencies: context.competencies.filter((entry) => entry.companyId === company.id)
       .map((entry) => ({ ...entry, hasLines: context.lines.some((line) => line.companyId === company.id && line.category === entry.category && line.state !== 'sold') })),

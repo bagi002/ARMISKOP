@@ -79,6 +79,15 @@ async function listOpenIndependenceCrises(simulationId) {
   return rows.map(mapCrisis);
 }
 
+async function findCrisisByWarId(simulationId, warId) {
+  const [row] = await all(
+    `SELECT * FROM simulation_independence_crises
+     WHERE simulation_id = ? AND war_id = ? LIMIT 1;`,
+    [simulationId, Number(warId)]
+  );
+  return mapCrisis(row);
+}
+
 async function updateCrisisPendingDecision(crisisId, pendingDecisionId) {
   await run('UPDATE simulation_independence_crises SET pending_decision_id = ? WHERE id = ?;', [pendingDecisionId, crisisId]);
 }
@@ -101,6 +110,7 @@ async function markCrisisPeaceful(crisisId, { passageTurns, splitPercent, target
 }
 
 export {
+  findCrisisByWarId,
   findIndependenceCrisis,
   findOpenCrisisByDecision,
   findOpenCrisisForRepublic,

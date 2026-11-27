@@ -52,4 +52,33 @@ async function splitStateOnMap({ simulationId, stateId, members, anchors }) {
   await saveMapOwnership(map);
 }
 
-export { splitStateOnMap };
+// Rucna podjela: svaka clanica dobija unaprijed izabrane local indekse (REQ-SW-690).
+async function splitStateOnMapByCells({ simulationId, stateId, assignments }) {
+  const map = await findSimulationMap(simulationId);
+  if (!map) return;
+
+  const domain = createMapDomain(map);
+  const heldLocals = [];
+  map.holders.forEach((holder, local) => {
+    if (Number(holder) === Number(stateId)) heldLocals.push(local);
+  });
+  if (heldLocals.length === 0) return;
+
+  const reassigned = [];
+  for (const entry of assignments) {
+    for (const local of entry.locals) {
+      map.holders[local] = Number(entry.stateId);
+      if (Number(map.officials[local]) === Number(stateId)) map.officials[local] = Number(entry.stateId);
+      reassigned.push(local);
+    }
+  }
+  map.officials.forEach((official, local) => {
+    if (Number(official) === Number(stateId)) {
+      map.officials[local] = nearestReassignedHolder(domain, map.holders, reassigned, local);
+    }
+  });
+
+  await saveMapOwnership(map);
+}
+
+export { splitStateOnMap, splitStateOnMapByCells };

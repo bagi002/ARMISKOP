@@ -12,6 +12,7 @@ import { attempt } from '../general/generalReport.js';
 import { createPendingDecision } from '../government/pendingDecisionService.js';
 import { createUnImfLoanRecord, createUnResolutionRecord } from '../simulationUnService.js';
 import { loadFinanceState } from './financeContext.js';
+import { loadStateGoalBias } from '../government/nationalGoalBiasService.js';
 
 // Uzimanje i davanje kredita (REQ-SW-427, REQ-SW-428); odluku donosi druga drzava (foreign.consent, GM ili vlasnik).
 const LENDER_KEEP_TURNS = 4;
@@ -117,12 +118,14 @@ async function planLend(world, params, turnNumber) {
   if (!needy.length) return { actions: [], skipped: [], notes: [`Nijedna drzava sa odnosom bar ${params.minRelation} nema manjak kasa.`] };
   // Jedna ponuda po primaocu (REQ-SW-674): zajmodavci idu redom, pa vide ponude koje su vec poslate u ovom potezu.
   const turn = Number(turnNumber ?? world.turnNumber) || 0;
+  const goalBias = await loadStateGoalBias(world.simulationId, world.stateId);
   const { target, blocked } = pickCreditTarget({
     needy,
     lenderId: world.stateId,
     turnNumber: turn,
     offers: await listDecisionsByKindSince(world.simulationId, 'credit_offer', turn - CREDIT_REJECT_COOLDOWN_TURNS),
-    openRequests: await listOpenDecisionsByKind(world.simulationId, 'credit_request')
+    openRequests: await listOpenDecisionsByKind(world.simulationId, 'credit_request'),
+    goalBias
   });
   if (!target) {
     return { actions: [], skipped: blocked.map((entry) => `${entry.name}: ${entry.reason}.`), notes: ['Nema drzave kojoj sada ima smisla ponuditi kredit.'] };

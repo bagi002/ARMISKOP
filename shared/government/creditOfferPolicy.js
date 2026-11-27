@@ -28,8 +28,13 @@ function creditOfferBlock({ borrowerId, lenderId, turnNumber, offers = [], openR
 }
 
 // needy: [{ id, relation, need }] -> prva drzava koja smije dobiti ponudu (najbolji odnos, pa najveci manjak).
-function pickCreditTarget({ needy = [], lenderId, turnNumber, offers = [], openRequests = [] }) {
-  const sorted = [...needy].sort((left, right) => right.relation - left.relation || right.need - left.need);
+// goalBias (REQ-SW-686): blagi bonus odnosu ka ciljnim drzavama.
+function pickCreditTarget({ needy = [], lenderId, turnNumber, offers = [], openRequests = [], goalBias = null }) {
+  const sorted = [...needy].sort((left, right) => {
+    const leftRel = left.relation + (goalBias?.grantScoreAdjust?.(left.id) ?? 0);
+    const rightRel = right.relation + (goalBias?.grantScoreAdjust?.(right.id) ?? 0);
+    return rightRel - leftRel || right.need - left.need;
+  });
   const blocked = [];
   for (const candidate of sorted) {
     const reason = creditOfferBlock({ borrowerId: candidate.id, lenderId, turnNumber, offers, openRequests });

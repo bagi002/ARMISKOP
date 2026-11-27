@@ -1,7 +1,7 @@
 import { applyPeaceNegotiationTurn } from './peace/peaceNegotiationAi.js';
 import { executeSimulationNextTurn, resolveNextTurnTimeline } from '../repositories/simulationTurnRepository.js';
 import { findSimulationById } from '../repositories/simulationRepository.js';
-import { runCompanyBoardMeeting } from './companies/companyBoardService.js';
+import { runCompanyBoard } from './companies/companyAgentKernel.js';
 import { processTenderDeadlines } from './companies/tenderDeadlineService.js';
 import { generateChronicleEdition } from './chronicle/simulationChronicleService.js';
 import { applyGeneralTurns } from './general/generalTurnService.js';
@@ -10,6 +10,8 @@ import { applyPremierTurns } from './premier/premierTurnService.js';
 import { applyCabinetTurns } from './cabinet/cabinetTurnService.js';
 import { applyUnificationTurn } from './diplomacy/unificationTurnService.js';
 import { applyAiStateTurn } from './multiplayer/aiStateTurnService.js';
+import { repairAiGovernance } from './government/aiGovernanceRepairService.js';
+import { syncConfederationMemberWars } from './confederation/confederationMemberWarSyncService.js';
 import { insertCurrentOfferAnswers } from '../repositories/diplomacy/offerAnswerRepository.js';
 import { listNextTurnBattleProposals } from '../repositories/simulationBattleRoundPreviewRepository.js';
 import { conflictError, validationError } from './warErrors.js';
@@ -126,7 +128,11 @@ async function runNextTurn(simulationId, battleApprovals) {
   // Neizabrani tenderi dobijaju najbolju ponudu pre sjednice uprave (REQ-SW-289).
   await runPhase('Tenderi nisu obradjeni', () => processTenderDeadlines(simulationId));
   // Sjednica uprave AI kompanija posle commit-a obracuna (REQ-SW-165, REQ-SW-169).
-  await runPhase('Sjednica uprave nije odrzana', () => runCompanyBoardMeeting(simulationId));
+  await runPhase('Sjednica uprave nije odrzana', () => runCompanyBoard(simulationId));
+  // AI KF/drzava bez mandata ili generali na pogresnoj drzavi — oporavak prije potrosnje (REQ-SW-689).
+  await runPhase('AI vlada nije oporavljena', () => repairAiGovernance(simulationId));
+  // Clanice KF: ulazak u rat / proglasavanje nezavisnosti po stavu (REQ-SW-694).
+  await runPhase('Clanice KF nisu uskladjene sa ratovima', () => syncConfederationMemberWars(simulationId, { allowDeclare: true }));
   // Ministar unutrasnjih poslova bira premijera kada je funkcija prazna (REQ-SW-430).
   await runPhase('Nasljednik premijera nije izabran', () => applyCabinetTurns(simulationId, 'succession'));
   // Premijer prije ministra odbrane: imenovanja, profil, budzet vlade, mandati ministara (REQ-SW-410).

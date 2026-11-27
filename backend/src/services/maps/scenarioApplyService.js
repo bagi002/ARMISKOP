@@ -15,9 +15,11 @@ import { bootstrapAiState } from '../multiplayer/aiStateBootstrap.js';
 import { admitUnMember } from '../../repositories/simulationUnMembershipDecisionRepository.js';
 import { createSimulationArmyRecord } from '../simulationArmyService.js';
 import { createSimulationArmyGroup } from '../../repositories/simulationArmyStructureGroupRepository.js';
+import { applyScenarioStateGoals } from '../government/nationalGoalApplyService.js';
 
 // Pripreme partije iz sablona (REQ-SW-579) uz scenario mape (REQ-SW-606, REQ-SW-608): vojske, AI mandati,
-// odnosi, sporazumi, pocetne UN clanice i jednaka pocetna infrastruktura. Fabrike i univerziteti se ne sjemeju.
+// odnosi, sporazumi, pocetne UN clanice, nacionalni ciljevi i jednaka pocetna infrastruktura.
+// Fabrike i univerziteti se ne sjemeju.
 
 // Drzave sablona sa clanicama -> zapisi kreirane simulacije (po imenu, imena su jedinstvena).
 function territoriesOf(template, simulation, index) {
@@ -156,6 +158,7 @@ async function applyTemplateScenario(simulation, template, control, mode, scenar
   await applyScenarioUnMembers(simulation, scenario);
   await applyScenarioDiplomacy(simulation, scenario);
   await applyStartingEconomy(simulation.id, scenario);
+  await applyScenarioStateGoals(simulation, scenario);
 }
 
 export { applyScenarioConfederationRules, applyTemplateScenario, prepareStates };

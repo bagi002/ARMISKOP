@@ -1,5 +1,5 @@
 import { all, run } from '../../config/database.js';
-import { scaleMergedArmyShares } from '../../../../shared/diplomacy/index.js';
+import { resolveUnificationPlayerControl, scaleMergedArmyShares } from '../../../../shared/diplomacy/index.js';
 import { invalidatePhaseCache } from '../cache/phaseCache.js';
 import { listArmyShares, saveArmyShares } from '../armyBudget/armyBudgetPotRepository.js';
 import { syncSimulationCities } from '../simulationCitySeedRepository.js';
@@ -58,6 +58,27 @@ async function moveOwnedRows(simulationId, { host, absorbed }) {
   );
 }
 
+async function clearHostAiMandates(hostId) {
+  // Igrac preuzima bivsu AI drzavu: gasi Full AI (REQ-SW-695).
+  await run('UPDATE simulation_mandates SET enabled = 0 WHERE state_id = ?;', [hostId]);
+}
+
+async function transferPlayerControl({ host, absorbed }) {
+  const decision = resolveUnificationPlayerControl({
+    hostPlayerId: host.playerId ?? null,
+    absorbedPlayerId: absorbed.playerId ?? null
+  });
+  if (decision.hostPlayerId != null) {
+    await run('UPDATE simulation_states SET player_id = ? WHERE id = ?;', [decision.hostPlayerId, host.id]);
+  } else {
+    await run('UPDATE simulation_states SET player_id = NULL WHERE id = ?;', [host.id]);
+  }
+  if (decision.clearHostAi) {
+    await clearHostAiMandates(host.id);
+  }
+  return decision;
+}
+
 async function retireState(simulationId, { host, absorbed }) {
   await run(
     `UPDATE simulation_states SET absorbed_into_state_id = ?, player_id = NULL, territories = 0, cities_seeded = 1,
@@ -79,6 +100,7 @@ async function mergeStates(simulationId, merge) {
   await moveOwnedRows(simulationId, merge);
   await mergeStateAgreements(simulationId, merge);
   await mergeStateInstitutions(simulationId, merge);
+  await transferPlayerControl(merge);
   await retireState(simulationId, merge);
   await syncSimulationCities(simulationId);
   invalidatePhaseCache();

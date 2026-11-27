@@ -9,6 +9,12 @@ import { eur } from '../defense/defensePlanService.js';
 import { answerDiplomacyOffer, cancelDiplomacyTreaty, createDiplomacyOffer } from '../diplomacy/diplomacyOfferService.js';
 import { attempt } from '../general/generalReport.js';
 import { loadFinanceState } from '../finance/financeContext.js';
+import { loadStateGoalBias } from '../government/nationalGoalBiasService.js';
+import { createUnificationOffer } from '../diplomacy/unificationService.js';
+import { loadUnificationWorld } from '../../repositories/unification/unificationPartiesRepository.js';
+import { listPendingUnifications } from '../../repositories/unification/unificationRepository.js';
+import { listActiveStateGoals } from '../../repositories/government/nationalGoalRepository.js';
+import { UNIFICATION_MIN_RELATION } from '../../../../shared/diplomacy/index.js';
 
 // Sporazumi i ultimatumi (REQ-SW-435, REQ-SW-436).
 const COOLDOWN_TURNS = 8;
@@ -64,7 +70,7 @@ function sharedEnemyCount(world, otherId) {
   return count;
 }
 
-async function planProposal(world, params, pending, history, turnNumber, regular) {
+async function planProposal(world, params, pending, history, turnNumber, regular, goalBias = null) {
   const neighbors = world.neighborsOf?.(world.stateId) ?? new Set();
   const candidates = regular.filter((id) => !world.enemies.has(id)).map((id) => ({
     stateId: id,
@@ -76,18 +82,18 @@ async function planProposal(world, params, pending, history, turnNumber, regular
     isEnemy: false,
     enemyOfAlly: enemyOfAlly(world, id)
   }));
-  const pick = pickTreatyProposal(candidates, params);
+  const pick = pickTreatyProposal(candidates, params, goalBias);
   if (!pick) return null;
   return { type: 'propose', toStateId: pick.stateId, kind: pick.kind, reason: `Predlog: ${TREATY_KINDS[pick.kind].label} drzavi ${pick.name} (odnos ${Math.round(pick.relation)})` };
 }
 
-async function planUltimatum(world, params, pending, history, turnNumber, regular) {
+async function planUltimatum(world, params, pending, history, turnNumber, regular, goalBias = null) {
   const points = await loadLatestArmyPoints(world.simulationId);
   const recent = (id) => [...pending, ...history].some((offer) => offer.kind === 'ultimatum' && offer.fromStateId === world.stateId
     && offer.toStateId === id && (offer.status === 'pending' || offer.createdTurn >= turnNumber - COOLDOWN_TURNS));
   const neighbors = [...world.neighborsOf(world.stateId)].filter((id) => regular.includes(id) && !world.enemies.has(id) && !world.allies.has(id) && !recent(id))
     .map((id) => ({ stateId: id, name: nameOf(world, id), relation: world.relationOf(world.stateId, id), points: points.get(id) ?? 0, sharesBorder: true }));
-  const target = pickUltimatumTarget(neighbors, points.get(world.stateId) ?? 0, params);
+  const target = pickUltimatumTarget(neighbors, points.get(world.stateId) ?? 0, params, goalBias);
   if (!target) return null;
   if (params.ultimatumCells) {
     return { type: 'ultimatum', toStateId: target.stateId, terms: { deadlineTurns: ULTIMATUM_DEADLINE, demand: 'cells', cellCount: params.ultimatumCellCount, text: 'Ministar spoljnih poslova trazi granicne celije.' }, reason: `Ultimatum drzavi ${target.name}: ${params.ultimatumCellCount} granicnih celija (odnos ${Math.round(target.relation)})` };
@@ -111,16 +117,52 @@ function planCancellations(world, params) {
     }));
 }
 
+async function planUnificationFromGoals(world, goalBias) {
+  const goals = await listActiveStateGoals(world.stateId);
+  const unify = goals.filter((goal) => goal.kind === 'unify_with' && Number(goal.params?.targetStateId) > 0);
+  if (!unify.length) return null;
+  const pending = await listPendingUnifications(world.simulationId);
+  const uniWorld = await loadUnificationWorld(world.simulationId);
+  for (const goal of unify) {
+    const targetId = Number(goal.params.targetStateId);
+    if (world.enemies.has(targetId)) continue;
+    if (pending.some((offer) => (
+      (offer.hostStateId === world.stateId && offer.absorbedStateId === targetId)
+      || (offer.hostStateId === targetId && offer.absorbedStateId === world.stateId)
+    ))) continue;
+    const relation = world.relationOf(world.stateId, targetId);
+    // Blagi prag: 5 ispod minimuma samo ako je favor jak; inace standardni minimum.
+    const favor = goalBias.relationScoreBonus(targetId);
+    const needed = favor >= 3 ? UNIFICATION_MIN_RELATION - 5 : UNIFICATION_MIN_RELATION;
+    if (relation < needed) continue;
+    const blocker = uniWorld.blockerOf(world.stateId, targetId);
+    if (blocker) continue;
+    return {
+      type: 'unification',
+      toStateId: targetId,
+      reason: `Ponuda ujedinjenja drzavi ${nameOf(world, targetId)} (nacionalni cilj, odnos ${Math.round(relation)})`
+    };
+  }
+  return null;
+}
+
 async function planTreaties(world, params, turnNumber) {
   const pending = await listPendingOffers(world.simulationId);
   const history = await listStateOffers(world.simulationId, world.stateId, 100);
   const regular = [...(await listRegularStateIds(world.simulationId))].filter((id) => id !== world.stateId && !world.ownStates.has(id));
+  const goalBias = await loadStateGoalBias(world.simulationId, world.stateId);
   const actions = [...planCancellations(world, params), ...(await planAnswers(world, params, pending))];
   const notes = [];
-  const proposal = params.proposeTreaties ? await planProposal(world, params, pending, history, turnNumber, regular) : null;
+  const proposal = params.proposeTreaties
+    ? await planProposal(world, params, pending, history, turnNumber, regular, goalBias)
+    : null;
   if (proposal) actions.push(proposal); else if (params.proposeTreaties) notes.push('Nijedna drzava nema odnos za novi sporazum.');
-  const ultimatum = params.sendUltimatums ? await planUltimatum(world, params, pending, history, turnNumber, regular) : null;
+  const ultimatum = params.sendUltimatums
+    ? await planUltimatum(world, params, pending, history, turnNumber, regular, goalBias)
+    : null;
   if (ultimatum) actions.push(ultimatum);
+  const unification = await planUnificationFromGoals(world, goalBias);
+  if (unification) actions.push(unification);
   return { actions, skipped: [], notes: actions.length ? notes : [...notes, 'Nema ponuda ni ultimatuma za odgovor.'] };
 }
 
@@ -134,6 +176,9 @@ async function executeTreaties({ simulationId, world, plan, params, report }) {
         return answerDiplomacyOffer(simulationId, action.offerId, action.answer);
       }
       if (action.type === 'ultimatum') return createDiplomacyOffer(simulationId, { fromStateId: world.stateId, toStateId: action.toStateId, kind: 'ultimatum', terms: action.terms });
+      if (action.type === 'unification') {
+        return createUnificationOffer(simulationId, { fromStateId: world.stateId, toStateId: action.toStateId });
+      }
       return createDiplomacyOffer(simulationId, { fromStateId: world.stateId, toStateId: action.toStateId, kind: action.kind, terms: { durationTurns: params.durationTurns, direction: 'mutual' } });
     });
   }

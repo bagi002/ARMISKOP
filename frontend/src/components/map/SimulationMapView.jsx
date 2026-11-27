@@ -55,12 +55,22 @@ function SimulationMapView({
   const selectedForRenderer = useMemo(() => new Set([...mapUnits.selectedIds, ...mapUnits.highlightIds]), [mapUnits.selectedIds, mapUnits.highlightIds]);
   const cityMarkers = useMemo(() => buildCityMarkers(record.map, record.cities ?? []), [record.map, record.cities]);
   const model = useMemo(() => buildRecordModel(record, view.mode), [record, view.mode]);
-  const mineKeys = useMemo(() => (isPlayerView ? resolveMineKeys(record.states, ownStateIds, view.mode) : null), [isPlayerView, record.states, ownStateIds, view.mode]);
-  const legend = useMemo(() => orderLegendMineFirst(buildLegendEntries(record.states, view.mode), mineKeys), [record.states, view.mode, mineKeys]);
+  const mineKeys = useMemo(() => (
+    view.mode === 'nationalities' || !isPlayerView
+      ? null
+      : resolveMineKeys(record.states, ownStateIds, view.mode)
+  ), [isPlayerView, record.states, ownStateIds, view.mode]);
+  const legend = useMemo(
+    () => orderLegendMineFirst(
+      buildLegendEntries(record.states, view.mode, record.nationalities, model.cellCountByOwner),
+      mineKeys
+    ),
+    [record.states, record.nationalities, view.mode, model.cellCountByOwner, mineKeys]
+  );
   const decor = useMemo(() => buildMapDecor(record.map, record.cities ?? [], record.map.decor ?? null), [record.map, record.cities]);
   const scene = useMemo(
-    () => buildRecordScene({ record, model, decor, cityMarkers, units: mapUnits.nodes }),
-    [record, model, decor, cityMarkers, mapUnits.nodes]
+    () => buildRecordScene({ record, model, decor, cityMarkers, units: mapUnits.nodes, mode: view.mode }),
+    [record, model, decor, cityMarkers, mapUnits.nodes, view.mode]
   );
   const goHome = () => {
     const target = resolveHomeFocus({ states: record.states, ownIds: ownStateIds, cityMarkers, labels: model.labels });
@@ -102,6 +112,7 @@ function SimulationMapView({
         highlightKey={highlightKey ?? (selection?.kind === 'state' ? selection.stateKey : null)}
         showCities={view.areCitiesVisible}
         showDecor={view.areDetailsVisible}
+        showCityBorders={view.areCityBordersVisible}
         onSelect={handleSelect}
         onHoverChange={(target) => setHighlightKey(target?.kind === 'state' ? target.stateKey : null)}
         overlay={mapUnits.overlay}

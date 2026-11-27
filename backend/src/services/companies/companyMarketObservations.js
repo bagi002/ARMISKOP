@@ -1,15 +1,26 @@
 import { all } from '../../config/database.js';
 import { parameterMap } from '../../companies/agentParameterCatalog.js';
 
-// Ponasanje trzista prema jednoj firmi u poslednja 4 poteza, ulaz za korekciju parametara (REQ-SW-170).
+// Ponasanje trzista prema jednoj firmi u poslednja 4 poteza, ulaz za korekciju parametara (REQ-SW-170, REQ-SW-692).
 async function countClosedNegotiations(companyId, fromTurn) {
   const rows = await all(
     `SELECT status, COUNT(*) AS total FROM simulation_procurement_negotiations
-     WHERE company_id = ? AND created_turn >= ? AND status IN ('signed', 'cancelled', 'expired') GROUP BY status;`,
+     WHERE company_id = ? AND created_turn >= ? AND status IN ('signed', 'cancelled', 'expired', 'rejected') GROUP BY status;`,
     [companyId, fromTurn]
   );
   const byStatus = Object.fromEntries(rows.map((row) => [row.status, Number(row.total)]));
-  return { signed: byStatus.signed ?? 0, closed: (byStatus.signed ?? 0) + (byStatus.cancelled ?? 0) + (byStatus.expired ?? 0) };
+  const signed = byStatus.signed ?? 0;
+  const cancelled = byStatus.cancelled ?? 0;
+  const expired = byStatus.expired ?? 0;
+  const rejected = byStatus.rejected ?? 0;
+  const closed = signed + cancelled + expired;
+  const rejectEvents = rejected + closed;
+  return {
+    signed,
+    closed,
+    rejected,
+    offerRejectRate: rejectEvents > 0 ? rejected / rejectEvents : 0
+  };
 }
 
 function resolveShares(context, products) {

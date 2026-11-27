@@ -37,7 +37,16 @@ async function transferConfederationTerritory(simulationId, stateId, payload) {
   });
 }
 
+async function convertStateToConfederation(simulationId, stateId, payload) {
+  return requestWarApi(`/simulations/${simulationId}/states/${stateId}/convert-to-confederation`, {
+    method: 'POST',
+    body: payload,
+    fallbackMessage: 'Pretvaranje u konfederaciju nije uspelo.'
+  });
+}
+
 export {
+  convertStateToConfederation,
   declareIndependence,
   fetchIndependenceCrises,
   formConfederationRepublic,

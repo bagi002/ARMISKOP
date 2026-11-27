@@ -15,6 +15,8 @@ import { buildMinistryInput, loadMinistryContext } from '../government/ministryP
 import { loadEconomySimulation } from '../simulationEconomyService.js';
 import { loadStateBudgetForecast } from '../stateFinance/stateBudgetPlanService.js';
 import { loadExpectedIncome } from '../finance/financeForecastService.js';
+import { loadStateGoalBias } from '../government/nationalGoalBiasService.js';
+import { loadSecessionMilitaryPressure } from '../confederation/confederationSecessionMilitaryService.js';
 
 // Predlozi budzeta ministara (REQ-SW-413): obavezno iz obaveza, zeljeno iz planera mandata ili zahtjeva vojski.
 const MINISTRY_OF_POT = Object.freeze({
@@ -42,11 +44,24 @@ async function militaryDesire(world, cap, balance = 0, mandatoryNext = 0, cycleT
   const growth = input.armies.reduce((sum, army) => sum + army.request.growth, 0);
   const atWar = Boolean(world?.enemies?.size);
   const surplus = Math.max(0, (Number(balance) || 0) - Math.max(0, Number(mandatoryNext) || 0) * cycleTurns);
-  const resolved = resolveMilitaryDesire({ fill, growth, atWar, cap, surplus });
+  const goalBias = world ? await loadStateGoalBias(world.simulationId, world.stateId) : null;
+  const secession = world
+    ? await loadSecessionMilitaryPressure(world.simulationId, world.stateId)
+    : null;
+  const resolved = resolveMilitaryDesire({
+    fill, growth, atWar, cap, surplus,
+    goalLeanFactor: goalBias?.militaryDesireFactor?.() ?? 1,
+    secessionDesireFactor: secession?.desireFactor ?? 1
+  });
   const reasons = [`popuna vojski ${eur(fill)}`, `rast vojski ${eur(growth)}`];
   if (resolved.boosted) reasons.push('rat: +35% zelje za vojsku');
+  if (resolved.secessionBoosted) {
+    reasons.push(secession?.anyCombinedBehind
+      ? 'separatizam: jaca zelja dok KF+lojalni zaostaju (cilj B)'
+      : 'separatizam: jaca zelja dok federalna vojska zaostaje (cilj A)');
+  }
   if (resolved.funded) reasons.push('kasa Vojska vec pokriva zelju viskom: bez priliva preko zelja');
-  else if (resolved.invests) reasons.push('rat: visak priliva moze ici Vojsci');
+  else if (resolved.invests) reasons.push('rat/separatizam: visak priliva moze ici Vojsci');
   return { desired: resolved.desired, reasons, invests: resolved.invests };
 }
 

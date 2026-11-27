@@ -7,6 +7,8 @@ import { buildStrategicOptions } from './agentStrategicOptions.js';
 // Sve opcije sjednice uprave jedne firme; agent (pravila) bira samo iz ove liste (plan 9.6, 9.7).
 function priceOptions(snapshot) {
   const limit = snapshot.policy.limits.marketLimit;
+  // Blagi poticaj rasta kad firma cesto odbija ponude ili ima slobodan kapacitet (REQ-SW-692).
+  const pressureBoost = snapshot.commercialPressure ? 0.04 : 0;
   return snapshot.products.filter((product) => product.phase !== 'archived').map((product) => ({
     optionId: `price:${product.id}`,
     type: 'SET_TARGET_ADJUSTMENT',
@@ -16,8 +18,11 @@ function priceOptions(snapshot) {
     recommended: product.recommendedAdjustment,
     min: Number(Math.max(product.adjustmentFloor ?? -limit, product.recommendedAdjustment - 0.04).toFixed(4)),
     max: Number(Math.min(limit, product.recommendedAdjustment + 0.04).toFixed(4)),
-    utility: 0,
-    reason: product.adjustmentReason
+    utility: pressureBoost,
+    benefits: pressureBoost > 0 ? { growth: pressureBoost } : undefined,
+    reason: pressureBoost > 0
+      ? `${product.adjustmentReason}; komercijalni pritisak (odbijanja/iskoriscenost)`
+      : product.adjustmentReason
   }));
 }
 
@@ -45,6 +50,7 @@ function proactiveOptions(snapshot, { stockOnly = false } = {}) {
       excessStock: Math.max(0, product.freeStock - Math.ceil(product.forecast * 1.5)),
       availableQuantity: stockOnly || product.phase === 'clearance' || product.dormant ? product.freeStock : Math.max(product.freeStock, 4)
     }));
+  const pressureBoost = snapshot.commercialPressure ? 0.03 : 0;
   return buildProactiveCandidates({
     products, states: snapshot.buyers, currentTurn: snapshot.turn, openCount: snapshot.openProactiveOffers
   }).map((candidate, index) => ({
@@ -53,8 +59,9 @@ function proactiveOptions(snapshot, { stockOnly = false } = {}) {
     ...candidate,
     stateName: snapshot.buyers.find((buyer) => buyer.id === candidate.stateId)?.name ?? '',
     productName: snapshot.products.find((product) => product.id === candidate.productId)?.name ?? '',
-    recommended: index === 0,
-    utility: 0.02 * candidate.score
+    recommended: index === 0 || Boolean(snapshot.commercialPressure && index < 2),
+    utility: 0.02 * candidate.score + pressureBoost,
+    benefits: pressureBoost > 0 ? { growth: pressureBoost } : undefined
   }));
 }
 

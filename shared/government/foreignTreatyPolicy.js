@@ -24,22 +24,24 @@ function decideTreatyOffer(kind, relation, params, context = {}) {
 }
 
 // Score: margin odnosa + bonus za granicu i zajednicke neprijatelje (savez).
-function scoreTreatyCandidate(candidate, kind, params) {
+// goalBias (REQ-SW-686): blagi score adjust po nacionalnim ciljevima.
+function scoreTreatyCandidate(candidate, kind, params, goalBias = null) {
   const margin = candidate.relation - treatyThreshold(kind, params);
   let score = margin;
   if (candidate.sharesBorder) score += 8;
   if (kind === 'alliance') score += Math.min(20, (candidate.sharedEnemyCount ?? 0) * 10);
   if (kind === 'alliance' && (candidate.isEnemy || candidate.enemyOfAlly)) return null;
+  if (goalBias?.treatyScoreAdjust) score += goalBias.treatyScoreAdjust(candidate.stateId, kind);
   return score;
 }
 
 // candidates: [{ stateId, name, relation, blockedKinds, sharesBorder?, sharedEnemyCount?, isEnemy?, enemyOfAlly? }].
-function pickTreatyProposal(candidates, params) {
+function pickTreatyProposal(candidates, params, goalBias = null) {
   let best = null;
   candidates.forEach((candidate) => {
     PROPOSAL_ORDER.forEach((kind) => {
       if (candidate.blockedKinds.has(kind) || candidate.relation < treatyThreshold(kind, params)) return;
-      const score = scoreTreatyCandidate(candidate, kind, params);
+      const score = scoreTreatyCandidate(candidate, kind, params, goalBias);
       if (score === null) return;
       if (!best || score > best.score) best = { ...candidate, kind, margin: score, score };
     });
@@ -61,11 +63,16 @@ function decideUltimatum({ demand, senderPoints, ourPoints, budget }, params) {
 }
 
 // neighbors: [{ stateId, name, relation, points, income, sharesBorder }]; ultimatum samo slabijem susjedu sa losim odnosom.
-function pickUltimatumTarget(neighbors, ourPoints, params) {
+function pickUltimatumTarget(neighbors, ourPoints, params, goalBias = null) {
   const eligible = neighbors.filter((entry) => entry.relation < params.ultimatumMaxRelation
     && entry.sharesBorder
-    && ourPoints >= Math.max(1, entry.points) * params.ultimatumStrengthPercent / 100);
-  eligible.sort((left, right) => left.relation - right.relation || left.points - right.points);
+    && ourPoints >= Math.max(1, entry.points) * params.ultimatumStrengthPercent / 100
+    && !(goalBias?.avoidAggressionIds?.has(Number(entry.stateId))));
+  eligible.sort((left, right) => {
+    const leftAdj = goalBias?.ultimatumScoreAdjust?.(left.stateId) ?? 0;
+    const rightAdj = goalBias?.ultimatumScoreAdjust?.(right.stateId) ?? 0;
+    return (left.relation + leftAdj) - (right.relation + rightAdj) || left.points - right.points;
+  });
   return eligible[0] ?? null;
 }
 
@@ -86,10 +93,17 @@ function decideMembershipVote(relation, params, context = {}) {
 }
 
 // neighbors: [{ stateId, name, relation, points }]; prednost jacem susjedu.
-function pickGrantTarget(neighbors, params) {
+// goalBias: medju kandidatima prvo blaga prednost ka ciljnim drzavama, pa snaga (REQ-SW-686).
+function pickGrantTarget(neighbors, params, goalBias = null) {
   return neighbors
     .filter((entry) => entry.relation >= params.minRelation && entry.relation < params.targetRelation)
-    .sort((left, right) => right.points - left.points || left.relation - right.relation)[0] ?? null;
+    .sort((left, right) => {
+      const leftBonus = goalBias?.grantScoreAdjust?.(left.stateId) ?? 0;
+      const rightBonus = goalBias?.grantScoreAdjust?.(right.stateId) ?? 0;
+      return rightBonus - leftBonus
+        || right.points - left.points
+        || left.relation - right.relation;
+    })[0] ?? null;
 }
 
 export {

@@ -19,6 +19,8 @@ import { loadDiplomatEngineerIds } from '../../repositories/embassy/embassyRepos
 import { loadEngineerContext } from '../education/engineerReadService.js';
 import { loadEconomySimulation } from '../simulationEconomyService.js';
 import { loadStateOrThrow } from '../simulationStateEconomyService.js';
+import { presentStateGoalsForViewer } from './nationalGoalBiasService.js';
+import { resolveNationalGoalLabel } from '../../../../shared/government/nationalGoalPolicy.js';
 
 function presentPerkOption(perk) {
   return { key: perk.key, label: perk.label, description: describePerk(perk.key) };
@@ -50,8 +52,13 @@ function presentPost(post, government, presented) {
   };
 }
 
+// Nacionalni ciljevi samo za GM (player === undefined u GM partiji, ili player.isGm) — REQ-SW-686.
+function canViewNationalGoals(player) {
+  return player === undefined || player?.isGm === true;
+}
+
 // Vlada drzave (REQ-SW-308): funkcije, trenutni bonusi i kandidati (inzenjeri koji rade u drzavi).
-async function getStateGovernmentRecord(simulationIdValue, stateIdValue) {
+async function getStateGovernmentRecord(simulationIdValue, stateIdValue, { player } = {}) {
   const simulation = await loadEconomySimulation(simulationIdValue);
   const state = await loadStateOrThrow(simulation.id, stateIdValue);
   const government = await loadStateGovernment(state.id);
@@ -63,6 +70,7 @@ async function getStateGovernmentRecord(simulationIdValue, stateIdValue) {
     .map((engineer) => presentEngineer(engineer, context));
   const presented = new Map(candidates.map((engineer) => [engineer.id, engineer]));
   const decisions = state.isUnEntity ? { pending: [], recent: [] } : await listStatePendingDecisions(state.id, { limit: 30 });
+  const nationalGoals = await presentStateGoalsForViewer(state.id, { canView: canViewNationalGoals(player) });
   return {
     simulation,
     state: { id: state.id, name: state.name, color: state.color ?? null },
@@ -81,7 +89,15 @@ async function getStateGovernmentRecord(simulationIdValue, stateIdValue) {
     ...(await loadMandateSummary(state.id)),
     pendingDecisions: decisions.pending,
     // Rijesene odluke (najnovije prvo) za vremensku liniju resora (REQ-SW-624).
-    recentDecisions: decisions.recent
+    recentDecisions: decisions.recent,
+    ...(nationalGoals
+      ? {
+        nationalGoals: nationalGoals.map((goal) => ({
+          ...goal,
+          label: resolveNationalGoalLabel(goal.kind)
+        }))
+      }
+      : {})
   };
 }
 

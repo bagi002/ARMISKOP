@@ -28,10 +28,13 @@ function evaluatePackage(pkg, context) {
   const stockAfter = Math.max(0, Number(context.freeStock || 0) - pkg.batches.filter((b) => b.fromStock).reduce((s, b) => s + b.quantity, 0));
   const displaced = Math.min(productionUnits, Math.max(0, Number(context.forecast || 0) * spanTurns - stockAfter));
   const marketMargin = Math.max(0, Number(context.marketPrice || 0) - unitCost);
-  const opportunity = displaced * 0.5 * marketMargin;
+  const opportunityFactor = Math.min(1, Math.max(0, Number(context.opportunityFactor ?? 1)));
+  const opportunity = displaced * 0.5 * marketMargin * opportunityFactor;
   const risk = (1 - p) * exposure * RISK_LOSS_SHARE;
   const flags = ['newBuyer', 'idleCapacity', 'existingCustomer', 'newCategory'].filter((flag) => context.strategicFlags?.[flag]).length;
   const strategic = Math.min(0.03, 0.01 * flags) * Number(context.strategicWeight ?? 1) * pkg.totalValue;
+  // setupCost: samo ako pozivalac eksplicitno trazi (npr. gradnja nove linije).
+  // Za postojecu liniju priprema je cekanje u rasporedu — composeOffer salje 0 (REQ-SW-162).
   const setup = productionUnits > 0 ? Number(context.setupCost || 0) : 0;
   const cashflow = buildContractCashflow(pkg, { currentTurn: Number(context.currentTurn), unitCost });
   const financing = resolveFinancingCost(cashflow.deficits, context.ownFree);

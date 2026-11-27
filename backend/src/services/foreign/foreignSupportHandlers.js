@@ -20,6 +20,7 @@ import { loadFinanceState } from '../finance/financeContext.js';
 import { createSimulationStateBudgetTransferRecord } from '../simulationStateBudgetTransferService.js';
 import { declareIndependence } from '../confederation/independenceService.js';
 import { listKinStandaloneStates } from './foreignKinStates.js';
+import { loadStateGoalBias } from '../government/nationalGoalBiasService.js';
 
 // Grantovi, konfederacija i sablon mira (REQ-SW-438, REQ-SW-440, REQ-SW-441, REQ-SW-614, REQ-SW-645).
 
@@ -31,9 +32,13 @@ async function planGrants(world, params) {
   if (amount <= 0) return { actions: [], skipped: [], notes: [`Spoljna kasa nema visak iznad obaveza za ${params.keepTurns} poteza.`] };
   const regular = await listRegularStateIds(world.simulationId);
   const points = await loadLatestArmyPoints(world.simulationId);
-  const neighbors = [...world.neighborsOf(world.stateId)].filter((id) => regular.has(id) && !world.ownStates.has(id) && !world.enemies.has(id))
+  const goalBias = await loadStateGoalBias(world.simulationId, world.stateId);
+  // Preferirani ciljevi (npr. RS) smiju biti i van susjedstva — dodaj favorite u kandidatsku listu.
+  const neighborIds = new Set([...world.neighborsOf(world.stateId)]);
+  for (const stateId of goalBias.favorStateScores.keys()) neighborIds.add(Number(stateId));
+  const neighbors = [...neighborIds].filter((id) => regular.has(id) && !world.ownStates.has(id) && !world.enemies.has(id))
     .map((id) => ({ stateId: id, name: world.stateNames.get(id) ?? `Drzava ${id}`, relation: world.relationOf(world.stateId, id), points: points.get(id) ?? 0 }));
-  const target = pickGrantTarget(neighbors, params);
+  const target = pickGrantTarget(neighbors, params, goalBias);
   if (!target) return { actions: [], skipped: [], notes: [`Nijedan susjed nema odnos od ${params.minRelation} do ${params.targetRelation}.`] };
   return { actions: [{ target, amount, reason: `Grant ${eur(amount)} drzavi ${target.name} (odnos ${Math.round(target.relation)})` }], skipped: [], notes: [] };
 }
@@ -92,7 +97,12 @@ async function planConfederationOption(world, params) {
   const kinStates = membership
     ? await listKinStandaloneStates(world.simulationId, world.stateId, (a, b) => world.relationOf(a, b))
     : [];
-  const decision = planConfederation({ membership, candidates, pendingJoin, kinStates }, params);
+  const goalBias = await loadStateGoalBias(world.simulationId, world.stateId);
+  const tunedParams = {
+    ...params,
+    leaveRelation: Number(params.leaveRelation ?? -20) + goalBias.leaveFloorAdjust()
+  };
+  const decision = planConfederation({ membership, candidates, pendingJoin, kinStates }, tunedParams);
   if (decision.action === 'declare_independence' && await hasActiveBattle(world.simulationId, world.stateId)) {
     return { actions: [], skipped: [`${decision.reason}: odlozeno, drzava je u aktivnoj bitci.`], notes: [] };
   }

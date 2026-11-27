@@ -12,6 +12,7 @@ import { attempt } from '../general/generalReport.js';
 import { appointEngineerToPost } from '../government/governmentAppointment.js';
 import { loadStateInfrastructureLevels, loadStateLaborMarket } from '../government/ministryPlannerInput.js';
 import { applyPremierMandateChange } from '../government/mandateWriteService.js';
+import { loadStateGoalBias } from '../government/nationalGoalBiasService.js';
 
 // Imenovanja, strateski profil i podesavanje ministara (REQ-SW-411, REQ-SW-415, REQ-SW-416).
 async function planPremierAppoint(world, params, turnNumber) {
@@ -46,8 +47,14 @@ async function planPremierStrategy(world, params, turnNumber) {
   const strategy = await loadStateStrategy(world.stateId);
   const threatened = world.enemies.size > 0;
   const calmSince = threatened || world.occupiedCities.length ? turnNumber : strategy.calmSince;
+  const goalBias = await loadStateGoalBias(world.simulationId, world.stateId);
+  // Blagi lean ka ekonomskom profilu kad GM drzi balanced i ciljevi to traze (REQ-SW-686).
+  let gmProfile = strategy.gmProfile;
+  if (!threatened && goalBias.economicLean > 0.05 && strategy.gmProfile === 'balanced' && goalBias.preferredProfile) {
+    gmProfile = goalBias.preferredProfile;
+  }
   const decision = planStrategyProfile({
-    profile: strategy.profile, gmProfile: strategy.gmProfile, threatened, occupiedCities: world.occupiedCities.length,
+    profile: strategy.profile, gmProfile, threatened, occupiedCities: world.occupiedCities.length,
     calmSince, turnNumber, worstNeighborRelation: worstNeighborRelation(world)
   }, params);
   const actions = decision.profile ? [{ profile: decision.profile, reason: decision.reason }] : [];

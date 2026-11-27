@@ -8,26 +8,35 @@ function ToolToggle({ isOn, onClick, title, children }) {
   );
 }
 
-// Traka alata mape (REQ-SW-586): plutajuca, u mono fontu; prikaz drzava/konfederacija i prekidaci slojeva.
+// Traka alata mape (REQ-SW-586): plutajuca, u mono fontu; prikaz drzava/konfederacija/nacionalnosti i prekidaci slojeva.
 // Igrac (REQ-SW-616): "Moja drzava" centrira mapu na moju drzavu; oznaka magle rata kada je ukljucena (SP/MP).
+// REQ-SW-691 / REQ-SW-696: Nacionalnosti (tezinski etnicki sloj) i granice opstina.
 function MapToolbar({ record, view, cityCount, hasConfederations, airBaseBuilder, canBuildAirBase, fogLabel = null, onGoHome = null }) {
+  const modes = [
+    ['states', 'Drzave'],
+    ...(hasConfederations ? [['confederations', 'Konfederacije']] : []),
+    ['nationalities', 'Nacionalnosti']
+  ];
   return (
     <div className="map-toolbar" role="toolbar" aria-label="Alati mape">
       {onGoHome ? (
         <button type="button" className="map-tool map-tool-home" onClick={onGoHome} title="Centriraj mapu na glavni grad moje drzave">Moja drzava</button>
       ) : null}
 
-      {hasConfederations ? (
-        <div className="map-tool-group" role="radiogroup" aria-label="Prikaz">
-          {[['states', 'Drzave'], ['confederations', 'Konfederacije']].map(([value, label]) => (
-            <button key={value} type="button" role="radio" aria-checked={view.mode === value}
-              className={`map-tool${view.mode === value ? ' is-on' : ''}`} onClick={() => view.setMode(value)}>
-              {label}
-            </button>
-          ))}
-        </div>
-      ) : null}
+      <div className="map-tool-group" role="radiogroup" aria-label="Prikaz">
+        {modes.map(([value, label]) => (
+          <button key={value} type="button" role="radio" aria-checked={view.mode === value}
+            className={`map-tool${view.mode === value ? ' is-on' : ''}`} onClick={() => view.setMode(value)}>
+            {label}
+          </button>
+        ))}
+      </div>
       {cityCount > 0 ? <ToolToggle isOn={view.areCitiesVisible} onClick={view.toggleCities} title="Gradovi na mapi">Gradovi {cityCount}</ToolToggle> : null}
+      {cityCount > 0 ? (
+        <ToolToggle isOn={view.areCityBordersVisible} onClick={view.toggleCityBorders} title="Granice opstina (gradova) na mapi">
+          Opstine
+        </ToolToggle>
+      ) : null}
       <ToolToggle isOn={view.areDetailsVisible} onClick={view.toggleDetails} title="Rijeke, sume, putevi i naselja">Detalji</ToolToggle>
       {canBuildAirBase ? (
         <ToolToggle isOn={airBaseBuilder.isActive} onClick={airBaseBuilder.toggle} title="Nova vazduhoplovna baza na celiji tvoje drzave van grada">

@@ -107,9 +107,11 @@ function assignEnemiesToArmies(world, managed) {
 }
 
 // Meta rata koji premijer priprema (REQ-SW-474), dok jos nije neprijatelj.
-function resolvePreparedTarget(world, params) {
+// goalBias (REQ-SW-686): ne priprema napad na drzavu koju nacionalni cilj stiti (npr. BiH uz unify_with RS).
+function resolvePreparedTarget(world, params, goalBias = null) {
   const targetId = Number(world.warPlan?.targetId);
   if (!params.prepareForWar || !targetId || world.enemies.has(targetId) || world.ownStates.has(targetId)) return null;
+  if (goalBias?.avoidAggressionIds?.has(Number(targetId))) return null;
   return targetId;
 }
 
@@ -143,13 +145,13 @@ function ratioNote(world, params) {
 }
 
 // Vraca { actions: [{ armyId, name, goals, reason }], notes }.
-function planArmyGoals(world, params) {
+function planArmyGoals(world, params, goalBias = null) {
   const managed = world.armies.filter(isManaged);
   if (!managed.length) return { actions: [], notes: world.armies.length ? ['Ciljeve svih vojski postavio je GM.'] : [] };
   const assigned = assignEnemiesToArmies(world, managed);
   const occupied = params.liberate ? occupiedCityCells(world) : [];
   const liberateArmyId = occupied.length ? nearestArmyTo(world, managed, occupied).armyId : null;
-  const preparedId = resolvePreparedTarget(world, params);
+  const preparedId = resolvePreparedTarget(world, params, goalBias);
   const prepareArmyId = preparedId ? [...managed].sort((left, right) => enemyDistance(world, left, preparedId) - enemyDistance(world, right, preparedId))[0].armyId : null;
   const actions = [];
   managed.forEach((army) => {

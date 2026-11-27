@@ -109,7 +109,7 @@
 
 - id: REQ-SW-011
   name: Stranica "Drzave u simulaciji" sa tabelom i modalnim uredjivanjem
-  status: Finished
+  status: In Review
   refines: REQ-010
   description: >
     Implementirati stranicu /simulations/:simulationId/states sa dugmetom
@@ -129,9 +129,10 @@
     vojski (toolbar metrika + tabela istog stila). Dodavanje nove obicne
     drzave tokom simulacije kreira zapis sa podrazumevanim vrednostima
     budzeta 0, teritorije 0 km^2 i poena 0. Kolona poena u tabeli drzava treba
-    da prikazuje vrednost zaokruzenu na ceo broj. Postojeca obicna drzava u
+    da prikazuje vrednost zaokruzenu na ceo broj.     Postojeca obicna drzava u
     edit modalu mora imati posebnu opciju "Pretvori u konfederaciju", koja
-    otvara meni za podelu njene postojece teritorije na novokreirane clanice.
+    otvara meni za podelu njene postojece teritorije na novokreirane clanice
+    (rucna podjela celija i titularna nacionalnost po clanici, REQ-SW-690).
 
 - id: REQ-SW-012
   name: Konfederacije i pravila clanstva drzava
@@ -150,8 +151,8 @@
     Postojeca obicna drzava moze se pretvoriti u konfederaciju samo ako nije
     clanica druge konfederacije; backend tada zadrzava njen budzet i vojske na
     holding konfederaciji, postavlja njenu sopstvenu teritoriju na 0 i kreira
-    nove obicne drzave clanice ciji zbir teritorija mora tacno odgovarati
-    teritoriji drzave pre konverzije.
+    nove obicne drzave clanice cije celije (cellIds) pokrivaju tacno teritoriju
+    izvora (REQ-SW-690); titularna nacionalnost se bira po clanici.
 
 - id: REQ-SW-013
   name: Stranica "Vojni market" kao pregled ponuda kompanija
@@ -1088,7 +1089,8 @@
     u jednom ratu ne blokira njeno ucesce u drugom ratu, ali ista vojna jedinica
     ne sme istovremeno biti angazovana u dve aktivne bitke. Clanice
     konfederacije ne ulaze automatski u rat konfederacije, niti konfederacija
-    automatski ulazi u rat clanice.
+    automatski ulazi u rat clanice — izuzetak je uslovni ulazak po stavu
+    clanice (REQ-SW-694).
 
 - id: REQ-SW-058
   name: Mirovni sporazumi, izlazak ucesnika i zavrsetak rata
@@ -3401,18 +3403,25 @@
     oportunitetni trosak istisnute prodaje sa zalihe - ocekivani gubitak rizika
     ((1-p) * nepokriveni trosak * 0,15) - trosak finansiranja + strateska
     vrednost (najvise 3%); sigurnost serije = avans + (1 - avans) * p
-    (REQ-SW-191).
-    Paket je prihvatljiv ako je EV >= min_marza_ugovora * vrednost. Kupac ima
-    privatnu ocenu kod svake firme p = a/(a+b) (pocetno a=4, b=1+4*javni
-    rizik; placena rata +a, zakasnela +b, neplacena posle tolerancije +2b) i
-    klasu A/B/C/D koja podize minimalni avans za 0/10/20 pp, ogranicava broj
-    rata i roka ili trazi placanje unapred. UN zabrana ili blokirana
-    kategorija odbija posao. Ustupak na trazeni popust u prvom zahtevu je
-    najvise popustljivost * razlika i nikad ispod rezervacione vrednosti.
+    (REQ-SW-191). Kad proizvodna linija kategorije vec postoji, priprema
+    modela je cekanje u roku isporuke (needsSetup u rasporedu kapaciteta),
+    a ne puni setupCost u EV — inace skoro sve narudzbe bez zalihe padaju
+    na "nema minimalnu marzu". Odbitak pripreme u EV vazi samo ako se
+    eksplicitno trazi (npr. gradnja nove linije). Oportunitetni trosak
+    skalira se iskoriscenoscu kategorije (REQ-SW-692): pun factor pri
+    ciljnoj iskoriscenosti, manji kad ima slobodnog kapaciteta.
+    Paket je prihvatljiv ako je EV >= min_marza_ugovora * vrednost (meki
+    plafon ucenja 15%, REQ-SW-692). Kupac ima privatnu ocenu kod svake
+    firme p = a/(a+b) (pocetno a=4, b=1+4*javni rizik; placena rata +a,
+    zakasnela +b, neplacena posle tolerancije +2b) i klasu A/B/C/D koja
+    podize minimalni avans za 0/10/20 pp, ogranicava broj rata i roka ili
+    trazi placanje unapred. UN zabrana ili blokirana kategorija odbija
+    posao. Ustupak na trazeni popust u prvom zahtevu je najvise
+    popustljivost * razlika i nikad ispod rezervacione vrednosti.
     Kontraponuda (POST .../negotiations/:id/counter) ima najvise tri kruga i
     trazi korekciju tacno jednog parametra (REQ-SW-178); isti zahtev u istom
     stanju vraca zapisani odgovor, bez nove racunice. Odbijanje ima kodiran
-    razlog.
+    razlog; PRICE poruka navodi trazeni i najbolji EV procenat.
 
 - id: REQ-SW-163
   name: Ugovorna cena i trzisna korekcija
@@ -3584,27 +3593,32 @@
     procene svaki potez (EWMA traznje, Beta prihvatanja paketa, pouzdanost i
     preferencije kupaca, senke za brzinu prognoze i tezinu signala rata,
     kalibracija optimizma); (2) svaki potez korekcija prema ponasanju trzista za
-    poslednja 4 poteza, jedan korak parametra: prihvatanje ispod 35% zatvorenih
-    pregovora (najmanje 3) povecava popustljivost i smanjuje min marzu ugovora i
-    preferirani avans (ako kupci placaju uredno i avans je iznad minimalnog), a
-    ispod 30% uz avans na minimumu smanjuje i minimalni avans; prihvatanje iznad
-    80% smanjuje popustljivost, iznad 75% uz marzu >= min marze povecava min
-    marzu; rasprodato >= 30% proizvoda povecava cjenovni stav (ako udeo ne pada)
-    i ciljnu zalihu (ako je skladiste ispod 2% prihoda); visak zalihe bez
-    prodaje kod >= 30% proizvoda smanjuje ciljnu zalihu i uz pad udela cjenovni
-    stav; ugovori u zastoju placanja povecavaju preferirani avans, a dva i vise
-    i minimalni avans. Posle svake promene parametar miruje 2 poteza da se vidi
-    efekat; (3) eksperimenti idu jedan za drugim: kada nijedan nije u toku,
-    agent pomera za jedan korak na 4 poteza polugu najslabijeg cilja
-    (profitabilnost: cjenovni stav i min marza nove proizvodnje navise; rast:
-    cjenovni stav nanize, popustljivost navise; sigurnost: preferirani avans
-    navise, investicioni udio nanize; pouzdanost: ciljna zaliha navise, ciljna
-    iskoriscenost nanize; inovacija: udio za istrazivanje navise, prag
-    naslednika nanize), osim parametra korigovanog prema trzistu u poslednja 4
-    poteza; kod ga zadrzava uz poboljsanje >= 5%, pad skora najvise 3% i
-    isporuke na vreme >= 90%, inace vraca uz pauzu 4 poteza, a sledeci pokusaj
-    istog parametra ide u suprotnom smeru. Parametar u eksperimentu ili pauzi se
-    ne koriguje. Svaka korekcija i presuda ulazi u istoriju parametara i dnevnik
+    poslednja 4 poteza, jedan korak parametra (REQ-SW-692): prihvatanje ispod
+    35% zatvorenih pregovora (najmanje 3) povecava popustljivost i smanjuje
+    min marzu ugovora i preferirani avans (ako kupci placaju uredno i avans je
+    iznad minimalnog), a ispod 30% uz avans na minimumu smanjuje i minimalni
+    avans; offerRejectRate (rejected / rejected+closed) >= 30% (najmanje 3)
+    smanjuje min marzu ugovora; prihvatanje iznad 80% smanjuje popustljivost;
+    dizanje min marze samo kad je prosjecna marza jasno iznad praga,
+    offerRejectRate nizak i nova vrijednost ne prelazi meki plafon ucenja 15%
+    (inace selektivnost ide na cjenovni stav); vrijednost iznad plafona iz
+    learning/experiment vraca se ka plafonu; rasprodato >= 30% proizvoda
+    povecava cjenovni stav (ako udeo ne pada) i ciljnu zalihu (ako je
+    skladiste ispod 2% prihoda); visak zalihe bez prodaje kod >= 30% proizvoda
+    smanjuje ciljnu zalihu i uz pad udela cjenovni stav; ugovori u zastoju
+    placanja povecavaju preferirani avans, a dva i vise i minimalni avans.
+    Posle svake promene parametar miruje 2 poteza da se vidi efekat; (3)
+    eksperimenti idu jedan za drugim: kada nijedan nije u toku, agent pomera
+    za jedan korak na 4 poteza polugu najslabijeg cilja (profitabilnost:
+    cjenovni stav i min marza nove proizvodnje navise — ne minContractMargin
+    iznad mekog plafona; rast: cjenovni stav nanize, popustljivost navise;
+    sigurnost: preferirani avans navise, investicioni udio nanize; pouzdanost:
+    ciljna zaliha navise, ciljna iskoriscenost nanize; inovacija: udio za
+    istrazivanje navise, prag naslednika nanize), osim parametra korigovanog
+    prema trzistu u poslednja 4 poteza; kod ga zadrzava uz poboljsanje >= 5%,
+    pad skora najvise 3% i isporuke na vreme >= 90%, inace vraca uz pauzu 4
+    poteza, a sledeci pokusaj istog parametra ide u suprotnom smeru. Parametar
+    u eksperimentu ili pauzi se ne koriguje. Svaka korekcija i presuda ulazi u istoriju parametara i dnevnik
     odluka sa razlogom. Detalj kompanije vraca strukturisanu misiju (naziv,
     glavna i sporedna kategorija, pozicije, profil proizvoda, nagib parametara
     prema sablonu, poluge ciljeva i najslabiji cilj). GM menja tezine ciljeva
@@ -12154,8 +12168,8 @@
     Red pripojene drzave ostaje samo za istoriju (REQ-035: ne brise se) sa
     absorbed_into_state_id: nema je u listama, AI, UN, diplomatiji ni egzilu,
     a radnja nad njom vraca 409 state_unified.
-    Multiplayer: domacin i njegov igrac preuzimaju sve; potvrde spremnosti
-    tekuceg poteza se ponistavaju; igrac bez ijedne drzave postaje posmatrac
+    Vlasnistvo i AI: REQ-SW-695. Multiplayer potvrde spremnosti tekuceg
+    poteza se ponistavaju; igrac bez ijedne drzave postaje posmatrac
     i ne ceka se za potez. Hronika (vaznost 90) i istorija odnosa biljeze
     ujedinjenje. API: POST /diplomacy/unifications { fromStateId, toStateId },
     POST /diplomacy/unifications/:id/accept|reject|withdraw; pregled i Odnosi
@@ -12763,3 +12777,171 @@
     prosjek tezina. Prikaz clanica na tabu Konfederacija (REQ-SW-673) dobija
     strengthFactors (faktor, udio, odnos prema prosjeku) i prikazuje ga kao
     objasnjenje snage.
+
+- id: REQ-SW-686
+  name: Nacionalni ciljevi drzave (scenarijski AI bias)
+  status: In Review
+  refines: REQ-044
+  description: >
+    Svaka drzava (ukljucujuci clanice KF) moze u scenariju mape imati listu
+    nacionalnih ciljeva (stateGoals, max 4, prioritet 1 najvazniji). Tipovi:
+    independence, unify_with, control_cities, form_state, protect_kin, status_quo,
+    economic_power, alliance_with. form_state: formedStateName + hostStateName
+    (+ opcioni fokus gradovi); complete kad postoji drzava tog imena. Ciljevi su samo AI driver (nema win/lose):
+    blagi bias (GOAL_LEAN ~0.2) na diplomatiju, kredite/grantove, strategiju
+    budzeta, zelju vojne kase, pripremu napada i ujedinjenje; AI ostaje
+    balansiran i ne forsira rat samo zbog cilja (npr. unify_with RS ne napada
+    BiH). Completable tipovi prestaju uticati kad su ispunjeni; ongoing ostaju.
+    Vrijede za AI-vodjene drzave; igracka drzava ih ignorise dok je pod
+    covjekom. U partiji se prikazuju samo GM-u; igraci ih ne vide.
+
+- id: REQ-SW-687
+  name: Scenario stateGoals - normalizacija, editor i sjetva
+  status: In Review
+  refines: REQ-031
+  description: >
+    MapTemplate.scenario.stateGoals je zapis po imenu drzave/clanice. Normalize
+    (mapScenario + mapScenarioStateGoals) provjerava kind, prioritet, params
+    (stateName / cityNames / confederationName). Scenario editor (korak
+    Scenario) omogucava CRUD ciljeva. Pri startu partije applyScenarioStateGoals
+    upisuje simulation_state_goals (kind, priority, params_json sa id-jevima,
+    status active|completed) i za unify_with dodaje avoid ka KF domacinu cilja.
+
+- id: REQ-SW-688
+  name: Istorijski nacionalni ciljevi Balkan 1960 i 1997
+  status: In Review
+  refines: REQ-031
+  description: >
+    Ugradjene mape balkan-1960 i balkan-1997 imaju istorijski vjerodostojne
+    stateGoals. 1997: npr. RS independence+economic+unify Srbija; Srbija
+    unify RS + protect_kin + economic + status_quo; Hrvatska form_state
+    Herceg Bosna u BiH (fokus Mostar) + protect_kin + economic + status_quo;
+    FBiH status_quo; bez revanshistickih control_cities na Hrvatsku. 1960:
+    sve drzave/clanice status_quo + economic_power (bez separatizma republika).
+
+- id: REQ-SW-689
+  name: Oporavak AI vlade i poravnanje generala sa vojskom
+  status: In Review
+  refines: REQ-044
+  description: >
+    Pri obracunu poteza, prije premijera/ministara/generala, repairAiGovernance
+    (aiGovernanceRepairService) (1) pomjera general.* mandate, mandate_posts i
+    general_goals na state_id vlasnika vojske kada su razdvojeni (inace JOIN u
+    generalTurnService ne izvrsi generala); (2) za AI drzave (player_id NULL u
+    SP/MP) bez ukljucenog premier.* mandata, a koje su KF ili imaju vojsku ili
+    kasu >10k, ponovo pali Full AI preko bootstrapStateMilitaryAi. Pri merge
+    vlade u ujedinjenju generali prate samo vojske koje su zavrsile na hostu;
+    naknadno se svi general.* mandati poravnaju sa army.state_id. Sprecava
+    gomilanje doprinosa na "mrtvoj" AI KF (npr. BiH) koja prima clanarine a
+    nema ko da trosi budzet.
+
+- id: REQ-SW-690
+  name: Pretvaranje drzave u konfederaciju - rucna podjela i vlasnik
+  status: In Review
+  refines: REQ-011
+  description: >
+    Obicnu drzavu (ne clanicu KF, ne UN) pretvara u konfederaciju vlasnik
+    (SP/MP) ili GM; AI to ne radi. POST
+    /states/:stateId/convert-to-confederation prima ime KF (opciono) i listu
+    clanica: name, nationalityId, contributionPercent, cellIds. Celije moraju
+    biti holder izvorne drzave, bez preklapanja, i pokriti sve njene held celije;
+    territoryKm2 clanice = broj celija * cellKm2. Holding zadrzava budzet i
+    vojske, territories=0; nove republike dobijaju titularnu nacionalnost.
+    UI: dugme "Pretvori u konfederaciju" na stranici vlasnikove drzave; GM i
+    dalje moze iz Uredi. Podjela je rucna cetkom (kao form-republic), uz
+    pregled etnickog sloja. Auth: paramState (vlasnik); u GM sandboxu bez seats.
+
+- id: REQ-SW-691
+  name: Mod mape Nacionalnosti
+  status: In Review
+  refines: REQ-031
+  description: >
+    Na kartici Mapa, pored prikaza Drzave / Konfederacije, postoji mod
+    Nacionalnosti. Unutar svake drzave (holder) celije se dijele gradovima te
+    drzave tezinskim Voronoi-jem po stanovnistvu (score = dist^2 / population),
+    pa veci grad ima vecu povrsinu; granice opstine ne prelaze granice drzave.
+    Boja celije je vecinska nacionalnost dodijeljenog grada
+    (majorityNationalityId); ako drzava nema gradova, fallback je titularna
+    nacionalnost holdera. Map record na gradove salje majorityNationalityId i
+    population; legenda prikazuje nacionalnosti i boje iz kataloga partije.
+    Mod pomaze pri rucnoj podjeli teritorije (REQ-SW-690). Granice opstina:
+    REQ-SW-696.
+
+- id: REQ-SW-692
+  name: Komercijalni mozak AI kompanije (meki prag, odbijanja, oportunitet)
+  status: In Review
+  refines: REQ-022
+  description: >
+    Agent kompanije ima jedinstvenu komercijalnu politiku (commercialPolicy)
+    koju dijele ucenje, sjednica uprave i sastav ugovorne ponude. Ucenje
+    min_marze_ugovora ima meki plafon 15% (GM i dalje smije do 60% iz kataloga);
+    sastav ponude koristi efektivni prag (clamp na plafon osim source=gm), a
+    vrijednost iznad plafona iz learning/experiment se pri adaptaciji odmah
+    snima na plafon. Posmatranja trzista (4 poteza) ukljucuju offerRejectRate =
+    rejected / (rejected + closed); pri stopi odbijanja ponude >= 30% (najmanje
+    3 dogadjaja) smanjuje se min marza ugovora. Dizanje min marze dozvoljeno
+    je samo kad je prosjecna marza jasno iznad praga, offerRejectRate nizak i
+    nova vrijednost ne prelazi meki plafon; inace selektivnost ide na cjenovni
+    stav ili popustljivost. Oportunitetni trosak u EV skalira se iskoriscenoscu
+    kategorije (pun factor pri ciljnoj iskoriscenosti, manji kad ima slobodnog
+    kapaciteta); priprema postojece linije ostaje 0 (REQ-SW-162). PRICE poruka
+    navodi trazeni i najbolji EV procenat. Kernel (companyAgentKernel) omotava
+    ucenje u potezu i sjednicu posle commit-a bez LLM-a. Eksperimenti ne guraju
+    minContractMargin iznad mekog plafona. Filozofija je meka: firma i dalje
+    smije odbiti posao ispod svog praga (nije tvrdo EV>0).
+
+- id: REQ-SW-693
+  name: KF vojna utrka protiv separatisticke clanice
+  status: In Review
+  refines: REQ-011
+  description: >
+    Konfederacija uvijek nastoji da federalna vojska (i, dok treba, zajedno sa
+    lojalnim clanicama) bude jaca od clanice sa independenceDesire >= 60.
+    Politika assessSecessionMilitaryPressure (shared/confederation): (B) prvo
+    kombinovana snaga KF + clanica orijentisanih za jaku KF (powerBias >= 1 i
+    desire < 60) mora preci separatista — desireFactor 1.65 / forceTargetFactor
+    1.55 dok zaostaje; (A) zatim sama federalna vojska KF — 1.35 / 1.3 dok
+    zaostaje. Faktor ulazi u resolveMilitaryDesire (budzet Vojske) i
+    resolveForceTarget (plan generala). Ucitavanje:
+    confederationSecessionMilitaryService + phase cache.
+
+- id: REQ-SW-694
+  name: Uslovni ulazak clanica u rat konfederacije
+  status: In Review
+  refines: REQ-027
+  description: >
+    Kada je KF ucesnik aktivnog rata, syncConfederationMemberWars uskladjuje
+    clanice (hook posle declare/join/independence-war + faza next-turn).
+    Gradjanski rat (independence crisis.war_id): ulaze samo clanice za jaku KF
+    (powerBias >= 1, independenceDesire < 60); ostale skip. Vanjski rat: desire
+    >= 85 AI proglasava nezavisnost (declareIndependence); 60..84 skip; ispod 60
+    join. AI join odmah (joinWarParticipants); igrac-clanica dobija pending
+    join_war. Igrac ne dobija auto-declare. Politika:
+    confederationWarJoinPolicy.resolveMemberWarJoin. Izuzetak od "bez auto
+    ulaska" u REQ-SW-057.
+
+- id: REQ-SW-695
+  name: Igrac pripajane drzave preuzima AI domacina ujedinjenja
+  status: In Review
+  refines: REQ-043
+  description: >
+    Pri prihvatanju ujedinjenja (mergeStates), resolveUnificationPlayerControl
+    odredjuje vlasnika ujedinjene (domacin) drzave. Ako pripajana drzava ima
+    igraca a domacin nema (AI, player_id NULL) ili je isti igrac, taj igrac
+    dobija player_id na domacinu i svi mandati domacina se gase (enabled=0)
+    — Full AI prestaje, igrac nastavlja da vodi ujedinjenu drzavu (npr. RS
+    pristaje na Srbiju → igrac vodi Srbiju). Ako domacin vec ima drugog
+    igraca, taj igrac ostaje vlasnik; pripajani bez drugih drzava postaje
+    posmatrac (kao do sada). Pripojena drzava uvijek gubi player_id.
+
+- id: REQ-SW-696
+  name: Granice opstina (gradova) na mapi
+  status: In Review
+  refines: REQ-031
+  description: >
+    Na traci alata mape postoji prekidac "Opstine" koji ukljucuje/iskljucuje
+    crtanje granica teritorija gradova. Teritorija grada je ista podjela kao u
+    etnickom sloju (REQ-SW-691): tezinski Voronoi po stanovnistvu unutar
+    holdera drzave, bez prelaska drzavne granice. Granice se crtaju isprekidanom
+    linijom preko politickog/etnickog sloja (van staticnog kesa), u svim
+    modovima prikaza. Izbor se pamti u localStorage.

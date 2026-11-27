@@ -41,3 +41,4 @@ export * from './occupationLeadPolicy.js';
 export * from './militaryDesirePolicy.js';
 export * from './aiGovernancePolicy.js';
 export * from './creditOfferPolicy.js';
+export * from './nationalGoalPolicy.js';

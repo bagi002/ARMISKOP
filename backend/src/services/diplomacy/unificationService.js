@@ -15,7 +15,8 @@ import { runExclusive } from '../../middleware/writeMutex.js';
 import { conflictError, notFoundError, validationError } from '../warErrors.js';
 import { parsePositiveInteger } from '../simulationWarValidation.js';
 
-// Ujedinjenje (REQ-SW-643): predlagac je domacin i zadrzava ime, vladu i igraca; primalac prihvata ili odbija.
+// Ujedinjenje (REQ-SW-643 / REQ-SW-695): predlagac je domacin (ime/drzava ostaju);
+// igrac pripajane preuzima AI domacina; ako domacin vec ima igraca, on ostaje.
 const atomically = (task) => runExclusive(() => withTransaction(task));
 
 async function createUnificationOffer(simulationIdValue, payload = {}) {

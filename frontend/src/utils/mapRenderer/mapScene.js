@@ -43,6 +43,7 @@ function buildMapScene({ map, model, decor, cityMarkers, battles = [], airBases 
       holderColor: colorOf(pair.holder),
       officialColor: colorOf(pair.official)
     })),
+    cityBorders: (model.cityBorderPaths ?? []).map((d) => new Path2D(d)),
     ownerByCell: new Map(map.landCells.map((cell, local) => [Number(cell), model.owners[local]])),
     cities: cityMarkers,
     battles: battles.map((battle) => {

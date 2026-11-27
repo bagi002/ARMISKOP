@@ -11,6 +11,7 @@ import { listSimulationArmyNames, loadDefenseWorld } from '../../repositories/de
 import { findSimulationTurnNumber } from '../../repositories/simulationArmyReserveRepository.js';
 import { loadPlannedArmyNames } from '../maps/plannedArmyNames.js';
 import { loadDefenseBudgetInput } from './defenseBudgetInput.js';
+import { loadStateGoalBias } from '../government/nationalGoalBiasService.js';
 
 // Planovi ministra odbrane (REQ-SW-403..409): isti planeri za pregled i za obracun.
 const DEFENSE_POST = 'defense';
@@ -97,7 +98,10 @@ async function planDefenseOption(key, world, options) {
       );
     case 'defense.generals': {
       const generals = planEnableGenerals(world, params).map((action) => ({ ...action, kind: 'enable' }));
-      const goals = world.hasMap ? planArmyGoals(world, params) : { actions: [], notes: ['Simulacija nema mapu.'] };
+      const goalBias = await loadStateGoalBias(world.simulationId, world.stateId);
+      const goals = world.hasMap
+        ? planArmyGoals(world, params, goalBias)
+        : { actions: [], notes: ['Simulacija nema mapu.'] };
       return { actions: [...generals, ...goals.actions.map((action) => ({ ...action, kind: 'goals' }))], skipped: [], notes: goals.notes };
     }
     case 'defense.airBases':

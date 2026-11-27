@@ -4,13 +4,38 @@ import { transferKinSponsorship } from '../nationality/kinMovementRepository.js'
 
 // Vlada, inzenjeri, UN i odluke na cekanju pripojene drzave (REQ-SW-643).
 async function mergeGovernment(simulationId, hostId, absorbedId) {
-  // Generali i njihova naredjenja prate vojsku; ostala vlada se raspusta.
+  // Generali prate vlasnika vojske (posle moveArmies); ne prebacuj generale cija vojska nije na hostu.
+  await run(
+    `UPDATE OR IGNORE simulation_mandates SET state_id = ?
+     WHERE state_id = ? AND post LIKE 'general:%'
+       AND army_id IN (SELECT id FROM simulation_armies WHERE state_id = ?);`,
+    [hostId, absorbedId, hostId]
+  );
+  await run(
+    `UPDATE OR IGNORE simulation_mandate_posts SET state_id = ?
+     WHERE state_id = ? AND post LIKE 'general:%'
+       AND CAST(SUBSTR(post, 9) AS INTEGER) IN (SELECT id FROM simulation_armies WHERE state_id = ?);`,
+    [hostId, absorbedId, hostId]
+  );
   for (const table of ['simulation_mandates', 'simulation_mandate_posts', 'simulation_government_posts']) {
-    await run(`UPDATE OR IGNORE ${table} SET state_id = ? WHERE state_id = ? AND post LIKE 'general:%';`, [hostId, absorbedId]);
     await run(`DELETE FROM ${table} WHERE state_id = ?;`, [absorbedId]);
   }
   await run('DELETE FROM simulation_defense_cycles WHERE state_id = ?;', [absorbedId]);
-  await run('UPDATE simulation_general_goals SET state_id = ? WHERE simulation_id = ? AND state_id = ?;', [hostId, simulationId, absorbedId]);
+  await run(
+    `UPDATE simulation_general_goals SET state_id = ?
+     WHERE simulation_id = ? AND state_id = ?
+       AND army_id IN (SELECT id FROM simulation_armies WHERE state_id = ?);`,
+    [hostId, simulationId, absorbedId, hostId]
+  );
+  await run('DELETE FROM simulation_general_goals WHERE simulation_id = ? AND state_id = ?;', [simulationId, absorbedId]);
+  // Poravnaj state_id generala sa vlasnikom vojske (REQ-SW-689).
+  await run(
+    `UPDATE simulation_mandates
+     SET state_id = (SELECT a.state_id FROM simulation_armies a WHERE a.id = simulation_mandates.army_id)
+     WHERE simulation_id = ? AND army_id IS NOT NULL AND option_key LIKE 'general.%'
+       AND state_id != (SELECT a.state_id FROM simulation_armies a WHERE a.id = simulation_mandates.army_id);`,
+    [simulationId]
+  );
   for (const column of ['home_state_id', 'work_state_id', 'nationality_state_id']) {
     await run(`UPDATE simulation_engineers SET ${column} = ? WHERE simulation_id = ? AND ${column} = ?;`, [hostId, simulationId, absorbedId]);
   }

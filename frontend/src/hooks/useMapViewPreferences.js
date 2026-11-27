@@ -2,6 +2,7 @@ import { useState } from 'react';
 
 const LEGEND_STORAGE_KEY = 'armiskop.mapLegendVisible';
 const DECOR_STORAGE_KEY = 'armiskop.mapDecorVisible';
+const CITY_BORDERS_STORAGE_KEY = 'armiskop.mapCityBordersVisible';
 
 function readFlag(key, fallback = true) {
   try {
@@ -20,11 +21,12 @@ function writeFlag(key, value) {
   }
 }
 
-// Prikaz mape (REQ-SW-586): legenda i detalji se pamte; gradovi i nacin prikaza vaze do izlaska sa mape.
+// Prikaz mape (REQ-SW-586, REQ-SW-696): legenda, detalji i granice opstina se pamte; gradovi i nacin prikaza vaze do izlaska.
 function useMapViewPreferences() {
   const [mode, setMode] = useState('states');
   const [areCitiesVisible, setCitiesVisible] = useState(true);
   const [areDetailsVisible, setDetailsVisible] = useState(() => readFlag(DECOR_STORAGE_KEY));
+  const [areCityBordersVisible, setCityBordersVisible] = useState(() => readFlag(CITY_BORDERS_STORAGE_KEY, false));
   const [isLegendVisible, setLegendVisible] = useState(() => readFlag(LEGEND_STORAGE_KEY));
   const toggle = (setter, key) => () => setter((visible) => {
     if (key) writeFlag(key, !visible);
@@ -35,9 +37,11 @@ function useMapViewPreferences() {
     setMode,
     areCitiesVisible,
     areDetailsVisible,
+    areCityBordersVisible,
     isLegendVisible,
     toggleCities: toggle(setCitiesVisible, null),
     toggleDetails: toggle(setDetailsVisible, DECOR_STORAGE_KEY),
+    toggleCityBorders: toggle(setCityBordersVisible, CITY_BORDERS_STORAGE_KEY),
     toggleLegend: toggle(setLegendVisible, LEGEND_STORAGE_KEY)
   };
 }

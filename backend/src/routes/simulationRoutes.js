@@ -18,6 +18,7 @@ import procurementRoutes from './procurementRoutes.js';
 import educationRoutes from './educationRoutes.js';
 import { createStateBudgetTransfer } from '../controllers/simulationStateBudgetTransferController.js';
 import { createState, deleteState, updateState } from '../controllers/simulationStateController.js';
+import { postConvertToConfederation } from '../controllers/simulationConvertConfederationController.js';
 import { getStateUprising, launchStateUprising } from '../controllers/simulationUprisingController.js';
 import {
   getIndependenceCrises,
@@ -109,6 +110,7 @@ simulationRoutes.get('/:simulationId/states/:stateId/independence-crises', getIn
 simulationRoutes.post('/:simulationId/independence-crises/:crisisId/respond', postIndependenceResponse);
 simulationRoutes.post('/:simulationId/states/:stateId/form-republic', postFormRepublic);
 simulationRoutes.post('/:simulationId/states/:stateId/transfer-territory', postTransferTerritory);
+simulationRoutes.post('/:simulationId/states/:stateId/convert-to-confederation', postConvertToConfederation);
 simulationRoutes.post('/:simulationId/states', createState);
 simulationRoutes.patch('/:simulationId/states/:stateId', updateState);
 simulationRoutes.delete('/:simulationId/states/:stateId', deleteState);

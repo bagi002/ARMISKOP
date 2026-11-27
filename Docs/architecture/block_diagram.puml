@@ -905,10 +905,11 @@ package "Backend: kompanije i nabavka" {
   component "Contract Service + Delivery + Funds\n(ranija uplata, aneks, otkaz; predaja placene serije vojsci tacno jednom, COGS;\nuplate kupca odmah firmi, povrat pri otkazu, REQ-SW-190;\nkupac nije platio: firma zadrzava do troska proizvedenog, REQ-SW-191)" as ContractServiceBlock
   component "Procurement Turn Service\n(u next-turn transakciji: uplate -> proizvodnja -> isporuke ->\nprojekti -> troskovi/kredit/kriza -> operacije -> ucenje;\nprognoza iz ugovora rasporedjenih po potezima isporuke (REQ-SW-192);\nfiksni troskovi pre rada, kredit samo za rad poteza, kamata na koriscen kredit,\nbez placanja preko negativnog racuna; jedan pokretni nalog za zalihu;\nuspavani proizvodi i zetva kategorije)" as ProcTurnBlock
   component "Company Board Service\n(posle commit-a: sjednica svake firme, snimak + opcije,\nizbor po pravilima, validacija, SAVEPOINT po akciji, jednom po potezu;\nlikvidacija zalihe, prodaja linija iz zetve, preusmeravanje, krizne mere;\nrazvoj sa konacnom korisnoscu, istrazivanje samo uz korist, ostvarljiv ulazak u kategoriju,\njedan projekat po proizvodu, jedno prosirenje kategorije u izgradnji, REQ-SW-198..202)" as CompanyBoardBlock
-  component "Company Market Observations\n(4 poteza: prihvatanje ponuda, marza, rasprodato / visak zalihe,\nudeo prije i sada, skladiste, zastoj placanja)" as MarketObservationsBlock
+  component "Company Market Observations\n(4 poteza: prihvatanje, offerRejectRate, marza, rasprodato / visak zalihe,\nudeo prije i sada, skladiste, zastoj placanja; REQ-SW-692)" as MarketObservationsBlock
+  component "Company Agent Kernel\n(fasad: learnCompanyTurn u potezu, runCompanyBoard posle commit-a)" as CompanyAgentKernelBlock
   component "Company Read + Edit Services\n(pregled industrije, kartica firme sa strukturisanom misijom,\nGM tezine ciljeva i vrednosti parametara, politika trzista)" as CompanyEditServiceBlock
   component "Company Policies (companies/)\n(dizajn, troskovi, cene, rokovi, proizvodnja, prognoza,\nzivotni ciklus, naslednik, portfolio i zetva, kupci,\nfinansije i finansiranje proizvodnje, kapacitet)" as CompanyPoliciesBlock
-  component "Agent Policies (companies/agent)\n(klasicni AI: ciljevi i KPI, opcije i korisnost, pravila izbora,\nopcije imovine (portfolio, prodaja linija, preusmeravanje),\nvalidator, procene, korekcija parametara prema trzistu, eksperimenti)" as AgentPoliciesBlock
+  component "Agent Policies (companies/agent)\n(klasicni AI: ciljevi i KPI, opcije i korisnost, pravila izbora,\nkomercijalna politika (meki plafon 15%, oportunitet x utilization),\nvalidator, procene, korekcija parametara, eksperimenti; REQ-SW-692)" as AgentPoliciesBlock
   component "Name Registry (companies/names)\n(realne porodice: T-XX, MXXX, BMP-X, Leopard...)" as NameRegistryBlock
   component "Company + Procurement Repositories\n(kompanije, proizvodi, linije, zalihe FIFO, parametri, memorija,\ntrziste, pregovori, ugovori, isporuke)" as CompanyReposBlock
   component "Company Schemas\n(companySchema, companyAgentSchema, procurementSchema;\nmarketBotSchema samo za stare baze)" as CompanySchemaBlock
@@ -954,10 +955,12 @@ TurnRepository --> ProcTurnBlock : Posle azuriranja vremenske linije
 ProcTurnBlock --> IndustryContextBlock
 ProcTurnBlock --> CompanyPoliciesBlock
 ProcTurnBlock --> ContractServiceBlock : Isporuke i otkazi zbog neplacanja
-ProcTurnBlock --> AgentPoliciesBlock : Procene, korekcija parametara (svaki potez, korak po korak), presude eksperimenata
+ProcTurnBlock --> CompanyAgentKernelBlock : learnCompanyTurn
+CompanyAgentKernelBlock --> AgentPoliciesBlock : Procene, korekcija (meki plafon), eksperimenti
 ProcTurnBlock --> MarketObservationsBlock : Ponasanje trzista prema firmi
-MarketObservationsBlock --> AgentPoliciesBlock : Ulaz za pravila korekcije
-NextTurnService --> CompanyBoardBlock : Posle commit-a poteza
+MarketObservationsBlock --> AgentPoliciesBlock : Ulaz za pravila korekcije (+ offerRejectRate)
+NextTurnService --> CompanyAgentKernelBlock : runCompanyBoard posle commit-a
+CompanyAgentKernelBlock --> CompanyBoardBlock
 CompanyBoardBlock --> AgentPoliciesBlock : Opcije, izbor po parametrima, validacija
 CompanyPoliciesBlock --> WeaponPricingPolicy : Bazna vrednost iz statistika
 IndustryContextBlock --> CompanyReposBlock
@@ -1630,6 +1633,12 @@ component "shared/military: opcije i planeri ministra odbrane\n(optionParamSpecs
 component "Stanje drzave za ministra\n(repositories/defense: defenseWorldRepository, defenseCycleRepository)" as DefenseRepo404
 component "Ministar odbrane backend\n(services/defense: defenseBudgetInput, defensePlanService,\ndefenseExecutors, defenseTurnService; bez auto Full AI REQ-SW-566)\n+ createArmy pali generala (REQ-SW-637)\n+ general front/UN treasury REQ-SW-560\n+ seedBalkan1960.js (REQ-SW-564)" as DefenseTurn403
 component "Panel funkcije Odbrana\n(MandateOptionCard, MandateOptionDetails, MandateParamsEditor,\nMandatePlanList, useMandate.saveParams; GeneralGoalsCard oznaka ministra)" as DefenseUi409
+component "AI governance repair\n(aiGovernanceRepairService: mismatched generali +\norphan AI KF/drzava bootstrap; faza next-turn REQ-SW-689)\n+ mergeGovernment army-aligned" as AiGovRepair689
+component "Convert to confederation\n(convertToConfederationService + splitStateOnMapByCells;\nConvertToConfederationModal cetka; REQ-SW-690)" as ConvertKf690
+component "Map nationality mode\n(MapToolbar Nacionalnosti + majorityNationalityId;\ntezinski Voronoi po populaciji, clip na holder;\nmapNationalityOwners; REQ-SW-691)" as MapNat691
+component "Map city / opstina borders\n(toggle Opstine; Path2D cityBorders; REQ-SW-696)" as MapCityBorders696
+component "KF secession military\n(assessSecessionMilitaryPressure B→A;\nmilitaryDesire + forceTarget; REQ-SW-693)" as KfSecMil693
+component "KF member war sync\n(resolveMemberWarJoin civil/external;\nAI join/declare, player pending; REQ-SW-694)" as KfWarSync694
 DefenseRepo404 --> DefenseDb405
 DefenseTurn403 --> DefenseRepo404
 DefenseTurn403 --> DefenseShared403
@@ -1640,6 +1649,18 @@ DefenseTurn403 --> MandateApi379 : ukljucuje opcije general.*
 DefenseTurn403 ..> GeneralTurn391 : radi prije generala posle COMMIT
 DefenseUi409 --> MandateApi379 : GET mandates/defense (pregled), POST options/:key {enabled | params}
 GovUi308 *-- DefenseUi409
+NextTurnService --> AiGovRepair689 : prije succession / premijera
+NextTurnService --> KfWarSync694 : posle repair, prije succession
+AiGovRepair689 --> DefenseTurn403 : bootstrapStateMilitaryAi
+ConvertKf690 --> DefenseTurn403 : bootstrap nije; samo mapa/clanice
+MapNat691 --> ConvertKf690 : etnicki sloj pri podjeli
+MapNat691 --> MapCityBorders696 : ista podjela gradova
+MapCityBorders696 --> MapNat691
+PremierTurn410 --> KfSecMil693 : militaryDesire secessionFactor
+GeneralPlanners392 --> KfSecMil693 : forceTargetFactor na general world
+PremierExec419 --> KfWarSync694 : declare/join war
+KfWarSync694 --> PremierExec419 : pending join_war (igrac)
+
 ' REQ-SW-410..423: Premijer, godisnji budzet, rat i mir iz vlade (paketi B i F)
 database "simulation_budget_cycles\n(+ simulation_states.strategy_profile, strategy_profile_gm,\nstrategy_calm_since, budget_override_until,\nwar_plan_target_id, war_plan_ready_turn)" as PremierDb412
 component "shared/government: premijer\n(premierOptions, strategyProfiles, budgetCyclePlanner, budgetTriggerPolicy,\nappointmentPlanner, premierTuningPolicy, warTensionPolicy, peacePolicy, warEndPolicy)" as PremierShared410
@@ -2590,9 +2611,9 @@ component "Nationality Model Migration\n(kopija baze, samo dodaje)" as NationMig
 component "Birth Share Policy + Service\n(shema rodjenih, ulaganje iz kase infrastrukture)" as BirthShare642
 component "Map Editor: korak Nacionalnosti\n+ carobnjak, forme novih drzava" as NationEditor644
 component "City Birth Share Panel" as BirthPanel642
-component "Unification Policy (shared/diplomacy)\n(ista nacija, +60, rat, KF, AI snaga)" as UnifyPolicy643
+component "Unification Policy (shared/diplomacy)\n(ista nacija, +60, rat, KF, AI snaga;\nresolveUnificationPlayerControl REQ-SW-695)" as UnifyPolicy643
 component "Unification Service + Turn Phase\n(ponuda, odgovor, kraj poteza)" as UnifyService643
-component "State Merge Repositories\n(mapa, novac, vojske, ugovori, UN, vlada)" as StateMerge643
+component "State Merge Repositories\n(mapa, novac, vojske, ugovori, UN, vlada;\ntransferPlayerControl + clear AI mandates)" as StateMerge643
 component "Absorbed State Guard\n(409 state_unified)" as AbsorbedGuard643
 component "Odnosi: Ponudi ujedinjenje" as UnifyUi643
 PresetNations644 --> ScenarioNations641 : scenario ugradjenih mapa
@@ -2607,7 +2628,8 @@ BirthPanel642 --> BirthShare642 : POST birth-share
 UnifyUi643 --> UnifyService643
 UnifyService643 --> UnifyPolicy643
 UnifyService643 --> StateMerge643
-StateMerge643 --> DB : absorbed_into_state_id, simulation_unifications
+StateMerge643 --> UnifyPolicy643 : player control
+StateMerge643 --> DB : absorbed_into_state_id, simulation_unifications, host.player_id
 AbsorbedGuard643 --> DB : pripojena drzava nije igriva
 
 ' ===== Pomoc sunarodnicima (REQ-SW-649..650, REQ-SW-657) =====
@@ -2730,3 +2752,14 @@ TutorialHost682 --> TutorialProgress682
 TutorialHost682 --> TutorialAnchors683
 TutorialHost682 --> UiKit571
 PauseMenu572 --> TutorialHost682 : Ponovi tutorijal
+
+' REQ-SW-686 / REQ-SW-687 / REQ-SW-688: nacionalni ciljevi drzave
+component "scenario.stateGoals\n(normalize + editor)" as StateGoalsScenario686
+component "simulation_state_goals" as StateGoalsDb686
+component "nationalGoalPolicy\n(GOAL_LEAN bias)" as StateGoalsBias686
+component "foreign / premier / defense\n(soft lean)" as StateGoalsAi686
+component "GM government panel\n(nationalGoals)" as StateGoalsGm686
+StateGoalsScenario686 --> StateGoalsDb686
+StateGoalsDb686 --> StateGoalsBias686
+StateGoalsBias686 --> StateGoalsAi686
+StateGoalsDb686 --> StateGoalsGm686

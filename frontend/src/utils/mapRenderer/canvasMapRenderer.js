@@ -4,7 +4,7 @@ import { paintCityLabels, paintRiverLabels, paintStateLabels } from './mapLabelP
 import { paintAirBases, paintAirRanges } from './mapAirBasePainter.js';
 import { paintBattles, paintCities, paintFog, paintHighlight, paintRadii, paintUnits } from './mapMarkerPainter.js';
 import { pickMapTarget } from './mapPick.js';
-import { createStaticLayerCache, paintStaticLayers } from './mapStaticLayer.js';
+import { createStaticLayerCache, paintCityBorders, paintStaticLayers } from './mapStaticLayer.js';
 import { resolveMinUnitLevel, resolveZoomLevel } from './mapZoomLevels.js';
 
 // MapRenderer (REQ-SW-335): setScene, setCamera, setOptions, resize, render, pick, getView, destroy.
@@ -17,7 +17,7 @@ function createCanvasMapRenderer(canvas) {
   let scene = null;
   let camera = null;
   let viewport = { width: 0, height: 0, dpr: 1 };
-  let options = { highlightKey: null, hover: null, showCities: true, showDecor: true, minLayerRatio: 0, overlay: null };
+  let options = { highlightKey: null, hover: null, showCities: true, showDecor: true, showCityBorders: false, minLayerRatio: 0, overlay: null };
   let frame = 0;
 
   function buildView() {
@@ -52,6 +52,7 @@ function createCanvasMapRenderer(canvas) {
       paintStaticLayers(ctx, scene, camera.scale);
     }
     if (view.showDecor !== false) paintDecorLayers(ctx, scene, view);
+    if (view.showCityBorders) paintCityBorders(ctx, scene, camera.scale);
     paintFog(ctx, scene, camera.scale);
     paintHighlight(ctx, scene, view.highlightKey, camera.scale);
     paintRadii(ctx, scene, view);

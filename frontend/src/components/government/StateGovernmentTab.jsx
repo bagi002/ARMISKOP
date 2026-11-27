@@ -27,11 +27,30 @@ function StateGovernmentTab({ simulationId, stateId }) {
   }
   if (!record.canHaveGovernment) return <EmptyState title="UN nema vladu" message="Ujedinjene nacije nemaju premijera ni ministre." />;
 
+  const nationalGoals = canUseGmTools && Array.isArray(record.nationalGoals) ? record.nationalGoals : null;
+
   return (
     <div className="gov-tab">
       <div className="se-kpis">
         {buildCabinetKpis(record).map((kpi) => <StatTile key={kpi.key} label={kpi.label} value={kpi.value} hint={kpi.hint} tone={kpi.tone} />)}
       </div>
+      {nationalGoals?.length ? (
+        <section className="gov-national-goals" aria-label="Nacionalni ciljevi">
+          <h3>Nacionalni ciljevi (GM)</h3>
+          <ul>
+            {nationalGoals.map((goal) => (
+              <li key={goal.id}>
+                <strong>P{goal.priority}</strong> {goal.label ?? goal.kind}
+                {goal.status === 'completed' ? ' — ispunjen' : ''}
+                {goal.params?.formedStateName ? ` → ${goal.params.formedStateName}` : ''}
+                {goal.params?.targetStateId ? ` → #${goal.params.targetStateId}` : ''}
+                {goal.params?.hostStateId ? ` (host #${goal.params.hostStateId})` : ''}
+                {goal.params?.cityIds?.length ? ` (gradovi: ${goal.params.cityIds.join(', ')})` : ''}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
       <PendingDecisionsBar simulationId={simulationId} stateId={stateId} record={record} canEdit={canEdit} onAnswered={government.reload} />
       <CabinetBoard cabinet={cabinet} bonusTexts={record.bonusTexts} canEdit={canEdit} onOpen={openPost} />
       {open ? (

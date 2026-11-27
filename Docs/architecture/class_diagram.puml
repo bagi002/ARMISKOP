@@ -5164,8 +5164,18 @@ package "backend/companies (cista pravila)" {
     -termPackage(...): termAdvance kad je avans podignut zbog roka
   }
   class DealEvaluationPolicy {
-    +evaluatePackage(pkg, context): sigurnost = avans + (1-avans) x p, - trosak finansiranja, financeable; stanje i proizvodnja po marzi (REQ-SW-197)
+    +evaluatePackage(pkg, context): sigurnost = avans + (1-avans) x p, - trosak finansiranja, financeable; opportunityFactor (REQ-SW-197, REQ-SW-692)
     +rankPackages(packages)
+  }
+  class CommercialPolicy {
+    +LEARNED_MARGIN_CEILING = 0.15
+    +resolveOpportunityFactor({ utilization, targetUtilization })
+    +resolveCategoryUtilization(lines, committedWork, turn)
+    +formatPriceRejectionMessage({ requiredMargin, bestMarginRate })
+    +clampLearnedContractMargin(value)
+  }
+  class CommercialAdaptationPolicy {
+    +resolveCommercialAdjustments(observations, parameters): offerRejectRate, meki plafon (REQ-SW-692)
   }
   class NegotiationStrategyPolicy
   class ProactiveOfferPolicy
@@ -5177,7 +5187,7 @@ package "backend/companies (cista pravila)" {
   class EstimateLearning
   class PolicyExperimentPolicy {
     +GOAL_LEVERS
-    +buildExperimentCandidates(rows, weakestGoal, turn, history): suprotan smer posle vracenog koraka
+    +buildExperimentCandidates(rows, weakestGoal, turn, history): minContractMargin <= meki plafon
     +judgeExperiment(input)
   }
   class AgentStrategicOptions {
@@ -5206,10 +5216,14 @@ package "backend/companies (cista pravila)" {
   }
   class ParameterAdaptationPolicy {
     +canAdjustParameter(row, turn, running): svaki potez, posle 2 poteza smirivanja
-    +resolveParameterAdjustments(observations, parameters): jedan korak po pravilu
+    +resolveParameterAdjustments(observations, parameters): komercijalna + trzisna pravila (REQ-SW-692)
   }
 }
 package "backend/services/companies" {
+  class CompanyAgentKernel {
+    +learnCompanyTurn(context)
+    +runCompanyBoard(simulationId)
+  }
   class CompanySeedService {
     +ensureSimulationCompanies(simulationId)
   }
@@ -5441,6 +5455,13 @@ ProcurementOfferService --> ProcurementComposeService
 ProcurementOfferService --> AgentDecisionPolicy : decideNegotiation
 ProcurementComposeService --> ContractOfferComposer
 ProcurementComposeService --> DealEvaluationPolicy
+ProcurementComposeService --> CommercialPolicy
+ParameterAdaptationPolicy --> CommercialAdaptationPolicy
+CommercialAdaptationPolicy --> CommercialPolicy
+PolicyExperimentPolicy --> CommercialPolicy
+CompanyAgentKernel --> CompanyBoardService
+CompanyAgentKernel ..> ParameterAdaptationPolicy : learnCompanyTurn
+DealEvaluationPolicy ..> CommercialPolicy : opportunityFactor
 ProcurementComposeService --> NegotiationStrategyPolicy
 ProcurementComposeService --> BuyerRiskPolicy
 ContractOfferComposer --> ContractPricingPolicy
@@ -7405,6 +7426,50 @@ class GovernmentActionService308 <<service>> {
   +appointGovernmentMember(simulationId, stateId, payload)
   +dismissGovernmentMember(simulationId, stateId, payload)
 }
+class AiGovernanceRepairService689 <<service>> {
+  +repairAiGovernance(simulationId)
+  +repairMismatchedGeneralMandates(simulationId)
+  +listOrphanAiGovernmentStates(simulationId)
+  +restoreOrphanAiGovernments(simulationId)
+}
+AiGovernanceRepairService689 ..> GovernmentActionService308 : bootstrap via defenseAiBootstrap
+class ConvertToConfederationService690 <<service>> {
+  +convertStateToConfederationRecord(simulationId, stateId, payload)
+}
+class SplitStateOnMapByCells690 <<repository>> {
+  +splitStateOnMapByCells({ simulationId, stateId, assignments })
+}
+ConvertToConfederationService690 --> SplitStateOnMapByCells690
+class ConvertToConfederationModal690 <<frontend>> {
+  +republicke republike + nationalityId + cellIds
+}
+class MapNationalityMode691 <<frontend>> {
+  +mode nationalities
+  +buildNationalityAndCityOwners tezinski Voronoi + clip na holder
+}
+class MapCityBorders696 <<frontend>> {
+  +toggle Opstine
+  +cityBorderPaths / paintCityBorders
+}
+MapNationalityMode691 --> MapCityBorders696
+class ConfederationWarJoinPolicy694 <<shared>> {
+  +resolveMemberWarJoin({stance, warKind, isRebel})
+  +isProStrongConfederation / isSecessionThreat
+}
+class ConfederationSecessionMilitaryPolicy693 <<shared>> {
+  +assessSecessionMilitaryPressure({confederationStateId, members, pointsByStateId})
+}
+class ConfederationMemberWarSyncService694 <<service>> {
+  +syncConfederationMemberWars(simulationId, {warId?, allowDeclare?})
+}
+class ConfederationSecessionMilitaryService693 <<service>> {
+  +loadSecessionMilitaryPressure(simulationId, confederationStateId)
+}
+ConfederationMemberWarSyncService694 ..> ConfederationWarJoinPolicy694
+ConfederationMemberWarSyncService694 ..> IndependenceService523 : declareIndependence (AI)
+ConfederationSecessionMilitaryService693 ..> ConfederationSecessionMilitaryPolicy693
+PendingDecisionExecutors419 ..> ConfederationMemberWarSyncService694 : after declare/join war
+
 class TurnGovernment308 <<service>> {
   +prepareGovernmentTurn(simulationId, engineers)
   +vacateRetiringPosts(...)
@@ -7899,6 +7964,8 @@ class ConfederationCollapseService648 <<service>> {
   .. mergeStates u posljednju clanicu ..
 }
 IndependenceService523 --> ConfederationCollapseService648 : ostala 1 clanica
+IndependenceService523 ..> ConfederationMemberWarSyncService694 : respond war -> sync clanica
+
 class SecessionUnitSplitRepository526 {
   +applySecessionUnitSplits(simulationId, params)
 }
@@ -10605,12 +10672,15 @@ class UnificationPolicy643 <<shared/diplomacy>> {
   +resolveUnificationBlocker({host, absorbed, relation, atWar})
   +decideUnificationOffer(context)
   +scaleMergedArmyShares(shares, ownWeight, otherWeight)
+  +resolveUnificationPlayerControl({hostPlayerId, absorbedPlayerId})
 }
 class UnificationService643 {
   +createUnificationOffer(simulationId, payload)
   +answerUnificationOffer(simulationId, id, answer)
   +executeUnification(simulationId, offer)
 }
+' REQ-SW-695: transferPlayerControl u mergeStates (igrac → AI host, clear mandates)
+StateMergeRepository643 ..> UnificationPolicy643 : resolveUnificationPlayerControl
 class UnificationTurnService643 {
   +applyUnificationTurn(simulationId)
 }
@@ -11149,3 +11219,20 @@ TutorialHost682 --> TutorialSpotlight683
 TutorialHost682 --> TutorialOfferModal682
 GameShell572 --> TutorialHost682
 PauseMenu572 --> TutorialHost682 : restart
+
+class NationalGoalPolicy686 <<module>> {
+  +GOAL_LEAN
+  +NATIONAL_GOAL_KINDS
+  +resolveGoalBias()
+  +isGoalCompleted()
+}
+class MapScenarioStateGoals686 <<module>> {
+  +normalizeScenarioStateGoals()
+}
+class NationalGoalRepository686 {
+  +listStateGoals()
+  +replaceStateGoals()
+  +markGoalCompleted()
+}
+MapScenarioStateGoals686 --> NationalGoalPolicy686
+NationalGoalRepository686 --> NationalGoalPolicy686

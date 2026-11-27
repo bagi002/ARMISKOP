@@ -33,7 +33,11 @@ function resolveMandateActor(request) {
   return playerId ? { actor: 'player', playerId } : { actor: 'gm', playerId: null };
 }
 
-const getStateGovernment = respond((request) => getStateGovernmentRecord(request.params.simulationId, request.params.stateId));
+const getStateGovernment = respond((request) => getStateGovernmentRecord(
+  request.params.simulationId,
+  request.params.stateId,
+  { player: request.multiplayer ? request.multiplayer.player : undefined }
+));
 const postGovernmentAppoint = respond((request) =>
   appointGovernmentMember(request.params.simulationId, request.params.stateId, request.body));
 const postGovernmentDismiss = respond((request) =>

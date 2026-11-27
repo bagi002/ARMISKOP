@@ -94,6 +94,7 @@
 @import './simulation-peace-modal.css';
 @import './simulation-peace-territory.css';
 @import './simulation-peace-map.css';
+@import './convert-confederation.css';
 @import './responsive.css';
 
 @import './battle-room.css';

@@ -2,16 +2,27 @@
 // U ratu: jaca zelja (+35%); invests samo dok kasa nije vec prezasićena viskom.
 const WARTIME_DESIRE_FACTOR = 1.35;
 
-function resolveMilitaryDesire({ fill = 0, growth = 0, atWar = false, cap = 0, surplus = 0 }) {
+// goalLeanFactor (REQ-SW-686): blagi faktor iz nacionalnih ciljeva (npr. status_quo smanjuje zelju).
+// secessionDesireFactor (REQ-SW-693): KF vs separatist — jaca zelja dok zaostaje (B pa A).
+function resolveMilitaryDesire({
+  fill = 0, growth = 0, atWar = false, cap = 0, surplus = 0, goalLeanFactor = 1, secessionDesireFactor = 1
+}) {
   const base = Math.max(0, Number(fill) || 0) + Math.max(0, Number(growth) || 0);
   let desired = base;
   if (atWar && desired > 0) desired = Math.round(desired * WARTIME_DESIRE_FACTOR);
+  const lean = Number.isFinite(Number(goalLeanFactor)) ? Math.max(0.7, Math.min(1.25, Number(goalLeanFactor))) : 1;
+  desired = Math.round(desired * lean);
+  const secession = Number.isFinite(Number(secessionDesireFactor))
+    ? Math.max(1, Math.min(2, Number(secessionDesireFactor)))
+    : 1;
+  if (secession > 1 && desired > 0) desired = Math.round(desired * secession);
   desired = Math.min(Math.max(0, Number(cap) || 0), desired);
   const funded = Math.max(0, Number(surplus) || 0) > Math.max(desired, 1) * 2;
   return {
     desired,
-    invests: Boolean(atWar && desired > 0 && !funded),
+    invests: Boolean(atWar && desired > 0 && !funded) || Boolean(secession > 1 && desired > 0 && !funded),
     boosted: Boolean(atWar && base > 0),
+    secessionBoosted: Boolean(secession > 1 && base > 0),
     funded
   };
 }

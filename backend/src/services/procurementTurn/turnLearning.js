@@ -1,5 +1,6 @@
 import { COOLDOWN_TURNS, judgeExperiment, resolveExperimentMetric } from '../../companies/agent/policyExperimentPolicy.js';
 import { resolveShadowDecision, updateOptimism, updateShadowErrors } from '../../companies/agent/estimateLearning.js';
+import { LEARNED_MARGIN_CEILING, clampLearnedContractMargin } from '../../companies/agent/commercialPolicy.js';
 import { canAdjustParameter, resolveParameterAdjustments } from '../../companies/agent/parameterAdaptationPolicy.js';
 import { clampParameterValue, findParameterDefinition, parameterMap } from '../../companies/agentParameterCatalog.js';
 import {
@@ -100,11 +101,28 @@ async function adaptParameters(context, company) {
   const running = new Set((await listExperiments(company.id)).filter((experiment) => experiment.status === 'running').map((experiment) => experiment.paramKey));
   const observations = await buildMarketObservations(context, company);
 
+  // Meki plafon: odmah snimi vrijednost iznad plafona (bez settle), da compose ne ceka poteze (REQ-SW-692).
+  const marginRow = rows.find((entry) => entry.key === 'minContractMargin');
+  if (marginRow && marginRow.source !== 'gm' && Number(parameters.minContractMargin) > LEARNED_MARGIN_CEILING && !running.has('minContractMargin')) {
+    const updated = await updateParameter(company.id, 'minContractMargin', {
+      value: LEARNED_MARGIN_CEILING, source: 'learning',
+      reason: `min marza iznad mekog plafona ucenja (${Math.round(LEARNED_MARGIN_CEILING * 100)}%)`, turn
+    });
+    await insertDecision({
+      simulationId: context.simulationId, companyId: company.id, turn, source: 'code', actionType: 'PARAMETER_ADAPTATION',
+      payload: { paramKey: 'minContractMargin', oldValue: parameters.minContractMargin, newValue: updated.value },
+      reason: `Min marza ugovora: min marza iznad mekog plafona ucenja (${Math.round(LEARNED_MARGIN_CEILING * 100)}%)`, status: 'applied'
+    });
+    parameters.minContractMargin = updated.value;
+    marginRow.value = updated.value;
+  }
+
   for (const adjustment of resolveParameterAdjustments(observations, parameters)) {
     const row = rows.find((entry) => entry.key === adjustment.key);
     const definition = findParameterDefinition(adjustment.key);
     if (!definition || !canAdjustParameter(row, turn, running)) continue;
-    const value = clampParameterValue(adjustment.key, parameters[adjustment.key] + adjustment.direction * definition.step);
+    let value = clampParameterValue(adjustment.key, parameters[adjustment.key] + adjustment.direction * definition.step);
+    if (adjustment.key === 'minContractMargin') value = clampLearnedContractMargin(value);
     if (value === Number(parameters[adjustment.key])) continue;
     const updated = await updateParameter(company.id, adjustment.key, { value, source: 'learning', reason: adjustment.reason, turn });
     await insertDecision({ simulationId: context.simulationId, companyId: company.id, turn, source: 'code', actionType: 'PARAMETER_ADAPTATION',

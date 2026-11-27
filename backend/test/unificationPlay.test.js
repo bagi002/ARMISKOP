@@ -21,7 +21,7 @@ async function call(method, url, playerId, body) {
   return { status: response.status, json: await response.json() };
 }
 
-test('multiplayer: odgovara pripajana strana, domacin preuzima, a igrac bez drzave se ne ceka', async () => {
+test('multiplayer: odgovara pripajana strana, domacin-igrac ostaje, a igrac bez drzave se ne ceka', async () => {
   const { simulationId, id, game } = await createWorld({ mode: 'multiplayer', players: [{ name: 'Ana', color: '#111111' }, { name: 'Boris', color: '#222222' }] });
   const [ana, boris] = game.players.map((player) => player.id);
   const base = `/${simulationId}/diplomacy/unifications`;
@@ -41,6 +41,39 @@ test('multiplayer: odgovara pripajana strana, domacin preuzima, a igrac bez drza
   assert.equal(status.allReady, false);
   const ready = await call('POST', `/${simulationId}/multiplayer/ready`, ana, {});
   assert.equal(ready.json.data.executed, true);
+});
+
+test('igrac pripajane preuzima AI domacina i gasi Full AI (REQ-SW-695)', async () => {
+  const { simulationId, id, game } = await createWorld({
+    mode: 'multiplayer',
+    players: [{ name: 'Ana', color: '#111111' }, { name: 'Boris', color: '#222222' }]
+  });
+  // A = AI domacin, B = igrac (pripajana) — kao Srbija AI nudi RS igracu.
+  const playerId = game.players[1].id;
+  await run('UPDATE simulation_states SET player_id = NULL WHERE id = ?;', [id.A]);
+  await run('UPDATE simulation_states SET player_id = ? WHERE id = ?;', [playerId, id.B]);
+  await run(
+    `INSERT INTO simulation_mandates (simulation_id, state_id, post, army_id, option_key, enabled, params_json, updated_turn)
+     VALUES (?, ?, 'premier', NULL, 'premier.war', 1, '{}', 0)
+     ON CONFLICT(state_id, post, option_key) DO UPDATE SET enabled = 1;`,
+    [simulationId, id.A]
+  );
+  await createUnificationOffer(simulationId, { fromStateId: id.A, toStateId: id.B });
+  const accepted = await call('POST', `/${simulationId}/diplomacy/unifications/${await pendingId(simulationId)}/accept`, playerId, {});
+  assert.equal(accepted.status, 200, JSON.stringify(accepted.json));
+
+  const [host] = await all('SELECT player_id, absorbed_into_state_id FROM simulation_states WHERE id = ?;', [id.A]);
+  const [absorbed] = await all('SELECT player_id, absorbed_into_state_id FROM simulation_states WHERE id = ?;', [id.B]);
+  assert.equal(host.player_id, playerId);
+  assert.equal(host.absorbed_into_state_id, null);
+  assert.equal(absorbed.player_id, null);
+  assert.equal(absorbed.absorbed_into_state_id, id.A);
+  assert.equal((await listAiControlledStateIds(simulationId)).has(id.A), false);
+  const [mandate] = await all(
+    'SELECT enabled FROM simulation_mandates WHERE state_id = ? AND option_key = ?;',
+    [id.A, 'premier.war']
+  );
+  assert.equal(Number(mandate.enabled), 0);
 });
 
 test('GM: pripojena drzava ne prima radnje ni ponude', async () => {

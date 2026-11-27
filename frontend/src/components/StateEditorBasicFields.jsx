@@ -18,20 +18,21 @@ function StateEditorBasicFields({
         />
       </label>
 
-      {mode === 'create' || canConvertToConfederation ? (
+      {mode === 'create' ? (
         <label>
           Tip drzave
           <select value={type} onChange={(event) => onTypeChange(event.target.value)}>
             <option value="standard">Obicna drzava</option>
-            <option value="confederation">
-              {canConvertToConfederation ? 'Pretvori u konfederaciju' : 'Konfederacija'}
-            </option>
+            <option value="confederation">Konfederacija</option>
           </select>
         </label>
       ) : (
         <label>
           Tip drzave
           <input type="text" value={isExistingConfederation ? 'Konfederacija' : 'Obicna drzava'} readOnly />
+          {canConvertToConfederation ? (
+            <span className="ui-muted">Pretvaranje u KF: dugme „Pretvori u konfederaciju“ na stranici drzave (rucna podjela celija).</span>
+          ) : null}
         </label>
       )}
 

@@ -13,12 +13,19 @@ import { composeContractPackages } from '../../companies/contractOfferComposer.j
 import { resolveCounterRejection, satisfiesCounter } from '../../companies/counterOfferPolicy.js';
 import { evaluatePackage, rankPackages } from '../../companies/dealEvaluationPolicy.js';
 import { buildCapacityTimeline, planProductionSchedule, subtractCommittedWork } from '../../companies/leadTimePolicy.js';
+import {
+  formatPriceRejectionMessage,
+  resolveCategoryUtilization,
+  resolveEffectiveMinContractMargin,
+  resolveMinContractMarginSource,
+  resolveOpportunityFactor
+} from '../../companies/agent/commercialPolicy.js';
 import { REJECTION_REASONS, resolveConcession, resolveReservationDiscount } from '../../companies/negotiationStrategyPolicy.js';
-import { resolveSetupCost, resolveSetupPoints } from '../../companies/productCostPolicy.js';
 import { resolveWorkPoints } from '../../companies/productDesignPolicy.js';
 import { createPackageBuilder, resolveMinimumAdvance } from './procurementPackageBuilder.js';
 
 // Sastav i ocena ponude ugovora za jedan zahtev (REQ-SW-161, REQ-SW-162).
+// Priprema postojece linije je cekanje u roku (needsSetup u rasporedu), ne odbitak EV.
 function buildFreeTimeline(context, company, product) {
   const lines = context.lines.filter((line) => line.companyId === company.id && line.category === product.category && line.state !== 'sold');
   const committed = [...context.orders, ...(context.negotiationHolds?.holdOrders ?? [])]
@@ -71,7 +78,6 @@ function prepareOffer(input) {
   const profile = resolveBuyerProfile(buyer, input.rating, product.price * input.quantity, parameters,
     resolveContractObligations(context.contracts, buyer.id));
   const { lines, free } = buildFreeTimeline(context, company, product);
-  const setupPoints = product.needsSetup && lines[0] ? resolveSetupPoints(lines[0].capacityPoints, 'family') : 0;
   const creditRoom = context.policy.creditEnabled ? Math.max(0, company.finance.creditLimit - company.creditDrawn) : 0;
   const ownFree = Math.max(0, Number(company.finance.freeCash || 0));
   const productionCost = Math.max(0, input.quantity - product.freeStock) * product.unitCost;
@@ -88,19 +94,34 @@ function prepareOffer(input) {
     preferredAdvance: parameters.preferredAdvance,
     loyaltyDiscount: input.isExistingCustomer ? parameters.loyaltyDiscount : 0,
     desired: input.desired ?? {},
+    // needsSetup i dalje pomjera rok (cekas pripremu na postojecoj liniji); ne ulazi u EV.
     planProduction: (quantity) => (product.canProduce
       ? planProductionSchedule({ freeTimeline: free, workPoints: product.workPoints, quantity, needsSetup: product.needsSetup, currentTurn })
       : { schedule: [], unscheduled: quantity })
   };
   const flags = { newBuyer: !input.rating, idleCapacity: lines.some((line) => line.state === 'idle'), existingCustomer: input.isExistingCustomer };
+  const committedWork = [...context.orders, ...(context.negotiationHolds?.holdOrders ?? [])]
+    .filter((order) => order.companyId === company.id && (order.contractBatchId || order.negotiationId))
+    .map((order) => {
+      const orderProduct = context.productViews.find((entry) => entry.id === order.productId);
+      return orderProduct?.category === product.category
+        ? { dueTurn: order.dueTurn, remainingWork: Math.max(0, order.remaining * resolveWorkPoints(orderProduct) - order.carriedWork) }
+        : null;
+    })
+    .filter(Boolean);
+  const utilization = resolveCategoryUtilization(lines, committedWork, currentTurn);
+  const opportunityFactor = resolveOpportunityFactor({ utilization, targetUtilization: parameters.targetUtilization });
+  const marginSource = resolveMinContractMarginSource(context.parametersByCompany.get(company.id));
+  const minContractMargin = resolveEffectiveMinContractMargin(parameters.minContractMargin, marginSource);
+  // Linija vec postoji: priprema = cekanje u rasporedu, ne puni setupCost koji unisti marzu (PRICE).
   const evaluate = (pkg) => evaluatePackage(atListPrice(pkg), {
     paymentProbability: profile.paymentProbability, unitCost: product.unitCost, forecast: product.forecast, freeStock: product.freeStock,
     marketPrice: product.price, currentTurn, strategicFlags: flags, strategicWeight: parameters.strategicWeight,
-    minContractMargin: parameters.minContractMargin, setupCost: resolveSetupCost(product.category, setupPoints, product.learningFactor),
+    minContractMargin, setupCost: 0, opportunityFactor,
     ownFree, creditRoom
   });
   const build = createPackageBuilder({ baseInput, evaluate, estimates: input.estimates, category: product.category, currentTurn });
-  return { rejection: null, parameters, profile, baseInput, build };
+  return { rejection: null, parameters, profile, baseInput, build, opportunityFactor, utilization, minContractMargin };
 }
 
 // input: { context, company, product (view), buyer, quantity, desired, previousDiscount, requestedDiscount,
@@ -130,7 +151,14 @@ function composeOffer(input) {
     if (plan.unscheduled > 0) code = 'CAPACITY';
     else if (packages.length === 0 && profile.buyerClass === 'D') code = 'BUYER_RISK';
     else if (packages.length === 0) code = composed > 0 ? 'FINANCING' : 'TERM';
-    rejection = { code, message: REJECTION_REASONS[code] };
+    const bestRate = packages.reduce((max, pkg) => Math.max(max, Number(pkg.evaluation?.marginRate ?? -Infinity)), -Infinity);
+    const message = code === 'PRICE'
+      ? formatPriceRejectionMessage({
+        requiredMargin: prepared.minContractMargin ?? parameters.minContractMargin,
+        bestMarginRate: Number.isFinite(bestRate) ? bestRate : null
+      })
+      : REJECTION_REASONS[code];
+    rejection = { code, message };
   }
 
   return { rejection, ranked, packages, profile, reservationDiscount, allowedDiscount };

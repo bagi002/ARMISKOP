@@ -5,6 +5,7 @@ import { loadCurrentSnapshots } from '../../repositories/simulationStatisticsRep
 import { withTransaction } from '../../repositories/simulationWarWriteHelpers.js';
 import { loadUnificationWorld } from '../../repositories/unification/unificationPartiesRepository.js';
 import { findUnification, listPendingUnifications, resolveUnification } from '../../repositories/unification/unificationRepository.js';
+import { listActiveStateGoals } from '../../repositories/government/nationalGoalRepository.js';
 import { listAiControlledStateIds } from '../multiplayer/aiStateControl.js';
 import { executeUnification } from './unificationService.js';
 
@@ -17,12 +18,17 @@ async function answersAutomatically(stateId, aiStateIds) {
 async function decide(simulationId, offer) {
   const world = await loadUnificationWorld(simulationId);
   const points = new Map((await loadCurrentSnapshots(simulationId)).states.map((state) => [state.stateId, state.armyPoints]));
+  const absorbedGoals = await listActiveStateGoals(offer.absorbedStateId);
+  const favorUnification = absorbedGoals.some((goal) => (
+    goal.kind === 'unify_with' && Number(goal.params?.targetStateId) === Number(offer.hostStateId)
+  ));
   return decideUnificationOffer({
     blocker: world.blockerOf(offer.hostStateId, offer.absorbedStateId),
     hostPoints: points.get(offer.hostStateId) ?? 0,
     ownPoints: points.get(offer.absorbedStateId) ?? 0,
     hostTerritory: world.states.get(offer.hostStateId)?.territoryKm2 ?? 0,
-    ownTerritory: world.states.get(offer.absorbedStateId)?.territoryKm2 ?? 0
+    ownTerritory: world.states.get(offer.absorbedStateId)?.territoryKm2 ?? 0,
+    favorUnification
   });
 }
 

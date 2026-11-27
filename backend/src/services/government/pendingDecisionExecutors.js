@@ -4,6 +4,7 @@ import { joinWarParticipants } from '../../repositories/simulationWarParticipant
 import { insertSimulationWar } from '../../repositories/simulationWarRepository.js';
 import { insertPeaceAgreementRecord } from '../../repositories/simulationWarPeaceRepository.js';
 import { conflictError } from '../warErrors.js';
+import { syncConfederationMemberWars } from '../confederation/confederationMemberWarSyncService.js';
 import { CABINET_DECISION_EXECUTORS } from './cabinetDecisionExecutors.js';
 
 // Izvrsioci odluka premijera (REQ-SW-419, REQ-SW-421); rade unutar transakcije odgovora na odluku.
@@ -21,6 +22,8 @@ async function executeDeclareWar(simulationId, decision) {
     sideAParticipantIds: [decision.stateId],
     sideBParticipantIds: [Number(targetId)]
   });
+  // REQ-SW-694: clanice KF ulaze (AI) / pending (igrac); declare tek u next-turn (nema nested tx).
+  await syncConfederationMemberWars(simulationId, { warId, allowDeclare: false });
   return `Rat objavljen (rat #${warId}).`;
 }
 
@@ -31,6 +34,7 @@ async function executeJoinWar(simulationId, decision) {
   if (!war || !war.sides[side]?.includes(Number(friendId))) throw conflictError('Prijatelj vise ne ratuje na toj strani.', 'join_war_stale');
   if (war.participants.some((entry) => entry.stateId === decision.stateId)) throw conflictError('Drzava vec ucestvuje u ovom ratu.', 'already_at_war');
   await joinWarParticipants(simulationId, Number(warId), { side, participantIds: [decision.stateId], expectedVersion: undefined });
+  await syncConfederationMemberWars(simulationId, { warId: Number(warId), allowDeclare: false });
   return `Drzava je usla u rat "${war.name}".`;
 }
 

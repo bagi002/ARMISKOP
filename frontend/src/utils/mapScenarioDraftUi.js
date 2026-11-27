@@ -125,6 +125,20 @@ function renameScenarioStateKey(scenario, oldName, newName) {
     const { [oldName]: titular, ...others } = scenario.stateNationalities;
     next.stateNationalities = { ...others, [newName]: titular };
   }
+  if (scenario.stateGoals) {
+    const stateGoals = { ...scenario.stateGoals };
+    if (Object.prototype.hasOwnProperty.call(stateGoals, oldName)) {
+      stateGoals[newName] = stateGoals[oldName];
+      delete stateGoals[oldName];
+    }
+    for (const [owner, goals] of Object.entries(stateGoals)) {
+      stateGoals[owner] = (goals ?? []).map((goal) => {
+        if (!goal?.params?.stateName || goal.params.stateName !== oldName) return goal;
+        return { ...goal, params: { ...goal.params, stateName: newName } };
+      });
+    }
+    next.stateGoals = stateGoals;
+  }
   return next;
 }
 

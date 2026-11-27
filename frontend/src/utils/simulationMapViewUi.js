@@ -1,5 +1,7 @@
 import { applyBattleProgress, createDomainContext, createHexGrid } from './mapEngine.js';
+import { buildNationalityAndCityOwners } from './mapNationalityOwners.js';
 import { buildOwnerGeometry, buildSilhouettePath, resolveCellsViewBox } from './mapRenderGeometry.js';
+import { nationalityColor } from './nationalityUi.js';
 
 function resolveDisplayOwner(stateById, mode, stateId) {
   if (mode !== 'confederations') return String(stateId);
@@ -8,20 +10,38 @@ function resolveDisplayOwner(stateById, mode, stateId) {
 }
 
 // holdersOverride/officialsOverride crtaju zadato stanje (npr. mapa posle mirovnog sporazuma).
-function buildSimulationMapModel({ map, states, battles, mode, holdersOverride = null, officialsOverride = null }) {
+function buildSimulationMapModel({
+  map, states, battles, mode, holdersOverride = null, officialsOverride = null, cities = null
+}) {
   const grid = createHexGrid(map.cols, map.rows);
   const domain = createDomainContext(grid, map.landCells);
   const stateById = new Map(states.map((state) => [state.id, state]));
   const holders = holdersOverride ?? applyBattleProgress(map, battles);
-  const owners = holders.map((holder) => resolveDisplayOwner(stateById, mode, holder));
-  const officials = (officialsOverride ?? map.officials).map((official) => resolveDisplayOwner(stateById, mode, official));
-  const hatchKeys = owners.map((owner, local) => (owner === officials[local] ? null : `${owner}>${officials[local]}`));
+
+  let owners;
+  let officials;
+  let hatchKeys;
+  let cityOwners = null;
+  if (mode === 'nationalities') {
+    const assignment = buildNationalityAndCityOwners(map, cities ?? [], states, holders);
+    owners = assignment.nationalityOwners;
+    cityOwners = assignment.cityOwners;
+    officials = owners;
+    hatchKeys = owners.map(() => null);
+  } else {
+    owners = holders.map((holder) => resolveDisplayOwner(stateById, mode, holder));
+    officials = (officialsOverride ?? map.officials).map((official) => resolveDisplayOwner(stateById, mode, official));
+    hatchKeys = owners.map((owner, local) => (owner === officials[local] ? null : `${owner}>${officials[local]}`));
+    cityOwners = buildNationalityAndCityOwners(map, cities ?? [], states, holders).cityOwners;
+  }
+
   const political = buildOwnerGeometry(grid, map.landCells, owners);
   const hatch = buildOwnerGeometry(grid, map.landCells, hatchKeys, { smoothing: 1 });
   const hatchPairs = Object.keys(hatch.paths).map((key, index) => {
     const [holder, official] = key.split('>');
     return { id: `map-hatch-${index}`, key, holder, official };
   });
+  const cityGeometry = buildOwnerGeometry(grid, map.landCells, cityOwners ?? owners.map(() => null), { smoothing: 1 });
 
   return {
     viewBox: resolveCellsViewBox(domain),
@@ -30,12 +50,29 @@ function buildSimulationMapModel({ map, states, battles, mode, holdersOverride =
     labels: political.labels,
     hatchPairs,
     hatchPaths: hatchPairs.map((pair) => ({ id: pair.id, d: hatch.paths[pair.key], patternId: pair.id })),
+    cityBorderPaths: Object.values(cityGeometry.paths),
     owners,
+    cityOwners,
     cellCountByOwner: owners.reduce((counts, owner) => counts.set(owner, (counts.get(owner) ?? 0) + 1), new Map())
   };
 }
 
-function buildLegendEntries(states, mode) {
+function buildLegendEntries(states, mode, nationalities = [], cellCountByOwner = null) {
+  if (mode === 'nationalities') {
+    return (nationalities ?? [])
+      .map((entry, index) => {
+        const key = `n${entry.id}`;
+        const km2 = cellCountByOwner?.get(key) ?? 0;
+        return {
+          key,
+          name: entry.name,
+          color: nationalityColor(entry, index),
+          km2,
+          group: null
+        };
+      })
+      .filter((entry) => entry.km2 > 0);
+  }
   if (mode !== 'confederations') {
     return states.filter((state) => !state.isConfederation && state.territoryKm2 > 0)
       .map((state) => ({ key: String(state.id), name: state.name, color: state.color, km2: state.territoryKm2, group: state.confederationName }));

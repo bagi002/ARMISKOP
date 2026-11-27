@@ -36,16 +36,23 @@ function PeaceMapPatterns() {
 // kroz holders/officials), gradovi i slojevi. Klik bez pomeranja prosledjuje SVG tacku;
 // paint ukljucuje crtanje cetkom, a brushPolygons prikazuje obris cetke ispod kursora.
 function PeaceTerritoryMap({
-  record, overlay, holders = null, officials = null, involvedStateIds = [], legend = [], stateLegendIds = [],
-  onMapClick = null, paint = null, brushPolygons = [], brushTone = 'add', anchorPoint = null, ariaLabel
+  record, overlay, overlayFills = null, holders = null, officials = null, involvedStateIds = [], legend = [], stateLegendIds = [],
+  onMapClick = null, paint = null, brushPolygons = [], brushTone = 'add', anchorPoint = null, ariaLabel,
+  mode = 'states', resolveColor = null, resolveName = null
 }) {
   const model = useMemo(
     () => buildSimulationMapModel({
-      map: record.map, states: record.states, battles: record.battles, mode: 'states', holdersOverride: holders, officialsOverride: officials
+      map: record.map,
+      states: record.states,
+      battles: record.battles,
+      mode,
+      holdersOverride: holders,
+      officialsOverride: officials,
+      cities: record.cities
     }),
-    [record, holders, officials]
+    [record, holders, officials, mode]
   );
-  const viewport = useMapViewport(model.viewBox, `${record.map.seed}|peace`);
+  const viewport = useMapViewport(model.viewBox, `${record.map.seed}|peace|${mode}`);
   const stateById = useMemo(() => new Map(record.states.map((state) => [String(state.id), state])), [record.states]);
   const cityMarkers = useMemo(() => buildCityMarkers(record.map, record.cities ?? []), [record]);
   const showCityLabels = viewport.zoomRatio >= CITY_LABEL_ZOOM;
@@ -53,8 +60,10 @@ function PeaceTerritoryMap({
     () => buildCityLabelObstacles(cityMarkers, viewport.unitsPerPixel, showCityLabels),
     [cityMarkers, viewport.unitsPerPixel, showCityLabels]
   );
-  const colorOf = (key) => stateById.get(String(key))?.color ?? '#6b7a74';
-  const nameOf = (key) => stateById.get(String(key))?.name ?? '';
+  const colorOf = resolveColor
+    ?? ((key) => stateById.get(String(key))?.color ?? '#6b7a74');
+  const nameOf = resolveName
+    ?? ((key) => stateById.get(String(key))?.name ?? '');
   const involved = new Set(involvedStateIds.map(String));
 
   return (
@@ -80,7 +89,9 @@ function PeaceTerritoryMap({
         />
         {Object.entries(overlay ?? {}).map(([key, path]) => (
           <path key={key} d={path} fillRule="evenodd" className={`peace-map-area ${key}`}
-            fill={key === 'return' ? 'url(#peace-return-pattern)' : undefined} />
+            fill={overlayFills?.[key]
+              ?? (key === 'return' ? 'url(#peace-return-pattern)' : undefined)}
+            opacity={overlayFills?.[key] ? 0.55 : undefined} />
         ))}
         {anchorPoint ? (
           <g className="battle-map-anchor" transform={`translate(${anchorPoint.x} ${anchorPoint.y})`}>
