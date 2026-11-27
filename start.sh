@@ -31,7 +31,27 @@ fi
 BACKEND_PORT="${PORT:-3001}"
 FRONTEND_URL="http://localhost:5173"
 FEEDBACK_BOARD_URL="http://localhost:${BACKEND_PORT}/feedback-board/"
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
+# Always report the version from the main branch tip (not the checked-out branch).
+resolve_main_version() {
+  local version=""
+  # Prefer remote main (fetch quietly when possible; never fail start on network).
+  git -C "$ROOT_DIR" fetch origin main --quiet 2>/dev/null || true
+  if version="$(git -C "$ROOT_DIR" show origin/main:VERSION 2>/dev/null)"; then
+    printf '%s' "$(printf '%s' "$version" | head -n1 | tr -d '\r')"
+    return 0
+  fi
+  if version="$(git -C "$ROOT_DIR" show main:VERSION 2>/dev/null)"; then
+    printf '%s' "$(printf '%s' "$version" | head -n1 | tr -d '\r')"
+    return 0
+  fi
+  printf '%s' "unknown (main:VERSION unavailable)"
+}
+
+ARMISKOP_VERSION="$(resolve_main_version)"
+
+echo "[ARMISKOP] Verzija (main):  ${ARMISKOP_VERSION}"
 echo "[ARMISKOP] Pokretanje backend i frontend servisa..."
 echo "[ARMISKOP] Igra:            ${FRONTEND_URL}"
 echo "[ARMISKOP] Feedback board:  ${FEEDBACK_BOARD_URL}"
@@ -52,7 +72,7 @@ FRONTEND_PID=$!
 
 cleanup() {
   echo "[ARMISKOP] Gasenje servisa..."
-  kill "$BACKEND_PID" "$FRONTEND_PID" >/dev/null 2>&1 || true
+  kill "$BACKEND_PID" "$FRONTEND_PID" >/dev/null 2>/dev/null || true
 }
 
 trap cleanup EXIT INT TERM

@@ -1,11 +1,17 @@
 // Kreiranje GitHub Issues za korisnicke prijave (REQ-SW-636 / REQ-SW-724).
 import { spawnSync } from 'node:child_process';
+import {
+  labelsForIssue,
+  resolveIssueType,
+  resolvePriority
+} from './feedbackIssueMeta.js';
 
 const DEFAULT_REPO = 'bagi002/ARMISKOP';
-const TYPE_LABELS = Object.freeze({
-  bug: 'bug',
-  improvement: 'improvement',
-  suggestion: 'suggestion'
+
+const ISSUE_TYPE_IDS = Object.freeze({
+  Task: 'IT_kwDOBTgl384QLVEe',
+  Bug: 'IT_kwDOBTgl384QLVEf',
+  Feature: 'IT_kwDOBTgl384QLVEg'
 });
 
 function resolveGithubRepo() {
@@ -26,16 +32,57 @@ function isGithubIssueConfigured() {
 }
 
 function buildIssueTitle(type, title) {
-  const prefix = TYPE_LABELS[type] ? `[${type}] ` : '';
-  return `${prefix}${String(title ?? '').trim()}`.slice(0, 240);
+  const issueType = resolveIssueType(type);
+  return `[${issueType}] ${String(title ?? '').trim()}`.slice(0, 240);
 }
 
-function labelsForType(type) {
-  const label = TYPE_LABELS[type];
-  return label ? ['ticket', 'feedback', label] : ['ticket', 'feedback'];
+function graphql(token, query, variables = {}) {
+  return fetch('https://api.github.com/graphql', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${token}`,
+      'Content-Type': 'application/json',
+      'User-Agent': 'armiskop-feedback'
+    },
+    body: JSON.stringify({ query, variables })
+  }).then(async (response) => {
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok || payload.errors?.length) {
+      const message = payload.errors?.[0]?.message ?? payload.message ?? `GraphQL ${response.status}`;
+      const error = new Error(message);
+      error.statusCode = 502;
+      error.code = 'GITHUB_GRAPHQL_FAILED';
+      throw error;
+    }
+    return payload.data;
+  });
 }
 
-async function createIssueViaApi({ repo, title, body, labels, token }) {
+async function setIssueTypeByNumber({ repo, number, issueType, token }) {
+  const typeId = ISSUE_TYPE_IDS[issueType];
+  if (!typeId) return;
+  const [owner, name] = repo.split('/');
+  const data = await graphql(
+    token,
+    `query($owner:String!, $name:String!, $number:Int!) {
+      repository(owner:$owner, name:$name) { issue(number:$number) { id } }
+    }`,
+    { owner, name, number }
+  );
+  const issueId = data?.repository?.issue?.id;
+  if (!issueId) return;
+  await graphql(
+    token,
+    `mutation($issueId:ID!, $issueTypeId:ID!) {
+      updateIssueIssueType(input:{issueId:$issueId, issueTypeId:$issueTypeId}) {
+        issue { number issueType { name } }
+      }
+    }`,
+    { issueId, issueTypeId: typeId }
+  );
+}
+
+async function createIssueViaApi({ repo, title, body, labels, issueType, token }) {
   const response = await fetch(`https://api.github.com/repos/${repo}/issues`, {
     method: 'POST',
     headers: {
@@ -51,20 +98,28 @@ async function createIssueViaApi({ repo, title, body, labels, token }) {
   if (!response.ok) {
     const message = payload.message ?? `GitHub API ${response.status}`;
     const error = new Error(`Kreiranje Issue-a nije uspjelo: ${message}`);
-    error.statusCode = response.status >= 400 && response.status < 500 ? 502 : 502;
+    error.statusCode = 502;
     error.code = 'GITHUB_ISSUE_CREATE_FAILED';
     throw error;
   }
-  return {
+  const created = {
     number: payload.number,
     url: payload.html_url,
     title: payload.title,
-    state: payload.state
+    state: payload.state,
+    issueType,
+    priority: labels.find((label) => ['Urgent', 'High', 'Medium', 'Small'].includes(label)) ?? 'Medium'
   };
+  try {
+    await setIssueTypeByNumber({ repo, number: created.number, issueType, token });
+  } catch {
+    // Labels/priority already set; type can be fixed later by migration script.
+  }
+  return created;
 }
 
-function createIssueViaGh({ repo, title, body, labels }) {
-  const args = ['issue', 'create', '--repo', repo, '--title', title, '--body', body];
+function createIssueViaGh({ repo, title, body, labels, issueType }) {
+  const args = ['issue', 'create', '--repo', repo, '--title', title, '--body', body, '--type', issueType];
   for (const label of labels) {
     args.push('--label', label);
   }
@@ -84,13 +139,22 @@ function createIssueViaGh({ repo, title, body, labels }) {
     error.code = 'GITHUB_ISSUE_CREATE_FAILED';
     throw error;
   }
-  return { number: Number(match[1]), url, title, state: 'open' };
+  return {
+    number: Number(match[1]),
+    url,
+    title,
+    state: 'open',
+    issueType,
+    priority: labels.find((label) => ['Urgent', 'High', 'Medium', 'Small'].includes(label)) ?? 'Medium'
+  };
 }
 
-async function createGithubIssue({ type, title, body }) {
+async function createGithubIssue({ type, title, body, priority } = {}) {
   const repo = resolveGithubRepo();
+  const issueType = resolveIssueType(type);
+  const resolvedPriority = resolvePriority(priority);
   const issueTitle = buildIssueTitle(type, title);
-  const labels = labelsForType(type);
+  const labels = labelsForIssue({ priority: resolvedPriority });
   const text = String(body ?? '').trim();
 
   if (process.env.GITHUB_ISSUE_DRY_RUN === '1') {
@@ -100,15 +164,24 @@ async function createGithubIssue({ type, title, body }) {
       url: `https://github.com/${repo}/issues/${number}`,
       title: issueTitle,
       state: 'open',
+      issueType,
+      priority: resolvedPriority,
       dryRun: true
     };
   }
 
   const token = resolveGithubToken();
   if (token) {
-    return createIssueViaApi({ repo, title: issueTitle, body: text, labels, token });
+    return createIssueViaApi({
+      repo,
+      title: issueTitle,
+      body: text,
+      labels,
+      issueType,
+      token
+    });
   }
-  return createIssueViaGh({ repo, title: issueTitle, body: text, labels });
+  return createIssueViaGh({ repo, title: issueTitle, body: text, labels, issueType });
 }
 
 async function listOpenGithubIssues({ limit = 50 } = {}) {
@@ -171,11 +244,11 @@ async function listOpenGithubIssues({ limit = 50 } = {}) {
 }
 
 export {
-  TYPE_LABELS,
+  ISSUE_TYPE_IDS,
   buildIssueTitle,
   createGithubIssue,
   isGithubIssueConfigured,
-  labelsForType,
   listOpenGithubIssues,
-  resolveGithubRepo
+  resolveGithubRepo,
+  setIssueTypeByNumber
 };

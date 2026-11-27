@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { refreshFeedbackBoard } from './feedbackBoard.js';
 import { buildFeedbackFileName, buildFeedbackMarkdown } from './feedbackMarkdown.js';
 import { buildGithubIssueBody } from './feedbackIssueBody.js';
+import { GITHUB_PRIORITIES, resolveIssueType, resolvePriority } from './feedbackIssueMeta.js';
 import { createGithubIssue, isGithubIssueConfigured, listOpenGithubIssues } from './githubIssueClient.js';
 
 const ALLOWED_TYPES = new Set(['bug', 'improvement', 'suggestion']);
@@ -90,6 +91,13 @@ async function submitFeedback(body = {}) {
     throw error;
   }
 
+  const priority = resolvePriority(body.priority);
+  if (body.priority != null && String(body.priority).trim() && !GITHUB_PRIORITIES.includes(priority)) {
+    const error = new Error(`Prioritet mora biti jedan od: ${GITHUB_PRIORITIES.join(', ')}.`);
+    error.statusCode = 400;
+    throw error;
+  }
+
   const entry = {
     type,
     title: cleanText(body.title, 'Naslov'),
@@ -98,6 +106,8 @@ async function submitFeedback(body = {}) {
     pagePath: normalizePagePath(body.pagePath),
     simulationId: normalizeSimulationId(body.simulationId),
     consoleLog: type === 'bug' && consoleRaw ? consoleRaw : '',
+    priority,
+    issueType: resolveIssueType(type),
     createdAt: new Date().toISOString()
   };
 
@@ -113,7 +123,8 @@ async function submitFeedback(body = {}) {
   const issue = await createGithubIssue({
     type: entry.type,
     title: entry.title,
-    body: buildGithubIssueBody(entry)
+    body: buildGithubIssueBody(entry),
+    priority: entry.priority
   });
 
   let relativePath = null;
@@ -129,12 +140,14 @@ async function submitFeedback(body = {}) {
   }
 
   return {
+    ...entry,
     fileName,
     relativePath,
     status: 'open',
     issueNumber: issue.number,
     issueUrl: issue.url,
-    ...entry
+    issueType: issue.issueType ?? entry.issueType,
+    priority: issue.priority ?? entry.priority
   };
 }
 

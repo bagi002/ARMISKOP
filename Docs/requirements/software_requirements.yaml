@@ -12017,13 +12017,15 @@
     predlog), naslov, opis problema i predlog resenja. Pri otvaranju pauze
     ljuska pamti stranicu (pathname + search, opcioni simulationId) sa koje je
     korisnik digao prijavu; ta putanja se prikazuje u formi i salje uz prijavu.
-    POST /api/feedback kreira GitHub Issue (labels ticket/feedback + tip) preko
-    ARMISKOP_GITHUB_TOKEN/GITHUB_TOKEN ili `gh` CLI; forma posle uspjeha prikazuje
-    issueUrl/issueNumber. Za tip bug forma salje i isjecak konzole pregledaca
-    (prstenasti bafer) u tijelo Issue-a. Markdown u Docs/feedback/open/ se ne
-    upisuje podrazumijevano (samo uz FEEDBACK_WRITE_MD=1, legacy). Tiketi = GitHub
-    Issues; REQ-* nisu tiketi. Esc u formi vraca na meni pauze. HTML tabla:
-    REQ-SW-639. Tok rada agenata: REQ-SW-724.
+    POST /api/feedback kreira GitHub Issue preko ARMISKOP_GITHUB_TOKEN/GITHUB_TOKEN
+    ili `gh` CLI. Svaki Issue dobija GitHub issue type (Bug/Feature/Task —
+    mapiranje: bug→Bug, improvement→Feature, suggestion→Task) i obavezan
+    priority label (Urgent|High|Medium|Small; forma salje priority, default
+    Medium) uz labels ticket/feedback. Forma posle uspjeha prikazuje
+    issueUrl/issueNumber. Za tip bug salje i isjecak konzole pregledaca u tijelo
+    Issue-a. Markdown u Docs/feedback/open/ se ne upisuje podrazumijevano (samo
+    uz FEEDBACK_WRITE_MD=1, legacy). Tiketi = GitHub Issues; REQ-* nisu tiketi.
+    Esc u formi vraca na meni pauze. HTML tabla: REQ-SW-639. Tok rada: REQ-SW-724.
 
 - id: REQ-SW-639
   name: HTML tabla pracenja korisnickih prijava
@@ -13454,16 +13456,23 @@
   status: In Review
   refines: REQ-002
   description: >
-    Tiketi su GitHub Issues (ne Docs/feedback MD). Grane: main (stabilna) i
-    dev (integracija); feature/fix grane od dev sa smislenim imenom po
-    temi/Issue-u (ne cursor/... / ne ime agenta u grani — agent samo u opisu
-    PR-a); PR u dev; periodican merge dev→main (samo covek). Jedan commit po
-    Issue-u; jedan PR moze pokriti vise Issue-a. Agent otvara PR, ali nikad ne
-    zatvara i nikad ne merge-uje PR. Zabranjen reset --hard / force-push /
-    discard tudjeg rada. GitHub Actions CI na PR (backend npm test, frontend
-    npm run build) mora proci. Dokumentacija: CONTRIBUTING.md i AGENTS.md.
-    Migracija starih open MD: backend/scripts/migrateFeedbackToGithubIssues.js
-    → Docs/feedback/migrated/issue-map.json. In-game Issue: REQ-SW-636.
+    Tiketi su GitHub Issues (ne Docs/feedback MD). Svaki Issue mora imati
+    GitHub type Task|Bug|Feature i priority label Urgent|High|Medium|Small.
+    Grane: main (stabilna) i dev (integracija); feature/fix grane od dev sa
+    smislenim imenom po temi/Issue-u (ne cursor/... / ne ime agenta u grani —
+    agent samo u opisu PR-a); PR u dev; periodican merge dev→main (samo covek).
+    Jedan commit po Issue-u; jedan PR moze pokriti vise Issue-a.
+    Svaki PR mora u title/body linkovati bar jedan Issue preko Fixes #N /
+    Closes #N (merge auto-zatvara). Naslovi/tijela Issue-a i PR-a, commit
+    poruke i PR review komentari moraju biti na srpskom; pri review-u agent
+    azurira type/priority i statusne biljeske na povezanim Issue-ima po
+    potrebi. Agent otvara PR, ali nikad ne zatvara i nikad ne merge-uje PR. Zabranjen reset --hard /
+    force-push / discard tudjeg rada. GitHub Actions CI na PR (backend npm test,
+    frontend npm run build) mora proci. start.sh uvijek ispisuje verziju iz
+    main grane (fajl VERSION preko origin/main), ne sa lokalnog checkout-a.
+    Dokumentacija: CONTRIBUTING.md i AGENTS.md. Migracija: migrate +
+    applyMigratedIssueMeta skripte → Docs/feedback/migrated/issue-map.json.
+    In-game Issue: REQ-SW-636.
 
 - id: REQ-SW-726
   name: Izvjestaj general.retire kada nema povlacenja

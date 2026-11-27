@@ -11,6 +11,41 @@ This is the durable how-to for humans and AI agents (Cursor, Claude Code, etc.).
 
 Issue tracker: https://github.com/bagi002/ARMISKOP/issues
 
+### Language (required): Serbian
+
+All of the following must be written in **Serbian** (latinica or ćirilica is fine; be consistent within a ticket):
+
+- GitHub Issue titles and bodies
+- PR titles and bodies
+- Commit messages
+- PR review comments (and ordinary PR discussion comments about the change)
+
+Code, file paths, API identifiers, and `Fixes #N` / `Closes #N` keywords stay as-is. Agent identity may appear in the PR body in Serbian (e.g. „Agent: …“).
+
+### Issue type (required)
+
+Every Issue must have exactly one GitHub **issue type** (Filter by issue type):
+
+| Type | Use for |
+| --- | --- |
+| **Bug** | Incorrect behaviour / regressions |
+| **Feature** | Improvements to existing behaviour |
+| **Task** | Suggestions, chores, docs, triage work |
+
+In-game Podrska mapping: `bug` → Bug, `improvement` → Feature, `suggestion` → Task.
+
+### Priority (required)
+
+Every Issue must have exactly one priority label:
+
+**Urgent** · **High** · **Medium** · **Small**
+
+Podrska form sends `priority` (default **Medium**). Agents creating Issues manually must set type + priority the same way.
+
+### App version
+
+`./start.sh` always prints the version from the **`main`** branch file `VERSION` (`git show origin/main:VERSION`), not from the currently checked-out branch. Bump `VERSION` on `main` (via `dev` → `main`) when releasing.
+
 ## Branch model
 
 | Branch | Role |
@@ -31,13 +66,22 @@ Rules:
 
 ## Work model (Issue → PR)
 
-1. Pick one or more **GitHub Issues**.
+1. Pick one or more **GitHub Issues** (each with type + priority set).
 2. Create a meaningful topic/issue branch from `dev` (see naming rules above).
 3. Implement. **Each Issue must be its own commit** (one commit per Issue). One PR may cover multiple Issues.
 4. Push the branch and **open the PR yourself** (agent creates the PR; put agent identity in the PR body if useful).
-5. CI must pass (GitHub Actions: backend tests + frontend build).
-6. **Stop there.** Do not close, merge, or set PR status — the human reviews, merges, and closes.
-7. Close Issues properly via `Fixes #N` / `Closes #N` in commit or PR body so GitHub closes them **on human merge** — agents do not manually close Issues as a substitute for merge, and do not merge the PR.
+5. **Every PR must link one or more Issues** in the PR title and/or body using GitHub closing keywords: `Fixes #N` and/or `Closes #N` (at least one). Merging the PR then auto-closes those Issues. Do not open a PR with no linked Issue. PR title/body/commits: **Serbian**.
+6. CI must pass (GitHub Actions: backend tests + frontend build).
+7. **Stop there.** Do not close, merge, or set PR status — the human reviews, merges, and closes. Agents must not manually close Issues as a substitute for merge.
+
+## PR review (agents)
+
+When reviewing a PR (Bugbot-style or human-requested review):
+
+1. Leave the review **comment in Serbian**.
+2. Confirm the PR links Issues via `Fixes #N` / `Closes #N`.
+3. Update linked Issue fields as needed: GitHub **type** (`Task` / `Bug` / `Feature`), **priority** label (`Urgent` / `High` / `Medium` / `Small`), and short status notes on the Issue (Serbian comment if the triage changed).
+4. Still **do not** merge or close the PR — only the human does that.
 
 ## Absolute git safety
 

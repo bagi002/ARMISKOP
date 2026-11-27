@@ -4,7 +4,9 @@ function buildGithubIssueBody(entry = {}) {
   const solution = String(entry.solution ?? '').trim() || '(nema)';
   const consoleLog = String(entry.consoleLog ?? '').trim();
   const lines = [
-    `**Tip:** \`${entry.type}\``,
+    `**Tip (forma):** \`${entry.type}\``,
+    entry.issueType ? `**GitHub type:** \`${entry.issueType}\`` : null,
+    entry.priority ? `**Priority:** \`${entry.priority}\`` : null,
     `**Stranica:** \`${entry.pagePath ?? '/'}\``,
     entry.simulationId != null ? `**Simulacija:** ${entry.simulationId}` : null,
     entry.createdAt ? `**Datum:** ${entry.createdAt}` : null,

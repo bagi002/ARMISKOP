@@ -27,7 +27,9 @@ Skripta cita open MD sa lokalnih feature grana, preskace fajlove koji su vec u `
 
 ## Way of working (kratko)
 
-1. Issue na GitHubu (iz igre ili rucno).
+1. Issue na GitHubu (iz igre ili rucno) sa **type** Task|Bug|Feature i **priority** Urgent|High|Medium|Small.
 2. Grana sa `dev`, jedan commit po Issue-u, PR u `dev`.
-3. CI zeleno; zatvori Issue preko `Fixes #N` / merge.
+3. CI zeleno; covek merge-uje; Issue se zatvara preko `Fixes #N`.
 4. Suggestion i nejasan scope — komentar na Issue, ceka coveka.
+
+Type/priority na migrirane tikete: `node backend/scripts/applyMigratedIssueMeta.js`
