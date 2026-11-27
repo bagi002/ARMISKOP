@@ -20,8 +20,17 @@ function percent(value) {
   return `${Math.round(value * 100)}%`;
 }
 
-function fillEmpty(state, actions) {
+function pullFallbackPool(state, notes) {
+  if (state.pool.length || !state.fallbackPool?.length) return;
+  state.pool = state.fallbackPool;
+  state.fallbackPool = [];
+  state.usedConfederationFallback = true;
+  notes.push(`Rezerva konfederacije: ${state.pool.length} kandidata.`);
+}
+
+function fillEmpty(state, actions, notes) {
   for (;;) {
+    pullFallbackPool(state, notes);
     let pick = null;
     MINISTRY_KEYS.filter((post) => !state.posts.some((entry) => entry.post === post)).forEach((post) => {
       const best = bestCandidate(state.posts, post, state.pool, state.turnNumber);
@@ -30,9 +39,10 @@ function fillEmpty(state, actions) {
     if (!pick) return;
     state.posts.push({ post: pick.post, appointedTurn: state.turnNumber, engineer: pick.candidate });
     state.pool = state.pool.filter((entry) => entry.id !== pick.candidate.id);
+    const via = state.usedConfederationFallback ? ' (iz konfederacije)' : '';
     actions.push({
       type: 'appoint', post: pick.post, engineerId: pick.candidate.id,
-      reason: `${resolvePostLabel(pick.post)}: imenovan ${pick.candidate.name} (snaga ${percent(pick.score)})`
+      reason: `${resolvePostLabel(pick.post)}: imenovan ${pick.candidate.name}${via} (snaga ${percent(pick.score)})`
     });
   }
 }
@@ -56,16 +66,19 @@ function replaceWeak(state, params, actions, notes) {
 }
 
 // Vraca { actions: [{ type, post, engineerId, reason }], notes }.
-function planAppointments({ posts, candidates, turnNumber }, params) {
+// fallbackCandidates: inzenjeri iz konfederacije kada lokalni bazen nestane (REQ-SW-717).
+function planAppointments({ posts, candidates, fallbackCandidates = [], turnNumber }, params) {
   const busy = new Set(posts.map((entry) => entry.engineer?.id));
   const state = {
     turnNumber,
     posts: posts.map((entry) => ({ ...entry })),
-    pool: candidates.filter((candidate) => !busy.has(candidate.id))
+    pool: candidates.filter((candidate) => !busy.has(candidate.id)),
+    fallbackPool: fallbackCandidates.filter((candidate) => !busy.has(candidate.id)),
+    usedConfederationFallback: false
   };
   const actions = [];
   const notes = [];
-  if (params.fillEmpty) fillEmpty(state, actions);
+  if (params.fillEmpty) fillEmpty(state, actions, notes);
   if (params.replaceBetter) replaceWeak(state, params, actions, notes);
   const empty = MINISTRY_KEYS.filter((post) => !state.posts.some((entry) => entry.post === post));
   if (empty.length) notes.push(`Bez kandidata ostaje prazno: ${empty.map(resolvePostLabel).join(', ')}.`);

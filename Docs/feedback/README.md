@@ -15,10 +15,11 @@ _Nema prijava._
 
 _Nema prijava._
 
-### Closed (61)
+### Closed (62)
 
 | Fajl | Tip | Naslov | Stranica |
 | --- | --- | --- | --- |
+| [`2026-11-27_20-02-42-343_bug_republike-bez-inzenjera-ostaju-bez-premijera-i-s.md`](./closed/2026-11-27_20-02-42-343_bug_republike-bez-inzenjera-ostaju-bez-premijera-i-s.md) | bug | Republike bez inzenjera ostaju bez premijera i svih ministara | `/simulations/253/states/1156?tab=government` |
 | [`2026-11-27_18-44-47-936_improvement_cuvanje.md`](./closed/2026-11-27_18-44-47-936_improvement_cuvanje.md) | improvement | CUvanje | `/simulations/253/statistics?tab=states` |
 | [`2026-11-27_18-16-24-406_bug_ai-neutravnotezensto.md`](./closed/2026-11-27_18-16-24-406_bug_ai-neutravnotezensto.md) | bug | AI neutravnotezensto | `/simulations/253/states/1155?tab=relations&panel=confederation&view=budgets` |
 | [`2026-11-27_18-15-00-212_improvement_mogucnost-cuvanja.md`](./closed/2026-11-27_18-15-00-212_improvement_mogucnost-cuvanja.md) | improvement | Mogucnost cuvanja | `/simulations/253/statistics?tab=states` |

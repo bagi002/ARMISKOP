@@ -9539,9 +9539,24 @@ class EngineerMigrationPolicy512 <<module>> {
 class ConfederationMembershipRepository512 <<repository>> {
   +loadConfederationOfMembers(simulationId) : Map clanica -> konfederacija
   +loadGovernmentWorkStateIds(simulationId, stateId) : Set
+  +loadConfederationPeerWorkStateIds(simulationId, stateId) : Set
 }
 EngineerJobMarketPolicy512 --> EngineerJobBoard512
 EngineerMigrationPolicy512 --> EngineerJobBoard512
+
+' REQ-SW-717: rezerva konfederacije za prazan kabinet clanice
+class CabinetCandidatePolicy717 <<module>> {
+  +resolveCabinetCandidatePool({ local, peers, nationality }) : { candidates, fallback, source }
+}
+class CabinetCandidateService717 <<service>> {
+  +loadCabinetCandidatePool(simulationId, stateId, busyIds)
+}
+class AppointmentPlanner717 <<module>> {
+  +planAppointments({ candidates, fallbackCandidates })
+}
+CabinetCandidateService717 --> CabinetCandidatePolicy717
+CabinetCandidateService717 --> ConfederationMembershipRepository512
+AppointmentPlanner717 ..> CabinetCandidatePolicy717 : fallback pool
 
 ' REQ-SW-513: vazduhoplovni nazivi nivoa
 class UnitNamingPolicy513 <<module>> {

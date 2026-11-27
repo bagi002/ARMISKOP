@@ -21,6 +21,7 @@ export * from './strategyProfiles.js';
 export * from './budgetCyclePlanner.js';
 export * from './budgetTriggerPolicy.js';
 export * from './appointmentPlanner.js';
+export * from './cabinetCandidatePolicy.js';
 export * from './premierTuningPolicy.js';
 export * from './warTensionPolicy.js';
 export * from './peacePolicy.js';

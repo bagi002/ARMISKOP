@@ -1,35 +1,37 @@
 import { PREMIER_POST, isExileArmyReady, pickUprisingTarget, projectAppointment } from '../../../../shared/government/index.js';
 import { invalidatePhaseCache } from '../../repositories/cache/phaseCache.js';
-import { loadGovernmentWorkStateIds } from '../../repositories/confederationMembershipRepository.js';
-import { loadDiplomatEngineerIds } from '../../repositories/embassy/embassyRepository.js';
 import { listActiveWarSides, loadLatestArmyPoints } from '../../repositories/premier/premierWarRepository.js';
-import { listSimulationEngineers } from '../../repositories/simulationEngineerRepository.js';
 import { listStateGovernmentPosts } from '../../repositories/simulationGovernmentRepository.js';
 import { withTransaction } from '../../repositories/simulationWarWriteHelpers.js';
 import { attempt } from '../general/generalReport.js';
 import { appointEngineerToPost } from '../government/governmentAppointment.js';
+import { loadCabinetCandidatePool } from '../government/cabinetCandidateService.js';
 import { getUprisingOptionsRecord, launchUprisingRecord } from '../simulationUprisingService.js';
 import { createOccupiedHandler } from './interiorOccupiedHandler.js';
 
-// Ministar unutrasnjih poslova (REQ-SW-430..432): izbor premijera, okupirani gradovi, ustanak.
+// Ministar unutrasnjih poslova (REQ-SW-430..432, REQ-SW-717): izbor premijera, okupirani gradovi, ustanak.
 
 async function planSuccessor(world, params, turnNumber) {
   const posts = await listStateGovernmentPosts(world.stateId);
   if (posts.some((entry) => entry.post === PREMIER_POST)) return { actions: [], skipped: [], notes: ['Drzava ima premijera.'] };
-  const busy = new Set(posts.map((entry) => entry.engineer?.id));
-  const workStateIds = await loadGovernmentWorkStateIds(world.simulationId, world.stateId);
-  const diplomatIds = await loadDiplomatEngineerIds(world.simulationId);
-  const candidates = (await listSimulationEngineers(world.simulationId))
-    .filter((engineer) => workStateIds.has(engineer.workStateId) && !diplomatIds.has(engineer.id) && (params.allowMinisters || !busy.has(engineer.id)))
+  const busy = params.allowMinisters ? new Set() : new Set(posts.map((entry) => entry.engineer?.id));
+  const pool = await loadCabinetCandidatePool(world.simulationId, world.stateId, { busyIds: busy });
+  // Lokalni prvo; rezerva konfederacije samo kada nema lokalnog slobodnog kandidata (REQ-SW-717).
+  const sourceList = pool.candidates.length ? pool.candidates : pool.fallbackCandidates;
+  const candidates = sourceList
     .map((engineer) => ({
       ...engineer,
-      name: `${engineer.firstName} ${engineer.lastName}`,
       score: projectAppointment(posts, PREMIER_POST, engineer, turnNumber).coordination - 1
     }))
     .sort((left, right) => right.score - left.score || (right.level ?? 0) - (left.level ?? 0) || left.id - right.id);
   if (!candidates.length) return { actions: [], skipped: ['Drzava nema slobodnog inzenjera za premijera.'], notes: [] };
   const pick = candidates[0];
-  return { actions: [{ engineer: pick, reason: `Premijer: imenovan ${pick.name} (koordinacija +${Math.round(pick.score * 100)}%)` }], skipped: [], notes: [] };
+  const via = pool.source === 'confederation' ? ' iz konfederacije' : '';
+  return {
+    actions: [{ engineer: pick, reason: `Premijer: imenovan ${pick.name}${via} (koordinacija +${Math.round(pick.score * 100)}%)` }],
+    skipped: [],
+    notes: pool.source === 'confederation' ? ['Kandidat iz rezerve konfederacije.'] : []
+  };
 }
 
 async function executeSuccessor({ simulationId, world, plan, report, turnNumber }) {

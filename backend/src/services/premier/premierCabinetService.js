@@ -1,29 +1,32 @@
 import {
   MINISTRY_KEYS, listMandateOptions, planAppointments, planMinisterTuning, planStrategyProfile, resolveProfileLabel
 } from '../../../../shared/government/index.js';
-import { loadGovernmentWorkStateIds } from '../../repositories/confederationMembershipRepository.js';
-import { loadDiplomatEngineerIds } from '../../repositories/embassy/embassyRepository.js';
 import { listPremierMayTune, loadMandateOptionState } from '../../repositories/government/mandateRepository.js';
 import { loadStateStrategy, saveCalmSince, saveStrategyProfile } from '../../repositories/premier/strategyRepository.js';
-import { listSimulationEngineers } from '../../repositories/simulationEngineerRepository.js';
 import { listStateGovernmentPosts } from '../../repositories/simulationGovernmentRepository.js';
 import { withTransaction } from '../../repositories/simulationWarWriteHelpers.js';
 import { attempt } from '../general/generalReport.js';
 import { appointEngineerToPost } from '../government/governmentAppointment.js';
+import { loadCabinetCandidatePool } from '../government/cabinetCandidateService.js';
 import { loadStateInfrastructureLevels, loadStateLaborMarket } from '../government/ministryPlannerInput.js';
 import { applyPremierMandateChange } from '../government/mandateWriteService.js';
 import { loadStateGoalBias } from '../government/nationalGoalBiasService.js';
 
-// Imenovanja, strateski profil i podesavanje ministara (REQ-SW-411, REQ-SW-415, REQ-SW-416).
+// Imenovanja, strateski profil i podesavanje ministara (REQ-SW-411, REQ-SW-415, REQ-SW-416, REQ-SW-717).
 async function planPremierAppoint(world, params, turnNumber) {
   const posts = await listStateGovernmentPosts(world.stateId);
-  const workStateIds = await loadGovernmentWorkStateIds(world.simulationId, world.stateId);
-  const diplomatIds = await loadDiplomatEngineerIds(world.simulationId);
-  const candidates = (await listSimulationEngineers(world.simulationId))
-    .filter((engineer) => workStateIds.has(engineer.workStateId) && !diplomatIds.has(engineer.id))
-    .map((engineer) => ({ ...engineer, name: `${engineer.firstName} ${engineer.lastName}` }));
-  const plan = planAppointments({ posts, candidates, turnNumber }, params);
-  return { actions: plan.actions, skipped: [], notes: plan.notes, posts, candidates };
+  const pool = await loadCabinetCandidatePool(world.simulationId, world.stateId);
+  const plan = planAppointments({
+    posts,
+    candidates: pool.candidates,
+    fallbackCandidates: pool.fallbackCandidates,
+    turnNumber
+  }, params);
+  const candidates = [...pool.candidates, ...pool.fallbackCandidates];
+  const notes = pool.source === 'confederation'
+    ? ['Kandidati iz rezerve konfederacije.', ...plan.notes]
+    : plan.notes;
+  return { actions: plan.actions, skipped: [], notes, posts, candidates };
 }
 
 async function executePremierAppoint({ simulationId, plan, report, turnNumber, world }) {

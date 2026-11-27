@@ -1,5 +1,8 @@
 import { isGovernmentPost, resolvePostLabel } from '../../../../shared/government/index.js';
-import { loadGovernmentWorkStateIds } from '../../repositories/confederationMembershipRepository.js';
+import {
+  loadConfederationPeerWorkStateIds,
+  loadGovernmentWorkStateIds
+} from '../../repositories/confederationMembershipRepository.js';
 import { loadDiplomatEngineerIds } from '../../repositories/embassy/embassyRepository.js';
 import { withTransaction } from '../../repositories/simulationWarWriteHelpers.js';
 import { findSimulationTurnNumber } from '../../repositories/simulationCityRepository.js';
@@ -25,16 +28,22 @@ async function loadGovernmentContext(simulationIdValue, stateIdValue) {
   return { simulation, state, turnNumber: await findSimulationTurnNumber(simulation.id) };
 }
 
-// Imenovanje (REQ-SW-308): inzenjer mora da radi u drzavi; napusta fabriku i trziste rada.
-// Ako je funkcija zauzeta, dosadasnji nosilac se razresava.
+// Imenovanje (REQ-SW-308, REQ-SW-717): lokalni inzenjer ili rezerva iste konfederacije; napusta fabriku.
+// Ako je funkcija zauzeta, dosadasnji nosilac se razresava. Premjestaj work_state pri imenovanju iz clanice.
 async function appointGovernmentMember(simulationIdValue, stateIdValue, payload) {
   const post = parsePost(payload?.post);
   const engineerId = parsePositiveInteger(payload?.engineerId, 'ID inzenjera');
   const { simulation, state, turnNumber } = await loadGovernmentContext(simulationIdValue, stateIdValue);
   const engineer = await findSimulationEngineer(simulation.id, engineerId);
   if (!engineer) throw notFoundError('Inzenjer nije pronadjen u ovoj simulaciji.', 'engineer_not_found');
-  if (!(await loadGovernmentWorkStateIds(simulation.id, state.id)).has(engineer.workStateId)) {
-    throw conflictError('Clan vlade mora da radi u ovoj drzavi (za konfederaciju: u nekoj clanici).', 'engineer_not_in_state');
+  const localWorkIds = await loadGovernmentWorkStateIds(simulation.id, state.id);
+  const peerWorkIds = await loadConfederationPeerWorkStateIds(simulation.id, state.id);
+  const allowedWorkIds = new Set([...localWorkIds, ...peerWorkIds]);
+  if (!allowedWorkIds.has(engineer.workStateId)) {
+    throw conflictError(
+      'Clan vlade mora da radi u ovoj drzavi ili u drugoj clanici / savezu iste konfederacije.',
+      'engineer_not_in_state'
+    );
   }
   if ((await loadDiplomatEngineerIds(simulation.id)).has(engineer.id)) {
     throw conflictError('Inzenjer je diplomata; prvo ga opozovi iz ambasade.', 'engineer_is_diplomat');
