@@ -53,6 +53,9 @@ test('bug markdown ukljucuje konzolu pregledaca', () => {
 });
 
 test('submitFeedback upisuje fajl i odbija los tip', async () => {
+  const previousMd = process.env.FEEDBACK_WRITE_MD;
+  process.env.FEEDBACK_WRITE_MD = '1';
+  try {
   await assert.rejects(() => submitFeedback({ type: 'x', title: 'a', problem: 'b' }), /Tip mora biti/);
 
   const result = await submitFeedback({
@@ -93,4 +96,8 @@ test('submitFeedback upisuje fajl i odbija los tip', async () => {
   const readme = await fs.readFile(path.join(feedbackDir(), 'README.md'), 'utf8');
   assert.match(readme, /FEEDBACK-BOARD:START/);
   assert.match(readme, /### Closed/);
+  } finally {
+    if (previousMd == null) delete process.env.FEEDBACK_WRITE_MD;
+    else process.env.FEEDBACK_WRITE_MD = previousMd;
+  }
 });
