@@ -2697,7 +2697,8 @@ participant "earlyRepaymentService" as Repay429
 participant "StateLoansCard" as LoansUi429
 Turn349 -> Cabinet424 : applyCabinetTurns('succession') posle sjednice kompanija, prije premijera
 loop drzave sa interior.successor i bez premijera
-  Cabinet424 -> Interior430 : kandidat sa najvecom koordinacijom -> appointEngineerToPost(premier)
+  Cabinet424 -> Interior430 : loadCabinetCandidatePool (lokalni, inace rezerva KF) -> appointEngineerToPost(premier)
+  note right of Interior430 : REQ-SW-725: bez lokalnog inzenjera\nkandidat iz clanice/saveza; work_state -> clanica
 end
 Turn349 -> Cabinet424 : applyCabinetTurns('finance') posle premijera 'before', prije ministra odbrane
 loop drzave: forecast, transfers, repay, borrow, lend
@@ -3385,6 +3386,13 @@ group REQ-SW-512 konfederacijsko trziste inzenjera
   Backend -> Backend : applyEngineerMarket: resolveForcedJobLoss(scopeOf), runJobMarketRound(scopeOf) -> workStateId = drzava fabrike
   Backend -> Backend : planEngineerMigration(scopeOf): cilj samo van konfederacije
   Backend -> Backend : vlada konfederacije: kandidati iz loadGovernmentWorkStateIds (konfederacija + clanice)
+end
+
+' REQ-SW-725: prazan kabinet clanice uzima rezervu konfederacije
+group REQ-SW-725 rezerva konfederacije za vladu
+  Backend -> Backend : loadCabinetCandidatePool: lokalni work ids, pa loadConfederationPeerWorkStateIds
+  Backend -> Backend : interior.successor / premier.appoint / GM lista: resolveCabinetCandidatePool
+  Backend -> Backend : appointEngineerToPost: work_state_id := drzava vlade (selidba iz clanice)
 end
 
 ' REQ-SW-513: vazduhoplovni nazivi nivoa

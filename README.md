@@ -1503,7 +1503,7 @@ AI igra (REQ-SW-545..548, REQ-SW-559..563): u patu sa prednoscu nudi *zadrzi oku
 
 Premijer radi posle COMMIT-a poteza u dvije faze. Prva faza je prije ministra odbrane:
 
-- **`premier.appoint`**: popunjava prazna ministarstva najboljim inzenjerom drzave (ocjena = snaga doprinosa na funkciji). Ministra mijenja samo kada je kandidat bar `minGainPercent` % bolji, a ministar je na funkciji bar `minTurnsInPost` poteza. Premijera bira GM.
+- **`premier.appoint`**: popunjava prazna ministarstva najboljim inzenjerom drzave (ocjena = snaga doprinosa na funkciji). Kada nema lokalnih slobodnih kandidata, uzima inzenjere iz iste konfederacije (prednost titularne nacionalnosti) i seli im `work_state` u tu drzavu. Ministra mijenja samo kada je kandidat bar `minGainPercent` % bolji, a ministar je na funkciji bar `minTurnsInPost` poteza. Premijera bira GM / `interior.successor`.
 - **`premier.strategy`**: profil drzave (Uravnotezen, Militaristicki, Ekonomski, Razvojni) prelazi u Militaristicki kada je drzava u ratu ili joj je grad okupiran. Na profil koji je izabrao GM vraca se posle `calmTurns` mirnih poteza, ako nijedan susjed nema odnos ispod `relationFloor`.
 - **`premier.budget`**: svakih `cycleTurns` poteza (i vanredno uz `rebalanceOnEvents`: promjena neprijatelja, gubitak glavnog grada, UN mjere, krediti/reparacije/danak, novi premijer, kasa koja ne pokriva obaveze) skuplja predloge kasa i postavlja procente priliva.
   - Za svaku kasu predlog ima tri dijela: obavezno (obaveze ciklusa umanjene za stanje kase), zeljeno (planeri ministara i zahtjevi vojski, najmanje tekuce obaveze, najvise 3× priliv) i obrazlozenje.
@@ -1620,7 +1620,7 @@ Konfederacija gradove svojih clanica vidi kao svoje i ulaze u njih iz svojih kas
 
 Tri AI funkcije drzave (postovi `finance`, `interior`, `foreign`) GM ukljucuje u panelu **Vlada → funkcija → Upravljanje**, opciju po opciju: prekidac, **Podesi**, pregled sledeceg poteza i poslednji izvjestaj (isto kao premijer i ministar odbrane). Rade posle COMMIT-a poteza u tri faze:
 
-1. **Nasljednik** (prije premijera): `interior.successor` imenuje premijera kada ga drzava nema, inzenjera sa najvecom koordinacijom (ministra sa druge funkcije samo uz `allowMinisters`).
+1. **Nasljednik** (prije premijera): `interior.successor` imenuje premijera kada ga drzava nema, inzenjera sa najvecom koordinacijom (ministra sa druge funkcije samo uz `allowMinisters`). Bez lokalnog kandidata bira iz rezerve iste konfederacije (REQ-SW-725).
 2. **Finansije** (posle premijera 'before', prije ministra odbrane):
    - `finance.forecast`: prognoza redovnog priliva = prosjek zadnjih `lookbackTurns` poteza + trend × `trendWeightPercent`. Kada je ukljucena, koriste je budzet premijera i ministar odbrane.
    - `finance.transfers`: kasa koja ne pokriva obaveze sledeceg poteza dobija manjak iz kase sa najvecim viskom (najvise `maxDonorPercent` % davaoca, davalac zadrzava obaveze za `donorKeepTurns` poteza).

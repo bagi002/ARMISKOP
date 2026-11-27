@@ -8245,7 +8245,9 @@
     odmah, najbolji par prvi. Ministar se mijenja samo ako je kandidat bar
     zadati procenat bolji (25%) i ministar je na funkciji bar zadati broj
     poteza (4). Premijera bira GM; opcija ga ne dira. Imenovanje koristi
-    isti tok kao rucno imenovanje (karijera, napustanje fabrike).
+    isti tok kao rucno imenovanje (karijera, napustanje fabrike). Kada
+    lokalni bazen nestane, prazna mjesta puni rezerva konfederacije
+    (REQ-SW-717).
 
 - id: REQ-SW-416
   name: Premijer podesava mandate ministara
@@ -8446,7 +8448,8 @@
     Opcija interior.successor: kada drzava nema premijera, ministar
     unutrasnjih poslova imenuje inzenjera drzave sa najvecom koordinacijom
     premijera (ista projekcija kao lista kandidata); ministar sa druge
-    funkcije moze biti izabran samo kada je dozvoljeno parametrom.
+    funkcije moze biti izabran samo kada je dozvoljeno parametrom. Bez
+    lokalnog slobodnog kandidata uzima rezervu konfederacije (REQ-SW-717).
 
 - id: REQ-SW-431
   name: Odnos prema okupiranim gradovima
@@ -13374,3 +13377,22 @@
     Rezerva, ili nema zastarjelog viska — uz ime i poene najbolje ponude).
     planObsolete gleda stack.inReserve (podrazumevana grupa Rezerva i podstablo),
     ne samo reserveGroupId. Dopuna REQ-SW-450.
+
+- id: REQ-SW-725
+  name: Vlada clanice bez inzenjera uzima kandidate iz konfederacije
+  status: In Review
+  refines: REQ-048
+  description: >
+    Dopuna REQ-SW-415, REQ-SW-430 i REQ-SW-512: kada clanica konfederacije
+    nema slobodnog lokalnog inzenjera za praznu funkciju (premijer preko
+    interior.successor ili ministarstva preko premier.appoint), bira
+    kandidata iz rezerve — inzenjeri koji rade u drugim clanicama ili u
+    saveznoj drzavi, nisu diplomate i ne sjede vec u nekoj vladi. Prednost
+    ima titularna nacionalnost clanice, zatim visi nivo. Pri imenovanju
+    inzenjer seli work_state_id u tu clanicu (napusta fabriku), da
+    deleteMismatchedGovernmentPosts ne obrise funkciju i da drzava dobije
+    bar jednog inzenjera. Lokalni kandidati i dalje imaju apsolutni prioritet;
+    rezerva se koristi tek kada lokalni bazen nestane. Rucno imenovanje (GM)
+    i lista kandidata na Vladi koriste isti bazen. Seljenje brain-drain i
+    dalje ne ide unutar konfederacije (isto trziste rada, REQ-SW-512);
+    premjestaj u vladu je namjenski kanal za prazne kabinete.

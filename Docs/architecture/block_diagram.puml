@@ -2125,11 +2125,20 @@ CityHeader511 --> CityReturn511
 ' REQ-SW-512: trziste inzenjera i vlada na nivou konfederacije
 component "Engineer Job Board\n(openByScope, scopeOf; REQ-SW-512)" as JobBoard512
 component "Engineer Market / Migration Policy\n(podrucje = konfederacija; REQ-SW-512)" as MarketPolicy512
-component "Confederation Membership Repository\n(loadConfederationOfMembers, loadGovernmentWorkStateIds; REQ-SW-512)" as Membership512
+component "Confederation Membership Repository\n(loadConfederationOfMembers, loadGovernmentWorkStateIds, peers; REQ-SW-512/717)" as Membership512
 component "Government Candidates\n(read, appoint, premijer, MUP; REQ-SW-512)" as GovCandidates512
 MarketPolicy512 --> JobBoard512
 MarketPolicy512 ..> Membership512 : scopeOf (educationTurnService)
 GovCandidates512 --> Membership512
+
+' REQ-SW-725: rezerva konfederacije kada clanica nema inzenjera
+component "Cabinet Candidate Policy\n(local then confederation peers; REQ-SW-725)" as CabinetPool725
+component "Cabinet Candidate Service\n(loadCabinetCandidatePool; REQ-SW-725)" as CabinetSvc725
+component "Government Appointment\n(work_state move on appoint; REQ-SW-725)" as Appoint725
+CabinetSvc725 --> CabinetPool725
+CabinetSvc725 --> Membership512
+GovCandidates512 --> CabinetSvc725
+Appoint725 --> Membership512
 
 ' REQ-SW-513: vazduhoplovni nazivi nivoa
 component "Unit Naming Policy\n(AIR_LEVELS eskadrila/puk/divizija/korpus; REQ-SW-513)" as AirNaming513
