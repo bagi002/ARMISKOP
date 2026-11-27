@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ARMISKOP — Feedback board</title>
+  <link rel="stylesheet" href="./board.css" />
+</head>
+<body>
+  <header class="top">
+    <div>
+      <p class="eyebrow">ARMISKOP · lokalni razvoj</p>
+      <h1>Feedback board</h1>
+      <p class="lede">Tiketi su <strong>GitHub Issues</strong>. MD folderi ispod su legacy arhiva.</p>
+    </div>
+    <button type="button" id="refreshBtn" class="btn">Osvježi</button>
+  </header>
+
+  <section class="github" id="github" aria-live="polite"></section>
+  <section class="counts" id="counts" aria-live="polite"></section>
+  <nav class="tabs" id="tabs" role="tablist"></nav>
+  <main class="layout">
+    <section class="list" id="list" aria-label="Lista tiketa"></section>
+    <section class="detail" id="detail" aria-live="polite">
+      <p class="muted">Izaberi tiket da vidiš opis.</p>
+    </section>
+  </main>
+
+  <script src="./board.js" type="module"></script>
+</body>
+</html>
