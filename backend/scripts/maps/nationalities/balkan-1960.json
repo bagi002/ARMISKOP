@@ -128,7 +128,8 @@
     "NR Bugarska": "bug",
     "Kraljevina Grcka": "gr",
     "NR Albanija": "alb",
-    "NR Rumunija": "rum"
+    "NR Rumunija": "rum",
+    "Madjarska": "mad"
   },
   "cities": {
     "Ljubljana": {
@@ -464,6 +465,1065 @@
       "yu": 2,
       "mus": 1.5,
       "ost": 2.5
+    },
+    "Celje": {
+      "slo": 95,
+      "hr": 2,
+      "srb": 1,
+      "ost": 2
+    },
+    "Kranj": {
+      "slo": 96,
+      "hr": 2,
+      "srb": 1,
+      "ost": 1
+    },
+    "Novo Mesto": {
+      "slo": 96,
+      "hr": 2,
+      "srb": 1,
+      "ost": 1
+    },
+    "Murska Sobota": {
+      "slo": 85,
+      "mad": 10,
+      "hr": 2,
+      "ost": 3
+    },
+    "Vukovar": {
+      "hr": 50,
+      "srb": 30,
+      "mad": 7,
+      "yu": 2,
+      "slk": 2,
+      "ukr": 2,
+      "ost": 7
+    },
+    "Vinkovci": {
+      "hr": 76,
+      "srb": 17,
+      "yu": 1,
+      "mad": 1,
+      "ost": 5
+    },
+    "Slavonski Brod": {
+      "hr": 87,
+      "srb": 8,
+      "yu": 1,
+      "mus": 1,
+      "ost": 3
+    },
+    "Pakrac": {
+      "srb": 45,
+      "hr": 37,
+      "mad": 2,
+      "yu": 1,
+      "ost": 15
+    },
+    "Sisak": {
+      "hr": 70,
+      "srb": 23,
+      "yu": 2,
+      "mus": 1,
+      "ost": 4
+    },
+    "Glina": {
+      "srb": 63,
+      "hr": 34,
+      "yu": 1,
+      "ost": 2
+    },
+    "Karlovac": {
+      "hr": 79,
+      "srb": 17,
+      "yu": 1,
+      "slo": 1,
+      "ost": 2
+    },
+    "Vojnic": {
+      "srb": 90,
+      "hr": 7,
+      "yu": 1,
+      "ost": 2
+    },
+    "Gospic": {
+      "hr": 57,
+      "srb": 41,
+      "ost": 2
+    },
+    "Korenica": {
+      "srb": 75,
+      "hr": 23,
+      "ost": 2
+    },
+    "Benkovac": {
+      "srb": 57,
+      "hr": 42,
+      "ost": 1
+    },
+    "Zadar": {
+      "hr": 89,
+      "srb": 7,
+      "yu": 1,
+      "ita": 1,
+      "ost": 2
+    },
+    "Sibenik": {
+      "hr": 87,
+      "srb": 10,
+      "yu": 1,
+      "ost": 2
+    },
+    "Dubrovnik": {
+      "hr": 90,
+      "srb": 5,
+      "mus": 1,
+      "yu": 1,
+      "cg": 1,
+      "ost": 2
+    },
+    "Pula": {
+      "hr": 68,
+      "ita": 8,
+      "srb": 7,
+      "slo": 4,
+      "yu": 3,
+      "mus": 2,
+      "ost": 8
+    },
+    "Varazdin": {
+      "hr": 96,
+      "srb": 1,
+      "slo": 1,
+      "ost": 2
+    },
+    "Bjelovar": {
+      "hr": 78,
+      "srb": 12,
+      "yu": 1,
+      "ost": 9
+    },
+    "Beli Manastir": {
+      "hr": 38,
+      "mad": 28,
+      "srb": 24,
+      "nem": 2,
+      "yu": 2,
+      "ost": 6
+    },
+    "Bijeljina": {
+      "srb": 61,
+      "mus": 27,
+      "hr": 3,
+      "yu": 6,
+      "ost": 3
+    },
+    "Zvornik": {
+      "mus": 53,
+      "srb": 42,
+      "yu": 3,
+      "ost": 2
+    },
+    "Doboj": {
+      "srb": 39,
+      "mus": 32,
+      "hr": 20,
+      "yu": 7,
+      "ost": 2
+    },
+    "Prijedor": {
+      "srb": 46,
+      "mus": 33,
+      "hr": 11,
+      "yu": 8,
+      "ost": 2
+    },
+    "Bihac": {
+      "mus": 63,
+      "srb": 20,
+      "hr": 10,
+      "yu": 5,
+      "ost": 2
+    },
+    "Foca": {
+      "srb": 49,
+      "mus": 47,
+      "yu": 3,
+      "ost": 1
+    },
+    "Trebinje": {
+      "srb": 72,
+      "mus": 15,
+      "hr": 8,
+      "yu": 4,
+      "ost": 1
+    },
+    "Livno": {
+      "hr": 58,
+      "srb": 24,
+      "mus": 14,
+      "yu": 3,
+      "ost": 1
+    },
+    "Zenica": {
+      "mus": 47,
+      "hr": 22,
+      "srb": 21,
+      "yu": 7,
+      "ost": 3
+    },
+    "Travnik": {
+      "hr": 41,
+      "mus": 40,
+      "srb": 12,
+      "yu": 6,
+      "ost": 1
+    },
+    "Gorazde": {
+      "mus": 58,
+      "srb": 38,
+      "yu": 3,
+      "ost": 1
+    },
+    "Brcko": {
+      "mus": 38,
+      "hr": 27,
+      "srb": 25,
+      "yu": 8,
+      "ost": 2
+    },
+    "Siroki Brijeg": {
+      "hr": 99,
+      "ost": 1
+    },
+    "Derventa": {
+      "srb": 41,
+      "hr": 39,
+      "mus": 13,
+      "yu": 5,
+      "ost": 2
+    },
+    "Visegrad": {
+      "mus": 54,
+      "srb": 43,
+      "yu": 2,
+      "ost": 1
+    },
+    "Jajce": {
+      "hr": 37,
+      "mus": 33,
+      "srb": 24,
+      "yu": 5,
+      "ost": 1
+    },
+    "Drvar": {
+      "srb": 96,
+      "hr": 1,
+      "yu": 2,
+      "ost": 1
+    },
+    "Gradiska": {
+      "srb": 57,
+      "mus": 22,
+      "hr": 14,
+      "yu": 5,
+      "ost": 2
+    },
+    "Subotica": {
+      "mad": 46,
+      "hr": 30,
+      "srb": 14,
+      "yu": 2,
+      "cg": 2,
+      "ost": 6
+    },
+    "Zrenjanin": {
+      "srb": 63,
+      "mad": 22,
+      "rum": 3,
+      "slk": 3,
+      "cg": 2,
+      "yu": 1,
+      "ost": 6
+    },
+    "Sombor": {
+      "srb": 42,
+      "hr": 22,
+      "mad": 20,
+      "cg": 4,
+      "yu": 2,
+      "nem": 1,
+      "ost": 9
+    },
+    "Pancevo": {
+      "srb": 63,
+      "mad": 6,
+      "slk": 6,
+      "mak": 4,
+      "rum": 4,
+      "cg": 3,
+      "yu": 2,
+      "ost": 12
+    },
+    "Vrsac": {
+      "srb": 53,
+      "rum": 16,
+      "mad": 16,
+      "nem": 2,
+      "cg": 2,
+      "yu": 1,
+      "ost": 10
+    },
+    "Kikinda": {
+      "srb": 59,
+      "mad": 33,
+      "rum": 1,
+      "yu": 1,
+      "ost": 6
+    },
+    "Senta": {
+      "mad": 81,
+      "srb": 15,
+      "yu": 1,
+      "ost": 3
+    },
+    "Sremska Mitrovica": {
+      "srb": 80,
+      "hr": 12,
+      "slk": 2,
+      "yu": 2,
+      "ost": 4
+    },
+    "Sabac": {
+      "srb": 97,
+      "ost": 3
+    },
+    "Valjevo": {
+      "srb": 98,
+      "ost": 2
+    },
+    "Cacak": {
+      "srb": 97,
+      "cg": 1,
+      "ost": 2
+    },
+    "Kraljevo": {
+      "srb": 96,
+      "cg": 2,
+      "ost": 2
+    },
+    "Uzice": {
+      "srb": 97,
+      "cg": 1,
+      "ost": 2
+    },
+    "Smederevo": {
+      "srb": 95,
+      "rom": 2,
+      "ost": 3
+    },
+    "Zajecar": {
+      "srb": 89,
+      "rom": 2,
+      "ost": 9
+    },
+    "Leskovac": {
+      "srb": 95,
+      "rom": 3,
+      "ost": 2
+    },
+    "Vranje": {
+      "srb": 90,
+      "rom": 5,
+      "alb": 2,
+      "ost": 3
+    },
+    "Novi Pazar": {
+      "mus": 62,
+      "srb": 30,
+      "alb": 5,
+      "tur": 1,
+      "ost": 2
+    },
+    "Pirot": {
+      "srb": 93,
+      "bug": 3,
+      "rom": 2,
+      "ost": 2
+    },
+    "Dimitrovgrad": {
+      "bug": 80,
+      "srb": 17,
+      "ost": 3
+    },
+    "Presevo": {
+      "alb": 70,
+      "srb": 25,
+      "rom": 3,
+      "ost": 2
+    },
+    "Prizren": {
+      "alb": 66,
+      "srb": 10,
+      "tur": 10,
+      "mus": 9,
+      "rom": 3,
+      "ost": 2
+    },
+    "Pec": {
+      "alb": 61,
+      "srb": 21,
+      "cg": 12,
+      "mus": 3,
+      "rom": 2,
+      "ost": 1
+    },
+    "Kosovska Mitrovica": {
+      "alb": 57,
+      "srb": 33,
+      "cg": 4,
+      "mus": 2,
+      "rom": 2,
+      "ost": 2
+    },
+    "Gnjilane": {
+      "alb": 60,
+      "srb": 36,
+      "rom": 2,
+      "ost": 2
+    },
+    "Urosevac": {
+      "alb": 70,
+      "srb": 26,
+      "rom": 2,
+      "ost": 2
+    },
+    "Djakovica": {
+      "alb": 90,
+      "srb": 3,
+      "cg": 3,
+      "rom": 3,
+      "ost": 1
+    },
+    "Pljevlja": {
+      "cg": 60,
+      "mus": 26,
+      "srb": 12,
+      "ost": 2
+    },
+    "Bijelo Polje": {
+      "cg": 48,
+      "mus": 42,
+      "srb": 8,
+      "ost": 2
+    },
+    "Berane": {
+      "cg": 62,
+      "mus": 25,
+      "srb": 10,
+      "alb": 2,
+      "ost": 1
+    },
+    "Herceg Novi": {
+      "cg": 55,
+      "srb": 30,
+      "hr": 9,
+      "yu": 2,
+      "ost": 4
+    },
+    "Kotor": {
+      "cg": 58,
+      "hr": 25,
+      "srb": 12,
+      "ost": 5
+    },
+    "Bar": {
+      "cg": 62,
+      "alb": 18,
+      "mus": 15,
+      "srb": 3,
+      "ost": 2
+    },
+    "Ulcinj": {
+      "alb": 70,
+      "cg": 18,
+      "mus": 8,
+      "ost": 4
+    },
+    "Cetinje": {
+      "cg": 97,
+      "srb": 2,
+      "ost": 1
+    },
+    "Rozaje": {
+      "mus": 88,
+      "cg": 8,
+      "alb": 3,
+      "ost": 1
+    },
+    "Tetovo": {
+      "alb": 58,
+      "mak": 34,
+      "tur": 6,
+      "ost": 2
+    },
+    "Gostivar": {
+      "alb": 52,
+      "mak": 33,
+      "tur": 12,
+      "ost": 3
+    },
+    "Kumanovo": {
+      "mak": 62,
+      "alb": 24,
+      "srb": 11,
+      "rom": 2,
+      "ost": 1
+    },
+    "Stip": {
+      "mak": 90,
+      "tur": 6,
+      "rom": 2,
+      "ost": 2
+    },
+    "Prilep": {
+      "mak": 95,
+      "tur": 2,
+      "rom": 2,
+      "ost": 1
+    },
+    "Strumica": {
+      "mak": 85,
+      "tur": 12,
+      "ost": 3
+    },
+    "Veles": {
+      "mak": 91,
+      "tur": 5,
+      "srb": 2,
+      "ost": 2
+    },
+    "Kicevo": {
+      "mak": 52,
+      "alb": 43,
+      "tur": 4,
+      "ost": 1
+    },
+    "Debar": {
+      "alb": 76,
+      "mak": 14,
+      "tur": 8,
+      "ost": 2
+    },
+    "Struga": {
+      "mak": 58,
+      "alb": 38,
+      "tur": 2,
+      "ost": 2
+    },
+    "Pleven": {
+      "bug": 95,
+      "rom": 3,
+      "ost": 2
+    },
+    "Sumen": {
+      "bug": 70,
+      "tur": 25,
+      "rom": 3,
+      "ost": 2
+    },
+    "Razgrad": {
+      "tur": 52,
+      "bug": 43,
+      "rom": 3,
+      "ost": 2
+    },
+    "Krdzali": {
+      "tur": 68,
+      "bug": 30,
+      "ost": 2
+    },
+    "Haskovo": {
+      "bug": 82,
+      "tur": 15,
+      "ost": 3
+    },
+    "Blagoevgrad": {
+      "mak": 60,
+      "bug": 38,
+      "ost": 2
+    },
+    "Vidin": {
+      "bug": 94,
+      "rum": 2,
+      "ost": 4
+    },
+    "Tolbuhin": {
+      "bug": 80,
+      "tur": 10,
+      "rum": 3,
+      "ost": 7
+    },
+    "Silistra": {
+      "bug": 70,
+      "tur": 22,
+      "rum": 4,
+      "ost": 4
+    },
+    "Smoljan": {
+      "bug": 98,
+      "ost": 2
+    },
+    "Veliko Trnovo": {
+      "bug": 97,
+      "ost": 3
+    },
+    "Sliven": {
+      "bug": 88,
+      "rom": 7,
+      "tur": 3,
+      "ost": 2
+    },
+    "Kjustendil": {
+      "bug": 96,
+      "mak": 2,
+      "ost": 2
+    },
+    "Vraca": {
+      "bug": 96,
+      "rom": 2,
+      "ost": 2
+    },
+    "Florina": {
+      "gr": 70,
+      "mak": 28,
+      "ost": 2
+    },
+    "Kastorija": {
+      "gr": 75,
+      "mak": 23,
+      "ost": 2
+    },
+    "Edesa": {
+      "gr": 75,
+      "mak": 23,
+      "ost": 2
+    },
+    "Kilkis": {
+      "gr": 92,
+      "mak": 6,
+      "ost": 2
+    },
+    "Komotini": {
+      "gr": 50,
+      "tur": 48,
+      "ost": 2
+    },
+    "Ksanti": {
+      "gr": 58,
+      "tur": 40,
+      "ost": 2
+    },
+    "Aleksandrupolis": {
+      "gr": 95,
+      "tur": 3,
+      "ost": 2
+    },
+    "Ser": {
+      "gr": 99,
+      "ost": 1
+    },
+    "Drama": {
+      "gr": 99,
+      "ost": 1
+    },
+    "Kozani": {
+      "gr": 99,
+      "ost": 1
+    },
+    "Volos": {
+      "gr": 99,
+      "ost": 1
+    },
+    "Trikala": {
+      "gr": 97,
+      "ost": 3
+    },
+    "Lamija": {
+      "gr": 99,
+      "ost": 1
+    },
+    "Igumenica": {
+      "gr": 97,
+      "alb": 2,
+      "ost": 1
+    },
+    "Agrinio": {
+      "gr": 99,
+      "ost": 1
+    },
+    "Kalamata": {
+      "gr": 100
+    },
+    "Tripolis": {
+      "gr": 100
+    },
+    "Korint": {
+      "gr": 100
+    },
+    "Korca": {
+      "alb": 93,
+      "gr": 2,
+      "mak": 1,
+      "ost": 4
+    },
+    "Djirokastra": {
+      "alb": 68,
+      "gr": 30,
+      "ost": 2
+    },
+    "Saranda": {
+      "alb": 55,
+      "gr": 43,
+      "ost": 2
+    },
+    "Valona": {
+      "alb": 98,
+      "ost": 2
+    },
+    "Elbasan": {
+      "alb": 99,
+      "ost": 1
+    },
+    "Berat": {
+      "alb": 98,
+      "ost": 2
+    },
+    "Kukes": {
+      "alb": 100
+    },
+    "Fier": {
+      "alb": 96,
+      "ost": 4
+    },
+    "Ljes": {
+      "alb": 100
+    },
+    "Pogradec": {
+      "alb": 93,
+      "mak": 5,
+      "ost": 2
+    },
+    "Oradea": {
+      "mad": 50,
+      "rum": 47,
+      "jev": 1,
+      "ost": 2
+    },
+    "Arad": {
+      "rum": 65,
+      "mad": 25,
+      "nem": 5,
+      "srb": 1,
+      "ost": 4
+    },
+    "Sibiu": {
+      "rum": 72,
+      "nem": 20,
+      "mad": 5,
+      "ost": 3
+    },
+    "Targu Mures": {
+      "mad": 74,
+      "rum": 23,
+      "ost": 3
+    },
+    "Sfantu Gheorghe": {
+      "mad": 85,
+      "rum": 14,
+      "ost": 1
+    },
+    "Miercurea Ciuc": {
+      "mad": 90,
+      "rum": 9,
+      "ost": 1
+    },
+    "Satu Mare": {
+      "rum": 52,
+      "mad": 42,
+      "nem": 3,
+      "ost": 3
+    },
+    "Baja Mare": {
+      "rum": 70,
+      "mad": 25,
+      "ukr": 2,
+      "ost": 3
+    },
+    "Sucava": {
+      "rum": 93,
+      "ukr": 3,
+      "ost": 4
+    },
+    "Ploesti": {
+      "rum": 97,
+      "ost": 3
+    },
+    "Pitesti": {
+      "rum": 99,
+      "ost": 1
+    },
+    "Tulca": {
+      "rum": 82,
+      "ukr": 6,
+      "tur": 2,
+      "ost": 10
+    },
+    "Bakau": {
+      "rum": 95,
+      "mad": 2,
+      "ost": 3
+    },
+    "Resica": {
+      "rum": 70,
+      "nem": 18,
+      "mad": 5,
+      "hr": 2,
+      "ost": 5
+    },
+    "Turnu Severin": {
+      "rum": 95,
+      "srb": 1,
+      "ost": 4
+    },
+    "Hunedoara": {
+      "rum": 82,
+      "mad": 12,
+      "nem": 3,
+      "ost": 3
+    },
+    "Budimpesta": {
+      "mad": 95,
+      "rom": 1.5,
+      "nem": 0.7,
+      "slk": 0.3,
+      "ost": 2.5
+    },
+    "Debrecin": {
+      "mad": 97.5,
+      "rom": 1,
+      "rum": 0.2,
+      "ost": 1.3
+    },
+    "Miskolc": {
+      "mad": 93.5,
+      "rom": 4.5,
+      "slk": 0.4,
+      "ost": 1.6
+    },
+    "Segedin": {
+      "mad": 97,
+      "rom": 0.9,
+      "srb": 0.4,
+      "ost": 1.7
+    },
+    "Pecuj": {
+      "mad": 92,
+      "nem": 3.5,
+      "hr": 1.5,
+      "rom": 1.5,
+      "ost": 1.5
     }
+  },
+  "populations": {
+    "Ljubljana": 135000,
+    "Koper": 40000,
+    "Maribor": 100000,
+    "Zagreb": 430000,
+    "Split": 120000,
+    "Osijek": 100000,
+    "Rijeka": 120000,
+    "Knin": 41000,
+    "Sarajevo": 220000,
+    "Banja Luka": 150000,
+    "Mostar": 70000,
+    "Tuzla": 90000,
+    "Beograd": 650000,
+    "Novi Sad": 145000,
+    "Nis": 125000,
+    "Pristina": 70000,
+    "Kragujevac": 100000,
+    "Titograd": 65000,
+    "Niksic": 55000,
+    "Skopje": 230000,
+    "Bitola": 110000,
+    "Ohrid": 40000,
+    "Sofija": 900000,
+    "Plovdiv": 330000,
+    "Varna": 250000,
+    "Burgas": 220000,
+    "Ruse": 180000,
+    "Stara Zagora": 210000,
+    "Atina": 1850000,
+    "Solun": 550000,
+    "Patras": 250000,
+    "Kavala": 140000,
+    "Janjina": 155000,
+    "Larisa": 210000,
+    "Tirana": 250000,
+    "Skadar": 160000,
+    "Drac": 150000,
+    "Bukurest": 1300000,
+    "Kluz": 450000,
+    "Temisvar": 450000,
+    "Jasi": 400000,
+    "Konstanca": 350000,
+    "Brasov": 400000,
+    "Krajova": 450000,
+    "Galac": 300000,
+    "Celje": 70000,
+    "Kranj": 60000,
+    "Novo Mesto": 45000,
+    "Murska Sobota": 60000,
+    "Vukovar": 80000,
+    "Vinkovci": 90000,
+    "Slavonski Brod": 85000,
+    "Pakrac": 30000,
+    "Sisak": 75000,
+    "Glina": 30000,
+    "Karlovac": 70000,
+    "Vojnic": 20000,
+    "Gospic": 40000,
+    "Korenica": 15000,
+    "Benkovac": 40000,
+    "Zadar": 70000,
+    "Sibenik": 70000,
+    "Dubrovnik": 50000,
+    "Pula": 70000,
+    "Varazdin": 75000,
+    "Bjelovar": 65000,
+    "Beli Manastir": 50000,
+    "Bijeljina": 75000,
+    "Zvornik": 60000,
+    "Doboj": 75000,
+    "Prijedor": 90000,
+    "Bihac": 45000,
+    "Foca": 50000,
+    "Trebinje": 30000,
+    "Livno": 40000,
+    "Zenica": 90000,
+    "Travnik": 45000,
+    "Gorazde": 30000,
+    "Brcko": 65000,
+    "Siroki Brijeg": 25000,
+    "Derventa": 50000,
+    "Visegrad": 25000,
+    "Jajce": 35000,
+    "Drvar": 20000,
+    "Gradiska": 45000,
+    "Subotica": 120000,
+    "Zrenjanin": 130000,
+    "Sombor": 95000,
+    "Pancevo": 100000,
+    "Vrsac": 60000,
+    "Kikinda": 70000,
+    "Senta": 35000,
+    "Sremska Mitrovica": 75000,
+    "Sabac": 105000,
+    "Valjevo": 85000,
+    "Cacak": 95000,
+    "Kraljevo": 100000,
+    "Uzice": 70000,
+    "Smederevo": 75000,
+    "Zajecar": 65000,
+    "Leskovac": 140000,
+    "Vranje": 75000,
+    "Novi Pazar": 60000,
+    "Pirot": 70000,
+    "Dimitrovgrad": 15000,
+    "Presevo": 25000,
+    "Prizren": 100000,
+    "Pec": 85000,
+    "Kosovska Mitrovica": 80000,
+    "Gnjilane": 70000,
+    "Urosevac": 65000,
+    "Djakovica": 70000,
+    "Pljevlja": 45000,
+    "Bijelo Polje": 45000,
+    "Berane": 40000,
+    "Herceg Novi": 18000,
+    "Kotor": 20000,
+    "Bar": 25000,
+    "Ulcinj": 17000,
+    "Cetinje": 25000,
+    "Rozaje": 18000,
+    "Tetovo": 85000,
+    "Gostivar": 60000,
+    "Kumanovo": 90000,
+    "Stip": 50000,
+    "Prilep": 85000,
+    "Strumica": 70000,
+    "Veles": 55000,
+    "Kicevo": 40000,
+    "Debar": 20000,
+    "Struga": 40000,
+    "Pleven": 180000,
+    "Sumen": 160000,
+    "Razgrad": 150000,
+    "Krdzali": 160000,
+    "Haskovo": 160000,
+    "Blagoevgrad": 160000,
+    "Vidin": 110000,
+    "Tolbuhin": 180000,
+    "Silistra": 110000,
+    "Smoljan": 110000,
+    "Veliko Trnovo": 160000,
+    "Sliven": 120000,
+    "Kjustendil": 120000,
+    "Vraca": 140000,
+    "Florina": 65000,
+    "Kastorija": 45000,
+    "Edesa": 120000,
+    "Kilkis": 85000,
+    "Komotini": 110000,
+    "Ksanti": 90000,
+    "Aleksandrupolis": 140000,
+    "Ser": 250000,
+    "Drama": 120000,
+    "Kozani": 190000,
+    "Volos": 210000,
+    "Trikala": 140000,
+    "Lamija": 160000,
+    "Igumenica": 60000,
+    "Agrinio": 230000,
+    "Kalamata": 210000,
+    "Tripolis": 135000,
+    "Korint": 115000,
+    "Korca": 150000,
+    "Djirokastra": 60000,
+    "Saranda": 50000,
+    "Valona": 110000,
+    "Elbasan": 140000,
+    "Berat": 120000,
+    "Kukes": 60000,
+    "Fier": 130000,
+    "Ljes": 50000,
+    "Pogradec": 40000,
+    "Oradea": 450000,
+    "Arad": 400000,
+    "Sibiu": 300000,
+    "Targu Mures": 450000,
+    "Sfantu Gheorghe": 180000,
+    "Miercurea Ciuc": 280000,
+    "Satu Mare": 330000,
+    "Baja Mare": 400000,
+    "Sucava": 520000,
+    "Ploesti": 620000,
+    "Pitesti": 450000,
+    "Tulca": 220000,
+    "Bakau": 500000,
+    "Resica": 300000,
+    "Turnu Severin": 270000,
+    "Hunedoara": 380000
   }
 }

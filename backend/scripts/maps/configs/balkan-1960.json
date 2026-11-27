@@ -1,0 +1,2086 @@
+{
+  "id": "balkan-1960",
+  "name": "Balkan 1960",
+  "description": "Stvarna geografija Balkana (Natural Earth): FNR Jugoslavija sa sest republika, Madjarska, Bugarska, Grcka, Albanija i Rumunija. Granice, gradovi, Dunav i druge rijeke su na stvarnim mjestima; povrsine su stvarne (1 celija = 100 km², Grcka bez ostrva).",
+  "suggestedStartYear": 1960,
+  "seed": "natural-earth-balkan-1960",
+  "bbox": [
+    13,
+    34.8,
+    30,
+    48.6
+  ],
+  "forestShare": 0.22,
+  "minPiece": 1,
+  "countriesResolution": "50m",
+  "states": [
+    {
+      "name": "FNR Jugoslavija",
+      "type": "confederation",
+      "color": "#c8553d",
+      "startingBudgetEur": 0,
+      "memberStates": [
+        {
+          "name": "NR Slovenija",
+          "color": "#96402e",
+          "startingBudgetEur": 0,
+          "contributionPercent": 95,
+          "iso": [
+            "SVN"
+          ],
+          "cities": [
+            [
+              "Ljubljana",
+              46.056,
+              14.508
+            ],
+            [
+              "Koper",
+              45.548,
+              13.73
+            ],
+            [
+              "Maribor",
+              46.554,
+              15.646
+            ],
+            [
+              "Celje",
+              46.231,
+              15.26
+            ],
+            [
+              "Kranj",
+              46.239,
+              14.355
+            ],
+            [
+              "Novo Mesto",
+              45.804,
+              15.169
+            ],
+            [
+              "Murska Sobota",
+              46.662,
+              16.166
+            ]
+          ]
+        },
+        {
+          "name": "NR Hrvatska",
+          "color": "#aa4834",
+          "startingBudgetEur": 0,
+          "contributionPercent": 95,
+          "iso": [
+            "HRV"
+          ],
+          "cities": [
+            [
+              "Zagreb",
+              45.815,
+              15.982
+            ],
+            [
+              "Split",
+              43.508,
+              16.44
+            ],
+            [
+              "Osijek",
+              45.555,
+              18.695
+            ],
+            [
+              "Rijeka",
+              45.327,
+              14.442
+            ],
+            [
+              "Knin",
+              44.04,
+              16.197
+            ],
+            [
+              "Vukovar",
+              45.351,
+              19.002
+            ],
+            [
+              "Vinkovci",
+              45.288,
+              18.805
+            ],
+            [
+              "Slavonski Brod",
+              45.16,
+              18.016
+            ],
+            [
+              "Pakrac",
+              45.437,
+              17.189
+            ],
+            [
+              "Sisak",
+              45.466,
+              16.378
+            ],
+            [
+              "Glina",
+              45.338,
+              16.093
+            ],
+            [
+              "Karlovac",
+              45.487,
+              15.548
+            ],
+            [
+              "Vojnic",
+              45.326,
+              15.7
+            ],
+            [
+              "Gospic",
+              44.546,
+              15.374
+            ],
+            [
+              "Korenica",
+              44.744,
+              15.708
+            ],
+            [
+              "Benkovac",
+              44.034,
+              15.613
+            ],
+            [
+              "Zadar",
+              44.119,
+              15.231
+            ],
+            [
+              "Sibenik",
+              43.735,
+              15.89
+            ],
+            [
+              "Dubrovnik",
+              42.65,
+              18.094
+            ],
+            [
+              "Pula",
+              44.866,
+              13.85
+            ],
+            [
+              "Varazdin",
+              46.305,
+              16.336
+            ],
+            [
+              "Bjelovar",
+              45.898,
+              16.849
+            ],
+            [
+              "Beli Manastir",
+              45.77,
+              18.604
+            ]
+          ]
+        },
+        {
+          "name": "NR Bosna i Hercegovina",
+          "color": "#be513a",
+          "startingBudgetEur": 0,
+          "contributionPercent": 95,
+          "iso": [
+            "BIH"
+          ],
+          "cities": [
+            [
+              "Sarajevo",
+              43.856,
+              18.413
+            ],
+            [
+              "Banja Luka",
+              44.772,
+              17.191
+            ],
+            [
+              "Mostar",
+              43.343,
+              17.808
+            ],
+            [
+              "Tuzla",
+              44.538,
+              18.676
+            ],
+            [
+              "Bijeljina",
+              44.757,
+              19.216
+            ],
+            [
+              "Zvornik",
+              44.386,
+              19.102
+            ],
+            [
+              "Doboj",
+              44.731,
+              18.088
+            ],
+            [
+              "Prijedor",
+              44.98,
+              16.714
+            ],
+            [
+              "Bihac",
+              44.812,
+              15.868
+            ],
+            [
+              "Foca",
+              43.506,
+              18.778
+            ],
+            [
+              "Trebinje",
+              42.711,
+              18.344
+            ],
+            [
+              "Livno",
+              43.827,
+              17.008
+            ],
+            [
+              "Zenica",
+              44.203,
+              17.908
+            ],
+            [
+              "Travnik",
+              44.226,
+              17.666
+            ],
+            [
+              "Gorazde",
+              43.668,
+              18.976
+            ],
+            [
+              "Brcko",
+              44.873,
+              18.81
+            ],
+            [
+              "Siroki Brijeg",
+              43.383,
+              17.594
+            ],
+            [
+              "Derventa",
+              44.978,
+              17.908
+            ],
+            [
+              "Visegrad",
+              43.783,
+              19.291
+            ],
+            [
+              "Jajce",
+              44.342,
+              17.271
+            ],
+            [
+              "Drvar",
+              44.374,
+              16.381
+            ],
+            [
+              "Gradiska",
+              45.145,
+              17.252
+            ]
+          ]
+        },
+        {
+          "name": "NR Srbija",
+          "color": "#cc614b",
+          "startingBudgetEur": 0,
+          "contributionPercent": 95,
+          "iso": [
+            "SRB"
+          ],
+          "cities": [
+            [
+              "Beograd",
+              44.817,
+              20.457
+            ],
+            [
+              "Novi Sad",
+              45.267,
+              19.833
+            ],
+            [
+              "Nis",
+              43.321,
+              21.896
+            ],
+            [
+              "Pristina",
+              42.663,
+              21.164
+            ],
+            [
+              "Kragujevac",
+              44.012,
+              20.911
+            ],
+            [
+              "Subotica",
+              46.1,
+              19.665
+            ],
+            [
+              "Zrenjanin",
+              45.381,
+              20.39
+            ],
+            [
+              "Sombor",
+              45.774,
+              19.112
+            ],
+            [
+              "Pancevo",
+              44.871,
+              20.64
+            ],
+            [
+              "Vrsac",
+              45.117,
+              21.303
+            ],
+            [
+              "Kikinda",
+              45.83,
+              20.465
+            ],
+            [
+              "Senta",
+              45.927,
+              20.077
+            ],
+            [
+              "Sremska Mitrovica",
+              44.976,
+              19.612
+            ],
+            [
+              "Sabac",
+              44.756,
+              19.694
+            ],
+            [
+              "Valjevo",
+              44.272,
+              19.89
+            ],
+            [
+              "Cacak",
+              43.891,
+              20.35
+            ],
+            [
+              "Kraljevo",
+              43.724,
+              20.687
+            ],
+            [
+              "Uzice",
+              43.856,
+              19.848
+            ],
+            [
+              "Smederevo",
+              44.665,
+              20.927
+            ],
+            [
+              "Zajecar",
+              43.904,
+              22.284
+            ],
+            [
+              "Leskovac",
+              42.998,
+              21.946
+            ],
+            [
+              "Vranje",
+              42.551,
+              21.9
+            ],
+            [
+              "Novi Pazar",
+              43.137,
+              20.512
+            ],
+            [
+              "Pirot",
+              43.153,
+              22.586
+            ],
+            [
+              "Dimitrovgrad",
+              43.016,
+              22.776
+            ],
+            [
+              "Presevo",
+              42.309,
+              21.649
+            ],
+            [
+              "Prizren",
+              42.213,
+              20.739
+            ],
+            [
+              "Pec",
+              42.659,
+              20.288
+            ],
+            [
+              "Kosovska Mitrovica",
+              42.891,
+              20.866
+            ],
+            [
+              "Gnjilane",
+              42.464,
+              21.469
+            ],
+            [
+              "Urosevac",
+              42.37,
+              21.155
+            ],
+            [
+              "Djakovica",
+              42.38,
+              20.431
+            ]
+          ]
+        },
+        {
+          "name": "NR Crna Gora",
+          "color": "#d47966",
+          "startingBudgetEur": 0,
+          "contributionPercent": 95,
+          "iso": [
+            "MNE"
+          ],
+          "cities": [
+            [
+              "Titograd",
+              42.441,
+              19.263
+            ],
+            [
+              "Niksic",
+              42.773,
+              18.944
+            ],
+            [
+              "Pljevlja",
+              43.357,
+              19.358
+            ],
+            [
+              "Bijelo Polje",
+              43.033,
+              19.746
+            ],
+            [
+              "Berane",
+              42.843,
+              19.873
+            ],
+            [
+              "Herceg Novi",
+              42.453,
+              18.537
+            ],
+            [
+              "Kotor",
+              42.424,
+              18.771
+            ],
+            [
+              "Bar",
+              42.093,
+              19.1
+            ],
+            [
+              "Ulcinj",
+              41.929,
+              19.224
+            ],
+            [
+              "Cetinje",
+              42.391,
+              18.923
+            ],
+            [
+              "Rozaje",
+              42.833,
+              20.167
+            ]
+          ]
+        },
+        {
+          "name": "NR Makedonija",
+          "color": "#db9181",
+          "startingBudgetEur": 0,
+          "contributionPercent": 95,
+          "iso": [
+            "MKD"
+          ],
+          "cities": [
+            [
+              "Skopje",
+              41.998,
+              21.425
+            ],
+            [
+              "Bitola",
+              41.031,
+              21.335
+            ],
+            [
+              "Ohrid",
+              41.117,
+              20.802
+            ],
+            [
+              "Tetovo",
+              42.01,
+              20.971
+            ],
+            [
+              "Gostivar",
+              41.796,
+              20.908
+            ],
+            [
+              "Kumanovo",
+              42.132,
+              21.714
+            ],
+            [
+              "Stip",
+              41.746,
+              22.196
+            ],
+            [
+              "Prilep",
+              41.346,
+              21.554
+            ],
+            [
+              "Strumica",
+              41.437,
+              22.643
+            ],
+            [
+              "Veles",
+              41.716,
+              21.775
+            ],
+            [
+              "Kicevo",
+              41.512,
+              20.959
+            ],
+            [
+              "Debar",
+              41.525,
+              20.524
+            ],
+            [
+              "Struga",
+              41.178,
+              20.676
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "name": "NR Bugarska",
+      "iso": [
+        "BGR"
+      ],
+      "color": "#2f6f9f",
+      "startingBudgetEur": 0,
+      "cities": [
+        [
+          "Sofija",
+          42.698,
+          23.322
+        ],
+        [
+          "Plovdiv",
+          42.135,
+          24.745
+        ],
+        [
+          "Varna",
+          43.214,
+          27.914
+        ],
+        [
+          "Burgas",
+          42.505,
+          27.462
+        ],
+        [
+          "Ruse",
+          43.848,
+          25.954
+        ],
+        [
+          "Stara Zagora",
+          42.425,
+          25.634
+        ],
+        [
+          "Pleven",
+          43.417,
+          24.607
+        ],
+        [
+          "Sumen",
+          43.271,
+          26.936
+        ],
+        [
+          "Razgrad",
+          43.533,
+          26.524
+        ],
+        [
+          "Krdzali",
+          41.65,
+          25.378
+        ],
+        [
+          "Haskovo",
+          41.934,
+          25.556
+        ],
+        [
+          "Blagoevgrad",
+          42.021,
+          23.094
+        ],
+        [
+          "Vidin",
+          43.992,
+          22.883
+        ],
+        [
+          "Tolbuhin",
+          43.572,
+          27.828
+        ],
+        [
+          "Silistra",
+          44.117,
+          27.261
+        ],
+        [
+          "Smoljan",
+          41.577,
+          24.701
+        ],
+        [
+          "Veliko Trnovo",
+          43.081,
+          25.629
+        ],
+        [
+          "Sliven",
+          42.682,
+          26.322
+        ],
+        [
+          "Kjustendil",
+          42.284,
+          22.691
+        ],
+        [
+          "Vraca",
+          43.21,
+          23.552
+        ]
+      ]
+    },
+    {
+      "name": "Kraljevina Grcka",
+      "iso": [
+        "GRC"
+      ],
+      "color": "#5b8e3e",
+      "startingBudgetEur": 0,
+      "cities": [
+        [
+          "Atina",
+          37.984,
+          23.728
+        ],
+        [
+          "Solun",
+          40.64,
+          22.944
+        ],
+        [
+          "Patras",
+          38.246,
+          21.735
+        ],
+        [
+          "Kavala",
+          40.937,
+          24.413
+        ],
+        [
+          "Janjina",
+          39.665,
+          20.853
+        ],
+        [
+          "Larisa",
+          39.639,
+          22.419
+        ],
+        [
+          "Florina",
+          40.782,
+          21.409
+        ],
+        [
+          "Kastorija",
+          40.517,
+          21.268
+        ],
+        [
+          "Edesa",
+          40.802,
+          22.044
+        ],
+        [
+          "Kilkis",
+          40.993,
+          22.875
+        ],
+        [
+          "Komotini",
+          41.12,
+          25.405
+        ],
+        [
+          "Ksanti",
+          41.135,
+          24.888
+        ],
+        [
+          "Aleksandrupolis",
+          40.848,
+          25.874
+        ],
+        [
+          "Ser",
+          41.085,
+          23.548
+        ],
+        [
+          "Drama",
+          41.15,
+          24.147
+        ],
+        [
+          "Kozani",
+          40.301,
+          21.789
+        ],
+        [
+          "Volos",
+          39.362,
+          22.942
+        ],
+        [
+          "Trikala",
+          39.555,
+          21.768
+        ],
+        [
+          "Lamija",
+          38.9,
+          22.434
+        ],
+        [
+          "Igumenica",
+          39.503,
+          20.265
+        ],
+        [
+          "Agrinio",
+          38.621,
+          21.408
+        ],
+        [
+          "Kalamata",
+          37.039,
+          22.114
+        ],
+        [
+          "Tripolis",
+          37.51,
+          22.372
+        ],
+        [
+          "Korint",
+          37.94,
+          22.932
+        ]
+      ]
+    },
+    {
+      "name": "NR Albanija",
+      "iso": [
+        "ALB"
+      ],
+      "color": "#8a5a9e",
+      "startingBudgetEur": 0,
+      "cities": [
+        [
+          "Tirana",
+          41.328,
+          19.818
+        ],
+        [
+          "Skadar",
+          42.068,
+          19.512
+        ],
+        [
+          "Drac",
+          41.323,
+          19.441
+        ],
+        [
+          "Korca",
+          40.618,
+          20.781
+        ],
+        [
+          "Djirokastra",
+          40.076,
+          20.139
+        ],
+        [
+          "Saranda",
+          39.875,
+          20.005
+        ],
+        [
+          "Valona",
+          40.467,
+          19.49
+        ],
+        [
+          "Elbasan",
+          41.112,
+          20.082
+        ],
+        [
+          "Berat",
+          40.705,
+          19.952
+        ],
+        [
+          "Kukes",
+          42.077,
+          20.422
+        ],
+        [
+          "Fier",
+          40.723,
+          19.556
+        ],
+        [
+          "Ljes",
+          41.783,
+          19.646
+        ],
+        [
+          "Pogradec",
+          40.903,
+          20.653
+        ]
+      ]
+    },
+    {
+      "name": "NR Rumunija",
+      "iso": [
+        "ROU"
+      ],
+      "color": "#d08a2e",
+      "startingBudgetEur": 0,
+      "cities": [
+        [
+          "Bukurest",
+          44.426,
+          26.102
+        ],
+        [
+          "Kluz",
+          46.77,
+          23.59
+        ],
+        [
+          "Temisvar",
+          45.748,
+          21.208
+        ],
+        [
+          "Jasi",
+          47.158,
+          27.601
+        ],
+        [
+          "Konstanca",
+          44.16,
+          28.634
+        ],
+        [
+          "Brasov",
+          45.652,
+          25.606
+        ],
+        [
+          "Krajova",
+          44.33,
+          23.795
+        ],
+        [
+          "Galac",
+          45.435,
+          28.008
+        ],
+        [
+          "Oradea",
+          47.047,
+          21.919
+        ],
+        [
+          "Arad",
+          46.186,
+          21.312
+        ],
+        [
+          "Sibiu",
+          45.793,
+          24.152
+        ],
+        [
+          "Targu Mures",
+          46.545,
+          24.557
+        ],
+        [
+          "Sfantu Gheorghe",
+          45.865,
+          25.788
+        ],
+        [
+          "Miercurea Ciuc",
+          46.358,
+          25.802
+        ],
+        [
+          "Satu Mare",
+          47.792,
+          22.885
+        ],
+        [
+          "Baja Mare",
+          47.658,
+          23.568
+        ],
+        [
+          "Sucava",
+          47.651,
+          26.256
+        ],
+        [
+          "Ploesti",
+          44.946,
+          26.036
+        ],
+        [
+          "Pitesti",
+          44.857,
+          24.869
+        ],
+        [
+          "Tulca",
+          45.179,
+          28.805
+        ],
+        [
+          "Bakau",
+          46.567,
+          26.914
+        ],
+        [
+          "Resica",
+          45.301,
+          21.889
+        ],
+        [
+          "Turnu Severin",
+          44.631,
+          22.656
+        ],
+        [
+          "Hunedoara",
+          45.75,
+          22.9
+        ]
+      ]
+    },
+    {
+      "name": "Madjarska",
+      "iso": [
+        "HUN"
+      ],
+      "color": "#8f9e45",
+      "startingBudgetEur": 0,
+      "cities": [
+        [
+          "Budimpesta",
+          47.498,
+          19.04
+        ],
+        [
+          "Debrecin",
+          47.531,
+          21.639
+        ],
+        [
+          "Miskolc",
+          48.103,
+          20.778
+        ],
+        [
+          "Segedin",
+          46.253,
+          20.148
+        ],
+        [
+          "Pecuj",
+          46.072,
+          18.233
+        ]
+      ]
+    }
+  ],
+  "scenario": {
+    "startingInfrastructure": 50,
+    "unMembers": [
+      "FNR Jugoslavija",
+      "NR Bugarska",
+      "Kraljevina Grcka",
+      "NR Albanija",
+      "NR Rumunija",
+      "Madjarska"
+    ],
+    "armies": {
+      "FNR Jugoslavija": [],
+      "NR Slovenija": [],
+      "NR Hrvatska": [],
+      "NR Bosna i Hercegovina": [],
+      "NR Srbija": [],
+      "NR Crna Gora": [],
+      "NR Makedonija": [],
+      "NR Bugarska": [],
+      "Kraljevina Grcka": [],
+      "NR Albanija": [],
+      "NR Rumunija": [],
+      "Madjarska": []
+    },
+    "armyNames": {
+      "FNR Jugoslavija": [
+        "Jugoslovenska narodna armija"
+      ],
+      "NR Slovenija": [
+        "Teritorijalna odbrana Slovenije"
+      ],
+      "NR Hrvatska": [
+        "Teritorijalna odbrana Hrvatske"
+      ],
+      "NR Bosna i Hercegovina": [
+        "Teritorijalna odbrana Bosne i Hercegovine"
+      ],
+      "NR Srbija": [
+        "Teritorijalna odbrana Srbije"
+      ],
+      "NR Crna Gora": [
+        "Teritorijalna odbrana Crne Gore"
+      ],
+      "NR Makedonija": [
+        "Teritorijalna odbrana Makedonije"
+      ],
+      "NR Bugarska": [
+        "Bugarska narodna armija"
+      ],
+      "Kraljevina Grcka": [
+        "Helenska vojska"
+      ],
+      "NR Albanija": [
+        "Narodna armija Albanije"
+      ],
+      "NR Rumunija": [
+        "Rumunska narodna armija"
+      ],
+      "Madjarska": [
+        "Madjarska vojska"
+      ]
+    },
+    "relations": [],
+    "treaties": [],
+    "confederationRules": {
+      "NR Slovenija": {
+        "unAllowed": false,
+        "armyAllowed": false,
+        "armyLimit": 0,
+        "powerBias": 10,
+        "independenceDesire": 15,
+        "stanceSchedule": [
+          {
+            "fromYear": 1960,
+            "toYear": 1966,
+            "powerBias": 10,
+            "independenceDesire": 15,
+            "note": "Centralizam Rankovicevog perioda"
+          },
+          {
+            "fromYear": 1967,
+            "toYear": 1979,
+            "powerBias": -10,
+            "independenceDesire": 25,
+            "note": "Reforma i Ustav 1974 — jos u federaciji"
+          },
+          {
+            "fromYear": 1980,
+            "toYear": 1984,
+            "powerBias": -25,
+            "independenceDesire": 45,
+            "note": "Posle Tita: rastuce teznje, jos ne izlazak"
+          },
+          {
+            "fromYear": 1985,
+            "toYear": 1989,
+            "powerBias": -40,
+            "independenceDesire": 70,
+            "note": "Slovensko proljece — tezi nezavisnosti"
+          },
+          {
+            "fromYear": 1990,
+            "toYear": 1990,
+            "powerBias": -48,
+            "independenceDesire": 85,
+            "note": "Demokratizacija, kurs ka izlasku"
+          },
+          {
+            "fromYear": 1991,
+            "powerBias": -50,
+            "independenceDesire": 95,
+            "note": "Proglasenje nezavisnosti"
+          }
+        ]
+      },
+      "NR Hrvatska": {
+        "unAllowed": false,
+        "armyAllowed": false,
+        "armyLimit": 0,
+        "powerBias": 5,
+        "independenceDesire": 20,
+        "stanceSchedule": [
+          {
+            "fromYear": 1960,
+            "toYear": 1966,
+            "powerBias": 5,
+            "independenceDesire": 20,
+            "note": "Centralizam Rankovicevog perioda"
+          },
+          {
+            "fromYear": 1967,
+            "toYear": 1971,
+            "powerBias": -30,
+            "independenceDesire": 50,
+            "note": "Hrvatsko proljece — autonomija, ne izlazak"
+          },
+          {
+            "fromYear": 1972,
+            "toYear": 1979,
+            "powerBias": -10,
+            "independenceDesire": 30,
+            "note": "Smirivanje posle 1971"
+          },
+          {
+            "fromYear": 1980,
+            "toYear": 1984,
+            "powerBias": -30,
+            "independenceDesire": 60,
+            "note": "Teznja ka nezavisnosti (pocetak)"
+          },
+          {
+            "fromYear": 1985,
+            "toYear": 1989,
+            "powerBias": -40,
+            "independenceDesire": 75,
+            "note": "Jacanje separatizma"
+          },
+          {
+            "fromYear": 1990,
+            "toYear": 1990,
+            "powerBias": -48,
+            "independenceDesire": 88,
+            "note": "Visestranacki izbori"
+          },
+          {
+            "fromYear": 1991,
+            "powerBias": -50,
+            "independenceDesire": 95,
+            "note": "Proglasenje nezavisnosti"
+          }
+        ]
+      },
+      "NR Bosna i Hercegovina": {
+        "unAllowed": false,
+        "armyAllowed": false,
+        "armyLimit": 0,
+        "powerBias": 25,
+        "independenceDesire": 10,
+        "stanceSchedule": [
+          {
+            "fromYear": 1960,
+            "toYear": 1984,
+            "powerBias": 25,
+            "independenceDesire": 10,
+            "note": "Oslonac federacije"
+          },
+          {
+            "fromYear": 1985,
+            "toYear": 1989,
+            "powerBias": 5,
+            "independenceDesire": 45,
+            "note": "Teznja ka nezavisnosti (pocetak)"
+          },
+          {
+            "fromYear": 1990,
+            "toYear": 1991,
+            "powerBias": -15,
+            "independenceDesire": 65,
+            "note": "Raspad federacije"
+          },
+          {
+            "fromYear": 1992,
+            "powerBias": -25,
+            "independenceDesire": 80,
+            "note": "Referendum o nezavisnosti"
+          }
+        ]
+      },
+      "NR Srbija": {
+        "unAllowed": false,
+        "armyAllowed": false,
+        "armyLimit": 0,
+        "powerBias": 40,
+        "independenceDesire": 5,
+        "stanceSchedule": [
+          {
+            "fromYear": 1960,
+            "toYear": 1966,
+            "powerBias": 40,
+            "independenceDesire": 5,
+            "note": "Jaka federacija"
+          },
+          {
+            "fromYear": 1967,
+            "toYear": 1984,
+            "powerBias": 30,
+            "independenceDesire": 5,
+            "note": "Protiv jake decentralizacije"
+          },
+          {
+            "fromYear": 1985,
+            "toYear": 1989,
+            "powerBias": 45,
+            "independenceDesire": 8,
+            "note": "Centralizovana federacija"
+          },
+          {
+            "fromYear": 1990,
+            "toYear": 1990,
+            "powerBias": 45,
+            "independenceDesire": 12,
+            "note": "Kin + formiranje srpskih republika"
+          },
+          {
+            "fromYear": 1991,
+            "powerBias": 30,
+            "independenceDesire": 25,
+            "note": "Krnja Jugoslavija"
+          }
+        ]
+      },
+      "NR Crna Gora": {
+        "unAllowed": false,
+        "armyAllowed": false,
+        "armyLimit": 0,
+        "powerBias": 35,
+        "independenceDesire": 5,
+        "stanceSchedule": [
+          {
+            "fromYear": 1960,
+            "toYear": 1990,
+            "powerBias": 35,
+            "independenceDesire": 5,
+            "note": "Lojalna federaciji"
+          },
+          {
+            "fromYear": 1991,
+            "powerBias": 30,
+            "independenceDesire": 10,
+            "note": "Ostaje sa Srbijom"
+          }
+        ]
+      },
+      "NR Makedonija": {
+        "unAllowed": false,
+        "armyAllowed": false,
+        "armyLimit": 0,
+        "powerBias": 20,
+        "independenceDesire": 10,
+        "stanceSchedule": [
+          {
+            "fromYear": 1960,
+            "toYear": 1979,
+            "powerBias": 20,
+            "independenceDesire": 10,
+            "note": "Federacija stiti republiku"
+          },
+          {
+            "fromYear": 1980,
+            "toYear": 1984,
+            "powerBias": -5,
+            "independenceDesire": 55,
+            "note": "Teznja ka nezavisnosti (pocetak)"
+          },
+          {
+            "fromYear": 1985,
+            "toYear": 1989,
+            "powerBias": -15,
+            "independenceDesire": 65,
+            "note": "Jacanje separatizma"
+          },
+          {
+            "fromYear": 1990,
+            "toYear": 1990,
+            "powerBias": -25,
+            "independenceDesire": 80,
+            "note": "Visestranacki izbori"
+          },
+          {
+            "fromYear": 1991,
+            "powerBias": -35,
+            "independenceDesire": 90,
+            "note": "Referendum o nezavisnosti"
+          }
+        ]
+      }
+    },
+    "stateGoals": {
+      "FNR Jugoslavija": [
+        {
+          "kind": "status_quo",
+          "priority": 1,
+          "params": {}
+        },
+        {
+          "kind": "economic_power",
+          "priority": 2,
+          "params": {}
+        }
+      ],
+      "NR Slovenija": {
+        "goals": [
+          {
+            "kind": "status_quo",
+            "priority": 1,
+            "params": {}
+          },
+          {
+            "kind": "economic_power",
+            "priority": 2,
+            "params": {}
+          }
+        ],
+        "goalSchedule": [
+          {
+            "fromYear": 1960,
+            "toYear": 1979,
+            "goals": [
+              {
+                "kind": "status_quo",
+                "priority": 1,
+                "params": {}
+              },
+              {
+                "kind": "economic_power",
+                "priority": 2,
+                "params": {}
+              }
+            ],
+            "note": "Odrzava federaciju"
+          },
+          {
+            "fromYear": 1980,
+            "toYear": 1989,
+            "goals": [
+              {
+                "kind": "independence",
+                "priority": 1,
+                "params": {
+                  "confederationName": "FNR Jugoslavija"
+                }
+              },
+              {
+                "kind": "status_quo",
+                "priority": 2,
+                "params": {}
+              },
+              {
+                "kind": "economic_power",
+                "priority": 3,
+                "params": {}
+              }
+            ],
+            "note": "Tezi nezavisnosti (jos u KF)"
+          },
+          {
+            "fromYear": 1990,
+            "goals": [
+              {
+                "kind": "independence",
+                "priority": 1,
+                "params": {
+                  "confederationName": "FNR Jugoslavija"
+                }
+              },
+              {
+                "kind": "economic_power",
+                "priority": 2,
+                "params": {}
+              }
+            ],
+            "note": "Izlazak"
+          }
+        ]
+      },
+      "NR Hrvatska": {
+        "goals": [
+          {
+            "kind": "status_quo",
+            "priority": 1,
+            "params": {}
+          },
+          {
+            "kind": "economic_power",
+            "priority": 2,
+            "params": {}
+          }
+        ],
+        "goalSchedule": [
+          {
+            "fromYear": 1960,
+            "toYear": 1979,
+            "goals": [
+              {
+                "kind": "status_quo",
+                "priority": 1,
+                "params": {}
+              },
+              {
+                "kind": "economic_power",
+                "priority": 2,
+                "params": {}
+              }
+            ],
+            "note": "Do 1980 cuva KF"
+          },
+          {
+            "fromYear": 1980,
+            "toYear": 1989,
+            "goals": [
+              {
+                "kind": "independence",
+                "priority": 1,
+                "params": {
+                  "confederationName": "FNR Jugoslavija"
+                }
+              },
+              {
+                "kind": "status_quo",
+                "priority": 2,
+                "params": {}
+              },
+              {
+                "kind": "economic_power",
+                "priority": 3,
+                "params": {}
+              }
+            ],
+            "note": "Od 1980 tezi nezavisnosti"
+          },
+          {
+            "fromYear": 1990,
+            "goals": [
+              {
+                "kind": "independence",
+                "priority": 1,
+                "params": {
+                  "confederationName": "FNR Jugoslavija"
+                }
+              },
+              {
+                "kind": "economic_power",
+                "priority": 2,
+                "params": {}
+              }
+            ],
+            "note": "Izlazak"
+          }
+        ]
+      },
+      "NR Bosna i Hercegovina": {
+        "goals": [
+          {
+            "kind": "status_quo",
+            "priority": 1,
+            "params": {}
+          },
+          {
+            "kind": "economic_power",
+            "priority": 2,
+            "params": {}
+          }
+        ],
+        "goalSchedule": [
+          {
+            "fromYear": 1960,
+            "toYear": 1984,
+            "goals": [
+              {
+                "kind": "status_quo",
+                "priority": 1,
+                "params": {}
+              },
+              {
+                "kind": "economic_power",
+                "priority": 2,
+                "params": {}
+              }
+            ],
+            "note": "Oslonac federacije"
+          },
+          {
+            "fromYear": 1985,
+            "toYear": 1991,
+            "goals": [
+              {
+                "kind": "independence",
+                "priority": 1,
+                "params": {
+                  "confederationName": "FNR Jugoslavija"
+                }
+              },
+              {
+                "kind": "status_quo",
+                "priority": 2,
+                "params": {}
+              },
+              {
+                "kind": "economic_power",
+                "priority": 3,
+                "params": {}
+              }
+            ],
+            "note": "Od 1985 tezi nezavisnosti"
+          },
+          {
+            "fromYear": 1992,
+            "goals": [
+              {
+                "kind": "independence",
+                "priority": 1,
+                "params": {
+                  "confederationName": "FNR Jugoslavija"
+                }
+              },
+              {
+                "kind": "economic_power",
+                "priority": 2,
+                "params": {}
+              }
+            ],
+            "note": "Nezavisnost"
+          }
+        ]
+      },
+      "NR Srbija": {
+        "goals": [
+          {
+            "kind": "status_quo",
+            "priority": 1,
+            "params": {}
+          },
+          {
+            "kind": "economic_power",
+            "priority": 2,
+            "params": {}
+          }
+        ],
+        "goalSchedule": [
+          {
+            "fromYear": 1960,
+            "toYear": 1989,
+            "goals": [
+              {
+                "kind": "status_quo",
+                "priority": 1,
+                "params": {}
+              },
+              {
+                "kind": "economic_power",
+                "priority": 2,
+                "params": {}
+              }
+            ],
+            "note": "Cuva jaku federaciju"
+          },
+          {
+            "fromYear": 1990,
+            "goals": [
+              {
+                "kind": "protect_kin",
+                "priority": 1,
+                "params": {}
+              },
+              {
+                "kind": "form_state",
+                "priority": 2,
+                "params": {
+                  "formedStateName": "Republika Srpska Krajina",
+                  "hostStateName": "NR Hrvatska",
+                  "cityNames": [
+                    "Knin",
+                    "Glina",
+                    "Benkovac",
+                    "Vukovar"
+                  ]
+                }
+              },
+              {
+                "kind": "form_state",
+                "priority": 3,
+                "params": {
+                  "formedStateName": "Republika Srpska",
+                  "hostStateName": "NR Bosna i Hercegovina",
+                  "cityNames": [
+                    "Banja Luka",
+                    "Bijeljina",
+                    "Prijedor",
+                    "Foca"
+                  ]
+                }
+              },
+              {
+                "kind": "status_quo",
+                "priority": 4,
+                "params": {}
+              }
+            ],
+            "note": "Kad HR/BiH krenu ka izlasku (teznja >= 70): RSK (Knin), pa RS (Banja Luka)"
+          }
+        ]
+      },
+      "NR Crna Gora": [
+        {
+          "kind": "status_quo",
+          "priority": 1,
+          "params": {}
+        },
+        {
+          "kind": "economic_power",
+          "priority": 2,
+          "params": {}
+        }
+      ],
+      "NR Makedonija": {
+        "goals": [
+          {
+            "kind": "status_quo",
+            "priority": 1,
+            "params": {}
+          },
+          {
+            "kind": "economic_power",
+            "priority": 2,
+            "params": {}
+          }
+        ],
+        "goalSchedule": [
+          {
+            "fromYear": 1960,
+            "toYear": 1979,
+            "goals": [
+              {
+                "kind": "status_quo",
+                "priority": 1,
+                "params": {}
+              },
+              {
+                "kind": "economic_power",
+                "priority": 2,
+                "params": {}
+              }
+            ],
+            "note": "Do 1980 cuva KF"
+          },
+          {
+            "fromYear": 1980,
+            "toYear": 1989,
+            "goals": [
+              {
+                "kind": "independence",
+                "priority": 1,
+                "params": {
+                  "confederationName": "FNR Jugoslavija"
+                }
+              },
+              {
+                "kind": "status_quo",
+                "priority": 2,
+                "params": {}
+              },
+              {
+                "kind": "economic_power",
+                "priority": 3,
+                "params": {}
+              }
+            ],
+            "note": "Od 1980 tezi nezavisnosti"
+          },
+          {
+            "fromYear": 1990,
+            "goals": [
+              {
+                "kind": "independence",
+                "priority": 1,
+                "params": {
+                  "confederationName": "FNR Jugoslavija"
+                }
+              },
+              {
+                "kind": "economic_power",
+                "priority": 2,
+                "params": {}
+              }
+            ],
+            "note": "Izlazak"
+          }
+        ]
+      },
+      "NR Bugarska": [
+        {
+          "kind": "status_quo",
+          "priority": 1,
+          "params": {}
+        },
+        {
+          "kind": "economic_power",
+          "priority": 2,
+          "params": {}
+        }
+      ],
+      "Kraljevina Grcka": [
+        {
+          "kind": "status_quo",
+          "priority": 1,
+          "params": {}
+        },
+        {
+          "kind": "economic_power",
+          "priority": 2,
+          "params": {}
+        },
+        {
+          "kind": "protect_kin",
+          "priority": 3,
+          "params": {}
+        }
+      ],
+      "NR Albanija": [
+        {
+          "kind": "status_quo",
+          "priority": 1,
+          "params": {}
+        },
+        {
+          "kind": "protect_kin",
+          "priority": 2,
+          "params": {}
+        },
+        {
+          "kind": "economic_power",
+          "priority": 3,
+          "params": {}
+        }
+      ],
+      "NR Rumunija": [
+        {
+          "kind": "economic_power",
+          "priority": 1,
+          "params": {}
+        },
+        {
+          "kind": "status_quo",
+          "priority": 2,
+          "params": {}
+        },
+        {
+          "kind": "alliance_with",
+          "priority": 3,
+          "params": {
+            "stateName": "FNR Jugoslavija"
+          }
+        }
+      ],
+      "Madjarska": [
+        {
+          "kind": "protect_kin",
+          "priority": 1,
+          "params": {}
+        },
+        {
+          "kind": "economic_power",
+          "priority": 2,
+          "params": {}
+        },
+        {
+          "kind": "status_quo",
+          "priority": 3,
+          "params": {}
+        }
+      ]
+    },
+    "nameSchedule": {
+      "FNR Jugoslavija": [
+        {
+          "fromYear": 1963,
+          "name": "SFR Jugoslavija",
+          "note": "Ustav 1963"
+        },
+        {
+          "event": "federation_rump",
+          "name": "SR Jugoslavija",
+          "armyName": "Vojska Jugoslavije",
+          "note": "Ostale su samo dvije republike"
+        },
+        {
+          "fromYear": 2003,
+          "event": "federation_rump",
+          "name": "Srbija i Crna Gora",
+          "armyName": "Vojska Srbije i Crne Gore",
+          "note": "Drzavna zajednica"
+        }
+      ],
+      "NR Slovenija": [
+        {
+          "fromYear": 1963,
+          "name": "SR Slovenija",
+          "note": "Ustav 1963"
+        },
+        {
+          "fromYear": 1990,
+          "name": "Republika Slovenija",
+          "note": "Ustavni amandmani 1990"
+        },
+        {
+          "event": "independence",
+          "name": "Republika Slovenija",
+          "armyName": "Slovenska vojska",
+          "note": "Izlazak iz federacije"
+        }
+      ],
+      "NR Hrvatska": [
+        {
+          "fromYear": 1963,
+          "name": "SR Hrvatska",
+          "note": "Ustav 1963"
+        },
+        {
+          "fromYear": 1990,
+          "name": "Republika Hrvatska",
+          "note": "Ustavni amandmani 1990"
+        },
+        {
+          "event": "independence",
+          "name": "Republika Hrvatska",
+          "armyName": "Hrvatska vojska",
+          "note": "Izlazak iz federacije"
+        }
+      ],
+      "NR Bosna i Hercegovina": [
+        {
+          "fromYear": 1963,
+          "name": "SR Bosna i Hercegovina",
+          "note": "Ustav 1963"
+        },
+        {
+          "fromYear": 1990,
+          "name": "Republika Bosna i Hercegovina",
+          "note": "Ustavni amandmani 1990"
+        },
+        {
+          "event": "independence",
+          "name": "Republika Bosna i Hercegovina",
+          "armyName": "Armija Republike Bosne i Hercegovine",
+          "note": "Izlazak iz federacije"
+        }
+      ],
+      "NR Srbija": [
+        {
+          "fromYear": 1963,
+          "name": "SR Srbija",
+          "note": "Ustav 1963"
+        },
+        {
+          "fromYear": 1990,
+          "name": "Republika Srbija",
+          "note": "Ustav 1990"
+        },
+        {
+          "event": "independence",
+          "name": "Republika Srbija",
+          "armyName": "Vojska Srbije",
+          "note": "Izlazak iz federacije"
+        }
+      ],
+      "NR Crna Gora": [
+        {
+          "fromYear": 1963,
+          "name": "SR Crna Gora",
+          "note": "Ustav 1963"
+        },
+        {
+          "fromYear": 1992,
+          "name": "Republika Crna Gora",
+          "note": "Ustav 1992"
+        },
+        {
+          "event": "independence",
+          "name": "Crna Gora",
+          "armyName": "Vojska Crne Gore",
+          "note": "Izlazak iz federacije"
+        }
+      ],
+      "NR Makedonija": [
+        {
+          "fromYear": 1963,
+          "name": "SR Makedonija",
+          "note": "Ustav 1963"
+        },
+        {
+          "fromYear": 1991,
+          "name": "Republika Makedonija",
+          "note": "Ustavni amandmani 1991"
+        },
+        {
+          "event": "independence",
+          "name": "Republika Makedonija",
+          "armyName": "Armija Republike Makedonije",
+          "note": "Izlazak iz federacije"
+        }
+      ],
+      "NR Bugarska": [
+        {
+          "fromYear": 1990,
+          "name": "Republika Bugarska",
+          "note": "Kraj Narodne Republike",
+          "armyName": "Bugarska armija"
+        }
+      ],
+      "Kraljevina Grcka": [
+        {
+          "fromYear": 1973,
+          "name": "Helenska Republika",
+          "note": "Ukidanje monarhije"
+        }
+      ],
+      "NR Albanija": [
+        {
+          "fromYear": 1976,
+          "name": "NSR Albanija",
+          "note": "Ustav 1976"
+        },
+        {
+          "fromYear": 1991,
+          "name": "Republika Albanija",
+          "note": "Kraj jednopartijskog sistema",
+          "armyName": "Albanske oruzane snage"
+        }
+      ],
+      "NR Rumunija": [
+        {
+          "fromYear": 1965,
+          "name": "SR Rumunija",
+          "note": "Ustav 1965"
+        },
+        {
+          "fromYear": 1990,
+          "name": "Rumunija",
+          "note": "Posle revolucije 1989",
+          "armyName": "Rumunska armija"
+        }
+      ]
+    }
+  }
+}

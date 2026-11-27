@@ -68,9 +68,10 @@ test('bias: ultimatum i grant poštuju favor / avoid', () => {
 test('completion detectors', () => {
   assert.equal(isGoalCompleted({ kind: 'independence', params: {} }, { confederationId: null }), true);
   assert.equal(isGoalCompleted({ kind: 'independence', params: {} }, { confederationId: 1 }), false);
+  // Teritorijalna pretenzija je trajna (REQ-SW-711): ne zavrsava se ni kad su gradovi drzani.
   assert.equal(isGoalCompleted({
     kind: 'control_cities', params: { cityIds: [1, 2] }
-  }, { heldCityIds: new Set([1, 2]) }), true);
+  }, { heldCityIds: new Set([1, 2]) }), false);
   assert.equal(isGoalCompleted({
     kind: 'form_state', params: { formedStateName: 'Herceg Bosna' }
   }, { stateNameKeys: new Set(['herceg bosna']) }), true);
@@ -186,6 +187,16 @@ test('Balkan 1960: KF doprinos 95, bez UN/vojske, teznje 1980/1985', () => {
   const { template } = getMapTemplate('balkan-1960');
   const yu = template.states.find((state) => state.name === 'FNR Jugoslavija');
   assert.ok(yu?.memberStates?.every((member) => Number(member.contributionPercent) === 95));
+  const budgets = template.states.flatMap((state) => [
+    Number(state.startingBudgetEur),
+    ...(state.memberStates ?? []).map((member) => Number(member.startingBudgetEur))
+  ]);
+  assert.ok(budgets.every((budget) => budget === 0), 'svi startni budzeti su 0');
+  const madjarska = template.states.find((state) => state.name === 'Madjarska');
+  assert.ok(madjarska);
+  assert.ok(madjarska.cities.includes('Budimpesta'));
+  assert.equal(template.scenario.stateNationalities.Madjarska, 'mad');
+  assert.equal(template.scenario.stateGoals.Madjarska[0].kind, 'protect_kin');
   const hrMember = yu.memberStates.find((member) => member.name === 'NR Hrvatska');
   assert.ok(hrMember.cities.includes('Knin'));
   assert.ok(template.scenario.cities.Knin.nationalities.srb >= 50);
@@ -206,9 +217,9 @@ test('Balkan 1960: KF doprinos 95, bez UN/vojske, teznje 1980/1985', () => {
   const rs = band1990.goals.find((goal) => goal.kind === 'form_state' && goal.params.formedStateName === 'Republika Srpska');
   const rsk = band1990.goals.find((goal) => goal.kind === 'form_state' && goal.params.formedStateName === 'Republika Srpska Krajina');
   assert.ok(rs);
-  assert.deepEqual(rs.params.cityNames, ['Banja Luka']);
+  assert.deepEqual(rs.params.cityNames, ['Banja Luka', 'Bijeljina', 'Prijedor', 'Foca']);
   assert.ok(rsk);
-  assert.deepEqual(rsk.params.cityNames, ['Knin']);
+  assert.deepEqual(rsk.params.cityNames, ['Knin', 'Glina', 'Benkovac', 'Vukovar']);
   // Na startu 1960 jos nije independence — teznja krece kasnije.
   assert.equal(hr.goals[0].kind, 'status_quo');
 });

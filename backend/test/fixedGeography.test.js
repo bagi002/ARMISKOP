@@ -30,7 +30,7 @@ test('Balkan 1960 ima stvarnu geografiju: povrsine odgovaraju celijama, gradovi 
   const territories = balkan.states.flatMap((state, index) => (state.memberStates
     ? state.memberStates.map((member, memberIndex) => [`s${index}m${memberIndex}`, member])
     : [[`s${index}`, state]]));
-  assert.equal(territories.length, 10);
+  assert.equal(territories.length, 11);
   const ownerByCell = new Map(balkan.geography.landCells.map((cell, index) => [cell, balkan.geography.holders[index]]));
   for (const [key, territory] of territories) {
     assert.equal(km2.get(key), territory.territoryKm2, territory.name);

@@ -285,11 +285,12 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
     pomjera pragove KF: jaka separatisticka clanica dobija ustupke i mir, slaba separatisticka cvrst stav i
     rat na nezavisnost, slaba lojalna stroza prava; KF bez igraca jednom godisnje mijenja odnos prema clanici.
     Balkan 1960 (SFRJ) ima istorijske rasporede stava i nacionalnih ciljeva (REQ-SW-688 / REQ-SW-704 / REQ-SW-705):
-    clanice daju 95% doprinosa, bez UN/vojske; od 1980 HR/MK (i SI) teze nezavisnosti, BiH od 1985
+    clanice daju 95% doprinosa, bez UN/vojske; startni budzet svih drzava/clanica je 0;
+    mapa ukljucuje Madjarsku; od 1980 HR/MK (i SI) teze nezavisnosti, BiH od 1985
     (teznja = AI bias, ne instant izlazak); Srbija od 1990 protect_kin + form_state RSK pa RS
     (AI osniva vladu u egzilu i sponzorise ustanak tek kad se domacin odvaja, teznja >= 70:
     Hrvatska od 1990, BiH od 1992; Knin za RSK, Banja Luka za RS). Cilj je ispunjen tek kad
-    nova drzava drzi teritoriju. FNRJ, Bugarska, Grcka, Albanija i Rumunija su clanice UN.
+    nova drzava drzi teritoriju. FNRJ, Madjarska, Bugarska, Grcka, Albanija i Rumunija su clanice UN.
     Balkan 1997 ima trajan stav: FBiH +50 / 0% (jaka BiH),
     RS −40 / 75% (odcjepljenje). Postojece partije iz tih mapa to dobijaju jednokratnom migracijom pri startu
     backenda (REQ-SW-672 / REQ-SW-675);

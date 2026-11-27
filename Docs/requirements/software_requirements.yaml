@@ -10319,13 +10319,13 @@
   refines: REQ-031
   description: >
     Skripta backend/scripts/seedBalkan1960.js kreira simulaciju "Balkan 1960"
-    (startYear 1960) sa ugradjenom mapom SFRJ i sedam susjeda. Drzave: SFRJ
-    (igrac — mandati iskljuceni), Italija, Austrija, Madjarska, Rumunija,
-    Bugarska, Grcka i Albanija (Full AI). Za AI drzave se kreira vojska i
-    poziva bootstrapStateMilitaryAi (premijer, ministri, generali). Dopuna
-    REQ-SW-001/559. Dopuna REQ-SW-578: drzave, gradovi, budzeti, boje,
+    (startYear 1960) sa ugradjenom mapom FNRJ i susjeda. Drzave: FNR Jugoslavija
+    (igrac — mandati iskljuceni), Madjarska, Rumunija, Bugarska, Grcka i Albanija
+    (Full AI). Startni budzeti svih drzava/clanica su 0. Za AI drzave se kreira
+    vojska i poziva bootstrapStateMilitaryAi (premijer, ministri, generali).
+    Dopuna REQ-SW-001/559. Dopuna REQ-SW-578: drzave, gradovi, budzeti, boje,
     polozaji i seed citaju se iz ugradjene mape "balkan-1960"; skripta
-    odredjuje samo ko je igrac (SFRJ).
+    odredjuje samo ko je igrac (FNRJ).
 
 - id: REQ-SW-565
   name: Jacanje AI UN predloga, glasanja i sporazuma
@@ -12845,10 +12845,11 @@
     nije izlazak, vec AI bias dok se uslovi ne steknu (~1990/91); Srbija od
     1990 protect_kin + form_state RSK (Knin, prioritet 2) pa RS (Banja Luka,
     prioritet 3), cim se domacin odvaja (teznja >= 70: Hrvatska od 1990, BiH od
-    1992); susjedi (BG/GR/AL/RO) historical status_quo/protect_kin/alliance.
-    Clanice KF: doprinos 95%, bez UN/vojske. Suverene drzave 1960 (FNRJ,
-    Bugarska, Grcka, Albanija, Rumunija) su pocetne clanice UN. Knin (srb ~68%)
-    omogucava RSK ustanak.
+    1992); susjedi (Madjarska, BG/GR/AL/RO) historical
+    protect_kin/economic/status_quo (Rumunija alliance KF). Clanice KF: doprinos
+    95%, bez UN/vojske. Suverene drzave 1960 (FNRJ, Madjarska, Bugarska, Grcka,
+    Albanija, Rumunija) su pocetne clanice UN. Svi startni budzeti su 0. Knin
+    (srb ~68%) omogucava RSK ustanak.
 
 - id: REQ-SW-689
   name: Oporavak AI vlade i poravnanje generala sa vojskom
