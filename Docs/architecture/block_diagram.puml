@@ -1608,7 +1608,7 @@ SpendUi307 --> ArmyBudgetGuard384 : kupovina, modernizacija, potpis, ranija upla
 ' REQ-SW-389..402: General - AI upravljanje vojskom (paket I)
 database "simulation_general_goals\n(+ mandati general:<armyId>, izvjestaji)" as GeneralDb390
 component "shared/military: opcije i ciljevi\n(generalOptions: 8 opcija + paramSpecs, generalGoals: 7 vrsta cilja)" as GeneralShared389
-component "shared/military: planeri\n(generalSectorPlanner, generalBattlePlanner, generalMoveFightPlanner,\ngeneralLogisticsPlanner, generalOrganizationPlanner,\ngeneralProcurementPlanner, generalBudgetRequest, generalBlocks, generalGeometry)" as GeneralPlanners392
+component "shared/military: planeri\n(generalSectorPlanner, generalBattlePlanner, generalMoveFightPlanner,\ngeneralLogisticsPlanner, generalRetirePlanner (napomena kad prazno, REQ-SW-717),\ngeneralOrganizationPlanner, generalProcurementPlanner,\ngeneralBudgetRequest, generalBlocks, generalGeometry)" as GeneralPlanners392
 component "Ucitavanje svijeta i vojske\n(repositories/general: generalWorldRepository, generalArmyRepository,\ngeneralGoalRepository, generalUnitMergeRepository)" as GeneralRepo390
 component "Izvrsioci generala\n(generalUnitExecutors: naredjenja issuedBy=general, rezervni sastav, reorganizacija;\ngeneralLogisticsExecutors: povlacenje, popuna, regrutacija, modernizacija, kupovina;\ngeneralMarketService: ugovor u Rezervu)" as GeneralExec393
 component "Potez generala\n(generalTurnService.applyGeneralTurns posle COMMIT poteza;\ngeneralPlanService, generalReport)" as GeneralTurn391
@@ -1743,7 +1743,7 @@ BudgetUi307 *-- LoansUi429
 package "Samostalnost drzave (REQ-SW-443..453)" {
   component "premierWarService + premierJoinWarService\n(autoDeclare: premijer sam potvrdjuje declare_war;\njoin_war na strani prijatelja, REQ-SW-443, REQ-SW-444)" as PremierAuto443
   component "foreignTreatyHandler (najava raskida saveza, REQ-SW-445)\nforeignUnProposals + foreignUnProposalPolicy\n(+ Helpers/Plans, REQ-SW-446/447/565/597)\n(mandat/strana/missionMode, sankcije, embargo, PK, ukidanje)" as ForeignAuto445
-  component "generalProcurementPlanner + generalRetirePlanner\n(tender, otkaz ugovora koji kasni, zastarjelo iz Rezerve;\nnove jedinice po teskom naoruzanju, REQ-SW-448..450, REQ-SW-453)\ngeneralProcurementRepository" as GeneralAuto448
+  component "generalProcurementPlanner + generalRetirePlanner\n(tender, otkaz ugovora koji kasni, zastarjelo iz zone Rezerve;\nprazan retire → skipped napomena REQ-SW-717;\nnove jedinice po teskom naoruzanju, REQ-SW-448..450, REQ-SW-453, REQ-SW-717)\ngeneralProcurementRepository" as GeneralAuto448
   component "defenseArmyBalancePlanner + defenseArmyBalanceRepository\n(defense.armyBalance: prebacivanje jedinica, brisanje prazne vojske, REQ-SW-451)" as DefenseAuto451
   component "educationFocusPolicy + educationFocusHandler\n+ educationFocusRepository (education.focus, REQ-SW-452)" as EducationAuto452
 }

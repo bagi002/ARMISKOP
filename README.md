@@ -1659,7 +1659,7 @@ Kada su ukljucene sve opcije upravljanja, drzava sama radi i radnje koje je rani
 - `general.buy`:
   - `useTenders` (ukljuceno): kada ponude na trzistu ne pokrivaju manjak formacije od bar `tenderMinQuantity` (20) komada, raspisuje tender sa rokom `tenderDeadlineTurns` (8). Najvise jedan otvoren tender po kategoriji.
   - `cancelLate` (ukljuceno): otkazuje ostatak ugovora koji kasni bar `lateTurns` (3) poteza.
-- `general.retire`: uz `retireObsolete` (ukljuceno) povlaci zastarjelo naoruzanje iz rezerve, cija je snaga ispod `obsoletePercent` (40) % najbolje ponude na trzistu. Povlaci se samo visak iznad potreba formacija, od najslabijeg. Naoruzanje se ne prodaje.
+- `general.retire`: uz `retireObsolete` (ukljuceno) povlaci zastarjelo naoruzanje iz zone Rezerve (podrazumevana grupa i podstablo), cija je snaga ispod `obsoletePercent` (40) % najbolje ponude na trzistu. Povlaci se samo visak iznad potreba formacija, od najslabijeg. Naoruzanje se ne prodaje. Kada nema sta povuci, izvjestaj / pregled nosi napomenu (stanje ispod praga + zasto nema zastarjelog u Rezervi, sa najboljom ponudom).
 - `defense.armyBalance` (nova opcija ministra odbrane):
   - `moveUnits`: prebacuje jedinice u vojske sa manje od `minUnits` (2) jedinica, od vojske sa najvise jedinica, dok davalac zadrzava bar `donorKeepUnits` (4).
   - `deleteEmpty`: u miru brise praznu vojsku bez naoruzanja i otvorenih nabavki (nikad posljednju), a njen novac prebacuje vojsci sa najvise jedinica.

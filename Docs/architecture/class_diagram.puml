@@ -8759,7 +8759,9 @@ class ForeignUnProposals446 <<service>> {
 }
 ForeignUnProposals446 ..> ForeignUnProposalPolicy565
 class GeneralRetirePlanner450 <<shared>> {
-  +planRetire(army, params)
+  +planRetire(army, params) : { actions, skipped }
+  ' REQ-SW-717: prazan plan → napomena (prag stanja + zastarjelo u Rezervi / ponuda)
+  ' Zona Rezerve: stack.inReserve (podrazumevana grupa + podstablo)
 }
 class GeneralProcurementRepository448 <<repository>> {
   +loadLateContracts(armyId)
