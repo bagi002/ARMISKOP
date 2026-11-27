@@ -39,6 +39,7 @@ test('GET /api/maps vraca bar 3 ugradjene mape sa stabilnim ID-jem, imenom i opi
   const detail = await fetch(`${baseUrl}/balkan-1960`);
   assert.equal(detail.status, 200);
   const balkan = (await detail.json()).data;
+  // FNR Jugoslavija, Bugarska, Grcka, Albanija, Rumunija i Madjarska (7226fce).
   assert.equal(balkan.template.states.length, 6);
   assert.equal(balkan.template.states[0].memberStates.length, 6);
   assert.equal(balkan.fixedGeography, true);

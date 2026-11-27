@@ -15,7 +15,7 @@ function army(overrides = {}) {
   };
 }
 
-test('planRetire: prazan plan daje napomenu o pragu i Rezervi (REQ-SW-717)', () => {
+test('planRetire: prazan plan daje napomenu o pragu i Rezervi (REQ-SW-726)', () => {
   const empty = planRetire(army(), PARAMS);
   assert.deepEqual(empty.actions, []);
   assert.equal(empty.skipped.length, 1);

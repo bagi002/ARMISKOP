@@ -26,7 +26,8 @@ function buildStanceView(row, { strength, strengthFactors, relation }) {
     yearlyRelationDrift: leverage.yearlyRelationDrift,
     relationToConfederation: relation,
     hasPlayer: row.memberHasPlayer,
-    stanceLocked: row.stanceLocked
+    stanceLocked: row.stanceLocked,
+    rights: row.rights ?? null
   };
 }
 

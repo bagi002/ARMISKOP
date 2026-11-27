@@ -80,12 +80,13 @@ test('Balkan 1960: svaki grad sa spiska nastaje, ima sastav i velicinu; ciljevi 
       assert.ok(template.scenario.cities[name]?.population > 0, name);
     });
   });
-  const goalEntries = Object.entries(template.scenario.stateGoals).filter(([, entry]) => entry && !Array.isArray(entry) && Array.isArray(entry.goalSchedule));
-  const claimants = goalEntries.filter(([, entry]) => entry.goalSchedule
-    .some((band) => (band.goals || []).some((goal) => goal.kind === 'control_cities' || goal.kind === 'form_state')));
-  assert.ok(claimants.length >= 1);
-  goalEntries.forEach(([, entry]) => entry.goalSchedule.forEach((band) => (band.goals || [])
-    .forEach((goal) => (goal.params?.cityNames ?? []).forEach((name) => assert.ok(names.has(name), name)))));
+  // Zapis drzave je lista ciljeva ili { goals, goalSchedule }.
+  const bandsOf = (entry) => (Array.isArray(entry) ? [{ goals: entry }] : [{ goals: entry.goals ?? [] }, ...(entry.goalSchedule ?? [])]);
+  const claimants = Object.entries(template.scenario.stateGoals).filter(([, entry]) => bandsOf(entry)
+    .some((band) => band.goals.some((goal) => goal.kind === 'control_cities' || goal.kind === 'form_state')));
+  assert.ok(claimants.length >= 9);
+  Object.values(template.scenario.stateGoals).forEach((entry) => bandsOf(entry).forEach((band) => band.goals
+    .forEach((goal) => (goal.params.cityNames ?? []).forEach((name) => assert.ok(names.has(name), name)))));
 });
 
 test('Balkan 1960 partija: Knin i Vukovar postoje, Zagreb je veci od Knina, sastav prati scenario', async () => {

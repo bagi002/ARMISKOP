@@ -1,6 +1,6 @@
 import { resolveFormationNeeds } from './generalProcurementPlanner.js';
 
-// Povlacenje naoruzanja (REQ-SW-395, REQ-SW-450, REQ-SW-717); bez prodaje. army.stacks[]: { id, groupId, category,
+// Povlacenje naoruzanja (REQ-SW-395, REQ-SW-450, REQ-SW-726); bez prodaje. army.stacks[]: { id, groupId, category,
 // name, quantity, condition, inTransit, inReserve, unitPoints }; army.offers: najbolja ponuda po kategoriji
 // ({ name, points } po komadu).
 function engagedGroups(army) {

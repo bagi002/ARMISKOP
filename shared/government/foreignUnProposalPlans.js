@@ -11,6 +11,8 @@ import {
   sideForceRatio,
   strongestEnemy
 } from './foreignUnProposalHelpers.js';
+import { buildUnTaxPayload } from './foreignUnTaxPlan.js';
+import { buildImfBundlePayload } from './foreignUnImfBundle.js';
 
 function planRepeal(world, snapshot, wars) {
   const repealing = new Set(snapshot.resolutions.filter((resolution) => resolution.status === 'pending')
@@ -89,6 +91,8 @@ function planPeacekeeping(world, snapshot, wars, params) {
 }
 
 function buildUnResolutionPayload(world, action) {
+  if (action.type === 'un_tax') return buildUnTaxPayload(world, action);
+  if (action.type === 'imf_bundle') return buildImfBundlePayload(world, action);
   if (action.type === 'repeal') {
     return {
       title: `Ukidanje: ${action.title}`.slice(0, 120),

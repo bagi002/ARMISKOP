@@ -2748,7 +2748,7 @@ else mir i prazna vojska
   Balance451 -> Balance451 : novac -> vojska cuvar, deleteSimulationArmyRecord, brisanje mandata generala
 end
 Turn349 -> GeneralTurn391 : applyGeneralTurns
-GeneralTurn391 -> GeneralPlanners392 : general.retire (stanje + zastarjelo iz zone Rezerve;\nprazan plan → skipped napomena REQ-SW-717)\ngeneral.recruit (nove jedinice po teskom naoruzanju)\ngeneral.buy (otkaz ugovora koji kasni, kupovina, tender)
+GeneralTurn391 -> GeneralPlanners392 : general.retire (stanje + zastarjelo iz zone Rezerve;\nprazan plan → skipped napomena REQ-SW-726)\ngeneral.recruit (nove jedinice po teskom naoruzanju)\ngeneral.buy (otkaz ugovora koji kasni, kupovina, tender)
 GeneralTurn391 -> GeneralExec393 : retire | newUnit | cancelContractRemainder | buyIntoReserve | createTender
 Turn349 -> PremierTurn410 : applyPremierTurns('after')
 PremierTurn410 -> Join444 : premier.war (joinWars)
@@ -4697,5 +4697,69 @@ LiveCities712 -> LivePlan712 : mapa, gradovi, nezaposleni, sastav
 LivePlan712 --> LiveCities712 : novi gradovi + donori (zbir stanovnika isti)
 LiveCities712 -> LiveCities712 : --apply: kopija baze, jedna transakcija
 LiveGoals712 -> LiveGoals712 : normalizeScenarioStateGoals + resolveGoalList -> replaceStateGoals (AI drzave)
+
+' REQ-SW-715: uravnotezen AI budzet
+participant "premierBudgetService" as Budget715
+participant "budgetProposalService" as Proposal715
+participant "militaryBudgetDesire" as Military715
+participant "budgetSituationService" as Situation715
+participant "planStateBudget" as Plan715
+Budget715 -> Proposal715 : loadBudgetInput
+Proposal715 -> Military715 : zelja Vojska (rat x1.35 / mir x prijetnja susjeda)
+Proposal715 -> Proposal715 : zelje ministara iz mandata (+ stednja za najjeftiniji projekat)
+Proposal715 -> Situation715 : nezaposlenost, univerziteti, prosjek infrastrukture
+Situation715 --> Proposal715 : situacioni faktori po kasi
+Budget715 -> Plan715 : input + inertia (postoji raniji ciklus)
+Plan715 -> Plan715 : obavezno -> water-filling po tezini -> visak civilnim -> inercija 30%
+
+
+' REQ-SW-715: ciklus budzeta premijera
+participant "budgetProposalService" as Proposal715
+participant "budgetSituationService" as Situation715
+participant "budgetCyclePlanner" as Cycle715
+Proposal715 -> Proposal715 : zelje ministara (planMinistry, savingDesire, militaryDesire + prijetnja susjeda)
+Proposal715 -> Situation715 : loadBudgetSituation -> faktori (nezaposlenost, univerziteti, infrastruktura)
+Proposal715 -> Cycle715 : planStateBudget(tezina profila x faktor, inertia)
+Cycle715 --> Proposal715 : procenti kasa (water-filling, visak civilnim, 30% inercije)
+
+' REQ-SW-717: UN taksa
+participant "foreignUnHandler" as UnHandler717
+participant "foreignUnTaxPlan" as UnTax717
+participant "simulationUnService" as UnService717
+UnHandler717 -> UnTax717 : pickUnProposal -> planUnTax(snapshot, params)
+UnTax717 --> UnHandler717 : un_tax (bez vazece/na glasanju takse, trezor ispod cilja)
+UnHandler717 -> UnService717 : createUnResolutionRecord(rules: un_tax global)
+UnHandler717 -> UnService717 : ostale clanice: decideResolutionVote -> za (cista taksa <= acceptUnTaxPercent)
+UnService717 -> UnService717 : usvojena -> applyUnMemberTaxContributions puni UN trezor svakog poteza
+
+
+' REQ-SW-718: general u miru
+participant "planReorganize" as Reorg718
+participant "planPeaceDeployment" as Peace718
+Reorg718 -> Reorg718 : planHierarchy(radijus brigade x3 u miru, bar 2 manevarske)
+Peace718 -> Peace718 : ljepljivi gradovi (ne preblizu zauzetom) -> pickSpreadPost(tezina x razmak^2)
+
+' REQ-SW-719: MMF paket
+participant "financeCreditHandlers" as Fin719
+participant "foreignUnImfBundle" as Imf719
+Fin719 -> Fin719 : clanica UN bez kreditora -> createUnImfLoanRecord (bez rezolucije)
+UnHandler717 -> Imf719 : planImfBundle(snapshot, nowMonthIndex): >=2 zahtjeva ili najstariji >= 6 mjeseci
+UnHandler717 -> UnService717 : createUnResolutionRecord(imfLoanIds: paket)
+UnHandler717 -> UnHandler717 : glas: rezolucija + imfLoans (resolution_id) -> MMF nama / neprijatelju / van UN / trezor
+
+' REQ-SW-720: pristup konfederaciji
+participant "foreignConsentService" as Consent720
+participant "foreignConfederationKinship" as Kin720
+Consent720 -> Kin720 : sharesConfederationNation(kandidat, KF), isAtWar(kandidat)
+Consent720 -> Consent720 : decideConfederationJoin: ista nacija ili zastita u ratu (odnos >= prag + 20)
+Consent720 -> Consent720 : executeConfederationJoin: ponovo sharesConfederationNation / isAtWar -> confederation_foreign_nation
+
+
+' REQ-SW-723: nadoknada AI faza
+participant "simulationNextTurnService" as NextTurn723
+participant "aiTurnPhasesService" as AiPhases723
+NextTurn723 -> AiPhases723 : catchUpAiTurnPhases (ai_phases_turn < turn_number -> runAiTurnPhases)
+NextTurn723 -> NextTurn723 : executeSimulationNextTurn (osnovni obracun, commit)
+NextTurn723 -> AiPhases723 : runAiTurnPhases -> ai_phases_turn = turn_number
 
 @enduml

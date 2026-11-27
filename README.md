@@ -1978,6 +1978,33 @@ node backend/scripts/addSimulationCities.js <simulationId> balkan-1997-live --ap
 node backend/scripts/setSimulationGoals.js <simulationId> balkan-1997-2011 --apply
 ```
 
+### Uravnotezen AI budzet (REQ-SW-715)
+- Premijer odmjerava kase po tezini profila x situaciji (nezaposlenost, univerziteti, infrastruktura) - postepeno,
+  bez praga koji prebacuje sav novac na jednu stranu.
+- Kada ministri traze vise nego sto ima, svako dobija dio po tezini (najvise koliko trazi); visak priliva dijele
+  sva civilna ministarstva koja nesto traze; posle prvog budzeta procenti se mijenjaju postepeno (30% inercije).
+- Obrazovanje nikad ne ostaje bez prvog univerziteta (Cuvar se ne koristi dok ga nema; mala drzava stedi za njega);
+  ministar odbrane u miru trazi vise kada je neprijateljski susjed jaci.
+
+### UN taksa i prihod UN (REQ-SW-717)
+- Kada u UN nema vazece takse, AI ministar spoljnih poslova predlaze rezoluciju "Budzet UN: taksa X%"
+  (X = parametar "Prihvata UN taksu za sve do", podrazumijevano 1%); ostale AI clanice glasaju za cistu taksu u toj
+  granici bez obzira na odnos sa predlagacem. Iskljucuje se parametrom "Predlaze UN taksu kada UN nema prihod".
+- Statistika -> Drzave: sacuvane konfiguracije drzava su kvadratici kao imena drzava (klik primijeni, x obrisi,
+  "+ Sacuvaj izbor"), bez posebnog padajuceg izbornika (REQ-SW-716).
+
+### Unapredjeni AI agenti (REQ-SW-718..720)
+- General: u miru gradi brigade (vec od 2 bataljona, radijus x3) i rasporedjuje garnizone po cijeloj teritoriji.
+- Ministar industrije: novac ide na najjeftinije radno mjesto u drzavi, ukljucujuci nove fabrike u gradovima bez posla.
+- Ministar infrastrukture: prvo gradovi gdje rodjeni najvise vrijede (infrastruktura x zaposlenost).
+- Ministar spoljnih poslova: kasa dobija novac za grantove; glasa o MMF kreditima; skuplja MMF zahtjeve u paket
+  rezolucije (MMF samo za clanice UN); drzava druge nacije ne ulazi u konfederaciju samo zbog dobrog odnosa.
+
+### Konfederacija i prekinut obracun (REQ-SW-722, REQ-SW-723)
+- Odnosi -> Konfederacija: uz svaku clanicu se vidi doprinos, UN i vojska koje joj KF dozvoljava.
+- Ako se server restartuje usred obracuna, AI faze tog poteza (premijer, ministri, generali, odgovori AI drzava)
+  se dovrse na pocetku sledeceg obracuna.
+
 ## Scenarij Balkan 1997 (REQ-SW-640)
 Ugradjena mapa bez Jugoslavije (startYear 1997): Slovenija, Hrvatska, BiH
 (konfederacija Republika Srpska + Federacija BiH, Dayton granica), Srbija
