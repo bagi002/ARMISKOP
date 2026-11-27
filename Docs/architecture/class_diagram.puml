@@ -11395,4 +11395,28 @@ class PlanLiveCities712 <<module>> {
 }
 PlanLiveCities712 --> PresetCityProjection710
 
+' REQ-SW-715
+class BudgetSituationPolicy715 <<module>> {
+  +resolveBudgetSituation({ labor, universities, infrastructureAvg })
+  +resolvePeaceThreat({ ownPoints, neighbors })
+}
+class BudgetCyclePlanner715 <<module>> {
+  +BALANCE_CREDIT = 0.5
+  +NON_INVEST_FACTOR = 0.35
+  +SHARE_INERTIA = 0.3
+  +planStateBudget(input)
+  -fillByWeight()
+  -applyInertia()
+}
+class MilitaryBudgetDesire715 {
+  +militaryDesire(world, cap, balance, mandatoryNext, cycleTurns)
+  +peaceThreat(world)
+}
+class BudgetSituationService715 {
+  +loadBudgetSituation(world, ministryInputs)
+  +countUniversities(input)
+}
+MilitaryBudgetDesire715 --> BudgetSituationPolicy715
+BudgetSituationService715 --> BudgetSituationPolicy715
+
 @enduml

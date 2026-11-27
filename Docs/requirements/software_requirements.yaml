@@ -13256,7 +13256,10 @@
     Doboj, Prijedor, Foca, Brcko, Livno, Siroki Brijeg ...), Vojvodina, Sandzak,
     Kosovo, Presevska dolina, zapadna Makedonija, Pirin, Egejska Makedonija i
     Zapadna Trakija, Sjeverni Epir, Erdelj i Dobrudza; sastav po popisima
-    1956-1961 (procjene za igru).
+    1956-1961 (procjene za igru). Editor mapa: korak Gradovi ima "Dodaj grad"
+    (do 40 po teritoriji i broja celija) i "Ukloni zadnji grad" (samo preko
+    broja po povrsini); korak Nacionalnosti ima "Istorijski broj stanovnika"
+    po gradu, a pregled gradova u editoru koristi iste tezine kao server.
 
 - id: REQ-SW-711
   name: Teritorijalne pretenzije u ratu i kao povod za rat
@@ -13316,6 +13319,10 @@
     ide industriji dok ima nezaposlenih. Ne mijenja se zivi budzet partije
     rucno; AI ispravlja raspored na sledecem premier.budget ciklusu.
     Zategnuto trziste (REQ-SW-532) ima prednost nad labavim.
+    Izmjena REQ-SW-715: prekidac je pravio obrnutu krajnost (85-97% industriji),
+    pa infrastruktura pri labavom trzistu vise nije Cuvar (Graditelj se ublazava
+    na Uravnotezenu), zelja infrastrukture se ne gasi, a odnos kasa odmjerava
+    premijer kontinualnim faktorima situacije.
 
 - id: REQ-SW-714
   name: Statistika - pamcenje izbora drzava na grafikonu
@@ -13356,3 +13363,33 @@
     taj novac na kasnije kategorije nego "stedi" do cijene najjeftinijeg komada
     (napomena u skipped), da se skupi cijena preko poteza umjesto vjecitog
     "nema budzeta" uz kupovinu jeftinijih stavki.
+
+- id: REQ-SW-715
+  name: Uravnotezen AI budzet premijera i ministara
+  status: In Review
+  refines: REQ-044
+  description: >
+    Premijer (premier.budget) raspodjeljuje priliv bez skokova iz krajnosti u
+    krajnost. (1) Tezina kase = tezina profila x situacioni faktor
+    (resolveBudgetSituation): kontinualno po nezaposlenosti (5% -> 50%:
+    industrija do x1.5, infrastruktura do x0.65; ispod 6% obrazovanje do x1.6,
+    industrija do x0.6), obrazovanje bar x1.15 dok drzava nema univerzitet,
+    infrastruktura x1.15 kada je prosjek ispod 40. (2) Kada zelje premasuju
+    priliv, svaka kasa dobija dio po tezini, najvise svoju neto zelju, a visak
+    se dijeli ostalima (water-filling) - velika zelja jednog ministra ne guta
+    budzet. (3) Visak kase umanjuje zelju samo upola. (4) Priliv preko svih
+    zelja dijele civilna ministarstva koja nesto traze: koje ulaze visak po
+    punoj tezini, ostala po 35% tezine; Vojska samo kada ulaze (rat,
+    separatizam). (5) Posle prvog budzeta vlade novi procenat zadrzava 30%
+    prethodnog (inercija); kasa bez zelje i obaveza pada odmah, obavezno se
+    uvijek pokriva. (6) Ministar ciji je najjeftiniji projekat skuplji od
+    gornje granice zelje (npr. univerzitet male republike) trazi novac za taj
+    projekat (najvise jedan ciklus priliva) i stedi za njega.
+    Podesavanje ministara: ekonomski profil drzi obrazovanje na Uravnotezenom;
+    drzava bez univerziteta nikad ne drzi obrazovanje na Cuvaru; pri labavom
+    trzistu industrija je Zaposljavac a infrastruktura najvise Uravnotezena.
+    Ministar obrazovanja: drzava bez univerziteta gradi prvi u najvecem gradu
+    i ispod praga velicine grada. Ministar odbrane u miru: zelja vojne kase x
+    0.9 bez neprijateljskih susjeda, a do x1.4 prema odnosu najjaceg susjeda sa
+    odnosom <= -20 i nase vojske (resolvePeaceThreat); u ratu vazi ratni faktor.
+    Napomene odluke navode situacione faktore i postepenu promjenu.

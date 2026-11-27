@@ -4686,4 +4686,18 @@ LivePlan712 --> LiveCities712 : novi gradovi + donori (zbir stanovnika isti)
 LiveCities712 -> LiveCities712 : --apply: kopija baze, jedna transakcija
 LiveGoals712 -> LiveGoals712 : normalizeScenarioStateGoals + resolveGoalList -> replaceStateGoals (AI drzave)
 
+' REQ-SW-715: uravnotezen AI budzet
+participant "premierBudgetService" as Budget715
+participant "budgetProposalService" as Proposal715
+participant "militaryBudgetDesire" as Military715
+participant "budgetSituationService" as Situation715
+participant "planStateBudget" as Plan715
+Budget715 -> Proposal715 : loadBudgetInput
+Proposal715 -> Military715 : zelja Vojska (rat x1.35 / mir x prijetnja susjeda)
+Proposal715 -> Proposal715 : zelje ministara iz mandata (+ stednja za najjeftiniji projekat)
+Proposal715 -> Situation715 : nezaposlenost, univerziteti, prosjek infrastrukture
+Situation715 --> Proposal715 : situacioni faktori po kasi
+Budget715 -> Plan715 : input + inertia (postoji raniji ciklus)
+Plan715 -> Plan715 : obavezno -> water-filling po tezini -> visak civilnim -> inercija 30%
+
 @enduml

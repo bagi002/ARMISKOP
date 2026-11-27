@@ -1973,6 +1973,14 @@ node backend/scripts/addSimulationCities.js <simulationId> balkan-1997-live --ap
 node backend/scripts/setSimulationGoals.js <simulationId> balkan-1997-2011 --apply
 ```
 
+### Uravnotezen AI budzet (REQ-SW-715)
+- Premijer odmjerava kase po tezini profila x situaciji (nezaposlenost, univerziteti, infrastruktura) - postepeno,
+  bez praga koji prebacuje sav novac na jednu stranu.
+- Kada ministri traze vise nego sto ima, svako dobija dio po tezini (najvise koliko trazi); visak priliva dijele
+  sva civilna ministarstva koja nesto traze; posle prvog budzeta procenti se mijenjaju postepeno (30% inercije).
+- Obrazovanje nikad ne ostaje bez prvog univerziteta (Cuvar se ne koristi dok ga nema; mala drzava stedi za njega);
+  ministar odbrane u miru trazi vise kada je neprijateljski susjed jaci.
+
 ## Scenarij Balkan 1997 (REQ-SW-640)
 Ugradjena mapa bez Jugoslavije (startYear 1997): Slovenija, Hrvatska, BiH
 (konfederacija Republika Srpska + Federacija BiH, Dayton granica), Srbija

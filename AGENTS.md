@@ -54,6 +54,8 @@ Za svaki dobijeni prompt zahtjev, AI agent mora izvršiti sledeće korake u nave
 - AI piše samo softverske requirements i arhitekturu/dizajn; čovek može pisati i high-level.
 - AI sme da promeni status high-level requirementa u "In Review" ako je menjao povezane softverske requirements, ali ne sme da menja sadržaj.
 - Ne treba da psotoje veliki fajlovi u sistemu treba odrzavati mkodularni kod
+- **Odmah komituj:** cim se zavrsi jedna izmjena (fix, requirement, tiket), AI agent je odmah komituje u git (testovi za tu oblast moraju proci). Nekomitovane izmjene se gube kada drugi agent radi `checkout`, `reset --hard` ili `stash` u istom radnom direktorijumu.
+- **Nikad ne brisi tudje nekomitovane izmjene:** bez `git reset --hard`, `git checkout -- .`, `git stash drop` ili prebacivanja grana dok `git status` pokazuje izmjene koje nisu tvoje; prvo ih komituj ili pitaj coveka.
 
 ## Korisnicke prijave (Docs/feedback, REQ-SW-636 / REQ-SW-639)
 - **HTML board:** `http://localhost:3001/feedback-board/` (ispisuje `start.sh`) — stanje iz MD, opis tiketa, za in-progress napomena + potvrda rješenja bez AI asistencije.
