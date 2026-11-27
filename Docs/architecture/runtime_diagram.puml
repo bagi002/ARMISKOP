@@ -3421,6 +3421,13 @@ group REQ-SW-516 konfederacija kod ministra odbrane
   Backend -> Backend : resolveFrontEnemies / planAirBases preko world.ownStates
 end
 
+' REQ-SW-408: mirna prijetnja za vazduhoplovne baze
+group REQ-SW-408 defense.airBases u miru
+  Backend -> Backend : loadDefenseWorld: relationOf + warPlan
+  Backend -> Backend : resolveThreatIds: enemies ili najgori susjed (odnos <= -20 / warPlan)
+  Backend -> Backend : planAirBases pokriva granicu prema prijetnji
+end
+
 ' REQ-SW-517: rast hijerarhije vojske kod generala
 group REQ-SW-517 general.reorganize: hijerarhija raste sa vojskom
   Backend -> Backend : planReorganize: merge, split (splitArmyUnit: jedinica pored izvorne)
