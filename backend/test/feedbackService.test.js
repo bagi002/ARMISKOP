@@ -56,6 +56,7 @@ test('submitFeedback upisuje fajl i odbija los tip', async () => {
   const previousMd = process.env.FEEDBACK_WRITE_MD;
   const previousDry = process.env.GITHUB_ISSUE_DRY_RUN;
   // Issue je obavezan; dry-run bez tokena + MD legacy putanja (REQ-SW-724).
+  // Legacy MD put + dry-run Issue (bez tokena u CI).
   process.env.FEEDBACK_WRITE_MD = '1';
   process.env.GITHUB_ISSUE_DRY_RUN = '1';
   try {

@@ -8135,13 +8135,16 @@
   status: In Review
   refines: REQ-047
   description: >
-    defense.airBases trazi granicne celije drzave (prema neprijateljima, a
-    ako nije ukljuceno "samo u ratu" i prema svim stranim drzavama) koje
-    nisu u radijusu baze nijednog svog grada ni svoje baze. Kada ih je bar
-    zadati broj, bira svoju celiju van grada, bez baze i bar 30 km od
-    neprijatelja, koja pokriva najvise takvih celija, i gradi bazu
-    postojecim putem gradnje (cijena iz nerasporedjenog dijela kase Vojska),
-    najvise zadati broj po potezu. Bez novca radnja je preskocena.
+    defense.airBases trazi granicne celije drzave koje nisu u radijusu baze
+    nijednog svog grada ni svoje baze. Sa "samo granica prema prijetnji"
+    (onlyAtWar) u ratu gleda granicu prema neprijateljima; u miru gleda
+    granicu prema jednom najgorem susjedu: odnos <= -20 ili meta rata kojeg
+    premijer sprema (warPlan). Bez tog prekidaca gleda sve strane granice.
+    Kada je nepokrivenih celija bar zadati broj, bira svoju celiju van grada,
+    bez baze i bar 30 km od celija prijetnje (u ratu: neprijatelja), koja
+    pokriva najvise takvih celija, i gradi bazu postojecim putem gradnje
+    (cijena iz nerasporedjenog dijela kase Vojska), najvise zadati broj po
+    potezu. Bez novca radnja je preskocena.
 
 - id: REQ-SW-409
   name: Pregled ministra odbrane i ekran
