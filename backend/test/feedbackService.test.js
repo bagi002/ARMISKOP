@@ -55,10 +55,7 @@ test('bug markdown ukljucuje konzolu pregledaca', () => {
 test('submitFeedback upisuje fajl i odbija los tip', async () => {
   const previousMd = process.env.FEEDBACK_WRITE_MD;
   const previousDry = process.env.GITHUB_ISSUE_DRY_RUN;
-<<<<<<< HEAD
   // Issue je obavezan; dry-run bez tokena + MD legacy putanja (REQ-SW-724).
-=======
->>>>>>> origin/dev
   process.env.FEEDBACK_WRITE_MD = '1';
   process.env.GITHUB_ISSUE_DRY_RUN = '1';
   try {
@@ -77,23 +74,15 @@ test('submitFeedback upisuje fajl i odbija los tip', async () => {
     assert.equal(result.status, 'open');
     assert.equal(result.pagePath, '/simulations/9/map?tab=fog');
     assert.equal(result.simulationId, 9);
-<<<<<<< HEAD
     assert.ok(result.issueNumber);
     assert.match(result.relativePath, /^Docs\/feedback\/open\/.+\.md$/);
-=======
-    assert.match(result.relativePath, /^Docs\/feedback\/open\/.+\.md$/);
-    assert.ok(result.issueNumber);
     assert.match(result.issueUrl, /\/issues\//);
->>>>>>> origin/dev
 
     const absolute = path.join(feedbackOpenDir(), result.fileName);
     const content = await fs.readFile(absolute, 'utf8');
     assert.match(content, /# \[Predlog\] Test prijava/);
     assert.match(content, /\(nema\)/);
-<<<<<<< HEAD
-=======
     assert.match(content, /GitHub Issue:/);
->>>>>>> origin/dev
     await fs.unlink(absolute);
 
     const bug = await submitFeedback({
