@@ -37,7 +37,10 @@ function PauseFeedbackForm({ pageContext, onBack }) {
         simulationId: pageContext?.simulationId ?? null,
         consoleLog: form.type === 'bug' ? readConsoleRingBuffer() : ''
       });
-      setStatus({ tone: 'ok', message: `Sacuvano: ${data.relativePath}` });
+      const issueRef = data.issueUrl
+        ? `Issue #${data.issueNumber}: ${data.issueUrl}`
+        : (data.relativePath ? `Sacuvano: ${data.relativePath}` : 'Prijava sacuvana.');
+      setStatus({ tone: 'ok', message: issueRef });
       setForm(EMPTY);
     } catch (error) {
       setStatus({ tone: 'error', message: error.message ?? 'Prijava nije poslata.' });

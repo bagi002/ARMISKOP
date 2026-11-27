@@ -1,0 +1,250 @@
+{
+  "migratedAt": "2026-11-27T21:26:29.233Z",
+  "issues": {
+    "2026-11-27_15-22-31-573_bug_smanjenje-praga.md": {
+      "number": 11,
+      "url": "https://github.com/bagi002/ARMISKOP/issues/11",
+      "title": "smanjenje praga",
+      "type": "bug",
+      "sourceBranch": "cursor/government-ai-feedback-tickets-9b69"
+    },
+    "2026-11-27_20-02-42-309_bug_ai-premijer-procjenjuje-rat-protiv-republike-bez.md": {
+      "number": 12,
+      "url": "https://github.com/bagi002/ARMISKOP/issues/12",
+      "title": "AI premijer procjenjuje rat protiv republike bez snage federacije",
+      "type": "bug",
+      "sourceBranch": "cursor/government-ai-feedback-tickets-9b69"
+    },
+    "2026-11-27_20-02-42-343_bug_republike-bez-inzenjera-ostaju-bez-premijera-i-s.md": {
+      "number": 13,
+      "url": "https://github.com/bagi002/ARMISKOP/issues/13",
+      "title": "Republike bez inzenjera ostaju bez premijera i svih ministara",
+      "type": "bug",
+      "sourceBranch": "cursor/government-ai-feedback-tickets-9b69"
+    },
+    "2026-11-27_20-02-42-362_bug_savezni-ministar-prosvjete-nikad-ne-skupi-novac-.md": {
+      "number": 14,
+      "url": "https://github.com/bagi002/ARMISKOP/issues/14",
+      "title": "Savezni ministar prosvjete nikad ne skupi novac za univerzitet u Sarajevu",
+      "type": "bug",
+      "sourceBranch": "cursor/government-ai-feedback-tickets-9b69"
+    },
+    "2026-11-27_20-02-42-390_improvement_izvjestaj-generala-povlacenje-zastarjelog-naoruz.md": {
+      "number": 15,
+      "url": "https://github.com/bagi002/ARMISKOP/issues/15",
+      "title": "Izvjestaj generala Povlacenje zastarjelog naoruzanja je uvijek prazan",
+      "type": "improvement",
+      "sourceBranch": "cursor/government-ai-feedback-tickets-9b69"
+    },
+    "2026-11-27_20-02-42-403_improvement_ministar-odbrane-gradi-vazduhoplovne-baze-samo-u.md": {
+      "number": 16,
+      "url": "https://github.com/bagi002/ARMISKOP/issues/16",
+      "title": "Ministar odbrane gradi vazduhoplovne baze samo u ratu",
+      "type": "improvement",
+      "sourceBranch": "cursor/government-ai-feedback-tickets-9b69"
+    },
+    "2026-11-27_20-30-41-101_bug_doprinos-kf-skida-samo-sa-spoljne-kase.md": {
+      "number": 17,
+      "url": "https://github.com/bagi002/ARMISKOP/issues/17",
+      "title": "Doprinos KF skida 95% bruto samo sa spoljne kase",
+      "type": "bug",
+      "sourceBranch": "cursor/government-ai-feedback-tickets-9b69"
+    },
+    "2026-11-27_20-30-41-218_bug_stil-cuvar-i-dalje-trosi-visak-na-rast.md": {
+      "number": 18,
+      "url": "https://github.com/bagi002/ARMISKOP/issues/18",
+      "title": "Stil Cuvar i dalje trosi visak na rast (invest_surplus)",
+      "type": "bug",
+      "sourceBranch": "cursor/government-ai-feedback-tickets-9b69"
+    },
+    "2026-11-27_20-30-41-334_bug_idle-transfer-kase-radi-samo-za-industriju.md": {
+      "number": 19,
+      "url": "https://github.com/bagi002/ARMISKOP/issues/19",
+      "title": "Idle transfer kase radi samo za industriju — infrastruktura zarobljava novac",
+      "type": "bug",
+      "sourceBranch": "cursor/government-ai-feedback-tickets-9b69"
+    },
+    "2026-11-27_20-30-41-451_bug_kf-gradi-univerzitet-clanica-placa-odrzavanje.md": {
+      "number": 20,
+      "url": "https://github.com/bagi002/ARMISKOP/issues/20",
+      "title": "KF gradi univerzitet, clanica placa odrzavanje iz prazne kase Obrazovanje",
+      "type": "bug",
+      "sourceBranch": "cursor/government-ai-feedback-tickets-9b69"
+    },
+    "2026-11-27_20-30-41-567_bug_math-floor-zaposlenosti-pravi-laznu-nezaposlenost.md": {
+      "number": 21,
+      "url": "https://github.com/bagi002/ARMISKOP/issues/21",
+      "title": "Math.floor zaposlenosti pravi laznu nezaposlenost pri punom kapacitetu",
+      "type": "bug",
+      "sourceBranch": "cursor/government-ai-feedback-tickets-9b69"
+    },
+    "2026-11-27_20-30-41-682_bug_ui-doprinos-udio-budzeta-a-kod-bruto-prihod.md": {
+      "number": 22,
+      "url": "https://github.com/bagi002/ARMISKOP/issues/22",
+      "title": "UI kaze udio budzeta, kod skida % bruto prihoda poteza",
+      "type": "bug",
+      "sourceBranch": "cursor/government-ai-feedback-tickets-9b69"
+    },
+    "2026-11-27_20-30-41-798_improvement_ai-industrija-profiter-izmedju-3-i-10-nezaposlenosti.md": {
+      "number": 23,
+      "url": "https://github.com/bagi002/ARMISKOP/issues/23",
+      "title": "AI industrija ostaje Profiter izmedju 3% i 10% nezaposlenosti",
+      "type": "improvement",
+      "sourceBranch": "cursor/government-ai-feedback-tickets-9b69"
+    },
+    "2026-11-27_21-28-10-100_bug_clanice-kf-bez-inzenjera-i-dalje-bez-vlad.md": {
+      "number": 24,
+      "url": "https://github.com/bagi002/ARMISKOP/issues/24",
+      "title": "Clanice KF bez inzenjera i dalje bez premijera i ministara",
+      "type": "bug",
+      "sourceBranch": "cursor/government-ai-feedback-tickets-9b69"
+    },
+    "2026-11-27_21-28-11-200_bug_savezni-prosvjeta-i-dalje-ne-stedi-za-uni.md": {
+      "number": 25,
+      "url": "https://github.com/bagi002/ARMISKOP/issues/25",
+      "title": "Savezni ministar prosvjete i dalje ne stedi za novi univerzitet",
+      "type": "bug",
+      "sourceBranch": "cursor/government-ai-feedback-tickets-9b69"
+    },
+    "2026-11-27_21-28-12-300_bug_education-focus-kf-nema-univerzitet.md": {
+      "number": 26,
+      "url": "https://github.com/bagi002/ARMISKOP/issues/26",
+      "title": "education.focus konfederacije uvijek javlja da nema univerzitet",
+      "type": "bug",
+      "sourceBranch": "cursor/government-ai-feedback-tickets-9b69"
+    },
+    "2026-11-27_21-28-13-400_bug_premijer-clanice-obrazovanje-1pct-dok-stedi.md": {
+      "number": 27,
+      "url": "https://github.com/bagi002/ARMISKOP/issues/27",
+      "title": "Premijer clanice drzi obrazovanje na 1% dok stedi za univerzitet",
+      "type": "bug",
+      "sourceBranch": "cursor/government-ai-feedback-tickets-9b69"
+    },
+    "2026-11-27_21-28-14-500_bug_industrija-bih-ne-cuva-nivoe-fabrika.md": {
+      "number": 28,
+      "url": "https://github.com/bagi002/ARMISKOP/issues/28",
+      "title": "Industrija SR BiH ne cuva nivoe fabrika zbog gladne kase",
+      "type": "bug",
+      "sourceBranch": "cursor/government-ai-feedback-tickets-9b69"
+    },
+    "2026-11-27_21-28-15-600_bug_max-per-university-blokira-manjak-radnika.md": {
+      "number": 29,
+      "url": "https://github.com/bagi002/ARMISKOP/issues/29",
+      "title": "maxPerUniversity 200k blokira cilj Manjak radnika dok fale inzenjeri",
+      "type": "bug",
+      "sourceBranch": "cursor/government-ai-feedback-tickets-9b69"
+    },
+    "2026-11-27_21-30-01-100_bug_ai-napetost-i-dalje-bez-kf-bloka.md": {
+      "number": 30,
+      "url": "https://github.com/bagi002/ARMISKOP/issues/30",
+      "title": "AI napetost i dalje bez KF bloka (fix nije u kodu)",
+      "type": "bug",
+      "sourceBranch": "cursor/government-ai-feedback-tickets-9b69"
+    },
+    "2026-11-27_21-30-02-200_bug_napad-na-clanicu-ne-uvodi-kf-u-rat.md": {
+      "number": 31,
+      "url": "https://github.com/bagi002/ARMISKOP/issues/31",
+      "title": "Napad na clanicu ne uvodi KF u rat",
+      "type": "bug",
+      "sourceBranch": "cursor/government-ai-feedback-tickets-9b69"
+    },
+    "2026-11-27_21-30-03-300_bug_unify-with-ne-stiti-od-premier-war.md": {
+      "number": 32,
+      "url": "https://github.com/bagi002/ARMISKOP/issues/32",
+      "title": "unify_with zabrana agresije ne stiti od premier.war",
+      "type": "bug",
+      "sourceBranch": "cursor/government-ai-feedback-tickets-9b69"
+    },
+    "2026-11-27_21-30-04-400_bug_cilj-nezavisnosti-ne-spusta-prag-izlaska.md": {
+      "number": 33,
+      "url": "https://github.com/bagi002/ARMISKOP/issues/33",
+      "title": "Cilj independence ne spusta prag izlaska iz KF",
+      "type": "bug",
+      "sourceBranch": "cursor/government-ai-feedback-tickets-9b69"
+    },
+    "2026-11-27_21-30-05-500_bug_egzil-broji-se-kao-samostalna-kin-drzava.md": {
+      "number": 34,
+      "url": "https://github.com/bagi002/ARMISKOP/issues/34",
+      "title": "Vlada u egzilu broji se kao samostalna kin-drzava za izlazak",
+      "type": "bug",
+      "sourceBranch": "cursor/government-ai-feedback-tickets-9b69"
+    },
+    "2026-11-27_21-30-06-600_bug_ulazak-u-rat-ne-zove-saveznike.md": {
+      "number": 35,
+      "url": "https://github.com/bagi002/ARMISKOP/issues/35",
+      "title": "Ulazak u rat ne salje alliance_call saveznicima",
+      "type": "bug",
+      "sourceBranch": "cursor/government-ai-feedback-tickets-9b69"
+    },
+    "2026-11-27_21-30-07-700_improvement_alliance-with-bez-pravog-predloga.md": {
+      "number": 36,
+      "url": "https://github.com/bagi002/ARMISKOP/issues/36",
+      "title": "alliance_with nema pravi predlog saveza",
+      "type": "improvement",
+      "sourceBranch": "cursor/government-ai-feedback-tickets-9b69"
+    },
+    "2026-11-27_21-32-10-100_bug_zaposljavanje-dizanje-nivoa-ispred-prve-fabrike.md": {
+      "number": 37,
+      "url": "https://github.com/bagi002/ARMISKOP/issues/37",
+      "title": "Zaposljavanje dize postojece fabrike umjesto prve fabrike u praznom gradu",
+      "type": "bug",
+      "sourceBranch": "cursor/government-ai-feedback-tickets-9b69"
+    },
+    "2026-11-27_21-32-11-200_bug_saving-desire-nula-dok-fali-do-projekta.md": {
+      "number": 38,
+      "url": "https://github.com/bagi002/ARMISKOP/issues/38",
+      "title": "Premijer tretira rezervu za univerzitet kao da zelja vec pokrivena",
+      "type": "bug",
+      "sourceBranch": "cursor/government-ai-feedback-tickets-9b69"
+    },
+    "2026-11-27_21-32-12-300_bug_imenovanje-ne-seli-work-state.md": {
+      "number": 39,
+      "url": "https://github.com/bagi002/ARMISKOP/issues/39",
+      "title": "Imenovanje ministra ne seli work_state_id inzenjera",
+      "type": "bug",
+      "sourceBranch": "cursor/government-ai-feedback-tickets-9b69"
+    },
+    "2026-11-27_21-26-53-100_bug_izvjestaj-generala-retire-i-dalje-uvijek-prazan.md": {
+      "number": 40,
+      "url": "https://github.com/bagi002/ARMISKOP/issues/40",
+      "title": "Izvjestaj generala retire i dalje uvijek prazan",
+      "type": "bug",
+      "sourceBranch": "cursor/military-feedback-tickets-45e0"
+    },
+    "2026-11-27_21-26-53-200_bug_ministar-odbrane-nikad-ne-gradi-vazduhoplovne-baze.md": {
+      "number": 41,
+      "url": "https://github.com/bagi002/ARMISKOP/issues/41",
+      "title": "Ministar odbrane nikad ne gradi vazduhoplovne baze",
+      "type": "bug",
+      "sourceBranch": "cursor/military-feedback-tickets-45e0"
+    },
+    "2026-11-27_21-26-54-300_bug_stednja-za-skupi-rod-blokira-puske-i-regrutaciju.md": {
+      "number": 42,
+      "url": "https://github.com/bagi002/ARMISKOP/issues/42",
+      "title": "Stednja za skupi rod blokira puske i regrutaciju",
+      "type": "bug",
+      "sourceBranch": "cursor/military-feedback-tickets-45e0"
+    },
+    "2026-11-27_21-26-54-400_improvement_rv-i-pvo-nikad-ne-formira-brigade.md": {
+      "number": 43,
+      "url": "https://github.com/bagi002/ARMISKOP/issues/43",
+      "title": "RV i PVO nikad ne formira brigade",
+      "type": "improvement",
+      "sourceBranch": "cursor/military-feedback-tickets-45e0"
+    },
+    "2026-11-27_21-26-55-500_improvement_sirocad-bataljoni-kad-su-brigade-pune.md": {
+      "number": 44,
+      "url": "https://github.com/bagi002/ARMISKOP/issues/44",
+      "title": "Sirocad bataljoni ostaju van brigade kad su brigade pune",
+      "type": "improvement",
+      "sourceBranch": "cursor/military-feedback-tickets-45e0"
+    },
+    "2026-11-27_21-26-55-600_improvement_izvjestaj-popune-i-reorganizacije-bez-napomene.md": {
+      "number": 45,
+      "url": "https://github.com/bagi002/ARMISKOP/issues/45",
+      "title": "Izvjestaji popune i reorganizacije ostaju prazni bez napomene",
+      "type": "improvement",
+      "sourceBranch": "cursor/military-feedback-tickets-45e0"
+    }
+  }
+}
