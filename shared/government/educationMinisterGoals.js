@@ -17,7 +17,6 @@ import {
 } from './educationMinisterSurplus.js';
 import {
   markUniversitySave,
-  pickNewUniversityCities,
   resolveUniversityBuildCost as resolveBuildCost
 } from './educationMinisterSave.js';
 
