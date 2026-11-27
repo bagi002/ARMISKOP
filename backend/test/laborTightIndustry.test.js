@@ -177,3 +177,54 @@ test('premijer pri zategnutom trzistu stavlja industriju na Cuvar a obrazovanje 
   assert.equal(byKey['education.invest'], 'developer');
   assert.ok(notes.some((note) => note.includes('zategnuto')));
 });
+
+// REQ-SW-713: economic profil ne smije gurnuti sav novac u infrastrukturu dok je nezaposlenost ogromna.
+test('premijer pri labavom trzistu stavlja industriju na Zaposljavac a infrastrukturu na Cuvar', () => {
+  const labor = summarizeLaborMarket([city(1, {
+    employed: 5000, unemployed: 45000, jobCapacity: 5000, factories: [{ level: 1 }]
+  })]);
+  assert.ok(labor.unemploymentPercent >= 10);
+  const posts = [{
+    post: 'industry',
+    options: [{
+      key: 'industry.invest', label: 'Ulaganje', enabled: true, needsConfirmation: false, directiveMinistry: 'industry',
+      params: INDUSTRY_DIRECTIVE_POLICY.normalize({ enabled: true, style: 'profiteer' })
+    }]
+  }, {
+    post: 'infrastructure',
+    options: [{
+      key: 'infrastructure.build', label: 'Ulaganje', enabled: true, needsConfirmation: false,
+      directiveMinistry: 'infrastructure',
+      params: INFRASTRUCTURE_DIRECTIVE_POLICY.normalize({ enabled: true, style: 'builder' })
+    }]
+  }];
+  const { actions, notes } = planMinisterTuning(
+    { posts, profile: 'economic', labor },
+    { enableOptions: false, tuneByProfile: true }
+  );
+  const byKey = Object.fromEntries(actions.map((action) => [action.optionKey, action.params.style]));
+  assert.equal(byKey['industry.invest'], 'employer');
+  assert.equal(byKey['infrastructure.build'], 'keeper');
+  const industryGoals = actions.find((action) => action.optionKey === 'industry.invest')?.params?.goals ?? [];
+  assert.ok(industryGoals.some((goal) => goal.key === 'employment' && goal.enabled));
+  assert.ok(industryGoals.some((goal) => goal.key === 'new_factory' && goal.enabled));
+  assert.ok(notes.some((note) => note.includes('labavo') || note.includes('Zaposljavac')));
+});
+
+test('pri labavom trzistu priliv preko zelja ide industriji a ne infrastrukturi', () => {
+  const zero = Object.fromEntries(BUDGET_KEYS.map((key) => [key, 0]));
+  const plan = planStateBudget({
+    cycleTurns: 4, expectedIncome: 100000, profile: 'economic',
+    shares: { ...zero, industry: 6, infrastructure: 82, military: 12 },
+    mandatoryNext: zero, balances: zero,
+    proposals: {
+      ...Object.fromEntries(BUDGET_KEYS.map((key) => [key, { desired: 0, reasons: [], invests: false }])),
+      industry: { desired: 300_000, reasons: ['zaposljavanje'], invests: true },
+      infrastructure: { desired: 20_000, reasons: ['samo cuvanje'], invests: false },
+      military: { desired: 50_000, reasons: [], invests: false }
+    }
+  });
+  assert.ok(plan.shares.industry > plan.shares.infrastructure,
+    `industrija ${plan.shares.industry}% treba > infrastruktura ${plan.shares.infrastructure}%`);
+  assert.ok(plan.shares.infrastructure < 25, `infra ne smije gutati priliv: ${plan.shares.infrastructure}%`);
+});

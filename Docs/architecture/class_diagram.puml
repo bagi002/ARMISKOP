@@ -9659,8 +9659,11 @@ class LaborMarketPolicy522 <<module>> {
   +resolveRationalizationFactor(labor, thresholdPercent) : 0..2
   +laborZeroUnemployment(labor) : boolean
   +isLaborTight(labor, thresholdPercent)
+  +isLaborSlack(labor, thresholdPercent)
+  +DEFAULT_LABOR_SLACK_PERCENT
   +describeLabor(labor)
   ' 0% nezaposlenosti = factor 2 (najjaci signal; REQ-SW-553)
+  ' >= 10% = labavo (REQ-SW-713)
 }
 class EducationFocusPolicy522 <<module>> {
   +resolveNeededSkillWeights(levels, factoryCount, params, { rationalizationFactor })
@@ -9673,6 +9676,7 @@ class PremierTuningPolicy553 <<module>> {
   +resolveTuning(profile, labor)
   +planMinisterTuning(...)
   ' 0% / zategnuto → education developer, industry keeper
+  ' labavo → industry employer, infrastructure keeper (REQ-SW-713)
 }
 EducationFocusPolicy522 ..> LaborMarketPolicy522
 EducationMinisterPlanner522 --> LaborMarketPolicy522
@@ -11353,5 +11357,26 @@ class StateNameScheduleRepository709 {
 }
 StateNameScheduleService709 --> MapScenarioNameSchedule709
 StateNameScheduleService709 --> StateNameScheduleRepository709
+
+' REQ-SW-710 / REQ-SW-711 / REQ-SW-712
+class CityPlanPolicy710 <<module>> {
+  +MAX_NAMED_CITIES_PER_STATE = 40
+  +resolveCityCount(km2, cellCount, namedCount)
+  +resolvePlanWeights(count, weights)
+  +buildCityPlan({ km2, cellCount, names, weights })
+}
+class PresetCityProjection710 <<module>> {
+  +createLearnedProjection(cols, rows, known)
+  +placeOnTerritory(projection, owned, used, lat, lon)
+}
+class ClaimGoalPlanner711 <<module>> {
+  +claimedCityIdsHeldBy(world, claimIds, enemyId)
+  +withClaimCaptures(world, goals, claimIds)
+  +holdsClaimedCity(world, claimIds, targetId)
+}
+class PlanLiveCities712 <<module>> {
+  +planLiveCities(input) : { newCities, donorUpdates, skipped }
+}
+PlanLiveCities712 --> PresetCityProjection710
 
 @enduml

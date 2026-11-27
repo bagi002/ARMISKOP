@@ -2830,6 +2830,7 @@ participant "budgetTriggerPolicy" as Trigger462
 participant "ministerTurnService" as Ministers462
 participant "industryPlannerGrowthGoals" as Growth462
 PremierTurn462 -> Tuning462 : premier.tuneMinisters (stil + ciljevi stila)
+Tuning462 -> Tuning462 : labavo trziste: industry employer, infra keeper (REQ-SW-713)
 PremierTurn462 -> Trigger462 : premier.budget (potpis sa brojem vojski)
 Ministers462 -> Growth462 : runNewFactory: jedna fabrika po gradu, prvo gradovi bez fabrike
 Ministers462 -> Ministers462 : education: runNewUniversity u svim velikim gradovima bez univerziteta dok ima novca
@@ -2844,6 +2845,7 @@ GeneralPlan463 -> ForceTarget463 : resolveForceRifles(world) -> army.forceRifles
 GeneralPlan463 -> GeneralPlan463 : general.buy: puske (market ili tender); general.recruit: nove jedinice ili razlog cekanja
 DefenseInput463 -> ForceTarget463 : forceRifles + referencePrices -> zahtjev popune
 Proposal463 -> Proposal463 : resolveDesiredCap(obavezno, priliv kase, ukupni priliv)
+Proposal463 -> Proposal463 : slack: infra desire=keep, invests=false (REQ-SW-713)
 ' REQ-SW-464: Poeni vojske samo iz jedinica
 participant "simulationStateArmyRepository\n/ simulationStatisticsRepository" as PointsRepo464
 participant "weaponPoints" as WeaponPoints464
@@ -4654,5 +4656,31 @@ alt ime iz rasporeda i slobodno
   Names709 -> NameRepo709 : renameState + renameArmy (vojska sa imenom iz scenarija)
   Names709 -> NameRepo709 : insertStateNameChange -> hronika state_renamed
 end
+
+' REQ-SW-710: istorijski gradovi pri startu partije
+participant "simulationRepository.createSimulation" as Create710
+participant "seedStateCities" as Seed710
+participant "buildCityPlan" as Plan710
+Create710 -> Seed710 : names + cells + weights (scenario.cities[ime].population)
+Seed710 -> Plan710 : resolveCityCount(km2, celije, broj imena) + resolvePlanWeights
+Plan710 --> Seed710 : svi imenovani gradovi, stanovnistvo po istorijskoj tezini
+
+' REQ-SW-711: teritorijalne pretenzije
+participant "warTensionService" as Tension711
+participant "defenseGoalPlanner.planArmyGoals" as Defense711
+participant "nationalGoalBiasService" as Bias711
+participant "claimGoalPlanner" as Claim711
+Tension711 -> Bias711 : loadStateGoalBias -> captureCityIds (bez drzanih gradova)
+Tension711 -> Claim711 : holdsClaimedCity(meta) -> povod "teritorijalna pretenzija"
+Defense711 -> Claim711 : withClaimCaptures(attack_state) -> capture_cities ispred napada
+
+' REQ-SW-712: partija u toku
+participant "addSimulationCities.js" as LiveCities712
+participant "planLiveCities" as LivePlan712
+participant "setSimulationGoals.js" as LiveGoals712
+LiveCities712 -> LivePlan712 : mapa, gradovi, nezaposleni, sastav
+LivePlan712 --> LiveCities712 : novi gradovi + donori (zbir stanovnika isti)
+LiveCities712 -> LiveCities712 : --apply: kopija baze, jedna transakcija
+LiveGoals712 -> LiveGoals712 : normalizeScenarioStateGoals + resolveGoalList -> replaceStateGoals (AI drzave)
 
 @enduml

@@ -13298,3 +13298,21 @@
     jednoj transakciji. Primijenjeno na partiju SIMULA (Balkan 1997, 2011):
     148 gradova (izvor balkan-1997-live, popisi oko 2011) i ciljevi
     balkan-1997-2011.
+
+- id: REQ-SW-713
+  name: AI budzet pri visokoj nezaposlenosti - industrija prije infrastrukture
+  status: In Review
+  refines: REQ-003
+  description: >
+    Dopuna REQ-SW-532 za labavo trziste rada. Kada je nezaposlenost drzave
+    (ukljucujuci gradove clanica konfederacije koje ministri KF pokrivaju,
+    REQ-SW-461) na ili iznad praga labavosti (podrazumijevano 10%), premijer
+    pri premier.tuneMinisters postavlja industriju na stil Zaposljavac
+    (employment + new_factory) a infrastrukturu na Cuvar (samo keep_level),
+    umjesto profilskih stilova kao economic→profiteer+builder koji gase
+    zaposljavanje i guraju sav priliv u infrastrukturu. Predlog budzeta
+    (REQ-SW-413/507): zelja infrastrukture racuna se kao cuvanje nivoa
+    (invests=false), a zelja industrije kao Zaposljavac — priliv preko zelja
+    ide industriji dok ima nezaposlenih. Ne mijenja se zivi budzet partije
+    rucno; AI ispravlja raspored na sledecem premier.budget ciklusu.
+    Zategnuto trziste (REQ-SW-532) ima prednost nad labavim.

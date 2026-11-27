@@ -2,7 +2,8 @@ import {
   BUDGET_KEYS, STATE_BUDGET, resolveExpenseBudget, splitIncomeByShares, sumMandatoryByBudget
 } from '../../../../shared/economy/index.js';
 import {
-  DEFAULT_LABOR_TIGHT_PERCENT, findDirectiveOption, isLaborTight, planMinistry,
+  DEFAULT_LABOR_SLACK_PERCENT, DEFAULT_LABOR_TIGHT_PERCENT, findDirectiveOption,
+  INDUSTRY_DIRECTIVE_POLICY, isLaborSlack, isLaborTight, planMinistry,
   resolveCycleMandatory, resolveDesiredCap, resolveMilitaryDesire, summarizeLaborMarket
 } from '../../../../shared/government/index.js';
 import { loadMandateOptionState } from '../../repositories/government/mandateRepository.js';
@@ -78,10 +79,12 @@ function potAlreadyFunded(desired, balance, mandatoryNext, cycleTurns) {
   return surplus > Math.max(desired, 1) * 2;
 }
 
-function resolveMinistryInvests(ministry, option, input, plan, desired, balance, mandatoryNext, cycleTurns) {
+function resolveMinistryInvests(ministry, option, input, plan, desired, balance, mandatoryNext, cycleTurns, laborSlack = false) {
   if (option.params?.investSurplus === false) return false;
   if (plan.idleCash || plan.laborTight) return false;
   if (potAlreadyFunded(desired, balance, mandatoryNext, cycleTurns)) return false;
+  // Visoka nezaposlenost: infrastruktura ne guta priliv preko zelja — ide industriji (REQ-SW-713).
+  if (ministry === 'infrastructure' && laborSlack) return false;
   if (ministry === 'industry') {
     const employment = (option.params?.goals ?? []).find((goal) => goal.key === 'employment' && goal.enabled);
     const threshold = Number(employment?.threshold);
@@ -91,15 +94,42 @@ function resolveMinistryInvests(ministry, option, input, plan, desired, balance,
   return true;
 }
 
+// Pri labavom trzistu: infrastruktura samo cuva nivoe; industrija trazi kasu kao Zaposljavac
+// (cak ako mandat jos nije prebacen) — da raspored budzeta ne guta kasu u infrastrukturu (REQ-SW-713).
+function resolveDirectiveForDesire(ministry, optionParams, laborSlack) {
+  const base = { ...optionParams, enabled: true, budgetSharePercent: 100, reserve: 0, investSurplus: false };
+  if (!laborSlack) return base;
+  if (ministry === 'infrastructure' && Array.isArray(base.goals)) {
+    return {
+      ...base,
+      style: 'keeper',
+      goals: base.goals.map((goal) => (
+        goal.key === 'keep_level' ? { ...goal, enabled: true } : { ...goal, enabled: false }
+      ))
+    };
+  }
+  if (ministry === 'industry') {
+    return { ...INDUSTRY_DIRECTIVE_POLICY.applyStyle(base, 'employer'), budgetSharePercent: 100, reserve: 0, investSurplus: false };
+  }
+  return base;
+}
+
 async function ministryDesire(ministry, context, stateId, cap, currentIncome, balance, mandatoryNext, cycleTurns) {
   const option = await loadMandateOptionState(stateId, findDirectiveOption(ministry).key, ministry);
   if (!option.enabled) return { desired: currentIncome, reasons: ['bez mandata ministra: zadrzava sadasnji priliv'] };
   const input = await buildMinistryInput(ministry, context, stateId);
-  const plan = planMinistry(ministry, { ...input, pot: cap + (input.upkeep ?? 0) }, { ...option.params, enabled: true, budgetSharePercent: 100, reserve: 0, investSurplus: false });
+  const labor = summarizeLaborMarket(input.cities ?? []);
+  const laborSlack = isLaborSlack(labor, DEFAULT_LABOR_SLACK_PERCENT);
+  const directive = resolveDirectiveForDesire(ministry, option.params, laborSlack);
+  const plan = planMinistry(ministry, { ...input, pot: cap + (input.upkeep ?? 0) }, directive);
   const desired = Math.min(cap, plan.spent);
-  const invests = resolveMinistryInvests(ministry, option, input, plan, desired, balance, mandatoryNext, cycleTurns);
+  const invests = resolveMinistryInvests(
+    ministry, option, input, plan, desired, balance, mandatoryNext, cycleTurns, laborSlack
+  );
   const reasons = topGoalReasons(plan);
-  if (!invests && (plan.laborTight || plan.idleCash)) {
+  if (!invests && laborSlack && ministry === 'infrastructure') {
+    reasons.unshift(`nezaposlenost ${labor.unemploymentPercent.toFixed(1)}%: infrastruktura samo cuva, priliv ide industriji`);
+  } else if (!invests && (plan.laborTight || plan.idleCash)) {
     reasons.unshift(ministry === 'industry'
       ? 'trziste rada zategnuto: priliv viska ide obrazovanju'
       : 'kasa ima zaglavljeni visak: priliv viska ide obrazovanju');

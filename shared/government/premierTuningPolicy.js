@@ -3,11 +3,13 @@ import { resolvePostLabel } from './governmentCatalog.js';
 import {
   applyInfrastructureTargets, resolveInfrastructureTargets, summarizeInfrastructureLevels
 } from './infrastructureTuningPolicy.js';
-import { DEFAULT_LABOR_TIGHT_PERCENT, isLaborTight, laborZeroUnemployment } from './laborMarketPolicy.js';
+import {
+  DEFAULT_LABOR_SLACK_PERCENT, DEFAULT_LABOR_TIGHT_PERCENT, isLaborSlack, isLaborTight, laborZeroUnemployment
+} from './laborMarketPolicy.js';
 import { MINISTRY_DIRECTIVES } from './ministryDirectiveRegistry.js';
 import { resolveProfileLabel } from './strategyProfiles.js';
 
-// Premijer podesava mandate ministara po profilu (REQ-SW-416, REQ-SW-532): stil ulaganja ministara i parametri odbrane.
+// Premijer podesava mandate ministara po profilu (REQ-SW-416, REQ-SW-532, REQ-SW-713): stil ulaganja ministara i parametri odbrane.
 const PROFILE_TUNING = Object.freeze({
   balanced: {
     styles: { industry: 'balanced', infrastructure: 'balanced', education: 'balanced' },
@@ -30,13 +32,22 @@ const PROFILE_TUNING = Object.freeze({
 
 // Pri zategnutom trzistu rada: industrija cuva nivoe, obrazovanje jaca diplomce / racionalizaciju.
 // Nezaposlenost 0% = najjaci signal (REQ-SW-553): obrazovanje na Razvoj, industrija Cuvar.
+// Pri labavom trzistu (visoka nezaposlenost): industrija Zaposljavac, infrastruktura Cuvar (REQ-SW-713).
 function resolveTuning(profile, labor) {
   const base = PROFILE_TUNING[profile] ?? PROFILE_TUNING.balanced;
-  if (!isLaborTight(labor, DEFAULT_LABOR_TIGHT_PERCENT)) return base;
-  return {
-    styles: { ...base.styles, industry: 'keeper', education: 'developer' },
-    params: base.params
-  };
+  if (isLaborTight(labor, DEFAULT_LABOR_TIGHT_PERCENT)) {
+    return {
+      styles: { ...base.styles, industry: 'keeper', education: 'developer' },
+      params: base.params
+    };
+  }
+  if (isLaborSlack(labor, DEFAULT_LABOR_SLACK_PERCENT)) {
+    return {
+      styles: { ...base.styles, industry: 'employer', infrastructure: 'keeper' },
+      params: base.params
+    };
+  }
+  return base;
 }
 
 const enabledGoalKeys = (params) => (params.goals ?? []).filter((goal) => goal.enabled).map((goal) => goal.key).join(',');
@@ -103,6 +114,7 @@ function tuneOption(option, tuning, infrastructure) {
 function planMinisterTuning({ posts, profile, labor = null, infrastructure = null }, params) {
   const tuning = resolveTuning(profile, labor);
   const tight = isLaborTight(labor, DEFAULT_LABOR_TIGHT_PERCENT);
+  const slack = !tight && isLaborSlack(labor, DEFAULT_LABOR_SLACK_PERCENT);
   const levels = infrastructure?.count ? infrastructure : null;
   const infraTargets = levels
     ? resolveInfrastructureTargets(levels, tuning.styles.infrastructure)
@@ -132,10 +144,14 @@ function planMinisterTuning({ posts, profile, labor = null, infrastructure = nul
         ? ['Nezaposlenost 0%: najjaci signal — industrija → Cuvar, obrazovanje → Razvoj (univerziteti + racionalizacija).']
         : tight
           ? ['Trziste rada zategnuto: industrija → Cuvar, obrazovanje → Razvoj (vise univerziteta / racionalizacija).']
-          : []),
+          : slack
+            ? [`Nezaposlenost ${labor.unemploymentPercent.toFixed(1)}% (labavo trziste): industrija → Zaposljavac, infrastruktura → Cuvar.`]
+            : []),
       ...(infraTargets
         ? [`Infrastruktura po obrascu: prosjek ${levels.avg.toFixed(1)}, cilj raise_low ${infraTargets.raise_low}, births ${infraTargets.births}.`]
-        : [])
+        : slack
+          ? ['Infrastruktura: samo cuvanje nivoa dok ima nezaposlenih — priliv ide industriji.']
+          : [])
     ]
     : ['GM nije dozvolio premijeru da mijenja mandat nijednog ministra.'];
   return { actions, notes };

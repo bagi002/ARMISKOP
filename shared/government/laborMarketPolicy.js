@@ -3,6 +3,8 @@
 const SHORTAGE_FULL_BOOST_PERCENT = 20;
 const MAX_RATIONALIZATION_BOOST = 1;
 const DEFAULT_LABOR_TIGHT_PERCENT = 3;
+// Iznad ovoga AI tretira trziste kao labavo: prvo fabrike/poslovi, infrastruktura samo cuva (REQ-SW-713).
+const DEFAULT_LABOR_SLACK_PERCENT = 10;
 
 // cities: [{ employed, unemployed, jobCapacity, isOccupied? }]; okupirani gradovi se ne racunaju.
 function summarizeLaborMarket(cities = []) {
@@ -49,14 +51,23 @@ function isLaborTight(labor, thresholdPercent = DEFAULT_LABOR_TIGHT_PERCENT) {
   return labor.unemploymentPercent <= threshold;
 }
 
+// Trziste je labavo: visoka nezaposlenost — industrija zaposljava, infrastruktura ne guta priliv (REQ-SW-713).
+function isLaborSlack(labor, thresholdPercent = DEFAULT_LABOR_SLACK_PERCENT) {
+  const threshold = Number(thresholdPercent);
+  if (!labor || labor.residents <= 0 || !Number.isFinite(threshold)) return false;
+  return labor.unemploymentPercent >= threshold;
+}
+
 // Nula nezaposlenih = najjaci signal za univerzitete i profil racionalizacije (REQ-SW-553).
 function laborZeroUnemployment(labor) {
   return Boolean(labor && labor.residents > 0 && labor.unemploymentPercent <= 0);
 }
 
 export {
+  DEFAULT_LABOR_SLACK_PERCENT,
   DEFAULT_LABOR_TIGHT_PERCENT,
   describeLabor,
+  isLaborSlack,
   isLaborTight,
   laborZeroUnemployment,
   MAX_RATIONALIZATION_BOOST,
