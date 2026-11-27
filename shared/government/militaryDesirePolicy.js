@@ -4,12 +4,15 @@ const WARTIME_DESIRE_FACTOR = 1.35;
 
 // goalLeanFactor (REQ-SW-686): blagi faktor iz nacionalnih ciljeva (npr. status_quo smanjuje zelju).
 // secessionDesireFactor (REQ-SW-693): KF vs separatist — jaca zelja dok zaostaje (B pa A).
+// threatFactor (REQ-SW-715): u miru 0.9..1.4 prema prijetnji susjeda; u ratu se ne koristi.
 function resolveMilitaryDesire({
-  fill = 0, growth = 0, atWar = false, cap = 0, surplus = 0, goalLeanFactor = 1, secessionDesireFactor = 1
+  fill = 0, growth = 0, atWar = false, cap = 0, surplus = 0, goalLeanFactor = 1, secessionDesireFactor = 1, threatFactor = 1
 }) {
   const base = Math.max(0, Number(fill) || 0) + Math.max(0, Number(growth) || 0);
   let desired = base;
   if (atWar && desired > 0) desired = Math.round(desired * WARTIME_DESIRE_FACTOR);
+  const threat = Number(threatFactor);
+  if (!atWar && Number.isFinite(threat) && threat > 0) desired = Math.round(desired * Math.max(0.5, Math.min(1.5, threat)));
   const lean = Number.isFinite(Number(goalLeanFactor)) ? Math.max(0.7, Math.min(1.25, Number(goalLeanFactor))) : 1;
   desired = Math.round(desired * lean);
   const secession = Number.isFinite(Number(secessionDesireFactor))

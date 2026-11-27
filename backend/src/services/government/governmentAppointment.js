@@ -20,6 +20,7 @@ async function releaseEngineer(engineer, turnNumber, text) {
 
 // Imenovanje bez sopstvene transakcije (REQ-SW-308, REQ-SW-415): poziva se unutar withTransaction.
 // posts = trenutna vlada drzave; dosadasnji nosilac funkcije se razresava.
+// Kandidat iz druge clanice konfederacije seli work_state_id u ovu drzavu (REQ-SW-725).
 async function appointEngineerToPost({ simulationId, state, post, engineer, posts, turnNumber }) {
   const label = resolvePostLabel(post);
   const previous = posts.find((entry) => entry.post === post);
@@ -29,12 +30,21 @@ async function appointEngineerToPost({ simulationId, state, post, engineer, post
   }
   await deleteGovernmentPostsByEngineers([engineer.id]);
   await insertGovernmentPost({ simulationId, stateId: state.id, post, engineerId: engineer.id, appointedTurn: turnNumber });
+  const moved = engineer.workStateId !== state.id;
+  const moveNote = moved ? `; dosao iz drzave rada #${engineer.workStateId}` : '';
   await updateEngineerState({
     ...engineer,
+    workStateId: state.id,
+    arrivedStateTurn: moved ? turnNumber : engineer.arrivedStateTurn,
     factoryId: null,
     joinedFactoryTurn: null,
     unemployedSince: null,
-    career: appendCareerEntry(engineer.career, { turn: turnNumber, type: 'government', text: `Imenovan: ${label} (${state.name})` })
+    migrations: moved ? (Number(engineer.migrations) || 0) + 1 : engineer.migrations,
+    career: appendCareerEntry(engineer.career, {
+      turn: turnNumber,
+      type: 'government',
+      text: `Imenovan: ${label} (${state.name})${moveNote}`
+    })
   });
 }
 

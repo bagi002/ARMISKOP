@@ -37,10 +37,22 @@ function decideCreditOffer({ interestPercent, needsMoney }, params) {
   return verdict(true, `kamata ${interestPercent}%, kase ne pokrivaju obaveze`);
 }
 
-function decideConfederationJoin({ relation }, params) {
-  return relation >= params.confederationRelation
-    ? verdict(true, `odnos ${Math.round(relation)}`)
-    : verdict(false, `odnos ${Math.round(relation)} < ${params.confederationRelation}`);
+// Pristup konfederaciji (REQ-SW-720): dobar odnos nije dovoljan da se primi suverena drzava druge nacije.
+// Prima se drzava iste nacije (titularna nacija konfederacije ili neke clanice), a druga nacija samo kao
+// zastita u ratu i uz odnos bar PROTECTION_MARGIN iznad praga. sameNation undefined = stari pozivi (bez provjere).
+const PROTECTION_MARGIN = 20;
+
+function decideConfederationJoin({ relation, sameNation, applicantAtWar = false }, params) {
+  if (relation < params.confederationRelation) {
+    return verdict(false, `odnos ${Math.round(relation)} < ${params.confederationRelation}`);
+  }
+  if (sameNation === false) {
+    if (applicantAtWar && relation >= params.confederationRelation + PROTECTION_MARGIN) {
+      return verdict(true, `odnos ${Math.round(relation)}, zastita drzave u ratu`);
+    }
+    return verdict(false, `druga nacija: suverena drzava ne ulazi u nasu konfederaciju (odnos ${Math.round(relation)})`);
+  }
+  return verdict(true, `odnos ${Math.round(relation)}${sameNation ? ', ista nacija' : ''}`);
 }
 
 function resolveMemberStance(membership) {
@@ -49,7 +61,7 @@ function resolveMemberStance(membership) {
 
 // membership moze nositi kontinuum stava (REQ-SW-668 / REQ-SW-669) i snagu clanice 0..100 (REQ-SW-671).
 // kinStates: samostalne drzave iste titularne nacije [{ stateId, name, relation }] (REQ-SW-645).
-function planConfederation({ membership, candidates, pendingJoin, kinStates = [] }, params) {
+function planConfederation({ membership, candidates, pendingJoin, kinStates = [], atWar = false }, params) {
   if (membership) {
     const stance = resolveMemberStance(membership);
     if (stance.independenceDesire <= LOYAL_DESIRE_MAX) {
@@ -88,8 +100,19 @@ function planConfederation({ membership, candidates, pendingJoin, kinStates = []
   }
   if (!params.joinConfederation) return { action: null, reason: 'Pristup konfederaciji nije ukljucen.' };
   if (pendingJoin) return { action: null, reason: 'Zahtjev za pristup vec ceka odgovor.' };
-  const best = candidates.filter((entry) => entry.relation >= params.joinRelation).sort((left, right) => right.relation - left.relation)[0];
-  if (!best) return { action: null, reason: `Nijedna konfederacija nema odnos bar ${params.joinRelation}.` };
+  // Suverena drzava ne trazi pristup konfederaciji druge nacije samo zbog dobrog odnosa (REQ-SW-720):
+  // ista nacija, ili zastita dok je drzava u ratu.
+  const eligible = candidates.filter((entry) => entry.relation >= params.joinRelation && (entry.sameNation !== false || atWar));
+  const best = eligible.sort((left, right) => right.relation - left.relation)[0];
+  if (!best) {
+    const blocked = candidates.some((entry) => entry.relation >= params.joinRelation);
+    return {
+      action: null,
+      reason: blocked
+        ? 'Konfederacija sa dobrim odnosom je druge nacije: drzava ostaje suverena dok nije u ratu.'
+        : `Nijedna konfederacija nema odnos bar ${params.joinRelation}.`
+    };
+  }
   return { action: 'join', target: best, reason: `${best.name}: zahtjev za pristup (odnos ${Math.round(best.relation)}, doprinos ${params.contributionPercent}%)` };
 }
 

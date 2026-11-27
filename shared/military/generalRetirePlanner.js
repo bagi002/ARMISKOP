@@ -1,7 +1,8 @@
 import { resolveFormationNeeds } from './generalProcurementPlanner.js';
 
-// Povlacenje naoruzanja (REQ-SW-395, REQ-SW-450); bez prodaje. army.stacks[]: { id, groupId, category, name, quantity,
-// condition, inTransit, inReserve, unitPoints }; army.offers: najbolja ponuda po kategoriji ({ points } po komadu).
+// Povlacenje naoruzanja (REQ-SW-395, REQ-SW-450, REQ-SW-726); bez prodaje. army.stacks[]: { id, groupId, category,
+// name, quantity, condition, inTransit, inReserve, unitPoints }; army.offers: najbolja ponuda po kategoriji
+// ({ name, points } po komadu).
 function engagedGroups(army) {
   return new Set(army.groups.filter((group) => group.engagedBattleId).map((group) => group.id));
 }
@@ -16,17 +17,23 @@ function planWornOut(army, params, engaged) {
     }));
 }
 
+function bestOffer(offers) {
+  const list = Object.values(offers ?? {});
+  if (!list.length) return null;
+  return list.reduce((left, right) => (right.points > left.points ? right : left));
+}
+
 // Zastarjelo: komad ima manje od obsoletePercent% poena najbolje ponude iste kategorije. Povlaci se samo iz
-// Rezerve vojske i samo visak iznad potrebe jedinica (formacijska tablica i vojnici za tesko naoruzanje).
+// zone Rezerve vojske (podrazumevana grupa i podstablo) i samo visak iznad potrebe jedinica.
 function planObsolete(army, params, takenIds) {
-  if (!params.retireObsolete || !army.offers || army.reserveGroupId === null) return [];
+  if (!params.retireObsolete || !bestOffer(army.offers) || army.reserveGroupId === null) return [];
   const needs = resolveFormationNeeds(army);
   const actions = [];
   Object.entries(army.offers).forEach(([category, offer]) => {
     let surplus = (army.reserveCounts[category] ?? 0) - (needs[category] ?? 0);
     const limit = offer.points * params.obsoletePercent / 100;
     army.stacks
-      .filter((stack) => stack.category === category && stack.groupId === army.reserveGroupId && !stack.inTransit
+      .filter((stack) => stack.category === category && stack.inReserve && !stack.inTransit
         && !takenIds.has(stack.id) && stack.quantity > 0 && stack.unitPoints < limit)
       .sort((left, right) => left.unitPoints - right.unitPoints)
       .forEach((stack) => {
@@ -42,9 +49,26 @@ function planObsolete(army, params, takenIds) {
   return actions;
 }
 
+function obsoleteSkipNote(army, params) {
+  if (!params.retireObsolete) return 'povlacenje zastarjelog iz Rezerve je iskljuceno';
+  if (army.reserveGroupId === null) return 'vojska nema grupu Rezerva';
+  const best = bestOffer(army.offers);
+  if (!best) return 'nema ponude na marketu za poredjenje zastarjelosti';
+  const label = `${best.name} ${Math.round(best.points)} poena`;
+  const inReserve = (army.stacks ?? []).some((stack) => stack.inReserve && !stack.inTransit && stack.quantity > 0);
+  if (!inReserve) return `u Rezervi nema naoruzanja (najbolja ponuda ${label})`;
+  return `zastarjelog u Rezervi nema (najbolja ponuda ${label})`;
+}
+
 function planRetire(army, params) {
   const worn = planWornOut(army, params, engagedGroups(army));
-  return [...worn, ...planObsolete(army, params, new Set(worn.map((action) => action.stackId)))];
+  const obsolete = planObsolete(army, params, new Set(worn.map((action) => action.stackId)));
+  const actions = [...worn, ...obsolete];
+  if (actions.length) return { actions, skipped: [] };
+  return {
+    actions: [],
+    skipped: [`Nema naoruzanja ispod ${params.minConditionPercent}% stanja; ${obsoleteSkipNote(army, params)}.`]
+  };
 }
 
 export { planRetire };

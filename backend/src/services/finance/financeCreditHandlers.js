@@ -10,7 +10,7 @@ import { withTransaction } from '../../repositories/simulationWarWriteHelpers.js
 import { eur } from '../defense/defensePlanService.js';
 import { attempt } from '../general/generalReport.js';
 import { createPendingDecision } from '../government/pendingDecisionService.js';
-import { createUnImfLoanRecord, createUnResolutionRecord } from '../simulationUnService.js';
+import { createUnImfLoanRecord } from '../simulationUnService.js';
 import { loadFinanceState } from './financeContext.js';
 import { loadStateGoalBias } from '../government/nationalGoalBiasService.js';
 
@@ -59,25 +59,22 @@ async function planBorrow(world, params) {
   }
   if (!params.useImf) return { actions: [], skipped: ['Nijedna drzava ne moze dati kredit, a MMF nije ukljucen.'], notes: [] };
   if (await findProposedImfLoanId(world.simulationId, world.stateId)) return { actions: [], skipped: ['MMF predlog vec ceka rezoluciju.'], notes: [] };
-  const member = (await listUnMemberIds(world.simulationId)).has(world.stateId);
+  // MMF kredit traze i dobijaju samo clanice UN (REQ-SW-719).
+  if (!(await listUnMemberIds(world.simulationId)).has(world.stateId)) {
+    return { actions: [], skipped: ['Nijedna drzava ne moze dati kredit, a MMF kredit mogu traziti samo clanice UN.'], notes: [] };
+  }
   return {
-    actions: [{ type: 'imf', amount, member, reason: `Predlog MMF kredita ${eur(amount)} (kamata ${params.imfInterestPercent}%, ${params.installmentCount} rata)${member ? ' uz rezoluciju UN' : ''}` }],
+    actions: [{ type: 'imf', amount, reason: `Zahtjev za MMF kredit ${eur(amount)} (kamata ${params.imfInterestPercent}%, ${params.installmentCount} rata; ceka paket MMF kredita u UN)` }],
     skipped: [], notes: [`Nijedna drzava sa odnosom bar ${params.minRelation} nema visak za ${eur(amount)}.`]
   };
 }
 
 async function proposeImf(simulationId, world, action, params) {
-  await createUnImfLoanRecord(simulationId, {
+  return createUnImfLoanRecord(simulationId, {
     proposerStateId: world.stateId, toStateId: world.stateId,
     principalAmount: action.amount, interestPercent: params.imfInterestPercent, installmentCount: params.installmentCount
   });
-  if (!action.member) return;
-  const loanId = await findProposedImfLoanId(simulationId, world.stateId);
-  await createUnResolutionRecord(simulationId, {
-    title: `MMF kredit za ${world.stateName}`.slice(0, 120),
-    description: `Ministar finansija trazi MMF kredit od ${eur(action.amount)} jer kase ne pokrivaju obaveze.`,
-    proposerStateId: world.stateId, resolutionKind: 'new', imfLoanIds: [loanId]
-  });
+  // Rezoluciju ne pravi odmah: ministar spoljnih poslova clanice UN skuplja zahtjeve u paket (REQ-SW-719).
 }
 
 async function executeBorrow({ simulationId, world, plan, params, report, turnNumber }) {

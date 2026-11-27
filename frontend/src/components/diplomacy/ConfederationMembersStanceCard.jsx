@@ -7,11 +7,13 @@ import {
   describeStrengthFactors,
   signed
 } from '../../utils/memberStanceUi';
+import { memberRightsRows } from '../../utils/memberRightsUi';
 import { Chip, FillBar } from '../ui';
 import DashCard from '../state/DashCard';
 import MemberStanceGauges from './MemberStanceGauges';
 
-// Stav svih clanica konfederacije (REQ-SW-673): red po clanici — ime, oba faktora, snaga, odnos, stav KF.
+// Stav svih clanica konfederacije (REQ-SW-673): red po clanici — ime, oba faktora, snaga, odnos, stav KF
+// i ogranicenja koja KF namece clanici (doprinos, UN, vojska; REQ-SW-722).
 function MemberStanceRow({ simulationId, member, isCurrent }) {
   const control = describeControl(member);
   const strength = describeStrength(member.strength);
@@ -48,6 +50,13 @@ function MemberStanceRow({ simulationId, member, isCurrent }) {
           <dd className={`stance-mode tone-text-${mode.tone}`}>{mode.label}</dd>
         </div>
       </dl>
+      {member.rights ? (
+        <ul className="stance-member-rights" aria-label={`Ogranicenja KF prema ${member.name}`}>
+          {memberRightsRows(member.rights).map((row) => (
+            <li key={row.key} className={`tone-text-${row.tone}`} title={`${row.label}: ${row.value}`}>{row.short}</li>
+          ))}
+        </ul>
+      ) : null}
     </li>
   );
 }
