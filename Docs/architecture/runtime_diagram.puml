@@ -2743,7 +2743,7 @@ else mir i prazna vojska
   Balance451 -> Balance451 : novac -> vojska cuvar, deleteSimulationArmyRecord, brisanje mandata generala
 end
 Turn349 -> GeneralTurn391 : applyGeneralTurns
-GeneralTurn391 -> GeneralPlanners392 : general.retire (stanje + zastarjelo iz Rezerve)\ngeneral.recruit (nove jedinice po teskom naoruzanju)\ngeneral.buy (otkaz ugovora koji kasni, kupovina, tender)
+GeneralTurn391 -> GeneralPlanners392 : general.retire (stanje + zastarjelo iz zone Rezerve;\nprazan plan → skipped napomena REQ-SW-717)\ngeneral.recruit (nove jedinice po teskom naoruzanju)\ngeneral.buy (otkaz ugovora koji kasni, kupovina, tender)
 GeneralTurn391 -> GeneralExec393 : retire | newUnit | cancelContractRemainder | buyIntoReserve | createTender
 Turn349 -> PremierTurn410 : applyPremierTurns('after')
 PremierTurn410 -> Join444 : premier.war (joinWars)

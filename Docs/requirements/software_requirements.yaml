@@ -13342,3 +13342,16 @@
     Primjena postavlja selectedIds (i time azurira poslednji snimak iz
     REQ-SW-714). Nestali ID-jevi se odbacuju; prazno ime i duplikat imena
     se odbijaju. Vojske kartica nije u obimu.
+
+- id: REQ-SW-717
+  name: Izvjestaj general.retire kada nema povlacenja
+  status: In Review
+  refines: REQ-046
+  description: >
+    Kada opcija general.retire (REQ-SW-395, REQ-SW-450) ne nadje ni stek ispod
+    praga stanja ni zastarjeli visak u zoni Rezerve, plan i izvjestaj nisu prazni:
+    u skipped ide jedna napomena oblika "Nema naoruzanja ispod X% stanja; …"
+    (iskljuceno povlacenje zastarjelog, nema Rezerve, nema market ponude, prazna
+    Rezerva, ili nema zastarjelog viska — uz ime i poene najbolje ponude).
+    planObsolete gleda stack.inReserve (podrazumevana grupa Rezerva i podstablo),
+    ne samo reserveGroupId. Dopuna REQ-SW-450.
