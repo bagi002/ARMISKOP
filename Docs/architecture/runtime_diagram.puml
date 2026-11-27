@@ -3401,6 +3401,7 @@ end
 group REQ-SW-515 nabavka i regrutacija generala
   Backend -> Backend : applyForcePlan -> forceTenders (RV/PVO ili rod u zaostatku bez ponude, bez otvorenog tendera)
   Backend -> Backend : planBuy: planCategoryBuys(ponuda, alternative) + planForceTender -> executeBuy(action.offer)
+  Backend -> Backend : planBuy: jeftinija zamjena / stedi kad skupo ne staje (REQ-SW-721)
   Backend -> Backend : planRefill: Rezerva se trosi redom; executeRefill ne prijavljuje 0 komada
   Backend -> Backend : planRecruit: puske cekaju planirane rodove, visak -> pjesadija
 end

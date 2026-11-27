@@ -9571,6 +9571,7 @@ class GeneralProcurementPlanner515 <<module>> {
   -planCategoryBuys(category, offer, gap, params, budget)
   -planForceTender(params, entry, budget)
   +planBuy(army, params)
+  ' jeftinija zamjena + stedi (REQ-SW-721)
 }
 class DefenseAirBasePlanner516 <<module>> {
   -isOwn(world, stateId) : ownStates

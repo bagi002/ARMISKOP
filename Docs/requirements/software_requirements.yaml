@@ -13342,3 +13342,17 @@
     Primjena postavlja selectedIds (i time azurira poslednji snimak iz
     REQ-SW-714). Nestali ID-jevi se odbacuju; prazno ime i duplikat imena
     se odbijaju. Vojske kartica nije u obimu.
+
+- id: REQ-SW-721
+  name: General.buy - jeftinija zamjena i stednja kad skupo ne staje
+  status: In Review
+  refines: REQ-046
+  description: >
+    Dopuna REQ-SW-397/515. Kada general.buy ne moze kupiti ni jedan komad
+    najbolje ponude (poeni/cijena) zbog budzeta, drugi prolaz bira najjeftinije
+    alternative iste kategorije koje stanu u raspolozivi udio budzeta vojske.
+    loadBestOffers ukljucuje do 5 alternativa i uvijek gura najjeftinije u
+    listu (ne samo sljedece po PPP). Ako ni tada nista ne staje, plan ne trosi
+    taj novac na kasnije kategorije nego "stedi" do cijene najjeftinijeg komada
+    (napomena u skipped), da se skupi cijena preko poteza umjesto vjecitog
+    "nema budzeta" uz kupovinu jeftinijih stavki.

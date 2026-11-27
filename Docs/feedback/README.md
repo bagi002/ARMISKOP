@@ -7,18 +7,28 @@ Prijave iz menija pauze (**Esc → Podrska**). Ovaj README je **centralna tabla*
 
 Ažurira se automatski pri novoj prijavi i pri premještanju tiketa. Stanja: `open` → `in-progress` → `closed`.
 
-### Open (0)
+### Open (5)
 
-_Nema prijava._
+| Fajl | Tip | Naslov | Stranica |
+| --- | --- | --- | --- |
+| [`2026-11-27_20-02-42-403_improvement_ministar-odbrane-gradi-vazduhoplovne-baze-samo-u.md`](./open/2026-11-27_20-02-42-403_improvement_ministar-odbrane-gradi-vazduhoplovne-baze-samo-u.md) | improvement | Ministar odbrane gradi vazduhoplovne baze samo u ratu | `/simulations/253/map` |
+| [`2026-11-27_20-02-42-390_improvement_izvjestaj-generala-povlacenje-zastarjelog-naoruz.md`](./open/2026-11-27_20-02-42-390_improvement_izvjestaj-generala-povlacenje-zastarjelog-naoruz.md) | improvement | Izvjestaj generala Povlacenje zastarjelog naoruzanja je uvijek prazan | `/simulations/253/armies` |
+| [`2026-11-27_20-02-42-362_bug_savezni-ministar-prosvjete-nikad-ne-skupi-novac-.md`](./open/2026-11-27_20-02-42-362_bug_savezni-ministar-prosvjete-nikad-ne-skupi-novac-.md) | bug | Savezni ministar prosvjete nikad ne skupi novac za univerzitet u Sarajevu | `/simulations/253/states/1155?tab=government` |
+| [`2026-11-27_20-02-42-343_bug_republike-bez-inzenjera-ostaju-bez-premijera-i-s.md`](./open/2026-11-27_20-02-42-343_bug_republike-bez-inzenjera-ostaju-bez-premijera-i-s.md) | bug | Republike bez inzenjera ostaju bez premijera i svih ministara | `/simulations/253/states/1156?tab=government` |
+| [`2026-11-27_20-02-42-309_bug_ai-premijer-procjenjuje-rat-protiv-republike-bez.md`](./open/2026-11-27_20-02-42-309_bug_ai-premijer-procjenjuje-rat-protiv-republike-bez.md) | bug | AI premijer procjenjuje rat protiv republike bez snage federacije | `/simulations/253/states/1166?tab=relations` |
 
 ### In progress (0)
 
 _Nema prijava._
 
-### Closed (61)
+### Closed (65)
 
 | Fajl | Tip | Naslov | Stranica |
 | --- | --- | --- | --- |
+| [`2026-11-27_20-02-42-376_improvement_general-ponavlja-kupovinu-koju-nikad-ne-moze-pla.md`](./closed/2026-11-27_20-02-42-376_improvement_general-ponavlja-kupovinu-koju-nikad-ne-moze-pla.md) | improvement | General ponavlja kupovinu koju nikad ne moze platiti | `/simulations/253/armies` |
+| [`2026-11-27_19-20-03-353_bug_zasto-ai-genral-ne-grupise.md`](./closed/2026-11-27_19-20-03-353_bug_zasto-ai-genral-ne-grupise.md) | bug | Zasto AI genral ne grupise | `/simulations/253/map` |
+| [`2026-11-27_19-02-23-938_bug_nekativnost-drzava-u-un.md`](./closed/2026-11-27_19-02-23-938_bug_nekativnost-drzava-u-un.md) | bug | Nekativnost drzava u UN | `/simulations/253/un` |
+| [`2026-11-27_18-53-29-166_bug_necu-poseban-zibornik.md`](./closed/2026-11-27_18-53-29-166_bug_necu-poseban-zibornik.md) | bug | necu poseban zibornik | `/simulations/253/statistics?tab=states` |
 | [`2026-11-27_18-44-47-936_improvement_cuvanje.md`](./closed/2026-11-27_18-44-47-936_improvement_cuvanje.md) | improvement | CUvanje | `/simulations/253/statistics?tab=states` |
 | [`2026-11-27_18-16-24-406_bug_ai-neutravnotezensto.md`](./closed/2026-11-27_18-16-24-406_bug_ai-neutravnotezensto.md) | bug | AI neutravnotezensto | `/simulations/253/states/1155?tab=relations&panel=confederation&view=budgets` |
 | [`2026-11-27_18-15-00-212_improvement_mogucnost-cuvanja.md`](./closed/2026-11-27_18-15-00-212_improvement_mogucnost-cuvanja.md) | improvement | Mogucnost cuvanja | `/simulations/253/statistics?tab=states` |
