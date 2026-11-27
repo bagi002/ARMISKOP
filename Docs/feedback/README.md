@@ -7,25 +7,27 @@ Prijave iz menija pauze (**Esc → Podrska**). Ovaj README je **centralna tabla*
 
 Ažurira se automatski pri novoj prijavi i pri premještanju tiketa. Stanja: `open` → `in-progress` → `closed`.
 
-### Open (5)
+### Open (2)
 
 | Fajl | Tip | Naslov | Stranica |
 | --- | --- | --- | --- |
-| [`2026-11-27_20-02-42-403_improvement_ministar-odbrane-gradi-vazduhoplovne-baze-samo-u.md`](./open/2026-11-27_20-02-42-403_improvement_ministar-odbrane-gradi-vazduhoplovne-baze-samo-u.md) | improvement | Ministar odbrane gradi vazduhoplovne baze samo u ratu | `/simulations/253/map` |
-| [`2026-11-27_20-02-42-390_improvement_izvjestaj-generala-povlacenje-zastarjelog-naoruz.md`](./open/2026-11-27_20-02-42-390_improvement_izvjestaj-generala-povlacenje-zastarjelog-naoruz.md) | improvement | Izvjestaj generala Povlacenje zastarjelog naoruzanja je uvijek prazan | `/simulations/253/armies` |
-| [`2026-11-27_20-02-42-362_bug_savezni-ministar-prosvjete-nikad-ne-skupi-novac-.md`](./open/2026-11-27_20-02-42-362_bug_savezni-ministar-prosvjete-nikad-ne-skupi-novac-.md) | bug | Savezni ministar prosvjete nikad ne skupi novac za univerzitet u Sarajevu | `/simulations/253/states/1155?tab=government` |
-| [`2026-11-27_20-02-42-343_bug_republike-bez-inzenjera-ostaju-bez-premijera-i-s.md`](./open/2026-11-27_20-02-42-343_bug_republike-bez-inzenjera-ostaju-bez-premijera-i-s.md) | bug | Republike bez inzenjera ostaju bez premijera i svih ministara | `/simulations/253/states/1156?tab=government` |
-| [`2026-11-27_20-02-42-309_bug_ai-premijer-procjenjuje-rat-protiv-republike-bez.md`](./open/2026-11-27_20-02-42-309_bug_ai-premijer-procjenjuje-rat-protiv-republike-bez.md) | bug | AI premijer procjenjuje rat protiv republike bez snage federacije | `/simulations/253/states/1166?tab=relations` |
+| [`2026-11-27_20-16-23-371_bug_sfrj-ne-odgovori-na-predlog-prava-sr-srbije-iste.md`](./open/2026-11-27_20-16-23-371_bug_sfrj-ne-odgovori-na-predlog-prava-sr-srbije-iste.md) | bug | SFRJ ne odgovori na predlog prava SR Srbije - istekao bez odgovora | `/simulations/253/states/1159?tab=relations&panel=confederation` |
+| [`2026-11-27_20-10-38-668_improvement_prikaz.md`](./open/2026-11-27_20-10-38-668_improvement_prikaz.md) | improvement | Prikaz | `/simulations/253/states/1159?tab=relations&panel=confederation` |
 
 ### In progress (0)
 
 _Nema prijava._
 
-### Closed (65)
+### Closed (70)
 
 | Fajl | Tip | Naslov | Stranica |
 | --- | --- | --- | --- |
+| [`2026-11-27_20-02-42-403_improvement_ministar-odbrane-gradi-vazduhoplovne-baze-samo-u.md`](./closed/2026-11-27_20-02-42-403_improvement_ministar-odbrane-gradi-vazduhoplovne-baze-samo-u.md) | improvement | Ministar odbrane gradi vazduhoplovne baze samo u ratu | `/simulations/253/map` |
+| [`2026-11-27_20-02-42-390_improvement_izvjestaj-generala-povlacenje-zastarjelog-naoruz.md`](./closed/2026-11-27_20-02-42-390_improvement_izvjestaj-generala-povlacenje-zastarjelog-naoruz.md) | improvement | Izvjestaj generala Povlacenje zastarjelog naoruzanja je uvijek prazan | `/simulations/253/armies` |
 | [`2026-11-27_20-02-42-376_improvement_general-ponavlja-kupovinu-koju-nikad-ne-moze-pla.md`](./closed/2026-11-27_20-02-42-376_improvement_general-ponavlja-kupovinu-koju-nikad-ne-moze-pla.md) | improvement | General ponavlja kupovinu koju nikad ne moze platiti | `/simulations/253/armies` |
+| [`2026-11-27_20-02-42-362_bug_savezni-ministar-prosvjete-nikad-ne-skupi-novac-.md`](./closed/2026-11-27_20-02-42-362_bug_savezni-ministar-prosvjete-nikad-ne-skupi-novac-.md) | bug | Savezni ministar prosvjete nikad ne skupi novac za univerzitet u Sarajevu | `/simulations/253/states/1155?tab=government` |
+| [`2026-11-27_20-02-42-343_bug_republike-bez-inzenjera-ostaju-bez-premijera-i-s.md`](./closed/2026-11-27_20-02-42-343_bug_republike-bez-inzenjera-ostaju-bez-premijera-i-s.md) | bug | Republike bez inzenjera ostaju bez premijera i svih ministara | `/simulations/253/states/1156?tab=government` |
+| [`2026-11-27_20-02-42-309_bug_ai-premijer-procjenjuje-rat-protiv-republike-bez.md`](./closed/2026-11-27_20-02-42-309_bug_ai-premijer-procjenjuje-rat-protiv-republike-bez.md) | bug | AI premijer procjenjuje rat protiv republike bez snage federacije | `/simulations/253/states/1166?tab=relations` |
 | [`2026-11-27_19-20-03-353_bug_zasto-ai-genral-ne-grupise.md`](./closed/2026-11-27_19-20-03-353_bug_zasto-ai-genral-ne-grupise.md) | bug | Zasto AI genral ne grupise | `/simulations/253/map` |
 | [`2026-11-27_19-02-23-938_bug_nekativnost-drzava-u-un.md`](./closed/2026-11-27_19-02-23-938_bug_nekativnost-drzava-u-un.md) | bug | Nekativnost drzava u UN | `/simulations/253/un` |
 | [`2026-11-27_18-53-29-166_bug_necu-poseban-zibornik.md`](./closed/2026-11-27_18-53-29-166_bug_necu-poseban-zibornik.md) | bug | necu poseban zibornik | `/simulations/253/statistics?tab=states` |
