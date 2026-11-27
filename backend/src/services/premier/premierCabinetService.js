@@ -10,7 +10,10 @@ import { listStateGovernmentPosts } from '../../repositories/simulationGovernmen
 import { withTransaction } from '../../repositories/simulationWarWriteHelpers.js';
 import { attempt } from '../general/generalReport.js';
 import { appointEngineerToPost } from '../government/governmentAppointment.js';
-import { loadStateInfrastructureLevels, loadStateLaborMarket } from '../government/ministryPlannerInput.js';
+import {
+  buildMinistryInput, loadMinistryContext, loadStateInfrastructureLevels, loadStateLaborMarket
+} from '../government/ministryPlannerInput.js';
+import { countUniversities } from './budgetSituationService.js';
 import { applyPremierMandateChange } from '../government/mandateWriteService.js';
 import { loadStateGoalBias } from '../government/nationalGoalBiasService.js';
 
@@ -86,8 +89,10 @@ async function planPremierTuning(world, params) {
   const strategy = await loadStateStrategy(world.stateId);
   const labor = await loadStateLaborMarket(world.simulationId, world.stateId);
   const infrastructure = await loadStateInfrastructureLevels(world.simulationId, world.stateId);
+  const education = await buildMinistryInput('education', await loadMinistryContext(world.simulationId, 'education'), world.stateId);
   const plan = planMinisterTuning({
-    posts: await loadTunablePosts(world.stateId), profile: strategy.profile, labor, infrastructure
+    posts: await loadTunablePosts(world.stateId), profile: strategy.profile, labor, infrastructure,
+    universities: countUniversities(education)
   }, params);
   return { actions: plan.actions, skipped: [], notes: plan.notes };
 }

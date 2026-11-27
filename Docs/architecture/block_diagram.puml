@@ -2843,4 +2843,11 @@ LiveTools712 --> PresetCities710
 component "defenseGoalPlanner / warTensionService" as ClaimUsers711
 ClaimUsers711 --> Claim711
 
+' REQ-SW-715: uravnotezen AI budzet
+component "budgetSituationPolicy\n(shared: kontinualni faktori, prijetnja u miru)" as Situation715
+component "budgetCyclePlanner\n(water-filling, visak civilnim, inercija)" as Planner715
+component "budgetSituationService + militaryBudgetDesire\n(backend premier)" as Services715
+Services715 --> Situation715
+Services715 --> Planner715
+
 @enduml
