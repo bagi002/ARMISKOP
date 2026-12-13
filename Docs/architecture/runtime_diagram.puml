@@ -2555,6 +2555,7 @@ participant "Rat, mir, krediti, UN, ugovori" as Events362
 participant "Stranica Diplomatija / kartica Odnosi (GM)" as DiplomacyUi371
 Events362 -> Diplomacy361 : objava rata -60 (pakt/savez sa napadnutim = broken, rep -25, -5 sa svima)
 Events362 -> Diplomacy361 : poziv saveznicima napadnute strane (alliance_call, rok 1 potez)
+Events362 -> Diplomacy361 : ulazak u rat (i prihvacen poziv) -> alliance_call saveznicima joinera na njegovu stranu (REQ-SW-738)
 Events362 -> Diplomacy361 : mir +20, grant +5..+15, kredit +5 / -20, UN isti glas +2, sankcija -15, ugovor rep +2
 DiplomacyUi371 -> Diplomacy361 : POST offers {sporazum | ultimatum}
 DiplomacyUi371 -> Diplomacy361 : POST offers/:id/accept

@@ -4,11 +4,13 @@ import {
   REPUTATION_DELTAS,
   TREATY_KINDS
 } from '../../../../shared/diplomacy/index.js';
+import { all } from '../../config/database.js';
+import { listWarParticipantRows } from '../simulationWarSharedRepository.js';
 import { recallDiplomatsBetween } from '../embassy/embassyLifecycleRepository.js';
 import { listDiplomacyStates } from './diplomacyAccessRepository.js';
 import { adjustRelation, applyDiplomacyEvent, findTurnNumber } from './relationRepository.js';
 import { endTreaty, listActiveTreaties } from './treatyRepository.js';
-import { findPendingOfferBetween, insertOffer } from './treatyOfferRepository.js';
+import { insertOffer } from './treatyOfferRepository.js';
 
 // Rat i mir u diplomatiji (REQ-SW-362, REQ-SW-365, REQ-SW-367). Pozivaju ih repozitorijumi rata unutar
 // njihove transakcije.
@@ -60,26 +62,40 @@ async function breakTreatiesOnWar(simulationId, aggressorIds, targetIds, turn) {
   }
 }
 
-// Saveznici napadnute strane koji nisu u ratu dobijaju poziv u rat sa rokom od 1 poteza.
-async function createAllianceCalls(simulationId, warId, defenderIds, participantIds, side, turn) {
-  const inWar = new Set(participantIds);
-  for (const treaty of await listActiveTreaties(simulationId)) {
-    if (treaty.kind !== 'alliance') continue;
-    for (const defender of defenderIds) {
-      if (treaty.stateAId !== defender && treaty.stateBId !== defender) continue;
-      const ally = treaty.stateAId === defender ? treaty.stateBId : treaty.stateAId;
-      if (inWar.has(ally)) continue;
-      const pending = await findPendingOfferBetween(simulationId, 'alliance_call', defender, ally);
-      if (pending && pending.warId === Number(warId)) continue;
+// Saveznici drzava koje su usle u rat (napadnuta strana pri objavi, joiner pri ulasku) koji nisu u ratu dobijaju
+// poziv u rat sa rokom od 1 poteza. Strana poziva je strana pozivaoca. Preskace se saveznik koji je vec u ratu,
+// koji je saveznik i ucesnika suprotne strane (kontradiktorno) ili koji je za ovaj rat vec dobio poziv (bilo kog
+// statusa), pa lanac ulazaka ne moze da se ponavlja.
+async function createAllianceCalls(simulationId, warId, callerIds, participants, side, turn) {
+  const inWar = new Set(participants.map((participant) => participant.stateId));
+  const opposing = new Set(participants.filter((participant) => participant.side !== side).map((participant) => participant.stateId));
+  const alliances = (await listActiveTreaties(simulationId)).filter((treaty) => treaty.kind === 'alliance');
+  const alliesOf = (stateId) => alliances
+    .filter((treaty) => treaty.stateAId === stateId || treaty.stateBId === stateId)
+    .map((treaty) => (treaty.stateAId === stateId ? treaty.stateBId : treaty.stateAId));
+  for (const caller of callerIds) {
+    for (const ally of alliesOf(caller)) {
+      if (inWar.has(ally) || alliesOf(ally).some((other) => opposing.has(other))) continue;
+      const [called] = await all(
+        "SELECT id FROM simulation_treaty_offers WHERE simulation_id = ? AND kind = 'alliance_call' AND war_id = ? AND to_state_id = ? LIMIT 1;",
+        [simulationId, Number(warId), ally]
+      );
+      if (called) continue;
       await insertOffer(simulationId, {
-        kind: 'alliance_call', fromStateId: defender, toStateId: ally, warId, terms: { side },
+        kind: 'alliance_call', fromStateId: caller, toStateId: ally, warId, terms: { side },
         createdTurn: turn, deadlineTurn: turn + ALLIANCE_CALL_DEADLINE
       });
       await applyDiplomacyEvent(simulationId, {
-        turn, stateAId: defender, stateBId: ally, kind: 'alliance_call', note: 'Poziv saveznika u rat', refKey: `alliance_call:${warId}:${defender}:${ally}`
+        turn, stateAId: caller, stateBId: ally, kind: 'alliance_call', note: 'Poziv saveznika u rat', refKey: `alliance_call:${warId}:${caller}:${ally}`
       });
     }
   }
+}
+
+async function listActiveParticipants(warId) {
+  return (await listWarParticipantRows(warId))
+    .filter((row) => row.status === 'active' && row.state_id !== null)
+    .map((row) => ({ stateId: Number(row.state_id), side: row.side }));
 }
 
 async function recordWarDeclared(simulationId, warId, sideAIds, sideBIds) {
@@ -88,15 +104,19 @@ async function recordWarDeclared(simulationId, warId, sideAIds, sideBIds) {
   const defenders = ids(sideBIds);
   await recordHostility(simulationId, warId, attackers, defenders, turn);
   await breakTreatiesOnWar(simulationId, attackers, defenders, turn);
-  await createAllianceCalls(simulationId, warId, defenders, [...attackers, ...defenders], 'B', turn);
+  const participants = [...attackers.map((stateId) => ({ stateId, side: 'A' })), ...defenders.map((stateId) => ({ stateId, side: 'B' }))];
+  await createAllianceCalls(simulationId, warId, defenders, participants, 'B', turn);
 }
 
-async function recordWarJoined(simulationId, warId, joinerIds, opposingIds) {
+// side je strana na koju joiner ulazi; saveznici joinera se zovu na istu stranu (Issue #35).
+async function recordWarJoined(simulationId, warId, joinerIds, opposingIds, side) {
   const turn = await findTurnNumber(simulationId);
   const joiners = ids(joinerIds);
   const opponents = ids(opposingIds);
   await recordHostility(simulationId, warId, joiners, opponents, turn);
   await breakTreatiesOnWar(simulationId, joiners, opponents, turn);
+  if (side !== 'A' && side !== 'B') return;
+  await createAllianceCalls(simulationId, warId, joiners, await listActiveParticipants(warId), side, turn);
 }
 
 // Mir (ne primirje): +20 izmedju drzava koje izlaze iz rata i aktivnih drzava protivnicke strane.
