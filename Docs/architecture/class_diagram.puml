@@ -9066,6 +9066,18 @@ class PhaseCache476 <<repository>> {
   +cachedInPhase(key, loader)
   +invalidatePhaseCache()
 }
+class TurnReadCache742 <<config>> {
+  +withTurnReadCache(task)
+  +lookupRead(query, params) : {rows} | {store}
+  +noteWrite()
+}
+TurnReadCache742 <.. DatabaseConnection742 : all/run
+class DatabaseConnection742 <<config>> {
+  +all(query, params)
+  +run(query, params)
+}
+SimulationNextTurnService742 ..> TurnReadCache742 : withTurnReadCache
+class SimulationNextTurnService742 <<service>>
 PremierPeaceService420 ..> WarEndPolicy472
 PremierPeaceService420 ..> PremierPeaceShared420
 PremierPeaceService420 ..> PendingDecisionRepository378 : listDecisionsByKindSince (pauza ponuda)
