@@ -13660,8 +13660,14 @@
     Neuspjeh prebacivanja je greska (exit 1), a promjenljiva okruzenja sprjecava
     beskonacno ponovno pokretanje. Na main grani se nastavlja i sa izmjenama.
     Zatim se main osvjezava sa origin/main samo fast-forward-om (popravke spojene
-    na GitHub-u tako stizu u igru); ako to nije moguce ispisuje se upozorenje i
-    pokrece se lokalni main. Ispisuju se grana i kratki commit koji se pokrece.
+    na GitHub-u tako stizu u igru). Ako GitHub ima noviji main, a fast-forward ne
+    uspije (izmjene pracenih fajlova koje bi update pregazio, ili main koji se
+    razisao), skripta staje sa kodom 1 i porukom o razlogu i sta uraditi; nista se
+    ne brise, ne stash-uje, ne merge-uje i ne forsira, a stara verzija se ne
+    pokrece. Ako GitHub nije dostupan (fetch ne uspije), ispisuje se upozorenje i
+    pokrece se lokalni main, i kada je kesirani origin/main ispred. Ispisuju se
+    grana i kratki commit koji se pokrece. Verzija igre je 1.0.0 (VERSION,
+    backend/package.json, frontend/package.json).
 
 - id: REQ-SW-733
   name: Prijem u konfederaciju glasanjem clanica (2/3)

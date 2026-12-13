@@ -26,7 +26,8 @@ if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
     exec "$SELF" "$@"
   fi
   # Popravke spojene na GitHubu vaze tek kad stignu i u lokalni main: samo fast-forward, nikad merge ili prisila.
-  git fetch origin main --quiet 2>/dev/null || echo "[ARMISKOP] GitHub nije dostupan; pokrece se lokalni main."
+  FETCH_OK=1
+  git fetch origin main --quiet 2>/dev/null || { FETCH_OK=0; echo "[ARMISKOP] GitHub nije dostupan; pokrece se lokalni main."; }
   BEHIND="$(git rev-list --count main..origin/main 2>/dev/null || echo 0)"
   if [ "$BEHIND" -gt 0 ]; then
     if [ -z "${ARMISKOP_MAIN_UPDATED:-}" ] && git merge --ff-only --quiet origin/main; then
@@ -34,7 +35,19 @@ if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
       export ARMISKOP_MAIN_UPDATED=1
       exec "$SELF" "$@"
     fi
-    echo "[ARMISKOP] UPOZORENJE: lokalni main kasni ${BEHIND} commit-a za GitHub-om, a osvjezavanje nije uspjelo. Pokreni 'git pull' rucno."
+    if [ "$FETCH_OK" = 1 ]; then
+      # GitHub je dostupan i ima noviji main, a osvjezavanje nije uspjelo: ne pokrecemo staru verziju.
+      echo "[ARMISKOP] GRESKA: lokalni main kasni ${BEHIND} commit-a za GitHub-om i ne moze se osvjeziti (fast-forward nije uspio)."
+      if [ "$(git rev-list --count origin/main..main 2>/dev/null || echo 0)" -gt 0 ]; then
+        echo "[ARMISKOP] Razlog: lokalni main ima commit-e kojih nema na GitHub-u (main se razisao)."
+      else
+        echo "[ARMISKOP] Razlog: vjerovatno imas izmjene u pracenim fajlovima koje bi update pregazio (vidi poruku gore)."
+      fi
+      echo "[ARMISKOP] Sta uraditi: sacuvaj izmjene (commit ili 'git stash'), pa 'git merge --ff-only origin/main' (ili 'git pull'); za razisen main 'git rebase origin/main'; pa pokreni ponovo."
+      echo "[ARMISKOP] Nista nije obrisano ni izmijenjeno; igra nije pokrenuta."
+      exit 1
+    fi
+    echo "[ARMISKOP] UPOZORENJE: GitHub nije dostupan, a lokalni main kasni ${BEHIND} commit-a za zadnje poznatim origin/main; pokrece se lokalni main."
   fi
   echo "[ARMISKOP] Grana: $(git rev-parse --abbrev-ref HEAD) @ $(git rev-parse --short HEAD)"
 fi

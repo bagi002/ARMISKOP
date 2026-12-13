@@ -2935,7 +2935,7 @@ component "generalHierarchyPlanner\n(planOverflow: peti clan pune brigade; REQ-S
 component "generalPlanNotes\n(explainRefill, explainHierarchy; REQ-SW-732)" as Notes732
 
 ' REQ-SW-734: start.sh na main grani
-component "start.sh\n(provjera grane, git switch main; REQ-SW-734)" as Start734
+component "start.sh\n(provjera grane, git switch main, ff-only update origin/main, stop ako update ne uspije; VERSION 1.0.0; REQ-SW-734)" as Start734
 
 ' REQ-SW-733: glasanje clanica o prijemu
 component "joinVotePolicy\n(2/3 glasova, idealni uslovi za drugu naciju; REQ-SW-733)" as VotePolicy733

@@ -1939,6 +1939,13 @@ Kada su ukljucene sve opcije upravljanja, drzava sama radi i radnje koje je rani
 2. `start.sh` se uvijek izvrsava sa grane `main` (REQ-SW-734): ako je aktivna druga grana i nema nesacuvanih izmjena
    pracenih fajlova, sam radi `git switch main` (bez pull-a) i nastavlja; sa izmjenama ispisuje poruku i staje (exit 1).
    Ispisuje granu i kratki commit koji se pokrece.
+   Na `main` grani skripta povlaci najnoviji `origin/main` sa GitHub-a (samo fast-forward, bez merge-a, stash-a ili
+   prisile) i ponovo se pokrece. Ako GitHub ima noviji main, a osvjezavanje ne uspije (izmjene u pracenim fajlovima
+   koje bi update pregazio, ili main koji se razisao), skripta staje sa greskom (exit 1), objasni razlog i sta uraditi,
+   i ne dira nista. Ako GitHub nije dostupan (offline), ispisuje upozorenje i pokrece lokalni main.
+   Ako update promijeni `package.json`/`package-lock.json`, pokreni `./setup.sh` prije sljedeceg pokretanja.
+   Trenutna verzija igre je **1.0.0** (fajl `VERSION`, `backend/package.json`, `frontend/package.json`);
+   `start.sh` ispisuje verziju sa vrha `main` grane.
 3. `start.sh` startuje backend na `http://localhost:3001` i frontend na `http://localhost:5173`,
    ispisuje **Feedback board** (`http://localhost:3001/feedback-board/`) i link na
    **GitHub Issues** (tiketi; REQ-SW-636/639/724). Tok rada: `CONTRIBUTING.md`.
