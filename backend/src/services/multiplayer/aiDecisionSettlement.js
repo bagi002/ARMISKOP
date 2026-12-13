@@ -1,5 +1,7 @@
 import { listOpenPendingDecisions } from '../../repositories/government/pendingDecisionRepository.js';
+import { findSimulationTurnNumber } from '../../repositories/simulationCityRepository.js';
 import { applyForeignConsent } from '../foreign/foreignConsentService.js';
+import { isWaitingForVotes } from '../confederation/joinVoteService.js';
 import { answerPendingDecision } from '../government/pendingDecisionService.js';
 import { answerPeaceOffers } from '../premier/premierPeaceAnswerService.js';
 import { answerAiStateOffers } from './aiDiplomacyService.js';
@@ -43,7 +45,12 @@ async function settleAiStateDecisions(simulationId, aiStateIds) {
   await answerAiPhase('diplomatske ponude', () => answerAiStateOffers(simulationId, aiStateIds));
   const open = (await listOpenPendingDecisions(simulationId)).filter((decision) => aiStateIds.has(decision.stateId));
   const closed = [];
-  for (const decision of open) closed.push(await closeDecision(simulationId, decision));
+  const turnNumber = await findSimulationTurnNumber(simulationId);
+  for (const decision of open) {
+    // Zahtjev za prijem ceka glas igraca-clanice do sledeceg poteza (REQ-SW-733).
+    if (decision.kind === 'confederation_join' && await isWaitingForVotes(simulationId, decision, turnNumber)) continue;
+    closed.push(await closeDecision(simulationId, decision));
+  }
   return closed;
 }
 

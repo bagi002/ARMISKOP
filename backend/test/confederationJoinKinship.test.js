@@ -27,8 +27,11 @@ test('druga nacija u miru: pristup se odbija i clanstvo ne nastaje', async () =>
 });
 
 test('ista nacija kao clanica KF: pristup prolazi', async () => {
-  const { republic, candidate, join, isMember } = await scenario();
+  const { simulationId, republic, candidate, join, isMember } = await scenario();
   await run('UPDATE simulation_states SET nationality_id = (SELECT nationality_id FROM simulation_states WHERE id = ?) WHERE id = ?;', [republic, candidate]);
+  // Bez dobrih odnosa clanica ne glasa za prijem (REQ-SW-733).
+  await assert.rejects(join(candidate), /treba 1/);
+  await run('INSERT INTO simulation_relations (simulation_id, state_a_id, state_b_id, value) VALUES (?, ?, ?, 60);', [simulationId, republic, candidate]);
   await join(candidate);
   assert.equal(await isMember(candidate), true);
 });

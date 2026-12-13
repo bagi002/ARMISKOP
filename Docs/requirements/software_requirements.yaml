@@ -13571,3 +13571,22 @@
     poteza skip glasi "Stedi za univerzitet u gradu X: imamo A od B EUR"
     umjesto "Nema dovoljno novca…". Kada kasa stigne za cijenu, gradi se
     najvise jedan univerzitet po potezu (najveci grad).
+
+- id: REQ-SW-733
+  name: Prijem u konfederaciju glasanjem clanica (2/3)
+  status: In Review
+  refines: REQ-011
+  description: >
+    Mijenja i dopunjava REQ-SW-441 i REQ-SW-720 (Issue #48, BALKANIKA: Rumunija
+    u SFRJ). Nova clanica se prima samo uz 2/3 glasova svih clanica (zaokruzeno
+    navise). AI clanica glasa za kada je njen odnos sa kandidatom bar 50 i nisu
+    u ratu; nepoznat odnos se racuna kao 0. Clanica koju vodi igrac dobija
+    odluku confederation_join_vote (Glasaj za / Glasaj protiv); konfederacija
+    tada odgovara tek u sledecem potezu, a glas bez odgovora nije podrska.
+    Drzava druge nacije u miru ulazi samo u idealnim uslovima: odnos sa svakom
+    clanicom bar 50 i sa konfederacijom bar 20 iznad praga; u ratu (zastita)
+    trazi se isti odnos sa konfederacijom i 2/3 glasova. AI drzava ne salje
+    zahtjev koji nema izgleda za 2/3. Isto pravilo provjerava i izvrsenje
+    (greske confederation_foreign_nation, confederation_vote_failed), pa ga ni
+    stari zahtjev ni potvrda GM-a ne zaobilaze; potvrda dok glasanje traje vraca
+    confederation_vote_open i zahtjev ostaje otvoren. Ishod navodi broj glasova.

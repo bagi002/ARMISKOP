@@ -6,6 +6,7 @@ import {
 } from '../../../../shared/government/index.js';
 import { all } from '../../config/database.js';
 import { listConfederationRules } from '../../repositories/confederation/confederationRulesRepository.js';
+import { isWaitingForVotes, loadJoinTally } from '../confederation/joinVoteService.js';
 import { isAtWar, sharesConfederationNation } from './foreignConfederationKinship.js';
 import { loadMemberStrengths } from '../../repositories/confederation/memberStanceScheduleRepository.js';
 import { listRelationRows } from '../../repositories/diplomacy/relationRepository.js';
@@ -91,7 +92,8 @@ async function decideDecision(simulationId, decision, params, relationOf) {
   return decideConfederationJoin({
     relation: relationOf(decision.stateId, Number(payload.memberId)),
     sameNation: await sharesConfederationNation(simulationId, Number(payload.memberId), decision.stateId),
-    applicantAtWar: await isAtWar(simulationId, Number(payload.memberId))
+    applicantAtWar: await isAtWar(simulationId, Number(payload.memberId)),
+    tally: await loadJoinTally(simulationId, decision.stateId, Number(payload.memberId), decision)
   }, params);
 }
 
@@ -106,12 +108,17 @@ function push(texts, stateId, text) {
   texts.set(stateId, [...(texts.get(stateId) ?? []), text]);
 }
 
-async function answerDecisions(simulationId, consent, relationOf, texts) {
+async function answerDecisions(simulationId, consent, relationOf, texts, turnNumber) {
   for (const kind of Object.keys(DECISION_LABELS)) {
     for (const decision of await listOpenDecisionsByKind(simulationId, kind)) {
       const params = consent.get(decision.stateId);
       if (!params) continue;
       try {
+        // Igrac-clanica jos glasa: odgovor konfederacije ceka sledeci potez (REQ-SW-733).
+        if (kind === 'confederation_join' && await isWaitingForVotes(simulationId, decision, turnNumber)) {
+          push(texts, decision.stateId, `${DECISION_LABELS[kind](decision.payload)}: ceka glasanje clanica`);
+          continue;
+        }
         const verdict = await decideDecision(simulationId, decision, params, relationOf);
         const extras = verdict.accept && verdict.counter ? verdict.counter : {};
         await answerPendingDecision(
@@ -171,7 +178,7 @@ async function applyForeignConsent(simulationId, { forceStateIds = null } = {}) 
   const turnNumber = await findSimulationTurnNumber(simulationId);
   const relationOf = relationLookup(await listRelationRows(simulationId));
   const texts = new Map();
-  await answerDecisions(simulationId, consent, relationOf, texts);
+  await answerDecisions(simulationId, consent, relationOf, texts, turnNumber);
   await answerAllianceCalls(simulationId, consent, relationOf, texts);
   // Prisilni odgovori AI drzava ne pisu drugi izvjestaj opcije u istom potezu.
   if (forceStateIds) return;
