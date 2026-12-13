@@ -2340,7 +2340,9 @@ participant "StateBudgetPlanService" as Plan307
 Ledger307 -> PotRepo307 : creditIncomeToPots(stateId, iznos)
 PotRepo307 -> BudgetPolicy307 : splitIncomeByShares(iznos, procenti)
 Ledger307 -> PotRepo307 : debitExpenseFromPots(stateId, kategorija, iznos)
-PotRepo307 -> BudgetPolicy307 : planExpenseDraw: samo svoja kasa (obavezan rashod moze u minus)
+Ledger307 -> PotRepo307 : doprinos KF: kase placaju do knjizenog priliva, ukupan budzet - placeno (REQ-SW-739)
+PotRepo307 -> BudgetPolicy307 : planExpenseDraw: samo svoja kasa (obavezan rashod moze u minus); doprinos konfederaciji iz svih kasa po procentima priliva (REQ-SW-739)
+PotRepo307 -> PotRepo307 : doprinos: dio kase Vojska skida se i vojskama po njihovim procentima (debitSharedExpenseFromArmies)
 Action307 -> PotRepo307 : hasBudgetFor(stateId, kategorija, iznos)
 alt svoja kasa nije dovoljna
   PotRepo307 --> Action307 : odbijeno (budgetShortageMessage); rata ugovora -> pauza
@@ -2350,6 +2352,7 @@ end
 Turn307 -> PotRepo307 : syncSimulationPots (pocetak)
 Turn307 -> Plan307 : correctSimulationBudgetShares(simulationId)
 Plan307 -> BudgetPolicy307 : resolveBudgetPlan(procenti, kase, obaveze, ocekivani prihod)
+BudgetPolicy307 -> BudgetPolicy307 : netSharedExpenses: minimum od prihoda poslije doprinosa konfederaciji (REQ-SW-739)
 Plan307 -> PotRepo307 : saveBudgetShares (procenti ispod minimuma podignuti)
 Turn307 -> Turn307 : prilivi i odlivi poteza (kroz knjige)
 Turn307 -> PotRepo307 : syncSimulationPots (pre COMMIT)

@@ -7324,11 +7324,13 @@ class StateBudgetPolicy307 <<shared>> {
   +EXPENSE_BUDGET
   +validateBudgetShares(input)
   +splitIncomeByShares(amount, shares)
-  +planExpenseDraw(balances, expenseCategory, amount)
+  +planExpenseDraw(shares, expenseCategory, amount)
+  +isSharedExpense(expenseCategory)
   +availableForExpense(balances, expenseCategory)
 }
 class StateBudgetMinimumPolicy307 <<shared>> {
-  +sumMandatoryByBudget(obligationItems)
+  +sumMandatoryByBudget(obligationItems, shares)
+  +netSharedExpenses(obligationItems, expectedIncome)
   +resolveMinimumShares(mandatory, balances, expectedIncome)
   +applyMinimumShares(shares, minimums)
   +resolveBudgetPlan(...)
@@ -8314,6 +8316,7 @@ class ArmyBudgetPotRepository381 <<repository>> {
 class ArmyBudgetLedgerRepository381 <<repository>> {
   +chargeArmyBudget(stateId, armyId, category, amount)
   +creditMilitaryIncomeToArmies(stateId, militaryAmount)
+  +debitSharedExpenseFromArmies(stateId, militaryAmount)
   +resolveUnassigned(stateId, military) / resolveMilitarySource(stateId, military, armyId)
 }
 class ArmyBudgetObligationRepository384 <<repository>> {

@@ -1582,7 +1582,7 @@ MandateUi380 --> MandateApi379 : GET/POST mandates, pending-decisions
 MandateUi380 *-- MinUi312 : uredjivac opcija ulaganja
 GovUi308 *-- MandateUi380 : panel svake funkcije, traka odluka
 ' REQ-SW-381..388: Budzeti vojski i plate (paket G)
-database "simulation_army_budget_pots, simulation_army_budget_shares,\nsimulation_army_turn_expenses" as ArmyBudgetDb381
+database "simulation_army_budget_pots, simulation_army_budget_shares,\nsimulation_army_turn_expenses,\nsimulation_army_turn_incomes,\nsimulation_state_pot_turn_incomes (REQ-SW-739)" as ArmyBudgetDb381
 component "shared/economy/armyBudgetPolicy\n(splitMilitaryIncome, validateArmyShares, equalArmyShares,\nresolveUnassignedBalance, resolveSpendableBalance, resolveCoverageTurns)" as ArmyBudgetPolicy381
 component "Seme i prelaz budzeta vojski\n(armyBudgetSchema: jednaki procenti postojecih vojski)" as ArmyBudgetSchema385
 component "Budzeti vojski backend\n(armyBudget/: armyBudgetPotRepository, armyBudgetLedgerRepository,\narmyBudgetObligationRepository)" as ArmyBudget381
@@ -1595,6 +1595,12 @@ component "Frontend budzeti vojski (stranica drzave -> Vojska)\n(StateArmyPanel 
 ArmyBudget381 --> ArmyBudgetDb381
 ArmyBudget381 --> ArmyBudgetPolicy381
 ArmyBudgetSchema385 --> ArmyBudgetDb381
+' REQ-SW-739: Doprinos konfederaciji iz svih kasa
+component "Doprinos konfederaciji iz svih kasa\n(planExpenseDraw + netSharedExpenses, po procentima priliva)" as ContributionPots739
+Ledgers307 --> ContributionPots739 : rashod confederation_contribution
+ContributionPots739 --> BudgetPots307 : svaka kasa placa svoj procenat
+ContributionPots739 --> ArmyBudget381 : dio kase Vojska -> vojske po procentima
+BudgetPlan307 --> ContributionPots739 : prognoza i minimum od prihoda poslije doprinosa
 BudgetPots307 --> ArmyBudget381 : priliv kase Vojska -> vojske po procentima;\nprenos iz Vojska samo iz nerasporedjenog
 Ledgers307 --> ArmyBudget381 : recordStateExpense(..., {armyId})
 Salary320 --> Ledgers307 : plata po vojsci

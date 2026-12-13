@@ -11,6 +11,7 @@ import { applyUnEconomicAid } from './simulationUnMeasureEnforcementRepository.j
 import { syncSimulationCities } from './simulationCitySeedRepository.js';
 import { loadStateTurnIncomes } from './simulationStateIncomeRepository.js';
 import { STATE_INCOME } from '../../../shared/economy/stateIncomePolicy.js';
+import { loadPotBalances } from './simulationStateBudgetPotRepository.js';
 import { recordStateIncome } from './simulationStateIncomeLedgerRepository.js';
 
 const NEXT_TURN_MONTH_INCREMENT = 3;
@@ -27,14 +28,20 @@ async function applyTerritoryBudgetGain(incomes) {
 // Clanica daje konfederaciji procenat svog bruto prihoda poteza (teritorija + porez + fabrike).
 async function applyConfederationTurnContributions(simulationId, contributions) {
   for (const contribution of contributions) {
-    await run('UPDATE simulation_states SET starting_budget = starting_budget - ? WHERE simulation_id = ? AND id = ?;', [
-      contribution.amount, simulationId, contribution.memberStateId
-    ]);
-    await run('UPDATE simulation_states SET starting_budget = starting_budget + ? WHERE simulation_id = ? AND id = ?;', [
-      contribution.amount, simulationId, contribution.confederationStateId
-    ]);
+    // Kase clanice placaju do knjizenog priliva, a ukupan budzet clanice i konfederacije se mijenjaju za stvarno placeno
+    // (simulationStateBudgetPotRepository, REQ-SW-739); clanica bez kasa placa i salje cio iznos odmah.
+    const hasPots = Boolean(await loadPotBalances(contribution.memberStateId));
+    if (!hasPots) {
+      await run('UPDATE simulation_states SET starting_budget = starting_budget - ? WHERE simulation_id = ? AND id = ?;', [
+        contribution.amount, simulationId, contribution.memberStateId
+      ]);
+      await run('UPDATE simulation_states SET starting_budget = starting_budget + ? WHERE simulation_id = ? AND id = ?;', [
+        contribution.amount, simulationId, contribution.confederationStateId
+      ]);
+    }
+    // Uz kase se knjiga rashoda clanice i prihoda konfederacije upisuje uz svako stvarno placanje (recordStateExpense).
     await recordStateExpense(contribution.memberStateId, STATE_EXPENSE.CONFEDERATION_CONTRIBUTION, contribution.amount);
-    await recordStateIncome(contribution.confederationStateId, STATE_INCOME.CONFEDERATION_CONTRIBUTION, contribution.amount);
+    if (!hasPots) await recordStateIncome(contribution.confederationStateId, STATE_INCOME.CONFEDERATION_CONTRIBUTION, contribution.amount);
   }
 }
 
