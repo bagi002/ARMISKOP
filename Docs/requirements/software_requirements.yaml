@@ -13793,9 +13793,11 @@
     poteza (faza foreign, poslije promjene imena) drzava dobija aktivnu boju
     upisom u simulation_states.color, pa se boja cuva u snimku partije i mapa
     je vraca. Raspored pamti i applied_color, zadnju boju koju je sam upisao
-    (na startu boja scenarija); boja se mijenja samo dok je trenutna boja jednaka
-    applied_color, pa rucni izbor igraca ostaje, i kada je ista kao neka boja iz
-    rasporeda. Stare partije nemaju redove u
+    (na startu boja scenarija) i color_manual: kada igrac kroz izmjenu drzave
+    (updateSimulationState) stvarno promijeni boju, color_manual = 1 i raspored
+    tu drzavu vise ne dira, ni kada se igrac vrati na zadnju automatsku boju. Bez
+    oznake (stare partije, default 0) boja se mijenja samo dok je trenutna boja
+    jednaka applied_color. Stare partije nemaju redove u
     novoj tabeli (CREATE TABLE IF NOT EXISTS) i ostaju nepromijenjene. Editor
     mapa u koraku Scenario ima karticu "Promjena boje" po drzavi/clanici (od
     godine, dogadjaj, boja, napomena); preimenovanje drzave pomjera i njene

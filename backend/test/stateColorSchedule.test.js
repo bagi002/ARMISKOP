@@ -16,6 +16,8 @@ const { ensureStateColorScheduleSchema } = await import('../src/config/schemas/s
 const { createSimulationFromTemplate } = await import('../src/services/maps/templateCreationService.js');
 const { applyStateColorScheduleTurn } = await import('../src/services/stateNames/stateColorScheduleService.js');
 const { getSimulationMapRecord } = await import('../src/services/simulationMapService.js');
+const { updateSimulationStateRecord } = await import('../src/services/simulationStateService.js');
+const { saveStateColorSchedule } = await import('../src/repositories/stateNames/stateColorScheduleRepository.js');
 await initializeDatabase();
 
 // REQ-SW-743: promjena boje drzave po godini ili dogadjaju.
@@ -79,22 +81,44 @@ test('Balkan 1960: republika ostaje u boji federacije do izlaska, pa dobija svoj
   assert.notEqual(onMap(ids['NR Makedonija']), '#e07bb0');
 });
 
-test('rucni izbor boje koja postoji u rasporedu se ne mijenja pri izlasku', async () => {
+test('rucni izbor boje: kroz izmjenu drzave, i povratak na zadnju automatsku boju, raspored ne pregazi', async () => {
   const game = await createSimulationFromTemplate({ mapTemplateId: 'balkan-1960', mode: 'gm' });
   const id = Number(game.id);
-  const ids = Object.fromEntries(game.states.map((state) => [state.name, Number(state.id)]));
-  const colorOf = async (stateId) => (await all('SELECT color FROM simulation_states WHERE id = ?;', [stateId]))[0].color;
-  // Igrac sam bira bas boju koju raspored nosi za Hrvatsku, pa je napusta; Slovenija ostaje automatska.
-  await run('UPDATE simulation_states SET color = ? WHERE id = ?;', ['#4b44a8', ids['NR Bosna i Hercegovina']]);
-  await run('DELETE FROM simulation_confederation_members WHERE simulation_id = ? AND member_state_id IN (?, ?);',
-    [id, ids['NR Bosna i Hercegovina'], ids['NR Slovenija']]);
+  const bih = game.states.find((state) => state.name === 'NR Bosna i Hercegovina');
+  const stateId = Number(bih.id);
+  const colorOf = async () => (await all('SELECT color FROM simulation_states WHERE id = ?;', [stateId]))[0].color;
+  const edit = (color) => updateSimulationStateRecord(id, stateId, { name: bih.name, color });
+  // Dva rasporeda: izlazak iz federacije -> #d9b73a, od 1980 -> #889900.
+  await saveStateColorSchedule(id, {
+    stateId, baseColor: await colorOf(), startConfederationId: (await all(
+      'SELECT confederation_state_id AS c FROM simulation_confederation_members WHERE member_state_id = ?;', [stateId]))[0].c,
+    schedule: [{ event: 'independence', color: '#d9b73a' }, { fromYear: 1980, color: '#889900' }]
+  });
+  await run('DELETE FROM simulation_confederation_members WHERE member_state_id = ?;', [stateId]);
+  await run('UPDATE simulations SET current_year = 1970 WHERE id = ?;', [id]);
   await applyStateColorScheduleTurn(id);
-  assert.equal(await colorOf(ids['NR Bosna i Hercegovina']), '#4b44a8');
-  assert.equal(await colorOf(ids['NR Slovenija']), '#2aa198');
-  // Igrac poslije biranja boje druge drzave: raspored ne vraca staru.
-  await run('UPDATE simulation_states SET color = ? WHERE id = ?;', ['#abcdef', ids['NR Slovenija']]);
+  assert.equal(await colorOf(), '#d9b73a');
+  // Izmjena drzave bez promjene boje ne znaci rucni izbor.
+  await edit('#d9b73a');
+  // Igrac bira drugu boju pa se vraca na zadnju automatsku.
+  await edit('#445566');
+  await edit('#d9b73a');
+  assert.equal(await colorOf(), '#d9b73a');
+  await run('UPDATE simulations SET current_year = 1981 WHERE id = ?;', [id]);
   await applyStateColorScheduleTurn(id);
-  assert.equal(await colorOf(ids['NR Slovenija']), '#abcdef');
+  assert.equal(await colorOf(), '#d9b73a');
+  assert.equal((await all('SELECT color_manual FROM simulation_state_color_schedules WHERE state_id = ?;', [stateId]))[0].color_manual, 1);
+});
+
+test('izmjena drzave bez promjene boje ne gasi automatsku promjenu', async () => {
+  const game = await createSimulationFromTemplate({ mapTemplateId: 'balkan-1960', mode: 'gm' });
+  const id = Number(game.id);
+  const hr = game.states.find((state) => state.name === 'NR Hrvatska');
+  const [{ color }] = await all('SELECT color FROM simulation_states WHERE id = ?;', [hr.id]);
+  await updateSimulationStateRecord(id, Number(hr.id), { name: hr.name, color });
+  await run('DELETE FROM simulation_confederation_members WHERE member_state_id = ?;', [hr.id]);
+  await applyStateColorScheduleTurn(id);
+  assert.equal((await all('SELECT color FROM simulation_states WHERE id = ?;', [hr.id]))[0].color, '#4b44a8');
 });
 
 test('skripta za partiju u toku: boja scenarija je pocetna, rucno obojena republika se ne dira, sve u jednoj transakciji', async () => {

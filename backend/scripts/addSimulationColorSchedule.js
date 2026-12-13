@@ -48,7 +48,7 @@ async function loadStates(simulationId) {
 }
 
 async function existingRules(simulationId) {
-  const rows = await all('SELECT state_id, base_color, applied_color FROM simulation_state_color_schedules WHERE simulation_id = ?;', [simulationId])
+  const rows = await all('SELECT state_id, base_color, applied_color, color_manual FROM simulation_state_color_schedules WHERE simulation_id = ?;', [simulationId])
     .catch(() => []);
   return new Map(rows.map((row) => [Number(row.state_id), row]));
 }
@@ -74,7 +74,7 @@ async function main() {
     const baseColor = saved ? saved.base_color : presetColors.get(baseName) ?? null;
     if (!baseColor) { console.log(`${state.name}: nema boje scenarija, preskoceno`); continue; }
     const appliedColor = saved ? saved.applied_color : baseColor;
-    const manual = (state.color ?? '').toLowerCase() !== (appliedColor ?? '').toLowerCase();
+    const manual = saved?.color_manual === 1 || (state.color ?? '').toLowerCase() !== (appliedColor ?? '').toLowerCase();
     const left = state.startConfederationId !== null && state.confederationId === null;
     const { color } = resolveScheduledStateColor({
       baseColor, schedule, facts: { year: Number(calendar.current_year), leftConfederation: left, federationMembers: null }

@@ -2858,7 +2858,7 @@ NameUi709 --> NamePolicy709
 ' REQ-SW-743: promjena boje drzave na mapi
 component "mapScenarioColorSchedule\n(shared/game: validacija + resolveScheduledStateColor)" as ColorPolicy743
 component "stateColorScheduleService\n(start partije + potez faza foreign)" as ColorService743
-database "simulation_state_color_schedules (base_color, applied_color)\nsimulation_states.color" as ColorDb743
+database "simulation_state_color_schedules (base_color, applied_color, color_manual)\nsimulation_states.color" as ColorDb743
 component "MapEditorScenarioColorsCard\n(korak Scenario)" as ColorUi743
 component "addSimulationColorSchedule\n(scripts: partija u toku, npr. 253)" as ColorTool743
 ColorService743 --> ColorPolicy743

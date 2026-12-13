@@ -38,6 +38,7 @@ async function listStateColorScheduleRows(simulationId) {
     currentColor: row.current_color,
     baseColor: row.base_color,
     appliedColor: row.applied_color,
+    colorManual: Number(row.color_manual) === 1,
     startConfederationId: row.start_confederation_id === null ? null : Number(row.start_confederation_id),
     confederationId: row.confederation_id === null ? null : Number(row.confederation_id),
     memberCount: row.member_count === null ? null : Number(row.member_count),
@@ -51,4 +52,9 @@ async function setStateColor(simulationId, stateId, color) {
   await run('UPDATE simulation_state_color_schedules SET applied_color = ? WHERE state_id = ?;', [color, stateId]);
 }
 
-export { listStateColorScheduleRows, saveStateColorSchedule, setStateColor };
+// Igrac je izmijenio boju kroz izmjenu drzave: raspored je vise ne dira (bez reda u rasporedu nema posla).
+async function markStateColorManual(stateId) {
+  await run('UPDATE simulation_state_color_schedules SET color_manual = 1 WHERE state_id = ?;', [stateId]);
+}
+
+export { listStateColorScheduleRows, markStateColorManual, saveStateColorSchedule, setStateColor };

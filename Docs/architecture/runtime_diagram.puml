@@ -4723,11 +4723,13 @@ end
 participant "stateColorScheduleService" as Colors743
 participant "stateColorScheduleRepository" as ColorRepo743
 Cab709 -> Colors743 : applyStateColorScheduleTurn (poslije promjene imena)
-Colors743 -> ColorRepo743 : listStateColorScheduleRows (boja, clanstvo u KF)
+Colors743 -> ColorRepo743 : listStateColorScheduleRows (boja, clanstvo u KF, color_manual)
 Colors743 -> Colors743 : resolveScheduledStateColor (godina, independence, federation_rump)
-alt trenutna boja == applied_color (nije rucno promijenjena)
+alt !color_manual i trenutna boja == applied_color (igrac je nije mijenjao)
   Colors743 -> ColorRepo743 : setStateColor -> simulation_states.color + applied_color (mapa je vraca)
 end
+participant "updateSimulationState (izmjena drzave)" as Edit743
+Edit743 -> ColorRepo743 : markStateColorManual (kada igrac promijeni boju)
 
 ' REQ-SW-710: istorijski gradovi pri startu partije
 participant "simulationRepository.createSimulation" as Create710

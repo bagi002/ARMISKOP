@@ -11429,6 +11429,7 @@ class StateColorScheduleRepository743 {
   +saveStateColorSchedule()
   +listStateColorScheduleRows()
   +setStateColor()
+  +markStateColorManual() : iz izmjene drzave
 }
 StateColorScheduleService743 --> MapScenarioColorSchedule743
 StateColorScheduleService743 --> StateColorScheduleRepository743

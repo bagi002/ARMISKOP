@@ -33,7 +33,8 @@ async function applyScenarioColorSchedules(simulation, scenario) {
   await applyStateColorScheduleTurn(simulation.id);
 }
 
-// Boja se mijenja samo kada je trenutna boja ona koju je zadnju upisao raspored (ili scenario na startu); rucni izbor ostaje.
+// Boja se mijenja samo ako je igrac nije rucno mijenjao (color_manual) i ako je jednaka zadnjoj koju je upisao raspored
+// (ili scenario na startu); to drugo hvata stare partije koje nemaju oznaku.
 async function applyStateColorScheduleTurn(simulationId) {
   const [calendar] = await all('SELECT current_year, turn_number FROM simulations WHERE id = ?;', [simulationId]);
   if (!calendar) return { changes: [] };
@@ -47,7 +48,7 @@ async function applyStateColorScheduleTurn(simulationId) {
     };
     const { color } = resolveScheduledStateColor({ baseColor: row.baseColor, schedule: row.schedule, facts });
     const current = row.currentColor ? row.currentColor.toLowerCase() : null;
-    if (!color || color === current || !isScheduleOwnedColor(row.currentColor, row.appliedColor)) continue;
+    if (row.colorManual || !color || color === current || !isScheduleOwnedColor(row.currentColor, row.appliedColor)) continue;
     await setStateColor(simulationId, row.stateId, color);
     changes.push({ stateId: row.stateId, turnNumber: Number(calendar.turn_number), year, oldColor: row.currentColor, newColor: color });
   }
