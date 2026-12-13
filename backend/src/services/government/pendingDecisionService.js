@@ -20,6 +20,7 @@ import { loadStateOrThrow } from '../simulationStateEconomyService.js';
 import { conflictError, notFoundError, WarError } from '../warErrors.js';
 import { PENDING_DECISION_EXECUTORS } from './pendingDecisionExecutors.js';
 import { respondIndependenceByDecision } from '../confederation/independenceService.js';
+import { closeOpenVotes, isWaitingForVotes } from '../confederation/joinVoteService.js';
 import { applyRightsStanceDrift } from '../confederation/memberStanceService.js';
 
 // Odluke koje cekaju potvrdu (REQ-SW-378). Paketi registruju izvrsioca po vrsti: execute(simulationId, decision, turnNumber)
@@ -112,6 +113,11 @@ async function answerPendingDecision(simulationIdValue, stateIdValue, decisionId
   const { simulation, state, turnNumber } = await loadDecisionContext(simulationIdValue, stateIdValue);
   await withTransaction(async () => {
     const decision = await loadOpenDecision(simulation.id, state.id, decisionIdValue);
+    const isJoin = decision.kind === 'confederation_join';
+    // Prijem ne moze prije kraja glasanja (REQ-SW-733); zahtjev ostaje otvoren, odbijanje je uvijek moguce.
+    if (isJoin && answer === 'confirm' && await isWaitingForVotes(simulation.id, decision, turnNumber)) {
+      throw conflictError('Clanice konfederacije jos glasaju o prijemu; odluka je moguca od sledeceg poteza.', 'confederation_vote_open');
+    }
     let outcome;
     if (decision.kind === 'independence_response' && ['war', 'peaceful', 'confirm', 'reject'].includes(answer)) {
       outcome = await runIndependenceAnswer(simulation.id, decision, answer, extras);
@@ -157,6 +163,7 @@ async function answerPendingDecision(simulationIdValue, stateIdValue, decisionId
     }
     const note = [reason, outcome.note].filter(Boolean).join(' ') || null;
     await resolvePendingDecision(decision.id, { status: outcome.status, turnNumber, note });
+    if (isJoin) await closeOpenVotes(simulation.id, decision, turnNumber, 'Glasanje je zavrseno.');
     if (decision.kind === 'confederation_rights_demand') await insertRightsAnswers(simulation.id, turnNumber);
   });
   return getPendingDecisionsRecord(simulation.id, state.id);

@@ -19,6 +19,7 @@ import { createPendingDecision } from '../government/pendingDecisionService.js';
 import { loadFinanceState } from '../finance/financeContext.js';
 import { createSimulationStateBudgetTransferRecord } from '../simulationStateBudgetTransferService.js';
 import { declareIndependence } from '../confederation/independenceService.js';
+import { loadJoinTally, requestPlayerVotes } from '../confederation/joinVoteService.js';
 import { listKinStandaloneStates } from './foreignKinStates.js';
 import { sharesConfederationNation } from './foreignConfederationKinship.js';
 import { loadStateGoalBias } from '../government/nationalGoalBiasService.js';
@@ -101,7 +102,9 @@ async function planConfederationOption(world, params) {
   for (const entry of (await listConfederations(world.simulationId)).filter((item) => !world.enemies.has(item.id))) {
     candidates.push({
       stateId: entry.id, name: entry.name, relation: world.relationOf(world.stateId, entry.id),
-      sameNation: await sharesConfederationNation(world.simulationId, world.stateId, entry.id)
+      sameNation: await sharesConfederationNation(world.simulationId, world.stateId, entry.id),
+      // Procjena glasanja treba samo samostalnoj drzavi (REQ-SW-733).
+      tally: membership ? null : await loadJoinTally(world.simulationId, entry.id, world.stateId)
     });
   }
   const pendingJoin = (await listOpenDecisionsByKind(world.simulationId, 'confederation_join')).some((decision) => Number(decision.payload.memberId) === world.stateId);
@@ -163,12 +166,15 @@ async function executeConfederation({ simulationId, world, plan, params, report,
         }));
         return;
       }
-      await withTransaction(() => createPendingDecision({
-        simulationId, stateId: action.target.stateId, post: 'foreign', optionKey: 'foreign.consent', kind: 'confederation_join',
-        payload: { memberId: world.stateId, memberName: world.stateName, confederationName: action.target.name, contributionPercent: params.contributionPercent },
-        summary: `${world.stateName} trazi pristup konfederaciji ${action.target.name} uz doprinos ${params.contributionPercent}%.`,
-        visibleTurn: turnNumber
-      }));
+      const payload = { memberId: world.stateId, memberName: world.stateName, confederationName: action.target.name, contributionPercent: params.contributionPercent };
+      await withTransaction(async () => {
+        const decisionId = await createPendingDecision({
+          simulationId, stateId: action.target.stateId, post: 'foreign', optionKey: 'foreign.consent', kind: 'confederation_join', payload,
+          summary: `${world.stateName} trazi pristup konfederaciji ${action.target.name} uz doprinos ${params.contributionPercent}%.`,
+          visibleTurn: turnNumber
+        });
+        await requestPlayerVotes(simulationId, { id: decisionId, stateId: action.target.stateId, payload, visibleTurn: turnNumber }, createPendingDecision);
+      });
     });
   }
 }

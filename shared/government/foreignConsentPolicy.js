@@ -1,5 +1,5 @@
 // Saglasnost na zahtjeve drugih drzava i konfederacija (REQ-SW-439, REQ-SW-441): ciste funkcije.
-import { decideIndependenceResponse } from '../confederation/index.js';
+import { allowsForeignNation, decideIndependenceResponse, describeJoinVotes } from '../confederation/index.js';
 import { resolveMemberLeaveFloor } from '../confederation/memberLeveragePolicy.js';
 import {
   DEFAULT_MEMBER_STANCE,
@@ -37,22 +37,19 @@ function decideCreditOffer({ interestPercent, needsMoney }, params) {
   return verdict(true, `kamata ${interestPercent}%, kase ne pokrivaju obaveze`);
 }
 
-// Pristup konfederaciji (REQ-SW-720): dobar odnos nije dovoljan da se primi suverena drzava druge nacije.
-// Prima se drzava iste nacije (titularna nacija konfederacije ili neke clanice), a druga nacija samo kao
-// zastita u ratu i uz odnos bar PROTECTION_MARGIN iznad praga. sameNation undefined = stari pozivi (bez provjere).
-const PROTECTION_MARGIN = 20;
-
-function decideConfederationJoin({ relation, sameNation, applicantAtWar = false }, params) {
-  if (relation < params.confederationRelation) {
-    return verdict(false, `odnos ${Math.round(relation)} < ${params.confederationRelation}`);
-  }
-  if (sameNation === false) {
-    if (applicantAtWar && relation >= params.confederationRelation + PROTECTION_MARGIN) {
-      return verdict(true, `odnos ${Math.round(relation)}, zastita drzave u ratu`);
-    }
+// Pristup konfederaciji (REQ-SW-720, REQ-SW-733): odnos iznad praga, ista nacija (ili zastita u ratu / idealni
+// uslovi za drugu naciju) i 2/3 glasova clanica. sameNation undefined = stari pozivi (bez provjere nacije).
+// tally: tallyJoinVotes ili null kada glasanje nije ucitano.
+function decideConfederationJoin({ relation, sameNation, applicantAtWar = false, tally = null }, params) {
+  const threshold = params.confederationRelation;
+  if (relation < threshold) return verdict(false, `odnos ${Math.round(relation)} < ${threshold}`);
+  if (sameNation === false && !allowsForeignNation({ relation, threshold, applicantAtWar, allFriendly: tally?.allFriendly })) {
     return verdict(false, `druga nacija: suverena drzava ne ulazi u nasu konfederaciju (odnos ${Math.round(relation)})`);
   }
-  return verdict(true, `odnos ${Math.round(relation)}${sameNation ? ', ista nacija' : ''}`);
+  const votes = tally ? `, ${describeJoinVotes(tally)}` : '';
+  if (tally && !tally.passed) return verdict(false, `odnos ${Math.round(relation)}${votes}`);
+  const why = sameNation ? ', ista nacija' : sameNation === false ? (applicantAtWar ? ', zastita drzave u ratu' : ', sve clanice za') : '';
+  return verdict(true, `odnos ${Math.round(relation)}${why}${votes}`);
 }
 
 function resolveMemberStance(membership) {
@@ -100,16 +97,19 @@ function planConfederation({ membership, candidates, pendingJoin, kinStates = []
   }
   if (!params.joinConfederation) return { action: null, reason: 'Pristup konfederaciji nije ukljucen.' };
   if (pendingJoin) return { action: null, reason: 'Zahtjev za pristup vec ceka odgovor.' };
-  // Suverena drzava ne trazi pristup konfederaciji druge nacije samo zbog dobrog odnosa (REQ-SW-720):
-  // ista nacija, ili zastita dok je drzava u ratu.
-  const eligible = candidates.filter((entry) => entry.relation >= params.joinRelation && (entry.sameNation !== false || atWar));
-  const best = eligible.sort((left, right) => right.relation - left.relation)[0];
+  // Suverena drzava ne trazi pristup konfederaciji druge nacije samo zbog dobrog odnosa (REQ-SW-720): ista nacija,
+  // zastita u ratu ili idealni uslovi. Bez izgleda za 2/3 glasova clanica zahtjev se ne salje (REQ-SW-733).
+  const friendly = candidates.filter((entry) => entry.relation >= params.joinRelation);
+  const eligible = friendly.filter((entry) => entry.sameNation !== false || atWar
+    || allowsForeignNation({ relation: entry.relation, threshold: params.joinRelation, allFriendly: entry.tally?.allFriendly }));
+  const best = eligible.filter((entry) => !entry.tally || entry.tally.canPass).sort((left, right) => right.relation - left.relation)[0];
   if (!best) {
-    const blocked = candidates.some((entry) => entry.relation >= params.joinRelation);
+    const blocked = eligible[0];
+    if (blocked) return { action: null, reason: `${blocked.name}: prijem nema 2/3 podrske (${describeJoinVotes(blocked.tally)}).` };
     return {
       action: null,
-      reason: blocked
-        ? 'Konfederacija sa dobrim odnosom je druge nacije: drzava ostaje suverena dok nije u ratu.'
+      reason: friendly.length
+        ? 'Konfederacija sa dobrim odnosom je druge nacije: drzava ostaje suverena dok nije u ratu ili dok sve clanice nisu prijatelji.'
         : `Nijedna konfederacija nema odnos bar ${params.joinRelation}.`
     };
   }

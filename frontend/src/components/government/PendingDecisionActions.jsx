@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { PASSAGE_TURNS, RIGHTS_ANSWER_KIND, SPLIT_PERCENT } from '../../../../shared/confederation/index.js';
+import { JOIN_VOTE_KIND, PASSAGE_TURNS, RIGHTS_ANSWER_KIND, SPLIT_PERCENT } from '../../../../shared/confederation/index.js';
 import { OFFER_ANSWER_KIND } from '../../../../shared/diplomacy/index.js';
 import { GameButton } from '../ui';
 import RightsProposeActions from './RightsProposeActions';
@@ -96,12 +96,13 @@ function PendingDecisionActions({ decision, busy, canEdit, onAnswer, onDefer = n
   if (decision.kind === 'confederation_rights_propose') {
     return <RightsProposeActions decision={decision} busy={busy} onAnswer={onAnswer} deferButton={deferButton} />;
   }
+  const isVote = decision.kind === JOIN_VOTE_KIND;
   return (
     <div className="gov-decision-actions">
       <div className="gov-decision-buttons">
-        <GameButton variant="primary" disabled={busy} onClick={() => onAnswer('confirm')}>Prihvati</GameButton>
-        <GameButton variant="ghost" disabled={busy} onClick={() => onAnswer('reject')}>Odbij</GameButton>
-        {deferButton}
+        <GameButton variant="primary" disabled={busy} onClick={() => onAnswer('confirm')}>{isVote ? 'Glasaj za' : 'Prihvati'}</GameButton>
+        <GameButton variant="ghost" disabled={busy} onClick={() => onAnswer('reject')}>{isVote ? 'Glasaj protiv' : 'Odbij'}</GameButton>
+        {isVote ? null : deferButton}
       </div>
     </div>
   );

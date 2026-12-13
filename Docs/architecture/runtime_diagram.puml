@@ -4827,4 +4827,17 @@ Start734 -> Git734 : status --porcelain (pracene izmjene?)
 Start734 -> Git734 : switch main (samo ako je cisto)
 Start734 -> Start734 : exec start.sh sa main grane
 
+' REQ-SW-733: glasanje clanica o prijemu
+participant "foreignSupportHandlers" as Support733
+participant "joinVoteService" as Vote733
+participant "foreignConsentService" as Consent733
+participant "cabinetDecisionExecutors" as Exec733
+Support733 -> Vote733 : loadJoinTally (bez izgleda za 2/3 nema zahtjeva)
+Support733 -> Vote733 : requestPlayerVotes -> confederation_join_vote igracu-clanici
+Consent733 -> Vote733 : isWaitingForVotes -> odgovor ceka sledeci potez
+Consent733 -> Vote733 : loadJoinTally -> decideConfederationJoin
+Consent733 -> Exec733 : potvrda -> nacija / idealni uslovi / 2/3 glasova -> clanstvo
+Exec733 -> Vote733 : loadJoinTally (provjera na izvrsenju)
+Consent733 -> Vote733 : closeOpenVotes
+
 @enduml
