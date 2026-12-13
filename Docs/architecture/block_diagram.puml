@@ -2883,6 +2883,10 @@ component "premierTuningPolicy\n(stilovi ministara po situaciji)" as Tuning715
 Proposal715 --> Situation715
 Proposal715 --> Military715
 Proposal715 --> Cycle715
+component "firstUniversityPriority\n(koliko fali za prvi univerzitet; REQ-SW-736)" as FirstUni736
+component "budgetPriorityFloor\n(bar 50% ostatka priliva kasi sa prednoscu)" as Floor736
+Proposal715 --> FirstUni736
+Cycle715 --> Floor736
 Tuning715 --> Situation715
 
 ' REQ-SW-717: UN taksa - prihod UN
