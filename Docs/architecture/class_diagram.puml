@@ -3228,6 +3228,7 @@ class MemberStanceSchedulePolicy670 <<shared>> {
 class MemberLeveragePolicy671 <<shared>> {
   .. snaga: re-export iz MemberStrengthPolicy685 ..
   +separatismScore(stance)
+  +secessionIntent(stance)
   +assessMemberLeverage({stance, strength})
   +resolveMemberLeaveFloor({stance, strength, leaveRelation})
 }
