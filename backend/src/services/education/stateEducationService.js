@@ -36,9 +36,11 @@ async function buildStateKnowledge(simulationId, ownerIds) {
 }
 
 // Kartica "Obrazovanje" na stranici drzave: univerziteti, inzenjeri po vestini, odliv i priliv,
-// BDP prema pragu od 75% svetskog proseka i indeks znanja prema pragu od 50%. ownerIds: drzava ili clanice konfederacije.
-async function buildStateEducation(simulationId, ownerIds, turnIncomes, turnNumber) {
+// BDP prema pragu od 75% svetskog proseka i indeks znanja prema pragu od 50%. ownerIds: drzava ili clanice konfederacije;
+// payerIds: ciji se troskovi odrzavanja prikazuju (za konfederaciju i ona sama, REQ-SW-737).
+async function buildStateEducation(simulationId, ownerIds, turnIncomes, turnNumber, payerIds = ownerIds) {
   const owners = new Set(ownerIds);
+  const payers = new Set(payerIds);
   const map = await findSimulationMap(simulationId);
   const cities = await listSimulationCities(simulationId);
   const cityById = new Map(cities.map((city) => [city.id, city]));
@@ -56,13 +58,13 @@ async function buildStateEducation(simulationId, ownerIds, turnIncomes, turnNumb
   });
   const governmentBonuses = await loadSimulationGovernmentBonuses(simulationId);
   const upkeepOf = (university) => scaleByBonus(
-    resolveUniversityUpkeep(university.level), bonusesOf(governmentBonuses, university.stateId), 'universityUpkeep'
+    resolveUniversityUpkeep(university.level), bonusesOf(governmentBonuses, university.upkeepStateId), 'universityUpkeep'
   );
 
   return {
     universityCount: universities.length,
     closedUniversityCount: universities.length - operating.length,
-    upkeepPerTurn: operating.reduce((sum, university) => sum + upkeepOf(university), 0),
+    upkeepPerTurn: operating.filter((university) => payers.has(university.upkeepStateId)).reduce((sum, university) => sum + upkeepOf(university), 0),
     engineerCount: engineers.length,
     employedCount: engineers.filter((engineer) => engineer.factoryId !== null).length,
     foreignCount: engineers.filter((engineer) => engineer.homeStateId !== engineer.workStateId).length,

@@ -106,7 +106,8 @@ async function buildStateRecord(simulation, state) {
       simulation.id,
       state.isConfederation ? state.members.map((member) => member.id) : [state.id],
       incomes,
-      await findSimulationTurnNumber(simulation.id)
+      await findSimulationTurnNumber(simulation.id),
+      state.isConfederation ? [state.id, ...state.members.map((member) => member.id)] : [state.id]
     ),
     limits: { maxInfrastructurePointsPerAction: MAX_INFRASTRUCTURE_POINTS_PER_ACTION, ...presentFactoryLimits() },
     cities,

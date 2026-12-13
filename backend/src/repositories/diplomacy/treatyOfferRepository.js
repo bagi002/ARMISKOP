@@ -72,4 +72,14 @@ async function resolveOffer(offerId, status, turn, note = null) {
   return Number(result.changes ?? 0) > 0;
 }
 
-export { findOffer, findPendingOfferBetween, insertOffer, listPendingOffers, listStateOffers, mapOfferRow, resolveOffer };
+// Drzava koja je usla na pozvanu stranu nema na sta da odgovori: istek poziva bi je kaznio kao odbijanje (REQ-SW-735).
+// Ulazak na suprotnu stranu nije prihvatanje, pa takav poziv ostaje otvoren i istice kao odbijen.
+async function closeAllianceCallsOfJoiner(simulationId, { warId, stateId, side, turn, answeredOfferId = null }) {
+  for (const offer of await listPendingOffers(simulationId)) {
+    if (offer.kind !== 'alliance_call' || offer.warId !== Number(warId) || offer.toStateId !== stateId) continue;
+    if (offer.id === answeredOfferId || (offer.terms.side === 'A' ? 'A' : 'B') !== side) continue;
+    await resolveOffer(offer.id, 'accepted', turn, 'Drzava je vec usla u rat');
+  }
+}
+
+export { closeAllianceCallsOfJoiner, findOffer, findPendingOfferBetween, insertOffer, listPendingOffers, listStateOffers, mapOfferRow, resolveOffer };

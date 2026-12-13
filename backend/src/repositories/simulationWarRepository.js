@@ -3,6 +3,7 @@ import { notFoundError, validationError } from '../services/warErrors.js';
 import { withTransaction } from './simulationWarWriteHelpers.js';
 import { ensureNoNonAggressionConflict } from './simulationPeaceObligationRepository.js';
 import { recordWarDeclared } from './diplomacy/diplomacyWarHooks.js';
+import { joinDefendingConfederations } from './confederation/confederationDefenseRepository.js';
 
 // Upis rata bez sopstvene transakcije (koristi ga i ustanak, REQ-SW-220).
 async function insertSimulationWar(simulationId, payload) {
@@ -103,6 +104,7 @@ async function insertSimulationWar(simulationId, payload) {
   }
 
   await recordWarDeclared(simulationId, warInsert.lastID, payload.sideAParticipantIds, payload.sideBParticipantIds);
+  await joinDefendingConfederations(simulationId, Number(warInsert.lastID), payload.sideAParticipantIds, payload.sideBParticipantIds);
   return Number(warInsert.lastID);
 }
 

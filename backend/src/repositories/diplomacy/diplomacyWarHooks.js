@@ -138,4 +138,4 @@ async function recordPeaceSigned(simulationId, agreementId, exitingRows, activeR
   }
 }
 
-export { recordPeaceSigned, recordWarDeclared, recordWarJoined };
+export { breakTreatiesOnWar, recordPeaceSigned, recordWarDeclared, recordWarJoined };
