@@ -13584,3 +13584,17 @@
     ostaju po profilu; pravila za zategnuto (<= 3%) i labavo (>= 10%) trziste
     se ne mijenjaju. Granica je strogo iznad 5%, jer ministar na samom pragu
     trziste jos smatra zategnutim. Napomena odluke navodi nezaposlenost.
+
+- id: REQ-SW-729
+  name: Nacionalni cilj Saveznistvo salje pravu ponudu saveza
+  status: In Review
+  refines: REQ-051
+  description: >
+    Dopuna REQ-SW-435 i REQ-SW-686 (Issue #36). Kada drzava ima aktivan cilj
+    alliance_with i ukljucene predloge sporazuma, ministar spoljnih poslova
+    prvo provjerava savez sa ciljnom drzavom (ciljevi po prioritetu), pa tek
+    onda ostale sporazume. Uz jak favor (bar 3) prag "Savez od odnosa" je 5
+    nizi, kao kod ujedinjenja. Ne predlaze se kada savez vec postoji, ponuda
+    ceka, ponuda je odbijena u zadnjih 8 poteza, sa ciljem smo u ratu ili on
+    ratuje protiv naseg saveznika. Predlog u izvjestaju nosi "nacionalni cilj".
+    Druga strana i dalje odlucuje po svojim pragovima.

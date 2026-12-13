@@ -4796,4 +4796,12 @@ Tuning728 -> Tuning728 : nezaposlenost > 5% i < 10%: profiteer -> employer
 Tuning728 -> Industry728 : ciljevi employment + new_factory ukljuceni
 Industry728 -> Industry728 : nova fabrika u gradu bez posla ide prije dizanja nivoa
 
+' REQ-SW-729: savez iz nacionalnog cilja
+participant "foreignTreatyHandler" as Treaty729
+participant "foreignTreatyPolicy" as Policy729
+Treaty729 -> Treaty729 : loadAllianceTargets (aktivni alliance_with po prioritetu)
+Treaty729 -> Policy729 : pickGoalAlliance (prag - 5 uz favor >= 3)
+Treaty729 -> Policy729 : bez pogotka: pickTreatyProposal (ostali sporazumi)
+Treaty729 -> Treaty729 : createDiplomacyOffer(kind: alliance)
+
 @enduml

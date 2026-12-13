@@ -11521,4 +11521,9 @@ class PremierTuningPolicy728 <<module>> {
   -isModerateSlack(labor) : boolean
 }
 
+class ForeignTreatyPolicy729 <<module>> {
+  +pickGoalAlliance(candidates, params, goalBias, targetIds) : kandidat | null
+  +pickTreatyProposal(candidates, params, goalBias)
+}
+
 @enduml

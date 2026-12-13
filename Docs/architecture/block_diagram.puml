@@ -2918,4 +2918,11 @@ component "premierTuningPolicy\n(5-10%: Profiter -> Zaposljavac; REQ-SW-728)" as
 component "laborMarketPolicy\n(zategnuto 3%, umjereno 5%, labavo 10%)" as Labor728
 Tuning728 --> Labor728
 
+' REQ-SW-729: savez iz nacionalnog cilja
+component "foreignTreatyPolicy\n(pickGoalAlliance; REQ-SW-729)" as TreatyPolicy729
+component "foreignTreatyHandler\n(planProposal)" as TreatyHandler729
+component "nationalGoalRepository" as GoalRepo729
+TreatyHandler729 --> GoalRepo729 : ciljevi alliance_with
+TreatyHandler729 --> TreatyPolicy729
+
 @enduml

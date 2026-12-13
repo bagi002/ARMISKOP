@@ -2005,6 +2005,7 @@ node backend/scripts/setSimulationGoals.js <simulationId> balkan-1997-2011 --app
 ### Dopune AI agenata (REQ-SW-728..732)
 - Premijer prebacuje industriju sa Profitera na Zaposljavaca vec iznad 5% nezaposlenosti, pa i gradovi bez fabrike
   dobijaju posao (REQ-SW-728).
+- Drzava sa nacionalnim ciljem "Saveznistvo" zaista nudi savez ciljnoj drzavi, uz prag odnosa nizi za 5 (REQ-SW-729).
 
 ### Konfederacija i prekinut obracun (REQ-SW-722, REQ-SW-723)
 - Odnosi -> Konfederacija: uz svaku clanicu se vidi doprinos, UN i vojska koje joj KF dozvoljava.

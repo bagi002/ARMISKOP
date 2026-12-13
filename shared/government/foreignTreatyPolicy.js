@@ -9,6 +9,9 @@ const TREATY_THRESHOLDS = Object.freeze({
 // Redoslijed predloga: od najslabijeg sporazuma ka savezu.
 const PROPOSAL_ORDER = Object.freeze(['non_aggression', 'trade', 'passage', 'alliance']);
 
+const GOAL_STRONG_FAVOR = 3;
+const GOAL_RELATION_DISCOUNT = 5;
+
 function treatyThreshold(kind, params) {
   return params[TREATY_THRESHOLDS[kind]] ?? 100;
 }
@@ -47,6 +50,19 @@ function pickTreatyProposal(candidates, params, goalBias = null) {
     });
   });
   return best;
+}
+
+// Nacionalni cilj alliance_with (REQ-SW-729): savez sa ciljnom drzavom ide ispred ostalih predloga, a uz jak favor
+// prag odnosa je 5 nizi (kao kod ujedinjenja). targetIds su vec poredani po prioritetu cilja.
+function pickGoalAlliance(candidates, params, goalBias, targetIds = []) {
+  for (const targetId of targetIds) {
+    const candidate = candidates.find((entry) => entry.stateId === targetId);
+    if (!candidate || candidate.blockedKinds.has('alliance') || candidate.isEnemy || candidate.enemyOfAlly) continue;
+    const favor = goalBias?.relationScoreBonus?.(targetId) ?? 0;
+    const needed = treatyThreshold('alliance', params) - (favor >= GOAL_STRONG_FAVOR ? GOAL_RELATION_DISCOUNT : 0);
+    if (candidate.relation >= needed) return { ...candidate, kind: 'alliance', needed };
+  }
+  return null;
 }
 
 // demand: { type, amount?, isCapital?, cellCount? }; budget = ukupan budzet drzave koja odgovara.
@@ -112,6 +128,7 @@ export {
   decideMembershipVote,
   decideTreatyOffer,
   decideUltimatum,
+  pickGoalAlliance,
   pickGrantTarget,
   pickTreatyProposal,
   pickUltimatumTarget
