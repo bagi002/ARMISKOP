@@ -13831,8 +13831,12 @@
     dugovano), pa zaokruzivanje priliva po izvoru prihoda ne moze da skine vise
     nego sto je kasa primila. Ako je doprinos naplacen prije ostalih prihoda
     poteza, nenaplaceni dio kasa odbija iz kasnijeg priliva istog poteza, najvise
-    do iznosa tog priliva; ranije stanje kasa se nikad ne dira, a ukupan iznos
-    doprinosa (rashod clanice i prihod konfederacije) se ne mijenja.
+    do iznosa tog priliva; ranije stanje kasa se nikad ne dira. Ukupan budzet
+    clanice smanjuje se tacno za zbir onoga sto su kase stvarno platile (odmah i
+    kasnije iz priliva), pa je ukupan budzet uvijek jednak zbiru kasa i
+    syncStatePots nema razliku koju bi preraspodijelio; nenaplaceni centi se
+    odbacuju. syncStatePots nikad ne spusta kasu Vojska ispod zbira budzeta
+    vojski (manjak ide u najvecu drugu kasu).
     Prognoza koristi isto pravilo podjele (planExpenseDraw sa procentima kasa).
     Za planiranje je doprinos odbitak od priliva, a ne obaveza jedne kase
     (netSharedExpenses): minimum kasa, ministar finansija, prijedlog budzeta

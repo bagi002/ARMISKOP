@@ -11,6 +11,7 @@ import { applyUnEconomicAid } from './simulationUnMeasureEnforcementRepository.j
 import { syncSimulationCities } from './simulationCitySeedRepository.js';
 import { loadStateTurnIncomes } from './simulationStateIncomeRepository.js';
 import { STATE_INCOME } from '../../../shared/economy/stateIncomePolicy.js';
+import { loadPotBalances } from './simulationStateBudgetPotRepository.js';
 import { recordStateIncome } from './simulationStateIncomeLedgerRepository.js';
 
 const NEXT_TURN_MONTH_INCREMENT = 3;
@@ -27,9 +28,12 @@ async function applyTerritoryBudgetGain(incomes) {
 // Clanica daje konfederaciji procenat svog bruto prihoda poteza (teritorija + porez + fabrike).
 async function applyConfederationTurnContributions(simulationId, contributions) {
   for (const contribution of contributions) {
-    await run('UPDATE simulation_states SET starting_budget = starting_budget - ? WHERE simulation_id = ? AND id = ?;', [
-      contribution.amount, simulationId, contribution.memberStateId
-    ]);
+    // Ukupan budzet clanice se smanjuje u kasama za stvarno placeno (REQ-SW-739); bez kasa odmah za cio iznos.
+    if (!(await loadPotBalances(contribution.memberStateId))) {
+      await run('UPDATE simulation_states SET starting_budget = starting_budget - ? WHERE simulation_id = ? AND id = ?;', [
+        contribution.amount, simulationId, contribution.memberStateId
+      ]);
+    }
     await run('UPDATE simulation_states SET starting_budget = starting_budget + ? WHERE simulation_id = ? AND id = ?;', [
       contribution.amount, simulationId, contribution.confederationStateId
     ]);

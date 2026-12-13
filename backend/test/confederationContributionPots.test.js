@@ -9,7 +9,7 @@ import {
 const { executeSimulationNextTurn } = await import('../src/repositories/simulationTurnRepository.js');
 const { recordStateExpense } = await import('../src/repositories/simulationStateExpenseRepository.js');
 const { recordStateIncome } = await import('../src/repositories/simulationStateIncomeLedgerRepository.js');
-const { loadBudgetShares, loadPotBalances } = await import('../src/repositories/simulationStateBudgetPotRepository.js');
+const { loadBudgetShares, loadPotBalances, saveBudgetShares: saveShares, syncSimulationPots } = await import('../src/repositories/simulationStateBudgetPotRepository.js');
 const { addToArmyPot, findArmyTurnIncome, findBudgetArmy, saveArmyShares, sumStateArmyBalances } =
   await import('../src/repositories/armyBudget/armyBudgetPotRepository.js');
 
@@ -224,3 +224,31 @@ for (const contributionFirst of [false, true]) {
     assert.ok(army >= 100 - 1e-9, 'ranije rasporedjen novac vojske netaknut');
   });
 }
+
+test('kompletan potez kroz promjenu broja poteza i syncStatePots: ukupan budzet = zbir kasa, vojska zadrzava 100', async () => {
+  const simulationId = await createEconomySimulation();
+  const stateId = await stateIdByName(simulationId, 'Sever');
+  await run('UPDATE simulation_states SET starting_budget = 100 WHERE id = ?;', [stateId]);
+  await run('DELETE FROM simulation_army_budget_pots WHERE state_id = ?;', [stateId]);
+  await run('UPDATE simulation_state_budget_pots SET balance = CASE category WHEN ? THEN 100 ELSE 0 END WHERE state_id = ?;', [STATE_BUDGET.MILITARY, stateId]);
+  await saveShares(stateId, { military: 80, education: 20, industry: 0, infrastructure: 0, foreign: 0 });
+  const armyId = await createArmy(simulationId, stateId, 'Prva');
+  await saveArmyShares(stateId, [{ armyId, percent: 100 }]);
+  await addToArmyPot(armyId, 100);
+
+  // Prihodi poteza dizu ukupan budzet; doprinos 100% (3,06) naplacen izmedju prihoda.
+  await run('UPDATE simulation_states SET starting_budget = starting_budget + 1.03 WHERE id = ?;', [stateId]);
+  await recordStateIncome(stateId, 'territory_income', 1.03);
+  await recordStateExpense(stateId, CONTRIBUTION, 3.06);
+  await run('UPDATE simulation_states SET starting_budget = starting_budget + 2.03 WHERE id = ?;', [stateId]);
+  await recordStateIncome(stateId, 'city_tax', 2.03);
+  await run('UPDATE simulations SET turn_number = turn_number + 1 WHERE id = ?;', [simulationId]);
+  await syncSimulationPots(simulationId);
+
+  const pots = await loadPotBalances(stateId);
+  const [state] = await all('SELECT starting_budget FROM simulation_states WHERE id = ?;', [stateId]);
+  assert.equal(Math.round(Number(state.starting_budget) * 100), Math.round(sum(pots) * 100), 'ukupan budzet = zbir kasa');
+  const army = (await findBudgetArmy(armyId)).balance;
+  assert.ok(pots.military + 1e-9 >= army, `Vojska ${pots.military} ispod budzeta vojske ${army}`);
+  assert.equal(Math.round(army * 100), 10000, 'vojska zadrzava 100');
+});

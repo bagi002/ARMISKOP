@@ -2340,6 +2340,7 @@ participant "StateBudgetPlanService" as Plan307
 Ledger307 -> PotRepo307 : creditIncomeToPots(stateId, iznos)
 PotRepo307 -> BudgetPolicy307 : splitIncomeByShares(iznos, procenti)
 Ledger307 -> PotRepo307 : debitExpenseFromPots(stateId, kategorija, iznos)
+Ledger307 -> PotRepo307 : doprinos KF: kase placaju do knjizenog priliva, ukupan budzet - placeno (REQ-SW-739)
 PotRepo307 -> BudgetPolicy307 : planExpenseDraw: samo svoja kasa (obavezan rashod moze u minus); doprinos konfederaciji iz svih kasa po procentima priliva (REQ-SW-739)
 PotRepo307 -> PotRepo307 : doprinos: dio kase Vojska skida se i vojskama po njihovim procentima (debitSharedExpenseFromArmies)
 Action307 -> PotRepo307 : hasBudgetFor(stateId, kategorija, iznos)
