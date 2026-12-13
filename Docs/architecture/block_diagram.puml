@@ -2913,6 +2913,30 @@ component "aiTurnPhasesService\n(runAiTurnPhases, catchUpAiTurnPhases; REQ-SW-72
 component "simulationNextTurnService" as NextTurn723
 NextTurn723 --> AiPhases723
 
+' REQ-SW-728: umjerena nezaposlenost
+component "premierTuningPolicy\n(5-10%: Profiter -> Zaposljavac; REQ-SW-728)" as Tuning728
+component "laborMarketPolicy\n(zategnuto 3%, umjereno 5%, labavo 10%)" as Labor728
+Tuning728 --> Labor728
+
+' REQ-SW-729: savez iz nacionalnog cilja
+component "foreignTreatyPolicy\n(pickGoalAlliance; REQ-SW-729)" as TreatyPolicy729
+component "foreignTreatyHandler\n(planProposal)" as TreatyHandler729
+component "nationalGoalRepository" as GoalRepo729
+TreatyHandler729 --> GoalRepo729 : ciljevi alliance_with
+TreatyHandler729 --> TreatyPolicy729
+
+' REQ-SW-730: puk u RV i PVO od 2 jedinice
+component "generalHierarchyPlanner\n(RV i PVO: puk od 2 istog tipa; REQ-SW-730)" as Hier730
+
+' REQ-SW-731: siroce u punu brigadu
+component "generalHierarchyPlanner\n(planOverflow: peti clan pune brigade; REQ-SW-731)" as Hier731
+
+' REQ-SW-732: napomene praznih izvjestaja
+component "generalPlanNotes\n(explainRefill, explainHierarchy; REQ-SW-732)" as Notes732
+
+' REQ-SW-734: start.sh na main grani
+component "start.sh\n(provjera grane, git switch main; REQ-SW-734)" as Start734
+
 ' REQ-SW-733: glasanje clanica o prijemu
 component "joinVotePolicy\n(2/3 glasova, idealni uslovi za drugu naciju; REQ-SW-733)" as VotePolicy733
 component "joinVoteService\n(glasovi AI po odnosu, igrac preko odluke)" as VoteService733

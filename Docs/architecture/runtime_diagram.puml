@@ -4789,6 +4789,44 @@ NextTurn723 -> AiPhases723 : catchUpAiTurnPhases (ai_phases_turn < turn_number -
 NextTurn723 -> NextTurn723 : executeSimulationNextTurn (osnovni obracun, commit)
 NextTurn723 -> AiPhases723 : runAiTurnPhases -> ai_phases_turn = turn_number
 
+' REQ-SW-728: industrija pri umjerenoj nezaposlenosti
+participant "premierTuningPolicy" as Tuning728
+participant "industryMinisterPlanner" as Industry728
+Tuning728 -> Tuning728 : nezaposlenost > 5% i < 10%: profiteer -> employer
+Tuning728 -> Industry728 : ciljevi employment + new_factory ukljuceni
+Industry728 -> Industry728 : nova fabrika u gradu bez posla ide prije dizanja nivoa
+
+' REQ-SW-729: savez iz nacionalnog cilja
+participant "foreignTreatyHandler" as Treaty729
+participant "foreignTreatyPolicy" as Policy729
+Treaty729 -> Treaty729 : loadAllianceTargets (aktivni alliance_with po prioritetu)
+Treaty729 -> Policy729 : pickGoalAlliance (prag - 5 uz favor >= 3)
+Treaty729 -> Policy729 : bez pogotka: pickTreatyProposal (ostali sporazumi)
+Treaty729 -> Treaty729 : createDiplomacyOffer(kind: alliance)
+
+' REQ-SW-730: puk u RV i PVO
+participant "generalHierarchyPlanner" as Hier730
+Hier730 -> Hier730 : formBrigades(air) -> formTriples(minSize 2, isti tip)
+
+' REQ-SW-731: siroce u punu brigadu
+participant "generalHierarchyPlanner" as Hier731
+Hier731 -> Hier731 : planAttaches (do 4 clana)
+Hier731 -> Hier731 : formBrigades (bar 2 slobodne manevarske)
+Hier731 -> Hier731 : planOverflow (ostatak kao 5. clan najblize pune brigade)
+
+' REQ-SW-732: napomene praznih izvjestaja
+participant "generalPlanNotes" as Notes732
+Notes732 -> Notes732 : planRefill == [] -> explainRefill (skipped)
+Notes732 -> Notes732 : planReorganize -> explainHierarchy (slobodne jedinice pod vidom)
+
+' REQ-SW-734: start.sh na main grani
+participant "start.sh" as Start734
+participant "git" as Git734
+Start734 -> Git734 : rev-parse --abbrev-ref HEAD
+Start734 -> Git734 : status --porcelain (pracene izmjene?)
+Start734 -> Git734 : switch main (samo ako je cisto)
+Start734 -> Start734 : exec start.sh sa main grane
+
 ' REQ-SW-733: glasanje clanica o prijemu
 participant "foreignSupportHandlers" as Support733
 participant "joinVoteService" as Vote733

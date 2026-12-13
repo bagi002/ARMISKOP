@@ -106,6 +106,38 @@ test('RV i PVO: puk od jedinica istog tipa, avijacija bez ogranicenja udaljenost
   assert.match(groups[0].reason, /eskadrila|puk/);
 });
 
+test('REQ-SW-730: dvije eskadrile istog tipa cine puk, treca se kasnije pripaja, tipovi se ne mijesaju', () => {
+  const air = (id, type, parentId = AIR) => unit(id, type, cellOf(id % 50, 5), parentId);
+  // Sastav JNA iz tiketa: 2 aviation + 1 helicopter + 1 PVO.
+  const { army, world } = setup([air(70, 'aviation'), air(71, 'aviation'), air(72, 'helicopter'), air(73, 'air_defense')]);
+  const groups = ofKind(planHierarchy(army, world), 'group');
+  assert.deepEqual(groups.map((action) => [...action.memberIds].sort()), [[70, 71]]);
+  const next = setup([holding(80, AIR), air(81, 'aviation', 80), air(82, 'aviation', 80), air(83, 'aviation'), air(84, 'helicopter')]);
+  assert.deepEqual(planHierarchy(next.army, next.world).map((action) => [action.kind, action.groupId, action.parentGroupId]), [['attach', 83, 80]]);
+});
+
+const fullBrigade = (id, types = ['infantry', 'infantry', 'infantry', 'artillery']) => [
+  holding(id, GROUND), ...types.map((type, index) => unit(id + 1 + index, type, cellOf(5 + index, id % 20), id))
+];
+
+test('REQ-SW-731: siroce bez partnera ulazi kao peta jedinica u punu brigadu', () => {
+  // JNA iz tiketa: dvije brigade 4/4 i jedan oklopni bataljon.
+  const jna = setup([...fullBrigade(40), ...fullBrigade(50), unit(60, 'armored', cellOf(5, 11))]);
+  assert.deepEqual(planHierarchy(jna.army, jna.world).map((action) => [action.kind, action.groupId, action.parentGroupId]), [['attach', 60, 50]]);
+  // Artiljerija uz brigadu koja vec ima podrsku; sesta jedinica i treca podrska ne ulaze.
+  const gun = setup([...fullBrigade(40), unit(60, 'artillery', cellOf(5, 1)), unit(61, 'air_defense', cellOf(6, 1))]);
+  assert.deepEqual(ofKind(planHierarchy(gun.army, gun.world), 'attach').map((action) => action.groupId), [60]);
+  const packed = setup([...fullBrigade(40, ['infantry', 'infantry', 'infantry', 'infantry', 'artillery']), unit(60, 'armored', cellOf(5, 1))]);
+  assert.deepEqual(planHierarchy(packed.army, packed.world), []);
+});
+
+test('REQ-SW-731: dvije slobodne manevarske uz punu brigadu prave novu brigadu, ne prepunjavaju staru', () => {
+  const { army, world } = setup([...fullBrigade(40), unit(60, 'armored', cellOf(5, 1)), unit(61, 'infantry', cellOf(6, 1)), unit(62, 'artillery', cellOf(7, 1))]);
+  const actions = planHierarchy(army, world);
+  assert.deepEqual(actions.map((action) => action.kind), ['group']);
+  assert.deepEqual([...actions[0].memberIds].sort(), [60, 61, 62]);
+});
+
 test('jedinica u bici ili u fazi ulaska u rezervni sastav se ne premjesta', () => {
   const { army, world } = setup([
     unit(10, 'infantry', cellOf(5, 5), GROUND, { engagedBattleId: 9 }), unit(11, 'infantry', cellOf(5, 6), GROUND, { phase: 'entering' }),

@@ -1936,10 +1936,13 @@ Kada su ukljucene sve opcije upravljanja, drzava sama radi i radnje koje je rani
 ## Pokretanje
 1. Pokreni aplikaciju iz root foldera:
    `./start.sh`
-2. `start.sh` startuje backend na `http://localhost:3001` i frontend na `http://localhost:5173`,
+2. `start.sh` se uvijek izvrsava sa grane `main` (REQ-SW-734): ako je aktivna druga grana i nema nesacuvanih izmjena
+   pracenih fajlova, sam radi `git switch main` (bez pull-a) i nastavlja; sa izmjenama ispisuje poruku i staje (exit 1).
+   Ispisuje granu i kratki commit koji se pokrece.
+3. `start.sh` startuje backend na `http://localhost:3001` i frontend na `http://localhost:5173`,
    ispisuje **Feedback board** (`http://localhost:3001/feedback-board/`) i link na
    **GitHub Issues** (tiketi; REQ-SW-636/639/724). Tok rada: `CONTRIBUTING.md`.
-3. Za kreiranje Issue-a iz igre podesi `ARMISKOP_GITHUB_TOKEN` / `GITHUB_TOKEN` ili `gh auth login`.
+4. Za kreiranje Issue-a iz igre podesi `ARMISKOP_GITHUB_TOKEN` / `GITHUB_TOKEN` ili `gh auth login`.
 
 ## Scenarij Balkan 1960 (REQ-SW-564)
 Jednokratna seed skripta pravi novu simulaciju "Balkan 1960" sa ugradjenom
@@ -2001,6 +2004,17 @@ node backend/scripts/setSimulationGoals.js <simulationId> balkan-1997-2011 --app
 - Ministar infrastrukture: prvo gradovi gdje rodjeni najvise vrijede (infrastruktura x zaposlenost).
 - Ministar spoljnih poslova: kasa dobija novac za grantove; glasa o MMF kreditima; skuplja MMF zahtjeve u paket
   rezolucije (MMF samo za clanice UN); drzava druge nacije ne ulazi u konfederaciju samo zbog dobrog odnosa.
+
+### Dopune AI agenata (REQ-SW-728..732)
+- Premijer prebacuje industriju sa Profitera na Zaposljavaca vec iznad 5% nezaposlenosti, pa i gradovi bez fabrike
+  dobijaju posao (REQ-SW-728).
+- Drzava sa nacionalnim ciljem "Saveznistvo" zaista nudi savez ciljnoj drzavi, uz prag odnosa nizi za 5 (REQ-SW-729).
+- General u RV i PVO pravi puk vec od 2 eskadrile istog tipa (REQ-SW-730).
+- Bataljon koji nema partnera za novu brigadu ulazi kao peta jedinica u najblizu punu brigadu, umjesto da ostane
+  neposredno pod KoV (REQ-SW-731).
+- Prazan izvjestaj popune ili reorganizacije sada objasnjava zasto nema radnji (iznad praga popune, Rezerva nema
+  kategorije, pune brigade, premalo jedinica za puk/brigadu, predaleko za radijus); isto i za ministra odbrane bez vojske
+  (REQ-SW-732).
 
 ### Prijem u konfederaciju (REQ-SW-733)
 - Nova clanica ulazi samo uz 2/3 glasova svih clanica. AI clanica je za kada joj je odnos sa kandidatom bar 50;
@@ -2667,7 +2681,7 @@ Pretvaranje jedinice u holding (REQ-SW-514): broj ljudi svake nove jedinice je s
 
 AI general i ministar odbrane (REQ-SW-515, REQ-SW-516): general raspisuje tender za avione/helikoptere (i drugi rod) kada ih nema na marketu, a vojsci trebaju; manjak kupuje i od alternativnih ponuda kada najbolja ne daje dovoljno komada; popuna ne prijavljuje prazne radnje; visak pusaka postaje pjesadija. Ministar odbrane konfederacije vidi front i granicu preko teritorije clanica.
 
-Hijerarhija vojske kod generala (REQ-SW-517): opcija Reorganizacija gradi strukturu koja raste sa vojskom. U svakom vidu bliske jedinice cine mjesovite brigade (2-3 manevarska bataljona i artiljerija), u RV i PVO pukove istog tipa; slobodna jedinica se pripaja najblizoj nepopunjenoj brigadi, a formacija sa jednom podjedinicom se rasformira. Kada vid ima bar 12 jedinica brigade se grupisu u divizije, a od 36 jedinica divizije u armije (parametri opcije, kao i radijus brigade, podrazumijevano 150 km). Razbijena jedinica ostaje u svojoj brigadi kao dva bataljona.
+Hijerarhija vojske kod generala (REQ-SW-517): opcija Reorganizacija gradi strukturu koja raste sa vojskom. U svakom vidu bliske jedinice cine mjesovite brigade (2-3 manevarska bataljona i artiljerija), u RV i PVO pukove istog tipa (vec od 2 jedinice); slobodna jedinica se pripaja najblizoj nepopunjenoj brigadi, a formacija sa jednom podjedinicom se rasformira. Kada vid ima bar 12 jedinica brigade se grupisu u divizije, a od 36 jedinica divizije u armije (parametri opcije, kao i radijus brigade, podrazumijevano 150 km). Razbijena jedinica ostaje u svojoj brigadi kao dva bataljona.
 
 Rast vojske iz viska novca (REQ-SW-518): general zadrzava sigurnosnu rezervu (podrazumijevano 10 poteza obaveza vojske), a polovinu novca iznad nje trosi na dodatne nove jedinice po sastavu vojske, i kada je vojska vec dostigla cilj susjeda (najvise 6 jedinica u planu). Skupa jedinica (npr. oklopna) ceka da se visak skupi. Parametri su u opciji Kupovina naoruzanja.
 

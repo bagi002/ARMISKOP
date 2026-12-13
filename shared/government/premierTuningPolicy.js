@@ -4,7 +4,7 @@ import {
   applyInfrastructureTargets, resolveInfrastructureTargets, summarizeInfrastructureLevels
 } from './infrastructureTuningPolicy.js';
 import {
-  DEFAULT_LABOR_SLACK_PERCENT, DEFAULT_LABOR_TIGHT_PERCENT, isLaborSlack, isLaborTight, laborZeroUnemployment
+  DEFAULT_LABOR_MODERATE_PERCENT, DEFAULT_LABOR_SLACK_PERCENT, DEFAULT_LABOR_TIGHT_PERCENT, isLaborSlack, isLaborTight, laborZeroUnemployment
 } from './laborMarketPolicy.js';
 import { MINISTRY_DIRECTIVES } from './ministryDirectiveRegistry.js';
 import { resolveProfileLabel } from './strategyProfiles.js';
@@ -31,10 +31,17 @@ const PROFILE_TUNING = Object.freeze({
   }
 });
 
+// Strogo iznad 5%: na samom pragu cilja "Zaposljavanje" ministar industrije trziste jos smatra zategnutim.
+function isModerateSlack(labor) {
+  return isLaborSlack(labor, 0) && !isLaborTight(labor, DEFAULT_LABOR_MODERATE_PERCENT) && !isLaborSlack(labor, DEFAULT_LABOR_SLACK_PERCENT);
+}
+
 // Pri zategnutom trzistu rada: industrija cuva nivoe, obrazovanje jaca diplomce / racionalizaciju.
 // Nezaposlenost 0% = najjaci signal (REQ-SW-553): obrazovanje na Razvoj, industrija Cuvar.
 // Pri labavom trzistu (visoka nezaposlenost): industrija Zaposljavac, a infrastruktura najvise Uravnotezena
 // (Graditelj se ublazava, nikad Cuvar - REQ-SW-715 zamjenjuje Cuvara iz REQ-SW-713; odnos kasa odmjerava premijer).
+// Umjerena nezaposlenost (iznad 5%, ispod 10%): samo Profiter prelazi u Zaposljavaca, jer jedini nema ciljeve zaposljavanja
+// ni nove fabrike, pa gradovi bez fabrike ostaju bez posla; infrastruktura ostaje po profilu (REQ-SW-728).
 // Drzava bez univerziteta ne drzi obrazovanje na Cuvaru: prvi univerzitet mora nastati (REQ-SW-715).
 function resolveTuning(profile, labor, universities = null) {
   const base = PROFILE_TUNING[profile] ?? PROFILE_TUNING.balanced;
@@ -43,6 +50,8 @@ function resolveTuning(profile, labor, universities = null) {
     styles = { ...styles, industry: 'keeper', education: 'developer' };
   } else if (isLaborSlack(labor, DEFAULT_LABOR_SLACK_PERCENT)) {
     styles = { ...styles, industry: 'employer', infrastructure: styles.infrastructure === 'builder' ? 'balanced' : styles.infrastructure };
+  } else if (isModerateSlack(labor) && styles.industry === 'profiteer') {
+    styles = { ...styles, industry: 'employer' };
   }
   if (universities === 0 && styles.education === 'keeper') styles = { ...styles, education: 'balanced' };
   return { styles, params: base.params };
@@ -144,7 +153,9 @@ function planMinisterTuning({ posts, profile, labor = null, infrastructure = nul
           ? ['Trziste rada zategnuto: industrija → Cuvar, obrazovanje → Razvoj (vise univerziteta / racionalizacija).']
           : slack
             ? [`Nezaposlenost ${labor.unemploymentPercent.toFixed(1)}% (labavo trziste): industrija → Zaposljavac, infrastruktura najvise Uravnotezena.`]
-            : []),
+            : isModerateSlack(labor) && tuning.styles.industry === 'employer'
+              ? [`Nezaposlenost ${labor.unemploymentPercent.toFixed(1)}% (umjerena): industrija → Zaposljavac.`]
+              : []),
       ...(infraTargets
         ? [`Infrastruktura po obrascu: prosjek ${levels.avg.toFixed(1)}, cilj raise_low ${infraTargets.raise_low}, births ${infraTargets.births}.`]
         : []),

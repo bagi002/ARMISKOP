@@ -12017,13 +12017,15 @@
     predlog), naslov, opis problema i predlog resenja. Pri otvaranju pauze
     ljuska pamti stranicu (pathname + search, opcioni simulationId) sa koje je
     korisnik digao prijavu; ta putanja se prikazuje u formi i salje uz prijavu.
-    POST /api/feedback kreira GitHub Issue (labels ticket/feedback + tip) preko
-    ARMISKOP_GITHUB_TOKEN/GITHUB_TOKEN ili `gh` CLI; forma posle uspjeha prikazuje
-    issueUrl/issueNumber. Za tip bug forma salje i isjecak konzole pregledaca
-    (prstenasti bafer) u tijelo Issue-a. Markdown u Docs/feedback/open/ se ne
-    upisuje podrazumijevano (samo uz FEEDBACK_WRITE_MD=1, legacy). Tiketi = GitHub
-    Issues; REQ-* nisu tiketi. Esc u formi vraca na meni pauze. HTML tabla:
-    REQ-SW-639. Tok rada agenata: REQ-SW-724.
+    POST /api/feedback kreira GitHub Issue preko ARMISKOP_GITHUB_TOKEN/GITHUB_TOKEN
+    ili `gh` CLI. Svaki Issue dobija GitHub issue type (Bug/Feature/Task —
+    mapiranje: bug→Bug, improvement→Feature, suggestion→Task) i obavezan
+    priority label (Urgent|High|Medium|Small; forma salje priority, default
+    Medium) uz labels ticket/feedback. Forma posle uspjeha prikazuje
+    issueUrl/issueNumber. Za tip bug salje i isjecak konzole pregledaca u tijelo
+    Issue-a. Markdown u Docs/feedback/open/ se ne upisuje podrazumijevano (samo
+    uz FEEDBACK_WRITE_MD=1, legacy). Tiketi = GitHub Issues; REQ-* nisu tiketi.
+    Esc u formi vraca na meni pauze. HTML tabla: REQ-SW-639. Tok rada: REQ-SW-724.
 
 - id: REQ-SW-639
   name: HTML tabla pracenja korisnickih prijava
@@ -13454,16 +13456,23 @@
   status: In Review
   refines: REQ-002
   description: >
-    Tiketi su GitHub Issues (ne Docs/feedback MD). Grane: main (stabilna) i
-    dev (integracija); feature/fix grane od dev sa smislenim imenom po
-    temi/Issue-u (ne cursor/... / ne ime agenta u grani — agent samo u opisu
-    PR-a); PR u dev; periodican merge dev→main (samo covek). Jedan commit po
-    Issue-u; jedan PR moze pokriti vise Issue-a. Agent otvara PR, ali nikad ne
-    zatvara i nikad ne merge-uje PR. Zabranjen reset --hard / force-push /
-    discard tudjeg rada. GitHub Actions CI na PR (backend npm test, frontend
-    npm run build) mora proci. Dokumentacija: CONTRIBUTING.md i AGENTS.md.
-    Migracija starih open MD: backend/scripts/migrateFeedbackToGithubIssues.js
-    → Docs/feedback/migrated/issue-map.json. In-game Issue: REQ-SW-636.
+    Tiketi su GitHub Issues (ne Docs/feedback MD). Svaki Issue mora imati
+    GitHub type Task|Bug|Feature i priority label Urgent|High|Medium|Small.
+    Grane: main (stabilna) i dev (integracija); feature/fix grane od dev sa
+    smislenim imenom po temi/Issue-u (ne cursor/... / ne ime agenta u grani —
+    agent samo u opisu PR-a); PR u dev; periodican merge dev→main (samo covek).
+    Jedan commit po Issue-u; jedan PR moze pokriti vise Issue-a.
+    Svaki PR mora u title/body linkovati bar jedan Issue preko Fixes #N /
+    Closes #N (merge auto-zatvara). Naslovi/tijela Issue-a i PR-a, commit
+    poruke i PR review komentari moraju biti na srpskom; pri review-u agent
+    azurira type/priority i statusne biljeske na povezanim Issue-ima po
+    potrebi. Agent otvara PR, ali nikad ne zatvara i nikad ne merge-uje PR. Zabranjen reset --hard /
+    force-push / discard tudjeg rada. GitHub Actions CI na PR (backend npm test,
+    frontend npm run build) mora proci. start.sh uvijek ispisuje verziju iz
+    main grane (fajl VERSION preko origin/main), ne sa lokalnog checkout-a.
+    Dokumentacija: CONTRIBUTING.md i AGENTS.md. Migracija: migrate +
+    applyMigratedIssueMeta skripte → Docs/feedback/migrated/issue-map.json.
+    In-game Issue: REQ-SW-636.
 
 - id: REQ-SW-726
   name: Izvjestaj general.retire kada nema povlacenja
@@ -13571,6 +13580,88 @@
     poteza skip glasi "Stedi za univerzitet u gradu X: imamo A od B EUR"
     umjesto "Nema dovoljno novca…". Kada kasa stigne za cijenu, gradi se
     najvise jedan univerzitet po potezu (najveci grad).
+
+- id: REQ-SW-728
+  name: Industrija Zaposljavac i pri umjerenoj nezaposlenosti
+  status: In Review
+  refines: REQ-044
+  description: >
+    Dopuna REQ-SW-713 i REQ-SW-715 (Issue #23). Kada je nezaposlenost drzave
+    iznad 5% a ispod 10%, premijer industriju sa stila Profiter prebacuje na
+    Zaposljavaca, jer Profiter nema ciljeve "Zaposljavanje" i "Nova fabrika",
+    pa gradovi bez fabrike ostaju bez posla. Ostali stilovi i infrastruktura
+    ostaju po profilu; pravila za zategnuto (<= 3%) i labavo (>= 10%) trziste
+    se ne mijenjaju. Granica je strogo iznad 5%, jer ministar na samom pragu
+    trziste jos smatra zategnutim. Napomena odluke navodi nezaposlenost.
+
+- id: REQ-SW-729
+  name: Nacionalni cilj Saveznistvo salje pravu ponudu saveza
+  status: In Review
+  refines: REQ-051
+  description: >
+    Dopuna REQ-SW-435 i REQ-SW-686 (Issue #36). Kada drzava ima aktivan cilj
+    alliance_with i ukljucene predloge sporazuma, ministar spoljnih poslova
+    prvo provjerava savez sa ciljnom drzavom (ciljevi po prioritetu), pa tek
+    onda ostale sporazume. Uz jak favor (bar 3) prag "Savez od odnosa" je 5
+    nizi, kao kod ujedinjenja. Ne predlaze se kada savez vec postoji, ponuda
+    ceka, ponuda je odbijena u zadnjih 8 poteza, sa ciljem smo u ratu ili on
+    ratuje protiv naseg saveznika. Predlog u izvjestaju nosi "nacionalni cilj".
+    Druga strana i dalje odlucuje po svojim pragovima.
+
+- id: REQ-SW-730
+  name: Puk u RV i PVO vec od dvije jedinice istog tipa
+  status: In Review
+  refines: REQ-046
+  description: >
+    Dopuna REQ-SW-517 i REQ-SW-718 (Issue #43). U vidu RV i PVO general pravi
+    puk vec od 2 jedinice istog tipa (najvise 3 pri osnivanju), kao sto na
+    kopnu brigada nastaje od 2 manevarske. Nove jedinice istog tipa se kasnije
+    pripajaju do 4. Tipovi (avijacija, helikopteri, PVO) se ne mijesaju, pa
+    jedina jedinica svog tipa ostaje neposredno u vidu. Puk podrske u KoV i
+    visi nivoi i dalje traze 3 clana.
+
+- id: REQ-SW-731
+  name: Jedinica bez partnera ulazi kao peta u punu brigadu
+  status: In Review
+  refines: REQ-046
+  description: >
+    Dopuna REQ-SW-517 i REQ-SW-718 (Issue #44). Redoslijed u KoV: slobodna
+    jedinica prvo ide u nepopunjenu brigadu (do 4 clana), zatim se od bar 2
+    slobodne manevarske (uz podrsku) otvara nova brigada, a jedinica koja ni
+    tada nema gdje pripaja se najblizoj punoj brigadi kao peti clan. Puna
+    brigada tako smije imati najvise 5 clanova i najvise 2 jedinice podrske.
+    Vaze isti radijus i pravilo zone kao za redovno pripajanje. RV i PVO i
+    visi nivoi ostaju na 4 clana.
+
+- id: REQ-SW-732
+  name: Napomene kada popuna, reorganizacija i generali nemaju sta da rade
+  status: In Review
+  refines: REQ-046
+  description: >
+    Izvjestaj AI opcija ne smije biti prazan bez objasnjenja (Issue #45). Kada
+    general.refill nema radnji, u preskocenim stoji zasto (nema jedinica za
+    popunu, sve su iznad praga popune ili Rezerva nema kategorije koje fale).
+    general.reorganize uvijek navodi zasto jedinice ostaju neposredno pod vidom
+    (RV i PVO 1/2 istog tipa, brigade pune, 1/2 manevarskih, predaleko za
+    radijus brigade, grupisanje iskljuceno, struktura vec sredjena). Popuna koja
+    izvrsenjem ne premjesti nijedan komad prijavljuje da Rezerva nema odgovarajuce
+    oruzje, a defense.generals bez vojske navodi razlog (konfederacija ili da
+    drzava nema vojsku).
+
+- id: REQ-SW-734
+  name: start.sh uvijek pokrece igru sa main grane
+  status: In Review
+  refines: REQ-002
+  description: >
+    Skripta start.sh prelazi u svoj folder i, ako je repozitorijum na grani koja
+    nije main, bez nesacuvanih izmjena pracenih fajlova radi git switch main (bez
+    pull-a, stash-a i prisile) i ponovo pokrece main verziju skripte; sa izmjenama
+    ispisuje poruku sa imenom grane i izlazi sa kodom 1 bez ikakve promjene.
+    Neuspjeh prebacivanja je greska (exit 1), a promjenljiva okruzenja sprjecava
+    beskonacno ponovno pokretanje. Na main grani se nastavlja i sa izmjenama.
+    Zatim se main osvjezava sa origin/main samo fast-forward-om (popravke spojene
+    na GitHub-u tako stizu u igru); ako to nije moguce ispisuje se upozorenje i
+    pokrece se lokalni main. Ispisuju se grana i kratki commit koji se pokrece.
 
 - id: REQ-SW-733
   name: Prijem u konfederaciju glasanjem clanica (2/3)

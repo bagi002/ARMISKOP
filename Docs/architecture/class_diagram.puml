@@ -11516,6 +11516,37 @@ class MemberRightsUi722 <<module>> {
   +memberRightsRows(rights)
 }
 
+class PremierTuningPolicy728 <<module>> {
+  +resolveTuning(profile, labor, universities) : { styles, params }
+  -isModerateSlack(labor) : boolean
+}
+
+class ForeignTreatyPolicy729 <<module>> {
+  +pickGoalAlliance(candidates, params, goalBias, targetIds) : kandidat | null
+  +pickTreatyProposal(candidates, params, goalBias)
+}
+
+class GeneralHierarchyPlanner730 <<module>> {
+  MIN_BRIGADE_AIR = 2
+  -formTriples(ctx, branch, level, pool, sameKind, minSize)
+}
+
+class GeneralHierarchyPlanner731 <<module>> {
+  OVERFLOW_CHILDREN = 5
+  +fitsBrigade(types, branchKind, { maxChildren, maxSupport }) : boolean
+  -planOverflow(ctx, branch, loose)
+}
+
+class GeneralPlanNotes732 <<module>> {
+  +explainRefill(army, params) : string[]
+  +explainHierarchy(army, world, params, actions) : string[]
+}
+
+class StartScript734 <<script>> {
+  +ensureMainBranch() : void
+  +exec(self) : void
+}
+
 class JoinVotePolicy733 <<module>> {
   MEMBER_GOOD_RELATION = 50
   FOREIGN_MARGIN = 20
