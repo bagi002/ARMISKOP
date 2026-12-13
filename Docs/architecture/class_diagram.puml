@@ -9080,7 +9080,8 @@ class PhaseCache476 <<repository>> {
   +invalidatePhaseCache()
 }
 class TurnReadCache742 <<config>> {
-  +withTurnReadCache(task)
+  +withTurnReadCache(task) : AsyncLocalStorage kontekst
+  -buildKey(query, params) : JSON [upit, [[tip, vrijednost]]]
   +lookupRead(query, params) : {rows} | {store}
   +noteWrite()
 }
