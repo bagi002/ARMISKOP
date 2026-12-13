@@ -7,8 +7,7 @@ import { applyEmbassyTurn } from '../embassy/embassyLifecycleRepository.js';
 import { ensureDiplomacySeeded } from './diplomacySeedRepository.js';
 import { adjustRelation, applyDiplomacyEvent, decayRelations } from './relationRepository.js';
 import { endTreaty, listActiveTreaties } from './treatyRepository.js';
-import { listWarParticipantRows } from '../simulationWarSharedRepository.js';
-import { listPendingOffers, resolveOffer } from './treatyOfferRepository.js';
+import { isAllianceCallStale, listPendingOffers, resolveOffer } from './treatyOfferRepository.js';
 import { applySecessionPassageExpiry } from '../confederation/secessionPassageExpiryRepository.js';
 import {
   processDueConfederationCollapses,
@@ -31,20 +30,13 @@ async function expireTreaties(simulationId, turn) {
   }
 }
 
-// Poziv ciji pozivalac vise nije aktivan na strani iz poziva (npr. separatni mir) je zastarjeo: zatvara se bez kazne.
-async function isCallerOffSide(offer) {
-  const side = offer.terms?.side === 'A' ? 'A' : 'B';
-  const rows = await listWarParticipantRows(offer.warId);
-  return !rows.some((row) => row.status === 'active' && Number(row.state_id) === Number(offer.fromStateId) && row.side === side);
-}
-
 async function settleDueOffers(simulationId, turn) {
   for (const offer of await listPendingOffers(simulationId)) {
     if (offer.deadlineTurn > turn) continue;
     if (offer.kind === 'ultimatum') {
       if (await resolveOffer(offer.id, 'rejected', turn, 'Rok istekao')) await rejectUltimatum(simulationId, offer, turn, true);
     } else if (offer.kind === 'alliance_call') {
-      if (await isCallerOffSide(offer)) {
+      if (await isAllianceCallStale(offer)) {
         await resolveOffer(offer.id, 'expired', turn, 'Pozivalac vise nije na strani poziva');
         continue;
       }

@@ -82,4 +82,22 @@ async function closeAllianceCallsOfJoiner(simulationId, { warId, stateId, side, 
   }
 }
 
-export { closeAllianceCallsOfJoiner, findOffer, findPendingOfferBetween, insertOffer, listPendingOffers, listStateOffers, mapOfferRow, resolveOffer };
+// Poziv ciji pozivalac vise nije aktivan ucesnik rata na strani iz poziva (separatni mir, izlazak, kraj rata) je zastarjeo (REQ-SW-738).
+async function isAllianceCallStale(offer) {
+  const side = offer.terms?.side === 'A' ? 'A' : 'B';
+  const [active] = await all(
+    "SELECT id FROM simulation_war_participants WHERE war_id = ? AND state_id = ? AND side = ? AND status = 'active' LIMIT 1;",
+    [offer.warId, offer.fromStateId, side]
+  );
+  return !active;
+}
+
+// Zatvara otvorene pozive rata zastarjele izlaskom pozivaoca: 'expired' bez kazne za primaoca.
+async function closeStaleAllianceCalls(warId, turn) {
+  const rows = await all("SELECT * FROM simulation_treaty_offers WHERE war_id = ? AND kind = 'alliance_call' AND status = 'pending';", [Number(warId)]);
+  for (const offer of rows.map(mapOfferRow)) {
+    if (await isAllianceCallStale(offer)) await resolveOffer(offer.id, 'expired', turn, 'Pozivalac vise nije na strani poziva');
+  }
+}
+
+export { closeAllianceCallsOfJoiner, closeStaleAllianceCalls, isAllianceCallStale, findOffer, findPendingOfferBetween, insertOffer, listPendingOffers, listStateOffers, mapOfferRow, resolveOffer };

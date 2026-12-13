@@ -13713,8 +13713,9 @@
     od istog pozivaoca za taj rat vec dobila poziv (bilo kog statusa) niti
     drzavi koja za taj rat vec ima otvoren poziv od drugog pozivaoca koji je
     jos aktivan ucesnik na istoj strani (otvoren poziv drzave koja je izasla iz
-    rata, npr. zasebnim mirom, ne blokira novog pozivaoca; takav zastarjeli poziv se pri isteku zatvara bez
-    kazne za primaoca). Par (rat,
+    rata, npr. zasebnim mirom, ne blokira novog pozivaoca; takav zastarjeli poziv se zatvara kao istekao bez
+    kazne za primaoca cim pozivalac napusti stranu (mir, kraj rata), a rucni odgovor
+    na njega nema efekta: nema kazne ni ulaska u rat). Par (rat,
     pozivalac, primalac) je jedinstven, pa se lanac ulazaka zavrsava. Pri objavi rata isto pravilo vazi za pozive saveznicima
     napadnute strane.
 
