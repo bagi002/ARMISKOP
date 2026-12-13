@@ -9,7 +9,7 @@ async function loadMilitaryFunds(world) {
   if (!balances) return { balance: 0, mandatory: 0 };
   const simulation = await loadEconomySimulation(world.simulationId);
   const forecast = await loadStateBudgetForecast(simulation, world.stateId, await loadStateTurnIncomes(simulation.id));
-  return { balance: balances[STATE_BUDGET.MILITARY], mandatory: sumMandatoryByBudget(forecast.obligationItems)[STATE_BUDGET.MILITARY] };
+  return { balance: balances[STATE_BUDGET.MILITARY], mandatory: sumMandatoryByBudget(forecast.obligationItems, balances)[STATE_BUDGET.MILITARY] };
 }
 
 export { loadMilitaryFunds };

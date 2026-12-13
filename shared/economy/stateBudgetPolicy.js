@@ -1,4 +1,5 @@
 import { STATE_EXPENSE } from './stateExpensePolicy.js';
+import { allocateLargestRemainder } from './largestRemainder.js';
 
 // Budzeti drzave (REQ-SW-307): ukupni budzet je zbir kasa; svaka kasa se puni procentom primanja.
 const STATE_BUDGET = Object.freeze({
@@ -90,12 +91,35 @@ function splitIncomeByShares(amount, shares) {
   return parts;
 }
 
-// Rashod se placa samo iz svoje kase; obavezan rashod koji kasa ne pokriva ostavlja je u minusu.
+// Doprinos konfederaciji je procenat bruto prihoda koji se deli po svim kasama, pa se i placa iz svih kasa (REQ-SW-739).
+const SHARED_EXPENSES = Object.freeze([STATE_EXPENSE.CONFEDERATION_CONTRIBUTION]);
+
+function isSharedExpense(expenseCategory) {
+  return SHARED_EXPENSES.includes(expenseCategory);
+}
+
+// Iznos se deli srazmerno pozitivnim stanjima kasa, na cente, tako da zbir bude tacno iznos.
+// Bez ijedne kase u plusu rashod ostaje u svojoj kasi (Spoljne obaveze) kao i ranije.
+function splitExpenseAcrossPots(balances, expenseCategory, amount) {
+  const value = Math.max(0, Math.round((Number(amount) || 0) * 100));
+  const weights = BUDGET_KEYS.map((key) => Math.max(0, Number(balances?.[key]) || 0));
+  if (value === 0 || weights.every((weight) => weight <= 0)) {
+    return { [resolveExpenseBudget(expenseCategory)]: value / 100 };
+  }
+  const cents = allocateLargestRemainder(value, weights);
+  return Object.fromEntries(BUDGET_KEYS.map((key, index) => [key, cents[index] / 100]).filter(([, part]) => part > 0));
+}
+
+// Rashod se placa iz svoje kase (doprinos konfederaciji iz svih); obavezan rashod koji kasa ne pokriva ostavlja je u minusu.
 function planExpenseDraw(balances, expenseCategory, amount) {
+  if (isSharedExpense(expenseCategory)) return splitExpenseAcrossPots(balances, expenseCategory, amount);
   return { [resolveExpenseBudget(expenseCategory)]: Math.max(0, Number(amount) || 0) };
 }
 
 function availableForExpense(balances, expenseCategory) {
+  if (isSharedExpense(expenseCategory)) {
+    return BUDGET_KEYS.reduce((sum, key) => sum + Math.max(0, Number(balances[key]) || 0), 0);
+  }
   return Math.max(0, Number(balances[resolveExpenseBudget(expenseCategory)]) || 0);
 }
 
@@ -106,10 +130,12 @@ export {
   STATE_BUDGET_CATEGORIES,
   availableForExpense,
   completeShares,
+  isSharedExpense,
   isStateBudgetKey,
   planExpenseDraw,
   resolveBudgetLabel,
   resolveExpenseBudget,
+  splitExpenseAcrossPots,
   splitIncomeByShares,
   validateBudgetShares
 };

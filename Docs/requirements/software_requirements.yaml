@@ -13687,3 +13687,18 @@
     (greske confederation_foreign_nation, confederation_vote_failed), pa ga ni
     stari zahtjev ni potvrda GM-a ne zaobilaze; potvrda dok glasanje traje vraca
     confederation_vote_open i zahtjev ostaje otvoren. Ishod navodi broj glasova.
+
+- id: REQ-SW-739
+  name: Doprinos konfederaciji se placa iz svih kasa
+  status: In Review
+  refines: REQ-003
+  description: >
+    Dopunjava REQ-SW-307 (Issue #17): doprinos clanice konfederaciji je procenat
+    bruto prihoda koji se po procentima deli na sve kase, pa se i skida sa svih
+    kasa, a ne samo sa Spoljnih obaveza. Iznos se deli srazmerno kasama koje su u
+    plusu, na cente, tako da zbir skinutog bude tacno ukupan doprinos (ostatak
+    zaokruzivanja po najvecem ostatku). Prazne i negativne kase ne placaju; kada
+    nijedna kasa nije u plusu, doprinos ostaje na Spoljnim obavezama kao i ranije.
+    Ukupan iznos doprinosa se ne mijenja. Prognoza obaveza, minimum kasa i
+    prijedlozi budzeta premijera koriste isti raspored (sumMandatoryByBudget sa
+    stanjima kasa), a raspolozivo za ovaj rashod je zbir kasa u plusu.

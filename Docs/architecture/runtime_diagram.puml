@@ -2324,7 +2324,7 @@ participant "StateBudgetPlanService" as Plan307
 Ledger307 -> PotRepo307 : creditIncomeToPots(stateId, iznos)
 PotRepo307 -> BudgetPolicy307 : splitIncomeByShares(iznos, procenti)
 Ledger307 -> PotRepo307 : debitExpenseFromPots(stateId, kategorija, iznos)
-PotRepo307 -> BudgetPolicy307 : planExpenseDraw: samo svoja kasa (obavezan rashod moze u minus)
+PotRepo307 -> BudgetPolicy307 : planExpenseDraw: samo svoja kasa (obavezan rashod moze u minus); doprinos konfederaciji srazmerno svim kasama u plusu (REQ-SW-739)
 Action307 -> PotRepo307 : hasBudgetFor(stateId, kategorija, iznos)
 alt svoja kasa nije dovoljna
   PotRepo307 --> Action307 : odbijeno (budgetShortageMessage); rata ugovora -> pauza

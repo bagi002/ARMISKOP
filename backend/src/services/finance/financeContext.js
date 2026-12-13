@@ -22,7 +22,7 @@ async function loadFinanceState(simulationId, stateId, turnIncomes = null) {
   const forecast = await loadStateBudgetForecast(simulation, stateId, turnIncomes ?? await loadStateTurnIncomes(simulation.id));
   const income = await resolveForecastIncome(simulation, stateId, forecast);
   const shares = await loadBudgetShares(stateId);
-  const mandatoryNext = sumMandatoryByBudget(forecast.obligationItems);
+  const mandatoryNext = sumMandatoryByBudget(forecast.obligationItems, balances);
   return {
     simulation,
     balances,

@@ -97,7 +97,7 @@ async function loadBudgetInput(world, cycleTurns, profile) {
   const forecast = await loadStateBudgetForecast(simulation, world.stateId, await loadStateTurnIncomes(simulation.id));
   const expectedIncome = await loadExpectedIncome(simulation, world.stateId, forecast);
   const shares = await loadBudgetShares(world.stateId);
-  const mandatoryNext = sumMandatoryByBudget(forecast.obligationItems);
+  const mandatoryNext = sumMandatoryByBudget(forecast.obligationItems, balances);
   const incoming = splitIncomeByShares(expectedIncome, shares);
   const context = await loadMinistryContext(world.simulationId, 'education');
   // Vlada u egzilu ulaze skoro samo u vojsku: ostale kase samo obaveze (REQ-SW-703).

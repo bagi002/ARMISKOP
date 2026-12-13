@@ -1,11 +1,17 @@
 import { allocateLargestRemainder } from './largestRemainder.js';
-import { BUDGET_KEYS, completeShares, resolveExpenseBudget } from './stateBudgetPolicy.js';
+import { BUDGET_KEYS, completeShares, isSharedExpense, resolveExpenseBudget, splitExpenseAcrossPots } from './stateBudgetPolicy.js';
 
 // Obavezni rashodi sledeceg obracuna po kasi (odrzavanje vojske, rate kredita, UN, reparacije...).
-function sumMandatoryByBudget(obligationItems) {
+// Doprinos konfederaciji deli se po kasama isto kao pri naplati (REQ-SW-739).
+function sumMandatoryByBudget(obligationItems, balances = null) {
   const totals = Object.fromEntries(BUDGET_KEYS.map((key) => [key, 0]));
   (obligationItems ?? []).forEach((entry) => {
-    totals[resolveExpenseBudget(entry.key)] += Math.max(0, Number(entry.amount) || 0);
+    const amount = Math.max(0, Number(entry.amount) || 0);
+    if (!isSharedExpense(entry.key)) {
+      totals[resolveExpenseBudget(entry.key)] += amount;
+      return;
+    }
+    Object.entries(splitExpenseAcrossPots(balances, entry.key, amount)).forEach(([key, part]) => { totals[key] += part; });
   });
   return totals;
 }
@@ -45,7 +51,7 @@ function applyMinimumShares(sharesInput, minimums) {
 }
 
 function resolveBudgetPlan({ shares, balances, obligationItems, expectedIncome }) {
-  const mandatory = sumMandatoryByBudget(obligationItems);
+  const mandatory = sumMandatoryByBudget(obligationItems, balances);
   const minimums = resolveMinimumShares({ mandatory, balances, expectedIncome });
   return { mandatory, minimums, ...applyMinimumShares(shares, minimums) };
 }

@@ -7312,6 +7312,8 @@ class StateBudgetPolicy307 <<shared>> {
   +validateBudgetShares(input)
   +splitIncomeByShares(amount, shares)
   +planExpenseDraw(balances, expenseCategory, amount)
+  +splitExpenseAcrossPots(balances, expenseCategory, amount)
+  +isSharedExpense(expenseCategory)
   +availableForExpense(balances, expenseCategory)
 }
 class StateBudgetMinimumPolicy307 <<shared>> {
