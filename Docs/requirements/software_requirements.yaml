@@ -13836,7 +13836,9 @@
     kasnije iz priliva), pa je ukupan budzet uvijek jednak zbiru kasa i
     syncStatePots nema razliku koju bi preraspodijelio; nenaplaceni centi se
     odbacuju. Konfederacija dobija tacno isti iznos koji je clanica stvarno
-    platila (budzet i knjiga prihoda), pa centi ne nastaju ni nestaju. syncStatePots nikad ne spusta kasu Vojska ispod zbira budzeta
+    platila: budzet, knjiga rashoda clanice i knjiga prihoda konfederacije upisuju
+    se po svakom stvarnom placanju kasa (ne u punom planiranom iznosu), pa centi
+    ne nastaju ni nestaju. syncStatePots nikad ne spusta kasu Vojska ispod zbira budzeta
     vojski (manjak ide u najvecu drugu kasu).
     Prognoza koristi isto pravilo podjele (planExpenseDraw sa procentima kasa).
     Za planiranje je doprinos odbitak od priliva, a ne obaveza jedne kase

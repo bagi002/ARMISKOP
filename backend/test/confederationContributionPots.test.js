@@ -264,4 +264,8 @@ test('kompletan potez kroz promjenu broja poteza i syncStatePots: ukupan budzet 
   const confederationIncrease = (await budgetOf(confederationId)) - confederationBefore;
   assert.equal(Math.round(memberDecrease * 100), Math.round(confederationIncrease * 100), 'placeno clanice == primljeno konfederacije');
   assert.ok(confederationIncrease > 0, 'konfederacija je primila doprinos');
+  const [expense] = await all('SELECT COALESCE(SUM(amount), 0) AS total FROM simulation_state_turn_expenses WHERE state_id = ? AND category = ?;', [stateId, CONTRIBUTION]);
+  const [income] = await all("SELECT COALESCE(SUM(amount), 0) AS total FROM simulation_state_turn_incomes WHERE state_id = ? AND category = 'confederation_contribution';", [confederationId]);
+  assert.equal(Math.round(Number(expense.total) * 100), Math.round(memberDecrease * 100), 'knjiga rashoda clanice == placeno');
+  assert.equal(Math.round(Number(income.total) * 100), Math.round(memberDecrease * 100), 'knjiga prihoda konfederacije == placeno');
 });

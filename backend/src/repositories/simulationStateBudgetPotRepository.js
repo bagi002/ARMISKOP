@@ -57,10 +57,12 @@ function sumValues(parts) {
 
 // Doprinos konfederaciji smanjuje ukupan budzet clanice tacno za iznos koji su kase stvarno platile, pa je ukupan budzet
 // uvijek jednak zbiru kasa i syncStatePots nema razliku koju bi preraspodijelio. Konfederacija dobija isti iznos
-// (placeno == primljeno), pa centi ne nastaju ni nestaju (REQ-SW-739).
+// (placeno == primljeno), a isti iznos ide u knjigu rashoda clanice i prihoda konfederacije (REQ-SW-739).
 async function debitStateBudget(stateId, amount) {
   if (!(amount > 0)) return;
   await run('UPDATE simulation_states SET starting_budget = starting_budget - ? WHERE id = ?;', [amount, stateId]);
+  const { recordExpenseLedgerEntry } = await import('./simulationStateExpenseRepository.js');
+  await recordExpenseLedgerEntry(stateId, 'confederation_contribution', amount);
   const [member] = await all(
     'SELECT confederation_state_id FROM simulation_confederation_members WHERE member_state_id = ?;', [stateId]
   );

@@ -39,6 +39,7 @@ async function applyConfederationTurnContributions(simulationId, contributions) 
         contribution.amount, simulationId, contribution.confederationStateId
       ]);
     }
+    // Uz kase se knjiga rashoda clanice i prihoda konfederacije upisuje uz svako stvarno placanje (recordStateExpense).
     await recordStateExpense(contribution.memberStateId, STATE_EXPENSE.CONFEDERATION_CONTRIBUTION, contribution.amount);
     if (!hasPots) await recordStateIncome(contribution.confederationStateId, STATE_INCOME.CONFEDERATION_CONTRIBUTION, contribution.amount);
   }
