@@ -115,10 +115,10 @@ async function buildMinistryInput(ministry, context, stateIdValue) {
     ...baseCity(city, context),
     universities: context.universities.filter((university) => university.cityId === city.id).map(presentUniversity)
   }));
-  // Odrzavanje univerziteta u gradovima clanica placaju clanice, ne konfederacija.
-  const upkeep = cities
-    .filter((city) => !city.isOccupied && city.stateId === stateId)
-    .flatMap((city) => city.universities)
+  // Odrzavanje koje placa ova drzava: konfederacija samo za univerzitete koje je sama gradila (REQ-SW-737).
+  const openCityIds = new Set(cities.filter((city) => !city.isOccupied).map((city) => city.id));
+  const upkeep = context.universities
+    .filter((university) => university.upkeepStateId === stateId && openCityIds.has(university.cityId))
     .reduce((sum, university) => sum + scaleByBonus(resolveUniversityUpkeep(university.level), bonuses, 'universityUpkeep'), 0);
   return { pot, upkeep, cities };
 }

@@ -19,17 +19,17 @@ import { updateUniversityXp } from '../../repositories/simulationUniversityRepos
 
 // Odrzavanje se placa po nivou na pocetku poteza (budzet moze otici u minus), pa XP pada 1.5%.
 // Univerzitet u okupiranom gradu je zatvoren: ne placa se i ne daje diplomce, a XP i dalje pada.
-// Rektor u vladi drzave smanjuje odrzavanje (REQ-SW-308).
+// Rektor u vladi platioca smanjuje odrzavanje (REQ-SW-308); platilac je upkeepStateId (REQ-SW-737).
 async function chargeAndDecayUniversities(universities, cityById, map, stats, bonusMap = new Map()) {
   const operating = [];
   for (const university of universities) {
     const city = cityById.get(university.cityId);
     if (!city) continue;
     if (!isCityOccupied(map, city)) {
-      const upkeep = scaleByBonus(resolveUniversityUpkeep(university.level), bonusesOf(bonusMap, city.stateId), 'universityUpkeep');
-      await run('UPDATE simulation_states SET starting_budget = starting_budget - ? WHERE id = ?;', [upkeep, city.stateId]);
-      await recordStateExpense(city.stateId, STATE_EXPENSE.UNIVERSITY_UPKEEP, upkeep);
-      stats.add(city.stateId, 'upkeep', upkeep);
+      const upkeep = scaleByBonus(resolveUniversityUpkeep(university.level), bonusesOf(bonusMap, university.upkeepStateId), 'universityUpkeep');
+      await run('UPDATE simulation_states SET starting_budget = starting_budget - ? WHERE id = ?;', [upkeep, university.upkeepStateId]);
+      await recordStateExpense(university.upkeepStateId, STATE_EXPENSE.UNIVERSITY_UPKEEP, upkeep);
+      stats.add(university.upkeepStateId, 'upkeep', upkeep);
       operating.push({ ...university, stateId: city.stateId });
     }
     await updateUniversityXp(university.id, decayUniversityXp(university.xp));
