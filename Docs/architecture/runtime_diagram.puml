@@ -3421,6 +3421,7 @@ group REQ-SW-515 nabavka i regrutacija generala
   Backend -> Backend : applyForcePlan -> forceTenders (RV/PVO ili rod u zaostatku bez ponude, bez otvorenog tendera)
   Backend -> Backend : planBuy: planCategoryBuys(ponuda, alternative) + planForceTender -> executeBuy(action.offer)
   Backend -> Backend : planBuy: jeftinija zamjena / stedi kad skupo ne staje (REQ-SW-721)
+  Backend -> Backend : planBuy: nepokrivena potreba puska za regrutaciju (poslije Rezerve i ugovora) kupuje se prije stednje za skupi rod; bez ponude puska ide prioritetni tender (REQ-SW-740)
   Backend -> Backend : planRefill: Rezerva se trosi redom; executeRefill ne prijavljuje 0 komada
   Backend -> Backend : planRecruit: puske cekaju planirane rodove, visak -> pjesadija
 end
@@ -4770,7 +4771,10 @@ participant "budgetSituationService" as Situation715
 participant "budgetCyclePlanner" as Cycle715
 Proposal715 -> Proposal715 : zelje ministara (planMinistry, savingDesire, militaryDesire + prijetnja susjeda)
 Proposal715 -> Situation715 : loadBudgetSituation -> faktori (nezaposlenost, univerziteti, infrastruktura)
+Proposal715 -> Proposal715 : resolveFirstUniversityPriority -> { need } dok nema univerziteta (REQ-SW-736)
 Proposal715 -> Cycle715 : planStateBudget(tezina profila x faktor, inertia)
+Cycle715 -> Cycle715 : applyPriorityFloors: Obrazovanje bar 50% ostatka, najvise need (REQ-SW-736)
+Cycle715 -> Cycle715 : inercija -> applyMinimumShares(withPriorityMinimums): granica i obavezno ostaju (REQ-SW-736)
 Cycle715 --> Proposal715 : procenti kasa (water-filling, visak civilnim, 30% inercije)
 
 ' REQ-SW-717: UN taksa

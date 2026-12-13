@@ -94,6 +94,14 @@ function resolveBuyOrder(army) {
   return [...new Set([...first, ...WEAPON_CATEGORY_ORDER])];
 }
 
+// Nepokrivena potreba puska za regrutaciju koja ceka (vojnici tezeg naoruzanja u Rezervi, nove jedinice po sastavu)
+// poslije puska u Rezervi i neisporucenih ugovora (REQ-SW-740).
+function resolveRecruitRifleGap(army) {
+  const need = sumReserveSoldierNeeds(army.reserveCounts)
+    + (army.forceWeapons ? army.forceWeapons.small_arms ?? 0 : army.forceRifles ?? 0);
+  return Math.max(0, need - (army.reserveCounts?.small_arms ?? 0) - (army.pendingByCategory?.small_arms ?? 0));
+}
+
 function candidateList(offer) {
   return [offer, ...(offer.alternatives ?? [])];
 }
@@ -161,8 +169,24 @@ function planBuy(army, params) {
   const actions = planCancelLate(army, params);
   const skipped = [];
   const tendered = new Set();
+  // Puske za regrutaciju koja ceka kupuju se prije skupog roda, ali samo do nepokrivene potrebe (REQ-SW-740);
+  // ostatak puska i budzeta ide redovnim redom (stednja REQ-SW-721 ostaje).
+  const rifleLimit = Math.min(gaps.small_arms, resolveRecruitRifleGap(army));
+  if (rifleLimit > 0 && army.offers.small_arms) {
+    const { buys, spent } = planCategoryBuys('small_arms', army.offers.small_arms, rifleLimit, params, budget);
+    budget -= spent;
+    actions.push(...buys);
+    gaps.small_arms -= buys.reduce((sum, buy) => sum + buy.quantity, 0);
+  } else if (rifleLimit > 0) {
+    // Nema ponude puska: tender za nepokrivenu potrebu ide prije stednje za skupi rod (REQ-SW-740).
+    const tender = planTender(army, params, 'small_arms', rifleLimit, budget);
+    if (tender) {
+      actions.push(tender);
+      tendered.add('small_arms');
+    }
+  }
   for (const category of resolveBuyOrder(army)) {
-    if (gaps[category] <= 0) continue;
+    if (gaps[category] <= 0 || tendered.has(category)) continue;
     const offer = army.offers[category];
     if (offer) {
       const { buys, spent, cheapest, unaffordable } = planCategoryBuys(

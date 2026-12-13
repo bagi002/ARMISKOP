@@ -13452,6 +13452,25 @@
     (napomena u skipped), da se skupi cijena preko poteza umjesto vjecitog
     "nema budzeta" uz kupovinu jeftinijih stavki.
 
+- id: REQ-SW-740
+  name: General.buy - puske za regrutaciju prije stednje za skupi rod
+  status: In Review
+  refines: REQ-046
+  description: >
+    Dopuna REQ-SW-721. Kada regrutacija ceka puske (vojnici tezeg naoruzanja
+    u Rezervi ili puske po sastavu vojske, forceWeapons/forceRifles) i postoji
+    manjak puska, planBuy kupuje small_arms prije rodova iz forceUnits, pa
+    stednja za skupi komad (npr. avion) ne proguta cijeli budzet. Prioritetna
+    kupovina je ogranicena na nepokrivenu potrebu regrutacije (potreba minus
+    puske u Rezervi minus neisporuceni ugovori); ostatak manjka puskama ide
+    redovnim redom, pa pokrivena regrutacija ne daje prioritet puskama za
+    postojecu formaciju. Ako market nema nijednu ponudu puska, a tenderi su
+    ukljuceni, nepokrivena potreba regrutacije dobija tender (planTender) prije
+    stednje za skupi rod, pa budzet ne pada na nulu prije tendera. Ostatak
+    budzeta se i dalje stedi za skupi rod, pa vojska s dovoljno puska moze
+    na kraju kupiti taj rod. Manjak puska iz formacijske tablice bez cekajuce
+    regrutacije ne mijenja redoslijed.
+
 - id: REQ-SW-724
   name: GitHub Issues tok rada, grane main/dev i CI
   status: In Review
@@ -13688,6 +13707,25 @@
     (greske confederation_foreign_nation, confederation_vote_failed), pa ga ni
     stari zahtjev ni potvrda GM-a ne zaobilaze; potvrda dok glasanje traje vraca
     confederation_vote_open i zahtjev ostaje otvoren. Ishod navodi broj glasova.
+
+- id: REQ-SW-736
+  name: Prednost obrazovanja dok drzava stedi za prvi univerzitet
+  status: In Review
+  refines: REQ-044
+  description: >
+    Dopunjava REQ-SW-715 (Issue #27). Dok drzava nema nijedan univerzitet, a
+    ministar obrazovanja bi ga po svom mandatu gradio cim skupi novac, premijer
+    kasi Obrazovanje daje najmanje polovinu ostatka priliva posle obaveznog, ali
+    nikad vise nego sto joj jos fali do cijene; ostatak se redovno dijeli medju
+    ostalim kasama (applyPriorityFloors). Fali se racuna od stvarnog stanja kase
+    do iznosa pri kom ministar smije platiti (procenat kase i rezerva iz
+    mandata; Uravnotezen 75% -> 200.000 EUR za cijenu 150.000 EUR). Obavezno se
+    pokriva prvo, a zbir procenata ostaje 100. Granica (zaokruzena na cijeli
+    procenat navise) vazi za konacno dodijeljeni udio, i posle inercije i
+    zavrsne korekcije minimuma (withPriorityMinimums). Prednosti nema kada vojska ulaze
+    visak (rat / separatizam), kada mandat ne gradi univerzitet, kada bi po
+    mandatu trebalo vise od dvije cijene, niti za vladu u egzilu. Napomena
+    odluke navodi prednost i iznos koji jos fali.
 
 - id: REQ-SW-735
   name: Napad na clanicu uvodi konfederaciju u rat
