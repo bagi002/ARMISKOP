@@ -13718,10 +13718,16 @@
     Prag odnosa za proglasenje nezavisnosti moze biti iznad leaveRelation
     samo srazmjerno namjeri, a KF samo srazmjerno njoj ranije vidi rizik
     secesije. Clanica koja trazi autonomiju (npr. Hrvatsko proljece
-    1967-1971, zelja 50%) zato ne napusta KF iznad leaveRelation (-20) i ne
-    dobija ustupke "radi opstanka KF", nego se njen zahtjev cijeni po
-    odnosu kao zahtjev svake druge clanice. Stavovi republika, rasporedi i
+    1967-1971, zelja 50%) zato ne napusta KF iznad leaveRelation (-20) i
+    ne dobija ustupke "radi opstanka KF" zbog same teznje, nego se njen
+    zahtjev cijeni po odnosu kao zahtjev svake druge clanice. Postojece
+    pravilo opstanka ostaje: ako bi odbijanje spustilo odnos ispod
+    redovnog praga, ustupak se i takvoj clanici odobrava. Stavovi republika, rasporedi i
     ponasanje clanica sa zeljom od 70% navise ostaju isti. Za partiju 253
     skripta backend/scripts/repairCroatiaConcessions253.js (pregled bez
     --apply, kopija baze prije upisa, ponovni poziv ne radi nista) vraca
     doprinos Hrvatske na 95% i zabranu vojske i oznacava ponistene zahtjeve.
+    Upisuje samo ako su zahtjevi #479 i #487 prihvaceni "radi opstanka KF"
+    i clanica je tacno u stanju iz tih ustupaka (32%, vojska dozvoljena,
+    limit 5000); u istoj transakciji se stanje provjerava ponovo, a svako
+    odstupanje prekida rad bez upisa.
