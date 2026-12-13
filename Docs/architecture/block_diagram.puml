@@ -2913,4 +2913,15 @@ component "aiTurnPhasesService\n(runAiTurnPhases, catchUpAiTurnPhases; REQ-SW-72
 component "simulationNextTurnService" as NextTurn723
 NextTurn723 --> AiPhases723
 
+' REQ-SW-733: glasanje clanica o prijemu
+component "joinVotePolicy\n(2/3 glasova, idealni uslovi za drugu naciju; REQ-SW-733)" as VotePolicy733
+component "joinVoteService\n(glasovi AI po odnosu, igrac preko odluke)" as VoteService733
+component "foreignConsentService\n(odgovor KF)" as Consent733
+component "cabinetDecisionExecutors\n(izvrsenje prijema)" as Executors733
+component "PendingDecisionActions\n(Glasaj za / Glasaj protiv)" as VoteUi733
+VoteService733 --> VotePolicy733
+Consent733 --> VoteService733
+Executors733 --> VoteService733
+VoteUi733 ..> VoteService733 : confederation_join_vote
+
 @enduml

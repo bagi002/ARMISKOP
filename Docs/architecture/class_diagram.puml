@@ -11516,4 +11516,20 @@ class MemberRightsUi722 <<module>> {
   +memberRightsRows(rights)
 }
 
+class JoinVotePolicy733 <<module>> {
+  MEMBER_GOOD_RELATION = 50
+  FOREIGN_MARGIN = 20
+  +resolveMemberVote({ relation, atWar, playerVote }) : yes | no | open
+  +tallyJoinVotes(members) : { ballots, total, needed, yes, open, passed, canPass, allFriendly }
+  +allowsForeignNation({ relation, threshold, applicantAtWar, allFriendly }) : boolean
+  +describeJoinVotes(tally) : string
+}
+class JoinVoteService733 <<service>> {
+  +loadJoinTally(simulationId, confederationId, candidateId, joinDecision)
+  +requestPlayerVotes(simulationId, joinDecision, createDecision)
+  +isWaitingForVotes(simulationId, joinDecision, turnNumber) : boolean
+  +closeOpenVotes(simulationId, joinDecision, turnNumber, note)
+}
+JoinVoteService733 --> JoinVotePolicy733
+
 @enduml

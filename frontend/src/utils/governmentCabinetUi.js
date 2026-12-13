@@ -9,6 +9,8 @@ import { OFFER_ANSWER_KIND, describeOfferAnswer } from '../../../shared/diplomac
 
 const KIND_CONSEQUENCE = Object.freeze({
   independence_response: 'Rat otvara sukob sa republikom; mirno rjesenje trazi prolaz jedinica i procenat raspada.',
+  confederation_join: 'Prijem trazi 2/3 glasova clanica; drzava druge nacije u miru ulazi samo kad su sve clanice sa njom u dobrim odnosima.',
+  confederation_join_vote: 'Za prijem trebaju 2/3 svih clanica. Glas bez odgovora do sledeceg poteza racuna se kao da nema podrske.',
   confederation_rights_demand: 'Prihvatanjem republika dobija trazena prava; kontrom mijenjas doprinos koji placa.',
   confederation_rights_propose: 'Posalji premijeru KF trazeni doprinos i prava; odbijanjem preskaces ovaj dvogodisnji ciklus. Odgovor stize kao depesa: AI premijer odgovara u sljedecem potezu, igrac ili GM do isteka roka. Stanje pratis na kartici Odnosi.'
 });
