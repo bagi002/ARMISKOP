@@ -1595,12 +1595,12 @@ component "Frontend budzeti vojski (stranica drzave -> Vojska)\n(StateArmyPanel 
 ArmyBudget381 --> ArmyBudgetDb381
 ArmyBudget381 --> ArmyBudgetPolicy381
 ArmyBudgetSchema385 --> ArmyBudgetDb381
-' REQ-SW-739 (Issue #72): doprinos konfederaciji = procenat priliva kase Spoljne obaveze
-component "Doprinos konfederaciji\n(contribution_percent x priliv kase Spoljne obaveze u potezu,\nsimulation_state_pot_turn_incomes)" as ContributionPots739
-Ledgers307 --> ContributionPots739 : knjizenje redovnog prihoda
-ContributionPots739 --> BudgetPots307 : placa samo kasa Spoljne obaveze
+' REQ-SW-739 (Issue #17, #72): doprinos konfederaciji = procenat BRUTO prihoda, placa se samo kroz Spoljne obaveze (namjerno, odluka vlasnika)
+component "Doprinos konfederaciji\n(contribution_percent x bruto prihod poteza, v1.0.0;\nplaca samo kasa Spoljne obaveze, smije u minus)" as ContributionPots739
+Ledgers307 --> ContributionPots739 : rashod confederation_contribution
+ContributionPots739 --> BudgetPots307 : samo kasa Spoljne obaveze; ostale kase i vojske netaknute
 ContributionPots739 --> Ledgers307 : rashod clanice == prihod konfederacije == promjena budzeta
-BudgetPlan307 --> ContributionPots739 : prognoza: ista osnova (bruto x procenat Spoljnih obaveza)
+BudgetPlan307 --> ContributionPots739 : prognoza: ista osnova (bruto prihod x procenat), obaveza Spoljnih obaveza
 BudgetPots307 --> ArmyBudget381 : priliv kase Vojska -> vojske po procentima;\nprenos iz Vojska samo iz nerasporedjenog
 Ledgers307 --> ArmyBudget381 : recordStateExpense(..., {armyId})
 Salary320 --> Ledgers307 : plata po vojsci

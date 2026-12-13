@@ -1,5 +1,5 @@
 import { all } from '../config/database.js';
-import { DEFAULT_BUDGET_SHARES, STATE_BUDGET, resolveGdpPerCapita } from '../../../shared/economy/index.js';
+import { resolveGdpPerCapita } from '../../../shared/economy/index.js';
 import { countUnrecognizedCells, resolveCityEconomy } from '../models/simulationCityEconomyModel.js';
 import { groupFactoriesByCity } from '../models/simulationCityModel.js';
 import { resolveStateTurnIncomes } from '../services/territoryIncomePolicy.js';
@@ -24,13 +24,6 @@ async function loadIncomeInputs(simulationId) {
      FROM simulation_confederation_members WHERE simulation_id = ?;`,
     [simulationId]
   );
-  const foreignRows = await all(
-    `SELECT sh.state_id, sh.percent FROM simulation_state_budget_shares sh
-     JOIN simulation_states s ON s.id = sh.state_id WHERE s.simulation_id = ? AND sh.category = ?;`,
-    [simulationId, STATE_BUDGET.FOREIGN]
-  );
-  const foreignShares = new Map(stateRows.map((row) => [Number(row.id), DEFAULT_BUDGET_SHARES[STATE_BUDGET.FOREIGN]]));
-  foreignRows.forEach((row) => foreignShares.set(Number(row.state_id), Number(row.percent) || 0));
   const cities = await listSimulationCities(simulationId);
   const factoriesByCity = groupFactoriesByCity(await listSimulationFactories(simulationId));
   const context = await loadCityEconomyContext(simulationId);
@@ -47,7 +40,6 @@ async function loadIncomeInputs(simulationId) {
       })),
       cityIncomes: cities.map((city, index) => ({ stateId: city.stateId, ...economies[index].income })),
       diasporaIncomes: economies.flatMap((economy) => economy.diaspora),
-      foreignShares,
       memberships: membershipRows.map((row) => ({
         confederationStateId: Number(row.confederation_state_id),
         memberStateId: Number(row.member_state_id),

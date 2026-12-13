@@ -1,4 +1,4 @@
-import { STATE_BUDGET, netSharedExpenses, resolveUnassignedBalance, splitIncomeByShares } from '../../../../shared/economy/index.js';
+import { STATE_BUDGET, resolveUnassignedBalance, splitIncomeByShares } from '../../../../shared/economy/index.js';
 import { buildBudgetRequest, isAttackGoal, applyForcePlan } from '../../../../shared/military/index.js';
 import { loadBudgetShares, loadPotBalances, syncStatePots } from '../../repositories/simulationStateBudgetPotRepository.js';
 import { loadStateTurnIncomes } from '../../repositories/simulationStateIncomeRepository.js';
@@ -16,7 +16,7 @@ import { loadExpectedIncome } from '../finance/financeForecastService.js';
 async function loadExpectedMilitaryIncome(simulationId, stateId) {
   const simulation = await loadEconomySimulation(simulationId);
   const forecast = await loadStateBudgetForecast(simulation, stateId, await loadStateTurnIncomes(simulation.id));
-  const { expectedIncome } = netSharedExpenses(forecast.obligationItems, await loadExpectedIncome(simulation, stateId, forecast));
+  const expectedIncome = await loadExpectedIncome(simulation, stateId, forecast);
   return Math.max(0, splitIncomeByShares(expectedIncome, await loadBudgetShares(stateId))[STATE_BUDGET.MILITARY] ?? 0);
 }
 

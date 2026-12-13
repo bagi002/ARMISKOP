@@ -13818,28 +13818,27 @@
     znaci da placa vlasnik grada. Diplomci i dalje pripadaju drzavi vlasniku grada.
 
 - id: REQ-SW-739
-  name: Doprinos konfederaciji je procenat priliva kase Spoljne obaveze
+  name: Doprinos konfederaciji je procenat bruto prihoda i placa se kroz Spoljne obaveze
   status: In Review
   refines: REQ-003
   description: >
-    Dopunjava REQ-SW-307 (Issue #17, ispravka Issue #72): clanica konfederacije
-    daje konfederaciji contribution_percent priliva koji je u potezu stvarno
-    knjizen kasi Spoljne obaveze, a ne procenat ukupnog bruto prihoda ni budzeta.
-    Priliv te kase je njen procenat (REQ-SW-307) redovnih prihoda poteza
-    (teritorija, porez gradova, profit fabrika, porez dijaspore). Doprinos se
-    placa samo iz kase Spoljne obaveze: ona zbog njega ne moze otici u minus (dio
-    je njenog priliva), a ostale kase i budzeti vojski ostaju netaknuti i zadrzavaju
-    cio svoj priliv. Pri svakom knjizenju redovnog prihoda placa se razlika do
-    contribution_percent kumulativnog priliva kase Spoljne obaveze u tom potezu
-    (tabela simulation_state_pot_turn_incomes: priliv, placeno), pa zbir doprinosa
-    iznosi tacno taj procenat priliva bez obzira na broj izvora prihoda.
-    Konfederacija dobija tacno placeni iznos: rashod clanice, prihod konfederacije,
-    smanjenje budzeta clanice i povecanje budzeta konfederacije su jednaki.
-    Prognoza i pregled budzeta (loadStateTurnIncomes, obaveze Spoljnih obaveza)
-    koriste istu osnovu (bruto prihod x procenat kase Spoljne obaveze x
-    contribution_percent), pa korisnicki interfejs prikazuje isti iznos. Ranije
-    pravilo (procenat bruto prihoda, podijeljen na sve kase i vojske) vazilo je
-    samo u verziji 1.1.0 i vise ne vazi; postojece tabele ostaju, bez migracije.
+    NAMJERNA ODLUKA VLASNIKA IGRE (Issue #17 i #72); mijenja se samo uz njegovu
+    odluku i ne smije se "ispravljati". Clanica konfederacije daje konfederaciji
+    contribution_percent svog BRUTO prihoda poteza (teritorija + porez gradova +
+    profit fabrika + porez dijaspore), isto kao u verziji v1.0.0. Cio iznos placa
+    se iskljucivo kroz kasu Spoljne obaveze (kategorija confederation_contribution
+    je obaveza te kase, REQ-SW-307). Negativno stanje kase Spoljne obaveze zbog
+    doprinosa je ocekivano i nije greska; ostale kase i budzeti vojski ostaju
+    netaknuti i zadrzavaju cio svoj priliv. Konfederacija dobija puni iznos:
+    rashod clanice, prihod konfederacije, smanjenje budzeta clanice i povecanje
+    budzeta konfederacije su jednaki (applyConfederationTurnContributions pri
+    obracunu poteza). Prognoza i pregled budzeta (loadStateTurnIncomes,
+    obaveze Spoljnih obaveza, minimum procenta kase) koriste istu osnovu, pa
+    prikazuju isto sto se naplati. Pokusaji u verziji 1.1.0 (doprinos po svim
+    kasama, pa procenat priliva Spoljnih obaveza) ukinuti su; njihove tabele
+    ostaju u bazi neiskoristene, bez migracije. Zadrzano je zaokruzivanje centi
+    najvecim ostatkom pri podjeli priliva po kasama i zastita da syncStatePots ne
+    spusti kasu Vojska ispod zbira budzeta vojski.
 
 - id: REQ-SW-743
   name: Promjena boje drzave na mapi po godini ili dogadjaju
