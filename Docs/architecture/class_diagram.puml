@@ -6854,6 +6854,8 @@ class "GitHub PR" as ReviewPullRequest724 <<GitHub>> {
 note right of ReviewPullRequest724
   Pregled: potrebna ispravka
   Pregled: spremno za spajanje
+  Pregled: ponovni pregled
+  (ponovni pregled -> ishod poslije pregleda novog commita)
 end note
 
 StateVitals259 ..> StateEducationCard250 : klik -> ?tab=education

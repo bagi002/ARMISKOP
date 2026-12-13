@@ -13469,7 +13469,11 @@
     potrebi. Agent označava ishod pregleda na PR-u. Oznaka „Pregled: potrebna
     ispravka“ označava nalaz koji treba riješiti prije spajanja. Oznaka „Pregled:
     spremno za spajanje“ zahtijeva pregled trenutnog commita, prolaz obaveznih
-    CI provjera i spremnost za spajanje. PR ima najviše jednu od te dvije oznake.
+    CI provjera i spremnost za spajanje. Oznaka „Pregled: ponovni pregled“ znači da su ispravke po pregledu
+    dodate i da PR čeka ponovni pregled: poslije ispravki zamjenjuje
+    prethodnu oznaku ishoda, a poslije pregleda novog commita pregledač je
+    zamjenjuje oznakom „spremno za spajanje“ ili „potrebna ispravka“.
+    PR ima najviše jednu od te tri oznake.
     Agent je ažurira poslije ponovnog pregleda. Pri provjeri uklanja oznaku
     spremnosti ako se commit promijenio ili obavezni CI još nije prošao.
     Agent otvara PR, ali nikad ne zatvara i nikad ne merge-uje PR. Zabranjen reset --hard /

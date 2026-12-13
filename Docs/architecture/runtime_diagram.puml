@@ -1813,6 +1813,9 @@ alt Potrebna ispravka
   ReviewAgent724 -> ReviewedPr724 : postavi oznaku potrebna ispravka
 else Trenutni commit spreman i obavezni CI prošao
   ReviewAgent724 -> ReviewedPr724 : postavi oznaku spremno za spajanje
+else Ispravke po pregledu dodate
+  ReviewAgent724 -> ReviewedPr724 : zamijeni raniju oznaku oznakom ponovni pregled
+  ReviewAgent724 -> ReviewedPr724 : pregledaj novi commit; zamijeni oznaku ishodom (spremno za spajanje / potrebna ispravka)
 else Prethodna spremnost više ne važi
   ReviewAgent724 -> ReviewedPr724 : ukloni oznaku spremnosti
 end

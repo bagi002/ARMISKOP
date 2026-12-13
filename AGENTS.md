@@ -68,7 +68,8 @@ Za svaki dobijeni prompt zahtjev, AI agent mora izvršiti sledeće korake u nave
 - **PR review:** Ostavi komentar na srpskom sa ocjenom i nalazima. Po potrebi ažuriraj type/priority i statusne bilješke na povezanim Issue-ima.
   - **`Pregled: potrebna ispravka`** (crvena): pregled je utvrdio ispravku potrebnu prije spajanja. Navedi šta treba ispraviti.
   - **`Pregled: spremno za spajanje`** (zelena): pregled trenutnog commita je završen, obavezne CI provjere su prošle i PR je spreman za spajanje.
-  - Na PR-u smije biti najviše jedna od ove dvije oznake. Poslije ponovnog pregleda ažuriraj oznaku prema novom ishodu. Ako pri provjeri vidiš da zelena oznaka važi za raniji commit ili da obavezni CI još nije prošao, ukloni je dok se ponovo ne ispune uslovi.
+  - **`Pregled: ponovni pregled`** (žuta): ispravke po pregledu su dodate; PR čeka ponovni pregled. Poslije ispravki ova oznaka zamjenjuje prethodnu oznaku ishoda; poslije pregleda novog commita pregledač je zamjenjuje odgovarajućom oznakom ishoda (`Pregled: spremno za spajanje` ili `Pregled: potrebna ispravka`).
+  - Na PR-u smije biti najviše jedna od ove tri oznake. Poslije ponovnog pregleda ažuriraj oznaku prema novom ishodu. Ako pri provjeri vidiš da zelena oznaka važi za raniji commit ili da obavezni CI još nije prošao, ukloni je dok se ponovo ne ispune uslovi.
   - PR spaja ili zatvara samo čovek.
 - **Zabranjeno:** `git reset --hard`, force-push koji prepisuje historiju, discard tudjeg necommitovanog rada; zatvaranje/merge PR-a od strane agenta. Detalji: `CONTRIBUTING.md`.
 - **In-game Podrska:** Esc → Podrska → `POST /api/feedback` kreira **GitHub Issue** sa type+priority (token ili `gh auth`). MD u `Docs/feedback/` je legacy/arhiva.
