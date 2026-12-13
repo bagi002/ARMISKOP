@@ -6845,6 +6845,16 @@ note right of GithubIssueClient724
   Tiketi = Issues; grana od dev;
   1 commit/Issue; PR u dev; CI
 end note
+class "GitHub PR" as ReviewPullRequest724 <<GitHub>> {
+  headCommit
+  obavezneCiProvjere
+  komentarPregleda
+  oznakaPregleda [0..1]
+}
+note right of ReviewPullRequest724
+  Pregled: potrebna ispravka
+  Pregled: spremno za spajanje
+end note
 
 StateVitals259 ..> StateEducationCard250 : klik -> ?tab=education
 KnowledgeIndexService261 --> KnowledgeIndexPolicy261

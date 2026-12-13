@@ -2614,6 +2614,11 @@ GhClient724 --> GhIssues724
 FeedbackBoard639 --> GhIssues724
 FeedbackBoard639 ..> FeedbackApi636 : legacy MD archive
 Ci724 --> Branches724
+actor "Agent koji pregleda PR" as ReviewAgent724
+component "GitHub PR" as ReviewedPr724
+Branches724 --> ReviewedPr724 : PR u dev
+Ci724 --> ReviewedPr724 : obavezne provjere
+ReviewAgent724 --> ReviewedPr724 : komentar i oznaka ishoda pregleda
 note right of GhIssues724
   REQ-* nisu tiketi.
   CONTRIBUTING.md / AGENTS.md

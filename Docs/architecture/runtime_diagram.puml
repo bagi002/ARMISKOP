@@ -1804,6 +1804,19 @@ note over Issues636
   FEEDBACK_WRITE_MD=1 opciono legacy MD.
 end note
 
+== REQ-SW-724: Ishod pregleda PR-a ==
+actor "Agent koji pregleda PR" as ReviewAgent724
+participant "GitHub PR" as ReviewedPr724
+ReviewAgent724 -> ReviewedPr724 : provjeri trenutni commit i obavezni CI
+ReviewAgent724 -> ReviewedPr724 : ostavi komentar sa ocjenom
+alt Potrebna ispravka
+  ReviewAgent724 -> ReviewedPr724 : postavi oznaku potrebna ispravka
+else Trenutni commit spreman i obavezni CI prošao
+  ReviewAgent724 -> ReviewedPr724 : postavi oznaku spremno za spajanje
+else Prethodna spremnost više ne važi
+  ReviewAgent724 -> ReviewedPr724 : ukloni oznaku spremnosti
+end
+
 == REQ-SW-639: HTML tabla (Issues + legacy MD) ==
 actor "Covek" as Human639
 participant "start.sh" as Start639
