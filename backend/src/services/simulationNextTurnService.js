@@ -4,6 +4,7 @@ import { catchUpAiTurnPhases, runAiTurnPhases } from './aiTurnPhasesService.js';
 import { listNextTurnBattleProposals } from '../repositories/simulationBattleRoundPreviewRepository.js';
 import { conflictError, validationError } from './warErrors.js';
 import { ensureObjectPayload, parsePositiveInteger } from './simulationWarValidation.js';
+import { withTurnReadCache } from '../config/turnReadCache.js';
 import { parseExpectedTurnNumber, runTurnExclusive } from './simulationTurnGuard.js';
 
 function normalizeLossEntries(value, label) {
@@ -90,7 +91,9 @@ async function executeSimulationNextTurnRecord(simulationIdValue, payloadValue) 
   const simulationId = parsePositiveInteger(simulationIdValue, 'ID simulacije');
   const battleApprovals = normalizeBattleApprovals(payloadValue);
   const expectedTurnNumber = parseExpectedTurnNumber(payloadValue);
-  return runTurnExclusive(simulationId, expectedTurnNumber, () => runNextTurn(simulationId, battleApprovals));
+  return runTurnExclusive(simulationId, expectedTurnNumber, () =>
+    withTurnReadCache(() => runNextTurn(simulationId, battleApprovals))
+  );
 }
 
 async function runNextTurn(simulationId, battleApprovals) {
