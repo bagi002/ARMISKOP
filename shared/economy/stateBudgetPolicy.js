@@ -1,3 +1,4 @@
+import { allocateLargestRemainder } from './largestRemainder.js';
 import { STATE_EXPENSE } from './stateExpensePolicy.js';
 
 // Budzeti drzave (REQ-SW-307): ukupni budzet je zbir kasa; svaka kasa se puni procentom primanja.
@@ -83,6 +84,11 @@ function largestShareKey(shares) {
 function splitIncomeByShares(amount, shares) {
   const value = Number(amount) || 0;
   const complete = completeShares(shares);
+  if (value > 0) {
+    // Pozitivan iznos: cijeli centi najvecim ostatkom, pa nijedan dio nije negativan (i kad je centi manje od kasa).
+    const cents = allocateLargestRemainder(Math.round(value * 100), BUDGET_KEYS.map((key) => complete[key]));
+    return Object.fromEntries(BUDGET_KEYS.map((key, index) => [key, cents[index] / 100]));
+  }
   const parts = Object.fromEntries(BUDGET_KEYS.map((key) => [key, Math.round(value * complete[key]) / 100]));
   const assigned = BUDGET_KEYS.reduce((sum, key) => sum + parts[key], 0);
   const target = largestShareKey(complete);

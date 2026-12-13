@@ -28,9 +28,13 @@ function splitMilitaryCharge(amount, shares) {
   const value = Number(amount) || 0;
   const parts = new Map();
   if (value <= 0) return parts;
-  shares.forEach(({ armyId, percent }) => {
-    const part = Math.ceil(roundCents(value * (Number(percent) || 0))) / 100;
-    if (part > 0) parts.set(Number(armyId), part);
+  const totalCents = Math.round(value * 100);
+  const percentSum = shares.reduce((sum, entry) => sum + (Number(entry.percent) || 0), 0);
+  // Zbir za vojske je jedan cijeli broj centi (najveci ostatak), pa ne zavisi od zaokruzivanja po vojsci.
+  const armyCents = Math.min(totalCents, Math.ceil(Math.round(totalCents * percentSum * 1e6) / 1e8));
+  const cents = allocateLargestRemainder(armyCents, shares.map((entry) => Number(entry.percent) || 0));
+  shares.forEach(({ armyId }, index) => {
+    if (cents[index] > 0) parts.set(Number(armyId), cents[index] / 100);
   });
   return parts;
 }

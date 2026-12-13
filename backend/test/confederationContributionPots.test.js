@@ -115,3 +115,21 @@ test('kompletan potez sa praznim kasama i vise izvora prihoda: svaka kasa dobija
   near(sum(pots), Number(state.starting_budget), 'zbir kasa je budzet drzave');
   assert.ok(await sumStateArmyBalances(memberId) <= pots.military + 0.005, 'budzeti vojski nisu veci od kase');
 });
+
+// Recenzija: centi se dijele jednim cjelobrojnim zbirom (najveci ostatak), bez negativnih dijelova.
+test('doprinos od 0,02 EUR na cetiri kase od 25% nikad ne daje negativan dio', () => {
+  const shares = { military: 25, education: 25, industry: 25, infrastructure: 25, foreign: 0 };
+  [0.01, 0.02, 0.03].forEach((amount) => {
+    const parts = planExpenseDraw(shares, CONTRIBUTION, amount);
+    Object.values(parts).forEach((part) => assert.ok(part >= 0, `negativan dio ${JSON.stringify(parts)}`));
+    assert.equal(sum(parts), amount);
+  });
+  assert.equal(planExpenseDraw(shares, CONTRIBUTION, 0.02).foreign, 0);
+});
+
+test('dvije vojske po 50% placaju zajedno tacno iznos kase Vojska', () => {
+  const parts = splitMilitaryCharge(0.01, [{ armyId: 1, percent: 50 }, { armyId: 2, percent: 50 }]);
+  assert.equal(Math.round([...parts.values()].reduce((total, value) => total + value, 0) * 100), 1);
+  const three = splitMilitaryCharge(0.02, [{ armyId: 1, percent: 34 }, { armyId: 2, percent: 33 }, { armyId: 3, percent: 33 }]);
+  assert.equal(Math.round([...three.values()].reduce((total, value) => total + value, 0) * 100), 2);
+});
