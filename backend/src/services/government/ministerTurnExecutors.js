@@ -46,7 +46,7 @@ function infrastructureExecutor(_simulationId, _stateId, input) {
   };
 }
 
-function educationExecutor(simulationId, _stateId, input, turnNumber) {
+function educationExecutor(simulationId, stateId, input, turnNumber) {
   const xpById = new Map(input.cities.flatMap((city) => city.universities.map((university) => [university.id, university.xp])));
   const cityById = new Map(input.cities.map((city) => [city.id, city]));
   return {
@@ -56,7 +56,7 @@ function educationExecutor(simulationId, _stateId, input, turnNumber) {
         const city = cityById.get(action.cityId);
         const name = pickDefaultUniversityName(city.name, city.universities.length);
         action.universityId = await insertUniversity(simulationId, city.id, {
-          name, skillWeights: defaultSkillWeights(UNIVERSITY_GENERAL_PROFILE), turnNumber
+          name, skillWeights: defaultSkillWeights(UNIVERSITY_GENERAL_PROFILE), turnNumber, builderStateId: stateId
         });
         action.universityName = name;
         return;
