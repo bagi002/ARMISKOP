@@ -10,7 +10,7 @@ const { executeSimulationNextTurn } = await import('../src/repositories/simulati
 const { recordStateExpense } = await import('../src/repositories/simulationStateExpenseRepository.js');
 const { recordStateIncome } = await import('../src/repositories/simulationStateIncomeLedgerRepository.js');
 const { loadBudgetShares, loadPotBalances } = await import('../src/repositories/simulationStateBudgetPotRepository.js');
-const { addToArmyPot, findBudgetArmy, saveArmyShares, sumStateArmyBalances } =
+const { addToArmyPot, findArmyTurnIncome, findBudgetArmy, saveArmyShares, sumStateArmyBalances } =
   await import('../src/repositories/armyBudget/armyBudgetPotRepository.js');
 
 // REQ-SW-739: doprinos konfederaciji se skida sa svih kasa po procentima priliva, ne samo sa Spoljnih obaveza.
@@ -66,8 +66,8 @@ test('vec rasporedjen novac vojske ostaje pokriven kasom Vojska poslije doprinos
   await saveArmyShares(stateId, [{ armyId, percent: 100 }]);
   await addToArmyPot(armyId, 100);
 
-  await recordStateExpense(stateId, CONTRIBUTION, 950);
   await recordStateIncome(stateId, 'city_tax', 1000);
+  await recordStateExpense(stateId, CONTRIBUTION, 950);
 
   const military = (await loadPotBalances(stateId)).military;
   near(military, 100 + 50 * (await loadBudgetShares(stateId)).military / 100, 'kasa Vojska');
@@ -113,7 +113,7 @@ test('kompletan potez sa praznim kasama i vise izvora prihoda: svaka kasa dobija
   BUDGET_KEYS.forEach((key) => near(pots[key], net[key] - own[key], key));
   const [state] = await all('SELECT starting_budget FROM simulation_states WHERE id = ?;', [memberId]);
   near(sum(pots), Number(state.starting_budget), 'zbir kasa je budzet drzave');
-  assert.ok(await sumStateArmyBalances(memberId) <= pots.military + 0.005, 'budzeti vojski nisu veci od kase');
+  assert.ok(await sumStateArmyBalances(memberId) <= pots.military + 0.005, `budzeti vojski ${await sumStateArmyBalances(memberId)} veci od kase ${pots.military}`);
 });
 
 // Recenzija: centi se dijele jednim cjelobrojnim zbirom (najveci ostatak), bez negativnih dijelova.
@@ -138,5 +138,62 @@ test('odbitak doprinosa po vojsci nikad ne prelazi njen priliv iz istog poteza',
     const inflow = splitMilitaryIncome(cents / 100, three);
     const outflow = splitMilitaryCharge(cents / 100, three);
     three.forEach(({ armyId }) => assert.ok((outflow.get(armyId) ?? 0) <= (inflow.get(armyId) ?? 0), `${cents} c, vojska ${armyId}`));
+  }
+});
+
+test('vise izvora prihoda (1,01 i 2,01) i doprinos 100%: odbitak svake vojske je najvise njen knjizeni priliv', async () => {
+  const simulationId = await createEconomySimulation();
+  const stateId = await stateIdByName(simulationId, 'Sever');
+  await setStateBudget(stateId, 0);
+  await run('DELETE FROM simulation_army_budget_pots WHERE state_id = ?;', [stateId]);
+  await run('UPDATE simulation_state_budget_pots SET balance = 0 WHERE state_id = ?;', [stateId]);
+  const { saveBudgetShares } = await import('../src/repositories/simulationStateBudgetPotRepository.js');
+  await saveBudgetShares(stateId, { military: 100, education: 0, industry: 0, infrastructure: 0, foreign: 0 });
+  const first = await createArmy(simulationId, stateId, 'Prva');
+  const second = await createArmy(simulationId, stateId, 'Druga');
+  await saveArmyShares(stateId, [{ armyId: first, percent: 50 }, { armyId: second, percent: 50 }]);
+  await addToArmyPot(first, 10);
+  await addToArmyPot(second, 10);
+
+  await recordStateIncome(stateId, 'city_tax', 1.01);
+  await recordStateIncome(stateId, 'territory_income', 2.01);
+  const booked = [await findArmyTurnIncome(first), await findArmyTurnIncome(second)];
+  booked.forEach((entry) => near(entry.income, 1.5, 'knjizeni priliv vojske'));
+  await recordStateExpense(stateId, CONTRIBUTION, 3.02);
+
+  for (const [armyId, entry] of [[first, booked[0]], [second, booked[1]]]) {
+    const after = await findArmyTurnIncome(armyId);
+    assert.ok(after.deducted <= entry.income + 1e-9, `odbitak ${after.deducted} veci od priliva ${entry.income}`);
+    assert.ok((await findBudgetArmy(armyId)).balance >= 10 - 1e-9, 'ranije rasporedjen novac je netaknut');
+  }
+  const military = (await loadPotBalances(stateId)).military;
+  assert.ok(await sumStateArmyBalances(stateId) <= 20 + 0.005 + Math.max(0, military), 'zbir budzeta vojski ne prelazi kasu');
+  near(military, 0, 'kasa Vojska poslije doprinosa jednakog prihodu');
+});
+
+test('doprinos naplacen prije dijela prihoda: vojske ga odbijaju iz kasnijeg priliva istog poteza, ne iz ranijeg novca', async () => {
+  const simulationId = await createEconomySimulation();
+  const stateId = await stateIdByName(simulationId, 'Sever');
+  await setStateBudget(stateId, 0);
+  await run('DELETE FROM simulation_army_budget_pots WHERE state_id = ?;', [stateId]);
+  await run('UPDATE simulation_state_budget_pots SET balance = 0 WHERE state_id = ?;', [stateId]);
+  const { saveBudgetShares } = await import('../src/repositories/simulationStateBudgetPotRepository.js');
+  await saveBudgetShares(stateId, { military: 100, education: 0, industry: 0, infrastructure: 0, foreign: 0 });
+  const first = await createArmy(simulationId, stateId, 'Prva');
+  const second = await createArmy(simulationId, stateId, 'Druga');
+  await saveArmyShares(stateId, [{ armyId: first, percent: 50 }, { armyId: second, percent: 50 }]);
+  await addToArmyPot(first, 10);
+  await addToArmyPot(second, 10);
+
+  await recordStateIncome(stateId, 'territory_income', 1.01);
+  await recordStateExpense(stateId, CONTRIBUTION, 3.02);
+  assert.ok((await findBudgetArmy(first)).balance >= 10 - 1e-9 && (await findBudgetArmy(second)).balance >= 10 - 1e-9, 'ranije stanje netaknuto');
+  await recordStateIncome(stateId, 'city_tax', 2.01);
+
+  for (const armyId of [first, second]) {
+    const entry = await findArmyTurnIncome(armyId);
+    near(entry.income, 1.5, 'priliv');
+    assert.ok(entry.deducted <= entry.income + 1e-9, 'odbitak <= priliv');
+    assert.ok((await findBudgetArmy(armyId)).balance >= 10 - 1e-9, 'budzet vojske nije ispod ranijeg stanja');
   }
 });

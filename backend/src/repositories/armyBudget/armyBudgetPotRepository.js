@@ -98,8 +98,43 @@ async function listArmyTurnExpenses(stateId, turnNumber) {
   return rows.map((row) => ({ armyId: Number(row.army_id), category: row.category, amount: Number(row.amount) || 0 }));
 }
 
+// Priliv knjizen vojski u potezu koji je u toku; deducted su odbici doprinosa iz tog priliva (REQ-SW-739).
+async function recordArmyIncome(armyId, amount) {
+  await run(
+    `INSERT INTO simulation_army_turn_incomes (army_id, turn_number, income)
+     SELECT a.id, COALESCE(sim.turn_number, 0), ?
+     FROM simulation_armies a INNER JOIN simulations sim ON sim.id = a.simulation_id WHERE a.id = ?
+     ON CONFLICT (army_id, turn_number) DO UPDATE SET income = income + excluded.income;`,
+    [amount, armyId]
+  );
+}
+
+// owed = dio doprinosa koji vojska tek treba da odbije iz priliva koji stigne kasnije u istom potezu.
+async function findArmyTurnIncome(armyId) {
+  const [row] = await all(
+    `SELECT i.income, i.deducted, i.owed FROM simulation_army_turn_incomes i
+     JOIN simulation_armies a ON a.id = i.army_id JOIN simulations sim ON sim.id = a.simulation_id
+     WHERE i.army_id = ? AND i.turn_number = COALESCE(sim.turn_number, 0);`,
+    [armyId]
+  );
+  return { income: Number(row?.income) || 0, deducted: Number(row?.deducted) || 0, owed: Number(row?.owed) || 0 };
+}
+
+async function recordArmyDeduction(armyId, deducted, owed = 0) {
+  await run(
+    `INSERT INTO simulation_army_turn_incomes (army_id, turn_number, deducted, owed)
+     SELECT a.id, COALESCE(sim.turn_number, 0), ?, ?
+     FROM simulation_armies a INNER JOIN simulations sim ON sim.id = a.simulation_id WHERE a.id = ?
+     ON CONFLICT (army_id, turn_number) DO UPDATE SET deducted = deducted + excluded.deducted, owed = owed + excluded.owed;`,
+    [deducted, owed, armyId]
+  );
+}
+
 export {
   addToArmyPot,
+  findArmyTurnIncome,
+  recordArmyDeduction,
+  recordArmyIncome,
   findBudgetArmy,
   listArmyShares,
   listArmyTurnExpenses,

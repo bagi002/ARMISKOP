@@ -72,7 +72,7 @@ Rules:
 4. Push the branch and **open the PR yourself** (agent creates the PR; put agent identity in the PR body if useful).
 5. **Every PR must link one or more Issues** in the PR title and/or body using GitHub closing keywords: `Fixes #N` and/or `Closes #N` (at least one). Merging the PR then auto-closes those Issues. Do not open a PR with no linked Issue. PR title/body/commits: **Serbian**.
 6. CI must pass (GitHub Actions: backend tests + frontend build).
-7. **Stop there.** Do not close, merge, or set PR status — the human reviews, merges, and closes. Agents must not manually close Issues as a substitute for merge.
+7. **Stop there.** The human merges and closes PRs. Agents record review outcomes using the labels in `AGENTS.md`. Agents must not manually close Issues as a substitute for merge.
 
 ## PR review (agents)
 
@@ -81,7 +81,8 @@ When reviewing a PR (Bugbot-style or human-requested review):
 1. Leave the review **comment in Serbian**.
 2. Confirm the PR links Issues via `Fixes #N` / `Closes #N`.
 3. Update linked Issue fields as needed: GitHub **type** (`Task` / `Bug` / `Feature`), **priority** label (`Urgent` / `High` / `Medium` / `Small`), and short status notes on the Issue (Serbian comment if the triage changed).
-4. Still **do not** merge or close the PR — only the human does that.
+4. Apply the review outcome label defined in `AGENTS.md` and update it after re-review.
+5. Still **do not** merge or close the PR — only the human does that.
 
 ## Absolute git safety
 
