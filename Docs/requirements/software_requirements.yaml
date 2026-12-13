@@ -13451,6 +13451,19 @@
     (napomena u skipped), da se skupi cijena preko poteza umjesto vjecitog
     "nema budzeta" uz kupovinu jeftinijih stavki.
 
+- id: REQ-SW-740
+  name: General.buy - puske za regrutaciju prije stednje za skupi rod
+  status: In Review
+  refines: REQ-046
+  description: >
+    Dopuna REQ-SW-721. Kada regrutacija ceka puske (vojnici tezeg naoruzanja
+    u Rezervi ili puske po sastavu vojske, forceWeapons/forceRifles) i postoji
+    manjak puska, planBuy kupuje small_arms prije rodova iz forceUnits, pa
+    stednja za skupi komad (npr. avion) ne proguta cijeli budzet. Ostatak
+    budzeta se i dalje stedi za skupi rod, pa vojska s dovoljno puska moze
+    na kraju kupiti taj rod. Manjak puska iz formacijske tablice bez cekajuce
+    regrutacije ne mijenja redoslijed.
+
 - id: REQ-SW-724
   name: GitHub Issues tok rada, grane main/dev i CI
   status: In Review

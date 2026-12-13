@@ -88,10 +88,14 @@ function planTender(army, params, category, rest, budget) {
 
 // Kljucno naoruzanje planiranih rodova (army.forceUnits, REQ-SW-498) kupuje se prvo, inace ga puske i oklop
 // uvijek pretekne u budzetu i RV/PVO nikad ne nastanu.
-function resolveBuyOrder(army) {
+// Puske za regrutaciju koja ceka (vojnici tezeg naoruzanja u Rezervi, nove jedinice po sastavu) idu prije njih
+// (REQ-SW-740), pa stednja za skupi rod ne proguta budzet; ostatak se i dalje stedi za skupi rod.
+function resolveBuyOrder(army, gaps) {
+  const rifleNeed = sumReserveSoldierNeeds(army.reserveCounts) + (army.forceWeapons ? army.forceWeapons.small_arms ?? 0 : army.forceRifles ?? 0);
+  const rifles = rifleNeed > 0 && gaps.small_arms > 0 ? ['small_arms'] : [];
   const first = (army.forceUnits ?? []).map((unitType) => HEAVY_UNIT_TYPES.find((entry) => entry.unitType === unitType)?.category)
     .filter(Boolean);
-  return [...new Set([...first, ...WEAPON_CATEGORY_ORDER])];
+  return [...new Set([...rifles, ...first, ...WEAPON_CATEGORY_ORDER])];
 }
 
 function candidateList(offer) {
@@ -161,7 +165,7 @@ function planBuy(army, params) {
   const actions = planCancelLate(army, params);
   const skipped = [];
   const tendered = new Set();
-  for (const category of resolveBuyOrder(army)) {
+  for (const category of resolveBuyOrder(army, gaps)) {
     if (gaps[category] <= 0) continue;
     const offer = army.offers[category];
     if (offer) {

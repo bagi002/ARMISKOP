@@ -81,6 +81,21 @@ test('kad nista ne staje u budzet stedi za najjeftiniji komad umjesto jeftinijih
   assert.ok(plan.skipped.some((text) => text.includes('stedi') && text.includes('Strela')));
 });
 
+test('stednja za skupi rod ne guta budzet kad regrutacija ceka puske (REQ-SW-740)', () => {
+  const offers = {
+    aircraft: { productId: 1, name: 'F-15CE', price: 31112, maxQuantity: 10 },
+    small_arms: { productId: 9, name: 'Puska', price: 10, maxQuantity: 9999 }
+  };
+  const army = {
+    groups: [unit(1, 'aviation', { capacity: { aircraft: 4 } })],
+    reserveCounts: {}, pendingByCategory: {}, spendable: 2000, offers, forceWeapons: { small_arms: 300 }, forceUnits: ['aviation']
+  };
+  const buys = planBuy(army, BUY_PARAMS).actions.filter((action) => action.kind === 'buy');
+  assert.deepEqual(buys.map((action) => [action.category, action.quantity]), [['small_arms', 200]]);
+  const rich = planBuy({ ...army, spendable: 1e6 }, BUY_PARAMS).actions.filter((action) => action.kind === 'buy');
+  assert.ok(rich.some((action) => action.category === 'aircraft'));
+});
+
 test('popuna ne planira jedinicu kojoj prethodne uzmu svo naoruzanje iz Rezerve', () => {
   const army = {
     reserveCounts: { pvo: 2 },
