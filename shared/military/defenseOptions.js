@@ -40,9 +40,9 @@ const DEFENSE_OPTION_SPECS = Object.freeze([
   {
     key: 'defense.airBases',
     label: 'Vazduhoplovne baze',
-    summary: 'Gradi vazduhoplovnu bazu gdje granica nije pokrivena radijusom grada ili baze; placa iz nerasporedjenog dijela kase Vojska.',
+    summary: 'Gradi vazduhoplovnu bazu gdje granica nije pokrivena radijusom grada ili baze; placa iz nerasporedjenog dijela kase Vojska. Sa "samo prijetnja" u miru bira najgoreg susjeda (odnos <= -20 ili meta rata u pripremi).',
     paramSpecs: [
-      flagSpec('onlyAtWar', 'Samo granica prema neprijatelju', true),
+      flagSpec('onlyAtWar', 'Samo granica prema prijetnji', true),
       numberSpec('minUncoveredCells', 'Gradi kada je nepokriveno bar', 1, 100, 1, 3, 'celija'),
       numberSpec('maxPerTurn', 'Najvise baza po potezu', 1, 3, 1, 1)
     ]

@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
 import { submitFeedback } from '../../api/feedbackApi';
 import { readConsoleRingBuffer } from '../../utils/consoleRingBuffer';
-import { FEEDBACK_TYPES } from '../../utils/feedbackUi';
+import { FEEDBACK_PRIORITIES, FEEDBACK_TYPES } from '../../utils/feedbackUi';
 import GameButton from '../ui/GameButton';
 
-const EMPTY = { type: 'bug', title: '', problem: '', solution: '' };
+const EMPTY = { type: 'bug', priority: 'Medium', title: '', problem: '', solution: '' };
 
-// Forma korisnicke podrske u meniju pauze (REQ-SW-636); bugovi nose i isjecak konzole.
+// Forma korisnicke podrske u meniju pauze (REQ-SW-636/724); bugovi nose i isjecak konzole.
 function PauseFeedbackForm({ pageContext, onBack }) {
   const [form, setForm] = useState(EMPTY);
   const [status, setStatus] = useState({ tone: null, message: '' });
@@ -37,7 +37,10 @@ function PauseFeedbackForm({ pageContext, onBack }) {
         simulationId: pageContext?.simulationId ?? null,
         consoleLog: form.type === 'bug' ? readConsoleRingBuffer() : ''
       });
-      setStatus({ tone: 'ok', message: `Sacuvano: ${data.relativePath}` });
+      const issueRef = data.issueUrl
+        ? `Issue #${data.issueNumber} (${data.issueType ?? ''}/${data.priority ?? form.priority}): ${data.issueUrl}`
+        : (data.relativePath ? `Sacuvano: ${data.relativePath}` : 'Prijava sacuvana.');
+      setStatus({ tone: 'ok', message: issueRef });
       setForm(EMPTY);
     } catch (error) {
       setStatus({ tone: 'error', message: error.message ?? 'Prijava nije poslata.' });
@@ -69,6 +72,20 @@ function PauseFeedbackForm({ pageContext, onBack }) {
               />
               <span>{item.label}</span>
               <small>{item.detail}</small>
+            </label>
+          ))}
+        </div>
+        <div className="gs-feedback-types" role="radiogroup" aria-label="Prioritet">
+          {FEEDBACK_PRIORITIES.map((item) => (
+            <label key={item.key} className={`gs-feedback-type${form.priority === item.key ? ' is-on' : ''}`}>
+              <input
+                type="radio"
+                name="feedback-priority"
+                value={item.key}
+                checked={form.priority === item.key}
+                onChange={() => setField('priority', item.key)}
+              />
+              <span>{item.label}</span>
             </label>
           ))}
         </div>

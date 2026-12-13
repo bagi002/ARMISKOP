@@ -1503,18 +1503,87 @@
       }
     },
     "stateGoals": {
-      "FNR Jugoslavija": [
-        {
-          "kind": "status_quo",
-          "priority": 1,
-          "params": {}
-        },
-        {
-          "kind": "economic_power",
-          "priority": 2,
-          "params": {}
-        }
-      ],
+      "FNR Jugoslavija": {
+        "goals": [
+          {
+            "kind": "status_quo",
+            "priority": 1,
+            "params": {}
+          },
+          {
+            "kind": "economic_power",
+            "priority": 2,
+            "params": {}
+          },
+          {
+            "kind": "protect_kin",
+            "priority": 3,
+            "params": {}
+          }
+        ],
+        "goalSchedule": [
+          {
+            "fromYear": 1960,
+            "goals": [
+              {
+                "kind": "status_quo",
+                "priority": 1,
+                "params": {}
+              },
+              {
+                "kind": "economic_power",
+                "priority": 2,
+                "params": {}
+              },
+              {
+                "kind": "protect_kin",
+                "priority": 3,
+                "params": {}
+              }
+            ],
+            "note": "Titova Jugoslavija; pitanje Makedonaca u Pirinu i Egeju",
+            "toYear": 1979
+          },
+          {
+            "fromYear": 1980,
+            "goals": [
+              {
+                "kind": "status_quo",
+                "priority": 1,
+                "params": {}
+              },
+              {
+                "kind": "economic_power",
+                "priority": 2,
+                "params": {}
+              }
+            ],
+            "note": "Posle Tita: cuva federaciju",
+            "toYear": 1991
+          },
+          {
+            "fromYear": 1992,
+            "goals": [
+              {
+                "kind": "protect_kin",
+                "priority": 1,
+                "params": {}
+              },
+              {
+                "kind": "status_quo",
+                "priority": 2,
+                "params": {}
+              },
+              {
+                "kind": "economic_power",
+                "priority": 3,
+                "params": {}
+              }
+            ],
+            "note": "Krnja federacija stiti sunarodnike"
+          }
+        ]
+      },
       "NR Slovenija": {
         "goals": [
           {
@@ -1531,7 +1600,6 @@
         "goalSchedule": [
           {
             "fromYear": 1960,
-            "toYear": 1979,
             "goals": [
               {
                 "kind": "status_quo",
@@ -1544,11 +1612,11 @@
                 "params": {}
               }
             ],
-            "note": "Odrzava federaciju"
+            "note": "Odrzava federaciju",
+            "toYear": 1979
           },
           {
             "fromYear": 1980,
-            "toYear": 1989,
             "goals": [
               {
                 "kind": "independence",
@@ -1568,7 +1636,8 @@
                 "params": {}
               }
             ],
-            "note": "Tezi nezavisnosti (jos u KF)"
+            "note": "Tezi nezavisnosti (jos u KF)",
+            "toYear": 1989
           },
           {
             "fromYear": 1990,
@@ -1606,7 +1675,6 @@
         "goalSchedule": [
           {
             "fromYear": 1960,
-            "toYear": 1979,
             "goals": [
               {
                 "kind": "status_quo",
@@ -1619,11 +1687,52 @@
                 "params": {}
               }
             ],
-            "note": "Do 1980 cuva KF"
+            "note": "Cuva federaciju",
+            "toYear": 1969
+          },
+          {
+            "fromYear": 1970,
+            "goals": [
+              {
+                "kind": "economic_power",
+                "priority": 1,
+                "params": {}
+              },
+              {
+                "kind": "independence",
+                "priority": 2,
+                "params": {
+                  "confederationName": "FNR Jugoslavija"
+                }
+              },
+              {
+                "kind": "status_quo",
+                "priority": 3,
+                "params": {}
+              }
+            ],
+            "note": "Hrvatsko proljece",
+            "toYear": 1972
+          },
+          {
+            "fromYear": 1973,
+            "goals": [
+              {
+                "kind": "status_quo",
+                "priority": 1,
+                "params": {}
+              },
+              {
+                "kind": "economic_power",
+                "priority": 2,
+                "params": {}
+              }
+            ],
+            "note": "Posle sloma proljeca",
+            "toYear": 1979
           },
           {
             "fromYear": 1980,
-            "toYear": 1989,
             "goals": [
               {
                 "kind": "independence",
@@ -1643,7 +1752,8 @@
                 "params": {}
               }
             ],
-            "note": "Od 1980 tezi nezavisnosti"
+            "note": "Tezi nezavisnosti",
+            "toYear": 1989
           },
           {
             "fromYear": 1990,
@@ -1656,12 +1766,79 @@
                 }
               },
               {
-                "kind": "economic_power",
+                "kind": "control_cities",
                 "priority": 2,
+                "params": {
+                  "cityNames": [
+                    "Knin",
+                    "Vukovar",
+                    "Glina",
+                    "Benkovac",
+                    "Pakrac",
+                    "Beli Manastir",
+                    "Korenica",
+                    "Vojnic"
+                  ]
+                }
+              },
+              {
+                "kind": "form_state",
+                "priority": 3,
+                "params": {
+                  "formedStateName": "Herceg Bosna",
+                  "hostStateName": "NR Bosna i Hercegovina",
+                  "cityNames": [
+                    "Mostar",
+                    "Siroki Brijeg",
+                    "Livno"
+                  ]
+                }
+              },
+              {
+                "kind": "economic_power",
+                "priority": 4,
                 "params": {}
               }
             ],
-            "note": "Izlazak"
+            "note": "Izlazak; povrat Krajine i Slavonije, Herceg-Bosna",
+            "toYear": 1995
+          },
+          {
+            "fromYear": 1996,
+            "goals": [
+              {
+                "kind": "control_cities",
+                "priority": 1,
+                "params": {
+                  "cityNames": [
+                    "Knin",
+                    "Vukovar",
+                    "Glina",
+                    "Benkovac",
+                    "Pakrac",
+                    "Beli Manastir",
+                    "Korenica",
+                    "Vojnic"
+                  ]
+                }
+              },
+              {
+                "kind": "economic_power",
+                "priority": 2,
+                "params": {}
+              },
+              {
+                "kind": "protect_kin",
+                "priority": 3,
+                "params": {}
+              },
+              {
+                "kind": "status_quo",
+                "priority": 4,
+                "params": {}
+              }
+            ],
+            "note": "Cijela teritorija pod kontrolom"
           }
         ]
       },
@@ -1681,7 +1858,6 @@
         "goalSchedule": [
           {
             "fromYear": 1960,
-            "toYear": 1984,
             "goals": [
               {
                 "kind": "status_quo",
@@ -1694,11 +1870,11 @@
                 "params": {}
               }
             ],
-            "note": "Oslonac federacije"
+            "note": "Oslonac federacije",
+            "toYear": 1984
           },
           {
             "fromYear": 1985,
-            "toYear": 1991,
             "goals": [
               {
                 "kind": "independence",
@@ -1718,7 +1894,8 @@
                 "params": {}
               }
             ],
-            "note": "Od 1985 tezi nezavisnosti"
+            "note": "Tezi nezavisnosti",
+            "toYear": 1991
           },
           {
             "fromYear": 1992,
@@ -1731,12 +1908,60 @@
                 }
               },
               {
-                "kind": "economic_power",
+                "kind": "control_cities",
                 "priority": 2,
+                "params": {
+                  "cityNames": [
+                    "Banja Luka",
+                    "Bijeljina",
+                    "Prijedor",
+                    "Zvornik",
+                    "Foca",
+                    "Doboj",
+                    "Brcko",
+                    "Mostar"
+                  ]
+                }
+              },
+              {
+                "kind": "economic_power",
+                "priority": 3,
                 "params": {}
               }
             ],
-            "note": "Nezavisnost"
+            "note": "Nezavisnost i odbrana cjeline",
+            "toYear": 1995
+          },
+          {
+            "fromYear": 1996,
+            "goals": [
+              {
+                "kind": "control_cities",
+                "priority": 1,
+                "params": {
+                  "cityNames": [
+                    "Banja Luka",
+                    "Bijeljina",
+                    "Prijedor",
+                    "Zvornik",
+                    "Foca",
+                    "Doboj",
+                    "Brcko"
+                  ]
+                }
+              },
+              {
+                "kind": "economic_power",
+                "priority": 2,
+                "params": {}
+              },
+              {
+                "kind": "status_quo",
+                "priority": 3,
+                "params": {}
+              }
+            ],
+            "note": "Reintegracija"
           }
         ]
       },
@@ -1756,7 +1981,6 @@
         "goalSchedule": [
           {
             "fromYear": 1960,
-            "toYear": 1989,
             "goals": [
               {
                 "kind": "status_quo",
@@ -1769,7 +1993,30 @@
                 "params": {}
               }
             ],
-            "note": "Cuva jaku federaciju"
+            "note": "Cuva jaku federaciju",
+            "toYear": 1973
+          },
+          {
+            "fromYear": 1974,
+            "goals": [
+              {
+                "kind": "status_quo",
+                "priority": 1,
+                "params": {}
+              },
+              {
+                "kind": "economic_power",
+                "priority": 2,
+                "params": {}
+              },
+              {
+                "kind": "protect_kin",
+                "priority": 3,
+                "params": {}
+              }
+            ],
+            "note": "Ustav 1974: briga za Srbe van Srbije",
+            "toYear": 1989
           },
           {
             "fromYear": 1990,
@@ -1808,28 +2055,103 @@
                 }
               },
               {
+                "kind": "control_cities",
+                "priority": 4,
+                "params": {
+                  "cityNames": [
+                    "Pristina",
+                    "Prizren",
+                    "Pec",
+                    "Kosovska Mitrovica",
+                    "Djakovica"
+                  ]
+                }
+              }
+            ],
+            "note": "Kad HR/BiH krenu ka izlasku (teznja >= 70): RSK, pa RS; Kosovo ostaje",
+            "toYear": 1997
+          },
+          {
+            "fromYear": 1998,
+            "goals": [
+              {
+                "kind": "control_cities",
+                "priority": 1,
+                "params": {
+                  "cityNames": [
+                    "Pristina",
+                    "Prizren",
+                    "Pec",
+                    "Kosovska Mitrovica",
+                    "Djakovica"
+                  ]
+                }
+              },
+              {
+                "kind": "protect_kin",
+                "priority": 2,
+                "params": {}
+              },
+              {
+                "kind": "form_state",
+                "priority": 3,
+                "params": {
+                  "formedStateName": "Republika Srpska",
+                  "hostStateName": "NR Bosna i Hercegovina",
+                  "cityNames": [
+                    "Banja Luka",
+                    "Bijeljina",
+                    "Prijedor",
+                    "Foca"
+                  ]
+                }
+              },
+              {
+                "kind": "economic_power",
+                "priority": 4,
+                "params": {}
+              }
+            ],
+            "note": "Borba za Kosovo",
+            "toYear": 2007
+          },
+          {
+            "fromYear": 2008,
+            "goals": [
+              {
+                "kind": "control_cities",
+                "priority": 1,
+                "params": {
+                  "cityNames": [
+                    "Pristina",
+                    "Prizren",
+                    "Pec",
+                    "Kosovska Mitrovica",
+                    "Djakovica"
+                  ]
+                }
+              },
+              {
+                "kind": "economic_power",
+                "priority": 2,
+                "params": {}
+              },
+              {
+                "kind": "protect_kin",
+                "priority": 3,
+                "params": {}
+              },
+              {
                 "kind": "status_quo",
                 "priority": 4,
                 "params": {}
               }
             ],
-            "note": "Kad HR/BiH krenu ka izlasku (teznja >= 70): RSK (Knin), pa RS (Banja Luka)"
+            "note": "Kosovo je Srbija"
           }
         ]
       },
-      "NR Crna Gora": [
-        {
-          "kind": "status_quo",
-          "priority": 1,
-          "params": {}
-        },
-        {
-          "kind": "economic_power",
-          "priority": 2,
-          "params": {}
-        }
-      ],
-      "NR Makedonija": {
+      "NR Crna Gora": {
         "goals": [
           {
             "kind": "status_quo",
@@ -1845,7 +2167,6 @@
         "goalSchedule": [
           {
             "fromYear": 1960,
-            "toYear": 1979,
             "goals": [
               {
                 "kind": "status_quo",
@@ -1858,11 +2179,129 @@
                 "params": {}
               }
             ],
-            "note": "Do 1980 cuva KF"
+            "note": "Odrzava federaciju",
+            "toYear": 1990
+          },
+          {
+            "fromYear": 1991,
+            "goals": [
+              {
+                "kind": "alliance_with",
+                "priority": 1,
+                "params": {
+                  "stateName": "NR Srbija"
+                }
+              },
+              {
+                "kind": "control_cities",
+                "priority": 2,
+                "params": {
+                  "cityNames": [
+                    "Dubrovnik"
+                  ]
+                }
+              },
+              {
+                "kind": "status_quo",
+                "priority": 3,
+                "params": {}
+              },
+              {
+                "kind": "economic_power",
+                "priority": 4,
+                "params": {}
+              }
+            ],
+            "note": "Uz Srbiju; Dubrovnik",
+            "toYear": 1995
+          },
+          {
+            "fromYear": 1996,
+            "goals": [
+              {
+                "kind": "economic_power",
+                "priority": 1,
+                "params": {}
+              },
+              {
+                "kind": "independence",
+                "priority": 2,
+                "params": {
+                  "confederationName": "FNR Jugoslavija"
+                }
+              },
+              {
+                "kind": "status_quo",
+                "priority": 3,
+                "params": {}
+              }
+            ],
+            "note": "Udaljavanje od Beograda",
+            "toYear": 2005
+          },
+          {
+            "fromYear": 2006,
+            "goals": [
+              {
+                "kind": "independence",
+                "priority": 1,
+                "params": {
+                  "confederationName": "FNR Jugoslavija"
+                }
+              },
+              {
+                "kind": "economic_power",
+                "priority": 2,
+                "params": {}
+              }
+            ],
+            "note": "Nezavisnost"
+          }
+        ]
+      },
+      "NR Makedonija": {
+        "goals": [
+          {
+            "kind": "status_quo",
+            "priority": 1,
+            "params": {}
+          },
+          {
+            "kind": "economic_power",
+            "priority": 2,
+            "params": {}
+          },
+          {
+            "kind": "protect_kin",
+            "priority": 3,
+            "params": {}
+          }
+        ],
+        "goalSchedule": [
+          {
+            "fromYear": 1960,
+            "goals": [
+              {
+                "kind": "status_quo",
+                "priority": 1,
+                "params": {}
+              },
+              {
+                "kind": "economic_power",
+                "priority": 2,
+                "params": {}
+              },
+              {
+                "kind": "protect_kin",
+                "priority": 3,
+                "params": {}
+              }
+            ],
+            "note": "Do 1980 cuva KF; Makedonci u Pirinu i Egeju",
+            "toYear": 1979
           },
           {
             "fromYear": 1980,
-            "toYear": 1989,
             "goals": [
               {
                 "kind": "independence",
@@ -1882,7 +2321,8 @@
                 "params": {}
               }
             ],
-            "note": "Od 1980 tezi nezavisnosti"
+            "note": "Od 1980 tezi nezavisnosti",
+            "toYear": 1989
           },
           {
             "fromYear": 1990,
@@ -1898,77 +2338,525 @@
                 "kind": "economic_power",
                 "priority": 2,
                 "params": {}
+              },
+              {
+                "kind": "protect_kin",
+                "priority": 3,
+                "params": {}
+              },
+              {
+                "kind": "control_cities",
+                "priority": 4,
+                "params": {
+                  "cityNames": [
+                    "Blagoevgrad",
+                    "Florina",
+                    "Kastorija"
+                  ]
+                }
               }
             ],
-            "note": "Izlazak"
+            "note": "Izlazak; ideja ujedinjene Makedonije"
           }
         ]
       },
-      "NR Bugarska": [
-        {
-          "kind": "status_quo",
-          "priority": 1,
-          "params": {}
-        },
-        {
-          "kind": "economic_power",
-          "priority": 2,
-          "params": {}
-        }
-      ],
-      "Kraljevina Grcka": [
-        {
-          "kind": "status_quo",
-          "priority": 1,
-          "params": {}
-        },
-        {
-          "kind": "economic_power",
-          "priority": 2,
-          "params": {}
-        },
-        {
-          "kind": "protect_kin",
-          "priority": 3,
-          "params": {}
-        }
-      ],
-      "NR Albanija": [
-        {
-          "kind": "status_quo",
-          "priority": 1,
-          "params": {}
-        },
-        {
-          "kind": "protect_kin",
-          "priority": 2,
-          "params": {}
-        },
-        {
-          "kind": "economic_power",
-          "priority": 3,
-          "params": {}
-        }
-      ],
-      "NR Rumunija": [
-        {
-          "kind": "economic_power",
-          "priority": 1,
-          "params": {}
-        },
-        {
-          "kind": "status_quo",
-          "priority": 2,
-          "params": {}
-        },
-        {
-          "kind": "alliance_with",
-          "priority": 3,
-          "params": {
-            "stateName": "FNR Jugoslavija"
+      "NR Bugarska": {
+        "goals": [
+          {
+            "kind": "status_quo",
+            "priority": 1,
+            "params": {}
+          },
+          {
+            "kind": "economic_power",
+            "priority": 2,
+            "params": {}
+          },
+          {
+            "kind": "control_cities",
+            "priority": 3,
+            "params": {
+              "cityNames": [
+                "Dimitrovgrad",
+                "Strumica"
+              ]
+            }
+          },
+          {
+            "kind": "protect_kin",
+            "priority": 4,
+            "params": {}
           }
-        }
-      ],
+        ],
+        "goalSchedule": [
+          {
+            "fromYear": 1960,
+            "goals": [
+              {
+                "kind": "status_quo",
+                "priority": 1,
+                "params": {}
+              },
+              {
+                "kind": "economic_power",
+                "priority": 2,
+                "params": {}
+              },
+              {
+                "kind": "control_cities",
+                "priority": 3,
+                "params": {
+                  "cityNames": [
+                    "Dimitrovgrad",
+                    "Strumica"
+                  ]
+                }
+              },
+              {
+                "kind": "protect_kin",
+                "priority": 4,
+                "params": {}
+              }
+            ],
+            "note": "Zivkov: Zapadne pokrajine i Strumica",
+            "toYear": 1989
+          },
+          {
+            "fromYear": 1990,
+            "goals": [
+              {
+                "kind": "economic_power",
+                "priority": 1,
+                "params": {}
+              },
+              {
+                "kind": "status_quo",
+                "priority": 2,
+                "params": {}
+              },
+              {
+                "kind": "protect_kin",
+                "priority": 3,
+                "params": {}
+              },
+              {
+                "kind": "control_cities",
+                "priority": 4,
+                "params": {
+                  "cityNames": [
+                    "Dimitrovgrad"
+                  ]
+                }
+              }
+            ],
+            "note": "Tranzicija"
+          }
+        ]
+      },
+      "Kraljevina Grcka": {
+        "goals": [
+          {
+            "kind": "status_quo",
+            "priority": 1,
+            "params": {}
+          },
+          {
+            "kind": "economic_power",
+            "priority": 2,
+            "params": {}
+          },
+          {
+            "kind": "protect_kin",
+            "priority": 3,
+            "params": {}
+          },
+          {
+            "kind": "control_cities",
+            "priority": 4,
+            "params": {
+              "cityNames": [
+                "Djirokastra",
+                "Saranda",
+                "Korca"
+              ]
+            }
+          }
+        ],
+        "goalSchedule": [
+          {
+            "fromYear": 1960,
+            "goals": [
+              {
+                "kind": "status_quo",
+                "priority": 1,
+                "params": {}
+              },
+              {
+                "kind": "economic_power",
+                "priority": 2,
+                "params": {}
+              },
+              {
+                "kind": "protect_kin",
+                "priority": 3,
+                "params": {}
+              },
+              {
+                "kind": "control_cities",
+                "priority": 4,
+                "params": {
+                  "cityNames": [
+                    "Djirokastra",
+                    "Saranda",
+                    "Korca"
+                  ]
+                }
+              }
+            ],
+            "note": "Sjeverni Epir",
+            "toYear": 1966
+          },
+          {
+            "fromYear": 1967,
+            "goals": [
+              {
+                "kind": "control_cities",
+                "priority": 1,
+                "params": {
+                  "cityNames": [
+                    "Djirokastra",
+                    "Saranda",
+                    "Korca"
+                  ]
+                }
+              },
+              {
+                "kind": "protect_kin",
+                "priority": 2,
+                "params": {}
+              },
+              {
+                "kind": "status_quo",
+                "priority": 3,
+                "params": {}
+              },
+              {
+                "kind": "economic_power",
+                "priority": 4,
+                "params": {}
+              }
+            ],
+            "note": "Hunta: Sjeverni Epir",
+            "toYear": 1974
+          },
+          {
+            "fromYear": 1975,
+            "goals": [
+              {
+                "kind": "status_quo",
+                "priority": 1,
+                "params": {}
+              },
+              {
+                "kind": "economic_power",
+                "priority": 2,
+                "params": {}
+              },
+              {
+                "kind": "protect_kin",
+                "priority": 3,
+                "params": {}
+              },
+              {
+                "kind": "control_cities",
+                "priority": 4,
+                "params": {
+                  "cityNames": [
+                    "Djirokastra",
+                    "Saranda"
+                  ]
+                }
+              }
+            ],
+            "note": "Metapolitefsi",
+            "toYear": 1990
+          },
+          {
+            "fromYear": 1991,
+            "goals": [
+              {
+                "kind": "status_quo",
+                "priority": 1,
+                "params": {}
+              },
+              {
+                "kind": "economic_power",
+                "priority": 2,
+                "params": {}
+              },
+              {
+                "kind": "protect_kin",
+                "priority": 3,
+                "params": {}
+              }
+            ],
+            "note": "Grci u Albaniji"
+          }
+        ]
+      },
+      "NR Albanija": {
+        "goals": [
+          {
+            "kind": "status_quo",
+            "priority": 1,
+            "params": {}
+          },
+          {
+            "kind": "protect_kin",
+            "priority": 2,
+            "params": {}
+          },
+          {
+            "kind": "control_cities",
+            "priority": 3,
+            "params": {
+              "cityNames": [
+                "Pristina",
+                "Prizren",
+                "Djakovica",
+                "Pec"
+              ]
+            }
+          },
+          {
+            "kind": "economic_power",
+            "priority": 4,
+            "params": {}
+          }
+        ],
+        "goalSchedule": [
+          {
+            "fromYear": 1960,
+            "goals": [
+              {
+                "kind": "status_quo",
+                "priority": 1,
+                "params": {}
+              },
+              {
+                "kind": "protect_kin",
+                "priority": 2,
+                "params": {}
+              },
+              {
+                "kind": "control_cities",
+                "priority": 3,
+                "params": {
+                  "cityNames": [
+                    "Pristina",
+                    "Prizren",
+                    "Djakovica",
+                    "Pec"
+                  ]
+                }
+              },
+              {
+                "kind": "economic_power",
+                "priority": 4,
+                "params": {}
+              }
+            ],
+            "note": "Hodza: Kosovo",
+            "toYear": 1990
+          },
+          {
+            "fromYear": 1991,
+            "goals": [
+              {
+                "kind": "economic_power",
+                "priority": 1,
+                "params": {}
+              },
+              {
+                "kind": "protect_kin",
+                "priority": 2,
+                "params": {}
+              },
+              {
+                "kind": "control_cities",
+                "priority": 3,
+                "params": {
+                  "cityNames": [
+                    "Igumenica"
+                  ]
+                }
+              },
+              {
+                "kind": "status_quo",
+                "priority": 4,
+                "params": {}
+              }
+            ],
+            "note": "Tranzicija; Camerija",
+            "toYear": 1996
+          },
+          {
+            "fromYear": 1997,
+            "goals": [
+              {
+                "kind": "protect_kin",
+                "priority": 1,
+                "params": {}
+              },
+              {
+                "kind": "form_state",
+                "priority": 2,
+                "params": {
+                  "formedStateName": "Republika Kosovo",
+                  "hostStateName": "NR Srbija",
+                  "cityNames": [
+                    "Pristina",
+                    "Prizren",
+                    "Djakovica",
+                    "Pec"
+                  ]
+                }
+              },
+              {
+                "kind": "economic_power",
+                "priority": 3,
+                "params": {}
+              },
+              {
+                "kind": "status_quo",
+                "priority": 4,
+                "params": {}
+              }
+            ],
+            "note": "Podrska OVK: Republika Kosovo",
+            "toYear": 2008
+          },
+          {
+            "fromYear": 2009,
+            "goals": [
+              {
+                "kind": "economic_power",
+                "priority": 1,
+                "params": {}
+              },
+              {
+                "kind": "protect_kin",
+                "priority": 2,
+                "params": {}
+              },
+              {
+                "kind": "status_quo",
+                "priority": 3,
+                "params": {}
+              }
+            ],
+            "note": "Albanci u regionu"
+          }
+        ]
+      },
+      "NR Rumunija": {
+        "goals": [
+          {
+            "kind": "economic_power",
+            "priority": 1,
+            "params": {}
+          },
+          {
+            "kind": "status_quo",
+            "priority": 2,
+            "params": {}
+          },
+          {
+            "kind": "alliance_with",
+            "priority": 3,
+            "params": {
+              "stateName": "FNR Jugoslavija"
+            }
+          },
+          {
+            "kind": "control_cities",
+            "priority": 4,
+            "params": {
+              "cityNames": [
+                "Tolbuhin",
+                "Silistra"
+              ]
+            }
+          }
+        ],
+        "goalSchedule": [
+          {
+            "fromYear": 1960,
+            "goals": [
+              {
+                "kind": "economic_power",
+                "priority": 1,
+                "params": {}
+              },
+              {
+                "kind": "status_quo",
+                "priority": 2,
+                "params": {}
+              },
+              {
+                "kind": "alliance_with",
+                "priority": 3,
+                "params": {
+                  "stateName": "FNR Jugoslavija"
+                }
+              },
+              {
+                "kind": "control_cities",
+                "priority": 4,
+                "params": {
+                  "cityNames": [
+                    "Tolbuhin",
+                    "Silistra"
+                  ]
+                }
+              }
+            ],
+            "note": "Nezavisna spoljna politika; Juzna Dobrudza",
+            "toYear": 1989
+          },
+          {
+            "fromYear": 1990,
+            "goals": [
+              {
+                "kind": "economic_power",
+                "priority": 1,
+                "params": {}
+              },
+              {
+                "kind": "status_quo",
+                "priority": 2,
+                "params": {}
+              },
+              {
+                "kind": "protect_kin",
+                "priority": 3,
+                "params": {}
+              },
+              {
+                "kind": "control_cities",
+                "priority": 4,
+                "params": {
+                  "cityNames": [
+                    "Tolbuhin",
+                    "Silistra"
+                  ]
+                }
+              }
+            ],
+            "note": "Rumuni u regionu; Juzna Dobrudza"
+          }
+        ]
+      },
       "Madjarska": [
         {
           "kind": "protect_kin",

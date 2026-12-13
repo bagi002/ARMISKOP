@@ -100,6 +100,37 @@ function blockSize(block) {
   return Math.max(1, block.unitIds?.length ?? 1);
 }
 
+const MIN_SPREAD = 0.1;
+// Kvadrat razmaka: jaka granica ne smije dobiti drugi garnizon tik uz prvi dok je ostatak zemlje prazan.
+
+// Pozeljan razmak garnizona: najveca udaljenost izmedju gradova / korijen broja blokova.
+function resolveSpacingKm(world, posts, blockCount) {
+  let diameter = 0;
+  posts.forEach((left, index) => posts.slice(index + 1).forEach((right) => {
+    diameter = Math.max(diameter, distanceKm(world, left.center, right.center));
+  }));
+  return blockCount > 0 ? diameter / Math.sqrt(blockCount) : diameter;
+}
+
+const STICKY_SPACING_SHARE = 0.5;
+
+function tooClose(world, post, posts, spacingKm) {
+  return posts.some((other) => other !== post && other.count > 0
+    && distanceKm(world, post.center, other.center) < spacingKm * STICKY_SPACING_SHARE);
+}
+
+function pickSpreadPost(world, posts, spacingKm) {
+  const occupied = posts.filter((post) => post.count > 0);
+  let best = null;
+  posts.filter((post) => post.count === 0).forEach((post) => {
+    const nearest = occupied.reduce((km, other) => Math.min(km, distanceKm(world, post.center, other.center)), Infinity);
+    const spread = !occupied.length || spacingKm <= 0 ? 1 : Math.max(MIN_SPREAD, Math.min(1, nearest / spacingKm));
+    const score = post.weight * spread * spread;
+    if (!best || score > best.score || (score === best.score && post.cityId < best.post.cityId)) best = { post, score };
+  });
+  return best?.post ?? null;
+}
+
 // Vraca [{ block, sector }]: sektor je grad. Holding/brigada ostaje jedan blok (ista geografija).
 function planPeaceDeployment(world, pool) {
   const ground = pool.filter((block) => block.kind === 'ground');
@@ -112,18 +143,24 @@ function planPeaceDeployment(world, pool) {
   };
   // Ljepljivo samo na granicnim gradovima — inace se snaga zaglavi u unutrasnjosti (REQ-SW-560).
   const hasBorderPost = posts.some((post) => post.weight > CITY_BASE_WEIGHT);
+  const spacingKm = resolveSpacingKm(world, posts, ground.length);
   [...ground].forEach((block) => {
     const post = currentPostOf(world, block, posts);
     if (!post) return;
     if (hasBorderPost && post.weight <= CITY_BASE_WEIGHT) return;
+    // Ljepljivo samo dok ne gomila garnizone: grad preblizu vec zauzetom ide u novi raspored (REQ-SW-718).
+    if (post.count === 0 && tooClose(world, post, posts, spacingKm)) return;
+    if (post.count > 0 && posts.some((other) => other.count === 0)) return;
     ground.splice(ground.indexOf(block), 1);
     give(post, block);
   });
-  [...posts].sort((left, right) => left.count - right.count || right.weight - left.weight || left.cityId - right.cityId)
-    .forEach((post) => {
-      if (post.count > 0 || !ground.length) return;
-      give(post, takeNearest(world, ground, post.center));
-    });
+  // Prazni gradovi: tezina x razmak od vec zauzetih, da snaga pokrije cijelu teritoriju, a ne samo
+  // najjacu granicu (REQ-SW-718).
+  while (ground.length) {
+    const post = pickSpreadPost(world, posts, spacingKm);
+    if (!post) break;
+    give(post, takeNearest(world, ground, post.center));
+  }
   [...ground].sort((left, right) => right.strength - left.strength || left.id - right.id).forEach((block) => {
     const post = [...posts].sort((left, right) => left.count - right.count
       || right.weight - left.weight

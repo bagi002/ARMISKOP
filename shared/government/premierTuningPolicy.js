@@ -4,12 +4,12 @@ import {
   applyInfrastructureTargets, resolveInfrastructureTargets, summarizeInfrastructureLevels
 } from './infrastructureTuningPolicy.js';
 import {
-  DEFAULT_LABOR_SLACK_PERCENT, DEFAULT_LABOR_TIGHT_PERCENT, isLaborSlack, isLaborTight, laborZeroUnemployment
+  DEFAULT_LABOR_MODERATE_PERCENT, DEFAULT_LABOR_SLACK_PERCENT, DEFAULT_LABOR_TIGHT_PERCENT, isLaborSlack, isLaborTight, laborZeroUnemployment
 } from './laborMarketPolicy.js';
 import { MINISTRY_DIRECTIVES } from './ministryDirectiveRegistry.js';
 import { resolveProfileLabel } from './strategyProfiles.js';
 
-// Premijer podesava mandate ministara po profilu (REQ-SW-416, REQ-SW-532, REQ-SW-713): stil ulaganja ministara i parametri odbrane.
+// Premijer podesava mandate ministara po profilu (REQ-SW-416, REQ-SW-532, REQ-SW-713, REQ-SW-715): stil ulaganja ministara i parametri odbrane.
 const PROFILE_TUNING = Object.freeze({
   balanced: {
     styles: { industry: 'balanced', infrastructure: 'balanced', education: 'balanced' },
@@ -20,8 +20,9 @@ const PROFILE_TUNING = Object.freeze({
     styles: { industry: 'profiteer', infrastructure: 'balanced', education: 'keeper' },
     params: { 'defense.airBases': { onlyAtWar: false }, 'defense.createArmy': { maxArmies: 6 } }
   },
+  // Ekonomski profil razvija i univerzitete (inzenjeri dizu fabrike), samo uz manju tezinu budzeta (REQ-SW-715).
   economic: {
-    styles: { industry: 'profiteer', infrastructure: 'builder', education: 'keeper' },
+    styles: { industry: 'profiteer', infrastructure: 'builder', education: 'balanced' },
     params: { 'defense.airBases': { onlyAtWar: true }, 'defense.createArmy': { maxArmies: 3 } }
   },
   developmental: {
@@ -30,24 +31,30 @@ const PROFILE_TUNING = Object.freeze({
   }
 });
 
+// Strogo iznad 5%: na samom pragu cilja "Zaposljavanje" ministar industrije trziste jos smatra zategnutim.
+function isModerateSlack(labor) {
+  return isLaborSlack(labor, 0) && !isLaborTight(labor, DEFAULT_LABOR_MODERATE_PERCENT) && !isLaborSlack(labor, DEFAULT_LABOR_SLACK_PERCENT);
+}
+
 // Pri zategnutom trzistu rada: industrija cuva nivoe, obrazovanje jaca diplomce / racionalizaciju.
 // Nezaposlenost 0% = najjaci signal (REQ-SW-553): obrazovanje na Razvoj, industrija Cuvar.
-// Pri labavom trzistu (visoka nezaposlenost): industrija Zaposljavac, infrastruktura Cuvar (REQ-SW-713).
-function resolveTuning(profile, labor) {
+// Pri labavom trzistu (visoka nezaposlenost): industrija Zaposljavac, a infrastruktura najvise Uravnotezena
+// (Graditelj se ublazava, nikad Cuvar - REQ-SW-715 zamjenjuje Cuvara iz REQ-SW-713; odnos kasa odmjerava premijer).
+// Umjerena nezaposlenost (iznad 5%, ispod 10%): samo Profiter prelazi u Zaposljavaca, jer jedini nema ciljeve zaposljavanja
+// ni nove fabrike, pa gradovi bez fabrike ostaju bez posla; infrastruktura ostaje po profilu (REQ-SW-728).
+// Drzava bez univerziteta ne drzi obrazovanje na Cuvaru: prvi univerzitet mora nastati (REQ-SW-715).
+function resolveTuning(profile, labor, universities = null) {
   const base = PROFILE_TUNING[profile] ?? PROFILE_TUNING.balanced;
+  let styles = { ...base.styles };
   if (isLaborTight(labor, DEFAULT_LABOR_TIGHT_PERCENT)) {
-    return {
-      styles: { ...base.styles, industry: 'keeper', education: 'developer' },
-      params: base.params
-    };
+    styles = { ...styles, industry: 'keeper', education: 'developer' };
+  } else if (isLaborSlack(labor, DEFAULT_LABOR_SLACK_PERCENT)) {
+    styles = { ...styles, industry: 'employer', infrastructure: styles.infrastructure === 'builder' ? 'balanced' : styles.infrastructure };
+  } else if (isModerateSlack(labor) && styles.industry === 'profiteer') {
+    styles = { ...styles, industry: 'employer' };
   }
-  if (isLaborSlack(labor, DEFAULT_LABOR_SLACK_PERCENT)) {
-    return {
-      styles: { ...base.styles, industry: 'employer', infrastructure: 'keeper' },
-      params: base.params
-    };
-  }
-  return base;
+  if (universities === 0 && styles.education === 'keeper') styles = { ...styles, education: 'balanced' };
+  return { styles, params: base.params };
 }
 
 const enabledGoalKeys = (params) => (params.goals ?? []).filter((goal) => goal.enabled).map((goal) => goal.key).join(',');
@@ -109,10 +116,10 @@ function tuneOption(option, tuning, infrastructure) {
   return { params: { ...option.params, ...wanted }, what: what.join(', ') };
 }
 
-// posts: [{ post, options: [...] }]; labor; infrastructure: summarizeInfrastructureLevels ili null.
+// posts: [{ post, options: [...] }]; labor; infrastructure: summarizeInfrastructureLevels ili null; universities: broj ili null.
 // Vraca { actions: [{ post, optionKey, enabled?, params?, reason }], notes }.
-function planMinisterTuning({ posts, profile, labor = null, infrastructure = null }, params) {
-  const tuning = resolveTuning(profile, labor);
+function planMinisterTuning({ posts, profile, labor = null, infrastructure = null, universities = null }, params) {
+  const tuning = resolveTuning(profile, labor, universities);
   const tight = isLaborTight(labor, DEFAULT_LABOR_TIGHT_PERCENT);
   const slack = !tight && isLaborSlack(labor, DEFAULT_LABOR_SLACK_PERCENT);
   const levels = infrastructure?.count ? infrastructure : null;
@@ -145,13 +152,14 @@ function planMinisterTuning({ posts, profile, labor = null, infrastructure = nul
         : tight
           ? ['Trziste rada zategnuto: industrija → Cuvar, obrazovanje → Razvoj (vise univerziteta / racionalizacija).']
           : slack
-            ? [`Nezaposlenost ${labor.unemploymentPercent.toFixed(1)}% (labavo trziste): industrija → Zaposljavac, infrastruktura → Cuvar.`]
-            : []),
+            ? [`Nezaposlenost ${labor.unemploymentPercent.toFixed(1)}% (labavo trziste): industrija → Zaposljavac, infrastruktura najvise Uravnotezena.`]
+            : isModerateSlack(labor) && tuning.styles.industry === 'employer'
+              ? [`Nezaposlenost ${labor.unemploymentPercent.toFixed(1)}% (umjerena): industrija → Zaposljavac.`]
+              : []),
       ...(infraTargets
         ? [`Infrastruktura po obrascu: prosjek ${levels.avg.toFixed(1)}, cilj raise_low ${infraTargets.raise_low}, births ${infraTargets.births}.`]
-        : slack
-          ? ['Infrastruktura: samo cuvanje nivoa dok ima nezaposlenih — priliv ide industriji.']
-          : [])
+        : []),
+      ...(universities === 0 ? ['Drzava nema univerzitet: obrazovanje ne ostaje na Cuvaru dok prvi ne nastane.'] : [])
     ]
     : ['GM nije dozvolio premijeru da mijenja mandat nijednog ministra.'];
   return { actions, notes };

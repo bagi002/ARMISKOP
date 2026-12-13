@@ -1,0 +1,127 @@
+# Contributing to ARMISKOP
+
+This is the durable how-to for humans and AI agents (Cursor, Claude Code, etc.).
+
+## Tickets = GitHub Issues
+
+- **Source of truth for work items is GitHub Issues**, not `Docs/feedback/*.md`.
+- Requirements (`REQ-*` / `REQ-SW-*`) are **not** tickets. They document product/software contracts.
+- In-game **Esc → Podrska** creates a **GitHub Issue** via `POST /api/feedback` (needs `ARMISKOP_GITHUB_TOKEN` / `GITHUB_TOKEN` or authenticated `gh`).
+- Legacy MD under `Docs/feedback/` is archive / migration history only. Do not open new MD tickets.
+
+Issue tracker: https://github.com/bagi002/ARMISKOP/issues
+
+### Language (required): Serbian
+
+All of the following must be written in **Serbian** (latinica or ćirilica is fine; be consistent within a ticket):
+
+- GitHub Issue titles and bodies
+- PR titles and bodies
+- Commit messages
+- PR review comments (and ordinary PR discussion comments about the change)
+
+Code, file paths, API identifiers, and `Fixes #N` / `Closes #N` keywords stay as-is. Agent identity may appear in the PR body in Serbian (e.g. „Agent: …“).
+
+### Issue type (required)
+
+Every Issue must have exactly one GitHub **issue type** (Filter by issue type):
+
+| Type | Use for |
+| --- | --- |
+| **Bug** | Incorrect behaviour / regressions |
+| **Feature** | Improvements to existing behaviour |
+| **Task** | Suggestions, chores, docs, triage work |
+
+In-game Podrska mapping: `bug` → Bug, `improvement` → Feature, `suggestion` → Task.
+
+### Priority (required)
+
+Every Issue must have exactly one priority label:
+
+**Urgent** · **High** · **Medium** · **Small**
+
+Podrska form sends `priority` (default **Medium**). Agents creating Issues manually must set type + priority the same way.
+
+### App version
+
+`./start.sh` always prints the version from the **`main`** branch file `VERSION` (`git show origin/main:VERSION`), not from the currently checked-out branch. Bump `VERSION` on `main` (via `dev` → `main`) when releasing.
+
+## Branch model
+
+| Branch | Role |
+| --- | --- |
+| `main` | Stable / release line |
+| `dev` | Integration line — **default base for all work** |
+| `<topic>` / `fix/<topic>` / `issue-<n>-short-slug` | Feature / fix branch |
+
+Rules:
+
+1. Always branch from latest `dev`.
+2. Branch names must be **meaningful and topic/issue-based** (e.g. `fix-kf-war-call`, `issue-42-education-save`). **Do not** use agent/vendor prefixes like `cursor/...`, `claude/...`, or encode which agent did the work in the branch name.
+3. Which agent did the work may appear **only in the PR description** — never in the branch name.
+4. Open a PR **into `dev`** (agent **creates** the PR).
+5. Agents must **never close or merge PRs** — humans only.
+6. Periodically a human merges `dev` → `main`.
+7. During transition, `master` may still exist; prefer `main` / `dev`.
+
+## Work model (Issue → PR)
+
+1. Pick one or more **GitHub Issues** (each with type + priority set).
+2. Create a meaningful topic/issue branch from `dev` (see naming rules above).
+3. Implement. **Each Issue must be its own commit** (one commit per Issue). One PR may cover multiple Issues.
+4. Push the branch and **open the PR yourself** (agent creates the PR; put agent identity in the PR body if useful).
+5. **Every PR must link one or more Issues** in the PR title and/or body using GitHub closing keywords: `Fixes #N` and/or `Closes #N` (at least one). Merging the PR then auto-closes those Issues. Do not open a PR with no linked Issue. PR title/body/commits: **Serbian**.
+6. CI must pass (GitHub Actions: backend tests + frontend build).
+7. **Stop there.** Do not close, merge, or set PR status — the human reviews, merges, and closes. Agents must not manually close Issues as a substitute for merge.
+
+## PR review (agents)
+
+When reviewing a PR (Bugbot-style or human-requested review):
+
+1. Leave the review **comment in Serbian**.
+2. Confirm the PR links Issues via `Fixes #N` / `Closes #N`.
+3. Update linked Issue fields as needed: GitHub **type** (`Task` / `Bug` / `Feature`), **priority** label (`Urgent` / `High` / `Medium` / `Small`), and short status notes on the Issue (Serbian comment if the triage changed).
+4. Still **do not** merge or close the PR — only the human does that.
+
+## Absolute git safety
+
+Never:
+
+- `git reset --hard`
+- force-push that rewrites history (`--force`, `--force-with-lease` used to drop others’ commits)
+- `git checkout --` / `restore` / `clean` that discards uncommitted work you did not create
+- `stash drop` of someone else’s work
+- amend/rebase that throws away unpushed work belonging to others
+
+If the tree has foreign uncommitted changes: commit your own work on your branch, or ask the human. Do not wipe the Desktop checkout.
+
+## Agent checklist (game / product changes)
+
+Still follow `AGENTS.md` for requirements + architecture:
+
+1. Read high-level + software requirements; add/update software REQs (`refines` required).
+2. Update PUML (runtime / class / block) when behaviour changes.
+3. Implement; keep files modular (prefer &lt; 200 lines).
+4. Set touched software REQs (and related HL status only) to **In Review**.
+5. Commit per Issue; open PR into `dev`; wait for CI.
+
+Do **not** start the app build/run unless the human asks — that remains a human task per `AGENTS.md`.
+
+## In-game ticket pipeline
+
+1. Player: Esc → Podrska → submit.
+2. Backend `feedbackService.submitFeedback` → GitHub Issues API (`gh` or token).
+3. Optional legacy MD only if `FEEDBACK_WRITE_MD=1`.
+4. Local board `http://localhost:3001/feedback-board/` lists open GitHub Issues and still shows legacy MD archive.
+
+Migration of old open MD tickets: `node backend/scripts/migrateFeedbackToGithubIssues.js` (map at `Docs/feedback/migrated/issue-map.json`).
+
+## Env for Issue creation
+
+```bash
+export ARMISKOP_GITHUB_TOKEN=ghp_...   # preferred for the game backend
+# or
+export GITHUB_TOKEN=...
+# or rely on: gh auth login
+export ARMISKOP_GITHUB_REPO=bagi002/ARMISKOP   # optional override
+```

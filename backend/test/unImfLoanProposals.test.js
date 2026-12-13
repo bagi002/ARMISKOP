@@ -9,8 +9,10 @@ const { readUnImfLoans } = await import('../src/repositories/simulationUnTreasur
 
 async function imfScenario(treasury = 10000) {
   const scenario = await buildWarScenario({ attackerStacks: [strongTank], defenderStacks: [weakTank] });
-  const outsiderStateId = await createState(scenario.simulationId, 'Van UN', 5);
-  for (const stateId of [scenario.attackerStateId, scenario.defenderStateId]) {
+  // REQ-SW-719: MMF kredit samo clanicama UN, pa je i treca drzava clanica; nonMemberStateId je van UN.
+  const outsiderStateId = await createState(scenario.simulationId, 'Treca clanica', 5);
+  const nonMemberStateId = await createState(scenario.simulationId, 'Van UN', 6);
+  for (const stateId of [scenario.attackerStateId, scenario.defenderStateId, outsiderStateId]) {
     await run('INSERT INTO simulation_un_memberships (simulation_id, state_id, joined_year, joined_month) VALUES (?, ?, 1950, 1);', [
       scenario.simulationId,
       stateId
@@ -18,7 +20,7 @@ async function imfScenario(treasury = 10000) {
   }
   const [organization] = await all('SELECT un_state_id FROM simulation_un_organizations WHERE simulation_id = ?;', [scenario.simulationId]);
   await run('UPDATE simulation_states SET starting_budget = ? WHERE id = ?;', [treasury, organization.un_state_id]);
-  return { ...scenario, outsiderStateId, unStateId: organization.un_state_id };
+  return { ...scenario, outsiderStateId, nonMemberStateId, unStateId: organization.un_state_id };
 }
 
 async function budgetOf(stateId) {
@@ -42,8 +44,9 @@ async function proposeResolution(scenario, imfLoanIds) {
   return row.id;
 }
 
-test('predlog MMF kredita za drzavu van UN bez krize ceka rezoluciju i ne isplacuje novac', async () => {
+test('predlog MMF kredita clanici bez krize ceka rezoluciju i ne isplacuje novac; drzava van UN ne moze', async () => {
   const scenario = await imfScenario();
+  await assert.rejects(() => proposeLoan(scenario, scenario.nonMemberStateId), /clanica UN/);
   const loan = await proposeLoan(scenario, scenario.outsiderStateId);
 
   assert.equal(loan.status, 'proposed');
@@ -63,6 +66,7 @@ test('usvojena rezolucija isplacuje navedene predloge, a odbijena ih vraca na ce
   const rejectedId = await proposeResolution(scenario, [first.id]);
   await assert.rejects(() => proposeResolution(scenario, [first.id]), /vec u rezoluciji/);
   await voteUnResolutionRecord(scenario.simulationId, rejectedId, { voterStateId: scenario.defenderStateId, vote: 'no' });
+  await voteUnResolutionRecord(scenario.simulationId, rejectedId, { voterStateId: scenario.outsiderStateId, vote: 'no' });
   const [released] = await all('SELECT status, resolution_id FROM simulation_un_imf_loans WHERE id = ?;', [first.id]);
   assert.deepEqual([released.status, released.resolution_id], ['proposed', null]);
 

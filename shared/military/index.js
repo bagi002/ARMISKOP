@@ -10,6 +10,7 @@ export { hasSectorDeficit, planMoveFight } from './generalMoveFightPlanner.js';
 export { buildAirPosts, planPeaceAirDeployment, planWarAirRebase } from './generalAirPlanner.js';
 export { planRecruit, planRefill } from './generalLogisticsPlanner.js';
 export { planRetire } from './generalRetirePlanner.js';
+export { explainHierarchy, explainRefill } from './generalPlanNotes.js';
 export { planReorganize } from './generalOrganizationPlanner.js';
 export { planReserveMoves } from './generalReservePlanner.js';
 export { resolveActiveTarget } from './generalNeighborThreat.js';
@@ -34,6 +35,6 @@ export {
   assignEnemiesToArmies, forceRatioVersus, isManaged, planArmyGoals, resolveForceRatio, resolveForceRatios
 } from './defenseGoalPlanner.js';
 export { planUnMandateGoals } from './unMandateGoalPolicy.js';
-export { planAirBases } from './defenseAirBasePlanner.js';
+export { PEACE_HOSTILE_RELATION, planAirBases, resolveThreatIds } from './defenseAirBasePlanner.js';
 export { planArmyBalance } from './defenseArmyBalancePlanner.js';
 export { isMilitaryAiOrphan } from './defenseAiOrphanPolicy.js';

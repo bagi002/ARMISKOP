@@ -61,7 +61,7 @@ const INTERIOR_OPTION_SPECS = Object.freeze([
   {
     key: 'interior.successor',
     label: 'Izbor premijera',
-    summary: 'Kada drzava nema premijera, imenuje inzenjera sa najvecom koordinacijom.',
+    summary: 'Kada drzava nema premijera, imenuje inzenjera sa najvecom koordinacijom; bez lokalnog kandidata uzima iz iste konfederacije (prednost titularne nacionalnosti).',
     paramSpecs: [flagSpec('allowMinisters', 'Smije izabrati ministra sa druge funkcije', false)]
   },
   {

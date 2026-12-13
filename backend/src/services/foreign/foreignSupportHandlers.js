@@ -19,7 +19,9 @@ import { createPendingDecision } from '../government/pendingDecisionService.js';
 import { loadFinanceState } from '../finance/financeContext.js';
 import { createSimulationStateBudgetTransferRecord } from '../simulationStateBudgetTransferService.js';
 import { declareIndependence } from '../confederation/independenceService.js';
+import { loadJoinTally, requestPlayerVotes } from '../confederation/joinVoteService.js';
 import { listKinStandaloneStates } from './foreignKinStates.js';
+import { sharesConfederationNation } from './foreignConfederationKinship.js';
 import { loadStateGoalBias } from '../government/nationalGoalBiasService.js';
 
 // Grantovi, konfederacija i sablon mira (REQ-SW-438, REQ-SW-440, REQ-SW-441, REQ-SW-614, REQ-SW-645).
@@ -96,8 +98,15 @@ async function planConfederationOption(world, params) {
       strength: (await loadMemberStrengths(world.simulationId, found.confederationId)).get(world.stateId)
     }
     : null;
-  const candidates = (await listConfederations(world.simulationId)).filter((entry) => !world.enemies.has(entry.id))
-    .map((entry) => ({ stateId: entry.id, name: entry.name, relation: world.relationOf(world.stateId, entry.id) }));
+  const candidates = [];
+  for (const entry of (await listConfederations(world.simulationId)).filter((item) => !world.enemies.has(item.id))) {
+    candidates.push({
+      stateId: entry.id, name: entry.name, relation: world.relationOf(world.stateId, entry.id),
+      sameNation: await sharesConfederationNation(world.simulationId, world.stateId, entry.id),
+      // Procjena glasanja treba samo samostalnoj drzavi (REQ-SW-733).
+      tally: membership ? null : await loadJoinTally(world.simulationId, entry.id, world.stateId)
+    });
+  }
   const pendingJoin = (await listOpenDecisionsByKind(world.simulationId, 'confederation_join')).some((decision) => Number(decision.payload.memberId) === world.stateId);
   const kinStates = membership
     ? await listKinStandaloneStates(world.simulationId, world.stateId, (a, b) => world.relationOf(a, b))
@@ -107,7 +116,7 @@ async function planConfederationOption(world, params) {
     ...params,
     leaveRelation: Number(params.leaveRelation ?? -20) + goalBias.leaveFloorAdjust()
   };
-  const decision = planConfederation({ membership, candidates, pendingJoin, kinStates }, tunedParams);
+  const decision = planConfederation({ membership, candidates, pendingJoin, kinStates, atWar: world.enemies.size > 0 }, tunedParams);
   if (decision.action === 'declare_independence' && await hasActiveBattle(world.simulationId, world.stateId)) {
     return { actions: [], skipped: [`${decision.reason}: odlozeno, drzava je u aktivnoj bitci.`], notes: [] };
   }
@@ -157,12 +166,15 @@ async function executeConfederation({ simulationId, world, plan, params, report,
         }));
         return;
       }
-      await withTransaction(() => createPendingDecision({
-        simulationId, stateId: action.target.stateId, post: 'foreign', optionKey: 'foreign.consent', kind: 'confederation_join',
-        payload: { memberId: world.stateId, memberName: world.stateName, confederationName: action.target.name, contributionPercent: params.contributionPercent },
-        summary: `${world.stateName} trazi pristup konfederaciji ${action.target.name} uz doprinos ${params.contributionPercent}%.`,
-        visibleTurn: turnNumber
-      }));
+      const payload = { memberId: world.stateId, memberName: world.stateName, confederationName: action.target.name, contributionPercent: params.contributionPercent };
+      await withTransaction(async () => {
+        const decisionId = await createPendingDecision({
+          simulationId, stateId: action.target.stateId, post: 'foreign', optionKey: 'foreign.consent', kind: 'confederation_join', payload,
+          summary: `${world.stateName} trazi pristup konfederaciji ${action.target.name} uz doprinos ${params.contributionPercent}%.`,
+          visibleTurn: turnNumber
+        });
+        await requestPlayerVotes(simulationId, { id: decisionId, stateId: action.target.stateId, payload, visibleTurn: turnNumber }, createPendingDecision);
+      });
     });
   }
 }

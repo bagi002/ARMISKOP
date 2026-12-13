@@ -6805,48 +6805,45 @@ SimulationCityPage635 --> CityFactoryList635
 SimulationCityPage635 --> CityInfrastructureTab635
 CityFactoryList635 --> FillBar630
 CityFactoryDecisions635 ..> CityFactoryList635 : detalj izabrane fabrike
-' REQ-SW-636: korisnicka podrska iz menija pauze
+' REQ-SW-636 / REQ-SW-724: Podrska → GitHub Issue
 class PauseFeedbackForm636 <<React>> {
   tip + naslov + problem + predlog; prikaz pagePath
-  bug -> consoleLog iz ring buffera
+  bug -> consoleLog; success -> issueUrl
 }
 class ConsoleRingBuffer636 <<Util>> {
   +installConsoleRingBuffer()
   +readConsoleRingBuffer()
 }
 class FeedbackService636 <<Service>> {
-  submitFeedback -> Docs/feedback/open/*.md
-  ensureFeedbackFolders(open|in-progress|closed)
+  submitFeedback -> createGithubIssue
+  listFeedbackIssues()
+  FEEDBACK_WRITE_MD=1 -> optional legacy MD
 }
-class FeedbackBoard636 <<Util>> {
-  refreshFeedbackBoard -> README status tabla
+class GithubIssueClient724 <<Service>> {
+  createGithubIssue / listOpenGithubIssues
+  token API ili gh CLI
 }
-class FeedbackMarkdown636 <<Util>> {
-  buildFeedbackMarkdown / buildFeedbackFileName
-  ## Konzola pregledaca (bug)
+class FeedbackIssueBody724 <<Util>> {
+  buildGithubIssueBody
+  parseLegacyFeedbackMarkdown
 }
 class FeedbackTicketService639 <<Service>> {
-  listFeedbackBoard / getFeedbackTicket
-  moveFeedbackTicket / appendFeedbackNote
-  resolveFeedbackTicket
+  legacy MD list/move/note/resolve
 }
 class FeedbackBoardPage639 <<HTML>> {
-  /feedback-board/ lista + detalj
-  in-progress: opis + potvrda resenja
+  /feedback-board/ GitHub Issues + legacy MD
 }
 PauseMenu --> PauseFeedbackForm636 : screen=support
 GameShell --> PauseMenu : pageContext (capturePauseContext)
 PauseFeedbackForm636 ..> ConsoleRingBuffer636
 PauseFeedbackForm636 ..> FeedbackService636 : POST /api/feedback
-FeedbackService636 --> FeedbackMarkdown636
-FeedbackService636 --> FeedbackBoard636
-FeedbackBoardPage639 ..> FeedbackTicketService639
-FeedbackTicketService639 --> FeedbackBoard636
-note right of FeedbackBoard636
-  open / in-progress / closed
-  WoW: suggestion ceka odobrenje;
-  nejasni bugovi + Analiza;
-  regresija: Povezani tiket
+FeedbackService636 --> GithubIssueClient724
+FeedbackService636 --> FeedbackIssueBody724
+FeedbackBoardPage639 ..> FeedbackService636 : github.issues
+FeedbackBoardPage639 ..> FeedbackTicketService639 : legacy
+note right of GithubIssueClient724
+  Tiketi = Issues; grana od dev;
+  1 commit/Issue; PR u dev; CI
 end note
 
 StateVitals259 ..> StateEducationCard250 : klik -> ?tab=education
@@ -8452,9 +8449,12 @@ class GeneralFrontPolicy560 <<module>> {
 }
 class DefenseAirBasePlanner408 <<shared>> {
   +planAirBases(world, params)
+  +resolveThreatIds(world, onlyAtWar)
+  +PEACE_HOSTILE_RELATION = -20
 }
 class DefenseWorldRepository404 <<repository>> {
   +loadDefenseWorld(simulationId, stateId) / listSimulationArmyNames(simulationId)
+  ' world.relationOf + world.warPlan za mirnu prijetnju baza (REQ-SW-408)
 }
 class DefenseCycleRepository405 <<repository>> {
   +findDefenseCycle(stateId) / saveDefenseCycle(...)
@@ -8543,7 +8543,12 @@ class PremierCabinetService415 <<service>> {
 }
 class WarTensionService418 <<service>> {
   +computeTargetTensions(world, turnNumber, profile) / loadMilitaryFunds(world)
+  ' REQ-SW-715: blok KF u snazi mete; iste KF nisu mete
 }
+class WarTensionBloc715 <<shared>> {
+  +resolveBlocStateIds / sameConfederationBloc / resolveSuperiority (blok + saveznici)
+}
+WarTensionService418 ..> WarTensionBloc715
 class PremierWarService419 <<service>> {
   +planPremierWar / executePremierWar : createPendingDecision(declare_war)
 }
@@ -8762,7 +8767,9 @@ class ForeignUnProposals446 <<service>> {
 }
 ForeignUnProposals446 ..> ForeignUnProposalPolicy565
 class GeneralRetirePlanner450 <<shared>> {
-  +planRetire(army, params)
+  +planRetire(army, params) : { actions, skipped }
+  ' REQ-SW-726: prazan plan → napomena (prag stanja + zastarjelo u Rezervi / ponuda)
+  ' Zona Rezerve: stack.inReserve (podrazumevana grupa + podstablo)
 }
 class GeneralProcurementRepository448 <<repository>> {
   +loadLateContracts(armyId)
@@ -9539,9 +9546,24 @@ class EngineerMigrationPolicy512 <<module>> {
 class ConfederationMembershipRepository512 <<repository>> {
   +loadConfederationOfMembers(simulationId) : Map clanica -> konfederacija
   +loadGovernmentWorkStateIds(simulationId, stateId) : Set
+  +loadConfederationPeerWorkStateIds(simulationId, stateId) : Set
 }
 EngineerJobMarketPolicy512 --> EngineerJobBoard512
 EngineerMigrationPolicy512 --> EngineerJobBoard512
+
+' REQ-SW-725: rezerva konfederacije za prazan kabinet clanice
+class CabinetCandidatePolicy717 <<module>> {
+  +resolveCabinetCandidatePool({ local, peers, nationality }) : { candidates, fallback, source }
+}
+class CabinetCandidateService717 <<service>> {
+  +loadCabinetCandidatePool(simulationId, stateId, busyIds)
+}
+class AppointmentPlanner717 <<module>> {
+  +planAppointments({ candidates, fallbackCandidates })
+}
+CabinetCandidateService717 --> CabinetCandidatePolicy717
+CabinetCandidateService717 --> ConfederationMembershipRepository512
+AppointmentPlanner717 ..> CabinetCandidatePolicy717 : fallback pool
 
 ' REQ-SW-513: vazduhoplovni nazivi nivoa
 class UnitNamingPolicy513 <<module>> {
@@ -11394,5 +11416,151 @@ class PlanLiveCities712 <<module>> {
   +planLiveCities(input) : { newCities, donorUpdates, skipped }
 }
 PlanLiveCities712 --> PresetCityProjection710
+
+' REQ-SW-727: rezervacija kase za novi univerzitet
+class EducationMinisterSave727 <<module>> {
+  +pickNewUniversityCities(plan, goal)
+  +resolveUniversitySavePreview(plan, directive)
+  +markUniversitySave(plan, city, cost)
+}
+class EducationMinisterPlanner727 <<module>> {
+  +planEducationMinister({cities, pot, upkeep, directive})
+  saveForUniversity : {cityId, cityName, cost, have} | null
+}
+EducationMinisterPlanner727 --> EducationMinisterSave727
+EducationMinisterPlanner727 --> EducationMinisterGoals : GOAL_RUNNERS / createPlan
+note right of EducationMinisterSave727
+  Kada Novi univerzitet fali samo novac:
+  keep_level OK, bez viska i bez
+  trosenja ostalih ciljeva na rezervu.
+end note
+
+' REQ-SW-715
+class BudgetSituationPolicy715 <<module>> {
+  +resolveBudgetSituation({ labor, universities, infrastructureAvg })
+  +resolvePeaceThreat({ ownPoints, neighbors })
+}
+class BudgetCyclePlanner715 <<module>> {
+  +BALANCE_CREDIT = 0.5
+  +NON_INVEST_FACTOR = 0.35
+  +SHARE_INERTIA = 0.3
+  +planStateBudget(input)
+  -fillByWeight()
+  -applyInertia()
+}
+class MilitaryBudgetDesire715 {
+  +militaryDesire(world, cap, balance, mandatoryNext, cycleTurns)
+  +peaceThreat(world)
+}
+class BudgetSituationService715 {
+  +loadBudgetSituation(world, ministryInputs)
+  +countUniversities(input)
+}
+MilitaryBudgetDesire715 --> BudgetSituationPolicy715
+BudgetSituationService715 --> BudgetSituationPolicy715
+
+
+class BudgetSituationPolicy715 <<module>> {
+  +resolveBudgetSituation(input) : { factors, reasons }
+  +resolvePeaceThreat(input) : { factor, ratio, hostileCount }
+}
+class BudgetCyclePlanner715 <<module>> {
+  +planStateBudget(input) : { shares, notes }
+  -fillByWeight(lines, income)
+  -applyInertia(shares, previous)
+}
+class MilitaryBudgetDesire715 <<module>> {
+  +militaryDesire(world, cap, balance, mandatoryNext, cycleTurns)
+  +peaceThreat(world)
+}
+BudgetCyclePlanner715 --> BudgetSituationPolicy715
+MilitaryBudgetDesire715 --> BudgetSituationPolicy715
+class ForeignUnTaxPlan717 <<module>> {
+  +planUnTax(world, snapshot, params) : action | null
+  +buildUnTaxPayload(world, action)
+  +liveGlobalTaxPercent(snapshot)
+}
+class StatisticsStatesPresets716 <<component>> {
+  +chips: apply / × delete / + Sacuvaj izbor
+  +isPresetActive(selectedIds, preset)
+}
+
+
+class GeneralPeacePlanner718 <<module>> {
+  +planPeaceDeployment(world, pool)
+  -resolveSpacingKm(world, posts, blockCount)
+  -pickSpreadPost(world, posts, spacingKm)
+}
+class IndustryPlannerEmployment718 <<module>> {
+  +runEmployment(plan, goal)
+}
+class ForeignDesirePolicy718 <<module>> {
+  +resolveForeignDesire({ cap, neighbors, grants, un })
+}
+class ForeignUnImfBundle719 <<module>> {
+  +planImfBundle(snapshot, nowMonthIndex)
+  +buildImfBundlePayload(world, action)
+  +waitingImfLoans(snapshot)
+}
+class ForeignConfederationKinship720 <<module>> {
+  +sharesConfederationNation(simulationId, stateId, confederationId)
+  +isAtWar(simulationId, stateId)
+}
+
+
+class AiTurnPhasesService723 <<module>> {
+  +runAiTurnPhases(simulationId)
+  +catchUpAiTurnPhases(simulationId) : boolean
+}
+class MemberRightsUi722 <<module>> {
+  +memberRightsRows(rights)
+}
+
+class PremierTuningPolicy728 <<module>> {
+  +resolveTuning(profile, labor, universities) : { styles, params }
+  -isModerateSlack(labor) : boolean
+}
+
+class ForeignTreatyPolicy729 <<module>> {
+  +pickGoalAlliance(candidates, params, goalBias, targetIds) : kandidat | null
+  +pickTreatyProposal(candidates, params, goalBias)
+}
+
+class GeneralHierarchyPlanner730 <<module>> {
+  MIN_BRIGADE_AIR = 2
+  -formTriples(ctx, branch, level, pool, sameKind, minSize)
+}
+
+class GeneralHierarchyPlanner731 <<module>> {
+  OVERFLOW_CHILDREN = 5
+  +fitsBrigade(types, branchKind, { maxChildren, maxSupport }) : boolean
+  -planOverflow(ctx, branch, loose)
+}
+
+class GeneralPlanNotes732 <<module>> {
+  +explainRefill(army, params) : string[]
+  +explainHierarchy(army, world, params, actions) : string[]
+}
+
+class StartScript734 <<script>> {
+  +ensureMainBranch() : void
+  +exec(self) : void
+}
+
+class JoinVotePolicy733 <<module>> {
+  MEMBER_GOOD_RELATION = 50
+  FOREIGN_MARGIN = 20
+  +resolveMemberVote({ relation, atWar, playerVote }) : yes | no | open
+  +tallyJoinVotes(members) : { ballots, total, needed, yes, open, passed, canPass, allFriendly }
+  +allowsForeignNation({ relation, threshold, applicantAtWar, allFriendly }) : boolean
+  +describeJoinVotes(tally) : string
+}
+class JoinVoteService733 <<service>> {
+  +loadJoinTally(simulationId, confederationId, candidateId, joinDecision)
+  +requestPlayerVotes(simulationId, joinDecision, createDecision)
+  +isWaitingForVotes(simulationId, joinDecision, turnNumber) : boolean
+  +closeOpenVotes(simulationId, joinDecision, turnNumber, note)
+}
+JoinVoteService733 --> JoinVotePolicy733
 
 @enduml

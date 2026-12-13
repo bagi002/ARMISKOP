@@ -29,8 +29,10 @@ async function executeRefill({ simulationId, armyId, plan, report }) {
     const moved = await attempt(report, action.reason, () => withTransaction(() => refillGroupFromReserve(simulationId, armyId, action.groupId)));
     if (moved === null || !report.actions.length) continue;
     // Bez premjestenog komada (jedinica nema mjesta, Rezervu su uzele prethodne) radnja se ne prijavljuje.
-    if (moved === 0 || moved === true) report.actions.pop();
-    else report.actions[report.actions.length - 1].text += ` (premjesteno ${moved} komada)`;
+    if (moved === 0 || moved === true) {
+      report.actions.pop();
+      report.skipped.push({ text: `${action.name ?? 'Jedinica'}: Rezerva nema odgovarajuce oruzje za ovu jedinicu` });
+    } else report.actions[report.actions.length - 1].text += ` (premjesteno ${moved} komada)`;
   }
 }
 

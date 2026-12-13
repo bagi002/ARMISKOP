@@ -53,44 +53,60 @@ test('bug markdown ukljucuje konzolu pregledaca', () => {
 });
 
 test('submitFeedback upisuje fajl i odbija los tip', async () => {
-  await assert.rejects(() => submitFeedback({ type: 'x', title: 'a', problem: 'b' }), /Tip mora biti/);
+  const previousMd = process.env.FEEDBACK_WRITE_MD;
+  const previousDry = process.env.GITHUB_ISSUE_DRY_RUN;
+  // Issue je obavezan; dry-run bez tokena + MD legacy putanja (REQ-SW-724).
+  // Legacy MD put + dry-run Issue (bez tokena u CI).
+  process.env.FEEDBACK_WRITE_MD = '1';
+  process.env.GITHUB_ISSUE_DRY_RUN = '1';
+  try {
+    await assert.rejects(() => submitFeedback({ type: 'x', title: 'a', problem: 'b' }), /Tip mora biti/);
 
-  const result = await submitFeedback({
-    type: 'suggestion',
-    title: 'Test prijava podrške',
-    problem: 'Opis testa.',
-    solution: '',
-    pagePath: '/simulations/9/map?tab=fog',
-    simulationId: 9
-  });
+    const result = await submitFeedback({
+      type: 'suggestion',
+      title: 'Test prijava podrške',
+      problem: 'Opis testa.',
+      solution: '',
+      pagePath: '/simulations/9/map?tab=fog',
+      simulationId: 9
+    });
 
-  assert.equal(result.type, 'suggestion');
-  assert.equal(result.status, 'open');
-  assert.equal(result.pagePath, '/simulations/9/map?tab=fog');
-  assert.equal(result.simulationId, 9);
-  assert.match(result.relativePath, /^Docs\/feedback\/open\/.+\.md$/);
+    assert.equal(result.type, 'suggestion');
+    assert.equal(result.status, 'open');
+    assert.equal(result.pagePath, '/simulations/9/map?tab=fog');
+    assert.equal(result.simulationId, 9);
+    assert.ok(result.issueNumber);
+    assert.match(result.relativePath, /^Docs\/feedback\/open\/.+\.md$/);
+    assert.match(result.issueUrl, /\/issues\//);
 
-  const absolute = path.join(feedbackOpenDir(), result.fileName);
-  const content = await fs.readFile(absolute, 'utf8');
-  assert.match(content, /# \[Predlog\] Test prijava/);
-  assert.match(content, /\(nema\)/);
-  await fs.unlink(absolute);
+    const absolute = path.join(feedbackOpenDir(), result.fileName);
+    const content = await fs.readFile(absolute, 'utf8');
+    assert.match(content, /# \[Predlog\] Test prijava/);
+    assert.match(content, /\(nema\)/);
+    assert.match(content, /GitHub Issue:/);
+    await fs.unlink(absolute);
 
-  const bug = await submitFeedback({
-    type: 'bug',
-    title: 'Konzola uz bug',
-    problem: 'Puklo u UI.',
-    pagePath: '/simulations/1/armies/2',
-    simulationId: 1,
-    consoleLog: '[21:00:00.001] ERROR TypeError: x'
-  });
-  const bugPath = path.join(feedbackOpenDir(), bug.fileName);
-  const bugMd = await fs.readFile(bugPath, 'utf8');
-  assert.match(bugMd, /## Konzola pregledaca/);
-  assert.match(bugMd, /TypeError: x/);
-  await fs.unlink(bugPath);
+    const bug = await submitFeedback({
+      type: 'bug',
+      title: 'Konzola uz bug',
+      problem: 'Puklo u UI.',
+      pagePath: '/simulations/1/armies/2',
+      simulationId: 1,
+      consoleLog: '[21:00:00.001] ERROR TypeError: x'
+    });
+    const bugPath = path.join(feedbackOpenDir(), bug.fileName);
+    const bugMd = await fs.readFile(bugPath, 'utf8');
+    assert.match(bugMd, /## Konzola pregledaca/);
+    assert.match(bugMd, /TypeError: x/);
+    await fs.unlink(bugPath);
 
-  const readme = await fs.readFile(path.join(feedbackDir(), 'README.md'), 'utf8');
-  assert.match(readme, /FEEDBACK-BOARD:START/);
-  assert.match(readme, /### Closed/);
+    const readme = await fs.readFile(path.join(feedbackDir(), 'README.md'), 'utf8');
+    assert.match(readme, /FEEDBACK-BOARD:START/);
+    assert.match(readme, /### Closed/);
+  } finally {
+    if (previousMd == null) delete process.env.FEEDBACK_WRITE_MD;
+    else process.env.FEEDBACK_WRITE_MD = previousMd;
+    if (previousDry == null) delete process.env.GITHUB_ISSUE_DRY_RUN;
+    else process.env.GITHUB_ISSUE_DRY_RUN = previousDry;
+  }
 });

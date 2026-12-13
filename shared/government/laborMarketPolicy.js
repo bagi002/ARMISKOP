@@ -5,6 +5,8 @@ const MAX_RATIONALIZATION_BOOST = 1;
 const DEFAULT_LABOR_TIGHT_PERCENT = 3;
 // Iznad ovoga AI tretira trziste kao labavo: prvo fabrike/poslovi, infrastruktura samo cuva (REQ-SW-713).
 const DEFAULT_LABOR_SLACK_PERCENT = 10;
+// Umjerena nezaposlenost: iznad praga cilja "Zaposljavanje" Profiter vise nije dobar izbor (REQ-SW-728).
+const DEFAULT_LABOR_MODERATE_PERCENT = 5;
 
 // cities: [{ employed, unemployed, jobCapacity, isOccupied? }]; okupirani gradovi se ne racunaju.
 function summarizeLaborMarket(cities = []) {
@@ -64,6 +66,7 @@ function laborZeroUnemployment(labor) {
 }
 
 export {
+  DEFAULT_LABOR_MODERATE_PERCENT,
   DEFAULT_LABOR_SLACK_PERCENT,
   DEFAULT_LABOR_TIGHT_PERCENT,
   describeLabor,

@@ -1780,14 +1780,14 @@ note over User, Backend
   Panel "Odluke" (GamePanel): gradnja, podizanje nivoa i ulaganje sa cijenom; ulaganje u infrastrukturu na kartici Infrastruktura. API se ne mijenja.
 end note
 
-== REQ-SW-636: korisnicka podrska iz menija pauze ==
+== REQ-SW-636 / REQ-SW-724: Podrska → GitHub Issue ==
 actor "Igrac" as Player636
 participant "GameShell" as Shell636
 participant "PauseMenu" as Pause636
 participant "PauseFeedbackForm" as Form636
 participant "POST /api/feedback" as Api636
-participant "Docs/feedback/open/" as Open636
-participant "Docs/feedback/README.md" as Board636
+participant "githubIssueClient" as Gh636
+participant "GitHub Issues" as Issues636
 Player636 -> Shell636 : Esc
 Shell636 -> Shell636 : capturePauseContext(pathname+search)
 Shell636 -> Pause636 : otvori (pageContext)
@@ -1795,27 +1795,31 @@ Player636 -> Pause636 : Podrska
 Pause636 -> Form636 : tip, naslov, problem, predlog + pagePath
 Form636 -> Form636 : bug -> readConsoleRingBuffer()
 Form636 -> Api636 : submitFeedback (+ consoleLog za bug)
-Api636 -> Open636 : writeFile Markdown (+ Konzola pregledaca)
-Api636 -> Board636 : refreshFeedbackBoard (open/in-progress/closed)
-note over Open636
-  Trijaza: open -> in-progress (nejasni bugovi,
-  svi predlozi, nesigurni improvements + Analiza)
-  Reseno: closed + "Sta je uradjeno"
-  Regresija: Povezani tiket + zasto prvi fix nije drzao
+Api636 -> Gh636 : createGithubIssue (token ili gh)
+Gh636 -> Issues636 : POST issue + labels ticket/feedback/tip
+Api636 --> Form636 : issueNumber + issueUrl
+note over Issues636
+  Tiketi = GitHub Issues (ne MD).
+  Rad: grana od dev, 1 commit/Issue, PR u dev, CI.
+  FEEDBACK_WRITE_MD=1 opciono legacy MD.
 end note
 
-== REQ-SW-639: HTML tabla pracenja prijava ==
+== REQ-SW-639: HTML tabla (Issues + legacy MD) ==
 actor "Covek" as Human639
 participant "start.sh" as Start639
 participant "GET /feedback-board/" as Board639
-participant "GET/POST /api/feedback*" as Api639
+participant "GET /api/feedback" as Api639
+participant "GitHub Issues" as Issues639
 participant "Docs/feedback/*.md" as Md639
 Start639 -> Human639 : ispis linka localhost:3001/feedback-board/
 Human639 -> Board639 : otvori HTML
-Board639 -> Api639 : lista / detalj
-Api639 -> Md639 : citaj open|in-progress|closed
-Human639 -> Api639 : move / note / resolve (in-progress)
-Api639 -> Md639 : premjesti + Sta je uradjeno + refresh README
+Board639 -> Api639 : lista
+Api639 -> Issues639 : list open issues
+Api639 -> Md639 : legacy arhiva (opciono)
+note over Board639
+  Izvor istine: GitHub Issues.
+  Legacy move/note/resolve samo za staru MD arhivu.
+end note
 
 == REQ-SW-571 / REQ-SW-618 / REQ-SW-620: dizajn sistem (tokeni --ui-*, LoadingState/ErrorState, DataTable) ==
 actor "Igrac" as Player571
@@ -2693,7 +2697,8 @@ participant "earlyRepaymentService" as Repay429
 participant "StateLoansCard" as LoansUi429
 Turn349 -> Cabinet424 : applyCabinetTurns('succession') posle sjednice kompanija, prije premijera
 loop drzave sa interior.successor i bez premijera
-  Cabinet424 -> Interior430 : kandidat sa najvecom koordinacijom -> appointEngineerToPost(premier)
+  Cabinet424 -> Interior430 : loadCabinetCandidatePool (lokalni, inace rezerva KF) -> appointEngineerToPost(premier)
+  note right of Interior430 : REQ-SW-725: bez lokalnog inzenjera\nkandidat iz clanice/saveza; work_state -> clanica
 end
 Turn349 -> Cabinet424 : applyCabinetTurns('finance') posle premijera 'before', prije ministra odbrane
 loop drzave: forecast, transfers, repay, borrow, lend
@@ -2743,7 +2748,7 @@ else mir i prazna vojska
   Balance451 -> Balance451 : novac -> vojska cuvar, deleteSimulationArmyRecord, brisanje mandata generala
 end
 Turn349 -> GeneralTurn391 : applyGeneralTurns
-GeneralTurn391 -> GeneralPlanners392 : general.retire (stanje + zastarjelo iz Rezerve)\ngeneral.recruit (nove jedinice po teskom naoruzanju)\ngeneral.buy (otkaz ugovora koji kasni, kupovina, tender)
+GeneralTurn391 -> GeneralPlanners392 : general.retire (stanje + zastarjelo iz zone Rezerve;\nprazan plan → skipped napomena REQ-SW-726)\ngeneral.recruit (nove jedinice po teskom naoruzanju)\ngeneral.buy (otkaz ugovora koji kasni, kupovina, tender)
 GeneralTurn391 -> GeneralExec393 : retire | newUnit | cancelContractRemainder | buyIntoReserve | createTender
 Turn349 -> PremierTurn410 : applyPremierTurns('after')
 PremierTurn410 -> Join444 : premier.war (joinWars)
@@ -3196,6 +3201,13 @@ group REQ-SW-545 ai play
   Backend -> Backend : assignSectors: sort by deficit first
 end
 
+' REQ-SW-715: napetost racuna snagu konfederacije mete
+group REQ-SW-715 war tension federation bloc
+  Backend -> Backend : resolveBlocStateIds(meta) -> KF + clanice
+  Backend -> Backend : coalitionRatio/frontRatio: snaga bloka mete
+  Backend -> Backend : listTargets: iskljuci istu KF / KF-clanica
+end
+
 ' REQ-SW-547: AI mir / avijacija / ratni budzet
 group REQ-SW-547 ai play 2
   Backend -> Backend : decideCeasefireOffer: weHold>theyHold -> reject
@@ -3383,6 +3395,13 @@ group REQ-SW-512 konfederacijsko trziste inzenjera
   Backend -> Backend : vlada konfederacije: kandidati iz loadGovernmentWorkStateIds (konfederacija + clanice)
 end
 
+' REQ-SW-725: prazan kabinet clanice uzima rezervu konfederacije
+group REQ-SW-725 rezerva konfederacije za vladu
+  Backend -> Backend : loadCabinetCandidatePool: lokalni work ids, pa loadConfederationPeerWorkStateIds
+  Backend -> Backend : interior.successor / premier.appoint / GM lista: resolveCabinetCandidatePool
+  Backend -> Backend : appointEngineerToPost: work_state_id := drzava vlade (selidba iz clanice)
+end
+
 ' REQ-SW-513: vazduhoplovni nazivi nivoa
 group REQ-SW-513 nazivi avijacije
   Backend -> Backend : start: renameAutoAirFormations (samo name_is_auto = 1)
@@ -3407,6 +3426,13 @@ group REQ-SW-515 nabavka i regrutacija generala
 end
 group REQ-SW-516 konfederacija kod ministra odbrane
   Backend -> Backend : resolveFrontEnemies / planAirBases preko world.ownStates
+end
+
+' REQ-SW-408: mirna prijetnja za vazduhoplovne baze
+group REQ-SW-408 defense.airBases u miru
+  Backend -> Backend : loadDefenseWorld: relationOf + warPlan
+  Backend -> Backend : resolveThreatIds: enemies ili najgori susjed (odnos <= -20 / warPlan)
+  Backend -> Backend : planAirBases pokriva granicu prema prijetnji
 end
 
 ' REQ-SW-517: rast hijerarhije vojske kod generala
@@ -4685,5 +4711,142 @@ LiveCities712 -> LivePlan712 : mapa, gradovi, nezaposleni, sastav
 LivePlan712 --> LiveCities712 : novi gradovi + donori (zbir stanovnika isti)
 LiveCities712 -> LiveCities712 : --apply: kopija baze, jedna transakcija
 LiveGoals712 -> LiveGoals712 : normalizeScenarioStateGoals + resolveGoalList -> replaceStateGoals (AI drzave)
+
+' REQ-SW-727: ministar obrazovanja stedi za novi univerzitet
+participant "planEducationMinister" as EduPlan727
+participant "educationMinisterSave" as EduSave727
+EduPlan727 -> EduSave727 : resolveUniversitySavePreview (cilj Novi univerzitet)
+alt raspolozivo < cijena gradnje
+  EduPlan727 -> EduPlan727 : samo keep_level (ako ukljucen)
+  EduPlan727 -> EduSave727 : markUniversitySave -> skip "Stedi za univerzitet u gradu X"
+  note right of EduPlan727 : nema faze viska ni drugih ciljeva\nostatak kase ostaje za sledece poteze
+else ima dovoljno ili nema kandidata
+  EduPlan727 -> EduPlan727 : ciljevi redom; pri stednji usred poteza prekid
+  EduPlan727 -> EduPlan727 : runSurplusStage samo ako nema saveForUniversity
+end
+
+' REQ-SW-715: uravnotezen AI budzet
+participant "premierBudgetService" as Budget715
+participant "budgetProposalService" as Proposal715
+participant "militaryBudgetDesire" as Military715
+participant "budgetSituationService" as Situation715
+participant "planStateBudget" as Plan715
+Budget715 -> Proposal715 : loadBudgetInput
+Proposal715 -> Military715 : zelja Vojska (rat x1.35 / mir x prijetnja susjeda)
+Proposal715 -> Proposal715 : zelje ministara iz mandata (+ stednja za najjeftiniji projekat)
+Proposal715 -> Situation715 : nezaposlenost, univerziteti, prosjek infrastrukture
+Situation715 --> Proposal715 : situacioni faktori po kasi
+Budget715 -> Plan715 : input + inertia (postoji raniji ciklus)
+Plan715 -> Plan715 : obavezno -> water-filling po tezini -> visak civilnim -> inercija 30%
+
+
+' REQ-SW-715: ciklus budzeta premijera
+participant "budgetProposalService" as Proposal715
+participant "budgetSituationService" as Situation715
+participant "budgetCyclePlanner" as Cycle715
+Proposal715 -> Proposal715 : zelje ministara (planMinistry, savingDesire, militaryDesire + prijetnja susjeda)
+Proposal715 -> Situation715 : loadBudgetSituation -> faktori (nezaposlenost, univerziteti, infrastruktura)
+Proposal715 -> Cycle715 : planStateBudget(tezina profila x faktor, inertia)
+Cycle715 --> Proposal715 : procenti kasa (water-filling, visak civilnim, 30% inercije)
+
+' REQ-SW-717: UN taksa
+participant "foreignUnHandler" as UnHandler717
+participant "foreignUnTaxPlan" as UnTax717
+participant "simulationUnService" as UnService717
+UnHandler717 -> UnTax717 : pickUnProposal -> planUnTax(snapshot, params)
+UnTax717 --> UnHandler717 : un_tax (bez vazece/na glasanju takse, trezor ispod cilja)
+UnHandler717 -> UnService717 : createUnResolutionRecord(rules: un_tax global)
+UnHandler717 -> UnService717 : ostale clanice: decideResolutionVote -> za (cista taksa <= acceptUnTaxPercent)
+UnService717 -> UnService717 : usvojena -> applyUnMemberTaxContributions puni UN trezor svakog poteza
+
+
+' REQ-SW-718: general u miru
+participant "planReorganize" as Reorg718
+participant "planPeaceDeployment" as Peace718
+Reorg718 -> Reorg718 : planHierarchy(radijus brigade x3 u miru, bar 2 manevarske)
+Peace718 -> Peace718 : ljepljivi gradovi (ne preblizu zauzetom) -> pickSpreadPost(tezina x razmak^2)
+
+' REQ-SW-719: MMF paket
+participant "financeCreditHandlers" as Fin719
+participant "foreignUnImfBundle" as Imf719
+Fin719 -> Fin719 : clanica UN bez kreditora -> createUnImfLoanRecord (bez rezolucije)
+UnHandler717 -> Imf719 : planImfBundle(snapshot, nowMonthIndex): >=2 zahtjeva ili najstariji >= 6 mjeseci
+UnHandler717 -> UnService717 : createUnResolutionRecord(imfLoanIds: paket)
+UnHandler717 -> UnHandler717 : glas: rezolucija + imfLoans (resolution_id) -> MMF nama / neprijatelju / van UN / trezor
+
+' REQ-SW-720: pristup konfederaciji
+participant "foreignConsentService" as Consent720
+participant "foreignConfederationKinship" as Kin720
+Consent720 -> Kin720 : sharesConfederationNation(kandidat, KF), isAtWar(kandidat)
+Consent720 -> Consent720 : decideConfederationJoin: ista nacija ili zastita u ratu (odnos >= prag + 20)
+Consent720 -> Consent720 : executeConfederationJoin: ponovo sharesConfederationNation / isAtWar -> confederation_foreign_nation
+
+
+' REQ-SW-723: nadoknada AI faza
+participant "simulationNextTurnService" as NextTurn723
+participant "aiTurnPhasesService" as AiPhases723
+NextTurn723 -> AiPhases723 : catchUpAiTurnPhases (ai_phases_turn < turn_number -> runAiTurnPhases)
+NextTurn723 -> NextTurn723 : executeSimulationNextTurn (osnovni obracun, commit)
+NextTurn723 -> AiPhases723 : runAiTurnPhases -> ai_phases_turn = turn_number
+
+' REQ-SW-728: industrija pri umjerenoj nezaposlenosti
+participant "premierTuningPolicy" as Tuning728
+participant "industryMinisterPlanner" as Industry728
+Tuning728 -> Tuning728 : nezaposlenost > 5% i < 10%: profiteer -> employer
+Tuning728 -> Industry728 : ciljevi employment + new_factory ukljuceni
+Industry728 -> Industry728 : nova fabrika u gradu bez posla ide prije dizanja nivoa
+
+' REQ-SW-729: savez iz nacionalnog cilja
+participant "foreignTreatyHandler" as Treaty729
+participant "foreignTreatyPolicy" as Policy729
+Treaty729 -> Treaty729 : loadAllianceTargets (aktivni alliance_with po prioritetu)
+Treaty729 -> Policy729 : pickGoalAlliance (prag - 5 uz favor >= 3)
+Treaty729 -> Policy729 : bez pogotka: pickTreatyProposal (ostali sporazumi)
+Treaty729 -> Treaty729 : createDiplomacyOffer(kind: alliance)
+
+' REQ-SW-730: puk u RV i PVO
+participant "generalHierarchyPlanner" as Hier730
+Hier730 -> Hier730 : formBrigades(air) -> formTriples(minSize 2, isti tip)
+
+' REQ-SW-731: siroce u punu brigadu
+participant "generalHierarchyPlanner" as Hier731
+Hier731 -> Hier731 : planAttaches (do 4 clana)
+Hier731 -> Hier731 : formBrigades (bar 2 slobodne manevarske)
+Hier731 -> Hier731 : planOverflow (ostatak kao 5. clan najblize pune brigade)
+
+' REQ-SW-732: napomene praznih izvjestaja
+participant "generalPlanNotes" as Notes732
+Notes732 -> Notes732 : planRefill == [] -> explainRefill (skipped)
+Notes732 -> Notes732 : planReorganize -> explainHierarchy (slobodne jedinice pod vidom)
+
+' REQ-SW-734: start.sh na main grani
+participant "start.sh" as Start734
+participant "git" as Git734
+Start734 -> Git734 : rev-parse --abbrev-ref HEAD
+Start734 -> Git734 : status --porcelain (pracene izmjene?)
+Start734 -> Git734 : switch main (samo ako je cisto)
+Start734 -> Start734 : exec start.sh sa main grane
+Start734 -> Git734 : fetch origin main
+Start734 -> Git734 : merge --ff-only origin/main (ako main kasni)
+alt ff uspio
+  Start734 -> Start734 : exec start.sh (ARMISKOP_MAIN_UPDATED=1, bez petlje)
+else ff nije uspio, fetch uspio
+  Start734 -> Start734 : poruka (razlog + sta uraditi), exit 1
+else fetch nije uspio (offline)
+  Start734 -> Start734 : upozorenje, pokrece lokalni main
+end
+
+' REQ-SW-733: glasanje clanica o prijemu
+participant "foreignSupportHandlers" as Support733
+participant "joinVoteService" as Vote733
+participant "foreignConsentService" as Consent733
+participant "cabinetDecisionExecutors" as Exec733
+Support733 -> Vote733 : loadJoinTally (bez izgleda za 2/3 nema zahtjeva)
+Support733 -> Vote733 : requestPlayerVotes -> confederation_join_vote igracu-clanici
+Consent733 -> Vote733 : isWaitingForVotes -> odgovor ceka sledeci potez
+Consent733 -> Vote733 : loadJoinTally -> decideConfederationJoin
+Consent733 -> Exec733 : potvrda -> nacija / idealni uslovi / 2/3 glasova -> clanstvo
+Exec733 -> Vote733 : loadJoinTally (provjera na izvrsenju)
+Consent733 -> Vote733 : closeOpenVotes
 
 @enduml

@@ -16,6 +16,8 @@ async function saveMemberStanceSchedule(simulationId, memberStateId, schedule) {
 async function listMemberStanceRows(simulationId) {
   const rows = await all(
     `SELECT m.member_state_id, m.confederation_state_id, m.power_bias, m.independence_desire, m.stance_schedule, m.stance_locked,
+            m.contribution_percent, m.un_allowed, m.army_allowed, m.army_limit,
+            EXISTS (SELECT 1 FROM simulation_un_memberships u WHERE u.simulation_id = m.simulation_id AND u.state_id = m.member_state_id) AS is_un_member,
             mem.name AS member_name, mem.player_id AS member_player_id,
             kf.name AS confederation_name, kf.player_id AS confederation_player_id
        FROM simulation_confederation_members m
@@ -36,7 +38,15 @@ async function listMemberStanceRows(simulationId) {
     powerBias: Number(row.power_bias ?? 0),
     independenceDesire: Number(row.independence_desire ?? 40),
     schedule: parseStoredSchedule(row.stance_schedule),
-    stanceLocked: Number(row.stance_locked ?? 0) === 1
+    stanceLocked: Number(row.stance_locked ?? 0) === 1,
+    // Ogranicenja KF prema clanici (REQ-SW-722): prikaz za svaku clanicu.
+    rights: {
+      contributionPercent: Number(row.contribution_percent ?? 0),
+      unAllowed: Number(row.un_allowed ?? 0) === 1,
+      armyAllowed: Number(row.army_allowed ?? 0) === 1,
+      armyLimit: row.army_limit === null || row.army_limit === undefined ? null : Number(row.army_limit),
+      isUnMember: Number(row.is_un_member ?? 0) === 1
+    }
   }));
 }
 

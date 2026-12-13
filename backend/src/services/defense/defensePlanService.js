@@ -97,6 +97,10 @@ async function planDefenseOption(key, world, options) {
         world.enemies.size > 0
       );
     case 'defense.generals': {
+      if (!world.armies.length) {
+        const denial = await resolveStateArmyDenial(world.simulationId, world.stateId);
+        return { actions: [], skipped: [denial || 'Drzava nema vojsku.'], notes: [] };
+      }
       const generals = planEnableGenerals(world, params).map((action) => ({ ...action, kind: 'enable' }));
       const goalBias = await loadStateGoalBias(world.simulationId, world.stateId);
       const goals = world.hasMap
