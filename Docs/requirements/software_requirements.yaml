@@ -10311,6 +10311,27 @@
     se citaju jednim upitom po vojsci. (3) SQLite WAL + synchronous NORMAL.
     (4) Opciono mjerenje faza sa ARMISKOP_TURN_TIMING=1. Dopuna REQ-SW-476.
 
+- id: REQ-SW-742
+  name: Kes citanja u obracunu poteza i bez stack trace-a u SQLite sloju
+  status: In Review
+  refines: REQ-044
+  description: >
+    Dopunjava REQ-SW-562 (Issue #65). Sledeci potez daje isti ishod kao ranije, bit
+    po bit, ali traje oko 20% kraci: (1) tokom obracuna poteza (osnovni obracun i
+    AI faze) ista SELECT naredba sa istim parametrima, bez ijednog upisa izmedju,
+    ne ide ponovo u SQLite nego se vraca iz kesa (kopije redova). Kes pripada
+    asinhronom kontekstu (AsyncLocalStorage) jednog obracuna: paralelan API poziv
+    izvan njega ide direktno u SQLite i ne cita niti puni kes. Kljuc je JSON
+    liste [upit, [[tip, vrijednost]...]], pa razdjelnici u tekstu ne prave sudar.
+    Svaki upis na zajednickoj konekciji (iz bilo kojeg konteksta; INSERT/UPDATE/
+    DELETE, BEGIN/COMMIT/ROLLBACK, DDL) pocetkom i krajem brise kes svih aktivnih
+    obracuna, pa kesirani red nikad nije stariji od poslednjeg upisa. Naredbe koje
+    zavise od sata ili slucajnog broja (CURRENT_TIMESTAMP, RANDOM, DATETIME...)
+    i naredbe sa nepoznatim tipom parametra se ne kesiraju; van poteza kesa nema.
+    (2) sqlite3.verbose() (stack trace uz svaki poziv, oko 10% trajanja) se
+    ukljucuje samo sa ARMISKOP_SQLITE_VERBOSE=1; poruke gresaka se ne mijenjaju.
+    Redosled poziva, AI odluke i upisi ostaju nepromijenjeni.
+
 - id: REQ-SW-563
   name: Mir ne zamrzava pobjedu zbog kase ili starog gubitka
   status: In Review
