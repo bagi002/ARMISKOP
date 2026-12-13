@@ -228,7 +228,16 @@ for (const contributionFirst of [false, true]) {
 test('kompletan potez kroz promjenu broja poteza i syncStatePots: ukupan budzet = zbir kasa, vojska zadrzava 100', async () => {
   const simulationId = await createEconomySimulation();
   const stateId = await stateIdByName(simulationId, 'Sever');
+  const confederationId = await stateIdByName(simulationId, 'Jug');
+  await run('UPDATE simulation_states SET is_confederation = 1 WHERE id = ?;', [confederationId]);
+  await run(
+    `INSERT INTO simulation_confederation_members (simulation_id, confederation_state_id, member_state_id, contribution_percent)
+     VALUES (?, ?, ?, 100);`,
+    [simulationId, confederationId, stateId]
+  );
   await run('UPDATE simulation_states SET starting_budget = 100 WHERE id = ?;', [stateId]);
+  const budgetOf = async (id) => Number((await all('SELECT starting_budget FROM simulation_states WHERE id = ?;', [id]))[0].starting_budget);
+  const confederationBefore = await budgetOf(confederationId);
   await run('DELETE FROM simulation_army_budget_pots WHERE state_id = ?;', [stateId]);
   await run('UPDATE simulation_state_budget_pots SET balance = CASE category WHEN ? THEN 100 ELSE 0 END WHERE state_id = ?;', [STATE_BUDGET.MILITARY, stateId]);
   await saveShares(stateId, { military: 80, education: 20, industry: 0, infrastructure: 0, foreign: 0 });
@@ -251,4 +260,8 @@ test('kompletan potez kroz promjenu broja poteza i syncStatePots: ukupan budzet 
   const army = (await findBudgetArmy(armyId)).balance;
   assert.ok(pots.military + 1e-9 >= army, `Vojska ${pots.military} ispod budzeta vojske ${army}`);
   assert.equal(Math.round(army * 100), 10000, 'vojska zadrzava 100');
+  const memberDecrease = 100 + 1.03 + 2.03 - Number(state.starting_budget);
+  const confederationIncrease = (await budgetOf(confederationId)) - confederationBefore;
+  assert.equal(Math.round(memberDecrease * 100), Math.round(confederationIncrease * 100), 'placeno clanice == primljeno konfederacije');
+  assert.ok(confederationIncrease > 0, 'konfederacija je primila doprinos');
 });

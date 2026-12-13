@@ -56,10 +56,19 @@ function sumValues(parts) {
 }
 
 // Doprinos konfederaciji smanjuje ukupan budzet clanice tacno za iznos koji su kase stvarno platile, pa je ukupan budzet
-// uvijek jednak zbiru kasa i syncStatePots nema razlike koju bi preraspodijelio (REQ-SW-739).
+// uvijek jednak zbiru kasa i syncStatePots nema razliku koju bi preraspodijelio. Konfederacija dobija isti iznos
+// (placeno == primljeno), pa centi ne nastaju ni nestaju (REQ-SW-739).
 async function debitStateBudget(stateId, amount) {
   if (!(amount > 0)) return;
   await run('UPDATE simulation_states SET starting_budget = starting_budget - ? WHERE id = ?;', [amount, stateId]);
+  const [member] = await all(
+    'SELECT confederation_state_id FROM simulation_confederation_members WHERE member_state_id = ?;', [stateId]
+  );
+  if (!member) return;
+  const confederationId = Number(member.confederation_state_id);
+  await run('UPDATE simulation_states SET starting_budget = starting_budget + ? WHERE id = ?;', [amount, confederationId]);
+  const { recordStateIncome } = await import('./simulationStateIncomeLedgerRepository.js');
+  await recordStateIncome(confederationId, 'confederation_contribution', amount);
 }
 
 // Svako primanje drzave deli se po procentima kasa (poziva ga knjiga prihoda). Priliv svake kase se knjizi, a ako je
