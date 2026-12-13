@@ -1,4 +1,6 @@
 import { run } from '../config/database.js';
+import { STATE_EXPENSE } from '../../../shared/economy/stateExpensePolicy.js';
+import { recordStateExpense } from './simulationStateExpenseRepository.js';
 import { applyCreditInstallmentRepayments } from './simulationTurnCreditMutationsRepository.js';
 import { applyTurnDegradationMutations } from './simulationTurnDegradationRepository.js';
 import { applyUnImfLoanRepayments } from './simulationTurnUnImfLoanMutationsRepository.js';
@@ -22,6 +24,20 @@ async function applyTerritoryBudgetGain(incomes) {
   }
 }
 
+// Clanica daje konfederaciji procenat svog bruto prihoda poteza (teritorija + porez + fabrike).
+async function applyConfederationTurnContributions(simulationId, contributions) {
+  for (const contribution of contributions) {
+    await run('UPDATE simulation_states SET starting_budget = starting_budget - ? WHERE simulation_id = ? AND id = ?;', [
+      contribution.amount, simulationId, contribution.memberStateId
+    ]);
+    await run('UPDATE simulation_states SET starting_budget = starting_budget + ? WHERE simulation_id = ? AND id = ?;', [
+      contribution.amount, simulationId, contribution.confederationStateId
+    ]);
+    await recordStateExpense(contribution.memberStateId, STATE_EXPENSE.CONFEDERATION_CONTRIBUTION, contribution.amount);
+    await recordStateIncome(contribution.confederationStateId, STATE_INCOME.CONFEDERATION_CONTRIBUTION, contribution.amount);
+  }
+}
+
 // Prihod gradova (porez i fabrike) knjizi applyTurnEconomyMutations na istom stanju gradova,
 // pa se bruto prihod racuna pre ekonomskih promena poteza. Vraca bruto prihod po drzavi.
 async function applyTurnStateBudgetMutations(simulationId) {
@@ -29,6 +45,7 @@ async function applyTurnStateBudgetMutations(simulationId) {
   const turnIncomes = await loadStateTurnIncomes(simulationId);
 
   await applyTerritoryBudgetGain(turnIncomes.incomes);
+  await applyConfederationTurnContributions(simulationId, turnIncomes.contributions);
   await applyCreditInstallmentRepayments(simulationId, turnIncomes.incomes);
   await applyPeaceReparationInstallments(simulationId);
   await applyPeaceTributes(simulationId, turnIncomes.incomes);

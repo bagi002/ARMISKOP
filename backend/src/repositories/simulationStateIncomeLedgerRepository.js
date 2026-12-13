@@ -1,10 +1,6 @@
 import { all, run } from '../config/database.js';
 import { isStateIncomeCategory } from '../../../shared/economy/stateIncomePolicy.js';
-import { STATE_EXPENSE } from '../../../shared/economy/stateExpensePolicy.js';
-import { roundCents } from '../../../shared/economy/armyBudgetPolicy.js';
 import { creditIncomeToPots } from './simulationStateBudgetPotRepository.js';
-import { addForeignContributionBase, findForeignContributionBase } from './stateBudgetPotTurnLedger.js';
-import { recordStateExpense } from './simulationStateExpenseRepository.js';
 
 // Prihod se knjizi u potez koji je u toku u trenutku uplate (REQ-SW-265), isto kao rashod:
 // redovni prihodi obracuna pripadaju potezu koji se zatvara.
@@ -20,32 +16,7 @@ async function recordStateIncome(stateId, category, amount) {
      ON CONFLICT (state_id, turn_number, category) DO UPDATE SET amount = amount + excluded.amount;`,
     [category, value, stateId]
   );
-  const parts = await creditIncomeToPots(stateId, value);
-  if (parts && CONTRIBUTION_BASE.has(category)) await payConfederationContribution(stateId, parts.foreign);
-}
-
-// Clanica konfederacije daje contribution_percent priliva koji je u potezu stvarno knjizen kasi Spoljne obaveze; placa
-// ga samo ta kasa, a konfederacija dobija tacno placeni iznos (budzet, rashod clanice == prihod konfederacije), REQ-SW-739.
-// Placa se po kumulativnom iznosu poteza, pa zbir doprinosa je procenat ukupnog priliva te kase.
-const CONTRIBUTION_BASE = new Set(['territory_income', 'city_tax', 'factory_profit', 'diaspora_tax']);
-
-async function payConfederationContribution(stateId, foreignInflow) {
-  if (!(foreignInflow > 0)) return;
-  const [member] = await all(
-    'SELECT confederation_state_id, contribution_percent FROM simulation_confederation_members WHERE member_state_id = ?;',
-    [stateId]
-  );
-  if (!member) return;
-  await addForeignContributionBase(stateId, { income: foreignInflow });
-  const base = await findForeignContributionBase(stateId);
-  const due = roundCents(base.income * (Number(member.contribution_percent) || 0) / 100 - base.deducted);
-  if (!(due > 0)) return;
-  const confederationId = Number(member.confederation_state_id);
-  await addForeignContributionBase(stateId, { deducted: due });
-  await run('UPDATE simulation_states SET starting_budget = starting_budget - ? WHERE id = ?;', [due, stateId]);
-  await run('UPDATE simulation_states SET starting_budget = starting_budget + ? WHERE id = ?;', [due, confederationId]);
-  await recordStateExpense(stateId, STATE_EXPENSE.CONFEDERATION_CONTRIBUTION, due);
-  await recordStateIncome(confederationId, 'confederation_contribution', due);
+  await creditIncomeToPots(stateId, value);
 }
 
 async function recordStateIncomeAmounts(stateId, amounts) {
