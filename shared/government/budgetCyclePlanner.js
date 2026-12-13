@@ -1,6 +1,7 @@
 import { allocateLargestRemainder } from '../economy/largestRemainder.js';
 import { applyMinimumShares, resolveMinimumShares } from '../economy/stateBudgetMinimumPolicy.js';
 import { BUDGET_KEYS, STATE_BUDGET, completeShares, resolveBudgetLabel } from '../economy/stateBudgetPolicy.js';
+import { applyPriorityFloors } from './budgetPriorityFloor.js';
 import { resolveProfileWeight } from './strategyProfiles.js';
 
 // Civilna ministarstva smiju primati priliv preko zelja; vojska i spoljni ne (REQ-SW-507, REQ-SW-549).
@@ -128,7 +129,7 @@ function applyInertia(decided, current, lines, mandatory) {
 }
 
 // input = { cycleTurns, expectedIncome, shares, balances, mandatoryNext: { [kasa]: iznos }, profile,
-//   proposals: { [kasa]: { desired, reasons: [] } }, situation?: { factors, reasons }, inertia?: bool }.
+//   proposals: { [kasa]: { desired, reasons: [], priority? } }, situation?: { factors, reasons }, inertia?: bool }.
 // Tezina kase = tezina profila x situacioni faktor (REQ-SW-715).
 // Vraca { shares, lines, notes }; lines nose obavezno, zeljeno, tezinu, stari i novi procenat po kasi.
 function planStateBudget(input) {
@@ -146,14 +147,15 @@ function planStateBudget(input) {
     weight: Math.round(resolveProfileWeight(input.profile, key) * (input.situation?.factors?.[key] ?? 1) * 100) / 100,
     invests: Boolean(input.proposals[key]?.invests),
     reasons: input.proposals[key]?.reasons ?? [],
+    priority: input.proposals[key]?.priority ?? null,
     currentShare: current[key],
     share: current[key]
   }));
   if (incomeCycle <= 0) return { shares: current, lines, notes: ['Nema ocekivanog priliva; procenti ostaju isti.'] };
   const mandatory = mandatoryPercents(needs, incomeCycle);
   const remaining = 100 - mandatory.reduce((sum, value) => sum + value, 0);
-  const { split, leftover, investFallback } = splitByNeed(
-    remaining, lines, incomeCycle, BUDGET_KEYS.map((key) => current[key])
+  const { split, leftover, investFallback, priorityNotes } = applyPriorityFloors(
+    splitByNeed, remaining, lines, incomeCycle, BUDGET_KEYS.map((key) => current[key])
   );
   const parts = allocateLargestRemainder(100, BUDGET_KEYS.map((key, index) => mandatory[index] + split[index]));
   const target = Object.fromEntries(BUDGET_KEYS.map((key, index) => [key, parts[index]]));
@@ -165,6 +167,7 @@ function planStateBudget(input) {
     `Prognoza priliva za ${input.cycleTurns} poteza: ${Math.round(incomeCycle).toLocaleString('sr-RS')} EUR.`,
     `Obavezno pokriva ${100 - remaining}% priliva; ostatak ${remaining}% ide po zelji x tezini profila i situacije.`,
     ...(input.situation?.reasons ?? []).map((reason) => `Situacija: ${reason}.`),
+    ...priorityNotes,
     ...(input.inertia ? [`Postepena promjena: zadrzava se ${Math.round(SHARE_INERTIA * 100)}% prethodnog procenta.`] : [])
   ];
   const covered = lines.filter((line) => line.fromBalance > 0);

@@ -11458,6 +11458,16 @@ class BudgetSituationService715 {
 }
 MilitaryBudgetDesire715 --> BudgetSituationPolicy715
 BudgetSituationService715 --> BudgetSituationPolicy715
+' REQ-SW-736
+class FirstUniversityPriority736 <<module>> {
+  +resolveFirstUniversityPriority({ cities, directive, spare }) : { need, label } | null
+}
+class BudgetPriorityFloor736 <<module>> {
+  +PRIORITY_SHARE = 0.5
+  +resolvePriorityFloors(remaining, lines, incomeCycle)
+  +applyPriorityFloors(splitFn, remaining, lines, incomeCycle, current)
+}
+BudgetCyclePlanner715 --> BudgetPriorityFloor736
 
 
 class BudgetSituationPolicy715 <<module>> {
