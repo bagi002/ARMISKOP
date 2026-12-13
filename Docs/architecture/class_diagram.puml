@@ -9601,6 +9601,8 @@ class GeneralProcurementPlanner515 <<module>> {
   -planForceTender(params, entry, budget)
   +planBuy(army, params)
   ' jeftinija zamjena + stedi (REQ-SW-721)
+  -resolveRecruitRifleGap(army) : nepokrivena potreba nakon Rezerve i ugovora (REQ-SW-740)
+  ' puske za regrutaciju prije stednje za skupi rod, do nepokrivene potrebe; bez ponude puska prioritetni tender (REQ-SW-740)
 }
 class DefenseAirBasePlanner516 <<module>> {
   -isOwn(world, stateId) : ownStates
