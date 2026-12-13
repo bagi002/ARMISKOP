@@ -141,7 +141,6 @@ export {
   resolveCoverageTurns,
   resolveSpendableBalance,
   resolveUnassignedBalance,
-  splitMilitaryCharge,
   splitMilitaryIncome,
   sumArmyShares,
   validateArmyShares

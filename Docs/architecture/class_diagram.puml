@@ -1175,7 +1175,7 @@ class TerritoryIncomePolicy {
 }
 
 class SimulationStateIncomeRepository {
-  +loadStateTurnIncomes(simulationId): bruto prihod poteza po drzavi + doprinosi clanica (REQ-SW-124)
+  +loadStateTurnIncomes(simulationId): bruto prihod poteza po drzavi + doprinosi clanica = procenat priliva kase Spoljne obaveze (REQ-SW-124, REQ-SW-739)
   +loadStateEconomySnapshots(simulationId): Map(stateId -> population, turnIncome, gdpPerCapita) (REQ-SW-129)
 }
 class GdpPolicy <<shared/economy>> {
@@ -6948,6 +6948,7 @@ class StateIncomePolicy265 <<shared/economy>> {
 class SimulationStateIncomeLedgerRepository265 {
   +recordStateIncome(stateId, category, amount)
   +recordStateIncomeAmounts(stateId, amounts)
+  -payConfederationContribution(stateId, foreignInflow): contribution_percent x kumulativni priliv kase Spoljne obaveze (REQ-SW-739)
   +listStateIncomeRows / findIncomeLedgerSinceTurn
 }
 class StateIncomeTurns265 {
@@ -8316,7 +8317,6 @@ class ArmyBudgetPotRepository381 <<repository>> {
 class ArmyBudgetLedgerRepository381 <<repository>> {
   +chargeArmyBudget(stateId, armyId, category, amount)
   +creditMilitaryIncomeToArmies(stateId, militaryAmount)
-  +debitSharedExpenseFromArmies(stateId, militaryAmount)
   +resolveUnassigned(stateId, military) / resolveMilitarySource(stateId, military, armyId)
 }
 class ArmyBudgetObligationRepository384 <<repository>> {
