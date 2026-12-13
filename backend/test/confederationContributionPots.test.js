@@ -127,9 +127,16 @@ test('doprinos od 0,02 EUR na cetiri kase od 25% nikad ne daje negativan dio', (
   assert.equal(planExpenseDraw(shares, CONTRIBUTION, 0.02).foreign, 0);
 });
 
-test('dvije vojske po 50% placaju zajedno tacno iznos kase Vojska', () => {
-  const parts = splitMilitaryCharge(0.01, [{ armyId: 1, percent: 50 }, { armyId: 2, percent: 50 }]);
-  assert.equal(Math.round([...parts.values()].reduce((total, value) => total + value, 0) * 100), 1);
-  const three = splitMilitaryCharge(0.02, [{ armyId: 1, percent: 34 }, { armyId: 2, percent: 33 }, { armyId: 3, percent: 33 }]);
-  assert.equal(Math.round([...three.values()].reduce((total, value) => total + value, 0) * 100), 2);
+test('odbitak doprinosa po vojsci nikad ne prelazi njen priliv iz istog poteza', () => {
+  const shares = [{ armyId: 1, percent: 50 }, { armyId: 2, percent: 50 }];
+  // Vojska prima 0,03 i placa 0,03 doprinosa: svaka vojska je neto 0.
+  const income = splitMilitaryIncome(0.03, shares);
+  const charge = splitMilitaryCharge(0.03, shares);
+  shares.forEach(({ armyId }) => assert.equal(charge.get(armyId) ?? 0, income.get(armyId) ?? 0, `vojska ${armyId}`));
+  for (let cents = 0; cents <= 40; cents += 1) {
+    const three = [{ armyId: 1, percent: 34 }, { armyId: 2, percent: 33 }, { armyId: 3, percent: 33 }];
+    const inflow = splitMilitaryIncome(cents / 100, three);
+    const outflow = splitMilitaryCharge(cents / 100, three);
+    three.forEach(({ armyId }) => assert.ok((outflow.get(armyId) ?? 0) <= (inflow.get(armyId) ?? 0), `${cents} c, vojska ${armyId}`));
+  }
 });
