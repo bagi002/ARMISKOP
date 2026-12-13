@@ -44,8 +44,9 @@ function createIncomeEntry(state) {
 // Konfederacija nema sopstvenu teritoriju ni gradove; njen prihod su doprinosi clanica,
 // racunati kao procenat bruto prihoda clanice u tom potezu.
 // states: [{ id, isConfederation, territories }], cityIncomes: [{ stateId, taxIncome, factoryIncome }],
+// foreignShares: Map(stateId -> procenat priliva kase Spoljne obaveze; bez unosa 100).
 // diasporaIncomes: [{ stateId, amount }], memberships: [{ confederationStateId, memberStateId, contributionPercent }].
-function resolveStateTurnIncomes({ states = [], cityIncomes = [], diasporaIncomes = [], memberships = [] }) {
+function resolveStateTurnIncomes({ states = [], cityIncomes = [], diasporaIncomes = [], memberships = [], foreignShares = new Map() }) {
   const incomes = new Map(states.map((state) => [state.id, createIncomeEntry(state)]));
 
   cityIncomes.forEach((cityIncome) => {
@@ -70,7 +71,10 @@ function resolveStateTurnIncomes({ states = [], cityIncomes = [], diasporaIncome
       return {
         memberStateId: membership.memberStateId,
         confederationStateId: membership.confederationStateId,
-        amount: resolvePercentageContribution(member.grossIncome, membership.contributionPercent)
+        // Doprinos je procenat priliva kase Spoljne obaveze (njen procenat bruto prihoda), REQ-SW-739.
+        amount: resolvePercentageContribution(
+          member.grossIncome * (foreignShares.get(membership.memberStateId) ?? 100) / 100, membership.contributionPercent
+        )
       };
     })
     .filter((contribution) => contribution && contribution.amount > 0);

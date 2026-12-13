@@ -96,9 +96,9 @@ function splitIncomeByShares(amount, shares) {
   return parts;
 }
 
-// Doprinos konfederaciji je procenat bruto prihoda koji se deli po svim kasama, pa ga svaka kasa placa po istom
-// procentu po kome prima priliv (REQ-SW-739). Tako raspored ne zavisi od stanja kasa ni od redosleda obracuna.
-const SHARED_EXPENSES = Object.freeze([STATE_EXPENSE.CONFEDERATION_CONTRIBUTION]);
+// Rashodi koji se dijele na sve kase (po procentima priliva). Doprinos konfederaciji vise nije medju njima: placa ga samo
+// kasa Spoljne obaveze, kao procenat priliva te kase u potezu (REQ-SW-739), pa je spisak prazan.
+const SHARED_EXPENSES = Object.freeze([]);
 
 function isSharedExpense(expenseCategory) {
   return SHARED_EXPENSES.includes(expenseCategory);
