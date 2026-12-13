@@ -1551,7 +1551,7 @@ MovementUi351 --> AirBaseUi357 : domet izabrane avijacije
 database "simulation_relations, simulation_relation_events,\nsimulation_reputation, simulation_treaties,\nsimulation_treaty_offers, simulation_diplomacy_seeds" as DiplomacyDb361
 component "shared/diplomacy\n(relationPolicy, reputationPolicy, treatyPolicy, ultimatumPolicy)" as DiplomacyShared361
 component "Backend diplomatija\n(diplomacy/: relationRepository, reputationRepository, treatyRepository,\ntreatyOfferRepository, diplomacySeedRepository, diplomacyAccessRepository,\ndiplomacyOfferOutcomes, ultimatumExecutionRepository, diplomacyReadRepository)" as Diplomacy361
-component "Kuke dogadjaja\n(diplomacyWarHooks: rat, ulazak u rat, mir, krsenje, pozivi saveznika;\ndiplomacyEventHooks: grant, kredit, UN, ugovor)" as DiplomacyHooks362
+component "Kuke dogadjaja\n(diplomacyWarHooks: rat, ulazak u rat, mir, krsenje, pozivi saveznika i saveznicima joinera pri ulasku u rat, REQ-SW-738;\ndiplomacyEventHooks: grant, kredit, UN, ugovor)" as DiplomacyHooks362
 component "Diplomatski korak poteza\n(diplomacyTurnRepository)" as DiplomacyTurn369
 component "API diplomatije\n(diplomacyOfferService, diplomacyReadService,\nsimulationDiplomacyController, diplomacyRoutes)" as DiplomacyApi370
 component "Frontend diplomatija\n(SimulationDiplomacyPage, StateRelationsTab, RelationMatrix, TreatyList,\nOfferList, TreatyOfferForm, UltimatumForm, useDiplomacy, diplomacyUi)" as DiplomacyUi371
@@ -1582,7 +1582,7 @@ MandateUi380 --> MandateApi379 : GET/POST mandates, pending-decisions
 MandateUi380 *-- MinUi312 : uredjivac opcija ulaganja
 GovUi308 *-- MandateUi380 : panel svake funkcije, traka odluka
 ' REQ-SW-381..388: Budzeti vojski i plate (paket G)
-database "simulation_army_budget_pots, simulation_army_budget_shares,\nsimulation_army_turn_expenses" as ArmyBudgetDb381
+database "simulation_army_budget_pots, simulation_army_budget_shares,\nsimulation_army_turn_expenses,\nsimulation_army_turn_incomes,\nsimulation_state_pot_turn_incomes (REQ-SW-739)" as ArmyBudgetDb381
 component "shared/economy/armyBudgetPolicy\n(splitMilitaryIncome, validateArmyShares, equalArmyShares,\nresolveUnassignedBalance, resolveSpendableBalance, resolveCoverageTurns)" as ArmyBudgetPolicy381
 component "Seme i prelaz budzeta vojski\n(armyBudgetSchema: jednaki procenti postojecih vojski)" as ArmyBudgetSchema385
 component "Budzeti vojski backend\n(armyBudget/: armyBudgetPotRepository, armyBudgetLedgerRepository,\narmyBudgetObligationRepository)" as ArmyBudget381
@@ -1595,6 +1595,12 @@ component "Frontend budzeti vojski (stranica drzave -> Vojska)\n(StateArmyPanel 
 ArmyBudget381 --> ArmyBudgetDb381
 ArmyBudget381 --> ArmyBudgetPolicy381
 ArmyBudgetSchema385 --> ArmyBudgetDb381
+' REQ-SW-739: Doprinos konfederaciji iz svih kasa
+component "Doprinos konfederaciji iz svih kasa\n(planExpenseDraw + netSharedExpenses, po procentima priliva)" as ContributionPots739
+Ledgers307 --> ContributionPots739 : rashod confederation_contribution
+ContributionPots739 --> BudgetPots307 : svaka kasa placa svoj procenat
+ContributionPots739 --> ArmyBudget381 : dio kase Vojska -> vojske po procentima
+BudgetPlan307 --> ContributionPots739 : prognoza i minimum od prihoda poslije doprinosa
 BudgetPots307 --> ArmyBudget381 : priliv kase Vojska -> vojske po procentima;\nprenos iz Vojska samo iz nerasporedjenog
 Ledgers307 --> ArmyBudget381 : recordStateExpense(..., {armyId})
 Salary320 --> Ledgers307 : plata po vojsci
@@ -1639,6 +1645,8 @@ component "Map nationality mode\n(MapToolbar Nacionalnosti + majorityNationality
 component "Map city / opstina borders\n(toggle Opstine; Path2D cityBorders; REQ-SW-696)" as MapCityBorders696
 component "KF secession military\n(assessSecessionMilitaryPressure B→A;\nmilitaryDesire + forceTarget; REQ-SW-693)" as KfSecMil693
 component "KF member war sync\n(resolveMemberWarJoin civil/external;\nAI join/declare, player pending; REQ-SW-694)" as KfWarSync694
+component "confederationDefenseRepository\n(napad na clanicu uvodi KF na stranu mete; REQ-SW-735)" as KfDefense735
+KfDefense735 ..> KfWarSync694 : KF ucesnik, pa clanice po stavu
 DefenseRepo404 --> DefenseDb405
 DefenseTurn403 --> DefenseRepo404
 DefenseTurn403 --> DefenseShared403
@@ -1815,7 +1823,7 @@ UnMembers646 --> DB : simulation_un_memberships
 ' REQ-SW-670 / REQ-SW-671 / REQ-SW-672: raspored stava AI clanice + uticaj snage clanice na KF
 component "memberStanceSchedulePolicy\n(stanceSchedule: rasponi godina,\npostepen prelaz 3/potez)" as Schedule670
 component "memberStanceScheduleService\n(applyMemberStanceTurn: samo AI clanica;\ngodisnji stav KF -> odnos)" as ScheduleSvc670
-component "memberLeveragePolicy\n(snaga vs ostale clanice 0..100,\nseparatizam, pragovi prava/secesije/rata)" as Leverage671
+component "memberLeveragePolicy\n(snaga vs ostale clanice 0..100,\nseparatizam, namjera izlaska,\npragovi prava/secesije/rata)" as Leverage671
 component "memberStanceScheduleRepository\n(stance_schedule)" as ScheduleRepo670
 ' REQ-SW-685: snaga clanice iz 6 faktora
 component "memberStrengthPolicy\n(stanovnistvo, vojnici, prihod/potez,\nteritorija, BDP/st., univerziteti)" as StrengthPolicy685
@@ -1943,6 +1951,9 @@ component "defenseGoalPlanner\n(prepare_attack najblizoj vojsci;\nkontranapad po
 component "generalSectorPlanner\n(prepare_attack: okupljanje na granici)" as Sectors474
 component "phaseCache\n(AsyncLocalStorage; mapa, susjedstvo, gradovi,\njedinice, poeni, stekovi generala)\n+ SQLite WAL (REQ-SW-476/562)" as PhaseCache476
 PeaceFlow472 --> WarEnd472
+component "turnReadCache\n(kes SELECT-a vezan za AsyncLocalStorage kontekst obracuna;\nupis iz bilo kojeg konteksta ga brise;\nverbose() samo uz ARMISKOP_SQLITE_VERBOSE=1)\n(REQ-SW-742)" as TurnReadCache742
+NextTurnService --> TurnReadCache742 : withTurnReadCache(obracun + AI faze)
+TurnReadCache742 --> DB : all (promasaj) / run (brise kes)
 WarPrep474 --> WarPlanDb474 : save | clear
 DefenseGoals475 --> WarPlanDb474 : world.warPlan
 DefenseGoals475 --> Sectors474 : cilj prepare_attack
@@ -2057,6 +2068,10 @@ component "General Force Mix\n(FORCE_MIX, obavezni RV i PVO, planForceUnits, res
 component "General Procurement Planner\n(oprema planiranih rodova, kljucno naoruzanje prvo; REQ-SW-498)" as Procurement498
 component "General Logistics Planner\n(planNewUnits: rod iz plana sastava kad oprema stigne; REQ-SW-498)" as Logistics498
 ForceMix498 --> Procurement498
+
+' REQ-SW-740: puske za regrutaciju prije stednje za skupi rod
+component "Recruit Rifle Priority\n(resolveRecruitRifleGap: potreba regrutacije - Rezerva - ugovoreno;\nprioritetna kupovina puska samo do tog iznosa, ostatak redovnim redom;\nbez ponude puska: prioritetni tender prije stednje; REQ-SW-740)" as RecruitRifles740
+Procurement498 --> RecruitRifles740
 ForceMix498 --> Logistics498
 
 ' REQ-SW-499: popuna po kategoriji, neisporuceno, paritet prema susjedima
@@ -2614,6 +2629,11 @@ GhClient724 --> GhIssues724
 FeedbackBoard639 --> GhIssues724
 FeedbackBoard639 ..> FeedbackApi636 : legacy MD archive
 Ci724 --> Branches724
+actor "Agent koji pregleda PR" as ReviewAgent724
+component "GitHub PR" as ReviewedPr724
+Branches724 --> ReviewedPr724 : PR u dev
+Ci724 --> ReviewedPr724 : obavezne provjere
+ReviewAgent724 --> ReviewedPr724 : komentar i oznaka ishoda pregleda
 note right of GhIssues724
   REQ-* nisu tiketi.
   CONTRIBUTING.md / AGENTS.md
@@ -2844,6 +2864,17 @@ NameService709 --> NameDb709
 NameNews709 --> NameDb709
 NameUi709 --> NamePolicy709
 
+' REQ-SW-743: promjena boje drzave na mapi
+component "mapScenarioColorSchedule\n(shared/game: validacija + resolveScheduledStateColor)" as ColorPolicy743
+component "stateColorScheduleService\n(start partije + potez faza foreign)" as ColorService743
+database "simulation_state_color_schedules (base_color, applied_color, color_manual)\nsimulation_states.color" as ColorDb743
+component "MapEditorScenarioColorsCard\n(korak Scenario)" as ColorUi743
+component "addSimulationColorSchedule\n(scripts: partija u toku, npr. 253)" as ColorTool743
+ColorService743 --> ColorPolicy743
+ColorService743 --> ColorDb743
+ColorUi743 --> ColorPolicy743
+ColorTool743 --> ColorService743
+
 ' REQ-SW-710 / REQ-SW-711 / REQ-SW-712: istorijski gradovi i pretenzije
 component "cityPlanPolicy\n(shared/economy: broj po imenima, tezine)" as CityPlan710
 component "addPresetCities + presetCityProjection\n(scripts/maps: gradovi u gotovu mapu)" as PresetCities710
@@ -2881,6 +2912,10 @@ component "premierTuningPolicy\n(stilovi ministara po situaciji)" as Tuning715
 Proposal715 --> Situation715
 Proposal715 --> Military715
 Proposal715 --> Cycle715
+component "firstUniversityPriority\n(koliko fali za prvi univerzitet; REQ-SW-736)" as FirstUni736
+component "budgetPriorityFloor\n(bar 50% ostatka priliva kasi sa prednoscu)" as Floor736
+Proposal715 --> FirstUni736
+Cycle715 --> Floor736
 Tuning715 --> Situation715
 
 ' REQ-SW-717: UN taksa - prihod UN
@@ -2947,5 +2982,10 @@ VoteService733 --> VotePolicy733
 Consent733 --> VoteService733
 Executors733 --> VoteService733
 VoteUi733 ..> VoteService733 : confederation_join_vote
+
+' REQ-SW-737: odrzavanje univerziteta koje je gradila konfederacija
+component "simulationUniversityRepository\n(upkeep_payer_state_id -> upkeepStateId: konfederacija graditelj dok je vlasnik clanica, inace vlasnik)" as UniRepo737
+component "turnUniversities / stateObligationForecast / ministryPlannerInput\n(isti platilac odrzavanja)" as Upkeep737
+Upkeep737 --> UniRepo737 : upkeepStateId
 
 @enduml

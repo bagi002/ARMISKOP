@@ -1,4 +1,5 @@
 import { all, run } from '../config/database.js';
+import { markStateColorManual } from './stateNames/stateColorScheduleRepository.js';
 import { pickPaletteColor, shadeColor } from '../../../shared/map/index.js';
 import { splitStateOnMap } from './simulationMapConfederationRepository.js';
 import {
@@ -131,6 +132,8 @@ async function updateSimulationState(simulationId, stateId, payload) {
     }
 
     if (payload.color) {
+      // Stvarna promjena boje je rucni izbor igraca: raspored boja (REQ-SW-743) je vise ne mijenja.
+      if (String(stateRow.color ?? '').toLowerCase() !== payload.color) await markStateColorManual(stateId);
       await run('UPDATE simulation_states SET color = ? WHERE simulation_id = ? AND id = ?;', [payload.color, simulationId, stateId]);
     }
 

@@ -286,7 +286,7 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
     **snaga clanice** (REQ-SW-671 / REQ-SW-685, samo prema ostalim clanicama: stanovnistvo, vojnici, prihod po potezu, teritorija, BDP po stanovniku i univerziteti)
     zajedno sa biasom i zeljom
     pomjera pragove KF: jaka separatisticka clanica dobija ustupke i mir, slaba separatisticka cvrst stav i
-    rat na nezavisnost, slaba lojalna stroza prava; KF bez igraca jednom godisnje mijenja odnos prema clanici.
+    rat na nezavisnost, slaba lojalna stroza prava; zelja do 50% je teznja ka autonomiji i ne ucjenjuje KF (REQ-SW-741); KF bez igraca jednom godisnje mijenja odnos prema clanici.
     Balkan 1960 (SFRJ) ima istorijske rasporede stava i nacionalnih ciljeva (REQ-SW-688 / REQ-SW-704 / REQ-SW-705):
     clanice daju 95% doprinosa, bez UN/vojske; startni budzet svih drzava/clanica je 0;
     mapa ukljucuje Madjarsku; od 1980 HR/MK (i SI) teze nezavisnosti, BiH od 1985
@@ -1536,7 +1536,7 @@ API (pod `/api/simulations/:id/states/:stateId/government`):
 
 Odluke se potvrdjuju postojecim rutama `pending-decisions/:id/confirm|reject`.
 
-AI faze premijera, ministra odbrane, ostalih ministara i generala dijele kes faze (REQ-SW-476, REQ-SW-562): mapa, susjedstvo, gradovi, jedinice, stekovi i vojni poeni citaju se jednom po fazi (kes se brise posle mutacije), a ratovi, sporazumi, kase i odluke uvijek svjeze. SQLite radi u WAL rezimu. Za mjerenje trajanja faza poteza: `ARMISKOP_TURN_TIMING=1` u okruzenju backend-a.
+AI faze premijera, ministra odbrane, ostalih ministara i generala dijele kes faze (REQ-SW-476, REQ-SW-562): mapa, susjedstvo, gradovi, jedinice, stekovi i vojni poeni citaju se jednom po fazi (kes se brise posle mutacije), a ratovi, sporazumi, kase i odluke uvijek svjeze. SQLite radi u WAL rezimu. Za mjerenje trajanja faza poteza: `ARMISKOP_TURN_TIMING=1` u okruzenju backend-a. Tokom obracuna poteza ista SELECT naredba bez upisa izmedju ne ponavlja se prema bazi (REQ-SW-742, kes se brise pri svakom upisu); `ARMISKOP_SQLITE_VERBOSE=1` ukljucuje sqlite3 stack trace za otklanjanje gresaka.
 
 ## Imena inzenjera i vlade (REQ-048, REQ-SW-557)
 
@@ -1711,6 +1711,17 @@ Kada su ukljucene sve opcije upravljanja, drzava sama radi i radnje koje je rani
   iz federacije i svoja vojska (npr. Hrvatska vojska); Republika Bugarska (1990), Helenska Republika (1973),
   NSR Albanija (1976) i Republika Albanija (1991), SR Rumunija (1965) i Rumunija (1990).
 - Editor mapa: korak Scenario, sekcija **Promjena imena**.
+
+### Promjena boje drzave na mapi (REQ-SW-743)
+- Scenario mape (`colorSchedule`) moze mijenjati boju drzave od neke godine i/ili posle dogadjaja (isti uslovi kao
+  kod imena: `independence`, `federation_rump`). Boja se upisuje u partiju, pa ostaje u snimku; rucno odabrana boja
+  se ne dira. Balkan 1960: svaka republika SFRJ pri izlasku iz federacije dobija svoju boju.
+- Editor mapa: korak Scenario, sekcija **Promjena boje**.
+- Partija u toku nastala prije ove izmjene (zaustavi igru; bez `--apply` samo plan):
+
+```bash
+node backend/scripts/addSimulationColorSchedule.js 253 --apply
+```
 
 ### Jurisdikcija i gerila vlade u egzilu (REQ-SW-697..703)
 - **Jurisdikcija:** vlada u egzilu vlada samo jednom drzavom. Za vladu koju je osnovao sponzor to je izabrana
@@ -1944,7 +1955,7 @@ Kada su ukljucene sve opcije upravljanja, drzava sama radi i radnje koje je rani
    koje bi update pregazio, ili main koji se razisao), skripta staje sa greskom (exit 1), objasni razlog i sta uraditi,
    i ne dira nista. Ako GitHub nije dostupan (offline), ispisuje upozorenje i pokrece lokalni main.
    Ako update promijeni `package.json`/`package-lock.json`, pokreni `./setup.sh` prije sljedeceg pokretanja.
-   Trenutna verzija igre je **1.0.0** (fajl `VERSION`, `backend/package.json`, `frontend/package.json`);
+   Trenutna verzija igre je **1.1.0** (fajl `VERSION`, `backend/package.json`, `frontend/package.json`);
    `start.sh` ispisuje verziju sa vrha `main` grane.
 3. `start.sh` startuje backend na `http://localhost:3001` i frontend na `http://localhost:5173`,
    ispisuje **Feedback board** (`http://localhost:3001/feedback-board/`) i link na
@@ -1988,6 +1999,8 @@ node backend/scripts/maps/applyPresetNationalities.js
 ```bash
 node backend/scripts/addSimulationCities.js <simulationId> balkan-1997-live --apply
 node backend/scripts/setSimulationGoals.js <simulationId> balkan-1997-2011 --apply
+# samo partija 253: ponistava preuranjene ustupke SFRJ Hrvatskoj (REQ-SW-741); prije upisa ugasi igru
+node backend/scripts/repairCroatiaConcessions253.js --apply
 ```
 
 ### Uravnotezen AI budzet (REQ-SW-715)

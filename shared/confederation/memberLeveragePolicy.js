@@ -1,4 +1,4 @@
-import { normalizeMemberStance, resolveLeaveRelationFloor } from './memberStancePolicy.js';
+import { SEPARATIST_DESIRE_MIN, normalizeMemberStance, resolveLeaveRelationFloor } from './memberStancePolicy.js';
 import { computeMemberStrength } from './memberStrengthPolicy.js';
 
 // Uticaj stava i snage clanice na KF (REQ-SW-671).
@@ -8,6 +8,8 @@ import { computeMemberStrength } from './memberStrengthPolicy.js';
 // slaba separatisticka -> cvrst stav i spremnost na rat za nezavisnost.
 
 const STRENGTH_NEUTRAL = 50;
+// Do ove zelje clanica trazi autonomiju, ne izlazak (REQ-SW-741); puna namjera izlaska je separatisticka zona (70).
+const AUTONOMY_DESIRE_MAX = 50;
 const LEVERAGE_LIMITS = Object.freeze({
   rightsThresholdMax: 12,
   rightsThresholdMin: -20,
@@ -24,6 +26,12 @@ function separatismScore(stance) {
   return clamp(0.7 * (value.independenceDesire / 100) + 0.3 * ((50 - value.powerBias) / 100), 0, 1);
 }
 
+// Namjera izlaska 0..1: 0 do AUTONOMY_DESIRE_MAX, ravnomjerno raste do 1 u separatistickoj zoni (REQ-SW-741).
+function secessionIntent(stance) {
+  const desire = normalizeMemberStance(stance).stance.independenceDesire;
+  return clamp((desire - AUTONOMY_DESIRE_MAX) / (SEPARATIST_DESIRE_MIN - AUTONOMY_DESIRE_MAX), 0, 1);
+}
+
 function describeLeverageMode(sep, strength) {
   const strong = strength >= 0.55;
   if (sep >= 0.5) return strong ? 'ustupci (jaka separatisticka clanica)' : 'cvrst stav (slaba separatisticka clanica)';
@@ -34,7 +42,7 @@ function describeLeverageMode(sep, strength) {
 /**
  * Procjena KF prema clanici. strength je 0..100 (null -> neutralno 50).
  * rightsThresholdShift: + strozi prag prihvatanja prava, − blazi.
- * leaveFloorBoost: KF ranije vidi rizik secesije (prag napustanja raste).
+ * leaveFloorBoost: KF ranije vidi rizik secesije (prag napustanja raste); samo uz namjeru izlaska.
  * warThresholdShift: + KF spremnija na rat pri proglasenju nezavisnosti, − sklonija miru.
  * yearlyRelationDrift: godisnji pomak odnosa KF->clanica (stav KF prema clanici).
  */
@@ -46,7 +54,11 @@ function assessMemberLeverage({ stance, strength } = {}) {
     LEVERAGE_LIMITS.rightsThresholdMin,
     LEVERAGE_LIMITS.rightsThresholdMax
   ));
-  const leaveFloorBoost = Math.round(clamp(LEVERAGE_LIMITS.leaveFloorBoostMax * sep * s, 0, LEVERAGE_LIMITS.leaveFloorBoostMax));
+  const leaveFloorBoost = Math.round(clamp(
+    LEVERAGE_LIMITS.leaveFloorBoostMax * sep * s * secessionIntent(stance ?? {}),
+    0,
+    LEVERAGE_LIMITS.leaveFloorBoostMax
+  ));
   const warThresholdShift = Math.round(clamp(
     20 * sep * (1 - s) - 20 * s * sep - 5 * s,
     -LEVERAGE_LIMITS.warThresholdShiftMax,
@@ -65,6 +77,7 @@ function assessMemberLeverage({ stance, strength } = {}) {
 }
 
 // Prag odnosa ispod kojeg clanica proglasava nezavisnost: zelja + teznja republici + snaga clanice.
+// Prag iznad leaveRelation trazi namjeru izlaska; clanica koja zeli samo autonomiju ostaje na leaveRelation (REQ-SW-741).
 function resolveMemberLeaveFloor({ stance, strength, leaveRelation = -20 } = {}) {
   const value = normalizeMemberStance(stance ?? {}).stance;
   const base = resolveLeaveRelationFloor(value.independenceDesire, leaveRelation);
@@ -72,14 +85,18 @@ function resolveMemberLeaveFloor({ stance, strength, leaveRelation = -20 } = {})
   const republicPull = Math.round(Math.max(0, -value.powerBias) * 0.2);
   const s = clamp((Number.isFinite(Number(strength)) && strength !== null ? Number(strength) : STRENGTH_NEUTRAL) / 100, 0, 1);
   const strengthPull = Math.round(10 * (s - 0.5) * separatismScore(value));
-  return base + republicPull + strengthPull;
+  const floor = base + republicPull + strengthPull;
+  const limit = Number(leaveRelation);
+  return floor <= limit ? floor : limit + Math.round((floor - limit) * secessionIntent(value));
 }
 
 export {
+  AUTONOMY_DESIRE_MAX,
   LEVERAGE_LIMITS,
   STRENGTH_NEUTRAL,
   assessMemberLeverage,
   computeMemberStrength,
   resolveMemberLeaveFloor,
+  secessionIntent,
   separatismScore
 };

@@ -38,6 +38,17 @@ async function ensureArmyBudgetSchema(run, all) {
       FOREIGN KEY (simulation_id) REFERENCES simulations(id) ON DELETE CASCADE
     );
   `);
+  // Priliv koji je vojski stvarno knjizen u potezu i odbici doprinosa iz njega (REQ-SW-739).
+  await run(`
+    CREATE TABLE IF NOT EXISTS simulation_army_turn_incomes (
+      army_id INTEGER NOT NULL,
+      turn_number INTEGER NOT NULL,
+      income REAL NOT NULL DEFAULT 0,
+      deducted REAL NOT NULL DEFAULT 0,
+      PRIMARY KEY (army_id, turn_number),
+      FOREIGN KEY (army_id) REFERENCES simulation_armies(id) ON DELETE CASCADE
+    );
+  `);
   await run('CREATE INDEX IF NOT EXISTS idx_army_budget_pots_state ON simulation_army_budget_pots (state_id);');
   await run('CREATE INDEX IF NOT EXISTS idx_army_budget_shares_state ON simulation_army_budget_shares (state_id);');
   if (existing.length === 0) await seedEqualArmyShares(run, all);

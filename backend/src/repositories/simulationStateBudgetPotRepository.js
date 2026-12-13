@@ -3,13 +3,16 @@ import {
   BUDGET_KEYS,
   availableForExpense,
   completeShares,
+  isSharedExpense,
   planExpenseDraw,
   resolveBudgetLabel,
   resolveExpenseBudget,
   splitIncomeByShares,
   STATE_BUDGET
 } from '../../../shared/economy/index.js';
-import { creditMilitaryIncomeToArmies, resolveMilitarySource } from './armyBudget/armyBudgetLedgerRepository.js';
+import { bookPotIncome, takeFromBookedIncome } from './stateBudgetPotTurnLedger.js';
+import { sumStateArmyBalances } from './armyBudget/armyBudgetPotRepository.js';
+import { creditMilitaryIncomeToArmies, debitSharedExpenseFromArmies, resolveMilitarySource } from './armyBudget/armyBudgetLedgerRepository.js';
 
 const DRIFT_TOLERANCE = 0.005;
 
@@ -48,20 +51,57 @@ async function addToPots(stateId, deltas) {
   }
 }
 
-// Svako primanje drzave deli se po procentima kasa (poziva ga knjiga prihoda).
+function sumValues(parts) {
+  return Object.values(parts).reduce((sum, value) => sum + value, 0);
+}
+
+// Doprinos konfederaciji smanjuje ukupan budzet clanice tacno za iznos koji su kase stvarno platile, pa je ukupan budzet
+// uvijek jednak zbiru kasa i syncStatePots nema razliku koju bi preraspodijelio. Konfederacija dobija isti iznos
+// (placeno == primljeno), a isti iznos ide u knjigu rashoda clanice i prihoda konfederacije (REQ-SW-739).
+async function debitStateBudget(stateId, amount) {
+  if (!(amount > 0)) return;
+  await run('UPDATE simulation_states SET starting_budget = starting_budget - ? WHERE id = ?;', [amount, stateId]);
+  const { recordExpenseLedgerEntry } = await import('./simulationStateExpenseRepository.js');
+  await recordExpenseLedgerEntry(stateId, 'confederation_contribution', amount);
+  const [member] = await all(
+    'SELECT confederation_state_id FROM simulation_confederation_members WHERE member_state_id = ?;', [stateId]
+  );
+  if (!member) return;
+  const confederationId = Number(member.confederation_state_id);
+  await run('UPDATE simulation_states SET starting_budget = starting_budget + ? WHERE id = ?;', [amount, confederationId]);
+  const { recordStateIncome } = await import('./simulationStateIncomeLedgerRepository.js');
+  await recordStateIncome(confederationId, 'confederation_contribution', amount);
+}
+
+// Svako primanje drzave deli se po procentima kasa (poziva ga knjiga prihoda). Priliv svake kase se knjizi, a ako je
+// doprinos konfederaciji vec naplacen prije njega, dio duga se odmah odbija (REQ-SW-739).
 async function creditIncomeToPots(stateId, amount) {
   if (!(await loadPotBalances(stateId))) return;
   const parts = splitIncomeByShares(amount, await loadBudgetShares(stateId));
   await addToPots(stateId, parts);
+  const settled = {};
+  for (const key of BUDGET_KEYS) settled[key] = await bookPotIncome(stateId, key, parts[key]);
+  await addToPots(stateId, Object.fromEntries(Object.entries(settled).map(([key, value]) => [key, -value])));
+  await debitStateBudget(stateId, sumValues(settled));
   await creditMilitaryIncomeToArmies(stateId, parts[STATE_BUDGET.MILITARY]);
+  await debitSharedExpenseFromArmies(stateId, settled[STATE_BUDGET.MILITARY]);
 }
 
 // Svaki rashod se skida iz svoje kase (poziva ga knjiga rashoda); obavezan rashod moze je ostaviti u minusu.
+// Doprinos konfederaciji skida se sa svake kase i njenih vojski najvise do priliva koji je ta kasa u potezu stvarno
+// knjizila, po procentima priliva; ostatak se odbija iz kasnijeg priliva istog poteza (REQ-SW-739).
 async function debitExpenseFromPots(stateId, expenseCategory, amount) {
-  const balances = await loadPotBalances(stateId);
-  if (!balances) return;
-  const draws = planExpenseDraw(balances, expenseCategory, amount);
-  await addToPots(stateId, Object.fromEntries(Object.entries(draws).map(([key, value]) => [key, -value])));
+  if (!(await loadPotBalances(stateId))) return;
+  const draws = planExpenseDraw(await loadBudgetShares(stateId), expenseCategory, amount);
+  if (!isSharedExpense(expenseCategory)) {
+    await addToPots(stateId, Object.fromEntries(Object.entries(draws).map(([key, value]) => [key, -value])));
+    return;
+  }
+  const taken = {};
+  for (const key of BUDGET_KEYS) taken[key] = await takeFromBookedIncome(stateId, key, draws[key]);
+  await addToPots(stateId, Object.fromEntries(Object.entries(taken).map(([key, value]) => [key, -value])));
+  await debitStateBudget(stateId, sumValues(taken));
+  await debitSharedExpenseFromArmies(stateId, taken[STATE_BUDGET.MILITARY]);
 }
 
 // Vojni rashod gleda budzet vojske (armyId) ili nerasporedjeni dio; reserve su obaveze koje moraju ostati (REQ-SW-384).
@@ -97,7 +137,19 @@ async function syncStatePots(stateId) {
   const [state] = await all('SELECT starting_budget FROM simulation_states WHERE id = ?;', [stateId]);
   const drift = (Number(state?.starting_budget) || 0) - BUDGET_KEYS.reduce((sum, key) => sum + balances[key], 0);
   if (Math.abs(drift) < DRIFT_TOLERANCE) return;
-  await addToPots(stateId, splitIncomeByShares(drift, await loadBudgetShares(stateId)));
+  const shares = await loadBudgetShares(stateId);
+  const parts = splitIncomeByShares(drift, shares);
+  // Manjak nikad ne spusta kasu Vojska ispod zbira budzeta vojski; ostatak ide u najvecu drugu kasu (REQ-SW-739).
+  const keep = await sumStateArmyBalances(stateId);
+  const military = STATE_BUDGET.MILITARY;
+  if (parts[military] < 0) {
+    const limited = Math.min(0, Math.max(parts[military], keep - balances[military]));
+    const rest = parts[military] - limited;
+    const target = BUDGET_KEYS.filter((key) => key !== military).reduce((best, key) => (shares[key] > shares[best] ? key : best));
+    parts[military] = limited;
+    parts[target] += rest;
+  }
+  await addToPots(stateId, parts);
 }
 
 async function syncSimulationPots(simulationId) {

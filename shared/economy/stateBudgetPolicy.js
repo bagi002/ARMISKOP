@@ -1,3 +1,4 @@
+import { allocateLargestRemainder } from './largestRemainder.js';
 import { STATE_EXPENSE } from './stateExpensePolicy.js';
 
 // Budzeti drzave (REQ-SW-307): ukupni budzet je zbir kasa; svaka kasa se puni procentom primanja.
@@ -83,6 +84,11 @@ function largestShareKey(shares) {
 function splitIncomeByShares(amount, shares) {
   const value = Number(amount) || 0;
   const complete = completeShares(shares);
+  if (value > 0) {
+    // Pozitivan iznos: cijeli centi najvecim ostatkom, pa nijedan dio nije negativan (i kad je centi manje od kasa).
+    const cents = allocateLargestRemainder(Math.round(value * 100), BUDGET_KEYS.map((key) => complete[key]));
+    return Object.fromEntries(BUDGET_KEYS.map((key, index) => [key, cents[index] / 100]));
+  }
   const parts = Object.fromEntries(BUDGET_KEYS.map((key) => [key, Math.round(value * complete[key]) / 100]));
   const assigned = BUDGET_KEYS.reduce((sum, key) => sum + parts[key], 0);
   const target = largestShareKey(complete);
@@ -90,12 +96,26 @@ function splitIncomeByShares(amount, shares) {
   return parts;
 }
 
-// Rashod se placa samo iz svoje kase; obavezan rashod koji kasa ne pokriva ostavlja je u minusu.
-function planExpenseDraw(balances, expenseCategory, amount) {
-  return { [resolveExpenseBudget(expenseCategory)]: Math.max(0, Number(amount) || 0) };
+// Doprinos konfederaciji je procenat bruto prihoda koji se deli po svim kasama, pa ga svaka kasa placa po istom
+// procentu po kome prima priliv (REQ-SW-739). Tako raspored ne zavisi od stanja kasa ni od redosleda obracuna.
+const SHARED_EXPENSES = Object.freeze([STATE_EXPENSE.CONFEDERATION_CONTRIBUTION]);
+
+function isSharedExpense(expenseCategory) {
+  return SHARED_EXPENSES.includes(expenseCategory);
+}
+
+// Rashod se placa iz svoje kase (doprinos konfederaciji iz svih, po procentima priliva);
+// obavezan rashod koji kasa ne pokriva ostavlja je u minusu.
+function planExpenseDraw(shares, expenseCategory, amount) {
+  const value = Math.max(0, Number(amount) || 0);
+  if (isSharedExpense(expenseCategory)) return splitIncomeByShares(value, shares);
+  return { [resolveExpenseBudget(expenseCategory)]: value };
 }
 
 function availableForExpense(balances, expenseCategory) {
+  if (isSharedExpense(expenseCategory)) {
+    return BUDGET_KEYS.reduce((sum, key) => sum + Math.max(0, Number(balances[key]) || 0), 0);
+  }
   return Math.max(0, Number(balances[resolveExpenseBudget(expenseCategory)]) || 0);
 }
 
@@ -106,6 +126,7 @@ export {
   STATE_BUDGET_CATEGORIES,
   availableForExpense,
   completeShares,
+  isSharedExpense,
   isStateBudgetKey,
   planExpenseDraw,
   resolveBudgetLabel,

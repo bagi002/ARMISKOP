@@ -14,7 +14,7 @@ import { bonusFactor, scaleByBonus } from '../../../../shared/government/index.j
 import { loadStateGovernmentBonuses } from '../../repositories/simulationGovernmentBonusRepository.js';
 
 async function estimateUniversityUpkeep(simulationId, stateId) {
-  const universities = (await listSimulationUniversities(simulationId)).filter((university) => university.stateId === stateId);
+  const universities = (await listSimulationUniversities(simulationId)).filter((university) => university.upkeepStateId === stateId);
   if (universities.length === 0) return 0;
   const map = await findSimulationMap(simulationId);
   const cityById = new Map((await listSimulationCities(simulationId)).map((city) => [city.id, city]));

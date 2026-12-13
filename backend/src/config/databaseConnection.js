@@ -1,8 +1,12 @@
 import path from 'path';
 import { fileURLToPath } from 'url';
 import sqlite3 from 'sqlite3';
+import { lookupRead, noteWrite } from './turnReadCache.js';
 
-sqlite3.verbose();
+// verbose() uz svaki poziv hvata stack trace (oko 10% trajanja poteza); ukljucuje se samo za otklanjanje gresaka (REQ-SW-742).
+if (process.env.ARMISKOP_SQLITE_VERBOSE === '1') {
+  sqlite3.verbose();
+}
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -13,8 +17,12 @@ const dbPath = process.env.ARMISKOP_DB_PATH
 const database = new sqlite3.Database(dbPath);
 
 function run(query, params = []) {
+  noteWrite();
+
   return new Promise((resolve, reject) => {
     database.run(query, params, function onRun(error) {
+      noteWrite();
+
       if (error) {
         reject(error);
         return;
@@ -29,6 +37,12 @@ function run(query, params = []) {
 }
 
 function all(query, params = []) {
+  const read = lookupRead(query, params);
+
+  if (read?.rows) {
+    return Promise.resolve(read.rows);
+  }
+
   return new Promise((resolve, reject) => {
     database.all(query, params, (error, rows) => {
       if (error) {
@@ -36,6 +50,7 @@ function all(query, params = []) {
         return;
       }
 
+      read?.store(rows);
       resolve(rows);
     });
   });

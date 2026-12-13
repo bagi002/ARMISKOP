@@ -1,9 +1,9 @@
 import {
-  BUDGET_KEYS, STATE_BUDGET, resolveExpenseBudget, splitIncomeByShares, sumMandatoryByBudget
+  BUDGET_KEYS, STATE_BUDGET, netSharedExpenses, resolveExpenseBudget, splitIncomeByShares, sumMandatoryByBudget
 } from '../../../../shared/economy/index.js';
 import {
   DEFAULT_LABOR_TIGHT_PERCENT, findDirectiveOption, isLaborTight, planMinistry,
-  resolveCycleMandatory, resolveDesiredCap, summarizeLaborMarket
+  resolveCycleMandatory, resolveDesiredCap, resolveFirstUniversityPriority, summarizeLaborMarket
 } from '../../../../shared/government/index.js';
 import { loadMandateOptionState } from '../../repositories/government/mandateRepository.js';
 import { loadBudgetShares, loadPotBalances, syncStatePots } from '../../repositories/simulationStateBudgetPotRepository.js';
@@ -37,10 +37,14 @@ function topGoalReasons(plan) {
   return [...byGoal].sort((left, right) => right[1] - left[1]).map(([label, cost]) => `${label} ${eur(cost)}`);
 }
 
+// Stanje kase iznad obaveza ciklusa.
+function spareBalance(balance, mandatoryNext, cycleTurns) {
+  return Math.max(0, (Number(balance) || 0) - Math.max(0, Number(mandatoryNext) || 0) * cycleTurns);
+}
+
 // Kasa sa vecim viskom od 2x zelje ne prima priliv preko zelja — ide ministarstvima koja jos trose (REQ-SW-532).
 function potAlreadyFunded(desired, balance, mandatoryNext, cycleTurns) {
-  const surplus = Math.max(0, (Number(balance) || 0) - Math.max(0, Number(mandatoryNext) || 0) * cycleTurns);
-  return surplus > Math.max(desired, 1) * 2;
+  return spareBalance(balance, mandatoryNext, cycleTurns) > Math.max(desired, 1) * 2;
 }
 
 function resolveMinistryInvests(ministry, option, input, plan, desired, balance, mandatoryNext, cycleTurns) {
@@ -85,7 +89,11 @@ async function ministryDesire(ministry, context, stateId, cap, currentIncome, ba
   } else if (!invests && potAlreadyFunded(desired, balance, mandatoryNext, cycleTurns)) {
     reasons.unshift('kasa vec pokriva zelju viskom: bez novog priliva za ulaganje');
   }
-  return { desired, reasons, invests, input };
+  // Prvi univerzitet (REQ-SW-736): kasa Obrazovanje ima prednost u ostatku priliva dok ministar ne skupi cijenu.
+  const priority = ministry === 'education'
+    ? resolveFirstUniversityPriority({ cities: input.cities, directive: option.params, spare: spareBalance(balance, mandatoryNext, cycleTurns) })
+    : null;
+  return { desired, reasons, invests, input, priority };
 }
 
 // Ulaz odluke premijera (planStateBudget) ili null kada drzava nema podijeljen budzet; world iz loadPremierWorld.
@@ -95,9 +103,12 @@ async function loadBudgetInput(world, cycleTurns, profile) {
   if (!balances) return null;
   const simulation = await loadEconomySimulation(world.simulationId);
   const forecast = await loadStateBudgetForecast(simulation, world.stateId, await loadStateTurnIncomes(simulation.id));
-  const expectedIncome = await loadExpectedIncome(simulation, world.stateId, forecast);
+  // Kase dijele prihod bez doprinosa konfederaciji (REQ-SW-739).
+  const { obligationItems, expectedIncome } = netSharedExpenses(
+    forecast.obligationItems, await loadExpectedIncome(simulation, world.stateId, forecast)
+  );
   const shares = await loadBudgetShares(world.stateId);
-  const mandatoryNext = sumMandatoryByBudget(forecast.obligationItems);
+  const mandatoryNext = sumMandatoryByBudget(obligationItems);
   const incoming = splitIncomeByShares(expectedIncome, shares);
   const context = await loadMinistryContext(world.simulationId, 'education');
   // Vlada u egzilu ulaze skoro samo u vojsku: ostale kase samo obaveze (REQ-SW-703).
@@ -131,7 +142,8 @@ async function loadBudgetInput(world, cycleTurns, profile) {
     proposals[key] = {
       desired: Math.max(desire.desired, running),
       invests: Boolean(desire.invests),
-      reasons: [...obligationReasons(forecast.obligationItems, key), ...desire.reasons].slice(0, 3)
+      priority: desire.priority ?? null,
+      reasons: [...obligationReasons(obligationItems, key), ...desire.reasons].slice(0, 3)
     };
   }
   const deficitPots = BUDGET_KEYS.filter((key) => balances[key] + Math.max(0, incoming[key]) < mandatoryNext[key]);
@@ -139,4 +151,4 @@ async function loadBudgetInput(world, cycleTurns, profile) {
   return { cycleTurns, expectedIncome, shares, balances, mandatoryNext, profile, proposals, deficitPots, situation };
 }
 
-export { loadBudgetInput };
+export { loadBudgetInput, ministryDesire };

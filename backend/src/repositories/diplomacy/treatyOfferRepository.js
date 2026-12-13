@@ -72,4 +72,32 @@ async function resolveOffer(offerId, status, turn, note = null) {
   return Number(result.changes ?? 0) > 0;
 }
 
-export { findOffer, findPendingOfferBetween, insertOffer, listPendingOffers, listStateOffers, mapOfferRow, resolveOffer };
+// Drzava koja je usla na pozvanu stranu nema na sta da odgovori: istek poziva bi je kaznio kao odbijanje (REQ-SW-735).
+// Ulazak na suprotnu stranu nije prihvatanje, pa takav poziv ostaje otvoren i istice kao odbijen.
+async function closeAllianceCallsOfJoiner(simulationId, { warId, stateId, side, turn, answeredOfferId = null }) {
+  for (const offer of await listPendingOffers(simulationId)) {
+    if (offer.kind !== 'alliance_call' || offer.warId !== Number(warId) || offer.toStateId !== stateId) continue;
+    if (offer.id === answeredOfferId || (offer.terms.side === 'A' ? 'A' : 'B') !== side) continue;
+    await resolveOffer(offer.id, 'accepted', turn, 'Drzava je vec usla u rat');
+  }
+}
+
+// Poziv ciji pozivalac vise nije aktivan ucesnik rata na strani iz poziva (separatni mir, izlazak, kraj rata) je zastarjeo (REQ-SW-738).
+async function isAllianceCallStale(offer) {
+  const side = offer.terms?.side === 'A' ? 'A' : 'B';
+  const [active] = await all(
+    "SELECT id FROM simulation_war_participants WHERE war_id = ? AND state_id = ? AND side = ? AND status = 'active' LIMIT 1;",
+    [offer.warId, offer.fromStateId, side]
+  );
+  return !active;
+}
+
+// Zatvara otvorene pozive rata zastarjele izlaskom pozivaoca: 'expired' bez kazne za primaoca.
+async function closeStaleAllianceCalls(warId, turn) {
+  const rows = await all("SELECT * FROM simulation_treaty_offers WHERE war_id = ? AND kind = 'alliance_call' AND status = 'pending';", [Number(warId)]);
+  for (const offer of rows.map(mapOfferRow)) {
+    if (await isAllianceCallStale(offer)) await resolveOffer(offer.id, 'expired', turn, 'Pozivalac vise nije na strani poziva');
+  }
+}
+
+export { closeAllianceCallsOfJoiner, closeStaleAllianceCalls, isAllianceCallStale, findOffer, findPendingOfferBetween, insertOffer, listPendingOffers, listStateOffers, mapOfferRow, resolveOffer };
