@@ -11406,7 +11406,7 @@ StateNameScheduleService709 --> StateNameScheduleRepository709
 class MapScenarioColorSchedule743 <<module>> {
   +normalizeScenarioColorSchedules()
   +resolveScheduledStateColor(baseColor, schedule, facts)
-  +isScheduleOwnedColor()
+  +isScheduleOwnedColor(current, appliedColor)
 }
 class StateColorScheduleService743 {
   +applyScenarioColorSchedules(simulation, scenario)

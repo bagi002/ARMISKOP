@@ -4707,8 +4707,8 @@ participant "stateColorScheduleRepository" as ColorRepo743
 Cab709 -> Colors743 : applyStateColorScheduleTurn (poslije promjene imena)
 Colors743 -> ColorRepo743 : listStateColorScheduleRows (boja, clanstvo u KF)
 Colors743 -> Colors743 : resolveScheduledStateColor (godina, independence, federation_rump)
-alt boja sa starta ili iz rasporeda (nije rucno promijenjena)
-  Colors743 -> ColorRepo743 : setStateColor -> simulation_states.color (mapa je vraca)
+alt trenutna boja == applied_color (nije rucno promijenjena)
+  Colors743 -> ColorRepo743 : setStateColor -> simulation_states.color + applied_color (mapa je vraca)
 end
 
 ' REQ-SW-710: istorijski gradovi pri startu partije

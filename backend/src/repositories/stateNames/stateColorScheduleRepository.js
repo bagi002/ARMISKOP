@@ -11,13 +11,13 @@ function parseSchedule(text) {
   }
 }
 
-async function saveStateColorSchedule(simulationId, { stateId, baseColor, startConfederationId, schedule }) {
+async function saveStateColorSchedule(simulationId, { stateId, baseColor, appliedColor, startConfederationId, schedule }) {
   await run(
-    `INSERT INTO simulation_state_color_schedules (state_id, simulation_id, base_color, start_confederation_id, schedule_json)
-     VALUES (?, ?, ?, ?, ?)
-     ON CONFLICT(state_id) DO UPDATE SET base_color = excluded.base_color,
+    `INSERT INTO simulation_state_color_schedules (state_id, simulation_id, base_color, applied_color, start_confederation_id, schedule_json)
+     VALUES (?, ?, ?, ?, ?, ?)
+     ON CONFLICT(state_id) DO UPDATE SET base_color = excluded.base_color, applied_color = excluded.applied_color,
        start_confederation_id = excluded.start_confederation_id, schedule_json = excluded.schedule_json;`,
-    [stateId, simulationId, baseColor ?? null, startConfederationId ?? null, JSON.stringify(schedule)]
+    [stateId, simulationId, baseColor ?? null, appliedColor ?? baseColor ?? null, startConfederationId ?? null, JSON.stringify(schedule)]
   );
 }
 
@@ -37,6 +37,7 @@ async function listStateColorScheduleRows(simulationId) {
     stateId: Number(row.state_id),
     currentColor: row.current_color,
     baseColor: row.base_color,
+    appliedColor: row.applied_color,
     startConfederationId: row.start_confederation_id === null ? null : Number(row.start_confederation_id),
     confederationId: row.confederation_id === null ? null : Number(row.confederation_id),
     memberCount: row.member_count === null ? null : Number(row.member_count),
@@ -44,8 +45,10 @@ async function listStateColorScheduleRows(simulationId) {
   }));
 }
 
+// Upisuje boju drzave i pamti da ju je upisao raspored (a ne igrac).
 async function setStateColor(simulationId, stateId, color) {
   await run('UPDATE simulation_states SET color = ? WHERE simulation_id = ? AND id = ?;', [color, simulationId, stateId]);
+  await run('UPDATE simulation_state_color_schedules SET applied_color = ? WHERE state_id = ?;', [color, stateId]);
 }
 
 export { listStateColorScheduleRows, saveStateColorSchedule, setStateColor };

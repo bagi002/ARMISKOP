@@ -56,10 +56,11 @@ function resolveScheduledStateColor({ baseColor, schedule = [], facts }) {
   return { color: active?.color ?? baseColor ?? null, entry: active };
 }
 
-// Boju koju je dao raspored ili scenario: samo takva se automatski mijenja (rucno odabrana boja igraca ostaje).
-function isScheduleOwnedColor(current, baseColor, schedule = []) {
+// Boja je i dalje "od rasporeda" samo ako je jednaka zadnjoj boji koju je raspored upisao (appliedColor);
+// svaka druga boja je rucni izbor igraca, pa i kada je ista kao neka boja iz rasporeda.
+function isScheduleOwnedColor(current, appliedColor) {
   const normalized = (value) => (value ? String(value).toLowerCase() : null);
-  return normalized(current) === normalized(baseColor) || schedule.some((entry) => entry.color === normalized(current));
+  return normalized(current) === normalized(appliedColor);
 }
 
 export {

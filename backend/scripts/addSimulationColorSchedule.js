@@ -3,7 +3,9 @@
 // (npr. simulacija 253) i odmah primjenjuje boju na republike koje su vec izasle iz federacije.
 // Pravila se citaju iz scenarija mape (scenario.colorSchedule u presets/maps/balkan-1960.json); drzave se
 // prepoznaju po imenu sa starta (simulation_state_name_schedules.base_name) ili po trenutnom imenu.
-// Bez --apply samo ispisuje plan; --apply pravi kopiju baze i upisuje u jednoj transakciji.
+// Pocetna boja je boja scenarija iz presets (ne trenutna boja u partiji): drzava ciju je boju igrac rucno promijenio
+// ima drugu boju od scenarija pa se preskace. Pravila i neposredne promjene boja upisuju se u JEDNOJ transakciji.
+// Bez --apply samo ispisuje plan; --apply pravi kopiju baze i upisuje.
 // Zaustavi igru prije --apply. Pokretanje: node backend/scripts/addSimulationColorSchedule.js 253 [--apply]
 import fs from 'node:fs';
 import path from 'node:path';
@@ -17,6 +19,16 @@ import { applyStateColorScheduleTurn } from '../src/services/stateNames/stateCol
 import { backupDatabase } from './liveCities/backupDatabase.js';
 
 const PRESET = path.join(path.dirname(fileURLToPath(import.meta.url)), '../src/presets/maps/balkan-1960.json');
+
+// Boja scenarija po imenu drzave/clanice (iz mape, ne iz partije).
+function scenarioColors(preset) {
+  const colors = new Map();
+  for (const state of preset.states) {
+    colors.set(state.name, state.color);
+    for (const member of state.memberStates ?? []) colors.set(member.name, member.color);
+  }
+  return colors;
+}
 
 async function loadStates(simulationId) {
   const rows = await all(
@@ -35,10 +47,10 @@ async function loadStates(simulationId) {
   }));
 }
 
-async function existingBaseColors(simulationId) {
-  const rows = await all('SELECT state_id, base_color FROM simulation_state_color_schedules WHERE simulation_id = ?;', [simulationId])
+async function existingRules(simulationId) {
+  const rows = await all('SELECT state_id, base_color, applied_color FROM simulation_state_color_schedules WHERE simulation_id = ?;', [simulationId])
     .catch(() => []);
-  return new Map(rows.map((row) => [Number(row.state_id), row.base_color]));
+  return new Map(rows.map((row) => [Number(row.state_id), row]));
 }
 
 async function main() {
@@ -47,22 +59,29 @@ async function main() {
   if (!Number.isInteger(simulationId)) throw new Error('Upotreba: addSimulationColorSchedule.js <simulationId> [--apply]');
   const [calendar] = await all('SELECT current_year FROM simulations WHERE id = ?;', [simulationId]);
   if (!calendar) throw new Error(`Simulacija ${simulationId} ne postoji.`);
-  const raw = JSON.parse(fs.readFileSync(PRESET, 'utf8')).scenario.colorSchedule;
+  const preset = JSON.parse(fs.readFileSync(PRESET, 'utf8'));
+  const raw = preset.scenario.colorSchedule;
+  const presetColors = scenarioColors(preset);
   const states = await loadStates(simulationId);
   const normalized = normalizeScenarioColorSchedules(raw, new Set(Object.keys(raw)));
   if (normalized.error) throw new Error(normalized.error);
-  const bases = await existingBaseColors(simulationId);
+  const rules = await existingRules(simulationId);
   const plan = [];
   for (const [baseName, schedule] of Object.entries(normalized.colorSchedule)) {
     const state = states.find((entry) => entry.baseName === baseName) ?? states.find((entry) => entry.name === baseName);
     if (!state) { console.log(`${baseName}: nema u partiji, preskoceno`); continue; }
-    const baseColor = bases.has(state.id) ? bases.get(state.id) : state.color;
+    const saved = rules.get(state.id);
+    const baseColor = saved ? saved.base_color : presetColors.get(baseName) ?? null;
+    if (!baseColor) { console.log(`${state.name}: nema boje scenarija, preskoceno`); continue; }
+    const appliedColor = saved ? saved.applied_color : baseColor;
+    const manual = (state.color ?? '').toLowerCase() !== (appliedColor ?? '').toLowerCase();
     const left = state.startConfederationId !== null && state.confederationId === null;
     const { color } = resolveScheduledStateColor({
       baseColor, schedule, facts: { year: Number(calendar.current_year), leftConfederation: left, federationMembers: null }
     });
-    plan.push({ state, schedule, baseColor, startConfederationId: state.startConfederationId });
-    console.log(`${state.name} (#${state.id}): ${state.color} -> ${color}${left ? ' (vec je izasla iz federacije)' : ''}`);
+    plan.push({ state, schedule, baseColor, appliedColor, startConfederationId: state.startConfederationId });
+    const note = manual ? ' (rucno obojena, ne dira se)' : (left ? ' (vec je izasla iz federacije)' : '');
+    console.log(`${state.name} (#${state.id}): ${state.color} -> ${manual ? state.color : color}${note}`);
   }
   if (flag !== '--apply') {
     console.log('\nSamo plan; za upis dodaj --apply (igra mora biti zaustavljena).');
@@ -70,14 +89,15 @@ async function main() {
   }
   console.log(`Kopija baze: ${await backupDatabase(`colors-${simulationId}`)}`);
   await ensureStateColorScheduleSchema(run);
-  await withTransaction(async () => {
+  const { changes } = await withTransaction(async () => {
     for (const entry of plan) {
       await saveStateColorSchedule(simulationId, {
-        stateId: entry.state.id, baseColor: entry.baseColor, startConfederationId: entry.startConfederationId, schedule: entry.schedule
+        stateId: entry.state.id, baseColor: entry.baseColor, appliedColor: entry.appliedColor,
+        startConfederationId: entry.startConfederationId, schedule: entry.schedule
       });
     }
+    return applyStateColorScheduleTurn(simulationId);
   });
-  const { changes } = await applyStateColorScheduleTurn(simulationId);
   console.log(`Pravila upisana za ${plan.length} drzava; boja promijenjena kod ${changes.length}.`);
 }
 

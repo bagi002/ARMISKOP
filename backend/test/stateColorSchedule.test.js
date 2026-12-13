@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
+import { execFileSync } from 'node:child_process';
 import {
   normalizeScenarioColorSchedules,
   resolveScheduledStateColor
@@ -76,6 +77,49 @@ test('Balkan 1960: republika ostaje u boji federacije do izlaska, pa dobija svoj
   assert.equal(onMap(ids['NR Hrvatska']), '#4b44a8');
   assert.equal(onMap(ids['NR Slovenija']), '#2aa198');
   assert.notEqual(onMap(ids['NR Makedonija']), '#e07bb0');
+});
+
+test('rucni izbor boje koja postoji u rasporedu se ne mijenja pri izlasku', async () => {
+  const game = await createSimulationFromTemplate({ mapTemplateId: 'balkan-1960', mode: 'gm' });
+  const id = Number(game.id);
+  const ids = Object.fromEntries(game.states.map((state) => [state.name, Number(state.id)]));
+  const colorOf = async (stateId) => (await all('SELECT color FROM simulation_states WHERE id = ?;', [stateId]))[0].color;
+  // Igrac sam bira bas boju koju raspored nosi za Hrvatsku, pa je napusta; Slovenija ostaje automatska.
+  await run('UPDATE simulation_states SET color = ? WHERE id = ?;', ['#4b44a8', ids['NR Bosna i Hercegovina']]);
+  await run('DELETE FROM simulation_confederation_members WHERE simulation_id = ? AND member_state_id IN (?, ?);',
+    [id, ids['NR Bosna i Hercegovina'], ids['NR Slovenija']]);
+  await applyStateColorScheduleTurn(id);
+  assert.equal(await colorOf(ids['NR Bosna i Hercegovina']), '#4b44a8');
+  assert.equal(await colorOf(ids['NR Slovenija']), '#2aa198');
+  // Igrac poslije biranja boje druge drzave: raspored ne vraca staru.
+  await run('UPDATE simulation_states SET color = ? WHERE id = ?;', ['#abcdef', ids['NR Slovenija']]);
+  await applyStateColorScheduleTurn(id);
+  assert.equal(await colorOf(ids['NR Slovenija']), '#abcdef');
+});
+
+test('skripta za partiju u toku: boja scenarija je pocetna, rucno obojena republika se ne dira, sve u jednoj transakciji', async () => {
+  const game = await createSimulationFromTemplate({ mapTemplateId: 'balkan-1960', mode: 'gm' });
+  const id = Number(game.id);
+  const ids = Object.fromEntries(game.states.map((state) => [state.name, Number(state.id)]));
+  const colorOf = async (stateId) => (await all('SELECT color FROM simulation_states WHERE id = ?;', [stateId]))[0].color;
+  // Stara partija: bez pravila boje; Hrvatska rucno obojena i vec izasla, Slovenija izasla, Srbija rucno obojena a jos u KF.
+  await run('DELETE FROM simulation_state_color_schedules WHERE simulation_id = ?;', [id]);
+  await run('UPDATE simulation_states SET color = ? WHERE id = ?;', ['#4b44a8', ids['NR Hrvatska']]);
+  await run('UPDATE simulation_states SET color = ? WHERE id = ?;', ['#010203', ids['NR Srbija']]);
+  await run('DELETE FROM simulation_confederation_members WHERE simulation_id = ? AND member_state_id IN (?, ?);',
+    [id, ids['NR Hrvatska'], ids['NR Slovenija']]);
+  const script = path.join(import.meta.dirname, '../scripts/addSimulationColorSchedule.js');
+  const dry = execFileSync('node', [script, String(id)], { encoding: 'utf8' });
+  assert.match(dry, /Samo plan/);
+  assert.equal(await colorOf(ids['NR Slovenija']) === '#2aa198', false);
+  execFileSync('node', [script, String(id), '--apply'], { encoding: 'utf8' });
+  assert.equal(await colorOf(ids['NR Slovenija']), '#2aa198');
+  assert.equal(await colorOf(ids['NR Hrvatska']), '#4b44a8');
+  assert.equal(await colorOf(ids['NR Srbija']), '#010203');
+  // Srbija je rucno obojena, pa ni pri kasnijem izlasku ne dobija boju rasporeda.
+  await run('DELETE FROM simulation_confederation_members WHERE simulation_id = ? AND member_state_id = ?;', [id, ids['NR Srbija']]);
+  await applyStateColorScheduleTurn(id);
+  assert.equal(await colorOf(ids['NR Srbija']), '#010203');
 });
 
 test('migracija: stara partija bez rasporeda se ne dira, a seme je idempotentna', async () => {

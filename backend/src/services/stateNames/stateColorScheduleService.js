@@ -24,6 +24,7 @@ async function applyScenarioColorSchedules(simulation, scenario) {
     await saveStateColorSchedule(simulation.id, {
       stateId: Number(state.id),
       baseColor: row?.color ?? null,
+      appliedColor: row?.color ?? null,
       startConfederationId: membership ? Number(membership.confederation_state_id) : null,
       schedule
     });
@@ -32,7 +33,7 @@ async function applyScenarioColorSchedules(simulation, scenario) {
   await applyStateColorScheduleTurn(simulation.id);
 }
 
-// Boja se mijenja samo kada je trenutna boja sa starta ili iz rasporeda; rucno odabrana ostaje.
+// Boja se mijenja samo kada je trenutna boja ona koju je zadnju upisao raspored (ili scenario na startu); rucni izbor ostaje.
 async function applyStateColorScheduleTurn(simulationId) {
   const [calendar] = await all('SELECT current_year, turn_number FROM simulations WHERE id = ?;', [simulationId]);
   if (!calendar) return { changes: [] };
@@ -46,7 +47,7 @@ async function applyStateColorScheduleTurn(simulationId) {
     };
     const { color } = resolveScheduledStateColor({ baseColor: row.baseColor, schedule: row.schedule, facts });
     const current = row.currentColor ? row.currentColor.toLowerCase() : null;
-    if (!color || color === current || !isScheduleOwnedColor(row.currentColor, row.baseColor, row.schedule)) continue;
+    if (!color || color === current || !isScheduleOwnedColor(row.currentColor, row.appliedColor)) continue;
     await setStateColor(simulationId, row.stateId, color);
     changes.push({ stateId: row.stateId, turnNumber: Number(calendar.turn_number), year, oldColor: row.currentColor, newColor: color });
   }

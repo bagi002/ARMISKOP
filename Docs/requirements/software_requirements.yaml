@@ -13781,8 +13781,10 @@
     simulation_state_color_schedules (boja i clanstvo sa starta), a svakog
     poteza (faza foreign, poslije promjene imena) drzava dobija aktivnu boju
     upisom u simulation_states.color, pa se boja cuva u snimku partije i mapa
-    je vraca. Boja se mijenja samo kada je trenutna boja ona sa starta ili iz
-    rasporeda; rucno odabrana boja igraca ostaje. Stare partije nemaju redove u
+    je vraca. Raspored pamti i applied_color, zadnju boju koju je sam upisao
+    (na startu boja scenarija); boja se mijenja samo dok je trenutna boja jednaka
+    applied_color, pa rucni izbor igraca ostaje, i kada je ista kao neka boja iz
+    rasporeda. Stare partije nemaju redove u
     novoj tabeli (CREATE TABLE IF NOT EXISTS) i ostaju nepromijenjene. Editor
     mapa u koraku Scenario ima karticu "Promjena boje" po drzavi/clanici (od
     godine, dogadjaj, boja, napomena); preimenovanje drzave pomjera i njene
@@ -13790,5 +13792,7 @@
     samostalnu boju (Slovenija #2aa198, Hrvatska #4b44a8, Bosna i Hercegovina
     #d9b73a, Srbija #b3365a, Crna Gora #7c4a1e, Makedonija #e07bb0). Za partiju
     u toku (simulacija 253) skripta backend/scripts/addSimulationColorSchedule.js
-    (bez --apply samo plan; sa --apply kopija baze, upis pravila i odmah
-    primjena na republike koje su vec izasle) dodaje ista pravila.
+    (bez --apply samo plan; sa --apply kopija baze, pa upis pravila i odmah
+    primjena na republike koje su vec izasle u JEDNOJ transakciji) dodaje ista
+    pravila; pocetna boja je boja scenarija iz presets, a republika ciju je boju
+    igrac rucno promijenio (razlicita od boje scenarija) se ne dira.
