@@ -1089,8 +1089,8 @@
     u jednom ratu ne blokira njeno ucesce u drugom ratu, ali ista vojna jedinica
     ne sme istovremeno biti angazovana u dve aktivne bitke. Clanice
     konfederacije ne ulaze automatski u rat konfederacije, niti konfederacija
-    automatski ulazi u rat clanice — izuzetak je uslovni ulazak po stavu
-    clanice (REQ-SW-694).
+    automatski ulazi u rat clanice — izuzeci su uslovni ulazak po stavu
+    clanice (REQ-SW-694) i napad na clanicu (REQ-SW-735).
 
 - id: REQ-SW-058
   name: Mirovni sporazumi, izlazak ucesnika i zavrsetak rata
@@ -13687,3 +13687,22 @@
     (greske confederation_foreign_nation, confederation_vote_failed), pa ga ni
     stari zahtjev ni potvrda GM-a ne zaobilaze; potvrda dok glasanje traje vraca
     confederation_vote_open i zahtjev ostaje otvoren. Ishod navodi broj glasova.
+
+- id: REQ-SW-735
+  name: Napad na clanicu uvodi konfederaciju u rat
+  status: In Review
+  refines: REQ-027
+  description: >
+    Mijenja REQ-SW-057 (Issue #31). Kada pocne rat u kome je clanica
+    konfederacije na napadnutoj strani (strana B), konfederacija odmah ulazi u
+    taj rat na istoj strani, i kada je vodi igrac. Vazi za svaki nacin pocetka
+    rata: odluka premijera (AI ili igrac), kreiranje rata na stranici ratova i
+    ustanak. Ostale clanice zatim ulaze po stavu (REQ-SW-694). Konfederacija ne
+    ulazi ako je vec ucesnik tog rata, ako je na strani napadaca clanica iste
+    konfederacije, ako vec ratuje protiv napadnute clanice, ili ako sa
+    napadacem ima pakt o nenapadanju iz mirovnog sporazuma (rat clanici se tada
+    ipak objavljuje). Sporazume izmedju napadaca i konfederacije krsi napadac,
+    ne konfederacija. Rat koji je clanica sama objavila ili u koji je usla
+    dobrovoljno, kao i ratovi zapoceti ranije, ne uvode konfederaciju. Poziv
+    saveznika u rat koji ceka odgovor drzave koja je u medjuvremenu usla u taj
+    rat zatvara se kao prihvacen, bez kazne za odbijanje.

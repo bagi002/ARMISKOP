@@ -72,4 +72,13 @@ async function resolveOffer(offerId, status, turn, note = null) {
   return Number(result.changes ?? 0) > 0;
 }
 
-export { findOffer, findPendingOfferBetween, insertOffer, listPendingOffers, listStateOffers, mapOfferRow, resolveOffer };
+// Drzava koja je vec usla u rat nema na sta da odgovori: istek poziva bi je kaznio kao odbijanje (REQ-SW-735).
+async function closeAllianceCallsOfJoiners(simulationId, warId, joinerIds, turn) {
+  const joiners = new Set(joinerIds.map(Number));
+  for (const offer of await listPendingOffers(simulationId)) {
+    if (offer.kind !== 'alliance_call' || offer.warId !== Number(warId) || !joiners.has(offer.toStateId)) continue;
+    await resolveOffer(offer.id, 'accepted', turn, 'Drzava je vec usla u rat');
+  }
+}
+
+export { closeAllianceCallsOfJoiners, findOffer, findPendingOfferBetween, insertOffer, listPendingOffers, listStateOffers, mapOfferRow, resolveOffer };

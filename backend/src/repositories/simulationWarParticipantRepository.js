@@ -5,6 +5,7 @@ import { ensureNoNonAggressionConflict } from './simulationPeaceObligationReposi
 import { ensureNoUnWarEntryBan } from './simulationUnMeasureEnforcementRepository.js';
 import { bumpWarVersion, loadActiveWarContext, withTransaction } from './simulationWarWriteHelpers.js';
 import { recordWarJoined } from './diplomacy/diplomacyWarHooks.js';
+import { closeAllianceCallsOfJoiners } from './diplomacy/treatyOfferRepository.js';
 
 async function insertWarParticipant({ simulationId, warId, stateRow, side, simulation }) {
   await run(
@@ -88,6 +89,7 @@ async function joinWarParticipants(simulationId, warId, payload) {
     activeStateIds.add(stateId);
   }
 
+  await closeAllianceCallsOfJoiners(simulationId, warId, payload.participantIds, simulation.turnNumber);
   await recordWarJoined(simulationId, warId, payload.participantIds, opposingStateIds);
   await bumpWarVersion(warId);
   return Number(warRow.id);
