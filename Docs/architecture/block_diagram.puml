@@ -1817,7 +1817,7 @@ UnMembers646 --> DB : simulation_un_memberships
 ' REQ-SW-670 / REQ-SW-671 / REQ-SW-672: raspored stava AI clanice + uticaj snage clanice na KF
 component "memberStanceSchedulePolicy\n(stanceSchedule: rasponi godina,\npostepen prelaz 3/potez)" as Schedule670
 component "memberStanceScheduleService\n(applyMemberStanceTurn: samo AI clanica;\ngodisnji stav KF -> odnos)" as ScheduleSvc670
-component "memberLeveragePolicy\n(snaga vs ostale clanice 0..100,\nseparatizam, pragovi prava/secesije/rata)" as Leverage671
+component "memberLeveragePolicy\n(snaga vs ostale clanice 0..100,\nseparatizam, namjera izlaska,\npragovi prava/secesije/rata)" as Leverage671
 component "memberStanceScheduleRepository\n(stance_schedule)" as ScheduleRepo670
 ' REQ-SW-685: snaga clanice iz 6 faktora
 component "memberStrengthPolicy\n(stanovnistvo, vojnici, prihod/potez,\nteritorija, BDP/st., univerziteti)" as StrengthPolicy685
@@ -2623,6 +2623,11 @@ GhClient724 --> GhIssues724
 FeedbackBoard639 --> GhIssues724
 FeedbackBoard639 ..> FeedbackApi636 : legacy MD archive
 Ci724 --> Branches724
+actor "Agent koji pregleda PR" as ReviewAgent724
+component "GitHub PR" as ReviewedPr724
+Branches724 --> ReviewedPr724 : PR u dev
+Ci724 --> ReviewedPr724 : obavezne provjere
+ReviewAgent724 --> ReviewedPr724 : komentar i oznaka ishoda pregleda
 note right of GhIssues724
   REQ-* nisu tiketi.
   CONTRIBUTING.md / AGENTS.md
