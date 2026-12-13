@@ -286,7 +286,7 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
     **snaga clanice** (REQ-SW-671 / REQ-SW-685, samo prema ostalim clanicama: stanovnistvo, vojnici, prihod po potezu, teritorija, BDP po stanovniku i univerziteti)
     zajedno sa biasom i zeljom
     pomjera pragove KF: jaka separatisticka clanica dobija ustupke i mir, slaba separatisticka cvrst stav i
-    rat na nezavisnost, slaba lojalna stroza prava; KF bez igraca jednom godisnje mijenja odnos prema clanici.
+    rat na nezavisnost, slaba lojalna stroza prava; zelja do 50% je teznja ka autonomiji i ne ucjenjuje KF (REQ-SW-741); KF bez igraca jednom godisnje mijenja odnos prema clanici.
     Balkan 1960 (SFRJ) ima istorijske rasporede stava i nacionalnih ciljeva (REQ-SW-688 / REQ-SW-704 / REQ-SW-705):
     clanice daju 95% doprinosa, bez UN/vojske; startni budzet svih drzava/clanica je 0;
     mapa ukljucuje Madjarsku; od 1980 HR/MK (i SI) teze nezavisnosti, BiH od 1985
@@ -1999,6 +1999,8 @@ node backend/scripts/maps/applyPresetNationalities.js
 ```bash
 node backend/scripts/addSimulationCities.js <simulationId> balkan-1997-live --apply
 node backend/scripts/setSimulationGoals.js <simulationId> balkan-1997-2011 --apply
+# samo partija 253: ponistava preuranjene ustupke SFRJ Hrvatskoj (REQ-SW-741); prije upisa ugasi igru
+node backend/scripts/repairCroatiaConcessions253.js --apply
 ```
 
 ### Uravnotezen AI budzet (REQ-SW-715)

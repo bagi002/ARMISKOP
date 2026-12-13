@@ -12625,7 +12625,8 @@
     (dogadjaj confederation_member_attitude, jednom godisnje, samo KF bez
     igraca). AI clanica u planConfederation proglasava nezavisnost ispod
     praga koji raste sa zeljom, teznjom ka republici (-powerBias * 0.2) i
-    snagom clanice. Razlog odluke KF navodi rezim (ustupci / cvrst stav /
+    snagom clanice; i taj prag i prag rizika secesije traze namjeru izlaska
+    (REQ-SW-741). Razlog odluke KF navodi rezim (ustupci / cvrst stav /
     stroza prava / partnerstvo).
 
 - id: REQ-SW-672
@@ -13486,7 +13487,17 @@
     Closes #N (merge auto-zatvara). Naslovi/tijela Issue-a i PR-a, commit
     poruke i PR review komentari moraju biti na srpskom; pri review-u agent
     azurira type/priority i statusne biljeske na povezanim Issue-ima po
-    potrebi. Agent otvara PR, ali nikad ne zatvara i nikad ne merge-uje PR. Zabranjen reset --hard /
+    potrebi. Agent označava ishod pregleda na PR-u. Oznaka „Pregled: potrebna
+    ispravka“ označava nalaz koji treba riješiti prije spajanja. Oznaka „Pregled:
+    spremno za spajanje“ zahtijeva pregled trenutnog commita, prolaz obaveznih
+    CI provjera i spremnost za spajanje. Oznaka „Pregled: ponovni pregled“ znači da su ispravke po pregledu
+    dodate i da PR čeka ponovni pregled: poslije ispravki zamjenjuje
+    prethodnu oznaku ishoda, a poslije pregleda novog commita pregledač je
+    zamjenjuje oznakom „spremno za spajanje“ ili „potrebna ispravka“.
+    PR ima najviše jednu od te tri oznake.
+    Agent je ažurira poslije ponovnog pregleda. Pri provjeri uklanja oznaku
+    spremnosti ako se commit promijenio ili obavezni CI još nije prošao.
+    Agent otvara PR, ali nikad ne zatvara i nikad ne merge-uje PR. Zabranjen reset --hard /
     force-push / discard tudjeg rada. GitHub Actions CI na PR (backend npm test,
     frontend npm run build) mora proci. start.sh uvijek ispisuje verziju iz
     main grane (fajl VERSION preko origin/main), ne sa lokalnog checkout-a.
@@ -13796,3 +13807,28 @@
     primjena na republike koje su vec izasle u JEDNOJ transakciji) dodaje ista
     pravila; pocetna boja je boja scenarija iz presets, a republika ciju je boju
     igrac rucno promijenio (razlicita od boje scenarija) se ne dira.
+
+- id: REQ-SW-741
+  name: Teznja ka autonomiji nije prijetnja izlaskom iz KF
+  status: In Review
+  refines: REQ-011
+  description: >
+    Dopunjava REQ-SW-668 i REQ-SW-671 (Issue #61, BALKANIKA: SFRJ 1970. i
+    1972. popusta Hrvatskoj). Namjera izlaska clanice je 0 do zelje za
+    nezavisnoscu 50% i ravnomjerno raste do 1 na 70% (separatisticka zona).
+    Prag odnosa za proglasenje nezavisnosti moze biti iznad leaveRelation
+    samo srazmjerno namjeri, a KF samo srazmjerno njoj ranije vidi rizik
+    secesije. Clanica koja trazi autonomiju (npr. Hrvatsko proljece
+    1967-1971, zelja 50%) zato ne napusta KF iznad leaveRelation (-20) i
+    ne dobija ustupke "radi opstanka KF" zbog same teznje, nego se njen
+    zahtjev cijeni po odnosu kao zahtjev svake druge clanice. Postojece
+    pravilo opstanka ostaje: ako bi odbijanje spustilo odnos ispod
+    redovnog praga, ustupak se i takvoj clanici odobrava. Stavovi republika, rasporedi i
+    ponasanje clanica sa zeljom od 70% navise ostaju isti. Za partiju 253
+    skripta backend/scripts/repairCroatiaConcessions253.js (pregled bez
+    --apply, kopija baze prije upisa, ponovni poziv ne radi nista) vraca
+    doprinos Hrvatske na 95% i zabranu vojske i oznacava ponistene zahtjeve.
+    Upisuje samo ako su zahtjevi #479 i #487 prihvaceni "radi opstanka KF"
+    i clanica je tacno u stanju iz tih ustupaka (32%, vojska dozvoljena,
+    limit 5000); u istoj transakciji se stanje provjerava ponovo, a svako
+    odstupanje prekida rad bez upisa.
