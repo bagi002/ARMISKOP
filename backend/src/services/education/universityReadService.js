@@ -17,7 +17,7 @@ import { loadStateGovernmentBonuses } from '../../repositories/simulationGovernm
 
 const TURNS_PER_YEAR = 4;
 
-// upkeepFactor: umanjenje od Rektora u vladi drzave (REQ-SW-308).
+// upkeepFactor: umanjenje od Rektora u vladi drzave koja placa odrzavanje (REQ-SW-308, REQ-SW-737).
 function describeOutput(level, upkeepFactor = 1) {
   const expected = resolveExpectedGraduates(level);
   return {
@@ -29,7 +29,8 @@ function describeOutput(level, upkeepFactor = 1) {
   };
 }
 
-async function presentUniversity(university, isClosed, upkeepFactor) {
+async function presentUniversity(university, isClosed) {
+  const upkeepFactor = bonusFactor(await loadStateGovernmentBonuses(university.upkeepStateId), 'universityUpkeep');
   const progress = resolveUniversityProgress(university.xp);
   const graduates = await listUniversityGraduates(university.id);
   return {
@@ -54,9 +55,8 @@ async function presentUniversity(university, isClosed, upkeepFactor) {
 // Univerziteti grada za stranicu grada: napredak, sta daju, sledeci nivo i cene akcija.
 async function buildCityEducation(city, isOccupied) {
   const universities = await listCityUniversities(city.id);
-  const upkeepFactor = bonusFactor(await loadStateGovernmentBonuses(city.stateId), 'universityUpkeep');
   return {
-    universities: await Promise.all(universities.map((university) => presentUniversity(university, isOccupied, upkeepFactor))),
+    universities: await Promise.all(universities.map((university) => presentUniversity(university, isOccupied))),
     universityCosts: {
       buildCost: resolveUniversityBuildCost(universities.length),
       xpPointCost: UNIVERSITY_XP_POINT_COST,

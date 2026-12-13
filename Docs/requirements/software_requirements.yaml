@@ -1089,8 +1089,8 @@
     u jednom ratu ne blokira njeno ucesce u drugom ratu, ali ista vojna jedinica
     ne sme istovremeno biti angazovana u dve aktivne bitke. Clanice
     konfederacije ne ulaze automatski u rat konfederacije, niti konfederacija
-    automatski ulazi u rat clanice — izuzetak je uslovni ulazak po stavu
-    clanice (REQ-SW-694).
+    automatski ulazi u rat clanice — izuzeci su uslovni ulazak po stavu
+    clanice (REQ-SW-694) i napad na clanicu (REQ-SW-735).
 
 - id: REQ-SW-058
   name: Mirovni sporazumi, izlazak ucesnika i zavrsetak rata
@@ -8859,7 +8859,8 @@
     kartici Upravljanje stranice konfederacije obuhvataju gradove i fabrike svih clanica i
     placa ih konfederacija. Ministri industrije, infrastrukture i obrazovanja konfederacije sa
     ukljucenim mandatom planiraju i ulazu nad gradovima svih clanica iz kasa konfederacije;
-    odrzavanje univerziteta clanica i dalje placaju clanice. U multiplayeru grad clanice moze
+    odrzavanje univerziteta koje su gradile clanice placaju clanice, a onih koje je gradila
+    konfederacija placa konfederacija (REQ-SW-737). U multiplayeru grad clanice moze
     otvoriti i vlasnik konfederacije, a ulaganje sa payer=confederation pokrece samo vlasnik
     konfederacije.
 
@@ -13451,6 +13452,25 @@
     (napomena u skipped), da se skupi cijena preko poteza umjesto vjecitog
     "nema budzeta" uz kupovinu jeftinijih stavki.
 
+- id: REQ-SW-740
+  name: General.buy - puske za regrutaciju prije stednje za skupi rod
+  status: In Review
+  refines: REQ-046
+  description: >
+    Dopuna REQ-SW-721. Kada regrutacija ceka puske (vojnici tezeg naoruzanja
+    u Rezervi ili puske po sastavu vojske, forceWeapons/forceRifles) i postoji
+    manjak puska, planBuy kupuje small_arms prije rodova iz forceUnits, pa
+    stednja za skupi komad (npr. avion) ne proguta cijeli budzet. Prioritetna
+    kupovina je ogranicena na nepokrivenu potrebu regrutacije (potreba minus
+    puske u Rezervi minus neisporuceni ugovori); ostatak manjka puskama ide
+    redovnim redom, pa pokrivena regrutacija ne daje prioritet puskama za
+    postojecu formaciju. Ako market nema nijednu ponudu puska, a tenderi su
+    ukljuceni, nepokrivena potreba regrutacije dobija tender (planTender) prije
+    stednje za skupi rod, pa budzet ne pada na nulu prije tendera. Ostatak
+    budzeta se i dalje stedi za skupi rod, pa vojska s dovoljno puska moze
+    na kraju kupiti taj rod. Manjak puska iz formacijske tablice bez cekajuce
+    regrutacije ne mijenja redoslijed.
+
 - id: REQ-SW-724
   name: GitHub Issues tok rada, grane main/dev i CI
   status: In Review
@@ -13697,3 +13717,61 @@
     (greske confederation_foreign_nation, confederation_vote_failed), pa ga ni
     stari zahtjev ni potvrda GM-a ne zaobilaze; potvrda dok glasanje traje vraca
     confederation_vote_open i zahtjev ostaje otvoren. Ishod navodi broj glasova.
+
+- id: REQ-SW-736
+  name: Prednost obrazovanja dok drzava stedi za prvi univerzitet
+  status: In Review
+  refines: REQ-044
+  description: >
+    Dopunjava REQ-SW-715 (Issue #27). Dok drzava nema nijedan univerzitet, a
+    ministar obrazovanja bi ga po svom mandatu gradio cim skupi novac, premijer
+    kasi Obrazovanje daje najmanje polovinu ostatka priliva posle obaveznog, ali
+    nikad vise nego sto joj jos fali do cijene; ostatak se redovno dijeli medju
+    ostalim kasama (applyPriorityFloors). Fali se racuna od stvarnog stanja kase
+    do iznosa pri kom ministar smije platiti (procenat kase i rezerva iz
+    mandata; Uravnotezen 75% -> 200.000 EUR za cijenu 150.000 EUR). Obavezno se
+    pokriva prvo, a zbir procenata ostaje 100. Granica (zaokruzena na cijeli
+    procenat navise) vazi za konacno dodijeljeni udio, i posle inercije i
+    zavrsne korekcije minimuma (withPriorityMinimums). Prednosti nema kada vojska ulaze
+    visak (rat / separatizam), kada mandat ne gradi univerzitet, kada bi po
+    mandatu trebalo vise od dvije cijene, niti za vladu u egzilu. Napomena
+    odluke navodi prednost i iznos koji jos fali.
+
+- id: REQ-SW-735
+  name: Napad na clanicu uvodi konfederaciju u rat
+  status: In Review
+  refines: REQ-027
+  description: >
+    Mijenja REQ-SW-057 (Issue #31). Kada pocne rat u kome je clanica
+    konfederacije na napadnutoj strani (strana B), konfederacija odmah ulazi u
+    taj rat na istoj strani, i kada je vodi igrac. Vazi za svaki nacin pocetka
+    rata: odluka premijera (AI ili igrac), kreiranje rata na stranici ratova i
+    ustanak. Ostale clanice zatim ulaze po stavu (REQ-SW-694). Konfederacija ne
+    ulazi ako je vec ucesnik tog rata, ako je na strani napadaca clanica iste
+    konfederacije, ako vec ratuje protiv napadnute clanice, ili ako sa
+    napadacem ima pakt o nenapadanju iz mirovnog sporazuma (rat clanici se tada
+    ipak objavljuje). Sporazume izmedju napadaca i konfederacije krsi napadac,
+    ne konfederacija. Rat koji je clanica sama objavila ili u koji je usla
+    dobrovoljno, kao i ratovi zapoceti ranije, ne uvode konfederaciju. Kada
+    drzava udje u rat na bilo koji nacin (rucno, odluka premijera, odbrana
+    clanice, prihvacen poziv saveznika, rezolucija UN-a), svi njeni otvoreni
+    pozivi saveznika na tu stranu tog rata zatvaraju se kao prihvaceni, bez
+    kazne za odbijanje. Ulazak na suprotnu stranu nije prihvatanje: poziv
+    ostaje otvoren i istekom se racuna kao odbijen.
+
+- id: REQ-SW-737
+  name: Odrzavanje univerziteta koje je gradila konfederacija
+  status: In Review
+  refines: REQ-011
+  description: >
+    Dopunjava REQ-SW-244 i REQ-SW-461 (Issue #20). Odrzavanje univerziteta cija je
+    gradnja placena iz kase konfederacije (savezni ministar obrazovanja ili
+    payer=confederation) placa ta konfederacija iz svoje kase Obrazovanje, uz popust
+    svog Rektora, dok je vlasnik grada njena clanica. Kada clanica izadje, kada se
+    konfederacija raspadne ili grad predje drzavi van nje, odrzavanje placa trenutni
+    vlasnik grada. Ulaganje u postojeci univerzitet ne mijenja platioca. Obracun
+    poteza, knjiga rashoda, prognoza obaveza, ulaz ministra obrazovanja i kartica
+    Obrazovanje koriste istog platioca, a stranica grada navodi konfederaciju koja
+    placa. Platilac gradnje se cuva u koloni upkeep_payer_state_id tabele
+    simulation_universities; prazna vrijednost (svi univerziteti iz starih igara)
+    znaci da placa vlasnik grada. Diplomci i dalje pripadaju drzavi vlasniku grada.
