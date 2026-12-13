@@ -4826,6 +4826,15 @@ Start734 -> Git734 : rev-parse --abbrev-ref HEAD
 Start734 -> Git734 : status --porcelain (pracene izmjene?)
 Start734 -> Git734 : switch main (samo ako je cisto)
 Start734 -> Start734 : exec start.sh sa main grane
+Start734 -> Git734 : fetch origin main
+Start734 -> Git734 : merge --ff-only origin/main (ako main kasni)
+alt ff uspio
+  Start734 -> Start734 : exec start.sh (ARMISKOP_MAIN_UPDATED=1, bez petlje)
+else ff nije uspio, fetch uspio
+  Start734 -> Start734 : poruka (razlog + sta uraditi), exit 1
+else fetch nije uspio (offline)
+  Start734 -> Start734 : upozorenje, pokrece lokalni main
+end
 
 ' REQ-SW-733: glasanje clanica o prijemu
 participant "foreignSupportHandlers" as Support733
