@@ -3421,6 +3421,7 @@ group REQ-SW-515 nabavka i regrutacija generala
   Backend -> Backend : applyForcePlan -> forceTenders (RV/PVO ili rod u zaostatku bez ponude, bez otvorenog tendera)
   Backend -> Backend : planBuy: planCategoryBuys(ponuda, alternative) + planForceTender -> executeBuy(action.offer)
   Backend -> Backend : planBuy: jeftinija zamjena / stedi kad skupo ne staje (REQ-SW-721)
+  Backend -> Backend : planBuy: nepokrivena potreba puska za regrutaciju (poslije Rezerve i ugovora) kupuje se prije stednje za skupi rod; bez ponude puska ide prioritetni tender (REQ-SW-740)
   Backend -> Backend : planRefill: Rezerva se trosi redom; executeRefill ne prijavljuje 0 komada
   Backend -> Backend : planRecruit: puske cekaju planirane rodove, visak -> pjesadija
 end
@@ -4513,6 +4514,20 @@ group REQ-SW-694 member war sync
   note right of Sync694 : hook i posle declare_war / join_war /\nindependence respond war (allowDeclare=false)
 end
 
+' REQ-SW-735: napad na clanicu uvodi KF
+group REQ-SW-735 konfederacija brani clanicu
+  participant "insertSimulationWar" as War735
+  participant "joinDefendingConfederations" as Defense735
+  participant "joinWarParticipants" as Join735
+  War735 -> War735 : recordWarDeclared (strana A, strana B)
+  War735 -> Defense735 : KF clanica sa strane B
+  Defense735 -> Defense735 : bez KF koja je u ratu, ciji je napadac clanica\nili koja ima mirovni pakt sa napadacem
+  Defense735 -> Join735 : KF na stranu B
+  Join735 -> Join735 : insertWarParticipant (closeAllianceCallsOfJoiner), recordWarJoined
+  note right of Join735 : pozivi na istu stranu se zatvaraju i pri prihvatanju\npoziva i rezoluciji UN-a (isti insertWarParticipant)
+  note right of War735 : premijer, stranica ratova, ustanak;\nzatim sync clanica (REQ-SW-694)
+end
+
 ' REQ-SW-637: general na novoj vojsci
 group REQ-SW-637 enable generals on createArmy
   Backend -> Backend : enableGenerals default true
@@ -4748,7 +4763,10 @@ participant "budgetSituationService" as Situation715
 participant "budgetCyclePlanner" as Cycle715
 Proposal715 -> Proposal715 : zelje ministara (planMinistry, savingDesire, militaryDesire + prijetnja susjeda)
 Proposal715 -> Situation715 : loadBudgetSituation -> faktori (nezaposlenost, univerziteti, infrastruktura)
+Proposal715 -> Proposal715 : resolveFirstUniversityPriority -> { need } dok nema univerziteta (REQ-SW-736)
 Proposal715 -> Cycle715 : planStateBudget(tezina profila x faktor, inertia)
+Cycle715 -> Cycle715 : applyPriorityFloors: Obrazovanje bar 50% ostatka, najvise need (REQ-SW-736)
+Cycle715 -> Cycle715 : inercija -> applyMinimumShares(withPriorityMinimums): granica i obavezno ostaju (REQ-SW-736)
 Cycle715 --> Proposal715 : procenti kasa (water-filling, visak civilnim, 30% inercije)
 
 ' REQ-SW-717: UN taksa

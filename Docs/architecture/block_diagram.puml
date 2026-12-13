@@ -1639,6 +1639,8 @@ component "Map nationality mode\n(MapToolbar Nacionalnosti + majorityNationality
 component "Map city / opstina borders\n(toggle Opstine; Path2D cityBorders; REQ-SW-696)" as MapCityBorders696
 component "KF secession military\n(assessSecessionMilitaryPressure B→A;\nmilitaryDesire + forceTarget; REQ-SW-693)" as KfSecMil693
 component "KF member war sync\n(resolveMemberWarJoin civil/external;\nAI join/declare, player pending; REQ-SW-694)" as KfWarSync694
+component "confederationDefenseRepository\n(napad na clanicu uvodi KF na stranu mete; REQ-SW-735)" as KfDefense735
+KfDefense735 ..> KfWarSync694 : KF ucesnik, pa clanice po stavu
 DefenseRepo404 --> DefenseDb405
 DefenseTurn403 --> DefenseRepo404
 DefenseTurn403 --> DefenseShared403
@@ -2057,6 +2059,10 @@ component "General Force Mix\n(FORCE_MIX, obavezni RV i PVO, planForceUnits, res
 component "General Procurement Planner\n(oprema planiranih rodova, kljucno naoruzanje prvo; REQ-SW-498)" as Procurement498
 component "General Logistics Planner\n(planNewUnits: rod iz plana sastava kad oprema stigne; REQ-SW-498)" as Logistics498
 ForceMix498 --> Procurement498
+
+' REQ-SW-740: puske za regrutaciju prije stednje za skupi rod
+component "Recruit Rifle Priority\n(resolveRecruitRifleGap: potreba regrutacije - Rezerva - ugovoreno;\nprioritetna kupovina puska samo do tog iznosa, ostatak redovnim redom;\nbez ponude puska: prioritetni tender prije stednje; REQ-SW-740)" as RecruitRifles740
+Procurement498 --> RecruitRifles740
 ForceMix498 --> Logistics498
 
 ' REQ-SW-499: popuna po kategoriji, neisporuceno, paritet prema susjedima
@@ -2881,6 +2887,10 @@ component "premierTuningPolicy\n(stilovi ministara po situaciji)" as Tuning715
 Proposal715 --> Situation715
 Proposal715 --> Military715
 Proposal715 --> Cycle715
+component "firstUniversityPriority\n(koliko fali za prvi univerzitet; REQ-SW-736)" as FirstUni736
+component "budgetPriorityFloor\n(bar 50% ostatka priliva kasi sa prednoscu)" as Floor736
+Proposal715 --> FirstUni736
+Cycle715 --> Floor736
 Tuning715 --> Situation715
 
 ' REQ-SW-717: UN taksa - prihod UN

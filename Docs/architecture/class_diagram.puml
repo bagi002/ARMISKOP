@@ -7482,6 +7482,10 @@ ConfederationMemberWarSyncService694 ..> ConfederationWarJoinPolicy694
 ConfederationMemberWarSyncService694 ..> IndependenceService523 : declareIndependence (AI)
 ConfederationSecessionMilitaryService693 ..> ConfederationSecessionMilitaryPolicy693
 PendingDecisionExecutors419 ..> ConfederationMemberWarSyncService694 : after declare/join war
+class ConfederationDefenseRepository735 <<repository>> {
+  +joinDefendingConfederations(simulationId, warId, attackerIds, defenderIds)
+}
+PendingDecisionExecutors419 ..> ConfederationDefenseRepository735 : preko insertSimulationWar
 
 class TurnGovernment308 <<service>> {
   +prepareGovernmentTurn(simulationId, engineers)
@@ -9595,6 +9599,8 @@ class GeneralProcurementPlanner515 <<module>> {
   -planForceTender(params, entry, budget)
   +planBuy(army, params)
   ' jeftinija zamjena + stedi (REQ-SW-721)
+  -resolveRecruitRifleGap(army) : nepokrivena potreba nakon Rezerve i ugovora (REQ-SW-740)
+  ' puske za regrutaciju prije stednje za skupi rod, do nepokrivene potrebe; bez ponude puska prioritetni tender (REQ-SW-740)
 }
 class DefenseAirBasePlanner516 <<module>> {
   -isOwn(world, stateId) : ownStates
@@ -11459,6 +11465,17 @@ class BudgetSituationService715 {
 }
 MilitaryBudgetDesire715 --> BudgetSituationPolicy715
 BudgetSituationService715 --> BudgetSituationPolicy715
+' REQ-SW-736
+class FirstUniversityPriority736 <<module>> {
+  +resolveFirstUniversityPriority({ cities, directive, spare }) : { need, label } | null
+}
+class BudgetPriorityFloor736 <<module>> {
+  +PRIORITY_SHARE = 0.5
+  +resolvePriorityFloors(remaining, lines, incomeCycle)
+  +applyPriorityFloors(splitFn, remaining, lines, incomeCycle, current)
+  +withPriorityMinimums(minimums, lines, mandatory, floors)
+}
+BudgetCyclePlanner715 --> BudgetPriorityFloor736
 
 
 class BudgetSituationPolicy715 <<module>> {
