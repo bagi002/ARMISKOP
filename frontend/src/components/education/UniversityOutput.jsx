@@ -22,6 +22,7 @@ function UniversityOutput({ university }) {
         <dt>Odrzavanje / potez</dt>
         <dd className="negative" title="2.500 + 1.500 x nivo, placa se i kad je budzet prazan">−{formatEur(university.upkeep)}</dd>
         <small className="ui-muted">nivo {next.level}: −{formatEur(next.upkeep)}</small>
+        {university.upkeepConfederationName ? <small className="ui-muted">placa {university.upkeepConfederationName}</small> : null}
       </div>
       <div>
         <dt>Aktivni diplomci</dt>

@@ -52,7 +52,9 @@ function buildCityUniversity(simulationId, cityId, payload) {
     const { name, skillWeights } = normalizeUniversityBuild(payload, pickDefaultUniversityName(city.name, existing.length));
     const payerId = await resolveInvestmentPayer(simulation.id, city, payload);
     await chargeState(payerId, resolveUniversityBuildCost(existing.length), 'izgradnju univerziteta');
-    await insertUniversity(simulation.id, city.id, { name, skillWeights, turnNumber: await findSimulationTurnNumber(simulation.id) });
+    await insertUniversity(simulation.id, city.id, {
+      name, skillWeights, turnNumber: await findSimulationTurnNumber(simulation.id), builderStateId: payerId
+    });
   });
 }
 

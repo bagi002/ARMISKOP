@@ -2954,4 +2954,9 @@ Consent733 --> VoteService733
 Executors733 --> VoteService733
 VoteUi733 ..> VoteService733 : confederation_join_vote
 
+' REQ-SW-737: odrzavanje univerziteta koje je gradila konfederacija
+component "simulationUniversityRepository\n(upkeep_payer_state_id -> upkeepStateId: konfederacija graditelj dok je vlasnik clanica, inace vlasnik)" as UniRepo737
+component "turnUniversities / stateObligationForecast / ministryPlannerInput\n(isti platilac odrzavanja)" as Upkeep737
+Upkeep737 --> UniRepo737 : upkeepStateId
+
 @enduml
