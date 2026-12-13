@@ -91,6 +91,8 @@ function isScheduleOwnedName(current, baseName, schedule = []) {
 export {
   FEDERATION_RUMP_MAX_MEMBERS,
   NAME_EVENTS,
+  NAME_EVENT_KEYS,
+  isEntryActive,
   isScheduleOwnedName,
   normalizeScenarioNameSchedules,
   pruneScenarioNameSchedules,

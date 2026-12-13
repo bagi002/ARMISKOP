@@ -3058,6 +3058,50 @@
           "armyName": "Rumunska armija"
         }
       ]
+    },
+    "colorSchedule": {
+      "NR Slovenija": [
+        {
+          "event": "independence",
+          "color": "#2aa198",
+          "note": "Izlazak iz federacije: samostalna boja na mapi"
+        }
+      ],
+      "NR Hrvatska": [
+        {
+          "event": "independence",
+          "color": "#4b44a8",
+          "note": "Izlazak iz federacije: samostalna boja na mapi"
+        }
+      ],
+      "NR Bosna i Hercegovina": [
+        {
+          "event": "independence",
+          "color": "#d9b73a",
+          "note": "Izlazak iz federacije: samostalna boja na mapi"
+        }
+      ],
+      "NR Srbija": [
+        {
+          "event": "independence",
+          "color": "#b3365a",
+          "note": "Izlazak iz federacije: samostalna boja na mapi"
+        }
+      ],
+      "NR Crna Gora": [
+        {
+          "event": "independence",
+          "color": "#7c4a1e",
+          "note": "Izlazak iz federacije: samostalna boja na mapi"
+        }
+      ],
+      "NR Makedonija": [
+        {
+          "event": "independence",
+          "color": "#e07bb0",
+          "note": "Izlazak iz federacije: samostalna boja na mapi"
+        }
+      ]
     }
   }
 }

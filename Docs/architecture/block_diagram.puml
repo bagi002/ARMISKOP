@@ -2846,6 +2846,17 @@ NameService709 --> NameDb709
 NameNews709 --> NameDb709
 NameUi709 --> NamePolicy709
 
+' REQ-SW-743: promjena boje drzave na mapi
+component "mapScenarioColorSchedule\n(shared/game: validacija + resolveScheduledStateColor)" as ColorPolicy743
+component "stateColorScheduleService\n(start partije + potez faza foreign)" as ColorService743
+database "simulation_state_color_schedules\nsimulation_states.color" as ColorDb743
+component "MapEditorScenarioColorsCard\n(korak Scenario)" as ColorUi743
+component "addSimulationColorSchedule\n(scripts: partija u toku, npr. 253)" as ColorTool743
+ColorService743 --> ColorPolicy743
+ColorService743 --> ColorDb743
+ColorUi743 --> ColorPolicy743
+ColorTool743 --> ColorService743
+
 ' REQ-SW-710 / REQ-SW-711 / REQ-SW-712: istorijski gradovi i pretenzije
 component "cityPlanPolicy\n(shared/economy: broj po imenima, tezine)" as CityPlan710
 component "addPresetCities + presetCityProjection\n(scripts/maps: gradovi u gotovu mapu)" as PresetCities710
