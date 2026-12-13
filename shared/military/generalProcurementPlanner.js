@@ -177,9 +177,16 @@ function planBuy(army, params) {
     budget -= spent;
     actions.push(...buys);
     gaps.small_arms -= buys.reduce((sum, buy) => sum + buy.quantity, 0);
+  } else if (rifleLimit > 0) {
+    // Nema ponude puska: tender za nepokrivenu potrebu ide prije stednje za skupi rod (REQ-SW-740).
+    const tender = planTender(army, params, 'small_arms', rifleLimit, budget);
+    if (tender) {
+      actions.push(tender);
+      tendered.add('small_arms');
+    }
   }
   for (const category of resolveBuyOrder(army)) {
-    if (gaps[category] <= 0) continue;
+    if (gaps[category] <= 0 || tendered.has(category)) continue;
     const offer = army.offers[category];
     if (offer) {
       const { buys, spent, cheapest, unaffordable } = planCategoryBuys(

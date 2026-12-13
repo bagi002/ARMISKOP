@@ -113,6 +113,17 @@ test('pokrivena regrutacija ne daje prioritet puskama za postojecu formaciju (RE
   assert.deepEqual(part.actions.filter((action) => action.kind === 'buy').map((action) => [action.category, action.quantity]), [['small_arms', 100]]);
 });
 
+test('bez ponude puska nepokrivena regrutacija ide na tender prije stednje za avion (REQ-SW-740)', () => {
+  const army = {
+    groups: [unit(1, 'aviation', { capacity: { aircraft: 4 } })],
+    reserveCounts: {}, pendingByCategory: {}, spendable: 2000, forceWeapons: { small_arms: 600 }, forceUnits: ['aviation'],
+    offers: { aircraft: { productId: 1, name: 'F-15CE', price: 31112, maxQuantity: 10 } }
+  };
+  const plan = planBuy(army, { ...BUY_PARAMS, useTenders: true, tenderMinQuantity: 100, tenderDeadlineTurns: 3 });
+  const tenders = plan.actions.filter((action) => action.kind === 'tender');
+  assert.deepEqual(tenders.map((action) => [action.category, action.quantity]), [['small_arms', 500]]);
+});
+
 test('popuna ne planira jedinicu kojoj prethodne uzmu svo naoruzanje iz Rezerve', () => {
   const army = {
     reserveCounts: { pvo: 2 },

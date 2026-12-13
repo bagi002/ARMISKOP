@@ -2059,7 +2059,7 @@ component "General Logistics Planner\n(planNewUnits: rod iz plana sastava kad op
 ForceMix498 --> Procurement498
 
 ' REQ-SW-740: puske za regrutaciju prije stednje za skupi rod
-component "Recruit Rifle Priority\n(resolveRecruitRifleGap: potreba regrutacije - Rezerva - ugovoreno;\nprioritetna kupovina puska samo do tog iznosa, ostatak redovnim redom; REQ-SW-740)" as RecruitRifles740
+component "Recruit Rifle Priority\n(resolveRecruitRifleGap: potreba regrutacije - Rezerva - ugovoreno;\nprioritetna kupovina puska samo do tog iznosa, ostatak redovnim redom;\nbez ponude puska: prioritetni tender prije stednje; REQ-SW-740)" as RecruitRifles740
 Procurement498 --> RecruitRifles740
 ForceMix498 --> Logistics498
 

@@ -13464,7 +13464,9 @@
     kupovina je ogranicena na nepokrivenu potrebu regrutacije (potreba minus
     puske u Rezervi minus neisporuceni ugovori); ostatak manjka puskama ide
     redovnim redom, pa pokrivena regrutacija ne daje prioritet puskama za
-    postojecu formaciju. Ostatak
+    postojecu formaciju. Ako market nema nijednu ponudu puska, a tenderi su
+    ukljuceni, nepokrivena potreba regrutacije dobija tender (planTender) prije
+    stednje za skupi rod, pa budzet ne pada na nulu prije tendera. Ostatak
     budzeta se i dalje stedi za skupi rod, pa vojska s dovoljno puska moze
     na kraju kupiti taj rod. Manjak puska iz formacijske tablice bez cekajuce
     regrutacije ne mijenja redoslijed.
