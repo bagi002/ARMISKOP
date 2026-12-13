@@ -4789,4 +4789,11 @@ NextTurn723 -> AiPhases723 : catchUpAiTurnPhases (ai_phases_turn < turn_number -
 NextTurn723 -> NextTurn723 : executeSimulationNextTurn (osnovni obracun, commit)
 NextTurn723 -> AiPhases723 : runAiTurnPhases -> ai_phases_turn = turn_number
 
+' REQ-SW-728: industrija pri umjerenoj nezaposlenosti
+participant "premierTuningPolicy" as Tuning728
+participant "industryMinisterPlanner" as Industry728
+Tuning728 -> Tuning728 : nezaposlenost > 5% i < 10%: profiteer -> employer
+Tuning728 -> Industry728 : ciljevi employment + new_factory ukljuceni
+Industry728 -> Industry728 : nova fabrika u gradu bez posla ide prije dizanja nivoa
+
 @enduml

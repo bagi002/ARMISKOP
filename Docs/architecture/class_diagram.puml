@@ -11516,4 +11516,9 @@ class MemberRightsUi722 <<module>> {
   +memberRightsRows(rights)
 }
 
+class PremierTuningPolicy728 <<module>> {
+  +resolveTuning(profile, labor, universities) : { styles, params }
+  -isModerateSlack(labor) : boolean
+}
+
 @enduml

@@ -13571,3 +13571,16 @@
     poteza skip glasi "Stedi za univerzitet u gradu X: imamo A od B EUR"
     umjesto "Nema dovoljno novca…". Kada kasa stigne za cijenu, gradi se
     najvise jedan univerzitet po potezu (najveci grad).
+
+- id: REQ-SW-728
+  name: Industrija Zaposljavac i pri umjerenoj nezaposlenosti
+  status: In Review
+  refines: REQ-044
+  description: >
+    Dopuna REQ-SW-713 i REQ-SW-715 (Issue #23). Kada je nezaposlenost drzave
+    iznad 5% a ispod 10%, premijer industriju sa stila Profiter prebacuje na
+    Zaposljavaca, jer Profiter nema ciljeve "Zaposljavanje" i "Nova fabrika",
+    pa gradovi bez fabrike ostaju bez posla. Ostali stilovi i infrastruktura
+    ostaju po profilu; pravila za zategnuto (<= 3%) i labavo (>= 10%) trziste
+    se ne mijenjaju. Granica je strogo iznad 5%, jer ministar na samom pragu
+    trziste jos smatra zategnutim. Napomena odluke navodi nezaposlenost.

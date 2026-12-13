@@ -2913,4 +2913,9 @@ component "aiTurnPhasesService\n(runAiTurnPhases, catchUpAiTurnPhases; REQ-SW-72
 component "simulationNextTurnService" as NextTurn723
 NextTurn723 --> AiPhases723
 
+' REQ-SW-728: umjerena nezaposlenost
+component "premierTuningPolicy\n(5-10%: Profiter -> Zaposljavac; REQ-SW-728)" as Tuning728
+component "laborMarketPolicy\n(zategnuto 3%, umjereno 5%, labavo 10%)" as Labor728
+Tuning728 --> Labor728
+
 @enduml
