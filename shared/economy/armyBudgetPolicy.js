@@ -22,12 +22,6 @@ function splitMilitaryIncome(amount, shares) {
   return parts;
 }
 
-// Dio zajednickog rashoda (doprinos konfederaciji) koji placa kasa Vojska skida se vojskama istom podjelom kao priliv
-// (isto zaokruzivanje navise-nadolje), pa odbitak vojske nikad ne prelazi njen priliv iz istog poteza (REQ-SW-739).
-function splitMilitaryCharge(amount, shares) {
-  return splitMilitaryIncome(amount, shares);
-}
-
 function sumArmyShares(shares) {
   return shares.reduce((sum, entry) => sum + (Number(entry.percent) || 0), 0);
 }
@@ -78,7 +72,6 @@ export {
   resolveSpendableBalance,
   resolveUnassignedBalance,
   roundCents,
-  splitMilitaryCharge,
   splitMilitaryIncome,
   sumArmyShares,
   validateArmyShares

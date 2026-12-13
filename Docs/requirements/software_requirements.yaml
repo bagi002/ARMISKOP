@@ -13818,40 +13818,28 @@
     znaci da placa vlasnik grada. Diplomci i dalje pripadaju drzavi vlasniku grada.
 
 - id: REQ-SW-739
-  name: Doprinos konfederaciji se placa iz svih kasa
+  name: Doprinos konfederaciji je procenat priliva kase Spoljne obaveze
   status: In Review
   refines: REQ-003
   description: >
-    Dopunjava REQ-SW-307 (Issue #17): doprinos clanice konfederaciji je procenat
-    bruto prihoda koji se po procentima deli na sve kase, pa ga svaka kasa i placa
-    po istom procentu po kome prima priliv, a ne samo Spoljne obaveze. Raspored ne
-    zavisi od stanja kasa ni od redosleda obracuna, pa vazi i za prazne i negativne
-    kase. Svaka kasa placa doprinos najvise do priliva koji joj je u tom potezu
-    stvarno knjizen (tabela simulation_state_pot_turn_incomes: priliv, odbijeno,
-    dugovano), pa zaokruzivanje priliva po izvoru prihoda ne moze da skine vise
-    nego sto je kasa primila. Ako je doprinos naplacen prije ostalih prihoda
-    poteza, nenaplaceni dio kasa odbija iz kasnijeg priliva istog poteza, najvise
-    do iznosa tog priliva; ranije stanje kasa se nikad ne dira. Ukupan budzet
-    clanice smanjuje se tacno za zbir onoga sto su kase stvarno platile (odmah i
-    kasnije iz priliva), pa je ukupan budzet uvijek jednak zbiru kasa i
-    syncStatePots nema razliku koju bi preraspodijelio; nenaplaceni centi se
-    odbacuju. Konfederacija dobija tacno isti iznos koji je clanica stvarno
-    platila: budzet, knjiga rashoda clanice i knjiga prihoda konfederacije upisuju
-    se po svakom stvarnom placanju kasa (ne u punom planiranom iznosu), pa centi
-    ne nastaju ni nestaju. syncStatePots nikad ne spusta kasu Vojska ispod zbira budzeta
-    vojski (manjak ide u najvecu drugu kasu).
-    Prognoza koristi isto pravilo podjele (planExpenseDraw sa procentima kasa).
-    Za planiranje je doprinos odbitak od priliva, a ne obaveza jedne kase
-    (netSharedExpenses): minimum kasa, ministar finansija, prijedlog budzeta
-    premijera, pregled ministarstava i budzet odbrane racunaju sa prihodom poslije
-    doprinosa i samo sa sopstvenim obavezama kase. Dio koji placa kasa Vojska skida
-    se budzetima vojski po istim procentima kao priliv (REQ-SW-382), ali najvise
-    do priliva koji je toj vojski u tom potezu stvarno knjizen (zbir njenih
-    knjizenja priliva umanjen za ranije odbitke istog poteza); preostali centi
-    ostaju u nerasporedjenom dijelu kase Vojska. Zato odbitak nikad ne uzima
-    ranije rasporedjen novac vojske, a zbir budzeta vojski zbog doprinosa ne
-    prelazi kasu Vojska.
-    Odbitak se ne knjizi kao rashod vojske.
+    Dopunjava REQ-SW-307 (Issue #17, ispravka Issue #72): clanica konfederacije
+    daje konfederaciji contribution_percent priliva koji je u potezu stvarno
+    knjizen kasi Spoljne obaveze, a ne procenat ukupnog bruto prihoda ni budzeta.
+    Priliv te kase je njen procenat (REQ-SW-307) redovnih prihoda poteza
+    (teritorija, porez gradova, profit fabrika, porez dijaspore). Doprinos se
+    placa samo iz kase Spoljne obaveze: ona zbog njega ne moze otici u minus (dio
+    je njenog priliva), a ostale kase i budzeti vojski ostaju netaknuti i zadrzavaju
+    cio svoj priliv. Pri svakom knjizenju redovnog prihoda placa se razlika do
+    contribution_percent kumulativnog priliva kase Spoljne obaveze u tom potezu
+    (tabela simulation_state_pot_turn_incomes: priliv, placeno), pa zbir doprinosa
+    iznosi tacno taj procenat priliva bez obzira na broj izvora prihoda.
+    Konfederacija dobija tacno placeni iznos: rashod clanice, prihod konfederacije,
+    smanjenje budzeta clanice i povecanje budzeta konfederacije su jednaki.
+    Prognoza i pregled budzeta (loadStateTurnIncomes, obaveze Spoljnih obaveza)
+    koriste istu osnovu (bruto prihod x procenat kase Spoljne obaveze x
+    contribution_percent), pa korisnicki interfejs prikazuje isti iznos. Ranije
+    pravilo (procenat bruto prihoda, podijeljen na sve kase i vojske) vazilo je
+    samo u verziji 1.1.0 i vise ne vazi; postojece tabele ostaju, bez migracije.
 
 - id: REQ-SW-743
   name: Promjena boje drzave na mapi po godini ili dogadjaju
