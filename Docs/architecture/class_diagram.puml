@@ -8183,7 +8183,10 @@ class DiplomacyAccessRepository366 {
 }
 class DiplomacyWarHooks365 {
   +recordWarDeclared(simulationId, warId, sideA, sideB)
-  +recordWarJoined(simulationId, warId, joiners, opponents)
+  +recordWarJoined(simulationId, warId, joiners, opponents, side)
+  -createAllianceCalls(simulationId, warId, callers, participants, side, turn) ' REQ-SW-738: dedupe po (rat, pozivalac, primalac), jedan otvoren poziv po ratu i primaocu od aktivnog ucesnika iste strane
+  -closeStaleAllianceCalls(warId, turn) ' REQ-SW-738: poziv ciji pozivalac je napustio stranu (mir, kraj rata) zatvara se bez kazne
+  +isAllianceCallStale(offer) ' koristi istek i rucni odgovor (bez kazne, bez ulaska u rat)
   +recordPeaceSigned(simulationId, agreementId, exiting, active)
 }
 class DiplomacyEventHooks362 {

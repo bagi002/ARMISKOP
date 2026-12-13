@@ -94,7 +94,7 @@ async function joinWarParticipants(simulationId, warId, payload) {
     activeStateIds.add(stateId);
   }
 
-  await recordWarJoined(simulationId, warId, payload.participantIds, opposingStateIds);
+  await recordWarJoined(simulationId, warId, payload.participantIds, opposingStateIds, payload.side);
   await bumpWarVersion(warId);
   return Number(warRow.id);
 }

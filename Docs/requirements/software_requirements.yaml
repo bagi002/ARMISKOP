@@ -13700,6 +13700,25 @@
     grana i kratki commit koji se pokrece. Verzija igre je 1.0.0 (VERSION,
     backend/package.json, frontend/package.json).
 
+- id: REQ-SW-738
+  name: Ulazak u rat zove saveznike joinera
+  status: In Review
+  refines: REQ-043
+  description: >
+    Dopunjava REQ-SW-367 (Issue #35). Kada drzava udje u vec postojeci rat
+    (dodavanje ucesnika ili prihvacen alliance_call), svaki njen aktivni
+    saveznik dobija alliance_call (rok 1 potez) na istu stranu na koju je
+    joiner usao. Poziv se ne salje drzavi koja je vec u ratu, drzavi koja je
+    saveznik i nekog ucesnika suprotne strane (kontradikcija), drzavi koja je
+    od istog pozivaoca za taj rat vec dobila poziv (bilo kog statusa) niti
+    drzavi koja za taj rat vec ima otvoren poziv od drugog pozivaoca koji je
+    jos aktivan ucesnik na istoj strani (otvoren poziv drzave koja je izasla iz
+    rata, npr. zasebnim mirom, ne blokira novog pozivaoca; takav zastarjeli poziv se zatvara kao istekao bez
+    kazne za primaoca cim pozivalac napusti stranu (mir, kraj rata), a rucni odgovor
+    na njega nema efekta: nema kazne ni ulaska u rat). Par (rat,
+    pozivalac, primalac) je jedinstven, pa se lanac ulazaka zavrsava. Pri objavi rata isto pravilo vazi za pozive saveznicima
+    napadnute strane.
+
 - id: REQ-SW-733
   name: Prijem u konfederaciju glasanjem clanica (2/3)
   status: In Review
