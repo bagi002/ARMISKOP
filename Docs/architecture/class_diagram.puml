@@ -3228,6 +3228,7 @@ class MemberStanceSchedulePolicy670 <<shared>> {
 class MemberLeveragePolicy671 <<shared>> {
   .. snaga: re-export iz MemberStrengthPolicy685 ..
   +separatismScore(stance)
+  +secessionIntent(stance)
   +assessMemberLeverage({stance, strength})
   +resolveMemberLeaveFloor({stance, strength, leaveRelation})
 }
@@ -6844,6 +6845,18 @@ FeedbackBoardPage639 ..> FeedbackTicketService639 : legacy
 note right of GithubIssueClient724
   Tiketi = Issues; grana od dev;
   1 commit/Issue; PR u dev; CI
+end note
+class "GitHub PR" as ReviewPullRequest724 <<GitHub>> {
+  headCommit
+  obavezneCiProvjere
+  komentarPregleda
+  oznakaPregleda [0..1]
+}
+note right of ReviewPullRequest724
+  Pregled: potrebna ispravka
+  Pregled: spremno za spajanje
+  Pregled: ponovni pregled
+  (ponovni pregled -> ishod poslije pregleda novog commita)
 end note
 
 StateVitals259 ..> StateEducationCard250 : klik -> ?tab=education
