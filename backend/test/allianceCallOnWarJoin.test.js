@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { all } from './economyTestHarness.js';
+import { all, run } from './economyTestHarness.js';
 
 const { createSimulationRecord } = await import('./nationalityTestFactory.js');
 const { createWarRecord, addWarParticipantRecords } = await import('../src/services/simulationWarService.js');
@@ -40,4 +40,22 @@ test('joiner zove svoje saveznike na svoju stranu, bez kontradikcije i duplikata
   const created = (await calls(simulationId)).filter((row) => row.fromId === ids.C);
   assert.deepEqual(created.map((row) => row.toId), [ids.D]);
   assert.equal(JSON.parse(created[0].terms).side, 'B');
+});
+
+test('stari poziv od drugog pozivaoca ne blokira novog; otvoren poziv se ne udvostrucuje', async () => {
+  const { simulationId, ids, ally } = await setup();
+  await ally('B', 'E'); await ally('C', 'E'); await ally('D', 'E');
+  await createWarRecord(simulationId, {
+    name: 'Rat', sideAName: 'A', sideBName: 'B', sideAParticipantIds: [ids.A], sideBParticipantIds: [ids.B]
+  });
+  const [war] = await all('SELECT id FROM simulation_wars WHERE simulation_id = ?;', [simulationId]);
+  // B je (kao napadnut) pozvao E; poziv je odbijen i B je izasao iz rata.
+  await run("UPDATE simulation_treaty_offers SET status = 'rejected' WHERE simulation_id = ? AND kind = 'alliance_call';", [simulationId]);
+  await run("UPDATE simulation_war_participants SET status = 'exited' WHERE war_id = ? AND state_id = ?;", [war.id, ids.B]);
+
+  await addWarParticipantRecords(simulationId, war.id, { side: 'B', participantIds: [ids.C] });
+  assert.deepEqual((await calls(simulationId)).filter((row) => row.fromId === ids.C).map((row) => row.toId), [ids.E]);
+  // E sada ima otvoren poziv za ovaj rat: drugi joiner ga ne duplira.
+  await addWarParticipantRecords(simulationId, war.id, { side: 'B', participantIds: [ids.D] });
+  assert.equal((await calls(simulationId)).filter((row) => row.fromId === ids.D).length, 0);
 });
