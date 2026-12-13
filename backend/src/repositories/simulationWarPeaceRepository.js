@@ -14,6 +14,7 @@ import {
 } from './simulationWarPeaceWriteHelpers.js';
 import { loadActiveWarContext, withTransaction } from './simulationWarWriteHelpers.js';
 import { settleOccupationZones } from './simulationWarPeaceZoneRepository.js';
+import { closeStaleAllianceCalls } from './diplomacy/treatyOfferRepository.js';
 import { recordPeaceSigned } from './diplomacy/diplomacyWarHooks.js';
 
 function resolveExitingParticipants(payload, activeParticipantRows) {
@@ -91,6 +92,7 @@ async function insertPeaceAgreementRecord(simulationId, warId, payload) {
     await releaseParticipantEngagements(warId, exitingParticipantIds, simulation.turnNumber);
     await markParticipantsExited(exitingParticipantIds, agreementId, simulation, 'peace_agreement');
     await settleBattlesAffectedByExits(warId, exitingParticipantIds, simulation);
+    await closeStaleAllianceCalls(warId, simulation.turnNumber);
     await recordPeaceSigned(simulationId, agreementId, exitingParticipantIds.map((id) => participantRowById.get(id)), activeParticipantRows);
   }
 

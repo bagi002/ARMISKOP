@@ -7,7 +7,7 @@ import { applyEmbassyTurn } from '../embassy/embassyLifecycleRepository.js';
 import { ensureDiplomacySeeded } from './diplomacySeedRepository.js';
 import { adjustRelation, applyDiplomacyEvent, decayRelations } from './relationRepository.js';
 import { endTreaty, listActiveTreaties } from './treatyRepository.js';
-import { listPendingOffers, resolveOffer } from './treatyOfferRepository.js';
+import { isAllianceCallStale, listPendingOffers, resolveOffer } from './treatyOfferRepository.js';
 import { applySecessionPassageExpiry } from '../confederation/secessionPassageExpiryRepository.js';
 import {
   processDueConfederationCollapses,
@@ -36,6 +36,10 @@ async function settleDueOffers(simulationId, turn) {
     if (offer.kind === 'ultimatum') {
       if (await resolveOffer(offer.id, 'rejected', turn, 'Rok istekao')) await rejectUltimatum(simulationId, offer, turn, true);
     } else if (offer.kind === 'alliance_call') {
+      if (await isAllianceCallStale(offer)) {
+        await resolveOffer(offer.id, 'expired', turn, 'Pozivalac vise nije na strani poziva');
+        continue;
+      }
       if (await resolveOffer(offer.id, 'rejected', turn, 'Rok istekao')) await refuseAllianceCall(simulationId, offer, turn, true);
     } else {
       await resolveOffer(offer.id, 'expired', turn, 'Ponuda istekla');

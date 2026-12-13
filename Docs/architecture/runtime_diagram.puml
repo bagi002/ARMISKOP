@@ -2571,6 +2571,7 @@ participant "Rat, mir, krediti, UN, ugovori" as Events362
 participant "Stranica Diplomatija / kartica Odnosi (GM)" as DiplomacyUi371
 Events362 -> Diplomacy361 : objava rata -60 (pakt/savez sa napadnutim = broken, rep -25, -5 sa svima)
 Events362 -> Diplomacy361 : poziv saveznicima napadnute strane (alliance_call, rok 1 potez)
+Events362 -> Diplomacy361 : ulazak u rat (i prihvacen poziv) -> alliance_call saveznicima joinera na njegovu stranu (REQ-SW-738)
 Events362 -> Diplomacy361 : mir +20, grant +5..+15, kredit +5 / -20, UN isti glas +2, sankcija -15, ugovor rep +2
 DiplomacyUi371 -> Diplomacy361 : POST offers {sporazum | ultimatum}
 DiplomacyUi371 -> Diplomacy361 : POST offers/:id/accept
@@ -4726,6 +4727,18 @@ alt ime iz rasporeda i slobodno
   Names709 -> NameRepo709 : renameState + renameArmy (vojska sa imenom iz scenarija)
   Names709 -> NameRepo709 : insertStateNameChange -> hronika state_renamed
 end
+
+' REQ-SW-743: promjena boje drzave na mapi
+participant "stateColorScheduleService" as Colors743
+participant "stateColorScheduleRepository" as ColorRepo743
+Cab709 -> Colors743 : applyStateColorScheduleTurn (poslije promjene imena)
+Colors743 -> ColorRepo743 : listStateColorScheduleRows (boja, clanstvo u KF, color_manual)
+Colors743 -> Colors743 : resolveScheduledStateColor (godina, independence, federation_rump)
+alt !color_manual i trenutna boja == applied_color (igrac je nije mijenjao)
+  Colors743 -> ColorRepo743 : setStateColor -> simulation_states.color + applied_color (mapa je vraca)
+end
+participant "updateSimulationState (izmjena drzave)" as Edit743
+Edit743 -> ColorRepo743 : markStateColorManual (kada igrac promijeni boju)
 
 ' REQ-SW-710: istorijski gradovi pri startu partije
 participant "simulationRepository.createSimulation" as Create710

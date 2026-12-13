@@ -1,4 +1,5 @@
 import { all, run } from '../config/database.js';
+import { closeStaleAllianceCalls } from './diplomacy/treatyOfferRepository.js';
 import { resolveTerritorySettlement, normalizeDefeatedFront } from '../combat/territoryPolicy.js';
 import { parseJson } from '../models/simulationMapModel.js';
 import { returnAlliedTerritory } from './simulationAlliedTerritoryRepository.js';
@@ -164,6 +165,7 @@ async function completeWar(warId, { completionReason, simulation, exitReason, fi
     `,
     [simulation.turnNumber, simulation.currentYear, simulation.currentMonth, exitReason, warId]
   );
+  await closeStaleAllianceCalls(warId, simulation.turnNumber);
 
   await run(
     `

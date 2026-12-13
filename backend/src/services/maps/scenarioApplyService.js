@@ -17,6 +17,7 @@ import { createSimulationArmyRecord } from '../simulationArmyService.js';
 import { createSimulationArmyGroup } from '../../repositories/simulationArmyStructureGroupRepository.js';
 import { applyScenarioStateGoals } from '../government/nationalGoalApplyService.js';
 import { applyScenarioNameSchedules } from '../stateNames/stateNameScheduleService.js';
+import { applyScenarioColorSchedules } from '../stateNames/stateColorScheduleService.js';
 
 // Pripreme partije iz sablona (REQ-SW-579) uz scenario mape (REQ-SW-606, REQ-SW-608): vojske, AI mandati,
 // odnosi, sporazumi, pocetne UN clanice, nacionalni ciljevi i jednaka pocetna infrastruktura.
@@ -161,6 +162,7 @@ async function applyTemplateScenario(simulation, template, control, mode, scenar
   await applyStartingEconomy(simulation.id, scenario);
   await applyScenarioStateGoals(simulation, scenario);
   await applyScenarioNameSchedules(simulation, scenario);
+  await applyScenarioColorSchedules(simulation, scenario);
 }
 
 export { applyScenarioConfederationRules, applyTemplateScenario, prepareStates };

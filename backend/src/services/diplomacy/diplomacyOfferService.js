@@ -16,7 +16,7 @@ import {
 } from '../../repositories/diplomacy/diplomacyOfferOutcomes.js';
 import { applyDiplomacyEvent, findTurnNumber } from '../../repositories/diplomacy/relationRepository.js';
 import { findActiveTreaty, findTreaty, setTreatyNotice } from '../../repositories/diplomacy/treatyRepository.js';
-import { findOffer, findPendingOfferBetween, insertOffer, resolveOffer } from '../../repositories/diplomacy/treatyOfferRepository.js';
+import { findOffer, findPendingOfferBetween, insertOffer, isAllianceCallStale, resolveOffer } from '../../repositories/diplomacy/treatyOfferRepository.js';
 import { validateUltimatumDemand } from '../../repositories/diplomacy/ultimatumExecutionRepository.js';
 import { withTransaction } from '../../repositories/simulationWarWriteHelpers.js';
 import { conflictError, notFoundError, validationError } from '../warErrors.js';
@@ -94,6 +94,11 @@ async function answerDiplomacyOffer(simulationIdValue, offerIdValue, answer) {
     if (answer === 'withdraw') {
       if (offer.kind === 'alliance_call') throw conflictError('Poziv saveznika u rat se ne povlaci.', 'offer_not_withdrawable');
       await resolveOffer(offer.id, 'withdrawn', turn, 'Povucena');
+      return offer.id;
+    }
+    if (offer.kind === 'alliance_call' && (await isAllianceCallStale(offer))) {
+      // Pozivalac je izasao iz rata / sa strane poziva: odgovor nema efekta (bez kazne i bez ulaska u rat).
+      await resolveOffer(offer.id, 'expired', turn, 'Pozivalac vise nije na strani poziva');
       return offer.id;
     }
     if (answer === 'reject') {

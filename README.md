@@ -1712,6 +1712,17 @@ Kada su ukljucene sve opcije upravljanja, drzava sama radi i radnje koje je rani
   NSR Albanija (1976) i Republika Albanija (1991), SR Rumunija (1965) i Rumunija (1990).
 - Editor mapa: korak Scenario, sekcija **Promjena imena**.
 
+### Promjena boje drzave na mapi (REQ-SW-743)
+- Scenario mape (`colorSchedule`) moze mijenjati boju drzave od neke godine i/ili posle dogadjaja (isti uslovi kao
+  kod imena: `independence`, `federation_rump`). Boja se upisuje u partiju, pa ostaje u snimku; rucno odabrana boja
+  se ne dira. Balkan 1960: svaka republika SFRJ pri izlasku iz federacije dobija svoju boju.
+- Editor mapa: korak Scenario, sekcija **Promjena boje**.
+- Partija u toku nastala prije ove izmjene (zaustavi igru; bez `--apply` samo plan):
+
+```bash
+node backend/scripts/addSimulationColorSchedule.js 253 --apply
+```
+
 ### Jurisdikcija i gerila vlade u egzilu (REQ-SW-697..703)
 - **Jurisdikcija:** vlada u egzilu vlada samo jednom drzavom. Za vladu koju je osnovao sponzor to je izabrana
   drzava dijaspore; za vladu nastalu okupacijom to je drzava u cijim gradovima zivi najvise njene nacionalnosti
