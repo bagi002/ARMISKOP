@@ -106,6 +106,16 @@ test('RV i PVO: puk od jedinica istog tipa, avijacija bez ogranicenja udaljenost
   assert.match(groups[0].reason, /eskadrila|puk/);
 });
 
+test('REQ-SW-730: dvije eskadrile istog tipa cine puk, treca se kasnije pripaja, tipovi se ne mijesaju', () => {
+  const air = (id, type, parentId = AIR) => unit(id, type, cellOf(id % 50, 5), parentId);
+  // Sastav JNA iz tiketa: 2 aviation + 1 helicopter + 1 PVO.
+  const { army, world } = setup([air(70, 'aviation'), air(71, 'aviation'), air(72, 'helicopter'), air(73, 'air_defense')]);
+  const groups = ofKind(planHierarchy(army, world), 'group');
+  assert.deepEqual(groups.map((action) => [...action.memberIds].sort()), [[70, 71]]);
+  const next = setup([holding(80, AIR), air(81, 'aviation', 80), air(82, 'aviation', 80), air(83, 'aviation'), air(84, 'helicopter')]);
+  assert.deepEqual(planHierarchy(next.army, next.world).map((action) => [action.kind, action.groupId, action.parentGroupId]), [['attach', 83, 80]]);
+});
+
 test('jedinica u bici ili u fazi ulaska u rezervni sastav se ne premjesta', () => {
   const { army, world } = setup([
     unit(10, 'infantry', cellOf(5, 5), GROUND, { engagedBattleId: 9 }), unit(11, 'infantry', cellOf(5, 6), GROUND, { phase: 'entering' }),

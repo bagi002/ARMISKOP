@@ -13598,3 +13598,15 @@
     ceka, ponuda je odbijena u zadnjih 8 poteza, sa ciljem smo u ratu ili on
     ratuje protiv naseg saveznika. Predlog u izvjestaju nosi "nacionalni cilj".
     Druga strana i dalje odlucuje po svojim pragovima.
+
+- id: REQ-SW-730
+  name: Puk u RV i PVO vec od dvije jedinice istog tipa
+  status: In Review
+  refines: REQ-046
+  description: >
+    Dopuna REQ-SW-517 i REQ-SW-718 (Issue #43). U vidu RV i PVO general pravi
+    puk vec od 2 jedinice istog tipa (najvise 3 pri osnivanju), kao sto na
+    kopnu brigada nastaje od 2 manevarske. Nove jedinice istog tipa se kasnije
+    pripajaju do 4. Tipovi (avijacija, helikopteri, PVO) se ne mijesaju, pa
+    jedina jedinica svog tipa ostaje neposredno u vidu. Puk podrske u KoV i
+    visi nivoi i dalje traze 3 clana.

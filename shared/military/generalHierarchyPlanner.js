@@ -14,6 +14,8 @@ const DEFAULT_BRIGADE_KM = 150;
 // samo od jedinica koje su vec blizu; bez toga rasporedjeni bataljoni nikad ne postanu brigada (REQ-SW-718).
 const PEACE_RADIUS_FACTOR = 3;
 const MIN_BRIGADE_MANEUVER = 2;
+// RV i PVO: vojske obicno imaju 1-2 eskadrile po tipu, pa je i puk vec od 2 jedinice istog tipa (REQ-SW-730).
+const MIN_BRIGADE_AIR = 2;
 
 // Brigada: manevarske jedinice i najvise jedna jedinica podrske; bez manevarskih (i u RV i PVO) samo jedan tip.
 function fitsBrigade(types, branchKind) {
@@ -66,12 +68,13 @@ function emitGroup(ctx, branch, level, members) {
   });
 }
 
-function formTriples(ctx, branch, level, pool, sameKind) {
+// Grupe do 3 clana; minSize je najmanji broj clanova (podrazumijevano puna trojka).
+function formTriples(ctx, branch, level, pool, sameKind, minSize = GROUP_SIZE) {
   const left = [...pool];
-  while (left.length >= GROUP_SIZE && ctx.actions.length < MAX_ACTIONS) {
+  while (left.length >= minSize && ctx.actions.length < MAX_ACTIONS) {
     const seed = left.shift();
     const near = nearest(ctx, seed, left.filter((node) => sameKind(node, seed)), level).slice(0, GROUP_SIZE - 1);
-    if (near.length < GROUP_SIZE - 1) continue;
+    if (near.length < minSize - 1) continue;
     near.forEach((node) => left.splice(left.indexOf(node), 1));
     emitGroup(ctx, branch, level, [seed, ...near]);
   }
@@ -80,7 +83,7 @@ function formTriples(ctx, branch, level, pool, sameKind) {
 // Mjesovita brigada: 2-3 manevarske jedinice i najbliza jedinica podrske; ostatak podrske u brigade istog tipa.
 function formBrigades(ctx, branch, pool) {
   const sameType = (left, right) => left.unitType === right.unitType;
-  if (branch.branchKind === 'air') return formTriples(ctx, branch, 0, pool, sameType);
+  if (branch.branchKind === 'air') return formTriples(ctx, branch, 0, pool, sameType, MIN_BRIGADE_AIR);
   const maneuver = pool.filter((node) => isManeuver(node.unitType));
   const support = pool.filter((node) => !isManeuver(node.unitType));
   while (maneuver.length >= 2 && ctx.actions.length < MAX_ACTIONS) {

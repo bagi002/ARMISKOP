@@ -2006,6 +2006,7 @@ node backend/scripts/setSimulationGoals.js <simulationId> balkan-1997-2011 --app
 - Premijer prebacuje industriju sa Profitera na Zaposljavaca vec iznad 5% nezaposlenosti, pa i gradovi bez fabrike
   dobijaju posao (REQ-SW-728).
 - Drzava sa nacionalnim ciljem "Saveznistvo" zaista nudi savez ciljnoj drzavi, uz prag odnosa nizi za 5 (REQ-SW-729).
+- General u RV i PVO pravi puk vec od 2 eskadrile istog tipa (REQ-SW-730).
 
 ### Konfederacija i prekinut obracun (REQ-SW-722, REQ-SW-723)
 - Odnosi -> Konfederacija: uz svaku clanicu se vidi doprinos, UN i vojska koje joj KF dozvoljava.
@@ -2667,7 +2668,7 @@ Pretvaranje jedinice u holding (REQ-SW-514): broj ljudi svake nove jedinice je s
 
 AI general i ministar odbrane (REQ-SW-515, REQ-SW-516): general raspisuje tender za avione/helikoptere (i drugi rod) kada ih nema na marketu, a vojsci trebaju; manjak kupuje i od alternativnih ponuda kada najbolja ne daje dovoljno komada; popuna ne prijavljuje prazne radnje; visak pusaka postaje pjesadija. Ministar odbrane konfederacije vidi front i granicu preko teritorije clanica.
 
-Hijerarhija vojske kod generala (REQ-SW-517): opcija Reorganizacija gradi strukturu koja raste sa vojskom. U svakom vidu bliske jedinice cine mjesovite brigade (2-3 manevarska bataljona i artiljerija), u RV i PVO pukove istog tipa; slobodna jedinica se pripaja najblizoj nepopunjenoj brigadi, a formacija sa jednom podjedinicom se rasformira. Kada vid ima bar 12 jedinica brigade se grupisu u divizije, a od 36 jedinica divizije u armije (parametri opcije, kao i radijus brigade, podrazumijevano 150 km). Razbijena jedinica ostaje u svojoj brigadi kao dva bataljona.
+Hijerarhija vojske kod generala (REQ-SW-517): opcija Reorganizacija gradi strukturu koja raste sa vojskom. U svakom vidu bliske jedinice cine mjesovite brigade (2-3 manevarska bataljona i artiljerija), u RV i PVO pukove istog tipa (vec od 2 jedinice); slobodna jedinica se pripaja najblizoj nepopunjenoj brigadi, a formacija sa jednom podjedinicom se rasformira. Kada vid ima bar 12 jedinica brigade se grupisu u divizije, a od 36 jedinica divizije u armije (parametri opcije, kao i radijus brigade, podrazumijevano 150 km). Razbijena jedinica ostaje u svojoj brigadi kao dva bataljona.
 
 Rast vojske iz viska novca (REQ-SW-518): general zadrzava sigurnosnu rezervu (podrazumijevano 10 poteza obaveza vojske), a polovinu novca iznad nje trosi na dodatne nove jedinice po sastavu vojske, i kada je vojska vec dostigla cilj susjeda (najvise 6 jedinica u planu). Skupa jedinica (npr. oklopna) ceka da se visak skupi. Parametri su u opciji Kupovina naoruzanja.
 

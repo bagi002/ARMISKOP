@@ -4804,4 +4804,8 @@ Treaty729 -> Policy729 : pickGoalAlliance (prag - 5 uz favor >= 3)
 Treaty729 -> Policy729 : bez pogotka: pickTreatyProposal (ostali sporazumi)
 Treaty729 -> Treaty729 : createDiplomacyOffer(kind: alliance)
 
+' REQ-SW-730: puk u RV i PVO
+participant "generalHierarchyPlanner" as Hier730
+Hier730 -> Hier730 : formBrigades(air) -> formTriples(minSize 2, isti tip)
+
 @enduml

@@ -11526,4 +11526,9 @@ class ForeignTreatyPolicy729 <<module>> {
   +pickTreatyProposal(candidates, params, goalBias)
 }
 
+class GeneralHierarchyPlanner730 <<module>> {
+  MIN_BRIGADE_AIR = 2
+  -formTriples(ctx, branch, level, pool, sameKind, minSize)
+}
+
 @enduml

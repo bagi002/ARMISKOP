@@ -2925,4 +2925,7 @@ component "nationalGoalRepository" as GoalRepo729
 TreatyHandler729 --> GoalRepo729 : ciljevi alliance_with
 TreatyHandler729 --> TreatyPolicy729
 
+' REQ-SW-730: puk u RV i PVO od 2 jedinice
+component "generalHierarchyPlanner\n(RV i PVO: puk od 2 istog tipa; REQ-SW-730)" as Hier730
+
 @enduml
