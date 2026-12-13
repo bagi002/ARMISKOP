@@ -11574,4 +11574,14 @@ class JoinVoteService733 <<service>> {
 }
 JoinVoteService733 --> JoinVotePolicy733
 
+' REQ-SW-737: odrzavanje univerziteta koje je gradila konfederacija
+class SimulationUniversityRepository737 <<repository>> {
+  +insertUniversity(simulationId, cityId, { builderStateId, ... })
+  +listSimulationUniversities(simulationId) : { upkeepStateId, upkeepConfederationName, ... }[]
+}
+class TurnUniversities737 <<service>> {
+  +chargeAndDecayUniversities(universities, cityById, map, stats, bonusMap)
+}
+TurnUniversities737 ..> SimulationUniversityRepository737 : upkeepStateId
+
 @enduml
