@@ -11418,6 +11418,26 @@ class StateNameScheduleRepository709 {
 StateNameScheduleService709 --> MapScenarioNameSchedule709
 StateNameScheduleService709 --> StateNameScheduleRepository709
 
+' REQ-SW-743
+class MapScenarioColorSchedule743 <<module>> {
+  +normalizeScenarioColorSchedules()
+  +resolveScheduledStateColor(baseColor, schedule, facts)
+  +isScheduleOwnedColor(current, appliedColor)
+}
+class StateColorScheduleService743 {
+  +applyScenarioColorSchedules(simulation, scenario)
+  +applyStateColorScheduleTurn(simulationId)
+}
+class StateColorScheduleRepository743 {
+  +saveStateColorSchedule()
+  +listStateColorScheduleRows()
+  +setStateColor()
+  +markStateColorManual() : iz izmjene drzave
+}
+StateColorScheduleService743 --> MapScenarioColorSchedule743
+StateColorScheduleService743 --> StateColorScheduleRepository743
+MapScenarioColorSchedule743 ..> MapScenarioNameSchedule709 : isti uslovi (isEntryActive)
+
 ' REQ-SW-710 / REQ-SW-711 / REQ-SW-712
 class CityPlanPolicy710 <<module>> {
   +MAX_NAMED_CITIES_PER_STATE = 40
