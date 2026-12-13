@@ -60,13 +60,27 @@ test('zbir je 100 i obavezno je netaknuto za svaki ostatak priliva, i najmanji',
   for (let foreign = 0; foreign <= 100; foreign += 1) {
     for (const inertia of [false, true]) {
       const { shares, lines } = memberBudget({ foreign, inertia });
-      const remaining = 100 - foreign;
+      const mandatory = lines.find((line) => line.key === 'foreign').mandatory;
+      const remaining = 100 - Math.ceil((mandatory / 141_000) * 100);
       assert.equal(sumShares(shares), 100, `doprinos ${foreign}%`);
       assert.ok(lines.every((line) => Number.isInteger(line.share) && line.share >= 0));
       assert.ok(shares.foreign >= foreign, `doprinos ${foreign}% dobio ${shares.foreign}%`);
       if (remaining >= 2) assert.ok(shares.industry >= 1, `industrija na nuli pri ostatku ${remaining}%`);
+      assert.ok(shares.education >= remaining / 2, `obrazovanje ${shares.education}% od ${remaining}%, inercija ${inertia}`);
       if (!inertia) assert.ok(shares.education <= Math.ceil(remaining / 2) + 1, `obrazovanje ${shares.education}% od ${remaining}%`);
     }
+  }
+});
+
+test('redovni ciklus: inercija i korekcija minimuma ne spustaju dodijeljeni udio ispod prednosti', () => {
+  const starts = [{ foreign: 93, industry: 5, education: 1, infrastructure: 1 }, { foreign: 99, industry: 1 }, { industry: 100 }, { military: 100 }];
+  for (const start of starts) {
+    const { shares, lines, notes } = memberBudget({ inertia: true, shares: { ...zero, ...start } });
+    assert.ok(shares.education >= 5, `obrazovanje ${shares.education}% iz ${JSON.stringify(start)}`);
+    assert.equal(lines.find((line) => line.key === 'education').share, shares.education);
+    assert.ok(shares.foreign >= 91 && shares.industry >= 1, JSON.stringify(shares));
+    assert.equal(sumShares(shares), 100);
+    assert.ok(notes.some((note) => note.includes('Prednost: Obrazovanje dobija najmanje 5%')));
   }
 });
 

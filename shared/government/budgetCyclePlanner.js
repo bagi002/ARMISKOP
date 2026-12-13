@@ -1,7 +1,7 @@
 import { allocateLargestRemainder } from '../economy/largestRemainder.js';
 import { applyMinimumShares, resolveMinimumShares } from '../economy/stateBudgetMinimumPolicy.js';
 import { BUDGET_KEYS, STATE_BUDGET, completeShares, resolveBudgetLabel } from '../economy/stateBudgetPolicy.js';
-import { applyPriorityFloors } from './budgetPriorityFloor.js';
+import { applyPriorityFloors, withPriorityMinimums } from './budgetPriorityFloor.js';
 import { resolveProfileWeight } from './strategyProfiles.js';
 
 // Civilna ministarstva smiju primati priliv preko zelja; vojska i spoljni ne (REQ-SW-507, REQ-SW-549).
@@ -154,14 +154,14 @@ function planStateBudget(input) {
   if (incomeCycle <= 0) return { shares: current, lines, notes: ['Nema ocekivanog priliva; procenti ostaju isti.'] };
   const mandatory = mandatoryPercents(needs, incomeCycle);
   const remaining = 100 - mandatory.reduce((sum, value) => sum + value, 0);
-  const { split, leftover, investFallback, priorityNotes } = applyPriorityFloors(
+  const { split, leftover, investFallback, floors, priorityNotes } = applyPriorityFloors(
     splitByNeed, remaining, lines, incomeCycle, BUDGET_KEYS.map((key) => current[key])
   );
   const parts = allocateLargestRemainder(100, BUDGET_KEYS.map((key, index) => mandatory[index] + split[index]));
   const target = Object.fromEntries(BUDGET_KEYS.map((key, index) => [key, parts[index]]));
   const decided = input.inertia ? applyInertia(target, current, lines, mandatory) : target;
   const minimums = resolveMinimumShares({ mandatory: input.mandatoryNext, balances: input.balances, expectedIncome: input.expectedIncome });
-  const { shares } = applyMinimumShares(decided, minimums);
+  const { shares } = applyMinimumShares(decided, withPriorityMinimums(minimums, lines, mandatory, floors));
   lines.forEach((line) => { line.share = shares[line.key]; });
   const notes = [
     `Prognoza priliva za ${input.cycleTurns} poteza: ${Math.round(incomeCycle).toLocaleString('sr-RS')} EUR.`,

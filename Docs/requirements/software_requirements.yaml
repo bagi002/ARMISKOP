@@ -13700,7 +13700,9 @@
     ostalim kasama (applyPriorityFloors). Fali se racuna od stvarnog stanja kase
     do iznosa pri kom ministar smije platiti (procenat kase i rezerva iz
     mandata; Uravnotezen 75% -> 200.000 EUR za cijenu 150.000 EUR). Obavezno se
-    pokriva prvo, a zbir procenata ostaje 100. Prednosti nema kada vojska ulaze
+    pokriva prvo, a zbir procenata ostaje 100. Granica (zaokruzena na cijeli
+    procenat navise) vazi za konacno dodijeljeni udio, i posle inercije i
+    zavrsne korekcije minimuma (withPriorityMinimums). Prednosti nema kada vojska ulaze
     visak (rat / separatizam), kada mandat ne gradi univerzitet, kada bi po
     mandatu trebalo vise od dvije cijene, niti za vladu u egzilu. Napomena
     odluke navodi prednost i iznos koji jos fali.

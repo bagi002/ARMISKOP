@@ -4749,6 +4749,7 @@ Proposal715 -> Situation715 : loadBudgetSituation -> faktori (nezaposlenost, uni
 Proposal715 -> Proposal715 : resolveFirstUniversityPriority -> { need } dok nema univerziteta (REQ-SW-736)
 Proposal715 -> Cycle715 : planStateBudget(tezina profila x faktor, inertia)
 Cycle715 -> Cycle715 : applyPriorityFloors: Obrazovanje bar 50% ostatka, najvise need (REQ-SW-736)
+Cycle715 -> Cycle715 : inercija -> applyMinimumShares(withPriorityMinimums): granica i obavezno ostaju (REQ-SW-736)
 Cycle715 --> Proposal715 : procenti kasa (water-filling, visak civilnim, 30% inercije)
 
 ' REQ-SW-717: UN taksa
