@@ -88,14 +88,18 @@ function planTender(army, params, category, rest, budget) {
 
 // Kljucno naoruzanje planiranih rodova (army.forceUnits, REQ-SW-498) kupuje se prvo, inace ga puske i oklop
 // uvijek pretekne u budzetu i RV/PVO nikad ne nastanu.
-// Puske za regrutaciju koja ceka (vojnici tezeg naoruzanja u Rezervi, nove jedinice po sastavu) idu prije njih
-// (REQ-SW-740), pa stednja za skupi rod ne proguta budzet; ostatak se i dalje stedi za skupi rod.
-function resolveBuyOrder(army, gaps) {
-  const rifleNeed = sumReserveSoldierNeeds(army.reserveCounts) + (army.forceWeapons ? army.forceWeapons.small_arms ?? 0 : army.forceRifles ?? 0);
-  const rifles = rifleNeed > 0 && gaps.small_arms > 0 ? ['small_arms'] : [];
+function resolveBuyOrder(army) {
   const first = (army.forceUnits ?? []).map((unitType) => HEAVY_UNIT_TYPES.find((entry) => entry.unitType === unitType)?.category)
     .filter(Boolean);
-  return [...new Set([...rifles, ...first, ...WEAPON_CATEGORY_ORDER])];
+  return [...new Set([...first, ...WEAPON_CATEGORY_ORDER])];
+}
+
+// Nepokrivena potreba puska za regrutaciju koja ceka (vojnici tezeg naoruzanja u Rezervi, nove jedinice po sastavu)
+// poslije puska u Rezervi i neisporucenih ugovora (REQ-SW-740).
+function resolveRecruitRifleGap(army) {
+  const need = sumReserveSoldierNeeds(army.reserveCounts)
+    + (army.forceWeapons ? army.forceWeapons.small_arms ?? 0 : army.forceRifles ?? 0);
+  return Math.max(0, need - (army.reserveCounts?.small_arms ?? 0) - (army.pendingByCategory?.small_arms ?? 0));
 }
 
 function candidateList(offer) {
@@ -165,7 +169,16 @@ function planBuy(army, params) {
   const actions = planCancelLate(army, params);
   const skipped = [];
   const tendered = new Set();
-  for (const category of resolveBuyOrder(army, gaps)) {
+  // Puske za regrutaciju koja ceka kupuju se prije skupog roda, ali samo do nepokrivene potrebe (REQ-SW-740);
+  // ostatak puska i budzeta ide redovnim redom (stednja REQ-SW-721 ostaje).
+  const rifleLimit = Math.min(gaps.small_arms, resolveRecruitRifleGap(army));
+  if (rifleLimit > 0 && army.offers.small_arms) {
+    const { buys, spent } = planCategoryBuys('small_arms', army.offers.small_arms, rifleLimit, params, budget);
+    budget -= spent;
+    actions.push(...buys);
+    gaps.small_arms -= buys.reduce((sum, buy) => sum + buy.quantity, 0);
+  }
+  for (const category of resolveBuyOrder(army)) {
     if (gaps[category] <= 0) continue;
     const offer = army.offers[category];
     if (offer) {

@@ -13459,7 +13459,11 @@
     Dopuna REQ-SW-721. Kada regrutacija ceka puske (vojnici tezeg naoruzanja
     u Rezervi ili puske po sastavu vojske, forceWeapons/forceRifles) i postoji
     manjak puska, planBuy kupuje small_arms prije rodova iz forceUnits, pa
-    stednja za skupi komad (npr. avion) ne proguta cijeli budzet. Ostatak
+    stednja za skupi komad (npr. avion) ne proguta cijeli budzet. Prioritetna
+    kupovina je ogranicena na nepokrivenu potrebu regrutacije (potreba minus
+    puske u Rezervi minus neisporuceni ugovori); ostatak manjka puskama ide
+    redovnim redom, pa pokrivena regrutacija ne daje prioritet puskama za
+    postojecu formaciju. Ostatak
     budzeta se i dalje stedi za skupi rod, pa vojska s dovoljno puska moze
     na kraju kupiti taj rod. Manjak puska iz formacijske tablice bez cekajuce
     regrutacije ne mijenja redoslijed.

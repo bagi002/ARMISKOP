@@ -96,6 +96,23 @@ test('stednja za skupi rod ne guta budzet kad regrutacija ceka puske (REQ-SW-740
   assert.ok(rich.some((action) => action.category === 'aircraft'));
 });
 
+test('pokrivena regrutacija ne daje prioritet puskama za postojecu formaciju (REQ-SW-740)', () => {
+  const offers = {
+    aircraft: { productId: 1, name: 'F-15CE', price: 31112, maxQuantity: 10 },
+    small_arms: { productId: 9, name: 'Puska', price: 10, maxQuantity: 9999 }
+  };
+  const army = {
+    groups: [unit(1, 'aviation', { capacity: { aircraft: 4 } }), unit(2, 'infantry', { capacity: { small_arms: 500 } })],
+    reserveCounts: { small_arms: 300 }, pendingByCategory: {}, spendable: 2000, offers, forceWeapons: { small_arms: 300 }, forceUnits: ['aviation']
+  };
+  const plan = planBuy(army, BUY_PARAMS);
+  assert.equal(plan.actions.filter((action) => action.kind === 'buy').length, 0);
+  assert.ok(plan.skipped.some((text) => text.includes('stedi') && text.includes('F-15CE')));
+  // Ugovorene isporuke pokrivaju dio: prioritet samo za nepokriven ostatak (100 od 300 potrebnih).
+  const part = planBuy({ ...army, reserveCounts: {}, pendingByCategory: { small_arms: 200 }, groups: [army.groups[0]], spendable: 5000 }, BUY_PARAMS);
+  assert.deepEqual(part.actions.filter((action) => action.kind === 'buy').map((action) => [action.category, action.quantity]), [['small_arms', 100]]);
+});
+
 test('popuna ne planira jedinicu kojoj prethodne uzmu svo naoruzanje iz Rezerve', () => {
   const army = {
     reserveCounts: { pvo: 2 },
