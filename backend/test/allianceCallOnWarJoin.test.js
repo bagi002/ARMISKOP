@@ -74,3 +74,22 @@ test('otvoren poziv drzave koja je izasla iz rata ne blokira novog pozivaoca', a
   await addWarParticipantRecords(simulationId, war.id, { side: 'B', participantIds: [ids.C] });
   assert.deepEqual((await calls(simulationId)).filter((row) => row.fromId === ids.C).map((row) => row.toId), [ids.E]);
 });
+
+test('istek: zastarjeli poziv se zatvara bez kazne, novi poziv kaznjava samo jednom', async () => {
+  const { simulationId, ids, ally } = await setup();
+  const { applyDiplomacyTurn } = await import('../src/repositories/diplomacy/diplomacyTurnRepository.js');
+  await ally('B', 'E'); await ally('C', 'E');
+  await createWarRecord(simulationId, {
+    name: 'Rat', sideAName: 'A', sideBName: 'B', sideAParticipantIds: [ids.A], sideBParticipantIds: [ids.B, ids.D]
+  });
+  const [war] = await all('SELECT id FROM simulation_wars WHERE simulation_id = ?;', [simulationId]);
+  // B potpisuje separatni mir i izlazi, D ostaje na strani B; C ulazi i zove E.
+  await run("UPDATE simulation_war_participants SET status = 'exited' WHERE war_id = ? AND state_id = ?;", [war.id, ids.B]);
+  await addWarParticipantRecords(simulationId, war.id, { side: 'B', participantIds: [ids.C] });
+  const rows = () => all("SELECT from_state_id AS fromId, status FROM simulation_treaty_offers WHERE simulation_id = ? AND kind = 'alliance_call' AND to_state_id = ? ORDER BY id;", [simulationId, ids.E]);
+  assert.deepEqual((await rows()).map((row) => row.fromId), [ids.B, ids.C]);
+  const penalties = async () => (await all("SELECT id FROM simulation_relation_events WHERE simulation_id = ? AND kind = 'alliance_refused';", [simulationId])).length;
+  await applyDiplomacyTurn(simulationId, { turnNumber: 99 });
+  assert.deepEqual((await rows()).map((row) => row.status), ['expired', 'rejected']);
+  assert.equal(await penalties(), 1);
+});

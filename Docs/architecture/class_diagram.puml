@@ -8172,6 +8172,7 @@ class DiplomacyWarHooks365 {
   +recordWarDeclared(simulationId, warId, sideA, sideB)
   +recordWarJoined(simulationId, warId, joiners, opponents, side)
   -createAllianceCalls(simulationId, warId, callers, participants, side, turn) ' REQ-SW-738: dedupe po (rat, pozivalac, primalac), jedan otvoren poziv po ratu i primaocu od aktivnog ucesnika iste strane
+  -isCallerOffSide(offer) ' REQ-SW-738: istek poziva ciji pozivalac je napustio stranu zatvara se bez kazne
   +recordPeaceSigned(simulationId, agreementId, exiting, active)
 }
 class DiplomacyEventHooks362 {
