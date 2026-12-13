@@ -1936,10 +1936,13 @@ Kada su ukljucene sve opcije upravljanja, drzava sama radi i radnje koje je rani
 ## Pokretanje
 1. Pokreni aplikaciju iz root foldera:
    `./start.sh`
-2. `start.sh` startuje backend na `http://localhost:3001` i frontend na `http://localhost:5173`,
+2. `start.sh` se uvijek izvrsava sa grane `main` (REQ-SW-734): ako je aktivna druga grana i nema nesacuvanih izmjena
+   pracenih fajlova, sam radi `git switch main` (bez pull-a) i nastavlja; sa izmjenama ispisuje poruku i staje (exit 1).
+   Ispisuje granu i kratki commit koji se pokrece.
+3. `start.sh` startuje backend na `http://localhost:3001` i frontend na `http://localhost:5173`,
    ispisuje **Feedback board** (`http://localhost:3001/feedback-board/`) i link na
    **GitHub Issues** (tiketi; REQ-SW-636/639/724). Tok rada: `CONTRIBUTING.md`.
-3. Za kreiranje Issue-a iz igre podesi `ARMISKOP_GITHUB_TOKEN` / `GITHUB_TOKEN` ili `gh auth login`.
+4. Za kreiranje Issue-a iz igre podesi `ARMISKOP_GITHUB_TOKEN` / `GITHUB_TOKEN` ili `gh auth login`.
 
 ## Scenarij Balkan 1960 (REQ-SW-564)
 Jednokratna seed skripta pravi novu simulaciju "Balkan 1960" sa ugradjenom

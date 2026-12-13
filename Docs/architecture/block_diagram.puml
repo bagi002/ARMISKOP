@@ -2934,4 +2934,7 @@ component "generalHierarchyPlanner\n(planOverflow: peti clan pune brigade; REQ-S
 ' REQ-SW-732: napomene praznih izvjestaja
 component "generalPlanNotes\n(explainRefill, explainHierarchy; REQ-SW-732)" as Notes732
 
+' REQ-SW-734: start.sh na main grani
+component "start.sh\n(provjera grane, git switch main; REQ-SW-734)" as Start734
+
 @enduml

@@ -11542,4 +11542,9 @@ class GeneralPlanNotes732 <<module>> {
   +explainHierarchy(army, world, params, actions) : string[]
 }
 
+class StartScript734 <<script>> {
+  +ensureMainBranch() : void
+  +exec(self) : void
+}
+
 @enduml

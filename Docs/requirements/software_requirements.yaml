@@ -13638,3 +13638,16 @@
     izvrsenjem ne premjesti nijedan komad prijavljuje da Rezerva nema odgovarajuce
     oruzje, a defense.generals bez vojske navodi razlog (konfederacija ili da
     drzava nema vojsku).
+
+- id: REQ-SW-734
+  name: start.sh uvijek pokrece igru sa main grane
+  status: In Review
+  refines: REQ-002
+  description: >
+    Skripta start.sh prelazi u svoj folder i, ako je repozitorijum na grani koja
+    nije main, bez nesacuvanih izmjena pracenih fajlova radi git switch main (bez
+    pull-a, stash-a i prisile) i ponovo pokrece main verziju skripte; sa izmjenama
+    ispisuje poruku sa imenom grane i izlazi sa kodom 1 bez ikakve promjene.
+    Neuspjeh prebacivanja je greska (exit 1), a promjenljiva okruzenja sprjecava
+    beskonacno ponovno pokretanje. Na main grani se nastavlja i sa izmjenama.
+    Ispisuju se grana i kratki commit koji se pokrece.

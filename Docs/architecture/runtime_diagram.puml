@@ -4819,4 +4819,12 @@ participant "generalPlanNotes" as Notes732
 Notes732 -> Notes732 : planRefill == [] -> explainRefill (skipped)
 Notes732 -> Notes732 : planReorganize -> explainHierarchy (slobodne jedinice pod vidom)
 
+' REQ-SW-734: start.sh na main grani
+participant "start.sh" as Start734
+participant "git" as Git734
+Start734 -> Git734 : rev-parse --abbrev-ref HEAD
+Start734 -> Git734 : status --porcelain (pracene izmjene?)
+Start734 -> Git734 : switch main (samo ako je cisto)
+Start734 -> Start734 : exec start.sh sa main grane
+
 @enduml

@@ -1,6 +1,33 @@
 #!/bin/bash
 set -e
 
+# Igra se uvijek pokrece sa main grane (REQ-SW-734).
+cd "$(dirname "$(readlink -f "$0")")"
+SELF="$(pwd)/$(basename "$(readlink -f "$0")")"
+if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+  CURRENT_BRANCH="$(git rev-parse --abbrev-ref HEAD)"
+  if [ "$CURRENT_BRANCH" != "main" ]; then
+    if [ -n "${ARMISKOP_ON_MAIN_RETRY:-}" ]; then
+      echo "[ARMISKOP] Greska: prebacivanje na main nije uspjelo (grana: ${CURRENT_BRANCH})."
+      exit 1
+    fi
+    if [ -n "$(git status --porcelain --untracked-files=no)" ]; then
+      echo "[ARMISKOP] Trenutna grana je '${CURRENT_BRANCH}', a igra se pokrece samo sa 'main'."
+      echo "[ARMISKOP] Imas nesacuvane izmjene u pracenim fajlovima, pa se grana ne mijenja."
+      echo "[ARMISKOP] Commit-uj ili odbaci izmjene (ili pokreni 'git switch main') pa pokreni ponovo."
+      exit 1
+    fi
+    echo "[ARMISKOP] Grana '${CURRENT_BRANCH}' -> prebacujem na 'main'..."
+    if ! git switch main; then
+      echo "[ARMISKOP] Greska: 'git switch main' nije uspio (grana: ${CURRENT_BRANCH}). Pokreni ga rucno."
+      exit 1
+    fi
+    export ARMISKOP_ON_MAIN_RETRY=1
+    exec "$SELF" "$@"
+  fi
+  echo "[ARMISKOP] Grana: $(git rev-parse --abbrev-ref HEAD) @ $(git rev-parse --short HEAD)"
+fi
+
 BACKEND_PORT="${PORT:-3001}"
 FRONTEND_URL="http://localhost:5173"
 FEEDBACK_BOARD_URL="http://localhost:${BACKEND_PORT}/feedback-board/"
