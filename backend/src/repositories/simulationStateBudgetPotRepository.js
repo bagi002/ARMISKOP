@@ -49,19 +49,19 @@ async function addToPots(stateId, deltas) {
   }
 }
 
-// Svako primanje drzave deli se po procentima kasa (poziva ga knjiga prihoda); vraca dijelove po kasama (null bez kasa).
+// Svako primanje drzave deli se po procentima kasa (poziva ga knjiga prihoda).
 async function creditIncomeToPots(stateId, amount) {
-  if (!(await loadPotBalances(stateId))) return null;
+  if (!(await loadPotBalances(stateId))) return;
   const parts = splitIncomeByShares(amount, await loadBudgetShares(stateId));
   await addToPots(stateId, parts);
   await creditMilitaryIncomeToArmies(stateId, parts[STATE_BUDGET.MILITARY]);
-  return parts;
 }
 
 // Svaki rashod se skida iz svoje kase (poziva ga knjiga rashoda); obavezan rashod moze je ostaviti u minusu.
 async function debitExpenseFromPots(stateId, expenseCategory, amount) {
-  if (!(await loadPotBalances(stateId))) return;
-  const draws = planExpenseDraw(await loadBudgetShares(stateId), expenseCategory, amount);
+  const balances = await loadPotBalances(stateId);
+  if (!balances) return;
+  const draws = planExpenseDraw(balances, expenseCategory, amount);
   await addToPots(stateId, Object.fromEntries(Object.entries(draws).map(([key, value]) => [key, -value])));
 }
 

@@ -1,26 +1,13 @@
 import { allocateLargestRemainder } from './largestRemainder.js';
-import { BUDGET_KEYS, completeShares, isSharedExpense, planExpenseDraw } from './stateBudgetPolicy.js';
+import { BUDGET_KEYS, completeShares, resolveExpenseBudget } from './stateBudgetPolicy.js';
 
 // Obavezni rashodi sledeceg obracuna po kasi (odrzavanje vojske, rate kredita, UN, reparacije...).
-// Doprinos konfederaciji deli se po procentima kasa isto kao pri naplati (REQ-SW-739).
-function sumMandatoryByBudget(obligationItems, shares = null) {
+function sumMandatoryByBudget(obligationItems) {
   const totals = Object.fromEntries(BUDGET_KEYS.map((key) => [key, 0]));
   (obligationItems ?? []).forEach((entry) => {
-    Object.entries(planExpenseDraw(shares, entry.key, entry.amount)).forEach(([key, part]) => { totals[key] += part; });
+    totals[resolveExpenseBudget(entry.key)] += Math.max(0, Number(entry.amount) || 0);
   });
   return totals;
-}
-
-// Doprinos svaka kasa placa iz svog dela priliva istog poteza, pa je za planiranje odbitak od priliva:
-// kase dele neto prihod, a obaveze ostaju samo njihove sopstvene (REQ-SW-739).
-function netSharedExpenses(obligationItems, expectedIncome) {
-  const items = obligationItems ?? [];
-  const shared = items.filter((entry) => isSharedExpense(entry.key))
-    .reduce((sum, entry) => sum + Math.max(0, Number(entry.amount) || 0), 0);
-  return {
-    obligationItems: items.filter((entry) => !isSharedExpense(entry.key)),
-    expectedIncome: Math.max(0, (Number(expectedIncome) || 0) - shared)
-  };
 }
 
 // Minimum kase (REQ-SW-307): procenat ocekivanog prihoda koji pokriva obaveze koje trenutno stanje kase ne pokriva.
@@ -58,12 +45,9 @@ function applyMinimumShares(sharesInput, minimums) {
 }
 
 function resolveBudgetPlan({ shares, balances, obligationItems, expectedIncome }) {
-  const net = netSharedExpenses(obligationItems, expectedIncome);
-  const minimums = resolveMinimumShares({
-    mandatory: sumMandatoryByBudget(net.obligationItems), balances, expectedIncome: net.expectedIncome
-  });
-  const applied = applyMinimumShares(shares, minimums);
-  return { mandatory: sumMandatoryByBudget(obligationItems, applied.shares), minimums, ...applied };
+  const mandatory = sumMandatoryByBudget(obligationItems);
+  const minimums = resolveMinimumShares({ mandatory, balances, expectedIncome });
+  return { mandatory, minimums, ...applyMinimumShares(shares, minimums) };
 }
 
-export { applyMinimumShares, netSharedExpenses, resolveBudgetPlan, resolveMinimumShares, sumMandatoryByBudget };
+export { applyMinimumShares, resolveBudgetPlan, resolveMinimumShares, sumMandatoryByBudget };

@@ -96,26 +96,14 @@ function splitIncomeByShares(amount, shares) {
   return parts;
 }
 
-// Rashodi koji se dijele na sve kase (po procentima priliva). Doprinos konfederaciji vise nije medju njima: placa ga samo
-// kasa Spoljne obaveze, kao procenat priliva te kase u potezu (REQ-SW-739), pa je spisak prazan.
-const SHARED_EXPENSES = Object.freeze([]);
-
-function isSharedExpense(expenseCategory) {
-  return SHARED_EXPENSES.includes(expenseCategory);
-}
-
-// Rashod se placa iz svoje kase (doprinos konfederaciji iz svih, po procentima priliva);
-// obavezan rashod koji kasa ne pokriva ostavlja je u minusu.
-function planExpenseDraw(shares, expenseCategory, amount) {
-  const value = Math.max(0, Number(amount) || 0);
-  if (isSharedExpense(expenseCategory)) return splitIncomeByShares(value, shares);
-  return { [resolveExpenseBudget(expenseCategory)]: value };
+// Rashod se placa samo iz svoje kase; obavezan rashod koji kasa ne pokriva ostavlja je u minusu.
+// Doprinos konfederaciji (procenat bruto prihoda) placa se u cijelosti iz kase Spoljne obaveze, koja smije otici u
+// minus; ostale kase i budzeti vojski ostaju netaknuti. To je namjerna odluka vlasnika igre (REQ-SW-739, #17, #72).
+function planExpenseDraw(balances, expenseCategory, amount) {
+  return { [resolveExpenseBudget(expenseCategory)]: Math.max(0, Number(amount) || 0) };
 }
 
 function availableForExpense(balances, expenseCategory) {
-  if (isSharedExpense(expenseCategory)) {
-    return BUDGET_KEYS.reduce((sum, key) => sum + Math.max(0, Number(balances[key]) || 0), 0);
-  }
   return Math.max(0, Number(balances[resolveExpenseBudget(expenseCategory)]) || 0);
 }
 
@@ -126,7 +114,6 @@ export {
   STATE_BUDGET_CATEGORIES,
   availableForExpense,
   completeShares,
-  isSharedExpense,
   isStateBudgetKey,
   planExpenseDraw,
   resolveBudgetLabel,
