@@ -15,6 +15,7 @@ import { applyFormStateGoalTurn } from '../government/formStateGoalService.js';
 import { applyStateGoalScheduleTurn } from '../government/stateGoalScheduleService.js';
 import { applyExileKinGrowthTurn } from '../exile/exileKinGrowthService.js';
 import { applyStateNameScheduleTurn } from '../stateNames/stateNameScheduleService.js';
+import { applyStateColorScheduleTurn } from '../stateNames/stateColorScheduleService.js';
 import { buildCabinetPreview, runCabinetPhase } from './cabinetRunner.js';
 
 // Ministri finansija, unutrasnjih i spoljnih poslova i usmerenje univerziteta u potezu (REQ-SW-424, REQ-SW-434, REQ-SW-452).
@@ -59,6 +60,12 @@ async function applyCabinetTurns(simulationId, phase) {
     await applyStateNameScheduleTurn(simulationId);
   } catch (error) {
     console.error('Promjena imena drzava nije odradjena:', error);
+  }
+  try {
+    // Promjena boje drzava na mapi po godini ili dogadjaju (REQ-SW-743).
+    await applyStateColorScheduleTurn(simulationId);
+  } catch (error) {
+    console.error('Promjena boje drzava nije odradjena:', error);
   }
   try {
     // Nacionalni ciljevi po godini (tezina ka nezavisnosti / form_state) — REQ-SW-704.

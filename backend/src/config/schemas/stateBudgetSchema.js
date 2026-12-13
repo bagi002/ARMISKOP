@@ -26,6 +26,18 @@ async function ensureStateBudgetSchema(run, all) {
       FOREIGN KEY (state_id) REFERENCES simulation_states(id) ON DELETE CASCADE
     );
   `);
+  await run(`
+    CREATE TABLE IF NOT EXISTS simulation_state_pot_turn_incomes (
+      state_id INTEGER NOT NULL,
+      category TEXT NOT NULL,
+      turn_number INTEGER NOT NULL,
+      income REAL NOT NULL DEFAULT 0,
+      deducted REAL NOT NULL DEFAULT 0,
+      owed REAL NOT NULL DEFAULT 0,
+      PRIMARY KEY (state_id, category, turn_number),
+      FOREIGN KEY (state_id) REFERENCES simulation_states(id) ON DELETE CASCADE
+    );
+  `);
   await migrateLegacyOtherBudget(run, all);
   for (const key of BUDGET_KEYS) {
     await run(

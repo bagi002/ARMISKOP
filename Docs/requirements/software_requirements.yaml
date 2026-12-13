@@ -13700,6 +13700,25 @@
     grana i kratki commit koji se pokrece. Verzija igre je 1.0.0 (VERSION,
     backend/package.json, frontend/package.json).
 
+- id: REQ-SW-738
+  name: Ulazak u rat zove saveznike joinera
+  status: In Review
+  refines: REQ-043
+  description: >
+    Dopunjava REQ-SW-367 (Issue #35). Kada drzava udje u vec postojeci rat
+    (dodavanje ucesnika ili prihvacen alliance_call), svaki njen aktivni
+    saveznik dobija alliance_call (rok 1 potez) na istu stranu na koju je
+    joiner usao. Poziv se ne salje drzavi koja je vec u ratu, drzavi koja je
+    saveznik i nekog ucesnika suprotne strane (kontradikcija), drzavi koja je
+    od istog pozivaoca za taj rat vec dobila poziv (bilo kog statusa) niti
+    drzavi koja za taj rat vec ima otvoren poziv od drugog pozivaoca koji je
+    jos aktivan ucesnik na istoj strani (otvoren poziv drzave koja je izasla iz
+    rata, npr. zasebnim mirom, ne blokira novog pozivaoca; takav zastarjeli poziv se zatvara kao istekao bez
+    kazne za primaoca cim pozivalac napusti stranu (mir, kraj rata), a rucni odgovor
+    na njega nema efekta: nema kazne ni ulaska u rat). Par (rat,
+    pozivalac, primalac) je jedinstven, pa se lanac ulazaka zavrsava. Pri objavi rata isto pravilo vazi za pozive saveznicima
+    napadnute strane.
+
 - id: REQ-SW-733
   name: Prijem u konfederaciju glasanjem clanica (2/3)
   status: In Review
@@ -13786,8 +13805,14 @@
     bruto prihoda koji se po procentima deli na sve kase, pa ga svaka kasa i placa
     po istom procentu po kome prima priliv, a ne samo Spoljne obaveze. Raspored ne
     zavisi od stanja kasa ni od redosleda obracuna, pa vazi i za prazne i negativne
-    kase; zbir skinutog je na cent jednak ukupnom doprinosu, koji se ne mijenja.
-    Prognoza i naplata koriste isto pravilo (planExpenseDraw sa procentima kasa).
+    kase. Svaka kasa placa doprinos najvise do priliva koji joj je u tom potezu
+    stvarno knjizen (tabela simulation_state_pot_turn_incomes: priliv, odbijeno,
+    dugovano), pa zaokruzivanje priliva po izvoru prihoda ne moze da skine vise
+    nego sto je kasa primila. Ako je doprinos naplacen prije ostalih prihoda
+    poteza, nenaplaceni dio kasa odbija iz kasnijeg priliva istog poteza, najvise
+    do iznosa tog priliva; ranije stanje kasa se nikad ne dira, a ukupan iznos
+    doprinosa (rashod clanice i prihod konfederacije) se ne mijenja.
+    Prognoza koristi isto pravilo podjele (planExpenseDraw sa procentima kasa).
     Za planiranje je doprinos odbitak od priliva, a ne obaveza jedne kase
     (netSharedExpenses): minimum kasa, ministar finansija, prijedlog budzeta
     premijera, pregled ministarstava i budzet odbrane racunaju sa prihodom poslije
@@ -13796,9 +13821,42 @@
     do priliva koji je toj vojski u tom potezu stvarno knjizen (zbir njenih
     knjizenja priliva umanjen za ranije odbitke istog poteza); preostali centi
     ostaju u nerasporedjenom dijelu kase Vojska. Zato odbitak nikad ne uzima
-    ranije rasporedjen novac vojske, bez obzira na to kako se priliv zaokruzuje
-    po izvoru prihoda, a zbir budzeta vojski zbog doprinosa ne prelazi kasu Vojska.
+    ranije rasporedjen novac vojske, a zbir budzeta vojski zbog doprinosa ne
+    prelazi kasu Vojska.
     Odbitak se ne knjizi kao rashod vojske.
+
+- id: REQ-SW-743
+  name: Promjena boje drzave na mapi po godini ili dogadjaju
+  status: In Review
+  refines: REQ-031
+  description: >
+    Issue #66. Scenario mape moze nositi colorSchedule: { "<drzava>": [{ fromYear?,
+    event?, color, note? }] } (najvise 8 stavki po drzavi, color je #rrggbb, bar
+    fromYear ili event). Dogadjaji i uslovi su isti kao kod istorijskih imena
+    (REQ-SW-709): independence (drzava vise nije clanica konfederacije, a bila
+    je na startu) i federation_rump. Aktivna boja je zadnja vazeca stavka po
+    redu (resolveScheduledStateColor, shared/game/mapScenarioColorSchedule),
+    bez nje boja sa starta. Pri startu partije raspored se cuva u
+    simulation_state_color_schedules (boja i clanstvo sa starta), a svakog
+    poteza (faza foreign, poslije promjene imena) drzava dobija aktivnu boju
+    upisom u simulation_states.color, pa se boja cuva u snimku partije i mapa
+    je vraca. Raspored pamti i applied_color, zadnju boju koju je sam upisao
+    (na startu boja scenarija) i color_manual: kada igrac kroz izmjenu drzave
+    (updateSimulationState) stvarno promijeni boju, color_manual = 1 i raspored
+    tu drzavu vise ne dira, ni kada se igrac vrati na zadnju automatsku boju. Bez
+    oznake (stare partije, default 0) boja se mijenja samo dok je trenutna boja
+    jednaka applied_color. Stare partije nemaju redove u
+    novoj tabeli (CREATE TABLE IF NOT EXISTS) i ostaju nepromijenjene. Editor
+    mapa u koraku Scenario ima karticu "Promjena boje" po drzavi/clanici (od
+    godine, dogadjaj, boja, napomena); preimenovanje drzave pomjera i njene
+    stavke. Balkan 1960: svaka republika SFRJ pri izlasku iz federacije dobija
+    samostalnu boju (Slovenija #2aa198, Hrvatska #4b44a8, Bosna i Hercegovina
+    #d9b73a, Srbija #b3365a, Crna Gora #7c4a1e, Makedonija #e07bb0). Za partiju
+    u toku (simulacija 253) skripta backend/scripts/addSimulationColorSchedule.js
+    (bez --apply samo plan; sa --apply kopija baze, pa upis pravila i odmah
+    primjena na republike koje su vec izasle u JEDNOJ transakciji) dodaje ista
+    pravila; pocetna boja je boja scenarija iz presets, a republika ciju je boju
+    igrac rucno promijenio (razlicita od boje scenarija) se ne dira.
 
 - id: REQ-SW-741
   name: Teznja ka autonomiji nije prijetnja izlaskom iz KF

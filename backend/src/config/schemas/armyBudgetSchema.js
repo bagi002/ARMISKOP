@@ -45,7 +45,6 @@ async function ensureArmyBudgetSchema(run, all) {
       turn_number INTEGER NOT NULL,
       income REAL NOT NULL DEFAULT 0,
       deducted REAL NOT NULL DEFAULT 0,
-      owed REAL NOT NULL DEFAULT 0,
       PRIMARY KEY (army_id, turn_number),
       FOREIGN KEY (army_id) REFERENCES simulation_armies(id) ON DELETE CASCADE
     );

@@ -19,16 +19,6 @@ async function chargeArmyBudget(stateId, armyId, expenseCategory, amount) {
   await recordArmyLedgerExpense(army.armyId, expenseCategory, amount);
 }
 
-// Doprinos se naplati prije nego sto stignu svi prihodi poteza; neodbijeni dio vojska odbija iz kasnijeg priliva istog
-// poteza, najvise do iznosa tog priliva (nikad iz ranije rasporedjenog novca).
-async function settleOwedContribution(armyId, inflow) {
-  const { owed } = await findArmyTurnIncome(armyId);
-  const settle = Math.min(roundCents(owed), roundCents(inflow));
-  if (!(settle > 0)) return;
-  await addToArmyPot(armyId, -settle);
-  await recordArmyDeduction(armyId, settle, -settle);
-}
-
 // Dio priliva koji je stigao u kasu Vojska dijeli se vojskama po procentima (REQ-SW-382).
 async function creditMilitaryIncomeToArmies(stateId, militaryAmount) {
   if (!(Number(militaryAmount) > 0)) return;
@@ -36,22 +26,22 @@ async function creditMilitaryIncomeToArmies(stateId, militaryAmount) {
   for (const [armyId, amount] of parts) {
     await addToArmyPot(armyId, amount);
     await recordArmyIncome(armyId, amount);
-    await settleOwedContribution(armyId, amount);
   }
 }
 
 // Dio zajednickog rashoda koji placa kasa Vojska skida se vojskama po procentima priliva, ali najvise do priliva koji
-// im je u ovom potezu stvarno knjizen (bez ranije izdvojenog novca); ostatak se odbija iz kasnijeg priliva istog poteza,
-// a neodbijeni centi ostaju u nerasporedjenom dijelu
-// (REQ-SW-739). To je odbitak od priliva, ne rashod vojske: ne ide u knjigu vojske.
+// im je u ovom potezu stvarno knjizen (bez ranije izdvojenog novca); ostatak centi ostaje u nerasporedjenom dijelu
+// (REQ-SW-739). Kasa Vojska placa samo do svog knjizenog priliva, pa i ovdje nema nadoknade iz ranijeg novca.
+// To je odbitak od priliva, ne rashod vojske: ne ide u knjigu vojske.
 async function debitSharedExpenseFromArmies(stateId, militaryAmount) {
   if (!(Number(militaryAmount) > 0)) return;
   const parts = splitMilitaryCharge(militaryAmount, await listArmyShares(stateId));
   for (const [armyId, part] of parts) {
     const booked = await findArmyTurnIncome(armyId);
     const amount = Math.max(0, Math.min(part, roundCents(booked.income - booked.deducted)));
-    if (amount > 0) await addToArmyPot(armyId, -amount);
-    await recordArmyDeduction(armyId, amount, roundCents(part - amount));
+    if (!(amount > 0)) continue;
+    await addToArmyPot(armyId, -amount);
+    await recordArmyDeduction(armyId, amount);
   }
 }
 

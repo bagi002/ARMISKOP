@@ -133,6 +133,13 @@ function renameScenarioStateKey(scenario, oldName, newName) {
   } else if (scenario.nameSchedule) {
     next.nameSchedule = scenario.nameSchedule;
   }
+  // Promjene boje prate preimenovanu drzavu (REQ-SW-743).
+  if (scenario.colorSchedule && Object.prototype.hasOwnProperty.call(scenario.colorSchedule, oldName)) {
+    const { [oldName]: colors, ...others } = scenario.colorSchedule;
+    next.colorSchedule = { ...others, [newName]: colors };
+  } else if (scenario.colorSchedule) {
+    next.colorSchedule = scenario.colorSchedule;
+  }
   if (scenario.stateGoals) {
     const stateGoals = { ...scenario.stateGoals };
     if (Object.prototype.hasOwnProperty.call(stateGoals, oldName)) {

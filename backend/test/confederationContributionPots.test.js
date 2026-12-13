@@ -197,3 +197,30 @@ test('doprinos naplacen prije dijela prihoda: vojske ga odbijaju iz kasnijeg pri
     assert.ok((await findBudgetArmy(armyId)).balance >= 10 - 1e-9, 'budzet vojske nije ispod ranijeg stanja');
   }
 });
+
+for (const contributionFirst of [false, true]) {
+  test(`kase 20/80, prilivi 1,02 i 2,02, doprinos 3,04 (${contributionFirst ? 'prije drugog priliva' : 'poslije priliva'}): kasa placa knjizeni priliv, vojska ostaje pokrivena`, async () => {
+    const simulationId = await createEconomySimulation();
+    const stateId = await stateIdByName(simulationId, 'Sever');
+    await setStateBudget(stateId, 0);
+    await run('DELETE FROM simulation_army_budget_pots WHERE state_id = ?;', [stateId]);
+    await run('UPDATE simulation_state_budget_pots SET balance = CASE category WHEN ? THEN 100 ELSE 0 END WHERE state_id = ?;', [STATE_BUDGET.MILITARY, stateId]);
+    const { saveBudgetShares } = await import('../src/repositories/simulationStateBudgetPotRepository.js');
+    await saveBudgetShares(stateId, { military: 20, education: 80, industry: 0, infrastructure: 0, foreign: 0 });
+    const armyId = await createArmy(simulationId, stateId, 'Prva');
+    await saveArmyShares(stateId, [{ armyId, percent: 100 }]);
+    await addToArmyPot(armyId, 100);
+
+    await recordStateIncome(stateId, 'territory_income', 1.02);
+    if (contributionFirst) await recordStateExpense(stateId, CONTRIBUTION, 3.04);
+    await recordStateIncome(stateId, 'city_tax', 2.02);
+    if (!contributionFirst) await recordStateExpense(stateId, CONTRIBUTION, 3.04);
+
+    const pots = await loadPotBalances(stateId);
+    assert.equal(Math.round(pots.military * 100), 10000, 'Vojska: 100 + 0,60 priliva - 0,60 doprinosa');
+    assert.equal(Math.round(pots.education * 100), 1, 'Obrazovanje: 2,44 priliva - 2,43 doprinosa');
+    const army = (await findBudgetArmy(armyId)).balance;
+    assert.ok(army <= pots.military + 1e-9, `vojska ${army} veca od kase ${pots.military}`);
+    assert.ok(army >= 100 - 1e-9, 'ranije rasporedjen novac vojske netaknut');
+  });
+}

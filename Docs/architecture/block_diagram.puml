@@ -1551,7 +1551,7 @@ MovementUi351 --> AirBaseUi357 : domet izabrane avijacije
 database "simulation_relations, simulation_relation_events,\nsimulation_reputation, simulation_treaties,\nsimulation_treaty_offers, simulation_diplomacy_seeds" as DiplomacyDb361
 component "shared/diplomacy\n(relationPolicy, reputationPolicy, treatyPolicy, ultimatumPolicy)" as DiplomacyShared361
 component "Backend diplomatija\n(diplomacy/: relationRepository, reputationRepository, treatyRepository,\ntreatyOfferRepository, diplomacySeedRepository, diplomacyAccessRepository,\ndiplomacyOfferOutcomes, ultimatumExecutionRepository, diplomacyReadRepository)" as Diplomacy361
-component "Kuke dogadjaja\n(diplomacyWarHooks: rat, ulazak u rat, mir, krsenje, pozivi saveznika;\ndiplomacyEventHooks: grant, kredit, UN, ugovor)" as DiplomacyHooks362
+component "Kuke dogadjaja\n(diplomacyWarHooks: rat, ulazak u rat, mir, krsenje, pozivi saveznika i saveznicima joinera pri ulasku u rat, REQ-SW-738;\ndiplomacyEventHooks: grant, kredit, UN, ugovor)" as DiplomacyHooks362
 component "Diplomatski korak poteza\n(diplomacyTurnRepository)" as DiplomacyTurn369
 component "API diplomatije\n(diplomacyOfferService, diplomacyReadService,\nsimulationDiplomacyController, diplomacyRoutes)" as DiplomacyApi370
 component "Frontend diplomatija\n(SimulationDiplomacyPage, StateRelationsTab, RelationMatrix, TreatyList,\nOfferList, TreatyOfferForm, UltimatumForm, useDiplomacy, diplomacyUi)" as DiplomacyUi371
@@ -1582,7 +1582,7 @@ MandateUi380 --> MandateApi379 : GET/POST mandates, pending-decisions
 MandateUi380 *-- MinUi312 : uredjivac opcija ulaganja
 GovUi308 *-- MandateUi380 : panel svake funkcije, traka odluka
 ' REQ-SW-381..388: Budzeti vojski i plate (paket G)
-database "simulation_army_budget_pots, simulation_army_budget_shares,\nsimulation_army_turn_expenses,\nsimulation_army_turn_incomes (REQ-SW-739)" as ArmyBudgetDb381
+database "simulation_army_budget_pots, simulation_army_budget_shares,\nsimulation_army_turn_expenses,\nsimulation_army_turn_incomes,\nsimulation_state_pot_turn_incomes (REQ-SW-739)" as ArmyBudgetDb381
 component "shared/economy/armyBudgetPolicy\n(splitMilitaryIncome, validateArmyShares, equalArmyShares,\nresolveUnassignedBalance, resolveSpendableBalance, resolveCoverageTurns)" as ArmyBudgetPolicy381
 component "Seme i prelaz budzeta vojski\n(armyBudgetSchema: jednaki procenti postojecih vojski)" as ArmyBudgetSchema385
 component "Budzeti vojski backend\n(armyBudget/: armyBudgetPotRepository, armyBudgetLedgerRepository,\narmyBudgetObligationRepository)" as ArmyBudget381
@@ -2860,6 +2860,17 @@ NameService709 --> NamePolicy709
 NameService709 --> NameDb709
 NameNews709 --> NameDb709
 NameUi709 --> NamePolicy709
+
+' REQ-SW-743: promjena boje drzave na mapi
+component "mapScenarioColorSchedule\n(shared/game: validacija + resolveScheduledStateColor)" as ColorPolicy743
+component "stateColorScheduleService\n(start partije + potez faza foreign)" as ColorService743
+database "simulation_state_color_schedules (base_color, applied_color, color_manual)\nsimulation_states.color" as ColorDb743
+component "MapEditorScenarioColorsCard\n(korak Scenario)" as ColorUi743
+component "addSimulationColorSchedule\n(scripts: partija u toku, npr. 253)" as ColorTool743
+ColorService743 --> ColorPolicy743
+ColorService743 --> ColorDb743
+ColorUi743 --> ColorPolicy743
+ColorTool743 --> ColorService743
 
 ' REQ-SW-710 / REQ-SW-711 / REQ-SW-712: istorijski gradovi i pretenzije
 component "cityPlanPolicy\n(shared/economy: broj po imenima, tezine)" as CityPlan710

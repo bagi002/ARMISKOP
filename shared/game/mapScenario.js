@@ -2,6 +2,7 @@ import { normalizeScenarioNationalities, pruneScenarioNationalities } from './sc
 import { normalizeScenarioConfederationRules } from './mapScenarioConfederation.js';
 import { normalizeScenarioStateGoals, pruneScenarioStateGoals } from './mapScenarioStateGoals.js';
 import { normalizeScenarioNameSchedules, pruneScenarioNameSchedules } from './mapScenarioNameSchedule.js';
+import { normalizeScenarioColorSchedules, pruneScenarioColorSchedules } from './mapScenarioColorSchedule.js';
 import { RELATION_MAX, RELATION_MIN, normalizeTreatyTerms } from '../diplomacy/index.js';
 import {
   DEFAULT_EQUAL_STARTING_INFRASTRUCTURE,
@@ -25,6 +26,7 @@ import { PERSONNEL_LIMITS, isUnitType } from '../weapons/unitFormationPolicy.js'
 //   nationalities / stateNationalities / cities: nacionalnosti (REQ-SW-641, scenarioNationalities.js).
 //   stateGoals: { "<drzava>": [{ kind, priority, params }] | { goals, goalSchedule } } - AI ciljevi (REQ-SW-686 / REQ-SW-704).
 //   nameSchedule: { "<drzava>": [{ fromYear?, event?, name, armyName?, note? }] } - istorijska imena (REQ-SW-709).
+//   colorSchedule: { "<drzava>": [{ fromYear?, event?, color, note? }] } - promjena boje na mapi (REQ-SW-743).
 const MAX_SCENARIO_ARMIES_PER_STATE = 12;
 
 function normalizeUnMembers(raw, knownNames) {
@@ -164,6 +166,8 @@ function normalizeMapScenario(raw, stateNames, { memberNames = [], cityNames = n
   if (goals.error) return goals;
   const names = normalizeScenarioNameSchedules(raw.nameSchedule, knownNames);
   if (names.error) return names;
+  const colors = normalizeScenarioColorSchedules(raw.colorSchedule, knownNames);
+  if (colors.error) return colors;
   const scenario = {
     ...national.fields,
     armies: armies.armies,
@@ -176,6 +180,7 @@ function normalizeMapScenario(raw, stateNames, { memberNames = [], cityNames = n
   if (Object.keys(rules.confederationRules).length) scenario.confederationRules = rules.confederationRules;
   if (Object.keys(goals.stateGoals).length) scenario.stateGoals = goals.stateGoals;
   if (Object.keys(names.nameSchedule).length) scenario.nameSchedule = names.nameSchedule;
+  if (Object.keys(colors.colorSchedule).length) scenario.colorSchedule = colors.colorSchedule;
   return { scenario };
 }
 
@@ -202,6 +207,8 @@ function pruneMapScenario(raw, stateNames, cityNames = null) {
   if (Object.keys(stateGoals).length) pruned.stateGoals = stateGoals;
   const nameSchedule = pruneScenarioNameSchedules(raw.nameSchedule, known);
   if (Object.keys(nameSchedule).length) pruned.nameSchedule = nameSchedule;
+  const colorSchedule = pruneScenarioColorSchedules(raw.colorSchedule, known);
+  if (Object.keys(colorSchedule).length) pruned.colorSchedule = colorSchedule;
   return pruned;
 }
 
@@ -218,7 +225,8 @@ function isScenarioEmpty(scenario) {
     && !Object.keys(scenario.confederationRules ?? {}).length
     && !(scenario.unMembers ?? []).length
     && !Object.keys(scenario.stateGoals ?? {}).length
-    && !Object.keys(scenario.nameSchedule ?? {}).length;
+    && !Object.keys(scenario.nameSchedule ?? {}).length
+    && !Object.keys(scenario.colorSchedule ?? {}).length;
 }
 
 function scenarioDefinesArmies(scenario, stateName) {

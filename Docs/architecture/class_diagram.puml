@@ -8185,7 +8185,10 @@ class DiplomacyAccessRepository366 {
 }
 class DiplomacyWarHooks365 {
   +recordWarDeclared(simulationId, warId, sideA, sideB)
-  +recordWarJoined(simulationId, warId, joiners, opponents)
+  +recordWarJoined(simulationId, warId, joiners, opponents, side)
+  -createAllianceCalls(simulationId, warId, callers, participants, side, turn) ' REQ-SW-738: dedupe po (rat, pozivalac, primalac), jedan otvoren poziv po ratu i primaocu od aktivnog ucesnika iste strane
+  -closeStaleAllianceCalls(warId, turn) ' REQ-SW-738: poziv ciji pozivalac je napustio stranu (mir, kraj rata) zatvara se bez kazne
+  +isAllianceCallStale(offer) ' koristi istek i rucni odgovor (bez kazne, bez ulaska u rat)
   +recordPeaceSigned(simulationId, agreementId, exiting, active)
 }
 class DiplomacyEventHooks362 {
@@ -11417,6 +11420,26 @@ class StateNameScheduleRepository709 {
 }
 StateNameScheduleService709 --> MapScenarioNameSchedule709
 StateNameScheduleService709 --> StateNameScheduleRepository709
+
+' REQ-SW-743
+class MapScenarioColorSchedule743 <<module>> {
+  +normalizeScenarioColorSchedules()
+  +resolveScheduledStateColor(baseColor, schedule, facts)
+  +isScheduleOwnedColor(current, appliedColor)
+}
+class StateColorScheduleService743 {
+  +applyScenarioColorSchedules(simulation, scenario)
+  +applyStateColorScheduleTurn(simulationId)
+}
+class StateColorScheduleRepository743 {
+  +saveStateColorSchedule()
+  +listStateColorScheduleRows()
+  +setStateColor()
+  +markStateColorManual() : iz izmjene drzave
+}
+StateColorScheduleService743 --> MapScenarioColorSchedule743
+StateColorScheduleService743 --> StateColorScheduleRepository743
+MapScenarioColorSchedule743 ..> MapScenarioNameSchedule709 : isti uslovi (isEntryActive)
 
 ' REQ-SW-710 / REQ-SW-711 / REQ-SW-712
 class CityPlanPolicy710 <<module>> {

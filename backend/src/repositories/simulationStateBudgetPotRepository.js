@@ -10,6 +10,7 @@ import {
   splitIncomeByShares,
   STATE_BUDGET
 } from '../../../shared/economy/index.js';
+import { bookPotIncome, takeFromBookedIncome } from './stateBudgetPotTurnLedger.js';
 import { creditMilitaryIncomeToArmies, debitSharedExpenseFromArmies, resolveMilitarySource } from './armyBudget/armyBudgetLedgerRepository.js';
 
 const DRIFT_TOLERANCE = 0.005;
@@ -49,21 +50,33 @@ async function addToPots(stateId, deltas) {
   }
 }
 
-// Svako primanje drzave deli se po procentima kasa (poziva ga knjiga prihoda).
+// Svako primanje drzave deli se po procentima kasa (poziva ga knjiga prihoda). Priliv svake kase se knjizi, a ako je
+// doprinos konfederaciji vec naplacen prije njega, dio duga se odmah odbija (REQ-SW-739).
 async function creditIncomeToPots(stateId, amount) {
   if (!(await loadPotBalances(stateId))) return;
   const parts = splitIncomeByShares(amount, await loadBudgetShares(stateId));
   await addToPots(stateId, parts);
+  const settled = {};
+  for (const key of BUDGET_KEYS) settled[key] = await bookPotIncome(stateId, key, parts[key]);
+  await addToPots(stateId, Object.fromEntries(Object.entries(settled).map(([key, value]) => [key, -value])));
   await creditMilitaryIncomeToArmies(stateId, parts[STATE_BUDGET.MILITARY]);
+  await debitSharedExpenseFromArmies(stateId, settled[STATE_BUDGET.MILITARY]);
 }
 
 // Svaki rashod se skida iz svoje kase (poziva ga knjiga rashoda); obavezan rashod moze je ostaviti u minusu.
-// Doprinos konfederaciji skida se sa svih kasa i vojski po procentima priliva (REQ-SW-739).
+// Doprinos konfederaciji skida se sa svake kase i njenih vojski najvise do priliva koji je ta kasa u potezu stvarno
+// knjizila, po procentima priliva; ostatak se odbija iz kasnijeg priliva istog poteza (REQ-SW-739).
 async function debitExpenseFromPots(stateId, expenseCategory, amount) {
   if (!(await loadPotBalances(stateId))) return;
   const draws = planExpenseDraw(await loadBudgetShares(stateId), expenseCategory, amount);
-  await addToPots(stateId, Object.fromEntries(Object.entries(draws).map(([key, value]) => [key, -value])));
-  if (isSharedExpense(expenseCategory)) await debitSharedExpenseFromArmies(stateId, draws[STATE_BUDGET.MILITARY]);
+  if (!isSharedExpense(expenseCategory)) {
+    await addToPots(stateId, Object.fromEntries(Object.entries(draws).map(([key, value]) => [key, -value])));
+    return;
+  }
+  const taken = {};
+  for (const key of BUDGET_KEYS) taken[key] = await takeFromBookedIncome(stateId, key, draws[key]);
+  await addToPots(stateId, Object.fromEntries(Object.entries(taken).map(([key, value]) => [key, -value])));
+  await debitSharedExpenseFromArmies(stateId, taken[STATE_BUDGET.MILITARY]);
 }
 
 // Vojni rashod gleda budzet vojske (armyId) ili nerasporedjeni dio; reserve su obaveze koje moraju ostati (REQ-SW-384).
