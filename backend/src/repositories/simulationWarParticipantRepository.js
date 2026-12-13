@@ -5,9 +5,11 @@ import { ensureNoNonAggressionConflict } from './simulationPeaceObligationReposi
 import { ensureNoUnWarEntryBan } from './simulationUnMeasureEnforcementRepository.js';
 import { bumpWarVersion, loadActiveWarContext, withTransaction } from './simulationWarWriteHelpers.js';
 import { recordWarJoined } from './diplomacy/diplomacyWarHooks.js';
-import { closeAllianceCallsOfJoiners } from './diplomacy/treatyOfferRepository.js';
+import { closeAllianceCallsOfJoiner } from './diplomacy/treatyOfferRepository.js';
 
-async function insertWarParticipant({ simulationId, warId, stateRow, side, simulation }) {
+// Zajednicka tacka svih ulazaka u zapocet rat (GM, premijer, KF, poziv saveznika, rezolucija UN-a), pa se ovdje
+// zatvaraju i pozivi na tu stranu; answeredOfferId je poziv koji pozivalac upravo sam zakljucuje (REQ-SW-735).
+async function insertWarParticipant({ simulationId, warId, stateRow, side, simulation, answeredOfferId = null }) {
   await run(
     `
       INSERT INTO simulation_war_participants (
@@ -36,6 +38,9 @@ async function insertWarParticipant({ simulationId, warId, stateRow, side, simul
       simulation.currentMonth
     ]
   );
+  await closeAllianceCallsOfJoiner(simulationId, {
+    warId, stateId: Number(stateRow.id), side, turn: simulation.turnNumber, answeredOfferId
+  });
 }
 
 async function loadEligibleStateRows(simulationId, stateIds) {
@@ -89,7 +94,6 @@ async function joinWarParticipants(simulationId, warId, payload) {
     activeStateIds.add(stateId);
   }
 
-  await closeAllianceCallsOfJoiners(simulationId, warId, payload.participantIds, simulation.turnNumber);
   await recordWarJoined(simulationId, warId, payload.participantIds, opposingStateIds);
   await bumpWarVersion(warId);
   return Number(warRow.id);

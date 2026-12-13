@@ -4520,7 +4520,8 @@ group REQ-SW-735 konfederacija brani clanicu
   War735 -> Defense735 : KF clanica sa strane B
   Defense735 -> Defense735 : bez KF koja je u ratu, ciji je napadac clanica\nili koja ima mirovni pakt sa napadacem
   Defense735 -> Join735 : KF na stranu B
-  Join735 -> Join735 : closeAllianceCallsOfJoiners, recordWarJoined
+  Join735 -> Join735 : insertWarParticipant (closeAllianceCallsOfJoiner), recordWarJoined
+  note right of Join735 : pozivi na istu stranu se zatvaraju i pri prihvatanju\npoziva i rezoluciji UN-a (isti insertWarParticipant)
   note right of War735 : premijer, stranica ratova, ustanak;\nzatim sync clanica (REQ-SW-694)
 end
 
