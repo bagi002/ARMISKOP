@@ -4849,4 +4849,14 @@ Consent733 -> Exec733 : potvrda -> nacija / idealni uslovi / 2/3 glasova -> clan
 Exec733 -> Vote733 : loadJoinTally (provjera na izvrsenju)
 Consent733 -> Vote733 : closeOpenVotes
 
+' REQ-SW-737: odrzavanje univerziteta koje je gradila konfederacija
+participant "universityActionService / ministerTurnExecutors" as Build737
+participant "simulationUniversityRepository" as UniRepo737
+participant "turnUniversities" as Turn737
+participant "stateObligationForecast / ministryPlannerInput" as Forecast737
+Build737 -> UniRepo737 : insertUniversity({ builderStateId })
+UniRepo737 --> Turn737 : upkeepStateId (konfederacija dok je vlasnik clanica, inace vlasnik grada)
+Turn737 -> Turn737 : odrzavanje i rashod na teret upkeepStateId
+UniRepo737 --> Forecast737 : upkeepStateId (ista procjena)
+
 @enduml

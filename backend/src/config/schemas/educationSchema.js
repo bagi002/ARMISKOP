@@ -20,6 +20,10 @@ async function ensureEducationSchema(run, all) {
     // NULL = tezine se izvode iz starog profila (REQ-SW-260).
     await run('ALTER TABLE simulation_universities ADD COLUMN skill_weights TEXT;');
   }
+  if (!universityColumns.some((column) => column.name === 'upkeep_payer_state_id')) {
+    // Konfederacija koja je platila gradnju (REQ-SW-737); NULL = odrzavanje placa vlasnik grada (i svi stari univerziteti).
+    await run('ALTER TABLE simulation_universities ADD COLUMN upkeep_payer_state_id INTEGER REFERENCES simulation_states(id) ON DELETE SET NULL;');
+  }
 
   await run(`
     CREATE TABLE IF NOT EXISTS simulation_engineers (
