@@ -4814,4 +4814,9 @@ Hier731 -> Hier731 : planAttaches (do 4 clana)
 Hier731 -> Hier731 : formBrigades (bar 2 slobodne manevarske)
 Hier731 -> Hier731 : planOverflow (ostatak kao 5. clan najblize pune brigade)
 
+' REQ-SW-732: napomene praznih izvjestaja
+participant "generalPlanNotes" as Notes732
+Notes732 -> Notes732 : planRefill == [] -> explainRefill (skipped)
+Notes732 -> Notes732 : planReorganize -> explainHierarchy (slobodne jedinice pod vidom)
+
 @enduml

@@ -2009,6 +2009,9 @@ node backend/scripts/setSimulationGoals.js <simulationId> balkan-1997-2011 --app
 - General u RV i PVO pravi puk vec od 2 eskadrile istog tipa (REQ-SW-730).
 - Bataljon koji nema partnera za novu brigadu ulazi kao peta jedinica u najblizu punu brigadu, umjesto da ostane
   neposredno pod KoV (REQ-SW-731).
+- Prazan izvjestaj popune ili reorganizacije sada objasnjava zasto nema radnji (iznad praga popune, Rezerva nema
+  kategorije, pune brigade, premalo jedinica za puk/brigadu, predaleko za radijus); isto i za ministra odbrane bez vojske
+  (REQ-SW-732).
 
 ### Konfederacija i prekinut obracun (REQ-SW-722, REQ-SW-723)
 - Odnosi -> Konfederacija: uz svaku clanicu se vidi doprinos, UN i vojska koje joj KF dozvoljava.

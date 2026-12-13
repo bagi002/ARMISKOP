@@ -11537,4 +11537,9 @@ class GeneralHierarchyPlanner731 <<module>> {
   -planOverflow(ctx, branch, loose)
 }
 
+class GeneralPlanNotes732 <<module>> {
+  +explainRefill(army, params) : string[]
+  +explainHierarchy(army, world, params, actions) : string[]
+}
+
 @enduml

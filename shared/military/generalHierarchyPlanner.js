@@ -139,4 +139,7 @@ function planHierarchy(army, world, params = {}, excluded = new Set()) {
   return [...dissolves, ...ctx.actions];
 }
 
-export { GROUP_SIZE, MAX_CHILDREN, OVERFLOW_CHILDREN, PEACE_RADIUS_FACTOR, fitsBrigade, planHierarchy };
+export {
+  DEFAULT_BRIGADE_KM, GROUP_SIZE, MAX_CHILDREN, MIN_BRIGADE_AIR, MIN_BRIGADE_MANEUVER, OVERFLOW_CHILDREN,
+  PEACE_RADIUS_FACTOR, fitsBrigade, planHierarchy
+};

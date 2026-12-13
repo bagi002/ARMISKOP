@@ -13623,3 +13623,18 @@
     brigada tako smije imati najvise 5 clanova i najvise 2 jedinice podrske.
     Vaze isti radijus i pravilo zone kao za redovno pripajanje. RV i PVO i
     visi nivoi ostaju na 4 clana.
+
+- id: REQ-SW-732
+  name: Napomene kada popuna, reorganizacija i generali nemaju sta da rade
+  status: In Review
+  refines: REQ-046
+  description: >
+    Izvjestaj AI opcija ne smije biti prazan bez objasnjenja (Issue #45). Kada
+    general.refill nema radnji, u preskocenim stoji zasto (nema jedinica za
+    popunu, sve su iznad praga popune ili Rezerva nema kategorije koje fale).
+    general.reorganize uvijek navodi zasto jedinice ostaju neposredno pod vidom
+    (RV i PVO 1/2 istog tipa, brigade pune, 1/2 manevarskih, predaleko za
+    radijus brigade, grupisanje iskljuceno, struktura vec sredjena). Popuna koja
+    izvrsenjem ne premjesti nijedan komad prijavljuje da Rezerva nema odgovarajuce
+    oruzje, a defense.generals bez vojske navodi razlog (konfederacija ili da
+    drzava nema vojsku).

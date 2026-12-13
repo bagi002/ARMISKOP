@@ -2931,4 +2931,7 @@ component "generalHierarchyPlanner\n(RV i PVO: puk od 2 istog tipa; REQ-SW-730)"
 ' REQ-SW-731: siroce u punu brigadu
 component "generalHierarchyPlanner\n(planOverflow: peti clan pune brigade; REQ-SW-731)" as Hier731
 
+' REQ-SW-732: napomene praznih izvjestaja
+component "generalPlanNotes\n(explainRefill, explainHierarchy; REQ-SW-732)" as Notes732
+
 @enduml
