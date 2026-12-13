@@ -2928,4 +2928,7 @@ TreatyHandler729 --> TreatyPolicy729
 ' REQ-SW-730: puk u RV i PVO od 2 jedinice
 component "generalHierarchyPlanner\n(RV i PVO: puk od 2 istog tipa; REQ-SW-730)" as Hier730
 
+' REQ-SW-731: siroce u punu brigadu
+component "generalHierarchyPlanner\n(planOverflow: peti clan pune brigade; REQ-SW-731)" as Hier731
+
 @enduml

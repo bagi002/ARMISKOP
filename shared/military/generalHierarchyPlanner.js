@@ -7,6 +7,8 @@ import { buildArmyTree, canJoin, descendantsOf, isManeuver, nodeDistance } from 
 // divizije je dvostruki, a armije cetvorostruki radijus brigade.
 const GROUP_SIZE = 3;
 const MAX_CHILDREN = 4;
+// Puna kopnena brigada smije primiti i petu jedinicu koja nema partnera za novu brigadu (REQ-SW-731).
+const OVERFLOW_CHILDREN = 5;
 const MAX_ACTIONS = 6;
 const MAX_LEVEL = 3;
 const DEFAULT_BRIGADE_KM = 150;
@@ -18,10 +20,10 @@ const MIN_BRIGADE_MANEUVER = 2;
 const MIN_BRIGADE_AIR = 2;
 
 // Brigada: manevarske jedinice i najvise jedna jedinica podrske; bez manevarskih (i u RV i PVO) samo jedan tip.
-function fitsBrigade(types, branchKind) {
-  if (types.length > MAX_CHILDREN) return false;
+function fitsBrigade(types, branchKind, { maxChildren = MAX_CHILDREN, maxSupport = 1 } = {}) {
+  if (types.length > maxChildren) return false;
   if (branchKind === 'air' || types.every((type) => !isManeuver(type))) return new Set(types).size === 1;
-  return types.filter((type) => !isManeuver(type)).length <= 1;
+  return types.filter((type) => !isManeuver(type)).length <= maxSupport;
 }
 
 function levelNoun(level, members) {
@@ -44,13 +46,16 @@ function nearest(ctx, origin, candidates, level) {
     .filter((entry) => entry.km <= ctx.radiusKm[level]).sort((left, right) => left.km - right.km).map((entry) => entry.node);
 }
 
-function planAttaches(ctx, branch, level, loose) {
+// fits(parent, tipovi sa novom jedinicom): da li formacija prima cvor; podrazumijevano do 4 clana i sastav brigade.
+function planAttaches(ctx, branch, level, loose, fits = null) {
+  const accepts = fits ?? ((parent, types) => parent.children.length < MAX_CHILDREN
+    && (level > 0 || fitsBrigade(types, branch.branchKind)));
   const parents = descendantsOf(branch).filter((node) => node.type === 'holding' && node.level === level + 1
     && !ctx.touched.has(node.id) && node.children.every((child) => child.level === level));
   loose.forEach((node) => {
     if (ctx.actions.length >= MAX_ACTIONS) return;
-    const open = parents.filter((parent) => parent.children.length < MAX_CHILDREN && canJoin(node, parent)
-      && (level > 0 || fitsBrigade([...parent.children, node].map((child) => child.unitType), branch.branchKind)));
+    const open = parents.filter((parent) => canJoin(node, parent)
+      && accepts(parent, [...parent.children, node].map((child) => child.unitType)));
     const [target] = nearest(ctx, node, open, level);
     if (!target) return;
     target.children.push(node);
@@ -58,6 +63,13 @@ function planAttaches(ctx, branch, level, loose) {
     ctx.touched.add(node.id);
     ctx.actions.push({ kind: 'attach', groupId: node.id, parentGroupId: target.id, reason: `Pripajanje: ${node.name} u ${target.name}` });
   });
+}
+
+// Siroce: jedinica koja ni posle novih brigada nema gdje ide kao peta u najblizu punu brigadu (najvise dvije podrske).
+function planOverflow(ctx, branch, loose) {
+  if (branch.branchKind === 'air') return;
+  planAttaches(ctx, branch, 0, loose, (parent, types) => parent.children.length === MAX_CHILDREN
+    && fitsBrigade(types, branch.branchKind, { maxChildren: OVERFLOW_CHILDREN, maxSupport: 2 }));
 }
 
 function emitGroup(ctx, branch, level, members) {
@@ -107,8 +119,10 @@ function planBranch(ctx, branch, minUnits) {
       && !ctx.touched.has(node.id) && node.zoneClass !== 'empty');
     planAttaches(ctx, branch, level, loose());
     if (unitCount < minUnits[level]) break;
-    if (level === 0) formBrigades(ctx, branch, loose());
-    else formTriples(ctx, branch, level, loose(), () => true);
+    if (level === 0) {
+      formBrigades(ctx, branch, loose());
+      planOverflow(ctx, branch, loose());
+    } else formTriples(ctx, branch, level, loose(), () => true);
   }
 }
 
@@ -125,4 +139,4 @@ function planHierarchy(army, world, params = {}, excluded = new Set()) {
   return [...dissolves, ...ctx.actions];
 }
 
-export { GROUP_SIZE, MAX_CHILDREN, PEACE_RADIUS_FACTOR, fitsBrigade, planHierarchy };
+export { GROUP_SIZE, MAX_CHILDREN, OVERFLOW_CHILDREN, PEACE_RADIUS_FACTOR, fitsBrigade, planHierarchy };

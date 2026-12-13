@@ -116,6 +116,28 @@ test('REQ-SW-730: dvije eskadrile istog tipa cine puk, treca se kasnije pripaja,
   assert.deepEqual(planHierarchy(next.army, next.world).map((action) => [action.kind, action.groupId, action.parentGroupId]), [['attach', 83, 80]]);
 });
 
+const fullBrigade = (id, types = ['infantry', 'infantry', 'infantry', 'artillery']) => [
+  holding(id, GROUND), ...types.map((type, index) => unit(id + 1 + index, type, cellOf(5 + index, id % 20), id))
+];
+
+test('REQ-SW-731: siroce bez partnera ulazi kao peta jedinica u punu brigadu', () => {
+  // JNA iz tiketa: dvije brigade 4/4 i jedan oklopni bataljon.
+  const jna = setup([...fullBrigade(40), ...fullBrigade(50), unit(60, 'armored', cellOf(5, 11))]);
+  assert.deepEqual(planHierarchy(jna.army, jna.world).map((action) => [action.kind, action.groupId, action.parentGroupId]), [['attach', 60, 50]]);
+  // Artiljerija uz brigadu koja vec ima podrsku; sesta jedinica i treca podrska ne ulaze.
+  const gun = setup([...fullBrigade(40), unit(60, 'artillery', cellOf(5, 1)), unit(61, 'air_defense', cellOf(6, 1))]);
+  assert.deepEqual(ofKind(planHierarchy(gun.army, gun.world), 'attach').map((action) => action.groupId), [60]);
+  const packed = setup([...fullBrigade(40, ['infantry', 'infantry', 'infantry', 'infantry', 'artillery']), unit(60, 'armored', cellOf(5, 1))]);
+  assert.deepEqual(planHierarchy(packed.army, packed.world), []);
+});
+
+test('REQ-SW-731: dvije slobodne manevarske uz punu brigadu prave novu brigadu, ne prepunjavaju staru', () => {
+  const { army, world } = setup([...fullBrigade(40), unit(60, 'armored', cellOf(5, 1)), unit(61, 'infantry', cellOf(6, 1)), unit(62, 'artillery', cellOf(7, 1))]);
+  const actions = planHierarchy(army, world);
+  assert.deepEqual(actions.map((action) => action.kind), ['group']);
+  assert.deepEqual([...actions[0].memberIds].sort(), [60, 61, 62]);
+});
+
 test('jedinica u bici ili u fazi ulaska u rezervni sastav se ne premjesta', () => {
   const { army, world } = setup([
     unit(10, 'infantry', cellOf(5, 5), GROUND, { engagedBattleId: 9 }), unit(11, 'infantry', cellOf(5, 6), GROUND, { phase: 'entering' }),

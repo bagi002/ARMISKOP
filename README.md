@@ -2007,6 +2007,8 @@ node backend/scripts/setSimulationGoals.js <simulationId> balkan-1997-2011 --app
   dobijaju posao (REQ-SW-728).
 - Drzava sa nacionalnim ciljem "Saveznistvo" zaista nudi savez ciljnoj drzavi, uz prag odnosa nizi za 5 (REQ-SW-729).
 - General u RV i PVO pravi puk vec od 2 eskadrile istog tipa (REQ-SW-730).
+- Bataljon koji nema partnera za novu brigadu ulazi kao peta jedinica u najblizu punu brigadu, umjesto da ostane
+  neposredno pod KoV (REQ-SW-731).
 
 ### Konfederacija i prekinut obracun (REQ-SW-722, REQ-SW-723)
 - Odnosi -> Konfederacija: uz svaku clanicu se vidi doprinos, UN i vojska koje joj KF dozvoljava.

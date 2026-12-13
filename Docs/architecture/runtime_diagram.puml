@@ -4808,4 +4808,10 @@ Treaty729 -> Treaty729 : createDiplomacyOffer(kind: alliance)
 participant "generalHierarchyPlanner" as Hier730
 Hier730 -> Hier730 : formBrigades(air) -> formTriples(minSize 2, isti tip)
 
+' REQ-SW-731: siroce u punu brigadu
+participant "generalHierarchyPlanner" as Hier731
+Hier731 -> Hier731 : planAttaches (do 4 clana)
+Hier731 -> Hier731 : formBrigades (bar 2 slobodne manevarske)
+Hier731 -> Hier731 : planOverflow (ostatak kao 5. clan najblize pune brigade)
+
 @enduml

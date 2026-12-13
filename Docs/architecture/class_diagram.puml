@@ -11531,4 +11531,10 @@ class GeneralHierarchyPlanner730 <<module>> {
   -formTriples(ctx, branch, level, pool, sameKind, minSize)
 }
 
+class GeneralHierarchyPlanner731 <<module>> {
+  OVERFLOW_CHILDREN = 5
+  +fitsBrigade(types, branchKind, { maxChildren, maxSupport }) : boolean
+  -planOverflow(ctx, branch, loose)
+}
+
 @enduml

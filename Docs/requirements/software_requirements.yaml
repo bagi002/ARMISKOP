@@ -13610,3 +13610,16 @@
     pripajaju do 4. Tipovi (avijacija, helikopteri, PVO) se ne mijesaju, pa
     jedina jedinica svog tipa ostaje neposredno u vidu. Puk podrske u KoV i
     visi nivoi i dalje traze 3 clana.
+
+- id: REQ-SW-731
+  name: Jedinica bez partnera ulazi kao peta u punu brigadu
+  status: In Review
+  refines: REQ-046
+  description: >
+    Dopuna REQ-SW-517 i REQ-SW-718 (Issue #44). Redoslijed u KoV: slobodna
+    jedinica prvo ide u nepopunjenu brigadu (do 4 clana), zatim se od bar 2
+    slobodne manevarske (uz podrsku) otvara nova brigada, a jedinica koja ni
+    tada nema gdje pripaja se najblizoj punoj brigadi kao peti clan. Puna
+    brigada tako smije imati najvise 5 clanova i najvise 2 jedinice podrske.
+    Vaze isti radijus i pravilo zone kao za redovno pripajanje. RV i PVO i
+    visi nivoi ostaju na 4 clana.
