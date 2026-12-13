@@ -75,7 +75,7 @@ async function acceptAllianceCall(simulationId, offer, turn) {
   await ensureNoNonAggressionConflict(simulationId, [offer.toStateId], opposingIds, 'Ulazak u rat protiv ove strane');
   await ensureNoUnWarEntryBan(simulationId, offer.warId, [offer.toStateId]);
   const [stateRow] = await all('SELECT id, name, is_confederation FROM simulation_states WHERE id = ?;', [offer.toStateId]);
-  await insertWarParticipant({ simulationId, warId: offer.warId, stateRow, side, simulation });
+  await insertWarParticipant({ simulationId, warId: offer.warId, stateRow, side, simulation, answeredOfferId: offer.id });
   await recordWarJoined(simulationId, offer.warId, [offer.toStateId], opposingIds);
   await bumpWarVersion(offer.warId);
   await applyDiplomacyEvent(simulationId, {
