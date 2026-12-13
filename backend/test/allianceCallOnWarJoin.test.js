@@ -59,3 +59,18 @@ test('stari poziv od drugog pozivaoca ne blokira novog; otvoren poziv se ne udvo
   await addWarParticipantRecords(simulationId, war.id, { side: 'B', participantIds: [ids.D] });
   assert.equal((await calls(simulationId)).filter((row) => row.fromId === ids.D).length, 0);
 });
+
+test('otvoren poziv drzave koja je izasla iz rata ne blokira novog pozivaoca', async () => {
+  const { simulationId, ids, ally } = await setup();
+  await ally('B', 'E'); await ally('C', 'E');
+  await createWarRecord(simulationId, {
+    name: 'Rat', sideAName: 'A', sideBName: 'B', sideAParticipantIds: [ids.A], sideBParticipantIds: [ids.B]
+  });
+  const [war] = await all('SELECT id FROM simulation_wars WHERE simulation_id = ?;', [simulationId]);
+  // B je pozvao E (poziv je i dalje otvoren), a B je potpisao zaseban mir i izasao iz rata.
+  assert.equal((await calls(simulationId)).filter((row) => row.fromId === ids.B && row.toId === ids.E).length, 1);
+  await run("UPDATE simulation_war_participants SET status = 'exited' WHERE war_id = ? AND state_id = ?;", [war.id, ids.B]);
+
+  await addWarParticipantRecords(simulationId, war.id, { side: 'B', participantIds: [ids.C] });
+  assert.deepEqual((await calls(simulationId)).filter((row) => row.fromId === ids.C).map((row) => row.toId), [ids.E]);
+});

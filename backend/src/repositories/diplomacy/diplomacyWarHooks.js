@@ -65,11 +65,12 @@ async function breakTreatiesOnWar(simulationId, aggressorIds, targetIds, turn) {
 // Saveznici drzava koje su usle u rat (napadnuta strana pri objavi, joiner pri ulasku) koji nisu u ratu dobijaju
 // poziv u rat sa rokom od 1 poteza. Strana poziva je strana pozivaoca. Preskace se saveznik koji je vec u ratu,
 // koji je saveznik i ucesnika suprotne strane (kontradiktorno), koji je od istog pozivaoca za ovaj rat vec dobio poziv
-// (bilo kog statusa) ili koji za ovaj rat vec ima otvoren poziv od drugog pozivaoca. Par (rat, pozivalac, primalac)
+// (bilo kog statusa) ili koji za ovaj rat vec ima otvoren poziv od drugog pozivaoca koji je jos aktivan na istoj strani (poziv drzave koja je napustila rat ne blokira). Par (rat, pozivalac, primalac)
 // je jedinstven, pa lanac ulazaka ne moze da se ponavlja.
 async function createAllianceCalls(simulationId, warId, callerIds, participants, side, turn) {
   const inWar = new Set(participants.map((participant) => participant.stateId));
   const opposing = new Set(participants.filter((participant) => participant.side !== side).map((participant) => participant.stateId));
+  const sameSide = new Set(participants.filter((participant) => participant.side === side).map((participant) => participant.stateId));
   const alliances = (await listActiveTreaties(simulationId)).filter((treaty) => treaty.kind === 'alliance');
   const alliesOf = (stateId) => alliances
     .filter((treaty) => treaty.stateAId === stateId || treaty.stateBId === stateId)
@@ -77,12 +78,11 @@ async function createAllianceCalls(simulationId, warId, callerIds, participants,
   for (const caller of callerIds) {
     for (const ally of alliesOf(caller)) {
       if (inWar.has(ally) || alliesOf(ally).some((other) => opposing.has(other))) continue;
-      const [called] = await all(
-        `SELECT id FROM simulation_treaty_offers WHERE simulation_id = ? AND kind = 'alliance_call' AND war_id = ? AND to_state_id = ?
-           AND (from_state_id = ? OR status = 'pending') LIMIT 1;`,
-        [simulationId, Number(warId), ally, caller]
+      const calls = await all(
+        `SELECT from_state_id, status FROM simulation_treaty_offers WHERE simulation_id = ? AND kind = 'alliance_call' AND war_id = ? AND to_state_id = ?;`,
+        [simulationId, Number(warId), ally]
       );
-      if (called) continue;
+      if (calls.some((call) => Number(call.from_state_id) === caller || (call.status === 'pending' && sameSide.has(Number(call.from_state_id))))) continue;
       await insertOffer(simulationId, {
         kind: 'alliance_call', fromStateId: caller, toStateId: ally, warId, terms: { side },
         createdTurn: turn, deadlineTurn: turn + ALLIANCE_CALL_DEADLINE
