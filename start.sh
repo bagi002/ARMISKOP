@@ -25,6 +25,17 @@ if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
     export ARMISKOP_ON_MAIN_RETRY=1
     exec "$SELF" "$@"
   fi
+  # Popravke spojene na GitHubu vaze tek kad stignu i u lokalni main: samo fast-forward, nikad merge ili prisila.
+  git fetch origin main --quiet 2>/dev/null || echo "[ARMISKOP] GitHub nije dostupan; pokrece se lokalni main."
+  BEHIND="$(git rev-list --count main..origin/main 2>/dev/null || echo 0)"
+  if [ "$BEHIND" -gt 0 ]; then
+    if [ -z "${ARMISKOP_MAIN_UPDATED:-}" ] && git merge --ff-only --quiet origin/main; then
+      echo "[ARMISKOP] main osvjezen sa GitHub-a (${BEHIND} novih commit-a)."
+      export ARMISKOP_MAIN_UPDATED=1
+      exec "$SELF" "$@"
+    fi
+    echo "[ARMISKOP] UPOZORENJE: lokalni main kasni ${BEHIND} commit-a za GitHub-om, a osvjezavanje nije uspjelo. Pokreni 'git pull' rucno."
+  fi
   echo "[ARMISKOP] Grana: $(git rev-parse --abbrev-ref HEAD) @ $(git rev-parse --short HEAD)"
 fi
 

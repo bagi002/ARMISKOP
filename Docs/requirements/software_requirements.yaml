@@ -13659,7 +13659,9 @@
     ispisuje poruku sa imenom grane i izlazi sa kodom 1 bez ikakve promjene.
     Neuspjeh prebacivanja je greska (exit 1), a promjenljiva okruzenja sprjecava
     beskonacno ponovno pokretanje. Na main grani se nastavlja i sa izmjenama.
-    Ispisuju se grana i kratki commit koji se pokrece.
+    Zatim se main osvjezava sa origin/main samo fast-forward-om (popravke spojene
+    na GitHub-u tako stizu u igru); ako to nije moguce ispisuje se upozorenje i
+    pokrece se lokalni main. Ispisuju se grana i kratki commit koji se pokrece.
 
 - id: REQ-SW-733
   name: Prijem u konfederaciju glasanjem clanica (2/3)
