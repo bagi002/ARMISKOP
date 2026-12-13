@@ -20,14 +20,21 @@ function mapUniversityRow(row) {
     builtTurn: Number(row.built_turn ?? 0),
     cityName: row.city_name ?? null,
     cityCell: row.map_cell === undefined ? null : Number(row.map_cell),
-    stateId: row.state_id === undefined ? null : Number(row.state_id)
+    stateId: row.state_id === undefined ? null : Number(row.state_id),
+    upkeepStateId: Number(row.upkeep_confederation_id ?? row.state_id),
+    upkeepConfederationName: row.upkeep_confederation_name ?? null
   };
 }
 
+// Odrzavanje placa konfederacija koja je gradila dok je vlasnik grada njena clanica, inace vlasnik grada (REQ-SW-737).
 const UNIVERSITY_SELECT = `
-  SELECT u.*, c.name AS city_name, c.map_cell, c.state_id
+  SELECT u.*, c.name AS city_name, c.map_cell, c.state_id,
+    payer.id AS upkeep_confederation_id, payer.name AS upkeep_confederation_name
   FROM simulation_universities u
   INNER JOIN simulation_cities c ON c.id = u.city_id
+  LEFT JOIN simulation_confederation_members link
+    ON link.confederation_state_id = u.upkeep_payer_state_id AND link.member_state_id = c.state_id
+  LEFT JOIN simulation_states payer ON payer.id = link.confederation_state_id
 `;
 
 async function listSimulationUniversities(simulationId) {
@@ -45,11 +52,14 @@ async function findCityUniversity(cityId, universityId) {
   return row ? mapUniversityRow(row) : null;
 }
 
-async function insertUniversity(simulationId, cityId, { name, skillWeights, turnNumber }) {
+// builderStateId: drzava koja placa gradnju; cuva se samo kada nije vlasnik grada.
+async function insertUniversity(simulationId, cityId, { name, skillWeights, turnNumber, builderStateId = null }) {
   const weights = normalizeSkillWeights(skillWeights);
   const result = await run(
-    'INSERT INTO simulation_universities (simulation_id, city_id, name, xp, profile, skill_weights, built_turn) VALUES (?, ?, ?, 0, ?, ?, ?);',
-    [simulationId, cityId, name, deriveProfileFromWeights(weights), JSON.stringify(weights), turnNumber]
+    `INSERT INTO simulation_universities (
+       simulation_id, city_id, name, xp, profile, skill_weights, built_turn, upkeep_payer_state_id
+     ) VALUES (?, ?, ?, 0, ?, ?, ?, (SELECT ? FROM simulation_cities WHERE id = ? AND state_id <> ?));`,
+    [simulationId, cityId, name, deriveProfileFromWeights(weights), JSON.stringify(weights), turnNumber, builderStateId, cityId, builderStateId]
   );
   return Number(result.lastID);
 }
