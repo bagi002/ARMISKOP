@@ -1,5 +1,5 @@
 import {
-  BUDGET_KEYS, STATE_BUDGET, resolveBudgetLabel, splitIncomeByShares, sumMandatoryByBudget
+  BUDGET_KEYS, STATE_BUDGET, netSharedExpenses, resolveBudgetLabel, splitIncomeByShares, sumMandatoryByBudget
 } from '../../../../shared/economy/index.js';
 import { loadBudgetShares, loadPotBalances, syncStatePots } from '../../repositories/simulationStateBudgetPotRepository.js';
 import { loadStateTurnIncomes } from '../../repositories/simulationStateIncomeRepository.js';
@@ -22,13 +22,15 @@ async function loadFinanceState(simulationId, stateId, turnIncomes = null) {
   const forecast = await loadStateBudgetForecast(simulation, stateId, turnIncomes ?? await loadStateTurnIncomes(simulation.id));
   const income = await resolveForecastIncome(simulation, stateId, forecast);
   const shares = await loadBudgetShares(stateId);
-  const mandatoryNext = sumMandatoryByBudget(forecast.obligationItems, balances);
+  // Doprinos konfederaciji je odbitak od priliva, ne obaveza jedne kase (REQ-SW-739).
+  const net = netSharedExpenses(forecast.obligationItems, income.expectedIncome);
+  const mandatoryNext = sumMandatoryByBudget(net.obligationItems);
   return {
     simulation,
     balances,
     shares,
     mandatoryNext,
-    incoming: splitIncomeByShares(income.expectedIncome, shares),
+    incoming: splitIncomeByShares(net.expectedIncome, shares),
     expectedIncome: income.expectedIncome,
     income,
     debts: forecast.debts,

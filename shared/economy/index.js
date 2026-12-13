@@ -127,6 +127,7 @@ export {
   STATE_BUDGET_CATEGORIES,
   availableForExpense,
   completeShares,
+  isSharedExpense,
   isStateBudgetKey,
   planExpenseDraw,
   resolveBudgetLabel,
@@ -140,10 +141,11 @@ export {
   resolveCoverageTurns,
   resolveSpendableBalance,
   resolveUnassignedBalance,
+  splitMilitaryCharge,
   splitMilitaryIncome,
   sumArmyShares,
   validateArmyShares
 } from './armyBudgetPolicy.js';
-export { applyMinimumShares, resolveBudgetPlan, resolveMinimumShares, sumMandatoryByBudget } from './stateBudgetMinimumPolicy.js';
+export { applyMinimumShares, netSharedExpenses, resolveBudgetPlan, resolveMinimumShares, sumMandatoryByBudget } from './stateBudgetMinimumPolicy.js';
 export * from './birthSharePolicy.js';
 export * from './kinSupportPolicy.js';

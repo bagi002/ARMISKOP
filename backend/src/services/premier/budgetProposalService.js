@@ -1,5 +1,5 @@
 import {
-  BUDGET_KEYS, STATE_BUDGET, resolveExpenseBudget, splitIncomeByShares, sumMandatoryByBudget
+  BUDGET_KEYS, STATE_BUDGET, netSharedExpenses, resolveExpenseBudget, splitIncomeByShares, sumMandatoryByBudget
 } from '../../../../shared/economy/index.js';
 import {
   DEFAULT_LABOR_TIGHT_PERCENT, findDirectiveOption, isLaborTight, planMinistry,
@@ -95,9 +95,12 @@ async function loadBudgetInput(world, cycleTurns, profile) {
   if (!balances) return null;
   const simulation = await loadEconomySimulation(world.simulationId);
   const forecast = await loadStateBudgetForecast(simulation, world.stateId, await loadStateTurnIncomes(simulation.id));
-  const expectedIncome = await loadExpectedIncome(simulation, world.stateId, forecast);
+  // Kase dijele prihod bez doprinosa konfederaciji (REQ-SW-739).
+  const { obligationItems, expectedIncome } = netSharedExpenses(
+    forecast.obligationItems, await loadExpectedIncome(simulation, world.stateId, forecast)
+  );
   const shares = await loadBudgetShares(world.stateId);
-  const mandatoryNext = sumMandatoryByBudget(forecast.obligationItems, balances);
+  const mandatoryNext = sumMandatoryByBudget(obligationItems);
   const incoming = splitIncomeByShares(expectedIncome, shares);
   const context = await loadMinistryContext(world.simulationId, 'education');
   // Vlada u egzilu ulaze skoro samo u vojsku: ostale kase samo obaveze (REQ-SW-703).
@@ -131,7 +134,7 @@ async function loadBudgetInput(world, cycleTurns, profile) {
     proposals[key] = {
       desired: Math.max(desire.desired, running),
       invests: Boolean(desire.invests),
-      reasons: [...obligationReasons(forecast.obligationItems, key), ...desire.reasons].slice(0, 3)
+      reasons: [...obligationReasons(obligationItems, key), ...desire.reasons].slice(0, 3)
     };
   }
   const deficitPots = BUDGET_KEYS.filter((key) => balances[key] + Math.max(0, incoming[key]) < mandatoryNext[key]);

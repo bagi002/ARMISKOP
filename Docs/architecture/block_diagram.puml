@@ -1595,6 +1595,12 @@ component "Frontend budzeti vojski (stranica drzave -> Vojska)\n(StateArmyPanel 
 ArmyBudget381 --> ArmyBudgetDb381
 ArmyBudget381 --> ArmyBudgetPolicy381
 ArmyBudgetSchema385 --> ArmyBudgetDb381
+' REQ-SW-739: Doprinos konfederaciji iz svih kasa
+component "Doprinos konfederaciji iz svih kasa\n(planExpenseDraw + netSharedExpenses, po procentima priliva)" as ContributionPots739
+Ledgers307 --> ContributionPots739 : rashod confederation_contribution
+ContributionPots739 --> BudgetPots307 : svaka kasa placa svoj procenat
+ContributionPots739 --> ArmyBudget381 : dio kase Vojska -> vojske po procentima
+BudgetPlan307 --> ContributionPots739 : prognoza i minimum od prihoda poslije doprinosa
 BudgetPots307 --> ArmyBudget381 : priliv kase Vojska -> vojske po procentima;\nprenos iz Vojska samo iz nerasporedjenog
 Ledgers307 --> ArmyBudget381 : recordStateExpense(..., {armyId})
 Salary320 --> Ledgers307 : plata po vojsci

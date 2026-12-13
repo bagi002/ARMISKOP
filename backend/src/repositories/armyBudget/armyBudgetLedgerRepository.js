@@ -1,4 +1,4 @@
-import { isMilitaryExpense, roundCents, splitMilitaryIncome } from '../../../../shared/economy/armyBudgetPolicy.js';
+import { isMilitaryExpense, roundCents, splitMilitaryCharge, splitMilitaryIncome } from '../../../../shared/economy/armyBudgetPolicy.js';
 import {
   addToArmyPot,
   findBudgetArmy,
@@ -23,6 +23,14 @@ async function creditMilitaryIncomeToArmies(stateId, militaryAmount) {
   for (const [armyId, amount] of parts) await addToArmyPot(armyId, amount);
 }
 
+// Dio zajednickog rashoda koji placa kasa Vojska prati podjelu priliva, pa budzeti vojski ne ostaju
+// veci od kase (REQ-SW-739). To je odbitak od priliva, ne rashod vojske: ne ide u knjigu vojske.
+async function debitSharedExpenseFromArmies(stateId, militaryAmount) {
+  if (!(Number(militaryAmount) > 0)) return;
+  const parts = splitMilitaryCharge(militaryAmount, await listArmyShares(stateId));
+  for (const [armyId, amount] of parts) await addToArmyPot(armyId, -amount);
+}
+
 async function resolveUnassigned(stateId, militaryBalance) {
   return roundCents((Number(militaryBalance) || 0) - (await sumStateArmyBalances(stateId)));
 }
@@ -34,4 +42,4 @@ async function resolveMilitarySource(stateId, militaryBalance, armyId) {
   return { kind: 'unassigned', army: null, balance: await resolveUnassigned(stateId, militaryBalance) };
 }
 
-export { chargeArmyBudget, creditMilitaryIncomeToArmies, resolveMilitarySource, resolveUnassigned };
+export { chargeArmyBudget, creditMilitaryIncomeToArmies, debitSharedExpenseFromArmies, resolveMilitarySource, resolveUnassigned };

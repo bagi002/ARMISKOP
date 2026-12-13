@@ -1,5 +1,4 @@
 import { STATE_EXPENSE } from './stateExpensePolicy.js';
-import { allocateLargestRemainder } from './largestRemainder.js';
 
 // Budzeti drzave (REQ-SW-307): ukupni budzet je zbir kasa; svaka kasa se puni procentom primanja.
 const STATE_BUDGET = Object.freeze({
@@ -91,29 +90,20 @@ function splitIncomeByShares(amount, shares) {
   return parts;
 }
 
-// Doprinos konfederaciji je procenat bruto prihoda koji se deli po svim kasama, pa se i placa iz svih kasa (REQ-SW-739).
+// Doprinos konfederaciji je procenat bruto prihoda koji se deli po svim kasama, pa ga svaka kasa placa po istom
+// procentu po kome prima priliv (REQ-SW-739). Tako raspored ne zavisi od stanja kasa ni od redosleda obracuna.
 const SHARED_EXPENSES = Object.freeze([STATE_EXPENSE.CONFEDERATION_CONTRIBUTION]);
 
 function isSharedExpense(expenseCategory) {
   return SHARED_EXPENSES.includes(expenseCategory);
 }
 
-// Iznos se deli srazmerno pozitivnim stanjima kasa, na cente, tako da zbir bude tacno iznos.
-// Bez ijedne kase u plusu rashod ostaje u svojoj kasi (Spoljne obaveze) kao i ranije.
-function splitExpenseAcrossPots(balances, expenseCategory, amount) {
-  const value = Math.max(0, Math.round((Number(amount) || 0) * 100));
-  const weights = BUDGET_KEYS.map((key) => Math.max(0, Number(balances?.[key]) || 0));
-  if (value === 0 || weights.every((weight) => weight <= 0)) {
-    return { [resolveExpenseBudget(expenseCategory)]: value / 100 };
-  }
-  const cents = allocateLargestRemainder(value, weights);
-  return Object.fromEntries(BUDGET_KEYS.map((key, index) => [key, cents[index] / 100]).filter(([, part]) => part > 0));
-}
-
-// Rashod se placa iz svoje kase (doprinos konfederaciji iz svih); obavezan rashod koji kasa ne pokriva ostavlja je u minusu.
-function planExpenseDraw(balances, expenseCategory, amount) {
-  if (isSharedExpense(expenseCategory)) return splitExpenseAcrossPots(balances, expenseCategory, amount);
-  return { [resolveExpenseBudget(expenseCategory)]: Math.max(0, Number(amount) || 0) };
+// Rashod se placa iz svoje kase (doprinos konfederaciji iz svih, po procentima priliva);
+// obavezan rashod koji kasa ne pokriva ostavlja je u minusu.
+function planExpenseDraw(shares, expenseCategory, amount) {
+  const value = Math.max(0, Number(amount) || 0);
+  if (isSharedExpense(expenseCategory)) return splitIncomeByShares(value, shares);
+  return { [resolveExpenseBudget(expenseCategory)]: value };
 }
 
 function availableForExpense(balances, expenseCategory) {
@@ -135,7 +125,6 @@ export {
   planExpenseDraw,
   resolveBudgetLabel,
   resolveExpenseBudget,
-  splitExpenseAcrossPots,
   splitIncomeByShares,
   validateBudgetShares
 };

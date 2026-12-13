@@ -22,6 +22,19 @@ function splitMilitaryIncome(amount, shares) {
   return parts;
 }
 
+// Dio zajednickog rashoda (doprinos konfederaciji) koji placa kasa Vojska skida se vojskama po istim procentima
+// kao priliv; zaokruzuje se navise da nerasporedjeni dio ne ode u minus zbog centi (REQ-SW-739).
+function splitMilitaryCharge(amount, shares) {
+  const value = Number(amount) || 0;
+  const parts = new Map();
+  if (value <= 0) return parts;
+  shares.forEach(({ armyId, percent }) => {
+    const part = Math.ceil(roundCents(value * (Number(percent) || 0))) / 100;
+    if (part > 0) parts.set(Number(armyId), part);
+  });
+  return parts;
+}
+
 function sumArmyShares(shares) {
   return shares.reduce((sum, entry) => sum + (Number(entry.percent) || 0), 0);
 }
@@ -72,6 +85,7 @@ export {
   resolveSpendableBalance,
   resolveUnassignedBalance,
   roundCents,
+  splitMilitaryCharge,
   splitMilitaryIncome,
   sumArmyShares,
   validateArmyShares

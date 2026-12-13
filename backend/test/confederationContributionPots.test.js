@@ -1,47 +1,117 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { all, createEconomySimulation, run, setStateBudget, stateIdByName } from './economyTestHarness.js';
 import {
-  BUDGET_KEYS, STATE_EXPENSE, availableForExpense, planExpenseDraw, sumMandatoryByBudget
+  BUDGET_KEYS, DEFAULT_BUDGET_SHARES, STATE_BUDGET, STATE_EXPENSE, netSharedExpenses, planExpenseDraw, resolveBudgetPlan,
+  resolveExpenseBudget, splitIncomeByShares, splitMilitaryCharge, splitMilitaryIncome
 } from '../../shared/economy/index.js';
 
-// REQ-SW-739: doprinos konfederaciji se skida sa svih kasa, ne samo sa Spoljnih obaveza.
+const { executeSimulationNextTurn } = await import('../src/repositories/simulationTurnRepository.js');
+const { recordStateExpense } = await import('../src/repositories/simulationStateExpenseRepository.js');
+const { recordStateIncome } = await import('../src/repositories/simulationStateIncomeLedgerRepository.js');
+const { loadBudgetShares, loadPotBalances } = await import('../src/repositories/simulationStateBudgetPotRepository.js');
+const { addToArmyPot, findBudgetArmy, saveArmyShares, sumStateArmyBalances } =
+  await import('../src/repositories/armyBudget/armyBudgetPotRepository.js');
 
+// REQ-SW-739: doprinos konfederaciji se skida sa svih kasa po procentima priliva, ne samo sa Spoljnih obaveza.
 const CONTRIBUTION = STATE_EXPENSE.CONFEDERATION_CONTRIBUTION;
+const zeroPots = () => Object.fromEntries(BUDGET_KEYS.map((key) => [key, 0]));
 const sum = (parts) => Math.round(Object.values(parts).reduce((total, value) => total + value, 0) * 100) / 100;
+const near = (actual, expected, message) => assert.ok(Math.abs(actual - expected) < 0.05, `${message}: ${actual} / ${expected}`);
 
-test('doprinos se deli srazmerno kasama u plusu, a zbir je tacan iznos', () => {
-  const balances = { military: 3500, education: 1500, industry: 2000, infrastructure: 1500, foreign: 1500 };
-  const draws = planExpenseDraw(balances, CONTRIBUTION, 9500);
-  assert.equal(sum(draws), 9500);
-  assert.deepEqual(draws, { military: 3325, education: 1425, industry: 1900, infrastructure: 1425, foreign: 1425 });
-  assert.ok(draws.foreign <= balances.foreign, 'spoljna kasa ne placa cio doprinos');
+async function createArmy(simulationId, stateId, name) {
+  return Number((await run('INSERT INTO simulation_armies (simulation_id, state_id, name) VALUES (?, ?, ?);', [simulationId, stateId, name])).lastID);
+}
+
+test('doprinos se dijeli po procentima priliva, a zbir je tacan iznos', () => {
+  assert.deepEqual(planExpenseDraw(DEFAULT_BUDGET_SHARES, CONTRIBUTION, 9500), splitIncomeByShares(9500, DEFAULT_BUDGET_SHARES));
+  assert.equal(sum(planExpenseDraw({ military: 33, education: 17, industry: 21, infrastructure: 14, foreign: 15 }, CONTRIBUTION, 1000.01)), 1000.01);
+  assert.equal(sum(planExpenseDraw(DEFAULT_BUDGET_SHARES, CONTRIBUTION, -5)), 0);
+  assert.deepEqual(planExpenseDraw(DEFAULT_BUDGET_SHARES, STATE_EXPENSE.UN_TAX, 40), { foreign: 40 });
 });
 
-test('zaokruzivanje na cente ne stvara ni gubi novac', () => {
-  const balances = { military: 333.33, education: 111.11, industry: 777.77, infrastructure: 1, foreign: 2.5 };
-  const draws = planExpenseDraw(balances, CONTRIBUTION, 1000.01);
-  assert.equal(sum(draws), 1000.01);
-  BUDGET_KEYS.forEach((key) => assert.ok((draws[key] ?? 0) >= 0));
+test('prazne kase: doprinos od 95% ne dize minimum Spoljnih obaveza', () => {
+  const plan = resolveBudgetPlan({
+    shares: DEFAULT_BUDGET_SHARES, balances: zeroPots(), obligationItems: [{ key: CONTRIBUTION, amount: 9500 }], expectedIncome: 10000
+  });
+  assert.equal(plan.changed, false);
+  assert.deepEqual(plan.minimums, zeroPots());
+  assert.deepEqual(plan.mandatory, splitIncomeByShares(9500, DEFAULT_BUDGET_SHARES));
 });
 
-test('prazne i negativne kase ne placaju doprinos, a ukupan iznos ostaje', () => {
-  const draws = planExpenseDraw({ military: 0, education: -500, industry: 1000, infrastructure: 0, foreign: -2000 }, CONTRIBUTION, 300);
-  assert.deepEqual(draws, { industry: 300 });
+test('minimum se racuna od priliva poslije doprinosa, pa kasa pokriva i svoj dio i svoje obaveze', () => {
+  const items = [{ key: CONTRIBUTION, amount: 5000 }, { key: STATE_EXPENSE.UN_TAX, amount: 1000 }];
+  assert.deepEqual(netSharedExpenses(items, 10000), { obligationItems: [items[1]], expectedIncome: 5000 });
+  const plan = resolveBudgetPlan({ shares: DEFAULT_BUDGET_SHARES, balances: zeroPots(), obligationItems: items, expectedIncome: 10000 });
+  assert.equal(plan.minimums.foreign, 20);
+  assert.equal(splitIncomeByShares(10000, plan.shares).foreign, plan.mandatory.foreign);
 });
 
-test('bez kasa u plusu doprinos ostaje na Spoljnim obavezama (staro ponasanje)', () => {
-  const zero = { military: 0, education: 0, industry: 0, infrastructure: 0, foreign: -10 };
-  assert.deepEqual(planExpenseDraw(zero, CONTRIBUTION, 250), { foreign: 250 });
-  assert.deepEqual(planExpenseDraw(zero, CONTRIBUTION, -5), { foreign: 0 });
+test('vojske placaju doprinos kao sto primaju priliv; centi ne prave minus nerasporedjenog dijela', () => {
+  const shares = [{ armyId: 1, percent: 33 }, { armyId: 2, percent: 33 }];
+  const income = splitMilitaryIncome(100.01, shares);
+  const charge = splitMilitaryCharge(95.02, shares);
+  shares.forEach(({ armyId }) => assert.ok(income.get(armyId) >= charge.get(armyId)));
+  const total = (parts) => [...parts.values()].reduce((all_, value) => all_ + value, 0);
+  assert.ok(100.01 - 95.02 - (total(income) - total(charge)) >= 0);
 });
 
-test('ostali rashodi i dalje idu u svoju kasu', () => {
-  assert.deepEqual(planExpenseDraw({ foreign: 10 }, STATE_EXPENSE.UN_TAX, 40), { foreign: 40 });
+test('vec rasporedjen novac vojske ostaje pokriven kasom Vojska poslije doprinosa', async () => {
+  const simulationId = await createEconomySimulation();
+  const stateId = await stateIdByName(simulationId, 'Sever');
+  await setStateBudget(stateId, 0);
+  await run('DELETE FROM simulation_army_budget_pots WHERE state_id = ?;', [stateId]);
+  await run('UPDATE simulation_state_budget_pots SET balance = CASE category WHEN ? THEN 100 ELSE 0 END WHERE state_id = ?;', [STATE_BUDGET.MILITARY, stateId]);
+  const armyId = await createArmy(simulationId, stateId, 'Prva');
+  await saveArmyShares(stateId, [{ armyId, percent: 100 }]);
+  await addToArmyPot(armyId, 100);
+
+  await recordStateExpense(stateId, CONTRIBUTION, 950);
+  await recordStateIncome(stateId, 'city_tax', 1000);
+
+  const military = (await loadPotBalances(stateId)).military;
+  near(military, 100 + 50 * (await loadBudgetShares(stateId)).military / 100, 'kasa Vojska');
+  near((await findBudgetArmy(armyId)).balance, military, 'budzet vojske prati kasu');
 });
 
-test('prognoza obaveza i raspolozivo koriste isto pravilo kao naplata', () => {
-  const balances = { military: 600, education: 0, industry: 400, infrastructure: 0, foreign: -50 };
-  const mandatory = sumMandatoryByBudget([{ key: CONTRIBUTION, amount: 500 }, { key: STATE_EXPENSE.UN_TAX, amount: 20 }], balances);
-  assert.deepEqual(mandatory, { military: 300, education: 0, industry: 200, infrastructure: 0, foreign: 20 });
-  assert.equal(availableForExpense(balances, CONTRIBUTION), 1000);
+test('kompletan potez sa praznim kasama i vise izvora prihoda: svaka kasa dobija svoj dio neto prihoda', async () => {
+  const simulationId = await createEconomySimulation();
+  const memberId = await stateIdByName(simulationId, 'Sever');
+  const confederationId = await stateIdByName(simulationId, 'Jug');
+  await run('UPDATE simulation_states SET is_confederation = 1 WHERE id = ?;', [confederationId]);
+  await run(
+    `INSERT INTO simulation_confederation_members (simulation_id, confederation_state_id, member_state_id, contribution_percent)
+     VALUES (?, ?, ?, 95);`,
+    [simulationId, confederationId, memberId]
+  );
+  await run('UPDATE simulation_states SET starting_budget = 0 WHERE id = ?;', [memberId]);
+  await run('UPDATE simulation_state_budget_pots SET balance = 0 WHERE state_id = ?;', [memberId]);
+  await run('DELETE FROM simulation_army_budget_pots WHERE state_id = ?;', [memberId]);
+  const armyId = await createArmy(simulationId, memberId, 'Prva');
+  await saveArmyShares(memberId, [{ armyId, percent: 100 }]);
+  const sharesBefore = await loadBudgetShares(memberId);
+
+  await executeSimulationNextTurn(simulationId);
+
+  const incomes = await all('SELECT category, amount FROM simulation_state_turn_incomes WHERE state_id = ? AND turn_number = 0;', [memberId]);
+  const expenses = await all('SELECT category, amount FROM simulation_state_turn_expenses WHERE state_id = ? AND turn_number = 0;', [memberId]);
+  assert.ok(incomes.length >= 2, 'teritorija i bar jos jedan izvor prihoda');
+  const gross = incomes.reduce((total, row) => total + Number(row.amount), 0);
+  const paid = Number(expenses.find((row) => row.category === CONTRIBUTION).amount);
+  near(paid, gross * 0.95, 'ukupan doprinos je nepromijenjen');
+  const [received] = await all(
+    "SELECT amount FROM simulation_state_turn_incomes WHERE state_id = ? AND turn_number = 0 AND category = 'confederation_contribution';", [confederationId]
+  );
+  assert.equal(Number(received.amount), paid);
+
+  const shares = await loadBudgetShares(memberId);
+  assert.deepEqual(shares, sharesBefore, 'doprinos ne preusmjerava priliv u Spoljne obaveze');
+  const own = zeroPots();
+  expenses.filter((row) => row.category !== CONTRIBUTION).forEach((row) => { own[resolveExpenseBudget(row.category)] += Number(row.amount); });
+  const pots = await loadPotBalances(memberId);
+  const net = splitIncomeByShares(gross - paid, shares);
+  BUDGET_KEYS.forEach((key) => near(pots[key], net[key] - own[key], key));
+  const [state] = await all('SELECT starting_budget FROM simulation_states WHERE id = ?;', [memberId]);
+  near(sum(pots), Number(state.starting_budget), 'zbir kasa je budzet drzave');
+  assert.ok(await sumStateArmyBalances(memberId) <= pots.military + 0.005, 'budzeti vojski nisu veci od kase');
 });

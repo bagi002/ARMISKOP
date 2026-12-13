@@ -13694,11 +13694,17 @@
   refines: REQ-003
   description: >
     Dopunjava REQ-SW-307 (Issue #17): doprinos clanice konfederaciji je procenat
-    bruto prihoda koji se po procentima deli na sve kase, pa se i skida sa svih
-    kasa, a ne samo sa Spoljnih obaveza. Iznos se deli srazmerno kasama koje su u
-    plusu, na cente, tako da zbir skinutog bude tacno ukupan doprinos (ostatak
-    zaokruzivanja po najvecem ostatku). Prazne i negativne kase ne placaju; kada
-    nijedna kasa nije u plusu, doprinos ostaje na Spoljnim obavezama kao i ranije.
-    Ukupan iznos doprinosa se ne mijenja. Prognoza obaveza, minimum kasa i
-    prijedlozi budzeta premijera koriste isti raspored (sumMandatoryByBudget sa
-    stanjima kasa), a raspolozivo za ovaj rashod je zbir kasa u plusu.
+    bruto prihoda koji se po procentima deli na sve kase, pa ga svaka kasa i placa
+    po istom procentu po kome prima priliv, a ne samo Spoljne obaveze. Raspored ne
+    zavisi od stanja kasa ni od redosleda obracuna, pa vazi i za prazne i negativne
+    kase; zbir skinutog je na cent jednak ukupnom doprinosu, koji se ne mijenja.
+    Prognoza i naplata koriste isto pravilo (planExpenseDraw sa procentima kasa).
+    Za planiranje je doprinos odbitak od priliva, a ne obaveza jedne kase
+    (netSharedExpenses): minimum kasa, ministar finansija, prijedlog budzeta
+    premijera, pregled ministarstava i budzet odbrane racunaju sa prihodom poslije
+    doprinosa i samo sa sopstvenim obavezama kase. Dio koji placa kasa Vojska skida
+    se budzetima vojski po istim procentima kao priliv (REQ-SW-382), zaokruzen
+    navise na cent; ostatak ide iz nerasporedjenog dijela. Posto doprinos nikad nije
+    veci od bruto prihoda istog poteza, ranije rasporedjen novac vojske ostaje
+    netaknut, a zbir budzeta vojski zbog doprinosa ne prelazi kasu Vojska. Odbitak
+    se ne knjizi kao rashod vojske.

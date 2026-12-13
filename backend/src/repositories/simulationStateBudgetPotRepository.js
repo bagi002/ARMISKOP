@@ -3,13 +3,14 @@ import {
   BUDGET_KEYS,
   availableForExpense,
   completeShares,
+  isSharedExpense,
   planExpenseDraw,
   resolveBudgetLabel,
   resolveExpenseBudget,
   splitIncomeByShares,
   STATE_BUDGET
 } from '../../../shared/economy/index.js';
-import { creditMilitaryIncomeToArmies, resolveMilitarySource } from './armyBudget/armyBudgetLedgerRepository.js';
+import { creditMilitaryIncomeToArmies, debitSharedExpenseFromArmies, resolveMilitarySource } from './armyBudget/armyBudgetLedgerRepository.js';
 
 const DRIFT_TOLERANCE = 0.005;
 
@@ -57,11 +58,12 @@ async function creditIncomeToPots(stateId, amount) {
 }
 
 // Svaki rashod se skida iz svoje kase (poziva ga knjiga rashoda); obavezan rashod moze je ostaviti u minusu.
+// Doprinos konfederaciji skida se sa svih kasa i vojski po procentima priliva (REQ-SW-739).
 async function debitExpenseFromPots(stateId, expenseCategory, amount) {
-  const balances = await loadPotBalances(stateId);
-  if (!balances) return;
-  const draws = planExpenseDraw(balances, expenseCategory, amount);
+  if (!(await loadPotBalances(stateId))) return;
+  const draws = planExpenseDraw(await loadBudgetShares(stateId), expenseCategory, amount);
   await addToPots(stateId, Object.fromEntries(Object.entries(draws).map(([key, value]) => [key, -value])));
+  if (isSharedExpense(expenseCategory)) await debitSharedExpenseFromArmies(stateId, draws[STATE_BUDGET.MILITARY]);
 }
 
 // Vojni rashod gleda budzet vojske (armyId) ili nerasporedjeni dio; reserve su obaveze koje moraju ostati (REQ-SW-384).
