@@ -17,18 +17,22 @@ function fillOf(group) {
   return resolveStaffingFill(WEAPON_CATEGORY_ORDER.map((category) => ({ current: group.counts[category] ?? 0, maximum: group.capacity[category] ?? 0 })));
 }
 
+// Jedinice koje popuna smije dirati: ne u bici, ne u fazi ulaska/izlaska, sa poznatim kapacitetom (REQ-SW-732).
+function refillUnits(army) {
+  return army.groups.filter((group) => group.type === 'unit' && !group.isDefault && !group.phase && !group.engagedBattleId
+    && (group.zone === 'active' || group.zone === 'formation') && group.capacity)
+    .sort((left, right) => Number(left.zone !== 'active') - Number(right.zone !== 'active'));
+}
+
 // Prag vazi po kategoriji (REQ-SW-499): ukupna popunjenost je u komadima, pa bi puske sakrile prazno tesko
 // naoruzanje. Popunjavaju se i jedinice rezervnog sastava (nisu u bici ni u fazi ulaska/izlaska). Rezerva se
 // trosi redom jedinica (REQ-SW-515), pa jedinica kojoj nista ne ostane ne dobija praznu radnju.
 function planRefill(army, params) {
   const threshold = params.fillThresholdPercent / 100;
   const reserve = { ...army.reserveCounts };
-  const units = army.groups.filter((group) => group.type === 'unit' && !group.isDefault && !group.phase && !group.engagedBattleId
-    && (group.zone === 'active' || group.zone === 'formation'))
-    .sort((left, right) => Number(left.zone !== 'active') - Number(right.zone !== 'active'));
+  const units = refillUnits(army);
   const actions = [];
   units.forEach((group) => {
-    if (!group.capacity) return;
     const lacking = WEAPON_CATEGORY_ORDER.filter((category) => {
       const maximum = group.capacity[category] ?? 0;
       return maximum > 0 && (group.counts[category] ?? 0) < maximum * threshold && (reserve[category] ?? 0) > 0;
@@ -152,4 +156,4 @@ function planNewUnits(army, params, salaryStart, result) {
   return result;
 }
 
-export { activeUnits, planRecruit, planRefill };
+export { activeUnits, planRecruit, planRefill, refillUnits };

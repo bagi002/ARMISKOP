@@ -1,5 +1,5 @@
 import {
-  GENERAL_RUN_ORDER, buildBudgetRequest, hasSectorDeficit, planBranches, planBuy, planModernize, planMoveFight, planRecruit, planRefill,
+  GENERAL_RUN_ORDER, buildBudgetRequest, explainHierarchy, explainRefill, hasSectorDeficit, planBranches, planBuy, planModernize, planMoveFight, planRecruit, planRefill,
   planReorganize, planReserveMoves, planRetire, applyForcePlan
 } from '../../../../shared/military/index.js';
 import { findMandateOption, generalPost } from '../../../../shared/government/index.js';
@@ -76,11 +76,20 @@ function planOption(key, context, params) {
   const { world, army } = context;
   if (NEEDS_WORLD.has(key) && !world) return { actions: [], skipped: ['Simulacija nema mapu.'], notes: [] };
   switch (key) {
-    case 'general.retire': return wrap(planRetire(army, params));
-    case 'general.refill': return wrap(planRefill(army, params));
+    case 'general.retire': {
+      const plan = planRetire(army, params);
+      return { actions: plan.actions, skipped: plan.skipped ?? [], notes: [] };
+    }
+    case 'general.refill': {
+      const actions = planRefill(army, params);
+      return wrap(actions, actions.length ? [] : explainRefill(army, params));
+    }
     case 'general.recruit': return { ...planRecruit(army, params), notes: raceNotes(army) };
     // Vidove izvrsava enforceArmyBranches prije opcija; ovdje su samo u pregledu plana.
-    case 'general.reorganize': return wrap([...planBranches(army), ...planReorganize(army, world, params)]);
+    case 'general.reorganize': {
+      const actions = [...planBranches(army), ...planReorganize(army, world, params)];
+      return wrap(actions, explainHierarchy(army, world, params, actions));
+    }
     case 'general.modernize': return { ...planModernize(army, params), notes: [] };
     case 'general.buy': return { ...planBuy(army, params), notes: raceNotes(army) };
     case 'general.reserveMoves': {

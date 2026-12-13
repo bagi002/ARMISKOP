@@ -1,6 +1,6 @@
 import { BUDGET_KEYS } from '../../../../shared/economy/index.js';
 import { OFFER_KIND_LABELS, TREATY_KINDS, isTreatyKind } from '../../../../shared/diplomacy/index.js';
-import { decideTreatyOffer, decideUltimatum, pickTreatyProposal, pickUltimatumTarget } from '../../../../shared/government/index.js';
+import { decideTreatyOffer, decideUltimatum, pickGoalAlliance, pickTreatyProposal, pickUltimatumTarget } from '../../../../shared/government/index.js';
 import { invalidatePhaseCache } from '../../repositories/cache/phaseCache.js';
 import { listPendingOffers, listStateOffers } from '../../repositories/diplomacy/treatyOfferRepository.js';
 import { listRegularStateIds, loadLatestArmyPoints } from '../../repositories/premier/premierWarRepository.js';
@@ -70,6 +70,13 @@ function sharedEnemyCount(world, otherId) {
   return count;
 }
 
+async function loadAllianceTargets(stateId) {
+  return (await listActiveStateGoals(stateId))
+    .filter((goal) => goal.kind === 'alliance_with' && Number(goal.params?.targetStateId) > 0)
+    .sort((left, right) => left.priority - right.priority)
+    .map((goal) => Number(goal.params.targetStateId));
+}
+
 async function planProposal(world, params, pending, history, turnNumber, regular, goalBias = null) {
   const neighbors = world.neighborsOf?.(world.stateId) ?? new Set();
   const candidates = regular.filter((id) => !world.enemies.has(id)).map((id) => ({
@@ -82,6 +89,11 @@ async function planProposal(world, params, pending, history, turnNumber, regular
     isEnemy: false,
     enemyOfAlly: enemyOfAlly(world, id)
   }));
+  // Ciljna drzava nacionalnog cilja "Saveznistvo" ima prednost i blazi prag (REQ-SW-729).
+  const goalPick = pickGoalAlliance(candidates, params, goalBias, await loadAllianceTargets(world.stateId));
+  if (goalPick) {
+    return { type: 'propose', toStateId: goalPick.stateId, kind: 'alliance', reason: `Predlog: ${TREATY_KINDS.alliance.label} drzavi ${goalPick.name} (nacionalni cilj, odnos ${Math.round(goalPick.relation)} >= ${goalPick.needed})` };
+  }
   const pick = pickTreatyProposal(candidates, params, goalBias);
   if (!pick) return null;
   return { type: 'propose', toStateId: pick.stateId, kind: pick.kind, reason: `Predlog: ${TREATY_KINDS[pick.kind].label} drzavi ${pick.name} (odnos ${Math.round(pick.relation)})` };

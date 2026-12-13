@@ -38,7 +38,8 @@ async function planPremierBudget(world, params, turnNumber) {
     turnNumber,
     overrideUntil: strategy.overrideUntil
   });
-  const plan = planStateBudget(input);
+  // Postepena promjena tek posle prvog budzeta vlade; prvi ciklus polazi od pocetnih procenata (REQ-SW-715).
+  const plan = planStateBudget({ ...input, inertia: Boolean(cycle) });
   return {
     actions: plan.lines.map((line) => ({ kind: 'share', reason: describeLine(line) })),
     skipped: [],

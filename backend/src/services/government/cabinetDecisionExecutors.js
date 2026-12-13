@@ -1,4 +1,4 @@
-import { describeRightsDemand, normalizeMemberRules } from '../../../../shared/confederation/index.js';
+import { describeJoinVotes, describeRightsDemand, normalizeMemberRules } from '../../../../shared/confederation/index.js';
 import {
   findConfederationMembership, findStateFlags, insertConfederationMember, updateConfederationContribution
 } from '../../repositories/cabinet/cabinetLookupRepository.js';
@@ -8,6 +8,8 @@ import { applyStateBudgetTransfer } from '../../repositories/simulationStateBudg
 import { syncStatePots } from '../../repositories/simulationStateBudgetPotRepository.js';
 import { WarError, conflictError } from '../warErrors.js';
 import { executeConfederationRightsPropose } from './rightsProposeExecutor.js';
+import { loadJoinTally } from '../confederation/joinVoteService.js';
+import { isAtWar, sharesConfederationNation } from '../foreign/foreignConfederationKinship.js';
 
 // Izvrsioci odluka ministara finansija i spoljnih poslova (REQ-SW-427, REQ-SW-428, REQ-SW-441);
 // rade unutar transakcije odgovora na odluku, pa obicne greske postaju WarError (status failed).
@@ -41,8 +43,18 @@ async function executeConfederationJoin(simulationId, decision) {
   if (!member || member.isConfederation) throw conflictError('Kandidat ne moze biti clanica.', 'confederation_member_invalid');
   if (await findConfederationMembership(simulationId, member.id)) throw conflictError('Kandidat je vec clanica konfederacije.', 'confederation_member_exists');
   if (await areStatesAtWar(simulationId, confederation.id, member.id)) throw conflictError('Kandidat je u ratu sa konfederacijom.', 'confederation_at_war');
+  // Zastita na izvrsenju (REQ-SW-720, REQ-SW-733): isto pravilo vazi za AI, stari zahtjev i potvrdu GM-a.
+  const tally = await loadJoinTally(simulationId, confederation.id, member.id, decision);
+  if (!(await sharesConfederationNation(simulationId, member.id, confederation.id))
+    && !(await isAtWar(simulationId, member.id)) && !tally.allFriendly) {
+    throw conflictError(
+      `${memberName} je druge nacije od konfederacije ${confederation.name}: suverena drzava ne ulazi u nju u miru ako sve clanice nisu u dobrim odnosima sa njom.`,
+      'confederation_foreign_nation'
+    );
+  }
+  if (!tally.passed) throw conflictError(`Prijem odbijen: ${describeJoinVotes(tally)}.`, 'confederation_vote_failed');
   await insertConfederationMember(simulationId, confederation.id, member.id, Number(contributionPercent));
-  return `${memberName} je primljen u konfederaciju ${confederation.name} (doprinos ${contributionPercent}%).`;
+  return `${memberName} je primljen u konfederaciju ${confederation.name} (doprinos ${contributionPercent}%; ${describeJoinVotes(tally)}).`;
 }
 
 // Zahtjev AI republike: doprinos i/ili prava (REQ-SW-614). decision.stateId = konfederacija.
@@ -77,6 +89,8 @@ const CABINET_DECISION_EXECUTORS = Object.freeze({
   credit_request: executeCredit,
   credit_offer: executeCredit,
   confederation_join: executeConfederationJoin,
+  // Glas clanice koju vodi igrac (REQ-SW-733): samo se biljezi, broji ga prijem.
+  confederation_join_vote: async (_simulationId, decision) => `Glas ZA prijem: ${decision.payload.memberName}.`,
   confederation_rights_demand: executeConfederationRightsDemand,
   confederation_rights_propose: executeConfederationRightsPropose,
   // Depesa sa odgovorom KF samo se procita (REQ-SW-664).

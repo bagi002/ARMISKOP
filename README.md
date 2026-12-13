@@ -5,6 +5,9 @@ Korisnik je game master ("bog simulacije") koji vodi ceo svet i odluke svih drza
 Glasanja u UN, sankcije i mirovni sporazumi prikazuju stavove aktera i posledice
 njihovih odluka, kako bi simulirani svet bio uverljiv i pregledan.
 
+**Tiketi = GitHub Issues** (ne MD). Grane: `main` + `dev`; rad sa `dev`, PR u `dev`.
+Vidi [`CONTRIBUTING.md`](./CONTRIBUTING.md) i [`AGENTS.md`](./AGENTS.md).
+
 U ovoj fazi implementiran je osnovni kostur sistema sa:
 - React frontend aplikacijom
 - Node.js + Express backend API-jem
@@ -165,9 +168,9 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
       diplomatski pregled); GM zadrzava pun meni ukljucujuci Fabrike i Kompanije
     - precice: 1 Srediste, 2 Mapa, 3 Drzave/Moja drzava, 4 Vojske/Moje vojske, 5 Ratovi, 6 Diplomatija, 7 UN,
       8 Hronika, 9 Statistika, M Mapa
-    - **Esc** otvara meni pauze: Nastavi, **Tutorijal** (ponovni vođeni obilazak), **Podrska** (bug / unapredjenje / predlog; pamti stranicu i upisuje MD u `Docs/feedback/open/`; tabla statusa u `Docs/feedback/README.md`; `in-progress/` za razjasnjenje/odobrenje; `closed/` uz opis fixa, REQ-SW-636), Podesavanja (tema), Ucitaj partiju, Glavni meni
+    - **Esc** otvara meni pauze: Nastavi, **Tutorijal** (ponovni vođeni obilazak), **Podrska** (bug / unapredjenje / predlog; pamti stranicu i kreira **GitHub Issue** preko `POST /api/feedback`, REQ-SW-636/724; vidi `CONTRIBUTING.md`), Podesavanja (tema), Ucitaj partiju, Glavni meni
     - **First-play tutorijal** (REQ-SW-682..684): pri prvom ulasku u partiju (ovaj pregledac je jos nije otvarao) nudi se vođeni spotlight obilazak Sredista, HUD-a, komandne trake i glavnih ekrana; odabir se pamti u localStorage po partiji; ModeGuide (pravila moda) ostaje odvojen
-    - **Feedback board** (REQ-SW-639): zaseban link `http://localhost:3001/feedback-board/` (ispisuje ga `./start.sh`) — pregled open/in-progress/closed iz MD, opis tiketa, za in-progress unos napomene i potvrda rješenja
+    - **Feedback board** (REQ-SW-639): `http://localhost:3001/feedback-board/` (ispisuje `./start.sh`) — lista otvorenih GitHub Issues + legacy MD arhiva. Tiketi: https://github.com/bagi002/ARMISKOP/issues
     - posle poteza ekran sam ucitava nove podatke, bez osvjezavanja stranice
   - slojem **"igraj kao drzava"** (REQ-SW-573): u svakom modu sa igracima (GM multiplayer, Single player, Multiplayer)
     igrac upravlja samo svojim drzavama; GM alati (kreiranje drzave, pravila bitaka, zatvaranje UN glasanja,
@@ -1244,6 +1247,8 @@ Mapa je samo vizualizacija: km2 drzava ostaju osnova za prihod, UN, rangiranja i
 - **Obrazovanje**: stilovi Uravnotezen, Cuvar, Razvoj; ciljevi Cuvanje nivoa, Zavrsavanje nivoa, Vise diplomaca i Novi
   univerzitet (podrazumevano iskljucen, najvise jedan po potezu, u najvecem gradu bez univerziteta). Ministar uvek
   ostavlja u kasi novac za odrzavanje univerziteta u tom potezu; zatvoreni univerziteti (okupirani gradovi) se preskacu.
+  Kada "Novi univerzitet" fali samo novac, ministar stedi kasu do cijene (samo cuvanje nivoa smije trositi; bez faze
+  viska) i u izvjestaju pise "Stedi za univerzitet u gradu X: imamo A od B EUR" (REQ-SW-717).
 - Pregled za sledeci potez racuna se uzivo istim planerom kao potez (`shared/government/ministryDirectiveRegistry.js`)
   dok menjas podesavanja; linija "Prosli potez" (i oznaka u detalju fabrike za industriju) pokazuju sta je ministar uradio.
 - Ovi mandati su od paketa A opcije `industry.invest`, `infrastructure.build` i `education.invest` (vidi "Mandati v2").
@@ -1486,7 +1491,7 @@ Ministar radi posle COMMIT-a poteza, posle sjednice kompanija i prije generala. 
 
 - **`defense.createArmy`**: ako drzava nema vojsku ili ima front koji nijedna vojska ne pokriva, pravi novu vojsku (najvise `maxArmies`). Ime je `Vojska <drzava>`, a ako je to ime zauzeto, `<N>. vojska <drzava>`. Nova vojska dobija bazni grad i 0 jedinica.
 - **`defense.generals`**: podrazumijevano ukljucuje generale na novim i netaknutim vojskama (`enableGenerals=true`); `defense.createArmy` odmah pali svih 8 opcija generala na novo napravljenoj vojsci (REQ-SW-637). Ciljeve vojski postavlja iz ratova (samo gdje GM nije dirao generala): svakog neprijatelja dobija vojska cija je baza najbliza neprijateljevom gradu. Branilac dobija `defend_border`, a agresor `attack_state` (do `maxTerritoryPercent`). Uz `counterAttack` i branilac napada kada zbir vojnih poena svojih drzava dostigne `counterAttackPercent` % poena svih neprijatelja; zapoceti kontranapad traje dok je drzava bar jednako jaka. Kada premijer sprema rat (`prepareForWar`), vojska najbliza meti dobija cilj `prepare_attack`: general okuplja slobodne jedinice na granici, ali ne napada dok meta nije neprijatelj. Ako ima okupiranih gradova, `liberate` dobija vojska najbliza okupiranom gradu i ide **ispred** `attack_state` (prvo oslobadjanje zvanicne teritorije, pa osvajanje; REQ-SW-550); na kraju svaka vojska dobija `defend_state`. Ciljevi koje postavi ministar imaju `set_by = minister`, a na kartici General prikazana je oznaka „ministar odbrane”. Cim GM doda, izmijeni, pomjeri ili obrise cilj, ciljevi te vojske prelaze na GM-a i ministar ih vise ne dira.
-- **`defense.airBases`**: gradi vazduhoplovne baze (najvise `maxPerTurn` po potezu) na sopstvenoj celiji koja nije grad, najmanje 30 km od neprijateljskih celija, i to tamo gdje pokrivaju najvise nepokrivenih granicnih celija (najmanje `minUncoveredCells`). Sa `onlyAtWar` gradi samo za vrijeme rata.
+- **`defense.airBases`**: gradi vazduhoplovne baze (najvise `maxPerTurn` po potezu) na sopstvenoj celiji koja nije grad, najmanje 30 km od celija prijetnje, i to tamo gdje pokrivaju najvise nepokrivenih granicnih celija (najmanje `minUncoveredCells`). Sa `onlyAtWar` (labela: samo granica prema prijetnji) u ratu gradi prema neprijatelju; u miru prema najgorem susjedu (odnos ≤ -20 ili meta rata kojeg premijer sprema).
 - **`defense.armyBudgets`**: dijeli vojnu kasu na vojske prema zahtjevima generala. Radi svakih `cycleTurns` poteza, a odmah (rebalans) kada se promijene ratovi ili vojske ili kada neka vojska ne pokriva obaveze. Redosljed raspodjele: obavezno, zatim popuna vojski u ratu, zatim popuna ostalih, pa rast po tezini (rat ×`warWeight`, napadni cilj ×`attackWeight`). Nerasporedjeni dio je najmanje `unassignedPercent` %, a veci dok se gradi baza. Sa `transferSurplus` visak iz nerasporedjenog dijela odmah se prenosi vojskama. Novac se nikad ne uzima vojskama.
 
 Izvjestaj ministra (radnje i preskoceno) cuva se kao i ostali mandatni izvjestaji. Kada funkcija nema nosioca, ministar radi kao v.d.
@@ -1500,7 +1505,7 @@ AI igra (REQ-SW-545..548, REQ-SW-559..563): u patu sa prednoscu nudi *zadrzi oku
 
 Premijer radi posle COMMIT-a poteza u dvije faze. Prva faza je prije ministra odbrane:
 
-- **`premier.appoint`**: popunjava prazna ministarstva najboljim inzenjerom drzave (ocjena = snaga doprinosa na funkciji). Ministra mijenja samo kada je kandidat bar `minGainPercent` % bolji, a ministar je na funkciji bar `minTurnsInPost` poteza. Premijera bira GM.
+- **`premier.appoint`**: popunjava prazna ministarstva najboljim inzenjerom drzave (ocjena = snaga doprinosa na funkciji). Kada nema lokalnih slobodnih kandidata, uzima inzenjere iz iste konfederacije (prednost titularne nacionalnosti) i seli im `work_state` u tu drzavu. Ministra mijenja samo kada je kandidat bar `minGainPercent` % bolji, a ministar je na funkciji bar `minTurnsInPost` poteza. Premijera bira GM / `interior.successor`.
 - **`premier.strategy`**: profil drzave (Uravnotezen, Militaristicki, Ekonomski, Razvojni) prelazi u Militaristicki kada je drzava u ratu ili joj je grad okupiran. Na profil koji je izabrao GM vraca se posle `calmTurns` mirnih poteza, ako nijedan susjed nema odnos ispod `relationFloor`.
 - **`premier.budget`**: svakih `cycleTurns` poteza (i vanredno uz `rebalanceOnEvents`: promjena neprijatelja, gubitak glavnog grada, UN mjere, krediti/reparacije/danak, novi premijer, kasa koja ne pokriva obaveze) skuplja predloge kasa i postavlja procente priliva.
   - Za svaku kasu predlog ima tri dijela: obavezno (obaveze ciklusa umanjene za stanje kase), zeljeno (planeri ministara i zahtjevi vojski, najmanje tekuce obaveze, najvise 3× priliv) i obrazlozenje.
@@ -1509,8 +1514,8 @@ Premijer radi posle COMMIT-a poteza u dvije faze. Prva faza je prije ministra od
 
 Druga faza je posle generala:
 
-- **`premier.war`**: racuna ratnu napetost prema svakoj mogucoj meti, odnosno susjedu drzave ili njenog saveznika koji nije u ratu sa njom. Napetost se racuna iz odnosa, povoda, nadmoci, profila, pakta, UN mjera i stanja kase Vojska.
-  - Nadmoc je manja od dva odnosa: snaga uz granicu i vojni poeni prema meti zajedno sa njenim saveznicima. Slabija drzava gubi do 30 napetosti (puna kazna vec na pola snage), pa AI rijetko napada jacega.
+- **`premier.war`**: racuna ratnu napetost prema svakoj mogucoj meti, odnosno susjedu drzave ili njenog saveznika koji nije u ratu sa njom (clanice iste konfederacije nisu mete dok traje clanstvo). Napetost se racuna iz odnosa, povoda, nadmoci, profila, pakta, UN mjera i stanja kase Vojska.
+  - Nadmoc je manja od dva odnosa: snaga uz granicu i vojni poeni prema meti zajedno sa njenim konfederacijskim blokom i saveznicima. Slabija drzava gubi do 30 napetosti (puna kazna vec na pola snage), pa AI rijetko napada jacega (ukljucujuci saveznu vojsku KF kada meta nema svoju).
   - Iznad praga `minTension` odlucuje o ratu sa sansom ((T − prag)/(100 − prag))² × `chancePercent` %. Bacanje je ponovljivo po potezu i paru drzava.
   - Uz `prepareTurns` > 0 odluka prvo pravi **rat u pripremi**: ministar odbrane salje vojsku na granicu mete, a predlog objave dolazi posle `prepareTurns` poteza. Priprema se otkazuje kada meta vise nije moguca ili napetost padne.
   - Predlog je odluka na traci **Odluke koje cekaju potvrdu**. Potvrda odmah pravi rat (drzava je strana A).
@@ -1617,7 +1622,7 @@ Konfederacija gradove svojih clanica vidi kao svoje i ulaze u njih iz svojih kas
 
 Tri AI funkcije drzave (postovi `finance`, `interior`, `foreign`) GM ukljucuje u panelu **Vlada → funkcija → Upravljanje**, opciju po opciju: prekidac, **Podesi**, pregled sledeceg poteza i poslednji izvjestaj (isto kao premijer i ministar odbrane). Rade posle COMMIT-a poteza u tri faze:
 
-1. **Nasljednik** (prije premijera): `interior.successor` imenuje premijera kada ga drzava nema, inzenjera sa najvecom koordinacijom (ministra sa druge funkcije samo uz `allowMinisters`).
+1. **Nasljednik** (prije premijera): `interior.successor` imenuje premijera kada ga drzava nema, inzenjera sa najvecom koordinacijom (ministra sa druge funkcije samo uz `allowMinisters`). Bez lokalnog kandidata bira iz rezerve iste konfederacije (REQ-SW-725).
 2. **Finansije** (posle premijera 'before', prije ministra odbrane):
    - `finance.forecast`: prognoza redovnog priliva = prosjek zadnjih `lookbackTurns` poteza + trend × `trendWeightPercent`. Kada je ukljucena, koriste je budzet premijera i ministar odbrane.
    - `finance.transfers`: kasa koja ne pokriva obaveze sledeceg poteza dobija manjak iz kase sa najvecim viskom (najvise `maxDonorPercent` % davaoca, davalac zadrzava obaveze za `donorKeepTurns` poteza).
@@ -1656,7 +1661,7 @@ Kada su ukljucene sve opcije upravljanja, drzava sama radi i radnje koje je rani
 - `general.buy`:
   - `useTenders` (ukljuceno): kada ponude na trzistu ne pokrivaju manjak formacije od bar `tenderMinQuantity` (20) komada, raspisuje tender sa rokom `tenderDeadlineTurns` (8). Najvise jedan otvoren tender po kategoriji.
   - `cancelLate` (ukljuceno): otkazuje ostatak ugovora koji kasni bar `lateTurns` (3) poteza.
-- `general.retire`: uz `retireObsolete` (ukljuceno) povlaci zastarjelo naoruzanje iz rezerve, cija je snaga ispod `obsoletePercent` (40) % najbolje ponude na trzistu. Povlaci se samo visak iznad potreba formacija, od najslabijeg. Naoruzanje se ne prodaje.
+- `general.retire`: uz `retireObsolete` (ukljuceno) povlaci zastarjelo naoruzanje iz zone Rezerve (podrazumevana grupa i podstablo), cija je snaga ispod `obsoletePercent` (40) % najbolje ponude na trzistu. Povlaci se samo visak iznad potreba formacija, od najslabijeg. Naoruzanje se ne prodaje. Kada nema sta povuci, izvjestaj / pregled nosi napomenu (stanje ispod praga + zasto nema zastarjelog u Rezervi, sa najboljom ponudom).
 - `defense.armyBalance` (nova opcija ministra odbrane):
   - `moveUnits`: prebacuje jedinice u vojske sa manje od `minUnits` (2) jedinica, od vojske sa najvise jedinica, dok davalac zadrzava bar `donorKeepUnits` (4).
   - `deleteEmpty`: u miru brise praznu vojsku bez naoruzanja i otvorenih nabavki (nikad posljednju), a njen novac prebacuje vojsci sa najvise jedinica.
@@ -1931,8 +1936,13 @@ Kada su ukljucene sve opcije upravljanja, drzava sama radi i radnje koje je rani
 ## Pokretanje
 1. Pokreni aplikaciju iz root foldera:
    `./start.sh`
-2. `start.sh` startuje backend na `http://localhost:3001` i frontend na `http://localhost:5173`,
-   i ispisuje **Feedback board**: `http://localhost:3001/feedback-board/` (REQ-SW-639).
+2. `start.sh` se uvijek izvrsava sa grane `main` (REQ-SW-734): ako je aktivna druga grana i nema nesacuvanih izmjena
+   pracenih fajlova, sam radi `git switch main` (bez pull-a) i nastavlja; sa izmjenama ispisuje poruku i staje (exit 1).
+   Ispisuje granu i kratki commit koji se pokrece.
+3. `start.sh` startuje backend na `http://localhost:3001` i frontend na `http://localhost:5173`,
+   ispisuje **Feedback board** (`http://localhost:3001/feedback-board/`) i link na
+   **GitHub Issues** (tiketi; REQ-SW-636/639/724). Tok rada: `CONTRIBUTING.md`.
+4. Za kreiranje Issue-a iz igre podesi `ARMISKOP_GITHUB_TOKEN` / `GITHUB_TOKEN` ili `gh auth login`.
 
 ## Scenarij Balkan 1960 (REQ-SW-564)
 Jednokratna seed skripta pravi novu simulaciju "Balkan 1960" sa ugradjenom
@@ -1972,6 +1982,49 @@ node backend/scripts/maps/applyPresetNationalities.js
 node backend/scripts/addSimulationCities.js <simulationId> balkan-1997-live --apply
 node backend/scripts/setSimulationGoals.js <simulationId> balkan-1997-2011 --apply
 ```
+
+### Uravnotezen AI budzet (REQ-SW-715)
+- Premijer odmjerava kase po tezini profila x situaciji (nezaposlenost, univerziteti, infrastruktura) - postepeno,
+  bez praga koji prebacuje sav novac na jednu stranu.
+- Kada ministri traze vise nego sto ima, svako dobija dio po tezini (najvise koliko trazi); visak priliva dijele
+  sva civilna ministarstva koja nesto traze; posle prvog budzeta procenti se mijenjaju postepeno (30% inercije).
+- Obrazovanje nikad ne ostaje bez prvog univerziteta (Cuvar se ne koristi dok ga nema; mala drzava stedi za njega);
+  ministar odbrane u miru trazi vise kada je neprijateljski susjed jaci.
+
+### UN taksa i prihod UN (REQ-SW-717)
+- Kada u UN nema vazece takse, AI ministar spoljnih poslova predlaze rezoluciju "Budzet UN: taksa X%"
+  (X = parametar "Prihvata UN taksu za sve do", podrazumijevano 1%); ostale AI clanice glasaju za cistu taksu u toj
+  granici bez obzira na odnos sa predlagacem. Iskljucuje se parametrom "Predlaze UN taksu kada UN nema prihod".
+- Statistika -> Drzave: sacuvane konfiguracije drzava su kvadratici kao imena drzava (klik primijeni, x obrisi,
+  "+ Sacuvaj izbor"), bez posebnog padajuceg izbornika (REQ-SW-716).
+
+### Unapredjeni AI agenti (REQ-SW-718..720)
+- General: u miru gradi brigade (vec od 2 bataljona, radijus x3) i rasporedjuje garnizone po cijeloj teritoriji.
+- Ministar industrije: novac ide na najjeftinije radno mjesto u drzavi, ukljucujuci nove fabrike u gradovima bez posla.
+- Ministar infrastrukture: prvo gradovi gdje rodjeni najvise vrijede (infrastruktura x zaposlenost).
+- Ministar spoljnih poslova: kasa dobija novac za grantove; glasa o MMF kreditima; skuplja MMF zahtjeve u paket
+  rezolucije (MMF samo za clanice UN); drzava druge nacije ne ulazi u konfederaciju samo zbog dobrog odnosa.
+
+### Dopune AI agenata (REQ-SW-728..732)
+- Premijer prebacuje industriju sa Profitera na Zaposljavaca vec iznad 5% nezaposlenosti, pa i gradovi bez fabrike
+  dobijaju posao (REQ-SW-728).
+- Drzava sa nacionalnim ciljem "Saveznistvo" zaista nudi savez ciljnoj drzavi, uz prag odnosa nizi za 5 (REQ-SW-729).
+- General u RV i PVO pravi puk vec od 2 eskadrile istog tipa (REQ-SW-730).
+- Bataljon koji nema partnera za novu brigadu ulazi kao peta jedinica u najblizu punu brigadu, umjesto da ostane
+  neposredno pod KoV (REQ-SW-731).
+- Prazan izvjestaj popune ili reorganizacije sada objasnjava zasto nema radnji (iznad praga popune, Rezerva nema
+  kategorije, pune brigade, premalo jedinica za puk/brigadu, predaleko za radijus); isto i za ministra odbrane bez vojske
+  (REQ-SW-732).
+
+### Prijem u konfederaciju (REQ-SW-733)
+- Nova clanica ulazi samo uz 2/3 glasova svih clanica. AI clanica je za kada joj je odnos sa kandidatom bar 50;
+  igrac-clanica dobija depesu "Glasaj za / Glasaj protiv" i ima taj potez da odgovori.
+- Drzava druge nacije u miru ulazi samo ako su sve clanice sa njom u dobrim odnosima.
+
+### Konfederacija i prekinut obracun (REQ-SW-722, REQ-SW-723)
+- Odnosi -> Konfederacija: uz svaku clanicu se vidi doprinos, UN i vojska koje joj KF dozvoljava.
+- Ako se server restartuje usred obracuna, AI faze tog poteza (premijer, ministri, generali, odgovori AI drzava)
+  se dovrse na pocetku sledeceg obracuna.
 
 ## Scenarij Balkan 1997 (REQ-SW-640)
 Ugradjena mapa bez Jugoslavije (startYear 1997): Slovenija, Hrvatska, BiH
@@ -2628,7 +2681,7 @@ Pretvaranje jedinice u holding (REQ-SW-514): broj ljudi svake nove jedinice je s
 
 AI general i ministar odbrane (REQ-SW-515, REQ-SW-516): general raspisuje tender za avione/helikoptere (i drugi rod) kada ih nema na marketu, a vojsci trebaju; manjak kupuje i od alternativnih ponuda kada najbolja ne daje dovoljno komada; popuna ne prijavljuje prazne radnje; visak pusaka postaje pjesadija. Ministar odbrane konfederacije vidi front i granicu preko teritorije clanica.
 
-Hijerarhija vojske kod generala (REQ-SW-517): opcija Reorganizacija gradi strukturu koja raste sa vojskom. U svakom vidu bliske jedinice cine mjesovite brigade (2-3 manevarska bataljona i artiljerija), u RV i PVO pukove istog tipa; slobodna jedinica se pripaja najblizoj nepopunjenoj brigadi, a formacija sa jednom podjedinicom se rasformira. Kada vid ima bar 12 jedinica brigade se grupisu u divizije, a od 36 jedinica divizije u armije (parametri opcije, kao i radijus brigade, podrazumijevano 150 km). Razbijena jedinica ostaje u svojoj brigadi kao dva bataljona.
+Hijerarhija vojske kod generala (REQ-SW-517): opcija Reorganizacija gradi strukturu koja raste sa vojskom. U svakom vidu bliske jedinice cine mjesovite brigade (2-3 manevarska bataljona i artiljerija), u RV i PVO pukove istog tipa (vec od 2 jedinice); slobodna jedinica se pripaja najblizoj nepopunjenoj brigadi, a formacija sa jednom podjedinicom se rasformira. Kada vid ima bar 12 jedinica brigade se grupisu u divizije, a od 36 jedinica divizije u armije (parametri opcije, kao i radijus brigade, podrazumijevano 150 km). Razbijena jedinica ostaje u svojoj brigadi kao dva bataljona.
 
 Rast vojske iz viska novca (REQ-SW-518): general zadrzava sigurnosnu rezervu (podrazumijevano 10 poteza obaveza vojske), a polovinu novca iznad nje trosi na dodatne nove jedinice po sastavu vojske, i kada je vojska vec dostigla cilj susjeda (najvise 6 jedinica u planu). Skupa jedinica (npr. oklopna) ceka da se visak skupi. Parametri su u opciji Kupovina naoruzanja.
 

@@ -212,6 +212,10 @@ dist
 # Gatsby files
 .cache/
 public
+# Keep the local feedback board static assets (served by Express).
+!backend/public/
+!backend/public/feedback-board/
+!backend/public/feedback-board/**
 
 # Storybook build outputs
 .out

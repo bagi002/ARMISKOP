@@ -40,4 +40,18 @@ async function loadGovernmentWorkStateIds(simulationId, stateId) {
   return new Set([Number(stateId), ...members]);
 }
 
-export { findConfederationOfState, loadConfederationMembers, loadConfederationOfMembers, loadGovernmentWorkStateIds };
+// Ostale clanice i savezna drzava iste konfederacije (bez same sebe) — rezervni bazen vlade (REQ-SW-725).
+async function loadConfederationPeerWorkStateIds(simulationId, stateId) {
+  const confederation = await findConfederationOfState(simulationId, stateId);
+  if (!confederation) return new Set();
+  const members = (await loadConfederationMembers(simulationId)).get(confederation.id) ?? [];
+  return new Set([confederation.id, ...members].filter((id) => id !== Number(stateId)));
+}
+
+export {
+  findConfederationOfState,
+  loadConfederationMembers,
+  loadConfederationOfMembers,
+  loadConfederationPeerWorkStateIds,
+  loadGovernmentWorkStateIds
+};

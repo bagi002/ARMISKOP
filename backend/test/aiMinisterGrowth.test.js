@@ -44,8 +44,10 @@ test('premijer podize ogranicenja ulaganja ispod podrazumijevanih i novi udio st
   assert.equal(actions[0].params.budgetSharePercent, 80);
 });
 
-test('ministar obrazovanja gradi univerzitete u vise gradova dok ima novca', () => {
+test('ministar obrazovanja gradi najvise jedan univerzitet po potezu (REQ-SW-314/717)', () => {
   const cities = [city(1, 400000, { universities: [] }), city(2, 200000, { universities: [] }), city(3, 100000, { universities: [] })];
   const plan = planMinistry('education', { pot: 400000, upkeep: 0, cities }, directiveOf('education'));
-  assert.equal(plan.actions.filter((action) => action.type === 'build').length, 2);
+  const builds = plan.actions.filter((action) => action.type === 'build');
+  assert.equal(builds.length, 1);
+  assert.equal(builds[0].cityId, 1);
 });

@@ -1608,7 +1608,7 @@ SpendUi307 --> ArmyBudgetGuard384 : kupovina, modernizacija, potpis, ranija upla
 ' REQ-SW-389..402: General - AI upravljanje vojskom (paket I)
 database "simulation_general_goals\n(+ mandati general:<armyId>, izvjestaji)" as GeneralDb390
 component "shared/military: opcije i ciljevi\n(generalOptions: 8 opcija + paramSpecs, generalGoals: 7 vrsta cilja)" as GeneralShared389
-component "shared/military: planeri\n(generalSectorPlanner, generalBattlePlanner, generalMoveFightPlanner,\ngeneralLogisticsPlanner, generalOrganizationPlanner,\ngeneralProcurementPlanner, generalBudgetRequest, generalBlocks, generalGeometry)" as GeneralPlanners392
+component "shared/military: planeri\n(generalSectorPlanner, generalBattlePlanner, generalMoveFightPlanner,\ngeneralLogisticsPlanner, generalRetirePlanner (napomena kad prazno, REQ-SW-726),\ngeneralOrganizationPlanner, generalProcurementPlanner,\ngeneralBudgetRequest, generalBlocks, generalGeometry)" as GeneralPlanners392
 component "Ucitavanje svijeta i vojske\n(repositories/general: generalWorldRepository, generalArmyRepository,\ngeneralGoalRepository, generalUnitMergeRepository)" as GeneralRepo390
 component "Izvrsioci generala\n(generalUnitExecutors: naredjenja issuedBy=general, rezervni sastav, reorganizacija;\ngeneralLogisticsExecutors: povlacenje, popuna, regrutacija, modernizacija, kupovina;\ngeneralMarketService: ugovor u Rezervu)" as GeneralExec393
 component "Potez generala\n(generalTurnService.applyGeneralTurns posle COMMIT poteza;\ngeneralPlanService, generalReport)" as GeneralTurn391
@@ -1629,8 +1629,8 @@ ArmyViews271 *-- GeneralUi401 : ?view=general
 GeneralMap402 ..> GeneralExec393 : order.issuedBy = general
 ' REQ-SW-403..409: Ministar odbrane (paket H)
 database "simulation_defense_cycles\n(+ simulation_general_goals.set_by)" as DefenseDb405
-component "shared/military: opcije i planeri ministra odbrane\n(optionParamSpecs, defenseOptions, defenseBudgetPlanner,\ndefenseArmyPlanner, defenseGoalPlanner, defenseAirBasePlanner)" as DefenseShared403
-component "Stanje drzave za ministra\n(repositories/defense: defenseWorldRepository, defenseCycleRepository)" as DefenseRepo404
+component "shared/military: opcije i planeri ministra odbrane\n(optionParamSpecs, defenseOptions, defenseBudgetPlanner,\ndefenseArmyPlanner, defenseGoalPlanner, defenseAirBasePlanner)\n+ mirna prijetnja baza: odnos<=-20 / warPlan (REQ-SW-408)" as DefenseShared403
+component "Stanje drzave za ministra\n(repositories/defense: defenseWorldRepository + relationOf/warPlan,\ndefenseCycleRepository)" as DefenseRepo404
 component "Ministar odbrane backend\n(services/defense: defenseBudgetInput, defensePlanService,\ndefenseExecutors, defenseTurnService; bez auto Full AI REQ-SW-566)\n+ createArmy pali generala (REQ-SW-637)\n+ general front/UN treasury REQ-SW-560\n+ seedBalkan1960.js (REQ-SW-564)" as DefenseTurn403
 component "Panel funkcije Odbrana\n(MandateOptionCard, MandateOptionDetails, MandateParamsEditor,\nMandatePlanList, useMandate.saveParams; GeneralGoalsCard oznaka ministra)" as DefenseUi409
 component "AI governance repair\n(aiGovernanceRepairService: mismatched generali +\norphan AI KF/drzava bootstrap; faza next-turn REQ-SW-689)\n+ mergeGovernment army-aligned" as AiGovRepair689
@@ -1665,7 +1665,7 @@ KfWarSync694 --> PremierExec419 : pending join_war (igrac)
 database "simulation_budget_cycles\n(+ simulation_states.strategy_profile, strategy_profile_gm,\nstrategy_calm_since, budget_override_until,\nwar_plan_target_id, war_plan_ready_turn)" as PremierDb412
 component "shared/government: premijer\n(premierOptions, strategyProfiles, budgetCyclePlanner, budgetTriggerPolicy,\nappointmentPlanner, premierTuningPolicy, warTensionPolicy, peacePolicy, warEndPolicy)" as PremierShared410
 component "Stanje i podaci premijera\n(repositories/premier: budgetCycleRepository, strategyRepository,\npremierWarRepository, warPlanRepository; services/premier/premierWorldService)" as PremierRepo410
-component "Premijer backend\n(services/premier: budgetProposalService +35%/invests funded REQ-SW-549,\nbudgetCyclePlanner civil leftover REQ-SW-549,\npremierBudgetService, premierCabinetService,\nwarTensionService activeWars REQ-SW-548,\npremierWarService, premierPeaceService exhausted concede,\npremierPeaceAnswerService meaningful lead,\npremierPeaceShared, premierPlanService, applyPremierTurns)" as PremierTurn410
+component "Premijer backend\n(services/premier: budgetProposalService +35%/invests funded REQ-SW-549,\nbudgetCyclePlanner civil leftover REQ-SW-549,\npremierBudgetService, premierCabinetService,\nwarTensionService activeWars REQ-SW-548 + KF blok REQ-SW-715,\npremierWarService, premierPeaceService exhausted concede,\npremierPeaceAnswerService meaningful lead,\npremierPeaceShared, premierPlanService, applyPremierTurns)" as PremierTurn410
 component "Izvrsioci odluka\n(government/pendingDecisionExecutors: declare_war, peace_offer;\ngovernmentAppointment bez transakcije)" as PremierExec419
 component "API budzeta vlade\n(governmentBudgetService; government/budget-cycle,\nstrategy-profile, budget-override)" as PremierApi417
 component "Frontend: Budzet vlade uklonjen sa Ekonomija -> Budzeti\n(profil/ciklus ostaju na mandatu premijera / Vlada; REQ-SW-417)" as PremierUi417
@@ -1743,7 +1743,7 @@ BudgetUi307 *-- LoansUi429
 package "Samostalnost drzave (REQ-SW-443..453)" {
   component "premierWarService + premierJoinWarService\n(autoDeclare: premijer sam potvrdjuje declare_war;\njoin_war na strani prijatelja, REQ-SW-443, REQ-SW-444)" as PremierAuto443
   component "foreignTreatyHandler (najava raskida saveza, REQ-SW-445)\nforeignUnProposals + foreignUnProposalPolicy\n(+ Helpers/Plans, REQ-SW-446/447/565/597)\n(mandat/strana/missionMode, sankcije, embargo, PK, ukidanje)" as ForeignAuto445
-  component "generalProcurementPlanner + generalRetirePlanner\n(tender, otkaz ugovora koji kasni, zastarjelo iz Rezerve;\nnove jedinice po teskom naoruzanju, REQ-SW-448..450, REQ-SW-453)\ngeneralProcurementRepository" as GeneralAuto448
+  component "generalProcurementPlanner + generalRetirePlanner\n(tender, otkaz ugovora koji kasni, zastarjelo iz zone Rezerve;\nprazan retire → skipped napomena REQ-SW-726;\nnove jedinice po teskom naoruzanju, REQ-SW-448..450, REQ-SW-453, REQ-SW-726)\ngeneralProcurementRepository" as GeneralAuto448
   component "defenseArmyBalancePlanner + defenseArmyBalanceRepository\n(defense.armyBalance: prebacivanje jedinica, brisanje prazne vojske, REQ-SW-451)" as DefenseAuto451
   component "educationFocusPolicy + educationFocusHandler\n+ educationFocusRepository (education.focus, REQ-SW-452)" as EducationAuto452
 }
@@ -2125,11 +2125,20 @@ CityHeader511 --> CityReturn511
 ' REQ-SW-512: trziste inzenjera i vlada na nivou konfederacije
 component "Engineer Job Board\n(openByScope, scopeOf; REQ-SW-512)" as JobBoard512
 component "Engineer Market / Migration Policy\n(podrucje = konfederacija; REQ-SW-512)" as MarketPolicy512
-component "Confederation Membership Repository\n(loadConfederationOfMembers, loadGovernmentWorkStateIds; REQ-SW-512)" as Membership512
+component "Confederation Membership Repository\n(loadConfederationOfMembers, loadGovernmentWorkStateIds, peers; REQ-SW-512/717)" as Membership512
 component "Government Candidates\n(read, appoint, premijer, MUP; REQ-SW-512)" as GovCandidates512
 MarketPolicy512 --> JobBoard512
 MarketPolicy512 ..> Membership512 : scopeOf (educationTurnService)
 GovCandidates512 --> Membership512
+
+' REQ-SW-725: rezerva konfederacije kada clanica nema inzenjera
+component "Cabinet Candidate Policy\n(local then confederation peers; REQ-SW-725)" as CabinetPool725
+component "Cabinet Candidate Service\n(loadCabinetCandidatePool; REQ-SW-725)" as CabinetSvc725
+component "Government Appointment\n(work_state move on appoint; REQ-SW-725)" as Appoint725
+CabinetSvc725 --> CabinetPool725
+CabinetSvc725 --> Membership512
+GovCandidates512 --> CabinetSvc725
+Appoint725 --> Membership512
 
 ' REQ-SW-513: vazduhoplovni nazivi nivoa
 component "Unit Naming Policy\n(AIR_LEVELS eskadrila/puk/divizija/korpus; REQ-SW-513)" as AirNaming513
@@ -2591,19 +2600,23 @@ CityPage635 --> CityTabs635
 CityPage635 --> CityInfra635
 ArmyProc634 --> Calendar634
 MarketView634 --> DB : postojeci market/procurement API (bez izmjena)
-' REQ-SW-636 / REQ-SW-639: korisnicka podrska + HTML tabla
+' REQ-SW-636 / REQ-SW-639 / REQ-SW-724: Podrska → GitHub Issues + CI/grane
 component "PauseMenu / PauseFeedbackForm\n(Esc → Podrska)" as PauseSupport636
 component "POST /api/feedback\n(feedbackService)" as FeedbackApi636
-component "GET /feedback-board/\n(HTML status tabla)" as FeedbackBoard639
-component "GET/POST /api/feedback/*\n(list/move/note/resolve)" as FeedbackTrack639
-component "Docs/feedback/open|in-progress|closed\n+ README status tabla" as FeedbackMd636
+component "githubIssueClient\n(token | gh CLI)" as GhClient724
+component "GitHub Issues\n(ticket source of truth)" as GhIssues724
+component "GET /feedback-board/\n(Issues lista + legacy MD)" as FeedbackBoard639
+component "GitHub Actions CI\n(backend test + frontend build)" as Ci724
+component "Branches main + dev\n(feature from dev → PR to dev)" as Branches724
 PauseSupport636 --> FeedbackApi636
-FeedbackApi636 --> FeedbackMd636
-FeedbackBoard639 --> FeedbackTrack639
-FeedbackTrack639 --> FeedbackMd636
-note right of FeedbackBoard639
-  start.sh ispisuje link
-  in-progress: opis + potvrda resenja
+FeedbackApi636 --> GhClient724
+GhClient724 --> GhIssues724
+FeedbackBoard639 --> GhIssues724
+FeedbackBoard639 ..> FeedbackApi636 : legacy MD archive
+Ci724 --> Branches724
+note right of GhIssues724
+  REQ-* nisu tiketi.
+  CONTRIBUTING.md / AGENTS.md
 end note
 
 
@@ -2842,5 +2855,97 @@ LiveTools712 --> CityData710
 LiveTools712 --> PresetCities710
 component "defenseGoalPlanner / warTensionService" as ClaimUsers711
 ClaimUsers711 --> Claim711
+
+' REQ-SW-727: stednja za novi univerzitet
+component "educationMinisterSave\n(preview + markUniversitySave; REQ-SW-727)" as EduSave727
+component "educationMinisterPlanner\n(saveFirst / break na rezervi; bez viska)" as EduPlan727
+component "educationMinisterGoals\n(runNewUniversity: jedan grad, Stedi za…)" as EduGoals727
+EduPlan727 --> EduSave727
+EduPlan727 --> EduGoals727
+EduGoals727 --> EduSave727
+
+' REQ-SW-715: uravnotezen AI budzet
+component "budgetSituationPolicy\n(shared: kontinualni faktori, prijetnja u miru)" as Situation715
+component "budgetCyclePlanner\n(water-filling, visak civilnim, inercija)" as Planner715
+component "budgetSituationService + militaryBudgetDesire\n(backend premier)" as Services715
+Services715 --> Situation715
+Services715 --> Planner715
+
+
+' REQ-SW-715: uravnotezen AI budzet (premijer + ministri)
+component "budgetProposalService\n(zelje kasa, savingDesire; REQ-SW-715)" as Proposal715
+component "budgetSituationService + budgetSituationPolicy\n(nezaposlenost, univerziteti, infrastruktura)" as Situation715
+component "militaryBudgetDesire\n(prijetnja susjeda u miru)" as Military715
+component "budgetCyclePlanner\n(water-filling, visak civilnim, inercija)" as Cycle715
+component "premierTuningPolicy\n(stilovi ministara po situaciji)" as Tuning715
+Proposal715 --> Situation715
+Proposal715 --> Military715
+Proposal715 --> Cycle715
+Tuning715 --> Situation715
+
+' REQ-SW-717: UN taksa - prihod UN
+component "foreignUnHandler\n(UN politika ministra spoljnih poslova)" as UnHandler717
+component "foreignUnTaxPlan\n(planUnTax, buildUnTaxPayload; REQ-SW-717)" as UnTax717
+component "foreignResolutionVotePolicy\n(cista taksa u granici = za)" as UnVote717
+component "simulationUnTaxRepository\n(naplata takse u UN trezor)" as UnTaxRepo717
+UnHandler717 --> UnTax717
+UnHandler717 --> UnVote717
+UnTax717 ..> UnTaxRepo717 : usvojena rezolucija un_tax
+
+
+' REQ-SW-718..720: unapredjenja AI agenata
+component "generalHierarchyPlanner\n(mir: radijus x3, brigada od 2; REQ-SW-718)" as Hier718
+component "generalPeacePlanner\n(raspored po teritoriji: tezina x razmak^2)" as Peace718
+component "industryPlannerEmployment\n(najjeftinije radno mjesto u drzavi, i nova fabrika)" as IndEmp718
+component "infrastructureMinisterPlanner\n(vrijednost za rodjene x zaposlenost)" as Infra718
+component "foreignBudgetDesire + foreignDesirePolicy\n(kasa Spoljni poslovi: grantovi, uplata UN)" as ForeignDesire718
+component "foreignUnImfBundle\n(paket MMF kredita, samo clanice UN; REQ-SW-719)" as ImfBundle719
+component "foreignConfederationKinship\n(srodnost nacije za pristup KF; REQ-SW-720)" as Kin720
+Proposal715 --> ForeignDesire718
+UnHandler717 --> ImfBundle719
+
+
+' REQ-SW-722 / REQ-SW-723
+component "memberRightsUi\n(ogranicenja KF po clanici; REQ-SW-722)" as Rights722
+component "ConfederationMembersStanceCard\n(red clanice + prava)" as StanceCard722
+StanceCard722 --> Rights722
+component "aiTurnPhasesService\n(runAiTurnPhases, catchUpAiTurnPhases; REQ-SW-723)" as AiPhases723
+component "simulationNextTurnService" as NextTurn723
+NextTurn723 --> AiPhases723
+
+' REQ-SW-728: umjerena nezaposlenost
+component "premierTuningPolicy\n(5-10%: Profiter -> Zaposljavac; REQ-SW-728)" as Tuning728
+component "laborMarketPolicy\n(zategnuto 3%, umjereno 5%, labavo 10%)" as Labor728
+Tuning728 --> Labor728
+
+' REQ-SW-729: savez iz nacionalnog cilja
+component "foreignTreatyPolicy\n(pickGoalAlliance; REQ-SW-729)" as TreatyPolicy729
+component "foreignTreatyHandler\n(planProposal)" as TreatyHandler729
+component "nationalGoalRepository" as GoalRepo729
+TreatyHandler729 --> GoalRepo729 : ciljevi alliance_with
+TreatyHandler729 --> TreatyPolicy729
+
+' REQ-SW-730: puk u RV i PVO od 2 jedinice
+component "generalHierarchyPlanner\n(RV i PVO: puk od 2 istog tipa; REQ-SW-730)" as Hier730
+
+' REQ-SW-731: siroce u punu brigadu
+component "generalHierarchyPlanner\n(planOverflow: peti clan pune brigade; REQ-SW-731)" as Hier731
+
+' REQ-SW-732: napomene praznih izvjestaja
+component "generalPlanNotes\n(explainRefill, explainHierarchy; REQ-SW-732)" as Notes732
+
+' REQ-SW-734: start.sh na main grani
+component "start.sh\n(provjera grane, git switch main; REQ-SW-734)" as Start734
+
+' REQ-SW-733: glasanje clanica o prijemu
+component "joinVotePolicy\n(2/3 glasova, idealni uslovi za drugu naciju; REQ-SW-733)" as VotePolicy733
+component "joinVoteService\n(glasovi AI po odnosu, igrac preko odluke)" as VoteService733
+component "foreignConsentService\n(odgovor KF)" as Consent733
+component "cabinetDecisionExecutors\n(izvrsenje prijema)" as Executors733
+component "PendingDecisionActions\n(Glasaj za / Glasaj protiv)" as VoteUi733
+VoteService733 --> VotePolicy733
+Consent733 --> VoteService733
+Executors733 --> VoteService733
+VoteUi733 ..> VoteService733 : confederation_join_vote
 
 @enduml

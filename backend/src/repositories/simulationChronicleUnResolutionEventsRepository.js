@@ -61,16 +61,39 @@ async function listResolutionProposalEvents(simulationId, fromMonthIndex) {
   });
 }
 
+// MMF krediti rezolucije (REQ-SW-719): odredba "odobrava kredit", da tekst ne kaze da rezolucija nema odredbi.
+async function mapImfLoansByResolutionId(simulationId) {
+  const rows = await all(
+    `SELECT loan.resolution_id, loan.principal_amount, loan.interest_percent, loan.installment_count, s.name AS to_state_name
+     FROM simulation_un_imf_loans loan JOIN simulation_states s ON s.id = loan.to_state_id
+     WHERE loan.simulation_id = ? AND loan.resolution_id IS NOT NULL ORDER BY loan.id;`,
+    [simulationId]
+  );
+  const byResolution = new Map();
+  rows.forEach((row) => {
+    const key = Number(row.resolution_id);
+    if (!byResolution.has(key)) byResolution.set(key, []);
+    byResolution.get(key).push({
+      toStateName: row.to_state_name, principalAmount: Number(row.principal_amount),
+      interestPercent: Number(row.interest_percent), installmentCount: Number(row.installment_count)
+    });
+  });
+  return byResolution;
+}
+
 async function loadAdoptedProvisions(simulationId, rows) {
   if (!rows.some((row) => row.status === 'adopted')) return () => ({});
-  const [rules, measures, supersedes] = await Promise.all([
+  const [rules, measures, supersedes, imfLoans] = await Promise.all([
     mapUnResolutionRulesByResolutionId(simulationId),
     mapUnMeasuresByResolutionId(simulationId),
-    mapUnSupersessionsByResolutionId(simulationId)
+    mapUnSupersessionsByResolutionId(simulationId),
+    mapImfLoansByResolutionId(simulationId)
   ]);
   return (id) => {
     const key = Number(id);
-    return { rules: rules.get(key) ?? [], measures: measures.get(key) ?? [], supersedes: supersedes.get(key) ?? [] };
+    return {
+      rules: rules.get(key) ?? [], measures: measures.get(key) ?? [], supersedes: supersedes.get(key) ?? [], imfLoans: imfLoans.get(key) ?? []
+    };
   };
 }
 

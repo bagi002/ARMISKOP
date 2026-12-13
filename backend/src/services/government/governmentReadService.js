@@ -10,15 +10,13 @@ import {
   resolvePostLabel
 } from '../../../../shared/government/index.js';
 import { presentEngineer } from '../../models/simulationEngineerModel.js';
-import { loadGovernmentWorkStateIds } from '../../repositories/confederationMembershipRepository.js';
 import { listPremierMayTune, listStateMandateRows } from '../../repositories/government/mandateRepository.js';
 import { listStatePendingDecisions } from '../../repositories/government/pendingDecisionRepository.js';
-import { listSimulationEngineers } from '../../repositories/simulationEngineerRepository.js';
 import { loadStateGovernment } from '../../repositories/simulationGovernmentBonusRepository.js';
-import { loadDiplomatEngineerIds } from '../../repositories/embassy/embassyRepository.js';
 import { loadEngineerContext } from '../education/engineerReadService.js';
 import { loadEconomySimulation } from '../simulationEconomyService.js';
 import { loadStateOrThrow } from '../simulationStateEconomyService.js';
+import { loadCabinetCandidatePool } from './cabinetCandidateService.js';
 import { presentStateGoalsForViewer } from './nationalGoalBiasService.js';
 import { resolveNationalGoalLabel } from '../../../../shared/government/nationalGoalPolicy.js';
 
@@ -57,18 +55,26 @@ function canViewNationalGoals(player) {
   return player === undefined || player?.isGm === true;
 }
 
-// Vlada drzave (REQ-SW-308): funkcije, trenutni bonusi i kandidati (inzenjeri koji rade u drzavi).
+// Vlada drzave (REQ-SW-308, REQ-SW-725): funkcije, bonusi i kandidati (lokalni, uz rezervu konfederacije).
 async function getStateGovernmentRecord(simulationIdValue, stateIdValue, { player } = {}) {
   const simulation = await loadEconomySimulation(simulationIdValue);
   const state = await loadStateOrThrow(simulation.id, stateIdValue);
   const government = await loadStateGovernment(state.id);
   const context = await loadEngineerContext(simulation.id);
-  const workStateIds = await loadGovernmentWorkStateIds(simulation.id, state.id);
-  const diplomatIds = await loadDiplomatEngineerIds(simulation.id);
-  const candidates = (await listSimulationEngineers(simulation.id))
-    .filter((engineer) => workStateIds.has(engineer.workStateId) && !diplomatIds.has(engineer.id))
-    .map((engineer) => presentEngineer(engineer, context));
+  const pool = await loadCabinetCandidatePool(simulation.id, state.id);
+  const holderIds = new Set(government.posts.map((entry) => entry.engineer.id));
+  const freeLocal = pool.candidates.filter((engineer) => !holderIds.has(engineer.id));
+  // Rezervu konfederacije u pickeru pokazujemo tek kad nema slobodnog lokalnog kandidata (REQ-SW-725).
+  const candidateEngineers = freeLocal.length > 0
+    ? pool.candidates
+    : [...pool.candidates, ...pool.fallbackCandidates];
+  const candidates = candidateEngineers.map((engineer) => presentEngineer(engineer, context));
   const presented = new Map(candidates.map((engineer) => [engineer.id, engineer]));
+  for (const entry of government.posts) {
+    if (!presented.has(entry.engineer.id)) {
+      presented.set(entry.engineer.id, presentEngineer(entry.engineer, context));
+    }
+  }
   const decisions = state.isUnEntity ? { pending: [], recent: [] } : await listStatePendingDecisions(state.id, { limit: 30 });
   const nationalGoals = await presentStateGoalsForViewer(state.id, { canView: canViewNationalGoals(player) });
   return {
@@ -86,6 +92,7 @@ async function getStateGovernmentRecord(simulationIdValue, stateIdValue, { playe
     bonuses: government.bonuses,
     bonusTexts: listBonusTexts(government.bonuses),
     candidates,
+    candidateSource: freeLocal.length > 0 ? 'local' : (pool.fallbackCandidates.length || pool.source === 'confederation' ? 'confederation' : pool.source),
     ...(await loadMandateSummary(state.id)),
     pendingDecisions: decisions.pending,
     // Rijesene odluke (najnovije prvo) za vremensku liniju resora (REQ-SW-624).

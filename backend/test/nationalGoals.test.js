@@ -7,7 +7,7 @@ import {
   resolveGoalBias
 } from '../../shared/government/nationalGoalPolicy.js';
 import { normalizeMapScenario } from '../../shared/game/mapScenario.js';
-import { pickGrantTarget, pickUltimatumTarget, pickTreatyProposal } from '../../shared/government/foreignTreatyPolicy.js';
+import { pickGoalAlliance, pickGrantTarget, pickUltimatumTarget, pickTreatyProposal } from '../../shared/government/foreignTreatyPolicy.js';
 import { getMapTemplate } from '../src/services/maps/mapCatalogService.js';
 
 test('normalize stateGoals: validacija i max 4', () => {
@@ -99,6 +99,22 @@ test('treaty pick favors alliance_with target', () => {
     acceptMargin: 10
   }, bias);
   assert.equal(pick.stateId, 7);
+});
+
+test('REQ-SW-729: alliance_with forsira savez i spusta prag za 5 uz jak favor', () => {
+  const bias = resolveGoalBias([{ kind: 'alliance_with', priority: 1, params: { targetStateId: 7 } }]);
+  const params = { nonAggressionRelation: 20, tradeRelation: 30, passageRelation: 50, allianceRelation: 75, acceptMargin: 10 };
+  const target = (extra = {}) => ({ stateId: 7, name: 'B', relation: 71, blockedKinds: new Set(), ...extra });
+  const other = { stateId: 5, name: 'A', relation: 95, blockedKinds: new Set(), sharesBorder: true };
+  // Bez cilja bi 71 dalo samo slabiji ugovor, a najbolji kandidat bi bila druga drzava.
+  assert.equal(pickTreatyProposal([target()], params).kind, 'non_aggression');
+  const pick = pickGoalAlliance([other, target()], params, bias, [7]);
+  assert.deepEqual([pick.stateId, pick.kind, pick.needed], [7, 'alliance', 70]);
+  assert.equal(pickGoalAlliance([target({ relation: 69 })], params, bias, [7]), null);
+  assert.equal(pickGoalAlliance([target({ relation: 71 })], params, null, [7]), null);
+  assert.equal(pickGoalAlliance([target({ blockedKinds: new Set(['alliance']) })], params, bias, [7]), null);
+  assert.equal(pickGoalAlliance([target({ enemyOfAlly: true })], params, bias, [7]), null);
+  assert.equal(pickGoalAlliance([other, target()], params, bias, []), null);
 });
 
 test('Balkan 1997/1960 template stateGoals se normalizuju', () => {

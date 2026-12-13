@@ -1,4 +1,5 @@
 import { INFRASTRUCTURE_DECAY_RATE } from '../economy/infrastructurePolicy.js';
+import { resolveEmploymentAttraction } from '../economy/populationPolicy.js';
 import { INFRASTRUCTURE_DIRECTIVE_POLICY } from './infrastructureDirectivePolicy.js';
 import {
   SURPLUS_GOAL, isCityEligible, labelPlanEntries, priorityFirst, resolveMinisterBudget, runSurplusStage
@@ -66,11 +67,28 @@ function runKeepLevel(plan, goal, directive) {
   });
 }
 
+// Tezina grada za rodjene (populationPolicy.resolveBirthWeight) raste sa L^2 x zaposlenost x sqrt(P); rodjeni se dijele
+// na cijeli svijet, pa je infrastruktura u gradu sa poslom (REQ-SW-718) vrijednija od iste u gradu bez posla.
+function employmentFactor(city) {
+  return resolveEmploymentAttraction(city.unemploymentPercent ?? 100);
+}
+
+// Prirast tezine za rodjene po evru za BIRTH_STEP poena (sa podom nivoa, da grad od 0 ne ostane zauvijek).
+function birthValuePerEuro(city, floorLevel = 0) {
+  const level = Math.max(floorLevel, city.infrastructure);
+  return ((2 * level + BIRTH_STEP) * BIRTH_STEP * Math.sqrt(Math.max(100, city.population)) * employmentFactor(city))
+    / pointsCost(city, BIRTH_STEP);
+}
+
+const RAISE_FLOOR_LEVEL = 20;
+
 function runRaiseLow(plan, goal, directive) {
   const target = goal.threshold;
   const below = plan.cities.filter((city) => city.infrastructure * KEEP < target);
   if (below.length === 0) plan.skip(goal.key, `Nijedan grad nema infrastrukturu ispod ${target}.`);
-  [...below].sort(priorityFirst(directive, (l, r) => l.infrastructure - r.infrastructure)).forEach((city) => {
+  // Redoslijed: vrijednost za rodjene po evru x zaostatak do cilja (REQ-SW-718), umjesto samo "najslabiji prvi".
+  const score = (city) => birthValuePerEuro(city, RAISE_FLOOR_LEVEL) * (1 + (target - city.infrastructure) / Math.max(1, target));
+  [...below].sort(priorityFirst(directive, (l, r) => score(r) - score(l))).forEach((city) => {
     if (plan.remaining <= 0) return;
     plan.invest(city, target / KEEP - city.infrastructure, goal.key, `Dize sa ${city.infrastructure.toFixed(1)} ka cilju ${target}`);
   });
@@ -81,7 +99,7 @@ function runBirths(plan, goal) {
   const cap = goal.threshold / KEEP;
   const blocked = new Set();
   const before = plan.actions.length;
-  const value = (city) => ((2 * city.infrastructure + BIRTH_STEP) * BIRTH_STEP * Math.sqrt(Math.max(100, city.population))) / pointsCost(city, BIRTH_STEP);
+  const value = (city) => birthValuePerEuro(city);
   for (let step = 0; step < MAX_BIRTH_STEPS && plan.remaining > 0; step += 1) {
     const best = plan.cities
       .filter((city) => !blocked.has(city.id) && city.infrastructure < cap - MIN_POINTS && city.population > 0)

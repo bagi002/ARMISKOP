@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
-  applyForcePlan, planAirBases, planBuy, planRefill, resolveFrontEnemies, unitWeapons
+  applyForcePlan, planAirBases, planBuy, planRefill, resolveFrontEnemies, resolveThreatIds, unitWeapons
 } from '../../shared/military/index.js';
 
 // REQ-SW-515: ispravke AI generala i ministra odbrane.
@@ -105,4 +105,40 @@ test('konfederacija vidi front i granicu preko celija svojih clanica', () => {
   assert.deepEqual([...resolveFrontEnemies(world)], [9]);
   const plan = planAirBases(world, { onlyAtWar: true, maxPerTurn: 1, minUncoveredCells: 99 });
   assert.notEqual(plan.notes[0], 'Nema granice prema neprijatelju.');
+});
+
+// U miru: lijevo hladan susjed (-15), desno neprijateljski (-40); own u sredini.
+function peaceThreatWorld({ relationOf, warPlan = null } = {}) {
+  return {
+    stateId: 1, ownStates: new Set([1]), enemies: new Set(), grid: { cols: 3, rows: 1 },
+    holderByCell: new Map([[0, 2], [1, 1], [2, 3]]),
+    cities: [{ id: 1, cell: 1, holderStateId: 1 }], airBases: [], airBaseRadiusKm: 0,
+    relationOf: relationOf ?? ((_from, to) => (to === 3 ? -40 : -15)),
+    warPlan
+  };
+}
+
+test('u miru onlyAtWar bira najgoreg susjeda po odnosu (<= -20)', () => {
+  const world = peaceThreatWorld();
+  assert.deepEqual([...resolveThreatIds(world, true)], [3]);
+  const plan = planAirBases(world, { onlyAtWar: true, maxPerTurn: 1, minUncoveredCells: 1 });
+  assert.notEqual(plan.notes[0], 'Nema granice prema neprijatelju.');
+  assert.ok(!plan.notes[0].startsWith('Nema neprijateljski'));
+  assert.ok(plan.notes[0].includes('granicnih'));
+});
+
+test('u miru onlyAtWar bez lose odnosa i bez warPlan ne gradi', () => {
+  const world = peaceThreatWorld({ relationOf: () => -10 });
+  assert.deepEqual([...resolveThreatIds(world, true)], []);
+  const plan = planAirBases(world, { onlyAtWar: true, maxPerTurn: 1, minUncoveredCells: 1 });
+  assert.equal(plan.actions.length, 0);
+  assert.match(plan.notes[0], /neprijateljski raspolozenog susjeda/);
+});
+
+test('u miru onlyAtWar preferira metu rata u pripremi nad gorim odnosom', () => {
+  const world = peaceThreatWorld({
+    relationOf: (_from, to) => (to === 3 ? -40 : -25),
+    warPlan: { targetId: 2, readyTurn: 5 }
+  });
+  assert.deepEqual([...resolveThreatIds(world, true)], [2]);
 });
