@@ -1,6 +1,7 @@
 export * from './independencePolicy.js';
 export * from './territoryTransferPolicy.js';
 export * from './memberRulesPolicy.js';
+export * from './weaponLimitPolicy.js';
 export * from './memberStanceDriftPolicy.js';
 export * from './rightsDemandPolicy.js';
 export * from './confederationBalancePolicy.js';

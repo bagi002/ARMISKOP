@@ -6,6 +6,7 @@ import {
 } from '../../../../shared/government/index.js';
 import { all } from '../../config/database.js';
 import { countStateSoldiers, listConfederationRules } from '../../repositories/confederation/confederationRulesRepository.js';
+import { countStateWeapons } from '../../repositories/confederation/memberWeaponLimitRepository.js';
 import { isWaitingForVotes, loadJoinTally } from '../confederation/joinVoteService.js';
 import { isAtWar, sharesConfederationNation } from './foreignConfederationKinship.js';
 import { loadMemberStrengths } from '../../repositories/confederation/memberStanceScheduleRepository.js';
@@ -86,8 +87,9 @@ async function decideDecision(simulationId, decision, params, relationOf) {
       memberPowerBias: demander?.powerBias,
       memberStrength: strengths.get(Number(payload.memberId)),
       // Velicina ustupka: trenutna prava clanice i vojska KF (REQ-SW-744).
-      currentRules: demander ? { unAllowed: demander.unAllowed, armyAllowed: demander.armyAllowed, armyLimit: demander.armyLimit } : null,
+      currentRules: demander ? { unAllowed: demander.unAllowed, armyAllowed: demander.armyAllowed, armyLimit: demander.armyLimit, weaponLimits: demander.weaponLimits } : null,
       confederationSoldiers: await countStateSoldiers(simulationId, decision.stateId),
+      confederationWeapons: await countStateWeapons(simulationId, decision.stateId),
       memberStances: members,
       leaveRelation
     }, params);

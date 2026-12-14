@@ -61,6 +61,8 @@ function resolveFormationGaps(army, { includePending = true } = {}) {
   WEAPON_CATEGORY_ORDER.forEach((category) => {
     const pending = includePending ? army.pendingByCategory[category] ?? 0 : 0;
     gaps[category] = Math.max(0, gaps[category] - (army.reserveCounts[category] ?? 0) - pending);
+    // Limit KF po tipu (REQ-SW-756): manjak iznad dozvoljenog se ne kupuje i ne ulazi u budzet.
+    if (army.weaponRoom) gaps[category] = Math.min(gaps[category], army.weaponRoom[category] ?? Infinity);
   });
   return gaps;
 }

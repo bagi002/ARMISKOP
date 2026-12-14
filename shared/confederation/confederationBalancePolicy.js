@@ -67,7 +67,8 @@ function decideRightsDemand(input, params = {}) {
   const context = {
     currentContribution: input?.currentContribution,
     currentRules: input?.currentRules,
-    confederationSoldiers: input?.confederationSoldiers
+    confederationSoldiers: input?.confederationSoldiers,
+    confederationWeapons: input?.confederationWeapons
   };
   const secession = assessSecessionRisk({ relation, stance, strength, leaveRelation });
   const bargaining = assessBargaining({
@@ -94,6 +95,7 @@ function decideRightsDemand(input, params = {}) {
   const counter = buildConcessionCounter(request, {
     ...context,
     scale: bargaining.scale,
+    willingness: bargaining.willingness,
     allowArmy: bargaining.tier === CONCESSION_TIER.ARMY
   });
   if (unGranted && counter.rules) counter.rules.unAllowed = true;

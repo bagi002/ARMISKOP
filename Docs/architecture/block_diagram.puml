@@ -3023,4 +3023,17 @@ component "simulationUniversityRepository\n(upkeep_payer_state_id -> upkeepState
 component "turnUniversities / stateObligationForecast / ministryPlannerInput\n(isti platilac odrzavanja)" as Upkeep737
 Upkeep737 --> UniRepo737 : upkeepStateId
 
+' REQ-SW-754 / 755 / 756: limiti KF po tipu naoruzanja
+component "weaponLimitPolicy\n(shared/confederation: redoslijed, pragovi, plafoni)" as WeaponPolicy754
+component "memberWeaponLimitRepository\n(provjera i preostalo po tipu)" as WeaponRepo754
+component "memberWeaponLimitSchema\n(weapon_limits + popravka Balkan 1960)" as WeaponSchema754
+component "procurementSignService / prenos izmedju vojski" as WeaponGate754
+component "generalPlanService / defenseBudgetInput\n(weaponRoom)" as WeaponAi756
+component "WeaponLimitFields\n(Pravila republika, predlog uslova)" as WeaponUi754
+Balance668 --> WeaponPolicy754 : ustupak po tipu
+WeaponRepo754 --> WeaponPolicy754
+WeaponGate754 --> WeaponRepo754
+WeaponAi756 --> WeaponRepo754
+WeaponUi754 --> WeaponPolicy754
+
 @enduml

@@ -1,4 +1,5 @@
 import { LEGACY_ARMY_COUNT_MAX, SOLDIERS_PER_LEGACY_ARMY } from '../../../../shared/confederation/memberRulesPolicy.js';
+import { ensureMemberWeaponLimitSchema } from './memberWeaponLimitSchema.js';
 import { repairBalkanStanceSchedules, repairLockedBalkanStances } from './confederationStanceScheduleRepair.js';
 
 // Pravila konfederacije po republici (REQ-SW-611 / REQ-SW-669): UN, vojska, kontinuum stava.
@@ -90,6 +91,7 @@ async function ensureConfederationRulesSchema(run, all) {
   await migrateStanceContinuum(run, all);
   await repairBalkanStanceSchedules(run, all);
   await repairLockedBalkanStances(run, all);
+  await ensureMemberWeaponLimitSchema(run, all);
 }
 
 export { ensureConfederationRulesSchema };

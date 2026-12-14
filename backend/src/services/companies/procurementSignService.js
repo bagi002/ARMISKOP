@@ -10,6 +10,7 @@ import {
   updateBatch
 } from '../../repositories/simulationProcurementContractRepository.js';
 import { findNegotiation, setNegotiationStatus } from '../../repositories/simulationProcurementNegotiationRepository.js';
+import { ensureWeaponsAllowedByConfederation } from '../../repositories/confederation/memberWeaponLimitRepository.js';
 import { ensurePeaceArmsLimitAllowsPurchase } from '../../repositories/simulationPeaceObligationRepository.js';
 import { resolveUnPurchaseRestrictionForState } from '../../repositories/simulationUnPolicyReadRepository.js';
 import { recordStateExpense } from '../../repositories/simulationStateExpenseRepository.js';
@@ -44,6 +45,8 @@ async function pendingCategoryQuantity(simulationId, stateId, category) {
 async function ensurePurchaseAllowed(simulationId, stateId, category, quantity) {
   const restriction = await resolveUnPurchaseRestrictionForState(simulationId, stateId, category);
   if (restriction.isBlocked) throw conflictError(restriction.message, 'un_restriction');
+  // Limit KF po tipu naoruzanja clanice (REQ-SW-754).
+  await ensureWeaponsAllowedByConfederation(simulationId, stateId, { [category]: quantity });
   const pending = await pendingCategoryQuantity(simulationId, stateId, category);
   await ensurePeaceArmsLimitAllowsPurchase(simulationId, stateId, category, quantity + pending);
 }

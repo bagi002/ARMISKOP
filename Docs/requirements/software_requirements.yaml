@@ -14139,3 +14139,50 @@
     (prepare_attack): prema svakom neprijatelju cilj je odbrana granice, uz
     oslobadjanje sopstvene teritorije i odbranu drzave. Poslije izlaska iz
     konfederacije vaze obicna pravila ciljeva.
+
+- id: REQ-SW-754
+  name: Limiti KF po tipu naoruzanja clanice
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #102. Dopuna REQ-SW-611. Pravila clanice imaju weaponLimits: najvise
+    komada po tipu (armored_vehicles, artillery, pvo, tanks, helicopters,
+    aircraft; 0-10000, prazno = bez limita), u koloni weapon_limits (JSON) u
+    simulation_confederation_members. NULL znaci da KF nije zadala limite;
+    clanica bez prava na vojsku tada krece od nule. Puske ogranicava limit
+    vojnika. Limit se provjerava pri potpisu ugovora i tenderu
+    (ensurePurchaseAllowed; racuna naoruzanje u vojskama i neisporucene
+    ugovore) i pri prenosu naoruzanja ili jedinice iz druge drzave. Zateceno
+    naoruzanje i vec potpisani ugovori iznad limita ostaju; ratna odsteta se
+    ne provjerava. Izlaskom iz KF limiti prestaju. Premijer KF ih mijenja na
+    kartici Pravila republika, a clanica ih vidi uz svoja prava. Izostavljeno
+    polje u zahtjevu API-ja ne mijenja limite. Scenario ih moze zadati u
+    confederationRules. Jednokratno: u postojecim Balkan 1960 partijama
+    clanica sa limitom vojnika dobija limite jednake naoruzanju koje ima.
+
+- id: REQ-SW-755
+  name: Pregovor clanice i KF o limitima po tipu naoruzanja
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #102. Dopuna REQ-SW-614, REQ-SW-744 i REQ-SW-745
+    (shared/confederation/weaponLimitPolicy). AI clanica uz vojsku trazi
+    tipove kojima limit ne pokriva potrebu po broju vojnika, od najlakseg
+    (blag zahtjev 3 tipa, umjeren 4, ostar svih 6); igrac upisuje limite u
+    depesi za predlog uslova. KF daje tip samo kada je spremnost bar na pragu
+    tipa: oklopna vozila 25%, artiljerija 30%, PVO 35%, tenkovi 42%,
+    helikopteri 50%, avioni 65%. Po pregovoru limit raste za 20-50% plafona
+    (najmanje 1), do trazenog i do plafona od istog naoruzanja KF: 15%, 12%,
+    8%, 6%, 5% i 4%. Tip koji KF nema ne moze dati; dat limit se ne oduzima.
+    Bez dozvoljene vojske ili zahtjeva limiti ostaju kakvi jesu.
+
+- id: REQ-SW-756
+  name: AI general clanice postuje limite po tipu naoruzanja
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #102. Dopuna REQ-SW-397, REQ-SW-404 i REQ-SW-498. General i ministar
+    odbrane clanice dobijaju weaponRoom (koliko komada po tipu jos smiju):
+    manjak za kupovinu i zahtjev budzeta se ogranicava na taj broj, za
+    zabranjen tip se ne raspisuje tender, a rod cije je kljucno naoruzanje
+    zabranjeno (npr. avijacija) se ne planira osim od zatecenog naoruzanja.

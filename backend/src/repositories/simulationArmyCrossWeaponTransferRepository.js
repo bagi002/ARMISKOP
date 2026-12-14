@@ -1,4 +1,5 @@
 import { run } from '../config/database.js';
+import { ensureTransferAllowedByConfederation } from './confederation/memberWeaponLimitRepository.js';
 import { findSimulationArmyStructureById } from './simulationArmyStructureReadRepository.js';
 import { ensureArmyInSimulation, ensureSimulationExists } from './simulationArmyStructureShared.js';
 import { findTransferableWeaponStack } from './simulationArmyStructureWeaponMovementRepository.js';
@@ -18,6 +19,7 @@ async function transferSimulationArmyWeaponStackToArmy(simulationId, armyId, sta
   const sourceStack = await findTransferableWeaponStack(simulationId, armyId, stackId, payload.quantity, 'prebacivanje');
 
   await ensureTargetArmyForTransfer(simulationId, armyId, payload.targetArmyId);
+  await ensureTransferAllowedByConfederation(simulationId, armyId, payload.targetArmyId, [{ category: sourceStack.category, quantity: payload.quantity }]);
 
   const target = await resolveWeaponRelocationTarget(
     simulationId,
@@ -49,6 +51,9 @@ async function transferSimulationArmyWeaponStacksToArmy(simulationId, armyId, pa
       )
     );
   }
+  await ensureTransferAllowedByConfederation(simulationId, armyId, payload.targetArmyId, sourceStacks.map((stack, index) => (
+    { category: stack.category, quantity: payload.transfers[index].quantity }
+  )));
 
   const target = await resolveWeaponRelocationTarget(
     simulationId,

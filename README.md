@@ -1730,6 +1730,15 @@ Kada su ukljucene sve opcije upravljanja, drzava sama radi i radnje koje je rani
   pa se prazna formacija brise (novac prelazi u glavnu vojsku).
 - Postojece Balkan 1960 partije dobijaju novi raspored jednokratno pri startu backend-a.
 
+### Limiti po tipu naoruzanja clanice (REQ-SW-754..756)
+- Uz limit vojnika KF zadaje i najvise komada po tipu. Od najlakseg ka najtezem ustupku (potrebna spremnost KF):
+  oklopna vozila 25%, artiljerija 30%, PVO 35%, tenkovi 42%, helikopteri 50%, avioni 65%.
+- AI republika ih trazi u dvogodisnjem pregovoru, a igrac u depesi za predlog uslova. Limit raste u malim koracima
+  do 4-15% istog naoruzanja KF. Premijer KF ih mijenja na kartici **Pravila republika** (prazno = bez limita).
+- Limit vazi za ugovore, tendere i prenos iz druge drzave; zateceno naoruzanje ostaje, a izlaskom iz KF limiti
+  prestaju. General clanice ne planira nedozvoljeno naoruzanje.
+- Postojece Balkan 1960 partije: pocetni limit republike sa vojskom jednak je naoruzanju koje vec ima.
+
 ### Promjena boje drzave na mapi (REQ-SW-743)
 - Scenario mape (`colorSchedule`) moze mijenjati boju drzave od neke godine i/ili posle dogadjaja (isti uslovi kao
   kod imena: `independence`, `federation_rump`). Boja se upisuje u partiju, pa ostaje u snimku; rucno odabrana boja

@@ -52,7 +52,7 @@ test('UI nacrti pravila: limit kao tekst, provjera i tijelo zahtjeva', () => {
   assert.equal(drafts[0].armyLimit, '5000');
   assert.match(describeRuleRow(drafts[0]), /iznad limita/);
   assert.match(validateRuleDrafts([{ ...drafts[0], armyLimit: '999999' }]), /od 0 do 100/);
-  assert.deepEqual(draftsToPayload([{ ...drafts[0], armyLimit: '' }]), [{ stateId: 1, unAllowed: true, armyAllowed: true, armyLimit: null }]);
+  assert.deepEqual(draftsToPayload([{ ...drafts[0], armyLimit: '' }]), [{ stateId: 1, unAllowed: true, armyAllowed: true, armyLimit: null, weaponLimits: null }]);
 });
 
 test('konfederacija mijenja pravila; nova vojska i zahtjev za UN postuju pravila', async () => {

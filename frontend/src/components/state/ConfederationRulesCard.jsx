@@ -4,6 +4,7 @@ import { useMultiplayer } from '../../context/MultiplayerContext';
 import { buildRuleDrafts, describeRuleRow, draftsToPayload, validateRuleDrafts } from '../../utils/confederationRulesUi';
 import { DataTable, GameButton, useToast } from '../ui';
 import DashCard from './DashCard';
+import WeaponLimitFields from './WeaponLimitFields';
 import MemberStanceGauges from '../diplomacy/MemberStanceGauges';
 
 function buildRuleColumns({ disabled, change }) {
@@ -68,6 +69,10 @@ function ConfederationRulesCard({ simulationId, stateId }) {
     draft.stateId === memberId ? { ...draft, [field]: value } : draft
   )));
 
+  const changeWeapon = (memberId, category, value) => setDrafts((current) => current.map((draft) => (
+    draft.stateId === memberId ? { ...draft, weaponLimits: { ...draft.weaponLimits, [category]: value } } : draft
+  )));
+
   const save = async () => {
     const problem = validateRuleDrafts(drafts);
     if (problem) {
@@ -92,7 +97,7 @@ function ConfederationRulesCard({ simulationId, stateId }) {
     <DashCard title="Pravila republika" meta="UN · vojska · stav clanica" className="confederation-rules-card">
       <p className="ui-muted">
         Zabrana vazi za nove korake: republika ne moze traziti clanstvo u UN niti praviti vojsku bez dozvole,
-        niti regrutovati preko limita. Postojece vojske i clanstva ostaju. Stav clanice (KF ↔ republika i zelja
+        niti regrutovati ili nabavljati naoruzanje preko limita. Postojece vojske i clanstva ostaju. Stav clanice (KF ↔ republika i zelja
         za nezavisnoscu) se ne zadaje rucno: pomjera se sam na prihvatu/odbijanju zahtjeva i promjeni doprinosa,
         a AI clanicu vodi i raspored scenarija.
       </p>
@@ -105,6 +110,13 @@ function ConfederationRulesCard({ simulationId, stateId }) {
         emptyTitle="Nema republika"
         emptyMessage="Konfederacija nema republika za pravila."
       />
+      {drafts.filter((draft) => draft.armyAllowed).map((draft) => (
+        <fieldset key={draft.stateId} className="member-weapon-limits">
+          <legend>{draft.name}: najvise teskog naoruzanja</legend>
+          <WeaponLimitFields values={draft.weaponLimits} counts={draft.weaponCounts} ownerName={draft.name}
+            disabled={!canEdit || busy} onChange={(category, value) => changeWeapon(draft.stateId, category, value)} />
+        </fieldset>
+      ))}
       {error ? <p className="form-message error" role="alert">{error}</p> : null}
       {canEdit ? <div className="form-actions"><GameButton variant="primary" disabled={busy} onClick={save}>Sacuvaj pravila</GameButton></div> : null}
     </DashCard>

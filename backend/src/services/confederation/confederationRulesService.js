@@ -1,6 +1,7 @@
 import { normalizeMemberRules } from '../../../../shared/confederation/memberRulesPolicy.js';
 import { all } from '../../config/database.js';
 import { listConfederationRules, saveMemberRules } from '../../repositories/confederation/confederationRulesRepository.js';
+import { countStateWeapons } from '../../repositories/confederation/memberWeaponLimitRepository.js';
 import { notFoundError, validationError } from '../warErrors.js';
 
 // Pravila konfederacije po republici (REQ-SW-611): premijer konfederacije (igrac koji je vodi ili GM) odredjuje
@@ -17,10 +18,14 @@ async function loadConfederation(simulationIdValue, stateIdValue) {
 
 async function getConfederationRulesRecord(simulationIdValue, stateIdValue) {
   const { simulationId, confederation } = await loadConfederation(simulationIdValue, stateIdValue);
-  return { confederation, members: await listConfederationRules(simulationId, confederation.id) };
+  const members = [];
+  for (const member of await listConfederationRules(simulationId, confederation.id)) {
+    members.push({ ...member, weaponCounts: await countStateWeapons(simulationId, member.stateId) });
+  }
+  return { confederation, members };
 }
 
-// body: { members: [{ stateId, unAllowed, armyAllowed, armyLimit }] } - samo navedene clanice se mijenjaju.
+// body: { members: [{ stateId, unAllowed, armyAllowed, armyLimit, weaponLimits? }] } - samo navedene clanice se mijenjaju.
 async function updateConfederationRulesRecord(simulationIdValue, stateIdValue, body) {
   const { simulationId, confederation } = await loadConfederation(simulationIdValue, stateIdValue);
   const entries = Array.isArray(body?.members) ? body.members : null;
@@ -35,6 +40,7 @@ async function updateConfederationRulesRecord(simulationIdValue, stateIdValue, b
       unAllowed: entry?.unAllowed,
       armyAllowed: entry?.armyAllowed,
       armyLimit: entry?.armyLimit,
+      weaponLimits: entry?.weaponLimits,
       powerBias: existing.powerBias,
       independenceDesire: existing.independenceDesire
     });

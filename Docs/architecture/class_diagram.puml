@@ -11725,4 +11725,20 @@ class TurnUniversities737 <<service>> {
 }
 TurnUniversities737 ..> SimulationUniversityRepository737 : upkeepStateId
 
+' REQ-SW-754 / 755 / 756
+class WeaponLimitPolicy754 <<module>> {
+  +WEAPON_LIMIT_CATEGORIES (prag, plafon, potreba)
+  +normalizeWeaponLimits() / effectiveWeaponLimits()
+  +buildWeaponLimitRequest(rules, aggressiveness)
+  +grantWeaponLimits(requested, currentRules, context)
+  +resolveWeaponRoom() / resolveWeaponDenial()
+}
+class MemberWeaponLimitRepository754 {
+  +countStateWeapons()
+  +loadStateWeaponRoom()
+  +ensureWeaponsAllowedByConfederation()
+  +ensureTransferAllowedByConfederation()
+}
+MemberWeaponLimitRepository754 --> WeaponLimitPolicy754
+
 @enduml
