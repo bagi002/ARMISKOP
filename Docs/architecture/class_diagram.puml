@@ -3201,15 +3201,26 @@ class RightsDemandPolicy614 <<shared>> {
 class ConfederationBalancePolicy668 <<shared>> {
   +assessMemberClimate(stances)
   +decideRightsDemand({relation, request, memberStances, currentRules, confederationSoldiers, ...}, params)
-  -leverageConcession(request, context, {relation, shift})
-  .. KF AI: sto manje prava; masa republika -> ustupak; opstanak KF ..
-  .. REQ-SW-744: jaka clanica ispod praga -> djelimicno (samo budzet) ..
+  -assessSecessionRisk({relation, stance, strength, leaveRelation})
+  .. REQ-SW-745: spremnost <= 0 -> odbij; budzet; vojska od praga 0.25; UN samo uz odnos >= 95 ..
 }
+class BargainingPolicy745 <<shared>> {
+  +BARGAINING / CONCESSION_TIER
+  +memberAspiration(stance)
+  +assessBargaining({relation, stance, strength, climate, secessionRisk, secessionIntent,\n currentContribution, currentRules, armyCap})
+  +describeConcessionTier(tier)
+  .. spremnost = moc (snaga x odlucnost x ogorcenje) + dobra volja + prijetnja - otpor ..
+}
+class RightsDemandOutcome745 <<service>> {
+  +applyRightsDemandAccepted(simulationId, decision, payload, extras, turn)
+  +applyRightsDemandRejected(simulationId, decision, turn)
+  .. odnos +3 / -6 i drift stava clanice ..
+}
+ConfederationBalancePolicy668 ..> BargainingPolicy745 : spremnost KF
 class ConcessionPolicy744 <<shared>> {
   +CONCESSION_LIMITS
   +buildConcessionCounter(request, {currentContribution, currentRules, confederationSoldiers, scale, allowArmy})
   +counterChangesAnything(counter, context)
-  +survivalScale({stance, strength}) / relationScale(relation, threshold) / leverageScale(shift)
   +resolveArmyStep(kfSoldiers, scale) / resolveArmyCap(kfSoldiers)
   .. doprinos -2..-8 pp po pregovoru; vojska +2..6% vojske KF, plafon 15%; bez UN kontrom ..
 }

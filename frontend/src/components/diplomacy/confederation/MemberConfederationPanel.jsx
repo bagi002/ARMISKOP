@@ -70,7 +70,7 @@ function AttitudeCard({ own }) {
               <li key={effect.text} className={`tone-text-${effect.tone}`}>{effect.text}</li>
             ))}
           </ul>
-          <p className="conf-hint">Racuna se iz oba faktora i snage clanice (stanovnistvo u KF + vojska prema vojsci KF).</p>
+          <p className="conf-hint">KF se opire ustupcima, a nezavisnosti jos vise; popusta srazmjerno tvojoj snazi prema ostalim clanicama, teznji i odnosu, i to postepeno.</p>
         </>
       ) : <p className="ui-muted">Nema podataka o stavu KF.</p>}
     </DashCard>

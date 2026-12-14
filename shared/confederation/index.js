@@ -7,6 +7,8 @@ export * from './confederationBalancePolicy.js';
 export * from './rightsAnswerPolicy.js';
 export * from './joinVotePolicy.js';
 export * from './memberLeveragePolicy.js';
+export * from './bargainingPolicy.js';
+export { CONCESSION_LIMITS, resolveArmyCap } from './concessionPolicy.js';
 export {
   MEMBER_STRENGTH_FACTORS,
   buildMemberStrengthContext,

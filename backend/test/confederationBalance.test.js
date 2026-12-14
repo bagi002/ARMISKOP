@@ -26,15 +26,11 @@ test('KF odbija sira prava pri jacoj KF klimi', () => {
   assert.match(verdict.reason, /prava republike/);
 });
 
-test('masovna teznja republikama olaksava vojnicki ustupak', () => {
-  const verdict = decideRightsDemand({
-    relation: 40,
-    request: { rules: { armyAllowed: true, armyLimit: null } },
-    memberStances: [
-      { powerBias: -30 },
-      { powerBias: -25 },
-      { powerBias: -20 }
-    ]
-  }, { confederationRelation: 50 });
-  assert.equal(verdict.accept, true);
+// REQ-SW-745: klima clanica mijenja otpor KF (masa republika = manje otpora).
+test('masovna teznja republikama olaksava ustupak', () => {
+  const input = { relation: 40, request: { contributionPercent: 70 }, currentContribution: 95 };
+  const republics = decideRightsDemand({ ...input, memberStances: [{ powerBias: -30 }, { powerBias: -25 }, { powerBias: -20 }] }, { confederationRelation: 50 });
+  const kf = decideRightsDemand({ ...input, memberStances: [{ powerBias: 30 }, { powerBias: 25 }, { powerBias: 20 }] }, { confederationRelation: 50 });
+  assert.equal(republics.accept, true, republics.reason);
+  assert.ok(republics.bargaining.willingness > kf.bargaining.willingness);
 });

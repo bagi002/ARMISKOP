@@ -1,9 +1,7 @@
-import { secessionIntent } from './memberLeveragePolicy.js';
-
 // Velicina ustupka KF clanici po jednom pregovoru (REQ-SW-744, Issue #83).
 // KF nikad ne daje sve odjednom: doprinos pada za nekoliko procentnih poena, vojska raste u malim
 // koracima srazmjerno vojsci KF i nikad ne prelazi mali dio vojske KF; UN i vojska bez ogranicenja
-// se nikad ne daju kao kontra. scale 0..1 je koliko KF mora popustiti (opstanak, odnos, snaga).
+// se nikad ne daju kao kontra. scale 0..1 je spremnost KF iz bargainingPolicy (REQ-SW-745).
 const CONCESSION_LIMITS = Object.freeze({
   contributionStepMin: 2,
   contributionStepMax: 8,
@@ -11,9 +9,7 @@ const CONCESSION_LIMITS = Object.freeze({
   armyStepShareMax: 0.06,
   armyCapShare: 0.15,
   armyFallbackSoldiers: 10000,
-  armyRound: 100,
-  leverageRelationFloor: -15,
-  leverageScaleMax: 0.5
+  armyRound: 100
 });
 
 function clamp(value, min, max) {
@@ -118,30 +114,11 @@ function counterChangesAnything(counter, { currentContribution, currentRules } =
   return counter.rules.armyAllowed !== current.armyAllowed || counter.rules.armyLimit !== current.armyLimit;
 }
 
-// Opstanak KF: osnovni ustupak 0.35, raste sa namjerom izlaska i snagom clanice.
-function survivalScale({ stance, strength }) {
-  const s = clamp((Number(strength) || 50) / 100, 0, 1);
-  return clamp(0.35 + 0.65 * secessionIntent(stance ?? {}) * s, 0.35, 1);
-}
-
-// Redovno prihvatanje: sto je odnos visi iznad praga, to je ustupak veci.
-function relationScale(relation, threshold) {
-  return clamp(0.3 + ((Number(relation) || 0) - Number(threshold)) / 50, 0.3, 1);
-}
-
-// Jaka clanica (blazi prag, rezim "ustupci"): samo budzet, najvise pola punog koraka.
-function leverageScale(rightsThresholdShift) {
-  return clamp(-Number(rightsThresholdShift) / 20, 0, 1) * CONCESSION_LIMITS.leverageScaleMax;
-}
-
 export {
   CONCESSION_LIMITS,
   buildConcessionCounter,
   counterChangesAnything,
-  leverageScale,
-  relationScale,
   resolveArmyCap,
   resolveArmyStep,
-  resolveContributionStep,
-  survivalScale
+  resolveContributionStep
 };

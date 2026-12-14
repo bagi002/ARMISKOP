@@ -2010,6 +2010,15 @@ node backend/scripts/repairKfConcessions253.js --apply
 - Vojska clanice raste u koracima 2-6% vojske KF, ukupno najvise 15% vojske KF; nikad bez ogranicenja.
 - UN se nikad ne daje kao kontra; jaka clanica ispod praga dobija mali budzetski ustupak bez vojske.
 
+### Pregovaracka moc clanice (REQ-SW-745)
+- KF se opire ustupcima koliko moze, a nezavisnosti jos vise; ista formula vazi za AI i igraca.
+- Moc clanice = snaga (prema ostalim clanicama) x odlucnost (zelja za nezavisnoscu, teznja republici) x ogorcenje (los odnos).
+- Spremnost KF = moc + dobra volja (dobar odnos lojalne clanice) + prijetnja izlaskom (samo jaka clanica je vjerodostojna) - otpor
+  (osnova, klima clanica, vec dati ustupci). Do 0 odbijanje, zatim samo budzet, od 25% i vojska u malom koraku.
+- Prihvacen zahtjev daje odnosu KF-clanica +3 (odbijen -6). AI KF bira rat na proglasenje nezavisnosti vec ispod odnosa -10
+  (jaka clanica spusta prag ka miru).
+- Kartica "Stav KF prema tebi" pokazuje moc u pregovorima i sta KF sada nudi.
+
 ### Uravnotezen AI budzet (REQ-SW-715)
 - Premijer odmjerava kase po tezini profila x situaciji (nezaposlenost, univerziteti, infrastruktura) - postepeno,
   bez praga koji prebacuje sav novac na jednu stranu.
