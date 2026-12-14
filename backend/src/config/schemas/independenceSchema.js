@@ -1,4 +1,4 @@
-async function ensureIndependenceSchema(run) {
+async function ensureIndependenceSchema(run, all) {
   await run(`
     CREATE TABLE IF NOT EXISTS simulation_independence_crises (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -19,6 +19,13 @@ async function ensureIndependenceSchema(run) {
       FOREIGN KEY (republic_state_id) REFERENCES simulation_states(id) ON DELETE CASCADE
     );
   `);
+
+  const columns = await all('PRAGMA table_info(simulation_independence_crises);');
+  for (const column of ['former_membership', 'war_outcome']) {
+    if (!columns.some((entry) => entry.name === column)) {
+      await run(`ALTER TABLE simulation_independence_crises ADD COLUMN ${column} TEXT;`);
+    }
+  }
 
   await run(`
     CREATE INDEX IF NOT EXISTS idx_independence_crises_simulation

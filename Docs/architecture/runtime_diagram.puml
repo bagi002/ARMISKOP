@@ -4071,7 +4071,7 @@ participant "GET /wars, /wars/:id (warHubService)" as Api610
 P610 -> Hub610 : /wars?tab=peace (ili stavka Sredista "Ponude mira za mene")
 Hub610 -> Api610 : lista ratova
 Api610 --> Hub610 : ratovi + openNegotiationCount, peaceAwaitingPlayerIds, metrics.peaceWars
-Hub610 -> Hub610 : scopeWars (Moji ratovi u SP/MP) -> tabovi Aktivni / Mir u toku / Istorija
+Hub610 -> Hub610 : scopeWars (svi ratovi; filter Moji ratovi u SP/MP), markMyWars -> tabovi Aktivni / Mir u toku / Istorija
 P610 -> Hub610 : otvori rat -> tab Bitke
 Hub610 -> Api610 : detalj rata
 Api610 --> Hub610 : bitke sa lastRound (posljednja runda) -> "Runda N: napad napreduje X km2"
@@ -4990,6 +4990,24 @@ Consent760 -> Republic760 : rat (bar 1.2x jaci) ili miran razlaz
 PremierKf763 -> Peace763 : ponuda mira republici
 Peace763 --> PremierKf763 : iz rata izlaze KF i njene clanice
 
+' REQ-SW-767
+participant "simulationWarPeaceRepository" as WarPeace767
+participant "secessionSettlementRepository" as SecessionSettlement767
+participant "simulationWarPeaceZoneRepository" as PeaceZones767
+PremierKf763 -> WarPeace767 : trajni mir s ishodom ili privremeni prekid vatre
+WarPeace767 -> SecessionSettlement767 : provjeri potpisnike, obim i status
+WarPeace767 -> WarPeace767 : pri kapitulaciji utvrdi ishod pobjednika
+alt trajni mir
+  WarPeace767 -> PeaceZones767 : vrati okupaciju zvanicnim vlasnicima
+  WarPeace767 -> SecessionSettlement767 : azuriraj clanstvo i zatvori krizu
+else primirje
+  WarPeace767 -> WarPeace767 : sacuvaj trajanje primirja
+end
+
+participant "Hronika" as Chronicle768
+Chronicle768 -> WarPeace767 : citanje ishoda za izdanje
+Chronicle768 -> Chronicle768 : prikazi jedinstvene veze u vijesti
+
 ' REQ-SW-761 / 762 / 764: potez vlade u egzilu
 participant "aiTurnPhasesService" as Phases761
 participant "exileBudgetService" as ExileBudget761
@@ -5032,5 +5050,19 @@ alt svi gradovi na granici
 else ima mjesta za rast
   Infra759 --> Prop759 : zelja po ciljevima
 end
+
+' REQ-SW-766: broj vojski po scenariju i spajanje viska
+participant "surplusArmyService" as Surplus766
+participant "surplusArmyRepository" as SurplusRepo766
+Def750 -> Surplus766 : defense.createArmy: loadArmyRoster (scenario, najmanje 1)
+Def750 -> Def750 : broj popunjen -> nema nove vojske za novi front
+Def750 -> Surplus766 : defense.armyBalance: planSurplusArmies
+alt postoji visak sa automatskim imenom
+  Surplus766 --> Def750 : retire, merge_unit (2/potez), merge_reserve, delete
+  Def750 -> SurplusRepo766 : retireArmyToMain (general off, udio 0, novac i nabavka glavnoj vojsci)
+else nema viska
+  Surplus766 --> Def750 : null -> obican planArmyBalance
+end
+Def750 -> Surplus766 : defense.generals / armyBudgets: withoutSurplusArmies
 
 @enduml

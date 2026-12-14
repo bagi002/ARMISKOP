@@ -1,7 +1,7 @@
 import { ensureIndependenceSchema } from './independenceSchema.js';
 import { ensureConfederationCollapseSchema } from './confederationCollapseSchema.js';
 
-async function ensureConfederationMembershipSchema(run) {
+async function ensureConfederationMembershipSchema(run, all) {
   await run(`
     CREATE TABLE IF NOT EXISTS simulation_confederation_members (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -23,7 +23,7 @@ async function ensureConfederationMembershipSchema(run) {
     ON simulation_confederation_members(simulation_id, confederation_state_id);
   `);
 
-  await ensureIndependenceSchema(run);
+  await ensureIndependenceSchema(run, all);
   await ensureConfederationCollapseSchema(run);
 }
 

@@ -46,7 +46,8 @@ async function loadDefenseBudgetInput(world, reserveCost = 0) {
   const goalsById = new Map(world.armies.map((army) => [army.armyId, army.goals]));
   const armies = [];
   const planningRoom = await loadPlanningWeaponRoom(world.simulationId, world.stateId);
-  for (const budget of budgets) {
+  // Visak vojske koja se gasi nije u world.armies i ne dobija udio (REQ-SW-766).
+  for (const budget of budgets.filter((entry) => goalsById.has(entry.armyId))) {
     const owed = obligations.get(budget.armyId) ?? EMPTY_OBLIGATIONS;
     armies.push({
       armyId: budget.armyId, name: budget.name, balance: budget.balance, percent: budget.percent, obligations: owed.total,

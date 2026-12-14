@@ -39,8 +39,10 @@ test('defend_state sam ne pokriva front za createArmy', () => {
     cities: []
   };
   assert.equal(armyCoversEnemy(world, world.armies[0], 2), false);
-  const plan = planCreateArmy(world, { maxArmies: 4, coverFronts: true }, ['V1']);
-  assert.ok(plan.actions.length === 1, 'treba novu vojsku za nepokriven front');
+  const plan = planCreateArmy(world, { maxArmies: 4, coverFronts: true }, ['V1'], ['V1', 'V2'], 2);
+  assert.deepEqual(plan.actions.map((action) => action.name), ['V2'], 'scenario predvidja jos jednu vojsku za nepokriven front');
+  // Issue #119: bez predvidjene druge vojske novi front ide postojecoj.
+  assert.deepEqual(planCreateArmy(world, { maxArmies: 4, coverFronts: true }, ['V1'], ['V1'], 1).actions, []);
 });
 
 test('kontranapad gleda snagu vs tog neprijatelja, ne zbir svih', () => {

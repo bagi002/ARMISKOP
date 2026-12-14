@@ -10,11 +10,15 @@ const CATEGORY_LABELS = { war: 'Rat', economy: 'Ekonomija', industry: 'Industrij
 function ChronicleLinks({ links, simulationId, onNavigate }) {
   const { ownsState } = useMultiplayer();
   if (!links?.length) return null;
+  const uniqueLinks = new Map();
+  links.forEach((link) => {
+    const key = `${link.kind}:${link.id}`;
+    if (!uniqueLinks.has(key)) uniqueLinks.set(key, link);
+  });
   return (
     <p className="paper-links">
       <span className="paper-links-label">Vidi:</span>
-      {links.map((link) => {
-        const key = `${link.kind}:${link.id}`;
+      {Array.from(uniqueLinks, ([key, link]) => {
         const to = chronicleLinkTarget(simulationId, link);
         if (link.kind === 'state') {
           return (

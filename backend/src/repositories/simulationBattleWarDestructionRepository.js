@@ -1,5 +1,6 @@
 import { all } from '../config/database.js';
 import { resolveSideDestruction } from '../combat/warLifecyclePolicy.js';
+import { settleSecessionDefeat } from './simulationWarPeaceRepository.js';
 import { completeWar } from './simulationBattleSettlementRepository.js';
 import { countActiveWeaponsForStates } from './simulationWarSharedRepository.js';
 
@@ -28,6 +29,10 @@ async function resolveWarDestruction(warId, simulation) {
   if (!destruction.completionReason) {
     return null;
   }
+
+  const [war] = await all('SELECT simulation_id FROM simulation_wars WHERE id = ?;', [warId]);
+  const settlement = war && await settleSecessionDefeat(Number(war.simulation_id), warId, destruction.victoriousSide, simulation);
+  if (settlement) return settlement.endedWar ? destruction : null;
 
   await completeWar(warId, {
     completionReason: destruction.completionReason,

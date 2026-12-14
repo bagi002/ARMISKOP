@@ -1,3 +1,4 @@
+import { findCrisisByWarId } from './confederation/independenceCrisisRepository.js';
 import { normalizeBattleRow } from '../models/battleModel.js';
 import { normalizeWarRow } from '../models/warModel.js';
 import { normalizeFrontForSideA, resolveBattleCooldown, resolveWarLeader } from '../combat/warLifecyclePolicy.js';
@@ -69,7 +70,7 @@ async function findSimulationWarDetail(simulationId, warId) {
     return null;
   }
 
-  const [participantRows, battleRows, casualtyRows, peaceAgreements, stateRows, reservations, confederationMembers] =
+  const [participantRows, battleRows, casualtyRows, peaceAgreements, stateRows, reservations, confederationMembers, independenceCrisis] =
     await Promise.all([
       listWarParticipantRows(warId),
       listBattleRows(warId),
@@ -77,7 +78,8 @@ async function findSimulationWarDetail(simulationId, warId) {
       listPeaceAgreements(warId),
       listSimulationStateRows(simulationId),
       resolveTerritoryReservationsByState(simulationId),
-      resolveConfederationMembersById(simulationId)
+      resolveConfederationMembersById(simulationId),
+      findCrisisByWarId(simulationId, warId)
     ]);
 
   const war = normalizeWarRow(warRow, participantRows, simulation.turnNumber);
@@ -114,6 +116,7 @@ async function findSimulationWarDetail(simulationId, warId) {
     simulation,
     war: {
       ...war,
+      ...(independenceCrisis ? { independenceCrisis } : {}),
       leadingSide,
       leadingSideName: leadingSide === 'A' ? war.sideAName : leadingSide === 'B' ? war.sideBName : 'Izjednaceno',
       netTerritoryForSideA,

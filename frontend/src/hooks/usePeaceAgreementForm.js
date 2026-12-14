@@ -1,3 +1,4 @@
+import { SECESSION_BORDER_CLAUSES } from '../../../shared/confederation/index.js';
 import { useMemo, useState } from 'react';
 import useSimulationMapRecord from './useSimulationMapRecord';
 import { resolvePeaceAgreementConsequences } from '../utils/peaceAgreementUi';
@@ -12,17 +13,22 @@ const INITIAL_DRAFT = {
   description: '',
   scope: 'partial',
   ceasefireDurationMonths: 6,
-  territorialPrinciple: 'exchange'
+  territorialPrinciple: 'exchange',
+  secessionOutcome: ''
 };
 
 // Stanje forme mirovnog sporazuma i sve izvedene posledice (REQ-SW-134..139).
 // initialBody (REQ-SW-609): uslovi tekuce runde pregovora, pa kontra-ponuda pocinje od njih.
 function usePeaceAgreementForm({ simulationId, war, sides, activeBattles, confederationMembers, initialBody = null }) {
+  const crisis = war.independenceCrisis;
   const [initial] = useState(() => bodyToPeaceForm(initialBody));
-  const [draft, setDraft] = useState(initial?.draft ?? INITIAL_DRAFT);
-  const [signatoryIds, setSignatoryIds] = useState(initial?.signatoryIds ?? []);
+  const [draft, setDraft] = useState(() => {
+    const value = initial?.draft ?? INITIAL_DRAFT;
+    return crisis && value.scope === 'partial' ? { ...value, scope: 'comprehensive' } : value;
+  });
+  const [selectedSignatories, setSignatoryIds] = useState(initial?.signatoryIds ?? []);
   const [exitingIds, setExitingIds] = useState(initial?.exitingIds ?? []);
-  const [clauses, setClauses] = useState(initial?.clauses ?? []);
+  const [selectedClauses, setClauses] = useState(initial?.clauses ?? []);
   const [occupationDecisions, setOccupationDecisions] = useState(initial?.occupationDecisions ?? []);
   const mapState = useSimulationMapRecord(simulationId);
   const context = useMemo(() => buildPeaceMapContext(mapState.record), [mapState.record]);
@@ -31,10 +37,18 @@ function usePeaceAgreementForm({ simulationId, war, sides, activeBattles, confed
     () => [...sides.A.participants, ...sides.B.participants].filter((participant) => participant.status === 'active'),
     [sides]
   );
+  const signatoryIds = crisis
+    ? activeParticipants.filter(({ stateId }) => [crisis.confederationStateId, crisis.republicStateId].includes(stateId)).map(({ id }) => id)
+    : selectedSignatories;
+  const clauses = crisis
+    ? selectedClauses.filter((clause) => draft.scope !== 'ceasefire' && !SECESSION_BORDER_CLAUSES.has(clause.type))
+    : selectedClauses;
   const consequences = resolvePeaceAgreementConsequences({
     draft, activeParticipants, sides, activeBattles, signatoryIds, exitingIds, clauses
   });
-  const principle = consequences.isCeasefire ? null : draft.territorialPrinciple;
+  const principle = consequences.isCeasefire ? null : crisis ? 'status_quo_ante' : draft.territorialPrinciple;
+  const effectiveDecisions = crisis ? [] : occupationDecisions;
+  const hasPoliticalOutcome = !crisis || consequences.isCeasefire || Boolean(draft.secessionOutcome);
   const exitingKey = consequences.effectiveExitingIds.join(',');
   const settledKey = consequences.isCeasefire ? '' : consequences.affectedBattles.map((battle) => battle.id).join(',');
   const { willEndWar } = consequences;
@@ -46,9 +60,9 @@ function usePeaceAgreementForm({ simulationId, war, sides, activeBattles, confed
   );
   const projection = useMemo(
     () => projectPeaceTerritory(context, {
-      opposition, principle, decisions: occupationDecisions, settledBattleIds: settledKey ? settledKey.split(',').map(Number) : []
+      opposition, principle, decisions: effectiveDecisions, settledBattleIds: settledKey ? settledKey.split(',').map(Number) : []
     }),
-    [context, opposition, principle, occupationDecisions, settledKey]
+    [context, opposition, principle, effectiveDecisions, settledKey]
   );
   const clauseProjection = useMemo(
     () => simulateClauseTransfers({
@@ -72,21 +86,24 @@ function usePeaceAgreementForm({ simulationId, war, sides, activeBattles, confed
 
   const unassignedCells = principle ? countUnassignedCells(projection.results) : 0;
   const canSubmit = draft.name.trim().length > 0 && consequences.hasBothSideSignatories
-    && consequences.clausesHaveSigningActors && consequences.hasValidConsequence && unassignedCells === 0;
+    && consequences.clausesHaveSigningActors && consequences.hasValidConsequence && unassignedCells === 0 && hasPoliticalOutcome;
 
   const buildPayload = () => ({
     name: draft.name.trim(),
     description: draft.description.trim(),
     scope: draft.scope,
+    ...(crisis && !consequences.isCeasefire ? { secessionOutcome: draft.secessionOutcome } : {}),
     signatoryParticipantIds: signatoryIds,
     exitingParticipantIds: draft.scope === 'partial' ? exitingIds : [],
     ceasefireDurationMonths: consequences.isCeasefire ? Number(draft.ceasefireDurationMonths) : null,
     territorialPrinciple: principle,
-    occupationDecisions: principle ? occupationDecisions : [],
+    occupationDecisions: principle ? effectiveDecisions : [],
     clauses
   });
 
   return {
+    crisis,
+    hasPoliticalOutcome,
     draft,
     updateDraft,
     signatoryIds,

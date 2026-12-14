@@ -3,7 +3,8 @@ import { holderOf } from './generalGeometry.js';
 
 // Pravljenje vojske i generali ministra odbrane (REQ-SW-406, REQ-SW-407, REQ-SW-559). world: stanje drzave iz backend-a
 // ({ stateId, stateName, stateNames, grid, holderByCell, cities, enemies, aggressorAgainst, armies }).
-// defend_state sam ne pokriva konkretan front — inace se nikad ne pravi druga vojska.
+// defend_state sam ne pokriva konkretan front. roster: broj vojski iz scenarija mape (REQ-SW-766); kad je popunjen,
+// novi front dobija cilj postojece vojske.
 
 function stateName(world, stateId) {
   return world.stateNames?.get(Number(stateId)) ?? `#${stateId}`;
@@ -55,10 +56,13 @@ function resolveNewArmyName(stateLabel, takenNames, plannedNames = []) {
   }
 }
 
-function planCreateArmy(world, params, takenNames, plannedNames = []) {
+function planCreateArmy(world, params, takenNames, plannedNames = [], roster = 1) {
   const empty = { actions: [], skipped: [], notes: [] };
   if (world.armies.length >= params.maxArmies) {
     return { ...empty, notes: [`Drzava vec ima ${world.armies.length} vojski (najvise ${params.maxArmies}).`] };
+  }
+  if (world.armies.length >= roster) {
+    return { ...empty, notes: [`Drzava ima sve predvidjene vojske (${roster}); nove frontove dobijaju postojece vojske.`] };
   }
   let reason = null;
   if (world.armies.length === 0) reason = 'Drzava nema nijednu vojsku';

@@ -86,6 +86,7 @@ function PeaceTerritoryStep({ form, nameOf, isBusy }) {
 
   return (
     <section className="peace-step-body">
+      {form.crisis ? <p className="so-note">Okupirane zone se vraćaju zvaničnim vlasnicima.</p> : (
       <div className="peace-scope-options" role="radiogroup" aria-label="Teritorijalni princip">
         {principleOptions.map((option) => (
           <button key={option.key} type="button" role="radio" aria-checked={draft.territorialPrinciple === option.key}
@@ -100,12 +101,13 @@ function PeaceTerritoryStep({ form, nameOf, isBusy }) {
           </button>
         ))}
       </div>
-      {draft.territorialPrinciple === 'exchange' ? <ExchangeSummary exchange={exchange} /> : null}
+      )}
+      {!form.crisis && draft.territorialPrinciple === 'exchange' ? <ExchangeSummary exchange={exchange} /> : null}
 
       <h5 className="peace-step-subtitle">Automatski: bitke koje se zatvaraju i povratak saveznicima</h5>
       <AutomaticReturns projection={projection} nameOf={nameOf} cellKm2={cellKm2} />
       <h5 className="peace-step-subtitle">Okupacione zone (linija razgranicenja ide od granice zvanicne drzave)</h5>
-      <PeaceZoneList zones={projection.results} nameOf={nameOf} cellKm2={cellKm2} onShareChange={changeShare} isBusy={isBusy} />
+      <PeaceZoneList zones={projection.results} nameOf={nameOf} cellKm2={cellKm2} onShareChange={changeShare} isBusy={isBusy || Boolean(form.crisis)} />
       {form.unassignedCells > 0 ? (
         <p className="so-note is-error" role="alert">
           Nerasporedjeno: {formatTerritory(form.unassignedCells * cellKm2)}. Srafirane celije rasporedi pre potpisivanja.
@@ -113,7 +115,7 @@ function PeaceTerritoryStep({ form, nameOf, isBusy }) {
       ) : null}
       {map.status === 'ready' ? (
         <>
-          <PeaceTerritoryMapEditor form={form} isBusy={isBusy} />
+          {form.crisis ? <PeaceTerritoryMap record={map.record} overlay={{}} /> : <PeaceTerritoryMapEditor form={form} isBusy={isBusy} />}
           <h5 className="peace-step-subtitle">Gradovi koji menjaju drzavu</h5>
           <PeaceCityChanges map={map} finalHolders={form.territoryMap.holders} nameOf={nameOf} />
         </>

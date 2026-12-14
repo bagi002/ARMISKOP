@@ -10,6 +10,7 @@ function mapCrisis(row) {
     republicStateId: Number(row.republic_state_id),
     declaredTurn: Number(row.declared_turn),
     status: row.status,
+    warOutcome: row.war_outcome ?? null,
     warId: row.war_id === null || row.war_id === undefined ? null : Number(row.war_id),
     passageTurns: row.passage_turns === null || row.passage_turns === undefined ? null : Number(row.passage_turns),
     splitPercent: row.split_percent === null || row.split_percent === undefined ? null : Number(row.split_percent),
@@ -22,13 +23,13 @@ function mapCrisis(row) {
 }
 
 async function insertIndependenceCrisis({
-  simulationId, confederationStateId, republicStateId, declaredTurn, pendingDecisionId = null
+  simulationId, confederationStateId, republicStateId, declaredTurn, pendingDecisionId = null, formerMembership = null
 }) {
   const result = await run(
     `INSERT INTO simulation_independence_crises (
-      simulation_id, confederation_state_id, republic_state_id, declared_turn, status, pending_decision_id
-    ) VALUES (?, ?, ?, ?, ?, ?);`,
-    [simulationId, confederationStateId, republicStateId, declaredTurn, INDEPENDENCE_STATUS.AWAITING, pendingDecisionId]
+      simulation_id, confederation_state_id, republic_state_id, declared_turn, status, pending_decision_id, former_membership
+    ) VALUES (?, ?, ?, ?, ?, ?, ?);`,
+    [simulationId, confederationStateId, republicStateId, declaredTurn, INDEPENDENCE_STATUS.AWAITING, pendingDecisionId, formerMembership]
   );
   return Number(result.lastID);
 }
@@ -93,7 +94,8 @@ async function listRecentlyIndependentStates(simulationId, turns) {
   const rows = await all(
     `SELECT DISTINCT c.republic_state_id FROM simulation_independence_crises c
      INNER JOIN simulations s ON s.id = c.simulation_id
-     WHERE c.simulation_id = ? AND c.declared_turn >= s.turn_number - ?;`,
+     WHERE c.simulation_id = ? AND c.declared_turn >= s.turn_number - ?
+       AND COALESCE(c.war_outcome, '') <> 'reintegration';`,
     [simulationId, turns]
   );
   return new Set(rows.map((row) => Number(row.republic_state_id)));

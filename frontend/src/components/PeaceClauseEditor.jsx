@@ -1,3 +1,4 @@
+import { SECESSION_BORDER_CLAUSES } from '../../../shared/confederation/index.js';
 import { useState } from 'react';
 import {
   clauseTypeOptions,
@@ -14,8 +15,9 @@ import { GameButton } from './ui';
 const CLAUSE_GROUPS = [...new Set(clauseTypeOptions.map((option) => option.group))];
 
 // territoryMap (opciono): mapa forme, drzaoci posle poravnanja zona i nosioci odredbe (REQ-SW-135/136).
-function PeaceClauseEditor({ clauses, participants, sides, confederationMembers, territoryMap = null, isBusy, onChange }) {
-  const [draft, setDraft] = useState(createEmptyClauseDraft());
+function PeaceClauseEditor({ clauses, participants, sides, confederationMembers, territoryMap = null, isBusy, onChange, secession = false }) {
+  const options = clauseTypeOptions.filter((option) => !secession || !SECESSION_BORDER_CLAUSES.has(option.value));
+  const [draft, setDraft] = useState(() => createEmptyClauseDraft(secession ? options[0].value : undefined));
   const [message, setMessage] = useState('');
   const update = (field, value) => setDraft((current) => ({ ...current, [field]: value }));
   const selectedOption = clauseTypeOptions.find((option) => option.value === draft.type);
@@ -56,9 +58,9 @@ function PeaceClauseEditor({ clauses, participants, sides, confederationMembers,
           }}
           disabled={isBusy}
         >
-          {CLAUSE_GROUPS.map((group) => (
+          {CLAUSE_GROUPS.filter((group) => options.some((option) => option.group === group)).map((group) => (
             <optgroup key={group} label={group}>
-              {clauseTypeOptions.filter((option) => option.group === group).map((option) => (
+              {options.filter((option) => option.group === group).map((option) => (
                 <option key={option.value} value={option.value}>{option.label}</option>
               ))}
             </optgroup>

@@ -1,10 +1,14 @@
+import { SECESSION_OUTCOMES } from '../../../../shared/confederation/index.js';
+import { findCrisisByWarId } from '../../repositories/confederation/independenceCrisisRepository.js';
+import { listMemberStateIds } from '../../repositories/confederation/confederationRepublicRepository.js';
+import { assessSecessionFront, decideSecessionOutcome } from '../confederation/secessionPeaceAssessment.js';
 import {
   decideCeasefireOffer, evaluatePeaceTerms, normalizeMandateParams, normalizePremierParams
 } from '../../../../shared/government/index.js';
 import { findSimulationMap } from '../../repositories/simulationMapRepository.js';
 import { loadMandateOptionState } from '../../repositories/government/mandateRepository.js';
 import { listOpenDecisionsByKind } from '../../repositories/government/pendingDecisionRepository.js';
-import { listActiveWarSides, loadLatestArmyPoints } from '../../repositories/premier/premierWarRepository.js';
+import { listActiveWarSides, loadLatestArmyPoints, loadOwnArmyPoints } from '../../repositories/premier/premierWarRepository.js';
 import { loadSecessionPeaceRule } from '../confederation/secessionPeaceService.js';
 import { answerPendingDecision } from '../government/pendingDecisionService.js';
 import { assessStateWar, countOccupation } from './premierPeaceShared.js';
@@ -40,12 +44,23 @@ async function decideOffer(simulationId, decision, war, params, { offers, settle
   if (settled.has(pairKey(war.warId, decision.stateId, Number(decision.payload.fromStateId)))) {
     return { accept: false, reason: 'u ovom potezu je vec prihvacena druga ponuda za ovaj rat' };
   }
-  if (hasOwnVictoryOffer(offers, decision)) return { accept: false, reason: 'cekamo odgovor na nasu ponudu mira "zadrzi okupirano"' };
+  if (hasOwnVictoryOffer(offers, decision)) return { accept: false, reason: 'cekamo odgovor na nasu pobjednicku ponudu' };
   const fromId = Number(decision.payload.fromStateId);
   const rule = (await loadSecessionPeaceRule(simulationId, war))(fromId, decision.stateId);
   if (!rule.allowed) return { accept: false, reason: rule.reason };
   const { history, assessment } = await assessStateWar(simulationId, decision.stateId, war, params);
   const map = await findSimulationMap(simulationId);
+  const crisis = await findCrisisByWarId(simulationId, war.warId);
+  if (crisis) {
+    const members = await listMemberStateIds(simulationId, crisis.confederationStateId);
+    const front = assessSecessionFront({ ...war, crisis }, decision.stateId, map, await loadOwnArmyPoints(simulationId), members);
+    const terms = decision.payload.terms;
+    if (Object.hasOwn(SECESSION_OUTCOMES, terms?.secessionOutcome)) {
+      return decideSecessionOutcome(crisis, decision.stateId, terms.secessionOutcome, front, params);
+    }
+    if (terms && terms.template !== 'ceasefire') return { accept: false, reason: 'ponuda nema ishod nezavisnosti' };
+    return decideCeasefireOffer({ history, assessment, ...front }, params);
+  }
   const occupation = countOccupation(map, decision.stateId, fromId);
   return combineWithTerms(
     simulationId,

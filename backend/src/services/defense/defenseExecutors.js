@@ -6,6 +6,7 @@ import { createSimulationArmy } from '../../repositories/simulationArmyRepositor
 import { buildAirBase } from '../../repositories/airBases/airBaseRepository.js';
 import { addToArmyPot, saveArmyShares } from '../../repositories/armyBudget/armyBudgetPotRepository.js';
 import { deleteArmyMandates } from '../../repositories/defense/defenseArmyBalanceRepository.js';
+import { retireArmyToMain } from '../../repositories/defense/surplusArmyRepository.js';
 import { saveDefenseCycle } from '../../repositories/defense/defenseCycleRepository.js';
 import { listArmyGoals, replaceArmyGoals } from '../../repositories/general/generalGoalRepository.js';
 import { loadMandateOptionState } from '../../repositories/government/mandateRepository.js';
@@ -54,8 +55,13 @@ async function executeCreateArmy({ simulationId, stateId, plan, report }) {
 
 // Prebacivanje jedinica i brisanje prazne vojske (REQ-SW-451); novac brisane vojske prelazi u vojsku cuvara.
 // REQ-SW-752: merge_unit / merge_reserve / rename pri gasenju formacija clanice poslije izlaska iz KF.
-async function executeArmyBalance({ simulationId, plan, report }) {
+// REQ-SW-766: retire predaje novac i nabavku viska vojske glavnoj vojsci.
+async function executeArmyBalance({ simulationId, stateId, plan, report }) {
   for (const action of plan.actions) {
+    if (action.kind === 'retire') {
+      await attempt(report, action.reason, () => retireArmyToMain({ stateId, ...action }));
+      continue;
+    }
     if (action.kind === 'move' || action.kind === 'merge_unit') {
       const target = { targetArmyId: action.toArmyId, targetParentGroupId: action.targetParentGroupId ?? null };
       await attempt(report, action.reason, () => transferSimulationArmyGroupToArmyRecord(simulationId, action.fromArmyId, action.groupId, target));

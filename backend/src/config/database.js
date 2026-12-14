@@ -67,7 +67,7 @@ async function initializeDatabase() {
   `);
 
   await ensureSimulationStateSchema();
-  await ensureConfederationMembershipSchema(run);
+  await ensureConfederationMembershipSchema(run, all);
   await ensureStateBudgetTransferSchema(run);
   await ensureMarketWeaponSchema(run, all);
   await ensureMarketBotSchema(run, all);

@@ -16,10 +16,10 @@ const scopeOptions = [
   }
 ];
 
-function PeaceScopeOptions({ scope, isBusy, onSelect }) {
+function PeaceScopeOptions({ scope, isBusy, onSelect, secession = false }) {
   return (
     <div className="peace-scope-options" role="radiogroup" aria-label="Obim sporazuma">
-      {scopeOptions.map((option) => (
+      {scopeOptions.filter((option) => !secession || option.key !== 'partial').map((option) => (
         <button
           key={option.key}
           type="button"

@@ -161,7 +161,7 @@ function SimulationWarDetailView({ detail, activeTab, modal, isSaving, actions, 
               onCounter={(negotiation) => actions.openModal('counter', { negotiation })} />
           ) : null}
 
-          {activeTab === 'peace' ? <WarPeacePanel simulationId={simulation.id} peaceAgreements={peaceAgreements} /> : null}
+          {activeTab === 'peace' ? <WarPeacePanel simulationId={simulation.id} peaceAgreements={peaceAgreements} secessionOutcome={war.independenceCrisis?.warOutcome} /> : null}
 
           {activeTab === 'timeline' ? <WarTimelinePanel timeline={timeline} /> : null}
         </GamePanel>

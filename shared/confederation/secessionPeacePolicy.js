@@ -15,8 +15,22 @@ function resolveSecessionPeace({ crisis, memberIds = [], sides, fromId, toId }) 
   if (members.has(Number(fromId)) && !principals.includes(Number(fromId))) {
     return { allowed: false, reason: 'o miru pregovara konfederacija, ne clanica' };
   }
-  if (!principals.includes(Number(toId))) return { allowed: false, reason: 'o miru odlucuju samo konfederacija i republika koja se otcijepila' };
+  if (!principals.includes(Number(fromId)) || !principals.includes(Number(toId)) || Number(fromId) === Number(toId)) return { allowed: false, reason: 'o miru odlucuju samo konfederacija i republika koja se otcijepila' };
   return { allowed: true, reason: null };
 }
 
-export { resolveSecessionPeace };
+const SECESSION_OUTCOMES = Object.freeze({
+  reintegration: 'Povratak republike u konfederaciju',
+  independence: 'Priznanje nezavisnosti republike'
+});
+
+const SECESSION_BORDER_CLAUSES = new Set([
+  'territory_transfer', 'territory_restoration', 'state_restoration',
+  'confederation_withdrawal', 'confederation_territory_assign'
+]);
+
+function outcomeForWinner(crisis, stateId) {
+  return Number(stateId) === crisis.confederationStateId ? 'reintegration' : 'independence';
+}
+
+export { SECESSION_BORDER_CLAUSES, SECESSION_OUTCOMES, outcomeForWinner, resolveSecessionPeace };

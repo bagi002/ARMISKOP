@@ -1,3 +1,4 @@
+import { SECESSION_OUTCOMES } from '../../../shared/confederation/index.js';
 import { formatMoney } from '../chronicle/chronicleFormat.js';
 import { all } from '../config/database.js';
 
@@ -66,7 +67,10 @@ function peaceEvent(row, terms) {
       endedWar,
       untilTurn: row.ceasefire_until_turn_number === null ? null : Number(row.ceasefire_until_turn_number),
       months: row.ceasefire_duration_months === null ? null : Number(row.ceasefire_duration_months),
-      terms: terms.get(Number(row.id)) ?? []
+      terms: [
+        ...(endedWar && row.war_outcome ? [SECESSION_OUTCOMES[row.war_outcome]] : []),
+        ...(terms.get(Number(row.id)) ?? [])
+      ].slice(0, TERM_LIMIT)
     }
   };
 }
@@ -74,8 +78,9 @@ function peaceEvent(row, terms) {
 async function listPeaceEvents(simulationId, fromTurn) {
   const rows = await all(
     `SELECT p.id, p.name, p.war_id, p.ended_war, p.agreement_type, p.ceasefire_until_turn_number, p.ceasefire_duration_months,
-       w.name AS war_name, w.side_a_name, w.side_b_name
+       w.name AS war_name, w.side_a_name, w.side_b_name, c.war_outcome
      FROM simulation_war_peace_agreements p INNER JOIN simulation_wars w ON w.id = p.war_id
+     LEFT JOIN simulation_independence_crises c ON c.simulation_id = p.simulation_id AND c.war_id = p.war_id
      WHERE p.simulation_id = ? AND p.signed_turn_number >= ?;`,
     [simulationId, fromTurn]
   );
