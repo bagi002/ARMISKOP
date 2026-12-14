@@ -116,7 +116,8 @@ async function executeUprising(simulationId, stateId, targetStateId, { baseShare
     sideAName: context.state.name.slice(0, 80),
     sideBName: target.name.slice(0, 80),
     sideAParticipantIds: [stateId],
-    sideBParticipantIds: [targetStateId]
+    sideBParticipantIds: [targetStateId],
+    joinDefendingConfederations: false
   });
   const simulation = await findSimulationTimeline(simulationId);
   await insertUprising(simulationId, {

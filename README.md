@@ -1722,6 +1722,7 @@ Kada su ukljucene sve opcije upravljanja, drzava sama radi i radnje koje je rani
   - grad i krug oko njega prelaze u drzanje ustanicke drzave (nepriznato, kao okupirano); radijus zavisi od
     broja stanovnika: do 20.000 je 1 prsten, do 60.000 su 2, a vise je 3 (najvise 37 celija po gradu);
   - najveci oslobodjeni grad postaje glavni, automatski pocinje novi rat, a evidencija je u `simulation_uprisings`;
+  - konfederacija napadnute clanice ne ulazi automatski u rat ustanka; ostaje van, prati stanje i posreduje (REQ-SW-801);
   - API: `GET` i `POST /api/simulations/:simulationId/states/:stateId/uprising` (body `{ targetStateId }`).
 - Mirovna klauzula "Obnova drzave" (`state_restoration`): bilo koji potpisnik moze traziti obnovu drzave bez
   teritorije na povezanim celijama ustupajuce strane; celije postaju zvanicna teritorija obnovljene drzave, a
