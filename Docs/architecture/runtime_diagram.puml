@@ -4733,6 +4733,7 @@ participant "stateNameScheduleRepository" as NameRepo709
 Cab709 -> Names709 : applyStateNameScheduleTurn
 Names709 -> NameRepo709 : listStateNameScheduleRows (ime, clanstvo u KF, broj clanica)
 Names709 -> Names709 : resolveScheduledStateName (godina, independence, federation_rump)
+note right of Names709: U scenariju Balkan 1960 od 1973. naziv je Grčka Republika.
 alt ime iz rasporeda i slobodno
   Names709 -> NameRepo709 : renameState + renameArmy (vojska sa imenom iz scenarija)
   Names709 -> NameRepo709 : insertStateNameChange -> hronika state_renamed

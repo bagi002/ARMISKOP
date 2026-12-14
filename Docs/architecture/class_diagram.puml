@@ -11441,6 +11441,7 @@ class StateNameScheduleRepository709 {
 }
 StateNameScheduleService709 --> MapScenarioNameSchedule709
 StateNameScheduleService709 --> StateNameScheduleRepository709
+note right of MapScenarioNameSchedule709: Stavka za Kraljevinu Grčku od 1973. sadrži naziv Grčka Republika.
 
 ' REQ-SW-743
 class MapScenarioColorSchedule743 <<module>> {

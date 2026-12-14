@@ -2866,6 +2866,7 @@ NameService709 --> NamePolicy709
 NameService709 --> NameDb709
 NameNews709 --> NameDb709
 NameUi709 --> NamePolicy709
+note right of NamePolicy709: Balkan 1960 od 1973. bira naziv Grčka Republika. Istorijska imena su podaci scenarija.
 
 ' REQ-SW-743: promjena boje drzave na mapi
 component "mapScenarioColorSchedule\n(shared/game: validacija + resolveScheduledStateColor)" as ColorPolicy743
