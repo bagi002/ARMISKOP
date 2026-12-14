@@ -10200,6 +10200,14 @@
     daje pun maksimum 2 vec pri 0% nezaposlenosti (bez obzira da li ima
     nepopunjenih radnih mjesta), pa education.focus stavlja racionalizaciju
     na najvecu tezinu. Linearno izmedju praga i 0%. Dopuna REQ-SW-522/532.
+    Issue #21: "0%" znaci nezaposlenost do ukljucivo 0,5%
+    (FULL_SIGNAL_UNEMPLOYMENT_PERCENT), jer podno zaokruzivanje raspodjele
+    radnika po fabrikama ostavlja par nezaposlenih i pri punom kapacitetu
+    (npr. 4 od 10.000 = 0,04%). Isti prag koriste laborZeroUnemployment
+    (odluka premijera) i resolveRationalizationFactor (pun maksimum 2 do
+    0,5%, linearno do praga). Stvarna stopa u izvjestaju i statistici se ne
+    mijenja; drzava bez stanovnika i prag 0 (iskljucen uticaj) ostaju kao do
+    sada.
 
 - id: REQ-SW-554
   name: Mirovna misija - slanje bataljona u UN vojsku

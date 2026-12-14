@@ -7,6 +7,9 @@ const DEFAULT_LABOR_TIGHT_PERCENT = 3;
 const DEFAULT_LABOR_SLACK_PERCENT = 10;
 // Umjerena nezaposlenost: iznad praga cilja "Zaposljavanje" Profiter vise nije dobar izbor (REQ-SW-728).
 const DEFAULT_LABOR_MODERATE_PERCENT = 5;
+// Do ove stope (ukljucivo) nezaposlenost se tretira kao najjaci signal manjka radnika (REQ-SW-553, Issue #21):
+// zaokruzivanje raspodjele radnika ostavlja par "nezaposlenih" i pri punom kapacitetu. Stvarna stopa se ne mijenja.
+const FULL_SIGNAL_UNEMPLOYMENT_PERCENT = 0.5;
 
 // cities: [{ employed, unemployed, jobCapacity, isOccupied? }]; okupirani gradovi se ne racunaju.
 function summarizeLaborMarket(cities = []) {
@@ -25,14 +28,17 @@ function summarizeLaborMarket(cities = []) {
 }
 
 // Mnozilac koristi racionalizacije (REQ-SW-522, REQ-SW-553):
-// 0 na pragu nezaposlenosti i iznad; linearno do punog maksimuma (2) pri 0% nezaposlenosti —
-// nula nezaposlenih je najjaci znak za racionalizaciju i ulaganje u univerzitete.
+// 0 na pragu nezaposlenosti i iznad; linearno do punog maksimuma (2) pri FULL_SIGNAL_UNEMPLOYMENT_PERCENT (0,5%)
+// i ispod — (skoro) nula nezaposlenih je najjaci znak za racionalizaciju i ulaganje u univerzitete.
 // Nepopunjena radna mjesta drze maksimum. Prag 0 iskljucuje uticaj (mnozilac 1).
 function resolveRationalizationFactor(labor, thresholdPercent) {
   const threshold = Number(thresholdPercent) || 0;
   if (threshold <= 0 || !labor || labor.residents <= 0) return 1;
   if (labor.unemploymentPercent >= threshold) return 0;
-  const tightness = 1 - labor.unemploymentPercent / threshold;
+  const span = threshold - FULL_SIGNAL_UNEMPLOYMENT_PERCENT;
+  const tightness = span > 0
+    ? Math.min(1, 1 - (labor.unemploymentPercent - FULL_SIGNAL_UNEMPLOYMENT_PERCENT) / span)
+    : 1;
   const fromUnemployment = tightness * (1 + MAX_RATIONALIZATION_BOOST);
   if (labor.shortagePercent > 0) {
     const fromShortage = 1 + MAX_RATIONALIZATION_BOOST * Math.min(1, labor.shortagePercent / SHORTAGE_FULL_BOOST_PERCENT);
@@ -60,9 +66,9 @@ function isLaborSlack(labor, thresholdPercent = DEFAULT_LABOR_SLACK_PERCENT) {
   return labor.unemploymentPercent >= threshold;
 }
 
-// Nula nezaposlenih = najjaci signal za univerzitete i profil racionalizacije (REQ-SW-553).
+// Nezaposlenost do 0,5% (ukljucivo) = najjaci signal za univerzitete i profil racionalizacije (REQ-SW-553, #21).
 function laborZeroUnemployment(labor) {
-  return Boolean(labor && labor.residents > 0 && labor.unemploymentPercent <= 0);
+  return Boolean(labor && labor.residents > 0 && labor.unemploymentPercent <= FULL_SIGNAL_UNEMPLOYMENT_PERCENT);
 }
 
 export {
@@ -70,6 +76,7 @@ export {
   DEFAULT_LABOR_SLACK_PERCENT,
   DEFAULT_LABOR_TIGHT_PERCENT,
   describeLabor,
+  FULL_SIGNAL_UNEMPLOYMENT_PERCENT,
   isLaborSlack,
   isLaborTight,
   laborZeroUnemployment,

@@ -3527,7 +3527,7 @@ end
 ' REQ-SW-522 / REQ-SW-553: univerziteti prema trzistu rada
 group REQ-SW-522/553 ministar obrazovanja i trziste rada
   Backend -> Backend : education.focus: loadStateLaborMarket -> resolveRationalizationFactor
-  alt nezaposlenost 0% (REQ-SW-553)
+  alt nezaposlenost <= 0,5% (REQ-SW-553, #21)
     Backend -> Backend : factor = 2 (najjaci signal) -> racionalizacija na max tezinu
     Backend -> Backend : premijer: obrazovanje Razvoj, industrija Cuvar; Manjak radnika trosi kasu
   else nezaposlenost izmedju 0 i praga

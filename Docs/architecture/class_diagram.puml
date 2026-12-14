@@ -9756,12 +9756,13 @@ GeneralReservePlanner521 --> GeneralNeighborThreat521
 class LaborMarketPolicy522 <<module>> {
   +summarizeLaborMarket(cities) : { residents, unemployed, jobs, unfilledJobs, unemploymentPercent, shortagePercent }
   +resolveRationalizationFactor(labor, thresholdPercent) : 0..2
-  +laborZeroUnemployment(labor) : boolean
+  +FULL_SIGNAL_UNEMPLOYMENT_PERCENT = 0.5
+  +laborZeroUnemployment(labor) : boolean  ' <= 0,5%
   +isLaborTight(labor, thresholdPercent)
   +isLaborSlack(labor, thresholdPercent)
   +DEFAULT_LABOR_SLACK_PERCENT
   +describeLabor(labor)
-  ' 0% nezaposlenosti = factor 2 (najjaci signal; REQ-SW-553)
+  ' nezaposlenost <= 0,5% = factor 2 (najjaci signal; REQ-SW-553, #21)
   ' >= 10% = labavo (REQ-SW-713)
 }
 class EducationFocusPolicy522 <<module>> {
