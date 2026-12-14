@@ -42,4 +42,4 @@ async function deleteArmyMandates(armyId) {
   await run('DELETE FROM simulation_mandates WHERE army_id = ?;', [armyId]);
 }
 
-export { deleteArmyMandates, loadArmyBalanceInput };
+export { countOpenProcurement, deleteArmyMandates, loadArmyBalanceInput };

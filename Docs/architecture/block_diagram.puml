@@ -2880,12 +2880,22 @@ note right of NamePolicy709: Balkan 1960 od 1973. bira naziv Grčka Republika. I
 
 ' REQ-SW-750 / REQ-SW-751: istorijski nazivi snaga republika i jedna formacija clanice
 component "plannedArmyNames\n(loadPlannedArmyNames: naziv perioda iz rasporeda)" as Planned750
-component "defensePlanService\n(defense.createArmy: clanica KF -> maxArmies 1)" as DefensePlan751
+component "defensePlanService\n(createArmy / armyBalance / generals za clanicu KF)" as DefensePlan751
 component "stateNameScheduleRepair\n(jednokratno: Balkan 1960 partije)" as Repair750
+component "memberFormationService\n(formacije clanice + gasenje poslije izlaska)" as FormService751
+component "memberFormationPlanner\n(shared/military: planMemberFormations,\nplanFormationConsolidation)" as FormPlanner751
+component "mapScenarioMemberFormations\n(scenario.memberFormations)" as FormScenario751
+component "defenseGoalPlanner\n(defensiveOnly za clanicu KF)" as Goals753
 DefensePlan751 --> Planned750
+DefensePlan751 --> FormService751
+DefensePlan751 --> Goals753
+FormService751 --> FormPlanner751
+FormService751 --> NameDb709
+FormService751 --> FormScenario751
 Planned750 --> NameService709 : loadScheduledArmyNames
 Repair750 --> NameDb709
-note right of Planned750: Milicija -> TO (1969) -> MUP/ZNG/Patriotska liga (1990-92) -> vojska pri izlasku.
+note right of Planned750: Milicija -> TO (1969) -> TO Republike (1990-92) -> vojska pri izlasku.
+note right of FormPlanner751: MUP od limita 1500, ZNG / Patriotska liga od 4000; poslije izlaska 2 jedinice po potezu u glavnu vojsku.
 
 ' REQ-SW-743: promjena boje drzave na mapi
 component "mapScenarioColorSchedule\n(shared/game: validacija + resolveScheduledStateColor)" as ColorPolicy743

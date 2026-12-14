@@ -2949,14 +2949,8 @@
         {
           "fromYear": 1990,
           "name": "Republika Hrvatska",
-          "armyName": "Specijalna policija MUP-a Hrvatske",
-          "note": "Ustavni amandmani 1990; TO razoruzana"
-        },
-        {
-          "fromYear": 1991,
-          "name": "Republika Hrvatska",
-          "armyName": "Zbor narodne garde",
-          "note": "Zbor narodne garde 1991"
+          "armyName": "Teritorijalna odbrana Republike Hrvatske",
+          "note": "Ustavni amandmani 1990"
         },
         {
           "event": "independence",
@@ -2981,12 +2975,6 @@
           "fromYear": 1990,
           "name": "Republika Bosna i Hercegovina",
           "note": "Ustavni amandmani 1990"
-        },
-        {
-          "fromYear": 1991,
-          "name": "Republika Bosna i Hercegovina",
-          "armyName": "Patriotska liga",
-          "note": "Patriotska liga 1991"
         },
         {
           "fromYear": 1992,
@@ -3159,6 +3147,56 @@
           "event": "independence",
           "color": "#e07bb0",
           "note": "Izlazak iz federacije: samostalna boja na mapi"
+        }
+      ]
+    },
+    "memberFormations": {
+      "NR Slovenija": [
+        {
+          "name": "Specijalna jedinica milicije Slovenije",
+          "minSoldierLimit": 1500
+        },
+        {
+          "name": "Manevarska struktura narodne zaštite",
+          "minSoldierLimit": 4000
+        }
+      ],
+      "NR Hrvatska": [
+        {
+          "name": "Specijalna policija MUP-a Hrvatske",
+          "minSoldierLimit": 1500
+        },
+        {
+          "name": "Zbor narodne garde",
+          "minSoldierLimit": 4000
+        }
+      ],
+      "NR Bosna i Hercegovina": [
+        {
+          "name": "Specijalna jedinica MUP-a Bosne i Hercegovine",
+          "minSoldierLimit": 1500
+        },
+        {
+          "name": "Patriotska liga",
+          "minSoldierLimit": 4000
+        }
+      ],
+      "NR Srbija": [
+        {
+          "name": "Specijalna jedinica MUP-a Srbije",
+          "minSoldierLimit": 1500
+        }
+      ],
+      "NR Crna Gora": [
+        {
+          "name": "Specijalna jedinica MUP-a Crne Gore",
+          "minSoldierLimit": 1500
+        }
+      ],
+      "NR Makedonija": [
+        {
+          "name": "Specijalna jedinica MUP-a Makedonije",
+          "minSoldierLimit": 1500
         }
       ]
     }

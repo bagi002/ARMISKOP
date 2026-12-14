@@ -19,12 +19,12 @@ const croatia = findMapTemplateByName('Balkan 1960').scenario.nameSchedule['NR H
 const facts = (year, leftConfederation = false) => ({ year, leftConfederation, federationMembers: null });
 const armyAt = (year, left) => resolveScheduledStateName({ baseName: 'NR Hrvatska', schedule: croatia, facts: facts(year, left) }).armyName;
 
-test('Hrvatska: milicija, TO od 1969, MUP 1990, ZNG 1991, Hrvatska vojska pri izlasku', () => {
+test('Hrvatska: milicija, TO od 1969, TO Republike 1990, Hrvatska vojska pri izlasku', () => {
   assert.equal(armyAt(1965), null);
   assert.equal(armyAt(1969), 'Teritorijalna odbrana SR Hrvatske');
   assert.equal(armyAt(1984), 'Teritorijalna odbrana SR Hrvatske');
-  assert.equal(armyAt(1990), 'Specijalna policija MUP-a Hrvatske');
-  assert.equal(armyAt(1991), 'Zbor narodne garde');
+  assert.equal(armyAt(1990), 'Teritorijalna odbrana Republike Hrvatske');
+  assert.equal(armyAt(1991), 'Teritorijalna odbrana Republike Hrvatske');
   assert.equal(armyAt(1985, true), 'Hrvatska vojska');
 });
 
@@ -60,6 +60,6 @@ test('popravka postojece partije upisuje novi raspored i zadrzava stara imena vo
   await run("DELETE FROM armiskop_data_migrations WHERE id LIKE 'state-name-schedule-army-eras%';");
   await repairBalkanArmyNameEras(run, all);
   const [row] = await all('SELECT schedule_json, base_army_names FROM simulation_state_name_schedules WHERE state_id = ?;', [hr]);
-  assert.ok(JSON.parse(row.schedule_json).some((entry) => entry.armyName === 'Zbor narodne garde'));
+  assert.ok(JSON.parse(row.schedule_json).some((entry) => entry.armyName === 'Teritorijalna odbrana Republike Hrvatske'));
   assert.deepEqual(JSON.parse(row.base_army_names), ['Narodna milicija Hrvatske', 'Teritorijalna odbrana Hrvatske']);
 });

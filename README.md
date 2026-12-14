@@ -1717,13 +1717,17 @@ Kada su ukljucene sve opcije upravljanja, drzava sama radi i radnje koje je rani
   NSR Albanija (1976) i Republika Albanija (1991), SR Rumunija (1965) i Rumunija (1990).
 - Editor mapa: korak Scenario, sekcija **Promjena imena**.
 
-### Istorijski nazivi snaga republika (REQ-SW-750, REQ-SW-751)
-- Dok je republika u SFRJ, njena formacija nosi istorijski naziv perioda, ne "vojska": do 1969 Narodna milicija,
-  od 1969 Teritorijalna odbrana SR ..., zatim Specijalna policija MUP-a Hrvatske (1990) i Zbor narodne garde
-  (1991), Patriotska liga (1991) i TO RBiH (1992), TO Republike Slovenije, Srbije, Makedonije i Crne Gore.
-  Pri izlasku iz federacije formacija postaje prava vojska (Hrvatska vojska, Slovenska vojska, ARBiH...).
-- Postojeca formacija se sama preimenuje kada pocne novi period (ime koje je igrac dao ostaje).
-- Clanica konfederacije pod AI upravom formira najvise jednu formaciju; limit vojnika iz pravila KF vazi kao ranije.
+### Formacije republika u federaciji (REQ-SW-750..753)
+- Dok je republika u SFRJ, njena osnovna formacija nosi istorijski naziv perioda, ne "vojska": do 1969 Narodna
+  milicija, od 1969 Teritorijalna odbrana SR ..., od 1990-92 TO Republike ... Formacija se sama preimenuje kada
+  pocne novi period (ime koje je igrac dao ostaje).
+- Kada SFRJ republici poveca limit vojnika, AI formira dodatne formacije (scenario `memberFormations`): od 1500
+  vojnika specijalnu jedinicu MUP-a, od 4000 Zbor narodne garde (Hrvatska), Patriotsku ligu (BiH) ili Manevarsku
+  strukturu narodne zastite (Slovenija). Najvise jedna nova formacija po potezu.
+- Formacije clanice samo brane teritoriju: bez napada i pripreme napada.
+- Pri izlasku iz federacije osnovna formacija postaje prava vojska (Hrvatska vojska, Slovenska vojska, ARBiH...),
+  a ostale formacije se postepeno gase: po potezu 2 jedinice prelaze u glavnu vojsku, zatim naoruzanje iz Rezerve,
+  pa se prazna formacija brise (novac prelazi u glavnu vojsku).
 - Postojece Balkan 1960 partije dobijaju novi raspored jednokratno pri startu backend-a.
 
 ### Promjena boje drzave na mapi (REQ-SW-743)

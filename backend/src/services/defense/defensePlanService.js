@@ -11,6 +11,7 @@ import { hasAppliedBudgetCycle } from '../../repositories/premier/budgetCycleRep
 import { listSimulationArmyNames, loadDefenseWorld } from '../../repositories/defense/defenseWorldRepository.js';
 import { findSimulationTurnNumber } from '../../repositories/simulationArmyReserveRepository.js';
 import { loadPlannedArmyNames } from '../maps/plannedArmyNames.js';
+import { planMemberFormationConsolidation, planMemberFormationCreate } from './memberFormationService.js';
 import { loadDefenseBudgetInput } from './defenseBudgetInput.js';
 import { loadStateGoalBias } from '../government/nationalGoalBiasService.js';
 
@@ -85,21 +86,31 @@ async function planDefenseOption(key, world, options) {
       // Konfederacija moze zabraniti republici vojsku ili ograniciti broj vojski (REQ-SW-611).
       const denial = await resolveStateArmyDenial(world.simulationId, world.stateId);
       if (denial) return { actions: [], skipped: [denial], notes: [] };
-      // Clanica KF nema pravu vojsku: AI drzi najvise jednu formaciju (TO, milicija...) (REQ-SW-750).
+      // Clanica KF nema pravu vojsku: osnovna formacija (TO / milicija) i dodatne formacije iz scenarija
+      // koje dozvoljava limit vojnika KF (MUP, ZNG...) (REQ-SW-750, REQ-SW-751).
       const member = await findMemberRules(world.simulationId, world.stateId);
+      const takenNames = await listSimulationArmyNames(world.simulationId);
+      if (member) {
+        const formations = await planMemberFormationCreate(world, member, takenNames);
+        if (formations.length) return { actions: formations, skipped: [], notes: [] };
+      }
       return planCreateArmy(
         world,
         member ? { ...params, maxArmies: Math.min(params.maxArmies, MEMBER_MAX_ARMIES) } : params,
-        await listSimulationArmyNames(world.simulationId),
+        takenNames,
         await loadPlannedArmyNames(world.simulationId, world.stateName, world.stateId)
       );
     }
-    case 'defense.armyBalance':
+    case 'defense.armyBalance': {
+      // Poslije izlaska iz KF formacije postepeno prelaze u glavnu vojsku (REQ-SW-752); tada nema obicnog rasporeda.
+      const consolidation = await planMemberFormationConsolidation(world);
+      if (consolidation.length) return { actions: consolidation, skipped: [], notes: ['Gasenje formacija iz vremena federacije.'] };
       return planArmyBalance(
         await loadArmyBalanceInput(world.simulationId, world.armies, { atWar: world.enemies.size > 0 }),
         params,
         world.enemies.size > 0
       );
+    }
     case 'defense.generals': {
       if (!world.armies.length) {
         const denial = await resolveStateArmyDenial(world.simulationId, world.stateId);
@@ -108,7 +119,8 @@ async function planDefenseOption(key, world, options) {
       const generals = planEnableGenerals(world, params).map((action) => ({ ...action, kind: 'enable' }));
       const goalBias = await loadStateGoalBias(world.simulationId, world.stateId);
       const goals = world.hasMap
-        ? planArmyGoals(world, params, goalBias)
+        // Formacije clanice KF samo brane teritoriju, bez napada i pripreme napada (REQ-SW-753).
+        ? planArmyGoals(world, (await findMemberRules(world.simulationId, world.stateId)) ? { ...params, defensiveOnly: true } : params, goalBias)
         : { actions: [], notes: ['Simulacija nema mapu.'] };
       return { actions: [...generals, ...goals.actions.map((action) => ({ ...action, kind: 'goals' }))], skipped: [], notes: goals.notes };
     }

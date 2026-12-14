@@ -11483,9 +11483,30 @@ class StateNameScheduleRepair750 <<module>> {
 }
 class DefensePlanService751 <<module>> {
   -MEMBER_MAX_ARMIES = 1
-  +planDefenseOption('defense.createArmy')
+  +planDefenseOption('defense.createArmy' / 'defense.armyBalance' / 'defense.generals')
+}
+class MemberFormationService751 <<module>> {
+  +planMemberFormationCreate(world, rules, takenNames)
+  +planMemberFormationConsolidation(world)
+}
+class MemberFormationPlanner751 <<module>> {
+  +MERGE_UNITS_PER_TURN = 2
+  +unlockedMemberFormations(formations, rules)
+  +planMemberFormations(...)
+  +planFormationConsolidation(formations, main)
+}
+class MapScenarioMemberFormations751 <<module>> {
+  +normalizeScenarioMemberFormations()
+  +pruneScenarioMemberFormations()
+}
+class DefenseGoalPlanner753 <<module>> {
+  +planArmyGoals(world, params.defensiveOnly)
 }
 DefensePlanService751 --> PlannedArmyNames750
+DefensePlanService751 --> MemberFormationService751
+DefensePlanService751 --> DefenseGoalPlanner753
+MemberFormationService751 --> MemberFormationPlanner751
+MemberFormationService751 --> StateNameScheduleRepository709
 PlannedArmyNames750 --> StateNameScheduleService709
 
 ' REQ-SW-743
