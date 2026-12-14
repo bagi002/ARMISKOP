@@ -15,7 +15,10 @@ function normalizePeacekeepingMission(value) {
       `Trajanje mirovne misije mora biti ceo broj od ${PEACEKEEPING_LIMITS.minDurationTurns} do ${PEACEKEEPING_LIMITS.maxDurationTurns} poteza.`
     );
   }
-  return { durationTurns };
+  if (value.warId == null || value.warId === '') return { durationTurns };
+  const warId = Number(value.warId);
+  if (!Number.isSafeInteger(warId) || warId <= 0) throw new Error('Mirovna misija mora navesti važeći rat.');
+  return { durationTurns, warId };
 }
 
 function describePeacekeepingMission(mission) {

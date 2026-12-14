@@ -14695,7 +14695,7 @@
     slobodno glasa. AI predlaze samo dozvoljen mandat, glasa protiv mandata i
     obaveze ulaska u rat koji krse pravilo i, osim ako mandat podrzava njega
     ili saveznika, glasa za ukidanje ranijeg mandata koji ga krsi. Ranije
-    usvojeni mandati se ne mijenjaju.
+    usvojeni mandati se ne mijenjaju. Za ustanke važi ograničenje primjene iz REQ-SW-808.
 
 - id: REQ-SW-783
   name: UN vojska sa odbrambenim mandatom ne napada
@@ -14918,3 +14918,22 @@
     odbije ili pusti rok da istekne vise se ne bira za tu oblast, pa se oblast
     nudi sledecoj clanici; ako niko ne prihvati, ostaje federalna. Dok je ponuda
     otvorena, oblast se ne nudi ponovo. Nove tabele ni kolone nema.
+
+- id: REQ-SW-808
+  name: Neutralne mirovne misije i ograničena zaštita u ustanku
+  status: In Review
+  refines: REQ-021
+  description: >
+    Issue #191. AI članica UN s uključenim predlaganjem mirovnih misija
+    razmatra sve aktivne ratove, uključujući rat bez nje ili saveznika.
+    Predlog se veže za konkretan rat. Opšta ranija misija i mandat jedne
+    strane ne pokrivaju drugi rat. Otvoren ili važeći predlog sprečava
+    duplikat, a od odbijanja do novog AI predloga prolazi godina igre.
+    Čista mirovna misija ni jednu stranu ne uvodi u rat. Po završetku
+    rata ne prima nove kontingente. U ustanku UN može samo braniti bilo
+    koju stranu, uključujući ustanike u gradovima iz prvobitnog ustanka.
+    Zaštita obuhvata zvaničnu teritoriju branjene države i prvobitne gradove
+    ustanika, bez drugih okupiranih gradova. Pobjeda odbrane uz UN
+    kontingent u ustanku ne prenosi teritoriju napadača. Raniji ofanzivni
+    mandat u ustanku primjenjuje se kao odbrambeni. Rezolucija ne može
+    narediti drugim državama da uđu u ustanak.

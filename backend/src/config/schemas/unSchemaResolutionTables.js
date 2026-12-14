@@ -89,6 +89,7 @@ async function ensureUnResolutionRevocationSchema(run, all) {
     { name: 'replaces_resolution_id', definition: 'INTEGER REFERENCES simulation_un_resolutions(id) ON DELETE SET NULL' },
     { name: 'revoked_by_resolution_id', definition: 'INTEGER REFERENCES simulation_un_resolutions(id) ON DELETE SET NULL' },
     { name: 'rules_version', definition: 'INTEGER NOT NULL DEFAULT 0' },
+    { name: 'peacekeeping_war_id', definition: 'INTEGER REFERENCES simulation_wars(id) ON DELETE SET NULL' },
     { name: 'war_mandate_war_id', definition: 'INTEGER REFERENCES simulation_wars(id) ON DELETE SET NULL' },
     { name: 'war_mandate_side', definition: "TEXT CHECK (war_mandate_side IS NULL OR war_mandate_side IN ('A', 'B'))" },
     {

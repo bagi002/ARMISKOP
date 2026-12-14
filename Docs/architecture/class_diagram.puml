@@ -12135,6 +12135,14 @@ SecessionOpportunityService787 --> SecessionOpportunityRepository787
 ConfederationMemberWarSyncService694 ..> SecessionOpportunityService787
 ConcessionPressurePolicy788 ..> MemberStanceSchedulePolicy670
 MemberStanceScheduleService670 ..> ConcessionPressurePolicy788
+class UnUprisingRepository808 <<module>> {
+  +findUnUprising(simulationId, warId)
+  +isProtectedUprisingBattle(simulationId, uprising, defenderId, targetCells)
+}
+class UnPeacekeepingMission808 <<resolution>> {
+  +warId
+  +durationTurns
+}
 ' REQ-SW-782 / REQ-SW-783
 class WarMandateRules782 <<module>> {
   +evaluateWarMandate(war, { side, missionMode }): { allowed, code, reason }

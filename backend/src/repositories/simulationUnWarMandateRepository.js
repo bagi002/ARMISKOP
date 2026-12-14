@@ -9,7 +9,7 @@ function mapMandateRow(row) {
     title: row.title,
     warId: Number(row.war_mandate_war_id),
     side: row.war_mandate_side,
-    missionMode: row.war_mandate_mission_mode ?? 'full_support'
+    missionMode: row.is_uprising ? 'defend_only' : row.war_mandate_mission_mode ?? 'full_support'
   };
 }
 
@@ -17,8 +17,9 @@ function mapMandateRow(row) {
 async function findActiveUnWarMandate(simulationId, warId) {
   const [row] = await all(
     `
-      SELECT id, resolution_number, title, war_mandate_war_id, war_mandate_side, war_mandate_mission_mode
-      FROM simulation_un_resolutions
+      SELECT id, resolution_number, title, war_mandate_war_id, war_mandate_side, war_mandate_mission_mode,
+        EXISTS (SELECT 1 FROM simulation_uprisings u WHERE u.simulation_id = r.simulation_id AND u.war_id = r.war_mandate_war_id) AS is_uprising
+      FROM simulation_un_resolutions r
       WHERE simulation_id = ?
         AND war_mandate_war_id = ?
         AND war_mandate_side IS NOT NULL
@@ -37,8 +38,9 @@ async function findActiveUnWarMandate(simulationId, warId) {
 async function listActiveUnWarMandates(simulationId) {
   const rows = await all(
     `
-      SELECT id, resolution_number, title, war_mandate_war_id, war_mandate_side, war_mandate_mission_mode
-      FROM simulation_un_resolutions
+      SELECT id, resolution_number, title, war_mandate_war_id, war_mandate_side, war_mandate_mission_mode,
+        EXISTS (SELECT 1 FROM simulation_uprisings u WHERE u.simulation_id = r.simulation_id AND u.war_id = r.war_mandate_war_id) AS is_uprising
+      FROM simulation_un_resolutions r
       WHERE simulation_id = ?
         AND war_mandate_war_id IS NOT NULL
         AND war_mandate_side IS NOT NULL
@@ -76,7 +78,7 @@ async function ensureWarMandateCanBeProposed(simulationId, warId, { side, missio
   const [pendingRow] = await all(
     `
       SELECT id
-      FROM simulation_un_resolutions
+      FROM simulation_un_resolutions r
       WHERE simulation_id = ? AND war_mandate_war_id = ? AND war_mandate_side IS NOT NULL AND status = 'pending'
       LIMIT 1;
     `,
@@ -106,7 +108,7 @@ async function revokeSupersededWarMandates(simulationId, resolutionId, timelineR
   const [mandateRow] = await all(
     `
       SELECT war_mandate_war_id, war_mandate_side
-      FROM simulation_un_resolutions
+      FROM simulation_un_resolutions r
       WHERE simulation_id = ? AND id = ? AND status = 'adopted';
     `,
     [simulationId, resolutionId]
@@ -161,6 +163,7 @@ async function listUnMandateWarOptions(simulationId, complianceBoard = null) {
         sideAName: warRow.side_a_name,
         sideBName: warRow.side_b_name,
         activeMandate: mandate,
+        isUprising: contexts.get(Number(warRow.id))?.isUprising ?? false,
         parentSide: contexts.get(Number(warRow.id))?.parentSide ?? null,
         violations: contexts.get(Number(warRow.id))?.violations ?? { A: [], B: [] }
       };

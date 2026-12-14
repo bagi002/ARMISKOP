@@ -67,11 +67,6 @@ function hasActiveMeasure(snapshot, measureType, stateId) {
   });
 }
 
-function hasActivePeacekeeping(snapshot) {
-  return snapshot.resolutions.some((resolution) => resolution.peacekeepingMission
-    && (resolution.status === 'pending' || (resolution.status === 'adopted' && !resolution.isRevoked)));
-}
-
 function wantsProposal(params, flag, atWar) {
   if (params[flag]) return true;
   // U ratu AI sam predlaze kljucne rezolucije i kad su zastavice iskljucene (GM moze autoProposeInConflict=false).
@@ -82,7 +77,6 @@ function wantsProposal(params, flag, atWar) {
 export {
   HARMFUL_MEASURES,
   hasActiveMeasure,
-  hasActivePeacekeeping,
   hitsUs,
   involvesUs,
   nameOf,

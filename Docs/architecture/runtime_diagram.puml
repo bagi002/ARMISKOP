@@ -5279,6 +5279,11 @@ else ostale
   Foreign787 -> Declare786 : proglasenje po pragu odnosa
 end
 Declare786 -> Declare786 : samo bitka u ratu KF sprecava proglasenje
+participant "Mirovna politika UN" as UnPeace808
+participant "Aktivni ratovi i zapis ustanka" as WarScope808
+UnPeace808 -> WarScope808 : pregled svih ratova i prethodnih misija
+UnPeace808 -> UnPeace808 : predloži neutralnu misiju za nepokriven rat
+UnPeace808 -> WarScope808 : u ustanku provjeri odbranu i granice zaštite
 ' REQ-SW-782 / REQ-SW-783: pravila UN mandata i odbrambeni mandat
 participant "foreignUnHandler" as UnHandler782
 participant "simulationUnWarMandateRepository" as MandateRepo782

@@ -1,4 +1,5 @@
 import { run } from '../config/database.js';
+import { parseJson } from '../models/simulationMapModel.js';
 import { insertEngagements, resolveSideEngagementPlan } from './simulationBattleEngagementRepository.js';
 import {
   ensureUnContingentMatchesBattleSide,
@@ -36,7 +37,9 @@ async function applyBattleReinforcements(simulationId, warId, battleId, payload)
         role: payload.side,
         supportParticipant,
         selectedGroupIds: payload.groupIds,
-        sideLabel
+        sideLabel,
+        defenderStateId: Number(battleRow.defender_state_id),
+        targetCells: parseJson(battleRow.map_target_cells, [])
       })
     });
 

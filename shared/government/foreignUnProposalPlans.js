@@ -1,9 +1,7 @@
 // Predlozi UN rezolucija AI ministra spoljnih poslova (REQ-SW-565) — planovi.
 import {
   hasActiveMeasure,
-  hasActivePeacekeeping,
   hitsUs,
-  involvesUs,
   nameOf,
   opposingSide,
   ourWarSide,
@@ -13,7 +11,7 @@ import {
 } from './foreignUnProposalHelpers.js';
 import { canGrantOffensiveMandate, canSupportSide, isDefensiveMission } from '../un/warMandateRules.js';
 import { buildUnTaxPayload } from './foreignUnTaxPlan.js';
-import { buildImfBundlePayload } from './foreignUnImfBundle.js';
+import { buildImfBundlePayload, monthIndex } from './foreignUnImfBundle.js';
 
 function planRepeal(world, snapshot, wars) {
   const repealing = new Set(snapshot.resolutions.filter((resolution) => resolution.status === 'pending')
@@ -82,10 +80,16 @@ function planEmbargo(world, snapshot, points) {
   };
 }
 
-// Mirovna misija kada traje rat u kojem ucestvujemo/saveznik, a nema aktivnog PK ovlascenja.
+const PEACEKEEPING_RETRY_MONTHS = 12;
+
 function planPeacekeeping(world, snapshot, wars, params) {
-  if (hasActivePeacekeeping(snapshot)) return null;
-  const war = wars.find((entry) => involvesUs(entry, world));
+  const covered = new Set(snapshot.resolutions.filter(({ peacekeepingMission, status, isRevoked, decidedYear, decidedMonth }) => {
+    if (!peacekeepingMission?.warId) return false;
+    if (status === 'pending' || (status === 'adopted' && !isRevoked)) return true;
+    if (status !== 'rejected' || snapshot.nowMonthIndex == null || decidedYear == null || decidedMonth == null) return false;
+    return snapshot.nowMonthIndex - monthIndex(decidedYear, decidedMonth) < PEACEKEEPING_RETRY_MONTHS;
+  }).map(({ peacekeepingMission }) => Number(peacekeepingMission.warId)));
+  const war = [...wars].sort((left, right) => left.warId - right.warId).find(({ warId }) => !covered.has(warId));
   if (!war) return null;
   const durationTurns = Math.max(1, Math.min(60, Number(params.peacekeepingDurationTurns) || 12));
   return {
@@ -126,7 +130,7 @@ function buildUnResolutionPayload(world, action) {
       description: `${world.stateName} predlaze mirovnu misiju UN zbog rata "${action.warName}".`,
       proposerStateId: world.stateId,
       resolutionKind: 'new',
-      peacekeepingMission: { durationTurns: action.durationTurns }
+      peacekeepingMission: { warId: action.warId, durationTurns: action.durationTurns }
     };
   }
   if (action.type === 'embargo') {

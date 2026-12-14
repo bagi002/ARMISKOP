@@ -91,6 +91,8 @@ function summarizeResolution(resolution, world, un = {}) {
     globalTaxPercent: globalRules.filter((rule) => rule.type === 'un_tax').reduce((sum, rule) => sum + Number(rule.amount ?? 0), 0),
     globalOther: globalRules.some((rule) => rule.type !== 'un_tax'),
     peacekeeping,
+    neutralWarPeacekeeping: Boolean(resolution.peacekeepingMission?.warId)
+      && !resolution.warMandate && !(resolution.rules?.length) && !(resolution.measures?.length) && !hasImfLoans(resolution),
     hasImf: hasImfLoans(resolution),
     imfToUs: has(world.ownStates, imfOf(resolution).recipients),
     imfToEnemy: has(world.enemies, imfOf(resolution).recipients),
@@ -157,11 +159,12 @@ function hasSubstance(summary) {
 // summary iz summarizeResolution + proposerRelation.
 function decideResolutionVote(summary, params) {
   const relation = Math.round(summary.proposerRelation ?? 0);
-  if (summary.isOurs) return { vote: 'yes', reason: 'nasa rezolucija' };
   if (summary.unRuleBreach) return { vote: 'no', reason: summary.unRuleBreach };
+  if (summary.isOurs) return { vote: 'yes', reason: 'nasa rezolucija' };
   if (summary.endsRuleBreach) return { vote: 'yes', reason: 'ukida mandat koji krsi pravila UN-a' };
   const byContent = decideByContent(summary, { aidMaxWealthRatio: 1, ...params });
   if (byContent) return byContent;
+  if (summary.neutralWarPeacekeeping) return { vote: 'yes', reason: 'neutralna mirovna misija za aktivni rat' };
   if (relation >= params.resolutionVoteRelation) return { vote: 'yes', reason: `odnos sa predlagacem ${relation}` };
   if (relation <= params.resolutionAgainstRelation) return { vote: 'no', reason: `los odnos sa predlagacem ${relation}` };
   if (summary.targetRelation !== null && summary.targetRelation !== 0) {

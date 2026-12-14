@@ -1,3 +1,4 @@
+import { findUnUprising } from './un/unUprisingRepository.js';
 import { all, run } from '../config/database.js';
 import { isUnWarMeasureType } from '../../../shared/un/unMeasureCatalog.js';
 import { parseJson } from '../models/simulationMapModel.js';
@@ -94,6 +95,9 @@ async function ensureWarMeasureAllowed(simulationId, measure, stateNames) {
   ]);
   if (!warRow) throw new Error('Rat za meru UN nije pronadjen u ovoj simulaciji.');
   if (warRow.status !== 'active') throw new Error('Mera UN o ratu moze se doneti samo za aktivan rat.');
+  if (measure.measureType === 'war_entry' && await findUnUprising(simulationId, measure.warId)) {
+    throw new Error('UN ne može obavezati članice da uđu u rat nastao ustankom.');
+  }
 
   const participants = await all(
     "SELECT state_id, side FROM simulation_war_participants WHERE war_id = ? AND status = 'active';",

@@ -52,6 +52,9 @@ async function loadUnWarContexts(simulationId, complianceBoard = null) {
      WHERE simulation_id = ? AND war_id IS NOT NULL;`,
     [simulationId]
   );
+  const uprisingWars = new Set((await all(
+    'SELECT war_id FROM simulation_uprisings WHERE simulation_id = ? AND war_id IS NOT NULL;', [simulationId]
+  )).map(({ war_id }) => Number(war_id)));
   const breaches = await all(
     "SELECT turn_number, state_a_id, state_b_id, note FROM simulation_relation_events WHERE simulation_id = ? AND kind = 'treaty_broken';",
     [simulationId]
@@ -63,6 +66,7 @@ async function loadUnWarContexts(simulationId, complianceBoard = null) {
     const participants = rows.filter((row) => Number(row.war_id) === warId);
     const violationsOf = (side) => [...treatyViolations(participants, breaches, side), ...limitViolations(participants, board, side)];
     contexts.set(warId, {
+      isUprising: uprisingWars.has(warId),
       parentSide: resolveParentSide(participants, crises.find((crisis) => Number(crisis.war_id) === warId)),
       violations: { A: violationsOf('A'), B: violationsOf('B') }
     });

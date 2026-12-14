@@ -65,8 +65,8 @@ function planVotes(world, params, snapshot, wars) {
 async function listWarsWithUnContext(world, snapshot) {
   const contexts = new Map(snapshot.mandateWarOptions.map((option) => [option.warId, option]));
   return (await listActiveWarSides(world.simulationId)).map((war) => {
-    const { parentSide = null, violations = { A: [], B: [] } } = contexts.get(war.warId) ?? {};
-    return { ...war, parentSide, violations };
+    const { isUprising = false, parentSide = null, violations = { A: [], B: [] } } = contexts.get(war.warId) ?? {};
+    return { ...war, isUprising, parentSide, violations };
   });
 }
 
