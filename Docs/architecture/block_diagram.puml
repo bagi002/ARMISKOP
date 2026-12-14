@@ -2838,7 +2838,7 @@ component "stateGoalScheduleService\n(godisnja zamjena AI)" as StateGoalsSchedSv
 component "formStateGoalService\n(found/fund/uprising)" as FormStateKin705
 component "kinGovernmentService\n(REQ-SW-649)" as KinGov649
 component "nationalGoalPolicy\n(GOAL_LEAN bias)" as StateGoalsBias686
-component "foreign / premier / defense\n(soft lean)" as StateGoalsAi686
+component "foreign / premier / defense\n(soft lean; premier.war umanjuje napetost prema zasticenom bloku)" as StateGoalsAi686
 component "GM government panel\n(nationalGoals)" as StateGoalsGm686
 StateGoalsScenario686 --> StateGoalsDb686
 StateGoalsScenario686 --> StateGoalsSched704

@@ -73,6 +73,10 @@ async function computeTargetTensions(world, turnNumber, profile) {
   const activeWars = countActiveWars(world, context);
   return listTargets(world, context).map((targetId) => {
     const superiority = resolveSuperiority(world, context, targetId, BORDER_RADIUS_KM);
+    const diplomaticPenalty = Math.max(
+      context.aggressionPenalty(targetId),
+      context.aggressionPenalty(context.confederationOf.get(targetId))
+    );
     return {
       targetId,
       targetName: world.stateNames.get(targetId) ?? `Drzava ${targetId}`,
@@ -81,6 +85,7 @@ async function computeTargetTensions(world, turnNumber, profile) {
         casusBelli: collectCasusBelli(world, context, targetId),
         superiority: superiority.value,
         targetAllies: superiority.allies,
+        diplomaticPenalty,
         militaristic: profile === 'militaristic',
         pact: hasPact(world, context, targetId),
         unRestricted: world.unMeasureCount > 0,

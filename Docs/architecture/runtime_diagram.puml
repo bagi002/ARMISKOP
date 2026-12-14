@@ -4710,6 +4710,7 @@ note over NextTurnService
   (AI found/fund/uprising za form_state/protect_kin).
   Teznja independence != instant izlazak.
   AI faze citaju resolveGoalBias (GOAL_LEAN); GM vidi listu na Vladi.
+  premier.war primjenjuje aggressionPenalty mete ili njene KF prije odabira mete.
 end note
 
 ' REQ-SW-706: osnivanje vlade u egzilu sa izborom kontrole
