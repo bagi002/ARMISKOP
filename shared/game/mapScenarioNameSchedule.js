@@ -88,6 +88,18 @@ function isScheduleOwnedName(current, baseName, schedule = []) {
   return current === baseName || schedule.some((entry) => entry.name === current);
 }
 
+// Imena vojske koja je dao scenario ili raspored (REQ-SW-709, REQ-SW-750): imena iz armyNames, armyName stavki
+// i genericko "Vojska <ime>" za ime sa starta, trenutno ime i svako ime iz rasporeda (AI ga daje kada scenario
+// nema planirano ime). Samo vojska sa takvim imenom se automatski preimenuje; rucno ime igraca ostaje.
+function scheduleOwnedArmyNames({ baseName, currentName, baseArmyNames = [], schedule = [] }) {
+  const stateNames = [baseName, currentName, ...schedule.map((entry) => entry.name)].filter(Boolean);
+  return new Set([
+    ...baseArmyNames,
+    ...schedule.map((entry) => entry.armyName).filter(Boolean),
+    ...stateNames.map((name) => `Vojska ${name}`)
+  ]);
+}
+
 export {
   FEDERATION_RUMP_MAX_MEMBERS,
   NAME_EVENTS,
@@ -96,5 +108,6 @@ export {
   isScheduleOwnedName,
   normalizeScenarioNameSchedules,
   pruneScenarioNameSchedules,
-  resolveScheduledStateName
+  resolveScheduledStateName,
+  scheduleOwnedArmyNames
 };

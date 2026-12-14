@@ -1,5 +1,7 @@
+import { repairBalkanArmyNameEras } from './stateNameScheduleRepair.js';
+
 // Istorijska imena drzava (REQ-SW-709): raspored iz scenarija i istorija promjena (za hroniku).
-async function ensureStateNameScheduleSchema(run) {
+async function ensureStateNameScheduleSchema(run, all) {
   await run(`
     CREATE TABLE IF NOT EXISTS simulation_state_name_schedules (
       state_id INTEGER PRIMARY KEY,
@@ -28,6 +30,8 @@ async function ensureStateNameScheduleSchema(run) {
     );
   `);
   await run('CREATE INDEX IF NOT EXISTS idx_state_name_changes_sim ON simulation_state_name_changes(simulation_id, turn_number);');
+  // REQ-SW-750: istorijski nazivi snaga republika u postojecim Balkan 1960 partijama (jednokratno).
+  if (all) await repairBalkanArmyNameEras(run, all);
 }
 
 export { ensureStateNameScheduleSchema };

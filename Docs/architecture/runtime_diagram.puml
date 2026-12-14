@@ -4749,6 +4749,22 @@ alt ime iz rasporeda i slobodno
   Names709 -> NameRepo709 : insertStateNameChange -> hronika state_renamed
 end
 
+' REQ-SW-750 / REQ-SW-751: AI formira formaciju clanice sa nazivom perioda
+participant "defensePlanService" as Def750
+participant "plannedArmyNames" as Planned750
+Def750 -> Def750 : resolveStateArmyDenial (pravila KF)
+Def750 -> Def750 : findMemberRules -> clanica: maxArmies = 1
+Def750 -> Planned750 : loadPlannedArmyNames(simulationId, stateName, stateId)
+Planned750 -> Names709 : loadScheduledArmyNames (armyName perioda + imena sa starta)
+Def750 -> Def750 : planCreateArmy -> resolveNewArmyName
+participant "memberFormationService" as Form751
+Def750 -> Form751 : planMemberFormationCreate (clanica: limit KF >= minSoldierLimit)
+Form751 --> Def750 : nova formacija (MUP, ZNG...) najvise jedna po potezu
+Def750 -> Form751 : defense.armyBalance: planMemberFormationConsolidation (poslije izlaska)
+Form751 --> Def750 : merge_unit (2/potez) / merge_reserve / delete / rename
+Def750 -> Def750 : defense.generals: planArmyGoals(defensiveOnly za clanicu) (REQ-SW-753)
+note right of Names709: renameScheduledArmy: scheduleOwnedArmyNames ukljucuje i "Vojska <trenutno ime>".
+
 ' REQ-SW-743: promjena boje drzave na mapi
 participant "stateColorScheduleService" as Colors743
 participant "stateColorScheduleRepository" as ColorRepo743
@@ -4937,5 +4953,21 @@ Build737 -> UniRepo737 : insertUniversity({ builderStateId })
 UniRepo737 --> Turn737 : upkeepStateId (konfederacija dok je vlasnik clanica, inace vlasnik grada)
 Turn737 -> Turn737 : odrzavanje i rashod na teret upkeepStateId
 UniRepo737 --> Forecast737 : upkeepStateId (ista procjena)
+
+' REQ-SW-754 / 755 / 756: pregovor i primjena limita po tipu naoruzanja
+participant "AI clanica / igrac" as Member755
+participant "confederationBalancePolicy" as Balance755
+participant "weaponLimitPolicy" as Weapon755
+participant "memberWeaponLimitRepository" as WeaponRepo755
+participant "general / nabavka" as General756
+Member755 -> Balance755 : zahtjev: vojnici + weaponLimits
+Balance755 -> Weapon755 : grantWeaponLimits (spremnost, naoruzanje KF)
+Weapon755 --> Balance755 : tipovi iznad praga, mali korak do plafona
+Balance755 -> WeaponRepo755 : prihvacena pravila -> weapon_limits
+General756 -> WeaponRepo755 : loadStateWeaponRoom (plan i budzet)
+General756 -> WeaponRepo755 : ensureWeaponsAllowedByConfederation (potpis)
+alt preko limita
+  WeaponRepo755 --> General756 : 409 confederation_weapon_denied
+end
 
 @enduml

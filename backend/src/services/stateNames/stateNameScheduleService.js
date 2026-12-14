@@ -1,4 +1,4 @@
-import { isScheduleOwnedName, resolveScheduledStateName } from '../../../../shared/game/mapScenarioNameSchedule.js';
+import { isScheduleOwnedName, resolveScheduledStateName, scheduleOwnedArmyNames } from '../../../../shared/game/mapScenarioNameSchedule.js';
 import { all } from '../../config/database.js';
 import {
   insertStateNameChange,
@@ -48,7 +48,7 @@ function factsOf(row, year) {
 // Vojska iz scenarija/rasporeda dobija novo ime; vojska koju je igrac preimenovao ostaje.
 async function renameScheduledArmy(simulationId, row, armyName) {
   if (!armyName) return null;
-  const owned = new Set([...row.baseArmyNames, ...row.schedule.map((entry) => entry.armyName).filter(Boolean)]);
+  const owned = scheduleOwnedArmyNames(row);
   const army = (await listStateArmies(simulationId, row.stateId)).find((entry) => owned.has(entry.name));
   if (!army || army.name === armyName || (await isArmyNameTaken(simulationId, armyName, army.id))) return null;
   await renameArmy(simulationId, army.id, armyName);
@@ -81,4 +81,17 @@ async function applyStateNameScheduleTurn(simulationId) {
   return { changes };
 }
 
-export { applyScenarioNameSchedules, applyStateNameScheduleTurn };
+// Planirana imena nove vojske drzave sa rasporedom (REQ-SW-750): naziv aktuelnog perioda (npr. Teritorijalna
+// odbrana od 1969), pa imena iz scenarija bez generickog "Vojska <ime sa starta>". null = drzava nema raspored.
+async function loadScheduledArmyNames(simulationId, stateId) {
+  const row = (await listStateNameScheduleRows(simulationId)).find((entry) => entry.stateId === Number(stateId));
+  if (!row) return null;
+  const [calendar] = await all('SELECT current_year FROM simulations WHERE id = ?;', [simulationId]);
+  const resolved = resolveScheduledStateName({
+    baseName: row.baseName, schedule: row.schedule, facts: factsOf(row, Number(calendar?.current_year))
+  });
+  const generic = `Vojska ${row.baseName}`;
+  return [...new Set([resolved.armyName, ...row.baseArmyNames].filter((name) => name && name !== generic))];
+}
+
+export { applyScenarioNameSchedules, applyStateNameScheduleTurn, loadScheduledArmyNames };

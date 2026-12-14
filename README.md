@@ -1717,6 +1717,28 @@ Kada su ukljucene sve opcije upravljanja, drzava sama radi i radnje koje je rani
   NSR Albanija (1976) i Republika Albanija (1991), SR Rumunija (1965) i Rumunija (1990).
 - Editor mapa: korak Scenario, sekcija **Promjena imena**.
 
+### Formacije republika u federaciji (REQ-SW-750..753)
+- Dok je republika u SFRJ, njena osnovna formacija nosi istorijski naziv perioda, ne "vojska": do 1969 Narodna
+  milicija, od 1969 Teritorijalna odbrana SR ..., od 1990-92 TO Republike ... Formacija se sama preimenuje kada
+  pocne novi period (ime koje je igrac dao ostaje).
+- Kada SFRJ republici poveca limit vojnika, AI formira dodatne formacije (scenario `memberFormations`): od 1000
+  vojnika specijalnu jedinicu MUP-a, od 1500 Zbor narodne garde (Hrvatska), Patriotsku ligu (BiH) ili Manevarsku
+  strukturu narodne zastite (Slovenija). Najvise jedna nova formacija po potezu.
+- Formacije clanice samo brane teritoriju: bez napada i pripreme napada.
+- Pri izlasku iz federacije osnovna formacija postaje prava vojska (Hrvatska vojska, Slovenska vojska, ARBiH...),
+  a ostale formacije se postepeno gase: po potezu 2 jedinice prelaze u glavnu vojsku, zatim naoruzanje iz Rezerve,
+  pa se prazna formacija brise (novac prelazi u glavnu vojsku).
+- Postojece Balkan 1960 partije dobijaju novi raspored jednokratno pri startu backend-a.
+
+### Limiti po tipu naoruzanja clanice (REQ-SW-754..756)
+- Uz limit vojnika KF zadaje i najvise komada po tipu. Od najlakseg ka najtezem ustupku (potrebna spremnost KF):
+  oklopna vozila 25%, artiljerija 30%, PVO 35%, tenkovi 42%, helikopteri 50%, avioni 65%.
+- AI republika ih trazi u dvogodisnjem pregovoru, a igrac u depesi za predlog uslova. Limit raste u malim koracima
+  do 4-15% istog naoruzanja KF. Premijer KF ih mijenja na kartici **Pravila republika** (prazno = bez limita).
+- Limit vazi za ugovore, tendere i prenos iz druge drzave; zateceno naoruzanje ostaje, a izlaskom iz KF limiti
+  prestaju. General clanice ne planira nedozvoljeno naoruzanje.
+- Postojece Balkan 1960 partije: pocetni limit republike sa vojskom jednak je naoruzanju koje vec ima.
+
 ### Promjena boje drzave na mapi (REQ-SW-743)
 - Scenario mape (`colorSchedule`) moze mijenjati boju drzave od neke godine i/ili posle dogadjaja (isti uslovi kao
   kod imena: `independence`, `federation_rump`). Boja se upisuje u partiju, pa ostaje u snimku; rucno odabrana boja
@@ -1960,7 +1982,7 @@ node backend/scripts/addSimulationColorSchedule.js 253 --apply
    koje bi update pregazio, ili main koji se razisao), skripta staje sa greskom (exit 1), objasni razlog i sta uraditi,
    i ne dira nista. Ako GitHub nije dostupan (offline), ispisuje upozorenje i pokrece lokalni main.
    Ako update promijeni `package.json`/`package-lock.json`, pokreni `./setup.sh` prije sljedeceg pokretanja.
-   Trenutna verzija igre je **1.2.0** (fajl `VERSION`, `backend/package.json`, `frontend/package.json`);
+   Trenutna verzija igre je **1.2.1** (fajl `VERSION`, `backend/package.json`, `frontend/package.json`);
    `start.sh` ispisuje verziju sa vrha `main` grane.
 3. `start.sh` startuje backend na `http://localhost:3001` i frontend na `http://localhost:5173`,
    ispisuje **Feedback board** (`http://localhost:3001/feedback-board/`) i link na

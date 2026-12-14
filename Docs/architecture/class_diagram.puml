@@ -11457,10 +11457,12 @@ class MapScenarioNameSchedule709 <<module>> {
   +normalizeScenarioNameSchedules()
   +resolveScheduledStateName(baseName, schedule, facts)
   +isScheduleOwnedName()
+  +scheduleOwnedArmyNames(row) <<REQ-SW-750>>
 }
 class StateNameScheduleService709 {
   +applyScenarioNameSchedules(simulation, scenario)
   +applyStateNameScheduleTurn(simulationId)
+  +loadScheduledArmyNames(simulationId, stateId) <<REQ-SW-750>>
 }
 class StateNameScheduleRepository709 {
   +saveStateNameSchedule()
@@ -11471,6 +11473,41 @@ class StateNameScheduleRepository709 {
 StateNameScheduleService709 --> MapScenarioNameSchedule709
 StateNameScheduleService709 --> StateNameScheduleRepository709
 note right of MapScenarioNameSchedule709: Stavka za Kraljevinu Grčku od 1973. sadrži naziv Grčka Republika.
+
+' REQ-SW-750 / REQ-SW-751
+class PlannedArmyNames750 <<module>> {
+  +loadPlannedArmyNames(simulationId, stateName, stateId)
+}
+class StateNameScheduleRepair750 <<module>> {
+  +repairBalkanArmyNameEras(run, all)
+}
+class DefensePlanService751 <<module>> {
+  -MEMBER_MAX_ARMIES = 1
+  +planDefenseOption('defense.createArmy' / 'defense.armyBalance' / 'defense.generals')
+}
+class MemberFormationService751 <<module>> {
+  +planMemberFormationCreate(world, rules, takenNames)
+  +planMemberFormationConsolidation(world)
+}
+class MemberFormationPlanner751 <<module>> {
+  +MERGE_UNITS_PER_TURN = 2
+  +unlockedMemberFormations(formations, rules)
+  +planMemberFormations(...)
+  +planFormationConsolidation(formations, main)
+}
+class MapScenarioMemberFormations751 <<module>> {
+  +normalizeScenarioMemberFormations()
+  +pruneScenarioMemberFormations()
+}
+class DefenseGoalPlanner753 <<module>> {
+  +planArmyGoals(world, params.defensiveOnly)
+}
+DefensePlanService751 --> PlannedArmyNames750
+DefensePlanService751 --> MemberFormationService751
+DefensePlanService751 --> DefenseGoalPlanner753
+MemberFormationService751 --> MemberFormationPlanner751
+MemberFormationService751 --> StateNameScheduleRepository709
+PlannedArmyNames750 --> StateNameScheduleService709
 
 ' REQ-SW-743
 class MapScenarioColorSchedule743 <<module>> {
@@ -11687,5 +11724,21 @@ class TurnUniversities737 <<service>> {
   +chargeAndDecayUniversities(universities, cityById, map, stats, bonusMap)
 }
 TurnUniversities737 ..> SimulationUniversityRepository737 : upkeepStateId
+
+' REQ-SW-754 / 755 / 756
+class WeaponLimitPolicy754 <<module>> {
+  +WEAPON_LIMIT_CATEGORIES (prag, plafon, potreba)
+  +normalizeWeaponLimits() / effectiveWeaponLimits()
+  +buildWeaponLimitRequest(rules, aggressiveness)
+  +grantWeaponLimits(requested, currentRules, context)
+  +resolveWeaponRoom() / resolveWeaponDenial()
+}
+class MemberWeaponLimitRepository754 {
+  +countStateWeapons()
+  +loadStateWeaponRoom()
+  +ensureWeaponsAllowedByConfederation()
+  +ensureTransferAllowedByConfederation()
+}
+MemberWeaponLimitRepository754 --> WeaponLimitPolicy754
 
 @enduml

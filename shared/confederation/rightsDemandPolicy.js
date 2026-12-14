@@ -1,17 +1,11 @@
 import { DEFAULT_MEMBER_RULES, MAX_MEMBER_ARMY_LIMIT, describeMemberRules } from './memberRulesPolicy.js';
 import { normalizeMemberStance, prefersStrongConfederation } from './memberStancePolicy.js';
+import { buildWeaponLimitRequest, effectiveWeaponLimits } from './weaponLimitPolicy.js';
 
 // Dvogodisnji zahtjev AI republike premijeru KF za budzet (doprinos) ili prava (REQ-SW-614).
 // Agresivnost zavisi od odnosa clanice ka KF i koliko prava vec ima.
 // AI KF maksimalno opire davanju UN clanstva republikama (prag bar 95).
 const UN_MEMBERSHIP_RELATION_FLOOR = 95;
-
-function isRightsDemandPulse({ currentYear, currentMonth, startYear }) {
-  const year = Number(currentYear);
-  const start = Number(startYear);
-  return Number(currentMonth) === 1 && Number.isInteger(year) && Number.isInteger(start)
-    && year > start && (year - start) % 2 === 0;
-}
 
 function clampPercent(value) {
   const percent = Math.round(Number(value) || 0);
@@ -38,7 +32,8 @@ function legalRulesOnly(rules) {
   return {
     unAllowed: Boolean(rules?.unAllowed),
     armyAllowed: rules?.armyAllowed === undefined ? true : Boolean(rules.armyAllowed),
-    armyLimit: rules?.armyLimit === null || rules?.armyLimit === undefined ? null : Number(rules.armyLimit)
+    armyLimit: rules?.armyLimit === null || rules?.armyLimit === undefined ? null : Number(rules.armyLimit),
+    weaponLimits: effectiveWeaponLimits(rules)
   };
 }
 
@@ -91,6 +86,13 @@ function buildRightsRequest(currentRules, aggressiveness, relationValue = 0) {
       nextRules.armyLimit = null;
       changed = true;
     }
+  }
+
+  // Limiti po tipu naoruzanja idu uz vojsku, od najlakseg tipa (REQ-SW-755).
+  const weaponLimits = buildWeaponLimitRequest(legalRulesOnly(currentRules), aggressiveness);
+  if (weaponLimits && nextRules.armyAllowed) {
+    nextRules.weaponLimits = weaponLimits;
+    changed = true;
   }
 
   if (changed) parts.push(`prava: ${describeMemberRules(nextRules)}`);
@@ -158,19 +160,10 @@ function planMemberRightsDemand({
   };
 }
 
+export { isRightsDemandPulse, nextRightsDemandPulse } from './rightsDemandPulse.js';
+
 // Odluka premijera KF: vidi confederationBalancePolicy (opstanak KF, sto manje prava).
 export { decideRightsDemand } from './confederationBalancePolicy.js';
-
-// Sljedeci januar svake druge godine od starta (isti puls kao isRightsDemandPulse).
-function nextRightsDemandPulse({ startYear, currentYear, currentMonth }) {
-  const start = Number(startYear);
-  let year = Number(currentYear);
-  const month = Number(currentMonth);
-  if (!Number.isInteger(start) || !Number.isInteger(year) || !Number.isInteger(month)) return null;
-  if (month > 1) year += 1;
-  while (year <= start || (year - start) % 2 !== 0) year += 1;
-  return { year, month: 1 };
-}
 
 function describeRightsDemand(payload) {
   const parts = [];
@@ -201,8 +194,6 @@ export {
   UN_MEMBERSHIP_RELATION_FLOOR,
   applyRightsDemandCounter,
   describeRightsDemand,
-  isRightsDemandPulse,
-  nextRightsDemandPulse,
   planMemberRightsDemand,
   resolveDemandAggressiveness
 };

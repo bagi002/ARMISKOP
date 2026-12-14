@@ -77,9 +77,10 @@ function shouldAttack(world, army, enemyId, params, ratioVsEnemy) {
   return hasAttackGoal(army, enemyId) && ratioVsEnemy >= COUNTER_KEEP_RATIO;
 }
 
+// defensiveOnly: formacija clanice KF samo brani granicu (REQ-SW-753).
 function warGoal(world, army, enemyId, params) {
   const ratioVsEnemy = forceRatioVersus(world, enemyId);
-  if (shouldAttack(world, army, enemyId, params, ratioVsEnemy)) {
+  if (!params.defensiveOnly && shouldAttack(world, army, enemyId, params, ratioVsEnemy)) {
     return { kind: 'attack_state', params: { targetStateId: enemyId, maxTerritoryPercent: params.maxTerritoryPercent } };
   }
   return { kind: 'defend_border', params: { targetStateId: enemyId, cityId: null, radiusKm: DEFAULT_BORDER_RADIUS_KM } };
@@ -160,7 +161,7 @@ function planArmyGoals(world, params, goalBias = null) {
   const assigned = assignEnemiesToArmies(world, managed);
   const occupied = params.liberate ? occupiedCityCells(world) : [];
   const liberateArmyId = occupied.length ? nearestArmyTo(world, managed, occupied).armyId : null;
-  const preparedId = resolvePreparedTarget(world, params, goalBias);
+  const preparedId = params.defensiveOnly ? null : resolvePreparedTarget(world, params, goalBias);
   const prepareArmyId = preparedId ? [...managed].sort((left, right) => enemyDistance(world, left, preparedId) - enemyDistance(world, right, preparedId))[0].armyId : null;
   const actions = [];
   managed.forEach((army) => {
