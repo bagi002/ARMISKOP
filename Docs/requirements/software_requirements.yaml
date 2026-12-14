@@ -2795,6 +2795,10 @@
     koja ne sme da prelama naziv grada (naziv ostaje u jednom redu, oznake
     po potrebi prelaze u novi red); uz prihod se prikazuje -70%, a kartica Ekonomija na stranici
     drzave broj okupiranih gradova i iznos kazne po potezu.
+    Pri gubitku kontrolisanog glavnog grada pamti se njegov ID. Kada država
+    ponovo drži taj grad i grad je na njenoj zvaničnoj teritoriji, vraća
+    mu se status glavnog grada. Ručni izbor novog glavnog grada mijenja
+    zapamćeni izbor (Issue #130).
 
 - id: REQ-SW-131
   name: Iseljavanje stanovnistva iz okupiranih gradova tokom rata

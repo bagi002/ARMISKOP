@@ -5,7 +5,7 @@ import { findSimulationMap } from './simulationMapRepository.js';
 import { listActiveMapBattleRows, mapBattleRow } from './simulationMapReadRepository.js';
 import { insertCity } from './simulationCityRepository.js';
 import { reconcileCityNationalities } from './simulationCityNationalityRepository.js';
-import { ensureStateCapitals } from './simulationStateCapitalRepository.js';
+import { ensureStateCapitals, rememberDisplacedCapital } from './simulationStateCapitalRepository.js';
 import { withTransaction } from './simulationWarWriteHelpers.js';
 
 async function markStatesSeeded(stateIds) {
@@ -64,11 +64,12 @@ async function reassignCitiesToControllingStates(simulationId, map) {
   const battles = (await listActiveMapBattleRows(simulationId)).map(mapBattleRow);
   const holders = applyBattleProgress(map, battles);
   const holderByCell = new Map(map.landCells.map((cell, index) => [Number(cell), holders[index]]));
-  const cities = await all('SELECT id, state_id, map_cell FROM simulation_cities WHERE simulation_id = ?;', [simulationId]);
+  const cities = await all('SELECT id, state_id, map_cell, is_capital FROM simulation_cities WHERE simulation_id = ?;', [simulationId]);
 
   for (const city of cities) {
     const holder = holderByCell.get(Number(city.map_cell));
     if (holder === undefined || holder === null || Number(holder) === Number(city.state_id)) continue;
+    if (city.is_capital) await rememberDisplacedCapital(city.state_id, city.id);
     await run('UPDATE simulation_cities SET state_id = ?, is_capital = 0 WHERE id = ?;', [holder, city.id]);
   }
 }

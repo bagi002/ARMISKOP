@@ -2813,3 +2813,7 @@ Za uklanjanje suvišne vojske iz simulacije 253 pregledaj plan komandom
 Za ispravku ponovnog otcjepljenja Hrvatske na potezu 111 simulacije 253
 pregledaj plan komandom `node backend/scripts/repairReintegration253.js`.
 Dodavanje `--apply` pravi rezervnu kopiju, vraća članstvo i poništava rat 31.
+
+Povratak glavnog grada Hrvatske u Zagreb u simulaciji 253 primjenjuje se
+komandom `node backend/scripts/repairZagrebCapital253.js --apply` nakon
+provjere kontrole nad gradom i izrade rezervne kopije.

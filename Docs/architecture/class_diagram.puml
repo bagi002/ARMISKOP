@@ -4233,7 +4233,8 @@ class ChroniclePoliticsDetectors126 {
 }
 
 class SimulationStateCapitalRepository {
-  +ensureStateCapitals(simulationId, map): drzava bez glavnog grada -> najveci neokupirani grad (REQ-SW-130)
+  +ensureStateCapitals(simulationId, map): vrati zapamćeni grad ili koristi privremeni (REQ-SW-130)
+  +rememberDisplacedCapital(stateId, cityId)
   +ensureCityCanBeCapital(simulationId, city): 409 city_occupied
 }
 class SimulationCityOccupationModel {
