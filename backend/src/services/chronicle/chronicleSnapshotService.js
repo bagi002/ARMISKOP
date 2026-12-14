@@ -13,6 +13,7 @@ import {
   listTurnIncomes
 } from '../../repositories/simulationChronicleWorldRepository.js';
 import { listNationalities, loadStateNationalityMap } from '../../repositories/nationality/nationalityCatalogRepository.js';
+import { findSimulationMap } from '../../repositories/simulationMapRepository.js';
 import { listPresentedCities } from '../simulationEconomyService.js';
 import { attachCityNationalities } from './chronicleSnapshotExtras.js';
 import { attachConfederationMilitary, compactArsenal } from './chronicleMilitaryPowers.js';
@@ -60,6 +61,7 @@ async function buildChronicleSnapshot(simulationId, turnNumber) {
   const armyCounts = countArmies(armies);
   const { byState: knowledge } = await loadStateKnowledge(simulationId);
   const stateRows = await listChronicleStateRows(simulationId);
+  const map = await findSimulationMap(simulationId);
   const incomes = await listTurnIncomes(simulationId, turnNumber - 1);
   const { byState, factories, maxFactory, largestCity } = summarizeCities(cities);
   const rowsById = new Map(stateRows.map((row) => [Number(row.id), row]));
@@ -106,6 +108,7 @@ async function buildChronicleSnapshot(simulationId, turnNumber) {
 
   return {
     states,
+    controlledStateIds: map ? [...new Set(map.holders.map(Number))].filter((id) => id > 0) : null,
     stateNames: Object.fromEntries(stateRows.map((row) => [row.id, row.name])),
     unifiedStateIds: stateRows.filter((row) => row.absorbed_into_state_id).map((row) => Number(row.id)),
     nationalityNames: Object.fromEntries((await listNationalities(simulationId)).map((entry) => [entry.id, entry.name])),

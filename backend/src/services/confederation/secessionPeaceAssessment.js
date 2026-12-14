@@ -34,6 +34,11 @@ function losingSecessionFront(front, params) {
     && front.theyHold * 100 >= front.ourTerritory * params.lostTerritoryPercent;
 }
 
+function describeSecessionLoss(front, params) {
+  const percent = (100 * front.theyHold / front.ourTerritory).toFixed(1);
+  return `okupirano ${front.theyHold} od ${front.ourTerritory} zvaničnih ćelija (${percent}%, prag ${params.lostTerritoryPercent}%)`;
+}
+
 function opposingSecessionFront(front) {
   return {
     ourPoints: front.theirPoints, theirPoints: front.ourPoints,
@@ -51,4 +56,4 @@ function decideSecessionOutcome(crisis, stateId, outcome, front, params) {
     : 'na terenu jos nema uslova da odustanemo od cilja rata' };
 }
 
-export { assessSecessionFront, decideSecessionOutcome, losingSecessionFront, opposingSecessionFront };
+export { assessSecessionFront, decideSecessionOutcome, describeSecessionLoss, losingSecessionFront, opposingSecessionFront };

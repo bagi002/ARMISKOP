@@ -76,6 +76,7 @@ async function setStateCapitalCity(stateId, cityId) {
     cityId,
     stateId
   ]);
+  await run('UPDATE simulation_states SET preferred_capital_city_id = ? WHERE id = ?;', [cityId, stateId]);
 }
 
 async function updateCityInfrastructure(cityId, infrastructure) {

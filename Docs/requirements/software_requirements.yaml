@@ -2795,6 +2795,10 @@
     koja ne sme da prelama naziv grada (naziv ostaje u jednom redu, oznake
     po potrebi prelaze u novi red); uz prihod se prikazuje -70%, a kartica Ekonomija na stranici
     drzave broj okupiranih gradova i iznos kazne po potezu.
+    Pri gubitku kontrolisanog glavnog grada pamti se njegov ID. Kada država
+    ponovo drži taj grad i grad je na njenoj zvaničnoj teritoriji, vraća
+    mu se status glavnog grada. Ručni izbor novog glavnog grada mijenja
+    zapamćeni izbor (Issue #130).
 
 - id: REQ-SW-131
   name: Iseljavanje stanovnistva iz okupiranih gradova tokom rata
@@ -6014,8 +6018,8 @@
     sankcije (embargo na trgovinu oruzjem, finansijske sankcije), najbolje
     rangiranog inzenjera, nivoe univerziteta i za svaki grad vecinsku
     nacionalnost, njen udeo i broj stanovnika drugih naroda. Hronika
-    objavljuje: vladu u egzilu (drzava izgubila poslednji grad, vaznost
-    80); osnivanje (70), pristupanje (60), napustanje (60) i raspustanje
+    objavljuje: vladu u egzilu (obicna drzava izgubila posljednju kontrolisanu
+    celiju mape, vaznost 80, Issue #126); osnivanje (70), pristupanje (60), napustanje (60) i raspustanje
     (65) konfederacije; uvodjenje (55) i ukidanje (45) UN sankcija;
     potpuno isplacene ratne reparacije (35); prazan trezor UN (40); i
     promenu vecinske nacionalnosti grada (40; imena iz kataloga, polje snimka
@@ -13903,7 +13907,9 @@
     (bez --apply samo plan; sa --apply kopija baze, pa upis pravila i odmah
     primjena na republike koje su vec izasle u JEDNOJ transakciji) dodaje ista
     pravila; pocetna boja je boja scenarija iz presets, a republika ciju je boju
-    igrac rucno promijenio (razlicita od boje scenarija) se ne dira.
+    igrac rucno promijenio (razlicita od boje scenarija) se ne dira. Povratak
+    mirom odmah preračunava automatsku boju republike po rasporedu, u istoj
+    transakciji kao vraćanje članstva (Issue #131).
 
 - id: REQ-SW-741
   name: Teznja ka autonomiji nije prijetnja izlaskom iz KF
@@ -14330,7 +14336,8 @@
     prvo se iskljucuje general viska, udio budzeta ide na 0, a novac i
     otvorena nabavka (ugovori, pregovori, tenderi) prelaze glavnoj vojsci;
     zatim prelaze jedinice (najvise 2 po potezu) i rezerva, pa se prazna
-    vojska gasi. Dok spajanje traje, ciljeve i budzet dobijaju samo vojske
+    vojska gasi. Ako su sve preostale zalihe u Rezervi, nakon uspješnog
+    prenosa prazna vojska se gasi istog poteza (Issue #128). Dok spajanje traje, ciljeve i budzet dobijaju samo vojske
     koje ostaju. Glavna je najstarija vojska koja nema automatsko ime, a ako
     takve nema najstarija. Vojske sa imenom igraca ili scenarija i formacije
     clanica KF (REQ-SW-751) se ne diraju.
@@ -14343,13 +14350,18 @@
     Issue #121. Zavrsni sporazum mora izricito priznati nezavisnost ili vratiti
     republiku u maticnu konfederaciju. Pri povratku se obnavljaju sacuvana
     prava clanstva. U starijoj partiji bez sacuvanih prava primjenjuju se
-    podrazumijevana prava i doprinos iz pravila konfederacije. Sporne celije
+    podrazumijevana prava i doprinos iz pravila konfederacije. Republika
+    ne moze ponovo proglasiti nezavisnost od iste konfederacije 12 poteza,
+    racunajuci i potez povratka; AI republika u tom periodu i dalje moze
+    traziti veca prava (Issue #129). Sporne celije
     ovog rata vracaju se zvanicnim vlasnicima, osim zona u kojima drugi
     aktivni rat i dalje suprotstavlja drzaoca i zvanicnog vlasnika. Primirje
     zadrzava okupaciju i status krize. Ishod je vidljiv u detaljima rata i
     pregovorima. Ako standardni obracun utvrdi jasnog pobjednika, isti ishod
     primjenjuje se pri kapitulaciji. Kod obostranog unistenja ishod se
-    dogovara. U simulaciji 253 ponistava se pogresni zavrsni sporazum 16,
+    dogovara. Izvjestaj AI ponude navodi broj okupiranih zvanicnih celija,
+    ukupnu zvanicnu teritoriju i prag korišćen pri odluci (Issue #127).
+    U simulaciji 253 ponistava se pogresni zavrsni sporazum 16,
     ponovo se otvara rat 28 i njegove aneksije se vracaju u status okupacije.
 
 - id: REQ-SW-768

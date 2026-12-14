@@ -117,4 +117,42 @@ test('jasan teritorijalni poraz vraca republiku u konfederaciju i zatvara krizu'
   assert.deepEqual(crisis, { status: 'resolved', war_outcome: 'reintegration' });
   const [agreement] = await all('SELECT signed_turn_number FROM simulation_war_peace_agreements WHERE war_id = ?;', [warId]);
   assert.equal(agreement.signed_turn_number, 2);
+
+  // 12 poteza od povratka (potez 2) nema novog otcjepljenja (Issue #129); odbijanje ne dira clanstvo.
+  const { FOREIGN_SUPPORT_HANDLERS } = await import('../src/services/foreign/foreignSupportHandlers.js');
+  const world = { simulationId, stateId: republic, enemies: new Map(), holderByCell: new Map(), relationOf: () => -72 };
+  const planAt = async (turnNumber) => {
+    await run('UPDATE simulations SET turn_number = ? WHERE id = ?;', [turnNumber, simulationId]);
+    return FOREIGN_SUPPORT_HANDLERS['foreign.confederation'].plan(world, { leaveRelation: -20, leaveForKinState: false, contributionPercent: 10 });
+  };
+  for (const turnNumber of [2, 3, 13]) {
+    const plan = await planAt(turnNumber);
+    assert.equal(plan.actions.some((action) => action.action === 'declare_independence'), false);
+    await assert.rejects(declareIndependence(simulationId, republic), { code: 'recent_reintegration' });
+  }
+  assert.equal((await planAt(14)).actions[0].action, 'declare_independence');
+  const members = await all('SELECT confederation_state_id FROM simulation_confederation_members WHERE member_state_id = ?;', [republic]);
+  assert.deepEqual(members, [{ confederation_state_id: federation }]);
+});
+
+test('povratak mirom odmah vraca automatsku boju republike, a rucnu ne dira (Issue #131)', async () => {
+  const { run } = await import('../src/config/database.js');
+  const { restoreMembership } = await import('../src/repositories/confederation/secessionSettlementRepository.js');
+  const { saveStateColorSchedule } = await import('../src/repositories/stateNames/stateColorScheduleRepository.js');
+  for (const manual of [0, 1]) {
+    const simulationId = await createSimulation(`Boja ${manual}`);
+    const first = await createState(simulationId, 'Srbija', 100);
+    const republic = await createState(simulationId, 'Hrvatska', 100);
+    const federation = await createConfederation(simulationId, 'SFRJ', [first, republic]);
+    await saveStateColorSchedule(simulationId, {
+      stateId: republic, baseColor: '#aa4834', appliedColor: '#4b44a8', startConfederationId: federation,
+      schedule: [{ event: 'independence', color: '#4b44a8' }]
+    });
+    await run('UPDATE simulation_states SET color = ? WHERE id = ?;', ['#4b44a8', republic]);
+    await run('UPDATE simulation_state_color_schedules SET color_manual = ? WHERE state_id = ?;', [manual, republic]);
+    const { crisisId } = await declareIndependence(simulationId, republic);
+    await restoreMembership({ id: crisisId, simulationId, confederationStateId: federation, republicStateId: republic });
+    const [row] = await all('SELECT color FROM simulation_states WHERE id = ?;', [republic]);
+    assert.equal(row.color, manual ? '#4b44a8' : '#aa4834');
+  }
 });

@@ -22,7 +22,7 @@ async function saveStateColorSchedule(simulationId, { stateId, baseColor, applie
 }
 
 // Redovi rasporeda sa trenutnom bojom, clanstvom u KF i brojem clanica (kada je drzava KF).
-async function listStateColorScheduleRows(simulationId) {
+async function listStateColorScheduleRows(simulationId, stateId = null) {
   const rows = await all(
     `SELECT c.*, s.color AS current_color,
        (SELECT m.confederation_state_id FROM simulation_confederation_members m
@@ -30,8 +30,9 @@ async function listStateColorScheduleRows(simulationId) {
        CASE WHEN s.is_confederation = 1 THEN (SELECT COUNT(*) FROM simulation_confederation_members m
          WHERE m.simulation_id = c.simulation_id AND m.confederation_state_id = c.state_id) ELSE NULL END AS member_count
      FROM simulation_state_color_schedules c INNER JOIN simulation_states s ON s.id = c.state_id
-     WHERE c.simulation_id = ? AND s.absorbed_into_state_id IS NULL ORDER BY c.state_id;`,
-    [simulationId]
+     WHERE c.simulation_id = ? AND s.absorbed_into_state_id IS NULL
+       AND (? IS NULL OR c.state_id = ?) ORDER BY c.state_id;`,
+    [simulationId, stateId, stateId]
   );
   return rows.map((row) => ({
     stateId: Number(row.state_id),
