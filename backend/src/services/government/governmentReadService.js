@@ -1,3 +1,5 @@
+import { CABINET_RESHUFFLE_MIN_REPLACEMENTS, nextCabinetReshuffleTurn } from '../../../../shared/government/cabinetReshufflePolicy.js';
+import { findLastCabinetReshuffleTurn } from '../../repositories/simulationGovernmentRepository.js';
 import {
   GOVERNMENT_POSTS,
   PREMIER_POST,
@@ -62,13 +64,15 @@ async function getStateGovernmentRecord(simulationIdValue, stateIdValue, { playe
   const government = await loadStateGovernment(state.id);
   const context = await loadEngineerContext(simulation.id);
   const pool = await loadCabinetCandidatePool(simulation.id, state.id);
-  const holderIds = new Set(government.posts.map((entry) => entry.engineer.id));
-  const freeLocal = pool.candidates.filter((engineer) => !holderIds.has(engineer.id));
+  const freeLocal = pool.candidates.filter((engineer) => !pool.governmentIds.has(engineer.id));
   // Rezervu konfederacije u pickeru pokazujemo tek kad nema slobodnog lokalnog kandidata (REQ-SW-725).
   const candidateEngineers = freeLocal.length > 0
     ? pool.candidates
     : [...pool.candidates, ...pool.fallbackCandidates];
   const candidates = candidateEngineers.map((engineer) => presentEngineer(engineer, context));
+  // Lokalni kandidati imaju prednost i ovdje; rezerva ulazi kad ih nema dovoljno za rekonstrukciju (REQ-SW-777).
+  const reshuffleCandidates = (freeLocal.length >= CABINET_RESHUFFLE_MIN_REPLACEMENTS ? freeLocal : [...freeLocal, ...pool.fallbackCandidates])
+    .map((engineer) => presentEngineer(engineer, context));
   const presented = new Map(candidates.map((engineer) => [engineer.id, engineer]));
   for (const entry of government.posts) {
     if (!presented.has(entry.engineer.id)) {
@@ -92,6 +96,11 @@ async function getStateGovernmentRecord(simulationIdValue, stateIdValue, { playe
     bonuses: government.bonuses,
     bonusTexts: listBonusTexts(government.bonuses),
     candidates,
+    reshuffle: {
+      candidates: reshuffleCandidates,
+      minimum: CABINET_RESHUFFLE_MIN_REPLACEMENTS,
+      nextTurn: nextCabinetReshuffleTurn(await findLastCabinetReshuffleTurn(state.id))
+    },
     candidateSource: freeLocal.length > 0 ? 'local' : (pool.fallbackCandidates.length || pool.source === 'confederation' ? 'confederation' : pool.source),
     ...(await loadMandateSummary(state.id)),
     pendingDecisions: decisions.pending,

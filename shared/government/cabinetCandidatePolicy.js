@@ -1,6 +1,25 @@
+import { resolveRemainingCareerTurns } from '../education/engineerPolicy.js';
+
 // Kandidati za vladu clanice konfederacije (REQ-SW-725): lokalni inzenjeri prvo;
 // kada nema slobodnih, uzima se rezervni bazen iz ostalih clanica / savezne drzave,
 // uz prednost titularne nacionalnosti.
+
+// Vlada bira ljude koji mogu ostati na funkciji (REQ-SW-777): inzenjer pred penzijom uzima se samo kad nema drugog.
+const CABINET_MIN_SERVICE_TURNS = 12;
+
+function remainingServiceTurns(engineer, turnNumber) {
+  return engineer.graduatedTurn == null ? Infinity : resolveRemainingCareerTurns(engineer.graduatedTurn, turnNumber);
+}
+
+function listLastingCandidates(candidates, turnNumber) {
+  return candidates.filter((engineer) => remainingServiceTurns(engineer, turnNumber) >= CABINET_MIN_SERVICE_TURNS);
+}
+
+// Pri istoj ocjeni prednost ima kandidat kome je penzija dalja.
+function compareRemainingService(left, right, turnNumber) {
+  const [a, b] = [remainingServiceTurns(left, turnNumber), remainingServiceTurns(right, turnNumber)];
+  return a === b ? 0 : b - a;
+}
 
 function isUsableCabinetCandidate(engineer, { diplomatIds, busyIds }) {
   return !diplomatIds.has(engineer.id) && !busyIds.has(engineer.id);
@@ -49,4 +68,10 @@ function resolveCabinetCandidatePool({
   };
 }
 
-export { compareFallbackCandidates, resolveCabinetCandidatePool };
+export {
+  CABINET_MIN_SERVICE_TURNS,
+  compareFallbackCandidates,
+  compareRemainingService,
+  listLastingCandidates,
+  resolveCabinetCandidatePool
+};

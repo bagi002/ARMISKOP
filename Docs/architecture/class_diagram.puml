@@ -8563,9 +8563,31 @@ class BudgetTriggerPolicy412 <<shared>> {
   +resolveBudgetTrigger({cycle, signals, params, turnNumber, overrideUntil}) : {due, regular, trigger, apply, locked}
   +resolveNextRegularTurn(cycle, params, turnNumber)
 }
-class AppointmentPlanner415 <<shared>> {
-  +planAppointments({posts, candidates, turnNumber}, params)
+class GovernmentReshuffleService777 <<module>> {
+  +applyCabinetReshuffle({simulationId, state, assignments})
+  +claimMinisterPromotion({simulationId, state, turnNumber})
 }
+class CabinetReshufflePolicy777 <<shared>> {
+  +CABINET_RESHUFFLE_MIN_REPLACEMENTS = 2
+  +nextCabinetReshuffleTurn(lastTurn)
+}
+class CabinetCandidatePolicy777 <<shared>> {
+  +CABINET_MIN_SERVICE_TURNS = 12
+  +listLastingCandidates(candidates, turnNumber)
+  +compareRemainingService(left, right, turnNumber)
+}
+GovernmentReshuffleService777 ..> CabinetReshufflePolicy777
+class InteriorHandlers777 <<module>> {
+  +planSuccessor(world, params, turnNumber)
+  +executeSuccessor({simulationId, world, plan, report, turnNumber})
+}
+InteriorHandlers777 ..> GovernmentReshuffleService777 : claimMinisterPromotion
+InteriorHandlers777 ..> CabinetReshufflePolicy777
+class AppointmentPlanner415 <<shared>> {
+  +planAppointments({posts, candidates, fallbackCandidates, turnNumber, lastReshuffleTurn}, params)
+}
+AppointmentPlanner415 ..> CabinetReshufflePolicy777
+AppointmentPlanner415 ..> CabinetCandidatePolicy777
 class PremierTuningPolicy416 <<shared>> {
   +PROFILE_TUNING / planMinisterTuning({posts, profile}, params)
 }

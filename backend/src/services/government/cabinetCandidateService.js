@@ -37,6 +37,7 @@ async function loadCabinetCandidatePool(simulationId, stateId, { busyIds = new S
     candidates: resolved.candidates.map(withDisplayName),
     fallbackCandidates: resolved.fallbackCandidates.map(withDisplayName),
     source: resolved.source,
+    governmentIds,
     localWorkIds,
     peerWorkIds,
     diplomatIds

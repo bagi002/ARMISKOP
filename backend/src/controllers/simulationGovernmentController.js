@@ -1,4 +1,4 @@
-import { appointGovernmentMember, dismissGovernmentMember } from '../services/government/governmentActionService.js';
+import { appointGovernmentMember, dismissGovernmentMember, reshuffleGovernment } from '../services/government/governmentActionService.js';
 import { getStateGovernmentRecord } from '../services/government/governmentReadService.js';
 import { getMandateRecord, saveMandateOptionRecord, saveMandateSettingsRecord } from '../services/government/mandateService.js';
 import { getMinistryDirectiveRecord, saveMinistryDirectiveRecord } from '../services/government/ministryDirectiveService.js';
@@ -40,6 +40,8 @@ const getStateGovernment = respond((request) => getStateGovernmentRecord(
 ));
 const postGovernmentAppoint = respond((request) =>
   appointGovernmentMember(request.params.simulationId, request.params.stateId, request.body));
+const postGovernmentReshuffle = respond((request) =>
+  reshuffleGovernment(request.params.simulationId, request.params.stateId, request.body));
 const postGovernmentDismiss = respond((request) =>
   dismissGovernmentMember(request.params.simulationId, request.params.stateId, request.body));
 
@@ -99,6 +101,7 @@ export {
   postGovernmentAppoint,
   postBudgetOverride,
   postGovernmentDismiss,
+  postGovernmentReshuffle,
   postMandateOption,
   postMandateSettings,
   postMinistryDirective,

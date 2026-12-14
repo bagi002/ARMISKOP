@@ -64,11 +64,22 @@ async function deleteMismatchedGovernmentPosts(simulationId) {
   );
 }
 
+async function findLastCabinetReshuffleTurn(stateId) {
+  const [row] = await all('SELECT last_cabinet_reshuffle_turn FROM simulation_states WHERE id = ?;', [stateId]);
+  return row?.last_cabinet_reshuffle_turn ?? null;
+}
+
+async function saveCabinetReshuffleTurn(stateId, turnNumber) {
+  await run('UPDATE simulation_states SET last_cabinet_reshuffle_turn = ? WHERE id = ?;', [turnNumber, stateId]);
+}
+
 export {
   deleteGovernmentPost,
   deleteGovernmentPostsByEngineers,
   deleteMismatchedGovernmentPosts,
+  findLastCabinetReshuffleTurn,
   insertGovernmentPost,
   listSimulationGovernmentPosts,
-  listStateGovernmentPosts
+  listStateGovernmentPosts,
+  saveCabinetReshuffleTurn
 };

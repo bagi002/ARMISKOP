@@ -2679,6 +2679,15 @@ loop drzave sa ukljucenom opcijom defense.*
 end
 DefenseUi409 -> DefensePlan404 : GET mandates/defense -> buildDefensePreview (pregled po opciji)
 DefenseUi409 -> DefensePlan404 : POST mandates/defense/options/:key {enabled | params}
+participant "Rekonstrukcija vlade" as CabinetReshuffle777
+participant "Plan AI / kartica Vlada" as CabinetActors777
+participant "Hronika" as ChronicleCabinet777
+CabinetActors777 -> CabinetActors777 : AI bira kandidate sa bar 12 poteza do penzije
+CabinetActors777 -> CabinetReshuffle777 : paket od najmanje dvije zamjene (igrac: POST government/reshuffle)
+CabinetReshuffle777 -> CabinetReshuffle777 : provjeri kandidate i osam poteza
+CabinetReshuffle777 -> CabinetReshuffle777 : atomski upiši sastav i potez
+CabinetActors777 -> CabinetReshuffle777 : ministar prelazi na mjesto premijera (igrac ili AI unutrasnjih poslova) -> claimMinisterPromotion (isti razmak)
+ChronicleCabinet777 -> CabinetReshuffle777 : čitanje potvrđene rekonstrukcije (jedna vijest)
 ' REQ-SW-410..423: Premijer, godisnji budzet, rat i mir iz vlade (paketi B i F)
 participant "premierTurnService" as PremierTurn410
 participant "premierPlanService\n(loadPremierWorld + planeri)" as PremierPlan417

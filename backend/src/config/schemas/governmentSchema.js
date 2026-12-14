@@ -28,6 +28,10 @@ async function assignMissingEngineerPerks(run, all) {
 }
 
 async function ensureGovernmentSchema(run, all) {
+  const stateColumns = await all('PRAGMA table_info(simulation_states);');
+  if (!stateColumns.some(({ name }) => name === 'last_cabinet_reshuffle_turn')) {
+    await run('ALTER TABLE simulation_states ADD COLUMN last_cabinet_reshuffle_turn INTEGER;');
+  }
   await ensureEngineerPerkColumns(run, all);
   await assignMissingEngineerPerks(run, all);
   await run(`

@@ -1,10 +1,10 @@
 import { GOVERNMENT_POSTS, MINISTRY_KEYS, PREMIER_POST, resolvePostLabel } from '../../../shared/government/index.js';
 
 // Imenovanja i razresenja u vladama izmedju dva snimka (REQ-SW-316). Novi premijer daje vest o mandataru sa
-// celim sastavom vlade; ostale promene ministara jedne drzave spajaju se u jednu vest.
+// celim sastavom vlade. Samo potvrđena rekonstrukcija je vijest o promjenama ministara.
 const FORMED_IMPORTANCE = 62;
 const PREMIER_LEFT_IMPORTANCE = 45;
-const MINISTERS_IMPORTANCE = 38;
+const RESHUFFLE_IMPORTANCE = 48;
 
 function event(turnNumber, type, stateId, importance, payload) {
   return { key: `${type}:${stateId}:${turnNumber}`, type, category: 'politics', importance, payload };
@@ -32,7 +32,7 @@ function diffPosts(before, after) {
   return { appointed, dismissed };
 }
 
-function detectStateGovernment(stateId, before, after, state, turnNumber) {
+function detectStateGovernment(stateId, before, after, state, turnNumber, reshuffled) {
   const { appointed, dismissed } = diffPosts(before, after);
   if (!appointed.length && !dismissed.length) return [];
   const premier = appointed.find((entry) => entry.post === PREMIER_POST);
@@ -43,12 +43,14 @@ function detectStateGovernment(stateId, before, after, state, turnNumber) {
     })];
   }
   const premierLeft = dismissed.find((entry) => entry.post === PREMIER_POST);
-  const ministers = { appointed, dismissed: dismissed.filter((entry) => entry.post !== PREMIER_POST) };
+  const appointedPosts = new Set(appointed.map(({ post }) => post));
   return [
     ...(premierLeft ? [event(turnNumber, 'premier_dismissed', stateId, PREMIER_LEFT_IMPORTANCE, { state, premier: premierLeft })] : []),
-    ...(ministers.appointed.length || ministers.dismissed.length
-      ? [event(turnNumber, 'ministers_changed', stateId, MINISTERS_IMPORTANCE + Math.min(10, Math.max(0, ministers.appointed.length - 1) * 3), { state, ...ministers })]
-      : [])
+    ...(reshuffled ? [event(turnNumber, 'government_reshuffled', stateId, RESHUFFLE_IMPORTANCE, {
+      state,
+      premier: after[PREMIER_POST] ? member(PREMIER_POST, after[PREMIER_POST]) : null,
+      cabinet: cabinet(after, appointedPosts)
+    })] : [])
   ];
 }
 
@@ -62,7 +64,9 @@ function detectGovernmentChanges(prev, next, turnNumber) {
     .filter((id) => next.stateNames?.[id] ?? next.states?.[id])
     .flatMap((id) => {
       const state = { id: Number(id), name: next.stateNames?.[id] ?? next.states?.[id]?.name ?? '' };
-      return detectStateGovernment(id, before[id] ?? {}, after[id] ?? {}, state, turnNumber);
+      const reshuffleTurn = next.politics.cabinetReshuffleTurns?.[id];
+      const reshuffled = reshuffleTurn != null && reshuffleTurn !== prev.politics.cabinetReshuffleTurns?.[id];
+      return detectStateGovernment(id, before[id] ?? {}, after[id] ?? {}, state, turnNumber, reshuffled);
     });
 }
 
