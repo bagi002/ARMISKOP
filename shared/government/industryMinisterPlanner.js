@@ -1,5 +1,5 @@
 import { MAX_FACTORY_XP_PER_ACTION } from '../economy/factoryPolicy.js';
-import { findIndustryGoal } from './industryDirectivePolicy.js';
+import { findIndustryGoal, prioritizeIndustryGoals } from './industryDirectivePolicy.js';
 import {
   DEFAULT_LABOR_TIGHT_PERCENT, describeLabor, isLaborTight, summarizeLaborMarket
 } from './laborMarketPolicy.js';
@@ -89,8 +89,9 @@ function planIndustryMinister({ cities = [], pot = 0, directive }) {
   if (tight) {
     plan.skip(SURPLUS_GOAL, `Trziste rada zategnuto (${describeLabor(plan.labor)} <= ${tightThreshold}%): rast fabrika odlozen, treba obrazovanje / racionalizacija.`);
   }
-  directive.goals.filter((goal) => goal.enabled && GOAL_RUNNERS[goal.key]).forEach((goal) => {
-    if (plan.remaining <= 0) return;
+  const goals = prioritizeIndustryGoals(directive.goals.filter((goal) => goal.enabled && GOAL_RUNNERS[goal.key]));
+  goals.forEach((goal) => {
+    if (plan.remaining <= 0 && goal.key !== 'keep_level') return;
     if (tight && CAPACITY_GOALS.has(goal.key)) {
       plan.skip(goal.key, `Trziste rada zategnuto (${describeLabor(plan.labor)}): ${findIndustryGoal(goal.key)?.label ?? goal.key} odlozen.`);
       return;

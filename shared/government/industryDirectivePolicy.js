@@ -45,6 +45,11 @@ const INDUSTRY_STYLES = Object.freeze({
   profiteer: { label: 'Profiter', hint: 'najveci prihod', budgetSharePercent: 90, goals: ['keep_level', 'best_return', 'finish_level'] }
 });
 
+function prioritizeIndustryGoals(goals) {
+  const index = goals.findIndex((goal) => goal.key === 'keep_level' && goal.enabled);
+  return index > 0 ? [goals[index], ...goals.slice(0, index), ...goals.slice(index + 1)] : goals;
+}
+
 const INDUSTRY_DIRECTIVE_POLICY = createDirectivePolicy({
   goals: INDUSTRY_GOALS,
   styles: INDUSTRY_STYLES,
@@ -68,5 +73,6 @@ export {
   applyIndustryStyle,
   defaultIndustryDirective,
   findIndustryGoal,
-  normalizeIndustryDirective
+  normalizeIndustryDirective,
+  prioritizeIndustryGoals
 };

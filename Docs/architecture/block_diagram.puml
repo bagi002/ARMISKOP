@@ -1405,7 +1405,7 @@ GovHooks308 --> GovBonus308 : bonusi po drzavi
 GovUi308 --> GovService308 : GET government, POST appoint/dismiss
 ' REQ-SW-312..314: Mandati ministara (industrija, infrastruktura, obrazovanje)
 database "simulation_mandates (opcije industry.invest,\ninfrastructure.build, education.invest)\nsimulation_mandate_reports" as MinDb312
-component "shared/government\n(ministryDirectiveCore, ministryDirectiveRegistry,\nindustry / infrastructure / education DirectivePolicy + MinisterPlanner;\nindustryPlannerMath: cuvanje drzi fabriku van faze pada nivoa)" as MinPlanner312
+component "shared/government\n(ministryDirectiveCore, ministryDirectiveRegistry,\nindustry / infrastructure / education DirectivePolicy + MinisterPlanner;\nindustryPlannerMath: cuvanje drzi fabriku van faze pada nivoa;\nindustrija prvo izvrsava ukljuceno cuvanje nivoa)" as MinPlanner312
 component "Mandat backend\n(ministryDirectiveService, ministryPlannerInput, SimulationMinistryDirectiveRepository)" as MinService312
 component "Potez ministara\n(ministerTurnService + ministerTurnExecutors: u ekonomskom koraku cim porez i profit fabrika\nstignu u kase, pre pada XP-a i odrzavanja; ministryPotForecast za pregled kase posle priliva)" as MinTurn312
 component "Frontend: kartica Upravljanje u panelu ministarstva\n(MinistryManagementSection: prekidac; kartice Pregled, Ciljevi, Novac, Gradovi;\ntraka sa sledecim potezom i Sacuvaj)" as MinUi312

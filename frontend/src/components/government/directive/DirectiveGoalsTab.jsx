@@ -1,4 +1,4 @@
-import { CUSTOM_STYLE } from '../../../utils/governmentEngine';
+import { CUSTOM_STYLE, prioritizeIndustryGoals } from '../../../utils/governmentEngine';
 
 function thresholdStep(meta) {
   const span = meta.max - meta.min;
@@ -21,8 +21,10 @@ function ThresholdField({ meta, value, disabled, onChange }) {
 }
 
 // Ciljevi: ukljuceni redom prioriteta (kartice sa opisom i pragom), iskljuceni ispod kao "dodaj".
-function DirectiveGoalsTab({ policy, goals, canEdit, onChange }) {
-  const active = goals.filter((goal) => goal.enabled);
+function DirectiveGoalsTab({ ministry, policy, goals, canEdit, onChange }) {
+  const enabled = goals.filter((goal) => goal.enabled);
+  const active = ministry === 'industry' ? prioritizeIndustryGoals(enabled) : enabled;
+  const keepFirst = ministry === 'industry' && active[0]?.key === 'keep_level';
   const inactive = goals.filter((goal) => !goal.enabled);
   const commit = (nextActive, nextInactive) => onChange({
     style: CUSTOM_STYLE,
@@ -37,7 +39,9 @@ function DirectiveGoalsTab({ policy, goals, canEdit, onChange }) {
 
   return (
     <div className="dir-tab-body">
-      <p className="dir-hint">Ministar ide redom: prvo cilj 1 dok ima novca, pa cilj 2 i tako dalje.</p>
+      <p className="dir-hint">{keepFirst
+        ? 'Čuvanje nivoa je prvo. Za ostale ciljeve ministar koristi preostali novac prikazanim redom.'
+        : 'Ministar ide redom: prvo cilj 1 dok ima novca, pa cilj 2 i tako dalje.'}</p>
       {active.length === 0 ? <p className="gov-note">Nijedan cilj nije ukljucen: ministar nece nista trositi.</p> : null}
       <ol className="dir-goals">
         {active.map((goal, index) => {
@@ -49,8 +53,8 @@ function DirectiveGoalsTab({ policy, goals, canEdit, onChange }) {
                 <strong>{meta.label}</strong>
                 {canEdit ? (
                   <span className="dir-goal-actions">
-                    <button type="button" disabled={index === 0} title="Vazniji" onClick={() => move(index, -1)}>▲</button>
-                    <button type="button" disabled={index === active.length - 1} title="Manje vazan" onClick={() => move(index, 1)}>▼</button>
+                    <button type="button" disabled={index === 0 || (keepFirst && index === 1)} title="Vazniji" onClick={() => move(index, -1)}>▲</button>
+                    <button type="button" disabled={index === active.length - 1 || (keepFirst && index === 0)} title="Manje vazan" onClick={() => move(index, 1)}>▼</button>
                     <button type="button" className="remove" title="Iskljuci cilj"
                       onClick={() => commit(active.filter((entry) => entry.key !== goal.key), [...inactive, goal])}>✕</button>
                   </span>
