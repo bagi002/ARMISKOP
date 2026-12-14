@@ -1,4 +1,5 @@
 import { all } from '../config/database.js';
+import { isDefensiveMission } from '../../../shared/un/warMandateRules.js';
 import { conflictError, validationError } from '../services/warErrors.js';
 import { findActiveUnWarMandate } from './simulationUnWarMandateRepository.js';
 
@@ -63,10 +64,10 @@ async function ensureUnContingentMatchesBattleSide(battleId, side, engagements) 
 async function loadUnContingentContext(simulationId, warId) {
   const unEntity = await findUnEntityState(simulationId);
   const mandate = unEntity ? await findActiveUnWarMandate(simulationId, warId) : null;
-  return { unEntity, mandateSide: mandate?.side ?? null };
+  return { unEntity, mandateSide: mandate?.side ?? null, isDefensive: Boolean(mandate) && isDefensiveMission(mandate.missionMode) };
 }
 
-async function ensureNoUnUnitsSelected(simulationId, unStateId, selectedGroupIds, sideLabel) {
+async function ensureNoUnUnitsSelected(simulationId, unStateId, selectedGroupIds, { message, code }) {
   const groupIds = (selectedGroupIds ?? []).map(Number).filter((groupId) => Number.isInteger(groupId) && groupId > 0);
 
   if (groupIds.length === 0) {
@@ -85,24 +86,29 @@ async function ensureNoUnUnitsSelected(simulationId, unStateId, selectedGroupIds
   );
 
   if (unGroupRow) {
-    throw validationError(
-      `${sideLabel}: UN jedinice mogu ucestvovati samo na strani rata za koju postoji vazeca rezolucija o mandatu UN vojske.`,
-      'un_mandate_missing'
-    );
+    throw validationError(message, code);
   }
 }
 
-// UN kontingent je dozvoljen samo strani rata za koju vazi mandat UN rezolucije.
-async function resolveSideUnContingent({ simulationId, context, warSide, supportParticipant, selectedGroupIds, sideLabel }) {
+// UN kontingent je dozvoljen samo strani rata za koju vazi mandat UN rezolucije, a uz odbrambeni mandat samo
+// kada ta strana u bitci brani (REQ-SW-783). role: 'attacker' | 'defender'.
+async function resolveSideUnContingent({ simulationId, context, warSide, role, supportParticipant, selectedGroupIds, sideLabel }) {
   if (!context.unEntity || !supportParticipant) {
     return null;
   }
 
-  if (context.mandateSide === warSide) {
+  const hasMandate = context.mandateSide === warSide;
+  const mayNotAttack = hasMandate && context.isDefensive && role === 'attacker';
+  if (hasMandate && !mayNotAttack) {
     return { ...context.unEntity, supportParticipant };
   }
 
-  await ensureNoUnUnitsSelected(simulationId, context.unEntity.stateId, selectedGroupIds, sideLabel);
+  await ensureNoUnUnitsSelected(simulationId, context.unEntity.stateId, selectedGroupIds, mayNotAttack
+    ? { message: `${sideLabel}: mandat UN vojske je odbrambeni, pa UN jedinice ne mogu ucestvovati u napadu.`, code: 'un_mandate_defensive_only' }
+    : {
+      message: `${sideLabel}: UN jedinice mogu ucestvovati samo na strani rata za koju postoji vazeca rezolucija o mandatu UN vojske.`,
+      code: 'un_mandate_missing'
+    });
   return null;
 }
 

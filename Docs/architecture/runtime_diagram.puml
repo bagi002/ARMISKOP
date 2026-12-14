@@ -3977,7 +3977,11 @@ participant "createPlayerRightsProposals" as Pulse662
 participant "pendingDecision" as Pend614
 participant "foreign.consent / AI settle" as Consent614
 participant "relationRepository" as Rel614
-AiRep614 -> Foreign614 : januar godine start+2k (puls)
+AiRep614 -> Foreign614 : redovni ili vanredni termin
+participant "Dostupnost zahtjeva (REQ-SW-776)" as Window776
+Foreign614 -> Window776 : provjeri termin, stav i razmak
+Mem662 -> Pulse662 : Odnosi / Konfederacija / Predloži uslove
+Pulse662 -> Window776 : koristi otvoreni predlog ili provjeri termin
 Foreign614 -> Pend614 : confederation_rights_demand (AI)
 Pulse662 -> Pend614 : confederation_rights_propose (igrac)
 Mem662 -> Pend614 : POST confirm {contributionPercent, rules}
@@ -4605,8 +4609,20 @@ end
 group REQ-SW-742 turn read cache
   Backend -> Backend : withTurnReadCache(runNextTurn)
   Backend -> DB : poziv van konteksta obracuna (paralelan API) ide direktno, bez kesa
-  Backend -> DB : all(SELECT) samo ako nema pogotka; run brise kes (prije i poslije)
+  Backend -> DB : all(SELECT) samo ako nema pogotka; run brise citanja pogodjenih tabela (prije i poslije, REQ-SW-791)
   Backend -> Backend : pogodak vraca kopije redova; CURRENT_TIMESTAMP/RANDOM se ne kesiraju
+end
+
+' REQ-SW-791..793: ubrzanje obrade poteza
+group REQ-SW-791..793 brzi potez
+  Backend -> DB : loadTurnReadSchema (strani kljucevi i trigeri)
+  Backend -> Backend : cachedTurnLoad(kljuc, ucitavac) - biljezi procitane tabele
+  alt nema upisa u te tabele
+    Backend -> Backend : zajednicki zamrznut rezultat
+  else tabela promijenjena, ROLLBACK ili DDL
+    Backend -> DB : ponovno ucitavanje
+  end
+  Backend -> Backend : withoutArmyView(general) - izmjena vojske bez prikaza za API
 end
 
 ' REQ-SW-563: mir vs prednost
@@ -5163,5 +5179,24 @@ else ostale
   Foreign787 -> Declare786 : proglasenje po pragu odnosa
 end
 Declare786 -> Declare786 : samo bitka u ratu KF sprecava proglasenje
+' REQ-SW-782 / REQ-SW-783: pravila UN mandata i odbrambeni mandat
+participant "foreignUnHandler" as UnHandler782
+participant "simulationUnWarMandateRepository" as MandateRepo782
+participant "unWarContextRepository" as WarContext782
+participant "warMandateRules" as Rules782
+participant "simulationBattleUnContingentRepository" as Contingent783
+UnHandler782 -> MandateRepo782 : mandateWarOptions (parentSide, violations)
+MandateRepo782 -> WarContext782 : loadUnWarContexts(simulationId)
+WarContext782 -> WarContext782 : kriza nezavisnosti, treaty_broken, tabla nadzora UN
+UnHandler782 -> Rules782 : planWarMandate: canSupportSide, canGrantOffensiveMandate
+UnHandler782 -> Rules782 : glasanje: findUnWarRuleBreach (mandat, obaveza ulaska, ukidanje)
+MandateRepo782 -> Rules782 : ensureWarMandateCanBeProposed: evaluateWarMandate
+alt strana maticne drzave ili napad bez teske povrede
+  MandateRepo782 --> UnHandler782 : predlog odbijen
+end
+Contingent783 -> Rules782 : isDefensiveMission(mandat)
+alt odbrambeni mandat i napadacka strana bitke
+  Contingent783 --> Contingent783 : un_mandate_defensive_only
+end
 
 @enduml

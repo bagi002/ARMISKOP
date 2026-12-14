@@ -34,11 +34,12 @@ function pushRestoreGoals(goals, friends, mandate) {
   });
 }
 
-function pushDefendOnlyGoals(goals, foes, mandate) {
+// Tampon zona: UN stoji na teritoriji branjene strane uz granicu protivnika (REQ-SW-783).
+function pushDefendOnlyGoals(goals, friends, foes, mandate) {
   foes.forEach((targetStateId) => {
     goals.push({
       kind: 'defend_border',
-      params: { targetStateId, radiusKm: 80 },
+      params: { targetStateId, radiusKm: 80, protectedStateIds: friends },
       reason: `UN mandat${mandate.resolutionNumber ? ` #${mandate.resolutionNumber}` : ''}: odbrana prema ${targetStateId}`
     });
   });
@@ -81,8 +82,8 @@ function planUnMandateGoals(mandates, wars, { reserveSharePercent = DEFAULT_RESE
 
     if (missionMode === 'defend_only') {
       if (!foes.length) return;
-      pushDefendOnlyGoals(goals, foes, mandate);
-      notes.push(`Mandat #${mandate.resolutionNumber ?? mandate.warId}: misija samo odbrana.`);
+      pushDefendOnlyGoals(goals, friends, foes, mandate);
+      notes.push(`Mandat #${mandate.resolutionNumber ?? mandate.warId}: misija samo odbrana (tampon zona, bez napada).`);
       return;
     }
 

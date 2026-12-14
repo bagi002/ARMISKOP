@@ -93,7 +93,7 @@ async function createUnResolution(simulationId, payload) {
     }
 
     if (payload.warMandate) {
-      await ensureWarMandateCanBeProposed(simulationId, payload.warMandate.warId, payload.warMandate.side);
+      await ensureWarMandateCanBeProposed(simulationId, payload.warMandate.warId, payload.warMandate);
     }
 
     const measureStateNames = [];

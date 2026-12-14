@@ -843,6 +843,9 @@ Opsezi parametara pri rucnom dodavanju proizvoda kompaniji (cena nema nezavisan 
       ekonomsku pomoc i zabranu ulaska u rat; usvajanjem izmene ili ukidanja sve navedene rezolucije prestaju da vaze
     - mandat UN vojske u ratu (REQ-SW-126, REQ-SW-552, REQ-SW-556) je odredba: bira se aktivan rat, strana i tip misije
       (puna podrska / samo povrat teritorije / samo odbrana); novi usvojeni mandat za isti rat gasi raniji;
+      podrazumijevana je samo odbrana (tampon zona, REQ-SW-782), a UN jedinice tada u bitci mogu biti samo na strani koja brani (REQ-SW-783);
+      puna podrska i povrat teritorije traze tesku povredu protivnika: pakt ili savez prekrsen tim ratom, ili krsenje limita vazece UN rezolucije;
+      u ratu za nezavisnost UN ne moze stati na stranu drzave od koje se druga strana otcijepila, a otcijepljenu moze braniti;
       UN vojske uvijek vodi AI general, a ciljevi dolaze iz mandata (bez mandata nema napada);
       usvajanje mandata ili mirovne misije automatski otvara UN vojsku ako je nema (REQ-SW-558, "UN Force")
     - mirovna misija (REQ-SW-554): odredba omogucava clanicama da posalju bataljon pod UN komandu na N poteza; po isteku ili ukidanju se vraca;
@@ -1547,7 +1550,7 @@ API (pod `/api/simulations/:id/states/:stateId/government`):
 
 Odluke se potvrdjuju postojecim rutama `pending-decisions/:id/confirm|reject`.
 
-AI faze premijera, ministra odbrane, ostalih ministara i generala dijele kes faze (REQ-SW-476, REQ-SW-562): mapa, susjedstvo, gradovi, jedinice, stekovi i vojni poeni citaju se jednom po fazi (kes se brise posle mutacije), a ratovi, sporazumi, kase i odluke uvijek svjeze. SQLite radi u WAL rezimu. Za mjerenje trajanja faza poteza: `ARMISKOP_TURN_TIMING=1` u okruzenju backend-a. Tokom obracuna poteza ista SELECT naredba bez upisa izmedju ne ponavlja se prema bazi (REQ-SW-742, kes se brise pri svakom upisu); `ARMISKOP_SQLITE_VERBOSE=1` ukljucuje sqlite3 stack trace za otklanjanje gresaka.
+AI faze premijera, ministra odbrane, ostalih ministara i generala dijele kes faze (REQ-SW-476, REQ-SW-562): mapa, susjedstvo, gradovi, jedinice, stekovi i vojni poeni citaju se jednom po fazi (kes se brise posle mutacije), a ratovi, sporazumi, kase i odluke uvijek svjeze. SQLite radi u WAL rezimu. Za mjerenje trajanja faza poteza: `ARMISKOP_TURN_TIMING=1` u okruzenju backend-a. Tokom obracuna poteza ista SELECT naredba ne ponavlja se prema bazi dok se ne upise u neku od tabela koje cita (REQ-SW-742, REQ-SW-791), a izvedeni podaci ucitani kroz `cachedTurnLoad` su zajednicki i samo za citanje (REQ-SW-792); skripte popravki nad bazom pokreci dok potez ne traje; `ARMISKOP_SQLITE_VERBOSE=1` ukljucuje sqlite3 stack trace za otklanjanje gresaka.
 
 ## Imena inzenjera i vlade (REQ-048, REQ-SW-557)
 
@@ -1611,7 +1614,7 @@ formaciji je zbir svih podjedinica.
 
 ## AI glasa i predlaze u UN (REQ-051, REQ-SW-466, REQ-SW-519, REQ-SW-565)
 
-Ministar spoljnih poslova (UN politika) glasa o svakoj rezoluciji po sadrzaju: protiv mjera koje pogadjaju nas ili saveznike, za mjere protiv drzave sa kojom smo u ratu, po odnosu sa predlagacem (za od 20, protiv do -20), a u neutralnom odnosu za malu globalnu UN taksu (do 1%). Prazna rezolucija sa niskim interesom ide uzdrzan, ne automatski za. U ratu podrzava mirovnu misiju. Predlaze mandat UN vojske na nasoj strani (tip misije po snazi), sankcije/embargo, ukidanje i mirovnu misiju; u ratu `autoProposeInConflict` radi i kad su pojedine zastavice iskljucene. Clanstvo odbija neprijatelja. Sporazumi preferiraju susjede i zajednicke neprijatelje.
+Ministar spoljnih poslova (UN politika) glasa o svakoj rezoluciji po sadrzaju: protiv mjera koje pogadjaju nas ili saveznike, za mjere protiv drzave sa kojom smo u ratu, po odnosu sa predlagacem (za od 20, protiv do -20), a u neutralnom odnosu za malu globalnu UN taksu (do 1%). Prazna rezolucija sa niskim interesom ide uzdrzan, ne automatski za. U ratu podrzava mirovnu misiju. Predlaze odbrambeni mandat UN vojske na nasoj strani (napadacki tip po snazi samo uz tesku povredu protivnika; maticna drzava u ratu za nezavisnost ga ne trazi, REQ-SW-782), glasa protiv mandata koji krsi ta pravila, sankcije/embargo, ukidanje i mirovnu misiju; u ratu `autoProposeInConflict` radi i kad su pojedine zastavice iskljucene. Clanstvo odbija neprijatelja. Sporazumi preferiraju susjede i zajednicke neprijatelje.
 
 ## Manjak naoruzanja u jedinicama (REQ-046, REQ-SW-465)
 

@@ -10356,7 +10356,8 @@
     i naredbe sa nepoznatim tipom parametra se ne kesiraju; van poteza kesa nema.
     (2) sqlite3.verbose() (stack trace uz svaki poziv, oko 10% trajanja) se
     ukljucuje samo sa ARMISKOP_SQLITE_VERBOSE=1; poruke gresaka se ne mijenjaju.
-    Redosled poziva, AI odluke i upisi ostaju nepromijenjeni.
+    Redosled poziva, AI odluke i upisi ostaju nepromijenjeni. Pravilo
+    ponistavanja (upis brise sve) zamjenjuje REQ-SW-791.
 
 - id: REQ-SW-563
   name: Mir ne zamrzava pobjedu zbog kase ili starog gubitka
@@ -11568,7 +11569,8 @@
     premijer moze dati kontra-doprinos. Odbijanje pogorsava odnos
     (RELATION_DELTAS.rightsDemandRejected). Pravilo:
     shared/confederation/rightsDemandPolicy.js; izvrsilac u
-    cabinetDecisionExecutors; AI settle u INCOMING_KINDS.
+    cabinetDecisionExecutors; AI settle u INCOMING_KINDS. Vanredni termin uređuje
+    REQ-SW-776.
 
 - id: REQ-SW-615
   name: Tudje drzave za igraca kao diplomatski pregled
@@ -12553,7 +12555,7 @@
     odluke prosljedjuje contributionPercent i rules iz tijela zahtjeva u
     applyRightsDemandCounter, tako da demand na KF nosi vrijednosti koje je
     igrac unio (ne pocetni payload depese); isto vazi za kontru KF na zahtjev
-    clanice (REQ-SW-614).
+    clanice (REQ-SW-614). Igrač može i sam otvoriti formu po REQ-SW-776.
 
 - id: REQ-SW-664
   name: Tok i odgovor na predlog uslova konfederaciji
@@ -14564,3 +14566,94 @@
     trajnog stava; lojalne clanice i teznja ka autonomiji ostaju po rasporedu.
     Procenat doprinosa se samo cita. Vrijednosti su u
     shared/confederation/concessionPressurePolicy.
+
+- id: REQ-SW-782
+  name: UN mandat u ratu je tampon, napad samo uz tesku povredu
+  status: In Review
+  refines: REQ-021
+  description: >
+    Issue #157. Mijenja REQ-SW-556 i REQ-SW-565. Podrazumijevani tip misije
+    mandata UN vojske je defend_only (tampon zona). Misije full_support i
+    restore_territory dozvoljene su samo ako je drzava na protivnickoj strani
+    pocinila tesku povredu. Teska povreda je (1) pakt o nenapadanju ili savez
+    sa drzavom podrzane strane prekrsen ovim ratom (dogadjaj treaty_broken od
+    pocetka rata) ili (2) krsenje limita vazece UN rezolucije na tabli nadzora
+    (REQ-SW-041). U ratu za nezavisnost (zapis krize nezavisnosti sa ratom) UN
+    ni uz tesku povredu ne daje mandat strani drzave od koje se druga strana
+    otcijepila; otcijepljenu stranu smije braniti. Pravilo provjerava server
+    pri predlaganju, i za igraca i za AI, a forma ga prikazuje. Igrac i dalje
+    slobodno glasa. AI predlaze samo dozvoljen mandat, glasa protiv mandata i
+    obaveze ulaska u rat koji krse pravilo i, osim ako mandat podrzava njega
+    ili saveznika, glasa za ukidanje ranijeg mandata koji ga krsi. Ranije
+    usvojeni mandati se ne mijenjaju.
+
+- id: REQ-SW-783
+  name: UN vojska sa odbrambenim mandatom ne napada
+  status: In Review
+  refines: REQ-020
+  description: >
+    Issue #157. Dopunjava REQ-SW-127, REQ-SW-552 i REQ-SW-556. Uz mandat
+    defend_only UN jedinice mogu uci samo u bitku u kojoj podrzana strana
+    brani; ucesce i pojacanje na napadackoj strani se odbija
+    (un_mandate_defensive_only), a forma bitke ih ne prihvata kod napadaca. AI
+    general UN vojske dobija cilj odbrane granice na teritoriji branjene strane
+    prema protivniku (protectedStateIds). Clanica UN koja je protivnik u
+    mandatu ne racuna se u svoje drzave UN vojske, pa se tampon ne postavlja u
+    njenoj unutrasnjosti.
+
+- id: REQ-SW-776
+  name: Vanredni zahtjevi republike prema konfederaciji
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #153. Redovni dvogodišnji termin važi za sve članice. Vanredni
+    termin je dostupan uz odnos prema konfederaciji najviše -30 i težnju
+    ka nezavisnosti najmanje 70, ako je od posljednjeg zahtjeva istom paru
+    prošlo najmanje četiri poteza. Novi zahtjev čeka kraj prethodnog.
+    AI koristi postojeće planiranje prava i čeka ishod vanrednog zahtjeva
+    prije odluke o otcjepljenju. Igrač članice ili GM sa kartice
+    Odnosi > Konfederacija otvara postojeći predlog ili započinje novi,
+    pa u formi bira doprinos i prava. Zahtjev i odgovor idu postojećim putem.
+
+- id: REQ-SW-791
+  name: Ponistavanje kesa poteza po tabelama
+  status: In Review
+  refines: REQ-044
+  description: >
+    Issue #159. Dopunjava REQ-SW-742. Upis brise iz kesa poteza samo citanja koja
+    pominju tabelu u koju se pise ili tabelu koju taj upis moze posredno
+    promijeniti. Zavisnosti se citaju iz stvarne seme baze na pocetku obracuna:
+    strani kljucevi sa akcijom (ON DELETE/ON UPDATE, kroz sve nivoe) i tabele
+    koje pominje triger. Cijeli kes brisu ROLLBACK, promjena seme i svaka
+    naredba koja se ne prepozna; BEGIN, COMMIT, SAVEPOINT i RELEASE ne brisu
+    nista. Poslije promjene seme, uz VIEW u bazi ili ako sema nije ucitana, svaki
+    upis brise sve. Citanje tokom kojeg je pogodjena tabela mijenjana se ne cuva.
+    Ishod poteza je isti, bajt po bajt. Upise drugog procesa u istu bazu kes ne
+    vidi do kraja obracuna, pa se skripte popravki pokrecu dok potez ne traje.
+
+- id: REQ-SW-792
+  name: Zajednicki izvedeni podaci u obracunu poteza
+  status: In Review
+  refines: REQ-044
+  description: >
+    Issue #159. cachedTurnLoad(kljuc, ucitavac) u toku poteza pamti rezultat
+    cistog ucitavaca dok se ne upise u neku od tabela koje je stvarno procitao;
+    tabele se biljeze same, i kroz ugnijezdene ucitavace. Ucitavac koji upisuje
+    ili cita sat/RANDOM se ne pamti, a van poteza se ucitava svaki put. Rezultat
+    je zamrznut: pokusaj izmjene baca gresku. Koriste ga nacionalni sastav
+    gradova, jurisdikcije vlada u egzilu, mapa za ekonomiju, prihodi drzava,
+    fabrike, prikaz gradova, bonusi vlade, zone i odrzavanje vojski, UN mjere
+    drzave, kandidati za vladu i uskladjivanje gradova koje nije nista upisalo.
+
+- id: REQ-SW-793
+  name: Potez bez suvisnih citanja i racuna
+  status: In Review
+  refines: REQ-044
+  description: >
+    Issue #159. (1) Izmjene vojske koje izda AI general ne grade prikaz vojske za
+    API, jer ga general ne koristi; popravka strukture jedinica ostaje, a API
+    pozivi i dalje vracaju cijeli prikaz. (2) Procjena odrzavanja jedne drzave
+    cita samo njene stekove, istim redom kao ranije. (3) Nacionalni sastav grada
+    se upisuje jednom naredbom. (4) Slobodan kapacitet se racuna jednom po firmi
+    i kategoriji, a granicne celije jednom po rasporedu avijacije. Ishod poteza
+    ostaje isti, bajt po bajt.

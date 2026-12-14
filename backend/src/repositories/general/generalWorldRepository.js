@@ -101,7 +101,12 @@ async function loadGeneralWorld(simulationId, armyId) {
     relations = {
       ...movement.relations,
       enemies: { ...movement.relations.enemies, [String(stateId)]: access.enemyIds },
-      allies: { ...movement.relations.allies, [String(stateId)]: access.allyIds }
+      allies: { ...movement.relations.allies, [String(stateId)]: access.allyIds },
+      // Clanica UN koja je protivnik u mandatu nije "svoja": inace bi front bio u njenoj unutrasnjosti (REQ-SW-783).
+      ownStates: {
+        ...movement.relations.ownStates,
+        [String(stateId)]: (movement.relations.ownStates[String(stateId)] ?? [stateId]).filter((id) => !enemyStates.has(Number(id)))
+      }
     };
   }
   const ownStates = resolveOwnStates(relations, stateId);

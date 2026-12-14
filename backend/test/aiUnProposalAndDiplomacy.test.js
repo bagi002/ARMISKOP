@@ -28,8 +28,12 @@ test('AI u ratu predlaze mandat na nasoj strani sa tipom misije po snazi', () =>
   assert.equal(weak.side, 'B');
   assert.equal(weak.missionMode, 'defend_only');
 
-  const strong = pickUnProposal(world, { proposeWarMandate: true }, emptySnapshot, wars, new Map([[1, 500], [3, 100]]));
-  assert.equal(strong.missionMode, 'full_support');
+  const points = new Map([[1, 500], [3, 100]]);
+  const strong = pickUnProposal(world, { proposeWarMandate: true }, emptySnapshot, wars, points);
+  assert.equal(strong.missionMode, 'defend_only', 'bez teske povrede UN samo brani (REQ-SW-782)');
+
+  const provoked = [{ ...wars[0], violations: { A: [{ stateId: 3, text: 'pakt prekrsen' }], B: [] } }];
+  assert.equal(pickUnProposal(world, { proposeWarMandate: true }, emptySnapshot, provoked, points).missionMode, 'full_support');
 });
 
 test('AI predlaze sankcije, pa embargo, pa mirovnu misiju', () => {

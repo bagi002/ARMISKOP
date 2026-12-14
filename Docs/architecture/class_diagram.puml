@@ -3191,6 +3191,15 @@ ConfederationContributionsCard533 --> ConfederationRulesCard611 : rulesCard
 ConfederationRulesCard611 ..> ConfederationRulesService611
 ConfederationRulesService611 --> MemberRulesPolicy611
 ConfederationRulesGuard611 --> MemberRulesPolicy611
+class RightsDemandAvailability776 <<module>> {
+  +loadRightsDemandAvailability(simulationId, memberId)
+}
+class PlayerRightsProposals776 <<module>> {
+  +openPlayerRightsProposal(simulationId, memberId)
+  +createPlayerRightsProposals(simulationId)
+}
+PlayerRightsProposals776 --> RightsDemandAvailability776
+
 ' REQ-SW-614 / REQ-SW-646: AI republika trazi budzet/prava; pregled obaveza
 class RightsDemandPolicy614 <<shared>> {
   +isRightsDemandPulse({startYear, currentYear, currentMonth})
@@ -9114,9 +9123,10 @@ class PhaseCache476 <<repository>> {
 }
 class TurnReadCache742 <<config>> {
   +withTurnReadCache(task) : AsyncLocalStorage kontekst
-  -buildKey(query, params) : JSON [upit, [[tip, vrijednost]]]
+  -buildKey(params) : JSON [[tip, vrijednost]] po upitu
   +lookupRead(query, params) : {rows} | {store}
-  +noteWrite()
+  +noteWrite(query)
+  +cachedTurnLoad(key, loader)
 }
 TurnReadCache742 <.. DatabaseConnection742 : all/run
 class DatabaseConnection742 <<config>> {
@@ -9125,6 +9135,21 @@ class DatabaseConnection742 <<config>> {
 }
 SimulationNextTurnService742 ..> TurnReadCache742 : withTurnReadCache
 class SimulationNextTurnService742 <<service>>
+class TurnReadCacheSchema791 <<config>> {
+  +loadTurnReadSchema(readRows) : {tables, affectedBy} | null
+  +parseWrite(query) : {none} | {table, deletes} | {all}
+}
+class TurnLoadMemo792 <<config>> {
+  +memoizeLoad(state, key, loader)
+  +clearLoads(state, tables)
+  -deepFreeze(value)
+}
+class ArmyViewScope793 <<repository>> {
+  +withoutArmyView(work)
+  +presentChangedArmy(simulationId, armyId)
+}
+TurnReadCache742 ..> TurnReadCacheSchema791 : affectedBy
+TurnReadCache742 ..> TurnLoadMemo792 : cachedTurnLoad
 PremierPeaceService420 ..> WarEndPolicy472
 PremierPeaceService420 ..> PremierPeaceShared420
 PremierPeaceService420 ..> PendingDecisionRepository378 : listDecisionsByKindSince (pauza ponuda)
@@ -11986,5 +12011,28 @@ SecessionOpportunityService787 --> SecessionOpportunityRepository787
 ConfederationMemberWarSyncService694 ..> SecessionOpportunityService787
 ConcessionPressurePolicy788 ..> MemberStanceSchedulePolicy670
 MemberStanceScheduleService670 ..> ConcessionPressurePolicy788
+' REQ-SW-782 / REQ-SW-783
+class WarMandateRules782 <<module>> {
+  +evaluateWarMandate(war, { side, missionMode }): { allowed, code, reason }
+  +canSupportSide(war, side): boolean
+  +canGrantOffensiveMandate(war, side): boolean
+  +listOpposingViolations(war, side)
+  +findUnWarRuleBreach(resolution, wars): string | null
+  +isDefensiveMission(missionMode): boolean
+}
+class UnWarContextRepository782 <<repository>> {
+  +loadUnWarContexts(simulationId, complianceBoard): Map(warId -> { parentSide, violations })
+}
+class UnWarMandateRepository782 <<repository>> {
+  +ensureWarMandateCanBeProposed(simulationId, warId, { side, missionMode })
+  +listUnMandateWarOptions(simulationId, complianceBoard)
+}
+class BattleUnContingentRepository783 <<repository>> {
+  +resolveSideUnContingent({ context, warSide, role, ... })
+}
+UnWarMandateRepository782 --> UnWarContextRepository782
+UnWarMandateRepository782 --> WarMandateRules782
+BattleUnContingentRepository783 --> WarMandateRules782
+WarMandateRules782 --> WarMandateMissionPolicy556
 
 @enduml
