@@ -12,6 +12,7 @@ import { findSimulationTurnNumber } from '../../repositories/simulationCityRepos
 import { joinWarParticipants } from '../../repositories/simulationWarParticipantRepository.js';
 import { isAiControlledState } from '../multiplayer/aiStateControl.js';
 import { declareIndependence } from './independenceDeclareService.js';
+import { loadSecessionMoment } from './secessionOpportunityService.js';
 
 // Ulazak clanica u rat KF po stavu (REQ-SW-694). AI: join/declare odmah; igrac: pending join_war.
 
@@ -76,6 +77,9 @@ async function applyMemberDecision({
     }
     if (!ai) {
       return { stateId: member.stateId, action: 'skip', reason: 'Igrac bira nezavisnost rucno.' };
+    }
+    if ((await loadSecessionMoment(simulationId, confederationStateId, member.stateId)).waiting) {
+      return { stateId: member.stateId, action: 'skip', reason: 'Vracena republika ceka pogodan trenutak.' };
     }
     try {
       await declareIndependence(simulationId, member.stateId);

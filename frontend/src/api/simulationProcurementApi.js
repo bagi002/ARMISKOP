@@ -12,8 +12,9 @@ function fetchMarketOffers(simulationId, stateId) {
   return requestWarApi(`${base(simulationId)}/market/offers${toQuery({ stateId })}`, { fallbackMessage: 'Ponude marketa nisu dostupne.' });
 }
 
-function fetchMarketOverview(simulationId) {
-  return requestWarApi(`${base(simulationId)}/market/overview`, { fallbackMessage: 'Pregled trzista nije dostupan.' });
+// Uz stateId pregled dodaje i naruceno naoruzanje te drzave (REQ-SW-800).
+function fetchMarketOverview(simulationId, stateId = null) {
+  return requestWarApi(`${base(simulationId)}/market/overview${toQuery({ stateId })}`, { fallbackMessage: 'Pregled trzista nije dostupan.' });
 }
 
 function fetchMarketPolicy(simulationId) {

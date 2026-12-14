@@ -6,6 +6,7 @@ import { EmptyState, ErrorState, GameButton, LoadingState, StatTile } from '../u
 import CabinetBoard from './cabinet/CabinetBoard';
 import MinistryDrawer from './MinistryDrawer';
 import PendingDecisionsBar from './PendingDecisionsBar';
+import CabinetReshuffle from './cabinet/CabinetReshuffle';
 
 // Sekcija "Vlada" (REQ-SW-624; ranije REQ-SW-308, REQ-SW-311, REQ-SW-312): pokazatelji, odluke koje cekaju
 // premijera kao kartice sa akcijama, kabinet kao kartice i resor u bocnom panelu kita.
@@ -52,6 +53,7 @@ function StateGovernmentTab({ simulationId, stateId }) {
         </section>
       ) : null}
       <PendingDecisionsBar simulationId={simulationId} stateId={stateId} record={record} canEdit={canEdit} onAnswered={government.reload} />
+      {canEdit && record.reshuffle ? <CabinetReshuffle key={stateId} record={record} government={government} /> : null}
       <CabinetBoard cabinet={cabinet} bonusTexts={record.bonusTexts} canEdit={canEdit} onOpen={openPost} />
       {open ? (
         <MinistryDrawer key={open.postKey} simulationId={simulationId} stateId={stateId} record={record} postKey={open.postKey}

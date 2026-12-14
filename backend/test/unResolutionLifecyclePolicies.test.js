@@ -55,7 +55,7 @@ test('nova rezolucija spaja pravila, vise mera i mandat UN vojske', () => {
   assert.equal(payload.resolutionKind, 'new');
   assert.equal(payload.rules.length, 1);
   assert.deepEqual(payload.measures.map((measure) => measure.measureType), ['economic_aid', 'war_neutrality']);
-  assert.deepEqual(payload.warMandate, { warId: 7, side: 'B', missionMode: 'full_support' });
+  assert.deepEqual(payload.warMandate, { warId: 7, side: 'B', missionMode: 'defend_only' });
   assert.throws(() => normalizeResolutionPayload({ ...base, warMandate: { warId: 7, side: 'C' } }), /mora biti "A" ili "B"/);
   assert.throws(() => normalizeResolutionPayload({ ...base, supersedesResolutionIds: [5], rules: embargo }), /Nova rezolucija ne menja/);
   assert.throws(() => normalizeResolutionPayload({ ...base }), /bar jednu odredbu/);

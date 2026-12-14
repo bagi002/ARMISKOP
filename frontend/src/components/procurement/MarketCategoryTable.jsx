@@ -1,7 +1,20 @@
 import { categoryLabel, formatInteger, formatMoney, formatPercent, formatSignedPercent } from '../../utils/procurementUi';
 import { Chip, DataTable } from '../ui';
 
-function categoryColumns(closedShare) {
+// Naruceno = neisporucene serije aktivnih ugovora (REQ-SW-800): komadi, uz vrijednost i broj ugovora.
+function orderedColumn(key, label, pick) {
+  return {
+    key, label, align: 'right', sortable: true, sortValue: (stats) => pick(stats)?.quantity ?? 0,
+    render: (stats) => {
+      const ordered = pick(stats);
+      if (!ordered || ordered.quantity <= 0) return <span className="ui-muted">0</span>;
+      return <><strong>{formatInteger(ordered.quantity)}</strong> <span className="ui-muted">({formatMoney(ordered.value)} · {ordered.contracts} ug.)</span></>;
+    }
+  };
+}
+
+function categoryColumns(closedShare, orderedFor) {
+  const stateColumn = orderedFor ? [orderedColumn('orderedState', `Naruceno (${orderedFor.name})`, (stats) => stats.orderedState)] : [];
   return [
     {
       key: 'category', label: 'Kategorija', sortable: true, sortValue: (stats) => categoryLabel(stats.category),
@@ -12,6 +25,8 @@ function categoryColumns(closedShare) {
         </>
       )
     },
+    ...stateColumn,
+    orderedColumn('orderedMarket', 'Naruceno ukupno', (stats) => stats.orderedMarket),
     {
       key: 'ordersLast4', label: 'Porudzbine (4 pot.)', align: 'right', sortable: true,
       render: (stats) => <>{formatInteger(stats.ordersLast4)} <span className="ui-muted">(pre {formatInteger(stats.ordersPrev4)})</span></>
@@ -33,10 +48,10 @@ function categoryColumns(closedShare) {
   ];
 }
 
-// Trziste po kategorijama: porudzbine, rast, udjeli kompanija, koncentracija i nestasica (REQ-SW-171).
-function MarketCategoryTable({ categories, closedShare = {} }) {
+// Trziste po kategorijama: naruceno, porudzbine, rast, udjeli kompanija, koncentracija i nestasica (REQ-SW-171, REQ-SW-800).
+function MarketCategoryTable({ categories, closedShare = {}, orderedFor = null }) {
   return (
-    <DataTable label="Trziste po kategorijama" columns={categoryColumns(closedShare)} rows={categories} rowKey="category"
+    <DataTable label="Trziste po kategorijama" columns={categoryColumns(closedShare, orderedFor)} rows={categories} rowKey="category"
       emptyTitle="Nema podataka o kategorijama" />
   );
 }

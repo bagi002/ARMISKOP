@@ -33,7 +33,4 @@ function outcomeForWinner(crisis, stateId) {
   return Number(stateId) === crisis.confederationStateId ? 'reintegration' : 'independence';
 }
 
-// Poslije povratka mirom republika ovoliko poteza ne moze ponovo proglasiti nezavisnost (Issue #129).
-const REINTEGRATION_PEACE_TURNS = 12;
-
-export { REINTEGRATION_PEACE_TURNS, SECESSION_BORDER_CLAUSES, SECESSION_OUTCOMES, outcomeForWinner, resolveSecessionPeace };
+export { SECESSION_BORDER_CLAUSES, SECESSION_OUTCOMES, outcomeForWinner, resolveSecessionPeace };

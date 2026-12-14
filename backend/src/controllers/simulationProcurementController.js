@@ -13,7 +13,7 @@ import { respond } from './companyControllerShared.js';
 
 // Market, pregovori, ugovori i raspored posle potpisa (REQ-SW-160..164, REQ-SW-171, REQ-SW-205).
 const getOffers = respond(({ simulationId }, _body, query) => getMarketOffers(simulationId, query));
-const getOverview = respond(({ simulationId }) => getMarketOverview(simulationId));
+const getOverview = respond(({ simulationId }, _body, query) => getMarketOverview(simulationId, query));
 const listNegotiations = respond(({ simulationId }, _body, query) => listContractNegotiations(simulationId, query));
 const getNegotiation = respond(({ simulationId, negotiationId }) => getContractNegotiation(simulationId, negotiationId));
 const createNegotiation = respond(({ simulationId }, body) => requestContractOffer(simulationId, body), 201);

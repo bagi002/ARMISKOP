@@ -1,19 +1,21 @@
-import { isGovernmentPost, resolvePostLabel } from '../../../../shared/government/index.js';
+import { PREMIER_POST, isGovernmentPost, resolvePostLabel } from '../../../../shared/government/index.js';
 import {
   loadConfederationPeerWorkStateIds,
   loadGovernmentWorkStateIds
 } from '../../repositories/confederationMembershipRepository.js';
+import { runExclusive } from '../../middleware/writeMutex.js';
 import { loadDiplomatEngineerIds } from '../../repositories/embassy/embassyRepository.js';
 import { withTransaction } from '../../repositories/simulationWarWriteHelpers.js';
 import { findSimulationTurnNumber } from '../../repositories/simulationCityRepository.js';
 import { findSimulationEngineer } from '../../repositories/simulationEngineerRepository.js';
-import { deleteGovernmentPost, listStateGovernmentPosts } from '../../repositories/simulationGovernmentRepository.js';
+import { deleteGovernmentPost, listSimulationGovernmentPosts, listStateGovernmentPosts } from '../../repositories/simulationGovernmentRepository.js';
 import { loadEconomySimulation } from '../simulationEconomyService.js';
 import { parsePositiveInteger } from '../simulationEconomyValidation.js';
 import { loadStateOrThrow } from '../simulationStateEconomyService.js';
 import { conflictError, notFoundError, validationError } from '../warErrors.js';
 import { appointEngineerToPost, releaseEngineer } from './governmentAppointment.js';
 import { getStateGovernmentRecord } from './governmentReadService.js';
+import { applyCabinetReshuffle, claimMinisterPromotion } from './governmentReshuffleService.js';
 
 function parsePost(value) {
   const post = String(value ?? '');
@@ -29,7 +31,7 @@ async function loadGovernmentContext(simulationIdValue, stateIdValue) {
 }
 
 // Imenovanje (REQ-SW-308, REQ-SW-725): lokalni inzenjer ili rezerva iste konfederacije; napusta fabriku.
-// Ako je funkcija zauzeta, dosadasnji nosilac se razresava. Premjestaj work_state pri imenovanju iz clanice.
+// Samo premijer se zamjenjuje neposredno; popunjen resor ide kroz rekonstrukciju (REQ-SW-777). Premjestaj work_state pri imenovanju iz clanice.
 async function appointGovernmentMember(simulationIdValue, stateIdValue, payload) {
   const post = parsePost(payload?.post);
   const engineerId = parsePositiveInteger(payload?.engineerId, 'ID inzenjera');
@@ -48,24 +50,43 @@ async function appointGovernmentMember(simulationIdValue, stateIdValue, payload)
   if ((await loadDiplomatEngineerIds(simulation.id)).has(engineer.id)) {
     throw conflictError('Inzenjer je diplomata; prvo ga opozovi iz ambasade.', 'engineer_is_diplomat');
   }
-  const posts = await listStateGovernmentPosts(state.id);
-  if (posts.some((entry) => entry.post === post && entry.engineer.id === engineer.id)) {
-    throw conflictError('Inzenjer vec vrsi ovu funkciju.', 'already_appointed');
-  }
-  await withTransaction(() => appointEngineerToPost({ simulationId: simulation.id, state, post, engineer, posts, turnNumber }));
+  await runExclusive(() => withTransaction(async () => {
+    const posts = await listStateGovernmentPosts(state.id);
+    if (posts.some((entry) => entry.post === post && entry.engineer.id === engineer.id)) {
+      throw conflictError('Inženjer već vrši ovu funkciju.', 'already_appointed');
+    }
+    if (post !== PREMIER_POST && posts.some((entry) => entry.post === post)) {
+      throw conflictError('Popunjen resor se mijenja kroz rekonstrukciju vlade.', 'cabinet_reshuffle_required');
+    }
+    const assigned = (await listSimulationGovernmentPosts(simulation.id)).find((entry) => entry.engineer.id === engineer.id);
+    if (assigned && (post !== PREMIER_POST || assigned.stateId !== state.id)) {
+      throw conflictError('Inženjer već ima funkciju u vladi.', 'engineer_in_government');
+    }
+    if (assigned) await claimMinisterPromotion({ simulationId: simulation.id, state, turnNumber });
+    await appointEngineerToPost({ simulationId: simulation.id, state, post, engineer, posts, turnNumber });
+  }));
   return getStateGovernmentRecord(simulation.id, state.id);
 }
 
 async function dismissGovernmentMember(simulationIdValue, stateIdValue, payload) {
   const post = parsePost(payload?.post);
   const { simulation, state, turnNumber } = await loadGovernmentContext(simulationIdValue, stateIdValue);
-  const holder = (await listStateGovernmentPosts(state.id)).find((entry) => entry.post === post);
-  if (!holder) throw conflictError('Ova funkcija je vec prazna.', 'post_empty');
-  await withTransaction(async () => {
+  if (post !== PREMIER_POST) {
+    throw conflictError('Ministri se mijenjaju kroz rekonstrukciju vlade.', 'cabinet_reshuffle_required');
+  }
+  await runExclusive(() => withTransaction(async () => {
+    const holder = (await listStateGovernmentPosts(state.id)).find((entry) => entry.post === post);
+    if (!holder) throw conflictError('Ova funkcija je vec prazna.', 'post_empty');
     await deleteGovernmentPost(state.id, post);
     await releaseEngineer(holder.engineer, turnNumber, `Razresen sa funkcije: ${resolvePostLabel(post)}`);
-  });
+  }));
   return getStateGovernmentRecord(simulation.id, state.id);
 }
 
-export { appointGovernmentMember, dismissGovernmentMember };
+async function reshuffleGovernment(simulationIdValue, stateIdValue, payload) {
+  const { simulation, state } = await loadGovernmentContext(simulationIdValue, stateIdValue);
+  await applyCabinetReshuffle({ simulationId: simulation.id, state, assignments: payload?.assignments });
+  return getStateGovernmentRecord(simulation.id, state.id);
+}
+
+export { appointGovernmentMember, dismissGovernmentMember, reshuffleGovernment };

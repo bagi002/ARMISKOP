@@ -1,4 +1,6 @@
-import { JOIN_VOTE_KIND, normalizeMemberStance, resolveUprisingSupport, tallyJoinVotes } from '../../../../shared/confederation/index.js';
+import {
+  JOIN_VOTE_KIND, normalizeMemberStance, resolveUprisingSupport, tallyJoinVotes, tallyUprisingJoinVotes
+} from '../../../../shared/confederation/index.js';
 import { PENDING_DECISION_STATUS } from '../../../../shared/government/index.js';
 import { all } from '../../config/database.js';
 import { listConfederationUprisings } from '../../repositories/confederation/uprisingConfederationRepository.js';
@@ -59,12 +61,13 @@ async function loadJoinTally(simulationId, confederationId, candidateId, joinDec
       stance: normalizeMemberStance({ powerBias: member.power_bias, independenceDesire: member.independence_desire }).stance
     }) : relation;
     members.push({
-      stateId, name: member.name, relation, support,
+      stateId, name: member.name, relation, support, isAttacked: Boolean(uprising) && stateId === Number(uprising.targetId),
       atWar: await areStatesAtWar(simulationId, stateId, candidateId),
       playerVote: playerVoteOf(member, votes, joinDecision)
     });
   }
-  return tallyJoinVotes(members);
+  // Ustanak na teritoriji konfederacije (REQ-SW-797): napadnuta clanica nema veto, dovoljna je polovina ostalih.
+  return uprising ? tallyUprisingJoinVotes(members) : tallyJoinVotes(members);
 }
 
 // Poziva se u transakciji koja pravi zahtjev; createDecision je createPendingDecision (bez kruznog importa).

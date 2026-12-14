@@ -5,6 +5,7 @@ import { listFactoryEngineerRowsByCity, listFactoryEngineerRowsBySimulation } fr
 import { recordStateExpense } from './simulationStateExpenseRepository.js';
 import { resolveFactoryLevel } from '../../../shared/economy/index.js';
 import { hasBudgetFor } from './simulationStateBudgetPotRepository.js';
+import { cachedTurnLoad } from '../config/turnReadCache.js';
 
 const CITY_SELECT = `
   SELECT c.*, s.name AS state_name, s.color AS state_color
@@ -25,7 +26,11 @@ async function findSimulationCity(simulationId, cityId) {
 }
 
 // Fabrike uvek dolaze sa svojim inzenjerima i efektima vestina (prihod, pad XP-a, cena ulaganja).
-async function listSimulationFactories(simulationId) {
+function listSimulationFactories(simulationId) {
+  return cachedTurnLoad(`simulationFactories:${simulationId}`, () => readSimulationFactories(simulationId));
+}
+
+async function readSimulationFactories(simulationId) {
   const rows = await all('SELECT * FROM simulation_factories WHERE simulation_id = ? ORDER BY city_id ASC, id ASC;', [
     simulationId
   ]);

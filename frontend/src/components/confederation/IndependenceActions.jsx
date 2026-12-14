@@ -31,7 +31,8 @@ function IndependenceActions({ simulationId, state, canManage, onDone }) {
         <h3>Nezavisnost</h3>
         <p className="muted-text">
           Clanica konfederacije {state.confederation.name}. Proglasenje odmah prekida clanstvo; maticna
-          konfederacija zatim bira rat ili mirno povlacenje.
+          konfederacija zatim bira rat ili mirno povlacenje. Nema perioda cekanja: i vracena republika moze
+          ponovo proglasiti nezavisnost, osim dok vodi bitku u ratu u kojem ucestvuje konfederacija.
         </p>
         <GameButton variant="danger" disabled={busy} onClick={() => run(() => declareIndependence(simulationId, state.id))}
         >

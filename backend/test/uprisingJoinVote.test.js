@@ -30,10 +30,9 @@ test('zbir glasova koristi oba odnosa samo za kandidata iz ustanka protiv clanic
   const confederationId = await createConfederation(simulationId, 'KF', [ids.Napadnuta, ids.Saveznica, ids.Pristalica]);
   const relate = (a, b, value) => run('INSERT INTO simulation_relations (simulation_id, state_a_id, state_b_id, value) VALUES (?, ?, ?, ?);',
     [simulationId, Math.min(a, b), Math.max(a, b), value]);
-  for (const candidate of [ids.Ustanici, ids.Kandidat]) {
-    await relate(candidate, ids.Saveznica, 60);
-    await relate(candidate, ids.Pristalica, 60);
-  }
+  await relate(ids.Ustanici, ids.Saveznica, 30);
+  await relate(ids.Kandidat, ids.Saveznica, 60);
+  for (const candidate of [ids.Ustanici, ids.Kandidat]) await relate(candidate, ids.Pristalica, 60);
   await relate(ids.Napadnuta, ids.Saveznica, 80);
   const { wars: [war] } = await createWarRecord(simulationId, {
     name: 'Ustanak', sideAParticipantIds: [ids.Ustanici], sideBParticipantIds: [ids.Napadnuta]
@@ -44,6 +43,11 @@ test('zbir glasova koristi oba odnosa samo za kandidata iz ustanka protiv clanic
   const votes = async (candidate) => Object.fromEntries(
     (await loadJoinTally(simulationId, confederationId, candidate)).ballots.map((ballot) => [ballot.name, ballot.vote])
   );
-  assert.deepEqual(await votes(ids.Ustanici), { Napadnuta: 'no', Saveznica: 'no', Pristalica: 'yes' });
+  // REQ-SW-797: napadnuta clanica ne glasa (nema veto), AI clanica je za uz pozitivnu podrsku, dovoljna je polovina.
+  assert.deepEqual(await votes(ids.Ustanici), { Saveznica: 'no', Pristalica: 'yes' });
+  const rebelTally = await loadJoinTally(simulationId, confederationId, ids.Ustanici);
+  assert.equal(rebelTally.uprising, true);
+  assert.equal(rebelTally.needed, 1);
+  assert.equal(rebelTally.passed, true);
   assert.deepEqual(await votes(ids.Kandidat), { Napadnuta: 'no', Saveznica: 'yes', Pristalica: 'yes' });
 });

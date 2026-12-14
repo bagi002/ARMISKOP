@@ -215,7 +215,7 @@ component "UnArmyGeneralService\n(prepareUnArmyGenerals, ensureUnArmyExists REQ-
   component "Simulation UN Rule Catalog\n(dozvoljene vrste i tipovi mera + normalizacija + cilj po pravilu)" as UnRuleCatalog
   component "Simulation UN Resolution Rule Repository\n(mere rezolucije kao pojedinacni redovi)" as UnResolutionRuleRepository
   component "Simulation UN Vote Tally Repository\n(upis/izmena/brisanje glasa + prebrojavanje i ishod)" as UnVoteTallyRepository
-  component "Simulation UN Treasury Repository\n(jedinstveno stanje trezora = budzet UN entiteta)" as UnTreasuryRepository
+  component "Simulation UN Treasury Repository\n(jedinstveno stanje trezora = budzet UN entiteta;\nuplata uvijek prolazi, isplata trazi pokrice - REQ-SW-794)" as UnTreasuryRepository
   component "UN Treasury Synchronization Schema\n(SQLite triggeri: svaka promena budzeta UN entiteta odmah osvezava ogledalo trezora)" as UnTreasurySyncSchema
   component "Simulation UN Tax Repository" as UnTaxRepository
   component "Simulation Mapper\n(confederation + market + army enrichment)" as Mapper
@@ -1675,6 +1675,12 @@ KfWarSync694 --> PremierExec419 : pending join_war (igrac)
 database "simulation_budget_cycles\n(+ simulation_states.strategy_profile, strategy_profile_gm,\nstrategy_calm_since, budget_override_until,\nwar_plan_target_id, war_plan_ready_turn)" as PremierDb412
 component "shared/government: premijer\n(premierOptions, strategyProfiles, budgetCyclePlanner, budgetTriggerPolicy,\nappointmentPlanner, premierTuningPolicy, warTensionPolicy, peacePolicy, warEndPolicy)" as PremierShared410
 component "Stanje i podaci premijera\n(repositories/premier: budgetCycleRepository, strategyRepository,\npremierWarRepository, warPlanRepository; services/premier/premierWorldService)" as PremierRepo410
+component "Rekonstrukcija vlade (UI i AI, paket zamjena)" as CabinetReshuffle777
+database "simulation_states.last_cabinet_reshuffle_turn" as CabinetReshuffleDb777
+CabinetReshuffle777 --> CabinetReshuffleDb777 : razmak od osam poteza
+CabinetReshuffle777 --> ChronGov316 : potvrđeni novi sastav
+component "Unutrasnji poslovi AI (interiorHandlers: izbor premijera)" as InteriorSuccessor777
+InteriorSuccessor777 --> CabinetReshuffle777 : ministar za premijera dijeli razmak
 component "Premijer backend\n(services/premier: budgetProposalService +35%/invests funded REQ-SW-549,\nbudgetCyclePlanner civil leftover REQ-SW-549,\npremierBudgetService, premierCabinetService,\nwarTensionService activeWars REQ-SW-548 + KF blok REQ-SW-715,\npremierWarService, premierPeaceService exhausted concede,\npremierPeaceAnswerService meaningful lead,\npremierPeaceShared, premierPlanService, applyPremierTurns)" as PremierTurn410
 component "Izvrsioci odluka\n(government/pendingDecisionExecutors: declare_war, peace_offer;\ngovernmentAppointment bez transakcije)" as PremierExec419
 component "API budzeta vlade\n(governmentBudgetService; government/budget-cycle,\nstrategy-profile, budget-override)" as PremierApi417
@@ -1801,6 +1807,10 @@ EconomyTab263 --> ConfRulesUi611 : Doprinosi i pravila
 ConfRulesUi611 --> ConfRules611 : HTTP
 ConfRules611 --> ConfRulesPolicy611
 ConfRules611 --> DB : simulation_confederation_members.un_allowed / army_allowed / army_limit (vojnici)
+
+component "Dostupnost vanrednog zahtjeva republike" as RightsWindow776
+component "Plan zahtjeva AI / otvaranje forme igrača" as RightsEntry776
+RightsEntry776 --> RightsWindow776 : redovni termin, stav i istorija zahtjeva
 
 ' REQ-SW-614 / REQ-SW-646: AI republika trazi budzet/prava; pregled obaveza
 component "rightsDemandPolicy\n(isRightsDemandPulse, planMemberRightsDemand,\nkontra-doprinos)" as RightsDemand614
@@ -1960,9 +1970,16 @@ component "defenseGoalPlanner\n(prepare_attack najblizoj vojsci;\nkontranapad po
 component "generalSectorPlanner\n(prepare_attack: okupljanje na granici)" as Sectors474
 component "phaseCache\n(AsyncLocalStorage; mapa, susjedstvo, gradovi,\njedinice, poeni, stekovi generala)\n+ SQLite WAL (REQ-SW-476/562)" as PhaseCache476
 PeaceFlow472 --> WarEnd472
-component "turnReadCache\n(kes SELECT-a vezan za AsyncLocalStorage kontekst obracuna;\nupis iz bilo kojeg konteksta ga brise;\nverbose() samo uz ARMISKOP_SQLITE_VERBOSE=1)\n(REQ-SW-742)" as TurnReadCache742
+component "turnReadCache\n(kes SELECT-a vezan za AsyncLocalStorage kontekst obracuna;\nupis iz bilo kojeg konteksta brise citanja pogodjenih tabela;\nverbose() samo uz ARMISKOP_SQLITE_VERBOSE=1)\n(REQ-SW-742)" as TurnReadCache742
 NextTurnService --> TurnReadCache742 : withTurnReadCache(obracun + AI faze)
-TurnReadCache742 --> DB : all (promasaj) / run (brise kes)
+TurnReadCache742 --> DB : all (promasaj) / run (brise pogodjene tabele)
+component "turnReadCacheSchema\n(strani kljucevi i trigeri -> pogodjene tabele)\n(REQ-SW-791)" as TurnReadCacheSchema791
+component "turnLoadMemo\n(cachedTurnLoad: zajednicki izvedeni podaci)\n(REQ-SW-792)" as TurnLoadMemo792
+component "simulationArmyViewScope\n(AI general bez prikaza vojske za API)\n(REQ-SW-793)" as ArmyViewScope793
+TurnReadCache742 --> TurnReadCacheSchema791
+TurnReadCache742 --> TurnLoadMemo792
+TurnReadCacheSchema791 --> DB : sema
+NextTurnService --> ArmyViewScope793 : faza generala
 WarPrep474 --> WarPlanDb474 : save | clear
 DefenseGoals475 --> WarPlanDb474 : world.warPlan
 DefenseGoals475 --> Sectors474 : cilj prepare_attack
@@ -3074,7 +3091,7 @@ component "simulationWarPeaceZoneRepository" as PeaceZones767
 PeaceUi767 --> WarPeace767 : obim i status republike
 PremierPeace763 --> WarPeace767 : primirje ili izricit ishod
 WarPeace767 --> SecessionSettlement767 : potpisnici, clanstvo, kriza
-Independence523 --> SecessionSettlement767 : provjera 12 poteza od povratka
+Independence523 --> SecessionSettlement767 : sacuvana prava clanstva
 component "reintegrationTermsRepository" as Reintegration136
 component "Članstvo UN i diplomatski odnosi" as UnRelations136
 SecessionSettlement767 --> Reintegration136 : uslovi prisilnog povratka
@@ -3156,5 +3173,44 @@ component "uprisingConfederationRepository" as Uprisings775
 component "joinVotePolicy (shared)\n(podrska poslije ustanka)" as JoinPolicy775
 JoinVote775 --> Uprisings775
 JoinVote775 --> JoinPolicy775
+
+' REQ-SW-800
+component "MarketOverviewTab + MarketCategoryTable\n(naruceno po tipu)" as OverviewUi800
+component "marketOfferReadService\n(getMarketOverview + stateId)" as OverviewService800
+component "orderedWeaponsRepository\n(neisporucene serije po tipu)" as Ordered800
+OverviewUi800 --> OverviewService800
+OverviewService800 --> Ordered800
+' REQ-SW-795..797
+component "uprisingSettlementPolicy (shared)\n(ponavljanje, legitimitet, predug rat)" as Policy795
+component "uprisingSettlementService\n(rjesenje i prijem ustanika)" as Settlement796
+component "uprisingMediationService" as Mediation795
+component "peaceNegotiationService" as Negotiation796
+Mediation795 --> Settlement796
+Mediation795 --> Policy795
+Settlement796 --> Policy795
+Negotiation796 --> Settlement796
+JoinVote775 --> Policy795
+' REQ-SW-786 / 787 / 788
+component "secessionOpportunityService\n(pogodan trenutak AI republike)" as Moment787
+component "secessionOpportunityRepository\n(otcjepljenja, ratovi KF, povratak)" as MomentData787
+component "secessionOpportunityPolicy (shared)" as MomentPolicy787
+component "concessionPressurePolicy (shared)\n(mali ustupci -> brza teznja)" as Pressure788
+ForeignTurn434 --> Moment787
+Moment787 --> MomentData787
+Moment787 --> MomentPolicy787
+ScheduleSvc670 --> Pressure788
+Pressure788 --> Schedule670
+' REQ-SW-782 / REQ-SW-783
+component "warMandateRules (shared)\n(tampon, teska povreda, maticna drzava)" as Rules782
+component "unWarContextRepository\n(kriza nezavisnosti, prekrseni sporazumi, tabla nadzora)" as WarContext782
+component "simulationUnWarMandateRepository" as MandateRepo782
+component "foreignUnHandler\n(AI predlog i glas)" as UnHandler782
+component "simulationBattleUnContingentRepository\n(odbrambeni mandat: samo odbrana)" as Contingent783
+component "UnWarMandateFields (frontend)" as MandateForm782
+MandateRepo782 --> WarContext782
+MandateRepo782 --> Rules782
+UnHandler782 --> Rules782
+Contingent783 --> Rules782
+MandateForm782 --> Rules782
 
 @enduml

@@ -130,21 +130,19 @@ test('jasan teritorijalni poraz vraca republiku u konfederaciju i zatvara krizu'
   const [agreement] = await all('SELECT signed_turn_number FROM simulation_war_peace_agreements WHERE war_id = ?;', [warId]);
   assert.equal(agreement.signed_turn_number, 2);
 
-  // 12 poteza od povratka (potez 2) nema novog otcjepljenja (Issue #129); odbijanje ne dira clanstvo.
+  // Vracena AI republika bez nove prilike ne proglasava ponovo (REQ-SW-787), ni odmah ni kasnije.
   const { FOREIGN_SUPPORT_HANDLERS } = await import('../src/services/foreign/foreignSupportHandlers.js');
   const world = { simulationId, stateId: republic, enemies: new Map(), holderByCell: new Map(), relationOf: () => -72 };
-  const planAt = async (turnNumber) => {
+  for (const turnNumber of [2, 3, 30]) {
     await run('UPDATE simulations SET turn_number = ? WHERE id = ?;', [turnNumber, simulationId]);
-    return FOREIGN_SUPPORT_HANDLERS['foreign.confederation'].plan(world, { leaveRelation: -20, leaveForKinState: false, contributionPercent: 10 });
-  };
-  for (const turnNumber of [2, 3, 13]) {
-    const plan = await planAt(turnNumber);
+    const plan = await FOREIGN_SUPPORT_HANDLERS['foreign.confederation'].plan(world, { leaveRelation: -20, leaveForKinState: false, contributionPercent: 10 });
     assert.equal(plan.actions.some((action) => action.action === 'declare_independence'), false);
-    await assert.rejects(declareIndependence(simulationId, republic), { code: 'recent_reintegration' });
   }
-  assert.equal((await planAt(14)).actions[0].action, 'declare_independence');
   const members = await all('SELECT confederation_state_id FROM simulation_confederation_members WHERE member_state_id = ?;', [republic]);
   assert.deepEqual(members, [{ confederation_state_id: federation }]);
+  // Nema perioda cekanja: proglasenje (igrac, API) prolazi i u potezu povratka (REQ-SW-786).
+  await run('UPDATE simulations SET turn_number = 2 WHERE id = ?;', [simulationId]);
+  assert.equal((await declareIndependence(simulationId, republic)).republicId, republic);
 });
 
 test('povratak mirom odmah vraca automatsku boju republike, a rucnu ne dira (Issue #131)', async () => {

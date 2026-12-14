@@ -27,8 +27,14 @@ function resolveSideForcesForParticipant(sides, forces, participantId, { include
   );
 }
 
+// Odbrambeni mandat UN vojske ne dozvoljava ucesce u napadu (REQ-SW-783).
+function resolveAttackerForces(sides, forces, participantId) {
+  const mayAttack = !forces.some((force) => force.isUnContingent && force.mandateMissionMode === 'defend_only');
+  return resolveSideForcesForParticipant(sides, forces, participantId, { includeUnForces: mayAttack });
+}
+
 function resolveUnForcesAvailableForBattleSide(battle, side) {
   return !battle.unContingentSide || battle.unContingentSide === side;
 }
 
-export { resolveParticipantById, resolveSideForcesForParticipant, resolveUnForcesAvailableForBattleSide };
+export { resolveAttackerForces, resolveParticipantById, resolveSideForcesForParticipant, resolveUnForcesAvailableForBattleSide };

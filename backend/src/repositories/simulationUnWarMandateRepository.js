@@ -1,4 +1,6 @@
 import { all, run } from '../config/database.js';
+import { evaluateWarMandate } from '../../../shared/un/warMandateRules.js';
+import { loadUnWarContexts } from './un/unWarContextRepository.js';
 
 function mapMandateRow(row) {
   return {
@@ -57,7 +59,7 @@ async function listActiveUnWarMandates(simulationId) {
   return mandates;
 }
 
-async function ensureWarMandateCanBeProposed(simulationId, warId, side) {
+async function ensureWarMandateCanBeProposed(simulationId, warId, { side, missionMode }) {
   const [warRow] = await all(
     'SELECT id, status FROM simulation_wars WHERE simulation_id = ? AND id = ?;',
     [simulationId, warId]
@@ -92,6 +94,11 @@ async function ensureWarMandateCanBeProposed(simulationId, warId, side) {
       `UN vojske vec imaju mandat za ovu stranu rata (rezolucija #${activeMandate.resolutionNumber}).`
     );
   }
+
+  // Pravila UN-a vaze i za igraca: tampon je uvijek moguc, napad samo uz tesku povredu (REQ-SW-782).
+  const contexts = await loadUnWarContexts(simulationId);
+  const verdict = evaluateWarMandate(contexts.get(Number(warId)), { side, missionMode });
+  if (!verdict.allowed) throw new Error(`${verdict.reason}.`);
 }
 
 // Usvojen mandat zamenjuje raniji vazeci mandat istog rata (promena strane).
@@ -131,7 +138,7 @@ async function revokeSupersededWarMandates(simulationId, resolutionId, timelineR
   );
 }
 
-async function listUnMandateWarOptions(simulationId) {
+async function listUnMandateWarOptions(simulationId, complianceBoard = null) {
   const warRows = await all(
     `
       SELECT id, name, side_a_name, side_b_name
@@ -142,6 +149,8 @@ async function listUnMandateWarOptions(simulationId) {
     [simulationId]
   );
 
+  const contexts = await loadUnWarContexts(simulationId, complianceBoard);
+
   return Promise.all(
     warRows.map(async (warRow) => {
       const mandate = await findActiveUnWarMandate(simulationId, Number(warRow.id));
@@ -151,7 +160,9 @@ async function listUnMandateWarOptions(simulationId) {
         warName: warRow.name,
         sideAName: warRow.side_a_name,
         sideBName: warRow.side_b_name,
-        activeMandate: mandate
+        activeMandate: mandate,
+        parentSide: contexts.get(Number(warRow.id))?.parentSide ?? null,
+        violations: contexts.get(Number(warRow.id))?.violations ?? { A: [], B: [] }
       };
     })
   );

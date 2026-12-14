@@ -2,7 +2,8 @@ import { useCallback, useEffect, useState } from 'react';
 import {
   appointGovernmentMember,
   dismissGovernmentMember,
-  fetchStateGovernment
+  fetchStateGovernment,
+  reshuffleGovernment
 } from '../api/simulationGovernmentApi';
 
 // Vlada drzave (REQ-SW-308): ucitavanje, imenovanje i razresenje sa porukom o ishodu.
@@ -47,6 +48,10 @@ function useStateGovernment(simulationId, stateId) {
     notice,
     busy,
     reload: load,
+    reshuffle: (assignments) => run(
+      () => reshuffleGovernment(simulationId, stateId, assignments),
+      'Potvrđen je novi sastav vlade.'
+    ),
     appoint: (post, engineer, label) => run(
       () => appointGovernmentMember(simulationId, stateId, post, engineer.id),
       `${engineer.fullName} je imenovan: ${label}.`

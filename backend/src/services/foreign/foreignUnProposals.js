@@ -1,11 +1,10 @@
 import { buildUnResolutionPayload, pickUnProposal } from '../../../../shared/government/foreignUnProposalPolicy.js';
-import { loadLatestArmyPoints, listActiveWarSides } from '../../repositories/premier/premierWarRepository.js';
+import { loadLatestArmyPoints } from '../../repositories/premier/premierWarRepository.js';
 import { findSimulationTimeline } from '../../repositories/simulationUnSharedRepository.js';
 import { monthIndex } from '../../../../shared/government/foreignUnImfBundle.js';
 
 // Predlozi rezolucija i izlazak iz UN (REQ-SW-437, REQ-SW-446, REQ-SW-447, REQ-SW-565).
-async function planUnProposal(world, params, snapshot) {
-  const wars = await listActiveWarSides(world.simulationId);
+async function planUnProposal(world, params, snapshot, wars) {
   const points = await loadLatestArmyPoints(world.simulationId);
   const timeline = await findSimulationTimeline(world.simulationId);
   const nowMonthIndex = timeline ? monthIndex(timeline.current_year, timeline.current_month) : null;

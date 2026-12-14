@@ -42,7 +42,7 @@ function MinisterSection({ simulationId, post, canEdit, busy, onAppoint, onDismi
       </div>
       <span className="ui-eyebrow">Daje drzavi</span>
       <ContributionText post={post} />
-      {canEdit ? (
+      {canEdit && post.isPremier ? (
         <div className="gov-minister-actions">
           <GameButton disabled={busy} onClick={onAppoint}>Promijeni</GameButton>
           <GameButton variant="ghost" disabled={busy} onClick={onDismiss}>Razrijesi</GameButton>
