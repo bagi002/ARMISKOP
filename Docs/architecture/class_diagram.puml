@@ -9531,6 +9531,10 @@ class MinistryDirectiveCore506 <<module>> {
   +normalize(input) : investSurplus
   +runSurplusStage(plan, pot, directive, runner)
 }
+class MinistryDirectiveUi506 <<frontend>> {
+  +describeDirective(ministry, directive, input) : ciljevi i stanje investSurplus
+}
+MinistryDirectiveUi506 ..> MinistryDirectiveCore506
 class IndustryPlannerSurplus506 <<module>> {
   +runIndustrySurplus(plan) : nivoi po povratu, nove fabrike
 }

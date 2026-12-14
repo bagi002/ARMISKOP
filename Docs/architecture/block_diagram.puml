@@ -2129,6 +2129,8 @@ component "Budget Cycle Planner\n(neto zelja bez viska kase, ostatak priliva kas
 component "General Force Mix\n(vodstvo: 1.1 x najjaci susjed iz viska; REQ-SW-508)" as Lead508
 component "Defense Budget Planner\n(ostatak nerasporedjenog vojskama po tezini; REQ-SW-509)" as DefenseTransfer509
 SurplusPlanners506 --> SurplusCore506
+component "Pregled mandata\n(opis ciljeva stila i zasebno stanje ulaganja viska)" as MandateSurplusUi506
+MandateSurplusUi506 --> SurplusCore506
 Lead508 --> ArmsRace503
 DefenseTransfer509 --> Lead508
 

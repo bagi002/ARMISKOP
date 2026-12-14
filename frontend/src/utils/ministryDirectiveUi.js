@@ -30,6 +30,11 @@ function describeDirective(ministry, directive, input) {
   const potLabel = findMinistryDirectiveSpec(ministry).potLabel;
   const does = normalized.goals.filter((goal) => goal.enabled).map((goal) => goalRule(ministry, goal));
   const doesNot = normalized.goals.filter((goal) => !goal.enabled).map((goal) => goalRule(ministry, goal));
+  if (normalized.investSurplus) {
+    does.push('Može ulagati višak i poslije ciljeva stila, kada uslovi mandata to dozvole');
+  } else {
+    doesNot.push('Ne ulaže višak poslije izvršavanja ciljeva');
+  }
   const money = `Cim stigne prihod poteza, trosi najvise ${normalized.budgetSharePercent}% budzeta ${potLabel} (ovog poteza oko ${formatEur(resolveMinisterBudget(normalized, input.pot))})`;
   does.push(normalized.reserve > 0 ? `${money}, a ${formatEur(normalized.reserve)} ostavlja u rezervi` : money);
   if (ministry === 'education' && input.upkeep > 0) does.push(`Uvek ostavlja ${formatEur(input.upkeep)} za odrzavanje univerziteta`);

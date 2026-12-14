@@ -6638,7 +6638,7 @@
     ulaganje (rashod "ulaganje u infrastrukturu", cena poena
     0.1 * max(P, 1000) * (1 + L/100) sa popustom vlade Graditelj).
     Ministar sme da ulaze i delove poena. Stilovi: Uravnotezen (50%, cuva i
-    dize zaostale), Cuvar (30%, samo sprecava propadanje), Graditelj (70%,
+    dize zaostale), Cuvar (30%, cuvanje kao cilj stila), Graditelj (70%,
     sva tri cilja). Ciljevi po prioritetu: Cuvanje infrastrukture (tacno
     onoliko koliko grad izgubi u potezu, prvo najveci gradovi), Podizanje
     zaostalih (gradovi ispod cilja, podrazumevano 50, dizu se do cilja,
@@ -6662,7 +6662,7 @@
     gradnja 150.000). Ministar uvek ostavlja u kasi iznos odrzavanja
     univerziteta za taj potez (sa popustom Rektora), pored zadate rezerve.
     Univerziteti u okupiranim gradovima (zatvoreni) se preskacu. Stilovi:
-    Uravnotezen (50%), Cuvar (30%, samo cuva nivoe), Razvoj (80%, sto vise
+    Uravnotezen (50%), Cuvar (30%, cuvanje nivoa kao cilj stila), Razvoj (80%, sto vise
     diplomaca). Ciljevi po prioritetu: Cuvanje nivoa (tacno XP potreban da
     univerzitet ne padne nivo, prvo najjaci), Zavrsavanje nivoa (fali
     najvise zadati % nivoa), Vise diplomaca (nivo sa najvise novih
@@ -9530,7 +9530,10 @@
     ne ostane zarobljena. U fazi viska se privremeno skidaju i limiti maxPerCity / maxPerFactory /
     maxPerUniversity, da kasa ne raste bez kraja kada su obicni ciljevi vec ispunjeni (npr. svi gradovi
     iznad raise_low, a maxPerCity x broj gradova manji od priliva). Mandat ima polje investSurplus
-    (podrazumijevano ukljuceno). Zelja ministarstva u predlogu budzeta (REQ-SW-413) racuna se bez faze viska.
+    (podrazumijevano ukljuceno), nezavisno od izabranog stila. Opis Cuvara
+    navodi cuvanje kao cilj stila, a Pregled mandata zasebno navodi je li
+    ulaganje viska omoguceno. Zelja ministarstva u predlogu budzeta
+    (REQ-SW-413) racuna se bez faze viska.
 
 - id: REQ-SW-507
   name: Premijer umanjuje zelju kase koju vec pokriva visak

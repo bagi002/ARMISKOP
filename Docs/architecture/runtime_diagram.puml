@@ -3378,6 +3378,7 @@ end
 
 ' REQ-SW-506..509: ulaganje viska kase ministara, vodstvo vojske
 group REQ-SW-506 ulaganje viska ministara
+  Frontend -> Frontend : Pregled prikazuje ciljeve stila i stanje investSurplus odvojeno
   Backend -> Backend : applyMinisterTurns -> planMinistry -> ciljevi mandata
   Backend -> Backend : runSurplusStage(min(ostatak, 25% kase)) -> Ulaganje viska (nivoi, novi objekti)
   Backend -> Backend : executor -> debitStateBudget po akciji

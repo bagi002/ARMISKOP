@@ -1701,6 +1701,8 @@ Kada su ukljucene sve opcije upravljanja, drzava sama radi i radnje koje je rani
   teritorije na povezanim celijama ustupajuce strane; celije postaju zvanicna teritorija obnovljene drzave, a
   najveci grad postaje glavni. Obnovljena drzava ne mora biti ucesnik rata.
 
+- Pregled mandata ministara odvojeno prikazuje ciljeve stila i ulaganje viška. Čuvar čuva nivoe kao cilj stila, a ulaganje viška zavisi od stanja mandata (REQ-SW-506).
+
 ### Istorijska imena drzava (REQ-SW-709)
 - Scenario mape (`nameSchedule`) moze mijenjati ime drzave od neke godine i/ili posle dogadjaja: izlazak iz
   konfederacije (`independence`) ili federacija sa najvise 2 clanice (`federation_rump`). Uz ime se moze
