@@ -3085,7 +3085,7 @@ component "simulationWarPeaceZoneRepository" as PeaceZones767
 PeaceUi767 --> WarPeace767 : obim i status republike
 PremierPeace763 --> WarPeace767 : primirje ili izricit ishod
 WarPeace767 --> SecessionSettlement767 : potpisnici, clanstvo, kriza
-Independence523 --> SecessionSettlement767 : provjera 12 poteza od povratka
+Independence523 --> SecessionSettlement767 : sacuvana prava clanstva
 component "reintegrationTermsRepository" as Reintegration136
 component "Članstvo UN i diplomatski odnosi" as UnRelations136
 SecessionSettlement767 --> Reintegration136 : uslovi prisilnog povratka
@@ -3168,6 +3168,16 @@ component "joinVotePolicy (shared)\n(podrska poslije ustanka)" as JoinPolicy775
 JoinVote775 --> Uprisings775
 JoinVote775 --> JoinPolicy775
 
+' REQ-SW-786 / 787 / 788
+component "secessionOpportunityService\n(pogodan trenutak AI republike)" as Moment787
+component "secessionOpportunityRepository\n(otcjepljenja, ratovi KF, povratak)" as MomentData787
+component "secessionOpportunityPolicy (shared)" as MomentPolicy787
+component "concessionPressurePolicy (shared)\n(mali ustupci -> brza teznja)" as Pressure788
+ForeignTurn434 --> Moment787
+Moment787 --> MomentData787
+Moment787 --> MomentPolicy787
+ScheduleSvc670 --> Pressure788
+Pressure788 --> Schedule670
 ' REQ-SW-782 / REQ-SW-783
 component "warMandateRules (shared)\n(tampon, teska povreda, maticna drzava)" as Rules782
 component "unWarContextRepository\n(kriza nezavisnosti, prekrseni sporazumi, tabla nadzora)" as WarContext782

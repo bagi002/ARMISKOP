@@ -70,10 +70,15 @@ async function updateConfederationContribution(simulationId, memberId, contribut
   );
 }
 
+// Bitka clanice u ratu u kojem ucestvuje i njena KF. Rat koji clanica vodi bez KF (npr. protiv ustanika)
+// ne sprecava proglasenje nezavisnosti (REQ-SW-786).
 async function hasActiveBattle(simulationId, stateId) {
   const [row] = await all(
-    "SELECT id FROM simulation_battles WHERE simulation_id = ? AND status = 'active' AND (attacker_state_id = ? OR defender_state_id = ?) LIMIT 1;",
-    [simulationId, stateId, stateId]
+    `SELECT b.id FROM simulation_battles b
+       JOIN simulation_confederation_members m ON m.simulation_id = b.simulation_id AND m.member_state_id = ?
+       JOIN simulation_war_participants p ON p.war_id = b.war_id AND p.state_id = m.confederation_state_id AND p.status = 'active'
+      WHERE b.simulation_id = ? AND b.status = 'active' AND ? IN (b.attacker_state_id, b.defender_state_id) LIMIT 1;`,
+    [stateId, simulationId, stateId]
   );
   return Boolean(row);
 }

@@ -11814,7 +11814,6 @@ class WarPeaceRepository767 <<module>> {
 WarPeaceRepository767 --> SecessionSettlementRepository767
 class SecessionSettlementRepository767 <<module>> {
   +loadSecessionSettlement(simulationId, warId, payload, participants)
-  +hasRecentReintegration(simulationId, confederationId, republicId, turnNumber): 12 poteza od povratka
   +resolveSecessionSettlement(crisis, outcome)
 }
 class ReintegrationTermsRepository136 <<module>> {
@@ -11986,6 +11985,32 @@ class JoinVoteService775 <<module>> {
 }
 JoinVoteService775 --> JoinVotePolicy775
 
+' REQ-SW-786 / 787 / 788
+class SecessionOpportunityPolicy787 <<shared>> {
+  +SECESSION_OPPORTUNITY
+  +findSecessionOpportunity({ secessions, wars, forceRatio, turnNumber, returnedTurn })
+  +wantsOpportuneSecession({ independenceDesire, relation })
+}
+class SecessionOpportunityRepository787 <<repository>> {
+  +listOtherSecessions(simulationId, confederationId, republicId)
+  +listConfederationWars(simulationId, confederationId, republicId)
+  +findLastReintegrationTurn(simulationId, confederationId, republicId)
+}
+class SecessionOpportunityService787 <<service>> {
+  +loadSecessionMoment(simulationId, confederationId, republicId)
+  +planOpportuneSecession(simulationId, republicId, membership)
+}
+class ConcessionPressurePolicy788 <<shared>> {
+  +CONCESSION_PRESSURE
+  +concessionDeprivation(rights)
+  +concessionPressure(independenceDesire, rights)
+  +advanceStanceUnderPressure(current, schedule, year, rights)
+}
+SecessionOpportunityService787 --> SecessionOpportunityPolicy787
+SecessionOpportunityService787 --> SecessionOpportunityRepository787
+ConfederationMemberWarSyncService694 ..> SecessionOpportunityService787
+ConcessionPressurePolicy788 ..> MemberStanceSchedulePolicy670
+MemberStanceScheduleService670 ..> ConcessionPressurePolicy788
 ' REQ-SW-782 / REQ-SW-783
 class WarMandateRules782 <<module>> {
   +evaluateWarMandate(war, { side, missionMode }): { allowed, code, reason }
