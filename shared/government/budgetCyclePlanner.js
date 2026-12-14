@@ -1,7 +1,7 @@
 import { allocateLargestRemainder } from '../economy/largestRemainder.js';
 import { applyMinimumShares, resolveMinimumShares } from '../economy/stateBudgetMinimumPolicy.js';
 import { BUDGET_KEYS, STATE_BUDGET, completeShares, resolveBudgetLabel } from '../economy/stateBudgetPolicy.js';
-import { applyPriorityFloors, withPriorityMinimums } from './budgetPriorityFloor.js';
+import { applyPriorityFloors, describePriority, withPriorityMinimums } from './budgetPriorityFloor.js';
 import { resolveProfileWeight } from './strategyProfiles.js';
 
 // Civilna ministarstva smiju primati priliv preko zelja; vojska i spoljni ne (REQ-SW-507, REQ-SW-549).
@@ -37,7 +37,9 @@ function resolveDesiredCap(mandatoryCycle, currentIncomeCycle, totalIncomeCycle 
 }
 
 // Visak kase iznad obaveza ciklusa (REQ-SW-506): zelja koju vec pokriva stanje kase ne trazi nov priliv.
+// Namjenska rezerva (priority) nije slobodan visak: njena zelja je vec samo ono sto fali (REQ-SW-758).
 function resolveBalanceSurplus(input, key) {
+  if (input.proposals[key]?.priority) return 0;
   return Math.max(0, money(input.balances[key]) - money(input.mandatoryNext[key]) * input.cycleTurns) * BALANCE_CREDIT;
 }
 
@@ -151,7 +153,10 @@ function planStateBudget(input) {
     currentShare: current[key],
     share: current[key]
   }));
-  if (incomeCycle <= 0) return { shares: current, lines, notes: ['Nema ocekivanog priliva; procenti ostaju isti.'] };
+  if (incomeCycle <= 0) {
+    const waiting = lines.filter((line) => line.priority).map((line) => describePriority(line, 0, 'nema priliva'));
+    return { shares: current, lines, notes: ['Nema ocekivanog priliva; procenti ostaju isti.', ...waiting] };
+  }
   const mandatory = mandatoryPercents(needs, incomeCycle);
   const remaining = 100 - mandatory.reduce((sum, value) => sum + value, 0);
   const { split, leftover, investFallback, floors, priorityNotes } = applyPriorityFloors(

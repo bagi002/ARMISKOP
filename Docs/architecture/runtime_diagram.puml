@@ -4970,4 +4970,14 @@ alt preko limita
   WeaponRepo755 --> General756 : 409 confederation_weapon_denied
 end
 
+' REQ-SW-758: prikaz rezerve za prvi univerzitet
+participant "presentStateBudgets" as Budgets758
+participant "firstUniversityReserveService" as Reserve758
+Budgets758 -> Reserve758 : withFirstUniversityReserve(budgets)
+alt drzava nema univerzitet
+  Reserve758 --> Budgets758 : universityReserve { target, reserved, missing, reason }
+else ima univerzitet
+  Reserve758 --> Budgets758 : bez izmjene
+end
+
 @enduml

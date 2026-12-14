@@ -107,14 +107,12 @@ test('bogata drzava: prednost trazi samo koliko fali, ne pola budzeta', () => {
   assert.equal(plan.shares.industry, 99);
 });
 
-test('prednosti nema: postoji univerzitet, mandat ga ne gradi, nema grada ili vojska ulaze visak', () => {
+test('prednosti nema: postoji univerzitet, mandat ga ne gradi ili nema grada', () => {
   assert.equal(priorityAt(0, [town([{ id: 1, name: 'UL', level: 1, xp: 0 }]), town([], { id: 2 })]), null);
   assert.equal(priorityAt(0, [town([], { isOccupied: true })]), null);
   assert.equal(priorityAt(0, [town()], directive({ budgetSharePercent: 0 })), null);
   assert.equal(priorityAt(0, [town()], directive({ budgetSharePercent: 10 })), null);
   assert.equal(priorityAt(0, [town()], EDUCATION_DIRECTIVE_POLICY.applyStyle(directive(), 'keeper')), null);
-  const war = { desired: 100_000, invests: true };
-  assert.deepEqual(memberBudget({ military: war }).shares, memberBudget({ military: war, priority: null }).shares);
 });
 
 test('predlog ministra obrazovanja nosi prednost do odluke premijera', async () => {

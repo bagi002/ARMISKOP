@@ -12,6 +12,7 @@ import {
 import { findSimulationEconomyHeader } from '../../repositories/simulationEconomyReadRepository.js';
 import { loadStateTurnIncomes } from '../../repositories/simulationStateIncomeRepository.js';
 import { loadStateDebts } from './stateDebtsLoader.js';
+import { withFirstUniversityReserve } from '../premier/firstUniversityReserveService.js';
 import { buildStateIncomeForecast } from './stateIncomeForecast.js';
 import { buildStateObligationForecast, buildStateUnStatus } from './stateObligationForecast.js';
 
@@ -31,12 +32,12 @@ async function resolveStatePlan(stateId, forecast) {
   return { balances, plan };
 }
 
-async function presentStateBudgets(stateId, forecast) {
+async function presentStateBudgets(simulationId, stateId, forecast) {
   const resolved = await resolveStatePlan(stateId, forecast);
   if (!resolved) return { enabled: false, categories: [], expectedIncome: forecast.expectedIncome, total: 0 };
   const { balances, plan } = resolved;
   const shares = await loadBudgetShares(stateId);
-  return {
+  return withFirstUniversityReserve(simulationId, stateId, {
     enabled: true,
     expectedIncome: forecast.expectedIncome,
     total: BUDGET_KEYS.reduce((sum, key) => sum + balances[key], 0),
@@ -48,7 +49,7 @@ async function presentStateBudgets(stateId, forecast) {
       minimumShare: plan.minimums[key],
       mandatory: plan.mandatory[key]
     }))
-  };
+  });
 }
 
 // Pocetak obracuna poteza: kasa ciji procenat ne pokriva obavezne rashode automatski se koriguje.

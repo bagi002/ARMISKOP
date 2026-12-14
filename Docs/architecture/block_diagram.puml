@@ -3036,4 +3036,10 @@ WeaponGate754 --> WeaponRepo754
 WeaponAi756 --> WeaponRepo754
 WeaponUi754 --> WeaponPolicy754
 
+' REQ-SW-758: namjenska rezerva za prvi univerzitet
+component "firstUniversityReserveService\n(rezervisano, fali, razlog na prikazu budzeta)" as UniReserve758
+component "StateBudgetPotTile\n(kasa Obrazovanje)" as PotTile758
+UniReserve758 --> FirstUni736 : resolveFirstUniversityReserve
+PotTile758 --> UniReserve758 : universityReserve
+
 @enduml
