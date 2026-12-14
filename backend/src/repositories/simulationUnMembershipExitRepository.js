@@ -78,6 +78,18 @@ async function clearPendingUnVotesOfState(simulationId, stateId) {
   );
 }
 
+// Pozivalac upravlja transakcijom i provjerava ovlašćenja.
+async function removeUnMembership(simulationId, stateId, exitMode, timelineRow) {
+  const result = await run(
+    'DELETE FROM simulation_un_memberships WHERE simulation_id = ? AND state_id = ?;',
+    [simulationId, stateId]
+  );
+  if (!result.changes) return;
+  await clearPendingUnVotesOfState(simulationId, stateId);
+  await logUnMembershipEvent(simulationId, stateId, exitMode, timelineRow);
+  await refreshPendingUnVotes(simulationId, timelineRow);
+}
+
 async function endUnMembership(simulationId, stateId, payload) {
   await ensureSimulationExists(simulationId);
   const exitMode = normalizeMembershipExitMode(payload?.mode);
@@ -98,17 +110,7 @@ async function endUnMembership(simulationId, stateId, payload) {
   await run('BEGIN TRANSACTION;');
 
   try {
-    await run(
-      `
-        DELETE FROM simulation_un_memberships
-        WHERE simulation_id = ? AND state_id = ?;
-      `,
-      [simulationId, stateId]
-    );
-
-    await clearPendingUnVotesOfState(simulationId, stateId);
-    await logUnMembershipEvent(simulationId, stateId, exitMode, timelineRow);
-    await refreshPendingUnVotes(simulationId, timelineRow);
+    await removeUnMembership(simulationId, stateId, exitMode, timelineRow);
     await run('COMMIT;');
   } catch (error) {
     await run('ROLLBACK;');
@@ -118,4 +120,4 @@ async function endUnMembership(simulationId, stateId, payload) {
   return findSimulationById(simulationId);
 }
 
-export { MEMBERSHIP_EXIT_MODES, endUnMembership };
+export { MEMBERSHIP_EXIT_MODES, endUnMembership, removeUnMembership };
