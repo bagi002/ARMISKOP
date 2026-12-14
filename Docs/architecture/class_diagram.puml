@@ -11936,4 +11936,19 @@ class TreatyCandidates773 <<module>> {
 }
 PassageContext773 --> ForeignPassagePolicy773
 
+' REQ-SW-774
+class WarSupplyPolicy774 <<module>> {
+  +WAR_SUPPLY_MIN_RIFLES = 1000
+  +selectUrgentBatches(contracts, riflesByState): Set
+}
+class TurnWarSupply774 <<module>> {
+  +loadUrgentBatchIds(context): Set
+  +expediteUrgentBatches(context, urgentBatchIds)
+}
+class PortfolioPolicy774 <<module>> {
+  +UNDERSERVED_MAX_PRODUCERS = 2
+  +isUnderservedCategory({ producers, entrants, supply })
+}
+TurnWarSupply774 --> WarSupplyPolicy774
+
 @enduml

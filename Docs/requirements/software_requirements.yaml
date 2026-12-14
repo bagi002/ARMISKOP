@@ -14484,3 +14484,20 @@
     (to_receiver), prihvata se ako je prolaz njoj potreban. Isto vazi za
     ponude igraca. Postojeci sporazumi traju do isteka, a prolaz iz mirnog
     izlaska iz konfederacije (REQ-SW-530) se ne mijenja.
+
+- id: REQ-SW-774
+  name: Hitno naoruzavanje u ratu i ulazak u kategoriju sa nestasicom
+  status: In Review
+  refines: REQ-022
+  description: >
+    Issue #148. Drzava koja je u aktivnom ratu sa manje od 1000 pusaka ima
+    prednost u proizvodnji: njene najranije otvorene serije pusaka, dok zbir
+    oruzja vojske i tih serija ne dostigne 1000, rade se ispred ostalih
+    ugovora iste firme. Kada je hitna serija gotova, preostale rate do roka
+    isporuke placaju se odmah i serija se isporucuje u istom potezu; bez novca
+    u budzetu vojske ostaje ugovoreni rok. Prednost prestaje krajem rata. Cijena
+    i kolicina ugovora se ne mijenjaju. Trziste: kategorija sa ozbiljnom
+    nestasicom u kojoj su najvise 2 proizvodjaca, racunajuci i firme koje vec
+    pripremaju ulazak, dobija isti dodatak koristi ulaska kao ispraznjena
+    kategorija (REQ-SW-237), a u oba slucaja rizik ulaska se racuna upola.
+    Ulazak najavljen u istoj sjednici vide firme koje odlucuju poslije.

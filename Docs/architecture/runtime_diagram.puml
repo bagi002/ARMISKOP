@@ -5123,4 +5123,17 @@ Passage773 -> PassagePolicy773 : resolvePassageNeed (rat, plan rata, egzil)
 Treaty773 -> Passage773 : decideOffer(ponuda)
 Passage773 -> PassagePolicy773 : resolvePassageInterest, decidePassageOffer
 
+' REQ-SW-774: hitno naoruzavanje i ulazak u kategoriju sa nestasicom
+participant "procurementTurnService" as Procurement774
+participant "turnWarSupply" as WarSupply774
+participant "warSupplyPolicy" as WarPolicy774
+participant "turnProduction" as Production774
+participant "companyBoardService" as Board774
+Procurement774 -> WarSupply774 : loadUrgentBatchIds
+WarSupply774 -> WarPolicy774 : selectUrgentBatches (rat, puske < 1000)
+Procurement774 -> Production774 : hitne serije ispred ostalih ugovora
+Procurement774 -> WarSupply774 : expediteUrgentBatches (rate odmah, rok = ovaj potez)
+Procurement774 -> Procurement774 : processDeliveries
+Board774 -> Board774 : registerEntrants (najavljeni ulasci u kategoriju)
+
 @enduml

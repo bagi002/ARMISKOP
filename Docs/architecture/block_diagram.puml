@@ -3140,4 +3140,14 @@ component "foreignPassagePolicy (shared)" as PassagePolicy773
 Treaty773 --> Passage773
 Passage773 --> PassagePolicy773
 
+' REQ-SW-774
+component "procurementTurnService" as Procurement774
+component "turnWarSupply\n(hitne serije drzave u ratu)" as WarSupply774
+component "warSupplyPolicy" as WarPolicy774
+component "agentStrategicOptions" as Options774
+component "portfolioPolicy\n(premalo proizvodjaca)" as Portfolio774
+Procurement774 --> WarSupply774
+WarSupply774 --> WarPolicy774
+Options774 --> Portfolio774
+
 @enduml

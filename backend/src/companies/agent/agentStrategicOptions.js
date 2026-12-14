@@ -1,7 +1,7 @@
 import { CAPACITY_RULES, CATEGORY_ENTRY_COOLDOWN_TURNS, COMPANY_CATEGORIES, MAX_PARALLEL_PROJECTS } from '../companyConstants.js';
 import { buildExpansionOption, resolveGrowthRoom } from '../capacityPolicy.js';
 import { resolveReferenceProduct } from '../productCostPolicy.js';
-import { isVacantCategory, resolveCategoryAttractiveness, resolveCategoryCapability } from '../portfolioPolicy.js';
+import { isUnderservedCategory, isVacantCategory, resolveCategoryAttractiveness, resolveCategoryCapability } from '../portfolioPolicy.js';
 import { chooseSuccessorType, resolveProjectCost, resolveProjectTurns, resolveProjectedTech } from '../successorPolicy.js';
 import { resolveCategoryEntry, resolveResearchGain } from '../technologyPolicy.js';
 import { countProductionPortfolio, lineOptions, resolvePivotSalvage } from './agentAssetOptions.js';
@@ -11,6 +11,8 @@ import { resolveBottleneck, resolveContractCoverage, resolveExpansionScale, summ
 const CATEGORY_ENTRY_RISK = Object.freeze({ base: 0.1, costWeight: 0.2 });
 // Blag dodatak koristi rasta i profita za ulazak u ispraznjenu kategoriju (REQ-SW-237); prag, finansiranje i rizik ostaju.
 const VACANT_CATEGORY_BONUS = Object.freeze({ growth: 0.1, profit: 0.1 });
+// Ozbiljna nestasica uz premalo proizvodjaca garantuje prodaju, pa je ulazak manji rizik (REQ-SW-774).
+const SHORTAGE_ENTRY_RISK_SHARE = 0.5;
 // Istrazivanje ima smisla dok T nije daleko ispred proizvoda; dalje prednost ima razvoj (REQ-SW-199).
 const RESEARCH_MAX_TECH_LEAD = 0.15;
 
@@ -119,16 +121,18 @@ function categoryEntryOptions(snapshot, params, weights) {
     const fundable = cost <= fund + pivot.covered + 1e-6;
     const cashCost = Math.max(0, cost - pivot.covered);
     // Rizik raste sa udelom troska u novcu firme, uz osnovnu neizvesnost novog trzista (REQ-SW-200).
-    const risk = CATEGORY_ENTRY_RISK.base + CATEGORY_ENTRY_RISK.costWeight * Math.min(1, cashCost / Math.max(1, Number(snapshot.company.cash || 0)));
     const vacant = isVacantCategory(stats);
-    const bonus = vacant ? VACANT_CATEGORY_BONUS : { growth: 0, profit: 0 };
+    const underserved = isUnderservedCategory(stats);
+    const baseRisk = CATEGORY_ENTRY_RISK.base + CATEGORY_ENTRY_RISK.costWeight * Math.min(1, cashCost / Math.max(1, Number(snapshot.company.cash || 0)));
+    const risk = baseRisk * (vacant || underserved ? SHORTAGE_ENTRY_RISK_SHARE : 1);
+    const bonus = vacant || underserved ? VACANT_CATEGORY_BONUS : { growth: 0, profit: 0 };
     return {
       optionId: `enter:${category}`, type: 'ENTER_CATEGORY', category, cost, turns: resolveProjectTurns('category', entry.costMultiplier),
       entryLevel: entry.level, sourceCategory: entry.sourceCategory, attractiveness, capability, score,
-      salvageLines: pivot.lines, cashCost, vacant,
+      salvageLines: pivot.lines, cashCost, vacant, underserved,
       recommended: score >= params.categoryEntryThreshold && fundable && countProductionPortfolio(snapshot) < params.portfolioWidth,
       utility: resolveOptionUtility({ benefits: { growth: score + bonus.growth, innovation: 0.3, profit: 0.2 * attractiveness + bonus.profit }, weights, risk, riskAversion: params.riskAversion }),
-      reason: `privlacnost ${attractiveness.toFixed(2)} x sposobnost ${capability.toFixed(2)}${vacant ? '; trziste bez proizvodjaca uz ozbiljnu nestasicu' : ''}${pivot.lines.length > 0 ? `; prodaja ${pivot.lines.length} linije iz kategorija u zetvi` : ''}`
+      reason: `privlacnost ${attractiveness.toFixed(2)} x sposobnost ${capability.toFixed(2)}${vacant ? '; trziste bez proizvodjaca uz ozbiljnu nestasicu' : underserved ? '; premalo proizvodjaca uz ozbiljnu nestasicu' : ''}${pivot.lines.length > 0 ? `; prodaja ${pivot.lines.length} linije iz kategorija u zetvi` : ''}`
     };
   }).filter((option) => option.score >= params.categoryEntryThreshold * 0.8);
 }

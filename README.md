@@ -673,8 +673,12 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
     umesto samo korekcije cena, pa rasprodajni popusti ne skrivaju ispraznjeno trziste; kada u kategoriji niko
     ne moze da proizvodi, deo "konkurencija" je pun bez obzira na ranije udele.
   - ulazak u ispraznjenu kategoriju (REQ-SW-237: niko ne proizvodi niti moze proizvoditi, a nestasica je ozbiljna;
-    ostaci u rasprodaji se ne racunaju) dobija blag dodatak korisnosti (+0,1 rast i +0,1 profit); rizik, prag,
+    ostaci u rasprodaji se ne racunaju) dobija blag dodatak korisnosti (+0,1 rast i +0,1 profit); prag,
     finansiranje i jedna kapitalna odluka po sjednici ostaju isti.
+  - ozbiljna nestasica uz najvise 2 proizvodjaca (REQ-SW-774, racunaju se i firme koje pripremaju ulazak) daje isti
+    dodatak; u oba slucaja rizik ulaska racuna se upola.
+  - drzava u ratu sa manje od 1000 pusaka (REQ-SW-774) ima prednost u proizvodnji do te kolicine, a gotova serija
+    joj se placa i isporucuje odmah ako vojska ima novca.
   - prazna kategorija (REQ-SW-291): kada nijedna firma ne moze da proizvodi, racuna se bar kao obicna nestasica
     (blago privlacnija za ulazak, bez prisilnog ulaska); firma koja je ranije proizvodila kategoriju ulazi ponovo
     sa nivoom max(T, 80% najviseg dostignutog) i 20% jeftinijim ulaskom.

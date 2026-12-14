@@ -40,6 +40,15 @@ function isVacantCategory(input) {
   return input.producers !== undefined && Number(input.producers) === 0 && Boolean(input.supply?.severe);
 }
 
+// Ozbiljna nestasica uz premalo proizvodjaca (REQ-SW-774); firme koje vec pripremaju ulazak broje se kao proizvodjaci,
+// da sve ne udju u istu kategoriju odjednom.
+const UNDERSERVED_MAX_PRODUCERS = 2;
+
+function isUnderservedCategory(input) {
+  const producers = Number(input.producers ?? 0);
+  return producers > 0 && Boolean(input.supply?.severe) && producers + Number(input.entrants ?? 0) <= UNDERSERVED_MAX_PRODUCERS;
+}
+
 // A_c = 0,30 velicina + 0,20 rast + 0,20 nestasica + 0,15 (1 - HHI) + 0,15 signali; zatvoreni deo se oduzima.
 function resolveCategoryAttractiveness(input) {
   const size = Math.min(1, Math.max(0, Number(input.sizeShare || 0) * 3));
@@ -78,6 +87,7 @@ function resolveHarvestedCategories({ companyId, categories, products, lines, co
 export {
   PORTFOLIO_LABELS,
   classifyProduct,
+  isUnderservedCategory,
   isVacantCategory,
   resolveCategoryAttractiveness,
   resolveCategoryCapability,

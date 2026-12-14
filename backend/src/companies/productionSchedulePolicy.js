@@ -10,6 +10,7 @@ function resolveChangeKind(line, product, productsById) {
   return current.family === product.family ? 'version' : 'family';
 }
 
+// Hitna serija za drzavu u ratu bez pusaka ide ispred ostalih ugovora (REQ-SW-774).
 // Probna serija novog proizvoda finansira se i radi kao ugovorni rad, odmah posle ugovora (REQ-SW-201).
 function isCommittedOrder(order, productsById) {
   return Boolean(order.contractBatchId) || productsById.get(Number(order.productId))?.phase === 'trial';
@@ -20,6 +21,7 @@ function sortOrders(orders, productsById) {
     const leftContract = left.contractBatchId ? 0 : isCommittedOrder(left, productsById) ? 1 : 2;
     const rightContract = right.contractBatchId ? 0 : isCommittedOrder(right, productsById) ? 1 : 2;
     return leftContract - rightContract
+      || Number(Boolean(right.urgent)) - Number(Boolean(left.urgent))
       || Number(left.dueTurn ?? 9999) - Number(right.dueTurn ?? 9999)
       || Number(left.id) - Number(right.id);
   });

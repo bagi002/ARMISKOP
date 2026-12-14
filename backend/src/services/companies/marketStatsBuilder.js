@@ -41,7 +41,9 @@ function buildCategoryStats(category, context) {
     offersCount: offers.length,
     supply,
     companies: new Set(offers.map((product) => product.companyId)).size,
-    producers
+    producers,
+    entrants: new Set((context.projects ?? []).filter((project) => project.status === 'active' && project.projectType === 'category'
+      && project.category === category).map((project) => project.companyId)).size
   };
 }
 

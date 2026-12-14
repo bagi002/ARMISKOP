@@ -69,4 +69,4 @@ async function processInstallments(simulationId, contracts, turn) {
   }
 }
 
-export { processInstallments };
+export { payInstallment, processInstallments };
