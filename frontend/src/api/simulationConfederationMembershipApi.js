@@ -14,4 +14,12 @@ async function admitConfederationMember(simulationId, stateId, body) {
   });
 }
 
-export { admitConfederationMember, fetchConfederationMembership };
+async function openConfederationRightsProposal(simulationId, stateId) {
+  return requestWarApi(`/simulations/${simulationId}/states/${stateId}/confederation-rights-proposal`, {
+    method: 'POST',
+    body: {},
+    fallbackMessage: 'Predlog uslova nije otvoren.'
+  });
+}
+
+export { admitConfederationMember, fetchConfederationMembership, openConfederationRightsProposal };

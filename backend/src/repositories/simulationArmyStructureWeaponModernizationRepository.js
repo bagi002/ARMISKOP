@@ -8,7 +8,7 @@ import {
 import { run } from '../config/database.js';
 import { STATE_EXPENSE } from '../../../shared/economy/stateExpensePolicy.js';
 import { recordStateExpense } from './simulationStateExpenseRepository.js';
-import { findSimulationArmyStructureById } from './simulationArmyStructureReadRepository.js';
+import { presentChangedArmy } from './simulationArmyViewScope.js';
 import {
   ensureArmyInSimulation,
   ensureSimulationExists,
@@ -144,7 +144,7 @@ async function modernizeSimulationArmyWeaponStack(simulationId, armyId, stackId,
     throw error;
   }
 
-  return findSimulationArmyStructureById(simulationId, armyId);
+  return presentChangedArmy(simulationId, armyId);
 }
 
 export { modernizeSimulationArmyWeaponStack };

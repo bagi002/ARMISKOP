@@ -3,9 +3,15 @@ import { reconcileComposition } from '../../../shared/economy/index.js';
 import { listCitiesWithoutBirthShares, saveBirthShares } from './nationality/cityBirthShareRepository.js';
 import { loadStateNationalityMap } from './nationality/nationalityCatalogRepository.js';
 import { resolveCityOfficialStateId } from '../models/simulationCityOccupationModel.js';
+import { cachedTurnLoad } from '../config/turnReadCache.js';
 
 // Nacionalni sastav gradova (REQ-SW-209): Map(cityId -> Map(nationalityId -> broj stanovnika)).
-async function loadCityCompositions(simulationId) {
+// U potezu je rezultat zajednicki i samo za citanje (REQ-SW-792).
+function loadCityCompositions(simulationId) {
+  return cachedTurnLoad(`cityCompositions:${simulationId}`, () => readCityCompositions(simulationId));
+}
+
+async function readCityCompositions(simulationId) {
   const rows = await all(
     'SELECT city_id, nationality_id, population FROM simulation_city_population_nationalities WHERE simulation_id = ?;',
     [simulationId]
@@ -21,14 +27,14 @@ async function loadCityCompositions(simulationId) {
 
 async function writeCityComposition(simulationId, cityId, composition) {
   await run('DELETE FROM simulation_city_population_nationalities WHERE city_id = ?;', [cityId]);
-  for (const [nationalityId, population] of composition) {
-    if (population <= 0) continue;
-    await run(
-      `INSERT INTO simulation_city_population_nationalities (simulation_id, city_id, nationality_id, population)
-       VALUES (?, ?, ?, ?);`,
-      [simulationId, cityId, nationalityId, population]
-    );
-  }
+  const entries = [...composition].filter(([, population]) => !(population <= 0));
+  if (entries.length === 0) return;
+  // Svi redovi grada u jednoj naredbi, istim redom (REQ-SW-793).
+  await run(
+    `INSERT INTO simulation_city_population_nationalities (simulation_id, city_id, nationality_id, population)
+     VALUES ${entries.map(() => '(?, ?, ?, ?)').join(', ')};`,
+    entries.flatMap(([nationalityId, population]) => [simulationId, cityId, nationalityId, population])
+  );
 }
 
 function resolveHomeNationality(map, titular, city) {

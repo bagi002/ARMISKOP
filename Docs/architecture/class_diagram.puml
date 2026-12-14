@@ -3191,6 +3191,15 @@ ConfederationContributionsCard533 --> ConfederationRulesCard611 : rulesCard
 ConfederationRulesCard611 ..> ConfederationRulesService611
 ConfederationRulesService611 --> MemberRulesPolicy611
 ConfederationRulesGuard611 --> MemberRulesPolicy611
+class RightsDemandAvailability776 <<module>> {
+  +loadRightsDemandAvailability(simulationId, memberId)
+}
+class PlayerRightsProposals776 <<module>> {
+  +openPlayerRightsProposal(simulationId, memberId)
+  +createPlayerRightsProposals(simulationId)
+}
+PlayerRightsProposals776 --> RightsDemandAvailability776
+
 ' REQ-SW-614 / REQ-SW-646: AI republika trazi budzet/prava; pregled obaveza
 class RightsDemandPolicy614 <<shared>> {
   +isRightsDemandPulse({startYear, currentYear, currentMonth})
@@ -9114,9 +9123,10 @@ class PhaseCache476 <<repository>> {
 }
 class TurnReadCache742 <<config>> {
   +withTurnReadCache(task) : AsyncLocalStorage kontekst
-  -buildKey(query, params) : JSON [upit, [[tip, vrijednost]]]
+  -buildKey(params) : JSON [[tip, vrijednost]] po upitu
   +lookupRead(query, params) : {rows} | {store}
-  +noteWrite()
+  +noteWrite(query)
+  +cachedTurnLoad(key, loader)
 }
 TurnReadCache742 <.. DatabaseConnection742 : all/run
 class DatabaseConnection742 <<config>> {
@@ -9125,6 +9135,21 @@ class DatabaseConnection742 <<config>> {
 }
 SimulationNextTurnService742 ..> TurnReadCache742 : withTurnReadCache
 class SimulationNextTurnService742 <<service>>
+class TurnReadCacheSchema791 <<config>> {
+  +loadTurnReadSchema(readRows) : {tables, affectedBy} | null
+  +parseWrite(query) : {none} | {table, deletes} | {all}
+}
+class TurnLoadMemo792 <<config>> {
+  +memoizeLoad(state, key, loader)
+  +clearLoads(state, tables)
+  -deepFreeze(value)
+}
+class ArmyViewScope793 <<repository>> {
+  +withoutArmyView(work)
+  +presentChangedArmy(simulationId, armyId)
+}
+TurnReadCache742 ..> TurnReadCacheSchema791 : affectedBy
+TurnReadCache742 ..> TurnLoadMemo792 : cachedTurnLoad
 PremierPeaceService420 ..> WarEndPolicy472
 PremierPeaceService420 ..> PremierPeaceShared420
 PremierPeaceService420 ..> PendingDecisionRepository378 : listDecisionsByKindSince (pauza ponuda)

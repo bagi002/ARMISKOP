@@ -2,13 +2,8 @@ import {
   buildPeaceTerms, describePeaceTerms, pickGrantTarget, planConfederation, resolveSurplus, roundDown
 } from '../../../../shared/government/index.js';
 import {
-  describeRightsDemand, isRightsDemandPulse, planMemberRightsDemand
-} from '../../../../shared/confederation/index.js';
-import { all } from '../../config/database.js';
-import {
   findConfederationMembership, findStateFlags, hasActiveBattle, listConfederations
 } from '../../repositories/cabinet/cabinetLookupRepository.js';
-import { findMemberRules } from '../../repositories/confederation/confederationRulesRepository.js';
 import { loadMemberStrengths } from '../../repositories/confederation/memberStanceScheduleRepository.js';
 import { listOpenDecisionsByKind } from '../../repositories/government/pendingDecisionRepository.js';
 import { listRegularStateIds, loadLatestArmyPoints } from '../../repositories/premier/premierWarRepository.js';
@@ -26,6 +21,7 @@ import { listKinStandaloneStates } from './foreignKinStates.js';
 import { sharesConfederationNation } from './foreignConfederationKinship.js';
 import { loadStateGoalBias } from '../government/nationalGoalBiasService.js';
 import { uprisingAccessionBlock } from '../../repositories/confederation/uprisingConfederationRepository.js';
+import { planRightsDemand, sendAiRightsDemand } from '../confederation/aiRightsDemandService.js';
 
 // Grantovi, konfederacija i sablon mira (REQ-SW-438, REQ-SW-440, REQ-SW-441, REQ-SW-614, REQ-SW-645).
 
@@ -61,35 +57,6 @@ async function executeGrants({ simulationId, world, plan, report }) {
   }
 }
 
-async function loadSimulationCalendar(simulationId) {
-  const [row] = await all(
-    'SELECT start_year, current_year, current_month FROM simulations WHERE id = ?;',
-    [simulationId]
-  );
-  return row ? {
-    startYear: Number(row.start_year),
-    currentYear: Number(row.current_year),
-    currentMonth: Number(row.current_month)
-  } : null;
-}
-
-async function planRightsDemand(world, membership, params) {
-  const calendar = await loadSimulationCalendar(world.simulationId);
-  if (!calendar || !isRightsDemandPulse(calendar)) {
-    return { action: null, reason: 'Zahtjev za budzet/prava ide u januaru svake druge godine.' };
-  }
-  const pendingDemand = (await listOpenDecisionsByKind(world.simulationId, 'confederation_rights_demand'))
-    .some((decision) => Number(decision.payload.memberId) === world.stateId);
-  const membershipRules = await findMemberRules(world.simulationId, world.stateId);
-  return planMemberRightsDemand({
-    membership: { ...membership, ...membershipRules },
-    rules: membershipRules,
-    desiredContributionPercent: params.contributionPercent,
-    pendingDemand,
-    relation: membership.relation
-  });
-}
-
 async function planConfederationOption(world, params) {
   const self = await findStateFlags(world.simulationId, world.stateId);
   if (self?.isConfederation) return { actions: [], skipped: [], notes: ['Drzava je konfederacija; zahtjeve za pristup rjesava saglasnost.'] };
@@ -121,6 +88,14 @@ async function planConfederationOption(world, params) {
     leaveRelation: Number(params.leaveRelation ?? -20) + goalBias.leaveFloorAdjust()
   };
   const decision = planConfederation({ membership, candidates, pendingJoin, kinStates, atWar: world.enemies.size > 0 }, tunedParams);
+  const demand = membership ? await planRightsDemand(world, membership, params) : null;
+  // Vanredna ponuda ima priliku za odgovor prije odluke o otcjepljenju.
+  if (demand?.action && demand.window === 'extraordinary') {
+    return { actions: [{ ...demand, membership }], skipped: [], notes: [] };
+  }
+  if (demand?.pendingWindow === 'extraordinary') {
+    return { actions: [], skipped: [], notes: [demand.reason] };
+  }
   if (decision.action === 'declare_independence' && await hasActiveBattle(world.simulationId, world.stateId)) {
     return { actions: [], skipped: [`${decision.reason}: odlozeno, drzava je u aktivnoj bitci.`], notes: [] };
   }
@@ -130,7 +105,6 @@ async function planConfederationOption(world, params) {
   if (decision.action && !secessionBlocked) return { actions: [{ ...decision, membership }], skipped: [], notes: [] };
 
   if (membership) {
-    const demand = await planRightsDemand(world, membership, params);
     if (demand.action === 'rights_demand') {
       return { actions: [{ ...demand, membership }], skipped: [], notes: [] };
     }
@@ -147,30 +121,7 @@ async function executeConfederation({ simulationId, world, plan, params, report,
         return;
       }
       if (action.action === 'rights_demand') {
-        // Igrac-clanica dobija predlog uslova iz pulsa (REQ-SW-662); AI salje direktno premijeru KF.
-        const [owner] = await all(
-          'SELECT player_id FROM simulation_states WHERE simulation_id = ? AND id = ?;',
-          [simulationId, world.stateId]
-        );
-        if (owner?.player_id != null) return;
-        const request = action.request;
-        await withTransaction(() => createPendingDecision({
-          simulationId,
-          stateId: action.membership.confederationId,
-          post: 'foreign',
-          optionKey: 'foreign.consent',
-          kind: 'confederation_rights_demand',
-          payload: {
-            memberId: world.stateId,
-            memberName: world.stateName,
-            confederationName: action.membership.name,
-            contributionPercent: request.contributionPercent,
-            rules: request.rules,
-            currentContributionPercent: action.membership.contributionPercent
-          },
-          summary: `${world.stateName} trazi od ${action.membership.name}: ${describeRightsDemand(request)}.`,
-          visibleTurn: turnNumber
-        }));
+        await sendAiRightsDemand(simulationId, world.stateId, action);
         return;
       }
       const payload = { memberId: world.stateId, memberName: world.stateName, confederationName: action.target.name, contributionPercent: params.contributionPercent };

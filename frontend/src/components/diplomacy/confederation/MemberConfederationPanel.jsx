@@ -15,6 +15,7 @@ import ConfederationMembersStanceCard from '../ConfederationMembersStanceCard';
 import MemberStanceGauges from '../MemberStanceGauges';
 import RightsNegotiationStatus from '../RightsNegotiationStatus';
 import MemberRightsList from './MemberRightsList';
+import MemberRightsProposal from './MemberRightsProposal';
 import MemberWeaponLimitsCard from './MemberWeaponLimitsCard';
 
 // Tab Konfederacija za clanicu (REQ-SW-646 / REQ-SW-669 / REQ-SW-673): zaglavlje, tri kartice, sve clanice.
@@ -79,17 +80,18 @@ function AttitudeCard({ own }) {
   );
 }
 
-function RightsCard({ membership }) {
+function RightsCard({ membership, children }) {
   return (
-    <DashCard title="Prava u konfederaciji" meta="dvogodisnji pregovor" className="conf-card">
+    <DashCard title="Prava u konfederaciji" meta="pregovori" className="conf-card">
       <MemberRightsList membership={membership} />
       <RightsNegotiationStatus negotiation={membership.negotiation} />
-      <p className="conf-hint">U januaru svake 2. godine predlazes uslove; AI republike same salju zahtjev premijeru KF.</p>
+      <p className="conf-hint">Redovni pregovor je u januaru svake druge godine.</p>
+      {children}
     </DashCard>
   );
 }
 
-function MemberConfederationPanel({ simulationId, stateId, membership, members }) {
+function MemberConfederationPanel({ simulationId, stateId, membership, members, canAct, onChanged }) {
   if (!membership) return null;
   const own = members?.members?.find((entry) => Number(entry.stateId) === Number(stateId)) ?? null;
   return (
@@ -98,7 +100,10 @@ function MemberConfederationPanel({ simulationId, stateId, membership, members }
       <div className="conf-grid">
         <StanceCard membership={membership} own={own} />
         <AttitudeCard own={own} />
-        <RightsCard membership={membership} />
+        <RightsCard membership={membership}>
+          {canAct ? <MemberRightsProposal key={stateId} simulationId={simulationId} stateId={stateId}
+            pending={membership.negotiation?.status === 'pending'} onChanged={onChanged} /> : null}
+        </RightsCard>
       </div>
       <MemberWeaponLimitsCard simulationId={simulationId} stateId={stateId} members={members?.members} />
       <ConfederationMembersStanceCard simulationId={simulationId} stateId={stateId} record={members}

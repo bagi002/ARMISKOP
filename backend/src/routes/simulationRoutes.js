@@ -31,7 +31,7 @@ import {
   getArmyBudgets, getStateFinances, postArmyBudgetShares, postArmyBudgetTransfer, postDebtEarlyRepayment, postStateBudgetTransfer, putConfederationContributions, putStateBudgetShares
 } from '../controllers/simulationStateFinanceController.js';
 import {
-  getConfederationMembership, getConfederationRules, postAdmitConfederationMember, putConfederationRules
+  getConfederationMembership, getConfederationRules, postAdmitConfederationMember, postConfederationRightsProposal, putConfederationRules
 } from '../controllers/confederationMembershipController.js';
 import { createSimulationMap, getSimulationMap } from '../controllers/simulationMapController.js';
 import {
@@ -92,6 +92,7 @@ simulationRoutes.get('/:simulationId/states/:stateId/confederation-members', get
 simulationRoutes.get('/:simulationId/states/:stateId/confederation-rules', getConfederationRules);
 simulationRoutes.put('/:simulationId/states/:stateId/confederation-rules', putConfederationRules);
 simulationRoutes.post('/:simulationId/states/:stateId/confederation-members', postAdmitConfederationMember);
+simulationRoutes.post('/:simulationId/states/:stateId/confederation-rights-proposal', postConfederationRightsProposal);
 simulationRoutes.post('/:simulationId/states/:stateId/budget-shares', putStateBudgetShares);
 simulationRoutes.post('/:simulationId/states/:stateId/budget-pots/transfer', postStateBudgetTransfer);
 simulationRoutes.post('/:simulationId/states/:stateId/debts/repay', postDebtEarlyRepayment);
