@@ -14224,7 +14224,9 @@
     75% u Vojsku i 25% u Infrastrukturu (rast nacije u jurisdikciji,
     REQ-SW-707). Vazi samo za vlade kojima upravlja AI. Prijedlog udjela
     premijera za takvu drzavu trazi bar cijeli ocekivani priliv za Vojsku, i
-    kada vojska jos ne postoji.
+    kada vojska jos ne postoji, bez umanjenja za ustedjevinu u kasi.
+    Infrastruktura trazi najvise cetvrtinu priliva, pa Vojska dobija bar oko
+    tri cetvrtine.
 
 - id: REQ-SW-762
   name: Tek nezavisna drzava je prilika za ustanak

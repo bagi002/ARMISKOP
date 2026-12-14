@@ -1740,7 +1740,8 @@ Kada su ukljucene sve opcije upravljanja, drzava sama radi i radnje koje je rani
   uz kopiju baze. Igra mora biti ugasena.
 
 ### Vlada u egzilu: novac, gerila i prilika za ustanak (REQ-SW-761, 762, 764)
-- AI vlada u egzilu nema skole ni fabrike, pa taj novac svakog poteza prenosi u Vojsku (75%) i Infrastrukturu (25%).
+- AI vlada u egzilu nema skole ni fabrike, pa taj novac svakog poteza prenosi u Vojsku (75%) i Infrastrukturu (25%);
+  isti odnos vazi i za redovni priliv.
 - Kupuje samo puske; prva gerilska jedinica nastaje od 100 pusaka. Isto vazi i na pocetku ustanka, do 3 jedinice.
 - Drzava koja je proglasila nezavisnost u zadnjih 8 poteza je laksa meta: za ustanak je dovoljno 10% njene snage.
 
