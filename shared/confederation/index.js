@@ -1,5 +1,6 @@
 export * from './independencePolicy.js';
 export * from './independenceWarPolicy.js';
+export * from './independenceVotePolicy.js';
 export * from './secessionPeacePolicy.js';
 export * from './territoryTransferPolicy.js';
 export * from './federalHandoverPolicy.js';

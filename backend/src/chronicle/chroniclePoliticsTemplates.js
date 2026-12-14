@@ -7,6 +7,29 @@ function members(count) {
   return countNoun(count, 'clanica', 'clanice', 'clanica');
 }
 
+// Glasanje clanica o nezavisnosti (REQ-SW-802).
+const VOTE_OUTCOME = { peaceful: 'mirni razlaz', war: 'rat' };
+
+function voteNames(p, vote) {
+  return p.vote.ballots.filter((ballot) => ballot.vote === vote).map((ballot) => ballot.name);
+}
+
+function voteDetails(p) {
+  const peaceful = voteNames(p, 'peaceful');
+  const war = voteNames(p, 'war');
+  return [
+    `Za mir (${peaceful.length}): ${peaceful.join(', ') || '-'}`,
+    `Za rat (${war.length}): ${war.join(', ') || '-'}`,
+    ...(p.vote.decidedBy === 'strength' ? [`Izjednaceno; snaga mir ${p.vote.peacefulStrength} : rat ${p.vote.warStrength}`] : [])
+  ];
+}
+
+function voteVerdict(p) {
+  if (!p.vote.outcome) return 'Glasovi su izjednaceni i po snazi, pa je odluku donijela konfederacija.';
+  const by = p.vote.decidedBy === 'strength' ? 'jace clanice prevagnule su' : 'vecina clanica glasala je';
+  return `Kod izjasnjavanja o nezavisnosti drzave ${p.state.name} ${by} za: ${VOTE_OUTCOME[p.vote.outcome]}.`;
+}
+
 function sanctionLabel(p) {
   return SANCTION_LABELS[p.type] ?? 'sankcije';
 }
@@ -34,6 +57,10 @@ const politicsTemplates = {
   confederation_dissolved: [
     (p) => ({ title: `Raspustena konfederacija ${p.confederation.name}`, body: `Savez drzava ${listNames(p.members)} vise ne postoji.` }),
     (p) => ({ title: `Kraj konfederacije ${p.confederation.name}`, body: `Clanice idu svojim putem: ${listNames(p.members)}.` })
+  ],
+  independence_vote: [
+    (p) => ({ title: `${p.confederation.name} glasa o nezavisnosti: ${p.state.name}`, body: voteVerdict(p), details: voteDetails(p) }),
+    (p) => ({ title: `Clanice ${p.confederation.name}: ${VOTE_OUTCOME[p.vote.outcome] ?? 'nerijeseno'}`, body: voteVerdict(p), details: voteDetails(p) })
   ],
   un_sanctions: [
     (p) => ({ title: `UN uvode ${sanctionLabel(p)}`, body: `Rezolucijom #${p.resolutionNumber} pogodjene su drzave: ${listNames(p.states)}.` }),
@@ -75,6 +102,7 @@ const politicsTemplates = {
 
 function politicsEventLinks(type, p) {
   if (type === 'government_exile') return [...stateLink(p.state), ...p.occupiers.flatMap(stateLink)];
+  if (type === 'independence_vote') return [...stateLink(p.confederation), ...stateLink(p.state)];
   if (type.startsWith('confederation_')) return [...stateLink(p.confederation), ...stateLink(p.state), ...(p.members ?? []).flatMap(stateLink)];
   if (type.startsWith('un_sanctions')) return [...p.states.flatMap(stateLink), { kind: 'un', id: 0, label: 'UN' }];
   if (type === 'reparations_paid') return [...stateLink(p.debtor), ...stateLink(p.creditor)];

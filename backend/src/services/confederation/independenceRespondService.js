@@ -6,7 +6,6 @@ import {
 import { resolveTreatyEndTurn } from '../../../../shared/diplomacy/index.js';
 import {
   findIndependenceCrisis,
-  findOpenCrisisByDecision,
   markCrisisPeaceful,
   markCrisisWar
 } from '../../repositories/confederation/independenceCrisisRepository.js';
@@ -124,30 +123,8 @@ async function respondIndependenceCrisis(simulationId, crisisId, payload = {}) {
   });
 }
 
-async function respondIndependenceByDecision(simulationId, decision, answer, extras = {}) {
-  const crisis = await findOpenCrisisByDecision(simulationId, decision.id)
-    ?? (decision.payload?.crisisId
-      ? await findIndependenceCrisis(simulationId, Number(decision.payload.crisisId))
-      : null);
-  if (!crisis || crisis.status !== INDEPENDENCE_STATUS.AWAITING) {
-    throw conflictError('Kriza nezavisnosti za ovu odluku vise nije otvorena.', 'crisis_closed');
-  }
-  if (answer === 'war' || answer === 'confirm') {
-    return respondIndependenceWithWar(simulationId, crisis.id);
-  }
-  if (answer === 'peaceful' || answer === 'reject') {
-    return respondIndependencePeacefully(simulationId, crisis.id, {
-      passageTurns: extras.passageTurns ?? decision.payload?.passageTurns,
-      splitPercent: extras.splitPercent ?? decision.payload?.splitPercent,
-      targetArmyId: extras.targetArmyId ?? decision.payload?.targetArmyId
-    });
-  }
-  throw conflictError('Nepoznat odgovor na krizu nezavisnosti.', 'invalid_response');
-}
-
 export {
   loadOpenCrisis,
-  respondIndependenceByDecision,
   respondIndependenceCrisis,
   respondIndependencePeacefully,
   respondIndependenceWithWar

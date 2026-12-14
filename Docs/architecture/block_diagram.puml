@@ -1651,6 +1651,12 @@ component "confederationDefenseRepository\n(napad na clanicu uvodi KF na stranu 
 KfDefense735 ..> KfWarSync694 : KF ucesnik, pa clanice po stavu
 component "simulationUprisingService\n(ustanak bez ulaska KF u rat; REQ-SW-801)" as Uprising801
 Uprising801 ..> KfDefense735 : preskace (joinDefendingConfederations: false)
+component "independenceVotePolicy (shared)\n(AI glas, prosta vecina, snaga kod izjednacenja; REQ-SW-802)" as VotePolicy802
+component "independenceVoteService\n(glasovi igraca-clanica, prebrojavanje; REQ-SW-802)" as VoteService802
+component "independenceDecisionService\n(odgovor KF po glasanju; REQ-SW-802)" as VoteDecision802
+VoteService802 --> VotePolicy802
+VoteDecision802 --> VoteService802
+VoteDecision802 ..> KfWarSync694 : rat za nezavisnost (postojeci put)
 DefenseRepo404 --> DefenseDb405
 DefenseTurn403 --> DefenseRepo404
 DefenseTurn403 --> DefenseShared403
@@ -3214,5 +3220,12 @@ MandateRepo782 --> Rules782
 UnHandler782 --> Rules782
 Contingent783 --> Rules782
 MandateForm782 --> Rules782
+
+' REQ-SW-803: vlade u egzilu sponzora bez magle rata (Issue #176)
+component "kinMovementRepository.listSponsoredMovementIds\n(simulation_kin_movements, neapsorbovane)" as KinFog803
+component "mapFogService (REQ-SW-803)\n(sponsoredIds -> applyFogOfWar)" as FogApi803
+FogApi803 --> KinFog803 : vlade koje su moje drzave osnovale
+FogApi803 --> Fog616 : sponsoredIds = vidokrug kao saveznik
+KinFog803 --> DB
 
 @enduml

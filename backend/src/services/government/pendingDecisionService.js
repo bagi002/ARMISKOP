@@ -19,6 +19,7 @@ import { conflictError, notFoundError, WarError } from '../warErrors.js';
 import { PENDING_DECISION_EXECUTORS } from './pendingDecisionExecutors.js';
 import { respondIndependenceByDecision } from '../confederation/independenceService.js';
 import { closeOpenVotes, isWaitingForVotes } from '../confederation/joinVoteService.js';
+import { isWaitingForIndependenceVotes } from '../confederation/independenceVoteService.js';
 import { applyRightsDemandAccepted, applyRightsDemandRejected } from '../confederation/rightsDemandOutcome.js';
 
 // Odluke koje cekaju potvrdu (REQ-SW-378). Paketi registruju izvrsioca po vrsti: execute(simulationId, decision, turnNumber)
@@ -97,7 +98,7 @@ async function runIndependenceAnswer(simulationId, decision, answer, extras) {
     const note = result.response === 'war'
       ? `Objavljen rat #${result.warId} protiv ${result.republicName}.`
       : `Mirno rjesenje: prolaz ${result.passageTurns} poteza, raspad ${result.splitPercent}% (${result.splitCount} jedinica).`;
-    return { status: PENDING_DECISION_STATUS.CONFIRMED, note };
+    return { status: PENDING_DECISION_STATUS.CONFIRMED, note: [result.voteNote, note].filter(Boolean).join(' ') };
   } catch (error) {
     await run('ROLLBACK TO pending_decision_execute;');
     await run('RELEASE pending_decision_execute;');
@@ -115,6 +116,12 @@ async function answerPendingDecision(simulationIdValue, stateIdValue, decisionId
     // Prijem ne moze prije kraja glasanja (REQ-SW-733); zahtjev ostaje otvoren, odbijanje je uvijek moguce.
     if (isJoin && answer === 'confirm' && await isWaitingForVotes(simulation.id, decision, turnNumber)) {
       throw conflictError('Clanice konfederacije jos glasaju o prijemu; odluka je moguca od sledeceg poteza.', 'confederation_vote_open');
+    }
+    // Clanice jos glasaju o nezavisnosti (REQ-SW-802): odgovor konfederacije je moguc od sledeceg poteza.
+    if (decision.kind === 'independence_response' && await isWaitingForIndependenceVotes(simulation.id, {
+      crisisId: decision.payload?.crisisId, sinceTurn: decision.createdTurn
+    }, turnNumber)) {
+      throw conflictError('Clanice konfederacije jos glasaju o nezavisnosti; odgovor je moguc od sledeceg poteza.', 'independence_vote_open');
     }
     let outcome;
     if (decision.kind === 'independence_response' && ['war', 'peaceful', 'confirm', 'reject'].includes(answer)) {

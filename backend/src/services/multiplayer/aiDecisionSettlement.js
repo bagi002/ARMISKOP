@@ -2,6 +2,7 @@ import { listOpenPendingDecisions } from '../../repositories/government/pendingD
 import { findSimulationTurnNumber } from '../../repositories/simulationCityRepository.js';
 import { applyForeignConsent } from '../foreign/foreignConsentService.js';
 import { isWaitingForVotes } from '../confederation/joinVoteService.js';
+import { isWaitingForIndependenceVotes } from '../confederation/independenceVoteService.js';
 import { answerPendingDecision } from '../government/pendingDecisionService.js';
 import { answerPeaceOffers } from '../premier/premierPeaceAnswerService.js';
 import { answerAiStateOffers } from './aiDiplomacyService.js';
@@ -49,6 +50,10 @@ async function settleAiStateDecisions(simulationId, aiStateIds) {
   for (const decision of open) {
     // Zahtjev za prijem ceka glas igraca-clanice do sledeceg poteza (REQ-SW-733).
     if (decision.kind === 'confederation_join' && await isWaitingForVotes(simulationId, decision, turnNumber)) continue;
+    // Odgovor na nezavisnost ceka glas igraca-clanice do sledeceg poteza (REQ-SW-802).
+    if (decision.kind === 'independence_response' && await isWaitingForIndependenceVotes(simulationId, {
+      crisisId: decision.payload?.crisisId, sinceTurn: decision.createdTurn
+    }, turnNumber)) continue;
     closed.push(await closeDecision(simulationId, decision));
   }
   return closed;

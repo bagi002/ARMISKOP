@@ -88,7 +88,8 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   plutaju preko nje; klik na grad otvara panel sa "Otvori grad"; Esc zatvara panele, a tek onda otvara pauzu
 - Magla rata i mapa za igraca (REQ-SW-616): u SP i MP mapa (i API) pokazuje tudje jedinice, baze i bitke samo u
   vidokrugu (tvoja teritorija +2 polja, jedinice +3, baze +5, tvoje bitke; konfederacija dijeli vidokrug); ostalo kopno
-  je zatamnjeno, granice i gradovi ostaju poznati (napredak tudjih bitaka van vidokruga se ne vidi). GM i GM multiplayer nemaju maglu. Traka ima "Moja drzava"
+  je zatamnjeno, granice i gradovi ostaju poznati (napredak tudjih bitaka van vidokruga se ne vidi). GM i GM multiplayer nemaju maglu.
+  Vlade u egzilu koje je tvoja drzava osnovala ili sponzorisala vidis bez magle, kao saveznika (REQ-SW-803). Traka ima "Moja drzava"
   (centrira na glavni grad); okupacija ima crvenu isprekidanu ivicu, bitka prsten u bojama strana, jedinice sjenku.
 - Editor mapa (REQ-SW-585, REQ-SW-607): "Editor mapa" u glavnom meniju (/maps/new) pravi mapu bez partije (Drzave,
   Raspored, Gradovi, Dekor, **Scenario**, Pregled; Ctrl+S cuva, Esc izlazi uz potvrdu za nesacuvane izmjene). Scenario
@@ -300,8 +301,9 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
     primi postojecu clanicu na Upravljanju; izlazak preko nezavisnosti
   - pretvaranjem postojece obicne drzave u konfederaciju kroz podelu njene teritorije na novokreirane clanice
   - pravilom da jedna drzava ne moze biti clanica dve konfederacije
-  - proglasenjem nezavisnosti clanice (Upravljanje): clanstvo se odmah prekida, konfederacija bira rat ili
-    mirno rjesenje (obavezan unos N poteza prolaza i % raspada jedinica); po isteku prolaza 50% snage
+  - proglasenjem nezavisnosti clanice (Upravljanje): clanstvo se odmah prekida, preostale clanice glasaju
+    o ratu ili mirnom razlazu (REQ-SW-802), a konfederacija izvrsava ishod ili bira sama kada nema glasova; mirno
+    rjesenje (obavezan unos N poteza prolaza i % raspada jedinica); po isteku prolaza 50% snage
     preostalih federalnih jedinica ide republici, 50% se prinudno povlaci
   - formiranjem nove republike-clanice: na Upravljanju konfederacije dugme
     "Formiraj republiku..." (modal sa mapom; obavezan izbor celija konfederacije ili clanica;
@@ -1765,6 +1767,16 @@ Kada su ukljucene sve opcije upravljanja, drzava sama radi i radnje koje je rani
 - Popravka zatecene partije BALKANIKA (253): `node backend/scripts/repairCroatiaWar253.js` (plan), sa `--apply` upis
   uz kopiju baze. Igra mora biti ugasena.
 
+### Glasanje clanica o nezavisnosti (REQ-SW-802)
+- Kada clanica proglasi nezavisnost, sve preostale clanice glasaju: mirni razlaz ili rat. Odlucuje prosta vecina datih
+  glasova; kod izjednacenja prevladava strana jacih clanica (zbir vojnih poena).
+- AI clanica glasa za mir kada je `odnos sa republikom + 20 (ista nacija) + (zelja za nezavisnoscu - 40) * 0.5
+  - teznja jacoj KF * 0.5` bar -10; clanica u ratu sa republikom glasa za rat.
+- Clanica koju vodi igrac dobija odluku "Glasaj za mirni razlaz / Glasaj za rat". KF ceka njen glas do sledeceg poteza;
+  glas koji ne stigne do roka se ne racuna.
+- Ishod glasanja ima prednost nad odgovorom vlade KF; bez datih glasova KF odgovara kao ranije (REQ-SW-760).
+  Rezultat je u biljesci odluke i u hronici.
+
 ### Vlada u egzilu: novac, gerila i prilika za ustanak (REQ-SW-761, 762, 764)
 - AI vlada u egzilu nema skole ni fabrike, pa taj novac svakog poteza prenosi u Vojsku (75%) i Infrastrukturu (25%);
   isti odnos vazi i za redovni priliv.
@@ -2042,7 +2054,7 @@ Skripta provjerava da je partija na potezu 110 i da sporazum 16 odgovara prijavi
    koje bi update pregazio, ili main koji se razisao), skripta staje sa greskom (exit 1), objasni razlog i sta uraditi,
    i ne dira nista. Ako GitHub nije dostupan (offline), ispisuje upozorenje i pokrece lokalni main.
    Ako update promijeni `package.json`/`package-lock.json`, pokreni `./setup.sh` prije sljedeceg pokretanja.
-   Trenutna verzija igre je **1.6.1** (fajl `VERSION`, `backend/package.json`, `frontend/package.json`);
+   Trenutna verzija igre je **1.6.2** (fajl `VERSION`, `backend/package.json`, `frontend/package.json`);
    `start.sh` ispisuje verziju sa vrha `main` grane.
 3. `start.sh` startuje backend na `http://localhost:3001` i frontend na `http://localhost:5173`,
    ispisuje **Feedback board** (`http://localhost:3001/feedback-board/`) i link na

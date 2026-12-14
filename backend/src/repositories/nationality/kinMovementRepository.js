@@ -20,6 +20,19 @@ async function listKinMovements(simulationId, sponsorStateId) {
   }));
 }
 
+// Vlade u egzilu (jos neapsorbovane) koje su osnovale ili sponzorisale date drzave - vide se bez magle (REQ-SW-803).
+async function listSponsoredMovementIds(simulationId, sponsorStateIds) {
+  const ids = [...new Set((sponsorStateIds ?? []).map(Number))];
+  if (!ids.length) return [];
+  const rows = await all(
+    `SELECT k.movement_state_id AS id FROM simulation_kin_movements k
+     INNER JOIN simulation_states s ON s.id = k.movement_state_id
+     WHERE k.simulation_id = ? AND k.sponsor_state_id IN (${ids.map(() => '?').join(', ')}) AND s.absorbed_into_state_id IS NULL;`,
+    [simulationId, ...ids]
+  );
+  return rows.map((row) => Number(row.id));
+}
+
 // Drzava bez teritorije; vodi je AI ili igrac koji je presao sa sponzora (REQ-SW-706). cities_seeded = 1: ne dobija izmisljene gradove kad dobije zemlju.
 // hostStateId: drzava dijaspore zbog koje je vlada osnovana (REQ-SW-657).
 // playerId: ko vodi pokret (null = AI, REQ-SW-706).
@@ -53,4 +66,4 @@ async function transferKinSponsorship(simulationId, hostId, absorbedId) {
   );
 }
 
-export { insertKinMovement, listKinMovements, transferKinSponsorship };
+export { insertKinMovement, listKinMovements, listSponsoredMovementIds, transferKinSponsorship };

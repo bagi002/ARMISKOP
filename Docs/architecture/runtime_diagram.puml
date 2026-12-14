@@ -4595,6 +4595,25 @@ group REQ-SW-801 konfederacija ostaje van ustanka
   note right of Uprising801 : KF nije ucesnik, pa nema ni sync clanica;\nKF posreduje (REQ-SW-769/795/796)
 end
 
+' REQ-SW-802: clanice glasaju o odgovoru na nezavisnost
+group REQ-SW-802 glasanje clanica: mir ili rat
+  participant "independenceDeclareService" as Declare802
+  participant "independenceVoteService" as Vote802
+  participant "foreignIndependenceConsent / igrac KF" as Kf802
+  participant "independenceDecisionService" as Decision802
+  Declare802 -> Vote802 : requestIndependenceVotes (independence_vote samo za igrace-clanice)
+  Kf802 -> Vote802 : isWaitingForIndependenceVotes (potez proglasenja: ceka glas igraca)
+  Kf802 -> Decision802 : answerPendingDecision(independence_response)
+  Decision802 -> Vote802 : closeIndependenceVotes (neodgovoren glas istice, ne racuna se)
+  Decision802 -> Vote802 : loadIndependenceTally -> tallyIndependenceVotes (shared)
+  alt vecina / izjednaceno -> jace clanice (vojni poeni)
+    Decision802 -> Decision802 : respondIndependenceWithWar ili respondIndependencePeacefully
+  else nema datih glasova ili ista snaga
+    Decision802 -> Decision802 : izbor vlade KF (dosadasnje ponasanje)
+  end
+  Decision802 -> Decision802 : saveCrisisVote -> hronika independence_vote
+end
+
 ' REQ-SW-637: general na novoj vojsci
 group REQ-SW-637 enable generals on createArmy
   Backend -> Backend : enableGenerals default true
@@ -5245,5 +5264,14 @@ Contingent783 -> Rules782 : isDefensiveMission(mandat)
 alt odbrambeni mandat i napadacka strana bitke
   Contingent783 --> Contingent783 : un_mandate_defensive_only
 end
+
+' REQ-SW-803: vlade u egzilu sponzora bez magle rata (Issue #176)
+participant "mapFogService" as FogApi803
+participant "kinMovementRepository" as KinFog803
+participant "fogOfWar (shared)" as Fog803
+FogApi803 -> KinFog803 : listSponsoredMovementIds(simulationId, ownIds)
+KinFog803 --> FogApi803 : id-jevi neapsorbovanih vlada u egzilu
+FogApi803 -> Fog803 : applyFogOfWar({ ownIds, sponsoredIds })
+Fog803 --> FogApi803 : teritorija, jedinice, baze i bitke vlada vidljive kao saveznicke
 
 @enduml
