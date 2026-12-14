@@ -11139,7 +11139,17 @@ class BudgetProposal532 <<module>> {
 }
 class MinisterIdleTransfer532 <<module>> {
   +redistributeIdleIndustryCash(stateId, plan, report)
+  +redistributeIdleInfrastructureCash(stateId, plan, report, {labor, industryPlan, educationActive, transfers})
+  -applyTransfers(stateId, result, report, transfers)
 }
+class InfrastructureIdlePolicy749 <<module>> {
+  +industryNeedsMoney(industryPlan)
+  +resolveInfrastructureIdleReceivers({labor, industryPlan, educationActive, blockedReceivers})
+  +resolveInfrastructureExtraReserve(plan)
+  +resolveInfrastructureMinIdle(balance)
+}
+MinisterIdleTransfer532 ..> InfrastructureIdlePolicy749
+' planIdleInvestTransfers: + extraReserveByKey, minAmountByKey (REQ-SW-749)
 
 ' REQ-SW-542: osnivanje novog grada
 class CityFoundRepository542 {

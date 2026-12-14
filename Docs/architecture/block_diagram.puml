@@ -2800,7 +2800,9 @@ component "Industry labor tight\n(samo keep_level; REQ-SW-532)" as LaborTight532
 component "Labor slack\n(nezaposlenost >= 10%; REQ-SW-713)" as LaborSlack713
 component "Premier tuning\n(industrija Cuvar, obrazovanje Razvoj; REQ-SW-532)" as PremierLabor532
 component "Premier slack tuning\n(industrija Zaposljavac, infra Cuvar; REQ-SW-713)" as PremierSlack713
-component "Idle pot transfer\n(samo industrija -> edu; REQ-SW-532)" as IdlePot532
+component "Idle pot transfer\n(industrija -> edu; REQ-SW-532;\ninfrastruktura -> industrija/edu iznad rezerve; REQ-SW-749)" as IdlePot532
+component "infrastructureIdlePolicy\n(primaoci, industryNeedsMoney,\ndodatna rezerva, min 10%; REQ-SW-749)" as InfraIdle749
+IdlePot532 --> InfraIdle749
 component "Infra targets formula\n(raise_low/births = f(avg,style); REQ-SW-532)" as InfraFormula532
 component "Budget desire slack\n(infra keep-only, invests=false; REQ-SW-713)" as BudgetSlack713
 LaborTight532 --> PremierLabor532

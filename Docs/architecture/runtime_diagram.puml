@@ -4654,7 +4654,9 @@ Ind532 -> Ind532 : isLaborTight -> samo keep_level, idleCash
 Tune532 -> Tune532 : tight -> industry keeper, education developer
 Tune532 -> Tune532 : infra raise_low/births = f(prosjek, stil)
 Prop532 -> Prop532 : industry invests=false (priliv viska -> edu)
-Idle532 -> Idle532 : samo industry visak -> education
+Idle532 -> Idle532 : industry visak -> education (REQ-SW-532)
+Idle532 -> Idle532 : infrastructure saldo iznad rezerve (+ovopotezna potrosnja)\n-> industry (nezaposlenost >= 10% i fali joj novca) / education (REQ-SW-749)
+Idle532 -> Idle532 : turn tracker od->ka: novac se ne vraca u istom potezu
 
 
 ' REQ-SW-681: odgovor na ponudu drzave igraca stize kao depesa
