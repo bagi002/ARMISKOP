@@ -88,7 +88,8 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   plutaju preko nje; klik na grad otvara panel sa "Otvori grad"; Esc zatvara panele, a tek onda otvara pauzu
 - Magla rata i mapa za igraca (REQ-SW-616): u SP i MP mapa (i API) pokazuje tudje jedinice, baze i bitke samo u
   vidokrugu (tvoja teritorija +2 polja, jedinice +3, baze +5, tvoje bitke; konfederacija dijeli vidokrug); ostalo kopno
-  je zatamnjeno, granice i gradovi ostaju poznati (napredak tudjih bitaka van vidokruga se ne vidi). GM i GM multiplayer nemaju maglu. Traka ima "Moja drzava"
+  je zatamnjeno, granice i gradovi ostaju poznati (napredak tudjih bitaka van vidokruga se ne vidi). GM i GM multiplayer nemaju maglu.
+  Vlade u egzilu koje je tvoja drzava osnovala ili sponzorisala vidis bez magle, kao saveznika (REQ-SW-803). Traka ima "Moja drzava"
   (centrira na glavni grad); okupacija ima crvenu isprekidanu ivicu, bitka prsten u bojama strana, jedinice sjenku.
 - Editor mapa (REQ-SW-585, REQ-SW-607): "Editor mapa" u glavnom meniju (/maps/new) pravi mapu bez partije (Drzave,
   Raspored, Gradovi, Dekor, **Scenario**, Pregled; Ctrl+S cuva, Esc izlazi uz potvrdu za nesacuvane izmjene). Scenario

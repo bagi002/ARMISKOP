@@ -5265,4 +5265,13 @@ alt odbrambeni mandat i napadacka strana bitke
   Contingent783 --> Contingent783 : un_mandate_defensive_only
 end
 
+' REQ-SW-803: vlade u egzilu sponzora bez magle rata (Issue #176)
+participant "mapFogService" as FogApi803
+participant "kinMovementRepository" as KinFog803
+participant "fogOfWar (shared)" as Fog803
+FogApi803 -> KinFog803 : listSponsoredMovementIds(simulationId, ownIds)
+KinFog803 --> FogApi803 : id-jevi neapsorbovanih vlada u egzilu
+FogApi803 -> Fog803 : applyFogOfWar({ ownIds, sponsoredIds })
+Fog803 --> FogApi803 : teritorija, jedinice, baze i bitke vlada vidljive kao saveznicke
+
 @enduml

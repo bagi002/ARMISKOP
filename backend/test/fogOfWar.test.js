@@ -66,6 +66,18 @@ test('konfederacija dijeli vidokrug sa clanicama', () => {
   assert.deepEqual([...resolveAlliedStateIds(states, [4])], [4]);
 });
 
+test('vlada u egzilu koju sam sponzorisao vidi se bez magle (REQ-SW-803)', () => {
+  const holders = MAP.landCells.map((cell) => (cell < 5 ? 1 : cell >= 15 ? 3 : 2));
+  const states = [...STATES, { id: 3, confederationId: null }];
+  const units = [{ id: 7, stateId: 3, cell: 18, parentId: null }];
+  const plain = applyFogOfWar({ map: MAP, holders, states, ownIds: [1], units });
+  assert.ok(!plain.fog.visibleCells.includes(17), 'bez veze vlada je pod maglom');
+  assert.deepEqual(plain.units, []);
+  const sponsored = applyFogOfWar({ map: MAP, holders, states, ownIds: [1], sponsoredIds: [3], units });
+  assert.deepEqual(sponsored.fog.visibleCells.filter((cell) => cell >= 13), [13, 14, 15, 16, 17, 18, 19], 'teritorija vlade +2');
+  assert.deepEqual(sponsored.units.map((unit) => unit.id), [7]);
+});
+
 test('UI magle: celije pod maglom, putanja i oznaka; bez magle nista', () => {
   const fog = { visibleCells: [0, 1, 2, 3, 4] };
   assert.equal(listFoggedCells(MAP, fog).length, 15);
