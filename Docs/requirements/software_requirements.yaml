@@ -14817,3 +14817,50 @@
     applyFogOfWar (sponsoredIds). Pravilo vazi dok veza postoji: brisanjem
     veze ili apsorpcijom vlade (absorbed_into_state_id) magla se vraca.
     Vlada u egzilu ne dobija vidokrug sponzora ovim pravilom.
+
+- id: REQ-SW-804
+  name: Revansizam poslije mira u ratu nastalom ustankom
+  status: In Review
+  refines: REQ-027
+  description: >
+    Issue #181. Dopunjava REQ-SW-770, REQ-SW-715 i REQ-SW-753. Kada je rat iz
+    ustanka zavrsen (simulation_uprisings.war_id sa statusom completed), a
+    ustanicka drzava i dalje drzi bar jedan grad, obje strane imaju trajan cilj
+    jedna prema drugoj, izveden iz evidencije ustanaka (bez upisa u bazu, vazi i
+    za ranije zavrsene ratove). Ustanicka drzava: "Oslobadjanje sunarodnika u
+    drzavi od koje smo se otcijepili" nad gradovima koje drzi napadnuta drzava
+    sa udjelom njene titularne nacije bar na pragu ustanka (UPRISING_NATIONAL_SHARE
+    0.35 uz red i mir mete, REQ-SW-308); cilj je ispunjen kada takvih gradova
+    nema. Napadnuta drzava: "Povratak teritorije koju drzi ustanicka drzava" nad
+    svim gradovima ustanicke drzave. Ciljevi su prvi na listi ciljeva (iza
+    povratka iz REQ-SW-770), daju teritorijalnu pretenziju, povod za rat
+    "revansizam poslije ustanka", gradove sa prednoscu u ratu i ukidaju zastitu
+    od napada koju drugi ciljevi daju protivniku i njegovoj konfederaciji.
+    Pogodna prilika (shared/government/revanchePolicy.js, findRevancheOpportunity)
+    dodaje ratnoj napetosti 20 (REVANCHE.opportunityTension) kada je protivnik u
+    drugom ratu u kome drzava ne ucestvuje ili kada protivnik (sa blokom koji ga
+    brani) nije bar 1.2x jaci (isti prag kao pogodan trenutak otcjepljenja,
+    REQ-SW-787). Uz aktivan pakt o nenapadanju (mirovni ili ugovor) prilike nema,
+    a objavu rata i dalje sprecava mirovni pakt (ensureNoNonAggressionConflict).
+    Prag napetosti, sansa i priprema vojske premijera ostaju isti, pa AI objavljuje
+    rat prvom pogodnom prilikom; igrac odlucuje sam. Kada su obje drzave clanice
+    iste konfederacije, protivnik iz ustanka je izuzetak od pravila da clanice
+    nisu mete (REQ-SW-715); u procjeni snage tada se ne racuna blok KF, jer KF ne
+    ulazi u rat izmedju svojih clanica (REQ-SW-735), a ostale clanice ne ulaze po
+    stavu (REQ-SW-694). Formacija clanice KF i dalje ne napada (REQ-SW-753), ali
+    kada bi inace napala neprijatelja, prvo zauzima njegove gradove sa prednoscu
+    (capture_cities, first), tj. vraca teritoriju i oslobadja sunarodnike.
+
+- id: REQ-SW-805
+  name: Ustanicka drzava siri svoju naciju u drzavi od koje se otcijepila
+  status: In Review
+  refines: REQ-035
+  description: >
+    Issue #181. Dopunjava REQ-SW-707. AI ustanicka drzava iz para revansizma
+    (REQ-SW-804) svakog poteza, kao vlada u egzilu, jednim ulaganjem podize udio
+    svoje nacije medju rodjenima u gradu napadnute drzave (postojece ulaganje u
+    tudji grad, REQ-SW-650): prvo gradovi tik ispod praga ustanka, zatim gradovi
+    iznad praga sa najmanjim udjelom rodjenih. Trosi najvise 20% kase
+    Infrastruktura (REVANCHE.kinGrowthBudgetShare), umjesto 50% koliko trosi
+    vlada u egzilu. Cijene i ekonomska pravila se ne mijenjaju. Drzavu koju vodi
+    igrac AI ne zamjenjuje.
