@@ -5274,4 +5274,18 @@ KinFog803 --> FogApi803 : id-jevi neapsorbovanih vlada u egzilu
 FogApi803 -> Fog803 : applyFogOfWar({ ownIds, sponsoredIds })
 Fog803 --> FogApi803 : teritorija, jedinice, baze i bitke vlada vidljive kao saveznicke
 
+
+' REQ-SW-804 / REQ-SW-805: revansizam poslije mira u ratu iz ustanka (Issue #181)
+participant "revancheGoalService" as Revanche804
+participant "revanchePolicy" as RevanchePolicy804
+participant "exileKinGrowthService" as KinGrowth805
+Bias711 -> Revanche804 : loadRevancheClaims (zavrsen rat iz ustanka, ustanici drze grad)
+Revanche804 --> Bias711 : ustanici: gradovi mete >= prag ustanka; meta: svi gradovi ustanika
+Bias711 -> Revanche804 : withRevancheGoals + applyRevanchePriorities -> revancheStateIds, priorityCityIds
+Tension711 -> Tension711 : listTargets: protivnik iz ustanka dozvoljen i u istoj KF (bez bloka KF u snazi)
+Tension711 -> RevanchePolicy804 : findRevancheOpportunity(ratovi mete, nadmoc, pakt)
+RevanchePolicy804 --> Tension711 : razlog -> +20 napetosti ili null
+Defense711 -> Claim711 : clanica KF: priorityCaptureGoal kada bi inace napala
+KinGrowth805 -> KinGrowth805 : listRevanchePairs -> AI ustanici ulazu 20% kase Infrastruktura u rodjene u gradu mete
+
 @enduml

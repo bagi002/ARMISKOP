@@ -1,10 +1,16 @@
 import { clusterSectors, resolveFrontCells, sumStrengthNear } from '../military/generalGeometry.js';
-import { resolveBlocStateIds } from './warTensionBloc.js';
+import { resolveBlocStateIds, sameConfederationBloc } from './warTensionBloc.js';
 
 // Nadmoc prema meti: front + koalicija, ukljucujuci blok konfederacije mete (REQ-SW-418, REQ-SW-715).
 
 function ratioOf(own, their) {
   return their > 0 ? own / their : (own > 0 ? 2 : 1);
+}
+
+// Napad clanice na clanicu iste KF (revansizam, REQ-SW-804) ne uvodi KF u rat (REQ-SW-735), pa blok mete ne brani.
+function defendingBlocOf(world, context, targetId) {
+  if (sameConfederationBloc(context.confederationOf, world.stateId, targetId)) return [Number(targetId)];
+  return resolveBlocStateIds(context.confederationOf, context.membersOf, targetId);
 }
 
 function targetDiplomaticAlliesOf(world, targetId) {
@@ -14,7 +20,7 @@ function targetDiplomaticAlliesOf(world, targetId) {
 }
 
 function targetDefendersOf(world, context, targetId) {
-  const bloc = resolveBlocStateIds(context.confederationOf, context.membersOf, targetId)
+  const bloc = defendingBlocOf(world, context, targetId)
     .filter((id) => id !== Number(targetId) && id !== world.stateId && !world.ownStates.has(id) && !world.allies.has(id));
   return [...new Set([...targetDiplomaticAlliesOf(world, targetId), ...bloc])];
 }
@@ -36,7 +42,7 @@ function strengthNearFront(world, units, stateIds, centers, borderRadiusKm) {
 }
 
 function resolveFrontRatio(world, context, targetId, borderRadiusKm) {
-  const theirBloc = resolveBlocStateIds(context.confederationOf, context.membersOf, targetId);
+  const theirBloc = defendingBlocOf(world, context, targetId);
   const front = world.grid ? resolveFrontCells(world, new Set([world.stateId]), new Set([targetId])) : [];
   if (!front.length) {
     return ratioOf(context.armyPoints.get(world.stateId) ?? 0, sumArmyPoints(context.armyPoints, theirBloc));
