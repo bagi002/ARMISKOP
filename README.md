@@ -1708,7 +1708,7 @@ Kada su ukljucene sve opcije upravljanja, drzava sama radi i radnje koje je rani
 - Ime koje je igrac sam promijenio se ne dira; zauzeto ime se preskace.
 - Balkan 1960: FNRJ -> SFR Jugoslavija (1963) -> SR Jugoslavija (ostanu 2 republike, vojska postaje Vojska
   Jugoslavije) -> Srbija i Crna Gora (2003); NR republike -> SR (1963) -> Republika ... (1990-92), a pri izlasku
-  iz federacije i svoja vojska (npr. Hrvatska vojska); Republika Bugarska (1990), Helenska Republika (1973),
+  iz federacije i svoja vojska (npr. Hrvatska vojska); Republika Bugarska (1990), Grčka Republika (1973),
   NSR Albanija (1976) i Republika Albanija (1991), SR Rumunija (1965) i Rumunija (1990).
 - Editor mapa: korak Scenario, sekcija **Promjena imena**.
 
