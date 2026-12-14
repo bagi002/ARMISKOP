@@ -4970,4 +4970,11 @@ alt preko limita
   WeaponRepo755 --> General756 : 409 confederation_weapon_denied
 end
 
+' REQ-SW-757: pregled limita po tipu naoruzanja
+participant "MemberWeaponLimitsCard" as WeaponCard757
+participant "confederationStanceRead" as StanceRead757
+WeaponCard757 -> StanceRead757 : confederationMembers
+StanceRead757 -> WeaponRepo755 : countStateWeapons (po clanici)
+StanceRead757 --> WeaponCard757 : rights.weaponLimits + weaponCounts
+
 @enduml

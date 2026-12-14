@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { summarizeMembers } from '../../../utils/memberStanceUi';
 import { StatTile } from '../../ui';
 import ConfederationMembersStanceCard from '../ConfederationMembersStanceCard';
+import MemberWeaponLimitsCard from './MemberWeaponLimitsCard';
 
 // Tab Clanice na samoj KF (REQ-SW-673): pregled rizika i stav svake clanice.
 function ConfederationOverviewPanel({ simulationId, stateId, record }) {
@@ -27,6 +28,7 @@ function ConfederationOverviewPanel({ simulationId, stateId, record }) {
             hint={`separatizam ${summary.riskiest.separatism}%`} />
         </div>
       </header>
+      <MemberWeaponLimitsCard simulationId={simulationId} stateId={stateId} members={record.members} />
       <ConfederationMembersStanceCard simulationId={simulationId} stateId={stateId} record={record} />
     </div>
   );

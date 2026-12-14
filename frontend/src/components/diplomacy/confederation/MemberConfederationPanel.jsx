@@ -15,6 +15,7 @@ import ConfederationMembersStanceCard from '../ConfederationMembersStanceCard';
 import MemberStanceGauges from '../MemberStanceGauges';
 import RightsNegotiationStatus from '../RightsNegotiationStatus';
 import MemberRightsList from './MemberRightsList';
+import MemberWeaponLimitsCard from './MemberWeaponLimitsCard';
 
 // Tab Konfederacija za clanicu (REQ-SW-646 / REQ-SW-669 / REQ-SW-673): zaglavlje, tri kartice, sve clanice.
 function MemberHero({ simulationId, membership, own }) {
@@ -99,6 +100,7 @@ function MemberConfederationPanel({ simulationId, stateId, membership, members }
         <AttitudeCard own={own} />
         <RightsCard membership={membership} />
       </div>
+      <MemberWeaponLimitsCard simulationId={simulationId} stateId={stateId} members={members?.members} />
       <ConfederationMembersStanceCard simulationId={simulationId} stateId={stateId} record={members}
         title={`Sve clanice — ${membership.confederationName}`} />
     </div>
