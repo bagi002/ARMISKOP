@@ -5,10 +5,12 @@ import {
 } from '../../../../shared/government/index.js';
 import { listRelationRows } from '../../repositories/diplomacy/relationRepository.js';
 import { loadMandateOptionState } from '../../repositories/government/mandateRepository.js';
-import { listActiveWarSides, loadLatestArmyPoints } from '../../repositories/premier/premierWarRepository.js';
+import { listActiveWarSides, loadLatestArmyPoints, loadOwnArmyPoints } from '../../repositories/premier/premierWarRepository.js';
 import { findSimulationMap } from '../../repositories/simulationMapRepository.js';
 import { loadPotBalances } from '../../repositories/simulationStateBudgetPotRepository.js';
-import { isMemberInSecessionWar } from '../confederation/secessionPeaceService.js';
+import { listMemberStateIds } from '../../repositories/confederation/confederationRepublicRepository.js';
+import { loadSecessionSettlement } from '../../repositories/confederation/secessionSettlementRepository.js';
+import { assessSecessionFront, decideSecessionOutcome, losingSecessionFront } from '../confederation/secessionPeaceAssessment.js';
 import { loadFinanceState } from '../finance/financeContext.js';
 import { assessStateWar, countOccupation } from '../premier/premierPeaceShared.js';
 import { normalizePeacePayload } from '../simulationWarService.js';
@@ -50,22 +52,31 @@ async function decideJoinWar(simulationId, stateId, payload) {
 async function decidePeace(simulationId, stateId, payload) {
   const war = (await listActiveWarSides(simulationId)).find((entry) => entry.warId === Number(payload.warId));
   if (!war) return { accept: false, reason: 'rat vise nije aktivan' };
-  if (await isMemberInSecessionWar(simulationId, war, stateId)) return { accept: false, reason: 'o miru pregovara konfederacija, ne clanica' };
+  const body = normalizePeacePayload(payload.body);
+  const crisis = await loadSecessionSettlement(simulationId, war.warId, body);
   const option = await loadMandateOptionState(stateId, 'premier.peace', 'premier');
   const params = normalizePremierParams('premier.peace', option.params);
   const { history, assessment } = await assessStateWar(simulationId, stateId, war, params);
+  const map = await findSimulationMap(simulationId);
+  const participantIds = war.participants.filter((entry) => entry.stateId === stateId).map((entry) => entry.id);
+  const burdens = listPeaceBurdens(body, { aiStateId: stateId, participantIds });
+  if (crisis) {
+    const members = await listMemberStateIds(simulationId, crisis.confederationStateId);
+    const front = assessSecessionFront({ ...war, crisis }, stateId, map, await loadOwnArmyPoints(simulationId), members);
+    const base = body.secessionOutcome
+      ? decideSecessionOutcome(crisis, stateId, body.secessionOutcome, front, params)
+      : decideCeasefireOffer({ history, assessment, ...front }, params);
+    return decideAiPeace({ base, lost: losingSecessionFront(front, params), burdens });
+  }
+  const points = await loadLatestArmyPoints(simulationId);
   const own = war.participants.find((entry) => entry.stateId === stateId);
   const enemies = war.participants.filter((entry) => own && entry.side !== own.side).map((entry) => entry.stateId);
-  const map = await findSimulationMap(simulationId);
   const occupation = enemies.reduce((sum, enemyId) => {
     const next = countOccupation(map, stateId, enemyId);
     return { weHold: sum.weHold + next.weHold, theyHold: sum.theyHold + next.theyHold };
   }, { weHold: 0, theyHold: 0 });
-  const points = await loadLatestArmyPoints(simulationId);
   const theirPoints = enemies.reduce((sum, id) => sum + (points?.get(id) ?? 0), 0);
   const base = decideCeasefireOffer({ history, assessment, ...occupation, ourPoints: points?.get(stateId) ?? 0, theirPoints }, params);
-  const participantIds = war.participants.filter((entry) => entry.stateId === stateId).map((entry) => entry.id);
-  const burdens = listPeaceBurdens(normalizePeacePayload(payload.body), { aiStateId: stateId, participantIds });
   return decideAiPeace({ base, lost: Boolean(assessment.lost), burdens });
 }
 

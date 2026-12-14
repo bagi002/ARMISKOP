@@ -1,3 +1,4 @@
+import { SECESSION_OUTCOMES } from '../confederation/secessionPeacePolicy.js';
 import { hasMeaningfulLead } from './occupationLeadPolicy.js';
 
 // Sabloni mirovnih uslova (REQ-SW-438): ponuda premijera i ocjena uslova ponude koja stigne.
@@ -30,7 +31,7 @@ function buildPeaceTerms(params, fallbackCeasefireTurns) {
 
 function describePeaceTerms(terms) {
   const label = Object.values(PEACE_TEMPLATES).find((entry) => entry.key === terms.template)?.label ?? 'Prekid vatre';
-  const parts = [terms.template === 'ceasefire' ? `${label} na ${terms.ceasefireTurns} poteza` : label];
+  const parts = [SECESSION_OUTCOMES[terms.secessionOutcome] ?? (terms.template === 'ceasefire' ? `${label} na ${terms.ceasefireTurns} poteza` : label)];
   if (terms.reparationsPercent > 0) {
     const verb = terms.reparationsPayer === 'receiver' ? 'trazi reparacije' : 'nudi reparacije';
     parts.push(`${verb} ${terms.reparationsPercent}% bruto prihoda ${terms.reparationsTurns} poteza`);

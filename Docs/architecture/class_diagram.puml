@@ -11765,6 +11765,27 @@ class SecessionPeaceService763 {
 SecessionForceService760 --> IndependenceWarPolicy760
 SecessionPeaceService763 --> SecessionPeacePolicy763
 
+' REQ-SW-766
+class WarPeaceRepository766 <<module>> {
+  +settleSecessionDefeat(simulationId, warId, victoriousSide)
+}
+WarPeaceRepository766 --> SecessionSettlementRepository766
+class SecessionSettlementRepository766 <<module>> {
+  +loadSecessionSettlement(simulationId, warId, payload, participants)
+  +resolveSecessionSettlement(crisis, outcome)
+}
+class SecessionPeaceAssessment766 <<module>> {
+  +assessSecessionFront(war, stateId, map, points)
+  +decideSecessionOutcome(crisis, stateId, outcome, front, params)
+}
+SecessionPeaceService763 --> SecessionPeaceAssessment766
+SecessionSettlementRepository766 --> SecessionPeacePolicy763
+
+class ChronicleWarDiplomacyRepository767 <<module>> {
+  +listWarDiplomacyEvents(simulationId, turnNumber)
+}
+ChronicleWarDiplomacyRepository767 --> SecessionSettlementRepository766 : ishod krize
+
 ' REQ-SW-761 / 762 / 764
 class ExileBudgetPolicy761 <<module>> {
   +planExileBudgetTransfers({balances, mandatoryNext})

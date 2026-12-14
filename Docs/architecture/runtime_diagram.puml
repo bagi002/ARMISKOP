@@ -4990,6 +4990,24 @@ Consent760 -> Republic760 : rat (bar 1.2x jaci) ili miran razlaz
 PremierKf763 -> Peace763 : ponuda mira republici
 Peace763 --> PremierKf763 : iz rata izlaze KF i njene clanice
 
+' REQ-SW-766
+participant "simulationWarPeaceRepository" as WarPeace766
+participant "secessionSettlementRepository" as SecessionSettlement766
+participant "simulationWarPeaceZoneRepository" as PeaceZones766
+PremierKf763 -> WarPeace766 : trajni mir s ishodom ili privremeni prekid vatre
+WarPeace766 -> SecessionSettlement766 : provjeri potpisnike, obim i status
+WarPeace766 -> WarPeace766 : pri kapitulaciji utvrdi ishod pobjednika
+alt trajni mir
+  WarPeace766 -> PeaceZones766 : vrati okupaciju zvanicnim vlasnicima
+  WarPeace766 -> SecessionSettlement766 : azuriraj clanstvo i zatvori krizu
+else primirje
+  WarPeace766 -> WarPeace766 : sacuvaj trajanje primirja
+end
+
+participant "Hronika" as Chronicle767
+Chronicle767 -> WarPeace766 : citanje ishoda za izdanje
+Chronicle767 -> Chronicle767 : prikazi jedinstvene veze u vijesti
+
 ' REQ-SW-761 / 762 / 764: potez vlade u egzilu
 participant "aiTurnPhasesService" as Phases761
 participant "exileBudgetService" as ExileBudget761

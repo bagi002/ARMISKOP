@@ -1,7 +1,9 @@
+import { SECESSION_OUTCOMES, outcomeForWinner } from '../../../shared/confederation/index.js';
+import { findCrisisByWarId } from './confederation/independenceCrisisRepository.js';
 import { run } from '../config/database.js';
 import { resolveWarCompletionAfterExits } from '../combat/warLifecyclePolicy.js';
 import { conflictError, validationError } from '../services/warErrors.js';
-import { completeWar } from './simulationBattleSettlementRepository.js';
+import { completeWar, settleWarBattles } from './simulationBattleSettlementRepository.js';
 import { applyPeaceClauses } from './simulationWarPeaceClauseRepository.js';
 import { finalizeMapWarChanges } from './simulationMapMutationRepository.js';
 import { listWarParticipantRows } from './simulationWarSharedRepository.js';
@@ -15,6 +17,7 @@ import {
 import { loadActiveWarContext, withTransaction } from './simulationWarWriteHelpers.js';
 import { settleOccupationZones } from './simulationWarPeaceZoneRepository.js';
 import { closeStaleAllianceCalls } from './diplomacy/treatyOfferRepository.js';
+import { loadSecessionSettlement, resolveSecessionSettlement } from './confederation/secessionSettlementRepository.js';
 import { recordPeaceSigned } from './diplomacy/diplomacyWarHooks.js';
 
 function resolveExitingParticipants(payload, activeParticipantRows) {
@@ -68,8 +71,10 @@ function resolveWarEnding(payload, activeParticipantRows, exitingParticipantIds)
 }
 
 // Bez sopstvene transakcije (npr. izvrsilac odluke premijera, REQ-SW-421).
-async function insertPeaceAgreementRecord(simulationId, warId, payload) {
-  const { simulation, warRow } = await loadActiveWarContext(simulationId, warId, payload.expectedVersion);
+async function insertPeaceAgreementRecord(simulationId, warId, payload, turnClock = null) {
+  const context = await loadActiveWarContext(simulationId, warId, payload.expectedVersion);
+  const { warRow } = context;
+  const simulation = turnClock ?? context.simulation;
   const participantRows = await listWarParticipantRows(warId);
   const activeParticipantRows = participantRows.filter((participant) => participant.status === 'active');
   const participantRowById = new Map(participantRows.map((participant) => [Number(participant.id), participant]));
@@ -80,6 +85,9 @@ async function insertPeaceAgreementRecord(simulationId, warId, payload) {
   }
 
   ensureSignatoriesCoverBothSides(payload.signatoryParticipantIds, participantRowById);
+
+  const crisis = await loadSecessionSettlement(simulationId, warId, payload, participantRows);
+  if (crisis && payload.secessionOutcome) await settleWarBattles(warId, { completionReason: 'peace_agreement', simulation });
 
   const endsWar = resolveWarEnding(payload, activeParticipantRows, exitingParticipantIds);
   const agreementId = await insertPeaceAgreement(simulationId, warId, payload, simulation, endsWar);
@@ -114,6 +122,7 @@ async function insertPeaceAgreementRecord(simulationId, warId, payload) {
     decisions: payload.occupationDecisions
   });
   await applyPeaceClauses(clauseContext, payload.clauses);
+  if (crisis && payload.secessionOutcome) await resolveSecessionSettlement(crisis, payload.secessionOutcome);
   await finalizeMapWarChanges(simulationId);
 
   if (!endsWar) await run('UPDATE simulation_wars SET version = version + 1 WHERE id = ?;', [warId]);
@@ -125,4 +134,24 @@ async function createPeaceAgreement(simulationId, warId, payload) {
   return withTransaction(() => insertPeaceAgreementRecord(simulationId, warId, payload));
 }
 
-export { createPeaceAgreement, insertPeaceAgreementRecord };
+// U obracunu bitke i poteza: nedvosmislen poraz primjenjuje iste posljedice kao potpisani mir.
+async function settleSecessionDefeat(simulationId, warId, victoriousSide, simulation) {
+  const crisis = await findCrisisByWarId(simulationId, warId);
+  if (!crisis) return null;
+  if (!victoriousSide) return { endedWar: false };
+  const principals = (await listWarParticipantRows(warId))
+    .filter((row) => row.status === 'active' && [crisis.confederationStateId, crisis.republicStateId].includes(Number(row.state_id)));
+  const winner = principals.find((row) => row.side === victoriousSide);
+  if (principals.length !== 2 || !winner) return { endedWar: false };
+
+  const secessionOutcome = outcomeForWinner(crisis, winner.state_id);
+  return insertPeaceAgreementRecord(simulationId, warId, {
+    name: SECESSION_OUTCOMES[secessionOutcome],
+    description: 'Ishod nakon poraza jedne strane u ratu za nezavisnost.',
+    scope: 'comprehensive', signatoryParticipantIds: principals.map((row) => Number(row.id)),
+    exitingParticipantIds: [], ceasefireDurationMonths: null, territorialPrinciple: 'status_quo_ante',
+    occupationDecisions: [], clauses: [], secessionOutcome
+  }, simulation);
+}
+
+export { createPeaceAgreement, insertPeaceAgreementRecord, settleSecessionDefeat };

@@ -9,6 +9,7 @@ import {
   insertIndependenceCrisis,
   updateCrisisPendingDecision
 } from '../../repositories/confederation/independenceCrisisRepository.js';
+import { snapshotSecessionMembership } from '../../repositories/confederation/secessionSettlementRepository.js';
 import { findSimulationTurnNumber } from '../../repositories/simulationCityRepository.js';
 import { withTransaction } from '../../repositories/simulationWarWriteHelpers.js';
 import { createPendingDecision } from '../government/pendingDecisionService.js';
@@ -32,12 +33,14 @@ async function declareIndependence(simulationId, republicStateId, { skipPendingD
 
     const confederation = await loadNamedState(simulationId, membership.confederationId);
     const turnNumber = await findSimulationTurnNumber(simulationId);
+    const formerMembership = await snapshotSecessionMembership(simulationId, republicStateId);
     await deleteConfederationMember(simulationId, republicStateId);
     const crisisId = await insertIndependenceCrisis({
       simulationId,
       confederationStateId: confederation.id,
       republicStateId: republic.id,
-      declaredTurn: turnNumber
+      declaredTurn: turnNumber,
+      formerMembership
     });
 
     let pendingDecisionId = null;

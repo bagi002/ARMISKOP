@@ -1,3 +1,4 @@
+import { SECESSION_OUTCOMES } from '../../../shared/confederation/index.js';
 import { NEGOTIATION_STATUS_LABELS, ROUND_STATUS_LABELS } from '../../../shared/peace/negotiationPolicy.js';
 
 // Pregovori o miru u UI-ju (REQ-SW-609): koraci lanca rundi, sazetak uslova i popunjavanje carobnjaka za kontra-ponudu.
@@ -16,7 +17,8 @@ function bodyToPeaceForm(body) {
       description: body.description ?? '',
       scope: body.scope ?? 'partial',
       ceasefireDurationMonths: body.ceasefireDurationMonths ?? 6,
-      territorialPrinciple: body.territorialPrinciple ?? 'exchange'
+      territorialPrinciple: body.territorialPrinciple ?? 'exchange',
+      ...(body.secessionOutcome ? { secessionOutcome: body.secessionOutcome } : {})
     },
     signatoryIds: [...(body.signatoryParticipantIds ?? [])].map(Number),
     exitingIds: [...(body.exitingParticipantIds ?? [])].map(Number),
@@ -28,6 +30,7 @@ function bodyToPeaceForm(body) {
 // Kratki opis uslova: obim, trajanje prekida vatre, ko izlazi, teritorija i broj odredbi.
 function describeRoundTerms(body, participantName = (id) => `#${id}`) {
   const lines = [SCOPE_LABELS[body?.scope] ?? 'Mir'];
+  if (body?.secessionOutcome) lines.push(SECESSION_OUTCOMES[body.secessionOutcome]);
   if (body?.scope === 'ceasefire' && body.ceasefireDurationMonths) lines.push(`traje ${body.ceasefireDurationMonths} mjeseci`);
   if (body?.exitingParticipantIds?.length) lines.push(`iz rata izlazi: ${body.exitingParticipantIds.map(participantName).join(', ')}`);
   if (body?.territorialPrinciple) lines.push(`teritorija: ${PRINCIPLE_LABELS[body.territorialPrinciple] ?? body.territorialPrinciple}`);

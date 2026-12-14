@@ -1,6 +1,7 @@
 import { all } from '../config/database.js';
 import { resolveTerritorialDefeat } from '../combat/warLifecyclePolicy.js';
 import { countCellsByState } from '../models/simulationMapModel.js';
+import { settleSecessionDefeat } from './simulationWarPeaceRepository.js';
 import { completeWar } from './simulationBattleSettlementRepository.js';
 import { findSimulationMap } from './simulationMapRepository.js';
 
@@ -47,7 +48,9 @@ async function resolveTerritorialDefeats(simulationId, simulation) {
       sideBHeldCells: sumHeldCells(sides.B, counts)
     });
     if (!defeat.completionReason) continue;
-    await completeWar(warId, { completionReason: defeat.completionReason, simulation, exitReason: 'territory_lost' });
+    const settlement = await settleSecessionDefeat(simulationId, warId, defeat.victoriousSide, simulation);
+    if (settlement && !settlement.endedWar) continue;
+    if (!settlement) await completeWar(warId, { completionReason: defeat.completionReason, simulation, exitReason: 'territory_lost' });
     ended.push({ warId, ...defeat });
   }
   return ended;

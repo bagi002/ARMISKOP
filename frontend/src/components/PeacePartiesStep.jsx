@@ -7,13 +7,13 @@ function PeacePartiesStep({ form, sideLabels, isBusy, onChanged }) {
     <section className="peace-step-body">
       <PeaceParticipantPicker
         legend="Potpisnici"
-        participants={activeParticipants}
+        participants={form.crisis ? activeParticipants.filter(({ id }) => signatoryIds.includes(id)) : activeParticipants}
         selectedIds={signatoryIds}
         onToggle={(participantId) => {
           toggleSignatory(participantId);
           onChanged();
         }}
-        isBusy={isBusy}
+        isBusy={isBusy || Boolean(form.crisis)}
         sideLabels={sideLabels}
       />
       {draft.scope === 'partial' ? (
