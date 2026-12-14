@@ -48,6 +48,8 @@ function collectCasusBelli(world, context, targetId) {
   const holdsOurs = world.cities.some((city) => city.officialStateId === world.stateId && city.holderStateId === targetId);
   if (holdsOurs || context.peaceReceivers.has(targetId)) reasons.push('nasa teritorija');
   if (holdsClaimedCity(world, context.claimCityIds, targetId)) reasons.push('teritorijalna pretenzija');
+  // Prvi cilj drzave je dodatni povod uz pretenziju (REQ-SW-770).
+  if (holdsClaimedCity(world, context.reclaimCityIds, targetId)) reasons.push('teritorija izgubljena u ustanku');
   if (context.wars.some((war) => [...world.allies].some((ally) => (war.sides.A.includes(ally) && war.sides.B.includes(targetId)) || (war.sides.B.includes(ally) && war.sides.A.includes(targetId))))) {
     reasons.push('napali su saveznika');
   }

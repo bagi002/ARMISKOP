@@ -74,3 +74,21 @@ test('Balkan 1960: SFRJ i SR republike 1963, izlazak, rucno ime i krnja federaci
   const changes = await all('SELECT old_name, new_name FROM simulation_state_name_changes WHERE simulation_id = ?;', [id]);
   assert.ok(changes.some((row) => row.old_name === 'SFR Jugoslavija' && row.new_name === 'SR Jugoslavija'));
 });
+
+test('prijem odmah primjenjuje scenario i na državu bez početnog članstva', async () => {
+  const { admitConfederationMemberRecord } = await import('../src/services/confederation/confederationMembershipAdminService.js');
+  const { saveStateNameSchedule } = await import('../src/repositories/stateNames/stateNameScheduleRepository.js');
+  const game = await createSimulationFromTemplate({ mapTemplateId: 'balkan-1960', mode: 'gm' });
+  const federation = game.states.find(({ name }) => name === 'FNR Jugoslavija');
+  const candidate = game.states.find(({ name }) => name === 'NR Rumunija');
+  const schedule = [{ event: 'confederation_membership', name: 'Rumunija u federaciji' }];
+  const { nameSchedule } = normalizeScenarioNameSchedules({ [candidate.name]: schedule }, new Set([candidate.name]));
+  await saveStateNameSchedule(game.id, {
+    stateId: candidate.id, baseName: candidate.name, startConfederationId: null, schedule: nameSchedule[candidate.name]
+  });
+  assert.deepEqual(await applyStateNameScheduleTurn(game.id, candidate.id), { changes: [] });
+  await admitConfederationMemberRecord(game.id, federation.id, { memberStateId: candidate.id });
+  const [state] = await all('SELECT name FROM simulation_states WHERE id = ?;', [candidate.id]);
+  assert.equal(state.name, schedule[0].name);
+  assert.deepEqual(await applyStateNameScheduleTurn(game.id, candidate.id), { changes: [] });
+});

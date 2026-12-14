@@ -13266,13 +13266,15 @@
     Scenario mape moze nositi nameSchedule: { "<drzava>": [{ fromYear?, event?,
     name, armyName?, note? }] } (najvise 8 stavki po drzavi, ime do 80 znakova, bar
     fromYear ili event). Dogadjaji: independence (drzava vise nije clanica
-    nijedne konfederacije, a bila je na startu) i federation_rump
+    nijedne konfederacije, a bila je na startu), confederation_membership
+    (država je trenutno članica konfederacije) i federation_rump
     (konfederacija ima najvise 2 clanice). Stavka vazi kada su ispunjeni svi
     njeni uslovi; aktivno ime je zadnja vazeca stavka po redu u listi, a bez
     vazece stavke ime sa starta (resolveScheduledStateName,
     shared/game/mapScenarioNameSchedule). Pri startu partije raspored se cuva
     u simulation_state_name_schedules (sa imenom sa starta). Svakog poteza (faza
-    foreign) drzava dobija aktivno ime, za AI drzave i igrace jednako, osim:
+    foreign) i odmah pri prijemu ili povratku mirom (Issue #135) država
+    dobija aktivno ime, za AI države i igrače jednako, osim:
     kada je trenutno ime rucno promijenjeno (nije ni ime sa starta ni neko ime
     iz rasporeda) ili kada to ime vec nosi druga drzava. Promjena se upisuje u
     simulation_state_name_changes i izlazi u hronici. armyName (zadnja vazeca
@@ -13826,7 +13828,8 @@
     ulazi ako je vec ucesnik tog rata, ako je na strani napadaca clanica iste
     konfederacije, ako vec ratuje protiv napadnute clanice, ili ako sa
     napadacem ima pakt o nenapadanju iz mirovnog sporazuma (rat clanici se tada
-    ipak objavljuje). Sporazume izmedju napadaca i konfederacije krsi napadac,
+    ipak objavljuje). Posredovanje u ustanku i prijem ustanika uređuje REQ-SW-769.
+    Sporazume izmedju napadaca i konfederacije krsi napadac,
     ne konfederacija. Rat koji je clanica sama objavila ili u koji je usla
     dobrovoljno, kao i ratovi zapoceti ranije, ne uvode konfederaciju. Kada
     drzava udje u rat na bilo koji nacin (rucno, odluka premijera, odbrana
@@ -13885,7 +13888,7 @@
     event?, color, note? }] } (najvise 8 stavki po drzavi, color je #rrggbb, bar
     fromYear ili event). Dogadjaji i uslovi su isti kao kod istorijskih imena
     (REQ-SW-709): independence (drzava vise nije clanica konfederacije, a bila
-    je na startu) i federation_rump. Aktivna boja je zadnja vazeca stavka po
+    je na startu), confederation_membership i federation_rump. Aktivna boja je zadnja vazeca stavka po
     redu (resolveScheduledStateColor, shared/game/mapScenarioColorSchedule),
     bez nje boja sa starta. Pri startu partije raspored se cuva u
     simulation_state_color_schedules (boja i clanstvo sa starta), a svakog
@@ -14350,7 +14353,14 @@
     Issue #121. Zavrsni sporazum mora izricito priznati nezavisnost ili vratiti
     republiku u maticnu konfederaciju. Pri povratku se obnavljaju sacuvana
     prava clanstva. U starijoj partiji bez sacuvanih prava primjenjuju se
-    podrazumijevana prava i doprinos iz pravila konfederacije. Republika
+    podrazumijevana prava i doprinos iz pravila konfederacije. Issue #136.
+    Prisilni povratak zabranjuje članstvo u UN, zatvara otvorene zahtjeve
+    za prijem i bilježi povlačenje postojeće članice iz UN. Ako je vojska
+    dozvoljena, limit je najviše 500 vojnika uz zadržavanje strožih
+    ograničenja. Postojeće jedinice i oružje ostaju. Uticaj republike se
+    postavlja na powerBias najviše -40, težnja ka nezavisnosti na najmanje
+    90%, a odnos prema konfederaciji na najviše -70. Dalja dinamika stava
+    i pregovori o pravima rade po postojećim pravilima. Republika
     ne moze ponovo proglasiti nezavisnost od iste konfederacije 12 poteza,
     racunajuci i potez povratka; AI republika u tom periodu i dalje moze
     traziti veca prava (Issue #129). Sporne celije
@@ -14373,3 +14383,46 @@
     prikazuje po jednu vezu za svaku drzavu, bitku ili rat u vijesti.
     Izdanje partije 253 za potez 110 ponovo se generise nakon ponistenja
     pogresnog sporazuma 16.
+
+
+- id: REQ-SW-769
+  name: Neutralno posredovanje konfederacije i prijem države nastale ustankom
+  status: In Review
+  refines: REQ-035
+  description: >
+    Issue #137. Ako se napadnuta republika vrati u konfederaciju, raniji
+    ustanak ne uvodi konfederaciju u taj rat. Konfederacija koja je izvan
+    rata može ponuditi sveobuhvatan mir nakon 12 mjeseci igre od ustanka,
+    dok ustanici još drže najmanje jedan grad iz tog ustanka. Ponuda
+    polazi od trenutnog držanja teritorije, a uslove mogu prihvatiti,
+    odbiti ili izmijeniti učesnici kroz mirovne pregovore. AI konfederacija
+    nudi posredovanje jednom po ratu kada nema otvorenih pregovora.
+    Igrač koji vodi konfederaciju može pokrenuti posredovanje u dosijeu rata.
+    Država nastala ustankom protiv današnje članice može pristupiti tek
+    nakon prestanka njihovog rata, dostignutog praga i zadržanog grada.
+    Redovno glasanje o prijemu ostaje obavezno za redovan pristup.
+    Planiranje i prijem provjeravaju iste uslove trajanja, grada i mira.
+
+- id: REQ-SW-770
+  name: Povratak teritorije izgubljene u ustanku i prioriteti ustanika
+  status: In Review
+  refines: REQ-044
+  description: >
+    Issue #142. Država protiv koje je podignut ustanak trajno ima cilj da vrati
+    gradove obuhvaćene tim ustankom pod svoju kontrolu, bez obzira na to ko ih
+    sada drži. Cilj se izvodi iz evidencije ustanaka (simulation_uprisings), pa
+    važi i za ranije ustanke i ne briše ga raspored ciljeva po godinama
+    (REQ-SW-704). Prikazuje se GM-u kao prvi cilj, a ostali se pomjeraju za
+    jedno mjesto. Utiče samo dok država ne drži neki od tih gradova: uz
+    teritorijalnu pretenziju (REQ-SW-711) daje i drugi povod za rat
+    "teritorija izgubljena u ustanku" i ukida zaštitu od napada koju drugi
+    ciljevi daju državi koja drži te gradove ili njenoj konfederaciji.
+    Prag napetosti, paktovi i procjena snaga važe kao i do sada.
+    Država čiji je rat iz ustanka aktivan prvenstveno oslobađa gradove
+    protivnika iz tog rata u kojima živi najmanje 10% stanovnika njene
+    nacionalnosti, uvijek pet gradova sa najvećim udjelom (LIBERATION_RULE).
+    U ratu u kome vojska napada državu koja drži te gradove ministar odbrane
+    dodaje "Zauzmi gradove" sa oznakom first ispred oslobađanja i drugih
+    napada (najviše 30 gradova po vojsci). General sektorima sa tom oznakom
+    prvima među napadima dodjeljuje snage; odbrana ostaje ispred napada.
+    Članica konfederacije i dalje samo brani i oslobađa (REQ-SW-753).

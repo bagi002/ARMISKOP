@@ -1,3 +1,4 @@
+import { applyStateNameScheduleTurn } from '../../services/stateNames/stateNameScheduleService.js';
 import { all, run } from '../../config/database.js';
 import { INDEPENDENCE_STATUS, REINTEGRATION_PEACE_TURNS, SECESSION_BORDER_CLAUSES, SECESSION_OUTCOMES } from '../../../../shared/confederation/index.js';
 import { applyStateColorScheduleTurn } from '../../services/stateNames/stateColorScheduleService.js';
@@ -6,6 +7,7 @@ import { findConfederationMembership, insertConfederationMember } from '../cabin
 import { listWarParticipantRows } from '../simulationWarSharedRepository.js';
 import { clearCollapseSchedule } from './confederationCollapseScheduleRepository.js';
 import { findCrisisByWarId } from './independenceCrisisRepository.js';
+import { applyReintegrationTerms } from './reintegrationTermsRepository.js';
 
 const MEMBERSHIP_COLUMNS = [
   'contribution_percent', 'un_allowed', 'army_allowed', 'army_limit', 'weapon_limits',
@@ -89,11 +91,15 @@ async function restoreMembership(crisis) {
     }
   }
   await applyStateColorScheduleTurn(simulationId, republicStateId);
+  await applyStateNameScheduleTurn(simulationId, republicStateId);
   await clearCollapseSchedule(simulationId, confederationStateId);
 }
 
 async function resolveSecessionSettlement(crisis, outcome) {
-  if (outcome === 'reintegration') await restoreMembership(crisis);
+  if (outcome === 'reintegration') {
+    await restoreMembership(crisis);
+    await applyReintegrationTerms(crisis);
+  }
   await run('UPDATE simulation_independence_crises SET status = ?, war_outcome = ? WHERE id = ?;', [
     INDEPENDENCE_STATUS.RESOLVED, outcome, crisis.id
   ]);

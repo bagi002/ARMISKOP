@@ -4549,6 +4549,16 @@ group REQ-SW-694 member war sync
   note right of Sync694 : hook i posle declare_war / join_war /\nindependence respond war (allowDeclare=false)
 end
 
+group REQ-SW-769 posredovanje u ustanku
+  participant "AI faza / dosije rata" as UprisingTurn769
+  participant "uprisingMediationService" as UprisingMediation769
+  participant "uprisingConfederationRepository" as UprisingRepo769
+  UprisingTurn769 -> UprisingMediation769 : ponudi mir
+  UprisingMediation769 -> UprisingRepo769 : članstvo, neutralnost, trajanje i držanje grada
+  UprisingMediation769 -> UprisingMediation769 : otvori redovne pregovore sa svim učesnicima
+  UprisingTurn769 -> UprisingRepo769 : provjeri uslove prije zahtjeva i prijema
+end
+
 ' REQ-SW-735: napad na clanicu uvodi KF
 group REQ-SW-735 konfederacija brani clanicu
   participant "insertSimulationWar" as War735
@@ -4741,9 +4751,11 @@ Grow707 -> Birth707 : investForeignBirthShare (kasa Infrastruktura)
 participant "applyCabinetTurns(foreign)" as Cab709
 participant "stateNameScheduleService" as Names709
 participant "stateNameScheduleRepository" as NameRepo709
+participant "Prijem ili povratak mirom" as Join709
 Cab709 -> Names709 : applyStateNameScheduleTurn
+Join709 -> Names709 : applyStateNameScheduleTurn(simulationId, memberId)
 Names709 -> NameRepo709 : listStateNameScheduleRows (ime, clanstvo u KF, broj clanica)
-Names709 -> Names709 : resolveScheduledStateName (godina, independence, federation_rump)
+Names709 -> Names709 : resolveScheduledStateName (godina, independence, confederation_membership, federation_rump)
 note right of Names709: U scenariju Balkan 1960 od 1973. naziv je Grčka Republika.
 alt ime iz rasporeda i slobodno
   Names709 -> NameRepo709 : renameState + renameArmy (vojska sa imenom iz scenarija)
@@ -4796,6 +4808,15 @@ participant "claimGoalPlanner" as Claim711
 Tension711 -> Bias711 : loadStateGoalBias -> captureCityIds (bez drzanih gradova)
 Tension711 -> Claim711 : holdsClaimedCity(meta) -> povod "teritorijalna pretenzija"
 Defense711 -> Claim711 : withClaimCaptures(attack_state) -> capture_cities ispred napada
+
+' REQ-SW-770: ciljevi poslije ustanka
+participant "uprisingGoalService" as UprisingGoal770
+participant "generalSectorAssign" as Sectors770
+Bias711 -> UprisingGoal770 : loadUprisingLosses -> povratak teritorije kao prvi cilj
+Bias711 -> UprisingGoal770 : applyUprisingPriorities -> priorityCityIds (izgubljeni gradovi, gradovi sunarodnika ustanika)
+Tension711 -> Claim711 : holdsClaimedCity(reclaimCityIds) -> povod "teritorija izgubljena u ustanku"
+Defense711 -> Claim711 : priorityCaptureGoal -> capture_cities { first } ispred oslobadjanja i napada
+Defense711 -> Sectors770 : sektori first dobijaju snage prije drugih napada
 
 ' REQ-SW-712: partija u toku
 participant "addSimulationCities.js" as LiveCities712
@@ -5003,6 +5024,10 @@ WarPeace767 -> WarPeace767 : pri kapitulaciji utvrdi ishod pobjednika
 alt trajni mir
   WarPeace767 -> PeaceZones767 : vrati okupaciju zvanicnim vlasnicima
   WarPeace767 -> SecessionSettlement767 : azuriraj clanstvo i zatvori krizu
+  opt prisilni povratak
+    SecessionSettlement767 -> SecessionSettlement767 : postavi ograničenja, stav i odnos
+    SecessionSettlement767 -> SecessionSettlement767 : povuci članstvo i zatvori zahtjeve UN
+  end
 else primirje
   WarPeace767 -> WarPeace767 : sacuvaj trajanje primirja
 end

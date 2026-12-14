@@ -41,6 +41,7 @@ function factsOf(row, year) {
   return {
     year,
     leftConfederation: row.startConfederationId !== null && row.confederationId === null,
+    isConfederationMember: row.confederationId !== null,
     federationMembers: row.memberCount
   };
 }
@@ -55,12 +56,12 @@ async function renameScheduledArmy(simulationId, row, armyName) {
   return { oldArmyName: army.name, newArmyName: armyName };
 }
 
-async function applyStateNameScheduleTurn(simulationId) {
+async function applyStateNameScheduleTurn(simulationId, stateId = null) {
   const [calendar] = await all('SELECT current_year, turn_number FROM simulations WHERE id = ?;', [simulationId]);
   if (!calendar) return { changes: [] };
   const year = Number(calendar.current_year);
   const changes = [];
-  for (const row of await listStateNameScheduleRows(simulationId)) {
+  for (const row of await listStateNameScheduleRows(simulationId, stateId)) {
     const resolved = resolveScheduledStateName({ baseName: row.baseName, schedule: row.schedule, facts: factsOf(row, year) });
     let renamed = null;
     if (resolved.name !== row.currentName && isScheduleOwnedName(row.currentName, row.baseName, row.schedule)

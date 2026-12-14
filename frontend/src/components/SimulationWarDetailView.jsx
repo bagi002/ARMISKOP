@@ -10,6 +10,7 @@ import WarPeacePanel from './WarPeacePanel';
 import WarRenameModal from './WarRenameModal';
 import WarSidesPanel from './WarSidesPanel';
 import WarTimelinePanel from './WarTimelinePanel';
+import UprisingMediationPanel from './UprisingMediationPanel';
 import { formatPoints, formatTerritory, formatWarDate } from '../utils/simulationWarsUi';
 import { orderWarBattles } from '../utils/warHubUi';
 import { GamePanel } from './ui';
@@ -137,7 +138,13 @@ function SimulationWarDetailView({ detail, activeTab, modal, isSaving, actions, 
         <GamePanel chamfered={false} className="war-detail-body">
           <WarDetailTabs tabs={tabs} activeTab={activeTab} onSelect={actions.setActiveTab} />
 
-          {activeTab === 'overview' ? <WarSidesPanel sides={sides} leadingSide={war.leadingSide} /> : null}
+          {activeTab === 'overview' ? (
+            <>
+              <WarSidesPanel sides={sides} leadingSide={war.leadingSide} />
+              <UprisingMediationPanel mediation={detail.uprisingMediation} ownedStateIds={ownedStateIds}
+                isSaving={isSaving} error={modal.name ? '' : modal.error} onPropose={actions.mediateUprising} />
+            </>
+          ) : null}
 
           {activeTab === 'battles' ? (
             <WarBattlesPanel

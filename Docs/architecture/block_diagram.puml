@@ -2868,7 +2868,7 @@ KinUi708 --> KinApiBlock649
 
 ' REQ-SW-709: istorijska imena drzava
 component "mapScenarioNameSchedule\n(shared/game: validacija + resolveScheduledStateName)" as NamePolicy709
-component "stateNameScheduleService\n(start partije, faza foreign, obnova članstva mirom)" as NameService709
+component "stateNameScheduleService\n(start partije, faza foreign, prijem i obnova članstva)" as NameService709
 database "simulation_state_name_schedules\nsimulation_state_name_changes" as NameDb709
 component "MapEditorScenarioNamesCard\n(korak Scenario)" as NameUi709
 component "Hronika: state_renamed" as NameNews709
@@ -2876,7 +2876,7 @@ NameService709 --> NamePolicy709
 NameService709 --> NameDb709
 NameNews709 --> NameDb709
 NameUi709 --> NamePolicy709
-note right of NamePolicy709: Balkan 1960 od 1973. bira naziv Grčka Republika. Istorijska imena su podaci scenarija.
+note right of NamePolicy709: Balkan 1960 od 1973. bira naziv Grčka Republika. Scenario može zadati ime uslovom confederation_membership.
 
 ' REQ-SW-750 / REQ-SW-751: istorijski nazivi snaga republika i jedna formacija clanice
 component "plannedArmyNames\n(loadPlannedArmyNames: naziv perioda iz rasporeda)" as Planned750
@@ -2919,6 +2919,12 @@ LiveTools712 --> CityData710
 LiveTools712 --> PresetCities710
 component "defenseGoalPlanner / warTensionService" as ClaimUsers711
 ClaimUsers711 --> Claim711
+
+' REQ-SW-770
+component "uprisingGoalService\n(povratak teritorije, gradovi sunarodnika)" as UprisingGoals770
+database "simulation_uprisings" as UprisingDb770
+UprisingGoals770 --> UprisingDb770
+ClaimUsers711 --> UprisingGoals770 : priorityCityIds
 
 ' REQ-SW-727: stednja za novi univerzitet
 component "educationMinisterSave\n(preview + markUniversitySave; REQ-SW-727)" as EduSave727
@@ -3052,6 +3058,14 @@ Independence523 --> SecessionWar760 : decideIndependenceResponse
 SecessionForce760 --> SecessionWar760
 PremierPeace763 --> SecessionPeace763 : ko pregovara, ko izlazi
 
+component "Posredovanje u ustanku" as UprisingMediation769
+component "Uslovi prijema ustanika" as UprisingAccession769
+component "Članstvo, ustanci, ratovi i gradovi" as UprisingData769
+component "Pregovori o miru i dosije rata" as UprisingNegotiation769
+UprisingMediation769 --> UprisingData769
+UprisingMediation769 --> UprisingNegotiation769
+UprisingAccession769 --> UprisingData769
+
 ' REQ-SW-767
 component "PeaceAgreementModal / mirovni pregovori" as PeaceUi767
 component "simulationWarPeaceRepository" as WarPeace767
@@ -3061,6 +3075,10 @@ PeaceUi767 --> WarPeace767 : obim i status republike
 PremierPeace763 --> WarPeace767 : primirje ili izricit ishod
 WarPeace767 --> SecessionSettlement767 : potpisnici, clanstvo, kriza
 Independence523 --> SecessionSettlement767 : provjera 12 poteza od povratka
+component "reintegrationTermsRepository" as Reintegration136
+component "Članstvo UN i diplomatski odnosi" as UnRelations136
+SecessionSettlement767 --> Reintegration136 : uslovi prisilnog povratka
+Reintegration136 --> UnRelations136 : povlačenje i odnos
 note right of SecessionSettlement767 : Izvjestaj AI ponude prikazuje okupirane celije i prag (#127).
 WarPeace767 --> PeaceZones767 : povratak okupiranih zona
 component "Obracun bitke i teritorijalnog poraza" as Defeat767

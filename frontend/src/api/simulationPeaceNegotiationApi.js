@@ -18,4 +18,12 @@ async function answerPeaceNegotiation(simulationId, warId, negotiationId, action
   });
 }
 
-export { answerPeaceNegotiation, fetchPeaceNegotiations };
+async function proposeUprisingMediation(simulationId, warId) {
+  return requestWarApi(`/simulations/${simulationId}/wars/${warId}/uprising-mediation`, {
+    method: 'POST',
+    body: {},
+    fallbackMessage: 'Ponuda posredovanja nije sačuvana.'
+  });
+}
+
+export { answerPeaceNegotiation, fetchPeaceNegotiations, proposeUprisingMediation };

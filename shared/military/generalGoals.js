@@ -53,7 +53,8 @@ function normalizeGoalParams(kind, raw = {}) {
     case 'capture_cities': {
       const cityIds = idList(source.cityIds);
       if (!cityIds.length) return { error: 'Izaberi bar jedan grad.' };
-      return { params: { cityIds } };
+      // first: prednost pred svim drugim napadima (REQ-SW-770).
+      return { params: source.first === true ? { cityIds, first: true } : { cityIds } };
     }
     case 'help_ally': {
       const allyStateId = positiveId(source.allyStateId);

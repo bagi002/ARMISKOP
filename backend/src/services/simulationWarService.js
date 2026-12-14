@@ -3,6 +3,7 @@ import { addWarParticipants, updateWarDetails } from '../repositories/simulation
 import { createPeaceAgreement } from '../repositories/simulationWarPeaceRepository.js';
 import { findSimulationWarDetail } from '../repositories/simulationWarDetailReadRepository.js';
 import { decorateWarDetail, decorateWarList } from './warHubService.js';
+import { getUprisingMediationStatus } from './peace/uprisingMediationService.js';
 import { listSimulationWars } from '../repositories/simulationWarReadRepository.js';
 import { notFoundError, validationError } from './warErrors.js';
 import {
@@ -115,7 +116,7 @@ async function getWarDetailRecord(simulationIdValue, warIdValue) {
   }
 
   // Ratni hub (REQ-SW-610): posljednja runda svake bitke.
-  return decorateWarDetail(detail);
+  return { ...await decorateWarDetail(detail), uprisingMediation: await getUprisingMediationStatus(simulationId, warId) };
 }
 
 async function createWarRecord(simulationIdValue, payload) {

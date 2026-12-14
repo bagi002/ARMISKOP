@@ -22,7 +22,7 @@ async function saveStateNameSchedule(simulationId, { stateId, baseName, baseArmy
 }
 
 // Redovi rasporeda sa trenutnim stanjem drzave: ime, clanstvo u KF i broj clanica (kada je drzava KF).
-async function listStateNameScheduleRows(simulationId) {
+async function listStateNameScheduleRows(simulationId, stateId = null) {
   const rows = await all(
     `SELECT n.*, s.name AS current_name,
        (SELECT m.confederation_state_id FROM simulation_confederation_members m
@@ -30,8 +30,9 @@ async function listStateNameScheduleRows(simulationId) {
        CASE WHEN s.is_confederation = 1 THEN (SELECT COUNT(*) FROM simulation_confederation_members m
          WHERE m.simulation_id = n.simulation_id AND m.confederation_state_id = n.state_id) ELSE NULL END AS member_count
      FROM simulation_state_name_schedules n INNER JOIN simulation_states s ON s.id = n.state_id
-     WHERE n.simulation_id = ? AND s.absorbed_into_state_id IS NULL ORDER BY n.state_id;`,
-    [simulationId]
+     WHERE n.simulation_id = ? AND s.absorbed_into_state_id IS NULL
+       ${stateId === null ? '' : 'AND n.state_id = ?'} ORDER BY n.state_id;`,
+    stateId === null ? [simulationId] : [simulationId, stateId]
   );
   return rows.map((row) => ({
     stateId: Number(row.state_id),

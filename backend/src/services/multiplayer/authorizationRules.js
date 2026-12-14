@@ -104,6 +104,9 @@ const RULE_DEFINITIONS = [
   ['PATCH', '/wars/:warId', all(playerInWar, renamesOwnSides)],
   ['POST', '/wars/:warId/participants', playerInWar],
   ['POST', '/wars/:warId/peace-agreements', playerInWar],
+  // Posrednik je van rata; servis provjerava vlasništvo i pravo povlačenja.
+  ['POST', '/wars/:warId/uprising-mediation', seatedPlayer],
+  ['POST', '/wars/:warId/peace-negotiations/:negotiationId/withdraw', seatedPlayer],
   // Pregovori o miru (REQ-SW-609): servis provjerava da runda ceka bas ovog igraca.
   ['POST', '/wars/:warId/peace-negotiations/*', playerInWar],
   ['PATCH', '/wars/:warId/battles/:battleId', playerInWar],

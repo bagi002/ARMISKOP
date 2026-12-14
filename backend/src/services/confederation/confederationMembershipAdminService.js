@@ -1,3 +1,4 @@
+import { applyStateNameScheduleTurn } from '../stateNames/stateNameScheduleService.js';
 import { all } from '../../config/database.js';
 import { runExclusive } from '../../middleware/writeMutex.js';
 import {
@@ -14,6 +15,7 @@ import { normalizeContributionPercent, parsePositiveInteger } from '../simulatio
 import { loadEconomySimulation } from '../simulationEconomyService.js';
 import { loadStateOrThrow } from '../simulationStateEconomyService.js';
 import { getStateFinanceRecord } from '../stateFinance/stateFinanceService.js';
+import { uprisingAccessionBlock } from '../../repositories/confederation/uprisingConfederationRepository.js';
 
 async function updateConfederationContributionsRecord(simulationIdValue, stateIdValue, payload) {
   const simulation = await loadEconomySimulation(simulationIdValue);
@@ -85,11 +87,14 @@ async function admitConfederationMemberRecord(simulationIdValue, stateIdValue, p
     if (Number(memberRow.is_un_entity) === 1) {
       throw new Error('UN entitet ne moze biti clanica konfederacije.');
     }
+    const block = await uprisingAccessionBlock(simulation.id, state.id, memberStateId);
+    if (block) throw new Error(block);
     const existing = await findConfederationMembership(simulation.id, memberStateId);
     if (existing) {
       throw new Error(`Drzava "${memberRow.name}" je vec clanica konfederacije "${existing.name}".`);
     }
     await insertConfederationMember(simulation.id, state.id, memberStateId, contributionPercent);
+    await applyStateNameScheduleTurn(simulation.id, memberStateId);
   }));
 
   return {

@@ -78,6 +78,7 @@ function assignSectors(world, sectors, pool, params, { helpCap, fixedUnits, shor
     if (sector.mode === 'attack' && sector.threat <= 0) need = Math.max(need, 1);
     return { sector, present, need };
   }).sort((left, right) => Number(left.sector.mode === 'attack') - Number(right.sector.mode === 'attack')
+    || Number(!left.sector.first) - Number(!right.sector.first)
     || Number(!left.sector.liberate) - Number(!right.sector.liberate)
     || right.need - left.need
     || left.sector.center - right.sector.center);

@@ -11459,7 +11459,7 @@ MapEditorScenarioGoalsCard704 --> MapScenarioGoalsUi704
 
 ' REQ-SW-709
 class MapScenarioNameSchedule709 <<module>> {
-  +NAME_EVENTS (independence, federation_rump)
+  +NAME_EVENTS (independence, confederation_membership, federation_rump)
   +normalizeScenarioNameSchedules()
   +resolveScheduledStateName(baseName, schedule, facts)
   +isScheduleOwnedName()
@@ -11467,12 +11467,12 @@ class MapScenarioNameSchedule709 <<module>> {
 }
 class StateNameScheduleService709 {
   +applyScenarioNameSchedules(simulation, scenario)
-  +applyStateNameScheduleTurn(simulationId)
+  +applyStateNameScheduleTurn(simulationId, stateId?)
   +loadScheduledArmyNames(simulationId, stateId) <<REQ-SW-750>>
 }
 class StateNameScheduleRepository709 {
   +saveStateNameSchedule()
-  +listStateNameScheduleRows()
+  +listStateNameScheduleRows(simulationId, stateId?)
   +renameState() / renameArmy()
   +insertStateNameChange() / listStateNameChanges()
 }
@@ -11549,6 +11549,7 @@ class PresetCityProjection710 <<module>> {
 class ClaimGoalPlanner711 <<module>> {
   +claimedCityIdsHeldBy(world, claimIds, enemyId)
   +withClaimCaptures(world, goals, claimIds)
+  +priorityCaptureGoal(world, attackGoals, priorityIds)
   +holdsClaimedCity(world, claimIds, targetId)
 }
 class PlanLiveCities712 <<module>> {
@@ -11771,6 +11772,16 @@ class SecessionPeaceService763 {
 SecessionForceService760 --> IndependenceWarPolicy760
 SecessionPeaceService763 --> SecessionPeacePolicy763
 
+class UprisingConfederationRepository769 <<module>> {
+  +listConfederationUprisings(simulationId, filters)
+  +uprisingAccessionBlock(simulationId, confederationId, stateId)
+}
+class UprisingMediationService769 <<module>> {
+  +openUprisingMediation(simulationId, warId, playerId?)
+  +applyUprisingMediationTurn(simulationId)
+}
+UprisingMediationService769 --> UprisingConfederationRepository769
+
 ' REQ-SW-767
 class WarPeaceRepository767 <<module>> {
   +settleSecessionDefeat(simulationId, warId, victoriousSide)
@@ -11781,6 +11792,10 @@ class SecessionSettlementRepository767 <<module>> {
   +hasRecentReintegration(simulationId, confederationId, republicId, turnNumber): 12 poteza od povratka
   +resolveSecessionSettlement(crisis, outcome)
 }
+class ReintegrationTermsRepository136 <<module>> {
+  +applyReintegrationTerms(crisis)
+}
+SecessionSettlementRepository767 --> ReintegrationTermsRepository136
 class SecessionPeaceAssessment767 <<module>> {
   +assessSecessionFront(war, stateId, map, points, memberIds)
   +describeSecessionLoss(front, params): okupirane celije, ukupne celije, prag
@@ -11872,4 +11887,17 @@ class SurplusArmyRepository766 <<repository>> {
 SurplusArmyService766 --> SurplusArmyPlanner766
 SurplusArmyService766 --> SurplusArmyRepository766
 
+
+' REQ-SW-770
+class UprisingGoalService770 <<module>> {
+  +loadUprisingLosses(simulationId, stateId)
+  +withReclaimGoal(goals, stateId, cityIds)
+  +applyUprisingPriorities(simulationId, stateId, bias, lost)
+}
+class UprisingGoalRepository770 <<module>> {
+  +listCitiesLostToUprisings(simulationId, stateId)
+  +listUprisingKinCities(simulationId, stateId, nationalityId, rule)
+}
+UprisingGoalService770 --> UprisingGoalRepository770
+UprisingGoalService770 ..> ClaimGoalPlanner711 : priorityCityIds
 @enduml
