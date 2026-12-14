@@ -88,6 +88,17 @@ async function findCrisisByWarId(simulationId, warId) {
   return mapCrisis(row);
 }
 
+// Republike koje su proglasile nezavisnost u poslednjih `turns` poteza (REQ-SW-762).
+async function listRecentlyIndependentStates(simulationId, turns) {
+  const rows = await all(
+    `SELECT DISTINCT c.republic_state_id FROM simulation_independence_crises c
+     INNER JOIN simulations s ON s.id = c.simulation_id
+     WHERE c.simulation_id = ? AND c.declared_turn >= s.turn_number - ?;`,
+    [simulationId, turns]
+  );
+  return new Set(rows.map((row) => Number(row.republic_state_id)));
+}
+
 async function updateCrisisPendingDecision(crisisId, pendingDecisionId) {
   await run('UPDATE simulation_independence_crises SET pending_decision_id = ? WHERE id = ?;', [pendingDecisionId, crisisId]);
 }
@@ -115,6 +126,7 @@ export {
   findOpenCrisisByDecision,
   findOpenCrisisForRepublic,
   insertIndependenceCrisis,
+  listRecentlyIndependentStates,
   listOpenCrisesForConfederation,
   listOpenIndependenceCrises,
   mapCrisis,

@@ -5,6 +5,7 @@ import { insertSimulationWar } from '../../repositories/simulationWarRepository.
 import { insertPeaceAgreementRecord } from '../../repositories/simulationWarPeaceRepository.js';
 import { conflictError } from '../warErrors.js';
 import { syncConfederationMemberWars } from '../confederation/confederationMemberWarSyncService.js';
+import { listExitingMembers } from '../confederation/secessionPeaceService.js';
 import { CABINET_DECISION_EXECUTORS } from './cabinetDecisionExecutors.js';
 
 // Izvrsioci odluka premijera (REQ-SW-419, REQ-SW-421); rade unutar transakcije odgovora na odluku.
@@ -41,7 +42,8 @@ async function executeJoinWar(simulationId, decision) {
 const TERRITORIAL_PRINCIPLE = Object.freeze({ status_quo: 'status_quo_ante', keep_occupied: 'uti_possidetis' });
 
 // Mir po sablonu (REQ-SW-438): drzava koja nudi izlazi iz rata; reparacije su danak od bruto prihoda.
-function buildPeacePayload(terms, from, to, names) {
+// exitingAllies: clanice KF koje iz rata za nezavisnost izlaze zajedno sa njom (REQ-SW-763).
+function buildPeacePayload(terms, from, to, names, exitingAllies = []) {
   if (terms.template === 'ceasefire' || !TERRITORIAL_PRINCIPLE[terms.template]) {
     return {
       name: `Prekid vatre ${names}`, description: `Prekid vatre "status quo" na predlog premijera (${describePeaceTerms(terms)}).`,
@@ -59,7 +61,7 @@ function buildPeacePayload(terms, from, to, names) {
   }] : [];
   return {
     name: `Mir ${names}`, description: `Mir na predlog premijera: ${describePeaceTerms(terms)}.`,
-    scope: 'partial', signatoryParticipantIds: [from.id, to.id], exitingParticipantIds: [from.id],
+    scope: 'partial', signatoryParticipantIds: [from.id, to.id], exitingParticipantIds: [from.id, ...exitingAllies],
     ceasefireDurationMonths: null, clauses, territorialPrinciple: TERRITORIAL_PRINCIPLE[terms.template], occupationDecisions: [], expectedVersion: null
   };
 }
@@ -72,7 +74,7 @@ async function executePeaceOffer(simulationId, decision) {
   const from = war?.participants.find((entry) => entry.stateId === Number(fromStateId));
   const to = war?.participants.find((entry) => entry.stateId === decision.stateId);
   if (!from || !to || from.side === to.side) throw conflictError('Rat vise nije aktivan izmedju ove dvije drzave.', 'peace_offer_stale');
-  await insertPeaceAgreementRecord(simulationId, Number(warId), buildPeacePayload(terms, from, to, `${fromStateName} - ${decision.stateName}`));
+  await insertPeaceAgreementRecord(simulationId, Number(warId), buildPeacePayload(terms, from, to, `${fromStateName} - ${decision.stateName}`, await listExitingMembers(simulationId, war, from)));
   return `Potpisano: ${describePeaceTerms(terms)}.`;
 }
 

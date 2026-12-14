@@ -14201,6 +14201,84 @@
     vojsku su navedene ispod tabele. confederationMembers u odgovoru API-ja
     nosi weaponCounts po clanici.
 
+- id: REQ-SW-760
+  name: Odgovor KF na otcjepljenje po odnosu snaga
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #112. Dopuna REQ-SW-523 i REQ-SW-745; zamjenjuje prag odnosa -10 i
+    pomak praga rata iz REQ-SW-671 u odgovoru AI konfederacije. KF koja je sa
+    lojalnim clanicama bar 1.2x jaca od republike objavljuje rat. Miran razlaz
+    je moguc samo kada KF nema tu nadmoc, kada je odnos bar 30, ili kada KF vec
+    ratuje, u republici zivi manje od 10% naroda koji ostaju u KF i odnos nije
+    ispod -10. I tada moraju biti uneseni uslovi prolaza i podjele u mandatu.
+    Razlog odluke navodi odnos snaga, odnos i udio manjine.
+
+- id: REQ-SW-761
+  name: Vlada u egzilu trosi budzet na gerilu
+  status: In Review
+  refines: REQ-050
+  description: >
+    Issue #113. Dopuna REQ-SW-703. Vlada u egzilu nema skole ni fabrike, pa se
+    prije podjele vojnog budzeta (applyExileBudgetTurn) novac iz kasa
+    Obrazovanje, Industrija i Spoljne obaveze iznad 4 poteza obaveza prenosi:
+    75% u Vojsku i 25% u Infrastrukturu (rast nacije u jurisdikciji,
+    REQ-SW-707). Vazi samo za vlade kojima upravlja AI. Prijedlog udjela
+    premijera za takvu drzavu trazi bar cijeli ocekivani priliv za Vojsku, i
+    kada vojska jos ne postoji, bez umanjenja za ustedjevinu u kasi.
+    Infrastruktura trazi najvise cetvrtinu priliva, pa Vojska dobija bar oko
+    tri cetvrtine.
+
+- id: REQ-SW-762
+  name: Tek nezavisna drzava je prilika za ustanak
+  status: In Review
+  refines: REQ-050
+  description: >
+    Issue #113. Dopuna REQ-SW-703. Drzava koja je proglasila nezavisnost u
+    poslednjih 8 poteza je laksa meta: za ustanak je dovoljno 10% njenih vojnih
+    poena (ili parametar mandata ako je nizi). Ostali uslovi (bar minOwnPoints,
+    broj gradova) ostaju. Izvjestaj navodi "meta je tek proglasila nezavisnost".
+
+- id: REQ-SW-763
+  name: Mir u ratu za nezavisnost potpisuje konfederacija
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #112. Dopuna REQ-SW-420, REQ-SW-421 i REQ-SW-473. Dok KF i republika
+    ratuju, clanica KF ne nudi i ne prihvata separatni mir, a ponude idu samo
+    KF ili republici (vazi i za prijedlog igraca AI clanici). Kada KF ponudi mir
+    koji je izvodi iz rata, izlaze i njene clanice. Drzava koja je bar 3x jaca
+    od protivnika ne nudi poraz i ne prihvata mir samo zato sto je nekoliko
+    poteza gubila rubne celije; pobjednicki mir i pat ostaju.
+
+- id: REQ-SW-764
+  name: Gerila kupuje puske i brzo pravi prvu jedinicu
+  status: In Review
+  refines: REQ-046
+  description: >
+    Issue #113. General i ministar odbrane vlade u egzilu planiraju samo
+    pjesadiju i puske: avioni, helikopteri, PVO, tenkovi, oklopna vozila i
+    artiljerija imaju weaponRoom 0. Prva jedinica nastaje od 100 pusaka u
+    Rezervi (umjesto 300), a modernizacija ceka prvu jedinicu. Isto vazi poslije
+    ustanka dok taj rat traje i dok drzava nema 3 jedinice; tada pocinje
+    izgradnja redovne vojske po REQ-SW-498.
+
+- id: REQ-SW-765
+  name: KoV prema RV i PVO 3:1, RV i PVO se formiraju zadnji
+  status: In Review
+  refines: REQ-046
+  description: >
+    Issue #116. Mijenja REQ-SW-498 (RV i PVO vise nisu obavezni prvi rodovi) i
+    dopunjuje REQ-SW-397, REQ-SW-404, REQ-SW-503 i REQ-SW-515. Poeni aviona,
+    helikoptera i PVO drzave (sa Rezervom i neisporucenim ugovorima) najvise su
+    trecina poena KoV (jedinice, bez Rezerve). Drzava, pa i republika, sa manje
+    od 1000 poena KoV ne formira nijednu jedinicu RV i PVO, ni od oruzja iz
+    Rezerve. Ogranicenje vazi za plan novih jedinica, kupovinu, popunu, tender,
+    modernizaciju i zahtjev za budzet AI generala. U jednom potezu se prvo
+    kupuje za KoV, a avioni zadnji. Zateceno naoruzanje iznad odnosa ostaje, a
+    novo ide u KoV dok se odnos ne popravi. Izvjestaj navodi zasto RV i PVO
+    cekaju. Rucna kupovina igraca nije ogranicena.
+
 - id: REQ-SW-758
   name: Namjenska rezerva za prvi univerzitet
   status: In Review

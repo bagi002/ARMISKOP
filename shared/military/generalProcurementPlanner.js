@@ -1,4 +1,5 @@
 import { WEAPON_CATEGORY_ORDER } from '../weapons/unitFormationPolicy.js';
+import { capAirGaps } from './branchBalancePolicy.js';
 import { activeUnits } from './generalLogisticsPlanner.js';
 import { HEAVY_UNIT_TYPES, sumReserveSoldierNeeds } from './generalReserveNeeds.js';
 
@@ -8,34 +9,6 @@ const MAX_TENDER_QUANTITY = 5000;
 // (najvise poena po cijeni); army.stacks[].quote: { unitCost, pointsGain } ili null kada je nivo 3.
 function pricePerPoint(offer) {
   return offer && offer.points > 0 ? offer.price / offer.points : null;
-}
-
-function planModernize(army, params) {
-  let budget = Math.max(0, army.spendable) * params.budgetSharePercent / 100;
-  const candidates = army.stacks.map((stack) => {
-    const offerPpp = pricePerPoint(army.offers[stack.category]);
-    if (!stack.quote || stack.quote.pointsGain <= 0 || offerPpp === null || stack.inTransit) return null;
-    const ppp = stack.quote.unitCost / stack.quote.pointsGain;
-    return ppp <= params.priceFactor * offerPpp ? { stack, ppp, ratio: ppp / offerPpp } : null;
-  }).filter(Boolean).sort((left, right) => left.ratio - right.ratio);
-  const actions = [];
-  const skipped = [];
-  let unaffordable = 0;
-  for (const { stack, ratio } of candidates) {
-    const quantity = Math.min(stack.quantity, Math.floor(budget / stack.quote.unitCost));
-    if (quantity <= 0) {
-      unaffordable += 1;
-      continue;
-    }
-    const cost = quantity * stack.quote.unitCost;
-    budget -= cost;
-    actions.push({
-      stackId: stack.id, quantity, cost, name: stack.name, level: stack.modernizationLevel,
-      reason: `${stack.name} x${quantity}: cijena po poenu ${Math.round(ratio * 100)}% novog`
-    });
-  }
-  if (unaffordable > 0) skipped.push(`${unaffordable} isplativih modernizacija ceka budzet (raspolozivo ${Math.round(Math.max(0, army.spendable))})`);
-  return { actions, skipped };
 }
 
 // Potreba po kategoriji: manjak formacijske tablice aktivnih jedinica; puske dobijaju i vojnike koje trazi tesko
@@ -64,7 +37,8 @@ function resolveFormationGaps(army, { includePending = true } = {}) {
     // Limit KF po tipu (REQ-SW-756): manjak iznad dozvoljenog se ne kupuje i ne ulazi u budzet.
     if (army.weaponRoom) gaps[category] = Math.min(gaps[category], army.weaponRoom[category] ?? Infinity);
   });
-  return gaps;
+  // RV i PVO najvise do trecine poena KoV (REQ-SW-765).
+  return capAirGaps(army, gaps);
 }
 
 // Otkaz ugovora cije serije kasne bar lateTurns poteza (REQ-SW-449); otkazana kolicina se kupuje sledeceg poteza.
@@ -89,10 +63,10 @@ function planTender(army, params, category, rest, budget) {
 }
 
 // Kljucno naoruzanje planiranih rodova (army.forceUnits, REQ-SW-498) kupuje se prvo, inace ga puske i oklop
-// uvijek pretekne u budzetu i RV/PVO nikad ne nastanu.
+// uvijek pretekne u budzetu i RV/PVO nikad ne nastanu. I medju planiranim rodovima KoV ide prvi, a avioni zadnji (REQ-SW-765).
 function resolveBuyOrder(army) {
   const first = (army.forceUnits ?? []).map((unitType) => HEAVY_UNIT_TYPES.find((entry) => entry.unitType === unitType)?.category)
-    .filter(Boolean);
+    .filter(Boolean).sort((left, right) => WEAPON_CATEGORY_ORDER.indexOf(left) - WEAPON_CATEGORY_ORDER.indexOf(right));
   return [...new Set([...first, ...WEAPON_CATEGORY_ORDER])];
 }
 
@@ -225,4 +199,4 @@ function planBuy(army, params) {
   return { actions, skipped };
 }
 
-export { planBuy, planModernize, pricePerPoint, resolveFormationGaps, resolveFormationNeeds };
+export { planBuy, pricePerPoint, resolveFormationGaps, resolveFormationNeeds };

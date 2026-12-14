@@ -1732,6 +1732,24 @@ Kada su ukljucene sve opcije upravljanja, drzava sama radi i radnje koje je rani
   pa se prazna formacija brise (novac prelazi u glavnu vojsku).
 - Postojece Balkan 1960 partije dobijaju novi raspored jednokratno pri startu backend-a.
 
+### Otcjepljenje republike: rat i mir (REQ-SW-760, REQ-SW-763)
+- AI konfederacija na proglasenje nezavisnosti odgovara ratom kada je bar 1.2x jaca. Miran razlaz je moguc bez te
+  nadmoci, uz odnos bar 30, ili kada vec ratuje a u republici nema vece manjine naroda koji ostaju u KF.
+- U tom ratu o miru pregovaraju samo konfederacija i republika; kada KF potpise izlaz, izlaze i njene clanice.
+- Popravka zatecene partije BALKANIKA (253): `node backend/scripts/repairCroatiaWar253.js` (plan), sa `--apply` upis
+  uz kopiju baze. Igra mora biti ugasena.
+
+### Vlada u egzilu: novac, gerila i prilika za ustanak (REQ-SW-761, 762, 764)
+- AI vlada u egzilu nema skole ni fabrike, pa taj novac svakog poteza prenosi u Vojsku (75%) i Infrastrukturu (25%);
+  isti odnos vazi i za redovni priliv.
+- Kupuje samo puske; prva gerilska jedinica nastaje od 100 pusaka. Isto vazi i na pocetku ustanka, do 3 jedinice.
+- Drzava koja je proglasila nezavisnost u zadnjih 8 poteza je laksa meta: za ustanak je dovoljno 10% njene snage.
+
+### Odnos KoV prema RV i PVO kod AI drzava (REQ-SW-765)
+- AI general prvo gradi kopnenu vojsku: avioni, helikopteri i PVO zajedno imaju najvise trecinu poena KoV (3:1).
+- Drzava ili republika sa manje od 1000 poena KoV ne formira RV i PVO. Zateceno naoruzanje ostaje.
+- Izvjestaj generala navodi zasto RV i PVO cekaju. Rucna kupovina igraca nije ogranicena.
+
 ### Limiti po tipu naoruzanja clanice (REQ-SW-754..756)
 - Uz limit vojnika KF zadaje i najvise komada po tipu. Od najlakseg ka najtezem ustupku (potrebna spremnost KF):
   oklopna vozila 25%, artiljerija 30%, PVO 35%, tenkovi 42%, helikopteri 50%, avioni 65%.

@@ -8,6 +8,7 @@ import { loadMandateOptionState } from '../../repositories/government/mandateRep
 import { listActiveWarSides, loadLatestArmyPoints } from '../../repositories/premier/premierWarRepository.js';
 import { findSimulationMap } from '../../repositories/simulationMapRepository.js';
 import { loadPotBalances } from '../../repositories/simulationStateBudgetPotRepository.js';
+import { isMemberInSecessionWar } from '../confederation/secessionPeaceService.js';
 import { loadFinanceState } from '../finance/financeContext.js';
 import { assessStateWar, countOccupation } from '../premier/premierPeaceShared.js';
 import { normalizePeacePayload } from '../simulationWarService.js';
@@ -49,6 +50,7 @@ async function decideJoinWar(simulationId, stateId, payload) {
 async function decidePeace(simulationId, stateId, payload) {
   const war = (await listActiveWarSides(simulationId)).find((entry) => entry.warId === Number(payload.warId));
   if (!war) return { accept: false, reason: 'rat vise nije aktivan' };
+  if (await isMemberInSecessionWar(simulationId, war, stateId)) return { accept: false, reason: 'o miru pregovara konfederacija, ne clanica' };
   const option = await loadMandateOptionState(stateId, 'premier.peace', 'premier');
   const params = normalizePremierParams('premier.peace', option.params);
   const { history, assessment } = await assessStateWar(simulationId, stateId, war, params);

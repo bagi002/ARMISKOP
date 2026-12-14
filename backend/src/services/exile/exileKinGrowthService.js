@@ -8,19 +8,9 @@ import { loadCityCompositions } from '../../repositories/simulationCityNationali
 import { loadStateGovernmentBonuses } from '../../repositories/simulationGovernmentBonusRepository.js';
 import { loadPotBalances } from '../../repositories/simulationStateBudgetPotRepository.js';
 import { investForeignBirthShare } from '../kinSupport/foreignBirthShareService.js';
-import { listAiControlledStateIds, usesAiStates } from '../multiplayer/aiStateControl.js';
+import { listDrivenExiles } from './drivenExiles.js';
 
 // AI vlada u egzilu ulaze u rast svoje nacije u gradovima jurisdikcije (REQ-SW-707); jedno ulaganje po potezu.
-
-async function listDrivenExiles(simulationId, exileStateIds) {
-  if (await usesAiStates(simulationId)) {
-    const ai = await listAiControlledStateIds(simulationId);
-    return [...exileStateIds].filter((id) => ai.has(id));
-  }
-  const rows = await all('SELECT id FROM simulation_states WHERE simulation_id = ? AND player_id IS NULL AND absorbed_into_state_id IS NULL;', [simulationId]);
-  const free = new Set(rows.map((row) => Number(row.id)));
-  return [...exileStateIds].filter((id) => free.has(id));
-}
 
 async function planForExile(simulationId, stateId, jurisdictionId, context) {
   const balances = await loadPotBalances(stateId);

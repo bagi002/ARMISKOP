@@ -1,3 +1,5 @@
+import { assessSecessionWar } from './independenceWarPolicy.js';
+
 // Politika proglasenja nezavisnosti i odgovora konfederacije (REQ-SW-523..526, REQ-SW-530).
 const INDEPENDENCE_STATUS = Object.freeze({
   AWAITING: 'awaiting_response',
@@ -35,9 +37,12 @@ function requireSplitPercent(value) {
 
 // AI: los odnos -> rat; mirno samo ako su u mandatu uneseni N i %.
 // warThresholdShift (REQ-SW-671): snaga/separatizam republike pomjeraju prag rata (+ vise rata, − vise mira).
-function decideIndependenceResponse({ relation, warThresholdShift = 0 }, params = {}) {
+// force (REQ-SW-760): odnos snaga i manjina odlucuju prije odnosa; bez njega vazi samo prag odnosa.
+function decideIndependenceResponse({ relation, warThresholdShift = 0, force = null }, params = {}) {
+  const assessed = force ? assessSecessionWar({ relation, force }) : null;
+  if (assessed && !assessed.peaceful) return { response: 'war', reason: assessed.reason };
   const warBelow = Number(params.warRelationThreshold ?? WAR_RELATION_THRESHOLD) + (Number(warThresholdShift) || 0);
-  if (relation < warBelow) {
+  if (!assessed && relation < warBelow) {
     return {
       response: 'war',
       reason: `odnos ${Math.round(relation)} < ${warBelow}, rat`
@@ -55,7 +60,7 @@ function decideIndependenceResponse({ relation, warThresholdShift = 0 }, params 
     response: 'peaceful',
     passageTurns: turns.value,
     splitPercent: percent.value,
-    reason: `odnos ${Math.round(relation)} >= ${warBelow}, mirno rjesenje`
+    reason: assessed ? `${assessed.reason}, mirno rjesenje` : `odnos ${Math.round(relation)} >= ${warBelow}, mirno rjesenje`
   };
 }
 
