@@ -4,13 +4,13 @@ import { loadBudgetShares, loadPotBalances, syncStatePots } from '../../reposito
 import { loadStateTurnIncomes } from '../../repositories/simulationStateIncomeRepository.js';
 import { listStateArmyBudgets } from '../../repositories/armyBudget/armyBudgetPotRepository.js';
 import { EMPTY_OBLIGATIONS, loadArmyObligations } from '../../repositories/armyBudget/armyBudgetObligationRepository.js';
-import { loadStateWeaponRoom } from '../../repositories/confederation/memberWeaponLimitRepository.js';
 import { loadGeneralArmy } from '../../repositories/general/generalArmyRepository.js';
 import { loadGeneralWorld } from '../../repositories/general/generalWorldRepository.js';
 import { loadStateBudgetForecast } from '../stateFinance/stateBudgetPlanService.js';
 import { loadEconomySimulation } from '../simulationEconomyService.js';
 import { loadBestOffers } from '../general/generalMarketService.js';
 import { resolveReferencePrices } from '../general/generalReferencePrices.js';
+import { loadPlanningWeaponRoom } from '../exile/guerrillaWeaponRoom.js';
 import { loadExpectedIncome } from '../finance/financeForecastService.js';
 
 // Ulaz raspodjele budzeta vojski (REQ-SW-404, REQ-SW-405): kasa Vojska, ocekivani priliv i zahtjev svake vojske.
@@ -45,7 +45,7 @@ async function loadDefenseBudgetInput(world, reserveCost = 0) {
   const offers = await loadBestOffers(world.simulationId, world.stateId);
   const goalsById = new Map(world.armies.map((army) => [army.armyId, army.goals]));
   const armies = [];
-  const weaponRoom = await loadStateWeaponRoom(world.simulationId, world.stateId);
+  const { weaponRoom } = await loadPlanningWeaponRoom(world.simulationId, world.stateId);
   for (const budget of budgets) {
     const owed = obligations.get(budget.armyId) ?? EMPTY_OBLIGATIONS;
     armies.push({

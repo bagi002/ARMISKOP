@@ -3043,6 +3043,15 @@ WeaponView757 --> StanceRead757 : confederationMembers
 WeaponView757 --> WeaponPolicy754 : effectiveWeaponLimits
 StanceRead757 --> WeaponRepo754 : countStateWeapons
 
+' REQ-SW-761 / 762 / 764: vlada u egzilu trosi budzet na gerilu
+component "exileBudgetService\n(prenos kasa prije vojnog budzeta)" as ExileBudget761
+component "exileBudgetPolicy\n(75% vojska, 25% infrastruktura)" as ExileBudgetPolicy761
+component "guerrillaWeaponRoom + guerrillaWeaponPolicy\n(samo puske, prva jedinica od 100)" as GuerrillaRoom764
+component "interiorPolicy.pickUprisingTarget\n(tek nezavisna drzava)" as UprisingTarget762
+ExileBudget761 --> ExileBudgetPolicy761
+WeaponAi756 --> GuerrillaRoom764 : loadPlanningWeaponRoom
+GuerrillaRoom764 --> WeaponRepo754 : limit KF
+
 ' REQ-SW-758: namjenska rezerva za prvi univerzitet
 component "firstUniversityReserveService\n(rezervisano, fali, razlog na prikazu budzeta)" as UniReserve758
 component "StateBudgetPotTile\n(kasa Obrazovanje)" as PotTile758

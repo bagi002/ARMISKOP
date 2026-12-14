@@ -4977,6 +4977,17 @@ WeaponCard757 -> StanceRead757 : confederationMembers
 StanceRead757 -> WeaponRepo755 : countStateWeapons (po clanici)
 StanceRead757 --> WeaponCard757 : rights.weaponLimits + weaponCounts
 
+' REQ-SW-761 / 762 / 764: potez vlade u egzilu
+participant "aiTurnPhasesService" as Phases761
+participant "exileBudgetService" as ExileBudget761
+participant "guerrillaWeaponRoom" as GuerrillaRoom764
+participant "interior.uprising" as Uprising762
+Phases761 -> ExileBudget761 : applyExileBudgetTurn (prije defense)
+ExileBudget761 --> Phases761 : skole, industrija, spoljne -> Vojska i Infrastruktura
+General756 -> GuerrillaRoom764 : loadPlanningWeaponRoom
+GuerrillaRoom764 --> General756 : samo puske; prva jedinica od 100
+Phases761 -> Uprising762 : meta tek nezavisna -> dovoljno 10% poena
+
 ' REQ-SW-758: prikaz rezerve za prvi univerzitet
 participant "presentStateBudgets" as Budgets758
 participant "firstUniversityReserveService" as Reserve758

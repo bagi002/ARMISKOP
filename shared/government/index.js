@@ -37,6 +37,8 @@ export * from './foreignOptions.js';
 export * from './financePolicy.js';
 export * from './interiorPolicy.js';
 export * from './exileUprisingPolicy.js';
+export * from './exileBudgetPolicy.js';
+export * from './guerrillaWeaponPolicy.js';
 export * from './exileControlPolicy.js';
 export * from './exileKinGrowthPolicy.js';
 export * from './foreignTreatyPolicy.js';

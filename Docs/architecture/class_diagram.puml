@@ -11747,6 +11747,28 @@ class MemberWeaponLimitsUi757 <<module>> {
 }
 MemberWeaponLimitsUi757 --> WeaponLimitPolicy754 : effectiveWeaponLimits
 
+' REQ-SW-761 / 762 / 764
+class ExileBudgetPolicy761 <<module>> {
+  +planExileBudgetTransfers({balances, mandatoryNext})
+}
+class ExileBudgetService761 {
+  +applyExileBudgetTurn(simulationId)
+}
+class GuerrillaWeaponPolicy764 <<module>> {
+  +restrictGuerrillaWeaponRoom(room)
+  +adaptGuerrillaRecruit(params)
+  +usesGuerrillaWeapons({exile, uprisingWarActive, unitCount})
+}
+class GuerrillaWeaponRoom764 {
+  +loadPlanningWeaponRoom(simulationId, stateId)
+}
+class InteriorPolicy762 <<module>> {
+  +pickUprisingTarget(targets, {newlyIndependent}, params)
+}
+ExileBudgetService761 --> ExileBudgetPolicy761
+GuerrillaWeaponRoom764 --> GuerrillaWeaponPolicy764
+GuerrillaWeaponRoom764 --> MemberWeaponLimitRepository754
+
 ' REQ-SW-758
 class FirstUniversityReserveService758 {
   +withFirstUniversityReserve(simulationId, stateId, budgets)

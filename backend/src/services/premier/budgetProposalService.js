@@ -124,6 +124,10 @@ async function loadBudgetInput(world, cycleTurns, profile) {
     let desire = { desired: 0, reasons: ['bez ministra spoljnih poslova: samo obaveze'] };
     if (key === STATE_BUDGET.MILITARY) {
       desire = await militaryDesire(world, cap, balances[key], mandatoryNext[key], cycleTurns);
+      // Vlada u egzilu nema sta drugo da gradi: priliv ide u vojsku i prije nego sto je osnuje (REQ-SW-761).
+      if (isExile) {
+        desire = { desired: Math.max(desire.desired, Math.max(0, expectedIncome) * cycleTurns), invests: true, reasons: ['vlada u egzilu: gerila i priprema ustanka', ...desire.reasons] };
+      }
     } else if (isExile && key === STATE_BUDGET.INFRASTRUCTURE) {
       // Rast nase nacije u jurisdikciji ide iz kase Infrastruktura (REQ-SW-707).
       desire = { desired: Math.round(cap * 0.3), reasons: ['vlada u egzilu: rast nase nacije u gradovima jurisdikcije'] };

@@ -1732,6 +1732,11 @@ Kada su ukljucene sve opcije upravljanja, drzava sama radi i radnje koje je rani
   pa se prazna formacija brise (novac prelazi u glavnu vojsku).
 - Postojece Balkan 1960 partije dobijaju novi raspored jednokratno pri startu backend-a.
 
+### Vlada u egzilu: novac, gerila i prilika za ustanak (REQ-SW-761, 762, 764)
+- AI vlada u egzilu nema skole ni fabrike, pa taj novac svakog poteza prenosi u Vojsku (75%) i Infrastrukturu (25%).
+- Kupuje samo puske; prva gerilska jedinica nastaje od 100 pusaka. Isto vazi i na pocetku ustanka, do 3 jedinice.
+- Drzava koja je proglasila nezavisnost u zadnjih 8 poteza je laksa meta: za ustanak je dovoljno 10% njene snage.
+
 ### Limiti po tipu naoruzanja clanice (REQ-SW-754..756)
 - Uz limit vojnika KF zadaje i najvise komada po tipu. Od najlakseg ka najtezem ustupku (potrebna spremnost KF):
   oklopna vozila 25%, artiljerija 30%, PVO 35%, tenkovi 42%, helikopteri 50%, avioni 65%.

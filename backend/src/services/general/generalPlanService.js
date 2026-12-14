@@ -1,11 +1,11 @@
 import {
-  GENERAL_RUN_ORDER, buildBudgetRequest, explainHierarchy, explainRefill, hasSectorDeficit, planBranches, planBuy, planModernize, planMoveFight, planRecruit, planRefill,
+  GENERAL_RUN_ORDER, activeUnits, buildBudgetRequest, explainHierarchy, explainRefill, hasSectorDeficit, planBranches, planBuy, planModernize, planMoveFight, planRecruit, planRefill,
   planReorganize, planReserveMoves, planRetire, applyForcePlan
 } from '../../../../shared/military/index.js';
-import { findMandateOption, generalPost } from '../../../../shared/government/index.js';
+import { adaptGuerrillaRecruit, findMandateOption, generalPost } from '../../../../shared/government/index.js';
 import { resolveUnitTypeLabel } from '../../../../shared/weapons/unitFormationPolicy.js';
 import { cachedInPhase } from '../../repositories/cache/phaseCache.js';
-import { loadStateWeaponRoom } from '../../repositories/confederation/memberWeaponLimitRepository.js';
+import { loadPlanningWeaponRoom } from '../exile/guerrillaWeaponRoom.js';
 import { listPostMandateRows } from '../../repositories/government/mandateRepository.js';
 import { loadGeneralWorld } from '../../repositories/general/generalWorldRepository.js';
 import { loadGeneralArmy } from '../../repositories/general/generalArmyRepository.js';
@@ -56,8 +56,8 @@ async function loadGeneralContext(simulationId, armyId, stateId, { offers = fals
   if (offers) {
     army.offers = await cachedInPhase(`generalOffers:${simulationId}:${stateId}`, () => loadBestOffers(simulationId, stateId));
   }
-  // Clanica KF planira i trazi budzet samo za naoruzanje koje joj je dozvoljeno (REQ-SW-756).
-  army.weaponRoom = await loadStateWeaponRoom(simulationId, stateId);
+  // Clanica KF planira samo dozvoljeno naoruzanje (REQ-SW-756), a gerila samo puske (REQ-SW-764).
+  Object.assign(army, await loadPlanningWeaponRoom(simulationId, stateId));
   applyForcePlan(army, worldData, { growth: growth && { ...growth, obligations: Number(budget?.obligations?.total ?? 0) } });
   return { world: worldData, army, budget };
 }
@@ -87,13 +87,15 @@ function planOption(key, context, params) {
       const actions = planRefill(army, params);
       return wrap(actions, actions.length ? [] : explainRefill(army, params));
     }
-    case 'general.recruit': return { ...planRecruit(army, params), notes: raceNotes(army) };
+    case 'general.recruit': return { ...planRecruit(army, army.guerrilla ? adaptGuerrillaRecruit(params) : params), notes: raceNotes(army) };
     // Vidove izvrsava enforceArmyBranches prije opcija; ovdje su samo u pregledu plana.
     case 'general.reorganize': {
       const actions = [...planBranches(army), ...planReorganize(army, world, params)];
       return wrap(actions, explainHierarchy(army, world, params, actions));
     }
-    case 'general.modernize': return { ...planModernize(army, params), notes: [] };
+    case 'general.modernize':
+      if (army.guerrilla && !activeUnits(army).length) return wrap([], ['Gerila jos nema jedinicu: novac ide na puske, ne na modernizaciju.']);
+      return { ...planModernize(army, params), notes: [] };
     case 'general.buy': return { ...planBuy(army, params), notes: raceNotes(army) };
     case 'general.reserveMoves': {
       world.sectorDeficit = hasSectorDeficit(world, context.defenseFactor ?? 1.2);

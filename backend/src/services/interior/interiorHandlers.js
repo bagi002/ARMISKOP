@@ -1,4 +1,5 @@
-import { PREMIER_POST, isExileArmyReady, pickUprisingTarget, projectAppointment } from '../../../../shared/government/index.js';
+import { NEW_STATE_TURNS, PREMIER_POST, isExileArmyReady, pickUprisingTarget, projectAppointment } from '../../../../shared/government/index.js';
+import { listRecentlyIndependentStates } from '../../repositories/confederation/independenceCrisisRepository.js';
 import { invalidatePhaseCache } from '../../repositories/cache/phaseCache.js';
 import { listActiveWarSides, loadLatestArmyPoints } from '../../repositories/premier/premierWarRepository.js';
 import { listStateGovernmentPosts } from '../../repositories/simulationGovernmentRepository.js';
@@ -55,7 +56,8 @@ async function planUprising(world, params) {
   }
   const atWar = new Set((await listActiveWarSides(world.simulationId)).flatMap((war) => [...war.sides.A, ...war.sides.B]));
   const { pick, skipped } = pickUprisingTarget(options.targets, {
-    ourPoints: points.get(world.stateId) ?? 0, pointsOf: (id) => points.get(id) ?? 0, atWar
+    ourPoints: points.get(world.stateId) ?? 0, pointsOf: (id) => points.get(id) ?? 0, atWar,
+    newlyIndependent: await listRecentlyIndependentStates(world.simulationId, NEW_STATE_TURNS)
   }, params);
   if (!pick) return { actions: [], skipped, notes: ['Nijedna meta ne ispunjava uslove ustanka.'] };
   return {

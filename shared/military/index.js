@@ -8,7 +8,7 @@ export {
 } from './generalBlocks.js';
 export { hasSectorDeficit, planMoveFight } from './generalMoveFightPlanner.js';
 export { buildAirPosts, planPeaceAirDeployment, planWarAirRebase } from './generalAirPlanner.js';
-export { planRecruit, planRefill } from './generalLogisticsPlanner.js';
+export { activeUnits, planRecruit, planRefill } from './generalLogisticsPlanner.js';
 export { planRetire } from './generalRetirePlanner.js';
 export { explainHierarchy, explainRefill } from './generalPlanNotes.js';
 export { planReorganize } from './generalOrganizationPlanner.js';

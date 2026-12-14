@@ -14200,6 +14200,41 @@
     vojsku su navedene ispod tabele. confederationMembers u odgovoru API-ja
     nosi weaponCounts po clanici.
 
+- id: REQ-SW-761
+  name: Vlada u egzilu trosi budzet na gerilu
+  status: In Review
+  refines: REQ-050
+  description: >
+    Issue #113. Dopuna REQ-SW-703. Vlada u egzilu nema skole ni fabrike, pa se
+    prije podjele vojnog budzeta (applyExileBudgetTurn) novac iz kasa
+    Obrazovanje, Industrija i Spoljne obaveze iznad 4 poteza obaveza prenosi:
+    75% u Vojsku i 25% u Infrastrukturu (rast nacije u jurisdikciji,
+    REQ-SW-707). Vazi samo za vlade kojima upravlja AI. Prijedlog udjela
+    premijera za takvu drzavu trazi bar cijeli ocekivani priliv za Vojsku, i
+    kada vojska jos ne postoji.
+
+- id: REQ-SW-762
+  name: Tek nezavisna drzava je prilika za ustanak
+  status: In Review
+  refines: REQ-050
+  description: >
+    Issue #113. Dopuna REQ-SW-703. Drzava koja je proglasila nezavisnost u
+    poslednjih 8 poteza je laksa meta: za ustanak je dovoljno 10% njenih vojnih
+    poena (ili parametar mandata ako je nizi). Ostali uslovi (bar minOwnPoints,
+    broj gradova) ostaju. Izvjestaj navodi "meta je tek proglasila nezavisnost".
+
+- id: REQ-SW-764
+  name: Gerila kupuje puske i brzo pravi prvu jedinicu
+  status: In Review
+  refines: REQ-046
+  description: >
+    Issue #113. General i ministar odbrane vlade u egzilu planiraju samo
+    pjesadiju i puske: avioni, helikopteri, PVO, tenkovi, oklopna vozila i
+    artiljerija imaju weaponRoom 0. Prva jedinica nastaje od 100 pusaka u
+    Rezervi (umjesto 300), a modernizacija ceka prvu jedinicu. Isto vazi poslije
+    ustanka dok taj rat traje i dok drzava nema 3 jedinice; tada pocinje
+    izgradnja redovne vojske po REQ-SW-498.
+
 - id: REQ-SW-758
   name: Namjenska rezerva za prvi univerzitet
   status: In Review

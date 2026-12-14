@@ -30,8 +30,13 @@ function applyOccupiedRules(directive, managedIds, rules) {
   return unchanged ? null : { ...directive, skipOccupied: false, priorityCityIds, excludedCityIds };
 }
 
+// Mlada drzava je najranjivija: prvih 8 poteza od proglasenja nezavisnosti dovoljna je i mala gerila (REQ-SW-762).
+const NEW_STATE_TURNS = 8;
+const NEW_STATE_STRENGTH_PERCENT = 10;
+
+// newlyIndependent: Set drzava koje su nedavno proglasile nezavisnost.
 // targets: [{ stateId, name, cities: [{ population }] }]; pointsOf(stateId) vojni poeni; atWar: Set drzava u ratu.
-function pickUprisingTarget(targets, { ourPoints, pointsOf, atWar }, params) {
+function pickUprisingTarget(targets, { ourPoints, pointsOf, atWar, newlyIndependent = new Set() }, params) {
   const skipped = [];
   const ranked = [];
   targets.forEach((target) => {
@@ -42,16 +47,18 @@ function pickUprisingTarget(targets, { ourPoints, pointsOf, atWar }, params) {
     const theirPoints = pointsOf(target.stateId);
     const ratio = theirPoints > 0 ? (ourPoints / theirPoints) * 100 : Infinity;
     const distracted = params.targetAtWarCounts && atWar.has(target.stateId);
-    if (ratio < params.minStrengthPercent && !distracted) {
-      skipped.push(`${target.name}: nasi poeni ${Math.round(ratio)}% njihovih (treba ${params.minStrengthPercent}%).`);
+    const isNew = newlyIndependent.has(target.stateId);
+    const needed = isNew ? Math.min(params.minStrengthPercent, NEW_STATE_STRENGTH_PERCENT) : params.minStrengthPercent;
+    if (ratio < needed && !distracted) {
+      skipped.push(`${target.name}: nasi poeni ${Math.round(ratio)}% njihovih (treba ${needed}%).`);
       return;
     }
     // Snaga ustanka je broj sunarodnika, ne ukupno stanovnistvo grada (REQ-SW-707).
     const population = target.cities.reduce((sum, city) => sum + (Number(city.kinPopulation ?? city.population) || 0), 0);
-    ranked.push({ target, population, reason: distracted && ratio < params.minStrengthPercent ? 'meta je vec u ratu' : `nasi poeni ${Number.isFinite(ratio) ? `${Math.round(ratio)}%` : 'bez otpora'} njihovih` });
+    ranked.push({ target, population, reason: distracted && ratio < params.minStrengthPercent ? 'meta je vec u ratu' : isNew && ratio < params.minStrengthPercent ? 'meta je tek proglasila nezavisnost' : `nasi poeni ${Number.isFinite(ratio) ? `${Math.round(ratio)}%` : 'bez otpora'} njihovih` });
   });
   ranked.sort((left, right) => right.population - left.population);
   return { pick: ranked[0] ?? null, skipped };
 }
 
-export { OCCUPIED_RULES, applyOccupiedRules, classifyOccupiedCity, pickUprisingTarget };
+export { NEW_STATE_STRENGTH_PERCENT, NEW_STATE_TURNS, OCCUPIED_RULES, applyOccupiedRules, classifyOccupiedCity, pickUprisingTarget };
