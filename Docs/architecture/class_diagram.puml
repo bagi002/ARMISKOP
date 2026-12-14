@@ -12007,6 +12007,20 @@ class JoinVoteService775 <<module>> {
 }
 JoinVoteService775 --> JoinVotePolicy775
 
+' REQ-SW-800
+class OrderedWeaponsRepository800 <<module>> {
+  +loadOrderedWeaponsByCategory(simulationId, stateId?): { kategorija: { quantity, value, contracts } }
+  +emptyOrdered()
+}
+class MarketOfferReadService800 <<module>> {
+  +getMarketOverview(simulationId, { stateId? }): orderedFor, categories[].orderedMarket, categories[].orderedState
+}
+class MarketCategoryTable800 <<component>> {
+  +orderedFor
+  kolone: Naruceno (drzava), Naruceno ukupno
+}
+MarketOfferReadService800 --> OrderedWeaponsRepository800
+MarketCategoryTable800 ..> MarketOfferReadService800 : fetchMarketOverview(simulationId, stateId)
 ' REQ-SW-795..797
 class UprisingSettlementPolicy795 <<module>> {
   +UPRISING_MEDIATION_INTERVAL_TURNS = 4

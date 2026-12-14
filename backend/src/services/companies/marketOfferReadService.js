@@ -1,5 +1,6 @@
 import { listAnnouncements, listEvents } from '../../repositories/simulationCompanyMarketRepository.js';
 import { listContracts } from '../../repositories/simulationProcurementContractRepository.js';
+import { emptyOrdered, loadOrderedWeaponsByCategory } from '../../repositories/procurement/orderedWeaponsRepository.js';
 import { parsePositiveInteger } from '../simulationWarValidation.js';
 import { loadContextFor } from './companyReadService.js';
 import { isMarketBuyer } from './marketIntelService.js';
@@ -71,13 +72,26 @@ async function getMarketOffers(simulationIdValue, query = {}) {
   };
 }
 
-async function getMarketOverview(simulationIdValue) {
+// Ukupno naruceno po tipu za cijelo trziste i, uz izabranog kupca, za njegovu drzavu (REQ-SW-800).
+async function loadOrdered(context, query) {
+  const stateId = query.stateId ? parsePositiveInteger(query.stateId, 'Drzava') : null;
+  const buyer = stateId ? context.buyers.find((entry) => entry.id === stateId) ?? null : null;
+  const market = await loadOrderedWeaponsByCategory(context.simulationId);
+  const state = buyer ? await loadOrderedWeaponsByCategory(context.simulationId, buyer.id) : null;
+  return { buyer: buyer ? { id: buyer.id, name: buyer.name } : null, market, state };
+}
+
+async function getMarketOverview(simulationIdValue, query = {}) {
   const context = await loadContextFor(simulationIdValue, { negotiationHolds: true });
   const companyNames = Object.fromEntries(context.companies.map((company) => [company.id, company.name]));
+  const ordered = await loadOrdered(context, query);
   return {
     timeline: context.timeline,
+    orderedFor: ordered.buyer,
     categories: Object.values(context.market.categories).map((stats) => ({
       ...stats,
+      orderedMarket: ordered.market[stats.category] ?? emptyOrdered(),
+      orderedState: ordered.state ? ordered.state[stats.category] ?? emptyOrdered() : null,
       shares: Object.entries(stats.shares).map(([companyId, share]) => ({ companyId: Number(companyId), companyName: companyNames[companyId], share }))
         .sort((left, right) => right.share - left.share),
       shortage: context.productViews.filter((product) => product.category === stats.category && product.available && product.freeStock > 0).length === 0

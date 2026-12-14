@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { fetchMarketOffers, fetchMarketOverview, fetchNegotiations } from '../api/simulationProcurementApi';
 
-// Podaci marketa za izabranog kupca: ponude, pregovori i javni pregled trzista (REQ-SW-160, REQ-SW-171).
+// Podaci marketa za izabranog kupca: ponude, pregovori i javni pregled trzista (REQ-SW-160, REQ-SW-171, REQ-SW-800).
 function useProcurementMarket(simulationId, stateId) {
   const [data, setData] = useState({ offersData: null, negotiations: [], overview: null });
   const [isLoading, setIsLoading] = useState(true);
@@ -14,7 +14,7 @@ function useProcurementMarket(simulationId, stateId) {
       const [offersData, negotiations, overview] = await Promise.all([
         fetchMarketOffers(simulationId, stateId || null),
         fetchNegotiations(simulationId, filters),
-        fetchMarketOverview(simulationId)
+        fetchMarketOverview(simulationId, stateId || null)
       ]);
       setData({ offersData, negotiations: negotiations ?? [], overview });
     } catch (loadError) {
