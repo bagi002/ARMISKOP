@@ -2234,10 +2234,10 @@ Reserve521 --> Peace521
 Peace521 --> Threat521
 
 ' REQ-SW-522 / REQ-SW-553: univerziteti prema trzistu rada
-component "Labor Market Policy\n(0% nezaposlenosti = factor 2;\nREQ-SW-522/553)" as Labor522
+component "Labor Market Policy\n(nezaposlenost <= 0,5% = factor 2;\nREQ-SW-522/553, #21)" as Labor522
 component "Education Focus Handler\n(tezine; racionalizacija na max pri 0%)" as Focus522
 component "Education Minister Planner\n(cilj Manjak radnika)" as EduPlanner522
-component "Premier Tuning\n(0% → obrazovanje Razvoj)" as Premier553
+component "Premier Tuning\n(<= 0,5% → obrazovanje Razvoj)" as Premier553
 component "Ministry Planner Input\n(loadStateLaborMarket)" as Input522
 Focus522 --> Input522
 Focus522 --> Labor522
