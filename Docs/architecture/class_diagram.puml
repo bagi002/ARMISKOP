@@ -11780,7 +11780,8 @@ class SecessionSettlementRepository767 <<module>> {
   +resolveSecessionSettlement(crisis, outcome)
 }
 class SecessionPeaceAssessment767 <<module>> {
-  +assessSecessionFront(war, stateId, map, points)
+  +assessSecessionFront(war, stateId, map, points, memberIds)
+  +describeSecessionLoss(front, params): okupirane celije, ukupne celije, prag
   +decideSecessionOutcome(crisis, stateId, outcome, front, params)
 }
 SecessionPeaceService763 --> SecessionPeaceAssessment767

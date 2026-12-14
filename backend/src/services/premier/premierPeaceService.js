@@ -1,7 +1,7 @@
 import { outcomeForWinner } from '../../../../shared/confederation/index.js';
 import { findCrisisByWarId } from '../../repositories/confederation/independenceCrisisRepository.js';
 import { listMemberStateIds } from '../../repositories/confederation/confederationRepublicRepository.js';
-import { assessSecessionFront, losingSecessionFront, opposingSecessionFront } from '../confederation/secessionPeaceAssessment.js';
+import { assessSecessionFront, describeSecessionLoss, losingSecessionFront, opposingSecessionFront } from '../confederation/secessionPeaceAssessment.js';
 import {
   OFFER_COOLDOWN_TURNS, assessStalemate, assessVictory, buildStalemateTerms, buildVictoryTerms, describePeaceTerms, hasDecisiveLead,
   isOfferCoolingDown, pickPeaceTarget, shouldOfferDefeatPeace
@@ -48,11 +48,12 @@ async function resolveSecessionOffer(ctx, war, history) {
   const target = { stateId: targetId };
   if (losingSecessionFront(front, ctx.params)) {
     const terms = await loadOfferTerms(stateId, ctx.params.ceasefireTurns);
-    return { kind: 'loss', target, reasons: ['protivnik drzi znacajan dio nase zvanicne teritorije'],
+    return { kind: 'loss', target, reasons: [`naša teritorija: ${describeSecessionLoss(front, ctx.params)}`],
       terms: { ...terms, template: 'status_quo', secessionOutcome: outcomeForWinner(war.crisis, targetId) } };
   }
-  if (ctx.params.offerVictoryPeace && losingSecessionFront(opposingSecessionFront(front), ctx.params)) {
-    return { kind: 'victory', target, reasons: ['drzimo znacajan dio zvanicne teritorije protivnika'],
+  const opponentFront = opposingSecessionFront(front);
+  if (ctx.params.offerVictoryPeace && losingSecessionFront(opponentFront, ctx.params)) {
+    return { kind: 'victory', target, reasons: [`teritorija protivnika: ${describeSecessionLoss(opponentFront, ctx.params)}`],
       terms: { ...buildVictoryTerms(ctx.params), template: 'status_quo', secessionOutcome: outcomeForWinner(war.crisis, stateId) } };
   }
   const stalemate = assessStalemate({ history, warStartTurn: war.startTurn, turnNumber: ctx.turnNumber }, ctx.params);
