@@ -1,4 +1,5 @@
 import { all, run } from '../config/database.js';
+import { cachedTurnLoad } from '../config/turnReadCache.js';
 import { applyBattleProgress, countCellsByOwner, listCellsOfOwner, placeCities, resolveCityCells } from '../../../shared/map/index.js';
 import { buildCityPlan, buildNameKeySet } from '../../../shared/economy/index.js';
 import { findSimulationMap } from './simulationMapRepository.js';
@@ -105,8 +106,9 @@ async function syncSimulationCities(simulationId) {
   await reconcileCityNationalities(simulationId, map);
 }
 
+// U potezu se uskladjivanje koje nije nista upisalo ne ponavlja dok se ne promijeni neka od tabela koje cita (REQ-SW-792).
 async function syncSimulationCitiesInTransaction(simulationId) {
-  await withTransaction(() => syncSimulationCities(simulationId));
+  await withTransaction(() => cachedTurnLoad(`citySync:${simulationId}`, () => syncSimulationCities(simulationId)));
 }
 
 export { seedStateCities, syncSimulationCities, syncSimulationCitiesInTransaction };

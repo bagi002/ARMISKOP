@@ -28,7 +28,7 @@ function sortByUpkeep(map) {
 // Odrzavanje naoruzanja drzave po tipu naoruzanja, kategoriji, vojsci i spremnosti (REQ-SW-269),
 // na trenutnom stanju vojski i tekucim cenama, isto kao obracun poteza (REQ-SW-266).
 async function buildStateArmyUpkeepBreakdown(simulationId, stateId) {
-  const rows = (await listStackRowsWithReadiness(simulationId)).filter((row) => Number(row.state_id) === Number(stateId));
+  const rows = await listStackRowsWithReadiness(simulationId, stateId);
   const byWeapon = new Map();
   const byCategory = new Map();
   const byArmy = new Map();

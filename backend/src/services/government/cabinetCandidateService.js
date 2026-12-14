@@ -7,6 +7,7 @@ import { loadDiplomatEngineerIds } from '../../repositories/embassy/embassyRepos
 import { findTitularNationalityId } from '../../repositories/nationality/nationalityCatalogRepository.js';
 import { listSimulationEngineers } from '../../repositories/simulationEngineerRepository.js';
 import { listSimulationGovernmentPosts } from '../../repositories/simulationGovernmentRepository.js';
+import { cachedTurnLoad } from '../../config/turnReadCache.js';
 
 function withDisplayName(engineer) {
   return { ...engineer, name: `${engineer.firstName} ${engineer.lastName}` };
@@ -19,7 +20,7 @@ async function loadCabinetCandidatePool(simulationId, stateId, { busyIds = new S
     loadConfederationPeerWorkStateIds(simulationId, stateId),
     loadDiplomatEngineerIds(simulationId),
     findTitularNationalityId(simulationId, stateId),
-    listSimulationEngineers(simulationId),
+    cachedTurnLoad(`sharedEngineers:${simulationId}`, () => listSimulationEngineers(simulationId)),
     listSimulationGovernmentPosts(simulationId)
   ]);
   const governmentIds = new Set(governmentPosts.map((entry) => entry.engineer.id));
@@ -36,6 +37,7 @@ async function loadCabinetCandidatePool(simulationId, stateId, { busyIds = new S
     candidates: resolved.candidates.map(withDisplayName),
     fallbackCandidates: resolved.fallbackCandidates.map(withDisplayName),
     source: resolved.source,
+    governmentIds,
     localWorkIds,
     peerWorkIds,
     diplomatIds

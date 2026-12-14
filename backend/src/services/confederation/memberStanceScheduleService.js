@@ -1,5 +1,5 @@
 import {
-  advanceStanceBySchedule,
+  advanceStanceUnderPressure,
   assessMemberLeverage,
   normalizeMemberStance
 } from '../../../../shared/confederation/index.js';
@@ -14,7 +14,8 @@ import { applyDiplomacyEvent } from '../../repositories/diplomacy/relationReposi
 import { listAiControlledStateIds, usesAiStates } from '../multiplayer/aiStateControl.js';
 
 // Potez stava clanica (REQ-SW-670 / REQ-SW-671):
-// 1) AI clanica sa rasporedom se pomjera ka cilju aktivnog raspona godina (igraceva clanica ne).
+// 1) AI clanica se pomjera ka cilju aktivnog raspona godina, a mali ustupci KF ubrzavaju teznju ka
+//    nezavisnosti i bez rasporeda (REQ-SW-788); igraceva clanica ne.
 // 2) Jednom godisnje KF (bez igraca) mijenja odnos prema clanici po separatizmu i snazi clanice.
 
 async function loadCalendar(simulationId) {
@@ -34,8 +35,8 @@ async function advanceSchedules(simulationId, rows, year) {
   const driven = await resolveScheduleDrivenIds(simulationId, rows);
   const changes = [];
   for (const row of rows) {
-    if (row.stanceLocked || !row.schedule.length || row.memberHasPlayer || !driven.has(row.memberId)) continue;
-    const result = advanceStanceBySchedule(row, row.schedule, year);
+    if (row.stanceLocked || row.memberHasPlayer || !driven.has(row.memberId)) continue;
+    const result = advanceStanceUnderPressure(row, row.schedule, year, row.rights);
     if (!result.changed) continue;
     await saveMemberStance(simulationId, row.memberId, result.after);
     row.powerBias = result.after.powerBias;

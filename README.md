@@ -847,6 +847,9 @@ Opsezi parametara pri rucnom dodavanju proizvoda kompaniji (cena nema nezavisan 
       ekonomsku pomoc i zabranu ulaska u rat; usvajanjem izmene ili ukidanja sve navedene rezolucije prestaju da vaze
     - mandat UN vojske u ratu (REQ-SW-126, REQ-SW-552, REQ-SW-556) je odredba: bira se aktivan rat, strana i tip misije
       (puna podrska / samo povrat teritorije / samo odbrana); novi usvojeni mandat za isti rat gasi raniji;
+      podrazumijevana je samo odbrana (tampon zona, REQ-SW-782), a UN jedinice tada u bitci mogu biti samo na strani koja brani (REQ-SW-783);
+      puna podrska i povrat teritorije traze tesku povredu protivnika: pakt ili savez prekrsen tim ratom, ili krsenje limita vazece UN rezolucije;
+      u ratu za nezavisnost UN ne moze stati na stranu drzave od koje se druga strana otcijepila, a otcijepljenu moze braniti;
       UN vojske uvijek vodi AI general, a ciljevi dolaze iz mandata (bez mandata nema napada);
       usvajanje mandata ili mirovne misije automatski otvara UN vojsku ako je nema (REQ-SW-558, "UN Force")
     - mirovna misija (REQ-SW-554): odredba omogucava clanicama da posalju bataljon pod UN komandu na N poteza; po isteku ili ukidanju se vraca;
@@ -1213,9 +1216,14 @@ Mapa je samo vizualizacija: km2 drzava ostaju osnova za prihod, UN, rangiranja i
   (Odbrana, Obrazovanje, Industrija, Infrastruktura, Spoljni poslovi, Finansije, Unutrasnji poslovi).
 - Kartica prikazuje simbolicnu semu vlade: premijer na vrhu, ispod sedam ministarstava sa imenom ministra (ili
   "Prazno") i oznakom "Upravlja" kada ministar sam upravlja. Klik na funkciju otvara bocni panel: ko je ministar,
-  sta daje drzavi, dugmad **Imenuj / Promeni / Razresi** (spisak kandidata sa pretragom; za svakog perk sa nivoom i
+  sta daje drzavi, dugme **Imenuj** za prazno mjesto, a za premijera i **Promeni / Razresi** (spisak kandidata sa pretragom; za svakog perk sa nivoom i
   konkretan bonus koji bi dao na toj funkciji) i, za
   industriju, infrastrukturu i obrazovanje, karticu "Upravljanje". Premijerov panel prikazuje i sve bonuse vlade.
+- **Rekonstrukcija vlade** (REQ-SW-777): ministri se ne mijenjaju pojedinacno. Dugme **Rekonstruiši vladu** mijenja
+  najmanje dva ministra odjednom, uz premijera na funkciji i najmanje 8 poteza od prethodne rekonstrukcije iste drzave.
+  Prelazak ministra na mjesto premijera trosi isti razmak (i kad premijera bira AI unutrasnjih poslova).
+  Prazan resor se uvijek moze popuniti. Isto vazi za AI i igraca.
+  AI bira ministre i premijera kojima je do penzije ostalo bar 12 poteza, ako takvih ima.
 - Na funkciju se imenuje inzenjer koji **radi u toj drzavi**. Ministar napusta fabriku i trziste rada, ne seli se
   i ne skuplja fabricko iskustvo; plate nema. Razresenje ga vraca na trziste, penzija oslobadja funkciju.
 - Svaki inzenjer ima jedan perk zauvek (19 perkova po ministarstvima), nivo 1-10. Prelaz L -> L+1 trazi 20*L perk XP;
@@ -1234,7 +1242,8 @@ Mapa je samo vizualizacija: km2 drzava ostaju osnova za prihod, UN, rangiranja i
 - Kod: `shared/government/`, `backend/src/services/government/`, `backend/src/services/educationTurn/turnGovernment.js`,
   `backend/src/repositories/simulationGovernment*.js`, `frontend/src/components/government/`.
 - API: `GET /api/simulations/:id/states/:stateId/government`, `POST .../government/appoint` (`{ post, engineerId }`),
-  `POST .../government/dismiss` (`{ post }`); `post` je `premier` ili kljuc ministarstva.
+  `POST .../government/dismiss` (`{ post: 'premier' }`), `POST .../government/reshuffle`
+  (`{ assignments: [{ post, engineerId }] }`); `post` je `premier` ili kljuc ministarstva.
 
 ### Mandati ministara: industrija, infrastruktura, obrazovanje (REQ-SW-312..314)
 - Na kartici Vlada klik na **Industriju**, **Infrastrukturu** ili **Obrazovanje** otvara panel sa karticom
@@ -1551,7 +1560,7 @@ API (pod `/api/simulations/:id/states/:stateId/government`):
 
 Odluke se potvrdjuju postojecim rutama `pending-decisions/:id/confirm|reject`.
 
-AI faze premijera, ministra odbrane, ostalih ministara i generala dijele kes faze (REQ-SW-476, REQ-SW-562): mapa, susjedstvo, gradovi, jedinice, stekovi i vojni poeni citaju se jednom po fazi (kes se brise posle mutacije), a ratovi, sporazumi, kase i odluke uvijek svjeze. SQLite radi u WAL rezimu. Za mjerenje trajanja faza poteza: `ARMISKOP_TURN_TIMING=1` u okruzenju backend-a. Tokom obracuna poteza ista SELECT naredba bez upisa izmedju ne ponavlja se prema bazi (REQ-SW-742, kes se brise pri svakom upisu); `ARMISKOP_SQLITE_VERBOSE=1` ukljucuje sqlite3 stack trace za otklanjanje gresaka.
+AI faze premijera, ministra odbrane, ostalih ministara i generala dijele kes faze (REQ-SW-476, REQ-SW-562): mapa, susjedstvo, gradovi, jedinice, stekovi i vojni poeni citaju se jednom po fazi (kes se brise posle mutacije), a ratovi, sporazumi, kase i odluke uvijek svjeze. SQLite radi u WAL rezimu. Za mjerenje trajanja faza poteza: `ARMISKOP_TURN_TIMING=1` u okruzenju backend-a. Tokom obracuna poteza ista SELECT naredba ne ponavlja se prema bazi dok se ne upise u neku od tabela koje cita (REQ-SW-742, REQ-SW-791), a izvedeni podaci ucitani kroz `cachedTurnLoad` su zajednicki i samo za citanje (REQ-SW-792); skripte popravki nad bazom pokreci dok potez ne traje; `ARMISKOP_SQLITE_VERBOSE=1` ukljucuje sqlite3 stack trace za otklanjanje gresaka.
 
 ## Imena inzenjera i vlade (REQ-048, REQ-SW-557)
 
@@ -1615,7 +1624,7 @@ formaciji je zbir svih podjedinica.
 
 ## AI glasa i predlaze u UN (REQ-051, REQ-SW-466, REQ-SW-519, REQ-SW-565)
 
-Ministar spoljnih poslova (UN politika) glasa o svakoj rezoluciji po sadrzaju: protiv mjera koje pogadjaju nas ili saveznike, za mjere protiv drzave sa kojom smo u ratu, po odnosu sa predlagacem (za od 20, protiv do -20), a u neutralnom odnosu za malu globalnu UN taksu (do 1%). Prazna rezolucija sa niskim interesom ide uzdrzan, ne automatski za. U ratu podrzava mirovnu misiju. Predlaze mandat UN vojske na nasoj strani (tip misije po snazi), sankcije/embargo, ukidanje i mirovnu misiju; u ratu `autoProposeInConflict` radi i kad su pojedine zastavice iskljucene. Clanstvo odbija neprijatelja. Sporazumi preferiraju susjede i zajednicke neprijatelje.
+Ministar spoljnih poslova (UN politika) glasa o svakoj rezoluciji po sadrzaju: protiv mjera koje pogadjaju nas ili saveznike, za mjere protiv drzave sa kojom smo u ratu, po odnosu sa predlagacem (za od 20, protiv do -20), a u neutralnom odnosu za malu globalnu UN taksu (do 1%). Prazna rezolucija sa niskim interesom ide uzdrzan, ne automatski za. U ratu podrzava mirovnu misiju. Predlaze odbrambeni mandat UN vojske na nasoj strani (napadacki tip po snazi samo uz tesku povredu protivnika; maticna drzava u ratu za nezavisnost ga ne trazi, REQ-SW-782), glasa protiv mandata koji krsi ta pravila, sankcije/embargo, ukidanje i mirovnu misiju; u ratu `autoProposeInConflict` radi i kad su pojedine zastavice iskljucene. Clanstvo odbija neprijatelja. Sporazumi preferiraju susjede i zajednicke neprijatelje.
 
 ## Manjak naoruzanja u jedinicama (REQ-046, REQ-SW-465)
 
@@ -1746,6 +1755,12 @@ Kada su ukljucene sve opcije upravljanja, drzava sama radi i radnje koje je rani
 - AI konfederacija na proglasenje nezavisnosti odgovara ratom kada je bar 1.2x jaca. Miran razlaz je moguc bez te
   nadmoci, uz odnos bar 30, ili kada vec ratuje a u republici nema vece manjine naroda koji ostaju u KF.
 - U tom ratu o miru pregovaraju samo konfederacija i republika; kada KF potpise izlaz, izlaze i njene clanice.
+- Nema perioda cekanja (REQ-SW-786): i vracena republika moze odmah ponovo proglasiti nezavisnost. Sprecava je samo
+  bitka u ratu u kojem ucestvuje i konfederacija.
+- AI republika bira pogodan trenutak (REQ-SW-787): druga clanica je otisla u zadnja 4 poteza ili ratuje za nezavisnost,
+  KF je u ratu ili nema nadmoc 1.2x. Uz zelju od 70% tada proglasava odmah. Vracena republika ceka novu priliku.
+- Sto KF manje popusta (visok doprinos, bez vojske i UN), zelja za nezavisnoscu iznad 50% brze raste i ide do 20
+  bodova iznad istorijskog cilja (REQ-SW-788).
 - Popravka zatecene partije BALKANIKA (253): `node backend/scripts/repairCroatiaWar253.js` (plan), sa `--apply` upis
   uz kopiju baze. Igra mora biti ugasena.
 
@@ -2131,6 +2146,16 @@ node backend/scripts/repairKfConcessions253.js --apply
 - Drzava druge nacije u miru ulazi samo ako su sve clanice sa njom u dobrim odnosima.
 - Drzava nastala ustankom protiv clanice (REQ-SW-775): AI clanici se od odnosa sa njom oduzima pola dobrog odnosa sa
   napadnutom clanicom, a stav prema konfederaciji dodaje ili oduzima do 10 poena. Igrac glasa slobodno.
+- Za takvu drzavu (REQ-SW-797) ne vazi opsti prag odnosa ni 2/3: napadnuta clanica ne glasa (nema veto), a dovoljna
+  je polovina ostalih clanica; AI clanica je za kada joj je ta podrska veca od 0.
+
+### Ustanak na teritoriji konfederacije (REQ-SW-795, REQ-SW-796, Issue #158)
+- AI konfederacija ponavlja ponudu posredovanja na svaka 4 poteza dok rat traje (prvi put poslije 12 mjeseci ustanka).
+- Legitimitet ustanka: bar 12 mjeseci, drzi grad iz ustanka i nema manje teritorije nego prije 4 poteza.
+- Kada rat traje bar 36 mjeseci, a ustanak je legitiman, ponuda je "Rjesenje rata": mir po trenutnom drzanju
+  teritorije i prijem ustanika u konfederaciju (doprinos iz njihovog `foreign.confederation`). AI strane pristaju;
+  drzave igraca odlucuju same. Ako ustanici gube rat, rjesenja nema.
+- Brojke su konstante u `shared/confederation/uprisingSettlementPolicy.js` i cekaju potvrdu vlasnika.
 
 ### Konfederacija i prekinut obracun (REQ-SW-722, REQ-SW-723)
 - Odnosi -> Konfederacija: uz svaku clanicu se vidi doprinos, UN i vojska koje joj KF dozvoljava.

@@ -81,13 +81,23 @@ async function loadGovernments(simulationId) {
   return governments;
 }
 
+async function loadCabinetReshuffleTurns(simulationId) {
+  const rows = await all(
+    'SELECT id, last_cabinet_reshuffle_turn FROM simulation_states WHERE simulation_id = ? AND absorbed_into_state_id IS NULL'
+      + ' AND last_cabinet_reshuffle_turn IS NOT NULL;',
+    [simulationId]
+  );
+  return Object.fromEntries(rows.map(({ id, last_cabinet_reshuffle_turn }) => [id, last_cabinet_reshuffle_turn]));
+}
+
 async function loadChroniclePolitics(simulationId) {
   return {
     confederations: await loadConfederations(simulationId),
     debts: await loadDebts(simulationId),
     reparations: await loadReparations(simulationId),
     sanctions: await loadSanctions(simulationId),
-    governments: await loadGovernments(simulationId)
+    governments: await loadGovernments(simulationId),
+    cabinetReshuffleTurns: await loadCabinetReshuffleTurns(simulationId)
   };
 }
 

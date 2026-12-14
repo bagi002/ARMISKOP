@@ -1618,7 +1618,7 @@ class SimulationUnBudgetRepository {
 
 class SimulationUnTreasuryRepository {
   +readUnTreasuryBudget(simulationId, unStateId)
-  +applyUnTreasuryDelta(simulationId, unStateId, deltaAmount)
+  +applyUnTreasuryDelta(simulationId, unStateId, deltaAmount) : samo isplata trazi pokrice (REQ-SW-794)
   +syncUnTreasuryMirror(simulationId, unStateId)
 }
 
@@ -3191,6 +3191,15 @@ ConfederationContributionsCard533 --> ConfederationRulesCard611 : rulesCard
 ConfederationRulesCard611 ..> ConfederationRulesService611
 ConfederationRulesService611 --> MemberRulesPolicy611
 ConfederationRulesGuard611 --> MemberRulesPolicy611
+class RightsDemandAvailability776 <<module>> {
+  +loadRightsDemandAvailability(simulationId, memberId)
+}
+class PlayerRightsProposals776 <<module>> {
+  +openPlayerRightsProposal(simulationId, memberId)
+  +createPlayerRightsProposals(simulationId)
+}
+PlayerRightsProposals776 --> RightsDemandAvailability776
+
 ' REQ-SW-614 / REQ-SW-646: AI republika trazi budzet/prava; pregled obaveza
 class RightsDemandPolicy614 <<shared>> {
   +isRightsDemandPulse({startYear, currentYear, currentMonth})
@@ -8554,9 +8563,31 @@ class BudgetTriggerPolicy412 <<shared>> {
   +resolveBudgetTrigger({cycle, signals, params, turnNumber, overrideUntil}) : {due, regular, trigger, apply, locked}
   +resolveNextRegularTurn(cycle, params, turnNumber)
 }
-class AppointmentPlanner415 <<shared>> {
-  +planAppointments({posts, candidates, turnNumber}, params)
+class GovernmentReshuffleService777 <<module>> {
+  +applyCabinetReshuffle({simulationId, state, assignments})
+  +claimMinisterPromotion({simulationId, state, turnNumber})
 }
+class CabinetReshufflePolicy777 <<shared>> {
+  +CABINET_RESHUFFLE_MIN_REPLACEMENTS = 2
+  +nextCabinetReshuffleTurn(lastTurn)
+}
+class CabinetCandidatePolicy777 <<shared>> {
+  +CABINET_MIN_SERVICE_TURNS = 12
+  +listLastingCandidates(candidates, turnNumber)
+  +compareRemainingService(left, right, turnNumber)
+}
+GovernmentReshuffleService777 ..> CabinetReshufflePolicy777
+class InteriorHandlers777 <<module>> {
+  +planSuccessor(world, params, turnNumber)
+  +executeSuccessor({simulationId, world, plan, report, turnNumber})
+}
+InteriorHandlers777 ..> GovernmentReshuffleService777 : claimMinisterPromotion
+InteriorHandlers777 ..> CabinetReshufflePolicy777
+class AppointmentPlanner415 <<shared>> {
+  +planAppointments({posts, candidates, fallbackCandidates, turnNumber, lastReshuffleTurn}, params)
+}
+AppointmentPlanner415 ..> CabinetReshufflePolicy777
+AppointmentPlanner415 ..> CabinetCandidatePolicy777
 class PremierTuningPolicy416 <<shared>> {
   +PROFILE_TUNING / planMinisterTuning({posts, profile}, params)
 }
@@ -9114,9 +9145,10 @@ class PhaseCache476 <<repository>> {
 }
 class TurnReadCache742 <<config>> {
   +withTurnReadCache(task) : AsyncLocalStorage kontekst
-  -buildKey(query, params) : JSON [upit, [[tip, vrijednost]]]
+  -buildKey(params) : JSON [[tip, vrijednost]] po upitu
   +lookupRead(query, params) : {rows} | {store}
-  +noteWrite()
+  +noteWrite(query)
+  +cachedTurnLoad(key, loader)
 }
 TurnReadCache742 <.. DatabaseConnection742 : all/run
 class DatabaseConnection742 <<config>> {
@@ -9125,6 +9157,21 @@ class DatabaseConnection742 <<config>> {
 }
 SimulationNextTurnService742 ..> TurnReadCache742 : withTurnReadCache
 class SimulationNextTurnService742 <<service>>
+class TurnReadCacheSchema791 <<config>> {
+  +loadTurnReadSchema(readRows) : {tables, affectedBy} | null
+  +parseWrite(query) : {none} | {table, deletes} | {all}
+}
+class TurnLoadMemo792 <<config>> {
+  +memoizeLoad(state, key, loader)
+  +clearLoads(state, tables)
+  -deepFreeze(value)
+}
+class ArmyViewScope793 <<repository>> {
+  +withoutArmyView(work)
+  +presentChangedArmy(simulationId, armyId)
+}
+TurnReadCache742 ..> TurnReadCacheSchema791 : affectedBy
+TurnReadCache742 ..> TurnLoadMemo792 : cachedTurnLoad
 PremierPeaceService420 ..> WarEndPolicy472
 PremierPeaceService420 ..> PremierPeaceShared420
 PremierPeaceService420 ..> PendingDecisionRepository378 : listDecisionsByKindSince (pauza ponuda)
@@ -11789,7 +11836,6 @@ class WarPeaceRepository767 <<module>> {
 WarPeaceRepository767 --> SecessionSettlementRepository767
 class SecessionSettlementRepository767 <<module>> {
   +loadSecessionSettlement(simulationId, warId, payload, participants)
-  +hasRecentReintegration(simulationId, confederationId, republicId, turnNumber): 12 poteza od povratka
   +resolveSecessionSettlement(crisis, outcome)
 }
 class ReintegrationTermsRepository136 <<module>> {
@@ -11975,5 +12021,79 @@ class MarketCategoryTable800 <<component>> {
 }
 MarketOfferReadService800 --> OrderedWeaponsRepository800
 MarketCategoryTable800 ..> MarketOfferReadService800 : fetchMarketOverview(simulationId, stateId)
+' REQ-SW-795..797
+class UprisingSettlementPolicy795 <<module>> {
+  +UPRISING_MEDIATION_INTERVAL_TURNS = 4
+  +UPRISING_LEGITIMACY_MONTHS = 12
+  +UPRISING_PROLONGED_WAR_MONTHS = 36
+  +UPRISING_LOSING_WINDOW_TURNS = 4
+  +UPRISING_MEMBER_SUPPORT_MIN = 0
+  +isUprisingMediationDue({ lastOfferTurn, turnNumber }): boolean
+  +isUprisingLosing(history): boolean
+  +assessUprisingLegitimacy({ elapsedMonths, heldCityCount, losing })
+  +isUprisingSettlementDue({ elapsedMonths, legitimate }): boolean
+  +decideUprisingSettlement({ role, legitimate, reason })
+  +tallyUprisingJoinVotes(members)
+}
+class UprisingSettlementService796 <<module>> {
+  +assessUprisingStanding(uprising)
+  +buildSettlementTerms(uprising)
+  +decideUprisingSettlementConsent(simulationId, stateId, rawBody)
+  +admitUprisingSettlement(simulationId, round): string|null
+}
+UprisingSettlementService796 --> UprisingSettlementPolicy795
+UprisingMediationService769 ..> UprisingSettlementService796 : ponuda / rjesenje
+PeaceNegotiationAi609 ..> UprisingSettlementService796 : AI odgovor (aiConsentResolvers)
+PeaceNegotiationService609 ..> UprisingSettlementService796 : prijem poslije mira
+JoinVoteService775 ..> UprisingSettlementPolicy795 : tallyUprisingJoinVotes
+' REQ-SW-786 / 787 / 788
+class SecessionOpportunityPolicy787 <<shared>> {
+  +SECESSION_OPPORTUNITY
+  +findSecessionOpportunity({ secessions, wars, forceRatio, turnNumber, returnedTurn })
+  +wantsOpportuneSecession({ independenceDesire, relation })
+}
+class SecessionOpportunityRepository787 <<repository>> {
+  +listOtherSecessions(simulationId, confederationId, republicId)
+  +listConfederationWars(simulationId, confederationId, republicId)
+  +findLastReintegrationTurn(simulationId, confederationId, republicId)
+}
+class SecessionOpportunityService787 <<service>> {
+  +loadSecessionMoment(simulationId, confederationId, republicId)
+  +planOpportuneSecession(simulationId, republicId, membership)
+}
+class ConcessionPressurePolicy788 <<shared>> {
+  +CONCESSION_PRESSURE
+  +concessionDeprivation(rights)
+  +concessionPressure(independenceDesire, rights)
+  +advanceStanceUnderPressure(current, schedule, year, rights)
+}
+SecessionOpportunityService787 --> SecessionOpportunityPolicy787
+SecessionOpportunityService787 --> SecessionOpportunityRepository787
+ConfederationMemberWarSyncService694 ..> SecessionOpportunityService787
+ConcessionPressurePolicy788 ..> MemberStanceSchedulePolicy670
+MemberStanceScheduleService670 ..> ConcessionPressurePolicy788
+' REQ-SW-782 / REQ-SW-783
+class WarMandateRules782 <<module>> {
+  +evaluateWarMandate(war, { side, missionMode }): { allowed, code, reason }
+  +canSupportSide(war, side): boolean
+  +canGrantOffensiveMandate(war, side): boolean
+  +listOpposingViolations(war, side)
+  +findUnWarRuleBreach(resolution, wars): string | null
+  +isDefensiveMission(missionMode): boolean
+}
+class UnWarContextRepository782 <<repository>> {
+  +loadUnWarContexts(simulationId, complianceBoard): Map(warId -> { parentSide, violations })
+}
+class UnWarMandateRepository782 <<repository>> {
+  +ensureWarMandateCanBeProposed(simulationId, warId, { side, missionMode })
+  +listUnMandateWarOptions(simulationId, complianceBoard)
+}
+class BattleUnContingentRepository783 <<repository>> {
+  +resolveSideUnContingent({ context, warSide, role, ... })
+}
+UnWarMandateRepository782 --> UnWarContextRepository782
+UnWarMandateRepository782 --> WarMandateRules782
+BattleUnContingentRepository783 --> WarMandateRules782
+WarMandateRules782 --> WarMandateMissionPolicy556
 
 @enduml

@@ -49,7 +49,7 @@ async function executeConfederationJoin(simulationId, decision) {
   const uprisingBlock = await uprisingAccessionBlock(simulationId, confederation.id, member.id);
   if (uprisingBlock) throw conflictError(uprisingBlock, 'confederation_uprising_admission');
   const tally = await loadJoinTally(simulationId, confederation.id, member.id, decision);
-  if (!(await sharesConfederationNation(simulationId, member.id, confederation.id))
+  if (!tally.uprising && !(await sharesConfederationNation(simulationId, member.id, confederation.id))
     && !(await isAtWar(simulationId, member.id)) && !tally.allFriendly) {
     throw conflictError(
       `${memberName} je druge nacije od konfederacije ${confederation.name}: suverena drzava ne ulazi u nju u miru ako sve clanice nisu u dobrim odnosima sa njom.`,

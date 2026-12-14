@@ -124,20 +124,20 @@ async function createSimulationBattle(simulationId, warId, payload) {
 
     const activeParticipantRows = participantRows.filter((participant) => participant.status === 'active');
     const unContext = await loadUnContingentContext(simulationId, warId);
-    const buildSidePlan = async (sideLabel, leader, selectedGroupIds) => resolveSideEngagementPlan({
+    const buildSidePlan = async (sideLabel, role, leader, selectedGroupIds) => resolveSideEngagementPlan({
       simulationId,
       sideLabel,
       participantRows: activeParticipantRows.filter((participant) => participant.side === leader.side),
       selectedGroupIds,
       unContingent: await resolveSideUnContingent({
-        simulationId, context: unContext, warSide: leader.side, supportParticipant: leader, selectedGroupIds, sideLabel
+        simulationId, context: unContext, warSide: leader.side, role, supportParticipant: leader, selectedGroupIds, sideLabel
       })
     });
-    const attackerPlan = await buildSidePlan('Napadacka strana', attacker, payload.attackerGroupIds);
+    const attackerPlan = await buildSidePlan('Napadacka strana', 'attacker', attacker, payload.attackerGroupIds);
     const isUndefended = payload.defenderGroupIds.length === 0;
     const defenderPlan = isUndefended
       ? { engagements: [], strength: null }
-      : await buildSidePlan('Odbrambena strana', defender, payload.defenderGroupIds);
+      : await buildSidePlan('Odbrambena strana', 'defender', defender, payload.defenderGroupIds);
 
     ensureSingleUnContingentSide({
       attackerEngagements: attackerPlan.engagements,

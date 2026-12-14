@@ -1,6 +1,8 @@
 // Glas AI ministra spoljnih poslova o rezoluciji UN (REQ-SW-466, REQ-SW-519, REQ-SW-565):
 // prvo sadrzaj (mjere, mandat, pomoc, mirovna misija, IMF), pa odnos sa predlagacem.
 // Prazna/niska-interes rezolucija → uzdrzan umjesto automatskog "za".
+import { findUnWarRuleBreach } from '../un/warMandateRules.js';
+
 const AID_MEASURE = 'economic_aid';
 const WAR_SIDE_MEASURE = 'war_entry';
 
@@ -21,6 +23,17 @@ function opposedStates(resolution, wars) {
     const war = wars.find((entry) => Number(entry.warId) === Number(warId));
     return war ? war.sides[side === 'A' ? 'B' : 'A'] ?? [] : [];
   }).map(Number));
+}
+
+// Da li rezolucija ukida mandat koji krsi pravila UN-a, a ne podrzava nas ni saveznika (REQ-SW-782).
+function endsRuleBreach(resolution, world, un) {
+  const targets = new Set((resolution.supersedes ?? []).map((entry) => Number(entry.resolutionId)));
+  return (un.resolutions ?? []).some((entry) => {
+    if (!targets.has(Number(entry.id)) || !findUnWarRuleBreach(entry, un.wars)) return false;
+    const war = un.wars.find((item) => Number(item.warId) === Number(entry.warMandate?.warId));
+    const supported = war?.sides[entry.warMandate.side] ?? [];
+    return !supported.some((id) => world.ownStates.has(Number(id)) || world.allies.has(Number(id)));
+  });
 }
 
 function aidOf(resolution) {
@@ -54,7 +67,7 @@ function imfOf(resolution) {
   };
 }
 
-// world: { stateId, ownStates, allies, enemies, relationOf }; un: { wars, budgets, treasuryBudget }.
+// world: { stateId, ownStates, allies, enemies, relationOf }; un: { wars, budgets, treasuryBudget, resolutions }.
 function summarizeResolution(resolution, world, un = {}) {
   const has = (set, ids) => ids.some((id) => set?.has(id));
   const relationTo = (id) => Number(world.relationOf?.(world.stateId, id) ?? 0);
@@ -65,6 +78,7 @@ function summarizeResolution(resolution, world, un = {}) {
   const globalRules = (resolution.rules ?? []).filter((rule) => rule.targetScope === 'global');
   const peacekeeping = Boolean(resolution.peacekeepingMission);
   return {
+    unRuleBreach: findUnWarRuleBreach(resolution, un.wars), endsRuleBreach: endsRuleBreach(resolution, world, un),
     isOurs: Number(resolution.proposerStateId) === world.stateId,
     targetsUs: has(world.ownStates, targets), targetsAlly: has(world.allies, targets), targetsEnemy: has(world.enemies, targets),
     opposesUs: has(world.ownStates, opposed), opposesAlly: has(world.allies, opposed), opposesEnemy: has(world.enemies, opposed),
@@ -144,6 +158,8 @@ function hasSubstance(summary) {
 function decideResolutionVote(summary, params) {
   const relation = Math.round(summary.proposerRelation ?? 0);
   if (summary.isOurs) return { vote: 'yes', reason: 'nasa rezolucija' };
+  if (summary.unRuleBreach) return { vote: 'no', reason: summary.unRuleBreach };
+  if (summary.endsRuleBreach) return { vote: 'yes', reason: 'ukida mandat koji krsi pravila UN-a' };
   const byContent = decideByContent(summary, { aidMaxWealthRatio: 1, ...params });
   if (byContent) return byContent;
   if (relation >= params.resolutionVoteRelation) return { vote: 'yes', reason: `odnos sa predlagacem ${relation}` };

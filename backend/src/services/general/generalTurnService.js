@@ -3,6 +3,7 @@ import { GENERAL_RUN_ORDER } from '../../../../shared/military/index.js';
 import { generalPost } from '../../../../shared/government/index.js';
 import { invalidatePhaseCache, withPhaseCache } from '../../repositories/cache/phaseCache.js';
 import { insertMandateReport } from '../../repositories/government/mandateReportRepository.js';
+import { withoutArmyView } from '../../repositories/simulationArmyViewScope.js';
 import { findSimulationTurnNumber } from '../../repositories/simulationArmyReserveRepository.js';
 import { NEEDS_OFFERS, USES_WORLD, loadGeneralContext, loadGeneralOptions, planOption, resolveGrowth } from './generalPlanService.js';
 import { addSkipped, createGeneralReport, finalizeReport } from './generalReport.js';
@@ -100,7 +101,7 @@ async function applyGeneralTurns(simulationId) {
   await withPhaseCache(async () => {
     for (const row of await listGeneralArmies(simulationId)) {
       try {
-        await runArmyGeneral(simulationId, Number(row.state_id), Number(row.army_id), turnNumber);
+        await withoutArmyView(() => runArmyGeneral(simulationId, Number(row.state_id), Number(row.army_id), turnNumber));
       } catch (error) {
         console.error(`General vojske ${row.army_id} nije odradio potez:`, error);
       }

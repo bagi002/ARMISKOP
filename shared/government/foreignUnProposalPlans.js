@@ -11,6 +11,7 @@ import {
   sideForceRatio,
   strongestEnemy
 } from './foreignUnProposalHelpers.js';
+import { canGrantOffensiveMandate, canSupportSide, isDefensiveMission } from '../un/warMandateRules.js';
 import { buildUnTaxPayload } from './foreignUnTaxPlan.js';
 import { buildImfBundlePayload } from './foreignUnImfBundle.js';
 
@@ -28,16 +29,22 @@ function planRepeal(world, snapshot, wars) {
   };
 }
 
+// UN brani nasu stranu; napad samo uz tesku povredu protivnika, a maticna drzava ne trazi mandat (REQ-SW-782).
 function planWarMandate(world, snapshot, wars, points) {
   const covered = new Set(snapshot.resolutions.filter((resolution) => resolution.warMandate
     && (resolution.status === 'pending' || (resolution.status === 'adopted' && !resolution.isRevoked)))
     .map((resolution) => Number(resolution.warMandate.warId)));
-  const war = wars.find((entry) => !covered.has(entry.warId) && ourWarSide(entry, world));
+  const war = wars.find((entry) => {
+    const ourSide = ourWarSide(entry, world);
+    return !covered.has(entry.warId) && ourSide && canSupportSide(entry, ourSide);
+  });
   if (!war) return null;
   const side = ourWarSide(war, world);
   const enemySide = opposingSide(side);
   const aggressor = (war.sides[enemySide] ?? []).map((id) => nameOf(world.stateNames, id)).join(', ');
-  const missionMode = pickMissionMode(sideForceRatio(war, side, points));
+  const missionMode = canGrantOffensiveMandate(war, side)
+    ? pickMissionMode(sideForceRatio(war, side, points))
+    : 'defend_only';
   return {
     type: 'mandate',
     warId: war.warId,
@@ -105,7 +112,9 @@ function buildUnResolutionPayload(world, action) {
   if (action.type === 'mandate') {
     return {
       title: `Mandat UN vojske: ${action.warName}`.slice(0, 120),
-      description: `${world.stateName} trazi da UN vojska (${action.missionMode}) stane protiv (${action.aggressor}).`,
+      description: isDefensiveMission(action.missionMode)
+        ? `${world.stateName} trazi da UN vojska brani njenu stranu i drzi tampon zonu prema (${action.aggressor}).`
+        : `${world.stateName} trazi da UN vojska (${action.missionMode}) stane protiv (${action.aggressor}).`,
       proposerStateId: world.stateId,
       resolutionKind: 'new',
       warMandate: { warId: action.warId, side: action.side, missionMode: action.missionMode }

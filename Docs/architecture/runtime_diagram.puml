@@ -843,6 +843,7 @@ UnPage -> ApiClient: createSimulationUnTransfer(simulationId, payload)
 ApiClient -> Backend: POST /api/simulations/{id}/un/transfers
 Backend -> UnService: createUnBudgetTransferRecord(simulationId, payload)
 UnService -> UnTreasuryRepository: applyUnTreasuryDelta(simulationId, unStateId, iznos)
+note right: uplata prolazi i kada je trezor u minusu;\nsamo isplata trazi pokrice (REQ-SW-794)
 UnTreasuryRepository -> DB: UPDATE budzeta UN entiteta + poravnanje evidencije trezora u istoj transakciji
 DB -> DB: Trigger garantuje isto poravnanje za svaku direktnu promenu budzeta UN entiteta
 UnService -> DB: UPDATE budzeta clanice + INSERT istorije transfera
@@ -2679,6 +2680,15 @@ loop drzave sa ukljucenom opcijom defense.*
 end
 DefenseUi409 -> DefensePlan404 : GET mandates/defense -> buildDefensePreview (pregled po opciji)
 DefenseUi409 -> DefensePlan404 : POST mandates/defense/options/:key {enabled | params}
+participant "Rekonstrukcija vlade" as CabinetReshuffle777
+participant "Plan AI / kartica Vlada" as CabinetActors777
+participant "Hronika" as ChronicleCabinet777
+CabinetActors777 -> CabinetActors777 : AI bira kandidate sa bar 12 poteza do penzije
+CabinetActors777 -> CabinetReshuffle777 : paket od najmanje dvije zamjene (igrac: POST government/reshuffle)
+CabinetReshuffle777 -> CabinetReshuffle777 : provjeri kandidate i osam poteza
+CabinetReshuffle777 -> CabinetReshuffle777 : atomski upiši sastav i potez
+CabinetActors777 -> CabinetReshuffle777 : ministar prelazi na mjesto premijera (igrac ili AI unutrasnjih poslova) -> claimMinisterPromotion (isti razmak)
+ChronicleCabinet777 -> CabinetReshuffle777 : čitanje potvrđene rekonstrukcije (jedna vijest)
 ' REQ-SW-410..423: Premijer, godisnji budzet, rat i mir iz vlade (paketi B i F)
 participant "premierTurnService" as PremierTurn410
 participant "premierPlanService\n(loadPremierWorld + planeri)" as PremierPlan417
@@ -3977,7 +3987,11 @@ participant "createPlayerRightsProposals" as Pulse662
 participant "pendingDecision" as Pend614
 participant "foreign.consent / AI settle" as Consent614
 participant "relationRepository" as Rel614
-AiRep614 -> Foreign614 : januar godine start+2k (puls)
+AiRep614 -> Foreign614 : redovni ili vanredni termin
+participant "Dostupnost zahtjeva (REQ-SW-776)" as Window776
+Foreign614 -> Window776 : provjeri termin, stav i razmak
+Mem662 -> Pulse662 : Odnosi / Konfederacija / Predloži uslove
+Pulse662 -> Window776 : koristi otvoreni predlog ili provjeri termin
 Foreign614 -> Pend614 : confederation_rights_demand (AI)
 Pulse662 -> Pend614 : confederation_rights_propose (igrac)
 Mem662 -> Pend614 : POST confirm {contributionPercent, rules}
@@ -4017,7 +4031,7 @@ participant "applyMemberStanceTurn" as Sched670
 participant "memberLeveragePolicy" as Lev671
 Consent614 -> Sched670 : faza foreign, prije saglasnosti
 alt AI vodi clanicu i postoji aktivan raspon godina
-  Sched670 -> Pend614 : stav +/-3 po potezu ka cilju raspona
+  Sched670 -> Pend614 : stav +/-3 po potezu ka cilju raspona\n(zelja brze uz male ustupke, REQ-SW-788)
 else igrac vodi clanicu / van raspona
   Sched670 -> Sched670 : bez forsiranja (vazi samo drift)
 end
@@ -4605,8 +4619,20 @@ end
 group REQ-SW-742 turn read cache
   Backend -> Backend : withTurnReadCache(runNextTurn)
   Backend -> DB : poziv van konteksta obracuna (paralelan API) ide direktno, bez kesa
-  Backend -> DB : all(SELECT) samo ako nema pogotka; run brise kes (prije i poslije)
+  Backend -> DB : all(SELECT) samo ako nema pogotka; run brise citanja pogodjenih tabela (prije i poslije, REQ-SW-791)
   Backend -> Backend : pogodak vraca kopije redova; CURRENT_TIMESTAMP/RANDOM se ne kesiraju
+end
+
+' REQ-SW-791..793: ubrzanje obrade poteza
+group REQ-SW-791..793 brzi potez
+  Backend -> DB : loadTurnReadSchema (strani kljucevi i trigeri)
+  Backend -> Backend : cachedTurnLoad(kljuc, ucitavac) - biljezi procitane tabele
+  alt nema upisa u te tabele
+    Backend -> Backend : zajednicki zamrznut rezultat
+  else tabela promijenjena, ROLLBACK ili DDL
+    Backend -> DB : ponovno ucitavanje
+  end
+  Backend -> Backend : withoutArmyView(general) - izmjena vojske bez prikaza za API
 end
 
 ' REQ-SW-563: mir vs prednost
@@ -5033,7 +5059,6 @@ else primirje
 end
 
 participant "Hronika" as Chronicle768
-note over Chronicle768 : 12 poteza od povratka otcjepljenje od iste konfederacije je blokirano; AI republika i dalje moze traziti prava (#129).
 note over Chronicle768 : Izvjestaj AI ponude navodi celije i prag po kojima je predlozen mir (#127).
 Chronicle768 -> WarPeace767 : citanje ishoda za izdanje
 Chronicle768 -> Chronicle768 : prikazi jedinstvene veze u vijesti
@@ -5155,5 +5180,62 @@ OverviewService800 -> Ordered800 : loadOrderedWeaponsByCategory(simulacija, drza
 Ordered800 --> OverviewService800 : { kategorija: { quantity, value, contracts } } (neisporucene serije)
 OverviewService800 --> MarketHook800 : orderedFor + categories[].orderedMarket / orderedState
 MarketHook800 -> Overview800 : kolone Naruceno (drzava) i Naruceno ukupno + zbir
+' REQ-SW-795..797: konfederacija i ustanak na njenoj teritoriji (Issue #158)
+participant "aiTurnPhasesService" as Turn795
+participant "uprisingMediationService" as Mediation795
+participant "uprisingSettlementService" as Settlement795
+participant "uprisingSettlementPolicy (shared)" as Policy795
+participant "peaceNegotiationAi / aiConsentResolvers" as Ai796
+participant "peaceNegotiationService" as Negotiation796
+Turn795 -> Mediation795 : applyUprisingMediationTurn
+Mediation795 -> Policy795 : isUprisingMediationDue (4 poteza od posljednje ponude)
+Mediation795 -> Settlement795 : assessUprisingStanding (legitimitet, predug rat)
+Settlement795 -> Policy795 : assessUprisingLegitimacy, isUprisingSettlementDue
+Mediation795 -> Negotiation796 : addRound (uti_possidetis [+ uprisingSettlement])
+Ai796 -> Settlement795 : decideUprisingSettlementConsent (ustanici / napadnuta clanica)
+note right of Ai796 : drzave igraca odgovaraju same
+Negotiation796 -> Negotiation796 : signRound -> createPeaceAgreementRecord
+Negotiation796 -> Settlement795 : admitUprisingSettlement (clanstvo, doprinos iz foreign.confederation)
+participant "joinVoteService" as JoinVote797
+JoinVote797 -> Policy795 : tallyUprisingJoinVotes (napadnuta bez glasa, polovina ostalih)
+' REQ-SW-786 / 787 / 788: teznja, pogodan trenutak i proglasenje bez cekanja
+participant "memberStanceScheduleService" as Stance788
+participant "concessionPressurePolicy" as Pressure788
+participant "foreign.confederation" as Foreign787
+participant "secessionOpportunityService" as Moment787
+participant "secessionOpportunityRepository" as Events787
+participant "independenceDeclareService" as Declare786
+Stance788 -> Pressure788 : advanceStanceUnderPressure (stav, raspored, doprinos, vojska, UN)
+Pressure788 --> Stance788 : visi cilj i brzi rast zelje
+Foreign787 -> Moment787 : planOpportuneSecession(republika, clanstvo)
+Moment787 -> Events787 : druga otcjepljenja, ratovi KF, potez povratka
+Moment787 -> Moment787 : findSecessionOpportunity (bez dogadjaja: odnos snaga)
+alt prilika, zelja >= 70% i odnos < 30
+  Foreign787 -> Declare786 : proglasenje odmah
+else vracena republika bez nove prilike
+  Foreign787 -> Foreign787 : trazi prava, ne proglasava
+else ostale
+  Foreign787 -> Declare786 : proglasenje po pragu odnosa
+end
+Declare786 -> Declare786 : samo bitka u ratu KF sprecava proglasenje
+' REQ-SW-782 / REQ-SW-783: pravila UN mandata i odbrambeni mandat
+participant "foreignUnHandler" as UnHandler782
+participant "simulationUnWarMandateRepository" as MandateRepo782
+participant "unWarContextRepository" as WarContext782
+participant "warMandateRules" as Rules782
+participant "simulationBattleUnContingentRepository" as Contingent783
+UnHandler782 -> MandateRepo782 : mandateWarOptions (parentSide, violations)
+MandateRepo782 -> WarContext782 : loadUnWarContexts(simulationId)
+WarContext782 -> WarContext782 : kriza nezavisnosti, treaty_broken, tabla nadzora UN
+UnHandler782 -> Rules782 : planWarMandate: canSupportSide, canGrantOffensiveMandate
+UnHandler782 -> Rules782 : glasanje: findUnWarRuleBreach (mandat, obaveza ulaska, ukidanje)
+MandateRepo782 -> Rules782 : ensureWarMandateCanBeProposed: evaluateWarMandate
+alt strana maticne drzave ili napad bez teske povrede
+  MandateRepo782 --> UnHandler782 : predlog odbijen
+end
+Contingent783 -> Rules782 : isDefensiveMission(mandat)
+alt odbrambeni mandat i napadacka strana bitke
+  Contingent783 --> Contingent783 : un_mandate_defensive_only
+end
 
 @enduml

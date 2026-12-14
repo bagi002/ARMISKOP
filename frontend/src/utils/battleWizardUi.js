@@ -1,5 +1,5 @@
 import { summarizeSelection, validateSelection } from './battleForceSelectionUi.js';
-import { resolveParticipantById, resolveSideForcesForParticipant } from './battleParticipantUi.js';
+import { resolveAttackerForces, resolveParticipantById, resolveSideForcesForParticipant } from './battleParticipantUi.js';
 import { resolveConflictStep } from './battleWizardConflictUi.js';
 import { validateMapPlacement } from './battleMapPlacementUi.js';
 import {
@@ -134,7 +134,7 @@ function validateMapStep(map) {
 }
 
 function validateForcesStep(draft, sides, forces) {
-  const attackerForces = resolveSideForcesForParticipant(sides, forces, draft.attackerParticipantId);
+  const attackerForces = resolveAttackerForces(sides, forces, draft.attackerParticipantId);
   const defenderForces = resolveSideForcesForParticipant(sides, forces, draft.defenderParticipantId);
   const attackerSummary = summarizeSelection(draft.attackerGroupIds, attackerForces);
   const defenderSummary = summarizeSelection(draft.defenderGroupIds, defenderForces);
@@ -157,7 +157,7 @@ function validateForcesStep(draft, sides, forces) {
   );
 
   if (hasUnmandatedUnUnits) {
-    return 'UN jedinice mogu ucestvovati samo na strani rata za koju postoji vazeci mandat UN rezolucije.';
+    return 'UN jedinice mogu ucestvovati samo na strani rata za koju postoji vazeci mandat UN rezolucije, a uz odbrambeni mandat samo u odbrani.';
   }
 
   if (attackerSummary.unUnitCount > 0 && defenderSummary.unUnitCount > 0) {

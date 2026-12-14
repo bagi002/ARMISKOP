@@ -3,59 +3,13 @@ import test from 'node:test';
 import {
   addBattleReinforcementRecords,
   all,
-  buildWarScenario,
-  createArmyWithUnit,
   createStandardBattle,
   executeSimulationNextTurn,
   getBattleDetailRecord,
   getWarDetailRecord,
-  removeTemporaryDatabase,
-  strongTank,
-  weakTank
+  removeTemporaryDatabase
 } from './warBattleTestHarness.js';
-
-const peacekeeperTank = { name: 'UN tenk', category: 'tanks', attack: 60, defense: 50, health: 100, quantity: 4 };
-
-async function findUnStateId(simulationId) {
-  const [row] = await all('SELECT id FROM simulation_states WHERE simulation_id = ? AND is_un_entity = 1;', [simulationId]);
-  return Number(row.id);
-}
-
-async function buildUnScenario() {
-  const scenario = await buildWarScenario({ attackerStacks: [strongTank], defenderStacks: [weakTank] });
-  const unStateId = await findUnStateId(scenario.simulationId);
-  const firstUnForce = await createArmyWithUnit(scenario.simulationId, unStateId, 'UN mirovne snage', 'Plavi slemovi', [
-    peacekeeperTank
-  ]);
-  const secondUnForce = await createArmyWithUnit(scenario.simulationId, unStateId, 'UN rezerva', 'Drugi kontingent', [
-    peacekeeperTank
-  ]);
-  const { createUnMembershipRequestRecord } = await import('../src/services/simulationUnService.js');
-  await createUnMembershipRequestRecord(scenario.simulationId, { stateId: scenario.attackerStateId });
-
-  return { ...scenario, unStateId, firstUnForce, secondUnForce };
-}
-
-// UN ima jednu clanicu, pa glas predlagaca odmah usvaja rezoluciju.
-async function proposeUnResolution(scenario, payload) {
-  const { createUnResolutionRecord } = await import('../src/services/simulationUnService.js');
-  await createUnResolutionRecord(scenario.simulationId, {
-    title: 'Mandat UN',
-    description: 'UN vojske podrzavaju stranu rata.',
-    proposerStateId: scenario.attackerStateId,
-    ...payload
-  });
-  const [row] = await all('SELECT id, status, is_revoked FROM simulation_un_resolutions ORDER BY id DESC LIMIT 1;');
-  return row;
-}
-
-function grantUnMandate(scenario, side) {
-  return proposeUnResolution(scenario, { warMandate: { warId: scenario.warId, side } });
-}
-
-async function lastBattleId() {
-  return (await all('SELECT id FROM simulation_battles ORDER BY id DESC LIMIT 1;'))[0].id;
-}
+import { buildUnScenario, proposeUnResolution, grantUnMandate, grantOffensiveMandate, lastBattleId } from './unContingentTestHarness.js';
 
 test('bez mandata UN vojske nisu ponudjene i ne mogu uci u bitku', async () => {
   const scenario = await buildUnScenario();
@@ -115,7 +69,7 @@ test('UN jedinice sa mandatom za odbranu podrzavaju odbranu i trpe gubitke kao U
 
 test('mandat za napadaca dozvoljava samo napadacku stranu', async () => {
   const scenario = await buildUnScenario();
-  await grantUnMandate(scenario, 'A');
+  await grantOffensiveMandate(scenario);
 
   await assert.rejects(
     () => createStandardBattle(scenario, { defenderGroupIds: [scenario.defenderForce.groupId, scenario.firstUnForce.groupId] }),
@@ -132,7 +86,7 @@ test('mandat za napadaca dozvoljava samo napadacku stranu', async () => {
 
 test('novi mandat za drugu stranu gasi raniji, a UN i dalje ne moze pojacati suprotnu stranu iste bitke', async () => {
   const scenario = await buildUnScenario();
-  const firstMandate = await grantUnMandate(scenario, 'A');
+  const firstMandate = await grantOffensiveMandate(scenario);
   await createStandardBattle(scenario, {
     attackerGroupIds: [scenario.attackerForce.groupId, scenario.firstUnForce.groupId]
   });

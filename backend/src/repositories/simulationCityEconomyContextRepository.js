@@ -7,6 +7,7 @@ import { loadSimulationGovernmentBonuses } from './simulationGovernmentBonusRepo
 import { loadMinistryFactoryInvestments } from './simulationMinistryDirectiveRepository.js';
 import { findSimulationTurnNumber } from './simulationCityRepository.js';
 import { loadExileJurisdictions } from './exile/exileJurisdictionRepository.js';
+import { cachedTurnLoad } from '../config/turnReadCache.js';
 
 async function listExileStateIds(simulationId, map) {
   if (!map) return new Set();
@@ -21,7 +22,13 @@ async function listExileStateIds(simulationId, map) {
 // i ulaganja ministara industrije u proslom potezu (oznaka na fabrici). jurisdictionOf: porez dijaspore
 // samo iz gradova drzave jurisdikcije (REQ-SW-697).
 async function loadCityEconomyContext(simulationId, loadedMap = undefined) {
-  const map = loadedMap === undefined ? await findSimulationMapForEconomy(simulationId) : loadedMap;
+  if (loadedMap !== undefined) return readCityEconomyContext(simulationId, loadedMap, loadedMap);
+  const map = await cachedTurnLoad(`economyMap:${simulationId}`, () => findSimulationMapForEconomy(simulationId));
+  return readCityEconomyContext(simulationId, map, undefined);
+}
+
+// exileMap undefined: jurisdikcije se uzimaju iz zajednickog rezultata poteza (ista mapa iz baze).
+async function readCityEconomyContext(simulationId, map, exileMap) {
   const exileStateIds = await listExileStateIds(simulationId, map);
   const nationalityByState = await loadStateNationalityMap(simulationId);
   return {
@@ -30,7 +37,7 @@ async function loadCityEconomyContext(simulationId, loadedMap = undefined) {
     exileStateIds,
     nationalityByState,
     exilesByNationality: groupExilesByNationality(exileStateIds, nationalityByState),
-    jurisdictionOf: (await loadExileJurisdictions(simulationId, map)).jurisdictionOf,
+    jurisdictionOf: (await loadExileJurisdictions(simulationId, exileMap)).jurisdictionOf,
     governmentBonuses: await loadSimulationGovernmentBonuses(simulationId),
     ministerInvestments: await loadMinistryFactoryInvestments(simulationId, (await findSimulationTurnNumber(simulationId)) - 1)
   };
