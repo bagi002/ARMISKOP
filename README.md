@@ -1209,9 +1209,14 @@ Mapa je samo vizualizacija: km2 drzava ostaju osnova za prihod, UN, rangiranja i
   (Odbrana, Obrazovanje, Industrija, Infrastruktura, Spoljni poslovi, Finansije, Unutrasnji poslovi).
 - Kartica prikazuje simbolicnu semu vlade: premijer na vrhu, ispod sedam ministarstava sa imenom ministra (ili
   "Prazno") i oznakom "Upravlja" kada ministar sam upravlja. Klik na funkciju otvara bocni panel: ko je ministar,
-  sta daje drzavi, dugmad **Imenuj / Promeni / Razresi** (spisak kandidata sa pretragom; za svakog perk sa nivoom i
+  sta daje drzavi, dugme **Imenuj** za prazno mjesto, a za premijera i **Promeni / Razresi** (spisak kandidata sa pretragom; za svakog perk sa nivoom i
   konkretan bonus koji bi dao na toj funkciji) i, za
   industriju, infrastrukturu i obrazovanje, karticu "Upravljanje". Premijerov panel prikazuje i sve bonuse vlade.
+- **Rekonstrukcija vlade** (REQ-SW-777): ministri se ne mijenjaju pojedinacno. Dugme **Rekonstruiši vladu** mijenja
+  najmanje dva ministra odjednom, uz premijera na funkciji i najmanje 8 poteza od prethodne rekonstrukcije iste drzave.
+  Prelazak ministra na mjesto premijera trosi isti razmak (i kad premijera bira AI unutrasnjih poslova).
+  Prazan resor se uvijek moze popuniti. Isto vazi za AI i igraca.
+  AI bira ministre i premijera kojima je do penzije ostalo bar 12 poteza, ako takvih ima.
 - Na funkciju se imenuje inzenjer koji **radi u toj drzavi**. Ministar napusta fabriku i trziste rada, ne seli se
   i ne skuplja fabricko iskustvo; plate nema. Razresenje ga vraca na trziste, penzija oslobadja funkciju.
 - Svaki inzenjer ima jedan perk zauvek (19 perkova po ministarstvima), nivo 1-10. Prelaz L -> L+1 trazi 20*L perk XP;
@@ -1230,7 +1235,8 @@ Mapa je samo vizualizacija: km2 drzava ostaju osnova za prihod, UN, rangiranja i
 - Kod: `shared/government/`, `backend/src/services/government/`, `backend/src/services/educationTurn/turnGovernment.js`,
   `backend/src/repositories/simulationGovernment*.js`, `frontend/src/components/government/`.
 - API: `GET /api/simulations/:id/states/:stateId/government`, `POST .../government/appoint` (`{ post, engineerId }`),
-  `POST .../government/dismiss` (`{ post }`); `post` je `premier` ili kljuc ministarstva.
+  `POST .../government/dismiss` (`{ post: 'premier' }`), `POST .../government/reshuffle`
+  (`{ assignments: [{ post, engineerId }] }`); `post` je `premier` ili kljuc ministarstva.
 
 ### Mandati ministara: industrija, infrastruktura, obrazovanje (REQ-SW-312..314)
 - Na kartici Vlada klik na **Industriju**, **Infrastrukturu** ili **Obrazovanje** otvara panel sa karticom

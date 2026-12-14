@@ -6725,10 +6725,10 @@
     ministarstava redom, za svako ime, nivo i perk ili "upraznjeno", sa
     oznakom "novo" za funkcije popunjene u ovom periodu); ostale promene
     ministara iste drzave ulaze u tu vest; (2) premijer otisao bez
-    naslednika (vaznost 45); (3) imenovanja i odlasci ministara bez promene
-    premijera - jedna vest po drzavi (vaznost 38, vise za vise
-    imenovanja): jedno imenovanje kao "X - novi ministar ..." uz prethodnog
-    ministra, vise promena kao spisak promena. Tekst je rodno neutralan.
+    naslednika (vaznost 45); (3) potvrđena rekonstrukcija vlade (REQ-SW-777)
+    daje jednu vijest sa cijelim sastavom i oznakama novih ministara.
+    Redovno popunjavanje i prirodno pražnjenje resora nisu zasebne vijesti.
+    Arhiva postojećih vijesti zadržava stari format. Tekst je rodno neutralan.
     Prvi snimak posle uvodjenja ove funkcije samo belezi stanje (postojece
     vlade ne izlaze kao nova imenovanja). U novinama se sastav vlade
     prikazuje kao okvir "Sastav vlade" unutar vesti, a u kratkim vestima je
@@ -8257,7 +8257,8 @@
     (ista projekcija kao lista kandidata). Prazna ministarstva se popunjavaju
     odmah, najbolji par prvi. Ministar se mijenja samo ako je kandidat bar
     zadati procenat bolji (25%) i ministar je na funkciji bar zadati broj
-    poteza (4). Premijera bira GM; opcija ga ne dira. Imenovanje koristi
+    poteza (4), u okviru zajedničke rekonstrukcije po REQ-SW-777.
+    Premijera bira GM; opcija ga ne dira. Imenovanje koristi
     isti tok kao rucno imenovanje (karijera, napustanje fabrike). Kada
     lokalni bazen nestane, prazna mjesta puni rezerva konfederacije
     (REQ-SW-717).
@@ -14517,3 +14518,28 @@
     racuna se posebno jer vec mijenja odnose. Clanicu koju vodi igrac odlucuje
     igrac. Uslov mira i opstanka od 12 mjeseci i potrebne 2/3 glasova ostaju.
     Konfederacija ostaje van ranije zapocetog rata i moze ponuditi posredovanje.
+
+- id: REQ-SW-777
+  name: Rekonstrukcija vlade u jednom potezu
+  status: In Review
+  refines: REQ-048
+  description: >
+    Issue #154. Postojeći ministri mogu se zamijeniti samo potvrdom novog
+    sastava, odjednom sa najmanje dva nova ministra na postojećim resorima
+    i uz postojećeg premijera. Kandidat već angažovan u vladi ne računa se
+    kao novi ministar. Između potvrđenih rekonstrukcija iste države prolazi
+    najmanje osam poteza. AI planira zajedničku zamjenu prema mandatu i
+    prikladnosti kandidata, a igrač bira sastav na kartici Vlada. Sve
+    zamjene i potez rekonstrukcije upisuju se u jednoj transakciji.
+    Prazan resor može se popuniti pojedinačno. Premijer se imenuje i
+    razrješava neposredno, ali prelazak ministra iste vlade na mjesto
+    premijera računa se kao nova vlada i dijeli isti razmak, da se ministri
+    ne bi mijenjali uzastopnim postavljanjem za premijera; ako slobodnog
+    kandidata nema, prelazak je dozvoljen. Isto važi kad ministar
+    unutrašnjih poslova (AI) bira premijera: dok traje razmak, prednost
+    imaju kandidati van vlade. Član tuđe vlade ne može se uzeti
+    ni ručno ni po mandatu (npr. konfederacija iz vlade republike).
+    Da se vlada ne bi praznila svakog poteza zbog penzija, AI premijer i
+    ministar unutrašnjih poslova biraju kandidate kojima je do penzije
+    ostalo najmanje 12 poteza, a pri istoj ocjeni onog kome je penzija
+    dalja; ostali dolaze u obzir samo kad takvih nema.

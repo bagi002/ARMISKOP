@@ -5,10 +5,10 @@ const PREMIER_OPTION_SPECS = Object.freeze([
   {
     key: 'premier.appoint',
     label: 'Imenovanje ministara',
-    summary: 'Popunjava prazna ministarstva najboljim inzenjerom drzave (bez lokalnih: iz konfederacije) i mijenja ministra znatno boljim kandidatom.',
+    summary: 'Popunjava prazna ministarstva najboljim inzenjerom drzave (bez lokalnih: iz konfederacije) i u rekonstrukciji mijenja najmanje dva ministra znatno boljim kandidatima.',
     paramSpecs: [
       flagSpec('fillEmpty', 'Popunjava prazna ministarstva', true),
-      flagSpec('replaceBetter', 'Mijenja ministra boljim', true),
+      flagSpec('replaceBetter', 'Rekonstruiše vladu s boljim kandidatima', true),
       numberSpec('minGainPercent', 'Zamjena kada je kandidat bolji bar', 5, 200, 5, 25, '%'),
       numberSpec('minTurnsInPost', 'Ministar na funkciji bar', 1, 20, 1, 4, 'poteza')
     ]
