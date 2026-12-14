@@ -13800,8 +13800,8 @@
     mandata; Uravnotezen 75% -> 200.000 EUR za cijenu 150.000 EUR). Obavezno se
     pokriva prvo, a zbir procenata ostaje 100. Granica (zaokruzena na cijeli
     procenat navise) vazi za konacno dodijeljeni udio, i posle inercije i
-    zavrsne korekcije minimuma (withPriorityMinimums). Prednosti nema kada vojska ulaze
-    visak (rat / separatizam), kada mandat ne gradi univerzitet, kada bi po
+    zavrsne korekcije minimuma (withPriorityMinimums). Prednost vazi i u ratu
+    (REQ-SW-758). Nema je kada mandat ne gradi univerzitet, kada bi po
     mandatu trebalo vise od dvije cijene, niti za vladu u egzilu. Napomena
     odluke navodi prednost i iznos koji jos fali.
 
@@ -14186,3 +14186,33 @@
     manjak za kupovinu i zahtjev budzeta se ogranicava na taj broj, za
     zabranjen tip se ne raspisuje tender, a rod cije je kljucno naoruzanje
     zabranjeno (npr. avijacija) se ne planira osim od zatecenog naoruzanja.
+
+- id: REQ-SW-757
+  name: Pregled limita po tipu naoruzanja za sve clanice
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #106. Dopuna REQ-SW-754 i REQ-SW-673. Odnosi -> Konfederacija (na
+    clanici i na samoj KF) ima karticu Limiti po tipu naoruzanja: red po
+    clanici kojoj KF dozvoljava vojsku, kolona po tipu, sa limitom (do N,
+    zabranjeno ili bez limita) i trenutnim brojem komada. Otvorena drzava je
+    prva i istaknuta; naoruzanje iznad limita je crveno. Clanice bez prava na
+    vojsku su navedene ispod tabele. confederationMembers u odgovoru API-ja
+    nosi weaponCounts po clanici.
+
+- id: REQ-SW-758
+  name: Namjenska rezerva za prvi univerzitet
+  status: In Review
+  refines: REQ-044
+  description: >
+    Issue #38. Dopuna REQ-SW-736. Dok drzava (konfederacija: ona i clanice)
+    nema nijedan univerzitet, stanje kase Obrazovanje iznad obaveza ciklusa je
+    namjenska rezerva do ciljnog salda: cijena gradnje podijeljena procentom
+    kase iz mandata, najmanje cijena + rezerva mandata. Zelja ministra je ono
+    sto fali do cilja, a rezerva se ne racuna kao visak koji pokriva zelju.
+    Prednost u ostatku priliva posle obaveza vazi i u miru i u ratu; bez
+    raspolozivog priliva rezerva se prenosi. Ako mandat trazi vise od dvije
+    cijene, ne gradi ili nije ukljucen, prednosti nema, a razlog se navodi.
+    Odluka premijera i kasa Obrazovanje na kartici Budzeti pokazuju koliko je
+    rezervisano, koliko fali i zasto uplata izostaje. Hitni prenos za obaveze
+    drzave i dalje smije uzeti novac. Prvi univerzitet gasi rezervu i prednost.

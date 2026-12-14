@@ -1557,6 +1557,8 @@ Drzava koju vodi AI premijer razvija se i od nule:
 
 - Ministar industrije (stilovi Uravnotezen i Zaposljavac) gradi novu fabriku u gradovima sa visokom nezaposlenoscu, najvise jednu po gradu u potezu, prvo u gradovima bez fabrike.
 - Ministar obrazovanja (stilovi Uravnotezen i Razvoj) gradi prvi univerzitet u najvecem gradu; iz njega stizu inzenjeri za ministre i premijera.
+- Dok drzava nema univerzitet, kasa Obrazovanje cuva namjensku rezervu i ima prednost u prilivu posle obaveza, i u ratu
+  (REQ-SW-758). Kartica Budzeti pokazuje koliko je rezervisano, koliko fali i zasto uplata eventualno izostaje.
 - Premijer prvo podesava mandate ministara, pa pravi budzet, i ponovo primjenjuje stil kada stil dobije nove ciljeve (postojece AI drzave ih dobijaju same u sledecem potezu).
 - Nova ili rasformirana vojska pokrece vanredni budzetski ciklus.
 - AI vlada ne gomila novac: ministar u potezu smije potrositi 75-80% kase (Uravnotezen) ili 90-95% (aktivni stilovi), gradi novu fabriku kada dizanje nivoa ne prolazi ogranicenje po fabrici (podrazumijevano 150.000), a obrazovanje gradi univerzitete u vise gradova odjednom.
@@ -1737,6 +1739,8 @@ Kada su ukljucene sve opcije upravljanja, drzava sama radi i radnje koje je rani
   do 4-15% istog naoruzanja KF. Premijer KF ih mijenja na kartici **Pravila republika** (prazno = bez limita).
 - Limit vazi za ugovore, tendere i prenos iz druge drzave; zateceno naoruzanje ostaje, a izlaskom iz KF limiti
   prestaju. General clanice ne planira nedozvoljeno naoruzanje.
+- Pregled za sve clanice sa vojskom (limit i trenutno stanje po tipu): **Odnosi -> Konfederacija**, kartica
+  **Limiti po tipu naoruzanja** (REQ-SW-757).
 - Postojece Balkan 1960 partije: pocetni limit republike sa vojskom jednak je naoruzanju koje vec ima.
 
 ### Promjena boje drzave na mapi (REQ-SW-743)
@@ -1982,7 +1986,7 @@ node backend/scripts/addSimulationColorSchedule.js 253 --apply
    koje bi update pregazio, ili main koji se razisao), skripta staje sa greskom (exit 1), objasni razlog i sta uraditi,
    i ne dira nista. Ako GitHub nije dostupan (offline), ispisuje upozorenje i pokrece lokalni main.
    Ako update promijeni `package.json`/`package-lock.json`, pokreni `./setup.sh` prije sljedeceg pokretanja.
-   Trenutna verzija igre je **1.2.1** (fajl `VERSION`, `backend/package.json`, `frontend/package.json`);
+   Trenutna verzija igre je **1.2.2** (fajl `VERSION`, `backend/package.json`, `frontend/package.json`);
    `start.sh` ispisuje verziju sa vrha `main` grane.
 3. `start.sh` startuje backend na `http://localhost:3001` i frontend na `http://localhost:5173`,
    ispisuje **Feedback board** (`http://localhost:3001/feedback-board/`) i link na

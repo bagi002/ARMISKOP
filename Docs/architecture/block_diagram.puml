@@ -3036,4 +3036,17 @@ WeaponGate754 --> WeaponRepo754
 WeaponAi756 --> WeaponRepo754
 WeaponUi754 --> WeaponPolicy754
 
+' REQ-SW-757: pregled limita po tipu naoruzanja
+component "MemberWeaponLimitsCard\n(Odnosi -> Konfederacija)" as WeaponView757
+component "confederationStanceRead\n(rights + weaponCounts)" as StanceRead757
+WeaponView757 --> StanceRead757 : confederationMembers
+WeaponView757 --> WeaponPolicy754 : effectiveWeaponLimits
+StanceRead757 --> WeaponRepo754 : countStateWeapons
+
+' REQ-SW-758: namjenska rezerva za prvi univerzitet
+component "firstUniversityReserveService\n(rezervisano, fali, razlog na prikazu budzeta)" as UniReserve758
+component "StateBudgetPotTile\n(kasa Obrazovanje)" as PotTile758
+UniReserve758 --> FirstUni736 : resolveFirstUniversityReserve
+PotTile758 --> UniReserve758 : universityReserve
+
 @enduml

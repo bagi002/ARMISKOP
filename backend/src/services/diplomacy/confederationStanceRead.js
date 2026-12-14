@@ -5,6 +5,7 @@ import {
 import { RELATION_DELTAS } from '../../../../shared/diplomacy/relationPolicy.js';
 import { all } from '../../config/database.js';
 import { countStateSoldiers } from '../../repositories/confederation/confederationRulesRepository.js';
+import { countStateWeapons } from '../../repositories/confederation/memberWeaponLimitRepository.js';
 import { listMemberStanceRows } from '../../repositories/confederation/memberStanceScheduleRepository.js';
 import { loadMemberStrengthBreakdowns } from '../../repositories/confederation/memberStrengthRepository.js';
 import { listRelationRows } from '../../repositories/diplomacy/relationRepository.js';
@@ -89,6 +90,8 @@ async function loadConfederationMembersStance(simulationId, confederationId) {
   const context = await loadContext(simulationId);
   const members = await viewsForConfederation(simulationId, confederationId, context);
   if (!members.length) return null;
+  // Trenutno tesko naoruzanje uz limite KF (REQ-SW-757).
+  for (const member of members) member.weaponCounts = await countStateWeapons(simulationId, member.stateId);
   return { confederationId: Number(confederationId), year: context.year, members };
 }
 
