@@ -15,9 +15,9 @@ const politicsTemplates = {
   government_exile: [
     (p) => ({
       title: `${p.state.name}: vlada u egzilu`,
-      body: `Drzava je izgubila i poslednji grad${p.occupiers.length ? ` (okupator: ${listNames(p.occupiers)})` : ''}; vlast nastavlja da deluje iz izgnanstva.`
+      body: `Drzava je izgubila i posljednju celiju teritorije${p.occupiers.length ? ` (okupator: ${listNames(p.occupiers)})` : ''}; vlast nastavlja da deluje iz izgnanstva.`
     }),
-    (p) => ({ title: `Pad drzave ${p.state.name}`, body: `Nijedan grad vise nije pod kontrolom drzave ${p.state.name}. Vlada odlazi u egzil i sprema otpor.` })
+    (p) => ({ title: `Pad drzave ${p.state.name}`, body: `Nijedna celija teritorije vise nije pod kontrolom drzave ${p.state.name}. Vlada odlazi u egzil i sprema otpor.` })
   ],
   confederation_founded: [
     (p) => ({ title: `Osnovana konfederacija ${p.confederation.name}`, body: `Clanice nove konfederacije: ${listNames(p.members)}.`, details: p.members.map((member) => member.name) }),

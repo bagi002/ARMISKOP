@@ -4227,6 +4227,11 @@ class SimulationCitySeedRepository {
   -reassignCitiesToControllingStates(simulationId, map): grad prati holders + front aktivnih bitaka (okupacija, REQ-SW-130)
   -seedMissingStateCities(simulationId, map)
 }
+class ChroniclePoliticsDetectors126 {
+  +detectPoliticsChanges(prev, next, turnNumber)
+  -detectExile(prev, next, turnNumber): gubitak posljednje celije obicne drzave
+}
+
 class SimulationStateCapitalRepository {
   +ensureStateCapitals(simulationId, map): drzava bez glavnog grada -> najveci neokupirani grad (REQ-SW-130)
   +ensureCityCanBeCapital(simulationId, city): 409 city_occupied

@@ -2801,3 +2801,7 @@ Provjere bez pokretanja aplikacije ili builda:
 `node --test backend/test/stateSectionDetailsUi.test.js backend/test/stateSectionDetailsRender.test.js backend/test/stateSectionsUi.test.js backend/test/stylesConsolidation.test.js backend/test/cityReturnPath.test.js backend/test/diplomacyAccessUi.test.js`.
 Za ljudski pregled: pet sekcija u GM/SP/MP, roze tema, promjena glavnog grada, cijena ulaganja i izbor
 primaoca diplomatske ponude. REQ-SW-625, povezani REQ-SW-621 i REQ-003 su u statusu **In Review**.
+
+Za ispravku pogrešne vijesti o egzilu SFRJ na potezu 111 simulacije 253
+pokreni `node backend/scripts/repairExileChronicle253.js --apply`.
+Skripta pravi rezervnu kopiju i preslaže izdanje iz sačuvanih događaja i snimaka.

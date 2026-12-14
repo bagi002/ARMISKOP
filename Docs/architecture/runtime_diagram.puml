@@ -1971,7 +1971,7 @@ Chron238 -> Chron238 : collectChronicleChangeEvents -> fabrike (nove, zatvorene)
 Chron238 -> Db238 : ugovori o nabavci sa ID > max ID iz prethodnog snimka (REQ-SW-275)
 Chron238 -> Chron238 : detectIndustryChanges -> kriza/oporavak kompanije, novi proizvodi (jedna vest), ugovori po drzavi kupcu
 Chron238 -> Chron238 : REQ-SW-282: nestasica, skok cena >= 15%, lider kategorije, nova kategorija kompanije, najveca isporuka
-Chron238 -> Chron238 : REQ-SW-283: egzil, konfederacije, UN sankcije, reparacije isplacene, prazan trezor UN, vecina u gradu
+Chron238 -> Chron238 : REQ-SW-283: gubitak posljednje celije obicne drzave, konfederacije, UN sankcije, reparacije isplacene, prazan trezor UN, vecina u gradu
 Chron238 -> Chron238 : REQ-SW-316: detectGovernmentChanges(politics.governments) -> novi mandatar + sastav vlade / odlazak premijera / promene ministara (jedna vest po drzavi)
 Chron238 -> Chron238 : REQ-SW-284: kriza budzeta, pad prihoda, prezaduzenost, migracije, rekord svih vremena, inzenjer, univerzitet
 Chron238 -> Db238 : REQ-SW-285: simulation_factory_investments poteza N-1, zbir po fabrici -> najveca investicija (nivo pre/posle iz XP)

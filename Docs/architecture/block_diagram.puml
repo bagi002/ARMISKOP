@@ -1149,7 +1149,7 @@ ChronFinance278 --> DB : simulation_state_budget_transfers, simulation_state_tur
 component "uredjivacka pravila (max 3 po rubrici, vrednost pri istoj vaznosti,\nspajanje duplikata, serije +10, uvodnik, REQ-SW-280)" as ChronRules280
 component "diplomatija rata (primirje, uslovi mira, ulazak/izlazak iz rata,\ngodisnjice, najkrvavija bitka, REQ-SW-281)" as ChronDiplomacy281
 component "trziste naoruzanja (nestasica, cene, lider kategorije,\nnova kategorija, najveca isporuka, REQ-SW-282)" as ChronMarket282
-component "politicke promene (egzil, konfederacije, UN sankcije,\nreparacije, trezor UN, vecina u gradu, REQ-SW-283)" as ChronPolitics283
+component "politicke promene (egzil prema celijama mape, konfederacije, UN sankcije,\nreparacije, trezor UN, vecina u gradu, REQ-SW-283)" as ChronPolitics283
 component "ekonomske serije i rekordi (kriza, pad prihoda, dug,\nmigracije, rekord svih vremena, inzenjer, univerzitet, REQ-SW-284)" as ChronEconomy284
 ChronEdition240 --> ChronRules280
 ChronService238 --> ChronRules280 : serije iz istorije dogadjaja

@@ -10,23 +10,20 @@ function stateRef(id, snapshot) {
   return { id: Number(id), name: snapshot.stateNames?.[id] ?? snapshot.states?.[id]?.name ?? '' };
 }
 
-function countCities(cities) {
-  const counts = new Map();
-  Object.values(cities ?? {}).forEach((city) => counts.set(String(city.stateId), (counts.get(String(city.stateId)) ?? 0) + 1));
-  return counts;
-}
-
-// Drzava koja je izgubila poslednji grad nastavlja kao vlada u egzilu.
+// Stari snimci imaju povrsinu drzave, ali nemaju spisak drzalaca celija.
 function detectExile(prev, next, turnNumber) {
-  const before = countCities(prev.cities);
-  const after = countCities(next.cities);
-  return Object.keys(prev.states)
-    .filter((id) => (before.get(id) ?? 0) > 0 && !after.get(id) && next.stateNames?.[id] && !next.unifiedStateIds?.includes(Number(id)))
+  if (!Array.isArray(next.controlledStateIds)) return [];
+  const after = new Set(next.controlledStateIds);
+  const before = new Set(prev.controlledStateIds ?? Object.entries(prev.states)
+    .filter(([, state]) => state.territory > 0).map(([id]) => Number(id)));
+  const unified = new Set(next.unifiedStateIds ?? []);
+  return [...before]
+    .filter((id) => next.states[id] && !next.states[id].isConfederation && !after.has(id) && !unified.has(id))
     .map((id) => {
-      const occupiers = [...new Set(Object.values(next.cities)
-        .filter((city) => String(city.occupiedFromStateId) === id).map((city) => String(city.stateId)))];
+      const occupiers = [...new Set(Object.values(next.cities ?? {})
+        .filter((city) => Number(city.occupiedFromStateId) === id).map((city) => city.stateId))];
       return event(turnNumber, 'government_exile', id, 'politics', 80, {
-        state: stateRef(id, next), occupiers: occupiers.map((occupierId) => stateRef(occupierId, next)), lostCities: before.get(id)
+        state: stateRef(id, next), occupiers: occupiers.map((occupierId) => stateRef(occupierId, next))
       });
     });
 }
