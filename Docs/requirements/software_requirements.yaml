@@ -14060,3 +14060,82 @@
     od->ka po drzavi, pa kasa koja je u istom potezu poslala novac
     Infrastrukturi ne prima novac nazad. Prenos ulazi u napomene izvjestaja
     ministra infrastrukture.
+
+- id: REQ-SW-750
+  name: Istorijski nazivi snaga republika po periodu (Balkan 1960)
+  status: In Review
+  refines: REQ-031
+  description: >
+    Issue #100. Dopuna REQ-SW-608 i REQ-SW-709. Ime nove vojske koju AI
+    formira (loadPlannedArmyNames) za drzavu sa rasporedom imena uzima se iz
+    simulation_state_name_schedules, a ne iz scenario.armyNames po trenutnom
+    imenu drzave (koje se poslije promjene imena, npr. NR -> SR Hrvatska 1963,
+    vise ne poklapa sa kljucem scenarija): prvo armyName aktuelnog perioda
+    (zadnja vazeca stavka rasporeda koja ga nosi), pa imena sa starta bez
+    generickog "Vojska <ime sa starta>"; tek bez rasporeda vazi stari put
+    (scenario.armyNames po imenu) i genericko "Vojska <ime>". Vojska koja se
+    automatski preimenuje po rasporedu (scheduleOwnedArmyNames) je ona sa
+    imenom iz armyNames, armyName stavki ili "Vojska <ime>" za ime sa
+    starta, trenutno ime i svako ime iz rasporeda; rucno ime igraca ostaje.
+    Balkan 1960: osnovna formacija republike SFRJ do 1969 je "Narodna
+    milicija <republike>", od 1969 "Teritorijalna odbrana SR <republike>",
+    zatim TO Republike (Slovenija, Hrvatska, Srbija 1990; Makedonija 1991;
+    BiH i Crna Gora 1992), a pri izlasku iz federacije prava vojska
+    (Slovenska vojska, Hrvatska vojska, ARBiH, Vojska Srbije, Vojska Crne
+    Gore, Armija Republike Makedonije). Jednokratna popravka podataka
+    (repairBalkanArmyNameEras, marker u armiskop_data_migrations) upisuje
+    novi raspored u postojece partije mape Balkan 1960 i zadrzava ranija
+    imena vojske u base_army_names.
+
+- id: REQ-SW-751
+  name: Formacije clanice konfederacije po limitu vojnika
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #100. Dopuna REQ-SW-611. Clanica konfederacije nema pravu vojsku,
+    vec formacije. AI ministar odbrane (defense.createArmy) prvo formira
+    osnovnu formaciju (REQ-SW-750; najvise jedna preko obicnog planCreateArmy,
+    bez obzira na maxArmies). Scenario mape moze nositi memberFormations:
+    { "<drzava sa starta>": [{ name, minSoldierLimit }] } (najvise 6, ime do
+    80 znakova; shared/game/mapScenarioMemberFormations). Dodatna formacija
+    se otvara kada KF clanici dozvoljava vojsku i limit vojnika je bar
+    minSoldierLimit (prazan limit = sve otvorene); AI je formira tek kada
+    postoji osnovna formacija, najvise jednu po potezu
+    (planMemberFormations). Formacije se citaju iz sablona mape po imenu
+    drzave sa starta (simulation_state_name_schedules.base_name). Zabrana
+    vojske i limit vojnika (REQ-SW-611, ustupci REQ-SW-744/745) vaze za
+    zbir svih formacija. Balkan 1960: specijalna jedinica MUP-a (milicije u
+    Sloveniji) od limita 1000; Zbor narodne garde (Hrvatska), Patriotska
+    liga (BiH) i Manevarska struktura narodne zastite (Slovenija) od limita
+    1500 (dostizno u pregovorima: KF daje najvise 15% svoje vojske, REQ-SW-744). Igrac i GM i dalje rucno formiraju vojske u granicama pravila KF.
+
+- id: REQ-SW-752
+  name: Gasenje formacija i glavna vojska poslije izlaska iz konfederacije
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #100. Kada drzava sa rasporedom imena vise nije clanica
+    konfederacije (a bila je na startu), raspored imena (REQ-SW-709)
+    preimenuje osnovnu formaciju u glavnu vojsku (armyName stavke
+    independence, npr. Hrvatska vojska). Ako takve vojske nema, najstarija
+    formacija iz scenarija dobija to ime. Ostale formacije iz scenarija
+    (imena iz rasporeda, armyNames i memberFormations) ministar odbrane u
+    opciji defense.armyBalance postepeno gasi (planFormationConsolidation):
+    po potezu najvise 2 jedinice prelaze u glavnu vojsku (pod holding istog
+    imena, npr. KoV, ili na vrh), jedinica u borbi, rezervi ili promjeni
+    zone ceka; formacija bez jedinica predaje naoruzanje iz Rezerve, a
+    prazna formacija bez naoruzanja i otvorenih nabavki se brise, uz prenos
+    novca u glavnu vojsku. Dok traje gasenje, obican raspored jedinica
+    (REQ-SW-451) se ne radi. Vojske sa imenom koje je dao igrac se ne diraju.
+
+- id: REQ-SW-753
+  name: Formacija clanice konfederacije samo brani teritoriju
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #100. Dok je drzava clanica konfederacije, ministar odbrane
+    (defense.generals, planArmyGoals sa defensiveOnly) njenim formacijama
+    ne postavlja napad (attack_state, kontranapad) ni pripremu napada
+    (prepare_attack): prema svakom neprijatelju cilj je odbrana granice, uz
+    oslobadjanje sopstvene teritorije i odbranu drzave. Poslije izlaska iz
+    konfederacije vaze obicna pravila ciljeva.

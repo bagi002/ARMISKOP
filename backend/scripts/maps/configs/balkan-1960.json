@@ -1214,22 +1214,22 @@
         "Jugoslovenska narodna armija"
       ],
       "NR Slovenija": [
-        "Teritorijalna odbrana Slovenije"
+        "Narodna milicija Slovenije"
       ],
       "NR Hrvatska": [
-        "Teritorijalna odbrana Hrvatske"
+        "Narodna milicija Hrvatske"
       ],
       "NR Bosna i Hercegovina": [
-        "Teritorijalna odbrana Bosne i Hercegovine"
+        "Narodna milicija Bosne i Hercegovine"
       ],
       "NR Srbija": [
-        "Teritorijalna odbrana Srbije"
+        "Narodna milicija Srbije"
       ],
       "NR Crna Gora": [
-        "Teritorijalna odbrana Crne Gore"
+        "Narodna milicija Crne Gore"
       ],
       "NR Makedonija": [
-        "Teritorijalna odbrana Makedonije"
+        "Narodna milicija Makedonije"
       ],
       "NR Bugarska": [
         "Bugarska narodna armija"
@@ -2916,8 +2916,15 @@
           "note": "Ustav 1963"
         },
         {
+          "fromYear": 1969,
+          "name": "SR Slovenija",
+          "armyName": "Teritorijalna odbrana SR Slovenije",
+          "note": "Teritorijalna odbrana (poslije 1968)"
+        },
+        {
           "fromYear": 1990,
           "name": "Republika Slovenija",
+          "armyName": "Teritorijalna odbrana Republike Slovenije",
           "note": "Ustavni amandmani 1990"
         },
         {
@@ -2934,8 +2941,15 @@
           "note": "Ustav 1963"
         },
         {
+          "fromYear": 1969,
+          "name": "SR Hrvatska",
+          "armyName": "Teritorijalna odbrana SR Hrvatske",
+          "note": "Teritorijalna odbrana (poslije 1968)"
+        },
+        {
           "fromYear": 1990,
           "name": "Republika Hrvatska",
+          "armyName": "Teritorijalna odbrana Republike Hrvatske",
           "note": "Ustavni amandmani 1990"
         },
         {
@@ -2952,9 +2966,21 @@
           "note": "Ustav 1963"
         },
         {
+          "fromYear": 1969,
+          "name": "SR Bosna i Hercegovina",
+          "armyName": "Teritorijalna odbrana SR Bosne i Hercegovine",
+          "note": "Teritorijalna odbrana (poslije 1968)"
+        },
+        {
           "fromYear": 1990,
           "name": "Republika Bosna i Hercegovina",
           "note": "Ustavni amandmani 1990"
+        },
+        {
+          "fromYear": 1992,
+          "name": "Republika Bosna i Hercegovina",
+          "armyName": "Teritorijalna odbrana Republike Bosne i Hercegovine",
+          "note": "TO RBiH 1992"
         },
         {
           "event": "independence",
@@ -2970,8 +2996,15 @@
           "note": "Ustav 1963"
         },
         {
+          "fromYear": 1969,
+          "name": "SR Srbija",
+          "armyName": "Teritorijalna odbrana SR Srbije",
+          "note": "Teritorijalna odbrana (poslije 1968)"
+        },
+        {
           "fromYear": 1990,
           "name": "Republika Srbija",
+          "armyName": "Teritorijalna odbrana Republike Srbije",
           "note": "Ustav 1990"
         },
         {
@@ -2988,8 +3021,15 @@
           "note": "Ustav 1963"
         },
         {
+          "fromYear": 1969,
+          "name": "SR Crna Gora",
+          "armyName": "Teritorijalna odbrana SR Crne Gore",
+          "note": "Teritorijalna odbrana (poslije 1968)"
+        },
+        {
           "fromYear": 1992,
           "name": "Republika Crna Gora",
+          "armyName": "Teritorijalna odbrana Republike Crne Gore",
           "note": "Ustav 1992"
         },
         {
@@ -3006,8 +3046,15 @@
           "note": "Ustav 1963"
         },
         {
+          "fromYear": 1969,
+          "name": "SR Makedonija",
+          "armyName": "Teritorijalna odbrana SR Makedonije",
+          "note": "Teritorijalna odbrana (poslije 1968)"
+        },
+        {
           "fromYear": 1991,
           "name": "Republika Makedonija",
+          "armyName": "Teritorijalna odbrana Republike Makedonije",
           "note": "Ustavni amandmani 1991"
         },
         {
@@ -3100,6 +3147,56 @@
           "event": "independence",
           "color": "#e07bb0",
           "note": "Izlazak iz federacije: samostalna boja na mapi"
+        }
+      ]
+    },
+    "memberFormations": {
+      "NR Slovenija": [
+        {
+          "name": "Specijalna jedinica milicije Slovenije",
+          "minSoldierLimit": 1000
+        },
+        {
+          "name": "Manevarska struktura narodne zaštite",
+          "minSoldierLimit": 1500
+        }
+      ],
+      "NR Hrvatska": [
+        {
+          "name": "Specijalna policija MUP-a Hrvatske",
+          "minSoldierLimit": 1000
+        },
+        {
+          "name": "Zbor narodne garde",
+          "minSoldierLimit": 1500
+        }
+      ],
+      "NR Bosna i Hercegovina": [
+        {
+          "name": "Specijalna jedinica MUP-a Bosne i Hercegovine",
+          "minSoldierLimit": 1000
+        },
+        {
+          "name": "Patriotska liga",
+          "minSoldierLimit": 1500
+        }
+      ],
+      "NR Srbija": [
+        {
+          "name": "Specijalna jedinica MUP-a Srbije",
+          "minSoldierLimit": 1000
+        }
+      ],
+      "NR Crna Gora": [
+        {
+          "name": "Specijalna jedinica MUP-a Crne Gore",
+          "minSoldierLimit": 1000
+        }
+      ],
+      "NR Makedonija": [
+        {
+          "name": "Specijalna jedinica MUP-a Makedonije",
+          "minSoldierLimit": 1000
         }
       ]
     }

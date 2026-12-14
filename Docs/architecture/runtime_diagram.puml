@@ -4749,6 +4749,22 @@ alt ime iz rasporeda i slobodno
   Names709 -> NameRepo709 : insertStateNameChange -> hronika state_renamed
 end
 
+' REQ-SW-750 / REQ-SW-751: AI formira formaciju clanice sa nazivom perioda
+participant "defensePlanService" as Def750
+participant "plannedArmyNames" as Planned750
+Def750 -> Def750 : resolveStateArmyDenial (pravila KF)
+Def750 -> Def750 : findMemberRules -> clanica: maxArmies = 1
+Def750 -> Planned750 : loadPlannedArmyNames(simulationId, stateName, stateId)
+Planned750 -> Names709 : loadScheduledArmyNames (armyName perioda + imena sa starta)
+Def750 -> Def750 : planCreateArmy -> resolveNewArmyName
+participant "memberFormationService" as Form751
+Def750 -> Form751 : planMemberFormationCreate (clanica: limit KF >= minSoldierLimit)
+Form751 --> Def750 : nova formacija (MUP, ZNG...) najvise jedna po potezu
+Def750 -> Form751 : defense.armyBalance: planMemberFormationConsolidation (poslije izlaska)
+Form751 --> Def750 : merge_unit (2/potez) / merge_reserve / delete / rename
+Def750 -> Def750 : defense.generals: planArmyGoals(defensiveOnly za clanicu) (REQ-SW-753)
+note right of Names709: renameScheduledArmy: scheduleOwnedArmyNames ukljucuje i "Vojska <trenutno ime>".
+
 ' REQ-SW-743: promjena boje drzave na mapi
 participant "stateColorScheduleService" as Colors743
 participant "stateColorScheduleRepository" as ColorRepo743

@@ -12,8 +12,8 @@ import { loadMandateOptionState } from '../../repositories/government/mandateRep
 import { findSimulationTurnNumber } from '../../repositories/simulationArmyReserveRepository.js';
 import { withTransaction } from '../../repositories/simulationWarWriteHelpers.js';
 import { attempt } from '../general/generalReport.js';
-import { transferSimulationArmyGroupToArmyRecord } from '../simulationArmyCrossTransferService.js';
-import { deleteSimulationArmyRecord } from '../simulationArmyService.js';
+import { transferSimulationArmyGroupToArmyRecord, transferSimulationArmyWeaponStacksToArmyRecord } from '../simulationArmyCrossTransferService.js';
+import { deleteSimulationArmyRecord, renameSimulationArmyRecord } from '../simulationArmyService.js';
 import { resolveGoalParams } from '../general/generalGoalService.js';
 import { writeMandateOption } from '../government/mandateWriteService.js';
 
@@ -53,10 +53,21 @@ async function executeCreateArmy({ simulationId, stateId, plan, report }) {
 }
 
 // Prebacivanje jedinica i brisanje prazne vojske (REQ-SW-451); novac brisane vojske prelazi u vojsku cuvara.
+// REQ-SW-752: merge_unit / merge_reserve / rename pri gasenju formacija clanice poslije izlaska iz KF.
 async function executeArmyBalance({ simulationId, plan, report }) {
   for (const action of plan.actions) {
-    if (action.kind === 'move') {
-      await attempt(report, action.reason, () => transferSimulationArmyGroupToArmyRecord(simulationId, action.fromArmyId, action.groupId, { targetArmyId: action.toArmyId }));
+    if (action.kind === 'move' || action.kind === 'merge_unit') {
+      const target = { targetArmyId: action.toArmyId, targetParentGroupId: action.targetParentGroupId ?? null };
+      await attempt(report, action.reason, () => transferSimulationArmyGroupToArmyRecord(simulationId, action.fromArmyId, action.groupId, target));
+      continue;
+    }
+    if (action.kind === 'merge_reserve') {
+      const payload = { targetArmyId: action.toArmyId, targetGroupId: action.targetGroupId, transfers: action.transfers };
+      await attempt(report, action.reason, () => transferSimulationArmyWeaponStacksToArmyRecord(simulationId, action.fromArmyId, payload));
+      continue;
+    }
+    if (action.kind === 'rename') {
+      await attempt(report, action.reason, () => renameSimulationArmyRecord(simulationId, action.armyId, { name: action.name }));
       continue;
     }
     await attempt(report, action.reason, async () => {
