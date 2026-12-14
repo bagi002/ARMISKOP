@@ -11910,4 +11910,14 @@ class UprisingConfederation771 <<module>> {
 }
 MovementRelations771 --> UprisingConfederation771 : prolaz kroz teritoriju ustanika
 
+' REQ-SW-772
+class FederalHandoverPolicy772 <<module>> {
+  +resolveFederalHandover(region, members): { stateId, reason } | null
+  +resolveLargestNationality(composition)
+}
+class FederalHandoverRepository772 <<module>> {
+  +applyFederalHandover(simulationId)
+}
+FederalHandoverRepository772 --> FederalHandoverPolicy772
+
 @enduml

@@ -15,6 +15,10 @@ function nearestCity(grid, cities, x, y) {
   return best;
 }
 
+function nearestCityOfCell(grid, cities, cell) {
+  return nearestCity(grid, cities, cellCenterX(grid, cell), cellCenterY(grid, cell));
+}
+
 function attachGroupLocations(groups, groupRows, map, cities) {
   const cellById = new Map(groupRows.map((row) => [Number(row.id), row.map_cell === null || row.map_cell === undefined ? null : Number(row.map_cell)]));
   if (!map || cities.length === 0) {
@@ -39,4 +43,4 @@ function attachGroupLocations(groups, groupRows, map, cities) {
   }
 }
 
-export { attachGroupLocations };
+export { attachGroupLocations, nearestCityOfCell };

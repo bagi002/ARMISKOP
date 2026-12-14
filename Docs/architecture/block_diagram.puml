@@ -3128,4 +3128,9 @@ component "movementRelationsRepository\n(rat clanice nije rat konfederacije)" as
 component "uprisingConfederationRepository" as Uprisings771
 Relations771 --> Uprisings771 : prolaz kroz teritoriju ustanika
 
+' REQ-SW-772
+component "federalHandoverRepository\n(teritorija konfederacije -> clanice)" as Handover772
+component "federalHandoverPolicy (shared)" as HandoverPolicy772
+Handover772 --> HandoverPolicy772
+
 @enduml

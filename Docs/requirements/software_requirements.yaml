@@ -14444,3 +14444,22 @@
     backend/scripts/repairUprisingTerritory253.js vraca ustanicima celije
     koje je konfederacija greskom oduzela u partiji 253 (bez --apply samo
     ispisuje plan; prije upisa pravi kopiju baze).
+
+- id: REQ-SW-772
+  name: Konfederacija predaje teritoriju clanicama
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #147. Dopunjava REQ-SW-527 i REQ-SW-544. U svakom potezu, odmah
+    poslije kretanja jedinica, konfederacija predaje celije koje direktno drzi
+    a nisu zvanicno njene. Celije se dijele na oblasti po zvanicnom vlasniku i
+    najblizem gradu, a primalac se bira ovim redom: (1) zvanicni vlasnik kada
+    je clanica; (2) clanica cija je titularna nacija najbrojnija u tom gradu,
+    a kod vise takvih ona sa najduzom granicom prema oblasti; (3) kada je
+    najbrojnija nacija bez clanice, teritorija ostaje federalna dok traje rat
+    konfederacije sa vlasnikom, a poslije rata ide clanici sa najvecim udjelom
+    stanovnistva, pa sa najduzom granicom. Clanica koja ratuje protiv
+    konfederacije ne dobija teritoriju. Mijenjaju se samo drzalac i km2;
+    zvanicna granica ostaje, pa okupirana celija ostaje okupirana i pod
+    clanicom. Celije koje je GM zvanicno dodijelio konfederaciji ostaju
+    federalne. Rucna raspodjela (REQ-SW-544) i dalje radi.

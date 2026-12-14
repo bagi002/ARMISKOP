@@ -5104,4 +5104,14 @@ Relations771 -> Relations771 : neprijatelji konfederacije samo iz njenih ratova
 Relations771 -> Uprisings771 : listConfederationUprisings(activeOnly)
 Relations771 -> Relations771 : passage[konfederacija] += ustanici (bez osvajanja)
 
+' REQ-SW-772: predaja federalne teritorije clanicama
+participant "simulationTurnRepository" as Turn772
+participant "federalHandoverRepository" as Handover772
+participant "federalHandoverPolicy" as HandoverPolicy772
+Turn772 -> Handover772 : applyFederalHandover (poslije applyMovementTurn)
+Handover772 -> Handover772 : oblasti po zvanicnom vlasniku i najblizem gradu
+Handover772 -> HandoverPolicy772 : resolveFederalHandover(oblast, clanice)
+HandoverPolicy772 --> Handover772 : vlasnik / najbrojnija nacija / poslije rata najveci udio
+Handover772 -> Handover772 : holders, km2, gradovi, vazduhoplovne baze
+
 @enduml
