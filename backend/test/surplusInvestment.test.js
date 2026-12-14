@@ -122,3 +122,25 @@ test('vodstvo dize cilj snage iznad najjaceg susjeda', () => {
   assert.equal(Math.round(strength({ lead: true }).target), 1100);
   assert.ok(strength({ lead: true }).gap > 0);
 });
+
+// Issue #37 / REQ-SW-748: u fazi viska prva fabrika u gradu bez fabrike ide prije nadogradnji.
+test('visak industrije prvo gradi prvu fabriku u gradu bez fabrike, pa nadogradjuje', () => {
+  const cities = [
+    city(1, 300000, { factories: [factory(1), factory(2)] }),
+    city(2, 150000, { factories: [] }),
+    city(3, 300, { factories: [] })
+  ];
+  const plan = planMinistry('industry', { pot: 2000000, cities }, keeperOf('industry'));
+  const surplus = plan.actions.filter((action) => action.goal === SURPLUS_GOAL);
+  assert.equal(surplus[0]?.type, 'build', JSON.stringify(surplus.slice(0, 3)));
+  assert.equal(surplus[0].cityId, 2);
+  assert.match(surplus[0].reason, /prva fabrika/);
+  assert.ok(!surplus.some((action) => action.type === 'build' && action.cityId === 3), 'premalo nezaposlenih za fabriku');
+  assert.ok(surplus.some((action) => action.type === 'invest'), 'ostatak viska i dalje ide u nadogradnje');
+});
+
+test('prva fabrika iz viska postuje ogranicenje cijene nove fabrike', () => {
+  const cities = [city(1, 300000, { factories: [factory(1)] }), city(2, 150000, { factories: [] })];
+  const plan = planMinistry('industry', { pot: 2000000, cities }, keeperOf('industry', { maxNewFactoryCost: 1 }));
+  assert.ok(!plan.actions.some((action) => action.type === 'build'));
+});

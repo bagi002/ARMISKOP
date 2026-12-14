@@ -3381,6 +3381,7 @@ group REQ-SW-506 ulaganje viska ministara
   Frontend -> Frontend : Pregled prikazuje ciljeve stila i stanje investSurplus odvojeno
   Backend -> Backend : applyMinisterTurns -> planMinistry -> ciljevi mandata
   Backend -> Backend : runSurplusStage(min(ostatak, 25% kase)) -> Ulaganje viska (nivoi, novi objekti)
+  Backend -> Backend : industrija: buildFirstFactories prije investInFactories (REQ-SW-748)
   Backend -> Backend : executor -> debitStateBudget po akciji
 end
 group REQ-SW-507 budzet premijera

@@ -9537,7 +9537,8 @@ class MinistryDirectiveUi506 <<frontend>> {
 }
 MinistryDirectiveUi506 ..> MinistryDirectiveCore506
 class IndustryPlannerSurplus506 <<module>> {
-  +runIndustrySurplus(plan) : nivoi po povratu, nove fabrike
+  +runIndustrySurplus(plan) : prva fabrika (REQ-SW-748), nivoi po povratu, nove fabrike
+  -buildFirstFactories(plan) : grad bez fabrike, nezaposlenost >= prag Nova fabrika (10%), bar 375 nezaposlenih
 }
 class EducationInfrastructurePlanners506 <<module>> {
   -runSurplus(plan) : univerziteti do nivoa 30 / gradovi od 10000

@@ -2124,7 +2124,7 @@ ForceMix503 --> ArmsRace503
 
 ' REQ-SW-506..509: ulaganje viska kase ministara, vodstvo vojske
 component "Ministry Directive Core\n(investSurplus, runSurplusStage do 25% kase po potezu; REQ-SW-506)" as SurplusCore506
-component "Industry / Education / Infrastructure Planner\n(faza Ulaganje viska, jedan pun nivo preko ogranicenja; REQ-SW-506)" as SurplusPlanners506
+component "Industry / Education / Infrastructure Planner\n(faza Ulaganje viska, jedan pun nivo preko ogranicenja; REQ-SW-506;\nindustrija: prva fabrika prije nadogradnji - REQ-SW-748)" as SurplusPlanners506
 component "Budget Cycle Planner\n(neto zelja bez viska kase, ostatak priliva kasama koje ulazu; REQ-SW-507)" as BudgetCycle507
 component "General Force Mix\n(vodstvo: 1.1 x najjaci susjed iz viska; REQ-SW-508)" as Lead508
 component "Defense Budget Planner\n(ostatak nerasporedjenog vojskama po tezini; REQ-SW-509)" as DefenseTransfer509
