@@ -10363,7 +10363,7 @@ class WarRoomUi590 <<module>> {
 ' REQ-SW-610: ratni hub (zamjenjuje buildWarStatusTabs)
 class WarHubUi610 <<module>> {
   +WAR_HUB_TABS (active, peace, completed), resolveWarHubTab(value)
-  +buildWarHubTabs(wars), scopeWars(wars, {mineOnly, ownedStateIds}), summarizeWarHub(wars)
+  +buildWarHubTabs(wars), scopeWars(wars, {mineOnly, ownedStateIds}), markMyWars(wars, owned), summarizeWarHub(wars)
   +describeWarPeace(war, playerId), describeLastRound(battle), orderWarBattles(active, completed, owned)
 }
 class WarHubService610 <<service>> {
@@ -11823,5 +11823,23 @@ class InfrastructureCeilingPolicy759 <<module>> {
 }
 InfrastructureTuningPolicy532 ..> InfrastructureCeilingPolicy759
 BudgetProposal532 ..> InfrastructureCeilingPolicy759 : plan.saturated
+
+' REQ-SW-766
+class SurplusArmyPlanner766 <<module>> {
+  +resolveArmyRoster(plannedCount)
+  +isAutoArmyName(name, stateName)
+  +resolveSurplusArmies(armies, stateName, roster) : main, surplus
+}
+class SurplusArmyService766 <<service>> {
+  +loadArmyRoster(world)
+  +planSurplusArmies(world) : retire, merge_unit, merge_reserve, delete
+  +withoutSurplusArmies(world, options)
+}
+class SurplusArmyRepository766 <<repository>> {
+  +needsRetirement(armyId)
+  +retireArmyToMain({stateId, armyId, mainArmyId, mainReserveGroupId})
+}
+SurplusArmyService766 --> SurplusArmyPlanner766
+SurplusArmyService766 --> SurplusArmyRepository766
 
 @enduml

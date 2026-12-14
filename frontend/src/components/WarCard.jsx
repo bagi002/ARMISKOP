@@ -43,6 +43,7 @@ function WarCard({ war, simulationId, playerId = null }) {
           </h3>
         </div>
         <div className="war-card-header-actions">
+          {war.isMine ? <Chip tone="gold">Moj rat</Chip> : null}
           <WarPeaceChips war={war} playerId={playerId} />
           <WarStatusBadge status={war.status} reason={war.completionReasonLabel} />
           <GameButton size="small" to={`/simulations/${simulationId}/wars/${war.id}`}>Otvori ratnu sobu</GameButton>

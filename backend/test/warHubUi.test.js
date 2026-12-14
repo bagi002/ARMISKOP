@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  buildWarHubTabs, describeLastRound, describeWarPeace, orderWarBattles, resolveWarHubTab, scopeWars, summarizeWarHub
+  buildWarHubTabs, describeLastRound, describeWarPeace, markMyWars, orderWarBattles, resolveWarHubTab, scopeWars, summarizeWarHub
 } from '../../frontend/src/utils/warHubUi.js';
 import { filterAndSortWars } from '../../frontend/src/utils/simulationWarsUi.js';
 
@@ -25,6 +25,12 @@ test('moji ratovi: samo ratovi mojih drzava, pokazatelji za taj skup', () => {
   assert.deepEqual(mine.map((war) => war.id), [1, 3]);
   assert.equal(scopeWars(WARS, { mineOnly: false }).length, 3);
   assert.deepEqual(summarizeWarHub(mine), { activeWars: 1, peaceWars: 1, activeBattles: 2, totalLostQuantity: 14 });
+});
+
+// Issue #120: u listi svih ratova vide se i tudji ratovi, a moji nose oznaku.
+test('svi ratovi: tudji ratovi ostaju u listi, moji su oznaceni', () => {
+  const marked = markMyWars(scopeWars(WARS), new Set([10]));
+  assert.deepEqual(marked.map((war) => [war.id, war.isMine]), [[1, true], [2, false], [3, true]]);
 });
 
 test('oznaka pregovora na kartici i status posljednje runde bitke', () => {

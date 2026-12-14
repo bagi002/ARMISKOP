@@ -8108,7 +8108,8 @@
     defense.createArmy pravi najvise jednu vojsku po potezu, do zadatog
     najveceg broja vojski drzave, kada drzava (osim UN-a) nema nijednu
     vojsku ili, ako je ukljuceno pokrivanje fronta, kada drzava granici sa
-    neprijateljem koga ne pokriva cilj nijedne vojske. Cilj pokriva
+    neprijateljem koga ne pokriva cilj nijedne vojske, a scenario mape
+    predvidja jos vojski (REQ-SW-766). Cilj pokriva
     neprijatelja kada je vojska bez ciljeva, ima odbranu cijele drzave,
     odbranu granice ili napad na tu drzavu, ili zauzimanje grada koji ona
     drzi. Nova vojska se zove "Vojska <drzava>", a ako to ime postoji
@@ -11455,8 +11456,10 @@
     sa otvorenim pregovorom o miru, REQ-SW-609) i Istorija (zavrseni
     ratovi); izabrani tab je u adresi (?tab=active|peace|completed), pa
     stavka Sredista "Ponude mira za mene" vodi na /wars?tab=peace. U partiji
-    sa sjedistima igrac podrazumijevano vidi "Moji ratovi" (ratovi u kojima
-    ucestvuje neka njegova drzava) uz prekidac "Svi ratovi"; pokazatelji
+    sa sjedistima igrac podrazumijevano vidi "Svi ratovi", i one u kojima ne
+    ucestvuje (Issue #120), uz prekidac "Moji ratovi" (ratovi u kojima
+    ucestvuje neka njegova drzava); kartica takvog rata ima oznaku "Moj rat".
+    Pokazatelji
     (aktivni ratovi, mir u toku, aktivne bitke, gubici) racunaju se za
     izabrani skup. GM vidi sve kao do sada. Kartica rata ima oznaku
     "Pregovor o miru u toku" i "Ceka tvoj odgovor" kada tekuca runda ceka
@@ -14312,3 +14315,22 @@
     preko zelja (invests=false), pa novac ide industriji i obrazovanju, a
     visak kase se prenosi po REQ-SW-749. Rucno ulaganje igraca ostaje bez
     gornje granice.
+
+- id: REQ-SW-766
+  name: Broj vojski drzave po scenariju i spajanje viska
+  status: In Review
+  refines: REQ-047
+  description: >
+    Issue #119. Dopuna REQ-SW-406, REQ-SW-451 i REQ-SW-608. AI ministar
+    odbrane drzi najvise onoliko vojski koliko scenario mape predvidja za
+    drzavu (armyNames sa starta; bez scenarija jednu), a maxArmies ostaje
+    gornja granica. Novi front tada dobija cilj postojece vojske, ne novu
+    vojsku. Visak vojski sa automatskim imenom ("Vojska <drzava>", "<N>.
+    vojska <drzava>") defense.armyBalance spaja u glavnu vojsku i u ratu:
+    prvo se iskljucuje general viska, udio budzeta ide na 0, a novac i
+    otvorena nabavka (ugovori, pregovori, tenderi) prelaze glavnoj vojsci;
+    zatim prelaze jedinice (najvise 2 po potezu) i rezerva, pa se prazna
+    vojska gasi. Dok spajanje traje, ciljeve i budzet dobijaju samo vojske
+    koje ostaju. Glavna je najstarija vojska koja nema automatsko ime, a ako
+    takve nema najstarija. Vojske sa imenom igraca ili scenarija i formacije
+    clanica KF (REQ-SW-751) se ne diraju.
