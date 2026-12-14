@@ -26,7 +26,8 @@ async function ensureStateCapitals(simulationId, map) {
     [simulationId]
   );
   const preferredRows = await all(
-    'SELECT id, preferred_capital_city_id FROM simulation_states WHERE simulation_id = ? AND preferred_capital_city_id IS NOT NULL;',
+    `SELECT id, preferred_capital_city_id FROM simulation_states
+     WHERE simulation_id = ? AND absorbed_into_state_id IS NULL AND preferred_capital_city_id IS NOT NULL;`,
     [simulationId]
   );
   const preferredByState = new Map(preferredRows.map((row) => [Number(row.id), Number(row.preferred_capital_city_id)]));
