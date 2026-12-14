@@ -1251,6 +1251,9 @@ Mapa je samo vizualizacija: km2 drzava ostaju osnova za prihod, UN, rangiranja i
   viska) i u izvjestaju pise "Stedi za univerzitet u gradu X: imamo A od B EUR" (REQ-SW-717).
   Drzava ili clanica konfederacije bez ijednog univerziteta dobija prvi u svom najvecem gradu i ispod praga
   stanovnistva; to smije i savezni ministar za clanicu, i takva clanica ima prednost pred drugim gradovima (REQ-SW-746).
+  Ogranicenje "Najvise u jedan univerzitet" (podrazumevano 200.000 EUR u potezu) raste kada drzavi fali radnika:
+  na pragu cilja "Manjak radnika" (3%) ostaje isto, a linearno do nezaposlenosti 0,5% raste do dvostrukog. Prvi pun
+  nivo i dalje prolazi preko ogranicenja; za sljedeci izvjestaj pokazuje zbir vec ulozenog i cijene (REQ-SW-747).
 - Pregled za sledeci potez racuna se uzivo istim planerom kao potez (`shared/government/ministryDirectiveRegistry.js`)
   dok menjas podesavanja; linija "Prosli potez" (i oznaka u detalju fabrike za industriju) pokazuju sta je ministar uradio.
 - Ovi mandati su od paketa A opcije `industry.invest`, `infrastructure.build` i `education.invest` (vidi "Mandati v2").

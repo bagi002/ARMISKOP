@@ -13996,3 +13996,23 @@
     ima prednost pred drugim velikim gradom. Clanica koja vec ima univerzitet
     ne dobija drugi ispod praga. Za drzavu bez clanica pravilo je isto kao
     ranije (REQ-SW-715). Cuvanje nivoa i redoslijed stednje ostaju.
+
+- id: REQ-SW-747
+  name: Ogranicenje ulaganja po univerzitetu raste pri manjku radnika
+  status: In Review
+  refines: REQ-003
+  description: >
+    Issue #29 (odluka vlasnika 14.12.2026: sto realnije, unaprijediti
+    metriku). Ogranicenje maxPerUniversity (REQ-SW-314, podrazumijevano
+    200.000 EUR) je ukupno ulaganje u isti univerzitet u jednom potezu; prvi
+    pun nivo i dalje prolazi preko njega (REQ-SW-506). Kada drzavi fali radnika,
+    vazece ogranicenje se mnozi faktorom 1..2 (resolveUniversityCap,
+    shared/government/educationUniversityCap): x1 kada je nezaposlenost iznad
+    ili na pragu cilja "Manjak radnika" (ukljucen cilj; inace podrazumijevani
+    prag zategnutog trzista 3%), linearno do x2 na 0,5% i ispod (isti najjaci
+    signal kao REQ-SW-553). Vazi za sve ciljeve ministra u tom potezu; faza
+    viska i dalje skida ogranicenje, a 0 znaci bez ogranicenja. Kada je sljedeci
+    nivo blokiran, izvjestaj navodi vec ulozeno u potezu, ukupan zbir sa cijenom
+    sljedeceg nivoa i vazece ogranicenje, uz napomenu kada je podignuto zbog
+    manjka radnika (npr. "vec ulozeno 90.000 EUR, ukupno 212.000 EUR je vise od
+    ogranicenja po univerzitetu 200.000 EUR").

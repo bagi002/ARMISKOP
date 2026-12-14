@@ -11507,6 +11507,13 @@ class EducationMinisterSave727 <<module>> {
   +resolveUniversitySavePreview(plan, directive)
   +markUniversitySave(plan, city, cost)
 }
+class EducationUniversityCap747 <<module>> {
+  +SHORTAGE_CAP_MULTIPLIER_MAX = 2
+  +resolveShortageCapMultiplier(labor, directive)
+  +resolveUniversityCap(directive, labor)
+  +exceedsUniversityCap(uni, cost, cap)
+  ' x1 na pragu cilja Manjak radnika (podrazumijevano 3%), linearno do x2 na <= 0,5%
+}
 class EducationMinisterPlanner727 <<module>> {
   +planEducationMinister({cities, pot, upkeep, directive})
   saveForUniversity : {cityId, cityName, cost, have} | null
