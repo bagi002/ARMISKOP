@@ -2457,7 +2457,7 @@ component "Ratna soba (kartice ratova, dosije rata, takticki pregled bitke,\ncar
 WarRoom590 --> Dossier587
 WarRoom590 --> DB : stateColor ucesnika
 ' REQ-SW-610: ratni hub
-component "Ratni hub (tabovi Aktivni / Mir u toku / Istorija, ?tab=,\nMoji ratovi u SP/MP, tab Bitke sa statusom runde; warHubUi)" as WarHub610
+component "Ratni hub (tabovi Aktivni / Mir u toku / Istorija, ?tab=,\nsvi ratovi + filter Moji ratovi u SP/MP, tab Bitke sa statusom runde; warHubUi)" as WarHub610
 component "warHubService (openNegotiationCount, peaceAwaitingPlayerIds,\nlastRound bitke)" as WarHubSvc610
 WarHub610 --> WarHubSvc610 : GET /wars, /wars/:id
 WarHubSvc610 --> NegService609 : otvoreni pregovori

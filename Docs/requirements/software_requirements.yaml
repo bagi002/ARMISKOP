@@ -11456,8 +11456,10 @@
     sa otvorenim pregovorom o miru, REQ-SW-609) i Istorija (zavrseni
     ratovi); izabrani tab je u adresi (?tab=active|peace|completed), pa
     stavka Sredista "Ponude mira za mene" vodi na /wars?tab=peace. U partiji
-    sa sjedistima igrac podrazumijevano vidi "Moji ratovi" (ratovi u kojima
-    ucestvuje neka njegova drzava) uz prekidac "Svi ratovi"; pokazatelji
+    sa sjedistima igrac podrazumijevano vidi "Svi ratovi", i one u kojima ne
+    ucestvuje (Issue #120), uz prekidac "Moji ratovi" (ratovi u kojima
+    ucestvuje neka njegova drzava); kartica takvog rata ima oznaku "Moj rat".
+    Pokazatelji
     (aktivni ratovi, mir u toku, aktivne bitke, gubici) racunaju se za
     izabrani skup. GM vidi sve kao do sada. Kartica rata ima oznaku
     "Pregovor o miru u toku" i "Ceka tvoj odgovor" kada tekuca runda ceka

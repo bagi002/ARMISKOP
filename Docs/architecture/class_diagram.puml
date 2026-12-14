@@ -10363,7 +10363,7 @@ class WarRoomUi590 <<module>> {
 ' REQ-SW-610: ratni hub (zamjenjuje buildWarStatusTabs)
 class WarHubUi610 <<module>> {
   +WAR_HUB_TABS (active, peace, completed), resolveWarHubTab(value)
-  +buildWarHubTabs(wars), scopeWars(wars, {mineOnly, ownedStateIds}), summarizeWarHub(wars)
+  +buildWarHubTabs(wars), scopeWars(wars, {mineOnly, ownedStateIds}), markMyWars(wars, owned), summarizeWarHub(wars)
   +describeWarPeace(war, playerId), describeLastRound(battle), orderWarBattles(active, completed, owned)
 }
 class WarHubService610 <<service>> {

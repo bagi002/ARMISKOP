@@ -4071,7 +4071,7 @@ participant "GET /wars, /wars/:id (warHubService)" as Api610
 P610 -> Hub610 : /wars?tab=peace (ili stavka Sredista "Ponude mira za mene")
 Hub610 -> Api610 : lista ratova
 Api610 --> Hub610 : ratovi + openNegotiationCount, peaceAwaitingPlayerIds, metrics.peaceWars
-Hub610 -> Hub610 : scopeWars (Moji ratovi u SP/MP) -> tabovi Aktivni / Mir u toku / Istorija
+Hub610 -> Hub610 : scopeWars (svi ratovi; filter Moji ratovi u SP/MP), markMyWars -> tabovi Aktivni / Mir u toku / Istorija
 P610 -> Hub610 : otvori rat -> tab Bitke
 Hub610 -> Api610 : detalj rata
 Api610 --> Hub610 : bitke sa lastRound (posljednja runda) -> "Runda N: napad napreduje X km2"

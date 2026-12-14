@@ -29,6 +29,11 @@ function scopeWars(wars, { mineOnly = false, ownedStateIds = new Set() } = {}) {
   return mineOnly ? (wars ?? []).filter((war) => isMyWar(war, ownedStateIds)) : wars ?? [];
 }
 
+// Oznaka "Moj rat" na kartici kada se gledaju svi ratovi.
+function markMyWars(wars, ownedStateIds) {
+  return (wars ?? []).map((war) => ({ ...war, isMine: isMyWar(war, ownedStateIds) }));
+}
+
 function buildWarHubTabs(wars) {
   return WAR_HUB_TABS.map((tab) => {
     const count = (wars ?? []).filter((war) => matchesHubTab(war, tab.key)).length;
@@ -78,6 +83,7 @@ export {
   describeWarPeace,
   isMyWar,
   isPeaceWar,
+  markMyWars,
   matchesHubTab,
   orderWarBattles,
   resolveWarHubTab,
