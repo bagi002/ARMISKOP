@@ -843,6 +843,9 @@ Opsezi parametara pri rucnom dodavanju proizvoda kompaniji (cena nema nezavisan 
       ekonomsku pomoc i zabranu ulaska u rat; usvajanjem izmene ili ukidanja sve navedene rezolucije prestaju da vaze
     - mandat UN vojske u ratu (REQ-SW-126, REQ-SW-552, REQ-SW-556) je odredba: bira se aktivan rat, strana i tip misije
       (puna podrska / samo povrat teritorije / samo odbrana); novi usvojeni mandat za isti rat gasi raniji;
+      podrazumijevana je samo odbrana (tampon zona, REQ-SW-782), a UN jedinice tada u bitci mogu biti samo na strani koja brani (REQ-SW-783);
+      puna podrska i povrat teritorije traze tesku povredu protivnika: pakt ili savez prekrsen tim ratom, ili krsenje limita vazece UN rezolucije;
+      u ratu za nezavisnost UN ne moze stati na stranu drzave od koje se druga strana otcijepila, a otcijepljenu moze braniti;
       UN vojske uvijek vodi AI general, a ciljevi dolaze iz mandata (bez mandata nema napada);
       usvajanje mandata ili mirovne misije automatski otvara UN vojsku ako je nema (REQ-SW-558, "UN Force")
     - mirovna misija (REQ-SW-554): odredba omogucava clanicama da posalju bataljon pod UN komandu na N poteza; po isteku ili ukidanju se vraca;
@@ -1611,7 +1614,7 @@ formaciji je zbir svih podjedinica.
 
 ## AI glasa i predlaze u UN (REQ-051, REQ-SW-466, REQ-SW-519, REQ-SW-565)
 
-Ministar spoljnih poslova (UN politika) glasa o svakoj rezoluciji po sadrzaju: protiv mjera koje pogadjaju nas ili saveznike, za mjere protiv drzave sa kojom smo u ratu, po odnosu sa predlagacem (za od 20, protiv do -20), a u neutralnom odnosu za malu globalnu UN taksu (do 1%). Prazna rezolucija sa niskim interesom ide uzdrzan, ne automatski za. U ratu podrzava mirovnu misiju. Predlaze mandat UN vojske na nasoj strani (tip misije po snazi), sankcije/embargo, ukidanje i mirovnu misiju; u ratu `autoProposeInConflict` radi i kad su pojedine zastavice iskljucene. Clanstvo odbija neprijatelja. Sporazumi preferiraju susjede i zajednicke neprijatelje.
+Ministar spoljnih poslova (UN politika) glasa o svakoj rezoluciji po sadrzaju: protiv mjera koje pogadjaju nas ili saveznike, za mjere protiv drzave sa kojom smo u ratu, po odnosu sa predlagacem (za od 20, protiv do -20), a u neutralnom odnosu za malu globalnu UN taksu (do 1%). Prazna rezolucija sa niskim interesom ide uzdrzan, ne automatski za. U ratu podrzava mirovnu misiju. Predlaze odbrambeni mandat UN vojske na nasoj strani (napadacki tip po snazi samo uz tesku povredu protivnika; maticna drzava u ratu za nezavisnost ga ne trazi, REQ-SW-782), glasa protiv mandata koji krsi ta pravila, sankcije/embargo, ukidanje i mirovnu misiju; u ratu `autoProposeInConflict` radi i kad su pojedine zastavice iskljucene. Clanstvo odbija neprijatelja. Sporazumi preferiraju susjede i zajednicke neprijatelje.
 
 ## Manjak naoruzanja u jedinicama (REQ-046, REQ-SW-465)
 

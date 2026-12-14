@@ -93,7 +93,7 @@ async function findSimulationWarDetail(simulationId, warId) {
       ? await listWarSideForces(
           simulationId,
           activeParticipants,
-          unEntity ? { ...unEntity, mandateSide: unMandate.side } : null
+          unEntity ? { ...unEntity, mandateSide: unMandate.side, mandateMissionMode: unMandate.missionMode } : null
         )
       : [];
 
