@@ -3200,10 +3200,20 @@ class RightsDemandPolicy614 <<shared>> {
 }
 class ConfederationBalancePolicy668 <<shared>> {
   +assessMemberClimate(stances)
-  +buildMinimalRightsCounter(request, currentContribution)
-  +decideRightsDemand({relation, request, memberStances, ...}, params)
+  +decideRightsDemand({relation, request, memberStances, currentRules, confederationSoldiers, ...}, params)
+  -leverageConcession(request, context, {relation, shift})
   .. KF AI: sto manje prava; masa republika -> ustupak; opstanak KF ..
+  .. REQ-SW-744: jaka clanica ispod praga -> djelimicno (samo budzet) ..
 }
+class ConcessionPolicy744 <<shared>> {
+  +CONCESSION_LIMITS
+  +buildConcessionCounter(request, {currentContribution, currentRules, confederationSoldiers, scale, allowArmy})
+  +counterChangesAnything(counter, context)
+  +survivalScale({stance, strength}) / relationScale(relation, threshold) / leverageScale(shift)
+  +resolveArmyStep(kfSoldiers, scale) / resolveArmyCap(kfSoldiers)
+  .. doprinos -2..-8 pp po pregovoru; vojska +2..6% vojske KF, plafon 15%; bez UN kontrom ..
+}
+ConfederationBalancePolicy668 ..> ConcessionPolicy744 : velicina kontre
 class MemberStancePolicy669 <<shared>> {
   +normalizeMemberStance(raw)
   +powerBias -50..+50 / independenceDesire 0..100

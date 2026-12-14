@@ -3990,7 +3990,13 @@ alt igrac vodi KF
   Pend614 -> Pend614 : update contribution / rules
   Pend614 -> Rel614 : reject -> rightsDemandRejected delta
 else AI vodi KF
+  Consent614 -> Consent614 : trenutna prava clanice +\ncountStateSoldiers(KF) (REQ-SW-744)
   Consent614 -> Pend614 : decideRightsDemand(odnos, request,\nklima clanica, opstanak KF)
+  note right of Consent614
+    REQ-SW-744: kontra je postepena (concessionPolicy):
+    doprinos najvise -2..-8 pp, vojska +2..6% vojske KF
+    do plafona 15%; jaka clanica ispod praga -> samo budzet
+  end note
 end
 Pend614 -> Pend614 : drift stava clanice\n(powerBias / independenceDesire)
 note right of Pend614

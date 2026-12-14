@@ -13897,3 +13897,31 @@
     i clanica je tacno u stanju iz tih ustupaka (32%, vojska dozvoljena,
     limit 5000); u istoj transakciji se stanje provjerava ponovo, a svako
     odstupanje prekida rad bez upisa.
+
+- id: REQ-SW-744
+  name: Postepeni i srazmjerni ustupci KF clanicama
+  status: In Review
+  refines: REQ-011
+  description: >
+    Dopunjava REQ-SW-668, REQ-SW-671 i REQ-SW-741 (Issue #83, BALKANIKA 1982:
+    SFRJ je Hrvatskoj "radi opstanka KF" dala doprinos 53% i vojsku do 5.000
+    vojnika dok JNA ima oko 10.500, a Srbiji kao najjacoj clanici nijedan
+    ustupak). Svaka kontra AI premijera KF na zahtjev clanice je ogranicena po
+    jednom pregovoru (shared/confederation/concessionPolicy): doprinos pada
+    najvise 2 do 8 procentnih poena prema trenutnom (nikad ispod trazenog),
+    vojska se daje u koraku od 2% do 6% vojske KF (zaokruzeno na 100, najmanje
+    100 vojnika) od trenutnog limita (0 bez vojske), do trazenog limita i do
+    ukupnog plafona od 15% vojske KF; vojska bez ogranicenja se nikad ne daje
+    kontrom. Bez podatka o vojsci KF osnova je 10.000. UN se nikad ne daje
+    kontrom, a vec dato pravo na UN se ne oduzima. Velicina koraka (0..1):
+    opstanak KF 0.35 + 0.65 x namjera izlaska x snaga clanice; redovno
+    prihvatanje 0.3 + (odnos - prag)/50; jaka clanica (rightsThresholdShift
+    < 0) ispod praga, sa odnosom od bar -15, dobija djelimicno prihvatanje:
+    samo budzetski korak velicine -shift/20 x 0.5, bez vojske i sirih prava.
+    Ista pravila vaze za AI i igraca. Servis saglasnosti salje u odluku
+    trenutna prava clanice i broj vojnika KF (countStateSoldiers). Za partiju
+    253 skripta backend/scripts/repairKfConcessions253.js (pregled bez --apply,
+    kopija baze prije upisa, ponovni poziv ne radi nista) postavlja Hrvatskoj
+    (zahtjev #539) doprinos 90% i vojsku do 400 vojnika, a Srbiji (zahtjev #542)
+    doprinos 85%, uz napomenu u zahtjevima; upisuje samo ako je stanje tacno
+    ono iz poteza 88/89, u jednoj transakciji.
