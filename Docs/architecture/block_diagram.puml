@@ -1804,7 +1804,7 @@ ConfRules611 --> DB : simulation_confederation_members.un_allowed / army_allowed
 component "rightsDemandPolicy\n(isRightsDemandPulse, planMemberRightsDemand,\nkontra-doprinos)" as RightsDemand614
 component "confederationBalancePolicy\n(decideRightsDemand: klima clanica,\nminimalna prava, opstanak KF)" as Balance668
 component "memberStancePolicy + drift\npowerBias -50..+50\nindependenceDesire 0..100%\n(samo automatski)" as Stance669
-component "foreign.confederation + pending\nconfederation_rights_demand\n+ leaveForKinState (REQ-SW-645)\n(cabinetDecisionExecutors)" as RightsDemandFlow614
+component "foreign.confederation + pending\nconfederation_rights_demand\n+ leaveForKinState (REQ-SW-645, kin-drzava drzi teritoriju)\n(cabinetDecisionExecutors)" as RightsDemandFlow614
 component "foreign.consent / AI settle\n(INCOMING_KINDS)" as RightsDemandConsent614
 component "Odnosi: tab Konfederacija\n(MemberConfederationPanel,\nConfederationOverviewPanel,\nConfederationMembersStanceCard,\nMemberStanceGauges)" as ObligationsUi646
 component "scenario.unMembers\n(applyScenarioUnMembers)" as UnMembers646

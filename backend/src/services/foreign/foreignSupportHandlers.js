@@ -109,7 +109,7 @@ async function planConfederationOption(world, params) {
   }
   const pendingJoin = (await listOpenDecisionsByKind(world.simulationId, 'confederation_join')).some((decision) => Number(decision.payload.memberId) === world.stateId);
   const kinStates = membership
-    ? await listKinStandaloneStates(world.simulationId, world.stateId, (a, b) => world.relationOf(a, b))
+    ? await listKinStandaloneStates(world)
     : [];
   const goalBias = await loadStateGoalBias(world.simulationId, world.stateId);
   const tunedParams = {
