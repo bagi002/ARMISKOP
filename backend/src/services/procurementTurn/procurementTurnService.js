@@ -8,6 +8,7 @@ import { learnCompanyTurn } from '../companies/companyAgentKernel.js';
 import { processOperations } from './turnOperations.js';
 import { processInstallments } from './turnPayments.js';
 import { runCompanyProduction } from './turnProduction.js';
+import { expediteUrgentBatches, loadUrgentBatchIds } from './turnWarSupply.js';
 
 // Obracun nabavke i proizvodnje (REQ-SW-165). Poziva se unutar transakcije sledeceg poteza,
 // posle upisa novog datuma, pa svi koraci vide novi potez; greska vraca ceo potez.
@@ -20,11 +21,16 @@ async function runProcurementTurn(simulationId) {
   await processInstallments(simulationId, context.contracts, context.timeline.turn);
 
   context = await loadIndustryContext(simulationId);
+  const urgentBatchIds = await loadUrgentBatchIds(context);
   for (const company of context.companies) {
-    await runCompanyProduction(context, company);
+    await runCompanyProduction(context, company, urgentBatchIds);
   }
 
   context = await loadIndustryContext(simulationId);
+  if (urgentBatchIds.size) {
+    await expediteUrgentBatches(context, urgentBatchIds);
+    context = await loadIndustryContext(simulationId);
+  }
   await processDeliveries(context);
   await processProjects(context);
 

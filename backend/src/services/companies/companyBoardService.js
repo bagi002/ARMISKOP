@@ -22,6 +22,15 @@ async function decideCompany(context, company) {
   return { company, snapshot, options, decision: { source: 'rules', output } };
 }
 
+// Sledece firme iste sjednice vide najavljen ulazak u kategoriju (REQ-SW-774).
+function registerEntrants(context, options, actions) {
+  actions.filter((action) => action.type === 'ENTER_CATEGORY').forEach((action) => {
+    const category = options.find((option) => option.optionId === action.optionId)?.category;
+    const stats = context.market.categories[category];
+    if (stats) stats.entrants = Number(stats.entrants ?? 0) + 1;
+  });
+}
+
 async function runCompanyBoardMeeting(simulationId) {
   await ensureSimulationCompanies(simulationId);
   const context = await loadIndustryContext(simulationId);
@@ -36,6 +45,7 @@ async function runCompanyBoardMeeting(simulationId) {
       await applyBoardDecision(context, entry);
       await setEstimate(company.id, 'board:lastTurn', { turn }, turn);
     });
+    registerEntrants(context, entry.options, entry.decision.output.actions);
     summary.push({ companyId: company.id, actions: entry.decision.output.actions.length });
   }
   return summary;

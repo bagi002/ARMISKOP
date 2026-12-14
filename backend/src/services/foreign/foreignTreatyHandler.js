@@ -1,5 +1,5 @@
 import { BUDGET_KEYS } from '../../../../shared/economy/index.js';
-import { OFFER_KIND_LABELS, TREATY_KINDS, isTreatyKind } from '../../../../shared/diplomacy/index.js';
+import { OFFER_KIND_LABELS, TREATY_KINDS, UNIFICATION_MIN_RELATION, isTreatyKind } from '../../../../shared/diplomacy/index.js';
 import { decideTreatyOffer, decideUltimatum, pickGoalAlliance, pickTreatyProposal, pickUltimatumTarget } from '../../../../shared/government/index.js';
 import { invalidatePhaseCache } from '../../repositories/cache/phaseCache.js';
 import { listPendingOffers, listStateOffers } from '../../repositories/diplomacy/treatyOfferRepository.js';
@@ -14,32 +14,29 @@ import { createUnificationOffer } from '../diplomacy/unificationService.js';
 import { loadUnificationWorld } from '../../repositories/unification/unificationPartiesRepository.js';
 import { listPendingUnifications } from '../../repositories/unification/unificationRepository.js';
 import { listActiveStateGoals } from '../../repositories/government/nationalGoalRepository.js';
-import { UNIFICATION_MIN_RELATION } from '../../../../shared/diplomacy/index.js';
+import { loadPassageContext } from './passageContext.js';
+import { COOLDOWN_TURNS, blockedKindsFor, enemyOfAlly, sharedEnemyCount } from './treatyCandidates.js';
 
 // Sporazumi i ultimatumi (REQ-SW-435, REQ-SW-436).
-const COOLDOWN_TURNS = 8;
 const ULTIMATUM_DEADLINE = 2;
 
 function nameOf(world, id) {
   return world.stateNames.get(id) ?? `Drzava ${id}`;
 }
 
-function enemyOfAlly(world, otherId) {
-  return [...world.allies].some((allyId) => Number(world.relationOf(allyId, otherId) ?? 0) <= -60);
-}
-
 async function planAnswers(world, params, pending) {
   const actions = [];
   const points = await loadLatestArmyPoints(world.simulationId);
   const balances = await loadPotBalances(world.stateId);
+  const passage = await loadPassageContext(world);
   const budget = balances ? BUDGET_KEYS.reduce((sum, key) => sum + balances[key], 0) : 0;
   for (const offer of pending.filter((entry) => entry.toStateId === world.stateId)) {
     const from = nameOf(world, offer.fromStateId);
     if (isTreatyKind(offer.kind)) {
-      const verdict = decideTreatyOffer(offer.kind, world.relationOf(world.stateId, offer.fromStateId), params, {
-        isEnemy: world.enemies.has(offer.fromStateId),
-        enemyOfAlly: enemyOfAlly(world, offer.fromStateId)
-      });
+      const context = { isEnemy: world.enemies.has(offer.fromStateId), enemyOfAlly: enemyOfAlly(world, offer.fromStateId) };
+      const verdict = offer.kind === 'passage'
+        ? await passage.decideOffer(offer, params)
+        : decideTreatyOffer(offer.kind, world.relationOf(world.stateId, offer.fromStateId), params, context);
       actions.push({ type: 'answer', offerId: offer.id, answer: verdict.accept ? 'accept' : 'reject', reason: `${OFFER_KIND_LABELS[offer.kind]} od ${from}: ${verdict.accept ? 'prihvacen' : 'odbijen'} (${verdict.reason})` });
     } else if (offer.kind === 'ultimatum' && params.answerUltimatums) {
       const demand = { type: offer.terms.demand, amount: Number(offer.terms.amount) || 0, isCapital: offer.terms.cityId === world.capital?.id };
@@ -48,26 +45,6 @@ async function planAnswers(world, params, pending) {
     }
   }
   return actions;
-}
-
-// Vrste koje se ne predlazu: postoji sporazum, ponuda ceka ili je nasa ponuda odbijena u zadnjih COOLDOWN_TURNS poteza.
-function blockedKindsFor(world, otherId, pending, history, turnNumber) {
-  const blocked = new Set();
-  world.treaties.filter((treaty) => [treaty.stateAId, treaty.stateBId].includes(world.stateId) && [treaty.stateAId, treaty.stateBId].includes(otherId))
-    .forEach((treaty) => blocked.add(treaty.kind));
-  pending.filter((offer) => [offer.fromStateId, offer.toStateId].includes(otherId) && [offer.fromStateId, offer.toStateId].includes(world.stateId))
-    .forEach((offer) => blocked.add(offer.kind));
-  history.filter((offer) => offer.fromStateId === world.stateId && offer.toStateId === otherId && offer.status === 'rejected' && offer.resolvedTurn >= turnNumber - COOLDOWN_TURNS)
-    .forEach((offer) => blocked.add(offer.kind));
-  return blocked;
-}
-
-function sharedEnemyCount(world, otherId) {
-  let count = 0;
-  for (const enemyId of world.enemies) {
-    if (Number(world.relationOf(otherId, enemyId) ?? 0) <= -40) count += 1;
-  }
-  return count;
 }
 
 async function loadAllianceTargets(stateId) {
@@ -79,7 +56,8 @@ async function loadAllianceTargets(stateId) {
 
 async function planProposal(world, params, pending, history, turnNumber, regular, goalBias = null) {
   const neighbors = world.neighborsOf?.(world.stateId) ?? new Set();
-  const candidates = regular.filter((id) => !world.enemies.has(id)).map((id) => ({
+  const passage = await loadPassageContext(world);
+  const candidates = await Promise.all(regular.filter((id) => !world.enemies.has(id)).map(async (id) => ({
     stateId: id,
     name: nameOf(world, id),
     relation: world.relationOf(world.stateId, id),
@@ -87,8 +65,9 @@ async function planProposal(world, params, pending, history, turnNumber, regular
     sharesBorder: neighbors.has?.(id) || neighbors.has(id),
     sharedEnemyCount: sharedEnemyCount(world, id),
     isEnemy: false,
-    enemyOfAlly: enemyOfAlly(world, id)
-  }));
+    enemyOfAlly: enemyOfAlly(world, id),
+    passageNeed: (await passage.needOf(world.stateId, id))?.reason ?? null
+  })));
   // Ciljna drzava nacionalnog cilja "Saveznistvo" ima prednost i blazi prag (REQ-SW-729).
   const goalPick = pickGoalAlliance(candidates, params, goalBias, await loadAllianceTargets(world.stateId));
   if (goalPick) {
@@ -96,7 +75,7 @@ async function planProposal(world, params, pending, history, turnNumber, regular
   }
   const pick = pickTreatyProposal(candidates, params, goalBias);
   if (!pick) return null;
-  return { type: 'propose', toStateId: pick.stateId, kind: pick.kind, reason: `Predlog: ${TREATY_KINDS[pick.kind].label} drzavi ${pick.name} (odnos ${Math.round(pick.relation)})` };
+  return { type: 'propose', toStateId: pick.stateId, kind: pick.kind, reason: `Predlog: ${TREATY_KINDS[pick.kind].label} drzavi ${pick.name} (odnos ${Math.round(pick.relation)}${pick.kind === 'passage' ? `; ${pick.passageNeed}` : ''})` };
 }
 
 async function planUltimatum(world, params, pending, history, turnNumber, regular, goalBias = null) {
@@ -191,7 +170,7 @@ async function executeTreaties({ simulationId, world, plan, params, report }) {
       if (action.type === 'unification') {
         return createUnificationOffer(simulationId, { fromStateId: world.stateId, toStateId: action.toStateId });
       }
-      return createDiplomacyOffer(simulationId, { fromStateId: world.stateId, toStateId: action.toStateId, kind: action.kind, terms: { durationTurns: params.durationTurns, direction: 'mutual' } });
+      return createDiplomacyOffer(simulationId, { fromStateId: world.stateId, toStateId: action.toStateId, kind: action.kind, terms: { durationTurns: params.durationTurns, direction: 'to_sender' } });
     });
   }
 }

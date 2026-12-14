@@ -1,3 +1,5 @@
+import { INDEPENDENCE_STANCE } from './memberStancePolicy.js';
+
 // Glasanje clanica o prijemu nove clanice konfederacije (REQ-SW-733): ciste funkcije.
 // Prijem je rijedak: trazi 2/3 svih clanica, a drzava druge nacije u miru ulazi samo u idealnim uslovima,
 // kada je svaka clanica sa njom u dobrim odnosima i odnos sa konfederacijom je bar FOREIGN_MARGIN iznad praga.
@@ -5,10 +7,27 @@ const JOIN_VOTE_KIND = 'confederation_join_vote';
 const MEMBER_GOOD_RELATION = 50;
 const FOREIGN_MARGIN = 20;
 
+// Prijem drzave nastale ustankom protiv clanice (REQ-SW-775): dobar odnos sa napadnutom clanicom umanjuje podrsku,
+// a stav prema konfederaciji je pomjera do 10 poena. Ranija podrska strani u ratu vec je u odnosima.
+const ATTACKED_RELATION_SHARE = 0.5;
+const ATTITUDE_MAX = 10;
+
+function resolveAttitudeShift({ powerBias = 0, independence = null } = {}) {
+  if (independence === INDEPENDENCE_STANCE.SEPARATIST) return -ATTITUDE_MAX;
+  return Math.max(-ATTITUDE_MAX, Math.min(ATTITUDE_MAX, Number(powerBias) / 5));
+}
+
+// Napadnuta clanica glasa samo po svom odnosu sa kandidatom.
+function resolveUprisingSupport({ relation, attackedRelation = 0, isAttacked = false, stance }) {
+  if (isAttacked) return relation;
+  return relation - Math.max(0, attackedRelation) * ATTACKED_RELATION_SHARE + resolveAttitudeShift(stance);
+}
+
 // Glas igraca (yes / no / open) ima prednost; AI clanica je za samo uz dobar odnos i bez medjusobnog rata.
-function resolveMemberVote({ relation, atWar = false, playerVote = null }) {
+// support: odnos poslije ustanka (REQ-SW-775); bez ustanka vazi sam odnos.
+function resolveMemberVote({ relation, support = relation, atWar = false, playerVote = null }) {
   if (playerVote) return playerVote;
-  return !atWar && relation >= MEMBER_GOOD_RELATION ? 'yes' : 'no';
+  return !atWar && support >= MEMBER_GOOD_RELATION ? 'yes' : 'no';
 }
 
 // members: [{ stateId, name, relation, atWar, playerVote }]. Uzdrzan ili neodgovoren glas nije podrska.
@@ -23,7 +42,7 @@ function tallyJoinVotes(members = []) {
     ballots, total, needed, yes, open,
     passed: yes >= needed,
     canPass: yes + open >= needed,
-    allFriendly: total > 0 && ballots.every((ballot) => !ballot.atWar && ballot.relation >= MEMBER_GOOD_RELATION)
+    allFriendly: total > 0 && ballots.every((ballot) => !ballot.atWar && (ballot.support ?? ballot.relation) >= MEMBER_GOOD_RELATION)
   };
 }
 
@@ -44,5 +63,6 @@ export {
   allowsForeignNation,
   describeJoinVotes,
   resolveMemberVote,
+  resolveUprisingSupport,
   tallyJoinVotes
 };

@@ -14426,3 +14426,94 @@
     napada (najviše 30 gradova po vojsci). General sektorima sa tom oznakom
     prvima među napadima dodjeljuje snage; odbrana ostaje ispred napada.
     Članica konfederacije i dalje samo brani i oslobađa (REQ-SW-753).
+
+- id: REQ-SW-771
+  name: Konfederacija ne osvaja teritoriju u ratu u kome ne ucestvuje
+  status: In Review
+  refines: REQ-041
+  description: >
+    Issue #149. Dopunjava REQ-SW-348, REQ-SW-527 i REQ-SW-769. Konfederacija
+    ima neprijatelje samo iz ratova u kojima je aktivni ucesnik; rat koji
+    clanica vodi sama (npr. ustanak podignut prije njenog povratka u
+    konfederaciju) ne daje neprijatelje konfederaciji. Zato njene jedinice ne
+    zauzimaju celije ustanika, a plijen clanice iz tog rata ostaje clanici.
+    Dok ustanak protiv clanice traje, vojska konfederacije smije prolaziti
+    kroz teritoriju ustanika, jer je konfederacija smatra teritorijom svoje
+    clanice; prolaz ne vazi za vojske drugih clanica. Kada konfederacija udje
+    u taj rat, vaze obicna pravila rata i federalnog plijena. Skripta
+    backend/scripts/repairUprisingTerritory253.js vraca ustanicima celije
+    koje je konfederacija greskom oduzela u partiji 253 (bez --apply samo
+    ispisuje plan; prije upisa pravi kopiju baze).
+
+- id: REQ-SW-772
+  name: Konfederacija predaje teritoriju clanicama
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #147. Dopunjava REQ-SW-527 i REQ-SW-544. U svakom potezu, odmah
+    poslije kretanja jedinica, konfederacija predaje celije koje direktno drzi
+    a nisu zvanicno njene. Celije se dijele na oblasti po zvanicnom vlasniku i
+    najblizem gradu, a primalac se bira ovim redom: (1) zvanicni vlasnik kada
+    je clanica; (2) clanica cija je titularna nacija najbrojnija u tom gradu,
+    a kod vise takvih ona sa najduzom granicom prema oblasti; (3) kada je
+    najbrojnija nacija bez clanice, teritorija ostaje federalna dok traje rat
+    konfederacije sa vlasnikom, a poslije rata ide clanici sa najvecim udjelom
+    stanovnistva, pa sa najduzom granicom. Clanica koja ratuje protiv
+    konfederacije ne dobija teritoriju. Mijenjaju se samo drzalac i km2;
+    zvanicna granica ostaje, pa okupirana celija ostaje okupirana i pod
+    clanicom. Celije koje je GM zvanicno dodijelio konfederaciji ostaju
+    federalne. Rucna raspodjela (REQ-SW-544) i dalje radi.
+
+- id: REQ-SW-773
+  name: Pravo prolaza samo uz vojnu potrebu i interes
+  status: In Review
+  refines: REQ-051
+  description: >
+    Issue #146. Mijenja REQ-SW-435 za vrstu prolaz (passage). AI ministar
+    predlaze prolaz samo kada je potreban: drzava je u ratu i trazeni susjed
+    granici sa njenim neprijateljem, premijer priprema rat i susjed granici sa
+    metom, ili je drzava vlada u egzilu a trazena drzava je iste nacije ili
+    susjed drzave jurisdikcije. Drzava koja prolaz vec ima kroz savez ga ne
+    trazi. Van egzila je potrebna zajednicka granica sa drzavom od koje se
+    prolaz trazi. Predlog je jednosmjeran (samo posiljaocu) i ima prednost nad
+    drugim sporazumima. AI drzava prihvata ponudu samo ako je odnos bar
+    passageRelation (acceptMargin ne vazi), ako je prolaz posiljaocu potreban
+    i ako ima interes: zajednicki neprijatelj, odnos -40 ili losiji sa
+    drzavom protiv koje prolaz sluzi, ili ista nacija. Odbija prolaz usmjeren
+    protiv svog saveznika. Kada posiljalac nudi prolaz AI drzavi
+    (to_receiver), prihvata se ako je prolaz njoj potreban. Isto vazi za
+    ponude igraca. Postojeci sporazumi traju do isteka, a prolaz iz mirnog
+    izlaska iz konfederacije (REQ-SW-530) se ne mijenja.
+
+- id: REQ-SW-774
+  name: Hitno naoruzavanje u ratu i ulazak u kategoriju sa nestasicom
+  status: In Review
+  refines: REQ-022
+  description: >
+    Issue #148. Drzava koja je u aktivnom ratu sa manje od 1000 pusaka ima
+    prednost u proizvodnji: njene najranije otvorene serije pusaka, dok zbir
+    oruzja vojske i tih serija ne dostigne 1000, rade se ispred ostalih
+    ugovora iste firme. Kada je hitna serija gotova, preostale rate do roka
+    isporuke placaju se odmah i serija se isporucuje u istom potezu; bez novca
+    u budzetu vojske ostaje ugovoreni rok. Prednost prestaje krajem rata. Cijena
+    i kolicina ugovora se ne mijenjaju. Trziste: kategorija sa ozbiljnom
+    nestasicom u kojoj su najvise 2 proizvodjaca, racunajuci i firme koje vec
+    pripremaju ulazak, dobija isti dodatak koristi ulaska kao ispraznjena
+    kategorija (REQ-SW-237), a u oba slucaja rizik ulaska se racuna upola.
+    Ulazak najavljen u istoj sjednici vide firme koje odlucuju poslije.
+
+- id: REQ-SW-775
+  name: Glasanje clanica o prijemu drzave nastale ustankom protiv clanice
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #140. Dopunjava REQ-SW-733. Kada u konfederaciju zeli drzava nastala
+    ustankom protiv sadasnje clanice, AI clanica glasa po podrsci umjesto po
+    samom odnosu: odnos sa kandidatom, umanjen za polovinu pozitivnog odnosa
+    sa napadnutom clanicom, uz pomak od -10 do +10 po stavu prema
+    konfederaciji (powerBias / 5; separatisticka clanica uvijek -10). Za je
+    ako je podrska bar 50 i nije u ratu sa kandidatom. Napadnuta clanica glasa
+    samo po svom odnosu sa kandidatom. Ranija podrska strani u ratu ne
+    racuna se posebno jer vec mijenja odnose. Clanicu koju vodi igrac odlucuje
+    igrac. Uslov mira i opstanka od 12 mjeseci i potrebne 2/3 glasova ostaju.
+    Konfederacija ostaje van ranije zapocetog rata i moze ponuditi posredovanje.

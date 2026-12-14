@@ -1,6 +1,7 @@
-import { JOIN_VOTE_KIND, tallyJoinVotes } from '../../../../shared/confederation/index.js';
+import { JOIN_VOTE_KIND, normalizeMemberStance, resolveUprisingSupport, tallyJoinVotes } from '../../../../shared/confederation/index.js';
 import { PENDING_DECISION_STATUS } from '../../../../shared/government/index.js';
 import { all } from '../../config/database.js';
+import { listConfederationUprisings } from '../../repositories/confederation/uprisingConfederationRepository.js';
 import { areStatesAtWar } from '../../repositories/diplomacy/diplomacyAccessRepository.js';
 import { listRelationRows } from '../../repositories/diplomacy/relationRepository.js';
 import { listDecisionsByKindSince, resolvePendingDecision } from '../../repositories/government/pendingDecisionRepository.js';
@@ -9,7 +10,7 @@ import { listDecisionsByKindSince, resolvePendingDecision } from '../../reposito
 // dobija odluku confederation_join_vote; potvrda je glas za, a odbijena, istekla ili neodgovorena nije podrska.
 async function listMembers(simulationId, confederationId) {
   return all(
-    `SELECT s.id, s.name, s.player_id FROM simulation_confederation_members m
+    `SELECT s.id, s.name, s.player_id, m.power_bias, m.independence_desire FROM simulation_confederation_members m
      INNER JOIN simulation_states s ON s.id = m.member_state_id
      WHERE m.simulation_id = ? AND m.confederation_state_id = ? ORDER BY s.id;`,
     [simulationId, confederationId]
@@ -31,20 +32,34 @@ function playerVoteOf(member, votes, joinDecision) {
   return vote?.status === PENDING_DECISION_STATUS.PENDING ? 'open' : 'no';
 }
 
+function relationsOf(rows, stateId) {
+  const relations = new Map();
+  rows.forEach((row) => {
+    if (row.stateAId === stateId) relations.set(row.stateBId, row.value);
+    if (row.stateBId === stateId) relations.set(row.stateAId, row.value);
+  });
+  return relations;
+}
+
 // joinDecision: odluka confederation_join ili null za procjenu prije zahtjeva.
 async function loadJoinTally(simulationId, confederationId, candidateId, joinDecision = null) {
   const votes = await listVotes(simulationId, joinDecision);
-  const relations = new Map();
-  (await listRelationRows(simulationId)).forEach((row) => {
-    if (row.stateAId === candidateId) relations.set(row.stateBId, row.value);
-    if (row.stateBId === candidateId) relations.set(row.stateAId, row.value);
-  });
+  const rows = await listRelationRows(simulationId);
+  const relations = relationsOf(rows, candidateId);
+  // Kandidat nastao ustankom protiv sadasnje clanice (REQ-SW-775).
+  const [uprising] = await listConfederationUprisings(simulationId, { stateId: candidateId, confederationId });
+  const attackedRelations = uprising ? relationsOf(rows, Number(uprising.targetId)) : null;
   const members = [];
   for (const member of await listMembers(simulationId, confederationId)) {
     const stateId = Number(member.id);
     if (stateId === candidateId) continue;
+    const relation = relations.get(stateId) ?? 0;
+    const support = attackedRelations ? resolveUprisingSupport({
+      relation, attackedRelation: attackedRelations.get(stateId) ?? 0, isAttacked: stateId === Number(uprising.targetId),
+      stance: normalizeMemberStance({ powerBias: member.power_bias, independenceDesire: member.independence_desire }).stance
+    }) : relation;
     members.push({
-      stateId, name: member.name, relation: relations.get(stateId) ?? 0,
+      stateId, name: member.name, relation, support,
       atWar: await areStatesAtWar(simulationId, stateId, candidateId),
       playerVote: playerVoteOf(member, votes, joinDecision)
     });

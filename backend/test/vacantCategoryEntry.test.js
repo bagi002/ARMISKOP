@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { buildStrategicOptions } from '../src/companies/agent/agentStrategicOptions.js';
-import { isVacantCategory } from '../src/companies/portfolioPolicy.js';
+import { isUnderservedCategory, isVacantCategory } from '../src/companies/portfolioPolicy.js';
 
 // REQ-SW-237: ulazak u kategoriju bez proizvodjaca uz ozbiljnu nestasicu dobija blag dodatak korisnosti.
 const WEIGHTS = { profit: 0.3, growth: 0.25, safety: 0.15, reliability: 0.1, innovation: 0.2 };
@@ -33,17 +33,31 @@ test('ispraznjena kategorija trazi da niko ne proizvodi i ozbiljnu nestasicu', (
 });
 
 test('ulazak u ispraznjenu kategoriju dobija dodatak koristi rasta i profita', () => {
-  const severeWithProducer = aircraftEntry({ ...AIRCRAFT, producers: 1, supply: { shortage: true, severe: true } });
+  const severeWithProducer = aircraftEntry({ ...AIRCRAFT, producers: 3, supply: { shortage: true, severe: true } });
   const severeVacant = aircraftEntry({ ...AIRCRAFT, producers: 0, supply: { shortage: true, severe: true } });
   assert.equal(severeWithProducer.vacant, false);
   assert.equal(severeVacant.vacant, true);
   assert.match(severeVacant.reason, /bez proizvodjaca/);
   const attractivenessShift = 0.25 * (severeVacant.score - severeWithProducer.score) + 0.3 * 0.2 * (severeVacant.attractiveness - severeWithProducer.attractiveness);
   const bonus = severeVacant.utility - severeWithProducer.utility - attractivenessShift;
-  assert.ok(Math.abs(bonus - (0.25 * 0.1 + 0.3 * 0.1)) < 0.001);
+  // Dodatak koristi i polovina rizika ulaska (REQ-SW-774).
+  assert.ok(bonus > 0.25 * 0.1 + 0.3 * 0.1);
 });
 
 test('bez ozbiljne nestasice nema dodatka iako niko ne proizvodi', () => {
   const option = aircraftEntry({ ...AIRCRAFT, producers: 0, supply: { shortage: true, severe: false } });
   assert.equal(option.vacant, false);
+});
+
+test('premalo proizvodjaca uz ozbiljnu nestasicu: najavljeni ulasci zatvaraju povlasticu (REQ-SW-774)', () => {
+  const severe = { shortage: true, severe: true };
+  assert.equal(isUnderservedCategory({ producers: 1, supply: severe }), true);
+  assert.equal(isUnderservedCategory({ producers: 1, entrants: 1, supply: severe }), true);
+  assert.equal(isUnderservedCategory({ producers: 1, entrants: 2, supply: severe }), false);
+  assert.equal(isUnderservedCategory({ producers: 3, supply: severe }), false);
+  assert.equal(isUnderservedCategory({ producers: 1, supply: { shortage: true, severe: false } }), false);
+  const few = aircraftEntry({ ...AIRCRAFT, producers: 1, supply: severe });
+  const crowded = aircraftEntry({ ...AIRCRAFT, producers: 1, entrants: 2, supply: severe });
+  assert.match(few.reason, /premalo proizvodjaca/);
+  assert.ok(few.utility > crowded.utility);
 });

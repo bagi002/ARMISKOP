@@ -43,6 +43,7 @@ export * from './guerrillaWeaponPolicy.js';
 export * from './exileControlPolicy.js';
 export * from './exileKinGrowthPolicy.js';
 export * from './foreignTreatyPolicy.js';
+export * from './foreignPassagePolicy.js';
 export * from './foreignResolutionVotePolicy.js';
 export * from './foreignUnProposalPolicy.js';
 export * from './foreignConsentPolicy.js';
