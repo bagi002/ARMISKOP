@@ -5,6 +5,7 @@ import {
 import { findMandateOption, generalPost } from '../../../../shared/government/index.js';
 import { resolveUnitTypeLabel } from '../../../../shared/weapons/unitFormationPolicy.js';
 import { cachedInPhase } from '../../repositories/cache/phaseCache.js';
+import { loadStateWeaponRoom } from '../../repositories/confederation/memberWeaponLimitRepository.js';
 import { listPostMandateRows } from '../../repositories/government/mandateRepository.js';
 import { loadGeneralWorld } from '../../repositories/general/generalWorldRepository.js';
 import { loadGeneralArmy } from '../../repositories/general/generalArmyRepository.js';
@@ -55,6 +56,8 @@ async function loadGeneralContext(simulationId, armyId, stateId, { offers = fals
   if (offers) {
     army.offers = await cachedInPhase(`generalOffers:${simulationId}:${stateId}`, () => loadBestOffers(simulationId, stateId));
   }
+  // Clanica KF planira i trazi budzet samo za naoruzanje koje joj je dozvoljeno (REQ-SW-756).
+  army.weaponRoom = await loadStateWeaponRoom(simulationId, stateId);
   applyForcePlan(army, worldData, { growth: growth && { ...growth, obligations: Number(budget?.obligations?.total ?? 0) } });
   return { world: worldData, army, budget };
 }

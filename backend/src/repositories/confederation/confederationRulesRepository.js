@@ -2,6 +2,14 @@ import { all, run } from '../../config/database.js';
 import { normalizeMemberRules } from '../../../../shared/confederation/memberRulesPolicy.js';
 import { armySoldiersSql } from '../simulationArmySoldiersSql.js';
 
+function parseWeaponLimits(text) {
+  try {
+    return text ? JSON.parse(text) : null;
+  } catch {
+    return null;
+  }
+}
+
 // Pravila + kontinuum stava clanice (REQ-SW-611 / REQ-SW-669).
 
 function mapRules(row) {
@@ -9,6 +17,7 @@ function mapRules(row) {
     unAllowed: Number(row.un_allowed ?? 1) === 1,
     armyAllowed: Number(row.army_allowed ?? 1) === 1,
     armyLimit: row.army_limit === null || row.army_limit === undefined ? null : Number(row.army_limit),
+    weaponLimits: parseWeaponLimits(row.weapon_limits),
     powerBias: row.power_bias,
     independenceDesire: row.independence_desire,
     powerFocus: row.power_focus,
@@ -18,6 +27,7 @@ function mapRules(row) {
     unAllowed: true,
     armyAllowed: true,
     armyLimit: null,
+    weaponLimits: null,
     powerBias: 0,
     independenceDesire: 40,
     powerFocus: 'republic',
@@ -27,7 +37,7 @@ function mapRules(row) {
 
 async function findMemberRules(simulationId, stateId) {
   const [row] = await all(
-    `SELECT scm.confederation_state_id, scm.contribution_percent, scm.un_allowed, scm.army_allowed, scm.army_limit,
+    `SELECT scm.confederation_state_id, scm.contribution_percent, scm.un_allowed, scm.army_allowed, scm.army_limit, scm.weapon_limits,
             scm.power_focus, scm.independence_stance, scm.power_bias, scm.independence_desire, scm.stance_locked,
             conf.name AS confederation_name,
             (SELECT COUNT(*) FROM simulation_un_memberships m
@@ -65,7 +75,7 @@ async function countStateSoldiers(simulationId, stateId) {
 
 async function listConfederationRules(simulationId, confederationStateId) {
   const rows = await all(
-    `SELECT scm.member_state_id, s.name, scm.contribution_percent, scm.un_allowed, scm.army_allowed, scm.army_limit,
+    `SELECT scm.member_state_id, s.name, scm.contribution_percent, scm.un_allowed, scm.army_allowed, scm.army_limit, scm.weapon_limits,
             scm.power_focus, scm.independence_stance, scm.power_bias, scm.independence_desire,
             (SELECT COUNT(*) FROM simulation_armies a WHERE a.simulation_id = scm.simulation_id AND a.state_id = scm.member_state_id) AS army_count,
             (SELECT COALESCE(SUM((${armySoldiersSql('a.id')})), 0) FROM simulation_armies a
@@ -92,9 +102,12 @@ async function saveMemberRules(simulationId, confederationStateId, memberStateId
   const normalized = normalizeMemberRules(rules);
   if (normalized.error) throw new Error(normalized.error);
   const value = normalized.rules;
+  // weaponLimits izostavljen = limiti po tipu ostaju kakvi jesu (REQ-SW-754).
+  const weaponLimits = value.weaponLimits ? JSON.stringify(value.weaponLimits) : null;
   await run(
     `UPDATE simulation_confederation_members
         SET un_allowed = ?, army_allowed = ?, army_limit = ?,
+            weapon_limits = CASE WHEN ? THEN ? ELSE weapon_limits END,
             power_focus = ?, independence_stance = ?,
             power_bias = ?, independence_desire = ?
       WHERE simulation_id = ? AND confederation_state_id = ? AND member_state_id = ?;`,
@@ -102,6 +115,8 @@ async function saveMemberRules(simulationId, confederationStateId, memberStateId
       value.unAllowed ? 1 : 0,
       value.armyAllowed ? 1 : 0,
       value.armyLimit,
+      value.weaponLimits === undefined ? 0 : 1,
+      weaponLimits,
       value.powerFocus,
       value.independence,
       value.powerBias,
@@ -150,6 +165,7 @@ export {
   countStateSoldiers,
   findMemberRules,
   listConfederationRules,
+  parseWeaponLimits,
   saveMemberRules,
   saveMemberStance,
   saveMemberStanceLock

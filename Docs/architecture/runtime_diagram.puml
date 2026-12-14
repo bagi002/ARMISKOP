@@ -4954,4 +4954,20 @@ UniRepo737 --> Turn737 : upkeepStateId (konfederacija dok je vlasnik clanica, in
 Turn737 -> Turn737 : odrzavanje i rashod na teret upkeepStateId
 UniRepo737 --> Forecast737 : upkeepStateId (ista procjena)
 
+' REQ-SW-754 / 755 / 756: pregovor i primjena limita po tipu naoruzanja
+participant "AI clanica / igrac" as Member755
+participant "confederationBalancePolicy" as Balance755
+participant "weaponLimitPolicy" as Weapon755
+participant "memberWeaponLimitRepository" as WeaponRepo755
+participant "general / nabavka" as General756
+Member755 -> Balance755 : zahtjev: vojnici + weaponLimits
+Balance755 -> Weapon755 : grantWeaponLimits (spremnost, naoruzanje KF)
+Weapon755 --> Balance755 : tipovi iznad praga, mali korak do plafona
+Balance755 -> WeaponRepo755 : prihvacena pravila -> weapon_limits
+General756 -> WeaponRepo755 : loadStateWeaponRoom (plan i budzet)
+General756 -> WeaponRepo755 : ensureWeaponsAllowedByConfederation (potpis)
+alt preko limita
+  WeaponRepo755 --> General756 : 409 confederation_weapon_denied
+end
+
 @enduml

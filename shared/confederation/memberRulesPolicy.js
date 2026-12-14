@@ -1,4 +1,5 @@
 import { DEFAULT_MEMBER_STANCE, describeMemberStance, normalizeMemberStance } from './memberStancePolicy.js';
+import { describeWeaponLimits, normalizeWeaponLimits } from './weaponLimitPolicy.js';
 
 // Pravila konfederacije po republici (REQ-SW-611 / REQ-SW-668 / REQ-SW-669).
 // unAllowed / armyAllowed / armyLimit + kontinuum stava (powerBias, independenceDesire).
@@ -28,12 +29,16 @@ function normalizeMemberRules(raw = {}) {
   if (limit.error) return limit;
   const stance = normalizeMemberStance(raw);
   if (stance.error) return stance;
+  const weapons = normalizeWeaponLimits(raw.weaponLimits);
+  if (weapons.error) return weapons;
   const armyAllowed = raw.armyAllowed === undefined ? true : Boolean(raw.armyAllowed);
   return {
     rules: {
       unAllowed: raw.unAllowed === undefined ? true : Boolean(raw.unAllowed),
       armyAllowed,
       armyLimit: armyAllowed ? limit.limit : null,
+      // Izostavljeno polje znaci da se limiti po tipu ne mijenjaju (REQ-SW-754).
+      ...(raw.weaponLimits === undefined ? {} : { weaponLimits: weapons.limits }),
       ...stance.stance
     }
   };
@@ -62,7 +67,7 @@ function describeMemberRules(rules) {
     : value.armyLimit === null
       ? 'vojska bez ogranicenja'
       : `najvise ${Number(value.armyLimit).toLocaleString('sr-RS')} vojnika`;
-  return `${value.unAllowed ? 'smije u UN' : 'bez UN'} · ${army} · ${describeMemberStance(value)}`;
+  return `${value.unAllowed ? 'smije u UN' : 'bez UN'} · ${army}${value.armyAllowed && value.weaponLimits ? ` · ${describeWeaponLimits(value.weaponLimits)}` : ''} · ${describeMemberStance(value)}`;
 }
 
 function legacyArmyCountToSoldiers(limit) {

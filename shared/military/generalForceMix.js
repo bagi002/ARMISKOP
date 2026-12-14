@@ -47,12 +47,18 @@ function reduceLag(lags, race, unitType) {
   if (entry && lags[unitType]) lags[unitType] = Math.max(0, lags[unitType] - entry.perUnit / entry.target);
 }
 
+// KF clanici vise ne dozvoljava nijedan komad tog tipa (REQ-SW-756).
+function isWeaponBlocked(army, category) {
+  return Boolean(army.weaponRoom) && (army.weaponRoom[category] ?? Infinity) <= 0;
+}
+
 // Rod je dostupan kada se njegovo kljucno naoruzanje moze kupiti, ili kada Rezerva i ugovori pokrivaju bar
 // najmanju jedinicu (REQ-SW-503): jedan avion bez ponude na marketu ne drzi plan i novac vojske zarobljenim.
 function isObtainable(army, unitType) {
   const key = HEAVY_UNIT_TYPES.find((entry) => entry.unitType === unitType)?.category;
-  if (!key || !army.offers) return true;
-  if (army.offers[key]) return true;
+  if (!key) return true;
+  const blocked = isWeaponBlocked(army, key);
+  if (!blocked && (!army.offers || army.offers[key])) return true;
   const perHundred = STAFFING_TABLE[unitType]?.[key] ?? 0;
   const held = (army.reserveCounts?.[key] ?? 0) + (army.pendingByCategory?.[key] ?? 0);
   return perHundred > 0 && Math.floor((held * 100) / perHundred) >= PERSONNEL_LIMITS.min;
@@ -124,11 +130,11 @@ function resolveForceTenders(army, world) {
   const counts = countUnitTypes(army);
   const lags = world ? resolveRaceLags(resolveForceTarget(world).race) : {};
   const open = new Set(army.openTenderCategories ?? []);
-  return HEAVY_UNIT_TYPES.filter(({ unitType, category }) => !open.has(category) && !isObtainable(army, unitType)
+  return HEAVY_UNIT_TYPES.filter(({ unitType, category }) => !open.has(category) && !isWeaponBlocked(army, category) && !isObtainable(army, unitType)
     && ((REQUIRED_TYPES.includes(unitType) && counts[unitType] === 0) || (lags[unitType] ?? 0) > 0))
     .map(({ unitType, category }) => {
       const held = (army.reserveCounts?.[category] ?? 0) + (army.pendingByCategory?.[category] ?? 0);
-      return { unitType, category, quantity: Math.max(1, unitWeapons(unitType)[category] - held) };
+      return { unitType, category, quantity: Math.min(army.weaponRoom?.[category] ?? Infinity, Math.max(1, unitWeapons(unitType)[category] - held)) };
     });
 }
 

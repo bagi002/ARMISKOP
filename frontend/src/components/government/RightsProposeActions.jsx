@@ -1,5 +1,8 @@
 import { CONTRIBUTION_BASIS_LABEL } from '../../utils/memberRightsUi';
 import { useState } from 'react';
+import { normalizeWeaponLimits } from '../../../../shared/confederation/weaponLimitPolicy.js';
+import { weaponLimitFields } from '../../utils/confederationRulesUi';
+import WeaponLimitFields from '../state/WeaponLimitFields';
 import { GameButton } from '../ui';
 
 // Predlog uslova clanice ka KF (REQ-SW-662): doprinos i prava, zatim salje premijeru.
@@ -14,8 +17,11 @@ function RightsProposeActions({ decision, busy, onAnswer, deferButton }) {
   const [armyLimit, setArmyLimit] = useState(
     currentRules.armyLimit == null ? '' : String(currentRules.armyLimit)
   );
+  const [weapons, setWeapons] = useState(() => weaponLimitFields(currentRules));
+  const hasWeaponLimits = Object.keys(weapons).length > 0;
+  const weaponRequest = normalizeWeaponLimits(weapons);
   const percent = Number(contribution);
-  const valid = contribution !== '' && Number.isFinite(percent) && percent >= 0 && percent <= 100;
+  const valid = contribution !== '' && Number.isFinite(percent) && percent >= 0 && percent <= 100 && !weaponRequest.error;
 
   const submit = () => {
     if (!valid) return;
@@ -24,7 +30,8 @@ function RightsProposeActions({ decision, busy, onAnswer, deferButton }) {
       rules: {
         unAllowed,
         armyAllowed,
-        armyLimit: armyAllowed && armyLimit !== '' ? Number(armyLimit) : null
+        armyLimit: armyAllowed && armyLimit !== '' ? Number(armyLimit) : null,
+        ...(hasWeaponLimits ? { weaponLimits: weaponRequest.limits } : {})
       }
     });
   };
@@ -51,6 +58,14 @@ function RightsProposeActions({ decision, busy, onAnswer, deferButton }) {
             onChange={(event) => setArmyLimit(event.target.value)} />
         </label>
       ) : null}
+      {armyAllowed && hasWeaponLimits ? (
+        <fieldset className="member-weapon-limits">
+          <legend>Najvise teskog naoruzanja: KF najlakse daje oklopna vozila, a najteze avione</legend>
+          <WeaponLimitFields values={weapons} disabled={busy}
+            onChange={(category, value) => setWeapons((current) => ({ ...current, [category]: value }))} />
+        </fieldset>
+      ) : null}
+      {weaponRequest.error ? <p className="form-message error" role="alert">{weaponRequest.error}</p> : null}
       <div className="gov-decision-buttons">
         <GameButton variant="primary" disabled={busy || !valid} onClick={submit}>Posalji premijeru KF</GameButton>
         <GameButton variant="ghost" disabled={busy} onClick={() => onAnswer('reject')}>Preskoci ovaj put</GameButton>

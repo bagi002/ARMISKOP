@@ -24,6 +24,7 @@
 .gov-decision-buttons { display: flex; flex-wrap: wrap; gap: var(--ui-space-2); }
 .gov-decision-field { display: grid; gap: 4px; color: var(--ui-dim); font: 10px var(--ui-font-mono); text-transform: uppercase; letter-spacing: 0.1em; }
 .gov-decision-field input { width: 100%; }
+.member-weapon-limits { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: var(--ui-space-2); margin: 8px 0 0; padding: 8px; border: 1px solid var(--ui-line); grid-column: 1 / -1; }
 .gov-decision-check {
   display: flex; align-items: center; gap: 0.5rem;
   color: var(--ui-ink-soft); font: 0.9rem var(--ui-font-body); text-transform: none; letter-spacing: 0;

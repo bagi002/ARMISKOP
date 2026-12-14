@@ -1,4 +1,5 @@
-import { run } from '../config/database.js';
+import { all, run } from '../config/database.js';
+import { ensureTransferAllowedByConfederation } from './confederation/memberWeaponLimitRepository.js';
 import { findSimulationArmyStructureById } from './simulationArmyStructureReadRepository.js';
 import {
   ensureArmyGroupInSimulation,
@@ -85,6 +86,11 @@ async function transferSimulationArmyGroupToArmy(simulationId, armyId, groupId, 
   await ensureGroupCanLeaveArmy(simulationId, armyId, groupId, groupRows, movedGroupIds);
   await ensureTargetArmyForTransfer(simulationId, armyId, payload.targetArmyId);
   await ensureTargetHoldingGroupForTransfer(simulationId, payload.targetArmyId, payload.targetParentGroupId);
+  const movedStacks = await all(
+    `SELECT category, quantity FROM simulation_army_weapon_stacks WHERE simulation_id = ? AND group_id IN (${movedGroupIds.map(() => '?').join(', ')});`,
+    [simulationId, ...movedGroupIds]
+  );
+  await ensureTransferAllowedByConfederation(simulationId, armyId, payload.targetArmyId, movedStacks);
   const wasZone = resolveGroupZone(resolveGroupZones(groupRows), groupId);
   ensureZoneNotChanging(wasZone);
   if (payload.targetParentGroupId !== null && payload.targetParentGroupId !== undefined) {

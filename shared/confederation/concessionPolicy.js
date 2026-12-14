@@ -2,6 +2,8 @@
 // KF nikad ne daje sve odjednom: doprinos pada za nekoliko procentnih poena, vojska raste u malim
 // koracima srazmjerno vojsci KF i nikad ne prelazi mali dio vojske KF; UN i vojska bez ogranicenja
 // se nikad ne daju kao kontra. scale 0..1 je spremnost KF iz bargainingPolicy (REQ-SW-745).
+import { effectiveWeaponLimits, grantWeaponLimits, sameWeaponLimits } from './weaponLimitPolicy.js';
+
 const CONCESSION_LIMITS = Object.freeze({
   contributionStepMin: 2,
   contributionStepMax: 8,
@@ -53,7 +55,8 @@ function normalizeCurrentRules(rules) {
   return {
     unAllowed: Boolean(rules?.unAllowed),
     armyAllowed,
-    armyLimit: armyAllowed && limit !== null && limit !== undefined ? Number(limit) : null
+    armyLimit: armyAllowed && limit !== null && limit !== undefined ? Number(limit) : null,
+    weaponLimits: effectiveWeaponLimits({ armyAllowed, weaponLimits: rules?.weaponLimits ?? null })
   };
 }
 
@@ -84,6 +87,8 @@ function buildConcessionCounter(request, {
   currentContribution,
   currentRules,
   confederationSoldiers,
+  confederationWeapons,
+  willingness = 0,
   scale = 0,
   allowArmy = true
 } = {}) {
@@ -101,7 +106,11 @@ function buildConcessionCounter(request, {
       ? grantArmy(request.rules, current, { scale, confederationSoldiers })
       : { armyAllowed: current.armyAllowed, armyLimit: current.armyLimit };
     // UN se nikad ne daje kontrom, a vec dato pravo se ne oduzima.
-    extras.rules = { ...request.rules, unAllowed: current.unAllowed, ...army };
+    // Tesko naoruzanje po tipu (REQ-SW-755) samo uz dozvoljenu vojsku; bez spremnosti ostaje trenutni limit.
+    const weaponLimits = allowArmy && army.armyAllowed
+      ? grantWeaponLimits(request.rules.weaponLimits, current, { willingness, confederationWeapons })
+      : current.weaponLimits;
+    extras.rules = { ...request.rules, unAllowed: current.unAllowed, ...army, weaponLimits };
   }
   return extras;
 }
@@ -111,7 +120,8 @@ function counterChangesAnything(counter, { currentContribution, currentRules } =
   if (counter.contributionPercent !== undefined && counter.contributionPercent !== clampPercent(currentContribution)) return true;
   if (!counter.rules) return false;
   const current = normalizeCurrentRules(currentRules);
-  return counter.rules.armyAllowed !== current.armyAllowed || counter.rules.armyLimit !== current.armyLimit;
+  return counter.rules.armyAllowed !== current.armyAllowed || counter.rules.armyLimit !== current.armyLimit
+    || !sameWeaponLimits(counter.rules.weaponLimits, current.weaponLimits);
 }
 
 export {

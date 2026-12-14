@@ -1,3 +1,5 @@
+import { describeWeaponLimits } from '../../../shared/confederation/weaponLimitPolicy.js';
+
 // Ogranicenja KF prema clanici kao redovi sa tonom (REQ-SW-646, REQ-SW-722): koristi kartica Prava i lista svih clanica.
 // rights: { contributionPercent, unAllowed, armyAllowed, armyLimit, isUnMember }.
 const CONTRIBUTION_BASIS_LABEL = '% bruto prihoda poteza';
@@ -24,7 +26,11 @@ function memberRightsRows(rights) {
       tone: contribution >= 75 ? 'red' : contribution >= 40 ? 'gold' : 'neutral'
     },
     { key: 'un', label: 'Clanstvo u UN', ...un },
-    { key: 'army', label: 'Sopstvena vojska', ...army }
+    { key: 'army', label: 'Sopstvena vojska', ...army },
+    ...(rights.armyAllowed && rights.weaponLimits ? [{
+      key: 'weapons', label: 'Tesko naoruzanje', value: `Najvise: ${describeWeaponLimits(rights.weaponLimits)}`,
+      short: describeWeaponLimits(rights.weaponLimits), tone: 'gold'
+    }] : [])
   ];
 }
 
