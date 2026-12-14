@@ -18,7 +18,7 @@ async function loadHandoverContext(simulationId, map) {
   const [wars, compositions, nationalityByState, cities, players, peaceKept, offers] = await Promise.all([
     listActiveWarSides(simulationId), loadCityCompositions(simulationId), loadStateNationalityMap(simulationId),
     all('SELECT id, name, map_cell FROM simulation_cities WHERE simulation_id = ? AND map_cell IS NOT NULL;', [simulationId]),
-    all('SELECT id FROM simulation_states WHERE simulation_id = ? AND player_id IS NOT NULL;', [simulationId]),
+    all('SELECT id FROM simulation_states WHERE simulation_id = ? AND player_id IS NOT NULL AND absorbed_into_state_id IS NULL;', [simulationId]),
     loadPeaceKeptCells(simulationId), loadFederalOfferHistory(simulationId)
   ]);
   return {
