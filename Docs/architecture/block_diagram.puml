@@ -2900,7 +2900,7 @@ ClaimUsers711 --> Claim711
 ' REQ-SW-727: stednja za novi univerzitet
 component "educationMinisterSave\n(preview + markUniversitySave; REQ-SW-727)" as EduSave727
 component "educationMinisterPlanner\n(saveFirst / break na rezervi; bez viska)" as EduPlan727
-component "educationMinisterGoals\n(runNewUniversity: jedan grad, Stedi za…)" as EduGoals727
+component "educationMinisterGoals\n(runNewUniversity: jedan grad, Stedi za…;\nclanica bez univerziteta prva, i ispod praga - REQ-SW-746)" as EduGoals727
 EduPlan727 --> EduSave727
 EduPlan727 --> EduGoals727
 EduGoals727 --> EduSave727

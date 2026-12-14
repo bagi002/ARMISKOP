@@ -1249,6 +1249,8 @@ Mapa je samo vizualizacija: km2 drzava ostaju osnova za prihod, UN, rangiranja i
   ostavlja u kasi novac za odrzavanje univerziteta u tom potezu; zatvoreni univerziteti (okupirani gradovi) se preskacu.
   Kada "Novi univerzitet" fali samo novac, ministar stedi kasu do cijene (samo cuvanje nivoa smije trositi; bez faze
   viska) i u izvjestaju pise "Stedi za univerzitet u gradu X: imamo A od B EUR" (REQ-SW-717).
+  Drzava ili clanica konfederacije bez ijednog univerziteta dobija prvi u svom najvecem gradu i ispod praga
+  stanovnistva; to smije i savezni ministar za clanicu, i takva clanica ima prednost pred drugim gradovima (REQ-SW-746).
 - Pregled za sledeci potez racuna se uzivo istim planerom kao potez (`shared/government/ministryDirectiveRegistry.js`)
   dok menjas podesavanja; linija "Prosli potez" (i oznaka u detalju fabrike za industriju) pokazuju sta je ministar uradio.
 - Ovi mandati su od paketa A opcije `industry.invest`, `infrastructure.build` i `education.invest` (vidi "Mandati v2").

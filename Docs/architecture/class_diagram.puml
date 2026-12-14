@@ -11502,7 +11502,8 @@ PlanLiveCities712 --> PresetCityProjection710
 
 ' REQ-SW-727: rezervacija kase za novi univerzitet
 class EducationMinisterSave727 <<module>> {
-  +pickNewUniversityCities(plan, goal)
+  +pickNewUniversityCities(plan, goal)  ' prvo najveci grad drzave/clanice bez univerziteta (REQ-SW-746)
+  -statesWithoutUniversity(plan)
   +resolveUniversitySavePreview(plan, directive)
   +markUniversitySave(plan, city, cost)
 }

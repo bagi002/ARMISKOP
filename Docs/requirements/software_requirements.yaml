@@ -13978,3 +13978,21 @@
     prikazuje moc u pregovorima i sta KF sada nudi (nista / samo budzet /
     budzet i vojska u malom koraku). Partija 253 ne trazi novu ispravku:
     ishodi poteza 88/89 po ovom modelu su isti kao ispravka iz REQ-SW-744.
+
+- id: REQ-SW-746
+  name: Savezni ministar gradi prvi univerzitet clanice i ispod praga stanovnistva
+  status: In Review
+  refines: REQ-003
+  description: >
+    Issue #25 (odluka vlasnika 14.12.2026). Cilj "Novi univerzitet" (REQ-SW-314,
+    REQ-SW-727) bira kandidate jednim pravilom (pickNewUniversityCities) i za
+    gradnju i za stednju: prvo najveci slobodan (neokupiran, bez univerziteta)
+    grad svake drzave u obuhvatu plana - drzava i, za saveznog ministra,
+    clanice konfederacije (REQ-SW-461) - koja nema nijedan univerzitet u
+    neokupiranom gradu, bez obzira na prag stanovnistva cilja; zatim ostali
+    gradovi bez univerziteta od praga navise, po broju stanovnika. Tako savezna
+    vlast moze izgraditi prvi univerzitet clanice ciji je najveci grad ispod
+    praga (npr. Sarajevo ~19.000 kod praga 30.000), a clanica bez univerziteta
+    ima prednost pred drugim velikim gradom. Clanica koja vec ima univerzitet
+    ne dobija drugi ispod praga. Za drzavu bez clanica pravilo je isto kao
+    ranije (REQ-SW-715). Cuvanje nivoa i redoslijed stednje ostaju.
