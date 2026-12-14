@@ -12246,7 +12246,9 @@
     foreign.confederation (parametar leaveForKinState, podrazumijevano
     ukljucen) prirodno tezi nezavisnosti kada u partiji postoji bar jedna
     samostalna drzava (nije UN, nije KF, nije clanica KF) sa istom
-    titularnom nacionalnoscu: planConfederation tada bira
+    titularnom nacionalnoscu koja stvarno drzi najmanje jednu celiju mape.
+    Vlada u egzilu bez teritorijalne kontrole ne daje taj razlog za izlazak.
+    Za podobnu drzavu planConfederation bira
     declare_independence (isti tok REQ-SW-523), uz razlog koji navodi
     kin-drzavu. Los odnos sa KF i dalje ima prednost (leaveRelation).
     Igrac/GM i dalje moze rucno proglasiti nezavisnost. Posle nezavisnosti

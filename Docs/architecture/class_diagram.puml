@@ -8665,7 +8665,7 @@ class ForeignTreatyPolicy435 <<shared>> {
 }
 class ForeignConsentPolicy439 <<shared>> {
   +decideAllianceCall / decideCreditRequest / decideCreditOffer / decideConfederationJoin / planConfederation(kinStates)
-  ' REQ-SW-645: leaveForKinState + kinStates → declare_independence
+  ' REQ-SW-645: leaveForKinState + kinStates sa teritorijom → declare_independence
 }
 class PeaceTermsPolicy438 <<shared>> {
   +PEACE_TEMPLATES {1 ceasefire, 2 status_quo, 3 keep_occupied}

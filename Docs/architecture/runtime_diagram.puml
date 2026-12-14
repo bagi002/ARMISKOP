@@ -4327,6 +4327,7 @@ BirthShare642 -> DB : kasa infrastrukture -, udio titularne + (najvise 100)
 EconomyTurn -> EconomyTurn : allocateBirths(rodjeni, shema grada)
 ' REQ-SW-645: clanica KF + kin-drzava iste nacije → nezavisnost pa ujedinjenje
 group REQ-SW-645 kin independence
+  Backend -> Backend : listKinStandaloneStates: samo drzave prisutne u holderByCell
   Backend -> Backend : planConfederation(kinStates): declare_independence
   Backend -> Backend : resolveUnificationBlocker: clanica mora prvo steci nezavisnost
 end
