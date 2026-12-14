@@ -28,6 +28,18 @@ test('ministar industrije posle ciljeva ulaze visak, najvise udio kase po potezu
   assert.equal(surplusCost(off), 0);
 });
 
+test('industrija prvo cuva postojece fabrike i kada je gradnja prva u starom mandatu', () => {
+  const cities = [city(1, 30000, { factories: [{ ...factory(1), xp: 100 }] }), city(2, 20000, { factories: [] })];
+  const build = { key: 'new_factory', enabled: true, threshold: 10 };
+  const keep = { key: 'keep_level', enabled: true };
+  const directive = keeperOf('industry', { investSurplus: false, goals: [build, keep] });
+
+  const plan = (pot, goals = directive.goals) => planMinistry('industry', { pot, cities }, { ...directive, goals });
+  assert.deepEqual(plan(60000).actions.map((action) => action.goal), ['keep_level']);
+  assert.ok(plan(0).skipped.some((entry) => entry.goal === 'keep_level'));
+  assert.deepEqual(plan(60000, [build, { ...keep, enabled: false }]).actions.map((action) => action.goal), ['new_factory']);
+});
+
 test('ministri obrazovanja i infrastrukture ulazu visak kase', () => {
   const education = planMinistry('education', {
     pot: 3000000, upkeep: 0, cities: [city(1, 50000, { universities: [{ id: 1, name: 'Uni', xp: 0, level: 1 }] }), city(2, 20000, { universities: [] })]
@@ -109,4 +121,26 @@ test('vodstvo dize cilj snage iznad najjaceg susjeda', () => {
   assert.equal(strength().gap, 0);
   assert.equal(Math.round(strength({ lead: true }).target), 1100);
   assert.ok(strength({ lead: true }).gap > 0);
+});
+
+// Issue #37 / REQ-SW-748: u fazi viska prva fabrika u gradu bez fabrike ide prije nadogradnji.
+test('visak industrije prvo gradi prvu fabriku u gradu bez fabrike, pa nadogradjuje', () => {
+  const cities = [
+    city(1, 300000, { factories: [factory(1), factory(2)] }),
+    city(2, 150000, { factories: [] }),
+    city(3, 300, { factories: [] })
+  ];
+  const plan = planMinistry('industry', { pot: 2000000, cities }, keeperOf('industry'));
+  const surplus = plan.actions.filter((action) => action.goal === SURPLUS_GOAL);
+  assert.equal(surplus[0]?.type, 'build', JSON.stringify(surplus.slice(0, 3)));
+  assert.equal(surplus[0].cityId, 2);
+  assert.match(surplus[0].reason, /prva fabrika/);
+  assert.ok(!surplus.some((action) => action.type === 'build' && action.cityId === 3), 'premalo nezaposlenih za fabriku');
+  assert.ok(surplus.some((action) => action.type === 'invest'), 'ostatak viska i dalje ide u nadogradnje');
+});
+
+test('prva fabrika iz viska postuje ogranicenje cijene nove fabrike', () => {
+  const cities = [city(1, 300000, { factories: [factory(1)] }), city(2, 150000, { factories: [] })];
+  const plan = planMinistry('industry', { pot: 2000000, cities }, keeperOf('industry', { maxNewFactoryCost: 1 }));
+  assert.ok(!plan.actions.some((action) => action.type === 'build'));
 });

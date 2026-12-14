@@ -35,7 +35,7 @@ const EDUCATION_GOALS = Object.freeze([
 
 const EDUCATION_STYLES = Object.freeze({
   balanced: { label: 'Uravnotezen', hint: 'cuva, polako dize i gradi', budgetSharePercent: 75, goals: ['keep_level', 'finish_level', 'new_university', 'more_graduates', 'labor_shortage'] },
-  keeper: { label: 'Cuvar', hint: 'samo cuva nivoe', budgetSharePercent: 30, goals: ['keep_level'] },
+  keeper: { label: 'Cuvar', hint: 'cuva nivoe univerziteta', budgetSharePercent: 30, goals: ['keep_level'] },
   developer: { label: 'Razvoj', hint: 'sto vise diplomaca', budgetSharePercent: 95, goals: ['keep_level', 'labor_shortage', 'new_university', 'more_graduates', 'finish_level'] }
 });
 

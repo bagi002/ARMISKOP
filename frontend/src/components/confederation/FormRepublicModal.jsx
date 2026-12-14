@@ -1,3 +1,4 @@
+import { CONTRIBUTION_BASIS_LABEL } from '../../utils/memberRightsUi';
 import { useMemo, useState } from 'react';
 import useSimulationMapRecord from '../../hooks/useSimulationMapRecord';
 import useMapBrushStroke from '../../hooks/useMapBrushStroke';
@@ -93,7 +94,7 @@ function FormRepublicModal({ simulationId, confederationStateId, memberStateIds 
           </label>
           <NationalitySelect nationalities={catalog.nationalities} value={nationalityId} disabled={busy} onChange={setNationalityId} />
           <label>
-            Doprinos (%)
+            Doprinos ({CONTRIBUTION_BASIS_LABEL})
             <input type="number" min="0" max="100" value={contribution} disabled={busy}
               onChange={(event) => setContribution(Number(event.target.value))} />
           </label>

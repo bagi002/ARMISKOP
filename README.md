@@ -202,7 +202,7 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
       svih bitaka
     - uvecava budzet svake drzave za 2 * broj teritorija
     - racuna bruto prihod poteza svake drzave (`2 * broj teritorija` + porez gradova + profit fabrika, REQ-SW-124)
-    - primenjuje doprinos clanica ka konfederaciji prema procentu njihovog bruto prihoda poteza
+    - primenjuje doprinos clanica ka konfederaciji prema procentu njihovog bruto prihoda poteza (u interfejsu „% bruto prihoda poteza“)
     - kad konfederacija ostane sa jednom clanicom, automatski se raspada: novac, vojske, teritorija i UN
       stolica prelaze na tu clanicu, a KF prestaje da postoji (REQ-SW-648)
     - naplacuje po jednu aktivnu kreditnu ratu (duznik -> poverilac) za svaki otvoren kredit
@@ -1113,7 +1113,7 @@ Mapa je samo vizualizacija: km2 drzava ostaju osnova za prihod, UN, rangiranja i
     "X% punog". Inzenjeri racionalizacije smanjuju broj potrebnih radnika, pa isti ljudi popunjavaju veci deo
     fabrike i donose veci deo profita;
   - u svakom gradu umire 0.6% stanovnika;
-  - rodjeni se racunaju na nivou celog sveta (stopa 0.3%-0.9%, ponovljiva po simulaciji i potezu) i dele se na
+  - rodjeni na nivou sveta pokrivaju umrle i dodaju blag rast od 0,1% po potezu (najmanje jednog stanovnika ako svet nije prazan) i dele se na
     sve gradove srazmerno `(infrastruktura/100)^2 x (1 - 0.75 x nezaposlenost) x sqrt(stanovnici)`, bez obzira
     na drzavu (grad bez nezaposlenih privlaci 4 puta vise od grada gde su svi nezaposleni);
   - migracije unutar drzave (REQ-SW-123): iz gradova cija je nezaposlenost bar 5 p.p. iznad proseka drzave seli se
@@ -1249,6 +1249,11 @@ Mapa je samo vizualizacija: km2 drzava ostaju osnova za prihod, UN, rangiranja i
   ostavlja u kasi novac za odrzavanje univerziteta u tom potezu; zatvoreni univerziteti (okupirani gradovi) se preskacu.
   Kada "Novi univerzitet" fali samo novac, ministar stedi kasu do cijene (samo cuvanje nivoa smije trositi; bez faze
   viska) i u izvjestaju pise "Stedi za univerzitet u gradu X: imamo A od B EUR" (REQ-SW-717).
+  Drzava ili clanica konfederacije bez ijednog univerziteta dobija prvi u svom najvecem gradu i ispod praga
+  stanovnistva; to smije i savezni ministar za clanicu, i takva clanica ima prednost pred drugim gradovima (REQ-SW-746).
+  Ogranicenje "Najvise u jedan univerzitet" (podrazumevano 200.000 EUR u potezu) raste kada drzavi fali radnika:
+  na pragu cilja "Manjak radnika" (3%) ostaje isto, a linearno do nezaposlenosti 0,5% raste do dvostrukog. Prvi pun
+  nivo i dalje prolazi preko ogranicenja; za sljedeci izvjestaj pokazuje zbir vec ulozenog i cijene (REQ-SW-747).
 - Pregled za sledeci potez racuna se uzivo istim planerom kao potez (`shared/government/ministryDirectiveRegistry.js`)
   dok menjas podesavanja; linija "Prosli potez" (i oznaka u detalju fabrike za industriju) pokazuju sta je ministar uradio.
 - Ovi mandati su od paketa A opcije `industry.invest`, `infrastructure.build` i `education.invest` (vidi "Mandati v2").
@@ -1708,7 +1713,7 @@ Kada su ukljucene sve opcije upravljanja, drzava sama radi i radnje koje je rani
 - Ime koje je igrac sam promijenio se ne dira; zauzeto ime se preskace.
 - Balkan 1960: FNRJ -> SFR Jugoslavija (1963) -> SR Jugoslavija (ostanu 2 republike, vojska postaje Vojska
   Jugoslavije) -> Srbija i Crna Gora (2003); NR republike -> SR (1963) -> Republika ... (1990-92), a pri izlasku
-  iz federacije i svoja vojska (npr. Hrvatska vojska); Republika Bugarska (1990), Helenska Republika (1973),
+  iz federacije i svoja vojska (npr. Hrvatska vojska); Republika Bugarska (1990), Grčka Republika (1973),
   NSR Albanija (1976) i Republika Albanija (1991), SR Rumunija (1965) i Rumunija (1990).
 - Editor mapa: korak Scenario, sekcija **Promjena imena**.
 
@@ -1955,7 +1960,7 @@ node backend/scripts/addSimulationColorSchedule.js 253 --apply
    koje bi update pregazio, ili main koji se razisao), skripta staje sa greskom (exit 1), objasni razlog i sta uraditi,
    i ne dira nista. Ako GitHub nije dostupan (offline), ispisuje upozorenje i pokrece lokalni main.
    Ako update promijeni `package.json`/`package-lock.json`, pokreni `./setup.sh` prije sljedeceg pokretanja.
-   Trenutna verzija igre je **1.1.2** (fajl `VERSION`, `backend/package.json`, `frontend/package.json`);
+   Trenutna verzija igre je **1.2.0** (fajl `VERSION`, `backend/package.json`, `frontend/package.json`);
    `start.sh` ispisuje verziju sa vrha `main` grane.
 3. `start.sh` startuje backend na `http://localhost:3001` i frontend na `http://localhost:5173`,
    ispisuje **Feedback board** (`http://localhost:3001/feedback-board/`) i link na
@@ -2001,7 +2006,23 @@ node backend/scripts/addSimulationCities.js <simulationId> balkan-1997-live --ap
 node backend/scripts/setSimulationGoals.js <simulationId> balkan-1997-2011 --apply
 # samo partija 253: ponistava preuranjene ustupke SFRJ Hrvatskoj (REQ-SW-741); prije upisa ugasi igru
 node backend/scripts/repairCroatiaConcessions253.js --apply
+# samo partija 253: ustupci iz poteza 88/89 po postepenim pravilima (REQ-SW-744, Issue #83)
+node backend/scripts/repairKfConcessions253.js --apply
 ```
+
+### Postepeni ustupci KF clanicama (REQ-SW-744)
+- KF po jednom pregovoru smanjuje doprinos najvise 2-8 procentnih poena (velicina zavisi od pritiska).
+- Vojska clanice raste u koracima 2-6% vojske KF, ukupno najvise 15% vojske KF; nikad bez ogranicenja.
+- UN se nikad ne daje kao kontra; jaka clanica ispod praga dobija mali budzetski ustupak bez vojske.
+
+### Pregovaracka moc clanice (REQ-SW-745)
+- KF se opire ustupcima koliko moze, a nezavisnosti jos vise; ista formula vazi za AI i igraca.
+- Moc clanice = snaga (prema ostalim clanicama) x odlucnost (zelja za nezavisnoscu, teznja republici) x ogorcenje (los odnos).
+- Spremnost KF = moc + dobra volja (dobar odnos lojalne clanice) + prijetnja izlaskom (samo jaka clanica je vjerodostojna) - otpor
+  (osnova, klima clanica, vec dati ustupci). Do 0 odbijanje, zatim samo budzet, od 25% i vojska u malom koraku.
+- Prihvacen zahtjev daje odnosu KF-clanica +3 (odbijen -6). AI KF bira rat na proglasenje nezavisnosti vec ispod odnosa -10
+  (jaka clanica spusta prag ka miru).
+- Kartica "Stav KF prema tebi" pokazuje moc u pregovorima i sta KF sada nudi.
 
 ### Uravnotezen AI budzet (REQ-SW-715)
 - Premijer odmjerava kase po tezini profila x situaciji (nezaposlenost, univerziteti, infrastruktura) - postepeno,
@@ -2684,7 +2705,9 @@ General raspisuje tender samo kada za kategoriju nema nijedne ponude na marketu 
 
 Ministar odbrane racuna odnos snaga prema neprijatelju po poenima i po ljudstvu; kontranapad tek kada je drzava jaca po oba (REQ-SW-505).
 
-Ulaganje viska kase: posle ciljeva mandata ministri industrije, obrazovanja i infrastrukture ulazu ostatak budzeta (najvise 25% kase po potezu) u fazi "Ulaganje viska": nivoi fabrika po povratu i nove fabrike gdje ima nezaposlenih, nivoi univerziteta i univerziteti u manjim gradovima, infrastruktura po rodjenima. Ogranicenje po fabrici/univerzitetu uvijek dozvoljava jedan pun nivo u potezu; u fazi viska se skidaju i limiti po gradu/fabrici/univerzitetu, da novac ne ostane zarobljen kad su obicni ciljevi vec ispunjeni (REQ-SW-506). Kada je trziste rada zategnuto (niska nezaposlenost), AI industrija samo cuva fabrike, premijer stavlja obrazovanje na Razvoj, industrija ne prima priliv viska, a zaglavljeni novac iz Industrije ide Obrazovanju. Infrastruktura i dalje raste: premijer svaki ciklus racuna raise_low/births po prosjeku (i najslabijem gradu) + razmak stila, nije fiksni prag (REQ-SW-532). Premijer svakoj kasi daje samo njenu zelju umanjenu za visak koji vec ima, a priliv preko svih zelja ide ministarstvima koja ga ulazu (industrija, obrazovanje, infrastruktura); ako niko nema invests, fallback je na civilna ministarstva — nikad Vojska ni Spoljni (REQ-SW-507, REQ-SW-549). U ratu Vojska prima priliv preko zelja samo dok kasa nije vec prezasicena; obrazovanje u fazi viska ulaze i djelimicni XP kad pun nivo ne stane u 25% kase. Vojska sa viskom novca posle sustizanja drugih cilja da bude najjaca (1.1 x najjaci susjed), samo kada popuna staje u pola raspolozivog novca i bez povecanja trazenog budzeta (REQ-SW-508); ministar odbrane ostatak nerasporedjenog novca prenosi vojskama po tezini (REQ-SW-509).
+U industriji, ukljuceno Cuvanje nivoa ima prednost nad gradnjom i ulaganjem u rast (REQ-SW-312). Pregled mandata odvojeno prikazuje ciljeve stila i ulaganje viska.
+
+Ulaganje viska kase: posle ciljeva mandata ministri industrije, obrazovanja i infrastrukture ulazu ostatak budzeta (najvise 25% kase po potezu) u fazi "Ulaganje viska": prvo prva fabrika u gradu bez fabrike sa visokom nezaposlenoscu (REQ-SW-748), pa nivoi fabrika po povratu i nove fabrike gdje ima nezaposlenih, nivoi univerziteta i univerziteti u manjim gradovima, infrastruktura po rodjenima. Ogranicenje po fabrici/univerzitetu uvijek dozvoljava jedan pun nivo u potezu; u fazi viska se skidaju i limiti po gradu/fabrici/univerzitetu, da novac ne ostane zarobljen kad su obicni ciljevi vec ispunjeni (REQ-SW-506). Kada je trziste rada zategnuto (niska nezaposlenost), AI industrija samo cuva fabrike, premijer stavlja obrazovanje na Razvoj, industrija ne prima priliv viska, a zaglavljeni novac iz Industrije ide Obrazovanju. Neiskoriscen saldo Infrastrukture iznad rezerve (obaveze i cuvanje za 2 poteza + potrosnja ovog poteza, najmanje 10% kase) ide Industriji kada je nezaposlenost bar 10% i ministru industrije fali novca, inace Obrazovanju; novac se u istom potezu ne vraca kasi iz koje je stigao (REQ-SW-749). Infrastruktura i dalje raste: premijer svaki ciklus racuna raise_low/births po prosjeku (i najslabijem gradu) + razmak stila, nije fiksni prag (REQ-SW-532). Premijer svakoj kasi daje samo njenu zelju umanjenu za visak koji vec ima, a priliv preko svih zelja ide ministarstvima koja ga ulazu (industrija, obrazovanje, infrastruktura); ako niko nema invests, fallback je na civilna ministarstva — nikad Vojska ni Spoljni (REQ-SW-507, REQ-SW-549). U ratu Vojska prima priliv preko zelja samo dok kasa nije vec prezasicena; obrazovanje u fazi viska ulaze i djelimicni XP kad pun nivo ne stane u 25% kase. Vojska sa viskom novca posle sustizanja drugih cilja da bude najjaca (1.1 x najjaci susjed), samo kada popuna staje u pola raspolozivog novca i bez povecanja trazenog budzeta (REQ-SW-508); ministar odbrane ostatak nerasporedjenog novca prenosi vojskama po tezini (REQ-SW-509).
 
 ## Statistika (REQ-003, REQ-SW-500, REQ-SW-631)
 Stranica Statistika pocinje karticom Pregled: ko vodi (StatTile) po svakom pokazatelju, ko najbrze raste i rang lista svih drzava sa svim pokazateljima (sortiranje klikom na zaglavlje, klik na red otvara drzavu). Paneli su GamePanel; prazna stanja EmptyState. Izbor perioda (6, 12 ili svi potezi) vazi za sve kartice; grafikoni podrazumijevano prikazuju najjace drzave i vojske, uz brzi izbor "Top 5". Hronika (REQ-SW-591/631): arhiva je vremenska linija u panelu igre, izdanje ostaje novinski izgled.
@@ -2711,7 +2734,7 @@ Zastita od dvostrukog obracuna poteza (REQ-SW-520): backend obracunava najvise j
 
 Spremnost vojske (REQ-SW-521): opcija generala "Rezervni sastav" drzi spremnu bar polovinu ukupne snage vojske i bar 60% spremne snage najjaceg susjeda (konfederacija se racuna kao jedan blok). Kada je spremna snaga ispod cilja, general aktivira rezervni sastav najblizi granici; u rezervni sastav salje samo visak iznad cilja, najdalje od granice. Ranije se udio racunao od trenutno aktivne snage, pa je vojska svakog poteza slala pola aktivnih jedinica u rezervu.
 
-Univerziteti i trziste rada (REQ-SW-522, REQ-SW-553): dok drzava ima nezaposlenih, racionalizacija samo smanjuje radna mjesta, pa ministar obrazovanja na univerzitetima spusta njenu tezinu (od 5% nezaposlenosti navise na minimum). Nezaposlenost 0% je najjaci signal: mnozilac racionalizacije ide na maksimum 2 (profil racionalizacije na univerzitetima), premijer stavlja obrazovanje na Razvoj / industriju na Cuvar, a cilj "Manjak radnika" (do 3%) trosi kasu na nivoe do 30 i nove univerzitete u manjim gradovima.
+Univerziteti i trziste rada (REQ-SW-522, REQ-SW-553): dok drzava ima nezaposlenih, racionalizacija samo smanjuje radna mjesta, pa ministar obrazovanja na univerzitetima spusta njenu tezinu (od 5% nezaposlenosti navise na minimum). Nezaposlenost do 0,5% (ukljucivo; zaokruzivanje raspodjele radnika ostavlja par nezaposlenih i pri punom kapacitetu) je najjaci signal: mnozilac racionalizacije ide na maksimum 2 (profil racionalizacije na univerzitetima), premijer stavlja obrazovanje na Razvoj / industriju na Cuvar, a cilj "Manjak radnika" (do 3%) trosi kasu na nivoe do 30 i nove univerzitete u manjim gradovima.
 
 ## Task 36 — ostale sekcije Moje drzave (REQ-SW-625)
 Narod, Gradovi, Fabrike, Vojska i Odnosi prate raspored pokazatelji → odluke → izvjestaj.

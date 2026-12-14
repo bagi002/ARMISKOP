@@ -1,9 +1,7 @@
-import { createRandom } from '../map/prng.js';
 import { allocateLargestRemainder } from './largestRemainder.js';
 
 const DEATH_RATE_PER_TURN = 0.006;
-const BIRTH_RATE_MIN = 0.003;
-const BIRTH_RATE_MAX = 0.009;
+const WORLD_POPULATION_GROWTH_RATE = 0.001;
 const BIRTH_WEIGHT_MIN_POPULATION = 100;
 const UNEMPLOYMENT_ATTRACTION_PENALTY = 0.75;
 
@@ -11,9 +9,9 @@ function resolveCityDeaths(population) {
   return Math.min(Math.max(0, population), Math.round(Math.max(0, population) * DEATH_RATE_PER_TURN));
 }
 
-function resolveWorldBirthRate(simulationId, turnNumber) {
-  const random = createRandom(`economy-${simulationId}-turn-${turnNumber}`);
-  return BIRTH_RATE_MIN + random() * (BIRTH_RATE_MAX - BIRTH_RATE_MIN);
+function resolveWorldBirths(population, deaths) {
+  if (population <= 0) return 0;
+  return deaths + Math.max(1, Math.round(population * WORLD_POPULATION_GROWTH_RATE));
 }
 
 // 0% nezaposlenih -> x1, 100% nezaposlenih -> x0.25; linearno izmedju.
@@ -33,17 +31,17 @@ function resolveBirthWeight(city) {
 
 // Rodjeni sveta se dele na sve gradove srazmerno infrastrukturi i zaposlenosti, bez obzira na drzavu.
 function allocateWorldBirths(totalBirths, cities) {
-  return allocateLargestRemainder(totalBirths, cities.map(resolveBirthWeight));
+  const weights = cities.map(resolveBirthWeight);
+  return allocateLargestRemainder(totalBirths, weights.some((weight) => weight > 0) ? weights : cities.map((city) => city.population));
 }
 
 export {
-  BIRTH_RATE_MAX,
-  BIRTH_RATE_MIN,
+  WORLD_POPULATION_GROWTH_RATE,
   DEATH_RATE_PER_TURN,
   UNEMPLOYMENT_ATTRACTION_PENALTY,
   allocateWorldBirths,
   resolveBirthWeight,
   resolveEmploymentAttraction,
   resolveCityDeaths,
-  resolveWorldBirthRate
+  resolveWorldBirths
 };

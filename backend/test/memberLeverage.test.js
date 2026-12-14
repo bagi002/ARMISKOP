@@ -9,6 +9,7 @@ import {
   buildMemberStrengthContext,
   computeMemberStrengthBreakdown
 } from '../../shared/confederation/memberStrengthPolicy.js';
+import { assessBargaining } from '../../shared/confederation/bargainingPolicy.js';
 import { decideRightsDemand } from '../../shared/confederation/confederationBalancePolicy.js';
 import { decideIndependenceResponse } from '../../shared/confederation/independencePolicy.js';
 import { planConfederation } from '../../shared/government/index.js';
@@ -51,8 +52,9 @@ test('snaga: prihod, BDP, univerziteti i teritorija ulaze u snagu (REQ-SW-685)',
 test('jaka separatisticka: KF popusta i sklonija je miru; slaba separatisticka: cvrsto i rat', () => {
   const strong = assessMemberLeverage({ stance: SEPARATIST, strength: 85 });
   const weak = assessMemberLeverage({ stance: SEPARATIST, strength: 15 });
-  assert.ok(strong.rightsThresholdShift < 0);
-  assert.ok(weak.rightsThresholdShift > 0);
+  const bargain = (strength) => assessBargaining({ relation: -5, stance: SEPARATIST, strength });
+  assert.ok(bargain(85).willingness > 0);
+  assert.ok(bargain(15).willingness < 0);
   assert.ok(strong.leaveFloorBoost > weak.leaveFloorBoost);
   assert.ok(strong.warThresholdShift < 0);
   assert.ok(weak.warThresholdShift > 0);
@@ -61,7 +63,7 @@ test('jaka separatisticka: KF popusta i sklonija je miru; slaba separatisticka: 
 
 test('slaba lojalna: stroza prava; lojalna dobija bolji odnos KF', () => {
   const weakLoyal = assessMemberLeverage({ stance: LOYAL, strength: 15 });
-  assert.ok(weakLoyal.rightsThresholdShift >= 8);
+  assert.equal(assessBargaining({ relation: 0, stance: LOYAL, strength: 15 }).tier, 'none');
   assert.ok(weakLoyal.yearlyRelationDrift > 0);
 });
 

@@ -3,7 +3,8 @@ import {
   allocateWorldBirths,
   decayFactoryXp,
   decayInfrastructure,
-  resolveWorldBirthRate
+  resolveCityDeaths,
+  resolveWorldBirths
 } from '../../../shared/economy/index.js';
 import { groupFactoriesByCity } from '../models/simulationCityModel.js';
 import { resolveCityEconomy } from '../models/simulationCityEconomyModel.js';
@@ -21,15 +22,17 @@ import { recordStateIncomeAmounts } from './simulationStateIncomeLedgerRepositor
 // Okupiran grad knjizi napadacu umanjen porez i profit fabrika (REQ-SW-130, REQ-SW-215), a deo poreza
 // ide vladama u egzilu (REQ-SW-217).
 // Stanovnistvo (umrli, rodjeni, selidbe, nacionalnost) racuna resolveCityPopulationTurn (REQ-SW-209, REQ-SW-210).
-function resolveCityTurnResults(cities, factoriesByCity, simulationId, turnNumber, context) {
+function resolveCityTurnResults(cities, factoriesByCity, turnNumber, context) {
   const populationBefore = cities.reduce((sum, city) => sum + city.population, 0);
-  const birthRate = resolveWorldBirthRate(simulationId, turnNumber);
+  const deaths = cities.reduce((sum, city) => sum + resolveCityDeaths(city.population), 0);
+  const totalBirths = resolveWorldBirths(populationBefore, deaths);
+  const birthRate = populationBefore > 0 ? totalBirths / populationBefore : 0;
   const economies = cities.map((city) => resolveCityEconomy(city, factoriesByCity.get(city.id) ?? [], context));
   const occupations = economies.map((economy) => economy.occupation);
   const incomes = economies.map((economy) => economy.income);
   const compositionsByCityId = context.compositions;
   const births = allocateWorldBirths(
-    Math.round(populationBefore * birthRate),
+    totalBirths,
     cities.map((city, index) => ({ ...city, unemploymentPercent: incomes[index].unemploymentPercent }))
   );
   const population = resolveCityPopulationTurn({
@@ -143,7 +146,7 @@ async function applyTurnEconomyMutations(simulationId, turnNumber, { afterIncome
   const factoriesByCity = groupFactoriesByCity(await listSimulationFactories(simulationId));
   const context = { ...(await loadCityEconomyContext(simulationId)), warStatuses: await loadWarStatusesByState(simulationId) };
   context.birthShares = await loadBirthShares(simulationId);
-  const resolved = resolveCityTurnResults(cities, factoriesByCity, simulationId, turnNumber, context);
+  const resolved = resolveCityTurnResults(cities, factoriesByCity, turnNumber, context);
   const { populationBefore, birthRate } = resolved;
 
   await creditStateIncome(resolved.results);

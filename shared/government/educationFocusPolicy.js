@@ -9,7 +9,7 @@ const EDUCATION_OPTION_SPECS = Object.freeze([
   {
     key: 'education.focus',
     label: 'Usmerenje univerziteta',
-    summary: 'Podesava tezine vjestina na univerzitetima drzave prema tome koja vjestina najvise fali fabrikama (zaposleni i nezaposleni inzenjeri drzave); racionalizaciju gasi dok ima nezaposlenih, a pri 0% nezaposlenosti stavlja profil racionalizacije na maksimum (najjaci signal).',
+    summary: 'Podesava tezine vjestina na univerzitetima drzave prema tome koja vjestina najvise fali fabrikama (zaposleni i nezaposleni inzenjeri drzave); racionalizaciju gasi dok ima nezaposlenih, a pri nezaposlenosti do 0,5% stavlja profil racionalizacije na maksimum (najjaci signal).',
     paramSpecs: [
       numberSpec('minWeight', 'Najmanja tezina vjestine', 0, 10, 1, 1),
       numberSpec('changeThreshold', 'Mijenja kada se tezina razlikuje bar', 1, 10, 1, 2),
@@ -25,7 +25,7 @@ const MAX_WEIGHT = 10;
 const FULL_RATIONALIZATION_FACTOR = 1 + MAX_RATIONALIZATION_BOOST;
 
 // levelBySkill: { vjestina: zbir nivoa inzenjera drzave }; factoryCount: broj fabrika drzave.
-// Pri punom mnozilacu (0% nezaposlenosti) profil ide cijeli na racionalizaciju (REQ-SW-553).
+// Pri punom mnozilacu (nezaposlenost do 0,5%) profil ide cijeli na racionalizaciju (REQ-SW-553).
 function resolveNeededSkillWeights(levelBySkill, factoryCount, params, { rationalizationFactor = 1 } = {}) {
   if (rationalizationFactor >= FULL_RATIONALIZATION_FACTOR) {
     return Object.fromEntries(ENGINEER_SKILLS.map((skill) => [

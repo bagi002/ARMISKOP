@@ -62,11 +62,29 @@ function signed(value) {
 function describeLeverageEffects(view) {
   if (!view) return '';
   const parts = [
-    `prag prava ${signed(view.rightsThresholdShift)}`,
+    `moc u pregovorima ${Math.round(Number(view.bargainingPower) || 0)}%`,
+    `KF nudi: ${describeConcessionTier(view.concessionTier)}`,
     `prag rata ${signed(view.warThresholdShift)}`,
     `odnos KF godisnje ${signed(view.yearlyRelationDrift)}`
   ];
   return parts.join(' · ');
+}
+
+// Sta KF sada moze da ponudi na zahtjev (REQ-SW-745): nista / samo budzet / budzet i vojska u malom koraku.
+function describeConcessionTier(tier) {
+  if (tier === 'army') return 'budzet i vojsku u malom koraku';
+  if (tier === 'budget') return 'samo budzet';
+  return 'nista';
+}
+
+function describeConcessionOutlook(view) {
+  const power = Math.round(Number(view.bargainingPower) || 0);
+  const tier = view.concessionTier ?? 'none';
+  const tone = tier === 'none' ? 'red' : 'green';
+  return {
+    tone,
+    text: `Tvoja moc u pregovorima ${power}% (snaga, teznja, odnos). Na zahtjev KF sada nudi: ${describeConcessionTier(tier)}.`
+  };
 }
 
 function describeControl(view) {
@@ -78,15 +96,10 @@ function describeControl(view) {
 // Sta stav KF znaci u praksi, za clanicu (lista recenica sa tonom za clanicu).
 function describeKfAttitude(view) {
   if (!view) return [];
-  const rights = Number(view.rightsThresholdShift) || 0;
   const war = Number(view.warThresholdShift) || 0;
   const drift = Number(view.yearlyRelationDrift) || 0;
   return [
-    rights < 0
-      ? { tone: 'green', text: `Zahtjeve za prava prihvata lakse (prag ${signed(rights)}).` }
-      : rights > 0
-        ? { tone: 'red', text: `Zahtjeve za prava prihvata teze (prag ${signed(rights)}).` }
-        : { tone: 'neutral', text: 'Zahtjeve za prava procjenjuje po uobicajenom pragu.' },
+    describeConcessionOutlook(view),
     war < 0
       ? { tone: 'green', text: `Na proglasenje nezavisnosti sklonija je miru (prag rata ${signed(war)}).` }
       : war > 0
@@ -139,6 +152,7 @@ export {
   SEPARATIST_MIN,
   biasPosition,
   describeBias,
+  describeConcessionTier,
   describeControl,
   describeDesire,
   describeKfAttitude,

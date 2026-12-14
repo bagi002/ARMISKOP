@@ -1335,7 +1335,7 @@ EconomyTurn -> CitySeed: syncSimulationCities
 EconomyTurn -> EconomyTurn: Porez 1/2 EUR + profit fabrika na stanju pre promjena (profit = radnici x 1.5, srazmerno popunjenosti)
 EconomyTurn -> EconomyTurn: racionalizacija R: radna mesta = kapacitet x (1-R), profit = min(kapacitet, radnici/(1-R)) x 1.5 (600/1000 radnika = 60% profita; REQ-SW-114)
 EconomyTurn -> DB: Budzet drzava += porez + profit
-EconomyTurn -> EconomyTurn: Umrli 0.6% po gradu; rodjeni = svijet x stopa(seed economy-<sim>-turn-<n>)
+EconomyTurn -> EconomyTurn: Umrli 0.6% po gradu; rodjeni = zbir umrlih + 0,1% stanovnistva sveta
 EconomyTurn -> EconomyTurn: Raspodjela rodjenih po (infra/100)^2 x (1 - 0.75 x nezaposlenost) x sqrt(stanovnici), najveci ostatak
 EconomyTurn -> EconomyTurn: Migracije unutar drzave (REQ-SW-123): 2% nezaposlenih iz gradova >= prosek + 5 p.p.\nu gradove ispod proseka, tezina (prosek - stopa) x stanovnici; zbir po drzavi = 0 (bez okupiranih gradova)
 EconomyTurn -> EconomyTurn: Iseljavanje okupacije (REQ-SW-131): 2% stanovnika okupiranog grada u neokupirane gradove\nmaticne drzave (officials), srazmerno stanovnicima; bez gradova maticne drzave niko ne odlazi
@@ -2341,6 +2341,7 @@ Ledger307 -> PotRepo307 : creditIncomeToPots(stateId, iznos)
 PotRepo307 -> BudgetPolicy307 : splitIncomeByShares(iznos, procenti)
 Ledger307 -> PotRepo307 : debitExpenseFromPots(stateId, kategorija, iznos)
 Turn307 -> Ledger307 : doprinos KF (REQ-SW-739, namjerno pravilo vlasnika): contribution_percent x BRUTO prihod poteza; budzet clanice -, konfederacije +, rashod clanice == prihod konfederacije; kasa Spoljne obaveze placa cijeli iznos i smije u minus
+note right of Ledger307: Interfejs oznacava doprinos kao % bruto prihoda poteza.
 PotRepo307 -> BudgetPolicy307 : planExpenseDraw: samo svoja kasa (obavezan rashod moze u minus)
 Action307 -> PotRepo307 : hasBudgetFor(stateId, kategorija, iznos)
 alt svoja kasa nije dovoljna
@@ -2408,7 +2409,7 @@ MinTurnRepo312 -> MinTurnRepo312 : refreshInvestedState -> pad XP-a fabrika i in
 loop industrija, infrastruktura, obrazovanje
   alt mandat ukljucen i postoji ministar
     MinTurn312 -> MinPlanner312 : planMinistry: ciljevi redom dok ima novca (obrazovanje ostavlja odrzavanje); cilj bez ulaganja dobija razlog u skipped
-    note right of MinPlanner312 : industrija keep_level: XP do prag / (1 - pad)^2,\npa fabrika posle pada XP-a nije u fazi "Pada nivo"
+    note right of MinPlanner312 : industrija radi ukljuceno keep_level prije rasta; XP do prag / (1 - pad)^2,\npa fabrika posle pada XP-a nije u fazi "Pada nivo"
     MinTurn312 -> MinPots312 : debitStateBudget(FACTORY / INFRASTRUCTURE / UNIVERSITY_INVESTMENT) po akciji
     MinTurn312 -> MinTurn312 : updateFactoryXp / insertFactory | updateCityInfrastructure | updateUniversityXp / insertUniversity
     MinTurn312 -> MinTurn312 : insertMinistryReport
@@ -2758,6 +2759,7 @@ participant "defenseArmyBalance (planer + repozitorijum)" as Balance451
 participant "educationFocusHandler" as EduFocus452
 Turn349 -> Cabinet424 : applyCabinetTurns('finance')
 Cabinet424 -> EduFocus452 : education.focus: tezine po koristi (Max/K) x e^(-S/K)
+EduFocus452 -> EduFocus452 : univerziteti, fabrike i inzenjeri drzave i njenih clanica
 EduFocus452 -> EduFocus452 : updateCityUniversity(skillWeights) kada se razlikuje bar prag
 Turn349 -> DefenseTurn403 : applyDefenseTurns
 DefenseTurn403 -> Balance451 : defense.armyBalance (posle createArmy)
@@ -3377,8 +3379,10 @@ end
 
 ' REQ-SW-506..509: ulaganje viska kase ministara, vodstvo vojske
 group REQ-SW-506 ulaganje viska ministara
+  Frontend -> Frontend : Pregled prikazuje ciljeve stila i stanje investSurplus odvojeno
   Backend -> Backend : applyMinisterTurns -> planMinistry -> ciljevi mandata
   Backend -> Backend : runSurplusStage(min(ostatak, 25% kase)) -> Ulaganje viska (nivoi, novi objekti)
+  Backend -> Backend : industrija: buildFirstFactories prije investInFactories (REQ-SW-748)
   Backend -> Backend : executor -> debitStateBudget po akciji
 end
 group REQ-SW-507 budzet premijera
@@ -3525,9 +3529,10 @@ end
 ' REQ-SW-522 / REQ-SW-553: univerziteti prema trzistu rada
 group REQ-SW-522/553 ministar obrazovanja i trziste rada
   Backend -> Backend : education.focus: loadStateLaborMarket -> resolveRationalizationFactor
-  alt nezaposlenost 0% (REQ-SW-553)
+  alt nezaposlenost <= 0,5% (REQ-SW-553, #21)
     Backend -> Backend : factor = 2 (najjaci signal) -> racionalizacija na max tezinu
     Backend -> Backend : premijer: obrazovanje Razvoj, industrija Cuvar; Manjak radnika trosi kasu
+    Backend -> Backend : education.invest: ogranicenje po univerzitetu x2 (REQ-SW-747)
   else nezaposlenost izmedju 0 i praga
     Backend -> Backend : factor linearno 0..2; tezine po koristi
   else
@@ -3988,11 +3993,20 @@ Pend614 --> Mem662 : depesa sa odgovorom -> Procitano
 alt igrac vodi KF
   Prem614 -> Pend614 : Prihvati (opciono kontra %) / Odbij
   Pend614 -> Pend614 : update contribution / rules
-  Pend614 -> Rel614 : reject -> rightsDemandRejected delta
+  Pend614 -> Rel614 : rightsDemandOutcome: prihvat +3 / odbijanje -6 (REQ-SW-745)
 else AI vodi KF
+  Consent614 -> Consent614 : trenutna prava clanice +\ncountStateSoldiers(KF) (REQ-SW-744)
   Consent614 -> Pend614 : decideRightsDemand(odnos, request,\nklima clanica, opstanak KF)
+  note right of Consent614
+    REQ-SW-744: kontra je postepena (concessionPolicy):
+    doprinos najvise -2..-8 pp, vojska +2..6% vojske KF
+    do plafona 15%
+    REQ-SW-745: bargainingPolicy -> spremnost KF iz snage,
+    teznje i odnosa; nista / budzet / budzet + vojska
+  end note
 end
 Pend614 -> Pend614 : drift stava clanice\n(powerBias / independenceDesire)
+Pend614 -> Rel614 : prihvacen zahtjev -> rights_demand_accepted (+3)
 note right of Pend614
   REQ-SW-669: stav clanice se ne zadaje rucno
   (nema PUT confederation-goals; KF pravila ne mijenjaju stav);
@@ -4320,6 +4334,7 @@ BirthShare642 -> DB : kasa infrastrukture -, udio titularne + (najvise 100)
 EconomyTurn -> EconomyTurn : allocateBirths(rodjeni, shema grada)
 ' REQ-SW-645: clanica KF + kin-drzava iste nacije → nezavisnost pa ujedinjenje
 group REQ-SW-645 kin independence
+  Backend -> Backend : listKinStandaloneStates: samo drzave prisutne u holderByCell
   Backend -> Backend : planConfederation(kinStates): declare_independence
   Backend -> Backend : resolveUnificationBlocker: clanica mora prvo steci nezavisnost
 end
@@ -4639,7 +4654,9 @@ Ind532 -> Ind532 : isLaborTight -> samo keep_level, idleCash
 Tune532 -> Tune532 : tight -> industry keeper, education developer
 Tune532 -> Tune532 : infra raise_low/births = f(prosjek, stil)
 Prop532 -> Prop532 : industry invests=false (priliv viska -> edu)
-Idle532 -> Idle532 : samo industry visak -> education
+Idle532 -> Idle532 : industry visak -> education (REQ-SW-532)
+Idle532 -> Idle532 : infrastructure saldo iznad rezerve (+ovopotezna potrosnja)\n-> industry (nezaposlenost >= 10% i fali joj novca) / education (REQ-SW-749)
+Idle532 -> Idle532 : turn tracker od->ka: novac se ne vraca u istom potezu
 
 
 ' REQ-SW-681: odgovor na ponudu drzave igraca stize kao depesa
@@ -4698,6 +4715,7 @@ note over NextTurnService
   (AI found/fund/uprising za form_state/protect_kin).
   Teznja independence != instant izlazak.
   AI faze citaju resolveGoalBias (GOAL_LEAN); GM vidi listu na Vladi.
+  premier.war primjenjuje aggressionPenalty mete ili njene KF prije odabira mete.
 end note
 
 ' REQ-SW-706: osnivanje vlade u egzilu sa izborom kontrole
@@ -4725,6 +4743,7 @@ participant "stateNameScheduleRepository" as NameRepo709
 Cab709 -> Names709 : applyStateNameScheduleTurn
 Names709 -> NameRepo709 : listStateNameScheduleRows (ime, clanstvo u KF, broj clanica)
 Names709 -> Names709 : resolveScheduledStateName (godina, independence, federation_rump)
+note right of Names709: U scenariju Balkan 1960 od 1973. naziv je Grčka Republika.
 alt ime iz rasporeda i slobodno
   Names709 -> NameRepo709 : renameState + renameArmy (vojska sa imenom iz scenarija)
   Names709 -> NameRepo709 : insertStateNameChange -> hronika state_renamed
@@ -4769,6 +4788,7 @@ LiveCities712 -> LiveCities712 : --apply: kopija baze, jedna transakcija
 LiveGoals712 -> LiveGoals712 : normalizeScenarioStateGoals + resolveGoalList -> replaceStateGoals (AI drzave)
 
 ' REQ-SW-727: ministar obrazovanja stedi za novi univerzitet
+' REQ-SW-746: kandidati = najveci slobodan grad svake drzave/clanice bez univerziteta (i ispod praga), pa gradovi od praga
 participant "planEducationMinister" as EduPlan727
 participant "educationMinisterSave" as EduSave727
 EduPlan727 -> EduSave727 : resolveUniversitySavePreview (cilj Novi univerzitet)

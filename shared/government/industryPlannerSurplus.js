@@ -5,9 +5,13 @@ import { MAX_STEPS, citiesByUnemployment } from './industryPlannerGrowthGoals.js
 import { allFactories, byPriority } from './industryPlannerLevelGoals.js';
 import { investmentCost, levelUpGain, levelUpJobs, xpToSafeLevelUp } from './industryPlannerMath.js';
 
-// Ulaganje viska ministra industrije (REQ-SW-506, REQ-SW-532): posle ciljeva mandata ostatak kase ide u nivoe
-// fabrika po najboljem povratu (bez praga povrata), pa u nove fabrike u gradovima sa nezaposlenima.
+// Ulaganje viska ministra industrije (REQ-SW-506, REQ-SW-532, REQ-SW-748): posle ciljeva mandata ostatak kase
+// prvo gradi prvu fabriku u gradovima bez fabrike sa visokom nezaposlenoscu, pa ide u nivoe fabrika po najboljem
+// povratu (bez praga povrata), pa u nove fabrike u ostalim gradovima sa nezaposlenima.
 // Dok je trziste zategnuto visak se ne trosi na sirenje kapaciteta.
+// Prva fabrika: grad sa bar cetvrtinom posade nove fabrike nezaposlenih (inace bi stajala poluprazna).
+const FIRST_FACTORY_MIN_CREW_SHARE = 0.25;
+const DEFAULT_FIRST_FACTORY_THRESHOLD = 10;
 function investInFactories(plan) {
   for (let step = 0; step < MAX_STEPS; step += 1) {
     const best = allFactories(plan)
@@ -22,6 +26,28 @@ function investInFactories(plan) {
     const reason = `visak kase: povracaj oko ${Math.ceil(best.payback)} poteza (+${Math.round(best.gain)} EUR po potezu)`;
     plan.invest(best.city, best.factory, best.xp, SURPLUS_GOAL, reason, { jobs: levelUpJobs(best.factory), gain: best.gain });
   }
+}
+
+// Prag nezaposlenosti za prvu fabriku: iz cilja "Nova fabrika" (ako je ukljucen), inace 10%.
+function firstFactoryThreshold(plan) {
+  const goal = plan.directive.goals?.find((entry) => entry.key === 'new_factory' && entry.enabled);
+  const threshold = Number(goal?.threshold);
+  return Number.isFinite(threshold) && threshold > 0 ? threshold : DEFAULT_FIRST_FACTORY_THRESHOLD;
+}
+
+// Grad bez ijedne fabrike i sa visokom nezaposlenoscu dobija prvu fabriku prije nadogradnji (Issue #37):
+// nova fabrika otvara posao tamo gdje ga nema, a nadogradnja samo siri vec zaposlen grad.
+function buildFirstFactories(plan) {
+  const cost = resolveFactoryBuildCost(0);
+  if (cost > plan.directive.maxNewFactoryCost) return;
+  const minUnemployed = Math.ceil(FACTORY_BASE_WORKERS * FIRST_FACTORY_MIN_CREW_SHARE);
+  citiesByUnemployment(plan, firstFactoryThreshold(plan))
+    .filter(({ city, unemployed }) => city.factories.length === 0 && unemployed >= minUnemployed)
+    .forEach(({ city, unemployed, percent }) => {
+      const jobs = Math.min(FACTORY_BASE_WORKERS, unemployed);
+      plan.build(city, cost, SURPLUS_GOAL, `${city.name}: prva fabrika iz viska kase (prednost pred nadogradnjama), `
+        + `nezaposlenost ${percent.toFixed(1)}%, otvara ${jobs} mesta`, { jobs });
+    });
 }
 
 function buildNewFactories(plan) {
@@ -41,7 +67,8 @@ function runIndustrySurplus(plan) {
     plan.skip(SURPLUS_GOAL, `Trziste rada zategnuto (${describeLabor(plan.labor)}): visak ne siri fabrike.`);
     return;
   }
-  investInFactories(plan);
+  buildFirstFactories(plan);
+  if (plan.remaining > 0) investInFactories(plan);
   if (plan.remaining > 0) buildNewFactories(plan);
 }
 

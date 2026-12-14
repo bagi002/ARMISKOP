@@ -1,5 +1,5 @@
 import { formatEur } from './cityEconomyUi';
-import { findMinistryDirectiveSpec, normalizeMinistryDirective, resolveMinisterBudget } from './governmentEngine';
+import { findMinistryDirectiveSpec, normalizeMinistryDirective, prioritizeIndustryGoals, resolveMinisterBudget } from './governmentEngine';
 import { GOAL_RULES, PLAN_TEXT } from './ministryDirectiveText';
 
 // Prikaz mandata ministra (REQ-SW-312..314): pravila recima, sazetak plana, akcije i polja po ministarstvu.
@@ -28,8 +28,14 @@ function goalRule(ministry, goal) {
 function describeDirective(ministry, directive, input) {
   const normalized = normalizeMinistryDirective(ministry, directive);
   const potLabel = findMinistryDirectiveSpec(ministry).potLabel;
-  const does = normalized.goals.filter((goal) => goal.enabled).map((goal) => goalRule(ministry, goal));
+  const goals = ministry === 'industry' ? prioritizeIndustryGoals(normalized.goals) : normalized.goals;
+  const does = goals.filter((goal) => goal.enabled).map((goal) => goalRule(ministry, goal));
   const doesNot = normalized.goals.filter((goal) => !goal.enabled).map((goal) => goalRule(ministry, goal));
+  if (normalized.investSurplus) {
+    does.push('Može ulagati višak i poslije ciljeva stila, kada uslovi mandata to dozvole');
+  } else {
+    doesNot.push('Ne ulaže višak poslije izvršavanja ciljeva');
+  }
   const money = `Cim stigne prihod poteza, trosi najvise ${normalized.budgetSharePercent}% budzeta ${potLabel} (ovog poteza oko ${formatEur(resolveMinisterBudget(normalized, input.pot))})`;
   does.push(normalized.reserve > 0 ? `${money}, a ${formatEur(normalized.reserve)} ostavlja u rezervi` : money);
   if (ministry === 'education' && input.upkeep > 0) does.push(`Uvek ostavlja ${formatEur(input.upkeep)} za odrzavanje univerziteta`);

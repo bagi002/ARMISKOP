@@ -5,6 +5,7 @@ import {
   UNIVERSITY_XP_POINT_COST,
   resolveExpectedGraduates
 } from '../education/universityPolicy.js';
+import { exceedsUniversityCap, resolveUniversityCap } from './educationUniversityCap.js';
 import { summarizeLaborMarket } from './laborMarketPolicy.js';
 import { isCityEligible, priorityFirst } from './ministryDirectiveCore.js';
 import {
@@ -17,6 +18,7 @@ import {
 } from './educationMinisterSurplus.js';
 import {
   markUniversitySave,
+  pickNewUniversityCities,
   resolveUniversityBuildCost as resolveBuildCost
 } from './educationMinisterSave.js';
 
@@ -29,9 +31,12 @@ const xpToLevelUp = (uni) => Math.max(1, Math.ceil(resolveFactoryLevelThreshold(
 
 function createPlan(cities, directive, available) {
   const eligible = cities.filter((city) => isCityEligible(city, directive));
+  const labor = summarizeLaborMarket(cities);
   const plan = {
     remaining: available,
-    labor: summarizeLaborMarket(cities),
+    labor,
+    // Ogranicenje po univerzitetu raste pri manjku radnika; faza viska ga skida (maxPerUniversity = 0).
+    universityCap: () => resolveUniversityCap(directive, labor),
     cities: eligible,
     universities: eligible.flatMap((city) => city.universities
       .filter(() => !city.isOccupied)
@@ -42,7 +47,7 @@ function createPlan(cities, directive, available) {
       const cost = xp * UNIVERSITY_XP_POINT_COST;
       if (xp <= 0 || xp > MAX_UNIVERSITY_XP_PER_ACTION || cost > plan.remaining + 1e-6) return false;
       // Jedan pun nivo u potezu prolazi i preko ogranicenja (REQ-SW-506), da kasa ne ostane zarobljena.
-      if (directive.maxPerUniversity > 0 && uni.raised && uni.spent + cost > directive.maxPerUniversity + 1e-6) return false;
+      if (exceedsUniversityCap(uni, cost, plan.universityCap())) return false;
       const levelBefore = uni.level;
       uni.xp += xp;
       uni.level = resolveFactoryLevel(uni.xp);
@@ -104,8 +109,11 @@ function explainNoGraduates(plan, goal, directive) {
   }
   const cheapest = below.map((uni) => ({ uni, cost: xpToLevelUp(uni) * UNIVERSITY_XP_POINT_COST })).sort((l, r) => l.cost - r.cost)[0];
   const step = `Sledeci nivo univerziteta ${cheapest.uni.name} (${cheapest.uni.level} -> ${cheapest.uni.level + 1}) kosta oko ${eur(cheapest.cost)}`;
-  if (directive.maxPerUniversity > 0 && cheapest.uni.raised && cheapest.uni.spent + cheapest.cost > directive.maxPerUniversity) {
-    plan.skip(goal.key, `${step}, vise od ogranicenja po univerzitetu (${eur(directive.maxPerUniversity)}).`);
+  const cap = plan.universityCap();
+  if (exceedsUniversityCap(cheapest.uni, cheapest.cost, cap)) {
+    const raised = cap > directive.maxPerUniversity ? ` (podignuto zbog manjka radnika sa ${eur(directive.maxPerUniversity)})` : '';
+    plan.skip(goal.key, `${step}; u potezu je vec ulozeno ${eur(cheapest.uni.spent)}, ukupno `
+      + `${eur(cheapest.uni.spent + cheapest.cost)} je vise od ogranicenja po univerzitetu ${eur(cap)}${raised}.`);
     return;
   }
   plan.skip(goal.key, `${step}, a ostalo je ${eur(plan.remaining)}; novac ostaje u kasi i skuplja se za sledece poteze.`);
@@ -128,13 +136,9 @@ function runMoreGraduates(plan, goal, directive) {
 }
 
 // Najvise jedan univerzitet po potezu (REQ-SW-314); ako fali novac — rezervacija (REQ-SW-727).
-// Drzava bez ijednog univerziteta gradi prvi u najvecem gradu i ispod praga (REQ-SW-715).
+// Drzava ili clanica KF bez ijednog univerziteta dobija prvi u najvecem gradu i ispod praga (REQ-SW-715, Issue #25).
 function runNewUniversity(plan, goal) {
-  const free = plan.cities
-    .filter((entry) => !entry.isOccupied && entry.universities.length === 0)
-    .sort((left, right) => right.population - left.population);
-  const sized = free.filter((entry) => entry.population >= goal.threshold);
-  const cities = sized.length || plan.universities.length > 0 ? sized : free.slice(0, 1);
+  const cities = pickNewUniversityCities(plan, goal);
   if (cities.length === 0) {
     plan.skip(goal.key, `Nema neokupiranog grada od ${goal.threshold} stanovnika bez univerziteta.`);
     return;

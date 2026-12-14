@@ -148,7 +148,7 @@ function planMinisterTuning({ posts, profile, labor = null, infrastructure = nul
     ? [
       `Profil ${resolveProfileLabel(profile)}; ministri kojima premijer smije mijenjati mandat: ${posts.length}.`,
       ...(zeroJobless
-        ? ['Nezaposlenost 0%: najjaci signal — industrija → Cuvar, obrazovanje → Razvoj (univerziteti + racionalizacija).']
+        ? [`Nezaposlenost ${labor.unemploymentPercent.toFixed(2)}% (do 0,5%): najjaci signal — industrija → Cuvar, obrazovanje → Razvoj (univerziteti + racionalizacija).`]
         : tight
           ? ['Trziste rada zategnuto: industrija → Cuvar, obrazovanje → Razvoj (vise univerziteta / racionalizacija).']
           : slack

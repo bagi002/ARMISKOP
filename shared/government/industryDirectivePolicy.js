@@ -40,10 +40,15 @@ const INDUSTRY_GOALS = Object.freeze([
 
 const INDUSTRY_STYLES = Object.freeze({
   balanced: { label: 'Uravnotezen', hint: 'cuva, zaposljava, gradi, isplativo', budgetSharePercent: 80, goals: ['keep_level', 'employment', 'new_factory', 'best_return', 'finish_level'] },
-  keeper: { label: 'Cuvar', hint: 'samo cuva nivoe', budgetSharePercent: 30, goals: ['keep_level'] },
+  keeper: { label: 'Cuvar', hint: 'cuva nivoe fabrika', budgetSharePercent: 30, goals: ['keep_level'] },
   employer: { label: 'Zaposljavac', hint: 'smanjuje nezaposlenost', budgetSharePercent: 90, goals: ['keep_level', 'employment', 'new_factory', 'finish_level'] },
   profiteer: { label: 'Profiter', hint: 'najveci prihod', budgetSharePercent: 90, goals: ['keep_level', 'best_return', 'finish_level'] }
 });
+
+function prioritizeIndustryGoals(goals) {
+  const index = goals.findIndex((goal) => goal.key === 'keep_level' && goal.enabled);
+  return index > 0 ? [goals[index], ...goals.slice(0, index), ...goals.slice(index + 1)] : goals;
+}
 
 const INDUSTRY_DIRECTIVE_POLICY = createDirectivePolicy({
   goals: INDUSTRY_GOALS,
@@ -68,5 +73,6 @@ export {
   applyIndustryStyle,
   defaultIndustryDirective,
   findIndustryGoal,
-  normalizeIndustryDirective
+  normalizeIndustryDirective,
+  prioritizeIndustryGoals
 };

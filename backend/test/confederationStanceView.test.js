@@ -78,7 +78,7 @@ test('UI: opis zona i kartica stava clanica', () => {
   const Card = frontend('components/diplomacy/ConfederationMembersStanceCard.jsx').default;
   const member = {
     stateId: 2, name: 'Republika Srpska', powerBias: -40, independenceDesire: 75, strength: 70, separatism: 83,
-    leverageMode: 'ustupci (jaka separatisticka clanica)', rightsThresholdShift: -9, warThresholdShift: -10,
+    leverageMode: 'ustupci (jaka separatisticka clanica)', bargainingPower: 42, concessionTier: 'budget', warThresholdShift: -10,
     yearlyRelationDrift: -1, relationToConfederation: -5, hasPlayer: false, stanceLocked: true
   };
   const html = renderInRouter(React.createElement(Card, {
@@ -99,7 +99,7 @@ test('UI: panel clanice bez klizaca i pregled KF', () => {
   const Overview = frontend('components/diplomacy/confederation/ConfederationOverviewPanel.jsx').default;
   const own = {
     stateId: 2, name: 'Republika Srpska', powerBias: -40, independenceDesire: 75, strength: 70, separatism: 83,
-    leverageMode: 'ustupci (jaka separatisticka clanica)', rightsThresholdShift: -9, warThresholdShift: -10,
+    leverageMode: 'ustupci (jaka separatisticka clanica)', bargainingPower: 42, concessionTier: 'budget', warThresholdShift: -10,
     yearlyRelationDrift: -1, relationToConfederation: -5, hasPlayer: true, stanceLocked: true
   };
   const membership = {
@@ -113,7 +113,8 @@ test('UI: panel clanice bez klizaca i pregled KF', () => {
   assert.match(html, /stalan stav/);
   assert.doesNotMatch(html, /Raspored|raspored/);
   assert.match(html, /Stav KF prema tebi/);
-  assert.match(html, /prihvata lakse/);
+  assert.match(html, /moc u pregovorima 42%/);
+  assert.match(html, /KF sada nudi: samo budzet/);
   assert.match(html, /Zabranjeno od KF/);
   assert.match(html, /Najvise 500 vojnika/);
 

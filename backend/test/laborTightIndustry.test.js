@@ -157,7 +157,7 @@ test('industrija bez invests ne prima priliv preko zelja — ide obrazovanju', (
 });
 
 test('premijer pri zategnutom trzistu stavlja industriju na Cuvar a obrazovanje na Razvoj', () => {
-  const labor = summarizeLaborMarket([city(1, { employed: 1000, unemployed: 5, jobCapacity: 1100, factories: [] })]);
+  const labor = summarizeLaborMarket([city(1, { employed: 1000, unemployed: 10, jobCapacity: 1100, factories: [] })]);
   const posts = [{
     post: 'industry',
     options: [{

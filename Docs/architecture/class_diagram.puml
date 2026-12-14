@@ -1176,6 +1176,7 @@ class TerritoryIncomePolicy {
 
 class SimulationStateIncomeRepository {
   +loadStateTurnIncomes(simulationId): bruto prihod poteza po drzavi + doprinosi clanica = contribution_percent x bruto prihod (REQ-SW-124, REQ-SW-739)
+  ' Kartice, prava i editori koriste oznaku % bruto prihoda poteza (REQ-SW-739)
   +loadStateEconomySnapshots(simulationId): Map(stateId -> population, turnIncome, gdpPerCapita) (REQ-SW-129)
 }
 class GdpPolicy <<shared/economy>> {
@@ -3200,10 +3201,31 @@ class RightsDemandPolicy614 <<shared>> {
 }
 class ConfederationBalancePolicy668 <<shared>> {
   +assessMemberClimate(stances)
-  +buildMinimalRightsCounter(request, currentContribution)
-  +decideRightsDemand({relation, request, memberStances, ...}, params)
-  .. KF AI: sto manje prava; masa republika -> ustupak; opstanak KF ..
+  +decideRightsDemand({relation, request, memberStances, currentRules, confederationSoldiers, ...}, params)
+  -assessSecessionRisk({relation, stance, strength, leaveRelation})
+  .. REQ-SW-745: spremnost <= 0 -> odbij; budzet; vojska od praga 0.25; UN samo uz odnos >= 95 ..
 }
+class BargainingPolicy745 <<shared>> {
+  +BARGAINING / CONCESSION_TIER
+  +memberAspiration(stance)
+  +assessBargaining({relation, stance, strength, climate, secessionRisk, secessionIntent,\n currentContribution, currentRules, armyCap})
+  +describeConcessionTier(tier)
+  .. spremnost = moc (snaga x odlucnost x ogorcenje) + dobra volja + prijetnja - otpor ..
+}
+class RightsDemandOutcome745 <<service>> {
+  +applyRightsDemandAccepted(simulationId, decision, payload, extras, turn)
+  +applyRightsDemandRejected(simulationId, decision, turn)
+  .. odnos +3 / -6 i drift stava clanice ..
+}
+ConfederationBalancePolicy668 ..> BargainingPolicy745 : spremnost KF
+class ConcessionPolicy744 <<shared>> {
+  +CONCESSION_LIMITS
+  +buildConcessionCounter(request, {currentContribution, currentRules, confederationSoldiers, scale, allowArmy})
+  +counterChangesAnything(counter, context)
+  +resolveArmyStep(kfSoldiers, scale) / resolveArmyCap(kfSoldiers)
+  .. doprinos -2..-8 pp po pregovoru; vojska +2..6% vojske KF, plafon 15%; bez UN kontrom ..
+}
+ConfederationBalancePolicy668 ..> ConcessionPolicy744 : velicina kontre
 class MemberStancePolicy669 <<shared>> {
   +normalizeMemberStance(raw)
   +powerBias -50..+50 / independenceDesire 0..100
@@ -4110,10 +4132,9 @@ MigrationPolicy --> LargestRemainder
 PopulationPolicy ..> MigrationPolicy : posle rodjenja/smrtnosti
 class PopulationPolicy <<shared/economy>> {
   +DEATH_RATE_PER_TURN = 0.006
-  +BIRTH_RATE_MIN = 0.003
-  +BIRTH_RATE_MAX = 0.009
+  +WORLD_POPULATION_GROWTH_RATE = 0.001
   +resolveCityDeaths(population)
-  +resolveWorldBirthRate(simulationId, turnNumber)
+  +resolveWorldBirths(population, deaths)
   +resolveBirthWeight(city): (infra/100)^2 * zaposlenost * sqrt(max(P, 100))
   +resolveEmploymentAttraction(unemploymentPercent): 1 - 0.75 * nezaposlenost
   +allocateWorldBirths(total, cities)
@@ -7550,6 +7571,7 @@ class MinistryDirectiveRegistry312 <<shared>> {
 }
 class IndustryDirectivePolicy312 <<shared>> {
   +INDUSTRY_DIRECTIVE_POLICY (6 ciljeva, 4 stila)
+  +prioritizeIndustryGoals(goals) : aktivno cuvanje nivoa prvo
   +maxPerFactory, maxNewFactoryCost
 }
 class IndustryMinisterPlanner312 <<shared>> {
@@ -8533,7 +8555,7 @@ class PremierTuningPolicy416 <<shared>> {
   +PROFILE_TUNING / planMinisterTuning({posts, profile}, params)
 }
 class WarTensionPolicy418 <<shared>> {
-  +computeWarTension(input) : {value, parts} (+ kazna slabosti, saveznici mete) / resolveWarChance / rollWarDecision / pickWarTarget
+  +computeWarTension(input) : {value, parts} (+ kazna slabosti, saveznici mete, diplomatska korekcija) / resolveWarChance / rollWarDecision / pickWarTarget
 }
 class PeacePolicy420 <<shared>> {
   +assessWar / isGainingTerritory / decideCeasefireOffer / ceasefireMonths
@@ -8656,7 +8678,7 @@ class ForeignTreatyPolicy435 <<shared>> {
 }
 class ForeignConsentPolicy439 <<shared>> {
   +decideAllianceCall / decideCreditRequest / decideCreditOffer / decideConfederationJoin / planConfederation(kinStates)
-  ' REQ-SW-645: leaveForKinState + kinStates → declare_independence
+  ' REQ-SW-645: leaveForKinState + kinStates sa teritorijom → declare_independence
 }
 class PeaceTermsPolicy438 <<shared>> {
   +PEACE_TEMPLATES {1 ceasefire, 2 status_quo, 3 keep_occupied}
@@ -8817,9 +8839,9 @@ class SimulationWarParticipantRepository <<repository>> {
   +joinWarParticipants(simulationId, warId, payload)
 }
 class EducationFocusRepository452 <<repository>> {
-  +loadStateSkillLevels(simulationId, stateId, includeUnemployed)
-  +countStateFactories(simulationId, stateId)
-  +listStateUniversities(simulationId, stateId)
+  +loadStateSkillLevels(simulationId, coveredStateIds, includeUnemployed)
+  +countStateFactories(simulationId, coveredStateIds)
+  +listStateUniversities(simulationId, coveredStateIds)
 }
 PremierWarService419 ..> PremierJoinWarService444
 PremierWarService419 ..> PendingDecisionService378 : answerPendingDecision (autoDeclare)
@@ -9511,8 +9533,13 @@ class MinistryDirectiveCore506 <<module>> {
   +normalize(input) : investSurplus
   +runSurplusStage(plan, pot, directive, runner)
 }
+class MinistryDirectiveUi506 <<frontend>> {
+  +describeDirective(ministry, directive, input) : ciljevi i stanje investSurplus
+}
+MinistryDirectiveUi506 ..> MinistryDirectiveCore506
 class IndustryPlannerSurplus506 <<module>> {
-  +runIndustrySurplus(plan) : nivoi po povratu, nove fabrike
+  +runIndustrySurplus(plan) : prva fabrika (REQ-SW-748), nivoi po povratu, nove fabrike
+  -buildFirstFactories(plan) : grad bez fabrike, nezaposlenost >= prag Nova fabrika (10%), bar 375 nezaposlenih
 }
 class EducationInfrastructurePlanners506 <<module>> {
   -runSurplus(plan) : univerziteti do nivoa 30 / gradovi od 10000
@@ -9732,12 +9759,13 @@ GeneralReservePlanner521 --> GeneralNeighborThreat521
 class LaborMarketPolicy522 <<module>> {
   +summarizeLaborMarket(cities) : { residents, unemployed, jobs, unfilledJobs, unemploymentPercent, shortagePercent }
   +resolveRationalizationFactor(labor, thresholdPercent) : 0..2
-  +laborZeroUnemployment(labor) : boolean
+  +FULL_SIGNAL_UNEMPLOYMENT_PERCENT = 0.5
+  +laborZeroUnemployment(labor) : boolean  ' <= 0,5%
   +isLaborTight(labor, thresholdPercent)
   +isLaborSlack(labor, thresholdPercent)
   +DEFAULT_LABOR_SLACK_PERCENT
   +describeLabor(labor)
-  ' 0% nezaposlenosti = factor 2 (najjaci signal; REQ-SW-553)
+  ' nezaposlenost <= 0,5% = factor 2 (najjaci signal; REQ-SW-553, #21)
   ' >= 10% = labavo (REQ-SW-713)
 }
 class EducationFocusPolicy522 <<module>> {
@@ -11111,7 +11139,17 @@ class BudgetProposal532 <<module>> {
 }
 class MinisterIdleTransfer532 <<module>> {
   +redistributeIdleIndustryCash(stateId, plan, report)
+  +redistributeIdleInfrastructureCash(stateId, plan, report, {labor, industryPlan, educationActive, transfers})
+  -applyTransfers(stateId, result, report, transfers)
 }
+class InfrastructureIdlePolicy749 <<module>> {
+  +industryNeedsMoney(industryPlan)
+  +resolveInfrastructureIdleReceivers({labor, industryPlan, educationActive, blockedReceivers})
+  +resolveInfrastructureExtraReserve(plan)
+  +resolveInfrastructureMinIdle(balance)
+}
+MinisterIdleTransfer532 ..> InfrastructureIdlePolicy749
+' planIdleInvestTransfers: + extraReserveByKey, minAmountByKey (REQ-SW-749)
 
 ' REQ-SW-542: osnivanje novog grada
 class CityFoundRepository542 {
@@ -11432,6 +11470,7 @@ class StateNameScheduleRepository709 {
 }
 StateNameScheduleService709 --> MapScenarioNameSchedule709
 StateNameScheduleService709 --> StateNameScheduleRepository709
+note right of MapScenarioNameSchedule709: Stavka za Kraljevinu Grčku od 1973. sadrži naziv Grčka Republika.
 
 ' REQ-SW-743
 class MapScenarioColorSchedule743 <<module>> {
@@ -11476,9 +11515,17 @@ PlanLiveCities712 --> PresetCityProjection710
 
 ' REQ-SW-727: rezervacija kase za novi univerzitet
 class EducationMinisterSave727 <<module>> {
-  +pickNewUniversityCities(plan, goal)
+  +pickNewUniversityCities(plan, goal)  ' prvo najveci grad drzave/clanice bez univerziteta (REQ-SW-746)
+  -statesWithoutUniversity(plan)
   +resolveUniversitySavePreview(plan, directive)
   +markUniversitySave(plan, city, cost)
+}
+class EducationUniversityCap747 <<module>> {
+  +SHORTAGE_CAP_MULTIPLIER_MAX = 2
+  +resolveShortageCapMultiplier(labor, directive)
+  +resolveUniversityCap(directive, labor)
+  +exceedsUniversityCap(uni, cost, cap)
+  ' x1 na pragu cilja Manjak radnika (podrazumijevano 3%), linearno do x2 na <= 0,5%
 }
 class EducationMinisterPlanner727 <<module>> {
   +planEducationMinister({cities, pot, upkeep, directive})

@@ -1,3 +1,4 @@
+import { CONTRIBUTION_BASIS_LABEL } from '../../utils/memberRightsUi';
 import { useMemo, useState } from 'react';
 import useSimulationMapRecord from '../../hooks/useSimulationMapRecord';
 import useNationalityCatalog from '../../hooks/useNationalityCatalog';
@@ -127,7 +128,7 @@ function ConvertToConfederationModal({
                   onChange={(value) => changeRow(index, 'nationalityId', value)}
                 />
                 <label>
-                  Doprinos (%)
+                  Doprinos ({CONTRIBUTION_BASIS_LABEL})
                   <input type="number" min="0" max="100" value={row.contributionPercent} disabled={busy}
                     onChange={(event) => changeRow(index, 'contributionPercent', event.target.value)} />
                 </label>

@@ -2371,13 +2371,14 @@
   refines: REQ-007
   description: >
     Posle obracuna poreza, u svakom gradu umire round(0.6% stanovnika).
-    Broj rodjenih se racuna na nivou celog sveta simulacije: stopa rodjenih je
-    slucajna u [0.3%, 0.9%] po potezu (deterministicki mulberry32 sa seed-om
-    "economy-<simulationId>-turn-<broj poteza>"), pa svet u nekim potezima
-    raste a u nekim opada. Rodjeni se rasporedjuju na sve gradove sveta
+    U demografskom obracunu broj rodjenih sveta je zbir umrlih po gradovima
+    plus 0,1% stanovnistva pre obracuna, zaokruzeno na ceo broj. Svet sa
+    stanovnicima dobija najmanje jednog dodatnog stanovnika. Pojedinacni
+    gradovi i drzave mogu gubiti stanovnistvo. Rodjeni se rasporedjuju na sve gradove sveta
     srazmerno tezini (infrastruktura / 100)^2 * faktor zaposlenosti *
     sqrt(max(stanovnici, 100)), metodom najveceg ostatka, bez obzira na
-    drzavu. Faktor zaposlenosti je 1 - 0.75 * (stopa nezaposlenosti / 100)
+    drzavu. Ako su sve tezine nula, rodjeni se dele srazmerno stanovnistvu.
+    Faktor zaposlenosti je 1 - 0.75 * (stopa nezaposlenosti / 100)
     (0% nezaposlenih x1, 100% nezaposlenih x0.25), racunat na stanju grada
     pre promena tog poteza. Stranica grada prikazuje ukupnu privlacnost za
     nove stanovnike (infrastruktura x zaposlenost). Zatim slede migracije
@@ -6569,7 +6570,10 @@
     (Uravnotezen, Cuvar, Zaposljavac, Profiter ili prilagodjen), najvise %
     budzeta Industrija po potezu, rezerva koju ne dira, najvise po fabrici u
     potezu, najvise za novu fabriku; ciljevi po prioritetu koji se mogu
-    ukljuciti, poredjati i imati prag: Cuvanje nivoa (XP potreban da
+    ukljuciti, poredjati i imati prag. Ukljuceno Cuvanje nivoa ima prednost
+    nad gradnjom i ostalim ulaganjima iz kase Industrija. Ostali ciljevi
+    zadrzavaju medjusobni redoslijed. Izvjestaj navodi fabrike kojima
+    nedostaje novca za cuvanje. Cuvanje nivoa (XP potreban da
     fabrika posle pada XP-a ovog poteza ne bude u fazi pada nivoa, tj. da
     ni sledeceg poteza ne bi pala i ne dobije oznaku "Pada nivo"; isto
     vazi za nivo koji ministar podigne; prvo najvise radnih mesta), Zaposljavanje (gradovi
@@ -6600,7 +6604,8 @@
     sta bi uradio sledeceg poteza, izracunato uzivo istim planerom kao
     potez, pojedinacna ulaganja na klik; precice ka ostalim karticama),
     "Ciljevi" (ukljuceni ciljevi kao kartice redom prioriteta sa brojem,
-    vidljivim opisom, strelicama za redosled, dugmetom za iskljucenje i
+    vidljivim opisom, strelicama za redosled (aktivno Cuvanje nivoa u industriji
+    ostaje prvo), dugmetom za iskljucenje i
     pragom kao klizac + broj; iskljuceni ciljevi ispod kao "+ dodaj" sa
     opisom), "Novac" (u kasi sada / stize ovog poteza - procena: deo
     ocekivanog prihoda sledeceg obracuna koji pripada kasi ministarstva po
@@ -6637,7 +6642,7 @@
     ulaganje (rashod "ulaganje u infrastrukturu", cena poena
     0.1 * max(P, 1000) * (1 + L/100) sa popustom vlade Graditelj).
     Ministar sme da ulaze i delove poena. Stilovi: Uravnotezen (50%, cuva i
-    dize zaostale), Cuvar (30%, samo sprecava propadanje), Graditelj (70%,
+    dize zaostale), Cuvar (30%, cuvanje kao cilj stila), Graditelj (70%,
     sva tri cilja). Ciljevi po prioritetu: Cuvanje infrastrukture (tacno
     onoliko koliko grad izgubi u potezu, prvo najveci gradovi), Podizanje
     zaostalih (gradovi ispod cilja, podrazumevano 50, dizu se do cilja,
@@ -6661,7 +6666,7 @@
     gradnja 150.000). Ministar uvek ostavlja u kasi iznos odrzavanja
     univerziteta za taj potez (sa popustom Rektora), pored zadate rezerve.
     Univerziteti u okupiranim gradovima (zatvoreni) se preskacu. Stilovi:
-    Uravnotezen (50%), Cuvar (30%, samo cuva nivoe), Razvoj (80%, sto vise
+    Uravnotezen (50%), Cuvar (30%, cuvanje nivoa kao cilj stila), Razvoj (80%, sto vise
     diplomaca). Ciljevi po prioritetu: Cuvanje nivoa (tacno XP potreban da
     univerzitet ne padne nivo, prvo najjaci), Zavrsavanje nivoa (fali
     najvise zadati % nivoa), Vise diplomaca (nivo sa najvise novih
@@ -8742,7 +8747,10 @@
     vjestine po fabrici drzave; tezina je 10 x korist / najveca korist
     (najmanje zadata). Univerzitet drzave cija se tezina neke vjestine
     razlikuje bar za prag dobija nove tezine postojecim tokom izmjene
-    univerziteta. Panel mandata prikazuje plan i izvjestaj.
+    univerziteta. Savezna opcija obuhvata univerzitete, fabrike i inzenjere
+    konfederacije i svih njenih clanica, kao opseg mandata iz REQ-SW-461.
+    Nezaposleni se, kada su ukljuceni, broje po drzavi rada. Panel mandata
+    prikazuje plan i izvjestaj.
 
 - id: REQ-SW-453
   name: Nove jedinice po teskom naoruzanju i potraznja pusaka
@@ -9526,7 +9534,10 @@
     ne ostane zarobljena. U fazi viska se privremeno skidaju i limiti maxPerCity / maxPerFactory /
     maxPerUniversity, da kasa ne raste bez kraja kada su obicni ciljevi vec ispunjeni (npr. svi gradovi
     iznad raise_low, a maxPerCity x broj gradova manji od priliva). Mandat ima polje investSurplus
-    (podrazumijevano ukljuceno). Zelja ministarstva u predlogu budzeta (REQ-SW-413) racuna se bez faze viska.
+    (podrazumijevano ukljuceno), nezavisno od izabranog stila. Opis Cuvara
+    navodi cuvanje kao cilj stila, a Pregled mandata zasebno navodi je li
+    ulaganje viska omoguceno. Zelja ministarstva u predlogu budzeta
+    (REQ-SW-413) racuna se bez faze viska.
 
 - id: REQ-SW-507
   name: Premijer umanjuje zelju kase koju vec pokriva visak
@@ -9914,7 +9925,7 @@
   status: In Review
   refines: REQ-011
   description: >
-    Procenat budzeta koji clanica daje konfederaciji po potezu ureduje se na zasebnoj pod-kartici
+    Procenat bruto prihoda poteza koji clanica daje konfederaciji ureduje se na zasebnoj pod-kartici
     "Doprinosi" u Ekonomiji konfederacije (ne u Pregledu i ne u modalu Uredi drzavu). Prikaz
     ukljucuje za svaku republiku: bruto prihod poteza (procena), % doprinosa i ocekivani iznos
     transfera, plus ukupan priliv konfederaciji. API omogucava cuvanje liste doprinosa po clanici;
@@ -10193,6 +10204,14 @@
     daje pun maksimum 2 vec pri 0% nezaposlenosti (bez obzira da li ima
     nepopunjenih radnih mjesta), pa education.focus stavlja racionalizaciju
     na najvecu tezinu. Linearno izmedju praga i 0%. Dopuna REQ-SW-522/532.
+    Issue #21: "0%" znaci nezaposlenost do ukljucivo 0,5%
+    (FULL_SIGNAL_UNEMPLOYMENT_PERCENT), jer podno zaokruzivanje raspodjele
+    radnika po fabrikama ostavlja par nezaposlenih i pri punom kapacitetu
+    (npr. 4 od 10.000 = 0,04%). Isti prag koriste laborZeroUnemployment
+    (odluka premijera) i resolveRationalizationFactor (pun maksimum 2 do
+    0,5%, linearno do praga). Stvarna stopa u izvjestaju i statistici se ne
+    mijenja; drzava bez stanovnika i prag 0 (iskljucen uticaj) ostaju kao do
+    sada.
 
 - id: REQ-SW-554
   name: Mirovna misija - slanje bataljona u UN vojsku
@@ -12242,7 +12261,9 @@
     foreign.confederation (parametar leaveForKinState, podrazumijevano
     ukljucen) prirodno tezi nezavisnosti kada u partiji postoji bar jedna
     samostalna drzava (nije UN, nije KF, nije clanica KF) sa istom
-    titularnom nacionalnoscu: planConfederation tada bira
+    titularnom nacionalnoscu koja stvarno drzi najmanje jednu celiju mape.
+    Vlada u egzilu bez teritorijalne kontrole ne daje taj razlog za izlazak.
+    Za podobnu drzavu planConfederation bira
     declare_independence (isti tok REQ-SW-523), uz razlog koji navodi
     kin-drzavu. Los odnos sa KF i dalje ima prednost (leaveRelation).
     Igrac/GM i dalje moze rucno proglasiti nezavisnost. Posle nezavisnosti
@@ -12648,7 +12669,9 @@
     praga koji raste sa zeljom, teznjom ka republici (-powerBias * 0.2) i
     snagom clanice; i taj prag i prag rizika secesije traze namjeru izlaska
     (REQ-SW-741). Razlog odluke KF navodi rezim (ustupci / cvrst stav /
-    stroza prava / partnerstvo).
+    stroza prava / partnerstvo). Prag prihvatanja prava (rightsThresholdShift)
+    zamijenjen je pregovarackom moci clanice i spremnoscu KF (REQ-SW-745);
+    prag izlaska, prag rata i godisnji pomak odnosa ostaju.
 
 - id: REQ-SW-672
   name: Istorijski stavovi clanica u Balkan scenarijima i popravka partija
@@ -12818,7 +12841,7 @@
 
 - id: REQ-SW-686
   name: Nacionalni ciljevi drzave (scenarijski AI bias)
-  status: Finished
+  status: In Review
   refines: REQ-044
   description: >
     Svaka drzava (ukljucujuci clanice KF) moze u scenariju mape imati listu
@@ -12829,8 +12852,12 @@
     blagi bias (GOAL_LEAN ~0.2) na diplomatiju, kredite/grantove, strategiju
     budzeta, zelju vojne kase, pripremu napada i ujedinjenje; form_state /
     protect_kin dodatno pokrecu kin vladu u egzilu (REQ-SW-705). AI ostaje
-    balansiran i ne forsira rat samo zbog cilja (npr. unify_with RS ne napada
-    BiH). Completable tipovi prestaju uticati kad su ispunjeni; ongoing ostaju.
+    balansiran. U premier.war aktivni cilj unify_with blago umanjuje
+    napetost prema zasticenoj meti ili njenoj konfederaciji (8 poena,
+    jednom po meti). Meta ostaje moguca ako ostali razlozi prevagnu.
+    Korekcija se odnosi na procjenu pokretanja napada; postojece odluke o
+    odbrani ostaju na svom putu. Completable tipovi prestaju uticati kad
+    su ispunjeni; ongoing ostaju.
     control_cities je trajna teritorijalna pretenzija (ongoing, oznaka
     "Teritorijalna pretenzija", REQ-SW-711): ne zavrsava se, a utice samo na
     trazene gradove koje drzava trenutno ne drzi.
@@ -13251,7 +13278,7 @@
     republike -> SR (1963), pa Republika Slovenija/Hrvatska/Bosna i
     Hercegovina/Srbija (1990), Republika Makedonija (1991), Republika Crna
     Gora (1992), a pri ranijem izlasku iz KF odmah "Republika ..."; NR
-    Bugarska -> Republika Bugarska (1990); Kraljevina Grcka -> Helenska
+    Bugarska -> Republika Bugarska (1990); Kraljevina Grcka -> Grčka
     Republika (1973); NR Albanija -> NSR Albanija (1976), Republika Albanija
     (1991); NR Rumunija -> SR Rumunija (1965), Rumunija (1990).
 
@@ -13834,7 +13861,8 @@
     budzeta konfederacije su jednaki (applyConfederationTurnContributions pri
     obracunu poteza). Prognoza i pregled budzeta (loadStateTurnIncomes,
     obaveze Spoljnih obaveza, minimum procenta kase) koriste istu osnovu, pa
-    prikazuju isto sto se naplati. Pokusaji u verziji 1.1.0 (doprinos po svim
+    prikazuju isto sto se naplati. Kartice, prava clanica i editori koriste
+    kratku oznaku „% bruto prihoda poteza“ za ovu osnovicu. Pokusaji u verziji 1.1.0 (doprinos po svim
     kasama, pa procenat priliva Spoljnih obaveza) ukinuti su; njihove tabele
     ostaju u bazi neiskoristene, bez migracije. Zadrzano je zaokruzivanje centi
     najvecim ostatkom pri podjeli priliva po kasama i zastita da syncStatePots ne
@@ -13897,3 +13925,138 @@
     i clanica je tacno u stanju iz tih ustupaka (32%, vojska dozvoljena,
     limit 5000); u istoj transakciji se stanje provjerava ponovo, a svako
     odstupanje prekida rad bez upisa.
+
+- id: REQ-SW-744
+  name: Postepeni i srazmjerni ustupci KF clanicama
+  status: In Review
+  refines: REQ-011
+  description: >
+    Dopunjava REQ-SW-668, REQ-SW-671 i REQ-SW-741 (Issue #83, BALKANIKA 1982:
+    SFRJ je Hrvatskoj "radi opstanka KF" dala doprinos 53% i vojsku do 5.000
+    vojnika dok JNA ima oko 10.500, a Srbiji kao najjacoj clanici nijedan
+    ustupak). Svaka kontra AI premijera KF na zahtjev clanice je ogranicena po
+    jednom pregovoru (shared/confederation/concessionPolicy): doprinos pada
+    najvise 2 do 8 procentnih poena prema trenutnom (nikad ispod trazenog),
+    vojska se daje u koraku od 2% do 6% vojske KF (zaokruzeno na 100, najmanje
+    100 vojnika) od trenutnog limita (0 bez vojske), do trazenog limita i do
+    ukupnog plafona od 15% vojske KF; vojska bez ogranicenja se nikad ne daje
+    kontrom. Bez podatka o vojsci KF osnova je 10.000. UN se nikad ne daje
+    kontrom, a vec dato pravo na UN se ne oduzima. Velicina koraka (0..1)
+    je spremnost KF iz REQ-SW-745 (prvobitne formule po grani opstanka,
+    odnosa i jake clanice zamijenjene su tim modelom).
+    Ista pravila vaze za AI i igraca. Servis saglasnosti salje u odluku
+    trenutna prava clanice i broj vojnika KF (countStateSoldiers). Za partiju
+    253 skripta backend/scripts/repairKfConcessions253.js (pregled bez --apply,
+    kopija baze prije upisa, ponovni poziv ne radi nista) postavlja Hrvatskoj
+    (zahtjev #539) doprinos 90% i vojsku do 400 vojnika, a Srbiji (zahtjev #542)
+    doprinos 85%, uz napomenu u zahtjevima; upisuje samo ako je stanje tacno
+    ono iz poteza 88/89, u jednoj transakciji.
+
+- id: REQ-SW-745
+  name: Pregovaracka moc clanice i spremnost KF na ustupke
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #87, nastavak REQ-SW-744. KF se opire ustupcima koliko moze, a
+    nezavisnosti jos vise; odluka zavisi od snage clanice, njene teznje i
+    odnosa, istom formulom za AI i igraca (shared/confederation/bargainingPolicy).
+    Odlucnost 0..1 = 0.7 x (zelja - 15)/55 + 0.3 x (50 - powerBias)/100.
+    Ogorcenje = -odnos/40 (0..1). Moc clanice = snaga/100 x odlucnost x
+    (0.6 + 0.4 x ogorcenje). Dobra volja = 0.4 x odnos/60 (0..1) x (1 -
+    odlucnost). Prijetnja izlaskom (odbijanje bi spustilo odnos ispod praga
+    izlaska clanice, REQ-SW-741) = min(0.35, snaga/100 x (0.2 + 0.5 x namjera
+    izlaska)), pa slaba clanica nije vjerodostojna prijetnja. Otpor KF = 0.18
+    +- 0.05 klima clanica (masa ka jacoj KF +, masa republika -) + do 0.2 za
+    vec snizen doprinos (od 90% navise nista, puno na 30%) + do 0.1 za vec
+    datu vojsku (srazmjerno plafonu iz REQ-SW-744). Spremnost = moc + dobra
+    volja + prijetnja - otpor: do 0 KF odbija; iznad 0 daje samo budzet; od
+    0.25 i vojsku; velicina koraka po REQ-SW-744 je spremnost/0.7. UN se daje
+    samo uz odnos na pragu UN (95, uz masu republika 80) i spremnost iznad 0.
+    Zahtjev koji ne bi nista promijenio se odbija. Razlog odluke navodi moc
+    clanice, spremnost KF i rezim, a uz prijetnju i "opstanak KF". Prihvacen
+    zahtjev (i djelimican) daje odnosu KF-clanica +3 (dogadjaj
+    rights_demand_accepted), odbijen -6 kao do sada; drift stava se primjenjuje
+    samo kada je prihvat stvarno izvrsen (rightsDemandOutcome). AI KF na
+    proglasenje nezavisnosti bira rat vec ispod odnosa -10 (ranije -30);
+    warThresholdShift iz REQ-SW-671 i dalje pomjera prag (jaka clanica ka
+    miru, slaba ka ratu). Kartica stava (REQ-SW-673) umjesto praga prava
+    prikazuje moc u pregovorima i sta KF sada nudi (nista / samo budzet /
+    budzet i vojska u malom koraku). Partija 253 ne trazi novu ispravku:
+    ishodi poteza 88/89 po ovom modelu su isti kao ispravka iz REQ-SW-744.
+
+- id: REQ-SW-746
+  name: Savezni ministar gradi prvi univerzitet clanice i ispod praga stanovnistva
+  status: In Review
+  refines: REQ-003
+  description: >
+    Issue #25 (odluka vlasnika 14.12.2026). Cilj "Novi univerzitet" (REQ-SW-314,
+    REQ-SW-727) bira kandidate jednim pravilom (pickNewUniversityCities) i za
+    gradnju i za stednju: prvo najveci slobodan (neokupiran, bez univerziteta)
+    grad svake drzave u obuhvatu plana - drzava i, za saveznog ministra,
+    clanice konfederacije (REQ-SW-461) - koja nema nijedan univerzitet u
+    neokupiranom gradu, bez obzira na prag stanovnistva cilja; zatim ostali
+    gradovi bez univerziteta od praga navise, po broju stanovnika. Tako savezna
+    vlast moze izgraditi prvi univerzitet clanice ciji je najveci grad ispod
+    praga (npr. Sarajevo ~19.000 kod praga 30.000), a clanica bez univerziteta
+    ima prednost pred drugim velikim gradom. Clanica koja vec ima univerzitet
+    ne dobija drugi ispod praga. Za drzavu bez clanica pravilo je isto kao
+    ranije (REQ-SW-715). Cuvanje nivoa i redoslijed stednje ostaju.
+
+- id: REQ-SW-747
+  name: Ogranicenje ulaganja po univerzitetu raste pri manjku radnika
+  status: In Review
+  refines: REQ-003
+  description: >
+    Issue #29 (odluka vlasnika 14.12.2026: sto realnije, unaprijediti
+    metriku). Ogranicenje maxPerUniversity (REQ-SW-314, podrazumijevano
+    200.000 EUR) je ukupno ulaganje u isti univerzitet u jednom potezu; prvi
+    pun nivo i dalje prolazi preko njega (REQ-SW-506). Kada drzavi fali radnika,
+    vazece ogranicenje se mnozi faktorom 1..2 (resolveUniversityCap,
+    shared/government/educationUniversityCap): x1 kada je nezaposlenost iznad
+    ili na pragu cilja "Manjak radnika" (ukljucen cilj; inace podrazumijevani
+    prag zategnutog trzista 3%), linearno do x2 na 0,5% i ispod (isti najjaci
+    signal kao REQ-SW-553). Vazi za sve ciljeve ministra u tom potezu; faza
+    viska i dalje skida ogranicenje, a 0 znaci bez ogranicenja. Kada je sljedeci
+    nivo blokiran, izvjestaj navodi vec ulozeno u potezu, ukupan zbir sa cijenom
+    sljedeceg nivoa i vazece ogranicenje, uz napomenu kada je podignuto zbog
+    manjka radnika (npr. "vec ulozeno 90.000 EUR, ukupno 212.000 EUR je vise od
+    ogranicenja po univerzitetu 200.000 EUR").
+
+- id: REQ-SW-748
+  name: U fazi viska prva fabrika u gradu bez fabrike ima prednost pred nadogradnjama
+  status: In Review
+  refines: REQ-003
+  description: >
+    Issue #37 (vlasnik je 14.12.2026 prepustio izbor realnijeg rjesenja). U
+    fazi "Ulaganje viska" ministra industrije (REQ-SW-506) redoslijed je:
+    (1) prva fabrika u svakom gradu bez ijedne fabrike cija je nezaposlenost
+    bar prag cilja "Nova fabrika" (ako je ukljucen, inace 10%) i koji ima bar
+    cetvrtinu posade nove fabrike nezaposlenih (375 od 1.500), po broju
+    nezaposlenih i prioritetu gradova, dok ima novca i dok cijena prve fabrike
+    nije iznad maxNewFactoryCost; (2) nadogradnje fabrika po najboljem
+    povratu; (3) nove fabrike u ostalim gradovima sa nezaposlenima. Razlog:
+    nova fabrika otvara posao tamo gdje ga nema, a nadogradnja siri vec
+    zaposlen grad. Ciljevi mandata (Zaposljavanje po cijeni radnog mjesta i
+    nezaposlenosti) i pravilo zategnutog trzista (visak ne siri kapacitete)
+    ostaju isti.
+
+- id: REQ-SW-749
+  name: Prenos neiskoriscenog salda kase Infrastruktura
+  status: In Review
+  refines: REQ-003
+  description: >
+    Issue #19. Dopuna REQ-SW-532: posle poteza ministra infrastrukture
+    (redoslijed industrija, infrastruktura, obrazovanje) neiskoriscen saldo
+    kase Infrastruktura prenosi se samo iznad rezerve. Rezerva = (obaveze +
+    potroseno na cuvanje nivoa ovog poteza) x 2 poteza (resolveIdleReserve) +
+    sve sto je ministar infrastrukture potrosio u ovom potezu, da sljedeci
+    potez moze isto toliko ulagati. Prenosi se samo ako je visak bar 10%
+    stanja kase. Primaoci (resolveInfrastructureIdleReceivers): Industrija
+    (tezina 2) samo pri labavom trzistu rada (nezaposlenost >= 10%) i kada je
+    ministru industrije u ovom potezu falilo novca (iscrpio raspolozivo ili
+    izvjestaj "nema dovoljno novca"; ne kada je trziste zategnuto);
+    Obrazovanje (tezina 1, pri zategnutom trzistu 2) kada drzava ima mandat
+    obrazovanja. Bez primalaca nema prenosa. Turn-tracker biljezi prenose
+    od->ka po drzavi, pa kasa koja je u istom potezu poslala novac
+    Infrastrukturi ne prima novac nazad. Prenos ulazi u napomene izvjestaja
+    ministra infrastrukture.

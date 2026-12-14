@@ -1,3 +1,4 @@
+import { CONTRIBUTION_BASIS_LABEL } from '../../utils/memberRightsUi';
 import { useState } from 'react';
 import { JOIN_VOTE_KIND, PASSAGE_TURNS, RIGHTS_ANSWER_KIND, SPLIT_PERCENT } from '../../../../shared/confederation/index.js';
 import { OFFER_ANSWER_KIND } from '../../../../shared/diplomacy/index.js';
@@ -52,7 +53,7 @@ function RightsDemandActions({ decision, busy, onAnswer, deferButton }) {
     <div className={`gov-decision-actions${counter !== null ? ' has-fields' : ''}`}>
       {counter !== null ? (
         <label className="gov-decision-field">
-          <span>Kontra: doprinos (%)</span>
+          <span>Kontra: doprinos ({CONTRIBUTION_BASIS_LABEL})</span>
           <input type="number" min={0} max={100} value={counter} disabled={busy} onChange={(event) => setCounter(event.target.value)} />
         </label>
       ) : null}

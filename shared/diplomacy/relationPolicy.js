@@ -19,7 +19,9 @@ const RELATION_DELTAS = Object.freeze({
   pactBreakWithEveryone: -5,
   // Odbijen zahtjev republike za prava/budzet (REQ-SW-614 / REQ-SW-667): blaza kazna da
   // 2–3 odbijanja ne gurnu clanicu ispod leaveRelation (-20) i ne raspade KF.
-  rightsDemandRejected: -6
+  rightsDemandRejected: -6,
+  // Prihvacen (i djelimican) ustupak malo popravlja odnos, da odnos moze da se oporavi (REQ-SW-745).
+  rightsDemandAccepted: 3
 });
 
 const GRANT_MIN_DELTA = 5;
