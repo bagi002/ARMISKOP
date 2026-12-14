@@ -14038,3 +14038,24 @@
     zaposlen grad. Ciljevi mandata (Zaposljavanje po cijeni radnog mjesta i
     nezaposlenosti) i pravilo zategnutog trzista (visak ne siri kapacitete)
     ostaju isti.
+
+- id: REQ-SW-749
+  name: Prenos neiskoriscenog salda kase Infrastruktura
+  status: In Review
+  refines: REQ-003
+  description: >
+    Issue #19. Dopuna REQ-SW-532: posle poteza ministra infrastrukture
+    (redoslijed industrija, infrastruktura, obrazovanje) neiskoriscen saldo
+    kase Infrastruktura prenosi se samo iznad rezerve. Rezerva = (obaveze +
+    potroseno na cuvanje nivoa ovog poteza) x 2 poteza (resolveIdleReserve) +
+    sve sto je ministar infrastrukture potrosio u ovom potezu, da sljedeci
+    potez moze isto toliko ulagati. Prenosi se samo ako je visak bar 10%
+    stanja kase. Primaoci (resolveInfrastructureIdleReceivers): Industrija
+    (tezina 2) samo pri labavom trzistu rada (nezaposlenost >= 10%) i kada je
+    ministru industrije u ovom potezu falilo novca (iscrpio raspolozivo ili
+    izvjestaj "nema dovoljno novca"; ne kada je trziste zategnuto);
+    Obrazovanje (tezina 1, pri zategnutom trzistu 2) kada drzava ima mandat
+    obrazovanja. Bez primalaca nema prenosa. Turn-tracker biljezi prenose
+    od->ka po drzavi, pa kasa koja je u istom potezu poslala novac
+    Infrastrukturi ne prima novac nazad. Prenos ulazi u napomene izvjestaja
+    ministra infrastrukture.

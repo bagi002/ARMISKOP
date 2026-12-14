@@ -47,6 +47,7 @@ export * from './peaceTermsPolicy.js';
 export * from './educationFocusPolicy.js';
 export * from './laborMarketPolicy.js';
 export * from './idlePotTransferPolicy.js';
+export * from './infrastructureIdlePolicy.js';
 export * from './warEndPolicy.js';
 export * from './occupationLeadPolicy.js';
 export * from './militaryDesirePolicy.js';

@@ -29,6 +29,8 @@ function resolveIdleAmount(balance, mandatoryNext, keepSpent, keepTurns = IDLE_K
 // keepSpentByKey: { [kasa]: potroseno na keep_level ovog poteza }.
 // idleKeys: kase koje ne mogu korisno ulagati (npr. industrija pri zategnutom trzistu).
 // receiverWeights: { [kasa]: tezina > 0 } za kase koje primaju (default: jednako obrazovanje + infrastruktura).
+// extraReserveByKey: { [kasa]: iznos } dodatna rezerva davaoca (npr. ovopotezna potrosnja infrastrukture, REQ-SW-749).
+// minAmountByKey: { [kasa]: iznos } ispod ovoga se ne prenosi nista.
 // Vraca { actions: [{ from, to, amount, reason }], notes }.
 function planIdleInvestTransfers({
   balances = {},
@@ -36,7 +38,9 @@ function planIdleInvestTransfers({
   labels = {},
   keepSpentByKey = {},
   idleKeys = [],
-  receiverWeights = null
+  receiverWeights = null,
+  extraReserveByKey = {},
+  minAmountByKey = {}
 } = {}) {
   const idle = [...new Set(idleKeys)].filter((key) => IDLE_TRANSFER_KEYS.includes(key));
   const weights = receiverWeights && typeof receiverWeights === 'object'
@@ -52,8 +56,9 @@ function planIdleInvestTransfers({
 
   const working = Object.fromEntries(IDLE_TRANSFER_KEYS.map((key) => [key, money(balances[key])]));
   idle.forEach((from) => {
-    const amount = resolveIdleAmount(working[from], mandatoryNext[from], keepSpentByKey[from]);
-    if (amount < 1) {
+    const amount = Math.max(0, resolveIdleAmount(working[from], mandatoryNext[from], keepSpentByKey[from])
+      - money(extraReserveByKey[from]));
+    if (amount < Math.max(1, money(minAmountByKey[from]))) {
       notes.push(`${labels[from] ?? from}: nema zaglavljenog viska iznad rezerve za cuvanje.`);
       return;
     }
