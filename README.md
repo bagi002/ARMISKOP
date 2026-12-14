@@ -1722,6 +1722,7 @@ Kada su ukljucene sve opcije upravljanja, drzava sama radi i radnje koje je rani
   - grad i krug oko njega prelaze u drzanje ustanicke drzave (nepriznato, kao okupirano); radijus zavisi od
     broja stanovnika: do 20.000 je 1 prsten, do 60.000 su 2, a vise je 3 (najvise 37 celija po gradu);
   - najveci oslobodjeni grad postaje glavni, automatski pocinje novi rat, a evidencija je u `simulation_uprisings`;
+  - konfederacija napadnute clanice ne ulazi automatski u rat ustanka; ostaje van, prati stanje i posreduje (REQ-SW-801);
   - API: `GET` i `POST /api/simulations/:simulationId/states/:stateId/uprising` (body `{ targetStateId }`).
 - Mirovna klauzula "Obnova drzave" (`state_restoration`): bilo koji potpisnik moze traziti obnovu drzave bez
   teritorije na povezanim celijama ustupajuce strane; celije postaju zvanicna teritorija obnovljene drzave, a
@@ -2041,7 +2042,7 @@ Skripta provjerava da je partija na potezu 110 i da sporazum 16 odgovara prijavi
    koje bi update pregazio, ili main koji se razisao), skripta staje sa greskom (exit 1), objasni razlog i sta uraditi,
    i ne dira nista. Ako GitHub nije dostupan (offline), ispisuje upozorenje i pokrece lokalni main.
    Ako update promijeni `package.json`/`package-lock.json`, pokreni `./setup.sh` prije sljedeceg pokretanja.
-   Trenutna verzija igre je **1.6.0** (fajl `VERSION`, `backend/package.json`, `frontend/package.json`);
+   Trenutna verzija igre je **1.6.1** (fajl `VERSION`, `backend/package.json`, `frontend/package.json`);
    `start.sh` ispisuje verziju sa vrha `main` grane.
 3. `start.sh` startuje backend na `http://localhost:3001` i frontend na `http://localhost:5173`,
    ispisuje **Feedback board** (`http://localhost:3001/feedback-board/`) i link na

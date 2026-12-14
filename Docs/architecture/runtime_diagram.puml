@@ -4584,7 +4584,15 @@ group REQ-SW-735 konfederacija brani clanicu
   Defense735 -> Join735 : KF na stranu B
   Join735 -> Join735 : insertWarParticipant (closeAllianceCallsOfJoiner), recordWarJoined
   note right of Join735 : pozivi na istu stranu se zatvaraju i pri prihvatanju\npoziva i rezoluciji UN-a (isti insertWarParticipant)
-  note right of War735 : premijer, stranica ratova, ustanak;\nzatim sync clanica (REQ-SW-694)
+  note right of War735 : premijer, stranica ratova;\nzatim sync clanica (REQ-SW-694)
+end
+
+' REQ-SW-801: ustanak ne uvodi KF u rat
+group REQ-SW-801 konfederacija ostaje van ustanka
+  participant "simulationUprisingService" as Uprising801
+  Uprising801 -> War735 : insertSimulationWar(joinDefendingConfederations: false)
+  War735 -> War735 : recordWarDeclared, bez joinDefendingConfederations
+  note right of Uprising801 : KF nije ucesnik, pa nema ni sync clanica;\nKF posreduje (REQ-SW-769/795/796)
 end
 
 ' REQ-SW-637: general na novoj vojsci
