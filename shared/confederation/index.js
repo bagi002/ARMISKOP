@@ -19,6 +19,8 @@ export {
   computeMemberStrengthBreakdown
 } from './memberStrengthPolicy.js';
 export * from './memberStanceSchedulePolicy.js';
+export * from './concessionPressurePolicy.js';
+export * from './secessionOpportunityPolicy.js';
 export * from './confederationWarJoinPolicy.js';
 export * from './confederationSecessionMilitaryPolicy.js';
 export * from './uprisingSettlementPolicy.js';

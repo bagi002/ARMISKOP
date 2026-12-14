@@ -11,7 +11,9 @@ function groupBy(items, keyFn) {
   const map = new Map();
   items.forEach((item) => {
     const key = keyFn(item);
-    map.set(key, [...(map.get(key) ?? []), item]);
+    const group = map.get(key);
+    if (group) group.push(item);
+    else map.set(key, [item]);
   });
   return map;
 }
@@ -43,8 +45,20 @@ function resolveListing(product, context) {
   return { listedTurn: Math.max(Number(product.launchedTurn), seededTurn), listedBeforeStart: Number(product.launchedTurn) < seededTurn };
 }
 
+// Slobodan kapacitet zavisi samo od firme i kategorije, pa ga proizvodi iste linije dijele (REQ-SW-793).
+function resolveFreeTimeline(lines, product, context) {
+  const key = `${product.companyId}:${product.category}`;
+  if (!context.freeTimelines.has(key)) {
+    context.freeTimelines.set(key, subtractCommittedWork(
+      buildCapacityTimeline(lines, context.timeline.turn),
+      buildCommittedWork(context.committedOrders, context.productsById, product.companyId, product.category)
+    ));
+  }
+  return context.freeTimelines.get(key);
+}
+
 function buildProductView(product, context) {
-  const { timeline, limits, productsById } = context;
+  const { timeline, limits } = context;
   const turn = timeline.turn;
   const baseValue = resolveBaseValue(product);
   const workPoints = resolveWorkPoints(product);
@@ -60,7 +74,7 @@ function buildProductView(product, context) {
   const stockBaseValue = freeStock > 0 ? resolveFifoBaseValue(product, lots, timeline.date, 1) : baseValue;
   const lines = (context.linesByCompany.get(product.companyId) ?? []).filter((line) => line.category === product.category && line.state !== 'sold');
   const canProduce = product.productionStatus !== 'stopped' && !['clearance', 'archived'].includes(product.phase) && lines.length > 0;
-  const freeTimeline = subtractCommittedWork(buildCapacityTimeline(lines, turn), buildCommittedWork(context.committedOrders, productsById, product.companyId, product.category));
+  const freeTimeline = resolveFreeTimeline(lines, product, context);
   const needsSetup = !lines.some((line) => line.currentProductId === product.id);
   const firstTurn = canProduce ? resolveFirstAvailableTurn(freeTimeline, workPoints, needsSetup, turn) : null;
   // Najveca kolicina koju firma moze da isporuci u horizontu planiranja: zaliha + slobodan kapacitet (REQ-SW-224).
@@ -136,6 +150,7 @@ function buildProductViews(context) {
     ...context,
     committedOrders: [...context.orders, ...(context.negotiationHolds?.holdOrders ?? [])],
     productsById,
+    freeTimelines: new Map(),
     backlogByProduct,
     lotsByProduct: groupBy(context.lots, (lot) => lot.productId),
     linesByCompany: groupBy(context.lines, (line) => line.companyId),

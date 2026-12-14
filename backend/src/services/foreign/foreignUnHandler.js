@@ -20,7 +20,7 @@ function planVotes(world, params, snapshot, wars) {
   const actions = [];
   const notes = [];
   const un = {
-    wars, treasuryBudget: snapshot.treasuryBudget,
+    wars, resolutions: snapshot.resolutions, treasuryBudget: snapshot.treasuryBudget,
     budgets: new Map(snapshot.memberStates.map((member) => [member.stateId, member.budget]))
   };
   snapshot.membershipRequests.filter((request) => request.status === 'pending' && request.stateId !== world.stateId && !hasVoted(request, world.stateId))
@@ -61,6 +61,15 @@ function planVotes(world, params, snapshot, wars) {
   return { actions, notes };
 }
 
+// Ratovi sa kontekstom pravila UN mandata (maticna strana, teske povrede) iz pregleda UN-a (REQ-SW-782).
+async function listWarsWithUnContext(world, snapshot) {
+  const contexts = new Map(snapshot.mandateWarOptions.map((option) => [option.warId, option]));
+  return (await listActiveWarSides(world.simulationId)).map((war) => {
+    const { parentSide = null, violations = { A: [], B: [] } } = contexts.get(war.warId) ?? {};
+    return { ...war, parentSide, violations };
+  });
+}
+
 async function planUn(world, params) {
   const snapshot = await getSimulationUnSnapshot(world.simulationId);
   const member = snapshot.memberStates.some((entry) => entry.stateId === world.stateId);
@@ -78,8 +87,9 @@ async function planUn(world, params) {
   }
   const leave = planLeaveUn(world, params);
   if (leave) return { actions: [leave], skipped: [], notes: [] };
-  const { actions, notes } = planVotes(world, params, snapshot, await listActiveWarSides(world.simulationId));
-  const proposal = await planUnProposal(world, params, snapshot);
+  const wars = await listWarsWithUnContext(world, snapshot);
+  const { actions, notes } = planVotes(world, params, snapshot, wars);
+  const proposal = await planUnProposal(world, params, snapshot, wars);
   if (proposal) actions.push(proposal);
   if (params.contributionPercent > 0) {
     const finance = await loadFinanceState(world.simulationId, world.stateId);

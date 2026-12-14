@@ -31,6 +31,8 @@ async function syncUnTreasuryMirror(simulationId, unStateId) {
   );
 }
 
+// Samo isplata trazi pokrice. Uplata prolazi i kada je trezor u minusu (odrzavanje UN vojski), inace bi naplata
+// takse oborila cijeli potez (REQ-SW-794).
 async function applyUnTreasuryDelta(simulationId, unStateId, deltaAmount) {
   const normalizedDelta = Number(deltaAmount);
 
@@ -46,9 +48,9 @@ async function applyUnTreasuryDelta(simulationId, unStateId, deltaAmount) {
     `
       UPDATE simulation_states
       SET starting_budget = starting_budget + ?
-      WHERE simulation_id = ? AND id = ? AND starting_budget + ? >= 0;
+      WHERE simulation_id = ? AND id = ? AND (? > 0 OR starting_budget + ? >= 0);
     `,
-    [normalizedDelta, simulationId, unStateId, normalizedDelta]
+    [normalizedDelta, simulationId, unStateId, normalizedDelta, normalizedDelta]
   );
 
   if (Number(updateResult.changes ?? 0) !== 1) {

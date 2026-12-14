@@ -60,7 +60,7 @@ async function sendDiplomat(simulationId, stateId, hostId, payload) {
       throw conflictError('Diplomata mora biti inzenjer koji radi za tvoju drzavu.', 'engineer_not_in_state');
     }
     if ((await listSimulationGovernmentPosts(id)).some((entry) => entry.engineer.id === engineerId)) {
-      throw conflictError('Inzenjer je u vladi; prvo ga razrijesi.', 'engineer_in_government');
+      throw conflictError('Inzenjer je u vladi i ne moze u ambasadu dok vrsi funkciju.', 'engineer_in_government');
     }
     const diplomats = await listDiplomats(id);
     if (diplomats.some((entry) => entry.engineer.id === engineerId)) {

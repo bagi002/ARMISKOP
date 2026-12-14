@@ -11,6 +11,7 @@ import {
   postBudgetOverride,
   postGovernmentAppoint,
   postGovernmentDismiss,
+  postGovernmentReshuffle,
   postMandateOption,
   postMandateSettings,
   postMinistryDirective,
@@ -25,6 +26,7 @@ governmentRoutes.get('/pending-decisions/open', getOpenPendingDecisions);
 governmentRoutes.get(base, getStateGovernment);
 governmentRoutes.post(`${base}/appoint`, postGovernmentAppoint);
 governmentRoutes.post(`${base}/dismiss`, postGovernmentDismiss);
+governmentRoutes.post(`${base}/reshuffle`, postGovernmentReshuffle);
 governmentRoutes.get(`${base}/directives/:ministry`, getMinistryDirective);
 governmentRoutes.post(`${base}/directives/:ministry`, postMinistryDirective);
 governmentRoutes.get(`${base}/mandates/:post`, getMandate);

@@ -17,8 +17,13 @@ import {
 } from './simulationArmySalaryRepository.js';
 import { applyAutoRefillTurn } from './simulationArmyRefillRepository.js';
 import { sendSimulationExcessToReserve } from './simulationArmyExcessRepository.js';
+import { cachedTurnLoad } from '../config/turnReadCache.js';
 
-async function listGroupZonesBySimulation(simulationId) {
+function listGroupZonesBySimulation(simulationId) {
+  return cachedTurnLoad(`groupZones:${simulationId}`, () => readGroupZonesBySimulation(simulationId));
+}
+
+async function readGroupZonesBySimulation(simulationId) {
   const groupRows = await all(
     `SELECT id, army_id, parent_group_id, is_default, formation_status, formation_ready_turn
      FROM simulation_army_groups WHERE simulation_id = ?;`,
@@ -27,13 +32,15 @@ async function listGroupZonesBySimulation(simulationId) {
   return resolveGroupZones(groupRows);
 }
 
-async function listStackRowsWithOwner(simulationId) {
+// Sa stateId se citaju samo stekovi te drzave. CROSS JOIN i +a.state_id drze isti plan upita, pa redovi drzave stizu
+// istim redom kao u citanju cijele simulacije i zbirovi (decimale) ostaju isti (REQ-SW-793).
+async function listStackRowsWithOwner(simulationId, stateId = null) {
   return all(
     `SELECT ${ARMY_WEAPON_STACK_COLUMNS.split(',').map((column) => `s.${column.trim()}`).join(', ')}, a.state_id, a.name AS army_name
      FROM simulation_army_weapon_stacks s
-     INNER JOIN simulation_armies a ON a.id = s.army_id
-     WHERE s.simulation_id = ? AND s.quantity > 0;`,
-    [simulationId]
+     CROSS JOIN simulation_armies a ON a.id = s.army_id
+     WHERE s.simulation_id = ? AND s.quantity > 0${stateId === null ? '' : ' AND +a.state_id = ?'};`,
+    stateId === null ? [simulationId] : [simulationId, Number(stateId)]
   );
 }
 
@@ -54,16 +61,20 @@ function sumUpkeepByArmy(stackRows, bonusMap = new Map()) {
   return byArmy;
 }
 
-async function listStackRowsWithReadiness(simulationId) {
+async function listStackRowsWithReadiness(simulationId, stateId = null) {
   const zones = await listGroupZonesBySimulation(simulationId);
-  return (await listStackRowsWithOwner(simulationId)).map((row) => ({
+  return (await listStackRowsWithOwner(simulationId, stateId)).map((row) => ({
     ...row,
     readiness: resolveStackReadiness(resolveGroupZone(zones, row.group_id), row.transit_kind)
   }));
 }
 
-async function estimateArmyUpkeeps(simulationId, stateId) {
-  const rows = (await listStackRowsWithReadiness(simulationId)).filter((row) => Number(row.state_id) === Number(stateId));
+function estimateArmyUpkeeps(simulationId, stateId) {
+  return cachedTurnLoad(`armyUpkeeps:${simulationId}:${Number(stateId)}`, () => readArmyUpkeeps(simulationId, stateId));
+}
+
+async function readArmyUpkeeps(simulationId, stateId) {
+  const rows = await listStackRowsWithReadiness(simulationId, stateId);
   const bonusMap = new Map([[Number(stateId), await loadStateGovernmentBonuses(stateId)]]);
   return sumUpkeepByArmy(rows, bonusMap);
 }

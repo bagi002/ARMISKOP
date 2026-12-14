@@ -22,6 +22,14 @@ async function dismissGovernmentMember(simulationId, stateId, post) {
   });
 }
 
+async function reshuffleGovernment(simulationId, stateId, assignments) {
+  return requestWarApi(`/simulations/${simulationId}/states/${stateId}/government/reshuffle`, {
+    method: 'POST',
+    body: { assignments },
+    fallbackMessage: 'Rekonstrukcija vlade nije uspjela.'
+  });
+}
+
 async function fetchMinistryDirective(simulationId, stateId, ministry) {
   return requestWarApi(`/simulations/${simulationId}/states/${stateId}/government/directives/${ministry}`, {
     fallbackMessage: 'Upravljanje ministarstvom trenutno nije dostupno.'
@@ -93,6 +101,7 @@ export {
   fetchMandate,
   fetchMinistryDirective,
   fetchStateGovernment,
+  reshuffleGovernment,
   saveMandateOption,
   saveMandateSettings,
   saveMinistryDirective

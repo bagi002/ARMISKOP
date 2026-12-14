@@ -1,7 +1,7 @@
 import path from 'path';
 import { fileURLToPath } from 'url';
 import sqlite3 from 'sqlite3';
-import { lookupRead, noteWrite } from './turnReadCache.js';
+import { lookupRead, noteWrite, registerSchemaReader } from './turnReadCache.js';
 
 // verbose() uz svaki poziv hvata stack trace (oko 10% trajanja poteza); ukljucuje se samo za otklanjanje gresaka (REQ-SW-742).
 if (process.env.ARMISKOP_SQLITE_VERBOSE === '1') {
@@ -17,11 +17,11 @@ const dbPath = process.env.ARMISKOP_DB_PATH
 const database = new sqlite3.Database(dbPath);
 
 function run(query, params = []) {
-  noteWrite();
+  noteWrite(query);
 
   return new Promise((resolve, reject) => {
     database.run(query, params, function onRun(error) {
-      noteWrite();
+      noteWrite(query);
 
       if (error) {
         reject(error);
@@ -55,6 +55,11 @@ function all(query, params = []) {
     });
   });
 }
+
+// Citanje seme za kes poteza ide mimo samog kesa (REQ-SW-791).
+registerSchemaReader((query) => new Promise((resolve, reject) => {
+  database.all(query, [], (error, rows) => (error ? reject(error) : resolve(rows)));
+}));
 
 function getDatabasePath() {
   return dbPath;
