@@ -58,6 +58,37 @@ async function listStateRenameEvents(simulationId, fromTurn) {
   }));
 }
 
+// Glasanje clanica o odgovoru na nezavisnost (REQ-SW-802): vijest u potezu odgovora konfederacije.
+async function listIndependenceVoteEvents(simulationId, fromTurn) {
+  const rows = await all(
+    `SELECT c.id, c.republic_state_id, c.confederation_state_id, c.vote_summary, r.name AS republic_name, k.name AS confederation_name
+     FROM simulation_independence_crises c
+     LEFT JOIN simulation_states r ON r.id = c.republic_state_id
+     LEFT JOIN simulation_states k ON k.id = c.confederation_state_id
+     WHERE c.simulation_id = ? AND c.vote_summary IS NOT NULL AND c.response_turn >= ?;`,
+    [simulationId, fromTurn]
+  );
+  return rows.flatMap((row) => {
+    let vote;
+    try {
+      vote = JSON.parse(row.vote_summary);
+    } catch {
+      return [];
+    }
+    return [{
+      key: `independence_vote:${row.id}`,
+      type: 'independence_vote',
+      category: 'politics',
+      importance: 70,
+      payload: {
+        state: { id: Number(row.republic_state_id), name: row.republic_name ?? 'Republika' },
+        confederation: { id: Number(row.confederation_state_id), name: row.confederation_name ?? 'Konfederacija' },
+        vote
+      }
+    }];
+  });
+}
+
 // Pocetak perioda = godina x 12 + mesec prethodnog poteza; dogadjaji sa datumom u periodu ulaze u izdanje.
 async function listPoliticsChronicleEvents(simulationId, turn) {
   const fromTurn = Math.max(0, turn.turnNumber - 1);
@@ -65,6 +96,7 @@ async function listPoliticsChronicleEvents(simulationId, turn) {
   return [
     ...(await listUnificationEvents(simulationId, fromTurn)),
     ...(await listUprisingEvents(simulationId, fromTurn)),
+    ...(await listIndependenceVoteEvents(simulationId, fromTurn)),
     ...(await listStateRenameEvents(simulationId, fromTurn)),
     ...(await listUnChronicleEvents(simulationId, previousMonthIndex))
   ];

@@ -14781,6 +14781,28 @@
     to ne sprecava. Napad druge drzave na clanicu i dalje uvodi konfederaciju u
     rat po REQ-SW-735.
 
+- id: REQ-SW-802
+  name: Glasanje clanica o odgovoru na nezavisnost
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #175. Dopuna REQ-SW-523 i REQ-SW-760. Kada clanica proglasi
+    nezavisnost, sve preostale clanice glasaju: mirni razlaz ili rat. Odlucuje
+    prosta vecina datih glasova; kod izjednacenja prevladava strana ciji je zbir
+    vojne snage (vojni poeni, kao u odnosu snaga kod otcjepljenja) veci. AI
+    clanica glasa za mir kada je skor odnos sa republikom + 20 za istu naciju +
+    (zelja za nezavisnoscu - 40) * 0.5 - teznja jacoj KF * 0.5 bar -10 (prag
+    rata KF); clanica u ratu sa republikom glasa za rat. Clanica koju vodi igrac
+    dobija odluku independence_vote (Glasaj za mirni razlaz / Glasaj za rat);
+    AI ne glasa umjesto nje. Konfederacija u potezu proglasenja ceka glas
+    igraca, a od sledeceg poteza odlucuje bez njega; neodgovoren glas istice i
+    ne racuna se. Ishod glasanja ima prednost nad izborom vlade KF (AI ili
+    igrac): rat pokrece postojeci rat za nezavisnost, mir postojeci mirni
+    razlaz (uslovi vlade, inace podrazumijevani 4 poteza / 30%). Bez datih
+    glasova ili uz istu snagu vazi dosadasnji odgovor KF. Direktni GM poziv
+    odgovora na krizu ostaje bez glasanja. Rezultat se cuva uz krizu, upisuje u
+    biljesku odluke i objavljuje u hronici.
+
 - id: REQ-SW-803
   name: Sponzor vidi teritoriju svojih vlada u egzilu bez magle rata
   status: In Review

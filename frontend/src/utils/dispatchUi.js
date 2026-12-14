@@ -38,7 +38,7 @@ function shouldAutoOpen({ turnNumber, lastOpenedTurn, count }) {
 function resolveDossierKey({ key, targetTag, busy, decision }) {
   if (key !== 'Enter' || busy || !decision) return null;
   if (NON_ENTER_TARGETS.has(String(targetTag ?? '').toUpperCase())) return null;
-  if (decision.kind === 'independence_response') return null;
+  if (decision.kind === 'independence_response' || decision.kind === 'independence_vote') return null;
   if (decision.kind === 'confederation_rights_propose' || decision.kind === 'confederation_join_vote') return null;
   return 'confirm';
 }

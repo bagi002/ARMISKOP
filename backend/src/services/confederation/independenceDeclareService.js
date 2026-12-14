@@ -15,6 +15,7 @@ import { withTransaction } from '../../repositories/simulationWarWriteHelpers.js
 import { createPendingDecision } from '../government/pendingDecisionService.js';
 import { conflictError } from '../warErrors.js';
 import { loadNamedState } from './independenceServiceShared.js';
+import { requestIndependenceVotes } from './independenceVoteService.js';
 
 // REQ-SW-786: nema perioda cekanja poslije povratka u KF.
 // REQ-SW-523: clanstvo se brise odmah; KF dobija independence_response.
@@ -58,11 +59,13 @@ async function declareIndependence(simulationId, republicStateId, { skipPendingD
           republicName: republic.name,
           confederationName: confederation.name
         },
-        summary: `${republic.name} je proglasila nezavisnost od ${confederation.name}. Odgovori ratom ili mirnim rjesenjem.`,
+        summary: `${republic.name} je proglasila nezavisnost od ${confederation.name}. Rat ili mirni razlaz odlucuje glasanje clanica (REQ-SW-802); bez glasova odgovara konfederacija.`,
         visibleTurn: turnNumber
       });
       await updateCrisisPendingDecision(crisisId, pendingDecisionId);
     }
+    // REQ-SW-802: preostale clanice koje vode igraci glasaju same (mir / rat).
+    await requestIndependenceVotes(simulationId, { crisisId, confederation, republic, turnNumber }, createPendingDecision);
 
     return {
       crisisId,
