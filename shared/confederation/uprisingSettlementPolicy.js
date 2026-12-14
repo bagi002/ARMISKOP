@@ -54,10 +54,12 @@ function decideUprisingSettlement({ role, legitimate, reason = '' }) {
 
 // Glasanje o prijemu ustanika: napadnuta clanica ne glasa (nema veto), dovoljna je polovina ostalih clanica.
 // members: [{ stateId, name, support, atWar, isAttacked, playerVote }].
-function tallyUprisingJoinVotes(members = []) {
+// minSupport: na ponudu same konfederacije (REQ-SW-806) AI clanica glasa za i uz nizu podrsku (>=).
+function tallyUprisingJoinVotes(members = [], { minSupport = null } = {}) {
+  const supports = (value) => (minSupport === null ? value > UPRISING_MEMBER_SUPPORT_MIN : value >= minSupport);
   const ballots = members.filter((member) => !member.isAttacked).map((member) => ({
     ...member,
-    vote: member.playerVote ?? (!member.atWar && member.support > UPRISING_MEMBER_SUPPORT_MIN ? 'yes' : 'no')
+    vote: member.playerVote ?? (!member.atWar && supports(member.support) ? 'yes' : 'no')
   }));
   const total = ballots.length;
   const needed = Math.ceil(total / 2);
