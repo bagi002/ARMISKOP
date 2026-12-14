@@ -1214,22 +1214,22 @@
         "Jugoslovenska narodna armija"
       ],
       "NR Slovenija": [
-        "Teritorijalna odbrana Slovenije"
+        "Narodna milicija Slovenije"
       ],
       "NR Hrvatska": [
-        "Teritorijalna odbrana Hrvatske"
+        "Narodna milicija Hrvatske"
       ],
       "NR Bosna i Hercegovina": [
-        "Teritorijalna odbrana Bosne i Hercegovine"
+        "Narodna milicija Bosne i Hercegovine"
       ],
       "NR Srbija": [
-        "Teritorijalna odbrana Srbije"
+        "Narodna milicija Srbije"
       ],
       "NR Crna Gora": [
-        "Teritorijalna odbrana Crne Gore"
+        "Narodna milicija Crne Gore"
       ],
       "NR Makedonija": [
-        "Teritorijalna odbrana Makedonije"
+        "Narodna milicija Makedonije"
       ],
       "NR Bugarska": [
         "Bugarska narodna armija"
@@ -2916,8 +2916,15 @@
           "note": "Ustav 1963"
         },
         {
+          "fromYear": 1969,
+          "name": "SR Slovenija",
+          "armyName": "Teritorijalna odbrana SR Slovenije",
+          "note": "Teritorijalna odbrana (poslije 1968)"
+        },
+        {
           "fromYear": 1990,
           "name": "Republika Slovenija",
+          "armyName": "Teritorijalna odbrana Republike Slovenije",
           "note": "Ustavni amandmani 1990"
         },
         {
@@ -2934,9 +2941,22 @@
           "note": "Ustav 1963"
         },
         {
+          "fromYear": 1969,
+          "name": "SR Hrvatska",
+          "armyName": "Teritorijalna odbrana SR Hrvatske",
+          "note": "Teritorijalna odbrana (poslije 1968)"
+        },
+        {
           "fromYear": 1990,
           "name": "Republika Hrvatska",
-          "note": "Ustavni amandmani 1990"
+          "armyName": "Specijalna policija MUP-a Hrvatske",
+          "note": "Ustavni amandmani 1990; TO razoruzana"
+        },
+        {
+          "fromYear": 1991,
+          "name": "Republika Hrvatska",
+          "armyName": "Zbor narodne garde",
+          "note": "Zbor narodne garde 1991"
         },
         {
           "event": "independence",
@@ -2952,9 +2972,27 @@
           "note": "Ustav 1963"
         },
         {
+          "fromYear": 1969,
+          "name": "SR Bosna i Hercegovina",
+          "armyName": "Teritorijalna odbrana SR Bosne i Hercegovine",
+          "note": "Teritorijalna odbrana (poslije 1968)"
+        },
+        {
           "fromYear": 1990,
           "name": "Republika Bosna i Hercegovina",
           "note": "Ustavni amandmani 1990"
+        },
+        {
+          "fromYear": 1991,
+          "name": "Republika Bosna i Hercegovina",
+          "armyName": "Patriotska liga",
+          "note": "Patriotska liga 1991"
+        },
+        {
+          "fromYear": 1992,
+          "name": "Republika Bosna i Hercegovina",
+          "armyName": "Teritorijalna odbrana Republike Bosne i Hercegovine",
+          "note": "TO RBiH 1992"
         },
         {
           "event": "independence",
@@ -2970,8 +3008,15 @@
           "note": "Ustav 1963"
         },
         {
+          "fromYear": 1969,
+          "name": "SR Srbija",
+          "armyName": "Teritorijalna odbrana SR Srbije",
+          "note": "Teritorijalna odbrana (poslije 1968)"
+        },
+        {
           "fromYear": 1990,
           "name": "Republika Srbija",
+          "armyName": "Teritorijalna odbrana Republike Srbije",
           "note": "Ustav 1990"
         },
         {
@@ -2988,8 +3033,15 @@
           "note": "Ustav 1963"
         },
         {
+          "fromYear": 1969,
+          "name": "SR Crna Gora",
+          "armyName": "Teritorijalna odbrana SR Crne Gore",
+          "note": "Teritorijalna odbrana (poslije 1968)"
+        },
+        {
           "fromYear": 1992,
           "name": "Republika Crna Gora",
+          "armyName": "Teritorijalna odbrana Republike Crne Gore",
           "note": "Ustav 1992"
         },
         {
@@ -3006,8 +3058,15 @@
           "note": "Ustav 1963"
         },
         {
+          "fromYear": 1969,
+          "name": "SR Makedonija",
+          "armyName": "Teritorijalna odbrana SR Makedonije",
+          "note": "Teritorijalna odbrana (poslije 1968)"
+        },
+        {
           "fromYear": 1991,
           "name": "Republika Makedonija",
+          "armyName": "Teritorijalna odbrana Republike Makedonije",
           "note": "Ustavni amandmani 1991"
         },
         {

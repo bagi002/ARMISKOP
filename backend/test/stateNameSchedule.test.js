@@ -54,7 +54,7 @@ test('Balkan 1960: SFRJ i SR republike 1963, izlazak, rucno ime i krnja federaci
   await run("UPDATE simulation_states SET name = 'Moja Rumunija' WHERE id = ?;", [ids['NR Rumunija']]);
   // Slovenija izlazi iz federacije i ima vojsku sa imenom iz scenarija.
   await run('DELETE FROM simulation_confederation_members WHERE simulation_id = ? AND member_state_id = ?;', [id, ids['NR Slovenija']]);
-  await run("INSERT INTO simulation_armies (simulation_id, state_id, name) VALUES (?, ?, 'Teritorijalna odbrana Slovenije');", [id, ids['NR Slovenija']]);
+  await run("INSERT INTO simulation_armies (simulation_id, state_id, name) VALUES (?, ?, 'Narodna milicija Slovenije');", [id, ids['NR Slovenija']]);
   await run('UPDATE simulations SET current_year = 1966 WHERE id = ?;', [id]);
   await applyStateNameScheduleTurn(id);
   assert.equal(await nameOf(ids['NR Slovenija']), 'Republika Slovenija');

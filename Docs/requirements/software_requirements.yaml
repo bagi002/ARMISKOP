@@ -14060,3 +14060,43 @@
     od->ka po drzavi, pa kasa koja je u istom potezu poslala novac
     Infrastrukturi ne prima novac nazad. Prenos ulazi u napomene izvjestaja
     ministra infrastrukture.
+
+- id: REQ-SW-750
+  name: Istorijski nazivi snaga republika po periodu (Balkan 1960)
+  status: In Review
+  refines: REQ-031
+  description: >
+    Issue #100. Dopuna REQ-SW-608 i REQ-SW-709. Ime nove vojske koju AI
+    formira (loadPlannedArmyNames) za drzavu sa rasporedom imena uzima se iz
+    simulation_state_name_schedules, a ne iz scenario.armyNames po trenutnom
+    imenu drzave (koje se poslije promjene imena, npr. NR -> SR Hrvatska 1963,
+    vise ne poklapa sa kljucem scenarija): prvo armyName aktuelnog perioda
+    (zadnja vazeca stavka rasporeda koja ga nosi), pa imena sa starta bez
+    generickog "Vojska <ime sa starta>"; tek bez rasporeda vazi stari put
+    (scenario.armyNames po imenu) i genericko "Vojska <ime>". Vojska koja se
+    automatski preimenuje po rasporedu (scheduleOwnedArmyNames) je ona sa
+    imenom iz armyNames, armyName stavki ili "Vojska <ime>" za ime sa
+    starta, trenutno ime i svako ime iz rasporeda; rucno ime igraca ostaje.
+    Balkan 1960: republike SFRJ do 1969 nose "Narodna milicija <republike>",
+    od 1969 "Teritorijalna odbrana SR <republike>", zatim istorijske formacije
+    (Slovenija 1990 TO Republike Slovenije; Hrvatska 1990 Specijalna policija
+    MUP-a Hrvatske, 1991 Zbor narodne garde; BiH 1991 Patriotska liga, 1992
+    TO Republike BiH; Srbija 1990, Makedonija 1991 i Crna Gora 1992 TO
+    Republike), a pri izlasku iz federacije pravu vojsku (Slovenska vojska,
+    Hrvatska vojska, ARBiH, Vojska Srbije, Vojska Crne Gore, Armija Republike
+    Makedonije). Jednokratna popravka podataka (repairBalkanArmyNameEras,
+    marker u armiskop_data_migrations) upisuje novi raspored u postojece
+    partije mape Balkan 1960 i zadrzava ranija imena vojske u base_army_names.
+
+- id: REQ-SW-751
+  name: Clanica konfederacije pod AI upravom ima najvise jednu formaciju
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #100. Dopuna REQ-SW-611: dok je drzava clanica konfederacije, AI
+    ministar odbrane (defense.createArmy) formira najvise jednu vojsku
+    (formaciju tipa TO ili milicije), bez obzira na podesavanje maxArmies
+    mandata i premijera. Clanica nema pravu vojsku; zabrana vojske i limit
+    vojnika iz pravila KF (REQ-SW-611, ustupci REQ-SW-744/745) vaze kao do
+    sada. Igrac i GM i dalje rucno formiraju vojske u granicama pravila KF.
+    Poslije izlaska iz konfederacije vazi obicno maxArmies.

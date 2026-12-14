@@ -31,7 +31,7 @@ async function ensureStateSystemsSchema(run, all) {
   await ensurePeaceNegotiationSchema(run);
   await ensureConfederationRulesSchema(run, all);
   await ensureNationalGoalSchema(run);
-  await ensureStateNameScheduleSchema(run);
+  await ensureStateNameScheduleSchema(run, all);
   await ensureStateColorScheduleSchema(run);
 }
 

@@ -2878,6 +2878,15 @@ NameNews709 --> NameDb709
 NameUi709 --> NamePolicy709
 note right of NamePolicy709: Balkan 1960 od 1973. bira naziv Grčka Republika. Istorijska imena su podaci scenarija.
 
+' REQ-SW-750 / REQ-SW-751: istorijski nazivi snaga republika i jedna formacija clanice
+component "plannedArmyNames\n(loadPlannedArmyNames: naziv perioda iz rasporeda)" as Planned750
+component "defensePlanService\n(defense.createArmy: clanica KF -> maxArmies 1)" as DefensePlan751
+component "stateNameScheduleRepair\n(jednokratno: Balkan 1960 partije)" as Repair750
+DefensePlan751 --> Planned750
+Planned750 --> NameService709 : loadScheduledArmyNames
+Repair750 --> NameDb709
+note right of Planned750: Milicija -> TO (1969) -> MUP/ZNG/Patriotska liga (1990-92) -> vojska pri izlasku.
+
 ' REQ-SW-743: promjena boje drzave na mapi
 component "mapScenarioColorSchedule\n(shared/game: validacija + resolveScheduledStateColor)" as ColorPolicy743
 component "stateColorScheduleService\n(start partije + potez faza foreign)" as ColorService743

@@ -1,4 +1,5 @@
 import { resolveStateArmyDenial } from '../../repositories/confederation/confederationRulesGuard.js';
+import { findMemberRules } from '../../repositories/confederation/confederationRulesRepository.js';
 import {
   DEFENSE_RUN_ORDER, planAirBases, planArmyBalance, planArmyBudgets, planArmyGoals, planCreateArmy, planEnableGenerals
 } from '../../../../shared/military/index.js';
@@ -15,6 +16,7 @@ import { loadStateGoalBias } from '../government/nationalGoalBiasService.js';
 
 // Planovi ministra odbrane (REQ-SW-403..409): isti planeri za pregled i za obracun.
 const DEFENSE_POST = 'defense';
+const MEMBER_MAX_ARMIES = 1;
 
 function eur(value) {
   return `${Math.round(Number(value) || 0).toLocaleString('sr-RS')} EUR`;
@@ -83,11 +85,13 @@ async function planDefenseOption(key, world, options) {
       // Konfederacija moze zabraniti republici vojsku ili ograniciti broj vojski (REQ-SW-611).
       const denial = await resolveStateArmyDenial(world.simulationId, world.stateId);
       if (denial) return { actions: [], skipped: [denial], notes: [] };
+      // Clanica KF nema pravu vojsku: AI drzi najvise jednu formaciju (TO, milicija...) (REQ-SW-750).
+      const member = await findMemberRules(world.simulationId, world.stateId);
       return planCreateArmy(
         world,
-        params,
+        member ? { ...params, maxArmies: Math.min(params.maxArmies, MEMBER_MAX_ARMIES) } : params,
         await listSimulationArmyNames(world.simulationId),
-        await loadPlannedArmyNames(world.simulationId, world.stateName)
+        await loadPlannedArmyNames(world.simulationId, world.stateName, world.stateId)
       );
     }
     case 'defense.armyBalance':
