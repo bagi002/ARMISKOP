@@ -1547,7 +1547,7 @@ API (pod `/api/simulations/:id/states/:stateId/government`):
 
 Odluke se potvrdjuju postojecim rutama `pending-decisions/:id/confirm|reject`.
 
-AI faze premijera, ministra odbrane, ostalih ministara i generala dijele kes faze (REQ-SW-476, REQ-SW-562): mapa, susjedstvo, gradovi, jedinice, stekovi i vojni poeni citaju se jednom po fazi (kes se brise posle mutacije), a ratovi, sporazumi, kase i odluke uvijek svjeze. SQLite radi u WAL rezimu. Za mjerenje trajanja faza poteza: `ARMISKOP_TURN_TIMING=1` u okruzenju backend-a. Tokom obracuna poteza ista SELECT naredba bez upisa izmedju ne ponavlja se prema bazi (REQ-SW-742, kes se brise pri svakom upisu); `ARMISKOP_SQLITE_VERBOSE=1` ukljucuje sqlite3 stack trace za otklanjanje gresaka.
+AI faze premijera, ministra odbrane, ostalih ministara i generala dijele kes faze (REQ-SW-476, REQ-SW-562): mapa, susjedstvo, gradovi, jedinice, stekovi i vojni poeni citaju se jednom po fazi (kes se brise posle mutacije), a ratovi, sporazumi, kase i odluke uvijek svjeze. SQLite radi u WAL rezimu. Za mjerenje trajanja faza poteza: `ARMISKOP_TURN_TIMING=1` u okruzenju backend-a. Tokom obracuna poteza ista SELECT naredba ne ponavlja se prema bazi dok se ne upise u neku od tabela koje cita (REQ-SW-742, REQ-SW-791), a izvedeni podaci ucitani kroz `cachedTurnLoad` su zajednicki i samo za citanje (REQ-SW-792); skripte popravki nad bazom pokreci dok potez ne traje; `ARMISKOP_SQLITE_VERBOSE=1` ukljucuje sqlite3 stack trace za otklanjanje gresaka.
 
 ## Imena inzenjera i vlade (REQ-048, REQ-SW-557)
 

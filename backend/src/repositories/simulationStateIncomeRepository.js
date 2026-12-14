@@ -5,6 +5,7 @@ import { groupFactoriesByCity } from '../models/simulationCityModel.js';
 import { resolveStateTurnIncomes } from '../services/territoryIncomePolicy.js';
 import { loadCityEconomyContext } from './simulationCityEconomyContextRepository.js';
 import { listSimulationCities, listSimulationFactories } from './simulationCityRepository.js';
+import { cachedTurnLoad } from '../config/turnReadCache.js';
 
 // Prihod od teritorije samo za priznatu teritoriju koju drzava drzi (REQ-SW-216); vlada u egzilu nema ga.
 function resolveIncomeTerritories(row, unrecognizedCells, map, exileStateIds) {
@@ -13,7 +14,11 @@ function resolveIncomeTerritories(row, unrecognizedCells, map, exileStateIds) {
   return Math.max(0, Number(row.territories ?? 0) - unrecognizedKm2);
 }
 
-async function loadIncomeInputs(simulationId) {
+function loadIncomeInputs(simulationId) {
+  return cachedTurnLoad(`incomeInputs:${simulationId}`, () => readIncomeInputs(simulationId));
+}
+
+async function readIncomeInputs(simulationId) {
   const stateRows = await all(
     `SELECT id, is_confederation, territories FROM simulation_states
      WHERE simulation_id = ? AND is_un_entity = 0 AND absorbed_into_state_id IS NULL;`,
