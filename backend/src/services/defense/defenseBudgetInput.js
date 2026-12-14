@@ -4,13 +4,13 @@ import { loadBudgetShares, loadPotBalances, syncStatePots } from '../../reposito
 import { loadStateTurnIncomes } from '../../repositories/simulationStateIncomeRepository.js';
 import { listStateArmyBudgets } from '../../repositories/armyBudget/armyBudgetPotRepository.js';
 import { EMPTY_OBLIGATIONS, loadArmyObligations } from '../../repositories/armyBudget/armyBudgetObligationRepository.js';
-import { loadStateWeaponRoom } from '../../repositories/confederation/memberWeaponLimitRepository.js';
 import { loadGeneralArmy } from '../../repositories/general/generalArmyRepository.js';
 import { loadGeneralWorld } from '../../repositories/general/generalWorldRepository.js';
 import { loadStateBudgetForecast } from '../stateFinance/stateBudgetPlanService.js';
 import { loadEconomySimulation } from '../simulationEconomyService.js';
 import { loadBestOffers } from '../general/generalMarketService.js';
 import { resolveReferencePrices } from '../general/generalReferencePrices.js';
+import { loadPlanningWeaponRoom } from '../exile/guerrillaWeaponRoom.js';
 import { loadExpectedIncome } from '../finance/financeForecastService.js';
 
 // Ulaz raspodjele budzeta vojski (REQ-SW-404, REQ-SW-405): kasa Vojska, ocekivani priliv i zahtjev svake vojske.
@@ -21,13 +21,13 @@ async function loadExpectedMilitaryIncome(simulationId, stateId) {
   return Math.max(0, splitIncomeByShares(expectedIncome, await loadBudgetShares(stateId))[STATE_BUDGET.MILITARY] ?? 0);
 }
 
-async function loadArmyRequest(simulationId, armyId, offers, obligations, weaponRoom) {
+async function loadArmyRequest(simulationId, armyId, offers, obligations, planningRoom) {
   const world = await loadGeneralWorld(simulationId, armyId);
   if (!world) return { mandatory: obligations.total, fill: 0, growth: 0 };
   const army = await loadGeneralArmy(simulationId, armyId);
   army.offers = offers;
-  // Bez novca za naoruzanje koje KF clanici ne dozvoljava (REQ-SW-756).
-  army.weaponRoom = weaponRoom;
+  // Bez novca za naoruzanje koje KF clanici ne dozvoljava (REQ-SW-756) ni za RV i PVO preko odnosa 3:1 (REQ-SW-765).
+  Object.assign(army, planningRoom);
   applyForcePlan(army, world, { allowLead: false });
   army.referencePrices = resolveReferencePrices();
   const request = buildBudgetRequest(army, world, obligations);
@@ -45,12 +45,12 @@ async function loadDefenseBudgetInput(world, reserveCost = 0) {
   const offers = await loadBestOffers(world.simulationId, world.stateId);
   const goalsById = new Map(world.armies.map((army) => [army.armyId, army.goals]));
   const armies = [];
-  const weaponRoom = await loadStateWeaponRoom(world.simulationId, world.stateId);
+  const planningRoom = await loadPlanningWeaponRoom(world.simulationId, world.stateId);
   for (const budget of budgets) {
     const owed = obligations.get(budget.armyId) ?? EMPTY_OBLIGATIONS;
     armies.push({
       armyId: budget.armyId, name: budget.name, balance: budget.balance, percent: budget.percent, obligations: owed.total,
-      request: await loadArmyRequest(world.simulationId, budget.armyId, offers, owed, weaponRoom),
+      request: await loadArmyRequest(world.simulationId, budget.armyId, offers, owed, planningRoom),
       atWar: world.enemies.size > 0,
       attack: (goalsById.get(budget.armyId) ?? []).some((goal) => isAttackGoal(goal.kind))
     });

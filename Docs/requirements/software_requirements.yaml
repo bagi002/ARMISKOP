@@ -9529,7 +9529,7 @@
     nivoi fabrika po najboljem povratu bez praga povrata, pa nove fabrike u gradovima sa nezaposlenima
     (najvise jedna po gradu, do ogranicenja cijene nove fabrike). Obrazovanje: nivoi univerziteta po
     najvise diplomaca po evru do nivoa 30, pa univerziteti u gradovima od 10000 stanovnika bez univerziteta.
-    Infrastruktura: poeni po najvise rodjenih po evru do nivoa 200. Ogranicenje ulaganja po fabrici i po
+    Infrastruktura: poeni po najvise rodjenih po evru do racionalne granice (REQ-SW-759). Ogranicenje ulaganja po fabrici i po
     univerzitetu u potezu uvijek dozvoljava jedan pun nivo, i kada je nivo skuplji od ogranicenja, da kasa
     ne ostane zarobljena. U fazi viska se privremeno skidaju i limiti maxPerCity / maxPerFactory /
     maxPerUniversity, da kasa ne raste bez kraja kada su obicni ciljevi vec ispunjeni (npr. svi gradovi
@@ -9965,7 +9965,8 @@
     raste: premijer pri premier.tuneMinisters racuna raise_low i births po obrascu
     iz stanja gradova (ne fiksni prag) — raise_low = max(prosjek+razmak,
     najslabiji+25) zaokruzeno navise na 5, births = raise_low + dodatak; razmak
-    zavisi od stila (balanced +15/+30, builder +25/+40). MaxPerCity podrazumijevano
+    zavisi od stila (balanced +15/+30, builder +25/+40), najvise do racionalne
+    granice 120/150 (REQ-SW-759). MaxPerCity podrazumijevano
     150000. Kada nezaposlenost poraste iznad praga, vracaju se obicni stilovi
     profila i industrija opet smije rasti.
 
@@ -14200,6 +14201,84 @@
     vojsku su navedene ispod tabele. confederationMembers u odgovoru API-ja
     nosi weaponCounts po clanici.
 
+- id: REQ-SW-760
+  name: Odgovor KF na otcjepljenje po odnosu snaga
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #112. Dopuna REQ-SW-523 i REQ-SW-745; zamjenjuje prag odnosa -10 i
+    pomak praga rata iz REQ-SW-671 u odgovoru AI konfederacije. KF koja je sa
+    lojalnim clanicama bar 1.2x jaca od republike objavljuje rat. Miran razlaz
+    je moguc samo kada KF nema tu nadmoc, kada je odnos bar 30, ili kada KF vec
+    ratuje, u republici zivi manje od 10% naroda koji ostaju u KF i odnos nije
+    ispod -10. I tada moraju biti uneseni uslovi prolaza i podjele u mandatu.
+    Razlog odluke navodi odnos snaga, odnos i udio manjine.
+
+- id: REQ-SW-761
+  name: Vlada u egzilu trosi budzet na gerilu
+  status: In Review
+  refines: REQ-050
+  description: >
+    Issue #113. Dopuna REQ-SW-703. Vlada u egzilu nema skole ni fabrike, pa se
+    prije podjele vojnog budzeta (applyExileBudgetTurn) novac iz kasa
+    Obrazovanje, Industrija i Spoljne obaveze iznad 4 poteza obaveza prenosi:
+    75% u Vojsku i 25% u Infrastrukturu (rast nacije u jurisdikciji,
+    REQ-SW-707). Vazi samo za vlade kojima upravlja AI. Prijedlog udjela
+    premijera za takvu drzavu trazi bar cijeli ocekivani priliv za Vojsku, i
+    kada vojska jos ne postoji, bez umanjenja za ustedjevinu u kasi.
+    Infrastruktura trazi najvise cetvrtinu priliva, pa Vojska dobija bar oko
+    tri cetvrtine.
+
+- id: REQ-SW-762
+  name: Tek nezavisna drzava je prilika za ustanak
+  status: In Review
+  refines: REQ-050
+  description: >
+    Issue #113. Dopuna REQ-SW-703. Drzava koja je proglasila nezavisnost u
+    poslednjih 8 poteza je laksa meta: za ustanak je dovoljno 10% njenih vojnih
+    poena (ili parametar mandata ako je nizi). Ostali uslovi (bar minOwnPoints,
+    broj gradova) ostaju. Izvjestaj navodi "meta je tek proglasila nezavisnost".
+
+- id: REQ-SW-763
+  name: Mir u ratu za nezavisnost potpisuje konfederacija
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #112. Dopuna REQ-SW-420, REQ-SW-421 i REQ-SW-473. Dok KF i republika
+    ratuju, clanica KF ne nudi i ne prihvata separatni mir, a ponude idu samo
+    KF ili republici (vazi i za prijedlog igraca AI clanici). Kada KF ponudi mir
+    koji je izvodi iz rata, izlaze i njene clanice. Drzava koja je bar 3x jaca
+    od protivnika ne nudi poraz i ne prihvata mir samo zato sto je nekoliko
+    poteza gubila rubne celije; pobjednicki mir i pat ostaju.
+
+- id: REQ-SW-764
+  name: Gerila kupuje puske i brzo pravi prvu jedinicu
+  status: In Review
+  refines: REQ-046
+  description: >
+    Issue #113. General i ministar odbrane vlade u egzilu planiraju samo
+    pjesadiju i puske: avioni, helikopteri, PVO, tenkovi, oklopna vozila i
+    artiljerija imaju weaponRoom 0. Prva jedinica nastaje od 100 pusaka u
+    Rezervi (umjesto 300), a modernizacija ceka prvu jedinicu. Isto vazi poslije
+    ustanka dok taj rat traje i dok drzava nema 3 jedinice; tada pocinje
+    izgradnja redovne vojske po REQ-SW-498.
+
+- id: REQ-SW-765
+  name: KoV prema RV i PVO 3:1, RV i PVO se formiraju zadnji
+  status: In Review
+  refines: REQ-046
+  description: >
+    Issue #116. Mijenja REQ-SW-498 (RV i PVO vise nisu obavezni prvi rodovi) i
+    dopunjuje REQ-SW-397, REQ-SW-404, REQ-SW-503 i REQ-SW-515. Poeni aviona,
+    helikoptera i PVO drzave (sa Rezervom i neisporucenim ugovorima) najvise su
+    trecina poena KoV (jedinice, bez Rezerve). Drzava, pa i republika, sa manje
+    od 1000 poena KoV ne formira nijednu jedinicu RV i PVO, ni od oruzja iz
+    Rezerve. Ogranicenje vazi za plan novih jedinica, kupovinu, popunu, tender,
+    modernizaciju i zahtjev za budzet AI generala. U jednom potezu se prvo
+    kupuje za KoV, a avioni zadnji. Zateceno naoruzanje iznad odnosa ostaje, a
+    novo ide u KoV dok se odnos ne popravi. Izvjestaj navodi zasto RV i PVO
+    cekaju. Rucna kupovina igraca nije ogranicena.
+
 - id: REQ-SW-758
   name: Namjenska rezerva za prvi univerzitet
   status: In Review
@@ -14216,3 +14295,20 @@
     Odluka premijera i kasa Obrazovanje na kartici Budzeti pokazuju koliko je
     rezervisano, koliko fali i zasto uplata izostaje. Hitni prenos za obaveze
     drzave i dalje smije uzeti novac. Prvi univerzitet gasi rezervu i prednost.
+
+- id: REQ-SW-759
+  name: Racionalna granica ulaganja u infrastrukturu
+  status: In Review
+  refines: REQ-003
+  description: >
+    Issue #111. Dopuna REQ-SW-313, REQ-SW-506 i REQ-SW-532
+    (shared/government/infrastructureCeilingPolicy). Premijerov cilj
+    podizanja zaostalih racunao se od prosjeka gradova, pa je svako ulaganje
+    dizalo i sam cilj (prosjek 50 na 200 za 100 poteza). Sada cilj podizanja
+    ide najvise do 120, a cilj rodjenih i ulaganje viska najvise do 150. Cuvanje nivoa vazi
+    do 150; iznad toga se ne ulaze i nivo sam opada 2% po potezu. Granica je
+    visa samo kada ukljucen cilj mandata (rucno podesen) trazi vise. Kada su
+    svi gradovi na granici, ministar trazi samo cuvanje i ne prima priliv
+    preko zelja (invests=false), pa novac ide industriji i obrazovanju, a
+    visak kase se prenosi po REQ-SW-749. Rucno ulaganje igraca ostaje bez
+    gornje granice.

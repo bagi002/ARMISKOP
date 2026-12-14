@@ -11747,6 +11747,62 @@ class MemberWeaponLimitsUi757 <<module>> {
 }
 MemberWeaponLimitsUi757 --> WeaponLimitPolicy754 : effectiveWeaponLimits
 
+' REQ-SW-760 / 763
+class IndependenceWarPolicy760 <<module>> {
+  +assessSecessionWar({relation, force})
+}
+class SecessionForceService760 {
+  +loadSecessionForce(simulationId, confederationId, republicId)
+}
+class SecessionPeacePolicy763 <<module>> {
+  +resolveSecessionPeace({crisis, memberIds, sides, fromId, toId})
+}
+class SecessionPeaceService763 {
+  +loadSecessionPeaceRule(simulationId, war)
+  +isMemberInSecessionWar(simulationId, war, stateId)
+  +listExitingMembers(simulationId, war, from)
+}
+SecessionForceService760 --> IndependenceWarPolicy760
+SecessionPeaceService763 --> SecessionPeacePolicy763
+
+' REQ-SW-761 / 762 / 764
+class ExileBudgetPolicy761 <<module>> {
+  +planExileBudgetTransfers({balances, mandatoryNext})
+}
+class ExileBudgetService761 {
+  +applyExileBudgetTurn(simulationId)
+}
+class GuerrillaWeaponPolicy764 <<module>> {
+  +restrictGuerrillaWeaponRoom(room)
+  +adaptGuerrillaRecruit(params)
+  +usesGuerrillaWeapons({exile, uprisingWarActive, unitCount})
+}
+class GuerrillaWeaponRoom764 {
+  +loadPlanningWeaponRoom(simulationId, stateId)
+}
+class InteriorPolicy762 <<module>> {
+  +pickUprisingTarget(targets, {newlyIndependent}, params)
+}
+ExileBudgetService761 --> ExileBudgetPolicy761
+GuerrillaWeaponRoom764 --> GuerrillaWeaponPolicy764
+GuerrillaWeaponRoom764 --> MemberWeaponLimitRepository754
+
+' REQ-SW-765
+class BranchBalancePolicy765 <<module>> {
+  +LAND_PER_AIR_POINT = 3
+  +MIN_LAND_POINTS = 1000
+  +canFormAirBranch(balance)
+  +resolveAirPointRoom(balance)
+  +resolveAirPieceRoom(army, category)
+  +capAirGaps(army, gaps)
+  +describeBranchBalance(balance)
+}
+class BranchPointsRepository765 {
+  +loadBranchPoints(simulationId, stateId)
+}
+GuerrillaWeaponRoom764 --> BranchPointsRepository765
+BranchPointsRepository765 --> BranchBalancePolicy765 : AIR_CATEGORIES
+
 ' REQ-SW-758
 class FirstUniversityReserveService758 {
   +withFirstUniversityReserve(simulationId, stateId, budgets)
@@ -11756,5 +11812,16 @@ class FirstUniversityPolicy758 <<module>> {
   +resolveFirstUniversityPriority() : need, target, reserved
 }
 FirstUniversityReserveService758 --> FirstUniversityPolicy758
+
+' REQ-SW-759
+class InfrastructureCeilingPolicy759 <<module>> {
+  +RATIONAL_RAISE_LEVEL = 120
+  +RATIONAL_MAX_LEVEL = 150
+  +resolveInfrastructureCeiling(directive)
+  +resolveKeepPoints(level, ceiling)
+  +isAtInfrastructureCeiling(level, ceiling)
+}
+InfrastructureTuningPolicy532 ..> InfrastructureCeilingPolicy759
+BudgetProposal532 ..> InfrastructureCeilingPolicy759 : plan.saturated
 
 @enduml

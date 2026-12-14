@@ -1,5 +1,6 @@
 import { INFRASTRUCTURE_DECAY_RATE } from '../economy/infrastructurePolicy.js';
 import { resolveEmploymentAttraction } from '../economy/populationPolicy.js';
+import { isAtInfrastructureCeiling, resolveInfrastructureCeiling, resolveKeepPoints } from './infrastructureCeilingPolicy.js';
 import { INFRASTRUCTURE_DIRECTIVE_POLICY } from './infrastructureDirectivePolicy.js';
 import {
   SURPLUS_GOAL, isCityEligible, labelPlanEntries, priorityFirst, resolveMinisterBudget, runSurplusStage
@@ -60,10 +61,14 @@ function createPlan(cities, directive, available) {
   return plan;
 }
 
+// Iznad granice mandata se ne cuva: nivo sam opada 2% po potezu dok ne stigne do nje (REQ-SW-759).
 function runKeepLevel(plan, goal, directive) {
+  const ceiling = resolveInfrastructureCeiling(directive);
+  const above = plan.cities.filter((city) => city.infrastructure >= ceiling + 1).length;
+  if (above > 0) plan.skip(goal.key, `Gradovi iznad racionalne granice ${ceiling} (${above}): infrastruktura se pusta da opadne.`);
   [...plan.cities].sort(priorityFirst(directive, (l, r) => r.population - l.population)).forEach((city) => {
     if (plan.remaining <= 0) return;
-    plan.invest(city, (city.infrastructure * INFRASTRUCTURE_DECAY_RATE) / KEEP, goal.key, `Infrastruktura ne pada sa ${city.infrastructure.toFixed(1)}`);
+    plan.invest(city, resolveKeepPoints(city.infrastructure, ceiling), goal.key, `Infrastruktura ne pada sa ${city.infrastructure.toFixed(1)}`);
   });
 }
 
@@ -114,22 +119,25 @@ function runBirths(plan, goal) {
 }
 
 const GOAL_RUNNERS = Object.freeze({ keep_level: runKeepLevel, raise_low: runRaiseLow, births: runBirths });
-// Ulaganje viska (REQ-SW-506): infrastruktura po najvise rodjenih po evru, preko praga cilja "Rodjeni".
-const SURPLUS_INFRASTRUCTURE_LEVEL = 200;
 
 function planInfrastructureMinister({ cities = [], pot = 0, directive }) {
   const available = resolveMinisterBudget(directive, pot);
   const plan = createPlan(cities, directive, available);
+  const ceiling = resolveInfrastructureCeiling(directive);
+  // Svi gradovi na granici: ministar samo cuva nivo i ne trazi priliv preko zelje.
+  const saturated = plan.cities.length > 0 && plan.cities.every((city) => isAtInfrastructureCeiling(city.infrastructure, ceiling));
   directive.goals.filter((goal) => goal.enabled && GOAL_RUNNERS[goal.key]).forEach((goal) => {
     if (plan.remaining > 0) GOAL_RUNNERS[goal.key](plan, goal, directive);
   });
-  runSurplusStage(plan, pot, directive, (stage) => runBirths(stage, { key: SURPLUS_GOAL, threshold: SURPLUS_INFRASTRUCTURE_LEVEL }));
+  // Ulaganje viska (REQ-SW-506): infrastruktura po najvise rodjenih po evru, najvise do granice mandata (REQ-SW-759).
+  runSurplusStage(plan, pot, directive, (stage) => runBirths(stage, { key: SURPLUS_GOAL, threshold: ceiling }));
   const spent = available - plan.remaining;
   return {
     pot,
     available,
     spent,
     remaining: plan.remaining,
+    saturated,
     eligibleCityCount: plan.cities.length,
     excludedCityCount: cities.length - plan.cities.length,
     actions: labelPlanEntries(plan.actions, INFRASTRUCTURE_DIRECTIVE_POLICY.findGoal),

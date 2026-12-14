@@ -5,6 +5,7 @@ import { findSimulationMap } from '../../repositories/simulationMapRepository.js
 import { loadMandateOptionState } from '../../repositories/government/mandateRepository.js';
 import { listOpenDecisionsByKind } from '../../repositories/government/pendingDecisionRepository.js';
 import { listActiveWarSides, loadLatestArmyPoints } from '../../repositories/premier/premierWarRepository.js';
+import { loadSecessionPeaceRule } from '../confederation/secessionPeaceService.js';
 import { answerPendingDecision } from '../government/pendingDecisionService.js';
 import { assessStateWar, countOccupation } from './premierPeaceShared.js';
 
@@ -40,9 +41,11 @@ async function decideOffer(simulationId, decision, war, params, { offers, settle
     return { accept: false, reason: 'u ovom potezu je vec prihvacena druga ponuda za ovaj rat' };
   }
   if (hasOwnVictoryOffer(offers, decision)) return { accept: false, reason: 'cekamo odgovor na nasu ponudu mira "zadrzi okupirano"' };
+  const fromId = Number(decision.payload.fromStateId);
+  const rule = (await loadSecessionPeaceRule(simulationId, war))(fromId, decision.stateId);
+  if (!rule.allowed) return { accept: false, reason: rule.reason };
   const { history, assessment } = await assessStateWar(simulationId, decision.stateId, war, params);
   const map = await findSimulationMap(simulationId);
-  const fromId = Number(decision.payload.fromStateId);
   const occupation = countOccupation(map, decision.stateId, fromId);
   return combineWithTerms(
     simulationId,

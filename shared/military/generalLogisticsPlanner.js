@@ -1,6 +1,7 @@
 import {
   PERSONNEL_LIMITS, SOLDIER_SALARY, STAFFING_TABLE, WEAPON_CATEGORY_ORDER, resolveDefaultPersonnel, resolveStaffingFill, resolveUnitTypeLabel
 } from '../weapons/unitFormationPolicy.js';
+import { AIR_UNIT_TYPES, canFormAirBranch } from './branchBalancePolicy.js';
 import { HEAVY_UNIT_TYPES, resolveReserveSoldierNeeds } from './generalReserveNeeds.js';
 
 // Popuna i regrutacija (REQ-SW-395). army.groups: { id, parentId, type, isDefault, unitType, personnel,
@@ -119,7 +120,7 @@ function planNewUnits(army, params, salaryStart, result) {
   for (let index = 0; index < MAX_NEW_UNITS && rifles >= params.newUnitMinRifles; index += 1) {
     const planned = plannedType(queue, reserve);
     const need = planned ? null : resolveReserveSoldierNeeds(reserve)
-      .filter((entry) => entry.soldiers >= PERSONNEL_LIMITS.min).sort((left, right) => score(right) - score(left))[0];
+      .filter((entry) => entry.soldiers >= PERSONNEL_LIMITS.min && (!AIR_UNIT_TYPES.includes(entry.unitType) || canFormAirBranch(army.branchPoints))).sort((left, right) => score(right) - score(left))[0];
     // Puske cekaju tesko naoruzanje planiranih rodova; samo visak preko njihovih vojnika postaje pjesadija (REQ-SW-515).
     const surplus = rifles - queue.reduce((sum, type) => sum + resolveDefaultPersonnel(type), 0);
     const waiting = !planned && !need && army.forceUnits?.length && !queue.includes('infantry');

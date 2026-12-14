@@ -5,6 +5,7 @@ import { processTenderDeadlines } from './companies/tenderDeadlineService.js';
 import { generateChronicleEdition } from './chronicle/simulationChronicleService.js';
 import { applyGeneralTurns } from './general/generalTurnService.js';
 import { applyDefenseTurns } from './defense/defenseTurnService.js';
+import { applyExileBudgetTurn } from './exile/exileBudgetService.js';
 import { applyPremierTurns } from './premier/premierTurnService.js';
 import { applyCabinetTurns } from './cabinet/cabinetTurnService.js';
 import { applyUnificationTurn } from './diplomacy/unificationTurnService.js';
@@ -55,6 +56,8 @@ async function runAiTurnPhases(simulationId) {
   await runPhase('Premijeri nisu odradili potez', () => applyPremierTurns(simulationId, 'before'));
   // Ministar finansija posle budzeta vlade: prenosi, otplata, krediti (REQ-SW-424).
   await runPhase('Ministri finansija nisu odradili potez', () => applyCabinetTurns(simulationId, 'finance'));
+  // Vlada u egzilu: novac iz kasa bez namjene ide Vojsci prije podjele vojnog budzeta (REQ-SW-761).
+  await runPhase('Budzet vlada u egzilu nije usmjeren', () => applyExileBudgetTurn(simulationId));
   // Ministar odbrane prije generala: nova vojska, generali i ciljevi, baze, raspodjela budzeta (REQ-SW-403).
   await runPhase('Ministri odbrane nisu odradili potez', () => applyDefenseTurns(simulationId));
   // Generali vojski posle commit-a; naredjenja se izvrsavaju u sledecem obracunu (REQ-SW-391).

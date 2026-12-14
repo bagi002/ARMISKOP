@@ -1732,6 +1732,24 @@ Kada su ukljucene sve opcije upravljanja, drzava sama radi i radnje koje je rani
   pa se prazna formacija brise (novac prelazi u glavnu vojsku).
 - Postojece Balkan 1960 partije dobijaju novi raspored jednokratno pri startu backend-a.
 
+### Otcjepljenje republike: rat i mir (REQ-SW-760, REQ-SW-763)
+- AI konfederacija na proglasenje nezavisnosti odgovara ratom kada je bar 1.2x jaca. Miran razlaz je moguc bez te
+  nadmoci, uz odnos bar 30, ili kada vec ratuje a u republici nema vece manjine naroda koji ostaju u KF.
+- U tom ratu o miru pregovaraju samo konfederacija i republika; kada KF potpise izlaz, izlaze i njene clanice.
+- Popravka zatecene partije BALKANIKA (253): `node backend/scripts/repairCroatiaWar253.js` (plan), sa `--apply` upis
+  uz kopiju baze. Igra mora biti ugasena.
+
+### Vlada u egzilu: novac, gerila i prilika za ustanak (REQ-SW-761, 762, 764)
+- AI vlada u egzilu nema skole ni fabrike, pa taj novac svakog poteza prenosi u Vojsku (75%) i Infrastrukturu (25%);
+  isti odnos vazi i za redovni priliv.
+- Kupuje samo puske; prva gerilska jedinica nastaje od 100 pusaka. Isto vazi i na pocetku ustanka, do 3 jedinice.
+- Drzava koja je proglasila nezavisnost u zadnjih 8 poteza je laksa meta: za ustanak je dovoljno 10% njene snage.
+
+### Odnos KoV prema RV i PVO kod AI drzava (REQ-SW-765)
+- AI general prvo gradi kopnenu vojsku: avioni, helikopteri i PVO zajedno imaju najvise trecinu poena KoV (3:1).
+- Drzava ili republika sa manje od 1000 poena KoV ne formira RV i PVO. Zateceno naoruzanje ostaje.
+- Izvjestaj generala navodi zasto RV i PVO cekaju. Rucna kupovina igraca nije ogranicena.
+
 ### Limiti po tipu naoruzanja clanice (REQ-SW-754..756)
 - Uz limit vojnika KF zadaje i najvise komada po tipu. Od najlakseg ka najtezem ustupku (potrebna spremnost KF):
   oklopna vozila 25%, artiljerija 30%, PVO 35%, tenkovi 42%, helikopteri 50%, avioni 65%.
@@ -1986,7 +2004,7 @@ node backend/scripts/addSimulationColorSchedule.js 253 --apply
    koje bi update pregazio, ili main koji se razisao), skripta staje sa greskom (exit 1), objasni razlog i sta uraditi,
    i ne dira nista. Ako GitHub nije dostupan (offline), ispisuje upozorenje i pokrece lokalni main.
    Ako update promijeni `package.json`/`package-lock.json`, pokreni `./setup.sh` prije sljedeceg pokretanja.
-   Trenutna verzija igre je **1.2.2** (fajl `VERSION`, `backend/package.json`, `frontend/package.json`);
+   Trenutna verzija igre je **1.2.3** (fajl `VERSION`, `backend/package.json`, `frontend/package.json`);
    `start.sh` ispisuje verziju sa vrha `main` grane.
 3. `start.sh` startuje backend na `http://localhost:3001` i frontend na `http://localhost:5173`,
    ispisuje **Feedback board** (`http://localhost:3001/feedback-board/`) i link na
@@ -2069,6 +2087,8 @@ node backend/scripts/repairKfConcessions253.js --apply
 - General: u miru gradi brigade (vec od 2 bataljona, radijus x3) i rasporedjuje garnizone po cijeloj teritoriji.
 - Ministar industrije: novac ide na najjeftinije radno mjesto u drzavi, ukljucujuci nove fabrike u gradovima bez posla.
 - Ministar infrastrukture: prvo gradovi gdje rodjeni najvise vrijede (infrastruktura x zaposlenost).
+  Ulaze do racionalne granice (REQ-SW-759): podizanje zaostalih do 120, rodjeni, visak i cuvanje do 150; iznad toga
+  nivo sam opada, a novac ide industriji i obrazovanju. Visi cilj u rucno podesenom mandatu pomjera granicu.
 - Ministar spoljnih poslova: kasa dobija novac za grantove; glasa o MMF kreditima; skuplja MMF zahtjeve u paket
   rezolucije (MMF samo za clanice UN); drzava druge nacije ne ulazi u konfederaciju samo zbog dobrog odnosa.
 

@@ -4652,7 +4652,7 @@ participant "planIdleInvestTransfers" as Idle532
 participant "budgetProposalService" as Prop532
 Ind532 -> Ind532 : isLaborTight -> samo keep_level, idleCash
 Tune532 -> Tune532 : tight -> industry keeper, education developer
-Tune532 -> Tune532 : infra raise_low/births = f(prosjek, stil)
+Tune532 -> Tune532 : infra raise_low/births = f(prosjek, stil), najvise 120/150 (REQ-SW-759)
 Prop532 -> Prop532 : industry invests=false (priliv viska -> edu)
 Idle532 -> Idle532 : industry visak -> education (REQ-SW-532)
 Idle532 -> Idle532 : infrastructure saldo iznad rezerve (+ovopotezna potrosnja)\n-> industry (nezaposlenost >= 10% i fali joj novca) / education (REQ-SW-749)
@@ -4977,6 +4977,38 @@ WeaponCard757 -> StanceRead757 : confederationMembers
 StanceRead757 -> WeaponRepo755 : countStateWeapons (po clanici)
 StanceRead757 --> WeaponCard757 : rights.weaponLimits + weaponCounts
 
+' REQ-SW-760 / 763: otcjepljenje, rat i mir
+participant "Republika" as Republic760
+participant "foreignIndependenceConsent" as Consent760
+participant "secessionForceService" as Force760
+participant "premijer KF" as PremierKf763
+participant "secessionPeaceService" as Peace763
+Republic760 -> Consent760 : proglasenje nezavisnosti
+Consent760 -> Force760 : poeni KF + lojalne clanice, manjina, drugi rat
+Force760 --> Consent760 : force
+Consent760 -> Republic760 : rat (bar 1.2x jaci) ili miran razlaz
+PremierKf763 -> Peace763 : ponuda mira republici
+Peace763 --> PremierKf763 : iz rata izlaze KF i njene clanice
+
+' REQ-SW-761 / 762 / 764: potez vlade u egzilu
+participant "aiTurnPhasesService" as Phases761
+participant "exileBudgetService" as ExileBudget761
+participant "guerrillaWeaponRoom" as GuerrillaRoom764
+participant "interior.uprising" as Uprising762
+Phases761 -> ExileBudget761 : applyExileBudgetTurn (prije defense)
+ExileBudget761 --> Phases761 : skole, industrija, spoljne -> Vojska i Infrastruktura
+General756 -> GuerrillaRoom764 : loadPlanningWeaponRoom
+GuerrillaRoom764 --> General756 : samo puske; prva jedinica od 100
+Phases761 -> Uprising762 : meta tek nezavisna -> dovoljno 10% poena
+
+' REQ-SW-765: odnos KoV prema RV i PVO
+participant "branchPointsRepository" as BranchPoints765
+participant "branchBalancePolicy" as BranchBalance765
+General756 -> BranchPoints765 : loadBranchPoints (drzava)
+BranchPoints765 --> General756 : { land, air }
+General756 -> BranchBalance765 : plan roda, manjak, modernizacija
+BranchBalance765 --> General756 : RV i PVO najvise do KoV / 3; 0 ispod 1000 KoV
+
 ' REQ-SW-758: prikaz rezerve za prvi univerzitet
 participant "presentStateBudgets" as Budgets758
 participant "firstUniversityReserveService" as Reserve758
@@ -4985,6 +5017,20 @@ alt drzava nema univerzitet
   Reserve758 --> Budgets758 : universityReserve { target, reserved, missing, reason }
 else ima univerzitet
   Reserve758 --> Budgets758 : bez izmjene
+end
+
+' REQ-SW-759: racionalna granica infrastrukture
+participant "planInfrastructureMinister" as Infra759
+participant "infrastructureCeilingPolicy" as Ceiling759
+participant "budgetProposalService" as Prop759
+Prop759 -> Infra759 : zelja ministra
+Infra759 -> Ceiling759 : resolveInfrastructureCeiling(mandat)
+Ceiling759 --> Infra759 : 150 ili visi ukljucen cilj
+Infra759 -> Infra759 : cuvanje i visak samo do granice; iznad nje nivo opada
+alt svi gradovi na granici
+  Infra759 --> Prop759 : saturated -> invests=false (samo cuvanje)
+else ima mjesta za rast
+  Infra759 --> Prop759 : zelja po ciljevima
 end
 
 @enduml
