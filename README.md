@@ -313,9 +313,10 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
     (`POST .../transfer-territory`); okupirani plijen ostaje okupiran (official se ne
     „pere“); i dalje postoji i odredba u mirovnom sporazumu
   - privremenom federalnom kontrolom osvojene teritorije (holder = konfederacija,
-    ukljucujuci dzepove uz granicu clanica) do raspodjele republici; svaki potez se automatski predaje
-    zvanicnom vlasniku ili clanici cija je nacija tu najbrojnija (REQ-SW-772), a teritorija tudje nacije
-    ostaje federalna samo dok traje rat sa vlasnikom
+    ukljucujuci dzepove uz granicu clanica) do raspodjele republici; zvanicna teritorija clanice vraca se
+    odmah, a teritorija protivnika ostaje federalna dok traje rat; tek poslije mira konfederacija je nudi
+    clanici (zvanicni vlasnik ili najbrojnija nacija), koja mora prihvatiti: AI odmah, igrac kroz odluku
+    "Ponude teritorije konfederacije"; odbijena oblast ide sledecoj clanici (REQ-SW-772, REQ-SW-807)
 - Stranica "Vojske" (`/simulations/:simulationId/armies`) sa:
   - tabelarnim prikazom svih vojski u simulaciji
   - kolonama: naziv vojske, drzava, poeni i broj naoruzanja po kategorijama
