@@ -9,6 +9,8 @@ const TREATY_THRESHOLDS = Object.freeze({
 // Redoslijed predloga: od najslabijeg sporazuma ka savezu.
 const PROPOSAL_ORDER = Object.freeze(['non_aggression', 'trade', 'passage', 'alliance']);
 
+// Vojno potreban prolaz ide ispred sporazuma koji samo poboljsavaju odnos (REQ-SW-773).
+const PASSAGE_NEED_BONUS = 40;
 const GOAL_STRONG_FAVOR = 3;
 const GOAL_RELATION_DISCOUNT = 5;
 
@@ -32,13 +34,18 @@ function scoreTreatyCandidate(candidate, kind, params, goalBias = null) {
   const margin = candidate.relation - treatyThreshold(kind, params);
   let score = margin;
   if (candidate.sharesBorder) score += 8;
+  if (kind === 'passage') {
+    if (!candidate.passageNeed) return null;
+    score += PASSAGE_NEED_BONUS;
+  }
   if (kind === 'alliance') score += Math.min(20, (candidate.sharedEnemyCount ?? 0) * 10);
   if (kind === 'alliance' && (candidate.isEnemy || candidate.enemyOfAlly)) return null;
   if (goalBias?.treatyScoreAdjust) score += goalBias.treatyScoreAdjust(candidate.stateId, kind);
   return score;
 }
 
-// candidates: [{ stateId, name, relation, blockedKinds, sharesBorder?, sharedEnemyCount?, isEnemy?, enemyOfAlly? }].
+// candidates: [{ stateId, name, relation, blockedKinds, sharesBorder?, sharedEnemyCount?, isEnemy?, enemyOfAlly?, passageNeed? }].
+// Prolaz se predlaze samo uz passageNeed (REQ-SW-773).
 function pickTreatyProposal(candidates, params, goalBias = null) {
   let best = null;
   candidates.forEach((candidate) => {

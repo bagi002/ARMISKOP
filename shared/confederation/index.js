@@ -2,6 +2,7 @@ export * from './independencePolicy.js';
 export * from './independenceWarPolicy.js';
 export * from './secessionPeacePolicy.js';
 export * from './territoryTransferPolicy.js';
+export * from './federalHandoverPolicy.js';
 export * from './memberRulesPolicy.js';
 export * from './weaponLimitPolicy.js';
 export * from './memberStanceDriftPolicy.js';

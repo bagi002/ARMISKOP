@@ -1,4 +1,5 @@
 import { all } from '../../config/database.js';
+import { listConfederationUprisings } from '../confederation/uprisingConfederationRepository.js';
 import { loadPassageMap } from '../diplomacy/diplomacyAccessRepository.js';
 import { loadExileJurisdictions } from '../exile/exileJurisdictionRepository.js';
 
@@ -6,6 +7,7 @@ import { loadExileJurisdictions } from '../exile/exileJurisdictionRepository.js'
 // konfederacija), "svoje" drzave vojske: konfederacija = clanice, UN = clanice UN-a, i pravo prolaza
 // iz sporazuma i saveza (REQ-SW-366). Rat sa vazecim prekidom vatre ne daje neprijatelje (REQ-SW-422),
 // ista granica kao kod bitaka: potpisan najkasnije u tekucem potezu i vazi i za sledeci.
+// Rat koji clanica vodi sama nije rat konfederacije (REQ-SW-771): ona dobija neprijatelje samo iz svojih ratova.
 const CEASEFIRE_WARS = `SELECT a.war_id FROM simulation_war_peace_agreements a INNER JOIN simulations s ON s.id = a.simulation_id
   WHERE a.simulation_id = ? AND a.agreement_type = 'ceasefire' AND a.signed_turn_number <= s.turn_number
     AND a.ceasefire_until_turn_number > s.turn_number`;
@@ -57,14 +59,6 @@ async function loadMovementRelations(simulationId) {
       add(allies, stateId, [...members].filter((other) => other !== stateId));
     });
   }
-  // Clanice konfederacije u ratu idu u ratu sa njom; vojska konfederacije koristi zbir.
-  for (const [confederationId, members] of membersOf) {
-    const confederationKey = String(confederationId);
-    members.forEach((memberId) => {
-      add(enemies, confederationId, enemies[String(memberId)] ?? []);
-      if (enemies[confederationKey]) add(allies, confederationId, allies[String(memberId)] ?? []);
-    });
-  }
 
   const unMembers = unRows.map((row) => Number(row.state_id));
   const ownStates = {};
@@ -84,6 +78,15 @@ async function loadMovementRelations(simulationId) {
       const key = String(memberId);
       passage[key] = [...new Set([...(passage[key] ?? []), ...owners])];
     });
+  }
+
+  // Ustanak protiv clanice u kome konfederacija ne ucestvuje (REQ-SW-771): njena vojska smije kroz teritoriju
+  // ustanika, ali je ne zauzima jer nema rata sa njima.
+  for (const uprising of await listConfederationUprisings(simulationId, { activeOnly: true })) {
+    const key = String(uprising.confederationId);
+    const rebelId = Number(uprising.rebelId);
+    if (!uprising.stillOpposed || (enemies[key] ?? []).includes(rebelId)) continue;
+    add(passage, key, [rebelId]);
   }
 
   const confederationOf = new Map();

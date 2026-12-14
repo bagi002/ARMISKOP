@@ -311,7 +311,9 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
     (`POST .../transfer-territory`); okupirani plijen ostaje okupiran (official se ne
     „pere“); i dalje postoji i odredba u mirovnom sporazumu
   - privremenom federalnom kontrolom osvojene teritorije (holder = konfederacija,
-    ukljucujuci dzepove uz granicu clanica) do raspodjele republici
+    ukljucujuci dzepove uz granicu clanica) do raspodjele republici; svaki potez se automatski predaje
+    zvanicnom vlasniku ili clanici cija je nacija tu najbrojnija (REQ-SW-772), a teritorija tudje nacije
+    ostaje federalna samo dok traje rat sa vlasnikom
 - Stranica "Vojske" (`/simulations/:simulationId/armies`) sa:
   - tabelarnim prikazom svih vojski u simulaciji
   - kolonama: naziv vojske, drzava, poeni i broj naoruzanja po kategorijama
@@ -671,8 +673,12 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
     umesto samo korekcije cena, pa rasprodajni popusti ne skrivaju ispraznjeno trziste; kada u kategoriji niko
     ne moze da proizvodi, deo "konkurencija" je pun bez obzira na ranije udele.
   - ulazak u ispraznjenu kategoriju (REQ-SW-237: niko ne proizvodi niti moze proizvoditi, a nestasica je ozbiljna;
-    ostaci u rasprodaji se ne racunaju) dobija blag dodatak korisnosti (+0,1 rast i +0,1 profit); rizik, prag,
+    ostaci u rasprodaji se ne racunaju) dobija blag dodatak korisnosti (+0,1 rast i +0,1 profit); prag,
     finansiranje i jedna kapitalna odluka po sjednici ostaju isti.
+  - ozbiljna nestasica uz najvise 2 proizvodjaca (REQ-SW-774, racunaju se i firme koje pripremaju ulazak) daje isti
+    dodatak; u oba slucaja rizik ulaska racuna se upola.
+  - drzava u ratu sa manje od 1000 pusaka (REQ-SW-774) ima prednost u proizvodnji do te kolicine, a gotova serija
+    joj se placa i isporucuje odmah ako vojska ima novca.
   - prazna kategorija (REQ-SW-291): kada nijedna firma ne moze da proizvodi, racuna se bar kao obicna nestasica
     (blago privlacnija za ulazak, bez prisilnog ulaska); firma koja je ranije proizvodila kategoriju ulazi ponovo
     sa nivoom max(T, 80% najviseg dostignutog) i 20% jeftinijim ulaskom.
@@ -2119,6 +2125,8 @@ node backend/scripts/repairKfConcessions253.js --apply
 - Nova clanica ulazi samo uz 2/3 glasova svih clanica. AI clanica je za kada joj je odnos sa kandidatom bar 50;
   igrac-clanica dobija depesu "Glasaj za / Glasaj protiv" i ima taj potez da odgovori.
 - Drzava druge nacije u miru ulazi samo ako su sve clanice sa njom u dobrim odnosima.
+- Drzava nastala ustankom protiv clanice (REQ-SW-775): AI clanici se od odnosa sa njom oduzima pola dobrog odnosa sa
+  napadnutom clanicom, a stav prema konfederaciji dodaje ili oduzima do 10 poena. Igrac glasa slobodno.
 
 ### Konfederacija i prekinut obracun (REQ-SW-722, REQ-SW-723)
 - Odnosi -> Konfederacija: uz svaku clanicu se vidi doprinos, UN i vojska koje joj KF dozvoljava.

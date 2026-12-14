@@ -11900,4 +11900,65 @@ class UprisingGoalRepository770 <<module>> {
 }
 UprisingGoalService770 --> UprisingGoalRepository770
 UprisingGoalService770 ..> ClaimGoalPlanner711 : priorityCityIds
+
+' REQ-SW-771
+class MovementRelations771 <<module>> {
+  +loadMovementRelations(simulationId): enemies samo iz ratova ucesnika
+}
+class UprisingConfederation771 <<module>> {
+  +listConfederationUprisings(simulationId, filter)
+}
+MovementRelations771 --> UprisingConfederation771 : prolaz kroz teritoriju ustanika
+
+' REQ-SW-772
+class FederalHandoverPolicy772 <<module>> {
+  +resolveFederalHandover(region, members): { stateId, reason } | null
+  +resolveLargestNationality(composition)
+}
+class FederalHandoverRepository772 <<module>> {
+  +applyFederalHandover(simulationId)
+}
+FederalHandoverRepository772 --> FederalHandoverPolicy772
+
+' REQ-SW-773
+class ForeignPassagePolicy773 <<module>> {
+  +resolvePassageNeed(requester, owner): { reason, targets } | null
+  +resolvePassageInterest({ owner, targets, relationOf })
+  +decidePassageOffer(relation, threshold, context)
+}
+class PassageContext773 <<module>> {
+  +loadPassageContext(world): { needOf, decideOffer }
+}
+class TreatyCandidates773 <<module>> {
+  +blockedKindsFor(world, otherId, pending, history, turnNumber)
+  +enemyOfAlly(world, otherId)
+  +sharedEnemyCount(world, otherId)
+}
+PassageContext773 --> ForeignPassagePolicy773
+
+' REQ-SW-774
+class WarSupplyPolicy774 <<module>> {
+  +WAR_SUPPLY_MIN_RIFLES = 1000
+  +selectUrgentBatches(contracts, riflesByState): Set
+}
+class TurnWarSupply774 <<module>> {
+  +loadUrgentBatchIds(context): Set
+  +expediteUrgentBatches(context, urgentBatchIds)
+}
+class PortfolioPolicy774 <<module>> {
+  +UNDERSERVED_MAX_PRODUCERS = 2
+  +isUnderservedCategory({ producers, entrants, supply })
+}
+TurnWarSupply774 --> WarSupplyPolicy774
+
+' REQ-SW-775
+class JoinVotePolicy775 <<module>> {
+  +resolveUprisingSupport({ relation, attackedRelation, isAttacked, stance }): number
+  +resolveMemberVote({ relation, support, atWar, playerVote })
+}
+class JoinVoteService775 <<module>> {
+  +loadJoinTally(simulationId, confederationId, candidateId, joinDecision)
+}
+JoinVoteService775 --> JoinVotePolicy775
+
 @enduml

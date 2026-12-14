@@ -7,6 +7,7 @@ import { applyTurnEconomyMutations } from './simulationEconomyTurnRepository.js'
 import { applyTurnEducationMutations } from '../services/educationTurn/educationTurnService.js';
 import { applyMinisterTurns } from '../services/government/ministerTurnService.js';
 import { insertRightsAnswers } from './confederation/rightsAnswerRepository.js';
+import { applyFederalHandover } from './confederation/federalHandoverRepository.js';
 import { expirePendingDecisions } from './government/pendingDecisionRepository.js';
 import { correctSimulationBudgetShares } from '../services/stateFinance/stateBudgetPlanService.js';
 import { syncSimulationPots } from './simulationStateBudgetPotRepository.js';
@@ -128,6 +129,8 @@ async function executeSimulationNextTurn(simulationId, { battleApprovals = null 
     // pad gradova, nove bitke susreta i pridruzivanja, dzepovi, pa poraz bez teritorije.
     const turnClock = { turnNumber: nextTurnNumber, currentYear: nextYear, currentMonth: nextMonth };
     const movementResult = await applyMovementTurn(simulationId, turnClock);
+    // Teritoriju koju direktno drzi konfederacija preuzimaju njene clanice (REQ-SW-772).
+    await applyFederalHandover(simulationId);
     if (movementResult.captured > 0) await resolveTerritorialDefeats(simulationId, turnClock);
     // Diplomatija (REQ-SW-369): rokovi sporazuma, ultimatuma i poziva u rat, blijedjenje i bonusi odnosa.
     await applyDiplomacyTurn(simulationId, turnClock);

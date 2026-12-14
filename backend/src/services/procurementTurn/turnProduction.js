@@ -57,12 +57,13 @@ async function recordCompletion(context, company, order, product) {
   product.cumulativeUnits += order.completedNow;
 }
 
-async function runCompanyProduction(context, company) {
+async function runCompanyProduction(context, company, urgentBatchIds = new Set()) {
   const { timeline } = context;
   // Rad staje samo kad kupac ne placa; zastoj predaje vojsci ne zaustavlja proizvodnju (REQ-SW-223).
   const pausedBatches = new Set(context.contracts.filter((contract) => contract.status === 'paused_payment')
     .flatMap((contract) => contract.batches.map((batch) => batch.id)));
-  const orders = context.orders.filter((order) => order.companyId === company.id && !pausedBatches.has(order.contractBatchId));
+  const orders = context.orders.filter((order) => order.companyId === company.id && !pausedBatches.has(order.contractBatchId))
+    .map((order) => ({ ...order, urgent: urgentBatchIds.has(order.contractBatchId) }));
   const lines = resolveAvailableLines(context.lines.filter((line) => line.companyId === company.id), timeline.turn);
   if (orders.length === 0 && lines.length === 0) return;
 
