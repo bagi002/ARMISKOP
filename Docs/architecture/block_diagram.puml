@@ -3150,4 +3150,11 @@ Procurement774 --> WarSupply774
 WarSupply774 --> WarPolicy774
 Options774 --> Portfolio774
 
+' REQ-SW-775
+component "joinVoteService" as JoinVote775
+component "uprisingConfederationRepository" as Uprisings775
+component "joinVotePolicy (shared)\n(podrska poslije ustanka)" as JoinPolicy775
+JoinVote775 --> Uprisings775
+JoinVote775 --> JoinPolicy775
+
 @enduml

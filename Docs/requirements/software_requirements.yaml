@@ -14501,3 +14501,19 @@
     pripremaju ulazak, dobija isti dodatak koristi ulaska kao ispraznjena
     kategorija (REQ-SW-237), a u oba slucaja rizik ulaska se racuna upola.
     Ulazak najavljen u istoj sjednici vide firme koje odlucuju poslije.
+
+- id: REQ-SW-775
+  name: Glasanje clanica o prijemu drzave nastale ustankom protiv clanice
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #140. Dopunjava REQ-SW-733. Kada u konfederaciju zeli drzava nastala
+    ustankom protiv sadasnje clanice, AI clanica glasa po podrsci umjesto po
+    samom odnosu: odnos sa kandidatom, umanjen za polovinu pozitivnog odnosa
+    sa napadnutom clanicom, uz pomak od -10 do +10 po stavu prema
+    konfederaciji (powerBias / 5; separatisticka clanica uvijek -10). Za je
+    ako je podrska bar 50 i nije u ratu sa kandidatom. Napadnuta clanica glasa
+    samo po svom odnosu sa kandidatom. Ranija podrska strani u ratu ne
+    racuna se posebno jer vec mijenja odnose. Clanicu koju vodi igrac odlucuje
+    igrac. Uslov mira i opstanka od 12 mjeseci i potrebne 2/3 glasova ostaju.
+    Konfederacija ostaje van ranije zapocetog rata i moze ponuditi posredovanje.

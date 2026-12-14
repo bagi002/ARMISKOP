@@ -5136,4 +5136,12 @@ Procurement774 -> WarSupply774 : expediteUrgentBatches (rate odmah, rok = ovaj p
 Procurement774 -> Procurement774 : processDeliveries
 Board774 -> Board774 : registerEntrants (najavljeni ulasci u kategoriju)
 
+' REQ-SW-775: glasanje o prijemu drzave nastale ustankom
+participant "joinVoteService" as JoinVote775
+participant "uprisingConfederationRepository" as Uprisings775
+participant "joinVotePolicy" as JoinPolicy775
+JoinVote775 -> Uprisings775 : listConfederationUprisings(kandidat, konfederacija)
+JoinVote775 -> JoinPolicy775 : resolveUprisingSupport (odnos prema objema stranama, stav)
+JoinVote775 -> JoinPolicy775 : tallyJoinVotes (podrska umjesto odnosa)
+
 @enduml

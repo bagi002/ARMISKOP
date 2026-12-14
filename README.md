@@ -2125,6 +2125,8 @@ node backend/scripts/repairKfConcessions253.js --apply
 - Nova clanica ulazi samo uz 2/3 glasova svih clanica. AI clanica je za kada joj je odnos sa kandidatom bar 50;
   igrac-clanica dobija depesu "Glasaj za / Glasaj protiv" i ima taj potez da odgovori.
 - Drzava druge nacije u miru ulazi samo ako su sve clanice sa njom u dobrim odnosima.
+- Drzava nastala ustankom protiv clanice (REQ-SW-775): AI clanici se od odnosa sa njom oduzima pola dobrog odnosa sa
+  napadnutom clanicom, a stav prema konfederaciji dodaje ili oduzima do 10 poena. Igrac glasa slobodno.
 
 ### Konfederacija i prekinut obracun (REQ-SW-722, REQ-SW-723)
 - Odnosi -> Konfederacija: uz svaku clanicu se vidi doprinos, UN i vojska koje joj KF dozvoljava.

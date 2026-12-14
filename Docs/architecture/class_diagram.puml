@@ -11951,4 +11951,14 @@ class PortfolioPolicy774 <<module>> {
 }
 TurnWarSupply774 --> WarSupplyPolicy774
 
+' REQ-SW-775
+class JoinVotePolicy775 <<module>> {
+  +resolveUprisingSupport({ relation, attackedRelation, isAttacked, stance }): number
+  +resolveMemberVote({ relation, support, atWar, playerVote })
+}
+class JoinVoteService775 <<module>> {
+  +loadJoinTally(simulationId, confederationId, candidateId, joinDecision)
+}
+JoinVoteService775 --> JoinVotePolicy775
+
 @enduml
