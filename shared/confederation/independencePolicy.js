@@ -9,8 +9,9 @@ const INDEPENDENCE_STATUS = Object.freeze({
 const PASSAGE_TURNS = Object.freeze({ min: 4, max: 12 });
 const SPLIT_PERCENT = Object.freeze({ min: 10, max: 50 });
 const EXPIRY_SPLIT_PERCENT = 50;
-// KF tezi opstanku: rat samo uz jaci raskol, inace mirno rjesenje (REQ-SW-668).
-const WAR_RELATION_THRESHOLD = -30;
+// KF se otcjepljenju opire jace nego ustupcima (REQ-SW-745): rat vec ispod -10, osim kada je
+// clanica dovoljno jaka da je rat preskup (warThresholdShift iz memberLeveragePolicy spusta prag).
+const WAR_RELATION_THRESHOLD = -10;
 
 function requirePassageTurns(value) {
   const number = Number(value);

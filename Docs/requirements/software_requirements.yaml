@@ -12654,7 +12654,9 @@
     praga koji raste sa zeljom, teznjom ka republici (-powerBias * 0.2) i
     snagom clanice; i taj prag i prag rizika secesije traze namjeru izlaska
     (REQ-SW-741). Razlog odluke KF navodi rezim (ustupci / cvrst stav /
-    stroza prava / partnerstvo).
+    stroza prava / partnerstvo). Prag prihvatanja prava (rightsThresholdShift)
+    zamijenjen je pregovarackom moci clanice i spremnoscu KF (REQ-SW-745);
+    prag izlaska, prag rata i godisnji pomak odnosa ostaju.
 
 - id: REQ-SW-672
   name: Istorijski stavovi clanica u Balkan scenarijima i popravka partija
@@ -13919,11 +13921,9 @@
     100 vojnika) od trenutnog limita (0 bez vojske), do trazenog limita i do
     ukupnog plafona od 15% vojske KF; vojska bez ogranicenja se nikad ne daje
     kontrom. Bez podatka o vojsci KF osnova je 10.000. UN se nikad ne daje
-    kontrom, a vec dato pravo na UN se ne oduzima. Velicina koraka (0..1):
-    opstanak KF 0.35 + 0.65 x namjera izlaska x snaga clanice; redovno
-    prihvatanje 0.3 + (odnos - prag)/50; jaka clanica (rightsThresholdShift
-    < 0) ispod praga, sa odnosom od bar -15, dobija djelimicno prihvatanje:
-    samo budzetski korak velicine -shift/20 x 0.5, bez vojske i sirih prava.
+    kontrom, a vec dato pravo na UN se ne oduzima. Velicina koraka (0..1)
+    je spremnost KF iz REQ-SW-745 (prvobitne formule po grani opstanka,
+    odnosa i jake clanice zamijenjene su tim modelom).
     Ista pravila vaze za AI i igraca. Servis saglasnosti salje u odluku
     trenutna prava clanice i broj vojnika KF (countStateSoldiers). Za partiju
     253 skripta backend/scripts/repairKfConcessions253.js (pregled bez --apply,
@@ -13931,3 +13931,35 @@
     (zahtjev #539) doprinos 90% i vojsku do 400 vojnika, a Srbiji (zahtjev #542)
     doprinos 85%, uz napomenu u zahtjevima; upisuje samo ako je stanje tacno
     ono iz poteza 88/89, u jednoj transakciji.
+
+- id: REQ-SW-745
+  name: Pregovaracka moc clanice i spremnost KF na ustupke
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #87, nastavak REQ-SW-744. KF se opire ustupcima koliko moze, a
+    nezavisnosti jos vise; odluka zavisi od snage clanice, njene teznje i
+    odnosa, istom formulom za AI i igraca (shared/confederation/bargainingPolicy).
+    Odlucnost 0..1 = 0.7 x (zelja - 15)/55 + 0.3 x (50 - powerBias)/100.
+    Ogorcenje = -odnos/40 (0..1). Moc clanice = snaga/100 x odlucnost x
+    (0.6 + 0.4 x ogorcenje). Dobra volja = 0.4 x odnos/60 (0..1) x (1 -
+    odlucnost). Prijetnja izlaskom (odbijanje bi spustilo odnos ispod praga
+    izlaska clanice, REQ-SW-741) = min(0.35, snaga/100 x (0.2 + 0.5 x namjera
+    izlaska)), pa slaba clanica nije vjerodostojna prijetnja. Otpor KF = 0.18
+    +- 0.05 klima clanica (masa ka jacoj KF +, masa republika -) + do 0.2 za
+    vec snizen doprinos (od 90% navise nista, puno na 30%) + do 0.1 za vec
+    datu vojsku (srazmjerno plafonu iz REQ-SW-744). Spremnost = moc + dobra
+    volja + prijetnja - otpor: do 0 KF odbija; iznad 0 daje samo budzet; od
+    0.25 i vojsku; velicina koraka po REQ-SW-744 je spremnost/0.7. UN se daje
+    samo uz odnos na pragu UN (95, uz masu republika 80) i spremnost iznad 0.
+    Zahtjev koji ne bi nista promijenio se odbija. Razlog odluke navodi moc
+    clanice, spremnost KF i rezim, a uz prijetnju i "opstanak KF". Prihvacen
+    zahtjev (i djelimican) daje odnosu KF-clanica +3 (dogadjaj
+    rights_demand_accepted), odbijen -6 kao do sada; drift stava se primjenjuje
+    samo kada je prihvat stvarno izvrsen (rightsDemandOutcome). AI KF na
+    proglasenje nezavisnosti bira rat vec ispod odnosa -10 (ranije -30);
+    warThresholdShift iz REQ-SW-671 i dalje pomjera prag (jaka clanica ka
+    miru, slaba ka ratu). Kartica stava (REQ-SW-673) umjesto praga prava
+    prikazuje moc u pregovorima i sta KF sada nudi (nista / samo budzet /
+    budzet i vojska u malom koraku). Partija 253 ne trazi novu ispravku:
+    ishodi poteza 88/89 po ovom modelu su isti kao ispravka iz REQ-SW-744.

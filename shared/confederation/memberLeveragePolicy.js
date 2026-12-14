@@ -6,13 +6,12 @@ import { computeMemberStrength } from './memberStrengthPolicy.js';
 // Separatizam (0..1) = 0.7 * independenceDesire/100 + 0.3 * (50 - powerBias)/100.
 // Cilj KF je uvijek opstanak: jaka separatisticka clanica -> ustupci i mir; slaba lojalna -> stroza prava;
 // slaba separatisticka -> cvrst stav i spremnost na rat za nezavisnost.
+// Spremnost na ustupke po zahtjevu racuna bargainingPolicy (REQ-SW-745); ovdje ostaju prag izlaska, rat i godisnji odnos.
 
 const STRENGTH_NEUTRAL = 50;
 // Do ove zelje clanica trazi autonomiju, ne izlazak (REQ-SW-741); puna namjera izlaska je separatisticka zona (70).
 const AUTONOMY_DESIRE_MAX = 50;
 const LEVERAGE_LIMITS = Object.freeze({
-  rightsThresholdMax: 12,
-  rightsThresholdMin: -20,
   leaveFloorBoostMax: 15,
   warThresholdShiftMax: 20
 });
@@ -41,7 +40,6 @@ function describeLeverageMode(sep, strength) {
 
 /**
  * Procjena KF prema clanici. strength je 0..100 (null -> neutralno 50).
- * rightsThresholdShift: + strozi prag prihvatanja prava, − blazi.
  * leaveFloorBoost: KF ranije vidi rizik secesije (prag napustanja raste); samo uz namjeru izlaska.
  * warThresholdShift: + KF spremnija na rat pri proglasenju nezavisnosti, − sklonija miru.
  * yearlyRelationDrift: godisnji pomak odnosa KF->clanica (stav KF prema clanici).
@@ -49,11 +47,6 @@ function describeLeverageMode(sep, strength) {
 function assessMemberLeverage({ stance, strength } = {}) {
   const sep = separatismScore(stance ?? {});
   const s = clamp((Number.isFinite(Number(strength)) && strength !== null ? Number(strength) : STRENGTH_NEUTRAL) / 100, 0, 1);
-  const rightsThresholdShift = Math.round(clamp(
-    12 * (1 - sep) * (1 - s) - 20 * sep * s + 6 * sep * (1 - s),
-    LEVERAGE_LIMITS.rightsThresholdMin,
-    LEVERAGE_LIMITS.rightsThresholdMax
-  ));
   const leaveFloorBoost = Math.round(clamp(
     LEVERAGE_LIMITS.leaveFloorBoostMax * sep * s * secessionIntent(stance ?? {}),
     0,
@@ -68,7 +61,6 @@ function assessMemberLeverage({ stance, strength } = {}) {
   return {
     separatism: Math.round(sep * 100),
     strength: Math.round(s * 100),
-    rightsThresholdShift,
     leaveFloorBoost,
     warThresholdShift,
     yearlyRelationDrift,

@@ -3989,17 +3989,20 @@ Pend614 --> Mem662 : depesa sa odgovorom -> Procitano
 alt igrac vodi KF
   Prem614 -> Pend614 : Prihvati (opciono kontra %) / Odbij
   Pend614 -> Pend614 : update contribution / rules
-  Pend614 -> Rel614 : reject -> rightsDemandRejected delta
+  Pend614 -> Rel614 : rightsDemandOutcome: prihvat +3 / odbijanje -6 (REQ-SW-745)
 else AI vodi KF
   Consent614 -> Consent614 : trenutna prava clanice +\ncountStateSoldiers(KF) (REQ-SW-744)
   Consent614 -> Pend614 : decideRightsDemand(odnos, request,\nklima clanica, opstanak KF)
   note right of Consent614
     REQ-SW-744: kontra je postepena (concessionPolicy):
     doprinos najvise -2..-8 pp, vojska +2..6% vojske KF
-    do plafona 15%; jaka clanica ispod praga -> samo budzet
+    do plafona 15%
+    REQ-SW-745: bargainingPolicy -> spremnost KF iz snage,
+    teznje i odnosa; nista / budzet / budzet + vojska
   end note
 end
 Pend614 -> Pend614 : drift stava clanice\n(powerBias / independenceDesire)
+Pend614 -> Rel614 : prihvacen zahtjev -> rights_demand_accepted (+3)
 note right of Pend614
   REQ-SW-669: stav clanice se ne zadaje rucno
   (nema PUT confederation-goals; KF pravila ne mijenjaju stav);

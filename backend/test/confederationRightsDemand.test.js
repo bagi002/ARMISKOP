@@ -61,8 +61,10 @@ test('plan: agresivnost zavisi od odnosa i postojecih prava', () => {
   assert.equal(soft.request.rules.unAllowed, false);
   assert.equal(soft.request.rules.armyAllowed, true);
 
-  assert.equal(decideRightsDemand({ relation: 60, request: {} }, { confederationRelation: 50 }).accept, true);
-  assert.equal(decideRightsDemand({ relation: 10, request: {} }, { confederationRelation: 50 }).accept, false);
+  // REQ-SW-745: prosjecna clanica dobija budzet tek uz dobar odnos (dobra volja KF).
+  const budget = { request: { contributionPercent: 80 }, currentContribution: 95 };
+  assert.equal(decideRightsDemand({ relation: 60, ...budget }, { confederationRelation: 50 }).accept, true);
+  assert.equal(decideRightsDemand({ relation: 10, ...budget }, { confederationRelation: 50 }).accept, false);
   assert.equal(
     decideRightsDemand(
       { relation: 60, request: { rules: { unAllowed: true } } },
@@ -80,10 +82,10 @@ test('plan: agresivnost zavisi od odnosa i postojecih prava', () => {
   // Opstanak: ne odbij ako bi odnos pao ispod leaveRelation.
   const survival = decideRightsDemand({
     relation: -16,
-    request: { rules: { unAllowed: true, armyAllowed: true, armyLimit: null } },
+    request: { contributionPercent: 60, rules: { unAllowed: true, armyAllowed: true, armyLimit: null } },
     memberIndependenceDesire: 40,
     leaveRelation: -20,
-    currentContribution: 50
+    currentContribution: 95
   }, { confederationRelation: 50 });
   assert.equal(survival.accept, true);
   assert.match(survival.reason, /opstanak/);

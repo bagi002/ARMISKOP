@@ -43,9 +43,10 @@ test('Hrvatska 1970 i 1972 (zelja 50% / 47%): KF ne daje ustupke radi opstanka',
   assert.match(in1970.reason, /djelimicno/);
   assert.ok(in1970.counter.contributionPercent >= 90, String(in1970.counter.contributionPercent));
   assert.equal(in1970.counter.rules.armyAllowed, false);
+  // Doprinos je vec 53%: vec dati ustupci dizu otpor KF (REQ-SW-745).
   const in1972 = decide({ relation: -2, powerBias: -27, independenceDesire: 47, strength: 63, currentContribution: 53 });
   assert.doesNotMatch(in1972.reason, /opstanak KF/);
-  assert.equal(in1972.counter.rules.armyAllowed, false);
+  assert.equal(in1972.accept, false, in1972.reason);
 });
 
 test('isti ishod kao Slovenija u istom potezu', () => {

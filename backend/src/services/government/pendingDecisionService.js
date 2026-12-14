@@ -1,8 +1,6 @@
 import { applyRightsDemandCounter } from '../../../../shared/confederation/index.js';
-import { RELATION_DELTAS } from '../../../../shared/diplomacy/relationPolicy.js';
 import { PENDING_DECISION_STATUS, findMandateOption, resolvePendingExpiry } from '../../../../shared/government/index.js';
 import { run } from '../../config/database.js';
-import { applyDiplomacyEvent } from '../../repositories/diplomacy/relationRepository.js';
 import {
   deferPendingDecision,
   findPendingDecision,
@@ -21,7 +19,7 @@ import { conflictError, notFoundError, WarError } from '../warErrors.js';
 import { PENDING_DECISION_EXECUTORS } from './pendingDecisionExecutors.js';
 import { respondIndependenceByDecision } from '../confederation/independenceService.js';
 import { closeOpenVotes, isWaitingForVotes } from '../confederation/joinVoteService.js';
-import { applyRightsStanceDrift } from '../confederation/memberStanceService.js';
+import { applyRightsDemandAccepted, applyRightsDemandRejected } from '../confederation/rightsDemandOutcome.js';
 
 // Odluke koje cekaju potvrdu (REQ-SW-378). Paketi registruju izvrsioca po vrsti: execute(simulationId, decision, turnNumber)
 // vraca opis ishoda ili baca gresku (tada odluka dobija status failed sa razlogom).
@@ -127,38 +125,14 @@ async function answerPendingDecision(simulationIdValue, stateIdValue, decisionId
         toExecute = { ...decision, payload: applyRightsDemandCounter(decision.payload, extras) };
       }
       outcome = await runExecutor(simulation.id, toExecute, turnNumber);
-      if (decision.kind === 'confederation_rights_demand') {
-        const memberId = Number(decision.payload?.memberId);
-        if (Number.isFinite(memberId)) {
-          const hadCounter = extras.contributionPercent != null || extras.rules != null;
-          const grantedRights = Boolean(toExecute.payload?.rules);
-          await applyRightsStanceDrift(simulation.id, memberId, {
-            accepted: true,
-            hadCounter,
-            grantedRights
-          });
-        }
+      if (decision.kind === 'confederation_rights_demand' && outcome.status === PENDING_DECISION_STATUS.CONFIRMED) {
+        const relationNote = await applyRightsDemandAccepted(simulation.id, decision, toExecute.payload, extras, turnNumber);
+        if (relationNote) outcome = { ...outcome, note: [outcome.note, relationNote].filter(Boolean).join(' ') };
       }
     } else {
       outcome = { status: PENDING_DECISION_STATUS.REJECTED, note: null };
       if (decision.kind === 'confederation_rights_demand') {
-        const memberId = Number(decision.payload?.memberId);
-        if (Number.isFinite(memberId)) {
-          await applyDiplomacyEvent(simulation.id, {
-            kind: 'rights_demand_rejected',
-            stateAId: decision.stateId,
-            stateBId: memberId,
-            relationDelta: RELATION_DELTAS.rightsDemandRejected,
-            turn: turnNumber,
-            note: 'Odbijen zahtjev republike za prava/budzet',
-            refKey: `rights-demand-reject:${decision.id}`
-          });
-          await applyRightsStanceDrift(simulation.id, memberId, { accepted: false });
-          outcome = {
-            status: PENDING_DECISION_STATUS.REJECTED,
-            note: `Odnos KF–clanica ${RELATION_DELTAS.rightsDemandRejected}.`
-          };
-        }
+        outcome.note = await applyRightsDemandRejected(simulation.id, decision, turnNumber);
       }
     }
     const note = [reason, outcome.note].filter(Boolean).join(' ') || null;
