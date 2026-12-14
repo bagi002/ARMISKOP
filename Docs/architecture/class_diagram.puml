@@ -11757,4 +11757,15 @@ class FirstUniversityPolicy758 <<module>> {
 }
 FirstUniversityReserveService758 --> FirstUniversityPolicy758
 
+' REQ-SW-759
+class InfrastructureCeilingPolicy759 <<module>> {
+  +RATIONAL_RAISE_LEVEL = 120
+  +RATIONAL_MAX_LEVEL = 150
+  +resolveInfrastructureCeiling(directive)
+  +resolveKeepPoints(level, ceiling)
+  +isAtInfrastructureCeiling(level, ceiling)
+}
+InfrastructureTuningPolicy532 ..> InfrastructureCeilingPolicy759
+BudgetProposal532 ..> InfrastructureCeilingPolicy759 : plan.saturated
+
 @enduml
