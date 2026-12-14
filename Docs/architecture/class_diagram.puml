@@ -11741,4 +11741,10 @@ class MemberWeaponLimitRepository754 {
 }
 MemberWeaponLimitRepository754 --> WeaponLimitPolicy754
 
+' REQ-SW-757
+class MemberWeaponLimitsUi757 <<module>> {
+  +buildWeaponLimitOverview(members, currentStateId)
+}
+MemberWeaponLimitsUi757 --> WeaponLimitPolicy754 : effectiveWeaponLimits
+
 @enduml

@@ -74,6 +74,18 @@
 .conf-card [role="status"] { display: grid; gap: 0.25rem; font-size: 0.82rem; }
 .conf-card [role="status"] p { margin: 0; }
 
+/* Limiti po tipu naoruzanja (REQ-SW-757): red po clanici, kolona po tipu. */
+.conf-weapon-limits { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+.conf-weapon-limits th, .conf-weapon-limits td { padding: 0.5rem 0.6rem; border-bottom: 1px solid var(--ui-line); text-align: left; }
+.conf-weapon-limits thead th {
+  color: var(--ui-dim); font: 11px var(--ui-font-mono); text-transform: uppercase; letter-spacing: 0.06em;
+}
+.conf-weapon-limits td span { font-weight: 600; }
+.conf-weapon-limits small { display: block; margin-top: 0.15rem; color: var(--ui-dim); font-size: 0.75rem; font-weight: 400; }
+.conf-weapon-limits a { color: var(--ui-ink); text-decoration: none; }
+.conf-weapon-limits a:hover { color: var(--ui-gold-bright); }
+.conf-weapon-limits .is-current { background: var(--ui-gold-soft); }
+
 /* Sve clanice: red pune sirine po clanici. */
 .stance-intro { margin: 0; color: var(--ui-dim); font-size: 0.82rem; }
 .stance-member-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }

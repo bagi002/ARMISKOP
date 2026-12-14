@@ -1737,6 +1737,8 @@ Kada su ukljucene sve opcije upravljanja, drzava sama radi i radnje koje je rani
   do 4-15% istog naoruzanja KF. Premijer KF ih mijenja na kartici **Pravila republika** (prazno = bez limita).
 - Limit vazi za ugovore, tendere i prenos iz druge drzave; zateceno naoruzanje ostaje, a izlaskom iz KF limiti
   prestaju. General clanice ne planira nedozvoljeno naoruzanje.
+- Pregled za sve clanice sa vojskom (limit i trenutno stanje po tipu): **Odnosi -> Konfederacija**, kartica
+  **Limiti po tipu naoruzanja** (REQ-SW-757).
 - Postojece Balkan 1960 partije: pocetni limit republike sa vojskom jednak je naoruzanju koje vec ima.
 
 ### Promjena boje drzave na mapi (REQ-SW-743)
