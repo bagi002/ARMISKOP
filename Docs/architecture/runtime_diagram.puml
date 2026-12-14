@@ -2758,6 +2758,7 @@ participant "defenseArmyBalance (planer + repozitorijum)" as Balance451
 participant "educationFocusHandler" as EduFocus452
 Turn349 -> Cabinet424 : applyCabinetTurns('finance')
 Cabinet424 -> EduFocus452 : education.focus: tezine po koristi (Max/K) x e^(-S/K)
+EduFocus452 -> EduFocus452 : univerziteti, fabrike i inzenjeri drzave i njenih clanica
 EduFocus452 -> EduFocus452 : updateCityUniversity(skillWeights) kada se razlikuje bar prag
 Turn349 -> DefenseTurn403 : applyDefenseTurns
 DefenseTurn403 -> Balance451 : defense.armyBalance (posle createArmy)

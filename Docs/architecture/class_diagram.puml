@@ -8816,9 +8816,9 @@ class SimulationWarParticipantRepository <<repository>> {
   +joinWarParticipants(simulationId, warId, payload)
 }
 class EducationFocusRepository452 <<repository>> {
-  +loadStateSkillLevels(simulationId, stateId, includeUnemployed)
-  +countStateFactories(simulationId, stateId)
-  +listStateUniversities(simulationId, stateId)
+  +loadStateSkillLevels(simulationId, coveredStateIds, includeUnemployed)
+  +countStateFactories(simulationId, coveredStateIds)
+  +listStateUniversities(simulationId, coveredStateIds)
 }
 PremierWarService419 ..> PremierJoinWarService444
 PremierWarService419 ..> PendingDecisionService378 : answerPendingDecision (autoDeclare)
