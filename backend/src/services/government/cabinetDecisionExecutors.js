@@ -1,3 +1,4 @@
+import { applyStateNameScheduleTurn } from '../stateNames/stateNameScheduleService.js';
 import { describeJoinVotes, describeRightsDemand, normalizeMemberRules } from '../../../../shared/confederation/index.js';
 import {
   findConfederationMembership, findStateFlags, insertConfederationMember, updateConfederationContribution
@@ -54,6 +55,7 @@ async function executeConfederationJoin(simulationId, decision) {
   }
   if (!tally.passed) throw conflictError(`Prijem odbijen: ${describeJoinVotes(tally)}.`, 'confederation_vote_failed');
   await insertConfederationMember(simulationId, confederation.id, member.id, Number(contributionPercent));
+  await applyStateNameScheduleTurn(simulationId, member.id);
   return `${memberName} je primljen u konfederaciju ${confederation.name} (doprinos ${contributionPercent}%; ${describeJoinVotes(tally)}).`;
 }
 

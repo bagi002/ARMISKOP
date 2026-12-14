@@ -1,3 +1,4 @@
+import { applyStateNameScheduleTurn } from '../stateNames/stateNameScheduleService.js';
 import { all } from '../../config/database.js';
 import { runExclusive } from '../../middleware/writeMutex.js';
 import {
@@ -90,6 +91,7 @@ async function admitConfederationMemberRecord(simulationIdValue, stateIdValue, p
       throw new Error(`Drzava "${memberRow.name}" je vec clanica konfederacije "${existing.name}".`);
     }
     await insertConfederationMember(simulation.id, state.id, memberStateId, contributionPercent);
+    await applyStateNameScheduleTurn(simulation.id, memberStateId);
   }));
 
   return {

@@ -1,3 +1,4 @@
+import { applyStateNameScheduleTurn } from '../../services/stateNames/stateNameScheduleService.js';
 import { all, run } from '../../config/database.js';
 import { INDEPENDENCE_STATUS, REINTEGRATION_PEACE_TURNS, SECESSION_BORDER_CLAUSES, SECESSION_OUTCOMES } from '../../../../shared/confederation/index.js';
 import { applyStateColorScheduleTurn } from '../../services/stateNames/stateColorScheduleService.js';
@@ -89,6 +90,7 @@ async function restoreMembership(crisis) {
     }
   }
   await applyStateColorScheduleTurn(simulationId, republicStateId);
+  await applyStateNameScheduleTurn(simulationId, republicStateId);
   await clearCollapseSchedule(simulationId, confederationStateId);
 }
 

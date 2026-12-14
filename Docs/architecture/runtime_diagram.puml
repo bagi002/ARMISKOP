@@ -4741,9 +4741,11 @@ Grow707 -> Birth707 : investForeignBirthShare (kasa Infrastruktura)
 participant "applyCabinetTurns(foreign)" as Cab709
 participant "stateNameScheduleService" as Names709
 participant "stateNameScheduleRepository" as NameRepo709
+participant "Prijem ili povratak mirom" as Join709
 Cab709 -> Names709 : applyStateNameScheduleTurn
+Join709 -> Names709 : applyStateNameScheduleTurn(simulationId, memberId)
 Names709 -> NameRepo709 : listStateNameScheduleRows (ime, clanstvo u KF, broj clanica)
-Names709 -> Names709 : resolveScheduledStateName (godina, independence, federation_rump)
+Names709 -> Names709 : resolveScheduledStateName (godina, independence, confederation_membership, federation_rump)
 note right of Names709: U scenariju Balkan 1960 od 1973. naziv je Grčka Republika.
 alt ime iz rasporeda i slobodno
   Names709 -> NameRepo709 : renameState + renameArmy (vojska sa imenom iz scenarija)

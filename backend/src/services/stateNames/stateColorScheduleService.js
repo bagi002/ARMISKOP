@@ -44,6 +44,7 @@ async function applyStateColorScheduleTurn(simulationId, stateId = null) {
     const facts = {
       year,
       leftConfederation: row.startConfederationId !== null && row.confederationId === null,
+      isConfederationMember: row.confederationId !== null,
       federationMembers: row.memberCount
     };
     const { color } = resolveScheduledStateColor({ baseColor: row.baseColor, schedule: row.schedule, facts });

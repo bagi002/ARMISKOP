@@ -1,3 +1,4 @@
+import { applyStateNameScheduleTurn } from '../services/stateNames/stateNameScheduleService.js';
 import { all, run } from '../config/database.js';
 
 function createInClausePlaceholders(values) {
@@ -148,6 +149,7 @@ async function replaceConfederationMembers(simulationId, confederationStateId, m
       `,
       [simulationId, confederationStateId, member.stateId, member.contributionPercent]
     );
+    await applyStateNameScheduleTurn(simulationId, member.stateId);
   }
 
   if (memberBudgets.length === 1) {
