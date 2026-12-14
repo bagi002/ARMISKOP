@@ -1176,6 +1176,7 @@ class TerritoryIncomePolicy {
 
 class SimulationStateIncomeRepository {
   +loadStateTurnIncomes(simulationId): bruto prihod poteza po drzavi + doprinosi clanica = contribution_percent x bruto prihod (REQ-SW-124, REQ-SW-739)
+  ' Kartice, prava i editori koriste oznaku % bruto prihoda poteza (REQ-SW-739)
   +loadStateEconomySnapshots(simulationId): Map(stateId -> population, turnIncome, gdpPerCapita) (REQ-SW-129)
 }
 class GdpPolicy <<shared/economy>> {

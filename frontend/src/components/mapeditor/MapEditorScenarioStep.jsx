@@ -1,3 +1,4 @@
+import { CONTRIBUTION_BASIS_LABEL } from '../../utils/memberRightsUi';
 import { listScenarioTargets } from '../../utils/mapScenarioDraftUi';
 import MapEditorScenarioArmyCard from './MapEditorScenarioArmyCard';
 import MapEditorScenarioGoalsCard from './MapEditorScenarioGoalsCard';
@@ -5,7 +6,7 @@ import MapEditorScenarioNamesCard from './MapEditorScenarioNamesCard';
 import MapEditorScenarioColorsCard from './MapEditorScenarioColorsCard';
 
 // Korak Scenario (REQ-SW-607; nacionalnosti su poseban korak, REQ-SW-644): pocetne vojske po drzavi/clanici,
-// udio budzeta clanica konfederacije i nacionalni ciljevi (REQ-SW-687).
+// doprinosi clanica konfederacije i nacionalni ciljevi (REQ-SW-687).
 function MapEditorScenarioStep({ draft }) {
   const targets = listScenarioTargets(draft.statesForSubmit);
   const confederations = draft.states
@@ -32,7 +33,7 @@ function MapEditorScenarioStep({ draft }) {
 
       {confederations.length ? (
         <section className="me-scenario-kf" aria-label="Konfederacije">
-          <h4>Udio budzeta clanica</h4>
+          <h4>Doprinosi članica ({CONTRIBUTION_BASIS_LABEL})</h4>
           {confederations.map(({ state, index }) => (
             <article key={`kf-${index}`} className="me-scenario-card">
               <h3>{state.name}</h3>

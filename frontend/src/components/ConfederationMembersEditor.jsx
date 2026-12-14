@@ -1,3 +1,4 @@
+import { CONTRIBUTION_BASIS_LABEL } from '../utils/memberRightsUi';
 import { createEmptyMemberBudgetDraft } from '../utils/simulationStatesUi';
 import { GameButton } from './ui';
 
@@ -18,7 +19,7 @@ function ConfederationMembersEditor({ memberBudgets, availableMemberStates, isBu
   return (
     <div className="members-editor-section">
       <div className="members-editor-header">
-        <h3>Clanice konfederacije i procenat budzeta po potezu</h3>
+        <h3>Članice konfederacije</h3>
         <GameButton onClick={handleAddMember} disabled={isBusy}>
           Dodaj clanicu
         </GameButton>
@@ -44,7 +45,7 @@ function ConfederationMembersEditor({ memberBudgets, availableMemberStates, isBu
           </label>
 
           <label>
-            Budzet ka konfederaciji po potezu (%)
+            Doprinos ({CONTRIBUTION_BASIS_LABEL})
             <input
               type="number"
               min="0"

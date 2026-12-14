@@ -1,3 +1,4 @@
+import { CONTRIBUTION_BASIS_LABEL } from '../../utils/memberRightsUi';
 import { useState } from 'react';
 import { GameButton } from '../ui';
 
@@ -31,7 +32,7 @@ function RightsProposeActions({ decision, busy, onAnswer, deferButton }) {
   return (
     <div className="gov-decision-actions has-fields">
       <label className="gov-decision-field">
-        <span>Doprinos KF (%)</span>
+        <span>Doprinos KF ({CONTRIBUTION_BASIS_LABEL})</span>
         <input type="number" min={0} max={100} value={contribution} disabled={busy}
           onChange={(event) => setContribution(event.target.value)} />
       </label>

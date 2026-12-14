@@ -1,5 +1,6 @@
 // Ogranicenja KF prema clanici kao redovi sa tonom (REQ-SW-646, REQ-SW-722): koristi kartica Prava i lista svih clanica.
 // rights: { contributionPercent, unAllowed, armyAllowed, armyLimit, isUnMember }.
+const CONTRIBUTION_BASIS_LABEL = '% bruto prihoda poteza';
 function memberRightsRows(rights) {
   if (!rights) return [];
   const army = !rights.armyAllowed
@@ -19,7 +20,7 @@ function memberRightsRows(rights) {
   const contribution = Number(rights.contributionPercent) || 0;
   return [
     {
-      key: 'contribution', label: 'Doprinos KF', value: `${contribution}% budzeta po potezu`, short: `doprinos ${contribution}%`,
+      key: 'contribution', label: 'Doprinos KF', value: `${contribution}${CONTRIBUTION_BASIS_LABEL}`, short: `doprinos ${contribution}%`,
       tone: contribution >= 75 ? 'red' : contribution >= 40 ? 'gold' : 'neutral'
     },
     { key: 'un', label: 'Clanstvo u UN', ...un },
@@ -27,4 +28,4 @@ function memberRightsRows(rights) {
   ];
 }
 
-export { memberRightsRows };
+export { CONTRIBUTION_BASIS_LABEL, memberRightsRows };

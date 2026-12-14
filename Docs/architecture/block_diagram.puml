@@ -1601,6 +1601,8 @@ Ledgers307 --> ContributionPots739 : rashod confederation_contribution
 ContributionPots739 --> BudgetPots307 : samo kasa Spoljne obaveze; ostale kase i vojske netaknute
 ContributionPots739 --> Ledgers307 : rashod clanice == prihod konfederacije == promjena budzeta
 BudgetPlan307 --> ContributionPots739 : prognoza: ista osnova (bruto prihod x procenat), obaveza Spoljnih obaveza
+component "Kartice, prava i editori doprinosa\n(% bruto prihoda poteza)" as ContributionUi739
+ContributionUi739 --> ContributionPots739 : prikaz iste osnovice
 BudgetPots307 --> ArmyBudget381 : priliv kase Vojska -> vojske po procentima;\nprenos iz Vojska samo iz nerasporedjenog
 Ledgers307 --> ArmyBudget381 : recordStateExpense(..., {armyId})
 Salary320 --> Ledgers307 : plata po vojsci

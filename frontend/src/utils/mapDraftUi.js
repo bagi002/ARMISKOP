@@ -11,7 +11,7 @@ const MAP_EDITOR_STEPS = Object.freeze([
   { key: 'cities', label: 'Gradovi', hint: 'Imena gradova i njihov polozaj na mapi.' },
   { key: 'decor', label: 'Dekor', hint: 'Rijeke, jezera, sume i putevi; samo izgled.' },
   { key: 'nationalities', label: 'Nacionalnosti', hint: 'Katalog nacija, titularna svake drzave, sastav i udio rodjenih po gradu; bez toga partija ne moze poceti.' },
-  { key: 'scenario', label: 'Scenario', hint: 'Pocetne vojske (imena i udio budzeta) i udio budzeta clanica konfederacije.' },
+  { key: 'scenario', label: 'Scenario', hint: 'Pocetne vojske (imena i udio budzeta) i doprinosi clanica kao procenat bruto prihoda poteza.' },
   { key: 'preview', label: 'Pregled', hint: 'Provjeri mapu prije cuvanja.' }
 ]);
 

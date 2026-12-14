@@ -1,3 +1,4 @@
+import { CONTRIBUTION_BASIS_LABEL } from '../utils/memberRightsUi';
 import { GameButton } from './ui';
 import NationalitySelect from './NationalitySelect';
 import {
@@ -93,7 +94,7 @@ function ConfederationGeneratedMembersEditor({
           </label>
 
           <label>
-            Budzet ka konfederaciji (%)
+            Doprinos ({CONTRIBUTION_BASIS_LABEL})
             <input
               type="number"
               min="0"
