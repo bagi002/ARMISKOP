@@ -2895,7 +2895,7 @@ FormService751 --> FormScenario751
 Planned750 --> NameService709 : loadScheduledArmyNames
 Repair750 --> NameDb709
 note right of Planned750: Milicija -> TO (1969) -> TO Republike (1990-92) -> vojska pri izlasku.
-note right of FormPlanner751: MUP od limita 1500, ZNG / Patriotska liga od 4000; poslije izlaska 2 jedinice po potezu u glavnu vojsku.
+note right of FormPlanner751: MUP od limita 1000, ZNG / Patriotska liga od 1500; poslije izlaska 2 jedinice po potezu u glavnu vojsku.
 
 ' REQ-SW-743: promjena boje drzave na mapi
 component "mapScenarioColorSchedule\n(shared/game: validacija + resolveScheduledStateColor)" as ColorPolicy743

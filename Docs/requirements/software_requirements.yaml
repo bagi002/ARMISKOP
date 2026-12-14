@@ -14105,9 +14105,9 @@
     drzave sa starta (simulation_state_name_schedules.base_name). Zabrana
     vojske i limit vojnika (REQ-SW-611, ustupci REQ-SW-744/745) vaze za
     zbir svih formacija. Balkan 1960: specijalna jedinica MUP-a (milicije u
-    Sloveniji) od limita 1500; Zbor narodne garde (Hrvatska), Patriotska
+    Sloveniji) od limita 1000; Zbor narodne garde (Hrvatska), Patriotska
     liga (BiH) i Manevarska struktura narodne zastite (Slovenija) od limita
-    4000. Igrac i GM i dalje rucno formiraju vojske u granicama pravila KF.
+    1500 (dostizno u pregovorima: KF daje najvise 15% svoje vojske, REQ-SW-744). Igrac i GM i dalje rucno formiraju vojske u granicama pravila KF.
 
 - id: REQ-SW-752
   name: Gasenje formacija i glavna vojska poslije izlaska iz konfederacije

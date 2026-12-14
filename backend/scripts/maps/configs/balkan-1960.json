@@ -3154,49 +3154,49 @@
       "NR Slovenija": [
         {
           "name": "Specijalna jedinica milicije Slovenije",
-          "minSoldierLimit": 1500
+          "minSoldierLimit": 1000
         },
         {
           "name": "Manevarska struktura narodne zaštite",
-          "minSoldierLimit": 4000
+          "minSoldierLimit": 1500
         }
       ],
       "NR Hrvatska": [
         {
           "name": "Specijalna policija MUP-a Hrvatske",
-          "minSoldierLimit": 1500
+          "minSoldierLimit": 1000
         },
         {
           "name": "Zbor narodne garde",
-          "minSoldierLimit": 4000
+          "minSoldierLimit": 1500
         }
       ],
       "NR Bosna i Hercegovina": [
         {
           "name": "Specijalna jedinica MUP-a Bosne i Hercegovine",
-          "minSoldierLimit": 1500
+          "minSoldierLimit": 1000
         },
         {
           "name": "Patriotska liga",
-          "minSoldierLimit": 4000
+          "minSoldierLimit": 1500
         }
       ],
       "NR Srbija": [
         {
           "name": "Specijalna jedinica MUP-a Srbije",
-          "minSoldierLimit": 1500
+          "minSoldierLimit": 1000
         }
       ],
       "NR Crna Gora": [
         {
           "name": "Specijalna jedinica MUP-a Crne Gore",
-          "minSoldierLimit": 1500
+          "minSoldierLimit": 1000
         }
       ],
       "NR Makedonija": [
         {
           "name": "Specijalna jedinica MUP-a Makedonije",
-          "minSoldierLimit": 1500
+          "minSoldierLimit": 1000
         }
       ]
     }

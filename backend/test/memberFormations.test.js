@@ -79,3 +79,11 @@ test('formacija clanice samo brani granicu i ne sprema napad', () => {
   assert.ok(!kinds.includes('attack_state') && !kinds.includes('prepare_attack'));
   assert.equal(kinds[0], 'defend_border');
 });
+
+test('Balkan 1960: pragovi formacija su dostizni u pregovorima sa JNA', async () => {
+  const { resolveArmyCap } = await import('../../shared/confederation/concessionPolicy.js');
+  const { findMapTemplateByName } = await import('../src/services/maps/mapCatalogService.js');
+  const formations = Object.values(findMapTemplateByName('Balkan 1960').scenario.memberFormations).flat();
+  assert.ok(formations.length > 0);
+  formations.forEach((entry) => assert.ok(entry.minSoldierLimit <= resolveArmyCap(12000), entry.name));
+});

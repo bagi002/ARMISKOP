@@ -1721,8 +1721,8 @@ Kada su ukljucene sve opcije upravljanja, drzava sama radi i radnje koje je rani
 - Dok je republika u SFRJ, njena osnovna formacija nosi istorijski naziv perioda, ne "vojska": do 1969 Narodna
   milicija, od 1969 Teritorijalna odbrana SR ..., od 1990-92 TO Republike ... Formacija se sama preimenuje kada
   pocne novi period (ime koje je igrac dao ostaje).
-- Kada SFRJ republici poveca limit vojnika, AI formira dodatne formacije (scenario `memberFormations`): od 1500
-  vojnika specijalnu jedinicu MUP-a, od 4000 Zbor narodne garde (Hrvatska), Patriotsku ligu (BiH) ili Manevarsku
+- Kada SFRJ republici poveca limit vojnika, AI formira dodatne formacije (scenario `memberFormations`): od 1000
+  vojnika specijalnu jedinicu MUP-a, od 1500 Zbor narodne garde (Hrvatska), Patriotsku ligu (BiH) ili Manevarsku
   strukturu narodne zastite (Slovenija). Najvise jedna nova formacija po potezu.
 - Formacije clanice samo brane teritoriju: bez napada i pripreme napada.
 - Pri izlasku iz federacije osnovna formacija postaje prava vojska (Hrvatska vojska, Slovenska vojska, ARBiH...),
