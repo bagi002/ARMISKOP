@@ -14780,3 +14780,18 @@
     REQ-SW-796; ako napadnuta clanica pobijedi i unisti ustanak, konfederacija
     to ne sprecava. Napad druge drzave na clanicu i dalje uvodi konfederaciju u
     rat po REQ-SW-735.
+
+- id: REQ-SW-803
+  name: Sponzor vidi teritoriju svojih vlada u egzilu bez magle rata
+  status: In Review
+  refines: REQ-040
+  description: >
+    Issue #176. Dopuna REQ-SW-616. Drzava koja je osnovala ili sponzorisala
+    vladu u egzilu (veza u simulation_kin_movements, REQ-SW-649/697) vidi tu
+    drzavu kao saveznika u magli rata: teritorija koju drzi je bez magle (+2
+    polja), a njene jedinice, vazduhoplovne baze i bitke se vide i daju
+    vidokrug kao saveznicke. mapFogService ucitava id-jeve preko
+    kinMovementRepository.listSponsoredMovementIds i salje ih u
+    applyFogOfWar (sponsoredIds). Pravilo vazi dok veza postoji: brisanjem
+    veze ili apsorpcijom vlade (absorbed_into_state_id) magla se vraca.
+    Vlada u egzilu ne dobija vidokrug sponzora ovim pravilom.
