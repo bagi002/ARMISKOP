@@ -11747,6 +11747,24 @@ class MemberWeaponLimitsUi757 <<module>> {
 }
 MemberWeaponLimitsUi757 --> WeaponLimitPolicy754 : effectiveWeaponLimits
 
+' REQ-SW-760 / 763
+class IndependenceWarPolicy760 <<module>> {
+  +assessSecessionWar({relation, force})
+}
+class SecessionForceService760 {
+  +loadSecessionForce(simulationId, confederationId, republicId)
+}
+class SecessionPeacePolicy763 <<module>> {
+  +resolveSecessionPeace({crisis, memberIds, sides, fromId, toId})
+}
+class SecessionPeaceService763 {
+  +loadSecessionPeaceRule(simulationId, war)
+  +isMemberInSecessionWar(simulationId, war, stateId)
+  +listExitingMembers(simulationId, war, from)
+}
+SecessionForceService760 --> IndependenceWarPolicy760
+SecessionPeaceService763 --> SecessionPeacePolicy763
+
 ' REQ-SW-761 / 762 / 764
 class ExileBudgetPolicy761 <<module>> {
   +planExileBudgetTransfers({balances, mandatoryNext})

@@ -1,11 +1,12 @@
 import {
-  OFFER_COOLDOWN_TURNS, assessStalemate, assessVictory, buildStalemateTerms, buildVictoryTerms, describePeaceTerms,
+  OFFER_COOLDOWN_TURNS, assessStalemate, assessVictory, buildStalemateTerms, buildVictoryTerms, describePeaceTerms, hasDecisiveLead,
   isOfferCoolingDown, pickPeaceTarget, shouldOfferDefeatPeace
 } from '../../../../shared/government/index.js';
 import { cachedInPhase } from '../../repositories/cache/phaseCache.js';
 import { listDecisionsByKindSince, listOpenDecisionsByKind } from '../../repositories/government/pendingDecisionRepository.js';
 import { listActiveWarSides, listCeasefireWarIds, loadLatestArmyPoints } from '../../repositories/premier/premierWarRepository.js';
 import { withTransaction } from '../../repositories/simulationWarWriteHelpers.js';
+import { loadSecessionPeaceRule } from '../confederation/secessionPeaceService.js';
 import { createPendingDecision } from '../government/pendingDecisionService.js';
 import { assessStateWar, countOccupation, loadOfferTerms, loadPeaceMap, sideOf } from './premierPeaceShared.js';
 import { offerToPlayer } from './premierPeaceNegotiation.js';
@@ -15,7 +16,8 @@ import { offerToPlayer } from './premierPeaceNegotiation.js';
 const KIND_LABELS = Object.freeze({ loss: 'rat je izgubljen', victory: 'pobjeda', stalemate: 'pat pozicija' });
 
 function opponentsOf(ctx, war) {
-  const ids = war.sides[sideOf(war, ctx.world.stateId) === 'A' ? 'B' : 'A'];
+  const ids = war.sides[sideOf(war, ctx.world.stateId) === 'A' ? 'B' : 'A']
+    .filter((stateId) => war.peaceRule(ctx.world.stateId, stateId).allowed);
   return ids.map((stateId) => ({ stateId, ...countOccupation(ctx.map, ctx.world.stateId, stateId), points: ctx.points.get(stateId) ?? 0 }));
 }
 
@@ -33,9 +35,11 @@ async function findVictory(ctx, war, opponents) {
 
 async function resolveOffer(ctx, war, history, assessment) {
   const opponents = opponentsOf(ctx, war);
+  if (!opponents.length) return { note: 'o miru pregovara konfederacija, ne clanica' };
+  const decisive = hasDecisiveLead(ctx.points.get(ctx.world.stateId), opponents.reduce((sum, entry) => sum + entry.points, 0));
   const lossTarget = pickPeaceTarget(opponents, 'loss');
   // Ne nudi "izgubljen rat" dok se teritorija vraca ili dok drzimo prednost na terenu (REQ-SW-563).
-  if (shouldOfferDefeatPeace(assessment, history, lossTarget, ctx.params)) {
+  if (!decisive && shouldOfferDefeatPeace(assessment, history, lossTarget, ctx.params)) {
     return {
       kind: 'loss',
       target: lossTarget,
@@ -118,7 +122,10 @@ async function planPremierPeace(world, params, turnNumber) {
     map: await loadPeaceMap(world.simulationId)
   };
   const out = { actions: [], skipped: [], notes: [], wars: [] };
-  for (const war of wars) await planWar(ctx, war, out);
+  for (const war of wars) {
+    war.peaceRule = await loadSecessionPeaceRule(world.simulationId, war);
+    await planWar(ctx, war, out);
+  }
   return out;
 }
 

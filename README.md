@@ -1732,6 +1732,13 @@ Kada su ukljucene sve opcije upravljanja, drzava sama radi i radnje koje je rani
   pa se prazna formacija brise (novac prelazi u glavnu vojsku).
 - Postojece Balkan 1960 partije dobijaju novi raspored jednokratno pri startu backend-a.
 
+### Otcjepljenje republike: rat i mir (REQ-SW-760, REQ-SW-763)
+- AI konfederacija na proglasenje nezavisnosti odgovara ratom kada je bar 1.2x jaca. Miran razlaz je moguc bez te
+  nadmoci, uz odnos bar 30, ili kada vec ratuje a u republici nema vece manjine naroda koji ostaju u KF.
+- U tom ratu o miru pregovaraju samo konfederacija i republika; kada KF potpise izlaz, izlaze i njene clanice.
+- Popravka zatecene partije BALKANIKA (253): `node backend/scripts/repairCroatiaWar253.js` (plan), sa `--apply` upis
+  uz kopiju baze. Igra mora biti ugasena.
+
 ### Vlada u egzilu: novac, gerila i prilika za ustanak (REQ-SW-761, 762, 764)
 - AI vlada u egzilu nema skole ni fabrike, pa taj novac svakog poteza prenosi u Vojsku (75%) i Infrastrukturu (25%).
 - Kupuje samo puske; prva gerilska jedinica nastaje od 100 pusaka. Isto vazi i na pocetku ustanka, do 3 jedinice.

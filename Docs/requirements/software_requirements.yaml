@@ -14200,6 +14200,19 @@
     vojsku su navedene ispod tabele. confederationMembers u odgovoru API-ja
     nosi weaponCounts po clanici.
 
+- id: REQ-SW-760
+  name: Odgovor KF na otcjepljenje po odnosu snaga
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #112. Dopuna REQ-SW-523 i REQ-SW-745; zamjenjuje prag odnosa -10 i
+    pomak praga rata iz REQ-SW-671 u odgovoru AI konfederacije. KF koja je sa
+    lojalnim clanicama bar 1.2x jaca od republike objavljuje rat. Miran razlaz
+    je moguc samo kada KF nema tu nadmoc, kada je odnos bar 30, ili kada KF vec
+    ratuje, u republici zivi manje od 10% naroda koji ostaju u KF i odnos nije
+    ispod -10. I tada moraju biti uneseni uslovi prolaza i podjele u mandatu.
+    Razlog odluke navodi odnos snaga, odnos i udio manjine.
+
 - id: REQ-SW-761
   name: Vlada u egzilu trosi budzet na gerilu
   status: In Review
@@ -14222,6 +14235,18 @@
     poslednjih 8 poteza je laksa meta: za ustanak je dovoljno 10% njenih vojnih
     poena (ili parametar mandata ako je nizi). Ostali uslovi (bar minOwnPoints,
     broj gradova) ostaju. Izvjestaj navodi "meta je tek proglasila nezavisnost".
+
+- id: REQ-SW-763
+  name: Mir u ratu za nezavisnost potpisuje konfederacija
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #112. Dopuna REQ-SW-420, REQ-SW-421 i REQ-SW-473. Dok KF i republika
+    ratuju, clanica KF ne nudi i ne prihvata separatni mir, a ponude idu samo
+    KF ili republici (vazi i za prijedlog igraca AI clanici). Kada KF ponudi mir
+    koji je izvodi iz rata, izlaze i njene clanice. Drzava koja je bar 3x jaca
+    od protivnika ne nudi poraz i ne prihvata mir samo zato sto je nekoliko
+    poteza gubila rubne celije; pobjednicki mir i pat ostaju.
 
 - id: REQ-SW-764
   name: Gerila kupuje puske i brzo pravi prvu jedinicu

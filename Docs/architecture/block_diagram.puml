@@ -3043,6 +3043,15 @@ WeaponView757 --> StanceRead757 : confederationMembers
 WeaponView757 --> WeaponPolicy754 : effectiveWeaponLimits
 StanceRead757 --> WeaponRepo754 : countStateWeapons
 
+' REQ-SW-760 / 763: rat i mir pri otcjepljenju
+component "independenceWarPolicy\n(odnos snaga, manjina, drugi front)" as SecessionWar760
+component "secessionForceService\n(poeni KF + lojalne clanice)" as SecessionForce760
+component "secessionPeacePolicy / secessionPeaceService\n(mir potpisuje KF)" as SecessionPeace763
+component "premierPeaceService / premierPeaceAnswerService" as PremierPeace763
+Independence523 --> SecessionWar760 : decideIndependenceResponse
+SecessionForce760 --> SecessionWar760
+PremierPeace763 --> SecessionPeace763 : ko pregovara, ko izlazi
+
 ' REQ-SW-761 / 762 / 764: vlada u egzilu trosi budzet na gerilu
 component "exileBudgetService\n(prenos kasa prije vojnog budzeta)" as ExileBudget761
 component "exileBudgetPolicy\n(75% vojska, 25% infrastruktura)" as ExileBudgetPolicy761

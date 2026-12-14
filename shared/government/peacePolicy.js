@@ -56,6 +56,13 @@ function hasForceLead(ourPoints, theirPoints, ratio = 1.25) {
   return ours >= theirs * ratio;
 }
 
+// Nadmoc uz koju se rat ne smatra izgubljenim zbog nekoliko poteza bez napretka ili gubitka rubnih celija (REQ-SW-763).
+const DECISIVE_LEAD_RATIO = 3;
+
+function hasDecisiveLead(ourPoints, theirPoints) {
+  return hasForceLead(ourPoints, theirPoints, DECISIVE_LEAD_RATIO);
+}
+
 // Bez ministra spoljnih poslova: prihvata kada gubi rat ili stagnira bez stvarne prednosti.
 // Stvarna prednost na terenu / snazi uvijek ide ispred "poraza" / minus kase (REQ-SW-547, REQ-SW-563, REQ-SW-565).
 function decideCeasefireOffer({ history, assessment, weHold = 0, theyHold = 0, ourPoints = 0, theirPoints = 0 }, params) {
@@ -72,6 +79,9 @@ function decideCeasefireOffer({ history, assessment, weHold = 0, theyHold = 0, o
       accept: false,
       reason: `vojna nadmoc (${Math.round(ourPoints)} prema ${Math.round(theirPoints)} poena); cekamo bolje uslove`
     };
+  }
+  if (hasDecisiveLead(ourPoints, theirPoints)) {
+    return { accept: false, reason: `visestruko smo jaci (${Math.round(ourPoints)} prema ${Math.round(theirPoints)} poena); rat nije izgubljen` };
   }
   if (assessment.lost) return { accept: true, reason: `i sami gubimo rat (${assessment.reasons.join('; ')})` };
   if (!isGainingTerritory(history, params.losingTurns)) {
@@ -96,6 +106,8 @@ function ceasefireMonths(turns) {
 }
 
 export {
+  DECISIVE_LEAD_RATIO,
+  hasDecisiveLead,
   assessWar,
   ceasefireMonths,
   countLosingStreak,
