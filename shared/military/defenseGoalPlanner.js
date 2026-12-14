@@ -1,9 +1,9 @@
-import { withClaimCaptures } from './claimGoalPlanner.js';
+import { priorityCaptureGoal, withClaimCaptures } from './claimGoalPlanner.js';
 import { distanceKm } from './generalGeometry.js';
 
 // Ciljevi koje ministar odbrane postavlja generalima (REQ-SW-407, REQ-SW-474, REQ-SW-475).
 const DEFAULT_BORDER_RADIUS_KM = 80;
-const GOAL_KEY_PARAMS = ['targetStateId', 'maxTerritoryPercent', 'reserveSharePercent'];
+const GOAL_KEY_PARAMS = ['targetStateId', 'maxTerritoryPercent', 'reserveSharePercent', 'first'];
 const COUNTER_KEEP_RATIO = 1;
 
 // Ministar preuzima vojsku: prazni ciljevi, ili samo GM mirnodopski defend_state (REQ-SW-559).
@@ -168,9 +168,15 @@ function planArmyGoals(world, params, goalBias = null) {
     const war = assigned.get(army.armyId).sort((left, right) => left.km - right.km).map(({ enemyId }) => warGoal(world, army, enemyId, params));
     // Oslobadjanje zvanicne teritorije ima prioritet nad osvajanje nove (REQ-SW-550).
     // Teritorijalne pretenzije (REQ-SW-711): trazeni gradovi neprijatelja idu ispred napada na njega.
-    const attacks = withClaimCaptures(world, war.filter((goal) => goal.kind === 'attack_state'), goalBias?.captureCityIds);
+    const attackGoals = war.filter((goal) => goal.kind === 'attack_state');
+    // Povratak izgubljenog i oslobadjanje sunarodnika poslije ustanka idu prije svih drugih napada (REQ-SW-770).
+    const priority = priorityCaptureGoal(world, attackGoals, goalBias?.priorityCityIds);
+    const prioritized = new Set(priority?.params.cityIds);
+    const claims = [...(goalBias?.captureCityIds ?? [])].filter((id) => !prioritized.has(Number(id)));
+    const attacks = withClaimCaptures(world, attackGoals, claims);
     const desired = [
       ...war.filter((goal) => goal.kind === 'defend_border'),
+      ...(priority ? [priority] : []),
       ...(army.armyId === liberateArmyId ? [{ kind: 'liberate', params: {} }] : []),
       ...attacks,
       ...(army.armyId === prepareArmyId ? [{ kind: 'prepare_attack', params: { targetStateId: preparedId } }] : []),

@@ -11549,6 +11549,7 @@ class PresetCityProjection710 <<module>> {
 class ClaimGoalPlanner711 <<module>> {
   +claimedCityIdsHeldBy(world, claimIds, enemyId)
   +withClaimCaptures(world, goals, claimIds)
+  +priorityCaptureGoal(world, attackGoals, priorityIds)
   +holdsClaimedCity(world, claimIds, targetId)
 }
 class PlanLiveCities712 <<module>> {
@@ -11886,4 +11887,17 @@ class SurplusArmyRepository766 <<repository>> {
 SurplusArmyService766 --> SurplusArmyPlanner766
 SurplusArmyService766 --> SurplusArmyRepository766
 
+
+' REQ-SW-770
+class UprisingGoalService770 <<module>> {
+  +loadUprisingLosses(simulationId, stateId)
+  +withReclaimGoal(goals, stateId, cityIds)
+  +applyUprisingPriorities(simulationId, stateId, bias, lost)
+}
+class UprisingGoalRepository770 <<module>> {
+  +listCitiesLostToUprisings(simulationId, stateId)
+  +listUprisingKinCities(simulationId, stateId, nationalityId, rule)
+}
+UprisingGoalService770 --> UprisingGoalRepository770
+UprisingGoalService770 ..> ClaimGoalPlanner711 : priorityCityIds
 @enduml

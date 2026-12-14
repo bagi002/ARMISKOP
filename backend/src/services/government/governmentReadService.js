@@ -76,7 +76,7 @@ async function getStateGovernmentRecord(simulationIdValue, stateIdValue, { playe
     }
   }
   const decisions = state.isUnEntity ? { pending: [], recent: [] } : await listStatePendingDecisions(state.id, { limit: 30 });
-  const nationalGoals = await presentStateGoalsForViewer(state.id, { canView: canViewNationalGoals(player) });
+  const nationalGoals = await presentStateGoalsForViewer(simulation.id, state.id, { canView: canViewNationalGoals(player) });
   return {
     simulation,
     state: { id: state.id, name: state.name, color: state.color ?? null },
@@ -101,7 +101,7 @@ async function getStateGovernmentRecord(simulationIdValue, stateIdValue, { playe
       ? {
         nationalGoals: nationalGoals.map((goal) => ({
           ...goal,
-          label: resolveNationalGoalLabel(goal.kind)
+          label: goal.label ?? resolveNationalGoalLabel(goal.kind)
         }))
       }
       : {})

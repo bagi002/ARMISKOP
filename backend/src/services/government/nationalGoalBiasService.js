@@ -6,6 +6,7 @@ import {
   markGoalCompleted
 } from '../../repositories/government/nationalGoalRepository.js';
 import { listKinMovements } from '../../repositories/nationality/kinMovementRepository.js';
+import { applyUprisingPriorities, loadUprisingLosses, withReclaimGoal } from './uprisingGoalService.js';
 import { loadExileJurisdictions } from '../../repositories/exile/exileJurisdictionRepository.js';
 
 // Ucitavanje bias-a i oznacavanje ispunjenih ciljeva (REQ-SW-686 / REQ-SW-705).
@@ -79,8 +80,11 @@ async function dropHeldClaims(simulationId, stateId, bias) {
 
 async function loadStateGoalBias(simulationId, stateId) {
   const goals = await refreshCompletedGoals(simulationId, stateId);
-  const bias = resolveGoalBias(goals);
+  // Teritorija izgubljena u ustanku je prvi cilj dok je drzava ne vrati (REQ-SW-770).
+  const { lost } = await loadUprisingLosses(simulationId, stateId);
+  const bias = resolveGoalBias(withReclaimGoal(goals, stateId, lost.map((city) => city.cityId)));
   await dropHeldClaims(simulationId, stateId, bias);
+  await applyUprisingPriorities(simulationId, stateId, bias, lost);
   if (!(bias.protectKinLean > 0)) return bias;
   // Preferiraj vlastite kin pokrete u grantovima / diplomatiji (REQ-SW-705).
   try {
@@ -95,9 +99,10 @@ async function loadStateGoalBias(simulationId, stateId) {
   return bias;
 }
 
-async function presentStateGoalsForViewer(stateId, { canView } = {}) {
+async function presentStateGoalsForViewer(simulationId, stateId, { canView } = {}) {
   if (!canView) return null;
-  return listStateGoals(stateId);
+  const { lostCityIds } = await loadUprisingLosses(simulationId, stateId);
+  return withReclaimGoal(await listStateGoals(stateId), stateId, lostCityIds);
 }
 
 export {

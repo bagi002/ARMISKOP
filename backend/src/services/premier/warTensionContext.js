@@ -28,7 +28,7 @@ async function loadTensionContext(world, turnNumber) {
   const fromTurn = Math.max(0, turnNumber - CASUS_BELLI_TURNS);
   const wars = await listActiveWarSides(simulationId);
   const confederations = await loadConfederationMaps(simulationId);
-  const { captureCityIds: claimCityIds, aggressionPenalty } = await loadStateGoalBias(simulationId, world.stateId);
+  const { captureCityIds: claimCityIds, reclaimCityIds, aggressionPenalty } = await loadStateGoalBias(simulationId, world.stateId);
   return {
     turnNumber, wars,
     regular: await listRegularStateIds(simulationId),
@@ -41,7 +41,7 @@ async function loadTensionContext(world, turnNumber) {
     armyPoints: await cachedInPhase(`armyPoints:${simulationId}`, () => loadLatestArmyPoints(simulationId)),
     nonAggression: await listActiveObligations(simulationId, 'non_aggression'),
     funds: await loadMilitaryFunds(world),
-    claimCityIds, aggressionPenalty,
+    claimCityIds, reclaimCityIds, aggressionPenalty,
     ...confederations
   };
 }
