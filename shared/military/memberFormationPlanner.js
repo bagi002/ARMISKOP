@@ -44,15 +44,16 @@ function planFormationConsolidation({ formations, main, unitsPerTurn = MERGE_UNI
     }));
     const unitsLeft = army.units.length - moving.length;
     if (unitsLeft > 0) continue;
-    if (army.reserveStacks.length && main.reserveGroupId) {
+    const canMoveReserve = army.reserveStacks.length > 0 && main.reserveGroupId;
+    if (canMoveReserve) {
       actions.push({
         kind: 'merge_reserve', fromArmyId: army.armyId, toArmyId: main.armyId, targetGroupId: main.reserveGroupId,
         transfers: army.reserveStacks.map((stack) => ({ stackId: stack.id, quantity: stack.quantity })),
         reason: `Rezerva formacije ${army.name} prelazi u ${main.name}`
       });
-      continue;
     }
-    if (army.units.length === 0 && army.weaponCount === 0 && army.openProcurement === 0) {
+    const transferred = canMoveReserve ? army.reserveStacks.reduce((total, stack) => total + stack.quantity, 0) : 0;
+    if (army.units.length === 0 && army.weaponCount === transferred && army.openProcurement === 0) {
       actions.push({
         kind: 'delete', armyId: army.armyId, keeperArmyId: main.armyId, balance: army.balance,
         reason: `Formacija ${army.name} se gasi${army.balance > 0 ? ` (novac prelazi u ${main.name})` : ''}`

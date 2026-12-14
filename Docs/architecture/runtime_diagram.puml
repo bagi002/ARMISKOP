@@ -5066,4 +5066,5 @@ else nema viska
 end
 Def750 -> Surplus766 : defense.generals / armyBudgets: withoutSurplusArmies
 
+note over ExileBudget761 : Preraspodjela vojski gasi praznu vojsku nakon prenosa svih zaliha (#128).
 @enduml

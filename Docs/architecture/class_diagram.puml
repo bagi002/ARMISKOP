@@ -11853,6 +11853,7 @@ BudgetProposal532 ..> InfrastructureCeilingPolicy759 : plan.saturated
 
 ' REQ-SW-766
 class SurplusArmyPlanner766 <<module>> {
+  +planFormationConsolidation(): prenesi rezervu i ugasi ispražnjenu vojsku
   +resolveArmyRoster(plannedCount)
   +isAutoArmyName(name, stateName)
   +resolveSurplusArmies(armies, stateName, roster) : main, surplus

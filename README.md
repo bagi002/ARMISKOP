@@ -2805,3 +2805,7 @@ primaoca diplomatske ponude. REQ-SW-625, povezani REQ-SW-621 i REQ-003 su u stat
 Za ispravku pogrešne vijesti o egzilu SFRJ na potezu 111 simulacije 253
 pokreni `node backend/scripts/repairExileChronicle253.js --apply`.
 Skripta pravi rezervnu kopiju i preslaže izdanje iz sačuvanih događaja i snimaka.
+
+Za uklanjanje suvišne vojske iz simulacije 253 pregledaj plan komandom
+`node backend/scripts/repairSurplusArmy253.js`, pa ga primijeni dodavanjem
+`--apply`. Skripta koristi postojeći postupak spajanja i pravi rezervnu kopiju.

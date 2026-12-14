@@ -14330,7 +14330,8 @@
     prvo se iskljucuje general viska, udio budzeta ide na 0, a novac i
     otvorena nabavka (ugovori, pregovori, tenderi) prelaze glavnoj vojsci;
     zatim prelaze jedinice (najvise 2 po potezu) i rezerva, pa se prazna
-    vojska gasi. Dok spajanje traje, ciljeve i budzet dobijaju samo vojske
+    vojska gasi. Ako su sve preostale zalihe u Rezervi, nakon uspješnog
+    prenosa prazna vojska se gasi istog poteza (Issue #128). Dok spajanje traje, ciljeve i budzet dobijaju samo vojske
     koje ostaju. Glavna je najstarija vojska koja nema automatsko ime, a ako
     takve nema najstarija. Vojske sa imenom igraca ili scenarija i formacije
     clanica KF (REQ-SW-751) se ne diraju.
