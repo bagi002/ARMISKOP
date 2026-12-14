@@ -1,3 +1,4 @@
+import { findUnUprising } from './un/unUprisingRepository.js';
 import { all } from '../config/database.js';
 import { ensureNoNonAggressionConflict } from './simulationPeaceObligationRepository.js';
 import { ensureNoUnWarEntryBan } from './simulationUnMeasureEnforcementRepository.js';
@@ -41,6 +42,11 @@ async function applyWarEntryMeasure(simulationId, measure) {
   ]);
   if (!warRow || warRow.status !== 'active') {
     await updateUnMeasureResult(measure.id, measure.states.map((state) => ({ ...state, outcome: 'war_inactive' })));
+    return;
+  }
+
+  if (await findUnUprising(simulationId, measure.warId)) {
+    await updateUnMeasureResult(measure.id, measure.states.map((state) => ({ ...state, outcome: 'blocked' })));
     return;
   }
 

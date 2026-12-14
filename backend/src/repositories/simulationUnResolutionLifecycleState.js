@@ -22,7 +22,8 @@ function resolveUnResolutionLifecycleState(row, rules, measures = [], supersedes
   const hasPermanentEffects = isPolicy && rules.length > 0;
   const isMandateInForce = hasWarMandate && row.mandate_war_status === 'active';
   const isMeasureInForce = measures.some((measure) => measure.isInForce);
-  const isPeacekeepingInForce = hasPeacekeeping && row.status === 'adopted' && !isRevoked;
+  const isPeacekeepingInForce = hasPeacekeeping && !isRevoked
+    && (row.peacekeeping_war_id == null || row.peacekeeping_war_status === 'active');
 
   return {
     resolutionKind: resolveResolutionKind(row, supersedes),

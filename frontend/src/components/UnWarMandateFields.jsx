@@ -72,7 +72,7 @@ function UnWarMandateFields({ mandate, mandateWarOptions, onChange }) {
 
       {side ? (
         <p className="ui-muted un-war-mandate-note">
-          {violations.length
+          {selectedWar?.isUprising ? 'U ustanku UN može samo braniti postojeća područja zaštite.' : violations.length
             ? `Teske povrede protivnika: ${violations.map((entry) => entry.text).join('; ')}.`
             : 'Nema evidentirane teske povrede protivnika, pa je dozvoljena samo odbrana.'}
         </p>

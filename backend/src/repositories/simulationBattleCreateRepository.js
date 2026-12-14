@@ -130,7 +130,8 @@ async function createSimulationBattle(simulationId, warId, payload) {
       participantRows: activeParticipantRows.filter((participant) => participant.side === leader.side),
       selectedGroupIds,
       unContingent: await resolveSideUnContingent({
-        simulationId, context: unContext, warSide: leader.side, role, supportParticipant: leader, selectedGroupIds, sideLabel
+        simulationId, context: unContext, warSide: leader.side, role, supportParticipant: leader, selectedGroupIds, sideLabel,
+        defenderStateId: territorialActors.defender.stateId, targetCells: mapPlacement?.targetCells
       })
     });
     const attackerPlan = await buildSidePlan('Napadacka strana', 'attacker', attacker, payload.attackerGroupIds);

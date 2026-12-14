@@ -3222,6 +3222,9 @@ Moment787 --> MomentData787
 Moment787 --> MomentPolicy787
 ScheduleSvc670 --> Pressure788
 Pressure788 --> Schedule670
+component "Neutralna misija po ratu i opseg odbrane u ustanku" as UnPeace808
+component "Snimak ratova, gradova i rezolucija UN" as UnWarData808
+UnPeace808 --> UnWarData808
 ' REQ-SW-782 / REQ-SW-783
 component "warMandateRules (shared)\n(tampon, teska povreda, maticna drzava)" as Rules782
 component "unWarContextRepository\n(kriza nezavisnosti, prekrseni sporazumi, tabla nadzora)" as WarContext782

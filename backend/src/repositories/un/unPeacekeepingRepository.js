@@ -22,12 +22,15 @@ function mapContingent(row) {
 async function findActivePeacekeepingAuthorization(simulationId) {
   const [row] = await all(
     `
-      SELECT id, resolution_number, peacekeeping_duration_turns
-      FROM simulation_un_resolutions
+      SELECT id, resolution_number, peacekeeping_duration_turns, peacekeeping_war_id
+      FROM simulation_un_resolutions r
       WHERE simulation_id = ?
         AND status = 'adopted'
         AND COALESCE(is_revoked, 0) = 0
         AND peacekeeping_duration_turns IS NOT NULL
+        AND (peacekeeping_war_id IS NULL OR EXISTS (
+          SELECT 1 FROM simulation_wars w WHERE w.id = r.peacekeeping_war_id AND w.status = 'active'
+        ))
       ORDER BY decided_year DESC, decided_month DESC, id DESC
       LIMIT 1;
     `,
@@ -37,8 +40,22 @@ async function findActivePeacekeepingAuthorization(simulationId) {
   return {
     resolutionId: Number(row.id),
     resolutionNumber: Number(row.resolution_number),
-    durationTurns: Number(row.peacekeeping_duration_turns)
+    durationTurns: Number(row.peacekeeping_duration_turns),
+    warId: row.peacekeeping_war_id ?? null
   };
+}
+
+async function ensurePeacekeepingWarAvailable(simulationId, warId) {
+  const [war] = await all(
+    'SELECT status FROM simulation_wars WHERE simulation_id = ? AND id = ?;', [simulationId, warId]
+  );
+  if (war?.status !== 'active') throw new Error('Mirovna misija može se predložiti za aktivan rat u ovoj simulaciji.');
+  const [existing] = await all(
+    `SELECT 1 FROM simulation_un_resolutions WHERE simulation_id = ? AND peacekeeping_war_id = ?
+      AND (status = 'pending' OR (status = 'adopted' AND is_revoked = 0)) LIMIT 1;`,
+    [simulationId, warId]
+  );
+  if (existing) throw new Error('Za ovaj rat već postoji otvorena ili važeća mirovna misija.');
 }
 
 async function insertPeacekeepingContingent(simulationId, record) {
@@ -153,6 +170,7 @@ async function findActiveContingentByGroup(simulationId, groupId) {
 }
 
 export {
+  ensurePeacekeepingWarAvailable,
   findActiveContingentByGroup,
   findActivePeacekeepingAuthorization,
   insertPeacekeepingContingent,

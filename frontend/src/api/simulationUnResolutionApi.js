@@ -35,7 +35,10 @@ export async function createSimulationUnResolution(simulationId, payload) {
         }
         : null,
       peacekeepingMission: !isRepeal && payload.peacekeepingMission?.enabled
-        ? { durationTurns: Number(payload.peacekeepingMission.durationTurns) || 12 }
+        ? {
+          durationTurns: Number(payload.peacekeepingMission.durationTurns) || 12,
+          ...(payload.peacekeepingMission.warId ? { warId: Number(payload.peacekeepingMission.warId) } : {})
+        }
         : null
     },
     fallbackMessage: 'Doslo je do greske prilikom kreiranja UN rezolucije.'
