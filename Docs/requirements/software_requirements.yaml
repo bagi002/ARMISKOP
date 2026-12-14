@@ -9776,7 +9776,8 @@
     Proglasenje odmah brise clanstvo (vise nije clanica) i otvara krizu
     nezavisnosti koja ceka odgovor maticne konfederacije. Nema referenduma ni
     posebnih uslova pored clanstva i zabrane dok je clanica teritorijalni
-    nosilac aktivne bitke. Postojeci tihi izlazak (brisanje reda clanice kao
+    nosilac aktivne bitke u ratu u kojem ucestvuje i konfederacija
+    (REQ-SW-786). AI republika koristi i pogodan trenutak (REQ-SW-787). Postojeci tihi izlazak (brisanje reda clanice kao
     jedina radnja) se zamjenjuje ovim tokom; mirovna odredba
     confederation_withdrawal ostaje za zavrsetak rata.
 
@@ -12656,6 +12657,7 @@
     u modovima sa AI drzavama drzava bez igraca; u GM modovima drzava bez
     igraca sa ukljucenim mandatom foreign.confederation. Clanica koju vodi
     igrac se nikad ne pomjera rasporedom (stav se mijenja samo driftom, REQ-SW-669);
+    mali ustupci KF podizu cilj i ubrzavaju rast zelje (REQ-SW-788);
     drift iz interakcija i dalje vazi za sve.
 
 - id: REQ-SW-671
@@ -13007,7 +13009,8 @@
     clanice (hook posle declare/join/independence-war + faza next-turn).
     Gradjanski rat (independence crisis.war_id): ulaze samo clanice za jaku KF
     (powerBias >= 1, independenceDesire < 60); ostale skip. Vanjski rat: desire
-    >= 85 AI proglasava nezavisnost (declareIndependence); 60..84 skip; ispod 60
+    >= 85 AI proglasava nezavisnost (declareIndependence; prisilno vracena
+    republika samo uz novu priliku, REQ-SW-787); 60..84 skip; ispod 60
     join. AI join odmah (joinWarParticipants); igrac-clanica dobija pending
     join_war. Igrac ne dobija auto-declare. Politika:
     confederationWarJoinPolicy.resolveMemberWarJoin. Izuzetak od "bez auto
@@ -14360,10 +14363,9 @@
     ograničenja. Postojeće jedinice i oružje ostaju. Uticaj republike se
     postavlja na powerBias najviše -40, težnja ka nezavisnosti na najmanje
     90%, a odnos prema konfederaciji na najviše -70. Dalja dinamika stava
-    i pregovori o pravima rade po postojećim pravilima. Republika
-    ne moze ponovo proglasiti nezavisnost od iste konfederacije 12 poteza,
-    racunajuci i potez povratka; AI republika u tom periodu i dalje moze
-    traziti veca prava (Issue #129). Sporne celije
+    i pregovori o pravima rade po postojećim pravilima. Nema perioda čekanja
+    do novog proglašenja nezavisnosti (REQ-SW-786, Issue #156); AI republika
+    čeka pogodan trenutak (REQ-SW-787) i do tada može tražiti veća prava. Sporne celije
     ovog rata vracaju se zvanicnim vlasnicima, osim zona u kojima drugi
     aktivni rat i dalje suprotstavlja drzaoca i zvanicnog vlasnika. Primirje
     zadrzava okupaciju i status krize. Ishod je vidljiv u detaljima rata i
@@ -14517,3 +14519,48 @@
     racuna se posebno jer vec mijenja odnose. Clanicu koju vodi igrac odlucuje
     igrac. Uslov mira i opstanka od 12 mjeseci i potrebne 2/3 glasova ostaju.
     Konfederacija ostaje van ranije zapocetog rata i moze ponuditi posredovanje.
+
+- id: REQ-SW-786
+  name: Proglasenje nezavisnosti bez perioda cekanja
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #156. Clanica konfederacije moze uvijek ponovo proglasiti nezavisnost,
+    i u istom potezu u kojem je mirom vracena; ukida se zabrana od 12 poteza iz
+    Issue-a #129. Proglasenje sprecava samo aktivna bitka u kojoj je clanica
+    teritorijalni nosilac, i to u ratu u kojem ucestvuje i njena konfederacija.
+    Bitka u ratu koji clanica vodi bez konfederacije (npr. protiv ustanika) ne
+    sprecava proglasenje. Isto vazi za igraca, API i AI republiku.
+
+- id: REQ-SW-787
+  name: AI republika bira pogodan trenutak za nezavisnost
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #156. Prilika postoji kada je druga clanica proglasila nezavisnost u
+    posljednja 4 poteza ili jos ratuje za nju, kada je konfederacija u ratu u
+    kojem republika ne ucestvuje, ili kada konfederacija sa lojalnim clanicama
+    nije bar 1.2x jaca od republike. Uz priliku AI republika sa zeljom od
+    najmanje 70% i odnosom ispod 30 odmah proglasava nezavisnost, bez obzira na
+    prag odnosa, prije novog zahtjeva za prava. Republika koja je prisilno
+    vracena ne proglasava ponovo bez prilike; drugi odlazak ili rat koji je
+    poceo prije njenog povratka vec je iskoristen i ne racuna se. Republika
+    koja nije vracana moze otici i bez prilike, po pragu odnosa (REQ-SW-671).
+    Vrijednosti su u shared/confederation/secessionOpportunityPolicy. Odgovor
+    konfederacije ostaje po REQ-SW-760.
+
+- id: REQ-SW-788
+  name: Mali ustupci konfederacije ubrzavaju teznju ka nezavisnosti
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #156. Uskracenost clanice 0..1 = 0.6 x doprinos (90% i vise je 1, 30%
+    i manje je 0) + 0.25 x vojska (zabranjena 1, sa limitom 0.5, bez limita 0)
+    + 0.15 x UN (zabranjen 1). Pritisak = uskracenost x namjera izlaska, koja
+    raste od 0 pri zelji 50% do 1 pri 70% (REQ-SW-741), prema cilju rasporeda, a
+    bez njega prema trenutnoj zelji. Pritisak podize cilj rasporeda najvise za
+    20 i ubrzava rast najvise za 3 boda po potezu preko osnovna 3. Bez cilja u
+    rasporedu zelja raste najvise 3 boda po potezu. Vazi za AI clanicu bez
+    trajnog stava; lojalne clanice i teznja ka autonomiji ostaju po rasporedu.
+    Procenat doprinosa se samo cita. Vrijednosti su u
+    shared/confederation/concessionPressurePolicy.

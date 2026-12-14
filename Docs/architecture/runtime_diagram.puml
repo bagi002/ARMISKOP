@@ -4017,7 +4017,7 @@ participant "applyMemberStanceTurn" as Sched670
 participant "memberLeveragePolicy" as Lev671
 Consent614 -> Sched670 : faza foreign, prije saglasnosti
 alt AI vodi clanicu i postoji aktivan raspon godina
-  Sched670 -> Pend614 : stav +/-3 po potezu ka cilju raspona
+  Sched670 -> Pend614 : stav +/-3 po potezu ka cilju raspona\n(zelja brze uz male ustupke, REQ-SW-788)
 else igrac vodi clanicu / van raspona
   Sched670 -> Sched670 : bez forsiranja (vazi samo drift)
 end
@@ -5033,7 +5033,6 @@ else primirje
 end
 
 participant "Hronika" as Chronicle768
-note over Chronicle768 : 12 poteza od povratka otcjepljenje od iste konfederacije je blokirano; AI republika i dalje moze traziti prava (#129).
 note over Chronicle768 : Izvjestaj AI ponude navodi celije i prag po kojima je predlozen mir (#127).
 Chronicle768 -> WarPeace767 : citanje ishoda za izdanje
 Chronicle768 -> Chronicle768 : prikazi jedinstvene veze u vijesti
@@ -5143,5 +5142,26 @@ participant "joinVotePolicy" as JoinPolicy775
 JoinVote775 -> Uprisings775 : listConfederationUprisings(kandidat, konfederacija)
 JoinVote775 -> JoinPolicy775 : resolveUprisingSupport (odnos prema objema stranama, stav)
 JoinVote775 -> JoinPolicy775 : tallyJoinVotes (podrska umjesto odnosa)
+
+' REQ-SW-786 / 787 / 788: teznja, pogodan trenutak i proglasenje bez cekanja
+participant "memberStanceScheduleService" as Stance788
+participant "concessionPressurePolicy" as Pressure788
+participant "foreign.confederation" as Foreign787
+participant "secessionOpportunityService" as Moment787
+participant "secessionOpportunityRepository" as Events787
+participant "independenceDeclareService" as Declare786
+Stance788 -> Pressure788 : advanceStanceUnderPressure (stav, raspored, doprinos, vojska, UN)
+Pressure788 --> Stance788 : visi cilj i brzi rast zelje
+Foreign787 -> Moment787 : planOpportuneSecession(republika, clanstvo)
+Moment787 -> Events787 : druga otcjepljenja, ratovi KF, potez povratka
+Moment787 -> Moment787 : findSecessionOpportunity (bez dogadjaja: odnos snaga)
+alt prilika, zelja >= 70% i odnos < 30
+  Foreign787 -> Declare786 : proglasenje odmah
+else vracena republika bez nove prilike
+  Foreign787 -> Foreign787 : trazi prava, ne proglasava
+else ostale
+  Foreign787 -> Declare786 : proglasenje po pragu odnosa
+end
+Declare786 -> Declare786 : samo bitka u ratu KF sprecava proglasenje
 
 @enduml

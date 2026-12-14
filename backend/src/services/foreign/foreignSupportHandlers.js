@@ -12,7 +12,6 @@ import { findMemberRules } from '../../repositories/confederation/confederationR
 import { loadMemberStrengths } from '../../repositories/confederation/memberStanceScheduleRepository.js';
 import { listOpenDecisionsByKind } from '../../repositories/government/pendingDecisionRepository.js';
 import { listRegularStateIds, loadLatestArmyPoints } from '../../repositories/premier/premierWarRepository.js';
-import { findSimulationTurnNumber } from '../../repositories/simulationCityRepository.js';
 import { withTransaction } from '../../repositories/simulationWarWriteHelpers.js';
 import { eur } from '../defense/defensePlanService.js';
 import { attempt } from '../general/generalReport.js';
@@ -20,7 +19,7 @@ import { createPendingDecision } from '../government/pendingDecisionService.js';
 import { loadFinanceState } from '../finance/financeContext.js';
 import { createSimulationStateBudgetTransferRecord } from '../simulationStateBudgetTransferService.js';
 import { declareIndependence } from '../confederation/independenceService.js';
-import { hasRecentReintegration } from '../../repositories/confederation/secessionSettlementRepository.js';
+import { planOpportuneSecession } from '../confederation/secessionOpportunityService.js';
 import { loadJoinTally, requestPlayerVotes } from '../confederation/joinVoteService.js';
 import { listKinStandaloneStates } from './foreignKinStates.js';
 import { sharesConfederationNation } from './foreignConfederationKinship.js';
@@ -101,6 +100,8 @@ async function planConfederationOption(world, params) {
       strength: (await loadMemberStrengths(world.simulationId, found.confederationId)).get(world.stateId)
     }
     : null;
+  const moment = await planOpportuneSecession(world.simulationId, world.stateId, membership);
+  if (moment.action) return { actions: [{ ...moment.action, membership }], skipped: [], notes: [] };
   const candidates = [];
   for (const entry of (await listConfederations(world.simulationId)).filter((item) => !world.enemies.has(item.id))) {
     if (!membership && await uprisingAccessionBlock(world.simulationId, entry.id, world.stateId)) continue;
@@ -124,9 +125,8 @@ async function planConfederationOption(world, params) {
   if (decision.action === 'declare_independence' && await hasActiveBattle(world.simulationId, world.stateId)) {
     return { actions: [], skipped: [`${decision.reason}: odlozeno, drzava je u aktivnoj bitci.`], notes: [] };
   }
-  // Poslije povratka mirom otcjepljenje ceka (Issue #129), ali republika i dalje moze traziti prava.
-  const secessionBlocked = decision.action === 'declare_independence'
-    && await hasRecentReintegration(world.simulationId, membership.confederationId, world.stateId, await findSimulationTurnNumber(world.simulationId));
+  // Vracena republika bez nove prilike ne proglasava ponovo (REQ-SW-787), ali i dalje moze traziti prava.
+  const secessionBlocked = decision.action === 'declare_independence' && moment.waiting;
   if (decision.action && !secessionBlocked) return { actions: [{ ...decision, membership }], skipped: [], notes: [] };
 
   if (membership) {
@@ -134,7 +134,7 @@ async function planConfederationOption(world, params) {
     if (demand.action === 'rights_demand') {
       return { actions: [{ ...demand, membership }], skipped: [], notes: [] };
     }
-    return { actions: [], skipped: [], notes: [secessionBlocked ? 'Otcjepljenje odlozeno: republika je nedavno vracena u konfederaciju mirom.' : demand.reason || decision.reason] };
+    return { actions: [], skipped: [], notes: [secessionBlocked ? 'Otcjepljenje odlozeno: vracena republika ceka pogodan trenutak.' : demand.reason || decision.reason] };
   }
   return { actions: [], skipped: [], notes: [decision.reason] };
 }
