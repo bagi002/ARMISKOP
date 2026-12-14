@@ -12,8 +12,7 @@ async function loadSecessionPeaceRule(simulationId, war) {
 // Clanica KF ne prihvata separatni mir ni kada ga predlozi igrac.
 async function isMemberInSecessionWar(simulationId, war, stateId) {
   const crisis = await findCrisisByWarId(simulationId, war.warId);
-  if (!crisis) return false;
-  return !(await loadSecessionPeaceRule(simulationId, war))(stateId, crisis.republicStateId).allowed;
+  return Boolean(crisis && ![crisis.confederationStateId, crisis.republicStateId].includes(Number(stateId)));
 }
 
 // Ucesnici clanica koji izlaze iz rata kada mir nudi njihova KF: [participantId].

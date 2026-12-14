@@ -3052,6 +3052,21 @@ Independence523 --> SecessionWar760 : decideIndependenceResponse
 SecessionForce760 --> SecessionWar760
 PremierPeace763 --> SecessionPeace763 : ko pregovara, ko izlazi
 
+' REQ-SW-767
+component "PeaceAgreementModal / mirovni pregovori" as PeaceUi767
+component "simulationWarPeaceRepository" as WarPeace767
+component "secessionSettlementRepository" as SecessionSettlement767
+component "simulationWarPeaceZoneRepository" as PeaceZones767
+PeaceUi767 --> WarPeace767 : obim i status republike
+PremierPeace763 --> WarPeace767 : primirje ili izricit ishod
+WarPeace767 --> SecessionSettlement767 : potpisnici, clanstvo, kriza
+WarPeace767 --> PeaceZones767 : povratak okupiranih zona
+component "Obracun bitke i teritorijalnog poraza" as Defeat767
+Defeat767 --> WarPeace767 : kapitulacija
+
+component "Hronika / ChronicleLinks" as Chronicle768
+Chronicle768 --> SecessionSettlement767 : ishod nezavisnosti
+
 ' REQ-SW-761 / 762 / 764: vlada u egzilu trosi budzet na gerilu
 component "exileBudgetService\n(prenos kasa prije vojnog budzeta)" as ExileBudget761
 component "exileBudgetPolicy\n(75% vojska, 25% infrastruktura)" as ExileBudgetPolicy761

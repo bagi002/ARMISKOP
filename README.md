@@ -1993,6 +1993,18 @@ node backend/scripts/addSimulationColorSchedule.js 253 --apply
    `./setup.sh`
 2. Skripta instalira dependencies za `frontend/` i `backend/`.
 
+## Mir u ratu za nezavisnost
+
+U detaljima rata otvori mirovni sporazum. Za trajni mir izaberi priznanje
+nezavisnosti ili povratak republike u konfederaciju. Sporazum potpisuju
+konfederacija i republika, a okupirane zone se vraćaju zvaničnim vlasnicima.
+Za privremeni prekid borbi izaberi primirje i odredi trajanje.
+
+Popravka partije BALKANIKA (253) iz prijave #121 ima pregled i upis.
+Pregledaj plan komandom `node backend/scripts/repairSecessionPeace253.js`.
+Dok je igra ugašena, dodaj `--apply` za upis uz rezervnu kopiju SQLite baze.
+Skripta provjerava da je partija na potezu 110 i da sporazum 16 odgovara prijavi.
+
 ## Pokretanje
 1. Pokreni aplikaciju iz root foldera:
    `./start.sh`

@@ -44,7 +44,7 @@ const TERRITORIAL_PRINCIPLE = Object.freeze({ status_quo: 'status_quo_ante', kee
 // Mir po sablonu (REQ-SW-438): drzava koja nudi izlazi iz rata; reparacije su danak od bruto prihoda.
 // exitingAllies: clanice KF koje iz rata za nezavisnost izlaze zajedno sa njom (REQ-SW-763).
 function buildPeacePayload(terms, from, to, names, exitingAllies = []) {
-  if (terms.template === 'ceasefire' || !TERRITORIAL_PRINCIPLE[terms.template]) {
+  if (!terms.secessionOutcome && (terms.template === 'ceasefire' || !TERRITORIAL_PRINCIPLE[terms.template])) {
     return {
       name: `Prekid vatre ${names}`, description: `Prekid vatre "status quo" na predlog premijera (${describePeaceTerms(terms)}).`,
       scope: 'ceasefire', signatoryParticipantIds: [from.id, to.id], exitingParticipantIds: [],
@@ -61,8 +61,10 @@ function buildPeacePayload(terms, from, to, names, exitingAllies = []) {
   }] : [];
   return {
     name: `Mir ${names}`, description: `Mir na predlog premijera: ${describePeaceTerms(terms)}.`,
-    scope: 'partial', signatoryParticipantIds: [from.id, to.id], exitingParticipantIds: [from.id, ...exitingAllies],
-    ceasefireDurationMonths: null, clauses, territorialPrinciple: TERRITORIAL_PRINCIPLE[terms.template], occupationDecisions: [], expectedVersion: null
+    ...(terms.secessionOutcome ? { secessionOutcome: terms.secessionOutcome } : {}),
+    scope: terms.secessionOutcome ? 'comprehensive' : 'partial',
+    signatoryParticipantIds: [from.id, to.id], exitingParticipantIds: terms.secessionOutcome ? [] : [from.id, ...exitingAllies],
+    ceasefireDurationMonths: null, clauses, territorialPrinciple: terms.secessionOutcome ? 'status_quo_ante' : TERRITORIAL_PRINCIPLE[terms.template], occupationDecisions: [], expectedVersion: null
   };
 }
 

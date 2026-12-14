@@ -1,3 +1,4 @@
+import { SECESSION_OUTCOMES } from '../../../shared/confederation/index.js';
 import PeaceScopeOptions from './PeaceScopeOptions';
 
 function PeaceBasicsStep({ form, isBusy, onChanged }) {
@@ -29,12 +30,25 @@ function PeaceBasicsStep({ form, isBusy, onChanged }) {
       </label>
       <PeaceScopeOptions
         scope={draft.scope}
+        secession={Boolean(form.crisis)}
         isBusy={isBusy}
         onSelect={(scope) => {
           updateDraft('scope', scope);
           onChanged();
         }}
       />
+      {form.crisis && !consequences.isCeasefire ? (
+        <label>
+          Ishod rata za nezavisnost
+          <select value={draft.secessionOutcome ?? ''} onChange={(event) => {
+            updateDraft('secessionOutcome', event.target.value);
+            onChanged();
+          }} disabled={isBusy} required>
+            <option value="">Izaberi ishod</option>
+            {Object.entries(SECESSION_OUTCOMES).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+          </select>
+        </label>
+      ) : null}
       {consequences.isCeasefire ? (
         <label className="peace-ceasefire-duration">
           Trajanje prekida vatre (meseci)

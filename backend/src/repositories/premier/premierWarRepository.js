@@ -1,3 +1,4 @@
+import { armyPointsSql } from '../../../../shared/weapons/weaponPoints.js';
 import { all } from '../../config/database.js';
 import { loadGroupStrengths } from '../general/generalWorldRepository.js';
 import { listMovementGroupRows } from '../movement/unitPositionRepository.js';
@@ -49,6 +50,16 @@ async function loadLatestArmyPoints(simulationId) {
   return new Map(rows.map((row) => [Number(row.state_id), Number(row.army_points) || 0]));
 }
 
+// Direktni poeni drzave, bez poena clanica koje vec imaju svoj red.
+async function loadOwnArmyPoints(simulationId) {
+  const rows = await all(
+    `SELECT a.state_id, SUM(s.quantity * ${armyPointsSql('s.')}) AS points
+     FROM simulation_armies a JOIN simulation_army_weapon_stacks s ON s.army_id = a.id
+     WHERE a.simulation_id = ? GROUP BY a.state_id;`, [simulationId]
+  );
+  return new Map(rows.map((row) => [Number(row.state_id), Number(row.points) || 0]));
+}
+
 // Teritorija drzave po potezima od fromTurn: [{ turnNumber, territory }] rastuce.
 async function listTerritoryHistory(stateId, fromTurn) {
   const rows = await all(
@@ -72,4 +83,4 @@ async function listRegularStateIds(simulationId) {
   return new Set(rows.map((row) => Number(row.id)));
 }
 
-export { listActiveWarSides, listCeasefireWarIds, listMapUnits, listPeaceTerritoryReceivers, listRegularStateIds, listTerritoryHistory, loadLatestArmyPoints };
+export { listActiveWarSides, listCeasefireWarIds, listMapUnits, listPeaceTerritoryReceivers, listRegularStateIds, listTerritoryHistory, loadLatestArmyPoints, loadOwnArmyPoints };

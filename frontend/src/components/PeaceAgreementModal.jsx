@@ -1,3 +1,4 @@
+import { SECESSION_OUTCOMES } from '../../../shared/confederation/index.js';
 import { useState } from 'react';
 import usePeaceAgreementForm from '../hooks/usePeaceAgreementForm';
 import PeaceBasicsStep from './PeaceBasicsStep';
@@ -13,7 +14,7 @@ import { formatPeaceStepLabel, resolvePeaceEscape } from '../utils/peaceWizardUi
 function resolveStepCompletion(form) {
   const { draft, consequences } = form;
   return {
-    basics: draft.name.trim().length > 0 && (!consequences.isCeasefire || consequences.hasValidConsequence),
+    basics: draft.name.trim().length > 0 && form.hasPoliticalOutcome && (!consequences.isCeasefire || consequences.hasValidConsequence),
     parties: consequences.hasBothSideSignatories && consequences.hasValidConsequence,
     territory: form.unassignedCells === 0,
     clauses: consequences.clausesHaveSigningActors,
@@ -83,10 +84,12 @@ function PeaceAgreementModal({
         {step === 'basics' ? <PeaceBasicsStep form={form} isBusy={isSaving} onChanged={resetConfirm} /> : null}
         {step === 'parties' ? <PeacePartiesStep form={form} sideLabels={sideLabels} isBusy={isSaving} onChanged={resetConfirm} /> : null}
         {step === 'territory' ? <PeaceTerritoryStep form={form} nameOf={nameOf} isBusy={isSaving} /> : null}
-        {step === 'clauses' ? (
+        {step === 'clauses' && form.crisis && consequences.isCeasefire ? <p>Primirje uređuje trajanje prekida vatre.</p> : null}
+        {step === 'clauses' && (!form.crisis || !consequences.isCeasefire) ? (
           <>
             <PeaceClauseEditor
               clauses={clauses}
+              secession={Boolean(form.crisis)}
               participants={form.activeParticipants}
               sides={sides}
               confederationMembers={confederationMembers}
@@ -100,6 +103,7 @@ function PeaceAgreementModal({
             {!consequences.clausesHaveSigningActors ? <p className="so-note is-error" role="alert">Svaki akter izvrsive odredbe mora biti potpisnik.</p> : null}
           </>
         ) : null}
+        {isReview && form.crisis && !consequences.isCeasefire ? <p>{SECESSION_OUTCOMES[form.draft.secessionOutcome]}</p> : null}
         {isReview ? (
           <PeaceConsequencePreview
             war={war}

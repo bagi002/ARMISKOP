@@ -1,3 +1,4 @@
+import { SECESSION_OUTCOMES } from '../../../shared/confederation/index.js';
 import { useState } from 'react';
 import { formatWarDate } from '../utils/simulationWarsUi';
 import { describeZoneSettlement, hasAgreementMapChanges } from '../utils/peaceAgreementHistoryUi';
@@ -45,7 +46,7 @@ function PeaceZoneSummary({ agreement }) {
   );
 }
 
-function WarPeacePanel({ simulationId, peaceAgreements }) {
+function WarPeacePanel({ simulationId, peaceAgreements, secessionOutcome }) {
   const [mapAgreement, setMapAgreement] = useState(null);
 
   if (peaceAgreements.length === 0) {
@@ -89,6 +90,7 @@ function WarPeacePanel({ simulationId, peaceAgreements }) {
               {formatWarDate(agreement.ceasefireUntilYear, agreement.ceasefireUntilMonth)}.
             </p>
           ) : null}
+          {agreement.endedWar && secessionOutcome ? <p>{SECESSION_OUTCOMES[secessionOutcome]}</p> : null}
           {agreement.description ? <p className="peace-agreement-description">{agreement.description}</p> : null}
 
           <div className="peace-agreement-parties">

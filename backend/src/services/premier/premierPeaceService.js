@@ -1,10 +1,14 @@
+import { outcomeForWinner } from '../../../../shared/confederation/index.js';
+import { findCrisisByWarId } from '../../repositories/confederation/independenceCrisisRepository.js';
+import { listMemberStateIds } from '../../repositories/confederation/confederationRepublicRepository.js';
+import { assessSecessionFront, losingSecessionFront, opposingSecessionFront } from '../confederation/secessionPeaceAssessment.js';
 import {
   OFFER_COOLDOWN_TURNS, assessStalemate, assessVictory, buildStalemateTerms, buildVictoryTerms, describePeaceTerms, hasDecisiveLead,
   isOfferCoolingDown, pickPeaceTarget, shouldOfferDefeatPeace
 } from '../../../../shared/government/index.js';
 import { cachedInPhase } from '../../repositories/cache/phaseCache.js';
 import { listDecisionsByKindSince, listOpenDecisionsByKind } from '../../repositories/government/pendingDecisionRepository.js';
-import { listActiveWarSides, listCeasefireWarIds, loadLatestArmyPoints } from '../../repositories/premier/premierWarRepository.js';
+import { listActiveWarSides, listCeasefireWarIds, loadLatestArmyPoints, loadOwnArmyPoints } from '../../repositories/premier/premierWarRepository.js';
 import { withTransaction } from '../../repositories/simulationWarWriteHelpers.js';
 import { loadSecessionPeaceRule } from '../confederation/secessionPeaceService.js';
 import { createPendingDecision } from '../government/pendingDecisionService.js';
@@ -33,7 +37,33 @@ async function findVictory(ctx, war, opponents) {
   return target ? { kind: 'victory', target, reasons: [target.reason], terms: buildVictoryTerms(ctx.params) } : null;
 }
 
+async function resolveSecessionOffer(ctx, war, history) {
+  const { stateId, simulationId } = ctx.world;
+  const { confederationStateId, republicStateId } = war.crisis;
+  const targetId = stateId === confederationStateId ? republicStateId : confederationStateId;
+  if (!war.peaceRule(stateId, targetId).allowed) return { note: 'o miru odlucuju konfederacija i republika' };
+  const members = await listMemberStateIds(simulationId, confederationStateId);
+  const points = await cachedInPhase(`ownArmyPoints:${simulationId}`, () => loadOwnArmyPoints(simulationId));
+  const front = assessSecessionFront(war, stateId, ctx.map, points, members);
+  const target = { stateId: targetId };
+  if (losingSecessionFront(front, ctx.params)) {
+    const terms = await loadOfferTerms(stateId, ctx.params.ceasefireTurns);
+    return { kind: 'loss', target, reasons: ['protivnik drzi znacajan dio nase zvanicne teritorije'],
+      terms: { ...terms, template: 'status_quo', secessionOutcome: outcomeForWinner(war.crisis, targetId) } };
+  }
+  if (ctx.params.offerVictoryPeace && losingSecessionFront(opposingSecessionFront(front), ctx.params)) {
+    return { kind: 'victory', target, reasons: ['drzimo znacajan dio zvanicne teritorije protivnika'],
+      terms: { ...buildVictoryTerms(ctx.params), template: 'status_quo', secessionOutcome: outcomeForWinner(war.crisis, stateId) } };
+  }
+  const stalemate = assessStalemate({ history, warStartTurn: war.startTurn, turnNumber: ctx.turnNumber }, ctx.params);
+  if (!stalemate.stalled) return { note: stalemate.reason };
+  return { kind: 'stalemate', target, reasons: [stalemate.reason], terms: {
+    template: 'ceasefire', ceasefireTurns: ctx.params.ceasefireTurns
+  } };
+}
+
 async function resolveOffer(ctx, war, history, assessment) {
+  if (war.crisis) return resolveSecessionOffer(ctx, war, history);
   const opponents = opponentsOf(ctx, war);
   if (!opponents.length) return { note: 'o miru pregovara konfederacija, ne clanica' };
   const decisive = hasDecisiveLead(ctx.points.get(ctx.world.stateId), opponents.reduce((sum, entry) => sum + entry.points, 0));
@@ -123,6 +153,7 @@ async function planPremierPeace(world, params, turnNumber) {
   };
   const out = { actions: [], skipped: [], notes: [], wars: [] };
   for (const war of wars) {
+    war.crisis = await findCrisisByWarId(world.simulationId, war.warId);
     war.peaceRule = await loadSecessionPeaceRule(world.simulationId, war);
     await planWar(ctx, war, out);
   }

@@ -78,6 +78,7 @@ function normalizePeacePayload(payloadValue) {
     name: normalizeRequiredText(payload.name, 'Naziv sporazuma', 120),
     description: normalizeOptionalText(payload.description, 'Opis sporazuma', 1000),
     scope,
+    ...(payload.secessionOutcome ? { secessionOutcome: payload.secessionOutcome } : {}),
     signatoryParticipantIds: normalizeIdList(payload.signatoryParticipantIds, 'Potpisnici'),
     exitingParticipantIds:
       scope === 'comprehensive' || scope === 'ceasefire'
@@ -86,7 +87,7 @@ function normalizePeacePayload(payloadValue) {
     ceasefireDurationMonths:
       scope === 'ceasefire' ? normalizeCeasefireDurationMonths(payload.ceasefireDurationMonths) : null,
     clauses: normalizePeaceClauses(payload.clauses),
-    territorialPrinciple: normalizeTerritorialPrinciple(payload.territorialPrinciple, scope),
+    territorialPrinciple: normalizeTerritorialPrinciple(payload.territorialPrinciple ?? (payload.secessionOutcome ? 'status_quo_ante' : null), scope),
     occupationDecisions: normalizeOccupationDecisions(payload.occupationDecisions, scope),
     expectedVersion: parseOptionalPositiveInteger(payload.expectedVersion, 'Verzija rata')
   };

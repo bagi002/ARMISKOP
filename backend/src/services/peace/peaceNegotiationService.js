@@ -1,3 +1,4 @@
+import { loadSecessionSettlement } from '../../repositories/confederation/secessionSettlementRepository.js';
 import {
   canCounterRound, currentRound, describeNegotiationActions, involvedParticipantIds, isRoundComplete, resolveRoundParties
 } from '../../../../shared/peace/negotiationPolicy.js';
@@ -54,6 +55,7 @@ async function addRound(simulationId, negotiationId, { roundNumber, warId, body,
 // Igrac otvara pregovor; null kada niko drugi ne mora pristati (tada mir ide direktno kao do sada).
 async function openPlayerNegotiation(simulationId, warId, playerId, rawBody) {
   const body = cleanBody(rawBody);
+  await loadSecessionSettlement(simulationId, warId, body);
   const { owners, aiStateIds } = await loadParties(simulationId, warId);
   const senderStateId = playerSenderState(owners, body, playerId);
   if (senderStateId === null) throw forbidden('Mir mozes predloziti samo kada je bar jedan potpisnik tvoja drzava.');
@@ -68,6 +70,7 @@ async function openPlayerNegotiation(simulationId, warId, playerId, rawBody) {
 // AI drzava nudi mir drzavi igraca (REQ-SW-609); null kada nijedan igrac ne odgovara.
 async function openAiNegotiation(simulationId, warId, senderStateId, rawBody) {
   const body = cleanBody(rawBody);
+  await loadSecessionSettlement(simulationId, warId, body);
   const { owners, aiStateIds } = await loadParties(simulationId, warId);
   const sender = { playerId: null, stateId: senderStateId };
   if (!resolveRoundParties(owners, body, aiStateIds, sender).requiredPlayerIds.length) return null;
@@ -155,6 +158,7 @@ async function answerNegotiation(simulationId, warId, negotiationId, playerId, a
   } else if (action === 'counter') {
     if (!canCounterRound(round)) throw conflictError('Ovo je posljednja runda: ponudu mozes samo prihvatiti ili odbiti.', 'negotiation_last_round');
     const body = cleanBody(rawBody);
+    await loadSecessionSettlement(simulationId, warId, body);
     const { owners } = await loadParties(simulationId, negotiation.warId);
     const stateId = playerSenderState(owners, body, playerId) ?? playerSenderState(owners, round.body, playerId);
     await counterRound(simulationId, negotiation, round, { body, sender: { playerId, stateId }, note: 'Kontra-ponuda igraca.' });

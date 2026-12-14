@@ -14243,16 +14243,16 @@
     broj gradova) ostaju. Izvjestaj navodi "meta je tek proglasila nezavisnost".
 
 - id: REQ-SW-763
-  name: Mir u ratu za nezavisnost potpisuje konfederacija
+  name: Mir u ratu za nezavisnost potpisuju konfederacija i republika
   status: In Review
   refines: REQ-011
   description: >
-    Issue #112. Dopuna REQ-SW-420, REQ-SW-421 i REQ-SW-473. Dok KF i republika
-    ratuju, clanica KF ne nudi i ne prihvata separatni mir, a ponude idu samo
-    KF ili republici (vazi i za prijedlog igraca AI clanici). Kada KF ponudi mir
-    koji je izvodi iz rata, izlaze i njene clanice. Drzava koja je bar 3x jaca
-    od protivnika ne nudi poraz i ne prihvata mir samo zato sto je nekoliko
-    poteza gubila rubne celije; pobjednicki mir i pat ostaju.
+    Issue #112 i #121. Dopuna REQ-SW-420, REQ-SW-421 i REQ-SW-473.
+    Konfederacija i republika zajedno potpisuju mir ili primirje. Trajni mir
+    zavrsava rat za sve ucesnike. AI ocjenjuje okupirane celije i snagu obje
+    strane sa aktivnim saveznicima. Strana koja ima jasnu prednost na terenu
+    ili je najmanje tri puta jaca odbija ustupak statusa. Pri pat poziciji
+    AI moze nuditi privremeni prekid vatre.
 
 - id: REQ-SW-764
   name: Gerila kupuje puske i brzo pravi prvu jedinicu
@@ -14334,3 +14334,30 @@
     koje ostaju. Glavna je najstarija vojska koja nema automatsko ime, a ako
     takve nema najstarija. Vojske sa imenom igraca ili scenarija i formacije
     clanica KF (REQ-SW-751) se ne diraju.
+
+- id: REQ-SW-767
+  name: Status republike i granice po zavrsetku rata za nezavisnost
+  status: In Review
+  refines: REQ-030
+  description: >
+    Issue #121. Zavrsni sporazum mora izricito priznati nezavisnost ili vratiti
+    republiku u maticnu konfederaciju. Pri povratku se obnavljaju sacuvana
+    prava clanstva. U starijoj partiji bez sacuvanih prava primjenjuju se
+    podrazumijevana prava i doprinos iz pravila konfederacije. Sporne celije
+    ovog rata vracaju se zvanicnim vlasnicima, osim zona u kojima drugi
+    aktivni rat i dalje suprotstavlja drzaoca i zvanicnog vlasnika. Primirje
+    zadrzava okupaciju i status krize. Ishod je vidljiv u detaljima rata i
+    pregovorima. Ako standardni obracun utvrdi jasnog pobjednika, isti ishod
+    primjenjuje se pri kapitulaciji. Kod obostranog unistenja ishod se
+    dogovara. U simulaciji 253 ponistava se pogresni zavrsni sporazum 16,
+    ponovo se otvara rat 28 i njegove aneksije se vracaju u status okupacije.
+
+- id: REQ-SW-768
+  name: Ishod rata za nezavisnost u Hronici
+  status: In Review
+  refines: REQ-007
+  description: >
+    Issue #121. Vijest o trajnom miru navodi status republike. Hronika
+    prikazuje po jednu vezu za svaku drzavu, bitku ili rat u vijesti.
+    Izdanje partije 253 za potez 110 ponovo se generise nakon ponistenja
+    pogresnog sporazuma 16.
