@@ -5,7 +5,7 @@ const INFRASTRUCTURE_GOALS = Object.freeze([
   {
     key: 'keep_level',
     label: 'Cuvanje infrastrukture',
-    description: 'Ulaze tacno onoliko koliko infrastruktura grada propadne u potezu (2%); prvo najveci gradovi.'
+    description: 'Ulaze tacno onoliko koliko infrastruktura grada propadne u potezu (2%), najvise do nivoa 150 (ili do viseg ukljucenog cilja); iznad toga nivo sam opada. Prvo najveci gradovi.'
   },
   {
     key: 'raise_low',

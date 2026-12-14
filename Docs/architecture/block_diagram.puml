@@ -3049,4 +3049,11 @@ component "StateBudgetPotTile\n(kasa Obrazovanje)" as PotTile758
 UniReserve758 --> FirstUni736 : resolveFirstUniversityReserve
 PotTile758 --> UniReserve758 : universityReserve
 
+' REQ-SW-759: racionalna granica infrastrukture
+component "infrastructureCeilingPolicy\n(podizanje do 120, najvise 150)" as InfraCeiling759
+component "budgetProposalService\n(saturated -> invests=false)" as InfraProposal759
+InfraFormula532 --> InfraCeiling759 : gornje granice ciljeva
+Infra718 --> InfraCeiling759 : cuvanje i visak do granice
+InfraProposal759 --> Infra718 : saturated
+
 @enduml

@@ -1,10 +1,13 @@
+import { RATIONAL_MAX_LEVEL, RATIONAL_RAISE_LEVEL } from './infrastructureCeilingPolicy.js';
+
 // Premijer racuna ciljeve infrastrukture iz stanja gradova i stila (REQ-SW-532): nije fiksni prag.
+// Cilj raste sa prosjekom samo do racionalne granice (REQ-SW-759): inace svako ulaganje dize i sam cilj bez kraja.
 // raise_low = iznad prosjeka (i iznad najslabijeg + catch-up), births = raise_low + dodatak po stilu.
 const RAISE_STEP = 5;
 const CATCH_UP = 25;
 const TARGET_MIN = 30;
-const TARGET_MAX = 250;
-const BIRTHS_MAX = 400;
+const TARGET_MAX = RATIONAL_RAISE_LEVEL;
+const BIRTHS_MAX = RATIONAL_MAX_LEVEL;
 
 const STYLE_GAPS = Object.freeze({
   keeper: null,

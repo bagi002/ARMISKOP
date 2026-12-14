@@ -9,6 +9,7 @@ export * from './industryDirectivePolicy.js';
 export * from './industryMinisterPlanner.js';
 export * from './infrastructureDirectivePolicy.js';
 export * from './infrastructureMinisterPlanner.js';
+export * from './infrastructureCeilingPolicy.js';
 export * from './infrastructureTuningPolicy.js';
 export * from './educationDirectivePolicy.js';
 export * from './educationMinisterPlanner.js';

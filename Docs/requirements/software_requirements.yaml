@@ -9529,7 +9529,7 @@
     nivoi fabrika po najboljem povratu bez praga povrata, pa nove fabrike u gradovima sa nezaposlenima
     (najvise jedna po gradu, do ogranicenja cijene nove fabrike). Obrazovanje: nivoi univerziteta po
     najvise diplomaca po evru do nivoa 30, pa univerziteti u gradovima od 10000 stanovnika bez univerziteta.
-    Infrastruktura: poeni po najvise rodjenih po evru do nivoa 200. Ogranicenje ulaganja po fabrici i po
+    Infrastruktura: poeni po najvise rodjenih po evru do racionalne granice (REQ-SW-759). Ogranicenje ulaganja po fabrici i po
     univerzitetu u potezu uvijek dozvoljava jedan pun nivo, i kada je nivo skuplji od ogranicenja, da kasa
     ne ostane zarobljena. U fazi viska se privremeno skidaju i limiti maxPerCity / maxPerFactory /
     maxPerUniversity, da kasa ne raste bez kraja kada su obicni ciljevi vec ispunjeni (npr. svi gradovi
@@ -9965,7 +9965,8 @@
     raste: premijer pri premier.tuneMinisters racuna raise_low i births po obrascu
     iz stanja gradova (ne fiksni prag) — raise_low = max(prosjek+razmak,
     najslabiji+25) zaokruzeno navise na 5, births = raise_low + dodatak; razmak
-    zavisi od stila (balanced +15/+30, builder +25/+40). MaxPerCity podrazumijevano
+    zavisi od stila (balanced +15/+30, builder +25/+40), najvise do racionalne
+    granice 120/150 (REQ-SW-759). MaxPerCity podrazumijevano
     150000. Kada nezaposlenost poraste iznad praga, vracaju se obicni stilovi
     profila i industrija opet smije rasti.
 
@@ -14216,3 +14217,20 @@
     Odluka premijera i kasa Obrazovanje na kartici Budzeti pokazuju koliko je
     rezervisano, koliko fali i zasto uplata izostaje. Hitni prenos za obaveze
     drzave i dalje smije uzeti novac. Prvi univerzitet gasi rezervu i prednost.
+
+- id: REQ-SW-759
+  name: Racionalna granica ulaganja u infrastrukturu
+  status: In Review
+  refines: REQ-003
+  description: >
+    Issue #111. Dopuna REQ-SW-313, REQ-SW-506 i REQ-SW-532
+    (shared/government/infrastructureCeilingPolicy). Premijerov cilj
+    podizanja zaostalih racunao se od prosjeka gradova, pa je svako ulaganje
+    dizalo i sam cilj (prosjek 50 na 200 za 100 poteza). Sada cilj podizanja
+    ide najvise do 120, a cilj rodjenih i ulaganje viska najvise do 150. Cuvanje nivoa vazi
+    do 150; iznad toga se ne ulaze i nivo sam opada 2% po potezu. Granica je
+    visa samo kada ukljucen cilj mandata (rucno podesen) trazi vise. Kada su
+    svi gradovi na granici, ministar trazi samo cuvanje i ne prima priliv
+    preko zelja (invests=false), pa novac ide industriji i obrazovanju, a
+    visak kase se prenosi po REQ-SW-749. Rucno ulaganje igraca ostaje bez
+    gornje granice.

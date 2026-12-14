@@ -2069,6 +2069,8 @@ node backend/scripts/repairKfConcessions253.js --apply
 - General: u miru gradi brigade (vec od 2 bataljona, radijus x3) i rasporedjuje garnizone po cijeloj teritoriji.
 - Ministar industrije: novac ide na najjeftinije radno mjesto u drzavi, ukljucujuci nove fabrike u gradovima bez posla.
 - Ministar infrastrukture: prvo gradovi gdje rodjeni najvise vrijede (infrastruktura x zaposlenost).
+  Ulaze do racionalne granice (REQ-SW-759): podizanje zaostalih do 120, rodjeni, visak i cuvanje do 150; iznad toga
+  nivo sam opada, a novac ide industriji i obrazovanju. Visi cilj u rucno podesenom mandatu pomjera granicu.
 - Ministar spoljnih poslova: kasa dobija novac za grantove; glasa o MMF kreditima; skuplja MMF zahtjeve u paket
   rezolucije (MMF samo za clanice UN); drzava druge nacije ne ulazi u konfederaciju samo zbog dobrog odnosa.
 

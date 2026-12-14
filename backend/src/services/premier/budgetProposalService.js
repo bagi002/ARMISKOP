@@ -49,7 +49,7 @@ function potAlreadyFunded(desired, balance, mandatoryNext, cycleTurns) {
 
 function resolveMinistryInvests(ministry, option, input, plan, alreadyFunded) {
   if (option.params?.investSurplus === false) return false;
-  if (plan.idleCash || plan.laborTight) return false;
+  if (plan.idleCash || plan.laborTight || plan.saturated) return false;
   if (alreadyFunded) return false;
   if (ministry === 'industry') {
     const employment = (option.params?.goals ?? []).find((goal) => goal.key === 'employment' && goal.enabled);
@@ -94,6 +94,8 @@ async function ministryDesire(ministry, context, stateId, cap, currentIncome, ba
     reasons.unshift(ministry === 'industry'
       ? 'trziste rada zategnuto: priliv viska ide obrazovanju'
       : 'kasa ima zaglavljeni visak: priliv viska ide obrazovanju');
+  } else if (plan.saturated) {
+    reasons.unshift('gradovi su na racionalnoj granici infrastrukture: samo cuvanje nivoa');
   } else if (alreadyFunded) {
     reasons.unshift('kasa vec pokriva zelju viskom: bez novog priliva za ulaganje');
   }
