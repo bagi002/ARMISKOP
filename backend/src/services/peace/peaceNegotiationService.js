@@ -10,6 +10,7 @@ import { listWarParticipantOwners } from '../../repositories/simulationOwnership
 import { listAiControlledStateIds } from '../multiplayer/aiStateControl.js';
 import { createPeaceAgreementRecord, normalizePeacePayload } from '../simulationWarService.js';
 import { conflictError, notFoundError } from '../warErrors.js';
+import { admitUprisingSettlement } from './uprisingSettlementService.js';
 
 // Pregovor o miru (REQ-SW-609): otvaranje, prihvatanje, odbijanje, kontra-ponuda i povlacenje; prihvatanje svih potpisuje mir.
 
@@ -86,10 +87,13 @@ async function finish(simulationId, negotiation, round, { roundStatus, status, m
 }
 
 // Svi su prihvatili: potpis mira istim putem kao mirovni sporazum; greska (npr. promijenjeno stanje rata) = failed.
+// Rjesenje konfederacije uz mir prima ustanike u konfederaciju (REQ-SW-796).
 async function signRound(simulationId, negotiation, round) {
   try {
     await createPeaceAgreementRecord(simulationId, negotiation.warId, round.body);
-    await finish(simulationId, negotiation, round, { roundStatus: 'accepted', status: 'accepted', message: `Mir potpisan: ${round.body.name}.` });
+    const admitted = await admitUprisingSettlement(simulationId, round);
+    const message = `Mir potpisan: ${round.body.name}.${admitted ? ` ${admitted}` : ''}`;
+    await finish(simulationId, negotiation, round, { roundStatus: 'accepted', status: 'accepted', message });
   } catch (error) {
     await finish(simulationId, negotiation, round, { roundStatus: 'accepted', status: 'failed', message: error.message });
   }

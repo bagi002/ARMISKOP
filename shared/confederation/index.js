@@ -21,3 +21,4 @@ export {
 export * from './memberStanceSchedulePolicy.js';
 export * from './confederationWarJoinPolicy.js';
 export * from './confederationSecessionMilitaryPolicy.js';
+export * from './uprisingSettlementPolicy.js';

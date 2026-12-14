@@ -14,6 +14,7 @@ import { assessSecessionFront, decideSecessionOutcome, losingSecessionFront } fr
 import { loadFinanceState } from '../finance/financeContext.js';
 import { assessStateWar, countOccupation } from '../premier/premierPeaceShared.js';
 import { normalizePeacePayload } from '../simulationWarService.js';
+import { decideUprisingSettlementConsent } from '../peace/uprisingSettlementService.js';
 
 // Kako AI drzava odgovara na predlog igraca (REQ-SW-574). Koriste se postojeca pravila vlade, sa parametrima
 // mandata drzave (podrazumijevani kada mandat nije ukljucen), da AI ne bi zavisio od rucnog podesavanja GM-a.
@@ -52,6 +53,9 @@ async function decideJoinWar(simulationId, stateId, payload) {
 async function decidePeace(simulationId, stateId, payload) {
   const war = (await listActiveWarSides(simulationId)).find((entry) => entry.warId === Number(payload.warId));
   if (!war) return { accept: false, reason: 'rat vise nije aktivan' };
+  // Rjesenje konfederacije sa prijemom ustanika (REQ-SW-796): ustanici i napadnuta clanica odlucuju po legitimitetu.
+  const settlement = await decideUprisingSettlementConsent(simulationId, stateId, payload.body);
+  if (settlement) return settlement;
   const body = normalizePeacePayload(payload.body);
   const crisis = await loadSecessionSettlement(simulationId, war.warId, body);
   const option = await loadMandateOptionState(stateId, 'premier.peace', 'premier');

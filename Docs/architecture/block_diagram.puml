@@ -3157,4 +3157,15 @@ component "joinVotePolicy (shared)\n(podrska poslije ustanka)" as JoinPolicy775
 JoinVote775 --> Uprisings775
 JoinVote775 --> JoinPolicy775
 
+' REQ-SW-795..797
+component "uprisingSettlementPolicy (shared)\n(ponavljanje, legitimitet, predug rat)" as Policy795
+component "uprisingSettlementService\n(rjesenje i prijem ustanika)" as Settlement796
+component "uprisingMediationService" as Mediation795
+component "peaceNegotiationService" as Negotiation796
+Mediation795 --> Settlement796
+Mediation795 --> Policy795
+Settlement796 --> Policy795
+Negotiation796 --> Settlement796
+JoinVote775 --> Policy795
+
 @enduml

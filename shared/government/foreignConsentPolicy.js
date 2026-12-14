@@ -41,6 +41,11 @@ function decideCreditOffer({ interestPercent, needsMoney }, params) {
 // uslovi za drugu naciju) i 2/3 glasova clanica. sameNation undefined = stari pozivi (bez provjere nacije).
 // tally: tallyJoinVotes ili null kada glasanje nije ucitano.
 function decideConfederationJoin({ relation, sameNation, applicantAtWar = false, tally = null }, params) {
+  // Ustanak na nasoj teritoriji (REQ-SW-797): interes je kontrola teritorije, opsti prag odnosa ne vazi.
+  if (tally?.uprising) {
+    const votes = describeJoinVotes(tally);
+    return tally.passed ? verdict(true, `ustanak na nasoj teritoriji, ${votes}`) : verdict(false, `ustanak na nasoj teritoriji, ${votes}`);
+  }
   const threshold = params.confederationRelation;
   if (relation < threshold) return verdict(false, `odnos ${Math.round(relation)} < ${threshold}`);
   if (sameNation === false && !allowsForeignNation({ relation, threshold, applicantAtWar, allFriendly: tally?.allFriendly })) {
@@ -99,8 +104,9 @@ function planConfederation({ membership, candidates, pendingJoin, kinStates = []
   if (pendingJoin) return { action: null, reason: 'Zahtjev za pristup vec ceka odgovor.' };
   // Suverena drzava ne trazi pristup konfederaciji druge nacije samo zbog dobrog odnosa (REQ-SW-720): ista nacija,
   // zastita u ratu ili idealni uslovi. Bez izgleda za 2/3 glasova clanica zahtjev se ne salje (REQ-SW-733).
-  const friendly = candidates.filter((entry) => entry.relation >= params.joinRelation);
-  const eligible = friendly.filter((entry) => entry.sameNation !== false || atWar
+  // Ustanici na teritoriji konfederacije ne traze opsti prag odnosa (REQ-SW-797).
+  const friendly = candidates.filter((entry) => entry.tally?.uprising || entry.relation >= params.joinRelation);
+  const eligible = friendly.filter((entry) => entry.tally?.uprising || entry.sameNation !== false || atWar
     || allowsForeignNation({ relation: entry.relation, threshold: params.joinRelation, allFriendly: entry.tally?.allFriendly }));
   const best = eligible.filter((entry) => !entry.tally || entry.tally.canPass).sort((left, right) => right.relation - left.relation)[0];
   if (!best) {

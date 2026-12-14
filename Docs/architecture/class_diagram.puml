@@ -11961,4 +11961,30 @@ class JoinVoteService775 <<module>> {
 }
 JoinVoteService775 --> JoinVotePolicy775
 
+' REQ-SW-795..797
+class UprisingSettlementPolicy795 <<module>> {
+  +UPRISING_MEDIATION_INTERVAL_TURNS = 4
+  +UPRISING_LEGITIMACY_MONTHS = 12
+  +UPRISING_PROLONGED_WAR_MONTHS = 36
+  +UPRISING_LOSING_WINDOW_TURNS = 4
+  +UPRISING_MEMBER_SUPPORT_MIN = 0
+  +isUprisingMediationDue({ lastOfferTurn, turnNumber }): boolean
+  +isUprisingLosing(history): boolean
+  +assessUprisingLegitimacy({ elapsedMonths, heldCityCount, losing })
+  +isUprisingSettlementDue({ elapsedMonths, legitimate }): boolean
+  +decideUprisingSettlement({ role, legitimate, reason })
+  +tallyUprisingJoinVotes(members)
+}
+class UprisingSettlementService796 <<module>> {
+  +assessUprisingStanding(uprising)
+  +buildSettlementTerms(uprising)
+  +decideUprisingSettlementConsent(simulationId, stateId, rawBody)
+  +admitUprisingSettlement(simulationId, round): string|null
+}
+UprisingSettlementService796 --> UprisingSettlementPolicy795
+UprisingMediationService769 ..> UprisingSettlementService796 : ponuda / rjesenje
+PeaceNegotiationAi609 ..> UprisingSettlementService796 : AI odgovor (aiConsentResolvers)
+PeaceNegotiationService609 ..> UprisingSettlementService796 : prijem poslije mira
+JoinVoteService775 ..> UprisingSettlementPolicy795 : tallyUprisingJoinVotes
+
 @enduml

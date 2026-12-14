@@ -5144,4 +5144,23 @@ JoinVote775 -> Uprisings775 : listConfederationUprisings(kandidat, konfederacija
 JoinVote775 -> JoinPolicy775 : resolveUprisingSupport (odnos prema objema stranama, stav)
 JoinVote775 -> JoinPolicy775 : tallyJoinVotes (podrska umjesto odnosa)
 
+' REQ-SW-795..797: konfederacija i ustanak na njenoj teritoriji (Issue #158)
+participant "aiTurnPhasesService" as Turn795
+participant "uprisingMediationService" as Mediation795
+participant "uprisingSettlementService" as Settlement795
+participant "uprisingSettlementPolicy (shared)" as Policy795
+participant "peaceNegotiationAi / aiConsentResolvers" as Ai796
+participant "peaceNegotiationService" as Negotiation796
+Turn795 -> Mediation795 : applyUprisingMediationTurn
+Mediation795 -> Policy795 : isUprisingMediationDue (4 poteza od posljednje ponude)
+Mediation795 -> Settlement795 : assessUprisingStanding (legitimitet, predug rat)
+Settlement795 -> Policy795 : assessUprisingLegitimacy, isUprisingSettlementDue
+Mediation795 -> Negotiation796 : addRound (uti_possidetis [+ uprisingSettlement])
+Ai796 -> Settlement795 : decideUprisingSettlementConsent (ustanici / napadnuta clanica)
+note right of Ai796 : drzave igraca odgovaraju same
+Negotiation796 -> Negotiation796 : signRound -> createPeaceAgreementRecord
+Negotiation796 -> Settlement795 : admitUprisingSettlement (clanstvo, doprinos iz foreign.confederation)
+participant "joinVoteService" as JoinVote797
+JoinVote797 -> Policy795 : tallyUprisingJoinVotes (napadnuta bez glasa, polovina ostalih)
+
 @enduml
