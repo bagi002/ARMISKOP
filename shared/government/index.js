@@ -12,6 +12,7 @@ export * from './infrastructureMinisterPlanner.js';
 export * from './infrastructureTuningPolicy.js';
 export * from './educationDirectivePolicy.js';
 export * from './educationMinisterPlanner.js';
+export * from './educationUniversityCap.js';
 export * from './ministryDirectiveRegistry.js';
 export * from './mandateRegistry.js';
 export * from './mandateChangePolicy.js';

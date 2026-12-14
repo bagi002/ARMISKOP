@@ -3530,6 +3530,7 @@ group REQ-SW-522/553 ministar obrazovanja i trziste rada
   alt nezaposlenost <= 0,5% (REQ-SW-553, #21)
     Backend -> Backend : factor = 2 (najjaci signal) -> racionalizacija na max tezinu
     Backend -> Backend : premijer: obrazovanje Razvoj, industrija Cuvar; Manjak radnika trosi kasu
+    Backend -> Backend : education.invest: ogranicenje po univerzitetu x2 (REQ-SW-747)
   else nezaposlenost izmedju 0 i praga
     Backend -> Backend : factor linearno 0..2; tezine po koristi
   else
