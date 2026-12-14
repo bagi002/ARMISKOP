@@ -11992,6 +11992,18 @@ class FederalHandoverRepository772 <<module>> {
   +applyFederalHandover(simulationId)
 }
 FederalHandoverRepository772 --> FederalHandoverPolicy772
+' REQ-SW-807
+class FederalHandoverRegions807 <<module>> {
+  +loadPeaceKeptCells(simulationId, confederationId)
+}
+class FederalTerritoryOfferRepository807 <<repository>> {
+  +FEDERAL_TERRITORY_OFFER_KIND = 'federal_territory_offer'
+  +executeFederalTerritoryOffer(decision)
+  +applyHolderTransferKeepingOccupation(...)
+}
+FederalHandoverRepository772 --> FederalHandoverRegions807
+FederalHandoverRepository772 --> FederalTerritoryOfferRepository807
+FederalHandoverPolicy772 : +acceptsFederalOffer(member, region)
 
 ' REQ-SW-773
 class ForeignPassagePolicy773 <<module>> {

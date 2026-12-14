@@ -3157,6 +3157,13 @@ Relations771 --> Uprisings771 : prolaz kroz teritoriju ustanika
 component "federalHandoverRepository\n(teritorija konfederacije -> clanice)" as Handover772
 component "federalHandoverPolicy (shared)" as HandoverPolicy772
 Handover772 --> HandoverPolicy772
+' REQ-SW-807
+component "federalHandoverRegions\n(clanice, protivnici, oblasti, celije dobijene mirom)" as Regions807
+component "federalTerritoryOfferRepository\n(ponuda federal_territory_offer, izvrsilac, prenos)" as Offer807
+component "simulation_pending_decisions" as Pending807
+Handover772 --> Regions807
+Handover772 --> Offer807
+Offer807 --> Pending807 : ponuda igracu
 
 ' REQ-SW-773
 component "foreignTreatyHandler" as Treaty773

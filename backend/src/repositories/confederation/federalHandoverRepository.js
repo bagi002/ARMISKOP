@@ -1,62 +1,66 @@
-import { resolveFederalHandover } from '../../../../shared/confederation/index.js';
-import { createHexGrid, neighborIndex } from '../../../../shared/map/index.js';
+import {
+  acceptsFederalOffer, needsFederalOffer, resolveFederalHandover
+} from '../../../../shared/confederation/index.js';
+import { createHexGrid } from '../../../../shared/map/index.js';
 import { all } from '../../config/database.js';
-import { nearestCityOfCell } from '../../models/armyLocationModel.js';
-import { syncAirBaseOwners } from '../airBases/airBaseRepository.js';
 import { loadStateNationalityMap } from '../nationality/nationalityCatalogRepository.js';
 import { listActiveWarSides } from '../premier/premierWarRepository.js';
-import { moveTerritoryKm2 } from '../simulationAlliedTerritoryRepository.js';
 import { loadCityCompositions } from '../simulationCityNationalityRepository.js';
-import { syncSimulationCities } from '../simulationCitySeedRepository.js';
-import { findSimulationMap, saveMapOwnership } from '../simulationMapRepository.js';
+import { findSimulationMap } from '../simulationMapRepository.js';
+import { collectRegions, loadMembersByConfederation, loadPeaceKeptCells, resolveOpponents } from './federalHandoverRegions.js';
+import {
+  insertFederalOffer, loadFederalOfferHistory, persistFederalTransfers, transferFederalLocals
+} from './federalTerritoryOfferRepository.js';
 
-// Konfederacija svaki potez predaje clanicama teritoriju koju direktno drzi (REQ-SW-772).
-async function loadMembersByConfederation(simulationId) {
-  const rows = await all(
-    `SELECT m.confederation_state_id, m.member_state_id FROM simulation_confederation_members m
-     INNER JOIN simulation_states k ON k.id = m.confederation_state_id AND k.absorbed_into_state_id IS NULL
-     WHERE m.simulation_id = ? ORDER BY m.member_state_id;`,
-    [simulationId]
-  );
-  const members = new Map();
-  rows.forEach((row) => {
-    const key = Number(row.confederation_state_id);
-    members.set(key, [...(members.get(key) ?? []), Number(row.member_state_id)]);
-  });
-  return members;
+// Konfederacija svaki potez vraca clanici njenu zvanicnu teritoriju (REQ-SW-772). Osvojeno u ratu koji traje
+// ostaje federalno; poslije mira se nudi clanici koja ponudu prihvata ili odbija (REQ-SW-807).
+async function loadHandoverContext(simulationId, map) {
+  const [wars, compositions, nationalityByState, cities, players, peaceKept, offers] = await Promise.all([
+    listActiveWarSides(simulationId), loadCityCompositions(simulationId), loadStateNationalityMap(simulationId),
+    all('SELECT id, name, map_cell FROM simulation_cities WHERE simulation_id = ? AND map_cell IS NOT NULL;', [simulationId]),
+    all('SELECT id FROM simulation_states WHERE simulation_id = ? AND player_id IS NOT NULL;', [simulationId]),
+    loadPeaceKeptCells(simulationId), loadFederalOfferHistory(simulationId)
+  ]);
+  return {
+    map, wars, compositions, nationalityByState, cities, peaceKept, offers,
+    playerIds: new Set(players.map((row) => Number(row.id))),
+    cityNames: new Map(cities.map((city) => [Number(city.id), city.name])),
+    grid: createHexGrid(map.cols, map.rows),
+    holderByCell: new Map(map.landCells.map((cell, local) => [Number(cell), Number(map.holders[local])]))
+  };
 }
 
-// Protivnici u ratovima u kojima je konfederacija ucesnik; protivnicka konfederacija ukljucuje svoje clanice.
-function resolveOpponents(wars, confederationId, membersOf) {
-  const opponents = new Set();
-  wars.forEach(({ sides }) => {
-    const opposite = sides.A.includes(confederationId) ? sides.B : sides.B.includes(confederationId) ? sides.A : [];
-    opposite.forEach((stateId) => [stateId, ...(membersOf.get(stateId) ?? [])].forEach((id) => opponents.add(id)));
-  });
-  return opponents;
+// Primalac oblasti: igrac koji je odbio tu oblast i AI koja ne bi prihvatila ispadaju, pa se bira sledeci.
+function resolveRegionDecision(context, region, members, composition) {
+  let candidates = members;
+  for (;;) {
+    const target = resolveFederalHandover({ ...region, composition }, candidates);
+    if (!target || !needsFederalOffer(target)) return target ? { ...target, mode: 'transfer' } : null;
+    const member = candidates.find((entry) => entry.stateId === target.stateId);
+    const isPlayer = context.playerIds.has(target.stateId);
+    const refused = isPlayer
+      ? context.offers.isRefused(target.stateId, region.regionKey)
+      : !acceptsFederalOffer(target, member, composition);
+    if (!refused) return { ...target, mode: isPlayer ? 'offer' : 'transfer' };
+    candidates = candidates.filter((entry) => entry.stateId !== target.stateId);
+  }
 }
 
-// Oblasti: celije istog zvanicnog vlasnika sa istim najblizim gradom.
-function collectRegions(map, grid, holderByCell, cities, confederationId) {
-  const regions = new Map();
-  map.landCells.forEach((value, local) => {
-    const official = Number(map.officials[local]);
-    if (Number(map.holders[local]) !== confederationId || official === confederationId) return;
-    const cell = Number(value);
-    const cityId = Number(nearestCityOfCell(grid, cities, cell)?.id ?? 0);
-    const key = `${official}:${cityId}`;
-    if (!regions.has(key)) regions.set(key, { officialStateId: official, cityId, locals: [], borders: new Map() });
-    const region = regions.get(key);
-    region.locals.push(local);
-    for (let direction = 0; direction < 6; direction += 1) {
-      const holder = holderByCell.get(neighborIndex(grid, cell, direction));
-      if (holder !== undefined) region.borders.set(holder, (region.borders.get(holder) ?? 0) + 1);
-    }
+async function handOverRegion(simulationId, context, { confederationId, region, target, turnNumber }) {
+  if (target.mode === 'transfer') {
+    transferFederalLocals(context.map, context.holderByCell, confederationId, target.stateId, region.locals);
+    return { confederationId, ...target, cellCount: region.locals.length };
+  }
+  if (turnNumber === null) return null;
+  const cells = region.locals.map((local) => Number(context.map.landCells[local]));
+  await insertFederalOffer(simulationId, {
+    confederationId, stateId: target.stateId, regionKey: region.regionKey, cells,
+    cityName: context.cityNames.get(region.cityId), turnNumber
   });
-  return [...regions.values()];
+  return { confederationId, ...target, cellCount: 0, offeredCells: cells.length };
 }
 
-async function applyFederalHandover(simulationId) {
+async function applyFederalHandover(simulationId, { turnNumber = null } = {}) {
   const membersOf = await loadMembersByConfederation(simulationId);
   if (!membersOf.size) return [];
   const map = await findSimulationMap(simulationId);
@@ -64,36 +68,24 @@ async function applyFederalHandover(simulationId) {
   const confederationIds = [...membersOf.keys()].filter((id) => held.has(id));
   if (!confederationIds.length) return [];
 
-  const [wars, compositions, nationalityByState, cities] = await Promise.all([
-    listActiveWarSides(simulationId), loadCityCompositions(simulationId), loadStateNationalityMap(simulationId),
-    all('SELECT id, map_cell FROM simulation_cities WHERE simulation_id = ? AND map_cell IS NOT NULL;', [simulationId])
-  ]);
-  const grid = createHexGrid(map.cols, map.rows);
-  const holderByCell = new Map(map.landCells.map((cell, local) => [Number(cell), Number(map.holders[local])]));
+  const context = await loadHandoverContext(simulationId, map);
   const handovers = [];
   for (const confederationId of confederationIds) {
-    const opponents = resolveOpponents(wars, confederationId, membersOf);
+    const opponents = resolveOpponents(context.wars, confederationId, membersOf);
     const members = membersOf.get(confederationId).filter((id) => !opponents.has(id))
-      .map((stateId) => ({ stateId, nationalityId: Number(nationalityByState.get(stateId) ?? 0) || null }));
-    for (const region of collectRegions(map, grid, holderByCell, cities, confederationId)) {
-      const target = resolveFederalHandover({
-        ...region, ownerAtWar: opponents.has(region.officialStateId), composition: compositions.get(region.cityId) ?? new Map()
-      }, members);
-      if (!target) continue;
-      region.locals.forEach((local) => {
-        map.holders[local] = target.stateId;
-        holderByCell.set(Number(map.landCells[local]), target.stateId);
-      });
-      handovers.push({ confederationId, ...target, cellCount: region.locals.length });
+      .map((stateId) => ({ stateId, nationalityId: Number(context.nationalityByState.get(stateId) ?? 0) || null }));
+    for (const entry of collectRegions(context, confederationId)) {
+      const region = { ...entry, regionKey: `${confederationId}:${entry.key}`, ownerAtWar: opponents.has(entry.officialStateId) };
+      if (context.offers.pendingRegions.has(region.regionKey)) continue;
+      const composition = context.compositions.get(region.cityId) ?? new Map();
+      const target = resolveRegionDecision(context, region, members, composition);
+      const handover = target && await handOverRegion(simulationId, context, { confederationId, region, target, turnNumber });
+      if (handover) handovers.push(handover);
     }
   }
-  if (!handovers.length) return [];
-
-  // Zvanicna granica se ne mijenja: okupirana celija ostaje okupirana i pod clanicom (REQ-SW-544).
-  await saveMapOwnership(map);
-  for (const entry of handovers) await moveTerritoryKm2(entry.confederationId, entry.stateId, entry.cellCount * map.cellKm2);
-  await syncSimulationCities(simulationId);
-  await syncAirBaseOwners(simulationId, holderByCell);
+  const transfers = handovers.filter((entry) => entry.cellCount > 0);
+  // Okupirana celija ostaje okupirana i pod clanicom; zvanicno prelazi samo ono sto je KF dobila mirom (REQ-SW-544).
+  if (transfers.length) await persistFederalTransfers(simulationId, map, context.holderByCell, transfers);
   return handovers;
 }
 

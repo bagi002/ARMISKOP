@@ -11,8 +11,8 @@ const region = (extra) => ({ officialStateId: 9, ownerAtWar: true, composition: 
 
 test('teritorija clanice vraca se njoj, a tudja ide clanici cija nacija je najbrojnija', () => {
   assert.equal(resolveFederalHandover(region({ officialStateId: 2, composition: new Map([[11, 900]]) }), members).stateId, 2);
-  assert.equal(resolveFederalHandover(region({ composition: new Map([[11, 500], [19, 400]]) }), members).stateId, 1);
-  const byBorder = region({ composition: new Map([[12, 500]]), borders: new Map([[3, 4], [2, 1]]) });
+  assert.equal(resolveFederalHandover(region({ ownerAtWar: false, composition: new Map([[11, 500], [19, 400]]) }), members).stateId, 1);
+  const byBorder = region({ ownerAtWar: false, composition: new Map([[12, 500]]), borders: new Map([[3, 4], [2, 1]]) });
   assert.equal(resolveFederalHandover(byBorder, members).stateId, 3);
 });
 
@@ -45,12 +45,13 @@ test('predaja u partiji mijenja drzaoca i km2, a zvanicna granica ostaje', async
   await run('UPDATE simulation_states SET territories = ? WHERE id = ?;', [3 * map.cellKm2, federationId]);
 
   const handovers = await applyFederalHandover(simulationId);
-  assert.equal(handovers.reduce((sum, entry) => sum + entry.cellCount, 0), 2);
+  assert.equal(handovers.reduce((sum, entry) => sum + entry.cellCount, 0), 1);
   const after = await findSimulationMap(simulationId);
   assert.equal(Number(after.holders[returned]), jugId);
   assert.equal(Number(after.holders[federal]), federationId, 'zvanicno federalna celija je odluka GM-a');
-  assert.deepEqual([Number(after.holders[severLocal]), Number(after.officials[severLocal])], [jugId, severId]);
+  // REQ-SW-807: AI clanica odbija ponudu grada bez svog naroda, pa celija ostaje federalna.
+  assert.deepEqual([Number(after.holders[severLocal]), Number(after.officials[severLocal])], [federationId, severId]);
   const [state] = await all('SELECT territories FROM simulation_states WHERE id = ?;', [federationId]);
-  assert.equal(Number(state.territories), map.cellKm2);
+  assert.equal(Number(state.territories), 2 * map.cellKm2);
   assert.deepEqual(await applyFederalHandover(simulationId), []);
 });
