@@ -10363,7 +10363,7 @@ class WarRoomUi590 <<module>> {
 ' REQ-SW-610: ratni hub (zamjenjuje buildWarStatusTabs)
 class WarHubUi610 <<module>> {
   +WAR_HUB_TABS (active, peace, completed), resolveWarHubTab(value)
-  +buildWarHubTabs(wars), scopeWars(wars, {mineOnly, ownedStateIds}), summarizeWarHub(wars)
+  +buildWarHubTabs(wars), scopeWars(wars, {mineOnly, ownedStateIds}), markMyWars(wars, owned), summarizeWarHub(wars)
   +describeWarPeace(war, playerId), describeLastRound(battle), orderWarBattles(active, completed, owned)
 }
 class WarHubService610 <<service>> {
@@ -11765,26 +11765,26 @@ class SecessionPeaceService763 {
 SecessionForceService760 --> IndependenceWarPolicy760
 SecessionPeaceService763 --> SecessionPeacePolicy763
 
-' REQ-SW-766
-class WarPeaceRepository766 <<module>> {
+' REQ-SW-767
+class WarPeaceRepository767 <<module>> {
   +settleSecessionDefeat(simulationId, warId, victoriousSide)
 }
-WarPeaceRepository766 --> SecessionSettlementRepository766
-class SecessionSettlementRepository766 <<module>> {
+WarPeaceRepository767 --> SecessionSettlementRepository767
+class SecessionSettlementRepository767 <<module>> {
   +loadSecessionSettlement(simulationId, warId, payload, participants)
   +resolveSecessionSettlement(crisis, outcome)
 }
-class SecessionPeaceAssessment766 <<module>> {
+class SecessionPeaceAssessment767 <<module>> {
   +assessSecessionFront(war, stateId, map, points)
   +decideSecessionOutcome(crisis, stateId, outcome, front, params)
 }
-SecessionPeaceService763 --> SecessionPeaceAssessment766
-SecessionSettlementRepository766 --> SecessionPeacePolicy763
+SecessionPeaceService763 --> SecessionPeaceAssessment767
+SecessionSettlementRepository767 --> SecessionPeacePolicy763
 
-class ChronicleWarDiplomacyRepository767 <<module>> {
+class ChronicleWarDiplomacyRepository768 <<module>> {
   +listWarDiplomacyEvents(simulationId, turnNumber)
 }
-ChronicleWarDiplomacyRepository767 --> SecessionSettlementRepository766 : ishod krize
+ChronicleWarDiplomacyRepository768 --> SecessionSettlementRepository767 : ishod krize
 
 ' REQ-SW-761 / 762 / 764
 class ExileBudgetPolicy761 <<module>> {
@@ -11844,5 +11844,23 @@ class InfrastructureCeilingPolicy759 <<module>> {
 }
 InfrastructureTuningPolicy532 ..> InfrastructureCeilingPolicy759
 BudgetProposal532 ..> InfrastructureCeilingPolicy759 : plan.saturated
+
+' REQ-SW-766
+class SurplusArmyPlanner766 <<module>> {
+  +resolveArmyRoster(plannedCount)
+  +isAutoArmyName(name, stateName)
+  +resolveSurplusArmies(armies, stateName, roster) : main, surplus
+}
+class SurplusArmyService766 <<service>> {
+  +loadArmyRoster(world)
+  +planSurplusArmies(world) : retire, merge_unit, merge_reserve, delete
+  +withoutSurplusArmies(world, options)
+}
+class SurplusArmyRepository766 <<repository>> {
+  +needsRetirement(armyId)
+  +retireArmyToMain({stateId, armyId, mainArmyId, mainReserveGroupId})
+}
+SurplusArmyService766 --> SurplusArmyPlanner766
+SurplusArmyService766 --> SurplusArmyRepository766
 
 @enduml

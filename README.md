@@ -324,7 +324,7 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   - aktivnom stavkom u meniju simulacije
   - metrikama aktivnih ratova, aktivnih bitaka, ukupnih gubitaka i pomerene teritorije
   - tabovima **Aktivni**, **Mir u toku** (otvoreni pregovori o miru) i **Istorija** (REQ-SW-610), tab je u adresi
-    (`?tab=peace`); u partiji sa igracima podrazumijevano "Moji ratovi" uz prekidac "Svi ratovi", a kartica rata
+    (`?tab=peace`); u partiji sa igracima podrazumijevano "Svi ratovi" (i tudji) uz prekidac "Moji ratovi", a kartica rata
     pokazuje "Pregovor o miru u toku" / "Ceka tvoj odgovor"; u ratu je tab "Bitke" sa statusom posljednje runde
   - pretragom po nazivu rata, nazivu strane i nazivu ucesnika
   - sortiranjem po datumu pocetka, nazivu, trajanju, broju ucesnika, broju bitaka i gubicima

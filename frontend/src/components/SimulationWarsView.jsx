@@ -18,10 +18,10 @@ const sortOptions = [
 ];
 
 const EMPTY_TITLES = Object.freeze({ active: 'Nema aktivnih ratova', peace: 'Nema pregovora o miru u toku', completed: 'Nema zavrsenih ratova' });
-const MINE_TABS = [{ key: 'mine', label: 'Moji ratovi' }, { key: 'all', label: 'Svi ratovi' }];
+const MINE_TABS = [{ key: 'all', label: 'Svi ratovi' }, { key: 'mine', label: 'Moji ratovi' }];
 
 // Ratna soba / ratni hub (REQ-SW-590, REQ-SW-610): pokazatelji kao StatTile, tabovi Aktivni / Mir u toku / Istorija,
-// u modu sa sjedistima "Moji ratovi" kao podrazumijevani prikaz; kartice ratova sa oznakom pregovora.
+// svi ratovi kao podrazumijevani prikaz, a u modu sa sjedistima i filter "Moji ratovi"; kartice ratova sa oznakom pregovora.
 function SimulationWarsView({ snapshot, visibleWars, scopedWars = snapshot.wars, playerId = null, controls, modal, actions }) {
   const { simulation, metrics, participantOptions } = snapshot;
   const hub = summarizeWarHub(scopedWars);
@@ -29,6 +29,7 @@ function SimulationWarsView({ snapshot, visibleWars, scopedWars = snapshot.wars,
   const canCreateWar = participantOptions.length >= 2;
   const emptyMessage = controls.searchTerm
     ? 'Promijeni pojam pretrage.'
+    : mine ? 'Tvoje drzave ovdje nemaju ratova. Ostale ratove vidis pod "Svi ratovi".'
     : controls.activeTab === 'peace' ? 'Ponudu mira otvara dugme "Ponudi mir" u ratnoj sobi.'
       : canCreateWar ? 'Novi rat mozes dodati dugmetom "Kreiraj rat".' : 'Za rat su potrebne najmanje dvije drzave ili konfederacije.';
 

@@ -12,6 +12,7 @@ import { listSimulationArmyNames, loadDefenseWorld } from '../../repositories/de
 import { findSimulationTurnNumber } from '../../repositories/simulationArmyReserveRepository.js';
 import { loadPlannedArmyNames } from '../maps/plannedArmyNames.js';
 import { planMemberFormationConsolidation, planMemberFormationCreate } from './memberFormationService.js';
+import { loadArmyRoster, planSurplusArmies, withoutSurplusArmies } from './surplusArmyService.js';
 import { loadDefenseBudgetInput } from './defenseBudgetInput.js';
 import { loadStateGoalBias } from '../government/nationalGoalBiasService.js';
 
@@ -78,8 +79,10 @@ async function planBudgets(world, options) {
   return { actions, skipped: [], notes, budgetPlan: plan, due, turnNumber, signs };
 }
 
-async function planDefenseOption(key, world, options) {
-  if (!world) return { actions: [], skipped: ['UN nema ministra odbrane.'], notes: [] };
+async function planDefenseOption(key, loadedWorld, options) {
+  if (!loadedWorld) return { actions: [], skipped: ['UN nema ministra odbrane.'], notes: [] };
+  const world = ['defense.generals', 'defense.armyBudgets'].includes(key)
+    ? await withoutSurplusArmies(loadedWorld, options) : loadedWorld;
   const params = options[key].params;
   switch (key) {
     case 'defense.createArmy': {
@@ -98,13 +101,17 @@ async function planDefenseOption(key, world, options) {
         world,
         member ? { ...params, maxArmies: Math.min(params.maxArmies, MEMBER_MAX_ARMIES) } : params,
         takenNames,
-        await loadPlannedArmyNames(world.simulationId, world.stateName, world.stateId)
+        await loadPlannedArmyNames(world.simulationId, world.stateName, world.stateId),
+        member ? MEMBER_MAX_ARMIES : await loadArmyRoster(world)
       );
     }
     case 'defense.armyBalance': {
       // Poslije izlaska iz KF formacije postepeno prelaze u glavnu vojsku (REQ-SW-752); tada nema obicnog rasporeda.
       const consolidation = await planMemberFormationConsolidation(world);
       if (consolidation.length) return { actions: consolidation, skipped: [], notes: ['Gasenje formacija iz vremena federacije.'] };
+      // Automatski napravljen visak vojski vraca se u glavnu vojsku i u ratu (REQ-SW-766).
+      const surplus = await planSurplusArmies(world);
+      if (surplus) return { ...surplus, skipped: [] };
       return planArmyBalance(
         await loadArmyBalanceInput(world.simulationId, world.armies, { atWar: world.enemies.size > 0 }),
         params,

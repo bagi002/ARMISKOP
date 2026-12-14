@@ -2457,7 +2457,7 @@ component "Ratna soba (kartice ratova, dosije rata, takticki pregled bitke,\ncar
 WarRoom590 --> Dossier587
 WarRoom590 --> DB : stateColor ucesnika
 ' REQ-SW-610: ratni hub
-component "Ratni hub (tabovi Aktivni / Mir u toku / Istorija, ?tab=,\nMoji ratovi u SP/MP, tab Bitke sa statusom runde; warHubUi)" as WarHub610
+component "Ratni hub (tabovi Aktivni / Mir u toku / Istorija, ?tab=,\nsvi ratovi + filter Moji ratovi u SP/MP, tab Bitke sa statusom runde; warHubUi)" as WarHub610
 component "warHubService (openNegotiationCount, peaceAwaitingPlayerIds,\nlastRound bitke)" as WarHubSvc610
 WarHub610 --> WarHubSvc610 : GET /wars, /wars/:id
 WarHubSvc610 --> NegService609 : otvoreni pregovori
@@ -3052,20 +3052,20 @@ Independence523 --> SecessionWar760 : decideIndependenceResponse
 SecessionForce760 --> SecessionWar760
 PremierPeace763 --> SecessionPeace763 : ko pregovara, ko izlazi
 
-' REQ-SW-766
-component "PeaceAgreementModal / mirovni pregovori" as PeaceUi766
-component "simulationWarPeaceRepository" as WarPeace766
-component "secessionSettlementRepository" as SecessionSettlement766
-component "simulationWarPeaceZoneRepository" as PeaceZones766
-PeaceUi766 --> WarPeace766 : obim i status republike
-PremierPeace763 --> WarPeace766 : primirje ili izricit ishod
-WarPeace766 --> SecessionSettlement766 : potpisnici, clanstvo, kriza
-WarPeace766 --> PeaceZones766 : povratak okupiranih zona
-component "Obracun bitke i teritorijalnog poraza" as Defeat766
-Defeat766 --> WarPeace766 : kapitulacija
+' REQ-SW-767
+component "PeaceAgreementModal / mirovni pregovori" as PeaceUi767
+component "simulationWarPeaceRepository" as WarPeace767
+component "secessionSettlementRepository" as SecessionSettlement767
+component "simulationWarPeaceZoneRepository" as PeaceZones767
+PeaceUi767 --> WarPeace767 : obim i status republike
+PremierPeace763 --> WarPeace767 : primirje ili izricit ishod
+WarPeace767 --> SecessionSettlement767 : potpisnici, clanstvo, kriza
+WarPeace767 --> PeaceZones767 : povratak okupiranih zona
+component "Obracun bitke i teritorijalnog poraza" as Defeat767
+Defeat767 --> WarPeace767 : kapitulacija
 
-component "Hronika / ChronicleLinks" as Chronicle767
-Chronicle767 --> SecessionSettlement766 : ishod nezavisnosti
+component "Hronika / ChronicleLinks" as Chronicle768
+Chronicle768 --> SecessionSettlement767 : ishod nezavisnosti
 
 ' REQ-SW-761 / 762 / 764: vlada u egzilu trosi budzet na gerilu
 component "exileBudgetService\n(prenos kasa prije vojnog budzeta)" as ExileBudget761
@@ -3095,5 +3095,12 @@ component "budgetProposalService\n(saturated -> invests=false)" as InfraProposal
 InfraFormula532 --> InfraCeiling759 : gornje granice ciljeva
 Infra718 --> InfraCeiling759 : cuvanje i visak do granice
 InfraProposal759 --> Infra718 : saturated
+
+' REQ-SW-766: broj vojski po scenariju i spajanje viska
+component "surplusArmyService\n(broj vojski iz scenarija, plan spajanja viska)" as Surplus766
+component "surplusArmyRepository\n(general, udio, novac i nabavka -> glavna vojska)" as SurplusRepo766
+DefensePlan751 --> Surplus766 : createArmy / armyBalance / generals / armyBudgets
+Surplus766 --> SurplusRepo766
+SurplusRepo766 --> DB
 
 @enduml
