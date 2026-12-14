@@ -2170,6 +2170,16 @@ node backend/scripts/repairKfConcessions253.js --apply
   drzave igraca odlucuju same. Ako ustanici gube rat, rjesenja nema.
 - Brojke su konstante u `shared/confederation/uprisingSettlementPolicy.js` i cekaju potvrdu vlasnika.
 
+### Prijem ustanika i poslije mira (REQ-SW-806, Issue #182)
+- Dok ustanici drze grad iz ustanka protiv clanice i nisu clanica, AI konfederacija i poslije mira trazi njihov prijem:
+  najvise jedna ponuda na 4 poteza, i to samo kada glasanje clanica moze proci.
+- Stepen raste sa svakim uzastopnim odbijanjem: ponuda prijema -> ponuda pod pritiskom (odnos -10) -> ultimatum.
+  Odbijen ili istekao ultimatum daje -25 odnosa i konfederaciji povod za rat (kao obican ultimatum).
+- AI ustanici pristaju kada imaju ukljucen pristup konfederaciji; pod pritiskom i uz odnos bar 0; na ultimatum i kada je
+  konfederacija bar 2 puta jaca. Drzava igraca dobija depesu "Ponuda prijema" i odlucuje sama.
+- Prihvatanjem nastaje zahtjev za pristup (doprinos iz `foreign.confederation` ustanika). Glasaju clanice po REQ-SW-797,
+  a na ponudu konfederacije AI clanica je za uz podrsku bar -25. Konstante: `shared/confederation/uprisingAdmissionPolicy.js`.
+
 ### Konfederacija i prekinut obracun (REQ-SW-722, REQ-SW-723)
 - Odnosi -> Konfederacija: uz svaku clanicu se vidi doprinos, UN i vojska koje joj KF dozvoljava.
 - Ako se server restartuje usred obracuna, AI faze tog poteza (premijer, ministri, generali, odgovori AI drzava)

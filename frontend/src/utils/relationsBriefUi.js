@@ -7,6 +7,7 @@ const DECISION_LABELS = Object.freeze({
   credit_offer: 'Ponude kredita',
   credit_request: 'Zahtjevi za kredit',
   confederation_join: 'Zahtjevi za pristup konfederaciji',
+  confederation_admission_offer: 'Ponude prijema u konfederaciju',
   confederation_join_vote: 'Glasanja o prijemu u konfederaciju',
   confederation_rights_demand: 'Zahtjevi clanica',
   confederation_rights_propose: 'Predlog uslova konfederaciji',

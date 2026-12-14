@@ -5225,6 +5225,21 @@ Negotiation796 -> Negotiation796 : signRound -> createPeaceAgreementRecord
 Negotiation796 -> Settlement795 : admitUprisingSettlement (clanstvo, doprinos iz foreign.confederation)
 participant "joinVoteService" as JoinVote797
 JoinVote797 -> Policy795 : tallyUprisingJoinVotes (napadnuta bez glasa, polovina ostalih)
+' REQ-SW-806: KF trazi prijem ustanika i poslije mira (Issue #182)
+participant "uprisingAdmissionService" as Admission806
+participant "uprisingAdmissionPolicy (shared)" as Policy806
+participant "pendingDecisionService" as Decision806
+participant "uprisingAdmissionExecutor" as Exec806
+Turn795 -> Admission806 : applyUprisingAdmissionTurn (poslije posredovanja)
+Admission806 -> Policy806 : admissionBlock, isAdmissionOfferDue (4 poteza)
+Admission806 -> JoinVote797 : loadJoinTally(initiative) -> canPass
+Admission806 -> Policy806 : resolveAdmissionStage (ponuda / pritisak / ultimatum)
+Admission806 -> Decision806 : confederation_admission_offer ustanicima [+ pritisak -10]
+Admission806 -> Decision806 : AI ustanici: decideAdmissionOffer -> answerPendingDecision
+note right of Decision806 : drzava igraca odgovara sama kroz depesu
+Decision806 -> Exec806 : potvrda -> confederation_join (initiative) + glasovi igraca
+Admission806 -> Admission806 : odbijen ultimatum -> ultimatum_rejected (povod za rat)
+note right of JoinVote797 : sledeci potez: KF odgovara na zahtjev, AI clanica za uz podrsku >= -25
 ' REQ-SW-786 / 787 / 788: teznja, pogodan trenutak i proglasenje bez cekanja
 participant "memberStanceScheduleService" as Stance788
 participant "concessionPressurePolicy" as Pressure788

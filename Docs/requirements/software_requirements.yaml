@@ -14817,3 +14817,36 @@
     applyFogOfWar (sponsoredIds). Pravilo vazi dok veza postoji: brisanjem
     veze ili apsorpcijom vlade (absorbed_into_state_id) magla se vraca.
     Vlada u egzilu ne dobija vidokrug sponzora ovim pravilom.
+
+- id: REQ-SW-806
+  name: Konfederacija aktivno trazi prijem ustanika i poslije mira
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #182. Dopuna REQ-SW-795, REQ-SW-796 i REQ-SW-797. Dok drzava nastala
+    ustankom protiv sadasnje clanice drzi bar jedan grad iz ustanka (teritorija
+    clanice), nije clanica nijedne konfederacije, opstala je bar 12 mjeseci i vise
+    ne ratuje sa napadnutom clanicom (mir ili drugi kraj rata), AI konfederacija
+    aktivno trazi njen prijem. Faza poteza applyUprisingAdmissionTurn (poslije
+    posredovanja) salje odluku confederation_admission_offer ustanicima najranije
+    4 poteza poslije prethodne (UPRISING_ADMISSION_INTERVAL_TURNS), i to samo kada
+    nema otvorenog zahtjeva za pristup ni ponude, ustanici nisu u ratu sa
+    konfederacijom i glasanje clanica na ponudu konfederacije moze proci. Stepen
+    raste sa uzastopnim odbijanjima ili istekom: ponuda prijema, pa ponuda pod
+    pritiskom (odnos konfederacije i ustanika -10,
+    UPRISING_ADMISSION_PRESSURE_RELATION, dogadjaj
+    confederation_admission_pressure), pa ultimatum; odbijen ili istekao ultimatum
+    daje ustanicima -25 odnosa i konfederaciji povod za rat (dogadjaj
+    ultimatum_rejected, kao REQ-SW-368). AI ustanici prihvataju kada imaju
+    ukljucen pristup konfederaciji u foreign.confederation (postojeca logika
+    pristupa), pod pritiskom i kada im je odnos sa konfederacijom bar 0, a na
+    ultimatum i kada konfederacija ima bar 2 puta vise vojnih poena
+    (UPRISING_ADMISSION_ULTIMATUM_STRENGTH); u ratu sa konfederacijom odbijaju.
+    Drzava igraca odlucuje sama kroz depesu. Prihvatanjem nastaje zahtjev za
+    pristup (confederation_join, initiative) uz doprinos iz foreign.confederation
+    ustanika, pa se ekonomska pravila i doprinos ne mijenjaju. O prijemu glasaju
+    clanice po REQ-SW-797 (napadnuta clanica bez glasa, dovoljna polovina
+    ostalih), ali na ponudu konfederacije AI clanica glasa za kada joj je
+    podrska bar -25 (UPRISING_INITIATIVE_SUPPORT_MIN) i nije u ratu sa
+    ustanicima. Brojke su konstante u
+    shared/confederation/uprisingAdmissionPolicy.js i cekaju potvrdu vlasnika.

@@ -35,7 +35,8 @@ const EVENT_KIND_LABELS = Object.freeze({
   diplomat_recalled: 'Diplomata se vratio',
   rights_demand_rejected: 'Odbijeni uslovi clanice',
   rights_demand_accepted: 'Prihvaceni uslovi clanice',
-  confederation_member_attitude: 'Stav KF prema clanici'
+  confederation_member_attitude: 'Stav KF prema clanici',
+  confederation_admission_pressure: 'Pritisak KF za prijem ustanika'
 });
 
 const OFFER_STATUS_LABELS = Object.freeze({

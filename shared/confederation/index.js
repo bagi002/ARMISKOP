@@ -25,3 +25,4 @@ export * from './secessionOpportunityPolicy.js';
 export * from './confederationWarJoinPolicy.js';
 export * from './confederationSecessionMilitaryPolicy.js';
 export * from './uprisingSettlementPolicy.js';
+export * from './uprisingAdmissionPolicy.js';
