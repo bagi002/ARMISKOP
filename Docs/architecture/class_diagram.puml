@@ -7570,6 +7570,7 @@ class MinistryDirectiveRegistry312 <<shared>> {
 }
 class IndustryDirectivePolicy312 <<shared>> {
   +INDUSTRY_DIRECTIVE_POLICY (6 ciljeva, 4 stila)
+  +prioritizeIndustryGoals(goals) : aktivno cuvanje nivoa prvo
   +maxPerFactory, maxNewFactoryCost
 }
 class IndustryMinisterPlanner312 <<shared>> {

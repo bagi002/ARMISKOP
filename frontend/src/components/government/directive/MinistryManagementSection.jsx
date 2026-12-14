@@ -58,7 +58,7 @@ function MinistryManagementSection({ simulationId, stateId, ministry, canEdit, r
             <DirectiveOverviewTab {...tabProps} rules={describeDirective(ministry, draft, record.input)}
               onReplace={directive.setDraft} onOpenTab={setTab} />
           ) : null}
-          {tab === 'goals' ? <DirectiveGoalsTab policy={spec.policy} goals={draft.goals} canEdit={canEdit} onChange={directive.update} /> : null}
+          {tab === 'goals' ? <DirectiveGoalsTab ministry={ministry} policy={spec.policy} goals={draft.goals} canEdit={canEdit} onChange={directive.update} /> : null}
           {tab === 'money' ? <DirectiveMoneyTab {...tabProps} input={record.input} /> : null}
           {tab === 'cities' ? <DirectiveCitiesTab {...tabProps} cities={cities} /> : null}
         </>

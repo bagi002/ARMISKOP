@@ -6570,7 +6570,10 @@
     (Uravnotezen, Cuvar, Zaposljavac, Profiter ili prilagodjen), najvise %
     budzeta Industrija po potezu, rezerva koju ne dira, najvise po fabrici u
     potezu, najvise za novu fabriku; ciljevi po prioritetu koji se mogu
-    ukljuciti, poredjati i imati prag: Cuvanje nivoa (XP potreban da
+    ukljuciti, poredjati i imati prag. Ukljuceno Cuvanje nivoa ima prednost
+    nad gradnjom i ostalim ulaganjima iz kase Industrija. Ostali ciljevi
+    zadrzavaju medjusobni redoslijed. Izvjestaj navodi fabrike kojima
+    nedostaje novca za cuvanje. Cuvanje nivoa (XP potreban da
     fabrika posle pada XP-a ovog poteza ne bude u fazi pada nivoa, tj. da
     ni sledeceg poteza ne bi pala i ne dobije oznaku "Pada nivo"; isto
     vazi za nivo koji ministar podigne; prvo najvise radnih mesta), Zaposljavanje (gradovi
@@ -6601,7 +6604,8 @@
     sta bi uradio sledeceg poteza, izracunato uzivo istim planerom kao
     potez, pojedinacna ulaganja na klik; precice ka ostalim karticama),
     "Ciljevi" (ukljuceni ciljevi kao kartice redom prioriteta sa brojem,
-    vidljivim opisom, strelicama za redosled, dugmetom za iskljucenje i
+    vidljivim opisom, strelicama za redosled (aktivno Cuvanje nivoa u industriji
+    ostaje prvo), dugmetom za iskljucenje i
     pragom kao klizac + broj; iskljuceni ciljevi ispod kao "+ dodaj" sa
     opisom), "Novac" (u kasi sada / stize ovog poteza - procena: deo
     ocekivanog prihoda sledeceg obracuna koji pripada kasi ministarstva po

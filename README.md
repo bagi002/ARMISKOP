@@ -1706,8 +1706,6 @@ Kada su ukljucene sve opcije upravljanja, drzava sama radi i radnje koje je rani
   teritorije na povezanim celijama ustupajuce strane; celije postaju zvanicna teritorija obnovljene drzave, a
   najveci grad postaje glavni. Obnovljena drzava ne mora biti ucesnik rata.
 
-- Pregled mandata ministara odvojeno prikazuje ciljeve stila i ulaganje viška. Čuvar čuva nivoe kao cilj stila, a ulaganje viška zavisi od stanja mandata (REQ-SW-506).
-
 ### Istorijska imena drzava (REQ-SW-709)
 - Scenario mape (`nameSchedule`) moze mijenjati ime drzave od neke godine i/ili posle dogadjaja: izlazak iz
   konfederacije (`independence`) ili federacija sa najvise 2 clanice (`federation_rump`). Uz ime se moze
@@ -2706,6 +2704,8 @@ Trka u naoruzanju: general prati druge drzave i susjede ne samo po poenima, nego
 General raspisuje tender samo kada za kategoriju nema nijedne ponude na marketu i odmah sam bira ponudu (prvo gotov proizvod, pa razvoj novog modela); bez prihvatljive ponude tender ceka rok (REQ-SW-504).
 
 Ministar odbrane racuna odnos snaga prema neprijatelju po poenima i po ljudstvu; kontranapad tek kada je drzava jaca po oba (REQ-SW-505).
+
+U industriji, ukljuceno Cuvanje nivoa ima prednost nad gradnjom i ulaganjem u rast (REQ-SW-312). Pregled mandata odvojeno prikazuje ciljeve stila i ulaganje viska.
 
 Ulaganje viska kase: posle ciljeva mandata ministri industrije, obrazovanja i infrastrukture ulazu ostatak budzeta (najvise 25% kase po potezu) u fazi "Ulaganje viska": prvo prva fabrika u gradu bez fabrike sa visokom nezaposlenoscu (REQ-SW-748), pa nivoi fabrika po povratu i nove fabrike gdje ima nezaposlenih, nivoi univerziteta i univerziteti u manjim gradovima, infrastruktura po rodjenima. Ogranicenje po fabrici/univerzitetu uvijek dozvoljava jedan pun nivo u potezu; u fazi viska se skidaju i limiti po gradu/fabrici/univerzitetu, da novac ne ostane zarobljen kad su obicni ciljevi vec ispunjeni (REQ-SW-506). Kada je trziste rada zategnuto (niska nezaposlenost), AI industrija samo cuva fabrike, premijer stavlja obrazovanje na Razvoj, industrija ne prima priliv viska, a zaglavljeni novac iz Industrije ide Obrazovanju. Infrastruktura i dalje raste: premijer svaki ciklus racuna raise_low/births po prosjeku (i najslabijem gradu) + razmak stila, nije fiksni prag (REQ-SW-532). Premijer svakoj kasi daje samo njenu zelju umanjenu za visak koji vec ima, a priliv preko svih zelja ide ministarstvima koja ga ulazu (industrija, obrazovanje, infrastruktura); ako niko nema invests, fallback je na civilna ministarstva — nikad Vojska ni Spoljni (REQ-SW-507, REQ-SW-549). U ratu Vojska prima priliv preko zelja samo dok kasa nije vec prezasicena; obrazovanje u fazi viska ulaze i djelimicni XP kad pun nivo ne stane u 25% kase. Vojska sa viskom novca posle sustizanja drugih cilja da bude najjaca (1.1 x najjaci susjed), samo kada popuna staje u pola raspolozivog novca i bez povecanja trazenog budzeta (REQ-SW-508); ministar odbrane ostatak nerasporedjenog novca prenosi vojskama po tezini (REQ-SW-509).
 

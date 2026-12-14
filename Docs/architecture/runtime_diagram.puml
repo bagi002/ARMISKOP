@@ -2408,7 +2408,7 @@ MinTurnRepo312 -> MinTurnRepo312 : refreshInvestedState -> pad XP-a fabrika i in
 loop industrija, infrastruktura, obrazovanje
   alt mandat ukljucen i postoji ministar
     MinTurn312 -> MinPlanner312 : planMinistry: ciljevi redom dok ima novca (obrazovanje ostavlja odrzavanje); cilj bez ulaganja dobija razlog u skipped
-    note right of MinPlanner312 : industrija keep_level: XP do prag / (1 - pad)^2,\npa fabrika posle pada XP-a nije u fazi "Pada nivo"
+    note right of MinPlanner312 : industrija radi ukljuceno keep_level prije rasta; XP do prag / (1 - pad)^2,\npa fabrika posle pada XP-a nije u fazi "Pada nivo"
     MinTurn312 -> MinPots312 : debitStateBudget(FACTORY / INFRASTRUCTURE / UNIVERSITY_INVESTMENT) po akciji
     MinTurn312 -> MinTurn312 : updateFactoryXp / insertFactory | updateCityInfrastructure | updateUniversityXp / insertUniversity
     MinTurn312 -> MinTurn312 : insertMinistryReport

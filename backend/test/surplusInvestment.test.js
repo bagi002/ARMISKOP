@@ -28,6 +28,18 @@ test('ministar industrije posle ciljeva ulaze visak, najvise udio kase po potezu
   assert.equal(surplusCost(off), 0);
 });
 
+test('industrija prvo cuva postojece fabrike i kada je gradnja prva u starom mandatu', () => {
+  const cities = [city(1, 30000, { factories: [{ ...factory(1), xp: 100 }] }), city(2, 20000, { factories: [] })];
+  const build = { key: 'new_factory', enabled: true, threshold: 10 };
+  const keep = { key: 'keep_level', enabled: true };
+  const directive = keeperOf('industry', { investSurplus: false, goals: [build, keep] });
+
+  const plan = (pot, goals = directive.goals) => planMinistry('industry', { pot, cities }, { ...directive, goals });
+  assert.deepEqual(plan(60000).actions.map((action) => action.goal), ['keep_level']);
+  assert.ok(plan(0).skipped.some((entry) => entry.goal === 'keep_level'));
+  assert.deepEqual(plan(60000, [build, { ...keep, enabled: false }]).actions.map((action) => action.goal), ['new_factory']);
+});
+
 test('ministri obrazovanja i infrastrukture ulazu visak kase', () => {
   const education = planMinistry('education', {
     pot: 3000000, upkeep: 0, cities: [city(1, 50000, { universities: [{ id: 1, name: 'Uni', xp: 0, level: 1 }] }), city(2, 20000, { universities: [] })]
