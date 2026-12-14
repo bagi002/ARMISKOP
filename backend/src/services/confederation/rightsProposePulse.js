@@ -1,83 +1,67 @@
 import { all } from '../../config/database.js';
 import { isRightsDemandPulse } from '../../../../shared/confederation/index.js';
+import { runExclusive } from '../../middleware/writeMutex.js';
 import { findMemberRules } from '../../repositories/confederation/confederationRulesRepository.js';
-import { listOpenDecisionsByKind } from '../../repositories/government/pendingDecisionRepository.js';
+import { findPendingDecision } from '../../repositories/government/pendingDecisionRepository.js';
 import { withTransaction } from '../../repositories/simulationWarWriteHelpers.js';
-import { findSimulationTurnNumber } from '../../repositories/simulationCityRepository.js';
+import { parsePositiveInteger } from '../simulationStatePayload.js';
 import { createPendingDecision } from '../government/pendingDecisionService.js';
+import { conflictError } from '../warErrors.js';
+import { loadRightsDemandAvailability } from './rightsDemandAvailability.js';
 
-// Dvogodisnji puls: igrac-clanica dobija depesu da predlozi uslove KF (REQ-SW-662).
-
-async function listPlayerMembers(simulationId) {
-  const rows = await all(
-    `SELECT m.member_state_id AS member_id, m.confederation_state_id AS confederation_id,
-            m.contribution_percent, mem.name AS member_name, kf.name AS confederation_name
-       FROM simulation_confederation_members m
-       INNER JOIN simulation_states mem ON mem.id = m.member_state_id
-       INNER JOIN simulation_states kf ON kf.id = m.confederation_state_id
-      WHERE m.simulation_id = ?
-        AND mem.player_id IS NOT NULL
-        AND mem.absorbed_into_state_id IS NULL
-        AND kf.absorbed_into_state_id IS NULL;`,
-    [simulationId]
-  );
-  return rows.map((row) => ({
-    memberId: Number(row.member_id),
-    confederationId: Number(row.confederation_id),
-    contributionPercent: Number(row.contribution_percent) || 0,
-    memberName: row.member_name,
-    confederationName: row.confederation_name
-  }));
+async function createProposal(simulationId, memberId, { member, window }) {
+  const rules = await findMemberRules(simulationId, memberId);
+  const { confederationId, confederationName, contributionPercent, memberName, turnNumber } = member;
+  const id = await createPendingDecision({
+    simulationId,
+    stateId: memberId,
+    post: 'foreign',
+    optionKey: 'foreign.confederation',
+    kind: 'confederation_rights_propose',
+    payload: {
+      confederationId, confederationName, memberId, memberName, contributionPercent, rules, rightsWindow: window,
+      currentContributionPercent: contributionPercent,
+      currentRules: rules
+    },
+    summary: `Predloži uslove ka ${confederationName} (${window === 'regular' ? 'dvogodišnji' : 'vanredni'} pregovor).`,
+    visibleTurn: turnNumber
+  });
+  return findPendingDecision(simulationId, id);
 }
 
-async function hasOpenRightsMail(simulationId, memberId) {
-  const [propose, demand] = await Promise.all([
-    listOpenDecisionsByKind(simulationId, 'confederation_rights_propose'),
-    listOpenDecisionsByKind(simulationId, 'confederation_rights_demand')
-  ]);
-  return propose.some((decision) => Number(decision.stateId) === memberId)
-    || demand.some((decision) => Number(decision.payload?.memberId) === memberId);
+async function openPlayerRightsProposal(simulationIdValue, memberIdValue) {
+  const simulationId = parsePositiveInteger(simulationIdValue, 'ID simulacije');
+  const memberId = parsePositiveInteger(memberIdValue, 'ID članice');
+  return runExclusive(() => withTransaction(async () => {
+    const availability = await loadRightsDemandAvailability(simulationId, memberId);
+    if (availability.draftId) return findPendingDecision(simulationId, availability.draftId);
+    if (!availability.window) throw conflictError(availability.reason, 'confederation_rights_window_closed');
+    return createProposal(simulationId, memberId, availability);
+  }));
 }
 
 async function createPlayerRightsProposals(simulationId) {
   const [calendar] = await all(
-    'SELECT start_year, current_year, current_month FROM simulations WHERE id = ?;',
+    'SELECT start_year AS startYear, current_year AS currentYear, current_month AS currentMonth FROM simulations WHERE id = ?;',
     [simulationId]
   );
-  if (!calendar || !isRightsDemandPulse({
-    startYear: Number(calendar.start_year),
-    currentYear: Number(calendar.current_year),
-    currentMonth: Number(calendar.current_month)
-  })) return 0;
-
-  const turnNumber = await findSimulationTurnNumber(simulationId);
-  const members = await listPlayerMembers(simulationId);
+  if (!calendar || !isRightsDemandPulse(calendar)) return 0;
+  const members = await all(
+    `SELECT m.member_state_id AS id FROM simulation_confederation_members m
+     JOIN simulation_states s ON s.id = m.member_state_id AND s.player_id IS NOT NULL
+     WHERE m.simulation_id = ?;`,
+    [simulationId]
+  );
   let created = 0;
-  for (const member of members) {
-    if (await hasOpenRightsMail(simulationId, member.memberId)) continue;
-    const rules = await findMemberRules(simulationId, member.memberId);
-    await withTransaction(() => createPendingDecision({
-      simulationId,
-      stateId: member.memberId,
-      post: 'foreign',
-      optionKey: 'foreign.confederation',
-      kind: 'confederation_rights_propose',
-      payload: {
-        confederationId: member.confederationId,
-        confederationName: member.confederationName,
-        memberId: member.memberId,
-        memberName: member.memberName,
-        currentContributionPercent: member.contributionPercent,
-        contributionPercent: member.contributionPercent,
-        currentRules: rules,
-        rules
-      },
-      summary: `Predlozi uslove ka ${member.confederationName} (dvogodisnji pregovor).`,
-      visibleTurn: turnNumber
-    }));
-    created += 1;
+  for (const { id } of members) {
+    await withTransaction(async () => {
+      const availability = await loadRightsDemandAvailability(simulationId, id);
+      if (availability.window !== 'regular') return;
+      await createProposal(simulationId, id, availability);
+      created += 1;
+    });
   }
   return created;
 }
 
-export { createPlayerRightsProposals };
+export { createPlayerRightsProposals, openPlayerRightsProposal };

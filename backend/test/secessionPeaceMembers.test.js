@@ -142,6 +142,12 @@ test('jasan teritorijalni poraz vraca republiku u konfederaciju i zatvara krizu'
     assert.equal(plan.actions.some((action) => action.action === 'declare_independence'), false);
     await assert.rejects(declareIndependence(simulationId, republic), { code: 'recent_reintegration' });
   }
+  const { actions: [request] } = await planAt(13);
+  assert.equal(request.action, 'rights_demand');
+  const { sendAiRightsDemand } = await import('../src/services/confederation/aiRightsDemandService.js');
+  const { answerPendingDecision } = await import('../src/services/government/pendingDecisionService.js');
+  const demandId = await sendAiRightsDemand(simulationId, republic, request);
+  await answerPendingDecision(simulationId, federation, demandId, 'reject');
   assert.equal((await planAt(14)).actions[0].action, 'declare_independence');
   const members = await all('SELECT confederation_state_id FROM simulation_confederation_members WHERE member_state_id = ?;', [republic]);
   assert.deepEqual(members, [{ confederation_state_id: federation }]);

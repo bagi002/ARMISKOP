@@ -11567,7 +11567,8 @@
     premijer moze dati kontra-doprinos. Odbijanje pogorsava odnos
     (RELATION_DELTAS.rightsDemandRejected). Pravilo:
     shared/confederation/rightsDemandPolicy.js; izvrsilac u
-    cabinetDecisionExecutors; AI settle u INCOMING_KINDS.
+    cabinetDecisionExecutors; AI settle u INCOMING_KINDS. Vanredni termin uređuje
+    REQ-SW-776.
 
 - id: REQ-SW-615
   name: Tudje drzave za igraca kao diplomatski pregled
@@ -12552,7 +12553,7 @@
     odluke prosljedjuje contributionPercent i rules iz tijela zahtjeva u
     applyRightsDemandCounter, tako da demand na KF nosi vrijednosti koje je
     igrac unio (ne pocetni payload depese); isto vazi za kontru KF na zahtjev
-    clanice (REQ-SW-614).
+    clanice (REQ-SW-614). Igrač može i sam otvoriti formu po REQ-SW-776.
 
 - id: REQ-SW-664
   name: Tok i odgovor na predlog uslova konfederaciji
@@ -14517,3 +14518,17 @@
     racuna se posebno jer vec mijenja odnose. Clanicu koju vodi igrac odlucuje
     igrac. Uslov mira i opstanka od 12 mjeseci i potrebne 2/3 glasova ostaju.
     Konfederacija ostaje van ranije zapocetog rata i moze ponuditi posredovanje.
+
+- id: REQ-SW-776
+  name: Vanredni zahtjevi republike prema konfederaciji
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #153. Redovni dvogodišnji termin važi za sve članice. Vanredni
+    termin je dostupan uz odnos prema konfederaciji najviše -30 i težnju
+    ka nezavisnosti najmanje 70, ako je od posljednjeg zahtjeva istom paru
+    prošlo najmanje četiri poteza. Novi zahtjev čeka kraj prethodnog.
+    AI koristi postojeće planiranje prava i čeka ishod vanrednog zahtjeva
+    prije odluke o otcjepljenju. Igrač članice ili GM sa kartice
+    Odnosi > Konfederacija otvara postojeći predlog ili započinje novi,
+    pa u formi bira doprinos i prava. Zahtjev i odgovor idu postojećim putem.

@@ -3977,7 +3977,11 @@ participant "createPlayerRightsProposals" as Pulse662
 participant "pendingDecision" as Pend614
 participant "foreign.consent / AI settle" as Consent614
 participant "relationRepository" as Rel614
-AiRep614 -> Foreign614 : januar godine start+2k (puls)
+AiRep614 -> Foreign614 : redovni ili vanredni termin
+participant "Dostupnost zahtjeva (REQ-SW-776)" as Window776
+Foreign614 -> Window776 : provjeri termin, stav i razmak
+Mem662 -> Pulse662 : Odnosi / Konfederacija / Predloži uslove
+Pulse662 -> Window776 : koristi otvoreni predlog ili provjeri termin
 Foreign614 -> Pend614 : confederation_rights_demand (AI)
 Pulse662 -> Pend614 : confederation_rights_propose (igrac)
 Mem662 -> Pend614 : POST confirm {contributionPercent, rules}
