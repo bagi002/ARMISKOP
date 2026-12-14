@@ -4605,8 +4605,20 @@ end
 group REQ-SW-742 turn read cache
   Backend -> Backend : withTurnReadCache(runNextTurn)
   Backend -> DB : poziv van konteksta obracuna (paralelan API) ide direktno, bez kesa
-  Backend -> DB : all(SELECT) samo ako nema pogotka; run brise kes (prije i poslije)
+  Backend -> DB : all(SELECT) samo ako nema pogotka; run brise citanja pogodjenih tabela (prije i poslije, REQ-SW-791)
   Backend -> Backend : pogodak vraca kopije redova; CURRENT_TIMESTAMP/RANDOM se ne kesiraju
+end
+
+' REQ-SW-791..793: ubrzanje obrade poteza
+group REQ-SW-791..793 brzi potez
+  Backend -> DB : loadTurnReadSchema (strani kljucevi i trigeri)
+  Backend -> Backend : cachedTurnLoad(kljuc, ucitavac) - biljezi procitane tabele
+  alt nema upisa u te tabele
+    Backend -> Backend : zajednicki zamrznut rezultat
+  else tabela promijenjena, ROLLBACK ili DDL
+    Backend -> DB : ponovno ucitavanje
+  end
+  Backend -> Backend : withoutArmyView(general) - izmjena vojske bez prikaza za API
 end
 
 ' REQ-SW-563: mir vs prednost

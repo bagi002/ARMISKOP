@@ -10355,7 +10355,8 @@
     i naredbe sa nepoznatim tipom parametra se ne kesiraju; van poteza kesa nema.
     (2) sqlite3.verbose() (stack trace uz svaki poziv, oko 10% trajanja) se
     ukljucuje samo sa ARMISKOP_SQLITE_VERBOSE=1; poruke gresaka se ne mijenjaju.
-    Redosled poziva, AI odluke i upisi ostaju nepromijenjeni.
+    Redosled poziva, AI odluke i upisi ostaju nepromijenjeni. Pravilo
+    ponistavanja (upis brise sve) zamjenjuje REQ-SW-791.
 
 - id: REQ-SW-563
   name: Mir ne zamrzava pobjedu zbog kase ili starog gubitka
@@ -14517,3 +14518,46 @@
     racuna se posebno jer vec mijenja odnose. Clanicu koju vodi igrac odlucuje
     igrac. Uslov mira i opstanka od 12 mjeseci i potrebne 2/3 glasova ostaju.
     Konfederacija ostaje van ranije zapocetog rata i moze ponuditi posredovanje.
+
+- id: REQ-SW-791
+  name: Ponistavanje kesa poteza po tabelama
+  status: In Review
+  refines: REQ-044
+  description: >
+    Issue #159. Dopunjava REQ-SW-742. Upis brise iz kesa poteza samo citanja koja
+    pominju tabelu u koju se pise ili tabelu koju taj upis moze posredno
+    promijeniti. Zavisnosti se citaju iz stvarne seme baze na pocetku obracuna:
+    strani kljucevi sa akcijom (ON DELETE/ON UPDATE, kroz sve nivoe) i tabele
+    koje pominje triger. Cijeli kes brisu ROLLBACK, promjena seme i svaka
+    naredba koja se ne prepozna; BEGIN, COMMIT, SAVEPOINT i RELEASE ne brisu
+    nista. Poslije promjene seme, uz VIEW u bazi ili ako sema nije ucitana, svaki
+    upis brise sve. Citanje tokom kojeg je pogodjena tabela mijenjana se ne cuva.
+    Ishod poteza je isti, bajt po bajt. Upise drugog procesa u istu bazu kes ne
+    vidi do kraja obracuna, pa se skripte popravki pokrecu dok potez ne traje.
+
+- id: REQ-SW-792
+  name: Zajednicki izvedeni podaci u obracunu poteza
+  status: In Review
+  refines: REQ-044
+  description: >
+    Issue #159. cachedTurnLoad(kljuc, ucitavac) u toku poteza pamti rezultat
+    cistog ucitavaca dok se ne upise u neku od tabela koje je stvarno procitao;
+    tabele se biljeze same, i kroz ugnijezdene ucitavace. Ucitavac koji upisuje
+    ili cita sat/RANDOM se ne pamti, a van poteza se ucitava svaki put. Rezultat
+    je zamrznut: pokusaj izmjene baca gresku. Koriste ga nacionalni sastav
+    gradova, jurisdikcije vlada u egzilu, mapa za ekonomiju, prihodi drzava,
+    fabrike, prikaz gradova, bonusi vlade, zone i odrzavanje vojski, UN mjere
+    drzave, kandidati za vladu i uskladjivanje gradova koje nije nista upisalo.
+
+- id: REQ-SW-793
+  name: Potez bez suvisnih citanja i racuna
+  status: In Review
+  refines: REQ-044
+  description: >
+    Issue #159. (1) Izmjene vojske koje izda AI general ne grade prikaz vojske za
+    API, jer ga general ne koristi; popravka strukture jedinica ostaje, a API
+    pozivi i dalje vracaju cijeli prikaz. (2) Procjena odrzavanja jedne drzave
+    cita samo njene stekove, istim redom kao ranije. (3) Nacionalni sastav grada
+    se upisuje jednom naredbom. (4) Slobodan kapacitet se racuna jednom po firmi
+    i kategoriji, a granicne celije jednom po rasporedu avijacije. Ishod poteza
+    ostaje isti, bajt po bajt.

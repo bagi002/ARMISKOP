@@ -4,10 +4,16 @@ import { resolveExileStateIds } from '../../models/simulationCityEconomyModel.js
 import { loadStateNationalityMap } from '../nationality/nationalityCatalogRepository.js';
 import { loadCityCompositions } from '../simulationCityNationalityRepository.js';
 import { findSimulationMap } from '../simulationMapRepository.js';
+import { cachedTurnLoad } from '../../config/turnReadCache.js';
 
 // Jurisdikcija vlada u egzilu (REQ-SW-697): Map(exileStateId -> stateId | null) i skup vlada u egzilu.
 async function loadExileJurisdictions(simulationId, loadedMap = undefined) {
-  const map = loadedMap === undefined ? await findSimulationMap(simulationId) : loadedMap;
+  if (loadedMap !== undefined) return readExileJurisdictions(simulationId, loadedMap);
+  return cachedTurnLoad(`exileJurisdictions:${simulationId}`, async () =>
+    readExileJurisdictions(simulationId, await findSimulationMap(simulationId)));
+}
+
+async function readExileJurisdictions(simulationId, map) {
   if (!map) return { exileStateIds: new Set(), jurisdictionOf: new Map() };
   const stateRows = await all(
     `SELECT id FROM simulation_states

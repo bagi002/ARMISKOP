@@ -1,5 +1,5 @@
 import { all, run } from '../config/database.js';
-import { findSimulationArmyStructureById } from './simulationArmyStructureReadRepository.js';
+import { presentChangedArmy } from './simulationArmyViewScope.js';
 import {
   ensureArmyGroupInSimulation,
   ensureArmyInSimulation,
@@ -123,7 +123,7 @@ async function createSimulationArmyGroup(simulationId, armyId, payload) {
     await applyArmyGroupNaming(simulationId, armyId);
   });
 
-  return findSimulationArmyStructureById(simulationId, armyId);
+  return presentChangedArmy(simulationId, armyId);
 }
 
 async function updateSimulationArmyGroup(simulationId, armyId, groupId, payload) {
@@ -162,7 +162,7 @@ async function updateSimulationArmyGroup(simulationId, armyId, groupId, payload)
     throw error;
   }
 
-  return findSimulationArmyStructureById(simulationId, armyId);
+  return presentChangedArmy(simulationId, armyId);
 }
 
 async function deleteSimulationArmyGroup(simulationId, armyId, groupId) {
@@ -178,7 +178,7 @@ async function deleteSimulationArmyGroup(simulationId, armyId, groupId) {
     await applyArmyGroupNaming(simulationId, armyId);
   });
 
-  return findSimulationArmyStructureById(simulationId, armyId);
+  return presentChangedArmy(simulationId, armyId);
 }
 
 export { createSimulationArmyGroup, deleteSimulationArmyGroup, updateSimulationArmyGroup };
