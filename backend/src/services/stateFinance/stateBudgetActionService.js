@@ -36,7 +36,7 @@ async function updateStateBudgetShares(simulationIdValue, stateIdValue, payload)
   if (resolved.plan.changed) await saveBudgetShares(state.id, resolved.plan.shares);
   // Rucna izmjena pregazi premijera do njegovog sledeceg redovnog ciklusa (REQ-SW-412).
   await lockGovernmentBudget(state.id, await findSimulationTurnNumber(simulation.id));
-  return { budgets: await presentStateBudgets(state.id, forecast), corrected: resolved.plan.changed };
+  return { budgets: await presentStateBudgets(simulation.id, state.id, forecast), corrected: resolved.plan.changed };
 }
 
 function normalizeTransfer(payload) {
@@ -54,13 +54,13 @@ function normalizeTransfer(payload) {
 // Rucni prenos sredstava izmedju kasa iste drzave; ukupan budzet se ne menja.
 async function transferStateBudgetPot(simulationIdValue, stateIdValue, payload) {
   const transfer = normalizeTransfer(payload);
-  const { state, forecast } = await loadBudgetContext(simulationIdValue, stateIdValue);
+  const { simulation, state, forecast } = await loadBudgetContext(simulationIdValue, stateIdValue);
   try {
     await transferBetweenPots(state.id, transfer.from, transfer.to, transfer.amount);
   } catch (error) {
     throw conflictError(error.message, 'insufficient_budget');
   }
-  return { budgets: await presentStateBudgets(state.id, forecast) };
+  return { budgets: await presentStateBudgets(simulation.id, state.id, forecast) };
 }
 
 export { transferStateBudgetPot, updateStateBudgetShares };

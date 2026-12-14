@@ -1557,6 +1557,8 @@ Drzava koju vodi AI premijer razvija se i od nule:
 
 - Ministar industrije (stilovi Uravnotezen i Zaposljavac) gradi novu fabriku u gradovima sa visokom nezaposlenoscu, najvise jednu po gradu u potezu, prvo u gradovima bez fabrike.
 - Ministar obrazovanja (stilovi Uravnotezen i Razvoj) gradi prvi univerzitet u najvecem gradu; iz njega stizu inzenjeri za ministre i premijera.
+- Dok drzava nema univerzitet, kasa Obrazovanje cuva namjensku rezervu i ima prednost u prilivu posle obaveza, i u ratu
+  (REQ-SW-758). Kartica Budzeti pokazuje koliko je rezervisano, koliko fali i zasto uplata eventualno izostaje.
 - Premijer prvo podesava mandate ministara, pa pravi budzet, i ponovo primjenjuje stil kada stil dobije nove ciljeve (postojece AI drzave ih dobijaju same u sledecem potezu).
 - Nova ili rasformirana vojska pokrece vanredni budzetski ciklus.
 - AI vlada ne gomila novac: ministar u potezu smije potrositi 75-80% kase (Uravnotezen) ili 90-95% (aktivni stilovi), gradi novu fabriku kada dizanje nivoa ne prolazi ogranicenje po fabrici (podrazumijevano 150.000), a obrazovanje gradi univerzitete u vise gradova odjednom.

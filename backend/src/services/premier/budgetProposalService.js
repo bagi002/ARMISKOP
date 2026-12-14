@@ -47,10 +47,10 @@ function potAlreadyFunded(desired, balance, mandatoryNext, cycleTurns) {
   return spareBalance(balance, mandatoryNext, cycleTurns) > Math.max(desired, 1) * 2;
 }
 
-function resolveMinistryInvests(ministry, option, input, plan, desired, balance, mandatoryNext, cycleTurns) {
+function resolveMinistryInvests(ministry, option, input, plan, alreadyFunded) {
   if (option.params?.investSurplus === false) return false;
   if (plan.idleCash || plan.laborTight) return false;
-  if (potAlreadyFunded(desired, balance, mandatoryNext, cycleTurns)) return false;
+  if (alreadyFunded) return false;
   if (ministry === 'industry') {
     const employment = (option.params?.goals ?? []).find((goal) => goal.key === 'employment' && goal.enabled);
     const threshold = Number(employment?.threshold);
@@ -79,20 +79,24 @@ async function ministryDesire(ministry, context, stateId, cap, currentIncome, ba
   const directive = { ...option.params, enabled: true, budgetSharePercent: 100, reserve: 0, investSurplus: false };
   const plan = planMinistry(ministry, { ...input, pot: cap + (input.upkeep ?? 0) }, directive);
   const saving = plan.spent > 0 ? null : savingDesire(ministry, input, directive, incomeCycle);
-  const desired = saving ? Math.max(0, saving.desired - (Number(balance) || 0)) : Math.min(cap, plan.spent);
-  const invests = resolveMinistryInvests(ministry, option, input, plan, desired, balance, mandatoryNext, cycleTurns);
+  // Prvi univerzitet (REQ-SW-736, REQ-SW-758): kasa Obrazovanje ima prednost u ostatku priliva dok ministar ne skupi cijenu.
+  const spare = spareBalance(balance, mandatoryNext, cycleTurns);
+  const priority = ministry === 'education'
+    ? resolveFirstUniversityPriority({ cities: input.cities, directive: option.params, spare })
+    : null;
+  const wanted = saving ? Math.max(0, saving.desired - (Number(balance) || 0)) : Math.min(cap, plan.spent);
+  // Usred stednje zelja je ono sto fali do cilja, a rezerva se ne racuna kao visak koji pokriva zelju.
+  const desired = priority ? Math.max(priority.need, saving ? 0 : wanted - spare) : wanted;
+  const alreadyFunded = !priority && potAlreadyFunded(desired, balance, mandatoryNext, cycleTurns);
+  const invests = resolveMinistryInvests(ministry, option, input, plan, alreadyFunded);
   const reasons = saving ? [`stedi za: ${saving.label}`] : topGoalReasons(plan);
   if (!invests && (plan.laborTight || plan.idleCash)) {
     reasons.unshift(ministry === 'industry'
       ? 'trziste rada zategnuto: priliv viska ide obrazovanju'
       : 'kasa ima zaglavljeni visak: priliv viska ide obrazovanju');
-  } else if (!invests && potAlreadyFunded(desired, balance, mandatoryNext, cycleTurns)) {
+  } else if (alreadyFunded) {
     reasons.unshift('kasa vec pokriva zelju viskom: bez novog priliva za ulaganje');
   }
-  // Prvi univerzitet (REQ-SW-736): kasa Obrazovanje ima prednost u ostatku priliva dok ministar ne skupi cijenu.
-  const priority = ministry === 'education'
-    ? resolveFirstUniversityPriority({ cities: input.cities, directive: option.params, spare: spareBalance(balance, mandatoryNext, cycleTurns) })
-    : null;
   return { desired, reasons, invests, input, priority };
 }
 

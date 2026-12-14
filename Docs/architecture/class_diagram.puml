@@ -11747,4 +11747,14 @@ class MemberWeaponLimitsUi757 <<module>> {
 }
 MemberWeaponLimitsUi757 --> WeaponLimitPolicy754 : effectiveWeaponLimits
 
+' REQ-SW-758
+class FirstUniversityReserveService758 {
+  +withFirstUniversityReserve(simulationId, stateId, budgets)
+}
+class FirstUniversityPolicy758 <<module>> {
+  +resolveFirstUniversityReserve() : target, reserved, missing, blockedReason
+  +resolveFirstUniversityPriority() : need, target, reserved
+}
+FirstUniversityReserveService758 --> FirstUniversityPolicy758
+
 @enduml

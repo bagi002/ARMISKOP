@@ -18,6 +18,23 @@ function CoverageLine({ coverage }) {
   );
 }
 
+// Namjenska rezerva kase Obrazovanje dok drzava stedi za prvi univerzitet (REQ-SW-758).
+function UniversityReserve({ reserve }) {
+  if (!reserve) return null;
+  const percent = Math.min(100, Math.floor((reserve.reserved / reserve.target) * 100));
+  return (
+    <div className="budget-pot-coverage">
+      <div className="budget-pot-coverage-head">
+        <span>Rezervisano za prvi univerzitet</span>
+        <strong>{formatEur(reserve.reserved)} od {formatEur(reserve.target)}</strong>
+      </div>
+      <div className="budget-meter"><span style={{ width: `${percent}%` }} /></div>
+      <small>{reserve.missing > 0 ? `Fali jos ${formatEur(reserve.missing)}` : 'Novac za gradnju je skupljen'}</small>
+      {reserve.reason ? <small>{reserve.reason}</small> : null}
+    </div>
+  );
+}
+
 // Jedan namenski budzet: stanje, pokrivenost obaveza, procenat priliva (klizac) i procena posle obracuna.
 function StateBudgetPotTile({ entry, share, expectedIncome, canEdit, onShareChange }) {
   const meta = resolvePotMeta(entry.key);
@@ -34,6 +51,7 @@ function StateBudgetPotTile({ entry, share, expectedIncome, canEdit, onShareChan
       <strong className={`budget-pot-balance ${entry.balance < 0 ? 'is-bad' : ''}`}>{formatEur(entry.balance)}</strong>
       <p className="budget-pot-pays">{meta.pays}</p>
       <CoverageLine coverage={coverage} />
+      <UniversityReserve reserve={entry.universityReserve} />
       <div className="budget-pot-share">
         <label htmlFor={`pot-share-${entry.key}`}>Procenat priliva</label>
         <div className="budget-pot-share-row">
