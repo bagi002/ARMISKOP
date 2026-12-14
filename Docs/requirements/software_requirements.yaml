@@ -14016,3 +14016,21 @@
     sljedeceg nivoa i vazece ogranicenje, uz napomenu kada je podignuto zbog
     manjka radnika (npr. "vec ulozeno 90.000 EUR, ukupno 212.000 EUR je vise od
     ogranicenja po univerzitetu 200.000 EUR").
+
+- id: REQ-SW-748
+  name: U fazi viska prva fabrika u gradu bez fabrike ima prednost pred nadogradnjama
+  status: In Review
+  refines: REQ-003
+  description: >
+    Issue #37 (vlasnik je 14.12.2026 prepustio izbor realnijeg rjesenja). U
+    fazi "Ulaganje viska" ministra industrije (REQ-SW-506) redoslijed je:
+    (1) prva fabrika u svakom gradu bez ijedne fabrike cija je nezaposlenost
+    bar prag cilja "Nova fabrika" (ako je ukljucen, inace 10%) i koji ima bar
+    cetvrtinu posade nove fabrike nezaposlenih (375 od 1.500), po broju
+    nezaposlenih i prioritetu gradova, dok ima novca i dok cijena prve fabrike
+    nije iznad maxNewFactoryCost; (2) nadogradnje fabrika po najboljem
+    povratu; (3) nove fabrike u ostalim gradovima sa nezaposlenima. Razlog:
+    nova fabrika otvara posao tamo gdje ga nema, a nadogradnja siri vec
+    zaposlen grad. Ciljevi mandata (Zaposljavanje po cijeni radnog mjesta i
+    nezaposlenosti) i pravilo zategnutog trzista (visak ne siri kapacitete)
+    ostaju isti.
