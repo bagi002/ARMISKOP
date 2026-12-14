@@ -1,5 +1,5 @@
 import { all, run } from '../../config/database.js';
-import { INDEPENDENCE_STATUS, SECESSION_BORDER_CLAUSES, SECESSION_OUTCOMES } from '../../../../shared/confederation/index.js';
+import { INDEPENDENCE_STATUS, REINTEGRATION_PEACE_TURNS, SECESSION_BORDER_CLAUSES, SECESSION_OUTCOMES } from '../../../../shared/confederation/index.js';
 import { applyStateColorScheduleTurn } from '../../services/stateNames/stateColorScheduleService.js';
 import { conflictError, validationError } from '../../services/warErrors.js';
 import { findConfederationMembership, insertConfederationMember } from '../cabinet/cabinetLookupRepository.js';
@@ -58,13 +58,13 @@ async function loadSecessionSettlement(simulationId, warId, payload, participant
   return crisis;
 }
 
-async function hasReintegratedThisTurn(simulationId, confederationId, republicId, turnNumber) {
+async function hasRecentReintegration(simulationId, confederationId, republicId, turnNumber) {
   const [row] = await all(
     `SELECT 1 FROM simulation_independence_crises c
      JOIN simulation_wars w ON w.id = c.war_id AND w.simulation_id = c.simulation_id
      WHERE c.simulation_id = ? AND c.confederation_state_id = ? AND c.republic_state_id = ?
-       AND c.war_outcome = 'reintegration' AND w.end_turn_number = ? LIMIT 1;`,
-    [simulationId, confederationId, republicId, turnNumber]
+       AND c.war_outcome = 'reintegration' AND w.end_turn_number > ? LIMIT 1;`,
+    [simulationId, confederationId, republicId, turnNumber - REINTEGRATION_PEACE_TURNS]
   );
   return Boolean(row);
 }
@@ -99,4 +99,4 @@ async function resolveSecessionSettlement(crisis, outcome) {
   ]);
 }
 
-export { hasReintegratedThisTurn, loadSecessionSettlement, resolveSecessionSettlement, restoreMembership, snapshotSecessionMembership };
+export { hasRecentReintegration, loadSecessionSettlement, resolveSecessionSettlement, restoreMembership, snapshotSecessionMembership };

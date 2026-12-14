@@ -1,6 +1,6 @@
 import { all, run } from '../src/config/databaseConnection.js';
 import { findIndependenceCrisis } from '../src/repositories/confederation/independenceCrisisRepository.js';
-import { hasReintegratedThisTurn, restoreMembership } from '../src/repositories/confederation/secessionSettlementRepository.js';
+import { hasRecentReintegration, restoreMembership } from '../src/repositories/confederation/secessionSettlementRepository.js';
 import { findConfederationMembership } from '../src/repositories/cabinet/cabinetLookupRepository.js';
 import { adjustRelation, setRelationValue } from '../src/repositories/diplomacy/relationRepository.js';
 import { backupDatabase } from './liveCities/backupDatabase.js';
@@ -22,7 +22,7 @@ async function loadRepair() {
   const [battle] = await all('SELECT id FROM simulation_battles WHERE war_id = ? LIMIT 1;', [WAR]);
   if (simulation?.turn_number !== TURN || war?.status !== 'active' || war.start_turn_number !== TURN || battle
     || crisis?.warId !== WAR || crisis.declaredTurn !== TURN || crisis.republicStateId !== CROATIA
-    || crisis.confederationStateId !== FEDERATION || membership || !await hasReintegratedThisTurn(SIM, FEDERATION, CROATIA, TURN)) {
+    || crisis.confederationStateId !== FEDERATION || membership || !await hasRecentReintegration(SIM, FEDERATION, CROATIA, TURN)) {
     throw new Error('Stanje partije ne odgovara ponovnom otcjepljenju na potezu 111.');
   }
   return crisis;

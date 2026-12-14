@@ -3060,7 +3060,7 @@ component "simulationWarPeaceZoneRepository" as PeaceZones767
 PeaceUi767 --> WarPeace767 : obim i status republike
 PremierPeace763 --> WarPeace767 : primirje ili izricit ishod
 WarPeace767 --> SecessionSettlement767 : potpisnici, clanstvo, kriza
-Independence523 --> SecessionSettlement767 : provjera poteza povratka
+Independence523 --> SecessionSettlement767 : provjera 12 poteza od povratka
 note right of SecessionSettlement767 : Izvjestaj AI ponude prikazuje okupirane celije i prag (#127).
 WarPeace767 --> PeaceZones767 : povratak okupiranih zona
 component "Obracun bitke i teritorijalnog poraza" as Defeat767

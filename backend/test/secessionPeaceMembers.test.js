@@ -118,9 +118,19 @@ test('jasan teritorijalni poraz vraca republiku u konfederaciju i zatvara krizu'
   const [agreement] = await all('SELECT signed_turn_number FROM simulation_war_peace_agreements WHERE war_id = ?;', [warId]);
   assert.equal(agreement.signed_turn_number, 2);
 
-  // Na potezu povratka nema novog otcjepljenja (Issue #129); odbijanje ne dira clanstvo.
-  await run('UPDATE simulations SET turn_number = 2 WHERE id = ?;', [simulationId]);
-  await assert.rejects(declareIndependence(simulationId, republic), { code: 'recent_reintegration' });
+  // 12 poteza od povratka (potez 2) nema novog otcjepljenja (Issue #129); odbijanje ne dira clanstvo.
+  const { FOREIGN_SUPPORT_HANDLERS } = await import('../src/services/foreign/foreignSupportHandlers.js');
+  const world = { simulationId, stateId: republic, enemies: new Map(), holderByCell: new Map(), relationOf: () => -72 };
+  const planAt = async (turnNumber) => {
+    await run('UPDATE simulations SET turn_number = ? WHERE id = ?;', [turnNumber, simulationId]);
+    return FOREIGN_SUPPORT_HANDLERS['foreign.confederation'].plan(world, { leaveRelation: -20, leaveForKinState: false, contributionPercent: 10 });
+  };
+  for (const turnNumber of [2, 3, 13]) {
+    const plan = await planAt(turnNumber);
+    assert.equal(plan.actions.some((action) => action.action === 'declare_independence'), false);
+    await assert.rejects(declareIndependence(simulationId, republic), { code: 'recent_reintegration' });
+  }
+  assert.equal((await planAt(14)).actions[0].action, 'declare_independence');
   const members = await all('SELECT confederation_state_id FROM simulation_confederation_members WHERE member_state_id = ?;', [republic]);
   assert.deepEqual(members, [{ confederation_state_id: federation }]);
 });
