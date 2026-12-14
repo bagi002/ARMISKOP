@@ -1,5 +1,6 @@
 import { ENGINEER_SKILLS } from '../../../../shared/education/index.js';
 import { describeLabor, resolveNeededSkillWeights, resolveRationalizationFactor, weightsDiffer } from '../../../../shared/government/index.js';
+import { loadGovernmentWorkStateIds } from '../../repositories/confederationMembershipRepository.js';
 import { countStateFactories, listStateUniversities, loadStateSkillLevels } from '../../repositories/education/educationFocusRepository.js';
 import { attempt } from '../general/generalReport.js';
 import { loadStateLaborMarket } from '../government/ministryPlannerInput.js';
@@ -11,10 +12,11 @@ function describeWeights(weights) {
 }
 
 async function planEducationFocus(world, params) {
-  const universities = await listStateUniversities(world.simulationId, world.stateId);
+  const coveredStateIds = [...await loadGovernmentWorkStateIds(world.simulationId, world.stateId)];
+  const universities = await listStateUniversities(world.simulationId, coveredStateIds);
   if (!universities.length) return { actions: [], skipped: [], notes: ['Drzava nema univerzitet.'] };
-  const levels = await loadStateSkillLevels(world.simulationId, world.stateId, params.includeUnemployed);
-  const factoryCount = await countStateFactories(world.simulationId, world.stateId);
+  const levels = await loadStateSkillLevels(world.simulationId, coveredStateIds, params.includeUnemployed);
+  const factoryCount = await countStateFactories(world.simulationId, coveredStateIds);
   const labor = await loadStateLaborMarket(world.simulationId, world.stateId);
   const rationalizationFactor = resolveRationalizationFactor(labor, params.rationalizationUnemploymentPercent ?? 5);
   const target = resolveNeededSkillWeights(levels, factoryCount, params, { rationalizationFactor });

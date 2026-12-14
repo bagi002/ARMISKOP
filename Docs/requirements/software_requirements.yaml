@@ -8743,7 +8743,10 @@
     vjestine po fabrici drzave; tezina je 10 x korist / najveca korist
     (najmanje zadata). Univerzitet drzave cija se tezina neke vjestine
     razlikuje bar za prag dobija nove tezine postojecim tokom izmjene
-    univerziteta. Panel mandata prikazuje plan i izvjestaj.
+    univerziteta. Savezna opcija obuhvata univerzitete, fabrike i inzenjere
+    konfederacije i svih njenih clanica, kao opseg mandata iz REQ-SW-461.
+    Nezaposleni se, kada su ukljuceni, broje po drzavi rada. Panel mandata
+    prikazuje plan i izvjestaj.
 
 - id: REQ-SW-453
   name: Nove jedinice po teskom naoruzanju i potraznja pusaka

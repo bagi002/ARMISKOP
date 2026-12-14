@@ -1753,7 +1753,7 @@ package "Samostalnost drzave (REQ-SW-443..453)" {
   component "foreignTreatyHandler (najava raskida saveza, REQ-SW-445)\nforeignUnProposals + foreignUnProposalPolicy\n(+ Helpers/Plans, REQ-SW-446/447/565/597)\n(mandat/strana/missionMode, sankcije, embargo, PK, ukidanje)" as ForeignAuto445
   component "generalProcurementPlanner + generalRetirePlanner\n(tender, otkaz ugovora koji kasni, zastarjelo iz zone Rezerve;\nprazan retire → skipped napomena REQ-SW-726;\nnove jedinice po teskom naoruzanju, REQ-SW-448..450, REQ-SW-453, REQ-SW-726)\ngeneralProcurementRepository" as GeneralAuto448
   component "defenseArmyBalancePlanner + defenseArmyBalanceRepository\n(defense.armyBalance: prebacivanje jedinica, brisanje prazne vojske, REQ-SW-451)" as DefenseAuto451
-  component "educationFocusPolicy + educationFocusHandler\n+ educationFocusRepository (education.focus, REQ-SW-452)" as EducationAuto452
+  component "educationFocusPolicy + educationFocusHandler\n+ educationFocusRepository (education.focus, REQ-SW-452)\n(opseg: drzava i njene clanice)" as EducationAuto452
 }
 PremierTurn410 --> PremierAuto443
 PremierAuto443 --> Mandate375 : createPendingDecision + answerPendingDecision(confirm)
