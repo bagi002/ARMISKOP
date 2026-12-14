@@ -1,4 +1,5 @@
 import { all } from '../config/database.js';
+import { cachedTurnLoad } from '../config/turnReadCache.js';
 import { loadUnMemberMetricsForState } from './simulationUnMemberMetricsRepository.js';
 import { buildUnPolicyForMember, createDefaultUnPolicy } from './simulationUnPolicyRules.js';
 import { mapUnResolutionRulesByResolutionId } from './simulationUnResolutionRuleRepository.js';
@@ -27,7 +28,12 @@ async function listEnforceableUnResolutionRows(simulationId) {
   );
 }
 
-async function resolveUnMemberPolicyState(simulationId, stateId) {
+// Mjere UN-a za drzavu: u potezu se ponovo racunaju tek kada se promijene clanstvo, rezolucije ili metrike (REQ-SW-792).
+function resolveUnMemberPolicyState(simulationId, stateId) {
+  return cachedTurnLoad(`unMemberPolicy:${simulationId}:${Number(stateId)}`, () => readUnMemberPolicyState(simulationId, stateId));
+}
+
+async function readUnMemberPolicyState(simulationId, stateId) {
   const [membershipRow] = await all(
     `
       SELECT id

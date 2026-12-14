@@ -3,7 +3,7 @@ import { clearUnitOrders, sendSubtreeToCities } from './simulationArmyFormationM
 import { FORMATION_TRANSITION_TURNS } from '../../../shared/weapons/armyReadinessPolicy.js';
 import { ARMY_ZONE, FORMATION_STATUS, resolveGroupZone, resolveGroupZones } from '../../../shared/weapons/armyReserveGroups.js';
 import { listLockedGroupIds } from './simulationBattleEngagementQueries.js';
-import { findSimulationArmyStructureById } from './simulationArmyStructureReadRepository.js';
+import { presentChangedArmy } from './simulationArmyViewScope.js';
 import { resolveDescendantGroupIds } from './simulationArmyStructureGroupTree.js';
 import { findSimulationTurnNumber } from './simulationArmyReserveRepository.js';
 import { resolveTransitTurns } from '../../../shared/government/index.js';
@@ -62,7 +62,7 @@ async function setSimulationArmyGroupFormation(simulationId, armyId, groupId, { 
     throw new Error('Akcija mora biti "reserve" ili "activate".');
   }
 
-  return findSimulationArmyStructureById(simulationId, armyId);
+  return presentChangedArmy(simulationId, armyId);
 }
 
 async function completeFormationTransitions(simulationId, nextTurnNumber) {

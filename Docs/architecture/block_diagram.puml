@@ -1964,9 +1964,16 @@ component "defenseGoalPlanner\n(prepare_attack najblizoj vojsci;\nkontranapad po
 component "generalSectorPlanner\n(prepare_attack: okupljanje na granici)" as Sectors474
 component "phaseCache\n(AsyncLocalStorage; mapa, susjedstvo, gradovi,\njedinice, poeni, stekovi generala)\n+ SQLite WAL (REQ-SW-476/562)" as PhaseCache476
 PeaceFlow472 --> WarEnd472
-component "turnReadCache\n(kes SELECT-a vezan za AsyncLocalStorage kontekst obracuna;\nupis iz bilo kojeg konteksta ga brise;\nverbose() samo uz ARMISKOP_SQLITE_VERBOSE=1)\n(REQ-SW-742)" as TurnReadCache742
+component "turnReadCache\n(kes SELECT-a vezan za AsyncLocalStorage kontekst obracuna;\nupis iz bilo kojeg konteksta brise citanja pogodjenih tabela;\nverbose() samo uz ARMISKOP_SQLITE_VERBOSE=1)\n(REQ-SW-742)" as TurnReadCache742
 NextTurnService --> TurnReadCache742 : withTurnReadCache(obracun + AI faze)
-TurnReadCache742 --> DB : all (promasaj) / run (brise kes)
+TurnReadCache742 --> DB : all (promasaj) / run (brise pogodjene tabele)
+component "turnReadCacheSchema\n(strani kljucevi i trigeri -> pogodjene tabele)\n(REQ-SW-791)" as TurnReadCacheSchema791
+component "turnLoadMemo\n(cachedTurnLoad: zajednicki izvedeni podaci)\n(REQ-SW-792)" as TurnLoadMemo792
+component "simulationArmyViewScope\n(AI general bez prikaza vojske za API)\n(REQ-SW-793)" as ArmyViewScope793
+TurnReadCache742 --> TurnReadCacheSchema791
+TurnReadCache742 --> TurnLoadMemo792
+TurnReadCacheSchema791 --> DB : sema
+NextTurnService --> ArmyViewScope793 : faza generala
 WarPrep474 --> WarPlanDb474 : save | clear
 DefenseGoals475 --> WarPlanDb474 : world.warPlan
 DefenseGoals475 --> Sectors474 : cilj prepare_attack

@@ -1,6 +1,7 @@
 import { all } from '../config/database.js';
 import { resolveGovernmentBonuses } from '../../../shared/government/index.js';
 import { listSimulationGovernmentPosts, listStateGovernmentPosts } from './simulationGovernmentRepository.js';
+import { cachedTurnLoad } from '../config/turnReadCache.js';
 
 const EMPTY_BONUSES = Object.freeze({});
 
@@ -20,7 +21,11 @@ async function findSimulationTurn(simulationId) {
 }
 
 // Bonusi vlade svih drzava simulacije (REQ-SW-308): Map(stateId -> { [bonusKey]: vrednost }).
-async function loadSimulationGovernmentBonuses(simulationId) {
+function loadSimulationGovernmentBonuses(simulationId) {
+  return cachedTurnLoad(`governmentBonuses:${simulationId}`, () => readSimulationGovernmentBonuses(simulationId));
+}
+
+async function readSimulationGovernmentBonuses(simulationId) {
   const turnNumber = await findSimulationTurn(simulationId);
   const postsByState = new Map();
   for (const post of await listSimulationGovernmentPosts(simulationId)) {
@@ -40,7 +45,7 @@ async function loadStateGovernment(stateId) {
 
 async function loadStateGovernmentBonuses(stateId) {
   if (stateId === null || stateId === undefined) return EMPTY_BONUSES;
-  return (await loadStateGovernment(Number(stateId))).bonuses;
+  return cachedTurnLoad(`stateGovernmentBonuses:${Number(stateId)}`, async () => (await loadStateGovernment(Number(stateId))).bonuses);
 }
 
 function bonusesOf(bonusMap, stateId) {
