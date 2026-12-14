@@ -24,7 +24,7 @@ const INFRASTRUCTURE_GOALS = Object.freeze([
 
 const INFRASTRUCTURE_STYLES = Object.freeze({
   balanced: { label: 'Uravnotezen', hint: 'cuva i dize zaostale', budgetSharePercent: 75, goals: ['keep_level', 'raise_low'] },
-  keeper: { label: 'Cuvar', hint: 'samo sprecava propadanje', budgetSharePercent: 30, goals: ['keep_level'] },
+  keeper: { label: 'Cuvar', hint: 'cuva nivo infrastrukture', budgetSharePercent: 30, goals: ['keep_level'] },
   builder: { label: 'Graditelj', hint: 'gradi za rast stanovnistva', budgetSharePercent: 90, goals: ['keep_level', 'raise_low', 'births'] }
 });
 
