@@ -14187,6 +14187,19 @@
     zabranjen tip se ne raspisuje tender, a rod cije je kljucno naoruzanje
     zabranjeno (npr. avijacija) se ne planira osim od zatecenog naoruzanja.
 
+- id: REQ-SW-757
+  name: Pregled limita po tipu naoruzanja za sve clanice
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #106. Dopuna REQ-SW-754 i REQ-SW-673. Odnosi -> Konfederacija (na
+    clanici i na samoj KF) ima karticu Limiti po tipu naoruzanja: red po
+    clanici kojoj KF dozvoljava vojsku, kolona po tipu, sa limitom (do N,
+    zabranjeno ili bez limita) i trenutnim brojem komada. Otvorena drzava je
+    prva i istaknuta; naoruzanje iznad limita je crveno. Clanice bez prava na
+    vojsku su navedene ispod tabele. confederationMembers u odgovoru API-ja
+    nosi weaponCounts po clanici.
+
 - id: REQ-SW-758
   name: Namjenska rezerva za prvi univerzitet
   status: In Review
