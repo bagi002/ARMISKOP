@@ -14426,3 +14426,21 @@
     napada (najviše 30 gradova po vojsci). General sektorima sa tom oznakom
     prvima među napadima dodjeljuje snage; odbrana ostaje ispred napada.
     Članica konfederacije i dalje samo brani i oslobađa (REQ-SW-753).
+
+- id: REQ-SW-771
+  name: Konfederacija ne osvaja teritoriju u ratu u kome ne ucestvuje
+  status: In Review
+  refines: REQ-041
+  description: >
+    Issue #149. Dopunjava REQ-SW-348, REQ-SW-527 i REQ-SW-769. Konfederacija
+    ima neprijatelje samo iz ratova u kojima je aktivni ucesnik; rat koji
+    clanica vodi sama (npr. ustanak podignut prije njenog povratka u
+    konfederaciju) ne daje neprijatelje konfederaciji. Zato njene jedinice ne
+    zauzimaju celije ustanika, a plijen clanice iz tog rata ostaje clanici.
+    Dok ustanak protiv clanice traje, vojska konfederacije smije prolaziti
+    kroz teritoriju ustanika, jer je konfederacija smatra teritorijom svoje
+    clanice; prolaz ne vazi za vojske drugih clanica. Kada konfederacija udje
+    u taj rat, vaze obicna pravila rata i federalnog plijena. Skripta
+    backend/scripts/repairUprisingTerritory253.js vraca ustanicima celije
+    koje je konfederacija greskom oduzela u partiji 253 (bez --apply samo
+    ispisuje plan; prije upisa pravi kopiju baze).

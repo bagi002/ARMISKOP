@@ -11900,4 +11900,14 @@ class UprisingGoalRepository770 <<module>> {
 }
 UprisingGoalService770 --> UprisingGoalRepository770
 UprisingGoalService770 ..> ClaimGoalPlanner711 : priorityCityIds
+
+' REQ-SW-771
+class MovementRelations771 <<module>> {
+  +loadMovementRelations(simulationId): enemies samo iz ratova ucesnika
+}
+class UprisingConfederation771 <<module>> {
+  +listConfederationUprisings(simulationId, filter)
+}
+MovementRelations771 --> UprisingConfederation771 : prolaz kroz teritoriju ustanika
+
 @enduml

@@ -3123,4 +3123,9 @@ DefensePlan751 --> Surplus766 : createArmy / armyBalance / generals / armyBudget
 Surplus766 --> SurplusRepo766
 SurplusRepo766 --> DB
 
+' REQ-SW-771
+component "movementRelationsRepository\n(rat clanice nije rat konfederacije)" as Relations771
+component "uprisingConfederationRepository" as Uprisings771
+Relations771 --> Uprisings771 : prolaz kroz teritoriju ustanika
+
 @enduml

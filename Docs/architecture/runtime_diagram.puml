@@ -5096,4 +5096,12 @@ end
 Def750 -> Surplus766 : defense.generals / armyBudgets: withoutSurplusArmies
 
 note over Surplus766 : Preraspodjela vojski gasi praznu vojsku nakon prenosa svih zaliha (#128).
+
+' REQ-SW-771: konfederacija van ustanka protiv clanice
+participant "movementRelationsRepository" as Relations771
+participant "uprisingConfederationRepository" as Uprisings771
+Relations771 -> Relations771 : neprijatelji konfederacije samo iz njenih ratova
+Relations771 -> Uprisings771 : listConfederationUprisings(activeOnly)
+Relations771 -> Relations771 : passage[konfederacija] += ustanici (bez osvajanja)
+
 @enduml
