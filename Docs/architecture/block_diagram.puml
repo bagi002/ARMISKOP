@@ -1802,6 +1802,10 @@ ConfRulesUi611 --> ConfRules611 : HTTP
 ConfRules611 --> ConfRulesPolicy611
 ConfRules611 --> DB : simulation_confederation_members.un_allowed / army_allowed / army_limit (vojnici)
 
+component "Dostupnost vanrednog zahtjeva republike" as RightsWindow776
+component "Plan zahtjeva AI / otvaranje forme igrača" as RightsEntry776
+RightsEntry776 --> RightsWindow776 : redovni termin, stav i istorija zahtjeva
+
 ' REQ-SW-614 / REQ-SW-646: AI republika trazi budzet/prava; pregled obaveza
 component "rightsDemandPolicy\n(isRightsDemandPulse, planMemberRightsDemand,\nkontra-doprinos)" as RightsDemand614
 component "confederationBalancePolicy\n(decideRightsDemand: klima clanica,\nminimalna prava, opstanak KF)" as Balance668
