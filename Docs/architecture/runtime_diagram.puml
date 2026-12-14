@@ -5001,6 +5001,14 @@ General756 -> GuerrillaRoom764 : loadPlanningWeaponRoom
 GuerrillaRoom764 --> General756 : samo puske; prva jedinica od 100
 Phases761 -> Uprising762 : meta tek nezavisna -> dovoljno 10% poena
 
+' REQ-SW-765: odnos KoV prema RV i PVO
+participant "branchPointsRepository" as BranchPoints765
+participant "branchBalancePolicy" as BranchBalance765
+General756 -> BranchPoints765 : loadBranchPoints (drzava)
+BranchPoints765 --> General756 : { land, air }
+General756 -> BranchBalance765 : plan roda, manjak, modernizacija
+BranchBalance765 --> General756 : RV i PVO najvise do KoV / 3; 0 ispod 1000 KoV
+
 ' REQ-SW-758: prikaz rezerve za prvi univerzitet
 participant "presentStateBudgets" as Budgets758
 participant "firstUniversityReserveService" as Reserve758

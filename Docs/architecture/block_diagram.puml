@@ -3061,6 +3061,13 @@ ExileBudget761 --> ExileBudgetPolicy761
 WeaponAi756 --> GuerrillaRoom764 : loadPlanningWeaponRoom
 GuerrillaRoom764 --> WeaponRepo754 : limit KF
 
+' REQ-SW-765: KoV prema RV i PVO 3:1
+component "branchBalancePolicy\n(3:1 po poenima, bar 1000 KoV)" as BranchBalance765
+component "branchPointsRepository\n(poeni KoV i RV+PVO drzave)" as BranchPoints765
+component "generalForceMix / procurement / modernize / logistics planner" as GeneralPlanners765
+GuerrillaRoom764 --> BranchPoints765 : branchPoints
+GeneralPlanners765 --> BranchBalance765 : rod, komadi, modernizacija
+
 ' REQ-SW-758: namjenska rezerva za prvi univerzitet
 component "firstUniversityReserveService\n(rezervisano, fali, razlog na prikazu budzeta)" as UniReserve758
 component "StateBudgetPotTile\n(kasa Obrazovanje)" as PotTile758

@@ -1745,6 +1745,11 @@ Kada su ukljucene sve opcije upravljanja, drzava sama radi i radnje koje je rani
 - Kupuje samo puske; prva gerilska jedinica nastaje od 100 pusaka. Isto vazi i na pocetku ustanka, do 3 jedinice.
 - Drzava koja je proglasila nezavisnost u zadnjih 8 poteza je laksa meta: za ustanak je dovoljno 10% njene snage.
 
+### Odnos KoV prema RV i PVO kod AI drzava (REQ-SW-765)
+- AI general prvo gradi kopnenu vojsku: avioni, helikopteri i PVO zajedno imaju najvise trecinu poena KoV (3:1).
+- Drzava ili republika sa manje od 1000 poena KoV ne formira RV i PVO. Zateceno naoruzanje ostaje.
+- Izvjestaj generala navodi zasto RV i PVO cekaju. Rucna kupovina igraca nije ogranicena.
+
 ### Limiti po tipu naoruzanja clanice (REQ-SW-754..756)
 - Uz limit vojnika KF zadaje i najvise komada po tipu. Od najlakseg ka najtezem ustupku (potrebna spremnost KF):
   oklopna vozila 25%, artiljerija 30%, PVO 35%, tenkovi 42%, helikopteri 50%, avioni 65%.

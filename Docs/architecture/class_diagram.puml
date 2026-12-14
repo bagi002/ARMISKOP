@@ -11787,6 +11787,22 @@ ExileBudgetService761 --> ExileBudgetPolicy761
 GuerrillaWeaponRoom764 --> GuerrillaWeaponPolicy764
 GuerrillaWeaponRoom764 --> MemberWeaponLimitRepository754
 
+' REQ-SW-765
+class BranchBalancePolicy765 <<module>> {
+  +LAND_PER_AIR_POINT = 3
+  +MIN_LAND_POINTS = 1000
+  +canFormAirBranch(balance)
+  +resolveAirPointRoom(balance)
+  +resolveAirPieceRoom(army, category)
+  +capAirGaps(army, gaps)
+  +describeBranchBalance(balance)
+}
+class BranchPointsRepository765 {
+  +loadBranchPoints(simulationId, stateId)
+}
+GuerrillaWeaponRoom764 --> BranchPointsRepository765
+BranchPointsRepository765 --> BranchBalancePolicy765 : AIR_CATEGORIES
+
 ' REQ-SW-758
 class FirstUniversityReserveService758 {
   +withFirstUniversityReserve(simulationId, stateId, budgets)

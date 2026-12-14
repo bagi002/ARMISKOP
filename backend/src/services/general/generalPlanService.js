@@ -1,5 +1,5 @@
 import {
-  GENERAL_RUN_ORDER, activeUnits, buildBudgetRequest, explainHierarchy, explainRefill, hasSectorDeficit, planBranches, planBuy, planModernize, planMoveFight, planRecruit, planRefill,
+  GENERAL_RUN_ORDER, activeUnits, buildBudgetRequest, describeBranchBalance, explainHierarchy, explainRefill, hasSectorDeficit, planBranches, planBuy, planModernize, planMoveFight, planRecruit, planRefill,
   planReorganize, planReserveMoves, planRetire, applyForcePlan
 } from '../../../../shared/military/index.js';
 import { adaptGuerrillaRecruit, findMandateOption, generalPost } from '../../../../shared/government/index.js';
@@ -64,6 +64,11 @@ async function loadGeneralContext(simulationId, armyId, stateId, { offers = fals
 
 // Trka u naoruzanju (REQ-SW-503): mjere u kojima drzava zaostaje i plan rodova koji ih sustize.
 function raceNotes(army) {
+  const balance = describeBranchBalance(army.branchPoints);
+  return [...(balance ? [balance] : []), ...forceNotes(army)];
+}
+
+function forceNotes(army) {
   const plan = army.forceUnits?.length ? `; plan novih jedinica: ${army.forceUnits.map((type) => resolveUnitTypeLabel(type) ?? type).join(', ')}` : '';
   const lead = army.forceGrowth ? [`Rast iz viska novca: vojska raste i iznad cilja susjeda${plan}.`]
     : army.forceLead ? [`Vodstvo: visak novca vojske - cilj je biti najjaci u susjedstvu${plan}.`] : [];

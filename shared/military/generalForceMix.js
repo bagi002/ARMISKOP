@@ -1,12 +1,13 @@
 import { PERSONNEL_LIMITS, STAFFING_TABLE, WEAPON_CATEGORY_ORDER, resolveDefaultPersonnel } from '../weapons/unitFormationPolicy.js';
 import { describeRaceLag } from './armsRacePolicy.js';
+import { AIR_UNIT_TYPES, canFormAirBranch, resolveAirPieceRoom } from './branchBalancePolicy.js';
 import { resolveForceTarget } from './generalForceTarget.js';
 import { growWithSurplus } from './generalForceSurplus.js';
 import { resolveFormationGaps } from './generalProcurementPlanner.js';
 import { HEAVY_UNIT_TYPES, resolveReserveSoldierNeeds } from './generalReserveNeeds.js';
 
 // Sastav vojske generala (REQ-SW-498): svaka nova jedinica je rod koji najvise zaostaje za ciljnim udjelom,
-// a RV (avijacija) i PVO moraju postojati u svakoj vojsci. Rod nastaje od kupljenog naoruzanja u Rezervi.
+// a RV (avijacija) i PVO se prave tek kada to dozvoli odnos prema KoV (REQ-SW-765). Rod nastaje od kupljenog naoruzanja u Rezervi.
 const FORCE_MIX = Object.freeze({
   infantry: 0.26, mechanized: 0.16, armored: 0.1, artillery: 0.12, air_defense: 0.12, aviation: 0.14, helicopter: 0.1
 });
@@ -57,9 +58,11 @@ function isWeaponBlocked(army, category) {
 function isObtainable(army, unitType) {
   const key = HEAVY_UNIT_TYPES.find((entry) => entry.unitType === unitType)?.category;
   if (!key) return true;
-  const blocked = isWeaponBlocked(army, key);
-  if (!blocked && (!army.offers || army.offers[key])) return true;
   const perHundred = STAFFING_TABLE[unitType]?.[key] ?? 0;
+  if (AIR_UNIT_TYPES.includes(unitType) && !canFormAirBranch(army.branchPoints)) return false;
+  // Odnos KoV prema RV i PVO mora da primi bar najmanju jedinicu (REQ-SW-765).
+  const blocked = isWeaponBlocked(army, key) || resolveAirPieceRoom(army, key) * 100 < PERSONNEL_LIMITS.min * perHundred;
+  if (!blocked && (!army.offers || army.offers[key])) return true;
   const held = (army.reserveCounts?.[key] ?? 0) + (army.pendingByCategory?.[key] ?? 0);
   return perHundred > 0 && Math.floor((held * 100) / perHundred) >= PERSONNEL_LIMITS.min;
 }
@@ -131,10 +134,11 @@ function resolveForceTenders(army, world) {
   const lags = world ? resolveRaceLags(resolveForceTarget(world).race) : {};
   const open = new Set(army.openTenderCategories ?? []);
   return HEAVY_UNIT_TYPES.filter(({ unitType, category }) => !open.has(category) && !isWeaponBlocked(army, category) && !isObtainable(army, unitType)
+    && resolveAirPieceRoom(army, category) > 0
     && ((REQUIRED_TYPES.includes(unitType) && counts[unitType] === 0) || (lags[unitType] ?? 0) > 0))
     .map(({ unitType, category }) => {
       const held = (army.reserveCounts?.[category] ?? 0) + (army.pendingByCategory?.[category] ?? 0);
-      return { unitType, category, quantity: Math.min(army.weaponRoom?.[category] ?? Infinity, Math.max(1, unitWeapons(unitType)[category] - held)) };
+      return { unitType, category, quantity: Math.min(army.weaponRoom?.[category] ?? Infinity, resolveAirPieceRoom(army, category), Math.max(1, unitWeapons(unitType)[category] - held)) };
     });
 }
 

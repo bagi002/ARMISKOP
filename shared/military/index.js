@@ -9,6 +9,9 @@ export {
 export { hasSectorDeficit, planMoveFight } from './generalMoveFightPlanner.js';
 export { buildAirPosts, planPeaceAirDeployment, planWarAirRebase } from './generalAirPlanner.js';
 export { activeUnits, planRecruit, planRefill } from './generalLogisticsPlanner.js';
+export {
+  AIR_CATEGORIES, AIR_UNIT_TYPES, LAND_PER_AIR_POINT, MIN_LAND_POINTS, canFormAirBranch, describeBranchBalance, resolveAirPointRoom
+} from './branchBalancePolicy.js';
 export { planRetire } from './generalRetirePlanner.js';
 export { explainHierarchy, explainRefill } from './generalPlanNotes.js';
 export { planReorganize } from './generalOrganizationPlanner.js';
@@ -16,7 +19,8 @@ export { planReserveMoves } from './generalReservePlanner.js';
 export { resolveActiveTarget } from './generalNeighborThreat.js';
 export { planBranches } from './generalBranchPlanner.js';
 export { fitsBrigade, planHierarchy } from './generalHierarchyPlanner.js';
-export { planBuy, planModernize, resolveFormationGaps, resolveFormationNeeds } from './generalProcurementPlanner.js';
+export { planBuy, resolveFormationGaps, resolveFormationNeeds } from './generalProcurementPlanner.js';
+export { planModernize } from './generalModernizePlanner.js';
 export { buildBudgetRequest } from './generalBudgetRequest.js';
 export { CELLS_PER_BASE_UNIT, resolveForceRifles, resolveForceTarget } from './generalForceTarget.js';
 export { RACE_DIMENSIONS, describeRaceLag, resolveArmsRace } from './armsRacePolicy.js';

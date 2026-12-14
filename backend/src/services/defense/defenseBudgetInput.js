@@ -21,13 +21,13 @@ async function loadExpectedMilitaryIncome(simulationId, stateId) {
   return Math.max(0, splitIncomeByShares(expectedIncome, await loadBudgetShares(stateId))[STATE_BUDGET.MILITARY] ?? 0);
 }
 
-async function loadArmyRequest(simulationId, armyId, offers, obligations, weaponRoom) {
+async function loadArmyRequest(simulationId, armyId, offers, obligations, planningRoom) {
   const world = await loadGeneralWorld(simulationId, armyId);
   if (!world) return { mandatory: obligations.total, fill: 0, growth: 0 };
   const army = await loadGeneralArmy(simulationId, armyId);
   army.offers = offers;
-  // Bez novca za naoruzanje koje KF clanici ne dozvoljava (REQ-SW-756).
-  army.weaponRoom = weaponRoom;
+  // Bez novca za naoruzanje koje KF clanici ne dozvoljava (REQ-SW-756) ni za RV i PVO preko odnosa 3:1 (REQ-SW-765).
+  Object.assign(army, planningRoom);
   applyForcePlan(army, world, { allowLead: false });
   army.referencePrices = resolveReferencePrices();
   const request = buildBudgetRequest(army, world, obligations);
@@ -45,12 +45,12 @@ async function loadDefenseBudgetInput(world, reserveCost = 0) {
   const offers = await loadBestOffers(world.simulationId, world.stateId);
   const goalsById = new Map(world.armies.map((army) => [army.armyId, army.goals]));
   const armies = [];
-  const { weaponRoom } = await loadPlanningWeaponRoom(world.simulationId, world.stateId);
+  const planningRoom = await loadPlanningWeaponRoom(world.simulationId, world.stateId);
   for (const budget of budgets) {
     const owed = obligations.get(budget.armyId) ?? EMPTY_OBLIGATIONS;
     armies.push({
       armyId: budget.armyId, name: budget.name, balance: budget.balance, percent: budget.percent, obligations: owed.total,
-      request: await loadArmyRequest(world.simulationId, budget.armyId, offers, owed, weaponRoom),
+      request: await loadArmyRequest(world.simulationId, budget.armyId, offers, owed, planningRoom),
       atWar: world.enemies.size > 0,
       attack: (goalsById.get(budget.armyId) ?? []).some((goal) => isAttackGoal(goal.kind))
     });

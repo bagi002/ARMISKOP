@@ -14262,6 +14262,22 @@
     ustanka dok taj rat traje i dok drzava nema 3 jedinice; tada pocinje
     izgradnja redovne vojske po REQ-SW-498.
 
+- id: REQ-SW-765
+  name: KoV prema RV i PVO 3:1, RV i PVO se formiraju zadnji
+  status: In Review
+  refines: REQ-046
+  description: >
+    Issue #116. Mijenja REQ-SW-498 (RV i PVO vise nisu obavezni prvi rodovi) i
+    dopunjuje REQ-SW-397, REQ-SW-404, REQ-SW-503 i REQ-SW-515. Poeni aviona,
+    helikoptera i PVO drzave (sa Rezervom i neisporucenim ugovorima) najvise su
+    trecina poena KoV (jedinice, bez Rezerve). Drzava, pa i republika, sa manje
+    od 1000 poena KoV ne formira nijednu jedinicu RV i PVO, ni od oruzja iz
+    Rezerve. Ogranicenje vazi za plan novih jedinica, kupovinu, popunu, tender,
+    modernizaciju i zahtjev za budzet AI generala. U jednom potezu se prvo
+    kupuje za KoV, a avioni zadnji. Zateceno naoruzanje iznad odnosa ostaje, a
+    novo ide u KoV dok se odnos ne popravi. Izvjestaj navodi zasto RV i PVO
+    cekaju. Rucna kupovina igraca nije ogranicena.
+
 - id: REQ-SW-758
   name: Namjenska rezerva za prvi univerzitet
   status: In Review

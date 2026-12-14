@@ -3,9 +3,11 @@ import { all } from '../../config/database.js';
 import { cachedInPhase } from '../../repositories/cache/phaseCache.js';
 import { loadStateWeaponRoom } from '../../repositories/confederation/memberWeaponLimitRepository.js';
 import { findSimulationMap } from '../../repositories/simulationMapRepository.js';
+import { loadBranchPoints } from '../../repositories/general/branchPointsRepository.js';
 import { loadExileJurisdictions } from '../../repositories/exile/exileJurisdictionRepository.js';
 
-// Naoruzanje koje drzava smije da planira: limit KF (REQ-SW-756), a vlada u egzilu samo puske (REQ-SW-764).
+// Naoruzanje koje drzava smije da planira: limit KF (REQ-SW-756), a vlada u egzilu samo puske (REQ-SW-764),
+// uz poene KoV i RV+PVO za odnos rodova (REQ-SW-765).
 async function isExileState(simulationId, stateId) {
   const map = await cachedInPhase(`simulationMap:${simulationId}`, () => findSimulationMap(simulationId));
   if (!map || map.holders.includes(Number(stateId))) return false;
@@ -35,7 +37,9 @@ async function loadPlanningWeaponRoom(simulationId, stateId) {
   const room = await loadStateWeaponRoom(simulationId, stateId);
   const exile = await isExileState(simulationId, stateId);
   const guerrilla = usesGuerrillaWeapons({ exile, ...(exile ? {} : await loadInsurgency(simulationId, stateId)) });
-  return { guerrilla, weaponRoom: guerrilla ? restrictGuerrillaWeaponRoom(room) : room };
+  return {
+    guerrilla, weaponRoom: guerrilla ? restrictGuerrillaWeaponRoom(room) : room, branchPoints: await loadBranchPoints(simulationId, stateId)
+  };
 }
 
 export { loadPlanningWeaponRoom };
