@@ -1335,7 +1335,7 @@ EconomyTurn -> CitySeed: syncSimulationCities
 EconomyTurn -> EconomyTurn: Porez 1/2 EUR + profit fabrika na stanju pre promjena (profit = radnici x 1.5, srazmerno popunjenosti)
 EconomyTurn -> EconomyTurn: racionalizacija R: radna mesta = kapacitet x (1-R), profit = min(kapacitet, radnici/(1-R)) x 1.5 (600/1000 radnika = 60% profita; REQ-SW-114)
 EconomyTurn -> DB: Budzet drzava += porez + profit
-EconomyTurn -> EconomyTurn: Umrli 0.6% po gradu; rodjeni = svijet x stopa(seed economy-<sim>-turn-<n>)
+EconomyTurn -> EconomyTurn: Umrli 0.6% po gradu; rodjeni = zbir umrlih + 0,1% stanovnistva sveta
 EconomyTurn -> EconomyTurn: Raspodjela rodjenih po (infra/100)^2 x (1 - 0.75 x nezaposlenost) x sqrt(stanovnici), najveci ostatak
 EconomyTurn -> EconomyTurn: Migracije unutar drzave (REQ-SW-123): 2% nezaposlenih iz gradova >= prosek + 5 p.p.\nu gradove ispod proseka, tezina (prosek - stopa) x stanovnici; zbir po drzavi = 0 (bez okupiranih gradova)
 EconomyTurn -> EconomyTurn: Iseljavanje okupacije (REQ-SW-131): 2% stanovnika okupiranog grada u neokupirane gradove\nmaticne drzave (officials), srazmerno stanovnicima; bez gradova maticne drzave niko ne odlazi

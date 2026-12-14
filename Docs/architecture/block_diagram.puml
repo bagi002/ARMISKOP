@@ -673,7 +673,7 @@ ArmyStructureWriteHelpers --> WeaponAgingPolicy : Bazni parametri i datum kupovi
 ' ===== Gradovi, stanovnistvo i ekonomija (REQ-003/007/031, REQ-SW-109..119) =====
 package "shared/economy" {
   component "City Plan Policy\n(broj gradova, 3 st./km2, tezine stanovnika, pocetna infrastruktura,\njedinstvena podrazumevana imena iz skupa imena)" as CityPlanPolicy
-  component "Population Policy\n(smrtnost 0.6%, rodjeni svijeta 0.3-0.9% seed, raspodjela po infrastrukturi i zaposlenosti)" as PopulationPolicy
+  component "Population Policy\n(smrtnost 0.6%, rodjeni svijeta = zbir umrlih + rast 0,1%, raspodjela po infrastrukturi i zaposlenosti)" as PopulationPolicy
   component "Infrastructure Policy\n(bez gornje granice, cijena poena, privlacnost, pad 2% po potezu)" as InfrastructurePolicy
   component "Factory + Employment Policy\n(XP poeni -> nivo bez gornje granice, prag 100 x L po nivou, 300 EUR po XP,\ngubitak 1.5% XP po potezu, nova fabrika 60000 x (1 + 0.5 x broj fabrika grada), kapacitet 1500 + 7.5 x prag XP nivoa\n(radna mesta srazmerna ulaganju u nivo), porez 1/2 EUR, profit 1.5 EUR)" as FactoryPolicy
   component "Migration Policy\n(migracije unutar drzave: 2% nezaposlenih iz gradova bar 5 p.p. iznad\nproseka drzave u gradove ispod proseka - REQ-SW-123)" as MigrationPolicy

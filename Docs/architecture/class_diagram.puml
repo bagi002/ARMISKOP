@@ -4110,10 +4110,9 @@ MigrationPolicy --> LargestRemainder
 PopulationPolicy ..> MigrationPolicy : posle rodjenja/smrtnosti
 class PopulationPolicy <<shared/economy>> {
   +DEATH_RATE_PER_TURN = 0.006
-  +BIRTH_RATE_MIN = 0.003
-  +BIRTH_RATE_MAX = 0.009
+  +WORLD_POPULATION_GROWTH_RATE = 0.001
   +resolveCityDeaths(population)
-  +resolveWorldBirthRate(simulationId, turnNumber)
+  +resolveWorldBirths(population, deaths)
   +resolveBirthWeight(city): (infra/100)^2 * zaposlenost * sqrt(max(P, 100))
   +resolveEmploymentAttraction(unemploymentPercent): 1 - 0.75 * nezaposlenost
   +allocateWorldBirths(total, cities)
