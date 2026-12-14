@@ -12829,7 +12829,7 @@
 
 - id: REQ-SW-686
   name: Nacionalni ciljevi drzave (scenarijski AI bias)
-  status: Finished
+  status: In Review
   refines: REQ-044
   description: >
     Svaka drzava (ukljucujuci clanice KF) moze u scenariju mape imati listu
@@ -12840,8 +12840,12 @@
     blagi bias (GOAL_LEAN ~0.2) na diplomatiju, kredite/grantove, strategiju
     budzeta, zelju vojne kase, pripremu napada i ujedinjenje; form_state /
     protect_kin dodatno pokrecu kin vladu u egzilu (REQ-SW-705). AI ostaje
-    balansiran i ne forsira rat samo zbog cilja (npr. unify_with RS ne napada
-    BiH). Completable tipovi prestaju uticati kad su ispunjeni; ongoing ostaju.
+    balansiran. U premier.war aktivni cilj unify_with blago umanjuje
+    napetost prema zasticenoj meti ili njenoj konfederaciji (8 poena,
+    jednom po meti). Meta ostaje moguca ako ostali razlozi prevagnu.
+    Korekcija se odnosi na procjenu pokretanja napada; postojece odluke o
+    odbrani ostaju na svom putu. Completable tipovi prestaju uticati kad
+    su ispunjeni; ongoing ostaju.
     control_cities je trajna teritorijalna pretenzija (ongoing, oznaka
     "Teritorijalna pretenzija", REQ-SW-711): ne zavrsava se, a utice samo na
     trazene gradove koje drzava trenutno ne drzi.

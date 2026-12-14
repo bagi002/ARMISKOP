@@ -8553,7 +8553,7 @@ class PremierTuningPolicy416 <<shared>> {
   +PROFILE_TUNING / planMinisterTuning({posts, profile}, params)
 }
 class WarTensionPolicy418 <<shared>> {
-  +computeWarTension(input) : {value, parts} (+ kazna slabosti, saveznici mete) / resolveWarChance / rollWarDecision / pickWarTarget
+  +computeWarTension(input) : {value, parts} (+ kazna slabosti, saveznici mete, diplomatska korekcija) / resolveWarChance / rollWarDecision / pickWarTarget
 }
 class PeacePolicy420 <<shared>> {
   +assessWar / isGainingTerritory / decideCeasefireOffer / ceasefireMonths
