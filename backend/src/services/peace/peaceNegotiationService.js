@@ -43,9 +43,9 @@ function playerSenderState(owners, body, playerId) {
   return owners.find((owner) => involved.has(owner.participantId) && owner.playerId === playerId)?.stateId ?? null;
 }
 
-async function addRound(simulationId, negotiationId, { roundNumber, warId, body, sender }) {
+async function addRound(simulationId, negotiationId, { roundNumber, warId, body, sender, mediator = false }) {
   const { owners, aiStateIds } = await loadParties(simulationId, warId);
-  const parties = resolveRoundParties(owners, body, aiStateIds, sender);
+  const parties = resolveRoundParties(owners, body, aiStateIds, mediator ? {} : sender);
   await insertRound(negotiationId, {
     roundNumber, senderStateId: sender.stateId, senderPlayerId: sender.playerId ?? null, body, ...parties, createdTurn: await currentTurn(simulationId)
   });
@@ -180,6 +180,7 @@ async function closeStaleNegotiations(simulationId) {
 }
 
 export {
+  addRound,
   answerNegotiation,
   approveRound,
   closeStaleNegotiations,

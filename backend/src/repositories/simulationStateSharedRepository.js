@@ -1,6 +1,8 @@
 import { applyStateNameScheduleTurn } from '../services/stateNames/stateNameScheduleService.js';
 import { all, run } from '../config/database.js';
 
+import { uprisingAccessionBlock } from './confederation/uprisingConfederationRepository.js';
+
 function createInClausePlaceholders(values) {
   return values.map(() => '?').join(', ');
 }
@@ -127,6 +129,15 @@ async function validateConfederationMembers(simulationId, confederationStateId, 
 
 async function replaceConfederationMembers(simulationId, confederationStateId, memberBudgets) {
   await validateConfederationMembers(simulationId, confederationStateId, memberBudgets);
+  const currentMembers = new Set((await all(
+    'SELECT member_state_id FROM simulation_confederation_members WHERE simulation_id = ? AND confederation_state_id = ?;',
+    [simulationId, confederationStateId]
+  )).map(({ member_state_id }) => Number(member_state_id)));
+  for (const member of memberBudgets) {
+    if (currentMembers.has(member.stateId)) continue;
+    const block = await uprisingAccessionBlock(simulationId, confederationStateId, member.stateId);
+    if (block) throw new Error(block);
+  }
 
   await run(
     `

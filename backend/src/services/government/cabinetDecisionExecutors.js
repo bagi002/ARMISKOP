@@ -10,6 +10,7 @@ import { syncStatePots } from '../../repositories/simulationStateBudgetPotReposi
 import { WarError, conflictError } from '../warErrors.js';
 import { executeConfederationRightsPropose } from './rightsProposeExecutor.js';
 import { loadJoinTally } from '../confederation/joinVoteService.js';
+import { uprisingAccessionBlock } from '../../repositories/confederation/uprisingConfederationRepository.js';
 import { isAtWar, sharesConfederationNation } from '../foreign/foreignConfederationKinship.js';
 
 // Izvrsioci odluka ministara finansija i spoljnih poslova (REQ-SW-427, REQ-SW-428, REQ-SW-441);
@@ -45,6 +46,8 @@ async function executeConfederationJoin(simulationId, decision) {
   if (await findConfederationMembership(simulationId, member.id)) throw conflictError('Kandidat je vec clanica konfederacije.', 'confederation_member_exists');
   if (await areStatesAtWar(simulationId, confederation.id, member.id)) throw conflictError('Kandidat je u ratu sa konfederacijom.', 'confederation_at_war');
   // Zastita na izvrsenju (REQ-SW-720, REQ-SW-733): isto pravilo vazi za AI, stari zahtjev i potvrdu GM-a.
+  const uprisingBlock = await uprisingAccessionBlock(simulationId, confederation.id, member.id);
+  if (uprisingBlock) throw conflictError(uprisingBlock, 'confederation_uprising_admission');
   const tally = await loadJoinTally(simulationId, confederation.id, member.id, decision);
   if (!(await sharesConfederationNation(simulationId, member.id, confederation.id))
     && !(await isAtWar(simulationId, member.id)) && !tally.allFriendly) {

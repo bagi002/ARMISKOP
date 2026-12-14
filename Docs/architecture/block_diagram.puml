@@ -3052,6 +3052,14 @@ Independence523 --> SecessionWar760 : decideIndependenceResponse
 SecessionForce760 --> SecessionWar760
 PremierPeace763 --> SecessionPeace763 : ko pregovara, ko izlazi
 
+component "Posredovanje u ustanku" as UprisingMediation769
+component "Uslovi prijema ustanika" as UprisingAccession769
+component "Članstvo, ustanci, ratovi i gradovi" as UprisingData769
+component "Pregovori o miru i dosije rata" as UprisingNegotiation769
+UprisingMediation769 --> UprisingData769
+UprisingMediation769 --> UprisingNegotiation769
+UprisingAccession769 --> UprisingData769
+
 ' REQ-SW-767
 component "PeaceAgreementModal / mirovni pregovori" as PeaceUi767
 component "simulationWarPeaceRepository" as WarPeace767

@@ -23,7 +23,7 @@ import {
 } from '../controllers/simulationWarController.js';
 import { concludeBattle, getBattleDetail, withdrawBattleUnits } from '../controllers/simulationBattleController.js';
 import { patchBattle } from '../controllers/simulationContactBattleController.js';
-import { listWarNegotiations, negotiationAction } from '../controllers/peaceNegotiationController.js';
+import { listWarNegotiations, negotiationAction, proposeUprisingMediation } from '../controllers/peaceNegotiationController.js';
 
 function registerSimulationWarUnRoutes(router) {
   router.get('/:simulationId/wars', listWars);
@@ -34,6 +34,7 @@ function registerSimulationWarUnRoutes(router) {
   router.post('/:simulationId/wars/:warId/peace-agreements', consentInterceptor('peace_agreement'), createPeaceAgreement);
   // Pregovori o miru (REQ-SW-609): lista i radnje igraca (accept, reject, counter, withdraw).
   router.get('/:simulationId/wars/:warId/peace-negotiations', listWarNegotiations);
+  router.post('/:simulationId/wars/:warId/uprising-mediation', proposeUprisingMediation);
   ['accept', 'reject', 'counter', 'withdraw'].forEach((action) => {
     router.post(`/:simulationId/wars/:warId/peace-negotiations/:negotiationId/${action}`, negotiationAction(action));
   });
