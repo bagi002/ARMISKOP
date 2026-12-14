@@ -41,6 +41,7 @@ export {
 export { planUnMandateGoals } from './unMandateGoalPolicy.js';
 export { PEACE_HOSTILE_RELATION, planAirBases, resolveThreatIds } from './defenseAirBasePlanner.js';
 export { planArmyBalance } from './defenseArmyBalancePlanner.js';
+export { isAutoArmyName, resolveArmyRoster, resolveSurplusArmies } from './surplusArmyPlanner.js';
 export {
   MERGE_UNITS_PER_TURN, planFormationConsolidation, planMemberFormations, unlockedMemberFormations
 } from './memberFormationPlanner.js';

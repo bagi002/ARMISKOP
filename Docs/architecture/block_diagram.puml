@@ -3081,4 +3081,11 @@ InfraFormula532 --> InfraCeiling759 : gornje granice ciljeva
 Infra718 --> InfraCeiling759 : cuvanje i visak do granice
 InfraProposal759 --> Infra718 : saturated
 
+' REQ-SW-766: broj vojski po scenariju i spajanje viska
+component "surplusArmyService\n(broj vojski iz scenarija, plan spajanja viska)" as Surplus766
+component "surplusArmyRepository\n(general, udio, novac i nabavka -> glavna vojska)" as SurplusRepo766
+DefensePlan751 --> Surplus766 : createArmy / armyBalance / generals / armyBudgets
+Surplus766 --> SurplusRepo766
+SurplusRepo766 --> DB
+
 @enduml

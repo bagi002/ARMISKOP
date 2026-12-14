@@ -5,7 +5,7 @@ const DEFENSE_OPTION_SPECS = Object.freeze([
   {
     key: 'defense.createArmy',
     label: 'Pravljenje vojske',
-    summary: 'Pravi vojsku kada drzava nema nijednu ili kada front prema neprijatelju ne pokriva cilj nijedne vojske.',
+    summary: 'Pravi vojsku kada drzava nema nijednu ili kada front prema neprijatelju nije pokriven, a scenario mape predvidja jos vojski.',
     paramSpecs: [
       numberSpec('maxArmies', 'Najvise vojski drzave', 1, 10, 1, 4),
       flagSpec('coverFronts', 'Nova vojska za nepokriven front', true)

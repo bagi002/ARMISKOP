@@ -5033,4 +5033,18 @@ else ima mjesta za rast
   Infra759 --> Prop759 : zelja po ciljevima
 end
 
+' REQ-SW-766: broj vojski po scenariju i spajanje viska
+participant "surplusArmyService" as Surplus766
+participant "surplusArmyRepository" as SurplusRepo766
+Def750 -> Surplus766 : defense.createArmy: loadArmyRoster (scenario, najmanje 1)
+Def750 -> Def750 : broj popunjen -> nema nove vojske za novi front
+Def750 -> Surplus766 : defense.armyBalance: planSurplusArmies
+alt postoji visak sa automatskim imenom
+  Surplus766 --> Def750 : retire, merge_unit (2/potez), merge_reserve, delete
+  Def750 -> SurplusRepo766 : retireArmyToMain (general off, udio 0, novac i nabavka glavnoj vojsci)
+else nema viska
+  Surplus766 --> Def750 : null -> obican planArmyBalance
+end
+Def750 -> Surplus766 : defense.generals / armyBudgets: withoutSurplusArmies
+
 @enduml

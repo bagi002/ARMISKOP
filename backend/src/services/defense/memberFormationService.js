@@ -73,4 +73,4 @@ async function planMemberFormationConsolidation(world) {
   return planFormationConsolidation({ formations: loaded, main: await loadMainArmy(world.simulationId, mainArmy) });
 }
 
-export { planMemberFormationConsolidation, planMemberFormationCreate };
+export { loadFormationArmy, loadMainArmy, planMemberFormationConsolidation, planMemberFormationCreate };
