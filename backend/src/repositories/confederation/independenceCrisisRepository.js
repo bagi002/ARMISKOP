@@ -1,6 +1,15 @@
 import { all, run } from '../../config/database.js';
 import { INDEPENDENCE_STATUS } from '../../../../shared/confederation/index.js';
 
+function parseVote(value) {
+  if (!value) return null;
+  try {
+    return JSON.parse(value);
+  } catch {
+    return null;
+  }
+}
+
 function mapCrisis(row) {
   if (!row) return null;
   return {
@@ -18,7 +27,9 @@ function mapCrisis(row) {
     responseTurn: row.response_turn === null || row.response_turn === undefined ? null : Number(row.response_turn),
     pendingDecisionId: row.pending_decision_id === null || row.pending_decision_id === undefined
       ? null
-      : Number(row.pending_decision_id)
+      : Number(row.pending_decision_id),
+    // Rezultat glasanja clanica (REQ-SW-802).
+    voteSummary: parseVote(row.vote_summary)
   };
 }
 
@@ -122,6 +133,10 @@ async function markCrisisPeaceful(crisisId, { passageTurns, splitPercent, target
   );
 }
 
+async function saveCrisisVote(crisisId, summary) {
+  await run('UPDATE simulation_independence_crises SET vote_summary = ? WHERE id = ?;', [JSON.stringify(summary), crisisId]);
+}
+
 export {
   findCrisisByWarId,
   findIndependenceCrisis,
@@ -134,5 +149,6 @@ export {
   mapCrisis,
   markCrisisPeaceful,
   markCrisisWar,
+  saveCrisisVote,
   updateCrisisPendingDecision
 };

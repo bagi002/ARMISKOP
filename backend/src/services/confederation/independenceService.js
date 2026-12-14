@@ -1,7 +1,7 @@
 import { listOpenCrisesForConfederation } from '../../repositories/confederation/independenceCrisisRepository.js';
 import { declareIndependence } from './independenceDeclareService.js';
+import { respondIndependenceByDecision } from './independenceDecisionService.js';
 import {
-  respondIndependenceByDecision,
   respondIndependenceCrisis,
   respondIndependencePeacefully,
   respondIndependenceWithWar

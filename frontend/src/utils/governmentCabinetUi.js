@@ -8,7 +8,8 @@ import { OFFER_ANSWER_KIND, describeOfferAnswer } from '../../../shared/diplomac
 // vremenska linija resora i poredjenje kandidata. Sve funkcije su ciste (bez Reacta).
 
 const KIND_CONSEQUENCE = Object.freeze({
-  independence_response: 'Rat otvara sukob sa republikom; mirno rjesenje trazi prolaz jedinica i procenat raspada.',
+  independence_response: 'Rat ili mir odlucuje glasanje clanica (prosta vecina, kod izjednacenja jace clanice); tvoj izbor vazi samo bez datih glasova. Mirno rjesenje trazi prolaz jedinica i procenat raspada.',
+  independence_vote: 'Odlucuje prosta vecina datih glasova clanica; kod izjednacenja prevladava strana jacih clanica (vojna snaga). Glas bez odgovora do sledeceg poteza se ne racuna.',
   confederation_join: 'Prijem trazi 2/3 glasova clanica; drzava druge nacije u miru ulazi samo kad su sve clanice sa njom u dobrim odnosima.',
   confederation_join_vote: 'Za prijem trebaju 2/3 svih clanica. Glas bez odgovora do sledeceg poteza racuna se kao da nema podrske.',
   confederation_rights_demand: 'Prihvatanjem republika dobija trazena prava; kontrom mijenjas doprinos koji placa.',

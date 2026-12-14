@@ -1,6 +1,6 @@
 import { CONTRIBUTION_BASIS_LABEL } from '../../utils/memberRightsUi';
 import { useState } from 'react';
-import { JOIN_VOTE_KIND, PASSAGE_TURNS, RIGHTS_ANSWER_KIND, SPLIT_PERCENT } from '../../../../shared/confederation/index.js';
+import { INDEPENDENCE_VOTE_KIND, JOIN_VOTE_KIND, PASSAGE_TURNS, RIGHTS_ANSWER_KIND, SPLIT_PERCENT } from '../../../../shared/confederation/index.js';
 import { OFFER_ANSWER_KIND } from '../../../../shared/diplomacy/index.js';
 import { GameButton } from '../ui';
 import RightsProposeActions from './RightsProposeActions';
@@ -96,6 +96,17 @@ function PendingDecisionActions({ decision, busy, canEdit, onAnswer, onDefer = n
   }
   if (decision.kind === 'confederation_rights_propose') {
     return <RightsProposeActions decision={decision} busy={busy} onAnswer={onAnswer} deferButton={deferButton} />;
+  }
+  // Glas o nezavisnosti clanice (REQ-SW-802): potvrda = mirni razlaz, odbijanje = rat.
+  if (decision.kind === INDEPENDENCE_VOTE_KIND) {
+    return (
+      <div className="gov-decision-actions">
+        <div className="gov-decision-buttons">
+          <GameButton variant="primary" disabled={busy} onClick={() => onAnswer('confirm')}>Glasaj za mirni razlaz</GameButton>
+          <GameButton variant="danger" disabled={busy} onClick={() => onAnswer('reject')}>Glasaj za rat</GameButton>
+        </div>
+      </div>
+    );
   }
   const isVote = decision.kind === JOIN_VOTE_KIND;
   return (

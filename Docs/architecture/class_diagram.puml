@@ -7541,6 +7541,29 @@ class SimulationUprisingService801 <<service>> {
 }
 SimulationUprisingService801 ..> ConfederationDefenseRepository735 : ne poziva (REQ-SW-801)
 
+class IndependenceVotePolicy802 <<shared>> {
+  +INDEPENDENCE_VOTE_KIND
+  +VOTE_PEACE_MIN = -10
+  +SAME_NATION_PEACE_BONUS = 20
+  +DESIRE_PEACE_WEIGHT = 0.5
+  +POWER_BIAS_WAR_WEIGHT = 0.5
+  +resolveIndependenceVote(member)
+  +tallyIndependenceVotes(members)
+  +describeIndependenceVotes(tally)
+}
+class IndependenceVoteService802 <<service>> {
+  +requestIndependenceVotes(simulationId, crisis, createDecision)
+  +isWaitingForIndependenceVotes(simulationId, { crisisId, sinceTurn }, turnNumber)
+  +loadIndependenceTally(simulationId, crisis)
+  +closeIndependenceVotes(simulationId, { crisisId, sinceTurn }, turnNumber, note)
+}
+class IndependenceDecisionService802 <<service>> {
+  +respondIndependenceByDecision(simulationId, decision, answer, extras)
+}
+IndependenceVoteService802 --> IndependenceVotePolicy802
+IndependenceDecisionService802 --> IndependenceVoteService802
+
+
 class TurnGovernment308 <<service>> {
   +prepareGovernmentTurn(simulationId, engineers)
   +vacateRetiringPosts(...)

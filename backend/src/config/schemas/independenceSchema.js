@@ -21,7 +21,7 @@ async function ensureIndependenceSchema(run, all) {
   `);
 
   const columns = await all('PRAGMA table_info(simulation_independence_crises);');
-  for (const column of ['former_membership', 'war_outcome']) {
+  for (const column of ['former_membership', 'war_outcome', 'vote_summary']) {
     if (!columns.some((entry) => entry.name === column)) {
       await run(`ALTER TABLE simulation_independence_crises ADD COLUMN ${column} TEXT;`);
     }

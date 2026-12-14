@@ -96,6 +96,8 @@ const CABINET_DECISION_EXECUTORS = Object.freeze({
   confederation_join: executeConfederationJoin,
   // Glas clanice koju vodi igrac (REQ-SW-733): samo se biljezi, broji ga prijem.
   confederation_join_vote: async (_simulationId, decision) => `Glas ZA prijem: ${decision.payload.memberName}.`,
+  // Glas igraca-clanice o nezavisnosti (REQ-SW-802): potvrda = mirni razlaz; odbijanje = rat (bez izvrsioca).
+  independence_vote: async (_simulationId, decision) => `Glas ZA mirni razlaz: ${decision.payload.republicName}.`,
   confederation_rights_demand: executeConfederationRightsDemand,
   confederation_rights_propose: executeConfederationRightsPropose,
   // Depesa sa odgovorom KF samo se procita (REQ-SW-664).

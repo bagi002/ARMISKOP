@@ -300,8 +300,9 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
     primi postojecu clanicu na Upravljanju; izlazak preko nezavisnosti
   - pretvaranjem postojece obicne drzave u konfederaciju kroz podelu njene teritorije na novokreirane clanice
   - pravilom da jedna drzava ne moze biti clanica dve konfederacije
-  - proglasenjem nezavisnosti clanice (Upravljanje): clanstvo se odmah prekida, konfederacija bira rat ili
-    mirno rjesenje (obavezan unos N poteza prolaza i % raspada jedinica); po isteku prolaza 50% snage
+  - proglasenjem nezavisnosti clanice (Upravljanje): clanstvo se odmah prekida, preostale clanice glasaju
+    o ratu ili mirnom razlazu (REQ-SW-802), a konfederacija izvrsava ishod ili bira sama kada nema glasova; mirno
+    rjesenje (obavezan unos N poteza prolaza i % raspada jedinica); po isteku prolaza 50% snage
     preostalih federalnih jedinica ide republici, 50% se prinudno povlaci
   - formiranjem nove republike-clanice: na Upravljanju konfederacije dugme
     "Formiraj republiku..." (modal sa mapom; obavezan izbor celija konfederacije ili clanica;
@@ -1764,6 +1765,16 @@ Kada su ukljucene sve opcije upravljanja, drzava sama radi i radnje koje je rani
   bodova iznad istorijskog cilja (REQ-SW-788).
 - Popravka zatecene partije BALKANIKA (253): `node backend/scripts/repairCroatiaWar253.js` (plan), sa `--apply` upis
   uz kopiju baze. Igra mora biti ugasena.
+
+### Glasanje clanica o nezavisnosti (REQ-SW-802)
+- Kada clanica proglasi nezavisnost, sve preostale clanice glasaju: mirni razlaz ili rat. Odlucuje prosta vecina datih
+  glasova; kod izjednacenja prevladava strana jacih clanica (zbir vojnih poena).
+- AI clanica glasa za mir kada je `odnos sa republikom + 20 (ista nacija) + (zelja za nezavisnoscu - 40) * 0.5
+  - teznja jacoj KF * 0.5` bar -10; clanica u ratu sa republikom glasa za rat.
+- Clanica koju vodi igrac dobija odluku "Glasaj za mirni razlaz / Glasaj za rat". KF ceka njen glas do sledeceg poteza;
+  glas koji ne stigne do roka se ne racuna.
+- Ishod glasanja ima prednost nad odgovorom vlade KF; bez datih glasova KF odgovara kao ranije (REQ-SW-760).
+  Rezultat je u biljesci odluke i u hronici.
 
 ### Vlada u egzilu: novac, gerila i prilika za ustanak (REQ-SW-761, 762, 764)
 - AI vlada u egzilu nema skole ni fabrike, pa taj novac svakog poteza prenosi u Vojsku (75%) i Infrastrukturu (25%);

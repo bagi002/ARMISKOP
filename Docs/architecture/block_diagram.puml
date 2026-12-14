@@ -1651,6 +1651,12 @@ component "confederationDefenseRepository\n(napad na clanicu uvodi KF na stranu 
 KfDefense735 ..> KfWarSync694 : KF ucesnik, pa clanice po stavu
 component "simulationUprisingService\n(ustanak bez ulaska KF u rat; REQ-SW-801)" as Uprising801
 Uprising801 ..> KfDefense735 : preskace (joinDefendingConfederations: false)
+component "independenceVotePolicy (shared)\n(AI glas, prosta vecina, snaga kod izjednacenja; REQ-SW-802)" as VotePolicy802
+component "independenceVoteService\n(glasovi igraca-clanica, prebrojavanje; REQ-SW-802)" as VoteService802
+component "independenceDecisionService\n(odgovor KF po glasanju; REQ-SW-802)" as VoteDecision802
+VoteService802 --> VotePolicy802
+VoteDecision802 --> VoteService802
+VoteDecision802 ..> KfWarSync694 : rat za nezavisnost (postojeci put)
 DefenseRepo404 --> DefenseDb405
 DefenseTurn403 --> DefenseRepo404
 DefenseTurn403 --> DefenseShared403
