@@ -1,3 +1,4 @@
+import { CONTRIBUTION_BASIS_LABEL } from '../../utils/memberRightsUi';
 import { useCallback, useEffect, useState } from 'react';
 import {
   admitConfederationMember,
@@ -67,7 +68,7 @@ function AdmitConfederationMemberCard({ simulationId, stateId, onDone }) {
             </select>
           </label>
           <label>
-            Doprinos (%)
+            Doprinos ({CONTRIBUTION_BASIS_LABEL})
             <input
               type="number"
               min="0"

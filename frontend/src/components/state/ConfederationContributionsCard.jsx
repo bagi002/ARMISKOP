@@ -1,3 +1,4 @@
+import { CONTRIBUTION_BASIS_LABEL } from '../../utils/memberRightsUi';
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { saveConfederationContributions } from '../../api/simulationStateFinanceApi';
@@ -16,7 +17,7 @@ function buildContributionColumns({ simulationId, canEdit, busy, onPercentChange
     { key: 'estimatedGrossIncome', label: 'Bruto prihod', cellClassName: () => 'is-in', render: (row) => formatEur(row.estimatedGrossIncome) },
     {
       key: 'contributionPercent',
-      label: 'Doprinos (%)',
+      label: CONTRIBUTION_BASIS_LABEL,
       render: (row) => (canEdit ? (
         <label className="confederation-contribution-input">
           <input
@@ -143,7 +144,7 @@ function ConfederationContributionsCard({
 
       <DashCard
         title="Doprinosi clanica"
-        meta={canEdit ? '% bruto prihoda poteza → iznos' : 'samo pregled'}
+        meta={canEdit ? undefined : 'samo pregled'}
         className="confederation-contributions-card"
       >
         <p className="ui-muted confederation-contributions-note">

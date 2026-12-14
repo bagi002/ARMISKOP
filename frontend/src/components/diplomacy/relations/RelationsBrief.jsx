@@ -1,3 +1,4 @@
+import { CONTRIBUTION_BASIS_LABEL } from '../../../utils/memberRightsUi';
 import { Link } from 'react-router-dom';
 import { describeMemberRules, describeRightsOutcome } from '../../../../../shared/confederation/index.js';
 import { groupTreatiesByKind } from '../../../utils/relationsBriefUi';
@@ -50,7 +51,7 @@ function RelationsBrief({ simulationId, stateId, record, names, onSelectState, o
         {membership ? (
           <BriefRow label="Konfederacija">
             <button type="button" className="rel-name" onClick={onOpenConfederation}>{membership.confederationName}</button>
-            <span>doprinos {membership.contributionPercent}%</span>
+            <span>doprinos {membership.contributionPercent}{CONTRIBUTION_BASIS_LABEL}</span>
             <span className="rel-dim">{membership.rulesLabel ?? describeMemberRules(membership)}</span>
             {membership.negotiation ? (
               <Chip tone={membership.negotiation.tone}>Predlog: {describeRightsOutcome(membership.negotiation.status).label}</Chip>

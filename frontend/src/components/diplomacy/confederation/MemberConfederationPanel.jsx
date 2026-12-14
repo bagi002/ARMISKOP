@@ -1,3 +1,4 @@
+import { CONTRIBUTION_BASIS_LABEL } from '../../../utils/memberRightsUi';
 import { Link } from 'react-router-dom';
 import {
   describeControl,
@@ -38,7 +39,7 @@ function MemberHero({ simulationId, membership, own }) {
         </div>
       </div>
       <div className="conf-hero-stats">
-        <StatTile label="Doprinos KF" value={`${membership.contributionPercent}%`} hint="udio budzeta po potezu" />
+        <StatTile label="Doprinos KF" value={`${membership.contributionPercent}%`} hint={CONTRIBUTION_BASIS_LABEL} />
         <StatTile label="Odnos ka KF" value={signed(relation)} tone={relation < 0 ? 'red' : 'green'} hint="utice na zahtjeve i izlazak" />
         <StatTile label="Snaga" value={own ? own.strength : '—'} hint={own ? `${describeStrength(own.strength).label} clanica` : 'nema podataka'} />
         <StatTile label="Sljedeci pregovor" value={membership.nextRightsDemand ? String(membership.nextRightsDemand.year) : '—'}

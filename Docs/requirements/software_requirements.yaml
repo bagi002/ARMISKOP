@@ -9925,7 +9925,7 @@
   status: In Review
   refines: REQ-011
   description: >
-    Procenat budzeta koji clanica daje konfederaciji po potezu ureduje se na zasebnoj pod-kartici
+    Procenat bruto prihoda poteza koji clanica daje konfederaciji ureduje se na zasebnoj pod-kartici
     "Doprinosi" u Ekonomiji konfederacije (ne u Pregledu i ne u modalu Uredi drzavu). Prikaz
     ukljucuje za svaku republiku: bruto prihod poteza (procena), % doprinosa i ocekivani iznos
     transfera, plus ukupan priliv konfederaciji. API omogucava cuvanje liste doprinosa po clanici;
@@ -13861,7 +13861,8 @@
     budzeta konfederacije su jednaki (applyConfederationTurnContributions pri
     obracunu poteza). Prognoza i pregled budzeta (loadStateTurnIncomes,
     obaveze Spoljnih obaveza, minimum procenta kase) koriste istu osnovu, pa
-    prikazuju isto sto se naplati. Pokusaji u verziji 1.1.0 (doprinos po svim
+    prikazuju isto sto se naplati. Kartice, prava clanica i editori koriste
+    kratku oznaku „% bruto prihoda poteza“ za ovu osnovicu. Pokusaji u verziji 1.1.0 (doprinos po svim
     kasama, pa procenat priliva Spoljnih obaveza) ukinuti su; njihove tabele
     ostaju u bazi neiskoristene, bez migracije. Zadrzano je zaokruzivanje centi
     najvecim ostatkom pri podjeli priliva po kasama i zastita da syncStatePots ne

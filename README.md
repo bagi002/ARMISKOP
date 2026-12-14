@@ -202,7 +202,7 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
       svih bitaka
     - uvecava budzet svake drzave za 2 * broj teritorija
     - racuna bruto prihod poteza svake drzave (`2 * broj teritorija` + porez gradova + profit fabrika, REQ-SW-124)
-    - primenjuje doprinos clanica ka konfederaciji prema procentu njihovog bruto prihoda poteza
+    - primenjuje doprinos clanica ka konfederaciji prema procentu njihovog bruto prihoda poteza (u interfejsu „% bruto prihoda poteza“)
     - kad konfederacija ostane sa jednom clanicom, automatski se raspada: novac, vojske, teritorija i UN
       stolica prelaze na tu clanicu, a KF prestaje da postoji (REQ-SW-648)
     - naplacuje po jednu aktivnu kreditnu ratu (duznik -> poverilac) za svaki otvoren kredit

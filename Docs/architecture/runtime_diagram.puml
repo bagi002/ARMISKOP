@@ -2341,6 +2341,7 @@ Ledger307 -> PotRepo307 : creditIncomeToPots(stateId, iznos)
 PotRepo307 -> BudgetPolicy307 : splitIncomeByShares(iznos, procenti)
 Ledger307 -> PotRepo307 : debitExpenseFromPots(stateId, kategorija, iznos)
 Turn307 -> Ledger307 : doprinos KF (REQ-SW-739, namjerno pravilo vlasnika): contribution_percent x BRUTO prihod poteza; budzet clanice -, konfederacije +, rashod clanice == prihod konfederacije; kasa Spoljne obaveze placa cijeli iznos i smije u minus
+note right of Ledger307: Interfejs oznacava doprinos kao % bruto prihoda poteza.
 PotRepo307 -> BudgetPolicy307 : planExpenseDraw: samo svoja kasa (obavezan rashod moze u minus)
 Action307 -> PotRepo307 : hasBudgetFor(stateId, kategorija, iznos)
 alt svoja kasa nije dovoljna

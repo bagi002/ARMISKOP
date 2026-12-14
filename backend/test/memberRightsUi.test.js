@@ -6,6 +6,7 @@ import { memberRightsRows } from '../../frontend/src/utils/memberRightsUi.js';
 test('ogranicenja republike SFRJ: doprinos 95%, bez UN, bez vojske', () => {
   const rows = memberRightsRows({ contributionPercent: 95, unAllowed: false, armyAllowed: false, armyLimit: null, isUnMember: false });
   assert.deepEqual(rows.map((row) => row.short), ['doprinos 95%', 'UN zabranjen', 'vojska zabranjena']);
+  assert.equal(rows[0].value, '95% bruto prihoda poteza');
   assert.equal(rows[0].tone, 'red');
   const limited = memberRightsRows({ contributionPercent: 10, unAllowed: true, armyAllowed: true, armyLimit: 500, isUnMember: true });
   assert.equal(limited[1].short, 'clanica UN');
