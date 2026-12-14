@@ -13266,13 +13266,15 @@
     Scenario mape moze nositi nameSchedule: { "<drzava>": [{ fromYear?, event?,
     name, armyName?, note? }] } (najvise 8 stavki po drzavi, ime do 80 znakova, bar
     fromYear ili event). Dogadjaji: independence (drzava vise nije clanica
-    nijedne konfederacije, a bila je na startu) i federation_rump
+    nijedne konfederacije, a bila je na startu), confederation_membership
+    (država je trenutno članica konfederacije) i federation_rump
     (konfederacija ima najvise 2 clanice). Stavka vazi kada su ispunjeni svi
     njeni uslovi; aktivno ime je zadnja vazeca stavka po redu u listi, a bez
     vazece stavke ime sa starta (resolveScheduledStateName,
     shared/game/mapScenarioNameSchedule). Pri startu partije raspored se cuva
     u simulation_state_name_schedules (sa imenom sa starta). Svakog poteza (faza
-    foreign) drzava dobija aktivno ime, za AI drzave i igrace jednako, osim:
+    foreign) i odmah pri prijemu ili povratku mirom (Issue #135) država
+    dobija aktivno ime, za AI države i igrače jednako, osim:
     kada je trenutno ime rucno promijenjeno (nije ni ime sa starta ni neko ime
     iz rasporeda) ili kada to ime vec nosi druga drzava. Promjena se upisuje u
     simulation_state_name_changes i izlazi u hronici. armyName (zadnja vazeca
@@ -13885,7 +13887,7 @@
     event?, color, note? }] } (najvise 8 stavki po drzavi, color je #rrggbb, bar
     fromYear ili event). Dogadjaji i uslovi su isti kao kod istorijskih imena
     (REQ-SW-709): independence (drzava vise nije clanica konfederacije, a bila
-    je na startu) i federation_rump. Aktivna boja je zadnja vazeca stavka po
+    je na startu), confederation_membership i federation_rump. Aktivna boja je zadnja vazeca stavka po
     redu (resolveScheduledStateColor, shared/game/mapScenarioColorSchedule),
     bez nje boja sa starta. Pri startu partije raspored se cuva u
     simulation_state_color_schedules (boja i clanstvo sa starta), a svakog

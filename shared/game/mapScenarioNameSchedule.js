@@ -4,6 +4,7 @@ import { cleanName, fail } from './mapScenarioNames.js';
 // nameSchedule: { "<drzava>": [{ fromYear?, event?, name, armyName?, note? }] }
 const NAME_EVENTS = Object.freeze([
   { key: 'independence', label: 'Izlazak iz konfederacije' },
+  { key: 'confederation_membership', label: 'Članstvo u konfederaciji' },
   { key: 'federation_rump', label: 'Federacija sa najvise 2 clanice' }
 ]);
 const NAME_EVENT_KEYS = new Set(NAME_EVENTS.map((entry) => entry.key));
@@ -59,10 +60,11 @@ function pruneScenarioNameSchedules(raw, known) {
   return Object.fromEntries(Object.entries(raw ?? {}).filter(([name, list]) => known.has(name) && Array.isArray(list) && list.length));
 }
 
-// facts: { year, leftConfederation: bool, federationMembers: number | null }.
+// facts: { year, leftConfederation: bool, isConfederationMember: bool, federationMembers: number | null }.
 function isEntryActive(entry, facts) {
   if (entry.fromYear !== undefined && Number(facts.year) < entry.fromYear) return false;
   if (entry.event === 'independence' && !facts.leftConfederation) return false;
+  if (entry.event === 'confederation_membership' && !facts.isConfederationMember) return false;
   if (entry.event === 'federation_rump') {
     if (facts.federationMembers === null || facts.federationMembers === undefined) return false;
     if (facts.federationMembers > FEDERATION_RUMP_MAX_MEMBERS) return false;
