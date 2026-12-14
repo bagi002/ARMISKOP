@@ -14517,3 +14517,14 @@
     racuna se posebno jer vec mijenja odnose. Clanicu koju vodi igrac odlucuje
     igrac. Uslov mira i opstanka od 12 mjeseci i potrebne 2/3 glasova ostaju.
     Konfederacija ostaje van ranije zapocetog rata i moze ponuditi posredovanje.
+
+- id: REQ-SW-794
+  name: Uplata u UN trezor koji je u minusu
+  status: In Review
+  refines: REQ-020
+  description: >
+    Issue #161. Dopunjava REQ-SW-042. UN trezor moze otici u minus zbog
+    odrzavanja UN vojski. Uplata u trezor (taksa, kazna, dobrovoljna uplata
+    clanice, rata i prijevremena otplata MMF kredita) uvijek prolazi i smanjuje
+    minus. Samo isplata (MMF kredit, sprovodjenje mjera) trazi da trezor
+    poslije nje ne bude u minusu. Negativan trezor ne zaustavlja obracun poteza.

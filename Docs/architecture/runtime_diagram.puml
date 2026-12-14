@@ -843,6 +843,7 @@ UnPage -> ApiClient: createSimulationUnTransfer(simulationId, payload)
 ApiClient -> Backend: POST /api/simulations/{id}/un/transfers
 Backend -> UnService: createUnBudgetTransferRecord(simulationId, payload)
 UnService -> UnTreasuryRepository: applyUnTreasuryDelta(simulationId, unStateId, iznos)
+note right: uplata prolazi i kada je trezor u minusu;\nsamo isplata trazi pokrice (REQ-SW-794)
 UnTreasuryRepository -> DB: UPDATE budzeta UN entiteta + poravnanje evidencije trezora u istoj transakciji
 DB -> DB: Trigger garantuje isto poravnanje za svaku direktnu promenu budzeta UN entiteta
 UnService -> DB: UPDATE budzeta clanice + INSERT istorije transfera

@@ -1618,7 +1618,7 @@ class SimulationUnBudgetRepository {
 
 class SimulationUnTreasuryRepository {
   +readUnTreasuryBudget(simulationId, unStateId)
-  +applyUnTreasuryDelta(simulationId, unStateId, deltaAmount)
+  +applyUnTreasuryDelta(simulationId, unStateId, deltaAmount) : samo isplata trazi pokrice (REQ-SW-794)
   +syncUnTreasuryMirror(simulationId, unStateId)
 }
 
