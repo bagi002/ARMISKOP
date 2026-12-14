@@ -2809,3 +2809,7 @@ Skripta pravi rezervnu kopiju i preslaže izdanje iz sačuvanih događaja i snim
 Za uklanjanje suvišne vojske iz simulacije 253 pregledaj plan komandom
 `node backend/scripts/repairSurplusArmy253.js`, pa ga primijeni dodavanjem
 `--apply`. Skripta koristi postojeći postupak spajanja i pravi rezervnu kopiju.
+
+Za ispravku ponovnog otcjepljenja Hrvatske na potezu 111 simulacije 253
+pregledaj plan komandom `node backend/scripts/repairReintegration253.js`.
+Dodavanje `--apply` pravi rezervnu kopiju, vraća članstvo i poništava rat 31.

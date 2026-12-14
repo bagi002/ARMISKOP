@@ -5005,6 +5005,7 @@ else primirje
 end
 
 participant "Hronika" as Chronicle768
+note over Chronicle768 : Na potezu povratka otcjep­ljenje od iste konfederacije je blokirano (#129).
 note over Chronicle768 : Izvjestaj AI ponude navodi celije i prag po kojima je predlozen mir (#127).
 Chronicle768 -> WarPeace767 : citanje ishoda za izdanje
 Chronicle768 -> Chronicle768 : prikazi jedinstvene veze u vijesti

@@ -57,6 +57,17 @@ async function loadSecessionSettlement(simulationId, warId, payload, participant
   return crisis;
 }
 
+async function hasReintegratedThisTurn(simulationId, confederationId, republicId, turnNumber) {
+  const [row] = await all(
+    `SELECT 1 FROM simulation_independence_crises c
+     JOIN simulation_wars w ON w.id = c.war_id AND w.simulation_id = c.simulation_id
+     WHERE c.simulation_id = ? AND c.confederation_state_id = ? AND c.republic_state_id = ?
+       AND c.war_outcome = 'reintegration' AND w.end_turn_number = ? LIMIT 1;`,
+    [simulationId, confederationId, republicId, turnNumber]
+  );
+  return Boolean(row);
+}
+
 async function restoreMembership(crisis) {
   const { simulationId, confederationStateId, republicStateId } = crisis;
   if (!await findConfederationMembership(simulationId, republicStateId)) {
@@ -86,4 +97,4 @@ async function resolveSecessionSettlement(crisis, outcome) {
   ]);
 }
 
-export { loadSecessionSettlement, resolveSecessionSettlement, snapshotSecessionMembership };
+export { hasReintegratedThisTurn, loadSecessionSettlement, resolveSecessionSettlement, restoreMembership, snapshotSecessionMembership };

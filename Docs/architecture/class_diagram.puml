@@ -11777,6 +11777,7 @@ class WarPeaceRepository767 <<module>> {
 WarPeaceRepository767 --> SecessionSettlementRepository767
 class SecessionSettlementRepository767 <<module>> {
   +loadSecessionSettlement(simulationId, warId, payload, participants)
+  +hasReintegratedThisTurn(simulationId, confederationId, republicId, turnNumber)
   +resolveSecessionSettlement(crisis, outcome)
 }
 class SecessionPeaceAssessment767 <<module>> {
