@@ -11920,4 +11920,20 @@ class FederalHandoverRepository772 <<module>> {
 }
 FederalHandoverRepository772 --> FederalHandoverPolicy772
 
+' REQ-SW-773
+class ForeignPassagePolicy773 <<module>> {
+  +resolvePassageNeed(requester, owner): { reason, targets } | null
+  +resolvePassageInterest({ owner, targets, relationOf })
+  +decidePassageOffer(relation, threshold, context)
+}
+class PassageContext773 <<module>> {
+  +loadPassageContext(world): { needOf, decideOffer }
+}
+class TreatyCandidates773 <<module>> {
+  +blockedKindsFor(world, otherId, pending, history, turnNumber)
+  +enemyOfAlly(world, otherId)
+  +sharedEnemyCount(world, otherId)
+}
+PassageContext773 --> ForeignPassagePolicy773
+
 @enduml

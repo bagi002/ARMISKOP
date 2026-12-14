@@ -5114,4 +5114,13 @@ Handover772 -> HandoverPolicy772 : resolveFederalHandover(oblast, clanice)
 HandoverPolicy772 --> Handover772 : vlasnik / najbrojnija nacija / poslije rata najveci udio
 Handover772 -> Handover772 : holders, km2, gradovi, vazduhoplovne baze
 
+' REQ-SW-773: pravo prolaza uz potrebu i interes
+participant "foreignTreatyHandler" as Treaty773
+participant "passageContext" as Passage773
+participant "foreignPassagePolicy" as PassagePolicy773
+Treaty773 -> Passage773 : needOf(mi, kandidat)
+Passage773 -> PassagePolicy773 : resolvePassageNeed (rat, plan rata, egzil)
+Treaty773 -> Passage773 : decideOffer(ponuda)
+Passage773 -> PassagePolicy773 : resolvePassageInterest, decidePassageOffer
+
 @enduml

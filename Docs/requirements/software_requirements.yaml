@@ -14463,3 +14463,24 @@
     zvanicna granica ostaje, pa okupirana celija ostaje okupirana i pod
     clanicom. Celije koje je GM zvanicno dodijelio konfederaciji ostaju
     federalne. Rucna raspodjela (REQ-SW-544) i dalje radi.
+
+- id: REQ-SW-773
+  name: Pravo prolaza samo uz vojnu potrebu i interes
+  status: In Review
+  refines: REQ-051
+  description: >
+    Issue #146. Mijenja REQ-SW-435 za vrstu prolaz (passage). AI ministar
+    predlaze prolaz samo kada je potreban: drzava je u ratu i trazeni susjed
+    granici sa njenim neprijateljem, premijer priprema rat i susjed granici sa
+    metom, ili je drzava vlada u egzilu a trazena drzava je iste nacije ili
+    susjed drzave jurisdikcije. Drzava koja prolaz vec ima kroz savez ga ne
+    trazi. Van egzila je potrebna zajednicka granica sa drzavom od koje se
+    prolaz trazi. Predlog je jednosmjeran (samo posiljaocu) i ima prednost nad
+    drugim sporazumima. AI drzava prihvata ponudu samo ako je odnos bar
+    passageRelation (acceptMargin ne vazi), ako je prolaz posiljaocu potreban
+    i ako ima interes: zajednicki neprijatelj, odnos -40 ili losiji sa
+    drzavom protiv koje prolaz sluzi, ili ista nacija. Odbija prolaz usmjeren
+    protiv svog saveznika. Kada posiljalac nudi prolaz AI drzavi
+    (to_receiver), prihvata se ako je prolaz njoj potreban. Isto vazi za
+    ponude igraca. Postojeci sporazumi traju do isteka, a prolaz iz mirnog
+    izlaska iz konfederacije (REQ-SW-530) se ne mijenja.

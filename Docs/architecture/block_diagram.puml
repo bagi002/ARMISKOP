@@ -3133,4 +3133,11 @@ component "federalHandoverRepository\n(teritorija konfederacije -> clanice)" as 
 component "federalHandoverPolicy (shared)" as HandoverPolicy772
 Handover772 --> HandoverPolicy772
 
+' REQ-SW-773
+component "foreignTreatyHandler" as Treaty773
+component "passageContext\n(potreba i interes za prolaz)" as Passage773
+component "foreignPassagePolicy (shared)" as PassagePolicy773
+Treaty773 --> Passage773
+Passage773 --> PassagePolicy773
+
 @enduml
