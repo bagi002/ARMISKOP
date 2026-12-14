@@ -13907,7 +13907,9 @@
     (bez --apply samo plan; sa --apply kopija baze, pa upis pravila i odmah
     primjena na republike koje su vec izasle u JEDNOJ transakciji) dodaje ista
     pravila; pocetna boja je boja scenarija iz presets, a republika ciju je boju
-    igrac rucno promijenio (razlicita od boje scenarija) se ne dira.
+    igrac rucno promijenio (razlicita od boje scenarija) se ne dira. Povratak
+    mirom odmah preračunava automatsku boju republike po rasporedu, u istoj
+    transakciji kao vraćanje članstva (Issue #131).
 
 - id: REQ-SW-741
   name: Teznja ka autonomiji nije prijetnja izlaskom iz KF

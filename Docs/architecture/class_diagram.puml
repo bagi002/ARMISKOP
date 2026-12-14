@@ -11523,7 +11523,7 @@ class MapScenarioColorSchedule743 <<module>> {
 }
 class StateColorScheduleService743 {
   +applyScenarioColorSchedules(simulation, scenario)
-  +applyStateColorScheduleTurn(simulationId)
+  +applyStateColorScheduleTurn(simulationId, stateId = null)
 }
 class StateColorScheduleRepository743 {
   +saveStateColorSchedule()

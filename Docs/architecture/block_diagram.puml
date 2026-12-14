@@ -2868,7 +2868,7 @@ KinUi708 --> KinApiBlock649
 
 ' REQ-SW-709: istorijska imena drzava
 component "mapScenarioNameSchedule\n(shared/game: validacija + resolveScheduledStateName)" as NamePolicy709
-component "stateNameScheduleService\n(start partije + potez faza foreign)" as NameService709
+component "stateNameScheduleService\n(start partije, faza foreign, obnova članstva mirom)" as NameService709
 database "simulation_state_name_schedules\nsimulation_state_name_changes" as NameDb709
 component "MapEditorScenarioNamesCard\n(korak Scenario)" as NameUi709
 component "Hronika: state_renamed" as NameNews709

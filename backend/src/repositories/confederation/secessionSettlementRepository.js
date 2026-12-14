@@ -1,5 +1,6 @@
 import { all, run } from '../../config/database.js';
 import { INDEPENDENCE_STATUS, SECESSION_BORDER_CLAUSES, SECESSION_OUTCOMES } from '../../../../shared/confederation/index.js';
+import { applyStateColorScheduleTurn } from '../../services/stateNames/stateColorScheduleService.js';
 import { conflictError, validationError } from '../../services/warErrors.js';
 import { findConfederationMembership, insertConfederationMember } from '../cabinet/cabinetLookupRepository.js';
 import { listWarParticipantRows } from '../simulationWarSharedRepository.js';
@@ -87,6 +88,7 @@ async function restoreMembership(crisis) {
       );
     }
   }
+  await applyStateColorScheduleTurn(simulationId, republicStateId);
   await clearCollapseSchedule(simulationId, confederationStateId);
 }
 

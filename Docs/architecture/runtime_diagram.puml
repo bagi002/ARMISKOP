@@ -4775,6 +4775,8 @@ Colors743 -> Colors743 : resolveScheduledStateColor (godina, independence, feder
 alt !color_manual i trenutna boja == applied_color (igrac je nije mijenjao)
   Colors743 -> ColorRepo743 : setStateColor -> simulation_states.color + applied_color (mapa je vraca)
 end
+participant "Obnova članstva mirom" as Reintegration131
+Reintegration131 -> Colors743 : primijeni raspored za vraćenu republiku
 participant "updateSimulationState (izmjena drzave)" as Edit743
 Edit743 -> ColorRepo743 : markStateColorManual (kada igrac promijeni boju)
 
@@ -5006,7 +5008,7 @@ else primirje
 end
 
 participant "Hronika" as Chronicle768
-note over Chronicle768 : Na potezu povratka otcjep­ljenje od iste konfederacije je blokirano (#129).
+note over Chronicle768 : Na potezu povratka otcjepljenje od iste konfederacije je blokirano (#129).
 note over Chronicle768 : Izvjestaj AI ponude navodi celije i prag po kojima je predlozen mir (#127).
 Chronicle768 -> WarPeace767 : citanje ishoda za izdanje
 Chronicle768 -> Chronicle768 : prikazi jedinstvene veze u vijesti
@@ -5068,5 +5070,5 @@ else nema viska
 end
 Def750 -> Surplus766 : defense.generals / armyBudgets: withoutSurplusArmies
 
-note over ExileBudget761 : Preraspodjela vojski gasi praznu vojsku nakon prenosa svih zaliha (#128).
+note over Surplus766 : Preraspodjela vojski gasi praznu vojsku nakon prenosa svih zaliha (#128).
 @enduml
