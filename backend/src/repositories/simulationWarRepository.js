@@ -104,7 +104,10 @@ async function insertSimulationWar(simulationId, payload) {
   }
 
   await recordWarDeclared(simulationId, warInsert.lastID, payload.sideAParticipantIds, payload.sideBParticipantIds);
-  await joinDefendingConfederations(simulationId, Number(warInsert.lastID), payload.sideAParticipantIds, payload.sideBParticipantIds);
+  // Ustanak ne uvodi konfederaciju u rat: ona ostaje van i posreduje (REQ-SW-801).
+  if (payload.joinDefendingConfederations !== false) {
+    await joinDefendingConfederations(simulationId, Number(warInsert.lastID), payload.sideAParticipantIds, payload.sideBParticipantIds);
+  }
   return Number(warInsert.lastID);
 }
 

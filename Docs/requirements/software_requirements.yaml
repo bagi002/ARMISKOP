@@ -13829,8 +13829,8 @@
     Mijenja REQ-SW-057 (Issue #31). Kada pocne rat u kome je clanica
     konfederacije na napadnutoj strani (strana B), konfederacija odmah ulazi u
     taj rat na istoj strani, i kada je vodi igrac. Vazi za svaki nacin pocetka
-    rata: odluka premijera (AI ili igrac), kreiranje rata na stranici ratova i
-    ustanak. Ostale clanice zatim ulaze po stavu (REQ-SW-694). Konfederacija ne
+    rata: odluka premijera (AI ili igrac) i kreiranje rata na stranici ratova;
+    ustanak ne uvodi konfederaciju u rat (REQ-SW-801). Ostale clanice zatim ulaze po stavu (REQ-SW-694). Konfederacija ne
     ulazi ako je vec ucesnik tog rata, ako je na strani napadaca clanica iste
     konfederacije, ako vec ratuje protiv napadnute clanice, ili ako sa
     napadacem ima pakt o nenapadanju iz mirovnog sporazuma (rat clanici se tada
@@ -14767,3 +14767,16 @@
     se upisuje jednom naredbom. (4) Slobodan kapacitet se racuna jednom po firmi
     i kategoriji, a granicne celije jednom po rasporedu avijacije. Ishod poteza
     ostaje isti, bajt po bajt.
+
+- id: REQ-SW-801
+  name: Ustanak protiv clanice ne uvodi konfederaciju u rat
+  status: In Review
+  refines: REQ-027
+  description: >
+    Issue #171. Mijenja REQ-SW-735. Rat koji pocne ustankom protiv drzave
+    clanice ne uvodi konfederaciju automatski u rat na strani napadnute
+    clanice, pa ni ostale clanice ne ulaze po stavu (REQ-SW-694). Konfederacija
+    ostaje van ustanka, prati stanje i posreduje po REQ-SW-769, REQ-SW-795 i
+    REQ-SW-796; ako napadnuta clanica pobijedi i unisti ustanak, konfederacija
+    to ne sprecava. Napad druge drzave na clanicu i dalje uvodi konfederaciju u
+    rat po REQ-SW-735.

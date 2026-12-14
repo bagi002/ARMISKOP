@@ -1649,6 +1649,8 @@ component "KF secession military\n(assessSecessionMilitaryPressure B→A;\nmilit
 component "KF member war sync\n(resolveMemberWarJoin civil/external;\nAI join/declare, player pending; REQ-SW-694)" as KfWarSync694
 component "confederationDefenseRepository\n(napad na clanicu uvodi KF na stranu mete; REQ-SW-735)" as KfDefense735
 KfDefense735 ..> KfWarSync694 : KF ucesnik, pa clanice po stavu
+component "simulationUprisingService\n(ustanak bez ulaska KF u rat; REQ-SW-801)" as Uprising801
+Uprising801 ..> KfDefense735 : preskace (joinDefendingConfederations: false)
 DefenseRepo404 --> DefenseDb405
 DefenseTurn403 --> DefenseRepo404
 DefenseTurn403 --> DefenseShared403
