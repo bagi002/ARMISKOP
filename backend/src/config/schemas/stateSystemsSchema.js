@@ -7,6 +7,7 @@ import { ensureDiplomacySchema } from './diplomacySchema.js';
 import { ensureArmyBudgetSchema } from './armyBudgetSchema.js';
 import { ensureGeneralSchema } from './generalSchema.js';
 import { ensurePremierSchema } from './premierSchema.js';
+import { ensurePreferredCapitalSchema } from './preferredCapitalSchema.js';
 import { ensureConfederationCapitalSchema } from './confederationCapitalSchema.js';
 import { ensurePeaceNegotiationSchema } from './peaceNegotiationSchema.js';
 import { ensureConfederationRulesSchema } from './confederationRulesSchema.js';
@@ -28,6 +29,7 @@ async function ensureStateSystemsSchema(run, all) {
   await ensureGeneralSchema(run, all);
   await ensurePremierSchema(run, all);
   await ensureConfederationCapitalSchema(run, all);
+  await ensurePreferredCapitalSchema(run, all);
   await ensurePeaceNegotiationSchema(run);
   await ensureConfederationRulesSchema(run, all);
   await ensureNationalGoalSchema(run);

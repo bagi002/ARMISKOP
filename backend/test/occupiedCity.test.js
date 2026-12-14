@@ -96,7 +96,7 @@ test('posle mira grad postaje punopravno vlasnistvo napadaca sa punim prihodom',
   assert.equal(city.projectedTaxIncome + city.projectedFactoryIncome, cityIncome(capital.population));
 });
 
-test('branilac koji povrati grad ponovo ga ima punopravno, bez automatskog vracanja prestonice', async () => {
+test('branilac koji povrati grad ponovo ga ima punopravno i vraca status prestonice', async () => {
   const { simulationId, severId, capital } = await setupOccupiedCapital();
   await getSimulationStateRecord(simulationId, severId);
   await setCellOwner(simulationId, capital.cell, severId);
@@ -105,6 +105,6 @@ test('branilac koji povrati grad ponovo ga ima punopravno, bez automatskog vraca
   const city = sever.cities.find((candidate) => candidate.id === capital.id);
 
   assert.equal(city.isOccupied, false);
-  assert.equal(city.isCapital, false);
-  assert.notEqual(sever.state.capital.id, capital.id);
+  assert.equal(city.isCapital, true);
+  assert.equal(sever.state.capital.id, capital.id);
 });

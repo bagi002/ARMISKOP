@@ -74,11 +74,12 @@ test('SFRJ ima samo JNA: visak predaje generala, novac, nabavku, jedinice i oruz
   const goals = await planDefenseOption('defense.generals', world, await allEnabled(yu));
   assert.ok(goals.actions.every((action) => action.armyId === jna.id));
 
-  await runOption(id, yu, 'defense.armyBalance');
-  const [mandate] = await all('SELECT enabled FROM simulation_mandates WHERE army_id = ?;', [second.id]);
-  assert.equal(mandate.enabled, 0);
-  const [share] = await all('SELECT percent FROM simulation_army_budget_shares WHERE army_id = ?;', [second.id]);
-  assert.equal(share.percent, 0);
+  const plan = await runOption(id, yu, 'defense.armyBalance');
+  assert.deepEqual(plan.actions.filter((action) => action.armyId === second.id || action.fromArmyId === second.id)
+    .map((action) => action.kind), ['retire', 'merge_reserve', 'delete']);
+  assert.equal((await armyRows(yu)).some((army) => army.id === second.id), false);
+  assert.deepEqual(await all('SELECT enabled FROM simulation_mandates WHERE army_id = ?;', [second.id]), []);
+  assert.deepEqual(await all('SELECT percent FROM simulation_army_budget_shares WHERE army_id = ?;', [second.id]), []);
   for (let turn = 0; turn < 4; turn += 1) await runOption(id, yu, 'defense.armyBalance');
 
   assert.deepEqual((await armyRows(yu)).map((army) => army.name), ['Jugoslovenska narodna armija']);

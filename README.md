@@ -2016,7 +2016,7 @@ Skripta provjerava da je partija na potezu 110 i da sporazum 16 odgovara prijavi
    koje bi update pregazio, ili main koji se razisao), skripta staje sa greskom (exit 1), objasni razlog i sta uraditi,
    i ne dira nista. Ako GitHub nije dostupan (offline), ispisuje upozorenje i pokrece lokalni main.
    Ako update promijeni `package.json`/`package-lock.json`, pokreni `./setup.sh` prije sljedeceg pokretanja.
-   Trenutna verzija igre je **1.3.0** (fajl `VERSION`, `backend/package.json`, `frontend/package.json`);
+   Trenutna verzija igre je **1.3.1** (fajl `VERSION`, `backend/package.json`, `frontend/package.json`);
    `start.sh` ispisuje verziju sa vrha `main` grane.
 3. `start.sh` startuje backend na `http://localhost:3001` i frontend na `http://localhost:5173`,
    ispisuje **Feedback board** (`http://localhost:3001/feedback-board/`) i link na
@@ -2801,3 +2801,19 @@ Provjere bez pokretanja aplikacije ili builda:
 `node --test backend/test/stateSectionDetailsUi.test.js backend/test/stateSectionDetailsRender.test.js backend/test/stateSectionsUi.test.js backend/test/stylesConsolidation.test.js backend/test/cityReturnPath.test.js backend/test/diplomacyAccessUi.test.js`.
 Za ljudski pregled: pet sekcija u GM/SP/MP, roze tema, promjena glavnog grada, cijena ulaganja i izbor
 primaoca diplomatske ponude. REQ-SW-625, povezani REQ-SW-621 i REQ-003 su u statusu **In Review**.
+
+Za ispravku pogrešne vijesti o egzilu SFRJ na potezu 111 simulacije 253
+pokreni `node backend/scripts/repairExileChronicle253.js --apply`.
+Skripta pravi rezervnu kopiju i preslaže izdanje iz sačuvanih događaja i snimaka.
+
+Za uklanjanje suvišne vojske iz simulacije 253 pregledaj plan komandom
+`node backend/scripts/repairSurplusArmy253.js`, pa ga primijeni dodavanjem
+`--apply`. Skripta koristi postojeći postupak spajanja i pravi rezervnu kopiju.
+
+Za ispravku ponovnog otcjepljenja Hrvatske na potezu 111 simulacije 253
+pregledaj plan komandom `node backend/scripts/repairReintegration253.js`.
+Dodavanje `--apply` pravi rezervnu kopiju, vraća članstvo i poništava rat 31.
+
+Povratak glavnog grada Hrvatske u Zagreb u simulaciji 253 primjenjuje se
+komandom `node backend/scripts/repairZagrebCapital253.js --apply` nakon
+provjere kontrole nad gradom i izrade rezervne kopije.

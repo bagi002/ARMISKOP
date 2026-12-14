@@ -4227,8 +4227,14 @@ class SimulationCitySeedRepository {
   -reassignCitiesToControllingStates(simulationId, map): grad prati holders + front aktivnih bitaka (okupacija, REQ-SW-130)
   -seedMissingStateCities(simulationId, map)
 }
+class ChroniclePoliticsDetectors126 {
+  +detectPoliticsChanges(prev, next, turnNumber)
+  -detectExile(prev, next, turnNumber): gubitak posljednje celije obicne drzave
+}
+
 class SimulationStateCapitalRepository {
-  +ensureStateCapitals(simulationId, map): drzava bez glavnog grada -> najveci neokupirani grad (REQ-SW-130)
+  +ensureStateCapitals(simulationId, map): vrati zapamćeni grad ili koristi privremeni (REQ-SW-130)
+  +rememberDisplacedCapital(stateId, cityId)
   +ensureCityCanBeCapital(simulationId, city): 409 city_occupied
 }
 class SimulationCityOccupationModel {
@@ -11517,7 +11523,7 @@ class MapScenarioColorSchedule743 <<module>> {
 }
 class StateColorScheduleService743 {
   +applyScenarioColorSchedules(simulation, scenario)
-  +applyStateColorScheduleTurn(simulationId)
+  +applyStateColorScheduleTurn(simulationId, stateId = null)
 }
 class StateColorScheduleRepository743 {
   +saveStateColorSchedule()
@@ -11772,10 +11778,12 @@ class WarPeaceRepository767 <<module>> {
 WarPeaceRepository767 --> SecessionSettlementRepository767
 class SecessionSettlementRepository767 <<module>> {
   +loadSecessionSettlement(simulationId, warId, payload, participants)
+  +hasRecentReintegration(simulationId, confederationId, republicId, turnNumber): 12 poteza od povratka
   +resolveSecessionSettlement(crisis, outcome)
 }
 class SecessionPeaceAssessment767 <<module>> {
-  +assessSecessionFront(war, stateId, map, points)
+  +assessSecessionFront(war, stateId, map, points, memberIds)
+  +describeSecessionLoss(front, params): okupirane celije, ukupne celije, prag
   +decideSecessionOutcome(crisis, stateId, outcome, front, params)
 }
 SecessionPeaceService763 --> SecessionPeaceAssessment767
@@ -11847,6 +11855,7 @@ BudgetProposal532 ..> InfrastructureCeilingPolicy759 : plan.saturated
 
 ' REQ-SW-766
 class SurplusArmyPlanner766 <<module>> {
+  +planFormationConsolidation(): prenesi rezervu i ugasi ispražnjenu vojsku
   +resolveArmyRoster(plannedCount)
   +isAutoArmyName(name, stateName)
   +resolveSurplusArmies(armies, stateName, roster) : main, surplus

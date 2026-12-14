@@ -5,7 +5,7 @@ import { all } from '../../config/database.js';
 import { createSimulationArmy } from '../../repositories/simulationArmyRepository.js';
 import { buildAirBase } from '../../repositories/airBases/airBaseRepository.js';
 import { addToArmyPot, saveArmyShares } from '../../repositories/armyBudget/armyBudgetPotRepository.js';
-import { deleteArmyMandates } from '../../repositories/defense/defenseArmyBalanceRepository.js';
+import { countOpenProcurement, deleteArmyMandates } from '../../repositories/defense/defenseArmyBalanceRepository.js';
 import { retireArmyToMain } from '../../repositories/defense/surplusArmyRepository.js';
 import { saveDefenseCycle } from '../../repositories/defense/defenseCycleRepository.js';
 import { listArmyGoals, replaceArmyGoals } from '../../repositories/general/generalGoalRepository.js';
@@ -77,6 +77,7 @@ async function executeArmyBalance({ simulationId, stateId, plan, report }) {
       continue;
     }
     await attempt(report, action.reason, async () => {
+      if (await countOpenProcurement(action.armyId)) throw new Error('Vojska još ima otvorenu nabavku.');
       if (action.balance > 0) {
         await withTransaction(async () => {
           await addToArmyPot(action.keeperArmyId, action.balance);

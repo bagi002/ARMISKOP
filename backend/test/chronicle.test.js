@@ -3,6 +3,7 @@ import test from 'node:test';
 import { all, createEconomySimulation, run, stateIdByName, setStateBudget } from './economyTestHarness.js';
 
 const { detectChronicleChanges } = await import('../src/chronicle/chronicleDetectors.js');
+const { detectPoliticsChanges } = await import('../src/chronicle/chroniclePoliticsDetectors.js');
 const { buildChronicleEdition, mergeEvents } = await import('../src/chronicle/chronicleEditionPolicy.js');
 const { renderChronicleStory } = await import('../src/chronicle/chronicleTemplates.js');
 const { buildFrontEvents } = await import('../src/chronicle/chronicleFrontReports.js');
@@ -62,6 +63,21 @@ test('hronika: detektori promena izmedju dva snimka', () => {
   assert.equal(occupied.payload.state.id, 1);
   assert.equal(occupied.payload.other.id, 2);
   assert.deepEqual(detectChronicleChanges(null, next, 5), []);
+});
+
+test('hronika: egzil samo za obicnu drzavu bez ijedne celije (Issue #126)', () => {
+  const states = { 1: state('Drzava'), 2: state('Konfederacija', { isConfederation: true }), 3: state('Sa celijom'), 4: state('Ujedinjena') };
+  const cities = { 10: { name: 'Grad', stateId: 3, occupiedFromStateId: null, isCapital: true, population: 1000 } };
+  const taken = { 10: { ...cities[10], stateId: 5, occupiedFromStateId: 1 } };
+  const exiles = (prev, next) => detectPoliticsChanges(prev, next, 5)
+    .filter((event) => event.type === 'government_exile').map((event) => event.payload.state.id);
+  const next = { ...snapshot(states, taken), controlledStateIds: [3], unifiedStateIds: [4] };
+
+  assert.deepEqual(exiles({ ...snapshot(states, cities), controlledStateIds: [1, 2, 3, 4] }, next), [1]);
+  // Stari snimak nema spisak drzalaca, pa vazi povrsina; bez mape nema vijesti.
+  assert.deepEqual(exiles(snapshot(states, cities), next), [1]);
+  assert.deepEqual(exiles(snapshot(states, cities), { ...next, controlledStateIds: null }), []);
+  assert.deepEqual(exiles({ ...snapshot(states, cities), controlledStateIds: [3] }, next), []);
 });
 
 const FRONT_DATA = {

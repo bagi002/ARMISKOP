@@ -700,7 +700,7 @@ EconomyServiceBlock --> UniqueNamesBlock : Jedinstveno ime grada i fabrike (409)
 EconomyServiceBlock --> FactoryNamePolicy : suggestedFactoryName / ime bez unosa
 CityPageBlock --> EconomyServiceBlock : Kartica "Nova fabrika" unapred popunjena predlogom
 component "City Seed Repository\n(generisanje, vlasnistvo po stvarnom drzaocu celije, glavni grad)" as CitySeedRepoBlock
-component "State Capital Repository\n(drzava bez glavnog grada -> najveci neokupirani grad; okupiran grad nije glavni - REQ-SW-130)" as StateCapitalRepoBlock
+component "State Capital Repository\n(povratak zapamćenog glavnog grada; privremeno najveći neokupirani - REQ-SW-130)" as StateCapitalRepoBlock
 component "Occupation Policy + City Occupation Model\n(grad pripada holderu; okupiran dok officials != holder;\nnapadac dobija 30% poreza i profita, branilac nista)" as OccupationBlock
 StateCapitalRepoBlock --> OccupationBlock
 StateIncomeRepository --> OccupationBlock : Umanjen bruto prihod okupiranih gradova
@@ -1149,7 +1149,7 @@ ChronFinance278 --> DB : simulation_state_budget_transfers, simulation_state_tur
 component "uredjivacka pravila (max 3 po rubrici, vrednost pri istoj vaznosti,\nspajanje duplikata, serije +10, uvodnik, REQ-SW-280)" as ChronRules280
 component "diplomatija rata (primirje, uslovi mira, ulazak/izlazak iz rata,\ngodisnjice, najkrvavija bitka, REQ-SW-281)" as ChronDiplomacy281
 component "trziste naoruzanja (nestasica, cene, lider kategorije,\nnova kategorija, najveca isporuka, REQ-SW-282)" as ChronMarket282
-component "politicke promene (egzil, konfederacije, UN sankcije,\nreparacije, trezor UN, vecina u gradu, REQ-SW-283)" as ChronPolitics283
+component "politicke promene (egzil prema celijama mape, konfederacije, UN sankcije,\nreparacije, trezor UN, vecina u gradu, REQ-SW-283)" as ChronPolitics283
 component "ekonomske serije i rekordi (kriza, pad prihoda, dug,\nmigracije, rekord svih vremena, inzenjer, univerzitet, REQ-SW-284)" as ChronEconomy284
 ChronEdition240 --> ChronRules280
 ChronService238 --> ChronRules280 : serije iz istorije dogadjaja
@@ -2868,7 +2868,7 @@ KinUi708 --> KinApiBlock649
 
 ' REQ-SW-709: istorijska imena drzava
 component "mapScenarioNameSchedule\n(shared/game: validacija + resolveScheduledStateName)" as NamePolicy709
-component "stateNameScheduleService\n(start partije + potez faza foreign)" as NameService709
+component "stateNameScheduleService\n(start partije, faza foreign, obnova članstva mirom)" as NameService709
 database "simulation_state_name_schedules\nsimulation_state_name_changes" as NameDb709
 component "MapEditorScenarioNamesCard\n(korak Scenario)" as NameUi709
 component "Hronika: state_renamed" as NameNews709
@@ -3060,6 +3060,8 @@ component "simulationWarPeaceZoneRepository" as PeaceZones767
 PeaceUi767 --> WarPeace767 : obim i status republike
 PremierPeace763 --> WarPeace767 : primirje ili izricit ishod
 WarPeace767 --> SecessionSettlement767 : potpisnici, clanstvo, kriza
+Independence523 --> SecessionSettlement767 : provjera 12 poteza od povratka
+note right of SecessionSettlement767 : Izvjestaj AI ponude prikazuje okupirane celije i prag (#127).
 WarPeace767 --> PeaceZones767 : povratak okupiranih zona
 component "Obracun bitke i teritorijalnog poraza" as Defeat767
 Defeat767 --> WarPeace767 : kapitulacija
@@ -3098,7 +3100,7 @@ InfraProposal759 --> Infra718 : saturated
 
 ' REQ-SW-766: broj vojski po scenariju i spajanje viska
 component "surplusArmyService\n(broj vojski iz scenarija, plan spajanja viska)" as Surplus766
-component "surplusArmyRepository\n(general, udio, novac i nabavka -> glavna vojska)" as SurplusRepo766
+component "surplusArmyRepository\n(general, udio, novac i nabavka -> glavna vojska; gasi praznu poslije prenosa rezerve)" as SurplusRepo766
 DefensePlan751 --> Surplus766 : createArmy / armyBalance / generals / armyBudgets
 Surplus766 --> SurplusRepo766
 SurplusRepo766 --> DB

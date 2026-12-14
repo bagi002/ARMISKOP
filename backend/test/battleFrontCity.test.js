@@ -48,7 +48,7 @@ test('grad koji front aktivne bitke obuhvati odmah prelazi napadacu kao okupiran
   assert.notEqual(sever.state.capital.id, capitalId);
 });
 
-test('grad se vraca braniocu kada se front povuce', async () => {
+test('glavni grad se vraca braniocu kada se front povuce', async () => {
   const { severId, capitalId, battleId, simulationId } = await setupFrontBattle(1);
   await getSimulationStateRecord(simulationId, severId);
 
@@ -57,5 +57,6 @@ test('grad se vraca braniocu kada se front povuce', async () => {
   const city = sever.cities.find((candidate) => candidate.id === capitalId);
 
   assert.equal(city.isOccupied, false);
-  assert.equal(city.isCapital, false);
+  assert.equal(city.isCapital, true);
+  assert.equal(sever.state.capital.id, capitalId);
 });
