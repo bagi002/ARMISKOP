@@ -12100,4 +12100,15 @@ UnWarMandateRepository782 --> WarMandateRules782
 BattleUnContingentRepository783 --> WarMandateRules782
 WarMandateRules782 --> WarMandateMissionPolicy556
 
+' REQ-SW-803: vlade u egzilu sponzora bez magle rata (Issue #176)
+class KinMovementRepository803 <<repository>> {
+  +listSponsoredMovementIds(simulationId, sponsorStateIds)
+}
+class FogOfWar803 <<shared>> {
+  +applyFogOfWar({ ..., ownIds, sponsoredIds })
+}
+MapFogService616 --> KinMovementRepository803 : sponsoredIds
+MapFogService616 --> FogOfWar803
+FogOfWar803 ..> FogOfWar616 : alliedIds = saveznici + sponsoredIds
+
 @enduml

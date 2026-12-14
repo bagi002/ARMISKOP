@@ -82,8 +82,10 @@ function filterUnitsByVision(units, alliedIds, visible) {
 }
 
 // Zapis mape za igraca: jedinice, baze i bitke kroz maglu i lista vidljivih celija za crtanje magle.
-function applyFogOfWar({ map, holders, states, ownIds, units = [], airBases = [], battles = [] }) {
+// sponsoredIds: vlade u egzilu koje su moje drzave osnovale ili sponzorisale - vide se kao saveznik (REQ-SW-803).
+function applyFogOfWar({ map, holders, states, ownIds, sponsoredIds = [], units = [], airBases = [], battles = [] }) {
   const alliedIds = resolveAlliedStateIds(states, ownIds);
+  for (const id of sponsoredIds ?? []) alliedIds.add(Number(id));
   const visible = computeVisibleCells({ map, holders, alliedIds, units, airBases, battles });
   return {
     units: filterUnitsByVision(units, alliedIds, visible),
