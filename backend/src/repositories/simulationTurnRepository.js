@@ -129,8 +129,8 @@ async function executeSimulationNextTurn(simulationId, { battleApprovals = null 
     // pad gradova, nove bitke susreta i pridruzivanja, dzepovi, pa poraz bez teritorije.
     const turnClock = { turnNumber: nextTurnNumber, currentYear: nextYear, currentMonth: nextMonth };
     const movementResult = await applyMovementTurn(simulationId, turnClock);
-    // Teritoriju koju direktno drzi konfederacija preuzimaju njene clanice (REQ-SW-772).
-    await applyFederalHandover(simulationId);
+    // Konfederacija vraca clanicama njihovu teritoriju; osvojeno nudi tek poslije mira (REQ-SW-772, REQ-SW-807).
+    await applyFederalHandover(simulationId, { turnNumber: nextTurnNumber });
     if (movementResult.captured > 0) await resolveTerritorialDefeats(simulationId, turnClock);
     // Diplomatija (REQ-SW-369): rokovi sporazuma, ultimatuma i poziva u rat, blijedjenje i bonusi odnosa.
     await applyDiplomacyTurn(simulationId, turnClock);

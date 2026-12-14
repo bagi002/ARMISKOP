@@ -7,6 +7,7 @@ import { conflictError } from '../warErrors.js';
 import { syncConfederationMemberWars } from '../confederation/confederationMemberWarSyncService.js';
 import { listExitingMembers } from '../confederation/secessionPeaceService.js';
 import { CABINET_DECISION_EXECUTORS } from './cabinetDecisionExecutors.js';
+import { executeFederalTerritoryOffer } from '../../repositories/confederation/federalTerritoryOfferRepository.js';
 
 // Izvrsioci odluka premijera (REQ-SW-419, REQ-SW-421); rade unutar transakcije odgovora na odluku.
 // Objava rata: drzava odluke je strana A, meta strana B; pozivi saveznicima idu postojecim tokom rata.
@@ -84,6 +85,7 @@ const PENDING_DECISION_EXECUTORS = Object.freeze({
   declare_war: executeDeclareWar,
   join_war: executeJoinWar,
   peace_offer: executePeaceOffer,
+  federal_territory_offer: executeFederalTerritoryOffer,
   ...CABINET_DECISION_EXECUTORS
 });
 

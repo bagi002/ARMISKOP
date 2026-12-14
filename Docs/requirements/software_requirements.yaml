@@ -14897,3 +14897,24 @@
     Infrastruktura (REVANCHE.kinGrowthBudgetShare), umjesto 50% koliko trosi
     vlada u egzilu. Cijene i ekonomska pravila se ne mijenjaju. Drzavu koju vodi
     igrac AI ne zamjenjuje.
+
+- id: REQ-SW-807
+  name: Konfederacija predaje osvojenu teritoriju tek poslije mira i uz pristanak clanice
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #187. Mijenja REQ-SW-772. Zvanicna teritorija clanice koju konfederacija
+    drzi vraca se toj clanici odmah, kao i ranije. Teritorija ciji je zvanicni
+    vlasnik protivnik u aktivnom ratu konfederacije ostaje federalna dok taj rat
+    traje; nema predaje ni po vecinskom narodu. Poslije mira konfederacija nudi
+    clanicama oblasti koje i dalje drzi, ukljucujuci celije koje je dobila mirom
+    (simulation_war_peace_zone_settlements, annex); primalac se bira po
+    ranijem redu (zvanicni ili raniji zvanicni vlasnik, pa najbrojnija nacija).
+    Clanica mora prihvatiti: AI clanica koja nije u ratu sa konfederacijom
+    prihvata kada u gradu oblasti ima svog naroda; igrac dobija odluku
+    federal_territory_offer (post foreign) i potvrdjuje ili odbija je. Prihvacene
+    celije koje konfederacija jos drzi prelaze clanici; zvanicna granica prelazi
+    samo za celije dobijene mirom, a okupirane ostaju okupirane. Clanica koja
+    odbije ili pusti rok da istekne vise se ne bira za tu oblast, pa se oblast
+    nudi sledecoj clanici; ako niko ne prihvati, ostaje federalna. Dok je ponuda
+    otvorena, oblast se ne nudi ponovo. Nove tabele ni kolone nema.

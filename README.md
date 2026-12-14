@@ -313,9 +313,10 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
     (`POST .../transfer-territory`); okupirani plijen ostaje okupiran (official se ne
     „pere“); i dalje postoji i odredba u mirovnom sporazumu
   - privremenom federalnom kontrolom osvojene teritorije (holder = konfederacija,
-    ukljucujuci dzepove uz granicu clanica) do raspodjele republici; svaki potez se automatski predaje
-    zvanicnom vlasniku ili clanici cija je nacija tu najbrojnija (REQ-SW-772), a teritorija tudje nacije
-    ostaje federalna samo dok traje rat sa vlasnikom
+    ukljucujuci dzepove uz granicu clanica) do raspodjele republici; zvanicna teritorija clanice vraca se
+    odmah, a teritorija protivnika ostaje federalna dok traje rat; tek poslije mira konfederacija je nudi
+    clanici (zvanicni vlasnik ili najbrojnija nacija), koja mora prihvatiti: AI odmah, igrac kroz odluku
+    "Ponude teritorije konfederacije"; odbijena oblast ide sledecoj clanici (REQ-SW-772, REQ-SW-807)
 - Stranica "Vojske" (`/simulations/:simulationId/armies`) sa:
   - tabelarnim prikazom svih vojski u simulaciji
   - kolonama: naziv vojske, drzava, poeni i broj naoruzanja po kategorijama
@@ -2061,7 +2062,7 @@ Skripta provjerava da je partija na potezu 110 i da sporazum 16 odgovara prijavi
    koje bi update pregazio, ili main koji se razisao), skripta staje sa greskom (exit 1), objasni razlog i sta uraditi,
    i ne dira nista. Ako GitHub nije dostupan (offline), ispisuje upozorenje i pokrece lokalni main.
    Ako update promijeni `package.json`/`package-lock.json`, pokreni `./setup.sh` prije sljedeceg pokretanja.
-   Trenutna verzija igre je **1.6.3** (fajl `VERSION`, `backend/package.json`, `frontend/package.json`);
+   Trenutna verzija igre je **1.6.4** (fajl `VERSION`, `backend/package.json`, `frontend/package.json`);
    `start.sh` ispisuje verziju sa vrha `main` grane.
 3. `start.sh` startuje backend na `http://localhost:3001` i frontend na `http://localhost:5173`,
    ispisuje **Feedback board** (`http://localhost:3001/feedback-board/`) i link na

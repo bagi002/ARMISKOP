@@ -5166,6 +5166,25 @@ Handover772 -> HandoverPolicy772 : resolveFederalHandover(oblast, clanice)
 HandoverPolicy772 --> Handover772 : vlasnik / najbrojnija nacija / poslije rata najveci udio
 Handover772 -> Handover772 : holders, km2, gradovi, vazduhoplovne baze
 
+' REQ-SW-807: predaja tek poslije mira i uz pristanak clanice
+participant "federalHandoverRegions" as Regions807
+participant "federalTerritoryOfferRepository" as Offer807
+Turn772 -> Handover772 : applyFederalHandover(simulationId, { turnNumber })
+Handover772 -> Regions807 : clanice, protivnici, oblasti, loadPeaceKeptCells
+alt zvanicna teritorija clanice
+  Handover772 -> Handover772 : vraca se odmah
+else vlasnik je protivnik u aktivnom ratu
+  Handover772 -> Handover772 : ostaje federalna
+else poslije mira
+  alt AI clanica
+    Handover772 -> HandoverPolicy772 : acceptsFederalOffer (ima svog naroda u gradu)
+    Handover772 -> Offer807 : prenos odmah ili sledeca clanica
+  else igrac
+    Handover772 -> Offer807 : pending federal_territory_offer (post foreign)
+    Offer807 -> Offer807 : potvrda: executeFederalTerritoryOffer; odbijanje/istek: sledeca clanica
+  end
+end
+
 ' REQ-SW-773: pravo prolaza uz potrebu i interes
 participant "foreignTreatyHandler" as Treaty773
 participant "passageContext" as Passage773
