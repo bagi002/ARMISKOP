@@ -37,7 +37,10 @@ function normalizeGoalParams(kind, raw = {}) {
       const targetStateId = positiveId(source.targetStateId);
       const cityId = positiveId(source.cityId);
       if (!targetStateId && !cityId) return { error: 'Izaberi drzavu granice ili grad zone.' };
-      return { params: { targetStateId, cityId, radiusKm: clampNumber(source.radiusKm, 20, 300, 80) } };
+      // protectedStateIds: drzave koje brani UN tampon mandat (REQ-SW-783); inace ownStates u planeru.
+      const protectedStateIds = idList(source.protectedStateIds);
+      const params = { targetStateId, cityId, radiusKm: clampNumber(source.radiusKm, 20, 300, 80) };
+      return { params: protectedStateIds.length ? { ...params, protectedStateIds } : params };
     }
     case 'attack_state': {
       const targetStateId = positiveId(source.targetStateId);

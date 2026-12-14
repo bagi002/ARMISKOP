@@ -6725,10 +6725,10 @@
     ministarstava redom, za svako ime, nivo i perk ili "upraznjeno", sa
     oznakom "novo" za funkcije popunjene u ovom periodu); ostale promene
     ministara iste drzave ulaze u tu vest; (2) premijer otisao bez
-    naslednika (vaznost 45); (3) imenovanja i odlasci ministara bez promene
-    premijera - jedna vest po drzavi (vaznost 38, vise za vise
-    imenovanja): jedno imenovanje kao "X - novi ministar ..." uz prethodnog
-    ministra, vise promena kao spisak promena. Tekst je rodno neutralan.
+    naslednika (vaznost 45); (3) potvrđena rekonstrukcija vlade (REQ-SW-777)
+    daje jednu vijest sa cijelim sastavom i oznakama novih ministara.
+    Redovno popunjavanje i prirodno pražnjenje resora nisu zasebne vijesti.
+    Arhiva postojećih vijesti zadržava stari format. Tekst je rodno neutralan.
     Prvi snimak posle uvodjenja ove funkcije samo belezi stanje (postojece
     vlade ne izlaze kao nova imenovanja). U novinama se sastav vlade
     prikazuje kao okvir "Sastav vlade" unutar vesti, a u kratkim vestima je
@@ -8257,7 +8257,8 @@
     (ista projekcija kao lista kandidata). Prazna ministarstva se popunjavaju
     odmah, najbolji par prvi. Ministar se mijenja samo ako je kandidat bar
     zadati procenat bolji (25%) i ministar je na funkciji bar zadati broj
-    poteza (4). Premijera bira GM; opcija ga ne dira. Imenovanje koristi
+    poteza (4), u okviru zajedničke rekonstrukcije po REQ-SW-777.
+    Premijera bira GM; opcija ga ne dira. Imenovanje koristi
     isti tok kao rucno imenovanje (karijera, napustanje fabrike). Kada
     lokalni bazen nestane, prazna mjesta puni rezerva konfederacije
     (REQ-SW-717).
@@ -9776,7 +9777,8 @@
     Proglasenje odmah brise clanstvo (vise nije clanica) i otvara krizu
     nezavisnosti koja ceka odgovor maticne konfederacije. Nema referenduma ni
     posebnih uslova pored clanstva i zabrane dok je clanica teritorijalni
-    nosilac aktivne bitke. Postojeci tihi izlazak (brisanje reda clanice kao
+    nosilac aktivne bitke u ratu u kojem ucestvuje i konfederacija
+    (REQ-SW-786). AI republika koristi i pogodan trenutak (REQ-SW-787). Postojeci tihi izlazak (brisanje reda clanice kao
     jedina radnja) se zamjenjuje ovim tokom; mirovna odredba
     confederation_withdrawal ostaje za zavrsetak rata.
 
@@ -10355,7 +10357,8 @@
     i naredbe sa nepoznatim tipom parametra se ne kesiraju; van poteza kesa nema.
     (2) sqlite3.verbose() (stack trace uz svaki poziv, oko 10% trajanja) se
     ukljucuje samo sa ARMISKOP_SQLITE_VERBOSE=1; poruke gresaka se ne mijenjaju.
-    Redosled poziva, AI odluke i upisi ostaju nepromijenjeni.
+    Redosled poziva, AI odluke i upisi ostaju nepromijenjeni. Pravilo
+    ponistavanja (upis brise sve) zamjenjuje REQ-SW-791.
 
 - id: REQ-SW-563
   name: Mir ne zamrzava pobjedu zbog kase ili starog gubitka
@@ -11567,7 +11570,8 @@
     premijer moze dati kontra-doprinos. Odbijanje pogorsava odnos
     (RELATION_DELTAS.rightsDemandRejected). Pravilo:
     shared/confederation/rightsDemandPolicy.js; izvrsilac u
-    cabinetDecisionExecutors; AI settle u INCOMING_KINDS.
+    cabinetDecisionExecutors; AI settle u INCOMING_KINDS. Vanredni termin uređuje
+    REQ-SW-776.
 
 - id: REQ-SW-615
   name: Tudje drzave za igraca kao diplomatski pregled
@@ -12552,7 +12556,7 @@
     odluke prosljedjuje contributionPercent i rules iz tijela zahtjeva u
     applyRightsDemandCounter, tako da demand na KF nosi vrijednosti koje je
     igrac unio (ne pocetni payload depese); isto vazi za kontru KF na zahtjev
-    clanice (REQ-SW-614).
+    clanice (REQ-SW-614). Igrač može i sam otvoriti formu po REQ-SW-776.
 
 - id: REQ-SW-664
   name: Tok i odgovor na predlog uslova konfederaciji
@@ -12656,6 +12660,7 @@
     u modovima sa AI drzavama drzava bez igraca; u GM modovima drzava bez
     igraca sa ukljucenim mandatom foreign.confederation. Clanica koju vodi
     igrac se nikad ne pomjera rasporedom (stav se mijenja samo driftom, REQ-SW-669);
+    mali ustupci KF podizu cilj i ubrzavaju rast zelje (REQ-SW-788);
     drift iz interakcija i dalje vazi za sve.
 
 - id: REQ-SW-671
@@ -13007,7 +13012,8 @@
     clanice (hook posle declare/join/independence-war + faza next-turn).
     Gradjanski rat (independence crisis.war_id): ulaze samo clanice za jaku KF
     (powerBias >= 1, independenceDesire < 60); ostale skip. Vanjski rat: desire
-    >= 85 AI proglasava nezavisnost (declareIndependence); 60..84 skip; ispod 60
+    >= 85 AI proglasava nezavisnost (declareIndependence; prisilno vracena
+    republika samo uz novu priliku, REQ-SW-787); 60..84 skip; ispod 60
     join. AI join odmah (joinWarParticipants); igrac-clanica dobija pending
     join_war. Igrac ne dobija auto-declare. Politika:
     confederationWarJoinPolicy.resolveMemberWarJoin. Izuzetak od "bez auto
@@ -14360,10 +14366,9 @@
     ograničenja. Postojeće jedinice i oružje ostaju. Uticaj republike se
     postavlja na powerBias najviše -40, težnja ka nezavisnosti na najmanje
     90%, a odnos prema konfederaciji na najviše -70. Dalja dinamika stava
-    i pregovori o pravima rade po postojećim pravilima. Republika
-    ne moze ponovo proglasiti nezavisnost od iste konfederacije 12 poteza,
-    racunajuci i potez povratka; AI republika u tom periodu i dalje moze
-    traziti veca prava (Issue #129). Sporne celije
+    i pregovori o pravima rade po postojećim pravilima. Nema perioda čekanja
+    do novog proglašenja nezavisnosti (REQ-SW-786, Issue #156); AI republika
+    čeka pogodan trenutak (REQ-SW-787) i do tada može tražiti veća prava. Sporne celije
     ovog rata vracaju se zvanicnim vlasnicima, osim zona u kojima drugi
     aktivni rat i dalje suprotstavlja drzaoca i zvanicnog vlasnika. Primirje
     zadrzava okupaciju i status krize. Ishod je vidljiv u detaljima rata i
@@ -14528,3 +14533,164 @@
     clanice, rata i prijevremena otplata MMF kredita) uvijek prolazi i smanjuje
     minus. Samo isplata (MMF kredit, sprovodjenje mjera) trazi da trezor
     poslije nje ne bude u minusu. Negativan trezor ne zaustavlja obracun poteza.
+
+- id: REQ-SW-777
+  name: Rekonstrukcija vlade u jednom potezu
+  status: In Review
+  refines: REQ-048
+  description: >
+    Issue #154. Postojeći ministri mogu se zamijeniti samo potvrdom novog
+    sastava, odjednom sa najmanje dva nova ministra na postojećim resorima
+    i uz postojećeg premijera. Kandidat već angažovan u vladi ne računa se
+    kao novi ministar. Između potvrđenih rekonstrukcija iste države prolazi
+    najmanje osam poteza. AI planira zajedničku zamjenu prema mandatu i
+    prikladnosti kandidata, a igrač bira sastav na kartici Vlada. Sve
+    zamjene i potez rekonstrukcije upisuju se u jednoj transakciji.
+    Prazan resor može se popuniti pojedinačno. Premijer se imenuje i
+    razrješava neposredno, ali prelazak ministra iste vlade na mjesto
+    premijera računa se kao nova vlada i dijeli isti razmak, da se ministri
+    ne bi mijenjali uzastopnim postavljanjem za premijera; ako slobodnog
+    kandidata nema, prelazak je dozvoljen. Isto važi kad ministar
+    unutrašnjih poslova (AI) bira premijera: dok traje razmak, prednost
+    imaju kandidati van vlade. Član tuđe vlade ne može se uzeti
+    ni ručno ni po mandatu (npr. konfederacija iz vlade republike).
+    Da se vlada ne bi praznila svakog poteza zbog penzija, AI premijer i
+    ministar unutrašnjih poslova biraju kandidate kojima je do penzije
+    ostalo najmanje 12 poteza, a pri istoj ocjeni onog kome je penzija
+    dalja; ostali dolaze u obzir samo kad takvih nema.
+
+- id: REQ-SW-786
+  name: Proglasenje nezavisnosti bez perioda cekanja
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #156. Clanica konfederacije moze uvijek ponovo proglasiti nezavisnost,
+    i u istom potezu u kojem je mirom vracena; ukida se zabrana od 12 poteza iz
+    Issue-a #129. Proglasenje sprecava samo aktivna bitka u kojoj je clanica
+    teritorijalni nosilac, i to u ratu u kojem ucestvuje i njena konfederacija.
+    Bitka u ratu koji clanica vodi bez konfederacije (npr. protiv ustanika) ne
+    sprecava proglasenje. Isto vazi za igraca, API i AI republiku.
+
+- id: REQ-SW-787
+  name: AI republika bira pogodan trenutak za nezavisnost
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #156. Prilika postoji kada je druga clanica proglasila nezavisnost u
+    posljednja 4 poteza ili jos ratuje za nju, kada je konfederacija u ratu u
+    kojem republika ne ucestvuje, ili kada konfederacija sa lojalnim clanicama
+    nije bar 1.2x jaca od republike. Uz priliku AI republika sa zeljom od
+    najmanje 70% i odnosom ispod 30 odmah proglasava nezavisnost, bez obzira na
+    prag odnosa, prije novog zahtjeva za prava. Republika koja je prisilno
+    vracena ne proglasava ponovo bez prilike; drugi odlazak ili rat koji je
+    poceo prije njenog povratka vec je iskoristen i ne racuna se. Republika
+    koja nije vracana moze otici i bez prilike, po pragu odnosa (REQ-SW-671).
+    Vrijednosti su u shared/confederation/secessionOpportunityPolicy. Odgovor
+    konfederacije ostaje po REQ-SW-760.
+
+- id: REQ-SW-788
+  name: Mali ustupci konfederacije ubrzavaju teznju ka nezavisnosti
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #156. Uskracenost clanice 0..1 = 0.6 x doprinos (90% i vise je 1, 30%
+    i manje je 0) + 0.25 x vojska (zabranjena 1, sa limitom 0.5, bez limita 0)
+    + 0.15 x UN (zabranjen 1). Pritisak = uskracenost x namjera izlaska, koja
+    raste od 0 pri zelji 50% do 1 pri 70% (REQ-SW-741), prema cilju rasporeda, a
+    bez njega prema trenutnoj zelji. Pritisak podize cilj rasporeda najvise za
+    20 i ubrzava rast najvise za 3 boda po potezu preko osnovna 3. Bez cilja u
+    rasporedu zelja raste najvise 3 boda po potezu. Vazi za AI clanicu bez
+    trajnog stava; lojalne clanice i teznja ka autonomiji ostaju po rasporedu.
+    Procenat doprinosa se samo cita. Vrijednosti su u
+    shared/confederation/concessionPressurePolicy.
+
+- id: REQ-SW-782
+  name: UN mandat u ratu je tampon, napad samo uz tesku povredu
+  status: In Review
+  refines: REQ-021
+  description: >
+    Issue #157. Mijenja REQ-SW-556 i REQ-SW-565. Podrazumijevani tip misije
+    mandata UN vojske je defend_only (tampon zona). Misije full_support i
+    restore_territory dozvoljene su samo ako je drzava na protivnickoj strani
+    pocinila tesku povredu. Teska povreda je (1) pakt o nenapadanju ili savez
+    sa drzavom podrzane strane prekrsen ovim ratom (dogadjaj treaty_broken od
+    pocetka rata) ili (2) krsenje limita vazece UN rezolucije na tabli nadzora
+    (REQ-SW-041). U ratu za nezavisnost (zapis krize nezavisnosti sa ratom) UN
+    ni uz tesku povredu ne daje mandat strani drzave od koje se druga strana
+    otcijepila; otcijepljenu stranu smije braniti. Pravilo provjerava server
+    pri predlaganju, i za igraca i za AI, a forma ga prikazuje. Igrac i dalje
+    slobodno glasa. AI predlaze samo dozvoljen mandat, glasa protiv mandata i
+    obaveze ulaska u rat koji krse pravilo i, osim ako mandat podrzava njega
+    ili saveznika, glasa za ukidanje ranijeg mandata koji ga krsi. Ranije
+    usvojeni mandati se ne mijenjaju.
+
+- id: REQ-SW-783
+  name: UN vojska sa odbrambenim mandatom ne napada
+  status: In Review
+  refines: REQ-020
+  description: >
+    Issue #157. Dopunjava REQ-SW-127, REQ-SW-552 i REQ-SW-556. Uz mandat
+    defend_only UN jedinice mogu uci samo u bitku u kojoj podrzana strana
+    brani; ucesce i pojacanje na napadackoj strani se odbija
+    (un_mandate_defensive_only), a forma bitke ih ne prihvata kod napadaca. AI
+    general UN vojske dobija cilj odbrane granice na teritoriji branjene strane
+    prema protivniku (protectedStateIds). Clanica UN koja je protivnik u
+    mandatu ne racuna se u svoje drzave UN vojske, pa se tampon ne postavlja u
+    njenoj unutrasnjosti.
+
+- id: REQ-SW-776
+  name: Vanredni zahtjevi republike prema konfederaciji
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #153. Redovni dvogodišnji termin važi za sve članice. Vanredni
+    termin je dostupan uz odnos prema konfederaciji najviše -30 i težnju
+    ka nezavisnosti najmanje 70, ako je od posljednjeg zahtjeva istom paru
+    prošlo najmanje četiri poteza. Novi zahtjev čeka kraj prethodnog.
+    AI koristi postojeće planiranje prava i čeka ishod vanrednog zahtjeva
+    prije odluke o otcjepljenju. Igrač članice ili GM sa kartice
+    Odnosi > Konfederacija otvara postojeći predlog ili započinje novi,
+    pa u formi bira doprinos i prava. Zahtjev i odgovor idu postojećim putem.
+
+- id: REQ-SW-791
+  name: Ponistavanje kesa poteza po tabelama
+  status: In Review
+  refines: REQ-044
+  description: >
+    Issue #159. Dopunjava REQ-SW-742. Upis brise iz kesa poteza samo citanja koja
+    pominju tabelu u koju se pise ili tabelu koju taj upis moze posredno
+    promijeniti. Zavisnosti se citaju iz stvarne seme baze na pocetku obracuna:
+    strani kljucevi sa akcijom (ON DELETE/ON UPDATE, kroz sve nivoe) i tabele
+    koje pominje triger. Cijeli kes brisu ROLLBACK, promjena seme i svaka
+    naredba koja se ne prepozna; BEGIN, COMMIT, SAVEPOINT i RELEASE ne brisu
+    nista. Poslije promjene seme, uz VIEW u bazi ili ako sema nije ucitana, svaki
+    upis brise sve. Citanje tokom kojeg je pogodjena tabela mijenjana se ne cuva.
+    Ishod poteza je isti, bajt po bajt. Upise drugog procesa u istu bazu kes ne
+    vidi do kraja obracuna, pa se skripte popravki pokrecu dok potez ne traje.
+
+- id: REQ-SW-792
+  name: Zajednicki izvedeni podaci u obracunu poteza
+  status: In Review
+  refines: REQ-044
+  description: >
+    Issue #159. cachedTurnLoad(kljuc, ucitavac) u toku poteza pamti rezultat
+    cistog ucitavaca dok se ne upise u neku od tabela koje je stvarno procitao;
+    tabele se biljeze same, i kroz ugnijezdene ucitavace. Ucitavac koji upisuje
+    ili cita sat/RANDOM se ne pamti, a van poteza se ucitava svaki put. Rezultat
+    je zamrznut: pokusaj izmjene baca gresku. Koriste ga nacionalni sastav
+    gradova, jurisdikcije vlada u egzilu, mapa za ekonomiju, prihodi drzava,
+    fabrike, prikaz gradova, bonusi vlade, zone i odrzavanje vojski, UN mjere
+    drzave, kandidati za vladu i uskladjivanje gradova koje nije nista upisalo.
+
+- id: REQ-SW-793
+  name: Potez bez suvisnih citanja i racuna
+  status: In Review
+  refines: REQ-044
+  description: >
+    Issue #159. (1) Izmjene vojske koje izda AI general ne grade prikaz vojske za
+    API, jer ga general ne koristi; popravka strukture jedinica ostaje, a API
+    pozivi i dalje vracaju cijeli prikaz. (2) Procjena odrzavanja jedne drzave
+    cita samo njene stekove, istim redom kao ranije. (3) Nacionalni sastav grada
+    se upisuje jednom naredbom. (4) Slobodan kapacitet se racuna jednom po firmi
+    i kategoriji, a granicne celije jednom po rasporedu avijacije. Ishod poteza
+    ostaje isti, bajt po bajt.

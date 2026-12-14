@@ -55,7 +55,8 @@ function RelationsWorkspace({ simulationId, stateId, record, access, canAct, bus
         ) : null}
         {active === 'confederation' && record.confederationMembership ? (
           <MemberConfederationPanel simulationId={simulationId} stateId={stateId}
-            membership={record.confederationMembership} members={record.confederationMembers} />
+            membership={record.confederationMembership} members={record.confederationMembers}
+            canAct={canAct} onChanged={handlers.reload} />
         ) : null}
         {active === 'confederation' && !record.confederationMembership ? (
           <ConfederationOverviewPanel simulationId={simulationId} stateId={stateId} record={record.confederationMembers} />

@@ -88,8 +88,8 @@ function UnResolutionProvisions({ draft, memberStates, mandateWarOptions, imfLoa
             tone="mandate"
             badge="Mandat"
             title="Mandat UN vojske u ratu"
-            hint="UN vojske podrzavaju izabranu stranu; tip misije ogranicava napad (puna podrska, samo povrat, samo odbrana)."
-            onRemove={() => onDraftChange(setWarMandateDraft(draft, { enabled: false, warId: '', side: '', missionMode: 'full_support' }))}
+            hint="UN vojske podrzavaju izabranu stranu; tip misije ogranicava napad (podrazumijevano samo odbrana; napad trazi tesku povredu protivnika)."
+            onRemove={() => onDraftChange(setWarMandateDraft(draft, { enabled: false, warId: '', side: '', missionMode: 'defend_only' }))}
           >
             <UnWarMandateFields
               mandate={draft.warMandate}

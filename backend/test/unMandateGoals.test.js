@@ -10,7 +10,7 @@ const wars = [
 ];
 
 test('mandat strane A daje napade na sve na strani B (full_support)', () => {
-  const plan = planUnMandateGoals([{ warId: 10, side: 'A', resolutionNumber: 1001 }], wars);
+  const plan = planUnMandateGoals([{ warId: 10, side: 'A', missionMode: 'full_support', resolutionNumber: 1001 }], wars);
   assert.deepEqual(plan.enemyIds, [3, 4]);
   assert.deepEqual(
     plan.goals.filter((goal) => goal.kind === 'attack_state').map((goal) => goal.params.targetStateId),
@@ -39,7 +39,8 @@ test('defend_only daje odbranu granice bez napada i oslobadjanja', () => {
   );
   assert.deepEqual(plan.enemyIds, [1, 2]);
   assert.equal(plan.goals.filter((goal) => goal.kind === 'attack_state' || goal.kind === 'liberate').length, 0);
-  assert.ok(plan.goals.some((goal) => goal.kind === 'defend_border'));
+  const border = plan.goals.find((goal) => goal.kind === 'defend_border');
+  assert.deepEqual(border.params.protectedStateIds, [3, 4], 'tampon stoji na teritoriji branjene strane');
 });
 
 test('bez mandata nema neprijatelja ni napada', () => {
@@ -60,5 +61,5 @@ test('normalizeWarMandate cuva tip misije', () => {
     normalizeWarMandate({ warId: 7, side: 'B', missionMode: 'restore_territory' }),
     { warId: 7, side: 'B', missionMode: 'restore_territory' }
   );
-  assert.equal(normalizeWarMandate({ warId: 7, side: 'A' }).missionMode, 'full_support');
+  assert.equal(normalizeWarMandate({ warId: 7, side: 'A' }).missionMode, 'defend_only', 'UN je podrazumijevano tampon (REQ-SW-782)');
 });

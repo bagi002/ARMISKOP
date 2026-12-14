@@ -13,9 +13,10 @@ function replaced(entry) {
 }
 
 // Ceo sastav vlade za prikaz u vesti: premijer pa ministarstva redom, sa oznakom novih imenovanja.
-function cabinetList(p) {
+function cabinetList(p, newPremier = true) {
   return [
-    { label: 'Premijer (mandatar)', name: p.premier.name, profile: profile(p.premier), isNew: true },
+    { label: newPremier ? 'Premijer (mandatar)' : 'Premijer', name: p.premier?.name ?? null,
+      profile: p.premier ? profile(p.premier) : null, isNew: newPremier },
     ...p.cabinet.map((entry) => ({ label: entry.label, name: entry.name, profile: entry.name ? profile(entry) : null, isNew: entry.isNew }))
   ];
 }
@@ -41,6 +42,13 @@ const governmentTemplates = {
       title: `Nova vlada: ${p.state.name} dobija premijera`,
       body: `${p.premier.name} preuzima mesto premijera${replaced(p.premier)} i kao mandatar predvodi vladu sa ${countNoun(filledCount(p), 'ministrom', 'ministra', 'ministara')}.`,
       cabinet: cabinetList(p)
+    })
+  ],
+  government_reshuffled: [
+    (p) => ({
+      title: `Rekonstrukcija vlade: ${p.state.name}`,
+      body: `Novi ministri u vladi: ${p.cabinet.filter(({ isNew }) => isNew).map((entry) => `${entry.name} (${entry.label})`).join(', ')}.`,
+      cabinet: cabinetList(p, false)
     })
   ],
   premier_dismissed: [

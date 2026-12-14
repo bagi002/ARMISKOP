@@ -55,7 +55,7 @@ async function getSimulationUnSnapshot(simulationId) {
     resolutions: await readUnResolutions(simulationId, memberStateIds),
     complianceBoard,
     recentBudgetTransfers: await readUnBudgetTransfers(simulationId),
-    mandateWarOptions: await listUnMandateWarOptions(simulationId),
+    mandateWarOptions: await listUnMandateWarOptions(simulationId, complianceBoard),
     imfLoans: await readUnImfLoans(simulationId),
     recentImfInstallments: await readUnImfInstallments(simulationId),
     peacekeeping: {

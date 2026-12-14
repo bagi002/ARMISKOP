@@ -34,7 +34,11 @@ function CandidateRow({ row, post, busy, onPick }) {
 // Izbor kandidata kao lista sa poredjenjem (REQ-SW-624): snaga na funkciji, razlika prema sadasnjem nosiocu i posljedica.
 function CandidatePicker({ record, post, busy, onPick, onBack }) {
   const [query, setQuery] = useState('');
-  const rows = useMemo(() => buildCandidateRows(rankCandidates(record, post.post), post), [record, post]);
+  const rows = useMemo(() => {
+    const candidates = record.candidates.filter((candidate) => !candidate.governmentPost
+      || (post.isPremier && candidate.governmentStateId === record.state.id));
+    return buildCandidateRows(rankCandidates({ ...record, candidates }, post.post), post);
+  }, [record, post]);
   const visible = rows.filter(({ candidate }) => candidate.fullName.toLowerCase().includes(query.trim().toLowerCase()));
 
   return (

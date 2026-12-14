@@ -1,3 +1,4 @@
+import { openPlayerRightsProposal } from '../services/confederation/rightsProposePulse.js';
 import {
   admitConfederationMemberRecord,
   getConfederationMembershipAdminRecord,
@@ -29,6 +30,9 @@ const putConfederationContributions = respond((request) =>
 const postAdmitConfederationMember = respond((request) =>
   admitConfederationMemberRecord(request.params.simulationId, request.params.stateId, request.body));
 
+const postConfederationRightsProposal = respond((request) =>
+  openPlayerRightsProposal(request.params.simulationId, request.params.stateId));
+
 // Pravila republika (REQ-SW-611).
 const getConfederationRules = respond((request) => getConfederationRulesRecord(request.params.simulationId, request.params.stateId));
 const putConfederationRules = respond((request) =>
@@ -38,6 +42,7 @@ export {
   getConfederationMembership,
   getConfederationRules,
   postAdmitConfederationMember,
+  postConfederationRightsProposal,
   putConfederationContributions,
   putConfederationRules
 };

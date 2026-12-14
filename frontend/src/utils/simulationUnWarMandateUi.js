@@ -8,7 +8,7 @@ function describeWarMandateDraft(mandate, mandateWarOptions) {
   }
 
   const sideName = mandate.side === 'A' ? war.sideAName : war.sideBName;
-  const mission = describeWarMandateMissionMode(mandate.missionMode || 'full_support');
+  const mission = describeWarMandateMissionMode(mandate.missionMode || 'defend_only');
   const replaced = war.activeMandate
     ? ` Dosadasnji mandat (rezolucija #${war.activeMandate.resolutionNumber}) prestaje da vazi.`
     : '';

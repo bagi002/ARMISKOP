@@ -112,7 +112,8 @@ function toUnForceOwner(unEntity) {
     stateName: unEntity.stateName,
     participantType: 'un',
     isUnContingent: true,
-    mandateSide: unEntity.mandateSide ?? null
+    mandateSide: unEntity.mandateSide ?? null,
+    mandateMissionMode: unEntity.mandateMissionMode ?? null
   };
 }
 
@@ -147,6 +148,7 @@ async function listWarSideForces(simulationId, activeParticipants, unEntity = nu
     participantType: owner.participantType,
     isUnContingent: Boolean(owner.isUnContingent),
     mandateSide: owner.mandateSide ?? null,
+    mandateMissionMode: owner.mandateMissionMode ?? null,
     armies: armyRows
       .filter((armyRow) => Number(armyRow.state_id) === owner.stateId)
       .map((armyRow) =>

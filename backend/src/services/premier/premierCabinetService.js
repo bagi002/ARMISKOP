@@ -3,11 +3,12 @@ import {
 } from '../../../../shared/government/index.js';
 import { listPremierMayTune, loadMandateOptionState } from '../../repositories/government/mandateRepository.js';
 import { loadStateStrategy, saveCalmSince, saveStrategyProfile } from '../../repositories/premier/strategyRepository.js';
-import { listStateGovernmentPosts } from '../../repositories/simulationGovernmentRepository.js';
+import { findLastCabinetReshuffleTurn, listSimulationGovernmentPosts, listStateGovernmentPosts } from '../../repositories/simulationGovernmentRepository.js';
 import { withTransaction } from '../../repositories/simulationWarWriteHelpers.js';
 import { attempt } from '../general/generalReport.js';
 import { appointEngineerToPost } from '../government/governmentAppointment.js';
 import { loadCabinetCandidatePool } from '../government/cabinetCandidateService.js';
+import { applyCabinetReshuffle } from '../government/governmentReshuffleService.js';
 import {
   buildMinistryInput, loadMinistryContext, loadStateInfrastructureLevels, loadStateLaborMarket
 } from '../government/ministryPlannerInput.js';
@@ -19,11 +20,13 @@ import { loadStateGoalBias } from '../government/nationalGoalBiasService.js';
 async function planPremierAppoint(world, params, turnNumber) {
   const posts = await listStateGovernmentPosts(world.stateId);
   const pool = await loadCabinetCandidatePool(world.simulationId, world.stateId);
+  const free = pool.candidates.filter(({ id }) => !pool.governmentIds.has(id));
   const plan = planAppointments({
     posts,
-    candidates: pool.candidates,
+    candidates: free,
     fallbackCandidates: pool.fallbackCandidates,
-    turnNumber
+    turnNumber,
+    lastReshuffleTurn: await findLastCabinetReshuffleTurn(world.stateId)
   }, params);
   const candidates = [...pool.candidates, ...pool.fallbackCandidates];
   const notes = pool.source === 'confederation'
@@ -34,12 +37,23 @@ async function planPremierAppoint(world, params, turnNumber) {
 
 async function executePremierAppoint({ simulationId, plan, report, turnNumber, world }) {
   const byId = new Map(plan.candidates.map((engineer) => [engineer.id, engineer]));
+  const state = { id: world.stateId, name: world.stateName };
   for (const action of plan.actions) {
     await attempt(report, action.reason, async () => {
-      const posts = await listStateGovernmentPosts(world.stateId);
-      await withTransaction(() => appointEngineerToPost({
-        simulationId, state: { id: world.stateId, name: world.stateName }, post: action.post, engineer: byId.get(action.engineerId), posts, turnNumber
-      }));
+      if (action.type === 'reshuffle') {
+        await applyCabinetReshuffle({ simulationId, state, assignments: action.assignments });
+        return;
+      }
+      await withTransaction(async () => {
+        const posts = await listStateGovernmentPosts(world.stateId);
+        if (posts.some(({ post }) => post === action.post)) throw new Error('Mjesto u vladi je već popunjeno.');
+        if ((await listSimulationGovernmentPosts(simulationId)).some(({ engineer }) => engineer.id === action.engineerId)) {
+          throw new Error('Kandidat je u međuvremenu dobio funkciju u vladi.');
+        }
+        await appointEngineerToPost({
+          simulationId, state, post: action.post, engineer: byId.get(action.engineerId), posts, turnNumber
+        });
+      });
     });
   }
 }

@@ -37,7 +37,7 @@ function createDefaultResolutionDraft() {
     resolutionKind: 'new',
     supersedesResolutionIds: [],
     measures: [],
-    warMandate: { enabled: false, warId: '', side: '', missionMode: 'full_support' },
+    warMandate: { enabled: false, warId: '', side: '', missionMode: 'defend_only' },
     peacekeepingMission: { enabled: false, durationTurns: 12 },
     imfLoanIds: [],
     clauses: {
