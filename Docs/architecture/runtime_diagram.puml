@@ -4782,6 +4782,7 @@ LiveCities712 -> LiveCities712 : --apply: kopija baze, jedna transakcija
 LiveGoals712 -> LiveGoals712 : normalizeScenarioStateGoals + resolveGoalList -> replaceStateGoals (AI drzave)
 
 ' REQ-SW-727: ministar obrazovanja stedi za novi univerzitet
+' REQ-SW-746: kandidati = najveci slobodan grad svake drzave/clanice bez univerziteta (i ispod praga), pa gradovi od praga
 participant "planEducationMinister" as EduPlan727
 participant "educationMinisterSave" as EduSave727
 EduPlan727 -> EduSave727 : resolveUniversitySavePreview (cilj Novi univerzitet)
