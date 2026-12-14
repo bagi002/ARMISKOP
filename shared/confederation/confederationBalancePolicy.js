@@ -1,4 +1,7 @@
 import { RELATION_DELTAS } from '../diplomacy/relationPolicy.js';
+import {
+  CONCESSION_LIMITS, buildConcessionCounter, counterChangesAnything, leverageScale, relationScale, survivalScale
+} from './concessionPolicy.js';
 import { assessMemberLeverage, resolveMemberLeaveFloor } from './memberLeveragePolicy.js';
 import { INDEPENDENCE_STANCE, normalizeMemberStance } from './memberStancePolicy.js';
 
@@ -7,6 +10,7 @@ const UN_MEMBERSHIP_RELATION_FLOOR = 95;
 
 // AI premijer KF (REQ-SW-668 / REQ-SW-669 / REQ-SW-671): balansira zahtjeve, daje sto manje prava,
 // cilj je opstanak KF. Bias + zelja za nezavisnoscu + snaga clanice pomjeraju pragove (memberLeveragePolicy).
+// Velicina svakog ustupka je ogranicena po pregovoru (concessionPolicy, REQ-SW-744).
 
 function assessMemberClimate(stances = []) {
   const list = (stances ?? []).map((entry) => normalizeMemberStance(entry).stance);
@@ -24,29 +28,6 @@ function assessMemberClimate(stances = []) {
     massRepublic: avgBias <= -15 || republicCount / total >= 0.66,
     massConfederation: avgBias >= 15 || confederationCount / total >= 0.66
   };
-}
-
-function clampPercent(value) {
-  return Math.max(0, Math.min(100, Math.round(Number(value) || 0)));
-}
-
-function buildMinimalRightsCounter(request, currentContribution) {
-  const extras = {};
-  if (request?.contributionPercent != null && currentContribution != null) {
-    const asked = Number(request.contributionPercent);
-    const current = Number(currentContribution);
-    if (asked < current) {
-      extras.contributionPercent = clampPercent(Math.round((asked + current) / 2));
-    }
-  }
-  if (request?.rules) {
-    const rules = { ...request.rules, unAllowed: false };
-    if (rules.armyLimit === null && request.rules.armyLimit === null) {
-      rules.armyLimit = 5000;
-    }
-    extras.rules = rules;
-  }
-  return extras;
 }
 
 function asksArmyExpansion(request) {
@@ -80,11 +61,19 @@ function decideRightsDemand(input, params = {}) {
   const memberFloor = resolveMemberLeaveFloor({ stance: memberStance, strength: input?.memberStrength, leaveRelation });
   const leaveFloor = memberFloor === null ? null : memberFloor + leverage.leaveFloorBoost;
   const secessionRisk = leaveFloor !== null && afterReject < leaveFloor;
+  const counterContext = {
+    currentContribution: input?.currentContribution,
+    currentRules: input?.currentRules,
+    confederationSoldiers: input?.confederationSoldiers
+  };
   if (secessionRisk) {
-    const counter = buildMinimalRightsCounter(request, input?.currentContribution);
+    const counter = buildConcessionCounter(request, {
+      ...counterContext,
+      scale: survivalScale({ stance: memberStance, strength: input?.memberStrength })
+    });
     return {
       accept: true,
-      reason: `opstanak KF: odnos bi pao na ${Math.round(afterReject)} (prag nezavisnosti ${leaveFloor})`,
+      reason: `opstanak KF: odnos bi pao na ${Math.round(afterReject)} (prag nezavisnosti ${leaveFloor}), postepen ustupak`,
       counter
     };
   }
@@ -112,21 +101,22 @@ function decideRightsDemand(input, params = {}) {
   rightsThreshold += shift;
   const budgetThreshold = threshold + Math.round(shift / 2);
 
-  if ((armyAsk || asksUn) && relation < rightsThreshold) {
+  const passesThreshold = (armyAsk || asksUn) ? relation >= rightsThreshold : relation >= budgetThreshold;
+  if (!passesThreshold) {
+    const partial = leverageConcession(request, counterContext, { relation, shift, leverageNote });
+    if (partial) return partial;
     return {
       accept: false,
-      reason: `prava republike: odnos ${Math.round(relation)} < ${rightsThreshold}${leverageNote}`
+      reason: (armyAsk || asksUn)
+        ? `prava republike: odnos ${Math.round(relation)} < ${rightsThreshold}${leverageNote}`
+        : `odnos ${Math.round(relation)} < ${budgetThreshold}${leverageNote}`
     };
   }
 
-  if (!(armyAsk || asksUn) && relation < budgetThreshold) {
-    return {
-      accept: false,
-      reason: `odnos ${Math.round(relation)} < ${budgetThreshold}${leverageNote}`
-    };
-  }
-
-  const counter = buildMinimalRightsCounter(request, input?.currentContribution);
+  const counter = buildConcessionCounter(request, {
+    ...counterContext,
+    scale: relationScale(relation, (armyAsk || asksUn) ? rightsThreshold : budgetThreshold)
+  });
   const hasCounter = counter.contributionPercent !== undefined || counter.rules;
   return {
     accept: true,
@@ -137,4 +127,19 @@ function decideRightsDemand(input, params = {}) {
   };
 }
 
-export { assessMemberClimate, buildMinimalRightsCounter, decideRightsDemand };
+// Jaka clanica ispod praga (rezim "ustupci"): KF daje mali budzetski ustupak bez vojske (REQ-SW-744).
+function leverageConcession(request, context, { relation, shift, leverageNote }) {
+  const scale = leverageScale(shift);
+  if (scale <= 0 || relation < CONCESSION_LIMITS.leverageRelationFloor) return null;
+  if (request?.contributionPercent === null || request?.contributionPercent === undefined) return null;
+  if (context.currentContribution === null || context.currentContribution === undefined) return null;
+  const counter = buildConcessionCounter(request, { ...context, scale, allowArmy: false });
+  if (!counterChangesAnything(counter, context)) return null;
+  return {
+    accept: true,
+    reason: `djelimicno: samo budzet, bez sirih prava (odnos ${Math.round(relation)}${leverageNote})`,
+    counter
+  };
+}
+
+export { assessMemberClimate, decideRightsDemand };

@@ -2001,7 +2001,14 @@ node backend/scripts/addSimulationCities.js <simulationId> balkan-1997-live --ap
 node backend/scripts/setSimulationGoals.js <simulationId> balkan-1997-2011 --apply
 # samo partija 253: ponistava preuranjene ustupke SFRJ Hrvatskoj (REQ-SW-741); prije upisa ugasi igru
 node backend/scripts/repairCroatiaConcessions253.js --apply
+# samo partija 253: ustupci iz poteza 88/89 po postepenim pravilima (REQ-SW-744, Issue #83)
+node backend/scripts/repairKfConcessions253.js --apply
 ```
+
+### Postepeni ustupci KF clanicama (REQ-SW-744)
+- KF po jednom pregovoru smanjuje doprinos najvise 2-8 procentnih poena (velicina zavisi od pritiska).
+- Vojska clanice raste u koracima 2-6% vojske KF, ukupno najvise 15% vojske KF; nikad bez ogranicenja.
+- UN se nikad ne daje kao kontra; jaka clanica ispod praga dobija mali budzetski ustupak bez vojske.
 
 ### Uravnotezen AI budzet (REQ-SW-715)
 - Premijer odmjerava kase po tezini profila x situaciji (nezaposlenost, univerziteti, infrastruktura) - postepeno,

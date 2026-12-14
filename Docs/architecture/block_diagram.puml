@@ -1841,6 +1841,9 @@ StrengthRepo685 --> DB : gradovi, vojske, teritorija, univerziteti
 StrengthRepo685 --> StateIncome685 : prihod po potezu + BDP
 Leverage671 --> StrengthPolicy685
 Balance668 --> Leverage671 : rightsThresholdShift / leaveFloorBoost
+component "concessionPolicy\n(postepen ustupak po pregovoru:\ndoprinos -2..-8 pp, vojska u koracima\nsrazmjerno vojsci KF, plafon 15%)" as Concession744
+Balance668 --> Concession744 : velicina kontre (REQ-SW-744)
+Concession744 --> Leverage671 : namjera izlaska
 RightsDemandConsent614 --> Leverage671 : warThresholdShift (nezavisnost)
 RightsDemandFlow614 --> Leverage671 : resolveMemberLeaveFloor (planConfederation)
 Repair672 --> DB : Balkan 1960 rasporedi; BiH 1997 trajan stav (stance_locked, REQ-SW-675)
