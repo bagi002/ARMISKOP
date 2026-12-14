@@ -215,7 +215,7 @@ component "UnArmyGeneralService\n(prepareUnArmyGenerals, ensureUnArmyExists REQ-
   component "Simulation UN Rule Catalog\n(dozvoljene vrste i tipovi mera + normalizacija + cilj po pravilu)" as UnRuleCatalog
   component "Simulation UN Resolution Rule Repository\n(mere rezolucije kao pojedinacni redovi)" as UnResolutionRuleRepository
   component "Simulation UN Vote Tally Repository\n(upis/izmena/brisanje glasa + prebrojavanje i ishod)" as UnVoteTallyRepository
-  component "Simulation UN Treasury Repository\n(jedinstveno stanje trezora = budzet UN entiteta)" as UnTreasuryRepository
+  component "Simulation UN Treasury Repository\n(jedinstveno stanje trezora = budzet UN entiteta;\nuplata uvijek prolazi, isplata trazi pokrice - REQ-SW-794)" as UnTreasuryRepository
   component "UN Treasury Synchronization Schema\n(SQLite triggeri: svaka promena budzeta UN entiteta odmah osvezava ogledalo trezora)" as UnTreasurySyncSchema
   component "Simulation UN Tax Repository" as UnTaxRepository
   component "Simulation Mapper\n(confederation + market + army enrichment)" as Mapper
