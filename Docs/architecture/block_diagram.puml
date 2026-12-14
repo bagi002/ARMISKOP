@@ -3157,4 +3157,11 @@ component "joinVotePolicy (shared)\n(podrska poslije ustanka)" as JoinPolicy775
 JoinVote775 --> Uprisings775
 JoinVote775 --> JoinPolicy775
 
+' REQ-SW-800
+component "MarketOverviewTab + MarketCategoryTable\n(naruceno po tipu)" as OverviewUi800
+component "marketOfferReadService\n(getMarketOverview + stateId)" as OverviewService800
+component "orderedWeaponsRepository\n(neisporucene serije po tipu)" as Ordered800
+OverviewUi800 --> OverviewService800
+OverviewService800 --> Ordered800
+
 @enduml

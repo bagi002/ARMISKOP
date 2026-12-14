@@ -5144,4 +5144,16 @@ JoinVote775 -> Uprisings775 : listConfederationUprisings(kandidat, konfederacija
 JoinVote775 -> JoinPolicy775 : resolveUprisingSupport (odnos prema objema stranama, stav)
 JoinVote775 -> JoinPolicy775 : tallyJoinVotes (podrska umjesto odnosa)
 
+' REQ-SW-800: ukupno naruceno naoruzanje po tipu na pregledu trzista
+participant "MarketOverviewTab" as Overview800
+participant "useProcurementMarket" as MarketHook800
+participant "marketOfferReadService" as OverviewService800
+participant "orderedWeaponsRepository" as Ordered800
+MarketHook800 -> OverviewService800 : GET market/overview?stateId= (izabrani kupac)
+OverviewService800 -> Ordered800 : loadOrderedWeaponsByCategory(simulacija) (cijelo trziste)
+OverviewService800 -> Ordered800 : loadOrderedWeaponsByCategory(simulacija, drzava) (uz kupca)
+Ordered800 --> OverviewService800 : { kategorija: { quantity, value, contracts } } (neisporucene serije)
+OverviewService800 --> MarketHook800 : orderedFor + categories[].orderedMarket / orderedState
+MarketHook800 -> Overview800 : kolone Naruceno (drzava) i Naruceno ukupno + zbir
+
 @enduml

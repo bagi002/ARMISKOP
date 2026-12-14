@@ -14517,3 +14517,24 @@
     racuna se posebno jer vec mijenja odnose. Clanicu koju vodi igrac odlucuje
     igrac. Uslov mira i opstanka od 12 mjeseci i potrebne 2/3 glasova ostaju.
     Konfederacija ostaje van ranije zapocetog rata i moze ponuditi posredovanje.
+
+- id: REQ-SW-800
+  name: Ukupno naruceno naoruzanje po tipu na pregledu trzista
+  status: In Review
+  refines: REQ-015
+  description: >
+    Issue #162. Dopunjava REQ-SW-171. Kartica Pregled trzista
+    (/simulations/:simulationId/market?tab=overview) u tabeli Trziste po
+    kategorijama za svaki tip naoruzanja prikazuje koliko je naruceno, a jos
+    nije isporuceno: zbir komada iz serija koje cekaju proizvodnju ili su
+    spremne (nisu isporucene ni otkazane) u ugovorima koji nisu zavrseni ni
+    otkazani (aktivni i pauzirani), uz vrijednost tih serija i broj ugovora.
+    Kolona "Naruceno ukupno" vazi za cijelo trziste (sve drzave kupce i UN).
+    Kada je u URL-u izabran kupac (?state=), dodaje se kolona "Naruceno
+    (ime drzave)" samo za tu drzavu. Iznad tabele je zbir komada za trziste
+    i za izabranu drzavu. Endpoint GET
+    /api/simulations/:simulationId/market/overview prima opcioni stateId,
+    vraca orderedFor (izabrana drzava ili null) i za svaku kategoriju
+    orderedMarket i orderedState ({ quantity, value, contracts }; orderedState
+    je null bez izabrane drzave). Samo citanje, bez uticaja na pregovore,
+    ugovore i isporuke.

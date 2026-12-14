@@ -727,6 +727,10 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
     (stari link `?tab=contracts` otvara karticu Ponude)
   - kartica **Pregled trzista**: porudzbine i rast po kategoriji, udeli kompanija, HHI, signali, najave, pouzdanost
     isporuka i javni registar isporuka
+    - ukupno naruceno po tipu naoruzanja (REQ-SW-800, Issue #162): komadi iz neisporucenih serija (cekaju
+      proizvodnju ili su spremne) aktivnih i pauziranih ugovora, uz vrijednost i broj ugovora; kolona
+      "Naruceno ukupno" vazi za cijelo trziste, a uz izabranog kupca (`?state=`) i kolona "Naruceno (drzava)";
+      iznad tabele je zbir; API `GET /api/simulations/:id/market/overview?stateId=`
   - kartica **Statistika** (`?tab=statistics`): kretanje trzista kroz zavrsene poteze
     - presek poslednja 4 poteza po kategoriji: porudzbine, vrednost, ugovorena cena po komadu, isporuceno, ponude,
       zaliha, zaostale narudzbine, HHI i lider sa udelom
