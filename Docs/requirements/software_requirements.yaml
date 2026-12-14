@@ -2371,13 +2371,14 @@
   refines: REQ-007
   description: >
     Posle obracuna poreza, u svakom gradu umire round(0.6% stanovnika).
-    Broj rodjenih se racuna na nivou celog sveta simulacije: stopa rodjenih je
-    slucajna u [0.3%, 0.9%] po potezu (deterministicki mulberry32 sa seed-om
-    "economy-<simulationId>-turn-<broj poteza>"), pa svet u nekim potezima
-    raste a u nekim opada. Rodjeni se rasporedjuju na sve gradove sveta
+    U demografskom obracunu broj rodjenih sveta je zbir umrlih po gradovima
+    plus 0,1% stanovnistva pre obracuna, zaokruzeno na ceo broj. Svet sa
+    stanovnicima dobija najmanje jednog dodatnog stanovnika. Pojedinacni
+    gradovi i drzave mogu gubiti stanovnistvo. Rodjeni se rasporedjuju na sve gradove sveta
     srazmerno tezini (infrastruktura / 100)^2 * faktor zaposlenosti *
     sqrt(max(stanovnici, 100)), metodom najveceg ostatka, bez obzira na
-    drzavu. Faktor zaposlenosti je 1 - 0.75 * (stopa nezaposlenosti / 100)
+    drzavu. Ako su sve tezine nula, rodjeni se dele srazmerno stanovnistvu.
+    Faktor zaposlenosti je 1 - 0.75 * (stopa nezaposlenosti / 100)
     (0% nezaposlenih x1, 100% nezaposlenih x0.25), racunat na stanju grada
     pre promena tog poteza. Stranica grada prikazuje ukupnu privlacnost za
     nove stanovnike (infrastruktura x zaposlenost). Zatim slede migracije

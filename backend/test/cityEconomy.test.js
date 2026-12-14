@@ -49,9 +49,12 @@ test('rodjeni se dele po infrastrukturi i zbir je tacan', () => {
   ]);
   assert.deepEqual(byJobs, [400, 100]);
   assert.equal(economy.resolveEmploymentAttraction(50), 0.625);
-  const rate = economy.resolveWorldBirthRate(7, 3);
-  assert.equal(rate, economy.resolveWorldBirthRate(7, 3));
-  assert.ok(rate >= economy.BIRTH_RATE_MIN && rate <= economy.BIRTH_RATE_MAX);
+  assert.deepEqual(economy.allocateWorldBirths(40, [
+    { population: 3000, infrastructure: 0 },
+    { population: 1000, infrastructure: 0 }
+  ]), [30, 10]);
+  assert.equal(economy.resolveWorldBirths(0, 0), 0);
+  assert.equal(economy.resolveWorldBirths(10, 0), 1);
 });
 
 test('kreiranje simulacije upisuje gradove sa imenima i broj stanovnika drzave', async () => {
@@ -84,6 +87,7 @@ test('sledeci potez: porez, profit fabrika, smrtnost i rodjenja', async () => {
   const after = await getSimulationEconomyRecord(simulationId);
   assert.equal(after.lastTurn.turnNumber, 1);
   assert.equal(after.world.population, before.world.population - after.lastTurn.deaths + after.lastTurn.births);
+  assert.equal(after.world.population - before.world.population, Math.round(before.world.population * 0.001));
   const [factory] = await all('SELECT xp, level, last_workers FROM simulation_factories WHERE city_id = ?;', [capital.id]);
   assert.ok(Math.abs(factory.xp - 101 * (1 - economy.FACTORY_XP_DECAY_RATE)) < 1e-9);
   assert.equal(factory.level, 1);

@@ -110,15 +110,14 @@ export {
   takeFromComposition
 } from './nationalityPolicy.js';
 export {
-  BIRTH_RATE_MAX,
-  BIRTH_RATE_MIN,
+  WORLD_POPULATION_GROWTH_RATE,
   DEATH_RATE_PER_TURN,
   UNEMPLOYMENT_ATTRACTION_PENALTY,
   allocateWorldBirths,
   resolveBirthWeight,
   resolveEmploymentAttraction,
   resolveCityDeaths,
-  resolveWorldBirthRate
+  resolveWorldBirths
 } from './populationPolicy.js';
 export {
   BUDGET_KEYS,

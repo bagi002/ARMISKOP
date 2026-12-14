@@ -1113,7 +1113,7 @@ Mapa je samo vizualizacija: km2 drzava ostaju osnova za prihod, UN, rangiranja i
     "X% punog". Inzenjeri racionalizacije smanjuju broj potrebnih radnika, pa isti ljudi popunjavaju veci deo
     fabrike i donose veci deo profita;
   - u svakom gradu umire 0.6% stanovnika;
-  - rodjeni se racunaju na nivou celog sveta (stopa 0.3%-0.9%, ponovljiva po simulaciji i potezu) i dele se na
+  - rodjeni na nivou sveta pokrivaju umrle i dodaju blag rast od 0,1% po potezu (najmanje jednog stanovnika ako svet nije prazan) i dele se na
     sve gradove srazmerno `(infrastruktura/100)^2 x (1 - 0.75 x nezaposlenost) x sqrt(stanovnici)`, bez obzira
     na drzavu (grad bez nezaposlenih privlaci 4 puta vise od grada gde su svi nezaposleni);
   - migracije unutar drzave (REQ-SW-123): iz gradova cija je nezaposlenost bar 5 p.p. iznad proseka drzave seli se
