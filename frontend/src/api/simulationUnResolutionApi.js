@@ -31,7 +31,7 @@ export async function createSimulationUnResolution(simulationId, payload) {
         ? {
           warId: Number(payload.warMandate.warId),
           side: payload.warMandate.side,
-          missionMode: payload.warMandate.missionMode || 'full_support'
+          missionMode: payload.warMandate.missionMode || 'defend_only'
         }
         : null,
       peacekeepingMission: !isRepeal && payload.peacekeepingMission?.enabled

@@ -14520,6 +14520,40 @@
     igrac. Uslov mira i opstanka od 12 mjeseci i potrebne 2/3 glasova ostaju.
     Konfederacija ostaje van ranije zapocetog rata i moze ponuditi posredovanje.
 
+- id: REQ-SW-782
+  name: UN mandat u ratu je tampon, napad samo uz tesku povredu
+  status: In Review
+  refines: REQ-021
+  description: >
+    Issue #157. Mijenja REQ-SW-556 i REQ-SW-565. Podrazumijevani tip misije
+    mandata UN vojske je defend_only (tampon zona). Misije full_support i
+    restore_territory dozvoljene su samo ako je drzava na protivnickoj strani
+    pocinila tesku povredu. Teska povreda je (1) pakt o nenapadanju ili savez
+    sa drzavom podrzane strane prekrsen ovim ratom (dogadjaj treaty_broken od
+    pocetka rata) ili (2) krsenje limita vazece UN rezolucije na tabli nadzora
+    (REQ-SW-041). U ratu za nezavisnost (zapis krize nezavisnosti sa ratom) UN
+    ni uz tesku povredu ne daje mandat strani drzave od koje se druga strana
+    otcijepila; otcijepljenu stranu smije braniti. Pravilo provjerava server
+    pri predlaganju, i za igraca i za AI, a forma ga prikazuje. Igrac i dalje
+    slobodno glasa. AI predlaze samo dozvoljen mandat, glasa protiv mandata i
+    obaveze ulaska u rat koji krse pravilo i, osim ako mandat podrzava njega
+    ili saveznika, glasa za ukidanje ranijeg mandata koji ga krsi. Ranije
+    usvojeni mandati se ne mijenjaju.
+
+- id: REQ-SW-783
+  name: UN vojska sa odbrambenim mandatom ne napada
+  status: In Review
+  refines: REQ-020
+  description: >
+    Issue #157. Dopunjava REQ-SW-127, REQ-SW-552 i REQ-SW-556. Uz mandat
+    defend_only UN jedinice mogu uci samo u bitku u kojoj podrzana strana
+    brani; ucesce i pojacanje na napadackoj strani se odbija
+    (un_mandate_defensive_only), a forma bitke ih ne prihvata kod napadaca. AI
+    general UN vojske dobija cilj odbrane granice na teritoriji branjene strane
+    prema protivniku (protectedStateIds). Clanica UN koja je protivnik u
+    mandatu ne racuna se u svoje drzave UN vojske, pa se tampon ne postavlja u
+    njenoj unutrasnjosti.
+
 - id: REQ-SW-776
   name: Vanredni zahtjevi republike prema konfederaciji
   status: In Review

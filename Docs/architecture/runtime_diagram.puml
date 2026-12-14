@@ -5160,4 +5160,24 @@ JoinVote775 -> Uprisings775 : listConfederationUprisings(kandidat, konfederacija
 JoinVote775 -> JoinPolicy775 : resolveUprisingSupport (odnos prema objema stranama, stav)
 JoinVote775 -> JoinPolicy775 : tallyJoinVotes (podrska umjesto odnosa)
 
+' REQ-SW-782 / REQ-SW-783: pravila UN mandata i odbrambeni mandat
+participant "foreignUnHandler" as UnHandler782
+participant "simulationUnWarMandateRepository" as MandateRepo782
+participant "unWarContextRepository" as WarContext782
+participant "warMandateRules" as Rules782
+participant "simulationBattleUnContingentRepository" as Contingent783
+UnHandler782 -> MandateRepo782 : mandateWarOptions (parentSide, violations)
+MandateRepo782 -> WarContext782 : loadUnWarContexts(simulationId)
+WarContext782 -> WarContext782 : kriza nezavisnosti, treaty_broken, tabla nadzora UN
+UnHandler782 -> Rules782 : planWarMandate: canSupportSide, canGrantOffensiveMandate
+UnHandler782 -> Rules782 : glasanje: findUnWarRuleBreach (mandat, obaveza ulaska, ukidanje)
+MandateRepo782 -> Rules782 : ensureWarMandateCanBeProposed: evaluateWarMandate
+alt strana maticne drzave ili napad bez teske povrede
+  MandateRepo782 --> UnHandler782 : predlog odbijen
+end
+Contingent783 -> Rules782 : isDefensiveMission(mandat)
+alt odbrambeni mandat i napadacka strana bitke
+  Contingent783 --> Contingent783 : un_mandate_defensive_only
+end
+
 @enduml

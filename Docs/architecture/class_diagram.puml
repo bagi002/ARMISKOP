@@ -11986,4 +11986,28 @@ class JoinVoteService775 <<module>> {
 }
 JoinVoteService775 --> JoinVotePolicy775
 
+' REQ-SW-782 / REQ-SW-783
+class WarMandateRules782 <<module>> {
+  +evaluateWarMandate(war, { side, missionMode }): { allowed, code, reason }
+  +canSupportSide(war, side): boolean
+  +canGrantOffensiveMandate(war, side): boolean
+  +listOpposingViolations(war, side)
+  +findUnWarRuleBreach(resolution, wars): string | null
+  +isDefensiveMission(missionMode): boolean
+}
+class UnWarContextRepository782 <<repository>> {
+  +loadUnWarContexts(simulationId, complianceBoard): Map(warId -> { parentSide, violations })
+}
+class UnWarMandateRepository782 <<repository>> {
+  +ensureWarMandateCanBeProposed(simulationId, warId, { side, missionMode })
+  +listUnMandateWarOptions(simulationId, complianceBoard)
+}
+class BattleUnContingentRepository783 <<repository>> {
+  +resolveSideUnContingent({ context, warSide, role, ... })
+}
+UnWarMandateRepository782 --> UnWarContextRepository782
+UnWarMandateRepository782 --> WarMandateRules782
+BattleUnContingentRepository783 --> WarMandateRules782
+WarMandateRules782 --> WarMandateMissionPolicy556
+
 @enduml

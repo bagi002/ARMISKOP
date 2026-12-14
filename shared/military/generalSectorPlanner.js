@@ -100,7 +100,8 @@ function goalSectors(world, goal, notes) {
       return frontSectors(world, world.ownStates, world.enemyStates, goal, 'defend', 'Front');
     case 'defend_border': {
       if (params.targetStateId) {
-        return frontSectors(world, world.ownStates, new Set([Number(params.targetStateId)]), goal, 'defend', 'Granica');
+        const guarded = (params.protectedStateIds ?? []).length ? new Set(params.protectedStateIds.map(Number)) : world.ownStates;
+        return frontSectors(world, guarded, new Set([Number(params.targetStateId)]), goal, 'defend', 'Granica');
       }
       const city = world.cities.find((entry) => entry.id === Number(params.cityId));
       if (!city) return [];

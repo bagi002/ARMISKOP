@@ -3168,4 +3168,17 @@ component "joinVotePolicy (shared)\n(podrska poslije ustanka)" as JoinPolicy775
 JoinVote775 --> Uprisings775
 JoinVote775 --> JoinPolicy775
 
+' REQ-SW-782 / REQ-SW-783
+component "warMandateRules (shared)\n(tampon, teska povreda, maticna drzava)" as Rules782
+component "unWarContextRepository\n(kriza nezavisnosti, prekrseni sporazumi, tabla nadzora)" as WarContext782
+component "simulationUnWarMandateRepository" as MandateRepo782
+component "foreignUnHandler\n(AI predlog i glas)" as UnHandler782
+component "simulationBattleUnContingentRepository\n(odbrambeni mandat: samo odbrana)" as Contingent783
+component "UnWarMandateFields (frontend)" as MandateForm782
+MandateRepo782 --> WarContext782
+MandateRepo782 --> Rules782
+UnHandler782 --> Rules782
+Contingent783 --> Rules782
+MandateForm782 --> Rules782
+
 @enduml
