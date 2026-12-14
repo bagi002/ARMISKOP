@@ -1,5 +1,6 @@
 import { all, run } from '../config/database.js';
 import { applyPeaceNegotiationTurn } from './peace/peaceNegotiationAi.js';
+import { applyUprisingMediationTurn } from './peace/uprisingMediationService.js';
 import { runCompanyBoard } from './companies/companyAgentKernel.js';
 import { processTenderDeadlines } from './companies/tenderDeadlineService.js';
 import { generateChronicleEdition } from './chronicle/simulationChronicleService.js';
@@ -69,6 +70,7 @@ async function runAiTurnPhases(simulationId) {
   // AI drzave u partijama sa igracima: odgovori na predloge igraca i zatvaranje svih svojih odluka (REQ-SW-574).
   await runPhase('AI drzave nisu odlucile', () => applyAiStateTurn(simulationId));
   // Pregovori o miru: zastarjeli se zatvaraju, AI drzave odgovaraju na runde (REQ-SW-609).
+  await runPhase('Posredovanje u ustancima nije obrađeno', () => applyUprisingMediationTurn(simulationId));
   await runPhase('Pregovori o miru nisu obradjeni', () => applyPeaceNegotiationTurn(simulationId));
   // Ujedinjenja posle svih petlji po drzavama, prije hronike (REQ-SW-643).
   await runPhase('Ujedinjenja nisu obradjena', () => applyUnificationTurn(simulationId));

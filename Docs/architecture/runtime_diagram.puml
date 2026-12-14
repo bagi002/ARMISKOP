@@ -4549,6 +4549,16 @@ group REQ-SW-694 member war sync
   note right of Sync694 : hook i posle declare_war / join_war /\nindependence respond war (allowDeclare=false)
 end
 
+group REQ-SW-769 posredovanje u ustanku
+  participant "AI faza / dosije rata" as UprisingTurn769
+  participant "uprisingMediationService" as UprisingMediation769
+  participant "uprisingConfederationRepository" as UprisingRepo769
+  UprisingTurn769 -> UprisingMediation769 : ponudi mir
+  UprisingMediation769 -> UprisingRepo769 : članstvo, neutralnost, trajanje i držanje grada
+  UprisingMediation769 -> UprisingMediation769 : otvori redovne pregovore sa svim učesnicima
+  UprisingTurn769 -> UprisingRepo769 : provjeri uslove prije zahtjeva i prijema
+end
+
 ' REQ-SW-735: napad na clanicu uvodi KF
 group REQ-SW-735 konfederacija brani clanicu
   participant "insertSimulationWar" as War735

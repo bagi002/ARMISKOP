@@ -11771,6 +11771,16 @@ class SecessionPeaceService763 {
 SecessionForceService760 --> IndependenceWarPolicy760
 SecessionPeaceService763 --> SecessionPeacePolicy763
 
+class UprisingConfederationRepository769 <<module>> {
+  +listConfederationUprisings(simulationId, filters)
+  +uprisingAccessionBlock(simulationId, confederationId, stateId)
+}
+class UprisingMediationService769 <<module>> {
+  +openUprisingMediation(simulationId, warId, playerId?)
+  +applyUprisingMediationTurn(simulationId)
+}
+UprisingMediationService769 --> UprisingConfederationRepository769
+
 ' REQ-SW-767
 class WarPeaceRepository767 <<module>> {
   +settleSecessionDefeat(simulationId, warId, victoriousSide)

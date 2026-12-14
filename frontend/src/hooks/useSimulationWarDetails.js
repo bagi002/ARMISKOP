@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { answerPeaceNegotiation } from '../api/simulationPeaceNegotiationApi';
+import { answerPeaceNegotiation, proposeUprisingMediation } from '../api/simulationPeaceNegotiationApi';
 import {
   addSimulationWarParticipants,
   createSimulationPeaceAgreement,
@@ -89,6 +89,7 @@ function useSimulationWarDetails(simulationId, warId) {
       runMutation(() =>
         createSimulationPeaceAgreement(simulationId, warId, { ...payload, expectedVersion: detail?.war.version })
       ),
+    mediateUprising: () => runMutation(() => proposeUprisingMediation(simulationId, warId)),
     // Kontra-ponuda u pregovoru (REQ-SW-609): nova runda sa izmijenjenim uslovima.
     counterPeace: (negotiationId, payload) =>
       runMutation(async () => {

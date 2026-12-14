@@ -13826,7 +13826,8 @@
     ulazi ako je vec ucesnik tog rata, ako je na strani napadaca clanica iste
     konfederacije, ako vec ratuje protiv napadnute clanice, ili ako sa
     napadacem ima pakt o nenapadanju iz mirovnog sporazuma (rat clanici se tada
-    ipak objavljuje). Sporazume izmedju napadaca i konfederacije krsi napadac,
+    ipak objavljuje). Posredovanje u ustanku i prijem ustanika uređuje REQ-SW-769.
+    Sporazume izmedju napadaca i konfederacije krsi napadac,
     ne konfederacija. Rat koji je clanica sama objavila ili u koji je usla
     dobrovoljno, kao i ratovi zapoceti ranije, ne uvode konfederaciju. Kada
     drzava udje u rat na bilo koji nacin (rucno, odluka premijera, odbrana
@@ -14373,3 +14374,22 @@
     prikazuje po jednu vezu za svaku drzavu, bitku ili rat u vijesti.
     Izdanje partije 253 za potez 110 ponovo se generise nakon ponistenja
     pogresnog sporazuma 16.
+
+
+- id: REQ-SW-769
+  name: Neutralno posredovanje konfederacije i prijem države nastale ustankom
+  status: In Review
+  refines: REQ-035
+  description: >
+    Issue #137. Ako se napadnuta republika vrati u konfederaciju, raniji
+    ustanak ne uvodi konfederaciju u taj rat. Konfederacija koja je izvan
+    rata može ponuditi sveobuhvatan mir nakon 12 mjeseci igre od ustanka,
+    dok ustanici još drže najmanje jedan grad iz tog ustanka. Ponuda
+    polazi od trenutnog držanja teritorije, a uslove mogu prihvatiti,
+    odbiti ili izmijeniti učesnici kroz mirovne pregovore. AI konfederacija
+    nudi posredovanje jednom po ratu kada nema otvorenih pregovora.
+    Igrač koji vodi konfederaciju može pokrenuti posredovanje u dosijeu rata.
+    Država nastala ustankom protiv današnje članice može pristupiti tek
+    nakon prestanka njihovog rata, dostignutog praga i zadržanog grada.
+    Redovno glasanje o prijemu ostaje obavezno za redovan pristup.
+    Planiranje i prijem provjeravaju iste uslove trajanja, grada i mira.

@@ -25,6 +25,7 @@ import { loadJoinTally, requestPlayerVotes } from '../confederation/joinVoteServ
 import { listKinStandaloneStates } from './foreignKinStates.js';
 import { sharesConfederationNation } from './foreignConfederationKinship.js';
 import { loadStateGoalBias } from '../government/nationalGoalBiasService.js';
+import { uprisingAccessionBlock } from '../../repositories/confederation/uprisingConfederationRepository.js';
 
 // Grantovi, konfederacija i sablon mira (REQ-SW-438, REQ-SW-440, REQ-SW-441, REQ-SW-614, REQ-SW-645).
 
@@ -102,6 +103,7 @@ async function planConfederationOption(world, params) {
     : null;
   const candidates = [];
   for (const entry of (await listConfederations(world.simulationId)).filter((item) => !world.enemies.has(item.id))) {
+    if (!membership && await uprisingAccessionBlock(world.simulationId, entry.id, world.stateId)) continue;
     candidates.push({
       stateId: entry.id, name: entry.name, relation: world.relationOf(world.stateId, entry.id),
       sameNation: await sharesConfederationNation(world.simulationId, world.stateId, entry.id),
