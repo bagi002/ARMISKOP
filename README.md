@@ -2142,6 +2142,16 @@ node backend/scripts/repairKfConcessions253.js --apply
 - Drzava druge nacije u miru ulazi samo ako su sve clanice sa njom u dobrim odnosima.
 - Drzava nastala ustankom protiv clanice (REQ-SW-775): AI clanici se od odnosa sa njom oduzima pola dobrog odnosa sa
   napadnutom clanicom, a stav prema konfederaciji dodaje ili oduzima do 10 poena. Igrac glasa slobodno.
+- Za takvu drzavu (REQ-SW-797) ne vazi opsti prag odnosa ni 2/3: napadnuta clanica ne glasa (nema veto), a dovoljna
+  je polovina ostalih clanica; AI clanica je za kada joj je ta podrska veca od 0.
+
+### Ustanak na teritoriji konfederacije (REQ-SW-795, REQ-SW-796, Issue #158)
+- AI konfederacija ponavlja ponudu posredovanja na svaka 4 poteza dok rat traje (prvi put poslije 12 mjeseci ustanka).
+- Legitimitet ustanka: bar 12 mjeseci, drzi grad iz ustanka i nema manje teritorije nego prije 4 poteza.
+- Kada rat traje bar 36 mjeseci, a ustanak je legitiman, ponuda je "Rjesenje rata": mir po trenutnom drzanju
+  teritorije i prijem ustanika u konfederaciju (doprinos iz njihovog `foreign.confederation`). AI strane pristaju;
+  drzave igraca odlucuju same. Ako ustanici gube rat, rjesenja nema.
+- Brojke su konstante u `shared/confederation/uprisingSettlementPolicy.js` i cekaju potvrdu vlasnika.
 
 ### Konfederacija i prekinut obracun (REQ-SW-722, REQ-SW-723)
 - Odnosi -> Konfederacija: uz svaku clanicu se vidi doprinos, UN i vojska koje joj KF dozvoljava.

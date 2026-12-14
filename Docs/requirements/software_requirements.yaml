@@ -14523,6 +14523,58 @@
     igrac. Uslov mira i opstanka od 12 mjeseci i potrebne 2/3 glasova ostaju.
     Konfederacija ostaje van ranije zapocetog rata i moze ponuditi posredovanje.
 
+- id: REQ-SW-795
+  name: Konfederacija stalno nudi posredovanje u ustanku na svojoj teritoriji
+  status: In Review
+  refines: REQ-035
+  description: >
+    Issue #158. Mijenja REQ-SW-769. Konfederacija nastoji da ne izgubi
+    teritoriju napadnute clanice, pa AI konfederacija ne nudi posredovanje
+    samo jednom po ratu, nego ponavlja ponudu na svaka 4 poteza
+    (UPRISING_MEDIATION_INTERVAL_TURNS) od posljednje svoje ponude, dok rat
+    traje i nema otvorenih pregovora. Prag opstanka od 12 mjeseci i drzani grad
+    iz ustanka ostaju uslov ponude. Legitimitet ustanka: postoji bar 12 mjeseci
+    igre (UPRISING_LEGITIMACY_MONTHS), drzi bar jedan grad iz ustanka i ne gubi
+    rat, odnosno nema manje teritorije nego prije 4 poteza
+    (UPRISING_LOSING_WINDOW_TURNS). Dosije rata prikazuje legitimitet, da li je
+    rat predug i najraniji potez sledece ponude. Brojke su imenovane konstante
+    u shared/confederation/uprisingSettlementPolicy.js i cekaju potvrdu vlasnika.
+
+- id: REQ-SW-796
+  name: Rjesenje predugog rata prijemom ustanika u konfederaciju
+  status: In Review
+  refines: REQ-035
+  description: >
+    Issue #158. Kada rat ustanka protiv clanice traje bar 36 mjeseci igre
+    (UPRISING_PROLONGED_WAR_MONTHS), a ustanak ima legitimitet (REQ-SW-795),
+    ponuda posredovanja postaje rjesenje: sveobuhvatan mir po trenutnom
+    drzanju teritorije (uti_possidetis) i prijem ustanicke drzave u
+    konfederaciju sa teritorijom koju drzi. Konfederacija ne ulazi u rat protiv
+    napadnute clanice. AI ustanici prihvataju rjesenje, a AI napadnuta clanica
+    ga prihvata dok ustanak ima legitimitet; ako ustanici gube rat, rjesenja
+    nema i napadnuta clanica moze ustanak unistiti. Drzave koje vodi igrac
+    odgovaraju same kroz mirovne pregovore; igrac koji vodi konfederaciju
+    rjesenje nudi rucno iz dosijea rata. Kontra-ponuda igraca ne nosi prijem.
+    Kada svi potpisu, mir se zakljucuje, a ustanici postaju clanica uz
+    doprinos koji bi i sami ponudili pri pristupu (foreign.confederation), pa
+    se ekonomska pravila i doprinos konfederaciji ne mijenjaju.
+
+- id: REQ-SW-797
+  name: Posebni uslovi prijema drzave nastale ustankom na teritoriji konfederacije
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #158. Mijenja REQ-SW-733 i REQ-SW-775 samo za drzavu nastalu ustankom
+    protiv sadasnje clanice; za ostale (npr. Rumuniju) sve ostaje po starom.
+    Interes konfederacije je kontrola teritorije, pa za takvog kandidata ne vazi
+    opsti prag odnosa (zahtjev ni odgovor konfederacije) ni pravilo druge
+    nacije, a umjesto 2/3 svih clanica dovoljna je polovina clanica (zaokruzeno
+    navise) bez napadnute clanice. Napadnuta clanica ne glasa i nema veto. AI
+    clanica glasa za kada joj je podrska po REQ-SW-775 veca od 0
+    (UPRISING_MEMBER_SUPPORT_MIN) i nije u ratu sa kandidatom; clanicu koju
+    vodi igrac odlucuje igrac. Redovan zahtjev i dalje ceka mir sa napadnutom
+    clanicom i opstanak od 12 mjeseci.
+
 - id: REQ-SW-794
   name: Uplata u UN trezor koji je u minusu
   status: In Review

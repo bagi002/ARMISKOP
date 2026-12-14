@@ -1,6 +1,8 @@
+import { UPRISING_LEGITIMACY_MONTHS } from '../../../../shared/confederation/uprisingSettlementPolicy.js';
 import { all } from '../../config/database.js';
 
-const UPRISING_SURVIVAL_MONTHS = 12;
+// Opstanak ustanka za posredovanje i prijem (REQ-SW-769); ista brojka kao legitimitet (REQ-SW-795).
+const UPRISING_SURVIVAL_MONTHS = UPRISING_LEGITIMACY_MONTHS;
 
 async function listConfederationUprisings(simulationId, { warId, stateId, confederationId, activeOnly = false } = {}) {
   const filters = ['u.simulation_id = ?'];
@@ -20,7 +22,7 @@ async function listConfederationUprisings(simulationId, { warId, stateId, confed
   if (activeOnly) filters.push("w.status = 'active'");
 
   return all(
-    `SELECT w.id AS warId, w.status, u.state_id AS rebelId, u.target_state_id AS targetId,
+    `SELECT w.id AS warId, w.status, w.start_turn_number AS warStartTurn, u.state_id AS rebelId, u.target_state_id AS targetId,
            k.id AS confederationId, k.name AS confederationName, k.player_id AS confederationPlayerId,
            MAX(0, (s.current_year - w.start_year) * 12 + s.current_month - w.start_month) AS elapsedMonths,
            (SELECT COUNT(*) FROM simulation_cities c
