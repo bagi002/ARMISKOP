@@ -20,7 +20,10 @@ test('mir konfederacije izvodi iz rata i clanice koje su usle uz nju', async () 
   const bosniaId = await createState(simulationId, 'BiH', 30000);
   const federationId = await createConfederation(simulationId, 'SFRJ', [serbiaId, croatiaId, bosniaId]);
   await createArmyWithUnit(simulationId, federationId, 'JNA', '1. brigada', [strongTank]);
+  const { run } = await import('../src/config/database.js');
+  await run('UPDATE simulation_confederation_members SET army_limit = 300 WHERE member_state_id = ?;', [croatiaId]);
   const declared = await declareIndependence(simulationId, croatiaId);
+  await run('INSERT INTO simulation_un_memberships (simulation_id, state_id) VALUES (?, ?);', [simulationId, croatiaId]);
   const { warId } = await respondIndependenceCrisis(simulationId, declared.crisisId, { response: 'war' });
   const joined = new Set((await listActiveWarSides(simulationId))[0].sides.A);
   const missing = [serbiaId, bosniaId].filter((id) => !joined.has(id));
@@ -54,8 +57,17 @@ test('mir konfederacije izvodi iz rata i clanice koje su usle uz nju', async () 
   assert.equal(row.status, 'completed');
   assert.deepEqual((await all('SELECT status, war_outcome FROM simulation_independence_crises WHERE war_id = ?;', [warId]))[0],
     { status: 'resolved', war_outcome: 'reintegration' });
-  const [membership] = await all('SELECT confederation_state_id FROM simulation_confederation_members WHERE member_state_id = ?;', [croatiaId]);
-  assert.equal(membership.confederation_state_id, federationId);
+  const [membership] = await all(
+    'SELECT confederation_state_id, un_allowed, army_limit, power_bias, independence_desire FROM simulation_confederation_members WHERE member_state_id = ?;',
+    [croatiaId]
+  );
+  assert.deepEqual(membership, {
+    confederation_state_id: federationId, un_allowed: 0, army_limit: 300, power_bias: -40, independence_desire: 90
+  });
+  assert.deepEqual(await all('SELECT state_id FROM simulation_un_memberships WHERE simulation_id = ?;', [simulationId]), []);
+  assert.deepEqual(await all('SELECT event_type FROM simulation_un_membership_events WHERE simulation_id = ?;', [simulationId]), [
+    { event_type: 'withdrawal' }
+  ]);
 });
 
 test('republika zadrzava status i dobija svoju okupiranu teritoriju po priznanju nezavisnosti', async () => {

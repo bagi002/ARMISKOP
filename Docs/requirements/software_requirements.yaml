@@ -14352,7 +14352,14 @@
     Issue #121. Zavrsni sporazum mora izricito priznati nezavisnost ili vratiti
     republiku u maticnu konfederaciju. Pri povratku se obnavljaju sacuvana
     prava clanstva. U starijoj partiji bez sacuvanih prava primjenjuju se
-    podrazumijevana prava i doprinos iz pravila konfederacije. Republika
+    podrazumijevana prava i doprinos iz pravila konfederacije. Issue #136.
+    Prisilni povratak zabranjuje članstvo u UN, zatvara otvorene zahtjeve
+    za prijem i bilježi povlačenje postojeće članice iz UN. Ako je vojska
+    dozvoljena, limit je najviše 500 vojnika uz zadržavanje strožih
+    ograničenja. Postojeće jedinice i oružje ostaju. Uticaj republike se
+    postavlja na powerBias najviše -40, težnja ka nezavisnosti na najmanje
+    90%, a odnos prema konfederaciji na najviše -70. Dalja dinamika stava
+    i pregovori o pravima rade po postojećim pravilima. Republika
     ne moze ponovo proglasiti nezavisnost od iste konfederacije 12 poteza,
     racunajuci i potez povratka; AI republika u tom periodu i dalje moze
     traziti veca prava (Issue #129). Sporne celije

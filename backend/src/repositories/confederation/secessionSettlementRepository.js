@@ -7,6 +7,7 @@ import { findConfederationMembership, insertConfederationMember } from '../cabin
 import { listWarParticipantRows } from '../simulationWarSharedRepository.js';
 import { clearCollapseSchedule } from './confederationCollapseScheduleRepository.js';
 import { findCrisisByWarId } from './independenceCrisisRepository.js';
+import { applyReintegrationTerms } from './reintegrationTermsRepository.js';
 
 const MEMBERSHIP_COLUMNS = [
   'contribution_percent', 'un_allowed', 'army_allowed', 'army_limit', 'weapon_limits',
@@ -95,7 +96,10 @@ async function restoreMembership(crisis) {
 }
 
 async function resolveSecessionSettlement(crisis, outcome) {
-  if (outcome === 'reintegration') await restoreMembership(crisis);
+  if (outcome === 'reintegration') {
+    await restoreMembership(crisis);
+    await applyReintegrationTerms(crisis);
+  }
   await run('UPDATE simulation_independence_crises SET status = ?, war_outcome = ? WHERE id = ?;', [
     INDEPENDENCE_STATUS.RESOLVED, outcome, crisis.id
   ]);

@@ -5005,6 +5005,10 @@ WarPeace767 -> WarPeace767 : pri kapitulaciji utvrdi ishod pobjednika
 alt trajni mir
   WarPeace767 -> PeaceZones767 : vrati okupaciju zvanicnim vlasnicima
   WarPeace767 -> SecessionSettlement767 : azuriraj clanstvo i zatvori krizu
+  opt prisilni povratak
+    SecessionSettlement767 -> SecessionSettlement767 : postavi ograničenja, stav i odnos
+    SecessionSettlement767 -> SecessionSettlement767 : povuci članstvo i zatvori zahtjeve UN
+  end
 else primirje
   WarPeace767 -> WarPeace767 : sacuvaj trajanje primirja
 end

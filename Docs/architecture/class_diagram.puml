@@ -11781,6 +11781,10 @@ class SecessionSettlementRepository767 <<module>> {
   +hasRecentReintegration(simulationId, confederationId, republicId, turnNumber): 12 poteza od povratka
   +resolveSecessionSettlement(crisis, outcome)
 }
+class ReintegrationTermsRepository136 <<module>> {
+  +applyReintegrationTerms(crisis)
+}
+SecessionSettlementRepository767 --> ReintegrationTermsRepository136
 class SecessionPeaceAssessment767 <<module>> {
   +assessSecessionFront(war, stateId, map, points, memberIds)
   +describeSecessionLoss(front, params): okupirane celije, ukupne celije, prag
