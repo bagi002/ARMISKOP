@@ -1,5 +1,5 @@
 import { run } from '../config/database.js';
-import { findSimulationArmyStructureById } from './simulationArmyStructureReadRepository.js';
+import { presentChangedArmy } from './simulationArmyViewScope.js';
 import {
   ensureArmyInSimulation,
   ensureSimulationExists,
@@ -36,7 +36,7 @@ async function transferSimulationArmyWeaponStack(simulationId, armyId, stackId, 
 
   await relocateWeaponStackQuantity(simulationId, sourceStack, target, payload.quantity, payload.holdingDistribution);
 
-  return findSimulationArmyStructureById(simulationId, armyId);
+  return presentChangedArmy(simulationId, armyId);
 }
 
 async function retireSimulationArmyWeaponStack(simulationId, armyId, stackId, payload) {
@@ -66,7 +66,7 @@ async function retireSimulationArmyWeaponStack(simulationId, armyId, stackId, pa
   }
   await sendExcessAfterRiflesLeft(simulationId, sourceStack);
 
-  return findSimulationArmyStructureById(simulationId, armyId);
+  return presentChangedArmy(simulationId, armyId);
 }
 
 export { findTransferableWeaponStack, retireSimulationArmyWeaponStack, transferSimulationArmyWeaponStack };

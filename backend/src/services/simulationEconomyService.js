@@ -27,6 +27,7 @@ import { loadPotBalances } from '../repositories/simulationStateBudgetPotReposit
 import { loadConfederationPayer } from './confederationInvestmentPayer.js';
 import { withConfederationFilterStates } from '../repositories/simulationConfederationFilterRepository.js';
 import { runExclusive } from '../middleware/writeMutex.js';
+import { cachedTurnLoad } from '../config/turnReadCache.js';
 
 async function loadEconomySimulation(simulationIdValue) {
   const simulationId = parsePositiveInteger(simulationIdValue, 'ID simulacije');
@@ -82,7 +83,11 @@ function withOccupiedFromName(city, stateNames) {
   return city.isOccupied ? { ...city, occupiedFromStateName: stateNames.get(city.occupiedFromStateId) ?? null } : city;
 }
 
-async function listPresentedCities(simulationId) {
+function listPresentedCities(simulationId) {
+  return cachedTurnLoad(`presentedCities:${simulationId}`, () => readPresentedCities(simulationId));
+}
+
+async function readPresentedCities(simulationId) {
   const factoriesByCity = groupFactoriesByCity(await listSimulationFactories(simulationId));
   const context = await loadCityEconomyContext(simulationId);
   const stateNames = await listStateNamesById(simulationId);

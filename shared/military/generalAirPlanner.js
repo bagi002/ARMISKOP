@@ -16,8 +16,8 @@ function ownAirBases(world) {
   return (world.airBases ?? []).filter((base) => world.ownStates.has(holderOf(world, base.cell)));
 }
 
-function borderBonusForCell(world, cell) {
-  const byNeighbor = borderCellsByNeighbor(world, friendlyStates(world));
+// byNeighbor: granicne celije po susjedu, izracunate jednom za sva mjesta (REQ-SW-793).
+function borderBonusForCell(world, byNeighbor, cell) {
   let bonus = 0;
   for (const cells of byNeighbor.values()) {
     const km = [...cells].reduce((best, border) => Math.min(best, distanceKm(world, cell, border)), Infinity);
@@ -28,12 +28,13 @@ function borderBonusForCell(world, cell) {
 
 // Gradovi i vazduhoplovne baze kao mjesta rebase-a.
 function buildAirPosts(world) {
+  const byNeighbor = borderCellsByNeighbor(world, friendlyStates(world));
   const cities = ownCities(world).map((city) => ({
     key: `city:${city.id}`,
     cell: city.cell,
     label: city.name,
     payload: { targetCityId: city.id },
-    weight: CITY_BASE_WEIGHT + borderBonusForCell(world, city.cell),
+    weight: CITY_BASE_WEIGHT + borderBonusForCell(world, byNeighbor, city.cell),
     count: 0
   }));
   const bases = ownAirBases(world).map((base) => ({
@@ -41,7 +42,7 @@ function buildAirPosts(world) {
     cell: base.cell,
     label: `baza #${base.id}`,
     payload: { targetBaseId: base.id },
-    weight: CITY_BASE_WEIGHT + borderBonusForCell(world, base.cell),
+    weight: CITY_BASE_WEIGHT + borderBonusForCell(world, byNeighbor, base.cell),
     count: 0
   }));
   return [...cities, ...bases].sort((left, right) => right.weight - left.weight || left.key.localeCompare(right.key));

@@ -33,6 +33,7 @@ async function applyBattleReinforcements(simulationId, warId, battleId, payload)
         simulationId,
         context: await loadUnContingentContext(simulationId, warId),
         warSide: targetWarSide,
+        role: payload.side,
         supportParticipant,
         selectedGroupIds: payload.groupIds,
         sideLabel

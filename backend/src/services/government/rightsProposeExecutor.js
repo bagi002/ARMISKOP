@@ -1,3 +1,4 @@
+import { findLatestRightsDemand } from '../../repositories/confederation/rightsAnswerRepository.js';
 import { describeRightsDemand, normalizeMemberRules } from '../../../../shared/confederation/index.js';
 import { findMandateOption, resolvePendingExpiry } from '../../../../shared/government/index.js';
 import { findConfederationMembership } from '../../repositories/cabinet/cabinetLookupRepository.js';
@@ -10,6 +11,10 @@ async function executeConfederationRightsPropose(simulationId, decision) {
   const membership = await findConfederationMembership(simulationId, decision.stateId);
   if (!membership || membership.confederationId !== Number(decision.payload?.confederationId)) {
     throw conflictError('Vise nisi clanica te konfederacije.', 'confederation_member_missing');
+  }
+  const previous = await findLatestRightsDemand(simulationId, membership.confederationId, decision.stateId);
+  if (previous?.status === 'pending') {
+    throw conflictError('Konfederacija još odlučuje o prethodnom zahtjevu.', 'confederation_rights_demand_pending');
   }
   const contributionPercent = decision.payload?.contributionPercent ?? null;
   let rules = null;
@@ -35,6 +40,7 @@ async function executeConfederationRightsPropose(simulationId, decision) {
     kind: 'confederation_rights_demand',
     payload: {
       memberId: decision.stateId,
+      rightsWindow: decision.payload?.rightsWindow,
       memberName,
       confederationName,
       contributionPercent,
