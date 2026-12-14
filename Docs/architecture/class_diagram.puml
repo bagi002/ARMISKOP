@@ -12060,7 +12060,7 @@ class UprisingSettlementPolicy795 <<module>> {
   +assessUprisingLegitimacy({ elapsedMonths, heldCityCount, losing })
   +isUprisingSettlementDue({ elapsedMonths, legitimate }): boolean
   +decideUprisingSettlement({ role, legitimate, reason })
-  +tallyUprisingJoinVotes(members)
+  +tallyUprisingJoinVotes(members, { minSupport })
 }
 class UprisingSettlementService796 <<module>> {
   +assessUprisingStanding(uprising)
@@ -12073,6 +12073,30 @@ UprisingMediationService769 ..> UprisingSettlementService796 : ponuda / rjesenje
 PeaceNegotiationAi609 ..> UprisingSettlementService796 : AI odgovor (aiConsentResolvers)
 PeaceNegotiationService609 ..> UprisingSettlementService796 : prijem poslije mira
 JoinVoteService775 ..> UprisingSettlementPolicy795 : tallyUprisingJoinVotes
+' REQ-SW-806
+class UprisingAdmissionPolicy806 <<module>> {
+  +ADMISSION_OFFER_KIND = 'confederation_admission_offer'
+  +UPRISING_ADMISSION_INTERVAL_TURNS = 4
+  +UPRISING_ADMISSION_PRESSURE_RELATION = -10
+  +UPRISING_ADMISSION_PRESSURE_ACCEPT_RELATION = 0
+  +UPRISING_ADMISSION_ULTIMATUM_STRENGTH = 2
+  +UPRISING_INITIATIVE_SUPPORT_MIN = -25
+  +resolveAdmissionStage(offers): offer|pressure|ultimatum
+  +isAdmissionOfferDue({ lastOfferTurn, turnNumber }): boolean
+  +admissionBlock({ isMember, heldCityCount, stillOpposed, survivalBlock, atWarWithConfederation, pendingRequest })
+  +decideAdmissionOffer({ stage, wantsToJoin, relation, atWarWithConfederation, confederationPoints, rebelPoints })
+}
+class UprisingAdmissionService806 <<module>> {
+  +applyUprisingAdmissionTurn(simulationId)
+}
+class UprisingAdmissionExecutor806 <<module>> {
+  +executeAdmissionOffer(simulationId, decision, turnNumber): string
+}
+UprisingAdmissionService806 --> UprisingAdmissionPolicy806
+UprisingAdmissionService806 ..> JoinVoteService775 : loadJoinTally(..., { initiative: true })
+UprisingAdmissionService806 ..> RelationRepository361 : applyDiplomacyEvent (pritisak, ultimatum_rejected)
+UprisingAdmissionExecutor806 ..> JoinVoteService775 : requestPlayerVotes
+CabinetDecisionExecutors439 ..> UprisingAdmissionExecutor806 : confederation_admission_offer
 ' REQ-SW-786 / 787 / 788
 class SecessionOpportunityPolicy787 <<shared>> {
   +SECESSION_OPPORTUNITY
@@ -12133,5 +12157,33 @@ class FogOfWar803 <<shared>> {
 MapFogService616 --> KinMovementRepository803 : sponsoredIds
 MapFogService616 --> FogOfWar803
 FogOfWar803 ..> FogOfWar616 : alliedIds = saveznici + sponsoredIds
+
+
+' REQ-SW-804 / REQ-SW-805
+class RevancheGoalService804 <<module>> {
+  +loadRevancheClaims(simulationId, stateId): [{ role, counterpartId, counterpartConfederationId, cityIds }]
+  +withRevancheGoals(goals, stateId, claims)
+  +applyRevanchePriorities(bias, claims): revancheStateIds, priorityCityIds
+}
+class RevancheRepository804 <<module>> {
+  +listRevanchePairs(simulationId, stateId?)
+  +listHeldKinCityIds(simulationId, stateId, nationalityId, minShare)
+}
+class RevanchePolicy804 <<module>> {
+  +REVANCHE { opportunityTension, weakForceRatio, kinGrowthBudgetShare, casusBelli }
+  +findRevancheOpportunity({ targetWars, superiority, pact })
+}
+RevancheGoalService804 --> RevancheRepository804
+RevanchePolicy804 ..> SecessionOpportunityPolicy787 : weakForceRatio
+class WarTensionService804 <<module>> {
+  listTargets: protivnik iz ustanka i u istoj KF
+  computeTargetTensions: opportunity
+}
+WarTensionService804 --> RevancheGoalService804 : kroz loadStateGoalBias
+WarTensionService804 --> RevanchePolicy804
+class ExileKinGrowthService805 <<module>> {
+  +applyExileKinGrowthTurn(simulationId): vlade u egzilu + ustanicke drzave
+}
+ExileKinGrowthService805 --> RevancheRepository804
 
 @enduml

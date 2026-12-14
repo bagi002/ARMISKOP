@@ -1726,6 +1726,13 @@ Kada su ukljucene sve opcije upravljanja, drzava sama radi i radnje koje je rani
   - najveci oslobodjeni grad postaje glavni, automatski pocinje novi rat, a evidencija je u `simulation_uprisings`;
   - konfederacija napadnute clanice ne ulazi automatski u rat ustanka; ostaje van, prati stanje i posreduje (REQ-SW-801);
   - API: `GET` i `POST /api/simulations/:simulationId/states/:stateId/uprising` (body `{ targetStateId }`).
+- Revansizam poslije mira (REQ-SW-804, REQ-SW-805, Issue #181): kada je rat iz ustanka zavrsen, a ustanici drze
+  bar jedan grad, ustanicka drzava trajno trazi gradove napadnute drzave u kojima je njena nacija bar na pragu
+  ustanka (35%), a napadnuta drzava sve gradove ustanika. Oba cilja su prvi na listi ciljeva i daju povod
+  "revansizam poslije ustanka"; AI objavljuje rat prvom pogodnom prilikom (protivnik je u drugom ratu ili nije
+  bar 1.2x jaci, +20 napetosti; uz pakt o nenapadanju nema prilike). Vazi i kada su obje drzave clanice iste
+  konfederacije: KF tada ne ulazi u rat, a formacija clanice zauzima samo trazene gradove. AI ustanici svakog
+  poteza ulazu do 20% kase Infrastruktura u rast svoje nacije u gradovima napadnute drzave. Bez upisa u bazu.
 - Mirovna klauzula "Obnova drzave" (`state_restoration`): bilo koji potpisnik moze traziti obnovu drzave bez
   teritorije na povezanim celijama ustupajuce strane; celije postaju zvanicna teritorija obnovljene drzave, a
   najveci grad postaje glavni. Obnovljena drzava ne mora biti ucesnik rata.
@@ -2054,7 +2061,7 @@ Skripta provjerava da je partija na potezu 110 i da sporazum 16 odgovara prijavi
    koje bi update pregazio, ili main koji se razisao), skripta staje sa greskom (exit 1), objasni razlog i sta uraditi,
    i ne dira nista. Ako GitHub nije dostupan (offline), ispisuje upozorenje i pokrece lokalni main.
    Ako update promijeni `package.json`/`package-lock.json`, pokreni `./setup.sh` prije sljedeceg pokretanja.
-   Trenutna verzija igre je **1.6.2** (fajl `VERSION`, `backend/package.json`, `frontend/package.json`);
+   Trenutna verzija igre je **1.6.3** (fajl `VERSION`, `backend/package.json`, `frontend/package.json`);
    `start.sh` ispisuje verziju sa vrha `main` grane.
 3. `start.sh` startuje backend na `http://localhost:3001` i frontend na `http://localhost:5173`,
    ispisuje **Feedback board** (`http://localhost:3001/feedback-board/`) i link na
@@ -2169,6 +2176,16 @@ node backend/scripts/repairKfConcessions253.js --apply
   teritorije i prijem ustanika u konfederaciju (doprinos iz njihovog `foreign.confederation`). AI strane pristaju;
   drzave igraca odlucuju same. Ako ustanici gube rat, rjesenja nema.
 - Brojke su konstante u `shared/confederation/uprisingSettlementPolicy.js` i cekaju potvrdu vlasnika.
+
+### Prijem ustanika i poslije mira (REQ-SW-806, Issue #182)
+- Dok ustanici drze grad iz ustanka protiv clanice i nisu clanica, AI konfederacija i poslije mira trazi njihov prijem:
+  najvise jedna ponuda na 4 poteza, i to samo kada glasanje clanica moze proci.
+- Stepen raste sa svakim uzastopnim odbijanjem: ponuda prijema -> ponuda pod pritiskom (odnos -10) -> ultimatum.
+  Odbijen ili istekao ultimatum daje -25 odnosa i konfederaciji povod za rat (kao obican ultimatum).
+- AI ustanici pristaju kada imaju ukljucen pristup konfederaciji; pod pritiskom i uz odnos bar 0; na ultimatum i kada je
+  konfederacija bar 2 puta jaca. Drzava igraca dobija depesu "Ponuda prijema" i odlucuje sama.
+- Prihvatanjem nastaje zahtjev za pristup (doprinos iz `foreign.confederation` ustanika). Glasaju clanice po REQ-SW-797,
+  a na ponudu konfederacije AI clanica je za uz podrsku bar -25. Konstante: `shared/confederation/uprisingAdmissionPolicy.js`.
 
 ### Konfederacija i prekinut obracun (REQ-SW-722, REQ-SW-723)
 - Odnosi -> Konfederacija: uz svaku clanicu se vidi doprinos, UN i vojska koje joj KF dozvoljava.

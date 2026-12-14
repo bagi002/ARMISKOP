@@ -1,5 +1,6 @@
 import {
-  JOIN_VOTE_KIND, normalizeMemberStance, resolveUprisingSupport, tallyJoinVotes, tallyUprisingJoinVotes
+  JOIN_VOTE_KIND, UPRISING_INITIATIVE_SUPPORT_MIN, normalizeMemberStance, resolveUprisingSupport, tallyJoinVotes,
+  tallyUprisingJoinVotes
 } from '../../../../shared/confederation/index.js';
 import { PENDING_DECISION_STATUS } from '../../../../shared/government/index.js';
 import { all } from '../../config/database.js';
@@ -44,7 +45,8 @@ function relationsOf(rows, stateId) {
 }
 
 // joinDecision: odluka confederation_join ili null za procjenu prije zahtjeva.
-async function loadJoinTally(simulationId, confederationId, candidateId, joinDecision = null) {
+// initiative: prijem na ponudu same konfederacije (REQ-SW-806); vazi i payload.initiative odluke.
+async function loadJoinTally(simulationId, confederationId, candidateId, joinDecision = null, { initiative = false } = {}) {
   const votes = await listVotes(simulationId, joinDecision);
   const rows = await listRelationRows(simulationId);
   const relations = relationsOf(rows, candidateId);
@@ -67,7 +69,9 @@ async function loadJoinTally(simulationId, confederationId, candidateId, joinDec
     });
   }
   // Ustanak na teritoriji konfederacije (REQ-SW-797): napadnuta clanica nema veto, dovoljna je polovina ostalih.
-  return uprising ? tallyUprisingJoinVotes(members) : tallyJoinVotes(members);
+  if (!uprising) return tallyJoinVotes(members);
+  const byConfederation = initiative || Boolean(joinDecision?.payload?.initiative);
+  return tallyUprisingJoinVotes(members, byConfederation ? { minSupport: UPRISING_INITIATIVE_SUPPORT_MIN } : {});
 }
 
 // Poziva se u transakciji koja pravi zahtjev; createDecision je createPendingDecision (bez kruznog importa).

@@ -27,8 +27,11 @@ function affordablePoints(city, budget, costFactor) {
 }
 
 // cities: [{ id, name, population, liveShare (0..1), birthPercent (0..100) }]; balance: kasa Infrastruktura.
-function planExileKinGrowth({ cities = [], balance = 0, costFactor = 1, threshold = UPRISING_NATIONAL_SHARE } = {}) {
-  const budget = Math.max(0, Number(balance) || 0) * KIN_GROWTH_BUDGET_SHARE;
+// budgetShare: dio kase; ustanicka drzava sa teritorijom ulaze manji dio (REQ-SW-805).
+function planExileKinGrowth({
+  cities = [], balance = 0, costFactor = 1, threshold = UPRISING_NATIONAL_SHARE, budgetShare = KIN_GROWTH_BUDGET_SHARE
+} = {}) {
+  const budget = Math.max(0, Number(balance) || 0) * budgetShare;
   if (budget <= 0) return null;
   for (const city of rankCities(cities, threshold)) {
     const points = affordablePoints(city, budget, costFactor);

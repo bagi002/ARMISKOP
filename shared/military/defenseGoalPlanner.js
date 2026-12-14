@@ -170,7 +170,11 @@ function planArmyGoals(world, params, goalBias = null) {
     // Teritorijalne pretenzije (REQ-SW-711): trazeni gradovi neprijatelja idu ispred napada na njega.
     const attackGoals = war.filter((goal) => goal.kind === 'attack_state');
     // Povratak izgubljenog i oslobadjanje sunarodnika poslije ustanka idu prije svih drugih napada (REQ-SW-770).
-    const priority = priorityCaptureGoal(world, attackGoals, goalBias?.priorityCityIds);
+    // Formacija clanice KF ne napada, ali vraca te gradove kada bi inace napala (revansizam, REQ-SW-804).
+    const captureFrom = params.defensiveOnly
+      ? war.filter((goal) => shouldAttack(world, army, goal.params.targetStateId, params, forceRatioVersus(world, goal.params.targetStateId)))
+      : attackGoals;
+    const priority = priorityCaptureGoal(world, captureFrom, goalBias?.priorityCityIds);
     const prioritized = new Set(priority?.params.cityIds);
     const claims = [...(goalBias?.captureCityIds ?? [])].filter((id) => !prioritized.has(Number(id)));
     const attacks = withClaimCaptures(world, attackGoals, claims);

@@ -3198,6 +3198,13 @@ Mediation795 --> Policy795
 Settlement796 --> Policy795
 Negotiation796 --> Settlement796
 JoinVote775 --> Policy795
+' REQ-SW-806
+component "uprisingAdmissionPolicy (shared)\n(stepen, odgovor AI ustanika)" as Policy806
+component "uprisingAdmissionService\n(ponuda / pritisak / ultimatum poslije mira)" as Admission806
+component "uprisingAdmissionExecutor\n(prihvatanje -> zahtjev za pristup)" as AdmissionExec806
+Admission806 --> Policy806
+Admission806 --> JoinVote775
+AdmissionExec806 --> JoinVote775
 ' REQ-SW-786 / 787 / 788
 component "secessionOpportunityService\n(pogodan trenutak AI republike)" as Moment787
 component "secessionOpportunityRepository\n(otcjepljenja, ratovi KF, povratak)" as MomentData787
@@ -3227,5 +3234,18 @@ component "mapFogService (REQ-SW-803)\n(sponsoredIds -> applyFogOfWar)" as FogAp
 FogApi803 --> KinFog803 : vlade koje su moje drzave osnovale
 FogApi803 --> Fog616 : sponsoredIds = vidokrug kao saveznik
 KinFog803 --> DB
+
+
+' REQ-SW-804 / REQ-SW-805: revansizam poslije mira u ratu iz ustanka (Issue #181)
+component "revancheGoalService\n(cilj obje strane poslije mira)" as Revanche804
+component "revancheRepository\n(parovi iz zavrsenih ustanaka, gradovi sunarodnika)" as RevancheRepo804
+component "revanchePolicy\n(findRevancheOpportunity, REVANCHE)" as RevanchePolicy804
+component "exileKinGrowthService\n(i ustanicka drzava sa teritorijom)" as KinGrowth805
+Revanche804 --> RevancheRepo804
+RevancheRepo804 --> UprisingDb770
+ClaimUsers711 --> Revanche804 : revancheStateIds, priorityCityIds
+ClaimUsers711 --> RevanchePolicy804 : pogodna prilika
+KinGrowth805 --> RevancheRepo804 : listRevanchePairs
+KinGrowth805 --> RevanchePolicy804 : kinGrowthBudgetShare
 
 @enduml

@@ -1,4 +1,5 @@
 import { createRandom } from '../map/prng.js';
+import { REVANCHE } from './revanchePolicy.js';
 
 // Ratna napetost i predlog objave rata (REQ-SW-418, REQ-SW-419).
 const MAX_CASUS_BELLI = 2;
@@ -15,7 +16,7 @@ function superiorityLabel(input) {
 }
 
 // input = { relation, casusBelli: [razlozi], superiority, targetAllies?, militaristic, pact,
-// unRestricted, poorFunds, activeWars?, diplomaticPenalty? }.
+// unRestricted, poorFunds, activeWars?, diplomaticPenalty?, opportunity? (revansizam, REQ-SW-804) }.
 // superiority je manji od odnosa snaga na granici i odnosa poena prema meti sa saveznicima.
 // Vraca { value (0..100), parts: [{ label, value }] }.
 const SECOND_WAR_PENALTY = 30;
@@ -30,6 +31,7 @@ function computeWarTension(input) {
     { label: superiorityLabel(input), value: 20 * Math.min(1, Math.max(0, input.superiority - 1)) },
     { label: `slabija vojska (${round(input.superiority)}x)`, value: -WEAKNESS_PENALTY * weakness },
     { label: 'Militaristicki profil', value: input.militaristic ? 10 : 0 },
+    { label: `pogodna prilika: ${input.opportunity}`, value: input.opportunity ? REVANCHE.opportunityTension : 0 },
     { label: 'diplomatska procjena', value: -Math.max(0, Number(input.diplomaticPenalty) || 0) },
     { label: 'pakt o nenapadanju', value: input.pact ? -25 : 0 },
     { label: 'UN mjera protiv drzave', value: input.unRestricted ? -20 : 0 },

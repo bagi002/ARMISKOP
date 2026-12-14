@@ -49,14 +49,14 @@ test('povratak izgubljene teritorije je trajan prvi cilj, a ustanici traze grado
   assert.deepEqual([...insurgent.priorityCityIds], [kinCity]);
   assert.equal(insurgent.captureCityIds.size, 0);
 
-  // Poslije rata: ustanicki prioritet prestaje, a cilj povratka ostaje.
+  // Poslije rata: prioritet ustanka zamjenjuje revansizam (REQ-SW-804), a cilj povratka ostaje.
   await run("UPDATE simulation_wars SET status = 'completed' WHERE id = ?;", [warId]);
-  assert.equal((await loadStateGoalBias(simulationId, rebel)).priorityCityIds.size, 0);
+  assert.deepEqual([...(await loadStateGoalBias(simulationId, rebel)).revancheStateIds], [target]);
   assert.equal((await loadStateGoalBias(simulationId, target)).reclaimCityIds.size, 1);
 
   // Vracen grad: cilj ostaje upisan, ali vise ne trazi napad.
   await run('UPDATE simulation_cities SET state_id = ? WHERE id = ?;', [target, lostCity]);
-  assert.equal((await loadStateGoalBias(simulationId, target)).priorityCityIds.size, 0);
+  assert.equal((await loadStateGoalBias(simulationId, target)).reclaimCityIds.has(lostCity), false);
   assert.equal((await presentStateGoalsForViewer(simulationId, target, { canView: true }))[0].priority, 1);
 });
 
