@@ -7,6 +7,7 @@ import {
 } from '../../repositories/government/nationalGoalRepository.js';
 import { listKinMovements } from '../../repositories/nationality/kinMovementRepository.js';
 import { applyUprisingPriorities, loadUprisingLosses, withReclaimGoal } from './uprisingGoalService.js';
+import { applyRevanchePriorities, loadRevancheClaims, withRevancheGoals } from './revancheGoalService.js';
 import { loadExileJurisdictions } from '../../repositories/exile/exileJurisdictionRepository.js';
 
 // Ucitavanje bias-a i oznacavanje ispunjenih ciljeva (REQ-SW-686 / REQ-SW-705).
@@ -82,9 +83,12 @@ async function loadStateGoalBias(simulationId, stateId) {
   const goals = await refreshCompletedGoals(simulationId, stateId);
   // Teritorija izgubljena u ustanku je prvi cilj dok je drzava ne vrati (REQ-SW-770).
   const { lost } = await loadUprisingLosses(simulationId, stateId);
-  const bias = resolveGoalBias(withReclaimGoal(goals, stateId, lost.map((city) => city.cityId)));
+  // Revansizam poslije mira u ratu iz ustanka (REQ-SW-804).
+  const revanche = await loadRevancheClaims(simulationId, stateId);
+  const bias = resolveGoalBias(withReclaimGoal(withRevancheGoals(goals, stateId, revanche), stateId, lost.map((city) => city.cityId)));
   await dropHeldClaims(simulationId, stateId, bias);
   await applyUprisingPriorities(simulationId, stateId, bias, lost);
+  applyRevanchePriorities(bias, revanche);
   if (!(bias.protectKinLean > 0)) return bias;
   // Preferiraj vlastite kin pokrete u grantovima / diplomatiji (REQ-SW-705).
   try {
@@ -102,7 +106,8 @@ async function loadStateGoalBias(simulationId, stateId) {
 async function presentStateGoalsForViewer(simulationId, stateId, { canView } = {}) {
   if (!canView) return null;
   const { lostCityIds } = await loadUprisingLosses(simulationId, stateId);
-  return withReclaimGoal(await listStateGoals(stateId), stateId, lostCityIds);
+  const revanche = await loadRevancheClaims(simulationId, stateId);
+  return withReclaimGoal(withRevancheGoals(await listStateGoals(stateId), stateId, revanche), stateId, lostCityIds);
 }
 
 export {

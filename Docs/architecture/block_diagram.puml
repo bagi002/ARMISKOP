@@ -3235,4 +3235,17 @@ FogApi803 --> KinFog803 : vlade koje su moje drzave osnovale
 FogApi803 --> Fog616 : sponsoredIds = vidokrug kao saveznik
 KinFog803 --> DB
 
+
+' REQ-SW-804 / REQ-SW-805: revansizam poslije mira u ratu iz ustanka (Issue #181)
+component "revancheGoalService\n(cilj obje strane poslije mira)" as Revanche804
+component "revancheRepository\n(parovi iz zavrsenih ustanaka, gradovi sunarodnika)" as RevancheRepo804
+component "revanchePolicy\n(findRevancheOpportunity, REVANCHE)" as RevanchePolicy804
+component "exileKinGrowthService\n(i ustanicka drzava sa teritorijom)" as KinGrowth805
+Revanche804 --> RevancheRepo804
+RevancheRepo804 --> UprisingDb770
+ClaimUsers711 --> Revanche804 : revancheStateIds, priorityCityIds
+ClaimUsers711 --> RevanchePolicy804 : pogodna prilika
+KinGrowth805 --> RevancheRepo804 : listRevanchePairs
+KinGrowth805 --> RevanchePolicy804 : kinGrowthBudgetShare
+
 @enduml

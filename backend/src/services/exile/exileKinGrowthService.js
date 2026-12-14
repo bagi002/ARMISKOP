@@ -1,7 +1,8 @@
 import { STATE_BUDGET, resolveNationalShare } from '../../../../shared/economy/index.js';
-import { planExileKinGrowth, resolveGovernmentCostFactors } from '../../../../shared/government/index.js';
+import { REVANCHE, planExileKinGrowth, resolveGovernmentCostFactors, resolveUprisingThreshold } from '../../../../shared/government/index.js';
 import { all } from '../../config/database.js';
 import { loadExileJurisdictions } from '../../repositories/exile/exileJurisdictionRepository.js';
+import { listRevanchePairs } from '../../repositories/government/revancheRepository.js';
 import { loadCityBirthShares } from '../../repositories/nationality/cityBirthShareRepository.js';
 import { loadStateNationalityMap } from '../../repositories/nationality/nationalityCatalogRepository.js';
 import { loadCityCompositions } from '../../repositories/simulationCityNationalityRepository.js';
@@ -11,8 +12,9 @@ import { investForeignBirthShare } from '../kinSupport/foreignBirthShareService.
 import { listDrivenExiles } from './drivenExiles.js';
 
 // AI vlada u egzilu ulaze u rast svoje nacije u gradovima jurisdikcije (REQ-SW-707); jedno ulaganje po potezu.
+// Ustanicka drzava poslije mira isto radi u drzavi od koje se otcijepila, manjim dijelom kase (REQ-SW-805).
 
-async function planForExile(simulationId, stateId, jurisdictionId, context) {
+async function planForExile(simulationId, stateId, jurisdictionId, context, revanche = false) {
   const balances = await loadPotBalances(stateId);
   if (!balances) return null;
   const nationalityId = context.nationalities.get(stateId);
@@ -26,29 +28,40 @@ async function planForExile(simulationId, stateId, jurisdictionId, context) {
     });
   }
   const costFactor = resolveGovernmentCostFactors(await loadStateGovernmentBonuses(stateId)).infrastructure;
-  return planExileKinGrowth({ cities, balance: balances[STATE_BUDGET.INFRASTRUCTURE], costFactor });
+  const balance = balances[STATE_BUDGET.INFRASTRUCTURE];
+  if (!revanche) return planExileKinGrowth({ cities, balance, costFactor });
+  const threshold = resolveUprisingThreshold(await loadStateGovernmentBonuses(jurisdictionId));
+  return planExileKinGrowth({ cities, balance, costFactor, threshold, budgetShare: REVANCHE.kinGrowthBudgetShare });
+}
+
+// [{ stateId, jurisdictionId, revanche }]: vlade u egzilu i ustanicke drzave iz zavrsenog ustanka (prvi par po drzavi).
+async function listKinGrowthJobs(simulationId) {
+  const { exileStateIds, jurisdictionOf } = await loadExileJurisdictions(simulationId);
+  const jobs = new Map([...exileStateIds].map((id) => [id, { stateId: id, jurisdictionId: jurisdictionOf.get(id) ?? null, revanche: false }]));
+  for (const pair of await listRevanchePairs(simulationId)) {
+    if (!jobs.has(pair.rebelId)) jobs.set(pair.rebelId, { stateId: pair.rebelId, jurisdictionId: pair.targetId, revanche: true });
+  }
+  const driven = new Set(await listDrivenExiles(simulationId, new Set(jobs.keys())));
+  return [...jobs.values()].filter((job) => driven.has(job.stateId) && job.jurisdictionId !== null);
 }
 
 async function applyExileKinGrowthTurn(simulationId) {
-  const { exileStateIds, jurisdictionOf } = await loadExileJurisdictions(simulationId);
-  const driven = await listDrivenExiles(simulationId, exileStateIds);
-  if (!driven.length) return { updated: [] };
+  const jobs = await listKinGrowthJobs(simulationId);
+  if (!jobs.length) return { updated: [] };
   const context = {
     cityRows: await all('SELECT id, state_id, name, population FROM simulation_cities WHERE simulation_id = ?;', [simulationId]),
     compositions: await loadCityCompositions(simulationId),
     nationalities: await loadStateNationalityMap(simulationId)
   };
   const updated = [];
-  for (const stateId of driven) {
-    const jurisdictionId = jurisdictionOf.get(stateId) ?? null;
-    if (jurisdictionId === null) continue;
+  for (const { stateId, jurisdictionId, revanche } of jobs) {
     try {
-      const plan = await planForExile(simulationId, stateId, jurisdictionId, context);
+      const plan = await planForExile(simulationId, stateId, jurisdictionId, context, revanche);
       if (!plan) continue;
       await investForeignBirthShare(simulationId, stateId, { cityId: plan.cityId, points: plan.points });
       updated.push({ stateId, ...plan });
     } catch (error) {
-      console.error(`Rast nacije vlade u egzilu ${stateId} nije uspio:`, error.message);
+      console.error(`Rast nacije drzave ${stateId} u drzavi ${jurisdictionId} nije uspio:`, error.message);
     }
   }
   return { updated };
