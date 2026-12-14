@@ -14402,3 +14402,27 @@
     nakon prestanka njihovog rata, dostignutog praga i zadržanog grada.
     Redovno glasanje o prijemu ostaje obavezno za redovan pristup.
     Planiranje i prijem provjeravaju iste uslove trajanja, grada i mira.
+
+- id: REQ-SW-770
+  name: Povratak teritorije izgubljene u ustanku i prioriteti ustanika
+  status: In Review
+  refines: REQ-044
+  description: >
+    Issue #142. Država protiv koje je podignut ustanak trajno ima cilj da vrati
+    gradove obuhvaćene tim ustankom pod svoju kontrolu, bez obzira na to ko ih
+    sada drži. Cilj se izvodi iz evidencije ustanaka (simulation_uprisings), pa
+    važi i za ranije ustanke i ne briše ga raspored ciljeva po godinama
+    (REQ-SW-704). Prikazuje se GM-u kao prvi cilj, a ostali se pomjeraju za
+    jedno mjesto. Utiče samo dok država ne drži neki od tih gradova: uz
+    teritorijalnu pretenziju (REQ-SW-711) daje i drugi povod za rat
+    "teritorija izgubljena u ustanku" i ukida zaštitu od napada koju drugi
+    ciljevi daju državi koja drži te gradove ili njenoj konfederaciji.
+    Prag napetosti, paktovi i procjena snaga važe kao i do sada.
+    Država čiji je rat iz ustanka aktivan prvenstveno oslobađa gradove
+    protivnika iz tog rata u kojima živi najmanje 10% stanovnika njene
+    nacionalnosti, uvijek pet gradova sa najvećim udjelom (LIBERATION_RULE).
+    U ratu u kome vojska napada državu koja drži te gradove ministar odbrane
+    dodaje "Zauzmi gradove" sa oznakom first ispred oslobađanja i drugih
+    napada (najviše 30 gradova po vojsci). General sektorima sa tom oznakom
+    prvima među napadima dodjeljuje snage; odbrana ostaje ispred napada.
+    Članica konfederacije i dalje samo brani i oslobađa (REQ-SW-753).

@@ -4809,6 +4809,15 @@ Tension711 -> Bias711 : loadStateGoalBias -> captureCityIds (bez drzanih gradova
 Tension711 -> Claim711 : holdsClaimedCity(meta) -> povod "teritorijalna pretenzija"
 Defense711 -> Claim711 : withClaimCaptures(attack_state) -> capture_cities ispred napada
 
+' REQ-SW-770: ciljevi poslije ustanka
+participant "uprisingGoalService" as UprisingGoal770
+participant "generalSectorAssign" as Sectors770
+Bias711 -> UprisingGoal770 : loadUprisingLosses -> povratak teritorije kao prvi cilj
+Bias711 -> UprisingGoal770 : applyUprisingPriorities -> priorityCityIds (izgubljeni gradovi, gradovi sunarodnika ustanika)
+Tension711 -> Claim711 : holdsClaimedCity(reclaimCityIds) -> povod "teritorija izgubljena u ustanku"
+Defense711 -> Claim711 : priorityCaptureGoal -> capture_cities { first } ispred oslobadjanja i napada
+Defense711 -> Sectors770 : sektori first dobijaju snage prije drugih napada
+
 ' REQ-SW-712: partija u toku
 participant "addSimulationCities.js" as LiveCities712
 participant "planLiveCities" as LivePlan712

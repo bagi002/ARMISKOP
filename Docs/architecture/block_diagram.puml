@@ -2920,6 +2920,12 @@ LiveTools712 --> PresetCities710
 component "defenseGoalPlanner / warTensionService" as ClaimUsers711
 ClaimUsers711 --> Claim711
 
+' REQ-SW-770
+component "uprisingGoalService\n(povratak teritorije, gradovi sunarodnika)" as UprisingGoals770
+database "simulation_uprisings" as UprisingDb770
+UprisingGoals770 --> UprisingDb770
+ClaimUsers711 --> UprisingGoals770 : priorityCityIds
+
 ' REQ-SW-727: stednja za novi univerzitet
 component "educationMinisterSave\n(preview + markUniversitySave; REQ-SW-727)" as EduSave727
 component "educationMinisterPlanner\n(saveFirst / break na rezervi; bez viska)" as EduPlan727

@@ -71,13 +71,14 @@ function capturedPercent(world, goal) {
   return Math.max(0, ((baseline - current) / baseline) * 100);
 }
 
-function cityAttackSectors(world, goal, cities, label, { liberate = false } = {}) {
+function cityAttackSectors(world, goal, cities, label, { liberate = false, first = false } = {}) {
   const enemyUnits = unitsOfStates(world, world.enemyStates);
   return cities.filter((city) => world.enemyStates.has(holderOf(world, city.cell))).map((city) => ({
     goalId: goal.id, priority: goal.priority, mode: 'attack', center: city.cell, label: `${label}: ${cityLabel(city)}`,
     threat: sumStrengthNear(world, enemyUnits, city.cell, THREAT_RADIUS_KM),
     target: { cityId: city.id, cell: city.cell, name: city.name },
-    liberate: Boolean(liberate)
+    liberate: Boolean(liberate),
+    first: Boolean(first)
   }));
 }
 
@@ -134,7 +135,7 @@ function goalSectors(world, goal, notes) {
       return frontSectors(world, world.ownStates, new Set([targetId]), goal, 'attack', 'Priprema napada');
     }
     case 'capture_cities':
-      return cityAttackSectors(world, goal, world.cities.filter((city) => (params.cityIds ?? []).includes(city.id)), 'Zauzmi');
+      return cityAttackSectors(world, goal, world.cities.filter((city) => (params.cityIds ?? []).includes(city.id)), 'Zauzmi', { first: params.first === true });
     case 'liberate': {
       // Zvanicni gradovi ownStates / ili listi iz mandata (REQ-SW-550, REQ-SW-556).
       const officialIds = (params.officialStateIds ?? []).length
