@@ -43,16 +43,21 @@ function buildPreviewRequest(template) {
 // Akcije nad mapom na ekranu "Mape" (REQ-SW-585, REQ-SW-605): primarni CTA je Nova igra s ovom mapom;
 // Uredi je sekundarno (ugradjena kao osnova nove mape, moja se mijenja). Brise se samo moja.
 // Mapa sa rucnom geografijom (REQ-SW-594) se u editoru uredjuje cetkom nad celijama.
+function describeMapAvailability(map) {
+  return map?.comingSoon ? 'Ovaj scenario je u pripremi. Izaberi dostupnu mapu.' : '';
+}
+
 function resolveMapActions(map) {
   const isCustom = map?.source === 'custom';
+  const enabled = Boolean(map) && !map.comingSoon;
   return {
-    canEdit: Boolean(map),
+    canEdit: enabled,
     editLabel: isCustom ? 'Uredi' : 'Uredi kao novu',
     canDelete: isCustom,
-    canDuplicate: Boolean(map),
-    editPath: map ? `/maps/${map.id}/edit` : null,
+    canDuplicate: enabled,
+    editPath: enabled ? `/maps/${map.id}/edit` : null,
     newGameLabel: 'Nova igra',
-    newGamePath: map ? `/simulations/new?map=${encodeURIComponent(map.id)}` : null
+    newGamePath: enabled ? `/simulations/new?map=${encodeURIComponent(map.id)}` : null
   };
 }
 
@@ -63,4 +68,4 @@ function sortMapLibrary(maps) {
   return [...custom, ...(maps ?? []).filter((map) => map.source !== 'custom')];
 }
 
-export { buildPreviewRequest, formatMapSize, formatPlayers, formatStateCount, resolveMapActions, sortMapLibrary };
+export { buildPreviewRequest, describeMapAvailability, formatMapSize, formatPlayers, formatStateCount, resolveMapActions, sortMapLibrary };

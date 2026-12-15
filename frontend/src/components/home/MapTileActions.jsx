@@ -12,7 +12,9 @@ function MapTileActions({ map, isBusy, onDuplicate, onDelete }) {
       {actions.canEdit ? (
         <GameButton size="small" variant="ghost" to={actions.editPath} tabIndex={-1}>{actions.editLabel}</GameButton>
       ) : null}
-      <GameButton size="small" onClick={() => onDuplicate(map)} disabled={isBusy} tabIndex={-1}>Dupliraj</GameButton>
+      {actions.canDuplicate ? (
+        <GameButton size="small" onClick={() => onDuplicate(map)} disabled={isBusy} tabIndex={-1}>Dupliraj</GameButton>
+      ) : null}
       {actions.canDelete ? (
         <GameButton size="small" variant="danger" onClick={() => onDelete(map)} disabled={isBusy} tabIndex={-1}>Obrisi</GameButton>
       ) : null}

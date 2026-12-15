@@ -3711,7 +3711,8 @@ Player578 -> Screen578 : Mape
 Screen578 -> Api578 : lista
 Api578 -> Catalog578 : listMapCatalog()
 Catalog578 -> Files578 : jednom: ucitaj + validateMapTemplate (los fajl se preskace)
-Catalog578 --> Screen578 : sazeci (outdated po verziji generatora)
+Catalog578 --> Screen578 : sazeci (outdated, comingSoon)
+Screen578 -> Screen578 : comingSoon -> Uskoro bez akcije
 loop svaka plocica
   Preview578 -> Api578 : GET /api/maps/:id (pun sablon)
   Preview578 -> Preview578 : buildPreviewRequest -> worker -> SVG
@@ -3732,7 +3733,11 @@ participant "vojske + bootstrapAiState" as Prepare579
 Player579 -> Wizard579 : Mod (ili ?mode= / ?map= sa kataloga)
 alt ?map=<id> (REQ-SW-605)
   Wizard579 -> Maps579 : GET /api/maps/:id unaprijed
-  Wizard579 -> Wizard579 : preskoci korak Mapa
+  alt dostupna mapa
+    Wizard579 -> Wizard579 : preskoci korak Mapa
+  else comingSoon
+    Wizard579 -> Wizard579 : prikazi poruku i vrati na izbor
+  end
 else bez ?map=
   Wizard579 -> Maps579 : katalog + sablon izabrane mape
 end
