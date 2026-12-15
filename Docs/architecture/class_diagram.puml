@@ -12440,4 +12440,15 @@ class KinSupportContext821 <<service>> {
   +resolveHostBlocker(situation, hostStateId)
 }
 
+class GuerrillaMarkPainter830 <<frontend>> {
+  +isEntryGuerrilla(entry, byId)
+  +paintGuerrillaMark(ctx, rect)
+}
+class UnitFormationApproval831 <<service>> {
+  +resolveExileFormation(simulationId, armyId)
+  +requestUnitFormation(simulationId, armyId, exile, payload)
+  +executeUnitFormationApproval(simulationId, decision)
+}
+UnitFormationApproval831 --> UprisingApproval702 : findUprisingPatron
+
 @enduml

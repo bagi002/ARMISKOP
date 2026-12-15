@@ -1,3 +1,5 @@
+import { presentChangedArmy } from '../repositories/simulationArmyViewScope.js';
+import { requestUnitFormation, resolveExileFormation } from './exile/unitFormationApprovalService.js';
 import { refillSimulationArmyGroup } from '../repositories/simulationArmyRefillRepository.js';
 import { upgradeSimulationArmyGroupFromReserve } from '../repositories/simulationArmyReserveUpgradeRepository.js';
 import {
@@ -29,6 +31,12 @@ async function createSimulationArmyGroupRecord(simulationIdValue, armyIdValue, p
   const simulationId = parsePositiveInteger(simulationIdValue, 'ID simulacije');
   const armyId = parsePositiveInteger(armyIdValue, 'ID vojske');
   const normalizedPayload = normalizeCreateArmyGroupPayload(payload);
+  // Vlada u egzilu: jedinicu formira tek maticna drzava odobrenjem zahtjeva (REQ-SW-831).
+  const exile = normalizedPayload.type === 'unit' ? await resolveExileFormation(simulationId, armyId) : null;
+  if (exile) {
+    const formationRequest = await requestUnitFormation(simulationId, armyId, exile, normalizedPayload);
+    return { ...(await presentChangedArmy(simulationId, armyId)), formationRequest };
+  }
 
   return createSimulationArmyGroup(simulationId, armyId, normalizedPayload);
 }

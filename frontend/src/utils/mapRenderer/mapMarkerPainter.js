@@ -2,6 +2,7 @@ import { MAP_KM_PER_UNIT, buildUnitSymbol, groupUnitsForDisplay } from '../mapEn
 import { worldToScreen } from './mapCamera.js';
 import { layerAlpha } from './mapZoomLevels.js';
 import { paintUnitSymbol, resolvePlateRect } from './unitSymbolCanvas.js';
+import { isEntryGuerrilla, paintGuerrillaMark } from './guerrillaMarkPainter.js';
 
 // Isticanje drzave, radijusi, gradovi, bitke i jedinice (REQ-SW-340, REQ-SW-341). Radijusi bitke i
 // grada dolaze iz pravila bitaka simulacije (REQ-SW-358).
@@ -157,6 +158,7 @@ function isEntrySelected(entry, selected) {
 // sjenka odvaja oznaku od boje drzave (REQ-SW-616).
 function paintUnits(ctx, scene, view) {
   const selected = view.selectedUnitIds;
+  const byId = new Map(scene.units.map((unit) => [String(unit.id), unit]));
   for (const entry of resolveUnitEntries(scene, view)) {
     const { unit } = entry;
     const point = worldToScreen(view.camera, view.viewport, entry.x, entry.y);
@@ -177,6 +179,7 @@ function paintUnits(ctx, scene, view) {
     ctx.shadowOffsetY = 1;
     paintUnitSymbol(ctx, symbol, { ...placement, plate: true });
     ctx.restore();
+    if (isEntryGuerrilla(entry, byId)) paintGuerrillaMark(ctx, resolvePlateRect(symbol, placement));
   }
 }
 
