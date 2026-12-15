@@ -168,3 +168,20 @@ test('u miru general rasporedjuje i rezervni sastav po gradovima (garrison)', ()
   assert.ok(garrison.every((action) => action.reason.includes('rezervni sastav')));
   assert.ok(plan.notes.some((note) => note.includes('rezervni sastav')));
 });
+
+test('Issue #232: jedinica u ulasku u aktivni sastav drzi svoj grad, general ne salje jos jednu tamo', () => {
+  const world = buildWorld();
+  const north = world.cities.find(({ id }) => id === 2);
+  const entering = unit(30, 1, north.cell, 120);
+  entering.phase = 'entering';
+  world.armyUnits.push(entering);
+  world.units.push(entering);
+  world.armyGroups.push({ id: 30, parentId: null, type: 'unit', isDefault: false });
+  world.armyUnits.slice(0, 4).forEach((entry, index) => {
+    const city = world.cities[[0, 2, 3, 0][index]];
+    entry.order = { type: 'garrison', issuedBy: 'general', target: { cityId: city.id, cell: city.cell } };
+  });
+  const moves = garrisons(planMoveFight(world, params));
+  assert.ok(moves.every(({ payload }) => payload.targetCityId !== 2), 'Sjeverni vec ima posadu');
+});
+

@@ -56,6 +56,7 @@ test('u miru se brigada razbacana po drzavi rasformira, a u ratu ostaje', () => 
   const dissolve = ofKind(planHierarchy(peace.army, peace.world), 'dissolve');
   assert.deepEqual(dissolve.map(({ groupId }) => groupId), [50]);
   assert.ok(dissolve[0].reason.includes('predaleko'));
+  assert.equal(dissolve[0].spread, true, 'izvrsilac smije rasformirati formaciju sa vise podjedinica');
   const war = setup(groups);
   war.world.enemyStates = new Set([99]);
   assert.equal(ofKind(planHierarchy(war.army, war.world), 'dissolve').length, 0);

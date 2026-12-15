@@ -5386,9 +5386,11 @@ Hier811 -> Tree811 : buildArmyTree(army, world, { atPeace })
 Tree811 --> Hier811 : polozaj = cilj garnizona; jedinica bez naredjenja = unplaced
 Hier811 -> Hier811 : planDissolves: formacija razmaknuta > 2 x radijus nivoa (150/300/600 km)
 Hier811 -> Hier811 : attach / formBrigades / formTriples bez unplaced jedinica
+Turn811 -> Turn811 : executeReorganize: dissolveHolding(..., { allowMany: spread }) (#237)
 Turn811 -> Move811 : general.moveFight (u miru)
 Move811 -> Move811 : toUnitBlocks: holding se rastavlja na jedinice
 Move811 -> Peace811 : planPeaceDeployment(jedinice)
+Peace811 -> Peace811 : fixedOccupants + seatOccupants: posada u ulasku/rucnom nalogu zauzima kvotu grada (#237)
 Peace811 -> Peace811 : firstPost = bazni grad, pa najudaljeniji grad, pa visak po opterecenju
 Peace811 --> Move811 : garrison nalog po jedinici (zadrzani nalozi se ne ponavljaju)
 
