@@ -2932,6 +2932,7 @@ ColorService743 --> ColorPolicy743
 ColorService743 --> ColorDb743
 ColorUi743 --> ColorPolicy743
 ColorTool743 --> ColorService743
+ColorTool743 --> ColorDb743 : osvjezi sacuvana pravila Balkan 1960 (#196)
 
 ' REQ-SW-710 / REQ-SW-711 / REQ-SW-712: istorijski gradovi i pretenzije
 component "cityPlanPolicy\n(shared/economy: broj po imenima, tezine)" as CityPlan710

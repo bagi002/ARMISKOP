@@ -13890,7 +13890,11 @@
   status: In Review
   refines: REQ-031
   description: >
-    Issue #66. Scenario mape moze nositi colorSchedule: { "<drzava>": [{ fromYear?,
+    Issue #66. Issue #196: u Balkan 1960 Slovenija po izlasku dobija
+    svijetloplavu boju, razlicitu od tirkizne RSK. Za snimke sa starim
+    rasporedom alat ponovo ucitava pravila scenarija i mijenja samo
+    automatsku boju; rucni izbor ostaje.
+    Scenario mape moze nositi colorSchedule: { "<drzava>": [{ fromYear?,
     event?, color, note? }] } (najvise 8 stavki po drzavi, color je #rrggbb, bar
     fromYear ili event). Dogadjaji i uslovi su isti kao kod istorijskih imena
     (REQ-SW-709): independence (drzava vise nije clanica konfederacije, a bila

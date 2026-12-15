@@ -1812,7 +1812,8 @@ Kada su ukljucene sve opcije upravljanja, drzava sama radi i radnje koje je rani
   kod imena: `independence`, `federation_rump`). Boja se upisuje u partiju, pa ostaje u snimku; rucno odabrana boja
   se ne dira. Balkan 1960: svaka republika SFRJ pri izlasku iz federacije dobija svoju boju.
 - Editor mapa: korak Scenario, sekcija **Promjena boje**.
-- Partija u toku nastala prije ove izmjene (zaustavi igru; bez `--apply` samo plan):
+- Balkan 1960 koristi svijetloplavu za nezavisnu Sloveniju da se razlikuje od tirkizne RSK (#196).
+- Postojeća partija ili stariji raspored boja (zaustavi igru; bez `--apply` samo plan):
 
 ```bash
 node backend/scripts/addSimulationColorSchedule.js 253 --apply
