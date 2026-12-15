@@ -12277,7 +12277,13 @@ class GeneralPeacePlanner811 <<module>> {
   +planPeaceDeployment(world, pool, goals)
   -firstPost(world, posts)
   -centralPost(world, posts)
+  -fixedOccupants(world, pool, posts)
+  -seatOccupants(occupants, posts)
 }
+class GeneralHierarchyExecutors811 <<service>> {
+  +dissolveHolding(simulationId, armyId, holdingId, { allowMany })
+}
+GeneralHierarchyPlanner811 ..> GeneralHierarchyExecutors811 : dissolve { spread }
 class GeneralPlanService811 <<service>> {
   +isPeaceGarrisonEnabled(options)
   +planOption(key, context, params)
