@@ -3341,6 +3341,12 @@ class ForeignSupportHandlers614 <<service>> {
 class ExecuteConfederationRightsDemand614 <<service>> {
   +executeConfederationRightsDemand(simulationId, decision)
 }
+class AiRightsDemandService199 <<service>> {
+  +planRightsDemand(world, membership, params)
+  +sendAiRightsDemand(simulationId, memberId, action)
+}
+ForeignSupportHandlers614 --> AiRightsDemandService199
+ConfederationMemberWarSyncService694 --> AiRightsDemandService199 : provjera vanrednog zahtjeva
 ForeignSupportHandlers614 --> RightsDemandPolicy614
 ExecuteConfederationRightsDemand614 --> RightsDemandPolicy614
 StateManageTab255 --> AdmitConfederationMemberCard532

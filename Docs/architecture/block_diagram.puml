@@ -1829,6 +1829,10 @@ component "foreign.consent / AI settle\n(INCOMING_KINDS)" as RightsDemandConsent
 component "Odnosi: tab Konfederacija\n(MemberConfederationPanel,\nConfederationOverviewPanel,\nConfederationMembersStanceCard,\nMemberStanceGauges)" as ObligationsUi646
 component "scenario.unMembers\n(applyScenarioUnMembers)" as UnMembers646
 RightsDemandFlow614 --> RightsDemand614
+component "aiRightsDemandService\n(vanredni zahtjev ima prednost nad izlaskom)" as RightsPriority199
+RightsDemandFlow614 --> RightsPriority199
+component "confederationMemberWarSyncService" as WarSyncRights199
+WarSyncRights199 --> RightsPriority199
 RightsDemandFlow614 --> PendingDecisions378 : createPendingDecision
 RightsDemandConsent614 --> Balance668
 Balance668 --> RightsDemand614 : re-export

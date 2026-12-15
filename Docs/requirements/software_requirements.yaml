@@ -14727,7 +14727,11 @@
     ka nezavisnosti najmanje 70, ako je od posljednjeg zahtjeva istom paru
     prošlo najmanje četiri poteza. Novi zahtjev čeka kraj prethodnog.
     AI koristi postojeće planiranje prava i čeka ishod vanrednog zahtjeva
-    prije odluke o otcjepljenju. Igrač članice ili GM sa kartice
+    prije odluke o otcjepljenju. Issue #199: vanredni zahtjev koji mandat može
+    poslati ima prednost i kada se pojavi prilika za izlazak. Faza ulaska
+    članica u rat odgađa proglašenje dok vanredni zahtjev čeka odgovor ili
+    ministar po uključenom mandatu može poslati vanredni zahtjev.
+    Igrač članice ili GM sa kartice
     Odnosi > Konfederacija otvara postojeći predlog ili započinje novi,
     pa u formi bira doprinos i prava. Zahtjev i odgovor idu postojećim putem.
 
