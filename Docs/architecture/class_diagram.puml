@@ -11856,6 +11856,27 @@ class MemberWeaponLimitRepository754 {
 }
 MemberWeaponLimitRepository754 --> WeaponLimitPolicy754
 
+' REQ-SW-813
+class UniversityControlPolicy813 <<module>> {
+  +UNIVERSITY_CONTROL (federal, guided, autonomous)
+  +DEFAULT_UNIVERSITY_CONTROL = guided
+  +GUIDED_WEIGHT_TOLERANCE = 3
+  +normalizeUniversityControl() / resolveUniversityControl()
+  +grantUniversityControl(requested, current)
+  +clampToGuidance(current, target)
+  +resolveConfederationUniversityWeights(control, current, target)
+}
+class UniversityControlPlanner813 <<module>> {
+  +planUniversityWeights(universities, target, controlOf)
+}
+class UniversityControlUi813 <<module>> {
+  +UNIVERSITY_CONTROL_OPTIONS
+  +resolveUniversityFocusLock(control, asConfederation)
+}
+UniversityControlPlanner813 --> UniversityControlPolicy813
+UniversityControlUi813 --> UniversityControlPolicy813
+WeaponLimitPolicy754 ..> UniversityControlPolicy813 : concessionPolicy
+
 ' REQ-SW-757
 class MemberWeaponLimitsUi757 <<module>> {
   +buildWeaponLimitOverview(members, currentStateId)
@@ -12310,5 +12331,17 @@ class GeneralPeaceDistrictAssign812 <<module>> {
 GeneralPeacePlanner811 --> GeneralPeaceDistricts812
 GeneralPeacePlanner811 --> GeneralPeaceDistrictAssign812
 GeneralHierarchyPlanner811 --> GeneralPeaceDistricts812 : districtKey (brigada u okrugu)
+
+
+' REQ-SW-812 (7)(8), Issue #246: uvijek grupisane jedinice
+class GeneralHierarchyDistricts812 <<module>> {
+  +annotateDistricts(tree, model)
+  +resolveHierarchyDistricts(world, atPeace)
+  +formDistrictGroups(ctx, loose, { fits, emit, isManeuver, maxChildren })
+  +withinSpread(ctx, nodes, formationLevel)
+  +maxSpreadKm(world, cells)
+}
+GeneralHierarchyPlanner811 --> GeneralHierarchyDistricts812
+GeneralHierarchyDistricts812 --> GeneralPeaceDistricts812
 
 @enduml

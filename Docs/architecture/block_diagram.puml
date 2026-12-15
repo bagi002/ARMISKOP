@@ -3092,6 +3092,14 @@ WeaponView757 --> StanceRead757 : confederationMembers
 WeaponView757 --> WeaponPolicy754 : effectiveWeaponLimits
 StanceRead757 --> WeaponRepo754 : countStateWeapons
 
+' REQ-SW-813: upravljanje univerzitetima republike (Issue #248)
+component "universityControlPolicy\n(shared/confederation: federal | guided | autonomous)" as UniPolicy813
+component "universityControlPlanner\n(cilj tezina po univerzitetu)" as UniPlanner813
+component "universityControlUi\n(Pravila republika, predlog uslova, kartica Univerziteti)" as UniUi813
+UniPlanner813 --> UniPolicy813
+UniUi813 --> UniPolicy813
+WeaponPolicy754 ..> UniPolicy813 : isti tok pravila clanice
+
 ' REQ-SW-760 / 763: rat i mir pri otcjepljenju
 component "independenceWarPolicy\n(odnos snaga, manjina, drugi front)" as SecessionWar760
 component "secessionForceService\n(poeni KF + lojalne clanice)" as SecessionForce760
@@ -3301,5 +3309,11 @@ component "generalPeaceDistrictAssign\n(udio, brigada u okrugu, par manevarskih)
 Peace811 --> Dist812
 Peace811 --> Assign812
 Hier811 --> Dist812 : brigada od jedinica istog okruga
+
+
+' REQ-SW-812 (7)(8), Issue #246
+component "generalHierarchyDistricts\n(manja brigada okruga, rezervno pripajanje, granica razmaka)" as HierDist812
+Hier811 --> HierDist812
+HierDist812 --> Dist812
 
 @enduml

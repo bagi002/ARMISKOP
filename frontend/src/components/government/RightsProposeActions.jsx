@@ -2,6 +2,8 @@ import { CONTRIBUTION_BASIS_LABEL } from '../../utils/memberRightsUi';
 import { useState } from 'react';
 import { normalizeWeaponLimits } from '../../../../shared/confederation/weaponLimitPolicy.js';
 import { weaponLimitFields } from '../../utils/confederationRulesUi';
+import { UNIVERSITY_CONTROL_OPTIONS } from '../../utils/universityControlUi';
+import { resolveUniversityControl } from '../../../../shared/confederation/universityControlPolicy.js';
 import WeaponLimitFields from '../state/WeaponLimitFields';
 import { GameButton } from '../ui';
 
@@ -17,6 +19,7 @@ function RightsProposeActions({ decision, busy, onAnswer, deferButton }) {
   const [armyLimit, setArmyLimit] = useState(
     currentRules.armyLimit == null ? '' : String(currentRules.armyLimit)
   );
+  const [universityControl, setUniversityControl] = useState(resolveUniversityControl(currentRules));
   const [weapons, setWeapons] = useState(() => weaponLimitFields(currentRules));
   const hasWeaponLimits = Object.keys(weapons).length > 0;
   const weaponRequest = normalizeWeaponLimits(weapons);
@@ -31,6 +34,7 @@ function RightsProposeActions({ decision, busy, onAnswer, deferButton }) {
         unAllowed,
         armyAllowed,
         armyLimit: armyAllowed && armyLimit !== '' ? Number(armyLimit) : null,
+        universityControl,
         ...(hasWeaponLimits ? { weaponLimits: weaponRequest.limits } : {})
       }
     });
@@ -50,6 +54,12 @@ function RightsProposeActions({ decision, busy, onAnswer, deferButton }) {
       <label className="gov-decision-check">
         <input type="checkbox" checked={armyAllowed} disabled={busy} onChange={(event) => setArmyAllowed(event.target.checked)} />
         <span>Dozvoli sopstvenu vojsku</span>
+      </label>
+      <label className="gov-decision-field">
+        <span>Univerziteti republike (KF ustupa najvise jedan stepen po pregovoru)</span>
+        <select value={universityControl} disabled={busy} onChange={(event) => setUniversityControl(event.target.value)}>
+          {UNIVERSITY_CONTROL_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+        </select>
       </label>
       {armyAllowed ? (
         <label className="gov-decision-field">

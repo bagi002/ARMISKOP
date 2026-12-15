@@ -1,7 +1,8 @@
 import { resolveLevelNoun } from '../weapons/unitNamingPolicy.js';
-import { distanceKm } from './generalGeometry.js';
 import { buildArmyTree, canJoin, descendantsOf, isManeuver, nodeDistance } from './generalHierarchyTree.js';
-import { resolvePeaceDistricts } from './generalPeaceDistricts.js';
+import {
+  annotateDistricts, formDistrictGroups, maxSpreadKm, resolveHierarchyDistricts, withinSpread
+} from './generalHierarchyDistricts.js';
 
 // Rast hijerarhije vojske (REQ-SW-517). U svakom vidu general, nivo po nivo: rasformira formacije sa
 // najvise jednom podjedinicom, slobodne cvorove pripaja najblizoj nepopunjenoj formaciji viseg nivoa i od
@@ -35,11 +36,6 @@ function levelNoun(level, members) {
   return resolveLevelNoun(level, members[0]?.units[0]?.unitType ?? null);
 }
 
-function maxSpreadKm(world, cells) {
-  let best = 0;
-  cells.forEach((from, index) => cells.slice(index + 1).forEach((to) => { best = Math.max(best, distanceKm(world, from, to)); }));
-  return best;
-}
 
 // spreadKm[nivo - 1]: u miru i formacija ciji su garnizoni razbacani po drzavi (Issue #232); u ratu nema granice.
 function planDissolves(tree, touched, world, spreadKm = []) {
@@ -59,30 +55,26 @@ function planDissolves(tree, touched, world, spreadKm = []) {
 
 // U miru sa vojnim okruzima (REQ-SW-812) brigada nastaje samo od jedinica istog okruga, bez radijusa:
 // raspored drzi jedinice brigade u njenom okrugu. Visi nivoi i rat koriste radijus.
+// ctx.anyDistrict: rezervno pripajanje (Issue #246) - najbliza brigada bilo kog okruga, bez radijusa.
 function nearest(ctx, origin, candidates, level) {
-  const byDistrict = ctx.districts && level === 0 && !origin.baseBound;
+  const byDistrict = ctx.districts && level === 0 && !origin.baseBound && !ctx.anyDistrict;
+  const unlimited = byDistrict || (ctx.anyDistrict && level === 0);
   return candidates.filter((node) => !byDistrict || node.district === origin.district)
     .map((node) => ({ node, km: nodeDistance(ctx.world, origin, node) }))
-    .filter((entry) => byDistrict || entry.km <= ctx.radiusKm[level]).sort((left, right) => left.km - right.km).map((entry) => entry.node);
+    .filter((entry) => unlimited || entry.km <= ctx.radiusKm[level]).sort((left, right) => left.km - right.km).map((entry) => entry.node);
 }
 
-function majorityKey(keys) {
-  const counts = new Map();
-  keys.filter((key) => key !== null).forEach((key) => counts.set(key, (counts.get(key) ?? 0) + 1));
-  return [...counts].sort((left, right) => right[1] - left[1] || String(left[0]).localeCompare(String(right[0])))[0]?.[0] ?? null;
+// Issue #246: drzava nastoji da su joj jedinice uvijek grupisane. Kopnena jedinica koja ni u svom okrugu ne
+// nalazi brigadu ni partnera pripaja se najblizoj nepopunjenoj (pa punoj, kao peta) brigadi; raspored je
+// zatim seli u okrug te brigade (REQ-SW-812).
+function planFallbackAttaches(ctx, branch, loose) {
+  if (!ctx.districts || branch.branchKind === 'air') return;
+  ctx.anyDistrict = true;
+  planAttaches(ctx, branch, 0, loose());
+  planOverflow(ctx, branch, loose());
+  ctx.anyDistrict = false;
 }
 
-// Okrug cvora: okrug garnizona jedinice; formacija pripada okrugu vecine svojih jedinica.
-function annotateDistricts(tree, model) {
-  tree.branches.flatMap(descendantsOf).forEach((node) => {
-    node.district = majorityKey(node.cells.map((cell) => model.districtKey(cell)));
-  });
-}
-
-function resolveHierarchyDistricts(world, atPeace) {
-  if (!atPeace || !world.cities?.length || !world.holderByCell || !world.ownStates) return null;
-  return resolvePeaceDistricts(world);
-}
 
 // fits(parent, tipovi sa novom jedinicom): da li formacija prima cvor; podrazumijevano do 4 clana i sastav brigade.
 function planAttaches(ctx, branch, level, loose, fits = null) {
@@ -93,7 +85,8 @@ function planAttaches(ctx, branch, level, loose, fits = null) {
   loose.forEach((node) => {
     if (ctx.actions.length >= MAX_ACTIONS) return;
     const open = parents.filter((parent) => canJoin(node, parent)
-      && accepts(parent, [...parent.children, node].map((child) => child.unitType)));
+      && accepts(parent, [...parent.children, node].map((child) => child.unitType))
+      && withinSpread(ctx, [parent, node], level + 1));
     const [target] = nearest(ctx, node, open, level);
     if (!target) return;
     target.children.push(node);
@@ -125,6 +118,7 @@ function formTriples(ctx, branch, level, pool, sameKind, minSize = GROUP_SIZE) {
     const seed = left.shift();
     const near = nearest(ctx, seed, left.filter((node) => sameKind(node, seed)), level).slice(0, GROUP_SIZE - 1);
     if (near.length < minSize - 1) continue;
+    if (!withinSpread(ctx, [seed, ...near], level + 1)) continue;
     near.forEach((node) => left.splice(left.indexOf(node), 1));
     emitGroup(ctx, branch, level, [seed, ...near]);
   }
@@ -160,6 +154,13 @@ function planBranch(ctx, branch, minUnits) {
     if (level === 0) {
       formBrigades(ctx, branch, loose());
       planOverflow(ctx, branch, loose());
+      if (branch.branchKind !== 'air') {
+        formDistrictGroups(ctx, loose(), {
+          fits: (types) => fitsBrigade(types, branch.branchKind), isManeuver, maxChildren: MAX_CHILDREN,
+          emit: (members) => emitGroup(ctx, branch, 0, members)
+        });
+      }
+      planFallbackAttaches(ctx, branch, loose);
     } else formTriples(ctx, branch, level, loose(), () => true);
   }
 }
@@ -176,7 +177,7 @@ function planHierarchy(army, world, params = {}, excluded = new Set()) {
   // Sa okruzima brigadu na okupu drzi raspored, pa se rasformiraju samo razbacane divizije i armije.
   const spreadKm = atPeace ? radiusKm.map((km, index) => (districts && index === 0 ? Infinity : km * PEACE_SPREAD_FACTOR)) : [];
   const dissolves = planDissolves(tree, touched, world, spreadKm);
-  const ctx = { world, touched, actions: [], radiusKm, districts };
+  const ctx = { world, touched, actions: [], radiusKm, districts, spreadKm };
   const minUnits = [MIN_BRIGADE_MANEUVER, params.divisionMinUnits ?? 12, params.armyMinUnits ?? 36];
   tree.branches.forEach((branch) => planBranch(ctx, branch, minUnits));
   return [...dissolves, ...ctx.actions];

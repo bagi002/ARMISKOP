@@ -1,8 +1,9 @@
 import { DEFAULT_MEMBER_STANCE, describeMemberStance, normalizeMemberStance } from './memberStancePolicy.js';
 import { describeWeaponLimits, normalizeWeaponLimits } from './weaponLimitPolicy.js';
+import { DEFAULT_UNIVERSITY_CONTROL, describeUniversityControl, normalizeUniversityControl } from './universityControlPolicy.js';
 
 // Pravila konfederacije po republici (REQ-SW-611 / REQ-SW-668 / REQ-SW-669).
-// unAllowed / armyAllowed / armyLimit + kontinuum stava (powerBias, independenceDesire).
+// unAllowed / armyAllowed / armyLimit / universityControl (REQ-SW-813) + kontinuum stava (powerBias, independenceDesire).
 const LEGACY_ARMY_COUNT_MAX = 12;
 const SOLDIERS_PER_LEGACY_ARMY = 5000;
 const MAX_MEMBER_ARMY_LIMIT = 100000;
@@ -10,6 +11,7 @@ const DEFAULT_MEMBER_RULES = Object.freeze({
   unAllowed: true,
   armyAllowed: true,
   armyLimit: null,
+  universityControl: DEFAULT_UNIVERSITY_CONTROL,
   ...DEFAULT_MEMBER_STANCE
 });
 
@@ -31,6 +33,8 @@ function normalizeMemberRules(raw = {}) {
   if (stance.error) return stance;
   const weapons = normalizeWeaponLimits(raw.weaponLimits);
   if (weapons.error) return weapons;
+  const university = normalizeUniversityControl(raw.universityControl);
+  if (university.error) return university;
   const armyAllowed = raw.armyAllowed === undefined ? true : Boolean(raw.armyAllowed);
   return {
     rules: {
@@ -39,6 +43,8 @@ function normalizeMemberRules(raw = {}) {
       armyLimit: armyAllowed ? limit.limit : null,
       // Izostavljeno polje znaci da se limiti po tipu ne mijenjaju (REQ-SW-754).
       ...(raw.weaponLimits === undefined ? {} : { weaponLimits: weapons.limits }),
+      // Izostavljeno upravljanje univerzitetima se ne mijenja pri cuvanju (REQ-SW-813).
+      ...(university.control === undefined ? {} : { universityControl: university.control }),
       ...stance.stance
     }
   };
@@ -67,7 +73,8 @@ function describeMemberRules(rules) {
     : value.armyLimit === null
       ? 'vojska bez ogranicenja'
       : `najvise ${Number(value.armyLimit).toLocaleString('sr-RS')} vojnika`;
-  return `${value.unAllowed ? 'smije u UN' : 'bez UN'} · ${army}${value.armyAllowed && value.weaponLimits ? ` · ${describeWeaponLimits(value.weaponLimits)}` : ''} · ${describeMemberStance(value)}`;
+  const universities = value.universityControl ? ` · ${describeUniversityControl(value.universityControl).short}` : '';
+  return `${value.unAllowed ? 'smije u UN' : 'bez UN'} · ${army}${value.armyAllowed && value.weaponLimits ? ` · ${describeWeaponLimits(value.weaponLimits)}` : ''}${universities} · ${describeMemberStance(value)}`;
 }
 
 function legacyArmyCountToSoldiers(limit) {

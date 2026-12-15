@@ -1616,7 +1616,7 @@ Holding grupa na vrhu vojske moze biti vid vojske (polje "Vid vojske" u modalu g
 
 ## Mirnodopski raspored jedinica generala (REQ-046, REQ-SW-469, REQ-SW-530, REQ-SW-531, REQ-SW-811, REQ-SW-812)
 
-Kada nema rata, AI general (Kretanje i borba) daje svakoj slobodnoj aktivnoj i rezervnoj kopnenoj jedinici (bataljonu) njen garnizon. Prvi garnizon je bazni grad vojske (prijestonica), zatim gradovi najudaljeniji od vec pokrivenih, pa visak po opterecenju, a granicu pojacava uz odnos od -60 ili losiji, ili prema meti pripreme napada. Pregled i izvjestaj poteza pokazuju pokrivene gradove, zadrzane i nove garnizone i razlog pojacanja. Avijacija i helikopteri u miru idu rebase-om po gradovima i vazduhoplovnim bazama; u ratu van dometa sektora premjestaju se ka frontu sa najmanje vazduhoplovnog pokrica (REQ-SW-535). Formacije su teritorijalne. Drzava je u miru podijeljena na **vojne okruge** (otprilike jedan na 3 kopnene jedinice; sjediste prvog je prijestonica). Svaki okrug dobija jednak dio jedinica rasporedjenih po svojim gradovima, a brigada nastaje od jedinica istog okruga i ostaje u njemu (REQ-SW-812, Issue #236/#242). Divizija (300 km) i armija (600 km) nastaju od susjednih formacija. Nova jedinica se grupise tek kad dobije garnizon, a divizija ili armija ciji su garnizoni razmaknuti vise od dvostrukog radijusa se rasformira. Pregled poteza navodi okruge, sjedista i broj jedinica po okrugu. Nove jedinice regrutacije odmah ulaze u KoV ili RV i PVO; orfan jedinice sa vrha se u reorganizaciji premjestaju u vid. U miru nema udjela snage zarobljenog u baznom gradu. Ponasanje se iskljucuje parametrom "U miru rasporedi jedinice po gradovima".
+Kada nema rata, AI general (Kretanje i borba) daje svakoj slobodnoj aktivnoj i rezervnoj kopnenoj jedinici (bataljonu) njen garnizon. Prvi garnizon je bazni grad vojske (prijestonica), zatim gradovi najudaljeniji od vec pokrivenih, pa visak po opterecenju, a granicu pojacava uz odnos od -60 ili losiji, ili prema meti pripreme napada. Pregled i izvjestaj poteza pokazuju pokrivene gradove, zadrzane i nove garnizone i razlog pojacanja. Avijacija i helikopteri u miru idu rebase-om po gradovima i vazduhoplovnim bazama; u ratu van dometa sektora premjestaju se ka frontu sa najmanje vazduhoplovnog pokrica (REQ-SW-535). Formacije su teritorijalne. Drzava je u miru podijeljena na **vojne okruge** (otprilike jedan na 3 kopnene jedinice; sjediste prvog je prijestonica). Svaki okrug dobija jednak dio jedinica rasporedjenih po svojim gradovima, a brigada nastaje od jedinica istog okruga i ostaje u njemu (REQ-SW-812, Issue #236/#242). Drzava nastoji da su joj jedinice uvijek grupisane: ostatak okruga cini manju brigadu (npr. pjesadija i artiljerija), a jedinica bez ikakvog partnera ide u najblizu brigadu (Issue #246). Divizija ili armija ne nastaje ako bi bila razbacana preko dvostrukog radijusa. Divizija (300 km) i armija (600 km) nastaju od susjednih formacija. Nova jedinica se grupise tek kad dobije garnizon, a divizija ili armija ciji su garnizoni razmaknuti vise od dvostrukog radijusa se rasformira. Pregled poteza navodi okruge, sjedista i broj jedinica po okrugu. Nove jedinice regrutacije odmah ulaze u KoV ili RV i PVO; orfan jedinice sa vrha se u reorganizaciji premjestaju u vid. U miru nema udjela snage zarobljenog u baznom gradu. Ponasanje se iskljucuje parametrom "U miru rasporedi jedinice po gradovima".
 
 ## Konfederacija u vojnim vijestima hronike (REQ-007, REQ-SW-468)
 
@@ -1814,6 +1814,13 @@ Kada su ukljucene sve opcije upravljanja, drzava sama radi i radnje koje je rani
 - Pregled za sve clanice sa vojskom (limit i trenutno stanje po tipu): **Odnosi -> Konfederacija**, kartica
   **Limiti po tipu naoruzanja** (REQ-SW-757).
 - Postojece Balkan 1960 partije: pocetni limit republike sa vojskom jednak je naoruzanju koje vec ima.
+
+### Upravljanje univerzitetima republike (REQ-SW-813, #248)
+- Pravilo republike **Univerziteti** ima tri nivoa: **Upravlja KF** (ministar obrazovanja KF usmjerava univerzitete
+  republike, republika ih ne mijenja), **Smjernice KF** (podrazumijevano: republika usmjerava sama, a KF pri obradi
+  poteza vraca svaku tezinu u granicu +-3 od svojih smjernica) i **Autonomija univerziteta** (KF ih ne dira).
+- Premijer KF ga mijenja na kartici **Pravila republika**; republika ga trazi u depesi za predlog uslova, a AI KF
+  ustupa najvise jedan stepen po pregovoru. Kartica **Univerziteti** grada republike prikazuje vazeci nivo.
 
 ### Promjena boje drzave na mapi (REQ-SW-743)
 - Scenario mape (`colorSchedule`) moze mijenjati boju drzave od neke godine i/ili posle dogadjaja (isti uslovi kao
@@ -2071,7 +2078,7 @@ Skripta provjerava da je partija na potezu 110 i da sporazum 16 odgovara prijavi
    koje bi update pregazio, ili main koji se razisao), skripta staje sa greskom (exit 1), objasni razlog i sta uraditi,
    i ne dira nista. Ako GitHub nije dostupan (offline), ispisuje upozorenje i pokrece lokalni main.
    Ako update promijeni `package.json`/`package-lock.json`, pokreni `./setup.sh` prije sljedeceg pokretanja.
-   Trenutna verzija igre je **1.10.0** (fajl `VERSION`, `backend/package.json`, `frontend/package.json`);
+   Trenutna verzija igre je **1.10.1** (fajl `VERSION`, `backend/package.json`, `frontend/package.json`);
    `start.sh` ispisuje verziju sa vrha `main` grane.
 3. `start.sh` startuje backend na `http://localhost:3001` i frontend na `http://localhost:5173`,
    ispisuje **Feedback board** (`http://localhost:3001/feedback-board/`) i link na

@@ -1,5 +1,6 @@
 import { effectiveWeaponLimits, normalizeWeaponLimits } from '../../../shared/confederation/weaponLimitPolicy.js';
 import { MAX_MEMBER_ARMY_LIMIT } from '../../../shared/confederation/memberRulesPolicy.js';
+import { resolveUniversityControl } from '../../../shared/confederation/universityControlPolicy.js';
 
 // Limiti po tipu kao tekst polja: '' = bez limita (REQ-SW-754).
 function weaponLimitFields(rules) {
@@ -7,7 +8,7 @@ function weaponLimitFields(rules) {
     .map(([category, limit]) => [category, limit === null ? '' : String(limit)]));
 }
 
-// Kartica "Pravila republika" (REQ-SW-611 / REQ-SW-669): UN/vojska; stav clanice se samo prikazuje.
+// Kartica "Pravila republika" (REQ-SW-611 / REQ-SW-669 / REQ-SW-813): UN/vojska/univerziteti; stav clanice se samo prikazuje.
 function buildRuleDrafts(members) {
   return (members ?? []).map((member) => ({
     stateId: member.stateId,
@@ -16,6 +17,7 @@ function buildRuleDrafts(members) {
     armyAllowed: Boolean(member.armyAllowed),
     armyLimit: member.armyLimit === null || member.armyLimit === undefined ? '' : String(member.armyLimit),
     weaponLimits: weaponLimitFields(member),
+    universityControl: resolveUniversityControl(member),
     weaponCounts: member.weaponCounts ?? {},
     powerBias: Number.isFinite(Number(member.powerBias)) ? Number(member.powerBias) : 0,
     independenceDesire: Number.isFinite(Number(member.independenceDesire))
@@ -46,7 +48,8 @@ function draftsToPayload(drafts) {
     unAllowed: draft.unAllowed,
     armyAllowed: draft.armyAllowed,
     armyLimit: draft.armyAllowed && draft.armyLimit !== '' ? Number(draft.armyLimit) : null,
-    weaponLimits: normalizeWeaponLimits(draft.weaponLimits).limits ?? null
+    weaponLimits: normalizeWeaponLimits(draft.weaponLimits).limits ?? null,
+    universityControl: draft.universityControl
   }));
 }
 

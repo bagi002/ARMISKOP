@@ -6,6 +6,7 @@ import { DataTable, GameButton, useToast } from '../ui';
 import DashCard from './DashCard';
 import WeaponLimitFields from './WeaponLimitFields';
 import MemberStanceGauges from '../diplomacy/MemberStanceGauges';
+import { UNIVERSITY_CONTROL_OPTIONS } from '../../utils/universityControlUi';
 
 function buildRuleColumns({ disabled, change }) {
   return [
@@ -33,6 +34,16 @@ function buildRuleColumns({ disabled, change }) {
         <input type="number" min="0" max="100000" step="100" placeholder="bez limita" value={draft.armyLimit}
           aria-label={`${draft.name} najvise vojnika`}
           disabled={disabled || !draft.armyAllowed} onChange={(event) => change(draft.stateId, 'armyLimit', event.target.value)} />
+      )
+    },
+    {
+      key: 'universityControl',
+      label: 'Univerziteti',
+      render: (draft) => (
+        <select value={draft.universityControl} disabled={disabled} aria-label={`${draft.name} upravljanje univerzitetima`}
+          onChange={(event) => change(draft.stateId, 'universityControl', event.target.value)}>
+          {UNIVERSITY_CONTROL_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+        </select>
       )
     },
     {
@@ -94,10 +105,11 @@ function ConfederationRulesCard({ simulationId, stateId }) {
 
   if (!drafts.length && !error) return null;
   return (
-    <DashCard title="Pravila republika" meta="UN · vojska · stav clanica" className="confederation-rules-card">
+    <DashCard title="Pravila republika" meta="UN · vojska · univerziteti · stav clanica" className="confederation-rules-card">
       <p className="ui-muted">
         Zabrana vazi za nove korake: republika ne moze traziti clanstvo u UN niti praviti vojsku bez dozvole,
-        niti regrutovati ili nabavljati naoruzanje preko limita. Postojece vojske i clanstva ostaju. Stav clanice (KF ↔ republika i zelja
+        niti regrutovati ili nabavljati naoruzanje preko limita. Postojece vojske i clanstva ostaju. Univerziteti: KF ih usmjerava,
+        daje smjernice (republika odstupa najvise 3 po vjestini) ili su autonomni. Stav clanice (KF ↔ republika i zelja
         za nezavisnoscu) se ne zadaje rucno: pomjera se sam na prihvatu/odbijanju zahtjeva i promjeni doprinosa,
         a AI clanicu vodi i raspored scenarija.
       </p>

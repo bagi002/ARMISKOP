@@ -87,6 +87,8 @@ async function ensureConfederationRulesSchema(run, all) {
   await addMissingColumn(run, all, 'stance_schedule', 'TEXT');
   // Trajan stav clanice iz scenarija (REQ-SW-675): ne pomjeraju ga ni interakcije ni raspored.
   await addMissingColumn(run, all, 'stance_locked', 'INTEGER NOT NULL DEFAULT 0');
+  // Upravljanje univerzitetima republike (REQ-SW-813): federal | guided | autonomous.
+  await addMissingColumn(run, all, 'university_control', "TEXT NOT NULL DEFAULT 'guided'");
   await migrateLegacyArmyCountLimits(run, all);
   await migrateStanceContinuum(run, all);
   await repairBalkanStanceSchedules(run, all);

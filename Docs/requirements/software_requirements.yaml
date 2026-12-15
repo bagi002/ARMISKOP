@@ -11548,6 +11548,28 @@
     upisuje pravila posle vojski scenarija, a editor ih zadrzava i pri
     preimenovanju clanice. Pravila su u shared/confederation/memberRulesPolicy.js.
 
+- id: REQ-SW-813
+  name: Upravljanje univerzitetima republike u konfederaciji
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #248. Pravila republike (REQ-SW-611) imaju polje universityControl
+    (kolona simulation_confederation_members.university_control) sa tri
+    nivoa: "federal" (Upravlja KF), "guided" (Smjernice KF, podrazumijevano)
+    i "autonomous" (Autonomija univerziteta). (1) Ministar obrazovanja KF
+    (education.focus, REQ-SW-452) racuna cilj tezina za sve univerzitete KF i
+    republika; univerzitetu republike pod "federal" postavlja cilj, pod
+    "guided" samo vraca svaku tezinu u granicu +-3 od cilja (tezine u granici
+    ostaju kako ih je republika postavila), a "autonomous" univerzitete ne dira.
+    (2) Vlada republike pod "federal" ne usmjerava svoje univerzitete; pod
+    "guided" i "autonomous" usmjerava ih sama. (3) Premijer KF mijenja nivo u
+    kartici "Pravila republika"; cuvanje pravila bez polja ne mijenja nivo.
+    (4) Republika trazi nivo u predlogu uslova KF (REQ-SW-662); AI premijer
+    KF pri prihvatu ustupa najvise jedan stepen autonomije po pregovoru, a
+    manje autonomije daje odmah. (5) Kartica "Univerziteti" grada republike
+    prikazuje napomenu o nivou; pod "federal" republika ne moze mijenjati
+    usmjerenje (a KF pod "autonomous"). Prava clanice u listama
+    konfederacije prikazuju red "Univerziteti".
 - id: REQ-SW-612
   name: Igram konfederaciju ili jednu republiku
   status: In Review
@@ -15082,3 +15104,12 @@
     Nova jedinica se grupise tek kad dobije garnizon (REQ-SW-811).
     (6) Pregled poteza navodi broj okruga, sjedista i broj jedinica po
     okrugu, a reorganizacija koliko jedinica je bez brigade u okrugu.
+    (7) Issue #246: drzava nastoji da su joj kopnene jedinice uvijek
+    grupisane. Ostatak slobodnih jedinica okruga (bar 2) cini manju brigadu
+    (prvo manevarske, pa podrska dok sastav odgovara brigadi, npr. pjesadija
+    i artiljerija ili dvije artiljerije). Jedinica koja ni tada nema
+    partnera pripaja se najblizoj nepopunjenoj brigadi bilo kog okruga (pa
+    punoj kao peta), a raspored je seli u okrug te brigade. (8) Issue #246:
+    divizija i armija ne nastaju i ne primaju clana ako bi im garnizoni bili
+    razmaknuti vise od dvostrukog radijusa nivoa (inace bi se iz poteza u
+    potez formirale i rasformirale); avijacija vezana za baze je izuzeta.

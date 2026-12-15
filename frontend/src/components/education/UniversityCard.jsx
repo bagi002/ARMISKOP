@@ -33,7 +33,7 @@ function RecentGraduates({ simulationId, graduates }) {
 }
 
 // Detalj univerziteta na kartici "Univerziteti" stranice grada.
-function UniversityCard({ simulationId, university, otherNames, costs, stateBudget, busyAction, onInvest, onUpdate, stateId }) {
+function UniversityCard({ simulationId, university, otherNames, costs, stateBudget, busyAction, onInvest, onUpdate, stateId, focusLocked = false }) {
   const { ownsState } = useMultiplayer();
   const canEdit = ownsState ? ownsState(Number(stateId ?? university.stateId)) : true;
   const isInvesting = busyAction === `invest-university-${university.id}`;
@@ -76,7 +76,7 @@ function UniversityCard({ simulationId, university, otherNames, costs, stateBudg
         key={`${university.id}-${JSON.stringify(university.skillWeights)}`}
         university={university}
         isBusy={isUpdating}
-        canEdit={canEdit}
+        canEdit={canEdit && !focusLocked}
         onSave={(skillWeights) => onUpdate(university.id, { skillWeights }, 'Usmerenje univerziteta je sacuvano.')}
       />
 
