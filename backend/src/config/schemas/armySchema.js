@@ -1,6 +1,7 @@
 import { ensureSimulationArmyWeaponStackSchema } from './armyWeaponStackSchema.js';
 import { repairDuplicateArmyWeaponStacks } from './armyWeaponStackRepair.js';
 import { ensureArmyGroupFormationColumns } from './armyGroupFormationSchema.js';
+import { repairFormationOrdinals } from './formationOrdinalRepair.js';
 import { ensureWeaponModernizationPresetSchema } from './weaponModernizationPresetSchema.js';
 
 async function ensureSimulationArmySchema(run, all) {
@@ -195,6 +196,7 @@ async function ensureArmySchema(run, all) {
   await ensureSimulationArmyWeaponStackSchema(run, all);
   await repairDuplicateArmyWeaponStacks(run, all);
   await ensureWeaponModernizationPresetSchema(run);
+  await repairFormationOrdinals(run, all);
 }
 
 export { ensureArmySchema };
