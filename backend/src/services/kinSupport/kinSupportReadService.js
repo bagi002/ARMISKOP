@@ -26,12 +26,14 @@ function describeController(movementPlayerId, sponsorPlayerId) {
 async function getKinSupportRecord(simulationIdValue, stateIdValue) {
   const { id } = await loadEconomySimulation(simulationIdValue);
   const sponsor = await loadSponsor(id, stateIdValue);
-  const { foreignCities, movements, activeMovement, foundBlocker } = await loadKinSituation(id, sponsor);
-  const uprising = await loadUprisingContext(id, activeMovement?.id ?? sponsor.id, { baseShare: SPONSORED_UPRISING_SHARE });
+  const { foreignCities, movements, activeMovement, movementByHost, foundBlocker } = await loadKinSituation(id, sponsor);
+  // Mete ustanka u svim drzavama; postojeca vlada sa tom jurisdikcijom vodi ustanak, inace nova (Issue #272).
+  const uprising = await loadUprisingContext(id, sponsor.id, { baseShare: SPONSORED_UPRISING_SHARE });
   const shares = await loadBirthShares(id);
   const names = await listStateNamesById(id);
   const pots = await loadPotBalances(sponsor.id);
-  const hosts = await listHostCandidates(id, sponsor, foreignCities);
+  const hosts = (await listHostCandidates(id, sponsor, foreignCities))
+    .map((host) => ({ ...host, movementName: movementByHost.get(host.stateId)?.name ?? null }));
   return {
     nationality: (await listNationalities(id)).find((entry) => entry.id === sponsor.nationalityId),
     budgets: { foreign: pots?.[STATE_BUDGET.FOREIGN] ?? 0, infrastructure: pots?.[STATE_BUDGET.INFRASTRUCTURE] ?? 0 },
@@ -49,10 +51,12 @@ async function getKinSupportRecord(simulationIdValue, stateIdValue) {
     sponsorHasPlayer: sponsor.playerId !== null,
     activeMovement: activeMovement ? { id: activeMovement.id, name: activeMovement.name } : null,
     foundBlocker,
-    uprisingBlocker: activeMovement ? uprising.blocker : foundBlocker,
+    uprisingBlocker: movementByHost.size ? null : foundBlocker,
     hosts,
     targets: uprising.targets.map((target) => ({
       ...target,
+      movementId: movementByHost.get(target.stateId)?.id ?? null,
+      movementName: movementByHost.get(target.stateId)?.name ?? null,
       cost: resolveSponsoredUprisingCost(target.cities),
       cities: target.cities.map(({ cell, ...city }) => city)
     })),

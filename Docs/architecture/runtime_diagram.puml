@@ -5473,4 +5473,26 @@ UnForce818 -> UnHot818 : planUnHotspots -> cilj 3 + 2 po zaristu (max 12)
 UnPeace818 -> UnHot818 : planUnHotspots (ocjena, tampon gradovi)
 UnPeace818 -> UnPeace818 : quotas, assignSlots, paceMoves (trecina po potezu, rat odmah)
 
+' REQ-SW-819: povratak inzenjera pri izlasku iz konfederacije (Issue #266)
+participant "independenceDeclareService / mirovna klauzula" as Exit819
+participant "confederationEngineerRepatriation" as RepatSvc819
+participant "engineerRepatriationPolicy" as Repat819
+Exit819 -> Exit819 : brisanje clanstva
+Exit819 -> RepatSvc819 : repatriateEngineersOnConfederationExit
+RepatSvc819 -> Repat819 : planConfederationExitRepatriation (tudji odlaze, njeni se vracaju)
+RepatSvc819 -> RepatSvc819 : updateEngineerState (bez fabrike, nezaposlen, zapis u karijeri)
+
+' REQ-SW-820: rast nacije van svoje drzave iz kase Spoljne obaveze (Issue #269)
+participant "foreignBirthShareService" as Birth820
+participant "debitStateBudget" as Debit820
+Birth820 -> Debit820 : KIN_BIRTH_INVESTMENT (kasa Spoljne obaveze)
+participant "exileKinGrowthService" as Exile820
+Exile820 -> Exile820 : planExileKinGrowth(balance = kasa Spoljne obaveze)
+
+' REQ-SW-821: vise vlada u egzilu (Issue #272)
+participant "kinGovernmentService" as KinGov821
+participant "kinSupportContext" as Kin821
+KinGov821 -> Kin821 : resolveHostBlocker (jedna vlada po drzavi dijaspore)
+KinGov821 -> Kin821 : movementByHost.get(targetStateId) -> vlada koja vodi ustanak ili nova
+
 @enduml

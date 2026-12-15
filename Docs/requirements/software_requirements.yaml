@@ -12460,7 +12460,7 @@
     Drzava ili konfederacija (ne UN) moze podici udio svoje titularne
     nacionalnosti u shemi rodjenih grada koji drzi druga drzava. Cijena je
     tacno 3 x cijena domaceg ulaganja (REQ-SW-642) za isti grad, udio i broj
-    poena, iz kase Infrastruktura i uz isti popust vlade platioca. Tudji grad
+    poena, iz kase Spoljne obaveze (REQ-SW-820) i uz isti popust vlade platioca. Tudji grad
     je svaki koji platilac ne drzi; konfederaciji grad njene clanice nije
     tudji. Okupiran grad je domaci za okupatora, a tudji za zvanicnog
     vlasnika. Sastav zivih se ne mijenja; udio moze do 100%. API: POST
@@ -15216,3 +15216,54 @@
     vaze ciljevi mandata (REQ-SW-552, REQ-SW-782); bez mandata UN ne ulazi u
     borbu. (7) Pregled poteza navodi zarista, raspodjelu tampona i broj
     zadrzanih, novih i odlozenih naloga.
+
+- id: REQ-SW-819
+  name: Povratak inzenjera kada drzava napusti konfederaciju
+  status: In Review
+  refines: REQ-011
+  description: >
+    Issue #266. U konfederaciji je trziste rada zajednicko (REQ-SW-512),
+    pa inzenjeri rade i u drugim clanicama. Kada drzava napusti
+    konfederaciju (proglasenje nezavisnosti, REQ-SW-523, ili oslobadjanje
+    clanice mirovnim ugovorom), odmah posle brisanja clanstva: (1)
+    inzenjeri cija matica (home_state_id) je preostala clanica ili sama
+    konfederacija, a rade u drzavi koja izlazi, vracaju se u maticu; (2)
+    inzenjeri drzave koja izlazi koji rade u preostaloj clanici ili
+    konfederaciji vracaju se u nju. Vraceni inzenjer gubi fabriku, postaje
+    nezaposlen od tog poteza, dolazak u drzavu je taj potez, a u karijeru se
+    upisuje zapis "repatriated". (3) Inzenjeri iz trecih drzava i
+    inzenjeri koji rade van konfederacije se ne diraju. (4) Ministar koji
+    vise ne radi u drzavi vlade gubi funkciju na sledecem potezu
+    (deleteMismatchedGovernmentPosts).
+
+- id: REQ-SW-820
+  name: Rast nacije van svoje drzave iz kase Spoljne obaveze
+  status: In Review
+  refines: REQ-033
+  description: >
+    Issue #269 (pravilo potvrdio vlasnik). Ulaganje u udio svoje nacije u
+    rodjenima grada van svoje drzave (REQ-SW-650) placa se iz kase Spoljne
+    obaveze, kao vlada u egzilu i ustanak; ulaganje u svom gradu (REQ-SW-642)
+    i dalje ide iz kase Infrastruktura. Rashod ima svoju kategoriju
+    kin_birth_investment ("Rast nacije u tudjim gradovima", grupa Spoljne
+    obaveze). AI vlada u egzilu i ustanicka drzava (REQ-SW-707, REQ-SW-805)
+    planiraju rast nacije prema stanju kase Spoljne obaveze. UI kartice
+    Sunarodnici -> Rast nacije pokazuje kasu Spoljne obaveze, a opis ima
+    razmak izmedju recenica ("(35,0%). 3x skuplje").
+
+- id: REQ-SW-821
+  name: Vise vlada u egzilu jedne drzave sponzora
+  status: In Review
+  refines: REQ-033
+  description: >
+    Issue #272. Drzava igraca moze osnovati vise vlada u egzilu, po jednu za
+    svaku drzavu dijaspore (jurisdikciju); ranije je postojanje jedne vlade
+    zabranjivalo osnivanje druge. Druga vlada za istu drzavu se odbija
+    ("Vec finansiras vladu u egzilu ... za ovu drzavu"). Osnivanje zabranjuje i: vlada u
+    egzilu ne osniva svoju vladu u egzilu, i drzava bez svoje nacije u drzavi
+    druge titularne nacije. Ustanak u drzavi vodi prva sponzorova vlada sa
+    jurisdikcijom nad njom (moze odbiti, REQ-SW-702); bez nje nastaje nova.
+    Mete ustanka su sve drzave sa dovoljno sunarodnika, uz oznaku koja vlada
+    vodi ustanak. AI drzava (form_state, REQ-SW-705) i dalje vodi jednu vladu
+    u egzilu. UI: drzava dijaspore koja vec ima vladu je oznacena ("vlada:
+    naziv") i ne bira se, a pregled pokazuje broj vlada u egzilu.

@@ -28,7 +28,8 @@ async function planForExile(simulationId, stateId, jurisdictionId, context, reva
     });
   }
   const costFactor = resolveGovernmentCostFactors(await loadStateGovernmentBonuses(stateId)).infrastructure;
-  const balance = balances[STATE_BUDGET.INFRASTRUCTURE];
+  // Rast nacije van svoje drzave placa kasa Spoljne obaveze (Issue #269).
+  const balance = balances[STATE_BUDGET.FOREIGN];
   if (!revanche) return planExileKinGrowth({ cities, balance, costFactor });
   const threshold = resolveUprisingThreshold(await loadStateGovernmentBonuses(jurisdictionId));
   return planExileKinGrowth({ cities, balance, costFactor, threshold, budgetShare: REVANCHE.kinGrowthBudgetShare });

@@ -12406,4 +12406,29 @@ UnForcePolicy818 --> UnHotspotPolicy818
 GeneralForceMix ..> UnForcePolicy818 : world.isUn
 GeneralMoveFightPlanner ..> UnPeacePlanner818 : world.isUn u miru
 
+' REQ-SW-819, Issue #266
+class EngineerRepatriationPolicy819 <<module>> {
+  +planConfederationExitRepatriation(engineers, { leavingStateId, remainingStateIds, turnNumber, names })
+  +summarizeRepatriation(moves) : { outgoing, returning }
+}
+class ConfederationEngineerRepatriation819 <<service>> {
+  +repatriateEngineersOnConfederationExit(simulationId, { leavingStateId, confederationStateId, turnNumber })
+}
+ConfederationEngineerRepatriation819 --> EngineerRepatriationPolicy819
+
+' REQ-SW-820, Issue #269
+class StateExpensePolicy820 <<module>> {
+  +STATE_EXPENSE.KIN_BIRTH_INVESTMENT = 'kin_birth_investment'
+}
+class ForeignBirthShareService820 <<service>> {
+  +investForeignBirthShare(simulationId, stateId, { cityId, points })
+}
+ForeignBirthShareService820 --> StateExpensePolicy820 : kasa Spoljne obaveze
+
+' REQ-SW-821, Issue #272
+class KinSupportContext821 <<service>> {
+  +loadKinSituation(simulationId, sponsor) : { foreignCities, movements, activeMovement, movementByHost, foundBlocker }
+  +resolveHostBlocker(situation, hostStateId)
+}
+
 @enduml

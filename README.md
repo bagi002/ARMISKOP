@@ -1891,8 +1891,10 @@ node backend/scripts/addSimulationColorSchedule.js 253 --apply
 - **Sunarodnici (REQ-SW-649..650, REQ-SW-657, REQ-SW-708):** Drzava -> Odnosi -> tab **Sunarodnici** (odmah otvoren:
   pregled nacije, vlade i kasa, pa tabovi Vlada u egzilu / Ustanak / Rast nacije). Pri osnivanju
   vlade u egzilu biras drzavu dijaspore (vidis broj tvoje nacije po gradu; ne smije biti tvoja titularna),
-  uplatas najmanje 10.000 EUR (najvise jedna u egzilu), mozes platiti ustanak gdje tvoja nacija
+  uplatas najmanje 10.000 EUR (jedna vlada u egzilu po drzavi dijaspore, a vise za razlicite drzave; AI drzava vodi jednu, REQ-SW-821), mozes platiti ustanak gdje tvoja nacija
   prelazi 35% (0,5 EUR po stanovniku, najmanje 20.000) i podizati udio u rodjenima tudjih gradova po 3x cijeni.
+  Rast nacije u gradovima van tvoje drzave placa kasa Spoljne obaveze (i AI vladi u egzilu), a u svojoj drzavi
+  kasa Infrastruktura (REQ-SW-820, #269); rashod se vodi kao "Rast nacije u tudjim gradovima".
   Vlada u egzilu dobija porez dijaspore samo iz drzave dijaspore (jurisdikcija, REQ-SW-697), a ustanak je moguc
   samo u njoj.
 - **Kartica Odnosi (REQ-SW-658, REQ-SW-680):** na vrhu su „Gdje stojimo“ (rat, sporazumi, konfederacija,
@@ -2090,7 +2092,7 @@ Skripta provjerava da je partija na potezu 110 i da sporazum 16 odgovara prijavi
    koje bi update pregazio, ili main koji se razisao), skripta staje sa greskom (exit 1), objasni razlog i sta uraditi,
    i ne dira nista. Ako GitHub nije dostupan (offline), ispisuje upozorenje i pokrece lokalni main.
    Ako update promijeni `package.json`/`package-lock.json`, pokreni `./setup.sh` prije sljedeceg pokretanja.
-   Trenutna verzija igre je **1.10.3** (fajl `VERSION`, `backend/package.json`, `frontend/package.json`);
+   Trenutna verzija igre je **1.10.4** (fajl `VERSION`, `backend/package.json`, `frontend/package.json`);
    `start.sh` ispisuje verziju sa vrha `main` grane.
 3. `start.sh` startuje backend na `http://localhost:3001` i frontend na `http://localhost:5173`,
    ispisuje **Feedback board** (`http://localhost:3001/feedback-board/`) i link na
@@ -2889,6 +2891,8 @@ Dodatni pokazatelji drzava (REQ-SW-510): nezaposlenost, broj fabrika, broj unive
 Povratak sa grada (REQ-SW-511): grad otvoren sa kartice Gradovi drzave ili konfederacije se linkovima "Drzava"/"Konfederacija" vraca na karticu Gradovi sa istim filterima, sortiranjem, prikazom i pretragom, uz istaknut grad.
 
 Inzenjeri u konfederaciji (REQ-SW-512): diplomci i inzenjeri koji traze ili mijenjaju posao biraju fabriku u cijeloj konfederaciji, ne samo u svojoj republici; prelazak izmedju clanica nije emigracija. Vlada konfederacije (npr. SFRJ) moze izabrati bilo kojeg inzenjera koji radi u nekoj clanici. Uz drzavu rada inzenjer prikazuje i konfederaciju.
+
+Povratak inzenjera pri izlasku iz konfederacije (REQ-SW-819, #266): kada drzava proglasi nezavisnost ili je mirovni ugovor oslobodi clanstva, zajednicko trziste rada prestaje. Inzenjeri preostalih clanica (i same konfederacije) koji rade u njoj vracaju se u svoje matice, a njeni inzenjeri iz preostalih clanica vracaju se u nju. Vraceni inzenjeri ostaju bez posla dok ih trziste rada ne zaposli, a u karijeri dobijaju zapis o povratku. Migranti iz trecih drzava i inzenjeri koji rade van konfederacije ostaju; ministar koji je otisao gubi funkciju na sledecem potezu.
 
 Nazivi avijacije (REQ-SW-513): formacije aviona i helikoptera se po sablonu zovu eskadrila, puk, divizija i korpus (npr. "11. vazduhoplovna eskadrila", "1. helikopterski puk"); kopnene jedinice i PVO zadrzavaju bataljon, brigadu, diviziju i armiju. Postojeci automatski nazivi se preimenuju pri pokretanju backenda.
 

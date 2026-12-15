@@ -16,6 +16,7 @@ import { createPendingDecision } from '../government/pendingDecisionService.js';
 import { conflictError } from '../warErrors.js';
 import { loadNamedState } from './independenceServiceShared.js';
 import { requestIndependenceVotes } from './independenceVoteService.js';
+import { repatriateEngineersOnConfederationExit } from './confederationEngineerRepatriation.js';
 
 // REQ-SW-786: nema perioda cekanja poslije povratka u KF.
 // REQ-SW-523: clanstvo se brise odmah; KF dobija independence_response.
@@ -37,6 +38,10 @@ async function declareIndependence(simulationId, republicStateId, { skipPendingD
     const turnNumber = await findSimulationTurnNumber(simulationId);
     const formerMembership = await snapshotSecessionMembership(simulationId, republicStateId);
     await deleteConfederationMember(simulationId, republicStateId);
+    // REQ-SW-819: zajednicko trziste rada prestaje; inzenjeri se vracaju u svoje drzave.
+    const engineers = await repatriateEngineersOnConfederationExit(simulationId, {
+      leavingStateId: republic.id, confederationStateId: confederation.id, turnNumber
+    });
     const crisisId = await insertIndependenceCrisis({
       simulationId,
       confederationStateId: confederation.id,
@@ -74,6 +79,7 @@ async function declareIndependence(simulationId, republicStateId, { skipPendingD
       confederationName: confederation.name,
       republicId: republic.id,
       republicName: republic.name,
+      engineers,
       status: INDEPENDENCE_STATUS.AWAITING
     };
   });

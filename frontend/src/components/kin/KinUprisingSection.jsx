@@ -14,7 +14,8 @@ const CITY_COLUMNS = [
 function KinUprisingSection({ record, form, busy, onLaunch }) {
   const [targetId, setTargetId] = useState(null);
   const target = record.targets.find((entry) => entry.stateId === targetId) ?? record.targets[0] ?? null;
-  const movement = record.activeMovement;
+  // Ustanak vodi vlada u egzilu sa jurisdikcijom nad ciljnom drzavom; bez nje nastaje nova (Issue #272).
+  const movement = target?.movementName ? { id: target.movementId, name: target.movementName } : null;
   const missingName = !movement && !form.name.trim();
   const canAfford = Boolean(target) && target.cost <= record.budgets.foreign;
 
@@ -31,9 +32,10 @@ function KinUprisingSection({ record, form, busy, onLaunch }) {
           {record.targets.map((entry) => (
             <button key={entry.stateId} type="button" role="radio" aria-checked={entry.stateId === target?.stateId}
               className={`uprising-target ${entry.stateId === target?.stateId ? 'selected' : ''}`}
-              style={{ '--target-color': entry.color ?? 'var(--ui-dim)' }} disabled={busy || Boolean(movement)} onClick={() => setTargetId(entry.stateId)}>
+              style={{ '--target-color': entry.color ?? 'var(--ui-dim)' }} disabled={busy} onClick={() => setTargetId(entry.stateId)}>
               <strong>{entry.name}</strong>
               <span>{entry.cities.length} grad(ova) · prag {formatPercent(entry.thresholdPercent)} · {formatEur(entry.cost)}</span>
+              <span>{entry.movementName ? `vodi ${entry.movementName}` : 'nova vlada u egzilu'}</span>
             </button>
           ))}
         </div>
