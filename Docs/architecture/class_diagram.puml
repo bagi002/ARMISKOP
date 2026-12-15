@@ -12465,4 +12465,14 @@ class GeneralHierarchyDepth834 <<shared>> {
 }
 GeneralHierarchyDepth834 <.. GeneralHierarchyPlanner : planHierarchy
 
+class ForeignUnProposalPlans835 <<shared>> {
+  +planNeutralWarMandate(world, snapshot, wars)
+  +planSanctions(world, snapshot, points)
+  +planEmbargo(world, snapshot, points)
+}
+class ReintegrationDisarm836 <<repository>> {
+  +disarmReintegratedRepublic(simulationId, republicStateId, confederationStateId, soldierLimit)
+}
+ReintegrationDisarm836 <.. ReintegrationTerms : applyReintegrationTerms
+
 @enduml

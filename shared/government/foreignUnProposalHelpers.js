@@ -54,9 +54,12 @@ function pickMissionMode(ratio) {
   return 'full_support';
 }
 
+function enemiesByStrength(world, points) {
+  return [...(world.enemies ?? [])].sort((left, right) => (points.get(right) ?? 0) - (points.get(left) ?? 0) || left - right);
+}
+
 function strongestEnemy(world, points) {
-  if (!world.enemies?.size) return null;
-  return [...world.enemies].sort((left, right) => (points.get(right) ?? 0) - (points.get(left) ?? 0) || left - right)[0];
+  return enemiesByStrength(world, points)[0] ?? null;
 }
 
 function hasActiveMeasure(snapshot, measureType, stateId) {
@@ -84,6 +87,7 @@ export {
   ourWarSide,
   pickMissionMode,
   sideForceRatio,
+  enemiesByStrength,
   strongestEnemy,
   wantsProposal
 };

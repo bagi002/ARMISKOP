@@ -5538,4 +5538,15 @@ alt mir i monthIndex % 24 < 6
   Gen834 -> Gen834 : odvojeni (reorganized) ne idu u postojece formacije, nego grade nove (brigade, divizije u parovima)
 end
 
+participant "AI clanica UN" as UnMember835
+UnMember835 -> UnMember835 : pickUnProposal
+alt svoj rat
+  UnMember835 -> UnMember835 : mandat / sankcije / embargo (sljedeci neprijatelj bez mjere)
+else neutralna i rat bez mandata (parentSide)
+  UnMember835 -> UnMember835 : planNeutralWarMandate -> defend_only za stranu koja se otcijepila
+end
+participant "Mir: reintegracija" as Reint836
+Reint836 -> Reint836 : saveMemberRules (vojska do 500, tesko oruzje 0, federalni univerziteti)
+Reint836 -> Reint836 : disarmReintegratedRepublic: pjesadija do limita ostaje, ostalo u vojsku KF
+
 @enduml

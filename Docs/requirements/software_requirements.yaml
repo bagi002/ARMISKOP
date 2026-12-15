@@ -15345,3 +15345,30 @@
     formacijama, nego od njih nastaju nove brigade, divizije i armije. Tako
     vojska dobija vise manjih formacija i vecu dubinu (npr. JNA sa 26 bataljona
     umjesto 6 brigada u 2 divizije ide ka 8-9 brigada u 3-4 divizije).
+
+- id: REQ-SW-835
+  name: UN reaguje na svaki aktivni rat
+  status: In Review
+  refines: REQ-021
+  description: >
+    Kada traje vise ratova (npr. rat za nezavisnost Hrvatske i ustanak RSK),
+    UN ne ostaje pasivan ni za jedan. AI clanica u ratu predlaze sankcije i
+    embargo redom svakom neprijatelju (od najjaceg) koji jos nema tu mjeru, ne
+    samo najjacem. Neutralna AI clanica UN predlaze odbrambeni mandat UN vojske
+    (defend_only) za rat bez mandata u kojem postoji maticna strana: UN brani
+    stranu koja se otcijepila ili digla ustanak, nikad maticnu drzavu
+    (REQ-SW-782). Odbijen predlog mandata ponavlja se tek posle 12 mjeseci.
+
+- id: REQ-SW-836
+  name: Ogranicenja i razoruzanje republike vracene mirom
+  status: In Review
+  refines: REQ-011
+  description: >
+    Kada se clanica koja je digla ustanak ili proglasila nezavisnost mirom
+    vrati u konfederaciju, uslovi mira definisu ogranicenja: bez UN clanstva,
+    vojska najvise 500 vojnika, tesko naoruzanje po svim tipovima 0, federalna
+    kontrola univerziteta, moc republike najvise -40, teznja ka nezavisnosti
+    najmanje 90. Vojska ne ulazi u stanju iz rata: republika zadrzava
+    pjesadijske jedinice do 500 vojnika, a ostale jedinice prelaze u vojsku
+    konfederacije (bez nadredjene formacije), a sve tesko naoruzanje republike
+    u Rezervu vojske konfederacije. Prazne formacije republike se brisu.
