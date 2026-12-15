@@ -1,7 +1,7 @@
 // Glas AI ministra spoljnih poslova o rezoluciji UN (REQ-SW-466, REQ-SW-519, REQ-SW-565):
 // prvo sadrzaj (mjere, mandat, pomoc, mirovna misija, IMF), pa odnos sa predlagacem.
 // Prazna/niska-interes rezolucija → uzdrzan umjesto automatskog "za".
-import { findUnWarRuleBreach } from '../un/warMandateRules.js';
+import { findUnWarRuleBreach, isDefensiveMission } from '../un/warMandateRules.js';
 
 const AID_MEASURE = 'economic_aid';
 const WAR_SIDE_MEASURE = 'war_entry';
@@ -77,12 +77,16 @@ function summarizeResolution(resolution, world, un = {}) {
   const neutral = (id) => !world.ownStates.has(id) && !world.allies.has(id) && !world.enemies?.has(id);
   const globalRules = (resolution.rules ?? []).filter((rule) => rule.targetScope === 'global');
   const peacekeeping = Boolean(resolution.peacekeepingMission);
+  // Odbrambeni mandat ne napada drugu stranu (REQ-SW-838): dobar odnos sa njom ne obara glas neutralne drzave.
+  const defensiveMandate = Boolean(resolution.warMandate?.side) && isDefensiveMission(resolution.warMandate.missionMode)
+    && !(resolution.measures?.length) && !(resolution.rules?.length);
   return {
+    defensiveMandate,
     unRuleBreach: findUnWarRuleBreach(resolution, un.wars), endsRuleBreach: endsRuleBreach(resolution, world, un),
     isOurs: Number(resolution.proposerStateId) === world.stateId,
     targetsUs: has(world.ownStates, targets), targetsAlly: has(world.allies, targets), targetsEnemy: has(world.enemies, targets),
     opposesUs: has(world.ownStates, opposed), opposesAlly: has(world.allies, opposed), opposesEnemy: has(world.enemies, opposed),
-    targetRelation: extreme([...targets, ...opposed].filter(neutral).map(relationTo), Math.max),
+    targetRelation: extreme([...targets, ...(defensiveMandate ? [] : opposed)].filter(neutral).map(relationTo), Math.max),
     aidToUs: has(world.ownStates, aid.recipients), aidToAlly: has(world.allies, aid.recipients), aidToEnemy: has(world.enemies, aid.recipients),
     aidRelation: extreme(aid.recipients.filter(neutral).map(relationTo), Math.max),
     aidTotal: aid.total,
@@ -165,6 +169,7 @@ function decideResolutionVote(summary, params) {
   const byContent = decideByContent(summary, { aidMaxWealthRatio: 1, ...params });
   if (byContent) return byContent;
   if (summary.neutralWarPeacekeeping) return { vote: 'yes', reason: 'neutralna mirovna misija za aktivni rat' };
+  if (summary.defensiveMandate) return { vote: 'yes', reason: 'odbrambeni mandat UN: zastita civila, bez napada' };
   if (relation >= params.resolutionVoteRelation) return { vote: 'yes', reason: `odnos sa predlagacem ${relation}` };
   if (relation <= params.resolutionAgainstRelation) return { vote: 'no', reason: `los odnos sa predlagacem ${relation}` };
   if (summary.targetRelation !== null && summary.targetRelation !== 0) {
