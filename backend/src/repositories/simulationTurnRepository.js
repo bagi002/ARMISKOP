@@ -1,3 +1,4 @@
+import { reconcileUnTerritorialStanding } from './simulationUnMembershipExitRepository.js';
 import { all, run } from '../config/database.js';
 import { findSimulationById } from './simulationRepository.js';
 import { applyArmyReadinessTurnMutations } from './simulationArmyReadinessTurnRepository.js';
@@ -132,6 +133,7 @@ async function executeSimulationNextTurn(simulationId, { battleApprovals = null 
     // Konfederacija vraca clanicama njihovu teritoriju; osvojeno nudi tek poslije mira (REQ-SW-772, REQ-SW-807).
     await applyFederalHandover(simulationId, { turnNumber: nextTurnNumber });
     if (movementResult.captured > 0) await resolveTerritorialDefeats(simulationId, turnClock);
+    await reconcileUnTerritorialStanding(simulationId, { current_year: nextYear, current_month: nextMonth });
     // Diplomatija (REQ-SW-369): rokovi sporazuma, ultimatuma i poziva u rat, blijedjenje i bonusi odnosa.
     await applyDiplomacyTurn(simulationId, turnClock);
     // Kase budzeta (REQ-SW-307): procenti ispod minimuma obaveza koriguju se pre priliva i odliva poteza.

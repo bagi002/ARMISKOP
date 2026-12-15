@@ -1,3 +1,4 @@
+import { listStatesBlockedFromUn } from './un/unTerritorialStandingRepository.js';
 import { all, run } from '../config/database.js';
 import { MARKET_CATEGORY_VALUES, normalizeVoteValue, resolveMajorityThreshold } from './simulationUnRuleValues.js';
 
@@ -100,7 +101,7 @@ async function listStandardStateRows(simulationId) {
 }
 
 async function listActiveUnMembershipRows(simulationId) {
-  return all(
+  const rows = await all(
     `
       SELECT
         sum.id,
@@ -119,6 +120,8 @@ async function listActiveUnMembershipRows(simulationId) {
     `,
     [simulationId]
   );
+  const blocked = await listStatesBlockedFromUn(simulationId);
+  return rows.filter((row) => !blocked.has(Number(row.state_id)));
 }
 
 async function findActiveUnMembership(simulationId, stateId) {
@@ -131,7 +134,8 @@ async function findActiveUnMembership(simulationId, stateId) {
     [simulationId, stateId]
   );
 
-  return membershipRow ?? null;
+  if (!membershipRow || (await listStatesBlockedFromUn(simulationId)).has(Number(stateId))) return null;
+  return membershipRow;
 }
 
 async function ensureActiveUnMember(simulationId, stateId, errorMessage) {

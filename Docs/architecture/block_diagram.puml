@@ -389,6 +389,8 @@ Routes --> ArmyCrossTransferService : Transfer naoruzanja i grupa izmedju vojski
 Routes --> ModernizationPresetService : Citanje zapamcenih predloga modernizacije
 Routes --> MarketService : Procena cene iz parametara (price-preview)
 Routes --> UnService : UN clanstvo + rezolucije + transferi + MMF krediti + UN vojske
+component "UN: mir ustanka i priznata teritorija (REQ-SW-026)" as UnTerritorialStanding026
+UnService --> UnTerritorialStanding026
 Routes --> WarService : Lista + detalj + kreiranje/izmena rata + ucesnici + mir
 Routes --> BattleService : Bitke + angazovanja + pojacanja + povlacenja + zavrsetak
 WarService --> WarRepository : Atomsko kreiranje rata i pocetnih ucesnika
