@@ -123,11 +123,13 @@ async function issueGroupOrder(simulationId, armyId, groupId, payload = {}, { is
   const engagedIds = new Set(engagements.map((row) => Number(row.group_id)));
   const models = movers.filter((row) => !engagedIds.has(Number(row.id))).map((row) => ({ id: Number(row.id), cell: Number(row.map_cell) }));
   const needsPath = type !== 'hold' && type !== 'rebase';
-  const targets = needsPath ? resolveFormationTargets(context.grid, models, cell, isAllowed) : null;
+  // AI garnizon okuplja sve jedinice bloka u izabranom gradu.
+  const gatherAtCity = issuedBy === 'general' && type === 'garrison';
+  const targets = needsPath && !gatherAtCity ? resolveFormationTargets(context.grid, models, cell, isAllowed) : null;
   const formationId = group.group_type === 'holding' ? Number(group.id) : null;
   const issuedTurn = await findSimulationTurnNumber(simulationId);
   const orders = models.map((unit) => {
-    const unitTarget = targets ? targets.get(unit.id) : type === 'rebase' ? cell : null;
+    const unitTarget = targets ? targets.get(unit.id) : (gatherAtCity || type === 'rebase' ? cell : null);
     const path = needsPath ? findHexPath(context.grid, unit.cell, unitTarget, isAllowed) : null;
     if (needsPath && !path) throw orderError('Nema puta do cilja po teritoriji na koju vojska smije.');
     return {

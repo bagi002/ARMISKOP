@@ -8988,6 +8988,8 @@
     general.moveFight rasporedjuje slobodne kopnene jedinice po svojim gradovima (REQ-SW-530).
     Parametar "U miru rasporedi jedinice po gradovima" (podrazumijevano ukljuceno) iskljucuje
     ovo ponasanje. U ratu vazi sektorski raspored fronta, ne mirnodopski.
+    Issue #206: u miru cilj pripreme napada utice na garnizone po REQ-SW-530,
+    uz ocuvanje osnovnog pokrica teritorije.
 
 - id: REQ-SW-470
   name: Vidovi vojske (KoV, RV i PVO, RM)
@@ -9058,10 +9060,10 @@
     war_plan_target_id i war_plan_ready_turn na drzavi). Ministar odbrane uz
     opciju "Priprema napada kada premijer sprema rat" (podrazumijevano
     ukljuceno) vojsci najblizoj meti dodaje cilj "Priprema napada" na tu
-    drzavu; general za taj cilj pravi sektore napada na zajednickoj granici
-    bez mete napada, pa slobodne jedinice samo okuplja na granici (najmanje
-    jedna jedinica, inace dok ne postignu nadmoc napada), bez napada dok meta
-    nije neprijatelj. Premijer u pripremi ne ulazi u tudji rat. Kada potez
+    drzavu. Issue #206: uz ukljucen mirnodopski raspored i bez aktivnog
+    rata cilj pojacava garnizone te granice po REQ-SW-530, bez napustanja
+    osnovnog pokrica i bez napada. Kad mirnodopski raspored nije ukljucen,
+    priprema i dalje pravi sektore okupljanja. Premijer u pripremi ne ulazi u tudji rat. Kada potez
     objave dodje, premijer pravi predlog ili objavu rata i brise pripremu;
     pripremu otkazuje kada meta vise nije moguca ili napetost nije iznad
     praga. Izvjestaj i pregled navode pripremu i potez objave.
@@ -9388,9 +9390,8 @@
   refines: REQ-013
   description: >
     (1) Mirnodopski raspored generala (REQ-SW-530) je stabilan iz poteza u potez: tezine gradova ne
-    zavise od trenutnog polozaja stranih jedinica (snaga susjeda je ukupna), a jedinica sa naredjenjem
-    generala ka gradu ostaje dodijeljena tom gradu (do 40 km). Prazni gradovi se prvo pokrivaju, ostatak
-    ide po broju jedinica pa tezini. Jedinice stigle ne dobijaju novo naredjenje. (2) Kupovina generala
+    zavise od trenutnog polozaja stranih jedinica. Issue #206: prazni dostupni gradovi se prvo
+    pokrivaju, a postojece naredjenje za isti garnizon se ne izdaje ponovo. (2) Kupovina generala
     za svaku kategoriju pokusava najbolju ponudu pa do 3 alternativna proizvoda iste kategorije;
     preskocena kupovina navodi odbijanja svih pokusanih proizvoda. (3) Popust pregovaraca nabavke u
     vladi kupca (REQ-SW-308) snosi firma: kupac placa snizenu cijenu, a firma ocjenjuje minimalnu marzu
@@ -9789,7 +9790,8 @@
   description: >
     Konfederacija odgovara na krizu nezavisnosti na jedan od dva nacina.
     Rat: objavljuje se rat konfederacija vs republika (gradjanski rat po
-    pravilima ucesnika konfederacije). Mirno rjesenje: konfederacija daje
+    pravilima ucesnika konfederacije) i odmah se dijele zatecene jedinice
+    po REQ-SW-526. Mirno rjesenje: konfederacija daje
     republici N poteza prava prolaza (podrazumijevano 4, opseg 4-12) kako bi
     federalne i preostale trupe sa teritorije republike mogle da se povuku,
     uz klauzulu raspada jedinica (REQ-SW-526). Odgovor je odluka
@@ -9823,7 +9825,12 @@
     se jedna podrazumijevana). Izvorna jedinica zadrzava ostatak. Ako bi
     odvojeni dio pao ispod minimalnog ljudstva formacije, jedinica se ne
     dijeli. Split se izvrsava odmah pri mirnom odgovoru, prije ili uz upis
-    prava prolaza.
+    prava prolaza. Issue #200: pri otvaranju rata ista pravila primjenjuju
+    se odmah, bez prava prolaza. Ratni procenat je pet procentnih poena
+    nizi od mirnog procenta u mandatu foreign.consent (podrazumijevano
+    25% umjesto 30%, opseg 5-45%). Primjenjuje se i kad glasanje odredi
+    rat. Rat, podjela i upis procenta i ciljne vojske u krizu izvrsavaju
+    se u istoj transakciji.
 
 - id: REQ-SW-527
   name: Privremena direktna kontrola osvojene teritorije od strane konfederacije
@@ -9890,18 +9897,19 @@
   status: In Review
   refines: REQ-046
   description: >
-    U miru general.moveFight ne gomila jedinice na jednoj granici ni u prijestolnici.
-    Slobodni kopneni blokovi idu po svojim gradovima (holder u ownStates / konfederaciji):
-    formacija (brigada/holding) ostaje zajedno u istom gradu (REQ-SW-531); prvo se pokrivaju
-    prazni gradovi, zatim gradovi sa najmanje jedinica; tezina grada je osnovna plus snaga
-    stranih susjeda cija je granica u 80 km, pa granicni gradovi imaju prednost pri visku. Jedinica ostaje u gradu samo ako vec ima naredjenje generala ka tom gradu
-    (do 40 km); inace se rasporedjuje iznova, ukljucujuci gomilu u baznom gradu.
-    U miru se ne izdvaja udio snage u rezervu prijestolnice. Jedinice stigle do 15 km
-    od grada se ne pomjeraju. Pored aktivnih, u miru se rasporedjuje i stabilan rezervni
-    sastav (zone formation, bez faze prelaza): dobija garnizon u dodijeljeni svoj grad
-    (REQ-SW-501), ne obicni move. Izvjestaj navodi pokrivene gradove, broj jedinica i
-    koliko ih je iz rezervnog sastava. U ratu ili kada je mirnodopski prekidac iskljucen
-    ponasanje ne vazi.
+    Issue #206. U miru slobodne aktivne i stabilne rezervne kopnene jedinice
+    dobijaju naredjenje Garnizon u dostupnom gradu na teritoriji koju drzi
+    svoja drzava ili konfederacija. Brigada ostaje zajedno. Plan prvo siri
+    garnizone po praznim gradovima dostupnog kopnenog podrucja, a dodatni
+    blokovi se rasporedjuju po opterecenju grada. Prednost imaju samo gradovi
+    do 80 km od granice sa susjedom s odnosom najvise -60 ili granice prema
+    meti pripreme napada. Snaga susjeda sama ne mijenja raspored. Pri
+    promjeni odnosa ili cilja plan se preracunava, uz zadrzavanje postojecih
+    garnizona gdje odgovaraju planu. Rucna naredjenja, angazovane jedinice,
+    avijacija i aktivni rat prate postojece tokove.
+    Pregled i izvjestaj poteza navode pokrivene i ukupne gradove, broj
+    blokova i jedinica, zadrzane i nove naloge, blokove bez dostupnog
+    grada i susjede zbog kojih je granica pojacana.
 
 
 - id: REQ-SW-531
@@ -10231,7 +10239,11 @@
     default Rezerve) pod komandu UN vojske na period durationTurns (1-60,
     podrazumijevano 12). Usvojena, neukinuta rezolucija sa tom odredbom drzi
     ovlascenje na snazi; clanica bira svoju vojsku/bataljon i ciljnu UN
-    vojsku (API contribute). Prebacaj koristi postojeći transfer grupe
+    vojsku (API contribute). Issue #203: kada važi više misija, članica bira
+    rezoluciju (resolutionId) po nazivu rata, broju i trajanju. API prihvata
+    samo važeću rezoluciju iz iste partije; izbor ukinute misije ili završenog
+    rata odbija bez slanja bataljona. Stariji zahtjev bez resolutionId koristi
+    najnovije važeće ovlašćenje. Prebacaj koristi postojeći transfer grupe
     (REQ-SW-317) i cuva zapis kontingenta (contributor, source army, group,
     un army, start/return turn, resolution). Po isteku perioda ili ukidanju
     rezolucije bataljon se vraca donoru; ako je unisten u bitci, kontingent
@@ -13453,10 +13465,8 @@
     Analiza na partiji BALKANIKA (253). (1) General: u miru je radijus brigade
     x3 (PEACE_RADIUS_FACTOR), jer mirnodopski raspored seli cijelu formaciju u
     jedan grad; brigada nastaje vec od 2 manevarske jedinice (podrska ako je
-    blizu). Mirnodopski raspored bira prazne gradove po tezini x (razmak od
-    zauzetih / pozeljni razmak)^2, gdje je pozeljni razmak najveca udaljenost
-    gradova / korijen broja blokova; "ljepljivi" grad iz ranijeg naredjenja
-    vazi samo ako nije preblizu zauzetom i ako nema praznog grada. (2) Ministar
+    blizu). Raspored praznih gradova i zadrzavanje garnizona slijede
+    REQ-SW-530 (Issue #206). (2) Ministar
     spoljnih poslova: glas o rezoluciji vidi MMF kredite vezane preko
     resolution_id (ranije uzdrzan "nizak interes"); kredit nama je za, drzavi
     u ratu sa nama protiv, kredit veci od UN trezora protiv. Kasa Spoljni
@@ -14234,7 +14244,9 @@
     je moguc samo kada KF nema tu nadmoc, kada je odnos bar 30, ili kada KF vec
     ratuje, u republici zivi manje od 10% naroda koji ostaju u KF i odnos nije
     ispod -10. I tada moraju biti uneseni uslovi prolaza i podjele u mandatu.
-    Razlog odluke navodi odnos snaga, odnos i udio manjine.
+    Razlog odluke navodi odnos snaga, odnos i udio manjine. Issue #197:
+    snaga se racuna iz trenutnih poena direktnih vojski, uz lojalne clanice
+    samo jednom i bez vojske republike koja izlazi na strani KF.
 
 - id: REQ-SW-761
   name: Vlada u egzilu trosi budzet na gerilu
@@ -14659,8 +14671,12 @@
     nije bar 1.2x jaca od republike. Uz priliku AI republika sa zeljom od
     najmanje 70% i odnosom ispod 30 odmah proglasava nezavisnost, bez obzira na
     prag odnosa, prije novog zahtjeva za prava. Republika koja je prisilno
-    vracena ne proglasava ponovo bez prilike; drugi odlazak ili rat koji je
-    poceo prije njenog povratka vec je iskoristen i ne racuna se. Republika
+    vracena ne proglasava ponovo bez prilike. Issue #197: za ponovni izlazak
+    trazi se i poznat odnos snaga ispod 1.2, cak i ako druga clanica odlazi ili
+    je konfederacija u novom ratu. Dogadjaj u potezu povratka ili ranije ne daje
+    priliku. Odnos snaga koristi trenutne poene direktno posjedovanih vojski:
+    poeni republike se racunaju samo na njenoj strani, a svaka lojalna clanica
+    jednom na strani konfederacije. Isto brojanje vazi u REQ-SW-760. Republika
     koja nije vracana moze otici i bez prilike, po pragu odnosa (REQ-SW-671).
     Vrijednosti su u shared/confederation/secessionOpportunityPolicy. Odgovor
     konfederacije ostaje po REQ-SW-760.
@@ -14725,7 +14741,11 @@
     ka nezavisnosti najmanje 70, ako je od posljednjeg zahtjeva istom paru
     prošlo najmanje četiri poteza. Novi zahtjev čeka kraj prethodnog.
     AI koristi postojeće planiranje prava i čeka ishod vanrednog zahtjeva
-    prije odluke o otcjepljenju. Igrač članice ili GM sa kartice
+    prije odluke o otcjepljenju. Issue #199: vanredni zahtjev koji mandat može
+    poslati ima prednost i kada se pojavi prilika za izlazak. Faza ulaska
+    članica u rat odgađa proglašenje dok vanredni zahtjev čeka odgovor ili
+    ministar po uključenom mandatu može poslati vanredni zahtjev.
+    Igrač članice ili GM sa kartice
     Odnosi > Konfederacija otvara postojeći predlog ili započinje novi,
     pa u formi bira doprinos i prava. Zahtjev i odgovor idu postojećim putem.
 
@@ -14934,10 +14954,23 @@
     strane ne pokrivaju drugi rat. Otvoren ili važeći predlog sprečava
     duplikat, a od odbijanja do novog AI predloga prolazi godina igre.
     Čista mirovna misija ni jednu stranu ne uvodi u rat. Po završetku
-    rata ne prima nove kontingente. U ustanku UN može samo braniti bilo
+    rata ne prima nove kontingente. Uz više aktivnih ratova država bira
+    misiju pri slanju bataljona prema REQ-SW-554 (Issue #203).
+    U ustanku UN može samo braniti bilo
     koju stranu, uključujući ustanike u gradovima iz prvobitnog ustanka.
     Zaštita obuhvata zvaničnu teritoriju branjene države i prvobitne gradove
     ustanika, bez drugih okupiranih gradova. Pobjeda odbrane uz UN
     kontingent u ustanku ne prenosi teritoriju napadača. Raniji ofanzivni
     mandat u ustanku primjenjuje se kao odbrambeni. Rezolucija ne može
     narediti drugim državama da uđu u ustanak.
+
+- id: REQ-SW-809
+  name: Cilj Hrvatske za Herceg Bosnu u scenariju Balkan 1960
+  status: In Review
+  refines: REQ-031
+  description: >
+    Issue #192. Cilj form_state Herceg Bosna u BiH sa fokusom na Mostar,
+    Široki Brijeg i Livno ostaje u rasporedu AI Hrvatske od 1990. i poslije
+    1995. Koristi postojeće uslove i kriterij ispunjenja iz REQ-SW-705.
+    U BALKANICI se cilj dodaje postojećem snimku i rasporedu Hrvatske
+    uz očuvanje drugih ciljeva i njihovih statusa.

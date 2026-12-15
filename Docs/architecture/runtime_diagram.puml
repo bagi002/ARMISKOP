@@ -1124,9 +1124,14 @@ StateManageTab -> Indep523: declareIndependence | createConfederationRepublic
 Indep523 -> DB: DELETE clanstvo + INSERT kriza + pending independence_response
 alt ostala 1 clanica (REQ-SW-648 / REQ-SW-667)
   Indep523 -> Indep523: ceka odgovor; mir → +5 poteza;\nrat → tek posle mira; pa mergeStates
-else bar 2 clanice
-  Pending378 -> Indep523: war | peaceful (passage N + split %)
-  Indep523 -> Split526: applySecessionUnitSplits na teritoriji republike
+end
+Pending378 -> Indep523: war | peaceful (passage N + split %)
+alt odgovor ratom u istoj transakciji
+  Indep523 -> DB: otvori rat i ucitaj foreign.consent
+  Indep523 -> Split526: podijeli zatecene jedinice (mirni procenat iz mandata - 5 p.p.)
+  Indep523 -> DB: upisi krizu, rat, procenat i ciljnu vojsku
+else mirni odgovor u istoj transakciji
+  Indep523 -> Split526: podijeli zatecene jedinice (uneseni procenat)
   Indep523 -> Diplomacy361: insertTreaty(passage, N poteza)
 end
 Movement349 -> MovementRelations348: createCaptureResolver -> holder = konfederacija (REQ-SW-527)
@@ -2928,10 +2933,10 @@ participant "generalPeacePlanner" as Peace469
 participant "unitOrderRepository" as Orders469
 Turn469 -> MoveFight469 : planMoveFight(svijet, parametri)
 MoveFight469 -> MoveFight469 : u miru bez rezerve u bazi; nema neprijatelja ni sektora
-MoveFight469 -> Peace469 : planPeaceDeployment(svijet, slobodne jedinice)
-Peace469 --> MoveFight469 : jedinice po gradovima (prazni pa granicni)
-MoveFight469 --> Turn469 : move naredjenja + napomena "Mir: raspored po gradovima ..."
-Turn469 -> Orders469 : issueGroupOrder(move, issuedBy general) osim istog naredjenja
+MoveFight469 -> Peace469 : planPeaceDeployment(svijet, slobodni blokovi, priprema)
+Peace469 --> MoveFight469 : dostupni gradovi, pokrice i razlozi pojacanja
+MoveFight469 --> Turn469 : novi garnizoni + broj zadrzanih i novih
+Turn469 -> Orders469 : issueGroupOrder(garrison, issuedBy general) osim istog naredjenja
 
 ' REQ-SW-470/471: Vidovi vojske (KoV, RV i PVO, RM)
 participant "generalTurnService" as Turn471
@@ -2973,7 +2978,7 @@ Turn472 -> Defense475 : applyDefenseTurns (potez T+1, kes faze)
 Defense475 -> Plan474 : world.warPlan
 Defense475 -> Defense475 : prepare_attack najblizoj vojsci; kontranapad kada poeni >= prag
 Turn472 -> General474 : applyGeneralTurns
-General474 -> General474 : prepare_attack -> okupljanje na granici (move), bez napada
+General474 -> General474 : prepare_attack -> granični garnizoni uz pokriće gradova (REQ-SW-530)
 PremierTurn472 -> Peace472 : premier.peace
 alt rat izgubljen
   Peace472 -> Pending472 : peace_offer(loss) onome ko drzi najvise nase teritorije
@@ -3990,6 +3995,9 @@ participant "relationRepository" as Rel614
 AiRep614 -> Foreign614 : redovni ili vanredni termin
 participant "Dostupnost zahtjeva (REQ-SW-776)" as Window776
 Foreign614 -> Window776 : provjeri termin, stav i razmak
+participant "confederationMemberWarSyncService" as SyncRights199
+SyncRights199 -> Window776 : prije otcjepljenja provjeri vanredni zahtjev i mandat
+note over Foreign614, SyncRights199 : Vanredni zahtjev i cekanje odgovora imaju prednost nad otcjepljenjem.
 Mem662 -> Pulse662 : Odnosi / Konfederacija / Predloži uslove
 Pulse662 -> Window776 : koristi otvoreni predlog ili provjeri termin
 Foreign614 -> Pend614 : confederation_rights_demand (AI)
@@ -4477,7 +4485,9 @@ group REQ-SW-554/555 mirovna misija i UN kretanje
   User -> Backend : predlog rezolucije sa peacekeepingMission(durationTurns)
   Backend -> Backend : usvajanje: ovlascenje aktivno
   Backend -> Backend : ensureUnArmyExists (REQ-SW-558)
-  User -> Backend : POST /un/peacekeeping/contribute (bataljon)
+  Backend --> User : važeće misije sa nazivom rata, brojem rezolucije i trajanjem
+  User -> Backend : POST /un/peacekeeping/contribute (bataljon, resolutionId)
+  Backend -> Backend : provjeri da izabrana rezolucija i dalje važi
   Backend -> Backend : ensureUnArmyExists pa transferSimulationArmyGroupToArmy → UN
   Backend -> Backend : potez: returnExpired; ukidanje rezolucije → povratak
   Backend -> Backend : createCellAccess: freeMapStates (UN) → bilo koja drzana celija
@@ -4689,8 +4699,9 @@ end
 
 ' REQ-SW-530: Mirnodopski raspored po gradovima
 participant "generalPeacePlanner" as Peace530
-Peace530 -> Peace530 : buildCityPosts; sticky; aktivni + formation
-Peace530 -> Peace530 : formation -> garrison u grad (REQ-SW-501)
+Peace530 -> Peace530 : buildCityPosts + reachableComponents
+Peace530 -> Peace530 : pokrij prazne gradove, pojačaj opravdane granice
+Peace530 -> Peace530 : zadrži iste naloge, aktivni + rezervni dobijaju garrison
 
 ' REQ-SW-535: Avijacija mir/rat
 participant "generalAirPlanner" as Air535
@@ -4777,6 +4788,7 @@ note over NextTurnService
   Scenario stateGoals -> simulation_state_goals (+ goal_schedules) pri startu.
   Na kraj godine: applyStateGoalScheduleTurn, pa applyFormStateGoalTurn
   (AI found/fund/uprising za form_state/protect_kin).
+  REQ-SW-809: od 1990 raspored Hrvatske zadržava cilj Herceg Bosna i poslije 1995.
   Teznja independence != instant izlazak.
   AI faze citaju resolveGoalBias (GOAL_LEAN); GM vidi listu na Vladi.
   premier.war primjenjuje aggressionPenalty mete ili njene KF prije odabira mete.
@@ -4937,7 +4949,7 @@ UnService717 -> UnService717 : usvojena -> applyUnMemberTaxContributions puni UN
 participant "planReorganize" as Reorg718
 participant "planPeaceDeployment" as Peace718
 Reorg718 -> Reorg718 : planHierarchy(radijus brigade x3 u miru, bar 2 manevarske)
-Peace718 -> Peace718 : ljepljivi gradovi (ne preblizu zauzetom) -> pickSpreadPost(tezina x razmak^2)
+Peace718 -> Peace718 : raspored dostupnih gradova i zadržavanje garnizona prema REQ-SW-530
 
 ' REQ-SW-719: MMF paket
 participant "financeCreditHandlers" as Fin719
@@ -5271,7 +5283,9 @@ Stance788 -> Pressure788 : advanceStanceUnderPressure (stav, raspored, doprinos,
 Pressure788 --> Stance788 : visi cilj i brzi rast zelje
 Foreign787 -> Moment787 : planOpportuneSecession(republika, clanstvo)
 Moment787 -> Events787 : druga otcjepljenja, ratovi KF, potez povratka
-Moment787 -> Moment787 : findSecessionOpportunity (bez dogadjaja: odnos snaga)
+participant "secessionForceService" as Force197
+Moment787 -> Force197 : direktni vojni poeni (vracena republika ili nema dogadjaja)
+Moment787 -> Moment787 : findSecessionOpportunity (poslije povratka: odnos < 1.2)
 alt prilika, zelja >= 70% i odnos < 30
   Foreign787 -> Declare786 : proglasenje odmah
 else vracena republika bez nove prilike

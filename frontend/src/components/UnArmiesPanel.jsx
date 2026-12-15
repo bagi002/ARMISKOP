@@ -10,7 +10,7 @@ function UnArmiesPanel({ simulationId, unArmies, treasuryBudget, isBusy, onCreat
   const [isCreateFormOpen, setIsCreateFormOpen] = useState(false);
   const totalPoints = unArmies.reduce((total, army) => total + Number(army.points ?? 0), 0);
   const contingents = peacekeeping?.contingents ?? [];
-  const auth = peacekeeping?.authorization ?? null;
+  const missions = peacekeeping?.authorizations ?? [];
 
   const handleSubmit = async () => {
     const isSuccess = await onCreateArmy({ name: armyName });
@@ -68,21 +68,24 @@ function UnArmiesPanel({ simulationId, unArmies, treasuryBudget, isBusy, onCreat
         </div>
       )}
 
-      {auth || contingents.length ? (
+      {missions.length || contingents.length ? (
         <div className="un-peacekeeping-block">
-          <h4>Mirovna misija</h4>
-          {auth ? (
-            <p className="ui-muted">
-              Ovlascenje rezolucije #{auth.resolutionNumber}: clanice salju bataljon na {auth.durationTurns} poteza.
-              UN snage se kreću po cijeloj mapi; borba samo uz mandat.
-            </p>
+          <h4>Mirovne misije</h4>
+          {missions.length ? (
+            <ul className="un-peacekeeping-list">
+              {missions.map((mission) => (
+                <li key={mission.resolutionId}>
+                  {mission.warName ?? 'Opšta misija'} · rezolucija #{mission.resolutionNumber} · {mission.durationTurns} poteza
+                </li>
+              ))}
+            </ul>
           ) : null}
           {contingents.length ? (
             <ul className="un-peacekeeping-list">
               {contingents.map((row) => (
                 <li key={row.id}>
                   {row.contributorStateName}: {row.groupName ?? `grupa ${row.groupId}`} → {row.unArmyName}
-                  {' '}(povratak potez {row.returnTurn})
+                  {' '}(rezolucija #{row.resolutionNumber} · povratak u potezu {row.returnTurn})
                 </li>
               ))}
             </ul>

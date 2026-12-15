@@ -230,6 +230,14 @@ test('Balkan 1960: KF doprinos 95, bez UN/vojske, teznje 1980/1985', () => {
   }
   const hr = template.scenario.stateGoals['NR Hrvatska'];
   assert.ok(hr.goalSchedule.some((band) => band.fromYear === 1980 && band.goals[0].kind === 'independence'));
+  const hercegBosna = (goal) => goal.kind === 'form_state' && goal.params.formedStateName === 'Herceg Bosna';
+  assert.equal(hr.goalSchedule.filter(({ fromYear }) => fromYear < 1990).some(({ goals }) => goals.some(hercegBosna)), false);
+  for (const band of hr.goalSchedule.filter(({ fromYear }) => fromYear >= 1990)) {
+    const goal = band.goals.find(hercegBosna);
+    assert.ok(goal, `Herceg Bosna u rasponu od ${band.fromYear}`);
+    assert.equal(goal.params.hostStateName, 'NR Bosna i Hercegovina');
+    assert.deepEqual(goal.params.cityNames, ['Mostar', 'Siroki Brijeg', 'Livno']);
+  }
   const bih = template.scenario.stateGoals['NR Bosna i Hercegovina'];
   assert.ok(bih.goalSchedule.some((band) => band.fromYear === 1985 && band.goals[0].kind === 'independence'));
   const mk = template.scenario.stateGoals['NR Makedonija'];

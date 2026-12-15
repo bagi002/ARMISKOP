@@ -3341,6 +3341,12 @@ class ForeignSupportHandlers614 <<service>> {
 class ExecuteConfederationRightsDemand614 <<service>> {
   +executeConfederationRightsDemand(simulationId, decision)
 }
+class AiRightsDemandService199 <<service>> {
+  +planRightsDemand(world, membership, params)
+  +sendAiRightsDemand(simulationId, memberId, action)
+}
+ForeignSupportHandlers614 --> AiRightsDemandService199
+ConfederationMemberWarSyncService694 --> AiRightsDemandService199 : provjera vanrednog zahtjeva
 ForeignSupportHandlers614 --> RightsDemandPolicy614
 ExecuteConfederationRightsDemand614 --> RightsDemandPolicy614
 StateManageTab255 --> AdmitConfederationMemberCard532
@@ -8064,6 +8070,11 @@ IndependenceService523 ..> ConfederationMemberWarSyncService694 : respond war ->
 class SecessionUnitSplitRepository526 {
   +applySecessionUnitSplits(simulationId, params)
 }
+class IndependenceCrisisRepository200 {
+  +markCrisisWar(crisisId, { warId, responseTurn, splitPercent, targetArmyId })
+}
+IndependenceService523 --> SecessionUnitSplitRepository526 : podjela pri ratu i miru
+IndependenceService523 --> IndependenceCrisisRepository200 : upis rata i primijenjene podjele
 class ConfederationRepublicRepository528 {
   +createConfederationRepublic(simulationId, confederationStateId, payload)
   +assignConfederationTerritory(simulationId, payload)
@@ -9092,14 +9103,16 @@ ChronicleMilitaryPowers468 ..> StateSnapshot468
 
 ' REQ-SW-469: Mirnodopski raspored jedinica generala
 class GeneralPeacePlanner469 <<module>> {
-  +planPeaceDeployment(world, pool) : { assignments, sectors }
-  -borderCellsByNeighbor(world, friendly)
-  -buildCityPosts(world)
-  -expandGroundUnits(world, pool)
-  -CITY_BASE_WEIGHT = 40
-  -BORDER_CITY_KM = 80
-  -STICKY_KM = 40
+  +planPeaceDeployment(world, pool, goals) : { assignments, sectors, unassigned }
+  -reachableComponents(world, posts)
 }
+class GeneralPeacePosts206 <<module>> {
+  +buildCityPosts(world, goals)
+  -borderCellsByNeighbor(world, friendly)
+  -HOSTILE_RELATION = -60
+  -BORDER_CITY_KM = 80
+}
+GeneralPeacePlanner469 --> GeneralPeacePosts206
 class GeneralMoveFightPlanner469 <<module>> {
   +planMoveFight(world, params)
   -peaceOrders(world, pool, params, notes)
@@ -9213,7 +9226,8 @@ DefenseWorldRepository404 ..> WarPlanRepository474 : world.warPlan
 DefenseWorldRepository404 ..> PremierWarRepository418 : world.armyPoints
 DefenseWorldRepository404 ..> PhaseCache476 : mapa, gradovi, imena, pravila, poeni
 DefenseGoalPlanner407 ..> GeneralGoals390 : prepare_attack, attack_state (kontranapad)
-GeneralSectorPlanner392 ..> GeneralGoals390 : prepare_attack -> sektori napada bez mete
+GeneralSectorPlanner392 ..> GeneralGoals390 : sektori okupljanja kada mirnodopski raspored ne važi
+GeneralPeacePosts206 ..> GeneralGoals390 : prepare_attack -> prednost graničnih gradova
 PremierJoinWarService444 ..> PremierWarRepository418 : loadLatestArmyPoints (snaga strana)
 WarTensionService418 ..> PhaseCache476 : jedinice, nacionalnosti, poeni
 PremierWorldService410 ..> PhaseCache476 : susjedstvo
@@ -9481,11 +9495,7 @@ class GeneralBudgetRequest496 <<module>> {
 }
 
 ' REQ-SW-497: stabilan mirnodopski raspored i kupovina uz alternative
-class GeneralPeacePlanner497 <<module>> {
-  +planPeaceDeployment(army, world) : ljepljivi blokovi, bar jedan po sektoru
-  -mainBorderSector(world, cells) : najduzi dio granice
-  -currentSectorOf(world, block, sectors) : sektor unutar 40 km
-}
+note right of GeneralPeacePlanner469 : Prazni dostupni gradovi imaju prednost.\nIsti garnizon se zadržava kad odgovara planu.
 class GeneralMarketService497 <<module>> {
   +loadBestOffers(simulationId, stateId) : najbolja + alternatives[3]
   +buyBestAvailable(simulationId, request) : ugovor ili skipped
@@ -11137,13 +11147,19 @@ class PeacekeepingPolicy554 <<module>> {
   +PEACEKEEPING_LIMITS
 }
 class UnPeacekeepingService554 <<service>> {
-  +contributePeacekeepingBattalion(...)
+  +contributePeacekeepingBattalion(simulationId, { contributorStateId, armyId, groupId, resolutionId })
   +returnExpiredPeacekeepingContingents(...)
   +returnContingentsForRevokedResolution(...)
 }
 class TerritoryAccess555 <<module>> {
   +createCellAccess(..., freeMapStates)
 }
+class UnPeacekeepingRepository203 <<repository>> {
+  +listActivePeacekeepingAuthorizations(simulationId)
+  +findActivePeacekeepingAuthorization(simulationId, resolutionId)
+  +readPeacekeepingSnapshot(simulationId)
+}
+UnPeacekeepingService554 --> UnPeacekeepingRepository203
 UnPeacekeepingService554 --> PeacekeepingPolicy554
 UnPeacekeepingService554 ..> TerritoryAccess555
 
@@ -11480,6 +11496,9 @@ class FormStateKinPolicy705 <<module>> {
   +planFormStateKinAction()
   +FORM_STATE_UPRISING_SHARE
 }
+note right of StateGoalScheduleService704
+  REQ-SW-809: cilj Herceg Bosna ostaje u rasponima Hrvatske od 1990.
+end note
 class FormStateGoalService705 {
   +applyFormStateGoalTurn()
 }
@@ -12133,6 +12152,12 @@ class ConcessionPressurePolicy788 <<shared>> {
 }
 SecessionOpportunityService787 --> SecessionOpportunityPolicy787
 SecessionOpportunityService787 --> SecessionOpportunityRepository787
+class SecessionForceService197 <<service>> {
+  +loadSecessionStrength(simulationId, confederationId, republicId)
+  +loadSecessionForce(simulationId, confederationId, republicId)
+}
+SecessionOpportunityService787 --> SecessionForceService197
+note right of SecessionForceService197 : Branioci se racunaju samo jednom, iz direktnih vojski.
 ConfederationMemberWarSyncService694 ..> SecessionOpportunityService787
 ConcessionPressurePolicy788 ..> MemberStanceSchedulePolicy670
 MemberStanceScheduleService670 ..> ConcessionPressurePolicy788

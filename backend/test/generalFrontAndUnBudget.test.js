@@ -49,7 +49,7 @@ test('front sektor bira centar po prijetnji i siri postove', () => {
   assert.notEqual(destA, destB, 'druga jedinica ide na slabije pokrivenu celiju');
 });
 
-test('mir: granicni grad ima vecu tezinu od unutrasnjeg', () => {
+test('mir: granicni grad ima vecu tezinu kod ozbiljno narusenog odnosa', () => {
   const COLS = 20;
   const ROWS = 8;
   const cell = (col, row) => row * COLS + col;
@@ -75,6 +75,9 @@ test('mir: granicni grad ima vecu tezinu od unutrasnjeg', () => {
     { id: 10, unitIds: [10], cell: cell(5, 4), strength: 20, kind: 'ground', zone: 'active' },
     { id: 11, unitIds: [11], cell: cell(5, 5), strength: 20, kind: 'ground', zone: 'active' }
   ];
+  const neutral = planPeaceDeployment(world, pool);
+  assert.equal(neutral.sectors[0].weight, neutral.sectors[1].weight);
+  world.relationOf = (_from, to) => to === 2 ? -65 : 0;
   const { sectors, assignments } = planPeaceDeployment(world, pool);
   const border = sectors.find((post) => post.cityId === 1);
   const inland = sectors.find((post) => post.cityId === 2);

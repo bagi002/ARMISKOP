@@ -1751,7 +1751,8 @@ component "Independence Service\n(proglasenje, rat/mirni odgovor, prolaz, split)
 component "Secession Unit Split\n(postotak jedinica -> vojska republike)" as SecessionSplit526
 component "Confederation Republic\n(nova clanica na federalnim celijama)" as ConfedRepublic528
 component "KF raspad +5 mira / posle rata\n+ stav clanice (REQ-SW-648/667/668)" as Collapse648
-Independence523 --> SecessionSplit526
+Independence523 --> SecessionSplit526 : pri otvaranju rata ili mirnom odgovoru
+Independence523 --> Mandate375 : foreign.consent (ratni procenat = mirni iz mandata - 5 p.p.)
 Independence523 --> ConfedRepublic528
 Independence523 --> ConfederationMemberRepository
 Independence523 --> Collapse648
@@ -1829,6 +1830,10 @@ component "foreign.consent / AI settle\n(INCOMING_KINDS)" as RightsDemandConsent
 component "Odnosi: tab Konfederacija\n(MemberConfederationPanel,\nConfederationOverviewPanel,\nConfederationMembersStanceCard,\nMemberStanceGauges)" as ObligationsUi646
 component "scenario.unMembers\n(applyScenarioUnMembers)" as UnMembers646
 RightsDemandFlow614 --> RightsDemand614
+component "aiRightsDemandService\n(vanredni zahtjev ima prednost nad izlaskom)" as RightsPriority199
+RightsDemandFlow614 --> RightsPriority199
+component "confederationMemberWarSyncService" as WarSyncRights199
+WarSyncRights199 --> RightsPriority199
 RightsDemandFlow614 --> PendingDecisions378 : createPendingDecision
 RightsDemandConsent614 --> Balance668
 Balance668 --> RightsDemand614 : re-export
@@ -1947,14 +1952,16 @@ Powers468 --> Detectors468 : states + vojna moc sveta
 ' REQ-SW-469: Mirnodopski raspored jedinica generala
 component "generalWorldRepository\n(mapa, jedinice, stateNames)" as World469
 component "generalMoveFightPlanner\n(bez sektora -> mir)" as MoveFight469
-component "generalPeacePlanner\n(gradovi + rezervni sastav garrison; REQ-SW-530)" as Peace469
+component "generalPeacePlanner\n(dostupni gradovi, plan garnizona, REQ-SW-530)" as Peace469
+component "generalPeacePosts\n(granicni prioritet: odnos <= -60 ili priprema)" as Posts206
+Peace469 --> Posts206
 component "generalAirPlanner\n(rebase mir/rat; REQ-SW-535)" as Air535
 Peace469 --> Air535
 component "unitOrderRepository\n(naredjenje move, issuedBy general)" as Orders469
 World469 --> MoveFight469 : svijet generala
-MoveFight469 --> Peace469 : slobodne jedinice (brigade rastavljene)
+MoveFight469 --> Peace469 : slobodni blokovi, priprema napada
 Peace469 --> MoveFight469 : jedinica -> grad
-MoveFight469 --> Orders469 : move na grad
+MoveFight469 --> Orders469 : garnizon u gradu
 
 ' REQ-SW-470/471: Vidovi vojske (KoV, RV i PVO, RM)
 component "ArmyGroupEditorModal\n(ArmyBranchField: Vid vojske)" as BranchUi470
@@ -1990,7 +1997,8 @@ TurnReadCacheSchema791 --> DB : sema
 NextTurnService --> ArmyViewScope793 : faza generala
 WarPrep474 --> WarPlanDb474 : save | clear
 DefenseGoals475 --> WarPlanDb474 : world.warPlan
-DefenseGoals475 --> Sectors474 : cilj prepare_attack
+DefenseGoals475 --> Sectors474 : prepare_attack kad mirnodopski raspored ne važi
+DefenseGoals475 --> Posts206 : prepare_attack u mirnodopskom rasporedu
 PremierTurn410 --> PhaseCache476 : withPhaseCache
 CabinetRunner424 --> PhaseCache476 : withPhaseCache (ustanak, prihvacena ponuda brisu)
 
@@ -2092,7 +2100,7 @@ component "General Planners\n(planReserveMoves: svoja teritorija umjesto radijus
 GeneralPlanners496 --> FormationMarch494
 
 ' REQ-SW-497: stabilan mirnodopski raspored i kupovina uz alternative
-component "General Peace Planner\n(sektor po najduzoj granici, ljepljivi blokovi 40 km; REQ-SW-497)" as PeacePlanner497
+note right of Peace469 : REQ-SW-497 čuva postojeća naredjenja za isti garnizon.
 component "General Market Service\n(buyBestAvailable: najbolja ponuda + do 3 alternative; REQ-SW-497)" as GeneralMarket497
 component "Procurement Compose Service\n(marza po cijeni prije vladinog popusta; REQ-SW-497)" as ProcCompose497
 GeneralMarket497 --> ProcCompose497
@@ -2807,6 +2815,8 @@ component "Contribute battalion\n(transfer + contingent loan)" as Contribute554
 component "Return expired/revoked\ncontingents" as Return554
 component "UN freeMap access\n(any held cell; REQ-SW-555)" as FreeMap555
 Peace554 --> Contribute554
+component "Izbor aktivne misije UN\n(rat, rezolucija, trajanje)" as PeaceChoice203
+PeaceChoice203 --> Contribute554 : resolutionId
 Contribute554 --> Return554
 FreeMap555 -[hidden]-> Peace554
 
@@ -2872,6 +2882,9 @@ component "GM government panel\n(nationalGoals)" as StateGoalsGm686
 StateGoalsScenario686 --> StateGoalsDb686
 StateGoalsScenario686 --> StateGoalsSched704
 StateGoalsSched704 --> StateGoalsSchedSvc704
+component "Popravka rasporeda postojeće BALKANIKE (REQ-SW-809)" as BalkanGoals809
+BalkanGoals809 --> StateGoalsSched704
+BalkanGoals809 --> StateGoalsDb686
 StateGoalsSchedSvc704 --> StateGoalsDb686
 StateGoalsDb686 --> FormStateKin705
 FormStateKin705 --> KinGov649
@@ -3221,6 +3234,8 @@ component "concessionPressurePolicy (shared)\n(mali ustupci -> brza teznja)" as 
 ForeignTurn434 --> Moment787
 Moment787 --> MomentData787
 Moment787 --> MomentPolicy787
+component "secessionForceService\n(direktne vojske KF, lojalnih clanica i republike)" as Force197
+Moment787 --> Force197 : trenutni odnos snaga
 ScheduleSvc670 --> Pressure788
 Pressure788 --> Schedule670
 component "Neutralna misija po ratu i opseg odbrane u ustanku" as UnPeace808
