@@ -7,6 +7,7 @@ import { planBattles } from './generalBattlePlanner.js';
 import { planPeaceDeployment } from './generalPeacePlanner.js';
 import { planGuerrillaMoves } from './generalGuerrillaPlanner.js';
 import { ARRIVED_KM, assignSectors, moveAction } from './generalSectorAssign.js';
+import { unPeaceOrders } from './unPeacePlanner.js';
 
 // general.moveFight (REQ-SW-392..394, REQ-SW-559): bitke, rezerva, dodjela sektorima i avijacija.
 
@@ -110,7 +111,8 @@ function planMoveFight(world, params) {
     ...assignSectors(world, regular, pool, params, { helpCap, fixedUnits, shortages }),
     ...reserveOrders(world, reserve)
   ];
-  if (!sectors.length && atPeace) actions.push(...peaceOrders(world, pool, goals, notes));
+  // UN u miru: tampon na zaristima umjesto teritorijalnog garnizona (REQ-SW-818).
+  if (!sectors.length && atPeace) actions.push(...(world.isUn ? unPeaceOrders(world, pool, notes) : peaceOrders(world, pool, goals, notes)));
   if (sectors.length) {
     const airPlan = planWarAirRebase(world, pool, regular);
     actions.push(...airPlan.actions);

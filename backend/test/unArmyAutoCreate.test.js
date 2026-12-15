@@ -54,3 +54,15 @@ test('prepareUnArmyGenerals kreira vojsku kad postoji mirovna misija', async () 
   assert.ok(result.notes.some((note) => note.includes('Automatski kreirana UN vojska')));
   assert.equal((await listUnArmies(simulationId)).length, 1);
 });
+
+test('prepareUnArmyGenerals drzi stalni UN sastav i bez mandata, uz regulisan budzet (#261)', async () => {
+  const { simulationId, unStateId } = await setupUnSim();
+  const result = await prepareUnArmyGenerals(simulationId);
+  assert.equal(result.armies, 1);
+  const [army] = await listUnArmies(simulationId);
+  const rows = await all(
+    "SELECT option_key, params_json FROM simulation_mandates WHERE state_id = ? AND post = ? AND option_key = 'general.buy';",
+    [unStateId, `general:${army.army_id}`]
+  );
+  assert.equal(JSON.parse(rows[0].params_json).budgetSharePercent, 15);
+});

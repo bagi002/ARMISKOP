@@ -12386,4 +12386,24 @@ class GeneralPeaceAirDefense817 <<module>> {
 GeneralPeacePlanner811 --> GeneralPeaceAirDefense817
 GeneralPeaceDistricts812 --> GeneralPeaceAirDefense817 : isAirDefenseUnit
 
+' REQ-SW-818, Issue #261
+class UnHotspotPolicy818 <<module>> {
+  +planUnHotspots(world) : [{ key, kind, score, label, cityIds }]
+}
+class UnPeacePlanner818 <<module>> {
+  +unPeaceOrders(world, pool, notes) : actions
+}
+class UnForcePolicy818 <<module>> {
+  +resolveUnForceTarget(world) : { hotspots, units }
+  +planUnForceUnits(army, world, isObtainable) : { units, target }
+}
+class UnRiskCityRepository818 <<repository>> {
+  +loadUnRiskCities(simulationId)
+  +selectRiskCities(input)
+}
+UnPeacePlanner818 --> UnHotspotPolicy818
+UnForcePolicy818 --> UnHotspotPolicy818
+GeneralForceMix ..> UnForcePolicy818 : world.isUn
+GeneralMoveFightPlanner ..> UnPeacePlanner818 : world.isUn u miru
+
 @enduml

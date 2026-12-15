@@ -859,6 +859,14 @@ Opsezi parametara pri rucnom dodavanju proizvoda kompaniji (cena nema nezavisan 
       u ratu za nezavisnost UN ne moze stati na stranu drzave od koje se druga strana otcijepila, a otcijepljenu moze braniti;
       UN vojske uvijek vodi AI general, a ciljevi dolaze iz mandata (bez mandata nema napada);
       usvajanje mandata ili mirovne misije automatski otvara UN vojsku ako je nema (REQ-SW-558, "UN Force")
+    - UN vojska u miru i ratu (REQ-SW-818, #261): UN uvijek ima stalni mali sastav ("UN Force" nastaje i bez mandata);
+      general UN trosi budzet regulisano (kupovina najvise 15%, plate 10%, modernizacija 10% raspolozivog po potezu);
+      sastav su lake mirovne snage (pjesadija i mehanizovana, bez trke u naoruzanju i bez obaveznih RV/PVO):
+      3 jedinice u miru + 2 po zaristu, najvise 12;
+      zarista su aktivni rat stranih drzava, napeti susjedi (odnos -50 ili losiji) i gradovi sa rizikom ustanka
+      (manjina od bar 35% cija maticna drzava ima odnos -20 ili losiji sa drzavom grada);
+      bez zarista sastav ceka u baznom gradu, a sa zaristima se postepeno grupise u tampon gradove clanica uz granicu
+      (najvise trecina sastava krece u jednom potezu, rat se ne ceka); u ratu sa mandatom vaze ciljevi mandata
     - mirovna misija (REQ-SW-554): odredba omogucava clanicama da posalju bataljon pod UN komandu na N poteza; po isteku ili ukidanju se vraca;
       UN snage se na mapi kreću slobodno (REQ-SW-555), a u borbu ulaze samo uz mandat
     - mere sa parametrima (REQ-SW-148..151); svaka navodi 1-20 aktivnih clanica:
