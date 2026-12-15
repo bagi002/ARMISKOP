@@ -1751,7 +1751,8 @@ component "Independence Service\n(proglasenje, rat/mirni odgovor, prolaz, split)
 component "Secession Unit Split\n(postotak jedinica -> vojska republike)" as SecessionSplit526
 component "Confederation Republic\n(nova clanica na federalnim celijama)" as ConfedRepublic528
 component "KF raspad +5 mira / posle rata\n+ stav clanice (REQ-SW-648/667/668)" as Collapse648
-Independence523 --> SecessionSplit526
+Independence523 --> SecessionSplit526 : pri otvaranju rata ili mirnom odgovoru
+Independence523 --> Mandate375 : foreign.consent (ratni procenat = mirni iz mandata - 5 p.p.)
 Independence523 --> ConfedRepublic528
 Independence523 --> ConfederationMemberRepository
 Independence523 --> Collapse648

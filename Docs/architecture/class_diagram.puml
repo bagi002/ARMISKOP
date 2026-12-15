@@ -8070,6 +8070,11 @@ IndependenceService523 ..> ConfederationMemberWarSyncService694 : respond war ->
 class SecessionUnitSplitRepository526 {
   +applySecessionUnitSplits(simulationId, params)
 }
+class IndependenceCrisisRepository200 {
+  +markCrisisWar(crisisId, { warId, responseTurn, splitPercent, targetArmyId })
+}
+IndependenceService523 --> SecessionUnitSplitRepository526 : podjela pri ratu i miru
+IndependenceService523 --> IndependenceCrisisRepository200 : upis rata i primijenjene podjele
 class ConfederationRepublicRepository528 {
   +createConfederationRepublic(simulationId, confederationStateId, payload)
   +assignConfederationTerritory(simulationId, payload)

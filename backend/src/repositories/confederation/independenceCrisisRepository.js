@@ -116,11 +116,11 @@ async function updateCrisisPendingDecision(crisisId, pendingDecisionId) {
   await run('UPDATE simulation_independence_crises SET pending_decision_id = ? WHERE id = ?;', [pendingDecisionId, crisisId]);
 }
 
-async function markCrisisWar(crisisId, { warId, responseTurn }) {
+async function markCrisisWar(crisisId, { warId, responseTurn, splitPercent, targetArmyId }) {
   await run(
     `UPDATE simulation_independence_crises
-     SET status = ?, war_id = ?, response_turn = ? WHERE id = ?;`,
-    [INDEPENDENCE_STATUS.WAR, warId, responseTurn, crisisId]
+     SET status = ?, war_id = ?, response_turn = ?, split_percent = ?, target_army_id = ? WHERE id = ?;`,
+    [INDEPENDENCE_STATUS.WAR, warId, responseTurn, splitPercent, targetArmyId, crisisId]
   );
 }
 
