@@ -5489,4 +5489,10 @@ Birth820 -> Debit820 : KIN_BIRTH_INVESTMENT (kasa Spoljne obaveze)
 participant "exileKinGrowthService" as Exile820
 Exile820 -> Exile820 : planExileKinGrowth(balance = kasa Spoljne obaveze)
 
+' REQ-SW-821: vise vlada u egzilu (Issue #272)
+participant "kinGovernmentService" as KinGov821
+participant "kinSupportContext" as Kin821
+KinGov821 -> Kin821 : resolveHostBlocker (jedna vlada po drzavi dijaspore)
+KinGov821 -> Kin821 : movementByHost.get(targetStateId) -> vlada koja vodi ustanak ili nova
+
 @enduml

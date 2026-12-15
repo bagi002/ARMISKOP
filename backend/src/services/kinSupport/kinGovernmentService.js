@@ -17,7 +17,7 @@ import { loadEconomySimulation } from '../simulationEconomyService.js';
 import { parsePositiveInteger } from '../simulationEconomyValidation.js';
 import { executeUprising, loadUprisingContext } from '../simulationUprisingService.js';
 import { conflictError, validationError } from '../warErrors.js';
-import { loadKinSituation, loadSponsor } from './kinSupportContext.js';
+import { loadKinSituation, loadSponsor, resolveHostBlocker } from './kinSupportContext.js';
 import { assertHostCandidate, listHostCandidates } from './kinHostCandidates.js';
 
 const MAX_NAME_LENGTH = 80;
@@ -60,7 +60,8 @@ async function foundExileGovernment(simulationIdValue, stateIdValue, payload) {
   const amount = readAmount(payload?.amount, EXILE_GOVERNMENT_MIN_FUND);
   const hostStateId = parsePositiveInteger(payload?.hostStateId, 'Drzava dijaspore');
   return inWriteTransaction(simulationIdValue, stateIdValue, async (simulationId, sponsor) => {
-    const { foreignCities, foundBlocker } = await loadKinSituation(simulationId, sponsor);
+    const situation = await loadKinSituation(simulationId, sponsor);
+    const { foreignCities } = situation;
     const host = assertHostCandidate(await listHostCandidates(simulationId, sponsor, foreignCities), hostStateId);
     if (!host) {
       throw validationError(
@@ -68,7 +69,7 @@ async function foundExileGovernment(simulationIdValue, stateIdValue, payload) {
         'host_state_invalid'
       );
     }
-    const movement = await createMovement(simulationId, sponsor, payload?.name, foundBlocker, host.stateId, payload?.control);
+    const movement = await createMovement(simulationId, sponsor, payload?.name, resolveHostBlocker(situation, host.stateId), host.stateId, payload?.control);
     await payMovement(simulationId, sponsor, movement, amount);
     return { movementStateId: movement.id, hostStateId: host.stateId, control: movement.control };
   });
@@ -108,10 +109,12 @@ async function launchSponsoredUprising(simulationIdValue, stateIdValue, payload,
       : SPONSORED_UPRISING_SHARE
   };
   return inWriteTransaction(simulationIdValue, stateIdValue, async (simulationId, sponsor) => {
-    const { activeMovement, foundBlocker } = await loadKinSituation(simulationId, sponsor);
-    if (activeMovement) await assertMovementAccepts(simulationId, sponsor, activeMovement, targetStateId);
-    const movement = activeMovement
-      ?? await createMovement(simulationId, sponsor, payload?.name, foundBlocker, targetStateId, payload?.control);
+    // Ustanak vodi vlada u egzilu sa jurisdikcijom nad ciljnom drzavom; bez nje nastaje nova (Issue #272).
+    const situation = await loadKinSituation(simulationId, sponsor);
+    const existing = situation.movementByHost.get(targetStateId) ?? null;
+    if (existing) await assertMovementAccepts(simulationId, sponsor, existing, targetStateId);
+    const movement = existing
+      ?? await createMovement(simulationId, sponsor, payload?.name, resolveHostBlocker(situation, targetStateId), targetStateId, payload?.control);
     const target = (await loadUprisingContext(simulationId, movement.id, options))
       .targets.find((entry) => entry.stateId === targetStateId);
     if (!target) throw validationError('Izabrana drzava nema grad u kojem je tvoja nacionalnost vecina.', 'uprising_target_invalid');

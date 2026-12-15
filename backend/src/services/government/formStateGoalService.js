@@ -83,7 +83,9 @@ async function planForState(simulationId, stateId) {
   return planFormStateKinAction({
     goals,
     stateNameKeys: await loadStateNameKeys(simulationId),
-    foundBlocker: situation.foundBlocker,
+    // AI drzava i dalje vodi jednu vladu u egzilu; vise vlada (po jurisdikciji) bira samo igrac (Issue #272).
+    foundBlocker: situation.foundBlocker
+      ?? (situation.activeMovement ? `Vec finansiras vladu u egzilu ${situation.activeMovement.name}.` : null),
     activeMovement: situation.activeMovement
       ? {
         id: situation.activeMovement.id,

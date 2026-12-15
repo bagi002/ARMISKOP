@@ -12425,4 +12425,10 @@ class ForeignBirthShareService820 <<service>> {
 }
 ForeignBirthShareService820 --> StateExpensePolicy820 : kasa Spoljne obaveze
 
+' REQ-SW-821, Issue #272
+class KinSupportContext821 <<service>> {
+  +loadKinSituation(simulationId, sponsor) : { foreignCities, movements, activeMovement, movementByHost, foundBlocker }
+  +resolveHostBlocker(situation, hostStateId)
+}
+
 @enduml
