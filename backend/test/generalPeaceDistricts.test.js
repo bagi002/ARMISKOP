@@ -96,3 +96,16 @@ test('grupisanje u miru: brigada od jedinica istog okruga i preko 150 km, ali ne
   const sorted = groups.map(({ memberIds }) => [...memberIds].sort()).sort((left, right) => left[0] - right[0]);
   assert.deepEqual(sorted, [[1, 2, 3], [4, 5, 6]]);
 });
+
+test('Issue #246: ostatak okruga cini manju brigadu, a visak se pripaja najblizoj brigadi drugog okruga', () => {
+  const units = [1, 2, 3].map((id) => unit(id, BASE, 'infantry', { parentId: 90 }))
+    .concat([unit(4, BASE), unit(5, BASE, 'artillery'), unit(6, BASE, 'artillery')]);
+  const world = buildWorld(units, [{ id: 90, parentId: GROUND, type: 'holding', isDefault: false, isBranch: false }]);
+  ['Prijestonica', 'Zapad sjever', 'Zapad jug', 'Istok centar', 'Istok sjever', 'Istok jug']
+    .forEach((name, index) => { units[index].order = garrison(world, name); });
+  const actions = planHierarchy(armyOf(world), world);
+  const local = actions.filter(({ kind }) => kind === 'group').map(({ memberIds }) => [...memberIds].sort());
+  assert.deepEqual(local, [[4, 5]], 'ostatak okruga cini manju brigadu (manevarska + jedna podrska)');
+  const attached = actions.filter(({ kind, parentGroupId }) => kind === 'attach' && parentGroupId === 90).map(({ groupId }) => groupId);
+  assert.deepEqual(attached, [6], 'preostala podrska ide u najblizu brigadu drugog okruga');
+});

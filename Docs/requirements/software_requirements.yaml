@@ -15082,3 +15082,12 @@
     Nova jedinica se grupise tek kad dobije garnizon (REQ-SW-811).
     (6) Pregled poteza navodi broj okruga, sjedista i broj jedinica po
     okrugu, a reorganizacija koliko jedinica je bez brigade u okrugu.
+    (7) Issue #246: drzava nastoji da su joj kopnene jedinice uvijek
+    grupisane. Ostatak slobodnih jedinica okruga (bar 2) cini manju brigadu
+    (prvo manevarske, pa podrska dok sastav odgovara brigadi, npr. pjesadija
+    i artiljerija ili dvije artiljerije). Jedinica koja ni tada nema
+    partnera pripaja se najblizoj nepopunjenoj brigadi bilo kog okruga (pa
+    punoj kao peta), a raspored je seli u okrug te brigade. (8) Issue #246:
+    divizija i armija ne nastaju i ne primaju clana ako bi im garnizoni bili
+    razmaknuti vise od dvostrukog radijusa nivoa (inace bi se iz poteza u
+    potez formirale i rasformirale); avijacija vezana za baze je izuzeta.

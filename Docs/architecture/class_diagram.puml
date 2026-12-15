@@ -12311,4 +12311,16 @@ GeneralPeacePlanner811 --> GeneralPeaceDistricts812
 GeneralPeacePlanner811 --> GeneralPeaceDistrictAssign812
 GeneralHierarchyPlanner811 --> GeneralPeaceDistricts812 : districtKey (brigada u okrugu)
 
+
+' REQ-SW-812 (7)(8), Issue #246: uvijek grupisane jedinice
+class GeneralHierarchyDistricts812 <<module>> {
+  +annotateDistricts(tree, model)
+  +resolveHierarchyDistricts(world, atPeace)
+  +formDistrictGroups(ctx, loose, { fits, emit, isManeuver, maxChildren })
+  +withinSpread(ctx, nodes, formationLevel)
+  +maxSpreadKm(world, cells)
+}
+GeneralHierarchyPlanner811 --> GeneralHierarchyDistricts812
+GeneralHierarchyDistricts812 --> GeneralPeaceDistricts812
+
 @enduml
