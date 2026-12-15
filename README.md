@@ -1769,7 +1769,9 @@ Kada su ukljucene sve opcije upravljanja, drzava sama radi i radnje koje je rani
 - Nema perioda cekanja (REQ-SW-786): i vracena republika moze odmah ponovo proglasiti nezavisnost. Sprecava je samo
   bitka u ratu u kojem ucestvuje i konfederacija.
 - AI republika bira pogodan trenutak (REQ-SW-787): druga clanica je otisla u zadnja 4 poteza ili ratuje za nezavisnost,
-  KF je u ratu ili nema nadmoc 1.2x. Uz zelju od 70% tada proglasava odmah. Vracena republika ceka novu priliku.
+  KF je u ratu ili nema nadmoc 1.2x. Uz zelju od bar 70% i odnos ispod 30 tada proglasava odmah. Poslije
+  prisilnog povratka AI koristi priliku tek kad je poznat odnos snaga ispod 1.2; dogadjaji do poteza povratka
+  ne daju novu priliku. Procjena koristi trenutne poene direktnih vojski KF i lojalnih clanica.
 - Sto KF manje popusta (visok doprinos, bez vojske i UN), zelja za nezavisnoscu iznad 50% brze raste i ide do 20
   bodova iznad istorijskog cilja (REQ-SW-788).
 - Popravka zatecene partije BALKANIKA (253): `node backend/scripts/repairCroatiaWar253.js` (plan), sa `--apply` upis

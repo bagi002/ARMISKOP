@@ -4,12 +4,12 @@ import {
   findLastReintegrationTurn, listConfederationWars, listOtherSecessions
 } from '../../repositories/confederation/secessionOpportunityRepository.js';
 import { findSimulationTurnNumber } from '../../repositories/simulationCityRepository.js';
-import { loadSecessionForce } from './secessionForceService.js';
+import { loadSecessionStrength } from './secessionForceService.js';
 
 // Pogodan trenutak za AI republiku (REQ-SW-787). Igrac ne prolazi kroz ovu procjenu: proglasava kada zeli.
 
 async function loadForceRatio(simulationId, confederationId, republicId) {
-  const { federalPoints, republicPoints } = await loadSecessionForce(simulationId, confederationId, republicId);
+  const { federalPoints, republicPoints } = await loadSecessionStrength(simulationId, confederationId, republicId);
   return republicPoints > 0 ? federalPoints / republicPoints : null;
 }
 
@@ -22,7 +22,7 @@ async function loadSecessionMoment(simulationId, confederationId, republicId) {
     turnNumber: await findSimulationTurnNumber(simulationId),
     returnedTurn
   };
-  // Odnos snaga se ucitava samo kada nema dogadjaja koji je vec prilika.
+  // Za prvi izlazak dovoljan je dogadjaj. Vracena republika uvijek procjenjuje snagu.
   const opportunity = findSecessionOpportunity(context)
     ?? findSecessionOpportunity({ ...context, forceRatio: await loadForceRatio(simulationId, confederationId, republicId) });
   return { opportunity, waiting: returnedTurn !== null && !opportunity };

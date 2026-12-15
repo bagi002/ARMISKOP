@@ -5271,7 +5271,9 @@ Stance788 -> Pressure788 : advanceStanceUnderPressure (stav, raspored, doprinos,
 Pressure788 --> Stance788 : visi cilj i brzi rast zelje
 Foreign787 -> Moment787 : planOpportuneSecession(republika, clanstvo)
 Moment787 -> Events787 : druga otcjepljenja, ratovi KF, potez povratka
-Moment787 -> Moment787 : findSecessionOpportunity (bez dogadjaja: odnos snaga)
+participant "secessionForceService" as Force197
+Moment787 -> Force197 : direktni vojni poeni (vracena republika ili nema dogadjaja)
+Moment787 -> Moment787 : findSecessionOpportunity (poslije povratka: odnos < 1.2)
 alt prilika, zelja >= 70% i odnos < 30
   Foreign787 -> Declare786 : proglasenje odmah
 else vracena republika bez nove prilike

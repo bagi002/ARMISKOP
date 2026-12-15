@@ -3223,6 +3223,8 @@ component "concessionPressurePolicy (shared)\n(mali ustupci -> brza teznja)" as 
 ForeignTurn434 --> Moment787
 Moment787 --> MomentData787
 Moment787 --> MomentPolicy787
+component "secessionForceService\n(direktne vojske KF, lojalnih clanica i republike)" as Force197
+Moment787 --> Force197 : trenutni odnos snaga
 ScheduleSvc670 --> Pressure788
 Pressure788 --> Schedule670
 component "Neutralna misija po ratu i opseg odbrane u ustanku" as UnPeace808
