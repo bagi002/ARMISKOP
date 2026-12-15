@@ -10974,7 +10974,7 @@
     Ekran mape zauzima cijeli prostor ljuske partije (bez kartice i
     naslova; ime partije je u HUD-u). Preko mape plutaju: traka alata u
     mono fontu (Drzave/Konfederacije, Gradovi, Detalji, Gradi bazu,
-    Legenda, broj celija), legenda kao panel igre sa vlasnicima u bojama
+    Jedinice, Legenda, broj celija), legenda kao panel igre sa vlasnicima u bojama
     igraca i AI drzavama, i plutajuci paneli u stilu GamePanel: izabrana
     jedinica (naredjenja kao ranije), gradnja vazduhoplovne baze i novi
     panel izabrane drzave (teritorija, broj gradova, glavni grad, "Otvori
@@ -10985,7 +10985,12 @@
     gradnju baze, izbor jedinica, panel drzave/grada; tek kada na mapi
     nema sta da se zatvori, Esc otvara meni pauze ljuske. Sve postojece
     akcije (naredjenja, bitke, baze, zum, dubina jedinica, fokus jedinice
-    iz ?unit=) rade kao ranije.
+    iz ?unit=) rade kao ranije. Prekidač „Jedinice“ kraj „Detalji“ podrazumijevano
+    je uključen. Kad je isključen, ne prikazuju se oznake jedinica, rute ni
+    domet izabrane jedinice; skrivena jedinica nije dostupna za izbor klikom
+    ili okvirom. Teritorije, gradovi i drugi slojevi imaju vlastiti prikaz.
+    Skrivanjem se poništava izbor i nedovršen unos cilja. Otvaranje određene
+    jedinice preko ?unit= ponovo uključuje prikaz.
 
 - id: REQ-SW-587
   name: Drzava, grad, gradovi i fabrike u stilu dosijea (UI-06)

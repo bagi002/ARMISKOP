@@ -86,6 +86,7 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   i Fabrike sortiraju klikom na zaglavlje, prvi klik bira red, a drugi (ili Enter) otvara grad
 - Mapa kao glavni ekran (REQ-SW-586): mapa puni prostor partije; traka alata, legenda i paneli (jedinica, drzava, grad)
   plutaju preko nje; klik na grad otvara panel sa "Otvori grad"; Esc zatvara panele, a tek onda otvara pauzu
+  Na traci uz „Detalji“, dugme „Jedinice“ uključuje ili isključuje oznake jedinica pri pregledu mape.
 - Magla rata i mapa za igraca (REQ-SW-616): u SP i MP mapa (i API) pokazuje tudje jedinice, baze i bitke samo u
   vidokrugu (tvoja teritorija +2 polja, jedinice +3, baze +5, tvoje bitke; konfederacija dijeli vidokrug); ostalo kopno
   je zatamnjeno, granice i gradovi ostaju poznati (napredak tudjih bitaka van vidokruga se ne vidi). GM i GM multiplayer nemaju maglu.

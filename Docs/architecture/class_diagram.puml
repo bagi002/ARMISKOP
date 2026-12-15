@@ -10379,7 +10379,9 @@ class MapScreenUi586 <<module>> {
 class UseMapEscape586 <<hook>> {
   keydown u capture fazi; zaustavlja Esc prije menija pauze
 }
-class UseMapViewPreferences586 <<hook>>
+class UseMapViewPreferences586 <<hook>> {
+  +areUnitsVisible, setUnitsVisible(visible)
+}
 class SimulationMapView586 <<React>> {
   CanvasMapFrame + MapToolbar + MapLegend + MapSelectionPanel | MapUnitPanel | MapAirBasePanel
 }
