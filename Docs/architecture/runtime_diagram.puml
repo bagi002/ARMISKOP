@@ -3888,6 +3888,13 @@ M585 --> E585 : nova moja mapa; ugradjena ostaje ista
 actor "Igrac" as P586
 participant "Mapa (SimulationMapView)" as V586
 participant "Ljuska (GameShell)" as S586
+P586 -> V586 : prekidač Jedinice
+alt jedinice skrivene
+  V586 -> V586 : zatvori meni i poništi nedovršen izbor cilja
+  V586 --> P586 : mapa bez oznaka i ciljeva jedinica
+else jedinice prikazane
+  V586 --> P586 : oznake dostupne za prikaz i izbor
+end
 P586 -> V586 : klik na drzavu / grad
 V586 --> P586 : plutajuci panel (Otvori drzavu / Otvori grad za vlasnika)
 P586 -> V586 : Esc

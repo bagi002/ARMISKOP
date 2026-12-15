@@ -2468,7 +2468,7 @@ component "Osnova nove mape (ugradjena -> POST nova;\nmoja: PUT ili Sacuvaj kao 
 MapBasedOn585 --> MapLibrary585
 
 ' REQ-SW-586: mapa kao glavni ekran
-component "Mapa preko cijelog ekrana (traka alata, legenda,\npaneli jedinice / drzave / grada, Esc; REQ-SW-586)" as MapScreen586
+component "Mapa preko cijelog ekrana (traka alata, legenda,\npaneli jedinice / drzave / grada, Esc; prekidač Jedinice; REQ-SW-586)" as MapScreen586
 MapScreen586 --> MpProvider228 : ownsState
 
 

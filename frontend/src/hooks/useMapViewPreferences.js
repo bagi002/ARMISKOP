@@ -25,6 +25,7 @@ function writeFlag(key, value) {
 function useMapViewPreferences() {
   const [mode, setMode] = useState('states');
   const [areCitiesVisible, setCitiesVisible] = useState(true);
+  const [areUnitsVisible, setUnitsVisible] = useState(true);
   const [areDetailsVisible, setDetailsVisible] = useState(() => readFlag(DECOR_STORAGE_KEY));
   const [areCityBordersVisible, setCityBordersVisible] = useState(() => readFlag(CITY_BORDERS_STORAGE_KEY, false));
   const [isLegendVisible, setLegendVisible] = useState(() => readFlag(LEGEND_STORAGE_KEY));
@@ -36,6 +37,8 @@ function useMapViewPreferences() {
     mode,
     setMode,
     areCitiesVisible,
+    areUnitsVisible,
+    setUnitsVisible,
     areDetailsVisible,
     areCityBordersVisible,
     isLegendVisible,
