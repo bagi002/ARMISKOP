@@ -15185,3 +15185,34 @@
     radijus razmaka (organizuju se na nivou cijele zemlje), pa razbacani
     bataljoni PVO i dalje cine brigadu PVO. (4) Pregled poteza navodi broj
     bataljona PVO i gradova koje pokrivaju.
+
+- id: REQ-SW-818
+  name: UN vojska u miru i ratu - stalni sastav, regulisan budzet i tampon na zaristima
+  status: In Review
+  refines: REQ-020
+  description: >
+    Issue #261. UN je bio neaktivan: vojska je nastajala tek uz mandat, a
+    general je trosio UN trezor bez ogranicenja. (1) UN uvijek ima vojsku
+    (stalni mali sastav): priprema UN generala kreira "UN Force" cim postoji
+    UN entitet, i bez mandata ili mirovne misije (prosiruje REQ-SW-558).
+    (2) Regulisan budzet: general UN dobija svoje parametre (kupovina
+    najvise 15% raspolozivog budzeta, sigurnosna rezerva 20 poteza, najvise
+    3 jedinice iz viska; regrutacija 10%; modernizacija 10%). (3) Sastav
+    UN su lake mirovne snage: 70% pjesadija, 30% mehanizovana, bez trke u
+    naoruzanju, vodstva, rasta iz viska i obaveznih RV/PVO; cilj je 3
+    jedinice u miru + 2 po zaristu, najvise 12, najvise 2 nove jedinice po
+    planu. (4) Zarista (unHotspotPolicy): aktivni rat dvije strane drzave
+    (ocjena 3), napeti susjedi sa zajednickom granicom i odnosom -50 ili
+    losijim (ocjena 1..2, ne clanice iste konfederacije) i gradovi sa
+    rizikom ustanka (ocjena 1..2): manjina od bar 35% cija maticna drzava
+    ima odnos -20 ili losiji sa drzavom grada. Tampon gradovi su gradovi
+    clanica UN na obje strane granice u pojasu 80 km (do 3, bez grada u
+    pojasu najblizi do 200 km); za rizik ustanka sam grad. (5) U miru (bez
+    sektora mandata) UN ne pravi teritorijalni garnizon: bez zarista sve
+    jedinice cekaju u baznom gradu; sa zaristima se jedinice dijele srazmjerno
+    ocjeni (svako izabrano zariste bar jednu), postojeci garnizon na tamponu
+    se zadrzava, a najvise trecina sastava (zaokruzeno navise) dobija novi
+    nalog u jednom potezu - za rat bez ogranicenja. (6) U ratu sa mandatom
+    vaze ciljevi mandata (REQ-SW-552, REQ-SW-782); bez mandata UN ne ulazi u
+    borbu. (7) Pregled poteza navodi zarista, raspodjelu tampona i broj
+    zadrzanih, novih i odlozenih naloga.

@@ -3337,4 +3337,13 @@ component "generalPeaceAirDefense\n(PVO po cijeloj zemlji, nezavisno od KoV)" as
 Peace811 --> Pvo817
 Dist812 --> Pvo817 : PVO se ne broji u okruge
 
+' REQ-SW-818, Issue #261
+component "unHotspotPolicy\n(rat, napeti susjedi, rizik ustanka)" as UnHot818
+component "unPeacePlanner\n(stalni sastav u bazi, tampon na zaristima)" as UnPeace818
+component "unForcePolicy\n(lake mirovne snage: 3 + 2 po zaristu)" as UnForce818
+component "unRiskCityRepository\n(manjina >= 35%, neprijateljska matica)" as UnRisk818
+UnPeace818 --> UnHot818
+UnForce818 --> UnHot818
+UnRisk818 --> UnHot818 : world.unRiskCities
+
 @enduml

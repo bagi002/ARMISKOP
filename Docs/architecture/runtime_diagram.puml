@@ -5460,4 +5460,17 @@ Peace812 -> Peace812 : KoV po okruzima (PVO se ne broji u okruge)
 Peace812 -> Pvo817 : planAirDefenseDeployment (prijestonica, pa najdalji grad; zadrzi garnizon)
 Hier812 -> Higher816 : markAirBranch (RV i PVO bez okruga i radijusa)
 
+' REQ-SW-818: UN vojska u miru i ratu (Issue #261)
+participant "unArmyGeneralService" as UnGen818
+participant "generalWorldRepository" as UnWorld818
+participant "unPeacePlanner" as UnPeace818
+participant "unHotspotPolicy" as UnHot818
+participant "unForcePolicy" as UnForce818
+UnGen818 -> UnGen818 : ensureUnArmyExists (uvijek, stalni sastav)
+UnGen818 -> UnGen818 : enableUnArmyGeneral (UN_GENERAL_PARAMS: 15% / 10% / 10%)
+UnWorld818 -> UnWorld818 : isUn, relationOf, loadUnRiskCities
+UnForce818 -> UnHot818 : planUnHotspots -> cilj 3 + 2 po zaristu (max 12)
+UnPeace818 -> UnHot818 : planUnHotspots (ocjena, tampon gradovi)
+UnPeace818 -> UnPeace818 : quotas, assignSlots, paceMoves (trecina po potezu, rat odmah)
+
 @enduml

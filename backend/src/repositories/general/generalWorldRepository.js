@@ -18,6 +18,7 @@ import {
 } from './generalWorldShared.js';
 import { loadSecessionMilitaryPressure } from '../../services/confederation/confederationSecessionMilitaryService.js';
 import { loadGuerrillaWorld } from './generalGuerrillaWorld.js';
+import { loadUnRiskCities } from '../un/unRiskCityRepository.js';
 
 // Svijet planera generala (REQ-SW-391..394): mapa, jedinice sa snagom i naredjenjima, bitke vojske i ciljevi.
 // Skupi dijeljeni citanja idu kroz phase cache (REQ-SW-476/562).
@@ -96,7 +97,8 @@ async function loadGeneralWorld(simulationId, armyId) {
   let enemyStates = resolveEnemyStates(movement.relations, stateId);
   const [stateRow] = await all('SELECT COALESCE(is_un_entity, 0) AS is_un FROM simulation_states WHERE id = ?;', [stateId]);
   // UN: neprijatelji/saveznici i prolaz samo iz vazecih mandata rezolucija (REQ-SW-552).
-  if (Number(stateRow?.is_un) === 1) {
+  const isUn = Number(stateRow?.is_un) === 1;
+  if (isUn) {
     const access = await resolveUnMandateAccess(simulationId);
     enemyStates = new Set(access.enemyIds);
     relations = {
@@ -117,7 +119,9 @@ async function loadGeneralWorld(simulationId, armyId) {
   return {
     simulationId, armyId: Number(armyId), stateId, armyName: army.name, grid: context.grid, holderByCell: context.holderByCell,
     relations, ownStates, enemyStates,
-    relationOf: enemyStates.size === 0 ? await loadRelationLookup(simulationId) : null,
+    relationOf: enemyStates.size === 0 || isUn ? await loadRelationLookup(simulationId) : null,
+    isUn,
+    unRiskCities: isUn ? await loadUnRiskCities(simulationId) : [],
     confederationOf: new Map([...movement.membersOf].flatMap(([confederationId, members]) => (
       [...members].map((memberId) => [Number(memberId), Number(confederationId)])
     ))),
