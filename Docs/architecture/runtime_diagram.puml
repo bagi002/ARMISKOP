@@ -5102,6 +5102,17 @@ Planner813 -> Policy813 : resolveConfederationUniversityWeights (cilj | clampToG
 Planner813 --> Focus813 : planirane tezine + broj autonomnih
 Balance755 -> Policy813 : grantUniversityControl (najvise jedan stepen)
 
+' REQ-SW-814: editor usmjerenja pod smjernicama KF (Issue #252)
+participant "SimulationCityPage" as CityPage814
+participant "educationTargetService" as Target814
+participant "UniversityFocusEditor" as Editor814
+CityPage814 -> Target814 : confederationPayer.universityGuidance (loadUniversityGuidance)
+Target814 -> Target814 : resolveEducationTarget(KF, parametri education.focus KF)
+Target814 --> CityPage814 : { target, tolerance: 3 } | null
+CityPage814 -> Editor814 : guidance
+Editor814 -> Editor814 : resolveGuidanceBounds + fitToGuidance (klizaci, brza usmjerenja)
+Focus813 -> Target814 : resolveEducationTarget (isti proracun pri obradi poteza)
+
 ' REQ-SW-760 / 763: otcjepljenje, rat i mir
 participant "Republika" as Republic760
 participant "foreignIndependenceConsent" as Consent760

@@ -127,3 +127,7 @@
 .university-focus-weight { color: var(--ui-dim); text-align: right; font-variant-numeric: tabular-nums; }
 .university-focus-share { text-align: right; font-variant-numeric: tabular-nums; }
 .university-focus-actions { display: flex; gap: 0.5rem; }
+
+/* Smjernice KF u editoru usmjerenja (REQ-SW-814, #252). */
+.university-focus-rows.has-guidance li { grid-template-columns: 9.5rem minmax(0, 1fr) 1.5rem 3rem 6.5rem; }
+.university-focus-guidance { color: var(--ui-gold); font-variant-numeric: tabular-nums; white-space: nowrap; }
