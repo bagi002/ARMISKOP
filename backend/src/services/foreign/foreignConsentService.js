@@ -87,7 +87,7 @@ async function decideDecision(simulationId, decision, params, relationOf) {
       memberPowerBias: demander?.powerBias,
       memberStrength: strengths.get(Number(payload.memberId)),
       // Velicina ustupka: trenutna prava clanice i vojska KF (REQ-SW-744).
-      currentRules: demander ? { unAllowed: demander.unAllowed, armyAllowed: demander.armyAllowed, armyLimit: demander.armyLimit, weaponLimits: demander.weaponLimits } : null,
+      currentRules: demander ? { unAllowed: demander.unAllowed, armyAllowed: demander.armyAllowed, armyLimit: demander.armyLimit, weaponLimits: demander.weaponLimits, universityControl: demander.universityControl } : null,
       confederationSoldiers: await countStateSoldiers(simulationId, decision.stateId),
       confederationWeapons: await countStateWeapons(simulationId, decision.stateId),
       memberStances: members,

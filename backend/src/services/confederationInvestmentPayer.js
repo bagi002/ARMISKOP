@@ -1,5 +1,7 @@
 import { resolveGovernmentCostFactors } from '../../../shared/government/index.js';
+import { resolveUniversityControl } from '../../../shared/confederation/universityControlPolicy.js';
 import { findConfederationOfState } from '../repositories/confederationMembershipRepository.js';
+import { findMemberRules } from '../repositories/confederation/confederationRulesRepository.js';
 import { findStateBudget } from '../repositories/simulationCityRepository.js';
 import { loadStateGovernmentBonuses } from '../repositories/simulationGovernmentBonusRepository.js';
 import { loadPotBalances } from '../repositories/simulationStateBudgetPotRepository.js';
@@ -25,7 +27,9 @@ async function loadConfederationPayer(simulationId, stateId) {
     ...confederation,
     budget: await findStateBudget(confederation.id),
     budgetPots: await loadPotBalances(confederation.id),
-    governmentCostFactors: resolveGovernmentCostFactors(await loadStateGovernmentBonuses(confederation.id))
+    governmentCostFactors: resolveGovernmentCostFactors(await loadStateGovernmentBonuses(confederation.id)),
+    // Ko usmjerava univerzitete grada clanice (REQ-SW-813).
+    universityControl: resolveUniversityControl(await findMemberRules(simulationId, stateId))
   };
 }
 

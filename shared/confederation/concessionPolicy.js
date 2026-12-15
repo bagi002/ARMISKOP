@@ -3,6 +3,7 @@
 // koracima srazmjerno vojsci KF i nikad ne prelazi mali dio vojske KF; UN i vojska bez ogranicenja
 // se nikad ne daju kao kontra. scale 0..1 je spremnost KF iz bargainingPolicy (REQ-SW-745).
 import { effectiveWeaponLimits, grantWeaponLimits, sameWeaponLimits } from './weaponLimitPolicy.js';
+import { grantUniversityControl, resolveUniversityControl } from './universityControlPolicy.js';
 
 const CONCESSION_LIMITS = Object.freeze({
   contributionStepMin: 2,
@@ -56,7 +57,8 @@ function normalizeCurrentRules(rules) {
     unAllowed: Boolean(rules?.unAllowed),
     armyAllowed,
     armyLimit: armyAllowed && limit !== null && limit !== undefined ? Number(limit) : null,
-    weaponLimits: effectiveWeaponLimits({ armyAllowed, weaponLimits: rules?.weaponLimits ?? null })
+    weaponLimits: effectiveWeaponLimits({ armyAllowed, weaponLimits: rules?.weaponLimits ?? null }),
+    universityControl: resolveUniversityControl(rules)
   };
 }
 
@@ -110,7 +112,9 @@ function buildConcessionCounter(request, {
     const weaponLimits = allowArmy && army.armyAllowed
       ? grantWeaponLimits(request.rules.weaponLimits, current, { willingness, confederationWeapons })
       : current.weaponLimits;
-    extras.rules = { ...request.rules, unAllowed: current.unAllowed, ...army, weaponLimits };
+    // Autonomija univerziteta (REQ-SW-813): najvise jedan stepen po pregovoru.
+    const universityControl = grantUniversityControl(request.rules.universityControl, current.universityControl);
+    extras.rules = { ...request.rules, unAllowed: current.unAllowed, ...army, weaponLimits, universityControl };
   }
   return extras;
 }
@@ -121,7 +125,8 @@ function counterChangesAnything(counter, { currentContribution, currentRules } =
   if (!counter.rules) return false;
   const current = normalizeCurrentRules(currentRules);
   return counter.rules.armyAllowed !== current.armyAllowed || counter.rules.armyLimit !== current.armyLimit
-    || !sameWeaponLimits(counter.rules.weaponLimits, current.weaponLimits);
+    || !sameWeaponLimits(counter.rules.weaponLimits, current.weaponLimits)
+    || resolveUniversityControl(counter.rules) !== current.universityControl;
 }
 
 export {

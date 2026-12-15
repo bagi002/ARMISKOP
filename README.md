@@ -1815,6 +1815,13 @@ Kada su ukljucene sve opcije upravljanja, drzava sama radi i radnje koje je rani
   **Limiti po tipu naoruzanja** (REQ-SW-757).
 - Postojece Balkan 1960 partije: pocetni limit republike sa vojskom jednak je naoruzanju koje vec ima.
 
+### Upravljanje univerzitetima republike (REQ-SW-813, #248)
+- Pravilo republike **Univerziteti** ima tri nivoa: **Upravlja KF** (ministar obrazovanja KF usmjerava univerzitete
+  republike, republika ih ne mijenja), **Smjernice KF** (podrazumijevano: republika usmjerava sama, a KF pri obradi
+  poteza vraca svaku tezinu u granicu +-3 od svojih smjernica) i **Autonomija univerziteta** (KF ih ne dira).
+- Premijer KF ga mijenja na kartici **Pravila republika**; republika ga trazi u depesi za predlog uslova, a AI KF
+  ustupa najvise jedan stepen po pregovoru. Kartica **Univerziteti** grada republike prikazuje vazeci nivo.
+
 ### Promjena boje drzave na mapi (REQ-SW-743)
 - Scenario mape (`colorSchedule`) moze mijenjati boju drzave od neke godine i/ili posle dogadjaja (isti uslovi kao
   kod imena: `independence`, `federation_rump`). Boja se upisuje u partiju, pa ostaje u snimku; rucno odabrana boja

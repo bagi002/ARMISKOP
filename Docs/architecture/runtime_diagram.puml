@@ -5087,6 +5087,21 @@ WeaponCard757 -> StanceRead757 : confederationMembers
 StanceRead757 -> WeaponRepo755 : countStateWeapons (po clanici)
 StanceRead757 --> WeaponCard757 : rights.weaponLimits + weaponCounts
 
+' REQ-SW-813: upravljanje univerzitetima republike (Issue #248)
+participant "educationFocusHandler" as Focus813
+participant "universityControlPlanner" as Planner813
+participant "confederationRulesRepository" as Rules813
+participant "universityControlPolicy" as Policy813
+Focus813 -> Rules813 : findMemberRules(drzava ministra)
+alt republika pod "federal"
+  Focus813 --> Focus813 : bez akcija (univerzitetima upravlja KF)
+end
+Focus813 -> Rules813 : universityControl svake clanice (ministar KF)
+Focus813 -> Planner813 : planUniversityWeights(univerziteti, cilj, controlOf)
+Planner813 -> Policy813 : resolveConfederationUniversityWeights (cilj | clampToGuidance | null)
+Planner813 --> Focus813 : planirane tezine + broj autonomnih
+Balance755 -> Policy813 : grantUniversityControl (najvise jedan stepen)
+
 ' REQ-SW-760 / 763: otcjepljenje, rat i mir
 participant "Republika" as Republic760
 participant "foreignIndependenceConsent" as Consent760
