@@ -35,14 +35,20 @@ function createTemplateLoader(directory) {
 
 const loadBuiltinTemplates = createTemplateLoader(PRESET_DIR);
 
+const PLAYABLE_BUILTIN_SCENARIOS = new Set(['balkan-1960']);
+
+function summarizeBuiltin(template) {
+  return { ...summarizeMapTemplate(template, 'builtin'), comingSoon: !PLAYABLE_BUILTIN_SCENARIOS.has(template.id) };
+}
+
 function listMapCatalog() {
-  return [...loadBuiltinTemplates().values()].map((template) => summarizeMapTemplate(template, 'builtin'));
+  return [...loadBuiltinTemplates().values()].map(summarizeBuiltin);
 }
 
 function getMapTemplate(mapId) {
   const template = loadBuiltinTemplates().get(String(mapId));
   if (!template) throw Object.assign(new Error('Mapa nije pronadjena.'), { statusCode: 404 });
-  return { ...summarizeMapTemplate(template, 'builtin'), template };
+  return { ...summarizeBuiltin(template), template };
 }
 
 // Lookup po id ili prikaznom imenu (simulations.map_name cuva template.name).

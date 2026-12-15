@@ -175,7 +175,7 @@ function describeRightsDemand(payload) {
 }
 
 // Kontra-ponuda premijera: izmijeni doprinos/pravila pri potvrdi (duh protokola iz taska 14).
-function applyRightsDemandCounter(payload, extras = {}) {
+function applyRightsDemandCounter(payload, extras = {}, baseRules = DEFAULT_MEMBER_RULES) {
   const next = {
     ...payload,
     contributionPercent: payload.contributionPercent ?? null,
@@ -185,7 +185,7 @@ function applyRightsDemandCounter(payload, extras = {}) {
     next.contributionPercent = clampPercent(extras.contributionPercent);
   }
   if (extras.rules && typeof extras.rules === 'object') {
-    next.rules = { ...(next.rules ?? DEFAULT_MEMBER_RULES), ...extras.rules };
+    next.rules = { ...(next.rules ?? baseRules), ...extras.rules };
   }
   return next;
 }

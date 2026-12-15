@@ -28,7 +28,7 @@ function MapsScreen({ onBack }) {
     load();
   }, [load]);
 
-  const items = useMemo(() => maps ?? NO_MAPS, [maps]);
+  const items = useMemo(() => maps?.map((map) => ({ ...map, disabled: map.comingSoon })) ?? NO_MAPS, [maps]);
   // Enter pokrece Novu igru s izabranom mapom (REQ-SW-605); Uredi ostaje dugme na plocici.
   const onActivate = useCallback((map) => {
     const { newGamePath } = resolveMapActions(map);
@@ -84,22 +84,24 @@ function MapsScreen({ onBack }) {
       {error ? <p className="form-message error" role="alert">{error}</p> : null}
       {maps === null ? <LoadingState message="Ucitavanje kataloga..." /> : (
         <div className="mm-tiles mm-map-tiles">
-          {maps.map((map, index) => (
+          {items.map((map, index) => (
             <article key={map.id} tabIndex={-1} ref={(element) => { tileRefs.current[index] = element; }}
               className={`mm-tile mm-map-tile${index === selectedIndex ? ' is-selected' : ''}`}
-              onMouseEnter={() => setSelectedIndex(index)} style={{ '--mm-delay': `${index * 70}ms` }}>
+              aria-disabled={map.disabled || undefined}
+              onMouseEnter={map.disabled ? undefined : () => setSelectedIndex(index)} style={{ '--mm-delay': `${index * 70}ms` }}>
               <MapPreview mapId={map.id} version={map.updatedAt} />
               <span className="mm-tile-title">{map.name}</span>
               <span className="mm-tile-players">{formatStateCount(map)} · {formatPlayers(map.recommendedPlayers)}</span>
               <span className="mm-map-meta">
                 <Chip tone={map.source === 'builtin' ? 'gold' : 'green'}>{map.source === 'builtin' ? 'Ugradjena' : 'Moja'}</Chip>
                 <span>{formatMapSize(map.totalKm2)}</span>
-                {map.startProblem ? <Chip tone="red" title={map.startProblem}>Ne moze u partiju</Chip> : null}
+                {map.comingSoon ? <Chip tone="gold">Uskoro</Chip> : null}
+                {!map.comingSoon && map.startProblem ? <Chip tone="red" title={map.startProblem}>Ne moze u partiju</Chip> : null}
                 {map.outdated ? <Chip tone="red" title="Mapa je napravljena starijim generatorom; oblik se moze razlikovati">Zastarjela</Chip> : null}
                 {map.fixedGeography ? <Chip tone="gold" title="Granice, gradovi i rijeke su sa stvarne karte; u editoru se uredjuju cetkom">Stvarna geografija</Chip> : null}
               </span>
               <span className="mm-tile-summary">{map.description}</span>
-              <MapTileActions map={map} isBusy={isBusy} onDuplicate={duplicate} onDelete={setPendingDelete} />
+              {!map.disabled ? <MapTileActions map={map} isBusy={isBusy} onDuplicate={duplicate} onDelete={setPendingDelete} /> : null}
             </article>
           ))}
         </div>

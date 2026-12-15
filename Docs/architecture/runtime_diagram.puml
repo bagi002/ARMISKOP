@@ -3711,7 +3711,8 @@ Player578 -> Screen578 : Mape
 Screen578 -> Api578 : lista
 Api578 -> Catalog578 : listMapCatalog()
 Catalog578 -> Files578 : jednom: ucitaj + validateMapTemplate (los fajl se preskace)
-Catalog578 --> Screen578 : sazeci (outdated po verziji generatora)
+Catalog578 --> Screen578 : sazeci (outdated, comingSoon)
+Screen578 -> Screen578 : comingSoon -> Uskoro bez akcije
 loop svaka plocica
   Preview578 -> Api578 : GET /api/maps/:id (pun sablon)
   Preview578 -> Preview578 : buildPreviewRequest -> worker -> SVG
@@ -3732,7 +3733,11 @@ participant "vojske + bootstrapAiState" as Prepare579
 Player579 -> Wizard579 : Mod (ili ?mode= / ?map= sa kataloga)
 alt ?map=<id> (REQ-SW-605)
   Wizard579 -> Maps579 : GET /api/maps/:id unaprijed
-  Wizard579 -> Wizard579 : preskoci korak Mapa
+  alt dostupna mapa
+    Wizard579 -> Wizard579 : preskoci korak Mapa
+  else comingSoon
+    Wizard579 -> Wizard579 : prikazi poruku i vrati na izbor
+  end
 else bez ?map=
   Wizard579 -> Maps579 : katalog + sablon izabrane mape
 end
@@ -3746,6 +3751,12 @@ Service579 -> Record579 : toCreationPayload(sablon, overrides)
 Service579 -> Service579 : resolveTemplateScenario (REQ-SW-606 / REQ-SW-608)
 Service579 -> Prepare579 : vojske (scenario: tacan spisak + udjeli; [] = bez vojske; armyNames se ne kreiraju);\nAI drzave -> mandati (createArmy=false ako scenario definise vojske)
 Service579 -> Prepare579 : ensureDiplomacySeeded, setRelationValue (scenario), insertTreaty (scenario)
+opt novi Balkan 1960
+  note over Record579, Prepare579
+    Šablon upisuje doprinos 63% za šest republika.
+    Pet odnosa FNRJ postavlja se preko osnovnih vrijednosti.
+  end note
+end
 Service579 -> Prepare579 : startingInfrastructure -> UPDATE simulation_cities (jednaka infrastruktura;\nfabrike/univerziteti se ne sjemeju)
 alt priprema padne
   Service579 -> Record579 : deleteSimulation (nista ne ostaje)
@@ -4016,7 +4027,7 @@ Pend614 --> Mem662 : depesa sa odgovorom -> Procitano
 alt igrac vodi KF
   Prem614 -> Pend614 : Prihvati (opciono kontra %) / Odbij
   Pend614 -> Pend614 : update contribution / rules
-  Pend614 -> Rel614 : rightsDemandOutcome: prihvat +3 / odbijanje -6 (REQ-SW-745)
+  Pend614 -> Rel614 : stvarni ustupak +3 / odbijanje -6 (REQ-SW-745, #214)
 else AI vodi KF
   Consent614 -> Consent614 : trenutna prava clanice +\ncountStateSoldiers(KF) (REQ-SW-744)
   Consent614 -> Pend614 : decideRightsDemand(odnos, request,\nklima clanica, opstanak KF)
@@ -5341,5 +5352,16 @@ Tension711 -> RevanchePolicy804 : findRevancheOpportunity(ratovi mete, nadmoc, p
 RevanchePolicy804 --> Tension711 : razlog -> +20 napetosti ili null
 Defense711 -> Claim711 : clanica KF: priorityCaptureGoal kada bi inace napala
 KinGrowth805 -> KinGrowth805 : listRevanchePairs -> AI ustanici ulazu 20% kase Infrastruktura u rodjene u gradu mete
+
+
+== REQ-SW-810: Pregled prvih godina partije Balkan 1960 ==
+actor "Analitičar" as Analyst810
+participant "auditBalkan1960.py" as Audit810
+database "SQLite" as Db810
+Analyst810 -> Audit810 : putanja baze, ID partije i broj godina
+Audit810 -> Db810 : otvori bazu samo za čitanje i provjeri scenario
+Audit810 -> Db810 : prihodi po državi i statistika završenih četvrtina
+Audit810 -> Db810 : poveži migracije i demografiju sa završenim četvrtinama
+Audit810 --> Analyst810 : JSON izvještaj, null za nepotpune iznose
 
 @enduml

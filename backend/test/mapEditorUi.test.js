@@ -12,7 +12,7 @@ import {
   isDraftDirty,
   templateToDraft
 } from '../../frontend/src/utils/mapDraftUi.js';
-import { resolveMapActions, sortMapLibrary } from '../../frontend/src/utils/mapCatalogUi.js';
+import { describeMapAvailability, resolveMapActions, sortMapLibrary } from '../../frontend/src/utils/mapCatalogUi.js';
 import { resolveCreationStateDraftsForSubmit } from '../../frontend/src/utils/simulationCreationUi.js';
 
 // Editor mapa: nacrt <-> sablon i akcije biblioteke mapa (REQ-SW-585).
@@ -98,16 +98,23 @@ test('prepreke za raspored i cuvanje, i nesacuvane izmjene', () => {
 });
 
 test('biblioteka: svaka mapa se uredjuje, ugradjena kao osnova nove; brise se samo moja; moje mape prve', () => {
-  // Ugradjena se otvara kao osnova nove mape (original se ne mijenja), ali se ne brise.
-  assert.deepEqual(resolveMapActions({ id: 'westeros', source: 'builtin' }), {
+  // Ugradjena dostupna mapa se otvara kao osnova nove mape, a ugradjena u pripremi nema akcije.
+  assert.deepEqual(resolveMapActions({ id: 'balkan-1960', source: 'builtin', comingSoon: false }), {
     canEdit: true,
     editLabel: 'Uredi kao novu',
     canDelete: false,
     canDuplicate: true,
-    editPath: '/maps/westeros/edit',
+    editPath: '/maps/balkan-1960/edit',
     newGameLabel: 'Nova igra',
-    newGamePath: '/simulations/new?map=westeros'
+    newGamePath: '/simulations/new?map=balkan-1960'
   });
+  const upcoming = { id: 'balkan-1997', source: 'builtin', comingSoon: true };
+  const upcomingActions = resolveMapActions(upcoming);
+  assert.equal(upcomingActions.newGamePath, null);
+  assert.equal(upcomingActions.editPath, null);
+  assert.equal(upcomingActions.canDuplicate, false);
+  assert.match(describeMapAvailability(upcoming), /scenario je u pripremi/);
+  assert.equal(describeMapAvailability({ id: 'moja-3', source: 'custom' }), '');
   assert.equal(resolveMapActions({ id: 'moja-3', source: 'custom' }).editPath, '/maps/moja-3/edit');
   assert.equal(resolveMapActions({ id: 'moja-3', source: 'custom' }).editLabel, 'Uredi');
   assert.equal(resolveMapActions({ id: 'moja-3', source: 'custom' }).newGamePath, '/simulations/new?map=moja-3');

@@ -81,7 +81,7 @@ async function decideDecision(simulationId, decision, params, relationOf) {
     return decideRightsDemand({
       relation: relationOf(decision.stateId, Number(payload.memberId)),
       request: payload,
-      currentContribution: payload.currentContributionPercent ?? demander?.contributionPercent,
+      currentContribution: demander?.contributionPercent ?? payload.currentContributionPercent,
       memberIndependence: demander?.independence,
       memberIndependenceDesire: demander?.independenceDesire,
       memberPowerBias: demander?.powerBias,

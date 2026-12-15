@@ -199,10 +199,10 @@ test('goalSchedule policy: resolveGoalsAtSchedule mijenja samo kad se raspon pro
   assert.equal(after.goals[0].kind, 'independence');
 });
 
-test('Balkan 1960: KF doprinos 95, bez UN/vojske, teznje 1980/1985', () => {
+test('Balkan 1960: KF doprinos 63, bez UN/vojske, teznje 1980/1985', () => {
   const { template } = getMapTemplate('balkan-1960');
   const yu = template.states.find((state) => state.name === 'FNR Jugoslavija');
-  assert.ok(yu?.memberStates?.every((member) => Number(member.contributionPercent) === 95));
+  assert.ok(yu?.memberStates?.every((member) => Number(member.contributionPercent) === 63));
   const budgets = template.states.flatMap((state) => [
     Number(state.startingBudgetEur),
     ...(state.memberStates ?? []).map((member) => Number(member.startingBudgetEur))

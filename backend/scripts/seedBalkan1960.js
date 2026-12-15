@@ -7,9 +7,9 @@ import { saveSimulationMapName } from '../src/repositories/simulationListReposit
 import { createSimulationArmyRecord } from '../src/services/simulationArmyService.js';
 import { bootstrapStateMilitaryAi } from '../src/services/defense/defenseAiBootstrapService.js';
 import { getMapTemplate } from '../src/services/maps/mapCatalogService.js';
-import { toCreationPayload } from '../src/services/maps/mapTemplateFormat.js';
+import { resolveTemplateScenario, toCreationPayload } from '../src/services/maps/mapTemplateFormat.js';
 import { normalizeScenarioConfederationRules } from '../../shared/game/mapScenarioConfederation.js';
-import { applyScenarioConfederationRules } from '../src/services/maps/scenarioApplyService.js';
+import { applyScenarioConfederationRules, applyScenarioDiplomacy } from '../src/services/maps/scenarioApplyService.js';
 
 // Geografija, drzave, gradovi i budzeti dolaze iz ugradjene mape "balkan-1960" (REQ-SW-578).
 // Skripta odlucuje samo ko je igrac: FNR Jugoslavija; ostale drzave dobijaju Full AI.
@@ -33,6 +33,7 @@ async function main() {
   const simulation = await getSimulationRecordById(created.id);
   const byName = new Map((simulation.states ?? []).map((state) => [state.name, state]));
   await seedScenarioConfederation(simulation, template);
+  await applyScenarioDiplomacy(simulation, resolveTemplateScenario(template));
 
   for (const draft of STATES) {
     const state = byName.get(draft.name);

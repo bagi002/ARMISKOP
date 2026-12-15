@@ -1,5 +1,6 @@
 /* Ekran "Mape" glavnog menija i mini-pregled mape (REQ-SW-578). */
 .mm-map-tile { gap: 8px; outline: none; }
+.mm-map-tile:disabled, .mm-map-tile[aria-disabled="true"] { cursor: default; }
 .map-preview {
   width: 100%; aspect-ratio: 16 / 10; display: block; background: color-mix(in srgb, var(--ui-bg) 60%, transparent);
   border: 1px solid var(--ui-line);

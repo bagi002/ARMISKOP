@@ -3213,6 +3213,7 @@ class ConfederationBalancePolicy668 <<shared>> {
   +decideRightsDemand({relation, request, memberStances, currentRules, confederationSoldiers, ...}, params)
   -assessSecessionRisk({relation, stance, strength, leaveRelation})
   .. REQ-SW-745: spremnost <= 0 -> odbij; budzet; vojska od praga 0.25; UN samo uz odnos >= 95 ..
+  .. Protivponuda koristi tekući doprinos; ishod se poredi sa upisanim pravilima ..
 }
 class BargainingPolicy745 <<shared>> {
   +BARGAINING / CONCESSION_TIER
@@ -10046,6 +10047,7 @@ class MapTemplateFormat578 <<module>> {
 class MapCatalogService578 <<service>> {
   +listMapCatalog(): sazeci
   +getMapTemplate(mapId): sazetak + sablon
+  -summarizeBuiltin(template): comingSoon (osim Balkan 1960)
   .. presets/maps/*.json (uklj. balkan-1997) ..
 }
 ' REQ-SW-640: Balkan 1997 builder ulazi
@@ -10077,6 +10079,7 @@ class MapCatalogUi578 <<module>> {
   +buildPreviewRequest(template)
   +formatMapSize(), formatPlayers(), formatStateCount()
   +resolveMapActions(): newGamePath/newGameLabel (REQ-SW-605)
+  +describeMapAvailability(map): poruka za comingSoon
 }
 MapController578 --> MapCatalogService578
 MapCatalogService578 --> MapTemplateFormat578
@@ -10156,6 +10159,7 @@ class ScenarioApplyService606 <<service>> {
   +applyTemplateScenario(simulation, template, control, mode, scenario)
   +prepareStates(...)
   .. applyStartingEconomy: UPDATE cities.infrastructure ..
+  .. applyScenarioDiplomacy: odnosi FNRJ iz Balkan 1960 ..
 }
 TemplateCreationService579 --> ScenarioApplyService606
 ScenarioApplyService606 --> MapScenario606
@@ -12231,5 +12235,14 @@ class ExileKinGrowthService805 <<module>> {
   +applyExileKinGrowthTurn(simulationId): vlade u egzilu + ustanicke drzave
 }
 ExileKinGrowthService805 --> RevancheRepository804
+
+
+' REQ-SW-810: izvještaj iz sačuvane partije
+class BalkanAudit810 <<script>> {
+  +build_report(db, simulation_id, years)
+  +read_state_years(db, simulation_id, first_year, end_year, current_turn)
+  +read_world_years(db, simulation_id, first_year, end_year, current_turn)
+  +total_for_complete_year(rows, field)
+}
 
 @enduml

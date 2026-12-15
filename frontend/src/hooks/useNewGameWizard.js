@@ -4,6 +4,7 @@ import { createSimulationFromMap, fetchMapTemplate } from '../api/mapsApi';
 import { resolveModeCapabilities } from '../../../shared/game/gameModes.js';
 import { STATE_CONTROL } from '../../../shared/game/stateControl.js';
 import { layoutKey } from '../../../shared/map/layoutEntries.js';
+import { describeMapAvailability } from '../utils/mapCatalogUi';
 import { createPlayerDraft } from '../utils/multiplayerCreationUi';
 import {
   WIZARD_STEPS,
@@ -63,8 +64,14 @@ function useNewGameWizard(initialMode, { mapId = null } = {}) {
     if (!mapId) return undefined;
     let active = true;
     fetchMapTemplate(mapId)
-      .then(({ template }) => {
+      .then((map) => {
         if (!active) return;
+        const unavailable = describeMapAvailability(map);
+        if (unavailable) {
+          update({ template: null, error: unavailable, mapLocked: false, stepIndex: initialMode ? 1 : 0 });
+          return;
+        }
+        const { template } = map;
         update((current) => ({
           template,
           name: template.name,
@@ -100,8 +107,9 @@ function useNewGameWizard(initialMode, { mapId = null } = {}) {
   // Izbor mape ucitava pun sablon; sa advance odmah prelazi na korak "Drzave".
   const selectMap = useCallback(async (chosenMapId, { advance = false } = {}) => {
     try {
-      const { template } = await fetchMapTemplate(chosenMapId);
-      const startProblem = describeMapStartProblem(template);
+      const map = await fetchMapTemplate(chosenMapId);
+      const { template } = map;
+      const startProblem = describeMapAvailability(map) || describeMapStartProblem(template);
       if (startProblem) {
         update({ error: startProblem });
         return false;

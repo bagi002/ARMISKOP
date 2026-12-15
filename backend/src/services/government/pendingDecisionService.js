@@ -9,6 +9,7 @@ import {
   listStatePendingDecisions,
   resolvePendingDecision
 } from '../../repositories/government/pendingDecisionRepository.js';
+import { findMemberRules } from '../../repositories/confederation/confederationRulesRepository.js';
 import { insertRightsAnswers } from '../../repositories/confederation/rightsAnswerRepository.js';
 import { findSimulationTurnNumber } from '../../repositories/simulationCityRepository.js';
 import { mapStatePlayers } from '../../repositories/simulationPlayerRepository.js';
@@ -127,13 +128,17 @@ async function answerPendingDecision(simulationIdValue, stateIdValue, decisionId
     if (decision.kind === 'independence_response' && ['war', 'peaceful', 'confirm', 'reject'].includes(answer)) {
       outcome = await runIndependenceAnswer(simulation.id, decision, answer, extras);
     } else if (answer === 'confirm') {
+      const isRightsDemand = decision.kind === 'confederation_rights_demand';
+      const previousRules = isRightsDemand
+        ? await findMemberRules(simulation.id, Number(decision.payload.memberId))
+        : null;
       let toExecute = decision;
-      if (decision.kind === 'confederation_rights_demand' || decision.kind === 'confederation_rights_propose') {
-        toExecute = { ...decision, payload: applyRightsDemandCounter(decision.payload, extras) };
+      if (isRightsDemand || decision.kind === 'confederation_rights_propose') {
+        toExecute = { ...decision, payload: applyRightsDemandCounter(decision.payload, extras, isRightsDemand ? {} : undefined) };
       }
       outcome = await runExecutor(simulation.id, toExecute, turnNumber);
-      if (decision.kind === 'confederation_rights_demand' && outcome.status === PENDING_DECISION_STATUS.CONFIRMED) {
-        const relationNote = await applyRightsDemandAccepted(simulation.id, decision, toExecute.payload, extras, turnNumber);
+      if (previousRules && outcome.status === PENDING_DECISION_STATUS.CONFIRMED) {
+        const relationNote = await applyRightsDemandAccepted(simulation.id, decision, previousRules, extras, turnNumber);
         if (relationNote) outcome = { ...outcome, note: [outcome.note, relationNote].filter(Boolean).join(' ') };
       }
     } else {

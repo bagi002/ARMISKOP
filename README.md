@@ -135,7 +135,8 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
 - Single player (REQ-SW-580, Beta): partija iz "Nova igra" sa jednom drzavom igraca; sjediste se bira samo, traka
   pise "Igras kao <drzava>", a HUD ima veliko "Zavrsi potez" (Enter ili razmak) i "Moja drzava". Potez se izvrsava
   odmah (bitke po podrazumijevanom predlogu), AI drzave vode svoje vlade, a tudje drzave i vojske su samo za citanje
-- Katalog mapa (REQ-SW-578, REQ-SW-605): glavni meni -> "Mape" prikazuje ugradjene mape (Balkan 1960, Balkan 1997,
+- Katalog mapa (REQ-SW-578, REQ-SW-605): za novu igru Balkan 1960 je trenutno jedini dostupan ugrađeni scenario. Ostali ugrađeni scenariji označeni su kao **Uskoro**.
+  Glavni meni -> "Mape" prikazuje ugradjene mape (Balkan 1960, Balkan 1997,
   Westeros, Srebrno more i tri evropske regije) sa mini-pregledom; na plocici je primarno **"Nova igra"**
   (`/simulations/new?map=<id>`), a Uredi je sekundarno (Enter takodje pokrece Novu igru). Wizard cita `?map=` i
   preskace korak izbora mape. Mape su JSON u `backend/src/presets/maps/` (API `GET /api/maps`, `GET /api/maps/:mapId`);
@@ -289,7 +290,9 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
     pomjera pragove KF: jaka separatisticka clanica dobija ustupke i mir, slaba separatisticka cvrst stav i
     rat na nezavisnost, slaba lojalna stroza prava; zelja do 50% je teznja ka autonomiji i ne ucjenjuje KF (REQ-SW-741); KF bez igraca jednom godisnje mijenja odnos prema clanici.
     Balkan 1960 (SFRJ) ima istorijske rasporede stava i nacionalnih ciljeva (REQ-SW-688 / REQ-SW-704 / REQ-SW-705):
-    clanice daju 95% doprinosa, bez UN/vojske; startni budzet svih drzava/clanica je 0;
+    članice počinju s doprinosom od 63% bruto prihoda poteza, bez UN-a i vojske. To je početna
+    vrijednost za igru, prema udjelu saveznog budžeta u ukupnim javnim prihodima 1960.
+    Startni budžet svih država i članica je 0. Odnosi FNRJ sa pet susjeda razlikuju se na početku partije.
     mapa ukljucuje Madjarsku; od 1980 HR/MK (i SI) teze nezavisnosti, BiH od 1985
     (teznja = AI bias, ne instant izlazak); Srbija od 1990 protect_kin + form_state RSK pa RS
     (AI osniva vladu u egzilu i sponzorise ustanak tek kad se domacin odvaja, teznja >= 70:
@@ -2067,7 +2070,7 @@ Skripta provjerava da je partija na potezu 110 i da sporazum 16 odgovara prijavi
    koje bi update pregazio, ili main koji se razisao), skripta staje sa greskom (exit 1), objasni razlog i sta uraditi,
    i ne dira nista. Ako GitHub nije dostupan (offline), ispisuje upozorenje i pokrece lokalni main.
    Ako update promijeni `package.json`/`package-lock.json`, pokreni `./setup.sh` prije sljedeceg pokretanja.
-   Trenutna verzija igre je **1.7.0** (fajl `VERSION`, `backend/package.json`, `frontend/package.json`);
+   Trenutna verzija igre je **1.8.0** (fajl `VERSION`, `backend/package.json`, `frontend/package.json`);
    `start.sh` ispisuje verziju sa vrha `main` grane.
 3. `start.sh` startuje backend na `http://localhost:3001` i frontend na `http://localhost:5173`,
    ispisuje **Feedback board** (`http://localhost:3001/feedback-board/`) i link na
@@ -2088,6 +2091,21 @@ cd backend && node scripts/seedBalkan1960.js
 ```
 
 Skripta ispisuje `simulationId` i putanju mape `/simulations/<id>/map`.
+
+### Pregled privrede i migracija (REQ-SW-810)
+
+Skripta čita SQLite bazu i ispisuje JSON izvještaj za do deset godina partije
+Balkan 1960. Putanja u primjeru može biti kopija baze, a 253 je ID partije.
+
+```bash
+python3 backend/scripts/auditBalkan1960.py backend/data/armiskop.sqlite 253 --years 10
+```
+
+Godišnji iznos je `null` kada nedostaje četvrtina ili podatak iz tog perioda.
+Pri računanju svjetskog zbira bruto prihoda izostavi federacije jer se njihov
+prihod od doprinosa već nalazi u bruto prihodu njihovih članica. Svjetski
+broj selidbi obuhvata sve evidentirane kanale, uključujući selidbe među
+državama. Mjeri selidbe, pa se ista osoba može pojaviti više puta.
 
 ### Istorijski gradovi i teritorijalne pretenzije (REQ-SW-710..712)
 - Mapa sa spiskom imena gradova stvara **svaki** imenovani grad (do 40 po teritoriji); broj po povrsini

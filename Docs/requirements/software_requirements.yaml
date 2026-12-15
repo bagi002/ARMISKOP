@@ -10769,7 +10769,10 @@
     predlozena godina, broj drzava i teritorija, ukupno km2, preporuceni broj
     igraca, izvor builtin|custom, outdated = generatorVersion razlicit od
     trenutnog generatora, startProblem = zasto mapa ne moze pokrenuti partiju, REQ-SW-641); GET /api/maps/:mapId vraca sazetak i pun sablon
-    (404 za nepostojecu mapu). Ista mapa uvijek daje isti raspored celija.
+    (404 za nepostojecu mapu). Issue #212: ugradjeni kataloski sazetak i detalj
+    imaju comingSoon za sve osim Balkan 1960. Mape i dalje ostaju citljive
+    radi pregleda i postojeceg rada sa sablonima.
+    Ista mapa uvijek daje isti raspored celija.
     Glavni meni dobija stavku "Mape": plocice kao na ekranu "Nova igra" sa
     mini-pregledom mape (crta se na frontendu iz seed-a i polozaja preko
     istog workera rasporeda; slike se ne cuvaju), imenom, brojem drzava,
@@ -11356,7 +11359,11 @@
     i prikazuje ime mape. ?mode= i ?map= mogu zajedno (pocetak na koraku
     Drzave). resolveMapActions izlaze newGamePath/newGameLabel;
     resolveWizardStepIndex i resolveInitialWizardStep u newGameWizardUi
-    upravljaju preskokom.
+    upravljaju preskokom. Issue #212: ostali ugradjeni scenariji su vidljivi
+    s oznakom "Uskoro", a plocice nemaju akciju pokretanja i preskacu se
+    strelicama. Direktan ?map= na takav scenario vraca na izbor s porukom.
+    Korisnicke mape, postojeci snimci i programski pristup sablonima
+    mogu se koristiti kao i prije.
 
 - id: REQ-SW-606
   name: Scenario mape (pocetne vojske, odnosi i sporazumi)
@@ -11431,6 +11438,12 @@
     Jugoslovenska narodna armija; republike Teritorijalna odbrana <republike>
     (kada KF dozvoli vojsku); Bugarska narodna armija; Helenska vojska; Narodna
     armija Albanije; Rumunska narodna armija.
+    U novoj partiji Balkan 1960 svaka republika počinje s doprinosom od 63%
+    na postojeću osnovicu bruto prihoda poteza (REQ-SW-739). Vrijednost
+    približno predstavlja konsolidovani udio saveznog budžeta 1960. Početni
+    odnosi FNRJ s Grčkom, Albanijom, Bugarskom, Rumunijom i Mađarskom
+    postavljaju se iz scenario.relations preko osnovnih odnosa; scenario ne
+    dodaje sporazume. Ranije kreirane partije ne mijenjaju se.
 
 - id: REQ-SW-609
   name: Pregovor o miru sa kontra-ponudama (SP/MP)
@@ -14208,6 +14221,13 @@
     (najmanje 1), do trazenog i do plafona od istog naoruzanja KF: 15%, 12%,
     8%, 6%, 5% i 4%. Tip koji KF nema ne moze dati; dat limit se ne oduzima.
     Bez dozvoljene vojske ili zahtjeva limiti ostaju kakvi jesu.
+    Issue #214: prije i poslije izvršenja upoređuju se stvarna prava u bazi.
+    Vojni ustupak postoji kada se odobri vojska ili poveća limit ljudstva
+    ili neke kategorije. Potvrda koja ne donosi ustupak ne popravlja odnos;
+    budžetski ustupak bez proširenja prava ne dobija dodatni pomak stava.
+    AI pri protivponudi koristi tekući doprinos članice.
+    Djelimična ponuda mijenja samo navedena prava i kategorije.
+    Ako je limit nevažeći, odluka se bilježi kao neizvršena prije promjene doprinosa.
 
 - id: REQ-SW-756
   name: AI general clanice postuje limite po tipu naoruzanja
@@ -14974,3 +14994,17 @@
     1995. Koristi postojeće uslove i kriterij ispunjenja iz REQ-SW-705.
     U BALKANICI se cilj dodaje postojećem snimku i rasporedu Hrvatske
     uz očuvanje drugih ciljeva i njihovih statusa.
+
+- id: REQ-SW-810
+  name: Pregled prvih godina partije Balkan 1960 iz sačuvane statistike
+  status: In Review
+  refines: REQ-003
+  description: >
+    Skripta auditBalkan1960.py čita postojeću SQLite bazu u režimu samo za
+    čitanje. Za prvih 1 do 10 godina partije Balkan 1960 prikazuje godišnje
+    bruto prihode i knjigovodstvene kategorije redovnih prihoda po državama,
+    posebno označava prihod federacije i prikazuje stanovništvo sa prvog
+    snimka godine. Po svijetu prikazuje rođenja, smrti, sve selidbe i selidbe
+    među državama prema završenim četvrtinama. Povezuje broj obračunskog
+    poteza sa kalendarom zatvorenog poteza. Nepotpuni godišnji iznosi
+    označeni su vrijednošću null.

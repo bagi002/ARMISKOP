@@ -24,7 +24,7 @@
           "name": "NR Slovenija",
           "color": "#96402e",
           "startingBudgetEur": 0,
-          "contributionPercent": 95,
+          "contributionPercent": 63,
           "iso": [
             "SVN"
           ],
@@ -70,7 +70,7 @@
           "name": "NR Hrvatska",
           "color": "#aa4834",
           "startingBudgetEur": 0,
-          "contributionPercent": 95,
+          "contributionPercent": 63,
           "iso": [
             "HRV"
           ],
@@ -196,7 +196,7 @@
           "name": "NR Bosna i Hercegovina",
           "color": "#be513a",
           "startingBudgetEur": 0,
-          "contributionPercent": 95,
+          "contributionPercent": 63,
           "iso": [
             "BIH"
           ],
@@ -317,7 +317,7 @@
           "name": "NR Srbija",
           "color": "#cc614b",
           "startingBudgetEur": 0,
-          "contributionPercent": 95,
+          "contributionPercent": 63,
           "iso": [
             "SRB",
             "KOS"
@@ -489,7 +489,7 @@
           "name": "NR Crna Gora",
           "color": "#d47966",
           "startingBudgetEur": 0,
-          "contributionPercent": 95,
+          "contributionPercent": 63,
           "iso": [
             "MNE"
           ],
@@ -555,7 +555,7 @@
           "name": "NR Makedonija",
           "color": "#db9181",
           "startingBudgetEur": 0,
-          "contributionPercent": 95,
+          "contributionPercent": 63,
           "iso": [
             "MKD"
           ],
@@ -1247,7 +1247,33 @@
         "Madjarska vojska"
       ]
     },
-    "relations": [],
+    "relations": [
+      {
+        "a": "FNR Jugoslavija",
+        "b": "Kraljevina Grcka",
+        "value": 20
+      },
+      {
+        "a": "FNR Jugoslavija",
+        "b": "NR Albanija",
+        "value": -45
+      },
+      {
+        "a": "FNR Jugoslavija",
+        "b": "NR Bugarska",
+        "value": -25
+      },
+      {
+        "a": "FNR Jugoslavija",
+        "b": "NR Rumunija",
+        "value": -15
+      },
+      {
+        "a": "FNR Jugoslavija",
+        "b": "Madjarska",
+        "value": -20
+      }
+    ],
     "treaties": [],
     "confederationRules": {
       "NR Slovenija": {
