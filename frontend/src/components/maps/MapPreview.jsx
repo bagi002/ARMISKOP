@@ -17,7 +17,7 @@ function MapPreview({ mapId, version = null }) {
   const preview = useMemo(() => buildPreviewRequest(template), [template]);
   const { result } = useMapLayoutWorker(preview?.request ?? null);
 
-  if (!result) return <div className="map-preview is-loading" aria-hidden="true" />;
+  if (!result) return <span className="map-preview is-loading" aria-hidden="true" />;
   const { x, y, width, height } = result.viewBox;
   return (
     <svg className="map-preview" viewBox={`${x} ${y} ${width} ${height}`} aria-hidden="true" preserveAspectRatio="xMidYMid meet">

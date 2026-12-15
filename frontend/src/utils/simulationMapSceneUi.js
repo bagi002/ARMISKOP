@@ -17,7 +17,7 @@ function buildRecordModel(record, mode = 'states') {
   });
 }
 
-function buildRecordScene({ record, model, units = [], cityMarkers = null, decor = null, mode = 'states' }) {
+function buildRecordScene({ record, model, units = [], showUnits = true, cityMarkers = null, decor = null, mode = 'states' }) {
   const stateById = new Map(record.states.map((state) => [String(state.id), state]));
   const nationalityByKey = new Map(
     (record.nationalities ?? []).map((entry, index) => [
@@ -42,7 +42,7 @@ function buildRecordScene({ record, model, units = [], cityMarkers = null, decor
       if (mode === 'nationalities') return nationalityByKey.get(String(key))?.name ?? '';
       return stateById.get(String(key))?.name ?? '';
     },
-    units,
+    units: showUnits ? units : [],
     fogPath: buildFogPath(record.map, record.fog)
   });
 }

@@ -86,6 +86,7 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
   i Fabrike sortiraju klikom na zaglavlje, prvi klik bira red, a drugi (ili Enter) otvara grad
 - Mapa kao glavni ekran (REQ-SW-586): mapa puni prostor partije; traka alata, legenda i paneli (jedinica, drzava, grad)
   plutaju preko nje; klik na grad otvara panel sa "Otvori grad"; Esc zatvara panele, a tek onda otvara pauzu
+  Na traci uz „Detalji“, dugme „Jedinice“ uključuje ili isključuje oznake jedinica pri pregledu mape.
 - Magla rata i mapa za igraca (REQ-SW-616): u SP i MP mapa (i API) pokazuje tudje jedinice, baze i bitke samo u
   vidokrugu (tvoja teritorija +2 polja, jedinice +3, baze +5, tvoje bitke; konfederacija dijeli vidokrug); ostalo kopno
   je zatamnjeno, granice i gradovi ostaju poznati (napredak tudjih bitaka van vidokruga se ne vidi). GM i GM multiplayer nemaju maglu.
@@ -135,7 +136,7 @@ U ovoj fazi implementiran je osnovni kostur sistema sa:
 - Single player (REQ-SW-580, Beta): partija iz "Nova igra" sa jednom drzavom igraca; sjediste se bira samo, traka
   pise "Igras kao <drzava>", a HUD ima veliko "Zavrsi potez" (Enter ili razmak) i "Moja drzava". Potez se izvrsava
   odmah (bitke po podrazumijevanom predlogu), AI drzave vode svoje vlade, a tudje drzave i vojske su samo za citanje
-- Katalog mapa (REQ-SW-578, REQ-SW-605): za novu igru Balkan 1960 je trenutno jedini dostupan ugrađeni scenario. Ostali ugrađeni scenariji označeni su kao **Uskoro**.
+- Katalog mapa (REQ-SW-578, REQ-SW-605): za novu igru Balkan 1960 je trenutno jedini dostupan ugrađeni scenario. Ostali ugrađeni scenariji imaju zasivljene kartice s kosom trakom **Uskoro** u katalogu i pri izboru nove igre.
   Glavni meni -> "Mape" prikazuje ugradjene mape (Balkan 1960, Balkan 1997,
   Westeros, Srebrno more i tri evropske regije) sa mini-pregledom; na plocici je primarno **"Nova igra"**
   (`/simulations/new?map=<id>`), a Uredi je sekundarno (Enter takodje pokrece Novu igru). Wizard cita `?map=` i
@@ -2070,7 +2071,7 @@ Skripta provjerava da je partija na potezu 110 i da sporazum 16 odgovara prijavi
    koje bi update pregazio, ili main koji se razisao), skripta staje sa greskom (exit 1), objasni razlog i sta uraditi,
    i ne dira nista. Ako GitHub nije dostupan (offline), ispisuje upozorenje i pokrece lokalni main.
    Ako update promijeni `package.json`/`package-lock.json`, pokreni `./setup.sh` prije sljedeceg pokretanja.
-   Trenutna verzija igre je **1.8.0** (fajl `VERSION`, `backend/package.json`, `frontend/package.json`);
+   Trenutna verzija igre je **1.9.0** (fajl `VERSION`, `backend/package.json`, `frontend/package.json`);
    `start.sh` ispisuje verziju sa vrha `main` grane.
 3. `start.sh` startuje backend na `http://localhost:3001` i frontend na `http://localhost:5173`,
    ispisuje **Feedback board** (`http://localhost:3001/feedback-board/`) i link na
@@ -2111,8 +2112,11 @@ državama. Mjeri selidbe, pa se ista osoba može pojaviti više puta.
 - Mapa sa spiskom imena gradova stvara **svaki** imenovani grad (do 40 po teritoriji); broj po povrsini
   vazi samo bez imena. `population` u `scenario.cities` je istorijska velicina grada i odredjuje koliki
   dio stanovnistva drzave dobija grad.
-- Balkan 1960 ima 189 gradova (Krajina, Slavonija, Bosna, Vojvodina, Sandzak, Kosovo, zapadna Makedonija,
-  Pirin, Egejska Makedonija, Zapadna Trakija, Sjeverni Epir, Erdelj, Dobrudza) sa sastavom po popisima
+- Balkan 1960 ima 211 gradova, uključujući Nevesinje i Konjic. U šest jugoslovenskih republika
+  model raspoređuje isti ukupni broj stanovnika prema veličini opština i gradskih područja iz popisa 1961.
+  Pojedina mjesta predstavljaju okolnu opštinu. Izmjene se primjenjuju pri kreiranju nove partije.
+- Geografski obuhvat uključuje Krajinu, Slavoniju, Bosnu, Vojvodinu, Sandžak, Kosovo i zapadnu Makedoniju,
+  Pirin, Egejsku Makedoniju, Zapadnu Trakiju, Sjeverni Epir, Erdelj i Dobrudžu, sa sastavom po popisima
   1956-1961 i ciljevima po periodima (npr. Srbija: RSK/RS od 1990, Kosovo od 1998; Grcka: Sjeverni Epir,
   jace za vrijeme hunte; Albanija: Republika Kosovo 1997-2008).
 - Cilj **Teritorijalna pretenzija** (`control_cities`) je trajan: drzava koja drzi trazeni grad daje povod

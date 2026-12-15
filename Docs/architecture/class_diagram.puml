@@ -10085,7 +10085,13 @@ MapController578 --> MapCatalogService578
 MapCatalogService578 --> MapTemplateFormat578
 MapTemplateFormat578 ..> SimulationMapPayloadNaming : normalizeMapLayoutPayload
 HomePage --> MapsScreen578 : ekran "Mape"
-MapsScreen578 --> MapPreview578
+class ScenarioTilePreview605 <<component>> {
+  +mapId, version, comingSoon
+}
+class WizardMapStep605 <<component>>
+MapsScreen578 --> ScenarioTilePreview605
+WizardMapStep605 --> ScenarioTilePreview605
+ScenarioTilePreview605 --> MapPreview578
 MapsScreen578 --> UseMenuKeyboard569
 MapPreview578 --> MapCatalogUi578
 class UseMapLayoutWorker <<hook>>
@@ -10379,7 +10385,9 @@ class MapScreenUi586 <<module>> {
 class UseMapEscape586 <<hook>> {
   keydown u capture fazi; zaustavlja Esc prije menija pauze
 }
-class UseMapViewPreferences586 <<hook>>
+class UseMapViewPreferences586 <<hook>> {
+  +areUnitsVisible, setUnitsVisible(visible)
+}
 class SimulationMapView586 <<React>> {
   CanvasMapFrame + MapToolbar + MapLegend + MapSelectionPanel | MapUnitPanel | MapAirBasePanel
 }
@@ -11639,6 +11647,7 @@ class CityPlanPolicy710 <<module>> {
   +resolveCityCount(km2, cellCount, namedCount)
   +resolvePlanWeights(count, weights)
   +buildCityPlan({ km2, cellCount, names, weights })
+  .. Balkan 1960: popisne težine gradova šest republika ..
 }
 class PresetCityProjection710 <<module>> {
   +createLearnedProjection(cols, rows, known)

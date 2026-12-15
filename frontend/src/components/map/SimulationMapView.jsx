@@ -35,6 +35,7 @@ function SimulationMapView({
 }) {
   const { ownsState, usesSeats } = useMultiplayer();
   const view = useMapViewPreferences();
+  const { areUnitsVisible, setUnitsVisible } = view;
   const ownStateIds = useMemo(() => new Set(record.states.filter((state) => ownsState(state.id)).map((state) => Number(state.id))), [record.states, ownsState]);
   // "Moja drzava" i moje drzave u legendi (REQ-SW-616) imaju smisla kada igrac vodi svoje drzave (SP/MP);
   // tudje jedinice, baze i bitke van vidokruga backend vec skriva (magla rata).
@@ -49,7 +50,10 @@ function SimulationMapView({
   const focus = homeFocus ?? unitFocus;
   useEffect(() => {
     setHomeFocus(null);
-    if (focusUnitId) mapUnits.select([Number(focusUnitId)]);
+    if (focusUnitId) {
+      setUnitsVisible(true);
+      mapUnits.select([Number(focusUnitId)]);
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [focusUnitId]);
   const selectedForRenderer = useMemo(() => new Set([...mapUnits.selectedIds, ...mapUnits.highlightIds]), [mapUnits.selectedIds, mapUnits.highlightIds]);
@@ -69,14 +73,22 @@ function SimulationMapView({
   );
   const decor = useMemo(() => buildMapDecor(record.map, record.cities ?? [], record.map.decor ?? null), [record.map, record.cities]);
   const scene = useMemo(
-    () => buildRecordScene({ record, model, decor, cityMarkers, units: mapUnits.nodes, mode: view.mode }),
-    [record, model, decor, cityMarkers, mapUnits.nodes, view.mode]
+    () => buildRecordScene({ record, model, decor, cityMarkers, units: mapUnits.nodes, showUnits: areUnitsVisible, mode: view.mode }),
+    [record, model, decor, cityMarkers, mapUnits.nodes, areUnitsVisible, view.mode]
   );
   const goHome = () => {
     const target = resolveHomeFocus({ states: record.states, ownIds: ownStateIds, cityMarkers, labels: model.labels });
     if (target) setHomeFocus({ ...target, key: `${target.key}-${Date.now()}` });
   };
-  const hasUnitSelection = (mapUnits.selectedNodes?.length ?? 0) > 0;
+  const hasUnitSelection = areUnitsVisible && (mapUnits.selectedNodes?.length ?? 0) > 0;
+  const toggleUnits = () => {
+    if (areUnitsVisible) {
+      setMenu(null);
+      mapUnits.cancelPending();
+      mapUnits.clearSelection();
+    }
+    setUnitsVisible(!areUnitsVisible);
+  };
 
   useMapEscape(
     { hasMenu: Boolean(menu), hasPendingOrder: Boolean(mapUnits.pending), isAirBaseActive: airBaseBuilder.isActive, hasUnitSelection, hasSelection: Boolean(selection) },
@@ -92,7 +104,7 @@ function SimulationMapView({
   const handleSelect = (target, meta) => {
     setMenu(null);
     if (airBaseBuilder.handleMapClick(target)) return;
-    if (mapUnits.handleMapClick(target, meta)) return setSelection(null);
+    if (areUnitsVisible && mapUnits.handleMapClick(target, meta)) return setSelection(null);
     if (target?.kind === 'battle') return onBattleSelect?.(target.battle);
     return setSelection(resolveMapSelection(target));
   };
@@ -115,26 +127,26 @@ function SimulationMapView({
         showCityBorders={view.areCityBordersVisible}
         onSelect={handleSelect}
         onHoverChange={(target) => setHighlightKey(target?.kind === 'state' ? target.stateKey : null)}
-        overlay={mapUnits.overlay}
+        overlay={areUnitsVisible ? mapUnits.overlay : null}
         selectedUnitIds={selectedForRenderer}
-        onBoxSelect={mapUnits.selectInBox}
-        onContextMenu={handleContextMenu}
+        onBoxSelect={areUnitsVisible ? mapUnits.selectInBox : null}
+        onContextMenu={areUnitsVisible ? handleContextMenu : null}
         focus={focus}
-        hint={airBaseBuilder.hint ?? mapUnits.hint}
-        airRangePoints={mapUnits.airRangePoints}
+        hint={airBaseBuilder.hint ?? (areUnitsVisible ? mapUnits.hint : null)}
+        airRangePoints={areUnitsVisible ? mapUnits.airRangePoints : null}
         pickOptions={() => ({
           preferCity: mapUnits.pending?.type === 'garrison' || mapUnits.pending?.type === 'rebase' || mapUnits.isAirOnly
         })}
       >
         <MapToolbar record={record} view={view} cityCount={cityMarkers.length} hasConfederations={record.states.some((state) => state.isConfederation)}
-          airBaseBuilder={airBaseBuilder} canBuildAirBase={airBaseBuilder.canBuild && Boolean(simulationId)}
+          onToggleUnits={toggleUnits} airBaseBuilder={airBaseBuilder} canBuildAirBase={airBaseBuilder.canBuild && Boolean(simulationId)}
           fogLabel={describeFog(record.map, record.fog)} onGoHome={isPlayerView ? goHome : null} />
         {floatingPanel}
         {view.isLegendVisible ? (
           <MapLegend entries={legend} highlightKey={highlightKey} onHover={setHighlightKey} hasHatch={model.hatchPaths.length > 0}
             hasBattles={(record.battles?.length ?? 0) > 0} hasFog={Boolean(record.fog)} onClose={view.toggleLegend} />
         ) : null}
-        <MapUnitContextMenu menu={menu} ownStateIds={ownStateIds} airborneOnly={mapUnits.isAirOnly} onAction={mapUnits.issue} onClose={() => setMenu(null)} />
+        {areUnitsVisible ? <MapUnitContextMenu menu={menu} ownStateIds={ownStateIds} airborneOnly={mapUnits.isAirOnly} onAction={mapUnits.issue} onClose={() => setMenu(null)} /> : null}
       </CanvasMapFrame>
     </div>
   );

@@ -122,3 +122,34 @@ test('Balkan 1960 upisuje savezni doprinos i početne odnose bez novih sporazuma
   const treaties = await all('SELECT id FROM simulation_treaties WHERE simulation_id = ?;', [id]);
   assert.deepEqual(treaties, []);
 });
+
+test('Balkan 1960: popisne težine raspoređuju istu populaciju i dodaju Nevesinje i Konjic u NR BiH', async () => {
+  const { template } = getMapTemplate('balkan-1960');
+  const federation = template.states.find(({ type }) => type === 'confederation');
+  const bosnia = federation.memberStates.find(({ name }) => name === 'NR Bosna i Hercegovina');
+  const owners = new Map(template.geography.landCells.map((cell, index) => [cell, template.geography.holders[index]]));
+  const bosniaHolder = `s0m${federation.memberStates.indexOf(bosnia)}`;
+
+  const simulation = await createSimulationFromTemplate({
+    mapTemplateId: 'balkan-1960',
+    mode: 'single_player',
+    players: [{ name: 'Igrac' }],
+    stateControl: { s0: 0 }
+  });
+  const cities = await all('SELECT state_id, name, map_cell, population FROM simulation_cities WHERE simulation_id = ?;', [simulation.id]);
+  assert.equal(cities.length, 211);
+  for (const member of federation.memberStates) {
+    const state = simulation.states.find(({ name }) => name === member.name);
+    const total = cities.filter(({ state_id }) => state_id === state.id).reduce((sum, city) => sum + city.population, 0);
+    assert.equal(total, member.territoryKm2 * 3, member.name);
+  }
+  const bosniaState = simulation.states.find(({ name }) => name === bosnia.name);
+  for (const [name, weight, population] of [['Nevesinje', 20287, 2430], ['Konjic', 38333, 4592]]) {
+    const city = cities.find((entry) => entry.name === name);
+    assert.equal(template.scenario.cities[name].population, weight, name);
+    assert.equal(city.state_id, bosniaState.id, name);
+    assert.equal(owners.get(city.map_cell), bosniaHolder, name);
+    assert.equal(city.population, population, name);
+  }
+  assert.equal(cities.find(({ name }) => name === 'Banja Luka').population, 9092);
+});

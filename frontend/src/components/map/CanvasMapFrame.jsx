@@ -51,7 +51,8 @@ function CanvasMapFrame({
   });
   const hasUnits = (scene?.units?.length ?? 0) > 0;
   const level = resolveZoomLevel(map.zoomRatio);
-  const isClickable = map.hover && map.hover.kind !== 'state';
+  const hover = map.hover?.kind === 'unit' && !hasUnits ? null : map.hover;
+  const isClickable = hover && hover.kind !== 'state';
 
   return (
     <div className={`map-frame ${className}`}>
@@ -75,9 +76,9 @@ function CanvasMapFrame({
         }} />
       ) : null}
       {children}
-      {map.hover && map.pointer ? (
+      {hover && map.pointer ? (
         <span className="map-canvas-tooltip" style={{ left: map.pointer.x + 14, top: map.pointer.y + 14 }}>
-          {describeHover(map.hover)}
+          {describeHover(hover)}
         </span>
       ) : null}
     </div>

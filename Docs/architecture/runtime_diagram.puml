@@ -3712,7 +3712,7 @@ Screen578 -> Api578 : lista
 Api578 -> Catalog578 : listMapCatalog()
 Catalog578 -> Files578 : jednom: ucitaj + validateMapTemplate (los fajl se preskace)
 Catalog578 --> Screen578 : sazeci (outdated, comingSoon)
-Screen578 -> Screen578 : comingSoon -> Uskoro bez akcije
+Screen578 -> Screen578 : comingSoon -> zasivljena kartica i kosa traka Uskoro preko mini-pregleda
 loop svaka plocica
   Preview578 -> Api578 : GET /api/maps/:id (pun sablon)
   Preview578 -> Preview578 : buildPreviewRequest -> worker -> SVG
@@ -3740,6 +3740,7 @@ alt ?map=<id> (REQ-SW-605)
   end
 else bez ?map=
   Wizard579 -> Maps579 : katalog + sablon izabrane mape
+  Wizard579 -> Wizard579 : comingSoon -> isti prikaz kartice i trake kao u katalogu
 end
 Player579 -> Wizard579 : Drzave: KF ili republika (sN / sNmM) ili drzava; rucno/Full AI u GM (REQ-SW-612)
 Wizard579 -> Wizard579 : validateOwnershipControl (isto kao backend)
@@ -3887,6 +3888,13 @@ M585 --> E585 : nova moja mapa; ugradjena ostaje ista
 actor "Igrac" as P586
 participant "Mapa (SimulationMapView)" as V586
 participant "Ljuska (GameShell)" as S586
+P586 -> V586 : prekidač Jedinice
+alt jedinice skrivene
+  V586 -> V586 : zatvori meni i poništi nedovršen izbor cilja
+  V586 --> P586 : mapa bez oznaka i ciljeva jedinica
+else jedinice prikazane
+  V586 --> P586 : oznake dostupne za prikaz i izbor
+end
 P586 -> V586 : klik na drzavu / grad
 V586 --> P586 : plutajuci panel (Otvori drzavu / Otvori grad za vlasnika)
 P586 -> V586 : Esc
@@ -4875,7 +4883,7 @@ participant "seedStateCities" as Seed710
 participant "buildCityPlan" as Plan710
 Create710 -> Seed710 : names + cells + weights (scenario.cities[ime].population)
 Seed710 -> Plan710 : resolveCityCount(km2, celije, broj imena) + resolvePlanWeights
-Plan710 --> Seed710 : svi imenovani gradovi, stanovnistvo po istorijskoj tezini
+Plan710 --> Seed710 : ukupno km² × 3, raspoređeno po popisnim težinama u republikama Balkana 1960
 
 ' REQ-SW-711: teritorijalne pretenzije
 participant "warTensionService" as Tension711
