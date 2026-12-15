@@ -8,10 +8,10 @@ import { saveMemberStanceSchedule } from './memberStanceScheduleRepository.js';
 
 // Uslovi prijema ustanicke drzave (REQ-SW-837): konfederacija je prima da zadrzi kontrolu nad teritorijom,
 // pa ne vaze pravila za stranu drzavu. Doprinos bar prosjek clanica, bez UN, vojska i tesko naoruzanje
-// zamrznuti na zateceno stanje (rast samo uz odobrenje KF), federalni univerziteti i lojalan stav.
+// zamrznuti na zateceno stanje (rast samo uz odobrenje KF) i federalni univerziteti. Ustanici i dalje zele nezavisnost.
 const HEAVY_CATEGORIES = Object.freeze(['armored_vehicles', 'artillery', 'pvo', 'tanks', 'helicopters', 'aircraft']);
-const ADMISSION_POWER_BIAS = 30;
-const ADMISSION_INDEPENDENCE_DESIRE = 10;
+const ADMISSION_POWER_BIAS = -30;
+const ADMISSION_INDEPENDENCE_DESIRE = 80;
 const MIN_CONTRIBUTION = 30;
 
 async function averageMemberContribution(simulationId, confederationStateId, memberStateId) {
@@ -57,17 +57,17 @@ async function applyUprisingAdmissionTerms(simulationId, confederationStateId, m
     armyLimit: Math.max(100, await countSoldiers(simulationId, memberStateId)),
     weaponLimits: Object.fromEntries(HEAVY_CATEGORIES.map((category) => [category, Number(weapons[category] ?? 0)])),
     universityControl: 'federal',
-    powerFocus: 'confederation',
+    powerFocus: 'republic',
     independence: membership?.independence,
     powerBias: ADMISSION_POWER_BIAS,
     independenceDesire: ADMISSION_INDEPENDENCE_DESIRE
   };
   await saveMemberRules(simulationId, confederationStateId, memberStateId, rules);
-  // Trajni stav: ustanicka drzava je pod zastitom federacije, naklonjena njoj i protiv nezavisnosti (REQ-SW-837).
+  // Trajni stav: ustanicka drzava ostaje naklonjena sebi i zeli nezavisnost (REQ-SW-837).
   const [calendar] = await all('SELECT current_year FROM simulations WHERE id = ?;', [simulationId]);
   await saveMemberStanceSchedule(simulationId, memberStateId, [{
     fromYear: Number(calendar?.current_year) || 0, toYear: null, powerBias: ADMISSION_POWER_BIAS,
-    independenceDesire: ADMISSION_INDEPENDENCE_DESIRE, note: 'Pod zastitom federacije'
+    independenceDesire: ADMISSION_INDEPENDENCE_DESIRE, note: 'Teznja ka nezavisnosti ustanika'
   }]);
   await leaveUn(simulationId, memberStateId);
   return { contribution, rules };
