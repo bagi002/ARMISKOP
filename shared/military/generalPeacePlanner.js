@@ -2,6 +2,7 @@ import { distanceKm, nearestBy } from './generalGeometry.js';
 import { assignUnitsToDistricts } from './generalPeaceDistrictAssign.js';
 import { firstPost, resolvePeaceDistricts } from './generalPeaceDistricts.js';
 import { buildCityPosts } from './generalPeacePosts.js';
+import { isAirDefenseUnit, planAirDefenseDeployment, splitAirDefenseBlocks } from './generalPeaceAirDefense.js';
 
 export { borderCellsByNeighbor, friendlyStates } from './generalPeacePosts.js';
 
@@ -61,7 +62,8 @@ function fixedOccupants(world, pool, posts) {
   const postOf = (unit) => posts.find(({ cityId }) => cityId === Number(unit.order?.target?.cityId))
     ?? posts.find(({ center }) => center === Number(unit.cell));
   return world.armyUnits
-    .filter((unit) => !planned.has(unit.id) && !unit.baseBound && unit.cell !== null && unit.zone !== 'reserve')
+    .filter((unit) => !planned.has(unit.id) && !unit.baseBound && unit.cell !== null && unit.zone !== 'reserve'
+      && !isAirDefenseUnit(world, unit))
     .map((unit) => ({ unit, post: postOf(unit) }))
     .filter(({ post }) => post);
 }
@@ -75,10 +77,14 @@ function seatOccupants(occupants, posts) {
   }
 }
 
+// KoV po vojnim okruzima; PVO (vid RV i PVO) nezavisno po cijeloj zemlji (REQ-SW-817).
 function planPeaceDeployment(world, pool, goals = []) {
   const sectors = buildCityPosts(world, goals);
-  const ground = pool.filter((block) => block.kind === 'ground');
-  if (!sectors.length || !ground.length) return { assignments: [], sectors, unassigned: ground.length };
+  const { ground, airDefense: pvoBlocks } = splitAirDefenseBlocks(world, pool.filter((block) => block.kind === 'ground'));
+  const airDefense = planAirDefenseDeployment(world, buildCityPosts(world, goals), pvoBlocks);
+  if (!sectors.length || !ground.length) {
+    return { assignments: airDefense.assignments, sectors, airDefense, unassigned: ground.length + airDefense.unassigned };
+  }
   const model = resolvePeaceDistricts(world, goals, sectors);
   const { components } = model;
   const units = new Map(world.armyUnits.map((unit) => [unit.id, unit]));
@@ -100,7 +106,8 @@ function planPeaceDeployment(world, pool, goals = []) {
       assignments.push(...assignGarrisons(world, district.posts, split[index], units));
     });
   }
-  return { assignments, sectors, districts, unassigned: ground.length - assignments.length };
+  const unassigned = ground.length - assignments.length + airDefense.unassigned;
+  return { assignments: [...assignments, ...airDefense.assignments], sectors, districts, airDefense, unassigned };
 }
 
 export { planPeaceDeployment };

@@ -12362,4 +12362,48 @@ class GeneralHierarchyDistricts812 <<module>> {
 GeneralHierarchyPlanner811 --> GeneralHierarchyDistricts812
 GeneralHierarchyDistricts812 --> GeneralPeaceDistricts812
 
+' REQ-SW-816, Issue #258: organizovanija vojska
+class GeneralHierarchyHigher816 <<module>> {
+  HIGHER_GROUP_SIZE = 2
+  COMPACT_CHILDREN = 4
+  DEFAULT_ARMY_MIN_DIVISIONS = 4
+  AIR_DIVISION_MIN_UNITS = 6
+  +airFamily(unitType) / sameAirFamily(left, right)
+  +spreadLimitKm(ctx, formationLevel, childCount)
+  +meetsLevelThreshold(branch, level, counts)
+}
+GeneralHierarchyPlanner811 --> GeneralHierarchyHigher816 : parovi, prag armije, porodice RV
+GeneralHierarchyDistricts812 --> GeneralHierarchyHigher816 : withinSpread(childCount)
+UnitNamingPolicy326 ..> GeneralHierarchyHigher816 : air_mixed naziv, brojevi po vidu
+
+' REQ-SW-817, Issue #260
+class GeneralPeaceAirDefense817 <<module>> {
+  +branchKindOf(world, groupId)
+  +isAirDefenseUnit(world, unit)
+  +splitAirDefenseBlocks(world, blocks) : { ground, airDefense }
+  +planAirDefenseDeployment(world, sectors, blocks) : { assignments, covered, unassigned }
+}
+GeneralPeacePlanner811 --> GeneralPeaceAirDefense817
+GeneralPeaceDistricts812 --> GeneralPeaceAirDefense817 : isAirDefenseUnit
+
+' REQ-SW-818, Issue #261
+class UnHotspotPolicy818 <<module>> {
+  +planUnHotspots(world) : [{ key, kind, score, label, cityIds }]
+}
+class UnPeacePlanner818 <<module>> {
+  +unPeaceOrders(world, pool, notes) : actions
+}
+class UnForcePolicy818 <<module>> {
+  +resolveUnForceTarget(world) : { hotspots, units }
+  +planUnForceUnits(army, world, isObtainable) : { units, target }
+}
+class UnRiskCityRepository818 <<repository>> {
+  +loadUnRiskCities(simulationId)
+  +selectRiskCities(input)
+}
+UnPeacePlanner818 --> UnHotspotPolicy818
+UnForcePolicy818 --> UnHotspotPolicy818
+GeneralForceMix ..> UnForcePolicy818 : world.isUn
+GeneralMoveFightPlanner ..> UnPeacePlanner818 : world.isUn u miru
+
 @enduml

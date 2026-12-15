@@ -7,6 +7,7 @@ import { planBattles } from './generalBattlePlanner.js';
 import { planPeaceDeployment } from './generalPeacePlanner.js';
 import { planGuerrillaMoves } from './generalGuerrillaPlanner.js';
 import { ARRIVED_KM, assignSectors, moveAction } from './generalSectorAssign.js';
+import { unPeaceOrders } from './unPeacePlanner.js';
 
 // general.moveFight (REQ-SW-392..394, REQ-SW-559): bitke, rezerva, dodjela sektorima i avijacija.
 
@@ -47,7 +48,7 @@ function peaceOrders(world, pool, goals, notes) {
   const formationExtra = resolveFreeBlocks(world, { includeFormation: true })
     .filter((block) => block.zone === 'formation' && !block.unitIds.some((id) => activeIds.has(id)));
   const combined = toUnitBlocks(world, pool.concat(formationExtra));
-  const { assignments, sectors, districts = [], unassigned } = planPeaceDeployment(world, combined, goals);
+  const { assignments, sectors, districts = [], airDefense, unassigned } = planPeaceDeployment(world, combined, goals);
   const units = new Map(world.armyUnits.map((unit) => [unit.id, unit]));
   const actions = assignments.flatMap(({ block, sector }) => {
     const payload = { type: 'garrison', targetCityId: sector.cityId };
@@ -65,6 +66,9 @@ function peaceOrders(world, pool, goals, notes) {
     + ` (rezervni sastav: ${reserveCount} blokova); zadržano ${assignments.length - actions.length}, novih naloga ${actions.length}`
     + `; bez dostupnog grada ${unassigned}.`
   );
+  if (airDefense?.assignments.length) {
+    notes.push(`PVO po cijeloj zemlji (nezavisno od KoV): ${airDefense.assignments.length} bataljona u ${airDefense.covered} gradova.`);
+  }
   if (districts.length) {
     const hqs = districts.map(({ hq, units: count }) => `${hq.label} (${count})`).join(', ');
     notes.push(`Vojni okruzi: ${districts.length}; sjedišta i broj jedinica: ${hqs}.`);
@@ -107,7 +111,8 @@ function planMoveFight(world, params) {
     ...assignSectors(world, regular, pool, params, { helpCap, fixedUnits, shortages }),
     ...reserveOrders(world, reserve)
   ];
-  if (!sectors.length && atPeace) actions.push(...peaceOrders(world, pool, goals, notes));
+  // UN u miru: tampon na zaristima umjesto teritorijalnog garnizona (REQ-SW-818).
+  if (!sectors.length && atPeace) actions.push(...(world.isUn ? unPeaceOrders(world, pool, notes) : peaceOrders(world, pool, goals, notes)));
   if (sectors.length) {
     const airPlan = planWarAirRebase(world, pool, regular);
     actions.push(...airPlan.actions);

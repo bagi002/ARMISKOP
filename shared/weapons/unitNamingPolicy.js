@@ -1,4 +1,4 @@
-import { buildHierarchy, resolveDepths, resolveEffectiveType, resolveHeights } from './armyHierarchyPolicy.js';
+import { buildHierarchy, collectUnits, resolveDepths, resolveEffectiveType, resolveHeights } from './armyHierarchyPolicy.js';
 
 // Sablon naziva formacija (REQ-SW-326, REQ-SW-327): nivo po broju nivoa ispod, broj dopisivanjem
 // rednog broja na broj nadredjene, poseban brojac po nivou na vrhu vojske.
@@ -11,7 +11,8 @@ const AIR_LEVELS = Object.freeze([
   { noun: 'divizija', feminine: true },
   { noun: 'korpus', feminine: false }
 ]);
-const AIR_UNIT_TYPES = new Set(['aviation', 'helicopter']);
+// air_mixed: samo za naziv mjesovite formacije aviona i helikoptera (REQ-SW-816).
+const AIR_UNIT_TYPES = new Set(['aviation', 'helicopter', 'air_mixed']);
 
 // [muski rod, zenski rod]
 const TYPE_ADJECTIVES = Object.freeze({
@@ -22,6 +23,7 @@ const TYPE_ADJECTIVES = Object.freeze({
   artillery: ['artiljerijski', 'artiljerijska'],
   aviation: ['vazduhoplovni', 'vazduhoplovna'],
   helicopter: ['helikopterski', 'helikopterska'],
+  air_mixed: ['mjesoviti vazduhoplovni', 'mjesovita vazduhoplovna'],
   special: ['specijalni', 'specijalna'],
   mixed: [null, 'mjesovita']
 });
@@ -47,6 +49,13 @@ function formatTemplateName(number, level, unitType) {
   return [`${number}.`, adjective, noun].filter(Boolean).join(' ');
 }
 
+// Mjesovita formacija samo od aviona i helikoptera nosi vazduhoplovne nivoe (puk, divizija, korpus).
+function namingType(hierarchy, node, unitType) {
+  if (unitType !== 'mixed') return unitType;
+  const types = collectUnits(hierarchy, node).filter((unit) => Number(unit.personnel ?? 0) > 0).map((unit) => unit.unitType);
+  return types.length && types.every((type) => type === 'aviation' || type === 'helicopter') ? 'air_mixed' : unitType;
+}
+
 function isValidOrdinal(value) {
   return Number.isInteger(Number(value)) && Number(value) > 0;
 }
@@ -67,6 +76,13 @@ function planArmyGroupNames(nodes, { compactNode = () => false } = {}) {
   const hierarchy = buildHierarchy(nodes);
   const heights = resolveHeights(hierarchy);
   const depths = resolveDepths(hierarchy);
+  // Brojevi su jedinstveni po vidu i nivou (#258): KoV i RV i PVO broje divizije, brigade i pukove odvojeno.
+  const byId = new Map(nodes.map((entry) => [String(entry.id), entry]));
+  const branchOf = (entry) => {
+    let current = entry;
+    while (current && !current.branchKind) current = byId.get(String(current.parentId));
+    return current ? String(current.id) : '';
+  };
   const takenByLevel = new Map();
   const plan = new Map();
   const isTaken = (level, number) => takenByLevel.get(level)?.has(number) ?? false;
@@ -75,17 +91,18 @@ function planArmyGroupNames(nodes, { compactNode = () => false } = {}) {
   const assign = (node, parentNumber, usedByLevel) => {
     const key = String(node.id);
     const level = heights.get(key);
+    const takenKey = `${branchOf(node)}:${level}`;
     if (!usedByLevel.has(level)) usedByLevel.set(level, new Set());
     const usedOrdinals = usedByLevel.get(level);
-    const fits = (ordinal) => !usedOrdinals.has(ordinal) && !isTaken(level, `${parentNumber}${ordinal}`);
+    const fits = (ordinal) => !usedOrdinals.has(ordinal) && !isTaken(takenKey, `${parentNumber}${ordinal}`);
     let ordinal = !compactNode(node) && isValidOrdinal(node.ordinal) && fits(Number(node.ordinal)) ? Number(node.ordinal) : 1;
     while (!fits(ordinal)) ordinal += 1;
     const number = `${parentNumber}${ordinal}`;
     usedOrdinals.add(ordinal);
-    if (!takenByLevel.has(level)) takenByLevel.set(level, new Set());
-    takenByLevel.get(level).add(number);
+    if (!takenByLevel.has(takenKey)) takenByLevel.set(takenKey, new Set());
+    takenByLevel.get(takenKey).add(number);
     const unitType = resolveEffectiveType(hierarchy, node);
-    plan.set(key, { ordinal, number, level, depth: depths.get(key), unitType, templateName: formatTemplateName(number, level, unitType) });
+    plan.set(key, { ordinal, number, level, depth: depths.get(key), unitType, templateName: formatTemplateName(number, level, namingType(hierarchy, node, unitType)) });
   };
 
   // Na vrhu se redni brojevi ponavljaju po nivou, pa vrh nema zajednicki skup brace.

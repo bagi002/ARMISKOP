@@ -9704,7 +9704,8 @@
     mehanizovana, oklopna, specijalna) i najbliza jedinica podrske (artiljerija); preostala podrska cini brigade
     istog tipa. U RV i PVO puk cine jedinice istog tipa, a avijacija vezana za baze nema ogranicenje udaljenosti.
     Radijus brigade je parametar (podrazumijevano 150 km), divizije dvostruki, armije cetvorostruki. Divizije
-    nastaju tek kada vid ima bar divisionMinUnits jedinica (podrazumijevano 12), armije bar armyMinUnits (36).
+    nastaju tek kada vid ima bar divisionMinUnits jedinica (podrazumijevano 12), armije kada vid ima bar
+    armyMinDivisions divizija (4); velicinu i redoslijed visih formacija dopunjuje REQ-SW-816.
     Premjesta se jedinica koja nije u bici ni u fazi ulaska/izlaska iz rezervnog sastava; naredjenja se ne
     diraju. Aktivne jedinice i jedinice u rezervnom sastavu mogu u novu formaciju, a u formaciju koja je u
     rezervnom sastavu kao cjelina ulazi samo cvor iste zone. Blok za kretanje ostaje formacija ciji su svi
@@ -15144,3 +15145,74 @@
     divizija i armija ne nastaju i ne primaju clana ako bi im garnizoni bili
     razmaknuti vise od dvostrukog radijusa nivoa (inace bi se iz poteza u
     potez formirale i rasformirale); avijacija vezana za baze je izuzeta.
+- id: REQ-SW-816
+  name: Organizovanija vojska - kompaktne divizije, armije i mjesoviti vazduhoplovni pukovi
+  status: In Review
+  refines: REQ-046
+  description: >
+    Issue #258. Dopuna REQ-SW-517. (1) Brigada ima 2-4 bataljona, a divizija i
+    armija 2-4 podjedinice. Divizija i armija nastaju od para najblizih
+    slobodnih formacija u radijusu nivoa, a tek zatim se ostatak pripaja
+    postojecim (do 4), pa sest brigada daje tri divizije po dvije. (2)
+    Kompaktnost ispred velicine: u miru divizija ili armija sa 4 podjedinice
+    mora stati u radijus svog nivoa (300 / 600 km), a manja u dvostruki
+    radijus; formacija koja to ne ispunjava ne nastaje, ne prima clana i
+    rasformira se, pa se njeni clanovi ponovo grupisu u parove. (3) Armije
+    nastaju kada vid ima bar 4 divizije (parametar armyMinDivisions umjesto
+    armyMinUnits), od parova divizija. (4) RV i PVO: avioni i helikopteri su
+    ista porodica i mogu u mjesoviti puk ("mjesoviti vazduhoplovni puk",
+    vazduhoplovni nivoi naziva), PVO cini svoje brigade; vazduhoplovna
+    divizija nastaje kada vid ima bar 6 jedinica i moze ukljuciti PVO. (5)
+    Nazivi: brojevi su jedinstveni po vidu i nivou (KoV i RV i PVO broje
+    divizije i brigade odvojeno), a formacija premjestena pod novu
+    nadredjenu dobija najmanji slobodan redni broj (bez "210. brigada").
+    Jednokratna popravka baze (armiskop_data_migrations id
+    group-ordinals-per-branch-258) zbija redne brojeve svih grupa sa
+    automatskim nazivom, i bataljona, po vidu, cuvajuci redoslijed.
+- id: REQ-SW-817
+  name: RV i PVO rasporedjen po cijeloj zemlji nezavisno od KoV
+  status: In Review
+  refines: REQ-046
+  description: >
+    Issue #260. U miru KoV se rasporedjuje po vojnim okruzima (REQ-SW-812),
+    a RV i PVO nezavisno pokriva cijelu teritoriju. (1) Bataljoni PVO
+    (jedinice vida RV i PVO koje nisu vezane za baze) ne broje se u okruge
+    i ne zauzimaju garnizone KoV; svaki dobija svoj grad po redu pokrivanja:
+    prvi prijestonica, svaki sledeci grad najdalji od vec izabranih, visak
+    ponovo od pocetka; postojeci garnizon PVO na redu pokrivanja se zadrzava.
+    (2) Avijacija i helikopteri i dalje idu rebase-om po gradovima i
+    bazama (REQ-SW-535). (3) Formacije RV i PVO nisu vezane za okrug ni za
+    radijus razmaka (organizuju se na nivou cijele zemlje), pa razbacani
+    bataljoni PVO i dalje cine brigadu PVO. (4) Pregled poteza navodi broj
+    bataljona PVO i gradova koje pokrivaju.
+
+- id: REQ-SW-818
+  name: UN vojska u miru i ratu - stalni sastav, regulisan budzet i tampon na zaristima
+  status: In Review
+  refines: REQ-020
+  description: >
+    Issue #261. UN je bio neaktivan: vojska je nastajala tek uz mandat, a
+    general je trosio UN trezor bez ogranicenja. (1) UN uvijek ima vojsku
+    (stalni mali sastav): priprema UN generala kreira "UN Force" cim postoji
+    UN entitet, i bez mandata ili mirovne misije (prosiruje REQ-SW-558).
+    (2) Regulisan budzet: general UN dobija svoje parametre (kupovina
+    najvise 15% raspolozivog budzeta, sigurnosna rezerva 20 poteza, najvise
+    3 jedinice iz viska; regrutacija 10%; modernizacija 10%). (3) Sastav
+    UN su lake mirovne snage: 70% pjesadija, 30% mehanizovana, bez trke u
+    naoruzanju, vodstva, rasta iz viska i obaveznih RV/PVO; cilj je 3
+    jedinice u miru + 2 po zaristu, najvise 12, najvise 2 nove jedinice po
+    planu. (4) Zarista (unHotspotPolicy): aktivni rat dvije strane drzave
+    (ocjena 3), napeti susjedi sa zajednickom granicom i odnosom -50 ili
+    losijim (ocjena 1..2, ne clanice iste konfederacije) i gradovi sa
+    rizikom ustanka (ocjena 1..2): manjina od bar 35% cija maticna drzava
+    ima odnos -20 ili losiji sa drzavom grada. Tampon gradovi su gradovi
+    clanica UN na obje strane granice u pojasu 80 km (do 3, bez grada u
+    pojasu najblizi do 200 km); za rizik ustanka sam grad. (5) U miru (bez
+    sektora mandata) UN ne pravi teritorijalni garnizon: bez zarista sve
+    jedinice cekaju u baznom gradu; sa zaristima se jedinice dijele srazmjerno
+    ocjeni (svako izabrano zariste bar jednu), postojeci garnizon na tamponu
+    se zadrzava, a najvise trecina sastava (zaokruzeno navise) dobija novi
+    nalog u jednom potezu - za rat bez ogranicenja. (6) U ratu sa mandatom
+    vaze ciljevi mandata (REQ-SW-552, REQ-SW-782); bez mandata UN ne ulazi u
+    borbu. (7) Pregled poteza navodi zarista, raspodjelu tampona i broj
+    zadrzanih, novih i odlozenih naloga.

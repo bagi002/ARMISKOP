@@ -148,10 +148,13 @@ async function updateSimulationArmyGroup(simulationId, armyId, groupId, payload)
     await run(
       `
         UPDATE simulation_army_groups
-        SET name = ?, name_is_auto = ?, parent_group_id = ?, branch_kind = ?
+        SET name = ?, name_is_auto = ?,
+          name_ordinal = CASE WHEN COALESCE(parent_group_id, -1) = COALESCE(?, -1) THEN name_ordinal ELSE NULL END,
+          parent_group_id = ?, branch_kind = ?
         WHERE simulation_id = ? AND army_id = ? AND id = ?;
       `,
-      [name, nameIsAuto ? 1 : 0, payload.parentGroupId, branchKind, simulationId, armyId, groupId]
+      // Nova nadredjena: redni broj se racuna iznova (najmanji slobodan, #258), da ne ostane "210. brigada".
+      [name, nameIsAuto ? 1 : 0, payload.parentGroupId, payload.parentGroupId, branchKind, simulationId, armyId, groupId]
     );
     await applyGroupReserveTransition(simulationId, subtreeIds, wasZone, isZone);
     await applyUnitStaffingUpdate(simulationId, armyId, groupRow, payload, isZone);

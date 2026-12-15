@@ -11,9 +11,15 @@ import { withTransaction } from '../../repositories/simulationWarWriteHelpers.js
 import { writeMandateOption } from '../government/mandateWriteService.js';
 
 // UN vojske: uvijek AI general; ciljevi samo iz vazecih mandata rezolucija (REQ-SW-552).
-// Bez vojske mandat/mirovna misija nemaju nosioca — auto-kreiranje (REQ-SW-558).
+// UN uvijek ima stalni mali sastav (REQ-SW-818, Issue #261): vojska se kreira i u miru.
 const RESOLUTION_ACTOR = Object.freeze({ actor: 'gm', playerId: null });
 const DEFAULT_UN_ARMY_NAME = 'UN Force';
+// Regulisano trosenje UN budzeta (REQ-SW-818): mali udjeli po potezu, sastav raste postepeno.
+const UN_GENERAL_PARAMS = Object.freeze({
+  'general.buy': { budgetSharePercent: 15, surplusReserveTurns: 20, surplusMaxUnits: 3 },
+  'general.recruit': { budgetSharePercent: 10 },
+  'general.modernize': { budgetSharePercent: 10 }
+});
 
 async function listUnArmies(simulationId) {
   return all(
@@ -51,10 +57,16 @@ async function ensureUnArmyExists(simulationId) {
   };
 }
 
+// Mandat ili mirovna misija: UN vojska tada ima i zadatak, ne samo stalni sastav.
 async function simulationNeedsUnArmy(simulationId) {
   const mandates = await listActiveUnWarMandates(simulationId);
   if (mandates.length) return true;
   return Boolean(await findActivePeacekeepingAuthorization(simulationId));
+}
+
+async function hasUnEntity(simulationId) {
+  const [row] = await all('SELECT id FROM simulation_states WHERE simulation_id = ? AND is_un_entity = 1 LIMIT 1;', [simulationId]);
+  return Boolean(row);
 }
 
 async function enableUnArmyGeneral(simulationId, stateId, armyId, turnNumber) {
@@ -67,7 +79,7 @@ async function enableUnArmyGeneral(simulationId, stateId, armyId, turnNumber) {
         post,
         optionKey,
         enabled: true,
-        params: undefined,
+        params: UN_GENERAL_PARAMS[optionKey],
         actor: RESOLUTION_ACTOR,
         turnNumber
       });
@@ -89,7 +101,7 @@ async function syncUnArmyGoals(simulationId, stateId, armyId, turnNumber, plan) 
 // Priprema prije poteza generala: ukljuci AI i uskladi ciljeve sa mandatima.
 async function prepareUnArmyGenerals(simulationId) {
   const notes = [];
-  if (await simulationNeedsUnArmy(simulationId)) {
+  if (await hasUnEntity(simulationId)) {
     const ensured = await ensureUnArmyExists(simulationId);
     if (ensured.created) notes.push(`Automatski kreirana UN vojska "${ensured.name}".`);
   }
@@ -105,9 +117,9 @@ async function prepareUnArmyGenerals(simulationId) {
     const stateId = Number(row.state_id);
     await enableUnArmyGeneral(simulationId, stateId, armyId, turnNumber);
     await syncUnArmyGoals(simulationId, stateId, armyId, turnNumber, plan);
-    notes.push(`${row.name}: AI general; ciljevi iz mandata (${plan.goals.filter((goal) => goal.kind === 'attack_state').length} napada).`);
+    notes.push(`${row.name}: AI general; ciljevi iz mandata (${plan.goals.filter((goal) => goal.kind === 'attack_state').length} napada); u miru tampon na zaristima.`);
   }
   return { armies: armies.length, enemyIds: plan.enemyIds, notes };
 }
 
-export { ensureUnArmyExists, listUnArmies, prepareUnArmyGenerals, simulationNeedsUnArmy };
+export { ensureUnArmyExists, listUnArmies, prepareUnArmyGenerals, simulationNeedsUnArmy, UN_GENERAL_PARAMS };

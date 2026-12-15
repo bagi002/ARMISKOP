@@ -5,6 +5,7 @@ import { resolveForceTarget } from './generalForceTarget.js';
 import { growWithSurplus } from './generalForceSurplus.js';
 import { resolveFormationGaps } from './generalProcurementPlanner.js';
 import { HEAVY_UNIT_TYPES, resolveReserveSoldierNeeds } from './generalReserveNeeds.js';
+import { planUnForceUnits } from './unForcePolicy.js';
 
 // Sastav vojske generala (REQ-SW-498): svaka nova jedinica je rod koji najvise zaostaje za ciljnim udjelom,
 // a RV (avijacija) i PVO se prave tek kada to dozvoli odnos prema KoV (REQ-SW-765). Rod nastaje od kupljenog naoruzanja u Rezervi.
@@ -70,6 +71,8 @@ function isObtainable(army, unitType) {
 // Rodovi novih jedinica ovog poteza: prvo obavezni RV i PVO koji fale, pa manjak po ciljnom udjelu roda,
 // uz prednost rodu cija kategorija (ili ljudstvo) najvise zaostaje u trci u naoruzanju.
 function planForceUnits(army, world, options = {}) {
+  // UN: lake mirovne snage po zaristima, bez trke u naoruzanju i obaveznih RV/PVO (REQ-SW-818).
+  if (world?.isUn) return planUnForceUnits(army, world, isObtainable).units;
   const counts = countUnitTypes(army);
   const target = world ? resolveForceTarget(world, options) : null;
   const missing = target?.armyMissingUnits ?? 0;
@@ -148,7 +151,8 @@ function resolveForceTenders(army, world) {
 function applyForcePlan(army, world, { allowLead = true, growth = null } = {}) {
   let plan = resolveForceWeapons(army, world);
   let lead = false;
-  if (allowLead && world && canAffordLead(army, plan.weapons)) {
+  const plain = Boolean(world?.isUn);
+  if (allowLead && !plain && world && canAffordLead(army, plan.weapons)) {
     const leadPlan = resolveForceWeapons(army, world, { lead: true });
     if (leadPlan.units.length > plan.units.length && canAffordLead(army, leadPlan.weapons)) {
       plan = leadPlan;
@@ -156,7 +160,7 @@ function applyForcePlan(army, world, { allowLead = true, growth = null } = {}) {
     }
   }
   let grown = false;
-  if (allowLead && growth) {
+  if (allowLead && !plain && growth) {
     ({ plan, grown } = growWithSurplus(army, plan, growth, (minUnits) => resolveForceWeapons(army, world, { lead, minUnits })));
   }
   army.forceGrowth = grown;
@@ -164,8 +168,8 @@ function applyForcePlan(army, world, { allowLead = true, growth = null } = {}) {
   army.forceWeapons = plan.weapons;
   army.forceRifles = plan.weapons.small_arms;
   army.forceLead = lead;
-  army.forceRaceLag = world ? describeRaceLag(resolveForceTarget(world, { lead }).race) : '';
-  army.forceTenders = resolveForceTenders(army, world);
+  army.forceRaceLag = world && !plain ? describeRaceLag(resolveForceTarget(world, { lead }).race) : '';
+  army.forceTenders = plain ? [] : resolveForceTenders(army, world);
   return army;
 }
 

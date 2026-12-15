@@ -3,11 +3,12 @@ import { buildArmyTree, canJoin, descendantsOf, isManeuver, nodeDistance } from 
 import {
   annotateDistricts, formDistrictGroups, maxSpreadKm, resolveHierarchyDistricts, withinSpread
 } from './generalHierarchyDistricts.js';
+import { HIGHER_GROUP_SIZE, airFamily, markAirBranch, meetsLevelThreshold, sameAirFamily, spreadLimitKm } from './generalHierarchyHigher.js';
 
 // Rast hijerarhije vojske (REQ-SW-517). U svakom vidu general, nivo po nivo: rasformira formacije sa
 // najvise jednom podjedinicom, slobodne cvorove pripaja najblizoj nepopunjenoj formaciji viseg nivoa i od
-// ostatka (po 3, po blizini) formira nove. Visi nivo nastaje tek kada vid ima dovoljno jedinica; radijus
-// divizije je dvostruki, a armije cetvorostruki radijus brigade.
+// ostatka formira nove (brigade po 3, divizije i armije u parovima, REQ-SW-816). Visi nivo nastaje tek kada
+// vid ima dovoljno jedinica (armija: 4 divizije); radijus divizije je dvostruki, a armije cetvorostruki.
 const GROUP_SIZE = 3;
 const MAX_CHILDREN = 4;
 // Puna kopnena brigada smije primiti i petu jedinicu koja nema partnera za novu brigadu (REQ-SW-731).
@@ -22,25 +23,24 @@ const PEACE_RADIUS_FACTOR = 1;
 // nije teritorijalna i rasformira se; njeni clanovi se ponovo grupisu sa susjedima.
 const PEACE_SPREAD_FACTOR = 2;
 const MIN_BRIGADE_MANEUVER = 2;
-// RV i PVO: vojske obicno imaju 1-2 eskadrile po tipu, pa je i puk vec od 2 jedinice istog tipa (REQ-SW-730).
+// RV i PVO: vojske obicno imaju 1-2 eskadrile po tipu, pa je i puk vec od 2 jedinice (REQ-SW-730);
+// avioni i helikopteri mogu u isti mjesoviti puk, PVO posebno (REQ-SW-816).
 const MIN_BRIGADE_AIR = 2;
 
 // Brigada: manevarske jedinice i najvise jedna jedinica podrske; bez manevarskih (i u RV i PVO) samo jedan tip.
 function fitsBrigade(types, branchKind, { maxChildren = MAX_CHILDREN, maxSupport = 1 } = {}) {
   if (types.length > maxChildren) return false;
-  if (branchKind === 'air' || types.every((type) => !isManeuver(type))) return new Set(types).size === 1;
+  if (branchKind === 'air') return new Set(types.map(airFamily)).size === 1;
+  if (types.every((type) => !isManeuver(type))) return new Set(types).size === 1;
   return types.filter((type) => !isManeuver(type)).length <= maxSupport;
 }
 
-function levelNoun(level, members) {
-  return resolveLevelNoun(level, members[0]?.units[0]?.unitType ?? null);
-}
-
+const levelNoun = (level, members) => resolveLevelNoun(level, members[0]?.units[0]?.unitType ?? null);
 
 // spreadKm[nivo - 1]: u miru i formacija ciji su garnizoni razbacani po drzavi (Issue #232); u ratu nema granice.
-function planDissolves(tree, touched, world, spreadKm = []) {
-  const limit = (node) => spreadKm[node.level - 1] ?? Infinity;
-  const isSpread = (node) => !node.baseBound && maxSpreadKm(world, node.cells) > limit(node);
+function planDissolves(tree, touched, world, ctx) {
+  const limit = (node) => spreadLimitKm(ctx, node.level, node.children.length);
+  const isSpread = (node) => !node.baseBound && !node.inAir && maxSpreadKm(world, node.cells) > limit(node);
   const holdings = tree.branches.flatMap(descendantsOf)
     .filter((node) => node.type === 'holding' && !node.formationStatus && (node.children.length <= 1 || isSpread(node)))
     .filter((node) => node.children.every((child) => child.movable));
@@ -57,8 +57,8 @@ function planDissolves(tree, touched, world, spreadKm = []) {
 // raspored drzi jedinice brigade u njenom okrugu. Visi nivoi i rat koriste radijus.
 // ctx.anyDistrict: rezervno pripajanje (Issue #246) - najbliza brigada bilo kog okruga, bez radijusa.
 function nearest(ctx, origin, candidates, level) {
-  const byDistrict = ctx.districts && level === 0 && !origin.baseBound && !ctx.anyDistrict;
-  const unlimited = byDistrict || (ctx.anyDistrict && level === 0);
+  const byDistrict = ctx.districts && level === 0 && !origin.baseBound && !origin.inAir && !ctx.anyDistrict;
+  const unlimited = byDistrict || origin.inAir || (ctx.anyDistrict && level === 0);
   return candidates.filter((node) => !byDistrict || node.district === origin.district)
     .map((node) => ({ node, km: nodeDistance(ctx.world, origin, node) }))
     .filter((entry) => unlimited || entry.km <= ctx.radiusKm[level]).sort((left, right) => left.km - right.km).map((entry) => entry.node);
@@ -75,7 +75,6 @@ function planFallbackAttaches(ctx, branch, loose) {
   ctx.anyDistrict = false;
 }
 
-
 // fits(parent, tipovi sa novom jedinicom): da li formacija prima cvor; podrazumijevano do 4 clana i sastav brigade.
 function planAttaches(ctx, branch, level, loose, fits = null) {
   const accepts = fits ?? ((parent, types) => parent.children.length < MAX_CHILDREN
@@ -86,7 +85,7 @@ function planAttaches(ctx, branch, level, loose, fits = null) {
     if (ctx.actions.length >= MAX_ACTIONS) return;
     const open = parents.filter((parent) => canJoin(node, parent)
       && accepts(parent, [...parent.children, node].map((child) => child.unitType))
-      && withinSpread(ctx, [parent, node], level + 1));
+      && withinSpread(ctx, [parent, node], level + 1, parent.children.length + 1));
     const [target] = nearest(ctx, node, open, level);
     if (!target) return;
     target.children.push(node);
@@ -111,12 +110,12 @@ function emitGroup(ctx, branch, level, members) {
   });
 }
 
-// Grupe do 3 clana; minSize je najmanji broj clanova (podrazumijevano puna trojka).
-function formTriples(ctx, branch, level, pool, sameKind, minSize = GROUP_SIZE) {
+// Grupe do maxSize clanova (podrazumijevano 3); minSize je najmanji broj clanova (podrazumijevano puna trojka).
+function formTriples(ctx, branch, level, pool, sameKind, minSize = GROUP_SIZE, maxSize = GROUP_SIZE) {
   const left = [...pool];
   while (left.length >= minSize && ctx.actions.length < MAX_ACTIONS) {
     const seed = left.shift();
-    const near = nearest(ctx, seed, left.filter((node) => sameKind(node, seed)), level).slice(0, GROUP_SIZE - 1);
+    const near = nearest(ctx, seed, left.filter((node) => sameKind(node, seed)), level).slice(0, maxSize - 1);
     if (near.length < minSize - 1) continue;
     if (!withinSpread(ctx, [seed, ...near], level + 1)) continue;
     near.forEach((node) => left.splice(left.indexOf(node), 1));
@@ -127,7 +126,7 @@ function formTriples(ctx, branch, level, pool, sameKind, minSize = GROUP_SIZE) {
 // Mjesovita brigada: 2-3 manevarske jedinice i najbliza jedinica podrske; ostatak podrske u brigade istog tipa.
 function formBrigades(ctx, branch, pool) {
   const sameType = (left, right) => left.unitType === right.unitType;
-  if (branch.branchKind === 'air') return formTriples(ctx, branch, 0, pool, sameType, MIN_BRIGADE_AIR);
+  if (branch.branchKind === 'air') return formTriples(ctx, branch, 0, pool, sameAirFamily, MIN_BRIGADE_AIR);
   const maneuver = pool.filter((node) => isManeuver(node.unitType));
   const support = pool.filter((node) => !isManeuver(node.unitType));
   while (maneuver.length >= 2 && ctx.actions.length < MAX_ACTIONS) {
@@ -144,13 +143,21 @@ function formBrigades(ctx, branch, pool) {
   formTriples(ctx, branch, 0, support, sameType);
 }
 
-function planBranch(ctx, branch, minUnits) {
-  const unitCount = descendantsOf(branch).filter((node) => node.type === 'unit').length;
+function planBranch(ctx, branch, params) {
+  const nodes = descendantsOf(branch);
+  const counts = {
+    unitCount: nodes.filter((node) => node.type === 'unit').length,
+    divisionCount: nodes.filter((node) => node.type === 'holding' && node.level === 2).length,
+    params
+  };
   for (let level = 0; level < MAX_LEVEL; level += 1) {
     const loose = () => branch.children.filter((node) => node.level === level && node.movable
       && !ctx.touched.has(node.id) && node.zoneClass !== 'empty' && !node.unplaced);
+    const allowed = meetsLevelThreshold(branch, level, counts);
+    // Divizija i armija: prvo parovi najblizih slobodnih formacija, pa pripajanje ostatka (REQ-SW-816).
+    if (level > 0 && allowed) formTriples(ctx, branch, level, loose(), () => true, HIGHER_GROUP_SIZE, HIGHER_GROUP_SIZE);
     planAttaches(ctx, branch, level, loose());
-    if (unitCount < minUnits[level]) break;
+    if (!allowed) break;
     if (level === 0) {
       formBrigades(ctx, branch, loose());
       planOverflow(ctx, branch, loose());
@@ -161,7 +168,7 @@ function planBranch(ctx, branch, minUnits) {
         });
       }
       planFallbackAttaches(ctx, branch, loose);
-    } else formTriples(ctx, branch, level, loose(), () => true);
+    }
   }
 }
 
@@ -169,6 +176,7 @@ function planBranch(ctx, branch, minUnits) {
 function planHierarchy(army, world, params = {}, excluded = new Set()) {
   const atPeace = !(world.enemyStates?.size > 0);
   const tree = buildArmyTree(army, world, { atPeace });
+  markAirBranch(tree, descendantsOf);
   const touched = new Set(excluded);
   const brigadeKm = (params.brigadeKm ?? DEFAULT_BRIGADE_KM) * (atPeace ? PEACE_RADIUS_FACTOR : 1);
   const radiusKm = [brigadeKm, brigadeKm * 2, brigadeKm * 4];
@@ -176,10 +184,13 @@ function planHierarchy(army, world, params = {}, excluded = new Set()) {
   if (districts) annotateDistricts(tree, districts);
   // Sa okruzima brigadu na okupu drzi raspored, pa se rasformiraju samo razbacane divizije i armije.
   const spreadKm = atPeace ? radiusKm.map((km, index) => (districts && index === 0 ? Infinity : km * PEACE_SPREAD_FACTOR)) : [];
-  const dissolves = planDissolves(tree, touched, world, spreadKm);
-  const ctx = { world, touched, actions: [], radiusKm, districts, spreadKm };
-  const minUnits = [MIN_BRIGADE_MANEUVER, params.divisionMinUnits ?? 12, params.armyMinUnits ?? 36];
-  tree.branches.forEach((branch) => planBranch(ctx, branch, minUnits));
+  // Divizija/armija sa 4 clana u miru mora stati u radijus svog nivoa (REQ-SW-816).
+  const ctx = { world, touched, actions: [], radiusKm, districts, spreadKm, compactKm: atPeace ? radiusKm : undefined };
+  const dissolves = planDissolves(tree, touched, world, ctx);
+  const levelParams = {
+    brigadeMinUnits: MIN_BRIGADE_MANEUVER, divisionMinUnits: params.divisionMinUnits ?? 12, armyMinDivisions: params.armyMinDivisions
+  };
+  tree.branches.forEach((branch) => planBranch(ctx, branch, levelParams));
   return [...dissolves, ...ctx.actions];
 }
 
