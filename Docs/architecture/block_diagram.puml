@@ -3379,4 +3379,7 @@ UnitFormation831 --> DB : pauza 2 poteza poslije odbijanja (REQ-SW-832)
 component "Simbolican ustupak KF = odbijanje (REQ-SW-833)" as TokenConcession833
 TokenConcession833 --> DB : status rejected umjesto confirmed
 
+component "Periodicna teritorijalna reorganizacija vojske (REQ-SW-834)" as DepthReorg834
+DepthReorg834 --> DB : odvajanje viska iz formacija sa 4+ clana (attach na vid)
+
 @enduml
