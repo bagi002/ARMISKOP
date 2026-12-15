@@ -12454,7 +12454,7 @@ class UnitFormationApproval831 <<service>> {
 UnitFormationApproval831 --> UprisingApproval702 : isSponsoredExile / findUprisingPatron
 
 class ConcessionPolicy833 <<shared>> {
-  +TOKEN_CONCESSION_SHARE = 0.25
+  +TOKEN_CONCESSION_SHARE = 0.5
   +resolveGrantedShare(request, counter, context)
 }
 

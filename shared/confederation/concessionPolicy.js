@@ -130,7 +130,7 @@ function counterChangesAnything(counter, { currentContribution, currentRules } =
 }
 
 // Udio trazenog koji kontra stvarno daje (REQ-SW-833): smanjenje doprinosa i vojska; null kada nista od toga nije trazeno.
-const TOKEN_CONCESSION_SHARE = 0.25;
+const TOKEN_CONCESSION_SHARE = 0.5;
 
 function resolveGrantedShare(request, counter, { currentContribution, currentRules } = {}) {
   const shares = [];

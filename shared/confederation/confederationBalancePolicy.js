@@ -102,12 +102,12 @@ function decideRightsDemand(input, params = {}) {
   if (!unGranted && !counterChangesAnything(counter, context)) {
     return { accept: false, reason: `${asksRights ? 'prava republike: ' : ''}${survival}KF nema sta da ustupi (${why})`, bargaining };
   }
-  // Simbolican ustupak (manje od cetvrtine trazenog) se racuna kao odbijanje, ne kao prihvatanje (REQ-SW-833).
+  // Ustupak manji od polovine trazenog se racuna kao odbijanje, ne kao prihvatanje (REQ-SW-833).
   const grantedShare = unGranted ? null : resolveGrantedShare(request, counter, context);
   if (grantedShare !== null && grantedShare < TOKEN_CONCESSION_SHARE) {
     return {
       accept: false,
-      reason: `${asksRights ? 'prava republike: ' : ''}${survival}KF nudi samo simbolican ustupak (${Math.round(grantedShare * 100)}% trazenog), sto je odbijanje (${why})`,
+      reason: `${asksRights ? 'prava republike: ' : ''}${survival}KF nudi samo ${Math.round(grantedShare * 100)}% trazenog (manje od pola), sto je odbijanje (${why})`,
       bargaining
     };
   }
