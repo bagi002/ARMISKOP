@@ -13251,6 +13251,11 @@
     lose odnose sa sponzorom (odnos manji od -25); inace prihvata. Odbijanje
     vraca 409 movement_refused sa razlogom i nista se ne mijenja (bez uplate,
     ustanka i rata). Nova vlada, osnovana u istoj transakciji, uvijek prihvata.
+    Kada pokret inicira ustanak, zahtjev šalje evidentiranoj matičnoj državi.
+    Bez sponzora odluku dobija aktivna država iste titularne nacionalnosti;
+    bez takve države ustanak čeka matičnu državu. Rat počinje tek nakon
+    potvrde. Ustanku koji inicira sam sponzor njegova radnja je saglasnost.
+    Promjena matične države ili mete zahtijeva novu saglasnost.
 
 - id: REQ-SW-703
   name: AI vlade u egzilu: priprema vojske i ustanak kada vidi priliku

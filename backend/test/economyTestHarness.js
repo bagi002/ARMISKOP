@@ -38,4 +38,16 @@ async function setStateBudget(stateIds, amount) {
   }
 }
 
-export { all, createEconomySimulation, run, setStateBudget, stateIdByName };
+async function createUprisingPatron(simulationId, movementId, hostId) {
+  const { lastID } = await run(
+    `INSERT INTO simulation_states (simulation_id, name, starting_budget, territories, is_confederation)
+     VALUES (?, 'Matična', 0, 0, 1);`, [simulationId]
+  );
+  await run(
+    `INSERT INTO simulation_kin_movements (simulation_id, movement_state_id, sponsor_state_id, host_state_id, created_turn)
+     VALUES (?, ?, ?, ?, 0);`, [simulationId, movementId, lastID, hostId]
+  );
+  return Number(lastID);
+}
+
+export { all, createEconomySimulation, createUprisingPatron, run, setStateBudget, stateIdByName };

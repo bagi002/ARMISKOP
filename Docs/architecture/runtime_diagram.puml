@@ -1645,6 +1645,14 @@ Agent176 -> Signals176 : jedinstveni signali prethodna 4 poteza
 Signals176 --> Agent176 : ogranicen pritisak traznje, bez prihoda; poslije potpisa samo ostatak
 Agent176 -> Agent176 : dopuna i prosirenje uz budzet i limite
 == REQ-035: egzil, dijaspora, teritorijalni poraz, ustanak i obnova drzave ==
+actor "Vlada u egzilu" as Exile702
+participant "Odluke matične države" as Patron702
+Exile702 -> Patron702 : pošalji zahtjev za ustanak u državi jurisdikcije
+alt potvrda
+  Patron702 -> Patron702 : provjeri sponzora i metu, pokreni ustanak
+else odbijeno ili isteklo
+  Patron702 --> Exile702 : ustanak se ne pokreće
+end
 participant "Next turn" as Turn035
 participant "WarTerritorialDefeatRepository" as Defeat035
 participant "CityEconomyModel" as CityEco035

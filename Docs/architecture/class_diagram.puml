@@ -5688,6 +5688,10 @@ ContractAllocationLoader --> ArmyContractAllocation
 ArmyContractAllocation --> ArmyPurchaseDistribution
 ArmyContractAllocation --> UseHoldingDistributionDraftHook
 ' REQ-035 / REQ-SW-215..221
+class UprisingApproval702 <<service>> {
+  +findUprisingPatron(simulationId, stateId, map, targetId)
+  +requestUprisingApproval(simulationId, context, target, turnNumber)
+}
 class OccupationPolicy035 <<shared/economy>> {
   +OCCUPATION_PENALTY_EXEMPT_SHARE = 0.5
   +resolveNationalShare(composition, stateId)
