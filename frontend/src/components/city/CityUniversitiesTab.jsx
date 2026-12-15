@@ -25,7 +25,7 @@ const COLUMNS = [
 ];
 
 // Kartica "Univerziteti": lista levo i detalj izabranog univerziteta desno (ili forma za gradnju).
-function CityUniversitiesTab({ simulationId, universities, costs, suggestedName, stateBudget, busyAction, selectedId, onSelect, onBuild, onInvest, onUpdate, stateId }) {
+function CityUniversitiesTab({ simulationId, universities, costs, suggestedName, stateBudget, busyAction, selectedId, onSelect, onBuild, onInvest, onUpdate, stateId, focusLock }) {
   const names = universities.map((university) => university.name);
   const selection = resolveSelection(universities, selectedId);
   const totalUpkeep = universities.filter((university) => !university.isClosed).reduce((sum, university) => sum + university.upkeep, 0);
@@ -49,6 +49,10 @@ function CityUniversitiesTab({ simulationId, universities, costs, suggestedName,
           ) : null}
         </div>
       </div>
+
+      {focusLock?.note ? (
+        <p className={`university-control-note tone-${focusLock.tone}`}><strong>{focusLock.label}:</strong> {focusLock.note}</p>
+      ) : null}
 
       <div className="asset-master-detail">
         <div className="asset-master">
@@ -88,6 +92,7 @@ function CityUniversitiesTab({ simulationId, universities, costs, suggestedName,
               onInvest={onInvest}
               onUpdate={onUpdate}
               stateId={stateId ?? selection.item.stateId}
+              focusLocked={Boolean(focusLock?.locked)}
             />
           )}
         </div>

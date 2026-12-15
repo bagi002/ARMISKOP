@@ -25,7 +25,7 @@ async function getConfederationRulesRecord(simulationIdValue, stateIdValue) {
   return { confederation, members };
 }
 
-// body: { members: [{ stateId, unAllowed, armyAllowed, armyLimit, weaponLimits? }] } - samo navedene clanice se mijenjaju.
+// body: { members: [{ stateId, unAllowed, armyAllowed, armyLimit, weaponLimits?, universityControl? }] } - samo navedene clanice se mijenjaju.
 async function updateConfederationRulesRecord(simulationIdValue, stateIdValue, body) {
   const { simulationId, confederation } = await loadConfederation(simulationIdValue, stateIdValue);
   const entries = Array.isArray(body?.members) ? body.members : null;
@@ -41,6 +41,7 @@ async function updateConfederationRulesRecord(simulationIdValue, stateIdValue, b
       armyAllowed: entry?.armyAllowed,
       armyLimit: entry?.armyLimit,
       weaponLimits: entry?.weaponLimits,
+      universityControl: entry?.universityControl,
       powerBias: existing.powerBias,
       independenceDesire: existing.independenceDesire
     });

@@ -28,13 +28,13 @@ async function countStateFactories(simulationId, coveredStateIds) {
 async function listStateUniversities(simulationId, coveredStateIds) {
   const placeholders = coveredStateIds.map(() => '?').join(', ');
   const rows = await all(
-    `SELECT u.id, u.name, u.city_id, u.profile, u.skill_weights FROM simulation_universities u
+    `SELECT u.id, u.name, u.city_id, c.state_id, u.profile, u.skill_weights FROM simulation_universities u
      INNER JOIN simulation_cities c ON c.id = u.city_id
      WHERE u.simulation_id = ? AND c.state_id IN (${placeholders}) ORDER BY u.id ASC;`,
     [simulationId, ...coveredStateIds]
   );
   return rows.map((row) => ({
-    id: Number(row.id), name: row.name, cityId: Number(row.city_id), skillWeights: normalizeSkillWeights(row.skill_weights, row.profile)
+    id: Number(row.id), name: row.name, cityId: Number(row.city_id), stateId: Number(row.state_id), skillWeights: normalizeSkillWeights(row.skill_weights, row.profile)
   }));
 }
 

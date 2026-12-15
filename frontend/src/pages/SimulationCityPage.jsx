@@ -15,6 +15,7 @@ import { formatPopulation } from '../utils/cityEconomyUi';
 import { summarizeCityFactories } from '../utils/cityFactoryPanelUi';
 import { resolveCityTabBudget, resolveSpendAmount } from '../utils/stateBudgetSpendUi';
 import useActionToasts from '../hooks/useActionToasts';
+import { resolveUniversityFocusLock } from '../utils/universityControlUi';
 
 function describeWorldMigration(worldMigration) {
   if (worldMigration > 0) return `Prethodni potez svetskom selidbom doslo je ${formatPopulation(worldMigration)} stanovnika (nezaposlenost ispod svetskog proseka).`;
@@ -128,6 +129,7 @@ function SimulationCityPage() {
             onInvest={actions.investInUniversity}
             onUpdate={actions.updateUniversity}
             stateId={city.stateId}
+            focusLock={resolveUniversityFocusLock(loadedRecord?.confederationPayer?.universityControl ?? null, asConfederation)}
           />
         ) : null}
         {selection.tab === 'infrastructure' ? (

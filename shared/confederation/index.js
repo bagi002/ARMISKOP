@@ -6,6 +6,7 @@ export * from './territoryTransferPolicy.js';
 export * from './federalHandoverPolicy.js';
 export * from './memberRulesPolicy.js';
 export * from './weaponLimitPolicy.js';
+export * from './universityControlPolicy.js';
 export * from './memberStanceDriftPolicy.js';
 export * from './rightsDemandPolicy.js';
 export * from './confederationBalancePolicy.js';

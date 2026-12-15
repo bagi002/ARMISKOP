@@ -33,6 +33,7 @@ async function loadConfederationMembershipSummary(simulationId, stateId, { playe
     armyAllowed: membership.armyAllowed,
     armyLimit: membership.armyLimit,
     weaponLimits: membership.weaponLimits,
+    universityControl: membership.universityControl,
     isUnMember: membership.isUnMember,
     powerBias: membership.powerBias,
     independenceDesire: membership.independenceDesire,

@@ -162,3 +162,9 @@
   .asset-master-detail { grid-template-columns: minmax(0, 1fr); }
   .asset-detail-slot { position: static; }
 }
+
+/* Upravljanje univerzitetima republike (REQ-SW-813). */
+.university-control-note { margin: 0; padding: 0.55rem 0.8rem; border-left: 3px solid var(--ui-gold); background: var(--ui-surface); color: var(--ui-ink-soft); }
+.university-control-note.tone-red { border-left-color: var(--ui-red); }
+.university-control-note.tone-green { border-left-color: var(--ui-green); }
+.university-control-note strong { color: var(--ui-ink); }
