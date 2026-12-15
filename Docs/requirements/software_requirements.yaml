@@ -15169,3 +15169,19 @@
     Jednokratna popravka baze (armiskop_data_migrations id
     group-ordinals-per-branch-258) zbija redne brojeve svih grupa sa
     automatskim nazivom, i bataljona, po vidu, cuvajuci redoslijed.
+- id: REQ-SW-817
+  name: RV i PVO rasporedjen po cijeloj zemlji nezavisno od KoV
+  status: In Review
+  refines: REQ-046
+  description: >
+    Issue #260. U miru KoV se rasporedjuje po vojnim okruzima (REQ-SW-812),
+    a RV i PVO nezavisno pokriva cijelu teritoriju. (1) Bataljoni PVO
+    (jedinice vida RV i PVO koje nisu vezane za baze) ne broje se u okruge
+    i ne zauzimaju garnizone KoV; svaki dobija svoj grad po redu pokrivanja:
+    prvi prijestonica, svaki sledeci grad najdalji od vec izabranih, visak
+    ponovo od pocetka; postojeci garnizon PVO na redu pokrivanja se zadrzava.
+    (2) Avijacija i helikopteri i dalje idu rebase-om po gradovima i
+    bazama (REQ-SW-535). (3) Formacije RV i PVO nisu vezane za okrug ni za
+    radijus razmaka (organizuju se na nivou cijele zemlje), pa razbacani
+    bataljoni PVO i dalje cine brigadu PVO. (4) Pregled poteza navodi broj
+    bataljona PVO i gradova koje pokrivaju.

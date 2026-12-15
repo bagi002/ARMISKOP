@@ -19,6 +19,12 @@ function sameAirFamily(left, right) {
   return airFamily(left.unitType) === airFamily(right.unitType);
 }
 
+// RV i PVO pokriva cijelu zemlju (REQ-SW-817): njegove formacije nisu vezane za okrug ni razmak.
+function markAirBranch(tree, descendantsOf) {
+  tree.branches.filter((branch) => branch.branchKind === 'air')
+    .forEach((branch) => descendantsOf(branch).forEach((node) => { node.inAir = true; }));
+}
+
 // Granica razmaka formacije nivoa formationLevel sa childCount clanova (ctx.spreadKm = dvostruki radijusi u miru).
 function spreadLimitKm(ctx, formationLevel, childCount) {
   const limit = ctx.spreadKm?.[formationLevel - 1] ?? Infinity;
@@ -36,5 +42,5 @@ function meetsLevelThreshold(branch, level, { unitCount, divisionCount, params }
 
 export {
   AIR_DIVISION_MIN_UNITS, COMPACT_CHILDREN, DEFAULT_ARMY_MIN_DIVISIONS, HIGHER_GROUP_SIZE,
-  airFamily, meetsLevelThreshold, sameAirFamily, spreadLimitKm
+  airFamily, markAirBranch, meetsLevelThreshold, sameAirFamily, spreadLimitKm
 };
