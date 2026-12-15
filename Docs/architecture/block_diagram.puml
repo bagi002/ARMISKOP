@@ -3376,4 +3376,7 @@ UnitFormation831 --> DB : odluka exile_unit_formation samo za sponzorisanu vladu
 
 UnitFormation831 --> DB : pauza 2 poteza poslije odbijanja (REQ-SW-832)
 
+component "Simbolican ustupak KF = odbijanje (REQ-SW-833)" as TokenConcession833
+TokenConcession833 --> DB : status rejected umjesto confirmed
+
 @enduml
