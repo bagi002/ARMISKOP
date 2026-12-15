@@ -1,6 +1,7 @@
 import { neighborIndex } from '../map/hexGrid.js';
 import { distanceKm, holderOf } from './generalGeometry.js';
 import { buildCityPosts } from './generalPeacePosts.js';
+import { isAirDefenseUnit } from './generalPeaceAirDefense.js';
 
 // Vojni okruzi u miru (REQ-SW-812, Issue #236/#242). Teritorija se dijeli na okruge, otprilike jedan na
 // UNITS_PER_DISTRICT kopnenih jedinica (jedna brigada). Sjediste prvog okruga je bazni grad (prijestonica),
@@ -44,8 +45,10 @@ function firstPost(world, posts) {
 }
 
 // Kopnene jedinice na mapi (aktivne i rezervni sastav); broj odredjuje broj okruga.
-function isPeaceGroundUnit(unit) {
-  return !unit.baseBound && unit.cell !== null && unit.cell !== undefined && unit.zone !== 'reserve';
+// PVO (vid RV i PVO) ima svoj raspored po cijeloj zemlji i ne broji se u okruge (REQ-SW-817).
+function isPeaceGroundUnit(unit, world = null) {
+  return !unit.baseBound && unit.cell !== null && unit.cell !== undefined && unit.zone !== 'reserve'
+    && !(world && isAirDefenseUnit(world, unit));
 }
 
 function districtCount(unitCount, postCount) {
@@ -94,7 +97,7 @@ function resolvePeaceDistricts(world, goals = world.goals ?? [], posts = buildCi
   const components = reachableComponents(world, posts);
   const byComponent = new Map();
   const unitCount = new Map();
-  const units = world.armyUnits.filter(isPeaceGroundUnit);
+  const units = world.armyUnits.filter((unit) => isPeaceGroundUnit(unit, world));
   for (const component of new Set(posts.map(({ center }) => components.get(center)))) {
     if (component === undefined) continue;
     const componentPosts = posts.filter(({ center }) => components.get(center) === component);

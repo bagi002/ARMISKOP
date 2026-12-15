@@ -54,7 +54,7 @@ function maxSpreadKm(world, cells) {
 // childCount: broj clanova formacije posle promjene (kompaktnost 4 clana, REQ-SW-816).
 function withinSpread(ctx, nodes, formationLevel, childCount = nodes.length) {
   const limit = spreadLimitKm(ctx, formationLevel, childCount);
-  if (limit === Infinity || nodes.every((node) => node.baseBound)) return true;
+  if (limit === Infinity || nodes.every((node) => node.baseBound || node.inAir)) return true;
   return maxSpreadKm(ctx.world, nodes.flatMap((node) => node.cells)) <= limit;
 }
 

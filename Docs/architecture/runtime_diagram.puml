@@ -5453,4 +5453,11 @@ Move816 -> Move816 : applyArmyGroupNaming (brojevi po vidu i nivou)
 participant "formationOrdinalRepair" as Repair816
 Repair816 -> Repair816 : jednokratno zbijanje svih automatskih naziva (group-ordinals-per-branch-258)
 
+' REQ-SW-817: RV i PVO po cijeloj zemlji (Issue #260)
+participant "generalPeaceAirDefense" as Pvo817
+Peace812 -> Pvo817 : splitAirDefenseBlocks (vid RV i PVO, nije vezan za bazu)
+Peace812 -> Peace812 : KoV po okruzima (PVO se ne broji u okruge)
+Peace812 -> Pvo817 : planAirDefenseDeployment (prijestonica, pa najdalji grad; zadrzi garnizon)
+Hier812 -> Higher816 : markAirBranch (RV i PVO bez okruga i radijusa)
+
 @enduml

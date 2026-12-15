@@ -185,3 +185,23 @@ test('Issue #232: jedinica u ulasku u aktivni sastav drzi svoj grad, general ne 
   assert.ok(moves.every(({ payload }) => payload.targetCityId !== 2), 'Sjeverni vec ima posadu');
 });
 
+
+test('#260: PVO (vid RV i PVO) pokriva cijelu zemlju nezavisno od KoV i ne broji se u okruge', () => {
+  const world = buildWorld();
+  // Bataljoni 1-2 su u KoV, 3-4 su PVO u RV i PVO; svi su u prijestonici.
+  world.armyUnits.forEach((entry) => { entry.parentId = entry.id <= 2 ? 100 : 200; });
+  world.armyUnits.filter((entry) => entry.id > 2).forEach((entry) => { entry.unitType = 'air_defense'; });
+  world.armyGroups = [
+    { id: 100, parentId: null, type: 'holding', isDefault: false, isBranch: true, branchKind: 'ground' },
+    { id: 200, parentId: null, type: 'holding', isDefault: false, isBranch: true, branchKind: 'air' },
+    ...world.armyUnits.map((entry) => ({ id: entry.id, parentId: entry.parentId, type: 'unit', isDefault: false }))
+  ];
+  const plan = planMoveFight(world, params);
+  const cityOf = (id) => garrisons(plan).find((action) => action.unitIds.includes(id))?.payload.targetCityId ?? 1;
+  // PVO: prvi u prijestonici, drugi u gradu najdaljem od nje.
+  assert.ok([cityOf(3), cityOf(4)].includes(1));
+  assert.ok([cityOf(3), cityOf(4)].some((cityId) => cityId === 2 || cityId === 3));
+  assert.ok(plan.notes.some((note) => note.startsWith('PVO po cijeloj zemlji')));
+  // KoV: samo dvije jedinice, jedan okrug; PVO ne mijenja broj okruga.
+  assert.ok(plan.notes.some((note) => note.startsWith('Vojni okruzi: 1;')));
+});

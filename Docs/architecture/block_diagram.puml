@@ -3332,4 +3332,9 @@ component "generalHierarchyHigher\n(parovi divizija i armija, kompaktnost 4 clan
 Hier811 --> Higher816
 HierDist812 --> Higher816
 
+' REQ-SW-817, Issue #260
+component "generalPeaceAirDefense\n(PVO po cijeloj zemlji, nezavisno od KoV)" as Pvo817
+Peace811 --> Pvo817
+Dist812 --> Pvo817 : PVO se ne broji u okruge
+
 @enduml

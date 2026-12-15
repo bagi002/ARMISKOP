@@ -3,7 +3,7 @@ import { buildArmyTree, canJoin, descendantsOf, isManeuver, nodeDistance } from 
 import {
   annotateDistricts, formDistrictGroups, maxSpreadKm, resolveHierarchyDistricts, withinSpread
 } from './generalHierarchyDistricts.js';
-import { HIGHER_GROUP_SIZE, airFamily, meetsLevelThreshold, sameAirFamily, spreadLimitKm } from './generalHierarchyHigher.js';
+import { HIGHER_GROUP_SIZE, airFamily, markAirBranch, meetsLevelThreshold, sameAirFamily, spreadLimitKm } from './generalHierarchyHigher.js';
 
 // Rast hijerarhije vojske (REQ-SW-517). U svakom vidu general, nivo po nivo: rasformira formacije sa
 // najvise jednom podjedinicom, slobodne cvorove pripaja najblizoj nepopunjenoj formaciji viseg nivoa i od
@@ -40,7 +40,7 @@ const levelNoun = (level, members) => resolveLevelNoun(level, members[0]?.units[
 // spreadKm[nivo - 1]: u miru i formacija ciji su garnizoni razbacani po drzavi (Issue #232); u ratu nema granice.
 function planDissolves(tree, touched, world, ctx) {
   const limit = (node) => spreadLimitKm(ctx, node.level, node.children.length);
-  const isSpread = (node) => !node.baseBound && maxSpreadKm(world, node.cells) > limit(node);
+  const isSpread = (node) => !node.baseBound && !node.inAir && maxSpreadKm(world, node.cells) > limit(node);
   const holdings = tree.branches.flatMap(descendantsOf)
     .filter((node) => node.type === 'holding' && !node.formationStatus && (node.children.length <= 1 || isSpread(node)))
     .filter((node) => node.children.every((child) => child.movable));
@@ -57,8 +57,8 @@ function planDissolves(tree, touched, world, ctx) {
 // raspored drzi jedinice brigade u njenom okrugu. Visi nivoi i rat koriste radijus.
 // ctx.anyDistrict: rezervno pripajanje (Issue #246) - najbliza brigada bilo kog okruga, bez radijusa.
 function nearest(ctx, origin, candidates, level) {
-  const byDistrict = ctx.districts && level === 0 && !origin.baseBound && !ctx.anyDistrict;
-  const unlimited = byDistrict || (ctx.anyDistrict && level === 0);
+  const byDistrict = ctx.districts && level === 0 && !origin.baseBound && !origin.inAir && !ctx.anyDistrict;
+  const unlimited = byDistrict || origin.inAir || (ctx.anyDistrict && level === 0);
   return candidates.filter((node) => !byDistrict || node.district === origin.district)
     .map((node) => ({ node, km: nodeDistance(ctx.world, origin, node) }))
     .filter((entry) => unlimited || entry.km <= ctx.radiusKm[level]).sort((left, right) => left.km - right.km).map((entry) => entry.node);
@@ -176,6 +176,7 @@ function planBranch(ctx, branch, params) {
 function planHierarchy(army, world, params = {}, excluded = new Set()) {
   const atPeace = !(world.enemyStates?.size > 0);
   const tree = buildArmyTree(army, world, { atPeace });
+  markAirBranch(tree, descendantsOf);
   const touched = new Set(excluded);
   const brigadeKm = (params.brigadeKm ?? DEFAULT_BRIGADE_KM) * (atPeace ? PEACE_RADIUS_FACTOR : 1);
   const radiusKm = [brigadeKm, brigadeKm * 2, brigadeKm * 4];

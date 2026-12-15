@@ -12376,4 +12376,14 @@ GeneralHierarchyPlanner811 --> GeneralHierarchyHigher816 : parovi, prag armije, 
 GeneralHierarchyDistricts812 --> GeneralHierarchyHigher816 : withinSpread(childCount)
 UnitNamingPolicy326 ..> GeneralHierarchyHigher816 : air_mixed naziv, brojevi po vidu
 
+' REQ-SW-817, Issue #260
+class GeneralPeaceAirDefense817 <<module>> {
+  +branchKindOf(world, groupId)
+  +isAirDefenseUnit(world, unit)
+  +splitAirDefenseBlocks(world, blocks) : { ground, airDefense }
+  +planAirDefenseDeployment(world, sectors, blocks) : { assignments, covered, unassigned }
+}
+GeneralPeacePlanner811 --> GeneralPeaceAirDefense817
+GeneralPeaceDistricts812 --> GeneralPeaceAirDefense817 : isAirDefenseUnit
+
 @enduml
