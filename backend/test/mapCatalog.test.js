@@ -28,6 +28,7 @@ test('GET /api/maps vraca bar 3 ugradjene mape sa stabilnim ID-jem, imenom i opi
   assert.equal(response.status, 200);
   const { data } = await response.json();
   assert.ok(data.length >= 3);
+  assert.deepEqual(data.filter((entry) => entry.source === 'builtin' && !entry.comingSoon).map(({ id }) => id), ['balkan-1960']);
   for (const id of ['balkan-1960', 'westeros', 'srednja-evropa']) {
     const map = data.find((entry) => entry.id === id);
     assert.ok(map, id);
@@ -43,6 +44,12 @@ test('GET /api/maps vraca bar 3 ugradjene mape sa stabilnim ID-jem, imenom i opi
   assert.equal(balkan.template.states.length, 6);
   assert.equal(balkan.template.states[0].memberStates.length, 6);
   assert.equal(balkan.fixedGeography, true);
+  assert.equal(balkan.comingSoon, false);
+  const upcoming = await fetch(`${baseUrl}/balkan-1997`);
+  assert.equal(upcoming.status, 200);
+  const preview = (await upcoming.json()).data;
+  assert.equal(preview.comingSoon, true);
+  assert.equal(preview.template.id, 'balkan-1997');
   assert.equal(balkan.template.geography.landCells.length, balkan.template.geography.holders.length);
   assert.equal((await fetch(`${baseUrl}/nepostojeca`)).status, 404);
 });

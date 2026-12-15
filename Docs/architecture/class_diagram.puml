@@ -10046,6 +10046,7 @@ class MapTemplateFormat578 <<module>> {
 class MapCatalogService578 <<service>> {
   +listMapCatalog(): sazeci
   +getMapTemplate(mapId): sazetak + sablon
+  -summarizeBuiltin(template): comingSoon (osim Balkan 1960)
   .. presets/maps/*.json (uklj. balkan-1997) ..
 }
 ' REQ-SW-640: Balkan 1997 builder ulazi
@@ -10077,6 +10078,7 @@ class MapCatalogUi578 <<module>> {
   +buildPreviewRequest(template)
   +formatMapSize(), formatPlayers(), formatStateCount()
   +resolveMapActions(): newGamePath/newGameLabel (REQ-SW-605)
+  +describeMapAvailability(map): poruka za comingSoon
 }
 MapController578 --> MapCatalogService578
 MapCatalogService578 --> MapTemplateFormat578

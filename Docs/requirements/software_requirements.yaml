@@ -10769,7 +10769,10 @@
     predlozena godina, broj drzava i teritorija, ukupno km2, preporuceni broj
     igraca, izvor builtin|custom, outdated = generatorVersion razlicit od
     trenutnog generatora, startProblem = zasto mapa ne moze pokrenuti partiju, REQ-SW-641); GET /api/maps/:mapId vraca sazetak i pun sablon
-    (404 za nepostojecu mapu). Ista mapa uvijek daje isti raspored celija.
+    (404 za nepostojecu mapu). Issue #212: ugradjeni kataloski sazetak i detalj
+    imaju comingSoon za sve osim Balkan 1960. Mape i dalje ostaju citljive
+    radi pregleda i postojeceg rada sa sablonima.
+    Ista mapa uvijek daje isti raspored celija.
     Glavni meni dobija stavku "Mape": plocice kao na ekranu "Nova igra" sa
     mini-pregledom mape (crta se na frontendu iz seed-a i polozaja preko
     istog workera rasporeda; slike se ne cuvaju), imenom, brojem drzava,
@@ -11356,7 +11359,11 @@
     i prikazuje ime mape. ?mode= i ?map= mogu zajedno (pocetak na koraku
     Drzave). resolveMapActions izlaze newGamePath/newGameLabel;
     resolveWizardStepIndex i resolveInitialWizardStep u newGameWizardUi
-    upravljaju preskokom.
+    upravljaju preskokom. Issue #212: ostali ugradjeni scenariji su vidljivi
+    s oznakom "Uskoro", a plocice nemaju akciju pokretanja i preskacu se
+    strelicama. Direktan ?map= na takav scenario vraca na izbor s porukom.
+    Korisnicke mape, postojeci snimci i programski pristup sablonima
+    mogu se koristiti kao i prije.
 
 - id: REQ-SW-606
   name: Scenario mape (pocetne vojske, odnosi i sporazumi)

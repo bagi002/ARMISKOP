@@ -2374,7 +2374,8 @@ component "shared/game/stateControl (dodjela drzava po modu)" as StateControl579
 component "templateCreationService (POST /api/simulations sa mapTemplateId)" as TemplateCreate579
 Routing --> NewGame579 : /simulations/new
 HomePage569 --> NewGame579 : Nova igra / ?mode=
-MapsUi578 --> NewGame579 : Nova igra ?map=<id> (REQ-SW-605)
+MapsUi578 --> NewGame579 : Nova igra ?map=<id> za dostupne mape (REQ-SW-605)
+MapCatalog578 --> NewGame579 : comingSoon u detalju štiti direktan izbor (#212)
 NewGame579 --> MapsUi578 : katalog i pregled
 NewGame579 --> StateControl579
 NewGame579 --> TemplateCreate579 : HTTP
