@@ -3213,6 +3213,7 @@ class ConfederationBalancePolicy668 <<shared>> {
   +decideRightsDemand({relation, request, memberStances, currentRules, confederationSoldiers, ...}, params)
   -assessSecessionRisk({relation, stance, strength, leaveRelation})
   .. REQ-SW-745: spremnost <= 0 -> odbij; budzet; vojska od praga 0.25; UN samo uz odnos >= 95 ..
+  .. Protivponuda koristi tekući doprinos; ishod se poredi sa upisanim pravilima ..
 }
 class BargainingPolicy745 <<shared>> {
   +BARGAINING / CONCESSION_TIER

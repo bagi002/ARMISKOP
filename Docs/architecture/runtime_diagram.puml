@@ -4027,7 +4027,7 @@ Pend614 --> Mem662 : depesa sa odgovorom -> Procitano
 alt igrac vodi KF
   Prem614 -> Pend614 : Prihvati (opciono kontra %) / Odbij
   Pend614 -> Pend614 : update contribution / rules
-  Pend614 -> Rel614 : rightsDemandOutcome: prihvat +3 / odbijanje -6 (REQ-SW-745)
+  Pend614 -> Rel614 : stvarni ustupak +3 / odbijanje -6 (REQ-SW-745, #214)
 else AI vodi KF
   Consent614 -> Consent614 : trenutna prava clanice +\ncountStateSoldiers(KF) (REQ-SW-744)
   Consent614 -> Pend614 : decideRightsDemand(odnos, request,\nklima clanica, opstanak KF)

@@ -14221,6 +14221,13 @@
     (najmanje 1), do trazenog i do plafona od istog naoruzanja KF: 15%, 12%,
     8%, 6%, 5% i 4%. Tip koji KF nema ne moze dati; dat limit se ne oduzima.
     Bez dozvoljene vojske ili zahtjeva limiti ostaju kakvi jesu.
+    Issue #214: prije i poslije izvršenja upoređuju se stvarna prava u bazi.
+    Vojni ustupak postoji kada se odobri vojska ili poveća limit ljudstva
+    ili neke kategorije. Potvrda koja ne donosi ustupak ne popravlja odnos;
+    budžetski ustupak bez proširenja prava ne dobija dodatni pomak stava.
+    AI pri protivponudi koristi tekući doprinos članice.
+    Djelimična ponuda mijenja samo navedena prava i kategorije.
+    Ako je limit nevažeći, odluka se bilježi kao neizvršena prije promjene doprinosa.
 
 - id: REQ-SW-756
   name: AI general clanice postuje limite po tipu naoruzanja

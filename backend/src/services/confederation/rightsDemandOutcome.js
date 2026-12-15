@@ -1,5 +1,7 @@
+import { effectiveWeaponLimits, WEAPON_LIMIT_CATEGORIES } from '../../../../shared/confederation/index.js';
 import { RELATION_DELTAS } from '../../../../shared/diplomacy/relationPolicy.js';
 import { applyDiplomacyEvent } from '../../repositories/diplomacy/relationRepository.js';
+import { findMemberRules } from '../../repositories/confederation/confederationRulesRepository.js';
 import { applyRightsStanceDrift } from './memberStanceService.js';
 
 // Posljedice odgovora KF na zahtjev republike (REQ-SW-614 / REQ-SW-669 / REQ-SW-745):
@@ -11,9 +13,23 @@ function memberOf(decision) {
   return Number.isFinite(memberId) ? memberId : null;
 }
 
-async function applyRightsDemandAccepted(simulationId, decision, executedPayload, extras, turnNumber) {
+function expandedRights(before, after) {
+  if (after.unAllowed && !before.unAllowed) return true;
+  if (!after.armyAllowed) return false;
+  if (!before.armyAllowed || (after.armyLimit ?? Infinity) > (before.armyLimit ?? Infinity)) return true;
+  const oldLimits = effectiveWeaponLimits(before);
+  const newLimits = effectiveWeaponLimits(after);
+  return WEAPON_LIMIT_CATEGORIES.some(({ category }) =>
+    (newLimits?.[category] ?? Infinity) > (oldLimits?.[category] ?? Infinity));
+}
+
+async function applyRightsDemandAccepted(simulationId, decision, previousRules, extras, turnNumber) {
   const memberId = memberOf(decision);
   if (memberId === null) return null;
+  const appliedRules = await findMemberRules(simulationId, memberId);
+  if (!appliedRules) return null;
+  const grantedRights = expandedRights(previousRules, appliedRules);
+  if (!grantedRights && appliedRules.contributionPercent >= previousRules.contributionPercent) return null;
   await applyDiplomacyEvent(simulationId, {
     kind: 'rights_demand_accepted',
     stateAId: decision.stateId,
@@ -26,7 +42,7 @@ async function applyRightsDemandAccepted(simulationId, decision, executedPayload
   await applyRightsStanceDrift(simulationId, memberId, {
     accepted: true,
     hadCounter: extras.contributionPercent != null || extras.rules != null,
-    grantedRights: Boolean(executedPayload?.rules)
+    grantedRights
   });
   return `Odnos KF–clanica +${RELATION_DELTAS.rightsDemandAccepted}.`;
 }

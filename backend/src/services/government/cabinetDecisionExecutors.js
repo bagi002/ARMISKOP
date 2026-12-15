@@ -1,5 +1,5 @@
 import { applyStateNameScheduleTurn } from '../stateNames/stateNameScheduleService.js';
-import { describeJoinVotes, describeRightsDemand, normalizeMemberRules } from '../../../../shared/confederation/index.js';
+import { describeJoinVotes, describeRightsDemand, effectiveWeaponLimits, normalizeMemberRules } from '../../../../shared/confederation/index.js';
 import {
   findConfederationMembership, findStateFlags, insertConfederationMember, updateConfederationContribution
 } from '../../repositories/cabinet/cabinetLookupRepository.js';
@@ -71,21 +71,30 @@ async function executeConfederationRightsDemand(simulationId, decision) {
     throw conflictError('Republika vise nije clanica ove konfederacije.', 'confederation_member_missing');
   }
   const existingRules = await findMemberRules(simulationId, Number(memberId));
-  const parts = [];
-  if (contributionPercent !== null && contributionPercent !== undefined) {
-    await updateConfederationContribution(simulationId, Number(memberId), Number(contributionPercent));
-    parts.push(`doprinos ${contributionPercent}%`);
-  }
+  let normalizedRules;
   if (rules) {
+    const weaponLimits = rules.weaponLimits && typeof rules.weaponLimits === 'object' && !Array.isArray(rules.weaponLimits)
+      ? { ...effectiveWeaponLimits(existingRules), ...rules.weaponLimits }
+      : rules.weaponLimits;
     const normalized = normalizeMemberRules({
+      ...existingRules,
       ...rules,
+      weaponLimits,
       // Ne resetuj kontinuum stava pri prihvatu prava (REQ-SW-669).
       powerBias: existingRules?.powerBias ?? membership.powerBias,
       independenceDesire: existingRules?.independenceDesire ?? membership.independenceDesire
     });
     if (normalized.error) throw conflictError(normalized.error, 'confederation_rules_invalid');
-    await saveMemberRules(simulationId, decision.stateId, Number(memberId), normalized.rules);
-    parts.push(describeRightsDemand({ rules: normalized.rules }));
+    normalizedRules = normalized.rules;
+  }
+  const parts = [];
+  if (contributionPercent !== null && contributionPercent !== undefined) {
+    await updateConfederationContribution(simulationId, Number(memberId), Number(contributionPercent));
+    parts.push(`doprinos ${contributionPercent}%`);
+  }
+  if (normalizedRules) {
+    await saveMemberRules(simulationId, decision.stateId, Number(memberId), normalizedRules);
+    parts.push(describeRightsDemand({ rules: normalizedRules }));
   }
   if (!parts.length) throw conflictError('Zahtjev nema izmjena.', 'confederation_demand_empty');
   return `Prihvacen zahtjev ${memberName}: ${parts.join('; ')}.`;
