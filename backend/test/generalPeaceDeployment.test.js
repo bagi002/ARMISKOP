@@ -16,7 +16,7 @@ function unit(id, stateId, cell, strength, armyId = 10) {
   return { id, armyId, stateId, parentId: null, unitType: 'infantry', cell, strength, order: null, engagedBattleId: null, zone: 'active', phase: null, baseBound: false };
 }
 
-function buildWorld({ enemies = [], neighborUnits = [], startCell = null } = {}) {
+function buildWorld({ enemies = [], neighborUnits = [], startCell = null, relation = 0 } = {}) {
   const holderByCell = new Map();
   for (let row = 0; row < ROWS; row += 1) for (let col = 0; col < COLS; col += 1) holderByCell.set(cellOf(col, row), holderAt(col, row));
   const base = startCell ?? cellOf(2, 40);
@@ -30,6 +30,7 @@ function buildWorld({ enemies = [], neighborUnits = [], startCell = null } = {})
     armyId: 10, stateId: 1, grid: createHexGrid(COLS, ROWS), holderByCell,
     relations: { enemies: { 1: enemies }, allies: {}, ownStates: { 1: [1] }, passage: {} },
     ownStates: new Set([1]), enemyStates: new Set(enemies), isAllowed: () => true,
+    relationOf: (_from, to) => to === 2 ? relation : 0,
     rules: { airBaseRadiusKm: 100 }, baseCell: cellOf(2, 40),
     cities: [
       { id: 1, stateId: 1, name: 'Prijestonica', cell: cellOf(2, 40) },
@@ -47,33 +48,55 @@ function buildWorld({ enemies = [], neighborUnits = [], startCell = null } = {})
 
 const params = { reserveSharePercent: 20, defenseFactor: 1.2, attackSuperiority: 1.5, peaceBorderWatch: true };
 
-test('u miru general siri jedinice po svojim gradovima umjesto gomilanja', () => {
+const garrisons = (plan) => plan.actions.filter(({ payload }) => payload.type === 'garrison');
+
+function recordOrders(world, actions) {
+  for (const action of actions) {
+    const city = world.cities.find(({ id }) => id === action.payload.targetCityId);
+    for (const id of action.unitIds) {
+      const own = world.armyUnits.find((entry) => entry.id === id);
+      own.order = { type: 'garrison', issuedBy: 'general', target: { cityId: city.id, cell: city.cell } };
+    }
+  }
+}
+
+function addGround(world) {
+  const extra = unit(5, 1, cellOf(2, 40), 250);
+  world.armyUnits.push(extra);
+  world.armyGroups.push({ id: extra.id, parentId: null, type: 'unit', isDefault: false });
+  world.units.push(extra);
+}
+
+test('u miru general izdaje garnizon u svim dostupnim gradovima', () => {
   const plan = planMoveFight(buildWorld({ neighborUnits: [unit(50, 2, cellOf(22, 2), 900, 20)] }), params);
-  const moves = plan.actions.filter((action) => action.payload.type === 'move');
-  // Jedna jedinica ostaje u prijestolnici (vec je tamo); ostale idu u druge gradove.
-  assert.ok(moves.length >= 3, `ocekivano bar 3 poteza, bilo ${moves.length}`);
-  const targets = new Set(moves.map((action) => action.payload.targetCell));
-  assert.ok(targets.size >= 3, 'jedinice idu u vise gradova');
-  assert.ok(!targets.has(cellOf(2, 40)) || moves.length >= 3);
-  assert.ok(!plan.actions.some((action) => action.reason.startsWith('Rezerva:')), 'u miru nema rezerve u prijestolnici');
-  assert.ok(plan.notes.some((note) => note.includes('raspored po gradovima')));
-  assert.ok(moves.every((action) => action.reason.includes('mirnodopski raspored')));
+  assert.deepEqual(garrisons(plan).map(({ payload }) => payload.targetCityId).sort(), [1, 2, 3, 4]);
+  assert.ok(plan.notes.some((note) => note.includes('raspored po gradovima 4/4')));
+  assert.ok(plan.notes.includes('Granična prednost: nijedna.'));
+  assert.ok(plan.actions.every((action) => action.payload.type === 'garrison'));
 });
 
-test('granicni gradovi imaju prednost kad ima viska jedinica', () => {
-  const world = buildWorld({ neighborUnits: [unit(50, 2, cellOf(22, 2), 900, 20)] });
-  // Pet jedinica, cetiri svoja grada: jedan grad dobija dvije; jaci sjeverni pojas ima prednost.
-  world.armyUnits.push(unit(5, 1, cellOf(2, 40), 250));
-  world.armyGroups.push({ id: 5, parentId: null, type: 'unit', isDefault: false });
-  world.units.push(world.armyUnits[4]);
+test('granica dobija visak samo kod teskog odnosa, a smirivanje vraca ravnomjeran raspored', () => {
+  const world = buildWorld({ relation: -59, neighborUnits: [unit(50, 2, cellOf(22, 2), 9000, 20)] });
+  addGround(world);
+  const targets = (plan) => garrisons(plan).map(({ payload }) => payload.targetCityId).sort();
+  assert.deepEqual(targets(planMoveFight(world, params)), [1, 1, 2, 3, 4]);
+  world.relationOf = (_from, to) => to === 2 ? -60 : 0;
+  const reinforced = planMoveFight(world, params);
+  assert.deepEqual(targets(reinforced), [1, 2, 2, 3, 4]);
+  assert.ok(reinforced.notes.some((note) => note.includes('Sjeverna (odnos -60)')));
+  recordOrders(world, garrisons(reinforced));
+  world.relationOf = () => 0;
+  assert.deepEqual(targets(planMoveFight(world, params)), [1]);
+});
+
+test('bez kopnene veze nema neizvrsivih garnizona i rucna naredjenja ostaju', () => {
+  const world = buildWorld();
+  for (let col = 0; col < 20; col += 1) world.holderByCell.delete(cellOf(col, 30));
+  world.isAllowed = (cell) => world.holderByCell.get(cell) === 1;
+  world.armyUnits[0].order = { type: 'hold', issuedBy: 'gm' };
   const plan = planMoveFight(world, params);
-  const byTarget = new Map();
-  plan.actions.filter((action) => action.payload.type === 'move').forEach((action) => {
-    byTarget.set(action.payload.targetCell, (byTarget.get(action.payload.targetCell) ?? 0) + 1);
-  });
-  assert.ok([...byTarget.values()].some((count) => count >= 2), 'visak ide u vec ponderisan grad');
-  assert.ok(byTarget.has(cellOf(18, 5)), 'sjeverni granicni grad je pokriven');
-  assert.ok(byTarget.has(cellOf(18, 70)), 'juzni granicni grad je pokriven');
+  assert.ok(garrisons(plan).every(({ groupId, payload }) => groupId !== 1 && payload.targetCityId !== 2));
+  assert.ok(plan.notes.some((note) => note.includes('raspored po gradovima 3/4')));
 });
 
 test('mirnodopski raspored se moze iskljuciti i ne vazi u ratu', () => {
@@ -82,21 +105,14 @@ test('mirnodopski raspored se moze iskljuciti i ne vazi u ratu', () => {
   assert.ok(!war.actions.some((action) => action.reason.includes('mirnodopski raspored')));
 });
 
-// REQ-SW-497/530: stigle jedinice u gradu ostaju; ciljevi se ne ljuljaju zbog pomjeranja stranih jedinica.
-test('mirnodopski raspored po gradovima je stabilan iz poteza u potez', () => {
+test('garnizonski nalozi ostaju stabilni i dok su jedinice na putu', () => {
   const first = planMoveFight(buildWorld({ neighborUnits: [unit(50, 2, cellOf(22, 2), 900, 20)] }), params);
-  const moved = planMoveFight(buildWorld({ neighborUnits: [unit(50, 2, cellOf(38, 38), 900, 20)] }), params);
-  const targets = (plan) => plan.actions.map((action) => `${action.groupId}:${action.payload.targetCell}`).sort();
-  assert.deepEqual(targets(moved), targets(first));
-
-  const world = buildWorld({ neighborUnits: [unit(50, 2, cellOf(22, 2), 900, 20)] });
-  const plan = planMoveFight(world, params);
-  plan.actions.forEach((action) => {
-    const own = world.armyUnits.find((entry) => entry.id === action.groupId);
-    own.cell = action.payload.targetCell;
-    own.order = { type: 'hold', completedFrom: 'move', issuedBy: 'general', target: { cell: action.payload.targetCell } };
-  });
-  assert.equal(planMoveFight(world, params).actions.length, 0, 'stigle jedinice se ne pomjeraju');
+  const world = buildWorld({ neighborUnits: [unit(50, 2, cellOf(38, 38), 9000, 20)] });
+  assert.deepEqual(garrisons(planMoveFight(world, params)), garrisons(first));
+  recordOrders(world, garrisons(first));
+  const repeated = planMoveFight(world, params);
+  assert.equal(garrisons(repeated).length, 0);
+  assert.ok(repeated.notes.some((note) => note.includes('zadržano 4, novih naloga 0')));
 });
 
 test('brigada u miru ide cijela u isti grad (teritorijalna odrednica)', () => {
@@ -108,7 +124,7 @@ test('brigada u miru ide cijela u isti grad (teritorijalna odrednica)', () => {
   ];
   world.armyUnits.forEach((entry) => { entry.parentId = holdingId; });
   const plan = planMoveFight(world, params);
-  const moves = plan.actions.filter((action) => action.payload.type === 'move');
+  const moves = garrisons(plan);
   assert.equal(moves.length, 1, 'cijela brigada je jedan potez');
   assert.equal(moves[0].groupId, holdingId);
   assert.equal(moves[0].unitIds.length, 4);
@@ -122,7 +138,7 @@ test('u miru general rasporedjuje i rezervni sastav po gradovima (garrison)', ()
   world.armyGroups.push({ id: 20, parentId: null, type: 'unit', isDefault: false });
   world.units.push(reserve);
   const plan = planMoveFight(world, params);
-  const garrison = plan.actions.filter((action) => action.payload.type === 'garrison');
+  const garrison = garrisons(plan).filter(({ groupId }) => groupId === reserve.id);
   assert.ok(garrison.length >= 1, 'rezervni sastav dobija garnizon u grad');
   assert.ok(garrison.every((action) => Number.isInteger(action.payload.targetCityId)));
   assert.ok(garrison.every((action) => action.reason.includes('rezervni sastav')));

@@ -9092,14 +9092,16 @@ ChronicleMilitaryPowers468 ..> StateSnapshot468
 
 ' REQ-SW-469: Mirnodopski raspored jedinica generala
 class GeneralPeacePlanner469 <<module>> {
-  +planPeaceDeployment(world, pool) : { assignments, sectors }
-  -borderCellsByNeighbor(world, friendly)
-  -buildCityPosts(world)
-  -expandGroundUnits(world, pool)
-  -CITY_BASE_WEIGHT = 40
-  -BORDER_CITY_KM = 80
-  -STICKY_KM = 40
+  +planPeaceDeployment(world, pool, goals) : { assignments, sectors, unassigned }
+  -reachableComponents(world, posts)
 }
+class GeneralPeacePosts206 <<module>> {
+  +buildCityPosts(world, goals)
+  -borderCellsByNeighbor(world, friendly)
+  -HOSTILE_RELATION = -60
+  -BORDER_CITY_KM = 80
+}
+GeneralPeacePlanner469 --> GeneralPeacePosts206
 class GeneralMoveFightPlanner469 <<module>> {
   +planMoveFight(world, params)
   -peaceOrders(world, pool, params, notes)
@@ -9213,7 +9215,8 @@ DefenseWorldRepository404 ..> WarPlanRepository474 : world.warPlan
 DefenseWorldRepository404 ..> PremierWarRepository418 : world.armyPoints
 DefenseWorldRepository404 ..> PhaseCache476 : mapa, gradovi, imena, pravila, poeni
 DefenseGoalPlanner407 ..> GeneralGoals390 : prepare_attack, attack_state (kontranapad)
-GeneralSectorPlanner392 ..> GeneralGoals390 : prepare_attack -> sektori napada bez mete
+GeneralSectorPlanner392 ..> GeneralGoals390 : sektori okupljanja kada mirnodopski raspored ne važi
+GeneralPeacePosts206 ..> GeneralGoals390 : prepare_attack -> prednost graničnih gradova
 PremierJoinWarService444 ..> PremierWarRepository418 : loadLatestArmyPoints (snaga strana)
 WarTensionService418 ..> PhaseCache476 : jedinice, nacionalnosti, poeni
 PremierWorldService410 ..> PhaseCache476 : susjedstvo
@@ -9481,11 +9484,7 @@ class GeneralBudgetRequest496 <<module>> {
 }
 
 ' REQ-SW-497: stabilan mirnodopski raspored i kupovina uz alternative
-class GeneralPeacePlanner497 <<module>> {
-  +planPeaceDeployment(army, world) : ljepljivi blokovi, bar jedan po sektoru
-  -mainBorderSector(world, cells) : najduzi dio granice
-  -currentSectorOf(world, block, sectors) : sektor unutar 40 km
-}
+note right of GeneralPeacePlanner469 : Prazni dostupni gradovi imaju prednost.\nIsti garnizon se zadržava kad odgovara planu.
 class GeneralMarketService497 <<module>> {
   +loadBestOffers(simulationId, stateId) : najbolja + alternatives[3]
   +buyBestAvailable(simulationId, request) : ugovor ili skipped

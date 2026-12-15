@@ -88,24 +88,27 @@ function unit(id, stateId, cell, strength) {
   return { id, armyId: stateId === 1 ? 10 : 20, stateId, parentId: null, unitType: 'infantry', cell, strength, order: null, engagedBattleId: null, zone: 'active', phase: null, baseBound: false };
 }
 
-test('general u miru okuplja snage na granici drzave protiv koje se sprema rat', () => {
+test('priprema rata pojacava granicni garnizon uz garnizon u unutrasnjosti', () => {
   const holderByCell = new Map();
   for (let row = 0; row < ROWS; row += 1) for (let col = 0; col < COLS; col += 1) holderByCell.set(cellOf(col, row), col < 20 ? 1 : 2);
-  const own = [unit(1, 1, cellOf(2, 20), 300), unit(2, 1, cellOf(2, 22), 300)];
+  const own = [unit(1, 1, cellOf(2, 20), 300), unit(2, 1, cellOf(2, 22), 300), unit(3, 1, cellOf(2, 24), 300)];
   const world = {
     armyId: 10, stateId: 1, grid, holderByCell,
     relations: { enemies: {}, allies: {}, ownStates: { 1: [1] }, passage: {} },
     ownStates: new Set([1]), enemyStates: new Set(), isAllowed: () => true,
     rules: { airBaseRadiusKm: 100 }, baseCell: cellOf(2, 20),
-    cities: [{ id: 1, stateId: 1, name: 'Prijestonica', cell: cellOf(2, 20) }],
+    cities: [
+      { id: 1, stateId: 1, name: 'Prijestonica', cell: cellOf(2, 20) },
+      { id: 2, stateId: 1, name: 'Granicni grad', cell: cellOf(18, 20) }
+    ],
     airBases: [], units: [...own, unit(50, 2, cellOf(25, 20), 200)], armyUnits: own,
     armyGroups: own.map((entry) => ({ id: entry.id, parentId: null, type: 'unit', isDefault: false })),
     battles: [], cellCounts: new Map(), stateNames: { 2: 'Istok' },
     goals: [{ id: 1, kind: 'prepare_attack', priority: 1, params: { targetStateId: 2 } }]
   };
   const plan = planMoveFight(world, { reserveSharePercent: 0, defenseFactor: 1.2, attackSuperiority: 1.5, peaceBorderWatch: true });
-  const moves = plan.actions.filter((action) => action.payload.type === 'move');
-  assert.ok(moves.length > 0);
-  assert.ok(moves.every((action) => action.reason.startsWith('Priprema napada')));
+  const garrisons = plan.actions.filter(({ payload }) => payload.type === 'garrison');
+  assert.deepEqual(garrisons.map(({ payload }) => payload.targetCityId).sort(), [1, 2, 2]);
+  assert.ok(plan.notes.some((note) => note.includes('Istok (priprema napada)')));
   assert.ok(!plan.actions.some((action) => action.payload.type === 'attack'));
 });
