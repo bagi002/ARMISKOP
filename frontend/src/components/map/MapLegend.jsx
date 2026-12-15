@@ -24,7 +24,7 @@ function OwnerLegend({ entries }) {
 
 // Plutajuca legenda preko mape (REQ-SW-586): mono font, vlasnici u bojama igraca (AI oznaka samo u GM);
 // moje drzave su na vrhu sa zlatnom oznakom, okupacija, bitka i magla rata imaju objasnjenje (REQ-SW-616).
-function MapLegend({ entries, highlightKey, onHover, hasHatch, hasBattles = false, hasFog = false, onClose = null }) {
+function MapLegend({ entries, highlightKey, onHover, hasHatch, hasBattles = false, hasFog = false, hasGuerrilla = false, onClose = null }) {
   return (
     <aside className="map-legend map-float-legend ui-panel" aria-label="Legenda mape">
       <header className="map-float-head">
@@ -65,6 +65,12 @@ function MapLegend({ entries, highlightKey, onHover, hasHatch, hasBattles = fals
         <div className="map-legend-hatch">
           <span className="map-legend-battle" aria-hidden="true">✕</span>
           <p>Bitka: prsten je lijevo u boji napadaca, desno u boji branioca. Klik otvara bitku.</p>
+        </div>
+      ) : null}
+      {hasGuerrilla ? (
+        <div className="map-legend-hatch">
+          <span className="map-legend-battle" aria-hidden="true" style={{ color: '#ff9f1c' }}>G</span>
+          <p>Gerila: oznaka sa isprekidanim narandzastim okvirom i znackom G je gerilska jedinica vlade u egzilu.</p>
         </div>
       ) : null}
     </aside>

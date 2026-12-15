@@ -144,7 +144,7 @@ function SimulationMapView({
         {floatingPanel}
         {view.isLegendVisible ? (
           <MapLegend entries={legend} highlightKey={highlightKey} onHover={setHighlightKey} hasHatch={model.hatchPaths.length > 0}
-            hasBattles={(record.battles?.length ?? 0) > 0} hasFog={Boolean(record.fog)} onClose={view.toggleLegend} />
+            hasBattles={(record.battles?.length ?? 0) > 0} hasFog={Boolean(record.fog)} hasGuerrilla={areUnitsVisible && mapUnits.nodes.some((node) => node.isGuerrilla)} onClose={view.toggleLegend} />
         ) : null}
         {areUnitsVisible ? <MapUnitContextMenu menu={menu} ownStateIds={ownStateIds} airborneOnly={mapUnits.isAirOnly} onAction={mapUnits.issue} onClose={() => setMenu(null)} /> : null}
       </CanvasMapFrame>

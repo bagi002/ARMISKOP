@@ -63,6 +63,7 @@ async function loadLeaveRelation(simulationId, stateId) {
 async function decideDecision(simulationId, decision, params, relationOf) {
   const payload = decision.payload;
   if (decision.kind === 'exile_uprising_approval') return { accept: true, reason: 'saglasnost matične države' };
+  if (decision.kind === 'exile_unit_formation') return { accept: true, reason: 'matična država odobrava formiranje jedinice' };
   if (decision.kind === 'credit_request') {
     const finance = await loadFinanceState(simulationId, decision.stateId);
     return decideCreditRequest({
@@ -108,7 +109,8 @@ const DECISION_LABELS = Object.freeze({
   credit_offer: (payload) => `Ponuda kredita od ${payload.lenderName}`,
   confederation_join: (payload) => `Zahtjev za pristup od ${payload.memberName}`,
   confederation_rights_demand: (payload) => `Zahtjev republike ${payload.memberName}`,
-  exile_uprising_approval: (payload) => `Zahtjev za ustanak od ${payload.movementName}`
+  exile_uprising_approval: (payload) => `Zahtjev za ustanak od ${payload.movementName}`,
+  exile_unit_formation: (payload) => `Zahtjev za formiranje jedinice od ${payload.movementName}`
 });
 
 function push(texts, stateId, text) {
