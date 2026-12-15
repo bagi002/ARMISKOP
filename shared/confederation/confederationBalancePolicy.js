@@ -1,6 +1,6 @@
 import { RELATION_DELTAS } from '../diplomacy/relationPolicy.js';
 import { CONCESSION_TIER, assessBargaining } from './bargainingPolicy.js';
-import { buildConcessionCounter, counterChangesAnything, resolveArmyCap } from './concessionPolicy.js';
+import { TOKEN_CONCESSION_SHARE, buildConcessionCounter, counterChangesAnything, resolveArmyCap, resolveGrantedShare } from './concessionPolicy.js';
 import { assessMemberLeverage, resolveMemberLeaveFloor, secessionIntent } from './memberLeveragePolicy.js';
 import { INDEPENDENCE_STANCE, normalizeMemberStance } from './memberStancePolicy.js';
 
@@ -101,6 +101,15 @@ function decideRightsDemand(input, params = {}) {
   if (unGranted && counter.rules) counter.rules.unAllowed = true;
   if (!unGranted && !counterChangesAnything(counter, context)) {
     return { accept: false, reason: `${asksRights ? 'prava republike: ' : ''}${survival}KF nema sta da ustupi (${why})`, bargaining };
+  }
+  // Ustupak manji od polovine trazenog se racuna kao odbijanje, ne kao prihvatanje (REQ-SW-833).
+  const grantedShare = unGranted ? null : resolveGrantedShare(request, counter, context);
+  if (grantedShare !== null && grantedShare < TOKEN_CONCESSION_SHARE) {
+    return {
+      accept: false,
+      reason: `${asksRights ? 'prava republike: ' : ''}${survival}KF nudi samo ${Math.round(grantedShare * 100)}% trazenog (manje od pola), sto je odbijanje (${why})`,
+      bargaining
+    };
   }
   const partial = bargaining.tier === CONCESSION_TIER.BUDGET && asksRights && !unGranted ? 'djelimicno, samo budzet; ' : '';
   return {

@@ -129,8 +129,27 @@ function counterChangesAnything(counter, { currentContribution, currentRules } =
     || resolveUniversityControl(counter.rules) !== current.universityControl;
 }
 
+// Udio trazenog koji kontra stvarno daje (REQ-SW-833): smanjenje doprinosa i vojska; null kada nista od toga nije trazeno.
+const TOKEN_CONCESSION_SHARE = 0.5;
+
+function resolveGrantedShare(request, counter, { currentContribution, currentRules } = {}) {
+  const shares = [];
+  const current = clampPercent(currentContribution);
+  const asked = request?.contributionPercent;
+  if (asked !== null && asked !== undefined && clampPercent(asked) < current) {
+    const given = counter.contributionPercent === undefined ? current : clampPercent(counter.contributionPercent);
+    shares.push(Math.max(0, current - given) / (current - clampPercent(asked)));
+  }
+  const rules = normalizeCurrentRules(currentRules);
+  if (request?.rules?.armyAllowed && !rules.armyAllowed) shares.push(counter.rules?.armyAllowed ? 1 : 0);
+  if (!shares.length) return null;
+  return shares.reduce((sum, share) => sum + share, 0) / shares.length;
+}
+
 export {
   CONCESSION_LIMITS,
+  TOKEN_CONCESSION_SHARE,
+  resolveGrantedShare,
   buildConcessionCounter,
   counterChangesAnything,
   resolveArmyCap,

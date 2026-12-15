@@ -5523,4 +5523,12 @@ alt odbijeno u potezu R i trenutni potez <= R + 2
   Patron831 --> Exile831 : formation_recently_rejected, zahtjev se ne salje
 end
 
+participant "KF (decideRightsDemand)" as KF833
+KF833 -> KF833 : buildConcessionCounter -> resolveGrantedShare
+alt udio trazenog < 50%
+  KF833 --> KF833 : accept=false, "simbolican ustupak ... sto je odbijanje"
+else
+  KF833 --> KF833 : accept=true, postepen ustupak
+end
+
 @enduml
