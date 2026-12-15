@@ -12480,4 +12480,12 @@ class UprisingAdmissionTerms837 <<repository>> {
 }
 UprisingAdmissionTerms837 <.. CabinetDecisionExecutors : executeConfederationJoin (tally.uprising)
 
+class SecessionOpportunityPolicy839 <<shared>> {
+  +cascadeDesireMin = 55
+  +wantsOpportuneSecession({independenceDesire, relation, cascade})
+}
+class ForeignResolutionVotePolicy838 <<shared>> {
+  +summarizeResolution(): defensiveMandate
+}
+
 @enduml
