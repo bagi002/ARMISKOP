@@ -1,20 +1,21 @@
 import { neighborIndex } from '../map/hexGrid.js';
-import { distanceKm, nearestBy } from './generalGeometry.js';
+import { distanceKm, holderOf, nearestBy } from './generalGeometry.js';
 import { buildCityPosts } from './generalPeacePosts.js';
 
 export { borderCellsByNeighbor, friendlyStates } from './generalPeacePosts.js';
 
 // Gradovi na odvojenim podrucjima imaju svoj raspored. Koristi isti pristup celijama kao naredjenja.
 function reachableComponents(world, posts) {
+  const isAllowed = world.isAllowed ?? ((cell) => world.ownStates.has(holderOf(world, cell)));
   const componentByCell = new Map();
   for (const { center } of posts) {
-    if (componentByCell.has(center) || !world.isAllowed(center)) continue;
+    if (componentByCell.has(center) || !isAllowed(center)) continue;
     const queue = [center];
     componentByCell.set(center, center);
     for (let index = 0; index < queue.length; index += 1) {
       for (let direction = 0; direction < 6; direction += 1) {
         const cell = neighborIndex(world.grid, queue[index], direction);
-        if (cell < 0 || componentByCell.has(cell) || !world.holderByCell.has(cell) || !world.isAllowed(cell)) continue;
+        if (cell < 0 || componentByCell.has(cell) || !world.holderByCell.has(cell) || !isAllowed(cell)) continue;
         componentByCell.set(cell, center);
         queue.push(cell);
       }
