@@ -2890,6 +2890,8 @@ Povratak sa grada (REQ-SW-511): grad otvoren sa kartice Gradovi drzave ili konfe
 
 Inzenjeri u konfederaciji (REQ-SW-512): diplomci i inzenjeri koji traze ili mijenjaju posao biraju fabriku u cijeloj konfederaciji, ne samo u svojoj republici; prelazak izmedju clanica nije emigracija. Vlada konfederacije (npr. SFRJ) moze izabrati bilo kojeg inzenjera koji radi u nekoj clanici. Uz drzavu rada inzenjer prikazuje i konfederaciju.
 
+Povratak inzenjera pri izlasku iz konfederacije (REQ-SW-819, #266): kada drzava proglasi nezavisnost ili je mirovni ugovor oslobodi clanstva, zajednicko trziste rada prestaje. Inzenjeri preostalih clanica (i same konfederacije) koji rade u njoj vracaju se u svoje matice, a njeni inzenjeri iz preostalih clanica vracaju se u nju. Vraceni inzenjeri ostaju bez posla dok ih trziste rada ne zaposli, a u karijeri dobijaju zapis o povratku. Migranti iz trecih drzava i inzenjeri koji rade van konfederacije ostaju; ministar koji je otisao gubi funkciju na sledecem potezu.
+
 Nazivi avijacije (REQ-SW-513): formacije aviona i helikoptera se po sablonu zovu eskadrila, puk, divizija i korpus (npr. "11. vazduhoplovna eskadrila", "1. helikopterski puk"); kopnene jedinice i PVO zadrzavaju bataljon, brigadu, diviziju i armiju. Postojeci automatski nazivi se preimenuju pri pokretanju backenda.
 
 Pretvaranje jedinice u holding (REQ-SW-514): broj ljudi svake nove jedinice je slobodan, samo zbir ne smije biti manji od broja ljudi izvorne jedinice; visak se regrutuje iz stanovnistva. Naoruzanje se dijeli kao i ranije, a ostatak ide u Rezervu.

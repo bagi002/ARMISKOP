@@ -11,6 +11,7 @@ import {
 import { OBLIGATION_CLAUSE_HANDLERS } from './simulationWarPeaceObligationClauseRepository.js';
 import { applyStateRestorationClause } from './simulationWarPeaceStateRestorationRepository.js';
 import { assignConfederationTerritory } from './confederation/confederationRepublicRepository.js';
+import { repatriateEngineersOnConfederationExit } from '../services/confederation/confederationEngineerRepatriation.js';
 
 async function applyReparationClause(context, clause, sequenceNumber) {
   const debtor = resolveBoundParticipant(context.participantRowById, context.signatoryIds, clause.debtorParticipantId, 'Duznik reparacije');
@@ -74,6 +75,11 @@ async function applyConfederationClause(context, clause, sequenceNumber) {
 
   await run('DELETE FROM simulation_confederation_members WHERE simulation_id = ? AND confederation_state_id = ? AND member_state_id = ?;',
     [context.simulationId, confederation.state_id, clause.memberStateId]);
+  // REQ-SW-819: clanica oslobodjena mirom vise ne dijeli trziste rada sa konfederacijom.
+  const [turn] = await all('SELECT turn_number FROM simulations WHERE id = ?;', [context.simulationId]);
+  await repatriateEngineersOnConfederationExit(context.simulationId, {
+    leavingStateId: clause.memberStateId, confederationStateId: confederation.state_id, turnNumber: Number(turn?.turn_number) || 0
+  });
   await insertPeaceClause(context.simulationId, context.agreementId, sequenceNumber, {
     type: clause.type,
     confederationParticipantId: Number(confederation.id),

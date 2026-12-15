@@ -12406,4 +12406,14 @@ UnForcePolicy818 --> UnHotspotPolicy818
 GeneralForceMix ..> UnForcePolicy818 : world.isUn
 GeneralMoveFightPlanner ..> UnPeacePlanner818 : world.isUn u miru
 
+' REQ-SW-819, Issue #266
+class EngineerRepatriationPolicy819 <<module>> {
+  +planConfederationExitRepatriation(engineers, { leavingStateId, remainingStateIds, turnNumber, names })
+  +summarizeRepatriation(moves) : { outgoing, returning }
+}
+class ConfederationEngineerRepatriation819 <<service>> {
+  +repatriateEngineersOnConfederationExit(simulationId, { leavingStateId, confederationStateId, turnNumber })
+}
+ConfederationEngineerRepatriation819 --> EngineerRepatriationPolicy819
+
 @enduml

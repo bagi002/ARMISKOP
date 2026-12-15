@@ -10,7 +10,7 @@ import { ErrorState, GameButton, LoadingState } from '../ui';
 
 const CAREER_ICONS = Object.freeze({
   graduated: '🎓', hired: '➜', switched: '⇄', lost_job: '✕', migrated: '✈', promoted: '▲',
-  government: '🏛', government_left: '↩', diplomat: '✉', diplomat_left: '↩', perk: '★'
+  government: '🏛', government_left: '↩', diplomat: '✉', diplomat_left: '↩', perk: '★', repatriated: '⌂'
 });
 
 function EngineerFacts({ simulationId, engineer }) {
