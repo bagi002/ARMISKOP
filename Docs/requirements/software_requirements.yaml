@@ -15319,14 +15319,14 @@
     Istek bez odgovora ne pokrece pauzu.
 
 - id: REQ-SW-833
-  name: Simbolican ustupak konfederacije je odbijanje
+  name: Ustupak konfederacije manji od polovine trazenog je odbijanje
   status: In Review
   refines: REQ-011
   description: >
     Kada konfederacija na zahtjev republike za prava/budzet odgovori kontrom
-    koja daje manje od 25% trazenog, odgovor je odbijanje, a ne prihvatanje.
+    koja daje manje od 50% trazenog, odgovor je odbijanje, a ne prihvatanje.
     Udio trazenog je prosjek trazenih stavki: smanjenje doprinosa (dato /
     trazeno smanjenje u procentnim poenima) i dozvola vojske (1 ako je data,
-    0 ako nije). Obrazlozenje iskreno kaze "KF nudi samo simbolican ustupak
-    (X% trazenog), sto je odbijanje", a primjenjuju se posljedice odbijanja.
+    0 ako nije). Obrazlozenje iskreno kaze "KF nudi samo X% trazenog (manje od
+    pola), sto je odbijanje", a primjenjuju se posljedice odbijanja.
     Kada je UN dat, pravilo se ne primjenjuje.
